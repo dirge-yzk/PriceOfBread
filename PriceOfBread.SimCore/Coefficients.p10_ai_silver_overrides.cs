@@ -17,7 +17,6 @@ public sealed partial class Coefficients
     public double LaborRecipeHeadsShare = 1;   // (1758) c225pw 既定 1（波225）。0＝旧の規則（労働力の生産者は POP の全ての頭数で能力を持つ＝fraction 1.0）。正＝同じ POP の労働力の生産者（人力と並存レシピ）の頭数を 1÷max(1, 採算の乗数の和) で配る＝使う頭数は人数を超えない（事前登録 measurements/m1758_20261210_prereg_pw.txt 追記 1）
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
-    public double FactionRejectionMutation = 0.5;   // 拒否カウンタの重み（Politics の蜂起の不満の項）
     public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）
     public Share FactionMergeCohesionGain = new(0.5);   // 合流時に勝者へ継ぎ足す結束の割合（FactionMergeRangeKm>0のときのみ読む）
     // --- 王権議会P2＝ラベル導出化（2026-07-11・点火済み）---

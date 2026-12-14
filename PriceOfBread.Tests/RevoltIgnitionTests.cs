@@ -244,7 +244,7 @@ public class RevoltIgnitionTests
     //   State ゲートを素通りし、選ばれると民族分岐が**親が所有していない州**を SecedingRegion に代入 →
     //   StartCivilWar → CivilWarYears が減らないまま政治が永久凍結する＝破綻。
     //   選ばれた運動には**通知の札**（World.PendingFactionCrisis＝要求は法の経路・2026-09-11点火）が必ず立つので、
-    //   「札がその運動か」＝「選ばれたか」の分岐非依存の物差しになる（決着は翌評価＝Rejections は通知の四半期には動かない）。
+    //   「札がその運動か」＝「選ばれたか」の分岐非依存の物差しになる（決着は翌評価）。
     // ============================================================================================
     private static FactionState 巨大な運動を差し込む(World w, Region home)
     {
@@ -252,7 +252,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1e12, FightHeads = 1e12, AvgMilitancy = 1.0, Cohesion = 1.0,   // 結束1.0＝1四半期の不在減衰(0.10)後も闘争閾値0.8を上回る
-            Rejections = 3.0,   // 通知の四半期には動かない（動けば「決着の枝を踏んだ」＝物差しの汚れ）
         };
         w.Factions.Add(f);
         return f;
@@ -286,7 +285,6 @@ public class RevoltIgnitionTests
         var ghost = 巨大な運動を差し込む(w, foreign);
         Politics.Step(w, w.Coef);
         Assert.NotSame(ghost, w.PendingFactionCrisis);   // 選定ループが幽霊を素通りした（通知の札が立たない）
-        Assert.Equal(3.0, ghost.Rejections);              // どの決着枝にも入っていない
         Assert.NotSame(ghost, w.RevoltingFaction);
         Assert.NotSame(foreign, w.SecedingRegion);   // ★破綻の道：親が所有しない州が分離戦の対象になっていない
         if (w.PendingRebelRegions is { } pend) Assert.DoesNotContain(foreign, pend);
@@ -398,7 +396,7 @@ public class RevoltIgnitionTests
     //     w.Coef が Politics.Step へ渡す当のインスタンス）。
     //   ⚠物差しは段0・段3と同じ通知の札（World.PendingFactionCrisis）＝「選ばれたか」の分岐非依存の量（立たなければ ClearFactionCrisis で null）。
     // ============================================================================================
-    private static (World W, FactionState F) 段4_絶望した州に小さな運動を置く(double regionMilitancy, double fight, double rejections)
+    private static (World W, FactionState F) 段4_絶望した州に小さな運動を置く(double regionMilitancy, double fight)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         // 初期の国債（world.json の govDebt＝1783年の英 年GDP の約1.1・2026-09-29）を構築の直後に消す＝旧の盤面（英の初期国債0）と同じ状態から回す。
@@ -421,7 +419,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1.0, FightHeads = 1.0, AvgMilitancy = fight, Cohesion = 1.0,
-            Rejections = rejections,
         };
         w.Factions.Add(f);
         return (w, f);
@@ -431,7 +428,7 @@ public class RevoltIgnitionTests
     public void 段4_力の門に届かない運動でも両門を越えれば点火する()
     {
         // OFF腕＝現行（既定0）。ON腕＝同じ世界・同じ注入で係数1本だけ違う。
-        var (offW, offF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0, rejections: 3.0);
+        var (offW, offF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
         offW.Coef.RevoltIgnitionIntensity = 0;   // ★OFF側を明示ピン（既定に寄りかかった対照は点火で空洞化する）
         double coerce = PoliticalQuantities.EffectiveCoerce(offW, offW.Coef);
         double strength = Politics.FactionStrength(offW, offW.Coef, offF);
@@ -443,7 +440,7 @@ public class RevoltIgnitionTests
         Politics.Step(offW, offW.Coef);
         Assert.Null(offW.PendingFactionCrisis);   // 旧＝力の門で落ちる＝選定に入らない
 
-        var (onW, onF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0, rejections: 3.0);
+        var (onW, onF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
         onW.Coef.RevoltIgnitionIntensity = 0.5;   // 門1＝示強量（この注入の意志は結束の1四半期減衰後も0.9）
         double intensity = Politics.FactionStrength(onW, onW.Coef, onF) / onF.Size;
         Assert.True(intensity > onW.Coef.RevoltIgnitionIntensity, $"前提が崩れた：注入した運動の意志が門1に届いていない（{intensity:F3}）");
@@ -457,12 +454,12 @@ public class RevoltIgnitionTests
         // ★段2で書き直し：旧は「旗（変異）＝組織核 org」の有無で2腕を作っていたが、**org は作者裁定で削除**された
         //   （組織の物差しは結束1本）。門1が実在することの対照は、いま強度に残っている因子＝**運動の闘争度**で取る。
         //   ⚠結束は落とせない（結束<FactionCohesionFightThreshold=0.8 は候補の走査そのものから外れる＝門1でなく足切りを測る空洞の番人になる）。
-        var (yesW, yesF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0, rejections: 3.0);
+        var (yesW, yesF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
         yesW.Coef.RevoltIgnitionIntensity = 0.5;
         Politics.Step(yesW, yesW.Coef);
         Assert.Same(yesF, yesW.PendingFactionCrisis);   // 対照＝戦う気のある運動は点火する
 
-        var (noW, noF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 0.4, rejections: 3.0);
+        var (noW, noF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 0.4);
         noW.Coef.RevoltIgnitionIntensity = 0.5;
         Assert.True(noF.Cohesion >= noW.Coef.FactionCohesionFightThreshold, "前提が崩れた：足切りで落ちる＝門1を測れていない");
         Assert.True(Politics.FactionStrength(noW, noW.Coef, noF) / noF.Size <= noW.Coef.RevoltIgnitionIntensity,
@@ -470,29 +467,6 @@ public class RevoltIgnitionTests
         Assert.True(Politics.RegionRevoltHeat(noF.Region, noW.Coef) > noW.Coef.RegionalRevoltThreshold, "前提が崩れた：この腕で州の絶望が落ちている＝2腕の違いが闘争度だけでない");
         Politics.Step(noW, noW.Coef);
         Assert.Null(noW.PendingFactionCrisis);   // 絶望だけでは組織運動の内乱にならない（F1の一揆の領分）
-    }
-
-    [Fact]
-    public void 段4_受諾で怨嗟が消えた運動は絶望が門を割る()
-    {
-        // 州の絶望を門2の**すぐ下**（闘争度0.45＝熱0.45 < 0.50）に置き、怨嗟だけが門を越えさせる帯で測る。
-        // 拒否は蜂起・本丸拒否（本丸以外の法だけが動いた）で積み、**本丸の法が通れば0**＝チャーティズムが法で溶けた物理。
-        var (angryW, angryF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.45, fight: 1.0, rejections: 3.0);
-        angryW.Coef.RevoltIgnitionIntensity = 0.5;
-        angryW.Coef.RevoltGrievanceWeight = 0.2;
-        double heat = Politics.RegionRevoltHeat(angryF.Region, angryW.Coef);
-        Assert.True(heat < angryW.Coef.RegionalRevoltThreshold, $"前提が崩れた：怨嗟なしでも門2を越える帯にいる（熱 {heat:F3}）");
-        Assert.True(heat + angryW.Coef.RevoltGrievanceWeight * Math.Min(1.0, angryW.Coef.FactionRejectionMutation * angryF.Rejections) > angryW.Coef.RegionalRevoltThreshold,
-                    "前提が崩れた：怨嗟を足しても門2に届かない＝この帯では対照が取れない");
-        Politics.Step(angryW, angryW.Coef);
-        Assert.Same(angryF, angryW.PendingFactionCrisis);   // 怨嗟の積み上がった運動が点火した
-
-        var (calmW, calmF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.45, fight: 1.0, rejections: 0.0);   // 要求が通った運動
-        calmW.Coef.RevoltIgnitionIntensity = 0.5;
-        calmW.Coef.RevoltGrievanceWeight = 0.2;
-        Politics.Step(calmW, calmW.Coef);
-        Assert.Null(calmW.PendingFactionCrisis);   // 選ばれていない
-        Assert.Equal(0.0, calmF.Rejections);
     }
 
     // ============================================================================================
@@ -1210,7 +1184,7 @@ public class RevoltIgnitionTests
 
     private static (World W, FactionState F) 法の経路_危機が立つ世界()
     {
-        var (w, f) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0, rejections: 3.0);
+        var (w, f) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
         w.Coef.RevoltIgnitionIntensity = 0.5;   // 点火の門（09-08）＝示強量 1.0×結束1.0 が越える
         w.Coef.RevoltVoiceFloor = 1.0;          // 発言権を門から外す（要求で参政権が動いても示強量が消えない＝門の評価を法の動きから独立させる）
         w.Coef.FactionCohesionDecay = 0;        // 不在減衰を凍結（複数四半期の評価で結束が門を割らない）
@@ -1227,7 +1201,6 @@ public class RevoltIgnitionTests
         Assert.Same(f, w.PendingFactionCrisis);
         Assert.Equal(before, LawVector(w));           // 法は1段も直接動かない（ApplyDemand は呼ばれない）
         Assert.Equal(spent, w.MandateSpent);          // 蜂起専用の請求も無い（政治資本は Government.Step の Spend だけが取る）
-        Assert.Equal(3.0, f.Rejections);              // 怨嗟は目標を置いた時点では動かない
         Assert.Equal(0, w.FactionRevolts);
         Assert.NotNull(f.CrisisDemands);
         Assert.True(f.CrisisDemands!.Length > 0, "前提が崩れた：要求が無い運動では受諾の経路を測れない");
@@ -1253,7 +1226,6 @@ public class RevoltIgnitionTests
         }
         else Assert.True(topInc ? p1 > p0 : p1 < p0, $"本丸 {topAxis} が通常経路で動いていない（{p0:F3}→{p1:F3}）");
         Politics.Step(w, w.Coef);                     // 評価＝本丸が動いた＝受諾の実体（怨嗟の解消は施行の時点）
-        Assert.Equal(0.0, f.Rejections);
         Assert.Equal(0, w.FactionRevolts);
         Assert.Same(f, w.PendingFactionCrisis);       // 運動は解散しない（09-09）＝札は立ったまま・次の要求を取り直している
         Assert.NotNull(f.CrisisDemands);
@@ -1277,7 +1249,6 @@ public class RevoltIgnitionTests
         Politics.Step(w, w.Coef);
         Assert.Equal(1, w.FactionRevolts);            // 要求した法が1段も動かなかった＝蜂起（政体が同じでも）
         Assert.Null(w.PendingFactionCrisis);
-        Assert.Equal(4.0, f.Rejections);              // TriggerFactionRevolt の +1 だけ（新しい記帳は足していない）
         // ★2026-09-28（処理の一元化 段2 束3）：単国の世界の蜂起は地図の上に立てられない＝即時の決着（Politics.SettleRevolt）＝運動は燃え尽きる
         //   （旧＝旧経路の内戦の主体 RevoltingFaction に残った）。政体の分類（要求戦＝政体が同じ）は決着の側に残る。
         Assert.Null(w.RevoltingFaction);
@@ -1344,7 +1315,7 @@ public class RevoltIgnitionTests
         wa.SelfPower!.IsPlayer = true;   // 片方だけプレイヤーの印（UI と同じ）
         foreach (var w in new[] { wa, wb })
         {
-            var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Rejections = 3.0 };
+            var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
             w.Factions.Add(f); w.PendingFactionCrisis = f;   // 同じ危機の札（通知）
             // ★(82) で置いた潤沢の減税の明示ピン（OpulenceTaxRelief=0）は (85) で外した＝反射が門（GateAllLawTargets）の前へ移り、
             //   縮めた税の目標も危機の要求と同じ門を通る＝ピンなしでこの番人が緑であること自体が対称の証拠（(82) は門の後の倍率が段3→2 を置いて赤だった）。
@@ -1572,7 +1543,7 @@ public class RevoltIgnitionTests
     public void 法の経路_税の要求は段を目標に置けば通り置かなければ蜂起する()   // (e)
     {
         // 本丸を人頭税の減税に固定する（ComputeDemands の順位に依存させない＝ここで測るのは「動いたか」の判定だけ）。
-        (int Revolts, double Rejections) Run(bool concede)
+        int Run(bool concede)
         {
             var (w, f) = 法の経路_危機が立つ世界();
             w.PollTax = Government.TaxValue(PolicyAxis.PollTax, 2); w.Policy.PollTaxTarget = w.PollTax;   // 実効も目標も段2＝政府は何も約束していない（★錨2026-09-18＝段の値は軸ごとの錨から引く）
@@ -1581,17 +1552,14 @@ public class RevoltIgnitionTests
             Assert.Same(f, w.PendingFactionCrisis);
             f.CrisisDemands = [-((int)PolicyAxis.PollTax + 1)];           // 本丸＝人頭税を下げろ（減税＝inc=false）
             f.CrisisDemandPos = [FactionSnapshot.AxisPosition(w, PolicyAxis.PollTax)];
-            f.Rejections = 3.0;
             if (concede) w.Policy.PollTaxTarget = Government.TaxValue(PolicyAxis.PollTax, 1);   // 法の目標を1段下げる＝法律タブ／AIの Apply が置くのと同じ p.X
             Assert.Equal(concede, Government.EnactingStage(w, PolicyAxis.PollTax, increasing: false));
             Assert.Equal(2, Government.TaxStage(PolicyAxis.PollTax, w.PollTax));              // ⚠実効段は**まだ1段も動いていない**（Move は指数接近＝境界まで4〜6四半期）
             Politics.Step(w, w.Coef);                                     // 評価の四半期
-            return (w.FactionRevolts, f.Rejections);
+            return w.FactionRevolts;
         }
-        Assert.Equal(1, Run(concede: false).Revolts);   // 誰も段を置かない＝要求は拒まれた＝蜂起
-        var ok = Run(concede: true);
-        Assert.Equal(0, ok.Revolts);                    // 段を目標に置いた＝施行中＝蜂起しない（実効段が動くのを待つ間に蜂起で潰されない）
-        Assert.Equal(0.0, ok.Rejections);               // 受諾の記帳（怨嗟0）
+        Assert.Equal(1, Run(concede: false));   // 誰も段を置かない＝要求は拒まれた＝蜂起
+        Assert.Equal(0, Run(concede: true));                    // 段を目標に置いた＝施行中＝蜂起しない（実効段が動くのを待つ間に蜂起で潰されない）
     }
 
     [Fact]

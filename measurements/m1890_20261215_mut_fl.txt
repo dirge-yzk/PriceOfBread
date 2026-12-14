@@ -1,0 +1,14 @@
+(1890) c262fl 突然変異（RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり）
+M1 World.cs に EliteCore を戻す → 赤（失敗 1・合格 4）
+M2 p10 に FactionRejectionMutation を戻す → 赤（失敗 1・合格 4）
+元の木 547811e75+(1890) では 77 本（名簿・旗の表・休眠・蜂起の点火・セーブ往復・乱数の束）全て緑。
+--- M1 diff
+--- a/PriceOfBread.SimCore/World.cs
++++ b/PriceOfBread.SimCore/World.cs
+-    public double Elite { get; internal set; }        // エリート水準（識字×世俗度）。技術を駆動（教育2段階の到達点）
++    public double Elite { get; internal set; }
++    public double EliteCore { get; internal set; }        // エリート水準（識字×世俗度）。技術を駆動（教育2段階の到達点）
+--- M2 diff
+--- a/PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs
++++ b/PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs
++    public double FactionRejectionMutation = 0.5;

@@ -281,7 +281,7 @@ public class SaveRoundTripTests
         sim1.StartWarmup();
         for (int q = 0; q < 4; q++) sim1.StepQuarter();
         var w1 = sim1.Nations[0].World;
-        var f1 = new FactionState { Region = w1.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Rejections = 3.0,
+        var f1 = new FactionState { Region = w1.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0,
                                     CrisisDemands = [(int)PolicyAxis.Suffrage + 1, -((int)PolicyAxis.ShorterHours + 1)], CrisisDemandPos = [0.0, 1.0] };
         w1.Factions.Add(f1); w1.PendingFactionCrisis = f1; w1.PendingFactionCrisisDemands = "参政権の拡大・労働時間の短縮";
         w1.PendingRevoltDemand = -((int)PolicyAxis.CornLaws + 1); w1.PendingRevoltDemandPos = 0.5; w1.PendingRevoltRegion = w1.Regions[^1].Id;   // ★F1 譲歩は法の経路（同日）：World に足した記録（int/double）も往復で残る

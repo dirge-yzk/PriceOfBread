@@ -83,7 +83,6 @@ CoopPolicyGapWeight	1	重み	-	-	-
 CoopConflictMemoryWeight	1	重み	-	-	-			
 RebelArmsMarketEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:36 ／ EconomyStep.cs:1196・Politics.cs:599・:722・Government.cs:70・Parliament.cs:294・PolicyPreferences.cs:278・SelfPlay.cs:257・:472・World.cs:646・LawCatalog.cs:106 ／ 反乱の側が国軍と同じ市場で武器を買う ／／ 3-1. 器（本文で名指し）
 RevoltIgnitionIntensity	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:38 ／ Politics.cs:477・:485・:492・GameViewModel.Politics.cs 5 か所 ／ 蜂起の強度 ／／ 3-1. 器（本文で名指し）
-RevoltGrievanceWeight	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:39 ／ Politics.cs:484・GameViewModel.Politics.cs:393 ／ 蜂起の門の怨嗟の重み ／／ 3-1. 器（本文で名指し）
 RevoltVoiceFloor	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:40 ／ Politics.cs:596 ／ 蜂起の強度の発言権の床（床の形＝決まり〈下限で削らない〉に当たる） ／／ 3-1. 器（本文で名指し）
 UnificationV1Only	1	器	-	-	-			12-11 棚卸し 3-2. 器：p09:56 ／ Formations.cs:343 ／ 統一の名指し 3 件だけ（1＝旧）。名指しの表は〈台本の出来事を置かない〉に当たる＝推奨は〈0 にして名指しの表ごと消す〉（挙動が変わる＝恒等の束でなく挙動の線）
 DynMandateFoodWeight	1	重み	-	-	-			

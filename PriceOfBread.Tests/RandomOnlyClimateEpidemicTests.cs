@@ -81,7 +81,7 @@ public class RandomOnlyClimateEpidemicTests
         var a = Prep(); var b = Prep();
         Assert.True(a.ParliamentEnabled, "前提が崩れた：Factions.Step が走らない世界");
         Factions.Step(a, a.Coef); Factions.Step(b, b.Coef);
-        static string Table(World w) => string.Join("|", w.Factions.Select(f => $"{f.Region.Name},{f.Bloc},{f.Ideo},{BitConverter.DoubleToInt64Bits(f.Size):X},{BitConverter.DoubleToInt64Bits(f.AvgMilitancy):X},{BitConverter.DoubleToInt64Bits(f.Cohesion):X},{BitConverter.DoubleToInt64Bits(f.Rejections):X}"));
+        static string Table(World w) => string.Join("|", w.Factions.Select(f => $"{f.Region.Name},{f.Bloc},{f.Ideo},{BitConverter.DoubleToInt64Bits(f.Size):X},{BitConverter.DoubleToInt64Bits(f.AvgMilitancy):X},{BitConverter.DoubleToInt64Bits(f.Cohesion):X}"));
         return (Table(a), Table(b), a.Factions.Count);
     }
 
