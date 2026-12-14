@@ -53,3 +53,15 @@ m1879 (1879) c259ua 恒等：使途の区分の需要の線 A（死んだ道の�
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す。
   この線は自前の ident を回さない。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）と走査の番人の束を回す。
+
+[追記 1・実装の後に書く（結果の後の変更ではなく、予言の実数の記録）]
+  実際：試験 4038→4031（--tests-delta -7）＝消した 7 本（FoodLedgerTests の T2・T2b・T3・T5・不変条件 の 5 本＝交差弾力の手の算術に固定・StapleTwoTierTests.T13 の 1 本＝旗 Stock 0 の形・NutritionTests のギッフェンの 1 本＝動物性の道）。
+  予言との差（件数の予言が外れた所）：FoodLedgerTests は 8 本でなく 5 本・EconomyTests は動物性の枝の Assert のブロックを消しただけで試験の本数は変わらない。
+  事前の grep の漏れ：FoodLedgerTests.T0（FoodMet の書き手の静的な件数の番人）は 4→3（動物性の枝の `else if (foodNonStaple) { p.FoodMet += ...}` の 1 行が消えたため・★(764) の区分＝静的な件数の番人・値は実装の差分と一致）。
+  新の道の性質へ書き換えた試験：StapleTwoTierTests T1・T2（旗 0 は StapleTwoTier＝0 の道で残る＝そのまま）・T6（旗 0 の対照と動物性の変え方を消した）・T11（旗 Stock 0 との比べを消し FoodFill が満たされる Assert は残した）・U1・U5（旗 Stock 0 の周を消した）・
+    StapleSpreadTests T1・T2・T3（旗 Spread 0 の対照を消し新の側の Assert は残した）・NutritionTests 前提の 1 本（動物性の旗と比の Assert を消した）・FoodLedgerTests 前提（動物性の旗の Assert を消した）。
+    反射の引数の更新（Assert は不変）：StapleTwoSidedTests・StapleBudgetBindTests（StapleShare2・StapleWant2・StapleSpreadTests.Month の引数から消した欄を外した）。
+  腕の前の対照（旧の形が赤になること）は突然変異で確かめた：M1 → StapleSpreadTests の T1・T2・T6 が赤（3 本）・M2 → StapleTwoTierTests.T9 が赤・M3 → RetiredNameRosterTests が赤。差分と結果は measurements/m1879_20261214/mut_M*.txt。
+  フルスイート（SKIPINS=1・SKIPSCAN=0・Tests.Ui を含む・木 e158a3cbd・SimCore は 51edca9c7 から変わらない）：Tests 3693・Tests.Ui 338・FullLength 6 が全て緑（スキップ 1＝InstrumentHookClosureTests の既存の 1 本）・--list-tests と一致・savetest OK・leakhunt 完走・走査の束 279 緑。結果の写し measurements/m1879_20261214/suite.txt。
+  WriterRatchet と計算量の宣言の表：変更なし（取り直し 0 行）。
+  計器の列：足した 0・消した 0（clampBindShare は残した）。CrossElasticity は計器だけの読み手として残る＝次の線で消す候補（名乗り）。
