@@ -110,7 +110,7 @@ outside = 0; outside_ids = []
 for l in text.split(NL):
     if not re.match(r'^\| S\d\d-', l): continue
     cells = [c.strip() for c in l.strip().strip('|').split('|')]
-    if len(cells) not in (11, 12): continue
+    if len(cells) not in (11, 12, 13): continue
     for a in cells[4].split(';'):
         a = a.strip()
         if not (a.startswith('—（') and ('は消した＝' in a or 'は消えた＝' in a)): continue
