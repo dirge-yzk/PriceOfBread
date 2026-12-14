@@ -134,7 +134,7 @@ public static class Transport
         return regCount == 0 ? 0 : gapUnits / regCount;
     }
 
-    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null, double shipPreDecay = 0)
+    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null, double shipPreDecay = double.NaN)
     {
         double addTotal = 0, addSteam = 0;
         bool byReg = rail;   // 線路は州ごと（Region.RailTrack）・船だけが国の容量

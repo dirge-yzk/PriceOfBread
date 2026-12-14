@@ -1,7 +1,7 @@
 # (1885) c261sr 船の買いの減耗の埋め（海運の容量の不動点を目標へ）の記録の台本（基線の生・腕の生・種の起点を引数で受ける）。
 # 使い方: python -I -X utf8 read_sr.py <基線の生> [<腕の生>] [--seed0 1] [--seeds 10]
 #   基線だけ: 紙の予言（基線の生から推す）。腕も渡す: 腕の実測と、同じ数え方の基線を並べる（腕÷基線）。
-# エンジンの関数は呼ばない（表だけを読む）。数は全て〈記録〉＝門にしない。
+# エンジンの関数は呼ばない（表だけを読む）。数は [9]（史実の桁の線＝門・作者 2026-11-16 ①）のほかは全て〈記録〉＝門にしない。
 # 読む表: trnation・port・osolve・region・trrail・nation・trroute（全て measurements/m1849_s11_tables.txt にある）。
 import csv, sys, os, statistics as st
 from collections import defaultdict
@@ -130,6 +130,28 @@ def report(name, D):
         xs = [inland_bind(D, s, y) for s in SEEDS]; xs = [x for x in xs if x]
         nb = sum(x[0] for x in xs); nt = sum(x[1] for x in xs)
         print(f'  {y}\t船が縛る {nb}/{nt}（{g(nb / nt if nt else None)}）\t律速 船 {g(mean([x[2] for x in xs]))}・陸 {g(mean([x[3] for x in xs]))}\t上界の律速の平均 {g(mean([x[4] for x in xs]))}	律速＜1 の州 今 {sum(x[5] for x in xs)}→上界の下 {sum(x[6] for x in xs)}')
+    # [9] 史実の桁の線（門・作者 2026-11-16 ①）：c260tt/read_tt.py [12] の頭と同じ数え方（英の年末の海運の容量 1850÷1800・種の中央・線 0.19〜19）。
+    xs = []
+    for s in SEEDS:
+        a = D[s]['tn'].get((1850, 'イギリス')); b = D[s]['tn'].get((1800, 'イギリス'))
+        if a and b:
+            va, vb = fl(a.get('shipCapacityEnd')), fl(b.get('shipCapacityEnd'))
+            xs.append(va / vb if va is not None and vb else None)
+    m9 = med(xs)
+    v9 = 'nan' if m9 is None or m9 != m9 else ('内' if 0.19 <= m9 <= 19 else '外')
+    print(f'[9] 史実の桁の線（門）：英の海運の容量 1850÷1800 の中央 {g(m9)}（線 0.19〜19・Mitchell 約 1.9 倍）→ 線の{v9}')
+    # [10] 1 の下への貼り付き（反証役の低②）：港でない州×年末の四半期のうち律速が 0.999 以上 1 未満の数と、1 ちょうど以上の数（全種の和）。
+    print('[10] 港でない州の律速の 1 の下への貼り付き（年末の四半期・全種の和）：', end='')
+    for y in YEARS:
+        near = one = tot = 0
+        for s in SEEDS:
+            q = D[s]['yq'].get(y)
+            if q is None: continue
+            for (n, rg, sh, cap, thr) in D[s]['reg'].get((q, y), []):
+                if (n, rg) in D[s]['ports'] or thr is None: continue
+                tot += 1; near += 0.999 <= thr < 1.0; one += thr >= 1.0
+        print(f' {y} 0.999〜1 未満 {near}・1 以上 {one}／{tot}', end='')
+    print()
     return
 
 
