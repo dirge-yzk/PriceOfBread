@@ -244,15 +244,13 @@ public class StapleTwoTierTests
     }
 
     [Fact]
-    public void T6_旗1は主食で交差の弾力と削りを読まない()
+    public void T6_旗1は主食で削りを読まない()
     {
         var (cPref, cMin, _) = Costs([true, true, true, true, true]);
         double head = 0.5 * (cPref + cMin);
         var (_, a, _) = Month(1, Plenty, head);
         Action<Coefficients>[] vary =
         [
-            c => c.CrossElasticity = 0.0,
-            c => c.CrossElasticity = 1.2,
             c => { c.PriceFactorMin = 0.9; c.PriceFactorMax = 1.1; },
         ];
         foreach (var v in vary)

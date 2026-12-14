@@ -1,0 +1,12 @@
+(1899) c264cx 事前登録（実装の前の記録・恒等の線）
+[1] 恒等の線・予言 0。計器だけが読む物を消す。旗・係数の値の変更なし。
+[2] 消す物と残す物（c435a90c6 で grep）
+  消す：Coefficients.cs:20 CrossElasticity／EconomyStep.cs:48〜55 CrossSubstitution（private static・読み手は :193 のみ）／:172〜182 計器の月の幾何平均 stapleMeanRatio／:193〜194 subst と bindSum／:197 fdd.ClampBindShare の代入／InstrumentsFd.cs 見出し clampBindShare・欄 ClampBindShare・初期化・書く所。
+  残す：PriceFactorMin・PriceFactorMax（EconomyStep の非主食の値段の弾力が読む）・主食の 2 段の本体・塩の枝。
+  読み手の grep（SimCore・Runner・App・Display・Tests・scripts・docs）：CrossElasticity は Tests 2 件（FoodLedgerTests:53・StapleTwoTierTests:254-255）のみ。clampBindShare を名で読む scripts は 0 件（measurements の過去の生の表のみ）。POB_COEF で CrossElasticity を渡す台本は 0 件。SaveGame は欄名で触るが CrossElasticity は Coefficients の欄＝セーブの対象外（World.Coef は保存の旧版互換不要）。
+  他の線との重なり：c264sl は EconomyStep.cs の別の行（BuyerWedge の monRent）・c264bw は Simulation.cs＝重ならない。
+[3] 試験の書き換え：FoodLedgerTests の前提 1 件（CrossElasticity の Assert を外す・PriceFactor の Assert は残す）。StapleTwoTierTests.T6 1 件（vary の CrossElasticity の 2 行を消す・名を〈旗1は主食で削りを読まない〉へ）。試験の数の差 0。足す試験は無し（消すだけの線・消した名は旗 0 の道の注にのみ残る）。RetiredNameRosterTests への追加は線が決める＝足さない（係数名は Coefficients の欄＝コンパイルが番人）。
+  ㉘ の点検：工業化度の読み手・MoneyStock・route_anchors は触れない。WriterRatchet の宣言は計器の月の計算が減るだけで件数は変わらない見込み（フルスイートで確かめる）。
+[4] 合流の腕 Z：段 2・--removed-cols で fd の表の clampBindShare を宣言。ほかの表と列の差は 0。素の 5 種・計器つき 10 種が m1888 と全行一致。.cost 0 秒の予言（計器の月の計算が減るだけ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所は無い（消すだけ）。
+[6] 追記（フルスイートの赤を見た後・区分＝★(764) 静的な件数の番人の取り直し）：DetMathTests.G1 の DetMath 呼びの下限 147→144。消した DetMath 呼びは Pow（CrossSubstitution）・Log・Exp（計器の幾何平均）の 3 本＝実測 144 と一致。件数の番人は機構の向きを主張しない。これは腕の前の予言の漏れ（結果の後の追記と名乗る）。
