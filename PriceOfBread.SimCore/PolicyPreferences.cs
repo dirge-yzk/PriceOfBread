@@ -80,7 +80,9 @@ public static class PolicyPreferences
             foreach (var r in w.Regions)
             {
                 // (1869) 脅しと得の Δ算入は、効く側（分離の圧・少数派の闘争）が読む州の算入の平均の口（Politics.RegionAvgSuffrageInclusion）に段を渡した差×州の兵でない人口。
+                // 効く側と同じなのは州ごとの Δ算入の定義だけ。州を集める重み（州の兵でない人口に比例）は線が選んだ物で、分離の圧の群衆の項・関税の項とは違う。
                 // 闘争度の重みは分離の圧が読む州の大衆の人口加重の闘争度（Politics.AvgRegionMilitancy）。植民地格の州は植民地参政権の 2 段・本国格の州は移民原住民参政権の 1 段だけが動く。
+                // 移民原住民参政権の脅しは本国格の分離の圧の道を数える（基線では本国格の分離の出来事 0）。移民の法が実際に効く少数派の闘争の道（Politics の inclusionLeft）は脅しに入れていない。
                 double regMil = Politics.AvgRegionMilitancy(r);
                 if (r.Tier == RegionTier.Colonial)
                 {
