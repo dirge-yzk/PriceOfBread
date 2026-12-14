@@ -1,0 +1,42 @@
+(1886) c261ot 事前登録：計器 trnation_s に旧の規則の商船の目標と新÷旧の列を足す（恒等・段 2・SimCore の計算に 0 行）
+枝 c261ot（13d3c9cf3 から）・worktree D:/PoB_work/wt_c261ot・作業フォルダ D:/PoB_work/c261ot_work
+出どころ：00一覧 0 の 105・(1884) tt の反証役 v の中②（同じ盤面で旧の規則の目標を数える列が無い）・実装ログ (1884) :11918・(1880) 教訓 ①（計器の器のファイルに触れる恒等の線は段 2）。答え待ちなし〈AI の推奨〉。
+
+[1] 恒等の線・予言 0
+- 軌道を変えない。触るのは InstrumentsTransport.cs の TargetNatCols と TrNatHeader だけ（計器の列の追加）。Instruments.On の時だけ走る（TargetNatCols は trnation_s の年の終わりの書き出しからしか呼ばれない）。
+- 足す列（trnation_s の右端・この順）：
+  - oldRuleShipTargetIndex：年の終わりの州の値から、計器が自分で組む旧の規則の目標＝人口×w.Coef.TransportTargetPerPop（0.08）×(1＋16.6×SecurityThreat÷SecurityThreatOwnMass)×(1＋州の (1−LastTradeThrottle) の平均)。
+    脅威の項は SecurityThreatOwnMass＞1e-9 かつ比が正で有限の時だけ掛ける・混雑の項は州が 1 つ以上の時だけ掛ける（旧の守りをそのまま写す）。人口は World.TotalPopulation を読むだけ。Transport の関数は呼ばない。
+    16.6 と 1.0 は計器の中の定数（注：(1881) で消した係数の値・計器だけの写し）。消した名は字として使わない（RetiredNameRosterTests の DeletedTt1881）。
+  - targetNewOverOldShare：今の目標÷旧の目標。今の目標は ShipNatCols と同じ ShipInsTarget（潜在量の和×(1＋船の負担)＝InstrumentsTransport.cs の既存の写しと同じ式）。旧が 0 以下なら nan。国が見つからない行は nan nan。
+- 旧の式の正：git show cf4d72267:PriceOfBread.SimCore/Transport.cs :23〜37 の Target と :59 の PreRailCapacity。鉄道の目標の旧の式は入れない（船だけ）。
+- 宣言（ident.sh の字のまま）：--added-cols trnation_s:oldRuleShipTargetIndex,targetNewOverOldShare　--tests-delta 3　（--grown-ok・--added-tables・--cost-allow なし）。段 2＝trnation_s の足した列の外と他の全ての表が全行バイト一致。
+- 浮動小数の順序が変わる箇所：なし（エンジンの式に触れない・計器の新しい列だけ）。紙の台本で旧と新の比較の食い違い 0。
+
+[2] 消す物と残す物・読み手・重なり
+- 消す物：なし（列の追加だけ）。残す物：Coefficients.TransportTargetPerPop（p04_trade.cs:68・名簿 244・読み手は PreRailCapacity と計器の新しい列）。World.SecurityThreat・SecurityThreatOwnMass（World.cs:1053）・Region.LastTradeThrottle は欄のまま読むだけ。
+- 名簿：InstrumentsTransport.cs に抽象値の一掃の名簿の値は無い（計画の担当が grep 済み・線も grep し直す）。工業化度・技術水準・条約港の読みは 0。
+- 読み手（trnation_s の列）：scripts/instruments の読み手は見出しの名で読む（位置で読む物は足した列が右端なので動かない）。試験で位置（末尾 13 列）を数える 2 本を書き換える（下の [3]）。
+- 他の線との重なり：sr は Transport.cs・InstrumentsOsolve.cs・Simulation.cs・ShipReplaceTests 等、lc は docs と台帳の門。InstrumentsTransport.cs と InstrumentColumnTests.cs・TransportInstrumentTests.cs の 2 行は ot だけ。重なり 0。入れない物：Transport.cs・InstrumentsOsolve.cs・:101 の注の 0.898・鉄道の旧の式・陸の分の列。
+
+[3] 足す試験と突然変異・書き換える既存の試験
+- 足す：PriceOfBread.Tests/TrNatOldTargetTests.cs（新・Fact 3 本）。盤面は試験の中で置く（仏 1 国・人口は実データ・州ごとの潜在量・州ごとに違う律速・脅威は自分の分母の 3 倍・船の負担 1.5）。期待値は試験が手で組む（計器の関数を写さない）。
+  - A：列 oldRuleShipTargetIndex が手で組んだ旧の式と一致（相対 1e-12）。脅威 0 と脅威 3 倍で値が違う（脅威の項の働き）。
+  - B：混雑の平均は (1−律速) の平均＝律速を全て 1 にすると混雑の項が 1 になる・全て 0 にすると 2 になる（符号の向き）。律速を 0.2・0.4 など 0.5 以外にして (1−律速) と 律速 を見分ける。
+  - C：targetNewOverOldShare＝ShipInsTarget÷旧（試験が潜在量を回して自分で足す）・SecurityThreatOwnMass＝0 で脅威の項が不発（守り）・州が無い世界と null の世界で nan。
+- 突然変異（名指しの --filter・差分と結果を measurements/m1886_20261214_mut_ot.txt にコミット）：
+  - M1 脅威の項を外す → A と C が赤。
+  - M2 混雑の平均を (1−律速) でなく律速にする → B と A が赤。
+- 書き換える既存の試験（名と数）：2 本・どちらも ★(743) の②に当たる列の名簿の更新（末尾の列名の配列に 2 名を足し、切り出しを [^13..]→[^15..]・Tail("trnation", 13→15)）。
+  - PriceOfBread.Tests/InstrumentColumnTests.cs:156（Tail("trnation", 13, ...)）
+  - PriceOfBread.Tests/TransportInstrumentTests.cs:534（nh[^13..]）
+  - Assert の意味（末尾の列が名の順に並ぶ）は変えない。
+- ソースを走査する番人（㉘）：RetiredNameRosterTests（DeletedTt1881 が消した 2 名を字で見張る）は書き換えない・件数の予言は 0 件。InstrumentHookClosureTests の置き場の名簿（OpenStores）は新しい置き場を作らないので不変。WriterRatchetTests の宣言の表・MoneyStock( の件数・route_anchors.tsv は触れない（予言 0 件）。計器が切れている時は TargetNatCols が呼ばれない＝計算 0（計算量の件数の番人は不変）。
+- 試験の数の差：4046 → 4049（+3）。FullLength 6 は不変。
+
+[4] 予言の量（記録・門にしない）
+- 新÷旧の中央の向き（keep_1884 の生から推せる範囲）：実装ログ (1884) :11918 の腕をまたいだ推し（英÷露の海運の容量 1850 年 1.15→18.7・1900 年 1.33→7.86）と同じ向き＝英÷露の targetNewOverOldShare は 1850・1900 年とも 1 より大きい（英の新÷旧が露より大きい）と予想。値の大きさは生に旧の列が無く推せない（これを測るための列）。
+- 国全体の新÷旧は 1 から桁で離れても記録だけ（採否に使わない）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。腕 Z は段 2（sr を入れる前の木）で、素の 5 種・計器つき 10 種が m1884 と名乗り行を除いて全行一致（trnation_s は足した列の外）。
+- 自前の ident・腕 B は回さない。フルスイート（SKIPINS=1・Tests.Ui を含む）を最後の木で 1 回・走査の束を緑で。
