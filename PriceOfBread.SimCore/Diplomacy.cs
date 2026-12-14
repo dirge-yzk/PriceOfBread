@@ -3271,6 +3271,8 @@ public sealed class Diplomacy
                 if (v < 1e-4) _grudge.Remove(gk); else _grudge[gk] = v;   // 十分薄れたら消す（辞書の有界化）
             }
         }
+        var embPre = dcPre is not null ? Instruments.DipcoolEmbargoBefore(this, c, _tension, _embargo) : null;   // (1889) c262eb 計器 dipcool_s の禁輸の 4 列（読むだけ）
+        if (embPre is not null) Instruments.DipcoolEmbargoAfter(this, _embargo, embPre);
 
         // 外11：緊張キーの2国が「開戦経路を永久に塞がれている」か＝従属関係（TriggerWars の恒久ガード）。
         bool CannotDeclareWar(long key)

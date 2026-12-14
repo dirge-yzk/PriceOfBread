@@ -11,7 +11,8 @@ public static partial class Instruments
         + "obsHyenaRows\tobsHyenaFreshRows\tobsBothRows\tobsOtherRows\tgrudgeRows\tpeaceRows\t"
         + "maxAbsDiffNewGrudge\tmaxAbsDiffNewHigh\tmaxAbsDiffOldHigh\tmaxAbsDiffFrozen\tmaxAbsDiffLow\t"
         + "sumObsCoolGrudge\tsumOldCoolGrudge\tsumNewCoolGrudge\tsumObsCoolFresh\tsumOldCoolFresh\tsumNewCoolFresh\tsumObsCoolFrozen\tsumFrozenRuleCool"
-        + "\tmedRefuseSides\tmedAllyOld\tmedNoAlly\tmedAllyFirst";   // (1708) c209ma 調停の拒否の 4 列（MedRefuseTally）
+        + "\tmedRefuseSides\tmedAllyOld\tmedNoAlly\tmedAllyFirst"   // (1708) c209ma 調停の拒否の 4 列（MedRefuseTally）
+        + "\tembPeacePairs\tembExitRows\tembReleasedRows\tembReleasedAgeMonthsSum";   // (1889) c262eb 平時の禁輸の 4 列（DipcoolEmbargoBefore／After）
 
     /// <summary>旧の規則の率（p06 の DefeatShockTensionRelief の旧の既定・月×衝撃）。係数が 0 の木でも旧の規則を同じ盤面で数えるため、計器が自分で持つ。</summary>
     internal const double DipcoolOldRelief = 2.0;
@@ -31,8 +32,10 @@ public static partial class Instruments
         public double MaxNewGrudge, MaxNewHigh, MaxOldHigh, MaxFrozen, MaxLow;
         public double ObsG, OldG, NewG, ObsF, OldF, NewF, ObsFrozen, RuleFrozen;
         public int MedRef, MedAllyOld, MedNoAlly, MedAllyFirst;   // (1708) c209ma
+        public int EmbPeace, EmbExit, EmbReleased; public double EmbAge;   // (1889) c262eb
     }
-    sealed class DipcoolSink { public DipcoolAcc Acc = new(); public System.IO.StreamWriter? W; public readonly HashSet<(War, Power, Power)> MedSeen = new(); }   // MedSeen：(1708) c209ma 同盟中の拒否の初回の組（計器だけ・Contains だけ）
+    sealed class DipcoolSink { public DipcoolAcc Acc = new(); public System.IO.StreamWriter? W; public readonly HashSet<(War, Power, Power)> MedSeen = new();
+        public int EmbClock; public readonly Dictionary<long, int> EmbStart = new(); }   // (1889) c262eb 計器の月の数と、平時の禁輸の組を最初に見た月（計器だけ・世界に書かない・セーブに載らない）   // MedSeen：(1708) c209ma 同盟中の拒否の初回の組（計器だけ・Contains だけ）
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, DipcoolSink> DipcoolSinks = new();
 
     /// <summary>枝の番号：0＝低い帯・1＝凍結（従属）・2＝ハイエナ・3＝遺恨（遺恨＞0）・4＝平時（遺恨 0）。</summary>
@@ -122,7 +125,8 @@ public static partial class Instruments
             I(a.ObsHy), I(a.ObsHyFresh), I(a.ObsBoth), I(a.ObsOther), I(a.Grudge), I(a.Peace),
             F(a.MaxNewGrudge), F(a.MaxNewHigh), F(a.MaxOldHigh), F(a.MaxFrozen), F(a.MaxLow),
             F(a.ObsG), F(a.OldG), F(a.NewG), F(a.ObsF), F(a.OldF), F(a.NewF), F(a.ObsFrozen), F(a.RuleFrozen),
-            I(a.MedRef), I(a.MedAllyOld), I(a.MedNoAlly), I(a.MedAllyFirst)));
+            I(a.MedRef), I(a.MedAllyOld), I(a.MedNoAlly), I(a.MedAllyFirst),
+            I(a.EmbPeace), I(a.EmbExit), I(a.EmbReleased), F(a.EmbAge)));
     }
 
     /// <summary>(1708) c209ma 調停を拒んだ側ごとの数（Diplomacy.ExecuteMediation の拒否の枝・宣戦の門の直前に呼ぶ）。旧と新の規則を同じ盤面で数える：
@@ -136,6 +140,48 @@ public static partial class Instruments
         a.MedRef++;
         foreach (var w in d.Wars) if ((w.A == g && w.B == refuser) || (w.A == refuser && w.B == g)) return;
         if (d.HasAlliance(g, refuser)) { a.MedAllyOld++; if (sk.MedSeen.Add((war, g, refuser))) a.MedAllyFirst++; } else a.MedNoAlly++;
+    }
+
+    /// <summary>(1889) c262eb 外す段の直前の盤面：交戦でない禁輸の組（PeaceKeys）と、計器が自分で組む外れの資格の組（ExitKeys）。</summary>
+    internal sealed class DipcoolEmbPre { public readonly List<long> PeaceKeys = new(); public readonly HashSet<long> ExitKeys = new(); }
+
+    /// <summary>(1889) c262eb 平時の禁輸の出口の恒等の計器（DriftTension の末・外す段の直前）。交戦は計器が戦争の一覧を自分で走って読み（AtWar・WarKeySet を呼ばない）、
+    /// 外れの資格〈交戦でない・緊張＜FriendlyTensionMax・両向きの TensionRampRemaining が 0〉を自分で組む。旧の規則（外さない）の木でも同じ盤面で数える。乱数を引かない・世界を書かない。</summary>
+    internal static DipcoolEmbPre? DipcoolEmbargoBefore(Diplomacy d, Coefficients c, Dictionary<long, double> tension, HashSet<long> embargo)
+    {
+        if (!Tg.Dipcool) return null;
+        var sk = DipcoolSinks.GetValue(d, _ => new DipcoolSink()); var a = sk.Acc;
+        sk.EmbClock++;
+        var war = new HashSet<long>();
+        foreach (var w in d.Wars) { int x = w.A.Id, y = w.B.Id; war.Add(x < y ? ((long)x << 32) | (uint)y : ((long)y << 32) | (uint)x); }
+        var byId = new Dictionary<int, Power>();
+        foreach (var p in d.Powers) byId.TryAdd(p.Id, p);
+        var pre = new DipcoolEmbPre();
+        foreach (long k in embargo)
+        {
+            if (war.Contains(k)) continue;
+            pre.PeaceKeys.Add(k);
+            sk.EmbStart.TryAdd(k, sk.EmbClock);
+            Power? pa = byId.GetValueOrDefault((int)(k >> 32)), pb = byId.GetValueOrDefault((int)(uint)k);
+            double ramp = pa is null || pb is null ? 0 : System.Math.Abs(d.TensionRampRemaining(pa, pb)) + System.Math.Abs(d.TensionRampRemaining(pb, pa));
+            if (tension.GetValueOrDefault(k) < c.FriendlyTensionMax && ramp == 0) pre.ExitKeys.Add(k);
+        }
+        var peace = new HashSet<long>(pre.PeaceKeys);
+        foreach (long k in new List<long>(sk.EmbStart.Keys)) if (!peace.Contains(k)) sk.EmbStart.Remove(k);   // 交戦に入った組・他の口で外れた組は最初から数え直す
+        a.EmbPeace = pre.PeaceKeys.Count; a.EmbExit += pre.ExitKeys.Count;
+        return pre;
+    }
+
+    /// <summary>(1889) c262eb 外す段の直後：段の前に平時の禁輸だった組のうち禁輸でなくなった組（エンジンが実際に外した量）と、その組の長さ（月）。</summary>
+    internal static void DipcoolEmbargoAfter(Diplomacy d, HashSet<long> embargo, DipcoolEmbPre pre)
+    {
+        var sk = DipcoolSinks.GetValue(d, _ => new DipcoolSink()); var a = sk.Acc;
+        foreach (long k in pre.PeaceKeys)
+        {
+            if (embargo.Contains(k)) continue;
+            a.EmbReleased++;
+            if (sk.EmbStart.Remove(k, out int s0)) a.EmbAge += sk.EmbClock - s0;
+        }
     }
 
     static void DipcoolClose(MultiNationSim sim)
