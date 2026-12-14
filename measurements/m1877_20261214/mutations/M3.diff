@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Politics.cs b/PriceOfBread.SimCore/Politics.cs
+index 66dc20e9c..868dd2c30 100644
+--- a/PriceOfBread.SimCore/Politics.cs
++++ b/PriceOfBread.SimCore/Politics.cs
+@@ -161,7 +161,7 @@ public static class Politics
+             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
+             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
+             double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
+-            double minorityMil = MinorityMilitancyDrive(w, c, p);
++            double minorityMil = 0;
+             if (w.EthnicEnabled)
+                 minorityMil *= inclusionLeft;
+             // [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。

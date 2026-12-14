@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Politics.cs b/PriceOfBread.SimCore/Politics.cs
+index 66dc20e9c..3757cd47f 100644
+--- a/PriceOfBread.SimCore/Politics.cs
++++ b/PriceOfBread.SimCore/Politics.cs
+@@ -65,7 +65,7 @@ public static class Politics
+     /// <summary>(1877) 少数派の闘争の駆動＝MinorityMilitancy×(1−中核の割合)（州の算入の残り inclusionLeft を掛ける前の形・民族の効きの無い世界では 0）。
+     /// 闘争度の目標（Step の少数派の項）と、参政権の範囲の 2 法の好みの脅し（PolicyPreferences.ScopeCell＝その 1 段が取り除く少数派の闘争の目標）が同じ口を読む。</summary>
+     internal static double MinorityMilitancyDrive(World w, Coefficients c, Pop p)
+-        => w.EthnicEnabled ? c.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) : 0;
++        => w.EthnicEnabled ? c.MinorityMilitancy : 0;
+ 
+     internal static double FamineDrive(Pop p, Coefficients c)
+     {

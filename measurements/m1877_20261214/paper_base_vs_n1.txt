@@ -1,0 +1,27 @@
+base	seeds	10
+base	A_up1_after_full_to_own	882	of_with_next	1428	downs	1450	next_any_1q	1065
+base	B_col_reversals	3040	of_steps	3650	reversals_1q	1615
+base	end_nations_col_ne0_per_seed	1.60	total	16
+base	secession_go_rows_per_seed	0.80
+base	colonial_militancy_mean_popweighted	0.196607
+base	migrant_native_steps	572
+base	other_Censorship_reversals	407	of_steps	1576	reversals_1q	110
+base	other_LaborUnion_reversals	234	of_steps	405	reversals_1q	83
+base	H_col_held_own_or_full_nation_quarters	2497	of_sampled	15030
+base	high_col_mil_nation_quarters_up_within_4q	121	of	1698
+base	A_next_any_1q_per_down	0.734
+base	col_reversal_near_suffrage_polity_core_4q	122/3040	0.040	base_rate_nation_quarters	2907/63353	0.046
+arm	seeds	10
+arm	A_up1_after_full_to_own	0	of_with_next	0	downs	0	next_any_1q	0
+arm	B_col_reversals	0	of_steps	0	reversals_1q	0
+arm	end_nations_col_ne0_per_seed	0.00	total	0
+arm	secession_go_rows_per_seed	0.10
+arm	colonial_militancy_mean_popweighted	0.141523
+arm	migrant_native_steps	0
+arm	other_Censorship_reversals	3060	of_steps	5583	reversals_1q	520
+arm	other_LaborUnion_reversals	3599	of_steps	4610	reversals_1q	1648
+arm	H_col_held_own_or_full_nation_quarters	0	of_sampled	15030
+arm	high_col_mil_nation_quarters_up_within_4q	0	of	451
+arm	A_next_any_1q_per_down	nan
+arm	col_reversal_near_suffrage_polity_core_4q	0/0	nan	base_rate_nation_quarters	0/0	nan
+GATE_A	FAIL	arm 0	base 1065	line arm*2<base (next_any_1q)	held arm 0	base 2497	line arm*2>=base	A ok	H ng

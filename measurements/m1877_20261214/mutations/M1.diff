@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index 70379d9bf..6dd984aa9 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -86,7 +86,7 @@ public static class PolicyPreferences
+                 // 飢えや体制への不満の分（闘争度の声と飢えの項）は脅しに数えない。植民地格の州は植民地参政権の 2 段・本国格の州は移民原住民参政権の 1 段だけが動く。
+                 double dm = 0, dsz = 0;
+                 foreach (var p in r.Pops) if (p.IsCommoner) { dm += Politics.MinorityMilitancyDrive(w, c, p) * p.Size; dsz += p.Size; }
+-                double regDrive = dsz > 1e-9 ? dm / dsz : 0;
++                double regDrive = Politics.AvgRegionMilitancy(r);
+                 if (r.Tier == RegionTier.Colonial)
+                 {
+                     var (a0, sz) = Politics.RegionAvgSuffrageInclusion(r, ColonialSuffrageLaw.None, mig);

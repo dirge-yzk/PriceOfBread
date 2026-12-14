@@ -32,32 +32,21 @@ public class SuffrageScopePrefTests
         return PolicyPreferences.Pref(a, bloc, e, w, increasing);
     }
 
-    /// <summary>scope の州の大衆の闘争度を x、他の州の大衆の闘争度を大衆の平均が一定（0.3）になる値に置く。</summary>
-    private static void ShiftMassMilitancy(World w, HashSet<Region> scope, double x, Func<Pop, bool> inScope)
-    {
-        double sIn = 0, sOut = 0;
-        foreach (var (r, p) in w.AllPopsWithRegion()) if (Politics.IsMassPop(p)) { if (scope.Contains(r) && inScope(p)) sIn += p.Size; else sOut += p.Size; }
-        Assert.True(sIn > 0 && sOut > 0, "前提：範囲の内と外に大衆がいる");
-        double outMil = (0.3 * (sIn + sOut) - sIn * x) / sOut;
-        Assert.True(outMil >= 0 && outMil <= 1, $"前提：外の闘争度 {outMil} が 0〜1");
-        foreach (var (r, p) in w.AllPopsWithRegion())
-            p.Militancy = !Politics.IsMassPop(p) ? 0 : scope.Contains(r) && inScope(p) ? x : outMil;
-    }
-
+    // (1877) 脅しの重みは今ある闘争度ではなく少数派の闘争の駆動（Politics.MinorityMilitancyDrive＝MinorityMilitancy×(1−中核の割合)）になった。
+    // G1・G3 (a) の旧の形〈除かれた人の闘争度を上げると好みが増える〉は旧の規則そのものを固定していた＝駆動の係数を上げると好みが増える形へ書き換えた（事前登録 m1877 の ㉜）。
     private static readonly double[] Xs = [0.05, 0.15, 0.25, 0.35];
 
     [Fact]
-    public void G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定()
+    public void G1_植民地の少数派の闘争の駆動を上げると植民地参政権を上げる好みが増える_今の闘争度は一定()
     {
         var w = Board(Suffrage.Universal);
         var colony = Others(w)[0]; colony.Tier = RegionTier.Colonial;
-        var scope = new HashSet<Region> { colony };
-        double prev = double.NegativeInfinity, mass0 = double.NaN;
+        foreach (var p in colony.Pops) p.CoreEthnicShare = new Share(0.5);
+        double prev = double.NegativeInfinity, mass0 = Politics.AvgMassMilitancy(w);
         foreach (double x in Xs)
         {
-            ShiftMassMilitancy(w, scope, x, _ => true);
-            double mm = Politics.AvgMassMilitancy(w);
-            if (double.IsNaN(mass0)) mass0 = mm; else Assert.True(Math.Abs(mm - mass0) < 1e-12, $"前提：大衆の平均の闘争度が一定（{mm} と {mass0}）");
+            w.Coef.MinorityMilitancy = x;
+            Assert.Equal(mass0, Politics.AvgMassMilitancy(w));   // 前提：今の闘争度は動かさない
             double pref = PrefOf(w, PolicyAxis.ColonialSuffrage, 0);
             Assert.True(double.IsFinite(pref));
             Assert.True(pref > prev + 1e-6, $"x={x}：好み {pref} が前の {prev} より増えない");
@@ -90,15 +79,14 @@ public class SuffrageScopePrefTests
     [Fact]
     public void G3_移民原住民参政権も本国格の非中核の州で同じ型()
     {
-        // (a) 闘争の圧：非中核の州の大衆へ闘争度を寄せると好みが増える
+        // (a) 闘争の圧：非中核の州の少数派の闘争の駆動（係数）を上げると好みが増える（(1877) 今の闘争度は読まない）
         var w = Board(Suffrage.Universal);
         var region = Others(w)[0];
         foreach (var p in region.Pops) p.CoreEthnicShare = new Share(0.5);
-        var scope = new HashSet<Region> { region };
         double prev = double.NegativeInfinity;
         foreach (double x in Xs)
         {
-            ShiftMassMilitancy(w, scope, x, _ => true);
+            w.Coef.MinorityMilitancy = x;
             double pref = PrefOf(w, PolicyAxis.MigrantNativeSuffrage, 0);
             Assert.True(pref > prev + 1e-6, $"x={x}：移民の好み {pref} が前の {prev} より増えない");
             prev = pref;
@@ -107,6 +95,7 @@ public class SuffrageScopePrefTests
         // 非中核の州を 1・2・3 州と増やしても、闘争度 0 では trad と modern の好みは 0 のまま。大衆の好みは加わる人の割合（手の算術：Σ Size×(1−中核度)÷Σ Size）。
         // （1 回目の (b)〈非中核を増やすと trad が下がる・手の算術 −加わる÷今の声〉は、エンジンに無い損を固定していた＝事前登録 m1861 で書き換えを名乗った）
         var w2 = Board(Suffrage.Universal);
+        w2.Coef.MinorityMilitancy = 0;   // (1877) 脅しの重みは少数派の闘争の駆動になった＝旧の〈闘争度 0 で脅し 0〉は駆動の係数 0 で置く（損が 0 であることを見る盤面は同じ）
         var others = Others(w2);
         for (int k = 1; k <= 3; k++)
         {
@@ -251,10 +240,11 @@ public class SuffrageScopePrefTests
         return (size > 1e-9 ? inc / size : 1.0, size);
     }
 
-    private static double MyRegionMil(Region r)
+    /// <summary>(1877) 試験の中で組む州の重み＝少数派の闘争の駆動 MinorityMilitancy×(1−中核の割合) を州の大衆（閉じていない・兵でない POP）の人口で平均（旧は今の闘争度の平均＝MyRegionMil）。</summary>
+    private static double MyRegionDrive(Region r, Coefficients c)
     {
         double mil = 0, size = 0;
-        foreach (var p in r.Pops) if (!p.Closed && !p.IsSoldier) { mil += p.Militancy * p.Size; size += p.Size; }
+        foreach (var p in r.Pops) if (!p.Closed && !p.IsSoldier) { mil += c.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) * p.Size; size += p.Size; }
         return size > 1e-9 ? mil / size : 0;
     }
 
@@ -268,7 +258,7 @@ public class SuffrageScopePrefTests
         int colRegions = 0, soldiers = 0;
         foreach (var r in w.Regions)
         {
-            double m = MyRegionMil(r);
+            double m = MyRegionDrive(r, w.Coef);
             soldiers += r.Pops.Count(p => p.IsSoldier && p.Size > 1e-9);
             if (r.Tier == RegionTier.Colonial)
             {
@@ -294,8 +284,8 @@ public class SuffrageScopePrefTests
             Assert.True(Math.Abs(t[k].Threat - eTh) <= 1e-12 * eTh, $"段 {k} の脅し：{t[k].Threat}・組んだ値 {eTh}");
             Assert.True(Math.Abs(t[k].Gain - eGn) <= 1e-12 * eGn, $"段 {k} の得：{t[k].Gain}・組んだ値 {eGn}");
         }
-        // 対照：POP ごとの積（旧の形）とは違う盤面であること（州の平均の積と POP ごとの積の差が許容の外）
-        double perPop = 0; foreach (var p in colony.Pops) perPop += p.Size * p.Militancy * p.CoreEthnicShare.Value;
+        // 対照：POP ごとの積（旧の形）とは違う盤面であること（州の平均の積と POP ごとの積の差が許容の外）。(1877) 重みは駆動の POP ごとの値で組む。
+        double perPop = 0; foreach (var p in colony.Pops) perPop += p.Size * w.Coef.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) * p.CoreEthnicShare.Value;
         Assert.True(Math.Abs(conc * perPop / popAll - t[0].Threat) > 1e-6 * t[0].Threat, "対照：POP ごとの旧の脅しと区別できる盤面");
     }
 
@@ -315,8 +305,8 @@ public class SuffrageScopePrefTests
         double drop = (p0 - p1) / p0;   // なし の算入は 0＝圧は (1−算入) に比例＝下がりの割合は算入の増え
         double popAll = 0; foreach (var (_, p) in w.AllPopsWithRegion()) popAll += p.Size;
         double ns = 0; foreach (var p in colony.Pops) if (!p.IsSoldier) ns += p.Size;
-        double m = MyRegionMil(colony);
-        Assert.True(m > 0 && ns > 0, "前提：州の闘争度と兵でない人口が正");
+        double m = MyRegionDrive(colony, c);
+        Assert.True(m > 0 && ns > 0, "前提：州の少数派の闘争の駆動と兵でない人口が正");
         double seen = t[0].Threat * popAll / (c.SuffrageConcession * m * ns);   // 脅しが見込む州の算入の増え
         Assert.True(t[0].Threat > 0 && drop > 0, $"同じ符号：脅し {t[0].Threat}・分離の圧の下がり {drop}");
         Assert.True(Math.Abs(seen - drop) < 1e-9, $"脅しの見込む算入の増え {seen}・分離の圧の下がりの割合 {drop}");
