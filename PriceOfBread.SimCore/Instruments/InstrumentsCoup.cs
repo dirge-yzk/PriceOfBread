@@ -29,7 +29,7 @@ public static partial class Instruments
         double sold = 0, all = 0;
         foreach (var p in w.AllPops())
         {
-            double m = p.Size * p.Consciousness + p.Size * System.Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * (1.0 - c.DesperationConsciousnessGate * p.Consciousness);
+            double m = p.Size * p.Consciousness + p.Size * System.Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * (1.0 - p.Consciousness);
             all += m;
             if (p.IsSoldier) sold += m;
         }

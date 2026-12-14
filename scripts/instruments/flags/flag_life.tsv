@@ -8,7 +8,6 @@ ReactionFromLoss	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指�
 SecessionPressureScale	1	重み	-	-	-			
 CultureSecessionWeight	1	重み	-	-	-			
 DesperationChallengeWeight	1	重み	-	-	-			
-DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：Coefficients.cs:121 ／ Politics.cs:300・InstrumentsCenter.cs:82・InstrumentsCoup.cs:32 ／ 0（掛け算の 1.0 を外すだけ） ／ 無し ／ 不明 ／ 不明 ／ 期限不明
 DefaultArrearsMonths	1	重み	-	-	-			
 CrimeMilitancyWeight	1	重み	-	-	-			
 CriminalClassEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p02:19 ／ Simulation.cs:2548・:2552・Instruments.cs:1477・:1478 ／ 犯罪者の層を並べる ／／ 3-1. 器（本文で名指し）
@@ -71,7 +70,6 @@ LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れ
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 CultureDistanceFromEthnic	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:95 ／ Politics.cs:819・:820 ／ 0 ／ CaInstruments1206Tests:157・:204（0）・SecessionCoreShareTests:19（両方） ／ 不明 ／ 不明 ／ 期限不明
-RuleOrderByRegion	1	旗	72	74	384c3246b (871)			12-11 棚卸し 束 B 政治と社会：p08:103 ／ Politics.cs:899（:901・:913 の byRegion） ／ 0〜1（:912 付近の `orderR = order` を置き換えるだけ） ／ DominanceSpeedSplitTests:53・RuleSharesFormTests:81・:109（0）・CrimeTests:37・RuleOrderP1Tests:18・:172（両方） ／ 74 ／ (850) c69po 器・(871) で 1（波72） ／ 支配の力と割譲の束（上書き 13）
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:105 ／ MultiNationSim.cs:149 ／ 0 ／ OpeningColonyDominanceTests:14（両方） ／ 86 ／ (952) c84kp（波84） ／ 支配の力と割譲の束（上書き 13）
 CompostLivestockInput	1	重み	-	-	-			
 ModernizationCostGdpShare	1	重み	-	-	-			

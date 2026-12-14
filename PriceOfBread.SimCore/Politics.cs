@@ -302,7 +302,7 @@ public static class Politics
             radical += p.Size * p.Consciousness * p.Militancy;
             if (unionMob > 0 && IsMassPop(p))
                 reformist += p.Size * p.Consciousness * unionMob;
-            double whoActs = 1.0 - c.DesperationConsciousnessGate * p.Consciousness;
+            double whoActs = 1.0 - p.Consciousness;
             radical += p.Size * Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * whoActs;
             conscSum += p.Consciousness * p.Size;
             sizeSum += p.Size;
@@ -883,10 +883,7 @@ public static class Politics
         }
         if (Instruments.On) Instruments.SecObserve(w, c, coerce, stance, hold, sharedDivDom, restive, margins);
         {
-            double order = PoliticalQuantities.Clamp01(w.PublicOrder);
-            bool byRegion = c.RuleOrderByRegion > 0;
-            double rawOrder = 0, mbar = 0;
-            if (byRegion)
+            double rawOrder, mbar;
             {
                 rawOrder = PoliticalQuantities.EffectiveCoerce(w, c) / Math.Max(1e-9, w.TotalPopulation * c.CrimeOrderPerPop);
                 double milSum = 0, sizeSum = 0;
@@ -897,8 +894,7 @@ public static class Politics
             foreach (var r4 in w.Regions)
             {
                 if (r4.Rule.Length != 4) continue;
-                double orderR = order;
-                if (byRegion)
+                double orderR;
                 {
                     double mr = AvgRegionMilitancy(r4);
                     orderR = !(mr > 0) ? 1.0 : PoliticalQuantities.Clamp01(rawOrder * mbar / mr);

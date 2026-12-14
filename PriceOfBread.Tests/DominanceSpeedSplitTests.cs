@@ -50,7 +50,6 @@ public class DominanceSpeedSplitTests
     {
         var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());
         var w = sim.World; var c = w.Coef;
-        c.RuleOrderByRegion = 0;
         c.DominanceIntegralSpeed = FractionPerQuarter.FromQuarter(integral);
         c.RuleRelaxSpeed = FractionPerQuarter.FromQuarter(relax);
         w.PublicOrder = 0.5;
