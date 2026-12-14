@@ -19,3 +19,20 @@ M4 rc=1 E C2 合計:     7
 ---- M4 の差分
 -                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;
 +                if (warKeys.Contains(k)) continue;   // 突然変異 M4：線を無視する
+
+==== 後半：直した形（5cc3788c0）で当て直した突然変異 5 本（使い捨ての木 D:/PoB_work/c262eb_work/mut2＝5cc3788c0 の detached・bash scripts/instruments/c262eb/mut_eb.sh・8 本）====
+生：D:/PoB_work/c262eb_work/mutout2（M*.log・M*.diff）
+予言（事前登録 §14 (e) の表）：M1＝B・C3・E 赤／M2＝C1・E 赤／M3＝D1 赤／M4＝C2・E 赤／M5＝C3 赤（E は緑）
+結果（赤だった門）：
+M1 rc=1 C3 B E 合計:     8
+M2 rc=1 E C1 合計:     8
+M3 rc=1 D1 合計:     8
+M4 rc=1 E C2 合計:     8
+M5 rc=1 C3 合計:     8
+＝5 本とも赤・予言の表と一致。
+---- M2 の差分
+-                if (_tensionRamp.GetValueOrDefault(k) > 0 || _tensionRamp.GetValueOrDefault((lo << 32) | (uint)hi) > 0) continue;   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
++                if (lo < 0 && hi < 0) continue;   // 突然変異 M2：ならしの条件を外す   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
+---- M5 の差分
+-                if (_tensionRamp.GetValueOrDefault(k) > 0 || _tensionRamp.GetValueOrDefault((lo << 32) | (uint)hi) > 0) continue;   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
++                if (_tensionRamp.ContainsKey(k) || _tensionRamp.ContainsKey((lo << 32) | (uint)hi)) continue;   // 突然変異 M5：緩和の負のならしでも止める（前半の形）   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
