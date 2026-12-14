@@ -1,0 +1,14 @@
+diff --git a/PriceOfBread.SimCore/Simulation.cs b/PriceOfBread.SimCore/Simulation.cs
+index 6939d2a18..6b177017a 100644
+--- a/PriceOfBread.SimCore/Simulation.cs
++++ b/PriceOfBread.SimCore/Simulation.cs
+@@ -1173,9 +1173,6 @@ public sealed class Simulation
+             Inputs = [new Input(Catalog.CopperOreId, 1.0), new Input(Catalog.TimberId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CopperId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CopperId))] });
+         producers.Add(new Producer { GoodId = Catalog.LeadId, RecipeName = "木炭製鉛", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+             Inputs = [new Input(Catalog.LeadOreId, 1.0), new Input(Catalog.TimberId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LeadId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LeadId))] });
+-        // ダイナマイト（火薬の製法・発見の表の1860年代・(1873) c258dg で財ダイナマイトを畳んだ）：硫酸（ニトログリセリンの硝化）＋硝石。投入と生産性は消えた財ダイナマイトの行（硫酸0.4・硝石0.1・生産性1.4）をそのまま写した＝無煙火薬と同じ型。
+-        producers.Add(new Producer { GoodId = Catalog.GunpowderId, RecipeName = "ダイナマイト", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+-            Inputs = [new Input(Catalog.SulfuricAcidId, 0.4), new Input(Catalog.SaltpeterId, 0.1), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });
+         // 無煙火薬（火薬38の近代レシピ・発見の表の1880年代）：硫酸(ニトロセルロースの硝化)＋硝石＋綿花。高エネルギー密度＝総投入質量が黒色火薬(1.0)より小さい(0.55)＝少量で同威力＝onset後にコストで勝つ。
+         producers.Add(new Producer { GoodId = Catalog.GunpowderId, RecipeName = "無煙火薬", Productivity = 2.0 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+             Inputs = [new Input(Catalog.SulfuricAcidId, 0.3), new Input(Catalog.SaltpeterId, 0.2), new Input(Catalog.CottonId, 0.05), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });

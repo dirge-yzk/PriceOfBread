@@ -1,0 +1,5 @@
+M2 13:29
+  失敗 PriceOfBread.Tests.RemovalGammaTests.G1_海路の成約に保険料が乗らず買わない州の商人の貯蓄は動かない
+  エラー メッセージ:
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+build_errors=0
