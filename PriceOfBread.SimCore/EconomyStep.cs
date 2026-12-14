@@ -581,7 +581,7 @@ public static class EconomyStep
 
     // 〔履歴 EconomyStep.cs#56〕同業組合の取り分（職人の自営レシピの財の割合）は (1853) で消した（台帳 A033・A079）。
     /// <summary>
-    /// 独占レント（塩(6)の王室の gabelle・茶(74)の東インド会社）の上乗せ率＝premium×独禁法係数（MonopolyRentFactor）。〔履歴 EconomyStep.cs#57〕
+    /// 独占レント（茶(74)の東インド会社）の上乗せ率＝premium×独禁法係数（MonopolyRentFactor）。〔履歴 EconomyStep.cs#57〕
     /// </summary>
     internal static double MonopolyDegree(Region r, Coefficients c, double premium)
         => !(c.MonopolyRentPremium > Eps) ? 0
@@ -597,8 +597,8 @@ public static class EconomyStep
             : 0;
         double distM = region.MerchantPopIndex >= 0 && !isService ? coef.MerchantMargin : 0;
         double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap) : 0;
-        // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
-        double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
+        // 茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
+        double monRent = gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
         return (stateMonop, distM, monRent, insure);
     }
 
@@ -1618,7 +1618,7 @@ public static class EconomyStep
                     region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
                     region.CumStateMonopolyRevenue += qty * m.Price * stateMonop;   // 診断：専売益の累積（UI予算表示）
                     if (distM > 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(qty * m.Price * distM);   // 流通マージン＝商人の収入（消費者→商人で保存）
-                    if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・塩(6)は国庫(王室のgabelle)へ（消費者→保有者で保存）
+                    if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・投資家の層の無い州は国庫へ（消費者→保有者で保存）
                     {
                         double monPay = qty * m.Price * monRent;
                         if (gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count)

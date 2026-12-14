@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 public sealed partial class Coefficients
 {
     // === テーマI（国際貿易・植民地）===
-    public double MonopolyRentPremium = 0.15;   // 伝統的独占(塩の王室のgabelle・茶の東インド会社)の買い手価格上乗せ率
+    public double MonopolyRentPremium = 0.15;   // 伝統的独占(茶の東インド会社)の買い手価格上乗せ率
 
     // --- 資本・建設（§2.4 拡張：地域集約の「工業化度」。投資＝機械・セメントを消費して積む）---
     public double IndDepreciation = 0.003;        // 工業資本の減価率
