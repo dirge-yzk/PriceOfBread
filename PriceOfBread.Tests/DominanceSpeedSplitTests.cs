@@ -52,7 +52,8 @@ public class DominanceSpeedSplitTests
         var w = sim.World; var c = w.Coef;
         c.DominanceIntegralSpeed = FractionPerQuarter.FromQuarter(integral);
         c.RuleRelaxSpeed = FractionPerQuarter.FromQuarter(relax);
-        w.PublicOrder = 0.5;
+        w.Coercion = 0.5 * System.Math.Max(1.0, c.PoliticalReferencePop) * c.CrimeOrderPerPop;   // (1903) 州の秩序＝R（切る前の被覆 0.5）：闘争度がどの州も同じなら無統治の目標は 0.5×(1−到達)
+        foreach (var rg in w.Regions) foreach (var p in rg.Pops) p.Militancy = 0.1;
         foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.RuleInit = [1.0, 0.0, 0.0, 0.0]; r.Dominance = 0.5; }
         Politics.CheckSecession(w, c, 0.0);
         var m = w.Regions.Single(r => r.Name == "マルセイユ");
