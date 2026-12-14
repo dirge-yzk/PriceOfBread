@@ -91,7 +91,27 @@ public static partial class Instruments
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
     internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); RailNatClear(sim); }
-    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; }
+    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) { TgtMonth.Remove(n.World); foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; } }
+
+    /// <summary>(1881) c260tt 国の計器の目標の年の中の月の頭の最小と最大（RailMonthBegin が書く・年の書き出しで消す）。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
+
+    /// <summary>(1881) c260tt trnation_s の末尾 4 列：inlandPotentialShare（年の終わりの港でない州の潜在量÷全ての州の潜在量）・targetMonthMinMaxShare（月の頭の計器の目標の年の中の最小÷最大）・
+    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに港の州で LastTradeThrottle＜PortCongestionTarget の州の数）。国が見つからない行は nan。</summary>
+    static string TargetNatCols(World? w)
+    {
+        if (w is null || w.Regions.Count == 0) return "nan\tnan\tnan\tnan";
+        double all = 0, inland = 0, thr = 0; long gate = 0;
+        foreach (var r in w.Regions)
+        {
+            double p = r.LastTradePotential > 0 ? r.LastTradePotential : 0.0;
+            all += p; if (!r.IsPort) inland += p;
+            thr += r.LastTradeThrottle;
+            if (r.IsPort && r.LastTradeThrottle < w.Coef.PortCongestionTarget) gate++;
+        }
+        double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
+        return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate);
+    }
 
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
@@ -102,9 +122,10 @@ public static partial class Instruments
         + "landSeaRatioSeller\tlandSeaRatioBuyer\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tvalueSeaRouteGoldPerYear\tvalueTimesEqBookKmGoldPerYear\tvalueTimesEqSeaKmGoldPerYear\tvalueTimesEqLandKmGoldPerYear\t"
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
     const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
-        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex"
+        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare"
         + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
-        + "\tshipCapacityEnd\tshipFillShare";   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
+        + "\tshipCapacityEnd\tshipFillShare"   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
+        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount";   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -133,7 +154,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w)));
+                ShipNatCols(w), TargetNatCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -348,22 +369,12 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, RailAcc> RailAccs = new();
     internal static RailAcc RailOf(Region r) => RailAccs.GetValue(r, _ => new RailAcc());
 
-    /// <summary>計器の目標（門なし）。脅威の項を含む／含まない。</summary>
-    static double RailInsTarget(World w, Coefficients c, bool threat)
+    /// <summary>計器の目標（門なし）＝州の潜在量 LastTradePotential（正の物）の和×(1＋植民地の船の負担)（(1881) c260tt・計器が自分で州を回して足す）。</summary>
+    static double RailInsTarget(World w)
     {
-        double pop = w.TotalPopulation;
-        double tg = pop * c.TransportTargetPerPop;
-        if (threat && c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
-        {
-            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
-            if (ratio > 0 && double.IsFinite(ratio)) tg *= 1.0 + c.ThreatRailTargetWeight * ratio;
-        }
-        if (c.TransportCongestionWeight > 0 && w.Regions.Count > 0)
-        {
-            double s = 0; foreach (var r in w.Regions) s += 1.0 - r.LastTradeThrottle;
-            tg *= 1.0 + c.TransportCongestionWeight * (s / w.Regions.Count);
-        }
-        return tg;
+        double s = 0;
+        foreach (var r in w.Regions) if (r.LastTradePotential > 0) s += r.LastTradePotential;
+        return s * (1.0 + w.ColonialShipBurden);
     }
     static double RailInsShare(World w, Region r)
     {
@@ -400,6 +411,7 @@ public static partial class Instruments
     internal static RailMonth? RailMonthBegin(World w, Coefficients c)
     {
         { int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) RailOf(r).RailProducedYr += r.Markets[g].LastProduced; }   // (1477) trnation_s の railGoodProducedQtyPerYear
+        { double tg = RailInsTarget(w); var t = TgtMonth.GetValue(w, _ => [double.PositiveInfinity, double.NegativeInfinity]); if (tg < t[0]) t[0] = tg; if (tg > t[1]) t[1] = tg; }   // (1881) c260tt targetMonthMinMaxShare
         var m = new RailMonth(w, c);
         foreach (var r in w.Regions)
         {
@@ -423,7 +435,7 @@ public static partial class Instruments
         {
             W = w; C = c;
             bool gate = Transport.RailBuyGate(w);   // (1477) 門の bool だけはエンジンの関数を読む
-            Target = gate ? RailInsTarget(w, c, true) : 0.0;
+            Target = gate ? RailInsTarget(w) : 0.0;
             OutShare = RailInsOutShares(w);
             SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
         }
@@ -559,7 +571,7 @@ public static partial class Instruments
             return;
         }
         var nc = RailNeeds.GetValue(w, _ => new RailNeedCache());
-        if (nc.Serial != m.ClearingSerial || !ReferenceEquals(nc.M, m)) { nc.Serial = m.ClearingSerial; nc.M = m; nc.Target = RailInsTarget(w, c, true); nc.Out = RailInsOutShares(w); }
+        if (nc.Serial != m.ClearingSerial || !ReferenceEquals(nc.M, m)) { nc.Serial = m.ClearingSerial; nc.M = m; nc.Target = RailInsTarget(w); nc.Out = RailInsOutShares(w); }
         double phi = RailInsPhi(t, nc.Target * RailInsShare(w, r));
         double terr = (1.0 - phi) * h + phi * rl;
         double exp = ratio * terr;
@@ -577,12 +589,12 @@ public static partial class Instruments
         if (terr > 0 && phi > 0) a.InsRail += landFreight * (phi * rl / terr);
     }
 
-    /// <summary>trnation_s の末尾 3 列：railTargetIndex（計器の目標・門なし）・railFillShare（RailCapacity÷目標）・railTargetNoThreatIndex（脅威の項を除く）。</summary>
+    /// <summary>trnation_s の 2 列：railTargetIndex（計器の目標・門なし）・railFillShare（RailCapacity÷目標）。(1881) c260tt 脅威の項を消したので railTargetNoThreatIndex の列を消した。</summary>
     static string RailNatCols(World? w)
     {
-        if (w is null) return "nan\tnan\tnan";
-        double tg = RailInsTarget(w, w.Coef, true), tn = RailInsTarget(w, w.Coef, false);
-        return F(tg) + "\t" + F(tg > 0 ? w.RailCapacity / tg : double.NaN) + "\t" + F(tn);
+        if (w is null) return "nan\tnan";
+        double tg = RailInsTarget(w);
+        return F(tg) + "\t" + F(tg > 0 ? w.RailCapacity / tg : double.NaN);
     }
 
     /// <summary>(1477) trnation_s の末尾 5 列：railGateWorldFlag（エンジンの買う門＝Transport.RailBuyGate）・railGoodProducedQtyPerYear（月の頭の LastProduced の和の年の和）・
@@ -596,11 +608,11 @@ public static partial class Instruments
     }
     static double RailStockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
 
-    /// <summary>(1716) c212ts trnation_s の末尾 2 列：shipCapacityEnd（年の終わりの ShipCapacity）・shipFillShare（÷計器の目標 RailInsTarget〔脅威と混雑の項を含む〕）。国が見つからない行は nan。</summary>
+    /// <summary>(1716) c212ts trnation_s の末尾 2 列：shipCapacityEnd（年の終わりの ShipCapacity）・shipFillShare（÷計器の目標 RailInsTarget〔潜在量の和×(1＋船の負担)〕）。国が見つからない行は nan。</summary>
     static string ShipNatCols(World? w)
     {
         if (w is null) return "nan\tnan";
-        double tg = RailInsTarget(w, w.Coef, true);
+        double tg = RailInsTarget(w);
         return F(w.ShipCapacity) + "\t" + F(tg > 0 ? w.ShipCapacity / tg : double.NaN);
     }
 
@@ -616,7 +628,7 @@ public static partial class Instruments
             var w = n.World; var c = w.Coef; string nation = NameOf(w);
             if (w.Regions.Count == 0) continue;
             bool gate = Transport.RailBuyGate(w);   // (1477)
-            double tg = RailInsTarget(w, c, true);
+            double tg = RailInsTarget(w);
             var outSh = RailInsOutShares(w);   // (1137) 年の終わりの計器の産出の比
             foreach (var r in w.Regions)
             {

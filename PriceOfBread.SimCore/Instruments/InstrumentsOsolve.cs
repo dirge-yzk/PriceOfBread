@@ -16,19 +16,13 @@ public static partial class Instruments
         + "\tteSolvedFlag\tteCapacityBeforeStock\tteTargetPredStock\tteCapacityPredStock\tteCapacityAfterStock\tteInvestorRegionsCount"
         + "\tteShipStockInvBeforeQty\tteShipStockInvAfterQty\tteKeepWantPredQty\tteShipDemandBeforeQty";   // (1725) c215te 助走の終わりの解きの 10 列（呼ばれなかった行は nan）
 
-    /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・
+    /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝州の潜在量 LastTradePotential（正の物）の和×(1＋植民地の船の負担)（(1881) c260tt・脅威と混雑の項は消した）・
     /// 不動点＝r×目標÷(1−(1−r)(1−d))（投資家の居る州が無ければ r＝0）。戻り値＝(目標, 不動点, 投資家の居る州の数)。</summary>
     static (double tgt, double pred, int inv) OsShipPred(World w, Coefficients c)
     {
-        double tgt = w.TotalPopulation * c.TransportTargetPerPop;
-        if (c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
-        {
-            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
-            if (ratio > 0 && double.IsFinite(ratio)) tgt *= 1.0 + c.ThreatRailTargetWeight * ratio;
-        }
-        int inv = 0; double cong = 0;
-        foreach (var r in w.Regions) { if (r.InvestorPopIndex >= 0) inv++; cong += 1.0 - r.LastTradeThrottle; }
-        if (c.TransportCongestionWeight > 0 && w.Regions.Count > 0) tgt *= 1.0 + c.TransportCongestionWeight * (cong / w.Regions.Count);
+        int inv = 0; double pot = 0;
+        foreach (var r in w.Regions) { if (r.InvestorPopIndex >= 0) inv++; if (r.LastTradePotential > 0) pot += r.LastTradePotential; }
+        double tgt = pot * (1.0 + w.ColonialShipBurden);   // (1881) c260tt 目標＝州の潜在量の和×(1＋植民地の船の負担)（計器が自分で足す）
         double rr = inv > 0 ? c.TransportBuildRate : 0.0;
         double den = 1.0 - (1.0 - rr) * (1.0 - c.TransportDecay);
         return (tgt, den > 0 ? rr * tgt / den : double.NaN, inv);
