@@ -1,0 +1,9 @@
+applied M1 PriceOfBread.SimCore/PolicyPreferences.cs
+  失敗 PriceOfBread.Tests.ColonialSuffrageThreatTests.G2_脅しは試験の中で組んだ少数派の闘争の駆動の州の平均と一致 [2 s]
+  失敗 PriceOfBread.Tests.ColonialSuffrageThreatTests.G4_段を自国民のみから全面へ動かしても上げの正味の符号は同じ [197 ms]
+  失敗 PriceOfBread.Tests.ColonialSuffrageThreatTests.G1_今の闘争度を大きく変えても脅しはビットで同じ [190 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致 [165 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致 [227 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型 [279 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の少数派の闘争の駆動を上げると植民地参政権を上げる好みが増える_今の闘争度は一定 [119 ms]
+失敗!   -失敗:     7、合格:     8、スキップ:     0、合計:    15、期間: 4 s - PriceOfBread.Tests.dll (net10.0)

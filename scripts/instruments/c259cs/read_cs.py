@@ -169,6 +169,7 @@ def show(tag, r):
 
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
     base, arm, s0 = sys.argv[1], sys.argv[2], int(sys.argv[3])
     n = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     rb = read_dir(base, s0, n)

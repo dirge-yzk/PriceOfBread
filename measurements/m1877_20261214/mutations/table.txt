@@ -1,0 +1,6 @@
+(1877) c259cs 突然変異の表（使い捨ての木 D:/PoB_work/c259cs_work/mut＝737d960d8 から・台本 scripts/instruments/c259cs/mutate.py・回し方 D:/PoB_work/c259cs_work/runmut.sh）
+試験の絞り：ColonialSuffrageThreatTests（G1〜G4）と SuffrageScopePrefTests（11 本）の 15 本。元の木 737d960d8 では 15 本とも緑。
+突然変異	予言（事前登録）	見た赤	見た緑	予言との一致
+M1 m_r を Politics.AvgRegionMilitancy(r) に戻す（何もしない実装）	G1 赤・G2 赤・G4 赤・G3 緑	新 G1・G2・G4／書き換えた旧 G1・G3・G7・G8	新 G3／旧 G2・G4×2・G5・G6・G9・端	一致（書き換えた 4 本も旧の形で赤＝書き換えを外す突然変異の赤）
+M2 口から (1−中核の割合) を外す	G2 赤・G3 赤・G1 緑・G4 不定	新 G2・G3／旧 G2・G7・G8	新 G1・G4	一致（G4 は緑）
+M3 闘争度の目標の少数派の項が口を通らず 0	G3 赤・他は緑	新 G3	他の 14 本	一致

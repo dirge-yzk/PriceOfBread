@@ -1,0 +1,7 @@
+applied M2 PriceOfBread.SimCore/Politics.cs
+  失敗 PriceOfBread.Tests.ColonialSuffrageThreatTests.G2_脅しは試験の中で組んだ少数派の闘争の駆動の州の平均と一致 [1 s]
+  失敗 PriceOfBread.Tests.ColonialSuffrageThreatTests.G3_闘争度の目標の少数派の項は同じ口を通る [267 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致 [234 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致 [202 ms]
+  失敗 PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術 [216 ms]
+失敗!   -失敗:     5、合格:    10、スキップ:     0、合計:    15、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
