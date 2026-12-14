@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Instruments/InstrumentsImcap.cs b/PriceOfBread.SimCore/Instruments/InstrumentsImcap.cs
+index e4998a5e0..e43066168 100644
+--- a/PriceOfBread.SimCore/Instruments/InstrumentsImcap.cs
++++ b/PriceOfBread.SimCore/Instruments/InstrumentsImcap.cs
+@@ -32,7 +32,7 @@ public static partial class Instruments
+         a.Rows++;
+         if (imp > 0) a.RowsI++;
+         if (newS != oldS) a.RowsDiff++;
+-        a.SumOld += oldS; a.SumNew += newS; a.SumD += d; a.SumI += imp;
++        a.SumOld += newS; a.SumNew += oldS; a.SumD += d; a.SumI += imp;
+         a.ValOld += oldS * mk.Price; a.ValNew += newS * mk.Price;
+     }
+ 

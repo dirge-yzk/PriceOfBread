@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Simulation.cs b/PriceOfBread.SimCore/Simulation.cs
+index 5dd0b5503..e8b4c02a5 100644
+--- a/PriceOfBread.SimCore/Simulation.cs
++++ b/PriceOfBread.SimCore/Simulation.cs
+@@ -2587,7 +2587,7 @@ public sealed class Simulation
+                 for (int gi = 0; gi < r.Markets.Length; gi++)
+                 {
+                     var m = r.Markets[gi];
+-                    double t = MarketFlow.TargetStockOf(c, m.LastDemand, r.GoodOf(gi) is { } gd ? MarketFlow.PriceOverRef(m.Price, gd.RefPrice, World.PriceLevel) : 1.0);   // (1902) c265pr 月の歩と同じ比（州の物価は月の歩が国の物価を写す＝国の物価を読む・財の無い市場は月の歩が動かさない＝比 1＝旧と同じ）
++                    double t = MarketFlow.TargetStockOf(c, m.LastDemand, r.GoodOf(gi) is { } gd ? 1.0 : 1.0);   // (1902) c265pr 月の歩と同じ比（州の物価は月の歩が国の物価を写す＝国の物価を読む・財の無い市場は月の歩が動かさない＝比 1＝旧と同じ）
+                     m.PrevStock += t - m.Stock;
+                     m.Stock = t; m.TargetStock = t;
+                 }
