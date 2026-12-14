@@ -43,6 +43,82 @@ public class DemographyBirthWeightTests
             $"同じ構成・同じ規模の州の1人あたりの増減が違う（農民 {gf0:E6}・{gf1:E6}／工場労働者 {gu0:E6}・{gu1:E6}）＝州への出生の取り分が過去の構成を覚えている");
     }
 
+    // (1898) c264bw：州の中の階級への出生の配りを、州どうしの配りと同じ鍵〈規模×今の出産可能のプール〉にそろえた（旧＝今のプール÷開幕に凍らせたプール）。
+    //   国の出生の総数は凍結の分母のまま（massBirthWeight×率・H25 の残り）。事前登録 measurements/m1898_20261215_prereg_bw.txt。
+    static Pop OfCls(World w, int region, int cls) { foreach (var p in w.Regions[region].Pops) if (p.ClassId == cls) return p; throw new System.InvalidOperationException(); }
+    static void FedAll(World w) { foreach (var r in w.Regions) foreach (var p in r.Pops) { p.FoodNeed = 0.8 * p.Size; p.FoodMet = p.FoodNeed; } }
+
+    [Fact]
+    public void 州の中の出生は規模と今のプールに比例する_開幕の凍結の分母に依らない()
+    {
+        // 新1：同じ州に、今の構成と規模が同じで開幕の凍結の分母（InitialFertileShare）だけが 2 倍違う 2 つの POP を置く。
+        //   新しい配り＝出生は規模×今のプールに比例＝2 つの POP の 1 人あたりの増減は一致する。旧の配り（今÷凍結）では分母の小さい方が 2 倍産む。
+        var sim = new Simulation(new Scenario { Seed = 1, Kind = ScenarioKind.RegionalFamine }, new NullAgent());
+        var w = sim.World;
+        FedAll(w); sim.DemographicStep();   // 凍結の分母を捕まえる
+        Pop a = OfCls(w, 0, 0), b = OfCls(w, 0, 1);
+        b.Ages = (double[])a.Ages.Clone(); b.Size = a.Size;
+        b.InitialFertileShare = new Share(0.5 * a.InitialFertileShare.Value);
+        Assert.True(a.InitialFertileShare.Value > 0 && b.InitialFertileShare.Value < a.InitialFertileShare.Value, "前提：凍結の分母が違う");
+        FedAll(w);
+        double a0 = a.Size, b0 = b.Size, births0 = w.DiagBirths;
+        sim.DemographicStep();
+        Assert.True(w.DiagBirths > births0, "前提：出生がある月");
+        double ga = (a.Size - a0) / a0, gb = (b.Size - b0) / b0;
+        double perCapBirth = (w.DiagBirths - births0) / System.Linq.Enumerable.Sum(System.Linq.Enumerable.SelectMany(w.Regions, r => r.Pops), p => p.IsSoldier ? 0 : p.Size);
+        Assert.True(System.Math.Abs(ga - gb) < 1e-6 * perCapBirth,
+            $"同じ構成・同じ規模の POP の 1 人あたりの増減が凍結の分母で違う（{ga:E8}・{gb:E8}・1 人あたりの出生の目安 {perCapBirth:E4}）");
+    }
+
+    [Fact]
+    public void 出生の配りは州の取り分と州の中の取り分の積_州ごとと国の和が総数に閉じる()
+    {
+        // 新2・新3：凍結の分母を捕まえた後、構成と凍結の分母をばらばらに崩して 1 か月回す。
+        //   各 POP の出生＝規模の増え＋平常の死（国の平常の死の率×規模×年齢の指数・飢えは Fed で 0）を盤面から組み立て、
+        //   ①POP の出生÷総数＝規模×今のプール÷国の和（州の取り分×州の中の取り分）②州ごとの和＝州の取り分×総数 ③国の和＝総数
+        //   ④総数＝粗出生（月）×出生率×Σ規模×今のプール÷凍結の分母（国の総数の式は変えない）を確かめる。
+        var sim = new Simulation(new Scenario { Seed = 1, Kind = ScenarioKind.RegionalFamine }, new NullAgent());
+        var w = sim.World;
+        FedAll(w); sim.DemographicStep();
+        var skew = OfCls(w, 1, 0).Ages;
+        for (int k = 3; k < 10; k += 2) { skew[k - 1] += 0.6 * skew[k]; skew[k] *= 0.4; }   // 不足州の農民：10〜49 の女の 6 割を男へ（今のプールが減る）
+        var pw = OfCls(w, 0, 1); pw.InitialFertileShare = new Share(0.4 * pw.InitialFertileShare.Value);   // 本国の州の工場労働者：凍結の分母だけを小さく
+        OfCls(w, 1, 1).Size *= 1.7;   // 不足州の工場労働者：規模だけを変える
+        FedAll(w);
+        var c = w.Coef;
+        var pops = new System.Collections.Generic.List<(int ri, Pop p, double size0, double key, double bw, double idx)>();
+        var mw = Pop.MortalityWeights(c.CrudeBirthRatePerYear.Value);
+        double sumKey = 0, sumBw = 0, sumDw = 0;
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+            foreach (var p in w.Regions[ri].Pops) if (!p.IsSoldier)
+            {
+                double pool = Simulation.FertilePool(p, c), idx = 0;
+                for (int k = 0; k < mw.Length; k++) idx += mw[k] * p.Ages[k];
+                double key = p.Size * pool, bw = p.Size * pool / p.InitialFertileShare.Value;
+                pops.Add((ri, p, p.Size, key, bw, idx)); sumKey += key; sumBw += bw; sumDw += p.Size * idx;
+            }
+        Assert.True(pops.Count >= 4, $"前提：州 2 つ×階級 2 つ以上（{pops.Count}）");
+        double b0 = w.DiagBirths, d0 = w.DiagDeaths;
+        sim.DemographicStep();
+        double total = w.DiagBirths - b0, deaths = w.DiagDeaths - d0;
+        Assert.True(total > 0 && deaths > 0, "前提：平常の月（出生も平常の死もある）");
+        double deathRate = deaths / sumDw;
+        double expectTotal = Calendar.PerYearToPerMonth(c.CrudeBirthRatePerYear).Value * w.DiagFertility * sumBw;
+        Assert.True(System.Math.Abs(total - expectTotal) < 1e-9 * expectTotal, $"国の出生の総数が凍結の分母の式と違う（{total:R}・式 {expectTotal:R}）");
+        var regSum = new double[w.Regions.Count]; var regKey = new double[w.Regions.Count];
+        double sumBirths = 0;
+        foreach (var (ri, p, size0, key, bw, idx) in pops)
+        {
+            double births = (p.Size - size0) + deathRate * size0 * idx;
+            regSum[ri] += births; regKey[ri] += key; sumBirths += births;
+            Assert.True(System.Math.Abs(births / total - key / sumKey) < 1e-7,
+                $"州 {ri} の階級 {p.ClassId} の出生の取り分 {births / total:E8} が 規模×今のプール÷国の和 {key / sumKey:E8} と違う");
+        }
+        for (int ri = 0; ri < regSum.Length; ri++)
+            Assert.True(System.Math.Abs(regSum[ri] - total * regKey[ri] / sumKey) < 1e-7 * total, $"州 {ri} の出生の和が州の取り分と違う");
+        Assert.True(System.Math.Abs(sumBirths - total) < 1e-7 * total, $"POP の出生の和 {sumBirths:R} が総数 {total:R} に閉じない");
+    }
+
     [Fact]
     public void 平常の死は年齢の構成で配る_年寄りの多いPOPほど多く死ぬ()
     {
