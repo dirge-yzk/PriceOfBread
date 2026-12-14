@@ -4,7 +4,7 @@
              xmlns:ctl="using:PriceOfBread.App.Controls"
              x:Class="PriceOfBread.App.Views.Pages.ProductionPage"
              x:DataType="vm:GameViewModel">
-    <!-- Views/Pages/ProductionPage.axaml ＝ 生産のページ（設計 §3-3・Qキー）。欄＝供給の網（盤）・財の表・選んだ財の詳細・州別の工場・労働の表・設備の表。
+    <!-- Views/Pages/ProductionPage.axaml ＝ 生産のページ（設計 §3-3・Qキー）。欄＝供給の網（盤）・選んだ財の詳細・州別の工場・財の表（この順・作者の指示 2026-12-15）。工場全体の定員と労働力は上の行（ProductionHost）。
          旧の生産タブ（全画面の盤＋右の 530 幅のパネル）を欄に分けた物。欄の並べ（幅で 3／2／1 列・欄は常に開いている）は PageGrid が決める
          （並べの表は ProductionPage.axaml.cs）。表の行と列は本体の目録（SimCore/Display の ProductionTables）が名乗る。
          盤は今の物をそのまま移した（共通の部品にしない）：座標は盤の視野の幅に追従して置き直す（GameViewModel.SetProdViewport）。
@@ -183,10 +183,13 @@
             </ctl:Section.Body>
         </ctl:Section>
 
-        <!-- 選んだ財の詳細：全国の需給・費用の積み上げ・価格・世界価格の線・補助金/専売/売買の方針・用途。 -->
-        <ctl:Section x:Name="DetailSection" Key="detail" Title="選んだ財" FitContent="True" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <!-- 選んだ財の詳細（作者の指示 2026-12-15「財の流れタブは廃止。ただ情報欄は財の流れの方が見やすいので、生産 tab の財詳細はそちらに寄せる」）：
+             見出し・工場の定員・量（名前と値の 1 行ずつ）・稼働率の内訳（稼働率＝採算×投入充足×在庫調整×慣性・一番小さい因子が赤・横に元）・
+             材料の表（投入充足の元）・費用の内訳と価格の積み上げ（採算の元）・補助金と専売・価格の推移・世界の中の位置・用途の表。
+             中身が欄より高い時は欄の中で流れる（見出しは止まる）。 -->
+        <ctl:Section x:Name="DetailSection" Key="detail" Title="選んだ財" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
             <ctl:Section.Body>
-                <StackPanel Spacing="4" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Spacing="6" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <!-- 見出し行（作者仕様2026-08-10 再構成）＝カテゴリ　材名。 -->
                         <!-- ★閉じるボタン（作者指示2026-08-11）＝右パネルだけを畳む。TABでも同じことが起きる（2段で閉じる）。 -->
                         <Grid ColumnDefinitions="*,Auto">
@@ -209,43 +212,37 @@
                         </Grid>
                         <!-- 工場の席（作者の指示 2026-12-06）＝この財の工場の席に対する労働者（赤）・機械（青）・空き（灰）。席の無い財は出さない -->
                         <ctl:SeatBars Line="{Binding ProdSeats}"/>
-                        <!-- ①数値ブロック＝**2行**（作者指示2026-08-10）：
-                                 1行目 RGO生産量　工場生産量　移入量
-                                 2行目 国内消費　移出量　廃棄率
-                             ★項目の切れ目で折り返す（2026-08-02の Segs を配線・2026-08-09）：日本語は語境界を持たないので
-                             TextWrapping は「移入量 1.2/k」のように**文字の途中**で割る。全角スペース区切りの断片を WrapPanel に
-                             並べれば折返しは必ず項目の切れ目で起きる。
-                             ★旧「材料供給:n%」の行は廃止＝材別の供給率が下の生産コスト欄の各行に出る（作者指示F）。 -->
-                        <ItemsControl ItemsSource="{Binding ProdDetail.NatSegs}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemSpacing="10"/></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
+                        <Grid ColumnDefinitions="*,16,*">
+                            <StackPanel Grid.Column="0">
+                                <ctl:StatRow Label="生産量" Value="{Binding ProdDetail.ProdText}"/>
+                                <ctl:StatRow Label="国内消費" Value="{Binding ProdDetail.SoldText}"/>
+                                <ctl:StatRow Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <ctl:StatRow Label="移出量" Value="{Binding ProdDetail.ExpText}"/>
+                                <ctl:StatRow Label="移入量" Value="{Binding ProdDetail.ImpText}"/>
+                                <ctl:StatRow Label="工場の数" Value="{Binding ProdFlowFactories}"/>
+                            </StackPanel>
+                        </Grid>
+                        <!-- 稼働率の内訳（作者の指示 2026-12-15「稼働率が下がっている場合の因果が読みづらい」）：先頭が稼働率、続く 4 行が積の因子。値の左に因子の元。 -->
+                        <Border Height="1" Background="{StaticResource LineBrush}" IsVisible="{Binding ProdHasUtil}"/>
+                        <ItemsControl ItemsSource="{Binding ProdUtilRows}" IsVisible="{Binding ProdHasUtil}">
+                            <ItemsControl.Styles>
+                                <Style Selector="TextBlock.total"><Setter Property="FontWeight" Value="Bold"/><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
+                            </ItemsControl.Styles>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate><TextBlock Text="{Binding}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"/></DataTemplate>
+                                <DataTemplate x:DataType="vm:ProdUtilRow">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,1">
+                                        <TextBlock Grid.Column="0" Text="{Binding Label}" Classes.total="{Binding IsTotal}" FontSize="{StaticResource FontBody}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Note}" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Value}" Classes.total="{Binding IsTotal}" FontSize="{StaticResource FontBody}" Foreground="{Binding ValueBrush}" MinWidth="44" TextAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <ItemsControl ItemsSource="{Binding ProdDetail.NatSegs2}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemSpacing="10"/></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate><TextBlock Text="{Binding}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"/></DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <!-- ②シェアは**2行**（作者指示2026-08-10 D）＝「生産シェア n%　〇〇が世界のn%を生産」／
-                             「輸出シェア n%　〇〇が世界のn%を輸出」。首位は生産と輸出で別の国になる（作って自国で食う国／中継する国）。 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding ProdDetail.ProdShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.ProdShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <TextBlock Text="{Binding ProdDetail.TopProducerLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.TopProducerLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding ProdDetail.ExportShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.ExportShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <TextBlock Text="{Binding ProdDetail.TopExporterLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.TopExporterLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                        </StackPanel>
+                        <!-- 材料（素材だけ・詰まりが先頭）＝投入充足の元。行を押すとその財へ移る。 -->
+                        <TextBlock Text="材料" Classes="section" Margin="0,4,0,0" IsVisible="{Binding ProdFlowHasMaterials}"/>
+                        <ctl:TableView x:Name="MaterialsTable" Snapshot="{Binding ProdFlowMaterials}" FillWidth="True" IsVisible="{Binding ProdFlowHasMaterials}"/>
                         <!-- ⑥2段組＝【左】生産にかかるコスト（限界費用の内訳・合計＝生産コスト）／【右】価格の積み上げ（合計＝販売価格）。
                              どちらもエンジン（ProductionDiag）の実式そのもの＝番人テストが「積み上げ＝実際の値」を固定している
                              （左＝合計が限界費用 mc に一致／右＝合計が買い手の払う価格に一致）。
@@ -342,13 +339,39 @@
                             <Button Classes="mini" Classes.active="{Binding ProdDetail.MonopolyOn}" ClickMode="Press"
                                     Content="専売" Command="{Binding ProdDetail.ToggleMonopolyCommand}"/>
                         </WrapPanel>
-                        <!-- 設備の節（稼働率・従業員・技術による産出上限・産地）は全廃（作者フィードバック2026-08-10 項目5）＝州別の表と重複。
-                             稼働率の内訳（採算／投入充足／在庫調整／慣性）は州別テーブルの「生産」列のツールチップへ移した。 -->
-                        <!-- 「不足 —」「製品1あたり: …」「月ごとの消費: …」の3行は全廃（作者フィードバック2026-08-10 項目4）＝
-                             どの材がどれだけ要り、いくら払い、どれだけ届いたかは、上の生産コスト欄が材ごとに1行で言っている。
-                             貿易行（輸入依存度・独占上乗せ・首位輸出国・首位輸入国）も同日 項目2で全廃済み。 -->
-                        <!-- 用途：財の流れの形の「加工先」と同じ表（作者の指示 2026-12-09「供給の網側でも、用途は材の流れと同じ表示に」）。先頭は国民がそのまま買う分。行を押すとその財へ移る（国民の行は移らない）。 -->
-                        <TextBlock Text="用途" Classes="section" Margin="0,8,0,0" IsVisible="{Binding ProdFlowHasUses}"/>
+                        <!-- 価格の推移（自国の首都の価格と世界価格・四半期に 1 点・同じ目盛り）。凡例が今の値を兼ねる -->
+                        <StackPanel Spacing="2" Margin="0,4,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Rectangle Width="12" Height="2" Fill="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="国内価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ProdFlowPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="世界価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ProdFlowWorldPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <ctl:LineChart Height="64" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdFlowPriceDomestic}" Stroke="{StaticResource GrayBrush}"
+                                           Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{Binding PriceLabelFormat}"/>
+                        </StackPanel>
+                        <!-- ②シェアは**2行**（作者指示2026-08-10 D）＝「生産シェア n%　〇〇が世界のn%を生産」／
+                             「輸出シェア n%　〇〇が世界のn%を輸出」。首位は生産と輸出で別の国になる（作って自国で食う国／中継する国）。 -->
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding ProdDetail.ProdShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
+                                       IsVisible="{Binding ProdDetail.ProdShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <TextBlock Text="{Binding ProdDetail.TopProducerLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
+                                       IsVisible="{Binding ProdDetail.TopProducerLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding ProdDetail.ExportShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
+                                       IsVisible="{Binding ProdDetail.ExportShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <TextBlock Text="{Binding ProdDetail.TopExporterLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
+                                       IsVisible="{Binding ProdDetail.TopExporterLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        </StackPanel>
+                        <!-- 用途（使った量が 0 の行は出さない・作者の指示 2026-12-15）。先頭は国民がそのまま買う分。行を押すとその財へ移る（国民の行は移らない）。 -->
+                        <TextBlock Text="用途" Classes="section" Margin="0,4,0,0" IsVisible="{Binding ProdFlowHasUses}"/>
                         <ctl:TableView x:Name="UsesTable" Snapshot="{Binding ProdFlowUses}" FillWidth="True" IsVisible="{Binding ProdFlowHasUses}"/>
                 </StackPanel>
             </ctl:Section.Body>

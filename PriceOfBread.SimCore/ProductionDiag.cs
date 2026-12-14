@@ -148,29 +148,28 @@ public static class ProductionDiag
     }
 
 
-    public readonly record struct PopUseParts(double Total, double[] ByClass, bool Recorded);
+    public readonly record struct PopUseParts(double Total, double[] ByClass);
 
     public static PopUseParts ExplainPopConsumption(World w, int goodId)
     {
         double[] by = [];
         double total = 0;
-        bool recorded = false;
         foreach (var region in w.Regions)
         {
             if (goodId < 0 || goodId >= region.Markets.Length) continue;
             if (region.Markets[goodId].PopBought is not { } pb) continue;
-            recorded = true;
             if (pb.Length > by.Length) Array.Resize(ref by, pb.Length);
             for (int c = 0; c < pb.Length; c++) { by[c] += pb[c]; total += pb[c]; }
         }
-        return new PopUseParts(total, by, recorded);
+        return new PopUseParts(total, by);
     }
 
 
     public readonly record struct UtilParts(
         double Capacity, double Output, double Utilization,
         double ProfitFactor, double InputFill, double MaterialFill, double InventoryAdjust, double Inertia,
-        int Producers, bool Valid)
+        int Producers, bool Valid,
+        double Price = 0, double Cost = 0, double Stock = 0, double DesiredStock = 0)
     {
         public double Rebuilt => ProfitFactor * InputFill * InventoryAdjust * Inertia;
     }
@@ -179,14 +178,17 @@ public static class ProductionDiag
     {
         var coef = w.Coef;
         double sCap = 0, sCapP = 0, sCapPF = 0, sTarget = 0, sOut = 0, sOutMat = 0;
+        double sCapPrice = 0, sCapCost = 0, stock = 0, desired = 0;   // 採算と在庫調整の元（画面が因果を書く・能力で重みを付けた価格と費用／作り手の居る州の在庫と望ましい在庫）
         int nProd = 0;
         foreach (var region in w.Regions)
         {
             if (goodId < 0 || goodId >= region.Markets.Length) continue;
+            bool here = false;
             foreach (var s in region.Producers)
             {
                 if (s.GoodId != goodId || s.Bankrupt) continue;
                 nProd++;
+                here = true;
                 double mc = EconomyStep.MineralSelfCost(s, region, coef, w) + EconomyStep.InputCostPerUnit(s, region, region, coef);
                 double price = region.Markets[s.GoodId].Price;
                 double profit = EconomyStep.ProfitFactor(s, price, mc, coef);
@@ -198,6 +200,14 @@ public static class ProductionDiag
                 sTarget += s.Capacity * profit * fill * invAdj;
                 sOut += s.Output;
                 sOutMat += s.Output * s.LastMaterialFill;
+                sCapPrice += s.Capacity * price;
+                sCapCost += s.Capacity * mc;
+            }
+            if (here)
+            {
+                var im = region.Markets[goodId];
+                stock += im.Stock;
+                desired += coef.DesiredInventoryCover * im.LastDemand;   // EconomyStep.InventoryAdjust の望ましい在庫と同じ形
             }
         }
         double util = sCap > Eps ? sOut / sCap : 0.0;
@@ -212,7 +222,11 @@ public static class ProductionDiag
             InventoryAdjust: sCapPF > Eps ? sTarget / sCapPF : 0.0,
             Inertia: sTarget > Eps ? sOut / sTarget : 0.0,
             Producers: nProd,
-            Valid: valid);
+            Valid: valid,
+            Price: sCap > Eps ? sCapPrice / sCap : 0.0,
+            Cost: sCap > Eps ? sCapCost / sCap : 0.0,
+            Stock: stock,
+            DesiredStock: desired);
     }
 
 

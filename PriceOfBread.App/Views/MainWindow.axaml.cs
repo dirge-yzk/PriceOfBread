@@ -534,32 +534,26 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 盤 {ps.Extent.Width}×{ps.Extent.Height} 視野 {ps.Viewport.Width}×{ps.Viewport.Height} 送り {ps.Offset}");
                 Capture(dir, $"{k++:D2}_生産タブ_盤の右下.png");
             }
-            // 財の流れの形（作者の指示 2026-12-05・試作）：材料と加工先の幅と高さを、材料の多い財・加工先の多い財・素材・国民が買う財・技術不足の財で踏む。
-            //   最後に盤の形へ戻し、盤の視野が戻ったか（隠れていた間の幅 0 を引きずらないか）をログへ。
-            gvm.ShowProdFlowCommand.Execute(null);
-            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "加工先が多い"), ("麦", "素材"), ("パン", "国民が買う"), ("機関車", "技術不足") })
+            // 選んだ財の欄（作者の指示 2026-12-15＝財の流れの形を廃し、その情報欄を寄せた）：材料と用途の幅と高さ・稼働率の内訳を、
+            //   材料の多い財・用途の多い財・素材・国民が買う財・技術不足の財で踏む。
+            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "用途が多い"), ("麦", "素材"), ("パン", "国民が買う"), ("機関車", "技術不足") })
             {
                 int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
-                if (gid < 0) { BootLog.Write($"uishot: 財の流れ {gname} が目録に無い"); continue; }
+                if (gid < 0) { BootLog.Write($"uishot: 選んだ財 {gname} が目録に無い"); continue; }
                 gvm.SelectProdGoodIfNew(gid);
                 await Task.Delay(800);
-                BootLog.Write($"uishot: 財の流れ[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 加工先{gvm.ProdFlowUses.Rows.Count}行");
-                Capture(dir, $"{k++:D2}_生産_財の流れ_{tag}.png");
+                BootLog.Write($"uishot: 選んだ財[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 用途{gvm.ProdFlowUses.Rows.Count}行 稼働率の内訳 {string.Join(" ／ ", gvm.ProdUtilRows.Select(r => $"{r.Label} {r.Value} {r.Note}"))}");
+                Capture(dir, $"{k++:D2}_生産_選んだ財_{tag}.png");
             }
-            // 流れの形のまま問題の一覧から財の表へ飛ぶ＝見えている方の表（左の財の表）に目印が着くか
+            // 問題の一覧から財の表へ飛ぶ＝財の表（州別の工場の下）に目印が着くか
             {
                 int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
                 gvm.OpenAndFocus(PriceOfBread.SimCore.Display.Page.Production, "production.goods", coal.ToString(), "");
                 await Task.Delay(900);
                 var shown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.TableView>().Where(t => t.Snapshot?.Key == "production.goods").Select(t => $"{(t.IsEffectivelyVisible ? "見える" : "隠れた")}:{t.FocusedKey ?? "なし"}");
-                BootLog.Write($"uishot: 財の流れで飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
-                Capture(dir, $"{k++:D2}_生産_財の流れ_問題から飛んだ.png");
+                BootLog.Write($"uishot: 問題から財の表へ飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
+                Capture(dir, $"{k++:D2}_生産_問題から飛んだ.png");
             }
-            gvm.ShowProdBoardCommand.Execute(null);
-            await Task.Delay(900);
-            if (this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll") is { } ps2)
-                BootLog.Write($"uishot: 財の流れから盤へ戻した 視野 {ps2.Viewport.Width:F0}×{ps2.Viewport.Height:F0}");
-            Capture(dir, $"{k++:D2}_生産_盤へ戻した.png");
             // 生産・財の価格・貿易ページの撮影の段と検査（(501) 段3・Views/UiShotPageP1.cs）
             try { await UiShotPageP1.Run(this, gvm, dir, n => Capture(dir, n), tag => LogOuterFlow(gameView, tag), () => k++); }
             catch (Exception ex) { BootLog.Write($"uishot: 生産と市場の段 失敗 {ex}"); }

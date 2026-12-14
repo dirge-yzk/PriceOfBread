@@ -3,7 +3,7 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>生産の「財の流れ」の形（作者の指示 2026-12-05・試作）の番人：材料と加工先の表（SimCore/Display/ProductionFlow）。
+/// <summary>生産のページの「選んだ財」の欄の材料と用途の表・工場の定員・一番足りない投入（SimCore/Display/ProductionFlow）の番人（試作「財の流れ」2026-12-05 から・形は 12-15 に廃止）。
 /// 機構と不変条件だけを見る（見た目は --uishot が見る）。行は呼ぶ側が選んだ財で作る＝TableCatalog に載せない表なので、名前の規則はここで当てる。</summary>
 public class ProductionFlowTests
 {
@@ -69,14 +69,38 @@ public class ProductionFlowTests
         Assert.Contains(uses, u => u.Good == Id("鋼"));
         foreach (var u in uses)
         {
-            Assert.True(Catalog.Goods[u.Good].Inputs.Any(i => i.GoodId == coal)
-                        || w.Regions.Any(rg => rg.Producers.Any(p => p.GoodId == u.Good && p.Inputs.Any(i => i.GoodId == coal))), $"{u.Name} は石炭を使わない");
+            Assert.True(w.Regions.Any(rg => rg.Producers.Any(p => p.GoodId == u.Good && p.Inputs.Any(i => i.GoodId == coal))), $"{u.Name} は石炭を使わない");
+            Assert.True(u.Use >= w.Coef.TargetStockFloor, $"{u.Name} の使用量 {u.Use} は量として意味を持たない＝出さない（作者の指示 2026-12-15）");
             double expect = 0;
             foreach (var rg in w.Regions)
                 foreach (var p in rg.Producers)
                     if (p.GoodId == u.Good && !p.Bankrupt)
                         foreach (var inp in p.Inputs) if (inp.GoodId == coal) expect += p.Output * inp.QtyPerOutput;
             Assert.Equal(expect, u.Use, 9);
+        }
+    }
+
+    [Fact]
+    public void 一番足りない投入は労働を含む投入の1つで_その配給率は他のどの投入の配給率も上回らない()
+    {
+        var (_, w, _) = Board(4);
+        foreach (string name in new[] { "鋼", "パン", "衣料" })
+        {
+            int g = Id(name);
+            var (bn, fill) = ProductionFlow.Bottleneck(w, g);
+            var inputs = w.Regions.SelectMany(rg => rg.Producers.Where(p => p.GoodId == g && !p.Bankrupt).SelectMany(p => p.Inputs.Select(i => i.GoodId))).Distinct().ToList();
+            if (inputs.Count == 0) { Assert.Equal(-1, bn); continue; }
+            Assert.Contains(bn, inputs);
+            foreach (int m in inputs)
+            {
+                double wsum = 0, wf = 0;
+                foreach (var rg in w.Regions)
+                    foreach (var p in rg.Producers)
+                        if (p.GoodId == g && !p.Bankrupt)
+                            foreach (var inp in p.Inputs)
+                                if (inp.GoodId == m && p.Capacity * inp.QtyPerOutput > 0) { double wt = p.Capacity * inp.QtyPerOutput; wsum += wt; wf += wt * rg.Markets[m].LastRation.Value; }
+                if (wsum > 0) Assert.True(fill <= wf / wsum + 1e-12, $"{name}: {Catalog.Goods[m].Name} の配給率 {wf / wsum} が一番足りない投入 {Catalog.Goods[bn].Name} {fill} より低い");
+            }
         }
     }
 

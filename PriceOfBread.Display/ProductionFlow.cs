@@ -72,14 +72,42 @@ public static class ProductionFlow
         return list;
     }
 
-    /// <summary>選んだ財の加工先。先頭が国民がそのまま買う分（国民が買う財だけ）、残りは選んだ財を材料に持つ財（今月使っていない加工先も出す＝何に使えるかの一覧）。
-    /// 加工先は自国の作り手のレシピと既定のレシピの両方から拾う。並びは使った量の多い順。</summary>
+    /// <summary>選んだ財の投入のうち、配給率の一番低い物（労働も含む＝材料の表は素材だけなので、労働の不足はここでしか名指せない）。
+    /// 配給率は州ごとの <c>LastRation</c> を、作り手の能力×投入の係数で重みを付けて均す。投入が無い・作り手が居ない時は Good −1。
+    /// 読み手＝生産のページの稼働率の内訳（「投入充足」の行の元）。</summary>
+    public static (int Good, double Fill) Bottleneck(World w, int good)
+    {
+        if (good < 0 || good >= Catalog.Goods.Length) return (-1, double.NaN);
+        var acc = new Dictionary<int, (double W, double WF)>();
+        foreach (var rg in w.Regions)
+            foreach (var p in rg.Producers)
+            {
+                if (p.GoodId != good || p.Bankrupt) continue;
+                foreach (var inp in p.Inputs)
+                {
+                    if (inp.GoodId < 0 || inp.GoodId >= rg.Markets.Length) continue;
+                    double wt = p.Capacity * inp.QtyPerOutput;
+                    if (!(wt > 0)) continue;
+                    var f = acc.GetValueOrDefault(inp.GoodId);
+                    acc[inp.GoodId] = (f.W + wt, f.WF + wt * rg.Markets[inp.GoodId].LastRation.Value);
+                }
+            }
+        int best = -1; double low = double.NaN;
+        foreach (var (g, (wsum, wf)) in acc.OrderBy(e => e.Key))
+        {
+            double fill = wf / wsum;
+            if (best < 0 || fill < low) { best = g; low = fill; }
+        }
+        return (best, low);
+    }
+
+    /// <summary>選んだ財の加工先。先頭が国民がそのまま買う分、残りは選んだ財を材料に使った自国の作り手の財。
+    /// 使った量が量として意味を持たない（在庫目標の下限 TargetStockFloor 未満）行は出さない（作者の指示 2026-12-15「用途のうち 0 のものは非表示」）。並びは使った量の多い順。</summary>
     public static IReadOnlyList<UseLine> Uses(World w, int good, IReadOnlyList<GoodLine> all)
     {
         if (good < 0 || good >= Catalog.Goods.Length) return [];
-        var use = new Dictionary<int, (double Q, double QF, double C, double CF)>();
-        foreach (var d in Catalog.Goods)
-            if (d.Id != good && d.Inputs.Any(i => i.GoodId == good)) use[d.Id] = default;
+        double floor = w.Coef.TargetStockFloor;
+        var use = new Dictionary<int, (double Q, double QF)>();
         foreach (var rg in w.Regions)
         {
             if (good >= rg.Markets.Length) continue;
@@ -91,23 +119,22 @@ public static class ProductionFlow
                 {
                     if (inp.GoodId != good) continue;
                     double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
-                    double c = p.Bankrupt ? 0 : p.Capacity * inp.QtyPerOutput;
                     var u = use.GetValueOrDefault(p.GoodId);
-                    use[p.GoodId] = (u.Q + q, u.QF + q * ration, u.C + c, u.CF + c * ration);
+                    use[p.GoodId] = (u.Q + q, u.QF + q * ration);
                 }
             }
         }
         var list = new List<UseLine>();
         var d0 = Catalog.Goods[good];
         var pop = ProductionDiag.ExplainPopConsumption(w, good);
-        if (d0.BaseNeed > 0 || pop.Recorded)
+        if (pop.Total >= floor)
             list.Add(new UseLine(-1, d0.Tier == GoodTier.Staple ? "食料" : ProductionTables.TierName(d0.Tier), true, pop.Total, double.NaN, double.NaN, double.NaN, double.NaN));
-        foreach (var kv in use.OrderByDescending(kv => kv.Value.Q).ThenBy(kv => kv.Key))
+        var kept = new List<(int G, double Q, double QF)>();
+        foreach (var (g0, (q0, qf0)) in use) if (q0 >= floor) kept.Add((g0, q0, qf0));
+        foreach (var (g, q, qf) in kept.OrderByDescending(e => e.Q).ThenBy(e => e.G))
         {
-            var u = kv.Value;
-            double fill = u.Q > 0 ? u.QF / u.Q : u.C > 0 ? u.CF / u.C : double.NaN;
-            var dl = LineOf(all, kv.Key);
-            list.Add(new UseLine(kv.Key, Catalog.Goods[kv.Key].Name, false, u.Q, fill,
+            var dl = LineOf(all, g);
+            list.Add(new UseLine(g, Catalog.Goods[g].Name, false, q, qf / q,
                 dl?.Prod ?? double.NaN, dl is null || dl.None ? double.NaN : dl.Util, dl is null || !dl.IsFactory ? double.NaN : dl.InpFill));
         }
         return list;

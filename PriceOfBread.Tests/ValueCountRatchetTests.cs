@@ -50,7 +50,7 @@ public class ValueCountRatchetTests
     [InlineData("Instruments", 424)]   // (1483) c161pc0：InstrumentsPricecost.cs の取り出し 1 か所（子の労働の割合）。(1472) c159fin：InstrumentsInvfin.cs の取り出し 5 か所（貯蓄・外資の残高・対外資産・与信残高・貸出の率）＝事前登録の予言どおり。(1414) c151wr 項 8：trrail の国の中の買いの罠の州の貯蓄（investor.Savings.Value）の 1 か所
     [InlineData("SimCore", 744)]   // (1484) c161ob：OpeningBake.cs を消した 3 か所（−3＝貯蓄の書き出し 1・埋め込みの表の Lazy の取り出し 2）。(1471) c159ml：SelfPlay の移民制限法の旧の枝 2 つの 3 か所（−3）。(1455) c157hb：Territory.ReceiveScale の旧の枝の 1 か所（−1）。(1408) c150wz 項 5：IndInvestmentFrac を Close へ（−1）
    // (1380) c146rf 束 1：758−6（A2-09 −4・R08 −1・A1-08 −1）＝予言（−7）より 1 多い＝PlayText の 1 か所は補間の文字列の中で元から数えられていなかった。(1369) 合わせた木で数え直した＝wr の基 755＋ut (1363) の +3（PoliticalQuantities.cs の Toward の多重定義 2・Parliament.cs:335 の 1）＝予言どおり（★(764)）
-    [InlineData("Display", 48)]
+    [InlineData("Display", 47)]   // 画面の枝 12-15：ProductionFlow の加工先の辞書の取り出し 2 か所を分解へ（−2）・一番足りない投入の配給率 1 か所（＋1）
     public void Valueの取り出しは型の外で増やさない(string place, int baseline)
     {
         var files = place == "SimCore" ? SimCoreFiles() : place == "Instruments" ? InstrumentFiles() : DisplayFiles();

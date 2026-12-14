@@ -387,7 +387,8 @@ public partial class GameViewModel
             {
                 tier++;
                 double lineY = y - PLayerGapY / 2;
-                ProdTierLines.Add(new ProdTierLine { X = 0, Y = lineY, W = maxW + PMargin * 2, Label = $"層{tier}", LabelX = PMargin, LabelY = lineY - 15 });
+                // 札は「tier n」（漢字 1 字の略称「層」をやめた・作者の指示 2026-12-15「層は tier に書き換え」）
+                ProdTierLines.Add(new ProdTierLine { X = 0, Y = lineY, W = maxW + PMargin * 2, Label = $"tier {tier}", LabelX = PMargin, LabelY = lineY - 15 });
             }
         }
         ProdCanvasW = maxW + PMargin * 2;
@@ -517,7 +518,7 @@ public partial class GameViewModel
         // 生産量の内訳（RGO と工場）・原料充足率・工場の棟数・技術不足の判定・過不足の率の式はそこにある（UI に第二の式を置かない）。
         var st = ProductionStats.Collect(_player);
         var prod = st.Prod; var sold = st.Sold; var exp = st.Exp; var imp = st.Imp; var subsRate = st.SubsRate;
-        var prodRgo = st.ProdRgo; var prodFac = st.ProdFac; var hasProducer = st.HasProducer;
+        var hasProducer = st.HasProducer;
         // ★「まだ存在しない財」（作者裁定2026-08-10）＝世界のどこにも生産が無く、どの国も技術的に作れない財。
         //   判定はエンジンの純関数1本（ProductionDiag.UnavailableGoods）＝UI に第二の式を置かない。
         //   ⚠技術不足（灰色化）は**自国**の技術で読む＝「他国は作れるが自国は作れない」財は灰色だが、
@@ -596,15 +597,14 @@ public partial class GameViewModel
         // ★同日 項目4：「不足」行の全廃で産出（outp）と原料充足（inpFillW）の読み手も消えた＝保持をやめた（節点カードの局所値だけ）。
         _sProd = prod; _sSold = sold; _sExp = exp; _sImp = imp;
         _sSubsRate = subsRate;
-        _sProdRgo = prodRgo; _sProdFac = prodFac;
         _sUnavail = unavail;
-        ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate, prodRgo, prodFac));
+        ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate));
         RefreshProdSeats();
         RefreshProdFlow();
     }
 
     // 保持した統計配列（RefreshProduction が更新）。日次の価格更新で詳細パネルだけ作り直すのに使う。
-    private double[]? _sProd, _sSold, _sExp, _sImp, _sSubsRate, _sProdRgo, _sProdFac;
+    private double[]? _sProd, _sSold, _sExp, _sImp, _sSubsRate;
     private bool[]? _sBlocked, _sInactive;   // 技術不足・休止（選択だけの塗り直しへ持ち越す＝集計を再走させない）
     // ⚠2026-09-07 撤去：「供給が十分＝緑」（要望(2)前半）は作者指示で全撤去＝材は要素が多く、光っていても何が良いのか判別できないため。過不足は行の文字（緑/赤）だけで示す。
     private bool[]? _sUnavail;               // まだ存在しない財（世界のどこにも無く誰も作れない）＝価格・シェア・廃棄率・価格グラフを「—」にする（作者裁定2026-08-10）
@@ -613,7 +613,7 @@ public partial class GameViewModel
     public void RefreshProdDetail()
     {
         if (!ProductionShown || _sProd is null) return;
-        ApplyProdDetail(BuildProdDetail(_sProd, _sSold!, _sExp!, _sImp!, _sSubsRate!, _sProdRgo!, _sProdFac!));
+        ApplyProdDetail(BuildProdDetail(_sProd, _sSold!, _sExp!, _sImp!, _sSubsRate!));
     }
 
     /// <summary>州別の見出し「州名」のホバー＝**工業化の州別上位8**（2026-09-23＝移送先が決まらないまま消えていた内訳を置き直す）。
@@ -649,8 +649,7 @@ public partial class GameViewModel
         return size / lp;
     }
 
-    private ProdDetail? BuildProdDetail(double[] prod, double[] sold, double[] exp, double[] imp, double[] subsRate,
-                                        double[] prodRgo, double[] prodFac)
+    private ProdDetail? BuildProdDetail(double[] prod, double[] sold, double[] exp, double[] imp, double[] subsRate)
     {
         int gi = _prodSelGood;
         if (gi < 0 || _pLayout is null || !_pLayout.ContainsKey(gi)) return null;
@@ -859,20 +858,14 @@ public partial class GameViewModel
             Title = d.Name,
             Tier = TierLabel(gi),   // 見出しだけ素材の産地区分を出す（作者要望2026-09-07 (4)）
             LegalMonopoly = legalMonopoly,
-            // 数値ブロック＝**2行**（作者指示2026-08-10 C）：
-            //   1行目 RGO生産量　工場生産量　輸入量／2行目 国内消費　輸出量　廃棄率
-            // 国内消費＝Market.LastSold の合算＝**量**（旧「国内消費率」＝比は生産量・輸出量から読めるので廃止）。
-            // RGO/工場の割り方は Producer.IsRgo（＝Catalog.RgoFacilityName と同じ判定）。合計＝Market.LastProduced の全国合算。
-            // 両方を常時出す（0でも「—」にしない＝★横断原則）。量は全て k 単位（Qty）＝「200」でなく「0.2k」。
-            // 廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。
-            // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫（Simulation の Stock=200）が
-            //   交易で動くと輸出入だけ数字が立つ＝「誰も作っていない財の輸出」が見えてしまう。全部まとめて伏せる。
-            NatLine = unavail ? "採取生産量：—　工場生産量：—　移入量：—"
-                              : $"採取生産量：{Fmt.Qty(prodRgo[gi])}　工場生産量：{Fmt.Qty(prodFac[gi])}　移入量：{Fmt.Qty(imp[gi])}",
-            NatLine2 = unavail ? "国内消費：—　移出量：—　廃棄率：—"
-                               : $"国内消費：{Fmt.Qty(sold[gi])}　移出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
-            // 「製品1あたり: …」「月ごとの消費: …」の2行は廃止（作者フィードバック2026-08-10 項目4）＝
-            // レシピの必要量は生産コスト欄の各行「材名(×数量)」が、今月の実消費は同じ行の金額が既に持っている。
+            // 国内消費＝Market.LastSold の合算＝**量**。廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。量は全て k 単位（Qty）。
+            // 量の行（作者の指示 2026-12-15「情報欄は財の流れの方が見やすい」＝名前と値の 1 行ずつ・旧の 2 行の文字の列は廃止）。
+            // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫の交易で輸出入だけ数字が立つ。
+            ProdText = unavail ? "—" : Fmt.Qty(prod[gi]),
+            SoldText = unavail ? "—" : Fmt.Qty(sold[gi]),
+            ExpText = unavail ? "—" : Fmt.Qty(exp[gi]),
+            ImpText = unavail ? "—" : Fmt.Qty(imp[gi]),
+            SpoilText = double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate),
             CanSubsidize = subOk,
             SubsidyTip = subTip,
         };
@@ -1244,10 +1237,12 @@ public sealed partial class ProdDetail : ObservableObject
     /// <summary>州別の工場の「過不足」の見出し＝「＜選んだ財＞の過不足」（何の過不足か分かるように・作者の指示 2026-11-29）。</summary>
     public string SurplusHead => Title + "の過不足";
     [ObservableProperty] private string _tier = "";
-    // 数値ブロック＝**2行**（作者指示2026-08-10）：
-    //   1行目 RGO生産量　工場生産量　輸入量／2行目 国内消費　輸出量　廃棄率
-    [ObservableProperty] private string _natLine = "";
-    [ObservableProperty] private string _natLine2 = "";
+    // 量の行（生産量・国内消費・移出量・移入量・廃棄率）＝名前と値の 1 行ずつ（作者の指示 2026-12-15）
+    [ObservableProperty] private string _prodText = "";
+    [ObservableProperty] private string _soldText = "";
+    [ObservableProperty] private string _expText = "";
+    [ObservableProperty] private string _impText = "";
+    [ObservableProperty] private string _spoilText = "";
     // 設備の節（FacSegs＝稼働率・従業員・技術による産出上限・産地）は全廃（作者フィードバック2026-08-10 項目5）＝州別の表と重複。
     // 稼働率の内訳は州別テーブルの「生産」列のツールチップ（ProdRegionRow.ProdTip）へ移設した。
     [ObservableProperty] private string _worldPriceLine = "";   // 世界価格＝価格グラフの中央線が指す実数値
@@ -1269,16 +1264,6 @@ public sealed partial class ProdDetail : ObservableObject
     public ObservableCollection<ProdCostRow> CostRows { get; } = new();
     // 財パネル拡張（外国経済doc 3-1＋貿易特化レバー3・2026-07-24）：世界シェア・首位生産国
     // （TradeLine＝輸入依存度・独占上乗せ・首位輸出国・首位輸入国 は2026-08-10 項目2で全廃＝他の行と重複していた）
-    /// <summary>全角スペース区切りの1行を、折返し可能な断片へ割る（2026-08-02・作者指摘
-    /// 「輸入ウェアなどの項目が文字数で折り返されることがある」）。日本語は語境界を持たないので
-    /// TextWrapping は**文字の途中**で割る。断片ごとに TextBlock を置き WrapPanel に並べれば、
-    /// 折返しは必ず項目の切れ目で起きる。</summary>
-    public static string[] Segs(string line) =>
-        string.IsNullOrEmpty(line) ? [] : line.Replace("\n", "　").Split('　', System.StringSplitOptions.RemoveEmptyEntries);
-    public string[] NatSegs => Segs(NatLine);
-    public string[] NatSegs2 => Segs(NatLine2);
-    partial void OnNatLineChanged(string value) => OnPropertyChanged(nameof(NatSegs));
-    partial void OnNatLine2Changed(string value) => OnPropertyChanged(nameof(NatSegs2));
     [ObservableProperty] private bool _legalMonopoly;   // 塩/茶の法的独占＝バッジ表示（独占機構が有効な時のみ）
     public ObservableCollection<ProdRegionRow> Regions { get; } = new();
     [ObservableProperty] private double _subsidyRate;
@@ -1312,7 +1297,7 @@ public sealed partial class ProdDetail : ObservableObject
     public void CopyFrom(ProdDetail s)
     {
         Title = s.Title; Tier = s.Tier;
-        NatLine = s.NatLine; NatLine2 = s.NatLine2;
+        ProdText = s.ProdText; SoldText = s.SoldText; ExpText = s.ExpText; ImpText = s.ImpText; SpoilText = s.SpoilText;
         LegalMonopoly = s.LegalMonopoly;
         ProdShareLine = s.ProdShareLine; ExportShareLine = s.ExportShareLine; TopProducerLine = s.TopProducerLine; TopExporterLine = s.TopExporterLine;
         PriceTotalText = s.PriceTotalText; PriceTotalTip = s.PriceTotalTip;   // 右段の合計（左段の合計はレシピごとの行＝CostRows の中）
@@ -1369,8 +1354,6 @@ public sealed partial class ProdCostRow : ObservableObject
     public void CopyFrom(ProdCostRow s) { Label = s.Label; Fill = s.Fill; FillBrush = s.FillBrush; Ratio = s.Ratio; RatioBrush = s.RatioBrush; Amount = s.Amount; Tip = s.Tip; }
 }
 
-// ProdSeg（折返し可能な断片＋ホバー）は削除（2026-08-10）＝設備の節の全廃で参照が0件になった。
-// 文字だけの断片（NatSegs）は string 配列のままで足りる。
 
 // 州別の1行：州名・民営工場・国営工場（− 現在 ＋）・従業員・生産・過不足・材料価格。キー＝州名（据え置き同期）。
 // ★着工/売却ボタンは廃止（作者裁定2026-08-10）＝操作はカウンター1本（目標を上げる＝建てさせる／下げる＝1棟ずつ払い下げる）。

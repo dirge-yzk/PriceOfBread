@@ -20,24 +20,24 @@ public partial class ProductionPage : UserControl
     private const double MainShare = 0.56, SideShare = 1 - MainShare;
 
     /// <summary>欄の宣言（鍵・名前・最小の行数・余りの高さの重み）と置き場（列ごとに上から下）。
-    /// 狭いとき＝1 つの PageGrid（全部を 1 列）／広いとき＝盤の列（供給の網）と他の欄の列（財の表・選んだ財｜州別の工場・労働＝他の列が 700 以上なら 2 列）の 2 つの PageGrid。
+    /// 並びは 選んだ財 → 州別の工場 → 財の表（作者の指示 2026-12-15「財の表は州別の工場の下に配置」）。
+    /// 狭いとき＝1 つの PageGrid（供給の網の下に全部を 1 列）／広いとき＝盤の列（供給の網）と他の欄の列の 2 つの PageGrid。
+    /// 選んだ財の欄は中身に合わせず、重みで高さを取って欄の中で流す（中身に合わせると州別の工場と財の表が見出しと 1 行まで潰れる）。
     /// 戻り値は [主の表] か [主の表, 側の表]。</summary>
     public static PageTable[] BuildPlans(bool wide, bool full = false)
     {
         var supply = new SectionSpec("supply", "供給の網", MinRows: 14, Weight: 3);
-        var goods = new SectionSpec("goods", "財の表", MinRows: 8, Weight: 2);
-        var detail = new SectionSpec("detail", "選んだ財", MinRows: 9, Weight: 2);
-        var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 6);   // 設備の欄の廃止で空いた高さを州別の工場が取る（作者の指示 2026-11-29）
-        // 工場全体の定員の棒と労働の表は、生産のページの上の行（ProductionHost）へ移した（作者の指示 2026-12-09）
-        var lower = new System.Collections.Generic.List<SectionSpec> { regions };
+        var detail = new SectionSpec("detail", "選んだ財", MinRows: 9, Weight: 5);
+        var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 4);
+        var goods = new SectionSpec("goods", "財の表", MinRows: 6, Weight: 3);
+        // 工場全体の定員の棒と労働力は、生産のページの上の行（ProductionHost）にある（作者の指示 2026-12-09・12-15）
+        var side = new System.Collections.Generic.List<SectionSpec> { detail, regions, goods };
         if (!wide)
         {
-            var all = new System.Collections.Generic.List<SectionSpec> { supply, goods, detail };
-            all.AddRange(lower);
+            var all = new System.Collections.Generic.List<SectionSpec> { supply };
+            all.AddRange(side);
             return [new PageTable(all, [all.Select(s => s.Key).ToList()])];
         }
-        var side = new System.Collections.Generic.List<SectionSpec> { goods, detail };
-        side.AddRange(lower);
         if (full)
         {
             // 全面（Q）：盤だけで左の列を使い切り（高さも幅も盤が主）。右の列は旧の生産タブの右パネルと同じ固定の幅で 1 列に積む
@@ -50,7 +50,7 @@ public partial class ProductionPage : UserControl
         return
         [
             new PageTable([supply], [["supply"]]),
-            new PageTable(side, [["goods", "detail"], lower.Select(s => s.Key).ToList()]),
+            new PageTable(side, [["detail"], ["regions", "goods"]]),
         ];
     }
 
@@ -85,13 +85,22 @@ public partial class ProductionPage : UserControl
         RegionsRows.RowControls = () => RegionsList.ItemsPanelRoot?.Children ?? (IEnumerable<Control>)System.Array.Empty<Control>();
         // 財の表の行を押す＝その財を選ぶ（盤の財を押したのと同じ動詞）
         GoodsTable.RowActivated += key => { if (_vm is not null && int.TryParse(key, out int gid)) _vm.SelectProdGood(gid); };
-        // 用途の表の行を押す＝その財へ移る（財の流れの形と同じ・国民がそのまま買う行は財ではない＝移らない）
-        UsesTable.RowActivated += key => { int gid = PriceOfBread.SimCore.Display.ProductionFlow.GoodOfKey(key); if (_vm is not null && gid >= 0) _vm.SelectProdGoodIfNew(gid); };
+        // 材料と用途の表の行を押す＝その財へ移る（押し直しで外さない・国民がそのまま買う行は財ではない＝移らない）
+        MaterialsTable.RowActivated += GoToGood;
+        UsesTable.RowActivated += GoToGood;
         // 盤は視野の幅に追従する（分割の枠の幅に合わせて並べ直す）
         ProdScroll.PropertyChanged += (_, e) => { if (e.Property == Visual.BoundsProperty) FeedViewport(); };
         PageRoot.PropertyChanged += (_, e) => { if (e.Property == Visual.BoundsProperty) ApplyLayout(); };
         DataContextChanged += (_, _) => AttachVm();
         ApplyLayout();
+    }
+
+    private void GoToGood(string key)
+    {
+        int gid = PriceOfBread.SimCore.Display.ProductionFlow.GoodOfKey(key);
+        if (_vm is null || gid < 0) return;
+        _vm.SelectProdGoodIfNew(gid);
+        GoodsTable.FocusRow(gid.ToString());
     }
 
     private void AttachVm()
@@ -108,7 +117,7 @@ public partial class ProductionPage : UserControl
         bool full = wide;   // 生産は中央いっぱいに出る（2026-11-04 に分割を廃止）＝広ければ盤を主にした並べ
         if (_applied == (wide, full)) return;   // 同じ形なら置き直さない（幅が少し動くたびに並べの表を付け直して測り直しを連鎖させない）
         _applied = (wide, full);
-        var sideSections = new Control[] { GoodsSection, DetailSection, RegionsSection };
+        var sideSections = new Control[] { DetailSection, RegionsSection, GoodsSection };
         var home = wide ? SideGrid : MainGrid;
         foreach (var s in sideSections)
             if (!ReferenceEquals(s.Parent, home)) { (s.Parent as Panel)?.Children.Remove(s); home.Children.Add(s); }
