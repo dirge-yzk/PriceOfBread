@@ -1,0 +1,424 @@
+行 1572 守りに当たる 422 （手の印あり 0 ）
+汎用の名 11 ・最初のファイルが錨と違う 411
+S16-03 道の最初のファイル MultiNationSim.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S16-08 道の最初のファイル Formations.cs が錨のファイル ['World.cs'] と違う 印なし
+S16-12 道の最初のファイル Crime.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S16-13 道の最初のファイル ArmyShape.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S16-19 道の最初のファイル PolicyPreferences.cs が錨のファイル ['InterestGroups.cs', 'Politics.cs'] と違う 印なし
+S16-21 道の最初のファイル ArmyShape.cs が錨のファイル ['Factions.cs'] と違う 印なし
+S16-22 道の最初のファイル EconomyStep.cs が錨のファイル ['PriceOfBread.Tests/DormantIdentityTests.cs'] と違う 印なし
+S16-38 道の最初のファイル EconomyStep.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S16-41 道の最初のファイル Parliament.cs が錨のファイル ['FactionSnapshot.cs'] と違う 印なし
+S15-03 道の最初のファイル Ideology.cs が錨のファイル ['Diplomacy.cs', 'Politics.cs'] と違う 印なし
+S15-20 道の最初のファイル Politics.cs が錨のファイル ['CrownParliament.cs'] と違う 印なし
+S15-25 道の最初のファイル Politics.cs が錨のファイル ['CrownParliament.cs'] と違う 印なし
+S15-35 道の最初のファイル CrownParliament.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S15-44 道の最初のファイル Diplomacy.cs が錨のファイル ['(1840) c249pt 消した＝GrowTech・FrontierCapable・WarmupTech・特許の行・技術の係数（錨は無い・台帳 A078）；TechEducation.cs', 'Politics.cs', 'TechEducation.cs'] と違う 印なし
+S19-21 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs', 'Government.cs', 'PolicyPreferences.cs'] と違う 印なし
+S19-24 道の最初のファイル FactionSnapshot.cs が錨のファイル ['Government.cs'] と違う 印なし
+S19-34 道の最初のファイル CrownParliament.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S19-36 道の最初のファイル Politics.cs が錨のファイル ['CrownParliament.cs'] と違う 印なし
+S25-27 道の最初のファイル PlayHarness.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S25-34 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S25-49 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S25-70 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S25-80 道の最初のファイル BilateralMarket.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S23-H001 道の最初のファイル Military.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H002 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H005 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p03_debt_money.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H006 道の最初のファイル SelfPlay.cs が錨のファイル ['MultiNationSim.cs', 'World.cs'] と違う 印なし
+S23-H007 道の最初のファイル BilateralMarket.cs が錨のファイル ['ArmyShape.cs', 'MultiNationSim.cs'] と違う 印なし
+S23-H008 道の最初のファイル Government.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H009 道の最初のファイル Military.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H010 道の最初のファイル GameViewModel.Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H011 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S23-H017 道の最初のファイル MultiNationSim.cs が錨のファイル ['Scenario.cs', 'Simulation.cs'] と違う 印なし
+S23-H018 道の最初のファイル Landmask.cs が錨のファイル ['CapitalMarket.cs', 'World.cs'] と違う 印なし
+S23-H019 道の最初のファイル Military.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H021 道の最初のファイル ArmyShape.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S23-H022 道の最初のファイル Military.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H023 道の最初のファイル ArmyShape.cs が錨のファイル ['Diplomacy.cs', 'PowerShares.cs'] と違う 印なし
+S23-H024 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Simulation.cs'] と違う 印なし
+S23-H025 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H026 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S23-H027 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H028 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H029 道の最初のファイル Colonial.cs が錨のファイル ['Discovery.cs'] と違う 印なし
+S23-H030 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H034 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S23-H035 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p03_debt_money.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S23-H036 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S23-H037 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S23-H039 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs', 'Simulation.cs'] と違う 印なし
+S23-H041 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-H042 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S23-H043 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S23-H044 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S23-X02 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs', 'Military.cs'] と違う 印なし
+S18-02 道の最初のファイル Fiscal.cs が錨のファイル ['InterestGroups.cs'] と違う 印なし
+S18-04 道の最初のファイル Diplomacy.cs が錨のファイル ['Parliament.cs', 'SelfPlay.cs'] と違う 印なし
+S18-14 道の最初のファイル AgeLayout.cs が錨のファイル ['docs/history/Parliament.cs.md'] と違う 印なし
+S18-18 道の最初のファイル Parliament.cs が錨のファイル ['docs/history/Parliament.cs.md'] と違う 印なし
+S18-19 道の最初のファイル PolicyPreferences.cs が錨のファイル ['InterestGroups.cs'] と違う 印なし
+S18-21 道の最初のファイル FactionSnapshot.cs が錨のファイル ['PolicyPreferences.cs'] と違う 印なし
+S18-29 道の最初のファイル CrownParliament.cs が錨のファイル ['PolicyPreferences.cs'] と違う 印なし
+S14-H004 道の最初のファイル FactionSnapshot.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S14-H005 道の最初のファイル EconomyStep.cs が錨のファイル ['FactionSnapshot.cs'] と違う 印なし
+S14-H006 道の最初のファイル EconomyStep.cs が錨のファイル ['FactionSnapshot.cs'] と違う 印なし
+S14-H014 道の最初のファイル GameViewModel.Header.cs が錨のファイル ['Politics.cs', 'docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md'] と違う 印なし
+S14-H017 道の最初のファイル Parliament.cs が錨のファイル ['Ideology.cs'] と違う 印なし
+S14-H031 道の最初のファイル CrownParliament.cs が錨のファイル ['PoliticalQuantities.cs'] と違う 印なし
+S14-H032 道の最初のファイル PolicyPreferences.cs が錨のファイル ['InterestGroups.cs'] と違う 印なし
+S14-H034 道の最初のファイル Diplomacy.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S14-H036 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S08-H003 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S08-H005 道の最初のファイル BilateralMarket.cs が錨のファイル ['SeaGraph.cs'] と違う 印なし
+S08-H007 道の最初のファイル BilateralMarket.cs が錨のファイル ['PathGraph.cs'] と違う 印なし
+S08-H008 道の最初のファイル Diplomacy.cs が錨のファイル ['Landmass.cs'] と違う 印なし
+S08-H013 道の最初のファイル ArmyShape.cs が錨のファイル ['Model.cs'] と違う 印なし
+S08-H014 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S08-H015 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S08-H016 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S08-H017 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S08-H018 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S08-H022 道の最初のファイル MultiNationSim.cs が錨のファイル ['CanalGate.cs', 'Coefficients.p04_trade.cs'] と違う 印なし
+S08-H026 道の最初のファイル MultiNationSim.cs が錨のファイル ['Coefficients.p05_port_insurance.cs'] と違う 印なし
+S08-H029 道の最初のファイル BilateralMarket.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S08-H031 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S08-H032 道の最初のファイル Discovery.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S08-H033 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p04_trade.cs', 'Transport.cs'] と違う 印なし
+S08-H034 錨の名が汎用 印なし
+S08-H035 道の最初のファイル World.cs が錨のファイル ['Discovery.cs'] と違う 印なし
+S08-H036 道の最初のファイル BilateralMarket.cs が錨のファイル ['Transport.cs'] と違う 印なし
+S02-H002a 道の最初のファイル MarketFlow.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S02-H007b 道の最初のファイル BilateralMarket.cs が錨のファイル ['Colonial.cs', 'InternationalMarket.cs', 'MarketFlow.cs'] と違う 印なし
+S01-H004i 道の最初のファイル MultiNationSim.cs が錨のファイル ['Discovery.cs'] と違う 印なし
+S01-H007d 道の最初のファイル Simulation.cs が錨のファイル ['Catalog.cs', 'Coefficients.p04_trade.cs'] と違う 印なし
+S01-H010 錨の名が汎用 印なし
+S01-H011 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S01-H012a 錨の名が汎用 印なし
+S01-H012b 錨の名が汎用 印なし
+S01-H013 錨の名が汎用 印なし
+S01-H014 錨の名が汎用 印なし
+S01-H016 道の最初のファイル AiRootSupply.cs が錨のファイル ['Discovery.cs', 'Simulation.cs'] と違う 印なし
+S01-H017 錨の名が汎用 印なし
+S01-H019 道の最初のファイル AiRootSupply.cs が錨のファイル ['Catalog.cs', 'Simulation.cs'] と違う 印なし
+S01-H020 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S01-H003 道の最初のファイル Discovery.cs が錨のファイル ['Catalog.cs'] と違う 印なし
+S10-H001a 道の最初のファイル MultiNationSim.cs が錨のファイル ['PopClass.cs', 'Simulation.cs'] と違う 印なし
+S10-H022a 道の最初のファイル Diplomacy.cs が錨のファイル ['AgeLayout.cs', 'Model.cs'] と違う 印なし
+S10-H022b 道の最初のファイル Simulation.cs が錨のファイル ['Model.cs'] と違う 印なし
+S10-H024a 道の最初のファイル CapitalMarket.cs が錨のファイル ['Simulation.cs', 'Territory.cs', 'World.cs'] と違う 印なし
+S10-H024b 道の最初のファイル CapitalMarket.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S10-H025a 道の最初のファイル Simulation.cs が錨のファイル ['World.cs'] と違う 印なし
+S10-H025d 道の最初のファイル Diplomacy.cs が錨のファイル ['World.cs'] と違う 印なし
+S10-H032b 道の最初のファイル MultiNationSim.cs が錨のファイル ['docs/history/Coefficients.p08_audit_soldiers.cs.md'] と違う 印なし
+S10-H034 道の最初のファイル EconomyStep.cs が錨のファイル ['Model.cs'] と違う 印なし
+S10-H038 道の最初のファイル BilateralMarket.cs が錨のファイル ['PriceOfBread.Tests/DormantIdentityTests.cs'] と違う 印なし
+S10-H039a 道の最初のファイル Catalog.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S10-H043 道の最初のファイル PopTables.cs が錨のファイル ['Model.cs', 'PriceOfBread.Tests/DiscontentSplitTests.cs'] と違う 印なし
+S10-H046 道の最初のファイル AgeLayout.cs が錨のファイル ['PriceOfBread.Tests/DormantIdentityTests.cs'] と違う 印なし
+S10-H047 道の最初のファイル AgeLayout.cs が錨のファイル ['PriceOfBread.Tests/DormantIdentityTests.cs'] と違う 印なし
+S11-H002a 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs', 'Simulation.cs'] と違う 印なし
+S11-H002b 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs', 'Simulation.cs'] と違う 印なし
+S11-H004 道の最初のファイル EconomyStep.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S11-H005a 錨の名が汎用 印なし
+S11-H009a 道の最初のファイル EconomyStep.cs が錨のファイル ['Model.cs', 'TechEducation.cs'] と違う 印なし
+S11-H009b 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs', 'TechEducation.cs'] と違う 印なし
+S11-H014b 道の最初のファイル BilateralMarket.cs が錨のファイル ['(1840) c249pt 消した＝GrowTech・FrontierCapable・WarmupTech・特許の行・技術の係数（錨は無い・台帳 A078）；TechEducation.cs', 'TechEducation.cs'] と違う 印なし
+S11-H014d 道の最初のファイル CrownParliament.cs が錨のファイル ['(1840) c249pt 消した＝GrowTech・FrontierCapable・WarmupTech・特許の行・技術の係数（錨は無い・台帳 A078）；TechEducation.cs', 'TechEducation.cs'] と違う 印なし
+S11-H014g 道の最初のファイル CapitalMarket.cs が錨のファイル ['TechEducation.cs'] と違う 印なし
+S12-H006a 錨の名が汎用 印なし
+S21-07 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs', 'Fiscal.cs'] と違う 印なし
+S21-15 道の最初のファイル CapitalMarket.cs が錨のファイル ['Credit.cs', 'Fiscal.cs', 'Government.cs'] と違う 印なし
+S21-24 道の最初のファイル Crime.cs が錨のファイル ['Fiscal.cs'] と違う 印なし
+S06-06 道の最初のファイル EconomyStep.cs が錨のファイル ['Model.cs', 'World.cs'] と違う 印なし
+S06-07 道の最初のファイル Meritocracy.cs が錨のファイル ['Model.cs'] と違う 印なし
+S06-08 道の最初のファイル Simulation.cs が錨のファイル ['MarketFlow.cs', 'World.cs'] と違う 印なし
+S06-10 道の最初のファイル Discovery.cs が錨のファイル ['EconomyStep.cs', 'World.cs'] と違う 印なし
+S06-11 道の最初のファイル BilateralMarket.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S06-12 道の最初のファイル BilateralMarket.cs が錨のファイル ['World.cs'] と違う 印なし
+S06-13 道の最初のファイル ArmyShape.cs が錨のファイル ['World.cs'] と違う 印なし
+S06-15 道の最初のファイル Ideology.cs が錨のファイル ['World.cs'] と違う 印なし
+S06-22 道の最初のファイル Crime.cs が錨のファイル ['Fiscal.cs', 'Government.cs', 'MultiNationSim.cs', 'Simulation.cs'] と違う 印なし
+S06-23 道の最初のファイル OpeningFiscalRuleTests.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S06-24 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs', 'Simulation.cs', 'Territory.cs'] と違う 印なし
+S06-25 道の最初のファイル CrownParliament.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S06-26 道の最初のファイル Discovery.cs が錨のファイル ['DormantIdentityTests.cs'] と違う 印なし
+S06-27 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs.md'] と違う 印なし
+S06-28 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs.md'] と違う 印なし
+S06-29 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs.md'] と違う 印なし
+S06-30 道の最初のファイル BilateralMarket.cs が錨のファイル ['World.cs'] と違う 印なし
+S06-31 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs', 'FactoryEquipment.cs'] と違う 印なし
+S13-03 道の最初のファイル Simulation.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S13-10 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs.md'] と違う 印なし
+S13-11 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs.md'] と違う 印なし
+S13-15 道の最初のファイル MultiNationSim.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S13-18 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Territory.cs'] と違う 印なし
+S13-29 道の最初のファイル MultiNationSim.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S13-40 道の最初のファイル CapitalMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S13-44 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs.md'] と違う 印なし
+S13-56 道の最初のファイル Discovery.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S26-02 道の最初のファイル Diplomacy.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S26-06 道の最初のファイル CultureRealms.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S26-08 道の最初のファイル EconomyStep.cs が錨のファイル ['Colonial.cs'] と違う 印なし
+S26-09 道の最初のファイル EconomyStep.cs が錨のファイル ['Colonial.cs', 'InstrumentsLandshare.cs'] と違う 印なし
+S26-11 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs', 'Territory.cs'] と違う 印なし
+S26-13 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Fiscal.cs'] と違う 印なし
+S26-14 道の最初のファイル AgeLayout.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs.md'] と違う 印なし
+S26-21 道の最初のファイル Colonial.cs が錨のファイル ['Coefficients.p04_trade.cs.md'] と違う 印なし
+S26-26 道の最初のファイル Diplomacy.cs が錨のファイル ['ArmyShape.cs', 'SelfPlay.cs'] と違う 印なし
+S26-29 道の最初のファイル Landmask.cs が錨のファイル ['Coefficients.p03_debt_money.cs', 'Territory.cs'] と違う 印なし
+S26-31 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs', 'Territory.cs'] と違う 印なし
+S26-38 道の最初のファイル AgeLayout.cs が錨のファイル ['Colonial.cs.md'] と違う 印なし
+S26-43 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p03_debt_money.cs.md'] と違う 印なし
+S26-45 道の最初のファイル Fiscal.cs が錨のファイル ['InterestGroups.cs'] と違う 印なし
+S26-46 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S26-48 道の最初のファイル MultiNationSim.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S26-V01 道の最初のファイル CultureRealms.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S28-11 道の最初のファイル Simulation.cs が錨のファイル ['World.cs'] と違う 印なし
+S28-20 道の最初のファイル Discovery.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S28-22 道の最初のファイル BilateralMarket.cs が錨のファイル ['Hz8IdentityTests.cs'] と違う 印なし
+S28-32 道の最初のファイル EconomyStep.cs が錨のファイル ['SelfPlay.cs'] と違う 印なし
+S28-33 道の最初のファイル EconomyStep.cs が錨のファイル ['Discovery.cs', 'GameViewModel.Map.cs', 'GameViewModel.News.cs'] と違う 印なし
+S03-H002 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S03-H003 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S03-H004 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S03-H006 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S03-H012 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S03-H013 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S03-H016 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S03-H017 道の最初のファイル Territory.cs が錨のファイル ['Coefficients.p03_debt_money.cs', 'Simulation.cs'] と違う 印なし
+S03-H021 道の最初のファイル Catalog.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S03-H022 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S03-H023 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S03-H024 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S04-H001 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S04-H002 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S04-H003 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S04-H004 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S04-H007 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S04-H008 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S04-H013 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs', 'Coefficients.p09_kingship_tax.cs', 'Coefficients.p10_ai_silver_overrides.cs', 'EconomyStep.cs'] と違う 印なし
+S04-H014 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S04-H015 道の最初のファイル Territory.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S05-H014 道の最初のファイル AgeLayout.cs が錨のファイル ['Megaprojects.cs'] と違う 印なし
+S05-H021 道の最初のファイル Colonial.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S07-H001 道の最初のファイル BilateralMarket.cs が錨のファイル ['InternationalMarket.cs'] と違う 印なし
+S07-H002 道の最初のファイル BilateralMarket.cs が錨のファイル ['InternationalMarket.cs', 'MultiNationSim.cs'] と違う 印なし
+S07-H008 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S07-H009 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S07-H014 道の最初のファイル BilateralMarket.cs が錨のファイル ['InternationalMarket.cs', 'MultiNationSim.cs'] と違う 印なし
+S07-H016 道の最初のファイル AiRootSupply.cs が錨のファイル ['Model.cs'] と違う 印なし
+S07-H017 道の最初のファイル MultiNationSim.cs が錨のファイル ['Diplomacy.cs', 'InternationalMarket.cs', 'UnionBargaining.cs'] と違う 印なし
+S07-H018 道の最初のファイル BilateralMarket.cs が錨のファイル ['EconomyStep.cs', 'InternationalMarket.cs'] と違う 印なし
+S09-H001 道の最初のファイル Government.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S09-H004 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S09-H005 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S09-H008 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S09-H009 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S09-H010 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S09-H012 道の最初のファイル Contraband.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S09-H016 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S09-H017 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S09-H018 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs', 'Simulation.cs'] と違う 印なし
+S09-H019 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S09-H020 道の最初のファイル MultiNationSim.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S09-H021 道の最初のファイル BilateralMarket.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S09-H022 道の最初のファイル BilateralMarket.cs が錨のファイル ['InternationalMarket.cs'] と違う 印なし
+S09-H025 道の最初のファイル Agents.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S09-H034 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S09-H035 道の最初のファイル Colonial.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S09-H037 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S27-H001 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H002 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.cs', 'Coefficients.p02_borrow_polity_epidemic.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H003 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H004 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H005 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H009 道の最初のファイル Privileges.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H014 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H016 道の最初のファイル Military.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S27-H018 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H019 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H020 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p03_debt_money.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H022 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H023 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H025 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H027 道の最初のファイル MultiNationSim.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S27-H028 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S27-H030 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S27-H033 道の最初のファイル World.cs が錨のファイル ['Coefficients.p04_trade.cs', 'Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H034 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p04_trade.cs', 'Coefficients.p05_port_insurance.cs', 'Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S27-H035 道の最初のファイル World.cs が錨のファイル ['Coefficients.p04_trade.cs', 'Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S27-H037 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S27-H041 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H042 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p04_trade.cs', 'Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H043 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H044 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S27-H045 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p05_port_insurance.cs'] と違う 印なし
+S27-H046 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S27-H047 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S27-H048 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs', 'Simulation.cs'] と違う 印なし
+S27-H050 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S27-H051 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S27-H052 道の最初のファイル Diplomacy.cs が錨のファイル ['CultureRealms.cs', 'Formations.cs'] と違う 印なし
+S27-H055 道の最初のファイル Formations.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S17-H001 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S17-H002 道の最初のファイル Diplomacy.cs が錨のファイル ['CrownParliament.cs'] と違う 印なし
+S17-H003 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H004 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H005 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S17-H006 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H007 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H009 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H011 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S17-H012 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S17-H013 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S17-H019 道の最初のファイル CapitalMarket.cs が錨のファイル ['World.cs'] と違う 印なし
+S17-H025 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S17-H026 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S17-H027 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S17-H028 道の最初のファイル PowerAffinity.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S17-H031 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S17-H033 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.cs', 'Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H034 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S17-H037 道の最初のファイル Politics.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs', 'Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S17-H038 道の最初のファイル CrownParliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S18-H002 道の最初のファイル InterestGroups.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S18-H003 道の最初のファイル Parliament.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S18-H004 道の最初のファイル Parliament.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S18-H006 道の最初のファイル World.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S18-H007 道の最初のファイル World.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S18-H008 道の最初のファイル Parliament.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S18-H011 道の最初のファイル Parliament.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S18-H016 道の最初のファイル Parliament.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs'] と違う 印なし
+S18-H017 道の最初のファイル EconomyStep.cs が錨のファイル ['FactionSnapshot.cs', 'Factions.cs'] と違う 印なし
+S18-H018 道の最初のファイル InterestGroups.cs が錨のファイル ['Coefficients.p04_trade.cs'] と違う 印なし
+S18-H019 道の最初のファイル FactionSnapshot.cs が錨のファイル ['PolicyPreferences.cs'] と違う 印なし
+S18-H020 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S18-H021 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S18-H022 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S18-H023 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S18-H024 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S18-H025 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S18-H026 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs', 'Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S18-H027 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S20-H005 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p02_borrow_polity_epidemic.cs'] と違う 印なし
+S20-H007 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S20-H008 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S20-H009 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S20-H012 道の最初のファイル Agents.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S20-H015 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S20-H016 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S20-H017 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S20-H019 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S20-H020 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs', 'World.cs'] と違う 印なし
+S20-H021 道の最初のファイル Agents.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S20-H022 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S20-H026 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S20-H027 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S20-H028 道の最初のファイル Fiscal.cs が錨のファイル ['InterestGroups.cs'] と違う 印なし
+S20-H030 道の最初のファイル Agents.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S20-H032 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S20-H034 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S22-H008 道の最初のファイル BilateralMarket.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S22-H011 道の最初のファイル Government.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S22-H012 道の最初のファイル Fiscal.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S22-H013 道の最初のファイル World.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H014 道の最初のファイル World.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H015 道の最初のファイル CapitalMarket.cs が錨のファイル ['Coefficients.cs', 'Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H016 道の最初のファイル BilateralMarket.cs が錨のファイル ['Credit.cs'] と違う 印なし
+S22-H019 道の最初のファイル Credit.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H021 道の最初のファイル Credit.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H022 道の最初のファイル Credit.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H024 道の最初のファイル Credit.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H028 道の最初のファイル CapitalMarket.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S22-H030 道の最初のファイル CapitalMarket.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H031 道の最初のファイル Simulation.cs が錨のファイル ['Invariants.cs'] と違う 印なし
+S22-H032 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H037 道の最初のファイル BilateralMarket.cs が錨のファイル ['FiscalTables.cs'] と違う 印なし
+S22-H038 道の最初のファイル GameViewModel.cs が錨のファイル ['FiscalTables.cs', 'GameViewModel.Fiscal.cs'] と違う 印なし
+S22-H048 道の最初のファイル Meritocracy.cs が錨のファイル ['Coefficients.p03_debt_money.cs'] と違う 印なし
+S22-H051 道の最初のファイル Simulation.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S24-H004 道の最初のファイル PlayHarness.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S24-H005 道の最初のファイル SelfPlay.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S24-H013 道の最初のファイル Agents.cs が錨のファイル ['Simulation.cs', 'World.cs'] と違う 印なし
+S24-H017 道の最初のファイル Formations.cs が錨のファイル ['Coefficients.p09_kingship_tax.cs', 'Diplomacy.cs'] と違う 印なし
+S24-H027 道の最初のファイル Colonial.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S24-H033 道の最初のファイル EconomyStep.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S24-H039 道の最初のファイル Landmask.cs が錨のファイル ['Diplomacy.cs'] と違う 印なし
+S24-H059 道の最初のファイル Ideology.cs が錨のファイル ['Coefficients.p05_port_insurance.cs', 'Coefficients.p06_rank_discovery.cs', 'Coefficients.p09_kingship_tax.cs', 'Diplomacy.cs', 'Politics.cs'] と違う 印なし
+S24-H065 道の最初のファイル BilateralMarket.cs が錨のファイル ['Diplomacy.cs', 'MultiNationSim.cs'] と違う 印なし
+S29-H002 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S29-H003 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S29-H009 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S29-H016 道の最初のファイル ArmyShape.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S29-H017 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.cs'] と違う 印なし
+S29-H019 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S29-H020 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S29-H045 道の最初のファイル HistoricalReference.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S29-H054 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S29-H055 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S29-H056 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S29-H058 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S29-H065 道の最初のファイル AiRootSupply.cs が錨のファイル ['MultiNationSim.cs', 'Simulation.cs'] と違う 印なし
+S29-H066 道の最初のファイル AiRootSupply.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S29-H069 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S29-H074 道の最初のファイル CapitalMarket.cs が錨のファイル ['World.cs'] と違う 印なし
+S29-H075 道の最初のファイル ArmyShape.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S17-P07 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S07-P03 道の最初のファイル Landmask.cs が錨のファイル ['EmptyPopEstate.cs'] と違う 印なし
+S04-P03 道の最初のファイル PopDecision.cs が錨のファイル ['Coefficients.p06_rank_discovery.cs'] と違う 印なし
+S23-P01 道の最初のファイル Meritocracy.cs が錨のファイル ['Military.cs'] と違う 印なし
+S20-P02 道の最初のファイル EconomyStep.cs が錨のファイル ['Simulation.cs'] と違う 印なし
+S27-P05 道の最初のファイル Invariants.cs が錨のファイル ['Territory.cs'] と違う 印なし
+S03-04 道の最初のファイル BilateralMarket.cs が錨のファイル ['—（(1820) c244sd で消した＝錨なし・旧の錨は b59aa718e の EconomyStep.cs'] と違う 印なし
+S03-12 道の最初のファイル ProductionTables.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S03-25 道の最初のファイル Model.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S03-37 錨の名が汎用 印なし
+S04-16 道の最初のファイル Model.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S04-17 道の最初のファイル EconomyStep.cs が錨のファイル ['Model.cs'] と違う 印なし
+S04-46 道の最初のファイル Catalog.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S04-47 道の最初のファイル MultiNationSim.cs が錨のファイル ['EconomyStep.cs'] と違う 印なし
+S09-08 道の最初のファイル RuleSharesFormTests.cs が錨のファイル ['InternationalMarket.cs'] と違う 印なし
+S09-10 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs'] と違う 印なし
+S09-12 道の最初のファイル BilateralMarket.cs が錨のファイル ['PolicyPreferences.cs'] と違う 印なし
+S09-14 道の最初のファイル PolicyPreferences.cs が錨のファイル ['Politics.cs'] と違う 印なし
+S09-18 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs', 'Contraband.cs'] と違う 印なし
+S09-28 道の最初のファイル World.cs が錨のファイル ['BilateralMarket.cs', 'Diplomacy.cs', 'MultiNationSim.cs'] と違う 印なし
+S09-30 道の最初のファイル Diplomacy.cs が錨のファイル ['Coefficients.p08_audit_soldiers.cs', 'MultiNationSim.cs', 'SelfPlay.cs'] と違う 印なし
+S09-32 道の最初のファイル BilateralMarket.cs が錨のファイル ['InternationalMarket.cs'] と違う 印なし
+S09-36 道の最初のファイル GameViewModel.Layout.cs が錨のファイル ['GameViewModel.Trade.cs'] と違う 印なし
+S09-40 道の最初のファイル BilateralMarket.cs が錨のファイル ['TradeReachDiag.cs'] と違う 印なし
+S09-42 道の最初のファイル BilateralMarket.cs が錨のファイル ['MultiNationSim.cs'] と違う 印なし
+S09-45 道の最初のファイル Colonial.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs', 'Transport.cs'] と違う 印なし
+S09-46 道の最初のファイル AgeLayout.cs が錨のファイル ['DormantIdentityTests.cs'] と違う 印なし
+S29-04 道の最初のファイル Simulation.cs が錨のファイル ['Invariants.cs'] と違う 印なし
+S29-05 道の最初のファイル Simulation.cs が錨のファイル ['Invariants.cs'] と違う 印なし
+S29-08 道の最初のファイル Fiscal.cs が錨のファイル ['Invariants.cs'] と違う 印なし
+S29-24 道の最初のファイル SelfPlay.cs が錨のファイル ['Coefficients.p07_wiring_prewarm.cs'] と違う 印なし
+S29-52 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-53 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-54 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-55 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-56 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-57 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-58 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-59 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-61 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-62 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-64 道の最初のファイル SelfPlay.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-65 道の最初のファイル SelfPlay.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-66 道の最初のファイル SelfPlay.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-67 道の最初のファイル SelfPlay.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-68 錨の名が汎用 印なし
+S29-69 道の最初のファイル HistoricalReference.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-73 道の最初のファイル Discovery.cs が錨のファイル ['Model.cs'] と違う 印なし
+S29-74 道の最初のファイル EconomyStep.cs が錨のファイル ['Coefficients.p10_ai_silver_overrides.cs'] と違う 印なし
+S29-81 道の最初のファイル BilateralMarket.cs が錨のファイル ['PriceOfBread.Runner/Program.cs', 'Simulation.cs'] と違う 印なし
+S29-83 道の最初のファイル Fiscal.cs が錨のファイル ['docs/history/MechanismProbe.cs.md'] と違う 印なし
+S29-86 道の最初のファイル Diplomacy.cs が錨のファイル ['PriceOfBread.Runner/Program.cs'] と違う 印なし
+S29-89 道の最初のファイル CapitalMarket.cs が錨のファイル ['Explain.cs', 'World.cs'] と違う 印なし
+S29-91 道の最初のファイル AgeLayout.cs が錨のファイル ['PriceOfBread.Tests.csproj'] と違う 印なし
+S20-V02 道の最初のファイル CrownParliament.cs が錨のファイル ['Government.cs'] と違う 印なし
+S29-V01 道の最初のファイル Fiscal.cs が錨のファイル ['Invariants.cs'] と違う 印なし
