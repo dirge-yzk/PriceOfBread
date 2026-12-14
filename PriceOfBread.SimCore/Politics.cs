@@ -872,14 +872,13 @@ public static class Politics
             if (pressure > c.SecessionThreshold) restive++;
         }
         double sharedDivDom = 1.0;
-        if (c.SecessionHoldSharedArmy > 0)
         {
             int civilFronts = 0;
             if (w.Diplomacy is { } dipCw && w.SelfPower is { } spCw)
                 foreach (var war in dipCw.Wars) if (war.CivilWarParent == spCw) civilFronts++;
             if (civilFronts == 0 && w.RevoltingFaction is { } rfCw && w.Regions.Contains(rfCw.Region)) civilFronts = 1;
             restive += civilFronts;
-            sharedDivDom = 1.0 + c.SecessionHoldSharedArmy * System.Math.Max(0, restive - 1);
+            sharedDivDom = 1.0 + System.Math.Max(0, restive - 1);
             hold /= sharedDivDom; worstEffHold /= sharedDivDom;
         }
         foreach (var (r2, h2, p2) in margins)

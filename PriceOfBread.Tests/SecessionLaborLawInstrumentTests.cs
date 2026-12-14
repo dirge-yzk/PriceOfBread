@@ -144,8 +144,8 @@ public class SecessionLaborLawInstrumentTests
             Assert.All(parsed, r => Assert.Equal(h.Length, r.Length));
             int restive = parsed.Count(r => V(r, "pressureIndex") > c.SecessionThreshold);   // 番人の側で数える（内戦の戦線は無い盤面）
             Assert.True(restive >= 2, $"前提が崩れた：閾値を越えた州が {restive} 件");
-            double expectDiv = 1.0 + c.SecessionHoldSharedArmy * Math.Max(0, restive - 1);
-            Assert.True(c.SecessionHoldSharedArmy > 0 && expectDiv > 1.0, "共有分母が 1 のまま（SecessionHoldSharedArmy＝0？）");
+            double expectDiv = 1.0 + Math.Max(0, restive - 1);
+            Assert.True(expectDiv > 1.0, "共有分母が 1 のまま");
             foreach (var r in parsed)
             {
                 Near(expectDiv, V(r, "sharedDivIndex"), 1e-9, "共有分母");

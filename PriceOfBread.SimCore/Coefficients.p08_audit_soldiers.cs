@@ -82,7 +82,6 @@ public sealed partial class Coefficients
     public double ReformFromAboveLegitThreshold = 0.4;   // 政2：上からの改革が発火する正統性の上限（Legitimacy<これ＝侵食が進行中の体制のみ自己改革）
     public double SecessionCultureAdditive = 3.0;
     public double CultureDistanceFromEthnic = 1.0;   // 0で厳密恒等
-    public double SecessionHoldSharedArmy = 1.0;   // 0で分母1＝厳密恒等
     public double SecessionHoldProjection = 1.0;   // 0で厳密恒等
     public double WallLinkKm = 700.0;          // 壁の線分にする点の間隔の上限（データの最大間隔＝ヒマラヤ694・サハラ697 を含む）
 

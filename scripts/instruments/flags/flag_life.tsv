@@ -71,7 +71,6 @@ LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れ
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 CultureDistanceFromEthnic	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:95 ／ Politics.cs:819・:820 ／ 0 ／ CaInstruments1206Tests:157・:204（0）・SecessionCoreShareTests:19（両方） ／ 不明 ／ 不明 ／ 期限不明
-SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:96 ／ Politics.cs:880・:887 ／ 0 ／ 無し ／ 不明 ／ 不明 ／ 期限不明
 SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:97 ／ Politics.cs:858・:867・:934 ／ 約 5（:858 の else 4 行・:934 の偽の側） ／ 無し ／ 不明 ／ 不明 ／ 期限不明
 RuleOrderByRegion	1	旗	72	74	384c3246b (871)			12-11 棚卸し 束 B 政治と社会：p08:103 ／ Politics.cs:899（:901・:913 の byRegion） ／ 0〜1（:912 付近の `orderR = order` を置き換えるだけ） ／ DominanceSpeedSplitTests:53・RuleSharesFormTests:81・:109（0）・CrimeTests:37・RuleOrderP1Tests:18・:172（両方） ／ 74 ／ (850) c69po 器・(871) で 1（波72） ／ 支配の力と割譲の束（上書き 13）
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:105 ／ MultiNationSim.cs:149 ／ 0 ／ OpeningColonyDominanceTests:14（両方） ／ 86 ／ (952) c84kp（波84） ／ 支配の力と割譲の束（上書き 13）
