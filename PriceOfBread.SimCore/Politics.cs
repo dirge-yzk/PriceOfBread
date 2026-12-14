@@ -839,7 +839,7 @@ public static class Politics
         if (w.Regions.Count < 2) return;
         double stance = w.Tariff * 2 - 1;
         double hold = w.Legitimacy / (1 + w.TotalPopulation * c.SecessionHoldPerPop);
-        hold += c.SecessionHoldCoercion * c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
+        hold += c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
         var cap = w.Regions[0];
         Region? worst = null; double worstPressure = 0;
         double worstMargin = double.NegativeInfinity, worstEffHold = hold;

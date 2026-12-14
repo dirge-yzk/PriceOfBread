@@ -80,7 +80,6 @@ public sealed partial class Coefficients
     // === リアリティ監査 2026-07-02 Wave4（政治・制度・外交の機構）===
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率
     public double ReformFromAboveLegitThreshold = 0.4;   // 政2：上からの改革が発火する正統性の上限（Legitimacy<これ＝侵食が進行中の体制のみ自己改革）
-    public double SecessionHoldCoercion = 1.0;   // 政5（分離の中央保持力判定がデッドコード）：>0でholdに軍・警察(Coercion)由来の飽和項を加え第2条件を活性化（大軍の帝国ほど分離を抑える）
     public double SecessionCultureAdditive = 3.0;
     public double CultureDistanceFromEthnic = 1.0;   // 0で厳密恒等
     public double SecessionHoldSharedArmy = 1.0;   // 0で分母1＝厳密恒等
