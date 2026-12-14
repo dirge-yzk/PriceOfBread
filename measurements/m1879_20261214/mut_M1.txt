@@ -1,0 +1,14 @@
+# M1 filter=StapleSpreadTests
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 99899609e..7411d60be 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2703 +2703 @@ public static class EconomyStep
+-            sc.F2W[j] = !(rc > 0) ? 0 : q / rc;
++            sc.F2W[j] = !(rc > 0) ? 0 : j == 0 ? 1 : q / rc;
+
+--- 結果（失敗の行と合計）
+  失敗 PriceOfBread.Tests.StapleSpreadTests.T2_記した需要の和は買えた量と届かない残りの必要の和 [2 s]
+  失敗 PriceOfBread.Tests.StapleSpreadTests.T6_仏と日で同じ式_保存_主食5財の在庫0の首都で1四半期回しても貨幣と人口と財の収支が閉じる [5 ms]
+  失敗 PriceOfBread.Tests.StapleSpreadTests.T1_値の近い2財が月ごとに最安を入れ替えても記した需要の月の比は8倍の線を越えない [5 ms]
+失敗!   -失敗:     3、合格:     9、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

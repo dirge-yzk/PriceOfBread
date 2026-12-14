@@ -27,7 +27,7 @@ public static partial class Instruments
         public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
         public double BpN, BpUnmet, BpLeft;   // (1769)
         public double Z0RegN, Z0PopN, Z0Bud, Z0Old, Z0New, Z0Eng, Z0Old1, Z0New1, Z0Eng1, Z0Old2, Z0Eng2, Z0OldMax, Z0EngMax;   // (1785)
-        public double EbBindN, EbBindMoney;   // (1785) 追記 2：全ての計器の月で、旗 Stock＝1 の空の棚の財の記した需要が旧の形より小さい POP×財の行の数と (旧の形−記した需要)×買い値 の和
+        public double EbBindN, EbBindMoney;   // (1785) 追記 2：全ての計器の月で、空の棚の財の記した需要が旧の形より小さい POP×財の行の数と (旧の形−記した需要)×買い値 の和
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
@@ -159,10 +159,10 @@ public static partial class Instruments
     }
 
     /// <summary>(1785) c234sb：2 回目の財ごと（StapleWant2 の POP の 1 周の後・Instruments.On の時だけ）。計器が自分で選ぶ＝2 回目の順の j 番目の財の市場の在庫（Stock）を読み、
-    /// 籠の全ての財の在庫が 0 の州×月だけを数える（払いが起きず予算が財をまたいで変わらない＝旧と新の形を同じ盤面で書ける）。配りの上限は 2 回目の作業欄（F2Q×F2W・残りの必要 R＝旗 Stock＝0 は R）から、
+    /// 籠の全ての財の在庫が 0 の州×月だけを数える（払いが起きず予算が財をまたいで変わらない＝旧と新の形を同じ盤面で書ける）。配りの上限は 2 回目の作業欄（F2Q×F2W・残りの必要 R＝R）から、
     /// 縛りは計器の式で書く：旧の形 w＝min(上限, B÷買い値)・新の形 w＝min(上限, (B−前の財までに記した金額)÷買い値)（B≦0 か上限の外は 0）。エンジンの記した値は POP の GoodDemand を読む。
     /// 最後の財で、2 回目の初めの予算 Bo＞0 かつ旧の形の金額＞0 の POP を 1 行に数える（エンジンの関数を呼ばない・力学の値を書かない）。</summary>
-    internal static void F2Want2(Region r, int j, int n, bool stk, double[] f2q, double[] f2w, double[] f2r, double[] f2m, double[] f2bp, Good[] order)
+    internal static void F2Want2(Region r, int j, int n, double[] f2q, double[] f2w, double[] f2r, double[] f2m, double[] f2bp, Good[] order)
     {
         if (!Tg.F2 || !F2Zs.TryGetValue(r, out var z) || !z.Active || z.Acc is null) return;
         int np = r.Pops.Count;
@@ -174,7 +174,7 @@ public static partial class Instruments
         }
         int id = order[j].Id;
         if (!(r.Markets[id].Stock == 0)) z.Zero = false;
-        bool eb = stk && !(r.Markets[id].Stock > 0);   // (1785) 追記 2：空の棚の財（計器が自分で在庫を読む）
+        bool eb = !(r.Markets[id].Stock > 0);   // (1785) 追記 2：空の棚の財（計器が自分で在庫を読む）
         double bp = f2bp[id];
         for (int i = 0; i < np; i++)
         {
@@ -182,7 +182,7 @@ public static partial class Instruments
             double rem = f2r[i], b = p.RemainingBudget;
             if (rem > 1e-9 * f2m[i] && bp > 0)
             {
-                double cap = stk ? System.Math.Min(f2q[i] * f2w[j], rem) : rem;
+                double cap = System.Math.Min(f2q[i] * f2w[j], rem);
                 double ao = b / bp, an = (b - z.UNew[i]) / bp;
                 double wo = ao > 0 ? System.Math.Min(cap, ao) : 0, wn = an > 0 ? System.Math.Min(cap, an) : 0;
                 z.SOld[i] += wo * bp; z.SNew[i] += wn * bp; z.UNew[i] += wn * bp;   // 在庫 0＝払いなし＝記した金額の全てが払われない

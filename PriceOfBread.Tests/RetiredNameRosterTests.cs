@@ -70,6 +70,7 @@ public class RetiredNameRosterTests
         ("DeletedGamma1873", new Regex(@"\b(MarinePremiumRate|PremRecv|Underwriters|CanalTollTrafficRate|CanalInvestReturns|InvestorShares|DistributeCanalDividend|DynamiteId|ChromeId)\b", RegexOptions.Compiled), "2026-12-14", "(1873) c258dg 台帳 A079・A081 削除の束 γ：海上保険の保険料（一律の率で荷主から引受の商人へ移すだけ・保険金は既に無い）・運河の通行料と配当（航路と建設は残す）を消し、財ダイナマイトを火薬の製法〈ダイナマイト〉へ畳み、財クロムをクロムなめしの製法ごと消した（財の番号を詰めた）"),
         ("DeletedLg1878", new Regex(@"\bLawGap\b", RegexOptions.Compiled), "2026-12-14", "(1878) c259lg 名簿 97・法の隔たりの関数 LawGap（読み手は試験だけ）を試験ごと消した。陣営の余地は Pref と FactionSnapshot.Headroom を直に読む"),
         ("DeletedMp1850", new Regex(@"\bMilitaryPowerId\b", RegexOptions.Compiled),"2026-12-13", "(1850) c252mp 台帳 A081：兵士の給与が市場を通らず（(145) で兵力の市場は削除済み）どの製法の入力でもなかった財 兵力（番号 88）を消し、89 以上の財の番号を 1 つずつ詰めた（Validation.cs の飛ばす枝・ServiceRefPrice の項も消した）"),
+        ("DeletedUa1879", new Regex(@"\b(FoodIncludesAnimalProtein|StapleTwoTierStock|StapleTwoTierSpread|AnimalNutritionNeedRatio|ComputeAnimalNutritionNeedRatio)\b", RegexOptions.Compiled), "2026-12-14", "(1879) c259ua 台帳 A087（旗は両方の道が本当に要る時だけ残す）・使途の区分の需要の線 A：動物性の補正・食の 2 段の 2 回目の旗 2 本を旧の道ごと消した"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

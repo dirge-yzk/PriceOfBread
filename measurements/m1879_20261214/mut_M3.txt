@@ -1,0 +1,12 @@
+# M3 filter=RetiredNameRosterTests
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 99899609e..caadd8b37 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2535 +2535 @@ public static class EconomyStep
+-        stapleCount = 0;
++        stapleCount = 0; int StapleTwoTierStock = 0;
+
+--- 結果（失敗の行と合計）
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
