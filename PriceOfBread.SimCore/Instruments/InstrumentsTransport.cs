@@ -116,6 +116,25 @@ public static partial class Instruments
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);
     }
 
+    /// <summary>(1886) c261ot trnation_s の右端 2 列：oldRuleShipTargetIndex（年の終わりの州の値から計器が自分で組む旧の規則の商船の目標＝人口×TransportTargetPerPop×(1＋16.6×脅威比)×(1＋州の (1−LastTradeThrottle) の平均)・
+    /// 脅威の項は自国の量が 1e-9 より大きく比が正で有限の時だけ・混雑の項は州がある時だけ〔旧の守りの写し〕）・targetNewOverOldShare（ShipInsTarget÷それ・旧が 0 以下なら nan）。
+    /// 16.6 と 1.0 は (1881) で消した係数の値・計器だけの写し（エンジンの関数は呼ばない）。国が見つからない行は nan。</summary>
+    internal static string OldRuleShipTargetCols(World? w)
+    {
+        if (w is null) return "nan\tnan";
+        const double OldThreatK = 16.6, OldCongK = 1.0;   // (1881) で消した係数の値・計器だけの写し
+        double old = w.TotalPopulation * w.Coef.TransportTargetPerPop;
+        if (w.SecurityThreatOwnMass > 1e-9)
+        {
+            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
+            if (ratio > 0 && double.IsFinite(ratio)) old *= 1.0 + OldThreatK * ratio;
+        }
+        double congSum = 0; int congN = 0;
+        foreach (var r in w.Regions) { congSum += 1.0 - r.LastTradeThrottle; congN++; }
+        if (congN > 0) old *= 1.0 + OldCongK * (congSum / congN);
+        return F(old) + "\t" + F(old > 0 ? ShipInsTarget(w) / old : double.NaN);
+    }
+
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
     /// <summary>経路の行と州の断面の行を出す年の間隔（年の数字がこの数の倍数の年の終わり）。既定 10。番人だけが 1 にする。</summary>
@@ -128,7 +147,8 @@ public static partial class Instruments
         + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare"
         + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
         + "\tshipCapacityEnd\tshipFillShare"   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
-        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare";   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
+        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
+        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare";   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -157,7 +177,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w)));
+                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
