@@ -119,6 +119,39 @@ public class SecessionLaborLawInstrumentTests
     }
 
     [Fact]
+    public void 州の保持力は首都からの距離で届く分だけ効く_投射()
+    {
+        // (1903) 旗 SecessionHoldProjection は焼いた＝州ごとの保持力 eff＝国の保持力×(1＋(投射−1))＝国の保持力×投射・投射＝1÷行政距離の掛け算（首都から遠いほど小さい）。期待は試験が自分で組む（突然変異「eff＝hold」で赤）
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sl3_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        try
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var w = sim.World; var c = w.Coef;
+            c.SecessionPressureScale = 50.0;
+            w.Tariff = 1.0; w.Legitimacy = 0.02;
+            foreach (var q in w.Regions) foreach (var p in q.Pops) p.Militancy = 0.5;
+            Politics.CheckSecession(w, c, 0.0);
+            var rows = Instruments.SecRowsPending(w);
+            Assert.NotNull(rows);
+            var h = Instruments.SecessionHeaderText.Split('\t').Skip(3).ToArray();
+            int Ix(string n) { int i = Array.IndexOf(h, n); Assert.True(i >= 0, n); return i; }
+            double V(string[] r, string n) => double.Parse(r[Ix(n)], System.Globalization.CultureInfo.InvariantCulture);
+            int far = 0;
+            foreach (var r in rows!.Select(r => r.Split('\t')))
+            {
+                double km = V(r, "capitalDistanceKm");
+                if (!(km > 0)) continue;
+                double expect = V(r, "holdBaseIndex") * (1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay));
+                Near(expect, V(r, "effHoldBeforeShareIndex"), 1e-9, "距離で届く保持力");
+                if (V(r, "effHoldBeforeShareIndex") < 0.999 * V(r, "holdBaseIndex")) far++;
+            }
+            Assert.True(far >= 1, $"前提が崩れた：保持力が距離で下がる州が {far} 件");
+        }
+        finally { Cleanup(dir); }
+    }
+
+    [Fact]
     public void 同時に閾値を越えた州が複数あれば共有分母が立ち_行の保持力は共有分母で割った値になる()
     {
         // 直に CheckSecession を踏む（RevoltIgnitionTests の幽霊の国の根と同じ作法）。英の盤面で大衆のいる州を全て離れる向きに置き、圧力の尺度を上げて閾値を越えた州を 2 つ以上にする。
