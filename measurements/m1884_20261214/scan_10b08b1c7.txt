@@ -1,0 +1,1 @@
+scan（pob_filter scan）頭 10b08b1c7：合格 279・失敗 0（12-14 22:45）。⓪ の木 369697597 から頭まで SimCore・Tests・Tests.Ui は 0 行＝後のフルスイートは回さない。
