@@ -109,6 +109,28 @@ public class FoodLedgerTests
     }
 
     [Fact]
+    public void 不変条件_充足は台帳の前以上で必要量を超えない()
+    {
+        // 不足の盤面（パンの在庫が少ない・米が無い）＋農民＋凶作。台帳が足す量は盤面によって 0 になりうる（ua の後）ので Carry>0 は要求しない。
+        double[] stock = [5, 0, 1e9, 1e9, 1e9];
+        var (_, b) = Month(c => { }, Ratio, stock, harvest: 0.8, ins: true);
+        var d = Instruments.FdDiagOf(b);
+        Assert.NotNull(d);
+        int checkedPops = 0;
+        foreach (var p in b.Pops)
+        {
+            Assert.True(double.IsFinite(p.FoodMet), $"{p.ClassName} 充足が有限でない {p.FoodMet}");
+            Assert.True(p.FoodMet <= p.FoodNeed * (1 + 1e-9) + 1e-12, $"{p.ClassName} 充足が必要量を超えた {p.FoodMet}/{p.FoodNeed}");
+            checkedPops++;
+        }
+        Assert.True(checkedPops >= 8, $"前提：調べた POP が少ない {checkedPops}");
+        Assert.True(d!.StapleNeed > 0 && d.PopK > 0, "前提：盤面に主食の必要がある");
+        double metSum = b.Pops.Sum(p => p.FoodMet);
+        Assert.True(metSum >= d.OldMet - 1e-9 * d.StapleNeed, $"台帳の後の充足が台帳の前を下回った {metSum} < {d.OldMet}");   // 台帳は充足を下げない（足すだけ）
+        Assert.Equal(0.0, d.OverNeedPopK);   // 計器の観測（FoodMet が必要量を超えた POP の人口）も 0
+    }
+
+    [Fact]
     public void 計器を点けなければ蓄えを書かない()
     {
         var (_, r) = Month(c => { }, Ratio, Stock, ins: false);
