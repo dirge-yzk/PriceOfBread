@@ -1,0 +1,4 @@
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   0.14999999999999999
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
