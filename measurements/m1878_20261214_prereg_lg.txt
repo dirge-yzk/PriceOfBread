@@ -1,0 +1,36 @@
+(1878) c259lg 事前登録 ＝ 0 の 97：PolicyPreferences.LawGap を試験の中の読み手ごと消す（恒等・注とコメントと試験だけ）
+出発：aeeaaea45（origin/main）。作者のセッションの台帳の推奨で進める（AI の推奨・確認待ち）。
+
+[1] 恒等の線・予言 0
+- 軌道を変えない。SimCore の変更は LawGap の関数 1 本の削除（読み手は試験だけ）と World.cs の注 1 行の書き直しだけ。
+- 浮動小数の順序が変わる箇所：なし（式を触らない）。紙の台本で旧と新の食い違いの数：0。
+- [CallerLineNumber] の鍵：PolicyPreferences.cs には無い（grep 0 件）。Instruments の鍵の行がずれる件：なし。
+- 計器の列の追加・削除：なし。新しい表：なし。
+
+[2] 消す物と残す物
+消す：
+- PolicyPreferences.LawGap（PolicyPreferences.cs:478〜500・internal static double[] LawGap(World w)）
+  読み手の grep：SimCore 0（自身の定義のみ）・Runner 0・App 0・Display 0・scripts（実行物）0・POB_COEF の名前 0・SaveGame の名前 0・名簿 tsv 0。
+  Tests：LawPreferenceDirectionTests.cs:108-109（T8）・:165（T8b）、PolicyPoliticsTests.cs:227・229・235（法の隔たりは…の 1 本）。
+  ※ DiscontentLawGap は別の名（(1846) で消済み・名簿に在る）。\bLawGap\b は DiscontentLawGap に当たらない。
+- 試験：LawPreferenceDirectionTests.T8b（LawGap だけを確かめる）・PolicyPoliticsTests「法の隔たりは望む向きの余地が消えれば縮み反対側では広がる」＝2 本を消す。
+移す：LawPreferenceDirectionTests.T8（報道の番人の性質）＝Pref と Headroom を直に読む形へ書き換え（本数は同じ・名前は T8_報道の自由化で旧支配層の余地が広がり大衆の余地が縮む）。弱めない：旧は〈自由化で大衆の隔たり減・旧支配層の隔たり増〉＝新は Pref の符号（旧支配層 −・大衆 +）と Headroom の増減（上げ側の余地は減・下げ側の余地は増）の両方を Assert。
+残す：Pref・Headroom・FactionSnapshot・Build（他の読み手あり）。
+直す注・字：
+- World.cs:244 の注（LawGap の名を消し、同じ行数で理由を自分の言葉で書く）
+- GameViewModel.Production.cs:385・:394 の〈巨大建造物〉の字（今の盤の字へ・行数同じ）。MainWindow.axaml.cs の :527 は Views/ 配下で当たる（現行の木）＝同じく字だけ直す。
+- PolicyPoliticsTests.cs:86・103・118・130 の使わない coord を `_` にする（4 か所）。
+- RetiredNameRosterTests に行 DeletedLg1878（\bLawGap\b）を足す。Allowed の行は足さない（許可 0）。
+他の線との重なり：cs は PolicyPreferences.cs :75〜122（離れている）。ua・zp とは重ならない。
+
+[3] 足す試験と突然変異
+- 番人：RetiredNameRosterTests の新しい行（既存の走査が回る）。突然変異 M1：SimCore に LawGap の名を 1 行戻す → 名簿の番人が赤（measurements/m1878_20261214_mut_lg.txt に差分と結果）。
+- 書き換えた T8：突然変異 M2：Pref の報道法の符号を逆にする（PolicyPreferences.cs:326 付近）→ T8 が赤。確かめられなければ穴を名乗り同じ線で足す。
+- ソースを走査する番人（㉘）の点検：工業化度の読み手の許可表・MoneyStock の件数（現在 SimCore 62 行）・route_anchors.tsv の鍵・WriterRatchetTests の宣言の表に触れない＝件数の書き換え 0 件（㉑ の予言：変わる件数 0）。
+- テスト本数の差：消す 2・足す 0（RetiredNameRosterTests は 1 本の表走査＝本数は増えない）。4038 → 4036。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+--tests-delta -2
+（--grown-ok・--added-tables・--cost-allow は無し）。段 1。素の 5 種・計器つき 10 種が m1876 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。線では ident を回さない。
+回すのは：Release ビルド・フルスイート（SKIPINS=1・Tests.Ui を含む）・㉘ の束。

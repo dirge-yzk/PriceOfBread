@@ -1,0 +1,55 @@
+m1879 (1879) c259ua 恒等：使途の区分の需要の線 A（死んだ道の掃除）事前登録（実装の前に単独でコミット・2026-12-14）
+木：origin/main aeeaaea45（SimCore は基線 m1876 の c5bd62148 と同じ）
+
+[1] 恒等の線・予言 0（結果を変えない）
+  消すもの：旗 FoodIncludesAnimalProtein（既定 0）・旗 StapleTwoTierStock（既定 1）・旗 StapleTwoTierSpread（既定 1）・
+    動物性の補正の枝（EconomyStep.cs の食卓の幾何平均の算入・foodNonStaple・主食の必要への補正）・Catalog.AnimalNutritionNeedRatio（と ComputeAnimalNutritionNeedRatio）・
+    旗 StapleTwoTier＝1 の下で死んでいる交差弾力の枝（消費のループの !f2 の側）・stk と spr の偽の側（StapleTwoTierHead・StapleShare2・StapleFill2・StapleWant2・計器 F2Want2 の stk 引数）。
+  残すもの：旗 StapleTwoTier（線 (乙) の仕事＝食の 2 段の機械ごと置き換える時に消す）。
+  新の道は条件なしで通す。足す順と式は新の道のまま（ビットで一致）。浮動小数の順序を変える箇所：0 件（条件を true に畳むだけ・式は書き直さない）。
+    紙の台本：旧と新を同じ盤面で比べる食い違いの数＝0（畳んだ条件は stk&&X→X・stk?A:B→A・!spr の偽の側の削除だけ＝式の字は同じ）。
+  CrossSubstitution の扱い：消さずに計器（StapleFoodPrepare の fdd の時だけ）へ移す。主食の幾何平均（stapleMeanRatio）の計算も同じ場所へ移し、計器が無い月は計算しない（結果の値は変わらない・.cost の件数は変わらない）。
+    計器の列 clampBindShare（fd 表）は残す＝列は消さない・表の列の差 0。よって係数 CrossElasticity は計器だけの読み手として残る（消すのは別の線＝この線は名乗るだけ）。
+  腕 Z の段：1（列を消さない）。--removed-cols なし。
+  .cost の件数：変わらない（月ごとの台帳の足し方は同じ）か減る（計器が無い時の幾何平均は台帳に載っていない＝件数 0 差）。
+
+[2] 消す物と残す物（git grep・基線 aeeaaea45・SimCore・Runner・App・Display・Tests・scripts・measurements・docs）
+  Coefficients.p04_trade.cs:31 FoodIncludesAnimalProtein・:33 StapleTwoTierStock・:34 StapleTwoTierSpread（旗 3 本を消す）。
+  EconomyStep.cs：:1329・:1377・:1391（動物性）・:1360 f2Stk・:1419〜1422（!f2 の交差弾力）・:50〜55 CrossSubstitution（計器へ移す）・:164〜187 StapleFoodPrepare・
+    :2561〜2562・:2620・:2729 の stk と spr・:44 F2Mn（spr の新の道が使う＝残す）・StapleSubst（計器だけが読む＝局所へ）。
+  Catalog.cs:398〜409 AnimalNutritionNeedRatio（読み手は EconomyStep.cs:1391 と NutritionTests:20 だけ）。
+  Instruments/InstrumentsF2.cs:165 F2Want2 の stk 引数（常に true になる）。
+  読み手（旗 3 本）：SimCore は上の通り・Runner 0・App 0・Display 0・POB_COEF の名前の文字列は scripts/instruments/c213fb/mut_fb.py・mut_fb2.py・read_fb.py・c218so/mut_so.py・read_so.py（古い台本＝A084 で消す対象・この線では触れない＝触れると他の線と重ならない保証が無い・
+    名の読み手が消えた後は POB_COEF で例外になる古い台本だが現在の腕の台本ではない）・flag_life.tsv の 3 行（消す）・ident.cfg の注 2 か所（歴史の記録＝触れない）。
+  SaveGame：Coefficients は SaveGame が名前で書く欄＝消した名は新しい版の型に無いだけ（旧版との互換は要らない・savetest はフルスイートの中）。
+  試験の読み手（.cs の行）：StapleTwoTierTests 17・WriterRatchetTests 7（コメントだけ）・StapleSpreadTests 3・NutritionTests 3・EconomyTests 2・
+    DormantIdentityTests 1（:272 休眠の表の FoodIncludesAnimalProtein＝消した名の行を外す・表は旗の休眠の一覧）・FoodLedgerTests 2・NationalConsciousnessRemovedTests 1（コメントの語）・RevoltIgnitionTests 1（コメントの語）・StapleBudgetBindTests 1・StapleTwoSidedTests 1。
+  他の線との重なり：lg（PolicyPreferences.cs・LawPreferenceDirectionTests・PolicyPoliticsTests・RetiredNameRosterTests 1 行・App の注）・cs（Politics.cs・PolicyPreferences.cs・ColonialSuffrageThreatTests）・zp（PlayHarness.cs）。
+    重なり：RetiredNameRosterTests.cs（lg が 1 行・ua が 1 行を足す＝合流で解く・別の行）・Coefficients.cs／DormantIdentityTests／WriterRatchetTests は自分の行だけ。それ以外は 0。
+  範囲の外（触れない理由）：p04_trade.cs の名簿 147 FactoryMothballCap（固定の倍率＝A058 で ver2.0 の後）ほか p04 の残の行は食の 2 段と無関係。EconomyStep.cs と Catalog.cs に残の名簿の行は tsv に無い。
+
+[3] 書き換え・消す・足す試験（旗 0 で旧の道を固定していた試験＝A087：新の性質の Assert へ移すか、旧の道だけを確かめる物は消す）
+  予言（件数は最後に実数で報告する）：
+   - FoodLedgerTests：旗 StapleTwoTier＝0 の交差弾力の手の算術に固定された本体の試験（T1・T2・T2b・T2c・T3・T4・T5 と前提）＝交差弾力の枝が消えるので消す（旧の道だけ）。不変条件・計器 off・T0 ラチェットは残す。消す 7〜8 本・残す 3 本。
+   - StapleTwoTierTests：旗 Stock＝0／旗 StapleTwoTier＝0 の対照（T1 の旗 0・T2 の旗 0・T5 の旗 0・T6 の旗 0 の対照・T13・T11 の旗 0 比べ）＝旗 0 の側の Assert だけ消し新の側は残す・T13（旗 Stock0）は消す。
+   - StapleSpreadTests：T1・T2 の旗 0 の対照の Assert を消し新の側を残す。
+   - NutritionTests・EconomyTests：動物性の旗 1 の道の試験は消す（NutritionTests:14・:20・:34 付近・EconomyTests:576 付近）。
+   - 足す：StapleSpreadTests に新の道が旗無しで動く単体の機構の試験は既存の T1・T2・B1〜B5 がそのまま担う（旗を置く行を外すだけ）。名簿の番人に DeletedUa1879 を足す。
+  突然変異（名指しの --filter・差分と結果を measurements/ にコミット）：
+   M1：StapleFill2 の重み q÷rc に（j==0 だけ 1 にする）旧の形を戻す → StapleSpreadTests.T2（記した需要の和＝買えた量＋届かない残りの必要）が赤になる。
+   M2：StapleTwoTierHead の安い食の費用 cUnit を M×pMin に戻す → StapleTwoTierTests.T9（在庫で詰めた安い食の費用）が赤になる。
+   M3：名簿の番人：SimCore に StapleTwoTierStock の名を 1 行足す → RetiredNameRosterTests が赤になる。
+  ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+   - RetiredNameRosterTests の許可表：DeletedUa1879 を 1 行足す（許可 0）＝SimCore・Runner の非コメント行で 0 件。
+   - 工業化度の読み手の許可表：変わらない（0 差）・new MoneyStock( の件数：62 のまま（0 差）・route_anchors の鍵の行：触れない（0 差）。
+   - WriterRatchetTests の計算量の宣言の表：変わらない予言（台帳の足し方を変えない）＝取り直しは 0 行。
+   - FlagLifeTableTests：表の 3 行（FoodIncludesAnimalProtein・StapleTwoTierStock・StapleTwoTierSpread）を外す＝全行が Coefficients にある番人に合う・番人のコードは変えない。
+   - DormantIdentityTests の休眠の名の表：FoodIncludesAnimalProtein の 1 行を外す（休眠の器は消さない決まりだが、旗は旗ごと消す線＝差し戻しでなく焼き込み・廃止の線）。
+  機能の台帳（docs/機能の台帳.md）の錨：S04-H002（:1313）と S04-11（:2106）の FoodIncludesAnimalProtein・AnimalNutritionNeedRatio の錨は消えるので、同じ線で取り直す（名の行を〈消した〉へ）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+  --tests-delta：実数は報告に書く（試験を消すので減る）・--grown-ok なし・--added-tables なし・--cost-allow なし・--removed-cols なし。
+  素の 5 種・計器つき 10 種が m1876 と名乗り行を除いて全行一致（計器の表も全て・段 1）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す。
+  この線は自前の ident を回さない。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）と走査の番人の束を回す。
