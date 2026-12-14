@@ -15,7 +15,6 @@ public sealed partial class Coefficients
     public double ImposeRegimeIdeologyGap = 0.4;    // 発動に要する政体イデオロギー距離（Ideology()スカラー差＝絶対0.0⇔共和0.60や立憲0.45⇔絶対が入り、立憲⇔共和0.15は入らない）
     public double ImposedRegimeLegitimacy = 0.3;    // 押し付け政体の正統性上限（低く始まる＝復古の芽。実績ストックが失望を蓄積→宗主が弱れば揺り戻し＝ウィーン体制を書かずに復古が出る）
     // === 全域監査2026-07-11の配線系13本（2026-07-25一括配線・2026-07-27に全点火・第1〜3群）===
-    public double TransportCongestionWeight = 1.0;   // 輸送容量目標×(1+これ×活動州の(1−律速率)平均)＝混雑シグナルを目標へ接続（交易集約国が増強・非交易国は誤配分しない）
     public double TariffInterestPrefWeight = 0.3;   // 州関税利害（競争力）の国平均を近代エリートの関税選好へ加算＝後発工業国の保護主義（米国システム/独1879）
     public double TariffStateRevenueWeight = 0.08;   // 国家の歳入要求を関税軸へ（旧・専売の腕と同型＝19世紀最大の歳入源）
     public double EpidemicOnsetSanitationWeight = 0.4;   // 疫病の発生率×(1−これ×最過密州の衛生整備度)＝衛生インフラが流行の発生自体を止める（従来は死亡率側のみ）

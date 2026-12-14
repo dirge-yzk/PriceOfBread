@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1716) c212ts 開幕の海運の容量を、助走の最初の四半期の後に今の買いの規則の不動点の式で解く（旗 OpeningTransportSolved）の機構の試験。事前登録 measurements/m1716_20261208_prereg_ts.txt。
-/// 期待値は試験が自分の式で書く（目標＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝r×目標÷(1−(1−r)(1−d))）＝Transport の関数から作らない。
+/// 期待値は試験が自分の式で書く（目標＝(1881) c260tt 州の潜在量の和×(1＋植民地の船の負担)・旧＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝r×目標÷(1−(1−r)(1−d))）＝Transport の関数から作らない。
 /// 盤面は試験の中で置く（全ての国の世界・助走 1 四半期・2 国・1 国）。旗は試験の中で国ごとに置く（国の係数は ToScenario が国ごとに作る）。
 /// </summary>
 public class OpeningTransportTests
@@ -17,7 +17,7 @@ public class OpeningTransportTests
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
         foreach (var n in sim.Nations) n.World.Coef.OpeningTransportSolved = flag;
-        sim.WarmupEconomy(1);
+        sim.WarmupEconomy(3);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝助走 3 四半期で解く（本番の助走は 20 四半期）
         return sim;
     }
 
@@ -27,16 +27,9 @@ public class OpeningTransportTests
     /// <summary>試験が自分で書く海運の目標（Transport.Target の写しではなく、係数と盤面から直に）。</summary>
     internal static double TargetOf(World w)
     {
-        var c = w.Coef;
-        double t = w.TotalPopulation * c.TransportTargetPerPop;
-        if (c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
-        {
-            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
-            if (ratio > 0 && double.IsFinite(ratio)) t *= 1.0 + c.ThreatRailTargetWeight * ratio;
-        }
-        if (c.TransportCongestionWeight > 0 && w.Regions.Count > 0)
-            t *= 1.0 + c.TransportCongestionWeight * w.Regions.Average(r => 1.0 - r.LastTradeThrottle);
-        return t;
+        double t = 0;
+        foreach (var r in w.Regions) if (r.LastTradePotential > 0) t += r.LastTradePotential;   // (1881) c260tt 目標＝州の潜在量の和×(1＋植民地の船の負担)
+        return t * (1.0 + w.ColonialShipBurden);
     }
 
     /// <summary>試験が自分で書く不動点：減耗 (1−d) の後に〈目標−容量〉×r を買い切る規則で容量が動かない値。買い手（投資家の居る州）が無ければ 0。</summary>

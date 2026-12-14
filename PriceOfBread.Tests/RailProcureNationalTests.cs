@@ -16,6 +16,8 @@ public class RailProcureNationalTests
         sim.StepQuarter();   // 産出と値段が載った盤面
         foreach (var n in sim.Nations)
         {
+            { var nw = n.World; foreach (var r in nw.Regions) r.LastTradePotential = nw.Coef.TransportTargetPerPop * nw.TotalPopulation / System.Math.Max(1, nw.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
+            }
             var c = n.World.Coef;
             n.World.Discovered[Discovery.LocomotiveRow] = true;
             if (n.World.WorldDiscovered is { } wd) wd[Discovery.LocomotiveRow] = true;   // (1457) 世界の和（四半期の終わりに配られた配列）にも置く＝本番の不変条件（和は自国の発見を含む）へ盤面を揃える
@@ -99,7 +101,7 @@ public class RailProcureNationalTests
         Clear(w, c);
         Stock(b, c, 1e7, 1.0);
         a.Pops[a.InvestorPopIndex].SetSavings(1e9);
-        Assert.True(Transport.Target(w, c) > 0, "前提：鉄道の目標が 0");
+        Assert.True(Transport.RailTarget(w) > 0, "前提：鉄道の目標が 0");
         double bStock0 = b.Markets[c.RailGoodId].Stock;
         // (1493) 旧の旗 0 の対照を、試験が自分で数える前提へ：A の州の中には買える在庫が無く線路も 0・A の他に買える投資家がいない＝A の線路が正になり B の在庫が減る道は、A の投資家の国の中の買いだけ。
         foreach (int gi in RailGoods(c)) Assert.Equal(0.0, a.Markets[gi].Stock);
@@ -124,7 +126,7 @@ public class RailProcureNationalTests
         var inv = a.Pops[a.InvestorPopIndex];
         inv.SetSavings(1e9);
         var basis = Transport.RailNeedBasis(w, c);
-        double target = Transport.Target(w, c);
+        double target = Transport.RailTarget(w);
         double m0 = TotalMoney(w), s0 = inv.Savings.Value, st0 = b.Markets[c.RailGoodId].Stock, px = b.Markets[c.RailGoodId].Price;
         double got = Buy(w, c, a, c.RailGoodId, 100.0, inv, target, basis);
         Assert.Equal(100.0, got, 9);
@@ -151,7 +153,7 @@ public class RailProcureNationalTests
         double frFar = c.FreightRatePer10Mm * (Km(a, far) * 0.5 * (HorseK(c, a) + HorseK(c, far))) / 10_000.0;
         bool farCheaper = 1.0 * (1 + frFar) < 3.0 * (1 + frNear);
         var inv = a.Pops[a.InvestorPopIndex]; inv.SetSavings(1e9);
-        double got = Buy(w, c, a, c.RailGoodId, 10.0, inv, Transport.Target(w, c), Transport.RailNeedBasis(w, c));
+        double got = Buy(w, c, a, c.RailGoodId, 10.0, inv, Transport.RailTarget(w), Transport.RailNeedBasis(w, c));
         Assert.True(got > 0);
         var cheap = farCheaper ? far : near; var dear = farCheaper ? near : far;
         Assert.Equal(1e6 - got, cheap.Markets[c.RailGoodId].Stock, 6);
@@ -177,7 +179,7 @@ public class RailProcureNationalTests
         Transport.Step(w, c);
         Assert.Equal(0.0, a.RailTrack);
         Assert.Equal(1e7, foreign!.Markets[c.RailGoodId].Stock);
-        double got = Buy(w, c, a, c.RailGoodId, 10.0, a.Pops[a.InvestorPopIndex], Transport.Target(w, c), Transport.RailNeedBasis(w, c));
+        double got = Buy(w, c, a, c.RailGoodId, 10.0, a.Pops[a.InvestorPopIndex], Transport.RailTarget(w), Transport.RailNeedBasis(w, c));
         Assert.Equal(0.0, got);
     }
 }

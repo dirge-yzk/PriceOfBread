@@ -1,0 +1,14 @@
+# (1881) c260tt 門の突然変異（後半・鉄道の目標を RailTarget に分けた形）。台本 scripts/instruments/c260tt/mut_tt2.sh。
+# 木：使い捨ての detached worktree D:/PoB_work/c260tt_work/mut2（f2c8943b9＋TransportTargetTests の H を写した物＝下の diff --stat の 1 行）。成果物 D:/PoB_work/c260tt_work/mut2art・trx は D:/PoB_work/c260tt_work/mut2_trx。
+# 結果：M0（変異なし）は 8 本とも緑。M1〜M7 はどれも 1 本以上の門で赤（予言：M6 は G・M7 は H で赤＝そのとおり）。M7 は H を足す前は 7 本とも緑だった（穴＝同じ線で H を足して赤を確かめた）。
+突然変異	A	B	C	D	E	F	G	H	ビルド
+M0_無変異	緑	緑	緑	緑	緑	緑	緑	緑	成功
+M1_脅威の掛け算を戻す	赤	赤	緑	緑	赤	緑	緑	緑	成功
+M2_混雑の項を戻す	緑	赤	緑	赤	赤	緑	緑	緑	成功
+M3_人口×係数の目標に戻す	緑	赤	赤	緑	赤	緑	緑	緑	成功
+M4_船の負担を落とす	緑	赤	緑	緑	赤	赤	緑	緑	成功
+M5_max0を落とす	緑	赤	緑	緑	赤	赤	緑	緑	成功
+M6_線路の買いに船の目標	緑	緑	緑	緑	緑	緑	赤	緑	成功
+M7_清算のneedに船の目標	緑	緑	緑	緑	緑	緑	緑	赤	成功
+ PriceOfBread.Tests/TransportTargetTests.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)

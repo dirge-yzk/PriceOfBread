@@ -44,7 +44,7 @@ public static partial class Instruments
             var c = w.Coef;
             double norm = Diplomacy.DistanceNormKm;
             // (1485) 陸の倍率（terrCost×landRatio）：清算と同じ純関数 Transport.LandMul（州の線路の率 φ・発見の門は読まない）を読む。
-            double railTarget = Transport.Target(w, c);
+            double railTarget = Transport.RailTarget(w);
             var railBasis = RailBasisNoScan(w, c);
             string nat = NameOf(w);
             foreach (var r in w.Regions)
