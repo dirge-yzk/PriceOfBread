@@ -1,0 +1,32 @@
+(1878) c259lg 突然変異の結果
+M1 LawGap の名を SimCore へ戻す → RetiredNameRosterTests: 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M2 報道の選好の符号を逆にする → T8_: 失敗!   -失敗:     1、合格:    22、スキップ:     0、合計:    23、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+
+--- M1 差分
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index 51b095fc0..59a8eb810 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -476,6 +476,8 @@ public static class PolicyPreferences
+     }
+ 
+ 
++    internal static double LawGap(World w) => 0;
++
+     private static double LordStake(World w, PolicyAxis a, in Profile e, bool increasing)
+         => !increasing ? LordIncomeGain(w, a, e.LordRentToIncome) : LordIncomeLoss(w, a, e.LordRentToIncome);
+ 
+--- M2 差分
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index 51b095fc0..0aa562bf4 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -325,7 +325,7 @@ public static class PolicyPreferences
+                 return trad ? -StatusScale * (0.5 + LordStake(w, a, e, increasing)) : mass ? 2.0 : 1.0;
+             case PolicyAxis.Censorship:
+             case PolicyAxis.SecretBallot:
+-                return trad ? -1.0 : 1.0;
++                return trad ? 1.0 : -1.0;
+             case PolicyAxis.Bureaucracy:
+                 if (trad) return -StatusScale * (0.5 + IntermediaryStake(w, a, e, increasing));
+                 return 1.0;

@@ -269,7 +269,6 @@ public class DormantIdentityTests
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
-        "FoodIncludesAnimalProtein",
         "NavalFuelPerGauge",
         "ReactionFromLoss",
         "ResearcherFrac",

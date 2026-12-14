@@ -478,31 +478,6 @@ public static class PolicyPreferences
         return sum;
     }
 
-    internal static double[] LawGap(World w)
-    {
-        var e = Build(w);
-        double[] gap = new double[BlocCount], wsum = new double[BlocCount];
-        foreach (var a in FactionSnapshot.Axes)
-        {
-            if (a == PolicyAxis.NationalizationAll) continue;
-            for (int b = 0; b < BlocCount; b++)
-            {
-                double pref = Pref(a, b, e, w);
-                double s = System.Math.Abs(pref);
-                if (!(s > 0)) continue;
-                wsum[b] += s;
-                if (pref < 0 && !(Pref(a, b, e, w, false) < 0)) continue;   // (1323) 後退も望まない＝望む段にいる＝隔たり 0
-                gap[b] += s * FactionSnapshot.Headroom(w, a, pref >= 0);
-            }
-        }
-        for (int b = 0; b < BlocCount; b++)
-        {
-            double v = wsum[b] > 1e-9 ? gap[b] / wsum[b] : 0;
-            gap[b] = PoliticalQuantities.Clamp01(v);
-        }
-        return gap;
-    }
-
 
     private static double LordStake(World w, PolicyAxis a, in Profile e, bool increasing)
         => !increasing ? LordIncomeGain(w, a, e.LordRentToIncome) : LordIncomeLoss(w, a, e.LordRentToIncome);

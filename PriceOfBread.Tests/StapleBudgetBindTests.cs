@@ -37,7 +37,7 @@ public class StapleBudgetBindTests
         try
         {
             var w = Cached ??= new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1; w.Coef.StapleTwoTierSpread = 1;
+            w.Coef.StapleTwoTier = 1;
             var r = w.Region;
             int np = r.Pops.Count, ng = r.Markets.Length, n = bd.Bp.Length;
             Assert.True(bd.R.Length <= np, $"盤面の POP {bd.R.Length} が州の POP {np} より多い");
@@ -65,7 +65,7 @@ public class StapleBudgetBindTests
             {
                 if (j > 0) { Cap[j] = new double[np]; var q = F<double[]>(sc, "F2Q"); var ww = F<double[]>(sc, "F2W"); for (int i = 0; i < np; i++) Cap[j][i] = Math.Min(q[i] * ww[j], fr[i]); }
                 Bn[j] = r.Pops.Select(p => p.RemainingBudget).ToArray(); Rn[j] = (double[])fr.Clone();
-                double sum = (double)Want.Invoke(null, [r, w.Coef, sc, bd.Bp[j], j, n, null])!;
+                double sum = (double)Want.Invoke(null, [r, sc, bd.Bp[j], j, n, null])!;
                 if (j == 0) { Cap[0] = new double[np]; var q = F<double[]>(sc, "F2Q"); var ww = F<double[]>(sc, "F2W"); for (int i = 0; i < np; i++) Cap[0][i] = Math.Min(q[i] * ww[0], fr[i]); }
                 D[j] = r.Pops.Select(p => p.GoodDemand).ToArray();
                 sums[j] = sum;
@@ -249,7 +249,7 @@ public class StapleBudgetBindTests
         double[] zero = [0, 0, 0, 0, 0];
         double[] Run(double b, out Instruments.F2Acc acc, bool a2 = false)
         {
-            var (w, r) = ((World, Region))month.Invoke(null, [1.0, zero, b, noDebt, null, null, true, px, b, null, true])!;
+            var (w, r) = ((World, Region))month.Invoke(null, [zero, b, noDebt, null, null, true, px, b, null, true])!;
             acc = Instruments.F2Of(w)!;
             if (a2) A2LastDemand(r);
             return Staples.Select(g => r.Markets[g].LastDemand).ToArray();

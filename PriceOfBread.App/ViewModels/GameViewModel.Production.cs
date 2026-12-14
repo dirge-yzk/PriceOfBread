@@ -382,7 +382,7 @@ public partial class GameViewModel
             double gap = layerEnd && !lastRow ? PLayerGapY : PRowGapY;   // 層の境目だけ広く（線とラベルの居場所）
             y += PNodeH + gap;
             // tier区切り線（作者指示2026-08-15）＝層の最終行の下・層間 PLayerGapY の中央に盤幅いっぱいの水平1px＋次tierのラベル（線の直上・左端）。
-            // 最下層の下には引かない（その先は巨大建造物の帯＝層の境目ではない）。座標はここで確定＝静的（以後は触らない）。
+            // 最下層の下には引かない（その先は盤の下端＝層の境目ではない）。座標はここで確定＝静的（以後は触らない）。
             if (layerEnd && !lastRow)
             {
                 tier++;
@@ -391,7 +391,7 @@ public partial class GameViewModel
             }
         }
         ProdCanvasW = maxW + PMargin * 2;
-        // (501) 段3：巨大建造物は盤の下端の帯でなく、生産ページの自分の欄へ移した＝盤は節点の領域だけ。
+        // (501) 段3：盤は節点の領域だけ＝下端に別の帯を置かない（運河の門 CanalGate は運河の一覧が持つ）。
         ProdCanvasH = y - PRowGapY + PMargin;   // 最終行の後に足したのは常に PRowGapY（最下層＝layerEndでもlastRowで狭い側）
         return true;
     }

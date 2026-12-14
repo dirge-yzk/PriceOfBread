@@ -44,7 +44,7 @@ public class StapleTwoSidedTests
         try
         {
             var w = Cached ??= new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;   // 盤面ごとに使う欄は全て置き直す（州の POP・主食 5 財の在庫・作業欄）
-            w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1; w.Coef.StapleTwoTierSpread = 1;
+            w.Coef.StapleTwoTier = 1;
             var r = w.Region;
             int np = r.Pops.Count, ng = r.Markets.Length, n = bd.Bp.Length;
             Assert.True(bd.R.Length <= np, $"盤面の POP {bd.R.Length} が州の POP {np} より多い");
@@ -67,7 +67,7 @@ public class StapleTwoSidedTests
             SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
             SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
             var costL = new long[CostLedger.Count];
-            Share.Invoke(null, [r, w.Coef, sc, bd.Bp[0], n, costL]);
+            Share.Invoke(null, [r, sc, bd.Bp[0], n, costL]);
             return new Out { Q = (double[])F<double[]>(sc, "F2Q").Clone(), W = F<double[]>(sc, "F2W").Take(n).ToArray(), Ledger = costL[CostLedger.StapleLedgerPops], Pops = np, Region = r, Coef = w.Coef, Sc = sc };
         }
         finally { Instruments.On = saved; }
@@ -255,7 +255,7 @@ public class StapleTwoSidedTests
         double mnSum = bd.Mn.Sum();
         for (int j = 0; j < bd.Bp.Length; j++)
         {
-            Want.Invoke(null, [o.Region, o.Coef, o.Sc, bd.Bp[j], j, bd.Bp.Length, null]);
+            Want.Invoke(null, [o.Region, o.Sc, bd.Bp[j], j, bd.Bp.Length, null]);
             for (int i = 0; i < R.Length; i++)
             {
                 double d = o.Region.Pops[i].GoodDemand;
@@ -286,12 +286,12 @@ public class StapleTwoSidedTests
         foreach (double f in new[] { 0.02, 0.05, 0.1 })
             foreach (double b in new[] { 0.15, 0.3 })
             {
-                var (wa, ra) = ((World, Region))month.Invoke(null, [1.0, big, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                var (wa, ra) = ((World, Region))month.Invoke(null, [big, b, noDebt, null, null, true, px, 1e12, null, false])!;
                 var aa = Instruments.F2Of(wa)!;
                 double rcb = aa.Got2Good[2];
                 var st = new double[5];
                 for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f * rcb) / (1 - ra.Goods.First(x => x.Id == g).WearRatePerMonth); }
-                var (w, r) = ((World, Region))month.Invoke(null, [1.0, st, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                var (w, r) = ((World, Region))month.Invoke(null, [st, b, noDebt, null, null, true, px, 1e12, null, false])!;
                 for (int i = 0; i < r.Pops.Count; i++)
                 {
                     var p = r.Pops[i];

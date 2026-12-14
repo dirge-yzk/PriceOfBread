@@ -1,0 +1,12 @@
+# M2 filter=StapleTwoTierTests.T9
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 99899609e..6a41cc873 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2575 +2575 @@ public static class EconomyStep
+-            double b = p.RemainingBudget, cMin = mNeed * cUnit;   // b は月初の床で 0 以上
++            double b = p.RemainingBudget, cMin = mNeed * pMin;   // b は月初の床で 0 以上
+
+--- 結果（失敗の行と合計）
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T9_旗Stock_在庫で詰めた安い食の費用_最も安い財の在庫が必要の和の半分なら半分ずつの段の和 [2 s]
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

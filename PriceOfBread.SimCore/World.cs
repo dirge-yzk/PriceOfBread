@@ -241,7 +241,7 @@ public sealed class World
     ///   ⚠徴収漏れ（AdminFill）は**掛けない**＝広さは「どれだけの材を専売にしたか」であって、漏れは実効率の側
     ///     （EconomyStep.BuyerWedge の 1−StateMonopolyLeakMax×(1−AdminFill)）が持つ＝同じ漏れを2度掛けない（思想⑨）。
     /// ⚠新しい状態を持たない（思想⑩）＝毎回その場で集計する純関数。キャッシュを置くと助走中・月次の読み手へ古い値を返す
-    ///   （PolicyPreferences.LawGap の注記と同じ理由）。決定論＝財順→州順→階級順の固定走査・RNGなし。</summary>
+    ///   （助走中の読み手も月次の読み手も同じ盤面を読む＝他の純関数の集計と同じ理由）。決定論＝財順→州順→階級順の固定走査・RNGなし。</summary>
     private (double Part, double Total, int Taxed, int Count) StateMonopolyBase()
     {
         double part = 0, total = 0; int taxed = 0, count = 0;
