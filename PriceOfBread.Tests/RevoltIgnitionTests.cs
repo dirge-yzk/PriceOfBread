@@ -1192,6 +1192,9 @@ public class RevoltIgnitionTests
         return (w, f);
     }
 
+    /// <summary>今の四半期の評価が最後に書いた出来事の記録の型（本丸が通った＝DemandsLegislated・別の軸だけ＝ConcededOtherAxis は取り違えない物差し）。</summary>
+    private static EventForm 最後の記録の型(World w) => w.PendingLog.Records[^1].Form;
+
     [Fact]
     public void 法の経路_受諾は法を直接変えず目標を置き施行は通常経路()   // (b)
     {
@@ -1226,6 +1229,7 @@ public class RevoltIgnitionTests
         }
         else Assert.True(topInc ? p1 > p0 : p1 < p0, $"本丸 {topAxis} が通常経路で動いていない（{p0:F3}→{p1:F3}）");
         Politics.Step(w, w.Coef);                     // 評価＝本丸が動いた＝受諾の実体（怨嗟の解消は施行の時点）
+        Assert.Equal(EventForm.DemandsLegislated, 最後の記録の型(w));   // 本丸が通った枝（別の軸だけの譲歩 ConcededOtherAxis と取り違えない）
         Assert.Equal(0, w.FactionRevolts);
         Assert.Same(f, w.PendingFactionCrisis);       // 運動は解散しない（09-09）＝札は立ったまま・次の要求を取り直している
         Assert.NotNull(f.CrisisDemands);
@@ -1543,7 +1547,7 @@ public class RevoltIgnitionTests
     public void 法の経路_税の要求は段を目標に置けば通り置かなければ蜂起する()   // (e)
     {
         // 本丸を人頭税の減税に固定する（ComputeDemands の順位に依存させない＝ここで測るのは「動いたか」の判定だけ）。
-        int Run(bool concede)
+        (int Revolts, EventForm Last) Run(bool concede)
         {
             var (w, f) = 法の経路_危機が立つ世界();
             w.PollTax = Government.TaxValue(PolicyAxis.PollTax, 2); w.Policy.PollTaxTarget = w.PollTax;   // 実効も目標も段2＝政府は何も約束していない（★錨2026-09-18＝段の値は軸ごとの錨から引く）
@@ -1556,10 +1560,15 @@ public class RevoltIgnitionTests
             Assert.Equal(concede, Government.EnactingStage(w, PolicyAxis.PollTax, increasing: false));
             Assert.Equal(2, Government.TaxStage(PolicyAxis.PollTax, w.PollTax));              // ⚠実効段は**まだ1段も動いていない**（Move は指数接近＝境界まで4〜6四半期）
             Politics.Step(w, w.Coef);                                     // 評価の四半期
-            return w.FactionRevolts;
+            return (w.FactionRevolts, 最後の記録の型(w));
         }
-        Assert.Equal(1, Run(concede: false));   // 誰も段を置かない＝要求は拒まれた＝蜂起
-        Assert.Equal(0, Run(concede: true));                    // 段を目標に置いた＝施行中＝蜂起しない（実効段が動くのを待つ間に蜂起で潰されない）
+        var no = Run(concede: false);
+        Assert.Equal(1, no.Revolts);   // 誰も段を置かない＝要求は拒まれた＝蜂起
+        Assert.NotEqual(EventForm.DemandsLegislated, no.Last);   // 通った枝の記録は書かれない
+        Assert.NotEqual(EventForm.ConcededOtherAxis, no.Last);
+        var ok = Run(concede: true);
+        Assert.Equal(0, ok.Revolts);                    // 段を目標に置いた＝施行中＝蜂起しない（実効段が動くのを待つ間に蜂起で潰されない）
+        Assert.Equal(EventForm.DemandsLegislated, ok.Last);      // 本丸が通った枝（別の軸だけの譲歩と取り違えない）
     }
 
     [Fact]
