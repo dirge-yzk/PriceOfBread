@@ -10,3 +10,5 @@ keep mv 15:50:01
 keepsum+ng 15:56:06
 old keep delete start 16:00:34（D: 46GB＜床 68・E: 41GB＜床 53）
 old keep delete end 16:01:38
+scan start 16:03:12 head 345398508
+scan end 16:06:17（279・赤 0）
