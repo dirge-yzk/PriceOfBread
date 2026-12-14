@@ -1,0 +1,90 @@
+# c257su/read_su.py base=D:/PoB_work/keep_1868/base_ins arm=- seeds=1..10
+A_lawstep	{}
+A_lawstep_by_suffrage	{}
+A_roundtrip_nationseeds_moved_both_reversals	{'ColonialSuffrage': (0, 0, 0), 'MigrantNativeSuffrage': (0, 0, 0)}
+B_by_suffrage_natq_col_mig	{0: (131561, 0, 0), 1: (250483, 0, 0), 2: (26363, 0, 0)}
+B_end_by_suffrage_n_col_mig	{0: (87, 0, 0), 1: (503, 0, 0), 2: (21, 0, 0)}
+J_b_col_lawstep	0
+J_b_mig_lawstep	0
+J_b_this_band	働かなかった（2 法とも 0）
+J_b_col_lawstep_ai	0
+J_b_mig_lawstep_ai	0
+J_col_lawstep_by_prev_mig	{}
+B_end_nations	611
+B_end_col_ne0	0
+B_end_mig_ne0	0
+B_share_census_plus	0.6778679111768408
+B_share_col_ne0	0.0
+B_share_mig_ne0	0.0
+K_secession_go_Colonial	28
+K_secession_go_home	0
+C_sec_Colonial_rows	401261
+C_sec_Colonial_mean_1minusIncl	1.0
+C_sec_Colonial_mean_pressure	0.13292593515515494
+C_sec_Colonial_mean_incl	0.0
+C_sec_home_rows	767045
+C_sec_home_mean_1minusIncl	0.2513861216044203
+C_sec_home_mean_pressure	0.0388416786801223
+C_sec_home_mean_incl	0.7486138783956358
+E_colrows_raised	0
+E_colrows_raised_mean_pressure	nan
+E_colrows_flat	401261
+E_colrows_flat_mean_pressure	0.13292593515515494
+D_sf_rows	147195
+D_sf_mean_colonialVoteWeight	54.99373359763974
+D_sf_mean_scopedColOnly_over_all	0.9846995783601539
+D_sf_mean_scoped_over_all	0.866946954451194
+F_n	62865
+F_col_n	18535
+F_col_any_excl	18535
+F_col_thr_gt_loss	7136
+F_mig_n	62865
+F_mig_any_excl	62566
+F_mig_thr_gt_loss	4
+F_by_suffrage	{('suffrage1', 'col_n'): 17210, ('suffrage1', 'col_thr_gt_loss'): 7136, ('suffrage1', 'col_thr_gt_loss2'): 8103, ('suffrage1', 'mig_n'): 58106, ('suffrage1', 'mig_noncore_n'): 57833, ('suffrage1', 'mig_thr_gt_loss'): 4, ('suffrage2', 'col_n'): 1325, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'col_thr_gt_loss2'): 0, ('suffrage2', 'mig_n'): 4759, ('suffrage2', 'mig_noncore_n'): 4733, ('suffrage2', 'mig_thr_gt_loss'): 0}
+F2_col_thr_gt_loss2	8103
+F2_mig_noncore_n	62566
+F2_mig_thr_pos	62566
+F2_col_nationseeds_censusplus_with_colony	97
+F2_mig_nationseeds_censusplus_with_home_noncore	351
+F2_mig_first_quarter_median	139
+G1_other_lawstep_total	12726
+G1_other_lawstep_by_writer_dir	{('1', 'down'): 3538, ('1', 'up'): 5550, ('2', 'down'): 61, ('3', 'up'): 29, ('4', 'down'): 2, ('4', 'up'): 4, ('6', 'down'): 1314, ('6', 'up'): 2228}
+G2_monlaw_other_steps	{'down': 4847, 'up': 6671}
+G3_modern_top3_yearpairs_changed_swappedaxes	(14940, 1945, 2043)
+G4_crisis_revolt	{'dcont_factionRevoltsCum_end': 2.0, 'lawstep_writer2': 61, 'lawstep_writer3': 29}
+missing	[]
+S_stage_col0_mig0_natq	408407
+V2_1850_mig_ge1_nations_per_seed	0.0
+V2_1850_mig_ratio_to_guide8	0.0
+V2_1850_col_ge1_nations_per_seed	0.0
+V2_1850_census_plus_nations_per_seed	47.5
+V2_1900_mig_ge1_nations_per_seed	0.0
+V2_1900_mig_ratio_to_guide18	0.0
+V2_1900_col_ge1_nations_per_seed	0.0
+V2_1900_census_plus_nations_per_seed	52.1
+V2_1850_mig_ge1_share_of_censusplus_home_noncore	0.0
+V2_1850_censusplus_home_noncore_nations_per_seed	29.3
+V2_1900_mig_ge1_share_of_censusplus_home_noncore	0.0
+V2_1900_censusplus_home_noncore_nations_per_seed	31.0
+V_census_home_mean_1minusIncl	0.2677996001960265
+V_census_excl_weight_colonial_share	0.613487183211483
+R_reach_natq	18536
+R_reach_colrows	249726
+R_reach_mean_1minusIncl	1.0
+R_reach_secession_go	6
+R_all_colrows	401261
+R_all_secession_go	28
+R_all_secession_go_per_seed	2.8
+R_all_secession_go_in_band	True
+V_census_noncore_mil_home	0.15538944424386356
+V_census_noncore_mil_Colonial	0.2219632431823855
+V_census_milNation_mean	0.050910706917345144
+W_war_rows	3773
+missing_extra	[]
+NG_worst_case	N1=True	N2=True	fires=True	(届く母集合の植民地の行を全て全面にした紙の盤面)
+NG_noop(base_as_arm)	N1=False	N2=False	fires=False	(何もしない実装＝基線を腕に)
+NG_half	N1=False	N2=False	fires=False	(中ぐらいの盤面＝届く国の半分を全面・分離 6->3)
+NGmig_worst	N3=True	N4=True	fires=True	(本国格の 1−算入 0.2678->0.0000・milNation 0.0509->0.0312・危機と蜂起 90->0)
+NGmig_half	N3=False	N4=False	fires=False	(本国格の 1−算入 0.2678->0.1339・milNation 0.0509->0.0255・危機と蜂起 90->44)
+NGmig_noop(base_as_arm)	N3=False	N4=False	fires=False	(本国格の 1−算入 0.2678->0.2678・milNation 0.0509->0.0509・危機と蜂起 90->90)
