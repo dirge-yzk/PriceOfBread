@@ -1,0 +1,17 @@
+(1903) c265bb 突然変異の記録（使い捨ての木 mutwt・旧の道へ戻す／式を壊す変異を 1 本ずつ・赤＝失敗が 1 以上）
+
+mu_mem	赤	失敗 7・合格 1	['失敗 PriceOfBread.Tests.CurrencyMemoryFadeTests.T4_改革の焼きと赦しは薄れた記憶で今の式のまま [1 s]', '失敗 PriceOfBread.Tests.CurrencyMemoryFadeTests.T7_計器の記憶の2列は薄れた分だけ下 [2 s]', '失敗 PriceOfBread.Tests.CurrencyMemoryFadeTes
+mu_fall	赤	失敗 1・合格 4	['失敗 PriceOfBread.Tests.FallAnchorCommonerMeanTests.T1_貴族が溜め込む州で資本家は全体の平均の線で転落しない [120 ms]']
+mu_absorb	赤	失敗 4・合格 14	['失敗 PriceOfBread.Tests.FactionResidualTests.F1_合流は同じBlocの運動どうしだけ [1 s]', '失敗 PriceOfBread.Tests.FactionMergeOnceTests.T3_距離の外_思想が違う_組が違う運動は合流しない [252 ms]', '失敗 PriceOfBread.Tests.FactionMergeOnceTest
+mu_order	赤	失敗 4・合格 17	['失敗 PriceOfBread.Tests.RuleOrderP1Tests.P1_3_警察が足りないとき闘争度の高い州ほど無統治の目標が大きく低い州は小さい [1 s]', '失敗 PriceOfBread.Tests.RuleOrderP1Tests.P1_7_旗1で1四半期だけ踏むと無統治の区分は到達の目標へ寄り支配度の低さでは増えない [3 ms]', '失敗 PriceOfBread
+mu_shared	赤	失敗 1・合格 4	['失敗 PriceOfBread.Tests.SecessionLaborLawInstrumentTests.同時に閾値を越えた州が複数あれば共有分母が立ち_行の保持力は共有分母で割った値になる [3 ms]']
+mu_proj	緑（穴）	失敗 0・合格 32	[]
+mu_cult	赤	失敗 2・合格 12	['失敗 PriceOfBread.Tests.SecessionCoreShareTests.T2_文化の距離は中核でない割合へ引かれる [1 s]', '失敗 PriceOfBread.Tests.CaInstruments1206Tests.T6_分離の圧の関数は盤面の素の式と一致し計器の口は同じ関数を読む [23 ms]']
+mu_desp	赤	失敗 1・合格 83	['失敗 PriceOfBread.Tests.PolicyPoliticsTests.窮乏チャネルは意識ゲートで閉じ階級で分岐しない [112 ms]']
+mu_coerc	赤	失敗 1・合格 20	['失敗 PriceOfBread.Tests.SecessionLaborLawInstrumentTests.州の分離の内訳は組み直した圧力が本体に合い_支配度の増分が行の余裕に合い_最後の行は世界に合う [13 s]']
+mu_proj	赤	失敗 1・合格 5	['失敗 PriceOfBread.Tests.SecessionLaborLawInstrumentTests.州の保持力は首都からの距離で届く分だけ効く_投射 [4 ms]']
+
+mu_proj の最初の腕は緑（穴）＝同じ線で機構の試験 SecessionLaborLawInstrumentTests.州の保持力は首都からの距離で届く分だけ効く_投射 を足し、再び突然変異（eff＝hold）で赤（summary2）。
+mu_mem＝旗 CurrencyMemoryFades 旧の道（薄れ無し）・mu_fall＝FallAnchorCommonerMean 旧の道・mu_absorb＝吸われた側を結束 0 で残す（旧の Absorb 0）・mu_order＝州の秩序→国の秩序（旧の RuleOrderByRegion 0）・
+mu_shared＝共有分母を 1 に・mu_proj＝投射を外す・mu_cult＝民族の実体から出す式を外す・mu_desp＝意識の門を閉じない・mu_coerc＝保持力の強制の項を 0 に。
+穴（未保護・報告に書く）：CrimeTests の旗の双子（犯罪の率が州の秩序を読まない）は旗の消滅で外した＝今の保護は Crime.cs が州の秩序を読まない構造だけ。FactionMergeOnce の〈関係が続く間は 1 行〉は旧の道ごと消えた（Absorb で吸われた側が残らない＝同じ組のくり返しが起きない）。

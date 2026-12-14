@@ -1,0 +1,53 @@
+(1903) c265bb 事前登録（実装の前に単独でコミット）  2026-12-15  基点 5fd584e87  段 2（計器のファイルに触れる）
+
+[1] 恒等の線（挙動を変えない）・予言 0
+ - 焼き込みの束 B〈政治と社会〉の旗 10 本を旗ごとに消し、旗 1 の側（既定）の道だけ残す。旗ごとに 1 コミット。
+ - 腕 Z は合流が回す（本線は ident を回さない）。表と列の増減は 0 の予言。.cost は 0 秒の予言。
+ - 判定: 測った種で一致（証明とは書かない）。
+ - 既知の揺れの予言（(1901) の教訓①）：Politics.cs・Factions.cs・Meritocracy.cs・計器 4 本の行が減るので、
+   [CallerLineNumber] を鍵に持つ計器の表（burscan・clock・cearn・flow・cpop）の鍵が揺れうる。揺れは既知の揺れとして扱う。
+ - 浮動小数の順序：×1.0 を外すだけ（IEEE で厳密）。1-(1-x)・足す順・係数のリテラルは書き換えない。
+   同じ盤面で旧と新の食い違いの数：紙の台本で 0（下の [2] の式の形で、旧＝1.0*x、新＝x。x が有限なら同じ bit）。
+
+[2] 消す物と残す物（読み手は 5fd584e87 の git grep・SimCore／Runner／App／Display／Tests／scripts／measurements／POB_COEF／SaveGame）
+ 旗                          欄の場所                    読み手（SimCore）                                   残す側（旗 1）
+ DesperationConsciousnessGate Coefficients.cs:101         Politics.cs:305・InstrumentsCenter.cs:82・InstrumentsCoup.cs:32   1.0-Consciousness（×1.0 を外す）
+ CurrencyMemoryFades          p03:104                     Politics.cs:123・:124（Instruments.cs:1459 は注）      memFades = CumulativeDevaluation>0
+ SecessionHoldCoercion        p08:83                      Politics.cs:842・InstrumentsSecession.cs:47            T×(c/(c+ref))（×1.0 を外す）
+ CultureDistanceFromEthnic    p08:85                      Politics.cs:814・815                                   Toward(cultDist,1-core,1.0)（<=0 の道を消す・1.0 は残す）
+ SecessionHoldSharedArmy      p08:86                      Politics.cs:875・882                                   if を外す・1.0+Max(0,restive-1)
+ SecessionHoldProjection      p08:87                      Politics.cs:853・862・:929（else 4 行と :929 の偽の側）  投射の道だけ・worstEffHold
+ RuleOrderByRegion            p08:93                      Politics.cs:894（byRegion の偽の側・order の初期）   州の秩序の道だけ
+ FallAnchorCommonerMean       p02:97                      Meritocracy.cs:10・:26・:30                             commonerMean 真の道・:30 の openPop≦Eps の偽の側（平均へ戻る）は残す
+ FactionMergeOnce             p10:110                     Factions.cs:29（absorb 既定 1 で !absorb が偽＝死んだ道）  spentAtHead ごと消す（LogAdd は常に書く）
+ FactionMergeAbsorb           p10:111                     Factions.cs:28・46・81・83                              absorb の道だけ
+ - 他の線との重なり：c265pr は MarketFlow.cs・Simulation.cs・InstrumentsImcap/Osolve・PriceRoundTrip 系の試験・docs/機能の台帳.md の値段の行。
+   bb は Politics/Meritocracy/Factions/Coefficients の p02・p03・p08・p10 と 19 本の試験・flag_life.tsv・機能の台帳（政治の錨）。
+   重なり：docs/機能の台帳.md（行が別）・Coefficients.cs（c265zd は触れない）。合流で解く前提。
+ - POB_COEF でこの 10 の名を渡す生きた台本：scripts の grep で確かめる（m1707/identz.sh・r1094・r1182・r1189 ほかは記録＝残す）。
+ - 名簿（抽象値の一掃）：84・228・206 は触れない（政治の作り直し・固定倍率の一掃は ver2.0 の後）。36 は消し済み。
+ - Coefficients.cs:95 SecessionThreshold の注を〈落ち着かない州の数えの線・軍警の保持力の尺度（分離の門ではない：分離は支配の積分が 0 に着く時）〉に直す。行数は同じ。値 1.43 は変えない。
+
+[3] 試験（書き換える物・grep の結果 19 本。数は実装の後に実績を記録）
+ - 0 の側の Assert・旗の代入を外す（12-14 の決まり ①）：CurrencyMemoryFadeTests・FactionMergeAbsorbTests・FactionMergeOnceTests・
+   FallAnchorCommonerMeanTests・RuleOrderP1Tests・CrimeTests・RuleSharesFormTests（:81・:109 の旗 0 の番人）・DominanceSpeedSplitTests・
+   CaInstruments1206Tests・SecessionCoreShareTests・SuffrageInclusionAlignTests・SecessionLaborLawInstrumentTests・PolicyPoliticsTests・
+   FallContinuousTests・FactionResidualTests・RuleOnsetInstrumentTests・DormantIdentityTests（注のみ）・WriterRatchetTests（注のみ）・
+   FlagLifeTableTests（flag_life.tsv の 10 行を消した表と突き合わせ）。
+ - 突然変異で赤を確かめる物（旗 0 の赤の代わり）：旧の道へ戻す変異を 1 本ずつ（CurrencyMemoryFades＝memFades を false・
+   FactionMergeAbsorb＝absorb を false・FallAnchorCommonerMean＝commonerMean を false）。結果は measurements/m1903_20261215_mut_bb.txt。
+ - ㉘ ソースを走査する番人：注とコメント以外の字面で消した名が残らないこと・FlagLifeTableTests。書き換える件数の予言＝FlagLifeTable の行 10 減・
+   RetiredNameRosterTests に 10 の名を足す（線が決める＝足す）。
+ - 試験の数の差の予言：Theory の旗 0 の InlineData を外す分だけ減る（約 -10〜-15 本）。記録は報告に。
+ - 止める線：クラッシュ・NaN・保存則・savetest・機構の試験の赤。旗 1 の側は旧と同じ式＝挙動は変えない。
+
+[4] 合流の腕 Z 宣言（ident.sh の旗の字のまま）：--stage2 --tests-delta <実績> --cost-allow 0（ほか既定）。
+    素の 5 種・計器つき 10 種が m1888 と名乗り行を除いて全行一致（計器の表の差は既知の揺れの 5 表だけ・宣言は --grown-ok ではなく揺れの表名で書く）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[追記 2026-12-15 実装の途中・結果を見る前の件数の予言の確定（㉑）]
+ - FactionMergeOnceTests.T7（結束を書く所の件数の番人）：Factions.cs 4→3（small.Cohesion = 0 を消す＝Absorb の旧の道）。期待を Factions.cs:3 Politics.cs:1 へ書き換える（件数の番人・★(764) の範囲）。
+ - FlagLifeTableTests：flag_life.tsv の 10 行減。RetiredNameRosterTests：DeletedBb1903 の 1 行を足す。
+ - 試験の本数：Theory の旗 0 の InlineData を外した 6 本・削除した旗 0 の番人 4 本（RuleOrderP1Tests.P1_0・RuleSharesFormTests.D2 の 2 本・SecessionCoreShareTests.T1）・足した 1 本（投射）＝差 -9（Fact 化で 1 本 1 件へ・実績は報告）。
+ - 旗 0 の側の主張の行き先：RuleSharesFormTests D2 の旗 0 の 2 本は同じ主張の旗 1 版が RuleOrderP1Tests の P1_6・P1_7 に既にある（削除）。CrimeTests の双子は単体へ（穴は mut_bb に書く）。
+ - 突然変異：measurements/m1903_20261215_mut_bb.txt（9 本中 8 本が赤・1 本の穴〔投射〕は機構の試験を足して赤）。

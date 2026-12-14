@@ -30,7 +30,7 @@ public class RuleSharesFormTests
     {
         var sim = France(_ => { });
         var w = sim.World;
-        w.PublicOrder = 1.0;   // 旗 RuleOrderByRegion 0 なら無統治の目標 0（治安が満ちている）・旗 1 は州の秩序 Clamp01(R×m̄÷m_r) で無統治が立ちうる（この試験の Assert は在地の Rule[1] だけ＝旗に依らない）
+        w.PublicOrder = 1.0;   // 州の秩序 Clamp01(R×m̄÷m_r) で無統治が立ちうる（この試験の Assert は在地の Rule[1] だけ＝旗に依らない）
         foreach (var r in w.Regions) { r.Rule = [0.6, 0.4, 0.0, 0.0]; r.RuleInit = [0.6, 0.4, 0.0, 0.0]; }
         w.Bureaucracy = BureaucracyLaw.Spoils; w.LandReform = ReformLevel.None; w.SerfEmancipation = ReformLevel.None;
         Settle(w, 300);
@@ -73,23 +73,6 @@ public class RuleSharesFormTests
     // ===== D2 ② 無統治の目標は 治安と首都からの到達で決まり、支配度（Dominance）に依らない =====
 
     [Fact]
-    public void D2_無統治の目標は秩序と首都からの距離で決まり支配度に依らない()
-    {
-        // マルセイユ＝首都（パリ 48.85N 2.35E）から大圏距離 659.5km → 到達 1÷(1＋659.5÷10000)＝0.93813（別の道具〔Python の haversine〕で求めた値）
-        foreach (double dom in new[] { 1.0, 0.2 })
-        {
-            var sim = France(c => c.RuleOrderByRegion = 0);   // ★(856) 旗 0 の経路の番人（★(832) ① の (a)・旗 1 の同じ主張は RuleOrderP1Tests の P1_6）
-            var w = sim.World;
-            w.PublicOrder = 0.5;
-            foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.RuleInit = [1.0, 0.0, 0.0, 0.0]; r.Dominance = dom; }
-            Settle(w, 400);
-            var mars = w.Regions.Single(r => r.Name == "マルセイユ");
-            Assert.Equal(0.5 * (1.0 - 0.93813), mars.Rule[3], 4);   // 0.030935
-            Assert.Equal(1.0 - 0.5 * (1.0 - 0.93813), mars.Rule[0], 4);
-        }
-    }
-
-    [Fact]
     public void D2_座標が未登録の州と首都の近傍は到達1で無統治が立たない()
     {
         var w = France(_ => { }).World;
@@ -99,20 +82,6 @@ public class RuleSharesFormTests
         Assert.Equal(1.0, Politics.RegionReach(w, w.Coef, paris), 12);   // 国の座標＝首都の都市の座標＝距離 0
         var havre = w.Regions.Single(r => r.Name == "ルアーヴル");
         Assert.Equal(0.98254, Politics.RegionReach(w, w.Coef, havre), 5);   // 大圏距離 177.7km → 1÷(1＋0.01777)
-    }
-
-    [Fact]
-    public void D2_1四半期だけ踏むと無統治の区分は到達の目標へ寄り支配度の低さでは増えない()
-    {
-        // 1 四半期だけ踏む＝区分は目標へ RuleRelaxSpeed(0.025) だけ寄る。マルセイユ（到達 0.93813）の無統治の目標 0.5×(1−0.93813)＝0.030935 → 0.025×0.030935＝約 0.00077。
-        // 旧の目標（支配度 0.2 を読む形）なら 0.5×(1−0.2)＝0.4 → 約 0.0098 だった（突然変異「無統治を支配度へ戻す」で赤）。
-        var sim = France(c => c.RuleOrderByRegion = 0);   // ★(856) 旗 0 の経路の番人（★(832) ① の (a)・旗 1 の同じ主張は RuleOrderP1Tests の P1_7）
-        var w = sim.World;
-        w.PublicOrder = 0.5;
-        foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.RuleInit = [1.0, 0.0, 0.0, 0.0]; r.Dominance = 0.2; }
-        Settle(w, 1);
-        double ungov = w.Regions.Single(r => r.Name == "マルセイユ").Rule[3];
-        Assert.InRange(ungov, 0.0006, 0.0009);
     }
 
     // ===== D3 ③ 条約港を外国区分へ =====

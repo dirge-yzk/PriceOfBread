@@ -45,7 +45,7 @@ public class DormantIdentityTests
         // ★SubsistenceStage2（(849) c69ss 自給の段 2）は (870) c72ss が 2026-11-06 に 1 で**点火**＝この表から外した。
         "UrbanFlowReal",               // ★(706) 線 urb3：州の中の移動を〈移る値打ち〉の対称の相対差に比例させる案B（設計 20261031_都市化の目標の式_設計.md 段2 の器）＝0 で今のシグモイドの式・1 ビットも変わらない。旗 1 の腕は波49（番人 UrbanFlowRealTests）
         // ★FamineGateReturnsRural（(1283) c132fg）は 2026-11-22 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は FamineGateReturnsRuralTests の T1・T2）。旧の注：飢えの門が掛かった月に g が負なら都市→農村へ戻す（0 で門は流れを 0 にするだけ・番人 FamineGateReturnsRuralTests）
-        // ★RuleOrderByRegion（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
+        // ★RuleOrderByRegion〔12-15 (1903) で旗ごと消した〕（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
         // ★CollapseEndsWar（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
@@ -198,7 +198,7 @@ public class DormantIdentityTests
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
         // ★ConscriptTargetByEnvelope（(1658) c197rc 戦時の徴募の目標を器で押さえる）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は ConscriptTargetByEnvelopeTests の T2・T4〔旗 0 と旗 1 の盤面を並べる〕）。
-        // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 と 1 の番人は FallAnchorCommonerMeanTests）
+        // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（12-15 (1903) で旗ごと消した・番人は FallAnchorCommonerMeanTests）
     ];
 
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>

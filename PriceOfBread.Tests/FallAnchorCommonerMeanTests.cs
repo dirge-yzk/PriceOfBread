@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1662) c198rm 旗 FallAnchorCommonerMean：社会移動の昇格と転落のアンカーの州の平均を、閉じた上流（貴族・聖職者）を除く POP の平均にする。
+/// (1662) c198rm （旗は 12-15 (1903) で焼いた）：社会移動の昇格と転落のアンカーの州の平均を、閉じた上流（貴族・聖職者）を除く POP の平均にする。
 /// 盤面は試験の中で置く：平民は 1 単位あたり 10・資本家は 30・閉じた上流には平民の平均の 200 倍×州の総人数ぶん（全体の平均が平民の平均の約 200 倍）。
 /// 事前登録 measurements/m1662_20261206_prereg_rm.txt [5]・突然変異の表 [7]。
 /// </summary>
@@ -12,12 +12,11 @@ public class FallAnchorCommonerMeanTests
 {
     private const double CommonerPerCap = 10, CapitalistPerCap = 30, HoardMultiple = 200;
 
-    private static Simulation Board(double flag, System.Action<Coefficients> tune, double merchantPerCap = CommonerPerCap)
+    private static Simulation Board(System.Action<Coefficients> tune, double merchantPerCap = CommonerPerCap)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(8);
         var c = sim.World.Coef;
-        c.FallAnchorCommonerMean = flag;
         tune(c);
         var r = sim.World.Region;
         Assert.True(r.InvestorPopIndex >= 0 && r.MerchantPopIndex >= 0, "盤面に資本家か商人の席が無い");
@@ -78,10 +77,10 @@ public class FallAnchorCommonerMeanTests
     [Fact]
     public void T1_貴族が溜め込む州で資本家は全体の平均の線で転落しない()
     {
-        double[] ratio = new double[2];
-        for (int k = 0; k < 2; k++)
+        double[] ratio = new double[1];
+        for (int k = 0; k < 1; k++)
         {
-            var sim = Board(k == 0 ? 1 : 0, NoRise);
+            var sim = Board(NoRise);
             var c = sim.World.Coef; var r = sim.World.Region;
             var cap = r.Pops[r.InvestorPopIndex];
             double f = c.FallAnchorReform, pc = cap.Savings.Value / cap.Size;
@@ -91,19 +90,18 @@ public class FallAnchorCommonerMeanTests
             Meritocracy.Step(sim.World, c);
             ratio[k] = r.Pops[r.InvestorPopIndex].Size / size0;
         }
-        Assert.True(ratio[1] <= 1 - 0.5 * new Coefficients().UpperFallRatePerQuarter.Value, $"対照：旗 0 で資本家が転落しない（後÷前 {ratio[1]:F4}）＝盤面が旧の規則を起こしていない");   // (1800) 率×深さ（深さ 0.5 超）
-        Assert.True(ratio[0] >= 0.99, $"旗 1 で資本家が転落した（後÷前 {ratio[0]:F4}）＝アンカーが平民の平均から出ていない");
+        Assert.True(ratio[0] >= 0.99, $"資本家が転落した（後÷前 {ratio[0]:F4}）＝アンカーが平民の平均から出ていない");
     }
 
     [Fact]
     public void T2_貴族が溜め込む州で商人の昇格はアンカーの旗に依らない()   // (1806) c240cr 旧＝旗 1 だけ平民の平均の 8 倍の線で上がる・新＝昇格はアンカーを読まない（持ち金の比）
     {
         const double merchantPc = 300;
-        double[] drop = new double[2];
+        double[] drop = new double[1];
         double rate = 0;
-        for (int k = 0; k < 2; k++)
+        for (int k = 0; k < 1; k++)
         {
-            var sim = Board(k == 0 ? 1 : 0, OnlyRise, merchantPc);
+            var sim = Board(OnlyRise, merchantPc);
             var c = sim.World.Coef; var r = sim.World.Region;
             var mt = r.Pops[r.MerchantPopIndex];
             double f = c.FallAnchorReform;
@@ -115,8 +113,7 @@ public class FallAnchorCommonerMeanTests
             drop[k] = (size0 - r.Pops[r.MerchantPopIndex].Size) / size0;
         }
         Assert.True(rate > 0, "昇格の率が 0");
-        Assert.True(drop[0] > 0 && drop[0] <= rate * (1 + 1e-9), $"旗 1 で商人の減りが (0, 率] の外（減り {drop[0]:E3}・率 {rate}）");
-        Assert.True(System.Math.Abs(drop[0] - drop[1]) <= 1e-9 * drop[0], $"昇格がアンカーの旗で変わった（旗 1 {drop[0]:R}・旗 0 {drop[1]:R}）＝昇格が閾値かアンカーを読んでいる");
+        Assert.True(drop[0] > 0 && drop[0] <= rate * (1 + 1e-9), $"商人の減りが (0, 率] の外（減り {drop[0]:E3}・率 {rate}）");
     }
 
     // (1662) 腕の前の反証役の中（片側の門）への答え：上の側から見る盤面。
@@ -129,7 +126,6 @@ public class FallAnchorCommonerMeanTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(8);
         var c = sim.World.Coef;
-        c.FallAnchorCommonerMean = 1;
         tune(c);
         var r = sim.World.Region;
         Assert.True(r.InvestorPopIndex >= 0 && r.MerchantPopIndex >= 0, "盤面に資本家か商人の席が無い");
@@ -203,7 +199,6 @@ public class FallAnchorCommonerMeanTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(8);
         var c = sim.World.Coef;
-        c.FallAnchorCommonerMean = 1;
         var r = sim.World.Region;
         int nobleIdx = -1;
         for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i].Closed && i != r.ClergyPopIndex) { nobleIdx = i; break; }
