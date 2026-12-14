@@ -1,0 +1,21 @@
+(1889) c262eb 突然変異の結果（使い捨ての木 D:/PoB_work/c262eb_work/mut＝43cc2f105 の detached・bash scripts/instruments/c262eb/mut_eb.sh・--filter FullyQualifiedName~EmbargoExitTests・7 本）
+生：D:/PoB_work/c262eb_work/mutout（M*.log・M*.diff）
+予言（事前登録 ㉚ の表）：M1＝B・E 赤／M2＝C1・E 赤／M3＝D1 赤（E は盤面に戦争が無ければ緑）／M4＝C2・E 赤
+結果（赤だった門）：
+M1 rc=1 B E 合計:     7
+M2 rc=1 E C1 合計:     7
+M3 rc=1 D1 合計:     7
+M4 rc=1 E C2 合計:     7
+＝4 本とも赤・予言の表と一致（M3 の E は緑＝予言のとおり）。
+---- M1 の差分
+-                _embargo.Remove(k);
++                // 突然変異 M1：外しを消す
+---- M2 の差分
+-                if (_tensionRamp.ContainsKey(k) || _tensionRamp.ContainsKey((lo << 32) | (uint)hi)) continue;   // 両向きのならし（Key の並び＝小 Id→大 Id の向きと、その逆）
++                if (lo < 0 && hi < 0) continue;   // 突然変異 M2：ならしの条件を外す   // 両向きのならし（Key の並び＝小 Id→大 Id の向きと、その逆）
+---- M3 の差分
+-                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;
++                if (warKeys.Count < 0 || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;   // 突然変異 M3：交戦中も外す
+---- M4 の差分
+-                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;
++                if (warKeys.Contains(k)) continue;   // 突然変異 M4：線を無視する
