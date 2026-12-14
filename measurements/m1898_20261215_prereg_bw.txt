@@ -1,0 +1,137 @@
+(1898) c264bw 事前登録：出生の州の中の配りを〈人数×今の出産可能の割合〉にそろえる（挙動の線・前半）
+枝 c264bw（c435a90c6 から）・worktree D:/PoB_work/wt_c264bw・作業フォルダ D:/PoB_work/c264bw_work
+出どころ：上書き 23 (c) ①・材料 D:/PoB_work/spare_1205/reads_1214/r_tp_cap.txt（結論 5 行・基線 keep_1876 の数え）。〈AI の推奨・確認待ち〉の形。
+元の設計：docs/機能の台帳.md S10-H014b（:871）・docs/202610/20261015/20261015_人口の作り替え_出生と死亡_設計.md:267（§2-11〈出生＝POP の出産のプール×…〉）。その〈州の中の配り〉の半分を先に入れる（国の総数の側の凍結の分母＝H25 の残りは入れない）。
+3 回の規則：題〈出生の州の中の配り〉の 1 回目。
+(ii) 前の形との違い：前の差し戻し 2026-08-30 の FertileAbsoluteBlend は〈総数の側〉を変えた（英の人口 0.73 倍・幕府の転換の試験の赤＝measurements/age_20260930_4e2b.diff:94・墓標 docs/history/Coefficients.p10_ai_silver_overrides.cs.md:645）。この線は総数の式（Simulation.cs:2131）を変えず、州の中の配りだけを変える。
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。後半のフルスイートの赤は全て、直すか〈試験のバグ〉の区分を名乗って直してから出す。
+
+== 1 形 ==
+- 今（c435a90c6）：Simulation.cs:1982-1988 BirthWeight＝p.Size×fertile÷init（init＝InitialFertileShare・無ければ FertileShareFloor 0.05 で床）。
+  事前のパス :2110-2127 で massBirthWeight（国の総数）・regBW[ri]（州の中の配りの分母）・regKey[ri] と massBirthKey（key＝Size×FertilePool）を足す。
+  配り :2152-2159：regShare＝regKey[ri]÷massBirthKey・bk＝regShare×BirthWeight(p)÷regBW[ri]。
+- 新：bk＝regShare×key(p)÷regKey[ri]（＝key(p)÷massBirthKey）。key(p)＝p.Size×FertilePool(p)（加齢の前に捕捉＝事前のパスと同じ構成＝Σbk＝1）。
+  regKey[ri]≤1e-300 の州は bk＝0（旧の regBWr の床と同じ形）。noMothers なら regShare＝0 で bk＝0（今のまま）。
+- 消す：regBW の配列（:2113・:2124）と、配りの中で BirthWeight を読む所（:2153・:2159）。
+- 残す：BirthWeight と InitialFertileShare は国の総数（:2123 massBirthWeight・:2131）のためにだけ。注で〈総数の側の凍結の分母は 9-2 の残り（H25）〉と名指す。
+- 回復期（net×bk）と平常期（totalBirths×bk）は同じ bk＝保存を保つ。
+- 開幕の月から配りが変わる：凍結の分母は開幕の重みを Size にそろえていたが、新しい形は Size×今のプール。
+  1 人あたりのプールが小さい階級（技師・官僚・医者・聖職・教師・職人＝開幕の成人の女性の割合 0.02〜0.30）の出生は開幕から減る。
+  使用人は〈増える〉ではなく〈減る〉と予言する（使用人は女性 0.75＝男が少なくカップル律速で 1 人あたりのプールが 0.435＝ほかの 0.93 倍・今の率はほかの 1.36 倍）。農民・貴族・工場労働者が増える。
+- 旗・新しい状態・係数はなし（作者 12-14〈新しい道は最初から効かせ旧の道を同じ線で消す〉）。
+- 旧と新を同じ盤面で両方数える恒等の計器（教訓 ①）は置かない。理由：旧の規則の値は基線の生（同じ種＝旧の規則の軌道）の clsflow_s の birthsK にあり、旧の分母 regBW を計器のために残すと〈消す〉と食い違う。働きは単体の機構の試験（§7）で示す。
+
+== 2 基線の数え（紙の台本の出力・旗 0＝今の形） ==
+台本：scripts/instruments/c264bw/read_bw.py（基線の生・腕の生・種の起点を引数で受ける）
+  M ：python -I -X utf8 scripts/instruments/c264bw/read_bw.py D:/PoB_work/keep_1888/base_ins <M の生>
+  S11：python -I -X utf8 scripts/instruments/c264bw/read_bw.py E:/PoB_work/keep_1888/a11 <S11 の生> --seed0 11
+定義：clsflow_s の階級ごとの四半期の行（兵士を除く）。率＝Σ birthsK÷Σ(sizeK×3÷12)×1000（1825 年以降）。割合＝資本家の sizeK÷兵士を除く階級の sizeK の和（種×国×四半期）。
+基線 M（D:/PoB_work/keep_1888/base_ins・種 1〜10）
+  R＝1.4554（資本家 63.15‰・ほか 43.39‰）・P31＝415（種ごと 39〜44・山の最大はどの種もジェノヴァ 0.62〜0.75）・CL＝422・飢えの死 1.993‰
+  階級ごとの出生の率（‰/年）：貴族 40.31・農民 40.76・工場労働者 39.59・資本家 63.15・技師 79.11・聖職者 59.25・教師 49.87・官僚 75.51・医者 68.04・商人 59.90・職人 47.39・使用人 59.20
+基線 S11（E:/PoB_work/keep_1888/a11・種 11〜20）
+  R＝1.4548・P31＝408・CL＝457・飢えの死 2.103‰
+（材料の keep_1876 の数え 1.45・407 と同じ桁。研究者は clsflow_s の階級に無い＝数えない。）
+旗 0 で門が落ちることの確かめ（台本の基線だけの呼び方の出力）：
+  M ：G1 R 1.4554 < 1.15 → 赤・G2 P31 415 < 0.5×415 → 赤
+  S11：G1 R 1.4548 < 1.15 → 赤・G2 P31 408 < 0.5×408 → 赤
+
+== 3 門（上書き 23 (c) ①・腕の前に数字で固定・ループの中で変えない） ==
+- G1 機構の門：R(腕) < 1.15。M と S11 の両方で。
+- G2 読める条件の門：P31(腕) < 0.5×P31(同じ種の基線)・かつ基線の P31＞0。M は 415→207.5 未満・S11 は 408→204 未満。基線で必ず発火する数（415・408）。
+- 単体の機構の試験（§7）の緑。
+- 止める線（§5）。
+- 狙いでない量は記録（§4）。
+
+== 4 予言（記録・門にしない・M と S11 の同じ数え方の 2 本・同じ台本） ==
+紙の予言の元：基線 M の pop_s の階級の行の poolK÷popK（1825 年以降・台本 scripts/instruments/c264bw/pool_pred.py・出力 §4 末）。新しい配りでは 1 人あたりの出生の率は 1 人あたりのプールに比例する（国ごとに共通の因子）。
+- R：0.885 前後（0.80〜1.00）。G1 は緑の予言。
+- 階級ごとの出生の率（ほかの階級に対する比の予言）：資本家 0.885・技師 0.52・官僚 0.53・医者 0.53・聖職 0.65・教師 0.78・職人 0.81・使用人 0.93・商人 0.93・農民 1.03・貴族 1.04・工場労働者 1.00。
+  ＝技師・官僚・医者・聖職の出生は今の 75〜79‰（聖職 59‰）から 20〜30‰ 台へ。使用人は 59‰ から 40‰ 前後へ下がる（指示の〈使用人が増える〉とは逆の予言）。農民は 40.8‰ から 43‰ 前後へ。
+- P31：100 未満（基線 415）。資本家の出生 63‰→約 39‰ が平常の死（約 45‰）を下回る＝割合を押し上げるのは昇格だけ。G2 は緑の予言。
+- CL（崩れ）：基線 422 から大きく減る（100 未満の予言）。
+- 層ごとの人数（1850・1900・1950 の腕÷基線）：資本家 0.5 未満・技師 0.6 未満（技師は昇格と教育の入りで保つ）・農民 1.0〜1.1。
+- 技師の人数：減る（工場の労働の配給への響きは記録＝技師の人数が工場の器の律速になる州が増える見込み）。
+- 英の人口（1900・1950 の腕÷基線）：0.85〜1.00。国の出生の総数は massBirthWeight（Σ規模×今÷凍結）で、凍結の分母の小さい階級（資本家・技師）が縮むほど総数の重みが下がる＝数 % 減る見込み。差し戻しの 0.73 倍と並べて記録。
+- 飢えの死‰・NG の件数・戦争の行：記録（合流の読み手 read_m1888.sh の写しが数える）。
+- 紙の出力（pool_pred.py・基線 M）：
+  階級 0: 0.4899（÷ほか 1.042）・階級 1: 0.4845（1.031）・階級 2: 0.4710（1.002）・階級 3: 0.4158（0.885）・階級 4: 0.2425（0.516）・階級 6: 0.3059（0.651）
+  階級 7: 0.3680（0.783）・階級 8: 0.2470（0.525）・階級 9: 0.2490（0.530）・階級 10: 0.4367（0.929）・階級 11: 0.3798（0.808）・階級 12: 0.4354（0.926）
+  開幕の四半期の資本家 0.2685・技師 0.1302（凍結の分母はこの近く）。
+
+== 5 止める線（結果の前に写す） ==
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・発散（1e10 倍）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）・史実の桁の線（10 倍）。
+- 空洞化 1/10 未満（規則 A2・an_h2.py -v4）と 1 四半期 100 倍は〈記録の先頭に書いて採る〉（この回の決まり）。空洞化〈線が原因〉の基準＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。1 四半期 100 倍は政府の人口が 1 四半期で 1/10 未満か 10 倍以上の四半期を、ヌル腕の件数と並べて読む。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・m808/gdp_zero10.py）は記録の段の先頭。
+- NG・国力・史実度・戦争の数は記録。㉗：紙の台本は門の破れを予言していない。
+
+== 6 式の端と単位 (iii) ==
+- key＝人数（千人）×割合（0〜1）＝出産可能の人数。regKey[ri]＝州の和・massBirthKey＝国の和。bk は無次元（Σbk＝1）。
+- 分母 0：massBirthKey≤1e-12 は noMothers（総数 0・regShare 0）。regKey[ri]≤1e-300 の州は bk＝0（その州の key は全て 0＝配る物が無い）。NaN の key は massBirthKey を NaN にし noMothers（否定形）で 0 になる（今と同じ）。
+- 0 の POP（Size 0）は key 0＝出生 0。負は無い（Size≥0・プール≥0）。
+- 1：州に POP が 1 つなら bk＝regShare（旧と同じ）。
+
+== 7 門（単体の機構の試験・PriceOfBread.Tests/DemographyBirthWeightTests.cs・盤面を試験の中で置く） ==
+- 新1 州の中の出生は規模と今のプールに比例する_開幕の凍結の分母に依らない：同じ州に、今の構成と規模が同じで InitialFertileShare だけが 2 倍違う 2 つの POP。1 人あたりの増減の差が 1 人あたりの出生の 1e-6 倍未満。旧の形は 2 倍の差＝赤。
+- 新2・新3 出生の配りは州の取り分と州の中の取り分の積_州ごとと国の和が総数に閉じる：構成（不足州の農民の女を男へ）・凍結の分母（本国の工場労働者を 0.4 倍）・規模（不足州の工場労働者を 1.7 倍）を崩して 1 か月。
+  POP の出生＝規模の増え＋国の平常の死の率×規模×年齢の指数（盤面から組み立てる・エンジンの bk を読まない）。
+  ① POP ごと：出生÷総数＝規模×今のプール÷国の和（差 1e-7 未満）② 州ごと：州の和＝州の取り分×総数 ③ 国：POP の和＝総数 ④ 総数＝粗出生（月）×出生率×Σ規模×今÷凍結（国の総数の式は変わらない・相対 1e-9）。
+- 突然変異の表（㉚・腕の前の予言。実測は後で measurements/m1898_20261215_mut_bw.txt）
+  突然変異                                          新1   新2 ①   新2 ②③   新2 ④   既存 :21（州への取り分）
+  M0 何もしない（旧のまま＝c435a90c6）               赤    赤      緑        緑      緑
+  M1 bk を旧の BirthWeight÷regBW に戻す              赤    赤      緑        緑      緑
+  M2 key から FertilePool を外して Size だけにする     緑    赤      －        緑      緑（月 2 は構成も規模も同じ）
+  M3 regShare を掛け忘れる（bk＝key÷regKey）          緑    赤      赤        赤（出生の和が州の数倍）  赤
+  （新2 は最初に赤になった Assert で止まる＝表の〈－〉は届かない。どの突然変異も新1 か新2 のどちらかで赤。）
+- 名指しの呼び方：dotnet test PriceOfBread.Tests -c Release --filter "FullyQualifiedName~DemographyBirthWeightTests"（隔離ビルド --artifacts-path D:/PoB_work/c264bw_art）。
+
+== 8 書き換える既存の試験（grep・c435a90c6） ==
+grep：BirthWeight・regBW・regKey・InitialFertileShare・FertileShareFloor・FertilePool・SetAdultFemaleShare・DemographicStep・DiagBirths を PriceOfBread.Tests と Tests.Ui で。
+- 書き換える既存の試験：0 本の予言。
+  - DemographyBirthWeightTests：既存 3 本（標準のピラミッド・州への取り分 :21・平常の死 :47）は緑の予言（:21 は月 2 で州の中の 2 つの POP の構成も凍結の分母も同じ＝新旧で同じ・:47 はプールが同じ）。
+  - CohortPhase3Tests:19（FertileShareFloor＝0.05 の値）：係数を変えない＝緑。
+  - PolityTests:13 幕府は教育改革で近代政体へ転換する：Assert は政体だけで階級の人数を読まない（grep で確かめた）。日本の 400 四半期の軌道で階級の構成が変わる＝転換の時期は動く。緑の予言（確信は低い）。赤なら軌道に依る試験の区分（㊴）か、旧の規則の番人か（㉜ の改め）を事前登録の追記に書いてから直す。
+  - UnitTypeTests（InitialFertileShare と FertileShareFloor の型・セーブの往復）：欄は残す＝緑。
+  - ConservationTests・PopulationInstrumentTests・ExternalPressureRemovalTests（出生の台帳の和）：Σbk＝1 を保つ＝緑。
+  - FamineTests・CapacityAnchorTests・HealthcareLiteracyGateTests・InheritanceLawTests・IndustrializationReaderTests・PopCloseInstrumentTests（DemographicStep を直に呼ぶ）：出生の配りの比を主張しない＝緑の予言。
+  - PoliticsStepFusionTests の全ビットのリテラル：単一国の構築だけ（助走で DemographicStep は止まる＝WarmupFrozen）＝緑。
+  - FullLength の史実の桁の試験：動きうる＝止める線ではない（記録）。
+- 足す試験：2 本（新1・新2〔新3 を含む〕）＝Category!=FullLength 4054→4056 の予言。
+- 読み手で試験でない物：scripts/instruments/urb629/diag_patch2.py が 'double regBWr = regBW[ri];' を錨に使う（2026-10 の使い捨ての診断の差し込み台本・持ち主の外）＝この線の後は錨が無い。触れない（記録）。
+
+== 9 ソースを走査する番人の点検（㉘・㉑・㉜） ==
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：触れる行に工業化度の読みは無い＝変わらない。
+- new MoneyStock( の件数（Simulation.cs 31）：変わらない予言。
+- route_anchors.tsv（flow262）の Simulation.cs の鍵の行 6 本：出生の配りの行は鍵に無い＝変わらない。
+- WriterRatchetTests の宣言の表：消すのは局所の配列だけ・欄への代入は増えも減りもしない＝変わらない予言（後半で取り直しが要るかを確かめる）。
+- OnDoubleReadScanTests の Simulation.cs::DemographicStep#0＝5：Instruments.On の読みに触れない＝変わらない。
+- 名簿の番人（RetiredNameRosterTests）：regBW は局所の名＝名簿に足さない（消した後 *.cs で 0 件を確かめる）。
+- ㉜ 旧の規則を固定する番人：§8 の一覧が全て（旧の bk の式を主張する試験は無い＝grep）。
+- [CallerLineNumber] の鍵：Simulation.cs の :2113 より後の行がずれる＝計器の鍵の揺れ（挙動の線なので腕 Z の対象外）。
+
+== 10 計算量 ==
+- 配列 1 本（州の数）の確保と POP ごとの BirthWeight の再計算（割り算 1 つ）が消え、FertilePool の再計算に替わる＝0 秒の予言（上限 0.5 秒）。使う量の宣言：0.0 秒（余り約 15.0 秒の中）。
+- 軌道が動いた時の全体の揺れは別に記録（資本家が減ると資本家の POP の処理の量も変わる）。
+
+== 11 合流の腕 Z に渡す宣言 ==
+- この線は挙動を変える＝腕 Z の対象外（合流の M と S11 が判定）。表・列・.cost の項は足さない＝--grown-ok・--added-tables・--cost-allow は無し。--tests-delta は +2（4054→4056）。
+- 合流の読み手（read_m1888.sh の写し）の末に足す 1 行：
+  python -I -X utf8 scripts/instruments/c264bw/read_bw.py D:/PoB_work/keep_1888/base_ins <M の生>  と  … E:/PoB_work/keep_1888/a11 <S11 の生> --seed0 11
+
+== 12 (iv) 狙いの量の上界と、効きが無くても門が赤になるか ==
+- 狙いの量 R の上界：新しい配りでは R＝資本家とほかの 1 人あたりのプールの比（構成が今のままなら 0.885）。資本家の構成がほかと同じになれば 1.0＝G1（1.15）の内。効きが無ければ（旧のまま）1.455＝G1 で赤。
+- 基線と N1 の組（1 組・1 点・記録）：N1（E:/PoB_work/keep_1711/n1）には clsflow_s が無い＝R を出せない（台本は G1 を赤と出す）。P31 は pop_s の階級の行で 20（基線 415）＝G2 は緑になる。
+  ＝G2 は世界が大きく違えば効きが無くても緑になる（N1 は 1711 の古い世界）。G2 だけでは働いた証拠にならない＝G1 と単体の試験が機構を見る。合流の M と S11 は同じ木の同じ種の基線と比べるので、この空振りは起きない。
+  N1 と基線の数え方の違い（N1 は pop_s の popK・基線は clsflow_s の sizeK）も記録。
+
+== 13 他の線との重なり（㉞） ==
+- c264cx（EconomyStep.cs・Coefficients.cs・InstrumentsFd.cs・FoodLedgerTests・StapleTwoTierTests・flag_life.tsv・台帳 S04 の行）と c264sl（EconomyStep.cs・p04・Tests.Ui ProductionDiag・PolicyPoliticsTests・BundleBetaRemovalTests・台帳の塩の行）：この線のファイル（Simulation.cs・DemographyBirthWeightTests.cs・台帳 S10-H014b の行）と重ならない。docs/機能の台帳.md だけ共有（行が別）。
+- 後半で origin/c264cx・c264sl を merge してからフルスイート。
+
+== 14 名簿（抽象値の一掃・自分が触れる所を grep） ==
+- 44 AnimalPower（Simulation.cs:430）：ver2.0 の後（台帳 A049）＝触れない。
+- 151〜153 FertilityFloor・FertilityLitSlope・FertilityLitOnset、187・188 LandRoomFertility*：p02・p06・p07 にあり持ち主の外。扶養力と出生の大枠（9-2）＝触れない。
+- この線が触れる出生の配りの行に名簿の値の読みは無い。
+
+== 15 入れない物 ==
+- 国の出生の総数の式（凍結の分母の総数の側＝H25 の残り）・FertileShareFloor・昇格と転落の式（Meritocracy.cs・効き 1% 未満）・扶養力 K・出生率の倍率・開幕の成人の女性の割合の値。
