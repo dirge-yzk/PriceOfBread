@@ -1,0 +1,13 @@
+seed 1: zero base=216/10194 arm=14/10204 arm_only_runs3=1 キサンガニ王国
+seed 2: zero base=203/10193 arm=3/10193 arm_only_runs3=0 
+seed 3: zero base=265/10194 arm=3/10196 arm_only_runs3=0 
+seed 4: zero base=111/10199 arm=1/10198 arm_only_runs3=0 
+seed 5: zero base=74/10198 arm=20/10199 arm_only_runs3=0 
+seed 6: zero base=216/10193 arm=5/10198 arm_only_runs3=0 
+seed 7: zero base=86/10193 arm=2/10193 arm_only_runs3=0 
+seed 8: zero base=191/10360 arm=11/10197 arm_only_runs3=1 ウジジ王国
+seed 9: zero base=179/10192 arm=10/10199 arm_only_runs3=0 
+seed 10: zero base=145/10191 arm=7/10340 arm_only_runs3=0 
+TOTAL zero base=1686 arm=76 ratio=0.045
+arm_only_runs3 nations (seeds): キサンガニ王国(1) ウジジ王国(1)
+HALF_SEEDS_NEW_RUNS3 0 

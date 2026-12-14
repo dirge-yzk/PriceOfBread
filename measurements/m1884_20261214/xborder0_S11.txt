@@ -1,0 +1,13 @@
+seed 11: zero base=204/10198 arm=1/10199 arm_only_runs3=0 
+seed 12: zero base=212/10193 arm=5/10197 arm_only_runs3=0 
+seed 13: zero base=210/10330 arm=62/10247 arm_only_runs3=2 キサンガニ王国 ブラワヨ王国
+seed 14: zero base=143/10193 arm=30/10224 arm_only_runs3=4 ウジジ王国 クルマン王国 センナール王国 ファショダ王国
+seed 15: zero base=123/10199 arm=7/10193 arm_only_runs3=0 
+seed 16: zero base=197/10193 arm=4/10205 arm_only_runs3=0 
+seed 17: zero base=229/10203 arm=3/10200 arm_only_runs3=0 
+seed 18: zero base=217/10195 arm=12/10195 arm_only_runs3=0 
+seed 19: zero base=318/10197 arm=22/10208 arm_only_runs3=1 南アフリカ王国
+seed 20: zero base=247/10190 arm=8/10344 arm_only_runs3=0 
+TOTAL zero base=2100 arm=154 ratio=0.073
+arm_only_runs3 nations (seeds): キサンガニ王国(1) ブラワヨ王国(1) ウジジ王国(1) クルマン王国(1) センナール王国(1) ファショダ王国(1) 南アフリカ王国(1)
+HALF_SEEDS_NEW_RUNS3 0 

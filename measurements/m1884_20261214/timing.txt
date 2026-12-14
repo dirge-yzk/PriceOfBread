@@ -1,0 +1,10 @@
+plan_start 19:58 merge_start 21:20
+lines ph 20:05〜20:35 / tt 20:05〜21:13 / lu 時刻の報告なし
+merge 21:21 lu e66555133 ph 3cf354d54 tt 369697597 / prediction 06fbf35fa 21:40 頃
+suite0 21:22:32〜22:00:54（D:・木 369697597・Category!=FullLength は 21:36 に緑・FullLength と savetest と leakhunt は M・S11 と同時）
+armz 起こさない（lu と ph は SimCore 0 行）
+m・s11 start 21:36:49〜50 m D: / s11 E: / end 22:06:30 est 231.3 / 231.3
+b5 22:07〜22:11:55 E: est 231.7
+readers 22:07〜22:33:41（M・S11）
+keep mv 22:34・keepsum 〜22:36:27・keep_1876/base_ins を消した（D: 42GB→73GB）
+records 22:36〜
