@@ -4,7 +4,10 @@
 #   口：SKIPINS=1（㊴ の束を飛ばす）・SKIPSCAN=0（走査の束を先に回す）・SKIPFULL=1（FullLength と savetest・leakhunt を飛ばす）・FILTERS_SH=<filters.sh の代わり>・ART=<既にビルドした artifacts>（無ければ <作業フォルダ>/art）
 # H と R は --no-build で artifacts を共有し、TEMP・TMP と --results-directory を分ける（Instruments の静的な状態はプロセスごと）。
 # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 R＝記録用の試験の組を 4 本に割り、残りを R）。POB_SPLIT=2 で旧の H と R の 2 本。各名の絞り方は split_filter。
+# (1896) 待つ印は <作業フォルダ>/suite.done（どの終わり方でも 1 行 rc=<終了の値> <時刻> <札 OK|BUILDFAIL|STOP|RED> を 1 回だけ書く・走り始めに前の回の分を消す）。suite.txt が空でも在るだけでは完了ではない。
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp $WK/trx
+rm -f $WK/suite.done
+trap 'rc=$?; k=OK; if [ $rc != 0 ]; then k=RED; grep -q "^BUILDFAIL" $WK/suite.txt 2>/dev/null && k=BUILDFAIL; grep -q "^STOP" $WK/suite.txt 2>/dev/null && k=STOP; fi; echo "rc=$rc $(date "+%F %T") $k" > $WK/suite.done.tmp && mv -f $WK/suite.done.tmp $WK/suite.done' EXIT
 export AVALONIA_TELEMETRY_OPTOUT=1 TEMP=$WK/tmp TMP=$WK/tmp
 cd "$(dirname "$0")/../../.."; R=$(pwd); A=${ART:-$WK/art}; O=$WK/suite.txt
 . "${FILTERS_SH:-$R/scripts/instruments/suite/filters.sh}"   # FILTERS_SH＝突然変異の台本が差し替える口

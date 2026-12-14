@@ -1,0 +1,15 @@
+== M1 moved==1 と moved==2 の記録の型を入れ替える
+-            w.LogAdd(EventForm.DemandsLegislated, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
++            w.LogAdd(EventForm.ConcededOtherAxis, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
+-            w.LogAdd(EventForm.ConcededOtherAxis, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
++            w.LogAdd(EventForm.DemandsLegislated, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.法の経路_受諾は法を直接変えず目標を置き施行は通常経路 [129 ms]
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.法の経路_税の要求は段を目標に置けば通り置かなければ蜂起する [285 ms]
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== M2 CrisisDemandsMoved の if (i == 0) return 1 を return 2 にする
+-            if (i == 0) return 1;
++            if (i == 0) return 2;
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.法の経路_受諾は法を直接変えず目標を置き施行は通常経路 [167 ms]
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.法の経路_税の要求は段を目標に置けば通り置かなければ蜂起する [246 ms]
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+== 元に戻した後の git diff --stat（SimCore）: 0 行
