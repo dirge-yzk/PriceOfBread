@@ -4,13 +4,13 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string FdHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\tstapleNeedPerMonth\tmarketNeedPerMonth\tdesiredPerMonth\tdesiredOldPerMonth\tdemandPerMonth\tsubPerMonth\toldMetPerMonth\tcarryPerMonth\tcarryPopK\t"
-        + "fillOld\tfillNew\tbelowOldK\tbelowNewK\tharvestMean\tsubsistenceMean\tclampBindShare\tweatherHarvestMean\tlandFactor\toverNeedPopK\tflags";
+        + "fillOld\tfillNew\tbelowOldK\tbelowNewK\tharvestMean\tsubsistenceMean\tweatherHarvestMean\tlandFactor\toverNeedPopK\tflags";
 
     /// <summary>主食の台帳の蓄え（シミュの状態ではない・セーブに載らない・ConditionalWeakTable の先例）。書くのは EconomyStep の INS=1 の月だけ・読むのは FdFold だけ。</summary>
     internal sealed class FdDiag
     {
         public double MarketNeed, Desired, DesiredOld, Demand, Sub, OldMet, Carry, CarryPopK, StapleNeed, PopK, FillOldW, FillNewW, FillPopK, BelowOldK, BelowNewK, SubsW, OverNeedPopK;
-        public double HarvestMean = double.NaN, ClampBindShare = double.NaN, WeatherHarvestMean = double.NaN, LandFactor = double.NaN;
+        public double HarvestMean = double.NaN, WeatherHarvestMean = double.NaN, LandFactor = double.NaN;
         public bool Written;
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, FdDiag> FdDiags = new();
@@ -22,7 +22,7 @@ public static partial class Instruments
         if (!Tg.Fd) return null;   // (1329) 書く表が選ばれていなければ置き場（FdDiags）を作らない＝入口を閉じる（呼び側 EconomyStep は null を読み飛ばす）
         var d = FdDiags.GetOrCreateValue(r);
         d.MarketNeed = d.Desired = d.DesiredOld = d.Demand = d.Sub = d.OldMet = d.Carry = d.CarryPopK = d.StapleNeed = d.PopK = d.FillOldW = d.FillNewW = d.FillPopK = d.BelowOldK = d.BelowNewK = d.SubsW = d.OverNeedPopK = 0;
-        d.HarvestMean = d.ClampBindShare = d.WeatherHarvestMean = d.LandFactor = double.NaN; d.Written = true;
+        d.HarvestMean = d.WeatherHarvestMean = d.LandFactor = double.NaN; d.Written = true;
         return d;
     }
 
@@ -56,7 +56,7 @@ public static partial class Instruments
             sk.Fd ??= Open("fd", seed);
             if (!sk.FdHeader) { sk.Fd.WriteLine(FdHeaderText); sk.FdHeader = true; }
             sk.Fd.WriteLine(string.Join('\t', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), F(d.PopK), F(d.StapleNeed), F(d.MarketNeed), F(d.Desired), F(d.DesiredOld), F(d.Demand), F(d.Sub), F(d.OldMet), F(d.Carry), F(d.CarryPopK),
-                F(Div(d.FillOldW, d.FillPopK)), F(Div(d.FillNewW, d.FillPopK)), F(d.BelowOldK), F(d.BelowNewK), F(d.HarvestMean), F(Div(d.SubsW, d.StapleNeed)), F(d.ClampBindShare), F(d.WeatherHarvestMean), F(d.LandFactor), F(d.OverNeedPopK),
+                F(Div(d.FillOldW, d.FillPopK)), F(Div(d.FillNewW, d.FillPopK)), F(d.BelowOldK), F(d.BelowNewK), F(d.HarvestMean), F(Div(d.SubsW, d.StapleNeed)), F(d.WeatherHarvestMean), F(d.LandFactor), F(d.OverNeedPopK),
                 I(5)));
         }
     }

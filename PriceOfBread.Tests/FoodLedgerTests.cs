@@ -50,7 +50,7 @@ public class FoodLedgerTests
     public void 前提_係数は番人の手の算術が置いた値()
     {
         var c = new Coefficients();
-        Assert.Equal(0.6, c.CrossElasticity); Assert.Equal(0.4, c.PriceFactorMin); Assert.Equal(1.4, c.PriceFactorMax);
+        Assert.Equal(0.4, c.PriceFactorMin); Assert.Equal(1.4, c.PriceFactorMax);
         for (int i = 0; i < 5; i++) Assert.Equal(E[i], Catalog.Goods[Staples[i]].BaseNeed);
     }
 

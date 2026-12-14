@@ -17,7 +17,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public Share ReignitionDemandFrac = new(0.03);  // 入力需要の再点火トリクル＝採算が合えば「作りたい量」のこの割合を最低需要に（産出の床に代わるデッドロック防止。死んだ工場も需要を残し価格で蘇生＝無から有なし）
     public double PriceFactorMin = 0.4;      // 価格弾力の下クランプ
     public double PriceFactorMax = 1.4;      // 価格弾力の上クランプ
-    public double CrossElasticity = 0.6;     // 主食間の代替の強さ（相対価格の指数）
     public double PriceFloorFactor = 0.01;    // 暴落の底（安全網）
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）
     public double SoftBandSharpness = 8.0;    // 価格安全網(SoftBand)の対数空間飽和の鋭さ（→∞でハードクランプ。旧 MarketFlow関数内 const 8.0 を係数化＝sweep対象）
