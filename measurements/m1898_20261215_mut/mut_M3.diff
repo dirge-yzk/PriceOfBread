@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Simulation.cs b/PriceOfBread.SimCore/Simulation.cs
+index edf47b705..72437a55f 100644
+--- a/PriceOfBread.SimCore/Simulation.cs
++++ b/PriceOfBread.SimCore/Simulation.cs
+@@ -2156,7 +2156,7 @@ public sealed class Simulation
+                 if (p.IsSoldier) { if (p.Size > 1e-12) p.StepAges(p.Size, 0, 0, mortW); }   // IsSoldier〔履歴 Simulation.cs#303〕
+                 else
+                 {
+-                    double bk = regKeyr > 1e-300 ? regShare * (p.Size * FertilePool(p, c)) / regKeyr : 0;   // (1898) 出生の取り分＝州の取り分×州の中の鍵（Size×今のプール）の比＝Size×今のプール÷国の和（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
++                    double bk = regKeyr > 1e-300 ? (p.Size * FertilePool(p, c)) / regKeyr : 0;   // (1898) 出生の取り分＝州の取り分×州の中の鍵（Size×今のプール）の比＝Size×今のプール÷国の和（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
+                     double size0 = p.Size;           // 月初の規模＝出生・平常の死・飢えの上乗せが掛かる同じ規模
+                     double dw = ageDeath ? size0 * AgeMortalityIndex(p, mortW) : size0;   // 平常の死の配分鍵（事前パスと同じ月初の構成）
+                     // 出生は**粗出生**として0〜9 の層に加わる（純増だけを子供にすると成熟社会で子供が払底＝構成崩壊）。〔履歴 Simulation.cs#304〕

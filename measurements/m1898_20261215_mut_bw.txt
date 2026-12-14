@@ -1,0 +1,14 @@
+(1898) c264bw 突然変異の実測（使い捨ての木 D:/PoB_work/c264bw_work/mut_wt・木 9c8d6f5e6 に 1 つずつ当てた）
+台本：bash scripts/instruments/c264bw/mut_bw.sh <使い捨ての木> <出力> c435a90c6
+呼び方：dotnet test PriceOfBread.Tests -c Release --artifacts-path <出力>/art --filter "FullyQualifiedName~DemographyBirthWeightTests"
+差分と結果：measurements/m1898_20261215_mut/（mut_M*.diff・mut_M*.result.txt・new_tree.result.txt）
+
+新しい木（9c8d6f5e6）：5 本 全て緑（既存 3・新 2）
+
+突然変異                                   新1   新2（最初に赤の Assert）          既存 :21 州への取り分   既存 :47 平常の死   予言との違い
+M1（＝M0 何もしない・旧の Simulation.cs）   赤    赤（① POP の取り分 0.508 対 0.598）  緑                      緑                  無し
+M2 key から FertilePool を外す             緑    赤（① POP の取り分 0.596 対 0.598）  緑                      緑                  無し
+M3 regShare を掛け忘れる                   緑    赤（④ 総数 16.38 対 式 8.19＝州の数 2 倍）  緑               赤                  :21 は赤の予言→緑・:47 は緑の予言→赤
+- M3 の違いの読み：:21 は月 2 で 2 つの州が同じ構成・同じ規模＝州ごとに全額を配っても 1 人あたりの増減は 2 つの州で同じ（比べる量が州の間の比なので倍になっても一致）＝予言の誤り。
+  :47 は出生が州の数倍になり平常の月が回復期へ変わった（若い方と老いた方で出生の取り分は同じでも、死の配りが比べられない）＝赤。
+- どの突然変異も新1 か新2 のどちらかで赤（㉚の表の条件を満たす）。M2 は新2 だけが捕まえる（新1 は同じ構成の盤面＝プールが同じ）。

@@ -135,3 +135,8 @@ grep：BirthWeight・regBW・regKey・InitialFertileShare・FertileShareFloor・
 
 == 15 入れない物 ==
 - 国の出生の総数の式（凍結の分母の総数の側＝H25 の残り）・FertileShareFloor・昇格と転落の式（Meritocracy.cs・効き 1% 未満）・扶養力 K・出生率の倍率・開幕の成人の女性の割合の値。
+
+== 16 追記（前半・突然変異の実測の後・腕の前） ==
+- 突然変異の実測は measurements/m1898_20261215_mut_bw.txt。どれも新1 か新2 で赤。予言との違いは M3 の既存 :21（赤の予言→緑）と :47（緑の予言→赤）だけ＝門の形は変えない。
+- 新しい木 9c8d6f5e6 で DemographyBirthWeightTests 5 本 緑（名指しの --filter・フルスイートは後半）。
+- 旗は無い＝〈旗の既定を 1 にするコミット〉は実装のコミット 9c8d6f5e6 そのもの。

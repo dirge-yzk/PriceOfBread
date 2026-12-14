@@ -1,0 +1,6 @@
+[xUnit.net 00:00:01.05]     PriceOfBread.Tests.DemographyBirthWeightTests.平常の死は年齢の構成で配る_年寄りの多いPOPほど多く死ぬ [FAIL]
+[xUnit.net 00:00:01.07]     PriceOfBread.Tests.DemographyBirthWeightTests.出生の配りは州の取り分と州の中の取り分の積_州ごとと国の和が総数に閉じる [FAIL]
+  失敗 PriceOfBread.Tests.DemographyBirthWeightTests.平常の死は年齢の構成で配る_年寄りの多いPOPほど多く死ぬ [202 ms]
+   年寄りの多い POP が多く死なない（1人あたりの増減 若 4.6131E-004・老 9.1409E-003・年齢の重みの差の月 4.7112E-005）
+   国の出生の総数が凍結の分母の式と違う（16.38075915433904・式 8.19037957716952）
+失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 248 ms - PriceOfBread.Tests.dll (net10.0)
