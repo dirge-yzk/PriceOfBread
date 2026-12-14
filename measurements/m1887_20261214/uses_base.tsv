@@ -1,0 +1,1572 @@
+行	機能	書く値	読み手の区分	読む所	手で確かめたか	台帳の判定	印と注
+S16-01	蜂起を地図に立てる入口は1本	RaiseRevolt・PendingRebelRegions・門@Politics.cs:357・RevoltingFaction・門@Politics.cs:517・won	世界	SimCore/Politics.cs:357	機械	働く	
+S16-02	建国の予約の回収と開戦	SpawnSecededNations・PendingRebelRegions	世界	SimCore/MultiNationSim.cs:860	機械	働く	
+S16-03	建てられない蜂起は即時に決着	PendingRebelRegions・won	世界	SimCore/MultiNationSim.cs:248	機械	働く	
+S16-04	内戦中かの述語は1本	呼び出し@World.cs:664	世界	SimCore/World.cs:664	機械	働く	門の行＝先を追わず
+S16-05	首都の蜂起の拮抗の門	門@Politics.cs:354・grant・ParliamentControl・門@Politics.cs:359	世界	SimCore/Politics.cs:354	機械	働く	門の行＝先を追わず
+S16-06	首都の蜂起の排他	門@Politics.cs:356	世界	SimCore/Politics.cs:356	機械	働く	門の行＝先を追わず
+S16-07	首都が反乱国の手にある間の判定の停止	capitalHeld・capitalRose・門@Politics.cs:284・門@Politics.cs:285	世界	SimCore/Politics.cs:281	機械	働く	
+S16-08	遷都は1本	SetCapital・Latitude・Longitude	世界	SimCore/Formations.cs:295	機械	働く	
+S16-09	遷都先の選び方	NextCapital・cap・loyalRegion	世界	SimCore/MultiNationSim.cs:302 → SimCore/MultiNationSim.cs:303 → SimCore/MultiNationSim.cs:304	機械	働く	
+S16-10	内戦の国名	PolityPrefix・CivilWarName	世界	SimCore/SecessionNames.cs:48 → SimCore/SecessionNames.cs:49 → SimCore/MultiNationSim.cs:353	機械	働く	
+S16-11	決着：反乱の勝ち	門@Politics.cs:455・門@Politics.cs:456	世界	SimCore/Politics.cs:455	機械	働く	門の行＝先を追わず
+S16-12	決着：政府の勝ち	Militancy	世界	SimCore/Crime.cs:23 → SimCore/Crime.cs:25 → SimCore/Crime.cs:26	機械	働く	打ち切り・錨なし
+S16-13	運動の燃え尽き	Cohesion・RevoltingFaction	世界	SimCore/ArmyShape.cs:84 → SimCore/ArmyShape.cs:85 → SimCore/ArmyShape.cs:159	機械	働く	打ち切り
+S16-14	再併合で分離の時点の格へ戻す	TierInParent・Tier	世界	SimCore/Territory.cs:257 → SimCore/AiRootSupply.cs:33	機械	働く	
+S16-15	内戦の国債は勝者が引き継ぐ	ReabsorbNations	世界	SimCore/MultiNationSim.cs:859	機械	働く	一部の錨が消えた・錨は履歴の文書（消えた）
+S16-16	内戦の経済麻痺	boost・CivilWarActive・CivilWarEconomyDisruption	世界	SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	働く	打ち切り
+S16-17	内戦の軍需の倍率	WarArmsDemandPerContact	世界	SimCore/Simulation.cs:1698 → SimCore/Simulation.cs:1702 → SimCore/EconomyStep.cs:276	機械	働く	錨なし
+S16-18	内戦中は選挙を止める・練度は実戦	門@Parliament.cs:23・fighting	世界	SimCore/Parliament.cs:23	機械	働く	門の行＝先を追わず
+S16-19	参政権の範囲の算入率（(1865) で 1 本）	RegionAvgSuffrageInclusion・SuffrageInclusion・ColonialSuffrage	世界	SimCore/PolicyPreferences.cs:92 → SimCore/PolicyPreferences.cs:95 → SimCore/PolicyPreferences.cs:96	機械	働く	打ち切り・錨の行は動いた＝名で引いた
+S16-20	運動の結束の成長	growth	世界	SimCore/Factions.cs:98 → SimCore/ArmyShape.cs:84 → SimCore/ArmyShape.cs:85	機械	働く	打ち切り
+S16-21	結束の減衰と忘却	Cohesion・門@Factions.cs:57	世界	SimCore/ArmyShape.cs:84 → SimCore/ArmyShape.cs:85 → SimCore/ArmyShape.cs:159	機械	文書が古い	打ち切り・錨なし
+S16-22	変異（千年王国の旗）〔消した〕	FactionState	世界	SimCore/EconomyStep.cs:1152 → SimCore/EconomyStep.cs:1201	機械	消した（(1492) c163rb2・コミット f4f12c12d）	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(LoyalistHeresyBoost)・錨なし→根拠の欄の名で引いた
+S16-23	拒否の累積〔変異の引き金は消した〕	呼び出し@Politics.cs:489・Rejections	世界	SimCore/Politics.cs:489	機械	働かない	門の行＝先を追わず
+S16-24	運動の合流	InMergeRange・FactionMergeCohesionGain・Rejections	世界	SimCore/Factions.cs:79	機械	文書が古い	
+S16-25	組織運動の結束の門	門@Politics.cs:479	世界	SimCore/Politics.cs:479	機械	働く	門の行＝先を追わず
+S16-26	幽霊の運動の封じ	strength	世界	SimCore/Politics.cs:484 → SimCore/Politics.cs:499	機械	働く	
+S16-27	力の門	externalWar	世界	SimCore/Politics.cs:506	機械	働く	
+S16-28	好機の門（結束の予算化）	weakness・門@Politics.cs:507	世界	SimCore/Politics.cs:507	機械	未確かめ	
+S16-29	要求は法の経路（蜂起の枝）	moved・呼び出し@Politics.cs:565	世界	SimCore/Politics.cs:550	機械	働く	
+S16-30	要求は法の経路（受け入れ・別の軸の枝）	Rejections・TargetCrisisDemands・EnactingStage	世界	SimCore/Politics.cs:489	機械	未確かめ	
+S16-31	勢力強度の式	strength・門@InterestGroups.cs:75	世界	SimCore/Politics.cs:605 → SimCore/Politics.cs:481 → SimCore/Politics.cs:484	機械	働く	打ち切り
+S16-32	発言権の床	silenced	世界	SimCore/Politics.cs:603 → SimCore/Politics.cs:605 → SimCore/Politics.cs:481	機械	働かない	打ち切り
+S16-33	点火と決着の分離（段4）	bestStrength・best・門@Politics.cs:482・intensity・despair・bestDespair・externalWar・weakness	世界	SimCore/Politics.cs:499	機械	働かない	
+S16-34	保持力の州按分	LocalizedHold	世界	SimCore/Politics.cs:495 → SimCore/Politics.cs:499	機械	働く	
+S16-35	内乱の分岐	target	世界	SimCore/Politics.cs:517	機械	文書が古い	
+S16-36	体制側の義勇軍（郷勇）	militia	世界	SimCore/Politics.cs:646 → SimCore/Politics.cs:496 → SimCore/Politics.cs:499	機械	働く	
+S16-37	反乱勢力が武器を市場で買う	strength	世界	SimCore/Politics.cs:605 → SimCore/Politics.cs:481 → SimCore/Politics.cs:484	機械	働かない	打ち切り
+S16-38	民兵	MilitiaShare	世界	SimCore/EconomyStep.cs:927 → SimCore/EconomyStep.cs:928 → SimCore/EconomyStep.cs:945	機械	働かない	打ち切り・錨なし
+S16-39	守備兵の寝返り	stay・loyalRegion	世界	SimCore/MultiNationSim.cs:310	機械	働く	
+S16-40	鎮圧の後始末（戦争の経路）	SettleRevolt・MultiNationSim	世界	SimCore/MultiNationSim.cs:1019	機械	文書が古い	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S16-41	要求の導出	ComputeDemands・IsInstantAxis	世界	SimCore/Parliament.cs:304	機械	働く	
+S16-42	強制施行（要求戦の勝ち）	steps・門@Politics.cs:456	世界	SimCore/Politics.cs:665 → SimCore/Politics.cs:667 → SimCore/CrownParliament.cs:30	機械	文書が古い	打ち切り
+S16-43	弱い扉を押す	AxisScore	世界	SimCore/FactionSnapshot.cs:145 → SimCore/FactionSnapshot.cs:146	機械	働く（旗は (1282) で焼き込み・機能は残る〔(1287) 合流が反証役 v の指摘で直した〕）＋コミット 542b	
+S16-44	州の一揆の門	strength	無し		機械	働く	
+S16-45	州の一揆の鎮圧と譲歩の分岐	strength・dead・Legitimacy	世界	SimCore/Politics.cs:775	機械	未確かめ	
+S16-46	一揆の譲歩の梯子	axis・inc・Militancy	世界	SimCore/Politics.cs:801 → SimCore/Parliament.cs:301	機械	未確かめ	
+S16-47	一揆の熱＝州の平均闘争度	RegionRevoltHeat	世界	SimCore/Politics.cs:488 → SimCore/Politics.cs:491	機械	働く	
+S16-48	蜂起の待ちは無い（クールダウンの撤去）	best・bestStrength・bestDespair	世界	SimCore/Politics.cs:499	機械	働く	錨なし
+S15-01	正統性のストック（侵食と回復）	erosion・leg・Legitimacy・LegitimacyErosionRate・LegitimacyRegenRate	世界	SimCore/Politics.cs:252 → SimCore/Politics.cs:260 → SimCore/Politics.cs:261	機械	働く	
+S15-02	制度ギャップの侵食	institutionalGap・RepresentationThreshold・Freedom	世界	SimCore/Politics.cs:226 → SimCore/Politics.cs:252 → SimCore/Politics.cs:260	機械	未確かめ	打ち切り
+S15-03	敗戦ショック	DefeatShock・DefeatShockLegitWeight	世界	SimCore/Ideology.cs:17 → SimCore/Ideology.cs:57 → SimCore/Ideology.cs:58	機械	働く	
+S15-04	議会による正統性の侵食	constErode・ConstMonarchyErosion	世界	SimCore/Politics.cs:241 → SimCore/Politics.cs:252 → SimCore/Politics.cs:260	機械	働く	打ち切り
+S15-05	一党支配の私物化による侵食	domErode・erosion	世界	SimCore/Politics.cs:247 → SimCore/Politics.cs:252 → SimCore/Politics.cs:260	機械	未確かめ	打ち切り・錨なし
+S15-06	政治資本の最大 b	PoliticalCapitalMax・MandateWeight	世界	SimCore/Government.cs:282	機械	働く	
+S15-07	政治資本の線形回復	refill・MandateSpent・MandateRefillQuarters	世界	SimCore/Politics.cs:259 → SimCore/CrownParliament.cs:30 → SimCore/CrownParliament.cs:32	機械	働く	
+S15-08	在庫の門（押し切りの一歩）	MandateGate・PoliticalCapitalAffords・power	世界	SimCore/Government.cs:478	機械	働く	
+S15-09	壁の一歩（代価＞b）	PoliticalCapitalAffords・MandateOverStockLegitPower	世界	SimCore/Government.cs:262 → SimCore/Government.cs:267 → SimCore/Government.cs:268	機械	文書が古い	
+S15-10	憲法級の法	MandateMargin・IsConstitutional	世界	SimCore/Government.cs:259	機械	働く	
+S15-11	押し切りの代価を正統性から引く	leg・MandateSpentNew	世界	SimCore/Politics.cs:260 → SimCore/Politics.cs:261	機械	未確かめ	
+S15-12	政治予算（同時に押せる戦線の数）	PoliticalPushBudget・CountOpenFronts・PoliticalBudgetGate	世界	SimCore/Government.cs:441 → SimCore/Government.cs:442 → SimCore/Government.cs:445	機械	働く	打ち切り
+S15-13	天命の追従	dmLiving・dmFood・DynasticMandate	世界	SimCore/Politics.cs:200 → SimCore/Politics.cs:201 → SimCore/Politics.cs:202	機械	働く	打ち切り・錨なし
+S15-14	天命の正統性の乗数	dynE・dynErodeMul・DynMandateAmplify	世界	SimCore/Politics.cs:221 → SimCore/Politics.cs:226 → SimCore/Politics.cs:252	機械	未確かめ	打ち切り
+S15-15	天命の宗教媒介	lawOpen・dynE・ClergyMediationPerCapita	世界	SimCore/Politics.cs:219 → SimCore/Politics.cs:221 → SimCore/Politics.cs:226	機械	働く（旗は (1282) で焼き込み・機能は残る〔(1287) 合流が反証役 v の指摘で直した〕）＋コミット 2f6a	打ち切り
+S15-16	侵食が進行中	eroding	世界	SimCore/Politics.cs:281	機械	働く	
+S15-17	信任帝政の正統性の床		判定できず		機械	一部だけ働く	錨なし
+S15-18	政権への失望の床 1−H	orderFloor・legFloor・Legitimacy	世界	SimCore/Politics.cs:265 → SimCore/Politics.cs:266	機械	未確かめ	
+S15-19	失望が動員を割る	hope・reformist	世界	SimCore/Politics.cs:312 → SimCore/Politics.cs:314 → SimCore/CrownParliament.cs:50	機械	働く	
+S15-20	直近の政変の数の書き手	RecentRegimeChanges	世界	SimCore/Politics.cs:311 → SimCore/Politics.cs:312 → SimCore/Politics.cs:314	機械	働く	
+S15-21	治安維持力	CoercionTarget・Coercion・EffectiveCoerce・CoercionPerSoldier	世界	SimCore/Government.cs:148 → SimCore/FactionSnapshot.cs:164	機械	働く	
+S15-22	戦時の消耗と結束		判定できず		機械	働く	錨なし
+S15-23	政体の引力点と慣性の門	Transition・holdA・challenge・coerce・anticipation・reformFromAbove・violent・門@Politics.cs:340・grant・ParliamentControl・PolityInertia	世界	SimCore/Politics.cs:281	機械	一部だけ働く	
+S15-24	実績ストックの乗数	s・RegimeTrackRecordWeight	世界	SimCore/Politics.cs:337 → SimCore/Politics.cs:340	機械	未確かめ	
+S15-25	実績ストックの蓄積と減衰	i・RegimeTrackRecord・record	世界	SimCore/Politics.cs:336 → SimCore/Politics.cs:337 → SimCore/Politics.cs:340	機械	未確かめ	
+S15-26	兵の離反で保持力を分ける（旧〈軍事クーデタ〉）	holdA・challenge・coerce・SoldierHoldShare	計器だけ	SimCore/Politics.cs:343	機械	文書が古い	
+S15-27	ブルジョア独裁の引き金	bourgeoisCoup・BourgeoisCoupWeight	世界	SimCore/Politics.cs:334 → SimCore/Politics.cs:337 → SimCore/Politics.cs:340	機械	働く	
+S15-28	門 2：動員が保持力を超えない＝鎮圧	門@Politics.cs:351	世界	SimCore/Politics.cs:351	機械	働く	門の行＝先を追わず
+S15-29	平和な漸進は即時の政変にしない	violent	世界	SimCore/Politics.cs:354	機械	働く	
+S15-30	上からの改革の窓	anticipation・reformFromAbove・ReformFromAboveLegitThreshold・ReformAnticipationWeight	世界	SimCore/Politics.cs:350	機械	働く	
+S15-31	下賜の幅	grant・呼び出し@Politics.cs:369・ReformGrantPcWidth	世界	SimCore/Politics.cs:368 → SimCore/CrownParliament.cs:12	機械	働く	
+S15-32	経路 6〈非暴力の即時の政変〉	門@Politics.cs:372・violent・門@Politics.cs:371	世界	SimCore/Politics.cs:354	機械	働かない	
+S15-33	暴力の即時の政変	門@Politics.cs:354・grant・ParliamentControl・呼び出し@Politics.cs:373	世界	SimCore/Politics.cs:354	機械	働く	門の行＝先を追わず
+S15-34	政体変更の実行部は 1 本	ExecuteRegimeChange・門@Politics.cs:455	世界	SimCore/Politics.cs:373	機械	働く	
+S15-35	建国時の制度と自由化のラチェット	RaiseFoundingInstitutions・Suffrage・Censorship・sufFloor・pressFloor	世界	SimCore/CrownParliament.cs:97	機械	働く	
+S15-36	政変は法の梯子を 1 段ずつ	sufTarget	世界	SimCore/Politics.cs:413 → SimCore/CrownParliament.cs:45 → SimCore/CrownParliament.cs:46	機械	未確かめ	
+S15-37	革命は土地権力を壊す	floor・LandReform	世界	SimCore/Politics.cs:392	機械	未確かめ	
+S15-38	革命による債務の否認	dmass・RepudiateDebt・BorrowCooldownMonths	世界	SimCore/Politics.cs:386	機械	働かない	
+S15-39	恐怖政治	terror・deposed・RevolutionTerror	世界	SimCore/Politics.cs:1165	機械	未確かめ	
+S15-40	革命が国民を目覚めさせる		判定できず		機械	未確かめ	錨なし
+S15-41	国民意識を買う（新聞・ラジオ・徴兵×危機×天井）	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S15-42	国民意識の導出化（休眠）	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S15-43	市民的開放度	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S15-44	探究の自由	Freedom・FreedomFromLaws	世界	SimCore/Diplomacy.cs:1171	機械	未確かめ	錨の注・錨が引けない(TechEducation.cs:private static bool FrontierCa)・錨の行は動いた＝名で引いた
+S15-45	断裂の窓		判定できず		機械	未確かめ	錨なし
+S19-01	法は 1 期に 1 段ずつ	StepLevel・門@Government.cs:140	世界	SimCore/Government.cs:37 → SimCore/BilateralMarket.cs:657 → SimCore/BilateralMarket.cs:698	機械	働く	打ち切り
+S19-02	段の飛び越し禁止（目標の側）	門@Government.cs:297・StagedAxis	世界	SimCore/Government.cs:297	機械	一部だけ働く	門の行＝先を追わず
+S19-03	法の順序（前提の法）	LawPrereq・門@Government.cs:477・preq・barred・門@Politics.cs:680	世界	SimCore/Government.cs:391 → SimCore/Government.cs:392	機械	働く	
+S19-04	税・支出・軍事費は段の法	TaxStage・TaxValue・MilitaryStage・呼び出し@Government.cs:144	世界	SimCore/Government.cs:101	機械	働く	
+S19-05	政治資本で押し切る（在庫の門）	MandateGate・PoliticalCapitalAffords	世界	SimCore/Government.cs:478	機械	働く	
+S19-06	憲法級の法は政治資本で押せない	MandateMargin・IsConstitutional	世界	SimCore/Government.cs:259	機械	働く	
+S19-07	押し切りの代償	Spend・MandateSpentNew	世界	SimCore/Government.cs:274	機械	働く	
+S19-08	政治予算（同時には押せない）	PoliticalBudgetGate・PoliticalPushBudget・CountOpenFronts	世界	SimCore/Government.cs:109	機械	働く	
+S19-09	スライダーの政治ロックと速度	Move・PolicyBaseSpeed・PolicyResistanceWeight	世界	SimCore/Government.cs:144	機械	働く	
+S19-10	勅令は速い	Move	世界	SimCore/Government.cs:144	機械	文書が古い	一部の錨が消えた・錨の名が木に無い(AutocraticPolicyAgility)
+S19-11	予算闘争（議会の拒否権）	門@Government.cs:438・ParliamentBudgetVeto	世界	SimCore/Government.cs:438	機械	働く	門の行＝先を追わず
+S19-12	法の不可逆性	BlockedByIrreversibility	世界	SimCore/Government.cs:394	機械	働く	錨なし
+S19-13	特権を剥がしたときの怒り（休眠）	PrivilegeStripMilitancy・anger・Militancy・PrivilegeLastActive・PrivilegeHeldYears・PrivilegeTakeMonth	世界	SimCore/Privileges.cs:85	機械	働かない	
+S19-14	断裂の窓		判定できず		機械	未確かめ	錨なし
+S19-15	勢力の要求と強制施行	ConcedeToFaction・steps・spend・門@Politics.cs:680	世界	SimCore/Politics.cs:456	機械	働く	
+S19-16	法律タブのゲート照会	GateInfo・ok・CanStep	世界	SimCore/Government.cs:378 → SimCore/Politics.cs:589 → SimCore/Politics.cs:590	機械	未確かめ	
+S19-17	政策軸の全一覧	呼び出し@PolicyPreferences.cs:3	世界	SimCore/PolicyPreferences.cs:3	機械	文書が古い	門の行＝先を追わず
+S19-18	戦時配給法		判定できず		機械	働かない	錨なし
+S19-19	穀物法・土地改革・農奴解放	呼び出し@Government.cs:43・呼び出し@Government.cs:44・呼び出し@Government.cs:45	世界	SimCore/Government.cs:43	機械	働く	門の行＝先を追わず
+S19-20	軍需輸出の法（法の段）	PolicyPreferences	世界	SimCore/CrownParliament.cs:25 → SimCore/CrownParliament.cs:26	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S19-21	民間の武器購入の法（休眠）	RebelArmsMarketEnabled・門@Government.cs:66	世界	SimCore/EconomyStep.cs:1153	機械	働かない	
+S19-22	阿片の法 2 本	PolicyPreferences	世界	SimCore/CrownParliament.cs:25 → SimCore/CrownParliament.cs:26	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S19-23	児童労働法	門@Government.cs:42	世界	SimCore/Government.cs:42	機械	未確かめ	門の行＝先を追わず・錨なし
+S19-24	国家無神論	StateReligion・呼び出し@Government.cs:63・門@Government.cs:354	世界	SimCore/FactionSnapshot.cs:234	機械	働かない	
+S19-25	国有化の 5 部門と『全て』	門@Government.cs:78・門@Government.cs:79・門@Government.cs:345	世界	SimCore/Government.cs:78	機械	一部だけ働く	門の行＝先を追わず
+S19-26	通貨制度と資本移動の法	呼び出し@Government.cs:35・門@Government.cs:38・MonetaryPrefScale・MonetaryPeerPullScale	世界	SimCore/Government.cs:35	機械	働く	門の行＝先を追わず
+S19-27	海軍維持費の軸	呼び出し@SelfPlay.cs:644・呼び出し@Politics.cs:731・NavyUpkeepTarget	世界	SimCore/SelfPlay.cs:644	機械	未確かめ	門の行＝先を追わず
+S19-28	参政権の範囲 2 法	呼び出し@PolicyPreferences.cs:65・SeatVoice・呼び出し@SelfPlay.cs:263・SuffrageInclusion・呼び出し@Government.cs:80・呼び出し@Government.cs:81	世界	SimCore/PolicyPreferences.cs:65	機械	未確かめ	門の行＝先を追わず
+S19-29	技術者流出禁止法（選好は休眠）	MultiNationSim・PolicyPreferences	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S19-30	同業組合法（休眠）	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S19-31	条約の批准権	ratifyRefused	世界	SimCore/Diplomacy.cs:2696	機械	働く	
+S19-32	課税への同意	TaxConsentWeight・consent	世界	SimCore/Fiscal.cs:409 → SimCore/Fiscal.cs:411 → SimCore/Fiscal.cs:20	機械	未確かめ	打ち切り
+S19-33	債務緊縮のハード制約	AusterityStage・AusterityIntensity・AusterityStartDebt・AusterityRange	世界	SimCore/Government.cs:308	機械	働く	
+S19-34	建国時の制度と自由化のラチェット	RaiseFoundingInstitutions	世界	SimCore/CrownParliament.cs:97	機械	働く	
+S19-35	政策距離（立法の停滞度）	PolicyDistance・policyDist	世界	SimCore/CrownParliament.cs:29 → SimCore/CrownParliament.cs:32	機械	未確かめ	
+S19-36	体制の実績ストック	i・RegimeTrackRecord	世界	SimCore/Politics.cs:336 → SimCore/Politics.cs:337 → SimCore/Politics.cs:340	機械	未確かめ	
+S19-37	立憲君主の形骸化	constErode・ConstMonarchyErosion	世界	SimCore/Politics.cs:241 → SimCore/Politics.cs:252 → SimCore/Politics.cs:260	機械	働く	打ち切り
+S19-38	一党支配の私物化	domErode	世界	SimCore/Politics.cs:247 → SimCore/Politics.cs:252 → SimCore/Politics.cs:260	機械	未確かめ	打ち切り・錨なし
+S19-39	秘密投票（法の段と門）	呼び出し@Government.cs:56・門@Government.cs:330・門@Politics.cs:85	世界	SimCore/Government.cs:56	機械	働く	門の行＝先を追わず
+S19-40	官僚制度（法の段と前提）	呼び出し@Government.cs:57・門@Government.cs:340	世界	SimCore/Government.cs:57	機械	働く	門の行＝先を追わず
+S19-41	徴兵法（法の段と戦時の失効）	呼び出し@Government.cs:55・門@Government.cs:327・ConscriptionLaw	世界	SimCore/Government.cs:55	機械	働く	門の行＝先を追わず
+S19-42	政治ロックの無効化（試験の弁）	PoliticalLockEnabled・net	世界	SimCore/Government.cs:257 → SimCore/Government.cs:259	機械	未確かめ	
+S19-43	現職効果	呼び出し@DormantIdentityTests.cs:377	計器だけ	Tests/DormantIdentityTests.cs:377	機械	文書が古い	門の行＝先を追わず
+S25-01	緊張の台帳と開戦時計	WarDeclareTension・WarTriggerMonths・WarGateOpen・TriggerWars	世界	SimCore/Diplomacy.cs:1315 → SimCore/Diplomacy.cs:1326	機械	働く	
+S25-02	緊張の内訳台帳	AddTensionKeyed・TensionReasonJa	世界	SimCore/Diplomacy.cs:1167	機械	働く	
+S25-03	脅威の緊張	ThreatTensionPerMonth・DependentThreatWeight・ThreatTension・ThreatReach	世界	SimCore/Diplomacy.cs:3362	機械	未確かめ	
+S25-04	熟練度が生む緊張	SkillTensionWeight・ThreatScore	世界	SimCore/Diplomacy.cs:933	機械	一部だけ働く	
+S25-05	思想の緊張	IdeologyTensionPerMonth・IdeologyAffinityRelief・IdeologyTension	世界	SimCore/Diplomacy.cs:1029	機械	未確かめ	
+S25-06	文明の距離（民族・法・宗教）	EthnicTensionPerMonth・LawTensionPerMonth・ReligionHeresyBonus・EthnicAffinityRelief・AffinityTensions	世界	SimCore/Diplomacy.cs:1169	機械	未確かめ	
+S25-07	同じ宗教の住民の保護	ProtectorTensionPerMonth・ProtectorInterventionWeight・ProtectorGrievance	世界	SimCore/Diplomacy.cs:1124 → SimCore/Diplomacy.cs:1126 → SimCore/Diplomacy.cs:1148	機械	未確かめ	
+S25-08	交易路の扼圧	RouteDependenceTensionPerMonth・RouteTension	世界	SimCore/Diplomacy.cs:901	機械	未確かめ	
+S25-09	アヘン禁令の緊張		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S25-10	アヘン輸出禁止の AI		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S25-11	緊張の自然減衰	TensionDecay・HighTensionBand・FrozenTensionDecayRate・DriftTension	世界	SimCore/Diplomacy.cs:3243	機械	働く	
+S25-12	遺恨による解凍の遅れ	_grudge・DriftTension	世界	SimCore/Diplomacy.cs:2044	機械	一部だけ働く	
+S25-13	ハイエナ抑制	DriftTension	世界	SimCore/Diplomacy.cs:836	機械	働く	錨なし
+S25-14	凍結した組の解凍	FrozenTensionDecayRate・CannotDeclareWar	世界	SimCore/Diplomacy.cs:3246	機械	一部だけ働く	
+S25-15	復讐心（失地の記憶）	RevanchismTension・ResolvePeace	世界	SimCore/Diplomacy.cs:2401	機械	働く	
+S25-16	国家ランク（列強・準列強・中堅・弱小）	GreatPowerCount・SecondPowerCount・MiddlePowerCount・GreatPowerScoreFraction・MinorPowerScoreFraction・RankUpdateIntervalQuarters・ComputeRanks	世界	SimCore/Diplomacy.cs:527	機械	働く	
+S25-17	覇権国と反覇権の封じ込め	HegemonThreatMin・HegemonContainmentTrade・HegemonContainmentMax・AntiHegemonExtraAlliances・ApplyHegemonContainment	世界	SimCore/Diplomacy.cs:1000 → SimCore/Diplomacy.cs:1002	機械	未確かめ	錨なし
+S25-18	防衛同盟	MaxAlliances・FriendlyTensionMax・RivalTensionThreshold	世界	SimCore/Diplomacy.cs:1711 → SimCore/Diplomacy.cs:1712	機械	未確かめ	
+S25-19	同盟に届くことの要求	Same・呼び出し@Diplomacy.cs:1705	世界	SimCore/Diplomacy.cs:1705	機械	未確かめ	
+S25-20	同盟の破棄	AllianceBreakTension・BreakStrainedAlliances	世界	SimCore/Diplomacy.cs:1289	機械	未確かめ	
+S25-21	同盟による参戦（義務は無い）	JoinAllies・AllyJoinThreshold	世界	SimCore/Diplomacy.cs:1482	機械	働く	
+S25-22	参戦の連鎖	WarChainMaxDepth・WarChainDepthPenalty・AddBelligerent	世界	SimCore/Diplomacy.cs:1481	機械	未確かめ	
+S25-23	参戦要請と信義の傷	AllyRefusalTension・ResolveCallToArms	世界	SimCore/Diplomacy.cs:1565	機械	未確かめ	
+S25-24	開戦と強制禁輸	StartWar・HasEmbargo	世界	SimCore/Diplomacy.cs:674 → SimCore/Diplomacy.cs:679 → SimCore/World.cs:1102	機械	一部だけ働く	打ち切り
+S25-25	届かない相手には宣戦しない	DefendProjectionMin・WorthFighting	世界	SimCore/Diplomacy.cs:1301	機械	一部だけ働く	
+S25-26	AI 同士の屈服	AISubmitMilRatio・ConcedeTensionTarget・AISubmitLegitCost・SideMilitary	世界	SimCore/Diplomacy.cs:1260	機械	一部だけ働く	
+S25-27	プレイヤーへの最後通牒	ResolvePendingWar	計器だけ	Runner/PlayHarness.cs:721	機械	未確かめ	
+S25-28	挑発と緩和	ActionTensionStep・TensionActionRampMonths・RaiseTension・EaseTension・StepTensionRamp	世界	SimCore/Diplomacy.cs:1691	機械	未確かめ	
+S25-29	AI の挑発回避と自衛的宥和	AppeaseMilitaryRatio・DiplomacyAI	世界	SimCore/Diplomacy.cs:1555 → SimCore/Diplomacy.cs:1562	機械	未確かめ	
+S25-30	挑発の近隣波及	ProvokeProximitySpread・ProximityTensionRange・SpreadProvocationTension	世界	SimCore/Diplomacy.cs:1840	機械	未確かめ	
+S25-31	外交行動の国内帰結	TensionPoliticsScale・TensionPolitics	世界	SimCore/Diplomacy.cs:1789 → SimCore/Diplomacy.cs:1795 → SimCore/Diplomacy.cs:1802	機械	未確かめ	打ち切り
+S25-32	禁輸	HasEmbargo・TradeAccess	世界	SimCore/Diplomacy.cs:674 → SimCore/Diplomacy.cs:679 → SimCore/World.cs:1102	機械	一部だけ働く	打ち切り
+S25-33	軍需輸出の禁止		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S25-34	通商破壊	RiskLambda	世界	SimCore/BilateralMarket.cs:630 → SimCore/BilateralMarket.cs:631 → SimCore/BilateralMarket.cs:918	機械	一部だけ働く	打ち切り
+S25-35	拿捕賞金		判定できず		機械	働かない	錨なし
+S25-36	拿捕の連合按分		判定できず		機械	働かない	錨なし
+S25-37	艦隊の摩耗と修理	SyncFleet	世界	SimCore/Diplomacy.cs:733	機械	未確かめ	
+S25-38	属国（従属関係）	DependencyAlignmentRelief・SetDependency・StepDependency	世界	SimCore/Diplomacy.cs:1237	機械	一部だけ働く	
+S25-39	貢納	VassalTributeMonthGdpPerQuarter・StepDependency	世界	SimCore/Diplomacy.cs:1244 → SimCore/Diplomacy.cs:1245 → SimCore/Diplomacy.cs:1248	機械	働く	
+S25-40	属国の離反	VassalHoldScale・VassalDefectionMilitancy・StepDependency	世界	SimCore/Diplomacy.cs:1257 → SimCore/Diplomacy.cs:1259	機械	一部だけ働く	
+S25-41	宗主の防衛義務	DefendProjectionMin・DefendDependent	世界	SimCore/Diplomacy.cs:1301	機械	働く	
+S25-42	宗主が抱えられる数の上限	MaxDependents・DependentCount	世界	SimCore/Diplomacy.cs:2745	機械	一部だけ働く	
+S25-43	列強の介入と和平提案	InterventionMotiveRatio・InterventionSubmitBar・InterventionRivalTension・InterventionWarMinMonths・PeaceInterventionAI・CanOfferPeace	世界	SimCore/Diplomacy.cs:2010	機械	働く	
+S25-44	プレイヤーの調停	ExecuteMediation・CanOfferPeace	世界	SimCore/Diplomacy.cs:2017	機械	未確かめ	
+S25-45	調停の拒否と参戦	ExecuteMediation・DeclareWar	世界	SimCore/Diplomacy.cs:2017	機械	働く	
+S25-46	講和の中身	ReparationGdpFraction・VassalizeWinScore・GovCostVassalThreshold・ColonyCaptureMax・ColonyCaptureBudget・ResolvePeace	世界	SimCore/Diplomacy.cs:2667 → SimCore/Diplomacy.cs:2673 → SimCore/Diplomacy.cs:2675	機械	働く	
+S25-47	割譲の投射圏	CessionMaxDistanceKm・SeaInvasionControlMin・CessionTarget	世界	SimCore/Diplomacy.cs:2600	機械	働く	
+S25-48	植民地格の州の複数割譲	ColonyCaptureMax・CedeTerritoryUnified	世界	SimCore/Diplomacy.cs:2583 → SimCore/Diplomacy.cs:2585 → SimCore/Diplomacy.cs:2586	機械	働く	打ち切り
+S25-49	条約港（不平等条約）	ForeignRuleFromTreaty	世界	SimCore/Diplomacy.cs:2786 → SimCore/Diplomacy.cs:2787	機械	働く	錨なし
+S25-50	条約港の自然失効	ForeignShareFade	世界	SimCore/Diplomacy.cs:823	機械	働く	錨なし
+S25-51	宗主権の引き継ぎ	DependentCount・MaxDependents	世界	SimCore/Diplomacy.cs:2745	機械	働く	
+S25-52	革命圧力による早期降伏	RevolutionSurrenderWeight・StepWars	世界	SimCore/Diplomacy.cs:2262	機械	未確かめ	
+S25-53	敗戦・戦勝の国内帰結	OfficerCasualtyShare・OutcomeShocks	世界	SimCore/Diplomacy.cs:2472 → SimCore/Diplomacy.cs:2480 → SimCore/Diplomacy.cs:2216	機械	働く	打ち切り・錨なし
+S25-54	砲艦外交（屈服か戦争か）	ColonizeSubmitRatio・ColonizeSubmitFloorMilitary・ColonizeAnnexMilitancy・SubmitLine・Subjugate	世界	SimCore/Diplomacy.cs:1989	機械	働く	
+S25-55	侵略の一本化	InvadeMilitaryFactor・InvadeSeaControlMin・ExpansionWillCap・ColonizeWillSuperiorityDiscount・CanInvade・Invade・ExpansionCostFor	世界	SimCore/World.cs:1743 → SimCore/World.cs:1812	機械	働く	
+S25-56	遠征技術のゲート	ColonizeForce	世界	SimCore/Diplomacy.cs:1945 → SimCore/Diplomacy.cs:1946 → SimCore/Diplomacy.cs:1948	機械	働かない	
+S25-57	AI の侵略と自制	TryAiSubjugate	世界	SimCore/Diplomacy.cs:1725	機械	一部だけ働く	錨なし
+S25-58	勢力圏の衝突	ColonizeRivalTension・ProximityTensionRange・RaiseColonizeTension	世界	SimCore/Diplomacy.cs:2125	機械	働く	
+S25-59	統一戦争の AI	TryUnificationWars	世界	SimCore/Diplomacy.cs:828	機械	一部だけ働く	錨なし
+S25-60	戦力の投射	DistanceWarDecay・HomeDefenseBonus・Projection	世界	SimCore/Diplomacy.cs:2783 → SimCore/Diplomacy.cs:2784 → SimCore/Diplomacy.cs:2786	機械	一部だけ働く	打ち切り
+S25-61	投射の起点を港州の鎖へ	Projection	世界	SimCore/Diplomacy.cs:958	機械	休眠	錨なし
+S25-62	陸続きの判定	Same・LandmassOf・IsSeaCrossing	世界	SimCore/Diplomacy.cs:1705	機械	働く	
+S25-63	報復関税	TariffRetaliation・TariffReactionMax・TradePolicyReaction	世界	SimCore/Diplomacy.cs:1610 → SimCore/Government.cs:178 → SimCore/Government.cs:160	機械	未確かめ	打ち切り
+S25-64	通商条約（廃止）		錨の名が木に無い		機械	働かない	錨の名が木に無い(TradeTreatyEnabled)
+S25-65	戦う価値の判定	WorthFighting	世界	SimCore/Diplomacy.cs:1315 → SimCore/Diplomacy.cs:1326	機械	一部だけ働く	
+S25-66	厭戦による開戦の抑止	WarWearyThreshold・WarGateOpen	世界	SimCore/Diplomacy.cs:1314 → SimCore/Diplomacy.cs:1315 → SimCore/Diplomacy.cs:1326	機械	働く	
+S25-67	初期条件（史実のライバルと従属）	SeedRivalries	世界	SimCore/MultiNationSim.cs:107	機械	働く	
+S25-68	独立国との講和相当状態	PostWarTension・RegisterIndependence	世界	SimCore/Diplomacy.cs:445	機械	働く	
+S25-69	会議外交	ConcertReparationRestraint・ConcertRestraintMax・ResolvePeace	世界	SimCore/Diplomacy.cs:2549	機械	働く	
+S25-70	政体の押し付け	ImposeRegimeIdeologyGap・ImposedRegimeLegitimacy	世界	SimCore/Diplomacy.cs:2722	機械	働く	
+S25-71	割譲圏の技術延伸と渡海の摩擦	CessionSeaCrossingWeight・CessionCost	世界	SimCore/Diplomacy.cs:2850 → SimCore/Diplomacy.cs:2859	機械	未確かめ	
+S25-72	屈服の確率化		判定できず		機械	休眠	錨なし
+S25-73	離反の物理判定	StepDependency・AISubmitMilRatio	世界	SimCore/Diplomacy.cs:822	機械	一部だけ働く	
+S25-74	開戦の政治的帰結		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(WarStartPoliticsScale)
+S25-75	外交コア（過不足ベクトルと関係値）		錨の名が木に無い		機械	働かない	錨の名が木に無い(DiploCore)
+S25-76	介入の計器	PeaceOffersMade	世界	SimCore/Diplomacy.cs:256	機械	働く	
+S25-77	同一ペア再戦の計器	_warCount	世界	SimCore/Diplomacy.cs:264	機械	働く	
+S25-78	講和で属国にする受け入れの力の比（(1642) の旗 VassalAcceptByForce は焼き込み済み）	VassalAcceptByForce	世界	SimCore/Diplomacy.cs:2697 → SimCore/Diplomacy.cs:2701	機械	一部だけ働く	
+S25-79	戦時の装備の充足の分母＝平時の必要（旗 EquipFillPeaceNeed は (1690) で焼き込んだ）	MilitaryScalePeace	世界	SimCore/EconomyStep.cs:569 → SimCore/EconomyStep.cs:570 → SimCore/EconomyStep.cs:571	機械	働く	打ち切り
+S25-80	州の解禁の表は持ち主に従う（旗 DiscoveredFollowsOwner は (1664) で焼き込んだ）	Discovered・PriceLevel	世界	SimCore/BilateralMarket.cs:64 → SimCore/BilateralMarket.cs:66	機械	働く	錨なし
+S25-81	戦時の徴募の目標は軍事費の器で押さえる（旗 ConscriptTargetByEnvelope は (1690) で焼き込んだ）	WarSeat	世界	SimCore/Military.cs:174 → SimCore/Military.cs:175 → SimCore/Military.cs:176	機械	働く	
+S25-82	社会移動の物差しは州の平民の平均（旗 FallAnchorCommonerMean・既定 1）	FallAnchorCommonerMean	世界	SimCore/Meritocracy.cs:10 → SimCore/Meritocracy.cs:27 → SimCore/Meritocracy.cs:31	機械	働く	打ち切り
+S23-H001	兵士は人口の一部（働き盛りの男の実数が兵役の母数）	MaxSoldierFraction・SoldierRecruitClassA・SoldierRecruitClassB	世界	SimCore/Military.cs:68 → SimCore/Military.cs:75 → SimCore/Military.cs:76	機械	働く（兵 0 の国×四半期 0/408,146）	打ち切り
+S23-H002	定員＝払える予算÷兵 1 人の費用 と 母数×上限 の小さい方	MilitaryEnvelopeShare・MilitaryUpkeepScale・SoldierPayMult	世界	SimCore/EconomyStep.cs:267 → SimCore/Diplomacy.cs:730 → SimCore/Diplomacy.cs:731	機械	一部だけ働く（予算の側が律速は平時 3.7%・交戦 4.2%）	打ち切り
+S23-H004a	軍事費の段：最上段（戦時）は交戦中かつ総動員中だけ	MilitaryLawStages・MilitaryTotalTarget・WarStageOpen	世界	SimCore/Government.cs:152 → SimCore/Government.cs:155 → SimCore/Government.cs:158	機械	働く（解禁の外の施行の段4 は平時 5/373,913）	
+S23-H004b	軍事費の段：施行の動き（平時の上げ下げ）	MilitaryTotalTarget・LockedSpending	世界	SimCore/Government.cs:151 → SimCore/Government.cs:155 → SimCore/Government.cs:158	機械	一部だけ働く（平時に下げたい続き 2,384 のうち段の下がりで終わるのは 14.5%・63.5% は次の戦争で終わる）	
+S23-H005	軍事費の吸い込み（給与→装備→質→使わない）	MilitaryCadrePayRatio・MilitaryEnvelopeShare	世界	SimCore/Simulation.cs:1792 → SimCore/Simulation.cs:1793 → SimCore/Simulation.cs:1794	機械	働く（質の段の充足 平時の中央 1.00・交戦 0.018）	打ち切り
+S23-H006	安全保障の不安→AI の軍事費の段（段1〜3 を割合で内分）	SecurityThreat・MultiNationSim・StepSecurityThreat	世界	SimCore/SelfPlay.cs:374 → SimCore/SelfPlay.cs:375 → SimCore/SelfPlay.cs:376	機械	働く（割合の区間ごとの目標の平均 1.09→1.89→2.00→2.30→2.98）	打ち切り
+S23-H007	陸軍の不安→徴兵法の目標（線 0.5 で上限へ）	MultiNationSim・StepSecurityThreat・Borders	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働く（両側が出る）・入力の偏り＝平時の 73.6% が線の上	
+S23-H008	戦争中は軍を解散できない（施行×0.8 の段より下げられない）	WartimeUpkeepFloor	世界	SimCore/Government.cs:313	機械	未確かめ（門の拒否の数が生に無い・機会は交戦の 20.5%）	
+S23-H009	戦時の徴兵（選抜以上の国だけ・総動員でも志願制は引かない）	ConscriptionFraction	世界	SimCore/Military.cs:146 → SimCore/Military.cs:154	機械	働く（交戦の兵÷人口の中央 志願 0.68%・選抜 1.24%・皆兵 3.33%）	
+S23-H010	徴兵率は戦争の規模で変わる（厭戦・戦線の数・敵の陸軍の比の 3 項）	ConscriptionEnemyRatioWeight・ConscriptionExhaustionWeight・ConscriptionFloorFraction・ConscriptionFrontStep	画面	App/ViewModels/GameViewModel.Politics.cs:715	機械	未確かめ（画面だけが読む＝徴兵の 4 係数は本体の読み手 0・本体は Military.cs の平らな割合だけを読む・(	
+S23-H011	総動員（選抜以上の徴兵を 0.22 まで深める）	MobilizationConscriptFrac	世界	SimCore/Diplomacy.cs:2201 → SimCore/Diplomacy.cs:2203 → SimCore/Diplomacy.cs:1314	機械	働く（交戦の兵÷人口 皆兵 3.33→4.04%・選抜 1.24→1.70%・志願 0.68→0.47%）	打ち切り
+S23-H012	AI の総動員（規模 1.2 倍以上か敗色 0.5 超で入り・1/1.2 未満かつ敗色 0 で出る）	MobilizeLosingScore・MobilizeOutmatchRatio	世界	SimCore/SelfPlay.cs:634 → SimCore/Government.cs:194 → SimCore/Government.cs:153	機械	働く（規則と生が 100% 一致・交戦中の入り 1,998・出 738）	
+S23-H013	国民意識が動員の深さを決める（熟練で罰を軽くする・床 0.05）		判定できず		機械	未確かめ（国民意識と熟練の列が生に無い）	錨なし
+S23-H015	徴兵法の 3 段（(1676) 後は皆兵と選抜の差は引く年齢の端だけ・旧は皆兵が選抜の 2.5 倍）	ConscriptionLowerMargin・ConscriptionRaiseShare・UniversalConscriptionFactor	世界	SimCore/SelfPlay.cs:390 → SimCore/SelfPlay.cs:391	機械	働く（平時の上げ 494・下げ 859・交戦の上げ 1,187）・皆兵が国×四半期の 74.4%	
+S23-H016	国民皆兵の門（農奴解放が全面でない間は皆兵へ登れない）	UniversalConscriptionOpen・SeigneurialDegree	世界	SimCore/Government.cs:327	機械	一部だけ働く（門が効く機会の 7.5%・閉じた行で皆兵 0）	
+S23-H017	開幕の徴兵法（1783 の史実のデータ）	NationConfig・Simulation	世界	SimCore/MultiNationSim.cs:58	機械	一部だけ働く（データの法が 8 四半期後も残るのは志願 10/29・選抜 21/32〈種 1〉）	
+S23-H018	戦時に上げた徴兵法は戦後に戻る	Step・ConscriptionPreWar	世界	SimCore/Landmask.cs:37 → SimCore/Landmask.cs:38	機械	働く（戦争の終わり 4,618 のうち法の下がり 809＝17.5%）	
+S23-H019	徴兵の遺恨（戦時の強制の徴募で取られた家の闘争度）	ConscriptGrievanceRate	世界	SimCore/Military.cs:274	機械	未確かめ（足した闘争度の列が無い・量は闘争度の中央の約 2%〈推〉）	
+S23-H020	植民地の平時の徴募にも遺恨（器）		判定できず		機械	働かない（休眠・PeacetimeConscriptGrievance 0）	錨なし
+S23-H021	徴兵が村を変える（男 20〜39／皆兵 49 だけが抜ける）	Military	世界	SimCore/ArmyShape.cs:168	機械	未確かめ（州の年齢の層の変化を読んでいない）	
+S23-H022	陸海の熟練度（払った訓練で育ち・新兵で薄まる・戦争で育つ）	SkillCombatMax・SkillDecayPerQuarter・SkillGainRate・SkillUpkeepThreshold	世界	SimCore/Military.cs:28 → SimCore/Diplomacy.cs:762 → SimCore/Diplomacy.cs:33	機械	未確かめ（熟練の値の列が無い・育つ側の入力は 79.8% の行）	打ち切り
+S23-H023	即応度＝兵の補給の充足×装備の充足	Military・SoldierWelfare	世界	SimCore/ArmyShape.cs:168	機械	働く（平時の中央 0.671・交戦 0.220）	
+S23-H024	軍需の調達と装備の充足（戦時の倍率）	MilitaryGoods・MilitaryRates・WarArmsDemandPerContact	世界	SimCore/EconomyStep.cs:263 → SimCore/EconomyStep.cs:264 → SimCore/EconomyStep.cs:266	機械	働く（装備の充足 平時の中央 0.789・交戦 0.301）・文書が古い（戦時の倍率は接触の割合から＝旗 Militar	錨なし
+S23-H025	装備の 4 段（基本→上位→第 3 段→空軍・前の段の残りだけが次へ）	MilitaryAirGoods・MilitaryAirRates・MilitaryQualityBonus・MilitaryQualityGoods	世界	SimCore/EconomyStep.cs:285	機械	未確かめ（段ごとの充足の列が無い）	
+S23-H026	耐久装備は在庫（上位の段）	ArmsWarWearScale	世界	SimCore/EconomyStep.cs:542 → SimCore/EconomyStep.cs:543 → SimCore/EconomyStep.cs:545	機械	未確かめ（上位の段の在庫の列が無い）・文書が古い（ArmsStockEnabled は (843) で焼き込み）	打ち切り
+S23-H027	基本装備も在庫	MilitaryWearRatesPerMonth	世界	SimCore/EconomyStep.cs:537	機械	働く（首都の小銃の在庫＞0 76.3%・火砲 92.6%）・文書が古い（BaseArmsStockEnabled は (	
+S23-H028	開幕の工廠備蓄	InitialArsenalMonths	世界	SimCore/Simulation.cs:540	機械	文書が古い（今は人口の側の定員の 60 か月分＝(239)）	
+S23-H029	未発見の装備を必要量に入れない（解禁度×原単位）	GoodGate	世界	SimCore/Colonial.cs:31 → SimCore/Colonial.cs:32 → SimCore/Colonial.cs:33	機械	未確かめ（財ごとの解禁度×必要量の列が無い）	打ち切り
+S23-H030	前期の軍需レシピ（マスケット・鋳鉄砲）と退場	MusketProductivity	世界	SimCore/Simulation.cs:949 → SimCore/Catalog.cs:4 → SimCore/Catalog.cs:74	機械	働く（小銃の前期の取り分 1860 年より前 0.913→後 0.224）	
+S23-H032	軍需財だけ価格関門を緩める器	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	消した（(1132) c110sm K1 と同じ）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S23-H034	輜重と航空機の燃料（原油を焚く）	AirFuelRate・MotorFuelRate	世界	SimCore/EconomyStep.cs:1118	機械	未確かめ（燃料の充足の列が無い）	
+S23-H035	戦力ゲージの合成（兵÷換算×即応×(1＋上位＋第3段)×結束×練度）	SoldiersPerMilitary・UnityMilitaryQuality	世界	SimCore/ArmyShape.cs:85 → SimCore/ArmyShape.cs:159 → SimCore/ArmyShape.cs:160	機械	働く（式は全ての国で立つ）・質の 2 因子の幅は小さい（qualityIndex p10 1.028・p90 1.143	
+S23-H036	技術による質の差（低技術の床）	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	文書が古い（技術の質は 1.0 の定数・TechMilLowFloor・TechMilFullLevel は (843)	
+S23-H037	制度疲労で軍改革が失敗する	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	文書が古い（制度疲労は (373) で物理削除）	
+S23-H038	軍の練度（識字×組織×勤務年数）	ArmyShape・PoliticalQuantities	世界	SimCore/ArmyShape.cs:3	機械	働く（量は小さい＝質の積の p10〜p90 が 1.03〜1.14）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S23-H039	陸と海の分割は払った金の比（比は陸と海の必要量から）	Diplomacy・World・Simulation	世界	SimCore/ArmyShape.cs:5	機械	働く（海の金の割合の中央 0.115＝理想の形の割合と同じ分布）	
+S23-H041	海軍は艦ありき（艦の強さ×燃料×乗員の充足×海の熟練）	AbstractNavalShare・FleetGoodIds・MilitaryQualityBonus・MilitaryTier3Bonus	世界	SimCore/Diplomacy.cs:721 → SimCore/ArmyShape.cs:173 → SimCore/ArmyShape.cs:59	機械	働く（艦の在庫＞0 81.1%）・乗員の律速は未確かめ	打ち切り
+S23-H042	港のない国は軍艦を買わない	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	文書が古い（NavalProcurementNeedsPort は (812) で焼き込み）・働きは未確かめ	
+S23-H043	艦隊の摩耗（展開海盆の敵の支配で艦が沈む）	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	働く（四半期に艦が 5% 超減る行 交戦 23.4%・平時 13.6%）	
+S23-H044	空軍と制空権（押し合い・戦死・空襲の厭戦・化学兵器の泥沼）	AirCasualtyWeight・AirControlPushWeight・ChemExhaustionWeight・WarExhaustionAirRaid	世界	SimCore/Diplomacy.cs:2453 → SimCore/Diplomacy.cs:2454 → SimCore/Diplomacy.cs:2455	機械	未確かめ（空軍の充足と制空の列が無い）	打ち切り
+S23-X01	駐屯州調達（即応の装備の充足を兵の居る州の加重へ・器）		判定できず		機械	消した（(1132) c110sm K2・作者「しばらくの間、全て推奨で」で推奨を採った・作者の確認待ち・Region.	錨なし
+S23-X02	海軍の運用燃料（艦隊が石炭・重油を焚く・器）	NavalFuelPerGauge・NavalFuelStep	世界	SimCore/Diplomacy.cs:735	機械	働かない（休眠・NavalFuelPerGauge 0）	
+S18-01	得票の算出	ComputeVotes・SeatVoice	世界	SimCore/Parliament.cs:39	機械	働く（票が与党と議席に届くのは選挙政体の行 63.8〜66.1%）	
+S18-02	参政権のゲート	FranchiseVoice・ages・lay・b・ov・a21・f21・fem・門@InterestGroups.cs:84	世界	SimCore/Fiscal.cs:437 → SimCore/Fiscal.cs:439 → SimCore/Fiscal.cs:441	機械	一部だけ働く（男女普選の段 3 の行 0／4 腕）	打ち切り
+S18-03	選挙（4 年周期）	ElectionIntervalQuarters	世界	SimCore/Parliament.cs:56	機械	働く（間隔 16 の選挙 99.1〜99.7%）	
+S18-04	第一党が組閣・選挙で政権交代	Winner・EducationLaw・Suffrage・WorkHours・LaborUnion	世界	SimCore/Diplomacy.cs:3368 → SimCore/Diplomacy.cs:3376	機械	一部だけ働く（通常の選挙で与党の族が替わる 0〜0.77%＝腕あたり 0〜12 回）	
+S18-05	不信任と繰り上げ選挙	EarlyElectionMinQuarters・NoConfidenceThreshold	世界	SimCore/Parliament.cs:53 → SimCore/Parliament.cs:56	機械	一部だけ働く（発火は移行の後の古い与党の片づけだけ・任期中の繰り上げ 0）	
+S18-06	議会の解散	Dissolve・呼び出し@GameViewModel.Popups.cs:89	世界	App/ViewModels/GameViewModel.Popups.cs:89	機械	未確かめ（AI 側の呼び手 0・プレイヤーの動詞は AI だけの生では測れない）	画面の操作の口から呼ぶ
+S18-07	総選挙の公示と加担	BuildElectionEvent・DecideElection	世界	SimCore/Parliament.cs:58 → SimCore/Parliament.cs:55	機械	未確かめ（公示は定期の選挙ごと＝届く・加担の額と効きは列が無い）	
+S18-08	買収しやすさの富加重	ElectionBribePovertyWeight	世界	SimCore/World.cs:439 → SimCore/World.cs:440	機械	休眠（係数 0）	
+S18-09	マニフェスト	StepManifesto・ManifestoCredit	世界	SimCore/Parliament.cs:32	機械	未確かめ（達成の件数と ManifestoCredit の列が無い）	
+S18-10	議席の凍結（レームダック）	SnapshotSeats	世界	SimCore/Parliament.cs:44	機械	働く（選挙政体で議席が動くのは選挙の四半期だけ）	
+S18-11	開院時の議席	seatsEmpty・Winner	世界	SimCore/Parliament.cs:41	機械	働く（(1122) 合流の M：四半期 0 の選挙政体の行で席が有る 80/80〔S11 80/80〕・移行の次の四半期	
+S18-12	選挙制度の歪み	ElectoralDistortion	世界	SimCore/Parliament.cs:167	機械	働く（第一党の上乗せ 中央 0.067・p90 0.081〜0.082）	
+S18-13	3 党の綱領（法軸だけ）（廃止）		錨の名が木に無い		機械	廃止（定義と呼び手 0 を確かめた）	錨は履歴の文書（消えた）
+S18-14	少数与党は綱領を通せない（廃止）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	廃止（定義と呼び手 0）	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S18-15	連立相手への歩み寄り（廃止）		錨の名が木に無い		機械	廃止（定義と呼び手 0）	錨は履歴の文書（消えた）
+S18-16	非選挙政体は綱領を持たない（廃止）		判定できず		機械	廃止（定義と呼び手 0）	錨なし
+S18-17	動的な政党の結党と解党	SyncDynamicParties・Qualifies・GoverningPartyOf	世界	SimCore/Parliament.cs:31	機械	働かない（力学の読み手 0）	
+S18-18	政党は「族」と「出自」の 2 つを持つ	PoliticalParty・FactionSnapshot	世界	SimCore/Parliament.cs:3	機械	文書が古い（出自 Bloc は 2026-09-26 に削除）	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S18-19	利益集団 3 ブロックの力	Blocs・closedMul	世界	SimCore/PolicyPreferences.cs:150 → SimCore/PolicyPreferences.cs:151 → SimCore/PolicyPreferences.cs:165	機械	働く（制度疲労の乗数は文書が古い）	打ち切り
+S18-20	土地は旧支配層の政治力	LandedPowerCapitalization	世界	SimCore/InterestGroups.cs:40	機械	一部だけ働く（(932) の判定を継ぐ・この線は数え直していない）	
+S18-21	政策の好みは経済から出る	Pref	世界	SimCore/FactionSnapshot.cs:127 → SimCore/FactionSnapshot.cs:128 → SimCore/FactionSnapshot.cs:130	機械	一部だけ働く（41 の case のうち札だけ 14・札＋闘争度 5）	打ち切り
+S18-22	議席が法を動かす重み	ParliamentNet・PartySeats	世界	SimCore/PolicyPreferences.cs:474 → SimCore/PolicyPreferences.cs:478 → SimCore/Government.cs:257	機械	働く（軍事費の合計の一歩で議会の項が 0 でない 98.99〜99.21%）	打ち切り
+S18-23	議会の二重票の是正	ParliamentStreetSupersede	世界	SimCore/PolicyPreferences.cs:446	機械	働く（選挙政体の行 63.8〜66.1% で街頭×0.5）	
+S18-24	参政権の梯子と革命の脅威	SuffrageConcession	世界	SimCore/PolicyPreferences.cs:122	機械	一部だけ働く（緩みは中央で −1 のうち 0.046〜0.049）	
+S18-25	労働闘争による資本の譲歩	LaborMilitancyConcession	世界	SimCore/PolicyPreferences.cs:309 → SimCore/PolicyPreferences.cs:310 → SimCore/FactionSnapshot.cs:127	機械	一部だけ働く（届く行 0.32〜0.36%）	打ち切り
+S18-26	国家の歳入要求（第 4 の主体）	TariffStateRevenueWeight	世界	SimCore/PolicyPreferences.cs:295 → SimCore/PolicyPreferences.cs:304 → SimCore/FactionSnapshot.cs:127	機械	働く（門なし・基礎 0.5）	打ち切り
+S18-27	年金の高齢受益者	PensionOldWeight	世界	SimCore/PolicyPreferences.cs:283 → SimCore/FactionSnapshot.cs:127 → SimCore/FactionSnapshot.cs:128	機械	働く（門なし）	打ち切り
+S18-28	州の関税利害と輸出利害	TariffInterestPrefWeight・TariffExportOppositionWeight・RentProtectionWeightCoef	世界	SimCore/PolicyPreferences.cs:289	機械	働く（係数>0・近代の行）	
+S18-29	統帥権（軍＝第 4 の勢力）	ArmyPower	世界	SimCore/CrownParliament.cs:59 → SimCore/CrownParliament.cs:12	機械	働く（軍事費の一歩で ／軍の項／÷Σ／項／ 中央 0.098〜0.099）	
+S18-30	小営業（第 4 の束）	InterestGroups・PolicyPreferences	世界	SimCore/Fiscal.cs:423	機械	文書が古い（(271) で削除）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S18-31	与党と議席の食い違い（観戦 (c)）	QuartersSinceElection・RulingParty・SnapshotSeats	世界	SimCore/Parliament.cs:47	機械	働く（(1103) で c105gp〔旗 NonElectiveSeatsEmpty の既定 1〕を採った＝選挙政体で議	
+S14-H001	政治意識	ConsciousnessSpeed・NewsConsciousnessFloor・UrbanConsciousnessBoost	世界	SimCore/Politics.cs:157 → SimCore/Factions.cs:133 → SimCore/Factions.cs:135	機械	働く（列なし＝ソースだけ）	打ち切り
+S14-H002	便乗（バンドワゴン）	BandwagonSensitivity・BandwagonWeight	世界	SimCore/Politics.cs:138 → SimCore/Politics.cs:152 → SimCore/Politics.cs:156	機械	働く（勢いの飽和 27.6%）	打ち切り
+S14-H003	闘争度の成分	MilitancySpeed	世界	SimCore/Politics.cs:177 → SimCore/Crime.cs:23 → SimCore/Crime.cs:25	機械	働く（文書が古い）	打ち切り・錨なし
+S14-H004	不満度（導出量）	Discontent・LivingWant・EffectiveVoice	世界	SimCore/FactionSnapshot.cs:67	機械	働く（文書が古い）	
+S14-H005	参加の述語を不満度で	Participation	世界	SimCore/EconomyStep.cs:1163 → SimCore/EconomyStep.cs:1164	機械	働く（旗は (1282) で焼き込み・機能は残る〔(1287) 合流が反証役 v の指摘で直した〕）＋コミット a8b6	
+S14-H006	法の隔たりを動かせる法で	FactionSnapshot・PolicyPreferences	世界	SimCore/EconomyStep.cs:1163 → SimCore/EconomyStep.cs:1164	機械	休眠（一重）	錨なし＝名で引いた・錨の形が読めない・錨なし→根拠の欄の名で引いた
+S14-H007	生活の不満は失望から	LivingRefSpeed・LivingWant	世界	SimCore/Politics.cs:178	機械	働く	
+S14-H008	政治的な疎外（4 軸）	AxisDistance・PoliticalTerm	世界	SimCore/Politics.cs:163 → SimCore/Politics.cs:175 → SimCore/Politics.cs:176	機械	働く	打ち切り
+S14-H009	3 層分割	呼び出し@Politics.cs:110	世界	SimCore/Politics.cs:110	機械	働く（列なし＝近似）	門の行＝先を追わず・錨なし
+S14-H010	闘争度による手段の上書き		判定できず		機械	廃止を確かめた（文書が古い）	錨なし
+S14-H011	3 層の振る舞い分け		判定できず		機械	廃止を確かめた（文書が古い）	錨なし
+S14-H012	秘密投票と紙の参政権	OpenBallotReality・PaperFranchiseReality	世界	SimCore/Politics.cs:85	機械	働く（3 つの枝が全て出る）	
+S14-H013	失業の怒りと失業保険		錨の名が木に無い		機械	廃止を確かめた	錨は履歴の文書（消えた）
+S14-H014	格差の不満（ジニ）	GiniIndex	世界	App/ViewModels/GameViewModel.Header.cs:268	機械	廃止を確かめた（ジニは表示）	画面の操作の口から呼ぶ・一部の錨が消えた・錨は履歴の文書（消えた）
+S14-H015	民族の不満（一本鎖）	MinorityMilitancy	世界	SimCore/Politics.cs:68	機械	働く	
+S14-H016	飢えの絶対項	FamineDrive	世界	SimCore/Politics.cs:168 → SimCore/Politics.cs:175 → SimCore/Politics.cs:176	機械	廃止を確かめた（後継は一部だけ）	打ち切り・一部の錨が消えた・錨は履歴の文書（消えた）
+S14-H017	11 の思想が経済から	UpdateShares・BaseWeights	世界	SimCore/Parliament.cs:37	機械	一部だけ働く	
+S14-H018	貴族の思想は所得構成から	NoblePrivilegeWeight	無し		機械	働く（ソースだけ）	
+S14-H019	王党派	royalSupply	世界	SimCore/Ideology.cs:67 → SimCore/Ideology.cs:69	機械	一部だけ働く（量が小さい）	
+S14-H020	反動を地位の喪失から	ReactionFromLoss	世界	SimCore/Ideology.cs:24 → SimCore/Ideology.cs:41 → SimCore/Ideology.cs:58	機械	休眠	
+S14-H021	敗戦・失地・戦勝・外圧→国民主義	nationalismSurge	世界	SimCore/Ideology.cs:57 → SimCore/Ideology.cs:58	機械	働く（敗戦・失地・戦勝の 3 つ。外圧の項は (1743) で消した＝多国は助走の中で政治が止まり最初の四半期の末に 0	錨なし
+S14-H022	国民意識からの底上げ		判定できず		機械	廃止を確かめた（文書が古い）	錨なし
+S14-H023	恐慌が両極化させる		判定できず		機械	廃止を確かめた（文書が古い）	錨なし
+S14-H024	飢えの記憶	FamineMemoryKeepPerQuarter・FamineRepublicanism	世界	SimCore/Politics.cs:274 → SimCore/Ideology.cs:20 → SimCore/Ideology.cs:61	機械	未確かめ（列なし）	打ち切り
+S14-H025	後の思想の解禁（発見の 2 値）	EraGates	世界	SimCore/Ideology.cs:14 → SimCore/Ideology.cs:15 → SimCore/Ideology.cs:63	機械	働く	打ち切り
+S14-H026	思想の到達	DiscoveryContactHalf	世界	SimCore/Discovery.cs:563 → SimCore/Discovery.cs:609 → SimCore/Diplomacy.cs:1437	機械	一部だけ働く（量が小さい）	打ち切り
+S14-H027	ファシズムの結晶	FascismGate・FascismCrisis	世界	SimCore/Ideology.cs:64 → SimCore/Ideology.cs:69	機械	一部だけ働く	
+S14-H028	公約が果たされると思想が伸びる	ManifestoCredit	世界	SimCore/Ideology.cs:58	機械	未確かめ（列なし）	
+S14-H029	政体と思想の親和（4 軸）	AffinityOf	世界	SimCore/Ideology.cs:264 → SimCore/Ideology.cs:265 → SimCore/CrownParliament.cs:44	機械	一部だけ働く（S15-23）	
+S14-H030	思想の集計と発言権	IdeologyVoiceFloor	世界	SimCore/Ideology.cs:235 → SimCore/Ideology.cs:236 → SimCore/Ideology.cs:237	機械	働く（ソースだけ）	
+S14-H031	現政体の座標は参政権へずれる	DriftedPolityCoord	世界	SimCore/CrownParliament.cs:45 → SimCore/CrownParliament.cs:46 → SimCore/CrownParliament.cs:49	機械	働く（量は小さい）	
+S14-H032	利益集団 3 ブロックの力	Blocs	世界	SimCore/PolicyPreferences.cs:150 → SimCore/PolicyPreferences.cs:151 → SimCore/PolicyPreferences.cs:165	機械	働く（S18-19）	打ち切り
+S14-H033	第 4 の束〈小営業〉	InterestGroups	世界	SimCore/Fiscal.cs:423	機械	廃止を確かめた（文書が古い）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S14-H034	改革派と急進派の動員力	MeasureMobilization	世界	SimCore/Diplomacy.cs:1510	機械	働く（外圧の追い風は (1743) で消した＝多国では開幕の 0.3 も読まれていなかった）	錨なし
+S14-H035	組合の政治動員	UnionMobilization	世界	SimCore/Politics.cs:296 → SimCore/Politics.cs:303	機械	一部だけ働く	
+S14-H036	窮乏のチャネル	RiotMilitancyThreshold	世界	SimCore/PolicyPreferences.cs:309 → SimCore/PolicyPreferences.cs:310 → SimCore/FactionSnapshot.cs:127	機械	働く（近似）	打ち切り
+S14-H037	経済危機の物差し（大衆の平均満足）	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	働く	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S14-38	外圧の鎖（新しい行）	NationConfig・MultiNationSim	世界	SimCore/MultiNationSim.cs:58	機械	消した（(1743)・作者 12-09・台帳 A019・A024。多国は助走の中で政治が止まり最初の四半期の末に 0 が	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S08-H001	実距離（陸→港→海→港→陸）	LandSeaCostRatio・PairKmCore	世界	SimCore/BilateralMarket.cs:460 → SimCore/BilateralMarket.cs:496 → SimCore/BilateralMarket.cs:539	機械	働く	
+S08-H002	陸路の直行	LandRouteEnabled・LandMatrix	世界	SimCore/BilateralMarket.cs:431 → SimCore/BilateralMarket.cs:433 → SimCore/BilateralMarket.cs:439	機械	働く	打ち切り
+S08-H003	地形の輸送コスト	TerrainHorseCost・TerrainRailCost・TerrainWaterMajorCost・TerrainWaterMinorCost	世界	SimCore/ArmyShape.cs:134 → SimCore/ArmyShape.cs:151 → SimCore/ArmyShape.cs:153	機械	働く（両端の州だけ）	打ち切り
+S08-H004	鉄道時代の陸運低下	RailCostFraction・RailPhi	世界	SimCore/BilateralMarket.cs:446 → SimCore/BilateralMarket.cs:452 → SimCore/BilateralMarket.cs:458	機械	働く（2 値）・文書が古い	打ち切り
+S08-H005	海路（海のグラフの最短路）	SeaDistanceKmFromNodes	世界	SimCore/BilateralMarket.cs:88 → SimCore/BilateralMarket.cs:89 → SimCore/BilateralMarket.cs:92	機械	働く（静的）	
+S08-H006	海に出る口（接ぎ木）	SeaStitchLeadBudgetMult・LeadBudgetMult	世界	SimCore/SeaGraph.cs:222 → SimCore/BilateralMarket.cs:439 → SimCore/BilateralMarket.cs:440	機械	働く（静的）	打ち切り
+S08-H007	陸のグラフ（州・植民地・バリア・峠）	K・BuildEdges	世界	SimCore/BilateralMarket.cs:549 → SimCore/BilateralMarket.cs:598 → SimCore/BilateralMarket.cs:600	機械	働く（静的）・文書が古い	打ち切り
+S08-H008	陸塊の判定	Landmass	世界	SimCore/Diplomacy.cs:1705	機械	働く（静的）・文書が古い	
+S08-H009	陸のマスクは2枚	Landmask	世界	SimCore/Landmask.cs:6	機械	働く（ソースだけ）	
+S08-H010	水域の回避と沿岸の迂回	CrossesWater	世界	SimCore/PathGraph.cs:125 → SimCore/PathGraph.cs:126 → SimCore/PathGraph.cs:130	機械	働く（ソースだけ）	
+S08-H011	山脈の壁（点でなく線分）	BarrierClearanceKm・WallLinkKm・CrossesWall	世界	SimCore/PathGraph.cs:229	機械	働く（ソースだけ）	
+S08-H012	峠	PassCostMult	世界	SimCore/PathGraph.cs:221 → SimCore/PathGraph.cs:222	機械	未確かめ（列なし）	
+S08-H013	海盆	Basins	世界	SimCore/ArmyShape.cs:47 → SimCore/ArmyShape.cs:48 → SimCore/ArmyShape.cs:64	機械	働く（静的データ）	打ち切り
+S08-H014	輸送の楔（従価）	TransportMargin	世界	SimCore/BilateralMarket.cs:825 → SimCore/BilateralMarket.cs:893 → SimCore/BilateralMarket.cs:1002	機械	働く（ソースだけ）	
+S08-H015	重量による楔（従量）	TransportWeightMarginScale	世界	SimCore/BilateralMarket.cs:686	機械	働く（ソースだけ）	
+S08-H016	運賃革命	InternationalMarket	世界	SimCore/BilateralMarket.cs:5	機械	働かない・文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨なし・錨の名が木に無い(TransportRevolutionOnset)・錨の名が木に無い(TransportRevolutionSpan)・錨なし→根拠の欄の名で引いた
+S08-H017	運賃は海運国が受け取る	FreightRatePer10Mm	世界	SimCore/BilateralMarket.cs:663	機械	働く	
+S08-H018	商人の仲介料	MerchantTradeMargin	世界	SimCore/BilateralMarket.cs:1173 → SimCore/BilateralMarket.cs:1174	機械	働く	
+S08-H019	海上保険	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	消した（(1876) 合流〔(1873) c258dg〕）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S08-H020	通路（海峡と運河）	PassageRow	世界	SimCore/SeaGraph.cs:107 → SimCore/SeaGraph.cs:108	機械	働く（静的）	
+S08-H021	咽喉と扼者	ResolveOwner	世界	SimCore/MultiNationSim.cs:1113 → SimCore/BilateralMarket.cs:363	機械	未確かめ（列なし）	
+S08-H022	運河の建設（スエズ・パナマ）	CanalInvestFrac・RequirementMet	世界	SimCore/MultiNationSim.cs:1130 → SimCore/MultiNationSim.cs:1131	機械	働く	
+S08-H023	運河の通行料と出資配当	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	消した（(1876) 合流〔(1873) c258dg〕）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S08-H024	運河の封鎖	Blocked	世界	SimCore/BilateralMarket.cs:363	機械	未確かめ（列なし）	
+S08-H025	海の出口を握られる	RouteDependenceTensionPerMonth・RouteTension	世界	SimCore/Diplomacy.cs:901	機械	未確かめ（列なし）	
+S08-H026	港湾の建設・減耗・港湾料	PortCongestionTarget・PortDecay・PortBuildCostPerUnit・PortFeeRate	世界	SimCore/MultiNationSim.cs:1155	機械	働く	
+S08-H027	港の取扱高（四半期の累計）	LastPortThroughput	世界	SimCore/BilateralMarket.cs:1240 → SimCore/BilateralMarket.cs:1241	機械	働く	
+S08-H028	凍結港	PortFrozen	世界	SimCore/BilateralMarket.cs:422 → SimCore/BilateralMarket.cs:430 → SimCore/BilateralMarket.cs:433	機械	未確かめ（近似だけ）	打ち切り
+S08-H029	港の配線は領土に追随する	NearestPortName	世界	SimCore/BilateralMarket.cs:399	機械	働く（ソース）	
+S08-H030	内陸州は港が遠い	InlandRailAfterDecay	世界	SimCore/BilateralMarket.cs:427 → SimCore/BilateralMarket.cs:428 → SimCore/BilateralMarket.cs:433	機械	働く（ソース）・文書が古い	打ち切り
+S08-H031	内陸国の通過港と通行料	TransitTollShare	世界	SimCore/BilateralMarket.cs:1233	機械	未確かめ（列なし）	
+S08-H032	輸送容量（鉄道と船）	TransportDecay・TransportCapPerUnit・TransportBuildRate・ShipTier2CapMult	世界	SimCore/Discovery.cs:794 → SimCore/Discovery.cs:809 → SimCore/Discovery.cs:810	機械	一部だけ働く・文書が古い	打ち切り・錨なし
+S08-H033	基礎輸送は陸（道路と川）	PreRailCapacity・TransportTargetPerPop	世界	SimCore/BilateralMarket.cs:388 → SimCore/BilateralMarket.cs:393 → SimCore/BilateralMarket.cs:425	機械	働く（ソースだけ）	打ち切り
+S08-H034	目標容量（州の取引の潜在量）	Target・RailTarget	世界	SimCore/Credit.cs:35 → SimCore/Credit.cs:38 → SimCore/Credit.cs:25	機械	未確かめ（列なし）	打ち切り
+S08-H035	鉄道の技術解禁	RailTransport	世界	SimCore/World.cs:166 → SimCore/Policy.cs:49	機械	働く	
+S08-H036	容量を州へ配る	RegionShare	世界	SimCore/BilateralMarket.cs:392 → SimCore/BilateralMarket.cs:393 → SimCore/BilateralMarket.cs:425	機械	働く	打ち切り
+S08-H037	輸送容量は同時制約	capLeft	世界	SimCore/BilateralMarket.cs:884 → SimCore/BilateralMarket.cs:832	機械	働く	
+S08-H038	植民地補給が海運を食う	ColonyShipOccupyPerDist・OccupiedShipCapacity	世界	SimCore/Colonial.cs:21 → SimCore/Colonial.cs:33 → SimCore/BilateralMarket.cs:389	機械	未確かめ（列なし）	打ち切り
+S08-39	封鎖の危険の書き手（新しい行）	SimCore・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	働かない（書き手 0）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S08-40	運賃の受け手の偏り（新しい行）	shipShare・BuyToward	世界	SimCore/BilateralMarket.cs:1194	機械	一部だけ働く（既知）	
+S08-41	運河の総額が律速にならない（新しい行）	BuildProgress・CanalInvestFrac	世界	SimCore/MultiNationSim.cs:1135 → SimCore/BilateralMarket.cs:380 → SimCore/BilateralMarket.cs:495	機械	一部だけ働く	打ち切り
+S02-H001a	値段の刻み（旬）	PriceOnlyStepDays・門@Simulation.cs:1406	世界	SimCore/Simulation.cs:1390 → SimCore/Simulation.cs:1391	機械	文書が古い	
+S02-H001b	建設と信用の旬次	PriceFlowStepDays・spanStart・門@Simulation.cs:1409	世界	SimCore/Simulation.cs:1387 → SimCore/Simulation.cs:1388	機械	働く	
+S02-H001c	閉じた式と小刻み（財・役務・労働）	hs・Price・門@MarketFlow.cs:147・P・run・p1・still・nRun・nSkip・kRunS・RW・門@MarketFlow.cs:111	世界	SimCore/MarketFlow.cs:180 → SimCore/MarketFlow.cs:182 → SimCore/MarketFlow.cs:188	機械	働く	
+S02-H001d	張り付いた財の打ち切り・眠り・閉じた式	pinned・Price・FlowAsleep・門@MarketFlow.cs:197	世界	SimCore/MarketFlow.cs:197	機械	働く	
+S02-H001e	死んだ財を回さない	live・門@MarketFlow.cs:64	世界	SimCore/MarketFlow.cs:55	機械	働く	
+S02-H002a	在庫の目標	TargetStockBuffer	世界	SimCore/MarketFlow.cs:409 → SimCore/MarketFlow.cs:67 → SimCore/BilateralMarket.cs:25	機械	働く	打ち切り・錨なし
+S02-H002b	値段を動かす力①在庫の過不足	gap・GoodsYAmp	世界	SimCore/MarketFlow.cs:183 → SimCore/MarketFlow.cs:184 → SimCore/MarketFlow.cs:185	機械	働く	打ち切り
+S02-H002c	値段を動かす力②③需給の差と値段への反応	eD・flow・PriceElasticity	世界	SimCore/MarketFlow.cs:264 → SimCore/MarketFlow.cs:265 → SimCore/MarketFlow.cs:183	機械	働く	打ち切り
+S02-H003	備蓄は生産とみなす	supply	世界	SimCore/MarketFlow.cs:80 → SimCore/MarketFlow.cs:81 → SimCore/MarketFlow.cs:97	機械	働く	打ち切り
+S02-H004a	戦時の買いだめ	RivalTensionThreshold・MarketFlow	世界	SimCore/Diplomacy.cs:1664 → SimCore/Diplomacy.cs:1668 → SimCore/Diplomacy.cs:1698	機械	一部だけ働く（国×月の 76.4% 以上で満点に張り付く）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S02-H004b	望む在庫の 2 本の定義が一致する	desiredInv・DesiredInventoryCover	世界	SimCore/EconomyStep.cs:2429 → SimCore/EconomyStep.cs:2430 → SimCore/EconomyStep.cs:2356	機械	一部だけ働く（一致するのは満点でない国×月の 23.6% 以下）	打ち切り・錨なし
+S02-H005	極端な値段ほど強く戻す	AmpOf・lnRef・PriceAmpEdge	世界	SimCore/MarketFlow.cs:248 → SimCore/MarketFlow.cs:183 → SimCore/MarketFlow.cs:184	機械	働く	打ち切り
+S02-H006a	なめらかな上限・下限（財）	p1・SoftT・PriceCeilFactor	世界	SimCore/MarketFlow.cs:215 → SimCore/MarketFlow.cs:217 → SimCore/MarketFlow.cs:61	機械	働く	
+S02-H006b	供給も在庫も無い財の値段＝帯の不動点	pinned・p	世界	SimCore/MarketFlow.cs:197	機械	働く（供給の無い財の値段は帯の不動点に座る）	
+S02-H007a	輸出も値段に映る	demandRaw	世界	SimCore/MarketFlow.cs:172 → SimCore/MarketFlow.cs:197	機械	働く	
+S02-H007b	国家の調達は価格則に 1 回だけ入る	LastDemand・LastSold・BuyUpkeepGood・demandRaw	世界	SimCore/BilateralMarket.cs:25 → SimCore/BilateralMarket.cs:972 → SimCore/BilateralMarket.cs:974	機械	働く（(1357) c143sp 旗 StateProcureAsSold 1＝国家の購入〔buyer null〕は L	打ち切り
+S02-H008a	賃金は下がりにくい（留保賃金）	rwSpeed・want・ReservationWageFallPerDay	世界	SimCore/MarketFlow.cs:101 → SimCore/MarketFlow.cs:102 → SimCore/MarketFlow.cs:103	機械	働く	打ち切り
+S02-H008b	労働の帯の床の撤去と最低賃金法の床	laborClosed・mwFloor・p1	世界	SimCore/MarketFlow.cs:106 → SimCore/MarketFlow.cs:111	機械	文書が古い	
+S02-H009a	組合の賃金交渉（文書は休眠）	MarketFlow	世界	SimCore/Discovery.cs:824 → SimCore/Discovery.cs:647 → SimCore/Discovery.cs:648	機械	文書が古い	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S02-H009b	交渉の取り分（組合の団体交渉）	ubOn・ubo	世界	SimCore/EconomyStep.cs:2011 → SimCore/EconomyStep.cs:2039 → SimCore/EconomyStep.cs:2040	機械	一部だけ働く（国×四半期の 10.2%）	打ち切り・錨なし
+S02-H010	組合法の出力倍率	UnionBargaining	世界	SimCore/EconomyStep.cs:2010 → SimCore/EconomyStep.cs:2039 → SimCore/EconomyStep.cs:2040	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S02-H011a	賃金の天井（工業化すると上がる）	effWageMax・WageClampMax	世界	SimCore/MarketFlow.cs:41 → SimCore/MarketFlow.cs:44 → SimCore/MarketFlow.cs:127	機械	文書が古い	
+S02-H011b	役務の帯（教育・医療・行政・家事奉仕）	p1・lnFloorWage・WageClampMin	世界	SimCore/MarketFlow.cs:159 → SimCore/MarketFlow.cs:161	機械	働く	
+S01-H004a	解禁の門	known・TermMax・GateScore	世界	SimCore/Discovery.cs:563 → SimCore/Discovery.cs:609 → SimCore/Diplomacy.cs:1437	機械	働く	打ち切り
+S01-H004b	技術力（年代が 1780 より後の行）＝世界の時計×自国の産業	tech・ClockStageStock・KnowledgeGainMonths・_knowledgeMonths・DiscoveryClockRefShare	世界	SimCore/Discovery.cs:607 → SimCore/Discovery.cs:609 → SimCore/Diplomacy.cs:1437	機械	未確かめ	打ち切り
+S01-H004c	技術力（1780 年代の行）＝70×技術の押し	s・half	世界	SimCore/Discovery.cs:604 → SimCore/Discovery.cs:607 → SimCore/Discovery.cs:609	機械	一部だけ働く	打ち切り
+S01-H004d	必要性（製法）＝ln(代替する物の値段÷新しいレシピで作る費用)	ReplacedStrength・pg	世界	SimCore/Discovery.cs:591 → SimCore/Discovery.cs:604 → SimCore/Discovery.cs:607	機械	一部だけ働く	打ち切り
+S01-H004e	必要性（新製品）＝換算の比つきの比	ReplacedUnits・v	世界	SimCore/Discovery.cs:730 → SimCore/Discovery.cs:733	機械	一部だけ働く	
+S01-H004f	必要性（新兵器）＝脅威の割合＋損耗	s	世界	SimCore/Discovery.cs:604 → SimCore/Discovery.cs:607 → SimCore/Discovery.cs:609	機械	働く	打ち切り
+S01-H004g	必要性（機関車）＝陸の運賃÷鉄道の輸送の費用	RailCostIndex・capital	世界	SimCore/Discovery.cs:590 → SimCore/Discovery.cs:591 → SimCore/Discovery.cs:604	機械	一部だけ働く（費用が立たない 79.4%）	打ち切り
+S01-H004h	伝わり＝接触（運び手の財の取引の割合＋招いた技師）	trans・ct	世界	SimCore/Discovery.cs:607 → SimCore/Discovery.cs:609 → SimCore/Diplomacy.cs:1437	機械	働く	打ち切り
+S01-H005a	前提の段（After）	門@Discovery.cs:545・DiscoveryAfter	世界	SimCore/Discovery.cs:545	機械	働く	門の行＝先を追わず
+S01-H005b	開幕の既知はデータ	KnownDiscoveries	世界	SimCore/NationConfig.cs:57 → SimCore/Simulation.cs:184	機械	働く	
+S01-H005c	退場（鋳鉄の機関は転炉鋼で退く）	呼び出し@Catalog.cs:454・Gate	世界	SimCore/Catalog.cs:454	機械	文書が古い	門の行＝先を追わず
+S01-H004i	平滑化した値段（四半期に 1 歩・死んだ市場は動かさない）	AdvancePrice・continue	世界	SimCore/MultiNationSim.cs:535 → SimCore/MultiNationSim.cs:536 → SimCore/MultiNationSim.cs:496	機械	働く	打ち切り
+S01-H004j	市場の値段が無い財＝着値か作る費用の安い方	Landed・Of	世界	SimCore/Discovery.cs:757 → SimCore/Discovery.cs:758 → SimCore/Discovery.cs:766	機械	働く	打ち切り
+S01-H004k	損耗の記帳（陸・海・空）	avg・i・view・Loss・DiscoveryLossQ・insOn・ro・eo・ew・terms・all・row・known	世界	SimCore/Discovery.cs:857 → SimCore/Discovery.cs:870 → SimCore/Discovery.cs:872	機械	未確かめ	
+S01-H005d	発見の表の年代＝難易度（Y）	SiteTerms・DiscoveryEngineerHalfPerMonth	世界	SimCore/Discovery.cs:886 → SimCore/Discovery.cs:887	機械	働かない	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(DiscoveryTechPerDecade)・錨なし→根拠の欄の名で引いた
+S01-H005e	表の前提の欠け（魚の缶詰）	呼び出し@Catalog.cs:404	世界	SimCore/Catalog.cs:404	機械	働かない	門の行＝先を追わず
+S01-H006a	制度と思想の技術力＝本国の識字÷0.5	spreadLit・ratio・sNeed・hNeed・slot・xr・res・門@Discovery.cs:552・wSum・wDom・g・wt・sup・dom・push・aRow・engineerOut・aWorldRow・worldOut・SpreadLiteracyRatio	世界	SimCore/Discovery.cs:555 → SimCore/Discovery.cs:563 → SimCore/Discovery.cs:609	機械	一部だけ働く	打ち切り
+S01-H006b	制度と思想の必要性（行ごとの量）	SpreadNeed・FasStrength	世界	SimCore/Discovery.cs:559 → SimCore/Discovery.cs:563 → SimCore/Discovery.cs:609	機械	働く	
+S01-H006c	制度と思想の伝わり＝到達	res	世界	SimCore/Discovery.cs:609 → SimCore/Diplomacy.cs:1437 → SimCore/Diplomacy.cs:1439	機械	働く	
+S01-H006d	制度の効き（株式会社）	JointStockInvestBonus	世界	SimCore/EconomyStep.cs:1004 → SimCore/EconomyStep.cs:1005 → SimCore/EconomyStep.cs:1016	機械	働く	打ち切り
+S01-H006e	特許の効き（革新 ×1.5）	TechEducation・EconomyStep	世界	SimCore/CapitalMarket.cs:69 → SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S01-H007a	産地の見つける力＝人の厚み	thick	世界	SimCore/Discovery.cs:952 → SimCore/Discovery.cs:886 → SimCore/Discovery.cs:887	機械	一部だけ働く	錨なし
+S01-H007b	産地の必要性＝ln(値段÷掘る費用)	s	世界	SimCore/Discovery.cs:952 → SimCore/Discovery.cs:886 → SimCore/Discovery.cs:887	機械	働く	
+S01-H007c	産地を開く（即産・富鉱・鉱脈の補充）	OpenSite・呼び出し@Discovery.cs:964	世界	SimCore/Discovery.cs:888	機械	働く	
+S01-H007d	銀の産地（コムストック）	SilverRushEnabled・呼び出し@Catalog.cs:529	世界	SimCore/Simulation.cs:684 → SimCore/Simulation.cs:706	機械	働かない	
+S01-H008	需要の門＝世界の解禁の和	produced・呼び出し@MultiNationSim.cs:542	世界	SimCore/EconomyStep.cs:1077	機械	働く	
+S01-H009	同じ財の複数の製法が採算で入れ替わる	呼び出し@Simulation.cs:1047・呼び出し@Simulation.cs:1048	世界	SimCore/Simulation.cs:1047	機械	働く	門の行＝先を追わず
+S01-H010	動力の革命（労働力の財の水車・畜力・蒸気・電動）	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost・LaborPopIndex・OwnerPopIndex・RentShare	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	一部だけ働く	
+S01-H011	職人の工房	GoodId・RecipeName	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	働く	
+S01-H012a	坩堝鋼（転炉鋼の前の鋼）	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	働く	
+S01-H012b	錬鉄レール（初期の線路）	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	働かない	
+S01-H013	黄鉄鉱法	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost・SulfurFromPyriteProductivity	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	働く	
+S01-H014	堆肥（肥料の劣った代替）	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost・LaborPopIndex・OwnerPopIndex・RentShare・BuysLabor・CompostProductivity	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	一部だけ働く	
+S01-H015	硝石丘		判定できず		機械	働かない	錨なし
+S01-H016	冷蔵の加工肉	GoodId・RecipeName・ReeferRow	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	一部だけ働く	
+S01-H017	蒸気タービン	GoodId・RecipeName・Productivity・Output・Scale・MarginalCost・LaborPopIndex・OwnerPopIndex・RentShare・BuysLabor・SteamTurbineProductivity	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	一部だけ働く	
+S01-H018	原油は掘削機で掘る	呼び出し@Simulation.cs:888・門@Simulation.cs:889	世界	SimCore/Simulation.cs:888	機械	働く	門の行＝先を追わず
+S01-H019	石油ケロシン（灯油の近代レシピ・石油灯油は消した）	GoodId・RecipeName・呼び出し@Catalog.cs:410	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	働く（石油ケロシンの 1 本）	
+S01-H020	マスケットと鋳鉄砲	GoodId・RecipeName	世界	SimCore/AiRootSupply.cs:30 → SimCore/AiRootSupply.cs:31	機械	文書が古い	
+S01-H001	財カタログ（真実源 goods.json）	Goods・BuiltinGoods	世界	SimCore/Catalog.cs:370 → SimCore/EconomyStep.cs:265 → SimCore/EconomyStep.cs:266	機械	文書が古い	
+S01-H002	買う順＝階層が第 1・同じ階層は安い順・同値は番号	t	世界	SimCore/EconomyStep.cs:1323	機械	働く	
+S01-H003	参照価格の自動計算	RefPrices・ChainRelaxIterations・AdvLaborPerOutput	世界	SimCore/Discovery.cs:460 → SimCore/Discovery.cs:571 → SimCore/Discovery.cs:572	機械	働く	
+S01-H004l	自国の親の産業の技師 A（技術力の C）	ParentEngineers	世界	SimCore/Discovery.cs:578 → SimCore/Discovery.cs:582 → SimCore/Discovery.cs:607	機械	一部だけ働く	打ち切り
+S10-H001a	集団（POP）＝州×階級	Researcher・ResearcherFrac	世界	SimCore/MultiNationSim.cs:1429 → SimCore/MultiNationSim.cs:483 → SimCore/MultiNationSim.cs:485	機械	働く	
+S10-H001b	兵士は自然の出生と死の外・年は取る	門@Simulation.cs:2156	世界	SimCore/Simulation.cs:2156	機械	一部だけ働く（老年の兵士＝1950 年の世界の 60 歳以上の 2.7〜8.4%・国で最大 14.5%）	門の行＝先を追わず
+S10-H002a	扶養力へ向かうロジスティックの純増	PopGrowthRatePerMonth	世界	SimCore/Simulation.cs:2107 → SimCore/Simulation.cs:2134 → SimCore/Simulation.cs:2135	機械	働く	打ち切り
+S10-H002b	扶養力の錨	AnchorPopulation	世界	SimCore/Simulation.cs:2004 → SimCore/Simulation.cs:2071 → SimCore/Simulation.cs:2072	機械	文書が古い	打ち切り
+S10-H002c	回復期は誰も死なない	totalDeaths	世界	SimCore/Simulation.cs:2136 → SimCore/Simulation.cs:2172 → SimCore/Simulation.cs:2173	機械	一部だけ働く（回復期の月 0.47%）	打ち切り
+S10-H002d	扶養力の床（錨の 3 割）		判定できず		機械	働かない（床に届いた行 0／147,597）	錨なし
+S10-H003a	扶養力の乗数の束	HealthcareCapacityBonus・UrbanCapacityPenalty・WorkHoursCapacity	世界	SimCore/Simulation.cs:2086 → SimCore/Simulation.cs:2089	機械	働く	
+S10-H003b	扶養力の項の数	capacity	世界	SimCore/Simulation.cs:2089	機械	文書が古い	
+S10-H003c	医者の役務の小さな上乗せ	HealthFillCapacityBonus	世界	SimCore/Simulation.cs:2086 → SimCore/Simulation.cs:2089	機械	働く	
+S10-H003d	労働時間が扶養力の両側に効く	OverworkHealthSlope・OverworkMortalityWeight	世界	SimCore/Simulation.cs:2244	機械	働く	
+S10-H003e	食料不足が扶養力へ 2 本で効く	FoodCapacityWeight・CapacityFromFoodOutput	世界	SimCore/Simulation.cs:2087	機械	働く	
+S10-H004	医療の値（国家と市場の二本立て）	DoctorHealthcareSubstitute	世界	SimCore/Simulation.cs:2019 → SimCore/Simulation.cs:2086 → SimCore/Simulation.cs:2089	機械	働く	錨なし
+S10-H041	医療の効きには実体が要る	HealthcareRealGate	世界	SimCore/Simulation.cs:2017 → SimCore/Simulation.cs:2086 → SimCore/Simulation.cs:2089	機械	働く（ソースだけ・届く割合は未数）	
+S10-H005	工業化度の人口加重		判定できず		機械	文書が古い	錨なし
+S10-H006	食料の採れ高の錨	CapacityFromFoodOutput・FoodOutputAnchorProduction・LastSubsistenceOutput	世界	SimCore/Simulation.cs:2072 → SimCore/Simulation.cs:2086 → SimCore/Simulation.cs:2089	機械	一部だけ働く（食料の錨が扶養力の基準を決める行 32.4%）	
+S10-H007	輸入で人口を養う	FoodAnchorNetImport・PrevImport	世界	SimCore/Simulation.cs:2063 → SimCore/Simulation.cs:2065 → SimCore/Simulation.cs:2070	機械	未確かめ	
+S10-H008	耕地が養える人数	LandAnchorCapacityWeight・LandHeadroom	世界	SimCore/Simulation.cs:2074	機械	働く	
+S10-H009	土地が余っていると子が増える	LandRoomFertilityWeight・LandRoomFertilityCap	世界	SimCore/Simulation.cs:2082 → SimCore/Simulation.cs:2104 → SimCore/Simulation.cs:2105	機械	働く（文書どおり＝出生率は純増に効かない・直の効き 0）	打ち切り
+S10-H010a	出生率の低下（女子教育と所得）	FertilityLitSlope・MotherLiteracyRatio	世界	SimCore/Simulation.cs:2105 → SimCore/Simulation.cs:2108 → SimCore/World.cs:374	機械	働く（文書どおり＝出生の数と子の割合を動かす・純増への直の効き 0）	
+S10-H010b	女子教育の上乗せ（教育権の段）	WomenEduLitBonus	世界	SimCore/Simulation.cs:2101 → SimCore/Simulation.cs:2105 → SimCore/Simulation.cs:2108	機械	一部だけ働く（教育権以上の段に届いた国×四半期 0.16%・届いても効きはほぼ 0）	
+S10-H011	出生率を均衡人口へ結ぶ（休眠の見出し）		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(FertilityEquilibriumWeight)
+S10-H012	分割相続の出生抑制（休眠の見出し）		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(FertilityLandDivisionSlope)
+S10-H013	所得少子化の因果順序（休眠の見出し）		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(FertilityIncomeSurvivalGate)
+S10-H014a	出産可能のプール（カップル律速）	FertilePoolOf・FertilePool	世界	SimCore/Simulation.cs:1984 → SimCore/Simulation.cs:1985 → SimCore/Simulation.cs:1987	機械	働く	打ち切り
+S10-H014b	国の出生の総数と州の中の配り方は凍結の分母	BirthWeight	世界	SimCore/Simulation.cs:2122 → SimCore/Simulation.cs:2123 → SimCore/Simulation.cs:2131	機械	働く	打ち切り
+S10-H014c	国の出生を州へ配る鍵は今の出産年齢の女の実数	regShare	世界	SimCore/Simulation.cs:2159 → SimCore/Simulation.cs:2166 → SimCore/Simulation.cs:2167	機械	働く	打ち切り
+S10-H015	出生配分の共通の分母（休眠の見出し）		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(FertileAbsoluteBlend)
+S10-H016	飢えの超過死亡（絶対の率）	FamineExcessMortality	世界	SimCore/Simulation.cs:2187 → SimCore/Simulation.cs:2188	機械	働く	
+S10-H017	平常の死は年齢の構成で配る	deathsRaw・AgeMortalityIndex	世界	SimCore/Simulation.cs:2173 → SimCore/Simulation.cs:2176 → SimCore/Simulation.cs:2177	機械	働く	打ち切り
+S10-H018	飢餓の絶対ライン	FamineDeathFillFloor	世界	SimCore/Simulation.cs:2186 → SimCore/Simulation.cs:2187 → SimCore/Simulation.cs:2188	機械	働く	
+S10-H019	主食の充足の平滑（穀倉の備蓄）	FoodFillSmoothing・FoodRatioProductionSmoothed	世界	SimCore/Simulation.cs:2031 → SimCore/Diplomacy.cs:1559	機械	働く	
+S10-H020	局地の飢饉（廃止の見出し）	SmoothRegionalFoodFill	世界	SimCore/Simulation.cs:2209	機械	働かない（消し済み・文書と一致）	
+S10-H021	局地飢饉の絶対水準ゲート（廃止の見出し）		錨の名が木に無い		機械	働かない（消し済み・文書と一致）	錨の名が木に無い(FamineAbsoluteThreshold)
+S10-H022a	年齢の層の器	Layout・Bands11	世界	SimCore/Diplomacy.cs:328 → SimCore/Diplomacy.cs:2472 → SimCore/Diplomacy.cs:2480	機械	文書が古い	打ち切り
+S10-H022b	加齢・出生・平常の死を月初から同時に	StepAges	世界	SimCore/Simulation.cs:2156	機械	働く	
+S10-H023	老年は現役ほど働かない	OldLaborFactor	世界	SimCore/EconomyStep.cs:915	機械	働く	
+S10-H024a	人口の帳簿（出生・死・飢え・戦死・疫病・移転）	PopulationDelta・CumulativeTradeFlow	世界	SimCore/CapitalMarket.cs:31 → SimCore/CapitalMarket.cs:35	機械	働く	
+S10-H024b	分離した州の凍結と再征服の戻し	CumulativeTradeFlow・PopulationDelta	世界	SimCore/CapitalMarket.cs:31 → SimCore/CapitalMarket.cs:35	機械	未確かめ	
+S10-H025a	疫病の内部発生の確率	EpidemicOnsetProbability・SumUrbanPopulation	世界	SimCore/Simulation.cs:1635	機械	文書が古い	
+S10-H025b	疫病の標的と死ぬ人	DrawByUrbanPopulation・IsUrban	世界	SimCore/World.cs:967 → SimCore/World.cs:968	機械	文書が古い	
+S10-H025c	疫病の致死率	SanitationMortalityReduction	世界	SimCore/World.cs:903 → SimCore/World.cs:912 → SimCore/World.cs:916	機械	文書が古い	打ち切り
+S10-H025d	疫病で貯蓄は減らない	KillPops	世界	SimCore/Diplomacy.cs:2247 → SimCore/Diplomacy.cs:2251	機械	働く	
+S10-H026	衛生は流行の発生を止める	EpidemicOnsetSanitationWeight	計器だけ	SimCore/World.cs:881 → SimCore/World.cs:882 → SimCore/World.cs:884	機械	働く	
+S10-H027	疫病死は脆弱層に集中	EpidemicVulnConcentration	世界	SimCore/World.cs:914	機械	働く	
+S10-H028a	疫病の国内の二次の波	EpidemicIntraCountrySpread	世界	SimCore/World.cs:969	機械	働く	
+S10-H028b	疫病の国際の伝播	EpidemicTransmitRange・EpidemicTradeTransmit・EpidemicWarTransmit・EpidemicTransmitChance	世界	SimCore/MultiNationSim.cs:1069 → SimCore/MultiNationSim.cs:1073 → SimCore/MultiNationSim.cs:1075	機械	働く	
+S10-H029	災害はコホートに穴を残す	DisasterAgeMortalityExcess	世界	SimCore/Simulation.cs:2146	機械	働く	
+S10-H030a	女性の労働参加率	FemaleNeedWeight・WomenWageRetention	世界	SimCore/LaborSupply.cs:10	機械	一部だけ働く（賃金の保持が立つ国×四半期 1.96%）	
+S10-H030b	児童労働率と就学	ChildLaborLegal	世界	SimCore/LaborSupply.cs:15 → SimCore/EconomyStep.cs:921	機械	働く	
+S10-H030c	働ける人の数の式	WeightedWork	世界	SimCore/EconomyStep.cs:920 → SimCore/EconomyStep.cs:924 → SimCore/EconomyStep.cs:928	機械	文書が古い	打ち切り・錨なし
+S10-H030d	アヘン依存が成人の労働を削る	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S10-H030e	法の浸透の速さ	WomenRightsFollowSpeed	世界	SimCore/Simulation.cs:1642 → SimCore/Simulation.cs:2088	機械	文書が古い	
+S10-H030f	労働供給の凍結の分母	InitialWork	世界	SimCore/EconomyStep.cs:928 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	働く	打ち切り
+S10-H031a	徴兵の年齢	amount・RecruitMen	世界	SimCore/Military.cs:292	機械	働く	
+S10-H031b	戦時の強制徴兵の遺恨	ConscriptGrievanceRate	世界	SimCore/Military.cs:274	機械	働く	
+S10-H032a	移民はお金を運ぶ	MoveAbroad・MoveMigrants	世界	SimCore/MultiNationSim.cs:1400 → SimCore/MultiNationSim.cs:1402	機械	働く	
+S10-H032b	世界の外から湧く持参金・結晶資産・取り崩し	MoveAbroad・MultiNationSim・EconomyStep	世界	SimCore/MultiNationSim.cs:1400 → SimCore/MultiNationSim.cs:1402	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S10-H033a	住居の需要（都市の家賃）	HousingNeedPerUrban・HousingUrbanThreshold・IsUrban	世界	SimCore/EconomyStep.cs:1396 → SimCore/EconomyStep.cs:1398	機械	一部だけ働く（門が開き住居が足りない州×四半期 21.7%・崖）	
+S10-H033b	住居の不足が移民の引力を削る	HousingMigrationFriction	世界	SimCore/Territory.cs:138 → SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317	機械	働く	打ち切り
+S10-H034	衛生の式	Sanitation	世界	SimCore/EconomyStep.cs:1389 → SimCore/EconomyStep.cs:1390 → SimCore/EconomyStep.cs:1391	機械	文書が古い	打ち切り
+S10-H035a	社会保障で医薬品の需要が増える	MedicalWelfareBoost	世界	SimCore/EconomyStep.cs:1383 → SimCore/EconomyStep.cs:1405 → SimCore/EconomyStep.cs:1410	機械	働く	
+S10-H035b	過密が医者の役務の需要を押し上げる	HealthCrowdingBoost	世界	SimCore/EconomyStep.cs:1391 → SimCore/EconomyStep.cs:1405 → SimCore/EconomyStep.cs:1410	機械	働く	
+S10-H035c	健康保険は医薬品だけを肩代わり	InsuranceCoverageMax	世界	SimCore/Simulation.cs:1735 → SimCore/EconomyStep.cs:599 → SimCore/EconomyStep.cs:602	機械	働く	打ち切り
+S10-H036	年金と高齢化	PensionCostRatePerMonth・WelfareRevenueShare	世界	SimCore/Fiscal.cs:268 → SimCore/Fiscal.cs:269 → SimCore/Fiscal.cs:270	機械	一部だけ働く（1950 年に年金の段が正の国 1〜10／61〜63）	打ち切り
+S10-H037a	自給にも天候が掛かる	StapleHarvestFactor	世界	SimCore/EconomyStep.cs:187 → SimCore/EconomyStep.cs:192 → SimCore/EconomyStep.cs:197	機械	働く	打ち切り
+S10-H037b	戦場の減産は自給に掛からない	WarFarmOutputDamage	世界	SimCore/EconomyStep.cs:898 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	一部だけ働く（市場向けの側だけ）	打ち切り
+S10-H038	囲い込みが自給を削る（休眠の見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(EnclosureRate)・錨なし→根拠の欄の名で引いた
+S10-H039a	新聞は読める者にだけ届く	NewspaperId	世界	SimCore/Catalog.cs:162	機械	働く	
+S10-H039b	ラジオは識字が要らない	RadioFill	世界	SimCore/MultiNationSim.cs:888 → SimCore/MultiNationSim.cs:890 → SimCore/MultiNationSim.cs:927	機械	働く	打ち切り・錨なし
+S10-H040	出生率と死亡率の分離	PopGrowthRatePerMonth・fertility	世界	SimCore/Simulation.cs:2107 → SimCore/Simulation.cs:2134 → SimCore/Simulation.cs:2135	機械	働く	打ち切り
+S10-H042	失業は所得の外側でも怒りを生む（廃止の見出し）		錨の名が木に無い		機械	働かない（消し済み・文書と一致）	錨は履歴の文書（消えた）
+S10-H043	不満の要因内訳	MilVoice	画面	Display/PopTables.cs:151	機械	文書が古い	一部の錨が消えた・錨の名が木に無い(MilLiving)
+S10-H044	飢えは怒りになる（平常からの落ち込み）	FamineDriveGain・FoodRef	世界	SimCore/Politics.cs:72	機械	働く	
+S10-H045	高等教育と研究者（大学）一式	ResearcherFrac	世界	SimCore/Simulation.cs:752 → SimCore/Simulation.cs:753 → SimCore/Simulation.cs:754	機械	働かない（休眠＝係数 0）	打ち切り・錨なし
+S10-H046	高等教育ゲートの多年平均（休眠の見出し）	SimCore・TechEducation	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(EducationGateUsesEma)・錨なし→根拠の欄の名で引いた
+S10-H047	新生児による識字の希釈（休眠の見出し）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(NewbornLiteracyDilution)・錨なし→根拠の欄の名で引いた
+S11-H001a	教育の必要量は学齢の子供の数	GoodNeed・EduPerChild	世界	SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	働く	
+S11-H001b	買えた教育が識字の天井	litFactor・Literacy	世界	SimCore/TechEducation.cs:34 → SimCore/EconomyStep.cs:1435 → SimCore/EconomyStep.cs:1437	機械	働く	
+S11-H001c	識字の伸びの速さは教育法の段の定数	baseSpeed・LiteracyRate	世界	SimCore/TechEducation.cs:25	機械	一部だけ働く	
+S11-H001d	開始前の助走は識字を伸ばさない	baseSpeed・Elite	世界	SimCore/TechEducation.cs:25	機械	働く	
+S11-H002a	宗教学校：聖職者が紙で教える	LaborPopIndex・OwnerPopIndex・Productivity・Inputs・ClergyEduProductivity	世界	SimCore/EconomyStep.cs:71 → SimCore/EconomyStep.cs:74 → SimCore/EconomyStep.cs:118	機械	一部だけ働く（本番 0・開幕の前の助走の 20 四半期だけ）	打ち切り
+S11-H002b	公教育・義務教育：教師が書籍で教える／学校なしは供給 0	LaborPopIndex・OwnerPopIndex・Productivity・Inputs・TeacherEduProductivity	世界	SimCore/EconomyStep.cs:71 → SimCore/EconomyStep.cs:74 → SimCore/EconomyStep.cs:118	機械	一部だけ働く（公教育の枝だけ・学校なしの枝 0）	打ち切り
+S11-H003a	義務教育の国庫の肩代わり（教育費の割合だけ）	unmet・costL・want・take・boughtQty・gr・qty・pay・revenue・StateSpent・CumEducationCost・EducationFill・CompulsoryEduFunding	世界	SimCore/EconomyStep.cs:1562 → SimCore/EconomyStep.cs:1563 → SimCore/EconomyStep.cs:1565	機械	一部だけ働く（義務教育の満額の枝 0・公教育の 2 割の枝だけ）	
+S11-H003b	公教育と宗教学校も教育費の 2 割を国庫	門@Simulation.cs:1750・PublicEduFundingShare	世界	SimCore/Simulation.cs:1750	機械	働く（国庫の割合は必要の 0.2〜5%）	門の行＝先を追わず
+S11-H004	教育費にも国家の支払い率 r	CompulsoryEduFunding・InsuranceCoverage	世界	SimCore/EconomyStep.cs:1549	機械	文書が古い	
+S11-H003c	教育の財源の到達は国家区分に比例	呼び出し@Simulation.cs:1751	世界	SimCore/Simulation.cs:1751	機械	文書が古い	門の行＝先を追わず
+S11-H003d	行政の届きで義務教育の給付を細らせる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S11-H005a	教区学校と公立学校の常設 2 件	EduProducersCoexist・fraction・GoodId・RecipeName・Productivity・Output・MarginalCost・LaborPopIndex・OwnerPopIndex・RentShare・Inputs・門@Simulation.cs:1090・pub・parishOn・publicOn・Scale	世界	SimCore/EconomyStep.cs:875 → SimCore/EconomyStep.cs:947 → SimCore/EconomyStep.cs:72	機械	働かない	打ち切り
+S11-H005b	師範学校の効果（教師の識字×高等教育の充足）		判定できず		機械	働かない	錨なし
+S11-H006	児童労働と識字のトレードオフ	litFactor・ChildLaborRate	世界	SimCore/TechEducation.cs:34 → SimCore/EconomyStep.cs:1435 → SimCore/EconomyStep.cs:1437	機械	働く	
+S11-H007a	法の浸透の速さは国家の届き×行政の充足	enforce・WorkHoursValue・StateReach	世界	SimCore/Simulation.cs:1642 → SimCore/Simulation.cs:2088	機械	働く	
+S11-H007b	緩める向きは即時	WorkHoursValue	世界	SimCore/Simulation.cs:2088	機械	働く	
+S11-H008a	支持層を作った法は戻せない	BlockedByIrreversibility	世界	SimCore/Government.cs:394	機械	一部だけ働く（社会保障だけ）	錨なし
+S11-H008b	児童労働の再合法化は戦時か断裂の窓だけ		判定できず		機械	働かない（M で錠に届く場面 0）	錨なし
+S11-H008c	後退の費用の倍率（不可逆の度合い＜1 の枝）		判定できず		機械	働かない	錨なし
+S11-H009a	識字は世代で薄まる	Literacy・GenerationalMix	世界	SimCore/EconomyStep.cs:1435 → SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	働く	
+S11-H009b	母の識字の比（家庭で伝わる割合）	MotherLiteracyRatio・motherLit・FemaleLitFloor	世界	SimCore/Simulation.cs:2098 → SimCore/Simulation.cs:2105 → SimCore/Simulation.cs:2108	機械	働く	
+S11-H010a	エリートの創発（平均識字×世俗の水路）	Elite・EmergentElite・channel	世界	SimCore/TechEducation.cs:16 → SimCore/TechEducation.cs:17 → SimCore/CapitalMarket.cs:69	機械	一部だけ働く（1783 年の後は水路 1・助走の間は宗教学校で始まる国が 0.1）	打ち切り
+S11-H010b	本国だけのエリート（EliteCore）	EliteCore	無し		機械	働かない（World.EliteCore は書く所 1 つと宣言だけで読み手 0・(1882) c260lu の読み・消	錨の行は動いた＝名で引いた
+S11-H011	吸収能力＝エリート×報道の自由	AbsorptionOf・abs・pabs	世界	SimCore/CapitalMarket.cs:69 → SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71	機械	文書が古い	打ち切り
+S11-H014a	基礎の採用（孤立でも暗黙の世界水準 0.5 まで）	Elite	世界	SimCore/TechEducation.cs:16 → SimCore/TechEducation.cs:17 → SimCore/CapitalMarket.cs:69	機械	未確かめ	打ち切り・錨の注・錨が引けない(TechEducation.cs:double baseTarget)・錨の行は動いた＝名で引いた
+S11-H014b	後追い（先端との差に比例・天井あり）	Toward	世界	SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329 → SimCore/BilateralMarket.cs:331	機械	未確かめ	打ち切り・錨の注・錨が引けない(TechEducation.cs:double adoptionCeil)・錨の行は動いた＝名で引いた
+S11-H014c	天井と速さの連続化（CatchupAbsorptionBlend 1）	TechEducation	世界	SimCore/CapitalMarket.cs:69 → SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S11-H014d	近代化の判定 FrontierCapable（自由＋公教育）	EducationLaw・Public・Compulsory	世界	SimCore/CrownParliament.cs:212	機械	一部だけ働く（1783 年の後は公教育の脚が常に真・WarmupTech の時は宗教学校で始まる国で偽）	錨の注・錨が引けない(TechEducation.cs:private static bool FrontierCa)・錨の行は動いた＝名で引いた
+S11-H014e	自由の代替（高エリートなら検閲下でも革新）	Elite・EliteForFullTech	世界	SimCore/TechEducation.cs:16 → SimCore/TechEducation.cs:17 → SimCore/CapitalMarket.cs:69	機械	一部だけ働く	打ち切り・錨の行は動いた＝名で引いた
+S11-H014f	革新（先端の押し上げ・逓減）	Elite	世界	SimCore/TechEducation.cs:16 → SimCore/TechEducation.cs:17 → SimCore/CapitalMarket.cs:69	機械	未確かめ	打ち切り・一部の錨が消えた・錨の注・錨の行は動いた＝名で引いた・錨の名が木に無い(TechLevel)
+S11-H015	特許制度が革新を 1.5 倍	TechEducation	世界	SimCore/CapitalMarket.cs:69 → SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S11-H014g	技術の安全上限 FrontierCeiling 6	TechEducation	世界	SimCore/CapitalMarket.cs:69 → SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71	機械	未確かめ	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(TechLevel,TechLevel,FrontierCeiling)・錨なし→根拠の欄の名で引いた
+S11-H014h	技術水準の読み手（工場の能力の括弧と投資の梃子）	techProd	世界	SimCore/Simulation.cs:1911	機械	働く	錨なし
+S11-H014i	世界の先端 WorldTechLevel の読み手（時代の係数・運賃革命）	InternationalMarket・MultiNationSim・TechEducation	世界	SimCore/BilateralMarket.cs:5	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S11-H014j	技術の助走 WarmupTech	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S11-H012	吸収能力の経済側（所得）と革新の規模	呼び出し@DormantIdentityTests.cs:392	計器だけ	Tests/DormantIdentityTests.cs:392	機械	文書が古い	門の行＝先を追わず
+S11-H013	専門人材の厚みと接触	呼び出し@DormantIdentityTests.cs:393	計器だけ	Tests/DormantIdentityTests.cs:393	機械	文書が古い	門の行＝先を追わず
+S12-H001	実力主義の度合い M	modernity・m・PolityModernity・MeritGroupWeight	世界	SimCore/Meritocracy.cs:34 → SimCore/Meritocracy.cs:68	機械	未確かめ	
+S12-H002	実力主義を閉鎖度から導く（休眠の器）	呼び出し@DormantIdentityTests.cs:390	計器だけ	Tests/DormantIdentityTests.cs:390	機械	文書が古い	門の行＝先を追わず
+S12-H003a	昇格①の流量（下層→専門職）	attract・flow・PromotionSpeedPerQuarter・PromotionPremium	世界	SimCore/Meritocracy.cs:82	機械	未確かめ	
+S12-H003b	昇格①の世俗の水路（教育法の段）	secular・ReligiousProfessionShare	世界	SimCore/Meritocracy.cs:68	機械	働かない	
+S12-H003c	昇格①の資格（余剰教育か本人の就学）	gate・PromotionGateOwnSchooling	世界	SimCore/Meritocracy.cs:457 → SimCore/Meritocracy.cs:56 → SimCore/Meritocracy.cs:84	機械	未確かめ	打ち切り
+S12-H004	小営業への参入①*（労働者→職人・商人）	門@Meritocracy.cs:90・呼び出し@Meritocracy.cs:91・PettyEntryRatePerQuarter	世界	SimCore/Meritocracy.cs:90	機械	一部だけ働く	門の行＝先を追わず・錨なし
+S12-H005a	手工業の没落①'（所得差・職人→都市労働者）	artisan・artIncome・wrkIncome・attract・f・i・p・u・cls・eff・poolFlow・ArtisanDeclineRatePerQuarter	世界	SimCore/Meritocracy.cs:114	機械	未確かめ	
+S12-H005b	同業組合の移動の遅れ（休眠）	FillJobs・EconomyStep・MonthSettle	世界	SimCore/Meritocracy.cs:296 → SimCore/Meritocracy.cs:298	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S12-H006a	失業プール①''の流入	JobSearchRatePerQuarter・Value・poolFlow	世界	SimCore/Meritocracy.cs:136 → SimCore/Meritocracy.cs:137 → SimCore/Meritocracy.cs:139	機械	未確かめ	錨の行は動いた＝名で引いた
+S12-H006b	プールの着地（低温の按分）	share・f・JobPoolTemperature	世界	SimCore/Meritocracy.cs:362 → SimCore/Meritocracy.cs:371 → SimCore/Meritocracy.cs:373	機械	未確かめ	錨なし
+S12-H006c	強制の転落の残りは 1 段下の最良の職へ全量	to・pass・cid・i・t・remaining	世界	SimCore/Meritocracy.cs:319 → SimCore/Meritocracy.cs:321 → SimCore/Meritocracy.cs:325	機械	未確かめ	
+S12-H006d	都市化の天井の残り枠（プールの経路）		判定できず		機械	文書が古い	錨なし
+S12-H007	職探しの効率は識字で決まる	JobSearchRatePerQuarter・FillJobs・EconomyStep・MonthSettle	世界	SimCore/Meritocracy.cs:136 → SimCore/Meritocracy.cs:137 → SimCore/Meritocracy.cs:139	機械	消した＋コミット 6e4674319（(1276) c131k15：旗 JobSearchLiteracyOff と重み	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S12-H008	慢性失業だけが職を変える	u・門@EconomyStep.cs:2163・UnemploymentEma・JobSearchUsesEma	世界	SimCore/Meritocracy.cs:133	機械	未確かめ	
+S12-H009	役務専任の階級にも失業が立つ	UnemploymentRate	世界	SimCore/EconomyStep.cs:2166 → SimCore/Meritocracy.cs:132 → SimCore/Meritocracy.cs:133	機械	一部だけ働く	錨なし
+S12-H010a	農奴は都市へ出られない	flow・serfFree	世界	SimCore/PopDecision.cs:76	機械	働く	錨なし
+S12-H010b	植民地格の州への入植も同じ梯子	flow	世界	SimCore/PopDecision.cs:76	機械	文書が古い	錨なし
+S12-H011	農奴の栓を失業プールにも（休眠）	serfFreePool・flow・srcInc・remaining・ins・cls・best・bestInc・i・t・inc・SerfGateCoversPool	世界	SimCore/Meritocracy.cs:289 → SimCore/Meritocracy.cs:290	機械	働かない	
+S12-H012	階級の上昇②（下層→聖職者）	clergy・clergyPerCap・attract・clergyOut・poverty・dest・capitalist・門@Meritocracy.cs:148・ClergyAttractThreshold・ClergyJoinRatePerQuarter	世界	SimCore/Meritocracy.cs:145 → SimCore/Meritocracy.cs:146 → SimCore/Meritocracy.cs:148	機械	働かない	
+S12-H013	世俗化の退出②''（聖職者→教師・都市労働者）	clergyOut・poverty・dest・capitalist・seatWorth・riseRate・i・t・ClergyExitRatePerQuarter	世界	SimCore/Meritocracy.cs:155	機械	未確かめ	
+S12-H014a	中流→資本家③（専門職）	呼び出し@Meritocracy.cs:179・CapitalRiseRatePerQuarter	世界	SimCore/Meritocracy.cs:179	機械	未確かめ	門の行＝先を追わず
+S12-H014b	上流→中流の転落④	depth・呼び出し@Meritocracy.cs:230・UpperFallThreshold・UpperFallRatePerQuarter	世界	SimCore/Meritocracy.cs:215	機械	未確かめ	
+S12-H014c	聖職者の下限 0.2%（教会は消えない）	pc・ClergyFloorShare	世界	SimCore/Meritocracy.cs:212	機械	一部だけ働く	
+S12-H014d	破産した資本家は速く落ちる（(1800) で消した）		判定できず		機械	未確かめ	錨なし
+S12-H014e	債務の破滅を没落に算入（休眠）	debtRuined	世界	SimCore/Meritocracy.cs:212	機械	働かない	
+S12-H014f	中流→下層の転落⑤（専門職）	depth5・呼び出し@Meritocracy.cs:230・MiddleFallThreshold・MiddleFallRatePerQuarter	世界	SimCore/Meritocracy.cs:230	機械	未確かめ	
+S12-H014g	職人の転落⑥（資産の門）	depth6・szA0・呼び出し@Meritocracy.cs:260	世界	SimCore/Meritocracy.cs:260	機械	働く	
+S12-H015	転落の物差し（資産・錨・深さ）	FallAnchor・FallDepth・AssetPerCap・FallAnchorReform	世界	SimCore/Meritocracy.cs:209 → SimCore/Meritocracy.cs:212	機械	一部だけ働く	
+S12-H016a	商業・手工業の資本が産業資本になる		判定できず		機械	一部だけ働く	錨なし
+S12-H016b	商人の転落（⑤と同じ形）	depthM・szF0	世界	SimCore/Meritocracy.cs:245	機械	働く	錨なし
+S12-H017	少数派の昇格の摩擦とガラスの天井の時代ブレンド	門@Meritocracy.cs:462・MinorityPromotionPenalty・MinorityPenaltyModernBlend	世界	SimCore/Meritocracy.cs:462	機械	未確かめ	門の行＝先を追わず
+S12-H018	職業の性別	GenderAccess・access	世界	SimCore/Meritocracy.cs:87	機械	未確かめ	
+S12-H019	昇格するのは識字の高い者（頭脳流出）	moveLit・PromotionLiteracySelection	世界	SimCore/Meritocracy.cs:534	機械	未確かめ	
+S12-H020	世代ゲート（休眠・棄却）	呼び出し@DormantIdentityTests.cs:363	計器だけ	Tests/DormantIdentityTests.cs:363	機械	文書が古い	門の行＝先を追わず
+S12-H021	農村識字の直行便（休眠・差し戻し）	呼び出し@DormantIdentityTests.cs:365	計器だけ	Tests/DormantIdentityTests.cs:365	機械	文書が古い	門の行＝先を追わず
+S12-H022	職業訓練と奨学金は存在しない	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S21-01	自動起債の門	BorrowGateOpen・borrowed	世界	SimCore/Fiscal.cs:367	機械	働く	
+S21-02	借りる額＝min(1 件の額, 払えない額, 貸し手のプール)	BorrowTicket・borrowed・BorrowFractionOfGdp	世界	SimCore/Fiscal.cs:369 → SimCore/Fiscal.cs:378 → SimCore/Fiscal.cs:380	機械	働く	
+S21-03	切り下げより先に借りる	borrowed・deficit・devalueRoom	世界	SimCore/Simulation.cs:1851 → SimCore/Simulation.cs:1853 → SimCore/Simulation.cs:1855	機械	働く	打ち切り
+S21-04	国内のプール（資本家の貯蓄×BondAppetite）と締め出し	BondAppetite・domesticMoved・BondHoldings	世界	SimCore/Fiscal.cs:373 → SimCore/Fiscal.cs:377 → SimCore/Fiscal.cs:378	機械	働く	打ち切り
+S21-05	外資のプール（信認に比例・開放度・他国の投資家の貯蓄で切る）	ForeignBondCapacity・ForeignBondInvestorPool	世界	SimCore/Fiscal.cs:374 → SimCore/Fiscal.cs:377 → SimCore/Fiscal.cs:378	機械	一部だけ働く（他国の投資家の貯蓄で切られた月 M 1・プールが縛った月 M 526）	打ち切り
+S21-06	対外国債の相手方（貸し手の引き落とし・利息と元本の配当）	PendingForeignBorrow・ForeignIntPaidThisQuarter	世界	SimCore/MultiNationSim.cs:822 → SimCore/MultiNationSim.cs:838 → SimCore/MultiNationSim.cs:844	機械	未確かめ	打ち切り
+S21-07	借入の上限（利払い÷歳入 0.67）	MaxInterestShareOfRevenue	世界	SimCore/CrownParliament.cs:18 → SimCore/CrownParliament.cs:20 → SimCore/CrownParliament.cs:12	機械	働く（上限に届いた月 M 5.49%）	
+S21-08	緊縮の上限（社会保障の法を上げられない）	AusterityStartDebt・AusterityIntensity	世界	SimCore/Government.cs:120	機械	働く（強度＞0 の国×四半期 11.7%）	
+S21-09	緊縮の下限（人頭税を下げられない）	AusterityStage・AusterityTaxHike	世界	SimCore/Government.cs:308	機械	未確かめ	
+S21-10	国債の満期構造（月 1% の乗り換え）	BondRolloverFracPerMonth・GovAvgCouponPerYear	世界	SimCore/Fiscal.cs:80 → SimCore/Fiscal.cs:81 → SimCore/Fiscal.cs:82	機械	働く	打ち切り
+S21-11	国債の保有台帳（誰がどれだけ持つか）	BondHoldings・BondHolders・BondLedger・SeedBondHoldings	世界	SimCore/Fiscal.cs:155 → SimCore/Fiscal.cs:156	機械	未確かめ	
+S21-12	金建ての対外債務	goldDebtBurden・foreignShare・interest・indirectRevenue・budgetBase・adminClaim・militaryClaim・surplus・LastRevenuePerMonth・LastInterestPerMonth・LastAdminClaimPerMonth・FiscalCapacityPerMonth・broken・parity・Pe	世界	SimCore/Fiscal.cs:89 → SimCore/Fiscal.cs:95 → SimCore/Fiscal.cs:99	機械	未確かめ	打ち切り
+S21-13	レンティア帝国（債権の比で利息と元本を配る）	ForeignBondClaims・ForeignIntPaidThisQuarter	世界	SimCore/CapitalMarket.cs:194 → SimCore/CapitalMarket.cs:195 → SimCore/CapitalMarket.cs:197	機械	未確かめ	
+S21-14	減債（年 1% の床＋線を超えた国庫）	BondRepayFracPerMonth・OpulenceLineOf・repay・shareNow	世界	SimCore/Fiscal.cs:168 → SimCore/Fiscal.cs:169 → SimCore/Fiscal.cs:177	機械	働く	打ち切り
+S21-15	債務÷GDP の物差し（年の名目 1 本）	ToGdpYear	世界	SimCore/CapitalMarket.cs:54 → SimCore/CapitalMarket.cs:59 → SimCore/CapitalMarket.cs:61	機械	未確かめ	打ち切り
+S21-16	国債金利の内生決定	bondInside・FisherDeflationFloor・BondRateDistrustScale・BondRateMaxPerYear	世界	SimCore/Fiscal.cs:221 → SimCore/Fiscal.cs:222 → SimCore/CapitalMarket.cs:56	機械	働く（上限 0.30 に当たった月 M 2・S11 844・N1 258）	打ち切り
+S21-17	議会統制力による信認の割引	BondRateRepresentationDiscount	世界	SimCore/Fiscal.cs:220 → SimCore/Fiscal.cs:221 → SimCore/Fiscal.cs:222	機械	その設計で書き直す	打ち切り
+S21-18	国債の二次流通価格と銀行の評価損	BondPrice	世界	SimCore/Credit.cs:24 → SimCore/Credit.cs:26 → SimCore/Credit.cs:28	機械	未確かめ	打ち切り
+S21-19	通貨切下げ（インフレ税）の余地	devalueRoom・payable・spare	世界	SimCore/Simulation.cs:1863 → SimCore/Simulation.cs:1932	機械	働く（余地のある月の 99.8%）	
+S21-20	切り下げの月の上限（貯蓄の 5%）	DevaluationCapFracPerMonth・DevaluationAllowed	世界	SimCore/Simulation.cs:1868 → SimCore/Simulation.cs:1869 → SimCore/Simulation.cs:1871	機械	働かない	錨なし
+S21-21	不換シニョリッジ	FiatIssueFrac・issue・FiatInflationWeight	世界	SimCore/Simulation.cs:1875 → SimCore/Simulation.cs:1876 → SimCore/Simulation.cs:1878	機械	働く	
+S21-22	通貨改革の発動と焼却	PendingCurrencyReform・burn・RequestCurrencyReform	世界	SimCore/Fiscal.cs:104	機械	働く（不換の台帳が減った四半期 M 15）	
+S21-23	再改革の禁止（120 か月）	CurrencyReformCooldown・CurrencyReformCooldownMonths	世界	SimCore/Fiscal.cs:102	機械	未確かめ	
+S21-24	通貨改革の怒り（焼いた割合を闘争度へ直接足す）	Militancy	世界	SimCore/Crime.cs:23 → SimCore/Crime.cs:25 → SimCore/Crime.cs:26	機械	未確かめ	打ち切り
+S21-25	通貨改革の正統性の代価	CurrencyReformLegitimacyHit	世界	SimCore/Fiscal.cs:130 → SimCore/ArmyShape.cs:177	機械	その設計で書き直す	
+S21-26	破産の線（払えなかった割合の累計）	InsolvencyMonths・DefaultArrearsMonths	世界	SimCore/Fiscal.cs:200	機械	働く（不履行 M 12・S11 12・N1 19・m1191 15）	
+S21-27	破産の代価（国債の消滅・兌換の崩壊・銀行の信頼 0・借入禁止 24 か月）	RepudiateDebt・Confidence・DefaultCooldownMonths	世界	SimCore/Fiscal.cs:202	機械	働く	
+S21-28	破産の正統性の打撃	DefaultLegitimacyHit	世界	SimCore/Fiscal.cs:206 → SimCore/ArmyShape.cs:177	機械	その設計で書き直す	
+S21-29	未払いの利子の元本への繰り入れ	unpaidInt・ForeignDebt・BondHoldings	世界	SimCore/Fiscal.cs:149	機械	働く	
+S21-30	破産が議会を呼ぶ（召集）	SummonParliamentRate・DebtGrip	世界	SimCore/CrownParliament.cs:14	機械	その設計で書き直す	
+S21-31	革命による債務否認	dmass・RepudiateDebt	世界	SimCore/Politics.cs:386	機械	その設計で書き直す	
+S21-32	破産の旗 HadSovereignDefault	HadSovereignDefault・SovereignDefaultCount	世界	SimCore/Fiscal.cs:203 → SimCore/Fiscal.cs:200	機械	働かない	
+S21-33	英の国債の不履行の入口（(1198) の記録：M 3/10・S11 2/10・N1 5/10・★(1328) m1328：M 1/10・S11 4/10・本位の停止の門を不履行の導火線と同じ述語にする線 c138df は 3 回とも採らない〔(1328)＝合わせた木の S11 の種 19 バーミンガムの空洞化 1/10 未満の帰属〕＝旗 ArrearsOnePredicate 0 の器のまま）	underLimit・InsolvencyMonths・DefaultArrearsMonths	世界	SimCore/Fiscal.cs:195 → SimCore/Fiscal.cs:198	機械	働く（史実と違う向き＝記録）	
+S21-34	⑩ 利札の残り（§1 の残りタスクの列）	divWo	無し		機械	文書が古い	錨なし
+S21-35	⑪ InsolvencyQuarters→Months（§1 の残りタスクの列）	InsolvencyMonths	世界	SimCore/Fiscal.cs:200	機械	文書が古い	
+S06-01	失業率＝労働の売れ残り率	unsold・FarmUnemploymentStage2・UnemploymentRate	世界	SimCore/EconomyStep.cs:2159 → SimCore/EconomyStep.cs:2166 → SimCore/Meritocracy.cs:132	機械	一部だけ働く（工場の労働は働く・農業の労働はほぼ立たない＝S04-25 と同じ門）	
+S06-02	役務専任の階級にも失業が立つ	UnemploymentRate	世界	SimCore/EconomyStep.cs:2166 → SimCore/Meritocracy.cs:132 → SimCore/Meritocracy.cs:133	機械	働く	錨なし
+S06-03	失業の記憶（多年の平均）	JobSearchUsesEma・UnemploymentEma	世界	SimCore/EconomyStep.cs:2163	機械	未確かめ	
+S06-04	生活水準＝買えた必要量÷必要量	NeedFill	世界	SimCore/Model.cs:94 → SimCore/SelfPlay.cs:160 → SimCore/SelfPlay.cs:161	機械	文書が古い	打ち切り・錨なし
+S06-05	貨幣保存の毎月の検査	MoneyConservation・呼び出し@Simulation.cs:216・CheckInvariants・sim・TelemetryEnabled	世界	SimCore/Simulation.cs:216	機械	働く（国の中の恒等）	
+S06-06	国庫の口と貯蓄の書き手は 1 本	Pay・Transfer・_savings	世界	SimCore/EconomyStep.cs:1608	機械	働く	
+S06-07	人の移し方は Pop.Blend の 1 本	Blend	世界	SimCore/Meritocracy.cs:534	機械	働く	
+S06-08	物価水準（貨幣÷実質の産出の循環成分）	UpdatePriceLevel・cyclical・pl	世界	SimCore/Simulation.cs:1555	機械	働く	
+S06-09	物価水準の床 0.4（天井は無い）	PriceLevelFloor	世界	SimCore/World.cs:1286 → SimCore/BilateralMarket.cs:20 → SimCore/BilateralMarket.cs:862	機械	文書が古い	打ち切り
+S06-10	自己費用の物価水準（物価の遅い趨勢）	CostPriceLevel	世界	SimCore/Discovery.cs:511 → SimCore/Discovery.cs:515 → SimCore/Discovery.cs:590	機械	その設計で決める（貿易の置き換え Q1）	打ち切り
+S06-11	州の物価の乗数	PriceLevel	世界	SimCore/BilateralMarket.cs:20 → SimCore/BilateralMarket.cs:862 → SimCore/BilateralMarket.cs:865	機械	一部だけ働く（本土の州は動く・植民地の格の州の 87% は床）	打ち切り・錨なし
+S06-12	GDP＝産出×参照価格（役務を除く）	GdpPerMonth・outRef・RefPrice	世界	SimCore/BilateralMarket.cs:456 → SimCore/BilateralMarket.cs:457 → SimCore/BilateralMarket.cs:458	機械	文書が古い	打ち切り
+S06-13	名目 GDP＝実質×物価（国債の負担はこちら）	NominalGdpPerMonth・NominalOf	世界	SimCore/ArmyShape.cs:25 → SimCore/ArmyShape.cs:26 → SimCore/ArmyShape.cs:28	機械	働く	打ち切り
+S06-14	実質 GDP を貨幣の額に使う読み手（賠償・貢納・拿捕）	CpHit・CpRep・CpBudget0・CpCaptured・CpCeded・CpRepRaw・CpRepCut・CpPayR・tributeClaim	世界	SimCore/Diplomacy.cs:303	機械	その設計で書き直す（支配の力）	錨なし
+S06-15	景気の後退度（平滑とピークの忘却）	GdpDrawdown・GdpTrendSmoothing・GdpPeakDecay	世界	SimCore/Ideology.cs:122 → SimCore/Ideology.cs:125 → SimCore/Discovery.cs:225	機械	働く	打ち切り
+S06-16	計器の恐慌の数えはエンジンと別の規則	GdpTrendSmoothing・gdpPeak	世界	SimCore/SelfPlay.cs:1329 → SimCore/SelfPlay.cs:1330 → SimCore/SelfPlay.cs:1333	機械	未確かめ	打ち切り
+S06-17	内戦の経済麻痺	CivilWarEconomyDisruption・CivilWarActive	世界	SimCore/EconomyStep.cs:935	機械	働く	
+S06-18	罷業の減産		判定できず		機械	文書が古い	錨なし
+S06-19	恐慌の資本破壊（総額の後退度＞0.2）	UpdateGdpCycle・OldVintageCapital・StrandedVintage・GdpPerMonth	世界	SimCore/Simulation.cs:1554	機械	消した	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S06-20	恐慌が休止中の設備を解体する	BuiltScale・FactoryEquipment	世界	SimCore/EconomyStep.cs:676	機械	消した	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S06-21	開発度の記憶	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（休眠・旗 IndustrializationOff=1 の門の外）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S06-22	開始前の助走の凍結	PoliticsEnabled・WarmupFrozen	世界	SimCore/Crime.cs:7 → SimCore/Politics.cs:897 → SimCore/Politics.cs:911	機械	働く	打ち切り
+S06-23	助走の国庫の置き直し	RebaseOpeningFiscal	計器だけ	Tests/OpeningFiscalRuleTests.cs:85	機械	文書が古い	
+S06-24	国の値を州へ写す（日ごと）	PriceLevel・FarmRentCap・CrowdingPremium・FinancialHeat・CivilWarActive・Discovered	世界	SimCore/BilateralMarket.cs:20 → SimCore/BilateralMarket.cs:862 → SimCore/BilateralMarket.cs:865	機械	働く	打ち切り
+S06-25	国の値を州へ写す（月ごと）	SocialSecurity・HarvestFactor・EducationSpending	世界	SimCore/CrownParliament.cs:221	機械	働く	
+S06-26	国内寡占の値上げ（見出し）	MarketFlow・EconomyStep	世界	SimCore/Discovery.cs:824 → SimCore/Discovery.cs:647 → SimCore/Discovery.cs:648	機械	働かない（削除済み）	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(DomesticMarkupMax)・錨なし→根拠の欄の名で引いた
+S06-27	退蔵の取り崩し（見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い（削除済み）	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S06-28	退蔵の結晶化（見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い（削除済み）	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S06-29	当期の在庫による律速（見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（削除済み）	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S06-30	貿易タブの表示データ	ExportsByGood・ImportsByGood・ImportFromByGood	世界	SimCore/BilateralMarket.cs:649 → SimCore/BilateralMarket.cs:1145 → SimCore/BilateralMarket.cs:1221	機械	文書が古い	打ち切り
+S06-31	工場の器（旗 FactorySlots・既定 1・旗 SlotWear・既定 1）	FactorySlots・PlaceSlots・DistributeSlots	世界	SimCore/EconomyStep.cs:694	機械	効き	
+S06-32	建設が工場の空きを見る（旗 BuildSeesVacancy・既定 1）	BuildSeesVacancy・SeesVacancy・FillOf・Occupancy	世界	SimCore/FactoryEquipment.cs:147 → SimCore/EconomyStep.cs:1014 → SimCore/EconomyStep.cs:1016	機械	効き	打ち切り
+S13-01	移民制限法の受入の率	lawCap・ImmigrationSelectiveFrac・ImmigrationClosedFrac	世界	SimCore/MultiNationSim.cs:1323 → SimCore/MultiNationSim.cs:1324	機械	未確かめ	
+S13-02	移民制限法の初期値	InitialImmigration	世界	SimCore/Simulation.cs:161 → SimCore/FactionSnapshot.cs:240	機械	働く	
+S13-03	分離独立は親の移民制限法を継ぐ	InitialImmigration	世界	SimCore/Simulation.cs:161 → SimCore/FactionSnapshot.cs:240	機械	未確かめ	
+S13-04	制限の要求は流入から	inflowRate・ImmigrationRestrictionPrefScale	世界	SimCore/PolicyPreferences.cs:349 → SimCore/PolicyPreferences.cs:350 → SimCore/FactionSnapshot.cs:127	機械	未確かめ	打ち切り
+S13-05	AI が移民制限法を締める線	capOpen・rc・lawTarget・immWant・ImmigrationRestriction・relWant・StateReligion・ImmigrationRestrictionPrefScale	世界	SimCore/SelfPlay.cs:514	機械	働かない	
+S13-06	移民制限法を開くのは資本の要求か外圧	immWant	世界	SimCore/SelfPlay.cs:521	機械	一部だけ働く	錨なし
+S13-07	受入能力（混雑が流入を止める）	slack・ImmigrationAbsorbExponent	世界	SimCore/Territory.cs:210	機械	未確かめ	錨なし
+S13-08	農村と都市の対	MigrationPair	世界	SimCore/PopDecision.cs:48 → SimCore/PopDecision.cs:49	機械	働く	
+S13-09	都市化の向きと量（旧の式・旗 0）	MigrationTemperature・flow・Mobility	世界	SimCore/PopDecision.cs:65 → SimCore/PopDecision.cs:66 → SimCore/PopDecision.cs:70	機械	働く	打ち切り
+S13-10	都市化の天井（工業化・85%）	PopDecision	世界	SimCore/EconomyStep.cs:1400 → SimCore/EconomyStep.cs:1401 → SimCore/EconomyStep.cs:1405	機械	文書が古い	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S13-11	都市化の天井の追従の遅れ	PopDecision	世界	SimCore/EconomyStep.cs:1400 → SimCore/EconomyStep.cs:1401 → SimCore/EconomyStep.cs:1405	機械	文書が古い	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S13-12	飢えた都市へ移らない門	FamineMigrationFillGate	世界	SimCore/PopDecision.cs:76	機械	働く	
+S13-13	農奴の門（農村→都市だけ）	serfFree	世界	SimCore/PopDecision.cs:44	機械	働く	錨なし
+S13-14	自給の値と住居の費用を移る値打ちへ（旗 UrbanFlowReal＝0）	UrbanFlowReal	世界	SimCore/PopDecision.cs:55	機械	一部だけ働く	
+S13-15	機会指数の式	Opportunity	世界	SimCore/MultiNationSim.cs:1317 → SimCore/MultiNationSim.cs:1318	機械	働く	
+S13-16	賃金の項	OpportunityWageWeight	世界	SimCore/Territory.cs:133 → SimCore/Territory.cs:134	機械	働く	
+S13-17	住居の摩擦	HousingMigrationFriction	世界	SimCore/Territory.cs:138 → SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317	機械	働く	打ち切り
+S13-18	不満の押し出し	AvgRegionMilitancy・PushUnrestWeight	世界	SimCore/Politics.cs:820 → SimCore/Politics.cs:821 → SimCore/Politics.cs:822	機械	未確かめ	打ち切り
+S13-19	犯罪が人を押し出す	CrimePushWeight	世界	SimCore/Territory.cs:137 → SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317	機械	働く	
+S13-20	機会の因子の床 0.1	OpportunityFactorFloor	世界	SimCore/Territory.cs:133 → SimCore/Territory.cs:134	機械	働かない	
+S13-21	兵士を失業に数えない	unemp	世界	SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317 → SimCore/MultiNationSim.cs:1318	機械	未確かめ	
+S13-22	秩序＝治安維持力の被覆	EffectiveCoerce・CrimeOrderPerPop・呼び出し@PoliticalQuantities.cs:8	世界	SimCore/Crime.cs:11 → SimCore/Crime.cs:12 → SimCore/Crime.cs:13	機械	働く	打ち切り
+S13-23	犯罪率の式	crimeRate・CrimeBase・CrimeMilitancyWeight・CrimeUrbanWeight	世界	SimCore/Crime.cs:26 → SimCore/Territory.cs:125	機械	働く	
+S13-24	窃盗の移し		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S13-25	犯罪→満足度の削り		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S13-26	州と州の移民の量	RegionMobility・f	世界	SimCore/Territory.cs:80 → SimCore/Territory.cs:86 → SimCore/Territory.cs:87	機械	働く	
+S13-27	州と州の移民の 1 期の上限 0.2	MaxMigrationFraction	世界	SimCore/Territory.cs:80 → SimCore/Territory.cs:86 → SimCore/Territory.cs:87	機械	働かない	
+S13-28	国内の移民の距離の項	EntryFrictionTerm	世界	SimCore/Territory.cs:74 → SimCore/Territory.cs:75	機械	文書が古い	
+S13-29	残る値打ち＝機会×土地の持ち分	StayValue・Holding・MoveValue	世界	SimCore/MultiNationSim.cs:1337 → SimCore/MultiNationSim.cs:1338	機械	働く	錨なし
+S13-30	国内の受入の上限で縮める	ReceiveScale・cap	世界	SimCore/Territory.cs:93 → SimCore/Territory.cs:94	機械	未確かめ	
+S13-31	州の間を動かない階級	moveSize	世界	SimCore/Territory.cs:221	機械	未確かめ	
+S13-32	辺境の解錠（開発・武力）		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S13-33	非有限値の遮断	seenPairs・vacSum・ow・scale	世界	SimCore/Territory.cs:91 → SimCore/Catalog.cs:385 → SimCore/EconomyStep.cs:2187	機械	未確かめ	打ち切り
+S13-34	越境移民の送出	push・CrossBorderOppGapThreshold	世界	SimCore/MultiNationSim.cs:1338	機械	働く	
+S13-35	越境移民の向き（貧しい国→豊かな国）	CrossBorderOppGapThreshold・f	世界	SimCore/MultiNationSim.cs:1346 → SimCore/MultiNationSim.cs:1347	機械	働かない	
+S13-36	越境移民の量（史実の桁）	MoveAbroad・EmigrationRate	世界	SimCore/MultiNationSim.cs:1400 → SimCore/MultiNationSim.cs:1402	機械	一部だけ働く	
+S13-37	流出の上限は 1 回だけ・飢饉で緩む	effFill	世界	SimCore/MultiNationSim.cs:1361 → SimCore/MultiNationSim.cs:1362 → SimCore/MultiNationSim.cs:1363	機械	未確かめ	打ち切り
+S13-38	受入国の重み（坩堝と差別）	EthnicDraw・DiscriminationLiteracy	世界	SimCore/MultiNationSim.cs:1306	機械	未確かめ	
+S13-39	越境の受入州の上限	ImmigrationReceiveCapPerQuarter・scale	世界	SimCore/Territory.cs:117 → SimCore/Territory.cs:118 → SimCore/Territory.cs:93	機械	未確かめ	
+S13-40	人と持参金は両国で相殺	PopulationDelta・CumulativeTradeFlow	世界	SimCore/CapitalMarket.cs:31 → SimCore/CapitalMarket.cs:35	機械	働く	
+S13-41	距離は時代とともに縮む		判定できず		機械	働かない	錨なし
+S13-42	移民は自分で止まる	Holding・LandDiminishExponent	世界	SimCore/Territory.cs:146 → SimCore/EconomyStep.cs:841 → SimCore/EconomyStep.cs:932	機械	未確かめ	打ち切り
+S13-43	移民は人的資本と年齢構成を運ぶ	moved・Blend・Consciousness・IdeologyShares	世界	SimCore/MultiNationSim.cs:1418	機械	文書が古い	
+S13-44	渡航運賃と貧困の罠	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S13-45	招聘の予算	ModernizationToRecruit・RecruitBudget	世界	SimCore/World.cs:1566 → SimCore/World.cs:1567 → SimCore/MultiNationSim.cs:1441	機械	働く	
+S13-46	招聘の送出元と人数	RecruitPremiumScale・RecruitCostPerHead・RecruitMaxFracOfSource	世界	SimCore/MultiNationSim.cs:1485 → SimCore/MultiNationSim.cs:1487 → SimCore/MultiNationSim.cs:1488	機械	働く（受入先＝州の技師の空席の比・(1270)）	
+S13-47	支度金は呼ばれた本人へ	cost・RecruitBudget	世界	SimCore/MultiNationSim.cs:1532 → SimCore/MultiNationSim.cs:1441	機械	未確かめ	
+S13-48	招聘の距離の割増	premium	世界	SimCore/MultiNationSim.cs:1487 → SimCore/MultiNationSim.cs:1488	機械	文書が古い	
+S13-49	招聘の技師は発見を運ぶ	_recruitLog	世界	SimCore/MultiNationSim.cs:477	機械	未確かめ	
+S13-50	技術者の出国禁止法の効き	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S13-51	技術者の出国禁止法の政治（休眠）	PolicyPreferences	世界	SimCore/CrownParliament.cs:25 → SimCore/CrownParliament.cs:26	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S13-52	同化の速さ	AssimilationEducationBonus・EthnicAssimilation	世界	SimCore/MultiNationSim.cs:1276 → SimCore/MultiNationSim.cs:1287 → SimCore/Discovery.cs:934	機械	一部だけ働く	打ち切り
+S13-53	識字の高い少数派は同化に抗う	resist・AssimilationLiteracyResist	世界	SimCore/MultiNationSim.cs:1286 → SimCore/MultiNationSim.cs:1287 → SimCore/Discovery.cs:934	機械	未確かめ	打ち切り
+S13-54	民族の復興（休眠）	AssimilationRevival	世界	SimCore/MultiNationSim.cs:1278 → SimCore/MultiNationSim.cs:1279 → SimCore/MultiNationSim.cs:1282	機械	働かない	打ち切り
+S13-55	越境の移民は受入国で中核でない	coreAtDest	無し		機械	未確かめ	
+S13-56	割譲と独立の民族の付け直し	CoreEthnicShare	世界	SimCore/Discovery.cs:934 → SimCore/Discovery.cs:937 → SimCore/Discovery.cs:952	機械	その設計で書き直す	
+S13-57	秩序を読む政治の量	PublicOrder	世界	SimCore/Politics.cs:897 → SimCore/Politics.cs:911 → SimCore/Politics.cs:917	機械	その設計で書き直す	打ち切り
+S26-01	開幕の一括昇格（植民地は州になる）	PromoteAllColonies・PromoteColonyToRegion	世界	SimCore/MultiNationSim.cs:126	機械	働く	
+S26-02	同名の州を持つ国では昇格しない	Exists	世界	SimCore/Diplomacy.cs:1979	機械	働く	
+S26-03	開幕の植民地の支配度 1.0	OpeningColonyDominanceFull	世界	SimCore/MultiNationSim.cs:149 → SimCore/Politics.cs:936	機械	支配の力の段で書き直す	
+S26-04	昇格した州の階級と市場の初期値	natives・MkPop・ArableLand・Stock	世界	SimCore/Simulation.cs:1264 → SimCore/Simulation.cs:1269 → SimCore/Simulation.cs:1270	機械	働く	打ち切り
+S26-05	固有資源は州の賦存・気候の門・高度な生産者は渡された係数	IsColonial・ScarceEndowment・AddAdvancedProducers	世界	SimCore/Simulation.cs:706	機械	働く	
+S26-06	昇格した州の文化と宗教の札	Culture	世界	SimCore/CultureRealms.cs:5	機械	働く（旗 ColonyLabelsFromData 1・(1278) c131cr）	
+S26-07	植民地の大農園の地代 0.6	PlantationRentShare・ExportCrop	世界	SimCore/Simulation.cs:730	機械	一部だけ働く	
+S26-08	不在地主への送金（国内の売上の地代）	RemitAbsenteeRent・AbsenteeOwner	世界	SimCore/EconomyStep.cs:2129	機械	働く	
+S26-09	輸出代金の地代は清算で直接不在地主へ	LsAbsenteeRgo・AbsenteeRgo	世界	SimCore/EconomyStep.cs:632	機械	働く	
+S26-10	内陸の植民地は港にならない	CoastalOf	世界	SimCore/Simulation.cs:1317 → SimCore/ArmyShape.cs:127 → SimCore/ArmyShape.cs:128	機械	働く	
+S26-11	州の格（中核・編入・植民地格）	Tier・Rehome	世界	SimCore/AiRootSupply.cs:33	機械	働く	
+S26-12	代替レシピは全ての州の構築経路で同じ 1 回	AddAlternateRecipes	世界	SimCore/Simulation.cs:435	機械	働く	
+S26-13	行政の購買の距離の割増	AdminDistanceMul・DistanceWarDecay	世界	SimCore/EconomyStep.cs:1215 → SimCore/EconomyStep.cs:1217 → SimCore/EconomyStep.cs:1219	機械	働く	打ち切り
+S26-14	維持費①：駐留の俸給（削除）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	働かない	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S26-15	維持費②：距離×質量の石炭と缶詰（削除）		錨の名が木に無い		機械	働かない	錨は履歴の文書（消えた）
+S26-16	補給線の燃料＝占有された船腹の汽船の分	coalWant・OccupiedShipCapacity	世界	SimCore/Colonial.cs:36 → SimCore/Colonial.cs:37	機械	一部だけ働く	錨なし
+S26-17	補給線の燃料は石炭か重油か	ChooseFuelGood・ColonyFuelOilEnergyRatio	世界	SimCore/Colonial.cs:36 → SimCore/Colonial.cs:37	機械	未確かめ	
+S26-18	維持費③：海運の占有	ColonyShipOccupyPerDist・steamMult・shipCapNat・shipShare	世界	SimCore/Colonial.cs:21 → SimCore/Colonial.cs:33 → SimCore/BilateralMarket.cs:389	機械	一部だけ働く	打ち切り
+S26-19	海路距離と運河の短絡	ChokeOpenFor・SeaDistanceKm・RequirementMet・IsOpen	世界	SimCore/Colonial.cs:13 → SimCore/Colonial.cs:19 → SimCore/Colonial.cs:20	機械	一部だけ働く	打ち切り
+S26-20	マラリア地のキニーネの購入		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S26-21	キニーネの充足（鎮静度）の効き	BuyUpkeepGood	世界	SimCore/Colonial.cs:37	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S26-22	国家調達の価格の門と支払い率	StatePriceAfford・LastColonialUpkeepPerMonth・FiscalFundingRatio	世界	SimCore/Colonial.cs:110 → SimCore/Colonial.cs:111	機械	未確かめ	
+S26-23	反帝世論	homePressure・Militancy・ColonialUnrestHomeWeight・ColoniesForFullColonial	世界	SimCore/Colonial.cs:50	機械	働く	
+S26-24	植民地の質量が脅威に入る	ColonyMass・ThreatExcess・EffColonies	世界	SimCore/Diplomacy.cs:918 → SimCore/Diplomacy.cs:926	機械	未確かめ	
+S26-25	属国の帝国を 0.3 で合算	EffColonies・DependentThreatWeight	世界	SimCore/Diplomacy.cs:968	機械	支配の力の段で書き直す	
+S26-26	海軍への配分は陸と海の必要量	NavalSpendShareOf・SetNavalUpkeepShare	世界	SimCore/Diplomacy.cs:855 → SimCore/Diplomacy.cs:856	機械	文書が古い	
+S26-27	抽象標的の海軍シェア 0.10	AbstractNavalShare	世界	SimCore/Diplomacy.cs:721 → SimCore/ArmyShape.cs:173 → SimCore/ArmyShape.cs:59	機械	働く	打ち切り
+S26-28	植民地財は普通の交易に載る	IsColonial	世界	SimCore/Simulation.cs:706	機械	働く	
+S26-29	州間の移民	Step・EntryFrictionTerm・RegionMobility・TransportFriction	世界	SimCore/Landmask.cs:37 → SimCore/Landmask.cs:38	機械	働く	
+S26-30	国家間の移民	MigrateBetweenNations・CrossBorderOppGapThreshold・MigrationDecay	世界	SimCore/MultiNationSim.cs:694	機械	一部だけ働く	
+S26-31	移民経路の安全弁	IsFinite・flow	世界	SimCore/BilateralMarket.cs:1135 → SimCore/BilateralMarket.cs:1138 → SimCore/BilateralMarket.cs:1191	機械	未確かめ	打ち切り
+S26-32	国の主流の文化と宗教	MajorityCultureReligion	世界	SimCore/Diplomacy.cs:760 → SimCore/Diplomacy.cs:1064 → SimCore/Diplomacy.cs:1067	機械	働く（旗 ColonyLabelsFromData 1・(1278) c131cr／旗 MajorityLabelTie	
+S26-33	文化グループと宗教ファミリーの距離	EthnicDistance・ReligionDistance・GovCost	世界	SimCore/Diplomacy.cs:2698	機械	支配の力の段で書き直す	
+S26-34	海峡と運河の扼者	ResolveOwner	世界	SimCore/MultiNationSim.cs:1113 → SimCore/BilateralMarket.cs:363	機械	未確かめ	
+S26-35	植民地の保存則検査	呼び出し@Validation.cs:123・InitialColonyCount	計器だけ	SimCore/Validation.cs:123	機械	一部だけ働く	門の行＝先を追わず
+S26-36	植民地の住民（旧経路）		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S26-37	入植と州の格上げ（旧経路）	ColonyPromotionMinPop	世界	SimCore/Politics.cs:832 → SimCore/Politics.cs:833 → SimCore/Politics.cs:834	機械	支配の力の段で書き直す	打ち切り
+S26-38	植民地格の州への入植と編入（B1）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S26-39	私的投資家による植民地開発		判定できず		機械	文書が古い	錨なし
+S26-40	固有資源の本国市場への流入	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S26-41	単一国用の植民地財の輸入と入手率	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S26-42	捕囚市場	Population	世界	SimCore/Diplomacy.cs:94 → SimCore/ArmyShape.cs:25 → SimCore/ArmyShape.cs:26	機械	働かない	打ち切り
+S26-43	交易益の分配	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S26-44	植民地の離脱（旧経路は削除・分離独立の 1 本へ）	CheckSecession・Rehome	世界	SimCore/Politics.cs:283	機械	支配の力の段で書き直す	
+S26-45	参政権の範囲：POP ごとの算入	SuffrageInclusion	世界	SimCore/Fiscal.cs:423	機械	未確かめ	
+S26-46	参政権の範囲：州の平均の算入率	RegionAvgSuffrageInclusion・CheckSecession	世界	SimCore/PolicyPreferences.cs:92 → SimCore/PolicyPreferences.cs:95 → SimCore/PolicyPreferences.cs:96	機械	一部だけ働く	打ち切り
+S26-47	割譲圏の技術延伸		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S26-48	希少鉱物の総量に植民地を数える	InitialColonies・ScarceEndowment	世界	SimCore/MultiNationSim.cs:66 → SimCore/MultiNationSim.cs:68 → SimCore/Colonial.cs:16	機械	働く	打ち切り
+S26-49	先取りの奪取		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S26-V01	昇格・接収した植民地の文化と宗教の札	Culture	世界	SimCore/CultureRealms.cs:5	機械	働く（旗 ColonyLabelsFromData 1・(1278) c131cr）	
+S28-01	豊凶のロール（国に年 1 回）	HarvestVariation・u・HarvestFactor	世界	SimCore/Simulation.cs:42 → SimCore/Simulation.cs:43	機械	働く	
+S28-02	凶作は深く外れる（左の歪み）	HarvestSkew・SkewHarvest	世界	SimCore/Simulation.cs:43	機械	一部だけ働く（国×年の歪度 −0.154〜+0.013＝弱い）	
+S28-03	不作は年を跨いで尾を引く	HarvestPersistence・門@Simulation.cs:1627	世界	SimCore/Simulation.cs:1624 → SimCore/Simulation.cs:1626 → SimCore/EconomyStep.cs:152	機械	働く	打ち切り
+S28-04	緯度帯の共通の天候	WeatherBandVariation・WeatherBandSize・WeatherBandPersistence	世界	SimCore/MultiNationSim.cs:1096 → SimCore/MultiNationSim.cs:1100 → SimCore/MultiNationSim.cs:1102	機械	働く	打ち切り
+S28-05	経済の中心は 1 番目の州（旗）	門@Simulation.cs:119	世界	SimCore/Simulation.cs:119	機械	文書が古い	門の行＝先を追わず
+S28-06	財ごとの天候の効き方	WeatherExposure	世界	SimCore/EconomyStep.cs:880 → SimCore/EconomyStep.cs:882 → SimCore/EconomyStep.cs:947	機械	未確かめ	打ち切り
+S28-07	作物の病気	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S28-08	自給にも天候が掛かる	StapleHarvestFactor	世界	SimCore/EconomyStep.cs:187 → SimCore/EconomyStep.cs:192 → SimCore/EconomyStep.cs:197	機械	一部だけ働く（天候は届く・麦の病気は自給のパンに届かない）	打ち切り
+S28-09	食料充足と穀倉の備蓄	FoodFillSmoothing	世界	SimCore/Simulation.cs:2031 → SimCore/Diplomacy.cs:1559	機械	働く（S10-31 で確かめた・同じ日の線・合流前）	
+S28-10	飢饉が人を押し出す	FaminePushMaxFracBoost・effFill・scale	世界	SimCore/MultiNationSim.cs:1362 → SimCore/MultiNationSim.cs:1363 → SimCore/MultiNationSim.cs:1364	機械	未確かめ（送り出し側の上限が計画の段で縛る頻度は生から出せない＝旧の〈上界 0.006%〉は取り下げ）	
+S28-11	疫病の発生	EpidemicOnsetProbability・EpidemicOnsetSanitationWeight	世界	SimCore/Simulation.cs:1635	機械	文書が古い	
+S28-12	疫病の致死率と衛生	SanitationMortalityReduction・SoapSanitationWeight	世界	SimCore/World.cs:903 → SimCore/World.cs:912 → SimCore/World.cs:916	機械	文書が古い	打ち切り
+S28-13	疫病死も弱い層に集中する	EpidemicVulnConcentration・KillPops	世界	SimCore/World.cs:914	機械	働く（S10-44・S10-42 で確かめた）	
+S28-14	疫病の国内伝播	EpidemicIntraCountrySpread	世界	SimCore/World.cs:969	機械	文書が古い（機構は働く＝S10-H028a）	
+S28-15	疫病の国際伝播	EpidemicTransmitRange・EpidemicTradeTransmit・EpidemicWarTransmit	世界	SimCore/MultiNationSim.cs:1069 → SimCore/MultiNationSim.cs:1073 → SimCore/MultiNationSim.cs:1075	機械	一部だけ働く（3 つの経路は働く・時代の伸びは常に 1 倍）	
+S28-16	主食は気候帯で変わる	StapleSelfSufficient	世界	SimCore/Simulation.cs:738	機械	働く	
+S28-17	米の栽培適地	RiceSuitable	世界	SimCore/Climate.cs:23	機械	働く	
+S28-18	綿花の栽培適地	CottonSuitable	世界	SimCore/Simulation.cs:713	機械	働く	
+S28-19	熱帯・特定産地の財	IsColonial	世界	SimCore/Simulation.cs:706	機械	働く	
+S28-20	州の資源賦存	ApplyEndowment	世界	SimCore/Discovery.cs:964	機械	未確かめ（設計③で書き直す）	錨なし
+S28-21	耕地の収穫逓減	LandDiminishExponent・regionLandFactor	世界	SimCore/Territory.cs:146 → SimCore/EconomyStep.cs:841 → SimCore/EconomyStep.cs:932	機械	一部だけ働く（土地係数＜1 の州×四半期 4.2〜8.1%・1925〜 8.7〜19.3%＝混んだ州だけで効く設計どおり	打ち切り
+S28-22	土地が稀少になるほど地代が上がる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（消し済み・文書と一致）	打ち切り・錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(RentScarcityElasticity)・錨なし→根拠の欄の名で引いた
+S28-23	灌漑・干拓（耕地を増やす）	arableSum	世界	SimCore/Simulation.cs:2074	機械	働かない（消した＝(1081)）	一部の錨が消えた・錨の名が木に無い(CanStart)
+S28-24	鉱脈は有限の在庫	DepositYears・DepositGradeKnee・DepositGradeFloor・MineralGrade・MineralSlot	世界	SimCore/Catalog.cs:29	機械	一部だけ働く（品位が床の産出 1850 年 91〜98%＝在庫の差が州を分けない）	
+S28-25	産地の発見（大鉱床と植林）	DiscoveryNeedHalfSite・OpenSite・GoldRushEndowment	世界	SimCore/Discovery.cs:952 → SimCore/Discovery.cs:886 → SimCore/Discovery.cs:887	機械	一部だけ働く（年代を読まない）	
+S28-26	シルバーラッシュ（銀の後期産地）	SilverRushEnabled	世界	SimCore/Simulation.cs:684 → SimCore/Simulation.cs:706	機械	休眠	
+S28-27	鉱脈の品位を採掘の費用へ	MineralCostFollowsGrade	世界	SimCore/EconomyStep.cs:2439	機械	休眠	
+S28-28	鉱山と畑は工場のようには増やせない	ScaleMax・RgoScaleSpeedFactor	世界	SimCore/EconomyStep.cs:2071 → SimCore/EconomyStep.cs:2082 → SimCore/EconomyStep.cs:2084	機械	文書が古い（上限は工場と同じ ScaleMax 3.0・速さだけ 1/4）	打ち切り・一部の錨が消えた・錨の名が木に無い(MineralScaleCap)
+S28-29	代表都市の座標	Places・CityCoord・DistanceKm	世界	SimCore/Climate.cs:45 → SimCore/ArmyShape.cs:127 → SimCore/ArmyShape.cs:128	機械	働く	
+S28-30	災害の乱数の系列	EpidemicRng・_weatherRng	世界	SimCore/MultiNationSim.cs:1077 → SimCore/MultiNationSim.cs:1078	機械	文書が古い	錨なし
+S28-31	工業都市の公害		錨の名が木に無い		機械	文書が古い（S10-08 と同じ）	錨は履歴の文書（消えた）
+S28-32	不作起因の恐慌の原因分解	HarvestFactor・HarvestBadDecay	世界	SimCore/EconomyStep.cs:152 → SimCore/EconomyStep.cs:187 → SimCore/EconomyStep.cs:192	機械	一部だけ働く（不作の深さは国の局地の 1 個だけ）	打ち切り
+S28-33	環境・災害の画面表示	HarvestFactor・EpidemicActiveYears・LogAdd	世界	SimCore/EconomyStep.cs:152 → SimCore/EconomyStep.cs:187 → SimCore/EconomyStep.cs:192	機械	未確かめ（App は計測の外）	打ち切り
+S03-H001	作れる量＝人手×生産性×倍率	FullChainProductivityScale・IndProductivityGain・IndProductivityScale	世界	SimCore/Simulation.cs:397 → SimCore/Catalog.cs:4 → SimCore/Catalog.cs:74	機械	未確かめ	
+S03-H002	労働は価値を生むところへ行く	SupplyAdjustSpeed・TargetStockFloor	世界	SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329 → SimCore/BilateralMarket.cs:331	機械	未確かめ	打ち切り
+S03-H003	儲かるだけ作る（ただし反応は遅い）	SupplyAdjustSpeed・SupplySlope	世界	SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329 → SimCore/BilateralMarket.cs:331	機械	未確かめ	打ち切り
+S03-H004	在庫を見て増減する	DesiredInventoryCover・InventoryAdjustGain	世界	SimCore/EconomyStep.cs:2428 → SimCore/EconomyStep.cs:2429 → SimCore/EconomyStep.cs:2430	機械	未確かめ	打ち切り
+S03-H005	足りない材料が1つでもあれば止まる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H006	止まった工場も少しだけ材料を欲しがる	ReignitionDemandFrac	世界	SimCore/EconomyStep.cs:1256 → SimCore/EconomyStep.cs:1257 → SimCore/EconomyStep.cs:1284	機械	未確かめ	打ち切り
+S03-H007	幻の生産と幻の工場を消す	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H008	眠った生産者（計算量の予算）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H009	電化	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H010	送電容量	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H011	蒸気動力	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H012	採取業の効率化材	EffBoost・EffPerOutput	世界	SimCore/EconomyStep.cs:87 → SimCore/EconomyStep.cs:89 → SimCore/EconomyStep.cs:120	機械	未確かめ	打ち切り
+S03-H013	工業化度と生産性の飽和	IndDepreciation・IndProductivityGain・IndProductivityScale	世界	SimCore/EconomyStep.cs:820 → SimCore/EconomyStep.cs:821 → SimCore/Model.cs:691	機械	未確かめ	
+S03-H014	古い設備が足枷になる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H015	機械が人手を奪う	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H016	規模の経済	ScaleEconomyGain・ScaleEconomyHalf	世界	SimCore/EconomyStep.cs:939	機械	未確かめ	
+S03-H017	土地は増えない（収穫逓減）	LandDiminishExponent・LandHeadroom	世界	SimCore/Territory.cs:146 → SimCore/EconomyStep.cs:841 → SimCore/EconomyStep.cs:932	機械	この波の線が埋める (891) c75ds	打ち切り
+S03-H018	地代は土地の混み具合で上がる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (891) c75ds	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H019	天候・作物の病気・鉱物の枯渇	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-H020	鉱脈は掘るほど痩せる	DepositGradeFloor・DepositGradeKnee・DepositYears	世界	SimCore/Catalog.cs:29	機械	未確かめ	
+S03-H021	希少鉱物は産地でしか採れない	ScarceMineralOnlySulfur	世界	SimCore/Catalog.cs:193	機械	未確かめ	錨なし
+S03-H022	賦存を「同じ費用でどれだけ採れるか」にする	EndowmentCostFollowsAbundance・EndowmentCostFollowsScarcity・MineralCostFollowsGrade	世界	SimCore/Simulation.cs:672 → SimCore/Simulation.cs:673	機械	未確かめ	
+S03-H023	戦災による農業の被害	WarFarmOutputDamage・WarLivestockOutputDamage・WarLivestockRequisition	世界	SimCore/EconomyStep.cs:898 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	未確かめ	打ち切り
+S03-H024	在庫は腐る／冷蔵で腐りにくくなる	RefrigerationEffect	世界	SimCore/EconomyStep.cs:770 → SimCore/EconomyStep.cs:776 → SimCore/EconomyStep.cs:779	機械	未確かめ	打ち切り
+S04-H001	働ける人の数	ChildWorkFactor・OldLaborFactor	世界	SimCore/EconomyStep.cs:921	機械	この波の線が埋める (890) c75ts	
+S04-H002	欲しい量は値段で変わる（主食は例外）	CrossElasticity・DemandElasticityMaxDaily・DemandElasticityMaxLuxury	世界	SimCore/EconomyStep.cs:193 → SimCore/EconomyStep.cs:194 → SimCore/EconomyStep.cs:197	機械	この波の線が埋める (890) c75ts	打ち切り
+S04-H003	予算の範囲でしか買えない	DailyNeedWeight・LuxuryNeedWeight	世界	SimCore/EconomyStep.cs:1590 → SimCore/EconomyStep.cs:1640 → SimCore/Model.cs:93	機械	この波の線が埋める (890) c75ts	打ち切り
+S04-H004	予算の蓋を外す反実仮想（測定専用）（廃止の見出し）	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	この波の線が埋める (890) c75ts	
+S04-H005	不足の3分割（食料は怒り・日用品は不満・嗜好品は上振れ）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H006	所得で贅沢の量が変わる（廃止の見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H007	買い占め	PanicBuyWeight	世界	SimCore/EconomyStep.cs:1445	機械	この波の線が埋める (890) c75ts	
+S04-H008	質屋の信用	HouseholdCreditMonths・PopDebtDriven	世界	SimCore/EconomyStep.cs:1456	機械	この波の線が埋める (890) c75ts	
+S04-H009	自給と飢饉	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H010	配給	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H011	教育と医療は階層順に配る	EduPerChild・ServiceRankCount	世界	SimCore/EconomyStep.cs:1433 → SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	この波の線が埋める (890) c75ts	
+S04-H012	高等教育	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H013	買い手が見る値段	CartelBanRent・InsuranceCoverageCap・MerchantMargin	世界	SimCore/Simulation.cs:1659 → SimCore/Simulation.cs:1738 → SimCore/EconomyStep.cs:588	機械	この波の線が埋める (890) c75ts	一部の錨が消えた・錨の名が木に無い(GuildRentPremium)
+S04-H014	医療の需要と衛生	HealthCrowdingBoost・MedicalWelfareBoost・SoapSanitationWeight	世界	SimCore/EconomyStep.cs:1391 → SimCore/EconomyStep.cs:1405 → SimCore/EconomyStep.cs:1410	機械	この波の線が埋める (890) c75ts	
+S04-H015	都市の住居と家賃	HousingMigrationFriction・HousingNeedPerUrban・HousingUrbanThreshold	世界	SimCore/Territory.cs:138 → SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317	機械	この波の線が埋める (890) c75ts	打ち切り
+S04-H016	新聞とラジオ	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-H017	アヘン中毒の悪循環	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (890) c75ts	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H001	資本家は儲かるときだけ投資する	budget・netReturn・hurdle	世界	SimCore/EconomyStep.cs:1016 → SimCore/EconomyStep.cs:1023	機械	一部だけ働く	
+S05-H002	私的投資にも吸収能力の関門	pabs・abs	世界	SimCore/EconomyStep.cs:1011 → SimCore/EconomyStep.cs:1012 → SimCore/EconomyStep.cs:1016	機械	働く	打ち切り
+S05-H003	所得を投資の原資にする（廃止の見出し）	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H004	資本家の建設が畑と鉱山を広げる（届かない旧経路）	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H005	建てるには5つ全部が要る	Steel	世界	SimCore/EconomyStep.cs:980 → SimCore/EconomyStep.cs:992 → SimCore/EconomyStep.cs:993	機械	働く	打ち切り・錨なし
+S05-H006	建設の工賃も市場で買う	conLaborUnits	世界	SimCore/EconomyStep.cs:1032 → SimCore/EconomyStep.cs:1035	機械	働く	
+S05-H007	使い残した材料は手持ちになり、腐る	KeepMaterial	世界	SimCore/EconomyStep.cs:1777	機械	未確かめ（列なし）	
+S05-H008	投資予算に全費目を入れる	construction	世界	SimCore/EconomyStep.cs:1023	機械	働く	錨なし
+S05-H009	鉄道の敷設と保守	RailTransport・EconomyStep	世界	SimCore/World.cs:166 → SimCore/Policy.cs:49	機械	一部だけ働く	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H010	国庫による建設	StateInvestEligible	世界	SimCore/World.cs:1597	機械	働かない（消した）	
+S05-H011	国庫の建設に吸収能力の蓋（廃止の見出し）	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H012	国家建設の工期（廃止の見出し）	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H013	国庫の建設が制度疲労を解く	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S05-H014	巨大建造物（119件）	SimCore・EconomyStep・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した＝(1081)・口だけ残る）	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(CanStart)・錨なし→根拠の欄の名で引いた
+S05-H015	巨大建造物への外資		錨の名が木に無い		機械	働かない（消した＝(1081)・口だけ残る）	錨の名が木に無い(CanStart)
+S05-H016	プレイヤーの工場建設	BuildFactory・Transfer・AccumulateFactoryBuild	世界	SimCore/World.cs:2088 → SimCore/World.cs:2075 → SimCore/SelfPlay.cs:861	機械	働く	
+S05-H017	建設の価格の関門を外す（作者裁定②の器）	FactoryBuildPriceGateScale	無し		機械	消した（(1132) c110sm K1・MilitaryProcurePriceGateScale を係数ごと・既定 	錨なし
+S05-H018	プランテーションの地代	PlantationRentShare	世界	SimCore/Simulation.cs:730	機械	働く	
+S05-H019	軍需の4段階	MotorFuelRate	世界	SimCore/EconomyStep.cs:1074	機械	働く（基本の段）・上の段は未確かめ	錨なし
+S05-H020	行政・上下水道の国家調達（電化インフラは (1789) c235el・e0f8a33b9 で財ごと消した）	adminNeed・infraNeed・claims	世界	SimCore/EconomyStep.cs:1217 → SimCore/EconomyStep.cs:1219 → SimCore/EconomyStep.cs:1481	機械	働く	打ち切り
+S05-H021	国家の買い付けも相場を見る	StatePriceAfford	世界	SimCore/Colonial.cs:110 → SimCore/Colonial.cs:111	機械	消した（(1132) c110sm K1・MilitaryProcurePriceGateScale を係数ごと・既定 	
+S05-H022	儲けの分配	PayOwnerRent・wages	世界	SimCore/EconomyStep.cs:2056	機械	働く	
+S05-H023	国有化・補助金・軟予算制約	seize・take・SoeSaleMilitancyCeil	世界	SimCore/World.cs:2100	機械	枝を消した（(1132) c110sm K3・係数 0.05 は残す）	
+S05-H024	会社の参入と退出	FactoryReentryMargin・FactoryBankruptcyMargin	世界	SimCore/EconomyStep.cs:2103 → SimCore/EconomyStep.cs:70	機械	働く	
+S05-H025	工場の休止（もう1つの動詞）	MothballFrac・floor	世界	SimCore/EconomyStep.cs:2082 → SimCore/EconomyStep.cs:2084 → SimCore/EconomyStep.cs:2086	機械	一部だけ働く	打ち切り・錨の行は動いた＝名で引いた
+S05-H026	供給弾力のカテゴリ制約	catMax・catSpeed	世界	SimCore/EconomyStep.cs:2082 → SimCore/EconomyStep.cs:2084 → SimCore/EconomyStep.cs:2086	機械	旗を焼いた（(1132) c110sm K4・天井は ScaleMax 3.0・MineralScaleCap は消した	打ち切り
+S05-H027	勢いで投資する（バブルの種）	InvestExtrapolationWeight・Toward	世界	SimCore/EconomyStep.cs:2084 → SimCore/EconomyStep.cs:2086 → SimCore/Discovery.cs:478	機械	一部だけ働く	打ち切り
+S05-H028	商人への売上振替／植民地素材の輸入	merchantCut・MerchantPopIndex	世界	SimCore/EconomyStep.cs:2001 → SimCore/EconomyStep.cs:746 → SimCore/Credit.cs:79	機械	一部だけ働く	打ち切り・錨なし
+S05-29	線路と機関車の需要が鉄道の発見を見ない	buildCostPerUnit	世界	SimCore/EconomyStep.cs:1016 → SimCore/EconomyStep.cs:1023	機械	一部だけ働く	一部の錨が消えた・錨なし・錨の名が木に無い(maintenance)
+S05-30	工場の稼働率の低下	BuiltScale・eqS	世界	SimCore/EconomyStep.cs:676	機械	未確かめ（根は推測）	
+S05-31	単一国の植民地素材の枝	SimCore・EconomyStep	世界	SimCore/AgeLayout.cs:1	機械	働かない（多国）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S07-H001	州と州の突き合わせ	InternationalMarket	世界	SimCore/BilateralMarket.cs:5	機械	この波の線が埋める (887) c75ip	
+S07-H002	平均価格（市場ではなく統計）	InternationalMarket・MultiNationSim	世界	SimCore/BilateralMarket.cs:5	機械	この波の線が埋める (887) c75ip	
+S07-H003	帯の拡張（裾どうしの遮断を外す） → 2026-09-29 段3-1（R6）で帯ごと撤去（廃止の見出し）		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H004	引き渡し価格		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H005	探索の打ち切り		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H006	高く買う相手から順に		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H007	単価は次善の相手が決める		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H008	買い手の量（水準式）	PriceElasticity	世界	SimCore/BilateralMarket.cs:691 → SimCore/BilateralMarket.cs:972 → SimCore/BilateralMarket.cs:974	機械	この波の線が埋める (887) c75ip	打ち切り
+S07-H009	買い手も約定の単価で量を解く	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	この波の線が埋める (887) c75ip	
+S07-H010	売り手の量（水準式）		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H011	次善へ回る（ロールオーバー）		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H012	支払える金の上限	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	この波の線が埋める (887) c75ip	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S07-H013	価値の高い財から捌く		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H014	月ごとの清算	MultiNationSim・InternationalMarket	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	この波の線が埋める (887) c75ip	
+S07-H015	州と州の融通（国内も同じ仕組み）		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S07-H016	国際市場の間引き（眠っている組）	PrevImport・ClearFailLp	世界	SimCore/AiRootSupply.cs:66 → SimCore/AiRootSupply.cs:68 → SimCore/AiRootSupply.cs:69	機械	この波の線が埋める (887) c75ip	
+S07-H017	為替で換算する	CumulativeFxResidual・InternationalMarket・Transfer	世界	SimCore/MultiNationSim.cs:601 → SimCore/MultiNationSim.cs:627 → SimCore/MultiNationSim.cs:756	機械	この波の線が埋める (887) c75ip	打ち切り
+S07-H018	輸出代金は④の持分へ	InternationalMarket・PaySales・RentShareOf	世界	SimCore/BilateralMarket.cs:5	機械	この波の線が埋める (887) c75ip	
+S07-H019	関税は国境の税		判定できず		機械	この波の線が埋める (887) c75ip	錨なし
+S09-H001	関税	TariffFloor	世界	SimCore/Government.cs:178 → SimCore/Government.cs:160 → SimCore/BilateralMarket.cs:1211	機械	未確かめ	打ち切り
+S09-H002	関税収入		判定できず		機械	未確かめ	錨なし
+S09-H003	ダンピング（負の関税）		判定できず		機械	未確かめ	錨なし
+S09-H004	高関税は輸出も閉じる	IsolationExportWeight	世界	SimCore/BilateralMarket.cs:31 → SimCore/BilateralMarket.cs:32 → SimCore/BilateralMarket.cs:794	機械	未確かめ	打ち切り
+S09-H005	関税報復と相互低減	TariffReactionMax・TariffRetaliation	世界	SimCore/Diplomacy.cs:1627 → SimCore/Government.cs:178 → SimCore/Government.cs:160	機械	未確かめ	打ち切り
+S09-H006	通商条約（廃止の見出し）		錨の名が木に無い		機械	働かない	錨の名が木に無い(TradeTreatyEnabled)
+S09-H007	条約港（関税自主権の喪失）	InternationalMarket	世界	SimCore/BilateralMarket.cs:5	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-H008	条約港の自然失効	ForeignRuleFromTreaty	世界	SimCore/Diplomacy.cs:2786 → SimCore/Diplomacy.cs:2787	機械	働く	錨なし
+S09-H009	穀物法	CornLawImportPenalty	世界	SimCore/BilateralMarket.cs:853 → SimCore/BilateralMarket.cs:854 → SimCore/BilateralMarket.cs:855	機械	未確かめ	打ち切り
+S09-H010	州の関税利害	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S09-H011	阿片の法		判定できず		機械	未確かめ	錨なし
+S09-H012	密輸（禁令の漏れ）	SmugglingMax	世界	SimCore/Contraband.cs:7	機械	未確かめ	
+S09-H013	軍需輸出の法	PolicyPreferences	世界	SimCore/CrownParliament.cs:25 → SimCore/CrownParliament.cs:26	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-H014	交易できない財		判定できず		機械	未確かめ	錨なし
+S09-H015	植民地財も交易に載る	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-H016	海上封鎖の主食狙撃	BlockadeStapleBias	世界	SimCore/BilateralMarket.cs:825 → SimCore/BilateralMarket.cs:893 → SimCore/BilateralMarket.cs:1002	機械	未確かめ	
+S09-H017	通商破壊（経路上のリスク）	RiskLambda	世界	SimCore/BilateralMarket.cs:630 → SimCore/BilateralMarket.cs:631 → SimCore/BilateralMarket.cs:918	機械	未確かめ	打ち切り
+S09-H018	禁輸・交戦による遮断	Diplomacy・World	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S09-H019	反覇権の経済封じ込め	HegemonContainmentMax・HegemonContainmentTrade	世界	SimCore/Diplomacy.cs:692 → SimCore/Diplomacy.cs:678 → SimCore/Diplomacy.cs:679	機械	未確かめ	打ち切り
+S09-H020	交易比重の動的更新	TradeWeightBase・TradeWeightGdpSlope	世界	SimCore/MultiNationSim.cs:1263 → SimCore/Diplomacy.cs:673 → SimCore/Diplomacy.cs:676	機械	未確かめ	打ち切り
+S09-H021	国どうしの取引額の記帳（思想の伝播の道）	DiffusionWeight	世界	SimCore/BilateralMarket.cs:1120	機械	未確かめ	
+S09-H022	輸出代金は生産者へ直接入る	InternationalMarket	世界	SimCore/BilateralMarket.cs:5	機械	未確かめ	
+S09-H023	輸出が労働を引っぱる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-H024	財ごとの売買方針	TradeBiasRemovedTests	計器だけ	Tests/TradeBiasRemovedTests.cs:15	機械	消した	
+S09-H025	貿易テレメトリと貿易タブ	World	世界	SimCore/Agents.cs:5	機械	未確かめ	
+S09-H026	地図の航路と陸路		判定できず		機械	未確かめ	錨なし
+S09-H027	輸送の断面		判定できず		機械	未確かめ	錨なし
+S09-H028	地理グラフの診断		判定できず		機械	未確かめ	錨なし
+S09-H029	到達性と相手の断面	TradeReachDiag	世界	SimCore/BilateralMarket.cs:472	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-H030	貿易の時系列と分解		判定できず		機械	未確かめ	錨なし
+S09-H031	清算の時間の計器		判定できず		機械	未確かめ	錨なし
+S09-H032	拿捕賞金		判定できず		機械	働かない	錨なし
+S09-H033	保護の代償（輸出閾値のドラッグ）（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S09-H034	旧経路の数量則（定数速度）（廃止の見出し）	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S09-H035	汽船の運行燃料	ShipFuelRate	世界	SimCore/Colonial.cs:35 → SimCore/Colonial.cs:36 → SimCore/Colonial.cs:37	機械	未確かめ	
+S09-H036	輸送目標の別の形		判定できず		機械	未確かめ	錨なし
+S09-H037	報復を政治へ通す（廃止の見出し）	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S09-H038	冗長な陸路の刈り込み（廃止の見出し）	PathGraph	世界	SimCore/ArmyShape.cs:104 → SimCore/ArmyShape.cs:105 → SimCore/ArmyShape.cs:108	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S27-H001	支配度（州ごとのストック）	DominanceIntegralSpeed	世界	SimCore/Politics.cs:891 → SimCore/Politics.cs:893 → SimCore/Politics.cs:936	機械	一部だけ働く	錨なし
+S27-H002	分離独立の圧力	ColonyPromotionMinPop・CultureSecessionWeight・SecessionCultureAdditive・SecessionHoldCoercion	世界	SimCore/Politics.cs:832 → SimCore/Politics.cs:833 → SimCore/Politics.cs:834	機械	一部だけ働く	打ち切り
+S27-H003	保持力は「軍が届く分だけ」効く（投射）	SecessionHoldProjection	世界	SimCore/Politics.cs:857	機械	働く	
+S27-H004	同時に相手をしている運動の数で軍が割れる	SecessionHoldSharedArmy	世界	SimCore/Politics.cs:879	機械	一部だけ働く	
+S27-H005	文化距離を民族の実体から出す	CultureDistanceFromEthnic	世界	SimCore/Politics.cs:818	機械	働く	
+S27-H006	国民意識が育った州は離れない		判定できず		機械	働く	錨なし
+S27-H007	同時独立（分離独立の戦争）	Dominance・PendingSecessionWars	世界	SimCore/Politics.cs:891 → SimCore/Politics.cs:893 → SimCore/Politics.cs:936	機械	一部だけ働く	
+S27-H008	分離独立で新しい国が生まれる	SpawnNation・TransferRegion	世界	SimCore/MultiNationSim.cs:259	機械	働く	
+S27-H009	支配度＝ストック	DominanceMatureYears・DominanceIntegralSpeed	世界	SimCore/Privileges.cs:92 → SimCore/Privileges.cs:85	機械	一部だけ働く	錨なし
+S27-H010	~~昇格した植民地は支配度0から始まる~~（2026-11-08 (961)）開幕の一括昇格（MultiNationSim.cs の PromoteAllColonies の呼び口の直後）は 1.0 から・途中の接収（Diplomacy.cs の AcquireColony→PromoteColonyToRegion）は 0 から	OpeningColonyDominanceFull	世界	SimCore/MultiNationSim.cs:149 → SimCore/Politics.cs:936	機械	働く	
+S27-H011	併合年のデータで格と支配度を決める（B14）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S27-H012	支配の4区分（国家・在地・外国・無統治）	tUngov・RuleRelaxSpeed	世界	SimCore/Politics.cs:918 → SimCore/Politics.cs:920 → SimCore/Politics.cs:921	機械	働く	打ち切り・錨なし
+S27-H013	4区分で公共財の到達と課税・徴兵の基盤を割る	Rule	世界	SimCore/Fiscal.cs:417 → SimCore/Fiscal.cs:424	機械	働く	
+S27-H014	条約港に外国の持分を積む	ForeignRuleFromTreaty	世界	SimCore/Diplomacy.cs:2786 → SimCore/Diplomacy.cs:2787	機械	働く	
+S27-H015	戦力投射の起点を実効支配の港へ広げる	SimCore	世界	SimCore/AgeLayout.cs:1	機械	休眠	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S27-H016	平時の徴募の遺恨	ConscriptGrievanceRate	世界	SimCore/Military.cs:274	機械	休眠	錨なし
+S27-H017	州パネルの支配の半円	SimCore	世界	SimCore/AgeLayout.cs:1	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S27-H018	分離圧力	CultureSecessionWeight・SecessionHoldCoercion・SecessionHoldPerPop・SecessionPressureScale	世界	SimCore/Politics.cs:821 → SimCore/Politics.cs:822 → SimCore/Politics.cs:834	機械	一部だけ働く	打ち切り
+S27-H019	文化距離は民族の実体から出る	CultureDistanceFromEthnic	世界	SimCore/Politics.cs:818	機械	働く	
+S27-H020	民族主因の分離	MinorityMilitancy・SecessionCultureAdditive	世界	SimCore/Politics.cs:68	機械	一部だけ働く	
+S27-H021	国民意識の分離割引		判定できず		機械	働く	錨なし
+S27-H022	保持力に投射が掛かる（遠い領土は保ちにくい）	DistanceWarDecay・SecessionHoldProjection	世界	SimCore/Diplomacy.cs:2783 → SimCore/Diplomacy.cs:2784 → SimCore/Diplomacy.cs:2786	機械	働く	打ち切り
+S27-H023	同時多発は保持力を割る	SecessionHoldSharedArmy	世界	SimCore/Politics.cs:879	機械	一部だけ働く	
+S27-H024	同時独立（分離は戦争になる）	DeclareCivilWar	世界	SimCore/MultiNationSim.cs:267	機械	一部だけ働く	
+S27-H025	分離戦の決着	WhitePeaceScore	世界	SimCore/Diplomacy.cs:2369	機械	働く	
+S27-H026	分離する州は開戦の時点で新しい国になる	SpawnNation	世界	SimCore/MultiNationSim.cs:259	機械	働く	
+S27-H027	独立＝旧少数派がこの国の中核になる	Seceded・Sovereign	世界	SimCore/MultiNationSim.cs:340 → SimCore/MultiNationSim.cs:395	機械	働く	
+S27-H028	建国した国は文明を引き継ぐ	Discovered	世界	SimCore/BilateralMarket.cs:64 → SimCore/BilateralMarket.cs:66	機械	働く	
+S27-H029	建国名の解決	SecessionNames・Resolve	世界	SimCore/MultiNationSim.cs:353	機械	働く	
+S27-H030	独立直後の講和相当	PostWarTension	世界	SimCore/Diplomacy.cs:445	機械	未確かめ	
+S27-H031	残骸国家の自然再併合	RumpReabsorbYears・RumpGdpFractionOfParent・RumpParentName	世界	SimCore/MultiNationSim.cs:942	機械	一部だけ働く	
+S27-H032	分離で失った州は武力でしか戻らない		判定できず		機械	働かない（消した）	錨なし
+S27-H033	侵略＝弱小への唯一の動詞	InvadeMilitaryFactor・MaxDependents	世界	SimCore/World.cs:1743 → SimCore/World.cs:1812	機械	働く	
+S27-H034	侵略の代価＝国力比	ColonizeSubmitFloorMilitary・ColonizeSubmitRatio・ColonizeWillSuperiorityDiscount・ExpansionWillCap	世界	SimCore/Diplomacy.cs:1989	機械	働く	
+S27-H035	渡海のゲート（船・制海権・糧食）	InvadeRationBase・InvadeRationPerMilitary・InvadeSeaControlMin・InvadeShipsBase	世界	SimCore/World.cs:1696 → SimCore/World.cs:1701 → SimCore/World.cs:1751	機械	未確かめ	打ち切り
+S27-H036	キニーネ不足は遠征軍が溶ける	RequiresQuinine・EpidemicSeverity	世界	SimCore/World.cs:1778	機械	働く	
+S27-H037	屈服か戦争か	ColonizeAnnexMilitancy	世界	SimCore/Diplomacy.cs:1953 → SimCore/Crime.cs:23 → SimCore/Crime.cs:25	機械	働く	打ち切り
+S27-H038	接収した植民地はその場で州になる	AcquireColony	世界	SimCore/Diplomacy.cs:1955	機械	働く	
+S27-H039	侵略は他の列強との緊張を上げる	ColonizeRivalTension	世界	SimCore/Diplomacy.cs:2125	機械	未確かめ	
+S27-H040	近接緊張	AddProximityTension・ProximityTensionMax	世界	SimCore/World.cs:1872 → SimCore/World.cs:1875	機械	働く	
+S27-H041	AIの侵略	ColonizeValueGdpPer100k	世界	SimCore/Diplomacy.cs:1742 → SimCore/Diplomacy.cs:1743 → SimCore/Diplomacy.cs:1744	機械	働く	打ち切り・錨なし
+S27-H042	割譲の渡海の割り増し	CessionSeaCrossingWeight・SeaInvasionControlMin	世界	SimCore/Diplomacy.cs:2850 → SimCore/Diplomacy.cs:2859	機械	未確かめ	
+S27-H043	植民地格の州は講和で複数まとめて割譲される	ColonyCaptureBudget・ColonyCaptureCostBase・ColonyCaptureMax・ColonyCapturePopCost	世界	SimCore/Diplomacy.cs:2561 → SimCore/Diplomacy.cs:2605	機械	働く	
+S27-H044	奪取費の開発度を州から読む（B2）	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	働かない（消した）	
+S27-H045	奪取の射程ゲート	ColonyCaptureDistanceWeight	世界	SimCore/Diplomacy.cs:2595	機械	未確かめ	
+S27-H046	武力で奪った土地ほど従わない	ConquestColonyMilitancy	世界	SimCore/Diplomacy.cs:2610 → SimCore/Crime.cs:23 → SimCore/Crime.cs:25	機械	働く	打ち切り
+S27-H047	征服は中核民族を薄める（廃止の見出し）	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	働かない（消した）	
+S27-H048	講和で狙う土地への関心	Diplomacy・World	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S27-H049	遠すぎる国は属国にできない		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S27-H050	議会が従属条項を拒む	TreatyRatificationControlThreshold	世界	SimCore/Diplomacy.cs:2693 → SimCore/Diplomacy.cs:2696	機械	未確かめ	
+S27-H051	初期の史実従属関係	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働く	
+S27-H052	変名（条件を満たす州を集めると国名が変わる）	Check・Table	世界	SimCore/Diplomacy.cs:800	機械	働く	
+S27-H053	変体の成立判定	Qualifies	世界	SimCore/Formations.cs:284	機械	働く	
+S27-H054	段位の一方向性	FormationTier	世界	SimCore/Formations.cs:282	機械	働く	
+S27-H055	世界に同名は一つ	RenameNation	世界	SimCore/Formations.cs:288	機械	働く	
+S27-H056	成立時の遷都	SetCapital	世界	SimCore/Formations.cs:295	機械	働く	
+S27-H057	変名の正統性ボーナス	SimCore	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した＝(1081)）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S27-H058	統一戦争（プレイヤーの動詞）	UnificationCandidate・UnificationV1・UnificationNatioShare	世界	SimCore/Diplomacy.cs:1639 → SimCore/Diplomacy.cs:1640	機械	一部だけ働く	
+S17-H001	政体ラベルの導出	ConstitutionalControlExit・ConstitutionalControlFloor	世界	SimCore/CrownParliament.cs:155	機械	この波の線が埋める (889) c75cp	
+S17-H002	王権の登録簿	ApplyRegime	世界	SimCore/Diplomacy.cs:2734	機械	この波の線が埋める (889) c75cp	
+S17-H003	議会圧力・王権圧力・共和廃位	ParliamentPressureRate	世界	SimCore/CrownParliament.cs:49	機械	この波の線が埋める (889) c75cp	
+S17-H004	王権の形の変異（幕府の終わり・官僚絶対主義）	ShogunateEndMilitancy・ShogunateEndTension	世界	SimCore/CrownParliament.cs:75 → SimCore/CrownParliament.cs:76	機械	この波の線が埋める (889) c75cp	
+S17-H005	軍が議会統制を押し戻す	ArmyPcPressure	世界	SimCore/CrownParliament.cs:58	機械	この波の線が埋める (889) c75cp	
+S17-H006	軍の統帥権	ArmyMilitarismAffinity	世界	SimCore/CrownParliament.cs:37 → SimCore/CrownParliament.cs:102 → SimCore/CrownParliament.cs:22	機械	この波の線が埋める (889) c75cp	
+S17-H007	破産による議会召集	SummonParliamentRate	世界	SimCore/CrownParliament.cs:14	機械	この波の線が埋める (889) c75cp	
+S17-H008	ストルイピン後退（王権の巻き戻し）	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H009	軍帰属と協力度	CoopClassAffinityWeight・CoopConflictMemoryWeight・CoopPolicyGapWeight	世界	SimCore/CrownParliament.cs:32	機械	この波の線が埋める (889) c75cp	
+S17-H010	世論と体制の協力度	CoopPublicRegime	世界	SimCore/CrownParliament.cs:107 → SimCore/CrownParliament.cs:108	機械	この波の線が埋める (889) c75cp	錨なし
+S17-H011	革命の波（国際伝播）（廃止の見出し）	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	この波の線が埋める (889) c75cp	
+S17-H012	矯正講和（政体の押し付け）	ImposedRegimeLegitimacy	世界	SimCore/Diplomacy.cs:2737 → SimCore/ArmyShape.cs:177	機械	この波の線が埋める (889) c75cp	
+S17-H013	議会の講和批准	TreatyRatificationControlThreshold	世界	SimCore/Diplomacy.cs:2693 → SimCore/Diplomacy.cs:2696	機械	この波の線が埋める (889) c75cp	
+S17-H014	就学履歴のストック	SchoolingConversion	世界	SimCore/Politics.cs:151 → SimCore/Politics.cs:156 → SimCore/Politics.cs:157	機械	働く（旗は (1282) で焼き込み・機能は残る〔(1287) 合流が反証役 v の指摘で直した〕）＋コミット da0b	打ち切り
+S17-H015	伝統教義の近代化ゲート（黒船動学）（廃止の見出し）		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H016	非選挙政体の綱領免除（廃止の見出し）		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H017	政治量の単一実装	PoliticalQuantities	世界	SimCore/ArmyShape.cs:177	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H018	不満の内訳の診断		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H019	説明API	Explain	世界	SimCore/CapitalMarket.cs:72	機械	この波の線が埋める (889) c75cp	
+S17-H020	国内勢力のスナップショット	FactionSnapshot	世界	SimCore/EconomyStep.cs:1163 → SimCore/EconomyStep.cs:1164	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H021	分離リスクの可視化（廃止の見出し）	SecessionHold	画面	SimCore/NationBrief.cs:88	機械	この波の線が埋める (889) c75cp	
+S17-H022	権力と政体の表示		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H023	恐怖政治と政変の記録		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H024	勢力強度の実測		判定できず		機械	この波の線が埋める (889) c75cp	錨なし
+S17-H025	議会統制力	ConstitutionalControlFloor	世界	SimCore/CrownParliament.cs:61	機械	この波の線が埋める (889) c75cp	
+S17-H026	予算法（誰が歳出を決めるか）	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	この波の線が埋める (889) c75cp	
+S17-H027	統帥法（誰が軍を指揮するか）	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	この波の線が埋める (889) c75cp	
+S17-H028	権力の取り分（王権・議会・軍部・革命勢力）	CoalitionClosenessFloor	世界	SimCore/PowerAffinity.cs:224 → SimCore/PowerAffinity.cs:225 → SimCore/PowerAffinity.cs:227	機械	この波の線が埋める (889) c75cp	
+S17-H029	軍が統帥権を独占する条件	ArmyHoldsCommand	世界	SimCore/PowerAffinity.cs:183	機械	この波の線が埋める (889) c75cp	
+S17-H030	権力の表モデル（診断専用）（廃止の見出し）	PowerShares	世界	SimCore/CrownParliament.cs:19 → SimCore/CrownParliament.cs:20 → SimCore/CrownParliament.cs:12	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H031	床交差による政体の再ラベル	ConstitutionalControlExit	世界	SimCore/CrownParliament.cs:155	機械	この波の線が埋める (889) c75cp	
+S17-H032	王権の巻き戻し（ストルイピン後退）	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H033	議会圧力と王権圧力	ParliamentPressureRate・PolityInertia	世界	SimCore/CrownParliament.cs:49	機械	この波の線が埋める (889) c75cp	
+S17-H034	軍による押し戻し	ArmyPcPressure	世界	SimCore/CrownParliament.cs:58	機械	この波の線が埋める (889) c75cp	
+S17-H035	廃位	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H036	王権の形の変異	CrownParliament	世界	SimCore/CrownParliament.cs:3	機械	この波の線が埋める (889) c75cp	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-H037	下賜（欽定憲法）	GrantedControlOnReform・ReformGrantPcWidth	世界	SimCore/Politics.cs:364	機械	この波の線が埋める (889) c75cp	
+S17-H038	協力度と軍帰属	ArmyMilitarismAffinity・CoopClassAffinityWeight・CoopConflictMemoryWeight・CoopPolicyGapWeight	世界	SimCore/CrownParliament.cs:37 → SimCore/CrownParliament.cs:102 → SimCore/CrownParliament.cs:22	機械	この波の線が埋める (889) c75cp	
+S18-H001	得票の算出	ComputeVotes	世界	SimCore/Parliament.cs:39	機械	未確かめ	
+S18-H002	参政権のゲート	ModernEliteSubCensusVoice	世界	SimCore/InterestGroups.cs:75	機械	未確かめ	
+S18-H003	選挙（4年周期・第一党が組閣）	ElectionIntervalQuarters	世界	SimCore/Parliament.cs:56	機械	未確かめ	
+S18-H004	不信任と繰り上げ選挙	EarlyElectionMinQuarters・NoConfidenceThreshold	世界	SimCore/Parliament.cs:53 → SimCore/Parliament.cs:56	機械	未確かめ	
+S18-H005	議会の解散		判定できず		機械	未確かめ	錨なし
+S18-H006	総選挙の公示と加担	ElectionPushHalfPerVoter・ElectionPushScale	世界	SimCore/World.cs:440	機械	未確かめ	
+S18-H007	買収しやすさの富加重	ElectionBribePovertyWeight	世界	SimCore/World.cs:439 → SimCore/World.cs:440	機械	未確かめ	
+S18-H008	マニフェスト（選挙の公約）	ManifestoCreditDecay・ManifestoFulfillCredit・ManifestoFulfillMove	世界	SimCore/Parliament.cs:325 → SimCore/Ideology.cs:58	機械	未確かめ	
+S18-H009	議席の凍結（レームダック）		判定できず		機械	未確かめ	錨なし
+S18-H010	開院時の議席		判定できず		機械	未確かめ	錨なし
+S18-H011	選挙制度の歪み	ElectoralDistortion	世界	SimCore/Parliament.cs:167	機械	未確かめ	
+S18-H012	3党の綱領（法軸だけ）（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S18-H013	少数与党は綱領を通せない（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S18-H014	連立相手への歩み寄り（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S18-H015	非選挙政体は綱領を持たない（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S18-H016	動的な政党の結党と解党	PartyFormCohesion	世界	SimCore/Parliament.cs:221	機械	未確かめ	
+S18-H017	政党は「族」と「出自」の2つを持つ	Ideo・Bloc	世界	SimCore/EconomyStep.cs:1166	機械	未確かめ	
+S18-H018	土地は旧支配層の政治力	LandedPowerCapitalization	世界	SimCore/InterestGroups.cs:40	機械	一部だけ働く	
+S18-H019	政策の好みは経済から出る	Pref	世界	SimCore/FactionSnapshot.cs:127 → SimCore/FactionSnapshot.cs:128 → SimCore/FactionSnapshot.cs:130	機械	一部だけ働く	打ち切り
+S18-H020	議席が法を動かす重み	ParliamentLawWeight	世界	SimCore/PolicyPreferences.cs:400 → SimCore/PolicyPreferences.cs:474 → SimCore/PolicyPreferences.cs:478	機械	未確かめ	打ち切り
+S18-H021	議会の二重票の是正	ParliamentStreetSupersede	世界	SimCore/PolicyPreferences.cs:446	機械	未確かめ	
+S18-H022	参政権の梯子と革命の脅威	SuffrageConcession	世界	SimCore/PolicyPreferences.cs:122	機械	未確かめ	
+S18-H023	労働闘争による資本の譲歩	LaborMilitancyConcession	世界	SimCore/PolicyPreferences.cs:309 → SimCore/PolicyPreferences.cs:310 → SimCore/FactionSnapshot.cs:127	機械	未確かめ	打ち切り
+S18-H024	国家の歳入要求（第4の主体）	TariffStateRevenueWeight	世界	SimCore/PolicyPreferences.cs:295 → SimCore/PolicyPreferences.cs:304 → SimCore/FactionSnapshot.cs:127	機械	未確かめ	打ち切り
+S18-H025	年金の高齢受益者	PensionOldWeight	世界	SimCore/PolicyPreferences.cs:283 → SimCore/FactionSnapshot.cs:127 → SimCore/FactionSnapshot.cs:128	機械	未確かめ	打ち切り
+S18-H026	州の関税利害と輸出利害	RentProtectionWeightCoef・TariffExportOppositionWeight・TariffInterestPrefWeight	世界	SimCore/PolicyPreferences.cs:304 → SimCore/FactionSnapshot.cs:127 → SimCore/FactionSnapshot.cs:128	機械	一部だけ働く	打ち切り
+S18-H027	統帥権（軍＝第4の勢力）	ArmyPoliticalWeight	世界	SimCore/PolicyPreferences.cs:427	機械	未確かめ	
+S18-H028	小営業（第4の束）	InterestGroups・PolicyPreferences	世界	SimCore/Fiscal.cs:423	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S20-H001	POP の義務は1本の率（2026-09-30 (124)・支払いの段3-4＝B6・作者裁定 Q4）		判定できず		機械	未確かめ	錨なし
+S20-H002	所得税		判定できず		機械	未確かめ	錨なし
+S20-H003	所得税・累進の行政力の天井（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S20-H004	累進課税		判定できず		機械	未確かめ	錨なし
+S20-H005	人頭税	PollTaxRate	世界	SimCore/Fiscal.cs:446 → SimCore/Fiscal.cs:450 → SimCore/Fiscal.cs:40	機械	未確かめ	打ち切り
+S20-H006	土地税		判定できず		機械	この波の線が埋める (891) c75ds	錨なし
+S20-H007	身分制の免税	PrivilegeTaxDiscount	世界	SimCore/Fiscal.cs:410 → SimCore/Fiscal.cs:418	機械	未確かめ	
+S20-H008	専売	StateMonopolyLeakMax・StateMonopolyMargin	世界	SimCore/EconomyStep.cs:596	機械	未確かめ	
+S20-H009	十分の一税（教会税）	TitheRate	世界	SimCore/Fiscal.cs:22 → SimCore/Fiscal.cs:24	機械	未確かめ	
+S20-H010	行政力の移動平均		判定できず		機械	未確かめ	錨なし
+S20-H011	間接税の予算基数への算入		判定できず		機械	未確かめ	錨なし
+S20-H012	汚職による徴収漏れ	World	世界	SimCore/Agents.cs:5	機械	未確かめ	
+S20-H013	監視は法で買う		判定できず		機械	未確かめ	錨なし
+S20-H014	汚職の分け前は官職の地代になる		判定できず		機械	未確かめ	錨なし
+S20-H015	予算の大きさ（歳入のシェア）	AdminBudgetFrac・FiscalCapacitySmoothing	世界	SimCore/Fiscal.cs:93 → SimCore/Fiscal.cs:95 → SimCore/Fiscal.cs:99	機械	未確かめ	
+S20-H016	軍需の請求額を必要額で切る	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S20-H017	行政の購買と首都からの距離（2026-09-30 (135) に行政費の人頭割りから移した）	DistanceWarDecay	世界	SimCore/Diplomacy.cs:2783 → SimCore/Diplomacy.cs:2784 → SimCore/Diplomacy.cs:2786	機械	未確かめ	打ち切り
+S20-H018	治安維持力の維持費（2026-09-30 (135) に係数ごと削除）（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S20-H019	社会保障・年金の給付	WelfareRevenueShare	世界	SimCore/Fiscal.cs:245 → SimCore/Fiscal.cs:246 → SimCore/Fiscal.cs:248	機械	未確かめ	
+S20-H020	国家の支払い率（全ての行に同じ率）	Simulation・World・StepConstruction	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S20-H021	国庫の潤沢を支出へ回す	World・Simulation	世界	SimCore/Agents.cs:5	機械	未確かめ	
+S20-H022	AIの財政規律	CrisisAusterityRelief	世界	SimCore/SelfPlay.cs:997 → SimCore/SelfPlay.cs:998 → SimCore/SelfPlay.cs:999	機械	未確かめ	打ち切り
+S20-H023	AIの通貨制度と資本移動の判断		判定できず		機械	未確かめ	錨なし
+S20-H024	国庫が潤沢なら減税	RelieveOpulence	世界	SimCore/SelfPlay.cs:1106	機械	働く（旗は (1282) で焼き込み・機能は残る〔(1287) 合流が反証役 v の指摘で直した〕）＋コミット fed0	
+S20-H025	レバーのハード制約の可視化		判定できず		機械	未確かめ	錨なし
+S20-H026	特権の台帳	PrivilegeLedgerEnabled	世界	SimCore/EconomyStep.cs:649	機械	未確かめ	
+S20-H027	王権の取り分に比例する免税	PrivilegeFromCrownShare	世界	SimCore/Fiscal.cs:458	機械	未確かめ	
+S20-H028	参政権の範囲と課税への同意	SuffrageInclusion	世界	SimCore/Fiscal.cs:423	機械	未確かめ	
+S20-H029	支配度で課税ベースと給付の届き方を割る		判定できず		機械	未確かめ	錨なし
+S20-H030	暮らせない官僚の汚職	World	世界	SimCore/Agents.cs:5	機械	未確かめ	
+S20-H031	貴族も投資家に数える	CapitalMarket	世界	SimCore/CapitalMarket.cs:5	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S20-H032	義務教育費の国庫の現金クランプ（⚠ 2026-09-27 に焼き込み・2026-09-28 支払いの一元化 段2-1で撤去＝国家の支払い率 r）	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S20-H033	恐慌の谷での前倒し起債（2026-09-28 (89) に係数ごと削除）（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S20-H034	開発国家の補助金	AiDevelopmentalSubsidy	世界	SimCore/SelfPlay.cs:1073	機械	未確かめ	
+S20-H035	金本位志向の前線比		判定できず		機械	未確かめ	錨なし
+S20-H036	金本位の再加入クールダウン（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S22-H001	貨幣の3つの段（不換→銀→金）	GoldWishFromBoard・GoldLiteracyLine・MonetaryPeerPullScale・MonetaryStandard	世界	SimCore/SelfPlay.cs:625 → SimCore/SelfPlay.cs:626 → SimCore/Government.cs:36	機械	働く（期待の文が古い）	
+S22-H002	金本位の信用ゲートと強制離脱	GoldSuspendMinFundingRatio・GoldCoverMin・GoldStandardMinFunding	世界	SimCore/Fiscal.cs:213	機械	働く	
+S22-H003	再加入のシュミットトリガー	GoldRejoinCoverMargin	世界	SimCore/Fiscal.cs:118 → SimCore/Fiscal.cs:120 → SimCore/Fiscal.cs:121	機械	働く	
+S22-H004	兌換可能性の連続化	convTarget・ConvertibilityDropSpeed・ConvertibilityRiseSpeed	世界	SimCore/World.cs:1270 → SimCore/CapitalMarket.cs:60 → SimCore/CapitalMarket.cs:61	機械	働く	打ち切り・錨なし
+S22-H005	銀の段の軽い規律		判定できず		機械	働く（銀と金の別は未確かめ）	錨なし
+S22-H006	造幣（本位金属の買い上げ）	MintGold・MintFloorBuyRatePerMonth・MintReserveTargetWeight	世界	SimCore/Simulation.cs:1930	機械	一部だけ働く	
+S22-H007	造幣局の市場買い		判定できず		機械	働く（頻度は未確かめ）	錨なし
+S22-H008	造幣の買いを需要として数える	LastDemand	世界	SimCore/BilateralMarket.cs:25 → SimCore/BilateralMarket.cs:972 → SimCore/BilateralMarket.cs:974	機械	働く	打ち切り
+S22-H009	法が捨てた金属の投げ売り	SellDemonetizedReserves・SellReserve・MintReserveSellRatePerMonth	世界	SimCore/Simulation.cs:2294	機械	働く	
+S22-H010	鋳造の代金は④の持分（2026-09-30 (124)・支払いの段3-5＝C8・旧「鋳造代金の賃金分」）	impShare・PaySales	世界	SimCore/Simulation.cs:2344 → SimCore/Simulation.cs:2345 → SimCore/Simulation.cs:2348	機械	働く	
+S22-H011	トリレンマ	TrilemmaRateResponse	世界	SimCore/Government.cs:169 → SimCore/Government.cs:171 → SimCore/CapitalMarket.cs:71	機械	働く（頻度は未確かめ）	打ち切り
+S22-H012	資本移動の法	CapitalControlOpenness	世界	SimCore/Fiscal.cs:372 → SimCore/Fiscal.cs:374 → SimCore/Fiscal.cs:377	機械	一部だけ働く	打ち切り
+S22-H013	物価水準	MonetaryPriceSensitivity・MonetaryTrendSpeed・PriceLevelFloor	世界	SimCore/World.cs:1280 → SimCore/BilateralMarket.cs:20 → SimCore/BilateralMarket.cs:862	機械	働く	打ち切り
+S22-H014	為替相場	ExchangeRateCeil・ExchangeRateFloor・ExchangeRateSpeed・ExchangeTradeAdjust	世界	SimCore/World.cs:1297 → SimCore/World.cs:1308 → SimCore/World.cs:1309	機械	一部だけ働く	打ち切り
+S22-H015	外資信用（対外信用の4つの内訳）	BondYieldFlightWeight・DebtDistressRatio・OffGoldCapitalPenalty	世界	SimCore/CapitalMarket.cs:57 → SimCore/CapitalMarket.cs:61 → SimCore/CapitalMarket.cs:62	機械	働く	打ち切り
+S22-H016	銀行準備の内生化	Gold	世界	SimCore/BilateralMarket.cs:657 → SimCore/BilateralMarket.cs:698 → SimCore/BilateralMarket.cs:700	機械	働く	打ち切り
+S22-H017	タンス預金	hoardRatio・CurrencyHoldingRatio・HoardPanicWeight	世界	SimCore/Credit.cs:59 → SimCore/Credit.cs:12 → SimCore/BilateralMarket.cs:657	機械	働く（天井は届かない）	打ち切り
+S22-H018	信用乗数の発展度スケール	CreditMultiplier	世界	SimCore/Credit.cs:69 → SimCore/Credit.cs:80 → SimCore/Credit.cs:86	機械	一部だけ働く（期待の文が古い）	打ち切り
+S22-H019	ミンスキー型の信頼動学	ConfidenceSpeed・PanicSpeed	世界	SimCore/Credit.cs:28 → SimCore/Credit.cs:31 → SimCore/Credit.cs:30	機械	働く（頻度は未確かめ）	打ち切り・錨なし
+S22-H020	信頼を崩す経路	targetConf	世界	SimCore/Credit.cs:28 → SimCore/Credit.cs:31 → SimCore/Credit.cs:30	機械	働く（頻度は未確かめ）	打ち切り・錨なし
+S22-H021	シティ型の過熱脆弱性	OverheatFragility・OverheatFragilityThreshold	世界	SimCore/Credit.cs:25 → SimCore/Credit.cs:26 → SimCore/Credit.cs:28	機械	働く	打ち切り
+S22-H022	銀行の取り付けと最後の貸し手	LolrHeatTrigger	世界	SimCore/Credit.cs:82 → SimCore/Credit.cs:83 → SimCore/Credit.cs:84	機械	働く	打ち切り・錨なし
+S22-H023	金本位を守るための与信の絞り	GoldCoverCreditRestraint	世界	SimCore/Credit.cs:70	機械	働く（床は届かない〈推〉）	
+S22-H024	与信の注入と回収	CreditAdjustSpeed・InterestRateEffect	世界	SimCore/Credit.cs:47 → SimCore/Credit.cs:49	機械	働く	
+S22-H025	与信過熱度	HeatClampMax	世界	SimCore/Credit.cs:38 → SimCore/Credit.cs:25 → SimCore/Credit.cs:26	機械	働く	打ち切り
+S22-H026	国際資本市場	CapitalIndTarget・CapitalContagion・CapitalCreditFloor	世界	SimCore/CapitalMarket.cs:11	機械	一部だけ働く	
+S22-H027	資本逃避・配当・新規流入	CapitalFlightRatePerQuarter・divFci0	世界	SimCore/CapitalMarket.cs:112 → SimCore/CapitalMarket.cs:114 → SimCore/CapitalMarket.cs:124	機械	働く（保存の食い違い 0）	打ち切り
+S22-H028	自国資本の逃避	CapitalFlightDistrustThreshold	世界	SimCore/CapitalMarket.cs:89 → SimCore/CapitalMarket.cs:92	機械	働く（頻度は未確かめ）	
+S22-H029	外資の吸収能力	abs・CapitalCreditFloor	世界	SimCore/CapitalMarket.cs:70 → SimCore/CapitalMarket.cs:71 → SimCore/CapitalMarket.cs:79	機械	働く（ソース）・文書が古い（頻度は未確かめ＝列なし）	打ち切り
+S22-H030	金融危機の国際伝染	CapitalContagion	世界	SimCore/CapitalMarket.cs:80 → SimCore/CapitalMarket.cs:159 → SimCore/CapitalMarket.cs:160	機械	働く	
+S22-H031	貨幣保存の恒等式	MoneyConservation	世界	SimCore/Simulation.cs:216	機械	働く	
+S22-H032	反景気循環の金融政策	PreTightenHeatFrac	世界	SimCore/SelfPlay.cs:990 → SimCore/Government.cs:161 → SimCore/Government.cs:171	機械	働く	打ち切り
+S22-H033	実効貸出金利	SimCore	世界	SimCore/AgeLayout.cs:1	機械	休眠	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H034	金利の内訳説明	呼び出し@Fiscal.cs:225	世界	SimCore/Fiscal.cs:225	機械	働かない（読み手 0）・文書が古い	門の行＝先を追わず
+S22-H035	与信目標の内訳説明	呼び出し@Credit.cs:41	世界	SimCore/Credit.cs:41	機械	一部だけ働く（画面に出ない・Runner の内訳の動詞だけ）・文書が古い	門の行＝先を追わず・錨なし
+S22-H036	投資収益率と為替の内訳説明	呼び出し@CapitalMarket.cs:74・呼び出し@World.cs:1313	世界	SimCore/CapitalMarket.cs:74	機械	一部だけ働く（画面に出ない・Runner の内訳の動詞だけ）・文書が古い	門の行＝先を追わず・錨なし
+S22-H037	予算表（予想と実効の2列）	Budget・gLand	世界	SimCore/BilateralMarket.cs:696 → SimCore/BilateralMarket.cs:883	機械	働く（表示・ソース）・文書が古い	
+S22-H038	国庫の台帳	SampleTreasuryLedger・LedgerOf	画面	App/ViewModels/GameViewModel.cs:382	機械	働く（表示・ソース）・文書が古い	
+S22-H039	政策金利と貸出金利の表示		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S22-H040	兌換カバー率の表示	呼び出し@FiscalTables.cs:297・CoverVisible	画面	Display/FiscalTables.cs:297	機械	働く（表示・ソース）・文書が古い	門の行＝先を追わず
+S22-H041	家計債務と損失の負債化の表示	門@FiscalTables.cs:295・呼び出し@FiscalTables.cs:294・HouseholdLoanVisible	画面	Display/FiscalTables.cs:295	機械	一部だけ働く	門の行＝先を追わず
+S22-H042	国債のヘッダー表示		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S22-H043	連合維持費は治安と行政の役務の給与（2026-09-30 (117)・旧「○ 抑圧装置の維持費の帰属」＝休眠の傾斜を置き換え）→ **2026-09-30 (135) に連合維持費ごと撤去**＝同じ役務（兵士の兵力・官僚の行政）を購買と給与の上乗せで二重・三重に払っていた＝兵士と官僚の給与は兵力と行政の購買の1本（遠い州の割増は行政の購買へ＝上の「行政の購買と首都からの距離」）（廃止の見出し）	SimCore・InternationalMarket	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した＝(135)）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H044	国債金利の債務二次項（2026-09-29 (96) に係数ごと削除）（廃止の見出し）		判定できず		機械	働かない（消した＝(96)）	錨なし
+S22-H045	民間貸出金利のキャッシュフロー	SimCore	世界	SimCore/AgeLayout.cs:1	機械	休眠	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H046	未払い利息の複利化	SimCore	世界	SimCore/AgeLayout.cs:1	機械	休眠	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H047	需要駆動の与信（廃止の見出し）		判定できず		機械	働かない（消した＝(82)）	錨なし
+S22-H048	家計の個人債務	DebtRuinRatio・HouseholdCreditMonths・PopDebtDriven	世界	SimCore/Meritocracy.cs:210 → SimCore/Meritocracy.cs:212	機械	休眠	
+S22-H049	財政カデンスの四半期ゲート		判定できず		機械	働かない（消した）	錨なし
+S22-H050	跛行本位	SimCore	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した＝(210)）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H051	造幣の両側の売買	MintParitySells	世界	SimCore/Simulation.cs:2313	機械	休眠	
+S22-H052	銀の平価を金銀比から導く	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働く（期待の文が古い）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S22-H053	シルバーラッシュ	SilverRushEnabled	世界	SimCore/Simulation.cs:684 → SimCore/Simulation.cs:706	機械	休眠	
+S24-H001	緊張から戦争が始まる（宣戦布告のボタンは無い）	WarDeclareTension・WarTriggerMonths・WarWearyThreshold・WarGateOpen・TriggerWars	世界	SimCore/Diplomacy.cs:1315 → SimCore/Diplomacy.cs:1326	機械	働く	
+S24-H002	届かない相手には宣戦しない	DefendProjectionMin・WorthFighting	世界	SimCore/Diplomacy.cs:1301	機械	一部だけ働く	
+S24-H003	開戦寸前の屈服	AISubmitLegitCost・AISubmitMilRatio・ConcedeTensionTarget・SideMilitary	世界	SimCore/Diplomacy.cs:1352 → SimCore/Diplomacy.cs:1353	機械	働く（段 E・F の線が畳む）	
+S24-H004	最後通牒（プレイヤー版）	ResolvePendingWar	計器だけ	Runner/PlayHarness.cs:721	機械	未確かめ（自走では 0）	
+S24-H005	戦争見通し	WarScale	世界	SimCore/SelfPlay.cs:632 → SimCore/SelfPlay.cs:634 → SimCore/Government.cs:194	機械	未確かめ（表示）	
+S24-H006	同盟の参戦（義務は無い）	AllyJoinTension・AntiHegemonJoinFactor・JoinAllies・AllyJoinThreshold	世界	SimCore/Diplomacy.cs:1537	機械	働く	
+S24-H007	同盟国も勝ち目と国難を見る	AllyJoinFoodMin・AllyJoinFundingMin・AllyJoinLegitimacyMin・AppeaseMilitaryRatio・hopeless	世界	SimCore/Diplomacy.cs:1559	機械	未確かめ（列なし）	
+S24-H008	参戦の連鎖	WarChainDepthPenalty・WarChainMaxDepth・joinThreshold	世界	SimCore/Diplomacy.cs:1547 → SimCore/Diplomacy.cs:1569	機械	未確かめ（S25-22 と同じ・深さの列なし）	
+S24-H009	参戦要請と見送りの信義	AllyRefusalTension・ResolveCallToArms	世界	SimCore/Diplomacy.cs:1565	機械	未確かめ（列なし）	
+S24-H010	宗主の防衛義務	DefendProjectionMin・DefendDependent	世界	SimCore/Diplomacy.cs:1301	機械	働く	
+S24-H011	戦争熱（世論）	WarFeverMilSpend・WarFeverMilitancy・WarFeverMilitancyGate・WarFeverMilitarism・WarFever	世界	SimCore/World.cs:1638	機械	一部だけ働く	
+S24-H012	余剰戦力（膨張意欲）の蓄積	ExpansionWillBourgeois・ExpansionWillCap・ExpansionWillGrowth・WarFeverThreshold・TickExpansionWill	世界	SimCore/World.cs:1654	機械	一部だけ働く（上限に張り付く）	
+S24-H013	主戦論は軍事費の「水準」でなく「シェア」で測る	World・MilitaryBudgetShare	世界	SimCore/Agents.cs:5	機械	働く	
+S24-H014	侵略（唯一の攻撃の動詞）	ColonizeAnnexMilitancy・ColonizeRivalTension・ColonizeSubmitFloorMilitary・ColonizeSubmitRatio・InvadeMilitaryFactor・Subjugate	世界	SimCore/Diplomacy.cs:1953 → SimCore/Crime.cs:23 → SimCore/Crime.cs:25	機械	働く（段 E・F の線が畳む）	打ち切り
+S24-H015	遠征の技術ゲート	SimCore・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	文書が古い（門は消えた）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H016	遠征の物資（船・糧食・キニーネ）	EpidemicSeverity・InvadeRationBase・InvadeRationPerMilitary・InvadeSeaControlMin・InvadeShipReq・InvadeRations	世界	SimCore/World.cs:903 → SimCore/World.cs:912 → SimCore/World.cs:916	機械	働く	打ち切り
+S24-H017	統一戦争のAI	UnificationV1Only・TryUnificationWars	世界	SimCore/Formations.cs:343	機械	一部だけ働く	錨なし
+S24-H018	戦線の押し合い（戦勝点）	WarPushSpeed・FrontPush・fronts	世界	SimCore/Diplomacy.cs:2276 → SimCore/Diplomacy.cs:834	機械	働く	
+S24-H019	塹壕と戦車	TrenchDefenseWeight・TrenchAdjust	世界	SimCore/Diplomacy.cs:2135	機械	未確かめ（列なし）	
+S24-H020	決定的会戦の揺らぎ		判定できず		機械	働く	錨なし
+S24-H021	届かない戦線には運も立たない	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働く（門は閉じる）・届かない戦争は終わらない側が残る	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H022	戦費（払えない軍は弱い）（2026-09-30 (117) に機構ごと削除）（廃止の見出し）	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H023	戦力の投射（距離と制海権）	DistanceWarDecay・HomeDefenseBonus・Projection	世界	SimCore/Diplomacy.cs:2783 → SimCore/Diplomacy.cs:2784 → SimCore/Diplomacy.cs:2786	機械	働く（段 E・F の線が畳む）	打ち切り
+S24-H024	陸続きかどうか	Landmass・CanCrossSea	世界	SimCore/Diplomacy.cs:1705	機械	働く	
+S24-H025	制海権	SeaControl	世界	SimCore/Diplomacy.cs:2852 → SimCore/Diplomacy.cs:2862	機械	働く	
+S24-H026	上陸ゲート	SeaInvasionControlMin・LandingGate・LandBattleHappens	世界	SimCore/Diplomacy.cs:2862	機械	働く	
+S24-H027	運河と海峡の戦時封鎖	ChokeOpenFor	世界	SimCore/Colonial.cs:13 → SimCore/Colonial.cs:19 → SimCore/Colonial.cs:20	機械	未確かめ（列なし）	打ち切り
+S24-H028	厭戦（7つの源泉）	FiscalExhaustionWarWeariness・WarExhaustionCasualty・WarExhaustionEcon・WarExhaustion	世界	SimCore/Diplomacy.cs:2186 → SimCore/Diplomacy.cs:2203 → SimCore/Diplomacy.cs:1314	機械	一部だけ働く（封鎖の項が 0）	打ち切り・錨なし
+S24-H029	戦時配給法		判定できず		機械	働かない（代価だけの法）	錨なし
+S24-H030	接触強度（前線が実際にぶつかった量）	contactStrength	世界	SimCore/Diplomacy.cs:2169 → SimCore/Diplomacy.cs:2216 → SimCore/Diplomacy.cs:2251	機械	働く	
+S24-H031	戦死	OfficerCasualtyShare・WarCasualties	世界	SimCore/Diplomacy.cs:2472 → SimCore/Diplomacy.cs:2480 → SimCore/Diplomacy.cs:2216	機械	働く（記帳は V01）	打ち切り
+S24-H032	対外戦争の民間人死	WarCivilianToll・tollRate	世界	SimCore/Diplomacy.cs:2219	機械	一部だけ働く（記帳は等分）	
+S24-H033	戦場の資本破壊	BuiltScale	世界	SimCore/EconomyStep.cs:676	機械	未確かめ（列なし）	錨なし＝名で引いた・錨の形が読めない・錨なし→機能の欄の名で引いた
+S24-H034	戦災による農業と畜産の減産	WarFarmOutputDamage・WarLivestockOutputDamage・WarLivestockRequisition	世界	SimCore/EconomyStep.cs:898 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	未確かめ（列なし）	打ち切り
+S24-H035	海上封鎖	BlockadeStapleBias・RiskLambda	世界	SimCore/BilateralMarket.cs:825 → SimCore/BilateralMarket.cs:893 → SimCore/BilateralMarket.cs:1002	機械	一部だけ働く	
+S24-H036	厭戦が国内の不満になる		判定できず		機械	未確かめ（列なし）	錨なし
+S24-H037	戦争が治安維持力を奪う		判定できず		機械	未確かめ（列なし）	錨なし
+S24-H038	戦争が疫病を運ぶ	EpidemicWarTransmit	世界	SimCore/MultiNationSim.cs:1072 → SimCore/MultiNationSim.cs:1073 → SimCore/MultiNationSim.cs:1075	機械	未確かめ（列なし）	
+S24-H039	厭戦の戦後減衰	Step	世界	SimCore/Landmask.cs:37 → SimCore/Landmask.cs:38	機械	未確かめ	
+S24-H040	革命の圧力が講和を前倒す	RevolutionSurrenderWeight・RevCut	世界	SimCore/Diplomacy.cs:2262	機械	未確かめ（列なし）	
+S24-H041	終戦の4条件	decisive・weary	世界	SimCore/Diplomacy.cs:2364	機械	一部だけ働く（双方の厭戦はほぼ出ない）・段 E・F の線が畳む	
+S24-H042	崩壊講和の取り分は戦線が決める	reach	世界	SimCore/Diplomacy.cs:2353 → SimCore/Diplomacy.cs:2354 → SimCore/Diplomacy.cs:1437	機械	働く（段 E・F の線が畳む）	
+S24-H043	列強の調停	PeaceInterventionAI	世界	SimCore/Diplomacy.cs:832	機械	働く	
+S24-H044	白紙講和	WhitePeaceScore	世界	SimCore/Diplomacy.cs:2369	機械	働く（段 E・F の線が畳む）	
+S24-H045	賠償金	ReparationGdpFraction	世界	SimCore/Diplomacy.cs:2667 → SimCore/Diplomacy.cs:2673 → SimCore/Diplomacy.cs:2675	機械	働く（段 E・F の線が畳む）	
+S24-H046	会議外交による賠償の抑制	ConcertReparationRestraint・ConcertRestraintMax	世界	SimCore/Diplomacy.cs:2549	機械	未確かめ（列なし）・段 E・F の線が畳む	
+S24-H047	植民地の奪取	ColonyCaptureBudget・ColonyCaptureCostBase・ColonyCaptureDistanceWeight・ColonyCaptureMax	世界	SimCore/Diplomacy.cs:2561 → SimCore/Diplomacy.cs:2605	機械	働く	
+S24-H048	遠すぎる植民地は受け取れない	CessionMaxDistanceKm	世界	SimCore/Diplomacy.cs:2600	機械	未確かめ（列なし）	
+S24-H049	奪った植民地はその場で州になる	PromoteColonyToRegion	世界	SimCore/Diplomacy.cs:1980	機械	働く	
+S24-H050	植民地格の州の割譲	ColonyCaptureBudget	世界	SimCore/Diplomacy.cs:2561 → SimCore/Diplomacy.cs:2605	機械	未確かめ（段 E・F の線が畳む）	
+S24-H051	征服した土地の不満	CededColonyMilitancy・ConquestColonyMilitancy	世界	SimCore/Diplomacy.cs:2922 → SimCore/Crime.cs:23 → SimCore/Crime.cs:25	機械	未確かめ（列なし）	打ち切り
+S24-H052	州の割譲	TerritoryCessionScore・CedeTerritory・Militancy	世界	SimCore/Diplomacy.cs:2687	機械	働く（段 E・F の線が畳む・最後の 1 州のガードは段 G／P2）	
+S24-H053	割譲には届く距離が要る	CessionMaxDistanceKm・SeaInvasionControlMin	世界	SimCore/Diplomacy.cs:2600	機械	未確かめ（段 E・F の線が畳む）	
+S24-H054	属国化か直接併合か	GovCostVassalThreshold・VassalizeWinScore	世界	SimCore/Diplomacy.cs:2698	機械	働く（段 E・F の線が畳む）	
+S24-H055	条約港（遠すぎて属国にできない相手）		判定できず		機械	未確かめ（段 E・F の線が畳む）	錨なし
+S24-H056	条約の批准	TreatyRatificationControlThreshold	世界	SimCore/Diplomacy.cs:2693 → SimCore/Diplomacy.cs:2696	機械	未確かめ（段 E・F の線が畳む）	
+S24-H057	宗主権の引き継ぎ	DependentCount・MaxDependents・SetDependency	世界	SimCore/Diplomacy.cs:2745	機械	働く（段 E・F の線が畳む）	
+S24-H058	政体の押し付け	ImposeRegimeIdeologyGap・ImposedRegimeLegitimacy	世界	SimCore/Diplomacy.cs:2722	機械	働く（段 E・F の線が畳む）	
+S24-H059	敗戦ショックと戦勝の免責	DefeatNationalism・DefeatShockLegitWeight・VictoryLegitBoost・OutcomeShocks	世界	SimCore/Ideology.cs:17 → SimCore/Ideology.cs:57 → SimCore/Ideology.cs:58	機械	働く	
+S24-H060	戦勝ショック（主戦論の噴出）	VictoryImperialism・VictoryNationalism	世界	SimCore/Ideology.cs:19 → SimCore/Ideology.cs:60 → SimCore/Ideology.cs:69	機械	未確かめ（列なし）	
+S24-H061	失地の長期ストック	LostLandNationalism・LostRegionsCumulative	世界	SimCore/Ideology.cs:17 → SimCore/Ideology.cs:57 → SimCore/Ideology.cs:58	機械	未確かめ（列なし）	
+S24-H062	復讐心	RevanchismTension	世界	SimCore/Diplomacy.cs:2401	機械	働く	
+S24-H063	講和後の休戦（廃止の見出し）		判定できず		機械	働かない（消した・文書の見出しだけ）	錨なし
+S24-H064	多正面戦争	fronts	世界	SimCore/Diplomacy.cs:2165 → SimCore/Diplomacy.cs:2167 → SimCore/Diplomacy.cs:2272	機械	働く	打ち切り
+S24-H065	内戦は戦争として戦われる	MultiNationSim・DeclareCivilWar	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働く	
+S24-H066	内戦の経済ダメージ	CivilWarEconomyDisruption	世界	SimCore/EconomyStep.cs:935	機械	未確かめ（列なし）	
+S24-H067	分離した州の再征服	SimCore	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H068	理想の軍隊の形	AllyAttentionDiscount・AttentionHostilityFloor・AttentionTensionHalf・InternalGarrisonPerPop・ArmyShape	世界	SimCore/ArmyShape.cs:97 → SimCore/ArmyShape.cs:98 → SimCore/ArmyShape.cs:39	機械	未確かめ（S23 の行）	打ち切り
+S24-H069	毎月の戦闘が年表に出る	BattleClearMargin・BattleDecisiveMargin・BattleLogEnabled	世界	SimCore/Diplomacy.cs:2328 → SimCore/Diplomacy.cs:2332	機械	働く（表示）	
+S24-H070	通商保護の必要量（守る海の交易）（廃止の見出し）	ArmyShape	世界	SimCore/ArmyShape.cs:3	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H071	艦隊を軍事ゲージへ合算	SimCore・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H072	駐屯州での軍需調達	SimCore	世界	SimCore/AgeLayout.cs:1	機械	消した（(1132) c110sm K2・作者「しばらくの間、全て推奨で」で推奨を採った・作者の確認待ち・Region.	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H073	海軍の運用燃料	NavalFuelFillSmoothing・NavalFuelPerGauge	世界	SimCore/Military.cs:256 → SimCore/Military.cs:257 → SimCore/Diplomacy.cs:737	機械	休眠	打ち切り・錨なし
+S24-H074	屈服の確率化		判定できず		機械	休眠（段 E・F の線が畳む）	錨なし
+S24-H075	軍需調達の一律按分（廃止の見出し）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（消した・文書の見出しだけ）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H076	割譲の距離が技術で伸びる（廃止の見出し）	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H077	開戦そのものの政治的帰結	SimCore・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	働かない（消した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H078	戦勝点の分解（診断）（廃止の見出し）	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない（消した・文書の見出しだけ）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S24-H079	民兵の戦力		判定できず		機械	休眠	錨なし
+S24-H080	戦争台帳と終戦記録	EndedWars	世界	SimCore/Diplomacy.cs:2932 → SimCore/Diplomacy.cs:123	機械	一部だけ働く（記帳は等分）	
+S24-H081	戦争タブの戦費と犠牲者		判定できず		機械	未確かめ（App）	錨なし
+S24-H082	同一ペアの再戦カウンタ	_warCount	世界	SimCore/Diplomacy.cs:264	機械	未確かめ（表示）	
+S24-H083	艦隊と乗員のどちらが効いているか		判定できず		機械	未確かめ（Runner）	錨なし
+S24-H084	戦死の計器	CasualtyProbe	世界	SimCore/Diplomacy.cs:2457	機械	働く（観測だけ）	
+S24-V01	死者の記帳は戦争ごと	civToll・WarCivilianToll・share・contactStrength	世界	SimCore/Diplomacy.cs:2251	機械	一部だけ働く（和は保存・按分が等分）	
+S24-V02	届かない相手との戦争は終わる	EndWar・DefendProjectionMin・depth・reach・weary	世界	SimCore/Diplomacy.cs:352	機械	一部だけ働く	
+S29-H001	決定論的な乱数	DeterministicRng	世界	SimCore/DeterministicRng.cs:3	機械	未確かめ	
+S29-H002	日次の並列と逐次のビット一致	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	未確かめ	
+S29-H003	保存則の月次検査	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H004	お金の保存		判定できず		機械	未確かめ	錨なし
+S29-H005	人口の保存		判定できず		機械	未確かめ	錨なし
+S29-H006	非負と非有限の検査		判定できず		機械	未確かめ	錨なし
+S29-H007	財の収支		判定できず		機械	未確かめ	錨なし
+S29-H008	国債の保有台帳の検査		判定できず		機械	未確かめ	錨なし
+S29-H009	基準線の取り直し	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H010	合格基準10項		判定できず		機械	未確かめ	錨なし
+S29-H011	死蔵財の顔ぶれ		判定できず		機械	未確かめ	錨なし
+S29-H012	満足度・最小国の除外規則		判定できず		機械	未確かめ	錨なし
+S29-H013	最小国の内訳		判定できず		機械	未確かめ	錨なし
+S29-H014	法の定義域の番人		判定できず		機械	未確かめ	錨なし
+S29-H015	植民地の保存		判定できず		機械	未確かめ	錨なし
+S29-H016	国力スコア	Diplomacy	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S29-H017	国力の在庫化	ScoreInertiaRate	世界	SimCore/SelfPlay.cs:16 → SimCore/SelfPlay.cs:17 → SimCore/Discovery.cs:537	機械	未確かめ	打ち切り
+S29-H018	自己対戦（1試合）		判定できず		機械	未確かめ	錨なし
+S29-H019	1914年の断面を捕まえる	FidelityQuarters	世界	SimCore/SelfPlay.cs:1361	機械	未確かめ	
+S29-H020	1820年・1870年・1920年・1950年の断面	FidelityQuarters1820・FidelityQuarters1870・FidelityQuarters1920・FidelityQuarters1950	世界	SimCore/SelfPlay.cs:1363 → SimCore/SelfPlay.cs:1451	機械	未確かめ	
+S29-H021	断面で記録するもの		判定できず		機械	未確かめ	錨なし
+S29-H022	恐慌の検出と原因の分解		判定できず		機械	未確かめ	錨なし
+S29-H023	大国8の史実基準の恐慌		判定できず		機械	未確かめ	錨なし
+S29-H024	慢性赤字の判定	LossFinancedRateThreshold・LossRateMinOutputShare	世界	SimCore/SelfPlay.cs:1430	機械	未確かめ	
+S29-H025	デッドロックの検出	DeadlockFrozenQuarters	計器だけ	SimCore/SelfPlay.cs:1417	機械	未確かめ	
+S29-H026	首位交代の計数		判定できず		機械	未確かめ	錨なし
+S29-H027	跳躍ダイジェスト	JumpPopGrowthMax・JumpRankSteps	世界	SimCore/SelfPlay.cs:1395	機械	未確かめ	
+S29-H028	走行中の異常検出		判定できず		機械	未確かめ	錨なし
+S29-H029	メモリ不足は握り潰さない		判定できず		機械	未確かめ	錨なし
+S29-H030	バッチ自己対戦		判定できず		機械	未確かめ	錨なし
+S29-H031	破綻した試合はハーネス不合格に数える		判定できず		機械	未確かめ	錨なし
+S29-H032	常勝・即死のフラグ		判定できず		機械	未確かめ	錨なし
+S29-H033	政体の分布と出現プレイ数		判定できず		機械	未確かめ	錨なし
+S29-H034	法の多様性		判定できず		機械	未確かめ	錨なし
+S29-H035	金本位離脱と国の出入りの集計		判定できず		機械	未確かめ	錨なし
+S29-H036	戦争・介入・選挙・貿易の計器		判定できず		機械	未確かめ	錨なし
+S29-H037	海軍力と艦隊ストックの順位		判定できず		機械	未確かめ	錨なし
+S29-H038	史実の参照表（1914年・61カ国）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H039	忠実度の照合	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H040	旧ラベル基準の併走	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H041	法一致の採点	MilitarismDegreeOk	世界	SimCore/HistoricalReference.cs:74	機械	未確かめ	
+S29-H042	主権軸と宗主同一性	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H043	判定の帯	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H044	6つの次元	ColonyCountTolerance・DimensionTargetStrict・GdpRankTolerance・HomeProvinceMatchFrac	世界	SimCore/HistoricalReference.cs:164 → SimCore/HistoricalReference.cs:165	機械	未確かめ	
+S29-H045	列強軸を再現率と特異度に割る	GreatPowerCountForFidelity	世界	SimCore/HistoricalReference.cs:134	機械	未確かめ	
+S29-H046	貿易開放度の参照	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-H047	参照エントリが少ない次元はゲートに載せない		判定できず		機械	未確かめ	錨なし
+S29-H048	照合できなかった国を明示する		判定できず		機械	未確かめ	錨なし
+S29-H049	ゲート0（機械判定）		判定できず		機械	未確かめ	錨なし
+S29-H050	忠実度は丸めない生値で出す		判定できず		機械	未確かめ	錨なし
+S29-H051	前回値との差分		判定できず		機械	未確かめ	錨なし
+S29-H052	6次元50%ゲート		判定できず		機械	未確かめ	錨なし
+S29-H053	較正ハーネス（格子探索）		判定できず		機械	未確かめ	錨なし
+S29-H054	較正は密閉世界で走る	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H055	近代化の経路分類	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H056	係数の環境変数上書き	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S29-H057	隔離測定ハーネス		判定できず		機械	未確かめ	錨なし
+S29-H058	計算量の台帳と番人	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	未確かめ	
+S29-H059	休眠フラグの番人		判定できず		機械	未確かめ	錨なし
+S29-H060	既定0の係数の台帳		判定できず		機械	未確かめ	錨なし
+S29-H061	セーブとロード		判定できず		機械	未確かめ	錨なし
+S29-H062	セーブ往復の検証		判定できず		機械	未確かめ	錨なし
+S29-H063	クイックセーブ／ロードとスロット		判定できず		機械	未確かめ	錨なし
+S29-H064	診断コマンド群（91の動詞・2026-11-01 (734) で使われない 56 本を削除）		判定できず		機械	未確かめ	錨なし
+S29-H065	保存量の漏れ狩り	Simulation・MultiNationSim	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H066	保存量の旧計器（drift）	Simulation	世界	SimCore/AiRootSupply.cs:85	機械	未確かめ	
+S29-H067	機構発火の計器		判定できず		機械	未確かめ	錨なし
+S29-H068	計器そのものの罠		判定できず		機械	未確かめ	錨なし
+S29-H069	所要時間と到達性の計器（静的カウンタ）	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	未確かめ	
+S29-H070	年代記		判定できず		機械	未確かめ	錨なし
+S29-H071	政治のアブレーション		判定できず		機械	未確かめ	錨なし
+S29-H072	旧7カ国の検証ハーネス（引数なしの既定経路）		判定できず		機械	未確かめ	錨なし
+S29-H073	ハーネス不合格の検査名の内訳		判定できず		機械	未確かめ	錨なし
+S29-H074	説明台帳	Explain	世界	SimCore/CapitalMarket.cs:72	機械	未確かめ	
+S29-H075	エンジンの中の測定専用の腕（廃止の見出し）	Coefficients	世界	SimCore/ArmyShape.cs:5	機械	未確かめ	
+S29-H076	テストは不変の文化で走る		判定できず		機械	未確かめ	錨なし
+S29-H077	クラウド計測（廃止の見出し）		判定できず		機械	未確かめ	錨なし
+S29-H078	回帰テスト群		判定できず		機械	未確かめ	錨なし
+S17-P01	召集（P1-H）の押し上げ	SummonParliamentRate	世界	SimCore/CrownParliament.cs:14	機械	一部だけ働く	
+S17-P02	巻き返し（P1-E）	CoopParliamentCrown	世界	SimCore/CrownParliament.cs:22	機械	一部だけ働く	
+S17-P03	① 議会の圧力	ParliamentPressureRate	世界	SimCore/CrownParliament.cs:49	機械	一部だけ働く	
+S17-P04	② 王権の圧力	ParliamentControl	世界	SimCore/CrownParliament.cs:12	機械	働かない	
+S17-P05	②′ 軍の圧力	ArmyPcPressure	世界	SimCore/CrownParliament.cs:58	機械	一部だけ働く	
+S17-P06	軍の帰属	ArmyAllegiance	世界	SimCore/CrownParliament.cs:22	機械	働かない	
+S17-P07	条約の批准の閾値	TreatyRatificationControlThreshold	世界	SimCore/Diplomacy.cs:2693 → SimCore/Diplomacy.cs:2696	機械	働く	
+S27-P01	割譲の前と後の支配度の写し	CedeBefore・CedeRuleToLocal	世界	SimCore/Territory.cs:318	機械	一部だけ働く（期待が古い）	
+S27-P02	受け手の鍵の持分のある割譲	AddForeignShare	世界	SimCore/Diplomacy.cs:2788	機械	働かない	
+S27-P03	独立の確定の州の移り	Sovereign	世界	SimCore/Diplomacy.cs:453	機械	未確かめ	
+S07-P01	輸入の払い手		判定できず		機械	一部だけ働く	錨なし
+S07-P02	人の居ない POP の債務の返し	Debt	世界	SimCore/BilateralMarket.cs:704 → SimCore/BilateralMarket.cs:706 → SimCore/BilateralMarket.cs:883	機械	働かない	
+S07-P03	空き POP の在庫の相続	Step	世界	SimCore/Landmask.cs:37 → SimCore/Landmask.cs:38	機械	一部だけ働く	
+S04-P01	自給の段 2′（買った効率化材の倍率 T を自給から外す）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-P02	農民の失業（b′）	FarmUnemploymentStage2	世界	SimCore/EconomyStep.cs:2144 → SimCore/EconomyStep.cs:2147 → SimCore/EconomyStep.cs:2166	機械	一部だけ働く	
+S04-P03	自給の値と都市への流れ	UrbanFlowReal	世界	SimCore/PopDecision.cs:55	機械	一部だけ働く	
+S04-P04	市場の買いの割合	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	一部だけ働く	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-P05	1 州の小国の産出	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	一部だけ働く	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S17-P08	召集の入力と押す先（旗 SummonByInterestShare は (1702) で焼き込み済み）	DebtGrip	世界	SimCore/CrownParliament.cs:19 → SimCore/CrownParliament.cs:20 → SimCore/CrownParliament.cs:12	機械	未確かめ	
+S20-P01	土地税の請求と取れた量（landbase_s・恒等の計器）	landRate	世界	SimCore/Fiscal.cs:431	機械	未確かめ	
+S05-P01	土地の持ち分（B-0〜B-2a）	LandOwnershipShares	世界	SimCore/Simulation.cs:816	機械	働く	
+S05-P02	持ち分の受け手の寄せ（LandShareRecipient）	LandShareRecipient	世界	SimCore/EconomyStep.cs:643 → SimCore/EconomyStep.cs:646 → SimCore/EconomyStep.cs:746	機械	一部だけ働く	打ち切り
+S23-P01	兵の給与の単価（RecruitWage）	RecruitWage	世界	SimCore/Meritocracy.cs:397 → SimCore/Meritocracy.cs:398 → SimCore/Meritocracy.cs:400	機械	未確かめ	打ち切り
+S20-P02	行政の請求（州の行政の予算）	AdminBudget	世界	SimCore/EconomyStep.cs:1217 → SimCore/EconomyStep.cs:1219 → SimCore/EconomyStep.cs:1481	機械	未確かめ	打ち切り
+S27-P04	建国の国庫の分与	sParent	世界	SimCore/MultiNationSim.cs:335 → SimCore/MultiNationSim.cs:342	機械	働く	
+S27-P05	建国の市場の台帳のリセット	PrevStock	計器だけ	SimCore/Invariants.cs:120	機械	働く	
+S17-P09	矯正講和の君主系の押し付けの王冠（ImposeCrownFromLoser・形 F1）	_crownAtPeaceHead・imposeTarget	世界	SimCore/Diplomacy.cs:2305	機械	働く	
+S03-01	能力の式（作れる量）	DesiredOutput・productivityMultiplier	世界	SimCore/EconomyStep.cs:2386 → SimCore/EconomyStep.cs:1249 → SimCore/EconomyStep.cs:1250	機械	働く	
+S03-02	役務は倍率に乗らない（ボーモル）	baumol・boost	世界	SimCore/EconomyStep.cs:889 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	未確かめ	打ち切り
+S03-03	人力の労働は工業化でだけ伸びる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-04	能力の他の倍率①：補助の依存（軟予算制約）（(1820) で消した）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-05	州の生産性 Region.ProductivityBonus	呼び出し@EconomyStep.cs:891・Opportunity・ProductivityBonus	世界	SimCore/EconomyStep.cs:891	機械	働かない	門の行＝先を追わず
+S03-06	労働の配りの重み	rentR・LaborWeight・prodW	世界	SimCore/EconomyStep.cs:807 → SimCore/EconomyStep.cs:811 → SimCore/EconomyStep.cs:813	機械	働く	打ち切り
+S03-07	売れる量は国内の前の月の需要だけ	sellR	世界	SimCore/EconomyStep.cs:807 → SimCore/EconomyStep.cs:811 → SimCore/EconomyStep.cs:813	機械	働く	
+S03-08	採算の率と産出の追従	profitFactor・output・ProfitFactor	世界	SimCore/EconomyStep.cs:2354 → SimCore/EconomyStep.cs:2358 → SimCore/EconomyStep.cs:2367	機械	働く	打ち切り
+S03-09	在庫を見た増減（メッツラー）	invAdj・desiredInv	世界	SimCore/EconomyStep.cs:2357 → SimCore/EconomyStep.cs:2358 → SimCore/EconomyStep.cs:2367	機械	未確かめ	打ち切り
+S03-10	投入の充足の律速（前の月の最小の配給率）	LastInputFill・baseOut	世界	SimCore/EconomyStep.cs:2354 → SimCore/EconomyStep.cs:2358 → SimCore/EconomyStep.cs:2367	機械	働く	打ち切り
+S03-11	その月の産出がその月の投入で裏打ちされる	produced・pay	世界	SimCore/EconomyStep.cs:1077	機械	一部だけ働く	
+S03-12	表示用の素材だけの充足	LastMaterialFill	画面	Display/ProductionTables.cs:58	機械	働く	
+S03-13	止まった工場の再点火の発注	trickle・RemainingBudget・SeatZeroOrderBase	世界	SimCore/EconomyStep.cs:1257 → SimCore/EconomyStep.cs:1284 → SimCore/EconomyStep.cs:1288	機械	働く	
+S03-14	幻の生産の 2 本の門	unInvented・output	世界	SimCore/EconomyStep.cs:2364 → SimCore/EconomyStep.cs:2367 → SimCore/EconomyStep.cs:952	機械	働く	打ち切り
+S03-15	眠った生産者（計算量の予算）	SleepState・s	世界	SimCore/EconomyStep.cs:705 → SimCore/EconomyStep.cs:706 → SimCore/EconomyStep.cs:798	機械	未確かめ	
+S03-16	電化の判断と電化率	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	一部だけ働く	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-17	電化率は下がらない（片方向の錠）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-18	電化の省人	InputCostPerUnit・ProductionDiag・EconomyStep	世界	SimCore/EconomyStep.cs:803 → SimCore/EconomyStep.cs:807 → SimCore/EconomyStep.cs:811	機械	一部だけ働く	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-19	送電容量	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-20	国家の電化インフラが送電容量を底上げ	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-21	蒸気動力	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働く	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-22	採取業の効率化材	effNeed・EffFill	世界	SimCore/EconomyStep.cs:1277 → SimCore/EconomyStep.cs:1495 → SimCore/EconomyStep.cs:1496	機械	働く	打ち切り
+S03-23	工業化度の能力の倍率（indMult）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-24	工業化度の投資の収益曲線	marginalGain・IndSaturation	世界	SimCore/EconomyStep.cs:2213 → SimCore/EconomyStep.cs:1000 → SimCore/EconomyStep.cs:1002	機械	未確かめ	打ち切り
+S03-25	工業化度の在庫と減価と画面	Industrialization	世界	SimCore/Model.cs:691 → SimCore/EconomyStep.cs:1770	機械	一部だけ働く	
+S03-26	開発度の記憶	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-27	古い設備が足枷になる（ヴィンテージ）	OldVintageCapital・StrandedVintage・ProductiveIndustrialization	世界	SimCore/Model.cs:691 → SimCore/EconomyStep.cs:1770	機械	働かない	
+S03-28	機械が人手を奪う（機械化度）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-29	規模の経済	boost	世界	SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	未確かめ	打ち切り
+S03-30	土地の収穫逓減	LandFactor・boost・LandHeadroom	世界	SimCore/EconomyStep.cs:841 → SimCore/EconomyStep.cs:932 → SimCore/EconomyStep.cs:945	機械	一部だけ働く	打ち切り
+S03-31	地代は土地の混み具合で上がる	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S03-32	天候・作物の病気	harvestMul	世界	SimCore/EconomyStep.cs:947 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	未確かめ	打ち切り・錨なし
+S03-33	鉱脈は掘るほど痩せる	StepMineralDeposits・MineralGrade・GradeOf・mineralMul	世界	SimCore/Simulation.cs:1929	機械	未確かめ	
+S03-34	希少鉱物は産地でしか採れない	門@Catalog.cs:196	世界	SimCore/Catalog.cs:196	機械	働く	門の行＝先を追わず・錨なし
+S03-35	賦存を同じ費用でどれだけ採れるかにする（休眠の器 3 本）	gate・gm	世界	SimCore/Simulation.cs:673	機械	働かない	
+S03-36	戦災の畑の減産	boost	世界	SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	未確かめ	打ち切り
+S03-37	家畜の 2 本（産出 −50% と群れの徴発）	boost・Scale	世界	SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	未確かめ	打ち切り
+S03-38	在庫は腐る／冷蔵で腐りにくくなる	refrigeration・spoil	世界	SimCore/EconomyStep.cs:776 → SimCore/EconomyStep.cs:779 → SimCore/EconomyStep.cs:780	機械	未確かめ	打ち切り
+S03-39	能力の他の倍率②：内戦の経済の麻痺	boost・CivilWarActive	世界	SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72 → SimCore/EconomyStep.cs:74	機械	未確かめ	打ち切り
+S04-01	働ける人の数の式（重みの式と旧の式の 2 本）	WeightedWork・OldLaborFactor・ChildWorkFactor	世界	SimCore/EconomyStep.cs:920 → SimCore/EconomyStep.cs:924 → SimCore/EconomyStep.cs:928	機械	文書が古い	打ち切り
+S04-02	女性の参加率の困窮の上乗せ	FemaleNeedWeight	世界	SimCore/LaborSupply.cs:10	機械	一部だけ働く（賃金の保持が立つ国×四半期 2.8%）	
+S04-03	児童労働率＝合法度×(1−就学)	ChildLaborLegal・EducationFill	世界	SimCore/LaborSupply.cs:15 → SimCore/EconomyStep.cs:921	機械	働く	
+S04-04	労働の基準は各 POP の初期の値（変化分だけ効く）	InitialWork	世界	SimCore/EconomyStep.cs:928 → SimCore/EconomyStep.cs:945 → SimCore/EconomyStep.cs:72	機械	働く	打ち切り
+S04-05	アヘン依存が成人の労働を削る	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-06	民兵は畑と工場から抜ける	MilitiaShare	世界	SimCore/EconomyStep.cs:927 → SimCore/EconomyStep.cs:928 → SimCore/EconomyStep.cs:945	機械	働かない（休眠＝RevoltMilitiaRaise 0）	打ち切り・錨なし
+S04-07	自己価格弾力（主食は 0）	elasEff・selfFactor	世界	SimCore/EconomyStep.cs:1419 → SimCore/EconomyStep.cs:1420 → SimCore/EconomyStep.cs:1441	機械	働く	打ち切り
+S04-08	非主食の需要の挟み（下 0.4・上 1.4／日用品 2.5／奢侈品 2.0）	DemandElasticityMaxDaily・PriceFactorMin	世界	SimCore/EconomyStep.cs:1416 → SimCore/EconomyStep.cs:1420 → SimCore/EconomyStep.cs:1441	機械	未確かめ（非主食の挟みが縛る割合の列が無い）	打ち切り
+S04-09	主食の乗り換え（交差弾力）と挟み	CrossSubstitution・PriceFactorMin	世界	SimCore/EconomyStep.cs:193 → SimCore/EconomyStep.cs:194 → SimCore/EconomyStep.cs:197	機械	一部だけ働く（挟みが縛る主食の需要の重み 16.6%・縛る州×四半期 26.3%）	打ち切り
+S04-10	主食の配り直し②（器）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（旗 0）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-11	動物性タンパクも食卓に（器）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（旗 0）	打ち切り・錨なし＝名で引いた・錨の形が読めない・錨なし→根拠の欄の名で引いた
+S04-12	予算の範囲だけ買う（欲しい量と買える量の小さい方）	demand・affordable	世界	SimCore/EconomyStep.cs:1476 → SimCore/EconomyStep.cs:1489 → SimCore/MultiNationSim.cs:888	機械	働く（予算が縛る POP×財の行 中央 21%）	打ち切り
+S04-13	買う順（主食→日用品→奢侈品・同じ階層は安い順）	pcmp	世界	SimCore/EconomyStep.cs:1326	機械	働く	
+S04-14	品切れの食料の代金は貯蓄に残る（備蓄）	unfilled	世界	SimCore/EconomyStep.cs:1614 → SimCore/EconomyStep.cs:1290 → SimCore/EconomyStep.cs:1292	機械	働く（残した額は食料の支払いの 33.7%）	打ち切り
+S04-15	生活水準＝日用品の充足＋買えた奢侈品（主食は外す）	DailyNeedWeight・NeedFill	世界	SimCore/EconomyStep.cs:1590 → SimCore/EconomyStep.cs:1640 → SimCore/Model.cs:93	機械	働く（式は狙いどおり・使用人の 0 は結果の異常＝残りタスクへ）	打ち切り
+S04-16	嗜好品は上振れだけ（買えない嗜好品は罰にならない）	NeedTotal	世界	SimCore/Model.cs:93 → SimCore/Model.cs:94 → SimCore/SelfPlay.cs:160	機械	働く	打ち切り
+S04-17	補給の充足（食料＋日用品）を読む読み手	SupplyFill	世界	SimCore/EconomyStep.cs:735 → SimCore/EconomyStep.cs:908 → SimCore/EconomyStep.cs:914	機械	働く	打ち切り
+S04-18	所得で奢侈品と家事奉仕の欲しい量が変わる	LuxuryIncomeElasticity・incomeElasticGood	世界	SimCore/EconomyStep.cs:738	機械	文書が古い（削除の見出しの後に別の式 (302)(331) が点火済み）	
+S04-19	買い占め	PanicBuyWeight	世界	SimCore/EconomyStep.cs:1445	機械	未確かめ（在庫÷目標が 1/4 を切る主食の行の数の列が無い）	
+S04-20	質屋の信用	PopDebtDriven・HouseholdCreditMonths	世界	SimCore/EconomyStep.cs:1456	機械	働かない（旗 0）	
+S04-21	自給の分は市場に出さない・凶作の不足を市場で買う③	SubsistenceShare・fdSelf	世界	SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	働く	
+S04-22	自給に収穫の三重積（天候・作物の病・土地）	SubsistenceShare・WeatherBandFactor	世界	SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	働く	
+S04-23	自給の割合は売れ残りの農業労働の能力から（段 2・S1-a）	SubsistenceHead・SubsistenceBasis	世界	SimCore/EconomyStep.cs:685	機械	働く	
+S04-24	自給の段 2′（§4 の S04-P01）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（旗 0）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-25	農民の失業 (b′)（§4 の S04-P02 を読み直し）	FarmUnemploymentStage2	世界	SimCore/EconomyStep.cs:2144 → SimCore/EconomyStep.cs:2147 → SimCore/EconomyStep.cs:2166	機械	一部だけ働く（E＞0 の州×四半期 0.07%）	
+S04-26	自給の値と都市への流れ（§4 の S04-P03）	UrbanFlowReal・SubsistenceValuePerMonth	世界	SimCore/PopDecision.cs:55	機械	働かない（旗 0・値は毎月書かれる）	
+S04-27	市場の買いの割合（§4 の S04-P04 を読み直し）	SubsistenceBasis	世界	SimCore/EconomyStep.cs:105 → SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	一部だけ働く（1850〜75 年代の山の後に戻る）	
+S04-28	食料の台帳を主食の和へ①	StapleLedgerCarry・FoodMet	世界	SimCore/EconomyStep.cs:1668 → SimCore/EconomyStep.cs:1669 → SimCore/Model.cs:143	機械	働く	打ち切り
+S04-29	配給（在庫＋今期の産出を需要に比例で）	ration・available	世界	SimCore/EconomyStep.cs:1599 → SimCore/EconomyStep.cs:1604 → SimCore/EconomyStep.cs:1605	機械	働く	打ち切り
+S04-30	効率化材は最低優先（コアの残りだけ）	effSold・effDemand	世界	SimCore/EconomyStep.cs:1496 → SimCore/EconomyStep.cs:1718 → SimCore/EconomyStep.cs:1719	機械	未確かめ（効率化材の配給率の列を読んでいない）	打ち切り
+S04-31	教育と医療は階層順に配る	ServiceRank・IsMassPop	世界	SimCore/EconomyStep.cs:1527 → SimCore/EconomyStep.cs:1528	機械	働く	
+S04-32	義務教育の肩代わり	CompulsoryEduFunding	世界	SimCore/EconomyStep.cs:1549	機械	働く	
+S04-33	義務教育の給付を行政の届きで削る（器）	CompulsoryEduFunding・RuleReach・RuleDelivery・StateReach	世界	SimCore/EconomyStep.cs:1549	機械	働かない（係数 0）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-34	教育の必要量は学齢の子の数	EduPerChild	世界	SimCore/EconomyStep.cs:1433 → SimCore/EconomyStep.cs:1437 → SimCore/EconomyStep.cs:1439	機械	働く	
+S04-35	高等教育の需要	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	働かない（係数 0）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-36	買い手の楔 5 項（専売・流通・独占・同業組合・保険）	BuyerWedge・StateMonopolyLeakMax	世界	SimCore/EconomyStep.cs:1413 → SimCore/EconomyStep.cs:1414 → SimCore/EconomyStep.cs:1419	機械	文書が古い	打ち切り
+S04-37	流通マージン 4% は商人の収入	MerchantMargin・distM	世界	SimCore/EconomyStep.cs:598 → SimCore/EconomyStep.cs:602 → SimCore/EconomyStep.cs:1413	機械	働く	打ち切り
+S04-38	独占レント（塩と茶の名前の直書き）	MonopolyDegree・CartelBanRent	世界	SimCore/EconomyStep.cs:601 → SimCore/EconomyStep.cs:602 → SimCore/EconomyStep.cs:1413	機械	一部だけ働く（金の流れは茶だけ・塩は家計が買わず 0／独占禁止法が下げる国×四半期 11.2%＝法の状態の頻度）	打ち切り
+S04-39	同業組合の上乗せ	PolicyPreferences・EconomyStep	世界	SimCore/CrownParliament.cs:25 → SimCore/CrownParliament.cs:26	機械	働かない（係数 0）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-40	健康保険（医薬品の国庫負担）	InsuranceCoverage・InsuranceCoverageMax	世界	SimCore/EconomyStep.cs:599 → SimCore/EconomyStep.cs:602 → SimCore/EconomyStep.cs:1413	機械	一部だけ働く（社会保障の法が 1 段以上の国×四半期 35.4%）	打ち切り
+S04-41	疫病の圧で医療の需要（最大 3 倍）	HealthCrowdingBoost	世界	SimCore/EconomyStep.cs:1391 → SimCore/EconomyStep.cs:1405 → SimCore/EconomyStep.cs:1410	機械	未確かめ（生の数えが無い＝ソースと S10-62 の写し）	
+S04-42	社会保障で医薬品の需要（最大 3 倍）	MedicalWelfareBoost	世界	SimCore/EconomyStep.cs:1383 → SimCore/EconomyStep.cs:1405 → SimCore/EconomyStep.cs:1410	機械	一部だけ働く（社会保障の法が 1 段以上 35.4%）	
+S04-43	衛生の式（上下水道＋石鹸＋電化）	SoapSanitationWeight	世界	SimCore/Model.cs:696 → SimCore/EconomyStep.cs:1389 → SimCore/EconomyStep.cs:1390	機械	文書が古い	打ち切り
+S04-44	住居の門（都市化率 25% の崖）	HousingGateOpen・HousingUrbanThreshold	世界	SimCore/EconomyStep.cs:1400 → SimCore/EconomyStep.cs:1401 → SimCore/EconomyStep.cs:1405	機械	働く（門は両側が出る：開く州×四半期 80.6%〈代理・推測〉・住居が足りない 22.8%）	打ち切り
+S04-45	住居の不足が移民を鈍らせる	HousingMigrationFriction・HousingFill	世界	SimCore/Territory.cs:138 → SimCore/Territory.cs:139 → SimCore/MultiNationSim.cs:1317	機械	一部だけ働く（摩擦が掛かる州×四半期 22.8%）	打ち切り
+S04-46	新聞は識字に比例	NewspaperId・NewsFill	世界	SimCore/Catalog.cs:162	機械	働く	
+S04-47	ラジオ	RadioFill	世界	SimCore/MultiNationSim.cs:888 → SimCore/MultiNationSim.cs:890 → SimCore/MultiNationSim.cs:927	機械	未確かめ（ラジオの充足の列を読んでいない）	打ち切り・錨なし
+S04-48	阿片の困窮の需要＋依存の分	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-49	依存の在庫（形 H のロジスティック）	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	文書が古い（今は形 H のロジスティック・旗 1）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S04-50	禁止の州の闇栽培	EconomyStep	世界	SimCore/BilateralMarket.cs:325 → SimCore/BilateralMarket.cs:326 → SimCore/BilateralMarket.cs:329	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-01	関税の率と輸入の楔	TariffRate・protect・TariffFloor	世界	SimCore/BilateralMarket.cs:356 → SimCore/BilateralMarket.cs:794 → SimCore/BilateralMarket.cs:795	機械	働く	錨なし
+S09-02	関税の目標の施行	TariffTargetFloored	世界	SimCore/Government.cs:160 → SimCore/BilateralMarket.cs:1211 → SimCore/Fiscal.cs:90	機械	働く	打ち切り
+S09-03	関税収入（通関で国庫へ）	dutyPay・LastTariffRevenuePerClearing	世界	SimCore/BilateralMarket.cs:1125 → SimCore/BilateralMarket.cs:1208 → SimCore/BilateralMarket.cs:1209	機械	働く	
+S09-04	ダンピング（負の関税＝輸出補助）	ms・mw・t・LastTariffRevenuePerClearing・DumpingTariff・tradeClaim	世界	SimCore/BilateralMarket.cs:1229	機械	働かない	
+S09-05	高関税は輸出も閉じる	IsolationExportWeight・IsolationExportFactor	世界	SimCore/BilateralMarket.cs:31 → SimCore/BilateralMarket.cs:32 → SimCore/BilateralMarket.cs:794	機械	一部だけ働く（関税≧0.5 は国×年の 2.0〜2.7%）	打ち切り
+S09-06	関税報復と相互低減	TradePolicyReaction・TariffRetaliationBias・TariffRetaliation・TariffReactionMax	世界	SimCore/Diplomacy.cs:829	機械	その設計で書き直す（貿易の置き換え）	
+S09-07	通商条約（廃止の見出し）		錨の名が木に無い		機械	働かない	錨の名が木に無い(TradeTreatyEnabled)
+S09-08	条約港の関税の目減り	ForeignPortTariffScale	計器だけ	Tests/RuleSharesFormTests.cs:129	機械	その設計で書き直す（支配の力）	
+S09-09	条約港の付与と賠償の倍		判定できず		機械	その設計で書き直す（支配の力）	錨なし
+S09-10	条約港の自然失効	ForeignRuleFromTreaty	世界	SimCore/Diplomacy.cs:2786 → SimCore/Diplomacy.cs:2787	機械	働く	錨なし
+S09-11	穀物法の楔	cornPen・CornFactor・CornLawImportPenalty	世界	SimCore/BilateralMarket.cs:854 → SimCore/BilateralMarket.cs:855 → SimCore/BilateralMarket.cs:860	機械	働く	打ち切り
+S09-12	穀物法の段の動き（選好）	CornLaws	世界	SimCore/BilateralMarket.cs:357 → SimCore/BilateralMarket.cs:853 → SimCore/BilateralMarket.cs:854	機械	その設計で書き直す（貿易の置き換え）	打ち切り
+S09-13	州の関税利害（算出）	RegionTariffInterest	世界	SimCore/Politics.cs:855 → SimCore/PolicyPreferences.cs:292 → SimCore/PolicyPreferences.cs:293	機械	その設計で書き直す（支配の力・貿易の置き換え）	打ち切り
+S09-14	州の関税利害→分離の圧力	TariffInterest	世界	SimCore/PolicyPreferences.cs:292 → SimCore/PolicyPreferences.cs:293 → SimCore/PolicyPreferences.cs:304	機械	その設計で書き直す（支配の力）	打ち切り
+S09-15	州の関税利害→関税の選好	TariffInterestPrefWeight	世界	SimCore/PolicyPreferences.cs:289	機械	その設計で書き直す（貿易の置き換え）	
+S09-16	阿片の保有の禁令（輸入の門）	StepBilateral・DropKm	世界	SimCore/InternationalMarket.cs:25	機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-17	阿片の輸出禁止		判定できず		機械	消した（(1882) c260lu：錨の印のとおり名と機構が木に無い・使う側の読みで直した）	錨なし
+S09-18	密輸（禁令の漏れ）	LeakFraction・SmugglingMax	世界	SimCore/EconomyStep.cs:1179 → SimCore/EconomyStep.cs:1188 → SimCore/EconomyStep.cs:1189	機械	働く	打ち切り
+S09-19	軍需輸出の門（売らない効き）	TradeWeight・TradeAccess	世界	SimCore/Diplomacy.cs:673 → SimCore/Diplomacy.cs:676 → SimCore/Diplomacy.cs:679	機械	未確かめ	打ち切り・錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-20	交易できない財	NonTradeable	世界	SimCore/BilateralMarket.cs:767	機械	文書が古い	
+S09-21	植民地財も交易に載る	NonTradeable	世界	SimCore/BilateralMarket.cs:767	機械	働く	
+S09-22	海上封鎖の主食狙撃	blockStaple・BlockadeStapleBias	世界	SimCore/BilateralMarket.cs:936 → SimCore/BilateralMarket.cs:939 → SimCore/BilateralMarket.cs:940	機械	未確かめ	打ち切り
+S09-23	通商破壊の危険料（成約の値段の側）	PairRisk・RiskLambda	世界	SimCore/BilateralMarket.cs:621	機械	未確かめ	
+S09-24	封鎖の危険の国の集計	SimCore・MultiNationSim	世界	SimCore/AgeLayout.cs:1	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-25	厭戦の封鎖の項と戦時配給の緩和	StepWars・WarExhaustionEcon・GdpPcDrawdown	世界	SimCore/Diplomacy.cs:834	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-26	海上保険の保険金	MultiNationSim	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	働かない	錨なし＝名で引いた・錨なし・錨なし→機能の欄の名で引いた
+S09-27	拿捕賞金		判定できず		機械	働かない	錨なし
+S09-28	禁輸・交戦による遮断	TradeAccess・HasEmbargo・natAccess・呼び出し@Diplomacy.cs:1480・ExternalTradeAccess	世界	SimCore/World.cs:1102 → SimCore/BilateralMarket.cs:385 → SimCore/BilateralMarket.cs:433	機械	働く（入力の頻度だけ・効きの大きさは未確かめ）	打ち切り・錨なし
+S09-29	反覇権の経済封じ込め	ApplyHegemonContainment・_hegemonContainLost・HegemonContainmentTrade・HegemonContainmentMax	世界	SimCore/Diplomacy.cs:825	機械	未確かめ	
+S09-30	交易比重の動的更新	TradeWeight・TradeWeightBase・TradeWeightGdpSlope	世界	SimCore/Diplomacy.cs:673 → SimCore/Diplomacy.cs:676 → SimCore/Diplomacy.cs:679	機械	未確かめ	打ち切り・錨の行は動いた＝名で引いた
+S09-31	国どうしの取引額の記帳（思想の伝播の道）	AccumulatePairFlow・DiffusionWeight	世界	SimCore/BilateralMarket.cs:1120	機械	未確かめ	
+S09-32	輸出代金の受け取り（④の持分）	PaySales	世界	SimCore/BilateralMarket.cs:1174	機械	文書が古い	
+S09-33	輸出が労働を引っぱる（値段を通す）	sellR	世界	SimCore/EconomyStep.cs:807 → SimCore/EconomyStep.cs:811 → SimCore/EconomyStep.cs:813	機械	働く	
+S09-34	財ごとの売買方針〈高く買う〉	TradeBiasRemovedTests	計器だけ	Tests/TradeBiasRemovedTests.cs:15	機械	消した	
+S09-35	財ごとの売買方針〈安く売る〉	TradeBiasRemovedTests	計器だけ	Tests/TradeBiasRemovedTests.cs:15	機械	消した	
+S09-36	貿易テレメトリと貿易タブ	RefreshTrade	画面	App/ViewModels/GameViewModel.Layout.cs:74	機械	未確かめ（危険の行は画面の作り直しで消えた）	
+S09-37	地図の航路と陸路	LastLandPartnerName	画面	App/ViewModels/GameViewModel.Map.cs:387	機械	未確かめ	
+S09-38	輸送の断面（診断の命令 3 本）	PriceOfBread	世界	SimCore/AgeLayout.cs:1	機械	一部だけ働く（3 本のうち transportsplit が廃止の前提）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-39	地理グラフの診断	PriceOfBread	世界	SimCore/AgeLayout.cs:1	機械	働く	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-40	到達性と相手の断面	TradeReachDiag	世界	SimCore/BilateralMarket.cs:472	機械	働く	錨なし
+S09-41	貿易の時系列と分解	PriceOfBread	世界	SimCore/AgeLayout.cs:1	機械	一部だけ働く（5 本のうち tradewhy の量の分解が旧の式）	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-42	清算の時間の計器	TimeOn	世界	SimCore/BilateralMarket.cs:759 → SimCore/BilateralMarket.cs:821 → SimCore/BilateralMarket.cs:7	機械	文書が古い	錨なし
+S09-43	保護の代償（廃止の見出し）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-44	旧経路の数量則（廃止の見出し）	SimCore・HistoricalReference	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-45	汽船の運行燃料	ShipFuelRate	世界	SimCore/Colonial.cs:35 → SimCore/Colonial.cs:36 → SimCore/Colonial.cs:37	機械	未確かめ	
+S09-46	輸送目標の別の形（削除の見出し）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・一部の錨が消えた・錨の名が木に無い(TransportPotentialWeight)・錨なし→根拠の欄の名で引いた
+S09-47	報復を政治へ通す（廃止の見出し）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S09-48	冗長な陸路の刈り込み（廃止の見出し）	SimCore	世界	SimCore/AgeLayout.cs:1	機械	文書が古い	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-01	決定論的な乱数（H001）	呼び出し@DeterministicRng.cs:3	世界	SimCore/DeterministicRng.cs:3	機械	働く	門の行＝先を追わず
+S29-02	日次の並列と逐次のビット一致（H002）	ParallelDays・par	世界	SimCore/MultiNationSim.cs:640 → SimCore/MultiNationSim.cs:645	機械	未確かめ	
+S29-03	保存則の月次検査の登録（H003）	呼び出し@Simulation.cs:216・呼び出し@Simulation.cs:1965	世界	SimCore/Simulation.cs:216	機械	働く	門の行＝先を追わず
+S29-04	お金の保存（H004）	MoneyConservation・tol	世界	SimCore/Simulation.cs:216	機械	働く	
+S29-05	人口の保存（H005）	PopulationConservation	世界	SimCore/Simulation.cs:217	機械	未確かめ	
+S29-06	非負と非有限の検査（H006）	呼び出し@Invariants.cs:43	計器だけ	SimCore/Invariants.cs:43	機械	未確かめ	門の行＝先を追わず
+S29-07	財の収支（H007）	呼び出し@Invariants.cs:110	計器だけ	SimCore/Invariants.cs:110	機械	未確かめ	門の行＝先を追わず
+S29-08	国債の保有台帳の検査（H008）	呼び出し@Invariants.cs:83・Balanced	世界	SimCore/Fiscal.cs:530	機械	働く	
+S29-09	基準線の取り直し（H009）	RebaselineInvariants・呼び出し@Simulation.cs:208・呼び出し@MultiNationSim.cs:446・門@MultiNationSim.cs:572	世界	SimCore/MultiNationSim.cs:446	機械	働く	錨なし
+S29-10	合格基準：価格中間帯（H010）	呼び出し@Validation.cs:114・呼び出し@Validation.cs:115	計器だけ	SimCore/Validation.cs:114	機械	働く	門の行＝先を追わず
+S29-11	合格基準：満足度・平均（H010）		判定できず		機械	働く	錨なし
+S29-12	合格基準：工業化の差（H010）	呼び出し@Validation.cs:118	計器だけ	SimCore/Validation.cs:118	機械	働く	門の行＝先を追わず
+S29-13	合格基準：戦争が起きる・交易が成立・世界価格の発見（H010）	呼び出し@Validation.cs:119・呼び出し@Validation.cs:120・呼び出し@Validation.cs:121	計器だけ	SimCore/Validation.cs:119	機械	未確かめ	門の行＝先を追わず
+S29-14	死蔵財の顔ぶれ（H011）	門@Validation.cs:116・unavailable	計器だけ	SimCore/Validation.cs:116	機械	一部だけ働く	門の行＝先を追わず・錨なし
+S29-15	満足度・最小国と除外 3 規則（H012）		判定できず		機械	一部だけ働く	錨なし
+S29-16	最小国の内訳（H013）		判定できず		機械	働く	錨なし
+S29-17	法の定義域の番人（H014）	LawOutOfRange・dLoss	世界	SimCore/SelfPlay.cs:1307	機械	未確かめ	
+S29-18	植民地の保存（H015）	呼び出し@Validation.cs:123	計器だけ	SimCore/Validation.cs:123	機械	働く	門の行＝先を追わず
+S29-19	国力スコアの式（H016）	TermsOf・ShareScores	世界	SimCore/SelfPlay.cs:53 → SimCore/SelfPlay.cs:54 → SimCore/MultiNationSim.cs:520	機械	文書が古い	打ち切り
+S29-20	国力→外交のランク（H016）	ComputeRanks・shareScore	世界	SimCore/Diplomacy.cs:815	機械	働く	
+S29-21	国力の在庫化（H017）	StepStanding・ScoreInertiaRate・decline	世界	SimCore/SelfPlay.cs:16 → SimCore/SelfPlay.cs:17 → SimCore/Discovery.cs:537	機械	文書が古い	打ち切り
+S29-22	自己対戦（1試合）（H018）	Run・呼び出し@SelfPlay.cs:1203	世界	SimCore/SelfPlay.cs:1508	機械	働く	
+S29-23	1914年の断面（H019）	standings1914・FidelityQuarters	世界	SimCore/SelfPlay.cs:1441	機械	働く	
+S29-24	1820・1870・1920・1950 の断面（H020）	FidelityQuarters1820・FidelityQuarters1870・FidelityQuarters1920・FidelityQuarters1950	世界	SimCore/SelfPlay.cs:1363 → SimCore/SelfPlay.cs:1451	機械	一部だけ働く	
+S29-25	断面で記録するもの（H021）	呼び出し@SelfPlay.cs:1229・MilPush・MilValve・MilCourt・MilLegitimacy	世界	SimCore/SelfPlay.cs:1229	機械	一部だけ働く	門の行＝先を追わず
+S29-26	恐慌の検出（61 国の総額）（H022）	inDepression・ddFloor	世界	SimCore/SelfPlay.cs:1333 → SimCore/SelfPlay.cs:1334 → SimCore/SelfPlay.cs:1413	機械	一部だけ働く	打ち切り
+S29-27	恐慌の原因の分解（H022）	門@SelfPlay.cs:1354	世界	SimCore/SelfPlay.cs:1354	機械	一部だけ働く	門の行＝先を追わず
+S29-28	大国8の史実基準の恐慌（H023）	inMajorDep・majorDdNote・gdpPcTrend・GdpPcDrawdown	世界	SimCore/SelfPlay.cs:1450	機械	働く	
+S29-29	慢性赤字の判定（H024）	LossFinancedRateThreshold・LossRateMinOutputShare・門@SelfPlay.cs:1430	世界	SimCore/SelfPlay.cs:1430	機械	一部だけ働く	
+S29-30	デッドロックの検出（H025）	DeadlockFrozenQuarters・deadlocked	世界	SimCore/SelfPlay.cs:1418	機械	未確かめ	
+S29-31	首位交代の計数（H026）	decisionQ・lastLeader	世界	SimCore/SelfPlay.cs:1436 → SimCore/SelfPlay.cs:1246	機械	働く	
+S29-32	跳躍ダイジェスト：順位（H027）	JumpRankSteps	無し		機械	働く	
+S29-33	跳躍ダイジェスト：政変 3 回（H027）	門@SelfPlay.cs:1379	世界	SimCore/SelfPlay.cs:1379	機械	働く	門の行＝先を追わず
+S29-34	跳躍ダイジェスト：人口（H027）	JumpPopGrowthMax・門@SelfPlay.cs:1395・popNow	世界	SimCore/SelfPlay.cs:1395	機械	一部だけ働く	門の行＝先を追わず
+S29-35	走行中の異常検出（H028）	anomalies・AnomalySampleCap	世界	SimCore/SelfPlay.cs:1304	機械	働く	
+S29-36	メモリ不足は握り潰さない（H029）	呼び出し@SelfPlay.cs:1409	世界	SimCore/SelfPlay.cs:1409	機械	未確かめ	門の行＝先を追わず
+S29-37	バッチ自己対戦（H030）	RunMatches	世界	SimCore/SelfPlay.cs:1501	機械	働く	
+S29-38	破綻した試合をハーネス不合格に数える（H031）	harnessFail	世界	SimCore/SelfPlay.cs:1608 → SimCore/SelfPlay.cs:1501	機械	働く	
+S29-39	常勝・即死のフラグ（H032）	門@SelfPlay.cs:1533・門@SelfPlay.cs:1535	世界	SimCore/SelfPlay.cs:1533	機械	働く	門の行＝先を追わず
+S29-40	政体の分布と出現プレイ数（H033）	polityDist・polityPlays	世界	SimCore/SelfPlay.cs:1608 → SimCore/SelfPlay.cs:1501	機械	働く	
+S29-41	法の多様性（H034）	lawDiv	世界	SimCore/SelfPlay.cs:1578	機械	働く	
+S29-42	金本位離脱と国の出入り（H035）	呼び出し@SelfPlay.cs:1438	世界	SimCore/SelfPlay.cs:1438	機械	働く	門の行＝先を追わず
+S29-43	戦争・介入・選挙の計器（H036）	wrs・呼び出し@Parliament.cs:68	世界	SimCore/SelfPlay.cs:1445	機械	働く	
+S29-44	6 大国の貿易/GDP の計器（H036）	MajorsTradeGdp	世界	SimCore/SelfPlay.cs:1449	機械	働く	
+S29-45	海軍力と艦隊ストックの順位（H037）		判定できず		機械	働く	錨が引けない(PriceOfBread.Runner/Program.cs:海軍力の順位（2026-08-01)
+S29-46	史実の参照表（H038）	Table	無し		機械	働く	
+S29-47	忠実度の照合（導出政体）（H039）	isNear・呼び出し@SelfPlay.cs:1251	世界	SimCore/HistoricalReference.cs:138	機械	働く	
+S29-48	旧ラベル基準の併走（H040）	LabelExact	無し		機械	働く	
+S29-49	法一致の採点（H041）	LawScore・MilitarismDegreeOk	世界	SimCore/HistoricalReference.cs:140 → SimCore/HistoricalReference.cs:141 → SimCore/HistoricalReference.cs:177	機械	働く	
+S29-50	主権軸と宗主同一性（H042）	PolityMatch・門@SelfPlay.cs:1243	世界	SimCore/HistoricalReference.cs:124 → SimCore/HistoricalReference.cs:127	機械	働く	
+S29-51	判定の帯（H043）	FixationNearThreshold・VerdictOf	世界	SimCore/HistoricalReference.cs:57	機械	働く	
+S29-52	6 次元の次元：政体exact（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("政体exact", fidG)・錨なし→根拠の欄の名で引いた
+S29-53	6 次元の次元：法（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("法", fidG)・錨なし→根拠の欄の名で引いた
+S29-54	6 次元の次元：人口（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("人口", fidG)・錨なし→根拠の欄の名で引いた
+S29-55	6 次元の次元：列強・再現率（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("列強・再現率", fidG)・錨なし→根拠の欄の名で引いた
+S29-56	6 次元の次元：列強・特異度（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("列強・特異度", fidG)・錨なし→根拠の欄の名で引いた
+S29-57	6 次元の次元：経済規模（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("経済規模", fidG)・錨なし→根拠の欄の名で引いた
+S29-58	6 次元の次元：領土・本国（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("領土・本国", fidG)・錨なし→根拠の欄の名で引いた
+S29-59	6 次元の次元：領土・植民地（H044・H045・H052）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:("領土・植民地", fidG)・錨なし→根拠の欄の名で引いた
+S29-60	6 次元の次元：貿易開放度（H046）	TradeOpenness1913・TradeOpennessTolerance	世界	SimCore/HistoricalReference.cs:97 → SimCore/HistoricalReference.cs:167	機械	働く	
+S29-61	列強の混ぜた一致率（H045）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	一部だけ働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:1914の顔ぶれ一致)・錨なし→根拠の欄の名で引いた
+S29-62	参照の少ない次元はゲートに載せない（H047）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:const int MinRefEntriesForGate)・錨なし→根拠の欄の名で引いた
+S29-63	ゲート0（機械判定）の全体（H049）		判定できず		機械	働かない	錨が引けない(PriceOfBread.Runner/Program.cs:const double HarnessFailRateMa)・錨が引けない(PriceOfBread.Runner/Program.cs:int rc = !allGreen;measure.sh:)
+S29-64	ゲート0：破綻と例外（H049）	Breakdowns	世界	SimCore/SelfPlay.cs:1156	機械	未確かめ	錨の行は動いた＝名で引いた
+S29-65	ゲート0：デッドロック（H049）	Deadlocks	世界	SimCore/SelfPlay.cs:1157	機械	未確かめ	錨の行は動いた＝名で引いた
+S29-66	ゲート0：異常（H049）	TotalAnomalies	世界	SimCore/SelfPlay.cs:1157	機械	一部だけ働く	錨の行は動いた＝名で引いた
+S29-67	ゲート0：ハーネス不合格（H049）	HarnessFailMatches	世界	SimCore/SelfPlay.cs:1157	機械	一部だけ働く	錨の行は動いた＝名で引いた
+S29-68	ゲート0：要注意フラグ（H049）	Flags・Count	世界	SimCore/FactoryEquipment.cs:110 → SimCore/FactoryEquipment.cs:128	機械	一部だけ働く	錨の行は動いた＝名で引いた
+S29-69	忠実度は丸めない生値で出す（H050）	HistoricalReference	世界	SimCore/HistoricalReference.cs:43	機械	働く	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:忠実度の生値（分子/分母)・錨なし→根拠の欄の名で引いた
+S29-70	前回値との差分（H051）		判定できず		機械	一部だけ働く	錨が引けない(PriceOfBread.Runner/Program.cs:string condLine =;measure.sh:2)
+S29-71	較正ハーネス（格子探索）（H053）		錨の名が木に無い		機械	文書が古い	錨の名が木に無い(Search再)
+S29-72	較正は密閉世界で走る（H054）	ScarceEndowment・sim	世界	SimCore/Simulation.cs:728	機械	働く	
+S29-73	近代化の経路分類（H055）	RegionState	世界	SimCore/Discovery.cs:68	機械	文書が古い	
+S29-74	係数の環境変数上書き（H056）	SupplySlope	世界	SimCore/EconomyStep.cs:2408 → SimCore/EconomyStep.cs:2409 → SimCore/BilateralMarket.cs:325	機械	働く	打ち切り・錨なし＝名で引いた・錨なし→根拠の欄の名で引いた
+S29-75	隔離測定ハーネス（H057）		判定できず		機械	働く	錨の形が読めない
+S29-76	計算量の台帳と番人（H058）	BudgetLimitEstSeconds・BudgetCoverageAtLimit・呼び出し@WriterRatchetTests.cs:574	計器だけ	Tests/WriterRatchetTests.cs:574	機械	一部だけ働く	門の行＝先を追わず・錨が引けない(PriceOfBread.Runner/Program.cs:覆う割合（推定÷実測の CPU）)
+S29-77	休眠フラグの番人（H059）	呼び出し@DormantIdentityTests.cs:229・呼び出し@DormantIdentityTests.cs:242	計器だけ	Tests/DormantIdentityTests.cs:229	機械	文書が古い	門の行＝先を追わず
+S29-78	既定0の係数の台帳（H060）	ZeroDefaultLedger・呼び出し@DormantIdentityTests.cs:497	計器だけ	Tests/DormantIdentityTests.cs:501	機械	文書が古い	
+S29-79	旧7カ国の検証ハーネス（引数なし）と test8（H072）		判定できず		機械	働く	錨が引けない(PriceOfBread.Runner/Program.cs:NationConfig[] configs = [)・錨なし
+S29-80	診断コマンド群（H064）		判定できず		機械	文書が古い	錨が引けない(PriceOfBread.Runner/Program.cs:args[0] == "selfplay-batch")
+S29-81	保存量の漏れ狩り leakhunt（H065）	ConservationProbe	世界	SimCore/BilateralMarket.cs:1267 → SimCore/BilateralMarket.cs:1274	機械	未確かめ	錨が引けない(PriceOfBread.Runner/Program.cs:args[0] == "leakhunt")
+S29-82	保存量の旧計器 drift（H066）		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S29-83	機構発火の計器 firecheck（H067）	PowerAffinity・EconomyStep・SpendExtra・RebelArms	世界	SimCore/Fiscal.cs:458	機械	未確かめ	錨なし＝名で引いた・一部の錨が消えた・錨なし・錨は履歴の文書（消えた）・錨なし→根拠の欄の名で引いた
+S29-84	計器そのものの罠（H068）		判定できず		機械	未確かめ	錨なし
+S29-85	所要時間と到達性・予算の診断（静的カウンタ）（H069）	TimeOn・par・呼び出し@Instruments.cs:466	世界	SimCore/MultiNationSim.cs:639 → SimCore/MultiNationSim.cs:659	機械	未確かめ	
+S29-86	年代記 chronicle（H070）	GdpPcDrawdown	世界	SimCore/Diplomacy.cs:2193 → SimCore/Diplomacy.cs:2208	機械	文書が古い	錨なし＝名で引いた・錨が引けない(PriceOfBread.Runner/Program.cs:args[0] == "chronicle")・錨なし→根拠の欄の名で引いた
+S29-87	政治のアブレーション（H071）		判定できず		機械	未確かめ	錨が引けない(PriceOfBread.Runner/Program.cs:args[0] == "politics-ablation")
+S29-88	ハーネス不合格の検査名の内訳（H073）	harnessLines	世界	SimCore/SelfPlay.cs:1610	機械	働く	
+S29-89	説明台帳（H074）	呼び出し@Explain.cs:3・Explain	世界	SimCore/CapitalMarket.cs:72	機械	働く	
+S29-90	エンジンの中の測定専用の腕（廃止）（H075）		錨の名が木に無い		機械	文書が古い	錨は履歴の文書（消えた）
+S29-91	テストは不変の文化で走る（H076）	PriceOfBread	世界	SimCore/AgeLayout.cs:1	機械	働く	錨なし＝名で引いた・データ・錨なし→根拠の欄の名で引いた
+S29-92	クラウド計測（廃止）（H077）		判定できず		機械	未確かめ	錨なし
+S29-93	回帰テスト群（H078）	PriceOfBread	世界	SimCore/AgeLayout.cs:1	機械	未確かめ	錨なし＝名で引いた・錨なし・錨なし→根拠の欄の名で引いた
+S29-94	セーブとロード（H061）	呼び出し@SaveGame.cs:6	計器だけ	SimCore/SaveGame.cs:6	機械	未確かめ	門の行＝先を追わず・一部の錨が消えた・錨は履歴の文書（消えた）
+S29-95	セーブ往復の検証 savetest（H062）		判定できず		機械	未確かめ	錨が引けない(PriceOfBread.Runner/Program.cs:args[0] == "savetest")
+S29-96	クイックセーブ／ロードとスロット（H063）	呼び出し@GameViewModel.SaveMenu.cs:16	画面	App/ViewModels/GameViewModel.SaveMenu.cs:16	機械	未確かめ	門の行＝先を追わず
+S29-97	状態の不変条件の番人（観戦 Y1・Y2）		判定できず		機械	未確かめ	錨なし
+S29-98	データの札の空欄（観戦 Q7）		判定できず		機械	働く（空文字の州 0・文化の空は名指しの許し 12 州だけ・宗教の例外 0）	錨なし
+S29-99	OS に依らない数学の関数（DetMath・台帳 A053・(1618)）	呼び出し@DetMath.cs:15	世界	SimCore/DetMath.cs:15	機械	働く（Windows：DetMathTests 9 本緑・突然変異 μ0〜μ8 で赤〔等価な μ5a・μ5b を除く〕）	門の行＝先を追わず
+S25-V01	宗主の鎖は輪にならない	SetDependency	世界	SimCore/Diplomacy.cs:1961	機械	働く	
+S25-V02	宗主と属国は交戦しない（入口ごと）	Suzerain・DependentsOf	世界	SimCore/Diplomacy.cs:375 → SimCore/Diplomacy.cs:377	機械	一部だけ働く	
+S01-V01	解禁の順の一貫性	After・GoodGate	世界	SimCore/Catalog.cs:429	機械	働かない（逆順が 92.6%）	
+S01-V02	必要性の項が立つ	DiscoveryNeedHalfProcess	世界	SimCore/Discovery.cs:616	機械	働かない（未解禁の国×行の 45% で必要性 0 が 50 年以上）	
+S20-V01	福祉と年金の上限は 1 本	WelfareRevenueShare	世界	SimCore/Fiscal.cs:245 → SimCore/Fiscal.cs:246 → SimCore/Fiscal.cs:248	機械	未確かめ	
+S20-V02	社会保障の目標と施行の段	SocialSecurityTarget	世界	SimCore/CrownParliament.cs:221	機械	未確かめ	
+S27-V01	中核の州の喪失と戻り	Sovereign・RumpReabsorbYears・Ceded	世界	SimCore/Diplomacy.cs:453	機械	一部だけ働く	
+S23-V01	平時の兵の数は必要量に従う	DrawFromPool	世界	SimCore/Military.cs:177	機械	未確かめ	
+S11-V01	識字は人に付く	literacy・selectLiteracy	世界	SimCore/Meritocracy.cs:534	機械	未確かめ	
+S29-V01	状態の不変条件の番人	Balanced	世界	SimCore/Fiscal.cs:530	機械	未確かめ	
