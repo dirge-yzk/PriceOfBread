@@ -44,8 +44,7 @@ public class DiscoveryTierTests
                 for (int g = 0; g < ws.Regions[r].Markets.Length; g++)
                 {
                     var ms = ws.Regions[r].Markets[g];
-                    var mp = wp.Regions[r].Markets[g];
-                    double t = MarketFlow.TargetStockOf(ws.Coef, mp.LastDemand, wp.Regions[r].GoodOf(g) is { } gd ? MarketFlow.PriceOverRef(mp.Price, gd.RefPrice, wp.PriceLevel) : 1.0);   // (1902) c265pr 開幕の解きと同じ比（試しの盤面の値と物価）
+                    double t = MarketFlow.TargetStockOf(ws.Coef, wp.Regions[r].Markets[g].LastDemand);
                     ms.PrevStock += t - ms.Stock; ms.Stock = t; n++;
                 }
         }

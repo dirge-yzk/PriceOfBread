@@ -8,7 +8,8 @@ namespace PriceOfBread.Tests;
 /// 旗 1＝max(産出＋輸入, min(産出＋備蓄, 需要))＝月末に配れる量（EconomyStep の available＝Stock＋produced）と同じ物。
 /// 盤面は試験の中で置く（英の 1 州・財は役務でない最初の財・他の財は死んだ財）。期待の値は値の式の止まる所を手で解いた式から作る（エンジンの関数を呼ばない）：
 /// 1 日の動き 0 ⇔ 速さ_在庫×gap＋速さ_流れ×flow＝0・flow＝(D x^-e − S x^e)÷(D x^-e ＋ S x^e) ⇒ x^(2e)＝(D÷S)×(1−f)÷(1＋f)・f＝−(速さ_在庫÷速さ_流れ)×gap・gap＝(目標−S)÷(目標＋√(目標×S))（(1793) c236sq で 1−√(S÷目標) の形へ書き換えた）。
-/// 突然変異（measurements/m1479_*_mut）：μ1 今の式に戻す→T1・T2 赤／μ2 Max(P+I, Min(S, D))→T9 赤／μ3 flowIn から輸入を外す→T3 赤／μ4 Stock を外す→T4 赤／μ5 旗を読まない→T6 か T1 赤。</summary>
+/// 突然変異（measurements/m1479_*_mut）：μ1 今の式に戻す→T1・T2 赤／μ2 Max(P+I, Min(S, D))→T9 赤／μ3 flowIn から輸入を外す→T3 赤／μ4 Stock を外す→T4 赤／μ5 旗を読まない→T6 か T1 赤。
+/// (1902) c265pr：μ3 の形（流れから輸入を外す）が新の規則になった＝T3 を新の規則の番人へ（㉜ の改め・突然変異は measurements/m1902_20261215_mut/）。</summary>
 public class PriceSupplyImportOnceImTests
 {
     private const int Months = 48;   // 30 日×48＝1440 日（止まる所の近くの時定数は約 140 日〈式の上の線形の近似〉）
@@ -77,12 +78,15 @@ public class PriceSupplyImportOnceImTests
     [Fact]
     public void T3_流れが需要を超える月は旗で変わらない()
     {
+        // (1902) c265pr ㉜ の改めで書き換えた：旧は〈産出 80＋輸入 60＝流れ 140＞需要 100 で値が下がる〉と〈同じ 140 を産出だけで置いた B3p とビットで同じ〉＝届いた輸入を流れで読む旧の規則そのもの。
+        // 新：届いた輸入は在庫の側で 1 度だけ＝輸入 60 を 0 にした盤面（同じ在庫 60）とビットで同じ・流れ 140 を産出で置いた B3p（供給 140）より値が高い（供給は min(産出＋在庫, 需要)＝100）。
         double a1 = Run(B3, 3);
-        Assert.True(a1 < 1.0, $"供給 140＞需要 100 で値が下がっていない（{a1:R}）");
-        // (1793) c236sq 旧の在庫の差の式で取った定数（B3Flag0After3）を、同じ供給 140 を産出だけで置いた盤面とのビットの一致へ書き換えた（輸入を産出と同じ 1 度だけ数える性質は残る・在庫の差の形に依らない）
-        double a2 = Run(B3p, 3);
-        Assert.Equal(System.BitConverter.DoubleToInt64Bits(a2), System.BitConverter.DoubleToInt64Bits(a1));
+        Assert.True(double.IsFinite(a1) && a1 > 0, $"値÷参照 {a1:R}");
+        Assert.Equal(System.BitConverter.DoubleToInt64Bits(Run(B3 with { I = 0 }, 3)), System.BitConverter.DoubleToInt64Bits(a1));
+        double p140 = Run(B3p, 3);
+        Assert.True(a1 > p140, $"輸入を在庫の側だけで読む州の値 {a1:R} が、同じ量を産出の流れで置いた州の値 {p140:R} を超えない");
     }
+
 
     [Fact]
     public void T4_備蓄が需要を覆う州は産出が覆う州と同じ値()

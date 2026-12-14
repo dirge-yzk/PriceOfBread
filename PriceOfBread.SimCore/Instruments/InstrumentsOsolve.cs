@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 // (1712) c210os 開幕の在庫と銀行の貸しの解きを、同じ盤面で旧（解く前の値）と新（計器が自分の式で解いた値）の両方で数える表 osolve_s（国ごとに 1 行・起動に 1 回）。
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない（解く前の値は計器の WState に置く）。
-// 計器はエンジンの関数（MarketFlow.TargetStockOf・Credit.TargetLoans・Credit.GoldOf）を呼ばず、同じ式を自分で書く（在庫＝需要×覆う月数×(値÷参照×物価)^弾力〔(1902)〕・貸し＝min(準備×(乗数−1), 投資家の年の所得×年数)×信頼×意欲）。
+// 計器はエンジンの関数（MarketFlow.TargetStockOf・Credit.TargetLoans・Credit.GoldOf）を呼ばず、同じ式を自分で書く（在庫＝需要×覆う月数・貸し＝min(準備×(乗数−1), 投資家の年の所得×年数)×信頼×意欲）。
 // 計器の貸しの式は金準備の縛りと最後の貸し手を含めない＝その 2 つが効く国は旗の列（goldCoverActiveFlag・crisisFlag）で分かる。
 // 旗 0 でも同じ盤面で前後を数える（after＝before）＝旗 1 の after と pred の差が解きの残差。
 public static partial class Instruments
@@ -60,7 +60,6 @@ public static partial class Instruments
             {
                 var m = r.Markets[g]; markets++;
                 double t = c.TargetStockBuffer * m.LastDemand;
-                if (r.GoodOf(g) is { } gd) { double rpO = gd.RefPrice * w.PriceLevel; if (rpO < 1e-9) rpO = 1e-9; t *= DetMath.Pow(m.Price / rpO, c.PriceElasticity); }   // (1902) c265pr 参照の値での需要（計器が自分で書く）
                 if (!(t > 0)) zero++;
                 double v = m.Price * t; predAll += v; if (System.Array.IndexOf(c.MilitaryGoods, g) >= 0) predMil += v;
             }
