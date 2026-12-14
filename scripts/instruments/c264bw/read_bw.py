@@ -198,8 +198,13 @@ def main(argv):
         return 0
     arm = summarize(pos[1], seeds)
     show('腕 ' + pos[1], arm)
-    g1 = arm['R'] < 1.15
-    g2 = base['p31'] > 0 and arm['p31'] < 0.5 * base['p31']
+    # 反証役の低（腕の前）：腕と基線で数えた種の数が違う時・clsflow_s の無い種がある時は、甘く通さず両門を赤（読めない）にする。
+    readable = arm['nseeds'] == base['nseeds'] == len(seeds) and arm['all_cls'] and base['all_cls']
+    if not readable:
+        print('読めない: 種の数 腕 %d・基線 %d・指定 %d・clsflow_s 腕 %s・基線 %s → G1 と G2 は赤（読めない）'
+              % (arm['nseeds'], base['nseeds'], len(seeds), arm['all_cls'], base['all_cls']))
+    g1 = readable and arm['R'] < 1.15
+    g2 = readable and base['p31'] > 0 and arm['p31'] < 0.5 * base['p31']
     print('門 G1（機構）: R(腕) %.4f < 1.15 → %s' % (arm['R'], '緑' if g1 else '赤（R が出ない腕も赤）'))
     print('門 G2（読める条件）: P31(腕) %d < 0.5×P31(基線) %.1f かつ 基線>0 → %s'
           % (arm['p31'], 0.5 * base['p31'], '緑' if g2 else '赤'))

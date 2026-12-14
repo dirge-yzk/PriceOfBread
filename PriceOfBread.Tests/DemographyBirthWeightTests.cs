@@ -77,6 +77,7 @@ public class DemographyBirthWeightTests
         //   各 POP の出生＝規模の増え＋平常の死（国の平常の死の率×規模×年齢の指数・飢えは Fed で 0）を盤面から組み立て、
         //   ①POP の出生÷総数＝規模×今のプール÷国の和（州の取り分×州の中の取り分）②州ごとの和＝州の取り分×総数 ③国の和＝総数
         //   ④総数＝粗出生（月）×出生率×Σ規模×今のプール÷凍結の分母（国の総数の式は変えない）を確かめる。
+        //   ④はこの線（1898）の範囲の確かめ（総数を変えていないこと）。9-2（古い設計の一覧 H25）で総数の側の凍結の分母を直す線が書き換える。
         var sim = new Simulation(new Scenario { Seed = 1, Kind = ScenarioKind.RegionalFamine }, new NullAgent());
         var w = sim.World;
         FedAll(w); sim.DemographicStep();
