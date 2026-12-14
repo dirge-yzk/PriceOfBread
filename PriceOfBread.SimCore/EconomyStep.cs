@@ -44,15 +44,7 @@ public static class EconomyStep
         public double[] F2Mn = [];   // (1734) c218so 籠の財ごとの州の市場の必要の和（頭で書き直す・2 回目の届かない残りを籠の財へ配る重み＝作業欄・セーブに載らない）
         public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2U = [], F2Wp = []; public double F2Rr, F2BpPrev; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1785) POP ごとの前の財までに記して払われなかった金額 F2U と前の財の記した需要 F2Wp・前の財の配り率 F2Rr と買い値 F2BpPrev）＝セーブに載らない・月ごとに頭で書き直す
     }
-    /// <summary>
-    /// 主食の交差弾力の冪＝(主食の幾何平均 ÷ 自分の値段比)^CrossElasticity。〔履歴 EconomyStep.cs#10〕
-    /// </summary>
-    private static double CrossSubstitution(double usePrice, double refPrice, double stapleMeanRatio, double crossElasticity)
-    {
-        double ownRatio = usePrice / Math.Max(refPrice, Eps);
-        return DetMath.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
-    }
-
+    // 〔履歴 EconomyStep.cs#10〕（主食の交差弾力の冪は計器の列と共に消した・節は残す）
     /// <summary>
     /// 〔履歴 EconomyStep.cs#11〕
     /// </summary>
@@ -169,17 +161,7 @@ public static class EconomyStep
         else { System.Array.Clear(scratch.FoodOvf, 0, np); System.Array.Clear(scratch.FoodDfc, 0, np); }
         if (scratch.StapleSelf.Length < ng) scratch.StapleSelf = new double[ng];
         double[] self = scratch.StapleSelf;
-        // 計器（clampBindShare）だけが読む：主食内の相対価格の基準＝(価格/参照価格)の幾何平均（計器の無い月は求めない）。
-        double stapleMeanRatio = 1.0;
-        if (fdd is not null)
-        {
-            double stapleLogSum = 0; int stapleN = 0;
-            foreach (var g in region.Goods)
-                if (g.Tier == GoodTier.Staple && g.RefPrice > Eps)
-                { stapleLogSum += DetMath.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
-            stapleMeanRatio = stapleN > 0 ? DetMath.Exp(stapleLogSum / stapleN) : 1.0;
-        }
-        double eSum = 0, hSum = 0, hwSum = 0, bindSum = 0;
+        double eSum = 0, hSum = 0, hwSum = 0;
         foreach (var g in region.Goods)
         {
             if (g.Tier != GoodTier.Staple || g.Id >= ng) continue;
@@ -190,11 +172,9 @@ public static class EconomyStep
             if (fdd is not null)
             {
                 eSum += e; hSum += e * f; hwSum += e * StapleHarvestFactor(region, id, 1.0);
-                double subst = CrossSubstitution(Math.Max(region.Markets[id].Price, Eps), g.RefPrice, stapleMeanRatio, coef.CrossElasticity);
-                if (subst < coef.PriceFactorMin || subst > coef.PriceFactorMax) bindSum += e;
             }
         }
-        if (fdd is not null) { fdd.HarvestMean = eSum > 0 ? hSum / eSum : double.NaN; fdd.WeatherHarvestMean = eSum > 0 ? hwSum / eSum : double.NaN; fdd.LandFactor = regionLandFactor; fdd.ClampBindShare = eSum > 0 ? bindSum / eSum : double.NaN; }
+        if (fdd is not null) { fdd.HarvestMean = eSum > 0 ? hSum / eSum : double.NaN; fdd.WeatherHarvestMean = eSum > 0 ? hwSum / eSum : double.NaN; fdd.LandFactor = regionLandFactor; }
     }
 
     [System.ThreadStatic] private static Scratch? _scratch;
