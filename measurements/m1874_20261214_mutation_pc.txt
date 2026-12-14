@@ -1,0 +1,11 @@
+# (1874) 突然変異（使い捨て・差分は元へ戻した）
+M1 負の切り捨てを外す: return !(refill > 0) ? 0 : refill; -> return refill;
+  失敗 PriceOfBread.Tests.PoliticalCapitalRefillTests.負の上限なら回復は0で在庫は増えない [1 s]
+  失敗 PriceOfBread.Tests.PoliticalCapitalRefillTests.上限が非有限なら回復は0で在庫は非有限にならない [2 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M2 Step の回復を 0 固定: refill = PoliticalCapitalRefill(w, c) -> 0
+  失敗 PriceOfBread.Tests.PoliticalCapitalRefillTests.在庫が回復より小さければ0で止まる [2 ms]
+  失敗 PriceOfBread.Tests.PoliticalCapitalRefillTests.正の上限なら在庫は上限割る40だけ減る [7 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+元へ戻した後:
+成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
