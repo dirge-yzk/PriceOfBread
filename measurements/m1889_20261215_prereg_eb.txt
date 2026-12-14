@@ -1,0 +1,118 @@
+(1889) c262eb 事前登録：平時の禁輸の出口（台帳 A088・上書き 22 (c) ⑤）
+書いた：Claude Opus 5.5（線 c262eb の前半）・2026-12-15・枝 c262eb（547811e75 から）・作業フォルダ D:/PoB_work/c262eb_work
+3 回の規則：題〈平時の禁輸の出口〉の 1 回目〈AI の推奨〉。(ii) 前の形は無い（1 回目）。
+作者 12-14「禁輸は難しい。財×国×国で持つのは面倒だ。小さく直すが、そのうち回収する」・作者「全て推奨で」で推奨を採った（承認ではない）。
+
+==== 1. 今の形（547811e75 を自分の木で grep した行）====
+- 状態：Diplomacy.cs:292 _embargo（HashSet<long>・Key＝小 Id<<32|大 Id・セーブに載る）。
+- 立てる所：:1480 AddBelligerent（開戦＝強制禁輸）・:1875 RaiseTension（挑発を押した瞬間）。
+- 外す所：:357 RemovePower（国の除去）・:1239 StepDependency（従属の整列＝毎月）・:2935 EndWar（終戦）。:1879 EaseTension は外さない。
+- 読み手：:437 HasEmbargo → :674 TradeAccess（禁輸か交戦の相手の TradeWeight を失う・床 0.1）→ World.ExternalTradeAccess → BilateralMarket・MultiNationSim の疫病の海路。App の〈禁輸中〉は表示だけ（触れない）。
+- 片方向の錠（refute.md :26）：平時に挑発で立った禁輸は、戦争か従属か国の除去を経ないと解けない。
+
+==== 2. 形の比べ（紙）と選んだ形 ====
+- 候補 (b)〈AI の推奨〉＝選ぶ：外交の月の DriftTension（緊張の冷め）の末で、禁輸の組のうち〈交戦していない・両向きのならし _tensionRamp が空・緊張が FriendlyTensionMax（20）未満〉の組を外す。
+  理由：既にある係数（FriendlyTensionMax＝同盟の条件の〈友好〉の線）と状態（緊張・ならし・戦争の一覧）だけを読む＝新しい状態・係数・期限・上限下限なし。AI もプレイヤーも同じ月の段を通る（等価）。
+  緊張の線を〈友好〉に置く理由：禁輸は挑発の帰結＝関係が友好へ戻るまで続く、が因果の最短でない読み（緊張が下がる→関係が友好の帯へ入る→通商が戻る）。
+- 候補 (a) 不採：EaseTension が外す形は、AI のライバルが緩和をほぼ押さない（:1695 の望みのない時だけ）＝AI の錠が残る＝狙いが働かない。
+- 候補 (c) 不採：集合を消して緊張から導く形は、挑発を押した瞬間の禁輸（TensionPoliticsTests.cs:174）が変わり、開戦の強制禁輸との重なりの読みも変わる＝この回の〈小さく直す〉を超える。
+- 押した直後（緊張がまだ低い月）に外れない：ならしが空の条件で守る（挑発は ActionTensionStep 25 を TensionActionRampMonths 6 か月で流す＝その間は外れない）。
+- 外す走査は鍵の昇順の写し（List を Sort）＝HashSet の順に依らない（savetest の _embargo は〈順だけ〉の行）。
+- 交戦の判定は既にある WarKeySet（戦争の一覧から作る・AtWar と同じ真偽）。
+- 旗なし（作者 12-14：新しい道は既定で効かせ旧の道を同じ線で消す）。旧の道＝〈平時に解く口が無い〉は口を足すだけ＝消す旧のコードは無い。
+- 入れない：財ごとの禁輸・清算で 2 国の取引を直に止める形・緊張の式・AI の挑発と緩和の門・覇権の封じ込め・NavalFuelPerGauge・App の表示。
+
+(iii) 式の端と単位：緊張は無次元（0〜200）。緊張の鍵が無い組＝0 として読む（ならしが空なら外れる）。線は < 20（20 ちょうどは外れない）。ならしの値は 1e-9 未満で消える（StepTensionRamp :1779）＝〈空〉は鍵の有無で読む。負のならし（緩和の流れ）も〈空でない〉＝流し切るまで外れない。分母は無い。NaN の緊張は < 20 が偽＝外れない（錠側へ倒れる・今と同じ）。
+
+==== 3. 計器（dipcool_s の右端に 4 列・Instruments.On の時だけ・エンジンの関数を呼ばない）====
+- embPeacePairs：四半期の最後の月の、交戦でない禁輸の組の数（計器が戦争の一覧を自分で走って交戦を読む）。
+- embExitRows：月ごとの、計器が自分で組んだ外れの資格（交戦でない・緊張＜FriendlyTensionMax・両向きの TensionRampRemaining が 0）の組の延べ（外す段の直前の盤面）。
+- embReleasedRows：外す段の前に交戦でない禁輸だった組のうち、段の後に禁輸でなくなった組の延べ（エンジンが実際に外した量＝教訓 ⑮）。
+- embReleasedAgeMonthsSum：外れた組の、計器が平時の禁輸として最初に見た月からの月数の和（計器の持ち物の表＝世界に書かない・セーブに載らない）。
+  同じ盤面で旧の規則（外さない＝embReleasedRows 0）と新の規則（embExitRows＝外れの資格）を両方数える＝新の木では embExitRows＝embReleasedRows が計器とエンジンの独立の一致（教訓 ①）。
+- 読み手：HyenaBranchTests の頭の行の比べ（DipcoolHeaderText を読む＝自分の写しと比べる・変わらず緑の予言）・read_eb.py。
+
+==== 4. 門（新 PriceOfBread.Tests/EmbargoExitTests.cs・盤面を試験の中で置く・3 国の盤面 西・英・普 種 1789・Diplomacy.Step(c, month: 61)＝四半期の AI が走らない月）====
+- A 挑発で立つ：RaiseTension の直後に HasEmbargo が真（今のまま）。
+- B 冷めて外れる：挑発のならしを流し切った後、緊張を 5 に置いて 1 か月→ HasEmbargo が偽・TradeAccess が挑発の前の値へ戻る（差 1e-12 以内）。
+- C1 ならしの間は外れない：緊張 0 で挑発し 1 か月（緊張＜20・ならしが残る）→ 禁輸は残る。
+- C2 線以上は外れない：ならしを流し切った後、緊張を 60 に置いて 1 か月 → 禁輸は残る。
+- D1 交戦中は外れない：宣戦の後、緊張を 0 に置いて 1 か月 → 禁輸は残る。ResolvePeace で終戦 → 外れる（今のまま）。
+- D2 従属・国の除去の外し方は今のまま：挑発の後 SetDependency → StepDependency で外れる・別の組で RemovePower → 外れる。
+- E 計器：Instruments を開いた盤面で、外れの資格の延べ（embExitRows）＝エンジンが外した延べ（embReleasedRows）＞0。
+足す試験 7 本（A・B・C1・C2・D1・D2・E）。書き換える既存の試験 0 本（下の grep）。
+
+突然変異（使い捨ての木 D:/PoB_work/c262eb_work/mut・名指しの --filter EmbargoExitTests・差分と結果を measurements/m1889_20261215_mut_eb.txt へ）と赤の予言（㉚）：
+| 突然変異 | A | B | C1 | C2 | D1 | D2 | E |
+| M1 外しを消す（旧へ＝今の main） | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 赤（外した延べ 0≠資格の延べ） |
+| M2 ならしの条件を外す | 緑 | 緑 | 赤 | 緑 | 緑 | 緑 | 赤（計器の資格と食い違う） |
+| M3 交戦中も外す | 緑 | 緑 | 緑 | 緑 | 赤 | 緑 | 緑か赤（盤面に戦争が無ければ緑） |
+| M4 線を無視して毎月外す（緊張の条件を外す） | 緑 | 緑 | 緑 | 赤 | 緑 | 緑 | 赤 |
+旧の木（M1 と同じ＝外す口の無い今の main）で門 B が落ちる＝〈何もしない実装〉で通らない（★(790)）。
+
+==== 5. 予言（M と S11 の同じ数え方の 2 本・紙の台本 scripts/instruments/c262eb/read_eb.py）====
+呼び方：python -I -X utf8 scripts/instruments/c262eb/read_eb.py <基線の生> [<腕の生>] [--seed0 1|11]
+今の盤面で取った紙の出力（基線の生に禁輸の列は無い＝tensionwhy の Provocation の増えから推す【推】）：
+M（D:/PoB_work/keep_1888/base_ins・種 1〜10）
+[1]【推】挑発の禁輸の組の年末の数（種の平均）： 1800 7.2 1850 7.6 1900 9.3
+[2]【推】外れるまでの月数（ならしの条件は表に無い＝長さの下界）：件数 359・中央 78・平均 203.4・外れずに末まで残る組 98・立った延べ 810・交戦で切れた延べ 353
+[3] 大国 6 の交易÷GDP： 1800 0.03113 1850 0.06863 1900 0.08571
+[4] 越境の運賃が 0 の国×年：143
+[5] 交易の開放度の中央： 1800 0.02158 1850 0.03526 1900 0.03328
+[6] 戦争の行：3110
+S11（E:/PoB_work/keep_1888/a11・種 11〜20）
+[1]【推】 1800 6.8 1850 9 1900 10.7
+[2]【推】件数 401・中央 69・平均 197.4・末まで残る 101・立った延べ 869・交戦で切れた延べ 367
+[3]・[5] nan（trroute の表が無い）・[4] 103・[6] 3603
+予言（点の予言＝記録・外れても採否に使わない＝(1888) 教訓 ②）：
+- 計器の平時の禁輸の組の年末の数：1800 2〜7・1850 2〜8・1900 2〜9（今の推しの値より少ない側＝外れる口ができる）。
+- 外れの延べ（embReleasedRows）：M・S11 とも 300〜900（紙の 359・401 に、外れた後の挑発の繰り返しが足される）。embExitRows＝embReleasedRows（一致）。
+- 大国 6 の交易÷GDP：基線の 1.00〜1.05 倍（禁輸で失う相手の比重が戻る分だけ増える側）。越境の運賃 0 の国×年・開放度：基線の ±10% の内（記録）。
+- 戦争の行・NG の件数：記録（予言しない）。
+(iv) 上界と門：狙いの量（外れの延べ）の上界は、紙で立った延べから交戦で切れた分を引いた 457（M）・502（S11）に再挑発の分を足した量。基線と N1 の生には禁輸の列が無い＝門 [9] は基線・N1 では値が出ない（〈なし（外れが 0）〉＝線の内と数えない）＝効きが無い木では門 [9] は通らない（旧の木で外れ 0 の時は〈なし〉と出す）。
+
+==== 6. 史実の桁の線（10 倍・門 [9]）====
+- 量：外れた平時の禁輸の長さの平均（月）＝ embReleasedAgeMonthsSum の和 ÷ embReleasedRows の和（M と S11 で別々・両方が線の内）。
+- 中心 24 か月：平時の 2 国の間の通商の断絶の長さの 5 件の中央（露独の関税戦争 1893〜1894 約 12・米の禁輸法 1807-12〜1809-03 約 14・仏瑞の関税戦争 1892〜1895 約 24・墺とセルビアの豚戦争 1906〜1911 約 60・仏伊の関税戦争 1888〜1898 約 120）。線 2.4〜240 か月。
+- ㉗ 正直に名乗る：最初は米の禁輸法 1 件（14 か月・線 1.4〜140）を考えたが、紙の推しの平均 203 が線の外に出る予言になった。米の禁輸法は自国の船の出港を止める一方向の自己禁輸で、この機構（2 国の間の挑発の禁輸）の似姿は 2 国の関税戦争の方＝腕の前に 5 件の中央へ替えた。紙の平均 203（下界）は新しい線 240 の内だが端に近い＝それでも回す理由：外れの長さは緊張の冷め（TensionDecay 0.42／月）の速さで決まり、この線の持ち物でない（冷めの式は入れない物）＝線の外なら〈冷めが史実より遅い〉の記録を持って止める。
+
+==== 7. 止める線（この回の形をそのまま写す）====
+破綻（クラッシュ・非有限・保存則・savetest・進行不能）・1e10 倍の発散・計算量（248.5 秒）・史実の桁の線 [9]・単体の機構の試験（EmbargoExitTests 7 本ほか全ての機構の試験）。
+1 四半期 100 倍・空洞化 1/10 未満（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ）・史実の桁の外れ（[9] 以外）は〈記録の先頭に書いて採る〉（結果の前に書く）。
+名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+==== 8. 計算量の割り当て ====
+月ごとに禁輸の組（数十）の写しと Sort・戦争の鍵の集合（WarKeySet）1 回＝ 668 四半期×3 か月×（数十の組）＝推定で 0.05 秒以下。割り当て 0.05 秒（2 秒以下＝1 本の腕で門にしない・合流の木の累計で読む）。計器は Instruments.On の時だけ。
+
+==== 9. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）====
+- 工業化度の読み手：新しく読まない（Industrialization を書かない・読まない）＝許可表は変わらない。
+- new MoneyStock(：Diplomacy.cs 2 件のまま（足さない）。
+- route_anchors.tsv（scripts/instruments/flow262/）：Diplomacy.cs の行なし（grep 0）＝変わらない。
+- WriterRatchetTests：dipcool・_embargo の宣言なし（grep 0）＝変わる件数 0 の予言（_embargo.Remove は財とお金の書き手でない）。
+- OnDoubleReadScanTests：Instruments.On の新しい読みを足さない（DriftTension 頭の dcPre を使い回す）＝0。
+- IsPlayerBranchCountTests（Diplomacy.cs 11）：IsPlayer を書かない＝0。CalendarTests の裸の換算（Diplomacy.cs 1）：暦の定数を掛けない＝0。
+- ReuseCacheGuardTests（Step と StepCore の本体）：Step を変えない（DriftTension の末に置く）＝0。
+- WarInstrumentTests の DiplomacyLines（gw.CanInvade の行）：触れない＝0。
+- [CallerLineNumber] の鍵：DriftTension の末（:3270 付近）より後に SetDependency／RemoveDependency の呼び手があれば計器の鍵の行がずれる（挙動の線＝腕 Z を回さない・記録）。
+
+==== 10. 旧の規則を固定する番人の grep（㉜）====
+grep -rn "Embargo|_embargo" PriceOfBread.Tests：TensionPoliticsTests.cs:174 の Assert.True(dip.HasEmbargo(fr, br)) の 1 件だけ＝押した瞬間の禁輸（変えない形）・この試験は StepTensionRamp だけを踏み外交の月の段を通らない＝緑のまま。
+grep RaiseTension：TensionPoliticsTests・EngineReadIdentityTests.cs:228（近隣への波及を StepTensionRamp で読む＝禁輸を読まない）・Dq1612FastPathTests:120（ならしの符号＝禁輸を読まない）。
+grep TradeAccess：CapSkipSellerPotential・ClearingWedgeNonNegative・TradeBuyFillsStockGap・TradeClearing（ExternalTradeAccess を盤面の値として読む＝禁輸の有無を固定しない）・DormantIdentityTests:413（TradeAccessNormalized の名だけ）。
+savetest_im.txt の _embargo の 3 行は〈順だけ（HashSet`1）〉＝外す順を鍵の昇順にするので変わらない予言。
+書き換える既存の試験：0 本（予言）。一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを調べて同じ線で直す。
+
+==== 11. 合流に渡す宣言（ident.sh の旗の字のまま・この線は挙動の線＝腕 Z の対象でない・計器の器の記録として）====
+--grown-ok dipcool_s --tests-delta +7
+（--added-tables なし・--cost-allow なし＝計算量は 0.05 秒以下）
+
+==== 12. 名簿（Diplomacy.cs・触れない理由）====
+- 67 TradeWeight：貿易が要る世界の大枠（TradeAccess の重み）＝触れない。
+- 164・165 HegemonContainmentMax・HegemonContainmentTrade：覇権の歯止め＝触れない（入れない物）。
+- 84 _tension・85 _tensionRamp：読むだけ（戦争の作り直し・ver2.0 の後）。
+- 4 Industrialization・267〜269：触れない（読まない）。
+
+==== 13. 線の進め方 ====
+前半（この担当）：この事前登録 → 計器のコミット → 挙動のコミット（旗なし＝既定で効く）→ 門の試験 7 本 → 突然変異（使い捨ての木）→ 枝を push。フルスイートは回さない（後半の担当が腕の前の反証役の指摘を直した後に回す）。
+⑥ 線は ident と腕 B を回さない・門と止める線を読まない＝合流の M と S11 が判定する。
