@@ -1,1 +1,11 @@
 plan_start 16:54 merge_start 18:26
+prediction 5ace81fd7 18:29:53 / merge 18:30 T1(腕Z)=7fdea9c7b T2=be0a436f7
+suite0 省いた（合わせた木 be0a436f7 の SimCore・Tests・Tests.Ui は cs のフルスイートの木 ed83f0ce6 から 0 行）
+armz・m・s11 start 18:30:26〜32 armz tree 7fdea9c7b E: 段 2 / m tree be0a436f7 D: / s11 tree be0a436f7 E:
+m end 19:15:02 est 227.5 / s11 end 19:15 est 228.2 / armz end 19:18:45 判定: 恒等（段 2・judge 19:15:32）・生を消した（11GB）
+readM・readS11 start 19:15:30 / b5 start 19:19 E: tree be0a436f7
+b5 end 19:24:28 est 226.6
+readers end 19:43:14（M 19:43・S11 19:43）
+keep mv 19:43:40
+keepsum+ng 19:43〜19:50
+docs 19:45〜19:51
