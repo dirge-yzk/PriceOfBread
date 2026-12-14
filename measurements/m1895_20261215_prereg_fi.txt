@@ -1,0 +1,13 @@
+(1895) c263fi 事前登録（波263・恒等＝試験だけ・0 の 102）
+[1] 恒等の線。予言 0。SimCore・Runner・App・Display は 0 行。腕 Z は要らない（合流も起こさない）。浮動小数の順序が変わる箇所は 0。
+[2] 消す物 0。残す物：FoodLedgerTests の T1・T2c・T4・計器を点けなければ蓄えを書かない・T0_ラチェット・前提_係数（全て触らない）。
+    読み手の grep（足す試験は SimCore の名を読むだけ）：EconomyStep.StapleLedgerCarry（EconomyStep.cs:158・:1668 の台帳の締め）・Instruments.FdDiagOf・FdDiag.OverNeedPopK/Carry/OldMet（InstrumentsFd.cs:12・:33-35）。名簿・POB_COEF・SaveGame の名は触れない（試験だけで名簿の値に触れない）。
+    他の線との重なり：c263eb・c263rd・c263zs と持ち主のファイルが重ならない（FoodLedgerTests.cs は fi だけ）。
+[3] 足す試験 1 本：PriceOfBread.Tests/FoodLedgerTests.cs 不変条件_充足は台帳の前以上で必要量を超えない（試験の数 +1・4053→4054）。書き換える既存の試験は 0。
+    ua(1880) が消した試験から d.Carry>0 の行だけ外す。残す Assert：各 POP の FoodMet≦FoodNeed（丸めの許容つき）・FoodMet が有限・台帳の後の充足の和が計器の OldMet の和以上（丸めの許容つき）・d.OverNeedPopK＝0。消えた Expect の手の算術は戻さない（T2c が持つ）。
+    突然変異（差分と結果は measurements/m1895_20261215_mut_fi.txt・SimCore は元に戻す）：
+      M1 EconomyStep.StapleLedgerCarry の min を過分にする（ovf を返す）＝必要量を超える→ 必要量超えの Assert（と OverNeedPopK）で赤の予言。
+      M2 台帳の締めの p.FoodMet += carry を -= carry＝台帳の前を下回る→ OldMet 以上の Assert で赤の予言。
+    ソースを走査する番人（㉘）：注とコメントだけではないが SimCore 0 行・試験の追加のみ＝件数の番人の書き換え予言 0。
+[4] 腕 Z：SimCore 0 行のため起こさない。宣言：--tests-delta +1。
+[5] フルスイート（SKIPINS=1・Tests.Ui を含む）と走査の束を最後の木で回し、sha を書く。合流が採る。
