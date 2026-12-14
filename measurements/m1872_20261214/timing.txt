@@ -1,0 +1,15 @@
+plan_start 12-14 09:57 / merge_start 12-14 11:07（fetch）
+prediction 92ae5d11c 11:10 / merge 11:11 T1(腕Z)=c23a2243b T2=8e80e6528 / suite0 start 11:11:10 E: tree 8e80e6528
+suite0 end 11:31:55（20.7 分・4030＋FullLength 6・赤 0・savetest OK・leakhunt 違反なし）/ armz start 11:32:14 tree c23a2243b D:
+m start 11:32:14 tree 8e80e6528 D:
+s11 start 11:32:14 tree 8e80e6528 E:
+armz end 12:07:56 判定: 恒等（段 1・judge 12:07:33）
+m end 12:13:03 est 231.3 / s11 end 12:12:12 / readM start 12:13:55
+b5 start 12:13:55 tree 8e80e6528 E:
+b5 end 12:19:29
+readers end 12:41:08 (M) / 12:40:59 (S11)
+keep mv 12:42:09
+keepsum+ng 12:48:11
+old keep delete start 12:54:06（D: 44.1GB＜床 68・E: 43.4GB＜床 53）
+old keep delete end 12:54:08
+docs commit 25eeeff67 12:55:01 / scan start
