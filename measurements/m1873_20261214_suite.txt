@@ -1,0 +1,32 @@
+# (1873) c258dg 後半のフルスイートの記録（SKIPINS=1・SKIPSCAN=0・Tests.Ui・FullLength・savetest・leakhunt を含む）
+# 起動 13:47:43・終わり 14:10:41・同時の重い仕事 testhost 0 本（起動の時点）
+# (1426) split suite 木=/d/PoB_work/wt_c258dg HEAD=422b47d0b 2026-12-14 13:47:44
+list-tests Tests(Category!=FullLength)=3700 分け: H1=36 H2=94 I1=345 I2=441 R=2784 分けの和=3700 Tests.Ui=338 和=4038 FullLength=6
+走査の束 list-tests=279（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   279、スキップ:     0、合計:   279、期間: 2 m 41 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 40 s - PriceOfBread.Tests.dll (net10.0) 壁 283 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 235 秒
+Tests I1 rc=1 失敗!   -失敗:     1、合格:   344、スキップ:     0、合計:   345、期間: 4 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 267 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 4 m 44 s - PriceOfBread.Tests.dll (net10.0) 壁 287 秒
+Tests R rc=1 失敗!   -失敗:     3、合格:  2781、スキップ:     0、合計:  2784、期間: 11 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 685 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 685 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   338、スキップ:     0、合計:   338、期間: 1 m 29 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 2 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 344・失敗 1・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 2784・合格 2781・失敗 3・スキップ 0
+trx ui.trx：合計 338・合格 338・失敗 0・スキップ 0
+和：合計 4038・合格 4033・失敗 4・スキップ 1
+重複（同じ名が 2 度以上）0
+--list-tests の数 4038・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-14 14:10:41
+赤 4 本（事前登録の追記 [12] の区分）：LandShareCrownTests.T_M1・DepositYearsPerMineralTests.T5・FullChainTests.全50財…・NationalConsciousnessRemovedTests.T2_戦時の徴兵
+直し：2d417bb88・8a3ab7225（試験だけ）。git diff --stat 422b47d0b 8a3ab7225 -- PriceOfBread.SimCore の行数：0
+赤だったクラスの回し直し（木 8a3ab7225・4 クラス）：成功!   -失敗:     0、合格:    30、スキップ:     0、合計:    30、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+前の起動（木 0d97244e4）は走査の番人 GoodIdGuardTests.数値の財idは書かない が fv の試験 FranchiseVoiceGateTests.cs:37 で赤＝fv が 94460cacf で直し、取り込んで回し直した。
