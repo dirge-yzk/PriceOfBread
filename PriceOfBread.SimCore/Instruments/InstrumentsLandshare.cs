@@ -42,7 +42,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 InstrumentsLandshare.cs#4〕
     /// </summary>
-    static readonly int[] LsMineralIds = [Catalog.IronOreId, Catalog.CoalId, Catalog.CopperOreId, Catalog.LeadOreId, Catalog.GoldOreId, Catalog.SulfurId, Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId, Catalog.CrudeOilId, Catalog.ChromeId, Catalog.TinOreId, Catalog.SaltpeterId, Catalog.SilverId];   // ★GoodIdGuardTests＝数値の財 id を書かない（定数の名で同じ 14 財）
+    static readonly int[] LsMineralIds = [Catalog.IronOreId, Catalog.CoalId, Catalog.CopperOreId, Catalog.LeadOreId, Catalog.GoldOreId, Catalog.SulfurId, Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId, Catalog.CrudeOilId, Catalog.TinOreId, Catalog.SaltpeterId, Catalog.SilverId];   // ★GoodIdGuardTests＝数値の財 id を書かない（定数の名で同じ 13 財・(1873) c258dg クロムを消した）
     internal static bool LsMineral(int id) => System.Array.IndexOf(LsMineralIds, id) >= 0;
 
     /// <summary>

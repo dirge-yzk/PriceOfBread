@@ -1,0 +1,7 @@
+M1 13:26
+  失敗 PriceOfBread.Tests.RemovalGammaTests.G3_パナマの門は発見の行ダイナマイトが未発見の間は閉じている
+  失敗 PriceOfBread.Tests.RemovalGammaTests.G2_開通した運河の通行料の移しが無く建設の拠出は進む
+  エラー メッセージ:
+  エラー メッセージ:
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+build_errors=0

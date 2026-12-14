@@ -160,8 +160,8 @@ public class DepositYearsPerMineralTests
             if (Catalog.IsMineral(g.Id)) { n++; Assert.True(double.IsFinite(g.DepositYears) && g.DepositYears > 0, $"{g.Name} の年数 {g.DepositYears}"); }
             else Assert.True(g.DepositYears == 0.0, $"鉱物でない {g.Name} の年数 {g.DepositYears}");
         }
-        Assert.Equal(14, n);
-        Assert.Equal(14, Region.MineralSlotCount);
+        Assert.Equal(13, n);   // (1873) c258dg 14→13＝クロムを消した
+        Assert.Equal(13, Region.MineralSlotCount);
         Assert.Equal(YCoal, Catalog.Goods[Catalog.CoalId].DepositYears);
         Assert.Equal(YIron, Catalog.Goods[Catalog.IronOreId].DepositYears);
         Assert.Equal(YGold, Catalog.Goods[Catalog.GoldOreId].DepositYears);

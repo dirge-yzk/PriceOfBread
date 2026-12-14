@@ -16,8 +16,8 @@ public static partial class Instruments
     internal static readonly string[] PcRecipeNames = ["", "畜力", "蒸気機関", "電動", "水車"];
     static readonly string[] PcRecipeCols = ["human", "animal", "steam", "elec", "water"];
     /// <summary>需要の内訳を読む財（動力と効率化材の買い先）。</summary>
-    internal static readonly int[] PcPowerGoods = [Catalog.ElectricityId, Catalog.CoalId, Catalog.FertilizerId, Catalog.FodderId, Catalog.SailingShipId, Catalog.IronId, Catalog.GunpowderId, Catalog.DynamiteId, Catalog.HorseId];
-    static readonly string[] PcPowerGoodCols = ["electricity", "coal", "fertilizer", "fodder", "sailingShip", "iron", "gunpowder", "dynamite", "horse"];
+    internal static readonly int[] PcPowerGoods = [Catalog.ElectricityId, Catalog.CoalId, Catalog.FertilizerId, Catalog.FodderId, Catalog.SailingShipId, Catalog.IronId, Catalog.GunpowderId, Catalog.HorseId];
+    static readonly string[] PcPowerGoodCols = ["electricity", "coal", "fertilizer", "fodder", "sailingShip", "iron", "gunpowder", "horse"];
     internal static readonly string PpowerHeaderText = PcPowerHeader();
     static string PcPowerHeader()
     {

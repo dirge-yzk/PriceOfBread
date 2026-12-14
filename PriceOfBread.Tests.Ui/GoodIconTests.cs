@@ -28,7 +28,7 @@ public class GoodIconTests
         string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;
         var files = Directory.GetFiles(GoodsDir(root), "*.png").Select(f => Path.GetFileNameWithoutExtension(f)).Order(StringComparer.Ordinal).ToList();
         var names = Catalog.Goods.Select(g => g.Name).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(126, names.Count);   // 目録の財の数（goods.json）
+        Assert.Equal(124, names.Count);   // 目録の財の数（goods.json）・(1873) c258dg クロムとダイナマイトを消して 124
         Assert.Empty(files.Except(names));   // 今の財に無い絵
         Assert.Empty(names.Except(files));   // 絵の無い財
         Assert.Equal(names.Count, files.Count);

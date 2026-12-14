@@ -121,8 +121,6 @@ public static class Catalog
         new(HealthcareId, "医療",     GoodTier.Service,      0.05, 0.8, 3.0, [I(MedicineId,0.10), I(SoapId,0.05)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(AdminId, "行政",     GoodTier.Service,      0.0,  0.5, 3.0, [I(PaperId,0.10)], NonTradeable: true, WearRatePerMonth: 1.0),
 
-        new(ChromeId, "クロム",   GoodTier.Intermediate, 0.0,  0.5, 2.4, [], WearRatePerMonth: 0.005, DepositYears: 100),
-
         new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03),
 
         new(AdvLaborId, "高度労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
@@ -157,7 +155,6 @@ public static class Catalog
         new(CombustionEngineId, "内燃機関", GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(MachineryId,0.5616)], WearRatePerMonth: 0.005),
         new(HousingId, "住居", GoodTier.Daily, 0.0, 0.4, 1.2, [I(LumberId,0.5), I(LimestoneId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
         new(HorseId, "馬",       GoodTier.Intermediate, 0.0, 0.5, 1.6, [I(LivestockId,0.6), I(FodderId,0.4)], WearRatePerMonth: 0.04),
-        new(DynamiteId, "ダイナマイト", GoodTier.Intermediate, 0.0, 0.5, 1.4, [I(SulfuricAcidId,0.4), I(SaltpeterId,0.1)], WearRatePerMonth: 0.005),
         new(BicycleId, "自転車",   GoodTier.Daily, 0.04, 0.5, 1.2, [I(SteelId,0.5), I(RubberId,0.3), I(MachineryId,0.218)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(MilitaryAircraftId, "軍用機",   GoodTier.Producer, 0.0, 0.4, 1.16, [I(CombustionEngineId,0.567), I(LumberId,0.284), I(WaterproofClothId,0.189), I(MachineGunId,0.123)], WearRatePerMonth: 0.005),
         new(AutomobileId, "自動車",   GoodTier.Luxury, 0.05, 0.9, 1.2, [I(CombustionEngineId,0.6), I(SteelId,0.4), I(RubberId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
@@ -175,7 +172,7 @@ public static class Catalog
         CottonId or HempId or WheatId or FruitId or DyeId or TobaccoLeafId or RiceId or VegetableId or PotatoId or MaizeId => [FertilizerId, HorseId],
         FishId => [SailingShipId],
         LivestockId => [FodderId],
-        IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or ChromeId or TinOreId or SaltpeterId or SilverId => [IronId, DynamiteId],
+        IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId => [IronId, GunpowderId],
         _ => [],
     };
 
@@ -191,14 +188,14 @@ public static class Catalog
 
     public static bool IsUbiquitousMineral(int id)
         => id is LimestoneId or SilicaSandId or ClayId;
-    public static bool IsScarceMineral(int id) => id is GoldOreId or SulfurId or ChromeId or TinOreId or SaltpeterId or SilverId;
+    public static bool IsScarceMineral(int id) => id is GoldOreId or SulfurId or TinOreId or SaltpeterId or SilverId;
     public static bool IsScarceMineral(int id, Coefficients c)
         => c.ScarceMineralOnlySulfur >= 4 ? id is SulfurId or SilverId
          : c.ScarceMineralOnlySulfur >= 3 ? id is SulfurId or SaltpeterId
          : c.ScarceMineralOnlySulfur >= 2 ? id is GoldOreId or SulfurId or SaltpeterId or SilverId
          : c.ScarceMineralOnlySulfur > 0 ? id == SulfurId : IsScarceMineral(id);
 
-    public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or ChromeId or TinOreId or SaltpeterId or SilverId;
+    public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId;
 
     public static string RgoFacilityName(int id) => id switch
     {
@@ -219,27 +216,27 @@ public static class Catalog
     public const int EducationId = 85;
     public const int HealthcareId = 86;
     public const int AdminId = 87;
-    public const int InfrastructureId = 100;
-    public const int BookId = 101;
-    public const int GasId = 102;
-    public const int HousingId = 115;
-    public const int NewspaperId = 122;
-    public const int RadioId = 123;
-    public const int AdvLaborId = 90;
-    public const int FarmLaborId = 91;
+    public const int InfrastructureId = 99;
+    public const int BookId = 100;
+    public const int GasId = 101;
+    public const int HousingId = 114;
+    public const int NewspaperId = 120;
+    public const int RadioId = 121;
+    public const int AdvLaborId = 89;
+    public const int FarmLaborId = 90;
     public static bool IsLaborGood(int gid) => gid == LaborId || gid == AdvLaborId || gid == FarmLaborId;
     public const int ElectricityId = 78;
     public const int GoldOreId = 4;
-    public const int SilverId = 109;
+    public const int SilverId = 108;
     public const int CoalId = 1;
-    public const int DomesticServiceId = 113;
+    public const int DomesticServiceId = 112;
     public const int LivestockId = 19;
     public const int FishId = 20;
     public const int TimberId = 11;
     public const int SilkId = 14;
     public const int IvoryId = 23;
-    public const int GuanoId = 110;
-    public const int FurId = 108;
+    public const int GuanoId = 109;
+    public const int FurId = 107;
     public const int SaltId = 6;
     public const int TeaId = 66;
     public const int SulfuricAcidId = 33;
@@ -251,12 +248,12 @@ public static class Catalog
     public const int SailingShipId = 75;
     public const int SteamshipId = 76;
     public const int LocomotiveId = 79;
-    public const int RiceId = 92;
-    public const int VegetableId = 97;
-    public const int FertilizerId = 98;
-    public const int PotatoId = 104;
-    public const int MaizeId = 105;
-    public const int HorseId = 116;
+    public const int RiceId = 91;
+    public const int VegetableId = 96;
+    public const int FertilizerId = 97;
+    public const int PotatoId = 103;
+    public const int MaizeId = 104;
+    public const int HorseId = 115;
     public const int IronOreId = 0;
     public const int CopperOreId = 2;
     public const int LeadOreId = 3;
@@ -322,26 +319,24 @@ public static class Catalog
     public const int WatchId = 81;
     public const int InstrumentId = 82;
     public const int OpiumId = 83;
-    public const int ChromeId = 88;
-    public const int SpiritsId = 93;
-    public const int MachineGunId = 94;
-    public const int IroncladId = 95;
-    public const int CheeseId = 96;
-    public const int FodderId = 99;
-    public const int TinOreId = 106;
-    public const int SaltpeterId = 107;
-    public const int TankId = 111;
-    public const int DreadnoughtId = 112;
-    public const int CombustionEngineId = 114;
-    public const int DynamiteId = 117;
-    public const int BicycleId = 118;
-    public const int MilitaryAircraftId = 119;
-    public const int AutomobileId = 120;
-    public const int ChemicalWeaponId = 121;
-    public const int RefrigeratorId = 124;
-    public const int SodaAshId = 89;
-    public const int BuildingId = 103;
-    public const int CinchonaBarkId = 125;
+    public const int SpiritsId = 92;
+    public const int MachineGunId = 93;
+    public const int IroncladId = 94;
+    public const int CheeseId = 95;
+    public const int FodderId = 98;
+    public const int TinOreId = 105;
+    public const int SaltpeterId = 106;
+    public const int TankId = 110;
+    public const int DreadnoughtId = 111;
+    public const int CombustionEngineId = 113;
+    public const int BicycleId = 116;
+    public const int MilitaryAircraftId = 117;
+    public const int AutomobileId = 118;
+    public const int ChemicalWeaponId = 119;
+    public const int RefrigeratorId = 122;
+    public const int SodaAshId = 88;
+    public const int BuildingId = 102;
+    public const int CinchonaBarkId = 123;
 
     public static double ServiceRefPrice(int id) => id switch
     {
@@ -382,7 +377,7 @@ public static class Catalog
     {
         RailId or LocomotiveId or SailingShipId or SteamshipId or WarshipId or IroncladId or DreadnoughtId => 6.0,
         MachineryId or SteamEngineId or ArtilleryId or MachineGunId or TankId or CombustionEngineId => 3.0,
-        IronOreId or CoalId or CopperOreId or LeadOreId or LimestoneId or ClayId or CrudeOilId or TimberId or IronId or SteelId or CopperId or LeadId or CementId or LumberId or ChromeId or FertilizerId or TinOreId or SaltpeterId or GuanoId => 2.5,
+        IronOreId or CoalId or CopperOreId or LeadOreId or LimestoneId or ClayId or CrudeOilId or TimberId or IronId or SteelId or CopperId or LeadId or CementId or LumberId or FertilizerId or TinOreId or SaltpeterId or GuanoId => 2.5,
         GoldOreId or SilkId or DyeId or SpiceId or GunpowderId or SilkClothId or MedicineId or QuinineId or SilverId => 0.4,
         _ => 1.0,
     };
@@ -426,7 +421,6 @@ public static class Catalog
         new("転炉鋼", SteelId, "", DiscoveryField.Process, 1850),
         new("石油ケロシン", LampOilId, "石油ケロシン", DiscoveryField.Process, 1850),
         new("鉄筋コンクリート", HousingId, "鉄筋コンクリート", DiscoveryField.Process, 1860),
-        new("クロムなめし", LeatherId, "クロムなめし", DiscoveryField.Process, 1880),
         new("無煙火薬", GunpowderId, "無煙火薬", DiscoveryField.Process, 1880),
         new("水力発電", ElectricityId, "水力発電", DiscoveryField.Process, 1880),
         new("蒸気タービン", ElectricityId, "蒸気タービン", DiscoveryField.Process, 1880),
@@ -440,7 +434,7 @@ public static class Catalog
         new("汽船", SteamshipId, "", DiscoveryField.Product, 1820, Replaces: SailingShipId),
         new("機関車", LocomotiveId, "", DiscoveryField.Product, 1820, Replaces: LandFreight),
         new("加硫ゴム", RubberId, "", DiscoveryField.Product, 1830, Replaces: LeatherId),
-        new("ダイナマイト", DynamiteId, "", DiscoveryField.Product, 1860, Replaces: GunpowderId),
+        new("ダイナマイト", GunpowderId, "ダイナマイト", DiscoveryField.Process, 1860),   // (1873) c258dg 財ダイナマイトを火薬の製法へ畳んだ＝製品の発見→火薬の製法の発見（行の名は同じ＝パナマ運河の requires は名で引く・前のクロムなめしの行を消したので位置は 1 つ詰まる）
         new("冷蔵", RefrigeratorId, "", DiscoveryField.Product, 1870, Replaces: PreservedMeatId),
         new("石炭火力", ElectricityId, "", DiscoveryField.Product, 1880, Replaces: GasId),
         new("電化製品", ApplianceId, "", DiscoveryField.Product, 1880, Replaces: DomesticServiceId),

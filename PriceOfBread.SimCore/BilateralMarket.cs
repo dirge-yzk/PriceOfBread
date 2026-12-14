@@ -39,7 +39,7 @@ public sealed partial class InternationalMarket
     internal static uint IdleNameKey(string name) { uint h = 2166136261u; foreach (char ch in name) h = (h ^ ch) * 16777619u; return h; }
     internal static void FillIdleGoodKeys(Good?[] goodById, int gc, uint[] keys) { for (int g = 0; g < gc; g++) keys[g] = goodById[g] is { } gd ? IdleNameKey(gd.Name) : 0u; }
     public double[][]? PairFlowQ;
-    public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額＝状態変数の例外（読み手は画面の地図の海路だけ・シミュは読まない・Market は SaveGame の対象外＝セーブに載らない。国が消える時は詰め直し・取引の無い四半期は null）
+    public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額＝状態変数の例外（読み手は画面の地図の海路だけ・シミュは読まない・Market は SaveGame.FieldsOf でセーブに載る。国が消える時は詰め直し・取引の無い四半期は null）
     public double[]? DiscoveryGoodFlowQ;
     [System.NonSerialized] private int[][]? _discCarriers, _discRowsByCarrier;
     internal int[][] DiscoveryCarriers(IReadOnlyList<Simulation> nations, Coefficients c)
@@ -228,14 +228,14 @@ public sealed partial class InternationalMarket
         public Dictionary<string, int> TransitPortOwner = new();
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
-        public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [], PremRecv = [];
+        public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [];
         public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [];
         public double[] SeaHalf = [], TerrCost = [], LandRatio = [], LandGraft = [], Budget = [], PayHouse = [], PortRecv = [], PayTariff = [],
             Rev = [], RevX = [], ExpReg = [], PotNew = [], CapLeft = [], LpOf = [], Left = [], CandD = [], CandK = [], CandF = [], PendLB = [];
-        public List<Pop>?[] PayerOf = [], Underwriters = [];
+        public List<Pop>?[] PayerOf = [];
         public List<Pop>?[] ShipOwners = [];
         public bool[] Bill = [];
         public Pop?[] PortOwner = [];
@@ -277,7 +277,7 @@ public sealed partial class InternationalMarket
         public void Release(int tc, int nn, int gc)
         {
             Array.Clear(Tr, 0, tc); Array.Clear(PayerOf, 0, tc); Array.Clear(PortOwner, 0, tc); Array.Clear(MktOf, 0, tc);
-            Array.Clear(Underwriters, 0, nn); Array.Clear(ShipOwners, 0, nn); Array.Clear(GoodById, 0, gc);
+            Array.Clear(ShipOwners, 0, nn); Array.Clear(GoodById, 0, gc);
             Array.Clear(NatHostility, 0, nn); Array.Clear(ExpByGood, 0, nn); Array.Clear(ImpByGood, 0, nn);
             Sellers.Clear(); Buyers.Clear(); PortStart.Clear(); TransitPortOwner.Clear(); TransitUses.Clear();
             Array.Clear(DealtTmp);
@@ -714,17 +714,6 @@ public sealed partial class InternationalMarket
             var r2 = tr[t2].r;
             if (c.PortFeeRate > 0 && r2.IsPort && r2.InvestorPopIndex >= 0 && r2.InvestorPopIndex < r2.Pops.Count && r2.Pops[r2.InvestorPopIndex].Size > 1e-9) portOwner[t2] = r2.Pops[r2.InvestorPopIndex];
         }
-        var underwriters = ClearScratch.FitZero(ref sc.Underwriters, nn);
-        var premRecv = ClearScratch.FitZero(ref sc.PremRecv, nn);
-        if (c.MarinePremiumRate > 0)
-            for (int i2 = 0; i2 < nn; i2++)
-            {
-                var w2 = nations[i2].World;
-                if (w2.SelfPower is null) continue;
-                var uw = new List<Pop>(); double uwSize = 0;
-                foreach (var r2 in w2.Regions) if (r2.MerchantPop is { } merchUw) { uw.Add(merchUw); uwSize += merchUw.Size; }
-                if (uwSize > 1e-9) underwriters[i2] = uw;
-            }
         var payTariff = ClearScratch.FitZero(ref sc.PayTariff, tc);
         var rev = ClearScratch.FitZero(ref sc.Rev, tc); var revX = ClearScratch.FitZero(ref sc.RevX, tc);
         var expReg = ClearScratch.FitZero(ref sc.ExpReg, tc);
@@ -905,7 +894,7 @@ public sealed partial class InternationalMarket
                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
                 bool keepBest = false;
                 bool dealConstStale = true;
-                double unitA = 0, rpT = 0, powVal = 0, sellAccB = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, premA = 0, costA = 0;
+                double unitA = 0, rpT = 0, powVal = 0, sellAccB = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
                 int snA = 0, siA = 0; Market msA = null!; bool xPriceOn = false, crossA = false, seaA = false;
                 bool dealtRow = false;
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
@@ -1072,8 +1061,7 @@ public sealed partial class InternationalMarket
                         dutyA = crossA ? duty : 0.0;
                         seaA = !LandNow(t * tc + snA);
                         portT = seaA && portOwner[t] is not null ? c.PortFeeRate : 0.0; portS = seaA && portOwner[snA] is not null ? c.PortFeeRate : 0.0;
-                        premA = seaA && underwriters[ni] is not null ? c.MarinePremiumRate : 0.0;
-                        costA = sA * (1 + dutyA + frA + portT + portS + premA) / exRate[ni];
+                        costA = sA * (1 + dutyA + frA + portT + portS) / exRate[ni];
                         if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);
@@ -1133,7 +1121,7 @@ public sealed partial class InternationalMarket
                     if (crossA) AccumulateDiscovery(nations, c, siA, ni, g, vA);
                     double payA = (vA + frG) / exRate[ni];
                     double dutyPay = vA * dutyA / exRate[ni];
-                    double feePay = vA * (portT + portS + premA) / exRate[ni];
+                    double feePay = vA * (portT + portS) / exRate[ni];
                     payHouse[t] += payA + feePay; payTariff[t] += dutyPay; budget[t] -= payA + dutyPay + feePay;
                     double recvA = vA / exRate[siA];
                     rev[snA] += recvA;
@@ -1141,7 +1129,6 @@ public sealed partial class InternationalMarket
                     fxIntended += recvA - payA;
                     if (portT > 0) portRecv[t] += vA * portT / exRate[ni];
                     if (portS > 0) { double rS = vA * portS / exRate[siA]; portRecv[snA] += rS; fxIntended += rS - vA * portS / exRate[ni]; }
-                    if (premA > 0) premRecv[ni] += vA * premA / exRate[ni];
                     if (railFrac[snA] > 0 || railFrac[t] > 0)
                     {
                         double rS = 0, rB = 0;
@@ -1212,8 +1199,6 @@ public sealed partial class InternationalMarket
         }
         for (int t = 0; t < tc; t++)
             if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer((null, null), (nations[tr[t].nation].World, [po], null), portRecv[t], TreasuryCat.OtherIn, income: true);
-        for (int i = 0; i < nn; i++)
-            if (premRecv[i] > 0 && underwriters[i] is { } uw) World.Transfer((null, null), (nations[i].World, uw, null), premRecv[i], TreasuryCat.OtherIn, income: true);
         for (int i = 0; i < nn; i++) nations[i].World.LastTariffRevenuePerClearing = 0;
         for (int t = 0; t < tc; t++)
         {

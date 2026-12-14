@@ -12,8 +12,6 @@ public sealed partial class Coefficients
     public double PortCapToThroughput = 1.0;   // 港容量1あたり、その港州の実効海運への加法的上乗せ（港の大きさ＝交易の口の太さ）
     public double PortFeeRate = 0.01;          // 港湾料率＝海路の成約の額×これを港の1端ごとに港所有者(地元投資家)へ（商人仲介料とは別＝施設使用料）
     public double PortCongestionTarget = 0.9;  // この律速率(LastTradeThrottle)未満＝港/船腹が交易を絞っている＝拡張の採算が立つ（混雑ゲート）
-    // === 海上保険（ロイズ型）。商人pop＝引受手(基金)。平時に保険料(荷主→商人)、封鎖損失時に保険金(商人→荷主・基金の範囲で部分払い)。すべてpop移転で保存・多国限定 ===
-    public double MarinePremiumRate = 0.003;   // 保険料率＝海路の成約の額×これ（1件の航海あたり・荷主→輸入国の引受の商人）
 
     public double ColoniesForFullColonial = 3.0;  // 植民地の数がこれで満額になる目盛り（入手率ではない・読み手は Colonial.cs の本国の不安の重みと SelfPlay.cs の植民地防衛の重み）
     public double WhitePeaceScore = 0.25;         // 戦勝点がこれ未満の講和は白紙（得るものなし）
@@ -48,7 +46,7 @@ public sealed partial class Coefficients
     public double ReligionHeresyBonus = 0.22;     // 同ファミリー異宗派（スンナ⇔シーア・カトリック⇔プロテスタント）の摩擦加算＝「異端は異教より揉める（小さな差異のナルシシズム）」
     public double ProtectorTensionPerMonth = 0.02;   // EthnicTensionPerMonth 0.06 の弟分
     public double ProtectorInterventionWeight = 0.5;
-    public double VassalTributeMonthGdpPerQuarter = 0.015;      // 属国/傀儡の貢納＝従属の月の GDP×これを毎四半期 宗主国庫へ（四半期ごとに月 GDP の 1.5%＝年 GDP の 0.5%・運河通行料の両建てを流用・保存）
+    public double VassalTributeMonthGdpPerQuarter = 0.015;      // 属国/傀儡の貢納＝従属の月の GDP×これを毎四半期 宗主国庫へ（四半期ごとに月 GDP の 1.5%＝年 GDP の 0.5%・通過港の通行料と同じ両建て・保存）
     public double DependencyAlignmentRelief = 1.2; // 従属-宗主間の緊張を毎月これだけ下げる＝整列（従属は宗主に開戦しない）
     public double VassalHoldScale = 0.5;          // 属国の抑え＝宗主の陸軍力×投射(距離減衰)×これ
     public double VassalDefectionMilitancy = 0.6;  // 離反の意志ゲート＝属国民の平均闘争度がこれを超え、かつ軍事条件（VassalHoldScale）を満たすと従属を脱する

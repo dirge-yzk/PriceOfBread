@@ -1,0 +1,9 @@
+m1873 突然変異の結果（使い捨ての木 D:/PoB_work/c258dg_work/mut・頭 49546c508・台本 scripts/instruments/c258dg/mut.sh・--filter FullyQualifiedName~RemovalGammaTests）
+| 変異 | 中身 | 赤 | 緑 |
+| M1 | 発見の行の名〈ダイナマイト〉→〈ダイナマイト２〉（world.json はそのまま） | G3・G2（CanalGate の静的初期化が例外＝運河の段も落ちる） | G1・G4 |
+| M2 | BilateralMarket.cs と係数 p05 を 4464f088d9 へ戻す（premA・引受人・MarinePremiumRate） | G1 | G2・G3・G4 |
+| M3 | MultiNationSim.cs・Diplomacy.cs・係数 p08 を 4464f088d9 へ戻す（通行料・配当・持分） | G2 | G1・G3・G4 |
+| M4 | 火薬の製法〈ダイナマイト〉の 3 行を消す | G4 | G1・G2・G3 |
+事前登録の表との違い：M1 は G3 に加えて G2 も赤（予言は G3 だけ赤・G1 と G4 は緑）。他は予言どおり。
+1 回目の走行（M1〜M4 を続けて回した）は git checkout <基点> -- <ファイル> が索引にも書き、戻しが索引から戻した＝M3 と M4 に M2 と M3 の変異が残った（結果は捨てた）。2 回目は git diff HEAD と git checkout HEAD -- . に直して M2〜M4 を回し直した（M1 は 1 回目のまま＝M1 の時点では木はきれい）。
+生：D:/PoB_work/c258dg_work/mut_M*.test.txt・mut_M*.build.txt

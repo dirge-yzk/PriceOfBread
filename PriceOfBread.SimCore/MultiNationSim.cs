@@ -686,7 +686,7 @@ public sealed class MultiNationSim
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
             { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
-            ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕
+            ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕
             if (!_calendarFrozen)
             {
@@ -1120,8 +1120,8 @@ public sealed class MultiNationSim
             {
                 var w = sim.World; year = w.Year;
                 if (!CanalGate.RequirementMet(w, cp.Id)) continue;   // 近代土木の技術ゲート＝運河の時代を出す（スエズ1869/パナマ1914）。〔履歴 MultiNationSim.cs#121〕
-                // CanalInvestReturns>0 のとき host（扼者）と交戦中の国は拠出停止（敵の運河には投資しない＝資本の論理）。既定0.5＝停止が効く。0で無条件拠出。
-                if (_coef.CanalInvestReturns.Value > 0 && cp.Owner is { Nation: not null } cpo && w.SelfPower is { } wsp && Diplomacy.IsAtWar(wsp, cpo)) continue;
+                // host（扼者）と交戦中の国は拠出停止（敵の運河には投資しない＝資本の論理）。(1873) 通行料と配当を消した後も停止は残す＝建設の挙動を変えない。
+                if (cp.Owner is { Nation: not null } cpo && w.SelfPower is { } wsp && Diplomacy.IsAtWar(wsp, cpo)) continue;
                 // investors〔履歴 MultiNationSim.cs#122〕
                 var investors = CapitalMarket.Investors(w);
                 double pool = 0; foreach (var ip in investors) pool += Math.Max(0, ip.Savings.Value);
@@ -1130,69 +1130,10 @@ public sealed class MultiNationSim
                 double inv = InternationalMarket.PaySales((w, investors), null, Catalog.LaborId, _coef.CanalInvestFrac.Value * pool, w);
                 if (!(inv > 0)) continue;
                 cp.BuildProgress += inv;
-                // 拠出国の持分（累計拠出額）を記録＝後で通行料を持分比で分配（配当）。〔履歴 MultiNationSim.cs#124〕
-                if (_coef.CanalInvestReturns.Value > 0 && w.SelfPower is { } shp)
-                {
-                    double invG = inv * w.FxRate;
-                    cp.InvestorShares[shp.Id] = cp.InvestorShares.TryGetValue(shp.Id, out double prev) ? prev + invG : invG;
-                }
             }
             // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
             if (cost > 1e-9 && cp.BuildProgress >= cost) { cp.IsOpen = true; Diplomacy.Log.On?.Add(cp.Owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, year, [EventRef.Actor(cp.Owner)], cp.Name); }
         }
-
-        // 通行料：開通済みの咽喉の利用国から扼者の国庫へ（迂回より安い＝使う方が得）。〔履歴 MultiNationSim.cs#126〕
-        double tollCx = 0, tollCy = 0, tollCz = 0, tollTw = 0;   // tollCx〔履歴 MultiNationSim.cs#127〕
-        bool suezOpenNow = false, panOpenNow = false;
-        foreach (var cp2 in Diplomacy.Chokepoints) { if (cp2.Id == Diplomacy.SuezId) suezOpenNow = cp2.IsOpen; else if (cp2.Id == Diplomacy.PanamaId) panOpenNow = cp2.IsOpen; }
-        foreach (var sim in Nations)
-        {
-            var w2 = sim.World; double t2 = w2.SelfPower?.TradeWeight ?? 1.0;
-            double rl2 = w2.Latitude * Math.PI / 180.0, ro2 = w2.Longitude * Math.PI / 180.0;
-            tollCx += DetMath.Cos(rl2) * DetMath.Cos(ro2) * t2; tollCy += DetMath.Cos(rl2) * DetMath.Sin(ro2) * t2; tollCz += DetMath.Sin(rl2) * t2;
-            tollTw += t2;
-        }
-        double tollClat = tollTw > 1e-9 ? DetMath.Atan2(tollCz, Math.Sqrt(tollCx * tollCx + tollCy * tollCy)) * 180.0 / Math.PI : 0;
-        double tollClon = tollTw > 1e-9 ? DetMath.Atan2(tollCy, tollCx) * 180.0 / Math.PI : 0;
-        foreach (var cp in Diplomacy.Chokepoints)
-        {
-            if (!cp.IsOpen || cp.Owner is not { Nation: { } ow } op) continue;
-            if (!cp.IsCanal) continue;   // 自然海峡に通航税は実在しない（1936モントルーまで）＝封鎖効果のみ
-            foreach (var sim in Nations)
-            {
-                var uw = sim.World;
-                if (uw == ow || uw.SelfPower is not { } up || up == op) continue;
-                if (Diplomacy.IsAtWar(up, op)) continue;   // 交戦＝封鎖で通れない（通行料は発生しない）
-                bool isSuez = cp.Id == Diplomacy.SuezId, isPan = cp.Id == Diplomacy.PanamaId;
-                double dWith = Geo.SeaDistanceKm(uw.Latitude, uw.Longitude, tollClat, tollClon, suezOpenNow, panOpenNow);
-                double dWithout = Geo.SeaDistanceKm(uw.Latitude, uw.Longitude, tollClat, tollClon, suezOpenNow && !isSuez, panOpenNow && !isPan);
-                if (dWithout - dWith < 1.0) continue;   // この運河で海路が縮まない国＝通らない＝課金しない（英仏の対印交易はスエズで縮む＝払う）
-                double traffic = 0; foreach (var r in uw.Regions) traffic += r.LastPortThroughput;
-                double tollBase = _coef.CanalTollTrafficRate * traffic;   // 通航トン数課金（取扱高の代理・前四半期値）＝取扱高は金建て（積出し価格）
-                double toll = tollBase / uw.FxRate * uw.FiscalFundingRatio.Value;   // toll〔履歴 MultiNationSim.cs#128〕
-                if (toll <= 1e-9) continue;
-                // CanalInvestReturns>0 なら通行料の一部を建設拠出国の**投資家**へ持分（累計拠出額）比で配当し、残りを扼者の国庫へ。〔履歴 MultiNationSim.cs#129〕
-                double dividend = _coef.CanalInvestReturns.Value > 0 ? DistributeCanalDividend(cp, toll * _coef.CanalInvestReturns.Value, uw) : 0;
-                World.Transfer((uw, null), (ow, null, null), toll - dividend, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);   // 配当されなかった残余（＝扼者取り分）。分配失敗時も toll 全額が扼者へ回り保存
-            }
-        }
-    }
-
-    // 通行料の配当ぶんを、この運河の建設拠出国へ持分（InvestorShares＝累計拠出額・金建て）比で配分。〔履歴 MultiNationSim.cs#130〕
-    internal double DistributeCanalDividend(Chokepoint cp, double amount, World payer)   // internal＝番人（FiscalTests の運河の配当）がこの1段だけを踏む
-    {
-        if (amount <= 1e-12 || cp.InvestorShares.Count == 0) return 0;
-        double totalShare = 0;
-        foreach (var kv in cp.InvestorShares) totalShare += kv.Value;
-        if (totalShare <= 1e-9) return 0;
-        double paid = 0;
-        foreach (var kv in cp.InvestorShares)
-        {
-            var inv = Diplomacy.Powers.Find(p => p.Id == kv.Key);
-            if (inv?.Nation is not { } iw) continue;   // 抽象/消滅国は配当を受け取れない＝その分は残余として扼者へ
-            paid += CapitalMarket.GiveGold(iw, amount * (kv.Value / totalShare), (payer, null), TreasuryCat.OtherOut);
-        }
-        return paid;
     }
 
     // 保存：投資（資本家貯蓄＋国庫）→ 港の州の労働の④（建設の工賃＝StepCanals と同じ・BaseMoney不変）。〔履歴 MultiNationSim.cs#132〕

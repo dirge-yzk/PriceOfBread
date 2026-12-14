@@ -1,0 +1,110 @@
+diff --git a/PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs b/PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs
+index 7d5ab6c48..42c831474 100644
+--- a/PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs
++++ b/PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs
+@@ -73,6 +73,8 @@ public sealed partial class Coefficients
+     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）
+     public double TradeWeightBase = 0.15;   // 外1：動的TradeWeightのベース（現行式の切片に対応。#17較正）
+     public double TradeWeightGdpSlope = 0.10;   // 外1：動的TradeWeightの相対取扱高シェア(世界平均1)への傾き（同上。#17較正）
++    public double CanalTollTrafficRate = 0.02;   // 外6：取扱高あたり通行料率
++    public Share CanalInvestReturns = new(0.5);   // 外7：運河建設拠出国へ通行料を持分比で配当する割合(0..1)＋交戦中の拠出停止
+     public Share ConscriptionFloorFraction = new(0.02);   // (1676) SimCore の読み手 0（App の旧の式の写しだけ）・App の 5-9 で消す。旧：限定戦争の徴兵下限（深さ 0 の徴兵率）
+     public double ConscriptionExhaustionWeight = 1.0;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：厭戦→動員深度の重み
+     public double ConscriptionFrontStep = 0.34;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：追加戦線 1 本あたりの動員深度の増分
+diff --git a/PriceOfBread.SimCore/Diplomacy.cs b/PriceOfBread.SimCore/Diplomacy.cs
+index 3e22a1b4d..42a81f2fa 100644
+--- a/PriceOfBread.SimCore/Diplomacy.cs
++++ b/PriceOfBread.SimCore/Diplomacy.cs
+@@ -162,6 +162,7 @@ public sealed class Chokepoint
+     public Basin[] ServesBasins = [];  // この咽喉を通って交易する海盆。〔履歴 Diplomacy.cs#33〕
+     public Power? Owner;             // 現扼者（host から毎四半期解決）
+     public int ExitOfBasin = -1;     // この咽喉が唯一の出口である閉鎖海盆（Basin値・-1=該当なし）。13l地政学＝RouteTension が読む。⚠intで持つ＝SaveGameのプリミティブswitchに確実に載せる（sbyte事故の教訓）
++    public Dictionary<int, double> InvestorShares = new();   // 外7：運河建設への各Power(Id)の累計拠出額＝持分（通行料配当の按分基準）
+ }
+ 
+ /// <summary>外交ログ（年表）。Enabled=false（バッチ自己対戦の lean モード）では Add が何もしない＝並列試合の割当/保持を削減。
+diff --git a/PriceOfBread.SimCore/MultiNationSim.cs b/PriceOfBread.SimCore/MultiNationSim.cs
+index 6e11af8f4..d5679b3b4 100644
+--- a/PriceOfBread.SimCore/MultiNationSim.cs
++++ b/PriceOfBread.SimCore/MultiNationSim.cs
+@@ -1120,8 +1120,8 @@ public sealed class MultiNationSim
+             {
+                 var w = sim.World; year = w.Year;
+                 if (!CanalGate.RequirementMet(w, cp.Id)) continue;   // 近代土木の技術ゲート＝運河の時代を出す（スエズ1869/パナマ1914）。〔履歴 MultiNationSim.cs#121〕
+-                // host（扼者）と交戦中の国は拠出停止（敵の運河には投資しない＝資本の論理）。(1873) 通行料と配当を消した後も停止は残す＝建設の挙動を変えない。
+-                if (cp.Owner is { Nation: not null } cpo && w.SelfPower is { } wsp && Diplomacy.IsAtWar(wsp, cpo)) continue;
++                // CanalInvestReturns>0 のとき host（扼者）と交戦中の国は拠出停止（敵の運河には投資しない＝資本の論理）。既定0.5＝停止が効く。0で無条件拠出。
++                if (_coef.CanalInvestReturns.Value > 0 && cp.Owner is { Nation: not null } cpo && w.SelfPower is { } wsp && Diplomacy.IsAtWar(wsp, cpo)) continue;
+                 // investors〔履歴 MultiNationSim.cs#122〕
+                 var investors = CapitalMarket.Investors(w);
+                 double pool = 0; foreach (var ip in investors) pool += Math.Max(0, ip.Savings.Value);
+@@ -1130,10 +1130,69 @@ public sealed class MultiNationSim
+                 double inv = InternationalMarket.PaySales((w, investors), null, Catalog.LaborId, _coef.CanalInvestFrac.Value * pool, w);
+                 if (!(inv > 0)) continue;
+                 cp.BuildProgress += inv;
++                // 拠出国の持分（累計拠出額）を記録＝後で通行料を持分比で分配（配当）。〔履歴 MultiNationSim.cs#124〕
++                if (_coef.CanalInvestReturns.Value > 0 && w.SelfPower is { } shp)
++                {
++                    double invG = inv * w.FxRate;
++                    cp.InvestorShares[shp.Id] = cp.InvestorShares.TryGetValue(shp.Id, out double prev) ? prev + invG : invG;
++                }
+             }
+             // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
+             if (cost > 1e-9 && cp.BuildProgress >= cost) { cp.IsOpen = true; Diplomacy.Log.On?.Add(cp.Owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, year, [EventRef.Actor(cp.Owner)], cp.Name); }
+         }
++
++        // 通行料：開通済みの咽喉の利用国から扼者の国庫へ（迂回より安い＝使う方が得）。〔履歴 MultiNationSim.cs#126〕
++        double tollCx = 0, tollCy = 0, tollCz = 0, tollTw = 0;   // tollCx〔履歴 MultiNationSim.cs#127〕
++        bool suezOpenNow = false, panOpenNow = false;
++        foreach (var cp2 in Diplomacy.Chokepoints) { if (cp2.Id == Diplomacy.SuezId) suezOpenNow = cp2.IsOpen; else if (cp2.Id == Diplomacy.PanamaId) panOpenNow = cp2.IsOpen; }
++        foreach (var sim in Nations)
++        {
++            var w2 = sim.World; double t2 = w2.SelfPower?.TradeWeight ?? 1.0;
++            double rl2 = w2.Latitude * Math.PI / 180.0, ro2 = w2.Longitude * Math.PI / 180.0;
++            tollCx += DetMath.Cos(rl2) * DetMath.Cos(ro2) * t2; tollCy += DetMath.Cos(rl2) * DetMath.Sin(ro2) * t2; tollCz += DetMath.Sin(rl2) * t2;
++            tollTw += t2;
++        }
++        double tollClat = tollTw > 1e-9 ? DetMath.Atan2(tollCz, Math.Sqrt(tollCx * tollCx + tollCy * tollCy)) * 180.0 / Math.PI : 0;
++        double tollClon = tollTw > 1e-9 ? DetMath.Atan2(tollCy, tollCx) * 180.0 / Math.PI : 0;
++        foreach (var cp in Diplomacy.Chokepoints)
++        {
++            if (!cp.IsOpen || cp.Owner is not { Nation: { } ow } op) continue;
++            if (!cp.IsCanal) continue;   // 自然海峡に通航税は実在しない（1936モントルーまで）＝封鎖効果のみ
++            foreach (var sim in Nations)
++            {
++                var uw = sim.World;
++                if (uw == ow || uw.SelfPower is not { } up || up == op) continue;
++                if (Diplomacy.IsAtWar(up, op)) continue;   // 交戦＝封鎖で通れない（通行料は発生しない）
++                bool isSuez = cp.Id == Diplomacy.SuezId, isPan = cp.Id == Diplomacy.PanamaId;
++                double dWith = Geo.SeaDistanceKm(uw.Latitude, uw.Longitude, tollClat, tollClon, suezOpenNow, panOpenNow);
++                double dWithout = Geo.SeaDistanceKm(uw.Latitude, uw.Longitude, tollClat, tollClon, suezOpenNow && !isSuez, panOpenNow && !isPan);
++                if (dWithout - dWith < 1.0) continue;   // この運河で海路が縮まない国＝通らない＝課金しない（英仏の対印交易はスエズで縮む＝払う）
++                double traffic = 0; foreach (var r in uw.Regions) traffic += r.LastPortThroughput;
++                double tollBase = _coef.CanalTollTrafficRate * traffic;   // 通航トン数課金（取扱高の代理・前四半期値）＝取扱高は金建て（積出し価格）
++                double toll = tollBase / uw.FxRate * uw.FiscalFundingRatio.Value;   // toll〔履歴 MultiNationSim.cs#128〕
++                if (toll <= 1e-9) continue;
++                // CanalInvestReturns>0 なら通行料の一部を建設拠出国の**投資家**へ持分（累計拠出額）比で配当し、残りを扼者の国庫へ。〔履歴 MultiNationSim.cs#129〕
++                double dividend = _coef.CanalInvestReturns.Value > 0 ? DistributeCanalDividend(cp, toll * _coef.CanalInvestReturns.Value, uw) : 0;
++                World.Transfer((uw, null), (ow, null, null), toll - dividend, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);   // 配当されなかった残余（＝扼者取り分）。分配失敗時も toll 全額が扼者へ回り保存
++            }
++        }
++    }
++
++    // 通行料の配当ぶんを、この運河の建設拠出国へ持分（InvestorShares＝累計拠出額・金建て）比で配分。〔履歴 MultiNationSim.cs#130〕
++    internal double DistributeCanalDividend(Chokepoint cp, double amount, World payer)   // internal＝番人（FiscalTests の運河の配当）がこの1段だけを踏む
++    {
++        if (amount <= 1e-12 || cp.InvestorShares.Count == 0) return 0;
++        double totalShare = 0;
++        foreach (var kv in cp.InvestorShares) totalShare += kv.Value;
++        if (totalShare <= 1e-9) return 0;
++        double paid = 0;
++        foreach (var kv in cp.InvestorShares)
++        {
++            var inv = Diplomacy.Powers.Find(p => p.Id == kv.Key);
++            if (inv?.Nation is not { } iw) continue;   // 抽象/消滅国は配当を受け取れない＝その分は残余として扼者へ
++            paid += CapitalMarket.GiveGold(iw, amount * (kv.Value / totalShare), (payer, null), TreasuryCat.OtherOut);
++        }
++        return paid;
+     }
+ 
+     // 保存：投資（資本家貯蓄＋国庫）→ 港の州の労働の④（建設の工賃＝StepCanals と同じ・BaseMoney不変）。〔履歴 MultiNationSim.cs#132〕

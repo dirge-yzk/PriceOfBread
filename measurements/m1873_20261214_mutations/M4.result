@@ -1,0 +1,5 @@
+M4 13:29
+  失敗 PriceOfBread.Tests.RemovalGammaTests.G4_ダイナマイトは火薬の製法でクロムは無く鉱山の増強材は鉄と火薬
+  エラー メッセージ:
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+build_errors=0

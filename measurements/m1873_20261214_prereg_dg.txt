@@ -1,0 +1,137 @@
+m1873 事前登録（線 dg・(1873)・挙動：削除の束 γ＝海上保険の保険料・運河の通行料と配当を消し、財ダイナマイトを火薬の製法へ畳み、財クロムをクロムなめしの製法ごと消す・0 の 101 の注も同じ線で直す）
+署名：Claude Opus 5.5（実際に書いたモデル）  木：4464f088d9（origin/main）  枝：c258dg  worktree：D:/PoB_work/wt_c258dg  作業フォルダ：D:/PoB_work/c258dg_work
+出発：上書き 21 (b) の挙動の列 ⑤（上書き 20 (b) ③⑤・台帳 A079・A081）。〈AI の推奨・確認待ち〉を、作者「全て推奨で」で採った。3 回の規則：この束は初めて（腕の後で外れたら 1 回目）。
+この紙は腕の前・実装の前の単独コミット。旗なし（置き換え）・新しい係数なし・新しい状態なし。
+
+[1] 形（線の行は 4464f088d9 で grep し直した）
+a 海上保険（保険料）を消す
+  - BilateralMarket.cs:717〜727 引受人 underwriters（商人の POP）の集めと premRecv・:908 の局所 premA・:1075 premA の代入・:1076 着値 costA の項・:1136 feePay の項・:1144 premRecv への積み・:1216 引受人への World.Transfer・:231 ClearScratch.PremRecv・:238 ClearScratch.Underwriters・:280 の Array.Clear(Underwriters)。
+  - 着値は costA = sA * (1 + dutyA + frA + portT + portS) / exRate[ni]（残る項の足す順は変えない）・feePay = vA * (portT + portS) / exRate[ni]。
+  - 係数 Coefficients.p05_port_insurance.cs:16 MarinePremiumRate（0.003）を消す。港湾料 PortFeeRate は残す。保険金の側はコードに既に無い。
+  - 通過港の通行料（BilateralMarket.cs:1263〜1265・owed→toll）は海上保険でも運河でもない＝残す（触らない）。
+b 運河の通行料と配当を消す（MultiNationSim.cs StepCanals）
+  - :1140〜1179 通行料の段（tollCx〜tollClon の交易の重心・開通した運河の使い手の走査・World.Transfer・配当）を丸ごと消す。:1181〜1196 DistributeCanalDividend を消す。
+  - :1134〜1138 InvestorShares への持分の積みを消す。Diplomacy.cs:165 Chokepoint.InvestorShares を消す。
+  - 係数 Coefficients.p08_audit_soldiers.cs:76 CanalTollTrafficRate・:77 CanalInvestReturns を消す。
+  - 交戦中の国の拠出の停止（:1124）は残す＝門 CanalInvestReturns＞0 を外して無条件にする（既定 0.5 で今は効いている＝建設の挙動を変えない形〈AI の推奨〉）。
+  - 残す：運河の建設（拠出 CanalInvestFrac と工賃 PaySales）・開通・扼者の解決・封鎖・海路の距離・開通の知らせ（EventForm.CanalOpened*）。
+c ダイナマイトを火薬へ畳む
+  - 財 117 ダイナマイト（Catalog.cs:160・:336）を消す。goods.json 2 本（根・SimCore）の項も消す。
+  - 火薬に製法〈ダイナマイト〉を足す（Simulation.cs の無煙火薬の行の前・同じ型）：Productivity 1.4 * FullChainProductivityScale（消える財ダイナマイトの productivity 1.4 をそのまま写す＝新しい数を置かない）・Output 0.5・Scale 0.05・MarginalCost FactoryVa・投入 硫酸 0.4＋硝石 0.1＋労働 LaborPerOutputOf(火薬)＋上の労働 AdvLaborPerOutput(火薬)。
+  - 発見の行〈ダイナマイト〉は同じ位置（同じ行の番号）のまま new("ダイナマイト", GunpowderId, "ダイナマイト", DiscoveryField.Process, 1860) へ替える（製品の発見→火薬の製法の発見・Replaces を外す）。行の名は変えない＝world.json の panama の requires〈ダイナマイト〉は同じ行を指したまま（CanalGate.BuildRequiresRows は名が無いと例外を投げる・RequirementMet は r＜0 で真＝門 G3 で守る）。
+  - 鉱山の増強材 RgoBoosterGoods の鉱物の列を〔鉄・火薬〕へ（Catalog.cs:178）。
+d クロムを消す
+  - 財 88 クロム（Catalog.cs:124・:325）・RgoBoosterGoods の鉱物の列の項（:178）・IsScarceMineral（:194）・IsMineral（:201）・TransportWeight（:385）・発見の行〈クロムなめし〉（Catalog.cs:429）・製法〈クロムなめし〉（Simulation.cs:1176〜1178）を消す。革はタンニンなめし（既定）だけ。
+  - world.json の resources からクロム（88）を消す（3 か所＝GoodIdGuardTests の ExpectedResourceCounts〈クロム 3〉）。
+  - 発見の行〈クロムなめし〉を消すと後ろの行の番号が 1 つ詰まる（発見の状態 Discovered は行の番号の配列＝セーブの旧版との互換は要らない）。
+e 財の番号を詰める：88 と 117 を消し、89〜116 を 1 つ、118〜125 を 2 つ詰める（124 財）。Catalog.cs の const・goods.json 2 本の id と goodId・world.json の resources（台本 scripts/instruments/c258dg/renumber_dg.py＝c252mp の型・バイトで読み書き）。
+f 計器の列：InstrumentsPricecost.cs:19〜20 の dynamite を消す＝ppower_s の 5 列 dynamiteDemandQty・dynamiteRecipeInputQty・dynamiteLaborRecipeInputQty・dynamiteBoostEstQty・dynamiteResidualQty が消える。InstrumentsLandshare.cs:45 LsMineralIds から ChromeId を消す（列は変わらない・鉱物の母集合から 0 に近い 1 財が抜ける）。
+g 0 の 101：BilateralMarket.cs:42 の LastPairFlow の注〈Market は SaveGame の対象外＝セーブに載らない〉を、同じ 1 行のまま〈Market は SaveGame.FieldsOf でセーブに載る〉へ直す（注だけ）。
+h 画面の絵：PriceOfBread.App/Assets/Goods/クロム.png・ダイナマイト.png を消す（(1860) gi の名で引く形・番人は財の名と絵の対応）。
+i docs：docs/機能の台帳.md の S08-H019（海上保険）・S08-H023（運河の通行料と配当）の錨を〈消した＝(1873) c258dg〉へ。scripts/play/操作カード.md には運河の行が無い（grep 0）＝触らない。docs/ゲーム概要と実装機能.md:1445 の係数の行は持ち主の外＝合流へ申し送る。
+j 名の番人：RetiredNameRosterTests に (1873) の行（MarinePremiumRate・CanalTollTrafficRate・CanalInvestReturns・InvestorShares・DistributeCanalDividend・DynamiteId・ChromeId）。scripts/instruments/flow262/route_anchors.tsv の鍵 2 行（:21 保険の引受人の保険料・:36 運河の通行料の配当）を消す（鍵の数 66→64＝番人の下限 60 より上）。
+
+[2] 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv・読むだけ）
+- MarinePremiumRate・CanalTollTrafficRate・CanalInvestReturns・Dynamite・Chrome・ダイナマイト・クロムは名簿に無い（線も grep 0）。
+- MultiNationSim.cs の名簿 266 DefaultTradeWeightBase（固定の倍率＝A058 で ver2.0 の後）は範囲の外＝触れない（StepCanals の通行料の重心が TradeWeight を読んでいたが、その段ごと消すので読み手が 1 つ減るだけ・欄は残る）。
+
+[3] 予言（M と S11 で同じ数え方の 2 本・台本 scripts/instruments/c258dg/read_dg.py・基線の出力は measurements/m1873_20261214_paper_base_M.txt と _S11.txt）
+呼び方：python -I -X utf8 scripts/instruments/c258dg/read_dg.py <基線の生> <腕の生> <種の起点> 10 --prem-line 1216
+  M：D:/PoB_work/keep_1872/base_ins <腕の ins> 1 ・ S11：E:/PoB_work/keep_1872/a11 <腕の ins> 11
+読む表が measurements/m1849_s11_tables.txt にあるか（grep）：nationgood_s・treasledger_s・canal_s・recipeout_s・ppower_s・wars_s は有る。trroute_s（海路の成約の額）と flow_s（保険料の受け取り）は無い＝S11 ではその 2 行を 0 と出す（台本が〈表が無い〉と名乗る）・S11 の越境の取引は nationgood の crossImportQty と crossImportValue で読む。
+基線（種あたりの平均）と予言（同じ盤面の新÷旧で読む・点の予言は門にしない）：
+ 1 越境の輸入の量（M 1900：8.776e4・S11 1900：8.567e4）・海路の成約の額（M 1900：5.371e5）：保険料 0.003 の楔が着値から消える＝海路の着値が約 0.3% 下がる＝海路の成約の額と越境の輸入は同じか僅かに増える（新÷旧 1.00〜1.02 の向き・雑音の内に沈みうる＝記録）。
+ 2 国庫の OtherIn と OtherOut：通行料（扼者の国庫へ OtherIn・使い手の国庫から OtherOut）と配当（使い手の国庫から OtherOut）が消える＝スエズの開通（1827〜1835）の後の OtherIn と OtherOut の絶対値が下がる。基線 M の 1900：OtherIn 4120・OtherOut −6080（世界の和・種あたり）。通行料は生に列が無い＝消える額の上界を港の取扱高×0.02 で置く（M の種 1〜3 の 1900 年 9.2e3〜1.0e4/年＝使い手の国だけ・海路が縮む国だけなので実際はこの一部）。予言：腕の OtherOut の絶対値と OtherIn は 1830 年以後で基線より小さい（新÷旧＜1）。
+ 3 開通の年（基線）：スエズ M 1827〜1835・S11 1827〜1834（全種で開通）。パナマ M 1866〜1867・S11 1865〜1867（全種）。予言：スエズは同じ（門は汽船・拠出の形は同じ）。パナマは同じ年代（1860 年代）＝発見の行〈ダイナマイト〉が製品の行から製法の行へ替わり、必要の項の半分点が 0.4→0.2（DiscoveryNeedHalfProcess）・代わる量の比が 0.948→1.0 になる＝発見は同じか早い向き・年代の門（1860）は同じ。
+ 4 革：基線の産出 M 1900 3.144e4・1940 3.147e4（S11 3.33e4・3.116e4）。製法の割合 クロムなめし M 1900 0.200・1920 0.334・1940 0.392（S11 0.200・0.331・0.382）。予言：腕ではタンニンなめし（既定）＝1.000（全ての年）。革の産出は同じ桁（クロムなめしの分は既定の製法へ移る・家畜と木の需要が少し増える）。
+ 5 火薬：基線の産出 M 1900 1301・1940 1266（S11 1085・1488）。製法の割合 M 1900 既定 0.634・無煙 0.366。ダイナマイト（別の財）の産出は M 1900 12.8（不足が大きい）。予言：腕では火薬の製法に〈ダイナマイト〉が 1860 年代の発見の後に現れる（割合＞0 の種がある）。鉱山の増強材の需要が火薬へ移る（下の 6）＝火薬の需要と産出は基線より増える向き（桁で増えうる＝記録）。
+ 6 鉱山の増強材の買い（ppower の BoostEstQty＝買いの見込み）：基線 M dynamite 1.06e4（1800）〜1.40e4（1940）・iron 109（1800）〜2.19e3（1940）・gunpowder 0（S11 も同じ形）。予言：腕では dynamite の列が無くなり（--removed-cols）、gunpowder の BoostEstQty が 0→正（基線の dynamite の見込みの一部〜大半が火薬と鉄に移る）。火薬は 1783 年から有る財＝買いの見込みは開幕から立つ。増強材は〈残りだけ配給（最低の優先）〉＝兵の弾薬の火薬の買いを先に削らない・値が上がれば割に合わなくなって鉄へ逃げる（EconomyStep.cs の profit-gate）。
+ 7 戦争の行：基線 M 3,832・S11 3,685（記録だけ）。
+ 8 保険料の受け取り（M だけ・flow_s の BilateralMarket.cs:1216）：基線 M 全期間の和 1.209e5（種あたり）・1900 年 990/年。予言：腕では 0（行が無い）。
+採否の前に書く：空洞化〈線が原因〉と 1 四半期 100 倍は〈記録の先頭に書いて採る〉。世界の数で〈外れたら採らない〉の門を書かない。
+
+[4] 門（単体の機構の試験・PriceOfBread.Tests/RemovalGammaTests.cs）
+G1 海路の成約の着値に保険料の項が無い：TradeClearingTests の盤面（Make・ジェノヴァとトスカーナ・財 g だけ）を英と仏の盤面で組み、港湾料 0 にして 1 回清算する。仏の州のうち財 g を買わない州（需要 0・在庫 0 に置く）の商人の貯蓄は清算の前後で 1 ビットも動かない（手で組んだ値＝0）。前提の Assert：同じ国の別の州が海路で輸入した（LastImport＞0・LastPortThroughput＞0）・調べた商人の数≧1。加えて港湾料だけの双子（率 0 と既定の率）で、海路で輸入した州の商人の払いの差＝港湾料 取扱高×率÷為替（手で組んだ値）。
+   旧（基線の木 4464f088d9）では保険料が引受人＝輸入国の全ての商人へ頭数で配られる＝買わない州の商人も受け取る＝赤（旗 0 の盤面にあたる＝門が落ちる）。
+G2 開通した運河を通る国の国庫から扼者への通行料の移しが無い：盤面＝扼者（スエズの host の持ち主）と遠い使い手（イギリス・日本）を FrozenWorld で組み、スエズを開通にして港の取扱高を正に置き、StepCanals を反射で 1 回回す＝全ての国の国庫と全ての POP の貯蓄が 1 ビットも動かない。前提の Assert：使い手の港の取扱高＞0・扼者が盤面の国。加えて、閉じた運河（建設費 1e18・requires の行を既知）では拠出が今と同じ形で進む（進捗＞0・投資家の払い＝進捗）。旧の木では通行料が扼者の国庫へ移る＝赤（盤面で通行料が立つことは突然変異 M3 で確かめる）。
+G3 パナマの門は、発見の行〈ダイナマイト〉が未発見の間は閉じている：r＝CanalGate.RequiresRowOf("panama")≧0 の Assert・r は Catalog.DiscoveryRowNamed("ダイナマイト")・その行は火薬の製法の行（Field Process・Good 火薬・Recipe〈ダイナマイト〉）・未発見で RequirementMet 偽・発見で真。
+G4 火薬に製法〈ダイナマイト〉があり（州の作り手の中に GoodId 火薬・RecipeName〈ダイナマイト〉・投入 硫酸 0.4＋硝石 0.1）、鉱山の増強材が〔鉄・火薬〕（鉄鉱石・石炭・硫黄ほか鉱物の全て）、財の表に〈クロム〉と〈ダイナマイト〉の名が無く、作り手に〈クロムなめし〉が無い・財の数 124・番号は 0 から欠けない。財の名と絵のファイルの対応の番人（(1860) gi）は緑のまま。
+旧の木での門：G1 赤・G2 赤（M3 で確かめる）・G3 赤（旧は行が製品の行）・G4 赤（旧は製法が無い・財が有る）。
+
+突然変異（名指しの --filter・使い捨ての木 D:/PoB_work/c258dg_work/mut・差分と結果を measurements/m1873_20261214_mutations/ にコミット）
+| 変異 | 中身 | 赤になる門 | 緑のままの門 |
+| M1 | Catalog の発見の行の名〈ダイナマイト〉を〈ダイナマイト２〉へ（world.json はそのまま） | G3（CanalGate の静的初期化が例外＝型の初期化の失敗） | G1・G4 の一部 |
+| M2 | premA を戻す（costA と feePay に 0.003 の項・引受人へ頭数で配る） | G1 | G2・G3・G4 |
+| M3 | 通行料を戻す（開通した運河の使い手の国庫→扼者の国庫・取扱高×0.02） | G2 | G1・G3・G4 |
+| M4 | 火薬の製法〈ダイナマイト〉の行を消す | G4 | G1・G2 |
+
+[5] 書き換える既存の試験（㉜ の改め・旧の規則を固定する番人）と足す試験
+- TradeClearingTests.cs:250〜320〈港湾料と保険料は荷主が…引受手が受け取る〉→〈港湾料は荷主が成約の時点で払い港の持ち主が受け取る〉へ（保険料の双子を消す・港湾料の双子と〈ほかの POP は動かない〉〈金の値打ちで閉じる〉は残す）。Make を internal static にする（G1 が使う）。
+- FiscalTests.cs:1352〜1370〈運河の配当は出資した国の投資家へ…〉を消す（機構ごと消した・G2 が代わり）。
+- UnitTypeTests.cs:304 CanalInvestReturns の行を消す。
+- GoodIdGuardTests.cs:128（ChromeId）・:155（DynamiteId）の行を消す・:597〈クロム 3〉を消す。
+- MilitaryPowerAbolishedTests.cs:22〜25（財の数 126・ChromeId＝88）→ 124 と〈クロムの名が無い〉へ。
+- 財の数と番号の番人：ElecInfraRemovalHydroTests.cs:18 ほか・GoodDurabilityTests.cs:34・HigherEduAbolishedTests.cs:37・SulfuricAcidSodaAshTests.cs:172・:253（126→124・番号の詰め）・SulfuricAcidSodaAshTests.cs:110・:137（旧の参照価格の表のクロムとダイナマイトの行）・:207（硫酸の使い手の札〈ダイナマイト〉→〈火薬〈ダイナマイト〉〉）・PlaceAdditionTests.cs:95（チロエの 104→103）。
+- InstrumentsTests.cs の経路名の鍵の番人は表（route_anchors.tsv）の 2 行を消すだけ（試験の文は触らない）。
+- WriterRatchetTests の計算量の宣言の表（★(749)）は後半の担当が取り直す（軌道の件数を写しただけの番人）。
+- 足す：RemovalGammaTests.cs（G1〜G4 の 4 本）・RetiredNameRosterTests の 1 行。
+- ㉑ ソースを走査する件数の予言：route_anchors の鍵 66→64（−2）。World.Transfer の呼び出し −2（BilateralMarket:1216・MultiNationSim:1176）・CapitalMarket.GiveGold −1（MultiNationSim:1193）。WriterRatchetTests の InlineData（欄の書き手の数）で変わる物は無い（StateSpent・CumulativeTradeFlow ほかの書き手に触れない）。`new MoneyStock(` 62 件は変わらない。工業化度の読み手の許可表は触れない。
+
+[6] ㉘ ㉜ の点検（4464f088d9 の grep）
+- 工業化度・技術水準・条約港の読み手：新しく作らない（この線は読み手を足さない）。
+- `new MoneyStock(` SimCore 62 件＝変わらない。route_anchors.tsv の鍵の行：消す 2 行だけ・新しいコードは足さない。WriterRatchetTests の宣言の表：上のとおり。
+- 旧の規則を固定する番人の grep（MarinePremium・CanalToll・CanalInvest・InvestorShares・DistributeCanalDividend・ChromeId・DynamiteId・クロム・ダイナマイト）＝PriceOfBread.Tests の 8 ファイル（ConservationTests は CanalInvestFrac だけ＝残る・TechLevelRemovalTests:77 は panama〈ダイナマイト〉の対＝名は残るので緑のまま）。
+
+[7] 止める線（この回の形をそのまま写す）
+破綻（クラッシュ・非有限・保存則・savetest・進行不能）・発散（1e10 倍）・計算量の上限 248.5 秒・史実の桁の 10 倍・機構の試験の赤。
+空洞化：ピークの 1/10 未満の名簿の外（規則 A2・an_h2.py -v4）＝その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）＝この回は〈記録の先頭に書いて採る〉。1 四半期 100 倍も〈記録の先頭に書いて採る〉。
+(i) 予言した赤・見た赤のまま合流へ出さない。
+(ii) この線は 1 回目（前の形は無い）。
+(iii) 式の端：着値の項は 1＋dutyA＋frA＋portT＋portS（保険料の項 0.003 が無くなるだけ・分母の為替は前と同じ）。通行料の段が消える＝分母 tollTw＝0 の分岐も消える。火薬の製法〈ダイナマイト〉は硫酸と硝石が 0 なら作れない（投入 0 で産出 0・負は無い）。増強材の候補の火薬の値が 0 以下なら profit-gate の比較は前と同じ式（値 bp で選ぶ）。
+(iv) 基線の生で狙いの量の上界：保険料は M で全期間 1.21e5/種（腕で 0 になる量）。通行料の上界は取扱高×0.02≒9e3〜1e4/年（1900 年・種 1〜3）。効きが無くても門は赤か：G1〜G4 は盤面の試験＝世界の量を読まない（腕の生は読まない）。基線と N1 の組で当てる門は置かない（記録の台本だけ）。
+
+[8] 計算量（名目の上限 248.5 秒・基線 M 231.3・S11 230.0・素 231.4）
+- 財が 2 つ減る（126→124＝−1.6%）：市場の段（値・清算の行）と消費の財の走査が比で減る見積もり −1.5〜−3 秒。作り手：全ての州でクロムなめしとダイナマイトの工場の 2 行が消え、火薬〈ダイナマイト〉の 1 行が足る（州あたり −1 行）＋クロムの鉱山の行（3 州）が消える＝ProducerMonths が −1〜−2%。
+- 軌道が動いたときの全体の揺れ：約 ±2 秒（火薬の需要が増え・鉱山の増強が開幕から立つ＝作り手の稼働が動く）。
+- 割り当て：+0 秒（見込みは −1〜−3 秒・揺れを入れて上は +2 秒＝M 233.3 以下で上限から 15 秒の余り）。
+
+[9] 合流に渡す宣言（この線は挙動の線＝腕 Z は dg を入れる前の木で回す＝ident の宣言は無い）
+- 計器の列：--removed-cols ppower_s:dynamiteDemandQty,dynamiteRecipeInputQty,dynamiteLaborRecipeInputQty,dynamiteBoostEstQty,dynamiteResidualQty
+- 表の行の数が変わる表（財の数・製法の数が変わる）：nationgood_s・goods_s・recipeout_s・minecap_s・pxgoods_s ほか財ごとの表（クロムとダイナマイトの行が消え、火薬〈ダイナマイト〉の行が足る）。canal_s の列は変わらない。flow_s の BilateralMarket.cs:1216 と MultiNationSim.cs:1193・1176 の鍵の行が消える（行の鍵は [CallerLineNumber]＝後ろの行もずれる）。
+- 記録の台本：scripts/instruments/c258dg/read_dg.py（合流の読み手の末に入る＝M と S11 にそのまま掛ける）。
+
+[10] 線の試験（前半の担当はここまで）
+- 前半：事前登録→実装（群ごとの小さなコミット）→突然変異（使い捨ての木）→ push。フルスイートは回さない（後半の担当が、腕の前の反証役の指摘を直した後・計算量の宣言の表と WriterRatchet を取り直してから回す）。
+- 線は ident と腕 B を回さない。門と止める線は合流の M と S11 が裁く。
+
+[11] 追記（後半の担当・腕の前の反証役の指摘の反映・腕の前・結果を見る前）
+中1（[3]6 の増強材の見込みは幻）：認める。ppower の BoostEstQty（InstrumentsPricecost.cs:510〜515）は、値が正の候補のうち最安の財を選ぶだけで、エンジンの財の解禁（EconomyStep.cs:1258 goodGate）と採算の門（:1260）を通さない計器の見込み。基線の dynamite 1.06e4（1800）は、1860 年代の発見で解禁される財なので実際には買われていない量。
+  よって [3]6 の〈腕ではダイナマイトの分が火薬と鉄へ移る〉を〈腕では火薬が開幕からある財なので、鉱山が 1783 年から実際に火薬を買う＝新しく立つ需要〉と書き直す。[3]6 の行は計器の見込みとして記録に残すだけで、この線の一番大きい経路の読みには使わない。
+  実際の量は read_dg.py に 9 の行を足して読む：nationgood の火薬・硝石・弾薬の需要の量（demandQty の全国の和）と値（priceMeanGold を需要の量で重みを付けた国の平均）。基線（種あたりの平均・M／S11）：
+   火薬の需要 M 1800 690・1830 868・1850 1326・1900 1418（S11 742・1109・1456・1351）。火薬の値 M 0.630・0.881・0.576・0.300（S11 0.617・0.881・0.517・0.361）。
+   硝石の値 M 1800 0.442・1830 0.579・1850 0.364（S11 0.426・0.600・0.384）。弾薬の値 M 1800 0.994・1870 0.759・1900 0.667（S11 0.885・0.721・0.537）。
+  予言（向きだけ・門にしない）：腕では火薬の需要の量が 1800 年から増え、火薬と硝石の値は上がる向き。桁で上がることもありうる（記録だけ）。
+中2（値の経路が書かれていない）：認める。EconomyStep.cs:1497〜1504 で値はコアの需要と効率化の需要の和で決まる＝鉱山の火薬の需要は、配給の順で兵の弾薬の買いを先に削らなくても、火薬の値を上げて弾薬と大砲の作り手の費用を上げる（推測：軍の費用と戦争の行に効く筋）。[3]6 の〈兵の弾薬の買いを先に削らない〉は配給の順の話だけで、値の経路はあると直す。記録は上の 9 の行（火薬・弾薬の値の 1800・1870・1900）と 7 の戦争の行。門にはしない。
+低3（G1 の双子）：港湾料だけの双子（率 0 と既定の率の払いの差＝取扱高×率÷為替）は G1 ではなく、名を改めた TradeClearingTests の〈港湾料は荷主が成約の時点で払い港の持ち主が受け取る〉が受け持つ。[4] の G1 の文の双子の部分はこちらへ読み替える（門の数と中身は変えない）。
+低4（消した機構の名の残り）：直した（注と札だけ・行の数は変えない）。
+  MultiNationSim.cs:689 ProbeDiff("海上保険") の注に〈保険料も消した＝区切りの名だけ残す〉を足した。プローブの鍵〈海上保険〉は残す（消すと計器の区切りが変わるので、この線では消さない）。
+  Simulation.cs:619 の希少鉱物の注に〈クロムは (1873) で財ごと消した〉を足した。Coefficients.p05_port_insurance.cs:49 と Diplomacy.cs:1241 の〈運河通行料の両建て〉→〈通過港の通行料と同じ両建て〉。
+  scripts/instruments/flow262/route_anchors.tsv:24 の札〈運河の通行料(国庫→国庫)〉→〈通過港の通行料(国庫→国庫・海峡と運河の扼者)〉（TransitTollShare の通過港の通行料で、残る機構。札の読み手は route_names.py だけ＝flow の経路名がこの 1 行だけ変わる＝合流への宣言）。
+  Catalog.cs:437 の注と [1]c の〈行の位置は同じ〉は誤り：前のクロムなめしの行を消したので行の番号は 1 つ詰まる。パナマは名で引く（CanalGate.RequiresRowOf）ので動作に害は無い。注を直した。
+低5（史実の確証の欄）：
+  鉱山の増強材の火薬：発破の黒色火薬は 17 世紀から鉱山で使われた（推測・出典は未確認）＝向きは史実に沿う見込み・〈確証なし〉。
+  製法〈ダイナマイト〉で軍の火薬も作れる：史実のダイナマイトは発破用で発射薬ではない＝粒度を下げた畳み込みの副作用・〈確証なし〉。作者の〈粒度を下げて、実装を優先する〉の範囲として記録だけにする。
+  運河の配当が無くなり、拠出が資本家から港の工賃への一方通行の移しになる：史実のスエズ運河会社は配当を払った＝作者が消すと裁定した形（上書き 21 (b) ⑤・作者「全て推奨で」で推奨を採った）なので記録だけ。
+  生産性 1.4 は消えた財の数を写した物・〈確証なし〉。
+高は無い＝止めない。門の数・突然変異の表・止める線は変えない。
+
+[12] 追記（後半の担当・フルスイートの赤の区分・直す前に書く）
+木 422b47d0b（dg＋pc＋fv）のフルスイートで、[5] の一覧に無い赤が 4 本出た。どれも原因が読める＝止めない。
+ a LandShareCrownTests.T_M1（鉱物の数 14）・DepositYearsPerMineralTests.T5（鉱物の数 14・Region.MineralSlotCount 14）：実の値 13。
+   区分：㉜ の改め（旧の規則＝クロムが鉱物の 1 つ、を固定する件数の番人）。クロムを消したので鉱物は 14→13。性質（計器の鉱物の表と IsMineral の一致・鉱物の年数が有限で正・鉱物でない財は 0）の Assert は残し、件数の字だけ 14→13 にする。
+   〈旧の盤面に番人を固定する形に当たらない理由〉：件数を新しい規則の数へ直すだけで、比べる集合と性質は変えない。
+ b FullChainTests.全50財がロードされ… の小さい世界の財の数 121：実の値 119。区分：㉜ の改め（財の数の番人）。クロムとダイナマイトの 2 財が消えた＝121→119。保存の Assert は変えない。
+ c NationalConsciousnessRemovedTests.T2_戦時の徴兵：期待の値 212.0137054510824 → 実の値 212.01816380115508（差 +2.1e-5 相対）。
+   区分：★(764) の軌道へ取り直す値の番人（前の挙動の線 (1849)・(1838) も同じ形で取り直した）。盤面の財が変わった（火薬の製法・2 財が消えた）軌道の値。前提と対照の Assert（兵の数＞0・戦時の徴兵が立つ）は変えない。
+ [5] の予言に書いていなかったのは見落とし（財と鉱物の数を固定する番人の grep が足りなかった）。直しは試験だけの別のコミット・SimCore は触らない・直した後は赤だったクラスだけを回し直す。
+ b′ 同じ試験の次の行（小さい世界の作り手の数）も赤だった（前の Assert で隠れていた・赤だったクラスの回し直しで見えた）：期待 148 → 実の値 146。区分は b と同じ（㉜ の改め・作り手の数の番人）。既定の作り手 131→129（クロム・ダイナマイト）・代わりの製法 11 のまま（クロムなめし −1・火薬〈ダイナマイト〉＋1）。

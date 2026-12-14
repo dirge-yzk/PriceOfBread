@@ -11,16 +11,16 @@ namespace PriceOfBread.Tests;
 public class ElecInfraRemovalHydroTests
 {
     [Fact]
-    public void G1_送電網と電化インフラは財の表に無く番号は0から欠けずソーダ灰は89で建造物は103()
+    public void G1_送電網と電化インフラは財の表に無く番号は0から欠けずソーダ灰は88で建造物は102()
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "送電網");
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "電化インフラ");
-        Assert.Equal(126, Catalog.Goods.Length);
-        Assert.Equal(Enumerable.Range(0, 126), Catalog.Goods.Select(g => g.Id));
-        Assert.Equal(89, Catalog.SodaAshId);
-        Assert.Equal(103, Catalog.BuildingId);
-        Assert.Equal(89, Array.FindIndex(Catalog.Goods, g => g.Name == "ソーダ灰"));
-        Assert.Equal(103, Array.FindIndex(Catalog.Goods, g => g.Name == "建造物"));
+        Assert.Equal(124, Catalog.Goods.Length);   // (1873) c258dg クロムとダイナマイトを消して 124
+        Assert.Equal(Enumerable.Range(0, 124), Catalog.Goods.Select(g => g.Id));
+        Assert.Equal(88, Catalog.SodaAshId);
+        Assert.Equal(102, Catalog.BuildingId);
+        Assert.Equal(88, Array.FindIndex(Catalog.Goods, g => g.Name == "ソーダ灰"));
+        Assert.Equal(102, Array.FindIndex(Catalog.Goods, g => g.Name == "建造物"));
         Assert.DoesNotContain(Catalog.Discoveries, d => d.Name == "送電網");
     }
 
