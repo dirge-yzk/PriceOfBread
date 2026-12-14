@@ -1,0 +1,4 @@
+  失敗 PriceOfBread.Tests.PlayHarnessTp23Tests.T2_軍事費の目標が有限でなければ置かない(raw: "NaN") [1 s]
+  失敗 PriceOfBread.Tests.PlayHarnessTp23Tests.T2_軍事費の目標が有限でなければ置かない(raw: "Infinity") [13 ms]
+  失敗 PriceOfBread.Tests.PlayHarnessTp23Tests.T2_軍事費の目標が有限でなければ置かない(raw: "-Infinity") [10 ms]
+失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
