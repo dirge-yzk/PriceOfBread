@@ -113,7 +113,7 @@ public partial class GameView : UserControl
 
     private void FocusRow(Control page, ViewModels.FocusRequest r, int attempt)
     {
-        // 見えている表だけ（生産は盤の形と財の流れの形が同じ財の表を持ち、片方は隠れている・2026-12-05）
+        // 見えている表だけ（隠れた表に目印を着けない）
         // 段に割った表（FlowTable の "#番号"・発見の ".left"／".right"）は元の鍵で引き、その行を持つ段を探す（2026-12-09 作者「財の不足クリック時には、該当財をハイライト」
         // ＝旧は鍵の完全一致で、段に割った価格の表（"market.prices#0"…）へは一度も着かなかった）
         bool hit = false;

@@ -368,7 +368,7 @@ public partial class GameViewModel
         double y = PMargin;
         ProdTierLines.Clear();
         int tier = 1;   // tier番号＝加工の深さ（上=素材=tier1・下ほど数字が大きい=作るのが難しい。作者指示2026-08-16）
-        ProdTierLines.Add(new ProdTierLine { X = 0, Y = -1, W = 0, Label = "層1", LabelX = PMargin, LabelY = 6 });   // 最上層は区切り線なし＝ラベルのみ（上余白24の中）
+        ProdTierLines.Add(new ProdTierLine { X = 0, Y = -1, W = 0, Label = "tier 1", LabelX = PMargin, LabelY = 6 });   // 最上層は区切り線なし＝ラベルのみ（上余白24の中）
         for (int r = 0; r < screenRows.Count; r++)
         {
             var (sc, layerEnd) = screenRows[r];
@@ -525,7 +525,7 @@ public partial class GameViewModel
         //     価格もシェアも実在する（数字を出す）。この unavail は**世界で誰も作れない**＝数字そのものが無い。
         var unavail = ProductionDiag.UnavailableGoods(_sim, _player.Coef);
         var all = ProductionTables.AllLines(_sim, _player, st, unavail);
-        _sAllLines = all;   // 流れの形（材料と加工先）が同じ 1 周から引く
+        _sAllLines = all;   // 選んだ財の欄の材料と用途の表が同じ 1 周から引く
 
         // ノード（ボタン＝品名＋世界価格との差。縦線の中は合計の棟数と稼働率。地色は tier で最初から明るく、選択で連鎖を強調）
         var blockedOf = new bool[n]; var inactiveOf = new bool[n];   // 選択だけの塗り直し（ApplyProdSelection）へ持ち越す集計の産物

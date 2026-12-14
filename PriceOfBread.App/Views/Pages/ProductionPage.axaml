@@ -228,7 +228,7 @@
                         <Border Height="1" Background="{StaticResource LineBrush}" IsVisible="{Binding ProdHasUtil}"/>
                         <ItemsControl ItemsSource="{Binding ProdUtilRows}" IsVisible="{Binding ProdHasUtil}">
                             <ItemsControl.Styles>
-                                <Style Selector="TextBlock.total"><Setter Property="FontWeight" Value="Bold"/><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
+                                <Style Selector="TextBlock.total"><Setter Property="FontWeight" Value="Bold"/></Style>
                             </ItemsControl.Styles>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ProdUtilRow">
