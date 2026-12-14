@@ -1,0 +1,29 @@
+# (1874) 線 pc 事前登録：政治資本の回復の式を 1 本にする（恒等・注とコードの整理）
+# 書いた時点：2026-12-14 13:10。腕は 1 本も回していない。この文書が枝 c258pc の最初のコミット（コードを 1 行も含まない）。書いたモデル Claude Sonnet 5.5。
+# 木：基点 4464f088d9（main・基準 m1872）。枝 c258pc・worktree D:/PoB_work/wt_c258pc・作業フォルダ D:/PoB_work/c258pc_work。
+
+[1] 恒等の線・予言 0
+  Politics.cs:252〜253 の refill の計算と負の切り捨て（2 行）を `double refill = PoliticalQuantities.PoliticalCapitalRefill(w, c);` 1 行へまとめる。
+  PoliticalQuantities.cs:112〜116 の本体は同じ式（PoliticalCapitalMax ÷ Max(1e-9, MandateRefillQuarters) × PoliticalCapitalRate、!(refill>0) なら 0）＝掛け割りの順も NaN の 0 も同じ。
+  c は Simulation.cs:1550 の呼び出しで World.Coef＝同じ物（試験の呼び出しは c を渡すが、式は c.MandateRefillQuarters だけを読む）。
+  行の数：253 行目は注に替える＝行はずれない（[CallerLineNumber] の鍵を動かさない）。軌道は変わらない・腕 Z 段 1・新しい表なし。
+  触らない物：MandateSpent の更新行（Max(0, 在庫−refill)）・正統性の式・政治資本の上限の式・PlayText の表示・dg と fv の持ち物。
+  名簿：84（Legitimacy・ParliamentControl・MandateSpent ほか）と 85（PoliticalCapitalMax・MandateSpentNew）は〈政治の作り直し・ver2.0 の後〉＝触れない。64 DynasticMandate（World.cs）は範囲の外。
+
+[2] 消す物と残す物（読み手の grep）
+  消す：Politics.cs:252 の二重の式（PoliticalCapitalRate を直に呼ぶ行）と :253 の if 行。
+  残す：PoliticalQuantities.PoliticalCapitalRefill（読み手＝Politics.Step〔新〕と PlayText.cs:131 の表示）・PoliticalCapitalRate（PlayText.cs:147 ほかが読む）。
+  grep（MandateRefillQuarters）：SimCore＝Coefficients.p09:14・PlayText.cs:147・PoliticalQuantities.cs:114・Politics.cs:252（消える）。Tests＝PolicyPoliticsTests.cs:1374〜1375。Runner・App・Display・scripts・measurements の台本・POB_COEF は係数の名前の文字列のみ（名前は変えない）。SaveGame は MandateSpent の名前だけ（欄は変えない）。
+  他の線との重なり：dg（Politics.cs に触れない）・fv（InterestGroups.cs だけ）＝重ならない。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は触らない。
+
+[3] 足す試験と突然変異
+  PriceOfBread.Tests/PoliticalCapitalRefillTests.cs（新・1 クラス）。T1：フランス 1789 の盤面（議会の統制 0＝実行度 1）で PoliticalCapitalMax と MandateSpent を置き、Politics.Step の後の MandateSpent を手で数えた式（Max(0, S − Max÷40×1））と比べる。
+    3 通り：(a) 正の上限・在庫が上限＝在庫が上限÷40 だけ減る (b) 上限が負＝回復 0（在庫は増えない） (c) 上限が NaN＝回復 0（在庫は NaN にならない）。期待値は試験の中で手書き（エンジンの PoliticalCapitalRefill を呼ばない）。
+  突然変異 M1：PoliticalCapitalRefill の負の切り捨て（!(refill>0)?0）を外す → (b)(c) が赤。M2：Step で refill を 0 固定へ → (a) が赤。差分と結果を measurements/ に置く。
+  ソースを走査する番人（㉘）：この線は WriterRatchet の宣言の表・route_anchors.tsv・MoneyStock の件数・工業化度の読み手に触れない（件数の書き換え予言 0）。新しい表は 0。足す試験は 1 クラス（TESTS_NONFULL は +1 から +3 本の見込み・合流が数える）。
+
+[4] 腕 Z への宣言（ident.sh の字のまま）
+  --tests-delta は合流が数える（足す試験＝PoliticalCapitalRefillTests の Fact／Theory の数）。--grown-ok・--added-tables・--cost-allow は無し（宣言なし）。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1872 と名乗り行を除いて全行一致。浮動小数の順序が変わる箇所は無い（同じ式を移すだけ＝紙の台本で旧と新の比較の食い違い 0）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕は回さない。フルスイート（SKIPINS=1・Tests.Ui 込み）と走査の束は最後の木で回す。
