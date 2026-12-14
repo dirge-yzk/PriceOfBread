@@ -243,7 +243,7 @@ public class LandShareCrownTests
             Assert.Equal(Catalog.IsMineral(id), Instruments.LsMineral(id));
             if (Catalog.IsMineral(id)) n++;
         }
-        Assert.Equal(14, n);
+        Assert.Equal(13, n);   // (1873) c258dg 14→13＝クロムを消した
     }
 
     private static (Region R, Producer S)? FindRgo(World w, bool endow, bool mineral, bool noble)
