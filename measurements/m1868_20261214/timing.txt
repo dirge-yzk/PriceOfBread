@@ -10,3 +10,4 @@ readM end 09:40:27 / keep mv 09:40:59
 keepsum done 09:45 / old keep D:/PoB_work/keep_1856 deleted 09:45:51（D: 44GB＜床 68GB）
 b5 end end=2026-12-14 09:45:45
 selftest_cr 08:47 39 本赤 0 / newbase end 09:48:16 / records 09:50〜
+scan start 09:52:26 end 09:55:41 head 7541ed60d 279 本赤 0（⓪ を省いた木 dd32effc6〔si〕から頭まで SimCore・Tests・Tests.Ui は 0 行）
