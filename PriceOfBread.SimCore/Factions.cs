@@ -25,8 +25,6 @@ public static class Factions
         if (!w.ParliamentEnabled) return;
         double totalPop = w.TotalPopulation;
         if (totalPop <= 1e-9) return;
-        bool absorb = c.FactionMergeAbsorb > 0;   // (1727) c216mg 範囲内に既にある運動が残る塊は勢力にしない・合流で小さい側を外す
-        HashSet<FactionState>? spentAtHead = null; if (c.FactionMergeOnce > 0 && !absorb) foreach (var f0 in w.Factions) if (f0.Cohesion == 0.0) (spentAtHead ??= []).Add(f0);   // (1704) c208mr 前の四半期に吸われた側（結束 0 ちょうど＝合流か蜂起の使い切り）を控える（局所・セーブに載せない）
         var extras = new List<(double Fight, double FightSq, double RegionPop)>();
         var observed = FactionSnapshot.ComputeClusters(w, true, extras);
         var consciousnessByBloc = new double?[PolicyPreferences.BlocCount];
@@ -43,8 +41,7 @@ public static class Factions
             if (size < floor) continue;
             if (!byKey.TryGetValue((reg, bloc, ideo), out var st))
             {
-                if (absorb) { (pending ??= []).Add(ci); continue; }
-                st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); byKey[(reg, bloc, ideo)] = st;
+                (pending ??= []).Add(ci); continue;
             }
             Observe(st, ci);
         }
@@ -78,9 +75,9 @@ public static class Factions
                     if (!InMergeRange(a.Region, b.Region, c)) continue;
                     var big = a.Size >= b.Size ? a : b; var small = big == a ? b : a;
                     big.Cohesion = PoliticalQuantities.Clamp01(big.Cohesion + c.FactionMergeCohesionGain.Value * small.Cohesion);
-                    if (absorb) w.Factions.Remove(small); else small.Cohesion = 0;   // (1727) 旗 1：吸われた側は外す（塊は次から HasMovementInRange で主の一部）
+                    w.Factions.Remove(small);   // (1727) 吸われた側は外す（塊は次から HasMovementInRange で主の一部）
                     merged.Add(big); merged.Add(small);
-                    if (spentAtHead is null || !spentAtHead.Contains(small)) w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));   // (1704) c208mr 吸われ続けている側（控えにある）は書かない＝関係が新しくできた四半期だけ 1 行
+                    w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));   // (1704) c208mr (1727) 吸われた側は外す＝同じ関係の行はくり返さない
                 }
         }
         if (Instruments.On) { Instruments.Facfloor2Observe(w); }   // facfloor2_s
