@@ -4,7 +4,7 @@
 錨の列の外が変わった行 0
 取り直した台帳は入力と 違う（--out で書き出す）
 == ② 門 1〜9（c167zl/ledger_check.py）
-行 1572・形の崩れた行 0・錨のある行 1415・錨の無い行 157・錨 2472・引けない錨 70・消した印 294
+行 1572・形の崩れた行 0・錨のある行 1415・錨の無い行 157・錨 2471・引けない錨 70・消した印 294
   引けない: S16-19 InterestGroups.cs:57:w.ColonialSuffrage switch 行に名が無い
   引けない: S15-44 (1840) c249pt 消した＝GrowTech・FrontierCapable・WarmupTech・特許の行・技術の係数（錨は無い・台帳 A078）；TechEducation.cs:123:private static bool FrontierCapable ファイルが木に無い
   引けない: S15-44 TechEducation.cs:124:w.Freedom >= c.FrontierFreedomThreshold 行に名が無い

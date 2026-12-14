@@ -1,0 +1,7 @@
+plan_start 01:27 merge_start 02:29 predict 3a3d7507e T1 9e968aead T2 e02cab726 arms_start 02:32:47
+armz end 03:13:33 判定: 恒等（段 1）
+s11 end 03:14:24 rc(measure)=1＝要注意フラグ 2 件（基線も赤あり）／ readS11 start 03:14:54
+m end 03:15:27 / readM start 03:15:41
+eb gate [9] M 296.5 S11 289.4 → 線の外＝保留 03:21
+scan 03:25 278 green / B(eb 木・素 5) 234.3 s 0/5
+readers end 03:39:06（S11 03:38:20）

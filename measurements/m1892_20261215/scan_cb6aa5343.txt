@@ -1,0 +1,1 @@
+scan（pob_filter scan）頭 cb6aa5343：合格 278・失敗 0・スキップ 0（12-15 03:25）。⓪ を回した木と読む fl のフルスイートの木 b49db852c から頭まで SimCore・Tests・Tests.Ui は 0 行＝後のフルスイートは回さない。
