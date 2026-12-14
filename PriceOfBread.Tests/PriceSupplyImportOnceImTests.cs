@@ -5,10 +5,10 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1479) c160im 旗 <see cref="Coefficients.PriceSupplyImportOnce"/> の番人：値の式（MarketFlow.StepDay）の供給で、月末に着いた輸入を 1 度だけ数える。
 /// 着荷は Stock と LastImport の両方に入る（BilateralMarket.cs の `m.Stock += qA; m.LastImport += qA;`）＝旗 0 の min の側〈産出＋輸入＋備蓄〉は輸入を 2 度数える。
-/// 旗 1＝max(産出＋輸入, min(産出＋備蓄, 需要))＝月末に配れる量（EconomyStep の available＝Stock＋produced）と同じ物。
+/// 旗 1＝max(産出＋輸入, min(産出＋備蓄, 需要))＝月末に配れる量（(1479) の形）。(1902) c265pr の後の今の形＝max(産出, min(産出＋備蓄＋輸出, 需要＋輸出))（届いた輸入は備蓄の側だけ）。旧の注の続き：（EconomyStep の available＝Stock＋produced）と同じ物。
 /// 盤面は試験の中で置く（英の 1 州・財は役務でない最初の財・他の財は死んだ財）。期待の値は値の式の止まる所を手で解いた式から作る（エンジンの関数を呼ばない）：
 /// 1 日の動き 0 ⇔ 速さ_在庫×gap＋速さ_流れ×flow＝0・flow＝(D x^-e − S x^e)÷(D x^-e ＋ S x^e) ⇒ x^(2e)＝(D÷S)×(1−f)÷(1＋f)・f＝−(速さ_在庫÷速さ_流れ)×gap・gap＝(目標−S)÷(目標＋√(目標×S))（(1793) c236sq で 1−√(S÷目標) の形へ書き換えた）。
-/// 突然変異（measurements/m1479_*_mut）：μ1 今の式に戻す→T1・T2 赤／μ2 Max(P+I, Min(S, D))→T9 赤／μ3 flowIn から輸入を外す→T3 赤／μ4 Stock を外す→T4 赤／μ5 旗を読まない→T6 か T1 赤。
+/// 突然変異（measurements/m1479_*_mut）：μ1 今の式に戻す→T1・T2 赤／μ2 Max(P+I, Min(S, D))（(1479) の時の形）→T9 赤／μ3 flowIn から輸入を外す→T3 赤／μ4 Stock を外す→T4 赤／μ5 旗を読まない→T6 か T1 赤。
 /// (1902) c265pr：μ3 の形（流れから輸入を外す）が新の規則になった＝T3 を新の規則の番人へ（㉜ の改め・突然変異は measurements/m1902_20261215_mut/）。</summary>
 public class PriceSupplyImportOnceImTests
 {
@@ -76,7 +76,7 @@ public class PriceSupplyImportOnceImTests
     }
 
     [Fact]
-    public void T3_流れが需要を超える月は旗で変わらない()
+    public void T3_届いた輸入は流れで読まず在庫の側で1度だけ()
     {
         // (1902) c265pr ㉜ の改めで書き換えた：旧は〈産出 80＋輸入 60＝流れ 140＞需要 100 で値が下がる〉と〈同じ 140 を産出だけで置いた B3p とビットで同じ〉＝届いた輸入を流れで読む旧の規則そのもの。
         // 新：届いた輸入は在庫の側で 1 度だけ＝輸入 60 を 0 にした盤面（同じ在庫 60）とビットで同じ・流れ 140 を産出で置いた B3p（供給 140）より値が高い（供給は min(産出＋在庫, 需要)＝100）。
