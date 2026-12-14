@@ -1,0 +1,68 @@
+# read_si.py base=E:/PoB_work/keep_1856/a11 arm=E:/PoB_work/m1868S_work/out_S11_10_s11/ins seeds=11..20
+A_nationQ_by_col_mig	base={'col0_mig0': 147030}	arm={'col0_mig0': 147101}
+B_Colonial_rows	base=394560	arm=419735
+B_Colonial_nolaw_rows	base=0	arm=0
+B_Colonial_mean_1minusIncl	base=0.6035430868159452	arm=1.0
+B_Colonial_mean_incl	base=0.3964569131840152	arm=0.0
+B_Colonial_mean_pressure	base=0.08759867660310261	arm=0.14571136141303148
+B_Colonial_go	base=31	arm=49
+B_Colonial_marginNeg	base=3514	arm=8107
+B_Colonial_popWeighted_mil	base=0.17826900476154225	arm=0.21909730084340218
+C_Colonial_mismatch_rec_vs_oldRule	base=0	arm=419565
+C_Colonial_mismatch_rec_vs_newRule	base=394390	arm=0
+C_Colonial_mismatch_pressureRebuild_oldRule	base=0	arm=419480
+D_Colonial_rows_rule_differs	base=394495	arm=419670
+D_Colonial_mean_1minusIncl_oldRule	base=0.6035430868159625	arm=0.6070769016577015
+D_Colonial_mean_1minusIncl_newRule	base=1.0	arm=1.0
+D_Colonial_pressure_new_over_old	base=1.3560971963101272	arm=1.369999539786553
+D_Colonial_marginNeg_oldRule	base=3514	arm=5834
+D_Colonial_marginNeg_newRule	base=5324	arm=8107
+D_Colonial_minorTerm_new_over_old	base=1.50258283827125	arm=1.5051027320929056
+B_Integrated_rows	base=30099	arm=27588
+B_Integrated_nolaw_rows	base=0	arm=0
+B_Integrated_mean_1minusIncl	base=0.6906271500731042	arm=0.6927127313188828
+B_Integrated_mean_incl	base=0.30937284992690745	arm=0.3072872686809952
+B_Integrated_mean_pressure	base=0.11830820822349639	arm=0.1266772563428973
+B_Integrated_go	base=0	arm=0
+B_Integrated_marginNeg	base=7	arm=12
+B_Integrated_popWeighted_mil	base=0.17511517609842345	arm=0.1782852538291615
+C_Integrated_mismatch_rec_vs_oldRule	base=0	arm=0
+C_Integrated_mismatch_rec_vs_newRule	base=0	arm=0
+C_Integrated_mismatch_pressureRebuild_oldRule	base=0	arm=0
+D_Integrated_rows_rule_differs	base=0	arm=0
+D_Integrated_mean_1minusIncl_oldRule	base=0.6906271500730943	arm=0.6927127313190006
+D_Integrated_mean_1minusIncl_newRule	base=0.6906271500730943	arm=0.6927127313190006
+D_Integrated_pressure_new_over_old	base=1.0	arm=1.0
+D_Integrated_marginNeg_oldRule	base=7	arm=12
+D_Integrated_marginNeg_newRule	base=7	arm=12
+D_Integrated_minorTerm_new_over_old	base=1.0	arm=1.0
+B_Core_rows	base=724036	arm=726493
+B_Core_nolaw_rows	base=0	arm=0
+B_Core_mean_1minusIncl	base=0.2328931410898368	arm=0.24012099358830125
+B_Core_mean_incl	base=0.7671068589102135	arm=0.7598790064117011
+B_Core_mean_pressure	base=0.03464322512090014	arm=0.036708691424654556
+B_Core_go	base=0	arm=0
+B_Core_marginNeg	base=52	arm=215
+B_Core_popWeighted_mil	base=0.1037910063033198	arm=0.10877357355414449
+C_Core_mismatch_rec_vs_oldRule	base=0	arm=0
+C_Core_mismatch_rec_vs_newRule	base=0	arm=0
+C_Core_mismatch_pressureRebuild_oldRule	base=0	arm=0
+D_Core_rows_rule_differs	base=0	arm=0
+D_Core_mean_1minusIncl_oldRule	base=0.23289314108979176	arm=0.2401209935883191
+D_Core_mean_1minusIncl_newRule	base=0.23289314108979176	arm=0.2401209935883191
+D_Core_pressure_new_over_old	base=1.0	arm=1.0
+D_Core_marginNeg_oldRule	base=52	arm=215
+D_Core_marginNeg_newRule	base=52	arm=215
+D_Core_minorTerm_new_over_old	base=1.0	arm=1.0
+B_Colonial_rows_by_colLaw	base={'rows_col0': 394560, 'rows_col1': 0, 'rows_col2': 0}	arm={'rows_col0': 419735, 'rows_col1': 0, 'rows_col2': 0}
+F_Colonial_core_lo	base={'rows': 130990, 'pressure_rec_sum': 25160.34436, 'pressure_new_over_old_rule': 1.170666, 'marginNeg_rec': 3398, 'marginNeg_oldRule': 3398, 'marginNeg_newRule': 4550, 'go_rec': 31}	arm={'rows': 141551, 'pressure_rec_sum': 37282.80461, 'pressure_new_over_old_rule': 1.175498, 'marginNeg_rec': 7260, 'marginNeg_oldRule': 5699, 'marginNeg_newRule': 7260, 'go_rec': 49}
+F_Colonial_core_mid	base={'rows': 249477, 'pressure_rec_sum': 9317.54263, 'pressure_new_over_old_rule': 1.836115, 'marginNeg_rec': 116, 'marginNeg_oldRule': 116, 'marginNeg_newRule': 774, 'go_rec': 0}	arm={'rows': 262770, 'pressure_rec_sum': 23406.395096, 'pressure_new_over_old_rule': 1.828593, 'marginNeg_rec': 847, 'marginNeg_oldRule': 135, 'marginNeg_newRule': 847, 'go_rec': 0}
+F_Colonial_core_hi	base={'rows': 14093, 'pressure_rec_sum': 85.046851, 'pressure_new_over_old_rule': 3.624385, 'marginNeg_rec': 0, 'marginNeg_oldRule': 0, 'marginNeg_newRule': 0, 'go_rec': 0}	arm={'rows': 15414, 'pressure_rec_sum': 470.958577, 'pressure_new_over_old_rule': 3.748758, 'marginNeg_rec': 0, 'marginNeg_oldRule': 0, 'marginNeg_newRule': 0, 'go_rec': 0}
+B_Colonial_rows_migGranted	base=0	arm=0
+B_Colonial_regions_migGranted	base=0	arm=0
+E_dcont_milNation_mean	base=0.01840045641350513	arm=0.021231429767561153
+E_dcont_factionRevoltsCum_end	base=1.0	arm=2.0
+E_lawstep_by_writer	base={'writer1': 8825, 'writer2': 41, 'writer3': 52, 'writer6': 3514}	arm={'writer1': 9340, 'writer2': 59, 'writer3': 48, 'writer4': 5, 'writer6': 3614}
+missing	base=[]	arm=[]
+J_aim_colonial_1minusIncl_up	働いた	base=0.6035430868159452	arm=1.0
+J_rec_arm_mismatch_newRule	rows=0	of=1173816	share=0.0
