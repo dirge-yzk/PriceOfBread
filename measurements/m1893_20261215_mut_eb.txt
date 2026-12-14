@@ -1,0 +1,35 @@
+(1893) c263eb 突然変異の結果（使い捨ての木 D:/PoB_work/c263eb_work/mut＝846962439 の detached・bash scripts/instruments/c263eb/mut_eb.sh・--filter FullyQualifiedName~EmbargoExitTests・12 本）
+書いた：Claude Opus 5.5・2026-12-15
+生：D:/PoB_work/c263eb_work/mutout（M*.log・M*.diff）
+変えない木（846962439）：12 本とも緑（同じ束に HyenaBranchTests 2 本を足して 14 本緑）
+予言（事前登録 §4 の表）：M1＝F1・G／M2＝B・C3・E・F1・G／M3＝C1・E・F3・G／M4＝D1／M6＝F3（C1・E・G は西の Id＞英の Id の時だけ）／M7＝G／M8＝G
+結果（赤だった門）：
+M1 rc=1 G F1 合計:    12
+M2 rc=1 G C3 B E F1 合計:    12
+M3 rc=1 F3 G E C1 合計:    12
+M4 rc=1 D1 合計:    12
+M6 rc=1 F3 合計:    12
+M7 rc=1 G 合計:    12
+M8 rc=1 G 合計:    12
+＝7 本とも赤・予言の表と一致。M6 は F3 だけが赤（C1・E・G は緑＝西の Id＜英の Id＝挑発は鍵の向き）＝1 回目の 8 本では逆の向きの条項を消しても緑だった穴（0 の 109）を F3 が塞いだ。
+---- M1 の差分
+-                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.RivalTensionThreshold)) continue;
++                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;   // 突然変異 M1：旧の線へ戻す
+---- M2 の差分
+-                _embargo.Remove(k);
++                // 突然変異 M2：外しを消す
+---- M3 の差分
+-                if (_tensionRamp.GetValueOrDefault(k) > 0 || _tensionRamp.GetValueOrDefault((lo << 32) | (uint)hi) > 0) continue;   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
++                if (lo < 0 && hi < 0) continue;   // 突然変異 M3：ならしの条件を外す   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
+---- M4 の差分
+-                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.RivalTensionThreshold)) continue;
++                if (warKeys.Count < 0 || !(_tension.GetValueOrDefault(k) < c.RivalTensionThreshold)) continue;   // 突然変異 M4：交戦中も外す
+---- M6 の差分
+-                if (_tensionRamp.GetValueOrDefault(k) > 0 || _tensionRamp.GetValueOrDefault((lo << 32) | (uint)hi) > 0) continue;   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
++                if (_tensionRamp.GetValueOrDefault(k) > 0 || lo < 0) continue;   // 突然変異 M6：逆の向きのならしの条項を消す   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
+---- M7 の差分
+-            if (sk.EmbStart.TryAdd(k, sk.EmbClock) && sk.EmbRelAt.Remove(k, out int r0)) { a.EmbReraise++; a.EmbReraiseGap += sk.EmbClock - r0; }   // (1893) 往復：この出口で外れた組に再び平時の禁輸が立った
++            if (sk.EmbStart.TryAdd(k, sk.EmbClock) && sk.EmbRelAt.Remove(k, out int r0)) { a.EmbReraise += 0; a.EmbReraiseGap += sk.EmbClock - r0; }   // (1893) 往復：この出口で外れた組に再び平時の禁輸が立った
+---- M8 の差分
+-            if (tk < c.FriendlyTensionMax && !rampUp) a.EmbExitOld++;          // (1893) 同じ盤面の旧の線＝友好の線（(1889) の形）
++            if (tk < c.RivalTensionThreshold && !rampUp) a.EmbExitOld++;          // (1893) 同じ盤面の旧の線＝友好の線（(1889) の形）
