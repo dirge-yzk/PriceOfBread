@@ -409,7 +409,7 @@ public class ProductionDiagTests4
         Assert.True(later > 0, "同じ州に同じ財の個体が2つ以上ある州が無い＝先頭の規約を試していない");
     }
 
-    /// <summary>M6（2026-09-11）：独占レントの度合の唯一定義＝EconomyStep.MonopolyDegree（物理側）。塩の独占レント＝Premium×度合（★(605) 工業化度の項は削除＝度合は独禁法の係数だけで決まる）、
+    /// <summary>M6（2026-09-11）：独占レントの度合の唯一定義＝EconomyStep.MonopolyDegree（物理側）。茶の独占レント＝Premium×度合（★(605) 工業化度の項は削除＝度合は独禁法の係数だけで決まる）、
     /// Privileges の表示は Active 州の最大。</summary>
     [Fact]
     public void 独占レントの度合は物理側の1本から価格分解と表示が読む()
@@ -418,16 +418,15 @@ public class ProductionDiagTests4
         var w = sim.World; var c = w.Coef; var r = w.Region;
         Assert.True(c.MonopolyRentPremium > 0, "前提＝独占レントが live");
         Assert.Equal(1.0, r.MonopolyRentFactor);   // 独禁法なし＝×1
-        foreach (double ind in new[] { 0.0, 0.15, 0.3, 0.5 })
         {
-            r.Industrialization = ind;
-            var salt = ProductionDiag.ExplainPrice(w, r, Catalog.SaltId);
+            var tea = ProductionDiag.ExplainPrice(w, r, Catalog.TeaId);
             double deg = EconomyStep.MonopolyDegree(r, c, 1.0);
-            Assert.Equal(EconomyStep.MonopolyDegree(r, c, c.MonopolyRentPremium), salt.MonopolyRent);   // 唯一定義＝厳密一致
-            Assert.True(System.Math.Abs(salt.MonopolyRent - c.MonopolyRentPremium * deg) <= 1e-12, $"Ind={ind}：塩のレント {salt.MonopolyRent} ≠ Premium×度合 {c.MonopolyRentPremium * deg}");
-            { Assert.Equal(1.0, deg); Assert.Equal(c.MonopolyRentPremium, salt.MonopolyRent); }   // ★(495) 点火後の既定＝工業化度で独占は解体しない（解体は独占禁止法の係数 MonopolyRentFactor に任せる）
+            Assert.Equal(EconomyStep.MonopolyDegree(r, c, c.MonopolyRentPremium), tea.MonopolyRent);   // 唯一定義＝厳密一致
+            Assert.True(System.Math.Abs(tea.MonopolyRent - c.MonopolyRentPremium * deg) <= 1e-12, $"茶のレント {tea.MonopolyRent} ≠ Premium×度合 {c.MonopolyRentPremium * deg}");
+            { Assert.Equal(1.0, deg); Assert.Equal(c.MonopolyRentPremium, tea.MonopolyRent); }   // ★(495) 点火後の既定＝独占の解体は独占禁止法の係数 MonopolyRentFactor に任せる
             Assert.True(Privileges.MonopolyDegree(w, c) >= deg, "表示（Active 州の最大）が首都の度合を下回る");
             Assert.Equal(0.0, ProductionDiag.ExplainPrice(w, r, Catalog.LaborId).MonopolyRent);   // 独占レントの財以外は0
+            Assert.Equal(0.0, ProductionDiag.ExplainPrice(w, r, Catalog.SaltId).MonopolyRent);   // 塩は中間財＝独占レントの財ではない
         }
         c.MonopolyRentPremium = 0;
         Assert.Equal(0.0, EconomyStep.MonopolyDegree(r, c, 1.0)); Assert.Equal(0.0, Privileges.MonopolyDegree(w, c));

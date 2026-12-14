@@ -651,7 +651,7 @@ public class PolicyPoliticsTests
                      : Catalog.Goods[g].Tier switch { GoodTier.Luxury => 1, GoodTier.Daily => 2, GoodTier.Staple => 3, GoodTier.Service => 4, _ => -1 };
             Assert.True(want == World.StateMonopolyStepOf[g], $"{Catalog.Goods[g].Name} の梯子の群 {World.StateMonopolyStepOf[g]}（期待 {want}）");
         }
-        Assert.Equal(-1, World.StateMonopolyStepOf[Catalog.SaltId]);   // 塩は中間財＝既存の独占レント（gabelle）が運ぶ
+        Assert.Equal(-1, World.StateMonopolyStepOf[Catalog.SaltId]);   // 塩は中間財＝専売の段も独占レントも無い
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         var w = sim.World;
         for (int t = 0; t <= World.StateMonopolyMaxTier; t++)
