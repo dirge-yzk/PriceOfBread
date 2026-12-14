@@ -150,4 +150,31 @@ public class TransportTargetTests
         Assert.True(l0 > 0, "対照：線路を敷いていない");
         Assert.Equal(Bits(l0), Bits(l15));
     }
+    /// <summary>(1881) 反証役の中：清算の φ の need（BilateralMarket の railTgtN）は植民地の船の負担を掛けない。
+    /// 盤面：単独の仏（2 四半期回した後＝潜在量は清算が書いた物）・船の容量 1e18（州の海運は陸の容量で決まる＝負担で変わらない）・全ての州の線路＝鉄道の目標×1e-3（φ＜1）。
+    /// 負担 0 と 15 で、清算 1 回の後の州の潜在量・律速率・全ての市場の輸入がビットで同じ（負担は清算の海運と運賃の分け前だけを割る＝単独の国では効かない）。</summary>
+    [Fact]
+    public void H_清算の鉄道のneedは船の負担で変わらない()
+    {
+        static double[] Run(double burden)
+        {
+            var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+            sim.StepQuarter(); sim.StepQuarter();
+            var w = sim.Nations[0].World; var c = w.Coef;
+            double rt = Transport.RailTarget(w);
+            Assert.True(rt > 0, "前提：鉄道の目標が 0");
+            w.ShipCapacity = 1e18;
+            foreach (var r in w.Regions) r.RailTrack = 1e-3 * rt;
+            w.ColonialShipBurden = burden;
+            sim.Market.Step(sim.Nations, c, firstClearingOfQuarter: true);
+            var xs = new System.Collections.Generic.List<double>();
+            foreach (var r in w.Regions) { xs.Add(r.LastTradePotential); xs.Add(r.LastTradeThrottle); foreach (var m in r.Markets) xs.Add(m.LastImport); }
+            return xs.ToArray();
+        }
+        double[] a = Run(0.0), b = Run(15.0);
+        Assert.Equal(a.Length, b.Length);
+        int pos = 0;
+        for (int i = 0; i < a.Length; i++) { Assert.True(Bits(a[i]) == Bits(b[i]), $"{i}：負担 0 {a[i]:R}・負担 15 {b[i]:R}"); if (a[i] > 0) pos++; }
+        Assert.True(pos >= 10, $"対照：正の値 {pos}（清算が成約していない）");
+    }
 }

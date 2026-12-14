@@ -151,3 +151,5 @@
   - 鉄道の目標の写しを RailTarget へ：RailByRegionTests:127（(1＋b) を外す）・RailProcureNationalTests の 3 か所・RailBuyGateWorldTests の 2 か所・RailInfraTransportTests:103・RailPairedBuyTests:61（前提の Assert の呼びだけ）。
   - 列の写し：InstrumentColumnTests:156・TransportInstrumentTests:534（末尾 11→13 列）。
 - 腕 Z の宣言の改め：対象外のまま。trnation_s は列 railTargetNoThreatIndex を消し、末尾に 6 列（inlandPotentialShare・targetMonthMinMaxShare・throttleMeanShare・portGateOpenCount・throttleInlandMeanShare・throttlePortMeanShare）。--tests-delta ＋7。--cost-allow なし。
+- 追記（後半・フルスイートの結果の前）：突然変異 M7（清算の need に船の目標）は門 A〜G のどれでも緑だった＝門 H を足した（単独の仏・2 四半期回した後・船の容量 1e18・州の線路＝鉄道の目標×1e-3・負担 0 と 15 で清算 1 回の後の州の潜在量・律速率・全ての市場の輸入がビットで同じ）。M7 は H で赤。
+  足す試験は 8 本（A〜H）＝--tests-delta ＋8（§14 の ＋7 を改める）。突然変異の表：measurements/m1881_20261214_mut_tt2.txt（M1〜M7 はどれも 1 本以上で赤・M0 は 8 本とも緑）。
