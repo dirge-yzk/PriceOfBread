@@ -64,17 +64,17 @@ public static class MarketFlow
             if (totalDemand < Eps && m.LastProduced < Eps) continue;
             nSteps++;
 
-            m.TargetStock = TargetStockOf(coef, totalDemand);   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数
+            double pl = region.PriceLevel;
+            if (monthStart) m.TargetStock = TargetStockOf(coef, totalDemand, PriceOverRef(m.Price, good.RefPrice, pl));   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数・(1902) c265pr 参照の値での需要（値は日の輪の前・月の初めに 1 回＝需要と同じく 30 日の中では動かさない）
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + System.Math.Sqrt(m.TargetStock * System.Math.Max(m.Stock, 0)) + Eps);   // (1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）・√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り
-            double flowIn = m.LastProduced + m.LastImport;
+            double flowIn = m.LastProduced;   // (1902) c265pr 届いた輸入は Stock に入っている＝流れの側では読まず stockSide の側で 1 度だけ（不足を 1 回で埋めた量を〈毎月来る流れ〉に見ない）
             double stockSide = m.LastProduced + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）
             stockSide += m.LastExport;   // (1576) c178im 出た輸出は需要の側（demandRaw）で数える＝備蓄の項は清算で引かれる前へ戻す（輸出を 1 度だけ）
             double capD = totalDemand;
             if (good.Tier != GoodTier.Service) capD += m.LastExport;   // (1592) c181im 上限は需要の側（財の枝の demandRaw＝D＋X）と同じ量・役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
             double supply = System.Math.Max(flowIn, System.Math.Min(stockSide, capD));
-            if (insOn && monthStart) Instruments.ImcapCount(region, good);   // (1592) c181im 計器 imcap_s（旧と新の供給を計器が自分で数える）
+            if (insOn && monthStart) Instruments.ImcapCount(region, good, coef);   // (1592) c181im 計器 imcap_s・(1902) c265pr 旧と新の供給と目標を計器が自分で数える
 
-            double pl = region.PriceLevel;
             if (good.Tier == GoodTier.Service)
             {
                 double flow = (totalDemand - supply) / (totalDemand + supply + Eps);
@@ -405,6 +405,10 @@ public static class MarketFlow
         return rp * DetMath.Exp(L * soft);
     }
 
-    /// <summary>(1712) 市場の在庫目標＝需要×覆う月数（TargetStockBuffer）。月の流れ（Run）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。</summary>
-    internal static double TargetStockOf(Coefficients coef, double demand) => coef.TargetStockBuffer * demand;
+    /// <summary>(1712) 市場の在庫目標＝需要×覆う月数（TargetStockBuffer）。月の流れ（StepDay）と開幕の解き（Simulation.SolveOpeningStockCredit・SolveOpeningTransport）が同じこの 1 本を呼ぶ。
+    /// (1902) c265pr 参照の値での需要で取る＝需要×(値÷rp)^PriceElasticity（需給の差 GoodsY の eD と同じ弾力・同じ rp）。値が高く需要が縮んだ月も目標が縮みすぎない。需要 0 なら 0。比 1 なら旧の目標とビットで同じ。</summary>
+    internal static double TargetStockOf(Coefficients coef, double demand, double priceOverRef) => coef.TargetStockBuffer * demand * DetMath.Pow(priceOverRef, coef.PriceElasticity);
+
+    /// <summary>(1902) c265pr 目標の比＝値÷rp・rp＝Max(RefPrice×州の物価, Eps)（StepDay の財の枝の rp と同じ守り）。</summary>
+    internal static double PriceOverRef(double price, double refPrice, double pl) => price / System.Math.Max(refPrice * pl, Eps);
 }
