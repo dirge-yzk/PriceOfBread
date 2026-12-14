@@ -3271,8 +3271,8 @@ public sealed class Diplomacy
                 if (v < 1e-4) _grudge.Remove(gk); else _grudge[gk] = v;   // 十分薄れたら消す（辞書の有界化）
             }
         }
-        var embPre = dcPre is not null ? Instruments.DipcoolEmbargoBefore(this, c, _tension, _embargo) : null;   // (1889) c262eb 計器 dipcool_s の禁輸の 4 列（読むだけ）
-        // (1889) c262eb 平時の禁輸の出口（台帳 A088）：挑発で立った禁輸を、交戦でなく・両向きのならしが空で・緊張が友好の線 FriendlyTensionMax 未満へ冷めた組で外す。
+        var embPre = dcPre is not null ? Instruments.DipcoolEmbargoBefore(this, c, _tension, _embargo) : null;   // (1889) c262eb 計器 dipcool_s の禁輸の 5 列（読むだけ）
+        // (1889) c262eb 平時の禁輸の出口（台帳 A088）：挑発で立った禁輸を、交戦でなく・両向きの挑発のならし（正）が流れ切り・緊張が友好の線 FriendlyTensionMax 未満へ冷めた組で外す。
         // 既にある緊張・ならし・戦争の一覧だけを読む（新しい状態・係数・期限なし）・AI とプレイヤーで同じ。外す順は鍵の昇順の写し（HashSet の順に依らない）。
         if (_embargo.Count > 0)
         {
@@ -3282,7 +3282,7 @@ public sealed class Diplomacy
             {
                 if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;
                 long lo = (long)(uint)k, hi = k >> 32;
-                if (_tensionRamp.ContainsKey(k) || _tensionRamp.ContainsKey((lo << 32) | (uint)hi)) continue;   // 両向きのならし（Key の並び＝小 Id→大 Id の向きと、その逆）
+                if (_tensionRamp.GetValueOrDefault(k) > 0 || _tensionRamp.GetValueOrDefault((lo << 32) | (uint)hi) > 0) continue;   // 両向きの挑発の正のならし（Key の並び＝小 Id→大 Id の向きと、その逆）・緩和の負のならしと NaN は止めない
                 _embargo.Remove(k);
             }
         }
