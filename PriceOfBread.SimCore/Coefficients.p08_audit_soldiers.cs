@@ -73,8 +73,6 @@ public sealed partial class Coefficients
     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）
     public double TradeWeightBase = 0.15;   // 外1：動的TradeWeightのベース（現行式の切片に対応。#17較正）
     public double TradeWeightGdpSlope = 0.10;   // 外1：動的TradeWeightの相対取扱高シェア(世界平均1)への傾き（同上。#17較正）
-    public double CanalTollTrafficRate = 0.02;   // 外6：取扱高あたり通行料率
-    public Share CanalInvestReturns = new(0.5);   // 外7：運河建設拠出国へ通行料を持分比で配当する割合(0..1)＋交戦中の拠出停止
     public Share ConscriptionFloorFraction = new(0.02);   // (1676) SimCore の読み手 0（App の旧の式の写しだけ）・App の 5-9 で消す。旧：限定戦争の徴兵下限（深さ 0 の徴兵率）
     public double ConscriptionExhaustionWeight = 1.0;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：厭戦→動員深度の重み
     public double ConscriptionFrontStep = 0.34;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：追加戦線 1 本あたりの動員深度の増分

@@ -162,7 +162,6 @@ public sealed class Chokepoint
     public Basin[] ServesBasins = [];  // この咽喉を通って交易する海盆。〔履歴 Diplomacy.cs#33〕
     public Power? Owner;             // 現扼者（host から毎四半期解決）
     public int ExitOfBasin = -1;     // この咽喉が唯一の出口である閉鎖海盆（Basin値・-1=該当なし）。13l地政学＝RouteTension が読む。⚠intで持つ＝SaveGameのプリミティブswitchに確実に載せる（sbyte事故の教訓）
-    public Dictionary<int, double> InvestorShares = new();   // 外7：運河建設への各Power(Id)の累計拠出額＝持分（通行料配当の按分基準）
 }
 
 /// <summary>外交ログ（年表）。Enabled=false（バッチ自己対戦の lean モード）では Add が何もしない＝並列試合の割当/保持を削減。
