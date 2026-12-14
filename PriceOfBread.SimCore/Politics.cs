@@ -841,7 +841,7 @@ public static class Politics
         double hold = w.Legitimacy / (1 + w.TotalPopulation * c.SecessionHoldPerPop);
         hold += c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
         var cap = w.Regions[0];
-        Region? worst = null; double worstPressure = 0;
+        Region? worst = null;
         double worstMargin = double.NegativeInfinity, worstEffHold = hold;
         int restive = 0;
         var margins = new List<(Region R, double Hold, double Pressure)>();
@@ -850,7 +850,6 @@ public static class Politics
             if (r.Id == 0) continue;
             r.TariffInterest = RegionTariffInterest(r);
             double pressure = SecessionPressure(w, c, r, cap, stance, r.TariffInterest);   // (1214) 圧の式は関数へ（計器 rulepower_s も同じ関数を読む）
-            if (c.SecessionHoldProjection > 0)
             {
                 double proj = 1.0;
                 var rc = Places.Coord(r.Name);
@@ -859,15 +858,10 @@ public static class Politics
                     double km = Geo.DistanceKm(w.Latitude, w.Longitude, rc.Lat, rc.Lon);
                     if (km > 0 && double.IsFinite(km)) proj = 1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay);
                 }
-                double eff = hold * (1.0 + c.SecessionHoldProjection * (proj - 1.0));
+                double eff = hold * (1.0 + (proj - 1.0));
                 double margin = pressure - eff;
-                if (worst is null || margin > worstMargin) { worstMargin = margin; worstPressure = pressure; worstEffHold = eff; worst = r; }
+                if (worst is null || margin > worstMargin) { worstMargin = margin; worstEffHold = eff; worst = r; }
                 margins.Add((r, eff, pressure));
-            }
-            else
-            {
-                if (pressure > worstPressure) { worstPressure = pressure; worst = r; }
-                margins.Add((r, hold, pressure));
             }
             if (pressure > c.SecessionThreshold) restive++;
         }
@@ -925,7 +919,7 @@ public static class Politics
                 }
             }
         }
-        w.SecessionHold = c.SecessionHoldProjection > 0 ? worstEffHold : hold;
+        w.SecessionHold = worstEffHold;
         if (w.StepsDiplomacy || w.SelfPower is null) return;
         List<Region>? go = null;
         foreach (var (r3, _, _) in margins) if (!(r3.Dominance > 0)) (go ??= []).Add(r3);
