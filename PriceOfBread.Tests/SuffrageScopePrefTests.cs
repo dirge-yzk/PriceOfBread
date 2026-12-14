@@ -112,7 +112,8 @@ public class SuffrageScopePrefTests
         {
             foreach (var p in others[k - 1].Pops) p.CoreEthnicShare = new Share(0.5);
             double added = 0, all = 0;
-            foreach (var r in w2.Regions) foreach (var p in r.Pops) { added += p.Size * (1 - p.CoreEthnicShare.Value); all += p.Size; }
+            // (1869) 加わる人は兵でない POP（効く側の州の算入の平均が兵を除く）・分母の総人口は全ての POP のまま。
+            foreach (var r in w2.Regions) foreach (var p in r.Pops) { if (!p.IsSoldier) added += p.Size * (1 - p.CoreEthnicShare.Value); all += p.Size; }
             Assert.True(added > 0, "前提：加わる人がいる");
             Assert.Equal(0.0, PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 0));
             Assert.Equal(0.0, PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 1));
@@ -217,6 +218,131 @@ public class SuffrageScopePrefTests
             int got = colonial ? (int)p.ColonialSuffrage : (int)p.MigrantNativeSuffrage;
             Assert.Equal(positive ? 1 : 0, got);
         }
+    }
+
+    /// <summary>(1869) 植民地格の州（POP ごとに中核度と闘争度を違え、兵の POP を 1 つ置く）と本国格の非中核の州（同じ）の盤面。</summary>
+    private static World MixedBoard(out Region colony, out Region home)
+    {
+        var w = Board(Suffrage.Census);
+        var others = Others(w);
+        colony = others[0]; home = others[1];
+        colony.Tier = RegionTier.Colonial;
+        foreach (var rg in new[] { colony, home })
+        {
+            int i = 0;
+            foreach (var p in rg.Pops)
+            {
+                double core = (i % 3) switch { 0 => 0.15, 1 => 0.55, _ => 0.9 };
+                p.CoreEthnicShare = new Share(core);
+                p.Militancy = 0.1 + 0.8 * (1 - core) * ((i % 2) + 0.5) / 1.5;   // 中核度と闘争度が POP ごとに違う（州の平均の積と POP ごとの積が違う）
+                i++;
+            }
+            var big = rg.Pops.Where(p => p.Size > 1e-9).OrderByDescending(p => p.Size).Skip(1).First();
+            big.IsSoldier = true;
+        }
+        return w;
+    }
+
+    /// <summary>試験の中で自分で組む州の算入の平均（兵でない POP の人口加重・人がいなければ 1）と兵でない人口。POP ごとの算入は InterestGroups.SuffrageInclusion。</summary>
+    private static (double Avg, double Size) MyRegionIncl(Region r, ColonialSuffrageLaw col, MigrantNativeSuffrageLaw mig)
+    {
+        double inc = 0, size = 0;
+        foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(r, p, col, mig) * p.Size; size += p.Size; }
+        return (size > 1e-9 ? inc / size : 1.0, size);
+    }
+
+    private static double MyRegionMil(Region r)
+    {
+        double mil = 0, size = 0;
+        foreach (var p in r.Pops) if (!p.Closed && !p.IsSoldier) { mil += p.Militancy * p.Size; size += p.Size; }
+        return size > 1e-9 ? mil / size : 0;
+    }
+
+    [Fact]
+    public void G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致()
+    {
+        var w = MixedBoard(out var colony, out var home);
+        var col = w.ColonialSuffrage; var mig = w.MigrantNativeSuffrage;
+        double popAll = 0; foreach (var (_, p) in w.AllPopsWithRegion()) popAll += p.Size;
+        double[] th = new double[3], gn = new double[3];
+        int colRegions = 0, soldiers = 0;
+        foreach (var r in w.Regions)
+        {
+            double m = MyRegionMil(r);
+            soldiers += r.Pops.Count(p => p.IsSoldier && p.Size > 1e-9);
+            if (r.Tier == RegionTier.Colonial)
+            {
+                colRegions++;
+                var a0 = MyRegionIncl(r, ColonialSuffrageLaw.None, mig); var a1 = MyRegionIncl(r, ColonialSuffrageLaw.OwnNationals, mig); var a2 = MyRegionIncl(r, ColonialSuffrageLaw.Full, mig);
+                gn[0] += (a1.Avg - a0.Avg) * a0.Size; th[0] += m * (a1.Avg - a0.Avg) * a0.Size;
+                gn[1] += (a2.Avg - a1.Avg) * a0.Size; th[1] += m * (a2.Avg - a1.Avg) * a0.Size;
+            }
+            else
+            {
+                var b0 = MyRegionIncl(r, col, MigrantNativeSuffrageLaw.None); var b1 = MyRegionIncl(r, col, MigrantNativeSuffrageLaw.Granted);
+                gn[2] += (b1.Avg - b0.Avg) * b0.Size; th[2] += m * (b1.Avg - b0.Avg) * b0.Size;
+            }
+        }
+        Assert.True(colRegions == 1 && soldiers >= 2, $"前提：植民地格の州 {colRegions}・兵の POP {soldiers}");
+        var t = PolicyPreferences.ScopeCell.Compute(w);
+        double conc = w.Coef.SuffrageConcession;
+        Assert.True(conc > 0, "前提：譲歩の係数＞0");
+        for (int k = 0; k < 3; k++)
+        {
+            double eTh = conc * th[k] / popAll, eGn = gn[k] / popAll;
+            Assert.True(eTh > 0 && eGn > 0, $"前提：段 {k} の脅し {eTh}・得 {eGn} が正");
+            Assert.True(Math.Abs(t[k].Threat - eTh) <= 1e-12 * eTh, $"段 {k} の脅し：{t[k].Threat}・組んだ値 {eTh}");
+            Assert.True(Math.Abs(t[k].Gain - eGn) <= 1e-12 * eGn, $"段 {k} の得：{t[k].Gain}・組んだ値 {eGn}");
+        }
+        // 対照：POP ごとの積（旧の形）とは違う盤面であること（州の平均の積と POP ごとの積の差が許容の外）
+        double perPop = 0; foreach (var p in colony.Pops) perPop += p.Size * p.Militancy * p.CoreEthnicShare.Value;
+        Assert.True(Math.Abs(conc * perPop / popAll - t[0].Threat) > 1e-6 * t[0].Threat, "対照：POP ごとの旧の脅しと区別できる盤面");
+    }
+
+    [Fact]
+    public void G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致()
+    {
+        var w = MixedBoard(out var colony, out _);
+        var c = w.Coef; var cap = w.Regions[0];
+        Assert.True(c.SecessionPressureScale > 0 && c.SuffrageConcession > 0, "前提：分離の圧と譲歩の係数＞0");
+        Assert.Equal(ColonialSuffrageLaw.None, w.ColonialSuffrage);
+        var t = PolicyPreferences.ScopeCell.Compute(w);
+        double p0 = Politics.SecessionParts(w, c, colony, cap, 1.0, 0.0).Pressure;
+        w.ColonialSuffrage = ColonialSuffrageLaw.OwnNationals;
+        double p1 = Politics.SecessionParts(w, c, colony, cap, 1.0, 0.0).Pressure;
+        w.ColonialSuffrage = ColonialSuffrageLaw.None;
+        Assert.True(p0 > 0, $"前提：植民地の州の分離の圧 {p0}＞0");
+        double drop = (p0 - p1) / p0;   // なし の算入は 0＝圧は (1−算入) に比例＝下がりの割合は算入の増え
+        double popAll = 0; foreach (var (_, p) in w.AllPopsWithRegion()) popAll += p.Size;
+        double ns = 0; foreach (var p in colony.Pops) if (!p.IsSoldier) ns += p.Size;
+        double m = MyRegionMil(colony);
+        Assert.True(m > 0 && ns > 0, "前提：州の闘争度と兵でない人口が正");
+        double seen = t[0].Threat * popAll / (c.SuffrageConcession * m * ns);   // 脅しが見込む州の算入の増え
+        Assert.True(t[0].Threat > 0 && drop > 0, $"同じ符号：脅し {t[0].Threat}・分離の圧の下がり {drop}");
+        Assert.True(Math.Abs(seen - drop) < 1e-9, $"脅しの見込む算入の増え {seen}・分離の圧の下がりの割合 {drop}");
+    }
+
+    [Fact]
+    public void G9_今の段の口は旧の州の算入の平均とビットで一致()
+    {
+        var w = MixedBoard(out _, out _);
+        int seen = 0, colSeen = 0;
+        foreach (var col in new[] { ColonialSuffrageLaw.None, ColonialSuffrageLaw.OwnNationals, ColonialSuffrageLaw.Full })
+            foreach (var mig in new[] { MigrantNativeSuffrageLaw.None, MigrantNativeSuffrageLaw.Granted })
+            {
+                w.ColonialSuffrage = col; w.MigrantNativeSuffrage = mig;
+                foreach (var r in w.Regions)
+                {
+                    // 旧の RegionAvgSuffrageInclusion(w, r) の式（(1865)）を試験に写した物
+                    double inc = 0, size = 0;
+                    foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(w, r, p) * p.Size; size += p.Size; }
+                    double old = size > 1e-9 ? inc / size : 1.0;
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(old), BitConverter.DoubleToInt64Bits(Politics.RegionAvgSuffrageInclusion(w, r)));
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(old), BitConverter.DoubleToInt64Bits(Politics.RegionAvgSuffrageInclusion(r, col, mig).Avg));
+                    seen++; if (r.Tier == RegionTier.Colonial && old > 0) colSeen++;
+                }
+            }
+        Assert.True(seen > 30 && colSeen > 0, $"対照：比べた州 {seen}・算入の正の植民地の州 {colSeen}");
     }
 
     [Fact]
