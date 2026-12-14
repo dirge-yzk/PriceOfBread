@@ -1,0 +1,18 @@
+(1881) c260tt 門の突然変異の結果（使い捨ての木 D:/PoB_work/c260tt_work/mut＝コミット 92f71bada の detached・台本 scripts/instruments/c260tt/mut_tt.sh）
+呼び方: bash scripts/instruments/c260tt/mut_tt.sh D:/PoB_work/c260tt_work/mut D:/PoB_work/c260tt_work/mutart <出力>（--filter FullyQualifiedName~TransportTargetTests・trx で赤と緑を読む）
+差分（Transport.cs の Target の 1 行・元＝ => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden);）:
+  M1_脅威の掛け算を戻す: => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden) * (w.SecurityThreatOwnMass > 1e-9 && w.SecurityThreat > 0 ? 1.0 + 16.6 * w.SecurityThreat / w.SecurityThreatOwnMass : 1.0);
+  M2_混雑の項を戻す: => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden) * (1.0 + System.Linq.Enumerable.Average(w.Regions, r => 1.0 - r.LastTradeThrottle));
+  M3_人口×係数の目標に戻す: => PreRailCapacity(w, c);
+  M4_船の負担を落とす: => ShareBasis(w).TotalPot;
+  M5_max0を落とす: => System.Linq.Enumerable.Sum(w.Regions, r => r.LastTradePotential) * (1.0 + w.ColonialShipBurden);
+
+突然変異	A	B	C	D	E	ビルド
+M0_無変異	緑	緑	緑	緑	緑	成功
+M1_脅威の掛け算を戻す	赤	赤	緑	緑	赤	成功
+M2_混雑の項を戻す	緑	赤	緑	赤	赤	成功
+M3_人口×係数の目標に戻す	緑	赤	赤	緑	赤	成功
+M4_船の負担を落とす	緑	赤	緑	緑	赤	成功
+M5_max0を落とす	緑	赤	緑	緑	赤	成功
+
+事前登録の表との違い：予言より赤が多い（M1・M2 で B も赤＝B の最初の Assert が試験の足した期待値と比べるため・M3 で C も赤＝C の対照〈目標と陸の容量は別の量〉が等しくなるため）。予言した赤は全て出た。後の木は元へ戻った（git diff 空）。
