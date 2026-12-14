@@ -395,18 +395,6 @@ public static class Catalog
         _ => ("軽工業", 30_000, 4),
     };
 
-    public static readonly double AnimalNutritionNeedRatio = ComputeAnimalNutritionNeedRatio();
-    private static double ComputeAnimalNutritionNeedRatio()
-    {
-        double animal = 0, staple = 0;
-        foreach (var d in Goods)
-        {
-            if (d.Tier == GoodTier.Staple) staple += d.BaseNeed;
-            else if (d.Nutrition > 0) animal += d.Nutrition * d.BaseNeed;
-        }
-        return staple > 1e-9 ? animal / staple : 0;
-    }
-
     public const int ReplacesOwn = -1, LandFreight = -2;
     public const int DiscoveryBaseDecade = 1780;
     public static readonly DiscoveryRow[] Discoveries =
