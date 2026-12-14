@@ -1,0 +1,4 @@
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [19 s]
+  失敗 PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない [2
+  失敗 PriceOfBread.Tests.DetMathTests.G1_SimCoreはOSの数学の関数を呼ばない [483 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [504 ms]

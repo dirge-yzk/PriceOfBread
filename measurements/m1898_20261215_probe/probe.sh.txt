@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# 使い捨ての探り：新（HEAD）と旧（c435a90c6 の Simulation.cs）で 2 つの盤面を数える
+set -u
+T=D:/PoB_work/c264bw_work/probe_wt; O=D:/PoB_work/c264bw_work/probe
+cd $T || exit 2
+for tag in new old; do
+  if [ $tag = old ]; then git show c435a90c6:PriceOfBread.SimCore/Simulation.cs > PriceOfBread.SimCore/Simulation.cs; fi
+  PROBE_OUT=$O/probe_$tag.txt dotnet test PriceOfBread.Tests -c Release --artifacts-path $O/art --filter "FullyQualifiedName~ProbeBwTests" > $O/run_$tag.txt 2>&1
+  echo "$tag rc=$?" >> $O/rc.txt
+done
+git checkout -q HEAD -- PriceOfBread.SimCore/Simulation.cs
+echo done > $O/probe.done

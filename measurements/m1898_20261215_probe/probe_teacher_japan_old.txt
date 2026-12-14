@@ -1,0 +1,28 @@
+teacher q=40 edu=208.2 teacher=69.5 teacherFertile=0.370 child2=0.328
+teacher q=60 edu=217.4 teacher=71.0 teacherFertile=0.383 child2=0.323
+teacher q=80 edu=237.5 teacher=74.2 teacherFertile=0.395 child2=0.324
+teacher q=100 edu=260.2 teacher=78.2 teacherFertile=0.405 child2=0.329
+teacher q=120 edu=221.1 teacher=67.8 teacherFertile=0.413 child2=0.336
+teacher q=140 edu=87.5 teacher=42.4 teacherFertile=0.409 child2=0.338
+teacher q=160 edu=80.9 teacher=22.4 teacherFertile=0.395 child2=0.338
+teacher q=180 edu=82.2 teacher=20.7 teacherFertile=0.369 child2=0.336
+teacher q=200 edu=81.6 teacher=19.6 teacherFertile=0.364 child2=0.332
+teacher q=220 edu=84.9 teacher=19.3 teacherFertile=0.376 child2=0.328
+teacher q=240 edu=90.0 teacher=19.5 teacherFertile=0.375 child2=0.324
+japan stagnant q=100 polity=Shogunate
+japan stagnant q=200 polity=Shogunate
+japan stagnant q=300 polity=Shogunate
+japan stagnant q=400 polity=Shogunate
+japan stagnant q=500 polity=Shogunate
+japan stagnant q=600 polity=Shogunate
+japan stagnant q=700 polity=Shogunate
+japan reformed q=100 polity=Shogunate
+japan reformed q=200 polity=Shogunate
+japan reformed q=234 polity=ConstitutionalMonarchy
+japan reformed q=300 polity=ConstitutionalMonarchy
+japan reformed q=400 polity=ConstitutionalMonarchy
+japan reformed q=495 polity=Shogunate
+japan reformed q=497 polity=ConstitutionalMonarchy
+japan reformed q=500 polity=ConstitutionalMonarchy
+japan reformed q=600 polity=ConstitutionalMonarchy
+japan reformed q=700 polity=ConstitutionalMonarchy

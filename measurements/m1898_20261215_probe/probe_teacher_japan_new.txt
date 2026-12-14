@@ -1,0 +1,25 @@
+teacher q=40 edu=209.3 teacher=66.3 teacherFertile=0.337 child2=0.363
+teacher q=60 edu=215.4 teacher=65.3 teacherFertile=0.345 child2=0.367
+teacher q=80 edu=230.0 teacher=65.1 teacherFertile=0.354 child2=0.371
+teacher q=100 edu=194.6 teacher=65.2 teacherFertile=0.362 child2=0.375
+teacher q=120 edu=71.9 teacher=60.6 teacherFertile=0.369 child2=0.376
+teacher q=140 edu=67.1 teacher=41.5 teacherFertile=0.367 child2=0.377
+teacher q=160 edu=58.1 teacher=23.1 teacherFertile=0.343 child2=0.377
+teacher q=180 edu=52.4 teacher=21.5 teacherFertile=0.347 child2=0.374
+teacher q=200 edu=45.7 teacher=20.9 teacherFertile=0.353 child2=0.365
+teacher q=220 edu=45.6 teacher=20.1 teacherFertile=0.356 child2=0.358
+teacher q=240 edu=46.7 teacher=21.6 teacherFertile=0.356 child2=0.352
+japan stagnant q=100 polity=Shogunate
+japan stagnant q=200 polity=Shogunate
+japan stagnant q=300 polity=Shogunate
+japan stagnant q=400 polity=Shogunate
+japan stagnant q=500 polity=Shogunate
+japan stagnant q=600 polity=Shogunate
+japan stagnant q=700 polity=Shogunate
+japan reformed q=100 polity=Shogunate
+japan reformed q=200 polity=Shogunate
+japan reformed q=300 polity=Shogunate
+japan reformed q=400 polity=Shogunate
+japan reformed q=500 polity=Shogunate
+japan reformed q=600 polity=Shogunate
+japan reformed q=700 polity=Shogunate

@@ -1,0 +1,72 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+public class ProbeBwTests
+{
+    static string Out => System.Environment.GetEnvironmentVariable("PROBE_OUT") ?? "D:/PoB_work/c264bw_work/probe/probe.txt";
+    static void W(string s) => System.IO.File.AppendAllText(Out, s + "\n");
+
+    [Fact]
+    public void P3_japan_classes()
+    {
+        var s = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+        s.World.Coef.FamineDriveGain = 0;
+        s.World.Policy.CoercionTarget *= 0.7; s.World.BaseCoercion *= 0.7;
+        s.World.EducationLaw = EducationLaw.Public; s.World.Policy.EducationLaw = EducationLaw.Public;
+        for (int q = 0; q <= 240; q++)
+        {
+            if (q % 60 == 0 || q == 230)
+            {
+                var g = s.World.Regions.SelectMany(r => r.Pops).Where(x => !x.IsSoldier).GroupBy(x => x.ClassName);
+                double tot = s.World.Regions.SelectMany(r => r.Pops).Sum(x => x.Size);
+                foreach (var c in g)
+                {
+                    double n = c.Sum(x => x.Size);
+                    W($"jc q={q} {c.Key} share={n / tot:F4} lit={c.Sum(x => x.Size * x.Literacy) / n:F3} con={c.Sum(x => x.Size * x.Consciousness) / n:F3} mil={c.Sum(x => x.Size * x.Militancy) / n:F3}");
+                }
+                W($"jc q={q} polity={s.World.Polity}");
+            }
+            s.Run(1);
+        }
+    }
+
+    [Fact]
+    public void P1_teacher()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(59), new NullAgent());
+        var r = sim.World.Region;
+        r.Markets[Catalog.PaperId].Stock = 1e6;
+        r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6;
+        int warm = sim.World.Coef.StartWarmupQuarters; double fs = sim.World.Coef.FactorySlots;
+        sim.World.Coef.FactorySlots = 0; sim.Run(warm); sim.World.Coef.FactorySlots = fs;
+        var edu = r.Markets[Catalog.EducationId];
+        for (int q = warm; q < 240; q++)
+        {
+            r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6;
+            sim.Run(1);
+            if (q % 20 == 19) W($"teacher q={q + 1} edu={edu.LastProduced:F1} teacher={r.Pops[r.TeacherPopIndex].Size:F1} teacherFertile={r.Pops[r.TeacherPopIndex].AgeShare(0, 15):F3} child2={r.Pops[2].AgeShare(0, 15):F3}");
+        }
+    }
+
+    [Fact]
+    public void P2_japan()
+    {
+        foreach (var arm in new[] { "stagnant", "reformed" })
+        {
+            var s = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+            s.World.Coef.FamineDriveGain = 0;
+            s.World.Policy.CoercionTarget *= 0.7; s.World.BaseCoercion *= 0.7;
+            if (arm == "reformed") { s.World.EducationLaw = EducationLaw.Public; s.World.Policy.EducationLaw = EducationLaw.Public; }
+            Polity last = s.World.Polity;
+            for (int q = 0; q < 700; q++)
+            {
+                s.Run(1);
+                if (s.World.Polity != last || q % 100 == 99) W($"japan {arm} q={q + 1} polity={s.World.Polity}");
+                last = s.World.Polity;
+            }
+        }
+    }
+}
