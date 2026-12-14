@@ -20,22 +20,11 @@ public static class Transport
         if (c.ShipFuelRate > 0) BuyShipFuel(w, c);
     }
 
+    /// <summary>(1881) c260tt 商船と鉄道の目標＝州の取引の潜在量の和（前の清算の LastTradePotential・容量で切る前の量）×(1＋植民地の船の負担)。
+    /// 清算は交易の海運を ShipCapacity÷(1＋負担) と読む（BilateralMarket の shipCapNat）＝その割り算を戻した量が、運びたい量を運べる船腹。
+    /// 潜在量が 0 の国は 0（買わず減耗だけ）。係数なし（潜在量と容量は同じ単位＝律速率は容量÷潜在量）。</summary>
     internal static double Target(World w, Coefficients c)
-    {
-        double target = PreRailCapacity(w, c);
-        if (c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
-        {
-            double threatRatio = w.SecurityThreat / w.SecurityThreatOwnMass;
-            if (threatRatio > 0 && double.IsFinite(threatRatio)) target *= 1.0 + c.ThreatRailTargetWeight * threatRatio;
-        }
-        if (c.TransportCongestionWeight > 0)
-        {
-            double congSum = 0; int congN = 0;
-            foreach (var r in w.Regions) { congSum += 1.0 - r.LastTradeThrottle; congN++; }
-            if (congN > 0) target *= 1.0 + c.TransportCongestionWeight * (congSum / congN);
-        }
-        return target;
-    }
+        => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden);
 
     internal static double RailTrackSum(World w)
     {

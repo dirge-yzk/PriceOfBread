@@ -20,6 +20,8 @@ public class RailInfraTransportTests
         var w = new Simulation(sc, new NullAgent()).World;
         w.Discovered[Discovery.LocomotiveRow] = locoKnown;
         foreach (var r in w.Regions) r.Discovered = w.Discovered;   // 月の頭（Simulation の州の設定）と同じ＝国の配列への参照
+        double potPer = co.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);
+        foreach (var r in w.Regions) r.LastTradePotential = potPer;   // (1881) c260tt 目標は州の潜在量の和＝清算の前の盤面に潜在量を置く（均等＝州の取り分は今までどおり均等・和は人口×係数の桁）
         return w;
     }
 

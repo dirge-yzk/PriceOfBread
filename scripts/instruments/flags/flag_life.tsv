@@ -62,7 +62,6 @@ IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-			
 AssimilationRevival	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06:116 ／ MultiNationSim.cs:1355・:1356 ／ 識字の高い少数派の同化が戻る ／／ 3-1. 器（本文で名指し）
 AiDevelopmentalSubsidy	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
-TransportCongestionWeight	1	重み	-	-	-			
 LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			
 FaminePushMaxFracBoost	1	重み	-	-	-			
