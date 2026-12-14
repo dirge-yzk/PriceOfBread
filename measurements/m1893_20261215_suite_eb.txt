@@ -1,0 +1,34 @@
+# (1893) c263eb フルスイートと走査の束（後半の担当・腕の前の反証役の指摘を直した後の最後の木）
+回した木：0f34785e5（c263eb 4746b8bc1 に c263rd 4866ab18c・c263fi 7e7d1a467・c263zs 7920aa6d3 を merge）。呼び方：SKIPINS=1 SKIPSCAN=0 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c263eb_work/suite
+起動 2026-12-15 04:15:25・終わり 2026-12-15 04:39:18。同時に走っていた重い仕事：他の線のフルスイート 3 本（c263rd・c263fi・c263zs）。
+その後の merge（c263rd 7ee17c8e6・c263fi f3f1a3711・c263zs 85bde7f82）は measurements/ の記録 3 ファイルだけ＝SimCore 0 行・試験 0 行＝回し直さない（㉜）。
+WriterRatchet・DerivedValueRatchet・ValueCountRatchet と計算量の表：緑＝取り直す件数 0（予言 0 と一致）。
+---- suite.txt（そのまま）
+# (1426) split suite 木=/d/PoB_work/wt_c263eb HEAD=0f34785e5 2026-12-15 04:15:26
+list-tests Tests(Category!=FullLength)=3723 分け: H1=36 H2=94 I1=345 I2=436 R=2812 分けの和=3723 Tests.Ui=343 和=4066 FullLength=6
+走査の束 list-tests=278（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   278、スキップ:     0、合計:   278、期間: 3 m 16 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 265 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 236 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 270 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   436、スキップ:     0、合計:   436、期間: 4 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 290 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2812、スキップ:     0、合計:  2812、期間: 11 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 684 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 684 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   343、スキップ:     0、合計:   343、期間: 1 m 25 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 59 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 436・合格 436・失敗 0・スキップ 0
+trx tests_R.trx：合計 2812・合格 2812・失敗 0・スキップ 0
+trx ui.trx：合計 343・合格 343・失敗 0・スキップ 0
+和：合計 4066・合格 4065・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4066・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-15 04:39:18
