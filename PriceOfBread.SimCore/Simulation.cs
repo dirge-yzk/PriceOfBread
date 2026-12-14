@@ -1979,11 +1979,13 @@ public sealed class Simulation
         return f + (2.0 * Math.Min(f, m) - f);   // 少数側の性が2人でカップル1組＝律速（男女どちらが不足しても出生↓）。⚠式の形は旧のまま（f+(2min−f) は 2min と最終ビットが違いうる）
     }
     // 出生の重みは Size×出産可能÷開始時の値。〔履歴 Simulation.cs#268〕
+    // (1898) 読み手は国の出生の総数（massBirthWeight）だけ。州の中の階級への配りは州どうしと同じ鍵〈Size×今のプール〉（凍結の分母を読まない）。
     private static double BirthWeight(Pop p, Coefficients c)
     {
         double fertile = FertilePool(p, c);
         double init = p.InitialFertileShare.Value > 0 ? p.InitialFertileShare.Value : Math.Max(c.FertileShareFloor.Value, fertile);   // フロアを現実的下限へ引き上げ可能に（1e-6 だと捕捉時 fertile≈0 の pop の重みが桁違いに膨張＝出生集中バグ）
         // popごとの t=0 凍結分母 init は、初期構成が偏った pop でも捕捉時に重み=Size を保証するが、構成が育つと分子だけが伸びる穴が残る＝古い設計の一覧 H25（9-2 と一緒に直す）。〔履歴 Simulation.cs#269〕
+        //   (1898) 穴が残るのは国の出生の総数の側だけ（総数の側の凍結の分母は 9-2 の残り＝H25）。州の中の配りからは外した。
         return p.Size * fertile / init;
     }
     /// <summary>
@@ -2110,7 +2112,7 @@ public sealed class Simulation
         double massPop = 0, massBirthWeight = 0, massBirthKey = 0, massDeathWeight = 0;
         var regions = World.Regions;
         var regKey = new double[regions.Count];   // regKey〔履歴 Simulation.cs#293〕
-        var regBW = new double[regions.Count];    //   州ごとの旧の鍵の和＝州の中の階級への配り方（凍結の分母のまま＝9-2）
+        //   (1898) 州の中の階級への配りも同じ鍵（Size×今のプール）＝旧の州ごとの凍結の分母の鍵の和（regBW）は消した。
         for (int ri = 0; ri < regions.Count; ri++)
         foreach (var p in regions[ri].Pops) if (!p.IsSoldier)   // 出生死亡は兵士以外の全階級（貴族・聖職も人口とともに増減。兵士は軍事力学が別途管理）
         {
@@ -2119,9 +2121,7 @@ public sealed class Simulation
             if (p.InitialFertileShare.Value < 0)
                 p.InitialFertileShare = new Share(Math.Max(c.FertileShareFloor.Value, FertilePool(p, c)));   // t=0 の出産可能女性プールを各popの相対基準として捕捉（BirthWeight と同一式＝人5 のカップル律速も t=0 正規化に反映）
 
-            double bwp = BirthWeight(p, c);
-            massBirthWeight += bwp;   // ①Phase3：国の出生の総数の物差し
-            regBW[ri] += bwp;
+            massBirthWeight += BirthWeight(p, c);   // ①Phase3：国の出生の総数の物差し（凍結の分母はここだけ＝H25 の残り）
             double key = p.Size * FertilePool(p, c);
             regKey[ri] += key; massBirthKey += key;
         }
@@ -2150,13 +2150,13 @@ public sealed class Simulation
             if (Instruments.On) Instruments.PopCloseRegion(r);   // Instruments〔履歴 Simulation.cs#300〕
             // regShare〔履歴 Simulation.cs#301〕
             double regShare = noMothers ? 0 : regKey[ri] / massBirthKey;
-            double regBWr = regBW[ri];
+            double regKeyr = regKey[ri];
             double estDeliv = estateRate > 0 ? Politics.RuleDelivery(r, c) : 0.0;   // estDeliv〔履歴 Simulation.cs#302〕
             foreach (var p in r.Pops)
                 if (p.IsSoldier) { if (p.Size > 1e-12) p.StepAges(p.Size, 0, 0, mortW); }   // IsSoldier〔履歴 Simulation.cs#303〕
                 else
                 {
-                    double bk = regBWr > 1e-300 ? regShare * BirthWeight(p, c) / regBWr : 0;   // 出生の取り分＝州の取り分×州の中の旧の鍵の比（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
+                    double bk = regKeyr > 1e-300 ? regShare * (p.Size * FertilePool(p, c)) / regKeyr : 0;   // (1898) 出生の取り分＝州の取り分×州の中の鍵（Size×今のプール）の比＝Size×今のプール÷国の和（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
                     double size0 = p.Size;           // 月初の規模＝出生・平常の死・飢えの上乗せが掛かる同じ規模
                     double dw = ageDeath ? size0 * AgeMortalityIndex(p, mortW) : size0;   // 平常の死の配分鍵（事前パスと同じ月初の構成）
                     // 出生は**粗出生**として0〜9 の層に加わる（純増だけを子供にすると成熟社会で子供が払底＝構成崩壊）。〔履歴 Simulation.cs#304〕
