@@ -31,6 +31,7 @@ public class RailPairedBuyTests
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
+        foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
         c.ShipFuelRate = 0;
         w.ShipCapacity = 1e18;
         Assert.NotNull(w.WorldDiscovered);
@@ -58,7 +59,7 @@ public class RailPairedBuyTests
         }
         Assert.NotNull(b);
         Assert.Equal(ownKnows, w.Discovered[LocoRow]);
-        Assert.True(Transport.Target(w, c) > 0, "前提：鉄道の目標が 0");
+        Assert.True(Transport.RailTarget(w) > 0, "前提：鉄道の目標が 0");
         return new Bd(w, c, a, b!);
     }
 

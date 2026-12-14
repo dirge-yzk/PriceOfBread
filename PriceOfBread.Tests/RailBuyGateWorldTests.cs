@@ -29,6 +29,7 @@ public class RailBuyGateWorldTests
         sim.StepQuarter();   // 産出と値段が載った盤面（世界の和もここで配られる）
         foreach (var n in sim.Nations) n.World.Coef.ClearingIdleSearchQuarters = 0;
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World; var c = fr.Coef;
+        sim.StepQuarter();   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝2 四半期目の後の盤面で読む
         uk.Discovered[LocoRow] = true; fr.Discovered[LocoRow] = buyerKnows;
         Assert.NotNull(fr.WorldDiscovered);
         fr.WorldDiscovered![LocoRow] = true;   // 世界の和（全ての国で同じ配列）に英の発見を置く（四半期の終わりの Discovery.UnionInto と同じ値）
@@ -41,7 +42,7 @@ public class RailBuyGateWorldTests
             if (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count) { r.Pops[r.InvestorPopIndex].SetSavings(1e9); inv++; }
         }
         Assert.True(inv > 0, "前提：仏に投資家の居る州が無い");
-        Assert.True(Transport.Target(fr, c) > 0, "前提：仏の鉄道の目標が 0");
+        Assert.True(Transport.RailTarget(fr) > 0, "前提：仏の鉄道の目標が 0");
         double d0 = Sum(fr, m => m.LastDemand);
         Transport.Step(fr, c);
         double demand = Sum(fr, m => m.LastDemand) - d0;
@@ -102,6 +103,7 @@ public class RailBuyGateWorldTests
             var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
+            foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
             w.Discovered[LocoRow] = false;
             Assert.NotNull(w.WorldDiscovered);
             w.WorldDiscovered![LocoRow] = worldKnows;
@@ -113,7 +115,7 @@ public class RailBuyGateWorldTests
                 if (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count) { r.Pops[r.InvestorPopIndex].SetSavings(1e9); inv++; }
             }
             Assert.True(inv > 0, "前提：投資家の居る州が無い");
-            Assert.True(Transport.Target(w, c) > 0, "前提：鉄道の目標が 0");
+            Assert.True(Transport.RailTarget(w) > 0, "前提：鉄道の目標が 0");
             Transport.Step(w, c);
             double rail = RailSum(w), dem = 0;
             foreach (var r in w.Regions) dem += r.Markets[c.LocoGoodId].LastDemand + r.Markets[c.RailGoodId].LastDemand;

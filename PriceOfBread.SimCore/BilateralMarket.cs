@@ -384,7 +384,7 @@ public sealed partial class InternationalMarket
             natAnyHostile[i] = any;
             double natAccess = W.ExternalTradeAccess();
             var shareBasis = Transport.ShareBasis(W);
-            railTgtN[i] = Transport.Target(W, W.Coef); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
+            railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
             double preRail = Transport.PreRailCapacity(W, c);
             double shipCapNat = W.ShipCapacity / (1.0 + W.ColonialShipBurden);
             foreach (var r in W.Regions)

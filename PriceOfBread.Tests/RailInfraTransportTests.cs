@@ -100,7 +100,7 @@ public class RailInfraTransportTests
         }
         Assert.True(inv >= 3, $"前提：投資家のいる州 {inv}");
         Assert.True(Discovery.RailTransport(w.Discovered), "前提：機関車を発見済み");
-        Assert.True(Transport.Target(w, c) > 0, "前提：鉄道の目標が 0");
+        Assert.True(Transport.RailTarget(w) > 0, "前提：鉄道の目標が 0");
         RunAll(w);
         double stock0 = 0;
         foreach (var r in w.Regions) stock0 += r.Markets[c.RailGoodId].Stock;

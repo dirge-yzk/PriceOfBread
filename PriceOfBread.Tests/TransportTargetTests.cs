@@ -103,4 +103,51 @@ public class TransportTargetTests
         double got = Transport.ShipFixedPoint(w, c);
         Assert.True(System.Math.Abs(got - want) <= 1e-12 * want, $"不動点 {got}・試験の式 {want}");
     }
+    /// <summary>(1881) 反証役の中：鉄道の目標は (1＋植民地の船の負担) を掛けない（清算の陸の容量は負担で割られない）。純関数の側（RailTarget）＝正の潜在量の和・負担で変わらない。</summary>
+    [Fact]
+    public void F_鉄道の目標は船の負担を掛けない()
+    {
+        var w = Board();
+        double sumPos = 0; foreach (var r in w.Regions) if (r.LastTradePotential > 0) sumPos += r.LastTradePotential;
+        w.ColonialShipBurden = 0.0;
+        double r0 = Transport.RailTarget(w);
+        w.ColonialShipBurden = 15.0;
+        double r15 = Transport.RailTarget(w);
+        Assert.Equal(Bits(r0), Bits(r15));
+        Assert.True(System.Math.Abs(r0 - sumPos) <= 1e-12 * sumPos, $"鉄道の目標 {r0}・正の潜在量の和 {sumPos}");
+        Assert.True(Transport.Target(w, w.Coef) > 2.0 * r15, "対照：船の目標は負担 15 で鉄道の目標より大きい");
+    }
+
+    /// <summary>(1881) 反証役の中：月の歩（Transport.Step）の線路の買いは、植民地の船の負担を 0 と 15 にしてもビットで同じ（線路の財と機関車と貯蓄で縛らない盤面）。
+    /// 盤面：単独の仏（1 四半期回した後）・機関車は自国と世界で発見済み・線路 0・全ての州に線路の財と機関車の在庫 1e12（値段 1）・投資家の貯蓄 1e15・船の容量 1e18（船は買わない）・燃料 0。</summary>
+    [Fact]
+    public void G_線路の買いは船の負担で変わらない()
+    {
+        static double Laid(double burden)
+        {
+            var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+            sim.StepQuarter();
+            var w = sim.Nations[0].World; var c = w.Coef;
+            foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
+            c.ShipFuelRate = 0; w.ShipCapacity = 1e18;
+            w.Discovered[Discovery.LocomotiveRow] = true;
+            Assert.NotNull(w.WorldDiscovered);
+            w.WorldDiscovered![Discovery.LocomotiveRow] = true;
+            Assert.True(Transport.RailBuyGate(w), "前提：鉄道の買いの門が閉じている");
+            foreach (var r in w.Regions)
+            {
+                r.RailTrack = 0;
+                foreach (int gi in new[] { c.RailGoodId, c.LocoGoodId }) if (gi < r.Markets.Length) { r.Markets[gi].Stock = 1e12; r.Markets[gi].Price = 1.0; }
+                if (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count) r.Pops[r.InvestorPopIndex].SetSavings(1e15);
+            }
+            Assert.True(Transport.RailTarget(w) > 0, "前提：鉄道の目標が 0");
+            w.ColonialShipBurden = burden;
+            Transport.Step(w, c);
+            double s = 0; foreach (var r in w.Regions) s += r.RailTrack;
+            return s;
+        }
+        double l0 = Laid(0.0), l15 = Laid(15.0);
+        Assert.True(l0 > 0, "対照：線路を敷いていない");
+        Assert.Equal(Bits(l0), Bits(l15));
+    }
 }

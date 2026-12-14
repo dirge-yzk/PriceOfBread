@@ -531,7 +531,7 @@ public class TransportInstrumentTests
             Near(sr, Col(nh, nrow, "railGoodStockEnd")); Near(sl, Col(nh, nrow, "locoStockEnd"));
             Assert.True(sr + sl > 0, "対照：仏の線路の財と機関車の在庫が 0");
             Assert.All(nr, r => { Assert.True(Col(nh, r, "railGoodProducedQtyPerYear") >= 0); Assert.True(Col(nh, r, "locoImportQtyPerYear") >= 0); });
-            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount" }, nh[^11..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
+            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount", "throttleInlandMeanShare", "throttlePortMeanShare" }, nh[^13..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
         }
         finally { restore(); }
     }

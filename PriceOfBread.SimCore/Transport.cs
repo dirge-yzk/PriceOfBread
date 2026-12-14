@@ -9,7 +9,7 @@ public static class Transport
         w.ShipCapacity = ShipAfterDecay(w.ShipCapacity, c);   // (1725) 減耗の後の容量＝開幕の解きと同じ純関数
         double target = Target(w, c);
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
-        BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], target * railGate, rail: true, rm);
+        BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], RailTarget(w) * railGate, rail: true, rm);   // (1881) 鉄道は (1＋船の負担) を掛けない目標（負担は清算の海運だけを割る）
         double shipBefore = w.ShipCapacity;
         var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, rail: false);
         if (shipAdd > 0)
@@ -22,9 +22,13 @@ public static class Transport
 
     /// <summary>(1881) c260tt 商船と鉄道の目標＝州の取引の潜在量の和（前の清算の LastTradePotential・容量で切る前の量）×(1＋植民地の船の負担)。
     /// 清算は交易の海運を ShipCapacity÷(1＋負担) と読む（BilateralMarket の shipCapNat）＝その割り算を戻した量が、運びたい量を運べる船腹。
-    /// 潜在量が 0 の国は 0（買わず減耗だけ）。係数なし（潜在量と容量は同じ単位＝律速率は容量÷潜在量）。</summary>
+    /// 潜在量が 0 の国は 0（買わず減耗だけ）。係数なし（潜在量と容量は同じ単位＝律速率は容量÷潜在量）。船だけが読む（鉄道は RailTarget）。</summary>
     internal static double Target(World w, Coefficients c)
-        => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden);
+        => RailTarget(w) * (1.0 + w.ColonialShipBurden);
+
+    /// <summary>(1881) c260tt 鉄道の目標＝州の取引の潜在量の和（正の物）。清算の陸の容量は植民地の船の負担で割られない＝(1＋負担) を掛けない。
+    /// 月の歩の線路の買い（Step）と清算の φ の need（BilateralMarket の railTgtN）が読む。</summary>
+    internal static double RailTarget(World w) => ShareBasis(w).TotalPot;
 
     internal static double RailTrackSum(World w)
     {

@@ -26,7 +26,7 @@ public class RailByRegionTests
         int k = 0;
         foreach (var r in w.Regions)
         {
-            r.LastTradePotential = ++k;   // 取り分は潜在量の比（州ごとに違う）
+            r.LastTradePotential = 1e4 * ++k;   // 取り分は潜在量の比（州ごとに違う）・(1881) c260tt 盤面の前提：目標＝潜在量の和なので桁を上げる（和 1 桁の目標では在庫 1e6 の減りの桁落ちが 1e-9 の許しを超える）
             if (r.InvestorPopIndex < 0) continue;
             regs.Add(r);
             foreach (int g in new[] { coef.RailGoodId, coef.LocoGoodId }) { r.Markets[g].Price = 1.0; r.Markets[g].Stock = 1e6; }
@@ -124,7 +124,7 @@ public class RailByRegionTests
         var coef = new Coefficients();
         var (w, regs) = LayBoard(coef);
         coef = w.Coef;
-        double target = w.Regions.Sum(r => Math.Max(0, r.LastTradePotential)) * (1.0 + w.ColonialShipBurden);   // (1881) c260tt 目標＝潜在量の和×(1＋船の負担)（試験が州を回して足す）
+        double target = w.Regions.Sum(r => Math.Max(0, r.LastTradePotential));   // (1881) c260tt 鉄道の目標＝潜在量の和（船の負担は掛けない・試験が州を回して足す）
         foreach (var r in w.Regions) r.RailTrack = 1e9;   // 全ての州で need を大きく超える
         Assert.True(1e9 > 100 * target, $"前提：線路が目標の 100 倍を超える（目標 {target}）");
         Transport.Step(w, coef);

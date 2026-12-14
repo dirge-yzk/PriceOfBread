@@ -17,7 +17,7 @@ public class OpeningTransportTests
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
         foreach (var n in sim.Nations) n.World.Coef.OpeningTransportSolved = flag;
-        sim.WarmupEconomy(1);
+        sim.WarmupEconomy(3);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝助走 3 四半期で解く（本番の助走は 20 四半期）
         return sim;
     }
 

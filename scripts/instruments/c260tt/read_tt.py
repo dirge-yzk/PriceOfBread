@@ -61,7 +61,10 @@ def read_dir(d):
             if k not in best or sh > best[k][0]: best[k] = (sh, p / sh, cap, pc)
         for k, (sh, tot, cap, pc) in best.items(): pot[k] = (tot, sh, cap, pc)
         rail = defaultdict(float)
-        for r in rows(d, 'trrail', s): rail[int(r['year'])] += fl(r['railTrackEnd']) or 0.0
+        ustr = defaultdict(float)
+        for r in rows(d, 'trrail', s):
+            rail[int(r['year'])] += fl(r['railTrackEnd']) or 0.0
+            if r['nation'] == 'アメリカ': ustr[int(r['year'])] += fl(r['railTrackEnd']) or 0.0
         gdp = {}
         for r in rows(d, 'nation', s):
             y = int(r['year']); q = int(r['quarter'])
@@ -76,7 +79,7 @@ def read_dir(d):
             v = fl(r.get('seatPayRate')); n = r['nation']
             if v is not None and v > 0 and n in pay and pay[n] > 0 and (v / pay[n] >= 2 or v / pay[n] <= 0.5): spikes += 1
             if v is not None: pay[n] = v
-        R[s] = dict(tn=tn, pot=pot, yq=yq, thr=thr, gate=gate, rail=rail, gdp=gdp, cross=cross, spikes=spikes)
+        R[s] = dict(ustr=ustr, tn=tn, pot=pot, yq=yq, thr=thr, gate=gate, rail=rail, gdp=gdp, cross=cross, spikes=spikes)
     return R
 
 
@@ -176,7 +179,38 @@ def report(name, D, other=None):
             if yy == y: a += fl(r['freightPaidLandPartGoldPerYear']) or 0.0; b += fl(r['freightPaidGoldPerYear']) or 0.0
         print(f' {y} {g(a / b if b > 0 else None)}', end='')
     print()
-    cols = ['inlandPotentialShare', 'targetMonthMinMaxShare', 'throttleMeanShare', 'portGateOpenCount']
+    print('[12] 史実の桁の線（記録・種の中央）：英の海運の容量 1850÷1800', end='')
+    xs = []
+    for s in SEEDS:
+        a = D[s]['tn'].get((1850, 'イギリス')); b = D[s]['tn'].get((1800, 'イギリス'))
+        if a and b:
+            va, vb = fl(a.get('shipCapacityEnd')), fl(b.get('shipCapacityEnd'))
+            xs.append(va / vb if va is not None and vb else None)
+    print(f' {g(med(xs))}（線 0.19〜19）', end='')
+    for y in (1850, 1900):
+        xs = []
+        for s in SEEDS:
+            tot = sum(fl(r.get('shipCapacityEnd')) or 0.0 for (yy, n), r in D[s]['tn'].items() if yy == y)
+            a = D[s]['tn'].get((y, 'イギリス'))
+            xs.append((fl(a.get('shipCapacityEnd')) or 0.0) / tot if a and tot > 0 else None)
+        print(f'・英の世界の海運の取り分 {y} {g(med(xs))}', end='')
+    tr = []
+    for s in SEEDS:
+        a = D[s]['ustr'].get(1913); b = D[s]['rail'].get(1913, 0.0)
+        tr.append(a / b if a is not None and b > 0 else None)
+    print(f'・米の世界の線路の取り分 1913 {g(med(tr))}（線 0.037〜1）')
+    print('[13] 運賃の受け取り÷支払い（freightReceived÷freightPaid・種の中央）：', end='')
+    for n in ('イギリス', 'プロイセン', 'ロシア'):
+        for y in (1850, 1900):
+            xs = []
+            for s in SEEDS:
+                r = D[s]['tn'].get((y, n))
+                if r:
+                    a, b = fl(r.get('freightReceivedGoldPerYear')), fl(r.get('freightPaidGoldPerYear'))
+                    xs.append(a / b if a is not None and b else None)
+            print(f' {n}{y} {g(med(xs))}', end='')
+    print()
+    cols = ['inlandPotentialShare', 'targetMonthMinMaxShare', 'throttleMeanShare', 'portGateOpenCount', 'throttleInlandMeanShare', 'throttlePortMeanShare']
     has = any(c in r for s in SEEDS for r in list(D[s]['tn'].values())[:1] for c in cols)
     if has:
         print('[11] 腕の足した列の中央（国×種）：', end='')
