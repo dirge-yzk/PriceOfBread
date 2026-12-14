@@ -1,0 +1,161 @@
+(1869) c257su 事前登録（実装の前の単独のコミット・腕も成績表もまだ回していない）
+波257・挙動の線・旗なし・新しい係数と状態と閾値なし・3 回の規則：c254su・c255su は腕の前に外れた＝数えていない〈推〉。この線が腕の後で外れたら 1 回目。
+枝 c257su（origin/main e2da7ad99 から・origin/c255su fae22b14e を merge した b9aefe3e2 の上）・worktree D:/PoB_work/wt_c257su・作業フォルダ D:/PoB_work/c257su_work・隔離ビルド D:/PoB_work/c257su_art
+出発：00一覧〈次の波（波257〜）〉3 行目の⓪（su の 3 回目の載せ直し）・ORDER 上書き 21 (b) ④・台帳 A079 の〈追い〉（〈AI の推奨・確認待ち〉を作者「全て推奨で」で推奨を採った）。
+材料：measurements/m1864_20261214/held_su.txt・measurements/m1861_20261214_prereg_su.txt（土台＝段 5 の G1〜G6・段 10 はそのまま効く。下で変える所だけ書く）・measurements/m1868_20261214/readM/read_si.txt・readS11/read_si.txt・実装ログ (1868)（si の v2 の中 1・教訓 ①）。
+順の注：門の試験（SuffrageScopePrefTests）は実装を書いた木で 1 回回した（24 本緑）。腕も成績表も回していない＝結果の後の変更ではない。この事前登録のコミットに実装は入れない（実装は次のコミット）。
+
+== 0. 前の形との違い（(ii)）==
+1 回目（c254su）：損の声＝Size×FranchiseVoice×算入（本国格にも算入を掛けた写し）。腕の前に外した。
+2 回目（c255su）：損＝InterestGroups.SeatVoice に段を渡す 1 本の定義。脅しと得は POP ごとの Σ Size×闘争度×Δ算入。腕の前に外した（held_su：効く側の Politics.RegionAvgSuffrageInclusion が植民地格でも移民の法だけを読む食い違い・NG の線が線の効きで発火しない）。
+3 回目（この線）：(1868) si で効く側が州の兵でない POP の人口加重の算入の平均（植民地格は植民地参政権を読む）になった上へ載せる。
+  脅しと得の Δ算入を POP ごとの差から、効く側と同じ州の口（段を渡す RegionAvgSuffrageInclusion）の差×州の兵でない人口へ替える。損は 2 回目のまま。
+根の特定：2 回目の食い違いの根は効く側の定義（si で直った）。この線は好みの側を同じ定義に揃えるだけ。
+
+== 1. 形（置き換える旧の規則と新しい規則）==
+- Politics.cs：段を渡す口 internal static (double Avg, double Size) RegionAvgSuffrageInclusion(Region r, ColonialSuffrageLaw colonial, MigrantNativeSuffrageLaw migrant) を足す。
+    中身は (1865) の式そのもの（兵でない POP の Σ SuffrageInclusion(r,p,段)×Size ÷ Σ Size・人がいなければ 1.0）＋平均を取った人口 Size を返す。
+    今の口 RegionAvgSuffrageInclusion(w, r) ＝ RegionAvgSuffrageInclusion(r, w.ColonialSuffrage, w.MigrantNativeSuffrage).Avg（足す順は同じ＝InterestGroups.SuffrageInclusion(w,r,p) は SuffrageInclusion(r,p,w.Col,w.Mig) を呼ぶ口）＝同じビット（門 G9・既存の SuffrageInclusionAlignTests G2 のビットの番人）。
+    兵の除き方は 1 本のまま（PolicyPreferences に写しを置かない）。計画の字 (w, r, colonial, migrant) から w を落とした（読まない引数を作らない）。
+- PolicyPreferences.ScopeCell.Compute（置き換える旧の規則＝POP ごとの mil[k] += Size×闘争度×Δ算入・pop[k] += Size×Δ算入）：
+    州ごとに regMil＝Politics.AvgRegionMilitancy(r)（分離の圧が読む州の大衆の人口加重の闘争度そのもの）。
+    植民地格の州：(a0,sz)＝口(r, なし, 移民の今の段)・a1＝口(r, 自国民,…).Avg・a2＝口(r, 全面,…).Avg・d0＝(a1−a0)×sz・d1＝(a2−a1)×sz。mil[0]+=regMil×d0・pop[0]+=d0・mil[1]+=regMil×d1・pop[1]+=d1。
+    本国格の州：(b0,sz)＝口(r, 植民地の今の段, なし)・d0＝(口(r,…,あり).Avg−b0)×sz。mil[2]+=regMil×d0・pop[2]+=d0。
+    Threat[k]＝SuffrageConcession×mil[k]÷総人口（全ての POP・今のまま）・Gain[k]＝pop[k]÷総人口・Loss は 2 回目のまま（POP ごとの SeatVoice の差）。
+- 闘争度の重みの選び〈線が選んで名乗る〉：州の大衆の人口加重の闘争度（Politics.AvgRegionMilitancy・閉じた層と兵を除く）。
+    理由：分離の圧（Politics.SecessionParts）は AvgRegionMilitancy×(1−州の算入) を掛ける＝脅し（算入で緩む圧）の向きと大きさがこの読み手と同じ定義になる。
+    少数派の闘争の値（p.MilNation＝MinorityMilitancy×(1−中核度)×(1−州の算入)）を読む形は採らない：その値は算入で緩む量そのもの（目標の項）で、Δを取るには式の写しが要る（写しを置かない）。
+- SelfPlay.ScopeLaw・InterestGroups（SeatVoice・SuffrageInclusion の段を渡す口）・Pref の case は c255su のまま（このコミットで触れない）。AI とプレイヤーは同じ NetSupport を通る。
+- 新しい係数・状態・閾値・旗・クールダウンなし。
+- 式の端と単位（(iii)）：州に兵でない人がいなければ口は 1.0 を両方の段で返す＝Δ 0（0×0）。Δ≥0（算入は段について単調）＝Threat・Gain≥0。
+    Threat の単位は〈闘争度×人の割合〉（0〜1×係数）・Gain は人の割合（0〜1）・Loss は声の比。分母 0（総人口 0）なら 0。非有限：Size・中核度（口が 0〜1 の外を 1 に直す）・闘争度が有限なら出ない。
+
+== 2. 下げる側の好み（held_su の〈下げない片方向の錠〉）==
+示せない。理由：
+- 下げる向きの好みは ParliamentNet で −Pref（後退は 1 段下の段から読む）。植民地参政権は −(−Loss＋Threat)＝Loss−Threat：損が脅しを上回る盤面で正（基線の生 F2：植民地 0→1 で脅し＞損の行 M 8,103・S11 10,378＝残りの行は下げる側が正）＝両方向。
+- 移民原住民参政権は Loss＝0 ちょうど（エンジンの議席の声 SeatVoice は本国格の州で算入を読まない）・Threat≥0・Gain≥0＝下げる側の好みは全陣営で ≤0（等号は加わる人がいない時）。
+- 0 にしない手は (a) 本国格の議席の声に算入を掛ける（SeatVoice の本国格の式＝計画の〈入れない物〉）か (b) 新しい損の量を足す（新しい状態・二重計上＝禁止）だけ。この線の範囲では晴らせない。
+- 移民の法を下げる書き手は、好みの外（蜂起・危機・その他の書き手＝lawstep の書き手 2・3・6）だけ。腕の A_lawstep の移民の下げ（書き手ごと）を記録の先頭に書く。
+- 史実の読み：制限選挙以上の国の本国の少数派（アイルランド人・プロイセンのポーランド人ほか）は多くの国で票を持った＝移民の法が上がり続けること自体は〈確証なし〉だが桁の向きは史実と矛盾しない。申し送り：本国格の議席の声に算入を読ませる線（SeatVoice の本国格の式）を次の挙動の線の候補へ。
+
+== 3. 周辺の点検（思想⑨）==
+- 分離の圧は算入を 2 か所で読む：(1) 闘争度（AvgRegionMilitancy）の中に少数派の闘争の項 MinorityMilitancy×(1−中核度)×(1−州の算入)（Politics.cs:161）・(2) 圧に (1−州の算入) を掛ける（Politics.cs:829 付近 suffF）。
+  ＝算入が上がると圧は (1−算入) の 2 乗の向きで下がる（二重計上の疑い）。この線では直さない（Politics.cs の持ち物は段を渡す口だけ）＝別の線へ送る（申し送り）。
+- この線の脅しは (2) の 1 か所の定義（regMil×Δ算入）だけを数え、(1) の闘争度の下がりを先読みしない＝好みの側で二重に数えない。
+
+== 4. 予言（基線の生で数え直した・紙の台本 scripts/instruments/c257su/read_su.py・出力 measurements/m1869_20261214_paper_M.txt・_paper_S11.txt）==
+合流の呼び方（読み手の末の c256si/read_si.py を替える）：
+  M：python -I -X utf8 scripts/instruments/c257su/read_su.py D:/PoB_work/keep_1868/base_ins <M の ins> 1 10
+  S11：python -I -X utf8 scripts/instruments/c257su/read_su.py E:/PoB_work/keep_1868/a11 <S11 の ins> 11 10
+  （c255su/read_su.py の行をそのまま出し、S_・V2_・R_・V_・W_ の行と NG の行を足す。読む表 monlaw・lawstep・secession・sf・lawdir・dcont・wars は measurements/m1849_s11_tables.txt にある＝grep で確かめた〔monlaw_s・lawstep_s・secession_s・sf_s・lawdir_s・dcont_s・wars_s の 7 つとも載る〕）
+基線の値                                              M（種 1〜10）       S11（種 11〜20）
+  2 法の段ごとの国×四半期（monlaw）なし×なし         408,407             408,037（他の段 0）
+  2 法の lawstep（J_b）                                  0                   0
+  F2 植民地 0→1 で脅し＞損（表の近似）                8,103               10,378
+  F2 上げうる国×種（制限選挙以上で植民地を持つ）       97                  102
+  F2 上げうる国×種（制限選挙以上で本国格に非中核）     351                 363
+  F2 移民の上げうる最初の四半期の中央値                139（1817 年）      115（1811 年）
+  V2 1850 年の制限選挙以上の国（種あたり）              47.5                48.3
+  V2 1900 年の制限選挙以上の国（種あたり）              52.1                53.0
+  V2 移民の法≥1 の国 1850・1900（史実の目安 8・18）    0・0                0・0
+  植民地格の分離の出来事（K_secession_go_Colonial）     28（2.8/種）        49（4.9/種）
+  届く母集合の国×四半期（制限選挙以上で植民地格の州）  18,536              21,859
+  届く母集合の植民地の行・(1−算入) の平均・分離        249,726・1.0・6     271,084・1.0・6
+  制限選挙以上の国の非中核の闘争度（州の行・本国格／植民地格）  0.155／0.222  0.158／0.228
+  制限選挙以上の国の少数派の闘争の項の平均（dcont milNation）  0.0509      0.0504
+  G1 2 法以外の lawstep・G4 危機（書き手 3）・蜂起（書き手 2）  12,726・29・61   13,066・48・59
+  戦争の行（wars_s・記録だけ）                          3,773               4,214
+腕の予言（向きと桁・門にしない）：
+  - 移民原住民参政権：制限選挙以上で本国格に非中核がいる国はほぼ全て上がる（2 回目と同じ・損 0 の帰結）＝上がる国×種 M 200〜351・S11 200〜363。最初の四半期の中央値 1811〜1820 年の桁。
+    1850 年に移民の法≥1 の国 種あたり 25〜47（史実の目安 8 の 3〜6 倍）・1900 年 30〜52（目安 18 の 1.7〜2.9 倍）＝桁（10 倍）の内の予言。下げは好みでは 0（段 2）・書き手 2・3・6 の分だけ。
+  - 植民地参政権：上がる国×種 M 1〜97・S11 1〜102（上界は F2）。脅しは州の平均の積で、F2 の表の近似（州の行の popK×militancyMean×coreShareMean）と同じ形になった＝F2 の比の予言は 2 回目より当たる向き。
+  - 植民地格の分離の出来事：植民地参政権を上げた国の植民地で減る（(1−算入) が 1→1−中核度の平均）。届く母集合の分離 6・6 は小さい＝全体（28・49）は届かない国（参政権なし）の植民地が決める＝全体は軌道の揺れの内の予言。
+  - 本国格の (1−算入)（C_sec_home_mean_1minusIncl 0.251・0.257）は移民を上げた国で 0＝下がる（0.03〜0.18）。少数派の闘争の項（V_census_milNation_mean 0.051）は下がる向き（0.00〜0.04）。
+  - 近代エリートの危機と蜂起：弱い予言として減る向き（少数派の闘争の項が下がるため）。
+  - 2 法の段ごとの国×四半期：なし×なし が減り、なし×あり が最も多くなる。
+
+== 5. NG の判定の線（作者 2026-10-14 の〈確証なし〉と〈バランス破壊〉の両方・結果の前に固定）==
+確証なし：成り立つ（形は AI が置いた形）。
+バランス破壊（効きが届く母集合＝制限選挙以上で植民地格の州を持つ国×四半期の植民地格の行で数える・M と S11 の両方で成り立つ時だけ）：
+  (N1') 届く母集合の植民地の行の (1−算入) の平均（R_reach_mean_1minusIncl）＜0.10（基線 1.0・1.0）
+  (N2') 届く母集合の植民地の分離の出来事（R_reach_secession_go）≦基線の 1/3（M 6→2 以下・S11 6→2 以下）
+  両方そろえば NG（〈働いた〉の段の結果に関わらず採らない）。片方だけ・片方の腕だけなら記録。ヌル腕は読まない。
+紙の台本で当てた（出力 measurements/m1869_20261214_paper_M.txt・_S11.txt の末の 2 行）：
+  最悪の盤面（届く母集合の植民地の行を全て全面＝(1−算入) 0・分離 0）：N1'＝真・N2'＝真＝発火する（M・S11 とも）。
+  何もしない実装（基線を腕に）：N1'＝偽・N2'＝偽＝発火しない（M・S11 とも）。
+  ＝2 回目の〈何もしない実装・間違った実装でも必ず通る〉型（全体の行に参政権なしの国が混ざって届かない）を晴らした。
+史実の桁の線（記録・桁で比べる）：
+  植民地格の分離の出来事の種あたりの件数 帯 2.5〜250（基線 2.8・4.9＝帯の内）。
+  1850 年・1900 年に移民の法≥1 の国の数と史実の目安（8・18〈AI の置いた目安・確証なし〉）の比 帯 0.1〜10。
+  基線の 2.8/種は帯の下端に近い＝腕で 2.5 を割る見込みがある〈それでも回す理由〉：帯は記録（止める線でない）・届く母集合の分離は全体の 2 割（6/28）で、割るなら軌道の揺れ。
+
+== 6. 〈狙いどおり働いたか〉の段（結果の前）==
+(a) 単体の機構の試験 G1〜G9 が緑で、突然変異が段 8 の表のとおり赤。
+(b) 植民地参政権の lawstep が M と S11 の両方で 0 より大きい（J_b_col_lawstep）。外れたら〈働かなかった〉と名乗り採らない。移民原住民参政権は記録（2 法とも 0 なら〈働かなかった〉）。
+(c) 記録：脅しと得の定義が効く側と揃ったこと（G7・G8）・移民の下げの書き手（段 2）。
+
+== 7. 止める線（この回の形を結果の前に写す）==
+破綻（クラッシュ・非有限・保存則・savetest・進行不能）・1e10 倍の発散・推定の計算量 ＞248.5 秒・機構のテストの赤（走査の番人を含む）。
+空洞化〈線が原因〉と 1 四半期 100 倍は〈記録の先頭に書いて採る〉（世界の数で〈外れたら採らない〉の門を置かない）。
+空洞化の判定の基準：an_h2.py -v4・既定 -ex rule（植民地格・緯度の絶対値 55 度以上・開幕人口 20 千人未満＝7 州）・ピークの 1/10 未満・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉・主要国の州は例外にしない。
+1 四半期 100 倍：政府の人口が 1 四半期で 1/10 未満か 10 倍以上（建国の直後＝系列の最初の行から 4 四半期以内はヌル腕 E:/PoB_work/keep_1711/n1 の件数と並べる）。
+名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。NG・国力・史実度・戦争の行は記録。
+
+== 8. 門（PriceOfBread.Tests/SuffrageScopePrefTests.cs）と書き換えの名乗り ==
+- G1・G2・G4・G5・G6・端：2 回目のまま（Assert も盤面も変えない）。
+- G3 (b) の手の算術を書き換える（㉜ の改め・旧の規則〈POP ごとの Σ Size×Δ算入〉を固定していた番人）：
+    前 added＝全ての POP の Σ Size×(1−中核度)・後 added＝兵でない POP の Σ Size×(1−中核度)（分母の総人口は全ての POP のまま・1e-9 のまま）。
+    旧の番人が守っていた性質〈加わる人の割合が大衆の好み・trad と modern は闘争度 0 で 0〉は残した。消した性質なし（兵の人は効く側の算入に入らない＝新しい規則の定義）。
+- 新しい G7：植民地格の州 1 つと本国格の非中核の州 1 つ（POP ごとに中核度 0.15・0.55・0.9 と闘争度を違え、各州で 2 番目に大きい POP を兵にする・制限選挙）で、
+    試験の中で組んだ州の算入の平均（兵でない POP の人口加重・POP ごとの算入は InterestGroups.SuffrageInclusion）と州の大衆の闘争度（閉じた層と兵を除く）から
+    Threat[k]＝係数×Σ闘争度×Δ平均×兵でない人口÷総人口・Gain[k]＝ΣΔ平均×兵でない人口÷総人口 を 3 段とも相対 1e-12 で一致。前提：3 段とも正・植民地の州 1・兵の POP≥2。
+    対照：POP ごとの旧の脅しとの差が相対 1e-6 を超える盤面（旧の形でも通る門にしない）。
+- 新しい G8：同じ盤面で植民地参政権 なし→自国民。効く側 Politics.SecessionParts（stance 1・関税の利害 0）の圧の下がりの割合 (p0−p1)/p0 と、
+    脅しが見込む算入の増え Threat×総人口÷(係数×州の闘争度×兵でない人口) を 1e-9 で一致・両方正（同じ符号）。前提：p0＞0・分離の係数と譲歩の係数＞0。
+- 新しい G9：同じ盤面で植民地 3 段×移民 2 段の 6 通りの全ての州で、旧の RegionAvgSuffrageInclusion(w,r) の式（試験に写した物）と、今の口 RegionAvgSuffrageInclusion(w,r)・段を渡す口に国の今の段を渡した .Avg のビットが一致。対照：比べた州＞30・算入の正の植民地の州＞0。
+期待値の出所：G7 は試験の中の州の平均（エンジンの口を呼ばない）・G8 は分離の圧の式（エンジンの効く側）・G9 は (1865) の式の写し。
+
+== 9. 突然変異（㉚・使い捨ての木・名指しの --filter・差分と出力を measurements/m1869_20261214_mutations/ にコミット・台本 scripts/instruments/c257su/mutate.py）==
+予言（赤＝落ちる・G4c＝植民地・G4m＝移民）：
+| 突然変異 | G1 | G2 | G3 | G4c | G4m | G5 | G6 | G7 | G8 | G9 | 端 |
+| μ1 植民地の case を goto case Suffrage | 赤 | 赤 | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+| μ2 損の項を消す | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+| μ3 移民の固定 ±1 | 緑 | 緑 | 赤 | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+| μ4 AI の 2 法の行を外す | 緑 | 緑 | 緑 | 赤 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ5 ScopeCell の声を 1 回目の写しへ | 緑 | 緑 | 赤 | 緑 | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ6 公開の SeatVoice が植民地〈全面〉を渡す | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 | 赤 | 緑 | 緑 | 緑 | 緑 |
+| μ0 旧の規則（μ1＋μ3 の型＋μ4） | 赤 | 赤 | 赤 | 赤 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+| μ7 脅しを POP ごとの旧の式へ戻す | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 | 赤 | 緑 | 緑 |
+| μ8 段を渡す口へ国の今の段を渡す | 赤 | 赤 | 赤 | 赤 | 赤 | 赤 | 緑 | 赤 | 赤 | 緑 | 緑 |
+| μ9 段を渡す口が兵を除かない（Politics.cs） | 緑 | 緑 | 赤か緑 | 緑 | 緑 | 緑 | 緑 | 赤 | 赤 | 赤 | 緑 |
+μ9 の G3 は仏の盤面に兵の POP がいるかで決まる（赤か緑）。μ0 は旗なしの線の〈何もしない実装〉。G5〜G9 は μ0 で緑＝口と定義を見張る門で、好みの規則は G1〜G4・端が見張る。
+
+== 10. 計算量 ==
+.cost の項は足さない（CostLedger の行なし）。線の項（Profile の寿命で 1 回の全 POP の走査〔損〕と州ごとの集約〔口 3 回か 2 回＋闘争度 1 回＝州の POP の走査 3〜4 回〕）の上限 0.5 秒（推定の量・1 種あたり）。
+それとは別に、軌道が動いた時の全体の揺れ 約 +2 秒（(1868) の教訓 ①）。合わせて推定 ≦ 基線 231.8＋2.5＝234.3 秒（M）・233.8＋2.5＝236.3 秒（S11）の予言。上限 248.5 秒の内。
+
+== 11. 走査の番人の点検（㉘）と変わる件数の予言（㉑）・旧の規則の番人の grep（㉜）==
+- 工業化度の読み手の許可表：PolicyPreferences.cs・Politics.cs の Industrialization 0 件＝変えない。
+- `new MoneyStock(`：この線の SimCore の差分 0 件。
+- route_anchors.tsv の鍵の行：Politics.cs の行は 1 つ（:58 革命の没収・この線の行でない）・PolicyPreferences 0＝鍵の行に書き足さない。
+- WriterRatchetTests・RetiredNameRosterTests：PolicyPreferences・RegionAvgSuffrageInclusion の名を持つ表 0 件＝変わる件数 0。
+- 旧の規則を固定する試験の grep（ScopeCell・ScopeTerms・RegionAvgSuffrageInclusion・PolicyAxis.ColonialSuffrage・MigrantNativeSuffrage）：
+  SuffrageScopePrefTests（G3 (b) を書き換え）・SuffrageInclusionAlignTests（今の口のビット＝赤の予言 0）・CaInstruments1206Tests（:164 今の口を読む計器の写し＝赤の予言 0）。
+  実装の木で SuffrageInclusionAlignTests・CaInstruments1206Tests を回した（13 本緑）。他の赤の予言 0 件。
+- 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：PolicyPreferences.cs・InterestGroups.cs の行 0。Politics.cs の行は 8（条約港・:1036 付近の ForeignPortShare）と 27（ExternalPressure）＝段を渡す口の外＝触れない。
+  SelfPlay.cs の名簿 5（満足度の残り・:1171 付近）と 68（_importEma＝大枠 5 の貿易）は別の機構＝触れない（ScopeLaw だけがこの線の持ち物）。
+
+== 12. 腕 Z に渡す宣言 ==
+挙動の線（旗なし）＝腕 Z の対象外（腕 Z は lp を合わせた木の段 1）。宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta なし）。
+--tests-delta の参考：試験の数は c255su の 4018 系から G7・G8・G9 の 3 本増える（合流の ident.cfg の TESTS_NONFULL 4015 に対し、合わせた木で +7＝c255su の +4〔G5・G6 ほか〕と +3 の見込み・合流が --list-tests で数える）。
+
+== 13. 必ず書く項 ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝前半で門の試験を緑にし、突然変異の表を埋めて渡す。後半のフルスイートで出た赤は ㉜ の改めで直してから合流へ。
+(ii) 前の形との違い：段 0。
+(iii) 式の端と単位：段 1 の末。
+(iv) 基線の生で狙いの量が届く上界：植民地の上げうる国×種 97（M）・102（S11）・届く母集合の国×四半期 18,536・21,859。
+     効きが無くても門が赤になるか：門は単体の試験＝μ0（何もしない実装）で G1〜G4・端が赤。NG の線は何もしない実装で発火しない（段 5）。基線と N1 の組は門に当てない（記録なし）。
+確証の区分：形は AI の置いた形＝〈確証なし〉。作者の言葉は台帳 A079 の「機能させられない？」まで。
+入れない物：0 の 97（LawGap の削除）・FranchiseVoice の高速化・政治資本の回復の式（Politics.cs:252）・SeatVoice の本国格の式・分離の圧の他の項（段 3 の二重の読みを含む）・LastPairFlow（lp）・App・Display・Runner・EventRecord.cs。
+重なり（㉞）：c257lp（MultiNationSim.cs・BilateralMarket.cs・LastPairFlowTests.cs）・c257wg4（ClearingWedgeNonNegativeTests.cs）とファイルの重なり 0。
+  この線が触る行：Politics.cs の RegionAvgSuffrageInclusion（:990〜996）・PolicyPreferences.cs の ScopeTerms の注と ScopeCell.Compute（:60〜:118）・SuffrageScopePrefTests.cs（G3 (b) の 1 行・G7〜G9 と補助）・scripts/instruments/c257su/・measurements/m1869_*。
