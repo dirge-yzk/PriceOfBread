@@ -42,7 +42,7 @@ public static class EconomyStep
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
         // PopNorm〔履歴 EconomyStep.cs#7〕
         public double[] F2Mn = [];   // (1734) c218so 籠の財ごとの州の市場の必要の和（頭で書き直す・2 回目の届かない残りを籠の財へ配る重み＝作業欄・セーブに載らない）
-        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2Tau = [], F2Rho = []; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1909) POP ごとの届かない見込みの分を記せる割合 F2Tau・2 回目の順の財ごとの在庫から届く見込みの割合 F2Rho）＝セーブに載らない・月ごとに頭で書き直す
+        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2Tau = [], F2Rho = [], F2D = []; public double F2DSum; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1909) POP ごとの届かない見込みの分を記せる割合 F2Tau・2 回目の順の財ごとの在庫から届く見込みの割合 F2Rho・POP ごとの今の財の記した需要のうち届く見込みの分 F2D とその和 F2DSum）＝セーブに載らない・月ごとに頭で書き直す
     }
     // 〔履歴 EconomyStep.cs#10〕（主食の交差弾力の冪は計器の列と共に消した・節は残す）
     /// <summary>
@@ -1570,7 +1570,7 @@ public static class EconomyStep
                 {
                     var p = region.Pops[fdI];
                     if (skipZeroPop && p.Size == 0.0) continue;   // skipZeroPop〔履歴 EconomyStep.cs#257〕
-                    double qty = p.GoodDemand * (p2 ? rationNow : ration[gi]);
+                    double qty = p2 ? StapleTake2(scratch, fdI, p.GoodDemand, available, coreDemand, rationNow) : p.GoodDemand * ration[gi];   // (1909) 2 回目は届く見込みの分を先に配る
                     if (insEnt is not null) insI++;
                     if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：この財を実際に買ったのは誰か＝階級別の量
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
@@ -2715,7 +2715,8 @@ public static class EconomyStep
             }
             if (costL is not null) costL[CostLedger.StapleLedgerPops] += np;   // 計算量の台帳：(1909) 2 回目の初めに POP の 1 周（rc と τ）
         }
-        double rh = sc.F2Rho[j], sum = 0;
+        double rh = sc.F2Rho[j], sum = 0, sumD = 0;
+        if (sc.F2D.Length < np) sc.F2D = new double[np];   // (1909) 作業欄（セーブに載らない・財ごとに各 POP を書き直す）
         for (int i = 0; i < np; i++)
         {
             var p = region.Pops[i];
@@ -2727,10 +2728,25 @@ public static class EconomyStep
             }
             p.GoodDemand = w;
             sum += w;
+            double d = Math.Min(w, sc.F2Q[i] * sc.F2W[j] * rh);   // (1909) 記した需要のうち在庫から届く見込みの分（ρ̂＝1 なら w そのもの＝和も sum とビットで同じ）
+            sc.F2D[i] = d; sumD += d;
         }
+        sc.F2DSum = sumD;
         if (Instruments.On) Instruments.F2Want2(region, j, n, sc.F2Q, sc.F2W, sc.F2R, sc.F2M, sc.F2Bp, sc.F2Order);   // (1785) 計器 f2_s の在庫 0 の州×月の記した金額（計器が自分で在庫を読み旧と新の形を数える）
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の財ごとに POP の 1 周
         return sum;
+    }
+
+    /// <summary>(1909) c267sw 2 回目の POP i の買えた量（呼び手の配り）。在庫が記した需要の和 sumW に足りない財では、記した需要 w のうち届く見込みの分 d（StapleWant2 の F2D）を先に配り
+    /// （d の和 F2DSum が在庫を超える時だけ比で）、残りの在庫を届かない見込みの分 w−d に比で配る＝届かない見込みの分を記さない縛られる層の取り分が、記した縛られない層へ移らない
+    /// （記帳だけを縛り配りの分母に縛られない層の届かない分を残すと、縛られる層が 2 度比で削られる）。在庫が足りる財と、全ての POP で d＝w の財は今の w×配り率のまま（ビットで同じ）。</summary>
+    private static double StapleTake2(Scratch sc, int i, double w, double avail, double sumW, double rationNow)
+    {
+        double sd = sc.F2DSum;
+        if (!(sumW > 1e-12) || !(sumW > avail) || !(sd < sumW)) return w * rationNow;
+        double d = sc.F2D[i];
+        if (sd >= avail) return sd > 0 ? d * (avail / sd) : 0;
+        return d + (w - d) * ((avail - sd) / (sumW - sd));
     }
 
     /// <summary>(1838) c249hl 主食の好む食の割合 λ の比べに使う予算（お金÷月）＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)。

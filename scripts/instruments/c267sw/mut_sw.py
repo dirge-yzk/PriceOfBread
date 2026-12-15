@@ -5,7 +5,7 @@ import subprocess, sys, os, glob, xml.etree.ElementTree as ET
 W = 'D:/PoB_work/c267sw_work'
 T = W + '/mut'
 ES = T + '/PriceOfBread.SimCore/EconomyStep.cs'
-FILTER = 'FullyQualifiedName~StapleBudgetBindTests'
+FILTER = 'FullyQualifiedName~StapleBudgetBindTests|FullyQualifiedName~StapleSpreadTests'   # (1909) 追記 2：B5 を見るため StapleSpreadTests を足した
 M = [
  ('none', []),
  # M0：今の形（519c72c5f の StapleWant2・empty の段差と積み U）＝何もしない実装 → 新 1・新 2 赤
@@ -20,6 +20,10 @@ M = [
  ('M4', [('rho = fw > 0 ? (q / rc) / fw : 1;', 'rho = fw > 0 ? q / (fw * rc) : 1;', 1)]),
  # M5：τ の分子から届く見込みの分を引かない → 新 2
  ('M5', [('(b > pp ? Math.Min(1.0, (b - pp) / qq) : 0)', '(b > 0 ? Math.Min(1.0, b / qq) : 0)', 1)]),
+ # M6（追記 2）：呼び手の配りを w×rationNow に戻す（記帳だけを縛る前半の形）→ 新 5
+ ('M6', [('double qty = p2 ? StapleTake2(scratch, fdI, p.GoodDemand, available, coreDemand, rationNow) : p.GoodDemand * ration[gi];', 'double qty = p.GoodDemand * (p2 ? rationNow : ration[gi]);', 1)]),
+ # M7（追記 2）：残りの在庫を届かない見込みの分へ配らない（d だけ）→ 新 5〈買えた量の和〉
+ ('M7', [('return d + (w - d) * ((avail - sd) / (sumW - sd));', 'return d;', 1)]),
 ]
 only = sys.argv[1:] or [m[0] for m in M]
 orig = open(ES, 'rb').read()

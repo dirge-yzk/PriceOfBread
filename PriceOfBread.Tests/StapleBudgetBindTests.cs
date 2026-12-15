@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1785) c234sb 食の 2 段の 2 回目の予算の縛り（2 の㊱ (f)）の機構の試験 G1〜G4。事前登録 measurements/m1785_20261211_prereg_sb.txt。
 /// 形 (b)（追記 1）：2 回目の空の棚の財（在庫 0）の欲しい量（StapleWant2）の縛りを、残りの予算から〈前の財までに記して払われなかった金額〉を引いた残り÷買い値にする（積みは在庫 0 の財で記した金額の全て・配り率 1 の財は 0）。在庫のある財は今の残りの予算で縛る（旧と同じ）。
-/// (1909) c267sw：空の棚の段差と積み U を、配り率の見込み ρ̂ と POP ごとの届かない分の縛り τ に置き換えた（事前登録 measurements/m1909_20261215_prereg_sw.txt）。G4 の (c) を書き換え、新 1・新 2（新 4 を含む）を足した。
+/// (1909) c267sw：空の棚の段差と積み U を、配り率の見込み ρ̂ と POP ごとの届かない分の縛り τ に置き換えた（事前登録 measurements/m1909_20261215_prereg_sw.txt）。G4 の (c) を書き換え、新 1・新 2（新 4 を含む）を足した。追記 2：呼び手の 2 回目の配り StapleTake2 の門 新 5 を足した。
 /// G1・G2・G4 は英国の開幕の首都の州の POP と主食 5 財の市場を借り、2 回目の作業欄（残りの必要 R・買い値・順・市場の必要の和）と POP の残りの予算 B・市場の在庫と値を試験が置いて、
 /// StapleWant2 を財の順に反射で呼ぶ（j＝0 で StapleShare2 も 1 回）。期待はエンジンの関数を呼ばず、試験の中に書いた式（上限＝min(F2Q×F2W, R)・旧の形の縛り B÷買い値）から書き下す。
 /// G3 は StapleSpreadTests の 1 か月の道（EconomyStep.Run・反射）を回し、計器 f2_s の z0*（計器が自分で在庫を読み旧と新の形を数える・エンジンの記した値は POP の GoodDemand）を読む。</summary>
@@ -325,6 +325,70 @@ public class StapleBudgetBindTests
         _out.WriteLine($"A2：LastDemand の増え分（買い値付き）{fromLast:R}・POP の記した金額の和 {fromPops:R}・増え分の量の和 {incr:R}");
         Assert.True(incr > 0 && fromPops > 0, $"対照：増え分 {incr:R}・記した金額 {fromPops:R}");
         Assert.True(Math.Abs(fromLast - fromPops) <= 1e-12 * fromPops, $"LastDemand の 2 回目の増え分の金額 {fromLast:R}≠POP の記した金額の和 {fromPops:R}");
+    }
+
+    static readonly MethodInfo Take = typeof(EconomyStep).GetMethod("StapleTake2", BindingFlags.NonPublic | BindingFlags.Static)!;
+
+    /// <summary>(1909) 新 5（門・配り・腕の前の反証役の高）：N2 の盤面 100（種 19093）の偶数の POP を縛られない層（予算 1e12）に替え、籠の財ごとに StapleWant2 を呼んだ後、
+    /// エンジンの配り StapleTake2 で POP ごとの買えた量を出す。縛られる POP（予算＜1e6）の買えた量 ≧ min(ρ'×F2Q×F2W, 今の残りの必要, 今の予算÷買い値)×(1−1e-9)（ρ' は試験の中の式）。
+    /// 財ごとに買えた量の和は min(在庫, 記した需要の和)（相対 1e-9）・在庫を超えない。記帳だけを縛り配りを w×配り率のまま残す形（突然変異 M6）は、縛られない層の届かない分が分母に残り縛られる層が 2 度削られる＝赤。
+    /// 対照：w×配り率（試験の中の式）が下限の (1−1e-6) 倍を割る縛られる行が 20 以上。</summary>
+    [Fact]
+    public void N5_縛られない層が混ざり在庫が足りない財でも縛られる層は届く見込みの分を受け取る()
+    {
+        int rows = 0, bite = 0;
+        double minRatio = double.PositiveInfinity;
+        int bdN = 0;
+        foreach (var z in ZeroBoards(100, 19093))
+        {
+            double f0 = bdN % 2 == 0 ? 0.1 : 0.05, f1 = bdN % 2 == 0 ? 0.3 : 0.5; bdN++;
+            var B = z.B.Select((v, i) => i % 2 == 0 ? 1e12 : v).ToArray();
+            double sr = z.R.Sum(); int n = z.Bp.Length;
+            var bd = z with { B = B, S = z.Bp.Select((_, j) => (j == 0 ? f0 : f1) * sr / n).ToArray() };
+            bool saved = Instruments.On; Instruments.On = false;
+            try
+            {
+                var w = Cached ??= new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+                var r = w.Region; int np = r.Pops.Count, ng = r.Markets.Length;
+                var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+                var fr = new double[np]; var fm = new double[np];
+                for (int i = 0; i < np; i++) { fr[i] = i < bd.R.Length ? bd.R[i] : 0; fm[i] = fr[i]; r.Pops[i].RemainingBudget = i < bd.B.Length ? bd.B[i] : 0; }
+                var bp = new double[ng]; var mn = new double[ng]; var order = new Good[n];
+                for (int j = 0; j < n; j++) { int id = Staples[j]; order[j] = r.Goods.First(g => g.Id == id); bp[id] = bd.Bp[j]; mn[id] = 1.0 / n; r.Markets[id].Stock = bd.S[j]; r.Markets[id].Price = bd.Px[j]; }
+                SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
+                SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
+                double[]? rho = null;
+                for (int j = 0; j < n; j++)
+                {
+                    var bnow = r.Pops.Select(p => p.RemainingBudget).ToArray(); var rnow = (double[])fr.Clone();
+                    double sum = (double)Want.Invoke(null, [r, sc, bd.Bp[j], j, n, null])!;
+                    if (j == 0) rho = NewForm(sc, bd).Rho;
+                    var q = F<double[]>(sc, "F2Q"); var ww = F<double[]>(sc, "F2W");
+                    double rr = sum > 1e-12 ? Math.Min(bd.S[j], sum) / sum : 0, gotSum = 0;
+                    var got = new double[np];
+                    for (int i = 0; i < np; i++)
+                    {
+                        double d = r.Pops[i].GoodDemand;
+                        got[i] = (double)Take.Invoke(null, [sc, i, d, bd.S[j], sum, rr])!;
+                        gotSum += got[i];
+                        if (i < bd.R.Length && i % 2 == 1 && bnow[i] > 0 && rnow[i] > 1e-9 * fm[i] && rho![j] > 0 && rho[j] < 1)
+                        {
+                            double floor = Math.Min(Math.Min(rho[j] * q[i] * ww[j], rnow[i]), bnow[i] / bd.Bp[j]);
+                            if (!(floor > 1e-12)) continue;
+                            rows++; if (d * rr < floor * (1 - 1e-6)) bite++;
+                            minRatio = Math.Min(minRatio, got[i] / floor);
+                            Assert.True(got[i] >= floor * (1 - 1e-9), $"新 5：盤面 {bdN} POP {i} 財 {j}：買えた {got[i]:R}＜届く見込みの分 {floor:R}（ρ' {rho[j]:R}）");
+                        }
+                    }
+                    double expect = Math.Min(bd.S[j], sum);
+                    Assert.True(Math.Abs(gotSum - expect) <= 1e-9 * Math.Max(expect, 1e-12) && gotSum <= bd.S[j] * (1 + 1e-12) + 1e-15, $"新 5：盤面 {bdN} 財 {j}：買えた量の和 {gotSum:R}≠min(在庫, 記した和) {expect:R}");
+                    for (int i = 0; i < np; i++) { fr[i] -= got[i]; r.Pops[i].RemainingBudget -= got[i] * bd.Bp[j]; }
+                }
+            }
+            finally { Instruments.On = saved; }
+        }
+        _out.WriteLine($"縛られる行 {rows}・w×配り率が下限を割る行 {bite}・買えた÷下限の最小 {minRatio:R}");
+        Assert.True(rows >= 50 && bite >= 20, $"対照：縛られる行 {rows}・w×配り率が下限を割る行 {bite}");
     }
 
     /// <summary>G3（門・月の道）：StapleSpreadTests の 1 か月（EconomyStep.Run・主食の作り手を外す・在庫 5 財とも 0・全ての POP の 1 人あたりの貯蓄 0.05・借りなし・計器 on）。
