@@ -1066,12 +1066,12 @@ public class DiscoveryScoreTests
         var w = Nation(sim, "イギリス");
         w.Discovered[Discovery.SocialismRow] = true;   // ★(621) 共産主義 ← 社会主義の辺：前提が既知の国で見る
         foreach (var r in w.Regions) foreach (var pp in r.Pops) pp.Literacy = 1.0;   // ★(621) 技術の比は本国の識字÷0.5（満点にそろえる）
-        Assert.Equal(5, Discovery.SpreadRows.Length);   // (1840) 6→5＝特許の行を消した
+        Assert.Equal(4, Discovery.SpreadRows.Length);   // (1840) 6→5＝特許の行を消した・(1931) c272js 5→4＝株式会社の行（制度の分野）を消した
         foreach (int row in Discovery.SpreadRows)
         {
             var d = Catalog.Discoveries[row];
             Assert.Equal(Catalog.NoGood, d.Good);
-            Assert.True(Discovery.IsSpread(d.Field), $"{d.Name}：制度でも思想でもない");
+            Assert.True(Discovery.IsSpread(d.Field), $"{d.Name}：思想でない");
             int slot = Discovery.SpreadSlot(row);
             w.SpreadReach[slot] = 0;
             var contact = new double[Catalog.Discoveries.Length]; contact[row] = 1e6;
@@ -1084,28 +1084,17 @@ public class DiscoveryScoreTests
         Assert.Equal(-1, Catalog.DiscoveryRowOf(Catalog.NoGood, ""));   // 財で探しても制度と思想の行は出てこない
     }
 
-    /// <summary>制度と思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝特許は中核エリート・株式会社は国の工場の席の値打ち÷国の年の所得（(1803) c239sw・旧＝州の最大工業化度）・社会主義と共産主義は工場労働者の人数×闘争度÷人口・
+    /// <summary>思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝社会主義と共産主義は工場労働者の人数×闘争度÷人口・
     /// 帝国主義は植民地の州に住む人の割合・ファシズムは危機（敗戦か恐慌×左派の脅威）×人々の闘争度。半分点は分野で1本。盤面の量をテストの側で数えて一致させる。
-    /// ⚠壊し方＝特許を最大工業化度で読む・社会主義を全ての人の闘争度で読む・ファシズムの危機を外す → 赤。</summary>
+    /// ⚠壊し方＝社会主義を全ての人の闘争度で読む・ファシズムの危機を外す → 赤。（(1931) c272js 制度の分野〔特許・株式会社〕は消した）</summary>
     [Fact]
-    public void 制度と思想の必要性は行ごとの量を分野の半分点で読む()
+    public void 思想の必要性は行ごとの量を分野の半分点で読む()
     {
         var sim = Board();
         var w = Nation(sim, "イギリス");
         w.Discovered[Discovery.SocialismRow] = true;   // ★(621) 共産主義 ← 社会主義の辺：前提が既知の国で見る
         var c = w.Coef;
         double pop = 0, wm = 0, col = 0, mil = 0;
-        // (1803) c239sw 株式会社の必要性＝Σ州（工場の席×席の値段 P）÷（Σ州の所得の月の和×12）。席＝労働を買う・RGO でない・役務でない作り手の Scale、P＝席 1 つの束の数×束の費用×(1＋工賃の率)。
-        double seatVal = 0, earnM = 0;
-        foreach (var r in w.Regions)
-        {
-            double seats = 0;
-            foreach (var p in r.Producers)
-                if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
-            seatVal += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-            foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) earnM += p.LastEarnedPerMonth.Value;   // (1803) 負の層は足さない（エンジンの分母と同じ規則）
-        }
-        double seatShare = seatVal / (12.0 * earnM);
         foreach (var r in w.Regions)
         {
             if (r.State != RegionState.Active) continue;
@@ -1121,12 +1110,11 @@ public class DiscoveryScoreTests
         w.DefeatShock = 1.0;
         foreach (var p in w.AllPops()) { System.Array.Clear(p.IdeologyShares); p.IdeologyShares[(int)Ideology.Socialism] = 1.0; }
         Assert.Equal(1.0, Ideologies.FascismCrisis(w), 12);
-        Assert.True(wm > 0 && col > 0 && seatShare > 0 && mil > wm, $"前提が崩れた（工場労働者の闘争 {wm}・植民地 {col}・席の値打ちの比 {seatShare}）");
-        double hI = c.DiscoveryNeedHalfInstitution, hD = c.DiscoveryNeedHalfIdea;
+        Assert.True(wm > 0 && col > 0 && mil > wm, $"前提が崩れた（工場労働者の闘争 {wm}・植民地 {col}）");
+        double hD = c.DiscoveryNeedHalfIdea;
         double N(double s, double h) => Discovery.TermMax * s / (s + h);
         w.ScoreStanding = 50;   // ★(640) ファシズムの強度＝危機×人々の闘争度×国力の落ち込み（既定で点火）＝(50−40)÷50＝0.2
         var t = Discovery.Evaluate(w, new Discovery.WorldView(null, ScoreNow: 40.0), c, includeKnown: true);
-        Assert.Equal(N(seatShare, hI), t[Discovery.JointStockRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.SocialismRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.CommunismRow].Need, 9);
         Assert.Equal(N(col / pop, hD), t[Discovery.ImperialismRow].Need, 9);
@@ -1156,25 +1144,27 @@ public class DiscoveryScoreTests
         Assert.True(on > 0, "社会主義を見つけた国に社会主義の支持が立たない");
     }
 
-    /// <summary>制度は発見の2値を読むだけ（状態を持たない）＝特許・株式会社は表の行・鉄道は「機関車」の行（旧＝Institutions.Step の閾値の bool と州の倍率）。
-    /// 効き＝特許は革新（GrowTech）を×PatentInnovationBonus・株式会社は工業化の投資（EconomyStep）を×JointStockInvestBonus＝双子の盤面で発見の有無だけを変える。
-    /// ⚠壊し方＝特許を読まずに革新・株式会社を読まずに投資（所有国の値を読まない）→ 双子が同じ＝赤。</summary>
+    /// <summary>(1931) c272js 門 G1（事前登録 measurements/m1931_20261216_prereg_js.txt）：民間の建設の望みは発見の 2 値を読まない＝財を持たない行（思想の行・旧の木では株式会社の行も）を
+    /// 全て立てた盤面と全て伏せた盤面で、EconomyStep の 1 か月の工業化の増分がビットで同じ（旧＝株式会社を見つけた国は望みに ×JointStockInvestBonus〔1.6〕）。鉄道は「機関車」の行の 2 値（旧から残る）。
+    /// ⚠壊し方＝×1.6 を財を持たない行の有無で足し戻す（μ1）→ 双子が違う＝赤。旧の木（株式会社の行が残る）でも赤。</summary>
     [Fact]
-    public void 制度は発見の2値を読む_株式会社は投資を速める()
+    public void 望みは発見の2値を読まない_財を持たない行を立てても投資は同じ()
     {
         var w0 = Grown().World;
         foreach (bool k in new[] { false, true })
         {
-            w0.Discovered[Discovery.JointStockRow] = !k; w0.Discovered[Discovery.LocomotiveRow] = k;
-            Assert.Equal(!k, w0.JointStock); Assert.Equal(k, w0.Railways);
+            w0.Discovered[Discovery.LocomotiveRow] = k;
+            Assert.Equal(k, w0.Railways);
         }
-        double Ind(bool js)
+        int[] noGood = Enumerable.Range(0, Catalog.Discoveries.Length).Where(r => Catalog.Discoveries[r].Good == Catalog.NoGood).ToArray();
+        Assert.True(noGood.Length >= 1, "前提が崩れた：財を持たない行が無い（双子が同じ盤面になる）");
+        double Ind(bool known)
         {
-            // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1（その月の頭で置く）
+            // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1
             var s = new Simulation(new Scenario { Seed = 21, Kind = ScenarioKind.France }, new NullAgent()); var w = s.World; var r = w.Region;
             double fs = w.Coef.FactorySlots; w.Coef.FactorySlots = 0; s.Run(8); w.Coef.FactorySlots = fs;
             Assert.False(r.SlotsPlaced);
-            w.Discovered[Discovery.JointStockRow] = js;
+            foreach (int row in noGood) w.Discovered[row] = known;
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             double i0 = r.Industrialization;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
@@ -1182,34 +1172,52 @@ public class DiscoveryScoreTests
         }
         double iOff = Ind(false), iOn = Ind(true);
         Assert.True(iOff > 0, $"前提が崩れた（工業化の投資が立たない {iOff}）");
-        Assert.True(iOn > iOff * 1.0001, $"株式会社を見つけた国の工業化の投資が速くならない（{iOff}→{iOn}）");
+        Assert.True(BitConverter.DoubleToInt64Bits(iOff) == BitConverter.DoubleToInt64Bits(iOn), $"財を持たない行（{noGood.Length} 行）を立てると工業化の投資が変わった（{iOff:R}→{iOn:R}）＝望みが発見の 2 値を読んでいる");
     }
 
     /// <summary>思想と制度の伝播（MultiNationSim.StepDiffusion）＝制度は解禁済みの国が1で放射し、取引のある国の到達が積まれる・自国の種は自国の到達へ書き戻さない
-    /// （2026-09-04 E-12＝書き戻すと国内で正帰還が閉じた）。盤面＝英だけが株式会社を見つけた世界で1四半期。
-    /// ⚠壊し方＝制度の放射を0にする（呼び手＝StepDiffusion の種）・自国の種を到達へ書き戻す → 赤。</summary>
+    /// （2026-09-04 E-12＝書き戻すと国内で正帰還が閉じた）。盤面＝英だけが社会主義を見つけた世界で1四半期（(1931) c272js 株式会社の行を消したので思想の行へ替えた＝放射は持つ人の割合）。
+    /// ⚠壊し方＝思想の放射を0にする（呼び手＝StepDiffusion の種）・自国の種を到達へ書き戻す → 赤。</summary>
     [Fact]
-    public void 制度の到達は見つけた国から取引で届き_自国へは書き戻さない()
+    public void 思想の到達は見つけた国から取引で届き_自国へは書き戻さない()
     {
         // (1917) c269mt ㊴ の直し〈軌道に依る前提＝接触の数〉：種 7 の 2 四半期目に英が売った国の数は軌道で動く（e1bea9d69 で 6・肉の値段のデータの木で 4）。
         //   盤面の種を 2 へ取り直した（英が売った国 e1bea9d69 で 8・新しい木で 10）。Assert の文と閾値 5 は前のまま。前提の件数と〈届くのは売った国だけ〉を足した。
         var sim = Board(2);
-        int js = Discovery.JointStockRow, slot = Discovery.SpreadSlot(js);
+        int js = Discovery.SocialismRow, slot = Discovery.SpreadSlot(js);   // (1931) c272js 株式会社の行→社会主義の行（変数の名はそのまま）
         foreach (var n in sim.Nations) { n.World.Discovered[js] = false; System.Array.Clear(n.World.SpreadReach); }
         var uk = Nation(sim, "イギリス");
         uk.Discovered[js] = true;
-        Assert.Equal(1.0, Discovery.SpreadSource(uk, slot, Ideologies.National(uk)));
+        Ideologies.UpdateShares(uk);   // 門が開いた英に社会主義の支持を立てる（放射＝持つ人の割合）
+        double srcUk = Discovery.SpreadSource(uk, slot, Ideologies.National(uk));
+        Assert.True(srcUk > 0, "前提が崩れた：英の社会主義の放射が 0");
         sim.StepQuarter();
         Assert.Equal(1, sim.Nations.Count(n => n.World.Discovered[js]));   // 1四半期では誰も新たに見つけない（前提）
-        Assert.Equal(0.0, uk.SpreadReach[slot]);   // 自国の種は書き戻さない
-        int reached = sim.Nations.Count(n => n.World.SpreadReach[slot] > 0);
+        // 自国の種は書き戻さない。思想は移民が持ち出す（移った層の支持の割合）ので、他国から英へ戻る分は 0 でない（種 2 で 2e-10 の桁）＝旧の〈ちょうど 0〉でなく、書き戻せば英の到達は自国の放射 srcUk の桁になるので、その千分の一未満を見る
+        Assert.True(uk.SpreadReach[slot] < srcUk * 1e-3, $"英の到達 {uk.SpreadReach[slot]:R} が自国の放射 {srcUk:R} の千分の一以上＝自国の種を書き戻した");
+        // (1931) c272js 思想は移民が持ち出した国も放射する（移った層の支持の割合）＝届くのは〈放射する国が売った国〉。旧の〈英の売った国だけ〉は制度（見つけた国だけが放射）の形だった。
+        int nn = sim.Nations.Count;
         int ui = sim.Nations.FindIndex(n => ReferenceEquals(n.World, uk));
         var pf = sim.Market.LastPairFlow;
         Assert.True(pf is not null, "前提が崩れた：この四半期の国×国の取引額が無い");
-        int sold = Enumerable.Range(0, sim.Nations.Count).Count(b => b != ui && pf![ui][b] > 0);
+        bool[] src = Enumerable.Range(0, nn).Select(i => Discovery.SpreadSource(sim.Nations[i].World, slot, Ideologies.National(sim.Nations[i].World)) > 0).ToArray();
+        Assert.True(src[ui], "前提が崩れた：英が放射していない");
+        int sold = Enumerable.Range(0, nn).Count(b => b != ui && pf![ui][b] > 0);
         Assert.True(sold > 5, $"前提が崩れた：英が売った国 {sold}（対照の件数・盤面が接触を作らない）");
-        Assert.True(reached <= sold, $"届いた国 {reached} が英の売った国 {sold} より多い（取引の無い国へ届いた）");
-        Assert.True(reached > 5, $"英の株式会社が取引のある国へ届かない（届いた国 {reached}）");
+        int reached = 0, viaTrade = 0;
+        for (int b = 0; b < nn; b++)
+        {
+            if (!(sim.Nations[b].World.SpreadReach[slot] > 0)) continue;
+            reached++;
+            if (Enumerable.Range(0, nn).Any(a => a != b && src[a] && pf![a][b] > 0)) viaTrade++;
+        }
+        Assert.True(reached == viaTrade, $"届いた国 {reached} のうち、放射する国から買っていない国がある（{reached - viaTrade} 国）＝取引の無い国へ届いた");
+        Assert.True(reached > 5, $"英の社会主義が取引のある国へ届かない（届いた国 {reached}）");
+        // 双子：誰も見つけていない盤面（放射 0）では誰にも届かない
+        var sim0 = Board(2);
+        foreach (var n in sim0.Nations) { n.World.Discovered[js] = false; System.Array.Clear(n.World.SpreadReach); }
+        sim0.StepQuarter();
+        Assert.Equal(0, sim0.Nations.Count(n => n.World.SpreadReach[slot] > 0));
     }
 
     // ===== ★作者裁定 Q12「平滑化した価格」（2026-10-01 (150)・(147) の逸脱を直した）の番人 =====

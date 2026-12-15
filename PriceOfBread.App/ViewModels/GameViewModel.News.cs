@@ -90,7 +90,7 @@ public partial class GameViewModel
         _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfSS = _player.SocialSecurityLaw;
         _pfColSuf = _player.ColonialSuffrage; _pfMigSuf = _player.MigrantNativeSuffrage;   // 参政権の範囲2法（2026-08-16）
         _pfGold = _player.OnGoldStandard;
-        _pfDefault = _player.HadSovereignDefault; _pfJoint = _player.JointStock; _pfEpidemic = _player.EpidemicActiveYears > 0;
+        _pfDefault = _player.HadSovereignDefault; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
         _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
@@ -258,7 +258,6 @@ public partial class GameViewModel
         if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
         if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
         if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
-        if (_player.JointStock && !_pfJoint) Notice(Page.PoliticsLaw, "株式会社制度が施行された", NewsGreen);
         bool epiNow = _player.EpidemicActiveYears > 0;
         if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
         // 接15（監査2026-07-11・2026-07-25）：治安崩壊のエッジ通知（従来は観測量が毎月更新されるのにプレイヤーに不可視だった）
