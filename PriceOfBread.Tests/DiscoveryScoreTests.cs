@@ -1204,6 +1204,9 @@ public class DiscoveryScoreTests
         Assert.True(src[ui], "前提が崩れた：英が放射していない");
         int sold = Enumerable.Range(0, nn).Count(b => b != ui && pf![ui][b] > 0);
         Assert.True(sold > 5, $"前提が崩れた：英が売った国 {sold}（対照の件数・盤面が接触を作らない）");
+        // (1931) c272js 反証役（低）の直し：〈どの放射する国からも買っていない国〉が 1 つ以上ある盤面でだけ〈届くのは放射する国が売った国〉は中身を持つ（対照の件数）
+        int outside = Enumerable.Range(0, nn).Count(b => !Enumerable.Range(0, nn).Any(a => a != b && src[a] && pf![a][b] > 0));
+        Assert.True(outside >= 1, $"前提が崩れた：どの放射する国からも買っていない国が 0（放射する国 {src.Count(x => x)}／{nn}）＝〈取引の無い国へ届かない〉を試せない");
         int reached = 0, viaTrade = 0;
         for (int b = 0; b < nn; b++)
         {
