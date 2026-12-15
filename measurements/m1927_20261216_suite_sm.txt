@@ -1,0 +1,55 @@
+(1927) c271sm 線のフルスイート（㉜・形の⑤）
+木：D:/PoB_work/wt_c271sm・コミット d5794fba9（追記 4-7 の盤面の替えの後・SimCore の差は origin/main に対し EconomyStep.cs と UnionBargaining.cs の +27/−7＝c270sm のまま）
+呼び方：SKIPINS=1 SKIPSCAN=0 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c271sm_work
+起動 01:56・終わり 02:27（壁 31 分）。同時に走った重い仕事：突然変異 M5・M9 の使い捨ての木（01:56〜01:58・ビルド 1 回と試験 2 回）。
+結果：赤 0（trx で確かめた）・--list-tests 4066＝分けの和（欠け 0）・FullLength 6 緑・走査の束 278 緑・savetest OK・leakhunt 保存則違反なし。
+  ident.cfg の TESTS_NONFULL 4060 に対し +6（Tests +4・Tests.Ui +2＝c270sm の --tests-delta のまま）。
+その後のコミット 947e4efec は measurements だけ（SimCore 0 行・試験 0 行）＝回し直しは要らない（⑤′）。
+
+━━ suite.txt ━━
+# (1426) split suite 木=/d/PoB_work/wt_c271sm HEAD=d5794fba9 2026-12-16 01:56:15
+list-tests Tests(Category!=FullLength)=3721 分け: H1=36 H2=94 I1=345 I2=434 R=2812 分けの和=3721 Tests.Ui=345 和=4066 FullLength=6
+走査の束 list-tests=278（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   278、スキップ:     0、合計:   278、期間: 5 m 16 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 321 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 277 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 5 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 325 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   434、スキップ:     0、合計:   434、期間: 5 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 351 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2812、スキップ:     0、合計:  2812、期間: 14 m 10 s - PriceOfBread.Tests.dll (net10.0) 壁 855 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 855 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 1 m 52 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 20 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 434・失敗 0・スキップ 0
+trx tests_R.trx：合計 2812・合格 2812・失敗 0・スキップ 0
+trx ui.trx：合計 345・合格 345・失敗 0・スキップ 0
+和：合計 4066・合格 4065・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4066・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-16 02:27:09
+
+━━ trx_sum.txt ━━
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 434・失敗 0・スキップ 0
+trx tests_R.trx：合計 2812・合格 2812・失敗 0・スキップ 0
+trx ui.trx：合計 345・合格 345・失敗 0・スキップ 0
+和：合計 4066・合格 4065・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4066・欠け（list−和）0・一致
+trx_sum rc=0
+
+━━ savetest・leakhunt ━━
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）

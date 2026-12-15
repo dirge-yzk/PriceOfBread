@@ -850,7 +850,7 @@ public partial class GameViewModel
         if (subOk) subTip = subPriv < 1.0 ? $"民営持分 {Fmt.Share(subPriv)}" : null;
 
         var trade = BuildTradeInfo(gi, unavail);
-        var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], r => SetItemSubsidyRate(gi, r))
+        var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], on => SetItemSubsidy(gi, on))
         {
             ProdShareLine = trade.ProdShare,
             ExportShareLine = trade.ExportShare,
@@ -1159,12 +1159,18 @@ public partial class GameViewModel
         RefreshProduction();
     }
 
-    /// <summary>品目別の補助率（州別でなく全州一括・2026-07-19に5段階化）。全 active 州の当該財の生産者に一律で率を適用。</summary>
-    private void SetItemSubsidyRate(int gid, double rate)
+    /// <summary>品目別の補助金の入切（州別でなく全州一括）。(1923) c270sm 5-17：率は本体の口 World.SetSubsidy(on) が州ごとに決める（AI と同じ口）。</summary>
+    private void SetItemSubsidy(int gid, bool on)
     {
-        for (int ri = 0; ri < _player.Regions.Count; ri++)
-            _player.SetSubsidyRate(ri, gid, rate);
+        SetSubsidyAllRegions(_player, gid, on);
         RefreshProduction();
+    }
+
+    /// <summary>(1923) c270sm 5-17：全ての州で World.SetSubsidy(on) を呼ぶ（率＝max(0, 1−値段÷mc)・黒字の工場は 0）。旧は率 1.0 を書いた＝プレイヤー側だけの汲み出し。</summary>
+    public static void SetSubsidyAllRegions(World w, int gid, bool on)
+    {
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+            w.SetSubsidy(ri, gid, on);
     }
 }
 
@@ -1286,14 +1292,14 @@ public sealed partial class ProdDetail : ObservableObject
     //   ツールチップで読ませる＝払い下げ（CanSellFactory）と同じ理由連鎖の作法。押せる時は効く持分（民営持分）をデータで出す。
     [ObservableProperty] private bool _canSubsidize = true;
     [ObservableProperty] private string? _subsidyTip;
-    // 補助金・専売はチェックボックス（2026-07-21ユーザー指示：5段階ボタンから戻す）。ON＝補助金は満額(1.0)・専売は標準率。OFF＝0。
+    // 補助金・専売はチェックボックス（2026-07-21ユーザー指示：5段階ボタンから戻す）。ON＝補助金は本体の口 SetSubsidy(on) が州ごとに率を決める（(1923) c270sm）・専売は標準率。OFF＝0。
     // ★率はUIが持たない（作者裁定2026-09-20＝標準率は Coefficients.StateMonopolyMargin へ移設）。
     // ★★2026-09-20（M5）：専売は**鏡を持たない**＝読みも書きもエンジンの配列1本。旧は `_taxOnState`（UI側の真似）と
     //   `_onSetTax`（片道のコールバック）の2つで、「MonopolyOn をno-opにする」変異を入れてもチェックが点いたまま残り、
     //   xUnit の99件が全て緑のままだった（＝チェックボックスがエンジンへ届かなくなっても誰も気づかない）。
     //   鏡が無ければ嘘の表示を作れない＝押しても表示が戻らない形で必ず現れる。`_onChanged` は再描画のためだけ
     //   （これが no-op でも物理は正しい）。政治の門が通さなければセッターは何も変えず、getter はそのまま false を返す。
-    public bool SubsidyOn { get => SubsidyRate >= 0.5; set { double r = value ? 1.0 : 0.0; SubsidyRate = r; _onSetSubsidy?.Invoke(r); } }
+    public bool SubsidyOn { get => SubsidyRate > 0; set => _onSetSubsidy?.Invoke(value); }   // (1923) 鏡を持たない＝率は RefreshProduction が本体から読み直す（入でも黒字なら 0）
     public bool MonopolyOn
     {
         get => _w is not null && GoodId >= 0 && GoodId < _w.StateMonopolyMargins.Length && _w.StateMonopolyMargins[GoodId] > 1e-9;
@@ -1305,9 +1311,9 @@ public sealed partial class ProdDetail : ObservableObject
     [RelayCommand] private void ToggleMonopoly() => MonopolyOn = !MonopolyOn;
     partial void OnSubsidyRateChanged(double value) => OnPropertyChanged(nameof(SubsidyOn));
     private readonly Action? _onChanged;   // ★再描画の合図だけ（専売の真値はエンジンが持つ＝これが no-op でも物理は正しい）
-    private readonly Action<double>? _onSetSubsidy;
+    private readonly Action<bool>? _onSetSubsidy;
     public ProdDetail() { }
-    public ProdDetail(World w, int goodId, Action onChanged, double subsidyRate, Action<double> onSetSubsidy)
+    public ProdDetail(World w, int goodId, Action onChanged, double subsidyRate, Action<bool> onSetSubsidy)
     { _w = w; GoodId = goodId; _onChanged = onChanged; _subsidyRate = subsidyRate; _onSetSubsidy = onSetSubsidy; }
     public void CopyFrom(ProdDetail s)
     {

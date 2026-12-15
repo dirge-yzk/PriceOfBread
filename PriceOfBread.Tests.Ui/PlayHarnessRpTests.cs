@@ -102,6 +102,16 @@ public class PlayHarnessRpTests
         throw new InvalidOperationException("前提が崩れた：工場の無い（州，財）が無い");
     }
 
+    /// <summary>(1923) c270sm：州の値段を限界費用 mc（MineralSelfCost＋InputCostPerUnit）の半分に置く＝入の率は 1−0.5＝0.5（手の数）。</summary>
+    private static void HalfMc(World w, int ri, int gi, Producer p)
+    {
+        var r = w.Regions[ri];
+        double mc = EconomyStep.MineralSelfCost(p, r, w.Coef, w) + EconomyStep.InputCostPerUnit(p, r, r, w.Coef);
+        Assert.True(mc > 1e-6 && double.IsFinite(mc), $"前提：mc {mc:R}");
+        r.Markets[gi].Price = 0.5 * mc;
+        Assert.Equal(mc, EconomyStep.MineralSelfCost(p, r, w.Coef, w) + EconomyStep.InputCostPerUnit(p, r, r, w.Coef));   // 前提：値段を動かしても mc は同じ
+    }
+
     [Fact]
     public void T4_補助金は工場の無い所と有限でない率を拒み_工場のある所は通る()
     {
@@ -109,17 +119,18 @@ public class PlayHarnessRpTests
         var (ri, gi, p) = NoFactorySite(w);
         p.Scale = 0;                                             // (1863) 民営の席の生の量も 0＝本当に工場が無い盤面（整数の棟が 0 でも生の量が正の席は T4c）
         string rn = w.Regions[ri].Name, gn = Catalog.Goods[gi].Name;
-        string none = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        string none = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入");
         Assert.StartsWith("⚠補助金", none); Assert.Contains("工場が無い", none);
         Assert.Equal(0.0, p.SubsidyRate.Value);
         p.StateTarget = 1;                                       // 工場を置く（国営の目標）
         foreach (string bad in new[] { "NaN", "Infinity", "-Infinity" })
         {
             string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} {bad}");
-            Assert.StartsWith("⚠", r); Assert.Contains("有限", r);
+            Assert.StartsWith("⚠", r); Assert.Contains("読めない", r);   // (1923) c270sm 5-17：有限でない率の拒み → 入切の語でない拒み（動詞は入|切だけ）
         }
         Assert.Equal(0.0, p.SubsidyRate.Value);
-        string ok = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        HalfMc(w, ri, gi, p);                                    // (1923) c270sm 5-17：値段＝0.5×mc＝入の率 0.5（1−0.5）の盤面
+        string ok = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入");
         Assert.StartsWith("補助金", ok);
         Assert.Equal(0.5, p.SubsidyRate.Value, 9);
     }
@@ -134,12 +145,13 @@ public class PlayHarnessRpTests
         Assert.Equal(0, w.StateUnitsOf(p)); Assert.Equal(0, w.PrivateUnitsOf(p));   // 前提＝整数の棟では工場が無く見える盤面
         Assert.True(p.StateTarget == 0 && p.ConstructionLeft <= 0, "前提が崩れた");
         Assert.True(w.CanSubsidize(ri, gi).Ok, "前提＝本体は可とする");
-        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        HalfMc(w, ri, gi, p);                                    // (1923) c270sm 5-17：値段＝0.5×mc＝入の率 0.5（1−0.5）の盤面
+        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入");
         Assert.StartsWith("補助金", r);                          // 本体と同じ答え（通る）
         Assert.Equal(0.5, p.SubsidyRate.Value, 9);
         p.BuiltScale = 0; p.Scale = 0;                           // (1863) 民営の席の生の量も 0 に戻す
         p.SubsidyRate = new Share(0);
-        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5"));   // 何も無い盤面は拒む（対照）
+        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入"));   // 何も無い盤面は拒む（対照）
         Assert.Equal(0.0, p.SubsidyRate.Value);
     }
 
@@ -153,11 +165,12 @@ public class PlayHarnessRpTests
         Assert.Equal(0, w.StateUnitsOf(p)); Assert.Equal(0, w.PrivateUnitsOf(p));   // 前提＝整数の棟では工場が無く見える盤面
         Assert.True(p.StateTarget == 0 && p.ConstructionLeft <= 0 && p.BuiltScale <= 1e-9, "前提が崩れた");
         Assert.True(w.CanSubsidize(ri, gi).Ok, "前提＝本体は可とする");
-        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        HalfMc(w, ri, gi, p);                                    // (1923) c270sm 5-17：値段＝0.5×mc＝入の率 0.5（1−0.5）の盤面
+        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入");
         Assert.StartsWith("補助金", r);                          // 本体と同じ答え（通る）
         Assert.Equal(0.5, p.SubsidyRate.Value, 9);
         p.Scale = 0; p.SubsidyRate = new Share(0);
-        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5"));   // 民営の席も無い盤面は拒む（対照）
+        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 入"));   // 民営の席も無い盤面は拒む（対照）
         Assert.Equal(0.0, p.SubsidyRate.Value);
     }
 
