@@ -1993,13 +1993,16 @@ public static class EconomyStep
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
             double stateFrac = World.StateProfitShare(s);
             double rent, wages;
-            // (1918) c269sb 補助＝売上の上乗せ（台帳 A075 ②）：実効の率 ρe＝補助の率×払える率 r×民間の取り分。〔履歴 EconomyStep.cs#330〕
-            // 国営持分は**損失を国庫が全額負う**（下の StateSpent += -valueAdded*stateFrac）ので、そこへ補助金を重ねるのは   同じ支援の二重計上。〔履歴 EconomyStep.cs#331〕
+            // (1918) c269sb 補助＝売上の上乗せ（台帳 A075 ②）。〔履歴 EconomyStep.cs#330〕
+            // 実効の率 ρe＝補助の率×払える率 r×民間の取り分。国営持分は**損失を国庫が全額負う**（下の StateSpent）ので、そこへ補助金を重ねるのは同じ支援の二重計上。〔履歴 EconomyStep.cs#331〕
+            // (1923) c270sm 2 の 68：上乗せは民間の持分の物＝国の取り分（下の地代×国の取り分・赤字×国の取り分）は上乗せを除いた付加価値の上で数える
+            //   ＝民間の取り分が掛かるのは ρe の 1 度だけ（旧は地代にも掛け、民間の持ち主の受けが (1−sf)² だった）。
             double privFrac = 1.0 - stateFrac;
             double subEff = s.SubsidyRate.Value * payRate * privFrac;
             // 上乗せ＝ρe×この作り手の国内の売上（売った量×清算の値段・輸出の代金 PaySales には乗らない）＝売上に足して付加価値に入れ、地代と賃金に今の割りで分ける。
             //   国庫の補助の欄に同じ額（国庫→作り手＝保存）。売上 0 なら 0（否定形＝NaN は足さない）。月初の請求は先月のこの欄÷先月の r＝満額で見込む（Simulation の請求の行）。
-            double markup = subEff * producerRevenue;
+            //   式は UnionBargaining.MarkupOf の 1 本＝組合の交渉の州の平均（Prepare・上の行）も同じ上乗せの後の売上で数える（(1923) 2 の 67）。
+            double markup = UnionBargaining.MarkupOf(s, payRate, producerRevenue);
             if (markup > 0) { region.StateSpent[(int)TreasuryCat.Subsidy] += markup; producerRevenue += markup; }
             double valueAdded = producerRevenue - inputCost[pi];
             double lsSf0 = insOn && s.IsRgo ? region.StateSpent[(int)TreasuryCat.StateFactory] : 0;   // lsSf0〔履歴 EconomyStep.cs#332〕
@@ -2014,13 +2017,15 @@ public static class EconomyStep
                     if (ubo.Transfer > 0) { rent -= ubo.Transfer; wages = valueAdded - rent; }
                     if (insOn && ubo.Eligible) Instruments.SbFactory(world!, in ubo, valueAdded, ubRent0, rent, ubWages0, wages);
                 }
-                if (stateFrac > 0) { region.StateSpent[(int)TreasuryCat.StateFactory] -= rent * stateFrac; rent *= 1.0 - stateFrac; }   // 国営持分の利潤は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent がそのまま精算＝保存）
+                // (1923) 国の取り分は上乗せを除いた付加価値の割り（(付加価値−上乗せ)÷付加価値）の地代にだけ掛かる＝上乗せの地代の側は全て民間へ。上乗せ 0 なら今の式のまま。
+                double stShare = markup > 0 && valueAdded > 0 ? stateFrac * ((valueAdded - markup) / valueAdded) : stateFrac;
+                if (stateFrac > 0) { region.StateSpent[(int)TreasuryCat.StateFactory] -= rent * stShare; rent *= 1.0 - stShare; }   // 国営持分の利潤は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent がそのまま精算＝保存）
             }
             else
             {
                 wages = 0;
-                region.StateSpent[(int)TreasuryCat.StateFactory] += -valueAdded * stateFrac;   // 国営持分の赤字＝国庫が全額負う（払えない分は国庫の借越＝Simulation の負の国庫の道）
-                rent = valueAdded * privFrac;                            // 民間持分の赤字だけを持ち主が負う（国営の損を民間へ回さない）
+                region.StateSpent[(int)TreasuryCat.StateFactory] += -(valueAdded - markup) * stateFrac;   // 国営持分の赤字（上乗せを除いた付加価値の国の分）＝国庫が全額負う（払えない分は国庫の借越＝Simulation の負の国庫の道）
+                rent = valueAdded * privFrac + markup * stateFrac;       // 民間持分の赤字だけを持ち主が負う（国営の損を民間へ回さない）・上乗せは全て民間の側（(1923)：上乗せ 0 なら今の式）
             }
             // (1820) c244sd 支えられた月に積む依存の記録は消した（台帳 A075）＝補助の払いと国営の肩代わりは上の行のまま。〔履歴 EconomyStep.cs#335〕
             if (insOn && s.IsRgo && world is not null) Instruments.LandshareRgo(world, region, s, rent, lsSf0);   // LandshareRgo〔履歴 EconomyStep.cs#336〕

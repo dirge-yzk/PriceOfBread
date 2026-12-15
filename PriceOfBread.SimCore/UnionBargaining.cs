@@ -39,6 +39,7 @@ internal static class UnionBargaining
     {
         var c = new Ctx { LastLp = -1, LastOp = -1, Strike = w.LaborUnion == LaborUnionLaw.Tolerated };
         c.Kappa = Kappa(w, r, ins, out c.MassN, out c.UrbanMass, out c.FacScan);
+        double payRate = w.FiscalFundingRatio.Value;   // EconomyStep の payRate と同じ値（ubOn のとき world は非 null）
         double sumVa = 0, sumH = 0;
         for (int pi = 0; pi < np; pi++)
         {
@@ -47,13 +48,21 @@ internal static class UnionBargaining
             if (!s.BuysLabor || s.IsRgo) continue;
             int gi = s.GoodId;
             double share = produced[gi] > Eps ? s.Output / produced[gi] : 1.0 / producerCount[gi];
-            double va = revenue[gi] * share - inputCost[pi];
+            // (1923) c270sm 2 の 67：州の平均も上乗せの後の売上で数える（各工場の Transfer に渡す付加価値と同じ売上・同じ足し算の順）。
+            double rev = revenue[gi] * share;
+            double mk = MarkupOf(s, payRate, rev);
+            if (mk > 0) rev += mk;
+            double va = rev - inputCost[pi];
             if (!IsEligible(s, sleep[pi], va)) continue;
             sumVa += va; sumH += s.HeadsLastMonth;
         }
         if (sumH > Eps) { c.AvgVaPerHead = sumVa / sumH; c.Any = true; }
         return c;
     }
+
+    /// <summary>(1923) c270sm 補助の上乗せ＝補助の率×払える率 r×民間の取り分×上乗せ前の国内の売上（民間の持分の物＝国の取り分は EconomyStep が上乗せを除いた付加価値で数える）。
+    /// EconomyStep の作り手の環と Prepare が同じ 1 本を呼ぶ＝州の平均と各工場の付加価値が同じ売上を読む（掛け算の順は環の subEff×売上と同じ）。</summary>
+    internal static double MarkupOf(Producer s, double payRate, double revenue) => s.SubsidyRate.Value * payRate * (1.0 - World.StateProfitShare(s)) * revenue;
 
     internal static Outcome Transfer(ref Ctx c, World w, Region r, Producer s, byte sleep, double va, double rent)
     {
