@@ -37,7 +37,6 @@ public class StapleBudgetBindTests
         try
         {
             var w = Cached ??= new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.StapleTwoTier = 1;
             var r = w.Region;
             int np = r.Pops.Count, ng = r.Markets.Length, n = bd.Bp.Length;
             Assert.True(bd.R.Length <= np, $"盤面の POP {bd.R.Length} が州の POP {np} より多い");
