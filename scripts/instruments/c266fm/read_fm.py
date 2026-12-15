@@ -3,7 +3,7 @@
 
 計器の生（rule_s・dep_s・labeltier_s・nation_s・wars_s・unifwar_s、あれば formhold_s）から
 名乗りの条件（Formations.Qualifies と同じ枝）を自分で数え直す。規則は木の Formations.cs と CultureRealms.cs の
-データの字を読む（関数は呼ばない）。木に新しい 3 規則が無ければ、事前登録の案（PLANNED）を使う。
+データの字を読む（関数は呼ばない）。木に新しい規則が無ければ、事前登録の案（PLANNED）を使う。
 
 呼び方：
   python -I -X utf8 scripts/instruments/c266fm/read_fm.py --tree <木> --dir <生> [--dir <生> ...] [--seeds 1-10]
@@ -11,7 +11,7 @@
 
 数える物（種ごと・合計）：
   G      名乗った名（名≠元の名・名が規則の名）のまま、その名のどの規則も満たさない国×四半期（四半期の末の盤面）
-  Gfree  G のうち、行き先（満たす一番上の規則の名・無ければ元の名）が他の国の名か元の名に取られていない物（=新の規則なら戻れる）
+  Gfree  G のうち、行き先（満たす一番上の規則の名・無ければ元の名）か元の名が他の国に取られていない物（=新の規則なら戻れる）
   form   名が元の名か規則の名から別の規則の名へ変わった回数（四半期の末の名の差）
   rev    名が規則の名から元の名へ変わった回数
   down   名が規則の名から段の低い規則の名へ変わった回数
@@ -35,13 +35,7 @@ POLITY = {"Absolutist": 0, "Despotic": 1, "Shogunate": 2, "ConstitutionalMonarch
 PLANNED = [
     dict(NewName="オーストリア＝ハンガリー", Tier=2, BaseNames=["オーストリア"], CultureIs=None, ReligionIs=None, ExcludeBaseNames=None,
          RequiredAll=["ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ"], ReligionAnyOf=None, AnyOfSet=None, AnyOfMin=0,
-         NewCapital="ウィーン", CultureOrigin=None, PolityAnyOf=[3], CapitalInRange=False),
-    dict(NewName="エジプト", Tier=2, BaseNames=None, CultureIs=None, ReligionIs=None, ExcludeBaseNames=["オスマン"],
-         RequiredAll=["カイロ", "ダマスカス", "エルサレム"], ReligionAnyOf=["イスラム", "シーア派"], AnyOfSet=None, AnyOfMin=0,
-         NewCapital="カイロ", CultureOrigin=None, PolityAnyOf=None, CapitalInRange=True),
-    dict(NewName="ベルギー", Tier=1, BaseNames=None, CultureIs=None, ReligionIs=None, ExcludeBaseNames=["オーストリア", "フランス", "ネーデルラント"],
-         RequiredAll=["ブリュッセル"], ReligionAnyOf=None, AnyOfSet=None, AnyOfMin=0,
-         NewCapital="ブリュッセル", CultureOrigin=None, PolityAnyOf=None, CapitalInRange=True),
+         NewCapital="ウィーン", CultureOrigin=None, PolityAnyOf=[3]),
 ]
 NEW3 = [r["NewName"] for r in PLANNED]
 
@@ -57,7 +51,7 @@ def parse_rules(tree):
     for chunk in body.split("new FormationRule(")[1:]:
         r = dict(NewName=strs(chunk)[0], Tier=int(re.search(r"Tier:\s*(\d+)", chunk).group(1)), BaseNames=None, CultureIs=None,
                  ReligionIs=None, ExcludeBaseNames=None, RequiredAll=[], ReligionAnyOf=None, AnyOfSet=None, AnyOfMin=0,
-                 NewCapital=None, CultureOrigin=None, PolityAnyOf=None, CapitalInRange=False)
+                 NewCapital=None, CultureOrigin=None, PolityAnyOf=None)
         for k in ("BaseNames", "ExcludeBaseNames", "RequiredAll", "ReligionAnyOf", "AnyOfSet"):
             m = re.search(k + r":\s*\[([^\]]*)\]", chunk)
             if m: r[k] = strs(m.group(1))
@@ -68,7 +62,6 @@ def parse_rules(tree):
         if m: r["AnyOfMin"] = int(m.group(1))
         m = re.search(r"PolityAnyOf:\s*\[([^\]]*)\]", chunk)
         if m: r["PolityAnyOf"] = [POLITY[x] for x in re.findall(r"Polity\.(\w+)", m.group(1))]
-        if re.search(r"CapitalInRange:\s*true", chunk): r["CapitalInRange"] = True
         rules.append(r)
     names = {r["NewName"] for r in rules}
     planned_used = []
@@ -82,7 +75,7 @@ def parse_rules(tree):
         cities = strs(cities)
         held = {a: int(b) for a, b in re.findall(r'\("([^"]+)",\s*(\d+)\)', held)}
         realms[cul] = (cities, held)
-        base = dict(BaseNames=None, ReligionIs=None, ExcludeBaseNames=None, ReligionAnyOf=None, PolityAnyOf=None, CapitalInRange=False)
+        base = dict(BaseNames=None, ReligionIs=None, ExcludeBaseNames=None, ReligionAnyOf=None, PolityAnyOf=None)
         if len(cities) < 2: continue
         n = len(cities)
         rules.append(dict(base, NewName=great, Tier=3, CultureIs=cul, RequiredAll=list(cities), AnyOfSet=None, AnyOfMin=0, NewCapital=cap, CultureOrigin=cul))
@@ -182,9 +175,6 @@ def count(rules, realms, data):
         def qualifies(b, r):
             if not eligible(b, r): return False
             if r["PolityAnyOf"] is not None and pol[q].get(b) not in r["PolityAnyOf"]: return False
-            if r["CapitalInRange"]:
-                c = capd.get(b)
-                if c is None or not (c in r["RequiredAll"] or (r["AnyOfSet"] and c in r["AnyOfSet"])): return False
             if r["CultureOrigin"]:
                 cities, held = realms.get(r["CultureOrigin"], ([], {}))
                 if sum(1 for c in cities if owns(b, c)) <= held.get(b, 0): return False
@@ -215,7 +205,8 @@ def count(rules, realms, data):
                 if (top is None or r["Tier"] > top["Tier"]) and qualifies(b, r): top = r
             target = top["NewName"] if top else b
             others = taken - {nm, b}
-            if target not in others: out["Gfree"] += 1
+            btaken = any(v == b for k, v in name[q].items() if k != b)
+            if target not in others or not btaken: out["Gfree"] += 1   # 行き先が取られても元の名が空いていれば戻れる
     ys = set((y, a, t) for (y, a, t) in uw)
     out["uwar"] = sum(1 for (y, a, b, cw) in wars if (y, a, b) in ys)
     out["first"] = {k: (1783 + v[0] // 4, v[1]) for k, v in first.items()}

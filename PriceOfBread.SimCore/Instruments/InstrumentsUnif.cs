@@ -52,7 +52,7 @@ public static partial class Instruments
     /// 名乗りの条件は計器が自分で数え直す（エンジンの Qualifies・IdentityEligible・HasGained を呼ばない）＝規則のデータ（Formations.Enumerate）と、
     /// 国の州・属国の州（DependentsOf）・元の名・文化・宗教・政体・都（Id 0 の州）・文化の札の初めの持ち数（CultureRealms.Table）を読む。
     /// 行は段＞0 の国と、段を問わず満たす一番上の規則の段が今の段より上の国。formedFlag＝段＞0 かつ今の名が規則の名・heldFlag＝今の名の規則のどれかを満たす・
-    /// topRule/topTier＝満たす一番上（同じ段は先の規則・無ければ空と 0）・takenFlag＝行き先（topRule か元の名）を他の国が名か元の名に持つ。
+    /// topRule/topTier＝満たす一番上（同じ段は先の規則・無ければ空と 0）・takenFlag＝行き先が無い（topRule が無いか他の国が名か元の名に持つ、かつ元の名も他の国が持つ）。
     /// 同じ盤面で旧の規則（段より上へだけ進む）と新の規則（満たさなくなれば戻る）を両方読める：formedFlag 1・heldFlag 0・takenFlag 0 の行＝新の規則なら戻る行。</summary>
     internal static void FormationHold(Diplomacy d)
     {
@@ -72,9 +72,14 @@ public static partial class Instruments
             }
             int topTier = top?.Tier ?? 0;
             if (p.FormationTier <= 0 && topTier <= p.FormationTier) continue;
-            string target = top?.NewName ?? p.BaseName;
-            bool taken = false;
-            foreach (var q in d.Powers) if (q != p && (q.Name == target || q.BaseName == target)) { taken = true; break; }
+            bool topTaken = top is null, baseTaken = false;
+            foreach (var q in d.Powers)
+            {
+                if (q == p) continue;
+                if (top is not null && (q.Name == top.NewName || q.BaseName == top.NewName)) topTaken = true;
+                if (q.Name == p.BaseName || q.BaseName == p.BaseName) baseTaken = true;
+            }
+            bool taken = topTaken && baseTaken;
             st.PendingHold.Add(I(w.Year) + "\t{Q}\t" + NameOf(p) + "\t" + p.Name + "\t" + I(p.FormationTier) + "\t" + I((int)w.Polity)
                 + "\t" + (formed ? "1" : "0") + "\t" + (held ? "1" : "0") + "\t" + (top?.NewName ?? "") + "\t" + I(topTier) + "\t" + (taken ? "1" : "0"));
         }
@@ -91,11 +96,6 @@ public static partial class Instruments
                || (r.ReligionIs is { } re && p.Religion == re);
         if (!id) return false;
         if (r.PolityAnyOf is { } pa && System.Array.IndexOf(pa, w.Polity) < 0) return false;
-        if (r.CapitalInRange)
-        {
-            string? cap = null; foreach (var x in w.Regions) if (x.Id == 0) { cap = x.Name; break; }
-            if (cap is null || (System.Array.IndexOf(r.RequiredAll, cap) < 0 && (r.AnyOfSet is null || System.Array.IndexOf(r.AnyOfSet, cap) < 0))) return false;
-        }
         if (r.CultureOrigin is { } co)
         {
             int now = 0, init = 0;

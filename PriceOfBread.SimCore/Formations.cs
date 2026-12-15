@@ -13,8 +13,7 @@ public sealed record FormationRule(
     int AnyOfMin = 0,
     string? NewCapital = null,
     string? CultureOrigin = null,
-    Polity[]? PolityAnyOf = null,     // (1905) 政体の名簿（null は問わない）＝データの欄
-    bool CapitalInRange = false       // (1905) 今の都（Regions[0]）が RequiredAll か AnyOfSet に在る国だけ（refute 16 の述語）＝データの欄
+    Polity[]? PolityAnyOf = null      // (1905) 政体の名簿（null は問わない）＝データの欄
 );
 
 public static class Formations
@@ -272,37 +271,30 @@ public static class Formations
             AnyOfSet: ["北京", "フフホト", "ウルガ", "漢城"], AnyOfMin: 1,
             NewCapital: "奉天"),
 
-        // (1905) 州の名乗り 3 つ（台帳 B043・作者「全て推奨で」で推奨を採った）。始めに成り立たない条件は政体と都と元の名の欄で置く（国別の特例と年の門は置かない）。
+        // (1905) 州の名乗り（台帳 B043・作者「全て推奨で」で推奨を採った）。始めに成り立たない条件は政体の欄で置く（国別の特例と年の門は置かない）。
+        // エジプトとベルギーは置かない：分離の名の表（SecessionNames：カイロ→エジプト・ブリュッセル→ベルギー）が既に同じ名を付け、RenameNation は同じ名・他の国の元の名では偽＝規則を置いても名が変わらない（腕の前の反証役の中・材料 formation_template.md §8〈分離独立の国の名で足りるかを先に見る〉）。
         new FormationRule("オーストリア＝ハンガリー", Tier: 2,
             BaseNames: ["オーストリア"], CultureIs: null, ReligionIs: null, ExcludeBaseNames: null,
             RequiredAll: ["ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ"],
             NewCapital: "ウィーン", PolityAnyOf: [Polity.ConstitutionalMonarchy]),
 
-        new FormationRule("エジプト", Tier: 2,
-            BaseNames: null, CultureIs: null, ReligionIs: null, ExcludeBaseNames: ["オスマン"],
-            RequiredAll: ["カイロ", "ダマスカス", "エルサレム"],
-            ReligionAnyOf: ["イスラム", "シーア派"],
-            NewCapital: "カイロ", CapitalInRange: true),
-
-        new FormationRule("ベルギー", Tier: 1,
-            BaseNames: null, CultureIs: null, ReligionIs: null, ExcludeBaseNames: ["オーストリア", "フランス", "ネーデルラント"],
-            RequiredAll: ["ブリュッセル"],
-            NewCapital: "ブリュッセル", CapitalInRange: true),
     ];
 
     /// <summary>名乗り（四半期ごと）。今の段より上で満たす一番上の段の規則を名乗る。
     /// (1905) 戻り（台帳 B043・作者 12-14「足してよい。戻るのは条件を満たせなくなった場合」）：名乗った国（段＞0）は、今の名と同じ NewName の規則を同じ式（Qualifies）で毎回読み、
-    /// どれも満たさなければ段を問わず満たす一番上の規則へ移る（段が下がってもよい）・無ければ元の名へ戻り段 0（都は戻さない）。新しい状態なし（名と段は既にある）。
-    /// RenameNation が偽（先着）なら名も段も変えない。</summary>
+    /// どれも満たさなければ段を問わず満たす一番上の規則へ移る（段が下がってもよい）・無ければ元の名へ戻り段 0。新しい状態なし（名と段は既にある）。
+    /// 戻り（段が今の段以下の規則へ移る・元の名へ戻る）では都を動かさない。戻りの行き先の名が先着で取られていれば元の名へ戻る（元の名も取られていれば名も段も変えない）。</summary>
     public static void Check(Diplomacy d, Coefficients c)
     {
         foreach (var power in d.Powers)
         {
             if (power.Nation is not { } w) continue;
-            int floor = power.FormationTier;   // この段より上の規則だけを探す
+            int tier0 = power.FormationTier;
+            int floor = tier0;   // この段より上の規則だけを探す
+            bool held = true;
             if (floor > 0)
             {
-                bool held = false;
+                held = false;
                 foreach (var rule in Enumerate())
                     if (rule.NewName == power.Name && Qualifies(d, power, rule, c)) { held = true; break; }
                 if (!held) floor = 0;   // (1905) 名乗った名の規則を満たさなくなった＝段を問わず探す
@@ -317,11 +309,16 @@ public static class Formations
             }
             if (best is null)
             {
-                if (floor < power.FormationTier && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 満たす規則が無い＝元の名へ戻る
+                if (!held && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 満たす規則が無い＝元の名へ戻る
                 continue;
             }
-            if (!d.RenameNation(power, best.NewName)) continue;
+            if (!d.RenameNation(power, best.NewName))
+            {
+                if (!held && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 戻りの行き先が先着で取られた＝元の名へ戻る
+                continue;
+            }
             power.FormationTier = best.Tier;
+            if (!held && best.Tier <= tier0) continue;   // (1905) 戻り（段が下がるか同じ段の別の名）＝都は動かさない
             if (best.NewCapital is { } capName)
             {
                 var newCap = w.Regions.Find(r => r.Name == capName);
@@ -339,7 +336,6 @@ public static class Formations
     {
         if (!IdentityEligible(power, rule)) return false;
         if (rule.PolityAnyOf is { } pols && (power.Nation is not { } pw || System.Array.IndexOf(pols, pw.Polity) < 0)) return false;   // (1905)
-        if (rule.CapitalInRange && !CapitalInRange(power, rule)) return false;   // (1905)
         if (rule.CultureOrigin is { } cul && !CultureRealms.HasGained(d, power, cul)) return false;
         foreach (var name in rule.RequiredAll) if (!Owns(d, power, name)) return false;
         if (rule.AnyOfSet is not null)
@@ -360,14 +356,6 @@ public static class Formations
         if (!eligible && rule.CultureIs is not null && power.Culture == rule.CultureIs) eligible = true;
         if (!eligible && rule.ReligionIs is not null && power.Religion == rule.ReligionIs) eligible = true;
         return eligible;
-    }
-
-    /// <summary>(1905) 今の都（Regions[0]＝SetCapital が先頭へ置く）が規則の範囲（RequiredAll か AnyOfSet）に在るか。</summary>
-    private static bool CapitalInRange(Power p, FormationRule rule)
-    {
-        if (p.Nation is not { } w || w.Regions.Count == 0) return false;
-        string cap = w.Region.Name;
-        return System.Array.IndexOf(rule.RequiredAll, cap) >= 0 || rule.AnyOfSet is { } set && System.Array.IndexOf(set, cap) >= 0;
     }
 
     public static IEnumerable<FormationRule> Enumerate()
