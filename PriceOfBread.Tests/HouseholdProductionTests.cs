@@ -34,7 +34,7 @@ public class HouseholdProductionTests
         (Catalog.ClothingId,      [(Catalog.CottonClothId, 0.6), (Catalog.DyeId, 0.2)]),
         (Catalog.FurnitureId,     [(Catalog.LumberId, 0.6), (Catalog.LeatherId, 0.3)]),
         (Catalog.PreservedMeatId, [(Catalog.MeatId, 0.6), (Catalog.FlourId, 0.2688), (Catalog.SaltId, 0.05)]),   // ★(493) G11：塩漬けに塩を足した（小麦粉 0.3→0.2688・塩 0.05＝費用中立・家内工業の行は工場の連鎖の最後の一段を写す）
-        (Catalog.DriedFishId,     [(Catalog.FishId, 0.7), (Catalog.SaltId, 0.2)]),
+        (Catalog.DriedFishId,     [(Catalog.FishId, 2.2), (Catalog.SaltId, 0.2)]),   // (1917) c269mt 漁獲の歩留まり 2.2
         (Catalog.BeerId,          [(Catalog.WheatId, 0.5)]),
         (Catalog.SpiritsId,       [(Catalog.WheatId, 0.6)]),
         (Catalog.CheeseId,        [(Catalog.LivestockId, 0.6)]),
@@ -58,7 +58,7 @@ public class HouseholdProductionTests
             // 工場の労働力・高度労働力は雇わない。農業労働力は RGO の行と同じ量（手書きの 0.4＝自家農家の産出 1 単位あたり）を最後の 1 本で買う
             Assert.DoesNotContain(row.Inputs, i => i.GoodId == Catalog.LaborId || i.GoodId == Catalog.AdvLaborId);
             Assert.Equal(Catalog.FarmLaborId, row.Inputs[^1].GoodId);
-            Assert.Equal(0.4, row.Inputs[^1].QtyPerOutput);
+            Assert.Equal(Expected[k].Good == Catalog.PreservedMeatId ? 2.0 : Expected[k].Good == Catalog.DriedFishId ? 1.3 : 0.4, row.Inputs[^1].QtyPerOutput);   // (1917) c269mt 加工肉・干物は加工の手間（手書き 2.0・1.3）・他は 0.4
             // 担い手＝所有者＝農民
             Assert.Equal(row.LaborPopIndex, row.OwnerPopIndex);
             Assert.Equal(PopClass.Peasant, r.Pops[row.LaborPopIndex].ClassId);

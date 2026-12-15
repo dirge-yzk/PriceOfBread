@@ -63,8 +63,8 @@ public class RkInstrumentTests
             var tail = Instruments.NationRkHeaderText.Split('\t');
             Assert.Equal(5, tail.Length);
             var bs = Instruments.NationBsHeaderText.Split('\t');   // (1833) c248bs：外国の請求の 5 列の後ろに守る海の振れの 6 列（右端）＝位置の前提を見出しの定数から取る
-            Assert.Equal(tail, h.SkipLast(bs.Length).TakeLast(5).ToArray());
-            Assert.Equal(bs, h.TakeLast(bs.Length).ToArray());
+            Assert.Equal(tail, h.SkipLast(bs.Length + 1).TakeLast(5).ToArray());   // (1925) c270sv：右端に shipSteamShare の 1 列
+            Assert.Equal(bs, h.SkipLast(1).TakeLast(bs.Length).ToArray());
             int Col(string c) { int i = Array.IndexOf(h, c); Assert.True(i >= 0, c); return i; }
             int fd = Col("foreignDebt"), fc = Col("foreignCapitalIn"), en = Col("e_n"), gd = Col("nominalGdpPerYear");
             int rows = 0;
