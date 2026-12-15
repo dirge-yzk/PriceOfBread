@@ -146,22 +146,36 @@ def foodfill(d, s):
     return {y: a[0] / a[1] for y, a in acc.items() if a[1] > 0}
 
 
+def owned(d, s):
+    """(追記 3) 国×年（1790・1900）→その年の最後の四半期に持つ州の数（region_s の populationK＞0 の行）。"""
+    last = {}; cnt = defaultdict(int)
+    rs = [x for x in rows(os.path.join(d, f'region_s{s}.tsv')) if x['year'] in ('1790', '1900')]
+    for x in rs:
+        last[x['year']] = max(last.get(x['year'], -1), int(x['quarter']))
+    for x in rs:
+        if int(x['quarter']) == last[x['year']] and fl(x['populationK'], 0.0) > 0:
+            cnt[(x['nation'], x['year'])] += 1
+    return cnt
+
+
 def producers(d, s, use_prodcap=True):
     """財→1900 年の作り手の数（prodcap の州×製法の行で産出が正・無ければ recipeout の producers の和）と、国×肉 3 財の 1790 年と 1900 年の数。"""
-    tot = defaultdict(float); nat = defaultdict(lambda: [0.0, 0.0]); src = 'prodcap'
+    tot = defaultdict(float); nat = defaultdict(lambda: [0.0, 0.0]); src = 'prodcap'; own = set()
     p = os.path.join(d, f'prodcap_s{s}.tsv')
     goods = set(FOOD + ['麦', '小麦粉'])
     if use_prodcap and os.path.exists(p):
         for x in rows(p):
-            if x['good'] not in goods or x['q'] != '3' or x['year'] not in ('1790', '1900'):
+            if x['year'] not in ('1790', '1900') or int(x['q']) % 4 != 3:   # (追記 3) prodcap の q は通しの四半期の番号（1900 年は 467）＝その年の第 4 四半期は q%4==3
                 continue
-            if fl(x['output'], 0.0) <= 0:
+            if x['year'] == '1900':
+                own.add(x['ownerNation'])   # 1900 年に州を持つ国（作り手の有無を問わない）
+            if x['good'] not in goods or fl(x['output'], 0.0) <= 0:
                 continue
             if x['year'] == '1900':
                 tot[x['good']] += 1
             if x['good'] in MEAT:
                 nat[x['ownerNation']][0 if x['year'] == '1790' else 1] += 1
-        return tot, nat, src
+        return tot, nat, src, own
     src = 'recipeout'
     for x in rows(os.path.join(d, f'recipeout_s{s}.tsv')):
         if x['good'] not in goods or x['year'] not in ('1790', '1900'):
@@ -169,9 +183,11 @@ def producers(d, s, use_prodcap=True):
         k = fl(x['producers'], 0.0) if fl(x['outputSum'], 0.0) > 0 else 0.0
         if x['year'] == '1900':
             tot[x['good']] += k
+        if x['year'] == '1900':
+            own.add(x['nation'])
         if x['good'] in MEAT:
             nat[x['nation']][0 if x['year'] == '1790' else 1] += k
-    return tot, nat, src
+    return tot, nat, src, own
 
 
 def swing(d, s):
@@ -253,19 +269,30 @@ for s in SEEDS:
     if apw > 2 * bpw and apw > 0:
         stop['振れ（値段）基線の 2 倍超'].append((s, round(bpw, 4), round(apw, 4)))
     both = os.path.exists(os.path.join(base, f'prodcap_s{s}.tsv')) and os.path.exists(os.path.join(arm, f'prodcap_s{s}.tsv'))   # 出所を両側でそろえる（片側に prodcap が無ければ両側とも recipeout）
-    (bt, bnat, _), (at, anat, psrc) = producers(base, s, both), producers(arm, s, both)
+    (bt, bnat, _, bown), (at, anat, psrc, aown) = producers(base, s, both), producers(arm, s, both)
     for g in FOOD + ['麦', '小麦粉']:
         if bt.get(g, 0) > 0 and at.get(g, 0) < 0.9 * bt[g]:
             stop['作り手の州の数 1 割超の減り'].append((s, g, bt[g], at.get(g, 0)))
+    bo_, ao_ = owned(base, s), owned(arm, s)
+    def per(cnt, nat_, y, v):
+        k = cnt.get((nat_, y), 0)
+        return v / k if k > 0 else None
     for n, (o, e) in anat.items():
         bo, be = bnat.get(n, (0, 0))
-        if o > 0 and e < 0.5 * o and not (bo > 0 and be < 0.5 * bo):
-            stop['肉 3 財の作り手が開幕の半分を超えて消える国（基線では消えない）'].append((s, n, o, e))
+        # (追記 3) 州あたりの作り手の数で比べる（併合・戦争の行方の違いで州の数が変わった分を除く）・1900 年に両側で州を持つ国だけ数える
+        ao1, ae1 = per(ao_, n, '1790', o), per(ao_, n, '1900', e)
+        bo1, be1 = per(bo_, n, '1790', bo), per(bo_, n, '1900', be)
+        if ao1 is None or ae1 is None or be1 is None:
+            if o > 0 and e < 0.5 * o:
+                rec.append(f'種 {s} 肉の作り手の減り（記録・片側で 1790 年か 1900 年に州が無い国）{n} {o}→{e}')
+            continue
+        if ao1 > 0 and ae1 < 0.5 * ao1 and not (bo1 and be1 < 0.5 * bo1):
+            stop['肉 3 財の州あたりの作り手が開幕の半分を超えて消える国（基線では消えない）'].append((s, n, o, e, ao_.get((n, '1790')), ao_.get((n, '1900'))))
     for x in rows(os.path.join(arm, f'f2_s{s}.tsv')):
         v = fl(x.get('dblCountN'), 0.0)
         if v and v > 0:
-            stop['二重計上（家計の記した需要の和＞ΣM＋買い占め＋1e−9）'].append((s, x['year'], x['q'], x['nation'], v)); break
-    rec.append(f'種 {s} 振れ 需要（首都州の主食 5 財の四半期の比）基線={bdw:.5f} 腕={adw:.5f} 値段（州×月の |Δln| の平均）基線={bpw:.5f} 腕={apw:.5f}・作り手の出所={psrc}')
+            stop['二重計上（家計の記した需要の和＞ΣM＋買い占め）×(1＋1e−12)＋1e−9）'].append((s, x['year'], x['q'], x['nation'], v)); break
+    rec.append(f'種 {s} 振れ 需要（首都州の主食 5 財の四半期の比）基線={bdw:.5f} 腕={adw:.5f} 値段（州×月の |Δln| の平均）基線={bpw:.5f} 腕={apw:.5f}・作り手の出所={psrc}・1900 年の作り手の州×製法の数 基線/腕＝' + ' '.join(f'{g}:{bt.get(g, 0):g}/{at.get(g, 0):g}' for g in FOOD + ['麦', '小麦粉']))
 
 print(f'腕の階級の表の出所={sorted(srcs)}（spend8＝旧の規則の木＝旗 0 の確かめ）・種={SEEDS[0]}〜{SEEDS[-1]}・門は {NEED}/{ns} 種')
 print('== 門')
