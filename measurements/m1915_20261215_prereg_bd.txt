@@ -1,0 +1,55 @@
+(1915) c268bd 恒等（段 2）：焼き込みの束 D〈鉱物と陸路〉の旗 ScarceMineralOnlySulfur・LandRouteEnabled と、同じファイルの器の旗 RailLayTerrain を旗ごと消し、新しい道（既定の側）へ焼く（上書き 23 (d) ②・台帳 A087）の事前登録
+枝 c268bd（44109ded0 から）・worktree D:/PoB_work/wt_c268bd・作業フォルダ D:/PoB_work/c268bd_work・隔離ビルド D:/PoB_work/c268bd_art（この回に作った物はこの 3 つだけ）
+書いたモデル：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- 3 本とも既定が正の側（ScarceMineralOnlySulfur=1.0・LandRouteEnabled=1.0・RailLayTerrain=1.0）＝正の側の式をそのまま残し、旗を見る条件と死んだ側を消す。浮動小数の式（足す順・掛ける順）は 1 文字も変えない。
+- 浮動小数の順序が変わる箇所：なし。条件だけが消える（c.LandRouteEnabled > 0 && X → X・if (c.RailLayTerrain > 0) { 本体 } → 本体）。紙の台本で旧と新の比較の食い違いを数えた結果＝0 件（旗が定数 1.0 で、POB_COEF で書き換える生きた台本が無い〔下の grep〕＝旧の条件は常に真）。
+- 短絡の順：BilateralMarket.cs:431 の c.LandRouteEnabled > 0 && (cc.Lat != 0 || cc.Lon != 0) は左が常に真＝右だけ残す（右は副作用なし）。
+- キャッシュを捨てる条件：BilateralMarket.cs:538 の LandRoute の欄の比べは、旗が実行中に変わらない（Coef は走行前に確定・POB_COEF は起動時）＝常に偽＝else の DropKm だけが残る。1 つ目の枝（ks.Tc != tc）の ks.LandRoute 代入は読み手が 538 だけ＝一緒に消す。ほかの捨てる条件（Tc・RiskLambda・DropKm）は触れない。
+- 腕 Z は段 2（計器 InstrumentsRulePower.cs・InstrumentsTransport.cs・InstrumentsRecipeout.cs に触れる）。表と列の増減は 0 の予言（RpSnap.LandRoute は計器の中の欄で TSV の列ではない・InstrumentsTransport.cs:530 は計算の中の分岐）。
+- 既知の揺れの予言（[CallerLineNumber] の鍵＝cearn_s・cpop_s・flow_s ほか）：行を保つ。消す行の数だけ、同じ場所に〈(1915) 旗 … は焼き込んだ（行数を保つ）〉の注の行を置く＝BilateralMarket.cs（移し方の呼び 10 か所）と Transport.cs（Procure の呼び 6 か所）の行はどれも動かない。Catalog.cs・Simulation.cs・計器 3 ファイルは 1 行の式の置き換えだけで行数が変わらない。route_anchors.tsv の鍵は行でなくコードの文字列＝呼びの文を触らない。予言＝揺れ 0。揺れが出たら腕 Z の読みで該当行を名指して宣言を足す。
+- .cost は 0 秒（推定を変えない）。.manifest と .cost を measurements/ に残すのは合流。
+- 試験の数の差：+2（ResourceRowsTests に T5b を 1 本足す・TransitTests に陸路の直行の試験を 1 本足す）。書き換える既存の試験は下の [3]。--tests-delta は +2（4030 → 4032・FullLength 6 は変わらない）。
+
+[2] 消す物・残す物（読み手の grep は 44109ded0 の木・SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）
+消す物（名前・場所）
+- ScarceMineralOnlySulfur：Coefficients.p04_trade.cs:93（欄）／Catalog.cs:192〜196（2 引数の IsScarceMineral・値 2・3・4 の段と 0 の 5 財の道）。読み手は Catalog.cs だけ。呼び手：Simulation.cs:647・:734・:1256・Instruments/InstrumentsRecipeout.cs:44・App GameViewModel.Production.cs:178（注）・:186。Runner・Display・scripts・SaveGame の名前の表（フィールドをリフレクションで書く＝欄ごと消えれば表も消える）に読み手なし。measurements は m1015・m1025・m1084 の過去の記録だけ（書き換えない）。POB_COEF でこの名を渡す生きた台本なし（scripts/instruments/r1015/rh_board.py:4 は注だけ）。
+  - 残す形：Catalog.IsScarceMineral(int id) を 1 本にし id == SulfurId（旧の 5 財の 1 引数の版は 0 の段の道＝一緒に消す）。呼び手は引数 c を外す。
+- LandRouteEnabled：Coefficients.p08_audit_soldiers.cs:50（欄）／BilateralMarket.cs:431・:464（と else の 1 行）・:531・:538・:596・:653・:207（キャッシュの欄 ks.LandRoute）・PairKmCore:83 と :92・PairKmParts:104 と :112／Transport.cs:283（早い return）／Instruments/InstrumentsRulePower.cs:62（RpSnap.LandRoute）・:73・:80・:97・:245。
+  - PairKmCore と PairKmParts の引数 landRoute は外す（定数で渡さない）。計器 RpSnapshot の引数 landRoute と RpSnap.LandRoute の欄も外す。試験の呼びも直す（KmComponentTests:53〜54・RulePowerTests:43・:52・:75〜80）。
+  - 試験の読み手：TransitTests:91・:112（0 に置く環境固定）・RailPairedBuyTests:151・:234（前提の Assert）・DormantIdentityTests:411（注）。Runner・Display・App・scripts・SaveGame に読み手なし（measurements は m1084 の台帳の写しだけ）。
+- RailLayTerrain：Coefficients.p04_trade.cs:70（欄）／Transport.cs:162／Instruments/InstrumentsTransport.cs:530／試験 RailPairedBuyTests:70（Terr の分岐）・DormantIdentityTests:208（DormantOneFields の行）。scripts と POB_COEF に読み手なし。
+- scripts/instruments/flags/flag_life.tsv：34・35・67 行を消す（FlagLifeTableTests が通ること）。
+- 台帳の錨：docs/機能の台帳.md の S03-H021（:1303）・S03-34（:2087）の ScarceMineralOnlySulfur の錨を Catalog.cs の IsScarceMineral の錨へ取り直す。S08-H002（:726）の LandRouteEnabled の錨は消し BilateralMarket.cs:93:LandMatrix の錨だけ残す。docs/ゲーム概要と実装機能.md :879・:1346 の欄の名を消す。
+残す物
+- 陸路と鉄道の式そのもの（PairKmCore の viaLand・RailPhi・地形の係数 TerrainRailCost・TerrainHorseCost）・希少鉱物の産地の規則・ScarceEndowment ほか。
+- 廃止の名簿の番人（RetiredNameRosterTests）と WriterRatchetTests・DetMathTests は触れない（tq と sw の持ち主のファイル）。消した 3 つの名は報告に並べ、合流の後の 0 の行へ渡す。
+- Transport.cs の ProcureNational・p04 と p08 の固定の倍率・Catalog.cs の他の関数・BilateralMarket.cs の式・InstrumentsTransport.cs の他の計器：触れない（名簿の行 0 件・一掃は ver2.0 の後〔A058〕）。
+他の線との重なり
+- c268sw：EconomyStep.cs・InstrumentsF2.cs・StapleBudgetBindTests・StapleSpreadTests・WriterRatchetTests・DetMathTests。c268tq：RetiredNameRosterTests・CollapseLoserFullWearyTests・PriceRoundTripTests・機能の台帳の S25-45 の 1 行。c268bd の触るファイルとは重ならない。重なる共有ファイルは機能の台帳.md だけ（行が別＝S03-H021・S03-34・S08-H002 の 3 行と S25-45 の 1 行）。Simulation.cs は IsScarceMineral の 3 行だけ（sw は EconomyStep.cs と別）。
+- 名簿（抽象値の一掃）：Catalog.cs・BilateralMarket.cs・InstrumentsTransport.cs の行 0 件・Transport.cs の 22 ProcureNational は名でコードに 0 件＝触れない。p04・p08 の固定の倍率は触れない。
+
+[3] 足す試験・直す試験と突然変異（書き換える既存の試験の名と数：下の 6 ファイル 計 9 か所。旗を 0 にして赤を見ていた物は、12-14 の決まり ①により、0 の側の Assert を外すか環境固定を別の道へ移す）
+書き換える既存の試験
+ ① ResourceRowsTests.cs:126〜129 T5_足した5財はどの段でも希少鉱物でない：段のループを外し、IsScarceMineral(g)（1 引数）が足した 5 財で偽の Assert だけを残す（名は 足した5財は希少鉱物でない へ）。
+ ② TransitTests.cs:91 内陸国州は隣国の港を借りた3脚の経路を持つ：旗 0 の 1 行を外す（旗 0 を外した盤面で緑になることを 44109ded0 の木で確かめ済み＝probe）。
+ ③ TransitTests.cs:112 通行料は利用国国庫から港所有国国庫へ移転し保存する：旗 0 の 1 行を外すと〈トランジット州の交易が立たなかった〉で赤（陸路の直行が勝ち港を通らない＝probe で確かめ済み）。環境固定を旗でなく州の地形費（TerrainHorseCost・TerrainRailCost の該当の添字を大きく置く＝係数の置き換えだけ・エンジンは変えない）へ移す。それでも成り立たない時は、この試験の通行料の保存の Assert を保ったまま、海路が勝つ盤面を試験の中で作る方法を使い、報告に書く。Assert の式と閾値は変えない。
+ ④ RailPairedBuyTests.cs:151・:234：前提の Assert（c.LandRouteEnabled > 0）を外す。:70 の Terr：RailLayTerrain 分岐を外し常に地形を掛ける。
+ ⑤ KmComponentTests.cs:53〜54・RulePowerTests.cs:43・:52・:75〜80：PairKmCore と PairKmParts の引数 landRoute を外す呼びに直す（OldPairKm の旗 0 の行 :52 は外す＝旧の写しの旗 0 の側）。
+ ⑥ DormantIdentityTests.cs:208（RailLayTerrain の行を消す）・:411（注）。DormantIdentityTests は全ての線が自分の行だけを触る。DormantOneFields の長さの Assert は無い（grep 済み）。
+足す試験
+ ⑦ ResourceRowsTests に T5b_希少鉱物は硫黄だけ：IsScarceMineral(SulfurId) が真・金鉱・錫鉱・硝石・銀が偽・足した 5 財が偽。突然変異 Ma（Catalog.IsScarceMineral を旧の 5 財へ戻す）：金鉱の偽の Assert で赤（紙：金鉱は旧で真）。突然変異 Mb（id == SulfurId を false にする）：硫黄の真の Assert で赤。
+ ⑧ TransitTests に 陸路の直行が勝つ組は港を通らず陸の取引先に流れる：③ と同じ盤面を環境固定なしで作り（旗の無い既定の道）、Market.Step の後で bern.LastPortThroughput == 0 かつ bern.LastLandPartnerFlow > 0・対照：流れた財の量が正。突然変異 Mc（PairKmCore の viaLand を捨てて viaSea だけを返す）：赤（紙：港を通る＝LastPortThroughput > 0）。突然変異 Md（BilateralMarket.cs:431 の linked = true の行を消す＝陸の候補に入れない）：赤（紙：内陸州が未接続で LastLandPartnerFlow が 0）。盤面で LastLandPartnerFlow が立たない時は、観測量を LastPortThroughput == 0 と Transport 側の NationalSource の返り値に替え、報告に書く。
+ ⑨ 器 RailLayTerrain の働きは既存の RailPairedBuyTests（地形を掛けた敷く量の突き合わせ）が持つ。突然変異 Me（Transport.cs:162 の terrLay を常に 1.0 にする）：RailPairedBuyTests が赤になることを確かめる（赤にならなければ報告に穴として書く＝その時は同じ線でその試験の対照を足す）。
+ - 突然変異の出力は measurements/m1915_20261215_mut_bd.txt にコミットする（使い捨ての木・SimCore は元に戻す）。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+ - 工業化度の読み手の許可表：触れない（0 行）。new MoneyStock( の件数：変わらない。route_anchors.tsv：鍵はコードの文字列で、呼びの文を触らない＝変わらない。WriterRatchetTests の宣言の表：触れない＝件数の予言 0（結果を変えない・行数も保つ）。
+ - GoodIdGuardTests の正規表現が IsScarceMineral を見る（:338）＝呼びの名は残るので件数の予言は 0。FlagLifeTableTests：tsv 3 行減と欄 3 つ減が同時＝緑。RetiredNameRosterTests：触れない（消した名は名簿へ入れず次の 0 の行へ）。
+ - フルスイート（SKIPINS=1・Tests.Ui を含む・split_suite.sh）と ㉘ の束を最後の木で緑で回し、sha を書く。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ - 段 2・素の 5 種・計器つき 10 種が m1908 と名乗り行を除いて全行一致。--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +2。計器の表の差は宣言だけ＝なし（表と列の増減 0）。
+ - 計器 RulePower・Transport・Recipeout に触れる＝腕 Z を全部の表で回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その旗の変更を外して報告に回す（3 本は旗ごとに別のコミット＝切り分けられる）。
