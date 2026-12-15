@@ -40,7 +40,7 @@ public class NationIdentityTests
         Assert.Equal("北ドイツ連邦", prussia.Name);
         Assert.Equal("プロイセン", prussia.BaseName);
         Assert.Equal(1, prussia.FormationTier);
-        // 一方向性：もう一度チェックしても同Tier以下は再発火しない
+        // 満たしたまま：もう一度チェックしても同Tier以下は再発火しない（(1905) 満たさなくなれば戻る＝FormationRevertTests）
         Formations.Check(sim.Diplomacy, sim.Coef);
         Assert.Equal("北ドイツ連邦", prussia.Name);
     }

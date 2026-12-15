@@ -271,22 +271,55 @@ public static class Formations
             RequiredAll: ["奉天", "ハルビン"],
             AnyOfSet: ["北京", "フフホト", "ウルガ", "漢城"], AnyOfMin: 1,
             NewCapital: "奉天"),
+
+        // (1905) 州の名乗り 3 つ（台帳 B043・作者「全て推奨で」で推奨を採った）。始めに成り立たない条件は政体と都と元の名の欄で置く（国別の特例と年の門は置かない）。
+        new FormationRule("オーストリア＝ハンガリー", Tier: 2,
+            BaseNames: ["オーストリア"], CultureIs: null, ReligionIs: null, ExcludeBaseNames: null,
+            RequiredAll: ["ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ"],
+            NewCapital: "ウィーン", PolityAnyOf: [Polity.ConstitutionalMonarchy]),
+
+        new FormationRule("エジプト", Tier: 2,
+            BaseNames: null, CultureIs: null, ReligionIs: null, ExcludeBaseNames: ["オスマン"],
+            RequiredAll: ["カイロ", "ダマスカス", "エルサレム"],
+            ReligionAnyOf: ["イスラム", "シーア派"],
+            NewCapital: "カイロ", CapitalInRange: true),
+
+        new FormationRule("ベルギー", Tier: 1,
+            BaseNames: null, CultureIs: null, ReligionIs: null, ExcludeBaseNames: ["オーストリア", "フランス", "ネーデルラント"],
+            RequiredAll: ["ブリュッセル"],
+            NewCapital: "ブリュッセル", CapitalInRange: true),
     ];
 
+    /// <summary>名乗り（四半期ごと）。今の段より上で満たす一番上の段の規則を名乗る。
+    /// (1905) 戻り（台帳 B043・作者 12-14「足してよい。戻るのは条件を満たせなくなった場合」）：名乗った国（段＞0）は、今の名と同じ NewName の規則を同じ式（Qualifies）で毎回読み、
+    /// どれも満たさなければ段を問わず満たす一番上の規則へ移る（段が下がってもよい）・無ければ元の名へ戻り段 0（都は戻さない）。新しい状態なし（名と段は既にある）。
+    /// RenameNation が偽（先着）なら名も段も変えない。</summary>
     public static void Check(Diplomacy d, Coefficients c)
     {
         foreach (var power in d.Powers)
         {
             if (power.Nation is not { } w) continue;
+            int floor = power.FormationTier;   // この段より上の規則だけを探す
+            if (floor > 0)
+            {
+                bool held = false;
+                foreach (var rule in Enumerate())
+                    if (rule.NewName == power.Name && Qualifies(d, power, rule, c)) { held = true; break; }
+                if (!held) floor = 0;   // (1905) 名乗った名の規則を満たさなくなった＝段を問わず探す
+            }
             FormationRule? best = null;
             foreach (var rule in Enumerate())
             {
-                if (rule.Tier <= power.FormationTier) continue;
+                if (rule.Tier <= floor) continue;
                 if (best is not null && rule.Tier <= best.Tier) continue;
                 if (!Qualifies(d, power, rule, c)) continue;
                 best = rule;
             }
-            if (best is null) continue;
+            if (best is null)
+            {
+                if (floor < power.FormationTier && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 満たす規則が無い＝元の名へ戻る
+                continue;
+            }
             if (!d.RenameNation(power, best.NewName)) continue;
             power.FormationTier = best.Tier;
             if (best.NewCapital is { } capName)
