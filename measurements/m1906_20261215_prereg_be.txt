@@ -1,0 +1,28 @@
+(1906) c266be 事前登録（恒等・段 2）：焼き込みの束 E〈食の 2 段・労働力の頭数・開幕の解き〉の旗 6 本を、旗ごと消して新しい道へ焼く。
+上書き 23 (d) ②・台帳 A087（作者「全て推奨で」で推奨を採った）。基準 d50cd36b3（m1904）。日付 2026-12-15。
+
+[1] 恒等の線・予言 0
+- 6 本とも既定 1 で旧の道が死んでいる。消すのは旧の道と欄だけ。新しい道の式・係数・足す順・×1.0 の位置は 1 字も変えない。
+- 表と列の増減 0。計器の列に旗の値を書く所（InstrumentsOsolve の旗の列）は、常に 1 を書く形へ固定する（列は残す＝表の形を保つ）。
+- .cost は 0 秒（推定は変えない）。浮動小数の順序が変わる箇所は 0 件（旗の分岐を畳むだけ・式は新しい側をそのまま残す）。紙の台本で同じ盤面の旧≠新の食い違いを数える対象は無い（旧の道は既定で呼ばれない）。
+
+[2] 消す物と残す物（行は d50cd36b3 の木・読み手は SimCore・Runner・App・Display・Tests・scripts・measure.sh・POB_COEF・SaveGame を grep 済み）
+- CedeRuleToLocal：Coefficients.p05:34・Territory.cs:318（旗の条件を外す）。Runner・App・Display・measure.sh・ident.cfg に 0。POB_COEF の生きた台本 0。試験：CedeRuleInstrumentTests（旗 0 を置く 1 行）・CedeRuleToLocalTests・DormantIdentityTests（コメント 1）。
+- OpeningStockCreditSolved：p07:58・Simulation.cs:540・:553・:2584・InstrumentsOsolve.cs:118。試験：OpeningSolveTests（4）・ArsenalOpeningTests・InstrumentsTests・StateDigestToolTests・NationalConsciousnessRemovedTests（コメントのみ）。
+- OpeningTransportSolved と OpeningTransportAtWarmupEnd（2 本一緒）：p07:103・:104・Simulation.cs:2600・:2614・InstrumentsOsolve.cs:122・:154。Transport.cs は注のみ。試験：OpeningTransportTests・OpeningSolveTests（TeMarket）・ShipReplaceTests:121。
+- LaborRecipeHeadsShare：p10:17・EconomyStep.cs:838 ほか・Territory.cs:185。試験：LaborRecipeHeadsShareTests・LaborCapacityAlignTests・ElecInfraRemovalHydroTests:133。
+- StapleTwoTier：p04:31・EconomyStep.cs:1344 ほか f2 の 12 か所。試験：StapleTwoTierTests（7）・StapleBudgetBindTests・StapleLambdaFlowTests・StapleSpreadTests・StapleTwoSidedTests・FoodLedgerTests:26・ConservationTests・MilitaryTests・PolityTests（コメント）。旧の道が大きいので、最後に回す。ビットの一致に確信が持てなければ外して報告の先頭に名乗る。
+- 共通：scripts/instruments/flags/flag_life.tsv の 6 行を消す。WriterRatchetTests の旗の名はコメントのみ（宣言の表の値は変えない）。scripts/instruments/c*/ の過去の台本は歴史＝触らない。
+- 名簿：106 CededColonyMilitancy ほか p05・p07 の固定の倍率は触らない（A058・ver2.0 の後）。22 ProcureNational は Transport.cs:267 周辺を grep で確かめ 0 件なら報告に書くだけ。
+- 廃止の名簿の番人（RetiredNameRosterTests）へ名は足さない（旗の名は過去の実装の注・コメントに履歴として残るため）。足す場合は名乗る。
+- 他の線との重なり：fm は Formations.cs・SecessionNames.cs・Instruments の名乗りの列＝重ならない。tq は CrimeTests・PriceRoundTripTests のみ＝重ならない。Coefficients の 6 本の旗の欄は自分の行だけ。
+
+[3] 試験
+- 足す試験：なし（恒等の焼き込み）。旗 0 を置いて赤を見ていた試験は、0 の側の Assert・0 を置く行を外す（12-14 の決まり ①）。新しい道の性質を見る Assert は残す。
+- 書き換える既存の試験：[2] の一覧のクラス。件数は実装後の報告に数えて書く。試験の数の差：0 の側だけの Fact は消える見込み（予言：減少のみ・増加 0）。
+- ソースを走査する番人（㉘）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表の値は変えない予言（旗の名はコメントのみ）。FlagLifeTableTests は 6 行を消して通す。
+- 突然変異：恒等の焼き込みで新しい機構は足さない。既存の機構の試験（CedeRuleToLocalTests T2・OpeningTransportTests・LaborRecipeHeadsShareTests）が、旗の無い新しい道の式を壊す突然変異で赤になることを 1 本ずつ確かめる（使い捨ての木・結果は measurements/m1906_20261215_mut_be.txt）。
+
+[4] 合流の腕 Z（段 2・INSRAW keep_1904）：素の 5 種・計器つき 10 種が m1904 と名乗り行を除いて全行一致。宣言は ident.sh の旗の字のまま：--tests-delta は実測で書く。表と列の増減 0・--added-tables なし・--cost-allow なし。
+- 既知の揺れの予言（(1904) の教訓①）：触れるファイル Simulation.cs・EconomyStep.cs・Territory.cs・Transport.cs のうち [CallerLineNumber] の鍵を持つ口（World.cs:538・Model.cs:233 の移しの口）の呼びを含むのは Simulation.cs・EconomyStep.cs・Territory.cs。行数を変える編集は、消す行の数だけ空のコメント行で埋めて行数を保つ（呼び位置の鍵 cearn_s・flow_s・cpop_s を動かさない）。保てない所があれば実装ログに列挙し、既知の揺れとして腕 Z で扱う。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・M・S11 は回さない。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）を回す。
