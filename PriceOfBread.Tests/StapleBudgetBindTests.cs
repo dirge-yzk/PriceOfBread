@@ -59,7 +59,7 @@ public class StapleBudgetBindTests
                 r.Markets[id].Price = bd.Px[j];
             }
             SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
-            SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
+            SetF(sc, "F2Bp", bp); SetF(sc, "F2Rj", mn);   /* (1935) c273ff 届かない残りの重みの作業欄の名の追従（F2Mn→財ごとの 1 回目の残り F2Rj・同じ値）*/ SetF(sc, "F2Order", order);
             var D = new double[n][]; var Cap = new double[n][]; var Bn = new double[n][]; var Rn = new double[n][]; var sums = new double[n];
             for (int j = 0; j < n; j++)
             {
@@ -356,7 +356,7 @@ public class StapleBudgetBindTests
                 var bp = new double[ng]; var mn = new double[ng]; var order = new Good[n];
                 for (int j = 0; j < n; j++) { int id = Staples[j]; order[j] = r.Goods.First(g => g.Id == id); bp[id] = bd.Bp[j]; mn[id] = 1.0 / n; r.Markets[id].Stock = bd.S[j]; r.Markets[id].Price = bd.Px[j]; }
                 SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
-                SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
+                SetF(sc, "F2Bp", bp); SetF(sc, "F2Rj", mn);   /* (1935) c273ff 届かない残りの重みの作業欄の名の追従（F2Mn→財ごとの 1 回目の残り F2Rj・同じ値）*/ SetF(sc, "F2Order", order);
                 double[]? rho = null;
                 for (int j = 0; j < n; j++)
                 {
