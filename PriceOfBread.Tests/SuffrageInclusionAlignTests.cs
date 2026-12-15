@@ -99,7 +99,7 @@ public class SuffrageInclusionAlignTests
         var cap = w.Regions[0]; var r = w.Regions[1];
         r.Tier = RegionTier.Colonial;
         cap.Culture = "甲"; r.Culture = "乙"; cap.Religion = "子"; r.Religion = "丑";
-        c.CultureDistanceFromEthnic = 0; c.SecessionCultureAdditive = 0.6; c.MinorityMilitancy = 0.5; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
+        c.SecessionCultureAdditive = 0.6; c.MinorityMilitancy = 0.5; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
         w.EthnicEnabled = true;
         w.MigrantNativeSuffrage = mig; w.ColonialSuffrage = col;
         foreach (var p in r.Pops) { p.CoreEthnicShare = new Share(0.4); if (p.IsCommoner) p.Militancy = 0.3; }

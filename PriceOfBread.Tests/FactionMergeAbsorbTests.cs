@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1727) c216mg 大衆運動の合流のくり返しを閉じる（旗 <see cref="Coefficients.FactionMergeAbsorb"/>・形 A′）。
+/// <summary>(1727) c216mg 大衆運動の合流のくり返しを閉じる（旗は 12-15 (1903) で焼いた・形 A′）。
 /// 範囲内に既にある運動（同じ組と思想・別の州・国の州の内・合流の距離の内）が残る塊は別の勢力として作らず、合流で小さい側は外す。
 /// 盤面は試験の中で置く（仏 1789 を 8 か月進めた世界の POP を書き換える：全ての POP が自由主義・闘争度 0.5・意識 0・不満度 0、置いた州だけ大衆の不満度を置く）。
 /// 期待値は試験が盤面から自分で数える（年表の文の〈に合流した〉を数える・結束は g＝成長率×0.5 から手で足す）。旗 0 の対照（今の形）を各試験の中に持つ。
@@ -14,16 +14,14 @@ public class FactionMergeAbsorbTests
     private const int Lib = (int)Ideology.Liberalism;
     private const int Trad = (int)Ideology.Traditionalism;
 
-    private static World Board(double absorb, INationAgent? agent = null)
+    private static World Board(INationAgent? agent = null)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1789), agent ?? new NullAgent());
         sim.Run(8);
         var w = sim.World; var c = w.Coef;
-        c.FactionMergeAbsorb = absorb;
         c.ConsciousnessSpeed = 0;
         Assert.True(w.ParliamentEnabled, "前提：Factions.Step が走る世界");
         Assert.True(c.FactionMergeRangeKm > 0, "前提：合流が休眠していない");
-        Assert.Equal(1.0, c.FactionMergeOnce);   // 旗 0 の対照は今の木の形（(1704) の控えあり）
         w.Suffrage = Suffrage.None;
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
@@ -96,11 +94,10 @@ public class FactionMergeAbsorbTests
         => FactionSnapshot.ComputeClusters(w, false, null).Any(o => ReferenceEquals(o.Region, r) && o.Bloc == 2 && o.Ideo == Lib && o.Size >= 0.01 * RegionPop(r));
 
     [Fact]
-    public void T1_吸われた塊は消えてまた現れても勢力にならず行は増えない_旗0は作り直しで増える()
+    public void T1_吸われた塊は消えてまた現れても勢力にならず行は増えない()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             var (_, sb) = Cells(a, b);
             for (int k = 0; k < 3; k++) Factions.Step(w, w.Coef);
@@ -112,21 +109,18 @@ public class FactionMergeAbsorbTests
             Assert.True(Seen(w, b), "対照：b の塊は見えている");
             Assert.NotNull(Find(w, a));
             Assert.Equal(MergeLines(w), MergeLines(w, b, a));   // 合流の行は b→a だけ
-            if (flag > 0)
             {
                 Assert.Null(Find(w, b));                 // b の塊は a の運動の一部（勢力にならない）
                 Assert.InRange(MergeLines(w), 0, 1);
             }
-            else Assert.True(MergeLines(w) >= 2, $"旗 0：作り直しで行が増える（{MergeLines(w)}）");
         }
     }
 
     [Fact]
     public void T2_範囲内の3つの塊は1つの運動になり_組ごとの行は1回まで()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 2); var a = rs[0];
             SetCell(a, 0.03 * RegionPop(a));
             SetCell(rs[1], 0.02 * RegionPop(rs[1]));
@@ -135,21 +129,18 @@ public class FactionMergeAbsorbTests
             for (int k = 0; k < 6; k++) Factions.Step(w, w.Coef);
             Assert.True(rs.All(r => Seen(w, r)), "対照：3 つの塊は見えている");
             int alive = rs.Count(r => Find(w, r) is not null);
-            if (flag > 0)
             {
                 Assert.Equal(1, alive);
                 foreach (var r in rs) foreach (var s in rs) Assert.InRange(MergeLines(w, r, s), 0, 1);
             }
-            else Assert.True(alive >= 2, $"旗 0：吸われた側が勢力として残る（{alive}）");
         }
     }
 
     [Fact]
-    public void T3_吸われた塊が主より大きくなっても関係は入れ替わらない_旗0は逆向きの行()
+    public void T3_吸われた塊が主より大きくなっても関係は入れ替わらない()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             Cells(a, b);
             for (int k = 0; k < 2; k++) Factions.Step(w, w.Coef);
@@ -157,21 +148,18 @@ public class FactionMergeAbsorbTests
             SetCell(a, 0.012 * popA); SetCell(b, 0.024 * popA);   // b の組が a の 2 倍（どちらも州の人口の 1% 以上）
             for (int k = 0; k < 2; k++) Factions.Step(w, w.Coef);
             Assert.True(Seen(w, a) && Seen(w, b), "対照：2 つの塊は見えている");
-            if (flag > 0)
             {
                 Assert.Equal(0, MergeLines(w, a, b));
                 Assert.NotNull(Find(w, a)); Assert.Null(Find(w, b));
             }
-            else Assert.True(MergeLines(w, a, b) >= 1, "旗 0：大小が入れ替わると逆向きの行が出る");
         }
     }
 
     [Fact]
     public void T4_継ぎ足しは関係ごとに1回_その後の主は自分の育ちだけ()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag); var c = w.Coef;
+            var w = Board(); var c = w.Coef;
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             Cells(a, b);
             var big = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Cohesion = 0.6 };
@@ -192,17 +180,15 @@ public class FactionMergeAbsorbTests
                 double grown = before + g * (1.0 - before);
                 if (Math.Abs(big.Cohesion - grown) > 1e-12) added = true;
             }
-            if (flag > 0) { Assert.False(added, "旗 1：2 四半期目からの継ぎ足しは無い"); Assert.Null(Find(w, b)); }
-            else Assert.True(added, "旗 0：吸われた側が毎四半期育った分を移す");
+            Assert.False(added, "2 四半期目からの継ぎ足しは無い"); Assert.Null(Find(w, b));
         }
     }
 
     [Fact]
     public void T5_関係の無い2つの合流はどちらも1行ずつ書く()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             foreach (int ideo in new[] { Lib, Trad })
             {
@@ -217,18 +203,17 @@ public class FactionMergeAbsorbTests
     }
 
     [Fact]
-    public void T6_蜂起で結束0にされた運動も吸われたら行を書く_旗0は書かない()
+    public void T6_蜂起で結束0にされた運動も吸われたら行を書く()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             SetCell(b, 0.02 * RegionPop(b));   // b の塊だけ見える（使い切った運動が観測で育つ）
             var big = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 1e9, FightHeads = 1e9, AvgMilitancy = 0.5, Cohesion = 0.6 };
             var spent = new FactionState { Region = b, Bloc = 2, Ideo = Lib, Size = 10, FightHeads = 10, AvgMilitancy = 0.5, Cohesion = 0.0 };   // 蜂起の使い切り（Politics.SpendRevolt）と同じ 0
             w.Factions.Add(big); w.Factions.Add(spent);
             Factions.Step(w, w.Coef);
-            Assert.Equal(flag > 0 ? 1 : 0, MergeLines(w, b, a));
+            Assert.Equal(1, MergeLines(w, b, a));
         }
     }
 
@@ -237,7 +222,7 @@ public class FactionMergeAbsorbTests
     {
         string Run(bool player)
         {
-            var w = Board(1.0);
+            var w = Board();
             if (w.SelfPower is { } sp) sp.IsPlayer = player;
             var rs = Near(w, 2);
             SetCell(rs[0], 0.03 * RegionPop(rs[0])); SetCell(rs[1], 0.02 * RegionPop(rs[1])); SetCell(rs[2], 0.015 * RegionPop(rs[2]));
@@ -258,7 +243,7 @@ public class FactionMergeAbsorbTests
     {
         foreach (var kind in new[] { "距離", "思想" })
         {
-            var w = Board(1.0);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             if (kind == "距離") w.Coef.FactionMergeRangeKm = 0.5 * Km(a, b);
             int ideo = kind == "思想" ? Trad : Lib;
@@ -274,12 +259,10 @@ public class FactionMergeAbsorbTests
     [Fact]
     public void T8_計器は吸われた塊と同じ組のくり返しを数える()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag);
+            var w = Board();
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
             Cells(a, b);
-            if (flag == 0) w.Coef.FactionMergeOnce = 0;   // 旗 0 の対照は毎四半期の行（同じ組のくり返しを数える側）
             var led = new Instruments.Facfloor2PairLedger();
             int repeat = 0;
             for (int k = 0; k < 4; k++)
@@ -290,15 +273,9 @@ public class FactionMergeAbsorbTests
             }
             var x = Instruments.Facfloor2Count(w);
             var last = Instruments.Facfloor2PairCount(w, led);
-            if (flag > 0)
             {
                 Assert.Equal(1, x.FacAbsorbed);                     // b の塊は見えていて勢力が無く、範囲内に a の運動がある
                 Assert.Equal((0, 0, 0, 0), (repeat, last.Pairs, last.Pairs2, last.PairMax));   // 同じ四半期に生まれた b は勢力にならない＝行 0
-            }
-            else
-            {
-                Assert.Equal(0, x.FacAbsorbed);                     // 旗 0：見えた塊は全て勢力
-                Assert.Equal((3, 1, 1, 4), (repeat, last.Pairs, last.Pairs2, last.PairMax));   // b→a を 4 四半期＝くり返し 3・組 1・最大 4
             }
         }
     }

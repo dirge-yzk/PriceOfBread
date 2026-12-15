@@ -1,0 +1,17 @@
+suite0 start 11:26:44 tree=faccb4990
+S11 start 11:26:45 tree=faccb4990
+readS11 start 11:47:53
+suite0 end 11:54:54 rc=0 4043（list 一致）・FullLength 6・savetest・leakhunt OK
+armz start 11:55:04 tree=e9375d3b4
+M start 11:55:04 tree=faccb4990
+M end 12:29:00 est 233.0
+readM start 12:29:33
+b5 start 12:29:34
+b5 end 12:36:07 est 232.5（m1904 の b5 と全行一致）
+readS11 end 12:35:12
+a11 mv 12:39
+armz raw deleted 12:45
+base_ins mv 12:54
+readM end 12:53:48
+deleted D:/PoB_work/keep_1901 12:55
+deleted E:/PoB_work/keep_1888 12:55

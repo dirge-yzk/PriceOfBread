@@ -23,7 +23,6 @@ public class FoodLedgerTests
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.StapleTwoTier = 0;   // (1714) c211f2：この番人は旗 0 の道（交差の弾力・0.4〜1.4・繰り入れ）の手の算術＝旗 0 の道が残る間（焼き込みまで）試験の中で旗 0 を置く。旗 1 の働きは StapleTwoTierTests
             coef(w.Coef);
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = harvest; r.WeatherBandFactor = 1.0;
@@ -50,7 +49,7 @@ public class FoodLedgerTests
     public void 前提_係数は番人の手の算術が置いた値()
     {
         var c = new Coefficients();
-        Assert.Equal(0.6, c.CrossElasticity); Assert.Equal(0.4, c.PriceFactorMin); Assert.Equal(1.4, c.PriceFactorMax);
+        Assert.Equal(0.4, c.PriceFactorMin); Assert.Equal(1.4, c.PriceFactorMax);
         for (int i = 0; i < 5; i++) Assert.Equal(E[i], Catalog.Goods[Staples[i]].BaseNeed);
     }
 
@@ -76,20 +75,6 @@ public class FoodLedgerTests
     }
 
     [Fact]
-    public void T2c_締めの量_過分と不足の小さい方_丸めの許容以下の不足と正でない過分は足さない_手の数字()
-    {
-        Assert.Equal(0.3, EconomyStep.StapleLedgerCarry(0.3, 0.5, 1.1), 12);    // 過分＜不足＝過分
-        Assert.Equal(0.5, EconomyStep.StapleLedgerCarry(0.8, 0.5, 1.1), 12);    // 過分＞不足＝不足
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(0.8, 0.0, 1.1));        // 不足なし＝満たされた
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(0.0, 0.5, 1.1));        // 過分なし
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(0.8, 1e-16, 1.1));      // 不足が必要量の 1e-9 以下（丸めの 1 ulp）＝満たされたとみなす
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(0.8, 1.1e-9, 1.1));     // ちょうど許容（1e-9×1.1）＝足さない（厳密に超えたときだけ）
-        Assert.Equal(2e-9, EconomyStep.StapleLedgerCarry(0.8, 2e-9, 1.1), 15);  // 許容を超えた不足は足す
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(double.NaN, 0.5, 1.1)); // NaN は足さない
-        Assert.Equal(0.0, EconomyStep.StapleLedgerCarry(0.8, double.NaN, 1.1));
-    }
-
-    [Fact]
     public void T4_凶作で市場の主食の需要が増え_豊作で減り_平年では旧の式と変わらない()
     {
         (double Market, double Old, double Extra) Run(double harvest)
@@ -106,6 +91,31 @@ public class FoodLedgerTests
         Assert.Equal(good.Old - good.Extra * 0.3, good.Market, 9);   // 手の算術：自給の増え分 (1.3−1.0) だけ減る
         // 凶作の増え方の手の算術：Σ Size×E×自給率×(1−0.7) だけ増える
         Assert.Equal(bad.Old + bad.Extra * 0.3, bad.Market, 9);
+    }
+
+    [Fact]
+    public void 不変条件_充足は台帳の前以上で必要量を超えない()
+    {
+        // 台帳が実際に足す盤面：パンと米が 100 倍で在庫わずか・野菜とジャガイモとトウモロコシが 0.01 倍で在庫十分＋農民＋凶作。
+        //   過分（安い財を買い過ぎ）と不足（高い財が買えない）が同じ POP に立つ＝台帳が足す。Ratio の盤面や米の在庫 0 の盤面は ua の後は足す量が 0 で、突然変異（台帳の符号・過分の取り方）が通ってしまう（c263fi の探索）。
+        //   台帳が足す量は盤面によって 0 になりうる（ua の後）ので Carry>0 は要求しない。
+        double[] ratio = [100, 100, 0.01, 0.01, 0.01];
+        double[] stock = [1, 1, 1e9, 1e9, 1e9];
+        var (_, b) = Month(c => { }, ratio, stock, harvest: 0.8, ins: true);
+        var d = Instruments.FdDiagOf(b);
+        Assert.NotNull(d);
+        int checkedPops = 0;
+        foreach (var p in b.Pops)
+        {
+            Assert.True(double.IsFinite(p.FoodMet), $"{p.ClassName} 充足が有限でない {p.FoodMet}");
+            Assert.True(p.FoodMet <= p.FoodNeed * (1 + 1e-9) + 1e-12, $"{p.ClassName} 充足が必要量を超えた {p.FoodMet}/{p.FoodNeed}");
+            checkedPops++;
+        }
+        Assert.True(checkedPops >= 8, $"前提：調べた POP が少ない {checkedPops}");
+        Assert.True(d!.StapleNeed > 0 && d.PopK > 0, "前提：盤面に主食の必要がある");
+        double metSum = b.Pops.Sum(p => p.FoodMet);
+        Assert.True(metSum >= d.OldMet - 1e-9 * d.StapleNeed, $"台帳の後の充足が台帳の前を下回った {metSum} < {d.OldMet}");   // 台帳は充足を下げない（足すだけ）
+        Assert.Equal(0.0, d.OverNeedPopK);   // 計器の観測（FoodMet が必要量を超えた POP の人口）も 0
     }
 
     [Fact]
@@ -131,7 +141,7 @@ public class FoodLedgerTests
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 if (rx.IsMatch(c >= 0 ? line[..c] : line)) n++;
             }
-        Assert.True(n <= 3, $"FoodMet の書き手が増えた {n} > 3（増やすなら基準値の更新を宣言する）");
-        Assert.True(n >= 3, $"FoodMet の書き手が減った {n} < 3（①の締めを消したなら基準値を下げる）");
+        Assert.True(n <= 2, $"FoodMet の書き手が増えた {n} > 2（増やすなら基準値の更新を宣言する）");
+        Assert.True(n >= 2, $"FoodMet の書き手が減った {n} < 2（①の締めを消したなら基準値を下げる）");
     }
 }

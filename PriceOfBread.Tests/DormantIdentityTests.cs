@@ -45,16 +45,16 @@ public class DormantIdentityTests
         // ★SubsistenceStage2（(849) c69ss 自給の段 2）は (870) c72ss が 2026-11-06 に 1 で**点火**＝この表から外した。
         "UrbanFlowReal",               // ★(706) 線 urb3：州の中の移動を〈移る値打ち〉の対称の相対差に比例させる案B（設計 20261031_都市化の目標の式_設計.md 段2 の器）＝0 で今のシグモイドの式・1 ビットも変わらない。旗 1 の腕は波49（番人 UrbanFlowRealTests）
         // ★FamineGateReturnsRural（(1283) c132fg）は 2026-11-22 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は FamineGateReturnsRuralTests の T1・T2）。旧の注：飢えの門が掛かった月に g が負なら都市→農村へ戻す（0 で門は流れを 0 にするだけ・番人 FamineGateReturnsRuralTests）
-        // ★RuleOrderByRegion（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
+        // ★RuleOrderByRegion〔12-15 (1903) で旗ごと消した〕（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
-        // ★CollapseEndsWar（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
-        // ★UnificationWarOutlook（(1681) c202uw 統一の宣戦の門に緊張の道と同じ勝ち目の判定）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は UnificationWarOutlookTests の U4 と UI の旗 0 の行）。
-        // ★CollapseLoserFullWeary（(1685) c203cl 崩壊の講和の負け手の厭戦を満額の崩壊 1.0 に置く）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は CollapseLoserFullWearyTests の C1z と C2・C3・C4・C5 の旗 0 の対照）。
+        // ★CollapseEndsWar（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
+        // ★UnificationWarOutlook（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1681) c202uw 統一の宣戦の門に緊張の道と同じ勝ち目の判定）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は UnificationWarOutlookTests の U4 と UI の旗 0 の行）。
+        // ★CollapseLoserFullWeary（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1685) c203cl 崩壊の講和の負け手の厭戦を満額の崩壊 1.0 に置く）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は CollapseLoserFullWearyTests の C1z と C2・C3・C4・C5 の旗 0 の対照）。
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝旗 0 の番人（T1 の旗 0 の行）は消し、番人は RailBuyGateWorldTests の T1・T2。
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
-        // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
+        // ★NoContactCollapseBlank（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
         // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T5z は消し、番人は ReceiveCapRoomTests。
         // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T7z は消し、番人は ReceiveCapRoomTests。
         // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T1z は消し、番人は ReceiveCapRoomTests。
@@ -130,7 +130,6 @@ public class DormantIdentityTests
         // ★ColonyPlantationRent（実バグ B5＝植民地格の昇格州に大農園の地代）は 2026-10-02 (173) で**点火**（R1＋c6・旗ごと削除）＝この表から外した。
         // ★CivilWarPredicateUnified は 2026-09-08 に 1.0 で**点火**（F3b蜂起doc §5 段3・作者裁定②）＝この表から外した。
         "RevoltIgnitionIntensity",      // F3b蜂起doc 段4＝点火の付け替え（門1＝FactionStrength÷f.Size の示強量）。0で旧2門（力の門＋好機/圧倒）＝厳密恒等
-        "RevoltGrievanceWeight",        // F3b蜂起doc 段4＝門2の怨嗟の重み（min(1, FactionRejectionMutation×Rejections)）。0で加算項が消える
         "RevoltVoiceFloor",             // F3b蜂起doc 裁定1＝(1−発言権)の床（旧支配層と普選後の大衆の恒久ゼロを外す）。0で FactionStrength は1命令も変わらない
         // ★SoldierDefectionByMilitancy（F3b蜂起doc 段5＝守備兵の寝返りは割合）は 2026-09-29 処理の一元化 段3 で**点火**（係数ごと削除）＝この表から外した。
         // ★RevoltCooldownRetire（F3b蜂起doc 段6＝共有クールダウンの退役）は 2026-09-29 に**点火**（作者裁定「根拠のない待ち」・旗・タイマー・係数ごと削除）＝この表から外した。
@@ -199,14 +198,13 @@ public class DormantIdentityTests
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
         // ★ConscriptTargetByEnvelope（(1658) c197rc 戦時の徴募の目標を器で押さえる）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は ConscriptTargetByEnvelopeTests の T2・T4〔旗 0 と旗 1 の盤面を並べる〕）。
-        // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 と 1 の番人は FallAnchorCommonerMeanTests）
+        // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（12-15 (1903) で旗ごと消した・番人は FallAnchorCommonerMeanTests）
     ];
 
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
     private static readonly string[] DormantOneFields =
     [
         "FactoryBuildPriceGateScale",      // 裁定②＝工事の進捗/素材需要の価格ゲート混合（1＝旧恒等・0＝価格を見ずに進む）
-        "RailLayTerrain",                 // (1097) c105rr 段 R のアブレーション：敷く量に地形を掛ける（1＝掛ける・RailByRegion＝0 では読まない）
         "UnificationV1Only",               // ★2026-09-26（fis-27・dorm-52）：統一戦争の名指し（北ドイツ連邦・ドイツ・イタリアの3件）＝1が旧挙動。点火（0＝名指しの撤去）は回8-3（col-19）
     ];
 
@@ -409,7 +407,7 @@ public class DormantIdentityTests
         "ArmyShapeEnabled", "ColonialRegionCession", "ConscriptionScalesWithWar", "EnableFormations", "CultureFormationGate", "CultureFormationNeedsGain", "FormationCapitalMove", "ImposeRegimeEnabled", "PeaceInterventionEnabled", "PeaceInterventionProbe", "InterventionRefusalSymmetric", "InterventionRefusalWar", "RankBracketsMerged", "SubmitCountsAllies", "ThreatUsesColonyValue", "TradeTreatyEnabled", "TradeTreatyAbolished", "VassalDefectionUsesSubmitMeasure", "VassalTransferOnCrush", "WarMilitancyViaTarget", "WarExhaustionMilitancy", "WarMilitancyRatePerMonth", "WarNeedsReach", "WarWearinessDecays", "FrozenTensionDecays", "AntiImperialCoversRegions", "ContinentalLandReach", "LandReachKm", "ColonyCaptureReachGate", "RationingGate", "UnificationWarEnabled", "WarLuckNeedsContact",
         // ★旗の焼き込み 2026-10-18・精査 doc §4 ①-c 人3（出生・台帳・窃盗）と交4（DiscoveryTierGate）
         "FertilityAffectsBirthsOnly", "FertileWomenBirths", "CoupleLimitedBirths", "TradeLedgerFix", "CrimeVictimBasis", "DiscoveryTierGate",
-        // ★旗の焼き込み 2026-10-18・精査 doc §4 ①-c 交5（LandRouteEnabled を除く）。LandRouteEnabled は TransitTests・TradeClearingTests が陸路を切る環境固定に使うので残した
+        // ★旗の焼き込み 2026-10-18・精査 doc §4 ①-c 交5（LandRouteEnabled は (1915) で旗ごと消えた）
         "TradeMonthlyClearing", "WinterPortFreeze", "TradeWeightDynamic", "TradeAccessNormalized", "LandEdgesAvoidWater", "BarrierWallSegments", "TransportShareByPotential", "TransportEnabled", "TransitEnabled", "PortRewireEnabled",
         // ★旗の焼き込み 2026-10-18・精査 doc §4 ①-c A1（AI・世界の既定1.0の旗10本）
         "AiLawGateUnified", "AiLawWriteCoverage", "AiSupplyChainEyes", "AiWorldPriceEntry", "AiProtectiveTariff", "AiBuildGuardRelax", "InvadeShipSeaDistance", "ExternalPressureDerived", "WorldPriceInitFromRefPrice", "CivilWarPredicateUnified",

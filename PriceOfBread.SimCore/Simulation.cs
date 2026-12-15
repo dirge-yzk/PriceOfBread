@@ -537,22 +537,19 @@ public sealed class Simulation
         // 5件（蝦夷地・西部・ウラル・シベリア・ウラジオストク）は普通の州へ畳んだ＝州は1つのスキーマだけになった。〔履歴 Simulation.cs#36〕
         WirePortDistances(regions);
         // 対象は軍需の最終財のみ（InitialArmsIndustryGoods との交差）。〔履歴 Simulation.cs#37〕
-        if (coef.OpeningStockCreditSolved > 0 || coef.InitialArsenalMonths > 0)
+        // 経済の側の定員は歳入を読み助走の前はほぼ0（構築時の EstablishmentOf は人口の側の約7分の1）なので使えない。〔履歴 Simulation.cs#38〕
+        double manpower = 0;
+        foreach (var r in regions) manpower += Military.RegionManpower(r, coef);
+        double natSoldiers = coef.MaxSoldierFraction.Value * manpower;
+        var capReg = regions[0];
+        for (int b = 0; b < coef.MilitaryGoods.Length; b++)
         {
-            // 経済の側の定員は歳入を読み助走の前はほぼ0（構築時の EstablishmentOf は人口の側の約7分の1）なので使えない。〔履歴 Simulation.cs#38〕
-            double manpower = 0;
-            foreach (var r in regions) manpower += Military.RegionManpower(r, coef);
-            double natSoldiers = coef.MaxSoldierFraction.Value * manpower;
-            var capReg = regions[0];
-            for (int b = 0; b < coef.MilitaryGoods.Length; b++)
-            {
-                int g = coef.MilitaryGoods[b];
-                if (g < 0 || g >= capReg.Markets.Length) continue;
-                if (System.Array.IndexOf(InitialArmsIndustryGoods, g) < 0) continue;
-                double monthly = coef.MilitaryUpkeepScale * natSoldiers * coef.MilitaryRates[b];
-                capReg.Markets[g].Stock = System.Math.Max(capReg.Markets[g].Stock, coef.OpeningStockCreditSolved > 0 ? monthly : monthly * coef.InitialArsenalMonths);   // (1712) 旗 1＝1 か月の目標（次の行）と同じ量
-                capReg.Markets[g].TargetStock = System.Math.Max(capReg.Markets[g].TargetStock, monthly);   // 月次需要1ヶ月分＝MarketFlow の在庫目標（TargetStockBuffer=1.0×需要）と同じ物差し
-            }
+            int g = coef.MilitaryGoods[b];
+            if (g < 0 || g >= capReg.Markets.Length) continue;
+            if (System.Array.IndexOf(InitialArmsIndustryGoods, g) < 0) continue;
+            double monthly = coef.MilitaryUpkeepScale * natSoldiers * coef.MilitaryRates[b];
+            capReg.Markets[g].Stock = System.Math.Max(capReg.Markets[g].Stock, monthly);   // (1712) 1 か月の目標（次の行）と同じ量
+            capReg.Markets[g].TargetStock = System.Math.Max(capReg.Markets[g].TargetStock, monthly);   // 月次需要1ヶ月分＝MarketFlow の在庫目標（TargetStockBuffer=1.0×需要）と同じ物差し
         }
         return regions;
     }
@@ -647,7 +644,7 @@ public sealed class Simulation
     internal static double ScarceEndowment(int good, Coefficients c, bool sharedWorld)
     {
         // 史実の英は硫黄をシチリアから運んだ。〔履歴 Simulation.cs#47〕
-        if (!sharedWorld || !Catalog.IsScarceMineral(good, c)) return ResourceEndowment(good);
+        if (!sharedWorld || !Catalog.IsScarceMineral(good)) return ResourceEndowment(good);
         EnsureScarceCounts();
         int k = _scarceCountsWithColonies![good];
         int total = _scarceTotalWithColonies;
@@ -734,7 +731,7 @@ public sealed class Simulation
                 }
             }
             // 総量は産地の賦存を引き上げて保つ（ScarceEndowment）。〔履歴 Simulation.cs#63〕
-            else if (sharedWorld && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#64〕
+            else if (sharedWorld && Catalog.IsScarceMineral(pr.GoodId)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#64〕
             else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, plat, plon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);   // ★Scale=1.0（既定）でビット恒等＝診断用レバー
         }
 
@@ -1256,7 +1253,7 @@ public sealed class Simulation
                     pr.RentShare = coef.PlantationRentShare; pr.OwnerPopIndex = 3;
                 }
             }
-            else if (!w.StepsDiplomacy && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#135〕
+            else if (!w.StepsDiplomacy && Catalog.IsScarceMineral(pr.GoodId)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#135〕
             else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, clat, clon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);
         }
         // 階級構成：実人口は現地住民だけ（保存則＝湧かさない）。〔履歴 Simulation.cs#136〕
@@ -2575,29 +2572,25 @@ public sealed class Simulation
     /// <summary>(1712) c210os 開幕の在庫と銀行の企業への貸しを、今の仕組みの釣り合いの式で解く（呼び手＝MultiNationSim.WarmupEconomy の最初の四半期の後・RebaseOpeningFiscal の後・RebaselineInvariants の前）。
     /// 在庫：全ての州（構築で足した植民地の州を含む）の全ての市場で Stock＝TargetStock＝MarketFlow.TargetStockOf(前の月の需要)。財収支（GoodsBalance）は前在庫を同じだけ動かして閉じる（開幕の置きは構築の 200 と同じ外からの置き）。
     /// 貸し：Credit.TargetLoans（月の歩と同じ純関数・信頼は今の値）との差を Credit.MoveLoans（月の歩と同じ移し方＝外の台帳 Credit から投資家の貯蓄へ）で動かす。
-    /// 新しい状態・倍率・上限と床・持つ表は無い（毎回解く）。国の名を読まない＝プレイヤーと AI は同じ。旗 0 は何もしない（計器は両方の旗で前後を数える）。(1716) 同じ時点で海運の容量を Transport.ShipFixedPoint に置く（旗 OpeningTransportSolved・在庫と貸しの旗とは別）。</summary>
+    /// 新しい状態・倍率・上限と床・持つ表は無い（毎回解く）。国の名を読まない＝プレイヤーと AI は同じ。(1716) 同じ時点で海運の容量を Transport.ShipFixedPoint に置く（旗 OpeningTransportSolved・在庫と貸しの旗とは別）。</summary>
     internal void SolveOpeningStockCredit()
     {
         bool ins = Instruments.On;
         if (ins) Instruments.OsolveBefore(World);
         var c = World.Coef;
-        if (c.OpeningStockCreditSolved > 0)
-        {
-            foreach (var r in World.Regions)
-                foreach (var m in r.Markets)
-                {
-                    double t = MarketFlow.TargetStockOf(c, m.LastDemand);
-                    m.PrevStock += t - m.Stock;
-                    m.Stock = t; m.TargetStock = t;
-                }
-            if (World.Bank is { } bank)
+        foreach (var r in World.Regions)
+            foreach (var m in r.Markets)
             {
-                var target = Credit.TargetLoans(World, c, bank, Credit.GoldOf(World, c, bank), bank.Confidence);
-                List<Pop>? all = null;
-                Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);   // 投資家のいない国だけが読む（Credit.Step の Pops と同じ順）
+                double t = MarketFlow.TargetStockOf(c, m.LastDemand);
+                m.PrevStock += t - m.Stock;
+                m.Stock = t; m.TargetStock = t;
             }
+        if (World.Bank is { } bank)
+        {
+            var target = Credit.TargetLoans(World, c, bank, Credit.GoldOf(World, c, bank), bank.Confidence);
+            List<Pop>? all = null;
+            Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);   // 投資家のいない国だけが読む（Credit.Step の Pops と同じ順）
         }
-        if (c.OpeningTransportSolved > 0 && !(c.OpeningTransportAtWarmupEnd > 0)) World.ShipCapacity = Transport.ShipFixedPoint(World, c);   // (1725) 旗 OpeningTransportAtWarmupEnd 1 ではここで解かない（助走の終わりの SolveOpeningTransport が解く）・(1716) c212ts 開幕の海運の容量を今の買いの規則の不動点に置く（船の財は買わない＝お金と財は動かない・汽船の割合は今のまま・鉄道は開幕に全ての国で買いの門が閉じている＝解かない）
         if (ins) Instruments.OsolveAfter(World);
     }
 
@@ -2605,27 +2598,24 @@ public sealed class Simulation
     /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipPick）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
     /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（BuyToward）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
     /// 在庫の差は前在庫を同じだけ動かして財収支を閉じる（os と同じ外からの置き）。お金は動かさない。他の市場は触らない。新しい状態・倍率・上限と床・持つ表は無い。国の名を読まない＝プレイヤーと AI は同じ。
-    /// 旗（OpeningTransportSolved と OpeningTransportAtWarmupEnd の両方）が 1 でない時は何もしない（計器は両方の旗で前と計器の予言を数える）。</summary>
+    /// </summary>
     internal void SolveOpeningTransport()
     {
         bool ins = Instruments.On;
         if (ins) Instruments.TeBefore(World);
         var c = World.Coef;
-        if (c.OpeningTransportSolved > 0 && c.OpeningTransportAtWarmupEnd > 0)
+        double cap = Transport.ShipFixedPoint(World, c);
+        World.ShipCapacity = cap;
+        double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
+        foreach (var r in World.Regions)
         {
-            double cap = Transport.ShipFixedPoint(World, c);
-            World.ShipCapacity = cap;
-            double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
-            foreach (var r in World.Regions)
-            {
-                if (r.InvestorPopIndex < 0) continue;
-                var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
-                if (pick < 0) continue;
-                var m = r.Markets[pick];
-                double t = MarketFlow.TargetStockOf(c, perGood / (pick == c.ShipTier2GoodId ? steamMult : 1.0));
-                m.PrevStock += t - m.Stock;
-                m.Stock = t;
-            }
+            if (r.InvestorPopIndex < 0) continue;
+            var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
+            if (pick < 0) continue;
+            var m = r.Markets[pick];
+            double t = MarketFlow.TargetStockOf(c, perGood / (pick == c.ShipTier2GoodId ? steamMult : 1.0));
+            m.PrevStock += t - m.Stock;
+            m.Stock = t;
         }
         if (ins) Instruments.TeAfter(World);
     }

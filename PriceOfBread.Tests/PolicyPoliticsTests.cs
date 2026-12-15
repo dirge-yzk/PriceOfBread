@@ -289,16 +289,15 @@ public class PolicyPoliticsTests
             var w = sim.World; var c = w.Coef;
             c.MilitancySpeed = FractionPerQuarter.FromQuarter(0); c.ConsciousnessSpeed = 0;
             c.UnionMobilization = 0;   // 改革派側の加算＝radical には入らないが、盤面の他の書き込みを増やさないため閉じる
-            Assert.True(c.DesperationConsciousnessGate >= 1.0, "前提が崩れた：意識ゲートが休眠＝閉じる対象が無い");
             double sz = 0;
             foreach (var p in w.AllPops()) { p.Militancy = militancy; p.Consciousness = consciousness; if (!p.IsSoldier) sz += p.Size; }   // ★(393) 兵士は保持力 κ の中にいる＝動員（radical）に足さない
             // ⚠規模は Step の**前**に取る：同じ Step の後段で F1（州一揆）が発火して大衆popが死ぬ（闘争度0.9は熱0.9＝門0.5超）
             //   ＝後で数えた規模で予言すると 0.4% ずれる（計器の粒度の罠）。radical を集計するループは後段より前にある。
             Politics.Step(w, c);
-            // 予言：radical = Σ規模×意識×闘争度 ＋ Σ規模×max(0,闘争度−暴動閾値)×重み×(1−ゲート×意識)
+            // 予言：radical = Σ規模×意識×闘争度 ＋ Σ規模×max(0,闘争度−暴動閾値)×重み×(1−意識)
             double expect = sz * consciousness * militancy
                           + sz * System.Math.Max(0, militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight
-                                * (1.0 - c.DesperationConsciousnessGate * consciousness);
+                                * (1.0 - consciousness);
             return (w.RadicalPower, expect);
         }
         // 意識満額＝窮乏チャネルが完全に閉じる層／意識0＝飢えた群衆そのもの（チャネルが全開）。予言と一致＝式に**階級の項がどこにも無い**ことの検査
@@ -651,7 +650,7 @@ public class PolicyPoliticsTests
                      : Catalog.Goods[g].Tier switch { GoodTier.Luxury => 1, GoodTier.Daily => 2, GoodTier.Staple => 3, GoodTier.Service => 4, _ => -1 };
             Assert.True(want == World.StateMonopolyStepOf[g], $"{Catalog.Goods[g].Name} の梯子の群 {World.StateMonopolyStepOf[g]}（期待 {want}）");
         }
-        Assert.Equal(-1, World.StateMonopolyStepOf[Catalog.SaltId]);   // 塩は中間財＝既存の独占レント（gabelle）が運ぶ
+        Assert.Equal(-1, World.StateMonopolyStepOf[Catalog.SaltId]);   // 塩は中間財＝専売の段も独占レントも無い
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         var w = sim.World;
         for (int t = 0; t <= World.StateMonopolyMaxTier; t++)

@@ -130,7 +130,6 @@ public class ElecInfraRemovalHydroTests
         var w = sim.World; var r = w.Region;
         for (int i = 0; i < w.Discovered.Length; i++) w.Discovered[i] = true;
         w.CostPriceLevel = 1.0;
-        w.Coef.LaborRecipeHeadsShare = 1.0;
         r.HydroPotential = 0.0;
         foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId) p.LastInputFill = 1.0;
         foreach (var g in new[] { Catalog.CoalId, Catalog.ElectricityId, Catalog.SteamEngineId, Catalog.HorseId }) r.Markets[g].Price = 1e-4;

@@ -153,24 +153,28 @@ public class CaInstruments1206Tests
         var sim = France(); var w = sim.World; var c = w.Coef;
         Assert.True(w.Regions.Count >= 2, "前提が崩れた：州が 2 つ未満");
         var cap = w.Regions[0]; var r = w.Regions[1];
-        cap.Culture = "甲"; cap.Religion = "子"; r.Religion = "子";   // 宗教は同じ・文化だけ違う＝距離 0.5
-        c.CultureDistanceFromEthnic = 0; c.SecessionCultureAdditive = 0; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
+        cap.Culture = "甲"; cap.Religion = "子"; r.Religion = "子"; r.Culture = "乙";
+        c.SecessionCultureAdditive = 0; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
         w.MigrantNativeSuffrage = MigrantNativeSuffrageLaw.None;
-        foreach (var p in r.Pops) if (!p.IsSoldier) p.CoreEthnicShare = new Share(0.4);   // 選挙権の包含＝中核の割合 0.4
         w.Tariff = 0.8; double stance = w.Tariff * 2 - 1; double ti = 0.3;
         double milSum = 0, crowd = 0;
         foreach (var p in r.Pops) if (p.IsCommoner) { p.Militancy = 0.4; milSum += p.Militancy * p.Size; crowd += p.Size; }
         Assert.True(crowd > 1e-6, "前提が崩れた：州に庶民がいない");
-        double incl = System.Math.Clamp(Politics.RegionAvgSuffrageInclusion(w, r), 0.0, 1.0);
-        double Expect(double cult) => System.Math.Abs(stance - ti) * (milSum / crowd) * 1.5 * (1 + 0.7 * cult) * (1.0 - incl) * (crowd / (crowd + 50));
-        r.Culture = "乙";
-        double with = Politics.SecessionPressure(w, c, r, cap, stance, ti);
-        Assert.True(Expect(0.5) > 1e-9, "前提が崩れた：圧が 0");
-        Assert.Equal(Expect(0.5), with, 12);
-        r.Culture = "甲";   // 文化が同じ＝距離 0（文化の項が落ちる）
-        double without = Politics.SecessionPressure(w, c, r, cap, stance, ti);
-        Assert.Equal(Expect(0.0), without, 12);
-        Assert.True(with > without * 1.2, "文化の違いが圧を上げない");
+        // (1903) 文化の距離は民族の実体から出る＝1−中核の割合（旗は焼いた）。中核の割合を 0.4 と 0.9 に置いて、期待は試験が自分で組む
+        double PressureAt(double core, out double expect)
+        {
+            foreach (var p in r.Pops) if (!p.IsSoldier) p.CoreEthnicShare = new Share(core);
+            double incl = System.Math.Clamp(Politics.RegionAvgSuffrageInclusion(w, r), 0.0, 1.0);
+            double cult = 1.0 - core;
+            expect = System.Math.Abs(stance - ti) * (milSum / crowd) * 1.5 * (1 + 0.7 * cult) * (1.0 - incl) * (crowd / (crowd + 50));
+            return Politics.SecessionPressure(w, c, r, cap, stance, ti);
+        }
+        double with = PressureAt(0.4, out double e1);
+        Assert.True(e1 > 1e-9, "前提が崩れた：圧が 0");
+        Assert.Equal(e1, with, 12);
+        double without = PressureAt(0.9, out double e2);   // 中核が多い＝距離が小さい（文化の項が落ちる）
+        Assert.Equal(e2, without, 12);
+        PressureAt(0.4, out _);
         // 計器の口は同じ関数（関税の姿勢は w.Tariff×2−1・州の関税の利害は r.TariffInterest を読むだけ）
         r.Culture = "乙"; r.TariffInterest = ti;
         Assert.Equal(System.BitConverter.DoubleToInt64Bits(with), System.BitConverter.DoubleToInt64Bits(Instruments.RpPressure(w, r)));
@@ -201,7 +205,7 @@ public class CaInstruments1206Tests
         Assert.True(w.Regions.Count >= 2, "前提が崩れた：州が 2 つ未満");
         var cap = w.Regions[0]; var r = w.Regions[1];
         cap.Culture = "甲"; r.Culture = "乙"; cap.Religion = "子"; r.Religion = "丑";
-        c.CultureDistanceFromEthnic = 0; c.SecessionCultureAdditive = 0.6; c.MinorityMilitancy = 0.5; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
+        c.SecessionCultureAdditive = 0.6; c.MinorityMilitancy = 0.5; c.CultureSecessionWeight = 0.7; c.SecessionPressureScale = 1.5; c.ColonyPromotionMinPop = 50;
         w.MigrantNativeSuffrage = MigrantNativeSuffrageLaw.None;
         typeof(World).GetProperty("EthnicEnabled")!.SetValue(w, true);
         foreach (var p in r.Pops) { if (!p.IsSoldier) p.CoreEthnicShare = new Share(0.4); if (p.IsCommoner) p.Militancy = 0.4; }

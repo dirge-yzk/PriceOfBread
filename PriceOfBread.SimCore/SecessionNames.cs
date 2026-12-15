@@ -49,9 +49,20 @@ public static class SecessionNames
         return Unique(head + BareName(parentName), existing);
     }
 
+    /// <summary>(1905) 政体ごとの表示の別名（元の名×表示の政体→別名・台帳 B043・作者「全て推奨で」で推奨を採った）。名乗りで名が変わった国（名≠元の名）には当てない。
+    /// Name を変えない＝表示だけ。別名は国号を含む（TitledName を足さない）。</summary>
+    private static readonly Dictionary<(string BaseName, Polity Polity), string> PolityAliases = new()
+    {
+        [("ロシア", Polity.ProletarianDictatorship)] = "ソ連",
+        [("清", Polity.Republic)] = "中華民国",
+        [("オスマン", Polity.Republic)] = "トルコ共和国",
+    };
+
     public static string DisplayName(Power p, Polity? shown, IReadOnlyList<War> wars)
         => GovernmentPrefix(p, wars) is { } head ? head + BareName(p.Name)
-         : PrefixLength(p.Name) > 0 ? p.Name : TitledName(p.Name, shown);
+         : PrefixLength(p.Name) > 0 ? p.Name
+         : p.Name == p.BaseName && shown is { } pol && PolityAliases.TryGetValue((p.BaseName, pol), out var alias) ? alias
+         : TitledName(p.Name, shown);
 
     public static string WarName(Power p, IReadOnlyList<War> wars)
         => GovernmentPrefix(p, wars) is { } head ? head + BareName(p.Name) : p.Name;

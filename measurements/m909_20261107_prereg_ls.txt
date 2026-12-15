@@ -9,7 +9,7 @@
 - 触るファイル＝PriceOfBread.SimCore/world.json（名簿 7 国の "landOwnership" の 1 行ずつ＝7 行・各国の "rule" の行の直後）・新しい試験 PriceOfBread.Tests/LandOwnershipDataTests.cs・scripts/instruments/c78ls/・measurements/m909_*。
 - 入れない物：B-2b（国家の枠・露・瑞）・B-1（売り買い）・A-2・率の欄（farmLordShare）・EconomyStep.cs・Simulation.cs・NationConfig.cs・InstrumentsLandshare.cs・LandShareTests.cs（c78sm の持ち物）・OpeningBakeTests の焼き直し（合流）・WriterRatchetTests の書き換え・App・Display・Runner。
 
-[1] 値（下書き docs/202611/20261106/20261106_土地の持ち分の段B-2-0_前例の水準(c)・盤面m873_下書き.md §1-1 の割り直しの値・材料 §C の幅）
+[1] 値（下書き docs/202611/20261106/20261106_土地の持ち分の段B-2-0_前例の水準(c)・盤面m873_下書き.md〔削除済み・git の履歴にある〕 §1-1 の割り直しの値・材料 §C の幅）
 - 枠の順＝貴族・教会・農民の自作・市民の地主。B-2a の値＝N′＝N＋C（国家の枠を貴族へ畳む）・K・P・B。§1-1 の割り直しの値（3 桁）をそのまま足す。
 - 丸めの規則：N′ は N と C の 3 桁の値の和。4 枠の和が 3 桁で 1.000 でない国は、残差を貴族の枠で吸って 1.000 にする（該当はプロイセンだけ＝0.609＋0.294＝0.903・和 0.999→貴族 0.904）。新しい係数ではない（エンジンは LandOwnershipShares で和で割る）。
   | 国 | 貴族 N′ | 教会 K | 農民 P | 市民 B | 和 | 確からしさ |

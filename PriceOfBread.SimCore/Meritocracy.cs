@@ -7,7 +7,7 @@ public static class Meritocracy
     public static void Step(World w, Coefficients c)
     {
         Span<int> targets = stackalloc int[5];
-        bool fallReform = c.FallAnchorReform > 0; bool commonerMean = c.FallAnchorCommonerMean > 0;
+        bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[3 * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の EmptySeatIncome には使わない＝移動の後は POP が変わる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
@@ -19,16 +19,16 @@ public static class Meritocracy
         if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
         {
-            double openPop = 0, openAsset = 0;   // (1662) 閉じた上流（貴族・聖職者）を除く頭数と資産＝旗 FallAnchorCommonerMean の物差しの母集合
+            double openPop = 0, openAsset = 0;   // (1662) 閉じた上流（貴族・聖職者）を除く頭数と資産＝転落の物差しの母集合
             double total = 0, modern = 0, totalSav = 0, totalAsset = 0;
             foreach (var p in r.Pops)
             {
                 total += p.Size; totalSav += Math.Max(0, p.Savings.Value); if (p.IsModernElite) modern += p.Size;
-                if (fallReform) totalAsset += Math.Max(0, p.Savings.Value); if (commonerMean && !p.Closed) { openPop += p.Size; openAsset += Math.Max(0, p.Savings.Value); }
+                if (fallReform) totalAsset += Math.Max(0, p.Savings.Value); if (!p.Closed) { openPop += p.Size; openAsset += Math.Max(0, p.Savings.Value); }
             }
             if (total <= Eps) continue;
             double avgPerCap = totalSav / total;
-            double fallAvg = commonerMean && openPop > Eps ? openAsset / openPop : fallReform ? totalAsset / total : avgPerCap;   // (1662) 平民 0 の州は今の平均
+            double fallAvg = openPop > Eps ? openAsset / openPop : fallReform ? totalAsset / total : avgPerCap;   // (1662) 平民 0 の州は今の平均
 
             double modernity = PolityModernity(w.Polity);
             double m = PoliticalQuantities.Clamp01(modernity + (modern / total) * c.MeritGroupWeight);

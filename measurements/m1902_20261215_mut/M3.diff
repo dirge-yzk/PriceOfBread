@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/MarketFlow.cs b/PriceOfBread.SimCore/MarketFlow.cs
+index 99da6f085..d44a4ceaf 100644
+--- a/PriceOfBread.SimCore/MarketFlow.cs
++++ b/PriceOfBread.SimCore/MarketFlow.cs
+@@ -407,7 +407,7 @@ public static class MarketFlow
+ 
+     /// <summary>(1712) 市場の在庫目標＝需要×覆う月数（TargetStockBuffer）。月の流れ（StepDay）と開幕の解き（Simulation.SolveOpeningStockCredit・SolveOpeningTransport）が同じこの 1 本を呼ぶ。
+     /// (1902) c265pr 参照の値での需要で取る＝需要×(値÷rp)^PriceElasticity（需給の差 GoodsY の eD と同じ弾力・同じ rp）。値が高く需要が縮んだ月も目標が縮みすぎない。需要 0 なら 0。比 1 なら旧の目標とビットで同じ。</summary>
+-    internal static double TargetStockOf(Coefficients coef, double demand, double priceOverRef) => coef.TargetStockBuffer * demand * DetMath.Pow(priceOverRef, coef.PriceElasticity);
++    internal static double TargetStockOf(Coefficients coef, double demand, double priceOverRef) => coef.TargetStockBuffer * demand * DetMath.Pow(priceOverRef, -coef.PriceElasticity);
+ 
+     /// <summary>(1902) c265pr 目標の比＝値÷rp・rp＝Max(RefPrice×州の物価, Eps)（StepDay の財の枝の rp と同じ守り）。</summary>
+     internal static double PriceOverRef(double price, double refPrice, double pl) => price / System.Math.Max(refPrice * pl, Eps);

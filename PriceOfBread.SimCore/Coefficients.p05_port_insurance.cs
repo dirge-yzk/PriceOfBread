@@ -31,7 +31,6 @@ public sealed partial class Coefficients
     public double CessionUnified = 0;               // 0＝今の 4 経路（ColonyList の奪取・植民地格の州の複数割譲・境界改定・戦利品）の候補と費用と予算のまま・1 ビットも変わらない
     public FractionPerQuarter DefeatShockDecayPerQuarter = FractionPerQuarter.FromQuarter(0.15);   // 敗戦ショックと戦勝ショックの四半期の減る割合（残る分は 1−これ＝0.85・1.0 から数年で消える）
     public double DefeatShockLegitWeight = 0.075;  // 敗戦ショック→正統性の低下幅（leg −= これ×DefeatShock）
-    public double CedeRuleToLocal = 1;   // 0＝割譲は支配の区分と外国持分を触らない・1＝地元へ移す
     public double CededColonyMilitancy = 0.3;      // 移転州（被征服地）の pop に上乗せする不満（征服への反発＝高すぎると即分離）
     public double RevanchismTension = 70.0;        // 復讐心：領土を奪われた国が勝者へ抱く恒久的遺恨（緊張上乗せ・ライバル閾値40超で失地回復戦を駆動）
     public double ConcertReparationRestraint = 0.04;  // 会議外交＝ウィーン体制（傍観する非交戦列強が勝者の賠償を削る＝サンステファノ→ベルリン1878）
@@ -58,8 +57,6 @@ public sealed partial class Coefficients
     public RatePerMonth WarCasualtyRatePerMonth = new(0.002 / Military.WorkingMenStdShare);   // 戦死（上限前）＝兵士POP×（接触÷自軍の Military）×これ/月＝自軍のうち実際にぶつかった兵の、月の死亡率（無次元）
     public RatePerMonth WarCasualtyCapPerMonth = new(0.04);   // 戦死の月の上限
     public Share OfficerCasualtyShare = new(0.06);    // B-1：戦死の一部が士官＝伝統支配層(貴族)にも及ぶ割合＝WarFeverを煽る貴族も血を流す（士官は少数なので小・上限は貴族の5%/月）
-    public double UnificationPeaceAnnex = 1;   // (1693) c205ud 旗：1＝講和の割譲の段（TerritoryCessionScore 以上・戦争の種類は問わない・保護国の枝より先）が負け手の最後の 1 州を求め、その負け手が勝ち手の今の統一の目的の標的（Formations.UnificationTargets）で、割譲と同じ投射圏・上陸・予算の判定に届けば、国ごと併合する（四半期の末に MultiNationSim.DissolveNation の annex・被征服の不満は割譲と同じ）・0＝旧（最後の 1 州は割譲しない）
     public double InvadeSparesAlly = 1;   // (1701) c207ca 旗：1＝侵略の門（World.CanInvade）は同盟を結んでいる相手（Diplomacy.HasAlliance）を通さない（理由〈同盟国〉・AI もプレイヤーも同じ門）／0＝同盟を見ない旧の門
-    public double MediationSparesAlly = 1;   // (1708) c209ma 旗：1＝列強の調停を拒んだ側が調停した列強と同盟中（Diplomacy.HasAlliance）なら宣戦しない（緊張 +22 と年表〈調停を拒んだ〉は残す・AI もプレイヤーの調停も同じ本体）／0＝同盟を見ない旧の門
 
 }

@@ -527,7 +527,7 @@ public static partial class Instruments
             a.GotRail += gR; a.GotLoco += gL; a.Paired += pq; a.UnpRail += gR - pq; a.UnpLoco += gL - pq;
             double tPost = r.RailTrack, dT = tPost - a.TPre;
             double terr = 1.0;
-            if (C.RailLayTerrain > 0) { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
+            { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
             double capBought = boughtUnits * C.TransportCapPerUnit;
             a.Bought += capBought; a.LaidTerr += dT * terr;
             double ulpT = 1e-15 * Math.Max(Math.Abs(a.TPre), Math.Abs(tPost));   // ΔT を大きな在庫の差で読む丸め（倍精度の分解能）

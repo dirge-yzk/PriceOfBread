@@ -153,7 +153,7 @@ public class BundleBetaRemovalTests
             {
                 int gi = pr.GoodId;
                 if (!(pr.Output > 0) || pr.LaborPopIndex != r.ArtisanPopIndex || pr.OwnerPopIndex != r.ArtisanPopIndex) continue;
-                if (gi == Catalog.SaltId || gi == Catalog.TeaId || gi == c.MedicalGoodId) continue;   // 独占レントと保険の無い財だけ
+                if (gi == Catalog.TeaId || gi == c.MedicalGoodId) continue;   // 独占レントと保険の無い財だけ
                 var g = r.GoodOf(gi);
                 bool service = g?.Tier == GoodTier.Service;
                 var parts = ProductionDiag.ExplainPrice(w, r, gi);

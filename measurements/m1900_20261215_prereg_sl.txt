@@ -1,0 +1,39 @@
+(1900) c264sl 事前登録（実装の前に単独でコミット）  12-15  署名: Claude Sonnet 5.5
+種類: 恒等（本体の軌道は変わらない）。上書き 23 (d) ① ・台帳 A093 の追記。専売と独占レントの統合は ver2.0 の後＝入れない。
+
+[1] 恒等の線・予言
+- 消す物＝BuyerWedge の monRent の条件の gi == Catalog.SaltId。残す条件は gi == Catalog.TeaId だけ。
+- 軌道は変わらない予言の根拠（grep と BaseNeed で確かめた）:
+  * Catalog.cs:35 塩の BaseNeed は 0.0（Tier=Intermediate）。
+  * BuyerWedge の呼び手は 4 つ。EconomyStep.cs:1413（POP の買いのループ。`if (!needless)` の中。塩は effBaseNeed==0 かつ教育・新聞・役務でないので needless で呼ばれない）・
+    :2546（主食の籠。Tier==Staple かつ e!=0 だけ。塩は来ない）・ProductionDiag.cs:33（画面の値段の内訳＝軌道に書かない）・PolicyPoliticsTests.cs:480,485（stateMonop だけを読む）。
+  * 払いの枝 :1621 は monRent>0 の時だけ。塩では monRent が 0 になる＝else（国庫）の枝は、投資家の層の無い州の茶が使うので残す。
+  * 浮動小数の順序が変わる箇所は無い（条件式から項を消すだけ・式 1+stateMonop+distM+monRent の形は同じ）。同じ盤面の旧と新の食い違いは紙の台本で 0 件（塩は BuyerWedge に届かない）。
+- 届くなら恒等でない＝外して報告に回す。
+- App・Display・Runner は 0 行。画面（GameViewModel.Production.cs:821 の legalMonopoly）は parts.MonopolyRent>1e-9 を読む＝塩で 0 になるだけで直しは要らない（App は触らない・SaltId の字が 1 つ残るのは App の側の掃除として申し送る）。
+  財の詳細の塩の〈独占〉の札と 15% の項が消える件は画面の側の直しが要らない。
+
+[2] 消す物・残す物（行は c435a90c6 の木）
+消す: EconomyStep.cs:601 の `gi == Catalog.SaltId ||`。
+注から塩を消す: EconomyStep.cs:584（MonopolyDegree の summary）・:600（BuyerWedge の注）・:1621（払いの注〈塩(6)は国庫(王室のgabelle)へ〉）・Coefficients.p04_trade.cs:8（MonopolyRentPremium の注）。
+残す: else の枝（region.StateSpent[StateMonopoly] -= monPay）・MonopolyRentPremium の値 0.15・独禁法の係数・専売（StateMonopoly）の段・Catalog.SaltId（製法の投入で使う）。
+読み手の grep（gi == Catalog.SaltId の形）: SimCore 1（:601）・App 1（GameViewModel.Production.cs:821 は別の条件式・触らない）・Runner 0・Tests 2（BundleBetaRemovalTests.cs:156 の skip 条件・ProductionDiagTests.cs:424 の ExplainPrice）・scripts 0・measurements の台本 0（mut_lb.py などは monRent の語を持つが塩の条件を写していない）・
+POB_COEF の名前 0（係数の名前は変えない）・SaltId のセーブの名前 0。route_anchors.tsv に monRent・BuyerWedge の鍵は 0 行。名簿 4 Industrialization：試験のループを畳むので Tests の読み手が 1 つ減る（名簿の値 90・91・113・146・164〜166 ほかには触れない）。
+他の線との重なり（c264bw＝Simulation.cs 出生・c264cx＝EconomyStep.cs の CrossSubstitution と計器の月の幾何平均と bindSum・Coefficients.cs の CrossElasticity・InstrumentsFd.cs）: sl は EconomyStep.cs の :584・:600・:601・:1621 だけ＝行は離れている。Coefficients は p04_trade.cs（別ファイル）。docs/機能の台帳.md は cx が S04-09・S04-H002・sl が S04-38 の行＝行が別。
+
+[3] 書き換える試験（名と数）と突然変異
+書き換える試験は 3 本・足す試験 0・消す試験 0＝試験の数の差は 0（4054 のまま）。
+ a. PriceOfBread.Tests.Ui/ProductionDiagTests.cs:410〜433 `独占レントの度合は物理側の1本から価格分解と表示が読む`：Catalog.SaltId を Catalog.TeaId へ・文字列〈塩のレント〉2 か所（:427 と summary の塩）を〈茶のレント〉へ。
+    foreach (ind) の r.Industrialization の書き込みは度合を読まない（★(605)）＝ループを畳んで書き込みを消す（廃止済みの工業化度の読み書きが 1 つ減る）。Assert の式（唯一定義との厳密一致・Premium×度合・Privileges の下限・独占の無い財は 0・Premium 0 で 0）は同じ。
+    塩が 0 になる行を足す: Assert.Equal(0.0, ExplainPrice(w, r, Catalog.SaltId).MonopolyRent)（塩の枝を戻す突然変異で赤になる向きの番人）。
+ b. PriceOfBread.Tests/PolicyPoliticsTests.cs:654 の注だけ（Assert は同じ）：塩は中間財＝専売の段も独占レントも無い。
+ c. PriceOfBread.Tests/BundleBetaRemovalTests.cs:156：skip の条件から SaltId を外す（独占レントと保険の無い財だけを見る意味は変わらない＝塩は独占レント 0 になるので Assert.Equal(0.0, parts.MonopolyRent) が成り立つ）。外して赤になるなら元へ戻して報告に回す。
+突然変異（差分と結果は measurements/m1900_20261215_mut_sl/ へ・SimCore は元に戻す）:
+ M1: monRent の条件から TeaId を外す（gi == Catalog.SaltId だけにする）→ ProductionDiagTests の直した試験が赤（茶のレントが 0）。
+ M2: 塩の枝を戻す（gi == SaltId || gi == TeaId）→ 同じ試験の塩 0 の行が赤。
+ソースを走査する番人（㉘）の点検: 工業化度の読み手の許可表（Tests の読み手が 1 減る側＝許可表の件数は増えない）・`new MoneyStock(` の件数は変わらない（0 行）・route_anchors.tsv の鍵の行は触れない（grep 0）・WriterRatchetTests の宣言の表は EconomyStep.cs の行が変わらない形（行数が変わらない＝条件式の直しと注の書き換えだけ）。変わる件数の予言: 0。走査の束（fixed28）を最後の木で緑で回す。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+腕 Z で素の 5 種・計器つき 10 種が m1888 と名乗り行を除いて全行一致。計器の表の差は 0 の予言なので追加の宣言は無し（--grown-ok・--added-tables・--cost-allow は無し・--tests-delta は 0＝試験の数は 4054 のまま）。cx と合わせた木では cx の宣言（--removed-cols fd_s の clampBindShare）だけが付く。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。自前の ident は回さない。
+最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）と走査の束を緑で回し sha を書く。

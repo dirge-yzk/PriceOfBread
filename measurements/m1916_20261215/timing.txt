@@ -1,0 +1,20 @@
+plan_start 12-15 15:53 / merge start 17:19:22 fetch
+prediction 17:20:58 acc2e8356
+suite0 skipped: B b6226f702 vs sw suite tree 09f1e6fdf SimCore/Tests/Tests.Ui 0 lines
+M start 17:21:34 tree=b6226f702
+S11 start 17:21:34 tree=b6226f702
+S11 end 17:48:46
+armz start 17:48:56 tree=b44120411
+readS11 start 17:48:56
+M end 2026-12-15 17:49:13
+readM start 17:50:36
+b5 start 17:50:36 tree=b6226f702
+b5 end 18:08:54
+armz end 18:16:28
+armz raw deleted 18:17:52
+readers end 18:26:42
+keep mv 18:27:29
+deleted D:/PoB_work/keep_1908 18:30:10
+deleted E:/PoB_work/keep_1908 18:30:10
+scan start 18:32:45 head=a675b14de
+push 18:36 44109ded0..6045d7518

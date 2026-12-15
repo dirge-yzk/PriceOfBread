@@ -1,0 +1,9 @@
+# (1906) c266be 突然変異の結果（M4 は初回の変異〔削りの係数を false で外す〕が緑＝その行は量に効かない変異だったので、λ を使う行を壊す形へ取り直した。初回の行も残す）
+M1 割譲で国家の分を在地へ移す行を外す | CedeRuleToLocalTests | rc=1 | 失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M2 労働力の頭数の配りを 1 にする | LaborRecipeHeadsShareTests | rc=1 | 失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+M3 助走の終わりの解きが容量を置かない | OpeningTransportTests | rc=1 | 失敗!   -失敗:     9、合格:     2、スキップ:     0、合計:    11、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+M4 主食の削りを読む（旧の道へ戻す） | StapleTwoTierTests | rc=0 | 成功!   -失敗:     0、合格:    21、スキップ:     0、合計:    21、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+M5 在庫の解きが在庫を置かない | OpeningSolveTests | rc=1 | 失敗!   -失敗:     4、合格:     2、スキップ:     0、合計:     6、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+done
+M4 主食の量を λ でなく削りの係数で決める | StapleTwoTierTests | rc=1 | 失敗!   -失敗:     6、合格:    15、スキップ:     0、合計:    21、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+done

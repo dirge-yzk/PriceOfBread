@@ -12,7 +12,8 @@ public sealed record FormationRule(
     string[]? AnyOfSet = null,
     int AnyOfMin = 0,
     string? NewCapital = null,
-    string? CultureOrigin = null
+    string? CultureOrigin = null,
+    Polity[]? PolityAnyOf = null      // (1905) 政体の名簿（null は問わない）＝データの欄
 );
 
 public static class Formations
@@ -269,24 +270,55 @@ public static class Formations
             RequiredAll: ["奉天", "ハルビン"],
             AnyOfSet: ["北京", "フフホト", "ウルガ", "漢城"], AnyOfMin: 1,
             NewCapital: "奉天"),
+
+        // (1905) 州の名乗り（台帳 B043・作者「全て推奨で」で推奨を採った）。始めに成り立たない条件は政体の欄で置く（国別の特例と年の門は置かない）。
+        // エジプトとベルギーは置かない：分離の名の表（SecessionNames：カイロ→エジプト・ブリュッセル→ベルギー）が既に同じ名を付け、RenameNation は同じ名・他の国の元の名では偽＝規則を置いても名が変わらない（腕の前の反証役の中・材料 formation_template.md §8〈分離独立の国の名で足りるかを先に見る〉）。
+        new FormationRule("オーストリア＝ハンガリー", Tier: 2,
+            BaseNames: ["オーストリア"], CultureIs: null, ReligionIs: null, ExcludeBaseNames: null,
+            RequiredAll: ["ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ"],
+            NewCapital: "ウィーン", PolityAnyOf: [Polity.ConstitutionalMonarchy]),
+
     ];
 
+    /// <summary>名乗り（四半期ごと）。今の段より上で満たす一番上の段の規則を名乗る。
+    /// (1905) 戻り（台帳 B043・作者 12-14「足してよい。戻るのは条件を満たせなくなった場合」）：名乗った国（段＞0）は、今の名と同じ NewName の規則を同じ式（Qualifies）で毎回読み、
+    /// どれも満たさなければ段を問わず満たす一番上の規則へ移る（段が下がってもよい）・無ければ元の名へ戻り段 0。新しい状態なし（名と段は既にある）。
+    /// 戻り（段が今の段以下の規則へ移る・元の名へ戻る）では都を動かさない。戻りの行き先の名が先着で取られていれば元の名へ戻る（元の名も取られていれば名も段も変えない）。</summary>
     public static void Check(Diplomacy d, Coefficients c)
     {
         foreach (var power in d.Powers)
         {
             if (power.Nation is not { } w) continue;
+            int tier0 = power.FormationTier;
+            int floor = tier0;   // この段より上の規則だけを探す
+            bool held = true;
+            if (floor > 0)
+            {
+                held = false;
+                foreach (var rule in Enumerate())
+                    if (rule.NewName == power.Name && Qualifies(d, power, rule, c)) { held = true; break; }
+                if (!held) floor = 0;   // (1905) 名乗った名の規則を満たさなくなった＝段を問わず探す
+            }
             FormationRule? best = null;
             foreach (var rule in Enumerate())
             {
-                if (rule.Tier <= power.FormationTier) continue;
+                if (rule.Tier <= floor) continue;
                 if (best is not null && rule.Tier <= best.Tier) continue;
                 if (!Qualifies(d, power, rule, c)) continue;
                 best = rule;
             }
-            if (best is null) continue;
-            if (!d.RenameNation(power, best.NewName)) continue;
+            if (best is null)
+            {
+                if (!held && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 満たす規則が無い＝元の名へ戻る
+                continue;
+            }
+            if (!d.RenameNation(power, best.NewName))
+            {
+                if (!held && d.RenameNation(power, power.BaseName)) power.FormationTier = 0;   // (1905) 戻りの行き先が先着で取られた＝元の名へ戻る
+                continue;
+            }
             power.FormationTier = best.Tier;
+            if (!held && best.Tier <= tier0) continue;   // (1905) 戻り（段が下がるか同じ段の別の名）＝都は動かさない
             if (best.NewCapital is { } capName)
             {
                 var newCap = w.Regions.Find(r => r.Name == capName);
@@ -297,11 +329,13 @@ public static class Formations
                 }
             }
         }
+        if (Instruments.On) Instruments.FormationHold(d);   // (1905) 計器 formhold_s（読むだけ・満たすかは計器が自分で数え直す）
     }
 
     private static bool Qualifies(Diplomacy d, Power power, FormationRule rule, Coefficients c)
     {
         if (!IdentityEligible(power, rule)) return false;
+        if (rule.PolityAnyOf is { } pols && (power.Nation is not { } pw || System.Array.IndexOf(pols, pw.Polity) < 0)) return false;   // (1905)
         if (rule.CultureOrigin is { } cul && !CultureRealms.HasGained(d, power, cul)) return false;
         foreach (var name in rule.RequiredAll) if (!Owns(d, power, name)) return false;
         if (rule.AnyOfSet is not null)
@@ -393,7 +427,7 @@ public static class Formations
 
     /// <summary>(1195) この標的へ統一の宣戦ができるか（targets＝UnificationTargets の結果）。理由の文字列はプレイヤーの側だけが持つ。
     /// 攻め手が戦えない状態なら Weary（WarExitFromCapacity が 0 なら厭戦が WarWearyThreshold を超えた時・0 超なら内戦中）。
-    /// (1681) 旗 UnificationWarOutlook が 1 なら、残った標的に緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
+    /// (1681) 残った標的に緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
     /// （WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛け、外れたら Hopeless。勝ち目は歩の Projection の表を通さずに求める
     /// （ProjectionBypass＝表を埋めない・読まない）＝AI（外交の歩の中）とプレイヤー（歩の外）が同じ値を読み、門が他の読み手の値を変えない。</summary>
     public static UnificationBlock UnificationWarBlock(Diplomacy d, Power p, System.Collections.Generic.List<Power> targets, Power t, Coefficients c)
@@ -404,10 +438,10 @@ public static class Formations
               : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
         double win = double.NaN; int worth = -1; bool ins = Instruments.On;   // 計器へ渡す値（求めなかった評価は NaN と -1）・計器の門は 1 回だけ読む（OnDoubleReadScanTests）
-        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || ins && Instruments.WantsUnifWar))
+        if (b == UnificationBlock.None)
         {
             using (new Diplomacy.ProjectionBypass(d)) { win = d.WarOutlook(p, t, c).WinShare; worth = d.WorthFighting(p, t, c) ? 1 : 0; }
-            if (c.UnificationWarOutlook > 0 && !(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
+            if (!(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
         }
         if (ins) Instruments.UnifWarEval(d, c, p, t, targets, (int)b, win, worth);   // 計器（読むだけ）
         return b;

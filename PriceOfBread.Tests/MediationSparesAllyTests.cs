@@ -8,20 +8,14 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1708) c209ma 列強の調停を拒んだ側が、調停した列強と同盟中なら宣戦しない（旗 <see cref="Coefficients.MediationSparesAlly"/>）。
+/// <summary>(1708) c209ma 列強の調停を拒んだ側が、調停した列強と同盟中なら宣戦しない（旗は消した・旧の道は突然変異で見る）。
 /// 事前登録 measurements/m1708_20261208_prereg_ma.txt [4] の T1〜T7。盤面は試験の中で置く（同盟は私有の同盟の表へ反射で置く・InvadeSparesAllyTests と同じ作法）。
 /// 拒否は戦勝点で起こす（勝っている側は手放さない＝winning が敷居を超える）・応じる側は持ちこたえる力と厭戦を 0 と線に置く。
-/// 期待は盤面に置いた同盟の有無と旗から手で書き、門の式を期待の側で写さない。旗は各試験が sim.Coef と全ての国の World.Coef の両方へ置く。</summary>
+/// 期待は盤面に置いた同盟の有無から手で書き、門の式を期待の側で写さない。</summary>
 [Collection("Instruments")]
 public class MediationSparesAllyTests
 {
     private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance;
-
-    private static void SetFlag(MultiNationSim sim, double f)
-    {
-        sim.Coef.MediationSparesAlly = f;
-        foreach (var n in sim.Nations) n.World.Coef.MediationSparesAlly = f;
-    }
 
     private static void Ally(Diplomacy d, Power a, Power b)
     {
@@ -36,10 +30,9 @@ public class MediationSparesAllyTests
         typeof(Diplomacy).GetMethod("BreakStrainedAlliances", NP)!.Invoke(sim.Diplomacy, [sim.Coef]);
 
     /// <summary>仏（調停する列強）・西（war.A）・英（war.B）。refuseA／refuseB で拒む側を置く（戦勝点の向き・両方なら敷居を 3 に上げる）。</summary>
-    private static (MultiNationSim sim, Power g, Power a, Power b, War war) Board(double flag, bool refuseA, bool refuseB)
+    private static (MultiNationSim sim, Power g, Power a, Power b, War war) Board(bool refuseA, bool refuseB)
     {
         var sim = new MultiNationSim(Array.ConvertAll(new[] { "フランス", "スペイン", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
-        SetFlag(sim, flag);
         var c = sim.Coef;
         c.InterventionRivalTension = 22.0; c.WarExitFromCapacity = 0; c.WarPeaceExhaustion = 0.9;
         var g = sim.Nations[0].World.SelfPower!; var a = sim.Nations[1].World.SelfPower!; var b = sim.Nations[2].World.SelfPower!;
@@ -58,46 +51,39 @@ public class MediationSparesAllyTests
         Enumerable.Range(from, sim.Diplomacy.Log.Count - from).Count(i => sim.Diplomacy.Log.Records[i].Form == EventForm.MediationRefused);
 
     [Fact]
-    public void T1_同盟中の拒否では宣戦しない_緊張は22上がり年表に残る_旗0では宣戦する()
+    public void T1_同盟中の拒否では宣戦しない_緊張は22上がり年表に残る()
     {
-        var (sim, g, a, b, war) = Board(1, refuseA: true, refuseB: false);
+        var (sim, g, a, b, war) = Board(refuseA: true, refuseB: false);
         Ally(sim.Diplomacy, g, a);
         double t0 = sim.Diplomacy.Tension(g, a); int r0 = sim.Diplomacy.PeaceOffersRefused, l0 = sim.Diplomacy.Log.Count;
         Assert.True(t0 + 22 < 200, $"前提が崩れた：緊張 {t0} が上限に近い");
         Mediate(sim, g, war);
-        Assert.False(sim.Diplomacy.IsAtWar(g, a), "旗 1：同盟中の拒否で宣戦した");
+        Assert.False(sim.Diplomacy.IsAtWar(g, a), "同盟中の拒否で宣戦した");
         Assert.Equal(t0 + 22.0, sim.Diplomacy.Tension(g, a), 9);
         Assert.Equal(r0 + 1, sim.Diplomacy.PeaceOffersRefused);
         Assert.Equal(1, Refused(sim, l0));
         Assert.True(sim.Diplomacy.HasAlliance(g, a), "同盟が消えた（緊張 50 を越えていない）");
         Assert.False(war.ForcedPeace);
-
-        var (s0, g0, a0, _, w0) = Board(0, refuseA: true, refuseB: false);   // 旧の門：同じ盤面で宣戦する
-        Ally(s0.Diplomacy, g0, a0);
-        Mediate(s0, g0, w0);
-        Assert.True(s0.Diplomacy.IsAtWar(g0, a0), "旗 0：同盟中の拒否で宣戦しない");
     }
 
     [Fact]
-    public void T2_同盟の無い相手は旗0と1で同じく宣戦する()
+    public void T2_同盟の無い相手は宣戦する()
     {
-        foreach (double f in new[] { 1.0, 0.0 })
         {
-            var (sim, g, a, b, war) = Board(f, refuseA: true, refuseB: false);
+            var (sim, g, a, b, war) = Board(refuseA: true, refuseB: false);
             double t0 = sim.Diplomacy.Tension(g, a);
             Mediate(sim, g, war);
-            Assert.True(sim.Diplomacy.IsAtWar(g, a), $"旗 {f}：同盟の無い拒否で宣戦しない");
-            Assert.False(sim.Diplomacy.IsAtWar(g, b), $"旗 {f}：応じた側へ宣戦した");
-            Assert.True(sim.Diplomacy.Tension(g, a) >= t0 + 22.0 - 1e-9, $"旗 {f}：緊張が 22 上がらない");
+            Assert.True(sim.Diplomacy.IsAtWar(g, a), $"同盟の無い拒否で宣戦しない");
+            Assert.False(sim.Diplomacy.IsAtWar(g, b), $"応じた側へ宣戦した");
+            Assert.True(sim.Diplomacy.Tension(g, a) >= t0 + 22.0 - 1e-9, $"緊張が 22 上がらない");
         }
     }
 
     [Fact]
     public void T3_プレイヤーの調停も同じ本体を通り同盟中の拒否では宣戦しない()
     {
-        foreach (double f in new[] { 1.0, 0.0 })
         {
-            var (sim, g, a, _, war) = Board(f, refuseA: true, refuseB: false);
+            var (sim, g, a, _, war) = Board(refuseA: true, refuseB: false);
             g.IsPlayer = true;
             g.Nation!.ExpansionWill = 1e12;
             Ally(sim.Diplomacy, g, a);
@@ -105,15 +91,14 @@ public class MediationSparesAllyTests
             int l0 = sim.Diplomacy.Log.Count;
             Assert.Null(sim.Diplomacy.PlayerOfferPeace(g, war, sim.Coef));
             Assert.Equal(1, Refused(sim, l0));
-            if (f > 0) Assert.False(sim.Diplomacy.IsAtWar(g, a), "旗 1：プレイヤーの調停の拒否で同盟国へ宣戦した");
-            else Assert.True(sim.Diplomacy.IsAtWar(g, a), "旗 0：プレイヤーの調停の拒否で宣戦しない");
+            Assert.False(sim.Diplomacy.IsAtWar(g, a), "プレイヤーの調停の拒否で同盟国へ宣戦した");
         }
     }
 
     [Fact]
     public void T4_拒否が重なり緊張が50を越えて同盟が崩れた後の拒否では宣戦する()
     {
-        var (sim, g, a, _, war) = Board(1, refuseA: true, refuseB: false);
+        var (sim, g, a, _, war) = Board(refuseA: true, refuseB: false);
         Ally(sim.Diplomacy, g, a);
         double brk = sim.Coef.AllianceBreakTension;
         Assert.Equal(50.0, brk);
@@ -136,7 +121,7 @@ public class MediationSparesAllyTests
     {
         foreach (bool allyA in new[] { true, false })
         {
-            var (sim, g, a, b, war) = Board(1, refuseA: true, refuseB: true);
+            var (sim, g, a, b, war) = Board(refuseA: true, refuseB: true);
             Ally(sim.Diplomacy, g, allyA ? a : b);
             int l0 = sim.Diplomacy.Log.Count;
             double ta = sim.Diplomacy.Tension(g, a), tb = sim.Diplomacy.Tension(g, b);
@@ -148,13 +133,13 @@ public class MediationSparesAllyTests
         }
     }
 
-    static Dictionary<string, double> DipcoolSums(double flag, Action<MultiNationSim, Power, Power, Power, War> act, bool refuseB = false)
+    static Dictionary<string, double> DipcoolSums(Action<MultiNationSim, Power, Power, Power, War> act, bool refuseB = false)
     {
         string dir = Path.Combine(Path.GetTempPath(), "pob_ma_" + Guid.NewGuid().ToString("N"));
         const ulong seed = 1789;
         Instruments.Configure(dir, "*");
         Instruments.SelectTables("dipcool_s");
-        var (sim, g, a, b, war) = Board(flag, refuseA: true, refuseB: refuseB);
+        var (sim, g, a, b, war) = Board(refuseA: true, refuseB: refuseB);
         try
         {
             Instruments.Phase(sim, seed, "open");
@@ -177,12 +162,11 @@ public class MediationSparesAllyTests
     }
 
     [Fact]
-    public void T6_計器は同じ盤面で旧と新の規則を数え_旗に依らず同じ数()
+    public void T6_計器は同じ盤面で旧と新の規則を数える()
     {
-        foreach (double f in new[] { 1.0, 0.0 })
         {
             // 同盟中の拒否 1・同盟なしの拒否 1（相手を替えた 2 つ目の戦争）・交戦中の拒否 1（3 つ目）
-            var s = DipcoolSums(f, (sim, g, a, b, war) =>
+            var s = DipcoolSums((sim, g, a, b, war) =>
             {
                 Ally(sim.Diplomacy, g, a);
                 Mediate(sim, g, war);                                       // 同盟中＝medAllyOld
@@ -190,7 +174,7 @@ public class MediationSparesAllyTests
                 var w2 = new War { A = b, B = a, Score = 1, Months = 24 };  // 英が勝っている＝英が拒む・英と仏は同盟なし＝medNoAlly
                 sim.Diplomacy.Wars.Add(w2);
                 Mediate(sim, g, w2);
-                Mediate(sim, g, w2);                                        // 仏と英は交戦中（旗に依らず前の拒否で開戦）＝medRefuseSides だけ
+                Mediate(sim, g, w2);                                        // 仏と英は交戦中（前の拒否で開戦）＝medRefuseSides だけ
             });
             Assert.Equal(3.0, s["medRefuseSides"]);
             Assert.Equal(1.0, s["medAllyOld"]);
@@ -204,7 +188,7 @@ public class MediationSparesAllyTests
     {
         // 事前登録 [14] (b)：旗 1 では同じ列強が同じ戦争を調停し直せる＝同盟中の拒否が繰り返される。延べ（medAllyOld）と初回（medAllyFirst）を分ける。
         // 同じ戦争を同盟中に 2 度拒む（延べ 2・初回 1）＋別の戦争（新しい War）を同盟中に 1 度拒む（延べ 3・初回 2）。月の段を回さない＝同盟は崩れない。
-        var s = DipcoolSums(1.0, (sim, g, a, b, war) =>
+        var s = DipcoolSums((sim, g, a, b, war) =>
         {
             Ally(sim.Diplomacy, g, a);
             Mediate(sim, g, war);
@@ -221,6 +205,4 @@ public class MediationSparesAllyTests
         Assert.Equal(0.0, s["medNoAlly"]);
     }
 
-    [Fact]
-    public void T7_旗の既定は1() => Assert.Equal(1.0, new Coefficients().MediationSparesAlly);
 }

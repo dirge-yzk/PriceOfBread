@@ -40,19 +40,11 @@ public static class EconomyStep
         public Good[] ConsumeOrder = [];
         public int[] SortSlot = [];    // ★(spt2) 財の Id→今の顔ぶれの位置＋1（NearSort.TryReorder の作業配列・全て 0 のまま返る）
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
-        public double[] FoodOvf = [], FoodDfc = [];   // PopNorm〔履歴 EconomyStep.cs#7〕
+        // PopNorm〔履歴 EconomyStep.cs#7〕
         public double[] F2Mn = [];   // (1734) c218so 籠の財ごとの州の市場の必要の和（頭で書き直す・2 回目の届かない残りを籠の財へ配る重み＝作業欄・セーブに載らない）
-        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2U = [], F2Wp = []; public double F2Rr, F2BpPrev; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1785) POP ごとの前の財までに記して払われなかった金額 F2U と前の財の記した需要 F2Wp・前の財の配り率 F2Rr と買い値 F2BpPrev）＝セーブに載らない・月ごとに頭で書き直す
+        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2Tau = [], F2Rho = [], F2D = []; public double F2DSum; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1909) POP ごとの届かない見込みの分を記せる割合 F2Tau・2 回目の順の財ごとの在庫から届く見込みの割合 F2Rho・POP ごとの今の財の記した需要のうち届く見込みの分 F2D とその和 F2DSum）＝セーブに載らない・月ごとに頭で書き直す
     }
-    /// <summary>
-    /// 主食の交差弾力の冪＝(主食の幾何平均 ÷ 自分の値段比)^CrossElasticity。〔履歴 EconomyStep.cs#10〕
-    /// </summary>
-    private static double CrossSubstitution(double usePrice, double refPrice, double stapleMeanRatio, double crossElasticity)
-    {
-        double ownRatio = usePrice / Math.Max(refPrice, Eps);
-        return DetMath.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
-    }
-
+    // 〔履歴 EconomyStep.cs#10〕（主食の交差弾力の冪は計器の列と共に消した・節は残す）
     /// <summary>
     /// 〔履歴 EconomyStep.cs#11〕
     /// </summary>
@@ -152,11 +144,7 @@ public static class EconomyStep
         return region.HarvestFactor * region.WeatherBandFactor * regionLandFactor;   // 市場向けと同じ収穫係数
     }
 
-    /// <summary>
-    /// 〔履歴 EconomyStep.cs#20〕
-    /// </summary>
-    internal static double StapleLedgerCarry(double ovf, double dfc, double foodNeed)
-        => ovf > 0 && dfc > Eps * foodNeed ? (ovf < dfc ? ovf : dfc) : 0.0;
+    // 〔履歴 EconomyStep.cs#20〕（食の台帳の繰り入れ StapleLedgerCarry は (1906) で消した＝旗 StapleTwoTier の旧の道）
 
     /// <summary>
     /// 毎月呼ぶ（旗は焼き込み済み・c201fc）。〔履歴 EconomyStep.cs#21〕
@@ -165,21 +153,9 @@ public static class EconomyStep
         Instruments.FdDiag? fdd)
     {
         int np = region.Pops.Count;
-        if (scratch.FoodOvf.Length < np) { scratch.FoodOvf = new double[np]; scratch.FoodDfc = new double[np]; }
-        else { System.Array.Clear(scratch.FoodOvf, 0, np); System.Array.Clear(scratch.FoodDfc, 0, np); }
         if (scratch.StapleSelf.Length < ng) scratch.StapleSelf = new double[ng];
         double[] self = scratch.StapleSelf;
-        // 計器（clampBindShare）だけが読む：主食内の相対価格の基準＝(価格/参照価格)の幾何平均（計器の無い月は求めない）。
-        double stapleMeanRatio = 1.0;
-        if (fdd is not null)
-        {
-            double stapleLogSum = 0; int stapleN = 0;
-            foreach (var g in region.Goods)
-                if (g.Tier == GoodTier.Staple && g.RefPrice > Eps)
-                { stapleLogSum += DetMath.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
-            stapleMeanRatio = stapleN > 0 ? DetMath.Exp(stapleLogSum / stapleN) : 1.0;
-        }
-        double eSum = 0, hSum = 0, hwSum = 0, bindSum = 0;
+        double eSum = 0, hSum = 0, hwSum = 0;
         foreach (var g in region.Goods)
         {
             if (g.Tier != GoodTier.Staple || g.Id >= ng) continue;
@@ -190,11 +166,9 @@ public static class EconomyStep
             if (fdd is not null)
             {
                 eSum += e; hSum += e * f; hwSum += e * StapleHarvestFactor(region, id, 1.0);
-                double subst = CrossSubstitution(Math.Max(region.Markets[id].Price, Eps), g.RefPrice, stapleMeanRatio, coef.CrossElasticity);
-                if (subst < coef.PriceFactorMin || subst > coef.PriceFactorMax) bindSum += e;
             }
         }
-        if (fdd is not null) { fdd.HarvestMean = eSum > 0 ? hSum / eSum : double.NaN; fdd.WeatherHarvestMean = eSum > 0 ? hwSum / eSum : double.NaN; fdd.LandFactor = regionLandFactor; fdd.ClampBindShare = eSum > 0 ? bindSum / eSum : double.NaN; }
+        if (fdd is not null) { fdd.HarvestMean = eSum > 0 ? hSum / eSum : double.NaN; fdd.WeatherHarvestMean = eSum > 0 ? hwSum / eSum : double.NaN; fdd.LandFactor = regionLandFactor; }
     }
 
     [System.ThreadStatic] private static Scratch? _scratch;
@@ -581,7 +555,7 @@ public static class EconomyStep
 
     // 〔履歴 EconomyStep.cs#56〕同業組合の取り分（職人の自営レシピの財の割合）は (1853) で消した（台帳 A033・A079）。
     /// <summary>
-    /// 独占レント（塩(6)の王室の gabelle・茶(74)の東インド会社）の上乗せ率＝premium×独禁法係数（MonopolyRentFactor）。〔履歴 EconomyStep.cs#57〕
+    /// 独占レント（茶(74)の東インド会社）の上乗せ率＝premium×独禁法係数（MonopolyRentFactor）。〔履歴 EconomyStep.cs#57〕
     /// </summary>
     internal static double MonopolyDegree(Region r, Coefficients c, double premium)
         => !(c.MonopolyRentPremium > Eps) ? 0
@@ -597,8 +571,8 @@ public static class EconomyStep
             : 0;
         double distM = region.MerchantPopIndex >= 0 && !isService ? coef.MerchantMargin : 0;
         double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap) : 0;
-        // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
-        double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
+        // 茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
+        double monRent = gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
         return (stateMonop, distM, monRent, insure);
     }
 
@@ -855,7 +829,7 @@ public static class EconomyStep
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
-        bool headsOn = coef.LaborRecipeHeadsShare > 0; int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
+        int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
@@ -863,11 +837,11 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Bankrupt) { s.Output = 0; s.HeadsLastMonth = 0; s.T1OutPrev = 0; s.T1Base = 0; s.T1Mc = 0; continue; }   // 倒産工場は操業停止（産出0。Scale0で労働も配分されない）。★(519→524) 頭数の控えも 0・(1159) 倒産の写しは 0
             int lp = s.LaborPopIndex;
-            // 高度労働力の生産者（と旗 LaborRecipeHeadsShare 0 の時の労働力の生産者）＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
+            // 高度労働力の生産者＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
-            // (1758) c225pw 旗 LaborRecipeHeadsShare：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
-            if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
-            double fraction = Catalog.IsLaborGood(s.GoodId) ? (headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)
+            // (1758) c225pw 頭数の配り（(1906) で旗を焼き込み）：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
+            if (s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
+            double fraction = Catalog.IsLaborGood(s.GoodId) ? (s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
                     ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕
                     : laborCount[lp] > 0 ? 1.0 / laborCount[lp] : 1.0;
@@ -1361,10 +1335,10 @@ public static class EconomyStep
         // 〔履歴 EconomyStep.cs#199〕同業組合の取り分は (1853) で消した。
         // 主食の台帳（前計算 1 段＋決済後の締め 1 段）は常に走る（旧の旗 2 本は焼き込み済み・c201fc）。〔履歴 EconomyStep.cs#200〕
         Instruments.FdDiag? fdd = Instruments.On ? Instruments.FdBegin(region) : null;   // fdd〔履歴 EconomyStep.cs#201〕
-        double[] fdSelf = [], fdOvf = [], fdDfc = []; bool f2 = coef.StapleTwoTier > 0; int f2S = 0, f2N = 0;   // (1714) f2＝食の 2 段の段 1・f2S＝主食の数（並びの先頭）・f2N＝2 回目に訪れる籠の財の数
+        double[] fdSelf = []; int f2S = 0, f2N = 0;   // (1714) f2＝食の 2 段の段 1・f2S＝主食の数（並びの先頭）・f2N＝2 回目に訪れる籠の財の数
         {
             StapleFoodPrepare(region, coef, scratch, demandGate, regionLandFactor, ng, fdd);
-            fdSelf = scratch.StapleSelf; fdOvf = scratch.FoodOvf; fdDfc = scratch.FoodDfc; if (f2) f2N = StapleTwoTierHead(region, coef, scratch, demandGate, produced, isService, fdSelf, consumeOrder, ngoods, ng, costL, out f2S); if (insOn) Instruments.F2Head(world!, region);   // (1714) 頭で λ・M・借りの不足・2 回目の順（計器 f2_s は旗によらず自分の式で λ を数える）
+            fdSelf = scratch.StapleSelf; f2N = StapleTwoTierHead(region, coef, scratch, demandGate, produced, isService, fdSelf, consumeOrder, ngoods, ng, costL, out f2S); if (insOn) Instruments.F2Head(world!, region);   // (1714) 頭で λ・M・借りの不足・2 回目の順（計器 f2_s は旗によらず自分の式で λ を数える）
             if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
         // 飛ばす側でも GoodNeed・GoodDemand には +0 を書く（財ごとの作業欄＝飛ばすと前の財の値が残る）。〔履歴 EconomyStep.cs#202〕
@@ -1417,7 +1391,7 @@ public static class EconomyStep
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
                 double elasEff = staple ? 0.0 : good.Elasticity;
                 double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
-                priceFactor = f2 && staple ? 1.0 : Math.Clamp(selfFactor, coef.PriceFactorMin, elasMax);   // (1714) 旗 1 の主食は削りを読まない（量は λ で決める）
+                priceFactor = staple ? 1.0 : Math.Clamp(selfFactor, coef.PriceFactorMin, elasMax);   // (1714) 旗 1 の主食は削りを読まない（量は λ で決める）
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
@@ -1438,7 +1412,7 @@ public static class EconomyStep
                 double demand = 0;
                 if (marketNeed > 0)
                 {
-                    double desired = marketNeed * (f2 && staple ? scratch.F2Lam[pIdx] : priceFactor);   // (1714) 旗 1 の主食＝1 回目は好む食（今の籠）を λ×市場の必要
+                    double desired = marketNeed * (staple ? scratch.F2Lam[pIdx] : priceFactor);   // (1714) 旗 1 の主食＝1 回目は好む食（今の籠）を λ×市場の必要
                     if (fdd is not null && staple) { fdd.MarketNeed += marketNeed; fdd.Desired += desired; fdd.DesiredOld += p.GoodNeed * (1.0 - p.SubsistenceShare) * priceFactor; }   // SubsistenceShare〔履歴 EconomyStep.cs#221〕
                     if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? DetMath.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
                     // 〔履歴 EconomyStep.cs#223〕
@@ -1456,7 +1430,7 @@ public static class EconomyStep
                     if (coef.PopDebtDriven > 0 && coef.HouseholdCreditMonths > 0 && bank is not null && world is not null
                         && staple)
                     {
-                        double shortfall = f2 ? scratch.F2Short[pIdx] : (desired - p.RemainingBudget / buyerPrice) * buyerPrice; if (f2) scratch.F2Short[pIdx] = 0;   // (1714) 旗 1＝安い食の費用に届かない分 C_min−B だけを POP ごとに 1 回（好む食のためには借りない）
+                        double shortfall = scratch.F2Short[pIdx]; scratch.F2Short[pIdx] = 0;   // (1714) 旗 1＝安い食の費用に届かない分 C_min−B だけを POP ごとに 1 回（好む食のためには借りない）
                         if (shortfall > 0)
                         {
                             double creditCap = coef.HouseholdCreditMonths * Math.Max(0, p.LastEarnedPerMonth.Value) - p.Debt.Value;   // 枠＝前月所得の倍数（既存債務を差し引く）。★当月 Earned は Run 冒頭でゼロ化済み＝前月の LastEarnedPerMonth を読む
@@ -1596,7 +1570,7 @@ public static class EconomyStep
                 {
                     var p = region.Pops[fdI];
                     if (skipZeroPop && p.Size == 0.0) continue;   // skipZeroPop〔履歴 EconomyStep.cs#257〕
-                    double qty = p.GoodDemand * (p2 ? rationNow : ration[gi]);
+                    double qty = p2 ? StapleTake2(scratch, fdI, p.GoodDemand, available, coreDemand, rationNow) : p.GoodDemand * ration[gi];   // (1909) 2 回目は届く見込みの分を先に配る
                     if (insEnt is not null) insI++;
                     if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：この財を実際に買ったのは誰か＝階級別の量
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
@@ -1608,7 +1582,7 @@ public static class EconomyStep
                     if (insEnt is not null && !p2) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
                     // ⚠無いと「パン代が浮いて布を買う」＝飢饉の月に満足度が上がる符号反転（隔離プローブで 0.20→1.00）。〔履歴 EconomyStep.cs#262〕
-                    if (staple && (!f2 || (p2 && coi == f2S + f2N - 1)))   // (1714) 旗 1 の主食は 2 回目の最後の財でだけ（届かない分は次の財へ持ち越す）・(1723) 最後の財で 1 度だけ
+                    if (staple && p2 && coi == f2S + f2N - 1)   // (1714) 旗 1 の主食は 2 回目の最後の財でだけ（届かない分は次の財へ持ち越す）・(1723) 最後の財で 1 度だけ
                     {
                         double unfilled = p2 ? scratch.F2R[fdI] - qty : p.GoodDemand - qty;   // (1723) POP の届かなかった残りの必要（F2R はこの財の届いた量を :1807 で引く前）＝籠 2 財以上でも残りを最後の財（籠の最も高い財）の買い値で留める（旗 0 の (1714) と同じ式）
                         if (unfilled > 0) { double hold = unfilled * m.Price * (1 + stateMonop + distM + monRent) - unfilled * insureBase * insure; if (p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold; }   // (1723) 留めは残りの予算で買える分まで（予算の縛り＝StapleWant2 の afford と同じ形）
@@ -1618,7 +1592,7 @@ public static class EconomyStep
                     region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
                     region.CumStateMonopolyRevenue += qty * m.Price * stateMonop;   // 診断：専売益の累積（UI予算表示）
                     if (distM > 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(qty * m.Price * distM);   // 流通マージン＝商人の収入（消費者→商人で保存）
-                    if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・塩(6)は国庫(王室のgabelle)へ（消費者→保有者で保存）
+                    if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・投資家の層の無い州は国庫へ（消費者→保有者で保存）
                     {
                         double monPay = qty * m.Price * monRent;
                         if (gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count)
@@ -1644,16 +1618,15 @@ public static class EconomyStep
                         if (insOn) Instruments.SatNeeds(world, p, good.Tier, met * needW, (good.Tier == GoodTier.Luxury ? met : p.GoodNeed) * needW, p.GoodNeed * needW);   // (1206) satneeds_s・(1214) 欲しい量の引数
                         if (staple)   // 締めは財のループの後〔履歴 EconomyStep.cs#267〕
                         {
-                            { double raw = sub + qty; if (raw > p.GoodNeed) fdOvf[fdI] += raw - p.GoodNeed; else fdDfc[fdI] += p.GoodNeed - raw; }
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
-                        if (staple) { if (f2) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; } else p.FoodMet += met * good.Nutrition; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth((sub > p.GoodNeed ? p.GoodNeed : sub) * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
+                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth((sub > p.GoodNeed ? p.GoodNeed : sub) * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
                     }
                 }
             }
 
             m.Stock = Math.Max(0, available - sold); if (p2) scratch.F2Sold2[gi] = sold;   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ
-            m.LastProduced = produced[gi]; if (f2 && staple && !p2) { scratch.F2Avail1[gi] = available; scratch.F2CoreSold1[gi] = coreSold; scratch.F2CoreDem1[gi] = coreDemand; }
+            m.LastProduced = produced[gi]; if (staple && !p2) { scratch.F2Avail1[gi] = available; scratch.F2CoreSold1[gi] = coreSold; scratch.F2CoreDem1[gi] = coreDemand; }
             m.LastSold = p2 ? m.LastSold + sold : sold;
             m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : 0) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし
             m.LastShortage = p2 ? Math.Max(0, m.LastDemand - scratch.F2Avail1[gi]) : Math.Max(0, totalDemand - available);
@@ -1663,9 +1636,9 @@ public static class EconomyStep
             for (int fi = 0; fi < region.Pops.Count; fi++)
             {
                 var p = region.Pops[fi];
-                double oldMet = f2 ? p.FoodMet + Math.Min(scratch.F2Raw[fi], p.FoodNeed) : p.FoodMet;   // (1714) 旗 1 は繰り入れが無い＝計器の旧の値も新の値
+                double oldMet = p.FoodMet + Math.Min(scratch.F2Raw[fi], p.FoodNeed);   // (1714) 旗 1 は繰り入れが無い＝計器の旧の値も新の値
                 {
-                    double carry = f2 ? Math.Min(scratch.F2Raw[fi], p.FoodNeed) : StapleLedgerCarry(fdOvf[fi], fdDfc[fi], p.FoodNeed);   // (1714) 旗 1＝FoodMet は自給＋届いた量の和を必要で切った 1 行（繰り入れは読まない）
+                    double carry = Math.Min(scratch.F2Raw[fi], p.FoodNeed);   // (1714) 旗 1＝FoodMet は自給＋届いた量の和を必要で切った 1 行（繰り入れは読まない）
                     if (carry > 0) p.FoodMet += carry;
                 }
                 if (fdd is not null) Instruments.FdPop(fdd, p, oldMet);   // Instruments〔履歴 EconomyStep.cs#274〕
@@ -1678,7 +1651,7 @@ public static class EconomyStep
             costL[CostLedger.ConsumeSkipZeroPop] += skippedZero; costL[CostLedger.ConsumeZeroPopIndep] += zeroNow * consumedGoods;
         }
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
-        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, f2 ? scratch.F2Sold2 : null, f2 ? scratch.F2CoreDem1 : null); }   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
+        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, scratch.F2Sold2, scratch.F2CoreDem1); }   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
@@ -2712,36 +2685,68 @@ public static class EconomyStep
     }
 
     /// <summary>(1714) 食の 2 段の段 1 の 2 回目の欲しい量：POP ごとに min(残り R, 残りの予算÷買い値)（R が市場の必要の丸めの許容 Eps×M 以下なら 0）を GoodDemand に置き、和を返す。
-    /// (1718) R の代わりに 2 回目の初めの残り F2Q×配りの割合 F2W[j]（j＝2 回目の順の位置・StapleShare2 を j＝0 で 1 回）・(1723) を今の残り R で抑えた値。</summary>
+    /// (1718) R の代わりに 2 回目の初めの残り F2Q×配りの割合 F2W[j]（j＝2 回目の順の位置・StapleShare2 を j＝0 で 1 回）・(1723) を今の残り R で抑えた値。
+    /// (1909) c267sw：配りの割合のうち在庫から届く見込みの割合 ρ̂_j と届かない見込みの割合 1−ρ̂_j を分け、届かない見込みの分だけを POP ごとの τ_i で縛る
+    /// （τ＝届く見込みの分を払った後の 2 回目の初めの予算で記せる割合）＝記した需要の金額の和は 2 回目の初めの予算以下・在庫に連続・順に依らない（(1785) の空の棚の段差と積み U を置き換えた）。</summary>
     private static double StapleWant2(Region region, Scratch sc, double buyerPrice, int j, int n, long[]? costL)
     {
         int np = region.Pops.Count;
         if (j == 0)
         {
             StapleShare2(region, sc, buyerPrice, n, costL);
-            if (sc.F2U.Length < np) { sc.F2U = new double[np]; sc.F2Wp = new double[np]; }   // (1785) 作業欄（セーブに載らない・j＝0 で各 POP を 0 から書き直す）
+            if (sc.F2Tau.Length < np) sc.F2Tau = new double[np];   // (1909) 作業欄（セーブに載らない・j＝0 で各 POP を書き直す）
+            if (sc.F2Rho.Length < n) sc.F2Rho = new double[n];
+            double rc = 0;
+            for (int i = 0; i < np; i++) rc += sc.F2Q[i];   // StapleFill2 の rc と同じ足し方（ビットで同じ）
+            double rest = rc, pw = 0, qw = 0;
+            for (int k = 0; k < n; k++)
+            {
+                int id = sc.F2Order[k].Id;
+                double q = Math.Min(region.Markets[id].Stock, rest);   // StapleFill2 の詰めと同じ式＝在庫から届く量
+                rest -= q;
+                double fw = sc.F2W[k], rho = fw > 0 ? (q / rc) / fw : 1;   // (1909) 在庫から届く見込みの割合（届かない残りの配りが無い財は y÷y＝1 ちょうど・在庫 0 は 0）
+                sc.F2Rho[k] = rho;
+                pw += fw * rho * sc.F2Bp[id]; qw += fw * (1 - rho) * sc.F2Bp[id];   // 1 量あたりの届く見込みの金額と届かない見込みの金額
+            }
+            for (int i = 0; i < np; i++)
+            {
+                double b = region.Pops[i].RemainingBudget, pp = sc.F2Q[i] * pw, qq = sc.F2Q[i] * qw;
+                sc.F2Tau[i] = qq > 0 ? (b > pp ? Math.Min(1.0, (b - pp) / qq) : 0) : 1;   // (1909) 届かない見込みの分を記せる割合（届かない見込みが無ければ 1・届く見込みの分で予算が尽きれば 0）
+            }
+            if (costL is not null) costL[CostLedger.StapleLedgerPops] += np;   // 計算量の台帳：(1909) 2 回目の初めに POP の 1 周（rc と τ）
         }
-        double s2 = region.Markets[sc.F2Order[j].Id].Stock;
-        bool empty = !(s2 > 0);   // (1785) 追記 1：空の棚（2 回目の在庫 0）の財の記した需要は買いにならない＝前の財までに記して払われなかった金額を引いた残りで縛る・在庫のある財は買いの注文＝今の残りの予算で縛る（旧と同じ）
-        double sum = 0, rr = sc.F2Rr, bq = sc.F2BpPrev;
+        double rh = sc.F2Rho[j], sum = 0, sumD = 0;
+        if (sc.F2D.Length < np) sc.F2D = new double[np];   // (1909) 作業欄（セーブに載らない・財ごとに各 POP を書き直す）
         for (int i = 0; i < np; i++)
         {
             var p = region.Pops[i];
-            double u = j == 0 ? 0 : sc.F2U[i] + (sc.F2Wp[i] - sc.F2Wp[i] * rr) * bq;   // (1785) 前の財までに記して払われなかった金額＝前の財の記した需要×(1−配り率)×買い値の積み（在庫 0 の財は記した金額の全て・配り率 1 の財は 0）
             double r = sc.F2R[i], w = 0;
             if (r > Eps * sc.F2M[i] && buyerPrice > 0)
             {
-                double afford = (empty ? p.RemainingBudget - u : p.RemainingBudget) / buyerPrice;   // (1785) 空の棚の財は残りの予算から前の財で記して払われなかった金額を引いた残りで縛る（思想⑨：払われない記した需要が同じ予算を空の棚の次の財にもう一度記さない）
-                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j], r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない（予算の縛られた POP と混ざる州で、縛られない POP が最も安い財で配りの割合より多く届いた後に）
+                double afford = p.RemainingBudget / buyerPrice;   // 払いは持つお金を超えない（今の残りの予算で縛る）
+                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j] * (rh + (1 - rh) * sc.F2Tau[i]), r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない・(1909) 届かない見込みの分は τ で縛る・(1913) 係数は ρ̂＋(1−ρ̂)τ と書く（1−(1−ρ̂)(1−τ) は τ か ρ̂ が 2^-53 の近くで 1−τ が丸まり係数が 0〜2 倍に化けて予算を超えた）＝ρ̂＝1 は 1＋0×τ・τ＝1 は ρ̂＋fl(1−ρ̂)＝1 ちょうど（fl(1−ρ̂) の丸めは 2^-54 以下）＝上限とビットで同じ
             }
-            sc.F2U[i] = u; sc.F2Wp[i] = w;
             p.GoodDemand = w;
             sum += w;
+            double d = Math.Min(w, sc.F2Q[i] * sc.F2W[j] * rh);   // (1909) 記した需要のうち在庫から届く見込みの分（ρ̂＝1 なら w そのもの＝和も sum とビットで同じ）
+            sc.F2D[i] = d; sumD += d;
         }
-        sc.F2Rr = sum > 1e-12 ? Math.Min(s2, sum) / sum : 0; sc.F2BpPrev = buyerPrice;   // (1785) この財の配り率＝呼び手の 2 回目の rationNow と同じ式（中核の需要＝この和・届く量＝在庫）・次の財の積みが読む
+        sc.F2DSum = sumD;
         if (Instruments.On) Instruments.F2Want2(region, j, n, sc.F2Q, sc.F2W, sc.F2R, sc.F2M, sc.F2Bp, sc.F2Order);   // (1785) 計器 f2_s の在庫 0 の州×月の記した金額（計器が自分で在庫を読み旧と新の形を数える）
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の財ごとに POP の 1 周
         return sum;
+    }
+
+    /// <summary>(1909) c267sw 2 回目の POP i の買えた量（呼び手の配り）。在庫が記した需要の和 sumW に足りない財では、記した需要 w のうち届く見込みの分 d（StapleWant2 の F2D）を先に配り
+    /// （d の和 F2DSum が在庫を超える時だけ比で）、残りの在庫を届かない見込みの分 w−d に比で配る＝届かない見込みの分を記さない縛られる層の取り分が、記した縛られない層へ移らない
+    /// （記帳だけを縛り配りの分母に縛られない層の届かない分を残すと、縛られる層が 2 度比で削られる）。在庫が足りる財と、全ての POP で d＝w の財は今の w×配り率のまま（ビットで同じ）。</summary>
+    private static double StapleTake2(Scratch sc, int i, double w, double avail, double sumW, double rationNow)
+    {
+        double sd = sc.F2DSum;
+        if (!(sumW > 1e-12) || !(sumW > avail) || !(sd < sumW)) return w * rationNow;
+        double d = sc.F2D[i];
+        if (sd >= avail) return sd > 0 ? d * (avail / sd) : 0;
+        return d + (w - d) * ((avail - sd) / (sumW - sd));
     }
 
     /// <summary>(1838) c249hl 主食の好む食の割合 λ の比べに使う予算（お金÷月）＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)。

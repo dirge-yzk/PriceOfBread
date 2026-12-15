@@ -73,36 +73,33 @@ public class LaborRecipeHeadsShareTests
         Assert.True(seen >= 3, "対照：数えた生産者が少ない");
     }
 
+    /// <summary>(1911) c267tq T3（(1906) で旗と一緒に消えた分を旗なしで戻す）：同じ種の盤面を、A＝全レシピ黒字で投入の充足 1（配りは 1÷開いた数）と B＝同じ値段で並存レシピの前の月の充足 0（採算の和は人力の 1 だけ＝配りは 1・値段は同じなので他の作り手の入力は変わらない）で 1 か月回し比べる。
+    /// (a) 頭数の配りは労働力でない作り手の能力を変えない（A・B でビットで同じ）。(b) 労働力の作り手の能力は A÷B＝1÷max(1, 同じ POP で門の開いた作り手の数)（頭数の控えでなく実際の能力を読む）。</summary>
     [Fact]
-    public void T3_範囲_労働力でない生産者の能力は旗で変わらない()
+    public void T3_配りは労働力の作り手の能力だけを割り労働力でない作り手には掛からない()
     {
-        // 同じ盤面（同じ種で 1 か月）から旗だけを替えて 1 か月＝労働力の生産者の外の能力は同じ値（工場の割り当ては前の月の重み）
-        var s0 = Board(63); var s1 = Board(63);
-        s0.World.Coef.LaborRecipeHeadsShare = 0; s1.World.Coef.LaborRecipeHeadsShare = 1;
-        s0.World.Coef.FactorySlots = 0; s1.World.Coef.FactorySlots = 0;   // 工場も頭数の割り当て（prodW÷laborTotalW）の道を通す＝担い手の POP を労働力と分け合う生産者が比べに入る（μ5）
-        Month(s0, 100.0, 1e-4); Month(s1, 100.0, 1e-4);
-        var p0 = s0.World.Region.Producers; var p1 = s1.World.Region.Producers;
-        Assert.Equal(p0.Count, p1.Count);
-        var workerPops = p0.Where(p => p.GoodId == Catalog.LaborId).Select(p => p.LaborPopIndex).ToHashSet();
-        int same = 0, laborDiffer = 0, sharedPop = 0;
-        for (int i = 0; i < p0.Count; i++)
+        var a = Board(63); var b = Board(63);
+        Month(a, 100.0, 1e-4); Month(b, 100.0, 1e-4, recipeFill: 0.0);
+        var pa = a.World.Region.Producers; var pb = b.World.Region.Producers;
+        Assert.Equal(pa.Count, pb.Count);
+        var workerPops = pa.Where(p => p.GoodId == Catalog.LaborId).Select(p => p.LaborPopIndex).ToHashSet();
+        int same = 0, sharedPop = 0;
+        for (int i = 0; i < pa.Count; i++)
         {
-            if (p0[i].GoodId == Catalog.LaborId) { if (p0[i].HeadsLastMonth != p1[i].HeadsLastMonth) laborDiffer++; continue; }
-            Assert.True(p0[i].Capacity == p1[i].Capacity, $"{Catalog.Goods[p0[i].GoodId].Name}/{p0[i].RecipeName}：能力 旗0 {p0[i].Capacity}・旗1 {p1[i].Capacity}");
-            if (p0[i].Capacity > 0) { same++; if (workerPops.Contains(p0[i].LaborPopIndex)) sharedPop++; }
+            if (pa[i].GoodId == Catalog.LaborId) continue;
+            Assert.True(BitConverter.DoubleToInt64Bits(pa[i].Capacity) == BitConverter.DoubleToInt64Bits(pb[i].Capacity), $"{Catalog.Goods[pa[i].GoodId].Name}/{pa[i].RecipeName}：能力 A {pa[i].Capacity}・B {pb[i].Capacity}");
+            if (pa[i].Capacity > 0) { same++; if (workerPops.Contains(pa[i].LaborPopIndex)) sharedPop++; }
         }
         Assert.True(same >= 20, $"対照：能力が正の労働力でない生産者が少ない {same}");
         Assert.True(sharedPop >= 1, "対照：労働力の担い手の POP を割り当てに持つ労働力でない生産者が無い");
-        Assert.True(laborDiffer >= 2, $"対照：旗で頭数が変わる労働力の生産者が少ない {laborDiffer}");
-        // (1760) 0 の 71：控えの欄でなく実際の能力を読む＝労働力の作り手の Capacity の旗 1÷旗 0＝手の算術の配り 1÷max(1, 門の開いた同じ POP の作り手の数)（この盤面は乗数 1・充足 1）
-        int ratioNot1 = 0, laborSeen = 0;
-        for (int i = 0; i < p0.Count; i++)
+        int laborSeen = 0, ratioNot1 = 0;
+        for (int i = 0; i < pa.Count; i++)
         {
-            if (p0[i].GoodId != Catalog.LaborId || !(p0[i].Capacity > 0) || !(p1[i].Capacity > 0)) continue;
+            if (pa[i].GoodId != Catalog.LaborId || !(pa[i].Capacity > 0) || !(pb[i].Capacity > 0)) continue;
             int open = 0;
-            for (int j = 0; j < p1.Count; j++) if (p1[j].GoodId == Catalog.LaborId && p1[j].LaborPopIndex == p1[i].LaborPopIndex && p1[j].Capacity > 0) open++;
-            double expect = 1.0 / Math.Max(1, open), ratio = p1[i].Capacity / p0[i].Capacity;
-            Assert.True(Math.Abs(ratio - expect) <= 1e-9, $"[{p0[i].RecipeName}]：能力の比 {ratio}・手の算術 {expect}（{open} レシピ）");
+            for (int j = 0; j < pa.Count; j++) if (pa[j].GoodId == Catalog.LaborId && pa[j].LaborPopIndex == pa[i].LaborPopIndex && pa[j].Capacity > 0) open++;
+            double expect = 1.0 / Math.Max(1, open), ratio = pa[i].Capacity / pb[i].Capacity;
+            Assert.True(Math.Abs(ratio - expect) <= 1e-9, $"[{pa[i].RecipeName}]：能力の比 {ratio}・手の算術 {expect}（{open} レシピ）");
             laborSeen++; if (open >= 2) ratioNot1++;
         }
         Assert.True(laborSeen >= 3 && ratioNot1 >= 1, $"対照：能力を比べた労働力の作り手 {laborSeen}・比が 1 でない {ratioNot1}");

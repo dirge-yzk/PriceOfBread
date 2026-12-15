@@ -1,0 +1,15 @@
+(1901) 合流（波264）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5。基点 origin/main c435a90c6（基線 m1888）。作った物：D:/PoB_work/wt_m1901（枝 m1901）・D:/PoB_work/m1901_work。
+
+1. 入れる線と外す線
+  - 入れる：c264cx（頭 2e2ea88af・恒等・0 の 103）→ c264sl（頭 a6f7a1f82・恒等・塩の独占レントの枝）。merge の衝突は 0 の予言（EconomyStep.cs の触る行が離れている）。
+  - 外す（保留）：c264bw（頭 b67144433・挙動）＝線のフルスイートで機構の試験 2 本が赤（PolityTests〈幕府は教育改革で近代政体へ転換する〉・MobilityTests〈教育市場は…教師が枯渇しない〉）＝止める線。線の担当も〈採らない〉と報告。held_bw.txt に書く。M と S11 は起こさない。
+  - 入らない：c264zd（文書・0 の 110）＝origin に枝が無い（07:00 の fetch で確かめた）＝〈次の波〉へ残す。
+  - 消す名の grep（★(773)）：cx が消す CrossElasticity・CrossSubstitution・ClampBindShare・clampBindShare を origin/c264sl の *.cs と scripts で grep＝基点と同じ 5 ファイルだけ（新しい読み手 0）。
+2. ⓪（合わせた木のフルスイート）：合わせた木の SimCore は cx のフルスイートの木 4497294d4 とも sl の木 a6f7a1f82 とも違う＝省けない＝回す。挙動の線が無い回なので腕 Z と同時に起こす（赤なら腕 Z を捨てる）。予言：Tests 3711＋Tests.Ui 343＝4054（list-tests と一致）・赤 0・スキップ 1・FullLength 6・savetest と leakhunt 緑。
+3. 腕 Z（合わせた木＝基点＋予言＋cx＋sl・段 2〔--stage2〕・PRUNE=0）：宣言 --removed-cols fd_s:clampBindShare・--tests-delta 0（cx 0・sl 0）・ほかの宣言なし。予言〈判定: 恒等（測った種で一致）〉＝素の 5 種と計器つき 10 種の成績表は本文が全行一致（改行だけの札は許す）・.cost の件数と推定が一致（素 233.5・計器つき 231.4 秒）・計器の表は fd_s の 10 本が列 clampBindShare の消えた表（残りの列は全行一致）・ほかはバイト一致か既知の揺れ（burscan・clock・dep_s）・注視の表一致・試験 4054・FullLength 6。
+   不一致なら：savetest の値を基線と比べ、本体の式に触れる sl（条件の項）を外した木（cx だけ）で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0・基線 m1888 のまま・止める。
+4. 基線は m1888 のまま（挙動の線なし）。PRUNE=0 の腕 Z の計器つき 10 種の全表を D:/PoB_work/keep_1901/base_ins に移し、keepsum で keep_1888/base_ins との違いが fd_s 10 本と既知の揺れだけと確かめてから ident.cfg の INSRAW・BASE_COMMIT・STAGE_BASE を合わせた木へ（(1860) の教訓①＝次の腕 Z に消した列の宣言を残さない）。B5・B10INS・MON・NG_BASE・a11（E:/PoB_work/keep_1888/a11）は m1888 のまま。TESTS_NONFULL 4054 のまま。
+5. 計算量：0 秒（計器の月の計算が減るだけ・推定の行は変わらない）。
+6. 空き：D: 108GB・E: 82GB（07:00）。腕 Z の全表 約 33GB を D: に置く＝後の D: 約 75GB・E: 82GB＝次の合流の床（D: 68・E: 53）に届く＝古い keep は消さない。
+7. 止める線と記録：恒等の線だけ＝止める線は腕 Z の不一致と ⓪ の赤だけ。空洞化・100 倍・史実の桁は M を回さないので読まない（軌道は m1888 と同じ予言）。

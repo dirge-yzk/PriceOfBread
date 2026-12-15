@@ -12,7 +12,7 @@ public class LaborCapacityAlignTests
 {
     private const MinimumWageLaw Law = MinimumWageLaw.Living;
 
-    private static Simulation Board(int seed, double flag)
+    private static Simulation Board(int seed)
     {
         var sim = new Simulation(NationConfig.France().ToScenario((ulong)seed), new NullAgent());
         sim.Run(1);
@@ -20,7 +20,6 @@ public class LaborCapacityAlignTests
         for (int i = 0; i < w.Discovered.Length; i++) w.Discovered[i] = true;   // 蒸気機関・電動機を解禁
         w.CostPriceLevel = 1.0;
         foreach (var rr in w.Regions) rr.HydroPotential = 1e300;   // (1789) 盤面の前提：水は余る＝η は浮動小数で丁度 1＝配りだけを見る（η の配りは ElecInfraRemovalHydroTests.G3c・G3d）
-        w.Coef.LaborRecipeHeadsShare = flag;
         // 1 か月：労働力 100・投入の財 1e-4＝人力も並存レシピも採算の乗数 1（(1758) の T1 と同じ盤面）
         var r = w.Region;
         foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId) p.LastInputFill = 1.0;
@@ -39,7 +38,7 @@ public class LaborCapacityAlignTests
     [Fact]
     public void T1_床は人の単位で頭数の配りを動かしても変わらない()
     {
-        var sim = Board(61, 1.0); var r = sim.World.Region;
+        var sim = Board(61); var r = sim.World.Region;
         var human = Human(r); int lp = human.LaborPopIndex;
         var open = OpenLabor(r, lp);
         int n = open.Count;
@@ -55,12 +54,6 @@ public class LaborCapacityAlignTests
         double f1 = MinimumWageFloor.PerUnit(r, Catalog.LaborId, Law);
         double hand = basket * size / (human.Capacity * n);
         Assert.True(Near(f1, hand, 1e-6), $"床 {f1}・手の算術 {hand}（旧の形 籠×人数÷人力の能力＝{basket * size / human.Capacity}）");
-        // ③ 同じ盤面を旗 0（配りの因子 1）で回しても、籠 1 あたりの床は同じ
-        var r0 = Board(61, 0.0).World.Region;
-        double f0 = MinimumWageFloor.PerUnit(r0, Catalog.LaborId, Law);
-        double b0 = MinimumWageFloor.BasketPerPerson(r0, Law);
-        Assert.True(Human(r0).Capacity > human.Capacity * 2, "対照：旗 0 の人力の能力は配りが無い分だけ大きい");
-        Assert.True(Near(f0 / b0, f1 / basket, 1e-9), $"籠 1 あたりの床：旗 0 {f0 / b0}・旗 1 {f1 / basket}");
         // ④ 別の POP の人力の行は数えない（lp の一致）
         int other = (lp + 1) % r.Pops.Count;
         Assert.True(other != lp, "盤面の前提：POP が 2 つ以上");
@@ -79,7 +72,7 @@ public class LaborCapacityAlignTests
     [Fact]
     public void T2_職の空きは頭数をPOPごとに1回_産出は全ての労働力の作り手で数える()
     {
-        var sim = Board(62, 1.0); var r = sim.World.Region;
+        var sim = Board(62); var r = sim.World.Region;
         var human = Human(r); int lp = human.LaborPopIndex;
         var machine = OpenLabor(r, lp).Where(p => p.RecipeName.Length > 0 && p.Output > 0).ToList();
         Assert.True(machine.Count >= 2, $"対照：産出のある並存レシピが少ない {machine.Count}");
@@ -100,27 +93,9 @@ public class LaborCapacityAlignTests
     }
 
     [Fact]
-    public void T3_旗0では床と職の空きは今の式のまま()
-    {
-        var sim = Board(63, 0.0); var r = sim.World.Region;
-        var human = Human(r); int lp = human.LaborPopIndex;
-        double size = r.Pops[lp].Size;
-        double machineOut = OpenLabor(r, lp).Where(p => p.RecipeName.Length > 0).Sum(p => p.Output);
-        Assert.True(machineOut > 0, "対照：旗 0 の盤面で並存レシピの産出が 0");
-        const double shortage = 5.0;
-        r.Markets[Catalog.LaborId].LastShortage = shortage;
-        var humans = r.Producers.Where(p => p.GoodId == Catalog.LaborId && !p.Bankrupt && EconomyStep.IsHumanLaborSupply(p)).ToList();
-        double hHeads = humans.Sum(p => r.Pops[p.LaborPopIndex].Size), hOut = humans.Sum(p => p.Output);
-        Assert.True(Near(Territory.JobRoom(r, sim.World.Coef), hHeads * shortage / (hOut + shortage), 1e-12), "旗 0 の職の空きが今の式（人力だけ）と違う");
-        double basket = MinimumWageFloor.BasketPerPerson(r, Law);
-        double cap = humans.Where(p => p.LaborPopIndex == lp).Sum(p => p.Capacity);
-        Assert.True(Near(MinimumWageFloor.PerUnit(r, Catalog.LaborId, Law), basket * size / cap, 1e-12), "旗 0 の床が今の式（籠×人数÷人力の能力）と違う");
-    }
-
-    [Fact]
     public void T4_AIの縛りの広がりは床と同じ頭数と能力を読む()
     {
-        var sim = Board(64, 1.0); var w = sim.World; var r = w.Region;
+        var sim = Board(64); var w = sim.World; var r = w.Region;
         var human = Human(r);
         double cap = MinimumWageFloor.LaborSupply(r, Catalog.LaborId, out int lp, out double heads);
         double f = MinimumWageFloor.PerUnit(r, Catalog.LaborId, Law);

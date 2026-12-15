@@ -17,7 +17,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public Share ReignitionDemandFrac = new(0.03);  // 入力需要の再点火トリクル＝採算が合えば「作りたい量」のこの割合を最低需要に（産出の床に代わるデッドロック防止。死んだ工場も需要を残し価格で蘇生＝無から有なし）
     public double PriceFactorMin = 0.4;      // 価格弾力の下クランプ
     public double PriceFactorMax = 1.4;      // 価格弾力の上クランプ
-    public double CrossElasticity = 0.6;     // 主食間の代替の強さ（相対価格の指数）
     public double PriceFloorFactor = 0.01;    // 暴落の底（安全網）
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）
     public double SoftBandSharpness = 8.0;    // 価格安全網(SoftBand)の対数空間飽和の鋭さ（→∞でハードクランプ。旧 MarketFlow関数内 const 8.0 を係数化＝sweep対象）
@@ -92,14 +91,13 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double CivilWarLandslideRatio = 1.8;       // 動員が治安維持力×これ未満＝拮抗→首都の蜂起（首都の分離独立＝戦争の形の内戦）／超＝圧勝で即フリップ
     public double SecessionPressureScale = 1.0;       // 分離圧力＝関税乖離(0..2)×州平均闘争度×これ
     public double CultureSecessionWeight = 1.0;       // 同一/未設定で0＝較正中立＝多民族帝国(墺洪/オスマン)の分裂を文化ラベルから創発
-    public double SecessionThreshold = 1.43;          // 分離圧力(最大2)がこれ超＋中央の保持力を上回ると離脱（高め＝極端な乖離×極端な不満のみ＝稀）
+    public double SecessionThreshold = 1.43;          // 落ち着かない州の数えの線・軍警の保持力の尺度（分離の門ではない：分離は州の支配の積分が 0 に着く時）
     public double SecessionHoldPerPop = 0.000005;      // 中央の保持力＝治安維持力×正統性をこれ×人口で割る（大国ほど辺境を抑えにくい）
 
     // --- 画一的な政体遷移（イデオロギー駆動）。支持(政体)=国民イデオロギー集計·親和。引力点-現政体>保持力で遷移 ---
     public double PolityInertia = 0.4;           // 保持力＝PolityInertia×正統性
     public double RiotMilitancyThreshold = 0.5;  // 群衆が暴動＝革命的脅威になる闘争度の閾値（これ以下は蜂起しない＝平穏な抑圧は留まる）
     public double DesperationChallengeWeight = 1.0; // 閾値超の怒り（窮乏）が radical 挑戦力に寄与する強さ（意識非依存＝飢えた群衆そのもの）
-    public double DesperationConsciousnessGate = 1.0;   // DesperationChallengeWeightの補償とセットで有効化
     // --- 国債（赤字の借金。国内＝資本家の余剰貯蓄でクラウディングアウト／海外＝開放度依存。焦げ付き→経済悪化、対外不履行→介入）---
     public Share BondAppetite = new(0.15);           // 資本家の余剰貯蓄のうち国債購入に回る割合（工場投資と食い合う＝クラウディングアウト）
     public Share ForeignBondCapacity = new(0.05);    // 海外債は対外資本流入（保存＝BaseMoney+CumulativeTradeFlow同時）

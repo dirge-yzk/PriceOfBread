@@ -1,0 +1,41 @@
+(1916) 合流（波268）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-15 17:30
+
+1. 入れる線と外す線
+- 入れる（この順に merge）：c268tq（恒等・試験だけ・頭 50da9b666）→ c268bd（恒等・焼き込みの束 D〈鉱物と陸路〉の旗 3 本・段 2・頭 87b0a68b9）→ c268sw（挙動・旗なし・2 の 53 の 2 回目・頭 fee29c8e6＝tq と bd の頭と origin/main を merge 済み）。
+  - 消す名（★(773)）：bd が消す 3 本の旗 ScarceMineralOnlySulfur・LandRouteEnabled・RailLayTerrain を grep した。sw の枝では注の行だけ（14 行・SimCore と Tests の注と measurements の古い記録）。tq の枝の数は基点 44109ded0 と同じ 29 行（tq は足していない）。
+  - 衝突 0 の予言（sw は tq と bd の頭を取り込み済み・tq と bd の持ち主のファイルは機能の台帳の別の行だけ）。
+- 外す線：無しの予言。反証役の〈高〉は 3 本とも 0。
+  - 〈中〉は記録の先頭と〈次の波〉へ起票：bd の v 中 1（事前登録の突然変異 Md〔BilateralMarket.cs:431 の linked の代入を消す〕が緑のまま＝★(790) の穴が残る）。tq の v 中 1（機能の台帳 S25-45 の錨の行番号は直っていない＝説明の文言だけ）・中 2（新7 の (b) は必ず通る＝門ではない）。sw の腕の前の反証役の中 1 は線の中で追記 2 に入った（晴れた）。
+- 署名：線のコミットは全て Co-Authored-By つきの予言（tq・bd は Sonnet 5.5・sw は Opus 5.5）。件名と本文に〈証明〉〈承認〉の字 0 の予言（merge の後に数え直す）。
+
+2. 腕と段
+- ⓪ は回さない予言（ORDER 上書き 13 の省く条件）：合わせた木 B（予言＋tq＋bd＋sw）の SimCore・Tests・Tests.Ui は、sw がフルスイートを緑で回した木 09f1e6fdf（4041＝--list-tests と一致・FullLength 6・savetest・leakhunt 緑）から 0 行の予言（merge の後に git diff --stat で数えて記録に書く・1 行でも違えば ⓪ を回す）。
+- 腕 Z：木 A＝予言＋tq＋bd（sw の前）を別の worktree D:/PoB_work/wt_m1916A に置く。作業フォルダ E:/PoB_work/ident_m1916z。段 2（bd が計器のファイル InstrumentsRulePower.cs・InstrumentsTransport.cs・InstrumentsRecipeout.cs に触れる）・PRUNE は既定。
+  - 宣言＝--stage2 --tests-delta 4（tq +1・bd +3）。--added-tables・--grown-ok・--cost-allow は無し（sw の --grown-ok f2_s と --tests-delta 7 は木 A に sw が無いので渡さない）。
+  - 予言：〈判定: 恒等（段 2・測った種で一致）〉＝素の 5 種と計器つき 10 種の成績表が m1908 と一致（改行の形を除く）・.cost の推定は素 232.5・計器つき 233.0 秒のまま・計器の表は宣言の無い違い 0・試験 4034＋FullLength 6。
+  - 既知の揺れの予言：bd は BilateralMarket.cs・Transport.cs・Simulation.cs の行数を変えない。行を減らした Catalog.cs・p04・p08 と、行数を保った計器の 3 ファイルに [CallerLineNumber] の口は無い（Simulation.cs の 1 個は行数を保つ）＝burscan_s・clock_s（cfg の KNOWN）のほかの揺れは 0 の予言。
+  - 不一致なら M と S11 を捨て、bd を外した木で腕 Z と M を 1 回だけ起こし直す（〈合流の腕の順〉②）。
+- 重い仕事は 2 本まで：M（D:/PoB_work/m1916M_work・木 B）と S11（E:/PoB_work/m1916S_work・木 B・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身）を同時に起こす（⑩）。腕 Z（E:）は S11 の後に起こす（段 2 なので 3 本同時にしない）。空き D: 71GB・E: 67GB＝M 32GB・S11 20GB・腕 Z 約 32GB（判定の後に刈る・消す）で床の内。
+- 読み手：scripts/instruments/m1916/read_m1916.sh（read_m1912.sh の写し・NGB と RM は m1908 のまま〔基線が m1908 のまま〕・末の c267sw/read_sw.py の行を c268sw/read_sw.py の行へ替えた・ほかの行は残す）。基準の生は種 1〜10＝D:/PoB_work/keep_1908/base_ins・種 11〜20＝E:/PoB_work/keep_1908/a11・n1＝E:/PoB_work/keep_1711/n1。読み手は sw の狙いの数字（read_sw の [門]）と止める線を先に読む。
+- 素の 5 種（D:）は sw を採った時だけ回す（軌道が変わる＝次の腕 Z の B5 のため）。
+
+3. 予言（止める段＝保留にする物）
+- M・S11（木 B）：破綻 0/10・非有限 0・1e10 倍 0・保存則と savetest は sw の線のフルスイート（木 09f1e6fdf）で緑・機構の試験の赤 0。
+- 推定の計算量：M・S11 とも 231〜236 秒（bd 0 秒・tq 0 秒・sw は周回の数を変えない＋軌道の分）・上限 248.5 秒の内。
+  - 記録：sw の木で取り直した計算量の番人の 2 項（覇権の判定の国×国 2,932,860・船と線路の買い 94,092）＝軌道の件数の写し（★(749)）。M の .cost の DiploHegemonScans・TransportBuyScans を m1908 と並べる。
+
+4. sw の門（sw の事前登録 m1913 §3 と追記 1〜3 のとおり・結果の後に変えない）
+- 機構が狙いどおり働いたか（観測量・c268sw/read_sw.py の [門]）：
+  (i) swPartEngOver1N の種の和＝0
+  (ii) z0EngOver1N の種の和＝0
+  **M と S11 のどちらかで (i) か (ii) が 0 でなければ sw を採らない**（(1912) の教訓①・3 回の規則の 2 回目に数える）。read_sw.py が〈判定できない〉（列が無い・種が欠ける）を返したら採らない。
+  - 今の形の腕（keep_1912_rej/M）では (i) 2・(ii) 517（紙の台本 m1913_20261215_paper_sw_oldarm.txt）＝何もしない実装では落ちる。
+- 記録（採否に使わない）：配りの旧と新の 3 列（swTakeN・swTakeMoveQty・swTakeGainN）の種の和を M と S11 で並べる。swPartOldOver1N（同じ盤面の旧の形）。
+- 最終の採否は S11 で 1 回だけ（同じ門）。止める線（3）と機構の試験と (i)(ii) の全てが通れば採る。
+- 軌道：動く＝M と S11 の成績表は m1908 と違う予言。計器の表は f2_s が main から 17 列増え、他の表も軌道の分だけ違う。
+
+5. 予言（記録の段・採否に使わない）
+- 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：件ごとに基線の同じ種で同じ州が 1/4 未満か（種 1〜10＝D:/PoB_work/keep_1908/base_ins・種 11〜20＝E:/PoB_work/keep_1908/a11）を表に書く。〈元からの弱さ〉の件は記録の先頭へ。〈線が原因〉の件が 1 件でもあれば sw を採らない（作者のセッションの段 ⓪⁗・この段は結果を見る前にここへ写した）。予言は〈線が原因〉0〈推〉（sw は丸めの直し＝効く行が極めて小さい）。
+- 1 四半期 100 倍（名目 GDP・物価・政府の人口）・名目 GDP が 0 のまま 4 四半期以上の国：記録の先頭（基準とヌル腕と同じ台本で数える）。予言 0〈推〉。
+- 戦争の 4 つの数・NG・英の国債の不履行の種の数・食の充足・飢えの死‰は m1908 と並べる（記録）。

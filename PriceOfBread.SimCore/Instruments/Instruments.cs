@@ -1456,7 +1456,7 @@ public static partial class Instruments
     }
 
     /// <summary>(1729) c217dv 薄れの無い旧の規則の記憶の写し（エンジンの関数を呼ばない）。最初の写しの月にエンジンの値で始め、以後は月の切り下げ（Rate が受けた devalued）を足し、
-    /// 通貨改革の月は赦しの割合を同じ形で掛ける。旗 CurrencyMemoryFades＝0 ではエンジンの記憶と全ての月で同じ double になる（同じ値を同じ順に足して掛ける）。</summary>
+    /// 通貨改革の月は赦しの割合を同じ形で掛ける。消した旗の 0 の側（薄れ無し）ではエンジンの記憶と全ての月で同じ double になる（同じ値を同じ順に足して掛ける）。</summary>
     static void CurrencyMemoryShadow(World w, WState st)
     {
         if (!st.MemSeen) { st.MemUnfaded = w.CumulativeDevaluation; st.MemSeen = true; return; }

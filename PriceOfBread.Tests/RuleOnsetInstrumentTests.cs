@@ -22,7 +22,7 @@ public class RuleOnsetInstrumentTests
     private static MultiNationSim Board() => new(WorldData.Nations(), Seed, _ => new NullAgent());
     private static string KeyOf(Power p) => p.BaseName.Length > 0 ? p.BaseName : p.Name;
 
-    private static void Snap(MultiNationSim sim) => Instruments.RpSnapshot(true, sim.Nations, new TrEntry[0], 0, new int[0], new double[0], new bool[0], new bool[0], new double[0], new double[0], new int[0], new double[0], 0.0);
+    private static void Snap(MultiNationSim sim) => Instruments.RpSnapshot(true, sim.Nations, new TrEntry[0], 0, new int[0], new double[0], new bool[0], new bool[0], new double[0], new double[0], new int[0], new double[0]);
 
     private static (string[] H, List<string[]> Rows) Read(string dir)
     {
@@ -184,7 +184,7 @@ public class RuleOnsetInstrumentTests
         double mBar = crowdSize > 1e-9 ? crowdMil / crowdSize : 0, interm = Privileges.IntermediaryDegree(w);
         double orderOld = Math.Clamp(w.PublicOrder, 0, 1);
         var pre = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => (double[])r.Rule.Clone(), ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);
-        var pred = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => Instruments.RuleOldStep(pre[r], Instruments.RuleTargetRaw(w, c, r, c.RuleOrderByRegion > 0, orderOld, rawOrder, mBar, interm), c.RuleRelaxSpeed), RefCmp());
+        var pred = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => Instruments.RuleOldStep(pre[r], Instruments.RuleTargetRaw(w, c, r, true, orderOld, rawOrder, mBar, interm), c.RuleRelaxSpeed), RefCmp());
         Politics.CheckSecession(w, c, PoliticalQuantities.EffectiveCoerce(w, c));
         int n = 0; double worst = 0;
         foreach (var r in w.Regions.Where(r => r.Rule.Length == 4)) { n++; for (int k = 0; k < 4; k++) worst = Math.Max(worst, Math.Abs(pred[r][k] - r.Rule[k])); }

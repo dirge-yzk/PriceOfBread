@@ -40,7 +40,7 @@ public class RulePowerTests
     private static void Reset() { Instruments.SelectTables(null); Instruments.Configure(null, null); }
 
     /// <summary>旧の PairKm（BilateralMarket.cs 7bb40c772 の局所関数）の逐語の写し。期待値の出所＝口を呼ばない。</summary>
-    private static double OldPairKm(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, double landRoute, int a, int b, out bool land)
+    private static double OldPairKm(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, int a, int b, out bool land)
     {
         double viaSea = double.PositiveInfinity;
         if (tr[a].seaOk && tr[b].seaOk)
@@ -49,7 +49,6 @@ public class RulePowerTests
             viaSea = sea + tr[a].landKm * terrCost[a] * landRatio[a] + tr[b].landKm * terrCost[b] * landRatio[b];
         }
         land = false;
-        if (!(landRoute > 0)) return viaSea;
         int na = landNode[a], nb = landNode[b];
         if (na < 0 || nb < 0) return viaSea;
         double raw = PathGraph.LandMatrix()[na * PathGraph.Nodes.Length + nb];
@@ -72,12 +71,12 @@ public class RulePowerTests
             for (int a = 0; a < snap.Tc; a++)
                 for (int b = 0; b < snap.Tc; b++)
                 {
-                    double want = OldPairKm(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, snap.LandRoute, a, b, out bool wl);
-                    double got = InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, snap.LandRoute, a, b, out bool gl);
+                    double want = OldPairKm(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, a, b, out bool wl);
+                    double got = InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, a, b, out bool gl);
                     Assert.Equal(BitConverter.DoubleToInt64Bits(want), BitConverter.DoubleToInt64Bits(got));
                     Assert.Equal(wl, gl);
                     pairs++; if (wl) landPairs++;
-                    if (a < b) { double back = InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, snap.LandRoute, b, a, out _); if (BitConverter.DoubleToInt64Bits(back) != BitConverter.DoubleToInt64Bits(got)) asym++; }
+                    if (a < b) { double back = InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, snap.LandRatio, snap.LandNode, snap.LandGraft, b, a, out _); if (BitConverter.DoubleToInt64Bits(back) != BitConverter.DoubleToInt64Bits(got)) asym++; }
                 }
             Assert.True(pairs > 3000, "調べた組の数 " + pairs);   // 対照の下限：空の母集合で緑にしない
             Assert.True(landPairs > 0, "陸直行が勝つ組が 1 つも無い＝陸の印を見ていない");

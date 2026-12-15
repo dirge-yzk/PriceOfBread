@@ -156,8 +156,7 @@ public sealed class World
     // 〔(1652) TradeContactShare の欄は読み手が無いので消した〕
     // IndustrialFrontier〔履歴 World.cs#43〕
     public double Elite { get; internal set; }        // エリート水準（識字×世俗度）。技術を駆動（教育2段階の到達点）
-    // 植民地格の州を除いた同じ式。〔履歴 World.cs#44〕
-    public double EliteCore { get; internal set; }
+    // 〔(1890) 植民地格の州を除いた同じ式の欄は読み手が無いので消した〕〔履歴 World.cs#44〕
     // 列強の地位は一夜で得るものでも   一度の敗戦で失うものでもない（オスマンは「瀕死の病人」と呼ばれながら地位に留まり、清の没落は一世紀かかった）。〔履歴 World.cs#45〕
     public double ScoreStanding { get; internal set; } = double.NaN;
 

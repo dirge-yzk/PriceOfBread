@@ -1,0 +1,18 @@
+(1896) c263zs 事前登録（実装の前に単独でコミット）・道具・仮番号
+[1] 恒等の線・予言 0：試験・SimCore・Runner・App・Display は 0 行。腕 Z は不要。触るのは scripts/instruments/suite/split_suite.sh（頭の注と完了の印だけ）と scripts/instruments/c263zs/・measurements/m1896_*。
+[2] 足す物と残す物
+  足す：<作業フォルダ>/suite.done（1 行・rc=<終了の値> <時刻> <札>）。札は OK・BUILDFAIL・STOP・RED。書くのは trap EXIT の 1 回だけ。走り始めに前の suite.done を消す。
+  残す：suite.txt の SUITEDONE の行・終了の値の作り方（最後の行の [ ... ] の結果）・exit 1 の道。呼び手の台本は変えない。
+  読み手の grep（72058278c）：suite.done を読む物は 0 件。SUITEDONE を読む呼び手の台本は scripts/instruments/c1xx/*.sh の別の台本（split_suite を呼ばない）・split_suite 本体の :58 のみ。POB_COEF・SaveGame・名簿の値は台本だけなので触れない。
+  他の線との重なり：c263eb・c263rd・c263fi はこのファイルを持たない（持ち主の表のとおり）＝重ならない。
+[3] 試験は足さない（試験 0 行）。確かめは突然変異の台本 scripts/instruments/c263zs/mut_done.sh（ビルドしない軽い形）。
+  M0 正：FILTERS_SH に空の束を返す見本を渡す＝STOP で止まる。予言：suite.done が 1 行・rc=1 ・札 STOP。
+  M1 突然変異：trap を外した写しで同じ見本を回す＝suite.done が無い（赤）。
+  M2 BUILDFAIL：suite.txt に BUILDFAIL を書いて exit 1 する道の札の予言＝BUILDFAIL（trap の判定を単体で確かめる）。
+  走り始めに前の suite.done を消すことも M0 の前に古い suite.done を置いて確かめる。
+  ソースを走査する番人の点検（㉘）：split_suite.sh の字を読む番人を grep → 下で結果を書く。書き換える件数の予言 0。
+  正常の終わり方：最後の木で線自身のフルスイート（SKIPINS=1）を回し suite.done が rc=0 札 OK で書かれる。sha を書く。
+[4] 腕 Z は回さない（SimCore 0 行）。〈注とコメントだけ〉ではなく台本の変更なので、フルスイートで OK の道を確かめる。
+[5] 採る条件：M0・M1・M2 が予言どおり＋フルスイートで rc=0 OK。
+名簿：台本だけなので名簿の値には触れない。
+README_線の担当.md には触れない（申し送り：待つ印は suite.done）。

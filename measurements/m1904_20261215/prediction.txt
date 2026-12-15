@@ -1,0 +1,46 @@
+(1904) 合流（波265）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-15 08:50
+
+1. 入れる線と外す線
+- 入れる（この順に merge）：c265bb（恒等・段 2・頭 3360124f0）→ c265pr（挙動・旗なし・頭 6da86f71d＝bb を 986d971bd で既に merge 済み）。
+  - 文書の線 c265zd：08:47 の fetch で origin/c265zd が無い＝入らない（〈次の波〉に前の行のまま残す）。
+  - 消す名（★(773)）：bb が消す旗 10 本（CurrencyMemoryFades・FallAnchorCommonerMean・FactionMergeOnce・FactionMergeAbsorb・SecessionHoldCoercion・SecessionHoldSharedArmy・SecessionHoldProjection・RuleOrderByRegion・DesperationConsciousnessGate・CultureDistanceFromEthnic）を origin/c265bb と origin/c265pr の *.cs・*.sh・*.py・*.json で grep＝両方の枝で同じ 20 ファイル（試験の注と名簿・古い突然変異の台本・c216mg/probe）＝SimCore・Runner・App・Display の読み手 0。pr は新しい読み手を足していない。
+  - 衝突 0 の予言（pr は bb の 9e3aba606 まで取り込み済み＝bb の頭との差は記録の txt 1 本だけ）。
+- 外す線：無しの予言（2 本とも反証役の〈高〉は 0）。
+- 署名：線のコミットは全て Co-Authored-By つき（反証役が数えた）。件名と本文に〈証明〉〈承認〉の字 0 の予言（merge の後に数え直す）。
+
+2. 腕と段
+- ⓪ は回さない（ORDER 上書き 13 の省く条件）：合わせた木（予言＋bb＋pr）の SimCore・Tests・Tests.Ui は pr のフルスイートの木 10d29c0f5（bb を含む・4046＋FullLength 6・赤 0・savetest と leakhunt 緑）から 0 行の予言。merge の後に git diff --stat で確かめて記録する（1 行でも違えば ⓪）。
+- 腕 Z：木 A＝予言＋bb（pr の前）を別の worktree D:/PoB_work/wt_m1904A に置き、作業フォルダ E:/PoB_work/ident_m1904z（E:）。段 2（bb が計器のファイル 4 本に触れる）・PRUNE は既定（1）＝新しい INSRAW は M の生から作る予言。
+  - 宣言＝--stage2 --tests-delta -9（bb の削除 5 本と Theory→Fact の 5 件で −10・投射の試験 +1）。.cost の件数の宣言は無し（bb の予言 0 秒）。
+  - 予言：〈判定: 恒等（段 2・測った種で一致）〉＝素の 5 種と計器つき 10 種の成績表が m1888 と一致（名乗り行と改行の形を除く）・計器の表 1460 本は宣言の無い違い 0・既知の揺れは burscan_s・clock_s のほかに cearn_s・flow_s・cpop_s（bb が Politics.cs・Factions.cs・Meritocracy.cs の行を減らす＝(1901) の教訓①）・.cost の件数と推定が一致・試験 Category!=FullLength 4045・FullLength 6。
+  - 不一致なら M と S11 を捨て、bb を外した木で腕 Z と M を 1 回だけ起こし直す（ORDER の〈合流の腕の順〉②）。
+- 重い仕事は 2 本まで：腕 Z（E:）と M（D:・D:/PoB_work/m1904M_work）を同時に起こす。S11（E:・E:/PoB_work/m1904S_work・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身）は腕 Z か M の終わった枠で起こす（段 2 の腕 Z と S11 を同じドライブで同時にしない＝(1888) の教訓）。
+- M と S11 の木 B＝合わせた木（予言＋bb＋pr）。
+- 読み手：scripts/instruments/m1904/read_m1904.sh（read_m1888.sh の写し・NGB ng1888_20261214:m1888・RM measurements/m1888_20261214・末の行は残し c265pr/read_pr.py の 1 行を足した）。基準の生は種 1〜10＝D:/PoB_work/keep_1901/base_ins・種 11〜20＝E:/PoB_work/keep_1888/a11・n1＝E:/PoB_work/keep_1711/n1。
+- 素の 5 種（D:）は pr を採った時だけ回す＝軌道が変わる＝次の腕 Z の B5 のため（毎波回さない決まりの例外を名乗る）。
+
+3. 予言（止める段）
+- M・S11（木 B）：破綻 0/10・非有限 0・1e10 倍 0・保存則と savetest は pr のフルスイート（10d29c0f5）で緑・機構の試験の赤 0（新1・T3・計器の番人は 10d29c0f5 で緑・突然変異 measurements/m1902_20261215_mut/）。
+- 推定の計算量：M・S11 とも 231〜235 秒（pr の処理は 0 秒・軌道で清算の件数が増える分 最大 +2.7 秒〈推〉＝v と v2 の低）・上限 248.5 秒の内。
+
+4. pr の門（pr の事前登録 §2 と追記 2 のとおり・結果の後に変えない）
+- 読める条件の門 (c)：Σ signFlipMonths÷Σ pricedMonths（pband_s の全ての行）が基線より小さい（厳密な不等号）。M は基線 keep_1901/base_ins（0.298825）と、S11 は a11（0.299561）と比べる。read_pr.py は種の組が違えば〈読めない〉を出す。
+  - 予言：M・S11 とも下がる向き〈推〉。下がり幅が 0.3% 未満なら〈緑だが雑音の内＝効きは読めない〉と記録の先頭に書く。
+  - 門が赤（腕 ≧ 基線）なら〈機構が狙いどおり働いていない〉として pr を採らない（正しい挙動の規律 2026-10-19）。最終の採否は S11 で 1 回だけ（同じ門）。
+- 効く行の割合（腕の imcap_s の Σ rowsDiff÷Σ rows・M だけ＝S11 は imcap_s を書かない）を記録の先頭に置く。頭の行に rowsI が無ければ〈定義が違う＝読めない〉（v2 の低）。
+- 史実の桁の線：pr は史実の桁を主張していない＝この線の門は無い。
+
+5. 予言（記録の段・採否に使わない）
+- 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：件ごとに基線の同じ種で同じ州が 1/4 未満か（種 1〜10＝keep_1901/base_ins・種 11〜20＝keep_1888/a11）を表に書く。〈元からの弱さ〉の件は記録の先頭。〈線が原因〉の件も、この回の合図と作者 12-03「それでよい」の採否の段（保留はクラッシュ・非有限・保存則・発散・機構の試験の赤だけ）のとおり記録の先頭に書いて採る（台本の〈線が原因が 1 件でもあれば採らない〉の句より、この回の合図と pr の事前登録 §5 を先にする＝結果の前に名乗る）。
+- 1 四半期 100 倍（名目 GDP・物価・政府の人口）・名目 GDP が 0 のまま 4 四半期以上の国：記録の先頭（基準とヌル腕と同じ台本で数える）。
+- (a) 産出の無い財で値の P90 が参照の 20 倍を超える件数は大きく減らない（0.8〜1.0 倍〈推〉）・(e) 越境の輸入は増える向き〈推〉・(b)(d) は向きを予言しない。
+- 清算の着値の下界・充填の件数は増える向き（pr の木の 40 四半期で +5.1%）〈推〉。
+- 成績表の行：M・S11 とも基線と違う（軌道は変わる）。改善とは書かない。
+- 戦争の 4 つの数・NG・英の国債の不履行の種の数は m1888 と並べる（記録）。
+
+6. 採ったときの新しい基線 m1904
+- 成績表 b10_20261215_m1904_ins（M）・b10s11_20261215_m1904_ins（S11）・b5_20261215_m1904（素）・mon_20261215_m1904.txt。
+- INSRAW＝D:/PoB_work/keep_1904/base_ins（M の生）・a11＝E:/PoB_work/keep_1904/a11（S11 の生）。keepsum を取ってから ident.cfg を書き換える。
+- 床（次の合流 D: 68GB・E: 53GB）：D: は keep_1904/base_ins（約 32GB）で約 42GB まで下がる予言＝keepsum の後に D:/PoB_work/keep_1888/base_ins（前の INSRAW・約 32GB）を消す（作者のセッションの段 ②・この回の指示が名指した物）。E: は a11（約 20GB）を置いても約 62GB＝消さない。
+- 試験の数 4046（Tests 3703＋Ui 343）・FullLength 6。

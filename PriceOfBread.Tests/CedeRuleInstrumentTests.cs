@@ -14,7 +14,6 @@ public class CedeRuleInstrumentTests
     static (MultiNationSim Sim, World Uk, World Fr) Setup()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) n.World.Coef.CedeRuleToLocal = 0;   // (902) 旗 0 の世界の計器の性質を確かめる試験（★(832) ① (a) の型・送り手の Coef を読む）
         return (sim, sim.Nations[0].World, sim.Nations[1].World);
     }
 
@@ -42,7 +41,7 @@ public class CedeRuleInstrumentTests
     static void Near(double want, string got) => Assert.True(Math.Abs(want - D(got)) <= 1e-9 * Math.Max(1, Math.Abs(want)), $"want {want} got {got}");
 
     [Fact]
-    public void T1_割譲の前と後は旗0で同じ_門は破れない()
+    public void T1_割譲の後は国家の分が在地へ移り_門は破れを数える()
     {
         double[] rule = [0.55, 0.25, 0.05, 0.15];
         double dom = 0.7, init1 = 0.4;
@@ -62,14 +61,15 @@ public class CedeRuleInstrumentTests
         Assert.Equal("Core", x[Col(h, "tierBefore")]);   // (904) 割譲の前の格（Pick は Core の州）
         Assert.Equal("Integrated", x[Col(h, "tierAfter")]);   // 割譲で Core→Integrated（Territory.cs の Ceded 枝）
         string[] parts = ["State", "Local", "Foreign", "Ungov"];
-        for (int k = 0; k < 4; k++) { Near(rule[k], x[Col(h, $"rule{parts[k]}BeforeShare")]); Near(rule[k], x[Col(h, $"rule{parts[k]}AfterShare")]); }
+        double[] ruleAfter = [0.0, rule[0] + rule[1], rule[2], rule[3]];   // (1906) 割譲は国家の分を在地へ移す（手の算術）
+        for (int k = 0; k < 4; k++) { Near(rule[k], x[Col(h, $"rule{parts[k]}BeforeShare")]); Near(ruleAfter[k], x[Col(h, $"rule{parts[k]}AfterShare")]); }
         Near(init1, x[Col(h, "ruleInitLocalBeforeShare")]); Near(init1, x[Col(h, "ruleInitLocalAfterShare")]);
         Near(dom, x[Col(h, "dominanceBeforeShare")]); Near(dom, x[Col(h, "dominanceAfterShare")]);
         Near(0.05, x[Col(h, "foreignShareBeforeSum")]); Near(0.05, x[Col(h, "foreignShareAfterSum")]);
         Near(rule[0] + rule[1], x[Col(h, "c1LocalShare")]);
         Assert.Equal("0", x[Col(h, "c1StateShare")]);
-        Assert.Equal("0", x[Col(h, "identDiffMaxIndex")]);
-        Assert.Equal("0", x[Col(h, "identBreakFlag")]);
+        Near(rule[0], x[Col(h, "identDiffMaxIndex")]);   // 動いた最大の幅＝国家の分 0.55（在地の 0.25→0.80 も同じ幅）
+        Assert.Equal("1", x[Col(h, "identBreakFlag")]);
         Assert.Equal("0", x[Col(h, "movedAgainFlag")]);
         Assert.Equal("0", x[Col(h, "foreignAddedFlag")]);
     }
@@ -94,7 +94,8 @@ public class CedeRuleInstrumentTests
         Assert.Equal(2, rows.Count);
         Assert.Equal("フランス", rows[0][Col(h, "receiver")]);
         Near(0.2, rows[0][Col(h, "receiverOwnBeforeShare")]); Near(0.05, rows[0][Col(h, "thirdPartyBeforeSum")]);
-        Near(0.2, rows[0][Col(h, "receiverOwnAfterShare")]); Near(0.05, rows[0][Col(h, "thirdPartyAfterSum")]);
+        Near(0.0, rows[0][Col(h, "receiverOwnAfterShare")]);   // (1906) 受け手の鍵の持分は割譲で 0
+        Near(0.05, rows[0][Col(h, "thirdPartyAfterSum")]);   // (1911) 第三国の持分は割譲で動かない
         Assert.Equal("フランス帝国", rows[1][Col(h, "receiver")]);
         Near(0.3, rows[1][Col(h, "receiverOwnBeforeShare")]); Near(0.07, rows[1][Col(h, "thirdPartyBeforeSum")]);
         Assert.Equal("0", rows[0][Col(h, "haOwnShare")]);
@@ -166,7 +167,7 @@ public class CedeRuleInstrumentTests
         Assert.Equal("0", rows[1][Col(h, "foreignAddedFlag")]);
         Near(0.1, rows[0][Col(h, "thirdPartyAfterSum")]);
         Assert.Equal("1", rows[0][Col(h, "identBreakFlag")]);   // 持分の要素の数が増えた＝門の母集合から印で外す行
-        Assert.Equal("0", rows[1][Col(h, "identBreakFlag")]);
+        Assert.Equal("1", rows[1][Col(h, "identBreakFlag")]);   // (1906) 割譲で支配の区分が動いた＝印は持分の増えた行だけではなくなった
     }
 
     [Fact]

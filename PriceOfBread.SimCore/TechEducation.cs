@@ -39,7 +39,6 @@ public static class TechEducation
             }
 
         w.Elite = EmergentElite(w) ?? PoliticalQuantities.AvgLiteracy(w) * EliteMultiplier(w.EducationLaw);
-        w.EliteCore = EmergentElite(w, coreOnly: true) ?? PoliticalQuantities.AvgLiteracy(w, coreOnly: true) * EliteMultiplier(w.EducationLaw);
     }
 
     private static double LiteracyRate(EducationLaw law) => law switch
@@ -53,12 +52,11 @@ public static class TechEducation
 
     private static double PressFactor(CensorshipLaw law) => law switch { CensorshipLaw.FreePress => 1.0, CensorshipLaw.Censorship => CensorshipPressFactor, _ => 0.5 };
 
-    private static double? EmergentElite(World w, bool coreOnly = false)
+    private static double? EmergentElite(World w)
     {
         double secular = 0, total = 0;
         foreach (var r in w.Regions)
         {
-            if (coreOnly && r.Tier == RegionTier.Colonial) continue;
             foreach (var p in r.Producers)
                 if (p.GoodId == Catalog.EducationId)
                 {
@@ -69,7 +67,7 @@ public static class TechEducation
         }
         if (total <= 1e-9) return null;
         double channel = (secular + (total - secular) * Math.Min(1.0, EliteMultiplier(w.EducationLaw))) / total;
-        return PoliticalQuantities.AvgLiteracy(w, coreOnly) * channel;
+        return PoliticalQuantities.AvgLiteracy(w) * channel;
     }
 
     private static double EliteMultiplier(EducationLaw law) => law switch

@@ -175,7 +175,7 @@ public partial class GameViewModel
     /// <summary>詳細パネルの見出し用のカテゴリ名（作者要望2026-09-07 (4)「素材は鉱石の場合『素材(普遍資源)』などとする」）。
     /// 素材（Intermediate）だけ**どこで採れるか**で割る＝エンジンが既に持つ3つの区別をそのまま読む（UIに分類表を書かない）：
     ///   ・遍在鉱物（<see cref="Catalog.IsMineral"/> かつ希少でない＝石炭・鉄鉱石…）＝どこでも少しは採れる → 「素材(普遍資源)」
-    ///   ・希少鉱物（<see cref="Catalog.IsScarceMineral(int, Coefficients)"/>＝硫黄・金・銀…）＝産地でしか採れない → 「素材(産地限定)」
+    ///   ・希少鉱物（<see cref="Catalog.IsScarceMineral(int)"/>＝硫黄・金・銀…）＝産地でしか採れない → 「素材(産地限定)」
     ///   ・気候ゲート財（<see cref="Catalog.IsColonial"/>＝茶葉・生ゴム…）＝賦存州でしか産まない → 「素材(気候限定)」
     /// ⚠<see cref="TierName"/> は**触らない**＝用途一覧の先頭行の名前（＝SyncRows のキー）に使われており、
     ///   変えると行が毎更新で作り直される。見出し専用のここだけを増やす。</summary>
@@ -183,7 +183,7 @@ public partial class GameViewModel
     {
         var t = Catalog.Goods[gid].Tier;
         if (t != GoodTier.Intermediate) return TierName(t);
-        if (Catalog.IsScarceMineral(gid, _player.Coef)) return "素材（産地限定）";
+        if (Catalog.IsScarceMineral(gid)) return "素材（産地限定）";
         if (Catalog.IsMineral(gid)) return "素材（普遍資源）";
         if (Catalog.IsColonial(gid)) return "素材（気候限定）";
         return "素材";

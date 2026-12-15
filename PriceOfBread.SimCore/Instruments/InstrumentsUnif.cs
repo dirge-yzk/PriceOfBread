@@ -4,6 +4,7 @@ namespace PriceOfBread.SimCore;
 //   tensionwhy_s（四半期の末・列強〔RankOf＝Great〕を含む組で緊張 1 以上）：緊張の終値と理由ごとの内訳（Diplomacy.TensionBreakdown＝読むだけの公開の口）。記録用＝門に使わない。
 //   formation2_s（四半期の末・国×統一の規則〔UnificationV1〕）：必要州の直接と従属の数・国の全体と規則の文化の州だけの民族主義の取り分・文化の f（最大の国の X と世界の X）・攻め手の厭戦。
 //   unifwar_s（統一の宣戦の可否の評価ごと＝Formations.UnificationWarBlock の口）：旧の規則（標的・交戦・同盟）と新の規則（＋攻め手の厭戦）の判定を同じ盤面で計器が自分で組み、エンジンの判定と並べる。(1681) 末の列＝エンジンが求めた勝ち目（winShare・worth）・両国の Military・勝ち目の判定を重ねた outCode。
+//   formhold_s（(1905)・Formations.Check の末の盤面・四半期の末に書く）：名乗った国と、満たす規則が今の段より上の国の 1 行＝名乗りの条件を計器が自分で数え直す（旧の規則と戻りの新の規則を同じ盤面で読む）。
 //   計器は Formations と Ideologies の関数を呼ばない（州の札・持ち主・POP・欄を自分で数える）。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。
 public static partial class Instruments
 {
@@ -12,15 +13,15 @@ public static partial class Instruments
     internal static readonly string TensionWhyHeaderText = "year\tq\tnationA\tnationB\trankA\trankB\ttension\t" + string.Join("\t", System.Enum.GetNames<TensionReason>());
     internal const string UnifWarHeaderText = "year\tq\tattacker\ttarget\tplayerFlag\texA\texT\tthreshold\ttargetIn\tatWar\tallied\toldCode\tnewCode\tengineCode\twinShare\tworth\tmilA\tmilT\toutCode";   // (1681) 末の 5 列を足した
 
+    /// <summary>(1905) formhold_s の見出し（Formations.Check の末の盤面・国ごと 1 行）。</summary>
+    internal const string FormHoldHeaderText = "year\tq\tnation\tname\tformationTier\tpolityCode\tformedFlag\theldFlag\ttopRule\ttopTier\ttakenFlag";
+
     sealed class UnifState
     {
-        public System.IO.StreamWriter? Wf, Wu, Wt;
-        public readonly System.Collections.Generic.List<string> Pending = new();
+        public System.IO.StreamWriter? Wf, Wu, Wt, Wh;
+        public readonly System.Collections.Generic.List<string> Pending = new(), PendingHold = new();
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, UnifState> UnifStates = new();
-
-    /// <summary>(1681) 計器が unifwar_s を書くか（読むだけ）＝門が計器のためだけに勝ち目を求めるのは、この表が選ばれている時だけ。</summary>
-    internal static bool WantsUnifWar => Tg.Cede && Wants("unifwar_s");
 
     /// <summary>統一の宣戦の可否の評価 1 件（Formations.UnificationWarBlock の中・Instruments.On の時だけ）。code＝エンジンの判定（UnificationBlock の値）。</summary>
     internal static void UnifWarEval(Diplomacy d, Coefficients c, Power p, Power t, System.Collections.Generic.List<Power> targets, int code, double win, int worth)
@@ -44,11 +45,88 @@ public static partial class Instruments
         UnifStates.GetValue(d, _ => new UnifState()).Pending.Add(sb.ToString());
     }
 
+    /// <summary>(1905) formhold_s の行を貯める（Formations.Check の末・Instruments.On の時だけ・読むだけ）。
+    /// 名乗りの条件は計器が自分で数え直す（エンジンの Qualifies・IdentityEligible・HasGained を呼ばない）＝規則のデータ（Formations.Enumerate）と、
+    /// 国の州・属国の州（DependentsOf）・元の名・文化・宗教・政体・都（Id 0 の州）・文化の札の初めの持ち数（CultureRealms.Table）を読む。
+    /// 行は段＞0 の国と、段を問わず満たす一番上の規則の段が今の段より上の国。formedFlag＝段＞0 かつ今の名が規則の名・heldFlag＝今の名の規則のどれかを満たす・
+    /// topRule/topTier＝満たす一番上（同じ段は先の規則・無ければ空と 0）・takenFlag＝行き先が無い（topRule が無いか他の国が名か元の名に持つ、かつ元の名も他の国が持つ）。
+    /// 同じ盤面で旧の規則（段より上へだけ進む）と新の規則（満たさなくなれば戻る）を両方読める：formedFlag 1・heldFlag 0・takenFlag 0 の行＝新の規則なら戻る行。</summary>
+    internal static void FormationHold(Diplomacy d)
+    {
+        if (!Tg.Cede || !Wants("formhold_s")) return;
+        var st = UnifStates.GetValue(d, _ => new UnifState());
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var p in d.Powers)
+        {
+            if (p.Nation is not { } w || w.WarmupFrozen) continue;
+            bool formed = false, held = false;
+            FormationRule? top = null;
+            foreach (var r in Formations.Enumerate())
+            {
+                bool ok = HoldMeets(d, p, w, r);
+                if (p.FormationTier > 0 && r.NewName == p.Name) { formed = true; held |= ok; }
+                if (ok && (top is null || r.Tier > top.Tier)) top = r;
+            }
+            int topTier = top?.Tier ?? 0;
+            if (p.FormationTier <= 0 && topTier <= p.FormationTier) continue;
+            bool topTaken = top is null, baseTaken = false;
+            foreach (var q in d.Powers)
+            {
+                if (q == p) continue;
+                if (top is not null && (q.Name == top.NewName || q.BaseName == top.NewName)) topTaken = true;
+                if (q.Name == p.BaseName || q.BaseName == p.BaseName) baseTaken = true;
+            }
+            bool taken = topTaken && baseTaken;
+            st.PendingHold.Add(I(w.Year) + "\t{Q}\t" + NameOf(p) + "\t" + p.Name + "\t" + I(p.FormationTier) + "\t" + I((int)w.Polity)
+                + "\t" + (formed ? "1" : "0") + "\t" + (held ? "1" : "0") + "\t" + (top?.NewName ?? "") + "\t" + I(topTier) + "\t" + (taken ? "1" : "0"));
+        }
+    }
+
+    /// <summary>(1905) 計器の数え直し：国 p が規則 r を満たすか（名乗りの条件の欄を計器が自分で読む）。</summary>
+    static bool HoldMeets(Diplomacy d, Power p, World w, FormationRule r)
+    {
+        if (r.ExcludeBaseNames is { } ex && System.Array.IndexOf(ex, p.BaseName) >= 0) return false;
+        if (r.ReligionAnyOf is { } ra && System.Array.IndexOf(ra, p.Religion) < 0) return false;
+        bool id = (r.BaseNames is null && r.CultureIs is null && r.ReligionIs is null)
+               || (r.BaseNames is { } bn && System.Array.IndexOf(bn, p.BaseName) >= 0)
+               || (r.CultureIs is { } cu && p.Culture == cu)
+               || (r.ReligionIs is { } re && p.Religion == re);
+        if (!id) return false;
+        if (r.PolityAnyOf is { } pa && System.Array.IndexOf(pa, w.Polity) < 0) return false;
+        if (r.CultureOrigin is { } co)
+        {
+            int now = 0, init = 0;
+            foreach (var realm in CultureRealms.Table)
+            {
+                if (realm.Culture != co) continue;
+                foreach (var city in realm.Cities) if (HoldOwns(d, p, city)) now++;
+                foreach (var (nation, count) in realm.InitialHeld) if (nation == p.BaseName) { init = count; break; }
+                break;
+            }
+            if (now <= init) return false;
+        }
+        foreach (var name in r.RequiredAll) if (!HoldOwns(d, p, name)) return false;
+        if (r.AnyOfSet is { } set)
+        {
+            int have = 0; foreach (var name in set) if (HoldOwns(d, p, name)) have++;
+            if (have < r.AnyOfMin) return false;
+        }
+        return true;
+    }
+
+    static bool HoldOwns(Diplomacy d, Power p, string name)
+    {
+        if (p.Nation is { } w) foreach (var x in w.Regions) if (x.Name == name) return true;
+        foreach (var q in d.DependentsOf(p))
+            if (q.Nation is { } qw) foreach (var x in qw.Regions) if (x.Name == name) return true;
+        return false;
+    }
+
     static void UnifTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.Cede) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        bool wf = Wants("formation2_s"), wu = Wants("unifwar_s"), wtw = Wants("tensionwhy_s");
-        if ((!wf && !wu && !wtw) || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
+        bool wf = Wants("formation2_s"), wu = Wants("unifwar_s"), wtw = Wants("tensionwhy_s"), wh = Wants("formhold_s");
+        if ((!wf && !wu && !wtw && !wh) || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
         var d = sim.Diplomacy;
         var st = UnifStates.GetValue(d, _ => new UnifState());
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -59,6 +137,12 @@ public static partial class Instruments
             foreach (var row in st.Pending) st.Wu.WriteLine(row.Replace("{Q}", qs));
         }
         st.Pending.Clear();
+        if (wh)   // (1905) formhold_s
+        {
+            if (st.Wh is null) { st.Wh = Open("formhold", seed); st.Wh.WriteLine(FormHoldHeaderText); }
+            foreach (var row in st.PendingHold) st.Wh.WriteLine(row.Replace("{Q}", qs));
+        }
+        st.PendingHold.Clear();
         if (wtw) TensionWhyRows(st, d, seed, qs);
         if (!wf) return;
         if (st.Wf is null) { st.Wf = Open("formation2", seed); st.Wf.WriteLine(Formation2HeaderText); }
@@ -163,6 +247,6 @@ public static partial class Instruments
     {
         if (!Tg.Cede) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!UnifStates.TryGetValue(sim.Diplomacy, out var st)) return;
-        st.Wf?.Dispose(); st.Wf = null; st.Wu?.Dispose(); st.Wu = null; st.Wt?.Dispose(); st.Wt = null; st.Pending.Clear();
+        st.Wf?.Dispose(); st.Wf = null; st.Wu?.Dispose(); st.Wu = null; st.Wt?.Dispose(); st.Wt = null; st.Wh?.Dispose(); st.Wh = null; st.Pending.Clear(); st.PendingHold.Clear();
     }
 }

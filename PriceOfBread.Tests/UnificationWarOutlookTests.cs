@@ -8,22 +8,21 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1681) c202uw：統一の宣戦の門（Formations.UnificationWarBlock）に、緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
-/// （WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛ける旗 <see cref="Coefficients.UnificationWarOutlook"/> の単体の機構の試験。
+/// （WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛ける道（旗は消した・旧の道は突然変異で見る）の単体の機構の試験。
 /// 盤面は試験の中で置く＝独の 6 邦・統一の門（ナショナリズムの取り分）だけを 0 に置き、攻め手（ライン諸邦）と標的の Military を試験が置く。
 /// 期待値は盤面に置いた兵の大小と手で書いた理由の字（〈勝ち目なし〉）から書く＝エンジンの WarOutlook の値を期待値に写さない。
-/// 旗は AI の係数（c）とプレイヤーの係数（自国の Coef）の両方に試験が明示して置く（既定に依らない）。</summary>
+/// 統一の門だけは AI の係数（c）とプレイヤーの係数（自国の Coef）の両方に試験が明示して置く。</summary>
 public class UnificationWarOutlookTests
 {
     private static readonly string[] German = ["ライン諸邦", "ヴュルテンベルク", "バイエルン", "ザクセン", "ハノーファー", "プロイセン"];
 
-    private static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> sorted) Board(double flag, double rhineMil, double targetMil)
+    private static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> sorted) Board(double rhineMil, double targetMil)
     {
         var sim = new MultiNationSim([.. WorldData.Nations().Where(n => German.Contains(n.Name))], 7UL, _ => new NullAgent());
-        var c = new Coefficients { UnificationNatioShare = new Share(0.0), UnificationWarOutlook = flag };
+        var c = new Coefficients { UnificationNatioShare = new Share(0.0) };
         var rhine = sim.Diplomacy.Powers.First(p => p.BaseName == "ライン諸邦");
         foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != rhine;   // AI の決定に入るのはライン諸邦だけ
         rhine.Nation!.Coef.UnificationNatioShare = new Share(0.0);   // プレイヤーの動詞は自国の係数を読む＝同じ門を開ける
-        rhine.Nation!.Coef.UnificationWarOutlook = flag;
         var rule = Formations.UnificationCandidate(sim.Diplomacy, rhine, rhine.Nation!, c);
         Assert.NotNull(rule);   // 盤面の前提＝候補が立つ
         var targets = Formations.UnificationTargets(sim.Diplomacy, rhine, rule!);
@@ -43,7 +42,7 @@ public class UnificationWarOutlookTests
     [Fact]
     public void U1_勝ち目の無い攻め手はHopelessでAIは宣戦しない()   // ①
     {
-        var (sim, rhine, c, sorted) = Board(1, 1.0, 100.0);
+        var (sim, rhine, c, sorted) = Board(1.0, 100.0);
         var d = sim.Diplomacy;
         foreach (var t in sorted) Assert.Equal(Formations.UnificationBlock.Hopeless, Formations.UnificationWarBlock(d, rhine, sorted, t, c));
         d.TryUnificationWars(c);
@@ -53,7 +52,7 @@ public class UnificationWarOutlookTests
     [Fact]
     public void U2_勝ち目のある攻め手はNoneで最も弱い標的へ宣戦する()   // ②
     {
-        var (sim, rhine, c, sorted) = Board(1, 100.0, 1.0);
+        var (sim, rhine, c, sorted) = Board(100.0, 1.0);
         var d = sim.Diplomacy;
         foreach (var t in sorted) Assert.Equal(Formations.UnificationBlock.None, Formations.UnificationWarBlock(d, rhine, sorted, t, c));
         d.TryUnificationWars(c);
@@ -63,7 +62,7 @@ public class UnificationWarOutlookTests
     [Fact]
     public void U3_プレイヤーの動詞も同じ盤面で勝ち目なしを返し宣戦できない()   // ③
     {
-        var (sim, rhine, _, sorted) = Board(1, 1.0, 100.0);
+        var (sim, rhine, _, sorted) = Board(1.0, 100.0);
         rhine.IsPlayer = true;   // プレイヤーの国（AI の決定からは外れる）
         var w = rhine.Nation!;
         foreach (var t in sorted)
@@ -73,28 +72,16 @@ public class UnificationWarOutlookTests
             Assert.False(w.DeclareUnificationWarOn(t));
         }
         Assert.DoesNotContain(sorted, t => sim.Diplomacy.IsAtWar(rhine, t));
-        var (sim2, rhine2, _, sorted2) = Board(1, 100.0, 1.0);   // 対照：勝ち目のある盤面では許す
+        var (sim2, rhine2, _, sorted2) = Board(100.0, 1.0);   // 対照：勝ち目のある盤面では許す
         rhine2.IsPlayer = true;
         Assert.True(rhine2.Nation!.CanUnificationWar(sorted2[0], out string ok), $"勝ち目のある盤面で許さない（理由 {ok}）");
         Assert.Equal("", ok);
     }
 
     [Fact]
-    public void U4_旗0では勝ち目の無い攻め手もNoneで宣戦する()   // ④＝旧の門（U1 の Assert は旗 0 で赤）
-    {
-        var (sim, rhine, c, sorted) = Board(0, 1.0, 100.0);
-        var d = sim.Diplomacy;
-        foreach (var t in sorted) Assert.Equal(Formations.UnificationBlock.None, Formations.UnificationWarBlock(d, rhine, sorted, t, c));
-        d.TryUnificationWars(c);
-        Assert.Equal([sorted[0]], sorted.Where(t => d.IsAtWar(rhine, t)).ToList());
-        rhine.IsPlayer = true;
-        Assert.True(rhine.Nation!.CanUnificationWar(sorted[1], out string r), $"旗 0 のプレイヤーは宣戦できる（理由 {r}）");
-    }
-
-    [Fact]
     public void U5_兵が勝っても投射の門WorthFightingが閉じればHopeless()   // μ2 の番人
     {
-        var (sim, rhine, c, sorted) = Board(1, 100.0, 1.0);
+        var (sim, rhine, c, sorted) = Board(100.0, 1.0);
         var d = sim.Diplomacy;
         Assert.Equal(Formations.UnificationBlock.None, Formations.UnificationWarBlock(d, rhine, sorted, sorted[0], c));   // 対照：投射の門が開いていれば通る
         c.DefendProjectionMin = 1e9;   // 盤面：投射が両向きとも門の下＝WorthFighting は偽（勝ち目の比は変えない）
@@ -108,7 +95,7 @@ public class UnificationWarOutlookTests
     [Fact]
     public void U6_最も弱い標的に勝ち目が無ければ飛ばして勝ち目のある次の標的へ宣戦する()   // §0-4：WinShare は Military に単調でない（陸の熟練）
     {
-        var (sim, rhine, c, sorted) = Board(1, 10.0, 5.0);
+        var (sim, rhine, c, sorted) = Board(10.0, 5.0);
         var d = sim.Diplomacy;
         var weakest = sorted[0];
         weakest.Military = 4.0; weakest.ArmySkillMul = 100.0;   // Military は最も小さいが陸軍力は最も大きい（並びは Military の順のまま）
@@ -124,7 +111,7 @@ public class UnificationWarOutlookTests
     [Fact]
     public void U7_門は外交の歩のProjectionの表を埋めない()   // ProjectionBypass の番人（門が他の読み手の値を変えない）
     {
-        var (sim, rhine, c, sorted) = Board(1, 100.0, 1.0);
+        var (sim, rhine, c, sorted) = Board(100.0, 1.0);
         var d = sim.Diplomacy;
         var fld = typeof(Diplomacy).GetField("_projStep", BindingFlags.NonPublic | BindingFlags.Instance)!;
         using (new Diplomacy.ProjectionStep(d))
@@ -148,7 +135,7 @@ public class UnificationWarOutlookInstrumentTests
     private static readonly string[] German = ["ライン諸邦", "ヴュルテンベルク", "バイエルン", "ザクセン", "ハノーファー", "プロイセン"];
     private const ulong Seed = 7UL;
 
-    private static List<string[]> Rows(double flag, out string[] h)
+    private static List<string[]> Rows(out string[] h)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_unifo_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
@@ -156,7 +143,7 @@ public class UnificationWarOutlookInstrumentTests
         var sim = new MultiNationSim([.. WorldData.Nations().Where(n => German.Contains(n.Name))], Seed, _ => new NullAgent());
         try
         {
-            var c = new Coefficients { UnificationNatioShare = new Share(0.0), UnificationWarOutlook = flag };
+            var c = new Coefficients { UnificationNatioShare = new Share(0.0) };
             var rhine = sim.Diplomacy.Powers.First(p => p.BaseName == "ライン諸邦");
             foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != rhine;
             var rule = Formations.UnificationCandidate(sim.Diplomacy, rhine, rhine.Nation!, c);
@@ -175,12 +162,10 @@ public class UnificationWarOutlookInstrumentTests
         return u.Skip(1).Select(l => l.Split('\t')).Where(x => x[ia] == "ライン諸邦").ToList();
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void UI_勝ち目の列と重ねた判定を旧と新で並べる(double flag)
+    [Fact]
+    public void UI_勝ち目の列と重ねた判定を旧と新で並べる()
     {
-        var rows = Rows(flag, out var h);
+        var rows = Rows(out var h);
         int ie = Array.IndexOf(h, "engineCode"), inew = Array.IndexOf(h, "newCode"), io = Array.IndexOf(h, "outCode"),
             iw = Array.IndexOf(h, "winShare"), iv = Array.IndexOf(h, "worth"), ima = Array.IndexOf(h, "milA"), imt = Array.IndexOf(h, "milT");
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -194,7 +179,7 @@ public class UnificationWarOutlookInstrumentTests
             Assert.True(double.Parse(x[iw], inv) < 0.5, $"兵 1 対 100 で勝ち目 {x[iw]}");
             Assert.Equal("1", x[iv]);   // 隣り合う邦＝投射の門は開く
             Assert.Equal("5", x[io]);   // 新の規則に勝ち目を重ねると塞ぐ
-            Assert.Equal(flag > 0 ? "5" : "0", x[ie]);   // 旗 1＝エンジンは outCode・旗 0＝エンジンは newCode のまま
+            Assert.Equal("5", x[ie]);   // エンジンは outCode（勝ち目を重ねた判定）
         }
         Assert.True(checkedRows >= 1, $"対照：旧の門を通る評価の行 ≧1（{checkedRows}）");
     }

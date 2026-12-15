@@ -79,7 +79,7 @@ public static partial class Instruments
             double core = p.CoreEthnicShare.Value;
             double reform = p.Size * p.Consciousness * (1 - p.Militancy);
             if (unionMob > 0 && Politics.IsMassPop(p)) reform += p.Size * p.Consciousness * unionMob;
-            double whoActs = 1.0 - c.DesperationConsciousnessGate * p.Consciousness;
+            double whoActs = 1.0 - p.Consciousness;
             double rad = p.Size * p.Consciousness * p.Militancy + p.Size * System.Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * whoActs;
             double radW = core * rad * hope, refW = core * reform * hope;
             double path = kNow == BudgetLaw.Decree ? 0.0 : InterestGroups.FranchiseVoice(p, w.Suffrage, c);

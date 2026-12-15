@@ -50,8 +50,8 @@ public class KmComponentTests
                 for (int a = 0; a < s.Tc; a++)
                     for (int b = 0; b < s.Tc; b++)
                     {
-                        double want = InternationalMarket.PairKmCore(tr, s.SeaNodeOf, s.SeaHalf, s.SuezOkN, s.PanOkN, terr, ratio, s.LandNode, s.LandGraft, s.LandRoute, a, b, out bool wl);
-                        byte st = InternationalMarket.PairKmParts(tr, s.SeaNodeOf, s.SeaHalf, s.SuezOkN, s.PanOkN, s.LandNode, s.LandGraft, s.LandRoute, a, b, out double sea, out double lh);
+                        double want = InternationalMarket.PairKmCore(tr, s.SeaNodeOf, s.SeaHalf, s.SuezOkN, s.PanOkN, terr, ratio, s.LandNode, s.LandGraft, a, b, out bool wl);
+                        byte st = InternationalMarket.PairKmParts(tr, s.SeaNodeOf, s.SeaHalf, s.SuezOkN, s.PanOkN, s.LandNode, s.LandGraft, a, b, out double sea, out double lh);
                         double got = InternationalMarket.ComposeKm(st, sea, lh, e[a], e[b], k[a], k[b], out bool gl);
                         Assert.Equal(BitConverter.DoubleToInt64Bits(want), BitConverter.DoubleToInt64Bits(got));
                         Assert.Equal(wl, gl);

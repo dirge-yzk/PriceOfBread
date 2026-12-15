@@ -14,10 +14,8 @@ public sealed partial class Coefficients
     public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
-    public double LaborRecipeHeadsShare = 1;   // (1758) c225pw 既定 1（波225）。0＝旧の規則（労働力の生産者は POP の全ての頭数で能力を持つ＝fraction 1.0）。正＝同じ POP の労働力の生産者（人力と並存レシピ）の頭数を 1÷max(1, 採算の乗数の和) で配る＝使う頭数は人数を超えない（事前登録 measurements/m1758_20261210_prereg_pw.txt 追記 1）
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
-    public double FactionRejectionMutation = 0.5;   // 拒否カウンタの重み（Politics の蜂起の不満の項）
     public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）
     public Share FactionMergeCohesionGain = new(0.5);   // 合流時に勝者へ継ぎ足す結束の割合（FactionMergeRangeKm>0のときのみ読む）
     // --- 王権議会P2＝ラベル導出化（2026-07-11・点火済み）---
@@ -108,6 +106,4 @@ public sealed partial class Coefficients
 
     public static string OverrideSummary()   // この走行で上書きされた係数（測定の見出しに出して「掛けたつもり」を防ぐ）
         => Overrides.Length == 0 ? "" : string.Join(" ", Overrides.Select(o => $"{o.Name}={o.Value:G}"));
-    public double FactionMergeOnce = 1;   // (1704) c208mr 旗：1＝勢力の合流（Factions.Step）は、前の四半期にも吸われていた小さい側（結束 0 ちょうど）の行を年表に書かない＝関係が続く間は 1 行／0＝毎四半期書く旧の形（結束の動きはどちらも同じ）
-    public double FactionMergeAbsorb = 1;   // (1727) c216mg 旗：1＝範囲内に既にある運動（同じ組と思想・別の州・国の州の内・FactionMergeRangeKm の内・見えない間も結束 0.05 以上なら残る）がある塊は別の勢力として作らず、生まれた時から主の一部とする＝合流の行と継ぎ足しは世界ではほぼ起きない（試験の盤面と州が国を出入りする稀な形だけ）・合流で小さい側は結束 0 で残さず外す／0＝今の形（吸われた側が残り毎四半期吸われる）
 }
