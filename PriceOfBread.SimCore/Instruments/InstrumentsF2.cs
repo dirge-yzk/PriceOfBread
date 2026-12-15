@@ -7,7 +7,7 @@ namespace PriceOfBread.SimCore;
 //   popBoughtQty は主食 5 財の PopBought（階級の買った量の純記帳）の和を計器が自分で読む。got2 は 2 回目に移した直後の量（エンジンの作業欄）＝旗 0 は 0。
 public static partial class Instruments
 {
-    internal const string F2HeaderText = "year\tq\tnation\tallPopK\tmarketNeedQty\tlam0PopK\tlamMidPopK\tlam1PopK\tbelowMinPopK\tpopBoughtQty\tgot1Qty\tgot2Qty"
+    internal const string F2HeaderText = "year\tq\tnation\tallPopK\tmarketNeedQty\tbelowMinPopK\tpopBoughtQty\tgot1Qty\tgot2Qty"
         + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
         + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize"   // (1714) 追記 3：反証の中 1・中 2 の記録の列
         + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty"   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
@@ -15,13 +15,16 @@ public static partial class Instruments
         + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty"   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り
         + "\tz0RegN\tz0PopN\tz0BudMoney\tz0OldMoney\tz0NewMoney\tz0EngMoney\tz0OldOver1N\tz0NewOver1N\tz0EngOver1N\tz0OldOver2N\tz0EngOver2N\tz0OldMax\tz0EngMax\tebBindN\tebBindMoney"
         + "\tswRegN\tswPopN\tswBudMoney\tswOldMoney\tswNewMoney\tswEngMoney\tswOldOver1N\tswNewOver1N\tswEngOver1N\tswPartRegN\tswPartOldOver1N\tswPartEngOver1N\tswTinyRegN\tswEngMax"   // (1909) c267sw：2 回目を回した州×月（初めの予算＞0 の POP がある）の数・POP の行の数・初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔(1785) の空の棚の判定と積み U〕・新の形〔配り率の見込み ρ'＝min(1, 在庫÷上限の和) と届かない分の縛り τ'〕・エンジンの記した値）・金額÷予算が 1 を超える行の数・配り率 0〜1 の財が最後でない州×月とその中の 1 を超える行（旧・エンジン）・在庫が 0＜S≦1e-9×上限の和 の財がある州×月・エンジンの比の最大   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
-        + "\tswTakeN\tswTakeMoveQty\tswTakeGainN";   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
+        + "\tswTakeN\tswTakeMoveQty\tswTakeGainN"
+        + "\tdblCountN\toverBudgetPopK\tbelowCheapPopK";   // (1935) c273ff：λ の 3 列を消し、州×月の二重計上の件数（エンジンの作業欄の写し）と、計器の式で籠の費用＞手元の額の人口・最も安い籠にも届かない人口   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
+    static readonly int[] F2Foods = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId, Catalog.PreservedMeatId, Catalog.DriedFishId, Catalog.CannedFoodId];   // (1935) f2c_s の列の順（食の 8 財）
+    internal const string F2cHeaderText = "year\tq\tnation\tclassId\tclassName\tpopK\tqty_パン\tqty_米\tqty_野菜\tqty_ジャガイモ\tqty_トウモロコシ\tqty_加工肉\tqty_干物\tqty_缶詰\tsubQty\tsubValue\tfoodSpend\tflowBudget\tpW\tcNowW";   // (1935) c273ff 国×階級の食の表（年が 10 の倍数の年の第 4 四半期だけ・四半期の 3 か月の和÷3）
 
     internal sealed class F2Acc
     {
-        public double AllPopK, MarketNeed, Lam0, LamMid, Lam1, BelowMin, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
+        public double AllPopK, MarketNeed, BelowMin, DblN, OverBud, BelowCheap, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
         public double CMinOld, CMinStock, UnmetAboveMinStock;   // (1718)
         public readonly double[] Got2Good = new double[F2Staples.Length];
         public readonly double[] Rest2Good = new double[F2Staples.Length];   // (1718)
@@ -34,12 +37,15 @@ public static partial class Instruments
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
+        // (1935) c273ff 国×階級の食の表 f2c_s の累計（階級の番号で引く・計器が自分の式で頭の盤面から解く値と、エンジンの純記帳 PopBought の写し）
+        public double[] CPop = new double[16], CSub = new double[16], CSubV = new double[16], CFlow = new double[16], CPW = new double[16], CCNow = new double[16], CSpend = new double[16];
+        public double[,] CQty = new double[16, 8]; public string?[] CName = new string?[16];
         public readonly System.Collections.Generic.List<bool> AboveMin = new();
     }
     /// <summary>州ごとの前の月の主食 5 財の値と最安の財（計器だけの写し・セーブに載らない）。</summary>
     sealed class F2Prev { public bool Has; public int Cheapest = -1; public readonly double[] Px = new double[F2Staples.Length]; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, F2Prev> F2Prevs = new();
-    sealed class F2Sink { public System.IO.StreamWriter? W; }
+    sealed class F2Sink { public System.IO.StreamWriter? W, C; }   // (1935) C＝f2c_s
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, F2Acc> F2Accs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, F2Sink> F2Sinks = new();
     /// <summary>(1785) 州ごとの 2 回目の作業欄（計器だけ・セーブに載らない）：F2Head で開き F2Tail で閉じる＝助走の月は開かない。POP ごとの 2 回目の初めの予算 Bo・新の形の積み UNew・旧と新の形とエンジンの記した金額の和。</summary>
@@ -95,32 +101,64 @@ public static partial class Instruments
         double restNeed = needSum, fillCost = 0;
         foreach (var (px, av) in basket) { if (!(restNeed > 0)) break; if (!(av > 0)) continue; double q = System.Math.Min(av, restNeed); fillCost += q * px; restNeed -= q; }
         double filled = needSum - restNeed, unit = filled > 0 ? fillCost / filled : 0;
+        // (1935) c273ff 食の混ざりの計器の式（エンジンの関数を呼ばない）：籠＝栄養が正で BaseNeed が正の財（値は m.Price）・
+        //   P＝(流れ min(b, 稼ぎ＋b×世代の入れ替わりの率)＋自給 (N−M)×在庫で詰めた単価 unit)÷N・割合 s＝e×exp(−(p−p_min)÷P)÷Σ・籠の費用＞b と b＜M×p_min の人口・今の籠の 1 単位の費用（主食 Σe p÷Σe）。
+        var fb = new System.Collections.Generic.List<(double E, double Px)>();
+        double fMin = double.PositiveInfinity, stE = 0, stEP = 0;
+        foreach (var g in r.Goods)
+        {
+            if (!(g.Nutrition > 0) || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
+            var m = r.Markets[g.Id];
+            fb.Add((g.BaseNeed, m.Price));
+            if (m.Price < fMin) fMin = m.Price;
+            if (g.Tier == GoodTier.Staple) { stE += g.BaseNeed; stEP += g.BaseNeed * m.Price; }
+        }
+        double cNow = stE > 0 ? stEP / stE : 0;
         foreach (var p in r.Pops)
         {
-            double need = 0, pref = 0;
+            double need = 0, nAll = 0;
             foreach (var g in r.Goods)
             {
                 if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
                 double mn = g.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
-                need += mn; pref += mn * r.Markets[g.Id].Price;
+                need += mn; nAll += g.BaseNeed * p.Size;
             }
             double b = p.RemainingBudget, cMin = need * pMin;
-            double lam = !(need > 0) || double.IsPositiveInfinity(pMin) || !(pref > cMin) ? 1.0 : System.Math.Clamp((b - cMin) / (pref - cMin), 0.0, 1.0);
             a.AllPopK += p.Size; a.MarketNeed += need;
-            if (lam <= 0) a.Lam0 += p.Size; else if (lam >= 1) a.Lam1 += p.Size; else a.LamMid += p.Size;
             if (need > 0 && b < cMin) a.BelowMin += p.Size;
             a.AboveMin.Add(need > 0 && !double.IsPositiveInfinity(pMin) && b >= cMin);
             bool open = need > 0 && !double.IsPositiveInfinity(pMin);
             if (open) { a.CMinOld += cMin; a.CMinStock += need * unit; }
             a.AboveMinStock.Add(open && b >= need * unit);
+            double earned = p.LastEarnedPerMonth.Value; if (!(earned > 0)) earned = 0;
+            double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1); flow = !(flow > 0) ? 0 : flow < b ? flow : b;
+            double sub = nAll - need, pu = nAll > 0 ? (flow + sub * unit) / nAll : 0;
+            int c = (uint)p.ClassId < 16u ? p.ClassId : 15;
+            a.CName[c] ??= p.ClassName;
+            a.CPop[c] += p.Size; a.CSub[c] += sub; a.CSubV[c] += sub * unit; a.CFlow[c] += flow; a.CPW[c] += pu * p.Size; a.CCNow[c] += cNow * p.Size;
+            if (need > 0 && !double.IsPositiveInfinity(fMin))
+            {
+                double sw = 0, sp = 0;
+                foreach (var x in fb) { double wj = pu > 0 ? x.E * DetMath.Exp(-(x.Px - fMin) / pu) : (x.Px == fMin ? x.E : 0); sw += wj; sp += wj * x.Px; }
+                if (sw > 0 && need * sp / sw > b) a.OverBud += p.Size;
+                if (b < need * fMin) a.BelowCheap += p.Size;
+            }
         }
     }
 
     /// <summary>消費の財のループの後：主食 5 財の階級の買った量の和（計器が自分で読む）と 2 回目に移した量（旗 0 は null＝0）を貯める。</summary>
-    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null)
+    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null, bool dbl = false)
     {
         if (!Tg.F2 || w.WarmupFrozen) return;
         var a = F2Accs.GetValue(w, _ => new F2Acc());
+        if (dbl) a.DblN += 1;   // (1935) 二重計上の州×月
+        for (int k = 0; k < F2Foods.Length; k++)   // (1935) 階級の買えた量（PopBought の純記帳）と食費（買えた量×m.Price）
+        {
+            int g = F2Foods[k];
+            if (g >= r.Markets.Length || r.Markets[g].PopBought is not { } pbf) continue;
+            double px = r.Markets[g].Price;
+            for (int c = 0; c < pbf.Length; c++) { int cc = c < 16 ? c : 15; a.CQty[cc, k] += pbf[c]; a.CSpend[cc] += pbf[c] * px; }
+        }
         bool capital = ReferenceEquals(r, w.Region);   // (1734)
         for (int k = 0; k < F2Staples.Length; k++)
         {
@@ -324,7 +362,7 @@ public static partial class Instruments
             var a = F2Accs.GetValue(w, _ => new F2Acc());
             sb.Clear();
             sb.Append(I(yearLabel)).Append('\t').Append(I(q)).Append('\t').Append(NameOf(w))
-              .Append('\t').Append(FR(a.AllPopK)).Append('\t').Append(FR(a.MarketNeed)).Append('\t').Append(FR(a.Lam0)).Append('\t').Append(FR(a.LamMid)).Append('\t').Append(FR(a.Lam1))
+              .Append('\t').Append(FR(a.AllPopK)).Append('\t').Append(FR(a.MarketNeed))
               .Append('\t').Append(FR(a.BelowMin)).Append('\t').Append(FR(a.PopBought)).Append('\t').Append(FR(a.PopBought - a.Got2)).Append('\t').Append(FR(a.Got2));
             for (int k = 0; k < a.Got2Good.Length; k++) sb.Append('\t').Append(FR(a.Got2Good[k]));
             sb.Append('\t').Append(FR(a.Unmet)).Append('\t').Append(FR(a.UnmetAboveMin)).Append('\t').Append(FR(a.RegionMonths)).Append('\t').Append(FR(a.CheapSwitches))
@@ -335,9 +373,24 @@ public static partial class Instruments
             sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
             sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
             foreach (var v in new[] { a.Z0RegN, a.Z0PopN, a.Z0Bud, a.Z0Old, a.Z0New, a.Z0Eng, a.Z0Old1, a.Z0New1, a.Z0Eng1, a.Z0Old2, a.Z0Eng2, a.Z0OldMax, a.Z0EngMax, a.EbBindN, a.EbBindMoney }) sb.Append('\t').Append(FR(v));
-            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
+            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain, a.DblN, a.OverBud, a.BelowCheap }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
             sk.W.WriteLine(sb.ToString());
-            a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
+            if (yearLabel % 10 == 0 && q % 4 == 3)   // (1935) f2c_s：年が 10 の倍数の年の第 4 四半期だけ
+            {
+                if (sk.C is null) { sk.C = Open("f2c", seed); sk.C.WriteLine(F2cHeaderText); }
+                for (int c = 0; c < 16; c++)
+                {
+                    if (!(a.CPop[c] > 0)) continue;
+                    sb.Clear();
+                    sb.Append(I(yearLabel)).Append('\t').Append(I(q % 4)).Append('\t').Append(NameOf(w)).Append('\t').Append(I(c)).Append('\t').Append(a.CName[c] ?? "");
+                    sb.Append('\t').Append(FR(a.CPop[c] / 3));
+                    for (int k = 0; k < F2Foods.Length; k++) sb.Append('\t').Append(FR(a.CQty[c, k] / 3));
+                    foreach (var v in new[] { a.CSub[c], a.CSubV[c], a.CSpend[c], a.CFlow[c], a.CPW[c], a.CCNow[c] }) sb.Append('\t').Append(FR(v / 3));
+                    sk.C.WriteLine(sb.ToString());
+                }
+            }
+            System.Array.Clear(a.CPop); System.Array.Clear(a.CSub); System.Array.Clear(a.CSubV); System.Array.Clear(a.CFlow); System.Array.Clear(a.CPW); System.Array.Clear(a.CCNow); System.Array.Clear(a.CSpend); System.Array.Clear(a.CQty);   // (1935)
+            a.AllPopK = a.MarketNeed = a.DblN = a.OverBud = a.BelowCheap = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
@@ -347,5 +400,5 @@ public static partial class Instruments
         }
     }
 
-    static void F2Close(MultiNationSim sim) { if (F2Sinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; } }
+    static void F2Close(MultiNationSim sim) { if (F2Sinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.C?.Dispose(); sk.C = null; } }
 }
