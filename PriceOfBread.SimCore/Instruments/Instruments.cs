@@ -1233,6 +1233,7 @@ public static partial class Instruments
     /// </summary>
     internal static void ConsRegion(World w, Region r, double desiredUnits, double budgetUnits, double unitMoney, double plannedUnits)
     {
+        CapvanConsRegion(w, r, desiredUnits, budgetUnits, unitMoney, plannedUnits);   // (1920) c269cv capvan_s (c)
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.Judged++; if (desiredUnits > 0) a.Desired += desiredUnits * unitMoney;
@@ -1244,6 +1245,7 @@ public static partial class Instruments
     /// </summary>
     internal static void ConsTerms(World w, Region r, double gainTech, double sat, double hurdle, double netReturn, double joint, double absorb, double units, double unitMoney)
     {
+        CapvanConsTerms(w, r, joint, absorb);   // (1920) c269cv capvan_s (c)
         FslotTerms(w, r, gainTech, hurdle, units, unitMoney);   // (1586) c180fm fslot_s（挙げた国に限らない）
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());

@@ -1,0 +1,57 @@
+(1920) c269cv 恒等（段 2・計器だけ）：段 C の線 1。物が湧く量・全ての作り手の錠の内訳・冷えと吸収と株式会社の掛け算が削る建設の量を、計器 capvan_s の右端の列で数える（上書き 24 (d) ②・材料 invest_lines_1215_v2.txt §1 と §8）の事前登録
+枝 c269cv（e1bea9d69 から）・worktree D:/PoB_work/wt_c269cv・作業フォルダ D:/PoB_work/c269cv_work・隔離ビルド D:/PoB_work/c269cv_art（この回に作った物はこの 3 つだけ）
+書いたモデル：Claude Sonnet 5.5
+門の型：恒等（計器だけ）。機構の試験は単体（盤面を試験の中で置く）。
+
+[1] 恒等の線・予言 0
+- エンジン（EconomyStep.cs・SelfPlay.cs ほか SimCore の本体）は 0 行。触るのは Instruments/ の 3 ファイルだけ（InstrumentsCapvan.cs・Instruments.cs の ConsRegion と ConsTerms・InstrumentsInvfin.cs の InvfinBudget）。計器は本体の欄を書かず、乱数を引かず、計器の中の表（ConditionalWeakTable）にだけ前の月の印を持つ（シミュの状態ではない・セーブに載せない）。
+- 浮動小数の順序が変わる箇所：なし（本体の式に触れない）。紙の台本で旧と新の食い違いを数えた結果＝0 件（本体の出力の欄は計器が読むだけ）。
+- [CallerLineNumber] の鍵は動かない予言：呼び手は EconomyStep.cs など本体側で、Instruments/ の行の移動は鍵に入らない。EconomyStep.cs は 0 行。
+- 計器の呼びを足す 3 か所（ConsRegion・ConsTerms・InvfinBudget の頭）は、計器の関数の中への呼びで、EconomyStep.cs の呼びの文は 1 文字も変えない。
+- .cost は 0 秒（計器が切れていれば 0。点けた時も作り手×投入で月 O(1)・推定は変えない）。.manifest と .cost を measurements/ に残すのは合流。
+- 席 0 の工場の作る意思：SeatZeroOrderBase は月の倍率 boost を要り、月の頭に読めない。よって席 0（席の道が有効・Scale==0・器になれる）の作り手は〈意思は判定せず〉の列に分けると名乗る（イ・ロ・ハ・ニの意思の判定は席 0 以外だけ）。
+- 〈在庫あり〉の定義：投入のどれかが 配り率 0（Market.LastRation==0）かつ州の在庫が正（既存の lockInputBlockedN と同じ式）。前の月の終わりの欄を月の頭に読む（既存の列と同じ）。
+- 反乱の武器の払い（E:1178）は予算から引かない＝小さい差と列の注に書く（v2 §1）。投資家の層は既存の lockOwnerBudgetGateN と同じ式（IndInvestmentFrac.Remaining）。
+
+[2] 消す物と残す物（読み手の grep は e1bea9d69 の木）
+消す物：なし（恒等・計器の列の足しだけ）。
+足す列（capvan_s の右端・CapvanColNames の末尾に足す・既存の 51 列の名前と順序は変えない）
+ (a) 湧く量：outVal（Σ産出×値段）・outValInp（投入のある作り手だけの Σ産出×値段）・spawnVal（Σ産出×(1−LastInputFill)×値段）
+ (b) 錠の候補＝投入あり・産出 0・倒産でない・発見の門 Discovery.Gate＞0 を全ての作り手で。互いに重ならない内訳：
+   lkN／lkNoWill（イ：席 0 以外で DesiredOutput≦0）／lkNoOwner（ロ：持ち主が範囲外）／lkBudget0（ハ：門の時点の予算≦0）／lkBudgetPos（ニ：予算は正）／席 0 の 3 つ lkS0NoOwner・lkS0Budget0・lkS0BudgetPos
+   それぞれに〈在庫あり〉を重ねた列（末尾 Stk）7 本・在庫ありの錠が 2 か月以上続いた作り手×月 lkStk2・上下水道の行を分けた同じ 16 列（末尾 Sw）
+   持ち主の 1 人あたりの貯蓄の負の深さ：ownNegCandN・ownNegCandSum（錠の候補の持ち主）・capNegN・capNegSum（資本家の層）
+ (c) 建設を削る掛け算（州×月・金額＝量×建設の 1 束の費用）：cnMonths・cnDesired・cnBuilt・cnLostChill・cnLostAbsorb・cnLostJoint・cnLostAll（掛け算が無ければ建った量−建った量・符号つき・株式会社は望みを増やす側なので負）・cnChillN・cnSkipN（因子が有限の正でなく解けなかった月）
+   建った量は min(望み, 予算)。冷えを外す＝予算を InvfinBudget の冷えを掛ける前の値で読み直す（因子 0 でも解ける）。吸収と株式会社を外す＝望み÷因子（因子が有限の正でなければ cnSkipN へ）。
+表の増減：capvan_s は列が右端に増えるだけ（行は変わらない）。cons・invfin の表は列も行も変えない。
+読み手の確かめ（grep・e1bea9d69 の木）：新しい列名は SimCore・Runner・App・Display・Tests・scripts・measurements に 0 件（名の衝突なし）。CapvanColNames の読み手は Instruments/InstrumentsCapvan.cs と CapvanInstrumentTests（長さと名前で引く）だけ。POB_COEF・SaveGame に名前なし（係数の欄もセーブの欄も足さない）。
+名簿（計器の本体の写しの読み・触れない）：Instruments.cs の 4・5・55・74・79・121・212 と InstrumentsCapvan.cs の IndInvestmentFrac の読み。
+他の線との重なり：mt（Catalog.cs・goods.json）・sb（EconomyStep.cs・World.cs・SelfPlay.cs・Simulation.cs）・pn（World.cs・Government.cs・Fiscal.cs・InstrumentsSf.cs の 1 行ほか）とファイルは重ならない。Instruments.cs は pn も sb も触らない（cv は ConsRegion・ConsTerms の頭の 1 行ずつ）。
+
+[3] 足す試験と突然変異（CapvanInstrumentTests に足す）
+ T10 湧いた量：配り率 0.5（LastInputFill＝0.5）の作り手が産出 Q・値段 P の時、spawnVal＝0.5×Q×P・outVal＝Q×P・投入なしの作り手は spawnVal に入らない。突然変異 M1（(1−fill) を fill にする）で赤。
+ T11 錠の内訳：予算≦0 で投入の在庫あり（配り率 0・在庫正）の作り手が lkBudget0 と lkBudget0Stk に入り、予算が正の作り手は lkBudgetPos に入り、席 0 は lkS0* へ、DesiredOutput 0 は lkNoWill へ、持ち主なしは lkNoOwner へ・七つの合計＝lkN（互いに重ならない）・門の閉じた作り手は候補に入らない・上下水道は Sw の列にも入る。突然変異 M2（予算の符号を逆にする）と M3（在庫ありの条件を 配り率 0 だけにする）で赤。
+ T12 2 か月続き：在庫ありの錠が 2 月目に lkStk2＝1・途中で在庫なしを挟むと数え直し。突然変異 M4（続きの比べを ≥2 から ≥1 にする）で赤。
+ T13 負の深さ：持ち主の貯蓄−5・人数 10 なら ownNegCandSum＝0.5。突然変異 M5（符号を逆）で赤。
+ T14 建設を削る掛け算：望み D・予算（冷えを掛けた後）B・冷えを掛ける前 B0・吸収 a・株式会社 j の手計算と一致（冷えで予算が B0 から B へ縮んだ分・吸収で望みが縮んだ分・株式会社で増えた分が cnLost*）。突然変異 M6（冷えを掛ける前の予算でなく後を使う）で cnLostChill が 0 になり赤。
+ 既存の T1〜T9 は書き換えない（列は右端に足すだけ）。T2（行の列の数＝見出しの列の数）は新しい列も含めて緑のまま。
+ 試験の数の差：+5（T10〜T14）。--tests-delta は +5（4041 → 4046・FullLength 6 は変わらない）。
+ 突然変異の出力は measurements/m1920_20261215_mut_cv.txt にコミット（使い捨ての木・SimCore は元に戻す）。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+ - ValueCountRatchetTests の Instruments の .Value：上限 424（以下）。新しい .Value は書かない（既存の貯蓄の読み InvfinSav を使い、既存の 在庫あり と 門の時点の予算の式は同じ中身のまま小さな関数へ寄せて呼び手を 1 本にする＝件数 0 増）。予言＝件数の変化 0。
+ - WriterRatchetTests の宣言の表・route_anchors.tsv・new MoneyStock( の件数・工業化度の読み手の許可表：触れない（件数の予言 0）。RetiredNameRosterTests：触れない。
+ - 計器の関数の呼び（Instruments.On の中）を足すだけで、本体の呼びの数は変えない。
+ - フルスイート（SKIPINS=1・Tests.Ui を含む・split_suite.sh）と ㉘ の束を最後の木で緑で回し、sha を書く。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ - 段 2・素の 5 種・計器つき 10 種が m1916 と名乗り行を除いて全行一致。--grown-ok capvan_s・--added-tables なし・--cost-allow なし・--tests-delta +5。
+ - capvan_s の表は列が右端に増えるだけ（基準の列が腕の先頭の部分列）。cons・invfin の表と他の表は全行一致（増減 0）。計器つき 10 種は計器の表を全部で比べる。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す。
+ - 入れない物：線 2 の挙動・E の行・物が湧く件を閉じるかの決め（数えた後に合流と作者のセッションが読む）。
+
+[追記・結果の後の変更と名乗る（フルスイートの赤 1 件・試験のバグ・㊴／★(764) の静的な件数と位置の番人）]
+- 赤：SkeletonSignalTests.Tsk6（capvan_s の列数 51 と、信号の 8 列が右端にあることの固定）。事前登録の [3] は〈既存の T1〜T9 は書き換えない〉とだけ書き、この番人を見落とした（予言の漏れ）。
+- 区分：★(764)〈派生の表の焼き直しと静的な件数・値の番人〉＝入力ハッシュに触れた表（capvan_s）の件数と位置の固定。機構の向き・大きさ・判定の Assert ではない。旧の盤面に番人を固定する形には当たらない（列の足しは計器の欄で、番人が守る〈消した 6 列が無い・信号の 8 列が順どおり・名が重ならない〉の 3 つは残す）。
+- 直し：SkeletonSignalTests.cs:167〜168 の 2 行だけ。右端の比べを 43 番から 8 列の比べに替え、列数 51 を 99（51＋48）に替える。他の Assert は変えない。SimCore には触れない。直した後は赤だったクラス（SkeletonSignalTests）だけを回し直す。
+- 件数の予言：書き換え 1 ファイル 2 行・試験の数の差は変わらず +5。

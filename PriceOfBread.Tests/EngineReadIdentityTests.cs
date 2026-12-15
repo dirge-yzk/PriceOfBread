@@ -18,7 +18,7 @@ public class EngineReadIdentityTests
         w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0;
         w.Coef.TitheRate = new Share(0);
         foreach (var rg in w.Regions) { rg.Rule = [1.0, 0.0, 0.0, 0.0]; rg.AdminFill = 1.0; }   // 国家が全域を治め、官僚の役務も満額届く
-        w.SocialSecurity = 0; w.Pension = ReformLevel.None;   // 福祉・年金を止める（税の診断と直交）
+        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw;   // 福祉・年金を止める（税の診断と直交）
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);
         foreach (var rg in w.Regions) foreach (var pp in rg.Pops) { pp.BondHoldings = new MoneyStock(0); pp.SetSavings(System.Math.Max(pp.Savings.Value, 0) + 1e3 * pp.Size); }   // 全員が払える＝払える割合は 1
         w.FiscalFundingRatio = new Share(1.0);

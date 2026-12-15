@@ -78,7 +78,7 @@ public sealed class World
     public ReformLevel CornLaws { get; internal set; }       // 穀物法（現在値・なし/限定的/全面）：主食穀物の輸入を阻む＝高いパン（地主保護）。議会で段階的に可決/撤廃
     public ReformLevel LandReform { get; internal set; }     // 土地改革（現在値・なし/限定的/全面）：地代取り分を縮小し農民へ再分配
     public ReformLevel SerfEmancipation { get; internal set; }  // 農奴解放（現在値・なし/限定的/全面）：農奴制の地代取り分を小作へ
-    public ReformLevel Pension { get; internal set; }        // 年金（①年齢コホート）＝SocialSecurityLaw からの導出値（Government.Step が毎期 Pension段→Full／それ以外→None を代入。Limited は取らない）。Fiscal の年金給付が読む
+    // 年金の写し World.Pension は消した（(1919)）＝年金の水準は SocialSecurityLaw == Pension から直に読む（行数を保つ注）
     public ConscriptionLaw ConscriptionLaw { get; internal set; } = ConscriptionLaw.Selective;   // 既定 Selective＝選抜以上で戦時徴兵（Military）＝旧2値の「徴兵」と同値〔履歴 World.cs#16〕
     // 書き手＝Government.Step だけ   （交戦中で記録が無ければ今の段を記録・戦争が終わった四半期に、今の段が記録より上なら記録の段へ戻して消す）。〔履歴 World.cs#17〕
     public int ConscriptionPreWar { get; internal set; } = -1;
@@ -351,7 +351,7 @@ public sealed class World
         Tariff = src.Tariff; InterestRate = src.InterestRate; AdminSpending = src.AdminSpending;
         SetMilitarySpending(src.MilitarySpending, src.NavalSpendShare);   // SetMilitarySpending〔履歴 World.cs#68〕
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
-        Pension = src.Pension; SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
+        SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
         Policy.CopyFrom(src.Policy);
         if (Coef.LandTaxPhiMove > 0) LandTaxBasisPhi = src.LandTaxBasisPhi;   // LandTaxBasisPhi〔履歴 World.cs#70〕
     }
@@ -1888,12 +1888,12 @@ public sealed class World
         return FactoryEquipment.Holdings(p).StateShare;
     }
 
-    /// <summary>工場ごとの補助金 ON/OFF（互換の動詞＝AI用。満額1.0/0）。</summary>
-    public void SetSubsidy(int regionIndex, int goodId, bool on) => SetSubsidyRate(regionIndex, goodId, on ? 1.0 : 0.0);
+    /// <summary>(1918) c269sb 補助金 ON/OFF（AI もプレイヤーも同じ口）：on の率＝その月の州の値段が限界費用に足りない割合 max(0, 1−値段÷mc)・off は 0。</summary>
+    public void SetSubsidy(int regionIndex, int goodId, bool on) => SetSubsidyRate(regionIndex, goodId, on && regionIndex >= 0 && regionIndex < Regions.Count && FindFactory(Regions[regionIndex], goodId) is { } f ? SubsidyGapRate(f, Regions[regionIndex], Coef, this) : 0.0);
+    /// <summary>mc＝MineralSelfCost＋InputCostPerUnit（計器 capvan と同じ呼び）。mc≦1e-12・NaN・値段が負か NaN なら 0（否定形）。上乗せは値段にも mc にも入らない＝上乗せで率は動かない。</summary>
+    internal static double SubsidyGapRate(Producer p, Region r, Coefficients c, World w) { double mc = EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c), price = r.Markets[p.GoodId].Price; return mc > 1e-12 && price >= 0 ? Math.Max(0.0, 1.0 - price / mc) : 0.0; }
 
-    /// <summary>
-    /// 満額＝旧ONと同値。〔履歴 World.cs#285〕
-    /// </summary>
+    /// <summary>率は売上に足す上乗せの割合（EconomyStep の補助）。〔履歴 World.cs#285〕</summary>
     public void SetSubsidyRate(int regionIndex, int goodId, double rate)
     {
         if (regionIndex < 0 || regionIndex >= Regions.Count) return;

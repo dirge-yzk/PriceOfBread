@@ -1,0 +1,15 @@
+(1920) c269cv 突然変異 M1〜M6（使い捨てで元の木に戻した・CapvanInstrumentTests 15 本が対象・基準は 15 本全緑）
+M1 spawn (1-fill)->fill => 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T10_湧いた量は産出と投入の充足の欠けの値打ち [16 ms]
+M2 budget sign reversed => 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T11_錠の内訳は互いに重ならず在庫ありを重ねる [1 ms]
+M3 stock overlay: ration==0 only => 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T12_在庫ありの錠が2か月以上続いた月だけ数える [8 ms]
+M4 run>=2 -> >=1 => 失敗!   -失敗:     2、合格:    13、スキップ:     0、合計:    15、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T12_在庫ありの錠が2か月以上続いた月だけ数える [8 ms]
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T11_錠の内訳は互いに重ならず在庫ありを重ねる [2 ms]
+M5 neg depth sign => 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T13_持ち主の1人あたりの貯蓄の負の深さ [1 ms]
+M6 chill uses post-chill budget => 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+   失敗 PriceOfBread.Tests.CapvanInstrumentTests.T14_冷えと吸収と株式会社の掛け算が削る建設の量は手計算と一致する [290 ms]
+M1=T10 M2=T11 M3=T12 M4=T11+T12 M5=T13 M6=T14 で赤＝6 本全て赤（緑のままの突然変異 0）

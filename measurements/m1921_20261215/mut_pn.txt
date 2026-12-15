@@ -1,0 +1,13 @@
+# (1921) pn の突然変異（木 7511314d8 の写し・Fiscal.cs の水準の行・SmallFixes471Tests を回す）
+== none rc=0
+成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+== one rc=1
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.兵士の老年に年金が届く_受け手と分母が同じ規則 [1 s]
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.年金の請求は社会保障法の段が年金の時だけ立つ_途中の段は0 [296 ms]
+失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+== zero rc=1
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.兵士の老年に年金が届く_受け手と分母が同じ規則 [2 s]
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.年金の請求は社会保障法の段が年金の時だけ立つ_途中の段は0 [180 ms]
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.兵士の老年は年金の分母に入る_手の算術 [150 ms]
+失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+MUTDONE

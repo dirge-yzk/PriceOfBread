@@ -1,0 +1,38 @@
+m1919 事前登録 線 c269pn (1919)  恒等（段 2）：年金の写し World.Pension を消す（P0）
+署名 Claude Sonnet 5.5  開始 12-15 18:58  枝 c269pn（e1bea9d69）  門の型：単体（機構の試験）＋合流の腕 Z
+
+[1] 恒等の線・予言 0
+- 挙動を変えない。年金の請求の水準は、社会保障法の段が Pension なら 1.0、それ以外 0.0（旧の World.Pension＝段から毎期導いた Full／None と同じ値。Limited の枝は旧も来ない）。
+- 段 3（Pension 段）は基線 m1916 で一度も来ない＝腕 Z は Full の枝を通らずに一致する（空振り）。このことを名乗る。働きの確かめは単体の試験で補う。
+- 浮動小数の順序が変わる箇所：なし（水準は 1.0／0.0 の定数。CornFactor(Full)=1.0・CornFactor(None)=0.0 と同じ値）。紙の台本の食い違い数＝0。
+- 注意（旧と新の差）：旧は Government の施行の時点で写しを更新、新は読む時に段を直に読む。段の書き手は施行と試験の直書きだけ＝基線では差が出ない。
+
+[2] 消す物と残す物
+消す：
+- World.Pension（World.cs:81 の欄）＝行は注の 1 行に替えて行数を保つ（[CallerLineNumber] の鍵を動かさない）。:354 の CopyLawsFrom の `Pension = src.Pension;` の字句だけ消す（同じ行）。
+- Government.cs:53 の書き込み＝注の 1 行に替えて行数を保つ。
+- 来ない Limited(0.5) の枝：Fiscal.cs:252・InstrumentsSf.cs:14・FiscalTables.cs:96。
+- App GameViewModel.cs:57 の _pfPen・News.cs:90 の _pfPen 代入・:253 の年金の知らせ（:254 の社会保障の段の知らせが同じ変化を知らせる）。
+残す：
+- NationStanding.Pension（ReformLevel）と HistoricalReference の PensionOk・SelfPlay:1588 の軸「年金」＝段から導く（Full／None・刷る文字を変えない）。SelfPlay:1240 は `w.SocialSecurityLaw == SocialSecurityLaw.Pension ? ReformLevel.Full : ReformLevel.None`。
+- enum TreasuryCat.Pension・Item.Pension・SocialSecurityLaw.Pension・Coef.PensionCostRatePerMonth・LastPensionCostPerMonth。
+- 触れない（名簿）：Fiscal.cs 263 WelfareRevenueShare・65 FiscalCapacityPerMonth（P1）・Government.cs 236/262・FiscalTables の写し（A058）。
+読み手の grep（e1bea9d69・enum を除く）：SimCore 6 行（Fiscal:252・HistoricalReference:71〔NationStanding 側＝残す〕・InstrumentsSf:14・SelfPlay:1117/1240/1588〔1117・1588 は残す〕・World:81/354・Government:53）・Display 1（FiscalTables:96）・App 3（GameViewModel.cs:57・News:90・:253）・Runner 0・scripts／measurements の台本 0（Pension を含む台本の語は列名 claimPension 等で World.Pension と無関係）・POB_COEF の名前 0・SaveGame の個別名 0（リフレクションで全欄＝欄が減るだけ・型の分岐の追加なし）。
+他の線との重なり：pn は World.cs:81・:354 と SelfPlay.cs:1117・:1240・:1588。sb は World.cs:1892〜1903・SelfPlay.cs:1060〜1082＝離れている。mt・cv とは持ち主のファイルが重ならない。
+
+[3] 試験
+書き換える試験（区分：欄の削除に伴う読み手の付け替え＝★(743) の ①）：
+- 年金を止める 12 か所（`w.Pension = ReformLevel.None` → `w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw`）：AdminServesRuleTests:47・ArrearsOnePredicateTests:21・ArrearsOpenedRoomTests:21・ArrearsUnderLimitPrevMonthTests:18・CriminalVesselTests:138・EngineReadIdentityTests:21・FiscalTests:157・FiscalTests:541・FsxTests:100・PrivilegeDisplayTests:125・RepayFloorOnlyTests:25・RuleSharesFormTests:234・TaxTests:67・Tests.Ui/PlayHarnessTests:255（14 か所・12 ファイル＋Ui 1）。
+- SmallFixes471Tests:39：`w.Pension = Full` → `w.SocialSecurityLaw = SocialSecurityLaw.Pension`（段＝年金で書く。年金の請求の手の算術の Assert は不変＝前と同じ値）。
+- StartWarmupTests:266：`(long)w.Pension` → `(long)(w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1 : 0)`（旧の Full=2 の値を、前後の比べに使うだけの欄＝比べる量は同じ変化の検出）。
+- RetiredNameRosterTests：名簿に 1 行（WorldPension・正規表現 `\b(w|src|fr|_player)\.Pension\b`・許可 0）。コード行で 0 件になることを grep で確かめる。
+- ScalarDeletionTests:68 は NationPolicy の欄の不在の番人＝触れない。
+足す試験：SmallFixes471Tests の同じ盤面に、段が Pension 以外なら請求が 0・段が Pension なら請求が正（旧 Limited 0.5 が来ないこと）の 1 本。突然変異：読み手を常に 1.0 にすると段 ≠ Pension の行で赤・常に 0.0 にすると Pension の行で赤。
+試験数の差：足す 1 本＋名簿の行（Theory ではなく表の行＝本数は不変）。.cost は 0 秒。
+走査の番人（㉘）の予言：RetiredNameRosterTests の許可表は World の欄の行を足すだけ（既存の許可の件数は不変）。他の走査の件数（`new MoneyStock(`・route_anchors.tsv の鍵・WriterRatchetTests の宣言）は不変。
+既知の揺れの予言：行数を保つため [CallerLineNumber] の鍵の動きは 0（World.cs:81・Government.cs:53 は注の 1 行へ置換・他は 1 行内の編集）。
+
+[4] 宣言（合流が腕 Z に渡す）
+- 素の 5 種・計器つき 10 種が m1916 と名乗り行を除いて全行一致（計器 InstrumentsSf の pensionLevel 列は 1.0／0.0／0.5 のうち 0.0 だけが出る＝同じ値）。
+- --tests-delta は事前登録の差のとおり（足す 1 本）。--grown-ok・--added-tables・--cost-allow は無し。
+- 合流が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。

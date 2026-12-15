@@ -164,8 +164,8 @@ public class SkeletonSignalTests
         var names = Instruments.CapvanColNames;
         foreach (var gone in new[] { "sSum", "sSqSum", "sSmSum", "sSmSqSum", "sSwing", "sSwingSm" }) Assert.DoesNotContain(gone, names);
         string[] added = ["sigCellN", "sigSeats", "sigFillSeats", "sigProfit", "sigWant", "sigNet", "sigBelowN", "stateNewN"];
-        Assert.Equal(added, names.Skip(names.Length - added.Length).ToArray());
-        Assert.Equal(51, names.Length);   // (1789) c235el 錠の財の列 lockElec を消した＝52→51（名の消えは CapvanInstrumentTests が見る）
+        Assert.Equal(added, names.Skip(43).Take(added.Length).ToArray());   // (1920) c269cv：信号の 8 列は 43〜50 に順どおり（右端の 48 列は (1920) の列＝CapvanInstrumentTests T10 が末尾の名を見る）
+        Assert.Equal(99, names.Length);   // (1789) c235el で 52→51・(1920) c269cv で右端に 48 列を足して 99
         Assert.Equal(names.Length, names.Distinct().Count());
     }
 }

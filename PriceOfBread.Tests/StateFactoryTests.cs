@@ -273,7 +273,17 @@ public class StateFactoryTests
                     if (stateOwned) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
                     p.SubsidyRate = new Share(subsidy);
                 }
-            s.Run(4);
+            // (1918) c269sb 盤面の前提の直し（㊴・軌道に依る前提）：補助が売上の上乗せになり、走行中に民間の持分が生まれた黒字の工場にも効く。
+            //   旧の規則では黒字の工場に補助が効かず、民間の持分が生まれても世界が変わらなかった＝〈国営 100%〉の前提が旧の規則に依っていた。日ごとに国営持分を Scale に置き直す。
+            int pinned = 0;
+            for (int d = 0; d < 4 * Calendar.DaysPerQuarter; d++)
+            {
+                if (stateOwned)
+                    foreach (var r in s.World.Regions)
+                        foreach (var p in r.Producers) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; pinned++; }
+                s.StepDay();
+            }
+            if (stateOwned) Assert.True(pinned >= 4 * Calendar.DaysPerQuarter, $"対照：置き直した件数 {pinned}");
             return s;
         }
         // 国営100%＝補助金を満額にしても世界は1ミリも変わらない（国庫も操業も平滑採算も同じ道）

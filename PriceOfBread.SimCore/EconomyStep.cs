@@ -1990,17 +1990,18 @@ public static class EconomyStep
             int gi = s.GoodId;
             double share = produced[gi] > Eps ? s.Output / produced[gi] : 1.0 / producerCount[gi];
             double producerRevenue = revenue[gi] * share;
-            double valueAdded = producerRevenue - inputCost[pi];
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
             double stateFrac = World.StateProfitShare(s);
             double rent, wages;
-            // subRate〔履歴 EconomyStep.cs#330〕
-            double subRate = s.SubsidyRate.Value * payRate;
+            // (1918) c269sb 補助＝売上の上乗せ（台帳 A075 ②）：実効の率 ρe＝補助の率×払える率 r×民間の取り分。〔履歴 EconomyStep.cs#330〕
             // 国営持分は**損失を国庫が全額負う**（下の StateSpent += -valueAdded*stateFrac）ので、そこへ補助金を重ねるのは   同じ支援の二重計上。〔履歴 EconomyStep.cs#331〕
             double privFrac = 1.0 - stateFrac;
-            double subEff = subRate * privFrac;
-            // 国庫が肩代わりできる国営持分（R3）＝持分×r。払えない分（持分×(1−r)）は民営と同じ＝赤字は持ち主が負い（負の貯蓄→与信）、休止の対象になる。
-            double stateCover = stateFrac * payRate;
+            double subEff = s.SubsidyRate.Value * payRate * privFrac;
+            // 上乗せ＝ρe×この作り手の国内の売上（売った量×清算の値段・輸出の代金 PaySales には乗らない）＝売上に足して付加価値に入れ、地代と賃金に今の割りで分ける。
+            //   国庫の補助の欄に同じ額（国庫→作り手＝保存）。売上 0 なら 0（否定形＝NaN は足さない）。月初の請求は先月のこの欄÷先月の r＝満額で見込む（Simulation の請求の行）。
+            double markup = subEff * producerRevenue;
+            if (markup > 0) { region.StateSpent[(int)TreasuryCat.Subsidy] += markup; producerRevenue += markup; }
+            double valueAdded = producerRevenue - inputCost[pi];
             double lsSf0 = insOn && s.IsRgo ? region.StateSpent[(int)TreasuryCat.StateFactory] : 0;   // lsSf0〔履歴 EconomyStep.cs#332〕
             if (valueAdded >= 0)
             {
@@ -2018,11 +2019,8 @@ public static class EconomyStep
             else
             {
                 wages = 0;
-                region.StateSpent[(int)TreasuryCat.StateFactory] += -valueAdded * stateCover;   // 国営持分の赤字＝国庫が r の分だけ肩代わり（R3）
-                double privLoss = valueAdded * privFrac;                 // 民間持分の赤字＝補助金が効く唯一の持分
-                double unpaidState = valueAdded * (stateFrac - stateCover);   // 国庫が払えなかった国営持分の赤字（≤0）＝持ち主が負う
-                if (subEff > Eps) { region.StateSpent[(int)TreasuryCat.Subsidy] += -privLoss * subRate; rent = privLoss * (1.0 - subRate) + unpaidState; }   // 補助金：民間赤字の率×r ぶんを国庫が肩代わり（国庫→所有者で保存）
-                else rent = privLoss + unpaidState;
+                region.StateSpent[(int)TreasuryCat.StateFactory] += -valueAdded * stateFrac;   // 国営持分の赤字＝国庫が全額負う（払えない分は国庫の借越＝Simulation の負の国庫の道）
+                rent = valueAdded * privFrac;                            // 民間持分の赤字だけを持ち主が負う（国営の損を民間へ回さない）
             }
             // (1820) c244sd 支えられた月に積む依存の記録は消した（台帳 A075）＝補助の払いと国営の肩代わりは上の行のまま。〔履歴 EconomyStep.cs#335〕
             if (insOn && s.IsRgo && world is not null) Instruments.LandshareRgo(world, region, s, rent, lsSf0);   // LandshareRgo〔履歴 EconomyStep.cs#336〕
@@ -2037,20 +2035,19 @@ public static class EconomyStep
 
             // 操業規模の更新（参入退出）：採算（価格 vs 限界費用）で伸縮。採算良→拡張（労働を集める）・採算悪→縮小（≒閉鎖・労働を手放す）。
             double mc = pi < mcOf.Length && !double.IsNaN(mcOf[pi]) ? mcOf[pi] : MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（(1575) S08-047 ①で求めた値を使う＝間で投入の値段などが動いても求め直さない）
-            double margin = mc > Eps ? (clearPrice[gi] - mc) / mc : 0;
-            // 補助金は赤字を国庫が肩代わり（上の赤字分岐の StateSpent）＝採算が実質 break-even。〔履歴 EconomyStep.cs#340〕
-            if (subEff > Eps && margin < 0) margin *= 1.0 - subEff;   // 率ぶんだけ損失を緩和（満額=採算0の底上げ＝旧ONと同値・部分率は深い赤字なら倒産もありうる）。レバー2の実効率＝国庫負担と操業維持が同じ率で細る（整合）
+            // 採算は上乗せを含む売上の単価（清算の値段×(1＋ρe)）で見る＝倒産・休止・規模の伸縮は同じ 1 つの売上を読む。〔履歴 EconomyStep.cs#340〕
+            double margin = mc > Eps ? (clearPrice[gi] * (1.0 + subEff) - mc) / mc : 0;
             // 経3：BuiltScale が ScaleMax を超えると floor>ScaleMax で Math.Clamp が min>max→ArgumentException（工場を多数建てると BuiltScale が累積して踏む）。〔履歴 EconomyStep.cs#341〕
             double catMax = coef.ScaleMax, catSpeed = coef.ScaleAdjustSpeed;
             if (s.IsRgo && s.GoodId != Catalog.FishId)
             {
                 catSpeed = coef.ScaleAdjustSpeed * coef.RgoScaleSpeedFactor;
             }
-            // margin は補助金で緩和済み（subEff）＝補助されている工場は休止しない（会計と同じ率を読む）。〔履歴 EconomyStep.cs#343〕
+            // margin は上乗せを含む（subEff）。休止の上限は民間の持分だけ＝国が負う持分（損を国庫が全額負う）は休止しない。〔履歴 EconomyStep.cs#343〕
             if (coef.FactoryMothballRate > 0 && s.BuiltScale > Eps && !s.IsRgo && Catalog.Goods[gi].Tier != GoodTier.Service)
             {
                 double mbDir = s.SmoothedMargin < -coef.FactoryMothballMarginIn ? 1.0 : s.SmoothedMargin > 0 ? -1.0 : 0.0;
-                if (mbDir != 0) s.MothballFrac = new Share(Math.Clamp(s.MothballFrac.Value + mbDir * coef.FactoryMothballRate, 0, coef.FactoryMothballCap.Value * (1.0 - stateCover)));
+                if (mbDir != 0) s.MothballFrac = new Share(Math.Clamp(s.MothballFrac.Value + mbDir * coef.FactoryMothballRate, 0, coef.FactoryMothballCap.Value * (1.0 - stateFrac)));
             }
             double floor = Math.Min(Math.Max(coef.ScaleFloor, s.BuiltScale * (1.0 - s.MothballFrac.Value)), catMax);   // 建設した工場容量＝Scaleの下限（建てた工場は操業を続ける・休止分は除く）。⚠catMaxで抑える＝経3のmin>max例外を防ぐ
             // 「上がったから更に上がる」と確信して拡張し、 外れて過剰能力＝バブルと崩壊がこの1項から出る（予見的期待は入れない＝歴史を平坦にする側・05 §2-2）。〔履歴 EconomyStep.cs#344〕
