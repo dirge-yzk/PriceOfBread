@@ -7,6 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1785) c234sb 食の 2 段の 2 回目の予算の縛り（2 の㊱ (f)）の機構の試験 G1〜G4。事前登録 measurements/m1785_20261211_prereg_sb.txt。
 /// 形 (b)（追記 1）：2 回目の空の棚の財（在庫 0）の欲しい量（StapleWant2）の縛りを、残りの予算から〈前の財までに記して払われなかった金額〉を引いた残り÷買い値にする（積みは在庫 0 の財で記した金額の全て・配り率 1 の財は 0）。在庫のある財は今の残りの予算で縛る（旧と同じ）。
+/// (1909) c267sw：空の棚の段差と積み U を、配り率の見込み ρ̂ と POP ごとの届かない分の縛り τ に置き換えた（事前登録 measurements/m1909_20261215_prereg_sw.txt）。G4 の (c) を書き換え、新 1・新 2（新 4 を含む）を足した。
 /// G1・G2・G4 は英国の開幕の首都の州の POP と主食 5 財の市場を借り、2 回目の作業欄（残りの必要 R・買い値・順・市場の必要の和）と POP の残りの予算 B・市場の在庫と値を試験が置いて、
 /// StapleWant2 を財の順に反射で呼ぶ（j＝0 で StapleShare2 も 1 回）。期待はエンジンの関数を呼ばず、試験の中に書いた式（上限＝min(F2Q×F2W, R)・旧の形の縛り B÷買い値）から書き下す。
 /// G3 は StapleSpreadTests の 1 か月の道（EconomyStep.Run・反射）を回し、計器 f2_s の z0*（計器が自分で在庫を読み旧と新の形を数える・エンジンの記した値は POP の GoodDemand）を読む。</summary>
@@ -150,9 +151,10 @@ public class StapleBudgetBindTests
         Assert.True(rows >= 100, $"対照：行 {rows}");
     }
 
-    /// <summary>G4（門・端）：(a) 予算 0 と負の POP・R＝0 の POP は全ての財で 0。(b) 在庫のある月（籠の全ての財の在庫が記した需要の和以上＝配り率 1・買いで予算が減る）と (c) 空の棚の財と在庫のある財が混ざる月の在庫のある財は、
-    /// 財ごとの記した需要が旧の形 min(上限, 今の残りの予算÷買い値) にビットで等しい（盤面 100 ずつ・試験が払いを写して予算を減らす）。対照：(b) で今の予算が縛る行が 20 以上・(c) で前の空の棚の財で記した行が 50 以上。
-    /// (d)（追記 2）：(c) の月の空の棚の財（j≧1）の記した需要が min(上限, (今の残りの予算−U)÷買い値) にビットで等しい（U は試験が書く積み）。対照：前の在庫のある財が一部だけ払われた行 50 以上・U が縛る行 20 以上。</summary>
+    /// <summary>G4（門・端）：(a) 予算 0 と負の POP・R＝0 の POP は全ての財で 0。(b) 在庫のある月（籠の全ての財の在庫が記した需要の和以上＝配り率 1・買いで予算が減る）の
+    /// 財ごとの記した需要が旧の形 min(上限, 今の残りの予算÷買い値) にビットで等しい（盤面 100・試験が払いを写して予算を減らす）。対照：(b) で今の予算が縛る行が 20 以上。
+    /// (c)（(1909) c267sw で新しい規則へ書き換えた・旧の (c)(d) は (1785) の空の棚の段差と積み U を固定していた）：空の棚と在庫のある財が混ざる月で、記した需要は試験の式
+    /// min(min(F2Q×F2W×(ρ'＋(1−ρ')τ'), 今の残りの必要), 今の予算÷買い値)（相対 1e-9）・負でない・上限以下・届く見込みの分 min(ρ'×上限, 今の予算÷買い値) 以上（新 4）。</summary>
     [Fact]
     public void G4_予算0とR0と在庫のある月は今の値のまま()
     {
@@ -176,44 +178,129 @@ public class StapleBudgetBindTests
         }
         _out.WriteLine($"在庫のある月の行 {rows}・今の予算が縛る行 {bind}");
         Assert.True(rows >= 200 && bind >= 20, $"対照：行 {rows}・縛る行 {bind}");
-        // (c) 空の棚と在庫のある財が混ざる月（偶数の番の財は在庫 0・奇数の番は必要の和の 3 割÷財の数）：在庫のある財の記した需要は、前の空の棚の財で記した金額があっても旧の形にビットで等しい（買いを塞がない）。
-        int mixed = 0, mixedAfter = 0, dRows = 0, dPart = 0, dBind = 0;
+        // (c)（(1909) で新しい規則へ書き換えた・㉜ の改め）空の棚と在庫のある財が混ざる月（偶数の番の財は在庫 0・奇数の番は必要の和の 3 割÷財の数）：
+        //   POP×財の記した需要は試験の式 min(min(F2Q×F2W×(ρ'＋(1−ρ')τ'), 今の残りの必要), 今の予算÷買い値)（相対 1e-9・ρ' と τ' は NewForm＝エンジンと別の出所）。
+        //   旧の番人の性質のうち新しい規則でも成り立つ物（負でない・上限以下・今の予算÷買い値以下）と、(1785) の (c) の〈買いを塞がない〉（新 4＝届く見込みの分は削らない）を残す。
+        int mixed = 0, mixedAfter = 0, part = 0, cut = 0;
         foreach (var z in ZeroBoards(100, 17852))
         {
-            var bd = z with { S = z.Bp.Select((_, j) => j % 2 == 0 ? 0.0 : 0.3 * z.R.Sum() / z.Bp.Length).ToArray() };   // 在庫のある財も必要の和に届かない＝届かない残りが空の棚の財に記される
-            var (D, Cap, Bn, Rn, _) = Round(bd, true);
-            // (d)（追記 2）：空の棚の財（偶数の番・j≧1）の記した需要は min(上限, (今の残りの予算−U)÷買い値)。U は試験が書く＝前の財までの (d−d×ρ)×買い値 の積み（ρ＝min(在庫, Σd)÷Σd・Σd≦1e-12 は 0）
-            var U = new double[D[0].Length];
-            for (int j = 1; j < bd.Bp.Length; j++)
-            {
-                double sd = 0; for (int i = 0; i < D[j - 1].Length; i++) sd += D[j - 1][i];
-                double rp = sd > 1e-12 ? Math.Min(bd.S[j - 1], sd) / sd : 0;
-                for (int i = 0; i < U.Length; i++) U[i] = U[i] + (D[j - 1][i] - D[j - 1][i] * rp) * bd.Bp[j - 1];
-                if (j % 2 != 0) continue;
+            var bd = z with { S = z.Bp.Select((_, j) => j % 2 == 0 ? 0.0 : 0.3 * z.R.Sum() / z.Bp.Length).ToArray() };   // 在庫のある財も必要の和に届かない＝届かない残りが籠の財に記される
+            var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D, Cap, Bn, Rn, _) = Round(bd, true, sc);
+            var (rho, tau, q, w) = NewForm(sc, bd);
+            for (int j = 0; j < bd.Bp.Length; j++)
                 for (int i = 0; i < bd.R.Length; i++)
                 {
                     if (!(bd.R[i] > 0)) continue;
-                    bool ok = Rn[j][i] > 1e-9 * bd.R[i];
-                    double an = (Bn[j][i] - U[i]) / bd.Bp[j], ao = Bn[j][i] / bd.Bp[j];
-                    double exp = ok && an > 0 ? Math.Min(Cap[j][i], an) : 0, old = ok && ao > 0 ? Math.Min(Cap[j][i], ao) : 0;
-                    dRows++; if (rp > 0 && rp < 1 && D[j - 1][i] > 0) dPart++; if (exp < old) dBind++;
-                    Assert.True(D[j][i] == exp, $"混ざる月の空の棚 POP {i} 財 {j}：{D[j][i]:R}≠試験の式 {exp:R}（U {U[i]:R}）");
-                }
-            }
-            for (int j = 1; j < bd.Bp.Length; j += 2)
-                for (int i = 0; i < bd.R.Length; i++)
-                {
-                    if (!(bd.R[i] > 0)) continue;
-                    double a = Bn[j][i] / bd.Bp[j];
-                    double old = Rn[j][i] > 1e-9 * bd.R[i] && a > 0 ? Math.Min(Cap[j][i], a) : 0;
-                    mixed++; if (D[j - 1][i] > 0) mixedAfter++;
-                    Assert.True(D[j][i] == old, $"混ざる月 POP {i} 財 {j}：{D[j][i]:R}≠旧の形 {old:R}");
+                    double exp = Expect(q[i], w[j], rho[j], tau[i], Rn[j][i], bd.R[i], Bn[j][i], bd.Bp[j]);
+                    mixed++; if (j > 0 && D[j - 1][i] > 0) mixedAfter++;
+                    if (rho[j] > 0 && rho[j] < 1) part++;
+                    if (D[j][i] < Cap[j][i] * (1 - 1e-9)) cut++;
+                    Assert.True(D[j][i] >= 0 && D[j][i] <= Cap[j][i] && D[j][i] <= Math.Max(Bn[j][i], 0) / bd.Bp[j], $"混ざる月 POP {i} 財 {j}：{D[j][i]:R}（上限 {Cap[j][i]:R}・予算 {Bn[j][i]:R}）");
+                    Assert.True(Math.Abs(D[j][i] - exp) <= 1e-9 * (q[i] * w[j] + 1e-300), $"混ざる月 POP {i} 財 {j}：{D[j][i]:R}≠新しい規則の式 {exp:R}（ρ' {rho[j]:R}・τ' {tau[i]:R}）");
+                    double keep = Math.Min(rho[j] * Cap[j][i], Math.Max(Bn[j][i], 0) / bd.Bp[j]);
+                    Assert.True(D[j][i] >= keep * (1 - 1e-9), $"混ざる月 POP {i} 財 {j}：{D[j][i]:R}＜届く見込みの分 {keep:R}（買いを塞ぐ）");
                 }
         }
-        _out.WriteLine($"混ざる月の在庫のある財の行 {mixed}・前の空の棚の財で記した行 {mixedAfter}");
-        Assert.True(mixedAfter >= 50, $"対照：前の空の棚の財で記した行 {mixedAfter}");
-        _out.WriteLine($"(d) 空の棚の行 {dRows}・前の在庫のある財が一部だけ払われた行 {dPart}・U が縛る行 {dBind}");
-        Assert.True(dPart >= 50 && dBind >= 20, $"対照 (d)：一部だけ払われた行 {dPart}・U が縛る行 {dBind}");
+        _out.WriteLine($"混ざる月の行 {mixed}・前の財で記した行 {mixedAfter}・0＜ρ'＜1 の行 {part}・上限より削った行 {cut}");
+        Assert.True(mixedAfter >= 50, $"対照：前の財で記した行 {mixedAfter}");
+        Assert.True(part >= 50 && cut >= 20, $"対照 (c)：0＜ρ'＜1 の行 {part}・上限より削った行 {cut}");
+    }
+
+    /// <summary>(1909) 試験の中の新しい規則の式：ρ'_j＝min(1, 在庫÷Σ_i F2Q_i×F2W[j])（在庫 0 は 0・和 0 は 1）・P'＝Σ_j F2W×ρ'×買い値・Q'＝Σ_j F2W×(1−ρ')×買い値・
+    /// τ'_i＝(F2Q_i×Q'＞0 ? (B_i＞F2Q_i×P' ? min(1, (B_i−F2Q_i×P')÷(F2Q_i×Q')) : 0) : 1)（B_i＝2 回目の初めの予算＝盤面の B）。エンジンの (q÷rc)÷F2W と別の出所。</summary>
+    static (double[] Rho, double[] Tau, double[] Q, double[] W) NewForm(object sc, Board bd)
+    {
+        var q = F<double[]>(sc, "F2Q"); var w = F<double[]>(sc, "F2W");
+        int n = bd.Bp.Length;
+        var rho = new double[n]; double pw = 0, qw = 0;
+        for (int k = 0; k < n; k++)
+        {
+            double cs = 0; for (int i = 0; i < q.Length; i++) cs += q[i] * w[k];
+            rho[k] = cs > 0 ? (bd.S[k] > 0 ? Math.Min(1.0, bd.S[k] / cs) : 0) : 1;
+            pw += w[k] * rho[k] * bd.Bp[k]; qw += w[k] * (1 - rho[k]) * bd.Bp[k];
+        }
+        var tau = new double[q.Length];
+        for (int i = 0; i < q.Length; i++)
+        {
+            double b = i < bd.B.Length ? bd.B[i] : 0, pp = q[i] * pw, qq = q[i] * qw;
+            tau[i] = qq > 0 ? (b > pp ? Math.Min(1.0, (b - pp) / qq) : 0) : 1;
+        }
+        return (rho, tau, (double[])q.Clone(), (double[])w.Clone());
+    }
+
+    static double Expect(double q, double w, double rho, double tau, double rNow, double m, double bNow, double bp)
+    {
+        double a = bNow / bp;
+        return rNow > 1e-9 * m && a > 0 ? Math.Min(Math.Min(q * w * (rho + (1 - rho) * tau), rNow), a) : 0;
+    }
+
+    /// <summary>(1909) 新 1（門・在庫に連続）：籠 2〜5 財の盤面 100（種 19091）で、前の財は全て在庫 0・最後の財の在庫を 0・1e-12・1e-6 に置く。
+    /// POP×財の記した需要の差 |D(δ)−D(0)| ≦ 1e4×δ＋1e-12×(F2Q×F2W)。(1785) の空の棚の段差（在庫 0 ちょうどだけ前の財の記した金額を引く）は δ＝1e-12 で O(U÷買い値) 跳ねる＝赤。
+    /// 対照：最後の財の前に記した行があり τ'＜1 の POP（段差が当たる行）50 以上。</summary>
+    [Fact]
+    public void N1_在庫0と極小の正の間で記した需要が連続する()
+    {
+        int rows = 0, hit = 0; double maxD = 0;
+        foreach (var z in ZeroBoards(100, 19091))
+        {
+            int n = z.Bp.Length;
+            var sc0 = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D0, _, _, _, _) = Round(z, true, sc0);
+            var (_, tau0, q0, w0) = NewForm(sc0, z);
+            foreach (double dl in new[] { 1e-12, 1e-6 })
+            {
+                var bd = z with { S = z.Bp.Select((_, j) => j == n - 1 ? dl : 0.0).ToArray() };
+                var (D, _, _, _, _) = Round(bd, true);
+                for (int j = 0; j < n; j++)
+                    for (int i = 0; i < z.R.Length; i++)
+                    {
+                        if (!(z.R[i] > 0)) continue;
+                        double d = Math.Abs(D[j][i] - D0[j][i]);
+                        rows++; if (d > maxD) maxD = d;
+                        if (dl == 1e-12 && j == n - 1 && tau0[i] < 1) { double before = 0; for (int k = 0; k < j; k++) before += D0[k][i]; if (before > 0) hit++; }
+                        Assert.True(d <= 1e4 * dl + 1e-12 * (q0[i] * w0[j] + 1e-300), $"在庫 {dl:R}：POP {i} 財 {j}：{D[j][i]:R}−{D0[j][i]:R}＝{d:R}");
+                    }
+            }
+        }
+        _out.WriteLine($"行 {rows}・段差が当たる行 {hit}・差の最大 {maxD:R}");
+        Assert.True(hit >= 50, $"対照：段差が当たる行 {hit}");
+    }
+
+    /// <summary>(1909) 新 2（門・二重なし）：籠 2〜5 財の盤面 100（種 19092）で、最初の財の在庫は必要の和の 1 割（半分の盤面は 0.5 割）÷財の数・後の財は 3 割（半分は 5 割）÷財の数（籠の全体が足りない＝全ての財の配り率 0〜1）。
+    /// 予算のある POP の Σ_j 記した需要×買い値 ≦ 2 回目の初めの予算×(1＋1e-9)。(1785) の形（在庫のある財は今の予算で縛る）は配り率 0〜1 の財の届かない分を後の財の買いと同じ予算で 2 度数える＝赤。
+    /// 新 4（買いを塞がない）：同じ盤面で D_j ≧ min(ρ'_j×上限_j, 今の予算÷買い値)×(1−1e-9)。対照：上限の金額の和が予算を超える POP 20 以上・0＜ρ'＜1 の行 50 以上。</summary>
+    [Fact]
+    public void N2_配り率が0から1の財の後の財でも記した需要の金額の和は予算を超えず届く見込みの分は削らない()
+    {
+        int over = 0, part = 0, pops = 0; double maxR = 0;
+        int b = 0;
+        foreach (var z in ZeroBoards(100, 19092))
+        {
+            double f0 = b % 2 == 0 ? 0.1 : 0.05, f1 = b % 2 == 0 ? 0.3 : 0.5; b++;
+            double sr = z.R.Sum(); int n = z.Bp.Length;
+            var bd = z with { S = z.Bp.Select((_, j) => (j == 0 ? f0 : f1) * sr / n).ToArray() };
+            var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D, Cap, Bn, _, _) = Round(bd, true, sc);
+            var (rho, _, _, _) = NewForm(sc, bd);
+            for (int i = 0; i < bd.R.Length; i++)
+            {
+                if (!(bd.B[i] > 0) || !(bd.R[i] > 0)) continue;
+                double s = 0, sc2 = 0;
+                for (int j = 0; j < n; j++)
+                {
+                    s += D[j][i] * bd.Bp[j]; sc2 += Cap[j][i] * bd.Bp[j];
+                    if (rho[j] > 0 && rho[j] < 1) part++;
+                    double keep = Math.Min(rho[j] * Cap[j][i], Math.Max(Bn[j][i], 0) / bd.Bp[j]);
+                    Assert.True(D[j][i] >= keep * (1 - 1e-9), $"新 4：POP {i} 財 {j}：{D[j][i]:R}＜届く見込みの分 {keep:R}");
+                }
+                pops++; if (sc2 > bd.B[i] * (1 + 1e-6)) over++;
+                if (s / bd.B[i] > maxR) maxR = s / bd.B[i];
+                Assert.True(s <= bd.B[i] * (1 + 1e-9), $"新 2：POP {i}：記した金額の和 {s:R}＞予算 {bd.B[i]:R}");
+            }
+        }
+        _out.WriteLine($"POP {pops}・上限の金額の和が予算を超える POP {over}・0＜ρ'＜1 の行 {part}・比の最大 {maxR:R}");
+        Assert.True(over >= 20 && part >= 50, $"対照：上限の和が予算を超える POP {over}・0＜ρ'＜1 の行 {part}");
     }
 
     /// <summary>(1798) A2：2 回目の LastDemand の増え分（LastDemand − 1 回目の中核の需要 F2CoreDem1＝主食の作り手を外した月は効率化の需要 0）の買い値付きの和 Σ_j 買い値_j×増え分_j が、

@@ -42,7 +42,7 @@ public static class EconomyStep
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
         // PopNorm〔履歴 EconomyStep.cs#7〕
         public double[] F2Mn = [];   // (1734) c218so 籠の財ごとの州の市場の必要の和（頭で書き直す・2 回目の届かない残りを籠の財へ配る重み＝作業欄・セーブに載らない）
-        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2U = [], F2Wp = []; public double F2Rr, F2BpPrev; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1785) POP ごとの前の財までに記して払われなかった金額 F2U と前の財の記した需要 F2Wp・前の財の配り率 F2Rr と買い値 F2BpPrev）＝セーブに載らない・月ごとに頭で書き直す
+        public double[] StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2Tau = [], F2Rho = []; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1909) POP ごとの届かない見込みの分を記せる割合 F2Tau・2 回目の順の財ごとの在庫から届く見込みの割合 F2Rho）＝セーブに載らない・月ごとに頭で書き直す
     }
     // 〔履歴 EconomyStep.cs#10〕（主食の交差弾力の冪は計器の列と共に消した・節は残す）
     /// <summary>
@@ -2685,33 +2685,49 @@ public static class EconomyStep
     }
 
     /// <summary>(1714) 食の 2 段の段 1 の 2 回目の欲しい量：POP ごとに min(残り R, 残りの予算÷買い値)（R が市場の必要の丸めの許容 Eps×M 以下なら 0）を GoodDemand に置き、和を返す。
-    /// (1718) R の代わりに 2 回目の初めの残り F2Q×配りの割合 F2W[j]（j＝2 回目の順の位置・StapleShare2 を j＝0 で 1 回）・(1723) を今の残り R で抑えた値。</summary>
+    /// (1718) R の代わりに 2 回目の初めの残り F2Q×配りの割合 F2W[j]（j＝2 回目の順の位置・StapleShare2 を j＝0 で 1 回）・(1723) を今の残り R で抑えた値。
+    /// (1909) c267sw：配りの割合のうち在庫から届く見込みの割合 ρ̂_j と届かない見込みの割合 1−ρ̂_j を分け、届かない見込みの分だけを POP ごとの τ_i で縛る
+    /// （τ＝届く見込みの分を払った後の 2 回目の初めの予算で記せる割合）＝記した需要の金額の和は 2 回目の初めの予算以下・在庫に連続・順に依らない（(1785) の空の棚の段差と積み U を置き換えた）。</summary>
     private static double StapleWant2(Region region, Scratch sc, double buyerPrice, int j, int n, long[]? costL)
     {
         int np = region.Pops.Count;
         if (j == 0)
         {
             StapleShare2(region, sc, buyerPrice, n, costL);
-            if (sc.F2U.Length < np) { sc.F2U = new double[np]; sc.F2Wp = new double[np]; }   // (1785) 作業欄（セーブに載らない・j＝0 で各 POP を 0 から書き直す）
+            if (sc.F2Tau.Length < np) sc.F2Tau = new double[np];   // (1909) 作業欄（セーブに載らない・j＝0 で各 POP を書き直す）
+            if (sc.F2Rho.Length < n) sc.F2Rho = new double[n];
+            double rc = 0;
+            for (int i = 0; i < np; i++) rc += sc.F2Q[i];   // StapleFill2 の rc と同じ足し方（ビットで同じ）
+            double rest = rc, pw = 0, qw = 0;
+            for (int k = 0; k < n; k++)
+            {
+                int id = sc.F2Order[k].Id;
+                double q = Math.Min(region.Markets[id].Stock, rest);   // StapleFill2 の詰めと同じ式＝在庫から届く量
+                rest -= q;
+                double fw = sc.F2W[k], rho = fw > 0 ? (q / rc) / fw : 1;   // (1909) 在庫から届く見込みの割合（届かない残りの配りが無い財は y÷y＝1 ちょうど・在庫 0 は 0）
+                sc.F2Rho[k] = rho;
+                pw += fw * rho * sc.F2Bp[id]; qw += fw * (1 - rho) * sc.F2Bp[id];   // 1 量あたりの届く見込みの金額と届かない見込みの金額
+            }
+            for (int i = 0; i < np; i++)
+            {
+                double b = region.Pops[i].RemainingBudget, pp = sc.F2Q[i] * pw, qq = sc.F2Q[i] * qw;
+                sc.F2Tau[i] = qq > 0 ? (b > pp ? Math.Min(1.0, (b - pp) / qq) : 0) : 1;   // (1909) 届かない見込みの分を記せる割合（届かない見込みが無ければ 1・届く見込みの分で予算が尽きれば 0）
+            }
+            if (costL is not null) costL[CostLedger.StapleLedgerPops] += np;   // 計算量の台帳：(1909) 2 回目の初めに POP の 1 周（rc と τ）
         }
-        double s2 = region.Markets[sc.F2Order[j].Id].Stock;
-        bool empty = !(s2 > 0);   // (1785) 追記 1：空の棚（2 回目の在庫 0）の財の記した需要は買いにならない＝前の財までに記して払われなかった金額を引いた残りで縛る・在庫のある財は買いの注文＝今の残りの予算で縛る（旧と同じ）
-        double sum = 0, rr = sc.F2Rr, bq = sc.F2BpPrev;
+        double rh = sc.F2Rho[j], sum = 0;
         for (int i = 0; i < np; i++)
         {
             var p = region.Pops[i];
-            double u = j == 0 ? 0 : sc.F2U[i] + (sc.F2Wp[i] - sc.F2Wp[i] * rr) * bq;   // (1785) 前の財までに記して払われなかった金額＝前の財の記した需要×(1−配り率)×買い値の積み（在庫 0 の財は記した金額の全て・配り率 1 の財は 0）
             double r = sc.F2R[i], w = 0;
             if (r > Eps * sc.F2M[i] && buyerPrice > 0)
             {
-                double afford = (empty ? p.RemainingBudget - u : p.RemainingBudget) / buyerPrice;   // (1785) 空の棚の財は残りの予算から前の財で記して払われなかった金額を引いた残りで縛る（思想⑨：払われない記した需要が同じ予算を空の棚の次の財にもう一度記さない）
-                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j], r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない（予算の縛られた POP と混ざる州で、縛られない POP が最も安い財で配りの割合より多く届いた後に）
+                double afford = p.RemainingBudget / buyerPrice;   // 払いは持つお金を超えない（今の残りの予算で縛る）
+                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j] * (1 - (1 - rh) * (1 - sc.F2Tau[i])), r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない・(1909) 届かない見込みの分は τ で縛る（係数 ρ̂＋(1−ρ̂)τ を 1−(1−ρ̂)(1−τ) と書く＝ρ̂＝1 か τ＝1 で 1 ちょうど＝上限とビットで同じ）
             }
-            sc.F2U[i] = u; sc.F2Wp[i] = w;
             p.GoodDemand = w;
             sum += w;
         }
-        sc.F2Rr = sum > 1e-12 ? Math.Min(s2, sum) / sum : 0; sc.F2BpPrev = buyerPrice;   // (1785) この財の配り率＝呼び手の 2 回目の rationNow と同じ式（中核の需要＝この和・届く量＝在庫）・次の財の積みが読む
         if (Instruments.On) Instruments.F2Want2(region, j, n, sc.F2Q, sc.F2W, sc.F2R, sc.F2M, sc.F2Bp, sc.F2Order);   // (1785) 計器 f2_s の在庫 0 の州×月の記した金額（計器が自分で在庫を読み旧と新の形を数える）
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の財ごとに POP の 1 周
         return sum;
