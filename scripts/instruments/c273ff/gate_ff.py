@@ -146,12 +146,12 @@ def foodfill(d, s):
     return {y: a[0] / a[1] for y, a in acc.items() if a[1] > 0}
 
 
-def producers(d, s):
+def producers(d, s, use_prodcap=True):
     """財→1900 年の作り手の数（prodcap の州×製法の行で産出が正・無ければ recipeout の producers の和）と、国×肉 3 財の 1790 年と 1900 年の数。"""
     tot = defaultdict(float); nat = defaultdict(lambda: [0.0, 0.0]); src = 'prodcap'
     p = os.path.join(d, f'prodcap_s{s}.tsv')
     goods = set(FOOD + ['麦', '小麦粉'])
-    if os.path.exists(p):
+    if use_prodcap and os.path.exists(p):
         for x in rows(p):
             if x['good'] not in goods or x['q'] != '3' or x['year'] not in ('1790', '1900'):
                 continue
@@ -252,7 +252,8 @@ for s in SEEDS:
         stop['振れ（需要）基線の 2 倍超'].append((s, round(bdw, 4), round(adw, 4)))
     if apw > 2 * bpw and apw > 0:
         stop['振れ（値段）基線の 2 倍超'].append((s, round(bpw, 4), round(apw, 4)))
-    (bt, bnat, _), (at, anat, psrc) = producers(base, s), producers(arm, s)
+    both = os.path.exists(os.path.join(base, f'prodcap_s{s}.tsv')) and os.path.exists(os.path.join(arm, f'prodcap_s{s}.tsv'))   # 出所を両側でそろえる（片側に prodcap が無ければ両側とも recipeout）
+    (bt, bnat, _), (at, anat, psrc) = producers(base, s, both), producers(arm, s, both)
     for g in FOOD + ['麦', '小麦粉']:
         if bt.get(g, 0) > 0 and at.get(g, 0) < 0.9 * bt[g]:
             stop['作り手の州の数 1 割超の減り'].append((s, g, bt[g], at.get(g, 0)))
