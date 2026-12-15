@@ -262,3 +262,12 @@ grep の語：F2Lam・F2Mn・StapleTwoTierHead・DesiredOld・StapleCheapFill・
   StapleBudgetBindTests（2 か所）・StapleTwoSidedTests（1 か所）の作業欄の名 F2Mn→F2Rj は前半（61d8f82a1）。
 (i) 試験の数：前半の +16（FoodMixTests 14・RetiredNameRosterTests 1・T17 は FoodMixTests の内）に U6 の +1＝--tests-delta 17（名を変えた試験は数を変えない）。
 (j) ⑭ の数え：この追記の直し（守りの単価・計器の許し）は旗 1 の世界の出力を見る前の、腕の前の反証役の指摘の反映＝〈形の変え直し〉に数えない。
+
+━━ 追記 4（2026-12-16・後半・フルスイートの前）
+(a) StapleBudgetBindTests G3 の書き換えを足す（追記 3 (h) の続き）：対照〈(1785) の旧の形〔財ごとに B÷買い値で縛る〕が予算を超える行 1 以上〉を記録へ移した。
+  新しい規則は頭で 1 回目の欲しい量を手元の額で縛る（κ・最も安い籠に届かない層は最も安い財だけ）＝届かない残りの上限の金額も予算の内＝旧の形も予算を超えない
+  （貯蓄 0.05 と 0.6 の盤面で 0 行・比の最大 0.87）。機構の Assert（エンジンの記した金額≦予算・計器の新の形と一致・ebBind・持ち越しなし）は残す。盤面の貯蓄は 0.05・0.2 のまま。
+(b) 名指しのクラス 117 本（FoodMixTests・Staple*・FoodLedgerTests・ConservationTests・RetiredNameRosterTests）は全て緑（後半の木・フルスイートの前）。
+(c) 突然変異（後半・書き換えた番人と U6）：scripts/instruments/c273ff/mut_ff2.py・出力 measurements/m1935_20261216_mut2_ff.txt。
+  予言：MG→U6・M1→T9・T11・T14 と G1 系・M2→G1a・G1b・G1d・M4→T10・T12・Spread の T2・T6・M5→G3（A2）と Spread の T2・T6。
+(d) docs/機能の台帳.md の S06-04 に〈肉 3 財も比に入らない〉を足した。
