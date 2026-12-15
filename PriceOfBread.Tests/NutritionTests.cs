@@ -25,7 +25,7 @@ public class NutritionTests
         foreach (var g in Catalog.Goods)
         {
             if (System.Array.IndexOf(food, g.Name) >= 0) Assert.True(g.Nutrition == 1.0, $"{g.Name} の栄養 {g.Nutrition}（1.0 のはず）");
-            else Assert.True(g.Nutrition == 0.0, $"{g.Name} の栄養 {g.Nutrition}（食の 8 財の外は 0）");
+            else Assert.True(!(g.Nutrition > 0.0), $"{g.Name} の栄養 {g.Nutrition}（食の 8 財の外は正でない＝目録の既定は −1）");
             if (g.Nutrition > 0) positive++;
         }
         Assert.Equal(8, positive);

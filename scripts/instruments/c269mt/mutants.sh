@@ -6,12 +6,12 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 F='FullyQualifiedName~MeatPriceDataTests|FullyQualifiedName~NutritionTests|FullyQualifiedName~BreakDetectionTests|FullyQualifiedName~HouseholdProductionTests|FullyQualifiedName~LaborPerOutputOfTests|FullyQualifiedName~SulfuricAcidSodaAshTests|FullyQualifiedName~SecondRecipeContentsTests|FullyQualifiedName~FullChainTests.畳んだ中間財'
 : > "$OUT"
 for M in none flag0 MD1 MD2 MD3 MD4 MD5; do
-  git -C "$T" checkout -q -- . || exit 2
+  git -C "$T" checkout -q HEAD -- . || exit 2
   python -I -X utf8 "$HERE/mutate.py" "$T" "$M" >> "$OUT" 2>&1 || { echo "$M 置き換えの失敗" >> "$OUT"; continue; }
   dotnet build "$T/PriceOfBread.Tests" -c Release --artifacts-path "$W/mutart" > "$W/mut_build_$M.log" 2>&1 || { echo "$M ビルドの失敗" >> "$OUT"; continue; }
   rm -rf "$W/mut_trx_$M"
   dotnet test "$T/PriceOfBread.Tests" -c Release --no-build --artifacts-path "$W/mutart" --filter "$F" --logger "trx;LogFileName=$M.trx" --results-directory "$W/mut_trx_$M" > "$W/mut_test_$M.log" 2>&1
   python -I -X utf8 "$HERE/trx_red.py" "$W/mut_trx_$M/$M.trx" "$M" >> "$OUT" 2>&1
 done
-git -C "$T" checkout -q -- .
+git -C "$T" checkout -q HEAD -- .
 echo "rc=0 mutants" > "$W/mutants.done"

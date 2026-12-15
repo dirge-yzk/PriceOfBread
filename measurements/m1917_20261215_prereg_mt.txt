@@ -114,3 +114,9 @@
 ━━ 10. 持ち物と重なり（㉞） ━━
 - 触るファイル：Catalog.cs（:74・:89・:136 付近の注・:352〜:356）・goods.json（2 欄）・FullChainTests.cs・SulfuricAcidSodaAshTests.cs・LaborPerOutputOfTests.cs・HouseholdProductionTests.cs・NutritionTests.cs・SecondRecipeContentsTests.cs（:41 の 1 行・持ち物の表の外）・MeatPriceDataTests.cs（新）・scripts/instruments/c269mt/・measurements/m1917_*。
 - 他の線（sb・pn・cv）の持ち物と重ならない（sb は EconomyStep.cs・World.cs・SelfPlay.cs・Coefficients.p07・Simulation.cs、pn は World.cs ほか、cv は Instruments/）。WriterRatchetTests は合流が解く。
+
+━━ 追記 1（19:10ごろ・腕の前・突然変異の 1 回目の後） ━━
+- TD3 の試験のバグ（区分：前提の取り違え）：〈食の 8 財の外は栄養 0〉と書いたが、目録の既定は −1（goods.json の nutrition −1）で、突然変異の無い木でも赤になった（none の行）。
+  〈食の 8 財の外は正でない〉へ直す。Assert の向き（8 財は全て 1.0・正の財は 8）は変えない。旧の盤面に番人を固定する形ではない（データの外の不変条件）。
+  突然変異の表は直した後の木で取り直す（measurements/m1917_20261215_mutants.txt）。
+- 台本 mutants.sh の戻しを〈git checkout HEAD -- .〉へ直した（旗 0 の変異が索引を書き換え、後の変異の戻しが旧の値へ戻る不具合・1 回目は途中で止めた）。
