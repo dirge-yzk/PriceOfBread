@@ -119,7 +119,7 @@ public class RecruitWageLaborPriceTests
             unit[i] = HandUnit(r, c, keep: false);
         }
         sim.StepDayClose(); w.FlushLog();   // 30日目の締め＝月の決算（請求→決済）
-        double pr = c.SoldierPayMult * w.FiscalFundingRatio.Value;
+        double pr = w.FiscalFundingRatio.Value;
         int n = 0; double lo = double.MaxValue, hi = 0;
         for (int i = 0; i < w.Regions.Count; i++)
         {
@@ -127,7 +127,7 @@ public class RecruitWageLaborPriceTests
             if (r.SoldierPopIndex < 0 || !(size[i] > 1) || !(unit[i] > 0)) continue;
             double got = r.Pops[r.SoldierPopIndex].EarnedPerMonth.Value / (size[i] * unit[i]);
             lo = System.Math.Min(lo, got); hi = System.Math.Max(hi, got); n++;
-            Assert.True(System.Math.Abs(got - pr) <= 1e-9 * pr, $"州 {r.Name}：兵 1 人の受け取り÷手の単価 {got:R} ≠ SoldierPayMult×支払い率 {pr:R}");
+            Assert.True(System.Math.Abs(got - pr) <= 1e-9 * pr, $"州 {r.Name}：兵 1 人の受け取り÷手の単価 {got:R} ≠ 支払い率 {pr:R}");
         }
         Assert.True(n >= 2, $"前提が崩れた：兵の居る州が {n}");
         Assert.True(hi / lo - 1 <= 1e-9, $"州ごとの受け取り÷手の単価がそろわない（{lo:R}〜{hi:R}）");

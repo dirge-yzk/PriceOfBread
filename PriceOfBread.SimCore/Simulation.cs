@@ -1656,10 +1656,10 @@ public sealed class Simulation
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
         World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
-        // ・給与（規定）＝州の兵数×徴募の母数の働き盛り1人あたりの賃金×SoldierPayMult（Military.RecruitWage＝市場で競り上がらない）。〔履歴 Simulation.cs#200〕
+        // ・給与（規定）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）＝手当（頭数割り）（Military.RecruitWage＝競り上がらない）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
-        var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数×SoldierPayMult・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
+        var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
         var soldierRegularPay = new double[World.Regions.Count];   // soldierRegularPay〔履歴 Simulation.cs#201〕
         double payFull = 0, regularFull = 0;
         for (int ri = 0; ri < World.Regions.Count; ri++)
@@ -1668,8 +1668,8 @@ public sealed class Simulation
             if (r.SoldierPopIndex < 0) continue;
             double size = r.Pops[r.SoldierPopIndex].Size;
             Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit);   // (1826) c246rw 単価＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）
-            soldierRegularPay[ri] = size * regularUnit * World.Coef.SoldierPayMult;
-            soldierBasePay[ri] = keepPay ? size * keepUnit * World.Coef.SoldierPayMult : soldierRegularPay[ri];
+            soldierRegularPay[ri] = size * regularUnit;
+            soldierBasePay[ri] = keepPay ? size * keepUnit : soldierRegularPay[ri];
             payFull += soldierBasePay[ri];
             regularFull += soldierRegularPay[ri];
         }
@@ -1682,7 +1682,7 @@ public sealed class Simulation
         foreach (var pr in World.Regions) pr.NationHasPort = navalYard;
         var navShare = new double[World.Regions.Count]; var navBudShare = new double[World.Regions.Count];
         // navQ〔履歴 Simulation.cs#203〕
-        double[]? navQ = EconomyStep.NavalPortSplit(World, World.Coef, navShare, navBudShare, out double navNeedNat, payFull);   // (1834) c248wp2 請求の payFull＝SoldierPayFull と同じ式・同じ順（この間に POP・作り手・市場・徴兵制・SoldierPayMult は書き換わらない）
+        double[]? navQ = EconomyStep.NavalPortSplit(World, World.Coef, navShare, navBudShare, out double navNeedNat, payFull);   // (1834) c248wp2 請求の payFull＝SoldierPayFull と同じ式・同じ順（この間に POP・作り手・市場・徴兵制は書き換わらない）
         World.Cost[CostLedger.NavalOrderScans] += 3L * World.Regions.Count;   // 計算量の台帳（診断）：NavalPortSplit の2周（取扱高の和・割合）＋下の予算の配りの州ループ1周
         int navIdx = -1;
         double spendableRevenue = World.SpendableRevenue();   // (1391) V-03：州のループの中は国庫と歳入を書かない＝州ごとに取り直さず 1 回（読むだけ）

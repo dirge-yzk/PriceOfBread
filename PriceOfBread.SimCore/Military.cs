@@ -70,7 +70,7 @@ public static class Military
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        double perSoldier = wage * c.SoldierPayMult + equip * w.CostPriceLevel;
+        double perSoldier = wage + equip * w.CostPriceLevel;
         econLimit = perSoldier > 1e-9 ? EnvelopeOf(w, c) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
         double seats = Math.Min(econLimit, manLimit);
         return seats > 0 ? seats : 0;
@@ -136,7 +136,7 @@ public static class Military
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, keep: keep) * c.SoldierPayMult;
+            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, keep: keep);
         }
         return pay;
     }

@@ -32,7 +32,7 @@ public class SoldierPayPassThroughTests
         {
             if (r.SoldierPopIndex < 0) continue;
             Military.RecruitWages(r, c, out double reg, out double kept);
-            pay += r.Pops[r.SoldierPopIndex].Size * (keep ? kept : reg) * c.SoldierPayMult;
+            pay += r.Pops[r.SoldierPopIndex].Size * (keep ? kept : reg);
         }
         return pay;
     }

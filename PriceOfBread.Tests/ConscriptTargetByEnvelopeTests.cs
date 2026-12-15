@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1658) c197rc 旗 ConscriptTargetByEnvelope：戦時の徴募の州の目標＝max(席, min(器, 割合×法の倍率×母数))（Military.WarSeat）。
-/// 器＝EnvelopeOf÷1 人の費用（賃金×SoldierPayMult＋装備×CostPriceLevel）を州の母数の比で按分した数。事前登録 measurements/m1658_20261206_prereg_rc.txt [7]。
+/// 器＝EnvelopeOf÷1 人の費用（賃金＋装備×CostPriceLevel）を州の母数の比で按分した数。事前登録 measurements/m1658_20261206_prereg_rc.txt [7]。
 /// 盤面は試験の中で置く（仏英・仏日の MultiNationSim に戦争を足し、先頭の国を皆兵・総動員に置く）。期待の器は試験が自分で組む（EstablishmentOf を呼ばない）。
 /// 突然変異の表＝事前登録 [10]（μ0 旗を読まない→T1・T3・T5／μ1 :159 だけ旧→T1・T5／μ2 :192 だけ旧→T3／μ3 器から借入の段を外す→T5／μ4 皆兵の倍率を落とす→T2／μ5 計器の装備の項を落とす→I1）。</summary>
 public class ConscriptTargetByEnvelopeTests
@@ -33,7 +33,7 @@ public class ConscriptTargetByEnvelopeTests
         return s;
     }
 
-    /// <summary>試験が自分で組む 1 人の費用（徴募の母数の賃金の和〔(1826) c246rw 人力の労働の売れた量×州の値段〕÷大きさの和×SoldierPayMult＋装備の参照の値段×CostPriceLevel）。</summary>
+    /// <summary>試験が自分で組む 1 人の費用（徴募の母数の賃金の和〔(1826) c246rw 人力の労働の売れた量×州の値段〕÷大きさの和＋装備の参照の値段×CostPriceLevel）。</summary>
     private static double PerSoldier(World w, Coefficients c)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
@@ -47,7 +47,7 @@ public class ConscriptTargetByEnvelopeTests
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        return (size > 1e-9 ? earn / size : 0) * c.SoldierPayMult + equip * w.CostPriceLevel;
+        return (size > 1e-9 ? earn / size : 0) + equip * w.CostPriceLevel;
     }
 
     /// <summary>州ごとの母数と器（envelope÷1 人の費用を母数の比で按分）。</summary>
@@ -135,7 +135,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T2_器が大きい国は今と同じ割合の目標に届く()
     {
         var b1 = War(NationConfig.France(), NationConfig.Britain(), -1);
-        b1.C.SoldierPayMult = 1e-4; b1.C.MilitaryUpkeepScale *= 1e-4;   // 1 人の費用を小さく＝器が割合の項を押さえない盤面
+        b1.C.MilitaryEnvelopeShare = new Share(b1.C.MilitaryEnvelopeShare.Value * 1e4); b1.C.MilitaryUpkeepScale *= 1e-4;   // 1 人の費用を小さく＝器が割合の項を押さえない盤面
         SetSoldiers(b1.W, _ => 0.01);
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
         double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
@@ -222,7 +222,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T5_器は戦時の借入の段を含む()
     {
         var b = War(NationConfig.Japan(), NationConfig.Britain(), -1);
-        b.C.SoldierPayMult *= 2; b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
+        b.C.MilitaryEnvelopeShare = new Share(b.C.MilitaryEnvelopeShare.Value * 0.5); b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
         b.W.Policy.MilitarySpendingTarget = 1.0;
         b.W.SetMilitarySpending(new Share(1.0), b.W.NavalSpendShare);
         Assert.True(Fiscal.BorrowGateOpen(b.W, b.C), "前提が崩れた：借入の門が閉じている");
