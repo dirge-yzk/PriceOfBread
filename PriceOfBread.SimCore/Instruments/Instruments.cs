@@ -2197,7 +2197,7 @@ public static partial class Instruments
         var ext329 = Extras329(w);   // ext329〔履歴 Instruments.cs#465〕
         foreach (var ex in ext329) cols.Add(ex.Value);
         cols.Add(w.SelfPower?.Name ?? "");   // (1206) displayName（Power.Name＝成立・付け替えの後の表示名）
-        NationRkCols(w, cols); NationBsCols(w, cols);   // (1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
+        NationRkCols(w, cols); NationBsCols(w, cols); cols.Add(NationSvCol(w));   // (1925) その後ろに shipSteamShare の 1 列・(1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
         sk.Nation ??= Open("nation", seed);
         if (!sk.NationHeader)
         {
@@ -2219,7 +2219,7 @@ public static partial class Instruments
                 + string.Join('\t', ext286.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext287.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext289.Select(e => e.Name)) + "\t"
-                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText);
+                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText + "\t" + NationSvHeaderText);
             sk.NationHeader = true;
         }
         sk.Nation.WriteLine(string.Join('\t', cols));
@@ -2492,7 +2492,7 @@ public static partial class Instruments
     }
 
     // ---- (1833) c248bs 守る海の振れ：nation_s の右端の 6 列（e_n の後ろ）。盤面（港の座標の凍結・取扱高・居場所の配列）から読み直す＝エンジンの関数を呼ばない・エンジンに欄を足さない ----
-    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";
+    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";   internal const string NationSvHeaderText = "shipSteamShare"; internal static string NationSvCol(World w) => F(w.ShipSteamShare.Value);   // (1925) c270sv 右端 1 列＝World.ShipSteamShare を読むだけ
 
     /// <summary>計器の書く時点（四半期の歩の後）は暦が 1 つ進み、港の凍結の欄は 3 か月目の清算（次の四半期の凍結）を写している＝凍結は座標の物理（Climate.PortFrozen）を
     /// 終わった四半期（(w.Quarter+2)%4）に掛けて読み直す。旧の式（凍った港は取扱高 0・港と植民地の半分ずつ・和が 0 なら港の数で等分）を同じ盤面に掛けた値を並べる
