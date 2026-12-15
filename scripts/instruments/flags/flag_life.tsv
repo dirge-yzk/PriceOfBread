@@ -59,7 +59,6 @@ AssimilationRevival	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06:116 ／ MultiNa
 LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			
 FaminePushMaxFracBoost	1	重み	-	-	-			
-SoldierPayMult	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
