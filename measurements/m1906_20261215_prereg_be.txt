@@ -36,3 +36,6 @@
 - 旗 0 を置いていた機構の試験の書き換え：CedeRuleInstrumentTests T1・T2・T5（旗 0 の前提を外し、割譲で国家の分が在地へ移る新しい道の手の算術へ：T1 は ruleAfter＝[0, r0+r1, r2, r3]・identDiffMaxIndex＝0.55・identBreakFlag＝1・T2 は受け手の鍵の持分が割譲の後 0・T5 は割譲した行が両方とも印 1）。旗の無い新しい道で成り立つ性質（保存・符号・境界）は残した。
 - 試験を作り直した：OpeningSolveTests T3（解く前の盤面を在庫と貸しを半分にして手で作る）・OpeningTransportTests T5・TE3（Unsolve で容量と帆船の在庫を半分にして手で作る）・T3 を新しく書いた（os の呼びは容量を動かさない）。
 - 突然変異（scripts/instruments/c266be/mut.py・結果は measurements/m1906_20261215_mut_be.txt）：M1 割譲の移し行を外す→CedeRuleToLocalTests・M2 頭数の配りを 1 にする→LaborRecipeHeadsShareTests・M3 助走の終わりの解きが容量を置かない→OpeningTransportTests・M4 主食の削りを読む→StapleTwoTierTests・M5 在庫の解きが在庫を置かない→OpeningSolveTests。全て赤を期待する。
+
+[追記 2]（結果：フルスイート）木 cb36a9782（SimCore はその後 0 行）：Category!=FullLength 3691（H1 36・H2 94〔1 件スキップ・基線と同じ〕・I1 345・I2 436・R 2780）＋Tests.Ui 343＝4034・FullLength 6・全て緑・--list-tests と一致（欠け 0）・savetest と leakhunt はその中。
+試験の数の差の実測は −12（4046→4034）＝予言 −11 より 1 多い：CedeRuleToLocalTests.T5 が Theory 2 行から Fact 1 本になった分（Fact の本数は変わらない扱いで数え落とした）。ident の宣言は --tests-delta -12。
