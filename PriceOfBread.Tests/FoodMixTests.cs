@@ -50,13 +50,13 @@ public class FoodMixTests
 
     static World? _w;
     /// <summary>頭を 1 回呼ぶ。pops＝(POP の番号, 手元の額 b, 稼ぎ, 自給率) を置く（他の POP は手元の額 0）。返り値＝州・作業欄・計算量の台帳・籠の財の数。</summary>
-    static (Region R, object Sc, long[] Cost, int N) Head((int I, double B, double Earned, double Sub)[] pops, double[]? px = null, bool canned = true)
+    static (Region R, object Sc, long[] Cost, int N) Head((int I, double B, double Earned, double Sub)[] pops, double[]? px = null, bool canned = true, double panic = 0)
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0;
+        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = panic;
         var r = w.Region; r.StateMonopolyMargins = null;
         px ??= Px;
-        for (int j = 0; j < Foods.Length; j++) { r.Markets[Foods[j]].Price = px[j]; r.Markets[Foods[j]].Stock = 1e9; }
+        for (int j = 0; j < Foods.Length; j++) { r.Markets[Foods[j]].Price = px[j]; r.Markets[Foods[j]].Stock = panic > 0 ? 0 : 1e9; r.Markets[Foods[j]].TargetStock = 100; }   // panic＞0＝在庫 0 で不足 1＝買い占めの倍 1＋panic
         foreach (var p in r.Pops) { p.RemainingBudget = 0; p.LastEarnedPerMonth = new MoneyPerMonth(0); }
         foreach (var (i, b, earned, sub) in pops) { r.Pops[i].RemainingBudget = b; r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(earned); r.Pops[i].SubsistenceShare = sub; }
         int ng = r.Markets.Length;
@@ -248,5 +248,21 @@ public class FoodMixTests
         Assert.Equal(8, n);
         Assert.Equal(expect, cost[CostLedger.FoodMixPopGoods]);
         Assert.True(expect > 0);
+    }
+
+    [Fact]
+    public void T17_買い占めは主食の格の財だけ_肉3財には掛けない()
+    {
+        var w0 = Head([]);
+        int i = Judged(w0.R)[0]; double m = MarketNeed(w0.R, i);
+        var (_, s0, _, n) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], panic: 0.0);
+        var (_, s1, _, _) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], panic: 0.5);
+        var q0 = Q(s0, i, n); var q1 = Q(s1, i, n);
+        for (int j = 0; j < Foods.Length; j++)
+        {
+            double expect = Meat[j] ? q0[j] : q0[j] * 1.5;   // 不足 1：1＋0.5×(1−0.75)×4＝1.5（主食の格だけ）
+            Assert.True(Math.Abs(q1[j] - expect) <= 1e-9 * Math.Max(1e-12, expect), $"財 {j}：{q1[j]:R}／期待 {expect:R}");
+        }
+        Assert.True(q0[5] > 0 && q0[0] > 0, "対照：肉とパンの欲しい量が正");
     }
 }
