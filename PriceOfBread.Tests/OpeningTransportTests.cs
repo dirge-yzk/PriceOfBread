@@ -91,7 +91,7 @@ public class OpeningTransportTests
         foreach (var r in w.Regions) { var m = r.Markets[Catalog.SailingShipId]; double d = 0.5 * m.Stock; m.Stock -= d; m.PrevStock -= d; }
     }
 
-    /// <summary>os（在庫と貸しの解き）は海運の容量に触らない＝容量は助走の終わりの口だけが置く。</summary>
+    /// <summary>os（在庫と貸しの解き）は海運の容量に触らない＝容量は助走の終わりの口だけが置く。(1911) 助走の後の容量は既に不動点にあるので、os の前に Unsolve で容量を半分へ置く（os が容量を解く旧の形なら半分でなく不動点へ戻って赤）。</summary>
     [Fact]
     public void T3_osの呼びは容量を動かさない()
     {
@@ -99,6 +99,7 @@ public class OpeningTransportTests
         int seen = 0;
         foreach (var n in sim.Nations)
         {
+            Unsolve(n.World);
             double before = n.World.ShipCapacity;
             n.SolveOpeningStockCredit();
             Assert.True(BitConverter.DoubleToInt64Bits(before) == BitConverter.DoubleToInt64Bits(n.World.ShipCapacity), $"{n.World.Region.Name}: os の呼びで容量が動いた");
