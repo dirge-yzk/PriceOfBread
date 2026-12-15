@@ -1191,7 +1191,9 @@ public class DiscoveryScoreTests
     [Fact]
     public void 制度の到達は見つけた国から取引で届き_自国へは書き戻さない()
     {
-        var sim = Board();
+        // (1917) c269mt ㊴ の直し〈軌道に依る前提＝接触の数〉：種 7 の 2 四半期目に英が売った国の数は軌道で動く（e1bea9d69 で 6・肉の値段のデータの木で 4）。
+        //   盤面の種を 2 へ取り直した（英が売った国 e1bea9d69 で 8・新しい木で 10）。Assert の文と閾値 5 は前のまま。前提の件数と〈届くのは売った国だけ〉を足した。
+        var sim = Board(2);
         int js = Discovery.JointStockRow, slot = Discovery.SpreadSlot(js);
         foreach (var n in sim.Nations) { n.World.Discovered[js] = false; System.Array.Clear(n.World.SpreadReach); }
         var uk = Nation(sim, "イギリス");
@@ -1201,6 +1203,12 @@ public class DiscoveryScoreTests
         Assert.Equal(1, sim.Nations.Count(n => n.World.Discovered[js]));   // 1四半期では誰も新たに見つけない（前提）
         Assert.Equal(0.0, uk.SpreadReach[slot]);   // 自国の種は書き戻さない
         int reached = sim.Nations.Count(n => n.World.SpreadReach[slot] > 0);
+        int ui = sim.Nations.FindIndex(n => ReferenceEquals(n.World, uk));
+        var pf = sim.Market.LastPairFlow;
+        Assert.True(pf is not null, "前提が崩れた：この四半期の国×国の取引額が無い");
+        int sold = Enumerable.Range(0, sim.Nations.Count).Count(b => b != ui && pf![ui][b] > 0);
+        Assert.True(sold > 5, $"前提が崩れた：英が売った国 {sold}（対照の件数・盤面が接触を作らない）");
+        Assert.True(reached <= sold, $"届いた国 {reached} が英の売った国 {sold} より多い（取引の無い国へ届いた）");
         Assert.True(reached > 5, $"英の株式会社が取引のある国へ届かない（届いた国 {reached}）");
     }
 
