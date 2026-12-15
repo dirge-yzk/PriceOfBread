@@ -1658,7 +1658,7 @@ public sealed class MultiNationSim
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1693) c205ud 統一の講和の併合（旗 UnificationPeaceAnnex）：講和（Diplomacy.CedeRegion）が置いた予約を四半期の末に溶かす。
+    /// <summary>(1693) c205ud 統一の講和の併合：講和（Diplomacy.CedeRegion）が置いた予約を四半期の末に溶かす。
     /// 国を消す道は DissolveNation の 1 本（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
     /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。</summary>
     private void AnnexPendingNations()

@@ -5,25 +5,20 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1693) c205ud 統一の講和の併合（旗 <see cref="Coefficients.UnificationPeaceAnnex"/>）の機構の番人。事前登録 measurements/m1693_20261207_prereg_ud.txt [8]。
+/// <summary>(1693) c205ud 統一の講和の併合（旗は消した・旧の道は突然変異で見る）の機構の番人。事前登録 measurements/m1693_20261207_prereg_ud.txt [8]。
 /// 割譲の段（戦勝点 ≧ TerritoryCessionScore）が負け手の最後の 1 州を求め、その負け手が勝ち手の今の統一の目的の標的なら、四半期の末に国ごと併合する。
 /// 盤面は試験の中で置く（独の 4 邦・仏・ジェノヴァ・統一の門だけ開ける）。期待値は盤面の置き方（誰が残るか・州の数・置いた額）から書き、
-/// 期待の側でエンジンの判定の関数を呼ばない（前提の確かめだけ UnificationTargets を読む）。旗は既定の値を読む（既定 0 の木では T1・T2・T4〜T9・T11 が赤）。
+/// 期待の側でエンジンの判定の関数を呼ばない（前提の確かめだけ UnificationTargets を読む）。
 /// 範囲は統一の目的の標的なら戦争の種類を問わない（どの講和でも）。投射圏・上陸・予算の判定と被征服の不満は割譲と同じ（T10・T11）。</summary>
 public class UnificationPeaceAnnexTests
 {
     static readonly string[] Names = ["プロイセン", "ハノーファー", "バイエルン", "ザクセン", "フランス", "ジェノヴァ"];
 
-    static MultiNationSim Board(double? flag)
+    static MultiNationSim Board()
     {
         var sim = new MultiNationSim(Array.ConvertAll(Names, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.Coef.UnificationNatioShare = new Share(0.0);   // 統一の門（ナショナリズムの取り分）だけ開ける
         foreach (var n in sim.Nations) n.World.Coef.UnificationNatioShare = new Share(0.0);
-        if (flag is { } f)
-        {
-            sim.Coef.UnificationPeaceAnnex = f;
-            foreach (var n in sim.Nations) n.World.Coef.UnificationPeaceAnnex = f;
-        }
         foreach (var n in sim.Nations) { var p = n.World.SelfPower!; p.Religion = "カトリック"; }
         foreach (var nm in new[] { "プロイセン", "ハノーファー", "バイエルン", "ザクセン" }) P(sim, nm).Culture = "ドイツ";
         P(sim, "フランス").Culture = "フランス"; P(sim, "ジェノヴァ").Culture = "イタリア";
@@ -50,16 +45,7 @@ public class UnificationPeaceAnnexTests
     [Fact]
     public void T1_他国の属国の標的に割譲の段で勝つと国ごと併合される()
     {
-        // 対照：旗 0 の同じ盤面では最後の 1 州のガードで残る
-        var old = Board(0);
-        Premise(old);
-        old.Diplomacy.SetDependency(P(old, "フランス"), P(old, "ザクセン"));
-        Peace(old, P(old, "プロイセン"), P(old, "ザクセン"), 1.3);
-        old.ReabsorbNations();
-        Assert.True(Alive(old, P(old, "ザクセン")));
-        Assert.Single(W(old, "ザクセン").Regions);
-
-        var sim = Board(null);
+        var sim = Board();
         Premise(sim);
         var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン"); var fr = P(sim, "フランス");
         sim.Diplomacy.SetDependency(fr, hv);
@@ -81,20 +67,23 @@ public class UnificationPeaceAnnexTests
     [Fact]
     public void T2_併合の後の統一のAIは同じ組へ宣戦しない()
     {
-        foreach (var flag in new double?[] { 0, null })
         {
-            var sim = Board(flag);
+            var ctl = Board();   // 対照：併合のない盤面では統一の AI は最弱の標的ザクセンへ宣戦する（勝ち目の門は開いている＝兵を置く・下の主盤面と同じ置き方）
+            Premise(ctl);
+            { var cp = P(ctl, "プロイセン"); foreach (var q in ctl.Diplomacy.Powers) q.IsPlayer = q != cp && q != P(ctl, "ザクセン"); cp.Military = 1000; }
+            ctl.Diplomacy.TryUnificationWars(ctl.Coef);
+            Assert.Contains(ctl.Diplomacy.Wars, w => w.A == P(ctl, "プロイセン") && w.B == P(ctl, "ザクセン"));
+            var sim = Board();
             Premise(sim);
             var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
             foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != pr && p != hv;   // 宣戦を決めるのはプロイセン（とザクセン）だけ・ザクセンも AI＝併合でプロイセンが操作国に替わらない（反証役の指摘）
-            sim.Coef.UnificationWarOutlook = 0;   // 勝ち目の門は外す（この試験の題は目的が片づいたかどうか・盤面の最弱の標的はザクセン）
+            pr.Military = 1000;   // 勝ち目の門は開ける（この試験の題は目的が片づいたかどうか・盤面の最弱の標的はザクセン）
             Peace(sim, pr, hv, 1.3);
             sim.ReabsorbNations();
             Assert.False(pr.IsPlayer, "前提：プロイセンは AI のまま（宣戦の判断が AI の標的の一覧を通る）");
             sim.Diplomacy.TryUnificationWars(sim.Coef);
             bool war = sim.Diplomacy.Wars.Any(w => (w.A == pr && w.B == hv) || (w.A == hv && w.B == pr));
-            if (flag == 0) Assert.True(war, "対照：旗 0 では残った最弱の標的へ同じ組でまた宣戦する（盤面が輪を作れることの確かめ）");
-            else Assert.False(war, "併合の後に同じ組の宣戦が起きた");
+            Assert.False(war, "併合の後に同じ組の宣戦が起きた");
         }
     }
 
@@ -104,7 +93,7 @@ public class UnificationPeaceAnnexTests
         // (i) 統一の候補が立たない勝ち手（フランス）・(ii) 候補はあるが標的でない負け手（プロイセン→ジェノヴァ）
         foreach (var (winnerName, loserName) in new[] { ("フランス", "ザクセン"), ("プロイセン", "ジェノヴァ") })
         {
-            var sim = Board(null);
+            var sim = Board();
             var win = P(sim, winnerName); var lose = P(sim, loserName);
             Assert.Single(W(sim, loserName).Regions);
             var rule = Formations.UnificationCandidate(sim.Diplomacy, win, win.Nation!, sim.Coef);
@@ -139,7 +128,7 @@ public class UnificationPeaceAnnexTests
     [Fact]
     public void T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ()
     {
-        var sim = Board(null);
+        var sim = Board();
         Premise(sim);
         var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン"); var hw = hv.Nation!;
         // 負け手に正の国庫と国内の国債（POP の保有と元本を同じ額）を置く
@@ -167,7 +156,7 @@ public class UnificationPeaceAnnexTests
     {
         for (int who = 0; who < 3; who++)   // 0＝どちらも AI・1＝勝ち手がプレイヤー・2＝負け手がプレイヤー
         {
-            var sim = Board(null);
+            var sim = Board();
             Premise(sim);
             var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
             foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = false;
@@ -185,34 +174,26 @@ public class UnificationPeaceAnnexTests
     public void T6_枝ごとの結果()
     {
         // (a) 他国の属国・1.5（圧勝でも属国化の枝に入れず境界改定へ）＝消える
-        var a = Board(null); Premise(a); var sxa = P(a, "ザクセン");
+        var a = Board(); Premise(a); var sxa = P(a, "ザクセン");
         a.Diplomacy.SetDependency(P(a, "フランス"), sxa);
         Peace(a, P(a, "プロイセン"), sxa, 1.5); a.ReabsorbNations();
         Assert.False(Alive(a, sxa), "(a) 他国の属国の標的が 1.5 で残った");
-        // (b) 1.1＝割譲の段の外＝旗 0 でも 1 でも残る
-        foreach (var flag in new double?[] { 0, null })
+        // (b) 1.1＝割譲の段の外＝残る
         {
-            var b = Board(flag); Premise(b);
+            var b = Board(); Premise(b);
             Peace(b, P(b, "プロイセン"), P(b, "ザクセン"), 1.1); b.ReabsorbNations();
             Assert.True(Alive(b, P(b, "ザクセン")), "(b) 割譲の段の外で消えた");
             Assert.Single(W(b, "ザクセン").Regions);
         }
         // (b′) 宗主なし・1.25（境界改定の枝）＝消える
-        var b2 = Board(null); Premise(b2); var sxb = P(b2, "ザクセン");
+        var b2 = Board(); Premise(b2); var sxb = P(b2, "ザクセン");
         Peace(b2, P(b2, "プロイセン"), sxb, 1.25); b2.ReabsorbNations();
         Assert.False(Alive(b2, sxb), "(b′) 宗主なしの標的が 1.25 で残った");
-        // (c) 宗主なし・同族・1.5（保護国の枝）＝旗 1 は併合を先に試して消える（1.25 で消えて 1.5 で残る逆向きの段差を作らない＝反証役の指摘）・旗 0 は今の保護国
-        foreach (var flag in new double?[] { 0, null })
+        // (c) 宗主なし・同族・1.5（保護国の枝）＝併合を先に試して消える（1.25 で消えて 1.5 で残る逆向きの段差を作らない＝反証役の指摘）
         {
-            var c = Board(flag); Premise(c); var prc = P(c, "プロイセン"); var sxc = P(c, "ザクセン");
+            var c = Board(); Premise(c); var prc = P(c, "プロイセン"); var sxc = P(c, "ザクセン");
             Peace(c, prc, sxc, 1.5); c.ReabsorbNations();
-            if (flag == 0)
-            {
-                Assert.True(Alive(c, sxc), "(c) 旗 0 の保護国の枝で消えた");
-                Assert.Single(W(c, "ザクセン").Regions);
-                Assert.Contains(sxc, c.Diplomacy.DependentsOf(prc));   // 対照：旗 0 は保護国（力の比で受け入れる盤面）
-            }
-            else Assert.False(Alive(c, sxc), "(c) 旗 1 の保護国の枝で統一の標的が残った");
+            Assert.False(Alive(c, sxc), "(c) 保護国の枝で統一の標的が残った");
         }
     }
 
@@ -222,7 +203,7 @@ public class UnificationPeaceAnnexTests
         // 割譲の投射圏（CessionMaxDistanceKm）を盤面で 1 km に縮める＝ザクセンの州は圏外（植民地格でない）。対照は T1（既定の圏で消える）。
         foreach (var score in new[] { 1.3, 1.5 })
         {
-            var sim = Board(null); Premise(sim);
+            var sim = Board(); Premise(sim);
             sim.Coef.CessionMaxDistanceKm = 1;
             foreach (var n in sim.Nations) n.World.Coef.CessionMaxDistanceKm = 1;
             var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
@@ -239,7 +220,7 @@ public class UnificationPeaceAnnexTests
     [Fact]
     public void T11_併合した州の住民に割譲と同じ被征服の不満が足される()
     {
-        var sim = Board(null); Premise(sim);
+        var sim = Board(); Premise(sim);
         sim.Coef.CededColonyMilitancy = 0.25;
         foreach (var n in sim.Nations) n.World.Coef.CededColonyMilitancy = 0.25;
         var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
@@ -257,7 +238,7 @@ public class UnificationPeaceAnnexTests
     [Fact]
     public void T7_予約はセーブの往復で保たれる()
     {
-        var sim = Board(null);
+        var sim = Board();
         Premise(sim);
         Peace(sim, P(sim, "プロイセン"), P(sim, "ザクセン"), 1.3);
         Assert.Single(sim.Diplomacy.PendingAnnexations);
@@ -272,13 +253,9 @@ public class UnificationPeaceAnnexTests
     }
 
     [Fact]
-    public void T8_既定は1()
-        => Assert.Equal(1.0, new Coefficients().UnificationPeaceAnnex);
-
-    [Fact]
     public void T9_同じ四半期の同じ負け手の予約は1つ()
     {
-        var sim = Board(null);
+        var sim = Board();
         Premise(sim);
         var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
         int prRegions = pr.Nation!.Regions.Count;
