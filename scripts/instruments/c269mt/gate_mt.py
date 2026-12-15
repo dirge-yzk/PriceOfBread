@@ -3,8 +3,9 @@
 #   合流は M に「keep_1916/base_ins と M の ins と 1」、S11 に「keep_1916/a11 と S11 の ins と 11」を渡す。
 # 門（事前登録 measurements/m1917_20261215_prereg_mt.txt と同じ字）
 #   GD2 向き：1900 年の英仏露清×{加工肉・干物}＝8 組で、値÷(小麦粉の値＋0.201) が基線の同じ種より上がった組が 7 以上の種が 8 以上。
-#   GD3 桁　：同じ比が 1.5 以上 4 以下の組が 6 以上の種が 8 以上。
-#   GD4 量　：1900 年の加工肉・干物・缶詰の世界の需要の量の和の 腕÷基線 が 1/3 以上 1 未満の種が 8 以上。
+#   GD4 向き：1900 年の加工肉・干物・缶詰の世界の需要の量の和の 腕÷基線 が 1 未満の種が 8 以上。
+#   （事前登録の追記 3〔腕の前・反証役の高〕：GD3〔比が 1.5〜4 の組が 6 以上〕と GD4 の下の端〔1/3 以上〕は記録へ下げた。
+#     作者 2026-11-16 の門の決まり〔止める線・史実の桁の線 10 倍・単体の機構の試験〕に合わないため。桁の線〔目標 2〜3 の 1/10〜10 倍＝0.2〜30〕も記録で出す）
 #   （GD1 の壊れない＝破綻・非有限・1e10 倍・計算量は合流の既存の読み手〔read_m1916.sh〕で読む。この台本は読まない）
 # 記録（門にしない）：1900 年の世界の人口の比・作り手の州の数の 1 割を超える減り・畜産と漁獲の開幕 5 年の値の 3 倍超・遠征の数・革と石鹸とチーズと肥料の値の比。
 import csv, os, sys
@@ -91,22 +92,24 @@ def main():
     bd, ad = sys.argv[1], sys.argv[2]
     s0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     ns = int(sys.argv[4]) if len(sys.argv) > 4 else 10
-    gd2 = gd3 = gd4 = 0
+    gd2 = gd3 = gd4 = gd3m = gd4lo = 0
     rec = []
     print('種\t組\t基線の比\t腕の比\t上がった\t1.5〜4')
     for s in range(s0, s0 + ns):
         tb, ta = nationgood(bd, s), nationgood(ad, s)
         rb, ra = ratios(tb), ratios(ta)
-        up = band = 0
+        up = band = mag = 0
         for k in rb:
             u = ra[k] == ra[k] and rb[k] == rb[k] and ra[k] > rb[k]
             b = ra[k] == ra[k] and 1.5 <= ra[k] <= 4.0
-            up += u; band += b
+            m = ra[k] == ra[k] and 0.2 <= ra[k] <= 30.0
+            up += u; band += b; mag += m
             print(f'{s}\t{k[0]}・{k[1]}\t{rb[k]:.4f}\t{ra[k]:.4f}\t{int(u)}\t{int(b)}')
         mb, ma = meat3(tb), meat3(ta)
         r4 = ma / mb if mb > 0 else float('nan')
-        ok4 = r4 == r4 and (1.0 / 3.0) <= r4 < 1.0
-        gd2 += up >= 7; gd3 += band >= 6; gd4 += ok4
+        ok4 = r4 == r4 and r4 < 1.0
+        lo4 = r4 == r4 and r4 >= 1.0 / 3.0
+        gd2 += up >= 7; gd3 += band >= 6; gd4 += ok4; gd3m += mag == 8; gd4lo += lo4
         pb, pa = worldpop(bd, s), worldpop(ad, s)
         ob, oa = opening_px(bd, s), opening_px(ad, s)
         px3 = [f'{k[0]}・{k[1]} {oa[k]/ob[k]:.2f}' for k in ob if k in oa and ob[k] > 0 and oa[k] / ob[k] > 3]
@@ -136,9 +139,11 @@ def main():
         pop_flag = '' if 0.8 <= r[5] <= 1.25 else ' ★外'
         print(f'{r[0]}\t{r[1]}/8\t{r[2]}/8\t{r[3]:.4f}\t{int(r[4])}\t{r[5]:.4f}{pop_flag}\t{len(r[6])} {";".join(r[6])}\t{len(r[8])}（q{r[7]}） {";".join(r[8][:6])}\t{" ".join(r[9])}\t{r[10]}→{r[11]}')
     print(f'GD2\t{gd2}/{ns}\t{"通る" if gd2 >= 8 else "落ちる"}')
-    print(f'GD3\t{gd3}/{ns}\t{"通る" if gd3 >= 8 else "落ちる"}')
     print(f'GD4\t{gd4}/{ns}\t{"通る" if gd4 >= 8 else "落ちる"}')
-    print(f'判定（GD2〜GD4）\t{"通る" if gd2 >= 8 and gd3 >= 8 and gd4 >= 8 else "落ちる"}')
+    print(f'[記録] GD3 比 1.5〜4 の組が 6 以上の種\t{gd3}/{ns}')
+    print(f'[記録] 桁の線 比 0.2〜30 に 8 組とも入る種\t{gd3m}/{ns}')
+    print(f'[記録] GD4 の下の端 肉 3 財の需要 腕÷基線 1/3 以上の種\t{gd4lo}/{ns}')
+    print(f'判定（GD2・GD4）\t{"通る" if gd2 >= 8 and gd4 >= 8 else "落ちる"}')
 
 if __name__ == '__main__':
     main()

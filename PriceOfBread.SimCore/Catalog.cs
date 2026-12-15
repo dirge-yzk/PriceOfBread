@@ -71,7 +71,7 @@ public static class Catalog
         new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02),
         new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.15)], WearRatePerMonth: 0.02),
         new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.3)], GrainChain: true, WearRatePerMonth: 0.06),
-        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.2)], NonTradeable: true, WearRatePerMonth: 0.15),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4 割前後〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
+        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.2)], NonTradeable: true, WearRatePerMonth: 0.15),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4〜4.5 割〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
         new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02),
         new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.2)], WearRatePerMonth: 0.02),
 

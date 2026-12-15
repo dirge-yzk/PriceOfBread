@@ -36,7 +36,7 @@ public class MeatPriceDataTests
         foreach (string name in new[] { "加工肉", "干物" })
         {
             double r = Ref(name) / bread;
-            Assert.True(r >= 2.0 && r <= 3.0, $"{name}÷パン＝{r:F4}（2〜3 の外・A095 ①）");
+            Assert.True(r >= 2.0 && r <= 3.0, $"{name}÷パン＝{r:F4}（2〜3 の外・A095 ①・干物の加工の労働 1.3 は下の端 2.0 に合わせた値＝賃金や塩の値が少し下がるだけで外へ出る）");
         }
     }
 
