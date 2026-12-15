@@ -111,3 +111,44 @@ public class FormationRevertTests
         Assert.Equal("ロシア", russia.BaseName);
     }
 }
+
+/// <summary>(1905) 計器 formhold_s の番人（Instruments の大域の状態を触る＝Instruments の束）。盤面を試験の中で置き、計器を直に呼ぶ（Check を通さない＝戻りの前の盤面を作れる）。
+/// 期待は盤面の州の字から書く：北ドイツ連邦の 7 州のうち、属国が無ければケルン・ドレスデン・ハノーファーが欠ける＝満たさない。</summary>
+[Collection("Instruments")]
+public class FormationHoldInstrumentTests
+{
+    private const ulong Seed = 23UL;
+
+    [Fact]
+    public void 新5_名乗った名の規則を満たさない国を計器が数える()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_formhold_" + System.Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        Instruments.SelectTables("formhold_s");
+        var names = new[] { "プロイセン", "ライン諸邦", "ザクセン", "ハノーファー" };
+        var sim = new MultiNationSim([.. WorldData.Nations().Where(n => names.Contains(n.Name))], Seed, _ => new NullAgent());
+        try
+        {
+            var d = sim.Diplomacy;
+            var prussia = d.Powers.First(p => p.BaseName == "プロイセン");
+            prussia.Culture = "";
+            Assert.True(d.RenameNation(prussia, "北ドイツ連邦"));
+            prussia.FormationTier = 1;   // 盤面：名乗った名のまま属国が無い
+            Instruments.FormationHold(d);
+            Instruments.Quarter(sim, Seed, 0);
+            foreach (var n in names.Skip(1)) d.SetDependency(prussia, d.Powers.First(p => p.BaseName == n));
+            Instruments.FormationHold(d);
+            Instruments.Quarter(sim, Seed, 1);
+        }
+        finally { Instruments.Close(sim); Instruments.SelectTables(null); Instruments.Configure(null, null); }
+        var u = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"formhold_s{Seed}.tsv"));
+        var h = u[0].Split('\t');
+        Assert.Equal(Instruments.FormHoldHeaderText.Split('\t'), h);
+        int iq = System.Array.IndexOf(h, "q"), inat = System.Array.IndexOf(h, "nation"), inm = System.Array.IndexOf(h, "name"), ifo = System.Array.IndexOf(h, "formedFlag"),
+            ihe = System.Array.IndexOf(h, "heldFlag"), ito = System.Array.IndexOf(h, "topRule"), ita = System.Array.IndexOf(h, "takenFlag");
+        var rows = u.Skip(1).Select(l => l.Split('\t')).Where(x => x[inat] == "プロイセン").ToList();
+        Assert.Equal(2, rows.Count);   // 対照：四半期ごと 1 行
+        Assert.Equal(new[] { "0", "北ドイツ連邦", "1", "0", "", "0" }, new[] { rows[0][iq], rows[0][inm], rows[0][ifo], rows[0][ihe], rows[0][ito], rows[0][ita] });
+        Assert.Equal(new[] { "1", "北ドイツ連邦", "1", "1", "北ドイツ連邦" }, new[] { rows[1][iq], rows[1][inm], rows[1][ifo], rows[1][ihe], rows[1][ito] });
+    }
+}
