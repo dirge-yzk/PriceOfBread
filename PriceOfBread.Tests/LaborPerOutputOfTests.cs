@@ -18,13 +18,13 @@ public class LaborPerOutputOfTests
         int named = 0;
         foreach (var g in Catalog.Goods)
         {
-            double labor = g.Name switch { "小麦粉" => 0.05, "パン" => 0.25, _ => 0.5 };
-            double farm = g.Name switch { "米" => 0.88, _ => 0.4 };
-            if (g.Name is "小麦粉" or "パン" or "米") named++;
+            double labor = g.Name switch { "小麦粉" => 0.05, "パン" => 0.25, "加工肉" => 2.0, "干物" => 1.3, _ => 0.5 };   // (1917) c269mt 加工の労働（加工肉 2.0・干物 1.3）
+            double farm = g.Name switch { "米" => 0.88, "加工肉" => 2.0, "干物" => 1.3, _ => 0.4 };   // (1917) c269mt 家内工業の行が読む農の口も同じ値
+            if (g.Name is "小麦粉" or "パン" or "米" or "加工肉" or "干物") named++;
             Assert.Equal(labor, Catalog.LaborPerOutputOf(g.Id));
             Assert.Equal(farm, Catalog.FarmLaborPerOutputOf(g.Id));
         }
-        Assert.Equal(3, named);
+        Assert.Equal(5, named);
     }
 
     [Fact]
@@ -34,10 +34,10 @@ public class LaborPerOutputOfTests
         [
             ("小麦粉", 0.803000),   // 0.06＋0.05×0.5＋0.02×0.8＋1.3×0.54
             ("パン", 1.004000),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×0.803
-            ("加工肉", 0.958846),   // 肉 0.6・小麦粉 0.2688・塩 0.05（紙の台本の値）
+            ("加工肉", 2.227246),   // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.514＋0.2688×0.803＋0.05×0.54（(1917) c269mt・紙の台本 c269mt/refprice_paper_mt.py）
             ("米", 0.780000),       // 0.34＋0.88×0.5
             ("麦", 0.540000),       // 対照（動かない）：0.34＋0.4×0.5
-            ("肉", 0.650000),       // 対照（動かない）
+            ("肉", 1.514000),       // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.54（(1917) c269mt 歩留まり 2.2）
         ];
         foreach (var (name, rp) in hand)
         {
