@@ -1,0 +1,9 @@
+(1924) c270tr 段 1 探り＋突然変異の記録  2026-12-15
+木 (i)：origin/main(53093ceba)＋c270tr(8bb8150dd)。木 (ii)：origin/c269mt(d612f4999)に origin/main を merge し、c270tr を cherry-pick(500240b29)。
+同じ 24 四半期の盤面（TransportInstrumentTests 運賃の払い手と受け手…）で、新しい列 freightLandInNationMonthShareWeightedGoldPerYear の国ごとの和 と 既存の列 LandInToOwnCarriers の和 を相対 1e-6 で突き合わせ。
+結果：(i) 緑・(ii) 緑（TransportInstrumentTests＋InstrumentColumnTests＋TrNatOldTargetTests 23 本とも合格）。合わない国 0。
+  旧の年の重みの 5% の比べが (ii) でプロイセン −5.75% 外れた件は、清算ごとの重みで 1e-6 の一致に解けた＝差の原因は〈月の中で比が動く分〉。
+突然変異（(i) の木・使い捨て・直後に git checkout で戻した）：
+  M-a 売り手側の戻る額の比を買い手の shipShare へ取り違え → 赤（イギリス 戻る/国の中 0.2964 に対し 月の重み 0.3796 ほか 1e-6 から外れた国）。
+  M-b 清算の区切りを消し年の溜めに戻す → 赤（イギリス 0.3796 対 0.3799・オーストリア 0.2492 対 0.2500・フランス 0.2991 対 0.3016 ほか）。
+  M-c は M-b と同じ形（区切りの消去）として統合。
