@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1820) c244sd 補助への依存の倍率を消した線の門（単体の機構の試験・盤面は試験の中で置く）。
 /// 事前登録 measurements/m1820_20261212_prereg_sd.txt。台帳 A075（作者 12-12「投資と同じ形にしても、そこまで影響がないのであれば、そちらと合流させてもよい。」）・
 /// 一掃の名簿 57・234・235。旧の規則＝補助か国営の赤字の肩代わりで支えられた月に依存を月 0.007 積み、能力を 1−0.4×依存 で削った。
-/// 新しい規則＝支えられても能力は削られない。補助の払い（民間の赤字×補助の率×払える率）は変えない。
+/// 新しい規則＝支えられても能力は削られない。補助の払いは (1918) c269sb で売上の上乗せ（補助の率×払える率×民間の取り分×上乗せ前の売上）へ替えた（台帳 A075 ②・G3 を書き換えた）。
 /// 突然変異（measurements/m1820_20261212_mut_sd.txt）：μ1 旧の倍率を局所の数えで戻す→G1・G2・μ2 補助の率×0.5→G3・μ3 国営の肩代わりの月だけ能力×0.9→G2。</summary>
 public class SubsidyDependenceRemovedTests
 {
@@ -42,10 +42,9 @@ public class SubsidyDependenceRemovedTests
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double ratio = pr.HeadsLastMonth > 0 && pr.Productivity > 0 ? pr.Capacity / (pr.HeadsLastMonth * pr.Productivity) : double.NaN;
             double stFrac = World.StateProfitShare(pr);
-            // 旧の式の写し（EconomyStep の補助の払い）：民間の赤字 privLoss＝付加価値×(1−国の取り分)・補助の率 subRate＝補助の率×払える率・払い＝−privLoss×subRate。
-            double va = pr.LastRevenue - pr.LastCost;   // 赤字の月は賃金 0＝LastCost は投入の費用だけ
-            double subRate = pr.SubsidyRate.Value * w.FiscalFundingRatio.Value;
-            double expected = va < 0 && subRate * (1.0 - stFrac) > 1e-12 ? -(va * (1.0 - stFrac)) * subRate : 0.0;
+            // (1918) c269sb 新しい規則の写し：ρe＝補助の率×払える率×民間の取り分・払い＝ρe×上乗せ前の売上。LastRevenue は上乗せを含む＝上乗せ前の売上は LastRevenue÷(1＋ρe)。
+            double rho = pr.SubsidyRate.Value * w.FiscalFundingRatio.Value * (1.0 - stFrac);
+            double expected = rho > 0 && pr.LastRevenue > 0 ? pr.LastRevenue / (1.0 + rho) * rho : 0.0;
             rows[m] = new MonthRow(ratio, r.StateSpent[(int)TreasuryCat.Subsidy], r.StateSpent[(int)TreasuryCat.StateFactory], pr.LastRevenue, pr.LastCost, expected, stFrac);
         }
         return rows;
@@ -94,9 +93,9 @@ public class SubsidyDependenceRemovedTests
         SameCapacity(ra, rb, "G2");
     }
 
-    // G3 は今の払いの形を固定する番人。台帳 A075 の決め②（払いを売上に足す形へ付け替える）の線では、旧の規則の番人として書き換える物（後戻りではない）。
+    // G3 は (1918) c269sb で書き換えた（台帳 A075 ②＝払いを売上に足す形へ）。旧＝民間の赤字×補助の率×r。守っていた性質（払いは選んだ工場の率から決まる・国庫の欄に同じ額）は残す。
     [Fact]
-    public void G3_補助の払いは民間の赤字に補助の率を掛けた額のまま()
+    public void G3_補助の払いは上乗せ前の売上に実効の率を掛けた額()
     {
         var (a, p) = Board(1822);
         a.World.Region.Producers[p].SubsidyRate = new Share(1.0);
@@ -104,7 +103,8 @@ public class SubsidyDependenceRemovedTests
         int paid = 0;
         for (int m = 0; m < MonthsRun; m++)
         {
-            Assert.Equal(ra[m].Expected, ra[m].SubsidySpent);   // 州の補助の払いは選んだ工場だけ（他の工場の率は 0）＝ビットで同じ
+            Assert.True(System.Math.Abs(ra[m].Expected - ra[m].SubsidySpent) <= 1e-12 * System.Math.Max(1e-300, System.Math.Abs(ra[m].Expected)) || ra[m].Expected == ra[m].SubsidySpent,
+                $"月 {m + 1}：補助の払い {ra[m].SubsidySpent:R}・写し {ra[m].Expected:R}");   // 州の補助の払いは選んだ工場だけ（他の工場の率は 0）
             if (ra[m].SubsidySpent > 0) paid++;
         }
         Assert.True(paid >= 12, $"対照：補助を払った月 {paid}（12 未満）");

@@ -7,8 +7,8 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// AI第1波（2026-08-16・docs/20260816_AI動詞被覆監査.md 第1波／実装記録=docs/20260816_AI第1波実装.md）のON経路。
-/// AI第1波の点火枝を検証する。旗 AiLawGateUnified・AiLawWriteCoverage は 2026-10-18 に焼き込み（AiMobilization は 2026-09-20 に削除）＝OFF側の対照は消えた。既存休眠 AiDevelopmentalSubsidy の点火枝も見る。
-/// （AiDevelopmentalSubsidy は休眠のまま）。AiMobilization は 2026-09-20 に係数ごと削除＝段の点火で総動員のAI分岐が常時 live（②は旗なしで同じ主張を見る）。
+/// AI第1波の点火枝を検証する。旗 AiLawGateUnified・AiLawWriteCoverage は 2026-10-18 に焼き込み（AiMobilization は 2026-09-20 に削除）＝OFF側の対照は消えた。既存休眠だった AiDevelopmentalSubsidy は (1918) c269sb で枝ごと消した。
+/// AiMobilization は 2026-09-20 に係数ごと削除＝段の点火で総動員のAI分岐が常時 live（②は旗なしで同じ主張を見る）。
 /// ここでは既定値の番人（＝いま live である値の宣言）と、live の経路の挙動を見る。
 /// </summary>
 public class AiFirstWaveTests
@@ -21,7 +21,7 @@ public class AiFirstWaveTests
         var c = new Coefficients();
         string ov = Coefficients.OverrideSummary();
         // AiMobilization（旧「保留＝休眠のまま」）は 2026-09-20 に係数ごと削除＝主張は作者裁定（段の点火）で覆った＝②が live の分岐を見る。
-        if (!ov.Contains("AiDevelopmentalSubsidy", StringComparison.Ordinal)) Assert.Equal(0.0, c.AiDevelopmentalSubsidy);   // 既存休眠（Coefficients.cs:1377）＝点火枝のみ下のテストで確認
+        Assert.Null(typeof(Coefficients).GetField("AiDevelopmentalSubsidy"));   // (1918) c269sb 発展の補助の枝と旗を消した（補助は売上の上乗せへ・軍需の枝だけが残る）
     }
 
     // ============ ① AiLawGateUnified＝幽霊戦線の根絶 ============
@@ -287,27 +287,6 @@ public class AiFirstWaveTests
             Assert.True(Government.GateInfo(w, PolicyAxis.ImmigrationRestriction, true, (int)law + 1).Ok, "前提が崩れた：締める1段が門で止まる");
         new UtilityAgent().DecideQuarter(w);
         Assert.Equal(expect, w.Policy.ImmigrationRestriction);
-    }
-
-    // ============ ④ AiDevelopmentalSubsidy＝既存休眠のON経路（点火A/Bは親が実施） ============
-
-    [Fact]
-    public void 開発補助ONの産業スタンスAIは平時に赤字の民生上流工場へ補助する()
-    {
-        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
-        var w = sim.Nations[0].World;   // フランス（開始時の財政逼迫0＝Last*義務が未計上でバッファ=1）
-        w.Coef.AiDevelopmentalSubsidy = 1.0;
-        w.Coef.SurvivalMilitaryWeight = 0;   // 生存軍拡の効用を切って産業スタンスを決定論化
-        foreach (var r in w.Regions) r.Industrialization = 0;   // 工業化余地を最大化＝uInd（産業スタンス）が確実に勝つ
-        Assert.True(UtilityAgent.FiscalStressOf(w) < 0.5, $"テスト前提が崩れた：開始時の財政逼迫が{UtilityAgent.FiscalStressOf(w):F2}（<0.5が前提）");
-        var rg = w.Regions[0];
-        var pr = rg.Producers.First(x =>
-            Catalog.Goods[x.GoodId].Tier is GoodTier.Intermediate or GoodTier.Producer
-            && Catalog.FactorySpec(x.GoodId).Category != "軍需" && !x.Bankrupt);
-        pr.SmoothedMargin = -0.5;            // 赤字（数期EMA採算）＝時限補助の対象
-        Assert.False(pr.Subsidized);
-        new UtilityAgent().DecideQuarter(w);
-        Assert.True(pr.Subsidized, $"開発補助が入らない（財={Catalog.Goods[pr.GoodId].Name} 逼迫={UtilityAgent.FiscalStressOf(w):F2}）");
     }
 
     // ============ ①' 支持不足の拒否は畳まない（2026-09-18・AI＝プレイヤー対称 P5） ============
