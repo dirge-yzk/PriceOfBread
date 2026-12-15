@@ -26,6 +26,9 @@
 
   <ItemGroup>
     <Compile Include="..\PriceOfBread.Runner\PlayFacts.cs" Link="RunnerLinked\PlayFacts.cs" />
+    <!-- (seed-split 2026-12-15) 束ねた報告＝まとめて回した報告の試験（SeedSplitTests）が Runner の報告の書き手と書き出しの形を呼ぶ -->
+    <Compile Include="..\PriceOfBread.Runner\BatchReport.cs" Link="RunnerLinked\BatchReport.cs" />
+    <Compile Include="..\PriceOfBread.Runner\MatchResultCodec.cs" Link="RunnerLinked\MatchResultCodec.cs" />
   </ItemGroup>
 
   <ItemGroup>

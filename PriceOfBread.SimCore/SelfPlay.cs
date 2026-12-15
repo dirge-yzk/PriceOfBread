@@ -1486,10 +1486,18 @@ public static class SelfPlayMatch
     private const double JumpPopGrowthMax = 0.10;
     private const int AnomalySampleCap = 64;
 
-    private sealed class BoundedList(int cap) : IReadOnlyList<string>
+    /// <summary>件数（<see cref="Count"/>）は全て数え、行は先頭の cap 行だけ持つ。⚠ Count と列挙の数が違う＝selfplay-seed の書き出し（Runner の MatchResultCodec）は両方を書き、<see cref="Restore"/> で戻す。</summary>
+    internal sealed class BoundedList(int cap) : IReadOnlyList<string>
     {
         private readonly List<string> _kept = [];
         private int _total;
+        internal static BoundedList Restore(IReadOnlyList<string> kept, int total)
+        {
+            var b = new BoundedList(kept.Count);
+            b._kept.AddRange(kept);
+            b._total = total;
+            return b;
+        }
         public void Add(string line) { _total++; if (_kept.Count < cap) _kept.Add(line); }
         public int Count => _total;
         public string this[int i] => _kept.Count == 0 ? "" : _kept[System.Math.Clamp(i, 0, _kept.Count - 1)];
