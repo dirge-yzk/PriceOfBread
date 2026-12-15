@@ -319,9 +319,13 @@ public class StapleBudgetBindTests
         Assert.True((bool)f2zs.GetType().GetMethod("TryGetValue")!.Invoke(f2zs, args)!, "計器の州の作業欄が無い");
         var seng = (double[])args[1]!.GetType().GetField("SEng")!.GetValue(args[1])!;
         double fromPops = 0; for (int i = 0; i < r.Pops.Count; i++) fromPops += seng[i];
-        var bp = F<double[]>(sc, "F2Bp"); var dem1 = F<double[]>(sc, "F2CoreDem1"); var order = F<Good[]>(sc, "F2Order");
+        var bp = F<double[]>(sc, "F2Bp"); var sold1 = F<double[]>(sc, "F2CoreSold1"); var order = F<Good[]>(sc, "F2Order");
+        // (1935) c273ff ㉜ の改め（旧：増え分＝LastDemand−F2CoreDem1＝1 回目の中核の需要を全て記していた）：食の財の 1 回目は家計の届かない分を記さない（2 回目に R_j の比で記す）。
+        //   この盤面（主食の在庫 0・作り手を外す＝1 回目に売れた量 0・配給率 0）の 1 回目に記すのは家計の外の需要（工場の投入・投資・軍需・反乱・トリクル・効率化）だけ＝増え分は LastDemand−その和。
+        string[] nonPop = ["InputNeed", "InvestDemand", "MilitaryDemand", "RebelDemand", "InputTrickle", "EffDemand"];
+        var np1 = nonPop.Select(nm => F<double[]>(sc, nm)).ToArray();
         double fromLast = 0, incr = 0;
-        foreach (var g in order.Where(x => x is not null).DistinctBy(x => x.Id)) { double d2 = r.Markets[g.Id].LastDemand - dem1[g.Id]; incr += d2; fromLast += bp[g.Id] * d2; }
+        foreach (var g in order.Where(x => x is not null).DistinctBy(x => x.Id)) { Assert.True(sold1[g.Id] == 0, $"盤面の前提が崩れた：{g.Name} の 1 回目に売れた量 {sold1[g.Id]:R}"); double d2 = r.Markets[g.Id].LastDemand - np1.Sum(a => g.Id < a.Length ? a[g.Id] : 0); incr += d2; fromLast += bp[g.Id] * d2; }
         _out.WriteLine($"A2：LastDemand の増え分（買い値付き）{fromLast:R}・POP の記した金額の和 {fromPops:R}・増え分の量の和 {incr:R}");
         Assert.True(incr > 0 && fromPops > 0, $"対照：増え分 {incr:R}・記した金額 {fromPops:R}");
         Assert.True(Math.Abs(fromLast - fromPops) <= 1e-12 * fromPops, $"LastDemand の 2 回目の増え分の金額 {fromLast:R}≠POP の記した金額の和 {fromPops:R}");
@@ -434,7 +438,10 @@ public class StapleBudgetBindTests
         Run(0.2, out _);
         var b2 = Run(0.05, out _);
         _out.WriteLine($"州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}・予算の和 {z.Z0Bud:G6}・金額÷予算 旧 {z.Z0Old / z.Z0Bud:G6}・新 {z.Z0New / z.Z0Bud:G6}・エンジン {z.Z0Eng / z.Z0Bud:G6}・旧で 1 超 {z.Z0Old1}・エンジンで 1 超 {z.Z0Eng1}・比の最大 旧 {z.Z0OldMax:G6}・エンジン {z.Z0EngMax:G6}");
-        Assert.True(z.Z0RegN == 1 && z.Z0PopN >= 3 && z.Z0Old1 >= 1, $"対照：州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}・旧で 1 超 {z.Z0Old1}");
+        // (1935) c273ff ㉜ の改め：対照〈(1785) の旧の形〔財ごとに B÷買い値で縛る〕が予算を超える行 1 以上〉は記録へ移した＝新しい規則は頭で 1 回目の欲しい量を手元の額で縛り（κ・最も安い籠に届かない層は最も安い財だけ）、
+        //   届かない残りの上限の金額も予算の内に収まる＝旧の形も予算を超えない（貯蓄 0.05・0.6 の盤面で 0 行・比の最大 0.87）。機構の Assert（エンジンの記した金額≦予算・計器の新の形と一致・持ち越しなし）は残す。
+        _out.WriteLine($"記録：旧の形で予算を超える行 {z.Z0Old1}");
+        Assert.True(z.Z0RegN == 1 && z.Z0PopN >= 3, $"対照：州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}");
         Assert.True(z.Z0Eng1 == 0, $"エンジンの記した金額が予算を超える行 {z.Z0Eng1}（比の最大 {z.Z0EngMax:R}）");
         _out.WriteLine($"空の棚で縛りが効いた行 {z.EbBindN}・金額 {z.EbBindMoney:G6}");
         Assert.True(z.EbBindN >= 1 && z.EbBindMoney > 0, $"計器 ebBind（追記 2）：行 {z.EbBindN}・金額 {z.EbBindMoney:R}");
