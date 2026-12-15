@@ -2724,7 +2724,7 @@ public static class EconomyStep
             if (r > Eps * sc.F2M[i] && buyerPrice > 0)
             {
                 double afford = p.RemainingBudget / buyerPrice;   // 払いは持つお金を超えない（今の残りの予算で縛る）
-                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j] * (1 - (1 - rh) * (1 - sc.F2Tau[i])), r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない・(1909) 届かない見込みの分は τ で縛る（係数 ρ̂＋(1−ρ̂)τ を 1−(1−ρ̂)(1−τ) と書く＝ρ̂＝1 か τ＝1 で 1 ちょうど＝上限とビットで同じ）
+                w = afford > 0 ? Math.Min(Math.Min(sc.F2Q[i] * sc.F2W[j] * (rh + (1 - rh) * sc.F2Tau[i]), r), afford) : 0;   // (1723) 今の残りの必要 r（F2R）を超えない・(1909) 届かない見込みの分は τ で縛る・(1913) 係数は ρ̂＋(1−ρ̂)τ と書く（1−(1−ρ̂)(1−τ) は τ か ρ̂ が 2^-53 の近くで 1−τ が丸まり係数が 0〜2 倍に化けて予算を超えた）＝ρ̂＝1 は 1＋0×τ・τ＝1 は ρ̂＋fl(1−ρ̂)＝1 ちょうど（fl(1−ρ̂) の丸めは 2^-54 以下）＝上限とビットで同じ
             }
             p.GoodDemand = w;
             sum += w;

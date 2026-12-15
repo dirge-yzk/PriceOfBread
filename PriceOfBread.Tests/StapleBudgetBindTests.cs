@@ -441,4 +441,73 @@ public class StapleBudgetBindTests
         Assert.True(Math.Abs(z.Z0Eng - z.Z0New) <= 1e-12 * z.Z0Bud, $"エンジンの和 {z.Z0Eng:R}≠計器の新の形の和 {z.Z0New:R}");
         for (int k = 0; k < 5; k++) Assert.True(a[k] == b2[k], $"財 {k}：1 度目 {a[k]:R}≠2 度目 {b2[k]:R}（前の月の積みの持ち越し）");
     }
+    /// <summary>(1913) c268sw 新 8（門・予算・小さい τ）：籠 2〜5 財の全てが在庫 0（ρ＝0）の盤面で、予算 B を上限の金額の和の 1e-18〜1e-6 倍に置く（τ＝B÷(F2Q×Q') が 1 の丸めの幅 2^-53 の前後）。
+    /// 予算のある POP の Σ_j 記した需要×買い値 は min(上限の金額の和, B) に相対 1e-12 で等しい（両側）。係数 ρ̂＋(1−ρ̂)τ を 1−(1−ρ̂)(1−τ) と書くと、τ が 2^-53 の近くで 1−τ が丸まり
+    /// 記した金額が B の 2 倍近くまで膨らむか 0 に潰れる＝赤（(1912) の世界の行 M 517・S11 564 の型）。期待は試験の中の式（上限の和と B）から書き、エンジンの関数を呼ばない。
+    /// 対照：τ が 1e-15 未満の POP の行 100 以上・そのうち旧の形の係数 1−(1−τ) が τ と相対 1e-9 より違う行 20 以上（試験の中で書く）。</summary>
+    [Fact]
+    public void N8_在庫0の籠で予算が小さい層の記した金額の和は予算に等しく丸めで膨らまない()
+    {
+        int rows = 0, tiny = 0, form = 0; double worst = 0;
+        var rnd = new Random(19131);
+        double[] scales = [1e-18, 3e-17, 7e-17, 1e-16, 1.5e-16, 3e-16, 1e-15, 1e-12, 1e-9, 1e-6];
+        foreach (var z in ZeroBoards(60, 19131))
+        {
+            int n = z.Bp.Length;
+            double capMoney = 0; for (int j = 0; j < n; j++) capMoney += z.Bp[j];
+            var B = z.R.Select((r, i) => r * capMoney / n * scales[(i + rnd.Next(scales.Length)) % scales.Length]).ToArray();
+            var bd = z with { B = B };
+            var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D, Cap, _, _, _) = Round(bd, false, sc);
+            var (_, tau, _, _) = NewForm(sc, bd);
+            for (int i = 0; i < bd.R.Length; i++)
+            {
+                if (!(bd.B[i] > 0)) continue;
+                double s = 0, sCap = 0;
+                for (int j = 0; j < n; j++) { s += D[j][i] * bd.Bp[j]; sCap += Cap[j][i] * bd.Bp[j]; }
+                rows++;
+                if (tau[i] < 1e-15) { tiny++; double k = 1 - (1 - tau[i]); if (Math.Abs(k - tau[i]) > 1e-9 * tau[i]) form++; }
+                double want = Math.Min(sCap, bd.B[i]);
+                worst = Math.Max(worst, s / bd.B[i]);
+                Assert.True(Math.Abs(s - want) <= 1e-12 * want, $"POP {i}：記した金額の和 {s:R}≠min(上限の和 {sCap:R}, 予算 {bd.B[i]:R})（比 {s / bd.B[i]:R}・τ' {tau[i]:R}）");
+            }
+        }
+        _out.WriteLine($"POP の行 {rows}・τ＜1e-15 の行 {tiny}・旧の形の係数が τ と違う行 {form}・比の最大 {worst:R}");
+        Assert.True(tiny >= 100 && form >= 20, $"対照：τ＜1e-15 の行 {tiny}・旧の形の係数が違う行 {form}");
+    }
+
+    /// <summary>(1913) c268sw 新 9（門・予算・小さい ρ̂）：最初の財の在庫を上限の和の 1e-18〜1e-15 倍（届く見込みの割合 ρ̂ が 2^-53 の前後）・後の財を在庫 0 に置き、
+    /// 予算を上限の金額の和の 1e-18〜1e-15 倍にする（τ＝0 か小さい）。財の順に在庫で配って払う（月の道の写し）。予算のある POP の Σ_j 記した需要×買い値 ≦ B×(1＋1e-12)。
+    /// 1−(1−ρ̂)(1−τ) の形は ρ̂ と τ の小さい側で 1−ρ̂ が丸まり、配り率 0〜1 の財が最後でない州×月で予算を超える（(1912) の swPartEngOver1N M 2・S11 1 の型）＝赤。
+    /// 対照：0＜ρ̂＜1e-15 の財×盤面 40 以上（試験の中の ρ'）。</summary>
+    [Fact]
+    public void N9_極小の在庫の財の後でも予算が小さい層の記した金額の和は予算を超えない()
+    {
+        int rows = 0, part = 0; double worst = 0;
+        var rnd = new Random(19132);
+        double[] sScale = [1e-18, 4e-17, 8e-17, 1.2e-16, 5e-16], bScale = [1e-18, 5e-17, 1e-16, 2e-16, 1e-15];
+        foreach (var z in ZeroBoards(60, 19132))
+        {
+            int n = z.Bp.Length;
+            double sr = z.R.Sum(), capMoney = 0; for (int j = 0; j < n; j++) capMoney += z.Bp[j];
+            var S = new double[n]; S[0] = sr / n * sScale[rnd.Next(sScale.Length)];
+            var B = z.R.Select(r => r * capMoney / n * bScale[rnd.Next(bScale.Length)]).ToArray();
+            var bd = z with { S = S, B = B };
+            var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D, _, _, _, _) = Round(bd, true, sc);
+            var (rho, _, _, _) = NewForm(sc, bd);
+            if (rho[0] > 0 && rho[0] < 1e-15) part++;
+            for (int i = 0; i < bd.R.Length; i++)
+            {
+                if (!(bd.B[i] > 0)) continue;
+                double s = 0;
+                for (int j = 0; j < n; j++) s += D[j][i] * bd.Bp[j];
+                rows++;
+                worst = Math.Max(worst, s / bd.B[i]);
+                Assert.True(s <= bd.B[i] * (1 + 1e-12), $"POP {i}：記した金額の和 {s:R}＞予算 {bd.B[i]:R}（比 {s / bd.B[i]:R}・ρ' {rho[0]:R}）");
+            }
+        }
+        _out.WriteLine($"POP の行 {rows}・0＜ρ'＜1e-15 の盤面 {part}・比の最大 {worst:R}");
+        Assert.True(part >= 40, $"対照：0＜ρ'＜1e-15 の盤面 {part}");
+    }
 }
