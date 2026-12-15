@@ -1125,7 +1125,7 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.FishId, 0.55), new Input(Catalog.IronId, 0.3), new Input(Catalog.TinOreId, 0.05), new Input(Catalog.SaltId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
         // 下位インフラ＝水道局（#4 施設化）：建設会社(資本家所有)が労働力+技師+資材(セメント/鋼)で衛生インフラ(上下水道)を敷設＝流通不可の役務。国家が行政費で調達。
         producers.Add(new Producer { GoodId = Catalog.InfrastructureId, RecipeName = "水道局", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CementId, 0.4), new Input(Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });
+            Inputs = [new Input(Catalog.CementId, 0.4), new Input(Bp3Sandbox.SewerIron ? Catalog.IronId : Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });
         // === 植民地素材の国内代替（並存レシピ）＝封鎖/戦争で植民地材が高騰すると自動で勝つ＝輸入代替が創発（特別分岐なし）=== 平時は植民地材が安く既定レシピ（サトウキビ/パーム油）が勝つよう、国内材は係数をやや厚く＝普段は休眠・危機に起動。〔履歴 Simulation.cs#115〕
         producers.Add(new Producer { GoodId = Catalog.SugarId, RecipeName = "甜菜糖", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.VegetableId, 2.2), new Input(Catalog.LimestoneId, 0.3222), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SugarId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SugarId))] });
@@ -1957,7 +1957,7 @@ public sealed class Simulation
         if (!World.WarmupFrozen)
             DemographicStep();           // 人口動態：出生（医療/都市化）−死亡（労働時間）＝動的人口・戦死からの回復も兼ねる（人口転換）。飢えの超過死亡（平常の死亡率の上乗せ）と州の食料充足の平滑も内包
         ProbeCheck("月次人口");
-        BackstopNegativeSavings();   // 損失吸収の脆さの会計：貯蓄が負になった pop は不足を信用で埋める（有限責任・保存則厳守）
+        BackstopNegativeSavings(); if (Instruments.On) Instruments.Bp3MonthEnd(World);   // 砂場の計器・損失吸収の脆さの会計：貯蓄が負になった pop は不足を信用で埋める（有限責任・保存則厳守）
         ProbeCheck("月次バックストップ");
         CheckInvariants();
         if (Instruments.On) Instruments.MonthClose(World);   // 計器（読むだけ）：月の収支と階級の所得・支出
@@ -2416,7 +2416,7 @@ public sealed class Simulation
                 {
                     double need = -p.Savings.Value;
                     // 受け手は重み1（頭数0の POP でも受ける＝旧と同じ）。〔履歴 Simulation.cs#337〕
-                    if (Instruments.On) Instruments.InvfinBackstop(World, p);   // (1472) invfin_s
+                    if (Instruments.On) { Instruments.InvfinBackstop(World, p); Instruments.Bp3Backstop(World, r, p, need); }   // (1472) invfin_s・砂場の計器
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録
