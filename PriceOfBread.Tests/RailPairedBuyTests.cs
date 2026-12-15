@@ -111,6 +111,23 @@ public class RailPairedBuyTests
         Assert.True(r1 > 0 && Math.Abs(r1 - l1) <= 1e-12 * r1, $"在庫の減り：線路の財 {r1:R}・機関車 {l1:R}");
     }
 
+    /// <summary>(1915) 器の旗 RailLayTerrain の焼き込み：A の買う量は A の州の地形の線路の費用に比例する（費用だけを 2 倍にした盤面の買う量は 2 倍）。</summary>
+    [Fact]
+    public void G7_買う量は州の地形の線路の費用に比例する()
+    {
+        double Want(double mult)
+        {
+            var bd = Board(false); var c = bd.C; var a = bd.A;
+            c.TerrainRailCost[(int)a.Terrain] *= mult;
+            Put(a, c.RailGoodId, 1e7, 1.0); Put(a, c.LocoGoodId, 1e7, 1.0);
+            Transport.Step(bd.W, c);
+            return 1e7 - a.Markets[c.RailGoodId].Stock;
+        }
+        double w1 = Want(1.0), w2 = Want(2.0);
+        Assert.True(w1 > 0, $"買う量が 0（{w1:R}）");
+        Assert.True(Math.Abs(w2 / w1 - 2.0) <= 1e-6, $"費用 2 倍の買う量の比 {w2 / w1:R}（期待 2）");
+    }
+
     [Fact]
     public void G3_機関車の在庫だけでは線路を足さず_在庫は減らない()
     {
