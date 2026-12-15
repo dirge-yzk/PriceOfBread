@@ -34,6 +34,11 @@ public partial class MainWindow
             gvm.SelectProdGood(Catalog.SteelId);
             await Task.Delay(1000);
             Capture(dir, $"{no():D2}_S6_生産_財を選んだ.png");
+            foreach (var sec in gameView.GetVisualDescendants().OfType<Section>().Where(x => x.Key is "goods" or "detail" or "regions"))
+            {
+                var tb = sec.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Classes.Contains("section"));
+                BootLog.Write($"uishot: 題の確かめ[{sec.Key}] 見える={sec.IsEffectivelyVisible} 欄={sec.Bounds} 題=「{tb?.Text}」 inlines={tb?.Inlines?.Count}「{string.Concat(tb?.Inlines?.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text) ?? [])}」 題の枠={tb?.Bounds} 題が見える={tb?.IsEffectivelyVisible}");
+            }
             LogOuterFlow(gameView, "生産・財を選んだ");
             gvm.SelectProdGood(Catalog.SteelId);   // 同じ財をもう一度＝選び直しで外す
             await Task.Delay(300);

@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using PriceOfBread.App.Layout;
 using PriceOfBread.App.ViewModels;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -532,8 +533,6 @@ public partial class MainWindow : Window
             Capture(dir, $"{k++:D2}_生産タブ_主食を選択.png");
             // ⚠ツールチップは別ウィンドウのポップアップ＝この RenderTargetBitmap には写らない（緊張モーダルと同じ）。
             //   「誰が買ったか」（階級別シェア）は**中身をログへ落として**無人で追う。
-            if (gvm.ProdFlowUses.Rows.Count > 0)
-                BootLog.Write($"uishot: 用途の先頭={string.Join(" ", gvm.ProdFlowUses.Rows[0].Cells.Select(c => c.Text))}");
             // 盤の右下（2026-08-10 項目1）＝国有化の欄は**キャンバスの中**に移した＝初期位置（左上）では写らず、
             // 右下まで送ると現れる。この欄が「スクロールに追従しない」ことの無人での証拠になる。
             var ps = this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll");
@@ -544,16 +543,21 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 盤 {ps.Extent.Width}×{ps.Extent.Height} 視野 {ps.Viewport.Width}×{ps.Viewport.Height} 送り {ps.Offset}");
                 Capture(dir, $"{k++:D2}_生産タブ_盤の右下.png");
             }
-            // 選んだ財の欄（作者の指示 2026-12-15＝財の流れの形を廃し、その情報欄を寄せた）：材料と用途の幅と高さ・稼働率の内訳を、
-            //   材料の多い財・用途の多い財・素材・国民が買う財・技術不足の財で踏む。
-            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "用途が多い"), ("麦", "素材"), ("パン", "国民が買う"), ("機関車", "技術不足") })
+            // 選択財の欄（作者の指示 2026-12-15）：レシピごとの推移・販売価格の推移・稼働率と一番の足かせを、
+            //   レシピが 2 本の財・鉱山・農場・国民が買う財・技術不足の財で踏む。欄の中で流れない＝グラフの高さが残っているかをログへ。
+            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "鉱山"), ("麦", "農場"), ("パン", "国民が買う"), ("機関車", "技術不足") })
             {
                 int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
-                if (gid < 0) { BootLog.Write($"uishot: 選んだ財 {gname} が目録に無い"); continue; }
+                if (gid < 0) { BootLog.Write($"uishot: 選択財 {gname} が目録に無い"); continue; }
                 gvm.SelectProdGoodIfNew(gid);
                 await Task.Delay(800);
-                BootLog.Write($"uishot: 選んだ財[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 用途{gvm.ProdFlowUses.Rows.Count}行 稼働率の内訳 {string.Join(" ／ ", gvm.ProdUtilRows.Select(r => $"{r.Label} {r.Value} {r.Note}"))}");
-                Capture(dir, $"{k++:D2}_生産_選んだ財_{tag}.png");
+                var charts = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.LineChart>().Where(c => c.IsEffectivelyVisible && c.FindAncestorOfType<PriceOfBread.App.Controls.Section>() is { Key: "detail" }).Select(c => $"{c.Bounds.Height:F0}");
+                var sec = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().FirstOrDefault(c => c.Key == "detail");
+                BootLog.Write($"uishot: 選択財[{gname}] 選び={gvm.ProdSelectedGood} 稼働率 {gvm.ProdUtilText} {gvm.ProdUtilLimit} 定員 {gvm.ProdSeats.Seats:F1}/{gvm.ProdSeats.Workers:F1} 販売価格 {gvm.ProdSalePriceNow} 世界 {gvm.ProdFlowWorldPriceNow} 欄の高さ {sec?.Bounds.Height:F0} グラフの高さ [{string.Join(",", charts)}]"
+                    + $" レシピ {string.Join(" ／ ", gvm.ProdRecipes.Select(r => $"{r.Title} {r.CostNow}{(r.Cheapest ? " 最安" : "")}{(r.Open ? "" : " 未解禁")} 点{r.Cost.Count}"))}");
+                string Pts(IReadOnlyList<double> l) => string.Join(" ", l.Skip(Math.Max(0, l.Count - 12)).Select(v => v.ToString("0.##")));
+                BootLog.Write($"uishot: 選択財[{gname}] 推移の終わり12点 販売 [{Pts(gvm.ProdSalePrice)}] 世界 [{Pts(gvm.ProdFlowPriceWorld)}] レシピ1 [{(gvm.ProdRecipes.Count > 0 ? Pts(gvm.ProdRecipes[0].Cost) : "")}]");
+                Capture(dir, $"{k++:D2}_生産_選択財_{tag}.png");
             }
             // 問題の一覧から財の表へ飛ぶ＝財の表（州別の工場の下）に目印が着くか
             {

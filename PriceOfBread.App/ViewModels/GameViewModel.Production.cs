@@ -525,7 +525,7 @@ public partial class GameViewModel
         //     価格もシェアも実在する（数字を出す）。この unavail は**世界で誰も作れない**＝数字そのものが無い。
         var unavail = ProductionDiag.UnavailableGoods(_sim, _player.Coef);
         var all = ProductionTables.AllLines(_sim, _player, st, unavail);
-        _sAllLines = all;   // 選んだ財の欄の材料と用途の表が同じ 1 周から引く
+        _sAllLines = all;   // 選択財の欄の工場数が同じ 1 周から引く
 
         // ノード（ボタン＝品名＋世界価格との差。縦線の中は合計の棟数と稼働率。地色は tier で最初から明るく、選択で連鎖を強調）
         var blockedOf = new bool[n]; var inactiveOf = new bool[n];   // 選択だけの塗り直し（ApplyProdSelection）へ持ち越す集計の産物
@@ -657,7 +657,6 @@ public partial class GameViewModel
         // ★まだ存在しない財（作者裁定2026-08-10）＝世界のどこにも無く、どの国も作れない。数字を作らず全て「—」で出す
         //   （参照価格そのものは撤去できない＝建設費の換算・材料価格の物差し・交易判定が構造定数として読むため。表示だけを揃える）。
         bool unavail = _sUnavail is { } ua && gi < ua.Length && ua[gi];
-        double world = gi < _sim.Market.Price.Count ? _sim.Market.Price[gi] : 0;
         double ex = _player.ExchangeRate;   // エンジンの輸出入判定は金建て（局所価格×為替）＝表示も揃える
         var cap0 = _player.Regions[0];
         // 稼働率とその内訳（作者フィードバック2026-08-10 項目5）：設備欄を全廃したので、この分解は
@@ -839,22 +838,11 @@ public partial class GameViewModel
         // ★補助金は国営持分に効かない（作者裁定2026-08-10「国営工場は補助金の対象外」）＝可否と理由はエンジンの
         //   World.CanSubsidize から取る（UIに第二の式を置かない）。品目のボタンは全 active 州へ一括で効くので、
         //   **どこか1州でも民営持分が残っていれば押せる**（1棟だけ国営でボタンが死ぬ崖を作らない）。
-        bool subOk = false; double subPriv = 0; string? subTip = "産地なし";
-        for (int ri = 0; ri < _player.Regions.Count; ri++)
-        {
-            var (ok, priv, reason) = _player.CanSubsidize(ri, gi);
-            if (ok) { subOk = true; subPriv = Math.Max(subPriv, priv); }
-            else if (reason == "国営100%") subTip = reason;
-        }
-        if (subOk) subTip = subPriv < 1.0 ? $"民営持分 {Fmt.Share(subPriv)}" : null;
+        bool subOk = false;
+        for (int ri = 0; ri < _player.Regions.Count && !subOk; ri++) subOk = _player.CanSubsidize(ri, gi).Ok;
 
-        var trade = BuildTradeInfo(gi, unavail);
         var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], r => SetItemSubsidyRate(gi, r))
         {
-            ProdShareLine = trade.ProdShare,
-            ExportShareLine = trade.ExportShare,
-            TopProducerLine = trade.TopProducer,
-            TopExporterLine = trade.TopExporter,
             Title = d.Name,
             Tier = TierLabel(gi),   // 見出しだけ素材の産地区分を出す（作者要望2026-09-07 (4)）
             LegalMonopoly = legalMonopoly,
@@ -867,18 +855,7 @@ public partial class GameViewModel
             ImpText = unavail ? "—" : Fmt.Qty(imp[gi]),
             SpoilText = double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate),
             CanSubsidize = subOk,
-            SubsidyTip = subTip,
         };
-        // 以下は生成後に器へ積む（PriceStack / CostRows は据え置き同期のため get-only）。
-        //
-        // ★設備の節（稼働率・従業員・技術による産出上限・産地）は**全廃**（作者フィードバック2026-08-10 項目5）＝州別の表と重複していた。
-        //   稼働率の内訳だけは州別テーブルの「生産」列のツールチップへ移設（上の utilTip）＝式の担保（ProductionDiagTests）はそのまま。
-        // 右段＝価格の積み上げ（項目8）＝エンジンの実式から。合計は表示している価格と厳密に一致する（ProductionDiagTests が固定）。parts は独占バッジと同じ1個体（上で算出済み）。
-        BuildPriceRows(parts, world, detail.PriceStack, unavail);
-        detail.PriceTotalText = unavail ? "" : $"£{parts.BuyerPrice:F2}";   // ★出せないときは空（作者指示2026-08-11＝「—」は情報量がない）
-        detail.PriceTotalTip = unavail ? null : $"市場価格 £{parts.MarketPrice:F2}";   // 段1（基本価格×物価水準×需要と供給）の小計＝データのツールチップ
-        // 左段＝生産にかかるコストの羅列（エンジンの限界費用 mc の内訳）。合計は mc と一致する（番人テスト）。
-        BuildCostRows(ProductionDiag.ExplainCostByRecipe(_player, cap0, gi), detail);
         foreach (var r in rows) detail.Regions.Add(r);
         return detail;
     }
@@ -894,175 +871,6 @@ public partial class GameViewModel
 
     /// <summary>縦線の 2 段目＝稼働率（「稼働45%」）。棟が無い財は「稼働—」。</summary>
     public static string RunningText(int totalBuildings, double util) => totalBuildings > 0 ? $"稼働{Fmt.Share(util)}" : "稼働—";
-
-    /// <summary>レシピ名＝材料の財名を「＋」でつないだもの（数は書かない・労働は除く・同じ財は 1 回）。材料が無ければ空。</summary>
-    public static string RecipeTitle(ProductionDiag.CostItem[] items)
-    {
-        var names = new List<string>(items.Length);
-        foreach (var it in items)
-        {
-            if (it.IsLabor) continue;
-            string nm = Catalog.Goods[it.GoodId].Name;
-            if (!names.Contains(nm)) names.Add(nm);
-        }
-        return string.Join("＋", names);
-    }
-
-    // 価格の分解（#128・2026-07-25／★2026-08-10に「積み上げて最後に大きく合計」へ改装＝作者仕様 項目8）。
-    //
-    // ★式は**エンジンから導出**する（UI に第二の式を置かない）＝ProductionDiag.ExplainPrice が
-    //   MarketFlow.StepDay と EconomyStep の買い手価格を1箇所で再評価し、ここはその戻り値を文字に直すだけ。
-    //   番人テスト（ProductionDiagTests）が「積み上げ＝実際の価格」を恒等式として固定している。
-    //
-    //   段1（市場価格＝首都価格）  基本価格 × 物価水準 × 需要と供給 ＝ 市場価格
-    //   段2（買い手価格）          市場価格 × (1＋専売＋流通コスト＋独占の影響) × (1−社会保障) ＝ 価格
-    //   ＝エンジンの語彙（DistributionMargin／MonopolyRent／Insurance）に対する画面の呼び名（作者指定2026-08-10）。
-    //
-    // ⚠関税・穀物法・寡占・在庫は**行にしない**＝局所価格に乗る項ではなく「需要と供給」を動かす駆動値
-    //   （関税は輸入の敷居＝InternationalMarket、寡占とSoftBandは価格という状態変数に積分済み）。
-    //   行に足すと二重計上になるので、「需要と供給」行のツールチップで読ませる。
-    // ★行は**常に出す**（作者原則2026-08-10）＝値が0でも「0%」で埋める。旧は専売・関税・独占が
-    //   出たり消えたりし、下の州別リストが毎日上下していた（着工ボタンが逃げる原因B と同じ病）。
-    // ★2026-08-10の再構成：段1（乗法）と段2（楔）を**1本の積み上げ**に畳んだ＝作者指定の7項目＋合計「価格」。
-    //   中間小計だった「市場価格」の行は廃止（段1の積＝合計行のツールチップで読む）。
-    /// ★<paramref name="unavailable"/>＝まだ存在しない財（作者裁定2026-08-10）。行は**消さず**（消すとレイアウトが動く）、
-    ///   値を全て「—」にする。基本価格を伏せる以上、そこから積み上がる段も合計も数として出さない。
-    ///   ⚠<see cref="Catalog.RefPrices"/> 自体は撤去しない（建設費の換算・材料価格の物差し・交易判定が構造定数として読む）。
-    private static void BuildPriceRows(ProductionDiag.PriceParts p, double world, ICollection<ProdPriceRow> stack, bool unavailable)
-    {
-        // ★まだ存在しない財は**行を1つも積まない**（作者指示2026-08-11）＝「—」だけの積み上げは読む物がない。
-        if (unavailable) return;
-        // 「需要と供給」の駆動値＝在庫の詰まり具合・寡占の上乗せ・輸入の敷居（関税/穀物法）・世界価格。
-        string? sdTip = $"在庫/目標 {(double.IsNaN(p.StockRatio) ? "測定なし" : Fmt.Share(p.StockRatio))}"
-                     + $"\n関税の楔 {Fmt.SignedPct(p.TariffWedge)}"
-                     + $"\n穀物法の楔 {Fmt.SignedPct(p.CornLawWedge)}"
-                     + $"\n世界価格 {(world > 1e-6 ? $"£{world:F2}" : "—")}";
-        // ★0%の項は出さない（作者指示2026-08-11）＝「独占の影響 +0%」のように、効いていない項目が並ぶと
-        //   どれが効いているのか読み取れない。⚠2026-08-10の「行は常に出す」原則の**撤回**＝あれは
-        //   「出たり消えたりで下のリストが上下する」対策だったが、価格の積み上げは行数が少なく上下の実害が小さい。
-        void AddIfAny(string name, double v, string? tip = null)
-        {
-            if (!(System.Math.Abs(v) >= 0.005)) return;   // 表示が「0%」に丸まる項は置かない（否定形＝NaN も行を積まない）
-            stack.Add(new ProdPriceRow(name) { Value = Fmt.SignedPct(v), Tip = tip });
-        }
-        stack.Add(new ProdPriceRow("基本価格") { Value = $"£{p.RefPrice:F2}" });   // 起点＝常に出す
-        AddIfAny("物価水準", p.PriceLevel - 1.0);
-        AddIfAny("需要と供給", p.SupplyDemand - 1.0, sdTip);
-        AddIfAny("専売", p.StateMonopoly);
-        AddIfAny("流通コスト", p.DistributionMargin);
-        AddIfAny("独占の影響", p.MonopolyRent);
-        AddIfAny("社会保障", p.Insurance > 0 ? -p.Insurance : 0.0);   // 負のゼロ（-0.0）は「−0%」と出るので正のゼロへ寄せる
-    }
-
-    /// <summary>左段＝生産にかかるコストの羅列（作者仕様2026-08-10）。
-    /// エンジンの限界費用 <c>mc = MineralSelfCost（MarginalCost×自己費用の物価水準×州の乗数） + InputCostPerUnit</c>（EconomyStep）の内訳を
-    /// <see cref="ProductionDiag.ExplainCost"/> が1箇所で再評価し、ここはその戻り値を文字に直すだけ
-    /// （UI に第二の式を置かない）。合計＝mc の一致は番人テストが固定する。
-    /// ★書式（作者フィードバック2026-08-10 項目1）：左＝<c>果実(×0.5)</c>（材名と産出1単位あたりの必要量）／
-    /// 右＝<c>£0.43×94% = £0.20</c>。
-    ///   ・比の**基準を世界価格から基本価格（<see cref="Catalog.RefPrices"/>）へ変更**＝右段の積み上げ（基本価格→物価水準→…）と
-    ///     同じ物差しになる（100%＝基本価格どおり。物価水準ぶんは全材に等しく乗る）。色は安い青・高い赤で100%が境。
-    ///   ・★第5ラウンド（同日）：「基本価格」という**語でなくその材の基本価格の実数**を出す＝
-    ///     <c>£0.43×94%</c> の £0.43 が <c>Catalog.RefPrices[材]</c>。何と比べているのかが読み手の記憶に依存しない。
-    ///   ・£は従来どおり 数量×その州の価格（＝<see cref="ProductionDiag.CostItem.Amount"/>）。
-    /// ★行は常に出す＝人件費・管理・資本費は生産者が国内に居ない財では「—」（0で埋めない）。数量を持たないので左に名前・右に金額。</summary>
-    private void BuildCostRows(ProductionDiag.CostParts[] recipes, ProdDetail detail)
-    {
-        for (int ri = 0; ri < recipes.Length; ri++)
-            if (recipes.Length > 1) BuildCostRowGroup(recipes[ri], ri, detail);
-            else BuildCostRowsOne(recipes[ri], ri, detail);
-    }
-
-    /// <summary>レシピが複数ある財＝1 本を 3 行の塊にする（作者指示2026-11-23）。1 行目＝レシピ名（材料の財名を「＋」でつなぐ・太字）／
-    /// 2 行目＝実際のレシピ（鉄×2.2＋石炭×1.978）／3 行目＝生産コスト。材料ごとの内訳・人件費・管理費と資本費は塊のホバーへ（データだけ）。
-    /// 未解禁のレシピ（<see cref="ProductionDiag.CostParts.Open"/>＝エンジンの発見の門）は 3 行とも灰色。</summary>
-    private void BuildCostRowGroup(ProductionDiag.CostParts c, int recipeIndex, ProdDetail detail)
-    {
-        var expr = new System.Text.StringBuilder();
-        var tip = new System.Text.StringBuilder();
-        var lab = new System.Text.StringBuilder();
-        foreach (var it in c.Items)
-        {
-            string nm = Catalog.Goods[it.GoodId].Name;
-            if (it.IsLabor)
-            {
-                lab.Append(lab.Length > 0 ? "\n" : "").Append($"{nm} ×{it.Qty:0.###}　供給：{Fmt.Share(it.Fill)}　£{it.Amount:F2}");
-                continue;
-            }
-            expr.Append(expr.Length > 0 ? "＋" : "").Append($"{nm}×{it.Qty.ToString("0.###")}");
-            double rp = it.GoodId >= 0 && it.GoodId < Catalog.RefPrices.Length ? Catalog.RefPrices[it.GoodId] : 0;
-            bool hasRef = rp > 1e-9 && it.UnitPrice > 1e-9;
-            tip.Append(tip.Length > 0 ? "\n" : "").Append($"{nm}（×{it.Qty.ToString("0.###")}）　供給：{Fmt.Share(it.Fill)}　{(hasRef ? $"£{rp:F2}×{Fmt.Share(it.UnitPrice / rp)}" : "—")}　= £{it.Amount:F2}");
-        }
-        tip.Append(tip.Length > 0 ? "\n" : "").Append(lab.Length > 0 ? lab + "\n" : "")
-           .Append($"人件費　{(c.HasProducer ? $"£{c.LaborCost:F2}" : "—")}\n管理費と資本費　{(c.HasProducer ? $"£{c.OwnCost:F2}" : "—")}");
-        string title = RecipeTitle(c.Items);
-        if (title.Length == 0) title = c.Recipe;
-        detail.CostRows.Add(new ProdCostRow(recipeIndex + "|塊")
-        {
-            IsGroup = true,
-            Label = title,
-            Fill = expr.Length > 0 ? expr.ToString() : c.Recipe,
-            Amount = $"生産コスト £{c.Mc:F2}",
-            Tip = tip.ToString(),
-            FillBrush = c.Open ? PNameText : PDimText,
-        });
-    }
-
-    /// <summary>レシピ1本ぶんの材料行と、その末尾の合計行（作者要望2026-09-07 (3)）。
-    /// ★据え置き同期のキー（<see cref="ProdCostRow.Name"/>）に**レシピの番号を前置**する＝同じ材名が複数のレシピに出ても
-    ///   キーが衝突しない。衝突すると SyncRows が毎更新で全行を作り直し、ツールチップがホバー中に消える。
-    /// ★合計行＝左にレシピ式（材名×係数を「＋」で連結）・右に「生産コスト £n」を右寄せ。1本しか無い財でも同じ形。</summary>
-    private void BuildCostRowsOne(ProductionDiag.CostParts c, int recipeIndex, ProdDetail detail)
-    {
-        string key = recipeIndex.ToString() + "|";
-        var expr = new System.Text.StringBuilder();
-        foreach (var it in c.Items)
-        {
-            if (it.IsLabor) continue;   // 労働は人件費の1行へまとめる（内訳はその行のツールチップ）
-            expr.Append(expr.Length > 0 ? " ＋ " : "").Append($"{Catalog.Goods[it.GoodId].Name}×{it.Qty.ToString("0.###")}");
-            double rp = it.GoodId >= 0 && it.GoodId < Catalog.RefPrices.Length ? Catalog.RefPrices[it.GoodId] : 0;
-            bool hasRef = rp > 1e-9 && it.UnitPrice > 1e-9;
-            double ratio = hasRef ? it.UnitPrice / rp : 0;
-            detail.CostRows.Add(new ProdCostRow(key + Catalog.Goods[it.GoodId].Name)
-            {
-                Label = $"{Catalog.Goods[it.GoodId].Name}（×{it.Qty.ToString("0.###")}）",
-                Fill = $"供給：{Fmt.Share(it.Fill)}",   // ★材別の供給率（作者指示2026-08-10 F）＝Market.LastRation（エンジンの配給率そのもの）
-                FillBrush = it.Fill < MaterialFillThreshold ? PMinus : PUtilText,
-                Ratio = hasRef ? $"£{rp:F2}×{Fmt.Share(ratio)}" : "—",   // 基準＝その材の基本価格の**実数**（項目1・2026-08-10 第5ラウンド）
-                RatioBrush = !hasRef ? PUtilText : ratio <= 1.0 ? PPriceBelow : PPriceAbove,
-                Amount = $"= £{it.Amount:F2}",
-            });
-        }
-        // 人件費にも同じ作法で労働の充足を出す（作者の判断依頼2026-08-10 F）＝出せる。労働も市場で配給される財なので
-        // 素材とまったく同じ Market.LastRation を持つ。3種の労働（労働力/高度労働力/農業労働力）を使う工場では
-        // **最小**を出す＝律速している方（素材行の「不足」と同じ選び方）。労働を1つも買わない財は行の性質上「—」。
-        var lab = new System.Text.StringBuilder();
-        double labFill = double.NaN;
-        foreach (var it in c.Items)
-            if (it.IsLabor)
-            {
-                lab.Append(lab.Length > 0 ? "\n" : "").Append($"{Catalog.Goods[it.GoodId].Name} ×{it.Qty:0.###}　供給：{Fmt.Share(it.Fill)}　£{it.Amount:F2}");
-                if (double.IsNaN(labFill) || it.Fill < labFill) labFill = it.Fill;
-            }
-        detail.CostRows.Add(new ProdCostRow(key + "人件費")
-        {
-            Label = "人件費",
-            Fill = double.IsNaN(labFill) ? "供給：—" : $"供給：{Fmt.Share(labFill)}",
-            FillBrush = !double.IsNaN(labFill) && labFill < MaterialFillThreshold ? PMinus : PUtilText,
-            Amount = c.HasProducer ? $"£{c.LaborCost:F2}" : "—", RatioBrush = PUtilText, Tip = lab.Length > 0 ? lab.ToString() : null,
-        });
-        detail.CostRows.Add(new ProdCostRow(key + "管理費と資本費") { Label = "管理費と資本費", Fill = "供給：—", Amount = c.HasProducer ? $"£{c.OwnCost:F2}" : "—", RatioBrush = PUtilText, FillBrush = PUtilText });
-        // 合計行＝左にレシピ式・右に生産コスト（右寄せ）。材料を買わない財（RGO）は式が空なのでレシピ名を出す。
-        detail.CostRows.Add(new ProdCostRow(key + "合計")
-        {
-            IsTotal = true,
-            Label = expr.Length > 0 ? expr.ToString() : c.Recipe,
-            Amount = $"生産コスト £{c.Mc:F2}",
-            Tip = c.Recipe.Length > 0 ? c.Recipe : null,   // レシピ名（ハーバーボッシュ／グアノ肥料…）＝データのツールチップ
-            RatioBrush = PUtilText, FillBrush = PUtilText,
-        });
-    }
 
     /// <summary>稼働率の内訳（作者仕様2026-08-10 項目5「低い稼働率の原因がわからない」）。
     /// 旧UIは**素材のみの充足率**しか出しておらず、労働不足・採算割れ・在庫過剰が画面から読めなかった＝原因を追えない直接の理由。
@@ -1080,47 +888,6 @@ public partial class GameViewModel
              + $"\n在庫調整 {P(u.InventoryAdjust)}"
              + $"\n慣性による遅れ {P(u.Inertia)}"
              + $"\n能力 {Fmt.Qty(u.Capacity)}　産出 {Fmt.Qty(u.Output)}";   // 量はk統一（項目4・2026-08-10）
-    }
-
-    /// <summary>世界に対する位置（作者仕様2026-08-10）。数値ブロック3行目（生産シェア・輸出シェア）と
-    /// 4行目（世界最大の生産国）を1度の走査で作る。
-    /// ★貿易行（輸入依存度・独占上乗せ・首位輸出国・首位輸入国）は**全廃**（作者フィードバック2026-08-10 項目2
-    ///   「全て不要。重複しているため」）＝輸入量は数値ブロック1行目、独占は見出しの独占バッジと価格の積み上げ
-    ///   「独占の影響」、首位国はこの4行目が既に持っていた。読み手が消えたので走査（総需要・ImportsByGood・HHI）ごと落とす。</summary>
-    /// ★<paramref name="unavailable"/>＝まだ存在しない財（世界のどこにも無く誰も作れない）は4行とも「—」。
-    ///   産出が0でも**開始在庫（Stock=200）の交易**で輸出量だけが立つため、シェアの分母が数量の足切りをすり抜けることがある
-    ///   （作者スクリーンショット2026-08-10＝1783年の機関銃で「トスカーナが世界の99%を輸出」）。判定は財の存在そのもので行う。
-    private (string ProdShare, string ExportShare, string TopProducer, string TopExporter) BuildTradeInfo(int gi, bool unavailable)
-    {
-        // ★出せないときは行ごと出さない（作者指示2026-08-11）＝「—」だけの行は情報量ゼロで場所だけ取る。
-        if (unavailable) return ("", "", "", "");
-        var w = _player;
-        // ⚠旧「国内消費率」＝(国内生産−輸出)÷国内生産 は廃止（2026-08-10の再構成）＝生産量・輸出量が
-        //   数値ブロック1行目に量で並んだので、同じ2つの数から作る比は重複。行き先の内訳は引き算で読める。
-        double myProd = 0, worldProd = 0, myExp = 0, worldExp = 0;
-        // 世界最大の生産国（作者仕様2026-08-10）＝国ごとの active 州の LastProduced 合算の首位。自国が首位なら自国名が出る。
-        string topProd = ""; double topProdV = 0;
-        // 世界最大の**輸出国**（作者指示2026-08-10 D）＝ExportsByGood の首位。生産の首位と別の国になる（作って自国で食う国／作らず中継する国）
-        string topExp = ""; double topExpV = 0;
-        foreach (var n in _sim.Nations)
-        {
-            double pn = 0;
-            foreach (var r in n.World.Regions) if (gi < r.Markets.Length) pn += r.Markets[gi].LastProduced;
-            worldProd += pn;
-            if (pn > topProdV) { topProdV = pn; topProd = n.World.SelfPower is { } tp ? PowerLabel.Of(tp, _sim.Diplomacy.Wars) : ""; }
-            if (ReferenceEquals(n.World, w)) myProd = pn;
-            if (n.World.ExportsByGood is { } ne && gi < ne.Length)
-            {
-                worldExp += ne[gi];
-                if (ne[gi] > topExpV) { topExpV = ne[gi]; topExp = n.World.SelfPower is { } te ? PowerLabel.Of(te, _sim.Diplomacy.Wars) : ""; }
-                if (ReferenceEquals(n.World, w)) myExp = ne[gi];
-            }
-        }
-        // 実用ゼロ（QtyEps）で足切り＝世界の総量が事実上0の財で、ノイズ同士の比を「世界の12%」と出さない（幻の生産2026-08-10）
-        return (worldProd > QtyEps ? $"生産シェア {Fmt.Share(myProd / worldProd)}" : "",
-                worldExp > QtyEps ? $"輸出シェア {Fmt.Share(myExp / worldExp)}" : "",
-                worldProd > QtyEps && topProdV > QtyEps ? $"最大の生産国 {topProd} {Fmt.Share(topProdV / worldProd)}" : "",
-                worldExp > QtyEps && topExpV > QtyEps ? $"最大の輸出国 {topExp} {Fmt.Share(topExpV / worldExp)}" : "");
     }
 
     /// <summary>州別の国営工場カウンターの増減（作者裁定2026-08-10）。州は**実体**で受け、押した瞬間に添字を引き直す
@@ -1245,23 +1012,6 @@ public sealed partial class ProdDetail : ObservableObject
     [ObservableProperty] private string _spoilText = "";
     // 設備の節（FacSegs＝稼働率・従業員・技術による産出上限・産地）は全廃（作者フィードバック2026-08-10 項目5）＝州別の表と重複。
     // 稼働率の内訳は州別テーブルの「生産」列のツールチップ（ProdRegionRow.ProdTip）へ移設した。
-    [ObservableProperty] private string _worldPriceLine = "";   // 世界価格＝価格グラフの中央線が指す実数値
-    // 「製品1あたり」「月ごとの消費」「不足」の3行は全廃（作者フィードバック2026-08-10 項目4）＝
-    //   レシピの必要量と実消費は生産コスト欄の各行「材名(×数量)　供給:n%　£…」が、どの材が足りないかも同じ行が持っている。
-    // 廃棄率は数値ブロック2行目へ畳んだ（作者指示2026-08-10）／材料供給は生産コスト欄の材別「供給:n%」へ移した（同）
-    [ObservableProperty] private string _prodShareLine = "";  // 生産シェア（世界の生産に占める自国の比）
-    [ObservableProperty] private string _exportShareLine = ""; // 輸出シェア（世界の輸出に占める自国の比）
-    [ObservableProperty] private string _topProducerLine = ""; // 「〇〇が世界のn%を生産」＝世界最大の生産国
-    [ObservableProperty] private string _topExporterLine = ""; // 「〇〇が世界のn%を輸出」＝世界最大の輸出国（ExportsByGood の首位）
-    // 価格の積み上げ（作者仕様2026-08-10 再構成）＝基本価格・物価水準・需要と供給・専売・流通コスト・独占の影響・社会保障の7行（(1853) 同業組合の行を消した）。
-    // 合計＝「価格」（PriceTotalText＝買い手が実際に払う価格）。中間小計の市場価格は合計行のツールチップ。
-    // ★行数は**固定**（値が0でも消えない）。器も据え置き＝「需要と供給」のツールチップがホバー中に消えない。
-    public ObservableCollection<ProdPriceRow> PriceStack { get; } = new();
-    [ObservableProperty] private string _priceTotalText = "";   // 積み上げの合計＝popが実際に払う価格（大きく出す）
-    [ObservableProperty] private string? _priceTotalTip;        // 市場価格（段1の小計）＝データのツールチップ
-    // 生産コストの内訳（左段）＝限界費用 mc の内訳。★2026-09-07：レシピごとに分け、合計行（IsTotal）を各レシピの末尾に置いた
-    // ＝合計は行の一部（旧 CostTotalText の器の外の1行は廃止＝レシピが2本以上のとき「どのレシピの合計か」が言えなかった）。
-    public ObservableCollection<ProdCostRow> CostRows { get; } = new();
     // 財パネル拡張（外国経済doc 3-1＋貿易特化レバー3・2026-07-24）：世界シェア・首位生産国
     // （TradeLine＝輸入依存度・独占上乗せ・首位輸出国・首位輸入国 は2026-08-10 項目2で全廃＝他の行と重複していた）
     [ObservableProperty] private bool _legalMonopoly;   // 塩/茶の法的独占＝バッジ表示（独占機構が有効な時のみ）
@@ -1270,7 +1020,6 @@ public sealed partial class ProdDetail : ObservableObject
     // ★国営100%の生産者は補助金の対象外（作者裁定2026-08-10）＝ボタンを無効化し、理由（World.CanSubsidize の文字列）を
     //   ツールチップで読ませる＝払い下げ（CanSellFactory）と同じ理由連鎖の作法。押せる時は効く持分（民営持分）をデータで出す。
     [ObservableProperty] private bool _canSubsidize = true;
-    [ObservableProperty] private string? _subsidyTip;
     // 補助金・専売はチェックボックス（2026-07-21ユーザー指示：5段階ボタンから戻す）。ON＝補助金は満額(1.0)・専売は標準率。OFF＝0。
     // ★率はUIが持たない（作者裁定2026-09-20＝標準率は Coefficients.StateMonopolyMargin へ移設）。
     // ★★2026-09-20（M5）：専売は**鏡を持たない**＝読みも書きもエンジンの配列1本。旧は `_taxOnState`（UI側の真似）と
@@ -1299,59 +1048,16 @@ public sealed partial class ProdDetail : ObservableObject
         Title = s.Title; Tier = s.Tier;
         ProdText = s.ProdText; SoldText = s.SoldText; ExpText = s.ExpText; ImpText = s.ImpText; SpoilText = s.SpoilText;
         LegalMonopoly = s.LegalMonopoly;
-        ProdShareLine = s.ProdShareLine; ExportShareLine = s.ExportShareLine; TopProducerLine = s.TopProducerLine; TopExporterLine = s.TopExporterLine;
-        PriceTotalText = s.PriceTotalText; PriceTotalTip = s.PriceTotalTip;   // 右段の合計（左段の合計はレシピごとの行＝CostRows の中）
         SubsidyRate = s.SubsidyRate;
         OnPropertyChanged(nameof(MonopolyOn));   // ★専売は鏡を持たない＝値は流さず「読み直せ」とだけ言う（譲歩・強制施行でエンジン側が動いた時も表示が追う）
-        CanSubsidize = s.CanSubsidize; SubsidyTip = s.SubsidyTip;   // 国営100%で無効＋理由（作者裁定2026-08-10）
+        CanSubsidize = s.CanSubsidize;   // 国営100%で無効（作者裁定2026-08-10）
         // ★並べ替えない同期（2026-08-09・着工クリック不発の原因B）：州別行は生産量の降順だが、生産量は月次決算で入れ替わる。
         //   Move で行が動くと、押下と離上の間にボタンが別の位置へ移り Click が捨てられる（Avalonia は離上時にも当たり判定を取る）。
         //   並び順は財を選び直した時＝ProdDetail を作り直す時に確定する（生産量順の意図はそこで保たれる）。用途行も同じ理由で固定。
         // ★価格の分解と設備の断片も器を据え置く（2026-08-10）＝ツールチップを持つ行（需要と供給・稼働率）が
         //   日次の更新でホバー中に破棄されない。キーは Label／Key＝値が動いても不変。
-        GameViewModel.SyncRows(PriceStack, s.PriceStack, r => r.Label, (t, o) => t.CopyFrom(o), reorder: false);
-        GameViewModel.SyncRows(CostRows, s.CostRows, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
         GameViewModel.SyncRows(Regions, s.Regions, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
     }
-}
-
-/// <summary>価格の分解の1行（項目8・2026-08-10）。Label＝据え置き同期のキー（不変）。Tip＝データのツールチップ（無い行は null）。</summary>
-public sealed partial class ProdPriceRow : ObservableObject
-{
-    public string Label { get; init; } = "";
-    [ObservableProperty] private string _value = "";
-    [ObservableProperty] private string? _tip;
-    public ProdPriceRow() { }
-    public ProdPriceRow(string label) => Label = label;
-    public void CopyFrom(ProdPriceRow s) { Value = s.Value; Tip = s.Tip; }
-}
-
-/// <summary>生産コストの1行（作者フィードバック2026-08-10 項目1の書式）。Name＝据え置き同期のキー（材名／人件費／管理・資本費＝不変）。
-/// Label＝左寄せの表示「果実(×0.5)」＝材名と産出1単位あたりの必要量（電化・機械化で数量が動くので**キーには使えない**）。
-/// Ratio＝右寄せの「基本価格×94%」＝その材のこの州の価格 ÷ 基本価格（安い青・高い赤／100%が境）。
-/// Amount＝「= £0.20」＝数量×その州の価格。人件費・管理・資本費は比を持たない（Ratio が空＝金額だけが右に出る）。</summary>
-/// Fill＝「供給:94%」＝**その材の供給率**（作者指示2026-08-10 F）。出所は <see cref="ProductionDiag.CostItem.Fill"/>
-/// ＝<c>Market.LastRation</c>（EconomyStep のクリアリングが決めた配給率そのもの）。
-/// 旧「材料供給」（素材の最小1本の集計値）を廃止してこちらへ移した＝**どの材が足りないか**が1行で読める。
-public sealed partial class ProdCostRow : ObservableObject
-{
-    public string Name { get; init; } = "";
-    /// <summary>そのレシピの合計行か（作者要望2026-09-07 (3)）＝左にレシピ式・右に「生産コスト £n」を右寄せで出す行。
-    /// 材料行と器を分けない（同じ ItemsControl の中で並ぶ＝レシピが2本以上でも材料と合計の対応が崩れない）。</summary>
-    public bool IsTotal { get; init; }
-    /// <summary>レシピが複数ある財の 1 本ぶんの塊（3 行＋ホバー）。Label＝レシピ名・Fill＝実際のレシピ・Amount＝生産コスト・FillBrush＝3 行の字色（未解禁は灰）。</summary>
-    public bool IsGroup { get; init; }
-    public bool IsLine => !IsTotal && !IsGroup;
-    [ObservableProperty] private string _label = "";
-    [ObservableProperty] private string _fill = "";
-    [ObservableProperty] private IBrush? _fillBrush;
-    [ObservableProperty] private string _ratio = "";
-    [ObservableProperty] private IBrush? _ratioBrush;
-    [ObservableProperty] private string _amount = "";
-    [ObservableProperty] private string? _tip;
-    public ProdCostRow() { }
-    public ProdCostRow(string name) => Name = name;
-    public void CopyFrom(ProdCostRow s) { Label = s.Label; Fill = s.Fill; FillBrush = s.FillBrush; Ratio = s.Ratio; RatioBrush = s.RatioBrush; Amount = s.Amount; Tip = s.Tip; }
 }
 
 

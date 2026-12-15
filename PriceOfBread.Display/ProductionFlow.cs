@@ -1,77 +1,9 @@
-namespace PriceOfBread.SimCore.Display;
+﻿namespace PriceOfBread.SimCore.Display;
 
-/// <summary>生産のページの「選んだ財」の欄の表（試作「財の流れ」2026-12-05 から・形は 12-15 に廃止）：選んだ 1 つの財の材料と用途・工場の定員・一番足りない投入。詰まり（どの材料が足りないか・どの用途が待っているか）を見つけやすくする。
-/// 盤面は読むだけ（書かない・貯めない）。行は呼ぶ側が選んだ財で作る＝<see cref="TableCatalog"/> には載せない（支出・収入の表と同じ扱い）。
-/// 財ごとの量・稼働率・材料の充足は財の表と同じ 1 周（<see cref="ProductionTables.AllLines"/>）から引く＝式を 2 つ置かない。</summary>
+/// <summary>生産のページの選択財の欄の部品（試作「財の流れ」2026-12-05 から・材料と用途の表は 12-15 に外した）：工場の定員の棒・一番足りない投入。
+/// 盤面は読むだけ（書かない・貯めない）。</summary>
 public static class ProductionFlow
 {
-    /// <summary>材料の 1 行。<paramref name="Need"/>＝選んだ財の今の産出に要る量（月）。<paramref name="Fill"/>＝その材料の配給率（選んだ財の作り手が買えた割合・必要量で重み付けた全国の値・産出が無い間は能力で重み付け・買い手が無ければ NaN）。
-    /// <paramref name="RecipeNo"/>＝何本目のレシピか（0 から）・<paramref name="Recipe"/>＝レシピの名（材料の財名を「＋」でつなぐ・レシピが 1 本なら空）。他は材料その物の財の表の値（無い財は NaN）。</summary>
-    public sealed record MaterialLine(int Good, string Name, int RecipeNo, string Recipe, double Need, double Fill, double Prod, double Util, double InpFill, double Imp);
-
-    /// <summary>加工先の 1 行。<paramref name="IsPop"/>＝国民がそのまま買う分（財ではない＝選べない）。<paramref name="Use"/>＝選んだ財を使った量（月）。
-    /// <paramref name="Fill"/>＝その加工先が選んだ財を買えた割合（使う量で重み付けた全国の値）。他は加工先の財の表の値。</summary>
-    public sealed record UseLine(int Good, string Name, bool IsPop, double Use, double Fill, double Prod, double Util, double InpFill);
-
-    private static GoodLine? LineOf(IReadOnlyList<GoodLine> all, int gid)
-    {
-        foreach (var l in all) if (l.Good == gid) return l;
-        return null;
-    }
-
-    /// <summary>選んだ財の材料（素材だけ・労働と役務は除く）。レシピは自国の作り手が持つ物（無ければ既定のレシピ）。同じ材料の並びのレシピは 1 つにまとめる。
-    /// 並びはレシピの順・レシピの中は配給率の低い順（詰まりが先頭）。</summary>
-    public static IReadOnlyList<MaterialLine> Materials(World w, int good, IReadOnlyList<GoodLine> all)
-    {
-        if (good < 0 || good >= Catalog.Goods.Length) return [];
-        var recipes = new List<int[]>();
-        int RecipeOf(List<Input> inputs)
-        {
-            var mats = inputs.Where(i => ProductionStats.IsMaterial(i.GoodId)).Select(i => i.GoodId).ToArray();
-            for (int k = 0; k < recipes.Count; k++) if (recipes[k].SequenceEqual(mats)) return k;
-            recipes.Add(mats);
-            return recipes.Count - 1;
-        }
-        // (レシピ, 材料) ごとの必要量・配給率の重み（産出）・能力の重み
-        var need = new Dictionary<(int R, int M), double>();
-        var fillW = new Dictionary<(int R, int M), (double W, double WF, double C, double CF)>();
-        foreach (var rg in w.Regions)
-            foreach (var p in rg.Producers)
-            {
-                if (p.GoodId != good) continue;
-                int r = RecipeOf(p.Inputs);
-                foreach (var inp in p.Inputs)
-                {
-                    if (!ProductionStats.IsMaterial(inp.GoodId) || inp.GoodId >= rg.Markets.Length) continue;
-                    var key = (r, inp.GoodId);
-                    double ration = rg.Markets[inp.GoodId].LastRation.Value;
-                    double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
-                    double c = p.Bankrupt ? 0 : p.Capacity * inp.QtyPerOutput;
-                    need[key] = need.GetValueOrDefault(key) + q;
-                    var f = fillW.GetValueOrDefault(key);
-                    fillW[key] = (f.W + q, f.WF + q * ration, f.C + c, f.CF + c * ration);
-                }
-            }
-        if (recipes.Count == 0) RecipeOf(Catalog.Goods[good].Inputs.ToList());
-        bool many = recipes.Count(r => r.Length > 0) > 1;
-        var list = new List<MaterialLine>();
-        for (int r = 0; r < recipes.Count; r++)
-        {
-            string recipe = many ? string.Join("＋", recipes[r].Distinct().Select(m => Catalog.Goods[m].Name)) : "";
-            var rows = new List<MaterialLine>();
-            foreach (int m in recipes[r].Distinct())
-            {
-                var f = fillW.GetValueOrDefault((r, m));
-                double fill = f.W > 0 ? f.WF / f.W : f.C > 0 ? f.CF / f.C : double.NaN;
-                var ml = LineOf(all, m);
-                rows.Add(new MaterialLine(m, Catalog.Goods[m].Name, r, recipe, need.GetValueOrDefault((r, m)), fill,
-                    ml?.Prod ?? double.NaN, ml is null || ml.None ? double.NaN : ml.Util, ml is null || !ml.IsFactory ? double.NaN : ml.InpFill, ml?.Imp ?? double.NaN));
-            }
-            list.AddRange(rows.OrderBy(x => double.IsNaN(x.Fill) ? 2.0 : x.Fill).ThenBy(x => x.Good));
-        }
-        return list;
-    }
-
     /// <summary>選んだ財の投入のうち、配給率の一番低い物（労働も含む＝材料の表は素材だけなので、労働の不足はここでしか名指せない）。
     /// 配給率は州ごとの <c>LastRation</c> を、作り手の能力×投入の係数で重みを付けて均す。投入が無い・作り手が居ない時は Good −1。
     /// 読み手＝生産のページの稼働率の内訳（「投入充足」の行の元）。</summary>
@@ -99,45 +31,6 @@ public static class ProductionFlow
             if (best < 0 || fill < low) { best = g; low = fill; }
         }
         return (best, low);
-    }
-
-    /// <summary>選んだ財の加工先。先頭が国民がそのまま買う分、残りは選んだ財を材料に使った自国の作り手の財。
-    /// 使った量が量として意味を持たない（在庫目標の下限 TargetStockFloor 未満）行は出さない（作者の指示 2026-12-15「用途のうち 0 のものは非表示」）。並びは使った量の多い順。</summary>
-    public static IReadOnlyList<UseLine> Uses(World w, int good, IReadOnlyList<GoodLine> all)
-    {
-        if (good < 0 || good >= Catalog.Goods.Length) return [];
-        double floor = w.Coef.TargetStockFloor;
-        var use = new Dictionary<int, (double Q, double QF)>();
-        foreach (var rg in w.Regions)
-        {
-            if (good >= rg.Markets.Length) continue;
-            double ration = rg.Markets[good].LastRation.Value;
-            foreach (var p in rg.Producers)
-            {
-                if (p.GoodId == good) continue;
-                foreach (var inp in p.Inputs)
-                {
-                    if (inp.GoodId != good) continue;
-                    double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
-                    var u = use.GetValueOrDefault(p.GoodId);
-                    use[p.GoodId] = (u.Q + q, u.QF + q * ration);
-                }
-            }
-        }
-        var list = new List<UseLine>();
-        var d0 = Catalog.Goods[good];
-        var pop = ProductionDiag.ExplainPopConsumption(w, good);
-        if (pop.Total >= floor)
-            list.Add(new UseLine(-1, d0.Tier == GoodTier.Staple ? "食料" : ProductionTables.TierName(d0.Tier), true, pop.Total, double.NaN, double.NaN, double.NaN, double.NaN));
-        var kept = new List<(int G, double Q, double QF)>();
-        foreach (var (g0, (q0, qf0)) in use) if (q0 >= floor) kept.Add((g0, q0, qf0));
-        foreach (var (g, q, qf) in kept.OrderByDescending(e => e.Q).ThenBy(e => e.G))
-        {
-            var dl = LineOf(all, g);
-            list.Add(new UseLine(g, Catalog.Goods[g].Name, false, q, qf / q,
-                dl?.Prod ?? double.NaN, dl is null || dl.None ? double.NaN : dl.Util, dl is null || !dl.IsFactory ? double.NaN : dl.InpFill));
-        }
-        return list;
     }
 
     /// <summary>工場の席の内訳（作者の指示 2026-12-06「工場の席(分母)に対する、労働者(赤)・機械(青)・空き(灰色)」）。量は席の単位（千人の頭数と同じ）。
@@ -183,46 +76,43 @@ public static class ProductionFlow
         return o;
     }
 
-    /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>
-    public static BarCell SeatBar(SeatLine l) => new([(l.Workers, BarInk.Bad), (l.Machines, BarInk.Good), (l.Vacant, BarInk.Empty)], l.Seats);
-
-    /// <summary>配給率がこれ未満＝詰まりとして赤で書く（盤の稼働率の赤と同じ線）。</summary>
-    public const double ShortFill = 0.95;
-    private const string ShortInk = BarInk.Bad;
-    private static string? FillInk(double fill) => fill < ShortFill ? ShortInk : null;   // NaN は比較が偽＝墨のまま
-
-    /// <summary>材料の行の鍵＝財の番号（同じ材料が 2 本のレシピに出る時は「財の番号-レシピの番号」）。<see cref="GoodOfKey"/> で財の番号へ戻す。</summary>
-    public static string RowKeyOf(MaterialLine l) => l.RecipeNo == 0 ? l.Good.ToString() : $"{l.Good}-{l.RecipeNo}";
-
-    /// <summary>表の行の鍵から財の番号を読む（財でない行は −1）。</summary>
-    public static int GoodOfKey(string key)
+    /// <summary>選択財の欄の棒（作者の指示 2026-12-15「工場のバー（農場や鉱石にも出す）」）。工場の席がある財は <see cref="Seats"/>。
+    /// 席の無い財（農場・鉱山などの採取）は、労働を投入に持つ作り手の能力いっぱいの時の人数を定員、今の産出の人数を労働者とする
+    /// （人数への換算＝その州のその労働の担い手の層の人数÷その労働の今月の供給＝州別の工場の「従業員」と同じ率）。上の行の全国の棒と財の表の列は工場だけのまま。</summary>
+    public static SeatLine SeatsOfSelected(World w, int good)
     {
-        int dash = key.IndexOf('-');
-        return int.TryParse(dash > 0 ? key[..dash] : key, out int g) ? g : -1;
+        var f = Seats(w, good);
+        if (f.Valid || good < 0) return f;
+        double seats = 0, workers = 0, eps = w.Coef.TargetStockFloor;
+        foreach (var rg in w.Regions)
+        {
+            double perW = HeadsPerLabor(rg, Catalog.LaborId, PopClass.Worker, eps), perF = HeadsPerLabor(rg, Catalog.FarmLaborId, PopClass.Peasant, eps), perA = HeadsPerLabor(rg, Catalog.AdvLaborId, PopClass.Engineer, eps);
+            foreach (var p in rg.Producers)
+            {
+                if (p.GoodId != good || p.Bankrupt) continue;
+                foreach (var inp in p.Inputs)
+                {
+                    double per = inp.GoodId == Catalog.LaborId ? perW : inp.GoodId == Catalog.FarmLaborId ? perF : inp.GoodId == Catalog.AdvLaborId ? perA : 0;
+                    if (!(per > 0)) continue;
+                    seats += p.Capacity * inp.QtyPerOutput * per;
+                    workers += p.Output * inp.QtyPerOutput * per;
+                }
+            }
+        }
+        return new SeatLine(seats, workers, 0);
     }
 
-    /// <summary>材料の表（行は呼ぶ側が <c>with { Rows = … }</c> で渡す。既定は空）。群＝レシピ（2 本以上のときだけ）。</summary>
-    public static Table<MaterialLine> MaterialTable { get; } = new("production.flow.materials", "材料", Page.Production,
-        (_, _) => [], RowKeyOf, l => l.Name,
-    [
-        Col.Text<MaterialLine>("name", "財名", l => l.Name),
-        Col.Number<MaterialLine>("need", "必要量", Unit.Quantity, l => l.Need),
-        Col.Number<MaterialLine>("fill", "充足率", Unit.Share, l => l.Fill, ink: l => FillInk(l.Fill)),
-        Col.Number<MaterialLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
-        Col.Number<MaterialLine>("util", "稼働率", Unit.Share, l => l.Util),
-        Col.Number<MaterialLine>("mat", "材料", Unit.Share, l => l.InpFill, ink: l => FillInk(l.InpFill)),
-        Col.Number<MaterialLine>("imp", "移入量", Unit.Quantity, l => l.Imp),
-    ], Group: l => l.Recipe);   // 空＝群の見出しを出さない（レシピが 1 本）
+    /// <summary>労働 1 単位あたりの人数（その州の担い手の層の人数÷その労働の今月の供給）。供給が事実上無い州は 0。</summary>
+    private static double HeadsPerLabor(Region rg, int labId, int classId, double eps)
+    {
+        if (labId < 0 || labId >= rg.Markets.Length) return 0;
+        double lp = rg.Markets[labId].LastProduced;
+        if (!(lp > eps)) return 0;   // 生産のページの量の足切り（TargetStockFloor）と同じ
+        double size = 0;
+        foreach (var p in rg.Pops) if (p.ClassId == classId) size += p.Size;
+        return size / lp;
+    }
 
-    /// <summary>加工先の表（行は呼ぶ側が渡す。既定は空）。</summary>
-    public static Table<UseLine> UseTable { get; } = new("production.flow.uses", "加工先", Page.Production,
-        (_, _) => [], l => l.IsPop ? "pop" : l.Good.ToString(), l => l.Name,
-    [
-        Col.Text<UseLine>("name", "財名", l => l.Name),
-        Col.Number<UseLine>("use", "使用量", Unit.Quantity, l => l.Use),
-        Col.Number<UseLine>("fill", "充足率", Unit.Share, l => l.Fill, ink: l => FillInk(l.Fill)),
-        Col.Number<UseLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
-        Col.Number<UseLine>("util", "稼働率", Unit.Share, l => l.Util),
-        Col.Number<UseLine>("mat", "材料", Unit.Share, l => l.InpFill, ink: l => FillInk(l.InpFill)),
-    ]);
+    /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>
+    public static BarCell SeatBar(SeatLine l) => new([(l.Workers, BarInk.Bad), (l.Machines, BarInk.Good), (l.Vacant, BarInk.Empty)], l.Seats);
 }

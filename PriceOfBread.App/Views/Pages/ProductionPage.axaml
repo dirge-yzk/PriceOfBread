@@ -4,7 +4,7 @@
              xmlns:ctl="using:PriceOfBread.App.Controls"
              x:Class="PriceOfBread.App.Views.Pages.ProductionPage"
              x:DataType="vm:GameViewModel">
-    <!-- Views/Pages/ProductionPage.axaml ＝ 生産のページ（設計 §3-3・Qキー）。欄＝供給の網（盤）・選んだ財の詳細・州別の工場・財の表（この順・作者の指示 2026-12-15）。工場全体の定員と労働力は上の行（ProductionHost）。
+    <!-- Views/Pages/ProductionPage.axaml ＝ 生産のページ（設計 §3-3・Qキー）。欄＝サプライチェーン（盤）・選択財・州別の工場・財の表（この順・作者の指示 2026-12-15）。工場全体の定員と労働力は上の行（ProductionHost）。
          旧の生産タブ（全画面の盤＋右の 530 幅のパネル）を欄に分けた物。欄の並べ（幅で 3／2／1 列・欄は常に開いている）は PageGrid が決める
          （並べの表は ProductionPage.axaml.cs）。表の行と列は本体の目録（SimCore/Display の ProductionTables）が名乗る。
          盤は今の物をそのまま移した（共通の部品にしない）：座標は盤の視野の幅に追従して置き直す（GameViewModel.SetProdViewport）。
@@ -14,8 +14,8 @@
     <Grid x:Name="PageRoot" Margin="6" ColumnDefinitions="*,0">
     <ctl:PageGrid x:Name="MainGrid" Grid.Column="0">
 
-        <!-- 供給の網：素材（上）→加工財（下）の層。線＝レシピ（材料→製品）。ドラッグで動かし、財を押すと選ぶ（同じ財をもう一度押すと解除）。 -->
-        <ctl:Section x:Name="SupplySection" Key="supply" Title="供給の網">
+        <!-- サプライチェーン（盤）：素材（上）→加工財（下）の層。線＝レシピ（材料→製品）。ドラッグで動かし、財を押すと選ぶ（同じ財をもう一度押すと解除）。 -->
+        <ctl:Section x:Name="SupplySection" Key="supply" Title="サプライチェーン">
             <ctl:Section.Body>
                 <Grid x:Name="BoardBody" RowDefinitions="Auto,*">
                     <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="12" LineSpacing="2" Margin="0,0,0,4">
@@ -176,176 +176,87 @@
             </ctl:Section.Body>
         </ctl:Section>
 
-        <!-- 財の表：行は本体の生産の表（SimCore/Display/ProductionTables）。財の名前の行を押すとその財の詳細へ。 -->
-        <ctl:Section x:Name="GoodsSection" Key="goods" Title="財の表">
+        <!-- 財の表：行は本体の生産の表（SimCore/Display/ProductionTables）。財の名前の行を押すとその財の詳細へ。財を選んでいる間は出さない（作者の指示 2026-12-15「財選択時は財の表は不要」）。 -->
+        <ctl:Section x:Name="GoodsSection" Key="goods" Title="財の表" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNull}}">
             <ctl:Section.Body>
                 <ctl:TableView x:Name="GoodsTable" Snapshot="{Binding ProdGoodTable}" SelectedKey="{Binding ProdSelectedKey}" InnerScroll="True" ScrollX="True" FillWidth="True"/>
             </ctl:Section.Body>
         </ctl:Section>
 
-        <!-- 選んだ財の詳細（作者の指示 2026-12-15「財の流れタブは廃止。ただ情報欄は財の流れの方が見やすいので、生産 tab の財詳細はそちらに寄せる」）：
-             見出し・工場の定員・量（名前と値の 1 行ずつ）・稼働率の内訳（稼働率＝採算×投入充足×在庫調整×慣性・一番小さい因子が赤・横に元）・
-             材料の表（投入充足の元）・費用の内訳と価格の積み上げ（採算の元）・補助金と専売・価格の推移・世界の中の位置・用途の表。
-             中身が欄より高い時は欄の中で流れる（見出しは止まる）。 -->
-        <ctl:Section x:Name="DetailSection" Key="detail" Title="選んだ財" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <!-- 選択財（作者の指示 2026-12-15）：見出し（財名（カテゴリ）・独占・補助金・専売・✕）・工場の定員の棒（農場と鉱山も）・量の 2 列・
+             レシピごとの生産コストの推移（左・式「A×0.5 + B×1」・一番安いレシピは枠）と販売価格の推移（右）。
+             欄の中で流れない＝中身は欄の高さに合わせ（SectionFit）、グラフが残りの高さを分け合う。 -->
+        <ctl:Section x:Name="DetailSection" Key="detail" Title="選択財" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
             <ctl:Section.Body>
-                <StackPanel Spacing="6" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <!-- 見出し行（作者仕様2026-08-10 再構成）＝カテゴリ　材名。 -->
-                        <!-- ★閉じるボタン（作者指示2026-08-11）＝右パネルだけを畳む。TABでも同じことが起きる（2段で閉じる）。 -->
-                        <Grid ColumnDefinitions="*,Auto">
+                <Grid x:Name="DetailBody" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="5" IsVisible="{Binding ProdDetail, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <!-- 見出しの行。✕＝右の欄だけを畳む（TAB でも同じ）。補助金は国営 100% の財では押せない。 -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                            <Image Source="{Binding ProdDetail.GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="32" Height="32" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding ProdDetail.Title}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
-                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="2" Padding="5,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding ProdDetail.Tier}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
-                            </Border>
+                            <Image Source="{Binding ProdDetail.GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="28" Height="28" VerticalAlignment="Center"/>
+                            <TextBlock FontSize="{StaticResource FontTitle}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding ProdDetail.Title}"/><Run Text="（" FontWeight="Normal" FontSize="{StaticResource FontBody}" Foreground="{StaticResource GrayBrush}"/><Run Text="{Binding ProdDetail.Tier}" FontWeight="Normal" FontSize="{StaticResource FontBody}" Foreground="{StaticResource GrayBrush}"/><Run Text="）" FontWeight="Normal" FontSize="{StaticResource FontBody}" Foreground="{StaticResource GrayBrush}"/>
+                            </TextBlock>
                             <Border IsVisible="{Binding ProdDetail.LegalMonopoly}" Background="#8A5A28" CornerRadius="2" Padding="5,0" VerticalAlignment="Center">
                                 <TextBlock Text="独占" Foreground="{StaticResource OnFillBrush}" FontSize="{StaticResource FontTiny}"/>
                             </Border>
                         </StackPanel>
-                        <!-- ★2026-09-23：手書きしていた Background/BorderThickness/Padding/Foreground を捨てて App.axaml の
-                             Button.close を呼ぶ（4つとも同値＝Transparent・0・8,2・#6B5230＝GrayBrush の色そのもの）。
-                             これで Focusable=False が付く＝画面中で**唯一** Focusable を落としていないボタンだった
-                             （押した後スペースキーがこのボタンへ行き、一時停止/再開が効かなくなる）。 -->
-                        <Button Grid.Column="1" Classes="close" Content="✕" Command="{Binding CloseProdDetailCommand}"
-                                FontSize="{StaticResource FontBody}" VerticalAlignment="Top"/>
-                        </Grid>
-                        <!-- 工場の席（作者の指示 2026-12-06）＝この財の工場の席に対する労働者（赤）・機械（青）・空き（灰）。席の無い財は出さない -->
-                        <ctl:SeatBars Line="{Binding ProdSeats}"/>
-                        <Grid ColumnDefinitions="*,16,*">
-                            <StackPanel Grid.Column="0">
-                                <ctl:StatRow Label="生産量" Value="{Binding ProdDetail.ProdText}"/>
-                                <ctl:StatRow Label="国内消費" Value="{Binding ProdDetail.SoldText}"/>
-                                <ctl:StatRow Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <ctl:StatRow Label="移出量" Value="{Binding ProdDetail.ExpText}"/>
-                                <ctl:StatRow Label="移入量" Value="{Binding ProdDetail.ImpText}"/>
-                                <ctl:StatRow Label="工場の数" Value="{Binding ProdFlowFactories}"/>
-                            </StackPanel>
-                        </Grid>
-                        <!-- 稼働率の内訳（作者の指示 2026-12-15「稼働率が下がっている場合の因果が読みづらい」）：先頭が稼働率、続く 4 行が積の因子。値の左に因子の元。 -->
-                        <Border Height="1" Background="{StaticResource LineBrush}" IsVisible="{Binding ProdHasUtil}"/>
-                        <ItemsControl ItemsSource="{Binding ProdUtilRows}" IsVisible="{Binding ProdHasUtil}">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <Button Classes="mini" Classes.active="{Binding ProdDetail.SubsidyOn}" ClickMode="Press" IsEnabled="{Binding ProdDetail.CanSubsidize}"
+                                    Content="補助金" Command="{Binding ProdDetail.ToggleSubsidyCommand}"/>
+                            <Button Classes="mini" Classes.active="{Binding ProdDetail.MonopolyOn}" ClickMode="Press"
+                                    Content="専売" Command="{Binding ProdDetail.ToggleMonopolyCommand}"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="close" Content="✕" Command="{Binding CloseProdDetailCommand}" FontSize="{StaticResource FontBody}" VerticalAlignment="Top"/>
+                    </Grid>
+                    <!-- 工場の定員（労働者・機械・空き）。席の無い農場と鉱山は、能力いっぱいの時の人数を定員にする（ProductionFlow.SeatsOfSelected） -->
+                    <ctl:SeatBars Grid.Row="1" Line="{Binding ProdSeats}"/>
+                    <!-- 量の 2 列。移入量・移出量は自国の州の間の取引も含む（州ごとの市場の台帳の和）。稼働率が満ちていない時は一番の足かせを横に書く -->
+                    <Grid Grid.Row="2" ColumnDefinitions="*,16,*">
+                        <StackPanel Grid.Column="0">
+                            <ctl:StatRow Label="工場数" Value="{Binding ProdFlowFactories}"/>
+                            <ctl:StatRow Label="生産量" Value="{Binding ProdDetail.ProdText}"/>
+                            <ctl:StatRow Label="移入量" Value="{Binding ProdDetail.ImpText}"/>
+                            <ctl:StatRow Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <ctl:StatRow Label="稼働率" Value="{Binding ProdUtilText}" ValueBrush="{Binding ProdUtilBrush}" Note="{Binding ProdUtilLimit}"/>
+                            <ctl:StatRow Label="国内消費" Value="{Binding ProdDetail.SoldText}"/>
+                            <ctl:StatRow Label="移出量" Value="{Binding ProdDetail.ExpText}"/>
+                        </StackPanel>
+                    </Grid>
+                    <!-- 左＝レシピごと（式・今の生産コスト・推移の線＝赤茶が生産コスト・灰が販売価格・同じ目盛り）。右＝販売価格（灰）と世界価格（青）の推移＝灰は左右とも販売価格。 -->
+                    <Grid Grid.Row="3" ColumnDefinitions="*,10,*">
+                        <ItemsControl Grid.Column="0" ItemsSource="{Binding ProdRecipes}">
                             <ItemsControl.Styles>
-                                <Style Selector="TextBlock.total"><Setter Property="FontWeight" Value="Bold"/></Style>
+                                <Style Selector="Border.recipe"><Setter Property="BorderBrush" Value="Transparent"/></Style>
+                                <Style Selector="Border.recipe.cheap"><Setter Property="BorderBrush" Value="{StaticResource InkBrush}"/></Style>
+                                <Style Selector="TextBlock.rtitle"><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
+                                <Style Selector="TextBlock.rtitle.dim"><Setter Property="Foreground" Value="{StaticResource Gray70Brush}"/></Style>
                             </ItemsControl.Styles>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProdUtilRow">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,1">
-                                        <TextBlock Grid.Column="0" Text="{Binding Label}" Classes.total="{Binding IsTotal}" FontSize="{StaticResource FontBody}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Note}" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding Value}" Classes.total="{Binding IsTotal}" FontSize="{StaticResource FontBody}" Foreground="{Binding ValueBrush}" MinWidth="44" TextAlignment="Right" VerticalAlignment="Center"/>
-                                    </Grid>
+                                <DataTemplate x:DataType="vm:ProdRecipeChart">
+                                    <Border Classes="recipe" Classes.cheap="{Binding Cheapest}" BorderThickness="1" CornerRadius="3" Padding="4,2" Margin="0,0,0,4">
+                                        <Grid RowDefinitions="Auto,*">
+                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                <TextBlock Grid.Column="0" Classes="rtitle" Classes.dim="{Binding !Open}" Text="{Binding Title}" FontSize="{StaticResource FontSmall}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding CostNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource RustBrush}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <ctl:LineChart Grid.Row="1" MinHeight="24" IsVisible="{Binding HasLine}" Values="{Binding Cost}" Stroke="{StaticResource RustBrush}"
+                                                           Values2="{Binding Price}" Stroke2="{StaticResource GrayBrush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <!-- 材料（素材だけ・詰まりが先頭）＝投入充足の元。行を押すとその財へ移る。 -->
-                        <TextBlock Text="材料" Classes="section" Margin="0,4,0,0" IsVisible="{Binding ProdFlowHasMaterials}"/>
-                        <ctl:TableView x:Name="MaterialsTable" Snapshot="{Binding ProdFlowMaterials}" FillWidth="True" IsVisible="{Binding ProdFlowHasMaterials}"/>
-                        <!-- ⑥2段組＝【左】生産にかかるコスト（限界費用の内訳・合計＝生産コスト）／【右】価格の積み上げ（合計＝販売価格）。
-                             どちらもエンジン（ProductionDiag）の実式そのもの＝番人テストが「積み上げ＝実際の値」を固定している
-                             （左＝合計が限界費用 mc に一致／右＝合計が買い手の払う価格に一致）。
-                             「需要と供給」にカーソルを合わせると駆動値（在庫／目標・寡占・関税・穀物法・世界価格）、
-                             「人件費」は労働の内訳、「販売価格」は市場価格（段1の小計）。 -->
-                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,6,0,2"/>
-                        <!-- ★合計を**同じ高さで横並び**にする（作者フィードバック2026-08-10）＝2段組は行数が違う
-                             （左＝材の本数＋人件費＋管理・資本費／右＝固定7行）ので、そのままでは「生産コスト:£n」と
-                             「販売価格:£n」の高さがずれていた。両段を VerticalAlignment=Bottom にして**下端で揃える**＝
-                             短い側（多くは左）が下寄せになり、最後の要素どうし＝合計行が必ず同じ高さに来る。
-                             どちらが長くても成り立つ（行が増減しても崩れない）。区切り線と合計の下余白も左右で同値にする。 -->
-                        <!-- 左右の欄の見出し（W13）＝右の「物価水準」「需要と供給」が左の材料の行の数に見えないよう、欄ごとに名を付ける -->
-                        <Grid ColumnDefinitions="*,8,140">
-                            <TextBlock Grid.Column="0" Text="費用の内訳" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource GrayBrush}"/>
-                            <TextBlock Grid.Column="2" Text="価格の積み上げ" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource GrayBrush}"/>
-                        </Grid>
-                        <Grid ColumnDefinitions="*,8,140">
-                            <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
-                                <ItemsControl ItemsSource="{Binding ProdDetail.CostRows}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ProdCostRow">
-                                            <!-- 左＝材名(×数量)は * 列（幅が足りない時に縮むのはここだけ）／右＝供給率・基本価格比・金額は Auto＝切らせない。
-                                                 供給率（作者指示2026-08-10 F）＝その材の配給率（Market.LastRation）。足りていない材だけ赤＝**どの材が足りないか**が1行で読める
-                                                 （旧「材料供給」は素材の最小1本の集計値で、どの材かは分からなかった）。列は常に出す（人件費＝労働の充足／管理・資本費＝「—」）。
-                                                 比の基準は**その材の基本価格**（世界価格ではない・作者フィードバック2026-08-10 項目1）＝右段の積み上げと同じ物差し -->
-                                            <!-- ★供給率は**左寄せ**（作者指示2026-08-11）＝材名のすぐ右に置く。
-                                                 旧は右端へ寄せていたので、どの材の供給かが目で追いにくかった。 -->
-                                            <!-- ★レシピごとに分ける（作者要望2026-09-07 (3)）＝材料行の並びの末尾に、そのレシピの合計行を1本置く。
-                                                 合計行＝左にレシピ式（グアノ×1／硫酸×0.35 ＋ 硫黄×0.25）・右に「生産コスト £n」を右寄せ。
-                                                 レシピが1本の財でも同じ形（従来の器の外の合計は廃止＝どのレシピの合計かが言えなかった）。 -->
-                                            <StackPanel>
-                                                <Grid ColumnDefinitions="Auto,58,*,Auto,Auto" ColumnSpacing="4" Margin="0,1" Background="Transparent"
-                                                      IsVisible="{Binding IsLine}"
->
-                                                    <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}" TextTrimming="CharacterEllipsis" MaxWidth="128"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Fill}" FontSize="{StaticResource FontTiny}" Foreground="{Binding FillBrush}" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="3" Text="{Binding Ratio}" FontSize="{StaticResource FontTiny}" Foreground="{Binding RatioBrush}" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="4" Text="{Binding Amount}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Right"/>
-                                                </Grid>
-                                                <StackPanel IsVisible="{Binding IsGroup}" Margin="0,3,0,5" Background="Transparent" ToolTip.Tip="{Binding Tip}">
-                                                    <TextBlock Text="{Binding Label}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{Binding FillBrush}" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding Fill}" FontSize="{StaticResource FontSmall}" Foreground="{Binding FillBrush}" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding Amount}" FontSize="{StaticResource FontSmall}" Foreground="{Binding FillBrush}"/>
-                                                </StackPanel>
-                                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,3" IsVisible="{Binding IsTotal}"/>
-                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,2" Background="Transparent"
-                                                      IsVisible="{Binding IsTotal}"
->
-                                                    <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}"
-                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="{StaticResource FontLead}" FontWeight="Bold"
-                                                               Foreground="{StaticResource InkBrush}" TextAlignment="Right"/>
-                                                </Grid>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
-                                <ItemsControl ItemsSource="{Binding ProdDetail.PriceStack}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ProdPriceRow">
-                                            <Grid ColumnDefinitions="*,54" Margin="0,1" Background="Transparent"
->
-                                                <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Right"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,3"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,2" Background="Transparent"
->
-                                    <TextBlock Text="販売価格：" FontSize="{StaticResource FontLead}" FontWeight="Bold" Foreground="{StaticResource GrayBrush}"/>
-                                    <TextBlock Text="{Binding ProdDetail.PriceTotalText}" FontSize="{StaticResource FontLead}" FontWeight="Bold" Foreground="{StaticResource InkBrush}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
-                        <!-- ⑦4つのレバーをスイッチ式ボタンへ統一（作者仕様2026-08-09 項目2）＝1つのボタンのON/OFF。ONは .active の濃い塗り。
-                             補助金ON＝満額・専売ON＝エンジンの標準率（Coefficients.StateMonopolyMargin）。高価でも輸入⇔安価でも輸出は相反するので排他（一方をONにすると他方はOFF）。
-                             ClickMode=Press＝上の行が伸縮してボタンがずれても押下で確定する（離上時の当たり判定に頼らない）。
-                             幅が足りない時は WrapPanel が折る（実測2026-08-04＝4つ横並びは4つ目が見切れた） -->
-                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
-                            <!-- 補助金は国営持分に効かない（作者裁定2026-08-10「国営工場は補助金の対象外」）＝国営100%なら無効化する。
-                                 ★無効なボタンはツールチップを出せないので透明Borderで包む（カウンター列と同じ作法）＝
-                                   押せない理由（国営100%／産地なし）と、押せる時に効く持分（民営持分 n%）が読める。 -->
-                            <StackPanel Spacing="1">
-                                <Button Classes="mini" Classes.active="{Binding ProdDetail.SubsidyOn}" ClickMode="Press"
-                                        IsEnabled="{Binding ProdDetail.CanSubsidize}"
-                                        Content="補助金" Command="{Binding ProdDetail.ToggleSubsidyCommand}"/>
-                                <TextBlock Text="{Binding ProdDetail.SubsidyTip}" IsVisible="{Binding ProdDetail.SubsidyTip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                           FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}"/>
-                            </StackPanel>
-                            <Button Classes="mini" Classes.active="{Binding ProdDetail.MonopolyOn}" ClickMode="Press"
-                                    Content="専売" Command="{Binding ProdDetail.ToggleMonopolyCommand}"/>
-                        </WrapPanel>
-                        <!-- 価格の推移（自国の首都の価格と世界価格・四半期に 1 点・同じ目盛り）。凡例が今の値を兼ねる -->
-                        <StackPanel Spacing="2" Margin="0,4,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="14">
+                        <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="0,2,0,4">
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <Rectangle Width="12" Height="2" Fill="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="国内価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding ProdFlowPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="販売価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ProdSalePriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
@@ -353,27 +264,11 @@
                                     <TextBlock Text="{Binding ProdFlowWorldPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
-                            <ctl:LineChart Height="64" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdFlowPriceDomestic}" Stroke="{StaticResource GrayBrush}"
-                                           Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{Binding PriceLabelFormat}"/>
-                        </StackPanel>
-                        <!-- ②シェアは**2行**（作者指示2026-08-10 D）＝「生産シェア n%　〇〇が世界のn%を生産」／
-                             「輸出シェア n%　〇〇が世界のn%を輸出」。首位は生産と輸出で別の国になる（作って自国で食う国／中継する国）。 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding ProdDetail.ProdShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.ProdShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <TextBlock Text="{Binding ProdDetail.TopProducerLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.TopProducerLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding ProdDetail.ExportShareLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.ExportShareLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                            <TextBlock Text="{Binding ProdDetail.TopExporterLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}"
-                                       IsVisible="{Binding ProdDetail.TopExporterLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                        </StackPanel>
-                        <!-- 用途（使った量が 0 の行は出さない・作者の指示 2026-12-15）。先頭は国民がそのまま買う分。行を押すとその財へ移る（国民の行は移らない）。 -->
-                        <TextBlock Text="用途" Classes="section" Margin="0,4,0,0" IsVisible="{Binding ProdFlowHasUses}"/>
-                        <ctl:TableView x:Name="UsesTable" Snapshot="{Binding ProdFlowUses}" FillWidth="True" IsVisible="{Binding ProdFlowHasUses}"/>
-                </StackPanel>
+                            <ctl:LineChart Grid.Row="1" MinHeight="24" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdSalePrice}" Stroke="{StaticResource GrayBrush}"
+                                           Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
             </ctl:Section.Body>
         </ctl:Section>
 

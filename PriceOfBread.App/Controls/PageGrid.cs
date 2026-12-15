@@ -222,8 +222,13 @@ public sealed class Section : Border
     {
         ScrollsProperty.Changed.AddClassHandler<Section>((s, _) => s.MountBody());
         HeaderRightProperty.Changed.AddClassHandler<Section>((s, _) => s._headerRight.Content = s.HeaderRight);
-        TitleProperty.Changed.AddClassHandler<Section>((s, _) => LatinText.Fill(s._title, s.Title, Brush("GrayBrush", Brushes.Gray)));   // 見出しの中の数字は本文の灰（見出しの字は淡い灰・点検⑯）
+        TitleProperty.Changed.AddClassHandler<Section>((s, _) => s.FillTitle());
+        // 隠した欄をもう一度見せた時に題を組み直す（2026-12-15）：字の並び（Inlines）を持つ題は、隠れて戻ると字の組みが空の古い物のまま残り、
+        //   題が白く抜けた（生産の財の表＝財を選ぶと隠れ、外すと戻る欄で起きた。Inlines の字は残っていた）。
+        IsVisibleProperty.Changed.AddClassHandler<Section>((s, e) => { if (e.NewValue is true) s.FillTitle(); });
     }
+
+    private void FillTitle() => LatinText.Fill(_title, Title, Brush("GrayBrush", Brushes.Gray));   // 見出しの中の数字は本文の灰（見出しの字は淡い灰・点検⑯）
 
     public Section()
     {

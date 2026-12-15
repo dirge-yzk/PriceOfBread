@@ -100,6 +100,58 @@ public static class ProductionDiag
         static int DecadeOf(Producer p) => p.DiscoveryRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
     }
 
+    /// <summary>レシピ 1 本の費用と販売価格（画面の選択財の欄・作者 2026-12-15）。採算（<see cref="ExplainUtilization"/>）と同じ側で読む＝
+    /// 作り手の居る州の能力で重みを付けた mc（MineralSelfCost＋InputCostPerUnit）と市場価格（その州の局所の通貨）。能力が 0 の時は作り手の素の平均。</summary>
+    public readonly record struct RecipeCost(string RecipeName, Input[] Inputs, double Mc, double Price, double Capacity, bool Open, string Key);
+
+    /// <summary>自国でこの財を作るレシピごとの <see cref="RecipeCost"/>（倒産を除く・並びは <see cref="ExplainCostByRecipe"/> と同じ発見の年代順）。作り手が居なければ空。
+    /// Key＝レシピの名前と投入の財の番号（記録の鍵・並びが入れ替わっても同じレシピは同じ鍵）。</summary>
+    public static RecipeCost[] ExplainRecipeCosts(World w, int goodId)
+    {
+        var coef = w.Coef;
+        var reps = new List<Producer>(2);
+        var sums = new List<double[]>(2);   // [能力, 能力×mc, 能力×価格, 数, mc の和, 価格の和]
+        var open = new List<bool>(2);
+        foreach (var region in w.Regions)
+        {
+            if (goodId < 0 || goodId >= region.Markets.Length) continue;
+            foreach (var s in region.Producers)
+            {
+                if (s.GoodId != goodId || s.Bankrupt) continue;
+                int k = -1;
+                for (int i = 0; i < reps.Count; i++) if (SameRecipe(reps[i], s)) { k = i; break; }
+                if (k < 0) { reps.Add(s); sums.Add(new double[6]); open.Add(false); k = reps.Count - 1; }
+                double mc = EconomyStep.MineralSelfCost(s, region, coef, w) + EconomyStep.InputCostPerUnit(s, region, region, coef);
+                double price = region.Markets[goodId].Price;
+                var a = sums[k];
+                a[0] += s.Capacity; a[1] += s.Capacity * mc; a[2] += s.Capacity * price; a[3] += 1; a[4] += mc; a[5] += price;
+                if (Discovery.Gate(region, s) > TechGateClosed) open[k] = true;
+            }
+        }
+        var order = new int[reps.Count];
+        for (int i = 0; i < order.Length; i++) order[i] = i;
+        Array.Sort(order, (x, y) =>
+        {
+            int c = DecadeOf(reps[x]).CompareTo(DecadeOf(reps[y]));
+            return c != 0 ? c : x.CompareTo(y);
+        });
+        var outp = new RecipeCost[reps.Count];
+        for (int i = 0; i < order.Length; i++)
+        {
+            int k = order[i];
+            var a = sums[k];
+            bool byCap = a[0] > Eps;
+            double mc = byCap ? a[1] / a[0] : a[4] / a[3];
+            double price = byCap ? a[2] / a[0] : a[5] / a[3];
+            var r = reps[k];
+            var key = new System.Text.StringBuilder(r.RecipeName);
+            foreach (var inp in r.Inputs) key.Append('.').Append(inp.GoodId);
+            outp[i] = new RecipeCost(r.RecipeName, r.Inputs.ToArray(), mc, price, a[0], open[k], key.ToString());
+        }
+        return outp;
+        static int DecadeOf(Producer p) => p.DiscoveryRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
+    }
+
     private static bool SameRecipe(Producer a, Producer b)
     {
         if (!string.Equals(a.RecipeName, b.RecipeName, StringComparison.Ordinal)) return false;
