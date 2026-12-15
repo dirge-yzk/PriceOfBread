@@ -282,6 +282,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
         "CapitalHeadroomFromReturn",   // (1588) c180hb：(1581) c179hr の焼き込み＝外資の余地は常に 目標×設備の収益の持ち分（旧の max(0, 目標−国の平均の工業化度) の枝は消えた・番人は CapitalHeadroomReturnTests）
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
         "PromotionGateHigherEdu",   // (1578) c178dl：技師・研究者への昇格を高等教育の充足で絞る度合い（既定 0＝絞らない・休眠）の削除＝Meritocracy.cs の 2 行ごと（S08-007）

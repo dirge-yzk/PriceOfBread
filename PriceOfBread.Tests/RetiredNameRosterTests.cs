@@ -76,6 +76,8 @@ public class RetiredNameRosterTests
         ("DeletedTt1881", new Regex(@"\b(ThreatRailTargetWeight|TransportCongestionWeight)\b", RegexOptions.Compiled), "2026-12-14", "(1881) c260tt 名簿 239・243・商船と鉄道の目標を州の取引の潜在量の和×(1＋植民地の船の負担)へ替え、脅威の掛け算と混雑の項を係数ごと消した（上書き 22 (c) ④・台帳 A074 ⑦・作者 12-11「推奨で」で推奨を採った）"),
         ("DeletedBc1910", new Regex(@"\b(NoContactCollapseBlank|CollapseEndsWar|CollapseLoserFullWeary|UnificationWarOutlook|WarGateSkipsThreat|UnificationPeaceAnnex|MediationSparesAlly|WantsUnifWar)\b", RegexOptions.Compiled), "2026-12-15", "(1910) c267bc 焼き込みの束 B：崩壊の講和と統一戦争まわりの旗 8 本を旧の道ごと消した（接触なしの白紙・崩壊で講和・崩壊の負け手の満額・統一戦争の見通し・脅威の分を除く開戦の門・統一の講和の併合・調停で同盟を拒まない・統一戦争を望む）。(1914) 番人の行を足した"),
         ("WorldPension", new Regex(@"\b(w|src|fr|_player)\.Pension\b", RegexOptions.Compiled), "2026-12-15", "上書き 24 (d) ⓪・(1919) c269pn 年金の写し World.Pension を消した＝読み手は SocialSecurityLaw を直に読む"),
+        ("DeletedBd1915", new Regex(@"\b(ScarceMineralOnlySulfur|LandRouteEnabled|RailLayTerrain)\b", RegexOptions.Compiled), "2026-12-15", "(1915) c268bd 焼き込みの束：旗 3 本（希少鉱物は硫黄だけ・陸路の直行・線路を敷く量に地形）を旧の道ごと消した。(1929) 番人の行を足した"),
+        ("AiDevelopmentalSubsidy", new Regex(@"\bAiDevelopmentalSubsidy\b", RegexOptions.Compiled), "2026-12-15", "(1918) c269sb 発展の補助の枝と旗を消した（補助は売上の上乗せの 1 本）。(1929) 番人の行を足した"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -246,5 +248,11 @@ public class RetiredNameRosterTests
         foreach (var r in Roster)
             foreach (char c in r.Rx.ToString())
                 Assert.False(c < 0x20, r.Name + " の正規表現に制御文字 0x" + ((int)c).ToString("X2"));
+    }
+    /// <summary>(1929) c271tq 0 の 116：World に Pension の名の欄・性質・メソッドが無い（年金の写し World.Pension は (1919) で消した＝読み手は SocialSecurityLaw を直に読む）。名簿の行 WorldPension は w.Pension などの綴りだけを見る＝別の名の変数（x.Pension）で戻っても拾えない所を、型の側から見張る。</summary>
+    [Fact]
+    public void Worldに年金の写しの欄が戻っていない()
+    {
+        Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("Pension", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static));
     }
 }
