@@ -31,10 +31,10 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Bp3State> Bp3States = new();
     static Bp3State B3(World w) => Bp3States.GetValue(w, _ => new Bp3State());
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, Bp3Sink> Bp3Sinks = new();
-    sealed class Bp3Sink { public System.IO.StreamWriter? M, Lf, Hi, W, E; }
+    sealed class Bp3Sink { public System.IO.StreamWriter? M, Lf, Hi, W, E, G; }
     static bool Bp3MOn => Wants("bp3m_s");
     static bool Bp3HiOn => Wants("bp3hi_s");
-    static bool Bp3WOn => Wants("bp3w_s") || Wants("bp3e_s");
+    static bool Bp3WOn => Wants("bp3w_s") || Wants("bp3e_s") || Wants("bp3g_s");
 
     static string TierOf(Region r) => r.Tier == RegionTier.Colonial ? "C" : "H";
 
@@ -147,6 +147,19 @@ public static partial class Instruments
         double rev = w.LastRevenuePerMonth.Value;
         double gdp = w.GdpPerMonth.Value;
         double broad = w.BroadMoney.Value;
+        int cemN = 0, cemF = 0, cem2 = 0, cem10 = 0, cemNH = 0, cemFH = 0, cem2H = 0, cem10H = 0;   // セメントの値段÷(参照×州の物価)：床（0.01）の近く
+        double cemRef = Catalog.RefPrices[Catalog.CementId];
+        foreach (var r in w.Regions)
+        {
+            if (Catalog.CementId >= r.Markets.Length) continue;
+            double pl = r.PriceLevel > 0 ? r.PriceLevel : 1.0;
+            double cr = r.Markets[Catalog.CementId].Price / (cemRef * pl);
+            bool home = r.Tier != RegionTier.Colonial;
+            cemN++; if (home) cemNH++;
+            if (cr < 0.0105) { cemF++; if (home) cemFH++; }
+            if (cr < 0.02) { cem2++; if (home) cem2H++; }
+            if (cr < 0.1) { cem10++; if (home) cem10H++; }
+        }
         double stateOut = 0; for (int k = (int)TreasuryCat.Army; k < (int)TreasuryCat.Count; k++) stateOut += Math.Max(0, b.Cat[k]);
         b.MRows.Add(string.Join('\t',
             NameOf(w), F(w.Year), F(b.MonthInQuarter), w.WarmupFrozen ? "1" : "0",
@@ -157,7 +170,8 @@ public static partial class Instruments
             F(savPos), F(savNeg), F(lf), F(lfd), F(b.BackstopSum), F(b.BackstopN),
             F(w.LastExportValue), F(w.LastImportValue), F(w.LastImmigration), F(w.LastEmigration), F(w.ForeignCapitalIn.Value), F(w.CapitalAbroad.Value),
             F(b.Edu), F(b.AdminPure), F(b.Infra), F(b.Welfare), F(b.Soldier), F(b.Army - b.Soldier), F(b.FactoryBuild), F(b.Subsidy), F(b.Monopoly), F(b.StateFactory), F(stateOut),
-            F(b.EduRegions), F(b.EduBound), F(b.EduNeedCef), F(b.EduWant)));
+            F(b.EduRegions), F(b.EduBound), F(b.EduNeedCef), F(b.EduWant),
+            F(cemN), F(cemF), F(cem2), F(cem10), F(cemNH), F(cemFH), F(cem2H), F(cem10H)));
         foreach (var (c, v) in b.LfClass) if (v != 0) b.LfRows.Add(string.Join('\t', NameOf(w), F(w.Year), F(b.MonthInQuarter), "class", F(c), "-", F(v), "-"));
         foreach (var (rn, t) in b.LfRegion) if (t.Need != 0) b.LfRows.Add(string.Join('\t', NameOf(w), F(w.Year), F(b.MonthInQuarter), "region", rn, t.Tier, F(t.Need), F(t.N)));
         b.Edu = b.AdminPure = b.Infra = b.Welfare = b.Soldier = b.Army = b.FactoryBuild = b.Subsidy = b.Monopoly = b.StateFactory = 0;
@@ -188,7 +202,7 @@ public static partial class Instruments
         string qs = q.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (b.MRows.Count > 0)
         {
-            var o = Bp3Open(ref sk.M, "bp3m", seed, "q\tnation\tyear\tmonthInQ\twarm\tpriceLevel\tcostPriceLevel\tfiatPressureAcc\tgdpReal\tgdpTrend\tbroadMoney\tbaseMoney\tmoRatio\tmoTrend\tconvertibility\texchangeRate\tgovDebt\ttreasury\tlastRevenue\tspendable\tspendableOverLine\topulenceLine\tclaims\tpayable\tpayRate\tdevaluedAtRate\tdevRoom\tdevCap\thaircut\tissue\ttotSavAtDev\tsavPos\tsavNeg\tlossFinancedCum\tlossFinancedDelta\tbackstopSum\tbackstopN\texportValue\timportValue\timmigration\temigration\tforeignCapitalIn\tcapitalAbroad\tpayEdu\tpayAdmin\tpayInfra\tpayWelfare\tpaySoldier\tpayMilGoods\tpayFactoryBuild\tpaySubsidy\tmonopolyNeg\tstateFactoryNeg\tstateOutTotal\teduRegions\teduBound\teduNeedCef\teduWant");
+            var o = Bp3Open(ref sk.M, "bp3m", seed, "q\tnation\tyear\tmonthInQ\twarm\tpriceLevel\tcostPriceLevel\tfiatPressureAcc\tgdpReal\tgdpTrend\tbroadMoney\tbaseMoney\tmoRatio\tmoTrend\tconvertibility\texchangeRate\tgovDebt\ttreasury\tlastRevenue\tspendable\tspendableOverLine\topulenceLine\tclaims\tpayable\tpayRate\tdevaluedAtRate\tdevRoom\tdevCap\thaircut\tissue\ttotSavAtDev\tsavPos\tsavNeg\tlossFinancedCum\tlossFinancedDelta\tbackstopSum\tbackstopN\texportValue\timportValue\timmigration\temigration\tforeignCapitalIn\tcapitalAbroad\tpayEdu\tpayAdmin\tpayInfra\tpayWelfare\tpaySoldier\tpayMilGoods\tpayFactoryBuild\tpaySubsidy\tmonopolyNeg\tstateFactoryNeg\tstateOutTotal\teduRegions\teduBound\teduNeedCef\teduWant\tcemRegions\tcemFloor0105\tcemBelow002\tcemBelow01\tcemRegionsHome\tcemFloor0105Home\tcemBelow002Home\tcemBelow01Home");
             foreach (var row in b.MRows) o.WriteLine(qs + "\t" + row);
             b.MRows.Clear();
         }
@@ -205,6 +219,33 @@ public static partial class Instruments
             b.HiRows.Clear();
         }
         b.MonthInQuarter = 0;
+        if (yearEnd && picked && Wants("bp3g_s"))
+        {
+            var go = Bp3Open(ref sk.G, "bp3g", seed, "q\tnation\tyear\tregion\ttier\tpopK\tinfraFill\tsanitation\tdiseasePressure\thealthDemand\thealthPrice\tsites\tconstructionLeftSum\tconstructionPayPerDaySum\tinfraBudget"
+                + "\tcementPrice\tcementRatio\tcementRation\tcementStock\tcementProduced\tcementDemand\tironPrice\tironRatio\tironRation\tironStock\tironProduced\tironDemand"
+                + "\tclayPrice\tclayRatio\tclayRation\tclayStock\tclayProduced\tclayDemand\tcoalPrice\tcoalRatio\tcoalRation\tcoalStock\tcoalProduced\tcoalDemand"
+                + "\tsteelPrice\tsteelRatio\tsteelRation\tsteelStock\tsteelProduced\tsteelDemand");
+            foreach (var r in w.Regions)
+            {
+                double pop = 0; foreach (var p in r.Pops) pop += p.Size;
+                int sites = 0; double cl = 0, cp = 0;
+                foreach (var s in r.Producers) if (s.ConstructionLeft > 0) { sites++; cl += s.ConstructionLeft; cp += s.ConstructionPayPerDay; }
+                var d = b.Dis.TryGetValue(r, out var dv) ? dv : (double.NaN, double.NaN, double.NaN);
+                double pl = r.PriceLevel > 0 ? r.PriceLevel : 1.0;
+                var sb = new System.Text.StringBuilder();
+                sb.Append(string.Join('\t', qs, NameOf(w), F(w.Year), r.Name, TierOf(r), F(pop / 1000.0), F(r.InfraFill), F(d.Item1), F(d.Item2),
+                    Catalog.HealthcareId < r.Markets.Length ? F(r.Markets[Catalog.HealthcareId].LastDemand) : "nan",
+                    Catalog.HealthcareId < r.Markets.Length ? F(r.Markets[Catalog.HealthcareId].Price) : "nan",
+                    F(sites), F(cl), F(cp), F(r.InfraBudget)));
+                foreach (int g in (int[])[Catalog.CementId, Catalog.IronId, Catalog.ClayId, Catalog.CoalId, Catalog.SteelId])
+                {
+                    var m = r.Markets[g];
+                    sb.Append('\t').Append(F(m.Price)).Append('\t').Append(F(m.Price / (Catalog.RefPrices[g] * pl))).Append('\t').Append(F(m.LastRation.Value))
+                      .Append('\t').Append(F(m.Stock)).Append('\t').Append(F(m.LastProduced)).Append('\t').Append(F(m.LastDemand));
+                }
+                go.WriteLine(sb.ToString());
+            }
+        }
         if (!yearEnd || !picked || !Bp3WOn) return;
         var c = w.Coef;
         foreach (var r in w.Regions)
@@ -224,7 +265,7 @@ public static partial class Instruments
                     F(o.Item1), F(o.Item2), F(o.Item3), F(o.Item4), s.OwnerPopIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     (uint)s.OwnerPopIndex < (uint)r.Pops.Count ? F(r.Pops[s.OwnerPopIndex].Savings.Value) : "nan",
                     F(r.InfraFill), F(r.SoapFill), F(d.Item1), F(d.Item2), F(d.Item3), F(r.InfraBudget), s.Bankrupt ? "1" : "0"));
-                int[] ins = [Catalog.CementId, Catalog.SteelId, Catalog.IronId, Catalog.LaborId, Catalog.AdvLaborId];
+                int[] ins = [Catalog.CementId, Catalog.SteelId, Catalog.IronId, Catalog.LaborId, Catalog.AdvLaborId, Catalog.ClayId, Catalog.CoalId];
                 foreach (int g in ins)
                 {
                     bool uses = false; foreach (var inp in s.Inputs) if (inp.GoodId == g) uses = true;
@@ -232,7 +273,7 @@ public static partial class Instruments
                     sb.Append('\t').Append(uses ? "1" : "0").Append('\t').Append(F(m.LastRation.Value)).Append('\t').Append(F(m.Stock)).Append('\t').Append(F(m.Price));
                 }
                 var wo = Bp3Open(ref sk.W, "bp3w", seed, "q\tnation\tyear\tregion\ttier\trecipe\tcapacity\toutput\tdesired\tlastInputFill\tlastMaterialFill\tprofitFactor\tinvAdj\toutPrice\toutStock\toutTargetStock\trestartOrderValue\trestartOrderFill\townerRemainingBudget\townerSavingsAtOrder\townerIdx\townerSavingsNow\tinfraFill\tsoapFill\tsanitation\tdiseasePressure\thealthDemandBoost\tinfraBudget\tbankrupt"
-                    + "\tcementUses\tcementRation\tcementStock\tcementPrice\tsteelUses\tsteelRation\tsteelStock\tsteelPrice\tironUses\tironRation\tironStock\tironPrice\tlaborUses\tlaborRation\tlaborStock\tlaborPrice\tadvUses\tadvRation\tadvStock\tadvPrice");
+                    + "\tcementUses\tcementRation\tcementStock\tcementPrice\tsteelUses\tsteelRation\tsteelStock\tsteelPrice\tironUses\tironRation\tironStock\tironPrice\tlaborUses\tlaborRation\tlaborStock\tlaborPrice\tadvUses\tadvRation\tadvStock\tadvPrice\tclayUses\tclayRation\tclayStock\tclayPrice\tcoalUses\tcoalRation\tcoalStock\tcoalPrice");
                 wo.WriteLine(sb.ToString());
             }
         }
@@ -242,7 +283,7 @@ public static partial class Instruments
     internal static void Bp3Close(MultiNationSim sim)
     {
         if (!Bp3Sinks.TryGetValue(sim, out var sk)) return;
-        sk.M?.Dispose(); sk.Lf?.Dispose(); sk.Hi?.Dispose(); sk.W?.Dispose(); sk.E?.Dispose();
-        sk.M = sk.Lf = sk.Hi = sk.W = sk.E = null;
+        sk.M?.Dispose(); sk.Lf?.Dispose(); sk.Hi?.Dispose(); sk.W?.Dispose(); sk.E?.Dispose(); sk.G?.Dispose();
+        sk.M = sk.Lf = sk.Hi = sk.W = sk.E = sk.G = null;
     }
 }

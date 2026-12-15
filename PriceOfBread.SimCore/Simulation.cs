@@ -1125,7 +1125,16 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.FishId, 0.55), new Input(Catalog.IronId, 0.3), new Input(Catalog.TinOreId, 0.05), new Input(Catalog.SaltId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
         // 下位インフラ＝水道局（#4 施設化）：建設会社(資本家所有)が労働力+技師+資材(セメント/鋼)で衛生インフラ(上下水道)を敷設＝流通不可の役務。国家が行政費で調達。
         producers.Add(new Producer { GoodId = Catalog.InfrastructureId, RecipeName = "水道局", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CementId, 0.4), new Input(Bp3Sandbox.SewerIron ? Catalog.IronId : Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });
+            Inputs = Bp3Sandbox.SewerRecipe switch   // 砂場（POB_SEWER）：0＝main と同じ
+            {
+                1 or 3 => [new Input(Catalog.CementId, 0.4), new Input(Catalog.IronId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)],
+                2 => [new Input(Catalog.ClayId, 0.2), new Input(Catalog.CoalId, 0.1), new Input(Catalog.CementId, 0.2), new Input(Catalog.IronId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)],
+                _ => [new Input(Catalog.CementId, 0.4), new Input(Bp3Sandbox.SewerIron ? Catalog.IronId : Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)],
+            } });
+        if (Bp3Sandbox.SewerRecipe == 3)   // 砂場 W3：鋼の製法を転炉鋼の発見で 2 本目として開く
+            producers.Add(new Producer { GoodId = Catalog.InfrastructureId, RecipeName = "水道局（鋼）", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+                OpenedByRow = Catalog.DiscoveryRowNamed("転炉鋼"),
+                Inputs = [new Input(Catalog.CementId, 0.4), new Input(Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });
         // === 植民地素材の国内代替（並存レシピ）＝封鎖/戦争で植民地材が高騰すると自動で勝つ＝輸入代替が創発（特別分岐なし）=== 平時は植民地材が安く既定レシピ（サトウキビ/パーム油）が勝つよう、国内材は係数をやや厚く＝普段は休眠・危機に起動。〔履歴 Simulation.cs#115〕
         producers.Add(new Producer { GoodId = Catalog.SugarId, RecipeName = "甜菜糖", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.VegetableId, 2.2), new Input(Catalog.LimestoneId, 0.3222), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SugarId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SugarId))] });
