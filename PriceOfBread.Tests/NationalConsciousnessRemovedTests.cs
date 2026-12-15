@@ -69,7 +69,7 @@ public class NationalConsciousnessRemovedTests
         var w = sim.Nations[0].World;
         w.ConscriptionLaw = ConscriptionLaw.Selective;
         w.Mobilized = true;
-        w.Coef.SoldierPayMult = 1e-4; w.Coef.MilitaryUpkeepScale *= 1e-4;
+        w.Coef.MilitaryEnvelopeShare = new Share(w.Coef.MilitaryEnvelopeShare.Value * 1e4); w.Coef.MilitaryUpkeepScale *= 1e-4;
         double before = w.ComputeSoldierSizeK();
         Military.Step(w, w.Coef, atWar: true);
         return (before, w.ComputeSoldierSizeK());

@@ -24,7 +24,7 @@ public class ConscriptDepthRemovalTests
         var w = sim.Nations[0].World; var c = w.Coef;
         w.ConscriptionLaw = law;
         w.Mobilized = false;
-        if (cheap) { c.SoldierPayMult = 1e-4; c.MilitaryUpkeepScale *= 1e-4; }
+        if (cheap) { c.MilitaryEnvelopeShare = new Share(c.MilitaryEnvelopeShare.Value * 1e4); c.MilitaryUpkeepScale *= 1e-4; }
         if (spending >= 0) w.SetMilitarySpending(new Share(spending), w.NavalSpendShare);
         if (atWar) sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower!, Score = 0 });
         w.SelfPower!.WarExhaustion = 0;
@@ -59,7 +59,7 @@ public class ConscriptDepthRemovalTests
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        double per = (size > 1e-9 ? earn / size : 0) * c.SoldierPayMult + equip * w.CostPriceLevel;
+        double per = (size > 1e-9 ? earn / size : 0) + equip * w.CostPriceLevel;
         double econNat = per > 1e-9 ? Military.EnvelopeOf(w, c) / per : 0;
         var econ = new double[n];
         for (int i = 0; i < n; i++) econ[i] = nat > 1e-9 ? econNat * man[i] / nat : 0;

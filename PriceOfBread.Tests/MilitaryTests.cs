@@ -53,7 +53,7 @@ public class MilitaryTests
             var w = sim.Nations[0].World;
             w.ConscriptionLaw = law;
             w.Mobilized = mobilized;
-            w.Coef.SoldierPayMult = 1e-4; w.Coef.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない
+            w.Coef.MilitaryEnvelopeShare = new Share(w.Coef.MilitaryEnvelopeShare.Value * 1e4); w.Coef.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない
             Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             Assert.True(w.Coef.MobilizationConscriptFrac.Value > w.Coef.ConscriptionFraction.Value, "前提が崩れた：総動員の深さが通常戦時の深さを超えない＝この番人は無意味");
             Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);
@@ -317,7 +317,7 @@ public class MilitaryTests
         Assert.Equal(calm.sav, hot.sav);
     }
 
-    /// <summary>★(140)（2026-09-30）：兵の給与は請求どおりの賃金（徴募の母数の働き盛り1人あたりの月収×SoldierPayMult×国家の支払い率 r＝SoldierPayBudget）で払い、
+    /// <summary>★(140)（2026-09-30）：兵の給与は請求どおりの賃金（徴募の母数の働き盛り1人あたりの月収×国家の支払い率 r＝SoldierPayBudget）で払い、
     /// 兵力の市場の値で払わない（旧＝兵力の参照価格 0.5×物価水準の価格の門で頭を押さえられた市場の値＝兵の給与が請求の 7〜99%）。
     /// 盤面＝仏の双子（同じ種で2四半期）＝月の頭に兵力の市場の値だけを 1/100 と 100 倍にして1か月＝兵士の月の所得が1ビットも違わず、給与の予算（名簿の兵×請求の単価×r）を受け取る。
     /// ⚠突然変異「市場の値で払う（旧）」「配給率を掛ける」で赤。⚠「価格の門を掛ける」は走らせていない（給与は予算に固定＝門を掛けても緑・(144) 反証の指摘）。
@@ -1864,7 +1864,7 @@ public class MilitaryTests
     /// <summary>★(161) 徴兵は兵1人を安くする（AI が作者に返した設計「徴兵は兵1人を安くする制度でもあった（仏・普が英より大きな軍を持てた理由）」・作者の承認は未確認）：
     /// 徴兵制（選抜・皆兵）の兵卒の給与＝徴兵の兵の手当＝徴募の母数の**頭数あたり**の所得（世帯の1人ぶんの暮らし＝糧食・被服と小遣い）・志願制＝**働き盛り1人あたり**（規定の給与）。
     /// 幹部の給与（質）の必要額は**どちらの法でも規定の給与**（将校と下士官は長期の職業軍人）。盤面＝仏（器を大きく＝給与の充足1・人口の側を0＝徴兵で兵が動かない）で1か月＝
-    /// 兵士の給与の請求（LastSoldierPayPerMonth）が Σ兵数×(兵卒の単価＋幹部の割合×規定の単価)×SoldierPayMult に一致（兵数と単価＝月の決算の直前に読む＝予算が読む値）。
+    /// 兵士の給与の請求（LastSoldierPayPerMonth）が Σ兵数×(兵卒の単価＋幹部の割合×規定の単価) に一致（兵数と単価＝月の決算の直前に読む＝予算が読む値）。
     /// ⚠突然変異「徴兵制でも規定の給与」「幹部の給与を兵卒の手当で数える」で赤。</summary>
     [Fact]
     public void 徴兵制の兵卒の給与は徴募の母数の頭数あたりで幹部の給与は規定の給与で数える()
@@ -1885,7 +1885,7 @@ public class MilitaryTests
                 double n = r.Pops[r.SoldierPopIndex].Size;
                 double kw = Military.RecruitWage(r, c, keep: true), rw = Military.RecruitWage(r, c);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
                 k += n * kw; g += n * rw;
-                e += n * ((conscript ? kw : rw) + cadre * rw) * c.SoldierPayMult;
+                e += n * ((conscript ? kw : rw) + cadre * rw);
             }
             sim.StepDayClose(); w.FlushLog();   // 30日目の締め＝月の決算（予算が立つ）
             return (w.LastSoldierPayPerMonth.Value, e, k, g, w.MilitaryTrainingFill);
@@ -1923,8 +1923,8 @@ public class MilitaryTests
         w.ConscriptionLaw = ConscriptionLaw.Selective;
         double estS = Military.EstablishmentOf(w, c, out _);
         Assert.True(estV > 0 && env > 0 && heads > wa, $"前提が崩れた：定員 {estV}・器 {env}・頭数 {heads}・働き盛り {wa}");
-        double equip = env / estV - earn / wa * c.SoldierPayMult;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
-        double expectS = env / (earn / heads * c.SoldierPayMult + equip);
+        double equip = env / estV - earn / wa;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
+        double expectS = env / (earn / heads + equip);
         Assert.True(estS > estV, $"徴兵制の定員 {estS} が志願制 {estV} より大きくない");
         Assert.True(Math.Abs(estS - expectS) <= 1e-9 * expectS, $"徴兵制の定員 {estS} ≠ 器÷(手当＋装備) {expectS}");
     }
