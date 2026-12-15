@@ -141,7 +141,7 @@ public class FoodLedgerTests
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 if (rx.IsMatch(c >= 0 ? line[..c] : line)) n++;
             }
-        Assert.True(n <= 3, $"FoodMet の書き手が増えた {n} > 3（増やすなら基準値の更新を宣言する）");
-        Assert.True(n >= 3, $"FoodMet の書き手が減った {n} < 3（①の締めを消したなら基準値を下げる）");
+        Assert.True(n <= 2, $"FoodMet の書き手が増えた {n} > 2（増やすなら基準値の更新を宣言する）");
+        Assert.True(n >= 2, $"FoodMet の書き手が減った {n} < 2（①の締めを消したなら基準値を下げる）");
     }
 }
