@@ -268,11 +268,12 @@ public static class MapFill
             var sea = _sea ??= new float[n];
             var seeded = new bool[_compCount];
             foreach (int c in seedCell) if (c >= 0 && comp[c] >= 0) seeded[comp[c]] = true;
-            // 出発点＝塗る種が取った陸のうち、8近傍に海がある格子（内陸から出ても縁を通る＝縁だけで足りる）。距離は段1の続き。
+            // 出発点＝国の種が取った陸のうち、8近傍に海がある格子（内陸から出ても縁を通る＝縁だけで足りる）。距離は段1の続き。
+            //   未領有の標的は海を渡らない＝国の島の取り分は標的の有無で変わらない（冒頭の「未領有の標的」）。
             for (int c = 0; c < n; c++)
             {
                 short o = owner[c];
-                if (land[c] == 0 || o < 0 || o >= painted) continue;
+                if (land[c] == 0 || o < 0 || o >= firstTier) continue;
                 int iy = c / Nx, ix = c - iy * Nx;
                 int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w2 = ix == 0 ? c + (Nx - 1) : c - 1;
                 bool coast = land[e] == 0 || land[w2] == 0
