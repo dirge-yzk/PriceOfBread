@@ -732,6 +732,7 @@ public sealed class World
     /// </summary>
     internal void SettleStateSpent(Region r)
     {
+        if (Instruments.On) Instruments.Bp3StateSpent(this, r);   // 砂場の計器（読むだけ）
         if (Instruments.On) Instruments.CearnStateSpent(r); for (int k = 0; k < r.StateSpent.Length; k++)   // CearnStateSpent〔履歴 World.cs#139〕
             if (r.StateSpent[k] != 0) Pay((TreasuryCat)k, -r.StateSpent[k]);
     }

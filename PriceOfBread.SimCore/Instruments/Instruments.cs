@@ -664,6 +664,7 @@ public static partial class Instruments
     /// </summary>
     internal static void DevCap(World w, double room, double cap, double devalued)
     {
+        Bp3DevRoom(w, room, cap);   // 砂場の計器
         if (!(cap > 0) || !(room > cap)) return;
         var st = S(w);
         st.DcRows.Add(string.Join('\t', (w.WarmupFrozen ? "w" + st.PcWarmN : "q" + st.PcGameN), NameOf(w), F(w.Year), F(room), F(cap), F(devalued), F(room / cap)));
@@ -677,6 +678,7 @@ public static partial class Instruments
     /// </summary>
     internal static void FsxPressure(World w, double devalue, double totalSav, double issue, double broadAfter, double pForce)
     {
+        Bp3Dev(w, devalue, totalSav, issue);   // 砂場の計器
         var st = S(w);
         double pM = FiatPressureM(devalue, broadAfter), pS = Fiscal.FiatPressureOfLedger(devalue, totalSav, issue);
         st.FsxDevMonths++; st.FsxPForceSum += pForce; st.FsxPMSum += pM; st.FsxPSSum += pS;
@@ -695,6 +697,7 @@ public static partial class Instruments
     /// <summary>率 r が決まった所（請求の合計・払える額〔借入と切り下げの後〕・r・この月の切り下げ）。</summary>
     internal static void Rate(World w, double claims, double payable, double payRate, double devalued)
     {
+        Bp3Rate(w, claims, payable, payRate, devalued);   // 砂場の計器
         if (Live(w) is not { } st) return;
         st.ClaimsTotal = claims; st.Payable1 = payable; st.PayRate = payRate; st.Devalued = devalued;
     }
@@ -1654,6 +1657,7 @@ public static partial class Instruments
         foreach (var n in sim.Nations) { ClassRows(sk, seed, time, n.World, S(n.World), flows: false); StockRow(sk, seed, time, n.World, readGdp: time != "open"); }
         if (time == "warm") foreach (var n in sim.Nations) { var wst2 = S(n.World); CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
         if (time == "warm") OsolveFlush(sk, seed, sim);   // (1712) c210os osolve_s
+        if (time == "warm") Bp3Warm(sim);   // 砂場の計器
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); PxClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
@@ -1697,6 +1701,7 @@ public static partial class Instruments
             UrxFold(sk, seed, w, st, q);                    // UrxFold〔履歴 Instruments.cs#270〕
             EpiFold(sk, seed, w, st, q);                    // EpiFold〔履歴 Instruments.cs#271〕
             RuleFold(sk, seed, w, q, picked, yearEnd);      // RuleFold〔履歴 Instruments.cs#272〕
+            Bp3Fold(sim, seed, w, q, picked, yearEnd);   // 砂場の計器
             MonFold(sim, seed, w, st, q, i, yearEnd);       // MonFold〔履歴 Instruments.cs#273〕
             ReformFold(sk, seed, w, st, q, picked, yearEnd);   // ReformFold〔履歴 Instruments.cs#274〕
             AdmRuleFold(sk, seed, w, q, picked, yearEnd);   // AdmRuleFold〔履歴 Instruments.cs#275〕
@@ -1775,6 +1780,7 @@ public static partial class Instruments
     /// <summary>試合の終わり（例外の経路も）：書き出しを閉じる。</summary>
     internal static void Close(MultiNationSim sim)
     {
+        Bp3Close(sim);   // 砂場の計器
         if (!Sinks.TryGetValue(sim, out var sk)) return;
         if (Dips.TryGetValue(sim.Diplomacy, out var dip)) WarTables(sk, dip, sim.Diplomacy);
         CweTable(sk, sim.Diplomacy);   // (1359) CweTable

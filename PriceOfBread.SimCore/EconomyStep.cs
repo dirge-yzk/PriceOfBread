@@ -928,6 +928,7 @@ public static class EconomyStep
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
+            if (insOn) Instruments.Bp3Pf(world!, s, profitFactor);   // 砂場の計器（読むだけ）
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
             produced[s.GoodId] += s.Output;
         }
@@ -1270,6 +1271,7 @@ public static class EconomyStep
             var s = region.Producers[pi];
             int oi = s.OwnerPopIndex;
             double fill = trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count ? trickleOwner[oi] : 0;
+            if (insOn && s.GoodId == Catalog.InfrastructureId) Instruments.Bp3Order(world!, s, trickleFill[pi], fill, oi >= 0 && oi < region.Pops.Count ? region.Pops[oi].RemainingBudget : double.NaN, oi >= 0 && oi < region.Pops.Count ? region.Pops[oi].Savings.Value : double.NaN);   // 砂場の計器（読むだけ）
             trickleFill[pi] = fill;   // 以後は生産者ごとの充足率（決済が同じ量を再現して請求する）
             if (!(fill > 0)) continue;
             foreach (var inp in s.Inputs)
@@ -1363,6 +1365,7 @@ public static class EconomyStep
                 double sanitation = region.Sanitation(coef);
                 double diseasePressure = totalPop > Eps ? (urbanPop / totalPop) * (1.0 - sanitation) : 0;
                 effBaseNeed *= 1.0 + coef.HealthCrowdingBoost * diseasePressure;
+                if (insOn) Instruments.Bp3Disease(world!, region, sanitation, diseasePressure, coef.HealthCrowdingBoost * diseasePressure);   // 砂場の計器（読むだけ）
             }
             // 地理差のレシピが1本でもある財は常に×1.0。〔履歴 EconomyStep.cs#204〕
             effBaseNeed *= demandGate[gi];
@@ -1534,6 +1537,14 @@ public static class EconomyStep
                     }
                     // 財源率（教育費スライダー：満額1.0＝全民就学・半分＝半数就学）も行政の届きも**天井にだけ**効く。〔履歴 EconomyStep.cs#246〕
                     double want = unmet * region.CompulsoryEduFunding;   // 国庫の買いたい分（旧の take の式から Math.Min(remaining, …) を外した中身）
+                    if (Bp3Sandbox.EduBudget && world is not null)   // 砂場 E1（POB_BP3_EDU=1）：欲しい量を予算 CEF×SpendableRevenue×州の人口÷国の人口 で縛る
+                    {
+                        double bp3RegionPop = 0; foreach (var p in region.Pops) bp3RegionPop += p.Size;
+                        double bp3NationPop = world.TotalPopulation;
+                        double bp3Budget = bp3NationPop > 0 ? region.CompulsoryEduFunding * world.SpendableRevenue() * bp3RegionPop / bp3NationPop : 0.0;
+                        want = StateProcureWant(unmet * region.CompulsoryEduFunding, m.Price, 1.0, bp3Budget, out _);
+                    }
+                    if (insOn) Instruments.Bp3Edu(world!, unmet, unmet * region.CompulsoryEduFunding, want);   // 砂場の計器（読むだけ）
                     double take = Math.Min(remaining, want);
                     double boughtQty = 0;
                     if (take > 1e-12)
@@ -1920,10 +1931,12 @@ public static class EconomyStep
             }
         }
 
+        double bp3AdminPay = 0, bp3InfraPay = 0, bp3SoldierPay = 0;   // 砂場の計器（読むだけ）
         // 行政の決済：国家が買った行政の支払い（→官僚の売上・国庫→官僚で保存）。充足率＝行政の充足（Fiscal が税収の漏れに使う）。
         if (adminProc)
         {
             double got = SettleStateProcure(region, adminWant, ration[Catalog.AdminId], clearPrice[Catalog.AdminId], adminMul, revenue, Catalog.AdminId);   // 単価×距離の割増（上の予算の見積もりと同じ）
+            bp3AdminPay = got * clearPrice[Catalog.AdminId] * adminMul;   // 砂場の計器（読むだけ）
             region.AdminFill = StateProcureFill(got, adminNeed, 0.0);   // AdminFill〔履歴 EconomyStep.cs#317〕
         } else if (Catalog.AdminId < ng) region.AdminFill = 0.0;   // AdminFill〔履歴 EconomyStep.cs#318〕
 
@@ -1931,6 +1944,7 @@ public static class EconomyStep
         if (infraProc)
         {
             double got = SettleStateProcure(region, infraWant, ration[Catalog.InfrastructureId], clearPrice[Catalog.InfrastructureId], 1.0, revenue, Catalog.InfrastructureId);
+            bp3InfraPay = got * clearPrice[Catalog.InfrastructureId];   // 砂場の計器（読むだけ）
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
         }
 
@@ -1940,7 +1954,9 @@ public static class EconomyStep
             double pay = region.SoldierPayBudget;
             region.Pops[region.SoldierPopIndex].EarnedPerMonth += new MoneyPerMonth(pay);
             region.StateSpent[(int)TreasuryCat.Army] += pay;
+            bp3SoldierPay = pay;   // 砂場の計器（読むだけ）
         }
+        if (insOn) Instruments.Bp3AfterSettle(world!, region, bp3AdminPay, bp3InfraPay, bp3SoldierPay, revenue);   // 砂場の計器（読むだけ）
 
         // 投入充足率を更新（次期の産出を制約。最も不足する投入が律速＝リービッヒ・§9-A 注2）。
         // 産出の床は撤廃（無から有を禁じる＝投入ゼロなら産出ゼロ）。デッドロックは入力需要の「再点火トリクル」で防ぐ
