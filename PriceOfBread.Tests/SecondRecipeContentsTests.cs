@@ -38,7 +38,7 @@ public class SecondRecipeContentsTests
         Assert.Equal(4, chilled.Inputs.Count);
         Assert.Equal(0.6, QtyOf(chilled, Catalog.MeatId));
         Assert.Equal(0.15, QtyOf(chilled, Catalog.RefrigeratorId));
-        Assert.Equal(0.5, QtyOf(chilled, Catalog.LaborId));
+        Assert.Equal(2.0, QtyOf(chilled, Catalog.LaborId));   // (1917) c269mt 加工肉の工場の口 2.0 を読む（旧 0.5）
         Assert.Equal(0.02, QtyOf(chilled, Catalog.AdvLaborId));
         Assert.Equal(1.4, chilled.Productivity / salt.Productivity, 12);
     }

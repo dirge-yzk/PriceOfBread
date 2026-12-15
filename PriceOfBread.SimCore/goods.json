@@ -833,7 +833,7 @@
     "inputs": [
       {
         "goodId": 19,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 2.2
       }
     ],
     "isColonial": false,
@@ -1158,7 +1158,7 @@
     "inputs": [
       {
         "goodId": 20,
-        "qtyPerOutput": 0.7
+        "qtyPerOutput": 2.2
       },
       {
         "goodId": 6,
