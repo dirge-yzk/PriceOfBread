@@ -32,7 +32,6 @@ FactoryBuildPriceGateScale	1	器	-	-	-			12-11 棚卸し 3-2. 器：p04:45 ／ *
 ConsSteel	1	重み	-	-	-			
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）			12-11 棚卸し 束 A 工場の器と建設の資材：p04:67 ／ EconomyStep.cs:2427・:2491・Simulation.cs:391・:465・:867・:978・Validation.cs:74 ／ 5〜7（Simulation.cs:391・:465・:867・Validation.cs:74 の `continue`・:2427 の return）。鋼の組 ConsBundle.Steel は〈建造物の市場が無い世界〉で残る（EconomyStep.cs:2423 の注） ／ BuildingGoodBundleTests:68・:78・:145・:292・:334（0）・GoodDurabilityTests:168・:170（両方） ／ 34 ／ (555) 線 fb2（波32 以前） ／ 建物の財の束：未着手の設計の束と組
 RailLayTerrain	1	器	-	-	-			12-11 棚卸し 3-2. 器：p04:78 ／ Transport.cs:166・InstrumentsTransport.cs:488 ／ 線路を敷く量に地形を掛ける（1＝掛ける）。推奨〈1 で焼いて消す〉（束 D の Transport.cs と同じファイル＝束 D に足せる）
-ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 D 鉱物と陸路：p04:101 ／ Catalog.cs:199〜:202 ／ 3（値 2・3・4 の段と 0 の IsScarceMineral）。**0/1 でなく段の値**＝1 で `id == SulfurId` に固める ／ ResourceRowsTests:126（段を回す） ／ 不明 ／ 不明 ／ 期限不明
 SilverRushEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:103 ／ Simulation.cs:684・InstrumentsRecipeout.cs:19 ／ 銀の行を表に置く ／／ 3-1. 器（本文で名指し）
 MineralCostFollowsGrade	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:104 ／ EconomyStep.cs:2588・計器 3 ／ 鉱脈の品位で費用を割る ／／ 3-1. 器（本文で名指し）
 EndowmentCostFollowsAbundance	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:105 ／ Simulation.cs:672・計器 2 ／ 賦存の多い州の費用を下げる

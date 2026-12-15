@@ -90,7 +90,6 @@ public sealed partial class Coefficients
     public double HegemonContainmentMax = 0.55;   // その上限（交易アクセス floor 0.1 まで落とさず・最大でも交易の約半分まで）
     public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(近代エリートの就学の充足, これ×本人の学校の充足)（0 で近代エリートの就学だけ）
     public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
-    public double ScarceMineralOnlySulfur = 1.0;   // 1で硫黄5のみを対象にする
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
     public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
