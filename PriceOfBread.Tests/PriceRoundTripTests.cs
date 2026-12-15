@@ -9,6 +9,9 @@ namespace PriceOfBread.Tests;
 /// 突然変異（measurements/m1902_20261215_mut/）：M1 流れに輸入を戻す→新1 赤。</summary>
 public class PriceRoundTripTests
 {
+    private readonly Xunit.Abstractions.ITestOutputHelper _out;
+    public PriceRoundTripTests(Xunit.Abstractions.ITestOutputHelper output) { _out = output; }
+
     private static (Simulation sim, Good g, Market m) Make(double p, double i, double s, double d, double mult)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
@@ -65,7 +68,7 @@ public class PriceRoundTripTests
         Assert.True(flips <= 4, $"値の向きが往復している（向きの変わった回数 {flips}）＝届いた輸入を流れで読んでいる");
     }
 
-    /// <summary>(1911) c267tq 新6 往復そのもの：在庫が輸入と消費で動く盤面（在庫＝前の月の在庫−前の月の消費＋その月に届いた輸入・開始 0・消費＝min(在庫, 需要 80)・偶数の月に輸入 200・奇数の月は 0・産出 0）を 24 か月。
+    /// <summary>(1911) c267tq 新6（在庫が需要と目標を下回らない盤面）往復そのもの：在庫が輸入と消費で動く盤面（在庫＝前の月の在庫−前の月の消費＋その月に届いた輸入・開始 0・消費＝min(在庫, 需要 80)・偶数の月に輸入 200・奇数の月は 0・産出 0）を 24 か月。
     /// 紙の式：輸入後の在庫は 200・120・240・160・280…で常に 80 以上＝供給 min(在庫, 需要)＝80＝流れの項は 0・在庫の差 1−√(在庫÷目標 80) は常に負＝値は一方へ動く（参照への戻りで向きが 1 回変わる余地）＝向きの変わる回数の上限は 2。
     /// 旧の規則（流れ＝産出＋輸入）では偶数の月の供給が 200・奇数の月が 80 に割れて向きが毎月変わる。</summary>
     [Fact]
@@ -93,5 +96,49 @@ public class PriceRoundTripTests
         }
         Assert.True(moves >= 2, $"前提：値が動く盤面（動いた月 {moves}）");
         Assert.True(flips <= 2, $"値の向きが往復している（向きの変わった回数 {flips}）＝届いた輸入を流れで読んでいる");
+    }
+
+    /// <summary>(1914) c268tq 新7：在庫が需要を割る月のある往復（偶数の月に輸入 120・奇数の月は 0・毎月の需要 80・産出 0・消費＝min(在庫, 80)）を 24 か月。
+    /// 紙の式：輸入後の在庫は 120・40・120・40…（奇数の月は 40＜需要 80）＝供給 min(在庫, 需要) は 80 と 40 に割れ、在庫の差 1−√(在庫÷80) の符号は毎月変わる（正負の交代 23 回）。
+    /// したがって (a) 流れが輸入を読まないなら、値の道は LastImport を 0 に置いた同じ盤面の道とビットで同じ（輸入は在庫の側で 1 度だけ読む）。
+    /// (b) 値の向きの変わる回数は、在庫の差の符号の変わる回数（試験の中の手の式）を超えない＝在庫の差以外が向きを変えていない。
+    /// 向きの変わった実際の回数は出力に残す（在庫が需要を割る盤面では在庫の差そのものが毎月符号を変える＝往復は残りうる・上限は合わせない・2 の 66〔在庫の目標〕の材料）。</summary>
+    [Fact]
+    public void 新7_在庫が需要を割る月のある往復で輸入は流れで読まれず向きは在庫の差の符号を超えて変わらない()
+    {
+        double[] Run(bool withImportFlag, out int flips, out int gapSignChanges)
+        {
+            var (sim, _, m) = Make(p: 0, i: 0, s: 0, d: 80, mult: 1.5);
+            var path = new double[24];
+            double prev = m.Price, prevDiff = 0, stock = 0, prevGap = 0;
+            flips = 0; gapSignChanges = 0;
+            for (int month = 0; month < 24; month++)
+            {
+                double import = month % 2 == 0 ? 120 : 0;
+                stock += import;
+                m.LastImport = withImportFlag ? import : 0; m.Stock = stock; m.LastDemand = 80; m.LastProduced = 0; m.LastExport = 0;
+                double gap = 1 - System.Math.Sqrt(stock / 80);   // 手の式（紙）：在庫の差の符号
+                if (month > 0 && System.Math.Sign(gap) != System.Math.Sign(prevGap)) gapSignChanges++;
+                prevGap = gap;
+                MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+                stock -= System.Math.Min(stock, 80);
+                Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price:R}（{month} か月目）");
+                path[month] = m.Price;
+                double diff = m.Price - prev;
+                if (System.Math.Abs(diff) > 1e-12 * prev)
+                {
+                    if (prevDiff != 0 && System.Math.Sign(diff) != System.Math.Sign(prevDiff)) flips++;
+                    prevDiff = diff;
+                }
+                prev = m.Price;
+            }
+            return path;
+        }
+        var a = Run(true, out int flipsA, out int gapChanges);
+        var b0 = Run(false, out int flipsB, out _);
+        _out.WriteLine($"新7 値の向きの変わった回数 {flipsA}（輸入の欄なし {flipsB}）・在庫の差の符号の変わった回数 {gapChanges}");
+        Assert.Equal(23, gapChanges);   // 前提：紙の式どおり毎月交代（120・40…）
+        for (int k = 0; k < 24; k++) Assert.Equal(Bits(b0[k]), Bits(a[k]));   // (a) 届いた輸入を流れで読んでいない
+        Assert.True(flipsA <= gapChanges, $"値の向きの変わった回数 {flipsA} が在庫の差の符号の変わった回数 {gapChanges} を超えた");   // (b)
     }
 }
