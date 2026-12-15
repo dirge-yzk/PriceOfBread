@@ -1,0 +1,37 @@
+(1911) c267tq 恒等（試験だけ＋文書 1 行）：0 の 113（be の試験の弱さ 3 件）・0 の 112 の残り（往復の試験の名を絞り、在庫が動く盤面の試験を足す）・0 の 110（suite.done の 1 行）の事前登録
+枝 c267tq（519c72c5f から）・worktree D:/PoB_work/wt_c267tq・作業フォルダ D:/PoB_work/c267tq_work（この回に作った物はこの 2 つだけ）
+書いたモデル：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- SimCore は 0 行（突然変異の間だけ変え、元に戻す＝コミットしない）。挙動の変更なし＝腕 Z は要らない（合流は IL の門で読む）。
+- 浮動小数の順序が変わる箇所：なし（本体を直さない）。
+
+[2] 消す物・残す物
+- 消す物：なし。名を変える物：PriceRoundTripTests の 新5_輸入が需要を超える月おきの盤面で値の向きは往復しない（読み手の grep：measurements/m1907_20261215_mut_tq.txt:9 の過去の記録だけ＝書き換えない・scripts と台本に名の読み手なし）。
+- 他の線との重なり：c267sw（EconomyStep.cs・StapleBudgetBindTests ほか）・c267bc（Diplomacy.cs ほか）の持ち主のファイルに触れない（触れるのは試験 4 本・README_線の担当.md・measurements/m1911_*・scripts/instruments/c267tq/ だけ）。
+- 名簿（抽象値の一掃）：試験と文書だけ＝名簿の値に触れない。
+
+[3] 足す試験・直す試験と突然変異（既存の試験の名と数：書き換える既存の試験は 2 本＝OpeningTransportTests.T3_osの呼びは容量を動かさない〔盤面に Unsolve を足す〕・PriceRoundTripTests.新5〔名と注を絞る・本体は同じ〕。CedeRuleInstrumentTests は :97 の 1 行を 2 文へ戻すだけ）
+0 の 113
+ ① CedeRuleInstrumentTests.cs:97：thirdPartyAfterSum の Assert（Near(0.05, …)）を独立した文へ戻す。
+    突然変異 Ma（Territory.cs :317 の if (r.ForeignRulers[k] == key) を if (true) へ＝受け手の鍵でない持分も 0 にする）：赤（紙：第三国の持分 0.05 が 0 になる）。
+ ② LaborRecipeHeadsShareTests に T3 を足す（旗なし・1 本）：同じ種の盤面を 2 つ作り、A＝労働力 100・投入 1e-4（全レシピ黒字＝配りは 1÷開いた数）、B＝労働力 0.2・投入 1e4（並存レシピは赤字＝配りは 1）で 1 か月。
+    (a) 労働力でない作り手の Capacity は A と B でビットで同じ（頭数の配りは労働力でない作り手に掛からない）・対照：能力が正で担い手の POP を労働力と共有する作り手が 1 つ以上・数えた作り手 20 以上。
+    (b) 労働力の作り手の Capacity の A÷B は 1÷max(1, 同じ POP で門の開いた作り手の数) に 1e-9 で一致・対照：比が 1 でないものが 1 つ以上・比べた作り手 3 以上。
+    突然変異 Mb（EconomyStep.cs の非労働の fraction〔prodW[pi] / laborTotalW[lp]〕に headsShare を掛ける）：(a) が赤。突然変異 Mc（Capacity の式の fraction を労働力の作り手では 1 にする＝頭数の控えだけが配られ能力は配られない）：(b) が赤（T1 は頭数の控えだけを読むので緑のまま＝T3 だけが落とす穴）。
+ ③ OpeningTransportTests.T3：os の呼びの前に Unsolve(n.World)（容量を半分へ・帆船の在庫を半分へ）を置き、呼びの後の容量が置いた半分のままであることをビットで見る（助走の後の容量は既に不動点＝os が容量を置いても動かない穴を塞ぐ）。
+    突然変異 Md（Simulation.SolveOpeningStockCredit の末に World.ShipCapacity = Transport.ShipFixedPoint(World, c); を足す＝os が容量も解く旧の形）：T3 が赤（Unsolve なしでは緑のまま）。
+0 の 112 の残り（PriceRoundTripTests.cs）
+ ① 新5 を 新5_在庫を固定した盤面で届いた輸入を流れで読まない へ改名し、注を〈在庫を毎月 200 に固定した盤面で新 1 を 24 か月くり返すだけ＝往復そのものの試験ではない〉へ絞る。事前登録 (1907) との違い：(1907) は〈往復そのもの・在庫は毎月の消費後〉と書いたが実装は在庫を毎月 200 に固定した盤面＝上限 4 は固定在庫の盤面の上限。
+ ② 新6 を足す：在庫が動く盤面（Stock＝前の月の在庫＋その月に届いた輸入−前の月の消費・開始 0・消費＝min(在庫, 需要 80)・偶数の月に輸入 200・奇数の月は 0・産出 0・LastDemand 80・毎月 LastImport と Stock を試験が書く）で 24 か月・値の向きの変わった回数。
+    紙の式：在庫（輸入後）は 200・120・240・160・280…で常に 80 以上＝供給 min(在庫, 需要)＝80＝流れの項は 0・在庫の差 gap＝1−√(在庫÷目標 80) は常に負＝値は一方へ動く（参照への戻りで 1 回向きが変わる余地を見て）。向きの変わる回数の上限は 2。
+    旧の規則（流れ＝産出＋輸入）では偶数の月の供給が 200・奇数の月が 80 に割れて向きが毎月変わる（約 20 回）＝赤。突然変異 Me（MarketFlow.cs :69 の flowIn に LastImport を戻す）：新6 が赤。
+    今の規則でも上限 2 を超えて往復が残るなら、上限を合わせずに記録し（measurements/m1911_20261215_mut_tq.txt に回数を書く）、2 の 66（在庫の目標）へ回すと名乗る＝その場合 新6 は Skip でなく、上限を紙の式のまま残して赤のまま報告し、止めずに申し送る〔赤の試験を入れない形にするため：赤になった時点で新6 を外し、観測した回数を記録だけに書く〕。
+0 の 110
+ - docs/README_線の担当.md ★(736) の後に 1 行：フルスイート（split_suite.sh）の待つ印は <作業フォルダ>/suite.done・どの終わり方でも rc と札（OK・BUILDFAIL・STOP・RED）を 1 行書く・suite.txt が在るだけでは完了ではない（根拠 split_suite.sh:7〜10・なぜ＝suite.txt は走行中も在り印にすると未完を完了と読む・消す条件＝split_suite.sh が印を書かなくなったら）。
+
+走査の番人（㉘）の点検：試験の追加と名の変更だけ。工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言の表は触れない（件数の予言 0）。足す試験数の予言：+2（LaborRecipeHeadsShare T3・PriceRoundTrip 新6）・消す 0。
+
+[4] 合流の腕 Z：SimCore は 0 行＝宣言なし（--tests-delta +2）。計器の表・台帳に触れない。
+[5] 合流が IL の門で読めば採る。
+記録：突然変異ごとの赤と緑は measurements/m1911_20261215_mut_tq.txt・フルスイートは m1911_20261215_suite_tq.txt。
