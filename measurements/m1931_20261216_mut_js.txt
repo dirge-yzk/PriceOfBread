@@ -1,0 +1,40 @@
+(1931) c272js 突然変異の結果（使い捨ての木 D:/PoB_work/c272js_work/mut＝183e5b8c8 から・台本 scripts/instruments/c272js/mut_js.sh と mut_sub.py）
+呼び方：bash scripts/instruments/c272js/mut_js.sh <使い捨ての木> <artifacts> <出力>（μ ごとにビルドして G1〜G3 と書き換えた伝わりの試験を回す）
+生：D:/PoB_work/c272js_work/mut_out.txt・mut_out.txt.mu*.test・trx/mu*.trx
+
+| 突然変異 | G1 | G2 | G3 | 伝わり | 予言どおりか |
+| μ1 ×1.6 を思想の行の有無で足し戻す | 赤 | 緑 | 緑 | 緑 | どおり |
+| μ2 Catalog に株式会社の行を戻す（Idea） | 緑 | 赤 | 緑 | 緑 | どおり |
+| μ3 Coefficients に JointStockInvestBonus を戻す | 緑 | 緑 | 赤（反射と走査の 2 本） | 緑 | どおり |
+| μ4 思想の種を自国の到達へ書き戻す | 緑 | 緑 | 緑 | 赤 | （書き換えた試験の確かめ・事前登録の表の外） |
+
+== 旗 0 の確かめ（何もしない実装＝旧の木 e420c17aab に新しい試験の 3 ファイルを置いた・D:/PoB_work/c272js_work/old）
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.株式会社の倍率と行と制度の半分点の名が型に戻っていない 
+  失敗 PriceOfBread.Tests.PatentTechCalcRemovedTests.発見の表に制度の分野と株式会社の行が無い 
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.望みは発見の2値を読まない_財を持たない行を立てても投資は同じ 
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり 
+失敗!   -失敗:     4、合格:     5、スキップ:     0、合計:     9、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+＝G1・G2・G3（反射と走査）が全て赤。
+
+== 突然変異の出力（そのまま）
+mu1 入れた PriceOfBread.SimCore/EconomyStep.cs
+== mu1 rc=1
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.望みは発見の2値を読まない_財を持たない行を立てても投資は同じ 
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu2 入れた PriceOfBread.SimCore/Catalog.cs
+== mu2 rc=1
+  失敗 PriceOfBread.Tests.PatentTechCalcRemovedTests.発見の表に制度の分野と株式会社の行が無い 
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu3 入れた PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs
+== mu3 rc=1
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.株式会社の倍率と行と制度の半分点の名が型に戻っていない 
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり 
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu4 入れた PriceOfBread.SimCore/MultiNationSim.cs
+== mu4 rc=1
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.思想の到達は見つけた国から取引で届き_自国へは書き戻さない 
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
