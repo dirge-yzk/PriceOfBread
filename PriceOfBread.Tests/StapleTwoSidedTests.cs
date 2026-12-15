@@ -44,7 +44,6 @@ public class StapleTwoSidedTests
         try
         {
             var w = Cached ??= new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;   // 盤面ごとに使う欄は全て置き直す（州の POP・主食 5 財の在庫・作業欄）
-            w.Coef.StapleTwoTier = 1;
             var r = w.Region;
             int np = r.Pops.Count, ng = r.Markets.Length, n = bd.Bp.Length;
             Assert.True(bd.R.Length <= np, $"盤面の POP {bd.R.Length} が州の POP {np} より多い");

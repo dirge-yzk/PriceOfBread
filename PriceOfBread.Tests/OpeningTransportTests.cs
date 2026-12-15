@@ -13,16 +13,14 @@ namespace PriceOfBread.Tests;
 /// </summary>
 public class OpeningTransportTests
 {
-    private static MultiNationSim Warm(double flag, IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null)
+    private static MultiNationSim Warm(IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null)
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
-        foreach (var n in sim.Nations) n.World.Coef.OpeningTransportSolved = flag;
         sim.WarmupEconomy(3);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝助走 3 四半期で解く（本番の助走は 20 四半期）
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> On = new(() => Warm(1));
-    private static readonly Lazy<MultiNationSim> Off = new(() => Warm(0));
+    private static readonly Lazy<MultiNationSim> On = new(() => Warm());
 
     /// <summary>試験が自分で書く海運の目標（Transport.Target の写しではなく、係数と盤面から直に）。</summary>
     internal static double TargetOf(World w)
@@ -69,23 +67,11 @@ public class OpeningTransportTests
         Assert.True(positive >= 50, $"対照：解いた値が正の国 {positive} が少なすぎる");
     }
 
-    [Fact]
-    public void T1x_旗0の盤面では容量は不動点と違う()
-    {
-        int nations = 0, differ = 0;
-        foreach (var n in Off.Value.Nations)
-        {
-            var w = n.World; nations++;
-            if (!Near(w.ShipCapacity, FixedOf(w), 1e-3)) differ++;
-        }
-        Assert.True(differ * 2 > nations, $"旗 0 で不動点と違う国 {differ}/{nations}（旗 0 は 0 から育つ今の道）");
-    }
-
     /// <summary>T1 の残差：解いた後、買い切れる盤面で月の歩を 1 か月回しても容量は動かない（減耗と買いがちょうど釣り合う）。</summary>
     [Fact]
     public void T2_解いた容量は月の歩で動かない()
     {
-        var sim = Warm(1);
+        var sim = Warm();
         int nations = 0;
         foreach (var n in sim.Nations)
         {
@@ -98,45 +84,27 @@ public class OpeningTransportTests
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");
     }
 
-    [Fact]
-    public void T2x_旗0の盤面では月の歩で容量が大きく動く()
+    /// <summary>解く前の盤面を手で作る：容量を半分へ・帆船の在庫を半分へ（前在庫も同じだけ＝財収支は閉じたまま）。</summary>
+    internal static void Unsolve(World w)
     {
-        var sim = Warm(0);
-        int nations = 0, moved = 0;
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World; nations++;
-            Ample(w);
-            double cap0 = w.ShipCapacity;
-            Transport.Step(w, w.Coef);
-            if (!Near(w.ShipCapacity, cap0, 0.1)) moved++;
-        }
-        Assert.True(moved * 2 > nations, $"旗 0 で 1 か月に 10% より動いた国 {moved}/{nations}");
+        w.ShipCapacity *= 0.5;
+        foreach (var r in w.Regions) { var m = r.Markets[Catalog.SailingShipId]; double d = 0.5 * m.Stock; m.Stock -= d; m.PrevStock -= d; }
     }
 
-    /// <summary>(1725) c215te ㉜ の改めで書き換えた（旧＝os を旗 1 で呼ぶと容量が不動点＝q＝0 の後に解く旧の規則を固定していた）。
-    /// 新しい規則：旗 0 は新しい口（SolveOpeningTransport）を呼んでも容量のビットが同じ・旗 1 では os の呼びで容量が動かず、新しい口で不動点に置かれる。</summary>
+    /// <summary>os（在庫と貸しの解き）は海運の容量に触らない＝容量は助走の終わりの口だけが置く。</summary>
     [Fact]
-    public void T3_旗0では解きを呼んでも容量のビットが同じ()
+    public void T3_osの呼びは容量を動かさない()
     {
-        var sim = Warm(0);
-        var bits0 = sim.Nations.Select(n => BitConverter.DoubleToInt64Bits(n.World.ShipCapacity)).ToArray();
-        foreach (var n in sim.Nations) n.SolveOpeningTransport();
-        for (int i = 0; i < sim.Nations.Count; i++)
-            Assert.True(bits0[i] == BitConverter.DoubleToInt64Bits(sim.Nations[i].World.ShipCapacity), $"{sim.Nations[i].World.Region.Name}: 旗 0 で容量が動いた");
-        int changed = 0;
+        var sim = Warm();
+        int seen = 0;
         foreach (var n in sim.Nations)
         {
             double before = n.World.ShipCapacity;
-            n.World.Coef.OpeningTransportSolved = 1;
-            n.World.Coef.OpeningTransportAtWarmupEnd = 1;
             n.SolveOpeningStockCredit();
-            Assert.True(BitConverter.DoubleToInt64Bits(before) == BitConverter.DoubleToInt64Bits(n.World.ShipCapacity), $"{n.World.Region.Name}: 旗 1 で os の呼びが容量を動かした（解くのは助走の終わりの口だけ）");
-            n.SolveOpeningTransport();
-            if (n.World.ShipCapacity != before) changed++;
-            Assert.True(Near(n.World.ShipCapacity, FixedOf(n.World), 1e-12), $"{n.World.Region.Name}: 旗 1 の呼びで不動点に置かれない");
+            Assert.True(BitConverter.DoubleToInt64Bits(before) == BitConverter.DoubleToInt64Bits(n.World.ShipCapacity), $"{n.World.Region.Name}: os の呼びで容量が動いた");
+            if (before > 0) seen++;
         }
-        Assert.True(changed >= 50, $"対照：旗 1 の呼びで容量が変わった国 {changed} が少なすぎる");
+        Assert.True(seen >= 50, $"対照：容量が正の国 {seen} が少なすぎる");
     }
 
     [Fact]
@@ -145,7 +113,7 @@ public class OpeningTransportTests
         var all = WorldData.Nations();
         var two = new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") };
         var made = new List<INationAgent>();
-        var sim = Warm(1, two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
+        var sim = Warm(two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
         Assert.Equal(2, sim.Nations.Count);
         Assert.Single(made.OfType<NullAgent>());      // プレイヤー（NullAgent）の国が 1 つ
         Assert.Single(made.OfType<UtilityAgent>());   // AI の国が 1 つ
@@ -165,17 +133,15 @@ public class OpeningTransportTests
     [Fact]
     public void T5_解きの前後でお金と財は動かない()
     {
-        var sim = Warm(0);
+        var sim = Warm();
         int moved = 0, stocked = 0;
         foreach (var n in sim.Nations)
         {
-            var w = n.World;
+            var w = n.World; Unsolve(w);
             var mc = new MoneyConservation(w);
             new GoodsBalance().Check(w);
             double sav0 = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) sav0 += p.Savings.Value;
             double tre0 = w.Treasury.Value, cap0 = w.ShipCapacity, st0 = SailStockInv(w);
-            w.Coef.OpeningTransportSolved = 1;
-            w.Coef.OpeningTransportAtWarmupEnd = 1;
             n.SolveOpeningTransport();
             mc.Check(w);
             new GoodsBalance().Check(w);
@@ -194,15 +160,13 @@ public class OpeningTransportTests
     public void T6_買い手の無い国は0に解ける()
     {
         var all = WorldData.Nations();
-        var sim = Warm(0, new[] { all.First(x => x.Name == "フランス") });
+        var sim = Warm(new[] { all.First(x => x.Name == "フランス") });
         var w = sim.Nations[0].World;
         Assert.True(w.Regions.Any(r => r.InvestorPopIndex >= 0), "対照：盤面の前は投資家の居る州がある");
         Assert.True(TargetOf(w) > 0, "対照：目標が正");
         Assert.True(w.ShipCapacity > 0, "対照：解く前の容量が正（助走で育った）");
         foreach (var r in w.Regions) r.InvestorPopIndex = -1;
         var stock0 = w.Regions.Select(r => BitConverter.DoubleToInt64Bits(r.Markets[Catalog.SailingShipId].Stock)).ToArray();
-        w.Coef.OpeningTransportSolved = 1;
-        w.Coef.OpeningTransportAtWarmupEnd = 1;
         sim.Nations[0].SolveOpeningTransport();
         Assert.Equal(0.0, w.ShipCapacity);
         Assert.Equal(stock0, w.Regions.Select(r => BitConverter.DoubleToInt64Bits(r.Markets[Catalog.SailingShipId].Stock)).ToArray());   // 買い手の無い州の在庫は触らない
@@ -213,16 +177,14 @@ public class OpeningTransportTests
     // ==== (1725) c215te 助走の終わりの解き（旗 OpeningTransportAtWarmupEnd）・事前登録 measurements/m1725_20261209_prereg_te.txt の TE1〜TE6 ====
 
     /// <summary>助走 quarters 四半期（既定 2＝解きは q＝1 の後）。旗は試験の中で国ごとに置く（国の係数は国ごと）。onQuarter は助走の各四半期の後に呼ぶ。</summary>
-    private static MultiNationSim WarmTe(double teFlag, int quarters = 2, IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null, Action<MultiNationSim>? onQuarter = null)
+    private static MultiNationSim WarmTe(int quarters = 2, IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null, Action<MultiNationSim>? onQuarter = null)
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
-        foreach (var n in sim.Nations) { n.World.Coef.OpeningTransportSolved = 1; n.World.Coef.OpeningTransportAtWarmupEnd = teFlag; }
         sim.WarmupEconomy(quarters, onQuarter is null ? null : () => onQuarter(sim));
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> TeOn = new(() => WarmTe(1));
-    private static readonly Lazy<MultiNationSim> TeOff = new(() => WarmTe(0));
+    private static readonly Lazy<MultiNationSim> TeOn = new(() => WarmTe());
 
     /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：(1885) c261sr 不動点で沈む分〈不動点−(1−d)×不動点〉と目標へ詰める〈(目標−不動点)×r〉の和を 1 単位の容量と投資家の居る州の数で割る。</summary>
     internal static double KeepWantOf(World w)
@@ -251,23 +213,11 @@ public class OpeningTransportTests
         Assert.True(positive >= 50, $"対照：不動点が正の国 {positive} が少なすぎる");
     }
 
-    [Fact]
-    public void TE1x_旗0では助走の終わりの容量は不動点と違う()
-    {
-        int nations = 0, differ = 0;
-        foreach (var n in TeOff.Value.Nations)
-        {
-            var w = n.World; nations++;
-            if (!Near(w.ShipCapacity, FixedOf(w), 1e-3)) differ++;
-        }
-        Assert.True(differ * 2 > nations, $"旗 0 で助走の終わりに不動点と違う国 {differ}/{nations}（旗 0 は q＝0 の後に解いて 1 四半期動いた値）");
-    }
-
     /// <summary>船の財の在庫は保ちの買いで解かれ、買い手の貯蓄だけを足した盤面で月の歩を 1 回回しても容量は動かない（在庫を足さない＝在庫は解きが置いた分だけ）。</summary>
     [Fact]
     public void TE2_船の財の在庫は保ちの買いで解かれ月の歩で容量が動かない()
     {
-        var sim = WarmTe(1);
+        var sim = WarmTe();
         int nations = 0, regions = 0;
         foreach (var n in sim.Nations)
         {
@@ -299,16 +249,14 @@ public class OpeningTransportTests
     [Fact]
     public void TE3_解きは在庫と前在庫を同じだけ動かしお金は動かない()
     {
-        var sim = Warm(0);
+        var sim = Warm();
         int moved = 0, markets = 0;
         foreach (var n in sim.Nations)
         {
-            var w = n.World;
+            var w = n.World; Unsolve(w);
             var d0 = w.Regions.SelectMany(r => r.Markets).Select(m => m.Stock - m.PrevStock).ToArray();
             var s0 = w.Regions.SelectMany(r => r.Markets).Select(m => m.Stock).ToArray();
             double sav0 = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) sav0 += p.Savings.Value;
-            w.Coef.OpeningTransportSolved = 1;
-            w.Coef.OpeningTransportAtWarmupEnd = 1;
             n.SolveOpeningTransport();
             var ms = w.Regions.SelectMany(r => r.Markets).ToArray();
             for (int k = 0; k < ms.Length; k++)
@@ -323,27 +271,13 @@ public class OpeningTransportTests
         Assert.True(moved >= 100, $"対照：在庫が動いた市場 {moved}/{markets} が少なすぎる");
     }
 
-    /// <summary>os（q＝0 の後の在庫と貸しの解き）のビットは新しい旗で変わらない（q＝0 の四半期の後＝onQuarter の最初の呼びで比べる）。</summary>
-    [Fact]
-    public void TE4_os_の在庫と貸しは新しい旗の0と1で同じ()
-    {
-        long[] Snap(MultiNationSim s) => s.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Markets).Select(m => BitConverter.DoubleToInt64Bits(m.Stock))
-            .Append(BitConverter.DoubleToInt64Bits(n.World.Bank is { } b ? b.Loans.Value : double.NaN))).ToArray();
-        long[]? a0 = null, a1 = null;
-        WarmTe(0, onQuarter: s => a0 ??= Snap(s));
-        WarmTe(1, onQuarter: s => a1 ??= Snap(s));
-        Assert.NotNull(a0); Assert.NotNull(a1);
-        Assert.True(a0!.Length >= 10000, $"対照：比べた市場 {a0.Length} が少なすぎる");
-        Assert.Equal(a0, a1);
-    }
-
     [Fact]
     public void TE5_プレイヤーの国とAIの国で同じ式()
     {
         var all = WorldData.Nations();
         var two = new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") };
         var made = new List<INationAgent>();
-        var sim = WarmTe(1, 2, two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
+        var sim = WarmTe(2, two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
         Assert.Equal(2, sim.Nations.Count);
         Assert.Single(made.OfType<NullAgent>());
         Assert.Single(made.OfType<UtilityAgent>());
@@ -364,7 +298,6 @@ public class OpeningTransportTests
     {
         var all = WorldData.Nations();
         var sim = new MultiNationSim(new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") }, 1789UL, _ => new UtilityAgent());
-        foreach (var n in sim.Nations) { n.World.Coef.OpeningTransportSolved = 1; n.World.Coef.OpeningTransportAtWarmupEnd = 1; }
         long[] Snap() => sim.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Markets).Select(m => BitConverter.DoubleToInt64Bits(m.Stock))
             .Append(BitConverter.DoubleToInt64Bits(n.World.ShipCapacity))).ToArray();
         var before = Snap();
@@ -372,18 +305,5 @@ public class OpeningTransportTests
         Assert.True(before.Length >= 100, $"対照：比べた値 {before.Length} が少なすぎる");
         Assert.Equal(before, Snap());
 
-        // (1725) 反証役の低 1：上の半分は WarmupEconomy の頭の return の番人＝新しい口を通らない。下の半分は新しい口を通る盤面で、
-        // OpeningTransportSolved 0 なら新しい旗の 0／1 で助走 1 四半期の後の在庫と容量のビットが同じ（新しい口は何もしない）ことを見る。
-        long[] Run1(double teFlag)
-        {
-            var s = new MultiNationSim(new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") }, 1789UL, _ => new UtilityAgent());
-            foreach (var n in s.Nations) { n.World.Coef.OpeningTransportSolved = 0; n.World.Coef.OpeningTransportAtWarmupEnd = teFlag; }
-            s.WarmupEconomy(1);
-            return s.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Markets).Select(m => BitConverter.DoubleToInt64Bits(m.Stock))
-                .Append(BitConverter.DoubleToInt64Bits(n.World.ShipCapacity))).ToArray();
-        }
-        var off = Run1(0);
-        Assert.True(off.Length >= 100, $"対照：比べた値 {off.Length} が少なすぎる");
-        Assert.Equal(off, Run1(1));
     }
 }
