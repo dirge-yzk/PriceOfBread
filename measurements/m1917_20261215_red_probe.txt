@@ -1,0 +1,35 @@
+# (1917) c269mt 追記 5・6 の探りの出力（使い捨ての試験を試験の外で回した・コミットしない試験の出力）
+## 制度の到達：英が売った国と届いた国（種 7・1・2・3・11）— この線の木
+seed=7	reached=4	partnersOut=4	partnersIn=8	ukOut=3.21955	discovered=1	nations=61
+seed=1	reached=10	partnersOut=10	partnersIn=11	ukOut=22.7907	discovered=1	nations=61
+seed=2	reached=10	partnersOut=10	partnersIn=10	ukOut=23.1378	discovered=1	nations=61
+seed=3	reached=5	partnersOut=5	partnersIn=5	ukOut=14.0269	discovered=1	nations=61
+seed=11	reached=9	partnersOut=9	partnersIn=8	ukOut=33.1284	discovered=1	nations=61
+## 同じ — e1bea9d69
+seed=7	reached=6	partnersOut=6	partnersIn=7	ukOut=3.55582	discovered=1	nations=61
+seed=1	reached=8	partnersOut=8	partnersIn=6	ukOut=0.963001	discovered=1	nations=61
+seed=2	reached=8	partnersOut=8	partnersIn=10	ukOut=3.8465	discovered=1	nations=61
+seed=3	reached=6	partnersOut=6	partnersIn=6	ukOut=1.55091	discovered=1	nations=61
+seed=11	reached=8	partnersOut=8	partnersIn=6	ukOut=1.22956	discovered=1	nations=61
+## 運賃の船腹の比の突き合わせの差（4 国・期間ごと）— この線の木
+q=16	イギリス sh0=0.3317 dev=-0.33%	オーストリア sh0=0.3324 dev=0.64%	フランス sh0=0.2777 dev=0.83%	プロイセン sh0=0.0581 dev=-7.51%
+q=20	イギリス sh0=0.3449 dev=-0.19%	オーストリア sh0=0.3175 dev=0.63%	フランス sh0=0.2806 dev=1.43%	プロイセン sh0=0.0569 dev=-6.00%
+q=24	イギリス sh0=0.3509 dev=-0.06%	オーストリア sh0=0.3140 dev=0.36%	フランス sh0=0.2786 dev=1.28%	プロイセン sh0=0.0565 dev=-5.75%
+q=28	イギリス sh0=0.3669 dev=0.15%	オーストリア sh0=0.3007 dev=0.17%	フランス sh0=0.2763 dev=0.75%	プロイセン sh0=0.0561 dev=-5.86%
+q=32	イギリス sh0=0.3804 dev=0.16%	オーストリア sh0=0.2884 dev=0.70%	フランス sh0=0.2775 dev=0.67%	プロイセン sh0=0.0537 dev=-2.46%
+## 同じ — e1bea9d69
+q=16	イギリス sh0=0.3975 dev=-0.03%	オーストリア sh0=0.2359 dev=-0.66%	フランス sh0=0.2651 dev=-0.82%	プロイセン sh0=0.1015 dev=3.43%
+q=20	イギリス sh0=0.3915 dev=-0.08%	オーストリア sh0=0.2421 dev=-0.35%	フランス sh0=0.2681 dev=-0.89%	プロイセン sh0=0.0983 dev=2.88%
+q=24	イギリス sh0=0.3877 dev=-0.07%	オーストリア sh0=0.2457 dev=-0.34%	フランス sh0=0.2712 dev=-0.82%	プロイセン sh0=0.0954 dev=2.80%
+q=28	イギリス sh0=0.3850 dev=-0.13%	オーストリア sh0=0.2492 dev=-0.26%	フランス sh0=0.2738 dev=-0.62%	プロイセン sh0=0.0919 dev=2.58%
+q=32	イギリス sh0=0.3860 dev=-0.58%	オーストリア sh0=0.2515 dev=-0.38%	フランス sh0=0.2751 dev=-0.55%	プロイセン sh0=0.0874 dev=2.88%
+## 直しの確かめ（trx は D:/PoB_work/c269mt_work/vtrx）
+### v_test_new.log
+  失敗 PriceOfBread.Tests.TransportInstrumentTests.運賃の払い手と受け手が別の経路で閉じ_分解が列の別の組み合わせと合う [3 s]
+失敗!   -失敗:     1、合格:    55、スキップ:     0、合計:    56、期間: 33 s - PriceOfBread.Tests.dll (net10.0)
+### v_test_base.log
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+### v_test_mut.log
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.制度の到達は見つけた国から取引で届き_自国へは書き戻さない [2 s]
+   前提が崩れた：英が売った国 4（対照の件数・盤面が接触を作らない）
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
