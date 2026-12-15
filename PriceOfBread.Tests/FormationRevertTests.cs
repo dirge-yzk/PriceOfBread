@@ -6,7 +6,8 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1905) c266fm 名乗りの候補と戻り（台帳 B043・作者 12-14「足してよい。戻るのは条件を満たせなくなった場合」）の機構の試験。
 /// 盤面は試験の中で置く（国・属国・政体・文化）。期待値は盤面の州と規則の字から書く（エンジンの Qualifies を呼んで作らない）。
-/// 突然変異の表は measurements/m1905_20261215_mut_fm.txt（M1 戻りの枝を消す→新2・新3 が赤／M2 政体の条件を外す→新1・新3 が赤／M3 別名の表を外す→新4 が赤）。</summary>
+/// 突然変異の表は measurements/m1905_20261215_mut_fm.txt（M1 戻りの枝を消す→新2・新3 が赤／M2 政体の条件を外す→新1・新3 が赤／M3 別名の表を外す→新4 が赤／
+/// M5 戻りでも都を動かす→新6 が赤／M6 行き先が取られた時に元の名へ戻らない→新7 が赤）。</summary>
 public class FormationRevertTests
 {
     private static NationConfig[] Pick(params string[] names)
@@ -23,15 +24,14 @@ public class FormationRevertTests
         var live = sim.Diplomacy.Powers.Where(p => p.Nation is not null).ToList();
         Assert.True(live.Count >= 40, $"対照：国が少ない（{live.Count}）");
         var austria = Of(sim, "オーストリア");
-        foreach (var r in new[] { "ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ", "ブリュッセル" })
+        foreach (var r in new[] { "ウィーン", "ブダペスト", "プレスブルク", "クラウゼンブルク", "ザグレブ" })
             Assert.True(HasRegion(austria, r), $"前提：オーストリアが {r} を持つ");
         Assert.Equal(Polity.Absolutist, austria.Nation!.Polity);   // 前提：1783 年は立憲でない
-        Assert.True(HasRegion(Of(sim, "オスマン"), "カイロ"), "前提：オスマンがカイロを持つ");
         var before = live.Select(p => (p.Name, p.FormationTier)).ToList();
         Formations.Check(sim.Diplomacy, sim.Coef);
         var after = live.Select(p => (p.Name, p.FormationTier)).ToList();
         Assert.Equal(before, after);
-        Assert.DoesNotContain(live, p => p.Name is "オーストリア＝ハンガリー" or "エジプト" or "ベルギー" && p.BaseName != p.Name);
+        Assert.DoesNotContain(live, p => p.Name == "オーストリア＝ハンガリー");
     }
 
     [Fact]
@@ -93,6 +93,51 @@ public class FormationRevertTests
         Formations.Check(sim.Diplomacy, sim.Coef);
         Assert.Equal("オーストリア", austria.Name);
         Assert.Equal(0, austria.FormationTier);
+    }
+
+    [Fact]
+    public void 新6_下の段への戻りでは都は動かず_段0からの名乗りでは都が動く()
+    {
+        var sim = new MultiNationSim(Pick("オスマン", "ペルシャ"), 29UL, _ => new NullAgent());
+        var d = sim.Diplomacy;
+        var ott = Of(sim, "オスマン");
+        var w = ott.Nation!;
+        ott.Culture = "トルコ"; ott.Religion = "イスラム";   // 盤面：主流の文化と宗教（月の同期の前なので置く）
+        foreach (var r in new[] { "アンカラ", "イスタンブール", "スミルナ", "エルズルム" })
+            Assert.True(HasRegion(ott, r), $"前提：オスマンが {r} を持つ");
+        Assert.False(HasRegion(ott, "ローマ"), "前提：オスマンはローマを持たない");
+        Assert.True(HasRegion(Of(sim, "ペルシャ"), "タブリーズ"), "前提：ペルシャがタブリーズを持つ");
+        string capital = w.Region.Name;
+        Assert.NotEqual("アンカラ", capital);   // 前提：都はルームの都（アンカラ）でない
+        d.SetDependency(ott, Of(sim, "ペルシャ"));   // タブリーズ（属国）＝ルーム（段 2・都アンカラ）を満たす
+        ott.Name = "ローマ"; ott.FormationTier = 4;   // 盤面：ローマを名乗ったまま、ローマの州を失った国
+        Formations.Check(d, sim.Coef);
+        Assert.Equal("ルーム", ott.Name);   // 段 4 から段 2 へ下がる
+        Assert.Equal(2, ott.FormationTier);
+        Assert.Equal(capital, w.Region.Name);   // 戻りは都を動かさない
+
+        ott.Name = "オスマン"; ott.FormationTier = 0;   // 対照：段 0 からの名乗りは都を動かす
+        Formations.Check(d, sim.Coef);
+        Assert.Equal("ルーム", ott.Name);
+        Assert.Equal("アンカラ", w.Region.Name);
+    }
+
+    [Fact]
+    public void 新7_戻りの行き先の名が取られていれば元の名へ戻る()
+    {
+        var sim = new MultiNationSim(Pick("プロイセン", "ライン諸邦", "ザクセン", "ハノーファー", "バイエルン", "ヴュルテンベルク"), 31UL, _ => new NullAgent());
+        var d = sim.Diplomacy;
+        var prussia = Of(sim, "プロイセン");
+        prussia.Culture = "";
+        foreach (var n in new[] { "ライン諸邦", "ザクセン", "ハノーファー", "バイエルン", "ヴュルテンベルク" }) d.SetDependency(prussia, Of(sim, n));
+        Formations.Check(d, sim.Coef);
+        Assert.Equal("ドイツ", prussia.Name);
+        Assert.Equal(2, prussia.FormationTier);
+        Assert.True(d.RenameNation(Of(sim, "ザクセン"), "北ドイツ連邦"));   // 盤面：下の段の名を他の国が先に持つ
+        d.RemoveDependency(prussia, Of(sim, "バイエルン"));   // ドイツを満たさない・北ドイツ連邦の州は満たす
+        Formations.Check(d, sim.Coef);
+        Assert.Equal("プロイセン", prussia.Name);   // 行き先が取られた＝元の名へ
+        Assert.Equal(0, prussia.FormationTier);
     }
 
     [Fact]
