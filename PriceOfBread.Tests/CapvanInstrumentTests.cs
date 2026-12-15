@@ -310,4 +310,127 @@ public class CapvanInstrumentTests
             Assert.Equal(1.0, Instruments.CapvanAcc(w, 0)[Col("lockN")]);
         });
     }
+
+    // === (1920) c269cv：湧いた量・錠の内訳・建設を削る掛け算の列。事前登録 measurements/m1920_20261215_prereg_cv.txt。突然変異 M1〜M6 の出力は measurements/m1920_20261215_mut_cv.txt ===
+
+    private static Pop Own(double sav, double size = 10, int cls = PopClass.Peasant) => new Pop { Size = size, ClassId = cls, RemainingBudget = 0, Savings = new MoneyStock(sav) };
+
+    private static Producer Lk(int good, int owner, double desired, params int[] inputs)
+        => new Producer { GoodId = good, OwnerPopIndex = owner, Output = 0, DesiredOutput = desired, Inputs = inputs.Select(g => new Input(g, 0.4)).ToList() };
+
+    [Fact]
+    public void T10_湧いた量は産出と投入の充足の欠けの値打ち()
+    {
+        WithTables(() =>
+        {
+            Assert.Equal(Col("spawnVal") + 1, Col("lkN"));
+            Assert.Equal(Col("cnSkipN"), Instruments.CapvanColNames.Length - 1);
+            Assert.Equal(Col("lkStk2") + 16, Col("lkStk2Sw"));
+            var mk = Markets(); mk[Catalog.FlourId].Price = 2.0; mk[Catalog.WheatId].Price = 1.5;
+            // 配り率 0.5 の作り手：産出 4・値段 2 → 産出の値打ち 8・湧いた量 0.5×4×2＝4。投入なしの作り手（充足は既定の 1）は湧かない（産出 3×1.5＝4.5）
+            var a1 = new Producer { GoodId = Catalog.FlourId, OwnerPopIndex = 0, Output = 4, LastInputFill = 0.5, Inputs = [new Input(Catalog.WheatId, 1.0)] };
+            var a2 = new Producer { GoodId = Catalog.WheatId, IsRgo = true, OwnerPopIndex = 0, Output = 3 };
+            var r = new Region { Name = "盤", Markets = mk, Pops = [Own(100)], InvestorPopIndex = -1, Producers = [a1, a2] };
+            var w = new World([r], new Coefficients());
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            Assert.Equal(12.5, a[Col("outVal")], 9); Assert.Equal(8.0, a[Col("outValInp")], 9); Assert.Equal(4.0, a[Col("spawnVal")], 9);
+        });
+    }
+
+    [Fact]
+    public void T11_錠の内訳は互いに重ならず在庫ありを重ねる()
+    {
+        WithTables(() =>
+        {
+            var mk = Markets();
+            mk[Catalog.CementId].LastRation = new Share(0); mk[Catalog.CementId].Stock = 5;       // 在庫あり（配り率 0 かつ在庫が正）
+            mk[Catalog.WheatId].LastRation = new Share(1); mk[Catalog.WheatId].Stock = 5;         // 在庫なし（配り率 1）
+            var seat0 = Lk(Catalog.FlourId, 1, 0, Catalog.CementId); seat0.BuysLabor = true; seat0.Scale = 0;
+            var closed = Lk(Catalog.FlourId, 0, 3, Catalog.CementId); closed.SiteRow = 0; closed.SiteFound = false;   // 発見の門が閉じている
+            var bank = Lk(Catalog.FlourId, 0, 3, Catalog.CementId); bank.Bankrupt = true;
+            var run = Lk(Catalog.FlourId, 0, 3, Catalog.CementId); run.Output = 2;                // 産出あり
+            var r = new Region
+            {
+                Name = "盤", Markets = mk, Pops = [Own(100), Own(0)], InvestorPopIndex = -1, SlotsPlaced = true,
+                Producers =
+                [
+                    Lk(Catalog.FlourId, 0, 3, Catalog.CementId),                  // A ニ（予算は正）×在庫あり
+                    Lk(Catalog.FlourId, 1, 3, Catalog.CementId),                  // B ハ（予算≦0）×在庫あり
+                    Lk(Catalog.FlourId, -1, 3, Catalog.CementId),                 // C ロ（持ち主なし）×在庫あり
+                    Lk(Catalog.FlourId, 1, 0, Catalog.CementId),                  // D イ（作る意思 0）×在庫あり
+                    Lk(Catalog.InfrastructureId, 1, 3, Catalog.CementId),         // E ハ×在庫あり・上下水道
+                    seat0,                                                         // H 席 0＝意思は判定せず・予算≦0×在庫あり
+                    Lk(Catalog.FlourId, 0, 3, Catalog.WheatId),                   // I ニ・在庫なし
+                    closed, bank, run,                                             // 候補に入らない 3 つ
+                ],
+            };
+            var w = new World([r], new Coefficients());
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            void Eq(string c, double e) => Assert.True(Math.Abs(a[Col(c)] - e) < 1e-9, $"{c}：期待 {e}・実際 {a[Col(c)]}");
+            Eq("lkN", 7); Eq("lkNoWill", 1); Eq("lkNoOwner", 1); Eq("lkBudget0", 2); Eq("lkBudgetPos", 2); Eq("lkS0NoOwner", 0); Eq("lkS0Budget0", 1); Eq("lkS0BudgetPos", 0);
+            Assert.Equal(a[Col("lkN")], new[] { "lkNoWill", "lkNoOwner", "lkBudget0", "lkBudgetPos", "lkS0NoOwner", "lkS0Budget0", "lkS0BudgetPos" }.Sum(n => a[Col(n)]));
+            Eq("lkNoWillStk", 1); Eq("lkNoOwnerStk", 1); Eq("lkBudget0Stk", 2); Eq("lkBudgetPosStk", 1); Eq("lkS0NoOwnerStk", 0); Eq("lkS0Budget0Stk", 1); Eq("lkS0BudgetPosStk", 0);
+            Eq("lkNSw", 1); Eq("lkBudget0Sw", 1); Eq("lkBudget0StkSw", 1); Eq("lkNoWillSw", 0); Eq("lkBudgetPosSw", 0);
+            Eq("lkStk2", 0);
+        });
+    }
+
+    [Fact]
+    public void T12_在庫ありの錠が2か月以上続いた月だけ数える()
+    {
+        WithTables(() =>
+        {
+            var mk = Markets(); mk[Catalog.CementId].LastRation = new Share(0); mk[Catalog.CementId].Stock = 5;
+            var r = new Region { Name = "盤", Markets = mk, Pops = [Own(0)], InvestorPopIndex = -1, Producers = [Lk(Catalog.FlourId, 0, 3, Catalog.CementId)] };
+            var w = new World([r], new Coefficients());
+            double S2() => Instruments.CapvanAcc(w, 0)[Col("lkStk2")];
+            Instruments.PreEconomy(w, r); Assert.Equal(0.0, S2());      // 1 月目は続きではない
+            Instruments.PreEconomy(w, r); Assert.Equal(1.0, S2());      // 2 月目＝続き
+            mk[Catalog.CementId].Stock = 0;                              // 在庫なしを挟む
+            Instruments.PreEconomy(w, r); Assert.Equal(1.0, S2());
+            mk[Catalog.CementId].Stock = 5;
+            Instruments.PreEconomy(w, r); Assert.Equal(1.0, S2());      // 数え直し＝また 1 月目
+            Instruments.PreEconomy(w, r); Assert.Equal(2.0, S2());
+        });
+    }
+
+    [Fact]
+    public void T13_持ち主の1人あたりの貯蓄の負の深さ()
+    {
+        WithTables(() =>
+        {
+            var r = new Region { Name = "盤", Markets = Markets(), Pops = [Own(-5, 10), Own(-20, 4, PopClass.Capitalist), Own(7)], InvestorPopIndex = -1, Producers = [Lk(Catalog.FlourId, 0, 3, Catalog.CementId), Lk(Catalog.FlourId, 2, 3, Catalog.CementId)] };
+            var w = new World([r], new Coefficients());
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            Assert.Equal(1.0, a[Col("ownNegCandN")]); Assert.Equal(0.5, a[Col("ownNegCandSum")], 9);   // 持ち主 0＝−5÷10
+            Assert.Equal(1.0, a[Col("capNegN")]); Assert.Equal(5.0, a[Col("capNegSum")], 9);           // 資本家の層＝−20÷4
+        });
+    }
+
+    [Fact]
+    public void T14_冷えと吸収と株式会社の掛け算が削る建設の量は手計算と一致する()
+    {
+        WithTables(() =>
+        {
+            var r = new Region { Name = "盤", Markets = Markets(), Pops = [Own(1)], InvestorPopIndex = 0, Producers = [] };
+            var w = new World([r], new Coefficients());
+            // 1 月目：単価 2・望み 10・予算（冷え後）4 単位・冷えの前の予算 16 円（＝8 単位）・吸収 0.5・株式会社 1.6 → 建った 4。冷えを外すと min(10, 8)＝8
+            r.SeizureChill = 0.5;
+            Instruments.CapvanBudget(w, r, 16); Instruments.CapvanConsRegion(w, r, 10, 4, 2, 4); Instruments.CapvanConsTerms(w, r, 1.6, 0.5);
+            // 2 月目：望み 3・予算 10 単位・冷えの前 40 円（＝20 単位）・建った 3。吸収を外すと min(6, 10)＝6・株式会社を外すと min(1.875, 10)
+            r.SeizureChill = 0;
+            Instruments.CapvanBudget(w, r, 40); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 1.6, 0.5);
+            var a = Instruments.CapvanAcc(w, 0);
+            void Eq(string c, double e) => Assert.True(Math.Abs(a[Col(c)] - e) < 1e-9, $"{c}：期待 {e}・実際 {a[Col(c)]}");
+            Eq("cnMonths", 2); Eq("cnDesired", 26); Eq("cnBuilt", 14); Eq("cnChillN", 1); Eq("cnSkipN", 0);
+            Eq("cnLostChill", 8); Eq("cnLostAbsorb", 6); Eq("cnLostJoint", -2.25); Eq("cnLostAll", 9.5);
+            // 吸収が 0（解けない）月：数えるのは月と量だけ・掛け算の列は動かさず skip に入る
+            Instruments.CapvanBudget(w, r, 40); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 1.6, 0.0);
+            a = Instruments.CapvanAcc(w, 0);
+            Eq("cnMonths", 3); Eq("cnSkipN", 1); Eq("cnLostAbsorb", 6); Eq("cnLostAll", 9.5);
+        });
+    }
 }

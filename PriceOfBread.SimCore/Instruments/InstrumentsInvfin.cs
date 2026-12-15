@@ -206,6 +206,7 @@ public static partial class Instruments
     internal static void InvfinBudget(World w, Region r, double budgetPreChill)
     {
         _invfinEntries++;
+        CapvanBudget(w, r, budgetPreChill);   // (1920) c269cv capvan_s (c)
         if (!InvfinWanted()) return;
         if (w.WarmupFrozen) return;
         if (r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return;
