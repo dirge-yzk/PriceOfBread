@@ -29,7 +29,7 @@ public class CrimeTests
     public void 犯罪の率は州の秩序を読まず国の秩序だけで決まる()
     {
         // (850) c69po：州の秩序 order_r（Rule の無統治の目標）は犯罪の率に入れない＝闘争度を 2 回数えない（思想⑨）。
-        // (1903) 旗 RuleOrderByRegion は焼いた＝旗 0 と旗 1 の双子の比べは外した。国の秩序だけで決まることは、州の秩序を読ませる突然変異（measurements/m1903_20261215_mut_bb.txt）で赤を見る。
+        // (1903) 旗 RuleOrderByRegion は焼いた＝旗 0 と旗 1 の双子の比べは外した。国の秩序だけで決まることは、下の 犯罪の率は闘争度だけが違う州の間でビットで同じ（突然変異は measurements/m1907_20261215_mut_tq.txt）で守る。
         // 盤面（警察が足りない・州ごとに闘争度が違う）を 1 か月だけ踏み、州の犯罪率が (1−国の秩序) に比例する形（C÷(1−国の秩序)が州ごとに有限で非負）を見る。
         var s = new Simulation(NationConfig.Russia().ToScenario(101), new NullAgent());
         var w = s.World;
@@ -51,5 +51,35 @@ public class CrimeTests
         sim.Run(200);
         Assert.True(sim.World.CrimeRate < 0.005,
             $"豊かに統治された社会で犯罪が高止まり（{sim.World.CrimeRate:P2}/月）");
+    }
+
+    [Fact]
+    public void 犯罪の率は闘争度だけが違う州の間でビットで同じ()
+    {
+        // (1907) c266tq 0 の 111：州の闘争度（州の秩序）は犯罪の率に入らない＝大衆の母体が飽和（Clamp01＝1）した盤面で、州ごとに闘争度だけ 3.0 と 5.0 に違えても率は
+        // 国の秩序と都市の割合だけで決まる。期待は試験が自分の式で書く。突然変異 M1（Crime.cs の (1−order) を州の闘争度で割った秩序へ）で赤（measurements/m1907_20261215_mut_tq.txt）。
+        var s = new Simulation(NationConfig.Russia().ToScenario(101), new NullAgent());
+        var w = s.World;
+        w.Coercion = 0.4 * System.Math.Max(1.0, w.Coef.PoliticalReferencePop) * w.Coef.CrimeOrderPerPop;
+        int i = 0;
+        foreach (var r in w.Regions) { double m = (i++ % 2 == 0) ? 3.0 : 5.0; foreach (var p in r.Pops) { p.Militancy = m; p.SetFill(0.2); } }
+        Assert.True(w.PoliticsEnabled, "前提：政治のある世界（犯罪の段が走る）");
+        Crime.Step(w, w.Coef);
+        Assert.True(w.PublicOrder < 1.0, $"前提：警察が足りない {w.PublicOrder}");
+        int checkedN = 0; var seenMil = new System.Collections.Generic.HashSet<double>();
+        foreach (var r in w.Regions)
+        {
+            double regionPop = r.SumPopulation();
+            if (regionPop < 1e-9) continue;
+            double criminal = 0;
+            foreach (var p in r.Pops) if (Politics.IsMassPop(p)) criminal += p.Size * p.Militancy;
+            Assert.True(w.Coef.CrimeMilitancyWeight * criminal / regionPop >= 1.0, "前提：大衆の母体が飽和（闘争度が率に入らない盤面）");
+            seenMil.Add(r.Pops[0].Militancy);
+            double expected = w.Coef.CrimeBase * (1.0 - w.PublicOrder) * (1.0 + w.Coef.CrimeUrbanWeight * (r.SumUrbanPopulation() / regionPop));
+            Assert.Equal(System.BitConverter.DoubleToInt64Bits(expected), System.BitConverter.DoubleToInt64Bits(r.CrimeRate));
+            checkedN++;
+        }
+        Assert.True(checkedN >= 2 && seenMil.Count == 2, $"前提：闘争度が 2 種の州を比べた（州 {checkedN}・闘争度 {seenMil.Count} 種）");
+        Assert.Contains(w.Regions, r => r.CrimeRate > 0);
     }
 }

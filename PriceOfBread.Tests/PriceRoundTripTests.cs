@@ -36,4 +36,32 @@ public class PriceRoundTripTests
         Assert.True(double.IsFinite(ma.Price) && ma.Price > 0, $"値 {ma.Price:R}");
         Assert.Equal(Bits(mb.Price), Bits(ma.Price));
     }
+
+    /// <summary>(1907) c266tq 往復そのもの：偶数の月に輸入 200（需要 80 を超える）・奇数の月は 0 の盤面を 24 か月回し、値の向きが変わった回数の上限を手で書く。
+    /// 在庫は毎月 200 に置く（届いた輸入は在庫に入っている）＝供給は毎月 min(在庫 200，需要 80)＝80 で、輸入を流れで読まなければ入力は毎月同じ＝値は 1 次元の写像の単調な収束＝向きの変わる回数は 4 以下（紙の式・突然変異の前の実測から合わせない）。
+    /// 旧の規則（流れ＝産出＋輸入）では偶数の月の供給が 200・奇数の月が 80 に割れ、値の向きが毎月変わる（約 22 回）。突然変異 M1（measurements/m1907_20261215_mut_tq.txt）で赤。</summary>
+    [Fact]
+    public void 新5_輸入が需要を超える月おきの盤面で値の向きは往復しない()
+    {
+        var (sim, _, m) = Make(p: 0, i: 0, s: 200, d: 80, mult: 1.5);
+        double prev = m.Price, prevDiff = 0;
+        int flips = 0, moves = 0;
+        for (int month = 0; month < 24; month++)
+        {
+            m.LastImport = month % 2 == 0 ? 200 : 0;
+            m.Stock = 200; m.LastDemand = 80; m.LastProduced = 0; m.LastExport = 0;
+            MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+            Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price:R}（{month} か月目）");
+            double diff = m.Price - prev;
+            if (System.Math.Abs(diff) > 1e-12 * prev)
+            {
+                moves++;
+                if (prevDiff != 0 && System.Math.Sign(diff) != System.Math.Sign(prevDiff)) flips++;
+                prevDiff = diff;
+            }
+            prev = m.Price;
+        }
+        Assert.True(moves >= 2, $"前提：値が動く盤面（動いた月 {moves}）");
+        Assert.True(flips <= 4, $"値の向きが往復している（向きの変わった回数 {flips}）＝届いた輸入を流れで読んでいる");
+    }
 }
