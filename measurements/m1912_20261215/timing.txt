@@ -1,1 +1,15 @@
 prediction 14:18:18
+suite0 start 14:18:32 tree=1c4b7d8be
+S11 start 14:18:32 tree=1c4b7d8be
+S11 end 14:36:30 est 233.5
+readS11 start 14:36:37
+suite0 end 14:45:56 rc=0 4035（list 一致）・FullLength 6・savetest・leakhunt OK
+armz start 14:46:06 tree=6272d494c
+M start 14:46:06 tree=1c4b7d8be
+M end 15:20:00
+readM start 15:20:04
+b5 start 15:20:04
+b5 stopped 15:22:41（sw を採らない＝素の 5 種は要らない）
+suiteA start 15:23:58 tree=6272d494c
+armz end 15:23:37 判定: 恒等（段 2）・raw deleted 15:25:34
+rej mv 15:45:32
