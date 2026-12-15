@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない（解く前の値は計器の WState に置く）。
 // 計器はエンジンの関数（MarketFlow.TargetStockOf・Credit.TargetLoans・Credit.GoldOf）を呼ばず、同じ式を自分で書く（在庫＝需要×覆う月数・貸し＝min(準備×(乗数−1), 投資家の年の所得×年数)×信頼×意欲）。
 // 計器の貸しの式は金準備の縛りと最後の貸し手を含めない＝その 2 つが効く国は旗の列（goldCoverActiveFlag・crisisFlag）で分かる。
-// 旗 0 でも同じ盤面で前後を数える（after＝before）＝旗 1 の after と pred の差が解きの残差。
+// after と pred の差が解きの残差（旗は (1906) で焼き込み済み・旗の列は常に 1）。
 public static partial class Instruments
 {
     internal const string OsolveHeaderText = "nation\tsolvedFlag\tregionsCount\tcolonialRegionsCount\tmarketsCount\tzeroTargetMarketsCount\t"
@@ -115,11 +115,11 @@ public static partial class Instruments
                 if (gi >= 0 && gi < r.Markets.Length) { shipStock += r.Markets[gi].Stock; shipDemand += r.Markets[gi].LastDemand; }
         double keepPred = c.TransportDecay * b[21] / c.TransportCapPerUnit;
         string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        st.OsRow = string.Join('\t', NameOf(w), I(c.OpeningStockCreditSolved > 0 ? 1 : 0), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
+        st.OsRow = string.Join('\t', NameOf(w), I(1), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
             F(b[4]), F(b[5]), F(aAll), F(b[6]), F(b[7]), F(aMil),
             F(resid), F(b[8]), F(b[9]), F(loansAfter), F(b[10]), F(b[11]), F(b[12]),
             F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]), I(b[17]), I(b[18]),
-            I(c.OpeningTransportSolved > 0 ? 1 : 0), F(b[19]), F(b[20]), F(b[21]), F(w.ShipCapacity), I(b[22]), I(b[23]), F(b[24]), F(b[25]),
+            I(1), F(b[19]), F(b[20]), F(b[21]), F(w.ShipCapacity), I(b[22]), I(b[23]), F(b[24]), F(b[25]),
             F(shipStock), F(shipDemand), F(keepPred));   // (1716) 海運の解きの 9 列（After＝実際に置かれた値）
     }
 
@@ -151,7 +151,7 @@ public static partial class Instruments
                 foreach (int gi in c.ShipGoodIds)
                     if (gi >= 0 && gi < r.Markets.Length) stock += r.Markets[gi].Stock;
         string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        st.TeRow = string.Join('\t', I(c.OpeningTransportSolved > 0 && c.OpeningTransportAtWarmupEnd > 0 ? 1 : 0), F(b[0]), F(b[1]), F(b[2]), F(w.ShipCapacity), I(b[3]),
+        st.TeRow = string.Join('\t', I(1), F(b[0]), F(b[1]), F(b[2]), F(w.ShipCapacity), I(b[3]),
             F(b[4]), F(stock), F(b[5]), F(b[6]));
     }
 
