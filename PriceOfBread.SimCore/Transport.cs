@@ -159,12 +159,12 @@ public static class Transport
                 double need = target * RailNeedShare(w, basis, r);
                 double tPre = r.RailTrack;
                 double wantCap = c.TransportBuildRate * System.Math.Max(0, need - tPre) + c.TransportDecay * System.Math.Min(tPre, need);
-                if (c.RailLayTerrain > 0)
-                {
-                    int ti = (int)r.Terrain;
-                    terrLay = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
-                    if (!(terrLay > 0)) terrLay = 1.0;
-                }
+                // (1915) 旗 RailLayTerrain は焼き込んだ（敷く量に地形を掛ける道だけが残る・行数を保つ）
+                int ti = (int)r.Terrain;
+                terrLay = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
+                if (!(terrLay > 0)) terrLay = 1.0;
+                //
+                //
                 perGood = wantCap / c.TransportCapPerUnit * terrLay / goods.Length;
                 rm?.Pre(r, need);
                 if (!(perGood > 1e-9)) { rm?.Post(r, 0.0); continue; }
@@ -280,7 +280,7 @@ public static class Transport
 
     internal static NationalSrc NationalSource(World w, Coefficients c, Region r, int gi, double target, (double Even, double TotalPot) basis)
     {
-        if (!(c.LandRouteEnabled > 0)) return default;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
         var ca = Climate.CityCoord(r.Name);
         if (ca.Lat == 0 && ca.Lon == 0) return default;
         var (kA, railKA) = LandMul(w, c, r, target, basis);

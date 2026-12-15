@@ -1,0 +1,10 @@
+(1915) c268bd 突然変異の記録（使い捨ての木 D:/PoB_work/wt_c268bd_mut・SimCore は毎回元に戻す・台本 scripts/instruments/c268bd/mut.py）
+木：3e435dbc5（旗 3 本を焼いた木）＋ RailPairedBuyTests の G7（試験だけ）
+Ma Catalog.IsScarceMineral を旧の 5 財へ戻す：赤（ResourceRowsTests.T5b_希少鉱物は硫黄だけ）
+Mb IsScarceMineral を常に false：赤（ResourceRowsTests.T5b）
+Mc BilateralMarket.cs の陸路の比べ〔land = viaLand < viaSea・Math.Min〕を海だけにする（2 か所＝PairKmCore と ComposeKm）：赤（TransitTests.陸路の直行が勝つ組は港を通らず陸の取引先へ流れる）
+Md（事前登録の形）BilateralMarket.cs:431 の linked = true の行を消す：緑のまま＝この盤面では港の側で既に linked が立つ。穴として名乗り、代わりに Md2 を使った。
+Md2 陸グラフの最寄りの節を使わない（landNode[t0] = -1）：赤（TransitTests.陸路の直行が勝つ組は…）
+Me（事前登録の形）Transport.cs の terrLay を常に 1.0：RailPairedBuyTests の既存 10 本は緑のまま＝穴（盤面の州の地形の費用が 1 のため）。同じ線で G7（地形の線路の費用だけを 2 倍にした盤面の買う量が 2 倍）を足し、Me で赤になることを確かめた。
+Me2 G7 を足した木で Me：赤（RailPairedBuyTests.G7_買う量は州の地形の線路の費用に比例する）
+G7 を足した木（突然変異なし）：RailPairedBuyTests 11 本緑

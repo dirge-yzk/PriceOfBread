@@ -644,7 +644,7 @@ public sealed class Simulation
     internal static double ScarceEndowment(int good, Coefficients c, bool sharedWorld)
     {
         // 史実の英は硫黄をシチリアから運んだ。〔履歴 Simulation.cs#47〕
-        if (!sharedWorld || !Catalog.IsScarceMineral(good, c)) return ResourceEndowment(good);
+        if (!sharedWorld || !Catalog.IsScarceMineral(good)) return ResourceEndowment(good);
         EnsureScarceCounts();
         int k = _scarceCountsWithColonies![good];
         int total = _scarceTotalWithColonies;
@@ -731,7 +731,7 @@ public sealed class Simulation
                 }
             }
             // 総量は産地の賦存を引き上げて保つ（ScarceEndowment）。〔履歴 Simulation.cs#63〕
-            else if (sharedWorld && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#64〕
+            else if (sharedWorld && Catalog.IsScarceMineral(pr.GoodId)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#64〕
             else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, plat, plon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);   // ★Scale=1.0（既定）でビット恒等＝診断用レバー
         }
 
@@ -1253,7 +1253,7 @@ public sealed class Simulation
                     pr.RentShare = coef.PlantationRentShare; pr.OwnerPopIndex = 3;
                 }
             }
-            else if (!w.StepsDiplomacy && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#135〕
+            else if (!w.StepsDiplomacy && Catalog.IsScarceMineral(pr.GoodId)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#135〕
             else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, clat, clon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);
         }
         // 階級構成：実人口は現地住民だけ（保存則＝湧かさない）。〔履歴 Simulation.cs#136〕

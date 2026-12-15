@@ -80,7 +80,7 @@ public sealed partial class InternationalMarket
     }
 
     [System.NonSerialized] private int _scopeStamp;
-    internal static double PairKmCore(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, double landRouteEnabled, int a, int b, out bool land)
+    internal static double PairKmCore(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, int a, int b, out bool land)
     {
         double viaSea = double.PositiveInfinity;
         if (tr[a].seaOk && tr[b].seaOk)
@@ -89,7 +89,7 @@ public sealed partial class InternationalMarket
             viaSea = sea + tr[a].landKm * terrCost[a] * landRatio[a] + tr[b].landKm * terrCost[b] * landRatio[b];
         }
         land = false;
-        if (!(landRouteEnabled > 0)) return viaSea;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
         int na = landNode[a], nb = landNode[b];
         if (na < 0 || nb < 0) return viaSea;
         double raw = PathGraph.LandMatrix()[na * PathGraph.Nodes.Length + nb];
@@ -101,7 +101,7 @@ public sealed partial class InternationalMarket
 
     internal const byte KmStDone = 1, KmStSea = 2, KmStLand = 4;
 
-    internal static byte PairKmParts(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, double landRouteEnabled, int a, int b, out double sea, out double landHalf)
+    internal static byte PairKmParts(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, int a, int b, out double sea, out double landHalf)
     {
         byte st = KmStDone; sea = 0; landHalf = 0;
         if (tr[a].seaOk && tr[b].seaOk)
@@ -109,7 +109,7 @@ public sealed partial class InternationalMarket
             sea = SeaGraph.SeaDistanceKmFromNodes(seaNodeOf[a], seaNodeOf[b], seaHalf[a] + seaHalf[b], tr[a].lat, tr[a].lon, tr[b].lat, tr[b].lon, suezOkN[tr[a].nation] && suezOkN[tr[b].nation], panOkN[tr[a].nation] && panOkN[tr[b].nation]);
             st |= KmStSea;
         }
-        if (!(landRouteEnabled > 0)) return st;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
         int na = landNode[a], nb = landNode[b];
         if (na < 0 || nb < 0) return st;
         double raw = PathGraph.LandMatrix()[na * PathGraph.Nodes.Length + nb];
@@ -204,7 +204,7 @@ public sealed partial class InternationalMarket
     private sealed class KmScratch
     {
         public int Tc = -1, G;
-        public double LandRoute = double.NaN, RiskLambda = double.NaN;
+        public double RiskLambda = double.NaN;
         public double[] Km = [], Risk = [];
         public double[] Sea = [], LandHalf = [];
         public byte[] St = [];
@@ -428,7 +428,7 @@ public sealed partial class InternationalMarket
                 double cap = (r.IsPort ? shipEff : Math.Min(inlandRail, shipEff)) + portBonus;
                 r.LastTransportCap = cap;
                 bool seaOk = linked;
-                if (c.LandRouteEnabled > 0 && (cc.Lat != 0 || cc.Lon != 0)) linked = true;
+                if (cc.Lat != 0 || cc.Lon != 0) linked = true;
                 // (1643) tr の大きさは PrepRowOffsets が先に整える
                 tr[tcA++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
             }
@@ -461,14 +461,14 @@ public sealed partial class InternationalMarket
             railFrac[t0] = phi > 0 && m1 > 0 ? phi * br / m1 : 0.0;
         }
         var landNode = ClearScratch.Fit(ref sc.LandNode, tc); var landGraft = ClearScratch.FitZero(ref sc.LandGraft, tc);
-        if (c.LandRouteEnabled > 0)
-            for (int t0 = 0; t0 < tc; t0++)
-            {
-                int nd = PathGraph.NearestNode(tr[t0].ownLat, tr[t0].ownLon);
-                landNode[t0] = nd;
-                landGraft[t0] = nd >= 0 ? Geo.DistanceKm(tr[t0].ownLat, tr[t0].ownLon, PathGraph.Nodes[nd].Lat, PathGraph.Nodes[nd].Lon) : 0;
-            }
-        else for (int t0 = 0; t0 < tc; t0++) landNode[t0] = -1;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
+        for (int t0 = 0; t0 < tc; t0++)
+        {
+            int nd = PathGraph.NearestNode(tr[t0].ownLat, tr[t0].ownLon);
+            landNode[t0] = nd;
+            landGraft[t0] = nd >= 0 ? Geo.DistanceKm(tr[t0].ownLat, tr[t0].ownLon, PathGraph.Nodes[nd].Lat, PathGraph.Nodes[nd].Lon) : 0;
+        }
+        //
         if (TradeReachDiag.On)
         {
             TradeReachDiag.Begin(nn);
@@ -528,15 +528,15 @@ public sealed partial class InternationalMarket
             }
             if (ks.Tc != tc)
             {
-                ks.Tc = tc; ks.LandRoute = c.LandRouteEnabled; ks.RiskLambda = c.RiskLambda;
+                ks.Tc = tc; ks.RiskLambda = c.RiskLambda;
                 ks.Km = new double[tc * tc]; System.Array.Fill(ks.Km, -1.0); ks.Land = new bool[tc * tc]; ks.Gen = new int[tc * tc];
                 ks.Sea = new double[tc * tc]; ks.LandHalf = new double[tc * tc]; ks.St = new byte[tc * tc];
                 ks.Risk = new double[tc * tc]; System.Array.Fill(ks.Risk, -1.0);
             }
             else
             {
-                if (BitConverter.DoubleToInt64Bits(ks.LandRoute) != BitConverter.DoubleToInt64Bits(c.LandRouteEnabled)) { ks.LandRoute = c.LandRouteEnabled; System.Array.Fill(ks.Km, -1.0); System.Array.Clear(ks.St); }
-                else DropKm(ks.Km, ks.St, ks.Sig, sg, KS, tc);
+                // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
+                DropKm(ks.Km, ks.St, ks.Sig, sg, KS, tc);
                 if (BitConverter.DoubleToInt64Bits(ks.RiskLambda) != BitConverter.DoubleToInt64Bits(c.RiskLambda)) { ks.RiskLambda = c.RiskLambda; System.Array.Fill(ks.Risk, -1.0); }
                 else Drop(ks.Risk, ks.RSig, rg, KR, tc);
             }
@@ -593,7 +593,7 @@ public sealed partial class InternationalMarket
         double PairKm(int a, int b, int ix, out bool landOut)
         {
             byte st = kSt[ix]; double sea, lh;
-            if (st == 0) { st = PairKmParts(tr, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, c.LandRouteEnabled, a, b, out sea, out lh); kSt[ix] = st; kSea[ix] = sea; kLh[ix] = lh; nKmRaw++; }
+            if (st == 0) { st = PairKmParts(tr, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, a, b, out sea, out lh); kSt[ix] = st; kSea[ix] = sea; kLh[ix] = lh; nKmRaw++; }
             else { sea = kSea[ix]; lh = kLh[ix]; nKmComp++; }
             double km = ComposeKm(st, sea, lh, kE[a], kE[b], kK[a], kK[b], out bool land);
             landOut = land;
@@ -650,7 +650,7 @@ public sealed partial class InternationalMarket
         }
         Instruments.NgHead(this, nations, gc, tar, exRate);
         var ts = Instruments.TsBegin(this, nations, gc, firstClearingOfQuarter, Cost[CostLedger.ClearingRows], tar, exRate);
-        Instruments.RpSnapshot(firstClearingOfQuarter, nations, tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, terrCost, landRatio, landNode, landGraft, c.LandRouteEnabled);
+        Instruments.RpSnapshot(firstClearingOfQuarter, nations, tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, terrCost, landRatio, landNode, landGraft);
 
         var importVal = ClearScratch.FitZero(ref sc.ImportVal, nn); var exportVal = ClearScratch.FitZero(ref sc.ExportVal, nn);
         var partnerStd = ClearScratch.Fit(ref sc.PartnerStd, nn); var partnerBal = ClearScratch.FitZero(ref sc.PartnerBal, nn); var partnerTot = ClearScratch.FitZero(ref sc.PartnerTot, nn);

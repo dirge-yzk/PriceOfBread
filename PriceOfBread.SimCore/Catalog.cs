@@ -188,12 +188,8 @@ public static class Catalog
 
     public static bool IsUbiquitousMineral(int id)
         => id is LimestoneId or SilicaSandId or ClayId;
-    public static bool IsScarceMineral(int id) => id is GoldOreId or SulfurId or TinOreId or SaltpeterId or SilverId;
-    public static bool IsScarceMineral(int id, Coefficients c)
-        => c.ScarceMineralOnlySulfur >= 4 ? id is SulfurId or SilverId
-         : c.ScarceMineralOnlySulfur >= 3 ? id is SulfurId or SaltpeterId
-         : c.ScarceMineralOnlySulfur >= 2 ? id is GoldOreId or SulfurId or SaltpeterId or SilverId
-         : c.ScarceMineralOnlySulfur > 0 ? id == SulfurId : IsScarceMineral(id);
+    /// <summary>希少鉱物＝産地でしか採れない財＝硫黄だけ（(1915) 旗 ScarceMineralOnlySulfur は焼き込んだ＝値 2・3・4 の段と 5 財の道は消した）。</summary>
+    public static bool IsScarceMineral(int id) => id == SulfurId;
 
     public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId;
 

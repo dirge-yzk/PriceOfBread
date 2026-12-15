@@ -88,7 +88,6 @@ public class TransitTests
         // ⚠2026-08-28：陸路直行（LandRouteEnabled=1 が既定）で内陸州は**陸路の経路を持つ**ようになった＝
         //   このテストの前提「港に繋がらない内陸州は経路を持たない（距離0）」が設計どおり崩れた。
         //   検証対象は**トランジット機構**（隣国の港を借りる3脚）なので、陸路を落として旧前提の世界で検証する（制度テストと同じ環境固定の作法）。
-        on.Coef.LandRouteEnabled = 0.0;
         on.Run(1);
         var rOn = on.Nations[0].World.Regions[0];
         Assert.Equal("ジェノヴァ", rOn.LastTransitPortName);        // 点火＝第1候補経由
@@ -109,7 +108,8 @@ public class TransitTests
         // ★2026-09-27（回4-1・項目12②）：港の取扱高は海路の成約だけになった。この世界（スイス・ジェノヴァ・トスカーナ）の組は全て陸で繋がり、
         //   ベルンの荷は陸路の直行が勝つ（ジェノヴァ行きもリヴォルノ行きも＝港を通らない＝通行料は立たない・正しい）。検証対象は通行料の移転と保存なので、
         //   上のテストと同じく陸路を落として、借りた港を通る経路だけの世界で検証する（環境固定の作法）。
-        sim.Coef.LandRouteEnabled = 0.0;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ＝陸路を落とす環境固定は旗でなく地形費で行う（港の州の地形の費用を大きく置き、陸の脚が海より安くならない世界）
+        { int tg = (int)sim.Nations[1].World.Regions[0].Terrain; sim.Coef.TerrainHorseCost[tg] = 1e4; sim.Coef.TerrainRailCost[tg] = 1e4; }
         var swiss = sim.Nations[0].World; var genoa = sim.Nations[1].World; var tuscany = sim.Nations[2].World;
         var bern = swiss.Regions[0]; var genoaPort = genoa.Regions[0];
         // 交易を確実に立てる（関税・売買方針の国庫経路を全て黙らせ、国庫の増減＝通行料だけにする）
@@ -141,6 +141,30 @@ public class TransitTests
         Assert.True(Math.Abs(D(swiss) - dA0) < 1e-6, $"利用国のDが動いた（{D(swiss) - dA0:E2}）");
         Assert.True(Math.Abs(D(genoa) - dB0) < 1e-6, $"所有国のDが動いた（{D(genoa) - dB0:E2}）");
         Assert.True(Math.Abs(D(tuscany) - dC0) < 1e-6, $"無関係国のDが動いた（{D(tuscany) - dC0:E2}）");
+    }
+
+    /// <summary>(1915) 旗 LandRouteEnabled の焼き込み：陸路の直行が既定の道＝港を通らない内陸州（ベルン）の荷は陸の取引先へ流れ、港の取扱高は立たない（通行料の試験の盤面から地形費の環境固定を外した形）。</summary>
+    [Fact]
+    public void 陸路の直行が勝つ組は港を通らず陸の取引先へ流れる()
+    {
+        var sim = new MultiNationSim(World3(), seed: 11) { DiplomacyFrozen = true };
+        sim.Coef.ClearingIdleSearchQuarters = 1;
+        var swiss = sim.Nations[0].World; var genoa = sim.Nations[1].World; var tuscany = sim.Nations[2].World;
+        var bern = swiss.Regions[0]; var genoaPort = genoa.Regions[0];
+        swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0;
+        foreach (var rgT in swiss.Regions) rgT.RailTrack = 1e6; swiss.ShipCapacity = 1e6;
+        var goods = swiss.Region.Goods;
+        var gd = goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
+                                  && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
+        double wp = sim.Market.Price[gd.Id];
+        var bm = bern.Markets[gd.Id]; bm.Price = 0.001 * wp; bm.Stock = 20000; bm.TargetStock = 10000;
+        var gm = genoaPort.Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000;
+        bm.LastProduced = 20000; bm.LastDemand = 0; bm.LastExport = 0;
+        gm.LastDemand = 20000; gm.LastProduced = 0; gm.LastImport = 0; gm.Stock = 0;
+        foreach (var rgT in genoa.Regions) rgT.RailTrack = 1e6; genoa.ShipCapacity = 1e6;
+        sim.Market.Step(sim.Nations, sim.Coef);
+        Assert.Equal(0.0, bern.LastPortThroughput);
+        Assert.True(bern.LastLandPartnerFlow > 0, "対照：陸の取引先へ流れなかった（陸路の直行が立っていない）");
     }
 
     [Fact]
