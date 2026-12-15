@@ -75,3 +75,25 @@ Assert の文と閾値（小数 6 桁・9 桁・民営の対照 1e-6）は変え
 - c271sp：Military.cs・Simulation.cs・Meritocracy.cs・Coefficients.p08・試験 8 ファイルのつまみの行・RetiredNameRosterTests :52 の前。重ならない。
 - c271tq：RetiredNameRosterTests 末尾・DormantIdentityTests・TransitTests・PriceRoundTripTests・Instruments.cs・SelfPlay.cs :1066〜:1070。重ならない（この線は Instruments.cs と SelfPlay.cs に触れない）。
 - docs/機能の台帳.md は 3 本が別の錨の行だけ（この線は補助の錨だけ・触れるなら合流で解く）。
+
+━━ 追記 4-7 腕の前の反証役の指摘（低）の反映（後半・試験の盤面の形の替え・フルスイートの前） ━━
+指摘：国の取り分が 1 を割る原因は〈日の中の丸め〉ではなく、盤面の建設の残り（SlotCapitalYears 1e12 でも DistributeSlots が built÷B の小さな席を作り手の環より前に Scale へ足す）の見込み。
+確かめ（使い捨ての木 D:/PoB_work/c271sm_work/probe3＝36c910543 から・コミットしない）：
+  (a) 盤面の直しを外す（c270sm の盤面）＝赤・実際 2479950.239059878（今までの赤と同じ値）。
+  (b) (a) に加え DistributeSlots だけを環境の変数で 0 を返させる＝緑。＝日の中で Scale を動かしたのは DistributeSlots（建設の残り）。
+  (c) 直しを外し SlotCapitalYears を正の無限大にする（SeatsOfBundles＝0・UnitSeats は FactoryBuildScale へ戻る＝1e12 と同じ道）＝StateFactoryTests 全て緑・国庫と操業と平滑採算は有限（国庫 2454684.0166948265）。
+  ログ：D:/PoB_work/c271sm_work/probe3_a.log・probe3_b.log・probe3b.log。
+直す物：
+  - 追記 4-1 の〈席の操作が Scale を数 ulp 動かす（丸め）〉と追記 4-2 の〈観測した丸め 5e-15 の 200 倍〉は誤りだった＝原因は盤面の建設の残り（DistributeSlots）。最大の相対 3.95e-14 に対し 1e-12 は 25 倍。
+    ＝実際のゲームで国営 100% の工場の取り分が丸めで 1 を割る件ではない（反証役の〈>= 1.0 の比べ〉の件は当たらない）。
+  - 結論（設計どおり＝民間の持分 ε に ε の補助・国の持分の採算を補助で底上げする道は無い）は変わらない（ε の持分は盤面の建設が作った民間の席）。
+形の替え（試験だけ・SimCore 0 行・区分は同じ㊴〈軌道に依る前提〉）：
+  - 盤面の置き数 ×(1＋1e-12) をやめ、席の道の作り手は p.Scale に置き直す（c270sm の行に戻す）。
+  - 盤面の SlotCapitalYears を 1e12 から正の無限大へ替える＝試験の注が既に名乗る〈建設が席を足さない盤面〉をそのとおりに置く。BuiltScale≦Scale（WearSlots の注）も保つ。
+  - 対照の Assert：席の道で置き直した作り手×日＞0 は残す。国庫が有限であることの Assert を足す（無限大の盤面で Assert.Equal(∞,∞) が空に通る形を塞ぐ）。
+  - Assert の文と桁（6・9・1e-6）は変えない。民営 100% の対照（補助が国庫を動かす）は同じ盤面で緑（(c) で確かめた）。
+突然変異：
+  - M9 を〈SlotCapitalYears を 1e12 へ戻す（建設の残りを戻す）〉に替える＝予言の赤は StateFactoryTests〈底上げしない〉の国庫（(a) と同じ値の見込み）。
+  - M5 は盤面が替わったので StateFactoryTests を回し直す（予言は赤のまま・G2 ① の赤は盤面に依らない）。M1〜M4・M6〜M8 は StateFactoryTests を門にしないので前の出力（m1927_20261216_mut_sm.txt）を名指す。
+  - 台本 scripts/instruments/c271sm/mut_sm4.py の M9 の行だけを替え、M5 と M9 だけを回す。出力は measurements/m1927_20261216_mut_sm_add7.txt。
+これは結果の後の門の変更ではない：門（G1〜G6・T4 系・sb・r＝0.3・StateFactoryTests の 3 つの Assert）と門の型（単体）は変えない。替えるのは試験の盤面の置き方だけで、反証役の指摘から出た。
