@@ -12,7 +12,9 @@ public sealed record FormationRule(
     string[]? AnyOfSet = null,
     int AnyOfMin = 0,
     string? NewCapital = null,
-    string? CultureOrigin = null
+    string? CultureOrigin = null,
+    Polity[]? PolityAnyOf = null,     // (1905) 政体の名簿（null は問わない）＝データの欄
+    bool CapitalInRange = false       // (1905) 今の都（Regions[0]）が RequiredAll か AnyOfSet に在る国だけ（refute 16 の述語）＝データの欄
 );
 
 public static class Formations
@@ -297,11 +299,14 @@ public static class Formations
                 }
             }
         }
+        if (Instruments.On) Instruments.FormationHold(d);   // (1905) 計器 formhold_s（読むだけ・満たすかは計器が自分で数え直す）
     }
 
     private static bool Qualifies(Diplomacy d, Power power, FormationRule rule, Coefficients c)
     {
         if (!IdentityEligible(power, rule)) return false;
+        if (rule.PolityAnyOf is { } pols && (power.Nation is not { } pw || System.Array.IndexOf(pols, pw.Polity) < 0)) return false;   // (1905)
+        if (rule.CapitalInRange && !CapitalInRange(power, rule)) return false;   // (1905)
         if (rule.CultureOrigin is { } cul && !CultureRealms.HasGained(d, power, cul)) return false;
         foreach (var name in rule.RequiredAll) if (!Owns(d, power, name)) return false;
         if (rule.AnyOfSet is not null)
@@ -322,6 +327,14 @@ public static class Formations
         if (!eligible && rule.CultureIs is not null && power.Culture == rule.CultureIs) eligible = true;
         if (!eligible && rule.ReligionIs is not null && power.Religion == rule.ReligionIs) eligible = true;
         return eligible;
+    }
+
+    /// <summary>(1905) 今の都（Regions[0]＝SetCapital が先頭へ置く）が規則の範囲（RequiredAll か AnyOfSet）に在るか。</summary>
+    private static bool CapitalInRange(Power p, FormationRule rule)
+    {
+        if (p.Nation is not { } w || w.Regions.Count == 0) return false;
+        string cap = w.Region.Name;
+        return System.Array.IndexOf(rule.RequiredAll, cap) >= 0 || rule.AnyOfSet is { } set && System.Array.IndexOf(set, cap) >= 0;
     }
 
     public static IEnumerable<FormationRule> Enumerate()
