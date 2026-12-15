@@ -43,13 +43,13 @@ public class NationShipSteamShareColumnTests
             finally { Instruments.Close(sim); }
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"nation_s{Seed}.tsv"));
             var h = lines[0].Split('\t');
-            Assert.Equal("shipSteamShare", h[^1]);
-            Assert.Equal(Instruments.NationSvHeaderText.Split('\t'), h.TakeLast(1).ToArray());
+            Assert.Equal("shipSteamShare", h[^(1 + Instruments.NationShHeaderText.Split('\t').Length)]);   // (1932) c272sh：右に軍艦の帆船と船の財の 3 列
+            Assert.Equal(Instruments.NationSvHeaderText.Split('\t'), h.SkipLast(Instruments.NationShHeaderText.Split('\t').Length).TakeLast(1).ToArray());
             Assert.True(lines.Length > 4, "対照：行が無い");
             foreach (var l in lines.Skip(1))
             {
                 var c = l.Split('\t'); Assert.Equal(h.Length, c.Length);
-                double v = double.Parse(c[^1], System.Globalization.CultureInfo.InvariantCulture);
+                double v = double.Parse(c[^(1 + Instruments.NationShHeaderText.Split('\t').Length)], System.Globalization.CultureInfo.InvariantCulture);
                 Assert.InRange(v, 0.0, 1.0);
             }
             try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }

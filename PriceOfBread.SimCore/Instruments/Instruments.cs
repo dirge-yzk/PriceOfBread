@@ -2197,7 +2197,7 @@ public static partial class Instruments
         var ext329 = Extras329(w);   // ext329〔履歴 Instruments.cs#465〕
         foreach (var ex in ext329) cols.Add(ex.Value);
         cols.Add(w.SelfPower?.Name ?? "");   // (1206) displayName（Power.Name＝成立・付け替えの後の表示名）
-        NationRkCols(w, cols); NationBsCols(w, cols); cols.Add(NationSvCol(w));   // (1925) その後ろに shipSteamShare の 1 列・(1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
+        NationRkCols(w, cols); NationBsCols(w, cols); cols.Add(NationSvCol(w)); cols.AddRange(NationShCols(w));   // (1932) その後ろに軍艦の帆船と船の財の 3 列・(1925) その後ろに shipSteamShare の 1 列・(1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
         sk.Nation ??= Open("nation", seed);
         if (!sk.NationHeader)
         {
@@ -2219,7 +2219,7 @@ public static partial class Instruments
                 + string.Join('\t', ext286.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext287.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext289.Select(e => e.Name)) + "\t"
-                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText + "\t" + NationSvHeaderText);
+                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText + "\t" + NationSvHeaderText + "\t" + NationShHeaderText);
             sk.NationHeader = true;
         }
         sk.Nation.WriteLine(string.Join('\t', cols));

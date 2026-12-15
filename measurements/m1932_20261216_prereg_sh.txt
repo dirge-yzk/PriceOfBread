@@ -1,0 +1,39 @@
+m1932 事前登録（線 c272sh・仮番号 (1932)・実装の前に単独でコミット・結果を見た後に変えない）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線（段 2・計器だけ）。予言：エンジンの結果は 0 行も変わらない。
+    nation_s の右端（shipSteamShare の後ろ）に 3 列を足す。値は読むだけ・乱数なし・エンジンの関数を呼ばない・Instruments.On の時だけ。
+    列（名・出力は F()＝G10）：
+      warshipSailingInputQty＝国の全州の軍艦（Catalog.WarshipId）の作り手の Output の和 × 軍艦の製法の帆船の係数
+          （係数は Catalog.Goods[WarshipId].Inputs から帆船の行を引く。1.0 を直に書かない）。軍艦に回る帆船の量。
+      shipGoodsSoldQty＝全州の船の財（c.ShipGoodIds＝帆船・汽船）の市場の LastSold の和。
+      shipGoodsDemandQty＝同じく LastDemand の和（買い足しの量そのものは計器から読めない＝需要で代える）。
+    読みの狙い：国ごとの船腹÷買い足しの散らばり（0.8〜18.7）の根が、軍艦の材料の混ざりかを読む（記録・門にしない）。
+
+[2] 消す物と残す物：消す物は無い。足す物＝新ファイル Instruments/InstrumentsSh.cs（見出しの定数と列の関数だけ）・
+    Instruments.cs の nation_s の行の列の並び（:2200）と見出し（:2222）の 2 行を同じ行の中で書き換える（行数の増減 0）。
+    [CallerLineNumber]：Instruments.cs の行数は不変＝鍵を持つ呼びの位置は動かない予言（行の増減 0 を差分で確かめる）。
+    読み手の grep（nation_s の右端の位置に依る物）：
+      - Tests/NationShipSteamShareColumnTests.cs T2（右端が shipSteamShare＝右から 4 番目へ書き換える・Assert の意味は不変＝区分は列の位置の追従）
+      - Tests/RkInstrumentTests.cs R2（右端の数の前提 1 → 4 の 2 行・同上）
+      - scripts の読み手は nation_s を列の名で引く（位置の読みは実装時に grep して記録）。
+    名簿（抽象値の一掃_名簿.tsv）：触れる所に名簿の値は無い（実装時に grep して記録）。
+    他の線との重なり：js は Instruments.cs の :1246〜:1248 と :1303（cons）＝重ならない。tk は Instruments.cs に触れない。
+    入れない物：買い足しの式・EconomyStep.cs・Catalog.cs の値・nation_s の他の列。
+
+[3] 足す試験と突然変異（新ファイル Tests/NationShipMaterialColumnTests.cs）
+    T1：盤面で軍艦の作り手に Output 8 を置き、帆船の市場に LastSold 3・LastDemand 5、汽船に LastSold 2・LastDemand 4 を置く
+        （軍艦の製法の帆船の係数は 1.0＝手で書いた期待値は 8・5・9）。列＝8・5・9。州をまたぐ 2 州で和を取る。
+        軍艦以外の作り手（Output を置く）は数えない対照を含む。
+    T2：nation_s の見出しの右端 4 列が shipSteamShare・3 つの新しい列の名で、各行の列の数が見出しと同じ・値が有限で 0 以上。
+    突然変異（使い捨ての木・出力は measurements/m1932_20261216_mutations_sh.txt）：
+      M1＝帆船の係数を 0 にする→T1 赤。M2＝LastSold を LastDemand に替える→T1 赤。M3＝汽船を数えない→T1 赤。
+      M4＝行へ列を足さない→T2 と R8 の仲間が赤。
+    ソースを走査する番人（㉘）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の表は触れない＝件数の変化 0。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：--grown-ok nation_s（増える列＝3 本・warshipSailingInputQty shipGoodsSoldQty shipGoodsDemandQty）
+    --tests-delta +2（新ファイル 2 本の試験・書き換えた既存の 3 行は本数不変）。.cost は 0 秒。
+    素の 5 種・計器つき 10 種が m1930 と名乗り行を除いて全行一致（nation_s の差は宣言の 3 列だけ）。
+    浮動小数の順序が変わる箇所：無い（読むだけ）＝同じ盤面で旧と新の食い違い 0。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。合流の記録（門にしない）：M の nation_s で、船腹÷買い足しの散らばりの上位の国の〈帆船→軍艦〉の割合を 1 行書く。
