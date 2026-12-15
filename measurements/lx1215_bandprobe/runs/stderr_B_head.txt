@@ -1,0 +1,22 @@
+Unhandled exception. System.AggregateException: One or more errors occurred. (One or more errors occurred. (非負境界：貯蓄[貴族] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞)) (One or more errors occurred. (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[貴族] が NaN／∞)) (One or more errors occurred. (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[貴族] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞)) (One or more errors occurred. (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[貴族] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞))
+ ---> System.AggregateException: One or more errors occurred. (非負境界：貯蓄[貴族] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞) (非負境界：貯蓄[資本家] が NaN／∞)
+ ---> PriceOfBread.SimCore.InvariantViolationException: 非負境界：貯蓄[貴族] が NaN／∞
+   at PriceOfBread.SimCore.NonNegativeBounds.Require(Double value, String label) in /home/user/PriceOfBread/PriceOfBread.SimCore/Invariants.cs:line 77
+   at PriceOfBread.SimCore.NonNegativeBounds.Check(World world) in /home/user/PriceOfBread/PriceOfBread.SimCore/Invariants.cs:line 51
+   at PriceOfBread.SimCore.Simulation.CheckInvariants() in /home/user/PriceOfBread/PriceOfBread.SimCore/Simulation.cs:line 2437
+   at PriceOfBread.SimCore.Simulation.MonthSettle() in /home/user/PriceOfBread/PriceOfBread.SimCore/Simulation.cs:line 1962
+   at PriceOfBread.SimCore.Simulation.StepDayClose() in /home/user/PriceOfBread/PriceOfBread.SimCore/Simulation.cs:line 1430
+   at PriceOfBread.SimCore.MultiNationSim.<>c.<CloseAll>b__102_0(Simulation s) in /home/user/PriceOfBread/PriceOfBread.SimCore/MultiNationSim.cs:line 1624
+   at PriceOfBread.SimCore.MultiNationSim.<>c__DisplayClass99_0.<DispatchHeavyFirst>b__0(Int32 i) in /home/user/PriceOfBread/PriceOfBread.SimCore/MultiNationSim.cs:line 1596
+   at PriceOfBread.SimCore.MultiNationSim.<>c__DisplayClass100_0.<DispatchHeavyFirstAt>b__1(Int32 i) in /home/user/PriceOfBread/PriceOfBread.SimCore/MultiNationSim.cs:line 1610
+   at System.Threading.Tasks.Parallel.<>c__DisplayClass43_0`2.<PartitionerForEachWorker>b__1(IEnumerator& partitionState, Int64 timeout, Boolean& replicationDelegateYieldedBeforeCompletion)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.Parallel.<>c__DisplayClass43_0`2.<PartitionerForEachWorker>b__1(IEnumerator& partitionState, Int64 timeout, Boolean& replicationDelegateYieldedBeforeCompletion)
+   at System.Threading.Tasks.TaskReplicator.Replica.Execute()
+   --- End of inner exception stack trace ---
+   at System.Threading.Tasks.TaskReplicator.Run[TState](ReplicatableUserAction`1 action, ParallelOptions options, Boolean stopOnFirstFailure)
+   at System.Threading.Tasks.Parallel.PartitionerForEachWorker[TSource,TLocal](Partitioner`1 source, ParallelOptions parallelOptions, Action`1 simpleBody, Action`2 bodyWithState, Action`3 bodyWithStateAndIndex, Func`4 bodyWithStateAndLocal, Func`5 bodyWithEverything, Func`1 localInit, Action`1 localFinally)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.Parallel.PartitionerForEachWorker[TSource,TLocal](Partitioner`1 source, ParallelOptions parallelOptions, Action`1 simpleBody, Action`2 bodyWithState, Action`3 bodyWithStateAndIndex, Func`4 bodyWithStateAndLocal, Func`5 bodyWithEverything, Func`1 localInit, Action`1 localFinally)
+   at System.Threading.Tasks.Parallel.ForEach[TSource](Partitioner`1 source, Action`1 body)
+   at PriceOfBread.SimCore.MultiNationSim.DispatchHeavyFirstAt(I
