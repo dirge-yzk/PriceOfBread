@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1685) 線 c203cl：旗 <see cref="Coefficients.CollapseLoserFullWeary"/> の単体の機構の試験（A060 の C）。
+/// <summary>(1685) 線 c203cl：崩壊の講和の負け手を満額に置く道（旗は消した・旧の道は突然変異で見る）の単体の機構の試験（A060 の C）。
 /// 崩壊の講和（崩壊の書き換えの負け手がいて講和の口に入った戦争）で負けた側の厭戦は、その月の歩の後に満額の崩壊 1.0 に置かれ、そこから月の減衰（×0.97）に入る。
 /// 勝ち手・崩壊でない講和（決定的・列強の調停・接触なしの白紙）の厭戦は旗に依らない。
 /// 盤面は試験の中で置く（仏英〔C5 は西を足す〕・外交の AI は止める・塹壕と上陸の門・条約港・会議の削り・植民地の奪取・本国の割譲を外す）。
@@ -15,11 +15,10 @@ public class CollapseLoserFullWearyTests
 {
     private const double Big = 1e18;
 
-    private static MultiNationSim Make(double? flag, params string[] names)
+    private static MultiNationSim Make(params string[] names)
     {
         var sim = new MultiNationSim(Array.ConvertAll(names, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
-        if (flag is { } f) c.CollapseLoserFullWeary = f;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は見ない
@@ -31,9 +30,9 @@ public class CollapseLoserFullWearyTests
     /// <summary>英の革命の圧力を 1 に（挑戦＞強制力）＝崩壊の線 1−0.4×1＝0.6。</summary>
     private static void LowCut(Power p) => p.Nation!.RadicalPower = 1e30;
 
-    private static (MultiNationSim sim, War war, Power fr, Power uk) Board(double? flag, double ukExh, double pushFr, double pushUk)
+    private static (MultiNationSim sim, War war, Power fr, Power uk) Board(double ukExh, double pushFr, double pushUk)
     {
-        var sim = Make(flag, "フランス", "イギリス");
+        var sim = Make("フランス", "イギリス");
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!;
         LowCut(uk);
         uk.WarExhaustion = ukExh;
@@ -58,7 +57,7 @@ public class CollapseLoserFullWearyTests
     [Fact]
     public void C1_崩壊の線を越えた負け手は講和の後の厭戦が満額の1()
     {
-        var (sim, war, fr, uk) = Board(null, 0.7, 3 * Big, 2 * Big);
+        var (sim, war, fr, uk) = Board(0.7, 3 * Big, 2 * Big);
         int e0 = sim.Diplomacy.EndedWars.Count;
         Step(sim);
         CollapsePeaceHappened(sim, war, fr, uk, e0);
@@ -66,30 +65,14 @@ public class CollapseLoserFullWearyTests
     }
 
     [Fact]
-    public void C1z_旗0では崩壊の負け手の厭戦は講和で1にならない()
+    public void C2_勝ち手の厭戦は満額に置かれない()
     {
-        var (sim, war, fr, uk) = Board(0, 0.7, 3 * Big, 2 * Big);
+        var (sim, war, fr, uk) = Board(0.7, 3 * Big, 2 * Big);
+        fr.WarExhaustion = 0.2;   // 勝ち手にも 0 でない値（置けば見える）
         int e0 = sim.Diplomacy.EndedWars.Count;
         Step(sim);
         CollapsePeaceHappened(sim, war, fr, uk, e0);
-        Assert.True(uk.WarExhaustion >= 0.6 && uk.WarExhaustion < 0.99, $"旗 0 の負け手の厭戦が講和の前の積み（0.7＋その月の項）でない（{uk.WarExhaustion:G17}）");
-    }
-
-    [Fact]
-    public void C2_勝ち手の厭戦は旗に依らない()
-    {
-        double Run(double flag)
-        {
-            var (sim, war, fr, uk) = Board(flag, 0.7, 3 * Big, 2 * Big);
-            fr.WarExhaustion = 0.2;   // 勝ち手にも 0 でない値（置けば見える）
-            int e0 = sim.Diplomacy.EndedWars.Count;
-            Step(sim);
-            CollapsePeaceHappened(sim, war, fr, uk, e0);
-            return fr.WarExhaustion;
-        }
-        double off = Run(0), on = Run(1);
-        Assert.True(off < 0.6, $"前提が崩れた：旗 0 の勝ち手の厭戦が崩壊の線の付近（{off:G6}）＝置いても見えない");   // 前提は旗 0 の側だけ（旗 1 の側の値は下の一致で読む）
-        Assert.Equal(off, on);
+        Assert.True(fr.WarExhaustion < 0.6, $"勝ち手の厭戦が崩壊の線の付近（{fr.WarExhaustion:G6}）＝負け手だけに置くのでない");
     }
 
     public enum NotCollapse { Decisive, Forced, NoContactBlank }
@@ -98,15 +81,14 @@ public class CollapseLoserFullWearyTests
     [InlineData(NotCollapse.Decisive)]
     [InlineData(NotCollapse.Forced)]
     [InlineData(NotCollapse.NoContactBlank)]
-    public void C3_崩壊でない講和では負け手の厭戦は旗に依らない(NotCollapse kind)
+    public void C3_崩壊でない講和では負け手の厭戦は満額に置かれない(NotCollapse kind)
     {
-        double Run(double flag)
         {
             var (sim, war, fr, uk) = kind switch
             {
-                NotCollapse.Decisive => Board(flag, 0.3, 3 * Big, 2 * Big),
-                NotCollapse.Forced => Board(flag, 0.3, 3 * Big, 2 * Big),
-                _ => Board(flag, 0.7, 0, 0),
+                NotCollapse.Decisive => Board(0.3, 3 * Big, 2 * Big),
+                NotCollapse.Forced => Board(0.3, 3 * Big, 2 * Big),
+                _ => Board(0.7, 0, 0),
             };
             if (kind == NotCollapse.Decisive) war.Score = 1.4;                 // 決定的の線の上から（崩壊の側はいない）
             if (kind == NotCollapse.Forced) { war.Score = 0.5; war.ForcedPeace = true; }   // 列強の調停（崩壊の側はいない）
@@ -119,18 +101,15 @@ public class CollapseLoserFullWearyTests
             if (kind == NotCollapse.Decisive) Assert.True(rec.Score >= 1.0, $"前提が崩れた：決定的でない（{rec.Score:G6}）");
             if (kind == NotCollapse.Forced) Assert.True(rec.Score > 0, $"前提が崩れた：点の符号の負け手が英でない（{rec.Score:G6}）");
             if (kind == NotCollapse.NoContactBlank) { Assert.True(war.PushA + war.PushB == 0, $"前提が崩れた：押しが立った（{war.PushA:G6}/{war.PushB:G6}）"); Assert.Equal(WarVerdict.Blank, rec.Verdict); }
-            return uk.WarExhaustion;
+            // 満額 1 に置かれない（崩壊の講和だけが置く）：決定的と調停では英は崩壊の線 0.6 の下（崩壊の側はいない）
+            Assert.True(uk.WarExhaustion < (kind == NotCollapse.NoContactBlank ? 0.99 : 0.6), $"崩壊でない講和で負け手の厭戦が満額（{uk.WarExhaustion:G6}）");
         }
-        double off = Run(0), on = Run(1);
-        // 前提は旗 0 の側だけ（旗 1 の側の値は下の一致で読む）：置けば見える値（1 未満）・決定的と調停では英は崩壊の線 0.6 の下（崩壊の側はいない）
-        Assert.True(off < (kind == NotCollapse.NoContactBlank ? 0.99 : 0.6), $"前提が崩れた：旗 0 の負け手の厭戦（{off:G6}）");
-        Assert.Equal(off, on);
     }
 
     /// <summary>講和の月の後、外交の月を歩いて英の厭戦が開戦の門 0.5 以下になるまでの月（交戦がない月の減衰だけ）。</summary>
-    private static int MonthsToGate(double? flag)
+    private static int MonthsToGate()
     {
-        var (sim, war, fr, uk) = Board(flag, 0.7, 3 * Big, 2 * Big);
+        var (sim, war, fr, uk) = Board(0.7, 3 * Big, 2 * Big);
         int e0 = sim.Diplomacy.EndedWars.Count;
         Step(sim);
         CollapsePeaceHappened(sim, war, fr, uk, e0);
@@ -144,23 +123,22 @@ public class CollapseLoserFullWearyTests
     }
 
     [Fact]
-    public void C4_講和の後に門0_5を割るまでの月は満額からの式の月で旗0より長い()
+    public void C4_講和の後に門0_5を割るまでの月は満額からの式の月()
     {
         Assert.Equal(0.97, new Coefficients().WarWearinessKeepPerMonth);   // 前提：月の減衰の残存率（式のリテラルと同じ値）
         Assert.Equal(0.5, new Coefficients().WarWearyThreshold);           // 前提：開戦の門
         int want = 0; for (double e = 1.0; e > 0.5; e *= 0.97) want++;     // 満額 1.0 から 0.97 を掛け続けて 0.5 以下になる最小の月（＝23）
         Assert.Equal(23, want);
-        int got = MonthsToGate(null), got0 = MonthsToGate(0);
+        int got = MonthsToGate();
         Assert.Equal(want, got);
-        Assert.True(got > got0, $"満額からの月 {got} が旗 0 の月 {got0} より長くない");
     }
 
     [Fact]
-    public void C5_束の負け手も満額の1になり勝ち手は旗に依らない()
+    public void C5_束の負け手も満額の1になり勝ち手は満額に置かれない()
     {
-        (double uk, double fr, double es) Run(double? flag)
+        (double uk, double fr, double es) Run()
         {
-            var sim = Make(flag, "フランス", "イギリス", "スペイン");
+            var sim = Make("フランス", "イギリス", "スペイン");
             var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
             LowCut(uk);
             uk.WarExhaustion = 0.7; fr.WarExhaustion = 0.2; es.WarExhaustion = 0.2;
@@ -175,11 +153,9 @@ public class CollapseLoserFullWearyTests
             Assert.True(Math.Abs(w1.Score) >= 0.25 && Math.Abs(w2.Score) >= 0.25, "前提が崩れた：白紙の点＝束に入らない");
             return (uk.WarExhaustion, fr.WarExhaustion, es.WarExhaustion);
         }
-        var on = Run(null); var off = Run(0);
+        var on = Run();
         Assert.Equal(1.0, on.uk);
-        Assert.True(off.uk < 0.99, $"前提が崩れた：旗 0 の英の厭戦が 1 の付近（{off.uk:G6}）");
-        Assert.Equal(off.fr, on.fr);
-        Assert.Equal(off.es, on.es);
+        Assert.True(on.fr < 0.6 && on.es < 0.6, $"勝ち手の厭戦が崩壊の線の付近（{on.fr:G6}/{on.es:G6}）＝負け手だけに置く");
     }
 
     /// <summary>(1688) 0 の 54：同じ月の他の戦争の崩壊の判定と負け手決めは、置く前の厭戦で読む。英が仏との戦争（英が負け手・先に終わる）と西との戦争（英と西が共に崩壊の線を越え、負け手は厭戦の高い方）に同じ月に入る。
@@ -187,7 +163,7 @@ public class CollapseLoserFullWearyTests
     [Fact]
     public void C6_同じ月の他の戦争の負け手決めは置く前の厭戦で読む()
     {
-        var sim = Make(null, "フランス", "イギリス", "スペイン");
+        var sim = Make("フランス", "イギリス", "スペイン");
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         LowCut(uk); LowCut(es);
         uk.WarExhaustion = 0.7; es.WarExhaustion = 0.8; fr.WarExhaustion = 0.2;
