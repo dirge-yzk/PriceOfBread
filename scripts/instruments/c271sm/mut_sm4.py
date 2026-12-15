@@ -16,7 +16,7 @@ MUT = [
  ("M6", "赤字の枝を今の形へ戻す", [(ES, "+= -(valueAdded - markup) * stateFrac;", "+= -valueAdded * stateFrac;"), (ES, "rent = valueAdded * privFrac + markup * stateFrac;", "rent = valueAdded * privFrac;")], T1),
  ("M7", "SubsidyOn の読みを率≧0.5 へ戻す", [(VM, "public bool SubsidyOn { get => SubsidyRate > 0;", "public bool SubsidyOn { get => SubsidyRate >= 0.5;")], T2),
  ("M8", "中間の帯の枝を外す（比の形へ戻す・追記 3）", [(ES, "if (stateFrac > 0 && markup > 0 && va0 < 0) {", "if (stateFrac > 0 && markup > 0 && va0 < -1e300) {")], T1),
- ("M9", "StateFactoryTests の盤面の直し（席の道の ×(1＋1e-12)）を外す（追記 4）", [("PriceOfBread.Tests/StateFactoryTests.cs", "p.BuiltScale = seat ? p.Scale * (1.0 + 1e-12) :", "p.BuiltScale = seat ? p.Scale :")], T1),
+ ("M9", "StateFactoryTests の盤面の直し（SlotCapitalYears 正の無限大）を 1e12 へ戻す（追記 4-7）", [("PriceOfBread.Tests/StateFactoryTests.cs", "s.World.Coef.SlotCapitalYears = double.PositiveInfinity;", "s.World.Coef.SlotCapitalYears = 1e12;")], T1),
 ]
 rows = []
 for name, desc, edits, (proj, filt) in MUT:
