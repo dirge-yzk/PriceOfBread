@@ -1,0 +1,107 @@
+(1905) c266fm 事前登録：名乗りの候補 6 つと、条件を満たさなくなった時の戻り（台帳 B043・上書き 23 (c) ③・題〈名乗りの候補と戻り〉の 1 回目）
+書いた日時：2026-12-15 10:40ごろ・枝 c266fm（d50cd36b3 から）・木 D:/PoB_work/wt_c266fm・作業フォルダ D:/PoB_work/c266fm_work
+署名：Claude Opus 5.5（線の前半）
+
+== 0. 出発と扱い ==
+- 作者 12-14 原文「足してよい。戻るのは条件を満たせなくなった場合」（台帳 B043）。候補 6 の扱い（州の名乗り 3・表示の別名 3）は 11-28 の〈AI の推奨〉を作者「全て推奨で」で推奨を採った。
+- 作者 12-14（台帳 A087）〈新しい道は既定で効かせ、旧の道と旗を同じ線で消す〉＝この線は旗を置かない。台本の雛形の②〈旗（既定 0）〉と⑤〈旗の既定を 1 にするコミット〉は、
+  ②〈計器と規則のデータの欄だけ（エンジンの道は旧のまま）〉と⑤〈新しい道を効かせるコミット（旧の単調の道を同じコミットで消す）〉に読み替える。旗 0 の盤面は無い＝〈旗 0 で門が落ちる〉は〈旧の道（基線の木）で門が落ちる〉で確かめる（4 節）。
+- 3 回の規則：1 回目。前の形は無い（(ii) は該当なし）。
+
+== 1. 形 ==
+1-1 戻り（Formations.Check）
+- 毎四半期、国ごとに：今の段 FormationTier＞0 なら、今の名と同じ NewName の規則（Enumerate の全て・同じ名の規則が 2 本ある名〔マラーター帝国・カリフ国・中華〕はどれか 1 本）を Qualifies で読む。
+  1 本でも満たせば〈保つ〉＝今までどおり、今の段より上で満たす一番上の段の規則へだけ進む（旧と同じ選び方・同じ段なら Enumerate の先の規則）。
+  どれも満たさなければ〈戻る〉＝段を問わず満たす一番上の規則へ移る（段が下がってもよい・同じ段なら先の規則）。無ければ BaseName へ RenameNation し FormationTier＝0。
+- 段 0 の国は旧と全く同じ選び方（今の段より上・満たす一番上）。
+- 名乗った名の規則を満たすかは、名乗る時と同じ式（Qualifies）を読む＝新しい状態なし（FormationTier と Name は既にある状態）。保つ線の幅の定数は置かない（決まり ③）。
+- RenameNation が偽（先着＝他の国の名か元の名が行き先と同じ）なら名も段も変えない。
+- 遷都：元の名へ戻る時は都を動かさない。別の規則へ移る時は、その規則の成立と同じ（NewCapital があれば移す）＝成立の道 1 本のまま。
+- 戻りで段が下がった国は、統一の 3 規則（UnificationV1Only=1）の候補に戻る（UnificationCandidate は r.Tier ≤ FormationTier を飛ばす＝段が下がれば下の段の規則が候補に戻る）。
+1-2 州の名乗り 3 つ（今の FormationRule の型のまま・データの欄を 2 つ足す）
+- 足す欄：Polity[]? PolityAnyOf（政体の名簿・null は問わない）・bool CapitalInRange（今の都＝Id 0 の州が RequiredAll か AnyOfSet に在る国だけ・refute 16 の述語）。どちらもデータの欄で状態ではない。Qualifies が読む。
+- オーストリア＝ハンガリー：Tier 2・BaseNames [オーストリア]・RequiredAll [ウィーン, ブダペスト, プレスブルク, クラウゼンブルク, ザグレブ]・PolityAnyOf [ConstitutionalMonarchy]（1867 年の和協は立憲の体制の下）・NewCapital ウィーン。
+  1783 年のオーストリアは Absolutist（world.json に polity の欄なし＝enum の既定 0）＝始めに成り立たない。国別の特例と年の門は置かない。
+- エジプト：Tier 2・BaseNames/CultureIs/ReligionIs なし・ExcludeBaseNames [オスマン]・ReligionAnyOf [イスラム, シーア派]（イスラム系）・RequiredAll [カイロ, ダマスカス, エルサレム]（ナイルの州は world.json にカイロだけ・シリアはダマスカスとエルサレム）・CapitalInRange・NewCapital カイロ。
+- ベルギー：Tier 1・ExcludeBaseNames [オーストリア, フランス, ネーデルラント]（本国が名乗らない）・RequiredAll [ブリュッセル]（ベルギーの州は world.json にブリュッセルだけ）・CapitalInRange・NewCapital ブリュッセル。
+  線の選び：ExcludeBaseNames だけでは、ブリュッセルを講和で得た段 0 の大国（イギリス・プロイセン）がベルギーを名乗り都を移す＝CapitalInRange を足す。本国の除外は都が移った時の守りとして残す（2 つの欄の〈かつ〉で例外の例外ではない）。
+  注：分離のカイロ・ブリュッセルの国は既に元の名がエジプト・ベルギー＝RenameNation は同じ名で偽＝その国では何も起きない（旧の挙動と同じ・ハンガリーの規則と同じ）。
+1-3 表示の別名 3 つ（SecessionNames.DisplayName の中の表 1 つ）
+- (ロシア, ProletarianDictatorship)→ソ連・(清, Republic)→中華民国・(オスマン, Republic)→トルコ共和国（App/MapData.cs の英名の鍵と同じ字）。
+- 当てる条件：内戦の頭書きが無い・名に政体の頭書きが無い・Name＝BaseName（名乗った国には当てない）・表示の政体 shown が表の政体。別名は国号を含むので TitledName を足さない。
+- Name を変えない・SimCore の読み手は 0（DisplayName の呼び手は Display/PowerLabel.cs と App だけ・grep 済み）＝軌道に効かない。
+1-4 計器 formhold_s（新しい表・計器つきの時だけ）
+- Formations.Check の末で Instruments.FormationHold(d) を呼ぶ（Instruments.On の時だけ・渡すのは Diplomacy だけ）。計器は Formations の規則のデータ（Enumerate）を読み、
+  持ち主（直接と DependentsOf）・元の名・文化・宗教・政体・都・文化の札の初めの持ち数を自分で読み直して満たすかを数える（Qualifies・IdentityEligible・HasGained を呼ばない）。
+- 行：段＞0 の国と、計器の数えで今の段より上の規則を満たす国。列：year q nation(BaseName) name formationTier polityCode formedFlag heldFlag topRule topTier takenFlag。
+  formedFlag＝段＞0 かつ今の名が規則の名・heldFlag＝今の名の規則のどれかを満たす・topRule/topTier＝段を問わず満たす一番上（無ければ空と 0）・takenFlag＝行き先（topRule か元の名）が他の国の名か元の名。
+- 書くのは四半期の末（UnifTable と同じ道・Pending の行の {Q} を置く）。同じ盤面で旧の規則（今の段より上だけ）と新の規則（戻り）の両方を数える計器：基線の木なら formedFlag 1・heldFlag 0 の行が〈新の規則なら戻る〉行。
+1-5 計算量（.cost）：Check の Qualifies の回数は段 0 の国（ほぼ全て）で旧と同じ。段＞0 の国（各種 1〜3 国）だけ、同じ名の規則の読み（1〜2 本）と、戻る時の全ての段の読みが足される。見積もり 0.01 秒未満/10 種（目安 0.5 秒未満）。
+  計器は計器つきの時だけ（国 61×規則 53×州の線形の読み・四半期 1 回）＝計器つきで 1 秒未満。
+
+== 2. 門（PriceOfBread.Tests/FormationRevertTests.cs・盤面は試験の中で置く） ==
+- 新 1：1783 年の開幕（WorldData.Nations() の全ての国・NullAgent）で Check を回しても、新しい 3 規則を含めてどの国も名と段を変えない（対照：国の数 ≥ 40・オーストリアがウィーン・ブダペスト・プレスブルク・クラウゼンブルク・ザグレブ・ブリュッセルを持つ前提を Assert）。
+- 新 2：プロイセン＋属国（ライン諸邦・ザクセン・ハノーファー）で北ドイツ連邦を名乗らせ、満たしたまま Check を回しても名は変わらない。属国を 1 つ外して Check →元の名プロイセン・段 0・都（Regions[0] の名）は動かない。
+  段の下がり：プロイセン＋5 属国（バイエルン・ヴュルテンベルクを足す）でドイツ（段 2）を名乗らせ、バイエルンを外すと、名は満たす一番上の規則（試験の中で国の州から数えた期待：北ドイツ連邦〔段 1〕か文化の表の段 2 の規則）へ移り、ドイツではない・段は移った規則の段。
+- 新 3：オーストリア単独の盤面で Polity を ConstitutionalMonarchy にして Check →オーストリア＝ハンガリー・段 2。Absolutist に戻して Check →オーストリア・段 0。
+- 新 4：ロシア×ProletarianDictatorship の DisplayName がソ連・Despotic なら旧の名（TitledName）。清×Republic→中華民国・オスマン×Republic→トルコ共和国。ロシアを別の名へ RenameNation すると（名乗った国）ソ連にならない。
+- 両側：新 1 は〈変わらない〉・新 2/3 は〈戻る〉と〈保つ〉の両方を同じ試験の中で見る。
+- 突然変異（使い捨ての木・1 本ずつ・どの門で赤か）〔㉚〕：
+  | 突然変異 | 新1 | 新2 | 新3 | 新4 |
+  | M1 戻りの枝を消す（段＞0 で満たさなくても何もしない＝旧の単調） | 緑 | 赤 | 赤 | 緑 |
+  | M2 政体の条件を外す（Qualifies が PolityAnyOf を読まない） | 赤 | 緑 | 赤（オーストリアが Absolutist でも保つ） | 緑 |
+  | M3 別名の表を外す | 緑 | 緑 | 緑 | 赤 |
+  予言の表。実測は measurements/m1905_20261215_mut_fm.txt に書く。
+- 世界の数の〈外れたら採らない〉門は書かない（指示どおり）。
+
+== 3. 予言（M と S11・同じ数え方の 2 本・合流の腕で読む） ==
+- 門の数：formhold_s の formedFlag 1・heldFlag 0・takenFlag 0 の行の数＝0（四半期の Check の直後の盤面＝先着で戻れない分〔takenFlag 1〕を除く）。S11 は表の名簿に formhold_s が無ければ紙の台本の G（四半期の末の盤面・時差あり＝記録）。
+- 紙の台本（四半期の末の盤面で Qualifies を写して数える）の基線の値（4 節）：M の基線 G 556（種 3・5＝オスマンのローマ）・S11 の基線 G 598（種 14・15 のローマ・種 18 のカリフ国 593）。
+  腕では G が大きく減る（時差の分だけ残る）＝記録。
+- 記録（門にしない）：戻りの回数（rev・down）・新しい 3 つの名乗りの成立の数と年（基線の盤面ではオーストリア＝ハンガリーの条件が M 7 種・S11 3 種で成り立つ＝最初の年 1801〜1884・エジプトとベルギーは 0＝分離の国は元の名が同じ）・統一の戦争の数（uwar）・戦争の行（wars）・NG。
+- 軌道の予言：Name と FormationTier の変化は軌道にほぼ効かない〈推〉（Power.Name を読むエンジンの道は RenameNation の先着だけ・FormationTier を読むのは統一の候補と FormedElsewhere と計器と集計）。
+  統一の 3 規則の候補が変わるのは、北ドイツ連邦・ドイツ・イタリアの名乗りから戻った国だけ＝基線の盤面では 0 国（G の国はオスマンだけ）。エジプトの名乗りが都をカイロへ移すと軌道が動く（基線の盤面で 0）。
+  ＝M と S11 の経済の表は基線とほぼ同じ〈推〉。外れたら、どの国の名乗りか戻りが原因かを formhold_s で書く（記録）。
+- 空洞化〈線が原因〉と 1 四半期 100 倍は、記録の先頭に書いて採る（作者 12-03・結果の前にここに書く）。
+- 止める線：破綻・非有限・保存則・発散（1e10 倍）・計算量の上限 248.5 秒・機構の試験の赤（走査の番人を含む）。
+
+== 4. 紙の台本（基線の生で門が落ちることの確かめ） ==
+- 道：scripts/instruments/c266fm/read_fm.py（--tree <木> --dir <生>… --seeds a-b）。合流は M に --dir D:/PoB_work/keep_1904/base_ins --dir <腕の生>、S11 に --dir E:/PoB_work/keep_1904/a11 --dir <腕の a11> --seeds 11-20。
+- 今の盤面の出力：measurements/m1905_20261215_paper_fm.txt（基線 M・N1・S11）。
+- 〈何もしない実装（旧の単調の道）で門が落ちる〉：基線（旧の道）で G＝556（M）・598（S11）＞0、計器の門も旧の道では formedFlag 1・heldFlag 0 の行が出る〈推：同じ国〉＝門〈0〉は旧の道で落ちる。
+- (iv) 基線と N1 の組：N1（m1711 の世界）で G＝5291（10 種）＝門は旧の道で落ちる（1 組・記録）。
+- 紙の数え方の時差：rule_s は四半期の末に、全ての州を毎四半期は書かない（読み手が前の持ち主を持ち越す）。dep_s の月で従属を置き直す。
+
+== 5. 式の端（iii） ==
+- 名乗った名の規則が 0 本（名が規則の名でない・段＞0）＝満たす規則なし＝戻る（エンジンの道では起きない＝成立の時だけ名と段を同時に書く）。
+- 元の名へ戻る時に Name＝BaseName（起きない）なら RenameNation は偽＝何もしない。
+- PolityAnyOf が空の配列なら誰も満たさない（null は問わない）。CapitalInRange で都（Id 0 の州）が無い国は満たさない。
+
+== 6. 試験の書き換えと足す数 ==
+- 名乗りに触れる試験（git grep：FormationTier・Formations.Check・Formations.Rules・SecessionNames）24 行：CultureRealmTableTests:105（州の名が world.json に在る＝新しい 3 規則も在る）・FormationLabelTests（同じ名の札と段＝新しい名は重ならない）・
+  NationIdentityTests:39-44（満たしたまま 2 回目の Check で名が変わらない＝戻りの後も成り立つ）・NationIdentityTests:89-101・UnificationSkipFormedTests:32-127（Check を呼ばない）・WarThemeTests:997-1087（内戦の頭書き・別名の表に当たらない：フランス）・HistoricalReferenceTests:155・GoodIconTests:122。
+- 書き換える既存の試験の予言：0 本（〈旧の規則〔単調〕を固定する番人〉は grep で見つからない：`一方向性` の注は NationIdentityTests:43 の 1 行で、満たしたままの 2 回目を見る＝新しい規則でも緑）。
+  NationIdentityTests:43 の注の字〈一方向性〉と Diplomacy.cs:75 の FormationTier の注〈単調増加のみ〉は新しい規則に合わせて直す（注だけ）。
+- 足す試験：FormationRevertTests の 4 本（--tests-delta +4）。
+- ㉜ 旗 1 の木の番人の grep：Check を呼んで名か段を Assert する試験は NationIdentityTests の 2 本だけ（上のとおり新しい規則でも緑の予言）。長い走行の試験で名乗りの名を Assert する物は grep で 0（`"ローマ"`・`マラーター帝国` を Assert する試験なし）。
+
+== 7. ㉘ 走査の番人の点検 ==
+- 持つファイル（Formations.cs・SecessionNames.cs・InstrumentsUnif.cs）：工業化度・技術水準・条約港の読み 0／`new MoneyStock(` 0／IsPlayer は InstrumentsUnif.cs 1（IsPlayerBranchCountTests の表 1・増やさない）／WarExhaustion は Formations.cs 1・InstrumentsUnif.cs 3（RetiredNameRosterTests の表・増やさない）。
+- route_anchors.tsv の鍵の行：持つファイルの行は 0。WriterRatchetTests の宣言の表：Name・FormationTier は数える量でない＝変わる件数 0（予言）。
+- 変わる件数の予言（㉑）：全ての走査の番人で 0。
+
+== 8. 合流への宣言 ==
+- この線は挙動の線で旗を持たない＝腕 Z（be を合わせた木）には入らない。合流の M・S11 の比べに渡す字：--added-tables formhold_s・--tests-delta +4・--cost-allow なし（見積もり 0.01 秒未満）。
+- 計器の列の追加：formhold_s（新しい表・11 列）だけ。formation2_s・unifwar_s の列は変えない。
+
+== 9. 重なりの読み（㉞） ==
+- c266be（p04・p05・p07・p10・Territory.cs・Simulation.cs・EconomyStep.cs・Transport.cs・InstrumentsOsolve.cs）・c266tq（CrimeTests.cs・PriceRoundTripTests.cs）・c266zd（docs）：持つファイルは重ならない。
+  Instruments.cs は触らない予定（表の登録は InstrumentsUnif.cs の UnifTable の中）。docs/機能の台帳.md は be と同じファイル＝名乗りの行だけ（合流で解く）。
+
+== 10. 必ず書く項（この担当は前半） ==
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- (ii) 1 回目＝前の形なし。
+- (iii) 5 節。
+- (iv) 4 節（基線と N1 の組で門は旧の道で落ちる＝1 組・記録）。
+- 空洞化の判定の基準（この回の止める線の形を写す）：an_h2.py -v4 の規則 A2 の名簿の外でピークの 1/10 未満・その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・この回は〈線が原因〉も記録の先頭に書いて採る（作者 12-03）。
+- 計算量の割り当て：0.01 秒未満（.cost の推定・合流の木の累計で読む）。
