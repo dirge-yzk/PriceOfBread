@@ -560,7 +560,7 @@ internal static class PlayHarness
         => LawCatalog.All.Select(l => { var (name, cur, tgt) = LawCatalog.StatusRow(l, w); return (name, l.Key, l.Fields, cur, tgt); }).ToList();
 
     /// <summary>プレイヤーの動作（World のメソッド＝UIのボタンと同じ口）。書式：
-    /// !factory 州名 財名 ／ !sell 州名 財名 ／ !subsidy 州名 財名 率 ／
+    /// !factory 州名 財名 ／ !sell 州名 財名 ／ !subsidy 州名 財名 入|切 ／
     /// !state 州名 財名 段 ／ !monopoly 財名 入|切|on|off|1|0|true|false ／
     /// ★(405) 外交（UI の緊張・侵略・統一戦争・調停のボタンと同じ口）：!provoke 国名（緊張を上げる）／!ease 国名（緊張を下げる）／!invade 国名 [狙う植民地名] ／!unify 国名 ／!mediate 国名A 国名B</summary>
     internal static string RunVerb(World w, string line)
@@ -614,11 +614,15 @@ internal static class PlayHarness
                     var (ok, priv, why) = w.CanSubsidize(ri, gi);
                     if (!ok) return $"⚠補助金 {a[1]}/{a[2]} 不可：{(why.Length > 0 ? why : "産地なし")}";
                     if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(sp.BuiltScale > 1e-9 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || sp.Scale - sp.BuiltScale > 1e-9)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5／(1863) 民営の側は生の量（World.PrivateUnits の分子と同じ）＝四捨五入の棟で半棟未満の席を拒まない
-                    if (!double.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double rate)) return $"⚠率が読めない: {a[3]}（0〜1）";
-                    if (!double.IsFinite(rate)) return $"⚠率 {a[3]} は有限の数でない＝置かない（0〜1）";   // (1731) tp20 F9：NaN は SetSubsidyRate の丸めで黙って 0 % になる
-                    w.SetSubsidyRate(ri, gi, rate);
-                    double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（0〜1 に丸められる）
-                    return $"補助金 {a[1]}/{a[2]} = {got:P0}{(Math.Abs(got - rate) > 1e-9 ? $"（要求 {rate:P0} は 0〜1 に丸めた）" : "")}（民営持分 {priv:P0}）";
+                    // (1923) c270sm 5-17：率は引数に取らない（入/切だけ）＝AI と同じ口 World.SetSubsidy(on)（率＝max(0, 1−値段÷mc)・黒字の工場は 0）。
+                    //   旧は率の数をそのまま書いた＝率 1.0 で黒字の工場にも r×国内の売上を毎月足せた（プレイヤー側だけの汲み出し）。語の受け方は !monopoly と同じ。
+                    bool on;
+                    if (a[3] is "1" or "on" or "true" or "入") on = true;
+                    else if (a[3] is "0" or "off" or "false" or "切") on = false;
+                    else return $"⚠補助金の指定が読めない: {a[3]}（入|切|on|off|1|0|true|false・率は値段と限界費用から本体が決める）";
+                    w.SetSubsidy(ri, gi, on);
+                    double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（入でも黒字なら 0）
+                    return $"補助金 {a[1]}/{a[2]} = {(on ? "入" : "切")}・率 {got:P0}{(on && !(got > 0) ? "（値段が限界費用を割っていない＝0）" : "")}（民営持分 {priv:P0}）";
                 }
                 case "state":
                 {
@@ -786,7 +790,7 @@ internal static class PlayHarness
     {
         "factory" => new VerbSyntax(MinWords: 3, Usage: "`!factory 州名 財名`"),
         "sell" => new VerbSyntax(MinWords: 3, Usage: "`!sell 州名 財名`"),
-        "subsidy" => new VerbSyntax(MinWords: 4, Usage: "`!subsidy 州名 財名 率(0〜1)`"),
+        "subsidy" => new VerbSyntax(MinWords: 4, Usage: "`!subsidy 州名 財名 入|切`"),
         "state" => new VerbSyntax(MinWords: 4, Usage: "`!state 州名 財名 棟数`"),
         "monopoly" => new VerbSyntax(MinWords: 2, Usage: "`!monopoly 財名 入|切`"),
         _ => null,
