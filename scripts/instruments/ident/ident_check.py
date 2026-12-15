@@ -165,8 +165,53 @@ def cmp_cost(title, new, base, allow):
         ok(f'件数の行 {len(ra)} 本・推定 {ea} 秒・種ごとの忠実度 {len(fa)} 行が一致' + (f'（例外 {len(excused)} 本を宣言）' if excused else ''))
 
 
+# ---------- 1b (1937) 計器つき 5 種（種 6〜10）の成績表と .cost：10 種の基準とは行ごとに比べられない＝(1241) の型と種ごとの行だけ読む ----------
+def row_label(l):   # 行の見出し：先頭の空白を除き数字を # に伏せ、最初の ':' '：' タブまで（60 字以内に無ければ先頭 30 字）
+    t = re.sub(r'\s+', ' ', re.sub(r'[0-9]+', '#', l.decode('utf-8', 'replace').strip()))   # 桁揃えの空白の数は伏せる
+    m = re.search(r'[:：\t]', t)
+    return (t[:m.start()] if m and m.start() <= 60 else t[:30]).strip()
+
+
+def cmp_report_sub(title, new, plain, base):
+    say(f'[{title}] {os.path.basename(new)}（種の数が基準と違う＝行ごとには比べない・基準の成績表と素の成績表に無い行の見出しを探す）')
+    if not os.path.exists(new): miss(f'{title}：出力が無い {new}'); return
+    if not os.path.exists(base): miss(f'{title}：基準が無い {base}'); return
+    known = {row_label(l) for l in report_lines(base) if l.strip()}
+    if os.path.exists(plain): known |= {row_label(l) for l in report_lines(plain) if l.strip()}
+    extra = [l for l in report_lines(new) if l.strip() and row_label(l) not in known]
+    if extra:
+        fail(f'{title}：基準の成績表にも素の成績表にも無い見出しの行 {len(extra)} 本')
+        for x in extra[:6]: say('      ' + x.decode('utf-8', 'replace')[:140])
+    else:
+        ok(f'見出しの集合は基準と素の成績表の内（{len(known)} 見出し）・新しい行 0')
+
+
+def seed_fid(rows, seeds):
+    return [l for l in rows if re.match(r'^  seed(\d+)\texact', l) and int(re.match(r'^  seed(\d+)', l).group(1)) in seeds]
+
+
+def cmp_cost_sub(title, new, base, seeds):
+    say(f'[{title}] {os.path.basename(new)}（件数と推定は種の数が違うので比べない・件数の行の名前の集合と種 {min(seeds)}〜{max(seeds)} の忠実度の行を比べる）')
+    if not os.path.exists(new): miss(f'{title}：.cost が無い'); return
+    if not os.path.exists(base): miss(f'{title}：基準の .cost が無い'); return
+    ra, ea, fa = parse_cost(new); rb, eb, fb = parse_cost(base)
+    if not ra: miss(f'{title}：件数の行が読めない'); return
+    nu, nb = sorted(set(ra) - set(rb)), sorted(set(rb) - set(ra))
+    if nu or nb: fail(f'{title}：件数の行の名前の集合が違う（腕だけ {nu[:4]}・基準だけ {nb[:4]}）')
+    fa, fb = seed_fid(fa, seeds), seed_fid(fb, seeds)
+    if not fb: miss(f'{title}：基準に種 {sorted(seeds)} の忠実度の行が無い')
+    elif fa != fb: fail(f'{title}：種 {min(seeds)}〜{max(seeds)} の忠実度の行が違う')
+    if not nu and not nb and fb and fa == fb:
+        ok(f'件数の行の名前 {len(ra)} 本が基準と同じ集合・種 {min(seeds)}〜{max(seeds)} の忠実度の行 {len(fa)} 行が一致')
+
+
 # ---------- 3 計器の表（バイト一致・違う表は列まで） ----------
 TABLE_RE = re.compile(r'^(.+?)_s\d+\.tsv$')
+
+
+def seed_of(f):   # 'clock_s6.tsv' → 6（種の番号）。読めなければ -1
+    m = re.search(r'_s(\d+)\.tsv$', f)
+    return int(m.group(1)) if m else -1
 
 
 def table_of(f):   # 'clock_s3.tsv' → 'clock_s'（表の名前＝種の番号の前）
@@ -618,7 +663,7 @@ def run_rewritten(script, pa, pb):
     return r.returncode, (ls[0] if ls else '')
 
 
-def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols=(), only=None, bypass=(), rewritten=()):
+def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols=(), only=None, bypass=(), rewritten=(), seeds=None):
     say(f'[計器の表] 腕 {new}  対  基準 {base}' + (f'  ※段 1＝集合 {len(only)} 表だけ' if only is not None else ''))
     if not os.path.isdir(new):
         miss('計器の出力フォルダが無い'); return
@@ -626,6 +671,12 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
         miss(f'基準の生が無い（{base}）＝計器の表は突き合わせられない'); return
     fa = sorted(x for x in os.listdir(base) if os.path.isfile(J(base, x)))
     fb = sorted(x for x in os.listdir(new) if os.path.isfile(J(new, x)))
+    if seeds is not None:   # (1937) 新しい形：計器つきは種 6〜10＝基準の生（10 種）の同じ種のファイルだけと比べる・腕が別の種のファイルを出していたら不一致
+        stray = [x for x in fb if seed_of(x) not in seeds]
+        if stray: fail(f'計器の表：種 {sorted(seeds)} の外のファイルが {len(stray)} 本出ている（{stray[:3]}）')
+        fa = [x for x in fa if seed_of(x) in seeds]; fb = [x for x in fb if seed_of(x) in seeds]
+        if not fa: miss(f'基準の生に種 {sorted(seeds)} のファイルが 1 本も無い（空の比べで恒等にしない）')
+        say(f'  種 {min(seeds)}〜{max(seeds)} だけ比べる（基準 {len(fa)} 本・腕 {len(fb)} 本）')
     if only is not None:   # (1061) 段 1：集合の中の表だけを比べる（基準の側も腕の側も）・集合の外のファイルは 0 本のはず（Open を通らない表 bypass を除く）
         outside = [x for x in fb if table_of(x) not in only and table_of(x) not in bypass]
         if outside: fail(f'段 1：選ばない表のファイルが {len(outside)} 本出ている（{outside[:3]}）')
@@ -904,7 +955,10 @@ def main():
                 # 受け入れの 1 は旧の木（(860) の前の batch.sh はハーネス不合格を 1 で返した）の基準を読む場合と、ident.sh の prep の失敗（&& で run まで行かず印に rc が書かれない）のための物。prep の失敗は出力の欠けで下の突き合わせの未了に落ちる。3 と 4 は受け入れない。
                 # (880) 注だけの追記（判定の行・正規表現・メッセージの文字列は 1 字も変えない）：受け入れの 2（INS=1 で計器の国が空）を印の段で落とさないのは、その走りは計器の表が出ず、下の計器の表の突き合わせ（基準にある表が腕に無い）で不一致に落ちるから。受け入れの組 0|1|2 は今の batch.sh の終了コード 0・2・3・4 のうち 0 と 2 を受け 3 と 4 を受けない（1 は上の旧の木の場合だけ）。
                 miss(f'腕 {ar} の終了コードが測れた走りの物でない（{mk}）＝腕が満杯の 3・ビルドや measure.sh の失敗')
-    pa, pb = J(W, 'b5_ia_5.txt'), J(W, 'b10_ib_10.txt')
+    abp = J(W, 'marks', 'armb.txt')   # (1937) 腕 b の形（ident.sh が書く＝種の数・起点・出力名）。無ければ今までの 10 種
+    BN, BS, BTAG = (open(abp, encoding='utf-8').read().split() if os.path.exists(abp) else ['10', '1', 'ib_10'])
+    SUBSEEDS = set(range(int(BS), int(BS) + int(BN))) if (BS, BN) != ('1', '10') else None   # 種を減らした形（新しい形）か
+    pa, pb = J(W, 'b5_ia_5.txt'), J(W, f'b{BN}_{BTAG}.txt')
     global STAGE
     stp = J(W, 'marks', 'stage.txt')   # (1061) ident.sh start が stage.py で決めた段（無ければ段 2＝全表）
     STAGE = 1 if os.path.exists(stp) and open(stp, encoding='utf-8').read().splitlines()[0].strip() == '段=1' else 2
@@ -929,13 +983,18 @@ def main():
     if STAGE == 2 and 'b' not in arms:   # (1434) 腕 b が無い＝計器の表を見ていない（--no-ins の走りが〈恒等〉と出さない）
         miss('段 2 で腕 b〔計器つき 10 種〕の出力が無い＝計器の表を見ていない')
     if 'b' in arms:
-        say('SOURCE-HASH（計器つき 10 種）' + first_line(pb + '.manifest', 'SOURCE-HASH'))
-        cmp_report('計器つき 10 種', pb, base('B10INS'))
-        cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'])
-        cmp_ins(J(W, 'out_ib_10', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
+        say(f'SOURCE-HASH（計器つき {BN} 種・種 {BS}〜{int(BS) + int(BN) - 1}）' + first_line(pb + '.manifest', 'SOURCE-HASH'))
+        if SUBSEEDS is None:
+            cmp_report('計器つき 10 種', pb, base('B10INS'))
+            cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'])
+        else:
+            cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'))
+            cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS)
+        cmp_ins(J(W, f'out_{BTAG}', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
                 only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x),
-                rewritten=tuple(_rw_abs(x, tree, root) for x in a['rewritten']))
-        cmp_mon(J(W, 'mon_ib_10.txt'), base('MON'))
+                rewritten=tuple(_rw_abs(x, tree, root) for x in a['rewritten']), seeds=SUBSEEDS)
+        if SUBSEEDS is None: cmp_mon(J(W, f'mon_{BTAG}.txt'), base('MON'))
+        else: say('[注視の表] 種を減らした形では比べない（基準の注視の表は 10 種から作る物＝計器の表が種 6〜10 でバイト一致なら読み手の入力は同じ）')
         if a['ng']:
             run_ng(W, {**cfg}, root)
     if 't' in arms:
@@ -959,11 +1018,11 @@ def main():
     if a['save']:
         d, mdir = a['save'], J(root, 'measurements')
         lab = a['label']
-        for src, dst in ((pa, f'b5_{d}_{lab}'), (pb, f'b10_{d}_{lab}_ins')):
+        for src, dst in ((pa, f'b5_{d}_{lab}'), (pb, f'b{BN}_{d}_{lab}_ins' + ('' if SUBSEEDS is None else f'_s{BS}'))):
             for suf in ('', '.manifest', '.cost'):
                 if os.path.exists(src + suf):
                     shutil.copyfile(src + suf, J(mdir, dst + suf))
-        mp = J(W, 'mon_ib_10.txt')
+        mp = J(W, f'mon_{BTAG}.txt')
         if os.path.exists(mp):
             shutil.copyfile(mp, J(mdir, f'mon_{d}_{lab}.txt'))
         with open(J(mdir, f'ident_{d}_{lab}.txt'), 'wb') as o:
