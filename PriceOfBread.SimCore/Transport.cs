@@ -280,7 +280,7 @@ public static class Transport
 
     internal static NationalSrc NationalSource(World w, Coefficients c, Region r, int gi, double target, (double Even, double TotalPot) basis)
     {
-        if (!(c.LandRouteEnabled > 0)) return default;
+        // (1915) 旗 LandRouteEnabled は焼き込んだ（陸路の直行の道だけが残る・行数を保つ）
         var ca = Climate.CityCoord(r.Name);
         if (ca.Lat == 0 && ca.Lon == 0) return default;
         var (kA, railKA) = LandMul(w, c, r, target, basis);

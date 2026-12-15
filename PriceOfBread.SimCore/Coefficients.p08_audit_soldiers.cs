@@ -47,7 +47,6 @@ public sealed partial class Coefficients
     public double InvestExtrapolationWeight = 0.3; // 05-B2：投資の外挿期待の重み（採算の勢い項）
     public double FreightRatePer10Mm = 0.10;     // 運賃率＝荷価の10%/10,000km（ロンドン→ボンベイ18,000kmで約18%）
     public double RiskLambda = 2.0;              // 03手順7：リスク線積分の強度＝1−exp(−λΣ敵支配度×km/1e4)
-    public double LandRouteEnabled = 1.0;   // 0=旧・国一律（首都→重心）
     public double[] TerrainHorseCost = [1.0, 0.8, 0.9, 1.5, 3.0, 2.5, 8.0];   // 添字＝Terrain enum の順
     public double[] TerrainRailCost  = [1.0, 1.0, 1.0, 1.5, 1.2, 5.0, 3.0];
     public double TerrainWaterMajorCost = 0.15;   // 読み手は TerrainWaterMajorCost>0 のときだけ（BilateralMarket・Discovery）（水運は陸運の1/5〜1/10＝docのレンジ）

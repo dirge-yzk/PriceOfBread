@@ -22,7 +22,7 @@ public class RuleOnsetInstrumentTests
     private static MultiNationSim Board() => new(WorldData.Nations(), Seed, _ => new NullAgent());
     private static string KeyOf(Power p) => p.BaseName.Length > 0 ? p.BaseName : p.Name;
 
-    private static void Snap(MultiNationSim sim) => Instruments.RpSnapshot(true, sim.Nations, new TrEntry[0], 0, new int[0], new double[0], new bool[0], new bool[0], new double[0], new double[0], new int[0], new double[0], 0.0);
+    private static void Snap(MultiNationSim sim) => Instruments.RpSnapshot(true, sim.Nations, new TrEntry[0], 0, new int[0], new double[0], new bool[0], new bool[0], new double[0], new double[0], new int[0], new double[0]);
 
     private static (string[] H, List<string[]> Rows) Read(string dir)
     {

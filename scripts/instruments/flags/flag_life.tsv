@@ -62,7 +62,6 @@ DistanceWarDecay	1	重み	-	-	-
 FaminePushMaxFracBoost	1	重み	-	-	-			
 SoldierPayMult	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
-LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 D 鉱物と陸路：p08:57 ／ BilateralMarket.cs:433・:466・:533・:540・:598・:655・Transport.cs:287（関数の中 BilateralMarket.cs:90・:110） ／ 6〜8（早い return 3・キャッシュの鍵の欄 :205・:533・:540） ／ TransitTests:91・:112（0） ／ 不明 ／ 不明（2026-08-31 の陸路の表示の直し） ／ 期限不明
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:105 ／ MultiNationSim.cs:149 ／ 0 ／ OpeningColonyDominanceTests:14（両方） ／ 86 ／ (952) c84kp（波84） ／ 支配の力と割譲の束（上書き 13）
