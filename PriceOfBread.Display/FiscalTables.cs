@@ -93,7 +93,7 @@ public static class FiscalTables
         double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * net * Fiscal.AdminDistanceMean(w);
         double welCap = (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
         double wel = Math.Min(c.WelfareCostRatePerMonth * w.Policy.SocialSecurityTarget * massSize, welCap);
-        double penLevel = w.Pension switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
+        double penLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         double pen = Math.Min(c.PensionCostRatePerMonth * penLevel * oldSize, welCap);
         double ind = Calendar.PerQuarterToPerMonth(w.ModernizationBudget());
 

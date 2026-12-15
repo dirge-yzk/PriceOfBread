@@ -249,7 +249,7 @@ public static class Fiscal
         }
         else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
 
-        double pensionLevel = InternationalMarket.CornFactor(w.Pension);
+        double pensionLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         if (pensionLevel > 1e-9)
         {
             // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）

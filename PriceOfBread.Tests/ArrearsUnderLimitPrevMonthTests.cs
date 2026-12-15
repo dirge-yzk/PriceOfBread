@@ -15,7 +15,7 @@ public class ArrearsUnderLimitPrevMonthTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(1);
         var w = sim.World;
-        w.SocialSecurity = 0; w.Pension = ReformLevel.None;
+        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw;
         w.Coef.ForeignBondCapacity = new Share(0);
         w.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(0.1 * w.NominalGdpPerMonth).Value); w.ForeignDebt = new MoneyStock(0);
         Fiscal.SeedBondHoldings(w);
