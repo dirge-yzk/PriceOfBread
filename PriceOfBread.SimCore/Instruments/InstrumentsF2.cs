@@ -14,7 +14,8 @@ public static partial class Instruments
         + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty"   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
         + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty"   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り
         + "\tz0RegN\tz0PopN\tz0BudMoney\tz0OldMoney\tz0NewMoney\tz0EngMoney\tz0OldOver1N\tz0NewOver1N\tz0EngOver1N\tz0OldOver2N\tz0EngOver2N\tz0OldMax\tz0EngMax\tebBindN\tebBindMoney"
-        + "\tswRegN\tswPopN\tswBudMoney\tswOldMoney\tswNewMoney\tswEngMoney\tswOldOver1N\tswNewOver1N\tswEngOver1N\tswPartRegN\tswPartOldOver1N\tswPartEngOver1N\tswTinyRegN\tswEngMax";   // (1909) c267sw：2 回目を回した州×月（初めの予算＞0 の POP がある）の数・POP の行の数・初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔(1785) の空の棚の判定と積み U〕・新の形〔配り率の見込み ρ'＝min(1, 在庫÷上限の和) と届かない分の縛り τ'〕・エンジンの記した値）・金額÷予算が 1 を超える行の数・配り率 0〜1 の財が最後でない州×月とその中の 1 を超える行（旧・エンジン）・在庫が 0＜S≦1e-9×上限の和 の財がある州×月・エンジンの比の最大   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
+        + "\tswRegN\tswPopN\tswBudMoney\tswOldMoney\tswNewMoney\tswEngMoney\tswOldOver1N\tswNewOver1N\tswEngOver1N\tswPartRegN\tswPartOldOver1N\tswPartEngOver1N\tswTinyRegN\tswEngMax"   // (1909) c267sw：2 回目を回した州×月（初めの予算＞0 の POP がある）の数・POP の行の数・初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔(1785) の空の棚の判定と積み U〕・新の形〔配り率の見込み ρ'＝min(1, 在庫÷上限の和) と届かない分の縛り τ'〕・エンジンの記した値）・金額÷予算が 1 を超える行の数・配り率 0〜1 の財が最後でない州×月とその中の 1 を超える行（旧・エンジン）・在庫が 0＜S≦1e-9×上限の和 の財がある州×月・エンジンの比の最大   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
+        + "\tswTakeN\tswTakeMoveQty\tswTakeGainN";   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
@@ -28,7 +29,7 @@ public static partial class Instruments
         public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
         public double BpN, BpUnmet, BpLeft;   // (1769)
         public double Z0RegN, Z0PopN, Z0Bud, Z0Old, Z0New, Z0Eng, Z0Old1, Z0New1, Z0Eng1, Z0Old2, Z0Eng2, Z0OldMax, Z0EngMax;   // (1785)
-        public double SwRegN, SwPopN, SwBud, SwOld, SwNew, SwEng, SwOld1, SwNew1, SwEng1, SwPartRegN, SwPartOld1, SwPartEng1, SwTinyRegN, SwEngMax;   // (1909) c267sw の sw*（列の意味はヘッダーの注）
+        public double SwRegN, SwPopN, SwBud, SwOld, SwNew, SwEng, SwOld1, SwNew1, SwEng1, SwPartRegN, SwPartOld1, SwPartEng1, SwTinyRegN, SwEngMax, SwTakeN, SwTakeMove, SwTakeGain;   // (1909)・(1913) swTake* c267sw の sw*（列の意味はヘッダーの注）
         public double EbBindN, EbBindMoney;   // (1785) 追記 2：全ての計器の月で、空の棚の財の記した需要が旧の形より小さい POP×財の行の数と (旧の形−記した需要)×買い値 の和
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
@@ -261,6 +262,7 @@ public static partial class Instruments
             z.WO2[i] = wo; sumO += wo; sumE += p.GoodDemand;
             z.SO2[i] += wo * bp; z.SN2[i] += wn * bp; z.SE2[i] += p.GoodDemand * bp;
         }
+        F2TakeOldNew(r, j, z, f2q, f2w, st, sumE);   // (1913)
         double ro = sumO > 1e-12 ? System.Math.Min(st, sumO) / sumO : 0;   // 旧の形の配り率（呼び手の rationNow と同じ式を計器が書く）
         for (int i = 0; i < np; i++) z.UO2[i] += (z.WO2[i] - z.WO2[i] * ro) * bp;
         if (j < n - 1 && st > 0 && st < sumE) z.Part = true;   // 配り率 0〜1 の財が最後でない
@@ -282,6 +284,30 @@ public static partial class Instruments
         a.SwRegN += 1;
         if (z.Part) a.SwPartRegN += 1;
         if (z.Tiny) a.SwTinyRegN += 1;
+    }
+
+    /// <summary>(1913) c268sw：2 回目の財ごとの配りの旧の形と新の形を同じ盤面で数える（F2Sw から・Instruments.On の時だけ・エンジンの関数と作業欄 F2D を読まない）。
+    /// 記した需要 w＝POP の GoodDemand・在庫 S＝計器が読んだ市場の在庫・届く見込みの分 d'＝min(w, F2Q×F2W×ρ'_j)（ρ' は F2Sw が自分で書いた Rho2）。
+    /// 旧の形＝w×S÷Σw。新の形＝Σd'≧S なら d'×S÷Σd'、そうでなければ d'＋(w−d')×(S−Σd')÷(Σw−Σd')。Σw≦S か Σd'≧Σw の財は旧と新が同じ形＝数えない。
+    /// 新で増えた量が旧の 1e-12 倍を超える POP の行を〈増えた行〉に数え、その量の和を〈動いた量〉に足す（丸めの差を数えない）。</summary>
+    static void F2TakeOldNew(Region r, int j, F2Z z, double[] f2q, double[] f2w, double st, double sumW)
+    {
+        if (!(sumW > 1e-12) || !(sumW > st)) return;
+        int np = r.Pops.Count;
+        double rj = z.Rho2[j], sd = 0;
+        for (int i = 0; i < np; i++) sd += System.Math.Min(r.Pops[i].GoodDemand, f2q[i] * f2w[j] * rj);
+        if (!(sd < sumW)) return;
+        double avail = st > 0 ? st : 0, mv = 0; int gain = 0;
+        for (int i = 0; i < np; i++)
+        {
+            double w = r.Pops[i].GoodDemand, d = System.Math.Min(w, f2q[i] * f2w[j] * rj);
+            double nw = sd >= avail ? (sd > 0 ? d * (avail / sd) : 0) : d + (w - d) * ((avail - sd) / (sumW - sd));
+            double ol = w * (avail / sumW);
+            if (nw - ol > 1e-12 * ol) { mv += nw - ol; gain++; }
+        }
+        if (gain == 0) return;
+        var a = z.Acc!;
+        a.SwTakeN += 1; a.SwTakeMove += mv; a.SwTakeGain += gain;
     }
 
     static void F2Table(MultiNationSim sim, ulong seed, int q)
@@ -309,7 +335,7 @@ public static partial class Instruments
             sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
             sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
             foreach (var v in new[] { a.Z0RegN, a.Z0PopN, a.Z0Bud, a.Z0Old, a.Z0New, a.Z0Eng, a.Z0Old1, a.Z0New1, a.Z0Eng1, a.Z0Old2, a.Z0Eng2, a.Z0OldMax, a.Z0EngMax, a.EbBindN, a.EbBindMoney }) sb.Append('\t').Append(FR(v));
-            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
+            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
             sk.W.WriteLine(sb.ToString());
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
@@ -317,7 +343,7 @@ public static partial class Instruments
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
             a.BpN = a.BpUnmet = a.BpLeft = 0;   // (1769)
             a.Z0RegN = a.Z0PopN = a.Z0Bud = a.Z0Old = a.Z0New = a.Z0Eng = a.Z0Old1 = a.Z0New1 = a.Z0Eng1 = a.Z0Old2 = a.Z0Eng2 = a.Z0OldMax = a.Z0EngMax = a.EbBindN = a.EbBindMoney = 0;
-            a.SwRegN = a.SwPopN = a.SwBud = a.SwOld = a.SwNew = a.SwEng = a.SwOld1 = a.SwNew1 = a.SwEng1 = a.SwPartRegN = a.SwPartOld1 = a.SwPartEng1 = a.SwTinyRegN = a.SwEngMax = 0;   // (1909)   // (1785)
+            a.SwRegN = a.SwPopN = a.SwBud = a.SwOld = a.SwNew = a.SwEng = a.SwOld1 = a.SwNew1 = a.SwEng1 = a.SwPartRegN = a.SwPartOld1 = a.SwPartEng1 = a.SwTinyRegN = a.SwEngMax = a.SwTakeN = a.SwTakeMove = a.SwTakeGain = 0;   // (1909)   // (1785)
         }
     }
 

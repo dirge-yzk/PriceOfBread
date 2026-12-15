@@ -473,7 +473,7 @@ public class StapleSpreadTests
         var scF = typeof(EconomyStep).GetField("_scratch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         double[] Arr(object sc, string n) => (double[])((double[])sc.GetType().GetField(n)!.GetValue(sc)!).Clone();
         double[][] Bought(Region r) => Staples.Select(id => r.Markets[id].PopBought is { } pb ? (double[])pb.Clone() : []).ToArray();
-        int classes = 0, partGoods = 0, tight = 0;
+        int classes = 0, partGoods = 0, tight = 0; double takeN = 0, takeGain = 0, takeMove = 0;   // (1913) 計器 f2_s の swTake*（配りの旧と新）
         foreach (double b in new[] { 0.45, 0.55, 0.65, 0.75 })
         {
             var (wa, ra) = Month(big, b, noDebt, ins: true, px: px);
@@ -489,6 +489,8 @@ public class StapleSpreadTests
             var order = (Good[])sc.GetType().GetField("F2Order")!.GetValue(sc)!;
             var bought = Bought(rr);
             var a = Instruments.F2Of(w)!;
+            Assert.True(aa.SwTakeN == 0 && aa.SwTakeGain == 0 && aa.SwTakeMove == 0, $"段 {b:G4}：較正の月（在庫が足りるか 0 の財だけ）で計器が配りの旧と新の差を数えた（{aa.SwTakeN}・{aa.SwTakeGain}・{aa.SwTakeMove:R}）");   // (1913)
+            takeN += a.SwTakeN; takeGain += a.SwTakeGain; takeMove += a.SwTakeMove;
             int np = rr.Pops.Count;
             double B2(int k, int c) => (c < bought[k].Length ? bought[k][c] : 0) - (c < bought0[k].Length ? bought0[k][c] : 0);
             double boughtAll = 0, got2All = 0;
@@ -515,7 +517,8 @@ public class StapleSpreadTests
                 Assert.True(got >= floor * (1 - 1e-9), $"段 {b:G4}：階級 {cls.Key} の買えた量 {got:R}＜届く見込みの分 {floor:R}");
             }
         }
-        _out.WriteLine($"調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}");
+        _out.WriteLine($"調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}・計器の配りの旧と新が違う財×月 {takeN}・増えた行 {takeGain}・動いた量 {takeMove:G6}");
+        Assert.True(takeN >= 1 && takeGain >= 1 && takeMove > 0, $"(1913) 計器 f2_s の swTake*：在庫が足りない月に配りの旧と新の差を数えない（{takeN}・{takeGain}・{takeMove:R}）");
         Assert.True(classes >= 1 && tight >= 1 && partGoods >= 1, $"対照：調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}");
     }
 }
