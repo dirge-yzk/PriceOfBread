@@ -23,7 +23,7 @@ public partial class GameViewModel
     /// <summary>法の行（LawRowVM）。画面の法の表は共通の表（<see cref="LawTable"/>）が描く＝この一覧の読み手は人口のページの特権の根拠の行（Pop.cs）だけ。
     /// 人口のページが法の表（<see cref="LawCatalog"/>）を直接読むようになったら、この一覧は消せる。</summary>
     public ObservableCollection<LawRowVM> Laws { get; } = new();
-    // ★財政と貨幣のページに置く法（金本位・資本移動・社会保障）と税・支出・軍事費の段・レバーの 5 段は、(501) 段3 から本体の目録（SimCore/Display の FiscalTables・StageGate）が行を渡す。国有化の法と制度（特許制度・株式会社・鉄道）は政治と法のページの表（PoliticsTables）が映す＝ここには持たない。
+    // ★財政と貨幣のページに置く法（金本位・資本移動・社会保障）と税・支出・軍事費の段・レバーの 5 段は、(501) 段3 から本体の目録（SimCore/Display の FiscalTables・StageGate）が行を渡す。国有化の法と制度（鉄道の行だけ＝特許制度・株式会社の行と制度の分野は (1840)(1931) で消えた）は政治と法のページの表（PoliticsTables）が映す＝ここには持たない。
     //   制度は発見の 2 値を読むだけの状態の表示で、施行の選択化はしない（条件を満たせば AI・プレイヤーを問わず自動で効く・2026-10-01 (152)）。
 
     private void BuildLaws()
