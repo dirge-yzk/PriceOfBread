@@ -135,7 +135,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T2_器が大きい国は今と同じ割合の目標に届く()
     {
         var b1 = War(NationConfig.France(), NationConfig.Britain(), -1);
-        b1.C.MilitaryEnvelopeShare = new Share(b1.C.MilitaryEnvelopeShare.Value * 1e4); b1.C.MilitaryUpkeepScale *= 1e-4;   // 1 人の費用を小さく＝器が割合の項を押さえない盤面
+        b1.C.MilitaryEnvelopeShare = new Share(b1.C.MilitaryEnvelopeShare.Value * 1e4);   // 器の割合を 1e4 倍＝1 人の費用を 1e-4 倍にした時と同じ席の数（装備の単価は触らない）＝器が割合の項を押さえない盤面（(1933)）
         SetSoldiers(b1.W, _ => 0.01);
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
         double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
@@ -222,7 +222,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T5_器は戦時の借入の段を含む()
     {
         var b = War(NationConfig.Japan(), NationConfig.Britain(), -1);
-        b.C.MilitaryEnvelopeShare = new Share(b.C.MilitaryEnvelopeShare.Value * 0.5); b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
+        b.C.MilitaryEnvelopeShare = new Share(b.C.MilitaryEnvelopeShare.Value * 0.5); b.C.BorrowFractionOfGdp = new Share(b.C.BorrowFractionOfGdp.Value * 0.5);   // (1676) 器（割合の項と借入の項の両方）を 0.5 倍＝1 人の費用を 2 倍にした時と同じ席の数（装備の単価は触らない）＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]・(1933)）
         b.W.Policy.MilitarySpendingTarget = 1.0;
         b.W.SetMilitarySpending(new Share(1.0), b.W.NavalSpendShare);
         Assert.True(Fiscal.BorrowGateOpen(b.W, b.C), "前提が崩れた：借入の門が閉じている");

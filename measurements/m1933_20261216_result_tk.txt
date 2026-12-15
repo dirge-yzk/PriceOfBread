@@ -1,0 +1,8 @@
+(1933) c272tk 結果（波272・恒等・試験と注だけ）
+対象 5 クラス（ConscriptDepthRemoval・ConscriptTargetByEnvelope・Military・NationalConsciousnessRemoved・WarExitFromCapacity）：合格 110・失敗 0（直した木 f2c19e1e1）
+突然変異（使い捨ての書き換え→ConscriptTargetByEnvelopeTests を回し→git checkout で戻す・Military.cs）：
+  μ3 EnvelopeAt の借入の段の行を消す → T5_器は戦時の借入の段を含む が赤（9 本中 1 本）
+  μ4 の元の形（皆兵の法の倍率を落とす）は (1676) で法の倍率ごと消えている。今の形で最も近い 2 本：
+    μ4a 総動員の深さ（Military.cs:147 の Math.Max(conscriptFrac, MobilizationConscriptFrac)）を外す → T2_器が大きい国は今と同じ割合の目標に届く が赤（9 本中 1 本）
+    μ4b 通常の戦時の深さ conscriptFrac を 0.5 倍 → 緑のまま（T2 の盤面は総動員で max が総動員の深さを選ぶ＝この変異は盤面の外）
+旧と同じ値の確かめ：measurements/m1933_20261216_probe_tk.txt（A は借入の段が閉じた 5 か所で旧と一致・T5 は B で一致・今の形は 7.2 倍と 1.2% ずれていた）

@@ -1656,7 +1656,7 @@ public sealed class Simulation
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
         World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
-        // ・給与（規定）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）＝手当（頭数割り）（Military.RecruitWage＝競り上がらない）。〔履歴 Simulation.cs#200〕
+        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数（Military.RecruitWage＝競り上がらない）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
         var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与

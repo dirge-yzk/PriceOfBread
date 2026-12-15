@@ -53,7 +53,7 @@ public class MilitaryTests
             var w = sim.Nations[0].World;
             w.ConscriptionLaw = law;
             w.Mobilized = mobilized;
-            w.Coef.MilitaryEnvelopeShare = new Share(w.Coef.MilitaryEnvelopeShare.Value * 1e4); w.Coef.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない
+            w.Coef.MilitaryEnvelopeShare = new Share(w.Coef.MilitaryEnvelopeShare.Value * 1e4);   // (1658) 器の割合を 1e4 倍＝1 人の費用を 1e-4 倍にした時と同じ席の数（装備の単価は触らない）＝器が割合の項を押さえない（(1933)）
             Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             Assert.True(w.Coef.MobilizationConscriptFrac.Value > w.Coef.ConscriptionFraction.Value, "前提が崩れた：総動員の深さが通常戦時の深さを超えない＝この番人は無意味");
             Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);

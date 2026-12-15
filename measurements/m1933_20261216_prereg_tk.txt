@@ -1,0 +1,30 @@
+(1933) c272tk 事前登録（波272・恒等・段 2・実装の前に単独でコミット）
+基線 m1930（e420c17aab）。仮番号 (1933)。作者の指示：試験と注だけ・SimCore の IL は変えない。
+
+[1] 恒等の線・予言 0
+  - 試験のつまみ 6 か所（sp が SoldierPayMult の消去に伴い置いた形）を、旧（SoldierPayMult=k⁻¹ と MilitaryUpkeepScale×k⁻¹）と同じ値になる置き方へ直す。
+  - Simulation.cs:1659 の注 1 行だけ直す（コードの行 0・行の数は変えない）。SimCore の IL は変わらない見込み。
+  - 浮動小数の順序が変わる箇所：エンジン側は 0。試験側は器の割合の掛け算の置き方だけで、紙の台本（measurements/m1933_20261216_probe_tk.txt）で旧と新の econ を並べた食い違いは A 形・B 形とも相対 3e-16 以内（ビット一致ではない・試験の Assert は比べる量が同じ式の両辺＝許しの内）。
+
+[2] 式（旧と同じ値になる置き方）
+  - 経済の席の数 econLimit＝EnvelopeOf÷perSoldier。EnvelopeOf＝level×MilitaryEnvelopeShare×歳入＋war×BorrowTicket（BorrowTicket＝名目 GDP×BorrowFractionOfGdp）。perSoldier＝賃金＋装備×CostPriceLevel（装備＝MilitaryUpkeepScale×率×参照の値段）。
+  - 旧（sp の前）：perSoldier_旧＝k⁻¹×賃金＋k⁻¹×装備×CPL＝k⁻¹×perSoldier_0（k＝1e4 の所・×2 の所は k⁻¹＝2）。よって econ_旧＝k×E0÷perSoldier_0。
+  - 今の形（sp）：器の割合×k と MilitaryUpkeepScale×k⁻¹ の両方＝perSoldier＝賃金＋k⁻¹×装備×CPL。賃金が小さく装備が大きい盤面では k 倍に届かない（紙の台本：旧 972530 に対し今 7009782＝約 7.2 倍・T5 の盤面は旧 770.9 に対し今 780.2）。反証役 v の中 1 の指摘は当たり。
+  - 新の形（A）：MilitaryEnvelopeShare×k だけ・MilitaryUpkeepScale は触らない。借入の段が閉じている盤面では E＝k×E0 で perSoldier_0 のまま＝econ＝k×E0÷perSoldier_0＝旧と同じ。
+  - 新の形（B）：借入の段が開く盤面（ConscriptTargetByEnvelopeTests.T5・×0.5）は、器の割合だけでは借入の項が k 倍にならない（紙の台本：旧 770.9 に対し A 1413.1）。MilitaryEnvelopeShare×0.5 と BorrowFractionOfGdp×0.5 を両方（E＝0.5×E0 全体）にする＝旧 770.9 と一致（紙の台本の B）。Military.Step の直呼びで Fiscal.Borrow は走らないので副作用なし。
+  - 紙の台本で A が旧と一致した盤面：CD27（皆兵・総動員なし・仏英・仏英普墺の 4 国）・CT138・MT56・NC72・WE315＝借入の段は閉じている（stageOpen=False）。これらは A（器の割合×1e4 だけ）。T5 だけ B。
+
+[3] 書き換える行（つまみの行と注だけ・Assert の文・桁・不等号は変えない・区分：★(743) ①の係数名の消去に伴う盤面の置き方の変更＋sp の置き方の直し。sp の v の中 1 を受けて旧と同じ値へ戻す＝旧の盤面に固定する形に当たらない＝旧の値そのもの）
+  - ConscriptDepthRemovalTests.cs:27／ConscriptTargetByEnvelopeTests.cs:138（A）・:225（B）／MilitaryTests.cs:56／NationalConsciousnessRemovedTests.cs:72／WarExitFromCapacityTests.cs:315（A）
+  - 同じ行の注（〈1 人の費用を下げる／小さく／2 倍〉）を、今の盤面（器の割合を k 倍＝旧と同じ席の数・装備の単価は触らない）に合わせる。
+  - Simulation.cs:1659 の注：〈給与（規定）＝州の兵数×（…÷働き盛り）＝手当（頭数割り）〉を、〈給与（規定の志願制）＝…÷働き盛り・徴兵制（選抜以上）の手当＝…÷頭数（Military.RecruitWages の regular と keep）〉の形へ。行の数は変えない（[CallerLineNumber]）。
+  - 触れない：他の sp の書き換え（RecruitWageLaborPriceTests・SoldierVacancyFromZeroTests・SoldierPayPassThroughTests・ConscriptTargetByEnvelopeTests:7・:36・:50・ConscriptDepthRemovalTests:62・MilitaryTests:320・:1867 以降）＝今の旧の形の置き方ではなく別の盤面の置き方で、v の指摘の対象外（6 か所）。
+  - 読み手の grep：MilitaryUpkeepScale・MilitaryEnvelopeShare・BorrowFractionOfGdp の読み手は SimCore 本体（変えない）。Runner・App・Display・scripts・POB_COEF の名前に変更なし（係数は消さない・足さない）。他の線との重なり：js は上の持ち主の表のとおり別ファイル・sh は nation_s 周り＝重ならない。
+
+[4] 試験
+  - 足す試験 0・消す試験 0＝--tests-delta 0。突然変異は元の事前登録 m1658・m1676 の表：μ3（器から借入の段を外す＝EnvelopeAt の borrow の行を消す）→ConscriptTargetByEnvelopeTests.T5 が赤・μ4（皆兵の倍率を落とす）→T2 が赤。直した木で使い捨ての木（D:/PoB_work/c272tk_work/mut）に当て、結果を measurements/m1933_20261216_mut_tk.txt に置く。μ4 の実体は元の事前登録で確かめ、再現できなければ名乗る。
+  - 緑の確かめ：対象の 5 クラス（ConscriptDepthRemoval・ConscriptTargetByEnvelope・Military・NationalConsciousnessRemoved・WarExitFromCapacity）全緑。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）。
+  - ㉘ 点検：試験と注だけ（SimCore はコメント 1 行）。RetiredNameRosterTests の SoldierPayMult の行 1（今のまま）・WriterRatchetTests の MilitaryUpkeepScale 行 0・route_anchors の鍵の行は Simulation.cs:1659 を持たない（grep で 0）。書き換える件数の番人 0（㉑）。
+
+[5] 宣言（ident.sh の旗の字のまま）
+  --tests-delta 0　　表の列の増減 0　.cost は 0 秒。合流の腕 Z（sh と同じ木・段 2）で素の 5 種・計器つき 10 種が m1930 と名乗り行を除いて全行一致なら採る。

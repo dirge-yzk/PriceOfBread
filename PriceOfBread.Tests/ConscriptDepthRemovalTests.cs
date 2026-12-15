@@ -24,7 +24,7 @@ public class ConscriptDepthRemovalTests
         var w = sim.Nations[0].World; var c = w.Coef;
         w.ConscriptionLaw = law;
         w.Mobilized = false;
-        if (cheap) { c.MilitaryEnvelopeShare = new Share(c.MilitaryEnvelopeShare.Value * 1e4); c.MilitaryUpkeepScale *= 1e-4; }
+        if (cheap) { c.MilitaryEnvelopeShare = new Share(c.MilitaryEnvelopeShare.Value * 1e4); }   // 器の割合を 1e4 倍＝1 人の費用を 1e-4 倍にした時と同じ席の数（装備の単価は触らない・(1933)）
         if (spending >= 0) w.SetMilitarySpending(new Share(spending), w.NavalSpendShare);
         if (atWar) sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower!, Score = 0 });
         w.SelfPower!.WarExhaustion = 0;
