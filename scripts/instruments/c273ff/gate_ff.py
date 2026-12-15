@@ -174,22 +174,19 @@ def producers(d, s):
     return tot, nat, src
 
 
-def swing(ng, goods):
-    """国×財の年ごとの 需要と値段 の前の年との比が 2 倍超か 1/2 未満の割合（州×月の代わりの粗い粒度・人口の小さな国も含む）。"""
-    by = defaultdict(dict)
-    for (y, n, g), x in ng.items():
-        if g in goods:
-            by[(n, g)][int(y)] = (fl(x['demandQty'], 0.0), fl(x['priceMeanGold'], 0.0))
-    nd = hd = npx = hp = 0
-    for k, s in by.items():
-        for y in s:
-            if y - 1 in s:
-                (d1, p1), (d0, p0) = s[y], s[y - 1]
-                if d0 > 0 and d1 > 0:
-                    nd += 1; r = d1 / d0; hd += r > 2 or r < 0.5
-                if p0 > 0 and p1 > 0:
-                    npx += 1; r = p1 / p0; hp += r > 2 or r < 0.5
-    return (hd / nd if nd else 0.0), (hp / npx if npx else 0.0)
+def swing(d, s):
+    """f2_s から（〈決め〉nationgood は 10 年おきの行で前の年との比が取れない＝M と S11 の両方にある f2_s の列で読む）：
+    値段＝州×月の主食 5 財の |Δln 値| の和÷州×月の数（absDlnPx*・regionMonthN）・
+    需要＝首都州の主食 5 財の LastDemand（capDemGood*）の前の四半期との比が 2 倍超か 1/2 未満の国×四半期×財の割合（肉 3 財の列は無い＝記録に書く）。"""
+    dl = rm = 0.0; prev = {}; nd = hd = 0
+    for x in rows(os.path.join(d, f'f2_s{s}.tsv')):
+        dl += fl(x.get('absDlnPxBreadRice'), 0.0) + fl(x.get('absDlnPxVegPotMaize'), 0.0); rm += fl(x.get('regionMonthN'), 0.0)
+        for k in range(5):
+            v = fl(x.get(f'capDemGood{k}Qty'), 0.0); key = (x['nation'], k)
+            if key in prev and prev[key] > 0 and v > 0:
+                nd += 1; r = v / prev[key]; hd += r > 2 or r < 0.5
+            prev[key] = v
+    return (hd / nd if nd else 0.0), (dl / rm if rm else 0.0)
 
 
 gate = defaultdict(int); stop = defaultdict(list); rec = []
@@ -250,7 +247,7 @@ for s in SEEDS:
     bi = sum(world_sum(bn, Y, g, 'crossImportQty') for g in STAPLE); ai = sum(world_sum(an, Y, g, 'crossImportQty') for g in STAPLE)
     if bi > 0 and not (1 / 3 <= ai / bi <= 3):
         stop['主食の輸入 1/3〜3 倍の外'].append((s, round(ai / bi, 3)))
-    (bdw, bpw), (adw, apw) = swing(bn, FOOD), swing(an, FOOD)
+    (bdw, bpw), (adw, apw) = swing(base, s), swing(arm, s)
     if adw > 2 * bdw and adw > 0:
         stop['振れ（需要）基線の 2 倍超'].append((s, round(bdw, 4), round(adw, 4)))
     if apw > 2 * bpw and apw > 0:
@@ -267,7 +264,7 @@ for s in SEEDS:
         v = fl(x.get('dblCountN'), 0.0)
         if v and v > 0:
             stop['二重計上（家計の記した需要の和＞ΣM＋買い占め＋1e−9）'].append((s, x['year'], x['q'], x['nation'], v)); break
-    rec.append(f'種 {s} 振れ 需要 基線={bdw:.4f} 腕={adw:.4f} 値段 基線={bpw:.4f} 腕={apw:.4f}・作り手の出所={psrc}')
+    rec.append(f'種 {s} 振れ 需要（首都州の主食 5 財の四半期の比）基線={bdw:.5f} 腕={adw:.5f} 値段（州×月の |Δln| の平均）基線={bpw:.5f} 腕={apw:.5f}・作り手の出所={psrc}')
 
 print(f'腕の階級の表の出所={sorted(srcs)}（spend8＝旧の規則の木＝旗 0 の確かめ）・種={SEEDS[0]}〜{SEEDS[-1]}・門は {NEED}/{ns} 種')
 print('== 門')
