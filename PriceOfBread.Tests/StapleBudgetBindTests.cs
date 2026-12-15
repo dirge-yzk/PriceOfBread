@@ -161,11 +161,16 @@ public class StapleBudgetBindTests
         var ends = new Board([1, 0, 2, 1.5], [0, 3, -1, 0.4], [0.5, 0.8, 1.2], [0, 0, 0], [0.3, 0.5, 0.7]);
         var (D0, _, _, _, _) = Round(ends, false);
         for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) Assert.True(D0[j][i] == 0, $"端 POP {i} 財 {j}：{D0[j][i]:R}");
-        int rows = 0, bind = 0;
+        int rows = 0, bind = 0, rhoN = 0;
+        int bi = 0;
         foreach (var z in ZeroBoards(100, 17851))
         {
-            var bd = z with { S = z.Bp.Select(_ => 1e9).ToArray(), B = z.B.Select(x => 0.3 * x).ToArray() };   // 予算を 3 割に（今の予算が縛る行を増やす）
-            var (D, Cap, Bn, Rn, _) = Round(bd, true);
+            double sFull = bi++ % 2 == 0 ? 1e9 : 0.6 * z.R.Sum();   // (1909) 奇数の盤面は各財の在庫が必要の和の 6 割（籠の全体は足り、詰めが 2 財にまたがる＝ρ̂＝1 ちょうどが割り算の丸めに当たる）
+            var bd = z with { S = z.Bp.Select(_ => sFull).ToArray(), B = z.B.Select(x => 0.3 * x).ToArray() };   // 予算を 3 割に（今の予算が縛る行を増やす）
+            var scb = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+            var (D, Cap, Bn, Rn, _) = Round(bd, true, scb);
+            var rhoB = F<double[]>(scb, "F2Rho");   // (1909) 新 3 の機構：届かない残りの無い月は在庫から届く見込みの割合が 1 ちょうど（係数 1 ちょうど＝上限とビットで同じ）
+            for (int k = 0; k < bd.Bp.Length; k++) { rhoN++; Assert.True(rhoB[k] == 1.0, $"在庫のある月 財 {k}：ρ̂ {rhoB[k]:R}≠1"); }
             for (int j = 0; j < bd.Bp.Length; j++)
                 for (int i = 0; i < bd.R.Length; i++)
                 {
@@ -178,6 +183,7 @@ public class StapleBudgetBindTests
         }
         _out.WriteLine($"在庫のある月の行 {rows}・今の予算が縛る行 {bind}");
         Assert.True(rows >= 200 && bind >= 20, $"対照：行 {rows}・縛る行 {bind}");
+        Assert.True(rhoN >= 200, $"対照：ρ̂ を見た財 {rhoN}");
         // (c)（(1909) で新しい規則へ書き換えた・㉜ の改め）空の棚と在庫のある財が混ざる月（偶数の番の財は在庫 0・奇数の番は必要の和の 3 割÷財の数）：
         //   POP×財の記した需要は試験の式 min(min(F2Q×F2W×(ρ'＋(1−ρ')τ'), 今の残りの必要), 今の予算÷買い値)（相対 1e-9・ρ' と τ' は NewForm＝エンジンと別の出所）。
         //   旧の番人の性質のうち新しい規則でも成り立つ物（負でない・上限以下・今の予算÷買い値以下）と、(1785) の (c) の〈買いを塞がない〉（新 4＝届く見込みの分は削らない）を残す。

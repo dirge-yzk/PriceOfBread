@@ -100,3 +100,13 @@
   持ち主のファイル：EconomyStep.cs（StapleWant2 と Scratch の作業欄）・InstrumentsF2.cs（F2Want2 と f2_s の列）・StapleBudgetBindTests.cs・scripts/instruments/c267sw/・measurements/m1909_*。
     重なり：c267bc（Diplomacy.cs・Formations.cs・p04・p05・flag_life.tsv）・c267tq（試験 4 本と README_線の担当）＝重ならない。Instruments.cs・WriterRatchetTests.cs は自分の行だけ。
   入れない物：2 の 66（在庫の目標）・2 の 65（出生）・StapleShare2 の不動点の式・StapleLamBudget・使途の区分の需要・食の 2 段の段 2。
+
+追記 1（前半の担当・実装と突然変異の後・腕〔合流の M・S11〕の前・フルスイートの前）
+  実装の係数は ρ̂＋(1−ρ̂)τ を 1−(1−ρ̂)(1−τ) と書いた（数学として同じ・ρ̂＝1 か τ＝1 で 1 ちょうど＝G2〔縛られない層は上限のまま〕と門 3 のビット）。
+    試験と計器の式は ρ'＋(1−ρ')τ' のまま（別の出所・相対 1e-9）。
+  試験の数：足したのは N1・N2 の [Fact] 2 本（新 4 は N2 と G4 (c) の中に置いた）＝§0-9 の --tests-delta を 3 から 2 へ改める（結果を見る前の数え違いの直し）。
+  G4 (b) に足した物（M4 が 1 回目に緑だったため・㉚）：奇数の盤面の在庫を必要の和の 6 割にし、ρ̂（Scratch の F2Rho を反射で読む）が 1 ちょうどの Assert と対照 200 以上。
+  突然変異の表：measurements/m1909_20261215_mut_sw.txt（§0-3 の予言と全て合う・〈赤か緑〉の 2 か所は赤）。M0 の G4 の赤は新しい欄 F2Rho が無い NullReference（G4 (c) の式の赤ではない）。
+  計算量：StapleLedgerPops に j＝0 で np を足した（§0-6 のまま）。
+  SimCore の差分（519c72c5f から）：EconomyStep.cs と InstrumentsF2.cs の 2 本・107 行足し・15 行消し。
+  腕 Z の宣言（改め）：--grown-ok f2_s・--added-tables なし・--cost-allow StapleLedgerPops・--tests-delta 2
