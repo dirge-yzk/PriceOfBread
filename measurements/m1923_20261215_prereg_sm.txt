@@ -1,0 +1,117 @@
+(1923) c270sm 事前登録：補助金の後始末（2 の 67・2 の 68・5-17）
+書いたモデル：Claude Opus 5.5。枝 c270sm（origin/main 53093ceba から）。worktree D:/PoB_work/wt_c270sm・作業フォルダ D:/PoB_work/c270sm_work。
+門の型：単体（門は単体の機構の試験と作者の止める線だけ。M と S11 は合流が回し、止める線だけを読む）。
+3 回の規則：題〈補助金の後始末〉の 1 回目。前の形との違い：初回（(1918) sb の反証役 v2 の中 1・中 2 と腕の前の反証役 pv の中の後始末）。
+新しい状態・係数・旗：足さない（旗が無い＝旗 0 の器は無く、腕 Z に渡す宣言も無い。挙動は最初の実装のコミットから効く＝12-14 の決まり〈新しい道は既定で効かせ、旧の道を同じ線で消す〉）。
+
+━━ 1. 形 ━━
+(a) 2 の 67：上乗せを組合の交渉の州の平均（UnionBargaining.Prepare）の前に決める。
+  - Prepare の付加価値を〈上乗せの後の売上〉で数える＝各工場の付加価値（Transfer に渡す va）と同じ売上。
+  - 上乗せの式は 1 本の関数 UnionBargaining.MarkupOf(作り手, 払える率 r, 上乗せ前の売上)＝率×r×売上 に置き、EconomyStep の作り手の環と Prepare の両方がそれを呼ぶ（2 つの式を持たない）。
+  - Prepare の r は world.FiscalFundingRatio（EconomyStep の payRate と同じ値・ubOn のとき world は非 null）。Prepare の引数は変えない。
+  - 足し算の順は今の環と同じ（売上＋上乗せ、上乗せは正のときだけ足す）＝同じ作り手で Prepare と環の付加価値のビットが一致する。
+(b) 2 の 68：案 A を選ぶ＝上乗せ＝率×r×R（民間の取り分を掛けない）。国の取り分は今の割り（地代×国の取り分 → StateSpent[StateFactory] の負＝国庫へ戻る）で返る。
+  - 理由：台帳 A075 ② と仕様 v2 §4 (1)〈売上に足し、付加価値に入れ、地代と賃金に今の割りで分ける・持ち主への移しだけにすると賃金に回らず同じ売上を 2 つの道で扱う〉に合うのは A だけ。案 B（ρe×R を民間の地代だけへ）は賃金と組合の交渉に上乗せが入らず、この 1 本の売上の形を崩す。
+  - A では民間の取り分（1−sf）が 1 度だけ掛かる：上乗せの地代の側のうち国へ sf・民間へ (1−sf)。民間の持分に属する上乗せ＝(1−sf)×率×r×R。
+  - 国庫の補助の欄（TreasuryCat.Subsidy）＝上乗せの総額 率×r×R。国の取り分の地代は今の行で国庫へ戻る＝保存は今の行のまま閉じる。
+  - 請求の見込み（Simulation：先月の補助の欄÷先月の r）は同じ式のまま＝見込みは率×R の総額（国へ戻る分を引かない＝保守側に大きく見込む＝払いの和が払える額を超えない向き）。
+  - 採算 margin＝(清算の値段×(1＋率×r)−mc)÷mc（subEff から privFrac を外す）。休止の上限 ×(1−sf) はそのまま。
+  - 国の持分 1 の工場は SetSubsidyRate が率 0 にする（World.cs:1903・:2114・触れない）＝上乗せ 0 のまま。
+(c) 5-17：画面の釦と PlayHarness の補助の動詞を World.SetSubsidy(on) の口へ替える（率＝max(0, 1−値段÷mc)・off は 0・黒字の工場は 0）。
+  - 動詞の引数の形：on/off（`!subsidy 州名 財名 入|切`・on/off/1/0/true/false も受ける＝!monopoly と同じ語）。率の数（0.5 など）は拒む（⚠ で理由を返す）。返りの文は置いた率を読み戻して出す。
+  - 画面：ProdDetail の釦の口を Action<bool> にし、GameViewModel に public static SetSubsidyAllRegions(World, 財, on)（全ての州で SetSubsidy を呼ぶ）を置く。SubsidyOn の読みは〈率＞0〉（旧〈率≧0.5〉は率 1.0 の時の読み）。押した時の鏡（SubsidyRate＝1.0）は置かない＝RefreshProduction が本体の率を読み直す。
+  - scripts/play/操作カード.md の補助の行を `!subsidy 州名 財名 入|切` に合わせる。PlayHarness の書式の行（:789）と動詞の一覧の注（:563）も合わせる。
+  - AI はこの口（動詞と釦）を使わない（SelfPlay は w.SetSubsidy を直に呼ぶ）＝M と S11 には (c) は効かない。
+
+触る行（自分の木で grep した 53093ceba の行）：
+  - PriceOfBread.SimCore/EconomyStep.cs :1983〜:1984（Prepare の呼びの前後）・:1994〜:2003（stateFrac・privFrac・subEff・markup）・:2039 付近の margin の注（式は subEff のまま）。
+  - PriceOfBread.SimCore/UnionBargaining.cs :38〜:56（Prepare の付加価値）と MarkupOf を 1 本足す。
+  - PriceOfBread.App/ViewModels/GameViewModel.Production.cs :853（口の lambda の名）・:1163〜:1168（SetItemSubsidyRate → SetItemSubsidy と静的の口）・:1292〜:1296（注と SubsidyOn）・:1308〜:1310（口の型）。
+  - PriceOfBread.Runner/PlayHarness.cs :563（注）・:609〜:622（補助の動詞）・:789（書式）。
+  - scripts/play/操作カード.md :77。
+
+━━ 2. 式の端と単位 ━━
+- 上乗せ＝率×r×R（お金/月）。率∈[0,1]（Share）・r∈[0,1]・R≧0。R＝0 なら 0。上乗せ≦0 なら足さない（今と同じ否定形＝NaN は足さない）。
+- 分母：Prepare の頭数の和 0 なら平均を作らない（今のまま）。SubsidyGapRate の mc≦1e-12・NaN・値段が負か NaN は率 0（World の今の式・触れない）。
+- sf＝0：案 A と今の形は同じ式（privFrac＝1）＝ビットも同じ（率×r×1.0＝率×r）。sf＝1：率 0 に丸められる（上乗せ 0）。0＜sf＜1 だけが変わる。
+- 負の付加価値（上乗せの後でも赤字）：国の損 −VA×sf・民間 VA×(1−sf)（今の行のまま）。上乗せは両方に今の割りで入る。
+
+━━ 3. 予言（M と S11・合流が読む・門ではない） ━━
+- 紙の台本 scripts/instruments/c270sm/paper_sm.py を基線の生 D:/PoB_work/keep_1921/base_ins（種 1〜10）に掛けた（出力は下の §7）：
+  - 国庫の補助の欄の 10 種の和 232,354（お金・月の和）。補助のある国×月は 1,335〜3,737／18,027。
+  - 補助が組合の合法か容認の国×年に落ちた額は 10 種とも 0（legalShare 0.0000）＝(a) 2 の 67 は基線の軌道では効く場面が無い＝(a) の M への効きは 0 の見込み（腕の軌道がずれれば出うるが小さい）。組合が合法か容認の国だけが動く。
+  - (b) は sf が 0 と 1 の間の工場の補助だけを変える（補助の欄が 1÷(1−sf) 倍・国へ sf×地代の分が戻る）。計器の表に作り手ごとの sf と率の組が無いので件数は予言できない＝記録。向きは〈補助の欄が増える・国営の工場の戻りも増える〉。
+  - (c) は AI が使わない＝M と S11 には 0。
+- 名目 GDP・人口・値段の桁は動かない見込み（補助の総額が小さい）。
+- 計算量：並べ替えと Prepare の中の掛け算 1 つ（工場ごと）＝.cost の推定は 0 秒の桁（使う量 0 秒と申告）。新しい CostLedger の行は足さない。
+
+━━ 4. 門（単体の機構の試験・盤面は試験の中で置く） ━━
+新しい試験のファイル 2 本・試験 5 本：
+- PriceOfBread.Tests/SubsidyCleanupTests.cs
+  - G1 Prepare_上乗せの後の売上で平均を数え唯一の工場の超過は0（2 の 67）：露の盤面（SbBargainTests と同じ置き方を試験の中で写す）・容認・運動体の結束 1。財の違う工場 2 つを起こし、片方に率 ρ＝0.6・r＝0.5。
+    ①平均＝Σ(売上×(1＋ρ×r)−投入)÷Σ頭数（手で書いた数）。②その工場 1 つだけを起こした盤面で、Prepare→Transfer（va＝売上×(1＋ρ×r)−投入）の超過が 0・移しが 0・β＞0（対照）。
+  - G2 混ざった工場の上乗せは民間の取り分を1度だけ掛け国の分は国庫へ戻る（2 の 68）：仏の盤面（SubsidyMarkupTests の Board と同じ置き方を写す）・労働を買う工場の BuiltScale＝0.4×Scale（sf≈0.4）・r＝0.3・率 ρ＝0.6 と 0 の双子。
+    ①補助の欄の差＝ρ×r×R0（R0＝率 0 の双子の売上・相対 1e-12）。②売上の差＝ρ×r×R0。③国営の欄の差＝−sf×（売上の差−費用の差）（相対 1e-9）＝国は地代の側の上乗せの sf だけを受ける。④保存：補助の差−国へ戻った差＝賃金の差＋民間の地代の差（式の恒等ではなく、③の両辺を別々の欄で読む）。対照：sf が 0.3〜0.5 の間・付加価値が両方で正・ρ×r×R0＞0。
+  - G3 払える率0.3で補助の欄は先月のrで割って満額で請求される（既存 T5 の型を sf＝0.4 の盤面へ）：これは新規には足さず、既存の SubsidyMarkupTests.T5 を緑のまま（r＝0.3 の払いの和が払える額を超えない）を門にする。
+- PriceOfBread.Tests.Ui/SubsidyVerbTests.cs
+  - G4 動詞の入は値段とmcから率を書く（5-17）：PlayHarnessRpTests の Board と同じ盤面を試験の中で置く・工場のある（州・財）を選ぶ・値段＝0.5×mc で `!subsidy 州 財 入` → 率 0.5（1−0.5・手の数）・値段＝2×mc → 率 0・`切` → 0・`0.5` → ⚠（率の数は拒む）。
+  - G5 画面の釦の口は全ての州で同じ口を通る（5-17）：GameViewModel.SetSubsidyAllRegions(w, 財, true) で、値段＝0.5×mc の州は 0.5・値段＝2×mc の州は 0。ProdDetail の SubsidyOn＝true が口へ true を渡す（double でなく bool）。
+書き換える試験（㉜ の改め＝旧の規則〈動詞は率を受け取る〉を固定する番人）：
+  - PriceOfBread.Tests.Ui/PlayHarnessRpTests.cs T4（:106〜:125）と T4b（:127〜:145）：`!subsidy … 0.5` → `!subsidy … 入`、かつ盤面で値段＝0.5×mc に置いて率 0.5 の Assert をそのまま保つ（拒みの番人＝工場の無い所・有限でない語の拒みは残す。有限でない率の拒み〈NaN・Infinity〉は〈入切の語でない〉の拒みへ替わる＝Contains("有限") を Contains("読めない") へ）。
+書き換えない試験（grep の全て＝SubsidyOn・SetSubsidyRate・SetSubsidy(・!subsidy・UnionBargaining.・SubsidyRate）：
+  - SubsidyMarkupTests T1〜T6：盤面の工場は sf＝0（BuiltScale≦0 を選ぶ）・T4 は sf＝1 → 案 A でも同じ式＝緑の見込み（T2 の rhoE の式は (1−sf)＝1 で同じ値）。
+  - SbBargainTests：Prepare の試験（:142）は率 0 の盤面（NullAgent）＝同じ値。Transfer の試験は Prepare を通らない。
+  - StateFactoryTests :93〜:230：World の SetSubsidyRate／SetSubsidy を直に呼ぶ＝変わらない。
+  - FranceTests :99（全工場に率 1・基礎貨幣の保存）：案 A でも保存＝緑の見込み。
+  - UnitTypeTests :202・:494（型とセーブ）・DormantIdentityTests・GoodIdGuardTests :337（数字の財の番号の走査＝変数で呼ぶので当たらない）・TradeBiasUiRemovedTests :20（SubsidyOn の名が残る）・PlayHarnessTests :460（書式＝語の数 4 のまま）・ProductionDiagTests :461・:471（`_ => { }` は Action<bool> でも通る）。
+足す試験の数：+5（Tests 2・Tests.Ui 3）＝ --tests-delta は Tests +2・Tests.Ui +3（合流の数えの参考）。
+
+━━ 5. 突然変異の表（㉚・各々を使い捨ての木で回し、出力は measurements/m1923_20261215_mut_sm.txt） ━━
+| 変異 | 中身 | 赤になる門 |
+| M1 | Prepare の付加価値から上乗せを外す（上乗せを Prepare の後へ戻す） | G1 |
+| M2 | subEff に privFrac を戻す（今の形） | G2 |
+| M3 | 動詞が率 1.0 を書く（今の形の意味） | G4 |
+| M4 | 画面の口が SetSubsidyRate(…, 1.0) を書く | G5 |
+| M5 | 上乗せを地代の側だけに足す（案 B の形＝賃金に入らない） | G2（②の売上の差が 0） |
+旗 0 で門が落ちることの確かめ：旗は無い＝〈何もしない実装〉は今の木（53093ceba）そのもの＝M1・M2・M3・M4 は今の形を戻す変異＝今の木で G1・G2・G4・G5 が赤になることと同じ（紙の台本でなく試験で確かめる）。
+
+━━ 6. 作者の止める線（合流の M と S11 で読む・結果を見る前にこの回の形を写す） ━━
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上。
+- 空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）。
+- 推定の計算量 ＞248.5 秒（この線の使う量 0 秒）。機構のテストの赤（ソースを走査する番人を含む）。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+- 史実の線・NG・国力は記録。
+(iv) 基線の生で狙いの量が届く上界：(a) は基線で効く場面 0（§3）＝世界の門は置かない（門の型：単体）。効きが無くても門が赤になるか：門は単体の試験だけ＝世界の量では赤にならない（記録だけ）。〈基線と N1〉の組：N1（E:/PoB_work/keep_1711/n1）の種 2 で補助が組合の合法か容認の国×年に落ちた額 350,282（記録・1 組 1 点）＝軌道しだいで (a) は効きうる。
+
+━━ 7. 紙の台本の出力（基線 keep_1921/base_ins・種 1〜10） ━━
+呼び方：python -I -X utf8 scripts/instruments/c270sm/paper_sm.py <基線の生> [<腕の生>|-] [種の起点] [種の数]（合流が M と S11 にそのまま掛ける：S11 は種の起点 11）
+seed	side	subsidySum	subsidyInUnionLegalNY	legalShare	unionWageGainSum	monthsWithSubsidy	months	unionLegalNY
+1	base	35775	0	0.0000	461.919	2449	18027	48
+2	base	32605.2	0	0.0000	473.827	3320	18027	49
+3	base	10132.7	0	0.0000	1127.71	1335	18027	77
+4	base	11189.8	0	0.0000	1027.78	1570	18027	84
+5	base	18905.9	0	0.0000	1282.85	2708	18027	56
+6	base	46774	0	0.0000	676.759	3737	18027	80
+7	base	23096.2	0	0.0000	935.523	2705	18027	51
+8	base	5714.31	0	0.0000	865.825	1487	18027	64
+9	base	29044.2	0	0.0000	879.866	2705	18027	110
+10	base	19117	0	0.0000	843.344	1841	18027	159
+TOTAL	base	232354	0	0.0000	8575.41
+
+━━ 8. ソースを走査する番人の点検（㉘）と件数の予言（㉑） ━━
+- `new MoneyStock(` の件数（SimCore）：64 → 64（足さない）。
+- route_anchors.tsv（scripts/instruments/flow262/）：EconomyStep.cs・UnionBargaining.cs・PlayHarness.cs の鍵の行は 0 件＝触れない。
+- WriterRatchetTests の宣言の表：EarnedPerMonth・LandRent の書き手を足さない（:197 の SettleMonth の行も変わらない）・CostLedger の行を足さない＝件数の変わり 0。取り直しは後半の担当が〈参考〉で。
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：PlayHarness に工業化度の列を足さない＝0 件。
+- GoodIdGuardTests の〈財を引数に取る呼び出し〉：新しい呼びは財を変数で渡す＝当たり 0 件。
+- 名簿（抽象値の一掃）：持ち範囲に開いた値 0 件（計画の担当の grep）。56 SmoothedMargin・147・224・225 に触れない。
+(㉜) 旗 1 の木で旧の規則を固定する番人の grep：§4 の〈書き換える試験〉の 2 本だけ（動詞が率を受け取る）。他は §4 の〈書き換えない試験〉。
+
+━━ 9. 合流の腕 Z に渡す宣言 ━━
+なし（この線は挙動の線で、旗 0 の器を足さない＝腕 Z の対象外。--grown-ok・--added-tables・--cost-allow は無し。--tests-delta は Tests +2・Tests.Ui +3 の参考）。
+
+━━ 10. 決まり ━━
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- 新しい計器は足さない：組合の交渉の州の平均と工場ごとの移しは既存の計器 sbu（SbRegionMonth・SbFactory）が書く＝旧と新の差はその表で読める。(1921) の教訓①〈旧と新を両方数える恒等の計器〉は、門の型が単体で基線の効く場面が 0（§3）なので置かない〈AI の推奨〉。
+- 入れない物：0 の 116 ②・:1066 の閾値の比例化・値段への効き・線 2・3・5-1・5-3・World.cs・画面の見え方。
+- 後半（腕の前の反証役の後）：フルスイート（SKIPINS=1・Tests.Ui を含む）を 1 回・WriterRatchetTests を〈参考〉で取り直す。
