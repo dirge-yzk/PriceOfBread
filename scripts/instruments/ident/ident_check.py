@@ -166,10 +166,10 @@ def cmp_cost(title, new, base, allow):
 
 
 # ---------- 1b (1937) 計器つき 5 種（種 6〜10）の成績表と .cost：10 種の基準とは行ごとに比べられない＝(1241) の型と種ごとの行だけ読む ----------
-def row_label(l):   # 行の見出し：先頭の空白を除き数字を # に伏せ、最初の ':' '：' タブまで（60 字以内に無ければ先頭 30 字）
+def row_label(l):   # 行の見出し：先頭の空白を除き数字を # に伏せ、最初の ':' '：' タブまで（60 字以内に無ければ先頭の語）
     t = re.sub(r'\s+', ' ', re.sub(r'[0-9]+', '#', l.decode('utf-8', 'replace').strip()))   # 桁揃えの空白の数は伏せる
     m = re.search(r'[:：\t]', t)
-    return (t[:m.start()] if m and m.start() <= 60 else t[:30]).strip()
+    return (t[:m.start()] if m and m.start() <= 60 else t.split(' ')[0]).strip()   # 区切りの無い行（表の行）は先頭の語だけ＝国名など
 
 
 def cmp_report_sub(title, new, plain, base):
