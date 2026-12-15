@@ -41,7 +41,7 @@ public static class EconomyStep
         public int[] SortSlot = [];    // ★(spt2) 財の Id→今の顔ぶれの位置＋1（NearSort.TryReorder の作業配列・全て 0 のまま返る）
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
         // PopNorm〔履歴 EconomyStep.cs#7〕
-        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot;   // (1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
+        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp;   // (1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
         public double[] StapleSelf = [];          public double[] F2N = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = [], F2Tau = [], F2Rho = [], F2D = []; public double F2DSum; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：(1935) 主食の必要 N・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W／(1909) POP ごとの届かない見込みの分を記せる割合 F2Tau・2 回目の順の財ごとの在庫から届く見込みの割合 F2Rho・POP ごとの今の財の記した需要のうち届く見込みの分 F2D とその和 F2DSum）＝セーブに載らない・月ごとに頭で書き直す
     }
     // 〔履歴 EconomyStep.cs#10〕（主食の交差弾力の冪は計器の列と共に消した・節は残す）
@@ -1578,8 +1578,8 @@ public static class EconomyStep
                     // ⚠無いと「パン代が浮いて布を買う」＝飢饉の月に満足度が上がる符号反転（隔離プローブで 0.20→1.00）。〔履歴 EconomyStep.cs#262〕
                     if (food && p2 && coi == f2S + f2N - 1)   // (1714) 旗 1 の主食は 2 回目の最後の財でだけ（届かない分は次の財へ持ち越す）・(1723) 最後の財で 1 度だけ
                     {
-                        double unfilled = p2 ? scratch.F2R[fdI] - qty : p.GoodDemand - qty;   // (1723) POP の届かなかった残りの必要（F2R はこの財の届いた量を :1807 で引く前）＝籠 2 財以上でも残りを最後の財（籠の最も高い財）の買い値で留める（旗 0 の (1714) と同じ式）
-                        if (unfilled > 0) { double hold = unfilled * m.Price * (1 + stateMonop + distM + monRent) - unfilled * insureBase * insure; if (p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold; }   // (1723) 留めは残りの予算で買える分まで（予算の縛り＝StapleWant2 の afford と同じ形）
+                        double unfilled = p2 ? scratch.F2R[fdI] - qty : p.GoodDemand - qty;   // (1723) POP の届かなかった残りの必要（F2R はこの財の届いた量を :1807 で引く前）＝籠 2 財以上でも残りを最後の財で 1 度だけ留める・(1935) 留めの単価は頭の F2HoldBp（籠の主食の格の財の最も高い買い値＝肉 3 財の値で留めない）
+                        if (unfilled > 0) { double hold = unfilled * scratch.F2HoldBp; if (p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold; }   // (1723) 留めは残りの予算で買える分まで（予算の縛り＝StapleWant2 の afford と同じ形）
                     }
                     revenue[gi] += qty * m.Price;             // 消費者の支払い（税・マージン抜き）を売上へ（実支払いベース＝保存の要）
                     region.StateSpent[(int)TreasuryCat.Welfare] += subsidy;             // 国家の医療費負担（国庫→生産者＝保存。pop が払わない分を国庫が補填）
@@ -1646,7 +1646,7 @@ public static class EconomyStep
             costL[CostLedger.ConsumeSkipZeroPop] += skippedZero; costL[CostLedger.ConsumeZeroPopIndep] += zeroNow * consumedGoods;
         }
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
-        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, scratch.F2Sold2, scratch.F2CoreDem1, scratch.F2HhRec > scratch.F2MTot + 1e-9); }   // (1935) 二重計上の数え（家計の記した食の需要の和＞市場の必要＋買い占めの分）   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
+        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, scratch.F2Sold2, scratch.F2CoreDem1, scratch.F2HhRec > scratch.F2MTot * (1 + 1e-12) + 1e-9); }   // (1935) 二重計上の数え（家計の記した食の需要の和＞市場の必要＋買い占めの分）   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
@@ -2511,7 +2511,7 @@ public static class EconomyStep
         stapleCount = 0;
         while (stapleCount < ngoods && consumeOrder[stapleCount].Nutrition > 0) stapleCount++;
         int n = 0;
-        double pMin = double.PositiveInfinity;
+        double pMin = double.PositiveInfinity, holdSt = 0, holdAll = 0;
         foreach (var g in region.Goods)
         {
             if (!(g.Nutrition > 0) || g.Id >= ng) continue;
@@ -2522,11 +2522,14 @@ public static class EconomyStep
             var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
             double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
             sc.F2Bp[id] = bp;
+            if (bp > holdAll) holdAll = bp;
+            if (g.Tier == GoodTier.Staple && bp > holdSt) holdSt = bp;   // 飢饉の守りの留めの単価＝籠の主食の格の財の最も高い買い値（籠が 8 財になっても肉の値で留めない＝(1714) の〈主食の籠の最も高い財〉のまま）
             if (bp < pMin) pMin = bp;   // 割合は p_min の選び方に依らない（全ての w に同じ因子）・最も安い財の重みが e×1＞0＝Σw は 0 にならない
             int k = n++;
             while (k > 0 && (sc.F2Bp[sc.F2Order[k - 1].Id] > bp || (sc.F2Bp[sc.F2Order[k - 1].Id] == bp && sc.F2Order[k - 1].Id > id))) { sc.F2Order[k] = sc.F2Order[k - 1]; k--; }
             sc.F2Order[k] = g;
         }
+        sc.F2HoldBp = holdSt > 0 ? holdSt : holdAll;
         if (sc.F2Q1.Length < np * n) sc.F2Q1 = new double[np * n];
         Span<double> pan = stackalloc double[n];   // 主食の格の財の買い占めの倍（州×財で 1 つ・PanicBuyWeight〔履歴 EconomyStep.cs#224〕）＝肉 3 財は 1
         for (int j = 0; j < n; j++)
