@@ -75,3 +75,11 @@
   --grown-ok f2_s・--added-tables なし・--cost-allow なし・--tests-delta 2
 §8 重なり（㉞）：c268tq（RetiredNameRosterTests・CollapseLoserFullWearyTests・PriceRoundTripTests・機能の台帳 S25-45）・c268bd（p04・p08・Catalog・Simulation・BilateralMarket・Transport・
   計器 RulePower・Transport・Recipeout・App の 2 行・flag_life.tsv）＝この線の EconomyStep.cs・InstrumentsF2.cs・StapleBudgetBindTests・StapleSpreadTests と重ならない。機能の台帳はこの線では触らない。
+
+追記 1（前半の担当・実装と突然変異の後・腕〔合流の M・S11〕の前・フルスイートの前）
+  実装は §2 のとおり（形の変え直し 0 回）：計器のコミット b398d843f・係数の直しと門 N8・N9 のコミット 8982632d7・突然変異の台本 ed0b24088。
+  単体の当て：StapleBudgetBindTests・StapleSpreadTests・StapleTwoSidedTests・StapleTwoTierTests の 49 本が緑（D:/PoB_work/c268sw_work/t3.log・8982632d7 と同じ木）。
+  突然変異（§5）：measurements/m1913_20261215_mut_sw.txt＝M0〜M10 の全てが赤（緑のまま 0）・予言との違いは M8 の赤に T2・T6（StapleSpreadTests）が加わったことだけ。
+  紙の台本の出力（今の形の腕＝keep_1912_rej/M に掛けた物）を measurements/m1913_20261215_paper_sw_oldarm.txt に置いた（(i) 2・(ii) 517＝外れ）。
+  B6 の Assert の足しは計器の列の門（M9・M10 で赤）。他の試験の Assert と閾値は変えていない。旗は無い＝既定を 1 にするコミットは無い（直しは既定で効く）。
+  腕 Z の宣言は §7 のまま：--grown-ok f2_s・--added-tables なし・--cost-allow なし・--tests-delta 2
