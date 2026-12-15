@@ -312,7 +312,7 @@ public class WarExitFromCapacityTests
         sim.StepQuarter();   // (1658) c197rc 器を立てる（開幕の直後は歳入が無い＝器 0＝旗 ConscriptTargetByEnvelope 1 で徴兵の深さが見えない盤面）
         var w = sim.Nations[0].World; var c = sim.Coef;
         w.ConscriptionLaw = ConscriptionLaw.Universal;
-        c.MilitaryEnvelopeShare = new Share(c.MilitaryEnvelopeShare.Value * 1e4); c.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない（事前登録 m1658 [19]）
+        c.MilitaryEnvelopeShare = new Share(c.MilitaryEnvelopeShare.Value * 1e4);   // (1658) 器の割合を 1e4 倍＝1 人の費用を 1e-4 倍にした時と同じ席の数（装備の単価は触らない）＝器が割合の項を押さえない（事前登録 m1658 [19]・(1933)）
         Military.EstablishmentOf(w, c, out double nat, null, out double econ);
         Assert.True(econ > c.ConscriptionFraction.Value * nat * 1.01, $"前提が崩れた：器 {econ:G6} が割合の項を押さえる＝深さが見えない盤面");   // (1676) 法の倍率を消した
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size = 1.0;
