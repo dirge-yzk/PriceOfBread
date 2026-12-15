@@ -458,61 +458,64 @@ public class StapleSpreadTests
         Assert.True(lv >= 1 && n >= 1, $"対照：U＞0 の段 {lv}・不足が残る縛られる組の POP {n}");
     }
 
-    /// <summary>(1909) c267sw 新 6（門・月の道の配り・事前登録 measurements/m1909_20261215_prereg_sw.txt の追記 3）：B1 の盤面（値は PxB＝λ＝1＝1 回目に野菜とジャガイモとトウモロコシを買わない・
-    /// 縛られない組＝判定する POP 1e12・縛られる組＝判定しない POP 1 人あたり b）で、2 回目の初めの残りの在庫を野菜 0.2・ジャガイモ 0.4・トウモロコシ 0.3（×rcb）に置いた 1 か月。
-    /// 2 回目の届く見込みの分を払える縛られる層（τ＞0）の階級は、野菜とジャガイモとトウモロコシの 2 回目の買えた量の和（市場の PopBought から、同じ段で 2 回目の初めの在庫を 0 に置いた月〔1 回目は同じ〕の PopBought を引く） ≧ Σ_k ρ'_k×Σ_{i∈階級} F2Q_i×F2W_k ×(1−1e-9)
-    /// （ρ'_k＝min(1, 2 回目の初めの在庫÷Σ_i F2Q_i×F2W_k)＝試験の中の式・在庫は計器の Rest2Good）。記帳だけを縛り配りを w×配り率のまま残す形（突然変異 M6＝呼び手が StapleTake2 を呼ばない）は、
-    /// 縛られない層の届かない分が配りの分母に残り縛られる層を 2 度削る＝赤。対照：3 財の 2 回目の買えた量の階級の和＝計器の 2 回目に売れた量（相対 1e-6）・調べた階級 1 以上・0＜ρ'＜1 の財 1 以上。</summary>
+    /// <summary>(1909) c267sw 新 6（門・月の道の配り・事前登録 measurements/m1909_20261215_prereg_sw.txt の追記 3・追記 5）：B5 の盤面（値はパンと米〔在庫 0〕0.45・野菜 0.9・ジャガイモ 1.0・トウモロコシ 1.1・
+    /// 縛られる組＝判定する POP 1 人あたり b・縛られない組＝判定しない POP 1e12）で、2 回目の初めの残りの在庫を 3 財とも較正の月の 2 回目の野菜 rcb の 0.3 倍に置いた 1 か月。
+    /// 縛られる組の階級は、野菜とジャガイモとトウモロコシの 2 回目の買えた量の和（市場の PopBought から、同じ段で 2 回目の初めの在庫を 0 に置いた月〔1 回目は同じ〕の PopBought を引く）
+    /// ≧ Σ_k ρ'_k×Σ_{i∈階級} F2Q_i×F2W_k ×(1−1e-9)（ρ'_k＝min(1, 2 回目の初めの在庫÷Σ_i F2Q_i×F2W_k)＝試験の中の式・在庫は計器の Rest2Good）。
+    /// 記帳だけを縛り配りを w×配り率のまま残す形（突然変異 M6＝呼び手が StapleTake2 を呼ばない）は、縛られない層の届かない分が配りの分母に残り縛られる層を 2 度削る＝赤。
+    /// 対照：3 財の 2 回目の買えた量の階級の和＝計器の 2 回目に売れた量（相対 1e-6）・調べた階級 1 以上・τ＜1 の POP を含む階級 1 以上（記帳を縛られる層）・0＜ρ'＜1 の財 1 以上。</summary>
     [Fact]
     public void B6_縛られない層が混ざり在庫が足りない州で縛られる層は届く見込みの分を受け取る_配りを記帳のまま比で割る形は縛られる層を2度削る()
     {
-        double[] f = [0, 0, 0.2, 0.4, 0.3];
+        double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
+        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
+        double[] big = [0, 0, 1e9, 1e9, 1e9];
         var scF = typeof(EconomyStep).GetField("_scratch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        int classes = 0, partGoods = 0;
-        foreach (double b in new[] { 0.4, 0.6, 0.8, 1.0 })
+        double[] Arr(object sc, string n) => (double[])((double[])sc.GetType().GetField(n)!.GetValue(sc)!).Clone();
+        double[][] Bought(Region r) => Staples.Select(id => r.Markets[id].PopBought is { } pb ? (double[])pb.Clone() : []).ToArray();
+        int classes = 0, partGoods = 0, tight = 0;
+        foreach (double b in new[] { 0.45, 0.55, 0.65, 0.75 })
         {
-            double[]? q = null, wv = null, tau = null; int[]? pos = null; Region? reg = null; double[][]? bought = null, bought0 = null;
-            Bind([0, 0, 0, 0, 0], b, inspect: r => bought0 = Staples.Select(id => r.Markets[id].PopBought is { } pb ? (double[])pb.Clone() : []).ToArray());   // 2 回目の初めの在庫 0＝1 回目だけの買えた量
-            var t = Bind(f, b, inspect: r =>
-            {
-                var sc = scF.GetValue(null)!; var st = sc.GetType();
-                q = (double[])((double[])st.GetField("F2Q")!.GetValue(sc)!).Clone();
-                wv = (double[])((double[])st.GetField("F2W")!.GetValue(sc)!).Clone();
-                tau = (double[])((double[])st.GetField("F2Tau")!.GetValue(sc)!).Clone();
-                var order = (Good[])st.GetField("F2Order")!.GetValue(sc)!;
-                pos = Staples.Select(id => Array.FindIndex(order, g => g is not null && g.Id == id)).ToArray();
-                bought = Staples.Select(id => r.Markets[id].PopBought is { } pb ? (double[])pb.Clone() : []).ToArray();
-                reg = r;
-            });
-            var rr = reg!; int np = rr.Pops.Count;
+            var (wa, ra) = Month(big, b, noDebt, ins: true, px: px);
+            var aa = Instruments.F2Of(wa)!;
+            double rcb = aa.Got2Good[2];
+            Assert.True(rcb > 0, $"段 {b}：較正の月が立たない（rcb {rcb}）");
+            double[] St(double f) { var st = new double[5]; for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f * rcb) / (1 - Wear(ra, g)); } return st; }
+            var (_, r0) = Month(St(0), b, noDebt, ins: true, px: px);
+            var bought0 = Bought(r0);
+            var (w, rr) = Month(St(0.3), b, noDebt, ins: true, px: px);
+            var sc = scF.GetValue(null)!;
+            double[] q = Arr(sc, "F2Q"), wv = Arr(sc, "F2W"), tau = Arr(sc, "F2Tau");
+            var order = (Good[])sc.GetType().GetField("F2Order")!.GetValue(sc)!;
+            var bought = Bought(rr);
+            var a = Instruments.F2Of(w)!;
+            int np = rr.Pops.Count;
+            double B2(int k, int c) => (c < bought[k].Length ? bought[k][c] : 0) - (c < bought0[k].Length ? bought0[k][c] : 0);
             double boughtAll = 0, got2All = 0;
-            double B2(int k, int c) => (c < bought![k].Length ? bought[k][c] : 0) - (c < bought0![k].Length ? bought0[k][c] : 0);
-            for (int k = 2; k < 5; k++) { for (int c = 0; c < bought![k].Length; c++) boughtAll += B2(k, c); got2All += t.Got2[k]; }
+            for (int k = 2; k < 5; k++) { for (int c = 0; c < bought[k].Length; c++) boughtAll += B2(k, c); got2All += a.Got2Good[k]; }
             Rel(got2All, boughtAll, 1e-6, $"段 {b:G4}：対照 3 財の 2 回目の買えた量の階級の和＝2 回目に売れた量");
-            var rho = new double[5];
+            var rho = new double[5]; var pos = new int[5];
             for (int k = 2; k < 5; k++)
             {
-                int p = pos![k]; Assert.True(p >= 0, $"段 {b:G4}：財 {k} が 2 回目の順に無い");
-                double cs = 0; for (int i = 0; i < np; i++) cs += q![i] * wv![p];
-                rho[k] = cs > 0 ? Math.Min(1.0, t.Rest2[k] / cs) : 1;
+                int id = Staples[k]; pos[k] = Array.FindIndex(order, g => g is not null && g.Id == id);
+                Assert.True(pos[k] >= 0, $"段 {b:G4}：財 {k} が 2 回目の順に無い");
+                double cs = 0; for (int i = 0; i < np; i++) cs += q[i] * wv[pos[k]];
+                rho[k] = cs > 0 ? Math.Min(1.0, a.Rest2Good[k] / cs) : 1;
                 if (rho[k] > 0 && rho[k] < 1) partGoods++;
             }
             foreach (var cls in Enumerable.Range(0, np).GroupBy(i => rr.Pops[i].ClassId))
             {
                 var ids = cls.ToArray();
-                if (ids.Any(i => Judged(rr, i) || !(rr.Pops[i].Size > 1e-6) || !(tau![i] > 0) || i == rr.InvestorPopIndex)) continue;
+                if (ids.Any(i => !Judged(rr, i))) continue;
                 double floor = 0, got = 0;
-                for (int k = 2; k < 5; k++)
-                {
-                    foreach (int i in ids) floor += rho[k] * q![i] * wv![pos![k]];
-                    got += B2(k, cls.Key);
-                }
+                for (int k = 2; k < 5; k++) { foreach (int i in ids) floor += rho[k] * q[i] * wv[pos[k]]; got += B2(k, cls.Key); }
                 if (!(floor > 1e-9)) continue;
-                classes++;
-                _out.WriteLine($"段 {b:G4}：階級 {cls.Key} 買えた {got:G8}・届く見込みの分 {floor:G8}・比 {got / floor:G6}");
+                classes++; if (ids.Any(i => tau[i] < 1)) tight++;
+                _out.WriteLine($"段 {b:G4}：階級 {cls.Key} 買えた {got:G8}・届く見込みの分 {floor:G8}・比 {got / floor:G6}・τ の最小 {ids.Min(i => tau[i]):G4}");
                 Assert.True(got >= floor * (1 - 1e-9), $"段 {b:G4}：階級 {cls.Key} の買えた量 {got:R}＜届く見込みの分 {floor:R}");
             }
         }
-        Assert.True(classes >= 1 && partGoods >= 1, $"対照：調べた階級 {classes}・0＜ρ'＜1 の財 {partGoods}");
+        _out.WriteLine($"調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}");
+        Assert.True(classes >= 1 && tight >= 1 && partGoods >= 1, $"対照：調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}");
     }
 }
