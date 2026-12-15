@@ -167,6 +167,32 @@ public class TransitTests
         Assert.True(bern.LastLandPartnerFlow > 0, "対照：陸の取引先へ流れなかった（陸路の直行が立っていない）");
     }
 
+    /// <summary>(1929) c271tq 0 の 115 ②：座標のある内陸州（ベルン）が自前の港も借りる港も持たない（seaOk が偽）盤面でも、座標のある州として陸の取引先（ジェノヴァ）へ流れる＝港が無いことで陸の取引から外れない（BilateralMarket の linked は座標があれば真に戻す）。突然変異 Md：その代入を消すと赤。</summary>
+    [Fact]
+    public void 港を持たず借りもしない内陸州も座標があれば陸の取引先へ流れる()
+    {
+        var sim = new MultiNationSim(World3(), seed: 11) { DiplomacyFrozen = true };
+        sim.Coef.ClearingIdleSearchQuarters = 1;
+        var swiss = sim.Nations[0].World; var genoa = sim.Nations[1].World; var tuscany = sim.Nations[2].World;
+        var bern = swiss.Regions[0]; var genoaPort = genoa.Regions[0];
+        Assert.False(bern.IsPort);
+        bern.NearestPortName = ""; bern.TransitPortName = ""; bern.TransitPort2Name = "";   // 自前の港も借りる港も無い＝seaOk が偽
+        swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0;
+        foreach (var rgT in swiss.Regions) rgT.RailTrack = 1e6; swiss.ShipCapacity = 1e6;
+        var gd = swiss.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
+                                  && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
+        double wp = sim.Market.Price[gd.Id];
+        var bm = bern.Markets[gd.Id]; bm.Price = 0.001 * wp; bm.Stock = 20000; bm.TargetStock = 10000;
+        var gm = genoaPort.Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000;
+        bm.LastProduced = 20000; bm.LastDemand = 0; bm.LastExport = 0;
+        gm.LastDemand = 20000; gm.LastProduced = 0; gm.LastImport = 0; gm.Stock = 0;
+        foreach (var rgT in genoa.Regions) rgT.RailTrack = 1e6; genoa.ShipCapacity = 1e6;
+        sim.Market.Step(sim.Nations, sim.Coef);
+        Assert.Equal("", bern.LastTransitPortName);
+        Assert.Equal(0.0, bern.LastPortThroughput);
+        Assert.True(bern.LastLandPartnerFlow > 0, "対照：港の無い座標つきの内陸州が陸の取引先へ流れなかった");
+    }
+
     [Fact]
     public void 交戦中は第2候補へ迂回し両方交戦なら旧フォールバックへ退避する()
     {

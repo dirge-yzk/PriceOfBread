@@ -1067,7 +1067,7 @@ public sealed class UtilityAgent : INationAgent
                         //   発展の補助の枝と旗 AiDevelopmentalSubsidy は枝ごと消した（既定 0 で効き 0）。
                         bool want = atWar && fiscalStress < 0.5, was = pr.Subsidized;
                         if (want || was) w.SetSubsidy(ri, pr.GoodId, want);
-                        if (Instruments.On && pr.Subsidized != was) Instruments.SubsidyWrite(w, rg, pr, pr.Subsidized);
+                        // (1929) c271tq 計器 SubsidyWrite の呼びは消した（常に 0 の列ごと・行数を保つ）
                     }
                 }
             }
