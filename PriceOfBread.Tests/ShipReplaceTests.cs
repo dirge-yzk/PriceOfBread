@@ -118,7 +118,6 @@ public class ShipReplaceTests
     public void D_開幕の解きの保ちの買いは次の月の買いと同じ()
     {
         var n1 = Nation(); var w1 = n1.World; var c1 = w1.Coef;
-        Assert.True(c1.OpeningTransportSolved > 0 && c1.OpeningTransportAtWarmupEnd > 0, "前提：開幕の解きの旗が 1");
         n1.SolveOpeningTransport();
         double t = TargetOf(w1);
         Assert.True(Near(w1.ShipCapacity, t, 1e-12), $"開幕の解きの容量 {w1.ShipCapacity}・試験の目標 {t}");

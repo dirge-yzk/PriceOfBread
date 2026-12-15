@@ -13,23 +13,21 @@ namespace PriceOfBread.Tests;
 /// </summary>
 public class OpeningSolveTests
 {
-    private static MultiNationSim Warm(double flag, IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null)
+    private static MultiNationSim Warm(IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null)
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
-        foreach (var n in sim.Nations) n.World.Coef.OpeningStockCreditSolved = flag;   // 国の係数は国ごと（ToScenario）＝試験の中で国ごとに置く・構築（首都の軍需の置き）は既定の旗のまま＝旗 0 の盤面は〈解きだけ旗 0〉
         sim.WarmupEconomy(1);
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> On = new(() => Warm(1));
-    private static readonly Lazy<MultiNationSim> Off = new(() => Warm(0));
+    private static readonly Lazy<MultiNationSim> On = new(() => Warm());
 
     /// <summary>試験が自分で書く在庫の目標（MarketFlow の式の写しではなく、係数と需要から直に）。</summary>
     private static double StockTarget(Coefficients c, Market m) => c.TargetStockBuffer * m.LastDemand;
 
     /// <summary>(1725) c215te ㉜ の改めで足した：旗 OpeningTransportAtWarmupEnd 1 では助走の最後の四半期の後（助走 1 四半期では os の直後）に、投資家の居る州の帆船
     /// （汽船の門が閉じた開幕に選ばれる船の財）の市場の在庫を海運の保ちの買いで置き直す＝その市場か（海運の解きの市場か）。</summary>
-    private static bool TeMarket(World w, Region r, int g) => w.Coef.OpeningTransportSolved > 0 && w.Coef.OpeningTransportAtWarmupEnd > 0 && r.InvestorPopIndex >= 0 && g == Catalog.SailingShipId;
+    private static bool TeMarket(World w, Region r, int g) => r.InvestorPopIndex >= 0 && g == Catalog.SailingShipId;
 
     /// <summary>(1725) 解いた後の在庫の期待：海運の解きの市場は保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）・他の市場は os の目標。</summary>
     private static double StockWant(World w, Region r, int g) => TeMarket(w, r, g) ? w.Coef.TargetStockBuffer * OpeningTransportTests.KeepWantOf(w) : StockTarget(w.Coef, r.Markets[g]);
@@ -84,20 +82,6 @@ public class OpeningSolveTests
     }
 
     [Fact]
-    public void T1_旗0では手の在庫のまま()
-    {
-        int differ = 0, markets = 0;
-        foreach (var n in Off.Value.Nations)
-            foreach (var r in n.World.Regions)
-                foreach (var m in r.Markets)
-                {
-                    markets++;
-                    if (Math.Abs(m.Stock - StockTarget(n.World.Coef, m)) > 1e-6 * Math.Max(1.0, m.Stock)) differ++;
-                }
-        Assert.True(differ > markets / 2, $"旗 0 で在庫が目標に揃っている市場が多すぎる（違う {differ}/{markets}）＝旗 0 でも解いている");
-    }
-
-    [Fact]
     public void T2_解いた貸しは信用の目標と同じで呼び直しても差が無い()
     {
         int checkedN = 0, repayBinds = 0, reserveBinds = 0;
@@ -117,33 +101,20 @@ public class OpeningSolveTests
     }
 
     [Fact]
-    public void T2_旗0では貸しは目標に揃っていない()
-    {
-        int differ = 0, n0 = 0;
-        foreach (var n in Off.Value.Nations)
-        {
-            var w = n.World;
-            if (!PlainCredit(w)) continue;
-            n0++;
-            if (Math.Abs(w.Bank!.Loans.Value - LoanTarget(w).target) > 1e-6 * Math.Max(1.0, w.Bank.Loans.Value)) differ++;
-        }
-        Assert.True(n0 >= 20 && differ > n0 / 2, $"旗 0 で貸しが目標に揃っている国が多すぎる（違う {differ}/{n0}）");
-    }
-
-    [Fact]
     public void T3_解きの前後で貨幣と財の収支が閉じ貸しの差は貯蓄に同額()
     {
         // 拘束が効くのは貨幣の保存と〈貸しの差＝貯蓄の差〉だけ。財の側は構築の 200 と同じ外からの置きで、GoodsBalance の緑は解きが前在庫を同じだけ書き直すことによる＝証拠ではない（(1712) 反証役の指摘）
-        var sim = Warm(0);
+        var sim = Warm();
         int moved = 0;
         foreach (var n in sim.Nations)
         {
             var w = n.World;
+            foreach (var r in w.Regions) foreach (var m in r.Markets) { double d = 0.5 * m.Stock; m.Stock -= d; m.PrevStock -= d; }   // 解く前の盤面を手で作る（在庫を半分へ・前在庫も同じだけ）
+            if (w.Bank is { } bk0) { List<Pop>? all0 = null; Credit.MoveLoans(w, bk0, -0.5 * bk0.Loans.Value, () => all0 ??= [.. w.Regions.SelectMany(r => r.Pops)]); }   // 貸しを半分へ（貯蓄へ同額）
             var mc = new MoneyConservation(w);
             new GoodsBalance().Check(w);
             double loans0 = w.Bank?.Loans.Value ?? 0;
             double sav0 = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) sav0 += p.Savings.Value;
-            w.Coef.OpeningStockCreditSolved = 1;
             n.SolveOpeningStockCredit();
             mc.Check(w);
             new GoodsBalance().Check(w);
@@ -162,7 +133,7 @@ public class OpeningSolveTests
         var all = WorldData.Nations();
         var two = new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") };   // 英は開幕で金準備の縛りの旗が立つ＝試験の式の外
         var made = new List<INationAgent>();
-        var sim = Warm(1, two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
+        var sim = Warm(two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
         Assert.Equal(2, sim.Nations.Count);
         Assert.Single(made.OfType<NullAgent>());      // プレイヤー（NullAgent）の国が 1 つ
         Assert.Single(made.OfType<UtilityAgent>());   // AI の国が 1 つ
@@ -186,22 +157,19 @@ public class OpeningSolveTests
         return c.MilitaryUpkeepScale * c.MaxSoldierFraction.Value * man * c.MilitaryRates[b];
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T5_首都の軍需の在庫は旗1で1か月の目標_旗0で60か月(double flag)
+    [Fact]
+    public void T5_首都の軍需の在庫は1か月の目標()
     {
         int above = 0, seen = 0;
         foreach (var cfg in WorldData.Nations())
         {
             var sc = cfg.ToScenario(29);
-            sc.Coef.OpeningStockCreditSolved = flag;   // 構築の時に読む旗＝国の係数に構築の前に置く
             var w = new Simulation(sc, new NullAgent()).World;
             if (w.Regions.Any(r => r.Tier == RegionTier.Colonial)) continue;   // 植民地の州は構築のあとで足される（備蓄の式が見た州は本国の州だけ）
             foreach (int g in new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId })
             {
                 double monthly = ArsenalMonthly(w, w.Coef, g);
-                double want = Math.Max(200.0, flag > 0 ? monthly : monthly * 60.0);
+                double want = Math.Max(200.0, monthly);
                 var m = w.Regions[0].Markets[g];
                 Assert.Equal(want, m.Stock, 6);
                 Assert.Equal(Math.Max(200.0, monthly), m.TargetStock, 6);

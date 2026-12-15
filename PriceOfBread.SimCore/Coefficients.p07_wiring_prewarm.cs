@@ -54,8 +54,6 @@ public sealed partial class Coefficients
     public double[] MilitaryRates = [1.0, 0.8, 0.4, 0.15, 0.2, 0.1, 0.02]; // 各軍需財の消費比率
     public double[] MilitaryWearRatesPerMonth = [0.02, 1.0, 0.02, 0.02, 0.02, 1.0, 0.02];   // 必要量＝汽船1003／小銃5013／火砲2005／軍艦501 に対し買えたのは 汽船0.0／小銃32.7／火砲13.9／軍艦6.4＝装備充足0〜1%
     public double MilitaryUpkeepScale = 0.18 / Military.WorkingMenStdShare;                 // 兵士1人あたりの平時軍需消費スケール（0.12→0.18＝戦争が減っても常備軍の調達で火薬/鉛/帆船の連鎖を維持＝死蔵防止）
-    public double InitialArsenalMonths = 60.0;   // 播種の対象財は Simulation.InitialArmsIndustryGoods
-    public double OpeningStockCreditSolved = 1;   // (1712) c210os 旗：1＝開幕の在庫（州×財の市場）と銀行の企業への貸しを、助走の最初の四半期の後に今の仕組みの式で解く（在庫＝MarketFlow.TargetStockOf・貸し＝Credit.TargetLoans・Simulation.SolveOpeningStockCredit）。首都の軍需は構築の時に 1 か月の目標と同じ量（InitialArsenalMonths を読まない）。0＝手で置いた値（200・60 か月・0）のまま
     public double WarArmsDemandPerContact = 42.0;             // 接触の割合 1 あたりの軍需の上乗せの倍率（Simulation の戦時の倍率が読む＝1＋これ×接触の割合）
     public int[] MilitaryQualityGoods = [Catalog.MachineGunId, Catalog.IroncladId];          // 機関銃・装甲艦
     public double[] MilitaryQualityRates = [0.5, 0.1];       // 各上位軍需の消費比率（基本より少量＝高価な少数精鋭）
@@ -100,8 +98,6 @@ public sealed partial class Coefficients
     // === 開始前の助走（作者裁定2026-08-10「助走をプレイヤーの世界と自己対戦バッチで統一し、延長する」）===
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）
 
-    public double OpeningTransportAtWarmupEnd = 1;   // (1725) c215te 旗：1＝(OpeningTransportSolved 1 の時) 開幕の海運の容量を助走の最初の四半期の後でなく助走の最後の四半期の後に不動点へ置き、投資家の居る州の選ばれた船の財の市場の在庫をその容量の保ちの買い（月の歩と同じ純関数）で置く（Simulation.SolveOpeningTransport）。0＝(1716) の時点のまま
-    public double OpeningTransportSolved = 1;   // (1716) c212ts 旗：1＝開幕の海運の容量 ShipCapacity を、助走の最初の四半期の後に今の買いの規則の不動点（Transport.ShipFixedPoint＝(1885) 目標・投資家の居る州が無ければ 0）に置く（Simulation.SolveOpeningStockCredit の中）。0＝置かない（0 から助走で育つ）
 
     public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
     public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う

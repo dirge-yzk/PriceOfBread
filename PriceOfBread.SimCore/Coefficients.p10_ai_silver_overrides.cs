@@ -14,7 +14,6 @@ public sealed partial class Coefficients
     public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
-    public double LaborRecipeHeadsShare = 1;   // (1758) c225pw 既定 1（波225）。0＝旧の規則（労働力の生産者は POP の全ての頭数で能力を持つ＝fraction 1.0）。正＝同じ POP の労働力の生産者（人力と並存レシピ）の頭数を 1÷max(1, 採算の乗数の和) で配る＝使う頭数は人数を超えない（事前登録 measurements/m1758_20261210_prereg_pw.txt 追記 1）
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
     public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）

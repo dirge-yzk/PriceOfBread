@@ -37,7 +37,7 @@ public class StapleLambdaFlowTests
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.StapleTwoTier = 1; w.Coef.MerchantMargin = 0;
+            w.Coef.MerchantMargin = 0;
             coef?.Invoke(w.Coef);
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
@@ -167,7 +167,7 @@ public class StapleLambdaFlowTests
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.StapleTwoTier = 1; w.Coef.MerchantMargin = 0;
+            w.Coef.MerchantMargin = 0;
             coef(w.Coef);
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;

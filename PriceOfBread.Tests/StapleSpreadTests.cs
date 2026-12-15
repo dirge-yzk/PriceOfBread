@@ -29,7 +29,6 @@ public class StapleSpreadTests
 
     static void Board(World w, Action<Coefficients>? coef)
     {
-        w.Coef.StapleTwoTier = 1;
         w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0;
         coef?.Invoke(w.Coef);
         var r = w.Region;
@@ -250,7 +249,6 @@ public class StapleSpreadTests
             {
                 var sim = new Simulation(cfg.ToScenario(41), agent());
                 var w = sim.World;
-                w.Coef.StapleTwoTier = 1;
                 foreach (int g in Staples) { w.Region.Markets[g].Stock = 0; w.Region.Markets[g].PrevStock = 0; }
                 var mc = new MoneyConservation(w);
                 var pc = new PopulationConservation(w);

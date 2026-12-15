@@ -95,7 +95,6 @@ public class MilitaryTests
         // ★(239) 首都の備蓄（InitialArsenalMonths＝人口の側の定員×60か月）を外す＝この試験が見るのはレシピの注入と投入の足り方で、軍需の開幕の在庫ではない
         //   （備蓄があると国家の調達が在庫を引き下げる間は価格が参照より下がったままでマスケットの産出が立たない＝英では60か月の備蓄が24四半期たっても残る〔rifprobe〕＝備蓄の試験は ArsenalOpeningTests）。
         var sc = NationConfig.Britain().ToScenario(29);
-        sc.Coef.InitialArsenalMonths = 0;
         var sim = new Simulation(sc, new NullAgent());
         var r = sim.World.Region;
         // (1602) 盤面の前提（㊴・軌道に依る前提）：開幕の小銃の市場の在庫（約 197）が 12 四半期のうちに尽きる事に依っていた（旗 1 では需要の軌道が違い q11 に 49 残る＝値段が費用の下のまま）。この試験が見るのはレシピの注入と投入の足り方で、開幕の在庫ではない＝在庫を 0 に置く

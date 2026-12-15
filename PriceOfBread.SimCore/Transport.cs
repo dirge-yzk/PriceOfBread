@@ -107,7 +107,7 @@ public static class Transport
         }
     }
 
-    /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（旗 OpeningTransportAtWarmupEnd 1＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
+    /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（(1906) で旗を焼き込み＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
     /// (1885) c261sr Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈沈んだ分 cap−cap'＋建てる速さ r×(T−cap)〉（ShipWantPerRegion・買い切れる時）→ cap＋r×(T−cap)。これが cap に等しい値＝目標 T（r と d の値に依らない）。
     /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝減耗だけ＝0。r＝0（投資家あり）か d＝0（投資家なし）は全ての値が不動点＝今の値を返す。</summary>
     internal static double ShipFixedPoint(World w, Coefficients c)
