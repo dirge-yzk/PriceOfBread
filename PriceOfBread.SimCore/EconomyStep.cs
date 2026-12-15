@@ -1946,6 +1946,7 @@ public static class EconomyStep
             double got = SettleStateProcure(region, infraWant, ration[Catalog.InfrastructureId], clearPrice[Catalog.InfrastructureId], 1.0, revenue, Catalog.InfrastructureId);
             bp3InfraPay = got * clearPrice[Catalog.InfrastructureId];   // 砂場の計器（読むだけ）
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
+            if (insOn) Instruments.Bp3Infra(world!, region, infraNeed, infraWant, got);   // 砂場の計器（読むだけ）
         }
 
         // 兵士の給与の決済：名簿の全ての兵の月×請求の単価（SoldierPayBudget＝兵数×民間の賃金×r）＝兵士の所得（国庫→兵士で保存）。〔履歴 EconomyStep.cs#319〕

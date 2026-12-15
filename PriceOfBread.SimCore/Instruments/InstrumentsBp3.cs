@@ -27,6 +27,12 @@ public static partial class Instruments
         public readonly Dictionary<Producer, double> Pf = new();
         public readonly Dictionary<Region, (double Sanitation, double Disease, double Boost)> Dis = new();
         public int MonthInQuarter;
+        // lx/1216-sewer：州の上下水道の必要・欲しい量・買えた量（最後の月）と国の月の和・建設の始まりと終わり
+        public readonly Dictionary<Region, (double Need, double Want, double Got)> Infra3 = new();
+        public double InfraNeedM, InfraWantM, InfraGotM;
+        public readonly HashSet<Producer> UnderCon = new();
+        public readonly Dictionary<Producer, (double OutPrev, double Mc, double OutAfter)> T1 = new();   // 供給①の時の前の産出・mc・①の後の産出（最後の月）
+        public bool UnderConInit;
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Bp3State> Bp3States = new();
     static Bp3State B3(World w) => Bp3States.GetValue(w, _ => new Bp3State());
@@ -115,6 +121,15 @@ public static partial class Instruments
         b.LfRegion[r.Name] = (cur.Item1, cur.Item2 + need, cur.Item3 + 1);
     }
 
+    /// <summary>EconomyStep の上下水道の決済の後：州の必要・欲しい量・買えた量。</summary>
+    internal static void Bp3Infra(World w, Region r, double need, double want, double got)
+    {
+        if (!Bp3MOn && !Bp3WOn) return;
+        var b = B3(w);
+        b.Infra3[r] = (need, want, got);
+        b.InfraNeedM += need; b.InfraWantM += want; b.InfraGotM += got;
+    }
+
     internal static void Bp3Order(World w, Producer s, double order, double fill, double ownerRem, double ownerSav)
     {
         if (!Bp3WOn) return;
@@ -123,7 +138,8 @@ public static partial class Instruments
     internal static void Bp3Pf(World w, Producer s, double profitFactor)
     {
         if (!Bp3WOn || s.GoodId >= Catalog.Goods.Length || Catalog.Goods[s.GoodId].Tier != GoodTier.Service) return;
-        B3(w).Pf[s] = profitFactor;
+        var b = B3(w); b.Pf[s] = profitFactor;
+        if (s.GoodId == Catalog.InfrastructureId) b.T1[s] = (s.T1OutPrev, s.T1Mc, s.Output);
     }
     internal static void Bp3Disease(World w, Region r, double sanitation, double disease, double boost)
     {
@@ -160,6 +176,19 @@ public static partial class Instruments
             if (cr < 0.02) { cem2++; if (home) cem2H++; }
             if (cr < 0.1) { cem10++; if (home) cem10H++; }
         }
+        int built = 0, started = 0, sitesNow = 0; double bldProd = 0, bldDem = 0;   // 建設：この月に終わった現場・始まった現場・今の現場・建造物の産出と需要
+        foreach (var r in w.Regions)
+        {
+            if (Catalog.BuildingId < r.Markets.Length) { bldProd += r.Markets[Catalog.BuildingId].LastProduced; bldDem += r.Markets[Catalog.BuildingId].LastDemand; }
+            foreach (var s in r.Producers)
+            {
+                bool on = s.ConstructionLeft > 0;
+                if (on) sitesNow++;
+                if (on && b.UnderCon.Add(s)) { if (b.UnderConInit) started++; }
+                else if (!on && b.UnderCon.Remove(s)) built++;
+            }
+        }
+        b.UnderConInit = true;
         double stateOut = 0; for (int k = (int)TreasuryCat.Army; k < (int)TreasuryCat.Count; k++) stateOut += Math.Max(0, b.Cat[k]);
         b.MRows.Add(string.Join('\t',
             NameOf(w), F(w.Year), F(b.MonthInQuarter), w.WarmupFrozen ? "1" : "0",
@@ -171,7 +200,9 @@ public static partial class Instruments
             F(w.LastExportValue), F(w.LastImportValue), F(w.LastImmigration), F(w.LastEmigration), F(w.ForeignCapitalIn.Value), F(w.CapitalAbroad.Value),
             F(b.Edu), F(b.AdminPure), F(b.Infra), F(b.Welfare), F(b.Soldier), F(b.Army - b.Soldier), F(b.FactoryBuild), F(b.Subsidy), F(b.Monopoly), F(b.StateFactory), F(stateOut),
             F(b.EduRegions), F(b.EduBound), F(b.EduNeedCef), F(b.EduWant),
-            F(cemN), F(cemF), F(cem2), F(cem10), F(cemNH), F(cemFH), F(cem2H), F(cem10H)));
+            F(cemN), F(cemF), F(cem2), F(cem10), F(cemNH), F(cemFH), F(cem2H), F(cem10H),
+            F(b.InfraNeedM), F(b.InfraWantM), F(b.InfraGotM), F(built), F(started), F(sitesNow), F(bldProd), F(bldDem)));
+        b.InfraNeedM = b.InfraWantM = b.InfraGotM = 0;
         foreach (var (c, v) in b.LfClass) if (v != 0) b.LfRows.Add(string.Join('\t', NameOf(w), F(w.Year), F(b.MonthInQuarter), "class", F(c), "-", F(v), "-"));
         foreach (var (rn, t) in b.LfRegion) if (t.Need != 0) b.LfRows.Add(string.Join('\t', NameOf(w), F(w.Year), F(b.MonthInQuarter), "region", rn, t.Tier, F(t.Need), F(t.N)));
         b.Edu = b.AdminPure = b.Infra = b.Welfare = b.Soldier = b.Army = b.FactoryBuild = b.Subsidy = b.Monopoly = b.StateFactory = 0;
@@ -202,7 +233,7 @@ public static partial class Instruments
         string qs = q.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (b.MRows.Count > 0)
         {
-            var o = Bp3Open(ref sk.M, "bp3m", seed, "q\tnation\tyear\tmonthInQ\twarm\tpriceLevel\tcostPriceLevel\tfiatPressureAcc\tgdpReal\tgdpTrend\tbroadMoney\tbaseMoney\tmoRatio\tmoTrend\tconvertibility\texchangeRate\tgovDebt\ttreasury\tlastRevenue\tspendable\tspendableOverLine\topulenceLine\tclaims\tpayable\tpayRate\tdevaluedAtRate\tdevRoom\tdevCap\thaircut\tissue\ttotSavAtDev\tsavPos\tsavNeg\tlossFinancedCum\tlossFinancedDelta\tbackstopSum\tbackstopN\texportValue\timportValue\timmigration\temigration\tforeignCapitalIn\tcapitalAbroad\tpayEdu\tpayAdmin\tpayInfra\tpayWelfare\tpaySoldier\tpayMilGoods\tpayFactoryBuild\tpaySubsidy\tmonopolyNeg\tstateFactoryNeg\tstateOutTotal\teduRegions\teduBound\teduNeedCef\teduWant\tcemRegions\tcemFloor0105\tcemBelow002\tcemBelow01\tcemRegionsHome\tcemFloor0105Home\tcemBelow002Home\tcemBelow01Home");
+            var o = Bp3Open(ref sk.M, "bp3m", seed, "q\tnation\tyear\tmonthInQ\twarm\tpriceLevel\tcostPriceLevel\tfiatPressureAcc\tgdpReal\tgdpTrend\tbroadMoney\tbaseMoney\tmoRatio\tmoTrend\tconvertibility\texchangeRate\tgovDebt\ttreasury\tlastRevenue\tspendable\tspendableOverLine\topulenceLine\tclaims\tpayable\tpayRate\tdevaluedAtRate\tdevRoom\tdevCap\thaircut\tissue\ttotSavAtDev\tsavPos\tsavNeg\tlossFinancedCum\tlossFinancedDelta\tbackstopSum\tbackstopN\texportValue\timportValue\timmigration\temigration\tforeignCapitalIn\tcapitalAbroad\tpayEdu\tpayAdmin\tpayInfra\tpayWelfare\tpaySoldier\tpayMilGoods\tpayFactoryBuild\tpaySubsidy\tmonopolyNeg\tstateFactoryNeg\tstateOutTotal\teduRegions\teduBound\teduNeedCef\teduWant\tcemRegions\tcemFloor0105\tcemBelow002\tcemBelow01\tcemRegionsHome\tcemFloor0105Home\tcemBelow002Home\tcemBelow01Home\tinfraNeed\tinfraWant\tinfraGot\tbuilt\tstarted\tsitesNow\tbuildingProduced\tbuildingDemand");
             foreach (var row in b.MRows) o.WriteLine(qs + "\t" + row);
             b.MRows.Clear();
         }
@@ -224,7 +255,8 @@ public static partial class Instruments
             var go = Bp3Open(ref sk.G, "bp3g", seed, "q\tnation\tyear\tregion\ttier\tpopK\tinfraFill\tsanitation\tdiseasePressure\thealthDemand\thealthPrice\tsites\tconstructionLeftSum\tconstructionPayPerDaySum\tinfraBudget"
                 + "\tcementPrice\tcementRatio\tcementRation\tcementStock\tcementProduced\tcementDemand\tironPrice\tironRatio\tironRation\tironStock\tironProduced\tironDemand"
                 + "\tclayPrice\tclayRatio\tclayRation\tclayStock\tclayProduced\tclayDemand\tcoalPrice\tcoalRatio\tcoalRation\tcoalStock\tcoalProduced\tcoalDemand"
-                + "\tsteelPrice\tsteelRatio\tsteelRation\tsteelStock\tsteelProduced\tsteelDemand");
+                + "\tsteelPrice\tsteelRatio\tsteelRation\tsteelStock\tsteelProduced\tsteelDemand"
+                + "\tinfraNeed\tinfraWant\tinfraGot\twwIronDemand\tfacilities\tbuildingPrice\tbuildingRation\tbuildingStock\tbuildingProduced\tbuildingDemand");
             foreach (var r in w.Regions)
             {
                 double pop = 0; foreach (var p in r.Pops) pop += p.Size;
@@ -243,6 +275,16 @@ public static partial class Instruments
                     sb.Append('\t').Append(F(m.Price)).Append('\t').Append(F(m.Price / (Catalog.RefPrices[g] * pl))).Append('\t').Append(F(m.LastRation.Value))
                       .Append('\t').Append(F(m.Stock)).Append('\t').Append(F(m.LastProduced)).Append('\t').Append(F(m.LastDemand));
                 }
+                var inf = b.Infra3.TryGetValue(r, out var iv) ? iv : (double.NaN, double.NaN, double.NaN);
+                double wwIron = 0; int fac = 0;
+                foreach (var s in r.Producers)
+                {
+                    if (s.GoodId == Catalog.InfrastructureId) foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.IronId) wwIron += s.Output * inp.QtyPerOutput;
+                    if (!s.IsRgo && s.Scale > 0 && !(s.ConstructionLeft > 0)) fac++;
+                }
+                var bm = r.Markets[Catalog.BuildingId];
+                sb.Append('\t').Append(string.Join('\t', F(inf.Item1), F(inf.Item2), F(inf.Item3), F(wwIron), F(fac),
+                    F(bm.Price), F(bm.LastRation.Value), F(bm.Stock), F(bm.LastProduced), F(bm.LastDemand)));
                 go.WriteLine(sb.ToString());
             }
         }
@@ -265,6 +307,10 @@ public static partial class Instruments
                     F(o.Item1), F(o.Item2), F(o.Item3), F(o.Item4), s.OwnerPopIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     (uint)s.OwnerPopIndex < (uint)r.Pops.Count ? F(r.Pops[s.OwnerPopIndex].Savings.Value) : "nan",
                     F(r.InfraFill), F(r.SoapFill), F(d.Item1), F(d.Item2), F(d.Item3), F(r.InfraBudget), s.Bankrupt ? "1" : "0"));
+                var inf3 = b.Infra3.TryGetValue(r, out var iv3) ? iv3 : (double.NaN, double.NaN, double.NaN);
+                var t1 = b.T1.TryGetValue(s, out var t1v) ? t1v : (double.NaN, double.NaN, double.NaN);
+                double ironQ = 0; foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.IronId) ironQ += inp.QtyPerOutput;
+                sb.Append('\t').Append(string.Join('\t', F(t1.Item2), F(t1.Item1), F(t1.Item3), F(ironQ), F(inf3.Item1), F(inf3.Item2), F(inf3.Item3)));
                 int[] ins = [Catalog.CementId, Catalog.SteelId, Catalog.IronId, Catalog.LaborId, Catalog.AdvLaborId, Catalog.ClayId, Catalog.CoalId];
                 foreach (int g in ins)
                 {
@@ -272,7 +318,7 @@ public static partial class Instruments
                     var m = r.Markets[g];
                     sb.Append('\t').Append(uses ? "1" : "0").Append('\t').Append(F(m.LastRation.Value)).Append('\t').Append(F(m.Stock)).Append('\t').Append(F(m.Price));
                 }
-                var wo = Bp3Open(ref sk.W, "bp3w", seed, "q\tnation\tyear\tregion\ttier\trecipe\tcapacity\toutput\tdesired\tlastInputFill\tlastMaterialFill\tprofitFactor\tinvAdj\toutPrice\toutStock\toutTargetStock\trestartOrderValue\trestartOrderFill\townerRemainingBudget\townerSavingsAtOrder\townerIdx\townerSavingsNow\tinfraFill\tsoapFill\tsanitation\tdiseasePressure\thealthDemandBoost\tinfraBudget\tbankrupt"
+                var wo = Bp3Open(ref sk.W, "bp3w", seed, "q\tnation\tyear\tregion\ttier\trecipe\tcapacity\toutput\tdesired\tlastInputFill\tlastMaterialFill\tprofitFactor\tinvAdj\toutPrice\toutStock\toutTargetStock\trestartOrderValue\trestartOrderFill\townerRemainingBudget\townerSavingsAtOrder\townerIdx\townerSavingsNow\tinfraFill\tsoapFill\tsanitation\tdiseasePressure\thealthDemandBoost\tinfraBudget\tbankrupt\tmc\toutPrev\toutAfterSupply\tironQty\tinfraNeed\tinfraWant\tinfraGot"
                     + "\tcementUses\tcementRation\tcementStock\tcementPrice\tsteelUses\tsteelRation\tsteelStock\tsteelPrice\tironUses\tironRation\tironStock\tironPrice\tlaborUses\tlaborRation\tlaborStock\tlaborPrice\tadvUses\tadvRation\tadvStock\tadvPrice\tclayUses\tclayRation\tclayStock\tclayPrice\tcoalUses\tcoalRation\tcoalStock\tcoalPrice");
                 wo.WriteLine(sb.ToString());
             }
