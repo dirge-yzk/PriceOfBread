@@ -205,7 +205,6 @@ public class DormantIdentityTests
     private static readonly string[] DormantOneFields =
     [
         "FactoryBuildPriceGateScale",      // 裁定②＝工事の進捗/素材需要の価格ゲート混合（1＝旧恒等・0＝価格を見ずに進む）
-        "RailLayTerrain",                 // (1097) c105rr 段 R のアブレーション：敷く量に地形を掛ける（1＝掛ける・RailByRegion＝0 では読まない）
         "UnificationV1Only",               // ★2026-09-26（fis-27・dorm-52）：統一戦争の名指し（北ドイツ連邦・ドイツ・イタリアの3件）＝1が旧挙動。点火（0＝名指しの撤去）は回8-3（col-19）
     ];
 

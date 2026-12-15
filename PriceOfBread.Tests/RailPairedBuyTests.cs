@@ -67,7 +67,6 @@ public class RailPairedBuyTests
 
     private static double Terr(Coefficients c, Region a)
     {
-        if (!(c.RailLayTerrain > 0)) return 1.0;
         int ti = (int)a.Terrain;
         double t = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
         return t > 0 ? t : 1.0;
