@@ -74,6 +74,7 @@ public class RetiredNameRosterTests
         ("DeletedUa1879", new Regex(@"\b(FoodIncludesAnimalProtein|StapleTwoTierStock|StapleTwoTierSpread|AnimalNutritionNeedRatio|ComputeAnimalNutritionNeedRatio)\b", RegexOptions.Compiled), "2026-12-14", "(1879) c259ua 台帳 A087（旗は両方の道が本当に要る時だけ残す）・使途の区分の需要の線 A：動物性の補正・食の 2 段の 2 回目の旗 2 本を旧の道ごと消した"),
         ("DeletedFl1890", new Regex(@"\b(EliteCore|RevoltGrievanceWeight|FactionRejectionMutation)\b|\.Rejections\b", RegexOptions.Compiled), "2026-12-15", "(1890) c262fl 台帳 A085・A088 ④（作者 12-14 の決まり）・浮いた値の束 1：書くだけの EliteCore と係数 0 の怨嗟の項（拒否の数 Faction.Rejections・FactionRejectionMutation）を読み手ごと消した"),
         ("DeletedTt1881", new Regex(@"\b(ThreatRailTargetWeight|TransportCongestionWeight)\b", RegexOptions.Compiled), "2026-12-14", "(1881) c260tt 名簿 239・243・商船と鉄道の目標を州の取引の潜在量の和×(1＋植民地の船の負担)へ替え、脅威の掛け算と混雑の項を係数ごと消した（上書き 22 (c) ④・台帳 A074 ⑦・作者 12-11「推奨で」で推奨を採った）"),
+        ("DeletedBc1910", new Regex(@"\b(NoContactCollapseBlank|CollapseEndsWar|CollapseLoserFullWeary|UnificationWarOutlook|WarGateSkipsThreat|UnificationPeaceAnnex|MediationSparesAlly|WantsUnifWar)\b", RegexOptions.Compiled), "2026-12-15", "(1910) c267bc 焼き込みの束 B：崩壊の講和と統一戦争まわりの旗 8 本を旧の道ごと消した（接触なしの白紙・崩壊で講和・崩壊の負け手の満額・統一戦争の見通し・脅威の分を除く開戦の門・統一の講和の併合・調停で同盟を拒まない・統一戦争を望む）。(1914) 番人の行を足した"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
