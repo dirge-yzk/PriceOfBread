@@ -1,0 +1,7 @@
+(1934) 合流：tk の反証役 v の中 1 の確かめ（μ4b＝Military.cs:146 の戦時の割合 conscriptFrac を 0.5 倍・合わせた木 a2c71ed13 の使い捨ての木 D:/PoB_work/m1934_work/mu4b・書き手 Opus 5.5）
+差：- double conscriptFrac = c.ConscriptionFraction.Value; // (1676) c201cd 戦時の割合は深さ（戦線・敵の比・厭戦）も床も�|+ double conscriptFrac = 0.5 * c.ConscriptionFraction.Value; // (1676) c201cd 戦時の割合は深さ（戦線・敵の比・厭戦）も�|
+絞り：ConscriptDepthRemovalTests|MilitaryTests|WarExitFromCapacityTests|ConscriptTargetByEnvelopeTests
+失敗 PriceOfBread.Tests.ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Selective) [277 ms]
+失敗 PriceOfBread.Tests.ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal) [279 ms]
+失敗!   -失敗:     2、合格:   104、スキップ:     0、合計:   106、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+結論：μ4b は ConscriptDepthRemovalTests.T3 の 2 件で赤＝通常の戦時の深さを固定する試験はある（tk の申し送り〈固定する試験は無い〉〈穴〉は誤り・v の推測どおり）。
