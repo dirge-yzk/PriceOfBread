@@ -1,0 +1,21 @@
+# (1918) c269sb 突然変異の表（2026-12-15・使い捨ての木 D:/PoB_work/c269sb_work/mut・台本 scripts/instruments/c269sb/mut_sb.py）
+# 1 回目：木 a61724786（T1〜T5）・2 回目：木 7150ef91d（T6 を足した後・none／μ0／μ8 だけ）
+# 予言との比べ：μ0 は T1・T2・T3a・T3b・T4 が赤・T5 は緑（予言どおり）＋G3 が赤（新しい式の番人）。StateFactoryTests の直しは μ0（親の SimCore）で緑＝旗 0 でも緑。
+# μ1 T2（＋G3・StateFactory）・μ2 T1・T2（＋G1・G3）・μ3 T3a・T3b・μ4 T3b・μ5 T4・μ6 T4・μ7 T5・μ8 1 回目は緑＝穴→T6 を足して 2 回目で赤・μ9（㊴ の直しを外す）StateFactory が赤。
+## 1 回目
+mutation	result	red_tests	summary
+mu0_parent_simcore	RED	SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額,SubsidyMarkupTests.T1_売上0の工場への補助の支出は0,SubsidyMarkupTests.T2_付加価値は売上に率を掛けた上乗せを含む,SubsidyMarkupTests.T3a_補助の率は値段とmcだけで決まり上乗せを含む採算を読まない,SubsidyMarkupTests.T3b_軍需のAIは値段とmcが同じなら同じ率を書く,SubsidyMarkupTests.T4_国営の持分1の赤字は国庫が全額負い休止しない	失敗!   -失敗:     6、合格:     5、スキップ:     0、合計:    11、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu1_markup_not_in_value_added	RED	StateFactoryTests.補助金は国営持分の採算を底上げしない,SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額,SubsidyMarkupTests.T2_付加価値は売上に率を掛けた上乗せを含む	失敗!   -失敗:     3、合格:     8、スキップ:     0、合計:    11、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2_markup_on_loss	RED	SubsidyDependenceRemovedTests.G1_補助で支えられた工場の能力は補助の無い同じ工場と同じ,SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額,SubsidyMarkupTests.T1_売上0の工場への補助の支出は0,SubsidyMarkupTests.T2_付加価値は売上に率を掛けた上乗せを含む	失敗!   -失敗:     4、合格:     7、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu3_on_rate_one	RED	SubsidyMarkupTests.T3a_補助の率は値段とmcだけで決まり上乗せを含む採算を読まない,SubsidyMarkupTests.T3b_軍需のAIは値段とmcが同じなら同じ率を書く	失敗!   -失敗:     2、合格:     9、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu4_ai_reads_smoothed_margin	RED	SubsidyMarkupTests.T3b_軍需のAIは値段とmcが同じなら同じ率を書く	失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu5_state_loss_times_r	RED	SubsidyMarkupTests.T4_国営の持分1の赤字は国庫が全額負い休止しない	失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu6_mothball_cap_times_r	RED	SubsidyMarkupTests.T4_国営の持分1の赤字は国庫が全額負い休止しない	失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu7_claim_subsidy_r_applied	RED	SubsidyMarkupTests.T5_請求は先月の補助を先月のrで割った満額で数える	失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu8_margin_without_markup	GREEN		成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu9_test_fix_removed	RED	StateFactoryTests.補助金は国営持分の採算を底上げしない	失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+## 2 回目
+mutation	result	red_tests	summary
+none_new_tree	GREEN		成功!   -失敗:     0、合格:    12、スキップ:     0、合計:    12、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu0_parent_simcore	RED	SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額,SubsidyMarkupTests.T1_売上0の工場への補助の支出は0,SubsidyMarkupTests.T2_付加価値は売上に率を掛けた上乗せを含む,SubsidyMarkupTests.T3a_補助の率は値段とmcだけで決まり上乗せを含む採算を読まない,SubsidyMarkupTests.T3b_軍需のAIは値段とmcが同じなら同じ率を書く,SubsidyMarkupTests.T4_国営の持分1の赤字は国庫が全額負い休止しない,SubsidyMarkupTests.T6_採算は上乗せを含む売上の単価で見る	失敗!   -失敗:     7、合格:     5、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu8_margin_without_markup	RED	SubsidyMarkupTests.T6_採算は上乗せを含む売上の単価で見る	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
