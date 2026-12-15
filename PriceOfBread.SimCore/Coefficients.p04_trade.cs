@@ -114,12 +114,8 @@ public sealed partial class Coefficients
     public double WarFeverMilitancy = 0.6;     // 闘争度→戦争熱：大衆の闘争度が戦争熱を押し上げる（外征で内憂をそらす）
     public double WarFeverMilitancyGate = 0.5; // その出口は好戦世論の公共圏に比例して開く加点（将校貴族 trad と合算しClampで上限1）
     public double WarWearyThreshold = 0.5;        // 疲弊がこれ超なら新たな戦争に入らない（講和後も数年は減衰中の厭戦が再戦を抑える＝休戦の仕組みの代わり・Q9）
-    public double UnificationWarOutlook = 1.0;    // (1681) 旗：統一の宣戦の門（Formations.UnificationWarBlock）に緊張の道と同じ勝ち目の判定（WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛ける（0＝旧の門）
     public double WarExitFromCapacity = 0.0;      // 段 2 の器（既定 0＝今の厭戦の規則）。1＝戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく体制の持ちこたえる力（強制力÷(強制力＋挑戦)）と国難＝内戦だけで読む
     public double WarPeaceExhaustion = 0.9;       // 双方がこれ超なら早期講和（疲れ果てて手打ち）
-    public double NoContactCollapseBlank = 1.0;   // (1429) 旗：崩壊の側がいて累計の押しが両側 0（一度も接触なし）の戦争はその月に白紙で講和（0＝旧の形・接触なしの崩壊の戦争は Score 0 のまま続く）
-    public double CollapseEndsWar = 1.0;          // (1667) 旗：崩壊の側（厭戦が切り目以上）がいる戦争はその月に上書きした戦勝点（±1.5×届き）で講和（0＝旧の形・届き＜2/3 の崩壊の戦争は続く）
-    public double CollapseLoserFullWeary = 1.0;   // (1685) 旗：崩壊の講和で負けた側（崩壊の書き換えの負け手・接触なしの白紙と内戦を除く）の厭戦を、その月の歩の後に満額の崩壊 1.0（尺度の端）に置く（0＝旧の形・講和は厭戦に触れない）
     public double PostWarTension = 38;            // 講和後の緊張の置き直し値
     public Share ReparationGdpFraction = new(0.2);    // 賠償金＝敗者GDP×戦勝点×これ
 
@@ -143,5 +139,4 @@ public sealed partial class Coefficients
     public double ProximityTensionRange   = 3000.0; // この距離(km)内の列強が反応（隣接で最大、距離に比例して減衰）
     public double ProximityTensionMax     = 35.0;   // 隣接(距離0)時の緊張上乗せ
     public RatePerQuarter CanalInvestFrac = new(0.03);      // 運河へ毎四半期投じる投資家貯蓄の割合（全経済国が拠出＝集合投資。スエズは欧州全体の利益）
-    public double WarGateSkipsThreat = 1;   // (1697) c206gt 旗：1＝開戦の門（Diplomacy.WarGateOpen）の緊張の比べで、内訳の Threat（大きい国であることから来る緊張）の分を除いた値も WarDeclareTension 以上を求める。0＝緊張の値だけ
 }
