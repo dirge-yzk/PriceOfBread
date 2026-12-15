@@ -835,7 +835,7 @@ public static class EconomyStep
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
-        bool headsOn = coef.LaborRecipeHeadsShare > 0; int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
+        int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
@@ -843,11 +843,11 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Bankrupt) { s.Output = 0; s.HeadsLastMonth = 0; s.T1OutPrev = 0; s.T1Base = 0; s.T1Mc = 0; continue; }   // 倒産工場は操業停止（産出0。Scale0で労働も配分されない）。★(519→524) 頭数の控えも 0・(1159) 倒産の写しは 0
             int lp = s.LaborPopIndex;
-            // 高度労働力の生産者（と旗 LaborRecipeHeadsShare 0 の時の労働力の生産者）＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
+            // 高度労働力の生産者＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
-            // (1758) c225pw 旗 LaborRecipeHeadsShare：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
-            if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
-            double fraction = Catalog.IsLaborGood(s.GoodId) ? (headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)
+            // (1758) c225pw 頭数の配り（(1906) で旗を焼き込み）：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
+            if (s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
+            double fraction = Catalog.IsLaborGood(s.GoodId) ? (s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
                     ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕
                     : laborCount[lp] > 0 ? 1.0 / laborCount[lp] : 1.0;
