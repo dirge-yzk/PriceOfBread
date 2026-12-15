@@ -426,6 +426,16 @@ public partial class MainWindow : Window
                     Capture(dir, $"03g_島_{nm}.png");
                     if (nm == "地中海") gv.BenchLayers("地中海×6");
                 }
+                // ★塗りの抜け（2026-12-15 作者「蝦夷地の上半分やシベリアの中ほどが塗られていない原因を調査」）：拡大して撮り、点ごとに格子の中身を書く。
+                foreach (var (nm, la, lo, z) in new[] { ("蝦夷地", 44.0, 142.5, 6.0), ("シベリア", 61.0, 108.0, 2.0) })
+                {
+                    gv.SetZoomFactor(z); gvm.CenterOnLatLon(la, lo);
+                    await Task.Delay(500);
+                    Capture(dir, $"03g_島_{nm}.png");
+                }
+                foreach (var (nm, la, lo) in new[] { ("札幌", 43.06, 141.35), ("旭川", 43.77, 142.36), ("名寄", 44.35, 142.46), ("稚内", 45.3, 141.8), ("網走", 44.0, 144.2), ("釧路", 43.0, 144.4), ("函館", 41.8, 140.7),
+                                                     ("トゥルハンスク", 65.8, 87.6), ("中央シベリア", 62.0, 105.0), ("ヴィリュイ", 63.7, 121.6), ("タイミル", 70.0, 100.0), ("イルクーツク", 52.29, 104.3) })
+                    BootLog.Write($"uishot: 塗りの点 {nm}（{la},{lo}） {gvm.ProbeFill(la, lo)}");
                 gv.ZoomToWorld();
                 await Task.Delay(300);
             }

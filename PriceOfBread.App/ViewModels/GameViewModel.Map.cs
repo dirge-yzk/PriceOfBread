@@ -148,7 +148,7 @@ public partial class GameViewModel
                 }
             }
         }
-        // 未領有の植民地化標的（抽象勢力＝Nation==null）＝ホバー詳細と地名。当たりは塗り分けの「当たりだけの種」（MapFill.Build）。
+        // 未領有の植民地化標的（抽象勢力＝Nation==null）＝ホバー詳細と地名。塗りと当たりは塗り分けの 2 組目の種（MapFill.Build）。
         foreach (var p in _sim.Diplomacy.Powers)
         {
             if (p.Nation is not null) continue;   // 実国は上で扱い済み

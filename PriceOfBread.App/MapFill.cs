@@ -21,8 +21,12 @@ namespace PriceOfBread.App;
 /// 段1（陸だけを広げる）だけでは、**州の点が1つも無い陸の連結成分**は何色にもならなかった（旧 Relax の「海を渡らない」）。
 /// 四国・海南島・ミンドロ島・ビサヤ諸島・キプロス・クレタ・マヨルカ、そして陸マスクの収縮で切れた半島
 /// （ビコール・アヴァロン＝ニューファンドランド・クリミア・ペロポネソス・シェラン西部）がそれ。
-/// 段2＝段1で塗られた陸の縁から海を渡り、**種（塗る種も当たりだけの種も）が1つも無い連結成分**だけを塗る。
+/// 段2＝段1で塗られた陸の縁から海を渡り、**種が1つも無い連結成分**だけを塗る。
 ///   ・種のある成分（未領有の標的を持つボルネオ・スマトラ・ニューギニア・ニュージーランド、段1の上限で止まったシベリア等）には入らない＝未領有地と上限の規約はそのまま。
+///
+/// ── 未領有の標的（2026-12-15 作者「抽象対象は適当な色で塗ってください」）────────
+/// 種は 2 組：[0, firstTier) が国（本国州・植民地）、[firstTier, Count) が未領有の標的（抽象勢力の植民地化標的）。
+/// 標的は国が広げ終わった後に同じ上限で広げる＝国の塗りの絵と当たりは標的の有無で 1 格子も変わらない（旧＝当たりだけの種で塗らなかった・同じ順で広げていた）。
 ///   ・合計の上限は段1と同じ <see cref="Places.MaxSpacingKm"/>（海の上の距離も数える）。
 ///   ・1回の渡海は <see cref="StraitKm"/> まで（上陸で0へ戻す＝島伝いは渡れる）。⚠渡海は**実際の水**（陸路用マスク＝収縮なし）の上だけを数える
 ///     ＝収縮の帯（両岸1格子ずつ）は渡海に数えない＝値は実際の海峡の幅で読める。
@@ -149,17 +153,17 @@ public static class MapFill
     /// <summary>種から塗りを1枚焼く（重いのは呼び出し側が背景スレッドで回す）。種が無ければ null。
     /// ★地図の州○の廃止（作者裁定 F7・2026-09-28）：州の当たり（ホバー・クリック）は**この塗りの割り当てそのもの**で取る＝
     ///   <paramref name="hit"/>＝格子ごとの種の番号（-1＝海・塗られていない）。塗りと当たりが同じ規則の1本。
-    ///   種の [0, painted) は塗る種、[painted, Count) は当たりだけの種（未領有の植民地化標的）＝塗られた格子には入らず、
-    ///   どの国も届かない陸だけを取る＝塗りの絵は当たりだけの種の有無で1画素も変わらない。</summary>
-    public static WriteableBitmap? Build(IReadOnlyList<Seed> seeds, int painted, out short[]? hit)
+    ///   種の [0, firstTier) は国、[firstTier, Count) は未領有の標的＝国の取った格子には入らず、どの国も届かない陸だけを取る（冒頭の「未領有の標的」）。</summary>
+    public static WriteableBitmap? Build(IReadOnlyList<Seed> seeds, int firstTier, out short[]? hit)
     {
         hit = null;
         if (seeds.Count == 0) return null;
-        lock (Gate) return BuildCore(seeds, painted, out hit);
+        lock (Gate) return BuildCore(seeds, firstTier, out hit);
     }
 
-    private static WriteableBitmap BuildCore(IReadOnlyList<Seed> seeds, int painted, out short[] hit)
+    private static WriteableBitmap BuildCore(IReadOnlyList<Seed> seeds, int firstTier, out short[] hit)
     {
+        int painted = seeds.Count;
         var land = Land();
         int n = Nx * Ny;
         // 作業配列は使い回す（1枚ずつしか焼かない＝呼び出し側が重ならないよう見張っている）。
@@ -199,7 +203,7 @@ public static class MapFill
             seedCell[si] = c;
         }
 
-        // 種 [s0, s1) を置いて広げる。s0 より前の種が既に取った格子には入らない（s0=0 の1回目は制約なし）。
+        // 種 [s0, s1) を置いて広げる。s0 より前の種が既に取った格子には入らない（s0=0 の1回目は制約なし）。2回目＝未領有の標的。
         void Spread(int s0, int s1)
         {
             for (int si = s0; si < s1; si++)
@@ -245,13 +249,14 @@ public static class MapFill
             {
                 if (!(nd <= maxKm)) return;     // 否定形＝NaNは広げない
                 if (land[c2] == 0) return;      // 陸だけ（海は段2＝Hop だけが渡る）
-                if (owner[c2] >= 0 && owner[c2] < s0) return;   // 前の回の種が取った格子＝当たりだけの種は塗られた土地を奪わない
+                if (owner[c2] >= 0 && owner[c2] < s0) return;   // 前の回の種が取った格子＝未領有の標的は国の土地を奪わない
                 if (!(nd < dist[c2])) return;
                 dist[c2] = nd; owner[c2] = own; Push(c2, nd);
             }
         }
 
-        Spread(0, painted);
+        Spread(0, firstTier);
+        Spread(firstTier, painted);
         Hop();
 
         // 段2：段1で塗った陸の縁から海を渡り、種の無い連結成分だけを塗る（規約は冒頭の「海を渡る割当」）。
@@ -447,10 +452,6 @@ public static class MapFill
             }
         }
         // 国境線は塗りに焼かない（2026-11-27）：Views/MapBorderLayer が当たりの格子から滑らかな線を重ねる。
-        // 当たりだけの種（未領有の標的）＝塗りと国境線を焼いた後に広げる＝絵は変わらない。どの国も届かない陸（背景の絵の上の陸）だけを当たりに足す。
-        Spread(painted, seeds.Count);
-        for (int c = 0; c < n; c++)
-            if (ownFinal[c] < 0 && owner[c] >= painted && (drawn is null || drawn[c] != 0)) ownFinal[c] = owner[c];
         hit = ownFinal;
 
         var bmp = new WriteableBitmap(new PixelSize(Nx, Ny), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
@@ -461,6 +462,21 @@ public static class MapFill
                 System.Runtime.InteropServices.Marshal.Copy(px, iy * rowBytes, fb.Address + iy * fb.RowBytes, rowBytes);
         }
         return bmp;
+    }
+
+    /// <summary>uishot の計器（2026-12-15・作者「蝦夷地の上半分やシベリアの中ほどが塗られていない原因を調査」）：その点の格子が
+    /// 陸マスク・絵の陸・陸の連結成分のどれに当たり、直近に焼いた 1 枚で誰がどの距離で取ったかを 1 行で返す。</summary>
+    public static string Probe(double lat, double lon, short[]? hit)
+    {
+        int c = CellOf(lat, lon);
+        if (c < 0) return "表示の外";
+        lock (Gate)
+        {
+            var land = Land();
+            var comp = Comps(land);
+            string Dist(float d) => float.IsPositiveInfinity(d) ? "届かず" : $"{d:F0}km";
+            return $"陸マスク={land[c]} 絵の陸={(_drawn is { } dr ? dr[c].ToString() : "無")} 成分={comp[c]} 種={(_own is { } o ? o[c] : -9)} 距離={(_dist is { } ds ? Dist(ds[c]) : "-")} 当たり={(hit is null ? -9 : hit[c])}";
+        }
     }
 
     /// <summary>緯度経度→表示格子の番号。表示の緯度帯の外（極域）は -1。</summary>

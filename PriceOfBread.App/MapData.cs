@@ -305,12 +305,16 @@ public static class MapData
         return HashColor(name);
     }
 
-    /// <summary>名前から決まる色（FNV-1a で色相を選ぶ・彩度 0.78・明度 0.80＝表の色と同じ帯）。string.GetHashCode は実行ごとに変わるので使わない。</summary>
-    private static Color HashColor(string name)
+    /// <summary>未領有の標的（抽象勢力・world.json の abstractTargets）の塗りの色（2026-12-15 作者「抽象対象は適当な色で塗ってください」）。
+    /// 名前から色相を決め、彩度を国の色の半分より低くする＝国ではない土地だと国の色と見分けられる。</summary>
+    public static Color AbstractColor(string name) => HashColor(name, 0.30, 0.72);
+
+    /// <summary>名前から決まる色（FNV-1a で色相を選ぶ・既定は彩度 0.78・明度 0.80＝表の色と同じ帯）。string.GetHashCode は実行ごとに変わるので使わない。</summary>
+    private static Color HashColor(string name, double sat = 0.78, double val = 0.80)
     {
         uint h = 2166136261;
         foreach (char ch in name) { h ^= ch; h *= 16777619; }
-        double hue = h % 360, sat = 0.78, val = 0.80;
+        double hue = h % 360;
         double c = val * sat, x = c * (1 - System.Math.Abs(hue / 60 % 2 - 1)), m = val - c;
         (double R, double G, double B) = (int)(hue / 60) switch { 0 => (c, x, 0.0), 1 => (x, c, 0.0), 2 => (0.0, c, x), 3 => (0.0, x, c), 4 => (x, 0.0, c), _ => (c, 0.0, x) };
         return Color.FromRgb((byte)System.Math.Round((R + m) * 255), (byte)System.Math.Round((G + m) * 255), (byte)System.Math.Round((B + m) * 255));

@@ -114,19 +114,26 @@ public partial class GameViewModel
                     sig = Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), (ulong)ni);
                 }
         }
-        // 未領有の植民地化標的（抽象勢力＝Nation==null）＝**当たりだけの種**（塗らない）。どの国の塗りも届かない陸だけを取る＝塗りの絵は変わらない。
-        int painted = seeds.Count;
+        // 未領有の植民地化標的（抽象勢力＝Nation==null）＝国が広げ終わった後に広げる 2 組目の種（MapFill 冒頭の「未領有の標的」）。
+        //   色＝勢力の名前から決まる淡い色（MapData.AbstractColor・2026-12-15 作者「抽象対象は適当な色で塗ってください」）。国の番号は国の後ろに続ける（縁の帯と境目の線）。
+        int firstTier = seeds.Count;
+        var tierNames = new List<string>();
         foreach (var p in _sim.Diplomacy.Powers)
         {
             if (p.Nation is not null) continue;
+            int ai = _sim.Nations.Count + tierNames.Count;
+            tierNames.Add(p.Name);
+            var acol = MapData.AbstractColor(p.Name);
             foreach (var colony in p.ColonyList)
             {
                 if (Math.Abs(colony.Latitude) < 1e-9 && Math.Abs(colony.Longitude) < 1e-9) continue;
-                seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, default));
+                seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, acol, 1.0, ai, acol));
                 targets.Add((null, colony, false));
-                sig = Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), 0xFFFFUL);
+                seedNation.Add(ai);
+                sig = Mix(Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), 0xFFFFUL), (ulong)ai);
             }
         }
+        int painted = seeds.Count;
         if (sig == _fillSignature) return;   // 領土も国も変わっていない＝焼き直さない（毎四半期の常のケース）
         if (_fillBusy) return;               // 前の1枚を焼いている最中＝指紋は更新せず次の更新で拾い直す
         _fillSignature = sig;
@@ -134,7 +141,7 @@ public partial class GameViewModel
         // 種ごとの地形（州は Region.Terrain・植民地は地名の地形＝places.json）。並びは seeds と同じ
         var seedTerrain = new Terrain[targets.Count];
         for (int i = 0; i < targets.Count; i++) seedTerrain[i] = targets[i].Rg is { } trg ? trg.Terrain : targets[i].Col is { } tcol ? Places.TerrainOf(tcol.Name) : Terrain.Plain;
-        var nationNames = _sim.Nations.Select(nn => nn.World.SelfPower?.Name ?? nn.World.Region.Name).ToArray();
+        var nationNames = _sim.Nations.Select(nn => nn.World.SelfPower?.Name ?? nn.World.Region.Name).Concat(tierNames).ToArray();
         int year = _sim.Nations.Count > 0 ? _sim.Nations[0].World.Year : 0;
         Task.Run(() =>
         {
@@ -143,7 +150,7 @@ public partial class GameViewModel
             Views.TerrainRuns? terr = null;
             Views.BorderLines? borders = null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            try { bmp = MapFill.Build(seeds, painted, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
+            try { bmp = MapFill.Build(seeds, firstTier, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
             try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
             try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted, seedNation); } catch { /* 線が出なくてもゲームは動く */ }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
@@ -203,6 +210,9 @@ public partial class GameViewModel
         if (t.Col is { } col) return (_colHoverCache.GetValueOrDefault(col), null, t.Aim ? col : null);
         return default;
     }
+
+    /// <summary>uishot 用（2026-12-15）：その点の塗りの格子の中身（MapFill.Probe）。</summary>
+    public string ProbeFill(double lat, double lon) => MapFill.Probe(lat, lon, _fillHit);
 
     /// <summary>uishot 用（2026-10-23）：緯度経度を画面の中央へ（島の塗りの無人の確かめ）。</summary>
     public void CenterOnLatLon(double lat, double lon) { var (x, y) = MapData.Project(lat, lon); CenterMap?.Invoke(x, y); }
