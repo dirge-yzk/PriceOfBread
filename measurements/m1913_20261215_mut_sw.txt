@@ -1,0 +1,23 @@
+(1913) c268sw 突然変異の結果（㉚・腕の前・使い捨ての木 D:/PoB_work/c268sw_work/mut・HEAD 8982632d7）
+台本：scripts/instruments/c268sw/mut_sw.py（StapleBudgetBindTests と StapleSpreadTests の 23 本・trx は D:/PoB_work/c268sw_work/mut_trx/<名>/）。生の結果：D:/PoB_work/c268sw_work/mut_results.txt。
+
+名  回した数  赤の数  赤の試験
+none  23  0  －
+M0  23  2  N8・N9
+M1  23  6  B6・G4・N1・N2・N5・N9
+M2  23  8  B6・G1・G3・G4・N2・N5・N8・N9
+M3  23  6  B1・B5・B6・G4・N2・N5
+M4  23  1  G4
+M5  23  4  B6・G4・N2・N9
+M6  23  1  B6
+M7  23  1  N7
+M8  23  4  G4・N2・T2・T6
+M9  23  1  B6
+M10  23  1  B6
+
+事前登録 §5 の表との突き合わせ
+  M0（係数を 1−(1−ρ̂)(1−τ) に戻す＝何もしない実装）：N8・N9 赤＝予言どおり（新しい門は原因の直しを戻すと赤）。
+  M1〜M7（(1909) の突然変異）：全て赤のまま（M1・M2・M5 は N9 も赤・M2 は N8 も赤）。
+  M8（係数 ρ̂＋τ）：G4・N2・T2・T6 赤（予言〈N2 赤・G2 か G4 赤〉どおり＝G4 が赤・G2 は緑）。
+  M9・M10（計器の swTake* を壊す）：B6 赤＝予言どおり。
+  緑のままの突然変異：0。

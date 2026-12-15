@@ -1,0 +1,13 @@
+(1909) c267sw フルスイートの記録（後半の担当・腕の前の反証役の高を直した後）
+回した木：70247919a（c267sw の StapleTake2・新 5・新 7・計算量の見た件数の取り直しに、origin/c267tq〔32c45440f〕と origin/c267bc〔db1c6897d〕を merge した木）
+台本：SKIPINS=1 SKIPSCAN=0 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c267sw_work/suite（待つ印 suite.done）
+起動 13:47・終わり 14:10（23 分）。同時に走っていた重い仕事：突然変異の台本 1 本（13:48〜13:54・mut_results6.txt）
+1 回目（a2818a21f・13:38）は走査の束で STOP：WriterRatchetTests の計算量の見た件数 3 項（★(749)・事前登録 §0-7 で予言した取り直しの区分）＝取り直して 2 回目を回した。
+
+結果（trx で読んだ・赤 0）
+  走査の束 278 本：合格 278。計器の束：飛ばした（SKIPINS=1）。
+  H1 36・H2 94（スキップ 1）・I1 345・I2 433・R 2,784・Tests.Ui 343＝和 4,035（--list-tests の 3,692＋343＝4,035 と一致）・失敗 0。
+  FullLength 6：合格 6。savetest：12 四半期後も全 61 カ国が継続系列と一致。leakhunt：seed 1789・200 四半期・保存則違反なし。
+その後の変更：SimCore の差分 0 行（git diff --stat 70247919a HEAD -- PriceOfBread.SimCore）。試験だけの直し（StapleSpreadTests の新 6 の盤面）の後、StapleSpreadTests を回し直した＝13 本合格（10ef99a0b・t13.trx）。
+  後で merge した c267tq と c267bc の記録のコミットは measurements だけ。
+trx：D:/PoB_work/c267sw_work/suite/trx/（合流の判断まで残す）。
