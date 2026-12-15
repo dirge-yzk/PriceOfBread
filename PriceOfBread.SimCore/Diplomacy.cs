@@ -1312,7 +1312,7 @@ public sealed class Diplomacy
     internal bool WarGateOpen(Power a, Power b, Coefficients c, HashSet<long>? atWar = null)
     {
         bool weary = !(c.WarExitFromCapacity > 0) && (a.WarExhaustion > c.WarWearyThreshold || b.WarExhaustion > c.WarWearyThreshold);   // 旗 1 の門は厭戦も国難も読まない
-        return Tension(a, b) >= c.WarDeclareTension && (!(c.WarGateSkipsThreat > 0) || !_tensionWhy.TryGetValue(Key(a, b), out var gw) || gw.Length <= (int)TensionReason.Threat || Tension(a, b) - gw[(int)TensionReason.Threat] >= c.WarDeclareTension) && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
+        return Tension(a, b) >= c.WarDeclareTension && (!_tensionWhy.TryGetValue(Key(a, b), out var gw) || gw.Length <= (int)TensionReason.Threat || Tension(a, b) - gw[(int)TensionReason.Threat] >= c.WarDeclareTension) && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
     }
 
     private void TriggerWars(Coefficients c)
@@ -2054,7 +2054,7 @@ public sealed class Diplomacy
                 if (side == 0 ? okA : okB) continue;
                 Power refuser = side == 0 ? war.A : war.B;
                 AddTension(greatPower, refuser, c.InterventionRivalTension, TensionReason.Mediation);   // 面子を潰された側との緊張（提案の代償は双方向）
-                bool ins = Instruments.On; if (ins) Instruments.MedRefuseTally(this, war, greatPower, refuser); if (!AtWar(greatPower, refuser) && !(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser)))   // (1708) c209ma 同盟中の相手は拒まれても宣戦しない（+22 の緊張と年表は残す・同じ行に置く＝[CallerLineNumber] の鍵を動かさない・計器の門は 1 回だけ読む＝OnDoubleReadScanTests）
+                bool ins = Instruments.On; if (ins) Instruments.MedRefuseTally(this, war, greatPower, refuser); if (!AtWar(greatPower, refuser) && !HasAlliance(greatPower, refuser))   // (1708) c209ma 同盟中の相手は拒まれても宣戦しない（+22 の緊張と年表は残す・同じ行に置く＝[CallerLineNumber] の鍵を動かさない・計器の門は 1 回だけ読む＝OnDoubleReadScanTests）
                     { if (ins) Instruments.WarTag(this, greatPower, refuser, 9); DeclareWar(greatPower, refuser, c); }   // ★拒否＝参戦。〔履歴 Diplomacy.cs#225〕
                 Log.On?.Add(EventForm.MediationRefused, _year, [EventRef.Actor(refuser), EventRef.Target(greatPower)]);
             }
@@ -2264,7 +2264,7 @@ public sealed class Diplomacy
         bool wexOn = c.WarExitFromCapacity > 0;   // 段 2 の器（既定 0＝下の旧の経路だけ通る）
         bool fpBlank = c.ForcedPeaceBlankOverCollapse > 0;   // fpBlank〔履歴 Diplomacy.cs#249〕
         Dictionary<Power, int>? cpCount = null; Dictionary<int, List<Power>>? cpFlushAt = null; Dictionary<Power, List<War>>? cpPending = null;
-        List<Power>? fullWeary = null;   // (1685) 旗 CollapseLoserFullWeary：崩壊の講和の負け手の記帳（この月の局所・置くのは歩と安全網の後＝同じ月の他の戦争の崩壊と負け手決めは置く前の値で読む）
+        List<Power>? fullWeary = null;   // (1685) 崩壊の講和の負け手の記帳（この月の局所・置くのは歩と安全網の後＝同じ月の他の戦争の崩壊と負け手決めは置く前の値で読む）
         // 旗 1 の枝だけ：歩の本体が今月の更新の後に読む戦勝点を前走査が先に求め、敗者の集合を 1 つにして歩へ渡す（式は歩の本体の更新の写し）。
         Dictionary<int, Power?>? wexLosers = wexOn ? new() : null;
         double WexNextScore(War w, int wi)
@@ -2359,12 +2359,12 @@ public sealed class Diplomacy
             // 早期講和（革命圧力で前倒し）。〔履歴 Diplomacy.cs#261〕
             bool weary = !(war.A.WarExhaustion <= c.WarPeaceExhaustion * aCut) && !(war.B.WarExhaustion <= c.WarPeaceExhaustion * bCut);
             // (1429) 接触の無い戦争の出口：崩壊の側がいて累計の押しが両側 0＝上の書き換えは Score 0 を書くだけ＝その月に白紙で講和（矯正講和に数えない）。
-            bool noContactBlank = c.NoContactCollapseBlank > 0 && (aCollapse || bCollapse) && war.PushA + war.PushB <= 1e-12;
+            bool noContactBlank = (aCollapse || bCollapse) && war.PushA + war.PushB <= 1e-12;
             if (noContactBlank) cpLoser = null;
-            if (wexOn ? (WarEnds(war) || war.ForcedPeace) : (decisive || weary || war.ForcedPeace || noContactBlank || (c.CollapseEndsWar > 0 && (aCollapse || bCollapse))))   // ForcedPeace＝列強の調停（Score は0に置かれている）・(1667) 旗 CollapseEndsWar＝崩壊の側がいればその月に上の書き換えの点で講和
+            if (wexOn ? (WarEnds(war) || war.ForcedPeace) : (decisive || weary || war.ForcedPeace || noContactBlank || (aCollapse || bCollapse)))   // ForcedPeace＝列強の調停（Score は0に置かれている）・(1667) 旗 CollapseEndsWar＝崩壊の側がいればその月に上の書き換えの点で講和
             {
                 // それ以外は旧の経路。〔履歴 Diplomacy.cs#262〕
-                if (c.CollapseLoserFullWeary > 0 && collapseLoser is not null && !noContactBlank && war.CivilWarParent is null) (fullWeary ??= []).Add(collapseLoser);   // (1685) 単独（ConcludeWar）と束（cpPending→FlushCollapseGroup）の両方が通る講和の口
+                if (collapseLoser is not null && !noContactBlank && war.CivilWarParent is null) (fullWeary ??= []).Add(collapseLoser);   // (1685) 単独（ConcludeWar）と束（cpPending→FlushCollapseGroup）の両方が通る講和の口
                 if (cpLoser is not null && war.CivilWarParent is null && cpCount!.GetValueOrDefault(cpLoser) >= 2
                     && EndedWarRecord.VerdictOf(war.Score, false, c.WhitePeaceScore) != WarVerdict.Blank)
                 {
@@ -2705,7 +2705,7 @@ public sealed class Diplomacy
                     else
                     {
                         // ⚠単州国は「最後の1州ガード」で割譲不能＝旧は**無言不発**（圧勝しても何も得られない）。〔履歴 Diplomacy.cs#317〕
-                        if (dw.Regions.Count <= 1 && !(c.UnificationPeaceAnnex > 0 && (ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true))))   // (1693) 旗 1：統一の目的の標的は保護国より先に国ごと併合を試す（届けば併合・届かない標的と標的でない国は今の保護国）
+                        if (dw.Regions.Count <= 1 && !(ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true)))   // (1693) 旗 1：統一の目的の標的は保護国より先に国ごと併合を試す（届けば併合・届かない標的と標的でない国は今の保護国）
                         {
                             if (vAcc) SetDependency(winner, loser);   // (1642) 受け入れない時は何も得ない（1 州の国は境界の割譲も最後の 1 州のガードで起きない＝旧の無言不発と同じ）
                             if (vAcc) Log.On?.Add(EventForm.Protectorate, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
@@ -2837,7 +2837,7 @@ public sealed class Diplomacy
     private bool CedeTerritory(Coefficients c, World loser, Power winner, string loserName, ref double budget, CessionReach? cessReach, bool takePrize = false)
     {
         if (winner.Nation is not { } ww) return false;   // 抽象勢力は受け皿の World を持たない（呼び出し側で gate 済みだが二重防御）
-        if (loser.Regions.Count <= 1 && !(takePrize = (c.UnificationPeaceAnnex > 0 && UnificationAnnexable(c, loser, winner)))) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）・(1693) 旗 1：勝ち手の今の統一の目的の標的だけは首都の 1 州を候補にして下の割譲と同じ判定（投射圏・上陸・予算）に掛け、届けば国ごと併合を予約（ReserveAnnex）
+        if (loser.Regions.Count <= 1 && !(takePrize = UnificationAnnexable(c, loser, winner))) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）・(1693) 旗 1：勝ち手の今の統一の目的の標的だけは首都の 1 州を候補にして下の割譲と同じ判定（投射圏・上陸・予算）に掛け、届けば国ごと併合を予約（ReserveAnnex）
         if (cessReach is not null) return CedeTerritoryUnified(c, loser, winner, ww, loserName, ref budget, cessReach, takePrize);   // CedeTerritoryUnified〔履歴 Diplomacy.cs#330〕
         // 〔履歴 Diplomacy.cs#331〕
         (double Lat, double Lon) capBase = (0, 0);

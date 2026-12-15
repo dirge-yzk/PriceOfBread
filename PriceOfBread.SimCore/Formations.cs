@@ -427,7 +427,7 @@ public static class Formations
 
     /// <summary>(1195) この標的へ統一の宣戦ができるか（targets＝UnificationTargets の結果）。理由の文字列はプレイヤーの側だけが持つ。
     /// 攻め手が戦えない状態なら Weary（WarExitFromCapacity が 0 なら厭戦が WarWearyThreshold を超えた時・0 超なら内戦中）。
-    /// (1681) 旗 UnificationWarOutlook が 1 なら、残った標的に緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
+    /// (1681) 残った標的に緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
     /// （WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛け、外れたら Hopeless。勝ち目は歩の Projection の表を通さずに求める
     /// （ProjectionBypass＝表を埋めない・読まない）＝AI（外交の歩の中）とプレイヤー（歩の外）が同じ値を読み、門が他の読み手の値を変えない。</summary>
     public static UnificationBlock UnificationWarBlock(Diplomacy d, Power p, System.Collections.Generic.List<Power> targets, Power t, Coefficients c)
@@ -438,10 +438,10 @@ public static class Formations
               : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
         double win = double.NaN; int worth = -1; bool ins = Instruments.On;   // 計器へ渡す値（求めなかった評価は NaN と -1）・計器の門は 1 回だけ読む（OnDoubleReadScanTests）
-        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || ins && Instruments.WantsUnifWar))
+        if (b == UnificationBlock.None)
         {
             using (new Diplomacy.ProjectionBypass(d)) { win = d.WarOutlook(p, t, c).WinShare; worth = d.WorthFighting(p, t, c) ? 1 : 0; }
-            if (c.UnificationWarOutlook > 0 && !(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
+            if (!(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
         }
         if (ins) Instruments.UnifWarEval(d, c, p, t, targets, (int)b, win, worth);   // 計器（読むだけ）
         return b;

@@ -1,0 +1,52 @@
+(1910) 線 c267bc 事前登録：焼き込みの束 C〈戦争と講和の門〉の旗 7 本を旗ごと消して新しい道へ焼く（恒等・段 2）
+日付 2026-12-15・枝 c267bc（519c72c5f から）・作者「全て推奨で」で推奨を採った（上書き 23 (d) ②・台帳 A087）。
+注：上書き 12 の〈CollapseEndsWar ほかの焼き込みを入れない〉は、上書き 23 (d) ② が置き換えた〈AI の推奨〉。戦争の作り直し（ver2.0 の後）はしない＝旗と死んだ道を消すだけ。
+注：この事前登録は作業の木で編集を済ませたあと、最初のコミットとして単独で入れた（編集は未コミット・腕は回していない）。旗ごとの 1 コミットではなく、SimCore 1 本・試験と表 1 本の計 2 コミットにまとめた（旗ごとの切り分けは旗の欄ごとの差分で読める）。
+
+[1] 恒等の線・予言 0
+- 7 本とも既定が 1（旧の道が既定で死んでいる）。焼くと式の `c.旗 > 0 &&` の項が消えるだけで、実際に走る計算の順序・乱数・計器の呼びは変わらない（短絡の順序：`旗 > 0` は副作用のない double の比べで、直後の項の評価の有無を変えない＝旗 1 で常に真）。
+- 計器の表と列の増減は 0 の予言（InstrumentsUnif.cs の WantsUnifWar を 1 つ消すが、表 unifwar_s の書き方は変えない＝WantsUnifWar は Formations.cs:441 だけが読み、旗 1 では `旗 > 0 ||` が先に真で計器の条件は評価されなかった）。
+- 浮動小数の順序が変わる箇所：なし（足す順・掛ける順に触れない）。同じ盤面で旧と新の食い違いの数：0（論理項の除去だけ）。
+- .cost は 0 秒（推定は一致）。
+
+[2] 消す物と残す物
+消す（名前・場所は 519c72c5f）：
+- NoContactCollapseBlank：Coefficients.p04_trade.cs:120・読み手 Diplomacy.cs:2362（noContactBlank の `c.NoContactCollapseBlank > 0 &&`）。
+- CollapseEndsWar：p04:121・読み手 Diplomacy.cs:2364（`(c.CollapseEndsWar > 0 && (aCollapse || bCollapse))` → `(aCollapse || bCollapse)`＝旧の点（旗 0）で三項の偽の側に残っていた項は旗 1 と同じ式）。
+- CollapseLoserFullWeary：p04:122・読み手 Diplomacy.cs:2367（`c.CollapseLoserFullWeary > 0 &&`）・宣言 :2267 の注。
+- UnificationWarOutlook：p04:117・読み手 Formations.cs:441・:444・注 :430。:441 の `|| ins && Instruments.WantsUnifWar` は焼くと要らない＝計器の条件ごと消す（段 2 の理由）。InstrumentsUnif.cs:26 の WantsUnifWar（読み手は :441 だけ）も同じ線で消す。
+- WarGateSkipsThreat：p04:146・読み手 Diplomacy.cs:1315（`!(c.WarGateSkipsThreat > 0) ||`）。
+- UnificationPeaceAnnex：p05:60・読み手 Diplomacy.cs:2708・:2840・注 MultiNationSim.cs:1661。本体（割譲できない時の国ごと併合）は生きる＝消さない。
+- MediationSparesAlly：p05:62・読み手 Diplomacy.cs:2057（`c.MediationSparesAlly > 0 &&`）。
+- scripts/instruments/flags/flag_life.tsv の 7 行。
+読み手の grep（519c72c5f）：SimCore は上の場所だけ。Runner・App・Display は 0 行。SaveGame は係数を保存しない（Coefficients は POB_COEF の反射だけ）。POB_COEF にこの 7 本の名を渡す生きた台本は無い（scripts は c153nx・c199ce・c202uw・c203cl・c205ud・c206gt・c209ma の過去の線の突然変異の台本と m14xx〜m17xx の identz.sh の宣言だけ＝いずれも過去の線の歴史の台本で、今の基準の ident.cfg の中は注の文だけ）。
+残す物：WarExitFromCapacity・WarExhaustion（名簿 10・11）・戦争と講和の式そのもの・統一の 3 規則・束 A・D・F の旗。wexOn の枝（WarExitFromCapacity 1）は触れない。
+他の線との重なり：sw は EconomyStep.cs・StapleBudgetBindTests ほか、tq は試験 4 本と README_線の担当＝Diplomacy.cs・Formations.cs・p04・p05 は bc だけ。重ならない。
+名簿（抽象値の一掃）：p04・p05 の固定の倍率（名簿 90・91・106・110・111・113〜115・129・145・146・164〜166・182・191・192・209・218・238 ほか）は戦争の作り直し（ver2.0 の後・A058）の物＝触れない。Diplomacy.cs の 4 Industrialization・67 TradeWeight・84・85 は別の大枠＝触れない。
+廃止の名簿の番人に名を足すか：足さない（旗の名は SimCore から消え、試験の注と過去の線の台本と ident.cfg の歴史の注にだけ残る＝名簿の番人は SimCore と Tests のコード行を見るので、注の文字は DormantIdentityTests の注に〈(1910) で旗ごと削除済み〉と書いた）。
+
+[3] 試験（書き換える既存の試験・旗 0 の側を外す＝12-14 の決まり ①）
+ファイル：件数は旗 0 の行・旗 1 だけの行を外した後の数
+- CollapseEndsWarTests：Make・Board の flag 引数を消す・E1z（旗 0 の対照）を消す・E4 の Theory（旗 NoContactCollapseBlank 0/1）を Fact に（−2 行の内 1 本分）。
+- NoContactWarExitTests：Board の flag を消す・T1z を消す（Theory 2 行＝−2）・T3 の Theory を Fact に（−1）。
+- CollapseReachTests：L1・L6・L4 の Theory を Fact に（各 −1＝−3）・Assert は旗 1 の側だけ（DoesNotContain）。
+- CollapseLoserFullWearyTests：C1z を消す（−1）・C2・C3・C5 の旗 0 との一致を、旗 1 の側の絶対の Assert に（勝ち手と崩壊でない講和の負け手の厭戦が満額に置かれない）・C4 の旗 0 との比べを外す。
+- UnificationWarOutlookTests：U4 を消す（−1）・UI の Theory を Fact に（−1）・Board と Rows の flag を消す。
+- UnificationPeaceAnnexTests：T8（旗の既定は 1・−1）を消す・T1 の旗 0 の対照・T2・T6 の旗 0 の行を外す・T2 は勝ち目の門を外していた（UnificationWarOutlook = 0）所を、プロイセンに兵を置いて門を開けた盤面にし、併合のない対照の盤面で宣戦が起きることを足した（旧の対照の代わり）。
+- WarGateSkipsThreatTests：G5（旗 0 と 1 の比べ・−1）・G7（旗の既定は 1・−1）を消す・G1〜G4 は旗 1 の行だけ。
+- MediationSparesAllyTests：T7（旗の既定は 1・−1）を消す・T1 の旗 0 の対照・T2・T3・T6 は旗 1 の行だけ。
+- DormantIdentityTests（:51〜:57 の注）・DiplomacyPendingTests:51 の注・FlagLifeTableTests（表の行が 7 本減る＝試験のコードは変えない）。
+予言：試験の数の差＝−16（Fact・Theory の行の数・Category!=FullLength・--tests-delta -16）。足す試験：UnificationPeaceAnnexTests T2 の対照（既存の試験の中の Assert・数は増えない）。
+働きの試験（旧の道を戻す突然変異で赤になること・使い捨ての木でコミットの後に確かめて measurements/m1910_20261215_mut_bc.txt に書く）：
+ M1 noContactBlank を false に戻す → NoContactWarExitTests T1・CollapseEndsWarTests E4
+ M2 CollapseEndsWar の項を消す（`|| (aCollapse || bCollapse)` を落とす）→ CollapseReachTests L1・NoContactWarExitTests T3
+ M3 fullWeary の追加を落とす → CollapseLoserFullWearyTests C1
+ M4 Formations の Hopeless を落とす → UnificationWarOutlookTests U1
+ M5 開戦の門で Threat の項を落とす → WarGateSkipsThreatTests G1
+ M6 UnificationPeaceAnnex の併合の試みを落とす → UnificationPeaceAnnexTests T1
+ M7 MediationSparesAlly の `!HasAlliance` を落とす → MediationSparesAllyTests T1
+㉘ ソースを走査する番人の束：フルスイートに入る（線は別に回さない・注とコメントだけの線ではない）。点検：工業化度の読み手の許可表・`new MoneyStock(` の件数（SimCore 内 Bank 1・Credit 1・CapitalMarket 9 ほか＝触れない）・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表（この 7 本の名は無い）。件数を走査する番人（旗の件数・係数の件数）は FlagLifeTableTests と DormantIdentityTests＝flag_life.tsv の 7 行と Coefficients の 7 欄が同時に減る＝一致を保つ（予言：Coefficients の欄 −7・flag_life.tsv −7 行）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：--tests-delta -16（段 2）。--grown-ok・--added-tables・--cost-allow は無し。素の 5 種・計器つき 10 種が m1908 と全行一致の予言。
+既知の揺れの予言（(1901) の教訓①・(1904) の教訓）：行を減らすファイル＝Diplomacy.cs（旗の項が同じ行の中で縮む・行数は変わらない）・Formations.cs（441・444 が同じ行の中で縮む）・InstrumentsUnif.cs（3 行減る）・p04・p05（7 行減る）。[CallerLineNumber] の鍵を持つ表（cearn_s・cpop_s・flow_s）の呼び位置のファイル（Instruments の呼びは EconomyStep.cs・MarketFlow.cs ほか）に、この線は行を足しても減らしてもいない（上の 5 ファイルは呼びの行を持たない）。InstrumentsUnif.cs の 3 行減は同ファイルの WantsUnifWar より後ろの行をずらす＝UnifWarEval ほか [CallerLineNumber] を持つ口があれば鍵が動く＝腕 Z で既知の揺れとして読む（動かないなら 0）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕は回さない（作者の決まり）。

@@ -48,13 +48,13 @@ public class DormantIdentityTests
         // ★RuleOrderByRegion〔12-15 (1903) で旗ごと消した〕（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
-        // ★CollapseEndsWar（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
-        // ★UnificationWarOutlook（(1681) c202uw 統一の宣戦の門に緊張の道と同じ勝ち目の判定）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は UnificationWarOutlookTests の U4 と UI の旗 0 の行）。
-        // ★CollapseLoserFullWeary（(1685) c203cl 崩壊の講和の負け手の厭戦を満額の崩壊 1.0 に置く）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は CollapseLoserFullWearyTests の C1z と C2・C3・C4・C5 の旗 0 の対照）。
+        // ★CollapseEndsWar（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
+        // ★UnificationWarOutlook（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1681) c202uw 統一の宣戦の門に緊張の道と同じ勝ち目の判定）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は UnificationWarOutlookTests の U4 と UI の旗 0 の行）。
+        // ★CollapseLoserFullWeary（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1685) c203cl 崩壊の講和の負け手の厭戦を満額の崩壊 1.0 に置く）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は CollapseLoserFullWearyTests の C1z と C2・C3・C4・C5 の旗 0 の対照）。
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝旗 0 の番人（T1 の旗 0 の行）は消し、番人は RailBuyGateWorldTests の T1・T2。
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
-        // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
+        // ★NoContactCollapseBlank（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
         // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T5z は消し、番人は ReceiveCapRoomTests。
         // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T7z は消し、番人は ReceiveCapRoomTests。
         // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T1z は消し、番人は ReceiveCapRoomTests。
