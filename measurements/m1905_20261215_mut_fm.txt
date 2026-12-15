@@ -1,0 +1,9 @@
+# (1905) c266fm 突然変異の結果（使い捨ての木 D:/PoB_work/c266fm_work/mt・台本 scripts/instruments/c266fm/mut_fm.sh・trx は D:/PoB_work/c266fm_work/mart/res）
+# M0〜M3 は木 c698b5ca6・M4 は木 f2cd22608（計器の番人 新5）
+突然変異	新1	新2	新3	新4
+M0_そのまま	緑	緑	緑	緑
+M1_戻りの枝を消す	緑	赤	赤	緑
+M2_政体の条件を外す	赤	緑	赤	緑
+M3_別名の表を外す	緑	緑	緑	赤
+M4_計器が属国の州を数えない（HoldOwns の DependentsOf の行を消す）	新5 赤
+# 予言（事前登録 2 節の表）と全て一致：M1→新2・新3 が赤／M2→新1・新3 が赤／M3→新4 が赤。M0（そのまま）は 4 本とも緑。

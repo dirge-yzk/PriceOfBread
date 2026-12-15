@@ -105,3 +105,10 @@
 - (iv) 4 節（基線と N1 の組で門は旧の道で落ちる＝1 組・記録）。
 - 空洞化の判定の基準（この回の止める線の形を写す）：an_h2.py -v4 の規則 A2 の名簿の外でピークの 1/10 未満・その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・この回は〈線が原因〉も記録の先頭に書いて採る（作者 12-03）。
 - 計算量の割り当て：0.01 秒未満（.cost の推定・合流の木の累計で読む）。
+
+== 追記（2026-12-15・実装の後・腕の前） ==
+- 数の変更：足す試験は 4 本→5 本（--tests-delta +5）。理由：計器 formhold_s の番人 新5（FormationHoldInstrumentTests・Instruments の束）を足した（計器が一番バグる〈教訓〉・突然変異 M4〈計器が属国の州を数えない〉で赤）。
+- 持ち主の外の 1 行：PriceOfBread.SimCore/Instruments/InstrumentsTg.cs の Tg.Cede の行に `|| Instruments.Wants("formhold_s")` を足した（表の束の登録＝formhold_s だけを選ぶ走りでも書く）。他の線（be・tq・zd）の持ち主に InstrumentsTg.cs は無い。
+- 突然変異の実測：measurements/m1905_20261215_mut_fm.txt（予言の表と全て一致）。
+- 周辺の点検（refute 15・読むだけ）：UnificationTargets は Owns（直接と属国）で持たない州の持ち主だけを標的にする＝戻りの後も自分の属国は標的に入らない（戻りは Owns を変えない）。
+- 書き換えた既存の試験：0 本（NationIdentityTests:43 の注の字だけ直した・Assert は変えない）。
