@@ -6,6 +6,8 @@
 #   GD2 向き：1900 年の英仏露清×{加工肉・干物}＝8 組で、値÷(小麦粉の値＋0.201) が基線の同じ種より上がった組が 7 以上の種が 8 以上。
 #   GD4 向き：1900 年の加工肉・干物・缶詰の世界の実際に買えた量（demandQty−shortageQty）の和の 腕÷基線 が 1 未満の種が 8 以上。
 #   （[記録] 欲しい量＝demandQty の和の比も並べて出す＝(1917) の GD4 の字）
+#   GD5 費用の道（事前登録の追記 1〔腕の前・反証役の中〕で記録 R1 から門へ上げた）：1900 年の英仏露清×{加工肉・干物}＝8 組で、
+#     pcost.unitCostCapW（作り手の単位の費用・容量の重み）が基線の同じ種より上がった組が 7 以上の種が 8 以上。行が無い組は上がらない側に数える。
 #   （事前登録の追記 3〔腕の前・反証役の高〕：GD3〔比が 1.5〜4 の組が 6 以上〕と GD4 の下の端〔1/3 以上〕は記録へ下げた。
 #     作者 2026-11-16 の門の決まり〔止める線・史実の桁の線 10 倍・単体の機構の試験〕に合わないため。桁の線〔目標 2〜3 の 1/10〜10 倍＝0.2〜30〕も記録で出す）
 #   （GD1 の壊れない＝破綻・非有限・1e10 倍・計算量は合流の既存の読み手〔read_m1921.sh〕で読む。この台本は読まない）
@@ -59,6 +61,28 @@ def meat3(t, j=1):
     # j=1：実際に買えた量（門）・j=2：欲しい量（記録）
     return sum(v[j] for k, v in t.items() if k[1] in MEAT3 and v[j] == v[j])
 
+def unitcost(d, s):
+    t = {}
+    p = os.path.join(d, f'pcost_s{s}.tsv')
+    if not os.path.exists(p): return t
+    for ix, row in rows(p):
+        if int(row[ix['year']]) != YEAR or row[ix['good']] not in MEAT2: continue
+        t[(row[ix['nation']], row[ix['good']])] = fnum(row[ix['unitCostCapW']])
+    return t
+
+def cost_up(cb, ca):
+    nb, na = {k[0] for k in cb}, {k[0] for k in ca}
+    up, det = 0, []
+    for n in NATIONS:
+        xb, xa = pick(nb, n), pick(na, n)
+        for g in MEAT2:
+            vb = cb.get((xb, g), float('nan')) if xb else float('nan')
+            va = ca.get((xa, g), float('nan')) if xa else float('nan')
+            u = va == va and vb == vb and vb > 0 and va > vb
+            up += u
+            det.append(f'{n}・{g} {va / vb:.3f}' if vb == vb and va == va and vb > 0 else f'{n}・{g} -')
+    return up, det
+
 def worldpop(d, s):
     q = (YEAR - 1783) * 4
     seen = {}
@@ -95,8 +119,8 @@ def main():
     bd, ad = sys.argv[1], sys.argv[2]
     s0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     ns = int(sys.argv[4]) if len(sys.argv) > 4 else 10
-    gd2 = gd3 = gd4 = gd3m = gd4lo = gd4d = 0
-    rec = []
+    gd2 = gd3 = gd4 = gd3m = gd4lo = gd4d = gd5 = 0
+    rec, rec5 = [], []
     print('種\t組\t基線の比\t腕の比\t上がった\t1.5〜4')
     for s in range(s0, s0 + ns):
         tb, ta = nationgood(bd, s), nationgood(ad, s)
@@ -115,6 +139,9 @@ def main():
         r4d = mad / mbd if mbd > 0 else float('nan')
         gd4d += r4d == r4d and r4d < 1.0
         lo4 = r4 == r4 and r4 >= 1.0 / 3.0
+        u5, d5 = cost_up(unitcost(bd, s), unitcost(ad, s))
+        gd5 += u5 >= 7
+        rec5.append((s, u5, d5))
         gd2 += up >= 7; gd3 += band >= 6; gd4 += ok4; gd3m += mag == 8; gd4lo += lo4
         pb, pa = worldpop(bd, s), worldpop(ad, s)
         ob, oa = opening_px(bd, s), opening_px(ad, s)
@@ -144,13 +171,17 @@ def main():
     for r in rec:
         pop_flag = '' if 0.8 <= r[5] <= 1.25 else ' ★外'
         print(f'{r[0]}\t{r[1]}/8\t{r[2]}/8\t{r[3]:.4f}\t{int(r[4])}\t{r[12]:.4f}\t{r[5]:.4f}{pop_flag}\t{len(r[6])} {";".join(r[6])}\t{len(r[8])}（q{r[7]}） {";".join(r[8][:6])}\t{" ".join(r[9])}\t{r[10]}→{r[11]}')
+    print('# GD5 種ごと：種\t単位の費用が上がった組\t組ごとの 腕÷基線')
+    for r in rec5:
+        print(f'{r[0]}\t{r[1]}/8\t{"; ".join(r[2])}')
     print(f'GD2\t{gd2}/{ns}\t{"通る" if gd2 >= 8 else "落ちる"}')
     print(f'GD4\t{gd4}/{ns}\t{"通る" if gd4 >= 8 else "落ちる"}')
     print(f'[記録] GD3 比 1.5〜4 の組が 6 以上の種\t{gd3}/{ns}')
     print(f'[記録] 桁の線 比 0.2〜30 に 8 組とも入る種\t{gd3m}/{ns}')
     print(f'[記録] GD4 の下の端 肉 3 財の買えた量 腕÷基線 1/3 以上の種\t{gd4lo}/{ns}')
     print(f'[記録] 欲しい量（demandQty・(1917) の GD4 の字）で 腕÷基線 1 未満の種\t{gd4d}/{ns}')
-    print(f'判定（GD2・GD4）\t{"通る" if gd2 >= 8 and gd4 >= 8 else "落ちる"}')
+    print(f'GD5\t{gd5}/{ns}\t{"通る" if gd5 >= 8 else "落ちる"}')
+    print(f'判定（GD2・GD4・GD5）\t{"通る" if gd2 >= 8 and gd4 >= 8 and gd5 >= 8 else "落ちる"}')
 
 if __name__ == '__main__':
     main()
