@@ -266,7 +266,7 @@ public class StateFactoryTests
             var s = Warm(seed);
             // (1602) 盤面の前提（㉜・旧の規則〈Scale は ScaleMax で上が止まる〉に依る）：旗 1 の置き済みの州の工場の Scale は席（人の単位・ScaleMax を超える）で、建設が席を足して伸びる。
             //   ＝その工場では国営持分を席そのものに置き、建設が席を足さない盤面（SlotCapitalYears 1e12）で走行中ずっと stateFrac=1 を保つ。旗 0 の道（ScaleMax）は今のまま。
-            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = 1e12;
+            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = double.PositiveInfinity;   // (1927) 1e12 では DistributeSlots が built÷B の小さな席を足した＝無限大で席の増えを 0 にする（UnitSeats は 1e12 と同じく FactoryBuildScale へ戻る）
             foreach (var r in s.World.Regions)
                 foreach (var p in r.Producers)
                 {
@@ -275,8 +275,8 @@ public class StateFactoryTests
                 }
             // (1918) c269sb 盤面の前提の直し（㊴・軌道に依る前提）：補助が売上の上乗せになり、走行中に民間の持分が生まれた黒字の工場にも効く。
             //   旧の規則では黒字の工場に補助が効かず、民間の持分が生まれても世界が変わらなかった＝〈国営 100%〉の前提が旧の規則に依っていた。日ごとに国営持分を Scale に置き直す。
-            // (1927) c271sm 盤面の前提の直し（㊴・軌道に依る前提）：日の中で経済の環の前に席の操作が Scale を数 ulp 動かし、BuiltScale÷Scale が 1−4e-14 に割れて
-            //   民間の持分 ε に ε の上乗せが付いた（設計どおり）。席の道の作り手は Scale×(1＋1e-12) に置く＝Holdings の min(1, 比) が日の中でも 1 ちょうど（棟の数えは動かない桁）。
+            // (1927) c271sm 盤面の前提の直し（㊴・軌道に依る前提）：SlotCapitalYears 1e12 の盤面でも日の中で作り手の環の前に DistributeSlots が建設の残りの席を Scale へ足し、
+            //   BuiltScale÷Scale が 1−4e-14 に割れて民間の持分 ε に ε の上乗せが付いた（設計どおり）。盤面を無限大にして建設が席を足さない前提をそのとおりに置く。
             int pinned = 0, seatPinned = 0;
             for (int d = 0; d < 4 * Calendar.DaysPerQuarter; d++)
             {
@@ -285,7 +285,7 @@ public class StateFactoryTests
                         foreach (var p in r.Producers)
                         {
                             bool seat = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced);
-                            p.BuiltScale = seat ? p.Scale * (1.0 + 1e-12) : s.World.Coef.ScaleMax; pinned++;
+                            p.BuiltScale = seat ? p.Scale : s.World.Coef.ScaleMax; pinned++;
                             if (seat && p.Scale > 0) seatPinned++;
                         }
                 s.StepDay();
@@ -297,6 +297,7 @@ public class StateFactoryTests
         // 国営100%＝補助金を満額にしても世界は1ミリも変わらない（国庫も操業も平滑採算も同じ道）
         var stOn = Totals(Make(2033, 1.0, stateOwned: true));
         var stOff = Totals(Make(2033, 0.0, stateOwned: true));
+        Assert.True(double.IsFinite(stOn.Treasury) && double.IsFinite(stOff.Treasury), $"対照：国庫が有限（無限大の盤面で一致が空に通らない）{stOn.Treasury} {stOff.Treasury}");
         Assert.Equal(stOff.Treasury, stOn.Treasury, 6);
         Assert.Equal(stOff.Scale, stOn.Scale, 9);
         Assert.Equal(stOff.Margin, stOn.Margin, 9);
