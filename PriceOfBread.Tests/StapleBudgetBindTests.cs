@@ -391,6 +391,26 @@ public class StapleBudgetBindTests
         Assert.True(rows >= 50 && bite >= 20, $"対照：縛られる行 {rows}・w×配り率が下限を割る行 {bite}");
     }
 
+    /// <summary>(1909) 新 7（門・配りの枝・事前登録の追記 3）：StapleTake2 の 4 つの枝を手で書いた数で確かめる（作業欄 F2D と F2DSum を試験が置く）。
+    /// (a) 在庫が足りる（Σw≦在庫）＝w×配り率。(b) 全ての POP で d＝w＝w×配り率。(c) Σd＜在庫＜Σw＝d＋(w−d)×(在庫−Σd)÷(Σw−Σd)（d＝[0.2, 0.5]・w＝[0.2, 1.0]・在庫 0.9＝0.2 と 0.7）。
+    /// (d) Σd≧在庫＝d×在庫÷Σd（d＝[0.4, 0.6]・在庫 0.5＝0.2 と 0.3）・Σd＝0 かつ在庫 0＝0。残りの在庫を届かない見込みの分へ配らない形（突然変異 M7）は (c) が赤。</summary>
+    [Fact]
+    public void N7_配りの枝は手で書いた数のとおり()
+    {
+        var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
+        double T(int i, double w, double avail, double sumW, double rn) => (double)Take.Invoke(null, [sc, i, w, avail, sumW, rn])!;
+        SetF(sc, "F2D", new[] { 0.2, 0.5 }); SetF(sc, "F2DSum", 0.7);
+        Assert.Equal(1.0 * 0.75, T(1, 1.0, 1.5, 1.2, 0.75));   // (a) Σw 1.2≦在庫 1.5（配り率は呼び手の値をそのまま）
+        double c0 = T(0, 0.2, 0.9, 1.2, 0.75), c1 = T(1, 1.0, 0.9, 1.2, 0.75);
+        Assert.True(Math.Abs(c0 - 0.2) <= 1e-15 && Math.Abs(c1 - 0.7) <= 1e-15, $"(c) {c0:R}・{c1:R}≠0.2・0.7");
+        SetF(sc, "F2D", new[] { 0.4, 0.6 }); SetF(sc, "F2DSum", 1.0);
+        Assert.Equal(0.6 * 0.5, T(1, 0.6, 0.5, 1.0, 0.5));   // (b) Σd＝Σw＝w×配り率
+        double d0 = T(0, 0.4, 0.5, 1.5, 0.5 / 1.5), d1 = T(1, 1.1, 0.5, 1.5, 0.5 / 1.5);
+        Assert.True(Math.Abs(d0 - 0.2) <= 1e-15 && Math.Abs(d1 - 0.3) <= 1e-15, $"(d) {d0:R}・{d1:R}≠0.2・0.3");
+        SetF(sc, "F2D", new[] { 0.0, 0.0 }); SetF(sc, "F2DSum", 0.0);
+        Assert.Equal(0.0, T(1, 1.0, 0.0, 1.2, 0.0));   // (d) 在庫 0
+    }
+
     /// <summary>G3（門・月の道）：StapleSpreadTests の 1 か月（EconomyStep.Run・主食の作り手を外す・在庫 5 財とも 0・全ての POP の 1 人あたりの貯蓄 0.05・借りなし・計器 on）。
     /// 計器 f2_s の z0* で：在庫 0 の州×月が 1・縛られうる POP の行が 3 以上・旧の形で 1 を超える行が 1 以上（盤面が縛りに届く対照）・エンジンの記した金額が 1 を超える行 0・
     /// エンジンの記した金額の和が計器の新の形の和に等しい（相対 1e-12）。同じ盤面を、間に別の盤面（貯蓄 0.2）の月を挟んで 2 度回し（積みを持ち越す形は後の月ほど積みが大きい）、5 財の LastDemand がビットで等しい

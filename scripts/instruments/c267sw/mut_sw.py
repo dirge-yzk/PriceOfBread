@@ -11,7 +11,7 @@ M = [
  # M0：今の形（519c72c5f の StapleWant2・empty の段差と積み U）＝何もしない実装 → 新 1・新 2 赤
  ('M0', 'BASE'),
  # M1：empty の段差を戻す（在庫のある財は係数 1・在庫 0 の財だけ τ の形）→ 新 1
- ('M1', [('double rh = sc.F2Rho[j], sum = 0;', 'double rh = region.Markets[sc.F2Order[j].Id].Stock > 0 ? 1 : 0, sum = 0;', 1)]),
+ ('M1', [('double rh = sc.F2Rho[j], sum = 0, sumD = 0;', 'double rh = region.Markets[sc.F2Order[j].Id].Stock > 0 ? 1 : 0, sum = 0, sumD = 0;', 1)]),   # (1909) 追記 3：追記 2 の sumD に合わせた
  # M2：ρ̂＝1 に固定（τ が効かない）→ 新 2
  ('M2', [('sc.F2Rho[k] = rho;', 'sc.F2Rho[k] = rho = 1;', 1)]),
  # M3：ρ̂＝0 に固定（届く見込みの分まで τ で削る）→ 新 4（N2 の中と G4 (c)）
