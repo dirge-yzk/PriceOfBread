@@ -47,7 +47,6 @@ ColonizeWillSuperiorityDiscount	1	重み	-	-	-
 ColonizeValueGdpPer100k	1	重み	-	-	-			
 CessionSeaCrossingWeight	1	重み	-	-	-			
 CessionUnified	0	器	-	-	-			12-11 棚卸し 3-1. 器：p05:33 ／ Diplomacy.cs:2635・:2690・InstrumentsCess.cs:118 ／ 割譲の 4 経路を 1 本に ／／ 3-1. 器（本文で名指し）
-CedeRuleToLocal	1	旗	79	81	8c56f3c81 (915)			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p05:36 ／ Territory.cs:318 ／ 0 ／ CedeRuleInstrumentTests:17（0）・CedeRuleToLocalTests:19・:109（両方） ／ 81 ／ (902) c77ce 器・(915) で 1（波79） ／ 支配の力と割譲の束（上書き 13）
 BattleLogEnabled	1	診断	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 StanceRevoltCoercion	1	重み	-	-	-			
 DefeatNationalism	1	重み	-	-	-			

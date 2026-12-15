@@ -315,7 +315,7 @@ public static class Territory
         bool backToColony = how == Rehoming.Returned && r.TierInParent == RegionTier.Colonial && r.Tier != RegionTier.Colonial;
         RegionTier tierLeft = r.Tier;
         Rehome(r, how, sameCore);
-        if (how == Rehoming.Ceded && to is not null && from.Coef.CedeRuleToLocal > 0)
+        if (how == Rehoming.Ceded && to is not null)
         {
             if (r.Rule.Length == 4) { r.Rule[1] += r.Rule[0]; r.Rule[0] = 0; }
             if (to.SelfPower is { } tsp)
