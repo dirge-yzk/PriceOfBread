@@ -1,0 +1,5 @@
+(1915) c268bd フルスイート（SKIPINS=1・Tests.Ui を含む・split_suite.sh 5 本同時）：木 3e435dbc5（旗 3 本を焼いた木）
+結果：rc=0・5 本とも 0・--list-tests 4032・欠け 0・一致・SUITEDONE 2026-12-15 16:31:57・savetest と leakhunt は束の中で緑
+その後の変更：試験だけ（RailPairedBuyTests の G7 を足す＝SimCore 0 行・git diff --stat 3e435dbc5 -- PriceOfBread.SimCore が 0）→ RailPairedBuyTests を回し直して 11 本緑（突然変異の木で）。試験の数は 4033（--tests-delta +3）。
+走査の束（㉘）はフルスイートに入っている。
+触れた行：BilateralMarket.cs 19 行入れ替え・Transport.cs 2 行・InstrumentsRulePower.cs 6 行入れ替え・Catalog.cs 5→2 行・Simulation.cs 3 行・InstrumentsTransport.cs・InstrumentsRecipeout.cs 各 1 行・p04（欄 2 つ減）・p08（欄 1 つ減）。BilateralMarket.cs と Transport.cs は行数を保った（移し方の呼びの行は動かない）。Catalog.cs だけ 3 行減（移し方の呼びを持たないファイル＝鍵の揺れの予言 0 のまま）。

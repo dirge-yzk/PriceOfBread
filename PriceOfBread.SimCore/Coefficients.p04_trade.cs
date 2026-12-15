@@ -67,7 +67,6 @@ public sealed partial class Coefficients
     public double TransportTargetPerPop = 0.08;     // 目標容量＝人口×これ（必要数を増やし鉄道供給網の構築を要求）
     public double TransportCapPerUnit = 30.0;       // 鉄道/船 1単位の購入が積む容量
     public double TransportBuildRate = 0.15;        // 容量ギャップを毎月詰める速さ（投資の上限割合）
-    public double RailLayTerrain = 1.0;
     public int[] ShipGoodIds = [Catalog.SailingShipId, Catalog.SteamshipId];            // 帆船(tier1)・汽船(tier2)
     public int ShipTier2GoodId = Catalog.SteamshipId;                // 汽船＝tier2輸送船（蒸気船）
     public double ShipTier2CapMult = 2.5;           // tier2輸送船は1単位あたり容量が大（蒸気船は帆船より高速・大容量＝海運の革命）
@@ -90,7 +89,6 @@ public sealed partial class Coefficients
     public double HegemonContainmentMax = 0.55;   // その上限（交易アクセス floor 0.1 まで落とさず・最大でも交易の約半分まで）
     public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(近代エリートの就学の充足, これ×本人の学校の充足)（0 で近代エリートの就学だけ）
     public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
-    public double ScarceMineralOnlySulfur = 1.0;   // 1で硫黄5のみを対象にする
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
     public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等

@@ -119,14 +119,18 @@ public class ResourceRowsTests
 
     /// <summary>EnsureScarceCounts（world.json を直接数える・旗を見ない）は希少鉱物の数えにしか読まれない＝足した 5 財がどの段でも希少鉱物でなければ結果に効かない。</summary>
     [Fact]
-    public void T5_足した5財はどの段でも希少鉱物でない()
+    public void T5_足した5財は希少鉱物でない()
     {
-        foreach (var stage in new[] { 0.0, 1.0, 2.0, 3.0, 4.0 })
-        {
-            var c = new Coefficients { ScarceMineralOnlySulfur = stage };
-            foreach (var (_, g) in AddedRows()) Assert.False(Catalog.IsScarceMineral(g, c), $"段 {stage}・{Catalog.Goods[g].Name} が希少鉱物");
-        }
-        foreach (var (_, g) in AddedRows()) Assert.False(Catalog.IsScarceMineral(g));
+        foreach (var (_, g) in AddedRows()) Assert.False(Catalog.IsScarceMineral(g), $"{Catalog.Goods[g].Name} が希少鉱物");
+    }
+
+    /// <summary>(1915) 旗 ScarceMineralOnlySulfur の焼き込み：希少鉱物は硫黄だけ（旧の 5 財の道〔金・錫・硝石・銀〕と値 2〜4 の段は消えた）。</summary>
+    [Fact]
+    public void T5b_希少鉱物は硫黄だけ()
+    {
+        Assert.True(Catalog.IsScarceMineral(Catalog.SulfurId), "硫黄が希少鉱物でない");
+        foreach (int g in new[] { Catalog.GoldOreId, Catalog.TinOreId, Catalog.SaltpeterId, Catalog.SilverId })
+            Assert.False(Catalog.IsScarceMineral(g), $"{Catalog.Goods[g].Name} が希少鉱物");
     }
 
     [Fact]

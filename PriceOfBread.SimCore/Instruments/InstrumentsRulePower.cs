@@ -59,7 +59,7 @@ public static partial class Instruments
     internal sealed class RpSnap
     {
         public TrEntry[] Tr = []; public int Tc; public int[] SeaNodeOf = [], LandNode = []; public double[] SeaHalf = [], TerrCost = [], LandRatio = [], LandGraft = [];
-        public bool[] SuezOkN = [], PanOkN = []; public double LandRoute; public Dictionary<Region, int> Idx = new(ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);
+        public bool[] SuezOkN = [], PanOkN = []; public Dictionary<Region, int> Idx = new(ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);
         public double[]? Km;   // tc×tc の遅延の表（NaN＝未計算）
         public RpHead? Head;   // (1147) 四半期の頭の取り分の写し（rponset_s が選ばれた時だけ）
         public double Get(int a, int b, double[]? landRatioOverride = null)
@@ -70,14 +70,14 @@ public static partial class Instruments
             return v;
         }
         static double[] NewKm(int tc) { var k = new double[tc * tc]; System.Array.Fill(k, double.NaN); return k; }
-        double PairKmCoreOf(int a, int b, double[] lr) => InternationalMarket.PairKmCore(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, TerrCost, lr, LandNode, LandGraft, LandRoute, a, b, out _);
+        double PairKmCoreOf(int a, int b, double[] lr) => InternationalMarket.PairKmCore(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, TerrCost, lr, LandNode, LandGraft, a, b, out _);
         // 凍結の印は清算が表を組む時に書く計器でない欄を読むだけ。〔履歴 InstrumentsRulePower.cs#4〕
         public TrEntry[] TrNf = [];
         public double[]? KmNf;
         public double GetNf(int a, int b)
         {
             KmNf ??= NewKm(Tc); int ix = a * Tc + b; double v = KmNf[ix];
-            if (double.IsNaN(v)) { v = InternationalMarket.PairKmCore(TrNf, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, TerrCost, LandRatio, LandNode, LandGraft, LandRoute, a, b, out _); KmNf[ix] = v; }
+            if (double.IsNaN(v)) { v = InternationalMarket.PairKmCore(TrNf, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, TerrCost, LandRatio, LandNode, LandGraft, a, b, out _); KmNf[ix] = v; }
             return v;
         }
     }
@@ -87,14 +87,14 @@ public static partial class Instruments
     internal static RpSnap? RpSnapOf(Diplomacy d) => RpSnaps.TryGetValue(d, out var s) ? s : null;
 
     /// <summary>複写の口（BilateralMarket.StepBilateral の中で毎回呼ばれ、頭の On／Wants の門で何もせず戻る・実際に写すのは四半期の最初の清算）。値を書かない・清算の配列を握らない（長さ tc だけ写す）。</summary>
-    internal static void RpSnapshot(bool firstClearingOfQuarter, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, double landRoute)
+    internal static void RpSnapshot(bool firstClearingOfQuarter, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft)
     {
         if (!Tg.Rk && !Tg.RouteKm) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ（(1549) migration_s・xmig_s の routeKm も写しを引く）
         if (!On || !firstClearingOfQuarter) return;   // 計器の門はここで読む（清算の側の On の読みを増やさない・OnDoubleReadScanTests）
         if (!(Wants("rulepower_s") || Wants("rulepeace_s") || Wants("rponset_s") || Wants("migration_s") || Wants("xmig_s"))) return;
         if (nations.Count == 0 || nations[0].World.Diplomacy is not { } dip) return;
         RpSnapCount++;
-        var s = new RpSnap { Tc = tc, LandRoute = landRoute, Tr = new TrEntry[tc], SeaNodeOf = new int[tc], SeaHalf = new double[tc], TerrCost = new double[tc], LandRatio = new double[tc], LandNode = new int[tc], LandGraft = new double[tc], SuezOkN = (bool[])suezOkN.Clone(), PanOkN = (bool[])panOkN.Clone() };
+        var s = new RpSnap { Tc = tc, Tr = new TrEntry[tc], SeaNodeOf = new int[tc], SeaHalf = new double[tc], TerrCost = new double[tc], LandRatio = new double[tc], LandNode = new int[tc], LandGraft = new double[tc], SuezOkN = (bool[])suezOkN.Clone(), PanOkN = (bool[])panOkN.Clone() };
         System.Array.Copy(tr, s.Tr, tc); System.Array.Copy(seaNodeOf, s.SeaNodeOf, tc); System.Array.Copy(seaHalf, s.SeaHalf, tc); System.Array.Copy(terrCost, s.TerrCost, tc);
         System.Array.Copy(landRatio, s.LandRatio, tc); System.Array.Copy(landNode, s.LandNode, tc); System.Array.Copy(landGraft, s.LandGraft, tc);
         for (int i = 0; i < tc; i++) s.Idx[tr[i].r] = i;
@@ -242,7 +242,7 @@ public static partial class Instruments
                     // 鉄道の 3 通り：発見の門（今）＝複写の比／線路なし＝LandSeaCostRatio／満線＝LandSeaCostRatio×RailCostFraction
                     System.Array.Fill(noRail, c.LandSeaCostRatio); System.Array.Fill(full, c.LandSeaCostRatio * PoliticalQuantities.Clamp01(c.RailCostFraction));
                     rr.RhoRailGate = RulePowerReach(km); rr.RhoNoRail = RulePowerReach(snap.Get(capIx, di, noRail)); rr.RhoFullRail = RulePowerReach(snap.Get(capIx, di, full));
-                    InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, lr, snap.LandNode, snap.LandGraft, snap.LandRoute, capIx, di, out bool landFlag);
+                    InternationalMarket.PairKmCore(snap.Tr, snap.SeaNodeOf, snap.SeaHalf, snap.SuezOkN, snap.PanOkN, snap.TerrCost, lr, snap.LandNode, snap.LandGraft, capIx, di, out bool landFlag);
                     rr.DirectLand = landFlag;
                 }
                 else { rr.RhoRailGate = rr.RhoNoRail = rr.RhoFullRail = rr.DirectKm = double.NaN; }
