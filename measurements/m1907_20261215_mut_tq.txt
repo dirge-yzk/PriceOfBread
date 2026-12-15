@@ -1,0 +1,19 @@
+(1907) c266tq 突然変異の記録（使い捨てに SimCore を書き換え・赤を見て git checkout で戻した＝SimCore は 0 行）
+赤＝失敗が 1 以上。フィルタ CrimeTests と PriceRoundTripTests の 6 本
+
+== M1 crime
+  失敗 PriceOfBread.Tests.CrimeTests.犯罪の率は闘争度だけが違う州の間でビットで同じ [20 ms]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+== M2 flowIn
+  失敗 PriceOfBread.Tests.PriceRoundTripTests.新1_在庫に入った輸入は流れで2度読まない [920 ms]
+  失敗 PriceOfBread.Tests.PriceRoundTripTests.新5_輸入が需要を超える月おきの盤面で値の向きは往復しない [6 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+
+M1＝Crime.cs :25 の (1−order) を Clamp01(order÷州の闘争度) に（州の秩序を読ませる）→新しい犯罪の試験 1 本が赤（既存の上限の試験は緑のまま＝穴だった所を新しい試験が塞ぐ）
+M2＝MarketFlow.cs :69 flowIn に LastImport を戻す→新1 と新5 が赤
+
+差分
+-            double crimeRate = c.CrimeBase * (1.0 - order) * PoliticalQuantities.Clamp01(c.CrimeMilitancyWeight * criminal / regionPop) * (1.0 + c.CrimeUrbanWeight * urbanShare);
++            double crimeRate = c.CrimeBase * (1.0 - PoliticalQuantities.Clamp01(order / Math.Max(1e-9, criminal / regionPop))) * PoliticalQuantities.Clamp01(c.CrimeMilitancyWeight * criminal / regionPop) * (1.0 + c.CrimeUrbanWeight * urbanShare);
+-            double flowIn = m.LastProduced;   // (1902) c265pr 届いた輸入は Stock に入っている＝流れの側では読まず stockSide の側で 1 度だけ（不足を 1 回で埋めた量を〈毎月来る流れ〉に見ない）
++            double flowIn = m.LastProduced + m.LastImport;   // (1902) c265pr 届いた輸入は Stock に入っている＝流れの側では読まず stockSide の側で 1 度だけ（不足を 1 回で埋めた量を〈毎月来る流れ〉に見ない）
