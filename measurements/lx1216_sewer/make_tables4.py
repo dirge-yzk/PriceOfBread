@@ -72,6 +72,11 @@ def write(path, head, rows):
             f.write('\t'.join(str(x) for x in r) + '\n')
 
 
+def rundir(runs, p):
+    d = os.path.join(runs, f'arm_{p}')
+    return d if os.path.isdir(d) else os.path.join(runs, p)
+
+
 def main():
     ext, runs, outd = sys.argv[1:4]
     os.makedirs(outd, exist_ok=True)
@@ -91,13 +96,13 @@ def main():
         nq9 = sum(int(r['value']) for r in crit if r['kind'] == 'nq' and r['nation'] in NATIONS)
         flags, fails, cpus, walls, gq = [], [], [], [], []
         for p in ARMS[a]:
-            rp = os.path.join(runs, f'arm_{p}', 'report.txt')
+            rp = os.path.join(rundir(runs, p), 'report.txt')
             txt = open(rp, encoding='utf-8').read() if os.path.exists(rp) else ''
             m = re.search(r'損失financing率が高い[：:]\s*(\d+)\s*/\s*(\d+)', txt)
             flags.append(f'{m.group(1)}/{m.group(2)}' if m else '0')
             m = re.search(r'ハーネス不合格[：:]\s*(\d+)\s*/\s*(\d+)', txt)
             fails.append(f'{m.group(1)}/{m.group(2)}' if m else '-')
-            cp = os.path.join(runs, f'arm_{p}', 'cost.txt')
+            cp = os.path.join(rundir(runs, p), 'cost.txt')
             ct = open(cp, encoding='utf-8').read() if os.path.exists(cp) else ''
             m = re.search(r'1試合あたりの CPU\s*([\d.]+)\s*秒', ct)
             if m:
@@ -154,7 +159,7 @@ def main():
                 by[(r['nation'], y)][c].append(fnum(r[c]))
         rows = [[nm, y] + [g(med(by[(nm, y)][c]), 4) for c in ['popK', 'cdrPerMille', 'homePopK', 'homeHealthDemand', 'homeHealthPriceMed']]
                 for nm in NATIONS for y in DEC if (nm, y) in by]
-        write(os.path.join(outd, f'2_population_{a}.tsv'), ['nation', 'year', 'popK', 'deathRatePerMille', 'homePopK', 'homeHealthDemand', 'homeHealthPriceMed'], rows)
+        write(os.path.join(outd, f'2_population_{a}.tsv'), ['nation', 'year', 'popK', 'deathRatePerMille', 'homePopMillions', 'homeHealthDemand', 'homeHealthPriceMed'], rows)
 
     # 3：財（本国の値段の比・配給）と建設（国×10 年）
     for a in arms:
@@ -219,7 +224,7 @@ def main():
                 h1 = med([fnum(r['homePopK']) for r in D['W1']['pop'] if r['nation'] == nm and int(r['year']) == y])
                 rows.append([nm, f'pop{y}', '', '', '', '', '', '', g(p0, 5), g(p1, 5), g(h0, 5), g(h1, 5)])
     write(os.path.join(outd, '5_W1_vs_W0.tsv'), ['nation', 'year', 'producingW0', 'producingW1', 'infraFillW0', 'infraFillW1', 'diseaseW0', 'diseaseW1',
-                                               'popK_W0', 'popK_W1', 'homePopK_W0', 'homePopK_W1'], rows)
+                                               'popK_W0', 'popK_W1', 'homePopMillions_W0', 'homePopMillions_W1'], rows)
 
     # 6：採算 0 なのに産出のある州（9 国・全ての州・全ての年末の和・種の中央値）
     rows = []
@@ -237,7 +242,7 @@ def main():
     est = defaultdict(lambda: defaultdict(list))
     for a in arms:
         for p in ARMS[a]:
-            cp = os.path.join(runs, f'arm_{p}', 'cost.txt')
+            cp = os.path.join(rundir(runs, p), 'cost.txt')
             if not os.path.exists(cp):
                 continue
             on = False
