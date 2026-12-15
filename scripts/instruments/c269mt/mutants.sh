@@ -4,8 +4,8 @@
 T="${1:?木}"; W="${2:?作業フォルダ}"; OUT="${3:?出力}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 F='FullyQualifiedName~MeatPriceDataTests|FullyQualifiedName~NutritionTests|FullyQualifiedName~BreakDetectionTests|FullyQualifiedName~HouseholdProductionTests|FullyQualifiedName~LaborPerOutputOfTests|FullyQualifiedName~SulfuricAcidSodaAshTests|FullyQualifiedName~SecondRecipeContentsTests|FullyQualifiedName~FullChainTests.畳んだ中間財'
-: > "$OUT"
-for M in none flag0 MD1 MD2 MD3 MD4 MD5; do
+[ -n "$MUTS" ] || : > "$OUT"
+for M in ${MUTS:-none flag0 MD1 MD2 MD3 MD4 MD5}; do
   git -C "$T" checkout -q HEAD -- . || exit 2
   python -I -X utf8 "$HERE/mutate.py" "$T" "$M" >> "$OUT" 2>&1 || { echo "$M 置き換えの失敗" >> "$OUT"; continue; }
   dotnet build "$T/PriceOfBread.Tests" -c Release --artifacts-path "$W/mutart" > "$W/mut_build_$M.log" 2>&1 || { echo "$M ビルドの失敗" >> "$OUT"; continue; }

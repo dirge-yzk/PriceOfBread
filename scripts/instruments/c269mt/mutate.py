@@ -33,7 +33,11 @@ elif M == 'MD3':     # 肉の歩留まりを戻す（目録と goods.json の両
     gj_qty('肉', 19, '2.2', '0.6')
 elif M == 'MD4':     # 工場の口を戻す
     rep(CAT, 'BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.5', 'BreadId => 0.25, _ => 0.5')
-elif M == 'MD5':     # 缶詰の栄養を 0.5（目録だけ）
+elif M == 'MD5':     # 缶詰の栄養を 0.5（目録と goods.json の両方＝走る値は goods.json から読む・Catalog.LoadGoods）
     rep(CAT, 'I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.005)', 'I(SaltId,0.2)], Nutrition: 0.5, WearRatePerMonth: 0.005)')
+    b = open(GJ, 'rb').read().decode('utf-8')
+    i = b.index('"name": "缶詰"'); j = b.index('"nutrition": 1', i); assert j - i < 800
+    b = b[:j] + '"nutrition": 0.5' + b[j + len('"nutrition": 1'):]
+    open(GJ, 'wb').write(b.encode('utf-8'))
 else:
     sys.exit('unknown ' + M)

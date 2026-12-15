@@ -120,3 +120,9 @@
   〈食の 8 財の外は正でない〉へ直す。Assert の向き（8 財は全て 1.0・正の財は 8）は変えない。旧の盤面に番人を固定する形ではない（データの外の不変条件）。
   突然変異の表は直した後の木で取り直す（measurements/m1917_20261215_mutants.txt）。
 - 台本 mutants.sh の戻しを〈git checkout HEAD -- .〉へ直した（旗 0 の変異が索引を書き換え、後の変異の戻しが旧の値へ戻る不具合・1 回目は途中で止めた）。
+
+━━ 追記 2（腕の前・突然変異の 2 回目の後） ━━
+- 走る値は goods.json から読む（Catalog.LoadGoods・Catalog.cs:168。目録の手書きの表 BuiltinGoods は BreakDetectionTests が goods.json と比べるだけ）。
+  よって ㉚ の表の〈MD1 シミュは同じ〉は誤り：MD1（goods.json の直し忘れ）は走る歩留まりを旧へ戻す＝MD3 と同じく基本の値段が動く（紙の GD2・GD3 は MD3 の行と同じ見込み〈推〉）。単体の試験では BreakDetectionTests に加えて TD1・TD2 も赤。
+- MD5 を〈目録と goods.json の両方の缶詰の栄養を 0.5〉へ直した（目録だけでは走る値が動かず、TD3 は緑・BreakDetectionTests だけが赤だった＝2 回目の表の〈MD5目録だけ〉の行）。
+- 突然変異の表（直した後の木 2655cd972 の上・絞った試験 33 本・trx）：measurements/m1917_20261215_mutants.txt。
