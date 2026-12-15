@@ -92,11 +92,11 @@ public class FranceTests
     }
 
     [Fact]
-    public void 工場補助金は基礎貨幣を保存する()   // 国庫が赤字を肩代わり＝国庫→所有者で保存
+    public void 工場補助金は基礎貨幣を保存する()   // 国庫が売上に上乗せ（(1918) c269sb）＝国庫→作り手で保存
     {
         var sim = new Simulation(Fr(1789), new NullAgent());
         double base0 = sim.World.BaseMoney.Value;
-        foreach (var p in sim.World.Region.Producers) p.SubsidyRate = new Share(1.0);   // 全工場に満額補助金（赤字工場の肩代わりを発火・2026-07-19率化）
+        foreach (var p in sim.World.Region.Producers) p.SubsidyRate = new Share(1.0);   // 全工場に率 1 の補助金（売上の上乗せを全工場で発火・(1918) c269sb）
         var ex = Record.Exception(() => sim.Run(20));
         Assert.Null(ex);
         Assert.True(System.Math.Abs(sim.World.BaseMoney.Value - base0 - sim.World.CumulativeTradeFlow.Value - sim.World.CumulativeGoldMinted.Value - sim.World.CumulativeFiatIssued.Value) < 1e-6 * base0, "工場補助金で基礎貨幣保存が破れた");

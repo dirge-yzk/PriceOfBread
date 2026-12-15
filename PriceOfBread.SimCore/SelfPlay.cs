@@ -1063,22 +1063,11 @@ public sealed class UtilityAgent : INationAgent
                     if (Catalog.Goods[pr.GoodId].Tier == GoodTier.Service) continue;
                     if (Catalog.FactorySpec(pr.GoodId).Category == "軍需")
                     {
-                        bool want = atWar && fiscalStress < 0.5;
-                        if (pr.Subsidized != want)
-                        {
-                            if (Instruments.On) Instruments.SubsidyWrite(w, rg, pr, want);
-                            w.SetSubsidy(ri, pr.GoodId, want);
-                        }
-                    }
-                    else if (w.Coef.AiDevelopmentalSubsidy > 0 && s == Stance.Industrialize
-                             && Catalog.Goods[pr.GoodId].Tier is GoodTier.Intermediate or GoodTier.Producer)
-                    {
-                        bool want = !atWar && fiscalStress < 0.5 && pr.SmoothedMargin < 0 && !pr.Bankrupt;
-                        if (pr.Subsidized != want)
-                        {
-                            if (Instruments.On) Instruments.SubsidyWrite(w, rg, pr, want);
-                            w.SetSubsidy(ri, pr.GoodId, want);
-                        }
+                        // (1918) c269sb 条件が立つ決めの度に今の赤字の割合（1−値段÷mc）を書き直す＝比例・上乗せを含む採算は読まない（点けて消すの往復を作らない）。
+                        //   発展の補助の枝と旗 AiDevelopmentalSubsidy は枝ごと消した（既定 0 で効き 0）。
+                        bool want = atWar && fiscalStress < 0.5, was = pr.Subsidized;
+                        if (want || was) w.SetSubsidy(ri, pr.GoodId, want);
+                        if (Instruments.On && pr.Subsidized != was) Instruments.SubsidyWrite(w, rg, pr, pr.Subsidized);
                     }
                 }
             }
