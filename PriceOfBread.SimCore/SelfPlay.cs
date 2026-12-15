@@ -1237,7 +1237,7 @@ public static class SelfPlayMatch
                 return new NationStanding(w.Region.Name, NationalScore.Standing(w),
                     w.MeanIndustrialization, NationalScore.MeanSatisfaction(w), w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
                     w.TotalPopulation, w.SelfPower?.Military ?? 0, w.Polity, w.WarDeadCumulative, w.Tariff,
-                    w.Suffrage, w.EducationLaw, w.Censorship, w.LaborUnion, w.WorkHours, w.CornLaws, w.LandReform, w.SerfEmancipation, w.Pension,
+                    w.Suffrage, w.EducationLaw, w.Censorship, w.LaborUnion, w.WorkHours, w.CornLaws, w.LandReform, w.SerfEmancipation, w.SocialSecurityLaw == SocialSecurityLaw.Pension ? ReformLevel.Full : ReformLevel.None,
                     PoliticalQuantities.MilitaryPoliticalRatio(w), w.ConscriptionLaw,
                     w.SelfPower?.BaseName ?? w.Region.Name,
                     (w.SelfPower is { } sp2 ? sim.Diplomacy.Suzerain(sp2)?.BaseName : null) ?? "",

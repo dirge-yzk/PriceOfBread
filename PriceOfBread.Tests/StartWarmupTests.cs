@@ -263,7 +263,7 @@ public class StartWarmupTests3
             // ★(231) 陸海の維持費の比は外す＝助走の直後に開幕の軍の確定（MultiNationSim.OpenForces：艦の播種〔OpeningNavalShares が陸海の比を置く〕）が置く（助走の動きではなく開幕の置き方・OpeningForcesTests が式と突き合わせる）。治安維持力は (233) で戻した（開幕の導出 C を差し戻した）
             D("関税", w.Tariff); D("金利", w.InterestRate); D("行政費", w.AdminSpending);
             D("治安維持力", w.BaseCoercion); D("福祉水準", w.SocialSecurity); D("実労働時間", w.WorkHoursValue); D("賃金保持", w.WomenWageRetention); D("児童労働の合法度", w.ChildLaborLegal);
-            v.Add(("年金", (long)w.Pension));
+            v.Add(("年金", (w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1L : 0L)));
             return v;
         }
         var before = BareDefault.Value.Nations.Select(n => Laws(n.World)).ToArray();   // 助走の前＝同じ Build の助走なしの盤面（共有）

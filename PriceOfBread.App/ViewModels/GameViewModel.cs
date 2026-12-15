@@ -54,7 +54,7 @@ public partial class GameViewModel : ViewModelBase
     private readonly System.Collections.Generic.HashSet<(string Key, int Level)> _lawSeen = new();   // そのゲームで一度でも開いた（法×段）＝画面の記憶・セーブには載せない
     private readonly System.Collections.Generic.List<LawDef> _lawOpenPending = new();
     private Suffrage _pfSuf; private EducationLaw _pfEdu; private CensorshipLaw _pfCen; private LaborUnionLaw _pfUni; private WorkHours _pfWh;
-    private bool _pfChild; private WomenRightsLaw _pfWomenRights; private ReformLevel _pfCorn, _pfLand, _pfSerf, _pfPen;   // ★女性の権利（統合法・2026-08-10）＝旧・財産権/参政権の2boolを1段へ
+    private bool _pfChild; private WomenRightsLaw _pfWomenRights; private ReformLevel _pfCorn, _pfLand, _pfSerf;   // ★女性の権利（統合法・2026-08-10）＝旧・財産権/参政権の2boolを1段へ
     private SocialSecurityLaw _pfSS;   // 社会保障法の段（弧3-3・2026-07-24＝段の変わり目をニュースに残す）
     private ColonialSuffrageLaw _pfColSuf; private MigrantNativeSuffrageLaw _pfMigSuf;   // 参政権の範囲2法（2026-08-16）
     private bool _pfOrderLow;          // 治安崩壊の前回値（接15・2026-07-25＝秩序<50%のエッジ通知）
