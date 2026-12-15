@@ -6,7 +6,7 @@
 #   G1 戦時の国×年の補助の支出の和÷税収（Tax＋Tariff）の和（treasledger の Subsidy は負＝支出）
 #   G2 戦時の国×年の軍需（火砲・小銃・弾薬・帆船＝Catalog.FactorySpec の〈軍需〉）の産出の和（nationgood の producedQty）
 #   G3 国庫の借越＝treasledger の _treasuryEnd＜0 の国×四半期の数（G3n）と深さの和（G3d＝負の値の絶対値の和）
-# 門: G1 は基線の 0.1〜2 倍・G2・G3n・G3d は 0.5〜2 倍。基線の和が 0 か戦時の国×年が 100 未満なら G1 は〈使えない〉。
+# 記録（追記 3 で門から記録へ移した・作者 2026-11-16 の決まり①）: G1 は基線の 0.1〜2 倍・G2・G3n・G3d は 0.5〜2 倍。基線の和が 0 か戦時の国×年が 100 未満なら G1 は〈使えない〉。
 import sys, os, csv
 from collections import defaultdict
 
@@ -85,19 +85,20 @@ def main():
     def gate(name, b, a, lo, hi, usable=True):
         nonlocal ok_all
         if not usable or b <= 0:
-            print(f"GATE\t{name}\tbase={b:.6g}\tarm={a:.6g}\tratio=NA\t使えない")
+            print(f"RECORD\t{name}\tbase={b:.6g}\tarm={a:.6g}\tratio=NA\t使えない")
             return
         q = a / b
         ok = lo <= q <= hi
         ok_all &= ok
-        print(f"GATE\t{name}\tbase={b:.6g}\tarm={a:.6g}\tratio={q:.4f}\t[{lo},{hi}]\t{'PASS' if ok else 'FAIL'}")
+        # 追記 3：門ではなく記録（作者 2026-11-16 の決まり①）。幅は事前登録のまま、内外を書くだけ。
+        print(f"RECORD\t{name}\tbase={b:.6g}\tarm={a:.6g}\tratio={q:.4f}\t[{lo},{hi}]\t{'IN' if ok else 'OUT'}")
 
     gate("G1_subsidyShareWar", gb, ga, 0.1, 2.0, tb["wy"] >= 100 and tb["sub"] > 0)
     gate("G2_munitionsWar", tb["mun"], ta["mun"], 0.5, 2.0)
     gate("G3n_overdraftQuarters", tb["odn"], ta["odn"], 0.5, 2.0)
     gate("G3d_overdraftDepth", tb["odd"], ta["odd"], 0.5, 2.0)
     print(f"TOTAL\twarNY base={tb['wy']:.0f} arm={ta['wy']:.0f}\tsubsidy base={tb['sub']:.6g} arm={ta['sub']:.6g}\ttax base={tb['tax']:.6g} arm={ta['tax']:.6g}")
-    print("VERDICT\t" + ("PASS" if ok_all else "FAIL"))
+    print("RECORD_SUMMARY\t" + ("ALL_IN" if ok_all else "SOME_OUT") + "\t記録だけ（採否の門ではない・追記 3）")
 
 
 if __name__ == "__main__":
