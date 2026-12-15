@@ -71,7 +71,7 @@ public static class Catalog
         new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02),
         new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.15)], WearRatePerMonth: 0.02),
         new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.3)], GrainChain: true, WearRatePerMonth: 0.06),
-        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,0.6)], NonTradeable: true, WearRatePerMonth: 0.15),
+        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.2)], NonTradeable: true, WearRatePerMonth: 0.15),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4 割前後〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
         new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02),
         new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.2)], WearRatePerMonth: 0.02),
 
@@ -86,7 +86,7 @@ public static class Catalog
         new(PaperId, "紙",       GoodTier.Daily,        0.10, 0.6, 1.8, [I(TimberId,1.404), I(SulfuricAcidId,0.05), I(SodaAshId,0.0406)], WearRatePerMonth: 0.02),
         new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25),
         new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.6), I(FlourId,0.2688), I(SaltId,0.05)], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,0.7), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03),
+        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.2), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）
         new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.6), I(IronId,0.25), I(TinOreId,0.05), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.005),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
         new(BeerId, "ビール",   GoodTier.Daily,        0.12, 0.7, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.06),
         new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.2)], WearRatePerMonth: 0.005),
@@ -133,7 +133,7 @@ public static class Catalog
         new(IroncladId, "装甲艦",  GoodTier.Producer,     0.0,  0.4, 1.1, [I(SteamshipId,1.0), I(SteelId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005),
         new(CheeseId, "チーズ",   GoodTier.Daily,        0.06, 0.6, 1.8, [I(LivestockId,0.6)], WearRatePerMonth: 0.03),
 
-        new(VegetableId, "野菜",     GoodTier.Staple,       0.25, 0.4, 3.0, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
+        new(VegetableId, "野菜",     GoodTier.Staple,       0.25, 0.4, 3.0, [], Nutrition: 1.0, WearRatePerMonth: 0.2),   // (1917) c269mt 雑穀・豆・根菜を含む安い主食（A095 ④・名は変えない）
 
         new(FertilizerId, "肥料",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(SulfuricAcidId,0.2336), I(LivestockId,0.45)], WearRatePerMonth: 0.005),
         new(FodderId, "飼料",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(WheatId,0.6)], WearRatePerMonth: 0.06),
@@ -350,10 +350,15 @@ public static class Catalog
     };
 
     /// 工場の産出 1 単位あたりの労働力投入（財ごとの口）。粉ひき 0.05・パン焼き 0.25（(1569) S2a のデータ・出典は measurements/m1569_20261203_prereg_s2.txt）・他は 0.5。
-    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, _ => 0.5 };
+    /// (1917) c269mt 加工肉 2.0・干物 1.3＝塩漬け・割き・塩・干し場の手間（台帳 A095 ①・measurements/m1917_20261215_prereg_mt.txt）。
+    ///   量は史料の値でなく、肉の熱量あたりの値段をパンの 2〜3 倍に届かせる差から決めた〈推〉。熱量あたりの値段の比（肉÷パン 2〜4・塩干しの魚÷パン 1.5〜3）の出典〈記憶〉：
+    ///   R. C. Allen 2001・Allen／Bassino／Ma／Moll-Murata／van Zanden 2011・J. Burnett 1966・C.-E. Labrousse 1933。
+    ///   食の財の 1 単位＝熱量の等しい量（A095 ②）。家内工業の行も同じ手間を農の口で買う（下の口と同じ値）。
+    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.5 };
 
     /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口）。米 0.88＝籾から精米の歩留まりと水田の手間（(1569) S2a）・他は 0.4。
-    public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, _ => 0.4 };
+    /// (1917) c269mt 加工肉 2.0・干物 1.3＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
+    public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.4 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
