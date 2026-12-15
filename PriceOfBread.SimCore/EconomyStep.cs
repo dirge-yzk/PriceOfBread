@@ -2345,7 +2345,7 @@ public static class EconomyStep
         if (output < 0) output = 0;
         // 上の追従式は**目標が0でも幾何級数で減るだけ**でゼロに到達しない＝1783年に内燃機関・自動車が 「生産量0.0kなのに世界シェア3%/5%」を持ち、廃棄率の分母が 1e-8 級になって 12,543,372% と出ていた。〔履歴 EconomyStep.cs#135〕
         {
-            bool unInvented = !baumol && !(gate > 0);   // 否定形＝NaN も未発明側へ倒す
+            bool unInvented = (!baumol || Bp3Sandbox.SewerRecipe == 3 && s.OpenedByRow >= 0) && !(gate > 0);   // 否定形＝NaN も未発明側へ倒す（砂場 W3：役務の 2 本目の製法も発見まで 0）
             baseOut = unInvented ? -1.0 : s.Capacity * s.LastInputFill * invAdj;
             if (unInvented) output = 0;
             else if (!(target > 0) && output < coef.TargetStockFloor) output = 0;
