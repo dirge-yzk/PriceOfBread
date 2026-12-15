@@ -15,7 +15,8 @@
   form   名が元の名か規則の名から別の規則の名へ変わった回数（四半期の末の名の差）
   rev    名が規則の名から元の名へ変わった回数
   down   名が規則の名から段の低い規則の名へ変わった回数
-  new3   新しい 3 規則（オーストリア＝ハンガリー・エジプト・ベルギー）を満たす国×四半期と最初の年と国（四半期の末の盤面）
+  new3   新しい規則（オーストリア＝ハンガリー）を満たす国×四半期と最初の年と国（四半期の末の盤面）
+  flip   新しい規則を満たす⇔満たさないが入れ替わった回数（名乗りと戻りの往復の上限の読み・先着で名乗れない分を含む）
   newnm  新しい 3 規則の名を名乗っていた国×四半期（腕の生で読む）
   uwar   統一の戦争（wars_s の行のうち unifwar_s の engineCode 0 の行と年・攻め手・標的が合う物）
   wars   wars_s の行の数
@@ -145,9 +146,9 @@ def count(rules, realms, data):
     suz = {}   # dependent -> suzerain
     di = 0
     owner = {}; capd = {}
-    out = dict(G=0, Gfree=0, form=0, rev=0, down=0, new3=0, newnm=0, uwar=0, wars=len(wars), fh=None if fh is None else fh[1], fhrows=None if fh is None else fh[0])
+    out = dict(G=0, Gfree=0, form=0, rev=0, down=0, new3=0, flip=0, newnm=0, uwar=0, wars=len(wars), fh=None if fh is None else fh[1], fhrows=None if fh is None else fh[0])
     first = {}
-    prev = {}
+    prev = {}; prevq = {}
     gnat = defaultdict(int)
     for q in sorted(own):
         while di < len(deps) and deps[di][0] < (q + 1) * 3:
@@ -186,10 +187,13 @@ def count(rules, realms, data):
         for b in o:
             if b not in alive: continue
             nm = name[q].get(b, b)
+            qn = False
             for r in rules:
                 if r["NewName"] in NEW3 and qualifies(b, r):
-                    out["new3"] += 1
+                    out["new3"] += 1; qn = True
                     first.setdefault(r["NewName"], (q, b))
+            if b in prevq and prevq[b] != qn: out["flip"] += 1   # 新しい規則を満たす⇔満たさないの入れ替わり（名乗りと戻りの往復の上限の読み）
+            prevq[b] = qn
             if nm in NEW3 and nm != b: out["newnm"] += 1
             pn = prev.get(b)
             if pn is not None and pn != nm:
@@ -223,7 +227,7 @@ def main():
     lo, hi = (int(x) for x in a.seeds.split("-"))
     rules, realms, planned = parse_rules(a.tree)
     print(f"# 規則 {len(rules)}（本表と文化の表）・事前登録の案を使った規則：{','.join(planned) or 'なし'}")
-    keys = ["G", "Gfree", "form", "rev", "down", "new3", "newnm", "uwar", "wars", "fh", "fhrows"]
+    keys = ["G", "Gfree", "form", "rev", "down", "new3", "flip", "newnm", "uwar", "wars", "fh", "fhrows"]
     for d in a.dir:
         tot = defaultdict(int); seen = 0
         print(f"== {d}")
