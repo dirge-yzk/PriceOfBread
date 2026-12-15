@@ -165,4 +165,59 @@ public class SubsidyCleanupTests
         double dEarned = (Earned(ra) - ea0) - (Earned(rb) - eb0);
         Assert.True(System.Math.Abs(dEarned - (dSub + dSf)) <= 1e-9 * want, $"④ 人々の所得の差 {dEarned:R}・国庫の正味の払い {dSub + dSf:R}");
     }
+
+    /// <summary>(1923) 腕の前の反証役の低 2：上乗せの前は赤字・後は黒字の中間の帯で、地代の割り 0.5 の工場でも国の損は上乗せで軽くならない（08-10 の裁定＝国営の持分は補助の対象外）。</summary>
+    [Fact]
+    public void G6_上乗せで黒字へ戻る中間の帯でも国の損は地代の割りに依らず上乗せで動かない()
+    {
+        const double rho = 1.0, pay = 1.0, alpha = 0.5;
+        // 探り：同じ盤面を率 0 で 1 か月回し、値段の倍 k を二分で探す（売上÷投入≒0.8＝上乗せ≒(1−sf)×売上 で黒字へ戻る帯の中ほど・売上は値段に線形でない）
+        int pq = -1;
+        (double Rev, double Cost) Probe(double kk)
+        {
+            var (q, pp) = MixedBoard(19236); pq = pp;
+            var rq = q.World.Region; var prq = rq.Producers[pp];
+            prq.RentShare = new Share(alpha);
+            rq.Markets[prq.GoodId].Price *= kk;
+            EconomyStep.Run(rq, q.World.Coef, 1.0, q.World.Bank, q.World);
+            return (prq.LastRevenue, prq.LastCost);
+        }
+        double lo = 0.01, hi = 1.0, k = 0.1, ratio = double.NaN;
+        for (int it = 0; it < 40; it++)
+        {
+            k = System.Math.Sqrt(lo * hi);
+            var (rv, cs) = Probe(k);
+            Assert.True(rv > 0 && cs > 0, $"対照：探りの売上 {rv:R}・投入 {cs:R}");
+            ratio = rv / cs;
+            if (ratio > 0.75 && ratio < 0.85) break;
+            if (ratio < 0.8) lo = k; else hi = k;
+        }
+        Assert.True(ratio > 0.75 && ratio < 0.85, $"対照：探りが帯の中ほどへ届かない（売上÷投入 {ratio:R}・k {k:R}）");
+        var (a, p) = MixedBoard(19236);
+        var (b, pb) = MixedBoard(19236);
+        Assert.Equal(p, pb); Assert.Equal(pq, p);
+        var ra = a.World.Region; var rb = b.World.Region;
+        var pa = ra.Producers[p]; var pbr = rb.Producers[p];
+        pa.RentShare = new Share(alpha); pbr.RentShare = new Share(alpha);
+        a.World.FiscalFundingRatio = new Share(pay); b.World.FiscalFundingRatio = new Share(pay);
+        ra.Markets[pa.GoodId].Price *= k; rb.Markets[pbr.GoodId].Price *= k;
+        pa.SubsidyRate = new Share(rho);
+        double ea0 = Earned(ra), eb0 = Earned(rb);
+        EconomyStep.Run(ra, a.World.Coef, 1.0, a.World.Bank, a.World);
+        EconomyStep.Run(rb, b.World.Coef, 1.0, b.World.Bank, b.World);
+        double r0 = pbr.LastRevenue;
+        Assert.True(r0 > 0, $"対照：売上 {r0:R}");
+        Assert.True(pbr.LastRevenue < pbr.LastCost, $"対照：率 0 の双子は赤字（売上 {r0:R}・投入 {pbr.LastCost:R}）");
+        Assert.True(pa.LastRevenue > pa.LastCost, $"対照：上乗せの後は黒字（売上 {pa.LastRevenue:R}・投入 {pa.LastCost:R}）＝中間の帯");
+        Assert.Equal(alpha, EconomyStep.RentShareOf(pa, ra, a.World.Coef));
+        double sf = rb.StateSpent[(int)TreasuryCat.StateFactory] / (pbr.LastCost - r0);   // 率 0 の双子：国の損＝−付加価値×sf
+        Assert.True(sf > 0.2 && sf < 0.6, $"対照：環の中の国の取り分 {sf:R}");
+        double want = rho * pay * (1 - sf) * r0;
+        double dSub = ra.StateSpent[(int)TreasuryCat.Subsidy] - rb.StateSpent[(int)TreasuryCat.Subsidy];
+        Assert.True(System.Math.Abs(dSub - want) <= 1e-9 * want, $"① 補助の欄の差 {dSub:R}・率×r×(1−sf)×売上 {want:R}");
+        double dSf = ra.StateSpent[(int)TreasuryCat.StateFactory] - rb.StateSpent[(int)TreasuryCat.StateFactory];
+        Assert.True(System.Math.Abs(dSf) <= 1e-9 * want, $"③ 国の損の差 {dSf:R}（地代の割り {alpha} にだけ国の取り分を掛けると国の損が (1−割り)×sf×|赤字|＝{(1 - alpha) * sf * (pbr.LastCost - r0):R} 軽くなる）");
+        double dEarned = (Earned(ra) - ea0) - (Earned(rb) - eb0);
+        Assert.True(System.Math.Abs(dEarned - (dSub + dSf)) <= 1e-9 * want, $"④ 人々の所得の差 {dEarned:R}・国庫の正味の払い {dSub + dSf:R}");
+    }
 }
