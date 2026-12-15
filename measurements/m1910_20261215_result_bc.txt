@@ -1,0 +1,5 @@
+(1910) c267bc 結果（木 db1c6897d＝SimCore は f22019cd6 から変わらず）
+フルスイート（SKIPINS=1・split_suite.sh・5 本）：全て緑。Tests(Category!=FullLength) 3685（H1 36・H2 93＋スキップ 1・I1 345・I2 433・R 2777）・Tests.Ui 343・FullLength 6 合格（savetest・leakhunt は split_suite の中）。--list-tests 4028・欠け 0・一致。スキップ 1＝EveryTableAloneIsByteIdenticalToFullRun（SKIPINS による＝計器の束）。
+試験の数の差：4043（ident.cfg の TESTS_NONFULL）→ 4028 ＝ −15。事前登録の −16 は足し算の誤り（内訳の和は 15：E1z 1・E4 1・C1z 1・U4 1・UI 1・L1/L6/L4 3・T1z 2・T3 1・T8 1・G5 1・G7 1・T7 1）＝合流へ渡す宣言は --tests-delta -15（結果の後の訂正・算術のみ）。
+突然変異 M1〜M7：measurements/m1910_20261215_mut_bc.txt（7 本とも名指しの試験が赤）。
+名指しの試験 75 本：緑（修正の途中・FlagLifeTableTests と DormantIdentityTests を含む）。
