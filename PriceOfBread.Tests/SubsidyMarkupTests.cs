@@ -65,6 +65,23 @@ public class SubsidyMarkupTests
     }
 
     [Fact]
+    public void T6_採算は上乗せを含む売上の単価で見る()
+    {
+        // 突然変異 μ8（採算に ρe を入れない）が T1〜T5 で緑だった＝同じ線で足した番人（事前登録の追記 2）。
+        const double rho = 0.6;
+        var (a, p) = Board(19186);
+        var (b, pb) = Board(19186);
+        Assert.Equal(p, pb);
+        var pa = a.World.Region.Producers[p]; var pbr = b.World.Region.Producers[p];
+        Assert.Equal(pa.SmoothedMargin, pbr.SmoothedMargin);
+        pa.SubsidyRate = new Share(rho);
+        Step(a); Step(b);
+        double rhoE = rho * a.World.FiscalFundingRatio.Value * (1.0 - World.StateProfitShare(pa));
+        Assert.True(rhoE > 0 && pbr.LastRevenue > 0, $"対照：実効の率 {rhoE:R}・売上 {pbr.LastRevenue:R}");
+        Assert.True(pa.SmoothedMargin > pbr.SmoothedMargin, $"補助のある工場の平滑した採算 {pa.SmoothedMargin:R}・無い双子 {pbr.SmoothedMargin:R}（上乗せが採算に入っていない）");
+    }
+
+    [Fact]
     public void T3a_補助の率は値段とmcだけで決まり上乗せを含む採算を読まない()
     {
         var (sim, p) = Board(19183);
