@@ -113,6 +113,18 @@ public partial class GameViewModel
         return o;
     }
 
+    /// <summary>自国で作り手の居るレシピの本数が一番多い財（撮影の確かめ用＝選択財の欄はグラフが高さを分け合うので、本数が多いほど 1 本が低い）。</summary>
+    internal (int Count, string Name) MaxRecipeCount()
+    {
+        int maxN = 0; string name = "";
+        for (int g = 0; g < Catalog.Goods.Length; g++)
+        {
+            int n = ProductionDiag.ExplainRecipeCosts(_player, g).Length;
+            if (n > maxN) { maxN = n; name = Catalog.Goods[g].Name; }
+        }
+        return (maxN, name);
+    }
+
     /// <summary>レシピの式（作者 12-15「A×0.5 + B×1」）＝投入の財名×産出 1 単位あたりの量を「 + 」でつなぐ。労働も書く（加工の手間はレシピで違う）。</summary>
     public static string RecipeExpr(IEnumerable<Input> inputs)
         => string.Join(" + ", inputs.Where(i => i.GoodId >= 0 && i.GoodId < Catalog.Goods.Length).Select(i => $"{Catalog.Goods[i.GoodId].Name}×{i.QtyPerOutput:0.###}"));

@@ -34,6 +34,7 @@ public partial class MainWindow
             gvm.SelectProdGood(Catalog.SteelId);
             await Task.Delay(1000);
             Capture(dir, $"{no():D2}_S6_生産_財を選んだ.png");
+            // 財を外して財の表が戻った時の題（2026-12-15：隠して戻した欄の題が白く抜けた＝題の枠の高さが 15 に縮み、字は残っていた）
             foreach (var sec in gameView.GetVisualDescendants().OfType<Section>().Where(x => x.Key is "goods" or "detail" or "regions"))
             {
                 var tb = sec.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Classes.Contains("section"));

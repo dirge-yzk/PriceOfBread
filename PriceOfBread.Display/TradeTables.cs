@@ -61,7 +61,7 @@ public static class TradeTables
         for (int g = 0; g < gc; g++)
         {
             if (!(g < src.Length && src[g] > 1e-9)) continue;
-            double p = g < wp.Count ? Math.Max(wp[g], 1e-9) : 1.0;
+            double p = WorldPriceOf(wp, g);
             double dom = g < w.Region.Markets.Length ? w.Region.Markets[g].Price * w.ExchangeRate : p;   // 自国（首都州）の相場を為替で世界価格と同じ建て値にした額＝世界価格比の分子（財の値段・財の表と同じ式。為替を掛けない旧は左右の表で 1〜2 ポイント食い違った）
             double ratio = p > 1e-9 ? dom / p : double.NaN;
             double fraction;
@@ -73,7 +73,7 @@ public static class TradeTables
                 double demand = demandByGood[g];
                 fraction = demand > 1e-9 ? Math.Min(1.0, qtyMonthly / demand) : 0;
             }
-            result.Add(new TradeLine(g, Catalog.Goods[g].Name, src[g], src[g] / mpc, ratio, fraction, TopPartner(g, !exports), src[g] / mpc / p));
+            result.Add(new TradeLine(g, Catalog.Goods[g].Name, src[g], src[g] / mpc, ratio, fraction, TopPartner(g, !exports), src[g] / mpc / p));   // 量＝MonthlyQuantity と同じ式
         }
         return result.OrderByDescending(l => l.Raw).ToList();   // 額の降順（安定＝同額は財の番号順）
     }
@@ -99,6 +99,17 @@ public static class TradeTables
         Col.Number<TradeLine>("share", "世界シェア", Unit.Share, l => l.Fraction),   // その財の世界の輸出に占める割合
         Col.Number<TradeLine>("value", "金額", Unit.MoneyPerMonthSmall, l => l.MonthlyValue),
     ]);
+
+    private static double WorldPriceOf(IReadOnlyList<double> wp, int g) => g < wp.Count ? Math.Max(wp[g], 1e-9) : 1.0;
+
+    /// <summary>財 1 つの輸出量か輸入量（月割・国をまたぐ取引だけ）＝貿易の表の「輸出量」と同じ式（清算 1 回分の額÷世界価格÷清算の月数）。
+    /// 生産のページの選択財の欄が読む（州の市場の移出・移入は自国の州の間の取引も含み、月初に 0 へ戻る＝国の輸出入の量にならない・2026-12-15）。決済の前は 0。</summary>
+    public static double MonthlyQuantity(MultiNationSim sim, World w, int g, bool exports)
+    {
+        var src = exports ? w.ExportsByGood : w.ImportsByGood;
+        if (src is null || g < 0 || g >= src.Length || !(src[g] > 1e-9)) return 0;
+        return src[g] / w.Coef.MonthsPerClearing / WorldPriceOf(sim.Market.Price, g);
+    }
 
     /// <summary>清算 1 回分の輸出と輸入の総額（全額＝台帳と同じ。全ての財が表の行に入っている）。月割は呼び手が <see cref="Coefficients.MonthsPerClearing"/> で割る。</summary>
     public static (double Export, double Import) Totals(World w)

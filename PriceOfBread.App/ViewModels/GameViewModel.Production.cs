@@ -183,9 +183,10 @@ public partial class GameViewModel
     {
         var t = Catalog.Goods[gid].Tier;
         if (t != GoodTier.Intermediate) return TierName(t);
-        if (Catalog.IsScarceMineral(gid)) return "素材（産地限定）";
-        if (Catalog.IsMineral(gid)) return "素材（普遍資源）";
-        if (Catalog.IsColonial(gid)) return "素材（気候限定）";
+        // 見出しは「財名（カテゴリ）」で括弧に入る＝中の区分は「・」でつなぐ（括弧を二重にしない・2026-12-15）
+        if (Catalog.IsScarceMineral(gid)) return "素材・産地限定";
+        if (Catalog.IsMineral(gid)) return "素材・普遍資源";
+        if (Catalog.IsColonial(gid)) return "素材・気候限定";
         return "素材";
     }
 
@@ -517,7 +518,7 @@ public partial class GameViewModel
         // 集計は本体の目録の 1 本（SimCore/Display/ProductionTables）＝盤の節点（財カード）と財の表が同じ 1 周から値を取る。
         // 生産量の内訳（RGO と工場）・原料充足率・工場の棟数・技術不足の判定・過不足の率の式はそこにある（UI に第二の式を置かない）。
         var st = ProductionStats.Collect(_player);
-        var prod = st.Prod; var sold = st.Sold; var exp = st.Exp; var imp = st.Imp; var subsRate = st.SubsRate;
+        var prod = st.Prod; var sold = st.Sold; var subsRate = st.SubsRate;
         var hasProducer = st.HasProducer;
         // ★「まだ存在しない財」（作者裁定2026-08-10）＝世界のどこにも生産が無く、どの国も技術的に作れない財。
         //   判定はエンジンの純関数1本（ProductionDiag.UnavailableGoods）＝UI に第二の式を置かない。
@@ -595,16 +596,16 @@ public partial class GameViewModel
         // ★2026-08-10（作者フィードバック項目5）：設備欄の全廃で、全国の従業員（emp）・技術による産出上限（gate）・産地（hasProducer）・
         //   能力（cap）は詳細パネルから消えた＝保持もやめる（cap/gate/hasProducer は節点カードのために局所で使うだけ）。
         // ★同日 項目4：「不足」行の全廃で産出（outp）と原料充足（inpFillW）の読み手も消えた＝保持をやめた（節点カードの局所値だけ）。
-        _sProd = prod; _sSold = sold; _sExp = exp; _sImp = imp;
+        _sProd = prod; _sSold = sold;
         _sSubsRate = subsRate;
         _sUnavail = unavail;
-        ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate));
+        ApplyProdDetail(BuildProdDetail(prod, sold, subsRate));
         RefreshProdSeats();
         RefreshProdFlow();
     }
 
     // 保持した統計配列（RefreshProduction が更新）。日次の価格更新で詳細パネルだけ作り直すのに使う。
-    private double[]? _sProd, _sSold, _sExp, _sImp, _sSubsRate;
+    private double[]? _sProd, _sSold, _sSubsRate;
     private bool[]? _sBlocked, _sInactive;   // 技術不足・休止（選択だけの塗り直しへ持ち越す＝集計を再走させない）
     // ⚠2026-09-07 撤去：「供給が十分＝緑」（要望(2)前半）は作者指示で全撤去＝材は要素が多く、光っていても何が良いのか判別できないため。過不足は行の文字（緑/赤）だけで示す。
     private bool[]? _sUnavail;               // まだ存在しない財（世界のどこにも無く誰も作れない）＝価格・シェア・廃棄率・価格グラフを「—」にする（作者裁定2026-08-10）
@@ -613,7 +614,7 @@ public partial class GameViewModel
     public void RefreshProdDetail()
     {
         if (!ProductionShown || _sProd is null) return;
-        ApplyProdDetail(BuildProdDetail(_sProd, _sSold!, _sExp!, _sImp!, _sSubsRate!));
+        ApplyProdDetail(BuildProdDetail(_sProd, _sSold!, _sSubsRate!));
     }
 
     /// <summary>州別の見出し「州名」のホバー＝**工業化の州別上位8**（2026-09-23＝移送先が決まらないまま消えていた内訳を置き直す）。
@@ -649,7 +650,7 @@ public partial class GameViewModel
         return size / lp;
     }
 
-    private ProdDetail? BuildProdDetail(double[] prod, double[] sold, double[] exp, double[] imp, double[] subsRate)
+    private ProdDetail? BuildProdDetail(double[] prod, double[] sold, double[] subsRate)
     {
         int gi = _prodSelGood;
         if (gi < 0 || _pLayout is null || !_pLayout.ContainsKey(gi)) return null;
@@ -851,8 +852,9 @@ public partial class GameViewModel
             // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫の交易で輸出入だけ数字が立つ。
             ProdText = unavail ? "—" : Fmt.Qty(prod[gi]),
             SoldText = unavail ? "—" : Fmt.Qty(sold[gi]),
-            ExpText = unavail ? "—" : Fmt.Qty(exp[gi]),
-            ImpText = unavail ? "—" : Fmt.Qty(imp[gi]),
+            // 輸出量・輸入量＝国をまたぐ取引だけ（貿易の表の量と同じ式・作者 12-15「輸入量: 輸出量:」）。州の市場の移出・移入（財の表の列）は自国の州の間の取引も含む
+            ExpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: true)),
+            ImpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: false)),
             SpoilText = double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate),
             CanSubsidize = subOk,
         };
@@ -886,7 +888,7 @@ public partial class GameViewModel
              + $"\n採算 {P(u.ProfitFactor)}"
              + $"\n投入充足 {P(u.InputFill)}（素材のみ {(u.Output > QtyEps ? Fmt.Share(u.MaterialFill) : "—")}）"   // 産出が事実上0では加重平均の分母が消える＝「—」
              + $"\n在庫調整 {P(u.InventoryAdjust)}"
-             + $"\n慣性による遅れ {P(u.Inertia)}"
+             + $"\n目標への追いつき {P(u.Inertia)}"
              + $"\n能力 {Fmt.Qty(u.Capacity)}　産出 {Fmt.Qty(u.Output)}";   // 量はk統一（項目4・2026-08-10）
     }
 

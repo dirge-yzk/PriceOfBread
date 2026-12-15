@@ -543,9 +543,14 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 盤 {ps.Extent.Width}×{ps.Extent.Height} 視野 {ps.Viewport.Width}×{ps.Viewport.Height} 送り {ps.Offset}");
                 Capture(dir, $"{k++:D2}_生産タブ_盤の右下.png");
             }
+            // 自国のレシピの本数の最大（選択財の欄は流れない＝レシピのグラフが欄の高さを分け合う。本数が多い財ほど 1 本が低い）
+            {
+                var (maxN, maxName) = gvm.MaxRecipeCount();
+                BootLog.Write($"uishot: 自国のレシピの本数の最大 {maxN}（{maxName}）");
+            }
             // 選択財の欄（作者の指示 2026-12-15）：レシピごとの推移・販売価格の推移・稼働率と一番の足かせを、
             //   レシピが 2 本の財・鉱山・農場・国民が買う財・技術不足の財で踏む。欄の中で流れない＝グラフの高さが残っているかをログへ。
-            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "鉱山"), ("麦", "農場"), ("パン", "国民が買う"), ("機関車", "技術不足") })
+            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("衣料", "レシピが5本"), ("石炭", "鉱山"), ("麦", "農場"), ("パン", "国民が買う"), ("機関車", "技術不足") })
             {
                 int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
                 if (gid < 0) { BootLog.Write($"uishot: 選択財 {gname} が目録に無い"); continue; }
@@ -559,13 +564,14 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 選択財[{gname}] 推移の終わり12点 販売 [{Pts(gvm.ProdSalePrice)}] 世界 [{Pts(gvm.ProdFlowPriceWorld)}] レシピ1 [{(gvm.ProdRecipes.Count > 0 ? Pts(gvm.ProdRecipes[0].Cost) : "")}]");
                 Capture(dir, $"{k++:D2}_生産_選択財_{tag}.png");
             }
-            // 問題の一覧から財の表へ飛ぶ＝財の表（州別の工場の下）に目印が着くか
+            // 問題の一覧から財の表へ飛ぶ＝その財が選ばれ、選択財の欄に着く（財を選んでいる間は財の表を出さない・作者 12-15＝表の目印は隠れているのが正しい）
             {
                 int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
                 gvm.OpenAndFocus(PriceOfBread.SimCore.Display.Page.Production, "production.goods", coal.ToString(), "");
                 await Task.Delay(900);
                 var shown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.TableView>().Where(t => t.Snapshot?.Key == "production.goods").Select(t => $"{(t.IsEffectivelyVisible ? "見える" : "隠れた")}:{t.FocusedKey ?? "なし"}");
-                BootLog.Write($"uishot: 問題から財の表へ飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
+                var detailShown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().Any(c => c.Key == "detail" && c.IsEffectivelyVisible);
+                BootLog.Write($"uishot: 問題から財の表へ飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 選択財の欄 {(detailShown ? "見える" : "隠れた")} 表の目印 {string.Join(" ", shown)}");
                 Capture(dir, $"{k++:D2}_生産_問題から飛んだ.png");
             }
             // 生産・財の価格・貿易ページの撮影の段と検査（(501) 段3・Views/UiShotPageP1.cs）

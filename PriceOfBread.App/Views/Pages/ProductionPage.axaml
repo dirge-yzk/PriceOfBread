@@ -210,19 +210,16 @@
                     </Grid>
                     <!-- 工場の定員（労働者・機械・空き）。席の無い農場と鉱山は、能力いっぱいの時の人数を定員にする（ProductionFlow.SeatsOfSelected） -->
                     <ctl:SeatBars Grid.Row="1" Line="{Binding ProdSeats}"/>
-                    <!-- 量の 2 列。移入量・移出量は自国の州の間の取引も含む（州ごとの市場の台帳の和）。稼働率が満ちていない時は一番の足かせを横に書く -->
-                    <Grid Grid.Row="2" ColumnDefinitions="*,16,*">
-                        <StackPanel Grid.Column="0">
-                            <ctl:StatRow Label="工場数" Value="{Binding ProdFlowFactories}"/>
-                            <ctl:StatRow Label="生産量" Value="{Binding ProdDetail.ProdText}"/>
-                            <ctl:StatRow Label="移入量" Value="{Binding ProdDetail.ImpText}"/>
-                            <ctl:StatRow Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <ctl:StatRow Label="稼働率" Value="{Binding ProdUtilText}" ValueBrush="{Binding ProdUtilBrush}" Note="{Binding ProdUtilLimit}"/>
-                            <ctl:StatRow Label="国内消費" Value="{Binding ProdDetail.SoldText}"/>
-                            <ctl:StatRow Label="移出量" Value="{Binding ProdDetail.ExpText}"/>
-                        </StackPanel>
+                    <!-- 量の 2 列（行ごとの対＝工場数｜稼働率・生産量｜国内消費・輸入量｜輸出量・廃棄率・作者 12-15）。行を左右で共有する＝稼働率の横に足かせの注記が出ても対がずれない。
+                         輸入量・輸出量は国をまたぐ取引だけ（貿易の表の量と同じ式）。 -->
+                    <Grid Grid.Row="2" ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <ctl:StatRow Grid.Row="0" Grid.Column="0" Label="工場数" Value="{Binding ProdFlowFactories}" VerticalAlignment="Top"/>
+                        <ctl:StatRow Grid.Row="0" Grid.Column="2" Label="稼働率" Value="{Binding ProdUtilText}" ValueBrush="{Binding ProdUtilBrush}" Note="{Binding ProdUtilLimit}"/>
+                        <ctl:StatRow Grid.Row="1" Grid.Column="0" Label="生産量" Value="{Binding ProdDetail.ProdText}"/>
+                        <ctl:StatRow Grid.Row="1" Grid.Column="2" Label="国内消費" Value="{Binding ProdDetail.SoldText}"/>
+                        <ctl:StatRow Grid.Row="2" Grid.Column="0" Label="輸入量" Value="{Binding ProdDetail.ImpText}"/>
+                        <ctl:StatRow Grid.Row="2" Grid.Column="2" Label="輸出量" Value="{Binding ProdDetail.ExpText}"/>
+                        <ctl:StatRow Grid.Row="3" Grid.Column="0" Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
                     </Grid>
                     <!-- 左＝レシピごと（式・今の生産コスト・推移の線＝赤茶が生産コスト・灰が販売価格・同じ目盛り）。右＝販売価格（灰）と世界価格（青）の推移＝灰は左右とも販売価格。 -->
                     <Grid Grid.Row="3" ColumnDefinitions="*,10,*">
