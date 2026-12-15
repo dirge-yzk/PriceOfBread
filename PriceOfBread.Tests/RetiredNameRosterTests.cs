@@ -79,6 +79,7 @@ public class RetiredNameRosterTests
         ("WorldPension", new Regex(@"\b(w|src|fr|_player)\.Pension\b", RegexOptions.Compiled), "2026-12-15", "上書き 24 (d) ⓪・(1919) c269pn 年金の写し World.Pension を消した＝読み手は SocialSecurityLaw を直に読む"),
         ("DeletedBd1915", new Regex(@"\b(ScarceMineralOnlySulfur|LandRouteEnabled|RailLayTerrain)\b", RegexOptions.Compiled), "2026-12-15", "(1915) c268bd 焼き込みの束：旗 3 本（希少鉱物は硫黄だけ・陸路の直行・線路を敷く量に地形）を旧の道ごと消した。(1929) 番人の行を足した"),
         ("AiDevelopmentalSubsidy", new Regex(@"\bAiDevelopmentalSubsidy\b", RegexOptions.Compiled), "2026-12-15", "(1918) c269sb 発展の補助の枝と旗を消した（補助は売上の上乗せの 1 本）。(1929) 番人の行を足した"),
+        ("DeletedJs1931", new Regex(@"\b(JointStockInvestBonus|DiscoveryNeedHalfInstitution|JointStock|JointStockRow)\b|\bDiscoveryField\.Institution\b", RegexOptions.Compiled), "2026-12-12（台帳 A078〈特許〉〈株式会社〉の行を両方廃止）・2026-12-06（名簿 185「固定倍率は全て消す予定」）", "(1931) c272js 株式会社の行と倍率 JointStockInvestBonus（1.6）と制度の分野を消した（World.JointStock・Discovery.JointStockRow・半分点 DiscoveryNeedHalfInstitution ごと）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -255,5 +256,17 @@ public class RetiredNameRosterTests
     public void Worldに年金の写しの欄が戻っていない()
     {
         Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("Pension", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static));
+    }
+    /// <summary>(1931) c272js 門 G3：World に JointStock の名の欄・性質が無く、Coefficients に JointStockInvestBonus と DiscoveryNeedHalfInstitution の欄が無く、Discovery に JointStockRow が無い（反射）。
+    /// 走査の番人はコメントを除いた行の名を数えるだけ＝反射で型の側からも見る。突然変異 μ3＝Coefficients に JointStockInvestBonus を戻す → 赤。</summary>
+    [Fact]
+    public void 株式会社の倍率と行と制度の半分点の名が型に戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("JointStock", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("JointStockInvestBonus", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DiscoveryNeedHalfInstitution", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Discovery).GetMember("JointStockRow", all));
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DiscoveryNeedHalfIdea", all));   // 対照：反射が欄を見つけられる
     }
 }

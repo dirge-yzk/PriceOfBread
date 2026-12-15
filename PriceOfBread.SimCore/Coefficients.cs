@@ -45,8 +45,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double EliteForFullTech = 0.5;         // 基礎採用/革新に要るエリート水準（厳しい＝乏しい社会は失敗型）
     public double ScoreInertiaRate = 0.02;   // 序列に使う国力を在庫化する1四半期あたりの追従率
 
-    // --- 制度（発見の表の制度の行の2値＝2026-10-01 (152)・設計 §1A-6）---
-    public double JointStockInvestBonus = 1.6;    // 株式会社：工業化投資 ×これ（中産の資本が株で工業へ＝資本調達の拡大の proxy）
+    // --- 株式の過熱・研究と招聘（制度の行は (1931) c272js で消した）---
     public double EquityHeatEuphoria = 0.05;      // 株式バブル（金融改革②）：与信過熱(FinancialHeat 0..1.5)×これ を投資ハードルから減じる＝過熱→株高→投資ブーム→Confidence崩壊で恐慌
     public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）
     public Share ModernizationToRecruit = new(0.05);   // 近代化予算のうち招聘へ回す割合

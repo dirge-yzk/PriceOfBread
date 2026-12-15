@@ -1,0 +1,111 @@
+(1931) c272js 事前登録（挙動・門の型：単体）＝株式会社の行と倍率 JointStockInvestBonus（1.6・名簿 185）と制度の分野 Institution を消す
+波272・線 5-1（上書き 24 (c) ②・上書き 20 (b) ②・台帳 A078）。00一覧〈次の波（波272〜）〉の 3 行目〈線 5-1〉と 9 行目の 2 の 56′ をこの線で閉じる。
+枝 c272js（e420c17aab から）・worktree D:/PoB_work/wt_c272js・作業フォルダ D:/PoB_work/c272js_work。書いたモデル：Claude Opus 5.5。
+仕様：D:/PoB_work/spd_1128/invest_lines_1215_v2.txt §5-1・§9 の 1（推奨〈行と 1.6 倍の掛け算だけを消す・銀行と信用で貯えを回す役目は ver2.0 の後〉＝作者「全て推奨で」で推奨を採った）。読み：D:/PoB_work/spare_1205/reads_1212/js.md。
+
+== 3 回の規則 ==
+- 題〈株式会社の削除〉の 1 回目。c241js・c242js（2 の 56〈必要性の比の形〉・腕の前で 2 回外した）は別の題（必要性の形）なので数えない。
+- (ii) 前の形との違い：この題の前の形は無い（1 回目）。
+
+== 形（置き換える旧の規則）==
+旧の規則：株式会社（発見の表の制度の行・Catalog.cs:440）を見つけた国は、州の資本家の民間の建設の望み desiredGrowth に ×1.6（EconomyStep.cs:978〜979）。必要性＝国の工場の席の値打ち÷国の年の所得（Discovery.cs:221・:473〜480・:233）。半分点 DiscoveryNeedHalfInstitution（p06:102）。
+新：desiredGrowth＝IndInvestmentSpeed×max(0, netReturn)（ほかの項＝吸収・席の埋まりと掛ける順は変えない）。消す物（旗を作らず直に消す＝12-14・A087）：
+- EconomyStep.cs:978 の jointStock と :979 の掛け算・:993 の ConsTerms の引数（〔履歴 EconomyStep.cs#149〕の印は消さず同じ行に残す）
+- Coefficients.cs:49 JointStockInvestBonus・Coefficients.p06_rank_discovery.cs:102 DiscoveryNeedHalfInstitution
+- World.cs:164 JointStock
+- Discovery.cs：列挙の Institution（:3）・JointStockRow（:192）・IsSpread の Institution（:207）・SpreadSource の制度の枝（:212）・SpreadNeed の株式会社の枝と引数 seatShare（:218〜:221）・SeatValueShare（:233）・seatValue／earnedSum／seatBundles と州の席と所得の和の環（:473〜:480＝読み手は株式会社の必要性だけ・grep で確かめた）・NeedHalf の Institution の枝（:617）
+- Catalog.cs:440 の行（制度の分野はこの 1 行だけ＝列挙ごと消す）
+- 計器：Instruments.cs の ConsTerms の引数 joint・ConAcc.TermJoint・ClearTerms・cons の見出しの列 jointStockFactorMean と行の 2 か所（:1317・:1325）。InstrumentsCapvan.cs の CapvanConsTerms の引数 joint・列 cnLostJoint（capvan_s）・cnLostAll は吸収と冷えだけを外す形 min(d/absorb, pre) へ（列の添字 CvCnLostAll 以降が 1 つ詰まる）
+- 画面：Display/DiscoveryTables.cs の Institution の枝（政府の組は〈鉄道〉の行＝機関車の行から作る行が残るので、組そのものは残す＝下の〈指示から外れる所〉）・App/ViewModels/GameViewModel.News.cs:93 の _pfJoint と :261 の施行の知らせ
+- 名簿の番人：RetiredNameRosterTests の末尾に名 JointStockInvestBonus・DiscoveryNeedHalfInstitution・JointStock・JointStockRow・DiscoveryField.Institution
+- docs/機能の台帳.md の錨（S01-H006b・S01-H006d・洗-S07-080 の行）
+古い台本は触れない（記録に名指す）：scripts/instruments/i1/an_i1.py（jointStockFactorMean）・c183fs/probe_g4.cs.txt・c239sw/paper_sw.py・c260lu/mk_col13.py・dsc4〜dsc7・dscd・dt415・ind4・m1805/jsneed.py・need159・sm7_620/mut_sm5.py。App のマニュアル（PriceOfBread.App/マニュアル.html:190・:294 の株式会社の文）は名指しの外＝触れない・記録。
+新しい状態・係数・旗：足さない。
+
+指示から外れる所（先頭に書く）：指示は〈政府の組が空になるので組ごと消す〉。実際は政府の組に〈鉄道〉の行（DiscoveryTables.cs:42〜43・機関車の行の 2 値・V16）が残るので組は空にならない＝組を消すと鉄道の施行の表示が消える。だから組は残し、Institution の枝だけを消す（Tests.Ui の鉄道の Assert はそのまま）〈AI の推奨・確認待ち〉。
+
+== 予言（腕の前・紙の台本の出力つき）==
+1. 計算量：.cost の推定は減る向き（0〜−0.5 秒の桁）。発見の判定で国×四半期 1 回の〈州ごとの工場の席と所得の和〉の環が消え、行が 1 つ減る。CostLedger の件数（発見：国×四半期）は変わらない。
+2. M（計器つき 10 種）で、株式会社を持つ国の州の民間の建設の望みが 1/1.6。紙の台本（基線の生 D:/PoB_work/keep_1930/base_ins の capvan_s の cnLostJoint＝〈望みを 1/1.6 にして予算と比べ直した時の建つ額の差〉）で、1850〜1913 年の民間の建つ額の新÷旧は 0.636（種 1〜10 で 0.635〜0.639・額で重みづけ）〈推・静的な見積もり＝値段・配給・予算の動きを止めた〉。js.md の国年の中央値の見積もりは 0.72〜0.75。腕では値段と配給が動くので、腕÷基線はこの 2 つの間か、それより 1 に近い向き（配給が切っていた分が戻る）と予言する。1783〜1799 年は 0.913・1800〜1849 年は 0.725・1914〜1950 年は 0.634（同じ台本）。
+3. 予算が縛る州では差は 0（建つ量＝min(望み, 予算)・EconomyStep.cs:990）。
+4. ほかの発見の開く年は、添字のずれのほかは変わらない向き（伝わりの枠 SpreadRows は 5→4・思想の行の必要性と伝わりの式は変えない）。ただし建設の額が変わるので工場の席と技師の量が動き、物の行の開く年は軌道ごと動き得る（記録）。
+5. 計器の表：cons_s の列 jointStockFactorMean が消える（35→34 列）・capvan_s の列 cnLostJoint が消える（右端の 3 列 cnLostAll・cnChillN・cnSkipN が 1 つ左へ）。disc の表の株式会社の行が無くなる。
+
+== 門（単体・結果を見た後に変えない）==
+G1（機構）望みの式が財を持たない行（今は思想の 4 行・旧の木では株式会社を含む 5 行）の有無で変わらない：双子の盤面（France・種 21・Grown と同じ 8 四半期の助走・投資家の貯え 1e9＝予算が縛らない）で、Discovered の Good==NoGood の行を全て偽にした盤面と全て真にした盤面で EconomyStep.Run 1 回の工業化の増分がビットで一致。対照：増分＞0・切り替えた行の数≧1。
+   旧の木（何もしない実装）では株式会社の行が NoGood の行に入り ×1.6 が効く＝赤（紙の台本：旧の木で iOn＞iOff×1.0001 を既存の試験が示している＝同じ盤面）。
+G2（機構）発見の表に制度の分野と株式会社の行が無い：Catalog.Discoveries に名〈株式会社〉が無い・DiscoveryRowNamed＝−1・列挙 DiscoveryField に名 Institution が無い・SpreadRows は全て Idea・画面の政府と思想の表に〈株式会社〉の行が無い（Tests.Ui）。旧の木では赤。
+G3（機構）名簿の番人（RetiredNameRosterTests の走査）が緑・World に JointStock の名の欄と性質が無く Coefficients に 2 つの係数の欄が無い（反射）。旧の木では赤。
+止める線は作者の物だけ（下）。S11 は回さない（上書き 24 (b) ③）。
+記録（門にしない・11-16 ①）：民間の建設÷名目 GDP（1850〜1913 年・基線 1.47〜1.60%）の腕÷基線＝仕様の素案〈0.5〜2 倍〉は記録。紙の台本 scripts/instruments/c272js/paper_js.py <基線> <腕> [種の起点] [種の数]（合流が M にそのまま掛ける）。
+
+== 突然変異ごとにどの門で赤か（㉚）==
+| 突然変異 | G1 | G2 | G3 |
+| μ1 ×1.6 を思想の行（財を持たない行）の有無で足し戻す（EconomyStep の desiredGrowth に Known(Discovered, 財を持たない行のどれか) ? 1.6 : 1） | 赤 | 緑 | 緑 |
+| μ2 Catalog に〈株式会社〉の行を戻す（分野は Idea） | 緑（増分は同じ） | 赤 | 緑 |
+| μ3 Coefficients に JointStockInvestBonus の欄を戻す（読み手なし） | 緑 | 緑 | 赤 |
+使い捨ての木で回し、出力は measurements/m1931_20261216_mut_js.txt へ。
+
+== (i)〜(iv) ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(iii) 式の端と単位：desiredGrowth＝IndInvestmentSpeed×max(0, netReturn)。netReturn≦0 なら 0。netReturn が NaN なら Math.Max(0, NaN)＝NaN は旧と同じ（×1.0 と ×1.6 のどちらでも NaN だった＝変えない）。分母は無い（掛け算 1 つを消すだけ）。持たない国の州は旧でも ×1.0＝(a×1.0)×b と a×b はビットで同じ＝持たない国の州の望みは同じ値。
+(iv) 基線の生で狙いの量の届く上界：望みはちょうど 1/1.6（cons の表で確かめられる形）。建つ額の上界は紙の台本の 0.636（1850〜1913・額の重み）。N1（E:/PoB_work/keep_1711/n1）は capvan_s の表を持たない（(1920) より前）＝〈基線と N1〉の組は当てられない（記録）。門は単体の機構の試験だけで、軌道の生を読まない。旗 0（何もしない実装＝旧の木）では G1〜G3 が全て赤（上の表）。
+
+== 書き換える試験（grep の全て・件数）＝旧の規則を固定する番人（㉜ の改め・作者 2026-11-19）==
+1. DiscoveryScoreTests.制度と思想の行は財を持たず伝わりは到達を読む：SpreadRows の数 5→4（静的な件数・予言どおりなら書き換え・㉑）
+2. DiscoveryScoreTests.制度と思想の必要性は行ごとの量を分野の半分点で読む：株式会社の必要性の Assert と席の値打ちの数えを消す（思想の 4 行の Assert は残す）・名を〈思想の必要性は…〉へ
+3. DiscoveryScoreTests.制度は発見の2値を読む_株式会社は投資を速める：新しい規則の機構の試験 G1 へ書き換える（鉄道＝機関車の行の 2 値の Assert は残す）
+4. DiscoveryScoreTests.制度の到達は見つけた国から取引で届き_自国へは書き戻さない：伝わりの例を株式会社の行から社会主義の行へ替える（守っていた性質＝自国へ書き戻さない・届くのは売った国だけ・届く国＞5 は残す）
+5. TechInstitutionTests.制度は社会の発展で施行される：主題（株式会社の施行）が消える＝試験ごと消す（−1）
+6. InstitutionAnchorTests：SpreadNamesWithD から〈株式会社〉を外す（思想の 4 行は残す）
+7. PatentTechCalcRemovedTests:53：〈株式会社の行が残る〉を〈無い〉へ。G2 の Fact を足す（+1）
+8. InstrumentsTests.希望を決める項の列は建設の判定と閉じる：jointStockFactorMean の Assert を消す（ほかの ①〜⑤ は残す）
+9. CapvanInstrumentTests.T14：CapvanConsTerms の引数から joint を外し、cnLostJoint を消し cnLostAll を手で数え直す（9.5→14＝1 月目 min(10/0.5, 8)−4＝4×2＝8・2 月目 min(3/0.5, 20)−3＝3×2＝6）
+10. SeatWearOnlyTests.G4_株式会社の必要性は席の値打ちで動き工業化度では動かない：主題が消える＝試験ごと消す（−1）
+11. Tests.Ui/PoliticsTablesTests.制度は政府の行の名前の列の末尾が持ち_発見の2値と同じ：株式会社の Assert を〈行が無い〉へ（鉄道は残す）
+12. RetiredNameRosterTests：名簿の行を足し、反射の Fact を足す（+1）
+13. WriterRatchetTests：〈参考〉として取り直す（後半の担当・宣言の表に触れる時だけ）
+数：Category!=FullLength は −2＋2＝±0（4068 のまま）と予言。Tests.Ui は ±0。
+
+== ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）==
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：この線は工業化度の読み手を足さず消さない＝変わらない。
+- new MoneyStock( の件数（SimCore）：62＝変わらない。
+- route_anchors.tsv（scripts/instruments/flow262・72 行）：触る行に鍵は無い（grep 0）＝変わらない。
+- WriterRatchetTests の宣言の表：発見の判定の件数（国×四半期）は変わらない・単価は下がる向き（宣言の表を書き換える必要は予言しない）。
+- RetiredNameRosterTests の許可表：新しい名簿の行の許可は 0 行（SimCore・Runner・App・Display の非コメント行に名が残らない）。
+- DormantIdentityTests.DormantZeroFields：JointStockInvestBonus と DiscoveryNeedHalfInstitution は載っていない（grep 0）。
+(㉜) 旗 1 の木で旧の規則を固定する試験の grep：上の 1〜12 が全て（git grep 株式会社|JointStock|DiscoveryField.Institution|NeedHalfInstitution|jointStockFactor|cnLostJoint）。
+
+== 止める線（作者の物だけ・この回の形を写す）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。NG・国力・史実度は記録。
+
+== 計算量の割り当て ==
+0 秒（減る向き・0〜−0.5 秒の桁）。
+
+== 合流への宣言 ==
+- 挙動の線＝腕 Z の恒等の対象外（M で読む）。js を含む木で腕 Z を回すなら：--rewritten-tables cons_s,capvan_s（列を消した）・--tests-delta 0・.cost は減る向き（--cost-allow は要らない予言）。
+- 紙の台本：python -I -X utf8 scripts/instruments/c272js/paper_js.py D:/PoB_work/keep_1930/base_ins <M の生> 1 10（腕の capvan_s に cnLostJoint は無い＝基線の列だけで予言を出す）。
+- 紙の台本の基線の出力：measurements/m1931_20261216_paper_js_base.txt。
+
+== 追記（実装の中・腕の前・183e5b8c8 のコミットの前）＝試験の書き換えの形の変更 ==
+- 書き換え 4（伝わりの試験）の最初の形（行を株式会社→社会主義へ替えただけ）は、絞った 1 本の実行で 2 回赤になった：①英の到達が 0 でない（1.97e-10）②届いた国 12＞英の売った国 10。原因は試験の前提＝思想は移民が持ち出す（移った層の支持の割合）ので、英から移民を受けた国も放射する。制度（見つけた国だけが 1 で放射）の形の前提だった〈ちょうど 0〉〈英の売った国だけ〉は思想の行では成り立たない。
+- 直した形（コミット 183e5b8c8 の中）：自国へ書き戻さない＝英の到達＜自国の放射 srcUk×1e-3（書き戻せば srcUk の桁）・届くのは〈放射する国（四半期の後の SpreadSource＞0）が売った国〉だけ（届いた国の全てに、放射する国からの取引がある）・届く国＞5 は前のまま・双子〈誰も見つけていない盤面では誰にも届かない〉を足した。突然変異 μ4（自国の種を到達へ書き戻す）で赤を確かめた（m1931_20261216_mut_js.txt）。
+- 書き換え 5：TechInstitutionTests は唯一の試験を消すと試験が 0 本になり、残るのは使われない補助だけ＝ファイルごと消した（件数は −1 のまま）。
+- 指示の外のファイルに触れた所（コンパイルに要る）：PriceOfBread.App/ViewModels/GameViewModel.cs:61（使わなくなった欄 _pfJoint の宣言）・PriceOfBread.Tests/InstrumentsFslotTests.cs:40・:41・:94（ConsTerms の引数 joint の 1.0 を外した）。
+- 旗：この線は旗を作らず直に消した（12-14・A087）＝〈旗の既定を 1 にするコミット〉は無い。183e5b8c8 が新しい既定の木。
+
+== 追記 2（後半の担当・腕の前の反証役の指摘への反映・フルスイートの前）==
+反証役（opus）の指摘は中 1・低 3・高 0。
+- 中（推奨の前提が外れた）：仕様 §9 の 1 の推奨は〈建つ量の多くは予算が縛り、1.6 倍が効くのは望みの小さい州だけ〉を前提にしていた。紙の台本（m1931_20261216_paper_js_base.txt）では 1850〜1913 年の建つ額の新÷旧は 0.635〜0.639＝1/1.6（0.625）にほぼ等しい＝ほぼ全ての州で望みの方が縛る。民間の建設は約 36% 減る見込み（js.md の国年の中央値の見積もりでも 25〜28% 減）。消す線の目安〈効き 1% 未満〉（12-14）を大きく超える。
+  反映：形と門は変えない。理由＝削除そのものは作者の裁定（台帳 A078・12-12「廃止でよい。」）の形で、作者が〈消す〉と裁定した形はバランスで止めない（止める線は作者の物だけ）。ただし大きさは推奨の前提と違うので、数字を作者のセッションへ並べ、採るかを〈AI の推奨・確認待ち〉とする（〈全て推奨で〉をこの大きさの減りへの同意として扱わない）。AI の推奨は〈採る（作者の廃止の裁定どおり）・銀行と信用で貯えを回す道は ver2.0 の後〉。M では民間の建設÷名目 GDP（基線 1.47〜1.60%・1850〜1913 年）の腕÷基線を必ず記録に添える（門にしない）。
+- 低 1（伝わりの試験の〈放射する国が売った国だけ〉が中身を持つか）：前提の件数の Assert を足した＝〈どの放射する国からも買っていない国〉が 1 つ以上（DiscoveryScoreTests の 思想の到達は見つけた国から取引で届き_自国へは書き戻さない）。この前提が立てば、取引を読まずに全ての国へ配る突然変異（μ5）は、その国が届いた国に入り viaTrade に入らないので必ず赤になる（論理で閉じる）。区分＝対照の件数の Assert を足すだけ・Assert の文と閾値は変えない。
+- 低 2（腕 Z の宣言の形）：前の宣言 `--rewritten-tables cons_s,capvan_s` は @ が無く ident_check.py が黙って捨てる形だった＝取り消す。挙動の線なので腕 Z の宣言は無い（M で読む）。js を含む木で腕 Z を回すなら、消した列は `--removed-cols cons_s:jointStockFactorMean,capvan_s:cnLostJoint`。capvan_s の cnLostAll の中身と、発見の表（行が 1 つ詰まる）は列の削除でなく中身が変わる＝一致しない前提。
+- 低 3（使わなくなった値の注）：Coefficients.cs の見出しの注〈制度（発見の表の制度の行の2値…）〉を直した（持ち主の行の隣・1 行の置き換え・行の数は変わらない）。PriceOfBread.App/ViewModels/GameViewModel.Law.cs:26 の注の〈株式会社〉は持ち主の外（App は名指す行だけ）＝触れず記録に名指す。App のマニュアル（マニュアル.html:190・:294）も同じ。
+
+== 追記 3（後半の担当・フルスイートの赤の直し・試験だけ・SimCore 0 行）==
+フルスイート（木 54ba2b858・SKIPINS=1・Tests.Ui と FullLength を含む）の赤は 5 本。予言（〈宣言の表を書き換える必要は予言しない〉・試験の一覧 1〜12）に無かった赤＝予言の外れとして名乗る。
+- WriterRatchetTests の 4 行（★(749) 軌道の件数を写しただけの番人・機構の向きと大きさを主張しない＝〈参考〉の取り直し）：
+  ConsumeSkipZeroPop 4,525,394→4,056,658（−10.4%）・ConsumeZeroPopIndep 同じ・ClearingSkipsLB 25,374,360→26,306,545（+3.7%）・DiploHegemonScans 2,682,587→2,051,892（−23.5%）。1783〜1799 年にも望みが縛る州で建つ額が下がる（紙の台本で 0.90〜0.92 倍）ので、最初の 40 四半期の軌道が動いた写し。処理の追加は無い。合流が合わせた木で 1 回だけ取り直す。
+- SkeletonSignalTests.Tsk6（capvan_s の列の数の静的な番人＝★(764) の区分・列を消したことの写し）：99→98。消した列 cnLostJoint を〈消した列は見出しに無い〉の一覧に足した（強める向き）。
+  ㊴ の区分：静的な件数の番人＝この線が宣言して消した列の写し。旧の盤面に番人を固定する形に当たらない理由＝数は今の木の見出しの実の数で、消した列を見出しに無いことも同じ Fact で見る。直しを外すと赤（フルスイートで見た）。
+- 直した後は赤だったクラス（WriterRatchetTests・SkeletonSignalTests）だけを回し直す（SimCore の差 0 行）。

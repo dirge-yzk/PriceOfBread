@@ -161,7 +161,6 @@ public sealed class World
     public double ScoreStanding { get; internal set; } = double.NaN;
 
     // 〔履歴 World.cs#46〕
-    public bool JointStock => Discovery.Known(Discovered, Discovery.JointStockRow);     // 株式会社＝工業化の投資を加速（EconomyStep が所有国の値を読む）
     public bool Railways => Discovery.RailTransport(Discovered);                        // 鉄道＝「機関車」の行（鉄道輸送と同じ行・軍の練度の組織が読む）
 
     // --- 政府・政策（介入レバー。Policy＝目標、以下は利益集団の力で律速された現在値）---
