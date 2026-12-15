@@ -94,7 +94,8 @@ public class CedeRuleInstrumentTests
         Assert.Equal(2, rows.Count);
         Assert.Equal("フランス", rows[0][Col(h, "receiver")]);
         Near(0.2, rows[0][Col(h, "receiverOwnBeforeShare")]); Near(0.05, rows[0][Col(h, "thirdPartyBeforeSum")]);
-        Near(0.0, rows[0][Col(h, "receiverOwnAfterShare")]);   // (1906) 受け手の鍵の持分は割譲で 0 Near(0.05, rows[0][Col(h, "thirdPartyAfterSum")]);
+        Near(0.0, rows[0][Col(h, "receiverOwnAfterShare")]);   // (1906) 受け手の鍵の持分は割譲で 0
+        Near(0.05, rows[0][Col(h, "thirdPartyAfterSum")]);   // (1911) 第三国の持分は割譲で動かない
         Assert.Equal("フランス帝国", rows[1][Col(h, "receiver")]);
         Near(0.3, rows[1][Col(h, "receiverOwnBeforeShare")]); Near(0.07, rows[1][Col(h, "thirdPartyBeforeSum")]);
         Assert.Equal("0", rows[0][Col(h, "haOwnShare")]);
