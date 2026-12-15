@@ -13,3 +13,6 @@ b5 stopped 15:22:41（sw を採らない＝素の 5 種は要らない）
 suiteA start 15:23:58 tree=6272d494c
 armz end 15:23:37 判定: 恒等（段 2）・raw deleted 15:25:34
 rej mv 15:45:32
+rej mv 15:45:32
+deleted D:/PoB_work/keep_1904 15:49:04
+deleted E:/PoB_work/keep_1904 15:49:05
