@@ -1,4 +1,4 @@
-# (1921) 合流（波269）の読み手（read_m1916.sh の写し・NGB＝ng1916_20261215:m1916・RM＝measurements/m1916_20261215・末の c268sw/read_sw.py の行を c269sb/gate_sb.py の行へ替えた）。
+# (1921) 合流（波269）の読み手（read_m1916.sh の写し・NGB＝ng1916_20261215:m1916M〔走らせた時は :m1916 で NG の基準が 0 になった＝ngset192.py で数え直し ng_fixed.txt〕・RM＝measurements/m1916_20261215・末の c268sw/read_sw.py の行を c269sb/gate_sb.py の行へ替えた）。
 # (1916) 合流（波268）の読み手（m1912/read_m1912.sh の写し・基線は m1908 のまま＝NGB と RM は同じ・末の c267sw/read_sw.py の行を c268sw/read_sw.py の行へ替えた・ほかの行は残す）。
 # (1912) 合流（波267）の読み手（m1908/read_m1908.sh の写し・NGB ng1908_20261215:m1908・RM measurements/m1908_20261215・末の c266fm/read_fm.py の行を c267sw/read_sw.py の行へ替えた・ほかの行は残す）。
 # (1908) 合流（波266）の読み手（m1904/read_m1904.sh の写し・NGB と RM を m1904 へ直した・末の c265pr/read_pr.py の行を c266fm/read_fm.py〔--tree 木・--dir 基線の生・--dir 腕の生・--seeds 種〕の行へ替えた・ほかの行は同じ・基準の生は種 1〜10＝D:/PoB_work/keep_1904/base_ins・種 11〜20＝E:/PoB_work/keep_1904/a11）。
@@ -34,7 +34,7 @@ export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng1916_20261215:m1916}
+NGB=${NGB:-ng1916_20261215:m1916M}
 SE=$((SB+9))
 # (1674) 成績表の引数の確かめ：CARD（- 以外）の成績表と measurements/$BCARD が在るか先に ls で確かめ、無ければ 4 で止める（(1657)・(1666) で 2 度取り違えた）。合流はこの雛形を写す＝この確かめも写す。
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

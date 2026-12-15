@@ -1,0 +1,17 @@
+plan_start 12-15 18:51 / merge start 20:10 fetch
+prediction 20:13:20 395ae5c22
+suite0 start 20:13:28 tree=6844cfe26
+suite0 end 20:33:01 rc=0 OK (4053+FL6・savetest・leakhunt OK)
+S11 start 20:33:12 tree=6844cfe26
+M start 20:33:12 tree=6844cfe26
+S11 end 21:03:36
+M end end=2026-12-15 21:04:30
+armz start 21:05:50 tree=7511314d8
+readS11 start 21:05:55
+readM start 21:05:55
+b5 start 21:06:03 tree=6844cfe26
+b5 end 21:24:21
+armz end 21:37:21 判定: 恒等
+readers end 21:49:58
+keep mv 21:50:13
+keepsum end 21:52:45
