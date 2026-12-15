@@ -5,11 +5,13 @@ M = [
  ('M1 割譲で国家の分を在地へ移す行を外す', 'PriceOfBread.SimCore/Territory.cs', 'if (r.Rule.Length == 4) { r.Rule[1] += r.Rule[0]; r.Rule[0] = 0; }', 'if (r.Rule.Length == 4) { }', 'CedeRuleToLocalTests'),
  ('M2 労働力の頭数の配りを 1 にする', 'PriceOfBread.SimCore/EconomyStep.cs', '(s.GoodId == Catalog.LaborId ? headsShare : 1.0)', '(1.0)', 'LaborRecipeHeadsShareTests'),
  ('M3 助走の終わりの解きが容量を置かない', 'PriceOfBread.SimCore/Simulation.cs', '        World.ShipCapacity = cap;\n', '', 'OpeningTransportTests'),
- ('M4 主食の削りを読む（旧の道へ戻す）', 'PriceOfBread.SimCore/EconomyStep.cs', 'priceFactor = staple ? 1.0 :', 'priceFactor = false ? 1.0 :', 'StapleTwoTierTests'),
+ ('M4 主食の量を λ でなく削りの係数で決める', 'PriceOfBread.SimCore/EconomyStep.cs', '(staple ? scratch.F2Lam[pIdx] : priceFactor)', '(priceFactor)', 'StapleTwoTierTests'),
  ('M5 在庫の解きが在庫を置かない', 'PriceOfBread.SimCore/Simulation.cs', 'm.Stock = t; m.TargetStock = t;', 'm.TargetStock = t;', 'OpeningSolveTests'),
 ]
-log = io.open(OUT, 'w', encoding='utf-8')
+log = io.open(OUT, 'a' if len(sys.argv) > 3 else 'w', encoding='utf-8')
+ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 for name, f, a, b, cls in M:
+    if ONLY and name[:2] not in ONLY: continue
     p = T + '/' + f
     s = open(p, 'rb').read().decode('utf-8'); assert s.count(a) == 1, (name, s.count(a))
     open(p, 'wb').write(s.replace(a, b).encode('utf-8'))
