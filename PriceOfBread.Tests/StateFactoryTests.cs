@@ -275,15 +275,23 @@ public class StateFactoryTests
                 }
             // (1918) c269sb 盤面の前提の直し（㊴・軌道に依る前提）：補助が売上の上乗せになり、走行中に民間の持分が生まれた黒字の工場にも効く。
             //   旧の規則では黒字の工場に補助が効かず、民間の持分が生まれても世界が変わらなかった＝〈国営 100%〉の前提が旧の規則に依っていた。日ごとに国営持分を Scale に置き直す。
-            int pinned = 0;
+            // (1927) c271sm 盤面の前提の直し（㊴・軌道に依る前提）：日の中で経済の環の前に席の操作が Scale を数 ulp 動かし、BuiltScale÷Scale が 1−4e-14 に割れて
+            //   民間の持分 ε に ε の上乗せが付いた（設計どおり）。席の道の作り手は Scale×(1＋1e-12) に置く＝Holdings の min(1, 比) が日の中でも 1 ちょうど（棟の数えは動かない桁）。
+            int pinned = 0, seatPinned = 0;
             for (int d = 0; d < 4 * Calendar.DaysPerQuarter; d++)
             {
                 if (stateOwned)
                     foreach (var r in s.World.Regions)
-                        foreach (var p in r.Producers) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; pinned++; }
+                        foreach (var p in r.Producers)
+                        {
+                            bool seat = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced);
+                            p.BuiltScale = seat ? p.Scale * (1.0 + 1e-12) : s.World.Coef.ScaleMax; pinned++;
+                            if (seat && p.Scale > 0) seatPinned++;
+                        }
                 s.StepDay();
             }
             if (stateOwned) Assert.True(pinned >= 4 * Calendar.DaysPerQuarter, $"対照：置き直した件数 {pinned}");
+            if (stateOwned) Assert.True(seatPinned > 0, $"対照：席の道で置き直した作り手×日 {seatPinned}");
             return s;
         }
         // 国営100%＝補助金を満額にしても世界は1ミリも変わらない（国庫も操業も平滑採算も同じ道）
