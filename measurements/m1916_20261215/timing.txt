@@ -16,3 +16,5 @@ readers end 18:26:42
 keep mv 18:27:29
 deleted D:/PoB_work/keep_1908 18:30:10
 deleted E:/PoB_work/keep_1908 18:30:10
+scan start 18:32:45 head=a675b14de
+push 18:36 44109ded0..6045d7518
