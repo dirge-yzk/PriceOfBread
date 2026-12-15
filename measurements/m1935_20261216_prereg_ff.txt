@@ -297,3 +297,9 @@ grep の語：F2Lam・F2Mn・StapleTwoTierHead・DesiredOld・StapleCheapFill・
 (f) LaborMarketFormTests（Tests.Ui）の〈生存の床が工場労働の値段に効く〉（㊴ 時点の取り違え）：床を 10 日の前の値段で数え、エンジンは日ごとの値段で床を置く（10 日の間に主食の値が動くと床が動く）。
   値段 0.172094・前の床 0.175552。直し：比べる床を 10 日の後の値段で同じ関数（AbsFloor）から数え直す（Assert の文と比べ方〈値段≧min(床, 天井)×(1−1e−9)〉は同じ）。緑にならなければ止めて報告する。
 (g) SimCore が変わる（(a)）＝フルスイートを回し直す（⑤′）。
+
+━━ 追記 7（2026-12-16 08:55・後半の終わり）
+(a) フルスイートの 3 回目（最後・木 e08bbfd77）：Tests 3742＋Tests.Ui 345＝4087・合格 4086・スキップ 1（InstrumentHookClosureTests の既知の 1 本）・赤 0・--list-tests と一致・走査の束 282 緑・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+  記録：measurements/m1935_20261216_suite_ff.txt（1〜3 回目）。3 回目の後の SimCore の差分 0 行。
+(b) 合流の腕 Z に渡す宣言（この線は旗の無い挙動の線＝恒等の判定の対象外。合わせた木の腕 Z の表の差の名乗り）：
+  --added-tables f2c_s　--grown-ok f2_s,fd_s　--cost-allow StapleLedgerPops,FoodMixPopGoods,ClaimProducers,ClearingFills,ClearingSkipsLB,ConstructionSeen,DiploHegemonScans,DeadProdOther,ConsumeZeroPopIndep,ConsumeSkipZeroPop　--tests-delta 17

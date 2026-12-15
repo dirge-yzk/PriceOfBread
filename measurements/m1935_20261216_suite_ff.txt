@@ -1,0 +1,71 @@
+# (1935) c273ff フルスイートの記録（SKIPINS=1・SKIPSCAN=0・Tests.Ui を含む・trx で数える）
+## 1 回目：木 c6827c908（起動 07:53:35）＝走査の束で STOP（RevoltIgnitionTests.段3 の前提・WriterRatchetTests 8 行）＝事前登録の追記 5
+## 2 回目：木 f3c6719f1（起動 08:05:03）＝赤 Tests 9・Tests.Ui 1＝事前登録の追記 6
+# (1426) split suite 木=/d/PoB_work/wt_c273ff HEAD=f3c6719f1 2026-12-16 08:05:03
+list-tests Tests(Category!=FullLength)=3742 分け: H1=36 H2=94 I1=345 I2=435 R=2832 分けの和=3742 Tests.Ui=345 和=4087 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 50 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 284 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 235 秒
+Tests I1 rc=1 失敗!   -失敗:     2、合格:   343、スキップ:     0、合計:   345、期間: 4 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 264 秒
+Tests I2 rc=1 失敗!   -失敗:     3、合格:   432、スキップ:     0、合計:   435、期間: 4 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 293 秒
+Tests R rc=1 失敗!   -失敗:     4、合格:  2828、スキップ:     0、合計:  2832、期間: 11 m 51 s - PriceOfBread.Tests.dll (net10.0) 壁 715 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 715 秒
+  失敗 PriceOfBread.Tests.LandsaleInstrumentTests.T6_貯蓄0の盤面でgo [1 s]
+  失敗 PriceOfBread.Tests.DiscontentReaderTests.計算量の台帳の参加の述語の行は旗0で0_旗1で問うたPOPの数に合う [1 ms]
+  失敗 PriceOfBread.Tests.ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない [7 ms]
+  失敗 PriceOfBread.Tests.SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う [5 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.台帳の表の長さと番号が合う [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [732 ms]
+  失敗 PriceOfBread.Tests.Stage2Tests.教育の自由国の軌跡でGDPと都市化が伸びる [96 ms]
+  失敗 PriceOfBread.Tests.AgeLedgerTests.年齢の層の歩の行は台帳の表に揃い単価は正の上限の見積り [6 ms]
+  失敗 PriceOfBread.Tests.EpidemicByUrbanContactTests.発生の標的は国の乱数で散る_Simulationの経路 [58 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   344、スキップ:     0、合計:   345、期間: 1 m 27 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.LaborMarketFormTests.日次の価格の歩は法の床を下から効かせ_Noneと対象外の財は旧と同じ [3 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 57 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 343・失敗 2・スキップ 0
+trx tests_I2.trx：合計 435・合格 432・失敗 3・スキップ 0
+trx tests_R.trx：合計 2832・合格 2828・失敗 4・スキップ 0
+trx ui.trx：合計 345・合格 344・失敗 1・スキップ 0
+和：合計 4087・合格 4076・失敗 10・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.AgeLedgerTests.年齢の層の歩の行は台帳の表に揃い単価は正の上限の見積り;PriceOfBread.Tests.DiscontentReaderTests.計算量の台帳の参加の述語の行は旗0で0_旗1で問うたPOPの数に合う;PriceOfBread.Tests.DiscoveryClockTests.台帳の表の長さと番号が合う;PriceOfBread.Tests.EpidemicByUrbanContactTests.発生の標的は国の乱数で散る_Simulationの経路;PriceOfBread.Tests.LaborMarketFormTests.日次の価格の歩は法の床を下から効かせ_Noneと対象外の財は旧と同じ;PriceOfBread.Tests.LandsaleInstrumentTests.T6_貯蓄0の盤面でgo;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う;PriceOfBread.Tests.Stage2Tests.教育の自由国の軌跡でGDPと都市化が伸びる;PriceOfBread.Tests.ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4087・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-16 08:30:30
+
+## 3 回目（最後）：木 e08bbfd77（起動 08:30:34・SimCore は 2 回目の後に MultiNationSim.cs の単価の表 1 行が変わった＝回し直し）
+# (1426) split suite 木=/d/PoB_work/wt_c273ff HEAD=e08bbfd77 2026-12-16 08:30:35
+list-tests Tests(Category!=FullLength)=3742 分け: H1=36 H2=94 I1=345 I2=435 R=2832 分けの和=3742 Tests.Ui=345 和=4087 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 2 m 47 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 290 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 234 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 261 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   435、スキップ:     0、合計:   435、期間: 4 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 296 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2832、スキップ:     0、合計:  2832、期間: 11 m 18 s - PriceOfBread.Tests.dll (net10.0) 壁 683 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 683 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 1 m 26 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 54 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 435・合格 435・失敗 0・スキップ 0
+trx tests_R.trx：合計 2832・合格 2832・失敗 0・スキップ 0
+trx ui.trx：合計 345・合格 345・失敗 0・スキップ 0
+和：合計 4087・合格 4086・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4087・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-16 08:53:21
