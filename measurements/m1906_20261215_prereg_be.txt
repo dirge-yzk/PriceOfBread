@@ -26,3 +26,13 @@
 [4] 合流の腕 Z（段 2・INSRAW keep_1904）：素の 5 種・計器つき 10 種が m1904 と名乗り行を除いて全行一致。宣言は ident.sh の旗の字のまま：--tests-delta は実測で書く。表と列の増減 0・--added-tables なし・--cost-allow なし。
 - 既知の揺れの予言（(1904) の教訓①）：触れるファイル Simulation.cs・EconomyStep.cs・Territory.cs・Transport.cs のうち [CallerLineNumber] の鍵を持つ口（World.cs:538・Model.cs:233 の移しの口）の呼びを含むのは Simulation.cs・EconomyStep.cs・Territory.cs。行数を変える編集は、消す行の数だけ空のコメント行で埋めて行数を保つ（呼び位置の鍵 cearn_s・flow_s・cpop_s を動かさない）。保てない所があれば実装ログに列挙し、既知の揺れとして腕 Z で扱う。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・M・S11 は回さない。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）を回す。
+
+[追記 1]（実装の後・腕の前・結果は見ていない）実測した件数と予言の訂正
+- 旗 6 本は全て焼いた（StapleTwoTier も入れる＝旧の道は f2 の 12 か所と食の台帳の繰り入れ StapleLedgerCarry・FoodOvf・FoodDfc のみで小さかった）。
+- 旗の読み手が消えて読み手が 0 になった InitialArsenalMonths（p07:57）も同じ線で消した（使わなくなった値はその変更の中で消す）。MilitaryTests の 1 行（それを 0 に置く行）も消した。
+- 行数が動く編集（[CallerLineNumber] の鍵の持ち主の可能性）：Simulation.cs（−82 行の差分・開幕の解き 2 か所の if を畳んだ）・EconomyStep.cs（食の台帳の行 3 本・StapleLedgerCarry）・Territory.cs（JobRoom の旧の道）。予言した行数の保持は採らなかった（空のコメント行で埋めると読めなくなるため）。鍵の動く表は cearn_s・flow_s・cpop_s のうちこれらのファイルの呼び位置を持つ行＝腕 Z で既知の揺れとして扱い、合流が実装ログへ内訳を書く（予言の訂正）。
+- 試験の数の差（予言）：Fact の減 10（CedeRuleToLocalTests −1・FoodLedgerTests −1・LaborCapacityAlignTests −1・LaborRecipeHeadsShareTests −1・OpeningSolveTests −2・OpeningTransportTests −4〔旗 0 の 5 本を消し T3 を 1 本足した〕）と、OpeningSolveTests.T5 の Theory の行が 2→1（−1）＝合計 −11（4046→4035・FullLength 6 は不変）。ident の宣言は --tests-delta −11。
+- 件数の番人（㉑）の書き換え：FoodLedgerTests.T0（FoodMet の書き手の行数）3→2（主食の足し込みの旧の道の 1 行が消えた＝予言）。他の番人（WriterRatchetTests の表・MoneyStock の件数・route_anchors の鍵の行）は変えない。
+- 旗 0 を置いていた機構の試験の書き換え：CedeRuleInstrumentTests T1・T2・T5（旗 0 の前提を外し、割譲で国家の分が在地へ移る新しい道の手の算術へ：T1 は ruleAfter＝[0, r0+r1, r2, r3]・identDiffMaxIndex＝0.55・identBreakFlag＝1・T2 は受け手の鍵の持分が割譲の後 0・T5 は割譲した行が両方とも印 1）。旗の無い新しい道で成り立つ性質（保存・符号・境界）は残した。
+- 試験を作り直した：OpeningSolveTests T3（解く前の盤面を在庫と貸しを半分にして手で作る）・OpeningTransportTests T5・TE3（Unsolve で容量と帆船の在庫を半分にして手で作る）・T3 を新しく書いた（os の呼びは容量を動かさない）。
+- 突然変異（scripts/instruments/c266be/mut.py・結果は measurements/m1906_20261215_mut_be.txt）：M1 割譲の移し行を外す→CedeRuleToLocalTests・M2 頭数の配りを 1 にする→LaborRecipeHeadsShareTests・M3 助走の終わりの解きが容量を置かない→OpeningTransportTests・M4 主食の削りを読む→StapleTwoTierTests・M5 在庫の解きが在庫を置かない→OpeningSolveTests。全て赤を期待する。
