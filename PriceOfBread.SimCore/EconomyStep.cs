@@ -2018,8 +2018,14 @@ public static class EconomyStep
                     if (insOn && ubo.Eligible) Instruments.SbFactory(world!, in ubo, valueAdded, ubRent0, rent, ubWages0, wages);
                 }
                 // (1923) 国の取り分は上乗せを除いた付加価値の割り（(付加価値−上乗せ)÷付加価値）の地代にだけ掛かる＝上乗せの地代の側は全て民間へ。上乗せ 0 なら今の式のまま。
-                double stShare = markup > 0 && valueAdded > 0 ? stateFrac * ((valueAdded - markup) / valueAdded) : stateFrac;
-                if (stateFrac > 0) { region.StateSpent[(int)TreasuryCat.StateFactory] -= rent * stShare; rent *= 1.0 - stShare; }   // 国営持分の利潤は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent がそのまま精算＝保存）
+                //   上乗せを除くと赤字（付加価値−上乗せ＜0）なら、下の赤字の枝と同じく国の損＝(付加価値−上乗せ)×国の取り分（地代の割りに依らない＝補助で国の持分の損を軽くしない）。
+                double va0 = valueAdded - markup;
+                if (stateFrac > 0 && markup > 0 && va0 < 0) { double stTake = va0 * stateFrac; region.StateSpent[(int)TreasuryCat.StateFactory] -= stTake; rent -= stTake; }
+                else if (stateFrac > 0)
+                {
+                    double stShare = markup > 0 ? stateFrac * (va0 / valueAdded) : stateFrac;   // 上乗せ＞0 の道では va0≧0 かつ付加価値≧上乗せ＞0＝比は 0〜1
+                    region.StateSpent[(int)TreasuryCat.StateFactory] -= rent * stShare; rent *= 1.0 - stShare;   // 国営持分の利潤は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent がそのまま精算＝保存）
+                }
             }
             else
             {
