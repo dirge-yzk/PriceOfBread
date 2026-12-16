@@ -2026,6 +2026,13 @@ public sealed class World
         double u = FactoryEquipment.UnitSeats(p, c, placed);
         return (int)Math.Floor(p.BuiltScale / u + 1e-9);
     }
+    /// <summary>(1957) c279fb 国営の持分を切り上げた棟（ceil(持分÷u)・守りは相対 1e-9）＝領土の移り（<see cref="Territory"/>）の目標の上限。目標との小さい方を取るので目標は移る前を超えず、
+    /// 月の傷みで u をわずかに下回る持分（0.997u）を 1 棟と数える＝傷んだ工場を移りで払い下げない（腕の前の反証役の中 1）。</summary>
+    internal static int CeilUnits(Producer p, Coefficients c, bool placed)
+    {
+        double u = FactoryEquipment.UnitSeats(p, c, placed);
+        return (int)Math.Ceiling(p.BuiltScale / u - 1e-9);
+    }
     /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足 g（<see cref="StateGap"/>）が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・0 なら動かない。
     /// (1957) c279fb 売る（−1＝<see cref="SellSeats"/>）のは 1 棟以上の持ち過ぎか、持分の全部（目標 0）の時だけ＝−g≧min(u, 持分)。1 棟に満たない持ち過ぎ（傷みの残り・合わせ直しの端数）は売らない。
     /// 半棟の閾値は置かない。席が NaN なら比較が偽＝動かない。</summary>

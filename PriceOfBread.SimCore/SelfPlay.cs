@@ -861,7 +861,7 @@ public sealed class UtilityAgent : INationAgent
             bool inBuild = bp.ConstructionLeft > 0;   // (1957) 工事中の作り手は目標だけ上がる＝今の工事は入口の数え（上の輪）に入っている・上げた分は今の工事の完成の後に着工する
             w.SetStateTarget(ri, bestGr[ri], target1);
             if (Instruments.On) { if (inBuild) Instruments.AiBuildRaisedInBuild(w); else Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0); }
-            if (inBuild) continue;   // (1957) 工事中の作り手の今の工事は入口の輪で数えた＝二重に数えない（上げた目標の分は今の工事の完成の後）
+            if (inBuild) { monthlyBuild += est > 0 ? est : 0; continue; }   // (1957) 今の工事は入口の輪で数えた＝足すのは上げた 1 棟の見込み est（工事中でない作り手の待ちの e0 と同じ式）＝同じ四半期の上げも枠を通る（腕の前の反証役の中 2）
             if (bp.ConstructionLeft > 0)
             {
                 monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
