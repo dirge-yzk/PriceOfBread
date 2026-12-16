@@ -1390,7 +1390,7 @@ public static class EconomyStep
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
                 double elasEff = staple ? 0.0 : good.Elasticity;
                 double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
-                priceFactor = staple ? 1.0 : Math.Clamp(selfFactor, coef.PriceFactorMin, elasMax);   // (1714) 旗 1 の主食は削りを読まない（量は λ で決める）
+                priceFactor = staple ? 1.0 : Math.Min(selfFactor, elasMax);   // (1714) 旗 1 の主食は削りを読まない（量は λ で決める）・(1939) 下の留め 0.4 を係数ごと消した＝高い財の欲しい量は (参照÷買い値)^弾力 のまま下がる（上の留め elasMax は残す＝値段→0 で欲しい量が発散する錠・11-11 問い 2）
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕

@@ -15,7 +15,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double SupplyAdjustSpeed = 0.15;  // 供給能力調整の速さ（§9-A 仕組み4）
     public double SupplySlope = 0.5;         // 供給曲線の傾き（オプションB）：価格が mc×(1+これ) で能力上限
     public Share ReignitionDemandFrac = new(0.03);  // 入力需要の再点火トリクル＝採算が合えば「作りたい量」のこの割合を最低需要に（産出の床に代わるデッドロック防止。死んだ工場も需要を残し価格で蘇生＝無から有なし）
-    public double PriceFactorMin = 0.4;      // 価格弾力の下クランプ
     public double PriceFactorMax = 1.4;      // 価格弾力の上クランプ
     public double PriceFloorFactor = 0.01;    // 暴落の底（安全網）
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）

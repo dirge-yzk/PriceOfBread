@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("PriceFactorMin", new Regex(@"\bPriceFactorMin\b", RegexOptions.Compiled), "2026-12-16", "(1939) c274pf 線ロ・名簿 210・台帳 A100：需要の値段の因子の下の留め 0.4 を係数ごと消した（11-11 問い 2〈作者「13 の問い→全て推奨でよい」〉）"),
         ("TechLevel", new Regex(@"\bTechLevel\b", RegexOptions.Compiled), "2026-10-16（09-29 の発言を採った）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16「技術水準 TechLevel→廃止」・台帳 A016"),
         ("WorldTechLevel", new Regex(@"\bWorldTechLevel\b", RegexOptions.Compiled), "2026-10-16・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（技術水準の廃止の一部）・台帳 A016"),
         ("Industrialization", new Regex(
