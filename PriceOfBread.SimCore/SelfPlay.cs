@@ -756,8 +756,8 @@ public sealed class UtilityAgent : INationAgent
         if (!(w.FiscalFundingRatio.Value >= 1)) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: true); return; }
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;
-        var pendingRegion = new int[w.Regions.Count];
-        int Pending(Region rg1, Producer pr1) => Math.Max(0, pr1.StateTarget - World.StateUnits(pr1, w.Coef, rg1.SlotsPlaced));   // 国営の待ち（目標−棟）＝月の枠の数えと待ちの財の印で同じ式
+        var pendingRegion = new double[w.Regions.Count];
+        double Pending(Region rg1, Producer pr1) { double u1 = FactoryEquipment.UnitSeats(pr1, w.Coef, rg1.SlotsPlaced); return Math.Max(0, World.StateGap(pr1.StateTarget, pr1.BuiltScale, u1)) / u1; }   // (1953) 国営の待ち＝不足÷1 棟の u（小数の棟）＝月の枠の数えと待ちの財の比で同じ式
         for (int ri0 = 0; ri0 < w.Regions.Count; ri0++)
         {
             var rg0 = w.Regions[ri0];
@@ -768,7 +768,7 @@ public sealed class UtilityAgent : INationAgent
                     monthlyBuild += Calendar.PerDayToPerMonth(pr0.ConstructionPayPerDay);
                     monthlyBuild += World.ConstructionMaterialPerMonth(rg0, pr0, w.Coef);
                 }
-                int pw = Pending(rg0, pr0);
+                double pw = Pending(rg0, pr0);
                 if (pw > 0 && pr0.ConstructionLeft <= 0) { double e0 = NewFacilityOutlayPerMonth(w, rg0, pr0); monthlyBuild += e0 > 0 ? e0 : 0; }
                 pendingRegion[ri0] += pw;
             }
@@ -777,13 +777,12 @@ public sealed class UtilityAgent : INationAgent
         if (Instruments.On) Instruments.AiBuildEnter(w, outlayCap - monthlyBuild, buffer);
         if (monthlyBuild > outlayCap) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: false); return; }
         var bestGr = new int[w.Regions.Count]; var bestScoreR = new double[w.Regions.Count]; for (int i = 0; i < bestGr.Length; i++) bestGr[i] = -1;
-        // (1634) c191fd 旗 SlotWear（2 の⑯ の (d1)）：待ちのある州を丸ごと外さず、その州で待ちのある財だけを +1 棟の候補から外す（同じ財に二重に建てない・同じ州の他の財は選べる）。旗 0 は州ごと外す。
-        // (1951) 旗 SlotWear は焼き込んだ（待ちのある州でも待ちのある財だけを外す）
-        var pendGood = new bool[Catalog.Goods.Length];   // 今の州の待ちのある財（州ごとに作り直す）
-        bool Blocked(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length && pendGood[gid];
+        // (1953) c278fb 待ちのある財を +1 棟の候補から外さず、点数に max(0, 1−待ち)（待ち＝その州のその財の不足÷1 棟の u）を掛ける＝傷みで不足が少し正の財も候補に残る（片方向の錠を避ける比例）・待ちが 1 棟以上なら 0＝選ばれない。
+        var pendGood = new double[Catalog.Goods.Length];   // 今の州の財ごとの待ち（州ごとに作り直す）
+        double PendFactor(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length ? Math.Max(0, 1.0 - pendGood[gid]) : 1.0;
         void Consider(int cri, int gid, double sc)
         {
-            if (Blocked(cri, gid)) return;
+            sc *= PendFactor(cri, gid);
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
         int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
@@ -797,7 +796,7 @@ public sealed class UtilityAgent : INationAgent
             {
                 // (1951) 待ちのある州を丸ごと外す旧の道は消した
                 System.Array.Clear(pendGood);
-                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length && Pending(rg, pq) > 0) pendGood[pq.GoodId] = true;
+                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length) pendGood[pq.GoodId] += Pending(rg, pq);
             }
             bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             System.Array.Clear(firstOf);
@@ -827,7 +826,7 @@ public sealed class UtilityAgent : INationAgent
                         && rootSupply.Of(upstream))
                     {
                         double us = eff * (1.0 + (1.0 - minFill));
-                        if (oldGr is not null && us > oldScoreR![ri] && !Blocked(ri, starved)) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
+                        if (oldGr is not null && us * PendFactor(ri, starved) is var uo && uo > oldScoreR![ri]) { oldScoreR[ri] = uo; oldGr[ri] = starved; }   // 旧の選び＝埋まりを掛ける前の us（待ちの比は掛ける）
                         if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
                         Consider(ri, starved, us);
                     }
@@ -835,7 +834,7 @@ public sealed class UtilityAgent : INationAgent
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
-                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri] && !Blocked(ri, pr.GoodId)) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
+                if (oldGr is not null && val.ScoreBeforeFill * PendFactor(ri, pr.GoodId) is var so && so > oldScoreR![ri]) { oldScoreR[ri] = so; oldGr[ri] = pr.GoodId; }   // 旧の選び＝埋まりを掛ける前の点数・絞りの前（待ちの比は掛ける）
                 if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
                 Consider(ri, pr.GoodId, val.Score);
             }
@@ -856,9 +855,10 @@ public sealed class UtilityAgent : INationAgent
             if (monthlyBuild > outlayCap) break;
             var bp = World.FindFactory(w.Regions[ri], bestGr[ri]);
             if (bp is null) continue;
-            double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp);
+            int target1 = Math.Max(bp.StateTarget, World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced)) + 1;   // (1953) 今の目標か棟の大きい方から 1 棟上げる（待ちの端数の帯で目標が動かない空振りを避ける）
+            double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp, target1);   // (1953) 上げた後の目標の ρ で数える
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
-            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced) + 1);
+            w.SetStateTarget(ri, bestGr[ri], target1);
             if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
             if (bp.ConstructionLeft > 0)
             {
@@ -869,10 +869,12 @@ public sealed class UtilityAgent : INationAgent
         }
     }
 
-    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp)
+    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp) => NewFacilityOutlayPerMonth(w, rg, bp, bp.StateTarget);
+    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp, int target)
     {
-        double payPerDay = World.FactoryPayPerDay(bp.GoodId, w.Coef, out _);
-        return Calendar.PerDayToPerMonth(payPerDay) + World.ConstructionMaterialPerMonth(rg, bp, w.Coef);
+        double rho = World.BuildRatio(bp, w.Coef, rg.SlotsPlaced, target);   // (1953) 次の着工の ρ＝k÷u（目標 target の時）
+        double payPerDay = World.FactoryPayPerDay(bp.GoodId, w.Coef, out _) * rho;
+        return Calendar.PerDayToPerMonth(payPerDay) + World.ConstructionMaterialPerMonth(rg, bp, w.Coef, rho);   // 材料も同じ ρ
     }
 
     internal static void Apply(World w, Stance s)

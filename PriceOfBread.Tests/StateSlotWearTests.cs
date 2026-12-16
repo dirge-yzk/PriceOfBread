@@ -98,7 +98,7 @@ public class StateSlotWearTests
                 p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
                 w.StepConstruction(1);
                 Assert.True(p.ConstructionLeft <= 0, "工事が完成していない");
-                Assert.Equal(b135 + u, p.BuiltScale, 6);
+                Assert.Equal(3 * u, p.BuiltScale, 6);   // (1953) c278fb 建て直しは失った分（3u−b135）だけ＝完成で目標の席ちょうど（旧は 1 棟丸ごと b135＋u）
                 Assert.Equal(3, w.StateUnitsOf(p, r));
                 Assert.Equal(3, p.StateTarget);
                 return;

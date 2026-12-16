@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 // 四半期の末に州の工場を計器が自分で走査して断面を読む。積算の入れ物は ConAcc と同じ流儀（Region を鍵にした ConditionalWeakTable・セーブに書かない）。
 public static partial class Instruments
 {
-    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ	occEngine	stateUnderCeil	stateUnderHalf	stateSeatGap";
+    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ	occEngine	stateUnderCeil	stateUnderHalf	stateSeatGap\tstateUnderPos";
 
     sealed class FslotAcc { public World? Owner; public int Months; public double Gross, Hurdle, Units, UnitMoney, Built; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, FslotAcc> FslotAccs = new();
@@ -59,7 +59,8 @@ public static partial class Instruments
         }
         foreach (var p in r.Pops) pop += p.Size;
         // (1630) 国営の目標の棟と席：旧の規則（切り上げの棟＜目標）と新の規則（目標の席−国営の席＞半棟）を同じ盤面で数える。席の道（置き済み・旗 FactorySlots と RecipeEquipment・Eligible）の目標が正の個体だけ。1 棟の席は FactoryEquipment.UnitSeats（純関数）を読む。
-        int underCeil = 0, underHalf = 0; double seatGap = 0;
+        // (1953) c278fb 新の規則（差＞0＝比例で建てる・丸めの守りは相対 1e-9）も同じ盤面で数える（underPos）。
+        int underCeil = 0, underHalf = 0, underPos = 0; double seatGap = 0;
         if (r.SlotsPlaced)
             foreach (var p in r.Producers)
             {
@@ -67,6 +68,7 @@ public static partial class Instruments
                 double u = FactoryEquipment.UnitSeats(p, w.Coef, true), want = p.StateTarget * u;
                 if (Math.Ceiling(p.BuiltScale / u - 1e-9) < p.StateTarget) underCeil++;
                 if (want - p.BuiltScale > 0.5 * u) underHalf++;
+                if (want - p.BuiltScale > 1e-9 * u) underPos++;
                 seatGap += want - p.BuiltScale;
             }
         double dep = Math.Max(0, scale - built) * w.Coef.IndDepreciation * 3;
@@ -74,7 +76,7 @@ public static partial class Instruments
         return [Mean(a?.Gross), Mean(a?.Hurdle), months == 0 ? "nan" : F((gross - hurdle) / months), Mean(a?.Units), F(a?.Built ?? 0), Mean(a?.UnitMoney),
             nFac.ToString(System.Globalization.CultureInfo.InvariantCulture), F(scale), F(built), F(heads), F(slots), F(layer), F(pop), F(r.Industrialization),
             r.InvestorPopIndex >= 0 ? "1" : "0", F(dep),
-            F(FactoryEquipment.Occupancy(r, null)), underCeil.ToString(System.Globalization.CultureInfo.InvariantCulture), underHalf.ToString(System.Globalization.CultureInfo.InvariantCulture), F(seatGap)];   // occEngine＝エンジンの州の埋まり o と同じ集合（Eligible・席が正・倒産していない・門が開いた）。紙の headsSum÷scaleSum は Eligible だけで足す＝倒産と門の閉じた工場を含む別の量。旗 0・置く前の州でも同じ式（エンジンが掛けるかとは別）。cost は null＝.cost の件数を増やさない
+            F(FactoryEquipment.Occupancy(r, null)), underCeil.ToString(System.Globalization.CultureInfo.InvariantCulture), underHalf.ToString(System.Globalization.CultureInfo.InvariantCulture), F(seatGap), underPos.ToString(System.Globalization.CultureInfo.InvariantCulture)];   // occEngine＝エンジンの州の埋まり o と同じ集合（Eligible・席が正・倒産していない・門が開いた）。紙の headsSum÷scaleSum は Eligible だけで足す＝倒産と門の閉じた工場を含む別の量。旗 0・置く前の州でも同じ式（エンジンが掛けるかとは別）。cost は null＝.cost の件数を増やさない
     }
 
     static void FslotFold(Sink sk, ulong seed, World w, int q)

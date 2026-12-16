@@ -1,0 +1,179 @@
+(1953) c278fb 事前登録：線 3〈1 棟の大きさと端数の席〉（挙動・題の 1 回目・台帳 A052）
+書いた担当：Claude Opus 5.5（線の前半）。木：origin/main 04e1aa5e7。枝 c278fb。作業フォルダ D:/PoB_work/c278fb_work。
+材料：D:/PoB_work/spd_1128/invest_lines_1215_v2.txt §3（:176〜）・0-1・0-3、反証 invest_lines_1215_refute.txt の C4（:127〜）・0-4（:39〜）。
+作者に聞く点 9 の 2〈1 棟の大きさ〉は〈作者「全て推奨で」で推奨を採った〉。設計の細部は〈AI の推奨・確認待ち〉。
+
+━━ 0. 門の型と止める線 ━━
+- 門の型：〈単体〉（結果の後に変えない）。働きは単体の機構の試験 T1〜T4（盤面を試験の中で置く・旧の形で赤・突然変異で赤）で示す。
+- 世界の門は〈壊さない〉だけ：合流の M（種 1〜10・全期間・計器つき）の止める線と桁の線。素の 5 種は採る時だけ。S11 は回さない（上書き 26 (d)(e)）。
+- 止める線（この回の形をそのまま写す）：クラッシュ・非有限・お金と人口の保存・1e10 倍・savetest・機構の試験の赤（ソースを走査する番人を含む）・推定の計算量 ＞248.5 秒。
+  空洞化〈線が原因〉と予言の外れは記録の先頭に書いて採る。空洞化の判定は an_h2.py -v4（規則 A2：植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）の名簿の外で、
+  基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。gdp_zero10 は記録。1 四半期に 100 倍（建国の直後の型はヌル腕と並べる）。
+- 桁の線（門）：国営の建設の支出（treasledger の FactoryBuild の符号を返した額）の全種・全ての国の 10 年の和が、基線が正の 10 年の全てで基線の 0.1〜10 倍の内。
+  台本：python -I -X utf8 scripts/instruments/c278fb/read_fb.py <基線の生> <腕の生> [種の起点=1] [種の数=10] の最後の行 GATE_FACTORYBUILD が PASS。
+  基線の生＝D:/PoB_work/keep_1947/base_ins。合流は M の生をそのまま腕に渡す。
+- 記録（門にしない・作者 11-16 ①）：基線の 0.5〜2 倍の帯・国営の席の和・国営の席の割合・国×財の棟数の最大≦99・aib の startedCount と startedOutlayPerMonth。
+
+━━ 1. 形（仕様 §3 のまま・旗なし・新しい道を最初から効かせ旧の道を同じ線で消す＝上書き 22 (b) ①） ━━
+置き換える旧の規則：
+ (R1) 1 回の国営の建設＝満額の 1 棟（席 u＝FactoryEquipment.UnitSeats）を建てる（W:1429〜1433・完成 W:1503 の BuiltScale += UnitSeats）。
+ (R2) 半棟の閾値：建てるのは 目標×u−席 ＞ 0.5u の時、売るのは −差 ＞ 0.5×min(u, 席) の時（W:2007〜2008）。
+ (R3) 棟の数え＝席÷u の四捨五入（u は財ごと・席の道でなければ FactoryBuildScale）（W:1993・2026）。
+ (R4) SP の待ち＝整数〈目標−棟〉・待ちのある財は +1 棟の候補から外す（SP:760・:783）。
+ (R5) 払い下げ＝1 棟（UnitSeats）ぶんを売る（W:1945・:1962）。
+新しい形：
+ - 1 棟＝席 N。FactoryBuildScale（p04:22）の値と意味を N に替える（名は替えない＝App の注 3 か所は 0 行）。N＝800。
+ - 不足の席 g＝StateTarget×N−BuiltScale。1 回の建設の席 k＝g＞0 なら min(g, N)、そうでなければ N（BuildFactory を直に呼ぶ道＝試験・Runner・不足≦0）。
+   min は 1 回の建設の粒で量を削る上限ではない（仕様 0-1 で名指し）。目標の上限 99（p09:75・W の Clamp）は作者の仕様の 0〜99 のまま。
+ - 着工：ρ＝k÷u（u＝今の UnitSeats＝席の道なら材料の束÷B、席の道でなければ N）。ConstructionPayPerDay＝FactoryPayPerDay×ρ。工期の日数は変えない。CanBuild の初日の工賃も ×ρ。
+ - 完成：席＝u×ConstructionPayPerDay÷FactoryPayPerDay（今ある欄から解く＝新しい状態変数なし・反証 0-4 の直し）。
+ - 材料：ConstructionMaterialPerMonth（W:1450）と E の AccumulateFactoryBuild の u の 1 行に同じ ρ（工事中は ConstructionPayPerDay÷FactoryPayPerDay）を掛ける。E は 1 行・行の数は保つ。
+   月初の請求（Sim の AddStateClaim）は ConstructionPayPerDay を読むのでひとりでに ρ 倍。
+ - 半棟の閾値を消す：g＞0 なら建てる（比例）。g＜0 なら売る。売る席＝g＜0 なら min(−g, N)、直に呼ぶ道（g≧0）は N。どれも持分を上限にする。払い下げの値段＝年の利益×SoeSaleYears×(売る席÷持分)（今の比の式のまま・単位だけ N）。
+ - 棟の数え（StateUnits・PrivateUnits）＝席÷N の四捨五入（目標の算術と画面のため）。建てる・売るの判断は席の差 g で読む。数えが置き済みに依らなくなるので PlacedOf は消す（呼び手の口 StateUnitsOf(p) は残す）。
+   置き済みを受ける内部の口（StateUnits(p,c,placed)）の引数は他の持ち主のファイル（Territory・Meritocracy・計器）が渡すので、この線では引数を残し読まない（次の恒等の席で消す候補として報告に名指す）。
+ - SP：Pending＝max(0, g)÷N（double）。月の枠の見積もり NewFacilityOutlayPerMonth＝(工賃＋材料)×(k÷u)（ρ は今の目標で解く）。
+   待ちの財は外さず、点数×max(0, 1−待ち)（待ち＝不足の席÷N の州の財ごとの和）に替える（片方向の錠を避ける比例）。点数の比べは今のまま bestScore の初期 0 より大きい時だけ＝係数 0 で外れる。
+ - 鏡の計器：InstrumentsAiBuild（待ちの判定を g＞0 に・待ちの見積もりは NewFacilityOutlayPerMonth）・InstrumentsFslot（want＝StateTarget×N）。
+ - FE:95（席の道でない作り手の 1 棟）：基線の生 aib_s の startedGoods に RGO の財（綿花 418・銀 239・金 223・米 139 ほか・10 種の和）がある＝0 でない。だから枝は残し N を返す（仕様の〈0 でなければ N で数える〉）。
+   名指し（記録）：RGO の Scale は倍率（ScaleMax＝3）なので、国営の RGO の席 N は床（E:2059 の BuiltScale×(1−休止)）を 1 回の完成で ScaleMax に届かせる（旧は 0.5 ずつ 6 回）。
+   置く前の州の Eligible な工場も同じ（完成で Scale += N）。置きの前の国営の完成の件数は計器の列で数える（下の 3）。単位の食い違いは〈開幕の席〉と〈倒産と旧の配りを消す線〉で解く物として申し送る。
+ - FE:99（u≦0 の代わり）：goods.json の全ての財で spec.Cost＞0（FactorySpec の既定 30000・最小も 30000）・B は 1e-9 で下を切る＝u＞0。代わりの枝は消す（試験 T5 で全ての財の u＞0 を確かめる）。
+ - FE:249（置く前の州の旧の配りの母数の床）：N を読む＝Σ席＜N（800）の置く前の州で動く。名指して記録（倒産と旧の配りを消す線で消える）。
+ - 新しい状態変数・旗・係数は足さない。浮動小数の順は新しい式の所だけが変わる。
+
+━━ 2. N の決め方（基線の生 D:/PoB_work/keep_1947/base_ins で解いた・台本の出力は measurements/m1953_20261216/paper_base_base.txt・paper_base_n1.txt・財ごとの u は u_per_good.tsv＝使い捨ての試験で Catalog と係数から書いた） ━━
+- 国×財の国営の席の表は計器に無い。保守側の上界：国×四半期ごとに fslot_s の builtScaleSum（州の全ての財の和）を国で足した最大＝75,622 席（種 2）。÷99＝763.9。
+  種ごとの最大：1:61,840 2:75,620 3:51,520 4:56,730 5:51,820 6:34,220 7:60,080 8:57,890 9:59,710 10:59,600。
+- 財ごとの u（FactoryMaterialFrac×Cost÷BundleRef÷B・B＝12.607・BundleRef＝3.7104）：軽工業 384.8・重工業 897.8・軍需 1154.4・機械 1410.9・高級軍需 1924.0・先端 2308.8・超重軍需 2565.3/4104.5・先端軍需 3078.3。
+  財の中央（役務を除く 116 財）＝384.8。基線の着工（startedGoods 4,636 件）の重みの中央も 384.8。
+- N＝800（上界 763.9 を切り上げた丸い値）。N÷u の中央＝2.079（桁で大きくない＝上界の N をそのまま採る）。注に〈開幕の席と民間の投資の線の後に N を解き直す〉と書く。
+
+━━ 3. 計器（足す列・恒等の計器＝旧と新の規則を同じ盤面で数える） ━━
+- fslot_s の右端に 1 列 stateUnderPos：置き済みの州の Eligible で目標が正の個体のうち 目標×N−席 ＞ 0（新の規則で建てる側）の数。
+  同じ盤面の旧の規則は既にある stateUnderCeil（ceil(席÷N)＜目標）と stateUnderHalf（差＞0.5N）。この 2 列と stateSeatGap は 1 棟＝N で数え直す（鏡の式を新しい単位へ）。
+- aib_s の右端に 2 列：stateUnitsMaxNG（四半期の終わりに、その国の財ごとに Σ州 BuiltScale÷N の最大＝国×財の棟数の最大・計器が自分で州と財を回す）・
+  nonSeatDone（その四半期に完成した国営の建設のうち、席の道でない作り手＝RGO か置く前の州の件数・Instruments.FacilityCompleted から 1 行で呼ぶ）。
+- 計器は事前登録の文から独立に書く（エンジンの関数 StateStep・BuildRatio を呼ばない・係数と欄を自分で読む）。
+
+━━ 4. 予言（記録・門にしない） ━━
+- 国営の建設の支出の 10 年の和：全期間で基線の 0.8〜1.5 倍（月の枠 outlayCap が縛る）。点の予言 1.1 倍。
+- 国営の席の和（builtScaleSum）：席の単価は ρ で揃うので席は支出に比例。目標は棟の数なので N÷u の中央 2.08 倍へ向かうが月の枠で頭打ち＝1.0〜2.1 倍・点 1.4 倍。
+- 国営の席の割合（1900 年以後・基線 0.610）：上がる向き（(1633) の 0.55→0.70 の向き）・点 0.65。
+- 国×財の棟数の最大（stateUnitsMaxNG）≦99（上界から N を解いた）。
+- aib の startedCount（基線 4,926）：端数の建て直しが増えて増える（1.5〜4 倍）。startedOutlayPerMonth の平均（基線 65.46）：1 回が小さくなり下がる（0.3〜1.0 倍）。
+- 空洞化・gdp_zero10：線が原因の件は 0 と予言。
+
+━━ 5. 試験（単体の機構の試験・新しいファイル PriceOfBread.Tests/StateFractionalBuildTests.cs） ━━
+- T1：目標 2 棟・国営の席 2N−f の工場は、次の着工で f だけ建て、工賃（ConstructionPayPerDay）が FactoryPayPerDay×f÷u、
+  材料（ConstructionMaterialPerMonth と E の AccumulateFactoryBuild の需要）が満額の f÷u 倍、完成で席が f 増える。期待は試験が自分の式で数える。
+- T2：傷みで不足が少し正（0＜g＜N）の財も、AI の +1 棟の候補に残る（点数×(1−g÷N)）。待ちで外す形に戻すと赤。
+- T3：半棟の閾値を戻すと、端数（g＜0.5N）の建て直しが起きず赤（目標 1・席 0.9N で着工する）。
+- T4：払い下げで端数を売っても、お金（国庫＋資本家の貯え）と席（国営の席の減り＝売った席・Scale は不変）が保存され、値段は売る席÷持分に比例。
+- T5：全ての財の満額の 1 回の席 u が正（FE:99 の代わりの枝を消す前提）。
+- 保存の試験（ConservationTests ほか）・savetest・leakhunt はそのまま。
+
+━━ 6. 突然変異（使い捨ての木 D:/PoB_work/c278fb_mut で・出力は measurements/m1953_20261216/mutation.txt） ━━
+ μ0 何もしない実装（基線の木 04e1aa5e7 の形）：T1・T2・T3・T4 で赤。世界の桁の門は緑（壊さない門＝紙の台本で基線と基線の比 1.0 を確かめた）。
+ μ1 着工の ρ を外す（ConstructionPayPerDay＝満額）：T1 で赤（工賃と完成の席）。
+ μ2 完成の席を満額 u に戻す：T1 で赤（完成の席）。
+ μ3 W の ConstructionMaterialPerMonth の ρ を外す：T1 で赤（材料の見積もり）。
+ μ4 E の材料の行の ρ を外す：T1 で赤（E の需要の比）。
+ μ5 SP の待ちを〈外す〉形に戻す：T2 で赤。
+ μ6 半棟の閾値を戻す：T3 で赤。
+ μ7 売る席を N 丸ごとに戻す：T4 で赤。
+ 世界の門（M の桁の線）は μ1〜μ7 のどれでも緑と予言（壊さない門・効きの門ではない＝効きは単体で示す）。
+
+━━ 7. 書き換える試験（grep：StateUnits|StateTarget|UnitSeats|BuildFactory|SetStateTarget|ConstructionPayPerDay|FactoryBuildScale|NewFacilityOutlayPerMonth|ConstructionMaterialPerMonth） ━━
+- 当たる 29 ファイル：Tests.Ui の PlayHarnessRpTests・PlayHarnessTests・ProblemScanTests・SubsidyVerbTests、Tests の AiBuildOutlayGateTests・BuildFillOutsideTests・BuildSeesVacancyTests・CalendarTests・
+  CapitalistSeatWorthPlaceTests・CapvanInstrumentTests・FactoryCounterTests・FactoryEquipmentTests・FactorySlotTests・FactoryTierTests・FranceTests・GoodIdGuardTests・InheritIntentTests・InstrumentsTests・
+  InstrumentsViTests・OpeningFiscalAlignTests・RootSupplyTests・StateFactoryTests・StatePendingBuildTests・StateSeatGapTests・StateSlotWearTests・SteelMarketAiTests・SubsidyCleanupTests・
+  SubsidyDependenceRemovedTests・SubsidyMarkupTests。
+- 旧の規則 R1〜R5 を固定すると読める番人（赤の予言＝書き換える）：StateSeatGapTests（R2 の半棟）・StateSlotWearTests（R2・R3）・StatePendingBuildTests（R4）・FactoryCounterTests と StateFactoryTests の
+  〈1 回で 1 棟（u）増える・1 棟売る〉（R1・R5）・FactorySlotTests の完成の席（R1）・AiBuildOutlayGateTests の見積もり（R4 の枠）。予言の件数：6〜9 ファイル・15〜30 本。
+  ConstructionLeft だけを置いて ConstructionPayPerDay を置かない盤面（例 FactoryTierTests の材料の試験）は材料が 0 になる＝盤面の前提の直し（ConstructionPayPerDay を満額で置く）。
+- BuildSeesVacancyTests.cs・GenderTests.cs（0 の 126 の材料）は直す時も閾値を変えない＝名指して報告に書く。
+- ㉜ の改め（作者 2026-11-19）：旧の規則の番人の赤は止めずに新しい規則の機構の試験へ書き換える（保存則・符号・境界で新しい規則でも成り立つ物は残す）。書き換えは verdict に〈ファイル:行・前と後〉で列挙する。
+- 前半の担当はフルスイートを回さない（後半の担当が反証役の指摘を直した後に 1 回）。前半はビルド・対象の試験・走査の束まで。
+
+━━ 8. 点検（㉘・㉑・㉜） ━━
+- route_anchors.tsv（scripts/instruments/flow262）の鍵の行 W の Transfer(...FactoryBuild) と Transfer(...StateFactory) の 2 行は文字を変えない（変数 pay・price の中身だけが ρ と売る席で変わる）。
+- new MoneyStock( の件数：SimCore で 62（この線で増やさない）。工業化度・技術水準・条約港の読み手は足さない（IndustrializationReaderTests の許可表は 0 行）。
+- WriterRatchetTests の宣言の表：この線の関数（BuildFactory・StepConstruction・StateStep・TryBuildFacility）は表に無い＝0 行。新しい輪は足さない。
+- ソースを走査する件数の番人（㉑）：変わる件数の予言 0（新しい型・新しい書き手・新しい読み手を足さない）。
+- ㉜：旗 1 の木（＝この線の木・旗なし）でフルスイートの番人が旧の規則を固定していないかは 7 の grep。
+
+━━ 9. 計算量 ━━
+- 着工で割り算 1（ρ）・完成で割り算 1・材料で掛け算 1（工事中の生産者ごと）・SP の待ちで割り算 1（州×生産者）。.cost の推定は約 0 秒（余り 12.4 秒の内）。新しい輪なし。PlacedOf の州の走査を消すので減る側。
+
+━━ 10. 決まりの項（前半の担当の必須の項） ━━
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。後半のフルスイートで赤は直してから出す。
+ (ii) 題の 1 回目＝前の形との違いは無し。
+ (iii) 式の端と単位：N は席。g≦0 は建てない（直に呼べば N）。ρ＝k÷u・u＞0（T5）。FactoryPayPerDay＝0（FactoryMaterialFrac＝1）なら完成の席と材料の比は 0÷0 になる＝その時は満額の u を足し比 1 で読む（既定の 0.6 では起きない・名指し）。
+      ConstructionPayPerDay が 0 のまま ConstructionLeft だけ正（試験の盤面）は材料 0・完成の席 0。NaN の目標や席は比較が偽＝動かない（今と同じ）。売る席は持分を超えない。
+ (iv) 基線の生で狙いの量が届く上界と門の当たり（記録・1 組・1 点）：桁の門を〈基線と N1（E:/PoB_work/keep_1711/n1）〉で当てると 10 年の比は 0.46〜1.68・全期間 1.08＝PASS（N1 には fslot が無く席の行は nan）。
+      基線と基線（何もしない実装）も PASS＝この門は〈壊さない〉門で、効きは単体の T1〜T4 で示す（効きが無くても世界の門は赤にならない）。
+ ㉗ 紙の台本は門の破れを予言しない。
+
+━━ 11. 合流の腕 Z に渡す宣言 ━━
+- この線は挙動の線（旗なし）＝腕 Z ではなく M で読む。計器の列：--added-tables なし・--grown-ok fslot,aib（右端に fslot 1 列・aib 2 列）。--cost-allow なし。--tests-delta は後半のフルスイートの数で書く（T1〜T5 の新しい試験の本数）。
+
+━━ 12. 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv） ━━
+- 持ち主のファイルの名簿の値は報告に名指す。147 FactoryMothballCap（p04:34）は別の題で触らない。85 の束の StateTarget は作者の 0〜99 の目標の欄なので残す。
+
+━━ 追記 1（実装の後・腕の前・前半の担当 20:45） ━━
+- 実装のコミット：4744df80a（エンジン）・aa4f30f80（計器）・79f54922e（T1〜T5）。旗は無い＝⑤〈旗の既定を 1〉に当たるのは 4744df80a。
+- 突然変異（予言どおり全て赤）：measurements/m1953_20261216/mutation.txt。m0（何もしない実装）で T1・T1E・T2・T3・T4 が赤（T5 はデータの性質で緑）。m1 T1・T3／m2 T1・T3／m3 T1／m4 T1E／m5 T2／m6 T1・T3／m7 T4。
+  予言との差：m1・m2・m6 は T3 でも赤（T3 も端数の工賃と完成を読むため）。表の予言は〈少なくとも〉の側で外れていない。
+- 対象のクラス（7 の 29 ファイルのうち Tests の 25 クラス＋新しい試験）を実装の木で回した（フルスイートではない）：276 本中 17 本が赤（予言 6〜9 ファイル・15〜30 本の内＝8 ファイル・17 本）。
+  旧の規則 R1〜R5 の番人（㉜ の改めで新しい規則の試験へ書き換える＝後半）：
+   StateSeatGapTests の G1・G2・G3・G6・G7（R2 半棟と R3 の u の棟）・StateSlotWearTests.G4（R2・R3）・StateFactoryTests〈目標を下げると 1 棟ずつ払い下げ〉（R5）・
+   FactorySlotTests.T10（1 棟の席を旧の 0.5 と見分ける Assert＝1 棟＝N に替わった）・InstrumentsTests〈投げ売りの輪と動詞の個体の食い違い〉（R5 の売りが端数の売りで回数が増える）。
+  名指した記録の道（FE:249 の床が N を読む）の番人：FactoryEquipmentTests の〈配り_〉4 本（置く前の州の旧の配りの床が 0.5→N）。
+  盤面の前提（〈試験のバグ〉の区分＝工事中の欄の対：ConstructionLeft だけ置き ConstructionPayPerDay を 0 のままにすると、新しい形では完成の席と材料が 0）：
+   FactoryEquipmentTests〈国家の工場の完成は適格な個体の設備にも足される〉・FactoryTierTests〈資本区画のない州でも…〉→ 満額の工賃を置く 1 行を足して緑（試験だけのコミット・Assert と閾値は変えない・旧の盤面に固定する形ではない＝満額 ρ＝1 は新しい規則の 1 点）。
+   StateFactoryTests〈係数 0 では接収が走らない〉・CapvanInstrumentTests.T1b は盤面の前提の Assert（席が N＝800 で立ち、接収の隙間・州の列の前提が変わる）＝後半で盤面を N に合わせる。
+- BuildSeesVacancyTests・GenderTests は対象のクラスの回しで緑（閾値は触っていない）。Tests.Ui（PlayHarness*・ProblemScan・SubsidyVerb）は回していない（後半のフルスイート）。
+- 反証役へ（先頭に読む物）：席の道でない作り手（RGO・置く前の州）は Scale が倍率（ScaleMax 3）の単位で、1 棟＝N（席）を足すと床が 1 回で ScaleMax に届く・置く前の州は Scale += N。
+  仕様の〈0 でなければ N で数える〉のとおりに入れた（基線で RGO の財の着工は 0 でない）。単位の食い違いは〈AI の推奨・確認待ち〉として、開幕の席と倒産・旧の配りを消す線で解く物に申し送る。
+  件数は計器 aib_s の nonSeatDone で数える（M の生で読む）。
+
+━━ 追記 2（前半の担当 20:52・走査の束 fixed28 の結果） ━━
+- 走査の束（pob_filter fixed28・166 本）を実装の木 85c217912 で回した：5 本が赤。
+  InstrumentsTests〈投げ売りの輪…〉（追記 1 に既出）と WriterRatchetTests〈計算量の見た件数は宣言した表を超えない〉の 4 項（軌道の件数を写しただけの番人＝★(749) の取り直しの範囲）：
+   item 2〈建設：見た生産者（旬）〉2913→4009（+37.6%・端数の建て直しで工事中の生産者が増える＝この線の働きの向き）
+   item 39〈中身の無い POP×月〉98492→100581（+2.1%）・item 6〈請求：見た生産者（月）〉1605→1380（−14%）・item 11〈外交：覇権の判定の国×国〉4813254→3244515（−33%・軌道の違い）。
+  8 の予言〈WriterRatchetTests の宣言の表は 0 行〉は外れた（ソースの走査の件数ではなく軌道の件数の項が動いた）＝〈結果の後に知った外れ〉と名乗る。取り直しは後半の担当が ★(749) のとおり項ごとに理由を書いて行う。
+  item 2 の増えは計算量の増え（建設の旬の輪の 1 件は小さい）＝.cost の推定は合流の M の .cost で読む（9 の〈約 0 秒〉の予言はそのまま・外れたら記録の先頭）。
+
+━━ 追記 3（後半の担当 21:10・腕の前の反証役〔opus〕の高 2・中 3・低 1 を形へ反映・腕の出力は見ていない＝M は合流がまだ回していない） ━━
+- 高 1（FE:249 の床が N を読む）と高 2（席の道でない作り手に 1 棟＝N 席を足す単位の食い違い）への答え＝1 棟の大きさを、一律の N（800）から、その作り手の満額の 1 回の席 u（FactoryEquipment.UnitSeats）へ替える。
+  FactoryBuildScale は値も意味も基線のまま（0.5・席の道でない作り手の倍率の単位と FE:249 の床）＝FE:249 は基線と同じ形・RGO と置く前の州の 1 棟は基線と同じ 0.5（倍率）。2 つの高はどちらも元から消える。
+  理由：倍率の単位の読み手と席の単位の N は 1 つの係数に載らない。分けるには係数を 1 本足すが、この線は係数を足さない（A052・指示〈新しい状態変数・旗・係数は足さない〉）。u は既にある式＝数が増えない。
+  作者の指示から外れる所：仕様 §3 と作者に聞く点 9 の 2（〈作者「全て推奨で」で推奨を採った〉）の〈1 棟＝席 N（一律）〉はこの線では入れない。N は、倍率の単位の読み手（置く前の州・RGO・FE:249）が消えた後（開幕の席と、倒産と旧の配りを消す線の後）に、FactoryBuildScale の差し替え 1 本で入れる（申し送り）。
+  残る形（題の〈端数の席〉）：1 回の国営の建設 k＝min(g, u)・g＝目標×u−国営の持分・ρ＝k÷u（工賃・材料 W と E・SP の見込み）・完成は u×ρ・半棟の閾値なし・払い下げは min(−g, u)・SP の待ちは g÷u の小数と点数×max(0, 1−待ち)。席の道でない作り手にも同じ式が倍率の単位で効く（単位はそろう）。
+  棟の数え（StateUnits・PrivateUnits）は基線のまま 持分÷u の四捨五入（置き済みを受ける口と PlacedOf を戻した）。
+- 中 3（合わせ直しの直後の端数の売り）：目標を合わせ直す 4 か所（完成 W・発見の門が閉じた時 W・接収の後 W・置き FE:47）を〈覆う棟〉＝持分÷u の切り上げ（相対 1e-9 の守り・World.CoverUnits）にする＝合わせ直しの直後の不足は ≧0。
+  払い下げの後（SellFactory）の min は四捨五入のまま（目標を下げる側）。Territory.cs:288（領土の移り・DroppedStateTarget）は持ち主の外＝触らない（端数の売りが起きうる・申し送り）。試験 T6 を足す。
+  発見の門と接収の 2 行（W:2092 付近・W:2172 付近）は持ち主の行の範囲の外だが、この回に World.cs を触る線は他に無い（ma・pb は SimCore に 0 行）＝名指して触る。
+- 中 4（丸めの残りと SP の見込み）：不足 g は相対 1e-9×u の内を 0 と読む（World.StateGap・数値の守り・設計の閾値ではない）。試験 T7 を足す（守りを外すと赤）。
+  SP の見込みは上げた後の目標の ρ で数える（NewFacilityOutlayPerMonth に目標を渡す口・材料も同じ ρ＝ConstructionMaterialPerMonth に ρ を渡す口）。
+  予言を足す：席の道の国営の工場は傷み（月 0.003）で小さな建て直しの工事中がふつうになる＝建設の旬の件数（WriterRatchet item 2）は増える（前半の N の形の実測 +37.6%・u の形で取り直す）。startedCount の予言は 1.5〜4 倍のまま。
+- 中 5（+1 棟の空振り）：+1 棟は max(目標, 棟)+1 から上げる。試験 T2b（不足 0.6 棟の帯で選ばれたら目標が実際に 1 上がる）を足す。
+- 低（N の根拠）：N を入れないので 2. の項は〈入れなかった〉と読む。stateUnitsMaxNG は 国×財の棟（州ごとの 持分÷u の四捨五入の和）の最大＝記録。単位は基線と同じ u＝〈≦99〉は予言せず記録だけ。
+- 計器（腕 Z・M への宣言を改める）：aib_s の右端は 3 列（stateUnitsMaxNG・nonSeatDoneRgo・nonSeatDonePre＝反証役の〈2 列に分ける〉）。fslot_s の右端 1 列 stateUnderPos（不足＞1e-9×u）。旧の規則の 2 列（underCeil・underHalf）の u は基線のまま。--grown-ok fslot,aib。
+- 予言の改め（腕の前・N をやめたため）：目標 1 棟あたりの席は基線と同じ u＝国営の席の和は基線の 0.9〜1.3 倍（点 1.05・端数の建て直しの分だけ増える）。国営の建設の支出の全期間の比 0.9〜1.3（点 1.05）。startedOutlayPerMonth は 0.3〜1.0 倍のまま（1 回が小さい建て直しが混ざる）。国営の席の割合（1900 年以後）：上がる向き・点 0.62。
+- 門は変えない（0. のまま・GATE_FACTORYBUILD の 0.1〜10 倍・結果の後に変えない）。
+- 試験の赤の予言（この形・フルスイートの前に対象のクラスで確かめる）：半棟の閾値・整数の待ち・待ちの財の外し・1 棟丸ごとの払い下げを固定する旧の規則の番人が赤（StateSeatGapTests・StateSlotWearTests・StateFactoryTests・FactorySlotTests・InstrumentsTests の投げ売り＝5〜12 本）。FactoryEquipmentTests の〈配り_〉4 本は基線の形に戻るので緑。
+- 突然変異（新しい形で全て回し直す）：μ0 何もしない・μ1 着工の ρ・μ2 完成の席・μ3 W の材料の ρ（ρ＝1 を渡す）・μ4 E の材料の ρ・μ5 待ちの財を外す・μ6 半棟の閾値（0.5u）・μ7 売る席を u 丸ごと・μ8 発見の門の合わせ直しを四捨五入に戻す（T6 で赤）・μ9 +1 棟を棟から（T2b で赤）・μ10 丸めの守りを外す（T7 で赤）。
+
+━━ 追記 4（後半の担当 21:50・フルスイートと計算量の宣言の表の取り直し） ━━
+- 対象のクラス（前半の 25 クラス＋新しい試験・追記 3 の形・ビルドは a8ee8d15e の前の作業の木）：赤 7 本＝予言〈5〜12 本〉の内。StateSeatGapTests G1・G2・G3・G6・G7、StateSlotWearTests.G4、StateFactoryTests〈接収は抑圧力が…〉。
+  〈配り_〉4 本・FactorySlotTests.T10・StateFactoryTests〈1 棟ずつ払い下げ〉・InstrumentsTests〈投げ売り〉・CapvanInstrumentTests.T1b・〈係数 0 では接収が走らない〉は緑に戻った（単位が基線の u に戻ったため）。
+  7 本は ㉜ の改めで比例の規則の試験へ書き換えた（a8ee8d15e）。書き換えた 4 クラスは 43 本とも緑。
+- 突然変異 μ0〜μ10 は全て赤（measurements/m1953_20261216/mutation2.txt）。
+- フルスイート（SKIPINS=1・Tests.Ui と FullLength を含む・木 a8ee8d15e・21:15〜21:44）：合計 4121（--list-tests 4121 と一致・Category!=FullLength 3759＋Tests.Ui 362）＋FullLength 6。赤 4 本＝WriterRatchetTests の軌道の件数の 4 項だけ（追記 2 と同じ 4 項）。savetest OK・leakhunt 保存則違反なし。
+- WriterRatchetTests の 4 項を ★(749)（軌道の件数を写しただけの番人）で取り直した：item 2 建設の見た生産者（旬）2,913→5,041（+73.1%・端数の建て直しの工事中＝追記 3 の予言の向き）・item 6 請求の見た生産者（月）1,605→1,705（+6.2%）・item 39 中身の無い POP×月 98,492→100,821（+2.4%）・item 11 覇権の判定 4,813,254→3,533,367（−26.6%）。
+  取り直しの後に WriterRatchetTests のクラスだけを回し直して 60 本とも緑（試験だけの直し＝SimCore は 0 行＝フルスイートは回し直さない）。
+- 計算量：item 2 の増えは旬の輪の 1 件（工賃と進みの数行）が増えたもの。.cost の推定は合流の M の .cost で読む（9 の〈約 0 秒〉の予言のまま・外れたら記録の先頭）。
+- 合流の腕 Z・M への宣言（ident.sh の旗の字）：--grown-ok fslot,aib（fslot_s の右端 1 列 stateUnderPos・aib_s の右端 3 列 stateUnitsMaxNG・nonSeatDoneRgo・nonSeatDonePre）・--added-tables なし・--cost-allow なし・--tests-delta +9（StateFractionalBuildTests の 9 本・4112→4121）。
