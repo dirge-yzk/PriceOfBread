@@ -1,0 +1,12 @@
+M1: 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 185 ms - PriceOfBread.Tests.dll
+[xUnit.net 00:00:00.86]     PriceOfBread.Tests.SewerBureauInputsTests.T1_投入は財の行の投入に労働力と高度労働力を足した並びと同じ [FAIL]
+[xUnit.net 00:00:00.87]     PriceOfBread.Tests.SewerBureauInputsTests.T2_手で書いた期待の量と一致する [FAIL]
+Updated 1 path from the index
+M2: 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 202 ms - PriceOfBread.Tests.dll
+[xUnit.net 00:00:00.99]     PriceOfBread.Tests.SewerBureauInputsTests.T1_投入は財の行の投入に労働力と高度労働力を足した並びと同じ [FAIL]
+[xUnit.net 00:00:01.00]     PriceOfBread.Tests.SewerBureauInputsTests.T2_手で書いた期待の量と一致する [FAIL]
+Updated 1 path from the index
+M3: 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 208 ms - PriceOfBread.Tests.dll
+[xUnit.net 00:00:00.97]     PriceOfBread.Tests.SewerBureauInputsTests.T1_投入は財の行の投入に労働力と高度労働力を足した並びと同じ [FAIL]
+[xUnit.net 00:00:00.98]     PriceOfBread.Tests.SewerBureauInputsTests.T2_手で書いた期待の量と一致する [FAIL]
+Updated 1 path from the index
