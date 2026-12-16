@@ -131,7 +131,7 @@ public class StateBuildOrderTests
         Assert.Equal(ri, w.Regions.IndexOf(rg));
     }
 
-    /// <summary>TR1：置く前の州の国営の作り手（持分 0.7×Scale・頭数を大きくして置いた後に 1 棟以上の端数）を切り捨ての棟の目標で置き、PlaceSlots で席へ置き直した翌月に、国営の建設も売りも起きない。
+    /// <summary>TR1：置く前の州の国営の作り手（持分は置く前の棟の整数倍＝どの丸めでも静まる・頭数を大きくして置いた後に 1 棟以上の端数）を切り捨ての棟の目標で置き、PlaceSlots で席へ置き直した翌月に、国営の建設も売りも起きない。
     /// 対照：目標を 1 上げると同じ盤面で着工する（建てられる盤面であることの確かめ）。合わせ直しを切り上げ（覆う棟）に戻すと端数を建てて赤。</summary>
     [Fact]
     public void TR1_置きの合わせ直しの翌月に建ても売りもしない()
@@ -143,7 +143,13 @@ public class StateBuildOrderTests
         int ri = w.Regions.IndexOf(r);
         var open = r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && Discovery.Gate(r, p) > 0 && ReferenceEquals(World.FindFactory(r, p.GoodId), p)).ToList();
         Assert.True(open.Count >= 1, "前提：置く前の工場");
-        foreach (var p in open) { p.BuiltScale = 0.7 * p.Scale; p.StateTarget = (int)Math.Floor(p.BuiltScale / FactoryEquipment.UnitSeats(p, c, false) + 1e-9); }   // 試験の式（切り捨ての棟）
+        foreach (var p in open)
+        {
+            double u0 = FactoryEquipment.UnitSeats(p, c, false);   // 置く前の 1 棟（倍率の単位）
+            int k0 = (int)Math.Floor(0.7 * p.Scale / u0);
+            p.BuiltScale = k0 >= 1 ? k0 * u0 : 0.7 * p.Scale;   // 置く前は棟の整数倍（切り捨ても切り上げも同じ棟＝前の形でも静まる）・置いた後の席は端数になる
+            p.StateTarget = (int)Math.Floor(p.BuiltScale / u0 + 1e-9);   // 試験の式（切り捨ての棟）
+        }
         FactoryEquipment.PlaceSlots(r, c);
         Assert.True(r.SlotsPlaced);
         open = open.Where(p => p.BuiltScale >= FactoryEquipment.UnitSeats(p, c, true)).ToList();
