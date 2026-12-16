@@ -855,12 +855,12 @@ public static class EconomyStep
             double effHarvest = region.HarvestFactor * region.WeatherBandFactor;   // 国の局地天候×緯度帯（気候帯）の天候＝積算（欧州一帯の凶作が国の不作に重なる）。単一国は帯=1.0で中立
             double harvestMul = fieldLike && harvestSev > 0 ? 1.0 + (effHarvest - 1.0) * harvestSev : 1.0;
             double mineralMul = Catalog.IsMineral(s.GoodId) ? region.MineralGrade(s.GoodId, coef) : 1.0;   // mineralMul〔履歴 EconomyStep.cs#119〕
-            // 役務（教育・医療・行政・高度労働力）＝労働集約のまま＝倍率に乗らない（ボーモルのコスト病）。〔履歴 EconomyStep.cs#120〕
+            // 役務（教育・医療・行政・高度労働力）＝労働集約のまま＝倍率に乗らない（ボーモルのコスト病）。ただし発見の門は役務も同じ門で読む。〔履歴 EconomyStep.cs#120〕
             bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
-            double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
+            double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
                 : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // RGO は効率化材(EffFill)で増産（工場は Eff=0）。(1750) c223se 工場の蒸気と電化の倍は消した＝動力の効きは労働力の並存レシピ（蒸気機関・電動）だけ（作者 11-11・11-30）
@@ -2062,8 +2062,8 @@ public static class EconomyStep
             bool eqS = eqOn && FactoryEquipment.Eligible(s);   // eqS〔履歴 EconomyStep.cs#345〕
             if (!eqS) s.Scale = PoliticalQuantities.Toward(s.Scale, scaleTarget, catSpeed);   // ★カテゴリ速度
             // 上の scaleTarget は 1+利幅 が基底なので、**作れない財でも Scale が1.0付近へ育つ**（1783年に機関銃工場が7つ）。〔履歴 EconomyStep.cs#346〕
-            if (Catalog.Goods[gi].Tier != GoodTier.Service
-                && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す
+            if (s.GoodId is not (Catalog.LaborId or Catalog.FarmLaborId)
+                && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す・役務も同じ門を読む（労働の並存レシピの引退は別の題＝労働の 2 財は外したまま）
             {
                 if (eqS && s.Scale > 0) (retiring ??= []).Add(s);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕・(1575) S05-076 引退は環の後にまとめて 1 回
                 else s.Scale = 0;
@@ -2336,7 +2336,7 @@ public static class EconomyStep
         if (output < 0) output = 0;
         // 上の追従式は**目標が0でも幾何級数で減るだけ**でゼロに到達しない＝1783年に内燃機関・自動車が 「生産量0.0kなのに世界シェア3%/5%」を持ち、廃棄率の分母が 1e-8 級になって 12,543,372% と出ていた。〔履歴 EconomyStep.cs#135〕
         {
-            bool unInvented = !baumol && !(gate > 0);   // 否定形＝NaN も未発明側へ倒す
+            bool unInvented = !(gate > 0);   // 否定形＝NaN も未発明側へ倒す（役務も同じ門を読む）
             baseOut = unInvented ? -1.0 : s.Capacity * s.LastInputFill * invAdj;
             if (unInvented) output = 0;
             else if (!(target > 0) && output < coef.TargetStockFloor) output = 0;
