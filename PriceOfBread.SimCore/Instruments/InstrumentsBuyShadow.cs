@@ -78,7 +78,7 @@ public static partial class Instruments
         target *= adj;
         double o = outputBefore + c.SupplyAdjustSpeed * (target - outputBefore);
         if (o < 0) o = 0;
-        if (!baumol && !(gate > 0)) o = 0;
+        if (!(gate > 0)) o = 0;   // (1972) エンジン SupplyTargetAt の unInvented と同じ門（役務も読む・baumol は鏡の引数の形のために残す）
         else if (!(target > 0) && o < c.TargetStockFloor) o = 0;
         return o;
     }
