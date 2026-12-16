@@ -270,7 +270,7 @@ public static partial class Instruments
     {
         if (!On || !first || nations.Count == 0) return null;
         var w0 = nations[0].World;
-        if (w0.Quarter != Calendar.QuartersPerYear || !NgYear(w0.Year + 1)) return null;   // Quarter の年末の呼び（q%4==3）の直前に終わった四半期＝第 4 四半期（World.Year はその四半期の末で進む＝呼びの時点の年は +1・表の年は C1 と同じ呼びの時点の年）
+        if (!WarmOrder.LogOn && (w0.Quarter != Calendar.QuartersPerYear || !NgYear(w0.Year + 1))) return null;   // (lx 1215 warmorder・砂場) 記録の旗の時は毎四半期の最初の清算で取る   // Quarter の年末の呼び（q%4==3）の直前に終わった四半期＝第 4 四半期（World.Year はその四半期の末で進む＝呼びの時点の年は +1・表の年は C1 と同じ呼びの時点の年）
         var a = TsAccs.GetValue(m, _ => new TsAcc());
         int nn = nations.Count, len = nn * gc * (int)TsCol.Count;
         if (a.C.Length != len) a.C = new int[len]; else Array.Clear(a.C);

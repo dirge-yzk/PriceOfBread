@@ -437,7 +437,8 @@ public sealed class MultiNationSim
         int quarters = quartersOverride ?? _coef.StartWarmupQuarters;
         if (quarters <= 0) return;   // 助走なし＝構築直後の盤面そのままで開始（厳密恒等の底）
         // 助走のある通常の開始だけが取り直す。〔履歴 MultiNationSim.cs#49〕
-        WarmupEconomy(quarters, onQuarter);
+        if (WarmOrder.Arm > 0) WarmupOrder(WarmOrder.Arm, onQuarter); else WarmupEconomy(quarters, onQuarter);   // (lx 1215 warmorder・砂場) 旗が無ければ今の道
+        if (WarmOrder.LogOn) { WarmOrder.NationRows(this, "open", _dayInQuarter); WarmOrder.Phase = "game"; }
         // ここでは世界の解禁の和（需要の門）を配るだけ。〔履歴 MultiNationSim.cs#50〕
         ShareWorldDiscovered();
         Diplomacy.OpenGame(_coef);
@@ -583,6 +584,44 @@ public sealed class MultiNationSim
         }
     }
 
+    /// <summary>(lx 1215 warmorder・砂場) 助走の代わりに暦を止めた短い期間で開く。WarmupEconomy と同じ前後（凍結・国庫の戻し・席の置き）を通し、間の歩と解きの順だけを腕で変える。</summary>
+    void WarmupOrder(int arm, Action? onQuarter)
+    {
+        var prevPolitics = Nations.Select(n => n.World.PoliticsEnabled).ToArray();
+        var treasury0 = Nations.Select(n => n.World.Treasury.Value).ToArray();
+        foreach (var n in Nations) if (n.World.OpeningStateMonopolyTier > 0) n.World.SetStateMonopolyTier(n.World.OpeningStateMonopolyTier);
+        bool prevDiplomacy = DiplomacyFrozen;
+        foreach (var n in Nations) { n.World.PoliticsEnabled = false; n.World.WarmupFrozen = true; }
+        DiplomacyFrozen = true;
+        _calendarFrozen = true;
+        void Days(int k) { for (int d = 0; d < k; d++) StepDay(); }
+        void Rebase() { for (int i = 0; i < treasury0.Length && i < Nations.Count; i++) Nations[i].World.RebaseOpeningFiscal(treasury0[i]); RebaselineInvariants(); }
+        void Ev(string e) { if (WarmOrder.LogOn) WarmOrder.NationRows(this, e, _dayInQuarter); }
+        void Stock() { Ev("beforeStock"); foreach (var n in Nations) n.WarmOrderSolveStock(); Ev("afterStock"); }
+        void Credit() { Ev("beforeCredit"); foreach (var n in Nations) n.WarmOrderSolveCredit(); Ev("afterCredit"); }
+        void Ship() { Ev("beforeShip"); foreach (var n in Nations) n.SolveOpeningTransport(); Ev("afterShip"); }
+        void ResetDay() { _dayInQuarter = 0; foreach (var n in Nations) n.WarmOrderResetDay(); }
+        int M = Calendar.DaysPerMonth;
+        switch (arm)
+        {
+            case 1: Days(M); Rebase(); Stock(); Credit(); Ship(); break;
+            case 2: Days(M); Rebase(); Stock(); ResetDay(); Days(M); Rebase(); Credit(); Ship(); break;
+            case 3: Days(Calendar.DaysPerQuarter); Rebase(); Stock(); Credit(); Days(M); Rebase(); Ship(); break;
+            default: throw new InvalidOperationException($"POB_WARMORDER={arm} は 1〜3 だけ");
+        }
+        RebaselineInvariants();
+        if (!WarmOrder.KeepDay) ResetDay();
+        onQuarter?.Invoke();
+        _calendarFrozen = false;
+        DiplomacyFrozen = prevDiplomacy;
+        foreach (var n in Nations) if (n.World.Coef.FactorySlots > 0) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);
+        for (int i = 0; i < Nations.Count; i++)
+        {
+            Nations[i].World.WarmupFrozen = false;
+            if (i < prevPolitics.Length) Nations[i].World.PoliticsEnabled = prevPolitics[i];
+        }
+    }
+
     /// <summary>全国の保存則の基準線を現在値で取り直す（開始盤面で統治状態＝国庫・与信を初期へ戻した直後に呼ぶ）。</summary>
     public void RebaselineInvariants() { foreach (var n in Nations) n.RebaselineInvariants(); }
 
@@ -666,6 +705,7 @@ public sealed class MultiNationSim
             ProbeSnap();
             { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
             ProbeDiff("国際市場(月)");
+            if (WarmOrder.LogOn && monthIdx == 0) WarmOrder.AfterFirstClearing(this, _dayInQuarter);   // (lx 1215 warmorder・砂場)
         }
         // 順序は変えない。〔履歴 MultiNationSim.cs#76〕
         long tShared = quarterDone ? StageTimer.Begin() : 0;
@@ -863,6 +903,7 @@ public sealed class MultiNationSim
             StepDiffusion();         // ★発見・段7：思想の伝播（貿易路×メディア・前四半期読み＝閉路なし）。DiffusionWeight=0で即return＝恒等
             // 助走では DiplomacyFrozen＝Diplomacy.Step を1度も呼ばないので、止めても飛ばした索引は存在しない。〔履歴 MultiNationSim.cs#103〕
             if (!_calendarFrozen) _quarter++;
+            if (WarmOrder.LogOn && WarmOrder.Phase == "game") WarmOrder.GameQuarter++;   // (lx 1215 warmorder・砂場)
             StageTimer.End(StageTimer.SharedQuarter, tShared);
         }
         _dayInQuarter = Calendar.NextDayInQuarter(_dayInQuarter);
