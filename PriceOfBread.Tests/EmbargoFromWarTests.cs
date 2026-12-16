@@ -51,7 +51,9 @@ public class EmbargoFromWarTests
         Assert.True(dip.HasEmbargo(fr, br), "前提が崩れた：挑発が禁輸を足さない");
         Assert.True(dip.DeclareWar(fr, br, c));
         Assert.True(dip.HasEmbargo(fr, br));
-        dip.RemovePower(br, c);   // 終戦の 1 本 EndWar を通る
+        int wi = dip.Wars.FindIndex(w => (w.A == fr && w.B == br) || (w.A == br && w.B == fr));
+        Assert.True(wi >= 0);
+        typeof(Diplomacy).GetMethod("EndWar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(dip, [dip.Wars[wi], wi, c]);   // 終戦の 1 本（RemovePower の掃除を通さない）
         Assert.False(dip.IsAtWar(fr, br));
         Assert.False(dip.HasEmbargo(fr, br), "終戦後に禁輸が残った");
     }
