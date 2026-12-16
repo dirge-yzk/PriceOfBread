@@ -129,7 +129,11 @@ for arm in ARMS:
                 ser.setdefault((r['nation'], r['goodName']), {})[r['time']] = num(r['priceMean'])
         put_moves(a1, '値段（消費の財・pxgoods）', ser)
         bynat, bytier, alls = {}, {}, {}
+        # 段の札：記録は国を読んだ順に「原料」を埋めたので、早い行で「中間」と付いた原料がある。どこかで「原料」と付いた財は全て「原料」にする。
+        rawset = {r['good'] for r in rows(os.path.join(sd, 'mk', 'market.tsv')) if r['tier'] == '原料'}
         for r in rows(os.path.join(sd, 'mk', 'market.tsv')):
+            if r['good'] in rawset:
+                r['tier'] = '原料'
             if r['good'] == '__ship' or not (num(r['activeRegions']) > 0):
                 continue
             v = num(r['priceMean'])
@@ -277,6 +281,7 @@ for arm in ARMS:
     acc = {}
     for s, sd in arms[arm].items():
         per = {}
+        RAWALL = {r['good'] for r in rows(os.path.join(sd, 'mk', 'market.tsv')) if r['tier'] == '原料'}
         for r in rows(os.path.join(sd, 'mk', 'market.tsv')):
             if r['nation'] != '清' or r['good'] == '__ship':
                 continue
@@ -284,7 +289,7 @@ for arm in ARMS:
             y = '開く前（助走の最後）' if lab.startswith('w') else r['year']
             if not lab.startswith('w') and int(r['year']) not in YEARS:
                 continue
-            per.setdefault((r['good'], r['tier'], y), []).append(r)
+            per.setdefault((r['good'], '原料' if r['good'] in RAWALL else r['tier'], y), []).append(r)
         last_w = {}
         for (g, t, y), lst in per.items():
             if y == '開く前（助走の最後）':

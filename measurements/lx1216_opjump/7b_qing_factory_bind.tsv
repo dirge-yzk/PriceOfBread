@@ -1,4 +1,204 @@
 腕	時	列（計器 factory）	種の数	中央値	最小	最大
+W20	q0	factoryActiveCount	5	1924	1924	1924
+W20	q0	capacityRefValuePerMonth	5	1.15523e+06	1.13258e+06	1.1729e+06
+W20	q0	desiredRefValuePerMonth	5	781357	766248	828241
+W20	q0	filledRefValuePerMonth	5	173572	163618	178267
+W20	q0	inputFillShare	5	0.215933	0.197549	0.228866
+W20	q0	materialFillShare	5	0.464551	0.44048	0.476892
+W20	q0	laborBoundLossRefValuePerMonth	5	288804	255973	305173
+W20	q0	otherBoundLossRefValuePerMonth	5	331462	302076	359450
+W20	q0	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q0	factoryLaborPopK	5	58214.1	57843.3	59338.7
+W20	q1	factoryActiveCount	5	1924	1924	1924
+W20	q1	capacityRefValuePerMonth	5	1.1278e+06	1.10608e+06	1.14361e+06
+W20	q1	desiredRefValuePerMonth	5	861759	831330	873512
+W20	q1	filledRefValuePerMonth	5	159142	148306	166613
+W20	q1	inputFillShare	5	0.182187	0.172097	0.200418
+W20	q1	materialFillShare	5	0.440228	0.400616	0.459402
+W20	q1	laborBoundLossRefValuePerMonth	5	304984	273003	312049
+W20	q1	otherBoundLossRefValuePerMonth	5	399678	360543	440450
+W20	q1	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q1	factoryLaborPopK	5	54494.3	54184.5	55507.7
+W20	q2	factoryActiveCount	5	1924	1924	1924
+W20	q2	capacityRefValuePerMonth	5	1.10282e+06	1.08138e+06	1.11797e+06
+W20	q2	desiredRefValuePerMonth	5	834354	811047	864975
+W20	q2	filledRefValuePerMonth	5	174695	170870	184266
+W20	q2	inputFillShare	5	0.215395	0.199174	0.220848
+W20	q2	materialFillShare	5	0.449921	0.437407	0.470791
+W20	q2	laborBoundLossRefValuePerMonth	5	297132	257070	307951
+W20	q2	otherBoundLossRefValuePerMonth	5	377568	352956	384743
+W20	q2	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q2	factoryLaborPopK	5	51006.5	50757	51918.8
+W20	q3	factoryActiveCount	5	1924	1924	1924
+W20	q3	capacityRefValuePerMonth	5	1.08054e+06	1.05975e+06	1.09529e+06
+W20	q3	desiredRefValuePerMonth	5	771218	731339	797753
+W20	q3	filledRefValuePerMonth	5	189521	179757	198717
+W20	q3	inputFillShare	5	0.246405	0.22533	0.271716
+W20	q3	materialFillShare	5	0.500763	0.478642	0.525185
+W20	q3	laborBoundLossRefValuePerMonth	5	287363	244912	289353
+W20	q3	otherBoundLossRefValuePerMonth	5	302202	256302	330632
+W20	q3	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q3	factoryLaborPopK	5	47798.9	47648	48618.8
+W20	q4	factoryActiveCount	5	1924	1924	1924
+W20	q4	capacityRefValuePerMonth	5	1.05963e+06	1.03943e+06	1.07444e+06
+W20	q4	desiredRefValuePerMonth	5	903879	826378	941769
+W20	q4	filledRefValuePerMonth	5	152950	145405	159146
+W20	q4	inputFillShare	5	0.171718	0.154395	0.185085
+W20	q4	materialFillShare	5	0.431305	0.416336	0.441355
+W20	q4	laborBoundLossRefValuePerMonth	5	328804	273747	339617
+W20	q4	otherBoundLossRefValuePerMonth	5	419864	399680	456747
+W20	q4	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q4	factoryLaborPopK	5	44746.4	44518.4	45581.8
+W20	q5	factoryActiveCount	5	1901	1900	1902
+W20	q5	capacityRefValuePerMonth	5	1.03942e+06	1.01883e+06	1.05333e+06
+W20	q5	desiredRefValuePerMonth	5	762091	751048	777041
+W20	q5	filledRefValuePerMonth	5	200909	180091	201637
+W20	q5	inputFillShare	5	0.263035	0.239786	0.264619
+W20	q5	materialFillShare	5	0.516985	0.486241	0.524356
+W20	q5	laborBoundLossRefValuePerMonth	5	282803	252022	285594
+W20	q5	otherBoundLossRefValuePerMonth	5	281350	277013	318935
+W20	q5	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q5	factoryLaborPopK	5	42097.4	41789.8	42847.5
+W20	q6	factoryActiveCount	5	1844	1843	1845
+W20	q6	capacityRefValuePerMonth	5	1.02388e+06	1.0023e+06	1.03695e+06
+W20	q6	desiredRefValuePerMonth	5	756825	745383	798852
+W20	q6	filledRefValuePerMonth	5	191742	171249	195453
+W20	q6	inputFillShare	5	0.253351	0.223876	0.260284
+W20	q6	materialFillShare	5	0.531916	0.483038	0.532679
+W20	q6	laborBoundLossRefValuePerMonth	5	288265	264679	302821
+W20	q6	otherBoundLossRefValuePerMonth	5	274023	267204	329002
+W20	q6	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q6	factoryLaborPopK	5	39846	39429.1	40466
+W20	q7	factoryActiveCount	5	1758	1758	1758
+W20	q7	capacityRefValuePerMonth	5	1.00974e+06	987523	1.02136e+06
+W20	q7	desiredRefValuePerMonth	5	823238	814359	884979
+W20	q7	filledRefValuePerMonth	5	160383	154635	180695
+W20	q7	inputFillShare	5	0.19482	0.174733	0.221886
+W20	q7	materialFillShare	5	0.461273	0.453887	0.500134
+W20	q7	laborBoundLossRefValuePerMonth	5	308630	284131	331571
+W20	q7	otherBoundLossRefValuePerMonth	5	378724	325296	398773
+W20	q7	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	q7	factoryLaborPopK	5	37902.7	37487.4	38258.6
+W20	1786 の頭（q11）	factoryActiveCount	5	1683	1683	1683
+W20	1786 の頭（q11）	capacityRefValuePerMonth	5	979992	965192	988319
+W20	1786 の頭（q11）	desiredRefValuePerMonth	5	753303	716394	783497
+W20	1786 の頭（q11）	filledRefValuePerMonth	5	189855	182619	201441
+W20	1786 の頭（q11）	inputFillShare	5	0.24933	0.240556	0.281187
+W20	1786 の頭（q11）	materialFillShare	5	0.559298	0.534475	0.595891
+W20	1786 の頭（q11）	laborBoundLossRefValuePerMonth	5	306704	274340	317837
+W20	1786 の頭（q11）	otherBoundLossRefValuePerMonth	5	264607	215338	296343
+W20	1786 の頭（q11）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1786 の頭（q11）	factoryLaborPopK	5	33425.1	33251.4	34262.4
+W20	1787 の頭（q15）	factoryActiveCount	5	1680	1678	1682
+W20	1787 の頭（q15）	capacityRefValuePerMonth	5	991513	963467	998886
+W20	1787 の頭（q15）	desiredRefValuePerMonth	5	790990	693611	807268
+W20	1787 の頭（q15）	filledRefValuePerMonth	5	177885	169078	186047
+W20	1787 の頭（q15）	inputFillShare	5	0.224889	0.21184	0.26823
+W20	1787 の頭（q15）	materialFillShare	5	0.547082	0.528597	0.56093
+W20	1787 の頭（q15）	laborBoundLossRefValuePerMonth	5	312003	259875	318211
+W20	1787 の頭（q15）	otherBoundLossRefValuePerMonth	5	294894	247688	317061
+W20	1787 の頭（q15）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1787 の頭（q15）	factoryLaborPopK	5	36347.6	36067	37335.5
+W20	1788 の頭（q19）	factoryActiveCount	5	1683	1683	1683
+W20	1788 の頭（q19）	capacityRefValuePerMonth	5	1.0037e+06	976168	1.00771e+06
+W20	1788 の頭（q19）	desiredRefValuePerMonth	5	752078	724209	776081
+W20	1788 の頭（q19）	filledRefValuePerMonth	5	183351	181891	186987
+W20	1788 の頭（q19）	inputFillShare	5	0.246693	0.236033	0.25461
+W20	1788 の頭（q19）	materialFillShare	5	0.580288	0.55892	0.591322
+W20	1788 の頭（q19）	laborBoundLossRefValuePerMonth	5	310549	274344	315796
+W20	1788 の頭（q19）	otherBoundLossRefValuePerMonth	5	259163	245415	277592
+W20	1788 の頭（q19）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1788 の頭（q19）	factoryLaborPopK	5	35853.9	35770.5	36725.7
+W20	1789 の頭（q23）	factoryActiveCount	5	1683	1682	1683
+W20	1789 の頭（q23）	capacityRefValuePerMonth	5	997371	976428	1.00658e+06
+W20	1789 の頭（q23）	desiredRefValuePerMonth	5	788166	769736	799183
+W20	1789 の頭（q23）	filledRefValuePerMonth	5	178979	165122	183073
+W20	1789 の頭（q23）	inputFillShare	5	0.227084	0.214518	0.230654
+W20	1789 の頭（q23）	materialFillShare	5	0.577146	0.540204	0.581987
+W20	1789 の頭（q23）	laborBoundLossRefValuePerMonth	5	324238	293069	332162
+W20	1789 の頭（q23）	otherBoundLossRefValuePerMonth	5	284948	280473	311546
+W20	1789 の頭（q23）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1789 の頭（q23）	factoryLaborPopK	5	36635.5	35531.3	37110.6
+W20	1790 の頭（q27）	factoryActiveCount	5	1683	1683	1683
+W20	1790 の頭（q27）	capacityRefValuePerMonth	5	1.07514e+06	1.04778e+06	1.08296e+06
+W20	1790 の頭（q27）	desiredRefValuePerMonth	5	795877	784876	864878
+W20	1790 の頭（q27）	filledRefValuePerMonth	5	175736	171059	193243
+W20	1790 の頭（q27）	inputFillShare	5	0.218846	0.216119	0.246208
+W20	1790 の頭（q27）	materialFillShare	5	0.561587	0.533479	0.593723
+W20	1790 の頭（q27）	laborBoundLossRefValuePerMonth	5	318778	289483	333138
+W20	1790 の頭（q27）	otherBoundLossRefValuePerMonth	5	308015	272855	344420
+W20	1790 の頭（q27）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1790 の頭（q27）	factoryLaborPopK	5	36791.3	36059	37108.6
+W20	1791 の頭（q31）	factoryActiveCount	5	1680	1680	1683
+W20	1791 の頭（q31）	capacityRefValuePerMonth	5	1.20254e+06	1.02551e+06	1.24243e+06
+W20	1791 の頭（q31）	desiredRefValuePerMonth	5	732230	640706	801481
+W20	1791 の頭（q31）	filledRefValuePerMonth	5	173772	133136	181525
+W20	1791 の頭（q31）	inputFillShare	5	0.2176	0.181822	0.282793
+W20	1791 の頭（q31）	materialFillShare	5	0.518927	0.485261	0.64701
+W20	1791 の頭（q31）	laborBoundLossRefValuePerMonth	5	235095	230330	282153
+W20	1791 の頭（q31）	otherBoundLossRefValuePerMonth	5	344925	225280	387368
+W20	1791 の頭（q31）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1791 の頭（q31）	factoryLaborPopK	5	55109.5	35889.6	59644.1
+W20	1792 の頭（q35）	factoryActiveCount	5	1676	1671	1681
+W20	1792 の頭（q35）	capacityRefValuePerMonth	5	1.1636e+06	1.12199e+06	1.19191e+06
+W20	1792 の頭（q35）	desiredRefValuePerMonth	5	719186	696661	765390
+W20	1792 の頭（q35）	filledRefValuePerMonth	5	175325	125999	191070
+W20	1792 の頭（q35）	inputFillShare	5	0.238948	0.180861	0.265675
+W20	1792 の頭（q35）	materialFillShare	5	0.545537	0.503583	0.603089
+W20	1792 の頭（q35）	laborBoundLossRefValuePerMonth	5	245689	227986	251668
+W20	1792 の頭（q35）	otherBoundLossRefValuePerMonth	5	342676	278133	346477
+W20	1792 の頭（q35）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1792 の頭（q35）	factoryLaborPopK	5	51715.6	45836.1	58344.7
+W20	1793 の頭（q39）	factoryActiveCount	5	1659	1654	1719
+W20	1793 の頭（q39）	capacityRefValuePerMonth	5	1.10522e+06	1.06385e+06	1.13842e+06
+W20	1793 の頭（q39）	desiredRefValuePerMonth	5	755634	696729	784282
+W20	1793 の頭（q39）	filledRefValuePerMonth	5	199194	161668	208618
+W20	1793 の頭（q39）	inputFillShare	5	0.271723	0.21395	0.287603
+W20	1793 の頭（q39）	materialFillShare	5	0.563312	0.502672	0.597855
+W20	1793 の頭（q39）	laborBoundLossRefValuePerMonth	5	225584	201091	247722
+W20	1793 の頭（q39）	otherBoundLossRefValuePerMonth	5	315335	277408	368861
+W20	1793 の頭（q39）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1793 の頭（q39）	factoryLaborPopK	5	44783.1	41989	49529.8
+W20	1794 の頭（q43）	factoryActiveCount	5	1650	1648	1717
+W20	1794 の頭（q43）	capacityRefValuePerMonth	5	1.07473e+06	1.01633e+06	1.14524e+06
+W20	1794 の頭（q43）	desiredRefValuePerMonth	5	674832	593282	691631
+W20	1794 の頭（q43）	filledRefValuePerMonth	5	220381	202536	261202
+W20	1794 の頭（q43）	inputFillShare	5	0.326572	0.30105	0.440266
+W20	1794 の頭（q43）	materialFillShare	5	0.563454	0.538531	0.701605
+W20	1794 の頭（q43）	laborBoundLossRefValuePerMonth	5	165700	151724	170286
+W20	1794 の頭（q43）	otherBoundLossRefValuePerMonth	5	286845	175927	317716
+W20	1794 の頭（q43）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1794 の頭（q43）	factoryLaborPopK	5	44483.7	41975.3	47536.1
+W20	1795 の頭（q47）	factoryActiveCount	5	1647	1646	1713
+W20	1795 の頭（q47）	capacityRefValuePerMonth	5	1.09536e+06	975796	1.11611e+06
+W20	1795 の頭（q47）	desiredRefValuePerMonth	5	644554	519102	680719
+W20	1795 の頭（q47）	filledRefValuePerMonth	5	252440	212034	264297
+W20	1795 の頭（q47）	inputFillShare	5	0.408089	0.356959	0.410047
+W20	1795 の頭（q47）	materialFillShare	5	0.522939	0.496113	0.560403
+W20	1795 の頭（q47）	laborBoundLossRefValuePerMonth	5	79170.7	73828.9	95164.1
+W20	1795 の頭（q47）	otherBoundLossRefValuePerMonth	5	305426	227897	342567
+W20	1795 の頭（q47）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1795 の頭（q47）	factoryLaborPopK	5	49952.8	41387.8	51462.8
+W20	1796 の頭（q51）	factoryActiveCount	5	1642	1632	1706
+W20	1796 の頭（q51）	capacityRefValuePerMonth	5	1.09657e+06	1.03898e+06	1.13762e+06
+W20	1796 の頭（q51）	desiredRefValuePerMonth	5	562964	538893	643545
+W20	1796 の頭（q51）	filledRefValuePerMonth	5	246006	241411	261439
+W20	1796 の頭（q51）	inputFillShare	5	0.428821	0.387823	0.48514
+W20	1796 の頭（q51）	materialFillShare	5	0.436514	0.398732	0.51485
+W20	1796 の頭（q51）	laborBoundLossRefValuePerMonth	5	16064.1	4349.52	22731.7
+W20	1796 の頭（q51）	otherBoundLossRefValuePerMonth	5	317204	261390	386939
+W20	1796 の頭（q51）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1796 の頭（q51）	factoryLaborPopK	5	51708.7	49130.9	52034.2
+W20	1797 の頭（q55）	factoryActiveCount	5	1641	1637	1714
+W20	1797 の頭（q55）	capacityRefValuePerMonth	5	1.08558e+06	1.0161e+06	1.12898e+06
+W20	1797 の頭（q55）	desiredRefValuePerMonth	5	517039	509042	612020
+W20	1797 の頭（q55）	filledRefValuePerMonth	5	244347	238234	262028
+W20	1797 の頭（q55）	inputFillShare	5	0.468005	0.394178	0.514215
+W20	1797 の頭（q55）	materialFillShare	5	0.487832	0.416548	0.532853
+W20	1797 の頭（q55）	laborBoundLossRefValuePerMonth	5	9520.91	4636.1	13773
+W20	1797 の頭（q55）	otherBoundLossRefValuePerMonth	5	263489	238019	357003
+W20	1797 の頭（q55）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+W20	1797 の頭（q55）	factoryLaborPopK	5	49181.8	46883.9	53531.5
 A3F	q0	factoryActiveCount	5	1924	1924	1924
 A3F	q0	capacityRefValuePerMonth	5	59249.9	59210.1	59302.5
 A3F	q0	desiredRefValuePerMonth	5	11335.1	11325.5	11358.8
@@ -599,203 +799,203 @@ A3FK	1797 の頭（q55）	laborBoundLossRefValuePerMonth	5	3819.99	368.944	4283.
 A3FK	1797 の頭（q55）	otherBoundLossRefValuePerMonth	5	41946.8	14935.7	115287
 A3FK	1797 の頭（q55）	unmatchedBoundLossRefValuePerMonth	5	3.97173	0.115036	11.2249
 A3FK	1797 の頭（q55）	factoryLaborPopK	5	129043	127413	131438
-A3FKU	q0	factoryActiveCount	1	1924	1924	1924
-A3FKU	q0	capacityRefValuePerMonth	1	58530.4	58530.4	58530.4
-A3FKU	q0	desiredRefValuePerMonth	1	10355.3	10355.3	10355.3
-A3FKU	q0	filledRefValuePerMonth	1	5525.49	5525.49	5525.49
-A3FKU	q0	inputFillShare	1	0.53359	0.53359	0.53359
-A3FKU	q0	materialFillShare	1	0.53359	0.53359	0.53359
-A3FKU	q0	laborBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q0	otherBoundLossRefValuePerMonth	1	4829.82	4829.82	4829.82
-A3FKU	q0	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q0	factoryLaborPopK	1	3639.23	3639.23	3639.23
-A3FKU	q1	factoryActiveCount	1	1924	1924	1924
-A3FKU	q1	capacityRefValuePerMonth	1	56457.2	56457.2	56457.2
-A3FKU	q1	desiredRefValuePerMonth	1	32517.2	32517.2	32517.2
-A3FKU	q1	filledRefValuePerMonth	1	5247.3	5247.3	5247.3
-A3FKU	q1	inputFillShare	1	0.16137	0.16137	0.16137
-A3FKU	q1	materialFillShare	1	0.271859	0.271859	0.271859
-A3FKU	q1	laborBoundLossRefValuePerMonth	1	5479.35	5479.35	5479.35
-A3FKU	q1	otherBoundLossRefValuePerMonth	1	21790.5	21790.5	21790.5
-A3FKU	q1	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q1	factoryLaborPopK	1	5032.79	5032.79	5032.79
-A3FKU	q2	factoryActiveCount	1	1924	1924	1924
-A3FKU	q2	capacityRefValuePerMonth	1	64477.2	64477.2	64477.2
-A3FKU	q2	desiredRefValuePerMonth	1	9445.65	9445.65	9445.65
-A3FKU	q2	filledRefValuePerMonth	1	3542.36	3542.36	3542.36
-A3FKU	q2	inputFillShare	1	0.375025	0.375025	0.375025
-A3FKU	q2	materialFillShare	1	0.732467	0.732467	0.732467
-A3FKU	q2	laborBoundLossRefValuePerMonth	1	3771.25	3771.25	3771.25
-A3FKU	q2	otherBoundLossRefValuePerMonth	1	2132.04	2132.04	2132.04
-A3FKU	q2	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q2	factoryLaborPopK	1	6404.09	6404.09	6404.09
-A3FKU	q3	factoryActiveCount	1	1924	1924	1924
-A3FKU	q3	capacityRefValuePerMonth	1	81649.1	81649.1	81649.1
-A3FKU	q3	desiredRefValuePerMonth	1	13358.1	13358.1	13358.1
-A3FKU	q3	filledRefValuePerMonth	1	6563.64	6563.64	6563.64
-A3FKU	q3	inputFillShare	1	0.491358	0.491358	0.491358
-A3FKU	q3	materialFillShare	1	0.528277	0.528277	0.528277
-A3FKU	q3	laborBoundLossRefValuePerMonth	1	620.335	620.335	620.335
-A3FKU	q3	otherBoundLossRefValuePerMonth	1	6174.17	6174.17	6174.17
-A3FKU	q3	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q3	factoryLaborPopK	1	10077	10077	10077
-A3FKU	q4	factoryActiveCount	1	1924	1924	1924
-A3FKU	q4	capacityRefValuePerMonth	1	95184.5	95184.5	95184.5
-A3FKU	q4	desiredRefValuePerMonth	1	12913.2	12913.2	12913.2
-A3FKU	q4	filledRefValuePerMonth	1	6044.92	6044.92	6044.92
-A3FKU	q4	inputFillShare	1	0.468118	0.468118	0.468118
-A3FKU	q4	materialFillShare	1	0.590258	0.590258	0.590258
-A3FKU	q4	laborBoundLossRefValuePerMonth	1	2315.73	2315.73	2315.73
-A3FKU	q4	otherBoundLossRefValuePerMonth	1	4552.59	4552.59	4552.59
-A3FKU	q4	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q4	factoryLaborPopK	1	11376.7	11376.7	11376.7
-A3FKU	q5	factoryActiveCount	1	1924	1924	1924
-A3FKU	q5	capacityRefValuePerMonth	1	108064	108064	108064
-A3FKU	q5	desiredRefValuePerMonth	1	10884.2	10884.2	10884.2
-A3FKU	q5	filledRefValuePerMonth	1	6039.36	6039.36	6039.36
-A3FKU	q5	inputFillShare	1	0.554875	0.554875	0.554875
-A3FKU	q5	materialFillShare	1	0.574862	0.574862	0.574862
-A3FKU	q5	laborBoundLossRefValuePerMonth	1	273.568	273.568	273.568
-A3FKU	q5	otherBoundLossRefValuePerMonth	1	4571.26	4571.26	4571.26
-A3FKU	q5	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q5	factoryLaborPopK	1	14546.9	14546.9	14546.9
-A3FKU	q6	factoryActiveCount	1	1924	1924	1924
-A3FKU	q6	capacityRefValuePerMonth	1	137985	137985	137985
-A3FKU	q6	desiredRefValuePerMonth	1	13215.1	13215.1	13215.1
-A3FKU	q6	filledRefValuePerMonth	1	7312.85	7312.85	7312.85
-A3FKU	q6	inputFillShare	1	0.553371	0.553371	0.553371
-A3FKU	q6	materialFillShare	1	0.590077	0.590077	0.590077
-A3FKU	q6	laborBoundLossRefValuePerMonth	1	528.217	528.217	528.217
-A3FKU	q6	otherBoundLossRefValuePerMonth	1	5374.02	5374.02	5374.02
-A3FKU	q6	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q6	factoryLaborPopK	1	20339.3	20339.3	20339.3
-A3FKU	q7	factoryActiveCount	1	1924	1924	1924
-A3FKU	q7	capacityRefValuePerMonth	1	169834	169834	169834
-A3FKU	q7	desiredRefValuePerMonth	1	13309.3	13309.3	13309.3
-A3FKU	q7	filledRefValuePerMonth	1	9152.48	9152.48	9152.48
-A3FKU	q7	inputFillShare	1	0.687678	0.687678	0.687678
-A3FKU	q7	materialFillShare	1	0.696698	0.696698	0.696698
-A3FKU	q7	laborBoundLossRefValuePerMonth	1	133.609	133.609	133.609
-A3FKU	q7	otherBoundLossRefValuePerMonth	1	4023.16	4023.16	4023.16
-A3FKU	q7	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	q7	factoryLaborPopK	1	25690.4	25690.4	25690.4
-A3FKU	1786 の頭（q11）	factoryActiveCount	1	1924	1924	1924
-A3FKU	1786 の頭（q11）	capacityRefValuePerMonth	1	274128	274128	274128
-A3FKU	1786 の頭（q11）	desiredRefValuePerMonth	1	16687.6	16687.6	16687.6
-A3FKU	1786 の頭（q11）	filledRefValuePerMonth	1	9230.1	9230.1	9230.1
-A3FKU	1786 の頭（q11）	inputFillShare	1	0.553113	0.553113	0.553113
-A3FKU	1786 の頭（q11）	materialFillShare	1	0.588904	0.588904	0.588904
-A3FKU	1786 の頭（q11）	laborBoundLossRefValuePerMonth	1	777.791	777.791	777.791
-A3FKU	1786 の頭（q11）	otherBoundLossRefValuePerMonth	1	6679.66	6679.66	6679.66
-A3FKU	1786 の頭（q11）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1786 の頭（q11）	factoryLaborPopK	1	41937.3	41937.3	41937.3
-A3FKU	1787 の頭（q15）	factoryActiveCount	1	1924	1924	1924
-A3FKU	1787 の頭（q15）	capacityRefValuePerMonth	1	292483	292483	292483
-A3FKU	1787 の頭（q15）	desiredRefValuePerMonth	1	41769.4	41769.4	41769.4
-A3FKU	1787 の頭（q15）	filledRefValuePerMonth	1	10686.8	10686.8	10686.8
-A3FKU	1787 の頭（q15）	inputFillShare	1	0.255852	0.255852	0.255852
-A3FKU	1787 の頭（q15）	materialFillShare	1	0.279148	0.279148	0.279148
-A3FKU	1787 の頭（q15）	laborBoundLossRefValuePerMonth	1	1210.6	1210.6	1210.6
-A3FKU	1787 の頭（q15）	otherBoundLossRefValuePerMonth	1	29872	29872	29872
-A3FKU	1787 の頭（q15）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1787 の頭（q15）	factoryLaborPopK	1	44537.7	44537.7	44537.7
-A3FKU	1788 の頭（q19）	factoryActiveCount	1	1924	1924	1924
-A3FKU	1788 の頭（q19）	capacityRefValuePerMonth	1	309144	309144	309144
-A3FKU	1788 の頭（q19）	desiredRefValuePerMonth	1	19242.6	19242.6	19242.6
-A3FKU	1788 の頭（q19）	filledRefValuePerMonth	1	11239.9	11239.9	11239.9
-A3FKU	1788 の頭（q19）	inputFillShare	1	0.584115	0.584115	0.584115
-A3FKU	1788 の頭（q19）	materialFillShare	1	0.604458	0.604458	0.604458
-A3FKU	1788 の頭（q19）	laborBoundLossRefValuePerMonth	1	493.924	493.924	493.924
-A3FKU	1788 の頭（q19）	otherBoundLossRefValuePerMonth	1	7508.81	7508.81	7508.81
-A3FKU	1788 の頭（q19）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1788 の頭（q19）	factoryLaborPopK	1	47262.5	47262.5	47262.5
-A3FKU	1789 の頭（q23）	factoryActiveCount	1	1924	1924	1924
-A3FKU	1789 の頭（q23）	capacityRefValuePerMonth	1	327211	327211	327211
-A3FKU	1789 の頭（q23）	desiredRefValuePerMonth	1	27512.8	27512.8	27512.8
-A3FKU	1789 の頭（q23）	filledRefValuePerMonth	1	10105.6	10105.6	10105.6
-A3FKU	1789 の頭（q23）	inputFillShare	1	0.367305	0.367305	0.367305
-A3FKU	1789 の頭（q23）	materialFillShare	1	0.46009	0.46009	0.46009
-A3FKU	1789 の頭（q23）	laborBoundLossRefValuePerMonth	1	3526.4	3526.4	3526.4
-A3FKU	1789 の頭（q23）	otherBoundLossRefValuePerMonth	1	13880.8	13880.8	13880.8
-A3FKU	1789 の頭（q23）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1789 の頭（q23）	factoryLaborPopK	1	50264.9	50264.9	50264.9
-A3FKU	1790 の頭（q27）	factoryActiveCount	1	1768	1768	1768
-A3FKU	1790 の頭（q27）	capacityRefValuePerMonth	1	321116	321116	321116
-A3FKU	1790 の頭（q27）	desiredRefValuePerMonth	1	44817.4	44817.4	44817.4
-A3FKU	1790 の頭（q27）	filledRefValuePerMonth	1	13127.3	13127.3	13127.3
-A3FKU	1790 の頭（q27）	inputFillShare	1	0.292905	0.292905	0.292905
-A3FKU	1790 の頭（q27）	materialFillShare	1	0.31799	0.31799	0.31799
-A3FKU	1790 の頭（q27）	laborBoundLossRefValuePerMonth	1	1366.91	1366.91	1366.91
-A3FKU	1790 の頭（q27）	otherBoundLossRefValuePerMonth	1	30323.3	30323.3	30323.3
-A3FKU	1790 の頭（q27）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1790 の頭（q27）	factoryLaborPopK	1	50623.8	50623.8	50623.8
-A3FKU	1791 の頭（q31）	factoryActiveCount	1	1723	1723	1723
-A3FKU	1791 の頭（q31）	capacityRefValuePerMonth	1	324669	324669	324669
-A3FKU	1791 の頭（q31）	desiredRefValuePerMonth	1	25625.1	25625.1	25625.1
-A3FKU	1791 の頭（q31）	filledRefValuePerMonth	1	14381.8	14381.8	14381.8
-A3FKU	1791 の頭（q31）	inputFillShare	1	0.561238	0.561238	0.561238
-A3FKU	1791 の頭（q31）	materialFillShare	1	0.590568	0.590568	0.590568
-A3FKU	1791 の頭（q31）	laborBoundLossRefValuePerMonth	1	848.123	848.123	848.123
-A3FKU	1791 の頭（q31）	otherBoundLossRefValuePerMonth	1	10395.2	10395.2	10395.2
-A3FKU	1791 の頭（q31）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1791 の頭（q31）	factoryLaborPopK	1	50858.5	50858.5	50858.5
-A3FKU	1792 の頭（q35）	factoryActiveCount	1	1732	1732	1732
-A3FKU	1792 の頭（q35）	capacityRefValuePerMonth	1	364229	364229	364229
-A3FKU	1792 の頭（q35）	desiredRefValuePerMonth	1	54701.5	54701.5	54701.5
-A3FKU	1792 の頭（q35）	filledRefValuePerMonth	1	15060	15060	15060
-A3FKU	1792 の頭（q35）	inputFillShare	1	0.275312	0.275312	0.275312
-A3FKU	1792 の頭（q35）	materialFillShare	1	0.301889	0.301889	0.301889
-A3FKU	1792 の頭（q35）	laborBoundLossRefValuePerMonth	1	2026.46	2026.46	2026.46
-A3FKU	1792 の頭（q35）	otherBoundLossRefValuePerMonth	1	37615.1	37615.1	37615.1
-A3FKU	1792 の頭（q35）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1792 の頭（q35）	factoryLaborPopK	1	57654.3	57654.3	57654.3
-A3FKU	1793 の頭（q39）	factoryActiveCount	1	1732	1732	1732
-A3FKU	1793 の頭（q39）	capacityRefValuePerMonth	1	364303	364303	364303
-A3FKU	1793 の頭（q39）	desiredRefValuePerMonth	1	26491.6	26491.6	26491.6
-A3FKU	1793 の頭（q39）	filledRefValuePerMonth	1	17782.7	17782.7	17782.7
-A3FKU	1793 の頭（q39）	inputFillShare	1	0.671257	0.671257	0.671257
-A3FKU	1793 の頭（q39）	materialFillShare	1	0.687808	0.687808	0.687808
-A3FKU	1793 の頭（q39）	laborBoundLossRefValuePerMonth	1	512.919	512.919	512.919
-A3FKU	1793 の頭（q39）	otherBoundLossRefValuePerMonth	1	8196.01	8196.01	8196.01
-A3FKU	1793 の頭（q39）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1793 の頭（q39）	factoryLaborPopK	1	57044.4	57044.4	57044.4
-A3FKU	1794 の頭（q43）	factoryActiveCount	1	1737	1737	1737
-A3FKU	1794 の頭（q43）	capacityRefValuePerMonth	1	378649	378649	378649
-A3FKU	1794 の頭（q43）	desiredRefValuePerMonth	1	66175.6	66175.6	66175.6
-A3FKU	1794 の頭（q43）	filledRefValuePerMonth	1	18543.6	18543.6	18543.6
-A3FKU	1794 の頭（q43）	inputFillShare	1	0.280218	0.280218	0.280218
-A3FKU	1794 の頭（q43）	materialFillShare	1	0.301373	0.301373	0.301373
-A3FKU	1794 の頭（q43）	laborBoundLossRefValuePerMonth	1	1770.39	1770.39	1770.39
-A3FKU	1794 の頭（q43）	otherBoundLossRefValuePerMonth	1	45861.6	45861.6	45861.6
-A3FKU	1794 の頭（q43）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1794 の頭（q43）	factoryLaborPopK	1	59193.1	59193.1	59193.1
-A3FKU	1795 の頭（q47）	factoryActiveCount	1	1738	1738	1738
-A3FKU	1795 の頭（q47）	capacityRefValuePerMonth	1	367832	367832	367832
-A3FKU	1795 の頭（q47）	desiredRefValuePerMonth	1	77409.6	77409.6	77409.6
-A3FKU	1795 の頭（q47）	filledRefValuePerMonth	1	19438.5	19438.5	19438.5
-A3FKU	1795 の頭（q47）	inputFillShare	1	0.251112	0.251112	0.251112
-A3FKU	1795 の頭（q47）	materialFillShare	1	0.285677	0.285677	0.285677
-A3FKU	1795 の頭（q47）	laborBoundLossRefValuePerMonth	1	3380.25	3380.25	3380.25
-A3FKU	1795 の頭（q47）	otherBoundLossRefValuePerMonth	1	54590.8	54590.8	54590.8
-A3FKU	1795 の頭（q47）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1795 の頭（q47）	factoryLaborPopK	1	56818.3	56818.3	56818.3
-A3FKU	1796 の頭（q51）	factoryActiveCount	1	1738	1738	1738
-A3FKU	1796 の頭（q51）	capacityRefValuePerMonth	1	386243	386243	386243
-A3FKU	1796 の頭（q51）	desiredRefValuePerMonth	1	56929.5	56929.5	56929.5
-A3FKU	1796 の頭（q51）	filledRefValuePerMonth	1	22265	22265	22265
-A3FKU	1796 の頭（q51）	inputFillShare	1	0.391098	0.391098	0.391098
-A3FKU	1796 の頭（q51）	materialFillShare	1	0.412927	0.412927	0.412927
-A3FKU	1796 の頭（q51）	laborBoundLossRefValuePerMonth	1	1525.34	1525.34	1525.34
-A3FKU	1796 の頭（q51）	otherBoundLossRefValuePerMonth	1	33139.2	33139.2	33139.2
-A3FKU	1796 の頭（q51）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1796 の頭（q51）	factoryLaborPopK	1	59729.1	59729.1	59729.1
-A3FKU	1797 の頭（q55）	factoryActiveCount	1	1739	1739	1739
-A3FKU	1797 の頭（q55）	capacityRefValuePerMonth	1	388180	388180	388180
-A3FKU	1797 の頭（q55）	desiredRefValuePerMonth	1	40320.7	40320.7	40320.7
-A3FKU	1797 の頭（q55）	filledRefValuePerMonth	1	25304.1	25304.1	25304.1
-A3FKU	1797 の頭（q55）	inputFillShare	1	0.627569	0.627569	0.627569
-A3FKU	1797 の頭（q55）	materialFillShare	1	0.645823	0.645823	0.645823
-A3FKU	1797 の頭（q55）	laborBoundLossRefValuePerMonth	1	877.343	877.343	877.343
-A3FKU	1797 の頭（q55）	otherBoundLossRefValuePerMonth	1	14139.3	14139.3	14139.3
-A3FKU	1797 の頭（q55）	unmatchedBoundLossRefValuePerMonth	1	0	0	0
-A3FKU	1797 の頭（q55）	factoryLaborPopK	1	59709	59709	59709
+A3FKU	q0	factoryActiveCount	5	1924	1924	1924
+A3FKU	q0	capacityRefValuePerMonth	5	58530.4	58491.4	58543
+A3FKU	q0	desiredRefValuePerMonth	5	10345.1	10280.5	10355.3
+A3FKU	q0	filledRefValuePerMonth	5	5525.49	5490.6	5574.89
+A3FKU	q0	inputFillShare	5	0.53359	0.530744	0.542279
+A3FKU	q0	materialFillShare	5	0.53359	0.530744	0.542279
+A3FKU	q0	laborBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q0	otherBoundLossRefValuePerMonth	5	4829.82	4705.59	4854.5
+A3FKU	q0	unmatchedBoundLossRefValuePerMonth	5	0	0	0.00349425
+A3FKU	q0	factoryLaborPopK	5	3639.23	3625.48	3662.16
+A3FKU	q1	factoryActiveCount	5	1924	1924	1924
+A3FKU	q1	capacityRefValuePerMonth	5	56457.2	56363.6	56647.7
+A3FKU	q1	desiredRefValuePerMonth	5	32517.2	32342.1	32774.2
+A3FKU	q1	filledRefValuePerMonth	5	5247.3	5238.51	5378.38
+A3FKU	q1	inputFillShare	5	0.162016	0.16137	0.164467
+A3FKU	q1	materialFillShare	5	0.272763	0.271859	0.273875
+A3FKU	q1	laborBoundLossRefValuePerMonth	5	5144.96	4853.5	5479.35
+A3FKU	q1	otherBoundLossRefValuePerMonth	5	21958.6	21790.5	22587.9
+A3FKU	q1	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q1	factoryLaborPopK	5	5032.79	5007.4	5058.47
+A3FKU	q2	factoryActiveCount	5	1924	1924	1924
+A3FKU	q2	capacityRefValuePerMonth	5	64477.2	64129.5	64778.8
+A3FKU	q2	desiredRefValuePerMonth	5	9461.78	9443.88	9508.4
+A3FKU	q2	filledRefValuePerMonth	5	3555.96	3542.36	3616.2
+A3FKU	q2	inputFillShare	5	0.375078	0.373981	0.381808
+A3FKU	q2	materialFillShare	5	0.732467	0.724571	0.743126
+A3FKU	q2	laborBoundLossRefValuePerMonth	5	3705.88	3661.42	3964.08
+A3FKU	q2	otherBoundLossRefValuePerMonth	5	2149.18	1911.96	2291.02
+A3FKU	q2	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q2	factoryLaborPopK	5	6404.09	6286.67	6665.56
+A3FKU	q3	factoryActiveCount	5	1924	1924	1924
+A3FKU	q3	capacityRefValuePerMonth	5	81649.1	77092.7	87202.9
+A3FKU	q3	desiredRefValuePerMonth	5	13399.7	12858.3	13780.4
+A3FKU	q3	filledRefValuePerMonth	5	6563.64	6457.7	6902.54
+A3FKU	q3	inputFillShare	5	0.491358	0.474621	0.515126
+A3FKU	q3	materialFillShare	5	0.528277	0.513046	0.552556
+A3FKU	q3	laborBoundLossRefValuePerMonth	5	646.557	620.335	655.337
+A3FKU	q3	otherBoundLossRefValuePerMonth	5	6174.17	5722.38	6521.17
+A3FKU	q3	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q3	factoryLaborPopK	5	10077	8832.1	11192.5
+A3FKU	q4	factoryActiveCount	5	1924	1924	1924
+A3FKU	q4	capacityRefValuePerMonth	5	95184.5	86891.5	103833
+A3FKU	q4	desiredRefValuePerMonth	5	12913.2	11724.4	13239.2
+A3FKU	q4	filledRefValuePerMonth	5	6006.49	5363.97	6466.74
+A3FKU	q4	inputFillShare	5	0.457504	0.429802	0.492176
+A3FKU	q4	materialFillShare	5	0.590258	0.552805	0.601734
+A3FKU	q4	laborBoundLossRefValuePerMonth	5	2511.89	1962.59	3371.3
+A3FKU	q4	otherBoundLossRefValuePerMonth	5	4552.59	3626.95	4767.84
+A3FKU	q4	unmatchedBoundLossRefValuePerMonth	5	0	0	0.139443
+A3FKU	q4	factoryLaborPopK	5	11376.7	9734.12	13315.9
+A3FKU	q5	factoryActiveCount	5	1924	1924	1924
+A3FKU	q5	capacityRefValuePerMonth	5	108064	91578.5	119301
+A3FKU	q5	desiredRefValuePerMonth	5	11499.9	10884.2	14223
+A3FKU	q5	filledRefValuePerMonth	5	6426.4	6039.36	7256.92
+A3FKU	q5	inputFillShare	5	0.559258	0.451695	0.610814
+A3FKU	q5	materialFillShare	5	0.568409	0.476748	0.612452
+A3FKU	q5	laborBoundLossRefValuePerMonth	5	79.0718	19.9793	565.145
+A3FKU	q5	otherBoundLossRefValuePerMonth	5	4919.41	4571.26	7233.42
+A3FKU	q5	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q5	factoryLaborPopK	5	14546.9	10578	16118.7
+A3FKU	q6	factoryActiveCount	5	1924	1924	1924
+A3FKU	q6	capacityRefValuePerMonth	5	137985	109033	145794
+A3FKU	q6	desiredRefValuePerMonth	5	13196.5	12114.6	14064.2
+A3FKU	q6	filledRefValuePerMonth	5	7327.37	7311.92	8336.15
+A3FKU	q6	inputFillShare	5	0.55408	0.520995	0.679629
+A3FKU	q6	materialFillShare	5	0.62441	0.565213	0.723931
+A3FKU	q6	laborBoundLossRefValuePerMonth	5	575.955	451.236	1063.38
+A3FKU	q6	otherBoundLossRefValuePerMonth	5	4821.22	3353.63	5939.64
+A3FKU	q6	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	q6	factoryLaborPopK	5	20339.3	15268.8	21325.5
+A3FKU	q7	factoryActiveCount	5	1924	1924	1924
+A3FKU	q7	capacityRefValuePerMonth	5	169834	137643	172491
+A3FKU	q7	desiredRefValuePerMonth	5	12830.5	12278.5	14108.8
+A3FKU	q7	filledRefValuePerMonth	5	8915.79	8564.88	9189.67
+A3FKU	q7	inputFillShare	5	0.715004	0.607058	0.716237
+A3FKU	q7	materialFillShare	5	0.717054	0.624669	0.755995
+A3FKU	q7	laborBoundLossRefValuePerMonth	5	133.609	25.888	537.586
+A3FKU	q7	otherBoundLossRefValuePerMonth	5	3473.43	3103.23	5285.59
+A3FKU	q7	unmatchedBoundLossRefValuePerMonth	5	0	0	0.000549653
+A3FKU	q7	factoryLaborPopK	5	25690.4	20674.9	25926
+A3FKU	1786 の頭（q11）	factoryActiveCount	5	1924	1924	1924
+A3FKU	1786 の頭（q11）	capacityRefValuePerMonth	5	271326	233593	275852
+A3FKU	1786 の頭（q11）	desiredRefValuePerMonth	5	19355.1	16687.6	27643.3
+A3FKU	1786 の頭（q11）	filledRefValuePerMonth	5	9230.1	8618.58	9722.81
+A3FKU	1786 の頭（q11）	inputFillShare	5	0.47838	0.351723	0.553113
+A3FKU	1786 の頭（q11）	materialFillShare	5	0.49376	0.394828	0.588904
+A3FKU	1786 の頭（q11）	laborBoundLossRefValuePerMonth	5	777.791	238.956	1478.9
+A3FKU	1786 の頭（q11）	otherBoundLossRefValuePerMonth	5	9498.79	6679.66	16441.6
+A3FKU	1786 の頭（q11）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1786 の頭（q11）	factoryLaborPopK	5	41592.9	34958.1	42364.9
+A3FKU	1787 の頭（q15）	factoryActiveCount	5	1924	1924	1924
+A3FKU	1787 の頭（q15）	capacityRefValuePerMonth	5	289570	274571	313716
+A3FKU	1787 の頭（q15）	desiredRefValuePerMonth	5	41769.4	19441.4	60143.5
+A3FKU	1787 の頭（q15）	filledRefValuePerMonth	5	10686.8	9994.57	11152.7
+A3FKU	1787 の頭（q15）	inputFillShare	5	0.263866	0.166179	0.573656
+A3FKU	1787 の頭（q15）	materialFillShare	5	0.281984	0.193287	0.589485
+A3FKU	1787 の頭（q15）	laborBoundLossRefValuePerMonth	5	1191.55	381.675	1997.86
+A3FKU	1787 の頭（q15）	otherBoundLossRefValuePerMonth	5	29872	7907.03	48151.1
+A3FKU	1787 の頭（q15）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1787 の頭（q15）	factoryLaborPopK	5	44021.7	41631.3	48248.5
+A3FKU	1788 の頭（q19）	factoryActiveCount	5	1924	1924	1924
+A3FKU	1788 の頭（q19）	capacityRefValuePerMonth	5	300840	292130	317153
+A3FKU	1788 の頭（q19）	desiredRefValuePerMonth	5	19559.6	16398.4	27630.8
+A3FKU	1788 の頭（q19）	filledRefValuePerMonth	5	11239.9	10979.6	11540.2
+A3FKU	1788 の頭（q19）	inputFillShare	5	0.579259	0.417657	0.669552
+A3FKU	1788 の頭（q19）	materialFillShare	5	0.592312	0.478837	0.702451
+A3FKU	1788 の頭（q19）	laborBoundLossRefValuePerMonth	5	708.077	331.111	2326.21
+A3FKU	1788 の頭（q19）	otherBoundLossRefValuePerMonth	5	7898.4	4710.72	13764.4
+A3FKU	1788 の頭（q19）	unmatchedBoundLossRefValuePerMonth	5	0	0	0.582964
+A3FKU	1788 の頭（q19）	factoryLaborPopK	5	45744.7	44077	48428.6
+A3FKU	1789 の頭（q23）	factoryActiveCount	5	1924	1924	1924
+A3FKU	1789 の頭（q23）	capacityRefValuePerMonth	5	303076	296525	327211
+A3FKU	1789 の頭（q23）	desiredRefValuePerMonth	5	30241.6	26006.7	48662.7
+A3FKU	1789 の頭（q23）	filledRefValuePerMonth	5	11944.2	9891.96	14017.9
+A3FKU	1789 の頭（q23）	inputFillShare	5	0.367305	0.203276	0.53901
+A3FKU	1789 の頭（q23）	materialFillShare	5	0.432822	0.264218	0.557663
+A3FKU	1789 の頭（q23）	laborBoundLossRefValuePerMonth	5	1423.15	654.092	3905.93
+A3FKU	1789 の頭（q23）	otherBoundLossRefValuePerMonth	5	16874.3	11334.7	34864.8
+A3FKU	1789 の頭（q23）	unmatchedBoundLossRefValuePerMonth	5	0	0	0.0351304
+A3FKU	1789 の頭（q23）	factoryLaborPopK	5	45882.2	44480.8	50264.9
+A3FKU	1790 の頭（q27）	factoryActiveCount	5	1763	1756	1833
+A3FKU	1790 の頭（q27）	capacityRefValuePerMonth	5	296902	291585	324865
+A3FKU	1790 の頭（q27）	desiredRefValuePerMonth	5	40380.9	19583.2	46985.4
+A3FKU	1790 の頭（q27）	filledRefValuePerMonth	5	13112.4	12601.2	15603.6
+A3FKU	1790 の頭（q27）	inputFillShare	5	0.358028	0.268195	0.669574
+A3FKU	1790 の頭（q27）	materialFillShare	5	0.374534	0.311728	0.725616
+A3FKU	1790 の頭（q27）	laborBoundLossRefValuePerMonth	5	1366.91	735.53	2551.36
+A3FKU	1790 の頭（q27）	otherBoundLossRefValuePerMonth	5	23837.5	5075.48	31832.8
+A3FKU	1790 の頭（q27）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1790 の頭（q27）	factoryLaborPopK	5	46698.2	45413.1	51621.3
+A3FKU	1791 の頭（q31）	factoryActiveCount	5	1718	1716	1780
+A3FKU	1791 の頭（q31）	capacityRefValuePerMonth	5	327589	319280	337910
+A3FKU	1791 の頭（q31）	desiredRefValuePerMonth	5	50810.7	25625.1	60559.7
+A3FKU	1791 の頭（q31）	filledRefValuePerMonth	5	13354.7	13185.5	14850.8
+A3FKU	1791 の頭（q31）	inputFillShare	5	0.259521	0.220521	0.561238
+A3FKU	1791 の頭（q31）	materialFillShare	5	0.311702	0.256225	0.590568
+A3FKU	1791 の頭（q31）	laborBoundLossRefValuePerMonth	5	2933.24	848.123	4667.32
+A3FKU	1791 の頭（q31）	otherBoundLossRefValuePerMonth	5	34136.9	10395.2	44271.8
+A3FKU	1791 の頭（q31）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1791 の頭（q31）	factoryLaborPopK	5	51760.3	50491	53001.4
+A3FKU	1792 の頭（q35）	factoryActiveCount	5	1732	1718	1786
+A3FKU	1792 の頭（q35）	capacityRefValuePerMonth	5	350498	333126	372867
+A3FKU	1792 の頭（q35）	desiredRefValuePerMonth	5	45199.1	38868.7	54701.5
+A3FKU	1792 の頭（q35）	filledRefValuePerMonth	5	15264.6	15060	19437.9
+A3FKU	1792 の頭（q35）	inputFillShare	5	0.374322	0.275312	0.43005
+A3FKU	1792 の頭（q35）	materialFillShare	5	0.41729	0.301889	0.446625
+A3FKU	1792 の頭（q35）	laborBoundLossRefValuePerMonth	5	2026.46	902.065	2454.76
+A3FKU	1792 の頭（q35）	otherBoundLossRefValuePerMonth	5	24859.1	21149.3	37615.1
+A3FKU	1792 の頭（q35）	unmatchedBoundLossRefValuePerMonth	5	0	0	0.133975
+A3FKU	1792 の頭（q35）	factoryLaborPopK	5	55101.5	52390.5	58091.2
+A3FKU	1793 の頭（q39）	factoryActiveCount	5	1735	1725	1792
+A3FKU	1793 の頭（q39）	capacityRefValuePerMonth	5	364303	350157	376184
+A3FKU	1793 の頭（q39）	desiredRefValuePerMonth	5	62171.5	26491.6	84964.2
+A3FKU	1793 の頭（q39）	filledRefValuePerMonth	5	16946.6	15968.4	19783.8
+A3FKU	1793 の頭（q39）	inputFillShare	5	0.272578	0.188056	0.671257
+A3FKU	1793 の頭（q39）	materialFillShare	5	0.30689	0.219671	0.687808
+A3FKU	1793 の頭（q39）	laborBoundLossRefValuePerMonth	5	3051	512.919	4972.37
+A3FKU	1793 の頭（q39）	otherBoundLossRefValuePerMonth	5	42173.9	8196.01	65281.6
+A3FKU	1793 の頭（q39）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1793 の頭（q39）	factoryLaborPopK	5	57044.4	55049.5	59128.2
+A3FKU	1794 の頭（q43）	factoryActiveCount	5	1737	1725	1797
+A3FKU	1794 の頭（q43）	capacityRefValuePerMonth	5	365155	352284	381192
+A3FKU	1794 の頭（q43）	desiredRefValuePerMonth	5	66175.6	62105	83582.9
+A3FKU	1794 の頭（q43）	filledRefValuePerMonth	5	19362.2	18543.6	23855.5
+A3FKU	1794 の頭（q43）	inputFillShare	5	0.280218	0.231652	0.368815
+A3FKU	1794 の頭（q43）	materialFillShare	5	0.301373	0.255204	0.394967
+A3FKU	1794 の頭（q43）	laborBoundLossRefValuePerMonth	5	2229.22	1770.39	2616.08
+A3FKU	1794 の頭（q43）	otherBoundLossRefValuePerMonth	5	45861.6	38596.7	61639
+A3FKU	1794 の頭（q43）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1794 の頭（q43）	factoryLaborPopK	5	56844.1	54875.7	59193.1
+A3FKU	1795 の頭（q47）	factoryActiveCount	5	1737	1733	1798
+A3FKU	1795 の頭（q47）	capacityRefValuePerMonth	5	371091	363681	395594
+A3FKU	1795 の頭（q47）	desiredRefValuePerMonth	5	70157.5	48911.9	83222.2
+A3FKU	1795 の頭（q47）	filledRefValuePerMonth	5	20840.8	19438.5	28188.1
+A3FKU	1795 の頭（q47）	inputFillShare	5	0.297058	0.245191	0.576304
+A3FKU	1795 の頭（q47）	materialFillShare	5	0.325046	0.275086	0.585266
+A3FKU	1795 の頭（q47）	laborBoundLossRefValuePerMonth	5	2510.94	506.496	3454.8
+A3FKU	1795 の頭（q47）	otherBoundLossRefValuePerMonth	5	46805.5	20209.6	59362
+A3FKU	1795 の頭（q47）	unmatchedBoundLossRefValuePerMonth	5	0	0	7.66615
+A3FKU	1795 の頭（q47）	factoryLaborPopK	5	57515.9	56227.6	60466.8
+A3FKU	1796 の頭（q51）	factoryActiveCount	5	1738	1737	1800
+A3FKU	1796 の頭（q51）	capacityRefValuePerMonth	5	372089	368790	397429
+A3FKU	1796 の頭（q51）	desiredRefValuePerMonth	5	77426.5	56929.5	90907.9
+A3FKU	1796 の頭（q51）	filledRefValuePerMonth	5	22919.6	21879.3	29421.7
+A3FKU	1796 の頭（q51）	inputFillShare	5	0.296017	0.240676	0.425886
+A3FKU	1796 の頭（q51）	materialFillShare	5	0.331821	0.274461	0.462158
+A3FKU	1796 の頭（q51）	laborBoundLossRefValuePerMonth	5	3134.34	1525.34	4181.97
+A3FKU	1796 の頭（q51）	otherBoundLossRefValuePerMonth	5	50965.9	33139.2	64846.6
+A3FKU	1796 の頭（q51）	unmatchedBoundLossRefValuePerMonth	5	0	0	1.08492
+A3FKU	1796 の頭（q51）	factoryLaborPopK	5	57106.6	56697.2	60021.7
+A3FKU	1797 の頭（q55）	factoryActiveCount	5	1739	1737	1800
+A3FKU	1797 の頭（q55）	capacityRefValuePerMonth	5	388180	369125	409209
+A3FKU	1797 の頭（q55）	desiredRefValuePerMonth	5	63561.3	40320.7	97192.4
+A3FKU	1797 の頭（q55）	filledRefValuePerMonth	5	25920.1	24988.6	31809.7
+A3FKU	1797 の頭（q55）	inputFillShare	5	0.416988	0.27737	0.627569
+A3FKU	1797 の頭（q55）	materialFillShare	5	0.434727	0.313218	0.645823
+A3FKU	1797 の頭（q55）	laborBoundLossRefValuePerMonth	5	2881.59	877.343	4616.89
+A3FKU	1797 の頭（q55）	otherBoundLossRefValuePerMonth	5	35625.1	14139.3	60765.8
+A3FKU	1797 の頭（q55）	unmatchedBoundLossRefValuePerMonth	5	0	0	0
+A3FKU	1797 の頭（q55）	factoryLaborPopK	5	59709	56330.8	62225.3

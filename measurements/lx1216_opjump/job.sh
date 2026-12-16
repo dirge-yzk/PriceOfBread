@@ -15,4 +15,4 @@ t0=$(date +%s)
 dotnet run -c Release --no-build -- selfplay-batch 1 - 0 $s $q > $d/rep.txt 2> $d/err.txt
 echo "exit=$? sec=$(( $(date +%s)-t0 ))" > $d/done.txt
 # 要る表だけ残す
-cd $d/ins && for f in *.tsv; do case ${f%_s*} in class|nation|clsflow|pxgoods|factory|fslot|stock) ;; *) rm -f $f;; esac; done
+cd $d/ins && for f in *.tsv; do case ${f%_s*} in class|nation|clsflow|pxgoods|factory|fslot|stock|urxpd) ;; *) rm -f $f;; esac; done
