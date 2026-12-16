@@ -21,7 +21,7 @@ public class StateBuildSignalTests
     private static double HMonth(World w) => w.GovBondRatePerYear.Value / 12.0;
 
     /// <summary>盤面：同じ州の 2 財 A・B（どちらも席の工場・待ち無し）。A・B と同じ財の他の作り手は席 0。全ての値段は参照の 0.5 倍（0.05 の門の下）から始める。</summary>
-    private static (World w, Region rg, Producer A, Producer B) Board(double seatsA, double seatsB)
+    private static World NewWorld()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
@@ -36,6 +36,12 @@ public class StateBuildSignalTests
             r.SlotsPlaced = true;
             foreach (var p in r.Producers) { p.ConstructionLeft = 0; p.StateTarget = World.StateUnits(p, w.Coef, true); }
         }
+        return w;
+    }
+
+    private static (World w, Region rg, Producer A, Producer B) Board(double seatsA, double seatsB)
+    {
+        var w = NewWorld();
         foreach (var r in w.Regions)
         {
             var ok = r.Producers.Where(p => Buildable(r, p) && ReferenceEquals(World.FindFactory(r, p.GoodId), p)).ToList();
@@ -60,14 +66,23 @@ public class StateBuildSignalTests
     internal static void ProfitAsPrice(World w, Region rg, Producer p)
     {
         double k = rg.Markets[p.GoodId].Price / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9));
-        Profit(p, p.Scale * SeatPrice(w, rg) * HMonth(w) * k);
+        Profit(p, p.Scale * SeatEq(w, rg, p) * SeatPrice(w, rg) * HMonth(w) * k);
+    }
+
+    /// <summary>(1966) 反証の高：Scale 1 あたりの席の当量。席の道は 1・席の道の外（RGO・置く前の州）は 1 棟が買う材料の束の席 u（材料の割合×建設費÷束の参照÷席の束の数）÷1 棟で増える Scale（FactoryBuildScale）。試験が自分の式で数える。</summary>
+    internal static double SeatEq(World w, Region rg, Producer p)
+    {
+        var c = w.Coef;
+        if (rg.SlotsPlaced && FactoryEquipment.Eligible(p)) return 1.0;
+        double u = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c);
+        return u / c.FactoryBuildScale;
     }
 
     /// <summary>(1966) 州の財 g の席が正の作り手の儲けを π＝席×P×(h＋rate)＝州×財の信号の率 s＝rate に置く。</summary>
     internal static void ProfitRateGood(World w, Region rg, int g, double rate)
     {
         double P = SeatPrice(w, rg), h = HMonth(w);
-        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) Profit(p, p.Scale * P * (h + rate));
+        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) Profit(p, p.Scale * SeatEq(w, rg, p) * P * (h + rate));
     }
 
     /// <summary>(1966) 州の席が正の全ての作り手に <see cref="ProfitAsPrice"/> を掛ける（点数を読む直前に呼ぶ＝席を置き直した後の Scale で写す）。</summary>
@@ -144,5 +159,68 @@ public class StateBuildSignalTests
         var d = Decide(w, a, b);
         Assert.Equal(1, d.B);
         Assert.Equal(0, d.A);   // A は値段が 0.05 の門の下
+    }
+
+    /// <summary>S4（反証の高）：席の道の外（置く前の州）の個体は、Scale を席の当量 e＝u÷FactoryBuildScale（u＝1 棟が買う材料の束の席）に直して率を出す。
+    /// 儲けを π＝4×P×h×m（m＝(1＋e)÷2）に置くと、当量で割れば s＝h×m÷e−h、Scale のまま割れば h×m−h＝符号が逆。e＞1 なら選ばない・e＜1 なら選ぶ。</summary>
+    [Fact]
+    public void S4_席の道の外の個体は席の当量で率を出す()
+    {
+        var (w, rg, a, b) = Board(4.0, 4.0);
+        var c = w.Coef;
+        rg.SlotsPlaced = false;
+        foreach (var p in rg.Producers) p.StateTarget = World.StateUnits(p, c, false);
+        double P = SeatPrice(w, rg), h = HMonth(w);
+        double e = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(b.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) / c.FactoryBuildScale;
+        Assert.True(P > 0 && h > 0 && double.IsFinite(e) && Math.Abs(e - 1.0) > 0.1, $"前提：P {P} h {h} 当量 {e}");
+        Assert.False(FactoryEquipment.SeatUnits(b, c, rg.SlotsPlaced), "前提：B は席の道の外");
+        Price(rg, b.GoodId, 1.2);
+        double m = (1.0 + e) / 2.0;
+        Profit(b, 4.0 * P * h * m);
+        var vb = UtilityAgent.FacilityBuildScore(w, rg, b);
+        Assert.True(vb.Excess > 0.05, "前提：値段の比は門を通る " + vb.Excess);
+        Assert.Equal(h * m / e - h, vb.Signal, 12);
+        Assert.Equal(e < 1.0 ? 1 : 0, Decide(w, a, b).B);
+    }
+
+    /// <summary>S5（反証の中）：上流の口の元は上流の財の信号。下流 T は値段が参照の 1.5 倍（0.05 の門の上）で投入 U の配給 0・儲けはハードルの下（s＝−1.5h）。
+    /// 上流 U は値段が参照の 0.9 倍（本線の 0.05 の門の下＝本線では選ばれない）で儲けがハードルの 3 倍（s＝2h）。上流の口で U に +1・T は 0（下流の信号で上流を数えると選ばれない）。</summary>
+    [Fact]
+    public void S5_上流の口は上流の財の信号で選ぶ()
+    {
+        var w = NewWorld();
+        Region? rg = null; Producer? T = null, U = null;
+        foreach (var r in w.Regions)
+        {
+            foreach (var t in r.Producers.Where(p => Buildable(r, p) && ReferenceEquals(World.FindFactory(r, p.GoodId), p)))
+            {
+                var chain = ProductionDiag.ExplainCost(w, r, r.Producers.First(p => p.GoodId == t.GoodId));
+                foreach (var it in chain.Items)
+                {
+                    if (it.IsLabor || !(it.Qty > 1e-9) || it.GoodId == t.GoodId) continue;
+                    var u = World.FindFactory(r, it.GoodId);
+                    if (u is null || !Buildable(r, u) || !new RootSupply(w).Of(u)) continue;
+                    rg = r; T = t; U = u; break;
+                }
+                if (rg is not null) break;
+            }
+            if (rg is not null) break;
+        }
+        Assert.True(rg is not null, "投入の上流を建てられる州が無い");
+        foreach (var p in rg!.Producers)
+            if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; p.LastRevenue = 0; p.LastCost = 0; }
+        foreach (var p in new[] { T!, U! }) { p.Scale = 4.0; p.Capacity = 4.0; p.Output = 4.0; p.SmoothedMargin = 0.5; }
+        Price(rg, T!.GoodId, 1.5); Price(rg, U!.GoodId, 0.9);
+        rg.Markets[U.GoodId].LastRation = new Share(0.0);
+        double P = SeatPrice(w, rg), h = HMonth(w);
+        Profit(T, -0.5 * h * 4.0 * P); Profit(U, 3.0 * h * 4.0 * P);
+        var vt = UtilityAgent.FacilityBuildScore(w, rg, T); var vu = UtilityAgent.FacilityBuildScore(w, rg, U);
+        Assert.True(vt.Excess > 0.05 && vt.Score < 0, $"前提：下流は門の上で点数が負 {vt.Excess} {vt.Score}");
+        Assert.True(vu.Excess <= 0.05, "前提：上流は本線の門の下 " + vu.Excess);
+        Assert.Equal(2.0 * h, vu.Signal, 9);
+        int t0 = T.StateTarget, u0 = U.StateTarget;
+        new UtilityAgent().DecideQuarter(w);
+        Assert.Equal(0, T.StateTarget - t0);
+        Assert.Equal(1, U.StateTarget - u0);
     }
 }
