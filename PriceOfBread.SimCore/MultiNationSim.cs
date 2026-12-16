@@ -702,6 +702,7 @@ public sealed class MultiNationSim
         if (!quarterDone && Calendar.IsMonthEndDay(_dayInQuarter))
         {
             int monthIdx = Calendar.MonthIndexOfMonthEndDay(_dayInQuarter);   // 0 or 1（2＝四半期末は下の既存呼び出し）
+            if (WarmOrder.LogOn && monthIdx == 0) WarmOrder.BeforeFirstClearing(this, _dayInQuarter);   // (lx 1215 warmorder・砂場)
             ProbeSnap();
             { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
             ProbeDiff("国際市場(月)");
