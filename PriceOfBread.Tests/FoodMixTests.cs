@@ -71,6 +71,26 @@ public class FoodMixTests
         return (r, sc, cost, n);
     }
 
+    /// <summary>(1944) 試験の手の式：POP i の主食の市場の必要＝人数×Σ主食の格の財 e×max(0, 1−自給率×その財の自給の印)（月の後の自給率と自給の印＝入力を読む・e＝BaseNeed・発見の門は 1 と置く）。</summary>
+    static double HandM(Region r, object sc, int i)
+    {
+        var self = F<double[]>(sc, "StapleSelf"); var p = r.Pops[i]; double m = 0;
+        foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Tier == GoodTier.Staple && g.BaseNeed > 0) m += g.BaseNeed * p.Size * Math.Max(0.0, 1.0 - p.SubsistenceShare * self[g.Id]);
+        return m;
+    }
+    /// <summary>(1944) 試験の手の数え：家計の記した食の需要の和＝食の財の LastDemand から家計の外の需要（投入・投資・軍需・反乱・トリクル・効率化）を引いた和。</summary>
+    static double HandRec(Region r, object sc)
+    {
+        double s = 0;
+        foreach (var g in r.Goods)
+        {
+            if (!(g.Nutrition > 0)) continue; int id = g.Id;
+            s += r.Markets[id].LastDemand - F<double[]>(sc, "InputNeed")[id] - F<double[]>(sc, "InvestDemand")[id] - F<double[]>(sc, "MilitaryDemand")[id]
+               - F<double[]>(sc, "RebelDemand")[id] - F<double[]>(sc, "InputTrickle")[id] - F<double[]>(sc, "EffDemand")[id];
+        }
+        return s;
+    }
+
     static int[] Judged(Region r) => Enumerable.Range(0, r.Pops.Count).Where(i => r.Pops[i].Size > 1e-3).Take(2).ToArray();
 
     /// <summary>POP i の 1 回目の欲しい量（財の番号の順＝Foods の順に並べ直す）。</summary>
@@ -285,12 +305,16 @@ public class FoodMixTests
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             var sc = ScratchF.GetValue(null)!;
             double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc)!;
-            var fm = F<double[]>(sc, "F2M"); double sumM = 0; for (int i = 0; i < r.Pops.Count; i++) sumM += fm[i];
+            var fm = F<double[]>(sc, "F2M"); double sumM = 0, handM = 0; for (int i = 0; i < r.Pops.Count; i++) { sumM += fm[i]; handM += HandM(r, sc, i); }
+            double handRec = HandRec(r, sc);   // (1944) 反証役の中：許しも記した量も試験の手で数える（エンジンの作業欄 F2MTot・F2HhRec は対照だけ）
             double bought = 0; foreach (var id in Foods) if (r.Markets[id].PopBought is { } pb) bought += pb.Sum();
-            Assert.True(fm[tiny] > 0 && fm[tiny] < 1e-9, $"対照：小さい層の市場の必要 {fm[tiny]:R}（0 より大きく Eps より小さい）");
+            double mTiny = HandM(r, sc, tiny);
+            Assert.True(mTiny > 0 && mTiny < 1e-9, $"対照：小さい層の市場の必要 {mTiny:R}（0 より大きく Eps より小さい）");
+            Assert.True(Math.Abs(handM - sumM) <= 1e-12 * sumM, $"対照：手の式の ΣM {handM:R}＝エンジンの ΣM {sumM:R}");
+            Assert.True(Math.Abs(handRec - rec) <= 1e-12 * Math.Max(rec, 1e-300), $"対照：手の数えの記した和 {handRec:R}＝エンジンの数え {rec:R}");
             Assert.Equal(sumM, mt, 15);   // 対照：買い占めの重み 0＝許しは ΣM だけ
-            Assert.True(bought > 0 && rec > bought * 1.5, $"対照：1 回目に買い、2 回目に届かない残りを記した（記した {rec:R}・買えた {bought:R}）");
-            Assert.True(rec <= sumM * (1 + 1e-12), $"記した需要の和 {rec:R} ＞ 市場の必要の和 {sumM:R}（超え {(rec - sumM) / sumM:R}）");
+            Assert.True(bought > 0 && handRec > bought * 1.5, $"対照：1 回目に買い、2 回目に届かない残りを記した（記した {handRec:R}・買えた {bought:R}）");
+            Assert.True(handRec <= handM * (1 + 1e-12), $"記した需要の和 {handRec:R} ＞ 市場の必要の和 {handM:R}（超え {(handRec - handM) / handM:R}）");
         }
         finally { Instruments.On = saved; }
     }
@@ -309,14 +333,19 @@ public class FoodMixTests
             foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Id != Catalog.VegetableId) g.BaseNeed = 0;   // 籠は野菜だけ
             foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
             foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
-            r.Markets[Catalog.VegetableId].TargetStock = 1e3; r.Markets[Catalog.VegetableId].Stock = 1.0;   // 不足の度合い 0.999＝倍 1＋0.5×0.249×4
+            r.Markets[Catalog.VegetableId].TargetStock = 1e9; r.Markets[Catalog.VegetableId].Stock = 1.0;   // 不足の度合い 1−1e−9 の近く（月の初めの傷みで在庫が少し減っても）＝倍 1＋0.5×(不足−0.75)×4 は 1.5 の 1e−9 の内
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             var sc = ScratchF.GetValue(null)!;
             double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc)!;
-            var fm = F<double[]>(sc, "F2M"); double sumM = 0; for (int i = 0; i < r.Pops.Count; i++) sumM += fm[i];
-            Assert.True(sumM > 0, "対照：市場の必要の和が正");
-            Assert.True(rec > sumM * 1.4, $"対照：買い占めで必要を超えて買った（記した {rec:R}・ΣM {sumM:R}）");
-            Assert.True(rec <= mt * (1 + 1e-12), $"記した需要の和 {rec:R} ＞ ΣM＋買い占めの分 {mt:R}");
+            var fm = F<double[]>(sc, "F2M"); double sumM = 0, handM = 0; for (int i = 0; i < r.Pops.Count; i++) { sumM += fm[i]; handM += HandM(r, sc, i); }
+            // (1944) 反証役の中：許し（ΣM＋買い占めの分）と記した量を試験の手で数える（エンジンの作業欄 F2MTot・F2HhRec は対照だけ）。
+            double pan = 1.0 + 0.5 * (1.0 - 0.75) * 4.0;   // 手の式の倍の上の端（不足≦1・重み 0.5）＝1.5（予算は十分＝籠の量は M のまま・置いた不足は 1 の 1e−9 の内）
+            double handRec = HandRec(r, sc), allow = handM * pan;
+            Assert.True(handM > 0, "対照：市場の必要の和が正");
+            Assert.True(Math.Abs(handM - sumM) <= 1e-12 * sumM, $"対照：手の式の ΣM {handM:R}＝エンジンの ΣM {sumM:R}");
+            Assert.True(Math.Abs(handRec - rec) <= 1e-12 * rec, $"対照：手の数えの記した和 {handRec:R}＝エンジンの数え {rec:R}");
+            Assert.True(handRec > handM * 1.4, $"対照：買い占めで必要を超えて買った（記した {handRec:R}・ΣM {handM:R}）");
+            Assert.True(handRec <= allow * (1 + 1e-12), $"記した需要の和 {handRec:R} ＞ ΣM＋買い占めの分（手の式）{allow:R}（エンジンの許し {mt:R}）");
         }
         finally { Instruments.On = saved; }
     }

@@ -1,4 +1,4 @@
-# (1944) c275ff 突然変異の台本（2 回目）：使い捨ての木で 1 本ずつ当て、名指しの試験のクラスだけを回して赤と緑を表にする（c273ff/mut_ff.py の写し・突然変異の表だけ替えた）。
+# (1944) c275ff 突然変異の台本（2 回目・追記 3 で MU5〔挙動の側〕を足した）：使い捨ての木で 1 本ずつ当て、名指しの試験のクラスだけを回して赤と緑を表にする（c273ff/mut_ff.py の写し・突然変異の表だけ替えた）。
 # 使い方：python -I -X utf8 mut_ff3.py <使い捨ての木（git worktree・この線の頭）> <隔離ビルドの置き場> <出力の表>
 import sys, subprocess, os, re
 tree, art, out = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -11,6 +11,7 @@ MUTS = [
     ('MU4', '食の財に値段の冪を掛ける', [(E, 'double elasEff = food ? 0.0 : good.Elasticity;', 'double elasEff = good.Elasticity;'),
                                      (E, 'priceFactor = food ? 1.0 : Math.Min(selfFactor, elasMax);', 'priceFactor = Math.Min(selfFactor, elasMax);'),
                                      (E, 'double desired = food ? scratch.F2Q1[pIdx * f2N + scratch.F2Pos[gi] - 1] : marketNeed * priceFactor;', 'double desired = food ? scratch.F2Q1[pIdx * f2N + scratch.F2Pos[gi] - 1] * priceFactor : marketNeed * priceFactor;')], 'FoodMixTests|FullyQualifiedName~PriceFactorFloorRemovalTests'),
+    ('MU5', '買い占めの倍を式の 2 倍にする（挙動の側・追記 3）', [(E, 'if (scarcity > 0.75) pan[j] = 1.0 + coef.PanicBuyWeight * (scarcity - 0.75) * 4.0;', 'if (scarcity > 0.75) pan[j] = 1.0 + coef.PanicBuyWeight * (scarcity - 0.75) * 8.0;')], 'FoodMixTests|FullyQualifiedName~PriceFactorFloorRemovalTests'),
 ]
 
 
