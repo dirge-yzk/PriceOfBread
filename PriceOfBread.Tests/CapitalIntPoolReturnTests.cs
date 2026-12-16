@@ -25,7 +25,7 @@ public class CapitalIntPoolReturnTests
         return (sim, uk, fr);
     }
 
-    private static double BaseSum(World uk, World fr) => uk.BaseMoney.Value + fr.BaseMoney.Value;
+    private static double BaseSum(World uk, World fr) => uk.BaseMoney.Value + fr.BaseMoney.Value - (uk.Diplomacy?.CumulativeFxResidual ?? 0);   // 為替の換算の台帳を差し引く（MultiNationSim.ProbeWorldW と同じ形）
 
     /// <summary>仏が利子 x を外へ払った状態を置いて Step。返り値＝(前の基礎貨幣の和, 後の基礎貨幣の和, 払いの前の和)。</summary>
     private static (double Before, double After, double Original) Run(bool investors, double x)
