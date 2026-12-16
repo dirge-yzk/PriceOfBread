@@ -82,6 +82,7 @@ public class RetiredNameRosterTests
         ("DeletedBd1915", new Regex(@"\b(ScarceMineralOnlySulfur|LandRouteEnabled|RailLayTerrain)\b", RegexOptions.Compiled), "2026-12-15", "(1915) c268bd 焼き込みの束：旗 3 本（希少鉱物は硫黄だけ・陸路の直行・線路を敷く量に地形）を旧の道ごと消した。(1929) 番人の行を足した"),
         ("AiDevelopmentalSubsidy", new Regex(@"\bAiDevelopmentalSubsidy\b", RegexOptions.Compiled), "2026-12-15", "(1918) c269sb 発展の補助の枝と旗を消した（補助は売上の上乗せの 1 本）。(1929) 番人の行を足した"),
         ("DeletedJs1931", new Regex(@"\b(JointStockInvestBonus|DiscoveryNeedHalfInstitution|JointStock|JointStockRow)\b|\bDiscoveryField\.Institution\b", RegexOptions.Compiled), "2026-12-12（台帳 A078〈特許〉〈株式会社〉の行を両方廃止）・2026-12-06（名簿 185「固定倍率は全て消す予定」）", "(1931) c272js 株式会社の行と倍率 JointStockInvestBonus（1.6）と制度の分野を消した（World.JointStock・Discovery.JointStockRow・半分点 DiscoveryNeedHalfInstitution ごと）"),
+        ("DeletedCb1970", new Regex(@"\b(PrevForeignDebt|AdjustClaims)\b", RegexOptions.Compiled), "2026-12-17", "(1970) c282cb 線 B（名簿 338・339）：債権の差分の配り CapitalMarket.AdjustClaims と前の四半期の外債の写し World.PrevForeignDebt を消した＝債権は四半期の末の合わせ CapitalMarket.AlignClaims の 1 本（作者「全て推奨で」で推奨を採った）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

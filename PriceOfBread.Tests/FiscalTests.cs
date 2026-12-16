@@ -508,7 +508,7 @@ public class FiscalTests
     // =====================================================================================================
 
     /// <summary>英・仏・普で、国際金融の外債以外の流れ（外資の逃避・配当・新規の資本移動・国内資本の逃避）を止めた盤面。
-    /// 開始盤面の繰上げを1回済ませる（PrevForeignDebt＝ForeignDebt・元利の管は空）。</summary>
+    /// 開始盤面の合わせを1回済ませる（債権＝外債の束の持ち分・元利の管は空）。</summary>
     private static (MultiNationSim sim, Coefficients coef) QuietBondWorld()
     {
         var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };
@@ -1087,7 +1087,7 @@ public class FiscalTests
         Bank.Lend(rw, cap, hh);                                                                   // 家計の借入（Pop.Debt と HouseholdLoans の対）
         // 請求権：反乱国の対外債（仏と英が3:1で持つ・国内元本は不変＝保有台帳は割れない）と、外資の負債・対外資産
         double fd = 0.1 * scale;
-        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd); rw.PrevForeignDebt += new MoneyStock(fd);
+        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd); fw.ForeignDebt += new MoneyStock(0.05 * scale); fw.GovDebt += new MoneyStock(0.05 * scale);   // (1970) 残る国の外債＝否認の後も外債の束が正（T4 の前提）
         fw.ForeignBondClaims += new MoneyStock(0.75 * fd * rw.FxRate / fw.FxRate); pw.ForeignBondClaims += new MoneyStock(0.25 * fd * rw.FxRate / pw.FxRate);   // 債権は持ち手の国の通貨（金の値打ちで 3:1）
         rw.ForeignCapitalIn += new MoneyStock(0.07 * scale); rw.CapitalAbroad += new MoneyStock(0.04 * scale);
         new BondLedger().Check(rw);
@@ -1101,10 +1101,8 @@ public class FiscalTests
         double world0 = WorldBase(all0), rebelBase = rw.BaseMoney.Value, parentBase0 = pw.BaseMoney.Value;
         double Sum(World[] ws, Func<World, double> f) { double s = 0; foreach (var w in ws) s += f(w); return s; }
         double ca0 = Sum(all0, w => w.CapitalAbroad.Value), fci0 = Sum(all0, w => w.ForeignCapitalIn.Value);
-        // ★段3-3（2026-09-30）：債権は持ち手の国の通貨＝否認は金建ての債権の比で落ちる（債権の増減の1本 CapitalMarket.AdjustClaims）。反乱国自身の債権は名目のまま親へ（貯蓄と同じ）
-        double heldOthers = fw.ForeignBondClaims.Value * fw.FxRate + pw.ForeignBondClaims.Value * pw.FxRate, repudiated = (rw.PrevForeignDebt * rw.FxRate).Value;
+        // ★段3-3（2026-09-30）：債権は持ち手の国の通貨。(1970) 線 B：否認はここでは債権を動かさず、次の合わせ（CapitalMarket.AlignClaims）が写す（下の T4）。反乱国自身の債権は名目のまま親へ（貯蓄と同じ）
         double fwClaims0 = fw.ForeignBondClaims.Value, pwClaims0 = pw.ForeignBondClaims.Value, rwClaims0 = rw.ForeignBondClaims.Value;
-        Assert.True(heldOthers >= repudiated, $"前提が崩れた：反乱国以外の債権 {heldOthers} が否認する対外債 {repudiated} に届かない");
         double loans0 = pb.Loans.Value, hh0 = pb.HouseholdLoans.Value, tr0 = pw.Treasury.Value, rT = rw.Treasury.Value, rL = rb.Loans.Value, rHH = rb.HouseholdLoans.Value;
         double fx0 = sim.Diplomacy.CumulativeFxResidual;
         double caGold0 = Sum(all0, w => w.CapitalAbroad.Value * w.FxRate), fciGold0 = Sum(all0, w => w.ForeignCapitalIn.Value * w.FxRate);
@@ -1132,13 +1130,21 @@ public class FiscalTests
         double tolC = 1e-9 * Math.Max(1.0, scale);
         Assert.True(Math.Abs(Sum(all1, w => w.CapitalAbroad.Value * w.FxRate) - caGold0) <= tolC, "再併合で世界の対外資産の金の値打ちの和が動いた");
         Assert.True(Math.Abs(Sum(all1, w => w.ForeignCapitalIn.Value * w.FxRate) - fciGold0) <= tolC, "再併合で世界の外資負債の金の値打ちの和が動いた");
-        Assert.True(Math.Abs(pw.ForeignBondClaims.Value - (pwClaims0 * (1 - repudiated / heldOthers) + rwClaims0 * rho)) <= tolC, $"親の債権 {pw.ForeignBondClaims.Value} ≠ 否認で落ちた親の債権＋反乱国の債権×換算");
-        Assert.True(Math.Abs(fw.ForeignBondClaims.Value - fwClaims0 * (1 - repudiated / heldOthers)) <= tolC, "否認が債権の比で落ちていない");
+        Assert.True(Math.Abs(pw.ForeignBondClaims.Value - (pwClaims0 + rwClaims0 * rho)) <= tolC, $"親の債権 {pw.ForeignBondClaims.Value} ≠ 親の債権＋反乱国の債権×換算（再併合の直後は合わせない）");
+        Assert.True(Math.Abs(fw.ForeignBondClaims.Value - fwClaims0) <= tolC, "再併合の直後に仏の債権が動いた（否認は次の合わせが写す）");
         // (c) 反乱国の国債の保有は消える（持ち手の損・親は継承しない）
         foreach (var r in returning) foreach (var p in r.Pops) Assert.Equal(0.0, p.BondHoldings.Value);
         new BondLedger().Check(pw);
         sim.StepQuarter();   // 返った州と与信を含めて1四半期（エンジンの月次検査）
         new BondLedger().Check(pw);
+        // (1970) 線 B（T4）：否認で消えた外債は次の合わせ（CapitalMarket.Step の中）が全ての保有国へ同じ倍率で写す＝合わせの直後に債権の和＝外債の束（金建て）
+        var all2 = sim.Nations.ConvertAll(n => n.World).ToArray();
+        double pwC = pw.ForeignBondClaims.Value, fwC = fw.ForeignBondClaims.Value;
+        CapitalMarket.Step(sim.Nations, sim.Coef);
+        double tgt = Sum(all2, w => (w.ForeignDebt.Value - w.PendingForeignBorrow) * w.FxRate), got = Sum(all2, w => w.ForeignBondClaims.Value * w.FxRate);
+        Assert.True(tgt > 0 && pwC > 0 && fwC > 0, $"前提が崩れた：外債の束 {tgt}・親の債権 {pwC}・仏の債権 {fwC}");
+        Assert.True(Math.Abs(got - tgt) <= 1e-9 * Math.Max(1.0, tgt), $"合わせの直後の債権の和 {got} ≠ 外債の束 {tgt}");
+        Assert.True(Math.Abs(fw.ForeignBondClaims.Value / fwC - pw.ForeignBondClaims.Value / pwC) <= 1e-9 * (pw.ForeignBondClaims.Value / pwC), "親と仏の債権が同じ倍率で動いていない");
     }
 
     /// <summary>★対外借入の貸し手の払いは貸し手の貯蓄まで・払えなかった分の借入は立たない（支払いの一元化 段2-2・A5・2026-09-29）。
@@ -1275,58 +1281,65 @@ public class FiscalTests
         Assert.True(Math.Abs((uk.BaseMoney + fr.BaseMoney).Value - bm0 - (sim.Diplomacy.CumulativeFxResidual - fx0)) <= tol, "世界の名目の動き ≠ 換算の台帳の動き");
     }
 
-    /// <summary>★債権の増減の1本（CapitalMarket.AdjustClaims・C14・段3-3）：債務国の対外債の変化は**債務国以外**の国の債権へ、金建ての債権の比で配る＝
-    /// 増えも減りも同じ集合・同じ規則。債務国が他国に持つ債権は動かない（旧＝減りは自国の債権も含む全ての債権の比・増えは自国を除く投資家の貯蓄の比）。
-    /// ⚠突然変異「債務国自身の債権も含める」で赤。</summary>
+    /// <summary>(1970) 線 B：債権の合わせの 1 本（CapitalMarket.AlignClaims・名簿 338）は、債務国自身の債権も含めて全ての保有国へ同じ倍率＝
+    /// 和は金建てで Σ(外債−未決の借入)。旧（債権の増減の 1 本＝債務国を除いた比で差分を配り 0 で切る）を置き換えた。
+    /// 盤面＝英仏普・為替 1.0／0.5／0.8・仏も他国の外債を持つ。⚠突然変異「債務国自身の債権を外す」「未決の借入を引かない」で赤。</summary>
     [Fact]
-    public void 債権の増減は債務国自身の債権を含まず金建ての同じ比で動く()
+    public void 債権の合わせは債務国自身の債権も含め金建ての同じ倍率で外債の束にそろう()
     {
         var (sim, _) = QuietBondWorld();   // 英仏普
         var br = sim.Nations[0].World; var fr = sim.Nations[1].World; var pr = sim.Nations[2].World;
         br.ExchangeRate = 1.0; fr.ExchangeRate = 0.5; pr.ExchangeRate = 0.8;
         br.ForeignBondClaims = new MoneyStock(300); pr.ForeignBondClaims = new MoneyStock(100); fr.ForeignBondClaims = new MoneyStock(200);   // 仏も他国の外債を持つ
-        void Check(double delta)
+        br.ForeignDebt = default; br.PendingForeignBorrow = 0; pr.ForeignDebt = new MoneyStock(50); pr.PendingForeignBorrow = 0;
+        void Check(double frDebt, double frPending)
         {
-            double b0 = br.ForeignBondClaims.Value, p0 = pr.ForeignBondClaims.Value;
-            CapitalMarket.AdjustClaims(sim.Nations, 1, delta);   // 仏の対外債が delta（仏の通貨）動いた
-            Assert.Equal(200.0, fr.ForeignBondClaims.Value);   // 債務国自身の債権は動かない
-            double dB = br.ForeignBondClaims.Value - b0, dP = pr.ForeignBondClaims.Value - p0;
-            Assert.Equal(delta * 0.5, dB * 1.0 + dP * 0.8, 9);   // 債権国の増減の金の値打ちの和＝対外債の変化の金の値打ち
-            Assert.Equal(b0 * 1.0 / (p0 * 0.8), (dB * 1.0) / (dP * 0.8), 9);   // 比は金建ての債権の比
+            fr.ForeignDebt = new MoneyStock(frDebt); fr.PendingForeignBorrow = frPending;
+            double b0 = br.ForeignBondClaims.Value, f0 = fr.ForeignBondClaims.Value, p0 = pr.ForeignBondClaims.Value;
+            CapitalMarket.AlignClaims(sim.Nations);
+            double expect = (frDebt - frPending) * 0.5 + 50 * 0.8;   // 金建ての外債の束（仏の外債−未決＋普の外債）
+            double got = br.ForeignBondClaims.Value * 1.0 + fr.ForeignBondClaims.Value * 0.5 + pr.ForeignBondClaims.Value * 0.8;
+            Assert.True(Math.Abs(got - expect) <= 1e-9 * expect, $"債権の和 {got} ≠ 外債の束 {expect}");
+            double rb = br.ForeignBondClaims.Value / b0;
+            Assert.True(Math.Abs(fr.ForeignBondClaims.Value / f0 - rb) <= 1e-12 * rb, "債務国（仏）自身の債権が他と同じ倍率で動いていない");
+            Assert.True(Math.Abs(pr.ForeignBondClaims.Value / p0 - rb) <= 1e-12 * rb, "普の債権が英と同じ倍率で動いていない");
+            Assert.True(Math.Abs(rb - 1.0) > 1e-6, "前提が崩れた：倍率が 1（合わせが動かない盤面）");
         }
-        Check(-100);   // 償還・否認
-        Check(+60);    // 利子の繰り入れ
+        Check(1000, 0);    // 外債が増えた
+        Check(1000, 300);  // 未決の借入は貸し手の口が付ける＝合わせの先から引く
+        Check(120, 0);     // 償還・否認で減った
+        fr.PendingForeignBorrow = 0;
     }
 
-    /// <summary>★対外借入の債権は貸し手が**払った額そのもの**（C13・段3-3）：借入の月に繰上げ済みの印（PrevForeignDebt）も上がり（Fiscal.Borrow）、
-    /// 四半期末の貸し手の引き落とし（MultiNationSim）が払った額を貸し手の国の債権にする＝翌四半期の繰上げで数え直さない。借りた額は金の値打ちで貸し手の通貨へ換算。
-    /// 盤面＝普英2国・債権国は英だけ＝英の債権の動き（英の通貨）＝普の対外債の動き（普の通貨）×普の為替÷英の為替。
-    /// ⚠突然変異「借入の月に繰上げ済みの印を上げない（数え直しで二重）」「貸し手の払いを換算しない」で赤。</summary>
+    /// <summary>(1970) 線 B（T1m・月の駆動）：外国から借りた四半期の末（合わせ→貸し手の口の後）に、世界の債権の和＝外債の和（金建て）・未決の借入は 0。
+    /// 貸し手が払った額は貸し手の国の債権に付き、翌四半期の合わせで二重に付かない（旧＝借入の月に繰上げ済みの印を上げて数え直しを避けた・欄ごと消した）。
+    /// 盤面＝普英2国・英は外資で借りない。⚠突然変異「合わせの先から未決の借入を引かない」「合わせを呼ばない」で赤。</summary>
     [Fact]
-    public void 対外借入の債権は貸し手が払った額で換算され翌四半期に数え直さない()
+    public void 外国から借りた四半期の末に債権の和は外債の和にそろい翌四半期に二重に付かない()
     {
         var sim = FrozenWorld("プロイセン", "イギリス");   // 借り手＝普（開幕の国債が小さく借入の上限に届いていない）・貸し手＝英
         sim.StepQuarter();   // 共有層が外資の引き受け余力を注入
         var bw = sim.Nations[0].World; var lw = sim.Nations[1].World;
         lw.Coef.ForeignBondCapacity = new Share(0);   // 英は外資で借りない（普の債権が動かない）
         Assert.True(bw.ForeignBondInvestorPool > 0, "前提が崩れた：外資の引き受け余力が注入されていない");
-        double fd0 = bw.ForeignDebt.Value, prev0 = bw.PrevForeignDebt.Value, cl0 = lw.ForeignBondClaims.Value, gd0 = bw.GovDebt.Value;
+        double fd0 = bw.ForeignDebt.Value, cl0 = lw.ForeignBondClaims.Value, gd0 = bw.GovDebt.Value;
         FiscalMonth(bw, Short);   // 払えない月＝借入の1本（Fiscal.Borrow）
         double f = bw.PendingForeignBorrow;
-        bw.Coef.BondRepayFracPerMonth = new RatePerMonth(0);   // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：在庫の差 1−√(在庫÷目標) の木では普が四半期の中で余りから国債の床の返済をし、対外債だけが返済の分（比例の取り分）減る＝〈英の債権の動き＝普の対外債の動き〉の前提が崩れる（対外債の動き 1.1318・借入 1.1346）。返済の床を止める＝ここで確かめるのは貸し手の換算
+        bw.Coef.BondRepayFracPerMonth = new RatePerMonth(0);   // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：在庫の差 1−√(在庫÷目標) の木では普が四半期の中で余りから国債の床の返済をし、対外債だけが返済の分（比例の取り分）
         bw.Coef.FiscalStressBufferMonths = 1e9;   // ★(616) 借りた額が国庫に入り、次の月に線を超えた分として返される（国庫の出口）のを止める＝ここで確かめるのは貸し手の換算で、出口ではない
         Assert.True(f > 0, $"前提が崩れた：普が外資で借りていない（国債 {gd0}→{bw.GovDebt}・利払い {bw.LastInterestPerMonth}・歳入 {bw.LastRevenuePerMonth}・冷却 {bw.BorrowCooldownMonths}）");
-        Assert.Equal(prev0 + f, bw.PrevForeignDebt.Value, 6);   // 借入の月に繰上げ済みの印も上がる
         bw.Coef.ForeignBondCapacity = new Share(0);   // 残りの月は借りない
         sim.StepQuarter();
-        // ★(420) 合わせた木で為替の差が 0.009 に縮んで前提だけが赤（軌道の移動）。換算しない突然変異は差の分（相対で約 1%）だけ期待とずれる＝許し 1e-9 に対し十分＝前提は〈為替が違う〉（1e-6 を超える）で足りる
         Assert.True(Math.Abs(bw.FxRate - lw.FxRate) > 1e-6, $"前提が崩れた：普と英の為替が同じ（{bw.FxRate}・{lw.FxRate}）");
         Assert.True(bw.ForeignDebt.Value - fd0 > 0.5 * f, "前提が崩れた：貸し手が払えなかった");
-        double expect = (bw.ForeignDebt.Value - fd0) * bw.FxRate / lw.FxRate;   // 債権国は英だけ＝英の債権の動き＝普の対外債の動きの金の値打ち
-        Assert.True(Math.Abs(lw.ForeignBondClaims.Value - cl0 - expect) <= 1e-9 * Math.Max(1.0, expect), $"英の債権の動き {lw.ForeignBondClaims.Value - cl0} ≠ 普の対外債の動きの金の値打ち {expect}");
+        Assert.Equal(0.0, bw.PendingForeignBorrow);   // 未決の借入は貸し手の口で消える
+        Assert.True(lw.ForeignBondClaims.Value - cl0 > 0.5 * f * bw.FxRate / lw.FxRate * 0.5, $"英の債権が貸し手の払いの分だけ増えていない（{cl0}→{lw.ForeignBondClaims.Value}）");
+        double gd = bw.ForeignDebt.Value * bw.FxRate + lw.ForeignDebt.Value * lw.FxRate;
+        double gc = bw.ForeignBondClaims.Value * bw.FxRate + lw.ForeignBondClaims.Value * lw.FxRate;
+        Assert.True(Math.Abs(gc - gd) <= 1e-9 * Math.Max(1.0, gd), $"四半期の末の債権の和 {gc} ≠ 外債の和 {gd}（金建て）");
         double cl1 = lw.ForeignBondClaims.Value;
-        CapitalMarket.Step(sim.Nations, sim.Coef);   // 翌四半期の繰上げ＝数え直さない
-        Assert.Equal(cl1, lw.ForeignBondClaims.Value, 9);
+        CapitalMarket.Step(sim.Nations, sim.Coef);   // 翌四半期の合わせ＝為替が同じなら動かない（二重に付かない）
+        Assert.True(Math.Abs(lw.ForeignBondClaims.Value - cl1) <= 1e-9 * Math.Max(1.0, cl1), $"翌四半期の合わせで英の債権が {cl1}→{lw.ForeignBondClaims.Value} に動いた");
     }
 
     /// <summary>★外資の受け手は投資家だけ（CapitalMarket.GiveGold・C14・段3-3）＝払い手（TakeGold＝投資家だけ）と対称。投資家のいない国（残骸国家の形）は国庫が受け取る
@@ -1362,7 +1375,7 @@ public class FiscalTests
         // (1) 貢納：仏が英の属国・仏の r＝0.25
         sim.Diplomacy.SetDependency(uk.SelfPower!, fr.SelfPower!);
         fr.FiscalFundingRatio = new Share(0.25);
-        double tU = uk.Treasury.Value, tF = fr.Treasury.Value, fd = fr.ForeignDebt.Value, gd = fr.GovDebt.Value, pv = fr.PrevForeignDebt.Value, cl = uk.ForeignBondClaims.Value;
+        double tU = uk.Treasury.Value, tF = fr.Treasury.Value, fd = fr.ForeignDebt.Value, gd = fr.GovDebt.Value, cl = uk.ForeignBondClaims.Value;
         sim.Diplomacy.StepDependency(coef, 0);
         double claim = fr.LastTributeOutPerQuarter;
         Assert.True(claim > 0, "前提が崩れた：貢納の請求が立たない");
@@ -1370,7 +1383,6 @@ public class FiscalTests
         Assert.Equal(tU + 0.25 * claim * 0.5, uk.Treasury.Value, 6);
         Assert.Equal(fd + 0.75 * claim, fr.ForeignDebt.Value, 6);
         Assert.Equal(gd + 0.75 * claim, fr.GovDebt.Value, 6);
-        Assert.Equal(pv + 0.75 * claim, fr.PrevForeignDebt.Value, 6);   // 受け手へ直接付けた＝繰上げで数え直さない
         Assert.Equal(cl + 0.75 * claim * 0.5, uk.ForeignBondClaims.Value, 6);
         new BondLedger().Check(fr);
         sim.Diplomacy.RemoveDependency(uk.SelfPower!, fr.SelfPower!);
@@ -1408,14 +1420,14 @@ public class FiscalTests
         FiscalMonth(rw, Short);
         sim.StepQuarter();   // 反乱国が自国の投資家から借りる
         double fd = 0.05 * Math.Max(1.0, rw.TotalMoney.Value);   // 反乱国の対外債（仏が持つ）
-        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd); rw.PrevForeignDebt += new MoneyStock(fd); fw.ForeignBondClaims += new MoneyStock(fd);
+        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd); fw.ForeignBondClaims += new MoneyStock(fd);
         new BondLedger().Check(rw);
         rw.ExchangeRate = pw.FxRate * 0.8;   // ★2026-09-30 段4e（人と動くお金の換算）：反乱国の通貨の元本と保有は親の通貨へ換算して引き継ぐ
         double rho = rw.FxRate / pw.FxRate;
         var moving = new HashSet<Pop>(rw.AllPops());
         var held = rw.AllPops().ToDictionary(p => p, p => p.BondHoldings);
         Assert.True(HeldOf(rw) > 0, "前提が崩れた：反乱国の国債の持ち手がいない");
-        double pwGov = pw.GovDebt.Value, pwFd = pw.ForeignDebt.Value, pwPrev = pw.PrevForeignDebt.Value, rwGov = rw.GovDebt.Value, rwFd = rw.ForeignDebt.Value, rwPrev = rw.PrevForeignDebt.Value, cl = fw.ForeignBondClaims.Value;
+        double pwGov = pw.GovDebt.Value, pwFd = pw.ForeignDebt.Value, rwGov = rw.GovDebt.Value, rwFd = rw.ForeignDebt.Value, cl = fw.ForeignBondClaims.Value;
         Assert.True(pwGov - pwFd > 0, "前提が崩れた：旧政府の国内債が無い");
         sim.Diplomacy.PendingReintegrations.Add((pw.SelfPower!, rw.SelfPower!, true, target));
         sim.ReabsorbNations();
@@ -1429,7 +1441,6 @@ public class FiscalTests
         double oldGov = radical ? 0 : pwGov, oldFd = radical ? 0 : pwFd;
         Assert.True(Math.Abs(pw.GovDebt.Value - (oldGov + rwGov * rho)) <= tol, $"統一後の国債 {pw.GovDebt} ≠ 旧政府 {oldGov}＋反乱国 {rwGov}×換算");
         Assert.True(Math.Abs(pw.ForeignDebt.Value - (oldFd + rwFd * rho)) <= tol, $"統一後の対外債 {pw.ForeignDebt} ≠ 旧政府 {oldFd}＋反乱国 {rwFd}×換算");
-        Assert.True(Math.Abs(pw.PrevForeignDebt.Value - (pwPrev + rwPrev * rho)) <= tol, "繰上げ済みの印が換算して足されていない");
         if (radical) foreach (var p in pw.AllPops()) if (!moving.Contains(p)) Assert.Equal(0.0, p.BondHoldings.Value);
         new BondLedger().Check(pw);
         sim.StepQuarter();   // 返った州を含めて1四半期（エンジンの月次検査）

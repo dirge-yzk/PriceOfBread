@@ -813,49 +813,7 @@ public sealed class MultiNationSim
                     Nations[k].World.ForeignBondInvestorPool = Math.Max(0, worldCapSavings - inv[k]) / Nations[k].World.FxRate;
             }
             // 借り手は Fiscal で +CumulativeTradeFlow 済み＝   ここで他国資本家の貯蓄から比例控除し、貸し手国の CumulativeTradeFlow を同額 − する＝両建てで世界の貨幣創造を閉じる。〔履歴 MultiNationSim.cs#101〕
-            {
-                List<Pop>[]? lenders = null;   // 各国の貸し手（投資家）＝四半期に1回だけ組む（POP の顔ぶれはこのループで変わらない）
-                double fxLend = 0;
-                for (int bi = 0; bi < Nations.Count; bi++)
-                {
-                    var bw = Nations[bi].World;
-                    double owe = bw.PendingForeignBorrow;
-                    if (!(owe > 1e-9)) { bw.PendingForeignBorrow = 0; continue; }
-                    bw.PendingForeignBorrow = 0;
-                    if (lenders is null)
-                    {
-                        lenders = new List<Pop>[Nations.Count];
-                        for (int li = 0; li < Nations.Count; li++) lenders[li] = CapitalMarket.Investors(Nations[li].World);
-                    }
-                    var heldBy = new double[Nations.Count]; double lendTotal = 0;   // 貸し手の国の余力（金建て）
-                    for (int li = 0; li < Nations.Count; li++)
-                    {
-                        if (li == bi) continue;
-                        foreach (var p2 in lenders[li]) heldBy[li] += Math.Max(0, p2.Savings.Value);
-                        heldBy[li] *= Nations[li].World.FxRate;
-                        lendTotal += heldBy[li];
-                    }
-                    double oweGold = owe * bw.FxRate, lent = 0, paid = 0;   // lent＝借り手の通貨で届いた額・paid＝貸し手が払った額（各自の通貨）
-                    if (lendTotal > 1e-9)
-                        for (int li = 0; li < Nations.Count; li++)
-                            if (li != bi && heldBy[li] > 0)
-                            {
-                                var lw = Nations[li].World;
-                                double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
-                                lw.ForeignBondClaims += new MoneyStock(k);
-                                paid += k; lent += k * lw.FxRate / bw.FxRate;
-                            }
-                    double unmet = owe - lent;
-                    double back = unmet > 0 ? unmet : 0;
-                    if (back > 0)
-                    {
-                        var backStock = new MoneyStock(back); bw.GovDebt -= backStock; bw.ForeignDebt -= backStock; bw.PrevForeignDebt -= backStock;
-                        World.Transfer((bw, null), (null, null, null), back, TreasuryCat.Borrow);
-                    }
-                    fxLend += (owe - back) - paid;   // 借り手が受け取ったまま残る額（借り手の通貨）−貸し手が払った額
-                }
-                Diplomacy.CumulativeFxResidual += fxLend;
-            }
+            SettleForeignBorrows();   // (1970) 貸し手の口（名簿 339）
             ReabsorbNations();       // ★内戦一元化：内戦決着の再統合（州の返還・国家除去）。SpawnSecededNations の前＝同四半期の建国と衝突しない
             SpawnSecededNations();   // 建国キューの回収（分離戦勝利の州→新国家）。Nations走査の外＝リスト追記が安全・新国家は次の四半期から鼓動
             // 配線を読むのは国際市場の清算（BilateralMarket）だけ   ＝旧の位置からここまでの間（港湾・海上保険・移民・国際金融・疫病・天候・伝播）に読み手は無い＝動いたのは再併合と建国の四半期だけ。〔履歴 MultiNationSim.cs#102〕
@@ -867,6 +825,56 @@ public sealed class MultiNationSim
         }
         _dayInQuarter = Calendar.NextDayInQuarter(_dayInQuarter);
         return quarterDone;
+    }
+
+    /// <summary>貸し手の口（四半期の末・合わせの後）：その四半期の外国からの借入（未決の借入）を、他国の投資家の貯蓄から比例で引き落とし、払った額を貸し手の国の債権にする。
+    /// 借り手は Fiscal で +CumulativeTradeFlow 済み＝ここで他国資本家の貯蓄から比例控除し、貸し手国の CumulativeTradeFlow を同額 − する＝両建てで世界の貨幣創造を閉じる。
+    /// (1970) 名簿 339：貸し手の国の余力（金建て）は口の頭の貯蓄で 1 度だけ決める（前の借り手が引いた後の貯蓄で次の借り手の貸し手を決めない＝貸し手の貯蓄が足りる間は国の順に依らない）。
+    /// 残り：同じ四半期に借り手の注文の和が貸し手の貯蓄を超えると、World.Transfer が残りまでしか引かず、並びの前の借り手が先に取る（名簿 339 の残り＝貸し手ごとに注文を先に足し同じ比で払う形）。
+    /// 払えなかった分は借り手の国債と外債から戻す。internal＝番人（ForeignClaimsAlignTests）が四半期の他の流れを挟まずにこの 1 段だけを踏む。</summary>
+    internal void SettleForeignBorrows()
+    {
+        List<Pop>[]? lenders = null;   // 各国の貸し手（投資家）＝四半期に1回だけ組む（POP の顔ぶれはこのループで変わらない）
+        double[]? heldBy = null;     // 貸し手の国の余力（金建て）＝口の頭の貯蓄
+        double fxLend = 0;
+        for (int bi = 0; bi < Nations.Count; bi++)
+        {
+            var bw = Nations[bi].World;
+            double owe = bw.PendingForeignBorrow;
+            if (!(owe > 1e-9)) { bw.PendingForeignBorrow = 0; continue; }
+            bw.PendingForeignBorrow = 0;
+            if (lenders is null || heldBy is null)
+            {
+                lenders = new List<Pop>[Nations.Count]; heldBy = new double[Nations.Count];
+                for (int li = 0; li < Nations.Count; li++)
+                {
+                    lenders[li] = CapitalMarket.Investors(Nations[li].World);
+                    foreach (var p2 in lenders[li]) heldBy[li] += Math.Max(0, p2.Savings.Value);
+                    heldBy[li] *= Nations[li].World.FxRate;
+                }
+            }
+            double lendTotal = 0;
+            for (int li = 0; li < Nations.Count; li++) if (li != bi) lendTotal += heldBy[li];
+            double oweGold = owe * bw.FxRate, lent = 0, paid = 0;   // lent＝借り手の通貨で届いた額・paid＝貸し手が払った額（各自の通貨）
+            if (lendTotal > 1e-9)
+                for (int li = 0; li < Nations.Count; li++)
+                    if (li != bi && heldBy[li] > 0)
+                    {
+                        var lw = Nations[li].World;
+                        double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
+                        lw.ForeignBondClaims += new MoneyStock(k);
+                        paid += k; lent += k * lw.FxRate / bw.FxRate;
+                    }
+            double unmet = owe - lent;
+            double back = unmet > 0 ? unmet : 0;
+            if (back > 0)
+            {
+                var backStock = new MoneyStock(back); bw.GovDebt -= backStock; bw.ForeignDebt -= backStock;
+                World.Transfer((bw, null), (null, null, null), back, TreasuryCat.Borrow);
+            }
+            fxLend += (owe - back) - paid;   // 借り手が受け取ったまま残る額（借り手の通貨）−貸し手が払った額
+        }
+        Diplomacy.CumulativeFxResidual += fxLend;
     }
 
     /// <summary>
@@ -1001,9 +1009,8 @@ public sealed class MultiNationSim
         }
         pw.CumulativeTradeFlow -= L;   // 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
         pw.ForeignCapitalIn += World.CrossFx(rw, pw, rw.ForeignCapitalIn, book: false); pw.CapitalAbroad += World.CrossFx(rw, pw, rw.CapitalAbroad, book: false);
-        // 反乱国の対外債の否認（政府の勝ち）：債権へ繰り上げ済みの額（PrevForeignDebt）を、反乱国以外の債権の比で落とす（債権の増減の1本＝CapitalMarket.AdjustClaims・
-        //   四半期の償還と同じ規則）。反乱国自身の債権は次の行で親へ。
-        if (!rebelWon && rw.PrevForeignDebt.Value > 1e-9) CapitalMarket.AdjustClaims(Nations, ri, -rw.PrevForeignDebt.Value);
+        // 反乱国の対外債の否認（政府の勝ち）：(1970) 線 B＝ここでは債権を動かさない。消えた外債は次の四半期末の合わせ（CapitalMarket.AlignClaims）が
+        //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。
         pw.ForeignBondClaims += World.CrossFx(rw, pw, rw.ForeignBondClaims, book: false);
         pw.ForeignIntPaidThisQuarter += World.CrossFx(rw, pw, rw.ForeignIntPaidThisQuarter, book: false); pw.PendingForeignBorrow += World.CrossFx(rw, pw, rw.PendingForeignBorrow, book: false);
         pw.SilverReserveQty += rw.SilverReserveQty; pw.GoldReserveQty += rw.GoldReserveQty;
@@ -1023,7 +1030,7 @@ public sealed class MultiNationSim
             // ★人と動くお金の換算（段4e）：反乱国の国債の元本と保有は反乱国の通貨＝親の通貨へ（名目の残高＝換算の台帳に積まない・Σ保有＝国内元本の不変条件は同じ比で保つ）。
             foreach (var (hp, h) in inherit) hp.BondHoldings += World.CrossFx(rw, pw, h, book: false);
             double debt0 = pw.GovDebt.Value; MoneyStock rwDebt = World.CrossFx(rw, pw, rw.GovDebt, book: false);
-            pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false); pw.PrevForeignDebt += World.CrossFx(rw, pw, rw.PrevForeignDebt, book: false);
+            pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false);
             if (pw.GovDebt.Value > 1e-9) pw.GovAvgCouponPerYear = (debt0 * pw.GovAvgCouponPerYear + rwDebt.Value * rw.GovAvgCouponPerYear) / pw.GovDebt.Value;   // 既往債の利率は元本の加重（起債の R9 の混ぜ方と同じ）
         }
         // IsPlayer〔履歴 MultiNationSim.cs#116〕

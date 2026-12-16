@@ -21,7 +21,7 @@ public class CapitalIntPoolReturnTests
         CapitalMarket.Step(sim.Nations, coef);
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
         uk.ExchangeRate = 1.0; fr.ExchangeRate = 1.0;
-        foreach (var w in new[] { uk, fr }) { w.ForeignIntPaidThisQuarter = 0; w.ForeignCapitalIn = default; w.CapitalAbroad = default; w.ForeignBondClaims = default; w.ForeignDebt = default; w.PrevForeignDebt = default; }
+        foreach (var w in new[] { uk, fr }) { w.ForeignIntPaidThisQuarter = 0; w.ForeignCapitalIn = default; w.CapitalAbroad = default; w.ForeignBondClaims = default; w.ForeignDebt = default; }
         return (sim, uk, fr);
     }
 
@@ -56,7 +56,7 @@ public class CapitalIntPoolReturnTests
         double x = 1234.5;
         var coef = Quiet();
         var (sim, uk, fr) = Setup(coef);
-        uk.ForeignBondClaims = new MoneyStock(1000); fr.ForeignDebt = new MoneyStock(1000); fr.PrevForeignDebt = fr.ForeignDebt;
+        uk.ForeignBondClaims = new MoneyStock(1000); fr.ForeignDebt = new MoneyStock(1000);
         double sUk = CapitalMarket.InvestorSavings(uk);
         Assert.True(sUk > 0, "前提が崩れた：英の投資家の貯蓄が 0");
         double original = BaseSum(uk, fr);
