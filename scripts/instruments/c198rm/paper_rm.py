@@ -58,6 +58,7 @@ def clsflow_sum(d, s):
     if not os.path.exists(p):
         return out
     for ix, row in rows(p):
+        if 'phase' in ix and row[ix['phase']] == '1': continue   # (1946) 助走の行は数えない
         k = (row[ix['nation']], int(row[ix['classId']]))
         a = out.setdefault(k, [0.0, 0.0])
         v = fnum(row[ix['fallOutK']]); a[0] += v if v == v else 0
@@ -117,6 +118,7 @@ def clsflow_cols(d, s, cols):
     if not os.path.exists(p):
         return out
     for ix, row in rows(p):
+        if 'phase' in ix and row[ix['phase']] == '1': continue   # (1946) 助走の行は数えない
         k = (row[ix['nation']], int(row[ix['classId']]))
         a = out.setdefault(k, [0.0] * len(cols))
         for i, c in enumerate(cols):

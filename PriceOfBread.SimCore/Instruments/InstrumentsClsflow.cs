@@ -15,7 +15,8 @@ public static partial class Instruments
         + "\tmidFallOutK\tmidFallPlacedMiddleK\tmidFallPlacedLowerK\tmidFallForcedK\tmidFallEmptyRegionK"
         + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK"
         + "\tdeathsFamineK\tdraftInK\tdraftOutK\tsoldierRedistK"
-        + "\truralUrbanInK\truralUrbanOutK";
+        + "\truralUrbanInK\truralUrbanOutK"
+        + "\txferOutK\txferInK\tphase";   // (1946) 国境の付け替えで国を移った人数の出と入り・助走の印（0＝本番・1＝助走の行）
 
     /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
     internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtArtisanDecline = 4, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
@@ -32,7 +33,8 @@ public static partial class Instruments
         ClsMidFallOut = 21, ClsMidPlacedMiddle = 22, ClsMidPlacedLower = 23, ClsMidForced = 24, ClsMidEmpty = 25,
         ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30,
         ClsDeathsFamine = 31, ClsDraftIn = 32, ClsDraftOut = 33, ClsSoldierRedist = 34,
-        ClsRuralUrbanIn = 35, ClsRuralUrbanOut = 36, ClsCols = 37;
+        ClsRuralUrbanIn = 35, ClsRuralUrbanOut = 36,
+        ClsXferOut = 37, ClsXferIn = 38, ClsCols = 39;
 
     /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
     internal sealed class ClsAcc
@@ -41,6 +43,9 @@ public static partial class Instruments
         public void Add(int cls, int col, double v) => V[cls * ClsCols + col] += v;
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ClsAcc> ClsAccs = new();
+    /// <summary>(1946) 助走中（World.WarmupFrozen）の蓄え。本番の蓄え ClsAccs へ混ぜない（最初の本番の四半期へ持ち越さない）。最初の本番の表の頭で phase=1 の行として書き、空にする。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ClsAcc> ClsWarm = new();
+    static ClsAcc ClsAccFor(World w) => w.WarmupFrozen ? ClsWarm.GetValue(w, _ => new ClsAcc()) : ClsAccs.GetValue(w, _ => new ClsAcc());
     sealed class ClsSink { public System.IO.StreamWriter? W; public readonly System.Collections.Generic.List<string> Peek = new(); }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ClsSink> ClsSinks = new();
 
@@ -61,7 +66,7 @@ public static partial class Instruments
     /// <summary>社会移動（Meritocracy.Step）の頭：この国の蓄えを区間の間だけ立てる。</summary>
     internal static void ClsBegin(World w)
     {
-        _clsCur = Wants("clsflow_s") && !w.WarmupFrozen ? ClsAccs.GetValue(w, _ => new ClsAcc()) : null;
+        _clsCur = Wants("clsflow_s") ? ClsAccFor(w) : null;
         _clsRoute = ClsRtNone; _clsStage = ClsStDirect;
     }
 
@@ -130,8 +135,8 @@ public static partial class Instruments
     /// <summary>出生と死（DemoPop の中から・兵士以外の POP ごと・平常の死）。</summary>
     static void ClsDemo(World w, Pop p, double births, double deaths)
     {
-        if (!Wants("clsflow_s") || w.WarmupFrozen) return;
-        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        if (!Wants("clsflow_s")) return;
+        var a = ClsAccFor(w);
         int c = ClsId(p);
         a.Add(c, ClsBirths, births); a.Add(c, ClsDeaths, deaths);
     }
@@ -139,8 +144,8 @@ public static partial class Instruments
     /// <summary>(1502) 飢えの超過死亡（DemoFamine の中から・その POP の階級の行）。</summary>
     static void ClsFamine(World w, Pop p, double d)
     {
-        if (!Wants("clsflow_s") || w.WarmupFrozen) return;
-        ClsAccs.GetValue(w, _ => new ClsAcc()).Add(ClsId(p), ClsDeathsFamine, d);
+        if (!Wants("clsflow_s")) return;
+        ClsAccFor(w).Add(ClsId(p), ClsDeathsFamine, d);
     }
 
     /// <summary>(1502) 軍の MoveCohort（徴募・兵の配り直し）の前：出し手と受け手の Size を置く。呼び手が Instruments.On を読む。</summary>
@@ -152,10 +157,10 @@ public static partial class Instruments
     /// <summary>(1502) 軍の MoveCohort の後：受け手が兵で出し手が兵でない＝徴募（出し手の階級の行の出・兵の階級の行の入り）、両方が兵＝配り直し（兵の階級の行・出し手の減り）。</summary>
     internal static void ClsMilEnd(World w, Pop? from, Pop? to)
     {
-        if (from is null || to is null || !Wants("clsflow_s") || w.WarmupFrozen) return;
+        if (from is null || to is null || !Wants("clsflow_s")) return;
         double outK = _clsMilF0 - from.Size, inK = to.Size - _clsMilT0;
         if (outK == 0 && inK == 0) return;
-        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        var a = ClsAccFor(w);
         if (to.IsSoldier && !from.IsSoldier) { a.Add(ClsId(from), ClsDraftOut, outK); a.Add(ClsId(to), ClsDraftIn, inK); }
         else if (to.IsSoldier && from.IsSoldier) a.Add(ClsId(from), ClsSoldierRedist, outK);
     }
@@ -175,10 +180,10 @@ public static partial class Instruments
     {
         Pop? rural = _clsUrbRural, urban = _clsUrbUrban;
         _clsUrbRural = _clsUrbUrban = null;
-        if (rural is null || urban is null || !Wants("clsflow_s") || w.WarmupFrozen) return;
+        if (rural is null || urban is null || !Wants("clsflow_s")) return;
         double dR = rural.Size - _clsUrbR0, dU = urban.Size - _clsUrbU0;
         if (dR == 0 && dU == 0) return;
-        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        var a = ClsAccFor(w);
         if (dU > 0) { a.Add(ClsId(rural), ClsRuralUrbanOut, -dR); a.Add(ClsId(urban), ClsRuralUrbanIn, dU); }
         else { a.Add(ClsId(urban), ClsRuralUrbanOut, -dU); a.Add(ClsId(rural), ClsRuralUrbanIn, dR); }
     }
@@ -195,11 +200,24 @@ public static partial class Instruments
     {
         if (!On || !_clsMigLive) return;
         _clsMigLive = false;
-        if (!Wants("clsflow_s") || src.WarmupFrozen) return;
+        if (!Wants("clsflow_s")) return;
         double outK = _clsMigS0 - sp.Size, inK = dp.Size - _clsMigD0;
         if (outK == 0 && inK == 0) return;
-        ClsAccs.GetValue(src, _ => new ClsAcc()).Add(ClsId(sp), ClsMigOut, outK);
-        ClsAccs.GetValue(dst, _ => new ClsAcc()).Add(ClsId(dp), ClsMigIn, inK);
+        ClsAccFor(src).Add(ClsId(sp), ClsMigOut, outK);
+        ClsAccFor(dst).Add(ClsId(dp), ClsMigIn, inK);
+    }
+
+    /// <summary>(1946) 州の付け替え（Territory.TransferRegion の頭）：付け替える州の POP の人数（移す前の Size）を、出し手の国の階級の行（出）と受け手の国の階級の行（入り）へ足す。受け手が無ければ出だけ。呼び手が Instruments.On を読む。</summary>
+    internal static void ClsXfer(World from, World? to, Region r)
+    {
+        if (!Wants("clsflow_s")) return;
+        var af = ClsAccFor(from);
+        var at = to is null ? null : ClsAccFor(to);
+        foreach (var p in r.Pops)
+        {
+            af.Add(ClsId(p), ClsXferOut, p.Size);
+            at?.Add(ClsId(p), ClsXferIn, p.Size);
+        }
     }
 
     // ---------------------------------------------------------------- 試験の読み口と表 ----------------------------------------------------------------
@@ -207,7 +225,9 @@ public static partial class Instruments
     /// <summary>試験の読み口：この国の今の蓄えの写し（階級×列・無ければ null）。</summary>
     internal static double[]? ClsflowSnapshot(World w) => ClsAccs.TryGetValue(w, out var a) ? (double[])a.V.Clone() : null;
     /// <summary>試験の読み口：蓄えを白紙へ。</summary>
-    internal static void ClsflowReset(World w) => ClsAccs.Remove(w);
+    internal static void ClsflowReset(World w) { ClsAccs.Remove(w); ClsWarm.Remove(w); }
+    /// <summary>(1946) 試験の読み口：この国の助走の蓄えの写し（無ければ null）。</summary>
+    internal static double[]? ClsflowWarmSnapshot(World w) => ClsWarm.TryGetValue(w, out var a) ? (double[])a.V.Clone() : null;
     /// <summary>試験の読み口：直前の四半期に書いた行。</summary>
     internal static System.Collections.Generic.IReadOnlyList<string> ClsflowPeek(MultiNationSim sim) => ClsSinks.GetValue(sim, _ => new ClsSink()).Peek;
 
@@ -221,6 +241,27 @@ public static partial class Instruments
         string qs = q.ToString(inv), ys = sim.Nations[0].World.Year.ToString(inv);
         var size = new double[NC]; var names = new string?[NC];
         var sb = new System.Text.StringBuilder();
+        // (1946) 助走の行（phase=1・quarter=-1）：本番の最初の呼びの頭で別の行として書き、助走の蓄えを空にする（本番の行へ混ぜない）。
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World;
+            if (!ClsWarm.TryGetValue(w, out var wa)) continue;
+            System.Array.Clear(size); System.Array.Clear(names);
+            foreach (var r in w.Regions) foreach (var p in r.Pops) { int c = ClsId(p); size[c] += p.Size; names[c] ??= p.ClassName; }
+            string wname = NameOf(w);
+            for (int c = 0; c < NC; c++)
+            {
+                bool any = size[c] != 0;
+                if (!any) for (int k = 0; k < ClsCols; k++) if (wa.V[c * ClsCols + k] != 0) { any = true; break; }
+                if (!any) continue;
+                sb.Clear();
+                sb.Append("-1").Append('\t').Append(ys).Append('\t').Append(wname).Append('\t').Append(c.ToString(inv)).Append('\t').Append(names[c] ?? "").Append('\t').Append(F(size[c]));
+                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(F(wa.V[c * ClsCols + k]));
+                sb.Append("\t1");
+                sk.W.WriteLine(sb.ToString());
+            }
+            ClsWarm.Remove(w);
+        }
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -236,11 +277,48 @@ public static partial class Instruments
                 sb.Clear();
                 sb.Append(qs).Append('\t').Append(ys).Append('\t').Append(name).Append('\t').Append(c.ToString(inv)).Append('\t').Append(names[c] ?? "").Append('\t').Append(F(size[c]));
                 for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(F(a is null ? 0 : a.V[c * ClsCols + k]));
+                sb.Append("\t0");
                 string line = sb.ToString();
                 sk.W.WriteLine(line); sk.Peek.Add(line);
             }
             if (a is not null) System.Array.Clear(a.V);
         }
+    }
+
+    // ---------------------------------------------------------------- (1946) 流れの速さの物差し（報告の側の定数・シミュは読まない・Coefficients と POB_COEF には置かない） ----------------------------------------------------------------
+
+    /// <summary>史実の極端の何倍を越えたら赤か（作者 12-16・設計 fast_flows_1216 §5）。</summary>
+    internal const double ClsTenfold = 10.0;
+
+    /// <summary>流れごとの史実の極端（人口に対する年の割合・設計 §2-1 の記憶・中）。列は ClsflowSnapshot の列の添字。</summary>
+    internal static readonly (string Name, int Col, double Extreme)[] ClsExtremes =
+    {
+        ("農村と都市の移り（総量）", ClsRuralUrbanOut, 0.012),
+        ("国外への移民の出", ClsMigOut, 0.03),
+        ("出生", ClsBirths, 0.055),
+        ("死亡", ClsDeaths, 0.08),
+        ("飢えの死", ClsDeathsFamine, 0.08),
+    };
+
+    /// <summary>蓄え（階級×列・<paramref name="periodsPerYear"/> 回で 1 年分になる長さ）と国の人口（千人）から、史実の極端の 10 倍を越える流れの名を返す（上の側だけ・1/10 未満の側は助走では移民が凍結なので数えない）。</summary>
+    internal static System.Collections.Generic.List<string> ClsOverTenfold(double[] snap, double popK, double periodsPerYear)
+    {
+        var names = new System.Collections.Generic.List<string>();
+        if (!(popK > 0)) return names;
+        foreach (var (name, col, ext) in ClsExtremes)
+        {
+            double s = 0; for (int c = 0; c < NC; c++) s += snap[c * ClsCols + col];
+            if (s / popK * periodsPerYear > ext * ClsTenfold) names.Add(name);
+        }
+        return names;
+    }
+
+    /// <summary>行って戻る量：Σ|年の純| − |Σ 年の純|（設計 §2-3・5 年の窓に使う）。</summary>
+    internal static double ClsWindowCancel(System.ReadOnlySpan<double> nets)
+    {
+        double sa = 0, sn = 0;
+        foreach (var x in nets) { sa += System.Math.Abs(x); sn += x; }
+        return sa - System.Math.Abs(sn);
     }
 
     static void ClsflowClose(MultiNationSim sim) { if (ClsSinks.TryGetValue(sim, out var s)) { s.W?.Dispose(); s.W = null; } }
