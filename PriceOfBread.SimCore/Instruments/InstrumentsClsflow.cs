@@ -61,12 +61,13 @@ public static partial class Instruments
     /// <summary>社会移動（Meritocracy.Step）の頭：この国の蓄えを区間の間だけ立てる。</summary>
     internal static void ClsBegin(World w)
     {
+        OpJump.MeritBegin(w);   // (lx 1216 opjump・砂場)
         _clsCur = Wants("clsflow_s") && !w.WarmupFrozen ? ClsAccs.GetValue(w, _ => new ClsAcc()) : null;
         _clsRoute = ClsRtNone; _clsStage = ClsStDirect;
     }
 
     /// <summary>社会移動の末：区間を閉じる。</summary>
-    internal static void ClsEnd() { _clsCur = null; }
+    internal static void ClsEnd() { _clsCur = null; OpJump.MeritEnd(); }
 
     /// <summary>道の札を置く（段は直の Move へ戻す）。</summary>
     internal static void ClsRoute(int route) { _clsRoute = route; _clsStage = ClsStDirect; }
@@ -77,6 +78,7 @@ public static partial class Instruments
     /// <summary>1 本の移りの前：出し手と受け手の Size を置く。</summary>
     internal static void ClsMoveBegin(Pop from, Pop to)
     {
+        OpJump.MoveBegin(from, to);   // (lx 1216 opjump・砂場)
         if (_clsCur is null) return;
         _clsF0 = from.Size; _clsT0 = to.Size; _clsChild0 = ClsChild(from);
     }
@@ -84,6 +86,7 @@ public static partial class Instruments
     /// <summary>1 本の移りの後：前後の Size の差を、出し手の階級の行（出）と受け手の階級の行（入り）へ道と段の札で足す。</summary>
     internal static void ClsMoveEnd(Pop from, Pop to)
     {
+        OpJump.MoveEnd(from, to);   // (lx 1216 opjump・砂場)
         var a = _clsCur;
         if (a is null) return;
         double outK = _clsF0 - from.Size, inK = to.Size - _clsT0;
@@ -163,6 +166,7 @@ public static partial class Instruments
     /// <summary>(1506) 州の中の農村と都市の移り（PopDecision.Run）の前：対の 2 つの POP と Size を置く。呼び手が Instruments.On を読む。</summary>
     internal static void ClsUrbBegin(Region region)
     {
+        OpJump.UrbBegin(region);   // (lx 1216 opjump・砂場)
         _clsUrbRural = _clsUrbUrban = null;
         if (!Wants("clsflow_s")) return;
         var (rural, urban) = PopDecision.MigrationPair(region);
@@ -173,6 +177,7 @@ public static partial class Instruments
     /// <summary>(1506) PopDecision.Run の後：前後の Size の差の符号で向きを決め、出し手の階級の行（出）と受け手の階級の行（入り）へ足す。</summary>
     internal static void ClsUrbEnd(World w)
     {
+        OpJump.UrbEnd(w);   // (lx 1216 opjump・砂場)
         Pop? rural = _clsUrbRural, urban = _clsUrbUrban;
         _clsUrbRural = _clsUrbUrban = null;
         if (rural is null || urban is null || !Wants("clsflow_s") || w.WarmupFrozen) return;

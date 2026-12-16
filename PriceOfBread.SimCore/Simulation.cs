@@ -1548,6 +1548,7 @@ public sealed class Simulation
         Politics.Step(World, World.Coef);                   // §9-E
         if (Instruments.On && !warm) Instruments.MerchEnter(World);   // Instruments〔履歴 Simulation.cs#181〕
         if (!OpJump.SkipWarmMoves(World)) Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕・(lx 1216 opjump・砂場) 旗の時は助走中に飛ばす
+        OpJump.QuarterMark(World);   // (lx 1216 opjump・砂場) 移りの記録の助走の四半期の番号
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef); foreach (var r in World.Regions) r.PriceLevel = World.PriceLevel;   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ・(1672) 締めの後の段（共有層の清算・次の四半期首の AI）が読む州の物価も新しい物価へ（次の日の写しを待たない）
