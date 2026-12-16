@@ -27,6 +27,105 @@ public static class SimFactory
     public static string WarmCacheFileName(string mvid, int playerIndex, int warmupQuarters, bool spectate, ulong seed = DefaultSeed)
         => $"warm_{mvid}_{playerIndex}_{warmupQuarters}{(spectate ? "_obs" : "")}{(seed != DefaultSeed ? "_s" + seed.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")}.pob";
 
+    /// <summary>キャッシュを読み書きしてよいか。書き換えは MVID に入らない（POB_COEF が空白でない・POB_AGE_BANDS が空でも 11 でもない）時は、読まず書かない（遊ぶ世界と選ぶ画面で共通）。</summary>
+    public static bool CacheAllowed(string? coefEnv, string? ageBandsEnv)
+        => string.IsNullOrWhiteSpace(coefEnv) && (string.IsNullOrEmpty(ageBandsEnv) || ageBandsEnv == "11");
+    public static bool CacheAllowedNow()
+        => CacheAllowed(Environment.GetEnvironmentVariable("POB_COEF"), Environment.GetEnvironmentVariable("POB_AGE_BANDS"));
+
+    /// <summary>SimCore の MVID（ビルドごとに変わる＝コードと埋め込みデータの変更でキャッシュが自動失効する）。</summary>
+    public static string SimCoreMvid() => typeof(MultiNationSim).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
+    /// <summary>頭の印（遊ぶ世界は POBWARM2）。互いのファイルを読み違えると印の照合で外れて組み直しへ倒れる。</summary>
+    public const string BriefMagic = "POBBRIEF1";
+
+    /// <summary>読み・書き・失敗した時に組み直す枠（遊ぶ世界のキャッシュと選ぶ画面の表が共用）。読めない・印が違う・読みが例外なら組み直し、
+    /// 書けなくても致命的にしない。書きは一時の名で書いてから名を替える（途中で切れたファイルを残さない）。<paramref name="allowed"/> が偽なら読まず書かない。</summary>
+    public static T LoadOrBuild<T>(string path, string magic, bool allowed, Func<T> build,
+        Func<System.IO.Stream, T> read, Action<System.IO.Stream, T> write, Action<string> log, string label)
+    {
+        if (allowed)
+        {
+            try
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    using var fs = System.IO.File.OpenRead(path);
+                    using var br = new System.IO.BinaryReader(fs, System.Text.Encoding.UTF8, leaveOpen: true);
+                    if (br.ReadString() == magic)
+                    {
+                        var cached = read(fs);
+                        log($"⏱ {label}から読み込み {sw.ElapsedMilliseconds}ms（{System.IO.Path.GetFileName(path)}）");
+                        return cached;
+                    }
+                }
+            }
+            catch (Exception ex) { log($"{label}読み込み失敗（従来どおり組む）: {ex.Message}"); }
+        }
+        var built = build();
+        if (allowed)
+        {
+            string tmp = path + ".tmp";
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+                using (var fs = System.IO.File.Create(tmp))
+                using (var bw = new System.IO.BinaryWriter(fs, System.Text.Encoding.UTF8, leaveOpen: true))
+                {
+                    bw.Write(magic);
+                    bw.Flush();
+                    write(fs, built);
+                }
+                System.IO.File.Move(tmp, path, overwrite: true);
+                log($"{label}を書いた（{System.IO.Path.GetFileName(path)}）");
+            }
+            catch (Exception ex)
+            {
+                log($"{label}書き込み失敗: {ex.Message}");
+                try { System.IO.File.Delete(tmp); } catch (Exception) { }
+            }
+        }
+        return built;
+    }
+
+    public static string BriefCacheFileName(string mvid, int warmupQuarters) => WarmCacheFileName(mvid, -1, warmupQuarters, false, DefaultSeed);
+
+    /// <summary>国を選ぶ画面の 3 つの表（名→強さの札・名→国力・名→兵の千人）。世界は保存しない（兵は助走の前の値＝世界から読み直すと恒等にならない）。
+    /// 鍵＝MVID・助走の長さ・種 1789UL（NationBrief.Opening の固定値）。2 回目からは <see cref="NationBrief.Opening"/> を呼ばない。
+    /// ⚠助走の線 B で StartWarmupQuarters と遊ぶ世界のキャッシュを消す時に、この保存も同じ線で消す（選ぶ画面の待ちは構築＋1 か月になる）。</summary>
+    public static (Dictionary<string, string> Ranks, Dictionary<string, double> Scores, Dictionary<string, double> Soldiers)
+        OpeningBrief(string dir, NationConfig[] all, Coefficients coef,
+            Func<(Dictionary<string, string> Ranks, Dictionary<string, double> Scores, Dictionary<string, double> Soldiers)>? build = null,
+            Action<string>? log = null, bool? allowed = null)
+    {
+        string path = System.IO.Path.Combine(dir, BriefCacheFileName(SimCoreMvid(), coef.StartWarmupQuarters));
+        return LoadOrBuild(path, BriefMagic, allowed ?? CacheAllowedNow(), build ?? (() => NationBrief.Opening(all, coef)),
+            fs => ReadBrief(fs, all.Length), WriteBrief, log ?? BootLog.Write, "国を選ぶ画面の表をキャッシュ");
+    }
+
+    private static void WriteBrief(System.IO.Stream fs,
+        (Dictionary<string, string> Ranks, Dictionary<string, double> Scores, Dictionary<string, double> Soldiers) t)
+    {
+        var names = t.Ranks.Keys.ToList();
+        names.Sort(StringComparer.Ordinal);
+        if (t.Scores.Count != names.Count || t.Soldiers.Count != names.Count) throw new InvalidOperationException("3 つの表の国の数が違う");
+        using var bw = new System.IO.BinaryWriter(fs, System.Text.Encoding.UTF8, leaveOpen: true);
+        bw.Write(names.Count);
+        foreach (var n in names) { bw.Write(n); bw.Write(t.Ranks[n]); bw.Write(t.Scores[n]); bw.Write(t.Soldiers[n]); }
+    }
+
+    private static (Dictionary<string, string>, Dictionary<string, double>, Dictionary<string, double>) ReadBrief(System.IO.Stream fs, int expectedCount)
+    {
+        using var br = new System.IO.BinaryReader(fs, System.Text.Encoding.UTF8, leaveOpen: true);
+        int n = br.ReadInt32();
+        if (n != expectedCount) throw new System.IO.InvalidDataException($"国の数が違う（{n}≠{expectedCount}）");
+        var ranks = new Dictionary<string, string>(); var scores = new Dictionary<string, double>(); var soldiers = new Dictionary<string, double>();
+        for (int i = 0; i < n; i++) { string name = br.ReadString(); ranks[name] = br.ReadString(); scores[name] = br.ReadDouble(); soldiers[name] = br.ReadDouble(); }
+        if (fs.Position != fs.Length) throw new System.IO.InvalidDataException("読み終わりがファイルの終わりでない");
+        return (ranks, scores, soldiers);
+    }
+
     /// <summary>この世界は観戦か（どの国にも IsPlayer が立っていない）。セーブにも旗を足さない＝IsPlayer と操作者はシムごと往復する。</summary>
     public static bool IsSpectating(MultiNationSim sim) => !sim.Diplomacy.Powers.Any(p => p.IsPlayer);
 
