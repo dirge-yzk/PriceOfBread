@@ -1,3 +1,8 @@
 plan_start 12-17 03:40
 lines 03:40〜04:53（em 04:28・fi 04:42・ep 04:46・ss 04:53）・zd は枝なし
 merge_start 12-17 04:58
+armz start 05:01 tree=02d55006d E: 段1・M start tree=9d1fbd639 D:・suite0 start tree=9d1fbd639 (SKIPINS=1)
+armz end 05:28 判定: 恒等（段 1）
+M end 05:31 (rc=0・推定 237.1 秒＝予言 226〜235 の外)・readM start 05:34・B5 start 05:34 D:（.cost が予言の外＋採る見込み）
+readers end 05:41・B5 end 05:41（推定 237.3 秒）
+suite0 end 05:44（4141 緑・42 分）
