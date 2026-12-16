@@ -182,13 +182,7 @@ public static class CapitalMarket
 
         double intPool = 0, intPaid = 0;
         for (int i = 0; i < n; i++) { intPool += w[i].ForeignIntPaidThisQuarter * e[i]; intPaid += w[i].ForeignIntPaidThisQuarter; }
-        for (int i = 0; i < n; i++)
-        {
-            double delta = (w[i].ForeignDebt - w[i].PrevForeignDebt).Value;
-            w[i].PrevForeignDebt = w[i].ForeignDebt;
-            if (System.Math.Abs(delta) < 1e-9) continue;
-            AdjustClaims(nations, i, delta);
-        }
+        AlignClaims(nations);   // (1970) 線 B：債権を世界の外債の束へ一括で合わせる（利払いの配りの前＝新しい債権の比で配る）
         if (intPool > 0)   // (1967) 塵も配る＝溜まりは配れると決まってから 0 へ戻す（名簿 367）
         {
             double claims = 0; for (int i = 0; i < n; i++) claims += (w[i].ForeignBondClaims * e[i]).Value;
@@ -267,23 +261,41 @@ public static class CapitalMarket
         return moved;
     }
 
-    internal static void AdjustClaims(IReadOnlyList<Simulation> nations, int i, double delta)
+    /// <summary>(1970) 線 B（名簿 338）：債権は〈世界の外債の束への持ち分〉。四半期の末に 1 度、全ての国の債権を同じ倍率で
+    /// 〔Σ(外債−未決の借入)×為替〕÷〔Σ債権×為替〕（金建て・自国を外さない）へそろえる。未決の借入は貸し手の口が払った額で付ける＝ここで引く（引かないと二重）。
+    /// 目標が 0 以下なら倍率 0（負の債権を作らない）。債権の和が 0 で目標が正の時だけ、各債務国の分をその国を除く投資家の貯蓄（金建て）の比で配る。
+    /// 書き手はこの 1 本（反乱国の否認・再併合・建国で動いた外債は次の合わせで写る）。</summary>
+    internal static void AlignClaims(IReadOnlyList<Simulation> nations)
     {
         int n = nations.Count;
-        double g = delta * nations[i].World.FxRate, basis = 0;
-        for (int j = 0; j < n; j++) if (j != i) basis += (nations[j].World.ForeignBondClaims * nations[j].World.FxRate).Value;
-        if (basis > 1e-9)
+        double target = 0, held = 0;
+        for (int i = 0; i < n; i++)
         {
-            for (int j = 0; j < n; j++)
-                if (j != i) { var wj = nations[j].World; wj.ForeignBondClaims = new MoneyStock(System.Math.Max(0, (wj.ForeignBondClaims * (1.0 + g / basis)).Value)); }
+            var wi = nations[i].World; double fx = wi.FxRate;
+            target += (wi.ForeignDebt.Value - wi.PendingForeignBorrow) * fx;
+            held += (wi.ForeignBondClaims * fx).Value;
+        }
+        if (held > 1e-9)
+        {
+            double f = target > 0 ? target / held : 0;
+            for (int i = 0; i < n; i++) { var wi = nations[i].World; wi.ForeignBondClaims = wi.ForeignBondClaims * f; }
             return;
         }
-        if (!(g > 0)) return;
-        double inv = 0;
-        for (int j = 0; j < n; j++) if (j != i) inv += InvestorSavings(nations[j].World) * nations[j].World.FxRate;
-        if (inv > 1e-9)
-            for (int j = 0; j < n; j++)
-                if (j != i) { var wj = nations[j].World; wj.ForeignBondClaims += new MoneyStock(g * (InvestorSavings(wj) * wj.FxRate / inv) / wj.FxRate); }
+        if (!(target > 1e-9)) return;
+        // 債権の和が 0（開幕など）：各債務国の外債（−未決）を、その国を除く国の投資家の貯蓄（金建て）の比で配る＝外債は外国が持つ（旧の配りと同じ比・
+        //   全ての債務国を同じ貯蓄の写しから一度に配る＝国の順に依らない）。配る先の貯蓄が 0 の債務国の分は配らない（次の四半期の合わせで倍率に乗る）。
+        var sav = new double[n]; double savAll = 0;
+        for (int i = 0; i < n; i++) { sav[i] = InvestorSavings(nations[i].World) * nations[i].World.FxRate; savAll += sav[i]; }
+        var add = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            var wi = nations[i].World;
+            double ti = (wi.ForeignDebt.Value - wi.PendingForeignBorrow) * wi.FxRate, others = savAll - sav[i];
+            if (!(ti > 0) || !(others > 1e-9)) continue;
+            for (int j = 0; j < n; j++) if (j != i) add[j] += ti * (sav[j] / others);
+        }
+        for (int j = 0; j < n; j++)
+            if (add[j] > 0) { var wj = nations[j].World; wj.ForeignBondClaims = new MoneyStock(add[j] / wj.FxRate); }
     }
 
     internal static double HostRentDividend(World w)

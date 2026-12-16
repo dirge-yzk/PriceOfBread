@@ -673,7 +673,6 @@ public sealed class World
     public double VictoryShock { get; internal set; }   // r[4]/r[8]の短期燃料（戦勝→主戦論＝日本型）〔履歴 World.cs#124〕
     public double FamineMemory { get; internal set; }   // r[3]/r[5]の燃料＝飢饉は過ぎても急進思想として残る（1789）〔履歴 World.cs#125〕
     public MoneyStock ForeignBondClaims { get; internal set; }        // レンティア帝国（シティ/パリ）の物質的基盤〔履歴 World.cs#126〕
-    public MoneyStock PrevForeignDebt { get; internal set; }           // 02断線走査：前四半期のForeignDebt（Δ＝新規/償還の検出用・CapitalMarketが更新）
     public double ForeignIntPaidThisQuarter { get; internal set; } // ⚠名前は利子だけ＝セーブの名前表の互換のため据え置き〔履歴 World.cs#127〕
     public bool HadCivilWar { get; internal set; }       // 内戦を経験したか（テレメトリ）
     // 純カウンタ＝力学は一切読まない。〔履歴 World.cs#128〕

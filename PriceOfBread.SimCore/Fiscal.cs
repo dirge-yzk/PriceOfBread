@@ -391,7 +391,6 @@ public static class Fiscal
         w.PendingForeignBorrow += foreignPortion;
         double added = domesticMoved + foreignPortion;
         w.GovDebt += new MoneyStock(added); var foreignPortionStock = new MoneyStock(foreignPortion); w.ForeignDebt += foreignPortionStock;
-        w.PrevForeignDebt += foreignPortionStock;
         { double debtBefore = w.GovDebt.Value - added; w.GovAvgCouponPerYear = (debtBefore * w.GovAvgCouponPerYear + added * w.GovBondRatePerYear) / System.Math.Max(1e-9, w.GovDebt.Value); }
         return domesticMoved > 0 ? borrowed : foreignPortion;
     }
@@ -500,7 +499,7 @@ public static class Fiscal
     {
         if (!(h.Value > 0)) return;
         if (p is null) issuer.GovDebt += h; else p.BondHoldings -= h;
-        issuer.ForeignDebt += h; issuer.PrevForeignDebt += h;
+        issuer.ForeignDebt += h;
         holderNation.ForeignBondClaims += h * issuer.FxRate / holderNation.FxRate;
     }
 

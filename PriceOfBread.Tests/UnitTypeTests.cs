@@ -158,7 +158,6 @@ public class UnitTypeTests
         (typeof(Pop), "Savings", typeof(MoneyStock)),
         // ★(252) 在庫のお金の残り。不変条件「Σ保有＝GovDebt−ForeignDebt」（BondLedger）の両辺が同じ型になる／BaseMoney＝TotalMoney＋国庫−与信 も型のまま
         (typeof(World), "ForeignDebt", typeof(MoneyStock)),
-        (typeof(World), "PrevForeignDebt", typeof(MoneyStock)),
         (typeof(Pop), "BondHoldings", typeof(MoneyStock)),
         (typeof(Pop), "Debt", typeof(MoneyStock)),
         (typeof(Bank), "Loans", typeof(MoneyStock)),
@@ -440,7 +439,7 @@ public class UnitTypeTests
         w1.SetTreasuryRaw(1234.5678); w1.GovDebt = new MoneyStock(2.0 / 3.0);   // ★(250) 在庫のお金（国庫・国債の残高・貯蓄）
         w1.Regions[0].Pops[0].SetSavings(w1.Regions[0].Pops[0].Savings.Value * (1.0 / 3.0));   // 盤面の道具で貯蓄を割り切れない値にする（(375) 旧 RebaseSavingsTo は削除した）
         // ★(252) 在庫のお金の残り（対外債・保有・個人債務・銀行の与信）＝割り切れない値で往復を確かめる
-        w1.ForeignDebt = new MoneyStock(1.0 / 7.0); w1.PrevForeignDebt = new MoneyStock(2.0 / 7.0);
+        w1.ForeignDebt = new MoneyStock(1.0 / 7.0);
         w1.Regions[0].Pops[0].BondHoldings = new MoneyStock(3.0 / 7.0); w1.Regions[0].Pops[0].Debt = new MoneyStock(4.0 / 7.0);
         w1.Bank!.Loans = new MoneyStock(5.0 / 7.0); w1.Bank.HouseholdLoans = new MoneyStock(6.0 / 7.0);
         // ★(256) 在庫のお金の残り（銀行の準備・保存則の台帳3本・対外の資本と債権）と割合・年GDP 比＝割り切れない値（11分の幾つ）で往復を確かめる
@@ -462,7 +461,6 @@ public class UnitTypeTests
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.Regions[0].Pops[0].Savings.Value), BitConverter.DoubleToInt64Bits(w2.Regions[0].Pops[0].Savings.Value));
         Assert.NotEqual(0.0, w1.Regions[0].Pops[0].Savings.Value);   // 対照：0を往復して緑になる空の番人にしない
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.ForeignDebt.Value), BitConverter.DoubleToInt64Bits(w2.ForeignDebt.Value));
-        Assert.Equal(BitConverter.DoubleToInt64Bits(w1.PrevForeignDebt.Value), BitConverter.DoubleToInt64Bits(w2.PrevForeignDebt.Value));
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.Regions[0].Pops[0].BondHoldings.Value), BitConverter.DoubleToInt64Bits(w2.Regions[0].Pops[0].BondHoldings.Value));
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.Regions[0].Pops[0].Debt.Value), BitConverter.DoubleToInt64Bits(w2.Regions[0].Pops[0].Debt.Value));
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.Bank.Loans.Value), BitConverter.DoubleToInt64Bits(w2.Bank!.Loans.Value));
@@ -907,7 +905,7 @@ public class UnitTypeTests
     [Fact]
     public void 在庫のお金をdoubleから作る所の数は宣言のとおり()
     {
-        const int Declared = 64;   // (1664) c198mx：65→64＝Simulation.cs の損失の負債化で個人債務へ足す行（休眠の分担率 PopDebtLossShare の枝）を消した 1 件（事前登録 [3] の予言どおり）。(1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
+        const int Declared = 63;   // (1970) c282cb：64→63＝CapitalMarket.cs の債権の差分の配り（旧の 1 本）の 2 件を消し、合わせの配り（債権の和が 0 の時だけ）の 1 件を足した（事前登録 §10 の予言どおり）。(1664) c198mx：65→64＝Simulation.cs の損失の負債化で個人債務へ足す行（休眠の分担率 PopDebtLossShare の枝）を消した 1 件（事前登録 [3] の予言どおり）。(1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
         //   増えた理由（(252) の+6＝どれも double の流れ・取引の額・換算の結果を在庫の型へ入れる継ぎ目で、月の流れの決算ではない）：
         //   Bank 1＝家計の貸しと返しの動いた額を個人債務へ（Bank.Lend）／Diplomacy 2＝払えなかった貢納と賠償を対外債へ記帳する額（Fiscal.BookForeignDebt の引数が在庫の型になり呼び手が包む）／
         //   Fiscal +2＝減債で減る対外債（Math.Max の結果）・起債で資本家が払った額の保有（(251) の GovDebt 側の1件は対外債の側と共有して増やしていない・BookForeignDebt の引数は型になり −1）／
