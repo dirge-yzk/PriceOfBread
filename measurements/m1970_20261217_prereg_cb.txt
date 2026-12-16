@@ -1,0 +1,122 @@
+(1970) c282cb 事前登録（実装の前の単独のコミット）
+線 B＝外債の消し込みを四半期の末に一括で、全ての保有国へ同じ倍率で（名簿 338・339・題の 1 回目）
+枝 c282cb（f1023ab43 から）・worktree D:/PoB_work/wt_c282cb・作業フォルダ D:/PoB_work/c282cb_work
+種類：挙動。旗・係数・状態変数は足さない。欄 1 つ（前の四半期の外債の写し PrevForeignDebt）を消す。旧の道は同じ線で消す（上書き 22 (b) ①）。
+門の型：〈単体〉（作者「全て推奨で」で推奨を採った）。結果を見た後で門と数を変えない。
+書いた担当：Claude Opus 5.5（前半＝事前登録・実装・突然変異・既定の形まで。フルスイートは後半の担当）
+
+== 1. 形（AI の推奨・確認待ち） ==
+(a) 合わせの位置：今の位置（CapitalMarket.Step の中・N11 の利払いの配りの前）のまま、合わせる先から未決の借入を引く形を採る。
+    〈合わせを貸し手の口の後へ動かす〉別の道は採らない。理由：利払いの配り（N11 の段）が同じ Step の中で新しい債権の比を読めるため。
+(b) 新しい関数 CapitalMarket.AlignClaims(nations)：
+    目標 T＝Σ_i (ForeignDebt_i − PendingForeignBorrow_i)×fx_i（金建て・自国を外さない）
+    持ち分 H＝Σ_i ForeignBondClaims_i×fx_i
+    H > 1e-9 なら 各国の債権 ×＝ f、f＝T>0 ? T/H : 0（全ての国に同じ倍率）
+    H <= 1e-9 かつ T > 1e-9 の時だけ、旧と同じ〈投資家の貯蓄（金建て）の比〉で T を配る（全ての国・自国を外さない）。
+    H <= 1e-9 かつ T <= 1e-9 なら何もしない。投資家の貯蓄の和も 0 なら何もしない（次の四半期にもう一度合わせる）。
+(c) 消す物：CapitalMarket.AdjustClaims（関数ごと）・Step の国ごとの差分の輪（:185-191）・0 の切り（:278）・減りの捨て（:281）・増えの捨て（:284-287 の else なし）。
+(d) 貸し手の口（MultiNationSim.cs :817-855）：貸し手の国の余力（金建て）を、口の頭で 1 度だけ各国の投資家の貯蓄から決める（借り手ごとに読み直さない＝名簿 339）。
+    借り手 bi の取り分は 余力_li ÷ Σ_{li≠bi} 余力。払いは今と同じ World.Transfer（払えない分は今と同じく back で戻す）。
+    試験から呼べるように、口を MultiNationSim の internal なメソッド SettleForeignBorrows() に出す（中身と移し方の呼びは同じファイルの中＝経路の鍵のファイル名は MultiNationSim.cs のまま）。
+    ＝owns の行の外に新しいメソッドの宣言を 1 つ置く（MultiNationSim.cs・この波で他の線は MultiNationSim.cs に触れない＝重なり 0）。報告に行を列挙する。
+(e) 反乱国の否認（:1004-1006）：その場の呼びを消し、次の四半期末の合わせに任せる。
+    理由：債権の読み手はエンジンでは利払いの配り（CapitalMarket.Step の中・合わせの後）だけ＋計器 InstrumentsRk の写し＝その間に債権を読む機構が無い。書き手を 1 本（合わせ）にそろえる。
+    比べる時点：番人（T4）は再併合の後、次の合わせの直後で比べる。
+(f) PrevForeignDebt を欄ごと消す：Fiscal.cs:394・:503、MultiNationSim.cs:852・:1026、World.cs:676、保存はリフレクション（欄が消えれば載らない）。セーブの互換は要らない。
+(g) 周辺の点検：利払いの配り（CapitalMarket.cs :192-211・N11・触れない）は合わせの後に走る＝新しい債権の比で配る。BookForeignDebt（Fiscal.cs:504）の直の付けは残す（持ち分を決める情報・和は合わせで揃う）。
+(h) A102：新しい崖を足さない。0 の切り（国ごとの下限）が消える。f は T→0 で 0 へ連続（T<=0 の側だけ 0＝負の債権を作らない・定義域の端）。H の 1e-9 の分かれ目は旧と同じ物で新しくない。
+
+== 2. 消す名と読み手・書き手（grep・f1023ab43・App・Display・Runner は 0 件） ==
+PrevForeignDebt：SimCore 7 行（CapitalMarket.cs:187-188・Fiscal.cs:394・:503・MultiNationSim.cs:852・:1006・:1026）＋World.cs:676 の宣言。
+  Tests：CapitalIntPoolReturnTests.cs:59・DissolveNationTests.cs:25・FiscalTests.cs:511(注)・:1090・:1105・:1301(注)・:1313・:1319・:1365・:1373・:1411・:1418・:1432・UnitTypeTests.cs:161・:443・:465。
+AdjustClaims：CapitalMarket.cs:190・:270（定義）・MultiNationSim.cs:1006・FiscalTests.cs:1278(注)・:1291・:1104(注)。
+scripts・measure.sh・batch.sh・XAML・POB_COEF：0 件（欄は係数でない）。
+名簿の番人 RetiredNameRosterTests に PrevForeignDebt・AdjustClaims の行を 1 つ足す（owns の外の 1 行・他の線は触れない見込み＝報告に名指す）。
+
+== 3. 置き換える旧の規則とそれを固定する試験（㉜・grep の結果） ==
+旧の規則①〈債務国自身の債権は動かない・自国を除いた比〉：FiscalTests.債権の増減は債務国自身の債権を含まず金建ての同じ比で動く（:1281-1299）→ 新しい規則の試験へ書き換え（自国を含めて同じ倍率・和が目標）。
+旧の規則②〈借入の月に繰上げ済みの印を上げる・翌四半期に数え直さない〉：FiscalTests.対外借入の債権は貸し手が払った額で換算され翌四半期に数え直さない（:1305-1330）→ 月の駆動の T1（四半期の末に Σ債権＝Σ外債・未決の借入は 0）へ書き換え。残す性質：貸し手の払いの換算・貸し手が払えた前提・翌四半期の合わせで二重に付かない。
+旧の規則③〈否認はその場で反乱国以外の債権の比で落ちる〉：FiscalTests の再併合の試験（:1104-1129 の債権の 3 行）→ T4（再併合の直後は債権が動かず、次の合わせの直後に和が合い、親と仏の債権が同じ倍率）へ書き換え。残す性質：反乱国自身の債権は換算して親へ・世界の対外資産と外資負債の和は不変。
+欄だけの行（性質を持たない）：FiscalTests:1313・:1319・:1365・:1373・:1411・:1418・:1432、DissolveNationTests:25、CapitalIntPoolReturnTests:59、UnitTypeTests:161・:443・:465 は欄の行を消すだけ（他の Assert は変えない）。
+
+== 4. 試験（盤面を試験の中で置く） ==
+新しいファイル PriceOfBread.Tests/ForeignClaimsAlignTests.cs（3 本）：
+ T1 単体：3 国（英仏普・QuietBondWorld と同じ係数）に外債・債権・未決の借入・為替を置き、為替を動かしてから AlignClaims→SettleForeignBorrows。
+    Σ債権×fx＝Σ外債×fx（相対 1e-9）・未決の借入は全て 0・貸し手の債権の増えは口の後に付く（合わせの直後は Σ＝Σ外債−Σ未決）。
+ T2 単体：全ての外債と未決が 0 で債権が正 → 合わせの後の債権は全て 0。全て 0 の盤面で NaN を出さない（対照）。
+ T3 単体：3 国の並びの 6 通りで同じ盤面（各国が借り手で貸し手）→ 合わせ＋貸し手の口の後の国ごとの債権が全ての並びで同じ（相対 1e-12）。対照：口が実際に払った（債権の増えが借入の 50% 超）。
+既存の書き換え（試験の数は変えない）：
+ T1m 月の駆動：FiscalTests の〈対外借入の債権は…〉を書き換え＝普が外資で借りた四半期の StepQuarter の直後に Σ債権×fx＝Σ外債×fx（2 国）・未決 0。
+ T4 再併合：FiscalTests の否認の試験を書き換え＝ReabsorbNations の直後は債権が動かない、AlignClaims の直後に Σ債権×fx＝Σ(外債−未決)×fx、仏と親の債権（反乱国の分を足した後）の比が保たれる。
+数：試験 4141 → 4144（足す 3・書き換え 3・欄の行だけ直す 6 ファイル内の箇所）。FullLength 6 は変わらない。
+
+== 5. 突然変異と門の赤の表（㉚・使い捨ての木 D:/PoB_work/c282cb_work/mut・出力 measurements/m1970_20261217_cb/） ==
+ m1 合わせる先から未決の借入を引かない        → T1 赤・T1m 赤（貸し手の口が同じ額をもう一度付ける）
+ m2 自国を外す（国 i の倍率を自国の外債と自国の債権を除いた比にする） → T1 赤（和が目標に合わない）
+ m3 貸し手の余力を借り手ごとに読み直す        → T3 赤（並びで債権が変わる）
+ m4 合わせを呼ばない（何もしない実装）        → T1 赤・T2 赤・T4 赤
+ m5 T<=0 の側を f＝T/H のままにする            → T2 は緑の見込み（T＝0 で f＝0）＝下限の分岐は T2 で見ない。T<0 の盤面を T2 に足して赤にする（足す Assert：未決が外債を上回る盤面で債権が負にならない）。
+門：単体＝T1〜T4（T1m を含む）の緑と m1〜m5 の赤。世界＝合流の M の作者の止める線（壊れだけ・保存則・savetest を含む）。
+
+== 6. 旗 0 で門が落ちることの確かめ（紙・旧の規則＝f1023ab43 の生） ==
+旗は無い＝旧の規則（f1023ab43）が〈何もしない実装〉にあたる。旧の規則は為替のずれを債権へ写さない＝T1 の不変条件は基線の生で全ての四半期で破れている：
+ 台本 scripts/instruments/c282cb/paper.py（呼び方 python -I -X utf8 paper.py <生> <種の起点> <種の数> [ラベル]・合流は M の生と種 1 で、S11 なら 11 で掛ける）
+ 基線 D:/PoB_work/keep_1969/base_ins の出力（種 1〜10）：
+base1969	seed1	q=668	open_claims=2650.7	open_debt=2650.7	cut0=0	move=39521/39918	gap_end=-700.5	gapq=667	esp_both=662
+base1969	seed2	q=668	open_claims=2456.2	open_debt=2456.2	cut0=0	move=40480/40489	gap_end=-4268.5	gapq=667	esp_both=667
+base1969	seed3	q=668	open_claims=2444.4	open_debt=2444.4	cut0=0	move=40004/40470	gap_end=-5284.6	gapq=667	esp_both=665
+base1969	seed4	q=668	open_claims=2727.3	open_debt=2727.3	cut0=0	move=40063/40078	gap_end=-3283.6	gapq=667	esp_both=667
+base1969	seed5	q=668	open_claims=2474.7	open_debt=2474.7	cut0=673	move=40421/40432	gap_end=-5472.4	gapq=667	esp_both=667	cut0_by=オーストリア:12,フランス:11,日本:11,イギリス:11
+base1969	seed6	q=668	open_claims=2375.8	open_debt=2375.8	cut0=0	move=40372/40400	gap_end=26.6	gapq=667	esp_both=667
+base1969	seed7	q=668	open_claims=2498.4	open_debt=2498.4	cut0=0	move=40212/40223	gap_end=448.4	gapq=667	esp_both=667
+base1969	seed8	q=668	open_claims=2469.2	open_debt=2469.2	cut0=0	move=40196/40535	gap_end=-1093.7	gapq=667	esp_both=667
+base1969	seed9	q=668	open_claims=2341.9	open_debt=2341.9	cut0=0	move=40349/40508	gap_end=-309.7	gapq=667	esp_both=666
+base1969	seed10	q=668	open_claims=2428.8	open_debt=2428.8	cut0=0	move=40100/40403	gap_end=-476.4	gapq=667	esp_both=667
+base1969	TOTAL	cut0=673	move=401718/403456	gapq=6670/6670
+ 読み：cut0＝前の四半期に債権が正で今の四半期に 0 になった国×四半期（種 5＝スペインの再併合の種で 673 件・他の 9 種 0 件）。
+ gapq＝|Σ債権×fx−Σ外債×fx| が Σ外債の 1e-6 を超える四半期（全て）。開幕の和は一致（open_claims＝open_debt）＝ずれは為替と 0 の切りと再併合で積もる。
+
+== 7. 予言（keep_1969 の nation_s から数えた基線と並べる・全て記録・門ではない） ==
+ P1 債権が毎四半期動く：move の割合 基線 99.57% → 新 99.9% 以上（倍率が 1 ちょうどの四半期だけ動かない）。
+ P2 他国の債権が 0 に切られる国×四半期：基線 種 5 で 673 件 → 新 全ての種で 0 件（T>0 なら f>0）。
+ P3 スペインの自分向けの分は残る（線 A まで）：esp_both（スペインの外債>0 かつ債権>0 の四半期）は全ての種で残る（基線 662〜667／667）。
+ P4 世界の和の差（gap_end・gapq）は記録だけ（符号が混ざり門に使えない）。新では nation_s の書く時点が合わせの前か後かで値が変わる＝方向の予言はしない。
+ P5 計算量：合わせは国の数に比例する 1 本の輪（旧の差分の輪と同じ桁）、貸し手の口は借り手×貸し手の貯蓄の読み直しが消えて減る。.cost の項ごとの差 0±0.1 秒の予言・割り当ての上限 1 秒。
+ (iv) 届く上界：P2 の上界は 673→0（種 5 だけ）。効きが無い実装（m4）は単体の門 T1・T2・T4 が赤＝世界の生だけで判定しない。基線と N1 の組で門を当てる形は無い（門は単体だけ）。
+
+== 8. 式の端と単位（iii） ==
+ 単位：外債・未決・債権は各国の通貨・fx は金建ての為替（各国の FxRate・正）。T と H は金建て。f は無次元。
+ T=0：f=0＝債権は全て 0（外債が全く無い世界で債権だけが残らない）。T<0（未決が外債を上回る＝その四半期の返済が借入を食った国の合計）：f=0（負の債権を作らない）。
+ H=0（<=1e-9）：倍率は使わず投資家の貯蓄の比で配る。投資家の貯蓄の和も 0 なら配らない（次の四半期）。分母 0 は全てこの分岐で避ける。
+ fx が 0 や NaN の国：旧の式も fx で割っていた＝新しい割り算は fallback の 1 か所（旧と同じ）。
+
+== 9. 止める線（この回の形をそのまま写す・結果を見る前） ==
+ 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍（建国の直後の型はヌル腕と並べる）・1e10 倍・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ）・推定の計算量 >248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+ NG・国力・史実度・gdp_zero10 は記録。
+
+== 10. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+ UnitTypeTests の SimCore の `new MoneyStock(` の件数：64 → 63（AdjustClaims の 2 件を消し、合わせの配りの分岐で 1 件＝差 −1）。Declared を 63 へ書き換える（予言と一致する時だけ）。
+ InvfinInstrumentTests.T6 の Instruments.Invfin の呼び 13：変わらない（触れない）。
+ InstrumentsTests の GiveGold の本体 +12 行に資本市場の経路の行が入らない：AlignClaims は移し方を呼ばない＝変わらない。
+ ReuseCacheGuardTests.T13（Step の器を開いてから StepCore）：変わらない。
+ 工業化度の読み手の許可表：触れない。route_anchors.tsv：鍵は文の写し＝この線の行（貸し手の口の Transfer）は表に無い＝変わらない。
+ WriterRatchetTests：ForeignBondClaims・ForeignDebt・PendingForeignBorrow の書き手の宣言は無い＝変わらない。
+ RetiredNameRosterTests：名簿に 1 行足す（SimCore・App・Display・Runner で 0 行＝許可の行は足さない）。
+
+== 11. 旗 1 の木の番人が旧の規則を固定していないか（㉜・grep） ==
+ ForeignBondClaims を Assert する Tests：FiscalTests（上の 3 本）・DissolveNationTests（溶かす時の和の保存＝合わせに触れない・残す）・CapitalIntPoolReturnTests（利払いの配り＝合わせの後も英だけが債権国＝残す）・InvfinInstrumentTests:57（盤面に置くだけ）・UnitTypeTests（往復）。上の 3 本以外に旧の規則を固定する物は無い見込み。一覧に無い赤は区分を調べて同じ線で直す。
+
+== 12. 合流の腕 Z に渡す宣言 ==
+ なし（旗の無い挙動の線＝腕 Z の木に入れない）。計器の列は足さない（数は nation_s の既存の列 foreignBondClaims・foreignDebt・fxRate から紙の台本で数える）。
+
+== 13. 計算量の割り当て ==
+ 1 秒以内（予言 0±0.1 秒）。基準 m1969 M 237.1 秒・上限 248.5 秒。
+
+== 14. 決まり (i)(ii) ==
+ (i) 予言した赤・見た赤のまま合流へ出さない。
+ (ii) 題の 1 回目＝前の形との違いは無い。
+
+== 15. 重なり（㉞） ==
+ c282ns：SelfPlay.cs・SteelMarketAiTests.cs・新しい試験 1。c282bs：InstrumentsBuyShadow.cs・c112tt/mutate.sh。c282cx：Territory.cs・InstrumentsClsflow.cs・OnDoubleReadScanTests.cs。zd：docs。zg：an_i1.py。
+ この線（CapitalMarket.cs・Fiscal.cs・MultiNationSim.cs・World.cs・FiscalTests.cs・DissolveNationTests.cs・CapitalIntPoolReturnTests.cs・UnitTypeTests.cs・RetiredNameRosterTests.cs・新しい試験 1）と重なるファイルは 0。
+ 名簿 341（逃避の受け手の 2 巡）・342（不信の閾値 0.02）・343（格付けの上下限）は同じファイルにあるが根が別＝触れない。340（線 A）は答え待ち・367 は (1969) で済み。
