@@ -40,6 +40,7 @@ def read(d, seeds):
     return got, dec, sig_n, sig_below, aib, goods, qn
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
     base, arm = sys.argv[1], sys.argv[2]
     s0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     n = int(sys.argv[4]) if len(sys.argv) > 4 else 10
