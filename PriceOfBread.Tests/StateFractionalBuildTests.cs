@@ -161,14 +161,14 @@ public class StateFractionalBuildTests
         Assert.True(Math.Abs(p.BuiltScale / n - 1.0) < 1e-9, "完成の後の国営の席（棟）" + p.BuiltScale / n);
     }
 
-    /// <summary>T4：目標 1・国営の席 1.3N の工場の払い下げは余りの 0.3N だけを売る。お金（国庫＋資本家の貯え）と席（国営の減り＝売った席・Scale は不変）が保存され、
-    /// 値段は丸ごとの値段×0.3÷1.3（N 丸ごとを売る μ7 で赤）。</summary>
+    /// <summary>T4：目標 1・国営の席 2.3N の工場の払い下げは持ち過ぎ 1.3N のうち 1 棟 N を売る。お金（国庫＋資本家の貯え）と席（国営の減り＝売った席・Scale は不変）が保存され、
+    /// 値段は丸ごとの値段×1÷2.3。残る 1.3N（1 棟に満たない持ち過ぎ）は次の月も売らない。(1957) c279fb ㉜ の改めで書き換えた（旧：1.3N の 0.3N を売る＝1 棟に満たない持ち過ぎの売り）。</summary>
     [Fact]
-    public void T4_端数の払い下げはお金と席を保存し_値段は売る席の比()
+    public void T4_持ち過ぎの払い下げは1棟でお金と席を保存し_値段は売る席の比()
     {
         var (w, r, _, p, _, n) = Pick();
         Assert.True(r.InvestorPopIndex >= 0, "前提：資本家がいる");
-        p.BuiltScale = 1.3 * n; p.Scale = 1.3 * n + 10.0; p.StateTarget = 1;
+        p.BuiltScale = 2.3 * n; p.Scale = 2.3 * n + 10.0; p.StateTarget = 1;
         p.LastRevenue = 200; p.LastCost = 100; p.SmoothedMargin = 0.2;
         r.NationalizedMask = 0;
         var inv = r.Pops[r.InvestorPopIndex];
@@ -177,13 +177,16 @@ public class StateFractionalBuildTests
         var (ok, price, why) = w.CanSellFactory(w.Regions.IndexOf(r), p.GoodId);
         Assert.True(ok, "前提：売れる " + why);
         double whole = Calendar.PerMonthToPerYear(100.0) * w.Coef.SoeSaleYears * World.StateProfitShare(p);   // 持分を丸ごと売る時の値段（試験の式）
-        Assert.True(Math.Abs(price / (whole * 0.3 / 1.3) - 1.0) < 1e-9, $"値段 {price} 期待 {whole * 0.3 / 1.3}");
+        Assert.True(Math.Abs(price / (whole * 1.0 / 2.3) - 1.0) < 1e-9, $"値段 {price} 期待 {whole * 1.0 / 2.3}");
         double money0 = w.Treasury.Value + inv.Savings.Value, scale0 = p.Scale;
         w.StepStateTargets();
-        Assert.True(Math.Abs(p.BuiltScale / n - 1.0) < 1e-9, "売った後の国営の席（棟）" + p.BuiltScale / n);
+        Assert.True(Math.Abs(p.BuiltScale / n - 1.3) < 1e-9, "売った後の国営の席（棟）" + p.BuiltScale / n);
         Assert.Equal(scale0, p.Scale);
         Assert.True(Math.Abs(w.Treasury.Value + inv.Savings.Value - money0) <= 1e-6 * money0, "払い下げでお金が湧くか消えた");
         Assert.True(Math.Abs(inv.Savings.Value - (1e9 - price)) <= 1e-6, "資本家の払い " + (1e9 - inv.Savings.Value));
+        double b1 = p.BuiltScale;
+        w.StepStateTargets();
+        Assert.Equal(b1, p.BuiltScale);   // 1 棟に満たない持ち過ぎ（0.3N）は売らない
     }
 
     /// <summary>T5：全ての財で満額の 1 回の席 u が正（UnitSeats の u≦0 の代わりの枝を消した前提）。</summary>
@@ -199,7 +202,8 @@ public class StateFractionalBuildTests
         }
     }
 
-    /// <summary>T6：発見の門が閉じた工場（目標 2・国営の持分 1.4 棟）は、目標を覆う棟（2）に合わせ直し、次の月も端数を売らない（合わせ直しを四捨五入に戻すと 0.4 棟を売って赤）。</summary>
+    /// <summary>T6：発見の門が閉じた工場（目標 2・国営の持分 1.4 棟）は、目標を切り捨ての棟（1）に合わせ直し＝待ちが残らない。次の月も端数を建ても売りもしない。
+    /// (1957) c279fb ㉜ の改めで書き換えた（旧：覆う棟 2＝不足 0.6 棟が待ちに残る）。</summary>
     [Fact]
     public void T6_門が閉じた合わせ直しで端数を売らない()
     {
@@ -209,7 +213,8 @@ public class StateFractionalBuildTests
         Assert.True(!(Discovery.Gate(r, p) > 0), "前提：門が閉じている");
         double built0 = p.BuiltScale;
         w.StepStateTargets();
-        Assert.Equal(2, p.StateTarget);
+        Assert.Equal(1, p.StateTarget);
+        Assert.True(w.StateUnitsOf(p, r) >= p.StateTarget, "門が閉じた後も待ち（目標＞棟）が残る");
         w.StepStateTargets();
         Assert.Equal(built0, p.BuiltScale);
         Assert.True(p.ConstructionLeft <= 0, "門が閉じたのに着工した");
