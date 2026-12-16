@@ -1,0 +1,1 @@
+(1959) c279dr 短い走り（selfplay-batch 1 - 0 1 160・種 1・計器つき）基線の盤面で新しい列：f2_s1.tsv 9781 行・dblSelfN 合計 0 最大 0・dblSelfExcess 合計 0 最大 0・既存 dblRealN 0・dblCountN 0（食い違い 0）

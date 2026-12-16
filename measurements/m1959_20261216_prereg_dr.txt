@@ -1,0 +1,34 @@
+(1959) c279dr 事前登録（実装の前に単独でコミット）  2026-12-16  基準 b94fc24f7（基線 m1947）
+種類：恒等（計器）。軌道は変えない。EconomyStep.cs・Instruments.cs・gate_ff2.py は触らない。
+
+[1] 恒等の線・予言 0
+ - 足すのは計器 f2_s の右端 2 列だけ（Instruments.On の時だけ動く）。エンジンの計算の順・値は変えない。
+ - 浮動小数の順序が変わる箇所：なし（エンジンの式に触れない）。紙の台本で旧と新の食い違い 0。
+
+[2] 足す物・残す物
+ 足す：InstrumentsF2.cs の見出し右端 dblSelfN・dblSelfExcess、F2Acc の欄 SelfN・SelfExc・SelfPanMax、F2Head の中で買い占めの倍の上の端の写し、F2Tail の中の自分の数え。
+ 残す：dblCountN・dblExcessQty・dblRelMax・dblRealN（gate_ff2.py :36〜41・:109 が読む）。二つの数えが食い違えば穴の印。
+ 読み手の grep（dblRealN・dblRelMax）：scripts/instruments/c275ff/gate_ff2.py・measurements/m1944・m1947 の表のみ。SimCore・Runner・App・Display・Tests の読み手 0。POB_COEF の名前 0・SaveGame の名前 0（セーブに載らない欄）。
+ f2_s は measurements/m1717_20261208/s11_tables.txt の名簿にある（S11 の表の名簿）＝右端に列を足すだけ。腕 Z は --added-cols で宣言。
+ 名簿（抽象値の一掃）：InstrumentsF2.cs に名簿の値は無い見込み（実装後に grep して書く）。
+ 他の線との重なり：fb は EconomyStep.cs・World.cs ほか（InstrumentsF2.cs は持たない）、gn は an_i1.py だけ。重なり 0。
+ 計器の自分の数え（式）
+   記した量 rec＝Σ（栄養が正の財 g）［Market.LastDemand − 家計の外の需要（投入・投資・軍需・反乱・トリクル・効率化）］
+   許し allow＝Σ人数×Σ主食（BaseNeed＞0）e×max(0, 1−自給率×自給の印)×panMax（panMax＝頭で計器が自分で Stock・TargetStock・PanicBuyWeight から読む買い占めの倍の主食の財の最大）
+   dblSelfN＝rec−allow＞allow×1e−9 の州×月の件数・dblSelfExcess＝Σmax(0, rec−allow)
+ 逸脱の名乗り：指示は〈エンジンの作業欄を新しく読まない〉だが、家計の外の需要 6 本と自給の印は作業欄にしか無い（盤面から導くと食の配りの再実装になる）。試験 T18 の手の式と同じ読み（反射）に限り、この 2 つだけを読む（記した量の元の totalDemand は Market.LastDemand＝盤面から）。
+
+[3] 足す試験と突然変異
+ 試験 1 本：FoodMixTests に T20（計器の数え＝試験の手の式 HandM・HandRec と一致・盤面は T18 と同じ）。
+ 突然変異（使い捨ての木）：EconomyStep の totalDemand の食の行だけを崩す（食で popDemand の項を 2 倍に）。
+   予言：dblSelfN・dblSelfExcess が鳴る・dblRealN は黙る（F2HhRec は別の足し算＝ff の v2 の穴の再現）。T20 は赤。
+ ソースを走査する番人（㉘）：書き換える件数 0 の予言（走査の束を回して緑を確かめる）。
+ 足す試験の数：1。
+
+[4] 恒等の宣言（合流が腕 Z にそのまま渡す）
+ --added-cols f2_s:dblSelfN,dblSelfExcess  --tests-delta +1
+ 合流の腕 Z で素の 5 種・計器つき 10 種が m1947 と名乗り行を除いて全行一致（f2_s の右端 2 列の追加だけが差）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+ 計算量：Instruments.On の時だけ・普段は 0 秒。
+ 門：突然変異が赤・基線の短い走りで新しい列が 0・合流の腕 Z・全試験は最後に 1 回（SKIPINS=1）。
