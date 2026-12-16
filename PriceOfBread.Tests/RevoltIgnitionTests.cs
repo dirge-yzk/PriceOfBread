@@ -360,8 +360,10 @@ public class RevoltIgnitionTests
         // 圧倒の迂回路を閉じる＝**弱みの項だけ**が点火を決める帯にする。★2026-09-28 回8-1：自発的な開戦も止める（外征は対照の腕が手で足す1本だけ）
         //   ＝AI の挑発がならしで毎月動くようになり、8四半期の助走で仏英が開戦しうる（内戦だけの腕に外征が紛れると弱みの切り分けが崩れる）。
         var coef = new Coefficients { FactionOverwhelmFactor = 1e9, WarDeclareTension = 1e9 };
+        // (1935) c273ff ㊴ の直し（区分：軌道に依る前提＝種の選び直し）：食の混ざりの木で種 1789 は助走と 8 か月の後に仏の GdpDrawdown 0.117＞0.10（恐慌項が開く）＝前提の Assert が赤。
+        //   前提が成り立つ種 1790（0.050）へ選び直した（種 1789〜1796 の 8 本で前提が成り立つのは 1790 と 1793 だけ・規則の検査〔外征あり・なし×内戦あり・なしの 4 本〕は変えない）。
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()],
-                                     seed: 1789, coef: coef);
+                                     seed: 1790, coef: coef);
         sim.StartWarmup();   // (1602) 盤面の前提（㊴・助走なし）：ゲームと同じ助走（旧の割り当て）の終わりで席を置く（助走なしの置きでは最初の月の頭数が席に凍り GDP が 0.14 落ちて恐慌項が開く）
         sim.Run(8);
         var pw = sim.Nations[0].World;

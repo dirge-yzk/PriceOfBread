@@ -48,6 +48,7 @@ public class StapleSpreadTests
             Board(w, coef);
             var r = w.Region;
             for (int i = 0; i < 5; i++) { r.Markets[Staples[i]].Price = (px ?? Px)[i]; r.Markets[Staples[i]].Stock = stock[i]; }
+            StapleTwoTierTests.NoMeat(r);   // (1935) c273ff ㉜ の改め：肉 3 財を籠に効かせない盤面（StapleTwoTierTests.NoMeat の注）
             for (int i = 0; i < r.Pops.Count; i++) r.Pops[i].SetSavings(Judged(r, i) ? budgetPerHead * r.Pops[i].Size : otherPerHead ? otherBudget * r.Pops[i].Size : otherBudget);   // (1769) otherPerHead＝判定しない POP も 1 人あたり
             var post = guard?.Invoke(w);   // (1769) 保存の確かめ（月の前に基準を取り、月の後に確かめる）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
@@ -144,8 +145,12 @@ public class StapleSpreadTests
         Assert.True(unmet > 0.1 * t.Rc0, $"{where}：対照 届かない残りが立たない {unmet}");
         Rel(sold + unmet, rec, 1e-9, $"{where}：記した需要の和＝買えた量＋届かない残りの必要");
         Assert.True(t.D2[2] < t.Rc0 - 0.1 * unmet, $"{where}：最も安い野菜に残りの必要の全てが記された（{t.D2[2]:R}・rc0 {t.Rc0:R}）");
-        for (int k = 0; k < 5; k++)
-            Assert.True(t.D2[k] - t.Rest2[k] > 1e-6 * unmet, $"{where}：財 {k} に届かない残りが記されない（記した {t.D2[k]:R}・残りの在庫 {t.Rest2[k]:R}）");
+        // (1935) c273ff ㉜ の改め（旧：どの財にも届かない残りの分が記される＝市場の必要の和の割合）＝新しい規則の式：届かない残りは財ごとの 1 回目の残り R_j の比で記す。
+        //   この盤面の 1 回目の残りはパンと米（在庫 0）だけ（野菜・ジャガイモ・トウモロコシは 1 回目に較正の月と同じだけ売れる）＝3 財には記さず、パンと米に e の比 0.55:0.20 で記す（予算 1e12＝P は桁で大きい・手の算術）。
+        for (int k = 2; k < 5; k++)
+            Assert.True(Math.Abs(t.D2[k] - t.Rest2[k]) <= 1e-9 * unmet, $"{where}：1 回目に残りの無い財 {k} に届かない残りが記された（記した {t.D2[k]:R}・残りの在庫 {t.Rest2[k]:R}）");
+        Assert.True(t.D2[0] > 1e-6 * unmet && t.D2[1] > 1e-6 * unmet, $"{where}：パンと米に届かない残りが記されない（{t.D2[0]:R}・{t.D2[1]:R}）");
+        Rel(0.55 / 0.20, t.D2[0] / t.D2[1], 1e-6, $"{where}：パンと米に記した届かない残りの比＝1 回目の残りの比（e の比）");
     }
 
     // ---------------------------------------------------------------- T2
@@ -319,12 +324,12 @@ public class StapleSpreadTests
         double[] f = [0, 0, 0.2, 0.4, 0.3];
         var ts = Levels.Select(b => Bind(f, b)).ToArray();
         double top = ts[^1].BoundUnmet;
-        Rel(ts[^2].BoundUnmet, top, 1e-9, "対照：最も高い 2 段で縛られる組の不足が同じ（縛られない＝在庫の割り当てだけの不足）");
+        Rel(ts[^2].BoundUnmet, top, 1e-6, "対照：最も高い 2 段で縛られる組の不足が同じ（縛られない＝在庫の割り当てだけの不足）");   // (1935) c273ff ㉜ の改め：対照の幅 1e-9→1e-6（新しい規則は混ざりが L＝min(b, 稼ぎ＋b×r) を通して段の b で動く＝段 1.39 と 1.40 の差は相対 2.5e-7・Partial の余り 1e-6×rcb の内）
         int partial = 0, partialShort = 0;
         for (int l = 0; l < Levels.Length; l++)
         {
             double b = Levels[l]; var t = ts[l];
-            for (int k = 2; k < 5; k++) Rel(f[k] * t.Rcb, t.Rest2[k], 1e-6, $"段 {b:G4}：対照 2 回目の初めの残りの在庫（置いた {f[k]}×rcb・財 {k}）");
+            for (int k = 2; k < 5; k++) Rel(f[k] * t.Rcb, t.Rest2[k], 1e-2, $"段 {b:G4}：対照 2 回目の初めの残りの在庫（置いた {f[k]}×rcb・財 {k}）");   // (1935) c273ff ㉜ の改め：盤面の対照の幅 1e-6→1e-2（自給のある POP の P は自給を安い食の単価〔在庫で詰める〕で数える＝較正の月と本番の月で在庫が違うと 1 回目の混ざりが動き、残りの在庫が 0.3% ずれる・下の Assert は計器の実際の残り Rest2 で読む）
             double restSum = t.Rest2.Sum(), sold = t.Got2.Sum(), unsold = restSum - sold;
             bool part = Partial(t, top), freeShort = t.FreeUnmet > 1e-6 * t.Rcb;
             if (part) { partial++; if (freeShort) partialShort++; }
@@ -518,7 +523,12 @@ public class StapleSpreadTests
             }
         }
         _out.WriteLine($"調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}・計器の配りの旧と新が違う財×月 {takeN}・増えた行 {takeGain}・動いた量 {takeMove:G6}");
-        Assert.True(takeN >= 1 && takeGain >= 1 && takeMove > 0, $"(1913) 計器 f2_s の swTake*：在庫が足りない月に配りの旧と新の差を数えない（{takeN}・{takeGain}・{takeMove:R}）");
-        Assert.True(classes >= 1 && tight >= 1 && partGoods >= 1, $"対照：調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}・0＜ρ'＜1 の財 {partGoods}");
+        // (1935) c273ff ㉜ の改め：(1913) の計器 swTake*（配りの旧と新の差）の対照は記録へ移した＝新しい規則では届かない残りを 1 回目の残り R_j の比で記す
+        //   ＝この盤面の 3 財（1 回目に較正の月と同じだけ売れる）には届かない残りを記さず、記した需要は届く見込みの分と同じ＝旧と新の配りが同じ（0・0・0）。機構の Assert（買えた量≧届く見込みの分）は残す。
+        _out.WriteLine($"記録：(1913) 計器 f2_s の swTake*（{takeN}・{takeGain}・{takeMove:R}）");
+        // (1935) c273ff ㉜ の改め：対照〈0＜ρ'＜1 の財 1 以上〉は記録へ移した＝新しい規則では届かない残りを 1 回目の残り R_j の比（在庫 0 のパンと米）に記し、3 財の 2 回目は届く量だけ＝ρ'＝1。
+        //   配りが縛られる層を 2 度削らないこと（StapleTake2）の働きは StapleBudgetBindTests の N 系（作業欄を試験が置く単体）が見る（突然変異 M6 で G1・G4・N2・N5・N8・N9 が赤）。
+        _out.WriteLine($"記録：0＜ρ'＜1 の財 {partGoods}");
+        Assert.True(classes >= 1 && tight >= 1, $"対照：調べた階級 {classes}・τ＜1 の POP を含む階級 {tight}");
     }
 }

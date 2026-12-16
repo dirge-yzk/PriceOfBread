@@ -339,7 +339,9 @@ public class LaborMarketFormTests
         Assert.True(pNone < floorS, "前提が崩れた：床の無い世界で値段が床に届いた");
         var rr = trades.World.Region; var cc = trades.World.Coef;
         double ceiling = rr.GoodOf(Catalog.LaborId)!.RefPrice * rr.PriceLevel * cc.WageClampMax;   // 帯の天井（床はこれを超えて上げない）
-        double want = System.Math.Min(floorS, ceiling);
+        // (1935) c273ff ㊴（時点の取り違え）：エンジンは日ごとの値段で床を置く＝比べる床は 10 日の後の値段で同じ関数から数え直す（事前登録 m1935 追記 6 (f)）。
+        double floorS10 = MinimumWageFloor.AbsFloor(trades.World.Region, Catalog.LaborId, double.MaxValue, MinimumWageLaw.Subsistence);
+        double want = System.Math.Min(floorS10, ceiling);
         Assert.True(pTrades >= want * (1 - 1e-9) && pTrades > pNone, $"生存の床が工場労働の値段に効いていない（値段 {pTrades:F6}・床なし {pNone:F6}・床 {floorS:F6}・天井 {ceiling:F4}）");
         // 農業労働にも効く（段は籠の中身であって業種の範囲ではない）・技師には効かない・段が上がれば値段は下がらない
         double farmNone = none.World.Region.Markets[Catalog.FarmLaborId].Price;

@@ -1685,7 +1685,7 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryRatioPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, Count = 46;
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, Count = 47;
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
@@ -1721,6 +1721,7 @@ public static class CostLedger
         "清算：A-1 の生産者の一覧と P̂ を評価した生産者（州×財の生産者を清算ごとに並べた数＋行の門と決まり直しで見た生産者・(1144)）",
         "清算：A-1 の写しを 0 へ戻した生産者（その清算で並べた生産者だけ・(1159)）",
         "輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）",
+        "食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）",
     ];
 
     /// <summary>
@@ -1765,6 +1766,7 @@ public static class CostLedger
         ClearingA1EvalUnitMicros,      // (1144) A-1 の生産者の一覧と P̂ の評価（紙の見積もり・合流の木の .cost で読む）
         ClearingA1EvalUnitMicros,      // (1159) A-1 の写しを 0 へ戻す（3 つの書き込み＝並べ替えと同じ桁の紙の値）
         0.0,                           // (1485) 輸送の買いの巡回＝単価は測っていない（件数だけ・推定に入れない）
+        FoodMixUnitMicros,             // (1935) 食の混ざり：POP×籠の財
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1801,6 +1803,10 @@ public static class CostLedger
     /// 前計算は POP ごとに主食 5 財の乗算と加算（約 20 演算）、締めは POP ごとに 2 回の比較。〔履歴 MultiNationSim.cs#207〕
     /// </summary>
     public const double StapleLedgerUnitMicros = 0.04;
+    /// <summary>
+    /// (1935) c273ff 食の混ざり：1 件＝POP×籠の財ごとに DetMath.Exp 1 回と積と和（割合と籠の 1 単位の値段）。籠の費用が手元の額を超える約 6% の POP はニュートン法 4 回で同じ輪を回し直す（紙の見積もり・合流の木の .cost で読む）。
+    /// </summary>
+    public const double FoodMixUnitMicros = 0.03;
     /// <summary>
     /// 件数の上限＝国×月×州×3 周（61 国で全長 約 8 千州×月 3 周でも 1 試合 0.1 秒未満）。〔履歴 MultiNationSim.cs#208〕
     /// </summary>

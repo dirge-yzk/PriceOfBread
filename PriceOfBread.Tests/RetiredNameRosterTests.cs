@@ -270,4 +270,16 @@ public class RetiredNameRosterTests
         Assert.Empty(typeof(PriceOfBread.SimCore.Discovery).GetMember("JointStockRow", all));
         Assert.NotEmpty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DiscoveryNeedHalfIdea", all));   // 対照：反射が欄を見つけられる
     }
+    /// <summary>(1935) c273ff：食の混ざりで消した λ の作業欄 F2Lam と市場の必要の和の重み F2Mn が EconomyStep の作業欄（Scratch）に戻っていない。
+    /// 突然変異＝Scratch に F2Lam を戻す → 赤。対照＝同じ型に F2Rj（新しい重み）が見つかる。</summary>
+    [Fact]
+    public void 食のλと市場の必要の和の作業欄が戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        var sc = typeof(PriceOfBread.SimCore.EconomyStep).GetNestedType("Scratch", all)!;
+        Assert.NotNull(sc);
+        Assert.Empty(sc.GetMember("F2Lam", all));
+        Assert.Empty(sc.GetMember("F2Mn", all));
+        Assert.NotEmpty(sc.GetMember("F2Rj", all));   // 対照：反射が欄を見つけられる
+    }
 }
