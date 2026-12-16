@@ -1,0 +1,44 @@
+(1946) 恒等（計器）c275fw：流れの速さの計器と門 事前登録（実装の前に単独でコミット）
+基線 m1943（origin/main c5bc8dde0）。種類＝恒等・予言 0（エンジンの値を変えない）。署名 Claude Sonnet 5.5。
+
+[1] 恒等の線・予言 0
+- 助走中（World.WarmupFrozen）に clsflow_s の蓄えへ書くようにする。蓄えは助走用の器 ClsWarm と本番の器 ClsAccs を分け、助走の分が本番の最初の四半期へ持ち越されない形にする。
+- 助走の行は、本番の最初の ClsflowTable の呼びの頭で、別の行（quarter=-1・phase=1）として書き出す。本番の行は phase=0。
+- 列を右端に 3 本足す：xferOutK・xferInK（TransferRegion で国を移った人数＝州の人口の和。出し手の国の階級の行に出・受け手の国の階級の行に入り）・phase（助走の印 0/1）。
+- 計器の呼びは TransferRegion の頭に 1 行（Instruments.On の時だけ・乱数なし・力学の値を書かない・[NonSerialized] の欄も足さない＝ConditionalWeakTable と ThreadStatic だけ）。
+- 新しい状態・係数・旗・SaveGame の分岐は足さない（計器の蓄えは ConditionalWeakTable でセーブに載らない）。
+- 流れの速さの節：ident.sh に成績表の本文へ足す行を宣言する口は無い（--known-extra は計器の表の列の揺れ・--grown-ok と --rows-grown-ok は計器の表だけ）。
+  よって節は SelfPlay.cs に置かない（SelfPlay.cs は 0 行）。計器の表から数える台本 scripts/instruments/c275fw/flows_gate.py（設計 §5-2 の小さい形）に置く。史実の幅は台本と試験の定数（Coefficients・POB_COEF には置かない）。
+- 試験の数の宣言：--tests-delta は新しい試験の本数（実装後に数えて合流へ渡す）。
+
+[2] 消す物と残す物（grep の結果）
+- 消す物：InstrumentsClsflow.cs の WarmupFrozen の条件 7 か所（:64・:133・:142・:155・:178・:198・:216）のうち、書く側の 6 か所（:64・:133・:142・:155・:178・:198）の条件を助走の器への振り分けに替える。:216（表を書く側）は残す（助走中は表を呼ばない）。
+- 残す物：ClsflowSnapshot（本番の器・試験の読み口）・ClsCols の添字の既存 37 列・既存 7 試験。ClsCols と ClsflowHeaderText を読む所は InstrumentsClsflow.cs と ClsflowInstrumentTests.cs（K = Instruments.ClsCols）だけ（SimCore・Runner・Tests を grep・App と Display は 0）。
+- clsflow_s を読む台本（grep）：c165cg/mut.py（突然変異の置換のみ）・c186vb/head_read.py（quarter が int で -1 は qy に無く自然に飛ぶ）・c190gd/root_read.py（年で数える＝助走の行を飛ばす直しが要る）・c198rm/paper_rm.py（全期間の和＝要）・c238fc/paper_fc.py（年で数える＝要）・c240cr/paper_cr.py（年で数える＝要）・ident.cfg（表の名のみ）・m1500/m1505/m1509 identz（表の名のみ）・m1943/read_m1943.sh（名簿の表の名のみ）。要の 4 本は phase==1 の行を飛ばす 1 行を足す（phase 列が無い古い生ではそのまま動く）。
+- measurements/m1849_s11_tables.txt に clsflow_s の行がある（S11 の読み手は表の名で読む）。S11 の計器の束に clsflow_s が入っていることを確かめる＝入っていれば S11 の生でも助走の行が出る（S11 は読むだけ）。
+- POB_COEF の名前・SaveGame の名前：新しい名前は 0。
+- 他の線との重なり：ff＝EconomyStep.cs・InstrumentsF2.cs・InstrumentsFd.cs・MultiNationSim.cs・ff の試験群。ws＝Simulation.cs・Catalog.cs。fw の持ち主＝InstrumentsClsflow.cs・Territory.cs（TransferRegion の頭に 1 行）・ClsflowInstrumentTests.cs・新しい試験・scripts/instruments/c275fw/・台本の直し 4 本。重なり 0（SelfPlay.cs も触れない）。
+- 名簿（抽象値の一掃_名簿.tsv）：InstrumentsClsflow.cs と Territory.cs に名簿の値は無い（grep 0 件）。SelfPlay.cs の 5・68 は触れない。
+- 工業化度・技術水準・条約港の読み手は足さない。
+
+[3] 足す試験と突然変異
+- 新しい ClsflowFlowSpeedTests.cs（Collection "Instruments"）：
+  F1 助走の分が本番の器へ持ち越されない（助走の器に非 0・本番の器は助走の直後に空）。突然変異 M1＝助走を本番の器へ書く（振り分けを外す）で赤。
+  F2 実走の表：phase=1 の行は quarter=-1・phase=0 の行は quarter>=0・本番の行の鍵が一意・見出しの右端が phase。突然変異 M2＝phase を常に 0 にする（助走の印を常に 0）で赤。
+  F3 TransferRegion の付け替えの列：出し手の国の xferOutK の和＝州の人口の和＝受け手の国の xferInK の和。突然変異 M3＝from と to を取り違える で赤。
+  F4（試験 1・注意）：助走の流れを年に直して人口で割り、史実の極端の 10 倍を越える流れの名を出す。判定の関数 ClsOverTenfold を値を置いた盤面で単体に赤（10 倍を 1 倍にする M4 で赤）。実走の件数は出すだけ（注意＝緑）。
+  F5（試験 2・注意）：5 年の窓の打ち消し ClsWindowCancel（和の絶対値の和 − 和の絶対値）を値を置いた盤面で単体に赤（線 4 ポイント）。実走の件数は出すだけ。
+- 旗 0 は無い（旗を足さない）＝突然変異で赤を確かめる。出力は measurements/m1946_20261216_mut_fw.txt。
+- ソースを走査する番人（㉘）の点検：`new MoneyStock(` の件数 62（基線のまま・書き換える件数の予言 0）・WriterRatchetTests の宣言の表は InstrumentsClsflow.cs・Territory.cs の行を持つ（Territory.cs は .Rebase( の 1 行のみ）＝足す行は計器の呼びの 1 行で、その鍵を数える番人があれば取り直す（予言＝0〜1 か所）。
+- 試験の書き換え：既存試験の Assert は書き換えない。ClsCols の増加は K の定数経由で追随（37→40）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+  --rows-grown-ok clsflow_s --grown-ok clsflow_s --tests-delta <新しい試験の本数>
+- 素の 5 種：m1943 と名乗り行を除いて全行一致（計器は Instruments.On の時だけ動く）。計器つき 10 種：clsflow_s の列の増（xferOutK・xferInK・phase）と助走の行（quarter=-1）の増だけ。ほかの表は 0 差。TransferRegion の呼びの行が入って Territory.cs の [CallerLineNumber] を使う口の鍵が動けば cfg の KNOWN（既知の揺れ）の範囲。
+- 計算量：推定は変えない（.cost の件数の行が一致）。
+- 浮動小数の順序が変わる箇所：なし（計器の足し算は別の欄へ足すだけ。助走の分を本番の器へ足さない）。紙の台本の食い違いの数＝0。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。恒等の判定は〈測った種で一致〉と名乗る。
+
+[6] 予言の数（設計 §2-3・m1916）：打ち消し 4 ポイントの線で開幕の窓 20/40・本番の窓 195/6,480。m1943 で台本 flows_gate.py が数え直す（参考・採否に使わない）。
+[7] 突然変異で赤になる門の表：M1→F1・M2→F2・M3→F3・M4→F4 の関数の試験。M5＝10 倍の比べを 1 倍にする（F4 と同じ）・M6＝打ち消しの abs の取り違え→F5。
