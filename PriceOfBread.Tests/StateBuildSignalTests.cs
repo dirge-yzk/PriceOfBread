@@ -70,38 +70,61 @@ public class StateBuildSignalTests
         SteerNonSeat(w, rg, p, HMonth(w) * (k - 1.0));   // (1971) c282ns 器の外の個体は儲けの帳を読まない＝1 棟の限界の率を同じ h×(k−1) へ写す（席の当量の写しは消した）
     }
 
-    /// <summary>(1971) c282ns 器の外の個体（席の道でない）の 1 棟の限界の率を <paramref name="rate"/> に置く写しの口（盤面の置きだけ・Assert の期待には使わない）。
+    /// <summary>(1971) c282ns 器の外の個体の盤面の置き（<see cref="SteerNonSeat"/> の前に、写す全ての個体へ先に掛ける＝後の置きが前の個体の W を動かさない）：
     /// 同じ POP の器の外の作り手（労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない）の重みが 0 以下なら 1 に置き（開幕の世界は重みが未だ 0）、
-    /// 限界の率 s＝人数×Δf×Productivity×採算×(値段−mc)÷U−h が rate になる Productivity を置く（U＝1 棟の値段）。値段が mc 以下・Δf が 0 なら置けない（そのまま）。</summary>
+    /// 席になる工場でない個体は休止を 0 に、Scale を今の下限 max(床, BuiltScale) へ下げる（1 棟の完成で下限が BuiltScale＋u へ上がり Scale が動く＝ΔS が正・何度掛けても同じ）。</summary>
+    internal static void PrepNonSeat(World w, Region rg, Producer p)
+    {
+        var c = w.Coef;
+        int lp = p.LaborPopIndex;
+        if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || lp < 0 || lp >= rg.Pops.Count) return;
+        foreach (var q in rg.Producers)
+            if (q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q)) && !(q.LaborWeight > 0)) q.LaborWeight = 1.0;
+        if (!FactoryEquipment.Eligible(p))
+        {
+            p.MothballFrac = default;
+            double fl = Math.Max(c.ScaleFloor, p.BuiltScale);
+            if (p.Scale > fl) p.Scale = fl;
+        }
+    }
+
+    /// <summary>(1971) c282ns 器の外の個体（席の道でない）の 1 棟の限界の率を <paramref name="rate"/> に置く写しの口（盤面の置きだけ・Assert の期待には使わない・先に <see cref="PrepNonSeat"/>）。
+    /// 限界の率 s＝人数×Δf×v÷U−h が rate になる 1 人あたりの付加価値 v を解き、頭数の控えを 0（1 人あたりの能力＝Productivity×発見の門）にして Productivity を置く（U＝1 棟の値段）。
+    /// Δf＝(a＋d)÷(W＋d)−a÷W・d＝重み×ΔS（席になる工場は u・それ以外は max(0, min(max(床, BuiltScale＋u), ScaleMax)−Scale)）。値段が mc 以下・Δf が 0 なら置けない（そのまま）。</summary>
     internal static void SteerNonSeat(World w, Region rg, Producer p, double rate)
     {
         var c = w.Coef;
         int lp = p.LaborPopIndex;
         if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || lp < 0 || lp >= rg.Pops.Count) return;
-        bool Weighs(Producer q) => q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
-        foreach (var q in rg.Producers) if (Weighs(q) && !(q.LaborWeight > 0)) q.LaborWeight = 1.0;
+        PrepNonSeat(w, rg, p);
         double W = 0.0;
-        foreach (var q in rg.Producers) if (Weighs(q)) W += q.LaborWeight * q.Scale;
-        double a = p.LaborWeight * p.Scale, d = p.LaborWeight * c.FactoryBuildScale;
+        foreach (var q in rg.Producers)
+            if (q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q))) W += q.LaborWeight * q.Scale;
+        double u = FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced);
+        double ds = FactoryEquipment.Eligible(p) ? u : Math.Max(0.0, Math.Min(Math.Max(c.ScaleFloor, p.BuiltScale + u), c.ScaleMax) - p.Scale);
+        double a = p.LaborWeight * p.Scale, d = p.LaborWeight * ds;
         double df = (a + d) / (W + d) - (W > 0 ? a / W : 0.0);
+        double U = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
+        double vNeed = (rate + HMonth(w)) * U / (rg.Pops[lp].Size * df);
         double price = rg.Markets[p.GoodId].Price;
         double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-        double pf = EconomyStep.ProfitFactor(p, price, mc, c);
-        double u = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
-        double prod = (rate + HMonth(w)) * u / (rg.Pops[lp].Size * df * (price - mc) * pf);
-        if (double.IsFinite(prod) && prod > 0) p.Productivity = prod;
+        double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc));
+        if (double.IsFinite(prod) && prod > 0) { p.Productivity = prod; p.HeadsLastMonth = 0; }
     }
 
     /// <summary>(1966) 州の財 g の席が正の作り手の儲けを π＝席×P×(h＋rate)＝州×財の信号の率 s＝rate に置く。</summary>
     internal static void ProfitRateGood(World w, Region rg, int g, double rate)
     {
         double P = SeatPrice(w, rg), h = HMonth(w);
+        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) PrepNonSeat(w, rg, p);   // (1971) 置きを先に全て（後の置きが前の個体の W を動かさない）
         foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) { Profit(p, p.Scale * P * (h + rate)); SteerNonSeat(w, rg, p, rate); }
     }
 
     /// <summary>(1966) 州の席が正の全ての作り手に <see cref="ProfitAsPrice"/> を掛ける（点数を読む直前に呼ぶ＝席を置き直した後の Scale で写す）。</summary>
     internal static void ProfitAsPriceAll(World w, Region rg)
     {
+        foreach (var p in rg.Producers)
+            if (p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length) PrepNonSeat(w, rg, p);   // (1971) 置きを先に全て（後の置きが前の個体の W を動かさない）
         foreach (var p in rg.Producers)
             if (p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length) ProfitAsPrice(w, rg, p);
     }

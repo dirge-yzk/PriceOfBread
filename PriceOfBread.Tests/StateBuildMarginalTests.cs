@@ -3,11 +3,14 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1971) c282ns 2 の 73〈器の外（RGO・採掘・置く前の州）の国営の建設の点数を 1 棟の限界の率へ〉の機構の番人（事前登録 measurements/m1971_20261217_prereg_ns.txt の N1〜N4）。
+/// <summary>(1971) c282ns 2 の 73〈器の外（RGO・採掘・置く前の州）の国営の建設の点数を 1 棟の限界の率へ〉の機構の番人（事前登録 measurements/m1971_20261217_prereg_ns.txt の N1〜N5）。
 /// 盤面は試験の中で置き、四半期の DecideQuarter（AI の +1 棟の選び＝TryBuildFacility）を通す。期待の率は試験が盤面の数から自分で数える：
 /// 1 棟の値段 U＝u×P（u＝材料の割合×建設費÷束の参照÷席の束の数・P＝束の数×束の費用×(1＋工賃の率)）・h＝国債の利回÷12・
-/// ΔQ＝人数×Δf×Productivity（値段は採算 1 の所に置く）・Δf＝取り分（重み×Scale÷重みの和）の 1 棟（ΔS＝FactoryBuildScale）の前後の差。
-/// 突然変異（使い捨ての木・measurements/m1971_20261217/mutation.txt）：m1 旧の当量の平均の率→N1・N2 赤／m2 Scale 0 の Δf を 0→N2 赤／m3 h×U を外す→N4 赤／m5 席の候補も限界の率→N3 赤。</summary>
+/// ΔV＝人数×Δf×v_B・Δf＝(a＋d)÷(W＋d)−a÷W（取り分＝重み×Scale÷W の 1 棟の前後の差）・
+/// v＝1 人あたりの能力（頭数の控えが正なら Capacity÷頭数・0 なら Productivity×発見の門）×採算×(値段−mc)・
+/// d＝重み×ΔS（RGO の ΔS＝max(0, min(max(床, BuiltScale＋u), ScaleMax)−Scale)＝完成は Scale の下限を上げるだけ）。
+/// 盤面の同じ POP には重み 1・Scale 2 の器の外の相手 C と、W に入らない相手 X（労働の財か席の道・重み 1・Scale 2）を置く（W＝B と C）。
+/// 突然変異（使い捨ての木・measurements/m1971_20261217/mutation2.txt）は事前登録の追記の表のとおり。</summary>
 public class StateBuildMarginalTests
 {
     private static double SeatPrice(World w, Region rg)
@@ -20,6 +23,9 @@ public class StateBuildMarginalTests
         var c = w.Coef;
         return c.FactoryMaterialFrac.Value * Catalog.FactorySpec(g).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
     }
+
+    private static double Mc(World w, Region rg, Producer p)
+        => EconomyStep.MineralSelfCost(p, rg, w.Coef, w) + EconomyStep.InputCostPerUnit(p, rg, rg, w.Coef);
 
     /// <summary>盤面の世界：英国・全ての州は置き済み・全ての値段は参照の 0.5 倍（0.05 の門の下）・待ち無し・国庫は十分。</summary>
     private static World NewWorld()
@@ -40,9 +46,11 @@ public class StateBuildMarginalTests
         return w;
     }
 
-    /// <summary>器の外の盤面：RGO の個体 B（棟は B に載る）と、同じ POP の器の外の相手 C（別の財）。同じ POP の他の作り手の重みは 0＝重みの和 W＝B と C の 2 つだけ。
-    /// B・C の重みは 1・C の Scale は 1000・B の Scale は <paramref name="scaleB"/>。B の儲けは 0（旧の平均の率は −h）。B の産出＝能力（埋まり 1）。</summary>
-    private static (World w, Region rg, Producer B) Board(double scaleB)
+    private sealed record Bd(World W, Region Rg, Producer B, Producer C);
+
+    /// <summary>器の外の盤面：RGO の個体 B（棟は B に載る・<paramref name="needMc"/> なら mc が正）・同じ POP の器の外の相手 C（別の財）・W に入らない相手 X。同じ POP の他の作り手の重みは 0。
+    /// B の Scale は <paramref name="scaleB"/>・BuiltScale は <paramref name="builtB"/>・休止 0・儲けの帳は 0。C は重み 1・Scale 2。</summary>
+    private static Bd Board(double scaleB, double builtB, bool needMc = false)
     {
         var w = NewWorld();
         var c = w.Coef;
@@ -55,34 +63,53 @@ public class StateBuildMarginalTests
                 if (!b.IsRgo || b.Bankrupt || b.RecipeName == Simulation.HouseholdRecipeName || FactoryEquipment.SeatUnits(b, c, r.SlotsPlaced)) continue;
                 if (b.GoodId < 0 || b.GoodId >= Catalog.RefPrices.Length || Catalog.Goods[b.GoodId].Tier == GoodTier.Service || Catalog.IsLaborGood(b.GoodId)) continue;
                 if (lp < 0 || lp >= r.Pops.Count || !(r.Pops[lp].Size > 1.0) || !(Discovery.Gate(r, b) > 0) || !rs.Of(b)) continue;
-                if (!ReferenceEquals(World.FindFactory(r, b.GoodId), b)) continue;
-                var cp = r.Producers.FirstOrDefault(q => !ReferenceEquals(q, b) && q.LaborPopIndex == lp && q.GoodId != b.GoodId && !q.Bankrupt
+                if (!ReferenceEquals(World.FindFactory(r, b.GoodId), b) || (needMc && !(Mc(w, r, b) > 0))) continue;
+                var cp = r.Producers.FirstOrDefault(q => !ReferenceEquals(q, b) && q.LaborPopIndex == lp && q.GoodId != b.GoodId && !q.Bankrupt && q.GoodId >= 0 && q.GoodId < r.Markets.Length
                                                          && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, r.SlotsPlaced));
-                if (cp is null) continue;
+                var xp = r.Producers.FirstOrDefault(q => q.LaborPopIndex == lp && (Catalog.IsLaborGood(q.GoodId) || FactoryEquipment.SeatUnits(q, c, r.SlotsPlaced)));
+                if (cp is null || xp is null) continue;
                 foreach (var q in r.Producers) if (q.LaborPopIndex == lp) q.LaborWeight = 0.0;
-                b.LaborWeight = 1.0; cp.LaborWeight = 1.0; cp.Scale = 1000.0;
-                b.Scale = scaleB; b.Capacity = 1.0; b.Output = 1.0; b.Productivity = 1.0; b.SmoothedMargin = 0.5;
+                b.LaborWeight = 1.0; cp.LaborWeight = 1.0; xp.LaborWeight = 1.0; xp.Scale = 2.0;
+                cp.Scale = 2.0;
+                b.Scale = scaleB; b.BuiltScale = builtB; b.MothballFrac = default; b.StateTarget = World.StateUnits(b, c, r.SlotsPlaced); b.Output = 1.0; b.SmoothedMargin = 0.5;
                 b.LastCost = 10.0; b.LastRevenue = 10.0;
-                return (w, r, b);
+                return new Bd(w, r, b, cp);
             }
         }
-        Assert.Fail("同じ POP に器の外の相手を持つ RGO が無い");
-        return default;
+        Assert.Fail("同じ POP に器の外の相手と W の外の相手を持つ RGO が無い");
+        return default!;
     }
 
-    /// <summary>B の値段を、限界の率が <paramref name="rate"/>（h の倍）になる所に置く。値段は参照の 1.2 倍以上・mc×(1＋2×傾き) 以上（採算 1）にし、足りない分は Productivity で合わせる。戻り値＝期待の率。</summary>
-    private static double PlaceRate(World w, Region rg, Producer b, double df, double rate)
+    /// <summary>B の値段を参照の 1.2 倍以上・mc×(1＋2×傾き) 以上（採算 1）に置き、限界の率が <paramref name="rate"/>（h の倍）になる 1 人あたりの付加価値を B に置く。
+    /// <paramref name="pfHalf"/> なら自国の値段を mc×(1＋0.5×傾き)（採算 0.5）に置き、世界の値段（参照の 1.2 倍＋運びの幅）で 0.05 の門を開ける。
+    /// <paramref name="heads"/> が正なら頭数の控えと Capacity（1 人あたりの能力＝Capacity÷頭数）で、0 なら Productivity×発見の門で置く。戻り値＝期待の率。</summary>
+    private static double PlaceRate(Bd bd, double ds, double rate, double heads, bool pfHalf = false)
     {
+        var (w, rg, b) = (bd.W, bd.Rg, bd.B);
         var c = w.Coef;
         double h = HMonth(w), U = UnitPrice(w, rg, b.GoodId);
         double rp = Catalog.RefPrices[b.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
-        double mc = EconomyStep.MineralSelfCost(b, rg, c, w) + EconomyStep.InputCostPerUnit(b, rg, rg, c);
-        double price = Math.Max(1.2 * rp, 2.0 * mc * (1.0 + c.SupplySlope) + 1e-9);
+        double mc = Mc(w, rg, b);
+        double price = pfHalf ? mc * (1.0 + 0.5 * c.SupplySlope) : Math.Max(1.2 * rp, 2.0 * mc * (1.0 + c.SupplySlope) + 1e-9);
         rg.Markets[b.GoodId].Price = price;
-        Assert.Equal(1.0, EconomyStep.ProfitFactor(b, price, mc, c));
+        if (pfHalf)
+        {
+            var wgp = new double[Catalog.RefPrices.Length];
+            wgp[b.GoodId] = rp * (1.2 + c.TransportMargin);
+            w.WorldGoodsPrices = wgp;
+        }
+        double pf = EconomyStep.ProfitFactor(b, price, mc, c);
+        Assert.True(Math.Abs(pf - (pfHalf ? 0.5 : 1.0)) < 1e-9, "前提：B の採算 " + pf);
         double n = rg.Pops[b.LaborPopIndex].Size;
-        b.Productivity = (rate + 1.0) * h * U / (n * df * (price - mc));
-        Assert.True(double.IsFinite(b.Productivity) && b.Productivity > 0, "前提：Productivity " + b.Productivity);
+        double a = b.Scale, d = ds, W = a + 2.0;
+        double df = (a + d) / (W + d) - a / W;
+        double dV = (rate + 1.0) * h * U;
+        double vB = dV / (n * df);
+        double perHead = vB / (pf * (price - mc));
+        b.Productivity = 1.0;
+        if (heads > 0) { b.HeadsLastMonth = heads; b.Capacity = perHead * heads; }
+        else { b.HeadsLastMonth = 0.0; b.Capacity = 0.0; b.Productivity = perHead / Discovery.Gate(rg, b); }
+        Assert.True(double.IsFinite(perHead) && perHead > 0, "前提：1 人あたりの能力 " + perHead);
         return rate * h;
     }
 
@@ -93,46 +120,59 @@ public class StateBuildMarginalTests
         return b.StateTarget - b0;
     }
 
-    /// <summary>N1：大きい Scale（1000）の RGO B は儲け 0（旧の平均の率 −h）でも、1 棟で増える産出×(値段−mc) が 1 棟の値段の 3h なら限界の率 2h＝+1 棟。</summary>
+    /// <summary>N1：Scale 1.2・BuiltScale 1.0 の RGO B（儲けの帳は 0＝旧の平均の率は −h）。1 棟で Scale の下限が 1.5 へ上がる＝ΔS＝0.3（u でない）。
+    /// B の付加価値の増えが 1 棟の値段の 3h なら限界の率 2h＝+1 棟。</summary>
     [Fact]
-    public void N1_大きいRGOは平均でなく1棟の限界の儲けで選ぶ()
+    public void N1_RGOは平均でなく1棟の限界の儲けで選ぶ()
     {
-        var (w, rg, b) = Board(1000.0);
-        double ds = w.Coef.FactoryBuildScale;
-        double df = (1000.0 + ds) / (2000.0 + ds) - 0.5;
-        double want = PlaceRate(w, rg, b, df, 2.0);
-        var v = UtilityAgent.FacilityBuildScore(w, rg, b);
+        var bd = Board(1.2, 1.0);
+        double ds = Math.Min(Math.Max(bd.W.Coef.ScaleFloor, 1.0 + bd.W.Coef.FactoryBuildScale), bd.W.Coef.ScaleMax) - 1.2;
+        Assert.True(ds > 0 && ds < bd.W.Coef.FactoryBuildScale, "前提：効く ΔS は u より小さい " + ds);
+        double want = PlaceRate(bd, ds, 2.0, 50.0);
+        var v = UtilityAgent.FacilityBuildScore(bd.W, bd.Rg, bd.B);
         Assert.True(v.Excess > 0.05, "前提：値段の比は門を通る " + v.Excess);
         Assert.Equal(want, v.Signal, 9);
-        Assert.Equal(1, Decide(w, b));
+        Assert.Equal(1, Decide(bd.W, bd.B));
     }
 
-    /// <summary>N2：Scale 0 の器の外の個体 B（同じ POP の相手の重み 1000）。Δf＝ΔS÷(1000＋ΔS) で 1 棟の産出が定まり、限界の率 2h＝+1 棟（旧の規則では s＝−h で建たない錠）。</summary>
+    /// <summary>N2：Scale 0・BuiltScale 0 の器の外の個体 B（頭数の控え 0＝1 人あたりの能力は Productivity×発見の門・自国の値段は採算 0.5・門は世界の値段）。1 棟で Scale の下限が u へ上がり、限界の率 2h＝+1 棟（旧の規則では s＝−h で建たない錠）。</summary>
     [Fact]
     public void N2_Scale0の器の外の個体も1棟の産出で選ぶ()
     {
-        var (w, rg, b) = Board(0.0);
-        double ds = w.Coef.FactoryBuildScale;
-        double df = ds / (1000.0 + ds);
-        double want = PlaceRate(w, rg, b, df, 2.0);
-        var v = UtilityAgent.FacilityBuildScore(w, rg, b);
+        var bd = Board(0.0, 0.0, needMc: true);
+        double ds = Math.Min(Math.Max(bd.W.Coef.ScaleFloor, bd.W.Coef.FactoryBuildScale), bd.W.Coef.ScaleMax);
+        double want = PlaceRate(bd, ds, 2.0, 0.0, pfHalf: true);
+        var v = UtilityAgent.FacilityBuildScore(bd.W, bd.Rg, bd.B);
         Assert.True(v.Excess > 0.05, "前提：値段の比は門を通る " + v.Excess);
         Assert.Equal(want, v.Signal, 9);
-        Assert.Equal(1, Decide(w, b));
+        Assert.Equal(1, Decide(bd.W, bd.B));
     }
 
-    /// <summary>N4：ハードル。1 棟で増える産出×(値段−mc) が 1 棟の値段の 0.5h（限界の率 −0.5h）なら建たない。</summary>
+    /// <summary>N4：ハードル。N1 の盤面で付加価値の増えが 1 棟の値段の 0.5h（限界の率 −0.5h）なら建たない。</summary>
     [Fact]
     public void N4_限界の儲けがハードルの下なら建たない()
     {
-        var (w, rg, b) = Board(1000.0);
-        double ds = w.Coef.FactoryBuildScale;
-        double df = (1000.0 + ds) / (2000.0 + ds) - 0.5;
-        double want = PlaceRate(w, rg, b, df, -0.5);
-        var v = UtilityAgent.FacilityBuildScore(w, rg, b);
+        var bd = Board(1.2, 1.0);
+        double ds = Math.Min(Math.Max(bd.W.Coef.ScaleFloor, 1.0 + bd.W.Coef.FactoryBuildScale), bd.W.Coef.ScaleMax) - 1.2;
+        double want = PlaceRate(bd, ds, -0.5, 50.0);
+        var v = UtilityAgent.FacilityBuildScore(bd.W, bd.Rg, bd.B);
         Assert.True(v.Excess > 0.05, "前提：値段の比は門を通る " + v.Excess);
         Assert.Equal(want, v.Signal, 9);
-        Assert.Equal(0, Decide(w, b));
+        Assert.Equal(0, Decide(bd.W, bd.B));
+    }
+
+    /// <summary>N5（腕の前の反証役の高）：Scale 2.0 が BuiltScale 1.0＋u を越える RGO B は、1 棟の完成が Scale を動かさない（ΔS＝0）＝付加価値がどれだけ高くても率は −h で建たない。</summary>
+    [Fact]
+    public void N5_棟がScaleを動かさないRGOは建たない()
+    {
+        var bd = Board(2.0, 1.0);
+        Assert.True(1.0 + bd.W.Coef.FactoryBuildScale < 2.0, "前提：BuiltScale＋u が今の Scale の下");
+        double dsIfU = bd.W.Coef.FactoryBuildScale;
+        PlaceRate(bd, dsIfU, 50.0, 50.0);   // ΔS を u と読めば 50h の率になる付加価値
+        var v = UtilityAgent.FacilityBuildScore(bd.W, bd.Rg, bd.B);
+        Assert.True(v.Excess > 0.05, "前提：値段の比は門を通る " + v.Excess);
+        Assert.Equal(-HMonth(bd.W), v.Signal, 12);
+        Assert.Equal(0, Decide(bd.W, bd.B));
     }
 
     /// <summary>N3：席の道（置き済みの州の席の工場 A・同じ財の他の作り手は Scale 0）の率は今の式 (π−h×S×P)÷(S×P) とビット一致し、限界の率の式を通らない。</summary>
