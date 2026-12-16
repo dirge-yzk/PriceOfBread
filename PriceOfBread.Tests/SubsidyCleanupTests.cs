@@ -87,7 +87,7 @@ public class SubsidyCleanupTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario((ulong)seed), new NullAgent());
         sim.Run(1);
-        var c = sim.World.Coef; c.FactorySlots = 0; c.ScaleEconomyGain = 0;
+        var c = sim.World.Coef; c.ScaleEconomyGain = 0;
         var r = sim.World.Region;
         int p = -1;
         for (int i = 0; i < r.Producers.Count; i++) if (LaborFactory(r.Producers[i])) { p = i; break; }

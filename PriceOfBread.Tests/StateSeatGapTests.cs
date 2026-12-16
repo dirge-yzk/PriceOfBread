@@ -9,10 +9,9 @@ namespace PriceOfBread.Tests;
 public class StateSeatGapTests
 {
     /// <summary>着工できる州の国営の工場を 1 つ選び、国庫を満たす（盤面の置き方は StateSlotWearTests.G4 と同じ）。</summary>
-    private static (World w, Region r, int ri, Producer p, double u) Pick(double slotWear = 1.0)
+    private static (World w, Region r, int ri, Producer p, double u) Pick()
     {
-        var sim = FactorySlotLinkTests.Make(1); var w = sim.World;
-        w.Coef.SlotWear = slotWear;
+        var sim = FactorySlotLinkTests.Make(); var w = sim.World;
         sim.Run(1);
         int tried = 0;
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
@@ -104,18 +103,6 @@ public class StateSeatGapTests
         w.StepStateTargets();
         Assert.Equal(0.0, p.BuiltScale);
         Assert.Equal(0, p.StateTarget);
-    }
-
-    /// <summary>G5：旗 SlotWear 0 の対照。G1 と同じ 0.49955 棟・目標 1 の盤面で、旧の切り上げの棟は 1＝目標＝着工しない（G1 の新しい規則は旗 0 で赤）。</summary>
-    [Fact]
-    public void G5_旗SlotWear0では切り上げのまま半棟を割っても建て直さない()
-    {
-        var (w, r, _, p, u) = Pick(0.0);
-        Assert.Equal(0.0, w.Coef.SlotWear);
-        p.BuiltScale = 0.49955 * u; p.Scale = 0.49955 * u + 1.0; p.StateTarget = 1;
-        Assert.Equal(1, w.StateUnitsOf(p, r));
-        w.StepStateTargets();
-        Assert.True(p.ConstructionLeft <= 0, "旗 0 で旧の規則が動いていない");
     }
 
     /// <summary>G6：建て直しの後の持分（1.3 棟）で AI と同じ〈棟＋1〉を押すと、棟は 1（四捨五入）＝目標 2 で 1 回だけ建て、2.3 棟で止まる（目標 2・棟 2）。

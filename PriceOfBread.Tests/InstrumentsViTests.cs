@@ -52,11 +52,10 @@ public class InstrumentsViTests
     private static void Price(Region rg, int g, double k) => rg.Markets[g].Price = k * Catalog.RefPrices[g] * Math.Max(rg.PriceLevel, 1e-9);
 
     /// <summary>BuildSeesVacancyTests.V5 と同じ盤面（同じ財に 2 つの製法・棟が載る個体は埋まり 0.05・競う財は埋まり 1）で AI に 1 回決めさせ、aib_s の比べを読む。</summary>
-    private static (int Regions, int Diff, int Old, int New) Run(int flag)
+    private static (int Regions, int Diff, int Old, int New) Run()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
-        w.Coef.BuildSeesVacancy = flag;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;
@@ -97,27 +96,17 @@ public class InstrumentsViTests
     }
 
     [Fact]
-    public void VI2_旗1では埋まりの低い工場と高い工場で旧の選びと新の選びが違う()
+    public void VI2_埋まりの低い工場と高い工場で旧の選びと新の選びが違う()
     {
-        var r = Run(1);
+        var r = Run();
         Assert.True(r.Regions >= 1, "選びの出た州が無い");
         Assert.True(r.Diff >= 1, $"旧の選びと新の選びが違う州が無い（regions {r.Regions} diff {r.Diff}）");
     }
 
-    [Fact]
-    public void VI3_旗0では旧の選びと新の選びが同じで違いは0()
-    {
-        var r = Run(0);
-        Assert.True(r.Regions >= 1, "対照：選びの出た州が無い");
-        Assert.Equal(0, r.Diff);
-        Assert.Equal(r.Old, r.New);
-    }
-
-    private static World Ai4World(int flag)
+    private static World Ai4World()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
-        w.Coef.BuildSeesVacancy = flag;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;
@@ -145,9 +134,9 @@ public class InstrumentsViTests
     /// <summary>(1622) 線 c188vt：VI4＝器の外（RGO・Eligible でない）の個体を産出＝能力（埋まり 1）で置く。旧の選びは器の内の埋まりの低い工場 T（点数 2）、新の選びは器の外の R（点数 1・埋まりを掛けない）。
     /// oldOutside＝0・newOutside＝1 をリテラルで読む＝AiBuildPick の Out（FindFactory が無いか Eligible でない）と、旧と新の取り違えを見張る。R の埋まりは 1＝器の外にも埋まりを掛ける線が入っても答えは動かない。</summary>
     [Fact]
-    public void VI4_旗1では旧の選びは器の内で新の選びは器の外_器の外を数える()
+    public void VI4_旧の選びは器の内で新の選びは器の外_器の外を数える()
     {
-        var w = Ai4World(1);
+        var w = Ai4World();
         Region? rg = null; Producer? T = null, R = null;
         foreach (var r in w.Regions)
         {
@@ -168,46 +157,5 @@ public class InstrumentsViTests
         Assert.Equal(1, r4.Diff);
         Assert.Equal(0, r4.Old);
         Assert.Equal(1, r4.New);
-    }
-
-    /// <summary>(1622) 線 c188vt：VI5＝旗 0 で旧の選びと新の選びが同じ盤面（同じ財に 2 つの製法・N は FindFactory の外で労働の遊休が高く点数が最大・別の財 H の点数が T と N の間）。
-    /// 旧の選びに FindFactory の絞りを掛ける突然変異（事前登録 μ3）では旧が H・新が G になり pickDiff が 1 になる＝この試験が赤になる。N は倒産にしない元の形。</summary>
-    [Fact]
-    public void VI5_旗0では旧の選びに絞りが掛かると違いが出る盤面で違いは0()
-    {
-        var w = Ai4World(0);
-        Region? rg = null; Producer? T = null, N = null, H = null;
-        foreach (var r in w.Regions)
-        {
-            var ok = r.Producers.Where(p => Buildable(r, p)).ToList();
-            foreach (var grp in ok.GroupBy(p => p.GoodId))
-            {
-                var t = World.FindFactory(r, grp.Key);
-                if (t is null || !grp.Contains(t)) continue;
-                foreach (var n in grp.Where(p => !ReferenceEquals(p, t)))
-                {
-                    var h = ok.FirstOrDefault(p => p.GoodId != grp.Key && ReferenceEquals(World.FindFactory(r, p.GoodId), p) && p.LaborPopIndex >= 0 && p.LaborPopIndex < r.Pops.Count);
-                    if (h is null || t.LaborPopIndex < 0 || t.LaborPopIndex >= r.Pops.Count) continue;
-                    int k = Enumerable.Range(0, r.Pops.Count).FirstOrDefault(i => i != t.LaborPopIndex && i != h.LaborPopIndex, -1);
-                    if (k < 0) continue;
-                    n.LaborPopIndex = k;   // 盤面：N だけ別の労働の群れ（遊休の読みが T・H と別になる）
-                    rg = r; T = t; N = n; H = h; break;
-                }
-                if (rg is not null) break;
-            }
-            if (rg is not null) break;
-        }
-        Assert.True(rg is not null, "同じ財に 2 つの製法を持ち労働の群れが違う州が無い");
-        foreach (var p in rg!.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; p.HeadsLastMonth = 0; }
-        foreach (var pp in rg.Pops) pp.UnemploymentRate = new Share(0.0);
-        rg.Pops[N!.LaborPopIndex].UnemploymentRate = new Share(1.0);   // N の点数＝eff×(1＋2×1)＝3 倍
-        Price(rg, T!.GoodId, 2.0); Price(rg, H!.GoodId, 3.0);          // T＝1・H＝2・N＝3（点数）
-        Seat(T, 4.0, 1.0); Seat(N, 4.0, 1.0); Seat(H, 4.0, 1.0);
-        T.SmoothedMargin = 0.5; N.SmoothedMargin = 0.5; H.SmoothedMargin = 0.5;
-        var r5 = Decide(w);
-        Assert.Equal(1, r5.Regions);
-        Assert.Equal(0, r5.Diff);
-        Assert.Equal(0, r5.Old);
-        Assert.Equal(0, r5.New);
     }
 }

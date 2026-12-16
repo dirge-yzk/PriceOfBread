@@ -52,17 +52,11 @@ public class BuildFillOutsideTests
 
     private static double Score(World w, Region rg, Producer p, double flag)
     {
-        double keep = w.Coef.BuildSeesVacancy;
-        w.Coef.BuildSeesVacancy = flag;
+        bool keep = rg.SlotsPlaced;
+        rg.SlotsPlaced = keep && flag != 0;   // (1951) 旗 0 の素の点数＝置く前の州で読む（掛けない）
         double s = UtilityAgent.FacilityBuildScore(w, rg, p).Score;
-        w.Coef.BuildSeesVacancy = keep;
+        rg.SlotsPlaced = keep;
         return s;
-    }
-
-    [Fact]
-    public void 旗BuildSeesVacancyは既定1()
-    {
-        Assert.Equal(1.0, new Coefficients().BuildSeesVacancy);
     }
 
     /// <summary>W1：同じ州の器の外の 2 つの個体。旗 0 の素の点数は a＞b。a の能力の埋まりを 0.08（能力 10・産出 0.8）、b を 1（能力 10・産出 10）に置くと、
@@ -71,7 +65,7 @@ public class BuildFillOutsideTests
     public void W1_器の外の個体の点数は能力の埋まりで縮み選びが入れ替わる()
     {
         var (w, rg, a, b, _) = Board();
-        double dflt = w.Coef.BuildSeesVacancy;
+        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0); Price(rg, b.GoodId, 1.5);
         Out(a, 10.0, 10.0); Out(b, 10.0, 10.0);
         double a0 = Score(w, rg, a, 0), b0 = Score(w, rg, b, 0);
@@ -92,7 +86,7 @@ public class BuildFillOutsideTests
     public void W2_器の中の個体の点数は席の埋まりのまま()
     {
         var (w, rg, _, _, f) = Board();
-        double dflt = w.Coef.BuildSeesVacancy;
+        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, f.GoodId, 2.0);
         f.Scale = 4.0; Use(f, 4.0, 1.0);
         double s0 = Score(w, rg, f, 0);
@@ -108,7 +102,7 @@ public class BuildFillOutsideTests
     public void W3_旗0と置く前の州では掛けない()
     {
         var (w, rg, a, _, _) = Board();
-        double dflt = w.Coef.BuildSeesVacancy;
+        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0);
         Out(a, 10.0, 10.0);
         double full = Score(w, rg, a, 0);
@@ -126,7 +120,7 @@ public class BuildFillOutsideTests
     public void W4_能力0は0_棟0は1_超えは1_負は0()
     {
         var (w, rg, a, _, _) = Board();
-        double dflt = w.Coef.BuildSeesVacancy;
+        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0);
         Out(a, 10.0, 10.0);
         double full = Score(w, rg, a, 0);
@@ -150,7 +144,6 @@ public class BuildFillOutsideTests
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
-        if (k == 0) w.Coef.BuildSeesVacancy = 0;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;
@@ -172,7 +165,7 @@ public class BuildFillOutsideTests
     {
         var built = new (int T, int U)[2];
         int boards = 0;
-        for (int k = 0; k < 2; k++)
+        for (int k = 1; k < 2; k++)
         {
             var w = Nation(k);
             Region? rg = null; Producer? T = null, U = null;
@@ -207,8 +200,7 @@ public class BuildFillOutsideTests
             new UtilityAgent().DecideQuarter(w);
             built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
         }
-        Assert.Equal(2, boards);
-        Assert.True(built[0].T == 0 && built[0].U == 1, $"対照：旗 0 は上流の口が勝って U に +1（T {built[0].T}・U {built[0].U}）");
+        Assert.Equal(1, boards);
         Assert.True(built[1].T == 1 && built[1].U == 0, $"旗 1 は本線 T に +1（T {built[1].T}・U {built[1].U}）");
     }
 }

@@ -54,7 +54,7 @@ public class CapitalistSeatWorthPlaceTests
         double seats = 0;
         foreach (var p in r.Producers)
         {
-            if (p.OwnerPopIndex != r.InvestorPopIndex || !r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0) || !FactoryEquipment.Eligible(p)) continue;
+            if (p.OwnerPopIndex != r.InvestorPopIndex || !r.SlotsPlaced || !FactoryEquipment.Eligible(p)) continue;
             double s = p.Scale - Math.Min(p.BuiltScale, p.Scale);
             if (s > 0) seats += s;
         }
@@ -66,7 +66,7 @@ public class CapitalistSeatWorthPlaceTests
     /// <summary>旧の PlaceSlots の本文（2787901a3 の写し）。</summary>
     private static void OldPlace(Region r, Coefficients c)
     {
-        if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
+        if (r.SlotsPlaced) return;
         double sumSeat = 0, sumShare = 0;
         foreach (var s in r.Producers)
         {

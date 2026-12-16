@@ -1162,8 +1162,7 @@ public class DiscoveryScoreTests
         {
             // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1
             var s = new Simulation(new Scenario { Seed = 21, Kind = ScenarioKind.France }, new NullAgent()); var w = s.World; var r = w.Region;
-            double fs = w.Coef.FactorySlots; w.Coef.FactorySlots = 0; s.Run(8); w.Coef.FactorySlots = fs;
-            Assert.False(r.SlotsPlaced);
+            s.Run(8);
             foreach (int row in noGood) w.Discovered[row] = known;
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             double i0 = r.Industrialization;
