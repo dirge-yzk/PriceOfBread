@@ -139,6 +139,7 @@ public class StateFractionalBuildTests
         a.SmoothedMargin = 0.5; b.SmoothedMargin = 0.5;
         rg.Markets[a.GoodId].Price = 4.0 * Catalog.RefPrices[a.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
         rg.Markets[b.GoodId].Price = priceB * Catalog.RefPrices[b.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
+        StateBuildSignalTests.ProfitAsPrice(w, rg, a); StateBuildSignalTests.ProfitAsPrice(w, rg, b);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
         double sA = UtilityAgent.FacilityBuildScore(w, rg, a).Score, sB = UtilityAgent.FacilityBuildScore(w, rg, b).Score;
         Assert.True(double.IsFinite(sA) && double.IsFinite(sB) && sB > 0 && (1 - pend) * sA > sB, $"前提：A×(1−待ち) {(1 - pend) * sA} > B {sB} > 0");
         int a0 = a.StateTarget, b0 = b.StateTarget;

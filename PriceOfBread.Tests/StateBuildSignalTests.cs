@@ -55,6 +55,28 @@ public class StateBuildSignalTests
 
     private static void Profit(Producer p, double pi) { p.LastCost = 10.0; p.LastRevenue = 10.0 + pi; }
 
+    /// <summary>(1966) 旧の規則（値段の比）で点数を置いた番人の盤面を新の規則へ写す口：席が正の作り手 p の儲けを π＝席×P×h×(値段÷参照)＝信号の率 s＝h×(値段÷参照−1)
+    /// （州×財で p だけが席を持つ時）。値段の比の大小と符号を儲けの信号の率へそのまま写す（h 倍）。</summary>
+    internal static void ProfitAsPrice(World w, Region rg, Producer p)
+    {
+        double k = rg.Markets[p.GoodId].Price / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9));
+        Profit(p, p.Scale * SeatPrice(w, rg) * HMonth(w) * k);
+    }
+
+    /// <summary>(1966) 州の財 g の席が正の作り手の儲けを π＝席×P×(h＋rate)＝州×財の信号の率 s＝rate に置く。</summary>
+    internal static void ProfitRateGood(World w, Region rg, int g, double rate)
+    {
+        double P = SeatPrice(w, rg), h = HMonth(w);
+        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) Profit(p, p.Scale * P * (h + rate));
+    }
+
+    /// <summary>(1966) 州の席が正の全ての作り手に <see cref="ProfitAsPrice"/> を掛ける（点数を読む直前に呼ぶ＝席を置き直した後の Scale で写す）。</summary>
+    internal static void ProfitAsPriceAll(World w, Region rg)
+    {
+        foreach (var p in rg.Producers)
+            if (p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length) ProfitAsPrice(w, rg, p);
+    }
+
     private static (int A, int B) Decide(World w, Producer a, Producer b)
     {
         int a0 = a.StateTarget, b0 = b.StateTarget;

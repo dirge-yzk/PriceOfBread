@@ -76,6 +76,8 @@ public class SteelMarketAiTests
             var wgp = new double[Catalog.Goods.Length];
             wgp[pr.GoodId] = 100.0 * rp;              // 世界の着値だけが高い（他財は0＝世界チャネルは開かない）
             w.WorldGoodsPrices = wgp;
+            Assert.True(pr.Scale > 0, "前提：席のある個体");
+            StateBuildSignalTests.ProfitRateGood(w, rg, pr.GoodId, w.GovBondRatePerYear.Value / 12.0);   // (1966) 点数は州×財の儲けの信号＝世界の値段は 0.05 の門を開くだけ・儲けの率 h（ハードルの上）を置く
 
             new UtilityAgent().DecideQuarter(w);
 
@@ -100,6 +102,7 @@ public class SteelMarketAiTests
             var pr = PickBuildable(rg);
             rg.Markets[pr.GoodId].Price = 2.0 * RefAnchor(rg, pr.GoodId);   // relExcess=1.0＝不足の深い財
             pr.SmoothedMargin = 0.5;                                        // 採算も黒字＝#2に頼らず旧判断だけで建つ候補
+            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
 
             new UtilityAgent().DecideQuarter(w);
 
@@ -123,6 +126,7 @@ public class SteelMarketAiTests
                 var pr = PickBuildable(rg);
                 rg.Markets[pr.GoodId].Price = 2.0 * RefAnchor(rg, pr.GoodId);
                 pr.SmoothedMargin = 0.5;
+                StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
             }
 
             new UtilityAgent().DecideQuarter(w);
@@ -148,6 +152,7 @@ public class SteelMarketAiTests
             rg.Markets[up.GoodId].LastRation = new Share(0.0);                               // 上流＝配給0％＝連鎖の律速（Fill=0）
             // 上流の優先は下流の eff × (1+(1−Fill))＝2。下流自身は eff × (1+失業の重み×失業率)＝失業0なら1 ＝argmax が決定論
             foreach (var pp in w.AllPops()) pp.UnemploymentRate = new Share(0.0);
+            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す（上流の口は下流の信号の率×2）
 
             new UtilityAgent().DecideQuarter(w);
 
@@ -216,6 +221,7 @@ public class SteelMarketAiTests
             rg!.Markets[pr.GoodId].Price = 100.0 * RefAnchor(rg, pr.GoodId);   // 不足の深さは突出（他の財に負けない）
             pr.SmoothedMargin = 0.5;                                             // 凍った正の採算
             foreach (var q in rg.Producers) if (q.GoodId == pr.GoodId && !ReferenceEquals(q, pr)) q.SmoothedMargin = -0.5;   // 動いている後継は赤字
+            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は州×財の儲けの信号＝値段の比を儲けへ写す（門が閉じた個体は点数が NaN のまま）
             new UtilityAgent().DecideQuarter(w);
             int willed = rg.Producers.Where(q => q.GoodId == pr.GoodId).Sum(q => q.StateTarget);
             if (!gateOpenControl) Assert.Equal(0, willed);                     // 門が閉じていれば凍った採算が正でも建たない

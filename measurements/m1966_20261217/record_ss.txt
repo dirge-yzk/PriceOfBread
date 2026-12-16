@@ -1,0 +1,26 @@
+(1966) c281ss 前半の記録（書いたモデル: Claude Opus 5.5）
+作ったフォルダ：D:/PoB_work/wt_c281ss（worktree）・D:/PoB_work/c281ss_work（作業・mut＝使い捨ての木・mo＝突然変異の生）・D:/PoB_work/c281ss_art・D:/PoB_work/c281ss_mart（隔離ビルド）
+
+コミット：
+- b7a0950b1 事前登録（measurements/m1966_20261217_prereg_ss.txt）・47fc7fdfe 紙の台本の出力を LF に
+- 144ea8f10 挙動（SelfPlay.cs・StateBuildSignalTests.cs）
+- 次のコミット：旧の規則の番人の書き換え（試験だけ・SimCore 0 行）
+
+試験（線の 1 回目＝ビルド・対象の試験・走査の束）：
+- 144ea8f10 の木：対象 10 クラス 82 本＝赤 20（予言どおり・旧の規則を値段で置いた盤面）・新の 3 本は緑。
+- 書き換えの後：対象 10 クラス 82 本 緑。
+- 走査の束 fixed28（pob_filter fixed28）166 本＝赤 2（WriterRatchetTests の計算量の宣言の表・軌道の件数の写し）→ ★(749) で 2 行を取り直し → WriterRatchetTests 60 本 緑。
+  - ClaimProducers 1705→2001（+17.4%）・DiploHegemonScans 3533367→3064493（−13.3%）。
+- フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
+
+書き換えた試験（㉜・新の規則の盤面へ写す口 StateBuildSignalTests.ProfitAsPrice／ProfitAsPriceAll／ProfitRateGood＝値段の比 k を儲けの信号の率 h×(k−1) へ写す）：
+- StatePendingBuildTests.cs:46（Board）＝G1・G2・I1
+- StateBuildOrderTests.cs:102（TM2 の盤面）・:190（InBuildBoard＝TM3）
+- StateFractionalBuildTests.cs:142＝T2・T2b
+- BuildSeesVacancyTests.cs:55（V3）・:148（V5）・:198〜（V6：前提の閾値 6.0 と 6.0×0.05 を h 倍＝新の尺）
+- BuildFillOutsideTests.cs:56（Score の口＝W1〜W4）・:136（W4 の〈棟 0 は掛けない〉を Score の比べから FillOf(a)＝1 の直の Assert へ＝棟 0 の個体は儲けの集めに入らず点数の元が変わるため・性質〈棟 0 は 1〉は残す）・:198〜（W5：前提の閾値を h 倍）
+- SteelMarketAiTests.cs:79〜80（世界の値段で参入：州×財の儲けの率を h に置く・前提 Scale＞0 を足した＝世界の値段は 0.05 の門を開くだけ）・:105（財政の門）・:129（並行着工）・:155（連鎖の目）・:224（眠った生産者）
+- WriterRatchetTests.cs:414・:544（★(749) 軌道の件数の写し）
+旧の番人が守っていた性質（待ちの比・埋まりの比・工事中の候補・門が閉じた個体の NaN・連鎖の上流の優先・並行着工・財政の門）は全て残した。書き換えを外すと 20 本が赤（mutation.txt）。
+
+hook に止められた回数 0・前面の待ち 4 回・覗き 0 回。
