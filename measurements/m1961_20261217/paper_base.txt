@@ -1,0 +1,13 @@
+# seize_paper base_m1960 raw=D:/PoB_work/keep_1960/base_ins seeds=1..10
+seed	capvanRows	cnMonths	cnChillNRows	cnChillNSum	chillNations	natLawRows	natLawPos	natLawNations
+1	18627	646626	0	0	0	1503	0	0
+2	19145	642159	0	0	0	1503	0	0
+3	18976	627375	0	0	0	1503	0	0
+4	19221	636084	0	0	0	1503	0	0
+5	18672	635268	0	0	0	1503	0	0
+6	18415	631257	0	0	0	1503	0	0
+7	18825	626556	0	0	0	1503	0	0
+8	19110	639819	0	0	0	1503	0	0
+9	19133	628665	0	0	0	1503	0	0
+10	18731	626079	0	0	0	1503	0	0
+total	cnChillNRows=0	natLawPos=0	verdict=effect0

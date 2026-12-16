@@ -1,0 +1,6 @@
+(1961) c280sz 前半の試験（フルスイートは回していない＝後半の担当が反証の直しの後に 1 回）
+- ビルド：Release・隔離 --artifacts-path D:/PoB_work/c280sz_art・0 エラー。
+- 対象の 4 クラス（StateBuildOrderTests・StateFactoryTests・StateFractionalBuildTests・FactorySlotTests）：cc64782a3 で 54 合格・0 失敗（D:/PoB_work/c280sz_work/target.trx）。
+- 走査の束 fixed28（pob_filter fixed28）：cc64782a3 で 166 合格・0 失敗（8 分 14 秒・D:/PoB_work/c280sz_work/scan28.trx）。
+- Assert の順を替えた後（0939cc982・試験だけ・SimCore 0 行）：StateBuildOrderTests・StateFactoryTests を回し直し 30 合格・0 失敗（target2.trx）。
+- 同時に走っていた重い仕事：走査の束と突然変異の腕の 2 本（上限 2）。

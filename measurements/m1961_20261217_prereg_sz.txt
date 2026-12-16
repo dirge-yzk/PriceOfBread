@@ -1,0 +1,89 @@
+(1961) c280sz 事前登録：2 の 72＝接収の 1 棟の下限を外し、ほかの合わせ直しと同じ切り捨てにそろえる（挙動・題の 1 回目・門の型は単体）
+書いた担当：Claude Opus 5.5（線 c280sz・前半）。枝 c280sz（origin/main 38344dbc5 から）・worktree D:/PoB_work/wt_c280sz・作業フォルダ D:/PoB_work/c280sz_work。
+
+■ 置き換える旧の規則
+- World.Seize（38344dbc5 の :2204）：`p.StateTarget = Math.Max(p.StateTarget, Math.Max(1, FloorUnits(p, Coef, r.SlotsPlaced)))`＝接収だけ目標の下限 1。
+  持分が 1 棟に満たない（0＜b＜u）接収で目標 1 → 同じ月の :2150 `if (StateStep(p, r) != 0) StepStateTarget(ri, p)` が不足 u−b を着工する＝誰も決めていない国庫の建設（fb の反証役 v・v2 の壊れ）。
+- 新：`p.StateTarget = Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced))`＝完成（:1531）・門の閉じ（:2124）・全国目標の +1 棟（:2188）と同じ切り捨て。
+- 注 :2023 の〈接収だけは下限 1〉と :2204 の行の注を直す。World.cs の行の数は保つ（[CallerLineNumber] の鍵をずらさない）。
+- 新しい状態変数・旗・係数は足さない。旧の道は同じ行で消す（上書き 22 (b) ①）。旗が無いので〈旗 0〉＝38344dbc5 の形（旧の規則）と読む。
+
+■ 下限 1 を置いた理由〈同じ月の払い下げで資本家のお金を国庫へ汲む輪〉が起きないことの読み（fb の事前登録の 38 行の理由への答え）
+- 1 棟に満たない持分で目標 0 なら StateStep は −1（−g＝b≧min(u, b)）→ StepStateTarget → SellFactory → CanSellFactory。
+- Seize が走るのは `anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)` の作り手だけ（:2149）。CanSellFactory は同じ述語（:1953 `r.NationalizedMask != 0 && Nationalization.IsNationalized(goodId, r.NationalizedMask)`）で〈国有化法の対象〉として拒む＝国有化法が続く間は売れず、持分は残り、建てもしない。
+- AI の投げ売り（SelfPlay.cs:1087）も `w.CanSellFactory(ri, pr.GoodId).Ok` を通るので同じく拒まれる。プレイヤーの SetStateTarget も StepStateTarget→SellFactory→CanSellFactory の同じ道（AI とプレイヤーは対等）。
+- 国有化法が外れた後は、端数を目標 0 の売りで払い下げる（(1602) の向き＝FactorySlotTests.T12 の規則のまま）。
+- fb の突然変異 m6（下限 1 を外す）が TR2 と接収の番人で赤だったのは、Assert が目標＝1（下限 1 そのもの）を固定していたため（mutation_raw.txt に失敗の文が無い＝売り戻しの赤とは読めない）。この線の m2 で〈拒みを外すと売り戻す〉を直に示す。
+
+■ 下限 1 を前提にした読み手（教訓 ②・38344dbc5 の木で grep）
+- PriceOfBread.Tests/StateBuildOrderTests.cs:249 の注・:266〜271（TR2 の 1 棟に満たない枝・:267 `Assert.Equal(1, p2.StateTarget)`）＝書き換える。
+- PriceOfBread.Tests/StateFactoryTests.cs:135〜139（接収の番人・:136 `heldS = … : 1` の試験の式・:139 `if (bS >= uS)` で 1 棟未満の枝を見ていない）＝書き換える。
+- PriceOfBread.SimCore/World.cs:2023 の注・:2204 の注＝直す。
+- PriceOfBread.Tests/StateFractionalBuildTests.cs:8 の注〈接収だけ下限 1〉＝この線の持ち主のファイルではない＝触らず、合流へ名指す（注だけ・Assert なし）。
+- scripts/instruments/c279fb/mut.py:22〜23（fb の突然変異 m6 の字）＝過去の線の記録＝触らない。
+- InstrumentsInheritIntent の stateTargetNew（領土の移りの目標の写し・接収の道ではない）＝入れない物（記録の低）。
+- FactorySlotTests.T12（1 棟に満たない持分を目標 0 で売り切れる＝国有化法なしの盤面）は新の規則と同じ向き＝触らない。
+- 係数0では接収が走らない（StateFactoryTests:145〜）：2 棟の持分で走らない＝下限に依らない＝触らない。
+- 名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の World.cs の値（47〜79 の物価・食・GDP の平滑ほか）は接収の範囲の外＝触れない。85 の StateTarget は作者の目標の欄＝残す。
+
+■ 式の端と単位（iii）
+- 0＜b＜u：FloorUnits＝0 → 目標は max(前の目標, 0)。前の目標が 0 なら 0（売りの試み→国有化法で拒まれる）。前の目標が 1 以上ならそのまま（誰かが決めた目標）。
+- b＝0：Seize は take＞0 の時だけ目標の行に届く（gap≦1e-9・Scale≦1e-9・抵抗で return）＝b＞0 の時だけ。
+- b≧u：FloorUnits≧1 で新旧同じ＝旧≠新の行は 0＜b＜u かつ前の目標 0 の時だけ（同じ盤面で旧と新の目標が違うのはこの角だけ）。
+- u＝0：FloorUnits は (int)Math.Floor(±∞ か NaN)＝.NET の飽和の変換。旧は下限 1 が隠していた。UnitSeats は席の道で正（u≦0 の盤面は既存の他の合わせ直し〔:1531・:2124〕と同じ扱い）＝この線は新しい端を作らない。
+
+■ 予言（記録・門にしない）
+紙の台本：scripts/instruments/c280sz/seize_paper.py <生> <種の起点> <種の終わり> [ラベル]（capvan の cnChillN＞0 の州×月・lawdir の Nationalization の levelShare＞0 の行を数える）。
+- 基線 D:/PoB_work/keep_1960/base_ins（種 1〜10）：cnChillN＞0 の州×月 0（capvan の行 約 18,600×10・cnMonths 約 63 万/種）・国有化法の行 0（lawdir の Nationalization 1503 行/種 の levelShare 全て 0）＝measurements/m1961_20261217/paper_base.txt。
+- S11 の基準 E:/PoB_work/keep_1947/a11（種 11〜20）：capvan の表は無い・国有化法の行 0＝paper_a11.txt。ヌル腕 E:/PoB_work/keep_1711/n1：国有化法の行 0＝paper_n1.txt。
+- ⇒ 1 棟に満たない接収の件数：0（基線の世界で接収そのものが 0）。〈世界の効きはほぼ 0〉ではなく、測った種では 0。
+- ⇒ 国営の建設の支出の差：0。拒まれた売りの試みの数（接収の端数から）：0。
+- ⇒ M（種 1〜10）は基線 m1960 と全ての表が同じ行になることを予言（World.cs の行の数を保つ＝計器の行の鍵もずれない）。違えば capvan の行の外の州（投資の段を通らない州）で接収が起きた印＝合流は差の表を名指す。S11 も同じく m1960 の S11 の生と同じ行を予言（a11 は m1947 の生なので fb の差は別に載る）。
+- 計算量：0 秒（式の 1 項を外すだけ・輪を足さない）。
+- 注意（名乗る）：lawdir は国×四半期の全ての行ではない（1503 行/種）。capvan は投資の段を通った州×月だけを数える。2 つの独立の表がどちらも 0 なので、予言は 0 とする。
+
+■ 門（単体・結果を見た後に変えない）
+- 単体の機構の試験（盤面は試験の中で置く・旧の形〔＝旗 0〕で赤・突然変異で赤）：
+  (U1) TR2 の 1 棟に満たない枝を書き直す：0.4 棟の接収の月に ConstructionLeft≦0（着工しない）・目標 0・BuiltScale＝b2。接収を止めた翌月に ConstructionLeft≦0・BuiltScale≧b2（売り戻さない）。
+       盤面に売りの他の条件（黒字・資本家の貯蓄・闘争度 0）を置き、拒んだ理由が〈国有化法の対象〉であることを Assert（CanSellFactory の Reason）。
+       対照（国有化法を外す＝r.NationalizedMask＝0）：同じ盤面で翌月に端数を売り切る（BuiltScale＝0）＝(1602) の向き。対照が動かなければ盤面が売れない盤面＝番人の空振りを防ぐ。
+  (U2) StateFactoryTests の接収の番人：試験の式 heldS の下限 1 を外し（持分の切り捨ての棟）、1 棟未満の枝でも〈翌月に建て足さない（ConstructionLeft≦0）〉と〈売り戻さない〉を見る。1 棟以上の枝の Assert（BuiltScale が同じ）は残す。
+- 書き換える試験：2 本（TR2・接収は抑圧力が抵抗を上回る時だけ進む）。足す試験：0 本（TR2 の中に対照を足す）。㉑ ソースを走査する件数の番人に変わる件数は 0（予言）。
+- 世界：合流の M（種 1〜10）と S11（種 11〜20・全期間）の止める線（壊れだけ）。件数は記録。
+
+■ 突然変異ごとにどの門で赤か（㉚・使い捨ての木で確かめ、出力は measurements/m1961_20261217/mutation*.txt）
+| 突然変異 | 中身 | 赤の予言 |
+| m1 | Seize の下限 1 を戻す（＝旗 0＝38344dbc5 の形） | U1（接収の月に着工・目標 1）・U2（翌月に建て足し・目標が試験の式と違う） |
+| m2 | CanSellFactory の国有化法の拒み（:1953）を外す | U1（翌月に売り戻す・拒んだ理由）・U2（売り戻す） |
+| m3 | Seize の目標の行を消す（接収しても目標を引き上げない） | TR2 の 2.6 棟の枝（目標 2 の Assert）で赤。U1 の 1 棟未満の枝は緑の予言（前の目標 0＝新と同じ値）＝記録（U1 の門は m1・m2） |
+- 旗 0 で門が落ちること：m1 が旗 0 の形そのもの（紙の台本ではなく試験で確かめる＝赤を mutation.txt に記録）。
+
+■ ㉜ 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep
+- grep 〈下限 1|下限1〉×〈接収|Seize|StateTarget〉：World.cs:2023・:2204（直す）・StateBuildOrderTests.cs:267（書き換える）・StateFractionalBuildTests.cs:8（注だけ・持ち主の外・合流へ名指す）。
+- grep `FloorUnits`：Tests 0 件・scripts は c279fb/mut.py だけ（過去の記録）。
+- 試験の式 `: 1`（StateFactoryTests.cs:136）＝書き換える。ほかに Seize を通る試験：FactorySlotTests（T12＝国有化法なし）・FactoryTierTests:223（注）・U4InstrumentTests（冷えの欄を直に置く）＝目標の下限に依らない。
+
+■ ㉘ ソースを走査する番人の点検
+- `new MoneyStock(` の件数：SimCore 62（変えない）。route_anchors.tsv（scripts/instruments/flow262）の World.cs の鍵の行（62〜64＝選挙の買収・建設の工賃・払い下げの Transfer の字）には触れない。
+- WriterRatchetTests の宣言の表：Seize・StepStateTargets の行は無い＝0 行。工業化度の読み手の許可表：触れない（工業化度を読まない）。
+- 走査の束（pob_filter fixed28）は 1 回目に回す（指示の〈ビルド・対象の試験・走査の束〉）。
+
+■ 空洞化の判定の基準（この回の止める線の形をそのまま写す）
+- 空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4）・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない。この回は記録の先頭（門にしない）と合図にある。
+- 止める線：クラッシュ・非有限・保存則・1e10 倍・savetest・機構の試験の赤・計算量 248.5 秒。
+
+■ 計算量の割り当て：0 秒。
+
+■ 合流の腕 Z に渡す宣言
+- 旗の器が無い挙動の線＝腕 Z の対象ではない（旗 0 の恒等の判定は無い）。--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta 0（書き換え 2・足し 0）。
+
+■ (i) 予言した赤・見た赤のまま合流へ出さない。
+■ (ii) 題の 1 回目（前の形なし）。
+■ (iv) 基線の生で狙いの量が届く上界：接収 0 件＝世界で狙いの量（1 棟に満たない接収の建て足しが消える）は届く場が 0。効きが無くても世界の門（止める線）は赤にならない＝働きは単体の門（U1・U2・m1・m2）だけで示す。基線と N1 の組：どちらも国有化法 0・接収 0（paper_base.txt・paper_n1.txt）。
+- 回す前の必要性（記憶〈回す前に必要性〉）：世界の効きは 0 の予言＝M と S11 は検診の回として合流が回す物で、この線のために足す腕は無い。
+
+■ 入れない物：線 5-3・3 の 56 の読み・工期を ρ に比例・1 棟＝席 N・2 の 70・0 の 126・InstrumentsInheritIntent の stateTargetNew・App・Display・Runner・EventRecord.cs。
+
+■ 追記 1（腕の前の反証役の点検の後・結果を見る前・形と門は変えない）
+- 低 1 への名乗り：国有化法が外れた後の扱いは 1 棟の所で分かれる（StateStep の既存の規則）。持分が 1 棟に満たなければ目標 0 で全部を払い下げ、1 棟以上なら目標は切り捨ての棟数で、不足が持分に届かず売らずに持ち続ける。旧の形（下限 1）では接収した持分がいつも 1 棟以上で、持ち続ける側だけだった＝この段差は新しく生まれる。国有化法を入れては外すたびに、1 棟未満の接収（無償）と払い下げ（資本家が国庫へ払う）がくり返される道もできる。お金は資産と引き換えに移るので保存則は壊れない。基線・a11・n1 とも国有化法の行は 0 で、世界では見えない。国有化法が世界で点くようになった時に見る記録の低とする（直さない）。
+- 低 2 への名乗り：合流の M にはこの波のほかの線も入る。M の差をこの線に帰す前に、M の生の capvan の cnChillN と lawdir の Nationalization を同じ紙の台本（scripts/instruments/c280sz/seize_paper.py）で数える。0 のままなら差はほかの線の物として読む（記録・予言の文は変えない）。

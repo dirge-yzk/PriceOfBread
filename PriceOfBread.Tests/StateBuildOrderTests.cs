@@ -246,7 +246,7 @@ public class StateBuildOrderTests
     }
 
     /// <summary>TR2：接収で国営の持分が 1 棟以上の端数になった翌月に、国営の建設も売りも起きない（接収の速さを 0 にしてから月の駆動を回す）。
-    /// 1 棟に満たない持分の接収は目標 1（静まる棟の下限）＝同じ月に売り戻さない（接収と払い下げの輪で資本家のお金を国庫へ汲まない）。合わせ直しを切り上げに戻すと端数を建てて赤。</summary>
+    /// (1961) 1 棟に満たない持分の接収は目標 0（切り捨て）＝接収の月も翌月も建てず、国有化法の間は CanSellFactory が売りを拒む（払い下げの輪を作らない）。下限 1 を戻すと接収の月に端数を建てて赤・国有化法の拒みを外すと売り戻して赤。合わせ直しを切り上げに戻すと端数を建てて赤。</summary>
     [Fact]
     public void TR2_接収の合わせ直しの翌月に建ても売りもしない()
     {
@@ -262,13 +262,27 @@ public class StateBuildOrderTests
         w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "対照：目標を上げても着工しない");
 
-        var (w2, _, _, p2, u2) = SeizeBoard(0.4);
+        // (1961) c280sz 1 棟に満たない接収（0.4 棟）：目標は切り捨ての 0＝接収の月も翌月も誰も決めていない国営の建設を起こさない。
+        //   国有化法の間は売りの他の条件（黒字・資本家の貯蓄・闘争度 0）を置いても CanSellFactory が〈国有化法の対象〉で拒む＝売り戻さない。
+        //   対照：国有化法を外すと同じ盤面で端数を売り切る（(1602) の向き＝売れる盤面であることの確かめ）。
+        var (w2, r2, ri2, p2, u2) = SeizeBoard(0.4);
         Assert.True(p2.BuiltScale > 0 && p2.BuiltScale < u2, "前提：1 棟に満たない接収 " + p2.BuiltScale / u2);
-        Assert.Equal(1, p2.StateTarget);   // 接収の下限 1＝目標 0 の売りに入らない
+        Assert.True(p2.ConstructionLeft <= 0, "1 棟に満たない接収の月に国営の建設が起きた");
+        Assert.Equal(0, p2.StateTarget);   // 切り捨ての棟（下限なし）
         double b2 = p2.BuiltScale;
+        p2.LastRevenue = 100; p2.LastCost = 10; p2.SmoothedMargin = 0.1;   // 売りの他の条件を満たす盤面
+        var inv2 = r2.Pops[r2.InvestorPopIndex]; inv2.SetSavings(1e12); inv2.Militancy = 0;
+        var why = w2.CanSellFactory(ri2, p2.GoodId);
+        Assert.False(why.Ok, "国有化法の対象の端数が売れる");
+        Assert.Equal("国有化法の対象", why.Reason);
         w2.Coef.NationalizationSeizureRate = 0;
         w2.StepStateTargets();
+        Assert.True(p2.ConstructionLeft <= 0, "1 棟に満たない接収の翌月に国営の建設が起きた");
         Assert.True(p2.BuiltScale >= b2, "1 棟に満たない接収の持分を売り戻した");
+        Assert.Equal(0, p2.StateTarget);
+        r2.NationalizedMask = 0;   // 対照：国有化法が外れた
+        w2.StepStateTargets();
+        Assert.Equal(0.0, p2.BuiltScale);   // 端数を目標 0 の売りで売り切る
     }
 
     /// <summary>TR3：月の傷みで u をわずかに下回った 1 棟の国営の工場（0.997u）を領土の移りで渡しても、目標は 1 棟のまま＝翌月に払い下げない（腕の前の反証役の中 1）。
