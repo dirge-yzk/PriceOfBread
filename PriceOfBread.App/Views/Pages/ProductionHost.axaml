@@ -12,7 +12,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,8,360,24,Auto,8,Auto" Margin="6,4,6,4">
             <TextBlock Grid.Column="0" Text="工場の定員" Classes="section" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center" IsVisible="{Binding ProdHasSeatsAll}"/>
             <ctl:SeatBars Grid.Column="2" Line="{Binding ProdSeatsAll}" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="4" Text="労働力（需要−供給）" Classes="section" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="4" Text="労働力" Classes="section" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center"/>
             <ItemsControl Grid.Column="6" ItemsSource="{Binding ProdLaborItems}" VerticalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16"/></ItemsPanelTemplate>

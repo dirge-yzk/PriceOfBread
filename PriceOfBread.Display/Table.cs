@@ -37,6 +37,26 @@ public static class BarInk
     public const string Done = "#2E7D32", Good = "#1F5FA8", Bad = "#A0432D", Disorder = "#3B3F4A", Empty = "#CFCDC9";
 }
 
+/// <summary>割合（％）の色の 1 つの定義（作者 2026-12-16「全てのパーセントの着色は統一する」「段階を減らす」）。
+/// 色は 3 段：通常（null＝本文の墨）・注意（琥珀）・危険（赤）。上下の両方に意味がある比（世界価格比）は、上へ離れた＝赤・下へ離れた＝青の 3 段。
+/// 上の帯（不満度・闘争度・正統性）・生産の稼働率・世界価格比・材料価格・過不足が、ここだけを読む。</summary>
+public static class ShareInk
+{
+    public const string Caution = "#B7791F", Danger = "#B23A2E", Below = "#1F5FA8";
+    /// <summary>稼働率の境目：80% 未満で注意・50% 未満で危険。</summary>
+    public const double UtilCaution = 0.8, UtilDanger = 0.5;
+    /// <summary>世界価格比の境目：100% から 10% より離れたら色を付ける。</summary>
+    public const double RatioBand = 0.10;
+    /// <summary>悪いほど大きい量。<paramref name="caution"/> 以上で注意・<paramref name="danger"/> 以上で危険（NaN は通常）。</summary>
+    public static string? HighIsBad(double v, double caution, double danger) => v >= danger ? Danger : v >= caution ? Caution : null;
+    /// <summary>良いほど大きい量。<paramref name="caution"/> 未満で注意・<paramref name="danger"/> 未満で危険（NaN は通常）。</summary>
+    public static string? LowIsBad(double v, double caution, double danger) => v < danger ? Danger : v < caution ? Caution : null;
+    /// <summary>稼働率の色。</summary>
+    public static string? Util(double util) => LowIsBad(util, UtilCaution, UtilDanger);
+    /// <summary>比の 100% からの離れ（<paramref name="gap"/>＝比−1）の色。上＝赤・下＝青・近い／NaN＝通常。</summary>
+    public static string? Ratio(double gap) => gap > RatioBand ? Danger : gap < -RatioBand ? Below : null;
+}
+
 /// <summary>割合の内訳 1 つの中身（半円で描く。支配度の 4 区分・権力）。<paramref name="Palette"/>＝区分の色の組の名（null＝既定の色の並び・"rule"＝支配度の 4 区分の専用の色）。</summary>
 public sealed record ShareCell(IReadOnlyList<(string Name, double Share)> Parts, string? Palette = null);
 

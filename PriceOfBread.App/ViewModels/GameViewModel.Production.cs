@@ -39,10 +39,10 @@ public partial class GameViewModel
     [ObservableProperty] private double _prodCanvasH = 1200;
     private int _prodSelGood = -1;
 
-    private const double PNodeW = 228, PNodeH = 56, PMargin = 24;
+    private const double PNodeW = 272, PNodeH = 56, PMargin = 28;   // 2026-12-16：大きいアイコン・大きい合計と稼働率でも一番長い名前（6 字）と比が収まる幅。左の余白は札の外の▲▼の分
     // ★縦並び（作者指示2026-08-15）：層＝行（上＝素材・下＝最深加工財の逆ピラミッド）。
     //   行内の横間隔は小さく（カードが並ぶ）・行間は大きく（辺のベジェの通り道）。
-    private const double PRowGapX = 16;
+    private const double PRowGapX = 28;   // 2026-12-16：札と札の間に▲▼（札の枠の外・幅 18）を置く
     // 縦の間隔（作者指示2026-08-16「縦に長すぎる」）：同一層の分割行間=28（詰める）・層の境目=40（区切り線とtierラベルの居場所）。
     private const double PRowGapY = 22, PLayerGapY = 32;   // ★2026-09-07 作者指示「行間を少し狭める」＝28→22／40→32（カードの幅と文字は不変）
     /// <summary>1行の幅予算の**既定**（盤の視野の幅がまだ分からない間・番人の基準）。(501) 段3 からは分割の枠の幅に盤が追従する＝実際の予算は <see cref="SetProdViewport"/> が視野の幅から導く
@@ -107,38 +107,14 @@ public partial class GameViewModel
     private static readonly IBrush PBorderSel  = UiRes.Brush("AccentBrush", Brushes.Orange);
     private static readonly IBrush PBorderIn   = new SolidColorBrush(Color.Parse("#1F5FA8"));
     private static readonly IBrush PBorderOut  = new SolidColorBrush(Color.Parse("#A0432D"));
-    private static readonly IBrush PEdgeDim    = new SolidColorBrush(Color.Parse("#9A8A66"));
     private static readonly IBrush PEdgeIn     = new SolidColorBrush(Color.Parse("#1F5FA8"));
-    private static readonly IBrush PEdgeOut    = new SolidColorBrush(Color.Parse("#A0432D"));
-    private static readonly IBrush PPlus       = new SolidColorBrush(Color.Parse("#1E7A3E"));
-    private static readonly IBrush PMinus      = new SolidColorBrush(Color.Parse("#B02418"));
     private static readonly IBrush PDimText    = UiRes.Brush("Gray70Brush", Brushes.Gray);
-    private static readonly IBrush PNameText   = UiRes.Brush("InkBrush", Brushes.Black);   // 財名の通常色（ボトルネック時は PMinus 赤）
-    private static readonly IBrush PUtilText   = UiRes.Brush("InkMutedBrush", Brushes.Gray);   // 稼働率行の通常色（原料欠乏時は PMinus 赤）
+    private static readonly IBrush PNameText   = UiRes.Brush("InkBrush", Brushes.Black);   // 財名の通常色
+    private static readonly IBrush PUtilText   = UiRes.Brush("InkMutedBrush", Brushes.Gray);   // 稼働の無い財の稼働率の色
 
-    // 稼働率の色＝赤（0%）→黄（50%）→緑（100%）の連続（作者の指示 2026-11-04）。10% 刻みに量子化して筆を使い回す（毎月 数百枚のカードで筆を作らない）。
-    private static readonly IBrush[] UtilBrushes = BuildUtilBrushes();
-    private static IBrush[] BuildUtilBrushes()
-    {
-        static byte Lerp(byte a, byte b, double t) => (byte)Math.Round(a + (b - a) * t);
-        var red = Color.Parse("#B02418"); var yellow = Color.Parse("#C99A1E"); var green = Color.Parse("#1E7A3E");
-        var r = new IBrush[11];
-        for (int i = 0; i <= 10; i++)
-        {
-            double t = i / 10.0;
-            var (c0, c1, u) = t < 0.5 ? (red, yellow, t / 0.5) : (yellow, green, (t - 0.5) / 0.5);
-            r[i] = new SolidColorBrush(Color.FromRgb(Lerp(c0.R, c1.R, u), Lerp(c0.G, c1.G, u), Lerp(c0.B, c1.B, u)));
-        }
-        return r;
-    }
-    /// <summary>稼働率（0〜1）→ 赤→黄→緑の筆。範囲外・NaN は赤側へ落とす（呼び手が 0〜1 に収める）。</summary>
-    private static IBrush UtilColor(double util) => UtilBrushes[(int)Math.Round((!(util > 0) ? 0 : util < 1 ? util : 1) * 10)];
     // 技術不足の灰色（作者仕様2026-08-09 項目13）。tier色を捨てて灰に置き換える＝「今は作れない」を地色で一目に。凡例のヘッダーに同じ色の■技術不足を出す。
     private static readonly IBrush PBgTechShort = new SolidColorBrush(Color.Parse("#DCD8D2"));
     private static readonly IBrush PAccTechShort= new SolidColorBrush(Color.Parse("#9A948C"));
-    // 世界価格との比較（作者仕様2026-08-09 項目3）：安い＝青・高い＝赤。州別の材料価格（項目11）も同じ規則に揃える。
-    private static readonly IBrush PPriceBelow = new SolidColorBrush(Color.Parse("#1F5FA8"));
-    private static readonly IBrush PPriceAbove = new SolidColorBrush(Color.Parse("#B02418"));
 
     private static IBrush TierAccent(GoodTier t) => t switch
     {
@@ -211,6 +187,7 @@ public partial class GameViewModel
     {
         if (gid >= 0 && _pLayout is { } m && !m.ContainsKey(gid)) return;   // グラフに無い財（役務）＝選択不能（レビュー2026-07-19の防御）
         _prodSelGood = _prodSelGood == gid ? -1 : gid;
+        _prodSelRecipe = null;   // 財を替えたら既定のレシピ（一番安いレシピ）へ戻す
         // ★2026-08-10：選択は**集計を1つも動かさない**（全国の州×生産者の走査・技術不足の収束計算は前回のまま）。
         //   変わるのは節点の枠/地色/沈み具合・辺の強調・右パネルの中身だけ＝そこだけ塗り直す。
         //   旧は選択のたびに RefreshProduction 全体（実測145〜284ms）を回していた。
@@ -226,7 +203,8 @@ public partial class GameViewModel
         OnPropertyChanged(nameof(ProdSelectedKey));   // 財の表の選んでいる行
         if (_nodeByGood is null || _pLayout is null) return;
         int sel = _prodSelGood;
-        var selIn = sel >= 0 && _pLayout.TryGetValue(sel, out var sn) ? sn.In : (IReadOnlyList<int>)Array.Empty<int>();
+        // 材料＝選んでいるレシピの材料だけ（作者 2026-12-16「サプライチェーンの配線は、選んでいるレシピのもののみ表示」）
+        var selIn = sel >= 0 ? SelectedRecipeInputs(sel) : (IReadOnlyCollection<int>)Array.Empty<int>();
         var selOut = sel >= 0 && _pLayout.TryGetValue(sel, out var sn2) ? sn2.Out : (IReadOnlyList<int>)Array.Empty<int>();
         foreach (var (gi, nd) in _nodeByGood)
         {
@@ -241,15 +219,15 @@ public partial class GameViewModel
             nd.BorderThickness = isSel ? 3.0 : (isIn || isOut) ? 2.4 : 1.5;
             nd.Opacity = op;
         }
-        // 選択財の入辺=青・出辺=赤・他は薄く。強調した辺を上に描く手段は**並べ替えでなく Z**（並べ替えは器の作り直しと同じ代償を払う）。
+        // 配線は選んでいる財の、選んでいるレシピの材料の線だけ（作者 2026-12-16「サプライチェーンの配線は、選んでいるレシピのもののみ表示」
+        //   「レシピを選択すると、そのレシピの配線を表示」）。財を選んでいない時と、他のレシピ・加工先への線は描かない（加工先は札の赤い地と枠で示す）。
         foreach (var e in ProdEdges)
         {
-            bool eIn = e.To == sel;      // 選択財へ入る辺＝材料
-            bool eOut = e.From == sel;   // 選択財から出る辺＝加工先
-            e.Stroke = eIn ? PEdgeIn : eOut ? PEdgeOut : PEdgeDim;
-            e.Thickness = eIn || eOut ? 2.4 : 1.3;
-            e.Opacity = eIn || eOut ? 1.0 : sel >= 0 ? 0.12 : 0.42;
-            e.Z = eIn || eOut ? 1 : 0;
+            bool on = e.To == sel && selIn.Contains(e.From);
+            e.Stroke = PEdgeIn;
+            e.Thickness = 2.4;
+            e.Opacity = on ? 1.0 : 0.0;
+            e.Z = on ? 1 : 0;
         }
     }
 
@@ -494,7 +472,7 @@ public partial class GameViewModel
     /// ★語は符号で切り替える（作者指示2026-09-23「『過不足:n%』は意味が分からないので『余剰n%』『不足n%』を切り替える」）。
     ///   これが2026-09-07 (5) の「語は『過不足』1本」を上書きする（同じ作者の新しい指示が勝つ）。旧はコロン付きの
     ///   「過不足:+12%／過不足:-8%」で、符号だけが意味を担っていた。
-    /// ★語と色は**同じ否定形の式**から出す＝`!(rate &lt; 0)` が真なら「余剰」＋緑（<see cref="PPlus"/>）、偽なら「不足」＋赤。
+    /// ★語と色は**同じ否定形の式**から出す＝`!(rate &lt; 0)` が真なら「余剰」＋墨、偽なら「不足」＋赤（割合の色の 1 つの定義・2026-12-16）。
     ///   これで語と色が食い違う断面が原理的に無い（呼び出し側の `SurplusBrush` の式＝カードと州別テーブルの両方＝と同一の否定形）。
     /// ★**0の扱い**：ちょうど0は「余剰0%」（`!(0 &lt; 0)` が真＝緑側）。0へ丸まる負（−0.4%など）は「不足0%」＋赤＝
     ///   語が符号を語り、数は丸めたままにする（「不足0%」は"ほんの僅かに足りない"の意。0.5%刻みの語を新設しない）。
@@ -563,7 +541,7 @@ public partial class GameViewModel
                 bool hasPd = worldP > 1e-6 && domP > 1e-9 && !(gi < unavail.Length && unavail[gi]);
                 double pdg = hasPd ? domP / worldP - 1.0 : 0;
                 nd.PriceDiff = hasPd ? Fmt.Share(pdg + 1.0) : "";
-                nd.PriceDiffBrush = hasPd ? InkBrushOf(MarketTables.RatioInk(pdg)) : PNameText;
+                nd.PriceDiffBrush = hasPd ? SeverityBrushes.Of(ShareInk.Ratio(pdg)) : PNameText;
             }
             nd.Accent = blocked ? PAccTechShort : TierAccent(d.Tier);
             blockedOf[gi] = blocked; inactiveOf[gi] = inactive;   // 地色・枠・沈みは選択と併せて ApplyProdSelection が塗る（式は1箇所）
@@ -574,13 +552,13 @@ public partial class GameViewModel
             //   （作者指示2026-09-07「マイナスのボタンは最初から表示する」＝0の時も隠さない）。
             // ★2026-11-04（作者「国営と民営の数を分ける必要を感じない＝合計値」「実質稼働数（工場数×稼働率）で表示」「稼働率が低い場合は色（赤→黄→緑）」）：
             //   1行目＝国営＋民営の完成した合計棟数（まだ建っていない意志があれば「+差分」を足す＝▲を押した手応え）。
-            //   2行目＝稼働率（「稼働45%」・棟が無い財は「稼働—」）。色は稼働率で赤→黄→緑（<see cref="UtilColor"/>・棟が無い間は墨）。
+            //   2行目＝稼働率（「稼働45%」・棟が無い財は「稼働—」）。色は割合の色の 1 つの定義（ShareInk.Util＝80% 未満で琥珀・50% 未満で赤・2026-12-16）・棟が無い間は灰。
             //   内訳（国営・民営・建設予定・全国目標・稼働率）は縦線のツールチップ（FactoryTip）に残る。
             int totU = stU + pvU, wantU = planU - totU;
             double utilV = !(util > 0) ? 0 : util < 1 ? util : 1;   // NaN（産出なし＝未測定）は0・上限1（否定形で NaN を落とす）
             nd.TotalCount = wantU > 0 ? $"合計{totU}+{wantU}" : $"合計{totU}";
             nd.RunningCount = RunningText(totU, utilV);
-            nd.RunningBrush = totU > 0 ? UtilColor(utilV) : PDimText;
+            nd.RunningBrush = totU > 0 ? SeverityBrushes.Of(ShareInk.Util(utilV)) : PDimText;
             nd.CanUpFactory = planU < _player.FactoryTargetMax;
             nd.CanDownFactory = planU > stU + pvU + pendU;
             nd.FactoryTip = $"国営 {stU}棟　民営 {pvU}棟　建設予定 {pendU}棟　全国目標 {planU}棟　稼働率 {Fmt.Share(utilV)}";
@@ -803,10 +781,10 @@ public partial class GameViewModel
                 ProdTip = utilTip,   // 稼働率とその内訳（項目5で設備欄から移設・全国値）
                 // 過不足＝生産に対する比（項目3・2026-08-10）。絶対量（生産・消費・その差）はツールチップで読む
                 Surplus = !(surplusRate > double.MinValue && surplusRate < double.MaxValue) ? "—" : Fmt.SignedPct(surplusRate),
-                SurplusBrush = !(surplusRate < 0) ? PPlus : PMinus,
+                SurplusBrush = !(surplusRate < 0) ? SeverityBrushes.Normal : SeverityBrushes.Danger,   // 割合の色の 1 つの定義（不足＝危険の赤・余剰は墨・2026-12-16）
                 SurplusTip = $"生産 {Fmt.Qty(m.LastProduced)}/月　消費 {Fmt.Qty(m.LastSold)}/月　差 {(m.LastProduced - m.LastSold >= 0 ? "＋" : "−")}{Fmt.Qty(Math.Abs(m.LastProduced - m.LastSold))}",
                 MatCost = matWorld > 1e-6 ? $"{Fmt.SignedPct(mdiff)}" : "—",
-                MatCostBrush = mdiff <= 0 ? PPriceBelow : PPriceAbove,
+                MatCostBrush = SeverityBrushes.Of(ShareInk.Ratio(mdiff)),   // 世界価格比と同じ色（2026-12-16）
             }));
         }
         keyed.Sort((a, b) => b.prod.CompareTo(a.prod));
@@ -862,14 +840,6 @@ public partial class GameViewModel
         return detail;
     }
 
-    private static readonly Dictionary<string, IBrush> InkBrushMemo = new();
-    /// <summary>16 進の墨色（null＝既定の墨）→ブラシ。16 進ごとに 1 本を使い回す。</summary>
-    private static IBrush InkBrushOf(string? hex)
-    {
-        if (hex is null) return PNameText;
-        if (!InkBrushMemo.TryGetValue(hex, out var b)) InkBrushMemo[hex] = b = new SolidColorBrush(Color.Parse(hex));
-        return b;
-    }
 
     /// <summary>縦線の 2 段目＝稼働率（「稼働45%」）。棟が無い財は「稼働—」。</summary>
     public static string RunningText(int totalBuildings, double util) => totalBuildings > 0 ? $"稼働{Fmt.Share(util)}" : "稼働—";

@@ -14,7 +14,7 @@ namespace PriceOfBread.App.ViewModels;
 /// <summary>選択財の欄のレシピ 1 本。<see cref="Title"/>＝「石炭×0.87 + 鉄×0.97」（労働も含む・作者 12-15「A×0.5 + B×1」）。
 /// <see cref="Cost"/>＝そのレシピの生産コストの推移（四半期・£）・<see cref="Price"/>＝同じ目盛りに重ねる販売価格の推移・<see cref="CostNow"/>＝今の生産コスト。
 /// <see cref="Cheapest"/>＝レシピが 2 本以上ある時、解禁されたうちで今の生産コストが一番安い物（作者 12-15「採用される最安値レシピは枠で囲む」）。</summary>
-public sealed record ProdRecipeChart(string Title, IReadOnlyList<double> Cost, IReadOnlyList<double> Price, string CostNow, bool Cheapest, bool Open, bool HasLine);
+public sealed record ProdRecipeChart(string Title, IReadOnlyList<double> Cost, IReadOnlyList<double> Price, string CostNow, bool Cheapest, bool Open, bool HasLine, string Key = "", bool Selected = false);
 
 /// <summary>選択財の欄の価格のマス（販売価格＝自国・世界価格の推移）。グラフの 2 列の並びの先頭に置く（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）」で空いた右下をレシピが使う）。</summary>
 public sealed record ProdPriceChart(IReadOnlyList<double> Sale, IReadOnlyList<double> World, string SaleNow, string WorldNow, bool HasLine);
@@ -48,8 +48,20 @@ public partial class GameViewModel
 
     /// <summary>上の行の労働力（労働の表の 3 行を横に並べる・作者の指示 2026-12-15「労働力は横ならべにする」）。</summary>
     [ObservableProperty] private IReadOnlyList<ProdLaborChip> _prodLaborItems = [];
+    /// <summary>労働力の 1 つの数＝需要−供給の人数（千人の値を人へ・小数点以下は四捨五入・「−4,130人」・作者 2026-12-16）。</summary>
     partial void OnProdLaborTableChanged(TableSnapshot value)
-        => ProdLaborItems = value.Rows.Select(r => new ProdLaborChip(r.Name, r.Cells.Count > 1 ? r.Cells[1].Text : "")).ToList();
+    {
+        int c = -1;
+        for (int i = 0; i < value.Columns.Count; i++) if (value.Columns[i].Key == "gapPeople") c = i;
+        ProdLaborItems = value.Rows.Select(r => new ProdLaborChip(r.Name, c >= 0 && c < r.Cells.Count ? PeopleCount(r.Cells[c].Sort) : "")).ToList();
+    }
+
+    private static string PeopleCount(double thousands)
+    {
+        if (!double.IsFinite(thousands)) return "—";
+        double n = System.Math.Round(thousands * 1000, System.MidpointRounding.AwayFromZero);
+        return (n < 0 ? DisplayFormat.Minus : "") + System.Math.Abs(n).ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + "人";
+    }
 
     /// <summary>工場の席の棒を作り直す（生産のページの更新と財の選びが呼ぶ）。</summary>
     private void RefreshProdSeats()
@@ -93,6 +105,44 @@ public partial class GameViewModel
         ProdChartCells = [new ProdPriceChart(sale, wld, ProdSalePriceNow, ProdFlowWorldPriceNow, ProdFlowHasPrice), .. ProdRecipes];
     }
 
+    /// <summary>選んでいるレシピの鍵（<see cref="ProductionDiag.RecipeCost.Key"/>）。null＝既定（一番安い開いたレシピ）。財を替えると null に戻る。</summary>
+    private string? _prodSelRecipe;
+
+    /// <summary>レシピの欄を押した＝その財の配線をそのレシピに替える（作者 2026-12-16「レシピを選択すると、そのレシピの配線を表示」）。</summary>
+    public void SelectProdRecipe(string key)
+    {
+        if (_prodSelGood < 0 || key.Length == 0) return;
+        _prodSelRecipe = key;
+        ApplyProdSelection();
+        RefreshProdFlow();
+    }
+
+    /// <summary>既定のレシピ＝開いているレシピのうち費用が一番安い物（開いた物が無ければ最初）。</summary>
+    private static int DefaultRecipeIndex(ProductionDiag.RecipeCost[] rc)
+    {
+        int k = -1;
+        for (int i = 0; i < rc.Length; i++)
+            if (rc[i].Open && (k < 0 || rc[i].Mc < rc[k].Mc)) k = i;
+        return k >= 0 ? k : rc.Length > 0 ? 0 : -1;
+    }
+
+    /// <summary>選んでいるレシピの番号（鍵が見つからなければ既定）。</summary>
+    private int SelectedRecipeIndex(ProductionDiag.RecipeCost[] rc)
+    {
+        if (_prodSelRecipe is { } key)
+            for (int i = 0; i < rc.Length; i++) if (rc[i].Key == key) return i;
+        return DefaultRecipeIndex(rc);
+    }
+
+    /// <summary>選んでいるレシピの材料の財（作り手が居なければ目録の既定のレシピの材料）。</summary>
+    private HashSet<int> SelectedRecipeInputs(int gi)
+    {
+        var rc = ProductionDiag.ExplainRecipeCosts(_player, gi);
+        int k = SelectedRecipeIndex(rc);
+        IEnumerable<Input> inputs = k >= 0 ? rc[k].Inputs : Catalog.Goods[gi].Inputs;
+        return inputs.Select(i => i.GoodId).ToHashSet();
+    }
+
     /// <summary>レシピ 1 本ずつの推移の絵。作り手が居なければ目録の既定のレシピを 1 本（首都の価格で積んだ材料費だけ・線なし）。</summary>
     private List<ProdRecipeChart> RecipeCharts(int gi, ProductionDiag.RecipeCost[] rc, IReadOnlyList<double> sale, double ex)
     {
@@ -108,13 +158,14 @@ public partial class GameViewModel
         if (rc.Length > 1)
             for (int i = 0; i < rc.Length; i++)
                 if (rc[i].Open && (cheap < 0 || rc[i].Mc < rc[cheap].Mc)) cheap = i;
+        int chosen = rc.Length > 1 ? SelectedRecipeIndex(rc) : -1;   // 1 本しか無い時は選ぶ物が無い＝印を出さない
         for (int i = 0; i < rc.Length; i++)
         {
             var r = rc[i];
             string t = RecipeExpr(r.Inputs);
             if (t.Length == 0) t = r.RecipeName;
             var cost = RecipeCostHistoryOf(gi, r.Key);
-            o.Add(new ProdRecipeChart(t, cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0));
+            o.Add(new ProdRecipeChart(t, cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0, r.Key, i == chosen));
         }
         return o;
     }
@@ -143,22 +194,24 @@ public partial class GameViewModel
         if (!(u.Capacity > QtyEps)) return ("—", PUtilText, "");
         bool low = u.Utilization < MaterialFillThreshold;
         string text = Fmt.Share(u.Utilization);
-        if (!low || !u.Valid) return (text, PUtilText, "");
+        var brush = SeverityBrushes.Of(ShareInk.Util(u.Utilization));   // 割合の色の 1 つの定義（札の稼働率と同じ・2026-12-16）
+        if (!low || !u.Valid) return (text, brush, "");
         var factors = new (string Label, double V)[]
         {
             ("採算", u.ProfitFactor),
             ("投入充足", u.InputFill),
             ("在庫調整", u.InventoryAdjust),
-            ("目標への追いつき", u.Inertia),   // 産出÷目標（前の月からの動きの遅れ）。目標が下がった直後は 100% を超える
+            // 「目標への追いつき」（産出÷目標＝前の月からの動きの遅れ）は出さない（作者 2026-12-16「稼働率の目標への追い付きは不要」）
         };
         int k = 0;
         for (int i = 1; i < factors.Length; i++) if (factors[i].V < factors[k].V) k = i;
+        if (!(factors[k].V < MaterialFillThreshold)) return (text, brush, "");   // 残りの因子がどれも高い（＝追いつきの遅れだけで低い）時は足かせを書かない（「採算 98%」は足かせに読めない）
         string limit = $"{factors[k].Label} {Fmt.Share(factors[k].V)}";
         if (k == 1)
         {
             var (bn, fill) = ProductionFlow.Bottleneck(_player, gi);
             if (bn >= 0 && fill < MaterialFillThreshold) limit += $"（{Catalog.Goods[bn].Name} {Fmt.Share(fill)}）";
         }
-        return (text, PMinus, limit);
+        return (text, brush, limit);
     }
 }

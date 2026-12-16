@@ -110,7 +110,7 @@ public class ProductionMarketTablesTests
             var ratioCell = (NumberCell)r.Cells[2]!;
             double dom = ((NumberCell)r.Cells[1]!).Value, world = Sim.Market.Price[g], ratio = ratioCell.Value;
             if (!double.IsNaN(ratio)) Assert.Equal(dom / world, ratio, 9);
-            Assert.Equal(MarketTables.RatioInk(ratio - 1.0), ratioCell.Ink);   // 色は世界価格比の 1 本の関数（高騰は赤系・下落は青系・濃さは離れに比例）
+            Assert.Equal(ShareInk.Ratio(ratio - 1.0), ratioCell.Ink);   // 色は割合の色の 1 つの定義（高騰は赤・下落は青・近いのは墨）
             if (ratio > 1.005) Assert.StartsWith("#", ratioCell.Ink);
             double dem = ((NumberCell)r.Cells[3]!).Value, sup = ((NumberCell)r.Cells[4]!).Value;
             Assert.True(dem > 0 || sup > 0);
@@ -153,13 +153,16 @@ public class ProductionMarketTablesTests
     }
 
     [Fact]
-    public void 世界価格比の色は高騰が赤_下落が青で_濃さは100パーセントからの離れに比例する()
+    public void 割合の色は3段_世界価格比は高騰が赤_下落が青_近いのは墨()
     {
-        Assert.Null(MarketTables.RatioInk(0.0));
-        Assert.Null(MarketTables.RatioInk(double.NaN));
-        Assert.Equal("#B02418", MarketTables.RatioInk(1.0));    // 離れが 100% 以上＝最も濃い赤
-        Assert.Equal("#2F6EA5", MarketTables.RatioInk(-1.0));   // 下落の側の最も濃い青
-        Assert.NotEqual(MarketTables.RatioInk(0.01), MarketTables.RatioInk(0.07));   // 101% と 107% は濃さが違う
-        Assert.Equal(MarketTables.RatioInk(1.0), MarketTables.RatioInk(2.07));       // 307% は上限で頭打ち
+        Assert.Null(ShareInk.Ratio(0.0));
+        Assert.Null(ShareInk.Ratio(double.NaN));
+        Assert.Null(ShareInk.Ratio(0.07));                        // 107% は墨（10% 以内）
+        Assert.Equal(ShareInk.Danger, ShareInk.Ratio(0.2));       // 120% は赤
+        Assert.Equal(ShareInk.Below, ShareInk.Ratio(-0.2));       // 80% は青
+        Assert.Null(ShareInk.Util(0.9));                          // 稼働率 90% は墨
+        Assert.Equal(ShareInk.Caution, ShareInk.Util(0.6));       // 60% は琥珀
+        Assert.Equal(ShareInk.Danger, ShareInk.Util(0.3));        // 30% は赤
+        Assert.Null(ShareInk.HighIsBad(double.NaN, 0.25, 0.5));   // NaN は墨
     }
 }

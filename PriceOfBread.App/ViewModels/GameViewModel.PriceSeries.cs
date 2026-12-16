@@ -20,8 +20,8 @@ public partial class GameViewModel
     /// この系列を持たないセーブを読んだ直後や、途中で現れたレシピは、過ぎた四半期を数でない値で埋める（線は非有限の点を飛ばす＝今の値で平らな偽の線を作らない）。役務は価格の線を持たない。</summary>
     private void SamplePriceSeries()
     {
-        int quarters = (int)_simDays / Calendar.DaysPerQuarter;
-        if (quarters < 1) return;
+        // 点の数＝始めた月の 1 点＋過ぎた四半期の数（始めた直後から線が見える・2026-12-16 作者「選択財の価格グラフが見えていない」＝旧は最初の四半期が終わるまで 0 点だった）
+        int quarters = (int)_simDays / Calendar.DaysPerQuarter + 1;
         double ex = _player.ExchangeRate;
         var wp = _sim.Market.Price;
         for (int g = 0; g < Catalog.Goods.Length; g++)

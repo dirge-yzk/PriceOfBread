@@ -83,7 +83,7 @@ public static class TradeTables
         [
             Col.Text<TradeLine>("name", "財名", l => l.Name),
             Col.Number<TradeLine>("value", "金額", Unit.MoneyPerMonthSmall, l => l.MonthlyValue),
-            Col.Number<TradeLine>("priceRatio", "世界価格比", Unit.Share, l => l.PriceRatio, ink: l => MarketTables.RatioInk(l.PriceRatio - 1.0)),   // 財の値段の表と同じ名・書式・色（旧は「価格比 ×0.34」）
+            Col.Number<TradeLine>("priceRatio", "世界価格比", Unit.Share, l => l.PriceRatio, ink: l => ShareInk.Ratio(l.PriceRatio - 1.0)),   // 財の値段の表と同じ名・書式・色（旧は「価格比 ×0.34」）
             Col.Number<TradeLine>("fraction", fractionName, Unit.Share, l => l.Fraction),
             Col.Text<TradeLine>("partner", partnerName, l => l.Partner),
         ]);

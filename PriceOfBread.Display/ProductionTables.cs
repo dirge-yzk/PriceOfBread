@@ -138,7 +138,8 @@ public sealed record GoodLine(int Good, string Name, bool IsFactory, bool None, 
                               int State, int Private, int Pending, int Planned, ProductionFlow.SeatLine Seats = default);
 
 /// <summary>労働の表の 1 行（労働の財ごと）。<paramref name="Floor"/>＝最低賃金法の床（法が無い・効かない財は NaN）／<paramref name="BoundShare"/>＝能力のうち値段が床の近く以下の割合（床が立たなければ NaN）。</summary>
-public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare);
+/// <paramref name="GapPeople"/>＝需要−供給を人数（千人）に直した物（州ごとに担い手の階級の人数÷その労働の供給を掛けて足す・供給の無い州は国の平均の比）。</summary>
+public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare, double GapPeople = double.NaN);
 
 /// <summary>生産ページの表（財の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
 public static class ProductionTables
@@ -237,6 +238,9 @@ public static class ProductionTables
         {
             double demand = 0, supply = 0, humanSupply = 0, cap = 0, priceW = 0, priceSimple = 0; int nr = 0;
             double floorW = 0, capForFloor = 0, bound = 0;
+            var gaps = new List<(double Gap, double Heads)>();   // 州ごとの需要−供給（労働の量）と 1 単位あたりの人数（千人）
+            double sizeAll = 0, lpAll = 0;
+            int cls = ProductionFlow.LaborClass(id);
             bool floorOn = MinimumWageFloor.Applies(law, id);
             foreach (var r in w.Regions)
             {
@@ -247,9 +251,14 @@ public static class ProductionTables
                 cap += c;
                 // 供給の列は上限と同じ集合（人力の行・同じ担い手の POP・倒産していない）の実産出で足す＝分子と分母を同じ規則に（供給 ≦ 上限・V7）。
                 //   州の市場の産出（LastProduced）には畜力・蒸気機関などの人力でない行の産出も入るので、そのまま足すと人力の上限を超える。賃金の重みと技師（上限なし）は州の市場の産出のまま。
+                double hs = 0;
                 if (id != Catalog.AdvLaborId)
                     foreach (var sp in r.Producers)
-                        if (sp.GoodId == id && EconomyStep.IsHumanLaborSupply(sp) && !sp.Bankrupt && sp.LaborPopIndex == lp) humanSupply += sp.Output;
+                        if (sp.GoodId == id && EconomyStep.IsHumanLaborSupply(sp) && !sp.Bankrupt && sp.LaborPopIndex == lp) hs += sp.Output;
+                humanSupply += hs;
+                double heads = ProductionFlow.HeadsPerLabor(r, id, cls, w.Coef.TargetStockFloor);
+                gaps.Add((m.LastDemand - (id == Catalog.AdvLaborId ? m.LastProduced : hs), heads));
+                if (heads > 0) { sizeAll += heads * m.LastProduced; lpAll += m.LastProduced; }
                 if (floorOn && c > 1e-9 && lp >= 0)
                 {
                     double f = MinimumWageFloor.PerUnit(r, id, law);
@@ -261,18 +270,28 @@ public static class ProductionTables
             double floor = floorOn && capForFloor > 1e-9 ? floorW / capForFloor : double.NaN;
             double boundShare = floorOn && capForFloor > 1e-9 && floorW > 0 ? bound / capForFloor : double.NaN;
             result.Add(new LaborLine(id, LaborName(id), wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
-                 floor, boundShare));
+                 floor, boundShare, GapPeople(gaps, lpAll > 0 ? sizeAll / lpAll : 0)));
         }
         return result;
     }
 
-    /// <summary>労働の表での呼び名（財名は変えない・この表だけ・作者の指示 2026-11-29）。</summary>
-    private static string LaborName(int id) => id == Catalog.FarmLaborId ? "農家" : id == Catalog.AdvLaborId ? "高度人材" : "労働者";
+    /// <summary>州ごとの需要−供給を人数（千人）に直して足す。供給の無い州（1 単位あたりの人数が測れない）は国の平均の比を使う（その州の需要が消えないように）。</summary>
+    private static double GapPeople(List<(double Gap, double Heads)> gaps, double avgHeads)
+    {
+        double sum = 0;
+        foreach (var (gap, heads) in gaps) sum += gap * (heads > 0 ? heads : avgHeads);
+        return sum;
+    }
+
+    /// <summary>労働の表での呼び名（財名は変えない・この表だけ・作者の指示 2026-11-29・工場の労働は「工場労働者」＝作者 2026-12-16）。</summary>
+    private static string LaborName(int id) => id == Catalog.FarmLaborId ? "農家" : id == Catalog.AdvLaborId ? "高度人材" : "工場労働者";
 
     /// <summary>労働の表（名前と需要−供給の 2 列だけ・作者の指示 2026-11-29）。最低賃金の床と床の近くの割合は閾値なので列に出さない（原則 3・B13）。</summary>
     public static Table<LaborLine> Labor { get; } = new("production.labor", "労働の表", Page.Production, LaborLines, l => l.Good.ToString(), l => l.Name,
     [
         Col.Text<LaborLine>("name", "名前", l => l.Name),
         Col.Number<LaborLine>("gap", "需要−供給", Unit.Quantity, l => l.Demand - l.Supply),
+        // 需要−供給の人数（作者 2026-12-16「数字は〇人にして、小数点以下は四捨五入」＝生産のページの上の行が読む）
+        Col.Number<LaborLine>("gapPeople", "需要−供給の人数", Unit.People, l => l.GapPeople),
     ]);
 }

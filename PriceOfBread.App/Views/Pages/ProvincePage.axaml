@@ -10,10 +10,11 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Border Padding="14,10" IsVisible="{Binding ShownHover, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="3">
-                    <WrapPanel Orientation="Horizontal" Margin="0,0,12,0">   <!-- 折り返すときは括弧の前で切る（点検2回目 2-4） -->
-                        <TextBlock Text="{Binding ShownHover.TitleHead}" FontWeight="Bold" FontSize="{StaticResource FontTitle}" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding ShownHover.TitleNote}" FontWeight="Bold" FontSize="{StaticResource FontTitle}" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap"/>
-                    </WrapPanel>
+                    <!-- 州名を左寄せ・国名を右寄せ（作者 2026-12-16「州を押した時の表示　州名を左寄せ 国名を右寄せに」）。国名が長い時は国名の側で折り返す -->
+                    <Grid ColumnDefinitions="Auto,12,*">
+                        <TextBlock Grid.Column="0" Text="{Binding ShownHover.TitleHead}" FontWeight="Bold" FontSize="{StaticResource FontTitle}" Foreground="{StaticResource InkBrush}" VerticalAlignment="Top"/>
+                        <TextBlock Grid.Column="2" Text="{Binding ShownHover.TitleNote}" FontWeight="Bold" FontSize="{StaticResource FontTitle}" Foreground="{StaticResource InkBrush}" TextWrapping="Wrap" TextAlignment="Right" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                    </Grid>
 
                     <!-- ★支配度 §7（2026-09-07 作者指示「半円で」）：4区分の半円＋外周の帯（10年前の国家区分）＋凡例。区分が動く世界だけ（HasRule）。
                          色＝国家:鋼青（議会と同じ「制度」）・在地勢力:褐（Bronze）・外国勢力:琥珀（Amber）・無統治:淡墨＝政治タブ（王権=金・革命=錆）と同時に見えるので金/錆は使わない（レビュー2026-09-07）

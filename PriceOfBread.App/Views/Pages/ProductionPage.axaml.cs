@@ -142,6 +142,16 @@ public partial class ProductionPage : UserControl
         }
     }
 
+    // 選択財のレシピの欄を押す＝その財の配線をそのレシピに替える（作者 2026-12-16）
+    private void OnProdRecipePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is Control c && c.DataContext is ViewModels.ProdRecipeChart r && DataContext is ViewModels.GameViewModel vm)
+        {
+            vm.SelectProdRecipe(r.Key);
+            e.Handled = true;
+        }
+    }
+
     // 生産タブ：空き領域のドラッグで画面（グラフ）を移動。ノード上の押下は上でHandled済み＝ここには来ない
     private ScrollViewer? _prodScroll;
     private bool _prodPanning;
