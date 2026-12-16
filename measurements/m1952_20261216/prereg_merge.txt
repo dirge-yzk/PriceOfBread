@@ -1,0 +1,20 @@
+(1952) 合流（波277）の予言（merge の前にコミットする・書き手 Opus 5.5・12-16 19:50）
+
+入れる線：恒等 c277ah (1950・頭 d78e6dccf・scripts と measurements だけ)・恒等 c277eq (1951・頭 c2386ee7f・フルスイートの木 b2f710776)。挙動の線 0 本。
+merge の順：ah → eq。衝突の予言：0（ah は scripts/instruments/ident/ident_check.py・scripts/instruments/c277ah・measurements/m1950_* だけ。eq は ident に触れない）。
+消す名の grep（★(773)）：eq が消す FactorySlots・SlotWear・BuildSeesVacancy・RecipeEquipment は ah の差分に 0 行。POB_COEF でこの名を渡す台本は eq の木に 0 行。
+
+⓪：省く予言。合わせた木の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui が eq のフルスイートの木 b2f710776 から 0 行（ah はこの 3 つに 0 行・eq の b2f710776..c2386ee7f は measurements だけ）。push する頭も同じなら後のフルスイートも回さない。
+
+腕 Z：合わせた木（ah と eq を入れた木）で段 2・ARMB=5:6・宣言 --stage2 --tests-delta -14（ah 0・eq -14）・--grown-ok なし・--added-tables なし・--cost-allow なし。道具は合わせた木の ident_check.py（ah で直した物）。
+予言する札：〈判定: 恒等〉。
+ - 素の 5 種の成績表は b5_20261216_m1947 と名乗り行を除いて全行一致。
+ - 計器つき 5 種（種 6〜10）の成績表は b10_20261216_m1947_ins と見出しの比べで新しい行 0（(1947)(1949) で出た〈緑／★赤〉〈合格／未達〉の偽の不一致が出ないこと＝ah の本番の確かめ）。
+ - 計器の表（段 2・全部の表）は INSRAW D:/PoB_work/keep_1947/base_ins と既知の揺れ（KNOWN）を除いてバイト一致・新しい表 0・消えた表 0。
+ - .cost の推定 236.1 秒のまま（計算量の差の予言 0 秒）。
+ - 試験の数 4126 → 4112（Tests 3750＋Tests.Ui 362）・FullLength 6。
+ - 不一致の札が出たら：ah の道具が原因なら記録に書く。中身の違い（軌道・表）なら eq を外した木（ah だけ）で起こし直す（作者のセッションの段のとおり）。
+
+止める線の段：恒等の線だけ＝止める線は腕 Z の不一致と試験の赤だけ。M・S11・素の 5 種（成績表の別の回し）は回さない（挙動 0・上書き 26 (d)(e)）。
+記録の段：反証役の〈中〉（eq の V1・V2 の削除で突然変異の番人が消えた件・GenderTests の閾値の書き換え）は次の波の番号つきの行に起票する。〈低〉は記録だけ。
+基線は m1947 のまま。ident.cfg は TESTS_NONFULL を 4112 へ（BASE_COMMIT と STAGE_BASE は f1de732af のまま）。
