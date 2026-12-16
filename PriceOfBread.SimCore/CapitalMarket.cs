@@ -181,7 +181,7 @@ public static class CapitalMarket
         if (Instruments.On) Instruments.InvfinStage(nations, 2);
 
         double intPool = 0, intPaid = 0;
-        for (int i = 0; i < n; i++) { intPool += w[i].ForeignIntPaidThisQuarter * e[i]; intPaid += w[i].ForeignIntPaidThisQuarter; w[i].ForeignIntPaidThisQuarter = 0; }
+        for (int i = 0; i < n; i++) { intPool += w[i].ForeignIntPaidThisQuarter * e[i]; intPaid += w[i].ForeignIntPaidThisQuarter; }
         for (int i = 0; i < n; i++)
         {
             double delta = (w[i].ForeignDebt - w[i].PrevForeignDebt).Value;
@@ -189,7 +189,7 @@ public static class CapitalMarket
             if (System.Math.Abs(delta) < 1e-9) continue;
             AdjustClaims(nations, i, delta);
         }
-        if (intPool > 1e-9)
+        if (intPool > 0)   // (1967) 塵も配る＝溜まりは配れると決まってから 0 へ戻す（名簿 367）
         {
             double claims = 0; for (int i = 0; i < n; i++) claims += (w[i].ForeignBondClaims * e[i]).Value;
             double basis = claims;
@@ -204,7 +204,12 @@ public static class CapitalMarket
                     if (k > 0) { GiveGold(w[i], k); fx += k; }
                 }
             }
+            else
+            {   // 配る先が無い＝払った国の国庫へ返す（fx には載せない）
+                for (int i = 0; i < n; i++) World.Transfer((null, null), (w[i], null, null), w[i].ForeignIntPaidThisQuarter, TreasuryCat.OtherIn);
+            }
         }
+        for (int i = 0; i < n; i++) w[i].ForeignIntPaidThisQuarter = 0;
         if (w[0].Diplomacy is { } dip) dip.CumulativeFxResidual += fx;
         if (Instruments.On) Instruments.InvfinStage(nations, 3);
         ProbeDiff("外債利払い");
