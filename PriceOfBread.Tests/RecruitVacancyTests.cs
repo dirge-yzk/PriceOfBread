@@ -62,7 +62,8 @@ public class RecruitVacancyTests
         // (1976) 予約の 0 戻しは段の外（ClearRecruitReservations・CrossBorderStageHeadTests.G2）＝招聘の段の後の予約は、払った支度金（国庫の減り）の分だけ減る
         double paid = t0 - dst.Treasury.Value;
         Assert.True(paid > 0, $"対照：支度金を払っていない（国庫の減り {paid}）");
-        Assert.True(System.Math.Abs(dst.RecruitBudget - (1e9 - paid)) <= 1e-9 * 1e9, $"予約 {dst.RecruitBudget} が 予約−支度金 {1e9 - paid} と違う");
+        double tol = 1e-9 * paid + 4e-15 * (1e9 + System.Math.Abs(t0));   // 支度金に対する相対の幅＋予約と国庫の丸めの幅（支度金が小さくても〈減っていない〉を許さない）
+        Assert.True(System.Math.Abs(dst.RecruitBudget - (1e9 - paid)) <= tol, $"予約 {dst.RecruitBudget} が 予約−支度金 {1e9 - paid} と違う");
     }
 
     /// <summary>T2：空席の比で配る（a：b＝3：1 なら着いた量も 3：1）。</summary>
