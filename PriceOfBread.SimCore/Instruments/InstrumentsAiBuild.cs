@@ -5,7 +5,7 @@ public static partial class Instruments
 {
     internal const string AibHeaderText = "quarter\tyear\tnation\tcalls\treturnFundingCount\treturnRoomCount\troomEntryPerMonthMean\tbufferEntryMean\ttreasuryEntryStock\t"
         + "overCostCapCandidateCount\tstartedCount\tstartedOverCapCount\trefusedCount\tskipRoomCount\tstartedOutlayPerMonth\tstartedByCategory\tstartedGoods\toverCapGoods\tskippedGoods\t"
-        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods	pickRegions	pickDiff	oldOutside	newOutside\tpendRegionSum\tpendBuildingCount\tpendGateClosedCount\tpendAffordLowCount\tpendTreasuryLowCount\tpendIdleOtherCount\tpendIdleOutlayPerMonth\tbuildingOutlayPerMonth\tpendRegionPickCount\tpendRegionStartedCount\tpendRegionPickGoods\tstateUnitsMaxNG\tnonSeatDoneRgo\tnonSeatDonePre";
+        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods	pickRegions	pickDiff	oldOutside	newOutside\tpendRegionSum\tpendBuildingCount\tpendGateClosedCount\tpendAffordLowCount\tpendTreasuryLowCount\tpendIdleOtherCount\tpendIdleOutlayPerMonth\tbuildingOutlayPerMonth\tpendRegionPickCount\tpendRegionStartedCount\tpendRegionPickGoods\tstateUnitsMaxNG\tnonSeatDoneRgo\tnonSeatDonePre\traiseInBuildCount\tstateProdCount\tstateProdBuildingCount";
 
     sealed class AibAcc
     {
@@ -13,6 +13,7 @@ public static partial class Instruments
         public double RoomSum, BufferSum, TreasuryEntry, StartedOutlay;
         public int PendRegions, PendBuilding, PendGate, PendAfford, PendTreasury, PendOther, PendPick, PendStarted;   // (1634) c191fd 国営の待ち（目標＞棟）の入口の断面と、待ちのある州の選びと着工
         public double PendIdleOutlay, BuildingOutlay;
+        public int RaiseInBuild, StateProd, StateProdBuilding;   // (1957) c279fb 工事中の作り手の目標を上げた回・入口の国営の作り手（目標か持分が正）と、そのうち工事中（計器が世界から自分で数える）
         public int NonSeatDoneRgo, NonSeatDonePre;   // (1953) c278fb 四半期に完成した国営の建設のうち席の道でない作り手の件数（Eligible でない＝RGO ほか・置く前の州の Eligible な工場）
         public readonly SortedDictionary<string, int> PendPickGoods = new(StringComparer.Ordinal);
         public readonly SortedDictionary<string, int> ByCategory = new(StringComparer.Ordinal), StartedGoods = new(StringComparer.Ordinal), OverCapGoods = new(StringComparer.Ordinal), SkippedGoods = new(StringComparer.Ordinal),
@@ -33,6 +34,7 @@ public static partial class Instruments
             bool any = false;
             foreach (var p in r.Producers)
             {
+                if (p.StateTarget > 0 || p.BuiltScale > 0) { a.StateProd++; if (p.ConstructionLeft > 0) a.StateProdBuilding++; }   // (1957) 入口の国営の作り手と工事中の印
                 if (p.ConstructionLeft > 0) a.BuildingOutlay += Calendar.PerDayToPerMonth(p.ConstructionPayPerDay) + World.ConstructionMaterialPerMonth(r, p, w.Coef);
                 double n = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced), gap = p.StateTarget * n - p.BuiltScale;   // (1953) 待ち＝不足（目標×1 棟の u−国営の持分）が正（計器が自分で数える・丸めの守りは相対 1e-9）
                 if (!(gap > 1e-9 * n)) continue;
@@ -124,6 +126,13 @@ public static partial class Instruments
         string cat = Catalog.FactorySpec(goodId).Category; a.ByCategory.TryGetValue(cat, out var k); a.ByCategory[cat] = k + 1;
     }
 
+    /// <summary>(1957) c279fb AI の +1 棟が工事中の作り手を選び、目標だけを上げた（次の工事は今の工事の完成の後）。</summary>
+    internal static void AiBuildRaisedInBuild(World w)
+    {
+        if (!Tg.AiBuild) return;
+        AibAccs.GetOrCreateValue(w).RaiseInBuild++;
+    }
+
     /// <summary>(1953) c278fb 国営の建設の完成（Instruments.FacilityCompleted から）。席の道でない作り手（Eligible でない＝RGO ほか・置く前の州の Eligible な工場）を分けて数える。</summary>
     internal static void AibCompleted(World w, Region r, Producer p)
     {
@@ -140,7 +149,7 @@ public static partial class Instruments
             var a = AibAccs.GetOrCreateValue(n.World);
             a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
             a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
-            a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear(); a.NonSeatDoneRgo = a.NonSeatDonePre = 0;
+            a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear(); a.NonSeatDoneRgo = a.NonSeatDonePre = 0; a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0;
             a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
         }
     }
@@ -181,10 +190,10 @@ public static partial class Instruments
             I(a.BestN), I(a.BestDead), I(a.RootDropped), Join(a.BestDeadGoods), Join(a.DroppedGoods), Join(a.DroppedBlockers),
             I(builtU), I(builtIdleU), Join(builtIdleGoods), I(a.PickRegions), I(a.PickDiff), I(a.OldOutside), I(a.NewOutside),
             I(a.PendRegions), I(a.PendBuilding), I(a.PendGate), I(a.PendAfford), I(a.PendTreasury), I(a.PendOther), F(a.PendIdleOutlay), F(a.BuildingOutlay),
-            I(a.PendPick), I(a.PendStarted), Join(a.PendPickGoods), I(stUnits.Max()), I(a.NonSeatDoneRgo), I(a.NonSeatDonePre)));
+            I(a.PendPick), I(a.PendStarted), Join(a.PendPickGoods), I(stUnits.Max()), I(a.NonSeatDoneRgo), I(a.NonSeatDonePre), I(a.RaiseInBuild), I(a.StateProd), I(a.StateProdBuilding)));
         a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
         a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
-        a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear(); a.NonSeatDoneRgo = a.NonSeatDonePre = 0;
+        a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear(); a.NonSeatDoneRgo = a.NonSeatDonePre = 0; a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0;
         a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
     }
 }
