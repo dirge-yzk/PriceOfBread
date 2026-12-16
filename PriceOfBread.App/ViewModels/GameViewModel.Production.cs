@@ -847,14 +847,14 @@ public partial class GameViewModel
             Title = d.Name,
             Tier = TierLabel(gi),   // 見出しだけ素材の産地区分を出す（作者要望2026-09-07 (4)）
             LegalMonopoly = legalMonopoly,
-            // 国内消費＝Market.LastSold の合算＝**量**。廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。量は全て k 単位（Qty）。
+            // 国内消費＝Market.LastSold の合算＝**量**。廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。量は全て k 単位（Qty）の月の量＝「/月」を付ける（外部の画面レビュー 2026-12-16「単位と対象期間を付ける」・廃棄率は直近 1 年の比）。
             // 量の行（作者の指示 2026-12-15「情報欄は財の流れの方が見やすい」＝名前と値の 1 行ずつ・旧の 2 行の文字の列は廃止）。
             // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫の交易で輸出入だけ数字が立つ。
-            ProdText = unavail ? "—" : Fmt.Qty(prod[gi]),
-            SoldText = unavail ? "—" : Fmt.Qty(sold[gi]),
+            ProdText = unavail ? "—" : Fmt.Qty(prod[gi]) + "/月",
+            SoldText = unavail ? "—" : Fmt.Qty(sold[gi]) + "/月",
             // 輸出量・輸入量＝国をまたぐ取引だけ（貿易の表の量と同じ式・作者 12-15「輸入量: 輸出量:」）。州の市場の移出・移入（財の表の列）は自国の州の間の取引も含む
-            ExpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: true)),
-            ImpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: false)),
+            ExpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: true)) + "/月",
+            ImpText = unavail ? "—" : Fmt.Qty(TradeTables.MonthlyQuantity(_sim, _player, gi, exports: false)) + "/月",
             SpoilText = double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate),
             CanSubsidize = subOk,
         };

@@ -34,6 +34,13 @@ public class ProblemScanTests
     }
 
     [Fact]
+    public void 種類の並びは全ての種類を1回ずつ持ち_飢えが先頭()
+    {
+        Assert.Equal(Enum.GetValues<ProblemKind>().OrderBy(k => k), ProblemScan.KindOrder.OrderBy(k => k));
+        Assert.Equal(ProblemKind.RegionHunger, ProblemScan.KindOrder[0]);
+    }
+
+    [Fact]
     public void 読むだけ_走査の前後で盤面は1バイトも変わらない()
     {
         var (sim, w) = Board();
@@ -44,7 +51,7 @@ public class ProblemScanTests
     }
 
     [Fact]
-    public void 並びは種類の順_同じ種類は大きさの降順_鍵は重ならず_大きさは有限で床より大きい()
+    public void 並びは種類の並びの表の順_同じ種類は大きさの降順_鍵は重ならず_大きさは有限で床より大きい()
     {
         var (sim, w) = Board();
         var items = ProblemScan.Scan(sim, w);
@@ -56,7 +63,7 @@ public class ProblemScanTests
         });
         for (int i = 1; i < items.Count; i++)
         {
-            Assert.True((int)items[i].Kind >= (int)items[i - 1].Kind, "種類の宣言順に並ぶ");
+            Assert.True(Array.IndexOf(ProblemScan.KindOrder, items[i].Kind) >= Array.IndexOf(ProblemScan.KindOrder, items[i - 1].Kind), "種類の並びの表（KindOrder）の順に並ぶ");
             if (items[i].Kind == items[i - 1].Kind) Assert.True(items[i].Size <= items[i - 1].Size, "同じ種類の中は大きさの降順");
         }
         Assert.Equal(items.Select(p => p.Key).ToArray(), ProblemScan.Scan(sim, w).Select(p => p.Key).ToArray());   // 決定的

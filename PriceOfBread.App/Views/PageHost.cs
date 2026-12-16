@@ -13,6 +13,9 @@ public sealed class PageHost : Border
     private LayoutModel? _layout;
     private Func<Slot, Control>? _factory;
 
+    /// <summary>年表の帯の高さ（GameView.axaml の帯が読む唯一の値）と、帯の下の余白・帯の上の隙間。</summary>
+    public const double ChronicleHeight = 152, ChronicleBottomGap = 12, ChronicleTopGap = 4;
+
     public Slot? Current { get; private set; }
     public Control? Page { get; private set; }
 
@@ -48,6 +51,10 @@ public sealed class PageHost : Border
     {
         if (_layout is null || _factory is null) return;
         var want = _layout.Background;
+        // 地図でない背景（生産）は年表の帯の上で止める（外部の画面レビュー 2026-12-16「年表が供給の網と右の表の下部に重なり、比較中の行が隠れる」）。
+        // 地図は帯の下まで敷いたまま（帯の後ろも地図）。浮かぶ窓は帯に重なってよい（作者の指示 2026-11-23）＝窓の層は触らない。
+        double reserve = want != Slot.Map && _layout.ChronicleOpen ? ChronicleHeight + ChronicleBottomGap + ChronicleTopGap : 0;
+        if (Padding.Bottom != reserve) Padding = new Avalonia.Thickness(0, 0, 0, reserve);
         if (Current == want) return;
         SetContent(null, null);   // 外れる物を先に外してから載せる（同じ部品が 2 か所の親に付く瞬間を作らない）
         var page = _factory(want);

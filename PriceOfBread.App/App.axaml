@@ -449,6 +449,8 @@
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Focusable" Value="False"/>
+            <!-- 押せる行は指の形のカーソル（外部の画面レビュー 2026-12-16「問題行を押すと移動できるが、通常の文字列と見分けにくい」・ホバーの文は出さない） -->
+            <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource TraceBrush}"/>

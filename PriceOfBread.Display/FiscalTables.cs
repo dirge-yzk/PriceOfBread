@@ -226,6 +226,8 @@ public static class FiscalTables
         Col.Stage<BudgetLine>("stage", "段階", l => l.Stage),
         Col.Number<BudgetLine>("forecast", "予測", Unit.MoneyPerMonth, l => l.Forecast, hide: l => l.NoAmounts || l.NoForecast),
         Col.Number<BudgetLine>("actual", actualName, Unit.MoneyPerMonth, l => l.Actual, hide: l => l.NoAmounts),
+        // 予測との差＝実績−予測（外部の画面レビュー 2026-12-16「予測と実績の差を二つの列から暗算する必要がある」）。予測の無い項は出さない。外れの大きい行の色分けは閾値になるので置かない
+        Col.Number<BudgetLine>("diff", "予測との差", Unit.MoneyPerMonth, l => l.Actual - l.Forecast, hide: l => l.NoAmounts || l.NoForecast),
     ];
 
     /// <summary>支出の表の実績の列の名。</summary>
