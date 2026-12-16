@@ -185,3 +185,7 @@ grep の語：F2HhRec・F2MTot・StapleWant2・F2W・F2Tau・F2Rho・AssertShare
   - 下がった 2：建設の見た作り手 −26.6%・請求の見た作り手 −14.9%。
   - 合流の腕 Z に渡す --cost-allow に 3 つを足す（前半の §11 の字に無かった物）：DeadProdZeroPop・ZeroPopMonth・ClearingRows。
     ＝--cost-allow StapleLedgerPops,FoodMixPopGoods,ClaimProducers,ClearingFills,ClearingSkipsLB,ClearingRows,ConstructionSeen,DiploHegemonScans,DeadProdOther,DeadProdZeroPop,ZeroPopMonth,ConsumeZeroPopIndep,ConsumeSkipZeroPop
+(j) フルスイート（木 2b31b304b・15:17〜15:44・走査の束 282 本緑・FullLength 6 緑・savetest と leakhunt 緑）の赤 1：NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ。
+  - 区分：㊴〈軌道に依る値の番人〉（★(764) の値の取り直し・(1917)(1935) と同じ形）。値 212.06441499990416→212.0644150020103（相対 1e−12 の桁）。出所は main の pf（食の外の財の値段の因子の下の留めの削除）と c273ff を合わせた木の軌道。
+  - 旧の盤面に番人を固定する形に当たらない理由：Assert の文・前提（兵の数＞0）・対照（戦時の徴兵が立つ）は変えず、期待の値だけを合わせた木の実の値へ取り直す。対照の件数の Assert（兵の数の前提と徴兵の立ち）は元からある。
+  - 試験だけのコミット。直した後は赤だったクラスだけを回し直す（SimCore はフルスイートの木から 0 行）。
