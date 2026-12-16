@@ -59,16 +59,16 @@ public static partial class Instruments
         }
         foreach (var p in r.Pops) pop += p.Size;
         // (1630) 国営の目標の棟と席：旧の規則（切り上げの棟＜目標）と新の規則（目標の席−国営の席＞半棟）を同じ盤面で数える。席の道（置き済み・旗 FactorySlots と RecipeEquipment・Eligible）の目標が正の個体だけ。1 棟の席は FactoryEquipment.UnitSeats（純関数）を読む。
-        // (1953) c278fb 1 棟＝席 N（FactoryBuildScale）へ数え直す：旧の規則 2 つ（切り上げの棟＜目標・差＞半棟）と新の規則（差＞0＝比例で建てる）を同じ盤面で数える。
+        // (1953) c278fb 新の規則（差＞0＝比例で建てる・丸めの守りは相対 1e-9）も同じ盤面で数える（underPos）。
         int underCeil = 0, underHalf = 0, underPos = 0; double seatGap = 0;
         if (r.SlotsPlaced)
             foreach (var p in r.Producers)
             {
                 if (!FactoryEquipment.Eligible(p) || p.StateTarget <= 0) continue;
-                double u = w.Coef.FactoryBuildScale, want = p.StateTarget * u;
+                double u = FactoryEquipment.UnitSeats(p, w.Coef, true), want = p.StateTarget * u;
                 if (Math.Ceiling(p.BuiltScale / u - 1e-9) < p.StateTarget) underCeil++;
                 if (want - p.BuiltScale > 0.5 * u) underHalf++;
-                if (want - p.BuiltScale > 0) underPos++;
+                if (want - p.BuiltScale > 1e-9 * u) underPos++;
                 seatGap += want - p.BuiltScale;
             }
         double dep = Math.Max(0, scale - built) * w.Coef.IndDepreciation * 3;

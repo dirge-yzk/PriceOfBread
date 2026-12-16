@@ -1412,12 +1412,20 @@ public sealed class World
         return (1.0 - c.FactoryMaterialFrac.Value) * spec.Cost / days;   // 工賃ぶん（残りの材料は建設中にEconomyStepが市場から買う）
     }
 
-    /// <summary>(1953) c278fb 1 回の国営の建設の比 ρ＝k÷u。1 棟＝席 N（<see cref="Coefficients.FactoryBuildScale"/>）・不足の席 g＝目標×N−国営の席・
-    /// k＝g が正なら min(g, N)、そうでなければ N（BuildFactory を直に呼ぶ道）。u＝満額の 1 回の席（<see cref="FactoryEquipment.UnitSeats"/>）。min は 1 回の建設の粒（量を削る上限ではない）。</summary>
-    internal static double BuildRatio(Producer p, Coefficients c, bool placed)
+    /// <summary>(1953) c278fb 1 回の国営の建設の比 ρ＝k÷u。1 棟＝満額の 1 回の席 u（<see cref="FactoryEquipment.UnitSeats"/>＝席の道は材料の束÷B・それ以外は倍率の単位の FactoryBuildScale）・
+    /// 不足 g＝目標×u−国営の持分・k＝g が正なら min(g, u)、そうでなければ u（BuildFactory を直に呼ぶ道）。min は 1 回の建設の粒（量を削る上限ではない）。target を渡すと、その目標の時の ρ（SP の見込み）。</summary>
+    internal static double BuildRatio(Producer p, Coefficients c, bool placed) => BuildRatio(p, c, placed, p.StateTarget);
+    internal static double BuildRatio(Producer p, Coefficients c, bool placed, int target)
     {
-        double n = c.FactoryBuildScale, g = p.StateTarget * n - p.BuiltScale;
-        return (g > 0 ? Math.Min(g, n) : n) / FactoryEquipment.UnitSeats(p, c, placed);
+        double u = FactoryEquipment.UnitSeats(p, c, placed), g = StateGap(target, p.BuiltScale, u);
+        return (g > 0 ? Math.Min(g, u) : u) / u;
+    }
+
+    /// <summary>(1953) c278fb 国営の不足 g＝目標×u−国営の持分。完成と払い下げの足し引きの丸め（相対 1e-9 の内）は 0 と読む（数値の守り・設計の閾値ではない）。</summary>
+    internal static double StateGap(int target, double built, double u)
+    {
+        double g = target * u - built;
+        return Math.Abs(g) > 1e-9 * u ? g : 0.0;
     }
 
     /// <summary>(1953) c278fb 工事中の比 ρ＝日ごとの工賃÷満額の日ごとの工賃（着工で置いた欄から解く＝建てている席を別の状態に持たない）。満額が 0（素材の割合 1）なら 1。</summary>
@@ -1453,6 +1461,9 @@ public sealed class World
     /// 建設の進行（**日次**）。〔履歴 World.cs#236〕
     /// </summary>
     public static double ConstructionMaterialPerMonth(Region r, Producer p, Coefficients c)
+        => ConstructionMaterialPerMonth(r, p, c, p.ConstructionLeft > 0 ? ConstructionRatio(p, c) : BuildRatio(p, c, r.SlotsPlaced));   // (1953) 工事中はその工事の ρ・そうでなければ次の着工の ρ
+    /// <summary>(1953) c278fb 比 rho の建設の材料の月の買い（SP の見込みが上げた後の目標の ρ を渡す）。</summary>
+    internal static double ConstructionMaterialPerMonth(Region r, Producer p, Coefficients c, double rho)
     {
         int nm = r.Markets.Length;
         if (!(c.SteelGoodId < nm && c.MachineGoodId < nm && c.CementGoodId < nm && c.LumberGoodId < nm)) return 0;
@@ -1463,7 +1474,7 @@ public sealed class World
         var fs = Catalog.FactorySpec(p.GoodId);
         double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
         double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // AccumulateFactoryBuild の u と同じ式
-        double material = u * cpuNow * (p.ConstructionLeft > 0 ? ConstructionRatio(p, c) : BuildRatio(p, c, r.SlotsPlaced));   // (1953) 工事中はその工事の ρ・そうでなければ次の着工の ρ
+        double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比
         return material;
     }
     /// 棟ごとに働く日数 n＝min(h, 完成までの日数) ＝日次の写像を n 回まわした工賃と進捗を1回で（採算率と支払い率は旬の中で定数）。〔履歴 World.cs#237〕
@@ -1517,7 +1528,7 @@ public sealed class World
                 {
                     double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced) * ConstructionRatio(p, Coef); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1953) 完成の席＝u×日ごとの工賃÷満額の日ごとの工賃（＝着工の k）
                     if (FactoryEquipment.Eligible(p)) { p.Scale += unitSeats; }   // EquipmentCompleted〔履歴 World.cs#242〕
-                    p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));
+                    p.StateTarget = Math.Max(p.StateTarget, CoverUnits(p, Coef, r.SlotsPlaced));   // (1953) 合わせ直しは覆う棟（不足が負にならない＝売り戻さない）
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
                 }
             }
@@ -1951,11 +1962,11 @@ public sealed class World
     }
 
     /// <summary>払い下げ 1 回の買取価格＝年間利益×<see cref="Coefficients.SoeSaleYears"/>×（売る席／国営持分）。
-    /// (1953) 売る席＝<see cref="SellSeats"/>（余りの席 min(−g, N)・直に呼ぶ道は N・持分が上限）。持分を全て売るなら比＝1＝丸ごと。
+    /// (1953) 売る席＝<see cref="SellSeats"/>（余り min(−g, u)・直に呼ぶ道は u・持分が上限）。持分を全て売るなら比＝1＝丸ごと。
     /// (1602) ③ 置き済みの州：利益は国の取り分（<see cref="StateProfitShare"/>）だけ（工場の利益は民間の席の分を含む）。</summary>
     private double UnitSalePrice(Producer p, double profit, bool placed)
     {
-        double unit = SellSeats(p, Coef);
+        double unit = SellSeats(p, Coef, placed);
         double frac = p.BuiltScale > 1e-9 ? PoliticalQuantities.Clamp01(unit / p.BuiltScale) : 1.0;
         double price = Calendar.PerMonthToPerYear(profit) * Coef.SoeSaleYears * frac;
         return FactoryEquipment.SlotsActive(Coef, placed) ? price * StateProfitShare(p) : price;
@@ -1972,7 +1983,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId)!;
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
-        p.BuiltScale = Math.Max(0, p.BuiltScale - SellSeats(p, Coef));   // (1953) 売る席だけ民営化（残る席は国営のまま）
+        p.BuiltScale = Math.Max(0, p.BuiltScale - SellSeats(p, Coef, r.SlotsPlaced));   // (1953) 売る席だけ民営化（残る席は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
         p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
@@ -2000,39 +2011,51 @@ public sealed class World
         return operable ?? closedInvested ?? first;
     }
 
-    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の席 N（<see cref="Coefficients.FactoryBuildScale"/>）の四捨五入。
-    /// (1953) c278fb 棟の数えは目標の算術と画面のためだけ（建てる・売るの判断は <see cref="StateStep"/> が席の差で読む）。1 棟＝N は置き済みに依らない＝置き済みを受ける口の引数は読まない（呼び手が他の持ち主のファイルにある）。</summary>
-    public static int StateUnits(Producer p, Coefficients c) => UnitCount(p.BuiltScale, c.FactoryBuildScale);
-    internal static int StateUnits(Producer p, Coefficients c, bool placed) => StateUnits(p, c);
+    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の席 u（<see cref="FactoryEquipment.UnitSeats"/>＝満額の 1 回の建設の席・席の道でない作り手は倍率の単位の <see cref="Coefficients.FactoryBuildScale"/>）の四捨五入。
+    /// (1953) c278fb 棟の数えは目標の算術と画面のためだけ（建てる・売るの判断は <see cref="StateStep"/> が不足 g で読む）。州を渡せない静的な口は置き済みとみなす（世界の口 StateUnitsOf(p)・PrivateUnitsOf(p) は州の置き済みを引く）。</summary>
+    public static int StateUnits(Producer p, Coefficients c) => StateUnits(p, c, true);
+    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed));
     private static int UnitCount(double x, double unit)
         => unit > 1e-9
             ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
             : (x > 1e-9 ? 1 : 0);
-    /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足の席 g＝目標×N−国営の席 が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・負なら −1（売る＝<see cref="SellSeats"/>）・0 なら動かない。
-    /// 半棟の閾値は置かない（比例）。席が NaN なら比較が偽＝動かない。</summary>
-    private int StateStep(Producer p)
+    /// <summary>(1953) c278fb 国営の持分を覆う棟（切り上げ・丸めの守りは <see cref="StateGap"/> と同じ相対 1e-9）＝目標をこれに合わせ直すと不足 g≧0（完成・発見の門の閉じ・接収・置きの合わせ直しで端数を売り戻さない）。</summary>
+    internal static int CoverUnits(Producer p, Coefficients c, bool placed)
     {
-        double g = p.StateTarget * Coef.FactoryBuildScale - p.BuiltScale;
+        double u = FactoryEquipment.UnitSeats(p, c, placed);
+        return (int)Math.Ceiling(p.BuiltScale / u - 1e-9);
+    }
+    /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足 g（<see cref="StateGap"/>）が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・負なら −1（売る＝<see cref="SellSeats"/>）・0 なら動かない。
+    /// 半棟の閾値は置かない（比例）。席が NaN なら比較が偽＝動かない。</summary>
+    private int StateStep(Producer p, Region r)
+    {
+        double g = StateGap(p.StateTarget, p.BuiltScale, FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced));
         if (g > 0) return 1;
         if (g < 0) return -1;
         return 0;
     }
-    /// <summary>(1953) c278fb 払い下げ 1 回の席＝余りの席 min(−g, N)（g＝目標×N−国営の席 が負の時）・直に呼ぶ道（g≧0）は N。どれも国営の持分が上限。</summary>
-    internal static double SellSeats(Producer p, Coefficients c)
+    /// <summary>(1953) c278fb 払い下げ 1 回の持分＝余り min(−g, u)（g が負の時）・直に呼ぶ道（g≧0）は u。どれも国営の持分が上限。</summary>
+    internal static double SellSeats(Producer p, Coefficients c, bool placed)
     {
-        double n = c.FactoryBuildScale, g = p.StateTarget * n - p.BuiltScale;
-        return Math.Min(g < 0 ? Math.Min(-g, n) : n, p.BuiltScale);
+        double u = FactoryEquipment.UnitSeats(p, c, placed), g = StateGap(p.StateTarget, p.BuiltScale, u);
+        return Math.Min(g < 0 ? Math.Min(-g, u) : u, p.BuiltScale);
     }
-    public int StateUnitsOf(Producer p) => StateUnits(p, Coef);
-    internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef);
+    public int StateUnitsOf(Producer p) => StateUnits(p, Coef, PlacedOf(p));
+    internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef, r.SlotsPlaced);
+    private bool PlacedOf(Producer p)
+    {
+        if (!FactoryEquipment.SeatUnits(p, Coef, true)) return true;
+        foreach (var r in Regions) if (!r.SlotsPlaced && r.Producers.Contains(p)) return false;
+        return true;
+    }
 
     /// <summary>
     /// 〔履歴 World.cs#294〕
     /// </summary>
-    public static int PrivateUnits(Producer p, Coefficients c) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), c.FactoryBuildScale);
-    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => PrivateUnits(p, c);
-    public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef);
-    internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef);
+    public static int PrivateUnits(Producer p, Coefficients c) => PrivateUnits(p, c, true);
+    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed));
+    public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef, PlacedOf(p));
+    internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef, r.SlotsPlaced);
 
     /// <summary>
     /// State/Private＝**完成した**国営／民営の棟数（分子＝その和）。〔履歴 World.cs#295〕
@@ -2085,11 +2108,11 @@ public sealed class World
     /// 着工ゲートから組み立てて必ず表示する＝「下げたのに動かない」を無言にしない）。</summary>
     private bool StepStateTarget(int regionIndex, Producer p)
     {
-        int step = StateStep(p);
+        int step = StateStep(p, Regions[regionIndex]);
         if (step > 0)
         {
             // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
-            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = StateUnitsOf(p, Regions[regionIndex]); return false; }
+            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = CoverUnits(p, Coef, Regions[regionIndex].SlotsPlaced); return false; }   // (1953) 覆う棟＝端数を売らない
             return p.ConstructionLeft <= 0 && BuildFactory(regionIndex, p.GoodId);
         }
         if (step < 0) return SellFactory(regionIndex, p.GoodId);
@@ -2115,7 +2138,7 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (StateStep(p) != 0) StepStateTarget(ri, p);
+                if (StateStep(p, r) != 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
@@ -2169,7 +2192,7 @@ public sealed class World
         if (!(suppress > resist)) return;                                                // 否定形＝NaN も「進まない」側へ落とす
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
-        p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));   // 接収した持分をカウンターが翌月に売り戻さない
+        p.StateTarget = Math.Max(p.StateTarget, CoverUnits(p, Coef, r.SlotsPlaced));   // 接収した持分をカウンターが翌月に売り戻さない（(1953) 覆う棟）
         double share = take / p.Scale;
         r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }

@@ -19,7 +19,7 @@ public sealed partial class Coefficients
     public double SlotCapitalYears = 1.5;         // (1587) 席 1 つの束の数 B＝これ×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))＝固定資本÷工場の付加価値の年数（出典 1〜2 年・△）。FactorySlots が正の時だけ読む
     // (1951) c277eq 旗 SlotWear は焼き込んだ（席は月 IndDepreciation で傷む・国営の席も・棟は四捨五入）。
     // (1951) c277eq 旗 BuildSeesVacancy は焼き込んだ（建設は工場の空きを見る）。
-    public double FactoryBuildScale = 800;        // (1953) c278fb 1 棟の席 N＝国営の目標の単位と 1 回の建設の粒（1 回は不足の席と N の小さい方）。基線 m1947 の国×四半期の国営の席の最大 75,622÷99 を切り上げた（1950 年まで国×財の棟数≦99）。開幕の席と民間の投資の線の後に解き直す
+    public double FactoryBuildScale = 0.5;        // 離散工場1棟の建設で増える生産者のScale下限（工場容量＝Vic2型）
     public Share FactoryMaterialFrac = new(0.6);      // プレイヤーの工場建設費のうち材料（鋼・機械・セメント・製材）に充てる割合
     public double ConstructionLaborWageFrac = 0.67; // 投資家/国家の建設：材料費×これを工賃として工員へ（材料6:工賃4の比＝投資にも工賃が乗る）
     public double FactoryBuildPriceCeil = 2.5;   // 建設率の半減点：素材束価格/参照 がこの倍率で建設可能率=0.5（崖でなく中心）
