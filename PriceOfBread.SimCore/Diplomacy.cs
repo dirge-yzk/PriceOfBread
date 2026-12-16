@@ -1477,7 +1477,7 @@ public sealed class Diplomacy
     {
         Wars.Add(war);
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
-        _embargo.Add(Key(war.A, war.B));   // 戦争中は強制禁輸
+        // 開戦は禁輸を足さない＝交戦の交易の重みは AtWar が数える（TradeAccess）
         if (depth > (int)c.WarChainMaxDepth) return;
         JoinAllies(war.A, war.B, c, depth, visited);
         if (war.CivilWarParent is null) JoinAllies(war.B, war.A, c, depth, visited);
@@ -2932,7 +2932,7 @@ public sealed class Diplomacy
         EndedWars.Add(new EndedWarRecord { AId = war.A.Id, BId = war.B.Id, Score = war.Score, Months = war.Months, Verdict = EndedWarRecord.VerdictOf(war.Score, war.CivilWarParent is not null && !war.CivilWarSecession, c.WhitePeaceScore), EndYear = _year, DeadA = war.DeadA, DeadB = war.DeadB, CivDeadA = war.CivDeadA, CivDeadB = war.CivDeadB });
         if (EndedWars.Count > EndedWarRingCapacity) EndedWars.RemoveAt(0);
         long k = Key(war.A, war.B);
-        _embargo.Remove(k);                            // 戦争終結で強制禁輸も解除
+        _embargo.Remove(k);                            // 挑発の禁輸も講和で消える（平時の出口と一緒に直す・00一覧 2 の 64）
         // 終えた戦争を指す待ちは下ろす。〔履歴 Diplomacy.cs#343〕
         foreach (var q in Powers)
             if (q.PendingCallToArms is { } call && ((call.Caller == war.A && call.Enemy == war.B) || (call.Caller == war.B && call.Enemy == war.A))) q.PendingCallToArms = null;
