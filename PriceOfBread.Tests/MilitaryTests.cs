@@ -554,7 +554,7 @@ public class MilitaryTests
         Assert.True(b[0 * n + 1] > 0, $"仏西の国境が0（{b[1]}）＝陸路グラフの隣り合う州を数えていない");
         Assert.Equal(0.0, b[0 * n + 2]); Assert.Equal(0.0, b[1 * n + 2]);   // 日本＝海を挟む＝陸の国境なし
         double before = b[0 * n + 1];
-        foreach (var r in sim.Nations[0].World.Regions) r.Terrain = Terrain.Mountain;   // 山（陸運の費用 2.5）
+        foreach (var r in sim.Nations[0].World.Regions) RegionTerrainForTest.Set(r, Terrain.Mountain);   // 山（陸運の費用 2.5）
         double after = ArmyShape.Borders(ps, sim.Coef)[0 * n + 1];
         Assert.True(after > 0 && after < before * 0.9, $"仏を山にしても国境の重みが下がらない（{before:F3}→{after:F3}）＝地形の通りにくさを読んでいない");
     }
@@ -913,7 +913,7 @@ public class MilitaryTests
         ArmyShape.Compute(dip, c);
         double before = fr.NeedLand;
         Assert.True(before > 0, $"前提が崩れた：仏の陸の必要量が0（{before}）");
-        foreach (var r in sim.Nations[0].World.Regions) r.Terrain = Terrain.Mountain;
+        foreach (var r in sim.Nations[0].World.Regions) RegionTerrainForTest.Set(r, Terrain.Mountain);
         ArmyShape.Compute(dip, c);
         Assert.True(fr.NeedLand < before * (1 - 1e-9), $"仏を山にしても陸の必要量が下がらない（{before:G17}→{fr.NeedLand:G17}）＝Compute が国境の長さを読んでいない");
     }
@@ -1015,7 +1015,7 @@ public class MilitaryTests
             c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0; c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
             c.LawTensionPerMonth = 0;
             c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0; c.ActionTensionStep = 0; c.RouteDependenceTensionPerMonth = 0;
-            if (mountain) foreach (var r in sim.Nations[0].World.Regions) r.Terrain = Terrain.Mountain;
+            if (mountain) foreach (var r in sim.Nations[0].World.Regions) RegionTerrainForTest.Set(r, Terrain.Mountain);
             double t0 = dip.Tension(fr, es);
             dip.Step(c, 1);   // 四半期の境でない月＝AI・調停は走らない
             return dip.Tension(fr, es) - t0;
