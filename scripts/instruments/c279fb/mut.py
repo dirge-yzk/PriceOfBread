@@ -21,6 +21,13 @@ M = {
     'm6': [('PriceOfBread.SimCore/World.cs',
             'Math.Max(p.StateTarget, Math.Max(1, FloorUnits(p, Coef, r.SlotsPlaced)));',
             'Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced));')],
+    # 追記 3（後半）：m7＝領土の移りを切り捨てへ戻す（TR3 で赤の予言）・m8＝工事中の上げの est を月の枠に足さない（単体の試験なし＝緑の予言・名指した穴）
+    'm7': [('PriceOfBread.SimCore/Territory.cs',
+            'World.CeilUnits(pr, from.Coef, r.SlotsPlaced)',
+            'World.FloorUnits(pr, from.Coef, r.SlotsPlaced)')],
+    'm8': [('PriceOfBread.SimCore/SelfPlay.cs',
+            'if (inBuild) { monthlyBuild += est > 0 ? est : 0; continue; }',
+            'if (inBuild) { continue; }')],
 }
 
 tree, m = sys.argv[1], sys.argv[2]
