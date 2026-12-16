@@ -1,0 +1,10 @@
+new M1: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 405 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T39_年の戻しで6列が0に戻る  
+new M2: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 298 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T39_年の戻しで6列が0に戻る  
+new M3: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 299 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T39_年の戻しで6列が0に戻る  
+new M4: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 338 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T39_年の戻しで6列が0に戻る  
+new M5: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 333 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T38_使用人の買いと産出の年の和は置いた値の和と一致する  
+old M1: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 271 ms - PriceOfBread.Tests.dll (net10.0) | red:   失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T39_年の戻しで6列が0に戻る  
+old M2: 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 277 ms - PriceOfBread.Tests.dll (net10.0) | red: 
+old M3: 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 285 ms - PriceOfBread.Tests.dll (net10.0) | red: 
+old M4: 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 861 ms - PriceOfBread.Tests.dll (net10.0) | red: 
+old M5: 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 516 ms - PriceOfBread.Tests.dll (net10.0) | red: 
