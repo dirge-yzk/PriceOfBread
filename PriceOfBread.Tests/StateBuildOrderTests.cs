@@ -147,8 +147,7 @@ public class StateBuildOrderTests
         foreach (var p in open)
         {
             double u0 = FactoryEquipment.UnitSeats(p, c, false);   // 置く前の 1 棟（倍率の単位）
-            int k0 = (int)Math.Floor(0.7 * p.Scale / u0);
-            p.BuiltScale = k0 >= 1 ? k0 * u0 : 0.7 * p.Scale;   // 置く前は棟の整数倍（切り捨ても切り上げも同じ棟＝前の形でも静まる）・置いた後の席は端数になる
+            p.Scale = 2 * u0; p.BuiltScale = u0;   // 置く前は 2 棟の工場の 1 棟（棟の整数倍＝切り捨ても切り上げも同じ棟＝前の形でも静まる）・置いた後の席（頭数の席×1/2）は端数になる
             p.StateTarget = (int)Math.Floor(p.BuiltScale / u0 + 1e-9);   // 試験の式（切り捨ての棟）
         }
         FactoryEquipment.PlaceSlots(r, c);
