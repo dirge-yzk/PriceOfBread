@@ -50,7 +50,6 @@ DefeatNationalism	1	重み	-	-	-
 ElectionBribePovertyWeight	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
 InterventionMotiveRatio	1	重み	-	-	-			
 FoodAnchorNetImport	1	重み	-	-	-			
-RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）			12-11 棚卸し 束 A 工場の器と建設の資材：p06:103 ／ FactoryEquipment.cs:8・:14・:40・:86・Simulation.cs:1946・World.cs:1543・InstrumentsFslot.cs:63・InstrumentsSinkgood.cs:26・ProductionTables.cs:242（Display）・GameViewModel.Production.cs:605（App） ／ 2〜4（ProductionTables.cs:242 の `return []`・FactoryEquipment.cs:40）。助走の凍結（`!warmFrozen`）の間の道は残る ／ ProductionMarketTablesTests:82（0）・FactoryEquipmentTests:22（両方） ／ 34 ／ (495) 点火 2026-10-23（波32 以前） ／ App・Display が読む（App・Display に触れない線だった）
 UrbanFlowReal	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06:104 ／ PopDecision.cs:55・:79・InstrumentsUrx.cs:97・:99 ／ 都市への流れを実質の値で ／／ 3-1. 器（本文で名指し）
 DiffusionWeight	1	重み	-	-	-			
 IsolationExportWeight	1	重み	-	-	-			
@@ -93,9 +92,6 @@ AntiHegemonExtraAlliances	1	重み	-	-	-
 PrivilegeFromCrownShare	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06（行は未確認） ／ Fiscal.cs:458・Privileges.cs:30・:31・PopTables.cs:57・InstrumentsLandsale.cs:114 ／ 王が強いほど貴族の免税が通る ／／ 3-1. 器（本文で名指し）
 SoldierRecruitClassA	1	重み	-	-	-			
 NationalizationStateShare	1	重み	-	-	-			
-FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs			12-11 棚卸し 束 A 工場の器と建設の資材：p04:21 ／ EconomyStep.cs:708・:709 の slotsOn・FactoryEquipment.cs:14・:40・:86・MultiNationSim.cs:578・InstrumentsFslot.cs:63 ／ 旗の読み 5 か所。旧の配り（EconomyStep.cs:1902 の FactoryEquipment.Distribute）は、席を置けない州（PlaceSlots の注 FactoryEquipment.cs:37〈頭数の立った工場が無い州は置かない〉）で生きる＝消せない〈注による・線が確かめる〉 ／ DiscontentSplitTests:22・DiscoveryScoreTests:1158・FiscalTests:154・FsxTests:97・GenderTests:34・MobilityTests:109・NutritionTests:33・PowerByRecipeTests:45・RepayFloorOnlyTests:22・LaborRecipeHeadsShareTests:81（以上 0）・FactorySlotTests:20・:457・InstrumentsSlotcmpTests:23（両方） ／ 185 ／ (1587) c180fv 器・(1602) c183fs で 1（波183） ／ 工場の器の束（旗 0 の道の扱いが未決）
-SlotWear	1	旗	184	186	(1606) c184sb			12-11 棚卸し 束 A 工場の器と建設の資材：p04:23 ／ EconomyStep.cs:837・FactoryEquipment.cs:79・SelfPlay.cs:812・World.cs:2074 ／ 3〜8（FactoryEquipment.cs:79 の偽の側・SelfPlay.cs:829 の `!perGood`・World.cs:2074 の `!(SlotWear>0) ／ `） ／ FactorySlotTests:176（0）・StatePendingBuildTests:26・StateSeatGapTests:15（両方） ／ 186 ／ (1606) c184sb（波184） ／ 同上
-BuildSeesVacancy	1	旗	186	188	(1614) c186vb			12-11 棚卸し 束 A 工場の器と建設の資材：p04:24 ／ FactoryEquipment.cs:130（呼び手 EconomyStep.cs:1029・FactoryEquipment.cs:94・SelfPlay.cs:780・:833） ／ 0（関数が SlotsActive と AND＝置く前の州の道は残る） ／ BuildSeesVacancyTests:80・:139・:145・BuildFillOutsideTests:153（0）・BuildFillOutsideTests:56・InstrumentsViTests:59・:120（両方） ／ 188 ／ (1614) c186vb（波186） ／ 同上
 ReturnedDominanceFull	1	旗	204	206	(1689) c204sl			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:106 ／ MultiNationSim.cs:1006 ／ 0 ／ ReturnedDominanceFullTests:16（両方） ／ 206 ／ (1689) c204sl（波204） ／ 植民地の輪（入れない物）
 InvadeSparesAlly	1	旗	207	209	(1701) c207ca			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p05:64 ／ World.cs:1806・InstrumentsWar.cs:245 ／ 0 ／ InvadeSparesAllyTests:19・:20（両方） ／ 209 ／ (1701) c207ca（波207） ／ 3 回の規則の途中
 DiscoveryClockStock	1	旗	226	228	(1762) c226ck			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p06:100 ／ Discovery.cs:108（:463 の stockOn）・MultiNationSim.cs:501〜:510 ／ 10〜20〈推測〉（Discovery.cs:491 の poolOn の道・MultiNationSim.cs:508 の偽の側 WorldAdvLabor） ／ DiscoveryClockStockTests:15・:16・DiscoveryClockTests:22・:23（両方） ／ 228 ／ (1762) c226ck（波226） ／ ―（当時は無い）

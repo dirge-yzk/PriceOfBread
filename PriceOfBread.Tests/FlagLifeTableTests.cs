@@ -52,7 +52,7 @@ public class FlagLifeTableTests
     {
         var c = new Coefficients();
         var rows = Rows();
-        Assert.True(rows.Count >= 100, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");
+        Assert.True(rows.Count >= 96, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");
         foreach (var r in rows)
         {
             Assert.Equal(9, r.Length);   // 名・既定・種類・点けた波・焼く期限・出どころ＋扱い・効き・注（作者 12-14・台帳 A086）
