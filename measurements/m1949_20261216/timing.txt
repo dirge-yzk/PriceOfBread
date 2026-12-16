@@ -1,0 +1,6 @@
+merge_start 12-16 18:12
+prediction+merge 18:16〜18:17 (e23be90ed→71dc8a14e)
+suite0 省いた（SimCore・Tests・Tests.Ui は sg のフルスイートの木 520163217 から 0 行）
+armz start 18:17 tree=71dc8a14e E:/PoB_work/ident_m1949z 段 2
+armz end 18:33 札 不一致（見出しの印〈合格/未達〉の道具の誤り・合流の読み＝恒等）
+armz_read 18:33〜18:37・fastread 照合 18:50〜18:51・docs 18:51〜18:52・scan 18:52〜18:56・push 18:57
