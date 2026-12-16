@@ -21,7 +21,18 @@ public sealed class LineChart : Control
     public static readonly StyledProperty<IReadOnlyList<double>?> Values2Property = AvaloniaProperty.Register<LineChart, IReadOnlyList<double>?>(nameof(Values2));
     public static readonly StyledProperty<IBrush?> Stroke2Property = AvaloniaProperty.Register<LineChart, IBrush?>(nameof(Stroke2));
 
-    static LineChart() => AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty, Values2Property, Stroke2Property);
+    /// <summary>横÷縦の比（0＝枠いっぱい）。正なら高さは「幅÷比」と枠の高さの小さい方（上に寄せて置く）。</summary>
+    public static readonly StyledProperty<double> AspectProperty = AvaloniaProperty.Register<LineChart, double>(nameof(Aspect));
+    /// <summary>上の帯の指標のグラフ（GameView.axaml の 240×64 の枠）と同じ横縦比（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）に」）。</summary>
+    public const double HeaderAspect = 240.0 / 64.0;
+
+    static LineChart()
+    {
+        AffectsMeasure<LineChart>(AspectProperty);
+        AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty, Values2Property, Stroke2Property);
+    }
+
+    public double Aspect { get => GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
     public IReadOnlyList<double>? Values2 { get => GetValue(Values2Property); set => SetValue(Values2Property, value); }
     public IBrush? Stroke2 { get => GetValue(Stroke2Property); set => SetValue(Stroke2Property, value); }
@@ -34,7 +45,19 @@ public sealed class LineChart : Control
     public bool ShowLabels { get => GetValue(ShowLabelsProperty); set => SetValue(ShowLabelsProperty, value); }
 
     protected override Size MeasureOverride(Size availableSize)
-        => new(double.IsInfinity(availableSize.Width) ? 120 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 40 : availableSize.Height);
+    {
+        double w = double.IsInfinity(availableSize.Width) ? 120 : availableSize.Width;
+        double h = double.IsInfinity(availableSize.Height) ? 40 : availableSize.Height;
+        if (Aspect > 0) h = double.IsInfinity(availableSize.Height) ? w / Aspect : Math.Min(h, w / Aspect);
+        return new(w, h);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        // 比を持つ時は上に寄せる（伸ばすと測った高さを越えて枠いっぱいに描く）
+        if (change.Property == AspectProperty) VerticalAlignment = Aspect > 0 ? Avalonia.Layout.VerticalAlignment.Top : Avalonia.Layout.VerticalAlignment.Stretch;
+    }
 
     /// <summary>有限の点だけの最小と最大。有限の点が無ければ false。</summary>
     public static bool Range(IReadOnlyList<double> values, out double min, out double max)

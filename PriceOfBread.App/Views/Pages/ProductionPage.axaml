@@ -221,50 +221,54 @@
                         <ctl:StatRow Grid.Row="2" Grid.Column="2" Label="輸出量" Value="{Binding ProdDetail.ExpText}"/>
                         <ctl:StatRow Grid.Row="3" Grid.Column="0" Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
                     </Grid>
-                    <!-- 左＝レシピごと（式・今の生産コスト・推移の線＝赤茶が生産コスト・灰が販売価格・同じ目盛り）。右＝販売価格（灰）と世界価格（青）の推移＝灰は左右とも販売価格。 -->
-                    <Grid Grid.Row="3" ColumnDefinitions="*,10,*">
-                        <ItemsControl Grid.Column="0" ItemsSource="{Binding ProdRecipes}">
-                            <ItemsControl.Styles>
-                                <Style Selector="Border.recipe"><Setter Property="BorderBrush" Value="Transparent"/></Style>
-                                <Style Selector="Border.recipe.cheap"><Setter Property="BorderBrush" Value="{StaticResource InkBrush}"/></Style>
-                                <Style Selector="TextBlock.rtitle"><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
-                                <Style Selector="TextBlock.rtitle.dim"><Setter Property="Foreground" Value="{StaticResource Gray70Brush}"/></Style>
-                            </ItemsControl.Styles>
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProdRecipeChart">
-                                    <Border Classes="recipe" Classes.cheap="{Binding Cheapest}" BorderThickness="1" CornerRadius="3" Padding="4,2" Margin="0,0,0,4">
-                                        <Grid RowDefinitions="Auto,*">
-                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                                <TextBlock Grid.Column="0" Classes="rtitle" Classes.dim="{Binding !Open}" Text="{Binding Title}" FontSize="{StaticResource FontSmall}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding CostNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource RustBrush}" VerticalAlignment="Center"/>
-                                            </Grid>
-                                            <ctl:LineChart Grid.Row="1" MinHeight="24" IsVisible="{Binding HasLine}" Values="{Binding Cost}" Stroke="{StaticResource RustBrush}"
-                                                           Values2="{Binding Price}" Stroke2="{StaticResource GrayBrush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
+                    <!-- グラフの 2 列の並び（左から右・上から下）：先頭＝価格のマス（販売価格＝自国の青い太線・世界価格＝淡い灰）→レシピごと（式・今の生産コスト・推移の線＝赤茶が生産コスト・青が販売価格・同じ目盛り）。青は全てのマスで販売価格。
+                         グラフは上の帯の指標のグラフと同じ横縦比で上に寄せる（作者 2026-12-16「世界平均を目立たない色、自国価格を目立つ色にして、高さを半分以下（ヘッダーのグラフと同じアスペクト比）に」）。
+                         2 列にしたのは、横長のグラフで空いた右下をレシピが使うため（1 列のままだとレシピ 5 本の衣料でグラフが 24 px まで潰れ、目盛りの数字が重なった）。 -->
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding ProdChartCells}">
+                        <ItemsControl.Styles>
+                            <Style Selector="Border.recipe"><Setter Property="BorderBrush" Value="Transparent"/></Style>
+                            <Style Selector="Border.recipe.cheap"><Setter Property="BorderBrush" Value="{StaticResource InkBrush}"/></Style>
+                            <Style Selector="TextBlock.rtitle"><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
+                            <Style Selector="TextBlock.rtitle.dim"><Setter Property="Foreground" Value="{StaticResource Gray70Brush}"/></Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.DataTemplates>
+                            <DataTemplate DataType="vm:ProdPriceChart">
+                                <Border Classes="recipe" BorderThickness="1" CornerRadius="3" Padding="4,2" Margin="0,0,6,4">
+                                    <Grid RowDefinitions="Auto,*">
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="販売価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding SaleNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <Rectangle Width="12" Height="2" Fill="{StaticResource Gray70Brush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="世界価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkFaintBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding WorldNow}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkFaintBrush}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ctl:LineChart Grid.Row="1" MinHeight="24" Aspect="{x:Static ctl:LineChart.HeaderAspect}" IsVisible="{Binding HasLine}" Values="{Binding Sale}" Stroke="{StaticResource BlueBrush}" StrokeThickness="2"
+                                                       Values2="{Binding World}" Stroke2="{StaticResource Gray70Brush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:ProdRecipeChart">
+                                <Border Classes="recipe" Classes.cheap="{Binding Cheapest}" BorderThickness="1" CornerRadius="3" Padding="4,2" Margin="0,0,6,4">
+                                    <Grid RowDefinitions="Auto,*">
+                                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <TextBlock Grid.Column="0" Classes="rtitle" Classes.dim="{Binding !Open}" Text="{Binding Title}" FontSize="{StaticResource FontSmall}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CostNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource RustBrush}" VerticalAlignment="Center"/>
                                         </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="0,2,0,4">
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <Rectangle Width="12" Height="2" Fill="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="販売価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding ProdSalePriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="世界価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding ProdFlowWorldPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <ctl:LineChart Grid.Row="1" MinHeight="24" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdSalePrice}" Stroke="{StaticResource GrayBrush}"
-                                           Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
-                        </Grid>
-                    </Grid>
+                                        <ctl:LineChart Grid.Row="1" MinHeight="24" Aspect="{x:Static ctl:LineChart.HeaderAspect}" IsVisible="{Binding HasLine}" Values="{Binding Cost}" Stroke="{StaticResource RustBrush}"
+                                                       Values2="{Binding Price}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{x:Static vm:GameViewModel.PriceLabelFormat}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.DataTemplates>
+                    </ItemsControl>
                 </Grid>
             </ctl:Section.Body>
         </ctl:Section>

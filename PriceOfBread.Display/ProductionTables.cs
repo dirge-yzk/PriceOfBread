@@ -216,8 +216,9 @@ public static class ProductionTables
     [
         Col.Text<GoodLine>("name", "財名", l => l.Name),
         Col.Number<GoodLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
-        Col.Number<GoodLine>("exp", "移出量", Unit.Quantity, l => l.Exp),   // 貿易の表の「輸出量」（外国へ出した分だけ）とは別の量＝名を分ける（2026-12-05）
+        // 移入（払う側）を左・移出（受け取る側）を右（作者 2026-12-16「UI全体として支出を左、収入を右に置く」）
         Col.Number<GoodLine>("imp", "移入量", Unit.Quantity, l => l.Imp),
+        Col.Number<GoodLine>("exp", "移出量", Unit.Quantity, l => l.Exp),   // 貿易の表の「輸出量」（外国へ出した分だけ）とは別の量＝名を分ける（2026-12-05）
         Col.Number<GoodLine>("util", "稼働率", Unit.Share, l => NanIf(l.None, l.Util)),
         Col.Number<GoodLine>("mat", "材料", Unit.Share, l => NanIf(!l.IsFactory, l.InpFill)),
         Col.Number<GoodLine>("state", "国営", Unit.Count, l => l.State),

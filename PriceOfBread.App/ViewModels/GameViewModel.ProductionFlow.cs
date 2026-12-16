@@ -16,6 +16,9 @@ namespace PriceOfBread.App.ViewModels;
 /// <see cref="Cheapest"/>＝レシピが 2 本以上ある時、解禁されたうちで今の生産コストが一番安い物（作者 12-15「採用される最安値レシピは枠で囲む」）。</summary>
 public sealed record ProdRecipeChart(string Title, IReadOnlyList<double> Cost, IReadOnlyList<double> Price, string CostNow, bool Cheapest, bool Open, bool HasLine);
 
+/// <summary>選択財の欄の価格のマス（販売価格＝自国・世界価格の推移）。グラフの 2 列の並びの先頭に置く（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）」で空いた右下をレシピが使う）。</summary>
+public sealed record ProdPriceChart(IReadOnlyList<double> Sale, IReadOnlyList<double> World, string SaleNow, string WorldNow, bool HasLine);
+
 /// <summary>上の行の労働力の 1 つ（名前と需要−供給）。</summary>
 public sealed record ProdLaborChip(string Name, string Gap);
 
@@ -33,6 +36,8 @@ public partial class GameViewModel
     [ObservableProperty] private bool _prodFlowHasPrice;
     [ObservableProperty] private string _prodSalePriceNow = "";
     [ObservableProperty] private string _prodFlowWorldPriceNow = "";
+    /// <summary>グラフの 2 列の並び＝価格のマス（<see cref="ProdPriceChart"/>）→レシピ（<see cref="ProdRecipeChart"/>）の順。</summary>
+    [ObservableProperty] private IReadOnlyList<object> _prodChartCells = [];
     /// <summary>価格の線の目盛りの書式（単価 £0.00）。</summary>
     public static System.Func<double, string> PriceLabelFormat { get; } = v => Fmt.Of(Unit.PricePerUnit, v);
 
@@ -69,7 +74,7 @@ public partial class GameViewModel
         var line = gi >= 0 ? all.FirstOrDefault(l => l.Good == gi) : null;
         if (line is null)
         {
-            ProdRecipes = []; ProdUtilText = "—"; ProdUtilLimit = "";
+            ProdRecipes = []; ProdChartCells = []; ProdUtilText = "—"; ProdUtilLimit = "";
             return;
         }
         int built = line.State + line.Private, want = line.Planned - built;
@@ -85,6 +90,7 @@ public partial class GameViewModel
         ProdSalePriceNow = sNow > 1e-9 ? Fmt.Of(Unit.PricePerUnit, sNow) : "—";
         ProdFlowWorldPriceNow = wNow > 1e-9 ? Fmt.Of(Unit.PricePerUnit, wNow) : "—";
         ProdRecipes = RecipeCharts(gi, rc, sale, ex);
+        ProdChartCells = [new ProdPriceChart(sale, wld, ProdSalePriceNow, ProdFlowWorldPriceNow, ProdFlowHasPrice), .. ProdRecipes];
     }
 
     /// <summary>レシピ 1 本ずつの推移の絵。作り手が居なければ目録の既定のレシピを 1 本（首都の価格で積んだ材料費だけ・線なし）。</summary>
