@@ -1,0 +1,14 @@
+m0	red=[]	
+m1	red=[FiscalTests.債権の合わせは債務国自身の債権も含め金建ての同じ倍率で外債の束にそろう,ForeignClaimsAlignTests.T1_借入のあった四半期の末に債権の和は外債の和にそろう,ForeignClaimsAlignTests.T2_外債が無ければ債権も無く負にならない,FiscalTests.外国から借りた四半期の末に債権の和は外債の和にそろい翌四半期に二重に付かない,]	
+m2	red=[FiscalTests.債権の合わせは債務国自身の債権も含め金建ての同じ倍率で外債の束にそろう,ForeignClaimsAlignTests.T1_借入のあった四半期の末に債権の和は外債の和にそろう,FiscalTests.外国から借りた四半期の末に債権の和は外債の和にそろい翌四半期に二重に付かない,FiscalTests.再併合_反乱国の与信と負の国庫は親へ渡り世界の貨幣は変わらない,]	
+m3	red=[ForeignClaimsAlignTests.T3_国の並びの6通りで各国の債権が同じ,]	
+m4	red=[FiscalTests.再併合_反乱国の与信と負の国庫は親へ渡り世界の貨幣は変わらない,]	
+m5	red=[ForeignClaimsAlignTests.T2_外債が無ければ債権も無く負にならない,]	
+end
+# 単体の門＝6 本（ForeignClaimsAlignTests T1〜T3・FiscalTests の合わせ・T1m・T4）。木 c8fd318f9・台本 scripts/instruments/c282cb/mutate.sh
+m0	テストの合計数: 6  成功: 6 
+m1	テストの合計数: 6  成功: 2  失敗: 4 
+m2	テストの合計数: 6  成功: 2  失敗: 4 
+m3	テストの合計数: 6  成功: 5  失敗: 1 
+m4	テストの合計数: 6  成功: 5  失敗: 1 
+m5	テストの合計数: 6  成功: 5  失敗: 1 
