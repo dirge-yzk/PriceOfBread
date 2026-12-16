@@ -784,7 +784,10 @@ public class InstrumentsPricecostTests
     [Fact]
     public void T38_使用人の買いと産出の年の和は置いた値の和と一致する()
     {
-        var a = ServReg("a", RegionTier.Core, 1.0, [9.0, 2.5], 4.0); var b = ServReg("b", RegionTier.Colonial, 1.0, [7.0, 1.5], 3.0);
+        var a = ServReg("a", RegionTier.Core, 1.0, [2.5, 9.0, 7.0], 4.0); var b = ServReg("b", RegionTier.Colonial, 1.0, [9.0, 7.0, 1.5], 3.0);
+        // 使用人の層の位置と ClassId をずらす（位置で読む実装と ClassId で読む実装が別の値になる盤面）
+        a.Pops = [new Pop { Size = 10, ClassId = 1 }, new Pop { Size = 20, ClassId = 2 }, new Pop { Size = 50, ClassId = 0 }]; a.ServantPopIndex = 2;
+        b.Pops = [new Pop { Size = 50, ClassId = 2 }, new Pop { Size = 10, ClassId = 1 }, new Pop { Size = 20, ClassId = 0 }]; b.ServantPopIndex = 0;
         var w = Wd(new Coefficients(), a, b); Instruments.PcMonth(w); Instruments.PcMonth(w);
         var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
         Near(2 * (2.5 + 1.5), Num(row["servantBoughtDomesticQtyYear"]), 1e-9, "使用人の買い");
@@ -796,9 +799,21 @@ public class InstrumentsPricecostTests
     [Fact]
     public void T39_年の戻しで6列が0に戻る()
     {
-        var a = ServReg("a", RegionTier.Core, 1000.0, [0.0, 2.0], 4.0); var w = Wd(new Coefficients(), a); Instruments.PcMonth(w);
-        Instruments.PcYearReset([w]); Instruments.PcMonth(w); Instruments.PcYearReset([w]);
-        var rows = Instruments.PbandRows([w], 1790);
-        Assert.DoesNotContain(rows, x => x.Split('\t')[2] == Name(Svc) && x.Split('\t')[20] != "0");
+        string[] six = ["hi1e3HomeMonths", "hi1e3ColonyMonths", "lo1e3HomeMonths", "lo1e3ColonyMonths", "servantBoughtDomesticQtyYear", "domesticServiceOutQtyYear"];
+        var hiH = ServReg("hh", RegionTier.Core, 1000.0, [0.0, 2.0], 4.0); var hiC = ServReg("hc", RegionTier.Colonial, 1000.0, [0.0, 2.0], 4.0);
+        var loH = ServReg("lh", RegionTier.Core, 1e-3, [0.0, 2.0], 4.0); var loC = ServReg("lc", RegionTier.Colonial, 1e-3, [0.0, 2.0], 4.0);
+        var w = Wd(new Coefficients(), hiH, hiC, loH, loC); Instruments.PcMonth(w);
+        // 対照：戻す前は家事奉仕の行があり、6 列が全て置いた値（1 か月×各 1 州・買い 2×4 州・産出 4×4 州）
+        var before = Instruments.PbandRows([w], 1790); Assert.Single(before, x => x.Split('\t')[2] == Name(Svc));
+        var rb = Row(before, Instruments.PbandHeaderText, 0, Name(Svc));
+        for (int k = 0; k < 4; k++) Assert.Equal("1", rb[six[k]]);
+        Near(8.0, Num(rb[six[4]]), 1e-9, "戻す前の買い"); Near(16.0, Num(rb[six[5]]), 1e-9, "戻す前の産出");
+        Instruments.PcYearReset([w]);
+        var after = Instruments.PbandRows([w], 1790); Assert.Single(after, x => x.Split('\t')[2] == Name(Svc));   // 行は残る（需要が正）＝0 は行が消えた結果でない
+        var ra = Row(after, Instruments.PbandHeaderText, 0, Name(Svc));
+        foreach (var c in six) Assert.Equal("0", ra[c]);
+        Instruments.PcMonth(w); Instruments.PcYearReset([w]);   // 月を回してから戻す形
+        var ra2 = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
+        foreach (var c in six) Assert.Equal("0", ra2[c]);
     }
 }
