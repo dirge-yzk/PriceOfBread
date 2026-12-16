@@ -55,7 +55,7 @@ public static partial class Instruments
 
     /// <summary>P̂＝供給①の産出を、価格・費用・能力・充足・在庫の生の欄から書き直した値。<paramref name="outputBefore"/>＝その月の Toward の前の産出。
     /// 値段・在庫は供給①の時点の値（清算の後の値を渡すと合わない）。ProfitFactor・InventoryAdjust・SupplyTargetAt は呼ばない。</summary>
-    internal static double BsPHat(Producer s, Region r, Coefficients c, World? w, bool baumol, double gate, double outputBefore, double priceOv = double.NaN)
+    internal static double BsPHat(Producer s, Region r, Coefficients c, World? w, double gate, double outputBefore, double priceOv = double.NaN)
     {
         var (self, grade, inputs) = BsCostParts(s, r, c, w);
         double mc = self + grade + inputs;
@@ -78,7 +78,7 @@ public static partial class Instruments
         target *= adj;
         double o = outputBefore + c.SupplyAdjustSpeed * (target - outputBefore);
         if (o < 0) o = 0;
-        if (!(gate > 0)) o = 0;   // (1972) エンジン SupplyTargetAt の unInvented と同じ門（役務も読む・baumol は鏡の引数の形のために残す）
+        if (!(gate > 0)) o = 0;   // (1972) エンジン SupplyTargetAt の unInvented と同じ門（役務も読む）
         else if (!(target > 0) && o < c.TargetStockFloor) o = 0;
         return o;
     }
@@ -182,9 +182,7 @@ public static partial class Instruments
         foreach (var p in TbProducers(r, g))
         {
             if (p.Bankrupt || EconomyStep.SleepState(r, p, c) == 1) { sum += p.Output; continue; }
-            bool isLabor = p.GoodId is Catalog.LaborId or Catalog.FarmLaborId;
-            bool baumol = Catalog.Goods[p.GoodId].Tier == GoodTier.Service && !isLabor;
-            sum += BsPHat(p, r, c, w, baumol, Discovery.Gate(r, p), p.Output, u);
+            sum += BsPHat(p, r, c, w, Discovery.Gate(r, p), p.Output, u);
         }
         return sum;
     }

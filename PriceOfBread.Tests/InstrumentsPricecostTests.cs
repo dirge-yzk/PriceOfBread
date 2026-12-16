@@ -104,7 +104,7 @@ public class InstrumentsPricecostTests
         var r = Reg("a", p); r.EnsureMineralDeposits(); { int k0 = Region.MineralSlot(p.GoodId); r.MineralDepositInitial![k0] = 1.0; r.MineralDeposit![k0] = c.DepositGradeKnee.Value * (0.8 - c.DepositGradeFloor) / (1.0 - c.DepositGradeFloor); }   // 品位 0.8 を膝と床から逆に解いた残り÷初めの量（(1781)）   // (1778) 鉱物ごとの鉱脈
         r.Markets[Catalog.LaborId].Price = 0.9; r.Markets[Catalog.IronId].Price = 2.5; r.Markets[Catalog.CoalId].Price = 3.0;
         var w = Wd(c, r); w.CostPriceLevel = 1.6;
-        EconomyStep.SupplyTargetAt(p, r, c, w, false, 1.0, out _, out double mcEngine, out _);
+        EconomyStep.SupplyTargetAt(p, r, c, w, 1.0, out _, out double mcEngine, out _);
         double mc = Instruments.PcUnitCost(p, r, w, c, out double self, out double labor, out _);
         Near(mcEngine, mc, 1e-12, "単位費用（エンジンの mc の出口）");
         // 手の計算：自己＝0.4×1.6÷0.8・労働＝0.9×0.5（(1750) c223se 電化の省人を消した＝名前どおりの量）

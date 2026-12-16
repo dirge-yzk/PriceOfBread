@@ -74,10 +74,10 @@ public class ServiceDiscoveryGateTests
         Assert.Equal(0.0, Discovery.Gate(r, p));
         p.Scale = 1.0; p.LastInputFill = 1.0; p.Output = 5.0;
         r.Markets[p.GoodId].Price *= 50.0;
-        double sup = EconomyStep.SupplyTargetAt(p, r, w.Coef, w, true, 0.0, out _);
+        double sup = EconomyStep.SupplyTargetAt(p, r, w.Coef, w, 0.0, out _);
         Assert.Equal(0.0, sup);   // b：未発明の判定
         // 対照：同じ作り手を門 1 で読むと正（何もしない実装では緑にならない）
-        double open = EconomyStep.SupplyTargetAt(p, r, w.Coef, w, true, 1.0, out _);
+        double open = EconomyStep.SupplyTargetAt(p, r, w.Coef, w, 1.0, out _);
         Assert.True(open > 0.0, "対照：門 1 の産出は正 " + open);
         p.Capacity = 123.0;
         sim.StepQuarter();

@@ -923,7 +923,7 @@ public static class EconomyStep
             }
             if (Region.IsHydroRecipe(s)) { s.Capacity *= hydroEta; if (!FactoryEquipment.Eligible(s)) s.HeadsLastMonth *= hydroEta; }   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）・頭数も η の分だけ取る（追記 §11）。(1829) c247hy 席の道がある世界（旗 FactorySlots と RecipeEquipment が正）の席になる工場（水力発電）の頭数には掛けない＝席の置きは頭数から席を作るので、掛けると置いた席が η 倍に縮み能力に η が 2 度効く（置いた後の頭数は席×稼働）・席の道の無い世界は頭数にも η（頭数÷能力をそろえる）
             double t1Prev = s.Output;
-            s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
+            s.Output = SupplyTargetAt(s, region, coef, world, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
@@ -2317,11 +2317,11 @@ public static class EconomyStep
     /// ① 供給の目標と追従を 1 本にした純関数（T0a・旗なし・恒等の括り出し）：能力×投入充足×採算 →×在庫の調整 → Toward → 負の切り捨て → 未発明と床。
     /// 状態は書かない（Output・DesiredOutput は呼び側が書く）。<paramref name="profitFactor"/>＝採算の乗数（DesiredOutput＝Capacity×これ）。返り値＝新しい Output。
     /// </summary>
-    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, bool baumol, double gate, out double profitFactor)
-        => SupplyTargetAt(s, region, coef, world, baumol, gate, out profitFactor, out _, out _);
+    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor)
+        => SupplyTargetAt(s, region, coef, world, gate, out profitFactor, out _, out _);
 
     /// <summary>(1144) 同じ式で、T1 A-1 の写しの 2 値も返す：<paramref name="mcOut"/>＝mc・<paramref name="baseOut"/>＝能力×投入充足×在庫の調整（未発明は −1）。式と掛ける順は上の 7 引数の版と同じ。</summary>
-    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, bool baumol, double gate, out double profitFactor, out double mcOut, out double baseOut)
+    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor, out double mcOut, out double baseOut)
     {
         double mc = MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // mc〔履歴 EconomyStep.cs#132〕
         mcOut = mc;
