@@ -1,0 +1,59 @@
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(1965) 線 c281ep：国をまたぐ疫病の飛び火は、年の頭の感染源だけで判定する（決まり 5・並び順を因果にしない）。
+/// 同じ年に飛び火でうつった国は、その年は感染源にならない＝連鎖は翌年から。事前登録 measurements/m1965_20261217_prereg_ep.txt。
+/// 盤面：4 国を緯度 0 に並べ、A・B・C を経度 0/10/20（隣どうし約 1,112 km・A と C は約 2,224 km）、D を経度 120（どこからも届かない）。
+/// 届き 1,500 km・交易と交戦の伝播 0・確率 1e6（届けば必ずうつる）・A だけが感染源。</summary>
+public class EpidemicTransmissionOrderTests
+{
+    private const int Contagious = 3;
+
+    /// <summary>国 i を経度 lons[i] に置き、src 番の国だけを感染源にして飛び火を 1 回回す。国ごとの残り年数を返す。</summary>
+    private static int[] Run(double[] lons, int src)
+    {
+        var step = typeof(MultiNationSim).GetMethod("StepEpidemicTransmission", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.NotNull(step);
+        var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789);
+        Assert.Equal(4, sim.Nations.Count);
+        var c = sim.Coef;
+        c.EpidemicTransmitRange = 1500; c.EpidemicTradeTransmit = 0; c.EpidemicWarTransmit = 0;
+        c.EpidemicTransmitChance = 1e6; c.EpidemicContagiousYears = Contagious;
+        for (int i = 0; i < 4; i++)
+        {
+            var w = sim.Nations[i].World;
+            w.Latitude = 0; w.Longitude = lons[i];
+            w.EpidemicActiveYears = i == src ? Contagious : 0;
+        }
+        step!.Invoke(sim, null);
+        var years = new int[4];
+        for (int i = 0; i < 4; i++) years[i] = sim.Nations[i].World.EpidemicActiveYears;
+        return years;
+    }
+
+    [Fact]
+    public void 同じ年に飛び火でうつった国は感染源にならない_A_B_Cの順でCは0のまま()
+    {
+        // 並び：0=A(経度0・感染源)・1=B(10)・2=C(20)・3=D(120)
+        var y = Run(new[] { 0.0, 10.0, 20.0, 120.0 }, src: 0);
+        Assert.Equal(Contagious, y[0]);
+        Assert.True(y[1] > 0, "前提：A から届く B はうつる（飛び火が働いている）");
+        Assert.Equal(0, y[2]);   // 旧の形（感染源を生の値で読む）では、同じ巡回でうつった B から C へうつって赤
+        Assert.Equal(0, y[3]);
+    }
+
+    [Fact]
+    public void 並び順を逆にしても全ての国の残り年数が同じ()
+    {
+        var fwd = Run(new[] { 0.0, 10.0, 20.0, 120.0 }, src: 0);   // 0=A・1=B・2=C・3=D
+        var rev = Run(new[] { 20.0, 10.0, 0.0, 120.0 }, src: 2);   // 0=C・1=B・2=A・3=D
+        Assert.Equal(fwd[0], rev[2]);   // A
+        Assert.Equal(fwd[1], rev[1]);   // B
+        Assert.Equal(fwd[2], rev[0]);   // C
+        Assert.Equal(fwd[3], rev[3]);   // D
+        Assert.True(rev[1] > 0, "前提：逆の順でも B はうつる");
+    }
+}
