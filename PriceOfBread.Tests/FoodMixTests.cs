@@ -349,4 +349,35 @@ public class FoodMixTests
         }
         finally { Instruments.On = saved; }
     }
+
+    [Fact]
+    public void T20_計器の自分の数えは手の式と一致し記す行の崩れで鳴る()
+    {
+        // (1959) c279dr：T18 と同じ盤面を計器 on で 1 か月回す。計器 f2_s の自分の数え（F2SelfCount＝Market.LastDemand−家計の外の需要・許し＝ΣM×買い占めの倍の上の端）が
+        // 試験の手の式（HandRec・HandM）に一致し、基線の盤面では dblSelfN・dblSelfExcess が 0。食の財の LastDemand（totalDemand の行の結果）を 2 倍に崩すと数えが超えを返す＝エンジンの F2HhRec・F2MTot は読まない。
+        bool saved = Instruments.On; Instruments.On = true;
+        try
+        {
+            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+            var r = w.Region;
+            w.Coef.PanicBuyWeight = 0;
+            foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
+            foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
+            r.Markets[Catalog.VegetableId].Stock = 2e-6;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var sc = ScratchF.GetValue(null)!;
+            var acc = Instruments.F2Of(w)!;
+            double handM = 0; for (int i = 0; i < r.Pops.Count; i++) handM += HandM(r, sc, i);
+            double handRec = HandRec(r, sc);
+            var (rec, allow) = Instruments.F2SelfCount(r, acc.SelfPanMax, sc);
+            Assert.True(handRec > 0 && handM > 0, "対照：記した量・必要が正");
+            Assert.True(Math.Abs(rec - handRec) <= 1e-12 * handRec, $"計器の記した量 {rec:R}＝手の式 {handRec:R}");
+            Assert.True(Math.Abs(allow - handM) <= 1e-12 * handM, $"計器の許し {allow:R}＝手の式 {handM:R}（買い占めの重み 0＝倍 1）");
+            Assert.True(acc.SelfN == 0 && acc.SelfExc == 0, $"基線の盤面では鳴らない（SelfN {acc.SelfN}・SelfExc {acc.SelfExc:R}・エンジンの数え DblRealN {acc.DblRealN}）");   // 基線の盤面では鳴らない
+            foreach (var id in Foods) r.Markets[id].LastDemand *= 2.0;   // totalDemand の記す行だけが崩れた形
+            var (rec2, allow2) = Instruments.F2SelfCount(r, acc.SelfPanMax, sc);
+            Assert.True(rec2 > allow2 * (1 + 1e-6), $"崩れた盤面で数えが超えを返す（記した {rec2:R}・許し {allow2:R}）");
+        }
+        finally { Instruments.On = saved; }
+    }
 }
