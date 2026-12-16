@@ -1,0 +1,19 @@
+(1962) 事前登録 線 c280gc（0 の 128）・恒等（台本だけ）・実装の前に単独でコミット
+[1] 恒等の線・予言 0
+  SimCore・Tests・App・Display・Runner は 0 行。触るのは scripts/instruments/i1/an_i1.py と measurements/m1962_20261217_*/ だけ。腕 Z は起こさない（git diff --stat で SimCore 0 行を示す）。注と台本だけの線＝ビルドと走査の束（㉘）だけを回す。
+[2] 直す行・読み手
+  an_i1.py :8（注 天井＝sat=1・クラウディング0・過熱0）・:64 の限界の自己申告に、過熱 0 の前提を書く。係数の値は grep で確認済み＝IndCapitalCost 0.7・IndProductivityGain 1.2・CrowdingOutWeight 1.5・EquityHeatEuphoria 0.05（FinancialHeat 0〜1.5）。hurdle＝0.7＋1.5×クラウディング−0.05×過熱（EconomyStep.cs:2189）。実データで比が 1 を超える行は hurdle<0.7 の分、上の端は 0.075÷0.5＝15%。
+  推奨（天井の定義は変えず注に書く）の理由：天井は〈何も重ならない時の上端〉の物差しで、過熱を入れると係数 EquityHeatEuphoria と FinancialHeat の上限（旗の読み）を台本が抱える。注と列で足りる。
+  (b) の表に末尾の列〈hurdle<0.7 の行の割合〉を 1 つ足す（既存の列の位置は動かさない）。機械で読む側車 t_stage0_b.tsv（(b) の比の中央値を repr で書く）を足す。
+  make_synth.py は measurements/m1958_20261216/ から m1962_20261217/ へ写して直す（元は消さない）。
+  名簿：an_i1.py に廃止値（工業化度・技術水準・条約港・威信）の読みは無い（grep 済み・見出しの〈技術〉の字は記録の低で入れない）。
+  読み手：an_i1.py は scripts/instruments/ident/ident.cfg・an_i1_j.py・過去の事前登録の文面が名を挙げるだけ（SimCore・Tests・Runner に読み手なし）。
+  他の線との重なり：c280sz は World.cs と接収の試験、c280t20 は FoodMixTests.cs だけ。重ならない。
+[3] 合成の作り直しと突然変異（試験は足さない・台本で示す）
+  ① 行は gainWithTechMean＝GAIN0÷sat²（エンジンの形）・hurdleMean＝0.7＋1.5×crowd−0.05×heat・netReturnMean＝gain−hurdle（行の恒等）。sat・crowd・heat を行ごとに変え、heat＞0 の行（比が 1 を超える）を含める。
+  ② 期待値は台本が自分の式で数える：(g−h)÷(GAIN0−HURDLE0)・hurdle÷0.7・hurdle<0.7 の割合を、窓×国ごとに行の中央値で出し、側車と 1e-9 で一致を確かめる（表の字は 3 桁の丸めと完全一致も確かめる）。
+  予言：KeyError なし・正の形は全窓全国で一致（最大差 <1e-9）・比が 1 を超える行がある。
+  突然変異 M1（天井を行の gain へ戻す）：sat＞1 の行で期待値から外れ、窓×国の中に 1e-9 を超える差が出て赤（旧の事前登録の形〈比が 1 以下〉では緑になる穴）。M2（過熱の符号を逆にした期待値側）：赤。紙の台本：旧の形は gain×0.95 で恒等が崩れ、M1 で比 1.0000 のまま緑だった（measurements/m1958_20261216/synth_out_mut.txt）。
+  走査の番人：台本・計器の読みだけ＝件数の番人（㉑）に変更なし（new MoneyStock( 等 0 行）。
+[4] 恒等の宣言：合流の腕 Z は不要（SimCore・Tests 0 行・出力の表は計器の読み手のみ）。
+[5] 全試験は 1 回目の終わりに 1 回（SKIPINS=1・Tests.Ui 込み）。SimCore 0 行のため、合流の ⓪ と同じ結果を写す扱い（sha を書く）。
