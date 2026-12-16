@@ -241,7 +241,7 @@ public class StapleTwoTierTests
         var (_, a, _) = Month(Plenty, head);
         Action<Coefficients>[] vary =
         [
-            c => { c.PriceFactorMin = 0.9; c.PriceFactorMax = 1.1; },
+            c => { c.PriceFactorMax = 1.1; },   // (1939) 下の留めは係数ごと消した＝残る上の留めを動かす（主食の因子は 1.0 のまま）
         ];
         foreach (var v in vary)
         {
