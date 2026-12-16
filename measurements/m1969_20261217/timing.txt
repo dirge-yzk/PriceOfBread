@@ -6,3 +6,4 @@ armz end 05:28 判定: 恒等（段 1）
 M end 05:31 (rc=0・推定 237.1 秒＝予言 226〜235 の外)・readM start 05:34・B5 start 05:34 D:（.cost が予言の外＋採る見込み）
 readers end 05:41・B5 end 05:41（推定 237.3 秒）
 suite0 end 05:44（4141 緑・42 分）
+scan 05:47〜05:49 head=e058d8a48 302 緑・docs 05:50〜05:53
