@@ -161,6 +161,7 @@ public sealed class WindowLayer : Canvas
             string flows = grid is null ? "（欄の並べなし）" : string.Join("・", grid.Squeezed.Select(q => $"{q.Key} {q.Natural:F0}→{q.Given:F0}"));
             BootLog.Write($"窓の中身が盤に入らない：{slot} 自然な高さ {height:F0}／盤 {maxH:F0}（幅 {width:F0}）・欄の中で流れる欄：{flows}");
         }
+        if (slot == Slot.PoliticsLaw) height = maxH;   // 法律の窓は盤の高さいっぱい（作者 2026-12-16「狭すぎるので縦に延ばす」）＝法の表と賛否の欄が縦に広く使える
         height = Math.Clamp(height, LayoutModel.MinWindowHeight, Bounds.Height);
         var occupied = _layout!.OpenWindows.Where(s => s != slot && s != Slot.Province).Select(s => _layout.RectOf(s) ?? _layout.AutoRectOf(s)).OfType<WindowRect>().ToList();
         // 3 枚目からの高さの 6 割の上限は外した＝どの窓も開いた時に中身を全部見せる（作者の指示 2026-11-23「全てのタブは、初期サイズで全情報が出るように」）

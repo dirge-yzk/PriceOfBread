@@ -434,14 +434,7 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="TextElement.Foreground" Value="{StaticResource Gray70Brush}"/>
         </Style>
-        <!-- 供給の網の札の上下（▲▼）：tier の色の縦線の上に載る＝線の枠を付けず、明るい字（OnFill）で描く。押せない時も▲と同じ濃さ（点検④＝茶の地に灰で見えなかった・点検2回目 1-4＝▼だけ淡く見えた） -->
-        <Style Selector="Button.counter.updown">
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="{StaticResource OnFillBrush}"/>
-        </Style>
-        <Style Selector="Button.counter.updown:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="TextElement.Foreground" Value="{StaticResource OnFillBrush}"/>
-        </Style>
+        <!-- 供給の網の札の上下（▲▼）は札の枠の外（紙の地）に出した（作者 2026-12-16）＝州別の表の ＋/− と同じ細い線の枠と墨の字（旧の明るい字の「updown」は縦線の地の上の専用＝廃止） -->
         <Style Selector="Button.row">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -525,6 +518,13 @@
             <Setter Property="Background" Value="{StaticResource Gray30Brush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Gray30Brush}"/>
             <Setter Property="Foreground" Value="{StaticResource InkFaintBrush}"/>
+        </Style>
+        <!-- 押せない理由の色分け（作者 2026-12-16）：政治資本の不足＝琥珀・賛成不足＝赤（割合の色の 1 つの定義 ShareInk と同じ色）。地と枠は灰のまま＝字の色だけ（枠の色は目標の段のだいだいの枠と紛れる） -->
+        <Style Selector="Button.lawstage.nocapital:disabled:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#B7791F"/>
+        </Style>
+        <Style Selector="Button.lawstage.nosupport:disabled:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="#B23A2E"/>
         </Style>
         <Style Selector="Button.lawstage.current:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource AccentBrush}"/>

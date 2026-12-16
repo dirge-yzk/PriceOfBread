@@ -23,6 +23,15 @@ public static class StageGate
         return ok ? null : Plain(PlayText.FormatPrereq(reason));
     }
 
+    /// <summary>選んだ法の「次の段」が政治資本の不足で押せない時のその語（「政治資本が n 不足」）。押せる・他の理由・次の段が無い時は null。</summary>
+    public static string? NextCapitalNote(World w, LawDef def)
+    {
+        int cur = def.Current(w);
+        if (cur >= def.LevelBase + def.Stages.Length - 1) return null;
+        string? why = Why(w, def.Axis, cur + 1, cur);
+        return BlockKind(why) == 1 ? why : null;
+    }
+
     /// <summary>財政の項の表（<see cref="FiscalStage"/>）の 1 行から（税・教育費・軍事費の段）。</summary>
     public static StageCell Of(World w, FiscalStage st)
         => Make(w, st.Axis, st.Name, st.Stages, st.LevelBase, () => st.Current(w), () => st.Target(w), v => st.SetTarget(w.Policy, v));
@@ -50,8 +59,26 @@ public static class StageGate
     {
         if (CanReachAndAfford(w, axis, level, cur) || axis is not { } a) return null;
         if (level > cur && !CanReach(w, axis, level, cur)) return Plain(PlayText.FormatPrereq(Government.LawPrereq(w, a, level, w.Coef).Reason));
-        var (_, _, reason) = NextStep(w, axis, level, cur);
+        var (_, cost, reason) = NextStep(w, axis, level, cur);
+        // 政治資本の不足は足りない量を添える（作者 2026-12-16「政治資本が足りない場合、どれだけ足りないかを表示する」）。物差しは法の表の上の政治資本と同じ（×100）
+        if (reason == Government.ReasonNoCapitalStock) return $"{CapitalShortPrefix}{CapitalShort(w, cost)} 不足";
         return reason.Length == 0 ? null : Plain(Government.IsPoliticalGateReason(reason) ? reason : PlayText.FormatPrereq(reason));
+    }
+
+    /// <summary>政治資本の不足の理由の頭（画面が色分けに使う＝賛成不足と分ける）。</summary>
+    public const string CapitalShortPrefix = "政治資本が ";
+
+    /// <summary>押せない理由の種類（色分け・作者 2026-12-16「政治資本が足りないものと、賛成が不足しているものは色分け」）。0＝その他（前提法など）・1＝政治資本（正統性を含む）の不足・2＝賛成不足。</summary>
+    public static int BlockKind(string? why) => why is null ? 0
+        : why.StartsWith(CapitalShortPrefix, StringComparison.Ordinal) || why == Government.ReasonNoLegitimacy ? 1
+        : why == Government.ReasonNoMandate ? 2 : 0;
+
+    /// <summary>足りない政治資本（残り＝最大−使った量 に対する代価の超過・×100 で切り上げ）。</summary>
+    private static string CapitalShort(World w, double cost)
+    {
+        double left = w.PoliticalCapitalMax - w.MandateSpent;
+        double s = (cost - (left > 0 ? left : 0)) * 100;
+        return (s > 0 ? Math.Ceiling(s) : 1).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>エンジンの理由の語を、遊ぶ人に通じる短い語へ（エンジンの文字列は変えない・括弧の中の説明は消す）。</summary>

@@ -110,7 +110,7 @@ public partial class GameViewModel
         StakeNextBlock = LawStakes.Sides(w, def, true) is { } sn ? StakeBlockVM.From(sn, true) : null;
         StakePrevBlock = LawStakes.Sides(w, def, false) is { } sp ? StakeBlockVM.From(sp, false) : null;
         StakeBlocks = new[] { StakeNextBlock, StakePrevBlock }.OfType<StakeBlockVM>().ToList();
-        StakePrereqText = StageGate.PrereqNote(w, def) ?? "";
+        StakePrereqText = StageGate.PrereqNote(w, def) ?? StageGate.NextCapitalNote(w, def) ?? "";   // 前提法が無ければ政治資本の不足量（作者 2026-12-16）
         HasStakePrereq = StakePrereqText.Length > 0;
         var next = LawStakes.Split(w, def, true);
         var prev = LawStakes.Split(w, def, false);

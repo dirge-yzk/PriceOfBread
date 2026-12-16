@@ -130,12 +130,12 @@
                                 <Grid Width="{Binding W}" Height="{Binding H}" Opacity="{Binding Opacity}" ClipToBounds="False">
                                     <StackPanel Width="18" Margin="-22,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="2">
                                         <!-- ▲＝1 棟・Shift を押しながらなら 10 棟（Tag の命令を ProductionPage が差し替える・作者指示 2026-12-05「矢印にする」） -->
-                                        <Button Classes="counter updown" ClickMode="Press" Height="25" MinHeight="0" Padding="0"
+                                        <Button Classes="counter" ClickMode="Press" Height="25" MinHeight="0" MinWidth="0" Padding="0"
                                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                 Command="{Binding UpFactoryCommand}" Tag="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
                                             <TextBlock Text="▲" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                         </Button>
-                                        <Button Classes="counter updown" ClickMode="Press" Height="25" MinHeight="0" Padding="0"
+                                        <Button Classes="counter" ClickMode="Press" Height="25" MinHeight="0" MinWidth="0" Padding="0"
                                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                 Command="{Binding DownFactoryCommand}" Tag="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
                                             <TextBlock Text="▼" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
