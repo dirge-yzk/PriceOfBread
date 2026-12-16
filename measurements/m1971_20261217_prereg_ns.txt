@@ -85,3 +85,23 @@
 (iv) 基線の生（KEEPINS）に器の外の個体の限界の率の材料（LaborWeight・POP の人数）の列が無い＝上界は数えられない（記録）。門は単体の機構の試験だけ＝効きが無い実装（旗 0＝旧の規則）で N1・N2・S4′ が赤（§4）。
 ㉗ 紙の台本は門の破れを予言しない（世界の数は記録）。
 後半への申し送り：フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
+
+== 9. 追記（前半・実装の後・腕の前＝世界の腕はまだ回っていない）— 書いたモデル: Claude Opus 5.5 ==
+実装のコミット 58ec2d10b（SelfPlay.cs だけ）・試験 fd6e3a7bd・計算量の表 c9a139942。形は §1 のまま（形の変え直し 0 回）。
+見た赤（対象の試験 15 クラス＋走査の束・D:/PoB_work/c282ns_work/t1・t4）と直し：
+- 写しの口の区分（㉜ の改め＝旧の規則の写しが器の外の個体に効かなくなった型）：開幕の盤面は LaborWeight が 0＝器の外の候補は Δf＝0＝s＝−h になり、写しの口 ProfitAsPrice・ProfitRateGood（儲けの帳だけを置く）が器の外の個体の率を動かさない。
+  赤 14 本＝AiBuildOutlayGateTests 2・OpeningFiscalAlignTests 4・SteelMarketAiTests 4（財政ガード・連鎖の目・並行着工・眠った生産者）・InstrumentsViTests VI4・BuildFillOutsideTests W1・W3・W4。
+  直し：StateBuildSignalTests に写しの口 SteerNonSeat（器の外の個体の限界の率を同じ h×(k−1)／rate へ写す＝同じ POP の器の外の重みが 0 以下なら 1・Productivity を置く）を足し、ProfitAsPrice・ProfitRateGood から呼ぶ。14 本の試験ファイル自体と Assert の文・閾値は変えない。旧の席の当量の写し SeatEq は消した。
+  旧の盤面に番人を固定する形に当たらない理由：写しの口は新の規則の式で器の外の率を置く（旧の当量へ戻すと N1・N2・S4 が赤＝§4 m1）。
+- 0 の 131（SteelMarketAiTests）：盤面の個体が器の外で、自国の値段（参照の 0.5 倍）が費用以下＝限界の率を正にできない。直し：器の外の個体の自分の費用 MarginalCost を自国の値段の 1/4 に置く（前提の Assert つき）。名と注を新しい性質へ・負の盤面を足した（§3 のまま）。
+- 計算量の宣言の表（WriterRatchetTests・★(749) 軌道の件数の写し）：建設：見た生産者（旬）5,041→4,504・外交：覇権の判定の国×国 2,651,862→4,252,917（+60.4%＝1 種 40 四半期の軌道・新しい計数の処理は無い）。取り直した番人はこの 2 行だけ。
+- 持ち主の外の BuildSeesVacancyTests・GenderTests・StateFractionalBuildTests は緑（t4）。
+試験の数：4141→4145（N1〜N4・0 の 131 は名を変えただけ）。合流の腕 Z への宣言は §7 のまま（挙動の線＝腕 Z の木に入れない・--tests-delta +4）。
+突然変異の結果（使い捨ての木・基 c9a139942・台本 scripts/instruments/c282ns/mutate.sh と mut.py・出力 measurements/m1971_20261217/mutation.txt）：
+| m0 | 変えない | 赤 0（10 本緑） |
+| m1 | 旧の当量の平均の率 | N1・N2・N4・S4・0 の 131 が赤 |
+| m2 | Scale 0 の Δf を 0 | N2 が赤 |
+| m3 | h×U を外す | N1・N2・N4・S4・0 の 131 が赤 |
+| m4 | 儲けの率を読まない（点数の元を定数 1） | N1〜N4・S1〜S5・0 の 131 が赤 |
+| m5 | 席の候補も限界の率 | N3・S1・S2・S3・S5 が赤 |
+§4 の予言との違い：m1 の N4・m3 の N1・N2 は〈緑のはず〉と書いたが赤（率の値の Assert.Equal が当量・ハードルの差で外れる＝赤の側へ多い）。予言した赤は全て赤。
