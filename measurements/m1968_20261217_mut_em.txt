@@ -1,0 +1,8 @@
+M1   失敗 PriceOfBread.Tests.EmbargoFromWarTests.挑発なしの開戦は禁輸を足さず交易アクセスは交戦の相手の重みを失う [2 s]
+M1   失敗 PriceOfBread.Tests.EmbargoFromWarTests.交戦中の毎四半期の交易アクセスは交戦だけから組んだ値と同じ [400 ms]
+M1 失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+M2   失敗 PriceOfBread.Tests.EmbargoFromWarTests.挑発なしの開戦は禁輸を足さず交易アクセスは交戦の相手の重みを失う [2 s]
+M2 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M3   失敗 PriceOfBread.Tests.EmbargoFromWarTests.挑発の禁輸は開戦をまたぎ終戦で消える [91 ms]
+M3 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+fin
