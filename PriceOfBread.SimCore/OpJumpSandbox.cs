@@ -56,7 +56,7 @@ public static class OpJump
     // 農村と都市の移り（PopDecision.Run）は州ごとの前後の差の符号で向きを決め、農村→都市（ru）・都市→農村（ur）を分けて足す。
     // 時の札：開いた後は年（World.Year）、助走中は w＋助走の四半期の番号（0 から）。終わりにプロセスの終わりで flows.tsv へ書く。
     static readonly string? FlowDir = Environment.GetEnvironmentVariable("POB_OPJ_FLOWLOG") is { Length: > 0 } d ? d : null;
-    sealed class FlowAcc { public string Nation = ""; public int WarmQ; public readonly Dictionary<string, double> D = new(); }
+    sealed class FlowAcc { public string Nation = ""; public int WarmQ, GameQ; public readonly Dictionary<string, double> D = new(); public readonly List<string> Mkt = new(); }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, FlowAcc> FlowAccs = new();
     static readonly List<FlowAcc> FlowAll = new();
     static bool _flowHooked;
@@ -86,7 +86,99 @@ public static class OpJump
     static int Cls(Pop p) => (uint)p.ClassId < (uint)PopClass.Count ? p.ClassId : PopClass.Count - 1;
 
     /// <summary>四半期末の社会移動の位置の後（飛ばしても呼ぶ）：助走中の四半期の番号を進める。</summary>
-    internal static void QuarterMark(World w) { if (FlowDir is not null && w.WarmupFrozen) Acc(w).WarmQ++; }
+    internal static void QuarterMark(World w)
+    {
+        if (FlowDir is null && MktDir is null) return;
+        var a = Acc(w);
+        if (MktDir is not null && (w.WarmupFrozen || a.GameQ < MktQ) && MktNations.Contains(a.Nation)) MktRows(w, a);
+        if (w.WarmupFrozen) a.WarmQ++; else a.GameQ++;
+    }
+
+    // ---------------- (lx 1216 opjump 追加) 市場の記録：POB_OPJ_MKTLOG＝出力のフォルダ。四半期末（社会移動の位置の後）に、国×財の 1 行。
+    // 国は POB_INSTRUMENTS_NATIONS（無ければ全部）。開いた後は POB_OPJ_MKTQ 四半期（既定 60）まで。
+    // 値段＝動きのある州（需要か作った量が正）の Price の単純平均（pxgoods の priceMean と同じ作り）。量は州の和。
+    // 工場＝BuysLabor の行（倒産を除く）。充足の律速の分け方は計器 factory 表と同じ（人＝労働の配給が充足と一致・原料＝最も低い配給が充足と一致・残り＝買う金ほか）。
+    // 職人＝RecipeName が「職人」の行。他＝それ以外（農地・鉱山・家の作り）。
+    static readonly string? MktDir = Environment.GetEnvironmentVariable("POB_OPJ_MKTLOG") is { Length: > 0 } md ? md : null;
+    static readonly int MktQ = int.TryParse(Environment.GetEnvironmentVariable("POB_OPJ_MKTQ"), out var mq) ? mq : 60;
+    static readonly HashSet<string> MktNations = new((Environment.GetEnvironmentVariable("POB_INSTRUMENTS_NATIONS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+    static bool[]? _raw;
+    static string TierOf(int g)
+    {
+        if (Catalog.IsLaborGood(g)) return "労働";
+        var t = Catalog.Goods[g].Tier;
+        return t switch
+        {
+            GoodTier.Staple or GoodTier.Daily or GoodTier.Luxury => "最後",
+            GoodTier.Service => "役務",
+            GoodTier.Producer => "資本財",
+            _ => _raw is not null && _raw[g] ? "原料" : "中間",
+        };
+    }
+    static void MktRows(World w, FlowAcc a)
+    {
+        int ng = Catalog.Goods.Length;
+        lock (MktNations)
+        {
+            _raw ??= new bool[ng];
+            foreach (var r in w.Regions) foreach (var s in r.Producers)
+            {
+                if (s.GoodId < 0 || s.GoodId >= ng || _raw[s.GoodId]) continue;
+                bool mat = false; foreach (var inp in s.Inputs) if (!Catalog.IsLaborGood(inp.GoodId)) { mat = true; break; }
+                if (!mat) _raw[s.GoodId] = true;
+            }
+        }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string lab = w.WarmupFrozen ? "w" + a.WarmQ.ToString(inv) : "q" + a.GameQ.ToString(inv);
+        string head = a.Nation + "\t" + lab + "\t" + w.Year.ToString(inv) + "\t";
+        static string F(double v) => double.IsNaN(v) ? "nan" : v.ToString("G6", System.Globalization.CultureInfo.InvariantCulture);
+        var px = new double[ng]; var act = new int[ng]; var prod = new double[ng]; var dem = new double[ng]; var stk = new double[ng];
+        var fCap = new double[ng]; var fOut = new double[ng]; var fDes = new double[ng]; var fFill = new double[ng]; var fMat = new double[ng];
+        var lLab = new double[ng]; var lMat = new double[ng]; var lOth = new double[ng]; var aOut = new double[ng]; var oOut = new double[ng]; var nFac = new int[ng];
+        foreach (var r in w.Regions)
+        {
+            int nm = Math.Min(ng, r.Markets.Length);
+            for (int g = 0; g < nm; g++)
+            {
+                var m = r.Markets[g];
+                prod[g] += m.LastProduced; dem[g] += m.LastDemand; stk[g] += m.Stock;
+                if (m.LastDemand > 0 || m.LastProduced > 0) { px[g] += m.Price; act[g]++; }
+            }
+            foreach (var s in r.Producers)
+            {
+                int g = s.GoodId; if (g < 0 || g >= ng) continue;
+                if (s.RecipeName == Improvement.ArtisanRecipeName) { aOut[g] += s.Output; continue; }
+                if (!s.BuysLabor) { oOut[g] += s.Output; continue; }
+                if (s.Bankrupt) continue;
+                nFac[g]++;
+                double d = s.DesiredOutput, fill = s.LastInputFill;
+                fCap[g] += s.Capacity; fOut[g] += s.Output; fDes[g] += d; fFill[g] += d * fill; fMat[g] += d * s.LastMaterialFill;
+                if (!(fill < 1.0 - 1e-9)) continue;
+                double minR = 1.0, labR = 1.0; bool hasLab = false;
+                foreach (var inp in s.Inputs)
+                {
+                    double ra = inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].LastRation.Value : 1.0;
+                    if (ra < minR) minR = ra;
+                    if (Catalog.IsLaborGood(inp.GoodId)) { hasLab = true; if (ra < labR) labR = ra; }
+                }
+                double loss = d * (1.0 - fill);
+                if (hasLab && Math.Abs(labR - fill) <= 1e-12) lLab[g] += loss;
+                else if (Math.Abs(minR - fill) <= 1e-12) lMat[g] += loss;
+                else lOth[g] += loss;
+            }
+        }
+        lock (a)
+        {
+            a.Mkt.Add(head + "__ship\t-\t" + F(w.ShipCapacity) + "\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0");
+            for (int g = 0; g < ng; g++)
+            {
+                if (act[g] == 0 && prod[g] == 0 && dem[g] == 0 && stk[g] == 0 && nFac[g] == 0) continue;
+                a.Mkt.Add(head + Catalog.Goods[g].Name + "\t" + TierOf(g) + "\t" + F(act[g] > 0 ? px[g] / act[g] : double.NaN) + "\t" + F(g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : double.NaN) + "\t" + act[g].ToString(inv)
+                    + "\t" + F(prod[g]) + "\t" + F(dem[g]) + "\t" + F(stk[g]) + "\t" + nFac[g].ToString(inv) + "\t" + F(fCap[g]) + "\t" + F(fDes[g]) + "\t" + F(fFill[g]) + "\t" + F(fMat[g])
+                    + "\t" + F(fOut[g]) + "\t" + F(lLab[g]) + "\t" + F(lMat[g]) + "\t" + F(lOth[g]) + "\t" + F(aOut[g]) + "\t" + F(oOut[g]));
+            }
+        }
+    }
     internal static void MeritBegin(World w) { if (FlowDir is not null) _mw = w; }
     internal static void MeritEnd() { _mw = null; }
     internal static void MoveBegin(Pop from, Pop to) { if (_mw is null) return; _f0 = from.Size; _t0 = to.Size; }
@@ -109,6 +201,13 @@ public static class OpJump
     }
     static void FlowDump()
     {
+        if (MktDir is not null)
+        {
+            System.IO.Directory.CreateDirectory(MktDir);
+            using var m = new System.IO.StreamWriter(System.IO.Path.Combine(MktDir, "market.tsv")) { NewLine = "\n" };
+            m.WriteLine("nation\tlabel\tyear\tgood\ttier\tpriceMean\trefPrice\tactiveRegions\tproduced\tdemand\tstock\tnFactories\tfacCapacity\tfacDesired\tfacFilled\tfacMatFilled\tfacOutput\tlossLabor\tlossMaterial\tlossOther\tartisanOutput\totherOutput");
+            lock (FlowAll) foreach (var a in FlowAll) lock (a) foreach (var line in a.Mkt) m.WriteLine(line);
+        }
         if (FlowDir is null) return;
         System.IO.Directory.CreateDirectory(FlowDir);
         using var o = new System.IO.StreamWriter(System.IO.Path.Combine(FlowDir, "flows.tsv")) { NewLine = "\n" };
