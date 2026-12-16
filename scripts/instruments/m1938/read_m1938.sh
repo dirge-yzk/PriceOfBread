@@ -1,4 +1,4 @@
-# (1938) 合流（波273）の読み手（read_m1934.sh の写し・NGB＝ng1934_20261216:m1934M・RM＝measurements/m1934_20261216〔S11 の時は m1926_20261215 の readS11〕・末の c272js/paper_js.py の行を c273ff/gate_ff.py の行へ替えた・基準の生は種 1〜10＝D:/PoB_work/keep_1934/base_ins・種 11〜20＝E:/PoB_work/keep_1926/a11）。
+# (1938) 合流（波273）の読み手（read_m1934.sh の写し・NGB＝ng1934_20261216:m1934M・RM＝measurements/m1934_20261216〔S11 の時は m1926_20261215 の readS11〕・末の c272js/paper_js.py の行を外した〔ff は保留＝gate_ff.py は main に無い・保留の腕は ff の枝の台本で読んだ〕・基準の生は種 1〜10＝D:/PoB_work/keep_1934/base_ins・種 11〜20＝E:/PoB_work/keep_1926/a11）。
 # (1934) 合流（波272）の読み手（read_m1930.sh の写し・NGB＝ng1930_20261216:m1930M・RM＝measurements/m1930_20261216・末の c270sm/paper_sm.py の行を c272js/paper_js.py の行へ替えた）。
 # (1930) 合流（波271）の読み手（read_m1926.sh の写し・NGB＝ng1926_20261215:m1926M〔ident.cfg の NG_BASE の行から写した〕・RM＝measurements/m1926_20261215・末の c270mt/gate_mt.py・c270mt/rec_mt.py の 2 行を外し、c270sm/paper_sm.py の行は残す・基準の生は種 1〜10＝D:/PoB_work/keep_1926/base_ins・S11 は回さない）。
 # (1921) 合流（波269）の読み手（read_m1916.sh の写し・NGB＝ng1916_20261215:m1916M〔走らせた時は :m1916 で NG の基準が 0 になった＝ngset192.py で数え直し ng_fixed.txt〕・RM＝measurements/m1916_20261215・末の c268sw/read_sw.py の行を c269sb/gate_sb.py の行へ替えた）。
@@ -90,5 +90,4 @@ python -X utf8 -I "$S/m1799/rec_split.py" gdp base=$BASE arm=$INS > "$OUT/rec_gd
 python -X utf8 -I "$S/m1799/rec_split.py" pband base=$BASE arm=$INS > "$OUT/rec_pband.txt" 2>&1; echo "rec_pband rc=$?"
 python -X utf8 -I "$S/m1738/discread.py" "$BASE" "$INS" $SB 10 > "$OUT/discread.txt" 2>&1; echo "discread rc=$?"
 python -X utf8 -I "$S/m1825/rec_merch.py" base="$BASE" arm="$INS" sb=$SB > "$OUT/rec_merch.txt" 2>&1; echo "rec_merch rc=$?"
-python -X utf8 -I "$S/c273ff/gate_ff.py" "$BASE" "$INS" $SB 10 > "$OUT/gate_ff.txt" 2>&1; echo "gate_ff rc=$?"
 echo READDONE
