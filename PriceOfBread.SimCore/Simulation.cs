@@ -2594,6 +2594,34 @@ public sealed class Simulation
         if (ins) Instruments.OsolveAfter(World);
     }
 
+    /// <summary>(lx 1215 warmorder・砂場) SolveOpeningStockCredit の在庫の半分だけ（同じ式）。</summary>
+    internal void WarmOrderSolveStock()
+    {
+        var c = World.Coef;
+        foreach (var r in World.Regions)
+            foreach (var m in r.Markets)
+            {
+                double t = MarketFlow.TargetStockOf(c, m.LastDemand);
+                m.PrevStock += t - m.Stock;
+                m.Stock = t; m.TargetStock = t;
+            }
+    }
+
+    /// <summary>(lx 1215 warmorder・砂場) SolveOpeningStockCredit の貸しの半分だけ（同じ式）。</summary>
+    internal void WarmOrderSolveCredit()
+    {
+        var c = World.Coef;
+        if (World.Bank is { } bank)
+        {
+            var target = Credit.TargetLoans(World, c, bank, Credit.GoldOf(World, c, bank), bank.Confidence);
+            List<Pop>? all = null;
+            Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);
+        }
+    }
+
+    /// <summary>(lx 1215 warmorder・砂場) 日の番号を 0 に戻す（全体の側と同時に呼ぶ）。</summary>
+    internal void WarmOrderResetDay() => _dayInQuarter = 0;
+
     /// <summary>(1725) c215te 開幕の海運の容量と船の財の市場の在庫を助走の終わりに解く（呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・RebaselineInvariants の前・PlaceSlots の前）。
     /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipPick）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
     /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（BuyToward）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
