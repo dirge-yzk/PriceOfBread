@@ -1045,6 +1045,7 @@ public sealed class Simulation
             AddSodaAsh("ソルベー法", (Catalog.SaltId, 0.5), (Catalog.LimestoneId, 0.4), (Catalog.CoalId, 0.25));
             AddSodaAsh("電解", (Catalog.SaltId, 0.5), (Catalog.ElectricityId, 0.3));
         }
+        OpJump.AddHandcraft(producers);   // (lx 1216 opjump・砂場) 旗の時だけ職人の行を足す
         AddHouseholdProducers(producers, coef);   // AddHouseholdProducers〔履歴 Simulation.cs#104〕
         ApplyRecipeCostFollowsProductivity(producers);   // 4本の構築経路の最後の add の後の1回〔履歴 Simulation.cs#105〕
     }
@@ -1546,7 +1547,7 @@ public sealed class Simulation
         // Step〔履歴 Simulation.cs#180〕
         Politics.Step(World, World.Coef);                   // §9-E
         if (Instruments.On && !warm) Instruments.MerchEnter(World);   // Instruments〔履歴 Simulation.cs#181〕
-        Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕
+        if (!OpJump.SkipWarmMoves(World)) Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕・(lx 1216 opjump・砂場) 旗の時は助走中に飛ばす
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef); foreach (var r in World.Regions) r.PriceLevel = World.PriceLevel;   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ・(1672) 締めの後の段（共有層の清算・次の四半期首の AI）が読む州の物価も新しい物価へ（次の日の写しを待たない）
@@ -1946,7 +1947,7 @@ public sealed class Simulation
         {
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
             bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
-            PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
+            if (!OpJump.SkipWarmMoves(World)) PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // (lx 1216 opjump・砂場) 旗の時は助走中に飛ばす・§9-D（地域内の階級遷移）・(1506) 移りの後
         }
         ProbeCheck("月次政治");
         if (!World.WarmupFrozen) Territory.Step(World, World.Coef);      // §5.2/§A-8（解錠＋地域間移民）。助走中は止める＝州の解錠も国内移住も「時間が経って起きる」こと

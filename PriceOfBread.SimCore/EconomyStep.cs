@@ -664,7 +664,7 @@ public static class EconomyStep
         bool cap = region.CapitalEnabled && coef.MachineGoodId < ng && coef.CementGoodId < ng;
         // 〔履歴 EconomyStep.cs#77〕
         bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
-        bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 〔履歴 EconomyStep.cs#79〕
+        bool eqOn = FactoryEquipment.On(coef, OpJump.EquipWarmFrozen(warmFrozen));   // (lx 1216 opjump・砂場) 旗の時は助走中も席の道   // 〔履歴 EconomyStep.cs#79〕
         if (eqOn && coef.FactorySlots > 0) FactoryEquipment.PlaceSlots(region, coef);   // (1587) 旗 FactorySlots：助走の無い世界の席の置き（置き済みなら何もしない）
         bool slotsOn = eqOn && FactoryEquipment.SlotsActive(coef, region);   // (1587)
         var scratch = RentScratch(ng, np, region.Pops.Count);
