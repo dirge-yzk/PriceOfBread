@@ -66,28 +66,65 @@ public class StateBuildSignalTests
     internal static void ProfitAsPrice(World w, Region rg, Producer p)
     {
         double k = rg.Markets[p.GoodId].Price / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9));
-        Profit(p, p.Scale * SeatEq(w, rg, p) * SeatPrice(w, rg) * HMonth(w) * k);
+        Profit(p, p.Scale * SeatPrice(w, rg) * HMonth(w) * k);
+        SteerNonSeat(w, rg, p, HMonth(w) * (k - 1.0));   // (1971) c282ns 器の外の個体は儲けの帳を読まない＝1 棟の限界の率を同じ h×(k−1) へ写す（席の当量の写しは消した）
     }
 
-    /// <summary>(1966) 反証の高：Scale 1 あたりの席の当量。席の道は 1・席の道の外（RGO・置く前の州）は 1 棟が買う材料の束の席 u（材料の割合×建設費÷束の参照÷席の束の数）÷1 棟で増える Scale（FactoryBuildScale）。試験が自分の式で数える。</summary>
-    internal static double SeatEq(World w, Region rg, Producer p)
+    /// <summary>(1971) c282ns 器の外の個体の盤面の置き（<see cref="SteerNonSeat"/> の前に、写す全ての個体へ先に掛ける＝後の置きが前の個体の W を動かさない）：
+    /// 同じ POP の器の外の作り手（労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない）の重みが 0 以下なら 1 に置き（開幕の世界は重みが未だ 0）、
+    /// 席になる工場でない個体は休止を 0 に、Scale を今の下限 max(床, BuiltScale) へ下げる（1 棟の完成で下限が BuiltScale＋u へ上がり Scale が動く＝ΔS が正・何度掛けても同じ）。</summary>
+    internal static void PrepNonSeat(World w, Region rg, Producer p)
     {
         var c = w.Coef;
-        if (rg.SlotsPlaced && FactoryEquipment.Eligible(p)) return 1.0;
-        double u = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c);
-        return u / c.FactoryBuildScale;
+        int lp = p.LaborPopIndex;
+        if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || lp < 0 || lp >= rg.Pops.Count) return;
+        foreach (var q in rg.Producers)
+            if (q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q)) && !(q.LaborWeight > 0)) q.LaborWeight = 1.0;
+        if (!FactoryEquipment.Eligible(p))
+        {
+            p.MothballFrac = default;
+            double fl = Math.Max(c.ScaleFloor, p.BuiltScale);
+            if (p.Scale > fl) p.Scale = fl;
+        }
+    }
+
+    /// <summary>(1971) c282ns 器の外の個体（席の道でない）の 1 棟の限界の率を <paramref name="rate"/> に置く写しの口（盤面の置きだけ・Assert の期待には使わない・先に <see cref="PrepNonSeat"/>）。
+    /// 限界の率 s＝人数×Δf×v÷U−h が rate になる 1 人あたりの付加価値 v を解き、頭数の控えを 0（1 人あたりの能力＝Productivity×発見の門）にして Productivity を置く（U＝1 棟の値段）。
+    /// Δf＝(a＋d)÷(W＋d)−a÷W・d＝重み×ΔS（席になる工場は u・それ以外は max(0, min(max(床, BuiltScale＋u), ScaleMax)−Scale)）。値段が mc 以下・Δf が 0 なら置けない（そのまま）。</summary>
+    internal static void SteerNonSeat(World w, Region rg, Producer p, double rate)
+    {
+        var c = w.Coef;
+        int lp = p.LaborPopIndex;
+        if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || lp < 0 || lp >= rg.Pops.Count) return;
+        PrepNonSeat(w, rg, p);
+        double W = 0.0;
+        foreach (var q in rg.Producers)
+            if (q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q))) W += q.LaborWeight * q.Scale;
+        double u = FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced);
+        double ds = FactoryEquipment.Eligible(p) ? u : Math.Max(0.0, Math.Min(Math.Max(c.ScaleFloor, p.BuiltScale + u), c.ScaleMax) - p.Scale);
+        double a = p.LaborWeight * p.Scale, d = p.LaborWeight * ds;
+        double df = (a + d) / (W + d) - (W > 0 ? a / W : 0.0);
+        double U = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
+        double vNeed = (rate + HMonth(w)) * U / (rg.Pops[lp].Size * df);
+        double price = rg.Markets[p.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+        double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc));
+        if (double.IsFinite(prod) && prod > 0) { p.Productivity = prod; p.HeadsLastMonth = 0; }
     }
 
     /// <summary>(1966) 州の財 g の席が正の作り手の儲けを π＝席×P×(h＋rate)＝州×財の信号の率 s＝rate に置く。</summary>
     internal static void ProfitRateGood(World w, Region rg, int g, double rate)
     {
         double P = SeatPrice(w, rg), h = HMonth(w);
-        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) Profit(p, p.Scale * SeatEq(w, rg, p) * P * (h + rate));
+        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) PrepNonSeat(w, rg, p);   // (1971) 置きを先に全て（後の置きが前の個体の W を動かさない）
+        foreach (var p in rg.Producers) if (p.GoodId == g && p.Scale > 0) { Profit(p, p.Scale * P * (h + rate)); SteerNonSeat(w, rg, p, rate); }
     }
 
     /// <summary>(1966) 州の席が正の全ての作り手に <see cref="ProfitAsPrice"/> を掛ける（点数を読む直前に呼ぶ＝席を置き直した後の Scale で写す）。</summary>
     internal static void ProfitAsPriceAll(World w, Region rg)
     {
+        foreach (var p in rg.Producers)
+            if (p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length) PrepNonSeat(w, rg, p);   // (1971) 置きを先に全て（後の置きが前の個体の W を動かさない）
         foreach (var p in rg.Producers)
             if (p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length) ProfitAsPrice(w, rg, p);
     }
@@ -161,26 +198,31 @@ public class StateBuildSignalTests
         Assert.Equal(0, d.A);   // A は値段が 0.05 の門の下
     }
 
-    /// <summary>S4（反証の高）：席の道の外（置く前の州）の個体は、Scale を席の当量 e＝u÷FactoryBuildScale（u＝1 棟が買う材料の束の席）に直して率を出す。
-    /// 儲けを π＝4×P×h×m（m＝(1＋e)÷2）に置くと、当量で割れば s＝h×m÷e−h、Scale のまま割れば h×m−h＝符号が逆。e＞1 なら選ばない・e＜1 なら選ぶ。</summary>
+    /// <summary>S4（(1971) c282ns で旧の当量の規則の番人を新の規則へ書き換えた・㉜ の改め）：席の道の外（置く前の州）の個体の率は、儲けの帳 π を読まず 1 棟の限界の率で読む。
+    /// 同じ盤面で π を 2 通りに置いても率は同じ・値段を mc 以下に置くと 1 棟で増える産出の儲けが 0＝率は −h（1 棟の値段で割ったハードル）で選ばない。旧（席の当量の平均の率）なら π で率が動く。</summary>
     [Fact]
-    public void S4_席の道の外の個体は席の当量で率を出す()
+    public void S4_席の道の外の個体は儲けの帳でなく1棟の限界の率で読む()
     {
         var (w, rg, a, b) = Board(4.0, 4.0);
         var c = w.Coef;
         rg.SlotsPlaced = false;
         foreach (var p in rg.Producers) p.StateTarget = World.StateUnits(p, c, false);
         double P = SeatPrice(w, rg), h = HMonth(w);
-        double e = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(b.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) / c.FactoryBuildScale;
-        Assert.True(P > 0 && h > 0 && double.IsFinite(e) && Math.Abs(e - 1.0) > 0.1, $"前提：P {P} h {h} 当量 {e}");
+        Assert.True(P > 0 && h > 0, $"前提：P {P} h {h}");
         Assert.False(FactoryEquipment.SeatUnits(b, c, rg.SlotsPlaced), "前提：B は席の道の外");
         Price(rg, b.GoodId, 1.2);
-        double m = (1.0 + e) / 2.0;
-        Profit(b, 4.0 * P * h * m);
-        var vb = UtilityAgent.FacilityBuildScore(w, rg, b);
-        Assert.True(vb.Excess > 0.05, "前提：値段の比は門を通る " + vb.Excess);
-        Assert.Equal(h * m / e - h, vb.Signal, 12);
-        Assert.Equal(e < 1.0 ? 1 : 0, Decide(w, a, b).B);
+        Profit(b, 4.0 * P * h * 5.0);
+        var v1 = UtilityAgent.FacilityBuildScore(w, rg, b);
+        Profit(b, -4.0 * P * h * 5.0);
+        var v2 = UtilityAgent.FacilityBuildScore(w, rg, b);
+        Assert.True(v1.Excess > 0.05, "前提：値段の比は門を通る " + v1.Excess);
+        Assert.True(double.IsFinite(v1.Signal), "前提：率が測れる " + v1.Signal);
+        Assert.Equal(v1.Signal, v2.Signal);
+        double mc = EconomyStep.MineralSelfCost(b, rg, c, w) + EconomyStep.InputCostPerUnit(b, rg, rg, c);
+        rg.Markets[b.GoodId].Price = mc;
+        Profit(b, 4.0 * P * h * 5.0);
+        Assert.Equal(-h, UtilityAgent.FacilityBuildScore(w, rg, b).Signal, 12);
+        Assert.Equal(0, Decide(w, a, b).B);
     }
 
     /// <summary>S5（反証の中）：上流の口の元は上流の財の信号。下流 T は値段が参照の 1.5 倍（0.05 の門の上）で投入 U の配給 0・儲けはハードルの下（s＝−1.5h）。
