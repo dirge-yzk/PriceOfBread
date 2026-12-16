@@ -46,10 +46,12 @@ public static class FiscalTables
     /// 現在段＝施行値・目標段＝目標値の写像（税の段と同じ）。新しい上限・下限は作らない。</summary>
     /// <param name="names">段の名（5 個）。無ければ割合の文字（最上段だけ「最大」）。無次元の値を百分率で出さない行（政策金利）が渡す。</param>
     /// <param name="offGridDark">真＝段の値の格子に乗らない値（開幕の近代化投資 8% など）は最寄りの段を光らせず、どの段も光らせない（−1）。</param>
-    private static StageCell Lever(World w, string title, double lo, double hi, Func<double> cur, Func<double> tgt, Action<double> set, string[]? names = null, bool offGridDark = false)
+    private static StageCell Lever(World w, string title, double lo, double hi, Func<double> cur, Func<double> tgt, Action<double> set, string[]? names = null, bool offGridDark = false, bool highFirst = false)
     {
-        double Value(int k) => Government.Q5(lo + (hi - lo) * k / (double)LeverStages);
-        int Nearest(double v) => !(hi - lo > 1e-9) ? 0 : Math.Clamp((int)Math.Round((v - lo) / (hi - lo) * LeverStages, MidpointRounding.AwayFromZero), 0, LeverStages);   // 否定形＝NaN/退化した幅は最下段へ
+        // highFirst＝高い値の段を左に置く（政策金利＝大幅引締が左・作者 2026-12-16）。段の番号を裏返すだけで、段の値は同じ式
+        double Value(int k) => Government.Q5(lo + (hi - lo) * (highFirst ? LeverStages - k : k) / (double)LeverStages);
+        int Low(double v) => !(hi - lo > 1e-9) ? 0 : Math.Clamp((int)Math.Round((v - lo) / (hi - lo) * LeverStages, MidpointRounding.AwayFromZero), 0, LeverStages);   // 否定形＝NaN/退化した幅は最下段へ
+        int Nearest(double v) => highFirst ? LeverStages - Low(v) : Low(v);
         int Stage(double v) { int k = Nearest(v); return offGridDark && !(Math.Abs(v - Value(k)) < 1e-6) ? -1 : k; }
         var labels = new string[LeverStages + 1];
         for (int i = 0; i < labels.Length; i++) labels[i] = names is not null ? names[i] : DisplayFormat.Share(Value(i));   // 割合の段は最後も数（行政費・近代化投資は 100%・関税は 75%）
@@ -59,8 +61,8 @@ public static class FiscalTables
     /// <summary>0〜1 の割合の 5 段（0・25・50・75・100%）の格子に乗らない値か（開幕の近代化投資 8% など）。乗らない値は段を光らせず、名に値を添える。</summary>
     private static bool OffGrid(double v) => !(Math.Abs(v * LeverStages - Math.Round(v * LeverStages)) < 1e-6);
 
-    /// <summary>政策金利の 5 段の名（緩い方から）。</summary>
-    private static readonly string[] RateStageNames = ["大幅な緩和", "緩和", "中立", "引締め", "大幅な引締め"];
+    /// <summary>政策金利の 5 段の名（締める方から＝左が高い金利・作者 2026-12-16「大幅引締-引締-中立-緩和-大幅緩和の並びに」）。</summary>
+    private static readonly string[] RateStageNames = ["大幅引締", "引締", "中立", "緩和", "大幅緩和"];
 
     /// <summary>段の名（段の外は「—」）。</summary>
     private static string StageName(StageCell st, int level) => level - st.LevelBase >= 0 && level - st.LevelBase < st.Labels.Count ? st.Labels[level - st.LevelBase] : DisplayFormat.NoValue;
@@ -280,6 +282,7 @@ public static class FiscalTables
         return rank;
     }
 
+    /// <summary>法の無い行（物価・通貨価値・貿易収支・損失の負債化・家計債務・兌換カバー率）。画面は 2 段組（作者 2026-12-16「法がない部分は二段組に」）。</summary>
     private static IReadOnlyList<FinanceLine> FinanceLines(MultiNationSim sim, World w)
     {
         var rows = new List<FinanceLine>
@@ -298,9 +301,16 @@ public static class FiscalTables
         if (CoverVisible(w))
             rows.Add(new("cover", "兌換カバー率", PlayText.CoverText(w), StageCell.None,
                 w.BroadMoney.Value <= 1e-9 ? null : $"基礎貨幣 {DisplayFormat.Money(w.BaseMoney.Value)}\n広義貨幣 {DisplayFormat.Money(w.BroadMoney.Value)}"));
+        return rows;
+    }
+
+    /// <summary>金融政策の行（政策金利・通貨制度と資本移動の法・通貨改革）＝段の押し釦だけ。今の段は光る釦で見える＝「現在」の列は置かない（作者 2026-12-16「金融政策から現在表示を削除」）。</summary>
+    private static IReadOnlyList<FinanceLine> FinancePolicyLines(MultiNationSim sim, World w)
+    {
+        var rows = new List<FinanceLine>();
         // 政策金利＝5 段（兌換維持＋資本自由で自分のものでない時は段ごと掴めなくする。行は消さない＝いま金利がいくらかは見えている必要がある）
-        // 無次元の値を百分率で出さない＝段の名で出す（現在の列・ホバーも同じ）。格子に乗らない値（金本位の自動の金利など）は最寄りの段の名
-        var rate = Lever(w, "政策金利", 0, InterestCeil, () => w.InterestRate, () => w.Policy.InterestRateTarget, v => w.Policy.InterestRateTarget = Math.Min(v, InterestCeil), RateStageNames);
+        // 無次元の値を百分率で出さない＝段の名で出す（ホバーも同じ）。格子に乗らない値（金本位の自動の金利など）は最寄りの段の名
+        var rate = Lever(w, "政策金利", 0, InterestCeil, () => w.InterestRate, () => w.Policy.InterestRateTarget, v => w.Policy.InterestRateTarget = Math.Min(v, InterestCeil), RateStageNames, highFirst: true);
         // 錠の間はエンジンが目標を捨てて金利を自動で動かす（Government）＝段の列の目標は〈効いている値〉（今の金利）で出す。目標の欄（AI や過去の指定）を出し続けない
         if (!InterestLeverEnabled(w)) rate = rate with { Target = rate.Current, CanSelect = _ => false, Why = _ => "兌換維持中" };
         rows.Add(new("policyRate", "政策金利", StageName(rate, rate.Current), rate, $"目標 {StageName(rate, rate.Target)}　実効 {StageName(rate, rate.Current)}"));
@@ -317,11 +327,17 @@ public static class FiscalTables
         return rows;
     }
 
-    /// <summary>金融の表（物価・為替・金利・通貨制度・資本移動・通貨改革）。</summary>
+    /// <summary>金融の表（物価・為替・貿易収支・損失の負債化・家計債務・兌換カバー率）。</summary>
     public static Table<FinanceLine> Finance { get; } = new("fiscal.finance", "金融", Page.Finance, FinanceLines, l => l.Key, l => l.Name,
     [
         Col.Text<FinanceLine>("name", "項目", l => l.Name, l => l.Tip),
         Col.Text<FinanceLine>("value", "現在", l => l.Value),
+    ]);
+
+    /// <summary>金融政策の表（政策金利・通貨制度・資本移動・通貨改革）。</summary>
+    public static Table<FinanceLine> FinancePolicy { get; } = new("fiscal.policy", "金融政策", Page.Finance, FinancePolicyLines, l => l.Key, l => l.Name,
+    [
+        Col.Text<FinanceLine>("name", "項目", l => l.Name, l => l.Tip),
         Col.Stage<FinanceLine>("stage", "段階", l => l.Stage),
     ]);
 
@@ -339,14 +355,14 @@ public static class FiscalTables
         if (w.CumulativeDevaluation > 1) rows.Add(new("devaluation", "国債", "切下げ累計", DisplayFormat.Money(w.CumulativeDevaluation)));
         if (w.FiscalFundingRatio.Value < 1) rows.Add(new("funding", "国債", "支払い率", $"{DisplayFormat.Share(w.FiscalFundingRatio)}"));
         if (w.InsolvencyMonths > 0) rows.Add(new("arrears", "国債", "未払いの累計", $"月の請求の{w.InsolvencyMonths:F1}か月分"));
-        rows.Add(new("credit", "外資信用", "総合の評点", $"{DisplayFormat.Share(w.CreditRating)}"));
-        rows.Add(new("creditDebt", "外資信用", "国債残高の評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
-        rows.Add(new("creditGold", "外資信用", "兌換の評点", $"{DisplayFormat.Share(w.CreditGoldTerm)}"));
-        rows.Add(new("creditFx", "外資信用", "為替の評点", $"{DisplayFormat.Share(w.CreditFxTerm)}"));
-        rows.Add(new("creditBond", "外資信用", "国債の利回りの評点", $"{DisplayFormat.Share(w.CreditBondTerm)}"));
+        rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(w.CreditRating)}"));
+        rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
+        rows.Add(new("creditGold", "外資信用", "兌換評点", $"{DisplayFormat.Share(w.CreditGoldTerm)}"));
+        rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(w.CreditFxTerm)}"));
+        rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(w.CreditBondTerm)}"));
         // 民間の外資の流れは国庫に入らない＝支出・収入の表でなくここに置く（V1）。流入と流出は片方が £0
-        rows.Add(new("foreignIn", "外資信用", "民間の外資流入", DisplayFormat.Money(f.ForeignInMonthly) + "/月"));
-        rows.Add(new("foreignOut", "外資信用", "民間の外資流出", DisplayFormat.Money(f.ForeignOutMonthly) + "/月"));
+        rows.Add(new("foreignIn", "外資信用", "民間外資流入", DisplayFormat.Money(f.ForeignInMonthly) + "/月"));
+        rows.Add(new("foreignOut", "外資信用", "民間外資流出", DisplayFormat.Money(f.ForeignOutMonthly) + "/月"));
         return rows;
     }
 

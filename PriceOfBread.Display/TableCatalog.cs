@@ -8,7 +8,7 @@ public static class TableCatalog
     [
         TradeTables.Imports, TradeTables.Exports, MarketTables.Prices,
         ProductionTables.Goods, ProductionTables.Labor,
-        FiscalTables.Finance, FiscalTables.Debt,
+        FiscalTables.Finance, FiscalTables.FinancePolicy, FiscalTables.Debt,
         PopTables.ClassesPlain, PopTables.Regions, PopTables.Religion, PopTables.Culture,
         PoliticsTables.Laws,
         DiscoveryTables.Discoveries, DiscoveryTables.SocialDiscoveries, DiscoveryTables.Sites,

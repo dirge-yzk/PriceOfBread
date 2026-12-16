@@ -28,6 +28,9 @@ public partial class GameViewModel
     [ObservableProperty] private TableSnapshot _spendTable = TableSnapshot.Empty;
     [ObservableProperty] private TableSnapshot _incomeTable = TableSnapshot.Empty;
     [ObservableProperty] private TableSnapshot _financeTable = TableSnapshot.Empty;
+    [ObservableProperty] private TableSnapshot _financeTableLeft = TableSnapshot.Empty;    // 金融の表の 2 段組（作者 2026-12-16「法がない部分は二段組に」）＝上の半分
+    [ObservableProperty] private TableSnapshot _financeTableRight = TableSnapshot.Empty;   // 下の半分
+    [ObservableProperty] private TableSnapshot _financePolicyTable = TableSnapshot.Empty;  // 金融政策（政策金利・法・通貨改革）＝段の押し釦だけ
     [ObservableProperty] private TableSnapshot _debtTable = TableSnapshot.Empty;
     // 欄の見出しに合計を載せる（表の列と合計の位置を揃える仕掛けを作らない）：支出＝予測と払った額の合計／収入＝予測と入った額の合計（国庫の台帳は両方の表の実績の列へ吸収した）
     [ObservableProperty] private string _spendTitle = "支出", _incomeTitle = "収入";
@@ -88,6 +91,10 @@ public partial class GameViewModel
         if (FinanceShown)
         {
             FinanceTable = SnapFiscal(FiscalTables.Finance);
+            int half = (FinanceTable.Rows.Count + 1) / 2;
+            FinanceTableLeft = FinanceTable with { Key = FinanceTable.Key + ".left", Rows = FinanceTable.Rows.Take(half).ToList() };
+            FinanceTableRight = FinanceTable with { Key = FinanceTable.Key + ".right", Rows = FinanceTable.Rows.Skip(half).ToList() };
+            FinancePolicyTable = SnapFiscal(FiscalTables.FinancePolicy);
             DebtTable = SnapFiscal(FiscalTables.DebtOf(flows));
         }
         if (!FiscalShown) return;

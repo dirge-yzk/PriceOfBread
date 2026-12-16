@@ -7,8 +7,15 @@
     <!-- Views/Pages/FinancePage.axaml ＝ 金融のページ（作者指示 2026-11-22）。金融（物価・為替・金利・通貨制度・資本移動）と国債と外資信用。
          財政と貨幣のページから移した。表の行と列は本体の目録（SimCore/Display/FiscalTables）が渡す。国債の残高と GDP はヘッダー。 -->
     <ctl:PageGrid x:Name="PageBody" Margin="4">
+        <!-- 法の無い行は 2 段組（作者 2026-12-16「法がない部分は二段組に」）・法と政策金利は金融政策の表（段の押し釦だけ・「現在」の列は無い） -->
         <ctl:Section Key="finance" Title="金融" Scrolls="False">
-            <ctl:TableView Snapshot="{Binding FinanceTable}" InnerScroll="True"/>
+            <Grid ColumnDefinitions="*,12,*">
+                <ctl:TableView Snapshot="{Binding FinanceTableLeft}" InnerScroll="True"/>
+                <ctl:TableView Grid.Column="2" Snapshot="{Binding FinanceTableRight}" InnerScroll="True"/>
+            </Grid>
+        </ctl:Section>
+        <ctl:Section Key="policy" Title="金融政策" Scrolls="False">
+            <ctl:TableView Snapshot="{Binding FinancePolicyTable}" InnerScroll="True"/>
         </ctl:Section>
         <ctl:Section Key="debt" Title="国債と外資信用" Scrolls="False">
             <ctl:TableView Snapshot="{Binding DebtTable}" InnerScroll="True"/>

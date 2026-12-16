@@ -53,7 +53,7 @@ public class DisplayCatalogTests
         Assert.Equal(Page.Trade, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Market) + 1]);
         Assert.Equal(Page.Finance, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
         Assert.Equal("F：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から F
-        Assert.Equal("S：州の一覧", PageKeys.ButtonText(Page.ProvinceList));   // POP のすぐ右
+        Assert.Equal("S：州一覧", PageKeys.ButtonText(Page.ProvinceList));   // POP のすぐ右
         Assert.Equal(Page.ProvinceList, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Population) + 1]);
         Assert.Equal(Page.Rights, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.PoliticsLaw) + 1]);   // 政治と法のすぐ右
         Assert.Equal(Enum.GetValues<Page>().OrderBy(p => p).ToList(), PageKeys.HeaderOrder.OrderBy(p => p).ToList());
@@ -240,7 +240,7 @@ public class DisplayCatalogTests
     [Fact]
     public void 表の一覧_表の鍵は重ならず_列の鍵と名前は規則に合い_数の列は単位を持つ()
     {
-        Assert.Equal(15, TableCatalog.All.Count);   // 設備の表を廃止して 15〔作者の指示 2026-11-29〕。表を足したら一覧と番人の期待を同じ回で直す（統合：段3 の 3 枝の静的な表を全部載せて 15＋階級の既定の形で 16＋発見の政府と思想〔2026-11-11 2 段組み〕で 17・制度の表を政府の行の状態の列へ吸収して 16〔2026-11-12〕。行を呼ぶ側が渡す表〔支出・収入〕は載せない）
+        Assert.Equal(16, TableCatalog.All.Count);   // 金融の表を法の無い行と金融政策に分けて 16〔作者の指示 2026-12-16〕・設備の表を廃止して 15〔作者の指示 2026-11-29〕。表を足したら一覧と番人の期待を同じ回で直す（統合：段3 の 3 枝の静的な表を全部載せて 15＋階級の既定の形で 16＋発見の政府と思想〔2026-11-11 2 段組み〕で 17・制度の表を政府の行の状態の列へ吸収して 16〔2026-11-12〕。行を呼ぶ側が渡す表〔支出・収入〕は載せない）
         Assert.Equal(TableCatalog.All.Count, TableCatalog.All.Select(t => t.Key).Distinct().Count());
         foreach (var t in TableCatalog.All)
         {

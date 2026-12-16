@@ -17,7 +17,7 @@ public class FiscalPopDiscoveryTablesTests
 
     private static IReadOnlyList<ITable> Tables(FiscalFlows flows, BudgetResult budget) =>
     [
-        FiscalTables.Spend(budget), FiscalTables.Income(budget), FiscalTables.Finance, FiscalTables.Debt,
+        FiscalTables.Spend(budget), FiscalTables.Income(budget), FiscalTables.Finance, FiscalTables.FinancePolicy, FiscalTables.Debt,
         PopTables.Classes(), PopTables.Regions, PopTables.Religion, PopTables.Culture,
         DiscoveryTables.Discoveries, DiscoveryTables.SocialDiscoveries, DiscoveryTables.Sites,
     ];
@@ -184,12 +184,11 @@ public class FiscalPopDiscoveryTablesTests
     public void 政策金利は段の名で出し_百分率を出さない()
     {
         var (sim, w) = Board(2);
-        var row = FiscalTables.Finance.Read(sim, w).Rows.First(r => r.Key == "policyRate");
-        var st = (StageCell)row.Cells[2]!;
-        Assert.Equal(5, st.Labels.Count);
+        var row = FiscalTables.FinancePolicy.Read(sim, w).Rows.First(r => r.Key == "policyRate");
+        var st = (StageCell)row.Cells[1]!;
+        Assert.Equal(["大幅引締", "引締", "中立", "緩和", "大幅緩和"], st.Labels);   // 締める方が左（作者 2026-12-16）
         Assert.DoesNotContain(st.Labels, l => l.Contains('%'));
-        Assert.DoesNotContain("%", (string)row.Cells[1]!);
-        Assert.Contains((string)row.Cells[1]!, st.Labels);
+        Assert.Equal(2, row.Cells.Count);   // 「現在」の列は無い（今の段は光る釦で見える）
     }
 
     [Fact]
@@ -197,11 +196,11 @@ public class FiscalPopDiscoveryTablesTests
     {
         var (_, w) = Board(2);
         w.CumulativeDevaluation = 1e9;   // 条件を満たす世界へ寄せる（発動条件の係数は既定のまま）
-        var rows = FiscalTables.Finance.Read(new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789), w).Rows;
+        var rows = FiscalTables.FinancePolicy.Read(new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789), w).Rows;
         // 条件（兌換なし・冷却なし・凪の月数・支払い率）が揃わない世界では行が出ない＝出る時だけ段の形を確かめる
         var reform = rows.FirstOrDefault(r => r.Key == "reform");
         if (reform is null) return;
-        var st = (StageCell)reform.Cells[2]!;
+        var st = (StageCell)reform.Cells[1]!;
         Assert.Equal(2, st.Labels.Count);
         Assert.Equal(-1, st.Current);
         Assert.StartsWith("新平価", st.Labels[0]);
