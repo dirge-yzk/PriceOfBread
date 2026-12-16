@@ -166,3 +166,14 @@
 - 門は変えない（0. のまま・GATE_FACTORYBUILD の 0.1〜10 倍・結果の後に変えない）。
 - 試験の赤の予言（この形・フルスイートの前に対象のクラスで確かめる）：半棟の閾値・整数の待ち・待ちの財の外し・1 棟丸ごとの払い下げを固定する旧の規則の番人が赤（StateSeatGapTests・StateSlotWearTests・StateFactoryTests・FactorySlotTests・InstrumentsTests の投げ売り＝5〜12 本）。FactoryEquipmentTests の〈配り_〉4 本は基線の形に戻るので緑。
 - 突然変異（新しい形で全て回し直す）：μ0 何もしない・μ1 着工の ρ・μ2 完成の席・μ3 W の材料の ρ（ρ＝1 を渡す）・μ4 E の材料の ρ・μ5 待ちの財を外す・μ6 半棟の閾値（0.5u）・μ7 売る席を u 丸ごと・μ8 発見の門の合わせ直しを四捨五入に戻す（T6 で赤）・μ9 +1 棟を棟から（T2b で赤）・μ10 丸めの守りを外す（T7 で赤）。
+
+━━ 追記 4（後半の担当 21:50・フルスイートと計算量の宣言の表の取り直し） ━━
+- 対象のクラス（前半の 25 クラス＋新しい試験・追記 3 の形・ビルドは a8ee8d15e の前の作業の木）：赤 7 本＝予言〈5〜12 本〉の内。StateSeatGapTests G1・G2・G3・G6・G7、StateSlotWearTests.G4、StateFactoryTests〈接収は抑圧力が…〉。
+  〈配り_〉4 本・FactorySlotTests.T10・StateFactoryTests〈1 棟ずつ払い下げ〉・InstrumentsTests〈投げ売り〉・CapvanInstrumentTests.T1b・〈係数 0 では接収が走らない〉は緑に戻った（単位が基線の u に戻ったため）。
+  7 本は ㉜ の改めで比例の規則の試験へ書き換えた（a8ee8d15e）。書き換えた 4 クラスは 43 本とも緑。
+- 突然変異 μ0〜μ10 は全て赤（measurements/m1953_20261216/mutation2.txt）。
+- フルスイート（SKIPINS=1・Tests.Ui と FullLength を含む・木 a8ee8d15e・21:15〜21:44）：合計 4121（--list-tests 4121 と一致・Category!=FullLength 3759＋Tests.Ui 362）＋FullLength 6。赤 4 本＝WriterRatchetTests の軌道の件数の 4 項だけ（追記 2 と同じ 4 項）。savetest OK・leakhunt 保存則違反なし。
+- WriterRatchetTests の 4 項を ★(749)（軌道の件数を写しただけの番人）で取り直した：item 2 建設の見た生産者（旬）2,913→5,041（+73.1%・端数の建て直しの工事中＝追記 3 の予言の向き）・item 6 請求の見た生産者（月）1,605→1,705（+6.2%）・item 39 中身の無い POP×月 98,492→100,821（+2.4%）・item 11 覇権の判定 4,813,254→3,533,367（−26.6%）。
+  取り直しの後に WriterRatchetTests のクラスだけを回し直して 60 本とも緑（試験だけの直し＝SimCore は 0 行＝フルスイートは回し直さない）。
+- 計算量：item 2 の増えは旬の輪の 1 件（工賃と進みの数行）が増えたもの。.cost の推定は合流の M の .cost で読む（9 の〈約 0 秒〉の予言のまま・外れたら記録の先頭）。
+- 合流の腕 Z・M への宣言（ident.sh の旗の字）：--grown-ok fslot,aib（fslot_s の右端 1 列 stateUnderPos・aib_s の右端 3 列 stateUnitsMaxNG・nonSeatDoneRgo・nonSeatDonePre）・--added-tables なし・--cost-allow なし・--tests-delta +9（StateFractionalBuildTests の 9 本・4112→4121）。
