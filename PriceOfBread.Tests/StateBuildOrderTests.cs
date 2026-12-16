@@ -201,6 +201,33 @@ public class StateBuildOrderTests
         Assert.True(p2.BuiltScale >= b2, "1 棟に満たない接収の持分を売り戻した");
     }
 
+    /// <summary>TR3：月の傷みで u をわずかに下回った 1 棟の国営の工場（0.997u）を領土の移りで渡しても、目標は 1 棟のまま＝翌月に払い下げない（腕の前の反証役の中 1）。
+    /// 対照：目標が持分を 1 棟以上超える工場（目標 3・持分 0.997u）は、移りで未達の意志が落ちて 1 棟になる。移りの合わせ直しを切り捨てに戻すと目標 0＝持分の全部を売る形で赤。</summary>
+    [Fact]
+    public void TR3_傷んだ1棟の工場は領土の移りで払い下げない()
+    {
+        var sim = FactorySlotLinkTests.Make(); var w = sim.World;
+        sim.Run(1);
+        var c = w.Coef;
+        Region? r = null; Producer? a = null, b = null;
+        foreach (var rg in w.Regions.Where(x => x.SlotsPlaced && x.Id != 0))
+        {
+            var ps = rg.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && Discovery.Gate(rg, p) > 0 && ReferenceEquals(World.FindFactory(rg, p.GoodId), p)).ToList();
+            if (ps.Count >= 2) { r = rg; a = ps[0]; b = ps[1]; break; }
+        }
+        Assert.True(r is not null, "前提：置き済みの州に工場が 2 つ");
+        double ua = FactoryEquipment.UnitSeats(a!, c, true), ub = FactoryEquipment.UnitSeats(b!, c, true);
+        a!.Scale = Math.Max(a.Scale, ua); a.BuiltScale = ua; a.StateTarget = 1;   // 1 棟の国営の工場
+        b!.Scale = Math.Max(b.Scale, ub); b.BuiltScale = ub; b.StateTarget = 3;   // 対照：目標が持分を 2 棟超える
+        FactoryEquipment.WearSlots(r!, c.IndDepreciation, null);   // 月の傷み（EconomyStep の月の終わりと同じ口）
+        Assert.True(a.BuiltScale < ua && a.BuiltScale > 0.99 * ua, "前提：傷んだ 1 棟 " + a.BuiltScale / ua);
+        Territory.TransferRegion(w, null, r!, Territory.Rehoming.Seceded);
+        Assert.Equal(1, a.StateTarget);   // 傷んだ 1 棟は 1 棟のまま（切り捨てなら 0）
+        double ga = World.StateGap(a.StateTarget, a.BuiltScale, FactoryEquipment.UnitSeats(a, c, r!.SlotsPlaced));
+        Assert.True(!(ga < 0 && -ga >= Math.Min(ua, a.BuiltScale)), "移りの後に売りの規則に入る 不足=" + ga / ua);   // 売りの規則（1 棟以上の持ち過ぎか持分の全部）の外
+        Assert.Equal(1, b.StateTarget);   // 対照：未達の意志は移りで落ちる（目標は移る前を超えず持分の切り上げの棟まで）
+    }
+
     /// <summary>接収の盤面：置き済みの州の席の道の工場を全て民間の席 Scale（= share×u の何倍か）にし、抵抗 0・接収の速さ 1・国有化の割合 1 で月の駆動を 1 回だけ回す。</summary>
     private static (World w, Region r, int ri, Producer p, double u) SeizeBoard(double unitsTaken)
     {
