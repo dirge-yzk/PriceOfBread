@@ -34,6 +34,10 @@ public class MiddleTwoWayTests
         Assert.True(r.MeritFromIndex >= 0 && r.BureaucratPopIndex >= 0 && r.MerchantPopIndex >= 0 && r.ArtisanPopIndex >= 0, "盤面に出し手・官僚・商人・職人の席が無い");
         var from = r.Pops[r.MeritFromIndex];
         Assert.True(from.Size > 1e-3, "盤面の出し手が空");
+        // 盤面：上の層の学びの充足を 1 に置く（官僚の入りの門＝上の層の学びの充足が、8 四半期の間の入りの形に依らないように・
+        // 置かないと入りの頭打ちを戻した突然変異で充足が 0 のまま残り、入りが 0 になって T1 の比まで届かない）
+        foreach (var p in r.Pops) if (p.IsModernElite) p.EducationFill = 1.0;
+        from.EducationFill = 1.0;
         SetIncome(from, 1.0);   // 点＝1.0×1.5
         // 中流の全ての層を x＝1.2 に置く（出は無い・入りは速さ 0 か x の差が試す層だけになるように試す層の他は後で 0 に置く）
         foreach (int i in Middle(r)) if (r.Pops[i].Size > 1e-9) SetIncome(r.Pops[i], 1.2 * Premium);
