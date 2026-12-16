@@ -265,4 +265,33 @@ public class FoodMixTests
         }
         Assert.True(q0[5] > 0 && q0[0] > 0, "対照：肉とパンの欲しい量が正");
     }
+
+    [Fact]
+    public void T18_必要がEps以下の層も含めて記した需要の和は市場の必要の和を超えない()
+    {
+        // (1944) c275ff：1 か月を回す。人数のごく小さい層（主食の必要 e×人数が Eps＝1e−9 以下）が 1 回目に買った量も残り R から引かれ、2 回目に同じ量をもう一度記さない。
+        // 盤面：英の開幕・食の 8 財の作り手を除き在庫は野菜だけ少し（2 回目に届かない残りが立つ）・買い占めの重み 0（許しは ΣM だけ）・全ての層の人数を小さく（和の丸めが超えより十分小さい）。
+        bool saved = Instruments.On; Instruments.On = false;
+        try
+        {
+            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+            var r = w.Region;
+            w.Coef.PanicBuyWeight = 0;
+            foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
+            int tiny = Judged(r)[0];
+            foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
+            r.Pops[tiny].Size = 1e-10;   // 主食の必要 e×人数 ≦ 0.55×1e−10＜Eps
+            r.Markets[Catalog.VegetableId].Stock = 2e-6;   // 必要の和より少ない（2 回目に届かない残り）・小さい層も配り率で少し買う
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var sc = ScratchF.GetValue(null)!;
+            double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc)!;
+            var fm = F<double[]>(sc, "F2M"); double sumM = 0; for (int i = 0; i < r.Pops.Count; i++) sumM += fm[i];
+            double bought = 0; foreach (var id in Foods) if (r.Markets[id].PopBought is { } pb) bought += pb.Sum();
+            Assert.True(fm[tiny] > 0 && fm[tiny] < 1e-9, $"対照：小さい層の市場の必要 {fm[tiny]:R}（0 より大きく Eps より小さい）");
+            Assert.Equal(sumM, mt, 15);   // 対照：買い占めの重み 0＝許しは ΣM だけ
+            Assert.True(bought > 0 && rec > bought * 1.5, $"対照：1 回目に買い、2 回目に届かない残りを記した（記した {rec:R}・買えた {bought:R}）");
+            Assert.True(rec <= sumM * (1 + 1e-12), $"記した需要の和 {rec:R} ＞ 市場の必要の和 {sumM:R}（超え {(rec - sumM) / sumM:R}）");
+        }
+        finally { Instruments.On = saved; }
+    }
 }
