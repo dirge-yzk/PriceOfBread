@@ -1,0 +1,11 @@
+arm	seed1	q=668	open_claims=2650.7	open_debt=2650.7	cut0=0	move=40071/40424	gap_end=0.0	gapq=0	esp_both=662	cut0_by=
+arm	seed2	q=668	open_claims=2456.2	open_debt=2456.2	cut0=0	move=40417/40424	gap_end=0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed3	q=668	open_claims=2444.4	open_debt=2444.4	cut0=0	move=40015/40461	gap_end=-0.0	gapq=0	esp_both=665	cut0_by=
+arm	seed4	q=668	open_claims=2727.3	open_debt=2727.3	cut0=0	move=40086/40091	gap_end=0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed5	q=668	open_claims=2474.7	open_debt=2474.7	cut0=0	move=39642/39652	gap_end=-0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed6	q=668	open_claims=2375.8	open_debt=2375.8	cut0=0	move=40349/40373	gap_end=0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed7	q=668	open_claims=2498.4	open_debt=2498.4	cut0=0	move=40210/40231	gap_end=-0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed8	q=668	open_claims=2469.2	open_debt=2469.2	cut0=0	move=40460/40535	gap_end=0.0	gapq=0	esp_both=667	cut0_by=
+arm	seed9	q=668	open_claims=2341.9	open_debt=2341.9	cut0=0	move=40475/40556	gap_end=-0.0	gapq=0	esp_both=666	cut0_by=
+arm	seed10	q=668	open_claims=2428.8	open_debt=2428.8	cut0=0	move=40085/40406	gap_end=0.0	gapq=0	esp_both=667	cut0_by=
+arm	TOTAL	cut0=0	move=401810/403153	gapq=0/6670
