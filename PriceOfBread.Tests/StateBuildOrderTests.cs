@@ -138,7 +138,8 @@ public class StateBuildOrderTests
     {
         var sim = FactorySlotLinkTests.Make(); var w = sim.World;
         var c = w.Coef;
-        var r = FactorySlotLinkTests.Board(w, heads: 5000);   // 頭数を大きく＝置いた後の国営の持分が 1 棟以上（1 棟に満たない持分は目標 0＝売りの角・名指した記録）
+        var r = FactorySlotLinkTests.Board(w, heads: 5000);
+        Assert.All(r.Producers, x => Assert.True(x.ConstructionLeft <= 0 && x.StateTarget == 0, "前提：州に工事と国営の目標が無い"));   // 頭数を大きく＝置いた後の国営の持分が 1 棟以上（1 棟に満たない持分は目標 0＝売りの角・名指した記録）
         Assert.False(r.SlotsPlaced, "前提：置く前の州");
         int ri = w.Regions.IndexOf(r);
         var open = r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && Discovery.Gate(r, p) > 0 && ReferenceEquals(World.FindFactory(r, p.GoodId), p)).ToList();
@@ -165,11 +166,9 @@ public class StateBuildOrderTests
         }
         Assert.True(frac >= 1, "前提：置いた後の国営の持分に端数がある（対照の件数）" + frac);
         w.StepStateTargets();
-        for (int i = 0; i < open.Count; i++)
-        {
-            Assert.True(open[i].ConstructionLeft <= 0, $"置きの合わせ直しの翌月に国営の建設が起きた（{Catalog.Goods[open[i].GoodId].Name}）");
-            Assert.Equal(built0[i], open[i].BuiltScale);   // 売りも起きない
-        }
+        for (int i = 0; i < open.Count; i++) Assert.Equal(built0[i], open[i].BuiltScale);   // 売りも起きない
+        foreach (var x in r.Producers)   // 建設は FindFactory の個体に載る＝州の全ての作り手を見る
+            Assert.True(x.ConstructionLeft <= 0, $"置きの合わせ直しの翌月に国営の建設が起きた（{Catalog.Goods[x.GoodId].Name}）");
         var q = open.First(p => p.BuiltScale > 0);
         q.StateTarget += 1;   // 対照：目標を上げれば同じ盤面で着工する
         w.StepStateTargets();
