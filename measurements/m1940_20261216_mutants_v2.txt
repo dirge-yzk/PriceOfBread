@@ -1,0 +1,13 @@
+(1940) c274pv 突然変異の表 第 2 版（後半・腕の前の反証を受けた後・使い捨ての木 D:/PoB_work/c274pv_mut＝6921e9d67・隔離ビルド D:/PoB_work/c274pv_mutart・台本 scripts/instruments/c274pv/mut_pv.sh・試験 MiddleTwoWayTests T1〜T5）
+生：D:/PoB_work/c274pv_work/mutants3.txt.<名>.build.txt と .test.txt
+第 1 版（measurements/m1940_20261216_mutants.txt）との違い：第 1 版の μ1 の T1 の赤は比の Assert でなく前提の行〈x＝1.5 で官僚へ入らない〉だった（助走の間に上の層の学びの充足が 0 のまま）。盤面で充足を 1 に置いた後、μ1 は比の Assert〈x＝3 と 1.5 の比 2・期待 4〉で赤。
+μ7（出が人を動かした後の x を読む）は予言どおり T5 で赤（官僚が 1.919E-002 減った）。μ5 の字は出のループの門へ移した（中身は同じ）。他は第 1 版と同じ赤。μ0 は字を変えない対照＝緑（5 本）。
+
+mu0_none	赤＝なし	成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu1_entry_cap	赤＝T1 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2_old_threshold	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu3_rate_x2	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu4_no_zero_rule	赤＝T4 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu5_no_merchant_artisan	赤＝T3 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu6_no_exit	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu7_live_x	赤＝T5 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
