@@ -267,8 +267,8 @@ public class StateBuildOrderTests
         //   対照：国有化法を外すと同じ盤面で端数を売り切る（(1602) の向き＝売れる盤面であることの確かめ）。
         var (w2, r2, ri2, p2, u2) = SeizeBoard(0.4);
         Assert.True(p2.BuiltScale > 0 && p2.BuiltScale < u2, "前提：1 棟に満たない接収 " + p2.BuiltScale / u2);
-        Assert.Equal(0, p2.StateTarget);   // 切り捨ての棟（下限なし）
         Assert.True(p2.ConstructionLeft <= 0, "1 棟に満たない接収の月に国営の建設が起きた");
+        Assert.Equal(0, p2.StateTarget);   // 切り捨ての棟（下限なし）
         double b2 = p2.BuiltScale;
         p2.LastRevenue = 100; p2.LastCost = 10; p2.SmoothedMargin = 0.1;   // 売りの他の条件を満たす盤面
         var inv2 = r2.Pops[r2.InvestorPopIndex]; inv2.SetSavings(1e12); inv2.Militancy = 0;

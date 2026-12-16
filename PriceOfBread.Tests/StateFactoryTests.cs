@@ -133,8 +133,8 @@ public class StateFactoryTests
         // (1961) c280sz 下限 1 を外した＝1 棟に満たない接収も目標は切り捨て（0）＝建て足さず、国有化法の間は売りも拒まれる（1 棟未満の枝も同じ Assert で見る）。
         double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
         int heldS = (int)Math.Floor(p.BuiltScale / uS + 1e-9);   // 試験の式（下限なし）
-        Assert.Equal(heldS, p.StateTarget);
         Assert.True(p.ConstructionLeft <= 0, "接収の月に端数を建て足した");
+        Assert.Equal(heldS, p.StateTarget);
         double bS = p.BuiltScale;
         w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて翌月の駆動だけ
         w.StepStateTargets();
