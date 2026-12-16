@@ -128,7 +128,9 @@ public class StateFactoryTests
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
         Assert.Equal(mil0, r.Pops[r.InvestorPopIndex].Militancy);     // (384) 接収が資本家の闘争度に直に足す項（SeizureMilitancyCost）は削除した＝押し切っても闘争度は動かない（復活の番人）
         Assert.True(r.SeizureChill > 0, "押し切った代償（資本逃避）が積まれない");
-        Assert.Equal(World.StateUnits(p, w.Coef), p.StateTarget);   // 接収した持分をカウンターが売り戻さない
+        double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);   // (1953) c278fb 接収した持分を覆う最小の棟＝目標の席が持分以上（売り戻さない）で、1 棟少ないと持分に届かない
+        Assert.True(p.StateTarget * uS >= p.BuiltScale - 1e-9 * uS, $"目標の席 {p.StateTarget * uS} が持分 {p.BuiltScale} を覆わない＝売り戻す");
+        Assert.True((p.StateTarget - 1) * uS < p.BuiltScale, $"目標 {p.StateTarget} が持分 {p.BuiltScale / uS} 棟を覆う最小でない");
     }
 
     [Fact]

@@ -4,8 +4,8 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1953) c278fb 線 3〈1 棟の大きさと端数の席〉の機構の番人（事前登録 measurements/m1953_20261216_prereg_fb.txt の T1〜T5）。
-/// 1 棟＝席 N（FactoryBuildScale）・1 回の国営の建設は k＝min(不足の席, N)・工賃と材料は満額の ρ＝k÷u 倍・完成の席は k・半棟の閾値なし・
-/// SP の待ちは点数×max(0, 1−不足÷N)・払い下げは余りの席 min(−g, N)。盤面は試験の中で置き、期待は試験が自分の式（費用×素材の割合÷工期・席の比）で数える。
+/// 1 棟＝満額の 1 回の席 u（追記 3 で N を u に替えた）・1 回の国営の建設は k＝min(不足, u)・工賃と材料は満額の ρ＝k÷u 倍・完成の席は k・半棟の閾値なし・
+/// SP の待ちは点数×max(0, 1−不足÷u)・+1 棟は今の目標か棟の大きい方から・払い下げは余り min(−g, u)・合わせ直しは覆う棟（端数を売り戻さない）。盤面は試験の中で置き、期待は試験が自分の式（費用×素材の割合÷工期・席の比）で数える。
 /// 突然変異 μ1〜μ7 は measurements/m1953_20261216/mutation.txt。</summary>
 public class StateFractionalBuildTests
 {
@@ -26,7 +26,7 @@ public class StateFractionalBuildTests
                 // 満額の 1 回の席 u＝材料の束÷B（試験の式：素材の割合×費用÷束の参照の費用÷席 1 つの束の数）
                 double u = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c);
                 Assert.True(u > 1e-6, "1 棟の満額の席 " + u);
-                return (w, r, ri, p, u, c.FactoryBuildScale);
+                return (w, r, ri, p, u, u);   // 1 棟の n＝u
             }
         }
         throw new Xunit.Sdk.XunitException("着工できる州と財が無い");
@@ -101,14 +101,19 @@ public class StateFractionalBuildTests
 
     /// <summary>T2：傷みで不足が少し正（0.1 棟）の財 A も、AI の +1 棟の候補に点数×(1−0.1) で残る（待ちのある財を外す旧の形＝μ5 で赤）。</summary>
     [Fact]
-    public void T2_不足が少し正の財も点数の比例で候補に残る()
+    public void T2_不足が少し正の財も点数の比例で候補に残る() => PendBoard(0.1, 1.2);
+
+    /// <summary>T2b：不足 0.6 棟（棟の四捨五入は 0＝目標−1）の財 A が選ばれたら、目標は実際に 1 上がる（今の目標から上げる・棟から +1 の旧の形は目標が動かない空振りで赤）。</summary>
+    [Fact]
+    public void T2b_待ちの端数の帯でも選んだら目標が1上がる() => PendBoard(0.6, 1.02);
+
+    private static void PendBoard(double pend, double priceB)
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;
-        double n = w.Coef.FactoryBuildScale;
         foreach (var r in w.Regions)
             for (int g = 0; g < r.Markets.Length && g < Catalog.RefPrices.Length; g++)
             { r.Markets[g].Price = 0.5 * Catalog.RefPrices[g] * Math.Max(r.PriceLevel, 1e-9); r.Markets[g].LastRation = new Share(1.0); }
@@ -128,16 +133,17 @@ public class StateFractionalBuildTests
         }
         Assert.True(rg is not null && a is not null && b is not null, "着工できる財を 2 つ持つ州が無い");
         foreach (var p in rg!.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
-        a!.Scale = n; a.Capacity = n; a.Output = n; a.BuiltScale = 0.9 * n; a.StateTarget = 1;   // 傷みで 0.1 棟の不足（工事中でない）
+        double n = FactoryEquipment.UnitSeats(a!, w.Coef, true);   // 1 棟＝満額の 1 回の席 u
+        a.Scale = n; a.Capacity = n; a.Output = n; a.BuiltScale = (1 - pend) * n; a.StateTarget = 1;   // 傷みで pend 棟の不足（工事中でない）
         b!.Scale = 4.0; b.Capacity = 4.0; b.Output = 4.0;
         a.SmoothedMargin = 0.5; b.SmoothedMargin = 0.5;
         rg.Markets[a.GoodId].Price = 4.0 * Catalog.RefPrices[a.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
-        rg.Markets[b.GoodId].Price = 1.2 * Catalog.RefPrices[b.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
+        rg.Markets[b.GoodId].Price = priceB * Catalog.RefPrices[b.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
         double sA = UtilityAgent.FacilityBuildScore(w, rg, a).Score, sB = UtilityAgent.FacilityBuildScore(w, rg, b).Score;
-        Assert.True(double.IsFinite(sA) && double.IsFinite(sB) && sB > 0 && 0.9 * sA > sB, $"前提：A×0.9 {0.9 * sA} > B {sB} > 0");
+        Assert.True(double.IsFinite(sA) && double.IsFinite(sB) && sB > 0 && (1 - pend) * sA > sB, $"前提：A×(1−待ち) {(1 - pend) * sA} > B {sB} > 0");
         int a0 = a.StateTarget, b0 = b.StateTarget;
         new UtilityAgent().DecideQuarter(w);
-        Assert.Equal(1, a.StateTarget - a0);   // 不足 0.1 棟の A が +1 棟に選ばれる
+        Assert.Equal(1, a.StateTarget - a0);   // 不足 pend 棟の A が +1 棟に選ばれ、目標が実際に 1 上がる
         Assert.Equal(0, b.StateTarget - b0);
     }
 
@@ -191,5 +197,32 @@ public class StateFractionalBuildTests
             Assert.True(cost > 0, g.Name + " の建設費が 0");
             Assert.True(FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * cost / EconomyStep.BundleRef(c)) > 1e-9, g.Name + " の満額の席が 0");
         }
+    }
+
+    /// <summary>T6：発見の門が閉じた工場（目標 2・国営の持分 1.4 棟）は、目標を覆う棟（2）に合わせ直し、次の月も端数を売らない（合わせ直しを四捨五入に戻すと 0.4 棟を売って赤）。</summary>
+    [Fact]
+    public void T6_門が閉じた合わせ直しで端数を売らない()
+    {
+        var (w, r, _, p, u, _) = Pick();
+        p.BuiltScale = 1.4 * u; p.Scale = p.BuiltScale + 1.0; p.StateTarget = 2;
+        p.SiteRow = 0; p.SiteFound = false;   // 盤面：発見の門を閉じる
+        Assert.True(!(Discovery.Gate(r, p) > 0), "前提：門が閉じている");
+        double built0 = p.BuiltScale;
+        w.StepStateTargets();
+        Assert.Equal(2, p.StateTarget);
+        w.StepStateTargets();
+        Assert.Equal(built0, p.BuiltScale);
+        Assert.True(p.ConstructionLeft <= 0, "門が閉じたのに着工した");
+    }
+
+    /// <summary>T7：完成と払い下げの足し引きの丸め（相対 1e-12）の不足は 0 と読む＝満額の工期の小さな着工が起きない（丸めの守りを外す μ10 で赤）。</summary>
+    [Fact]
+    public void T7_丸めの残りでは着工しない()
+    {
+        var (w, _, _, p, u, _) = Pick();
+        p.BuiltScale = 2 * u * (1 - 1e-12); p.Scale = p.BuiltScale + 1.0; p.StateTarget = 2;
+        Assert.True(2 * u - p.BuiltScale > 0, "前提：不足がわずかに正");
+        w.StepStateTargets();
+        Assert.True(p.ConstructionLeft <= 0, "丸めの残りで着工した");
     }
 }
