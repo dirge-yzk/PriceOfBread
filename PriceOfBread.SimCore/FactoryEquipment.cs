@@ -41,10 +41,10 @@ internal static class FactoryEquipment
         foreach (var s in r.Producers)
         {
             if (!Eligible(s) || !PlacedSeats(r, s, k, out double ns, out double nb)) continue;
-            int units0 = World.StateUnits(s, c, false);
+            int units0 = World.StateUnits(s, c);
             s.Scale = ns;
             s.BuiltScale = nb;
-            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
+            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す（(1953) 棟＝席÷N）
         }
         r.SlotsPlaced = true;
     }
@@ -89,17 +89,15 @@ internal static class FactoryEquipment
         return h > 0 ? h : 0.0;
     }
 
-    /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
+    /// <summary>(1953) c278fb 満額の 1 回の国営の建設の席 u（費用の比 ρ＝k÷u の分母）。置き済みの州の工場では材料の束÷B＝民間の席と同じ値段の席。
+    /// 席の道でない作り手（RGO・置く前の州）は 1 棟の席 N（<see cref="Coefficients.FactoryBuildScale"/>）。棟の数えの単位はどれも N（World.StateUnits）。</summary>
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
         if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
-        double u = SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c));   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）
-            // (1951) 旗 SlotWear は焼き込んだ（旧の式〈費用÷(B×束の参照×(1＋工賃の率))〉は消した）
-        // (1951) 旗 SlotWear は焼き込んだ
-        return u > 1e-9 ? u : c.FactoryBuildScale;
+        return SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c));   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）・(1953) 全ての財で費用＞0＝u＞0（u≦0 の代わりの枝は消した）
     }
 
-    /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。(1630) 旗 SlotWear なら四捨五入。</summary>
+    /// <summary>(1602) ① 満額の 1 回の席を席の値段で解く道（置き済み・Eligible）。(1953) 棟の数えはこの道に依らず席÷N。</summary>
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && Eligible(p);
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
@@ -246,7 +244,7 @@ internal static class FactoryEquipment
         if (nCand == 0) return 0;
         double ind = indBefore > 0 ? indBefore : 0;
         double phi = points / (ind + points);
-        double basis = sumScale > c.FactoryBuildScale ? sumScale : c.FactoryBuildScale;
+        double basis = sumScale > c.FactoryBuildScale ? sumScale : c.FactoryBuildScale;   // (1953) 床は 1 棟の席 N を読む＝Σ席＜N の置く前の州で動く（記録・倒産と旧の配りを消す線で消える）
         double add = basis * phi;
         if (!(add > 0)) return 0;
         double given = 0;

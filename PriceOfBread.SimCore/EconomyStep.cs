@@ -2163,7 +2163,7 @@ public static class EconomyStep
             {
                 var fs = Catalog.FactorySpec(cs.GoodId);
                 double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);                              // 建設の月数（四半期×3）
-                double u = coef.FactoryMaterialFrac.Value * fs.Cost / conMonths / Math.Max(Eps, costPerUnitRef) * buildAfford * payRate;   // 素材の必要量×採算率×r＝支払いは量×現在価格＝真の価格依存
+                double u = coef.FactoryMaterialFrac.Value * fs.Cost / conMonths / Math.Max(Eps, costPerUnitRef) * buildAfford * payRate * World.ConstructionRatio(cs, coef);   // 素材の必要量×採算率×r×ρ（(1953) 1 回の建設の比＝工賃の欄から解く）＝支払いは量×現在価格＝真の価格依存
                 if (!(u > Eps)) continue;   // 否定形＝NaN は買わない側
                 factoryBuildUnits += u;
                 investDemand[bundle.G0] += bundle.Q0 * u;

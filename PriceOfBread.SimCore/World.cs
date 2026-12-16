@@ -1397,7 +1397,7 @@ public sealed class World
         if (WarmupFrozen) return (false, "開始前");
         double afford = ConstructionAfford(this, r0);   // 建てる州の建材の価格（段4e K）
         if (afford < Coef.FactoryStartAffordFloor) return (false, $"建材が高すぎる(採算率{afford:P0}<床{Coef.FactoryStartAffordFloor:P0})");
-        double pay0 = FactoryPayPerDay(goodId, Coef, out _);
+        double pay0 = FactoryPayPerDay(goodId, Coef, out _) * BuildRatio(p0, Coef, r0.SlotsPlaced);   // (1953) 1 回の建設の比 ρ＝k÷u
         if (Treasury.Value < pay0) return (false, $"国庫不足(初日の労務費{pay0:F0})");
         return (true, "");
     }
@@ -1412,8 +1412,23 @@ public sealed class World
         return (1.0 - c.FactoryMaterialFrac.Value) * spec.Cost / days;   // 工賃ぶん（残りの材料は建設中にEconomyStepが市場から買う）
     }
 
+    /// <summary>(1953) c278fb 1 回の国営の建設の比 ρ＝k÷u。1 棟＝席 N（<see cref="Coefficients.FactoryBuildScale"/>）・不足の席 g＝目標×N−国営の席・
+    /// k＝g が正なら min(g, N)、そうでなければ N（BuildFactory を直に呼ぶ道）。u＝満額の 1 回の席（<see cref="FactoryEquipment.UnitSeats"/>）。min は 1 回の建設の粒（量を削る上限ではない）。</summary>
+    internal static double BuildRatio(Producer p, Coefficients c, bool placed)
+    {
+        double n = c.FactoryBuildScale, g = p.StateTarget * n - p.BuiltScale;
+        return (g > 0 ? Math.Min(g, n) : n) / FactoryEquipment.UnitSeats(p, c, placed);
+    }
+
+    /// <summary>(1953) c278fb 工事中の比 ρ＝日ごとの工賃÷満額の日ごとの工賃（着工で置いた欄から解く＝建てている席を別の状態に持たない）。満額が 0（素材の割合 1）なら 1。</summary>
+    internal static double ConstructionRatio(Producer p, Coefficients c)
+    {
+        double full = FactoryPayPerDay(p.GoodId, c, out _);
+        return full > 0 ? p.ConstructionPayPerDay / full : 1.0;
+    }
+
     /// <summary>工場の着工（Vic2型・時間制）：建設は一瞬でなく数年かかり、日ごとの工賃（国庫→工員）を払って進む。
-    /// カテゴリ別に費用・期間が異なる（高度な工場ほど高額・長期）。完成で BuiltScale が1棟ぶん増える。
+    /// カテゴリ別に費用・期間が異なる（高度な工場ほど高額・長期）。(1953) 1 回は不足の席と 1 棟の席 N の小さい方 k を建てる＝工賃は満額×ρ（ρ＝k÷u）・完成で BuiltScale が k 増える。
     /// 発見の門を通らない・国庫が初回支払い分も無い・既に建設中、は着工不可。</summary>
     public bool BuildFactory(int regionIndex, int goodId)
     {
@@ -1426,7 +1441,7 @@ public sealed class World
         // 新しい定数を1本も置かない。〔履歴 World.cs#234〕
         if (WarmupFrozen) return false;
         if (ConstructionAfford(this, r) < Coef.FactoryStartAffordFloor) return false;   // 建てる州の建材の価格（段4e K）
-        double payPerDay = FactoryPayPerDay(goodId, Coef, out double days);   // 工賃ぶん（残りの材料は建設中にEconomyStepが市場から買う）
+        double payPerDay = FactoryPayPerDay(goodId, Coef, out double days) * BuildRatio(p, Coef, r.SlotsPlaced);   // 工賃ぶん×ρ（残りの材料は建設中にEconomyStepが同じ ρ で市場から買う）
         if (Treasury.Value < payPerDay) return false;                         // 初日の労務費すら払えない
         p.ConstructionLeft = days;                                        // 着工（即時には立たない・日数で数える）
         p.ConstructionPayPerDay = payPerDay;
@@ -1448,7 +1463,7 @@ public sealed class World
         var fs = Catalog.FactorySpec(p.GoodId);
         double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
         double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // AccumulateFactoryBuild の u と同じ式
-        double material = u * cpuNow;
+        double material = u * cpuNow * (p.ConstructionLeft > 0 ? ConstructionRatio(p, c) : BuildRatio(p, c, r.SlotsPlaced));   // (1953) 工事中はその工事の ρ・そうでなければ次の着工の ρ
         return material;
     }
     /// 棟ごとに働く日数 n＝min(h, 完成までの日数) ＝日次の写像を n 回まわした工賃と進捗を1回で（採算率と支払い率は旬の中で定数）。〔履歴 World.cs#237〕
@@ -1500,7 +1515,7 @@ public sealed class World
                 // （BuildFactory を直に呼ぶ経路＝テスト/Runner も同じ扱いになる＝1箇所で閉じる）。
                 if (p.ConstructionLeft <= 1e-9)
                 {
-                    double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1602) ③ 旗 1 の置き済みの州は民間と同じ値段の席・旗 0 は FactoryBuildScale
+                    double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced) * ConstructionRatio(p, Coef); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1953) 完成の席＝u×日ごとの工賃÷満額の日ごとの工賃（＝着工の k）
                     if (FactoryEquipment.Eligible(p)) { p.Scale += unitSeats; }   // EquipmentCompleted〔履歴 World.cs#242〕
                     p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
@@ -1935,14 +1950,12 @@ public sealed class World
         return (true, price, "売却可");
     }
 
-    /// <summary>払い下げ1棟ぶんの買取価格＝年間利益×<see cref="Coefficients.SoeSaleYears"/>×（1棟／国営持分）。
-    /// 1棟＝<see cref="Coefficients.FactoryBuildScale"/>（建設1回で増える容量）＝カウンター1カウントと同じ単位。
-    /// 国営持分が1棟以下なら比＝1＝丸ごと＝旧「全部売り」と同額（単棟しか建てていない世界では従来と厳密に同じ）。
-    /// (1602) ③ 旗 1 の置き済みの州：1 棟＝<see cref="FactoryEquipment.UnitSeats"/>・利益は国の取り分（<see cref="StateProfitShare"/>）だけ（工場の利益は民間の席の分を含む）。</summary>
+    /// <summary>払い下げ 1 回の買取価格＝年間利益×<see cref="Coefficients.SoeSaleYears"/>×（売る席／国営持分）。
+    /// (1953) 売る席＝<see cref="SellSeats"/>（余りの席 min(−g, N)・直に呼ぶ道は N・持分が上限）。持分を全て売るなら比＝1＝丸ごと。
+    /// (1602) ③ 置き済みの州：利益は国の取り分（<see cref="StateProfitShare"/>）だけ（工場の利益は民間の席の分を含む）。</summary>
     private double UnitSalePrice(Producer p, double profit, bool placed)
     {
-        double us = FactoryEquipment.UnitSeats(p, Coef, placed);
-        double unit = us > 1e-9 ? Math.Min(us, p.BuiltScale) : p.BuiltScale;
+        double unit = SellSeats(p, Coef);
         double frac = p.BuiltScale > 1e-9 ? PoliticalQuantities.Clamp01(unit / p.BuiltScale) : 1.0;
         double price = Calendar.PerMonthToPerYear(profit) * Coef.SoeSaleYears * frac;
         return FactoryEquipment.SlotsActive(Coef, placed) ? price * StateProfitShare(p) : price;
@@ -1959,7 +1972,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId)!;
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
-        p.BuiltScale = Math.Max(0, p.BuiltScale - FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced));   // 1棟ぶん民営化（残る棟は国営のまま）
+        p.BuiltScale = Math.Max(0, p.BuiltScale - SellSeats(p, Coef));   // (1953) 売る席だけ民営化（残る席は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
         p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
@@ -1987,45 +2000,39 @@ public sealed class World
         return operable ?? closedInvested ?? first;
     }
 
-    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の容量（<see cref="FactoryEquipment.UnitSeats"/>＝旗 0 は <see cref="Coefficients.FactoryBuildScale"/>・1棟＝建設1回の完成）。
-    /// (1602) ① 州を渡せない静的な口は置き済みとみなす（世界の口 StateUnitsOf(p)・PrivateUnitsOf(p) は州の置き済みを引く）。</summary>
-    public static int StateUnits(Producer p, Coefficients c) => StateUnits(p, c, true);
-    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed));
-    /// <summary>(1602) 反証の中 1：席の道（seats）の棟は切り上げで数える＝接収・置きの比・休止の廃棄で生まれる 1 棟に満たない国営の持分も 1 棟として売れる（四捨五入だと 0 棟で投げ売りが空振りする）。旗 0 の道は四捨五入のまま。
-    /// (1630) 旗 SlotWear（席が傷む）の席の道も四捨五入＝傷んだ棟は半棟を割った時に建て直す（切り上げだと目標 1 の工場は 0 になるまで建て直されない）。1 棟に満たない持分の売りは <see cref="StateStep"/> が受け持つ。</summary>
+    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の席 N（<see cref="Coefficients.FactoryBuildScale"/>）の四捨五入。
+    /// (1953) c278fb 棟の数えは目標の算術と画面のためだけ（建てる・売るの判断は <see cref="StateStep"/> が席の差で読む）。1 棟＝N は置き済みに依らない＝置き済みを受ける口の引数は読まない（呼び手が他の持ち主のファイルにある）。</summary>
+    public static int StateUnits(Producer p, Coefficients c) => UnitCount(p.BuiltScale, c.FactoryBuildScale);
+    internal static int StateUnits(Producer p, Coefficients c, bool placed) => StateUnits(p, c);
     private static int UnitCount(double x, double unit)
         => unit > 1e-9
-            ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)   // (1951) 旗 SlotWear 焼き込み：席の道の棟は四捨五入（切り上げの道は消した）
+            ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
             : (x > 1e-9 ? 1 : 0);
-    /// <summary>(1630) 国営の目標の 1 歩の向き：+1＝建てる・−1＝1 棟売る・0＝動かない。旗 SlotWear の席の道は〈目標の席（目標×1 棟の席）に近づく時だけ動く〉＝差が動きの半分（建て＝1 棟・売り＝1 棟と持分の小さい方）より大きい時だけ。
-    /// 建てる側は棟（四捨五入）＜目標と同じ。売る側は 1 棟に満たない持分も目標 0 なら売る（(1602) の切り上げの理由を保つ）。それ以外の道は棟と目標の大小のまま。席が NaN なら比較が偽＝動かない。</summary>
-    private int StateStep(Producer p, Region r)
+    /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足の席 g＝目標×N−国営の席 が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・負なら −1（売る＝<see cref="SellSeats"/>）・0 なら動かない。
+    /// 半棟の閾値は置かない（比例）。席が NaN なら比較が偽＝動かない。</summary>
+    private int StateStep(Producer p)
     {
-        bool placed = r.SlotsPlaced;
-        if (!FactoryEquipment.SeatUnits(p, Coef, placed)) return Math.Sign(p.StateTarget - StateUnits(p, Coef, placed));
-        double u = FactoryEquipment.UnitSeats(p, Coef, placed), b = p.BuiltScale, e = p.StateTarget * u - b;
-        if (e > 0.5 * u) return 1;
-        if (-e > 0.5 * Math.Min(u, b)) return -1;
+        double g = p.StateTarget * Coef.FactoryBuildScale - p.BuiltScale;
+        if (g > 0) return 1;
+        if (g < 0) return -1;
         return 0;
     }
-    public int StateUnitsOf(Producer p) => StateUnits(p, Coef, PlacedOf(p));
-    internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef, r.SlotsPlaced);
-    /// <summary>(1602) 反証の低 6：州を渡さない世界の口（App・Display・Runner・計器）も、その生産者の州の置き済みを引く＝カウンター（州を渡す口）と同じ棟数（棟数の式を 2 つ持たない）。
-    /// 席の道に入らない生産者（旗 0・Eligible でない）は値が置き済みに依らない＝探さない。探すのは置かれていない州だけ。</summary>
-    private bool PlacedOf(Producer p)
+    /// <summary>(1953) c278fb 払い下げ 1 回の席＝余りの席 min(−g, N)（g＝目標×N−国営の席 が負の時）・直に呼ぶ道（g≧0）は N。どれも国営の持分が上限。</summary>
+    internal static double SellSeats(Producer p, Coefficients c)
     {
-        if (!FactoryEquipment.SeatUnits(p, Coef, true)) return true;
-        foreach (var r in Regions) if (!r.SlotsPlaced && r.Producers.Contains(p)) return false;
-        return true;
+        double n = c.FactoryBuildScale, g = p.StateTarget * n - p.BuiltScale;
+        return Math.Min(g < 0 ? Math.Min(-g, n) : n, p.BuiltScale);
     }
+    public int StateUnitsOf(Producer p) => StateUnits(p, Coef);
+    internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef);
 
     /// <summary>
     /// 〔履歴 World.cs#294〕
     /// </summary>
-    public static int PrivateUnits(Producer p, Coefficients c) => PrivateUnits(p, c, true);
-    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed));
-    public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef, PlacedOf(p));
-    internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef, r.SlotsPlaced);
+    public static int PrivateUnits(Producer p, Coefficients c) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), c.FactoryBuildScale);
+    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => PrivateUnits(p, c);
+    public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef);
+    internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef);
 
     /// <summary>
     /// State/Private＝**完成した**国営／民営の棟数（分子＝その和）。〔履歴 World.cs#295〕
@@ -2078,7 +2085,7 @@ public sealed class World
     /// 着工ゲートから組み立てて必ず表示する＝「下げたのに動かない」を無言にしない）。</summary>
     private bool StepStateTarget(int regionIndex, Producer p)
     {
-        int step = StateStep(p, Regions[regionIndex]);
+        int step = StateStep(p);
         if (step > 0)
         {
             // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
@@ -2108,7 +2115,7 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (StateStep(p, r) != 0) StepStateTarget(ri, p);
+                if (StateStep(p) != 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
