@@ -1046,7 +1046,7 @@ public sealed class MultiNationSim
             : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
     }
 
-    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
+    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
     private int _lastEpiYear = int.MinValue;
     private void StepEpidemicTransmission()

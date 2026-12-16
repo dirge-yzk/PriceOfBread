@@ -91,3 +91,4 @@ seed	transmitted	years_ge2	max_in_year
 入れない物：UrbanShare の付け替え・飛び火の開かれ具合が禁輸と交戦を数える件・EpidemicRng の系列を分ける変更・線 B・線⑥・Simulation.cs・World.cs・App・Display・Runner・EventRecord.cs。
 持ち主：MultiNationSim.cs（StepEpidemicTransmission の中だけ）・PriceOfBread.Tests/EpidemicTransmissionOrderTests.cs（新）・scripts/instruments/c281ep/・measurements/m1965_*。他の線（ss＝SelfPlay.cs・fi＝CapitalMarket.cs・em＝Diplomacy.cs・zd＝docs/分野の参照表.md）と重ならない。
 この担当は前半：形の①〜④と⑤（旗は足さない線なので、⑤は新の形を入れるコミット）まで。フルスイートは後半の担当が回す。
+[追記 後半・腕の前の反証役の点検の反映（12-17 04:10）] 高 0・中 0・低 1。低（注の根拠〈決まり 5〉の場所がたどれない）を反映：MultiNationSim.cs:1049 の注と EpidemicTransmissionOrderTests.cs:7 の注に〈docs/分野の参照表.md の〉を書き足した（同じ行の中・行の数は変えない・コードの式は不変＝門と突然変異の表は変わらない）。この後の木でフルスイートを 1 回回す。
