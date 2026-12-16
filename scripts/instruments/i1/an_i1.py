@@ -1,11 +1,11 @@
-"""(1936) 注：(1931) c272js で株式会社の行と 1.6 倍・cons_s の列 jointStockFactorMean と techLevelMean が消えた。(1954) 現在の cons_s の見出しで通る形に直した＝株式会社の欄・技術の水準の列・天井の 1.6 倍（JS_MAX）を外し、天井の収益は行の gainWithTechMean をそのまま使う。
+"""(1936) 注：(1931) c272js で株式会社の行と 1.6 倍・cons_s の列 jointStockFactorMean と techLevelMean が消えた。(1954) 現在の cons_s の見出しで通る形に直した＝株式会社の欄・技術の水準の列・天井の 1.6 倍（JS_MAX）を外し、天井の収益は GAIN0（係数 IndProductivityGain の今の既定 1.2＝Coefficients.p04_trade.cs・エンジンは EconomyStep.cs の IndProductivityGain÷sat² なので sat=1 の天井）にする。(1958) 工業化度の名の列（廃止の値）の読みも外した。
 (300) 線 i1 段 0：希望を小さくしている項の読み手（読むだけ）。
   python an_i1.py <計器の出力ディレクトリ(ins)> <表の出力ディレクトリ>
   入力＝`INS=1 POB_INSTRUMENTS_NATIONS=イギリス,フランス,ネーデルラント,ポルトガル bash scripts/instruments/batch.sh run <腕> 10` の <出力>/ins の cons_s（希望を決める項の列つき）・nation_s（earnedTotalPerMonth）。
   窓（q は 0 始まり・表の Q は q+1）：Q5-40＝q4..39・Q41-160＝q40..159。本土の州＝tier が Colonial でない活きた州（an_d289.py と同じ）。
   出す物（t_stage0.md）：
    (a) 本土の州×四半期の中央値（国×窓）：sat・限界収益（技術の嵩上げ後）・クラウディングの項・金融の過熱の項・hurdle・netReturn・吸収の因子・希望の束・希望の月数の割合。
-   (b) 天井との比：netReturn の天井＝gainWithTechMean（行の値）−IndCapitalCost（sat=1・クラウディング0・過熱0）・希望の束の天井＝IndInvestmentSpeed×天井の netReturn÷IndPerConstruction（吸収の因子=1）。
+   (b) 天井との比：netReturn の天井＝GAIN0（1.2）−IndCapitalCost（sat=1・クラウディング0・過熱0）・希望の束の天井＝IndInvestmentSpeed×天井の netReturn÷IndPerConstruction（吸収の因子=1）。
        実際の希望÷天井を、因子ごと（sat・hurdle・吸収）の寄与の対数（自然対数）に分ける。
    (c) 国の希望（本土の州の希望の金額の和）÷国の所得（nation_s の earnedTotalPerMonth）と、天井のときの同じ量。史実の粗投資÷国民所得 6〜11% との比較。植民地格の州の同じ量も併記。
    (d) 英の本土の州ごとの表（Q41-160 の平均）。
@@ -22,6 +22,7 @@ NATIONS = ['イギリス', 'フランス', 'ネーデルラント', 'ポルト�
 WIN = {'Q5-40': (4, 39), 'Q41-160': (40, 159)}
 # Coefficients.cs の既定（2026-10-13 の木）
 HURDLE0, SPEED, PERCON = 0.7, 0.012, 0.01
+GAIN0 = 1.2  # 係数 IndProductivityGain の今の既定（Coefficients.p04_trade.cs）＝sat=1 の限界収益
 
 
 def med(xs):
@@ -41,8 +42,8 @@ def table(path):
 
 
 COLS = ['gainWithTechMean', 'satMean', 'crowdingPremiumMean', 'financialHeatMean', 'hurdleMean', 'netReturnMean', 'absorbFactorMean', 'desiredUnitsMean', 'unitMoneyMean',
-        'desiredMoneyPerMonth', 'plannedMoneyPerMonth', 'budgetMoneyPerMonth', 'paidPerMonth', 'builtUnitsPerMonth', 'investorEarnedPerMonth', 'investorSavingsStock', 'populationK', 'productiveIndustrializationIndex',
-        'industrializationIndex', 'termMonthsCount', 'desiringMonthsCount']
+        'desiredMoneyPerMonth', 'plannedMoneyPerMonth', 'budgetMoneyPerMonth', 'paidPerMonth', 'builtUnitsPerMonth', 'investorEarnedPerMonth', 'investorSavingsStock', 'populationK',
+        'termMonthsCount', 'desiringMonthsCount']
 CONS = collections.defaultdict(lambda: collections.defaultdict(list))  # (sd) -> nation -> rows
 for sd in SEEDS:
     for r in table(os.path.join(D, f'cons_s{sd}.tsv')):
@@ -60,7 +61,7 @@ for sd in seeds(D, 'nation'):
 
 md = ['# T-S0 段 0：希望を決める項（読むだけ・' + D + '・種 ' + ','.join(map(str, SEEDS)) + '）', '',
       '■ 本土の州＝tier が Colonial でない活きた州。表は (種, 州, 四半期) の行の中央値。希望の束は月あたり。',
-      '■ 天井＝sat=1・クラウディング0・過熱0・吸収1のときの値（収益は行の gainWithTechMean）。', '']
+      '■ 天井＝sat=1・クラウディング0・過熱0・吸収1のときの値（収益は GAIN0＝1.2）。', '']
 for win, (a, b) in WIN.items():
     md += [f'## 窓 {win}', '']
     # (a)(b)
@@ -76,7 +77,7 @@ for win, (a, b) in WIN.items():
         # (b) 天井との比（行ごとに対数の寄与を出して中央）
         cl = collections.defaultdict(list)
         for r in rows:
-            ceil_gain = r['gainWithTechMean']; ceil_net = ceil_gain - HURDLE0
+            ceil_gain = GAIN0; ceil_net = ceil_gain - HURDLE0
             if not (ceil_net > 0):
                 continue
             ceil_units = SPEED * ceil_net / PERCON
@@ -111,7 +112,7 @@ for win, (a, b) in WIN.items():
                     if r['budgetMoneyPerMonth'] == r['budgetMoneyPerMonth']: acc[k + 'bud'] += r['budgetMoneyPerMonth']
                     if r['paidPerMonth'] == r['paidPerMonth']: acc[k + 'paid'] += r['paidPerMonth']
                     if k == 'h' and r['termMonthsCount'] > 0:
-                        cn = r['gainWithTechMean'] - HURDLE0
+                        cn = GAIN0 - HURDLE0
                         if cn > 0 and r['unitMoneyMean'] == r['unitMoneyMean']:
                             acc['hceil'] += SPEED * cn / PERCON * r['unitMoneyMean']
             for q in range(a, b + 1):
@@ -127,7 +128,7 @@ for win, (a, b) in WIN.items():
         md.append(f'| {n} | {c("hdes")} | {c("hceil")} | {c("hplan")} | {c("hpaid")} | {c("cdes")} | {c("cbud")} | {c("cpaid")} | {len(nh)} | {len(nc)} |')
     md.append('')
 # (d) 英の本土の州ごとの表
-md += ['## (d) 英の本土の州ごとの表（Q41-160・活きた四半期の平均・種の合算）', '', '| 州 | 人口(千) | 生産的工業化度 | sat | 限界収益(技術後) | hurdle | netReturn | 希望の束/月 | 希望の金額/月 | 投資家の所得/月 | 希望÷投資家の所得 | 払い/月 |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
+md += ['## (d) 英の本土の州ごとの表（Q41-160・活きた四半期の平均・種の合算）', '', '| 州 | 人口(千) | sat | 限界収益(技術後) | hurdle | netReturn | 希望の束/月 | 希望の金額/月 | 投資家の所得/月 | 希望÷投資家の所得 | 払い/月 |', '|---|---|---|---|---|---|---|---|---|---|---|']
 byreg = collections.defaultdict(lambda: collections.defaultdict(list))
 for sd in SEEDS:
     for r in CONS[sd]['イギリス']:
@@ -138,6 +139,6 @@ for sd in SEEDS:
 for reg, d in sorted(byreg.items(), key=lambda kv: -statistics.mean(kv[1]['populationK']) if kv[1]['populationK'] else 0):
     m = lambda k: statistics.mean(d[k]) if d[k] else float('nan')
     ie = m('investorEarnedPerMonth')
-    md.append(f'| {reg} | {f3(m("populationK"),0)} | {f3(m("productiveIndustrializationIndex"),2)} | {f3(m("satMean"))} | {f3(m("gainWithTechMean"))} | {f3(m("hurdleMean"))} | {f3(m("netReturnMean"))} | {f3(m("desiredUnitsMean"),2)} | {f3(m("desiredMoneyPerMonth"),0)} | {f3(ie,0)} | {f3(m("desiredMoneyPerMonth")/ie if ie==ie and ie>0 else float("nan"))} | {f3(m("paidPerMonth"),0)} |')
+    md.append(f'| {reg} | {f3(m("populationK"),0)} | {f3(m("satMean"))} | {f3(m("gainWithTechMean"))} | {f3(m("hurdleMean"))} | {f3(m("netReturnMean"))} | {f3(m("desiredUnitsMean"),2)} | {f3(m("desiredMoneyPerMonth"),0)} | {f3(ie,0)} | {f3(m("desiredMoneyPerMonth")/ie if ie==ie and ie>0 else float("nan"))} | {f3(m("paidPerMonth"),0)} |')
 open(os.path.join(OUT, 't_stage0.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
 print('\n'.join(md))
