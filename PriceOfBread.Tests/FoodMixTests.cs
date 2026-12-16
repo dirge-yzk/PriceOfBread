@@ -294,4 +294,30 @@ public class FoodMixTests
         }
         finally { Instruments.On = saved; }
     }
+
+    [Fact]
+    public void T19_買い占めで必要を超えて買った分は許しの内()
+    {
+        // (1944) c275ff：籠を野菜 1 財にした品薄の 1 か月（目標在庫に対し在庫がごく少ない＝買い占めの倍 1.5 近く・在庫は買い占めの分まで足りる）。
+        // 層は野菜を必要の約 1.5 倍買う＝記した需要の和は ΣM を超えるが、許し（ΣM＋買い占めの分）の内。許しから買い占めの分を外すと赤（突然変異 MU3）。
+        bool saved = Instruments.On; Instruments.On = false;
+        try
+        {
+            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+            var r = w.Region;
+            w.Coef.PanicBuyWeight = 0.5;
+            foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Id != Catalog.VegetableId) g.BaseNeed = 0;   // 籠は野菜だけ
+            foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
+            foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
+            r.Markets[Catalog.VegetableId].TargetStock = 1e3; r.Markets[Catalog.VegetableId].Stock = 1.0;   // 不足の度合い 0.999＝倍 1＋0.5×0.249×4
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var sc = ScratchF.GetValue(null)!;
+            double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc)!;
+            var fm = F<double[]>(sc, "F2M"); double sumM = 0; for (int i = 0; i < r.Pops.Count; i++) sumM += fm[i];
+            Assert.True(sumM > 0, "対照：市場の必要の和が正");
+            Assert.True(rec > sumM * 1.4, $"対照：買い占めで必要を超えて買った（記した {rec:R}・ΣM {sumM:R}）");
+            Assert.True(rec <= mt * (1 + 1e-12), $"記した需要の和 {rec:R} ＞ ΣM＋買い占めの分 {mt:R}");
+        }
+        finally { Instruments.On = saved; }
+    }
 }
