@@ -120,3 +120,15 @@ base1969	TOTAL	cut0=673	move=401718/403456	gapq=6670/6670
  c282ns：SelfPlay.cs・SteelMarketAiTests.cs・新しい試験 1。c282bs：InstrumentsBuyShadow.cs・c112tt/mutate.sh。c282cx：Territory.cs・InstrumentsClsflow.cs・OnDoubleReadScanTests.cs。zd：docs。zg：an_i1.py。
  この線（CapitalMarket.cs・Fiscal.cs・MultiNationSim.cs・World.cs・FiscalTests.cs・DissolveNationTests.cs・CapitalIntPoolReturnTests.cs・UnitTypeTests.cs・RetiredNameRosterTests.cs・新しい試験 1）と重なるファイルは 0。
  名簿 341（逃避の受け手の 2 巡）・342（不信の閾値 0.02）・343（格付けの上下限）は同じファイルにあるが根が別＝触れない。340（線 A）は答え待ち・367 は (1969) で済み。
+
+== 追記 1（実装の中・腕の前・結果を見る前） ==
+(1) 合わせの配り（債権の和が 0 の時）を〈全ての国・自国を外さない〉から〈各債務国の分を、その国を除く国の投資家の貯蓄（金建て）の比で〉に改めた。
+    理由：開幕の世界は債権の和が 0 で外債が正（open_claims＝open_debt は開幕の四半期の配りの後の値）＝この分岐が開幕の 1 回に必ず走る。
+    自国を含めると開幕に債務国が自分の外債の持ち分を持ち、旧の配り（自国を除く比）から開幕の形が変わる＝線 B の狙い（倍率をそろえる）と別の変化を混ぜない。
+    全ての債務国を同じ貯蓄の写しから一度に配る＝国の順に依らない。倍率の分岐（債権の和が正）は §1 (b) のまま自国を外さない。
+(2) 突然変異の表の直し：T1・T2・T3 は合わせ（AlignClaims）と貸し手の口（SettleForeignBorrows）を直に呼ぶ＝m4（Step から合わせを呼ばない）で赤になるのは
+    Step を通る T1m（月の駆動）と T4（再併合の後の Step）。§5 の m4 の行は〈T1m 赤・T4 赤〉に改める（T1・T2 は m4 で緑の見込み）。
+    T2 に〈債権の和が 0 の配りは債務国を除く投資家の貯蓄の比〉の Assert を足した（(1) の分岐の番人）。
+(3) T4 の盤面に仏の外債（0.05×規模・国債も同額）を足した＝否認の後も外債の束が正（倍率が 0 にならず比を読める前提）。
+(4) owns の外の行：MultiNationSim.cs の新しいメソッド SettleForeignBorrows（旧 :871 の後へ 49 行・中身は旧 :817-857 の口）。旧の位置 :816 は呼びの 1 行。
+    触れた行（f1023ab43 の行番号）：CapitalMarket.cs :185-191・:270-287／Fiscal.cs :394・:503／MultiNationSim.cs :816-858・:871 の後・:1004-1006・:1026／World.cs :676。
