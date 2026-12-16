@@ -1,0 +1,29 @@
+比べたファイル 46：そのままバイト一致 33・出力フォルダの名とタグを伏せて一致 11・違う 2
+  違う discread.txt：違う行 2・行の数 70 対 70  行42: A=機関車	1833.0	1833.0	10/10 / B=キニーネの単離	1833.0	1833.0	10/10 | 行43: A=キニーネの単離	1833.0	1833.0	10/10 / B=機関車	1833.0	1833.0	10/10
+  違う stop906.txt：違う行 1・行の数 86 対 86  行9: A=D:/PoB_work/m1949_work/@@/stop906.txt.fixrows.txt	緑	-	(e) = / B=D:/PoB_work/m1949_work/@@/stop1330.txt.fixrows.txt	緑	-	(e) =
+比べない物 10：args.txt hol_v4_base.txt rebirth_base.txt stages.txt stop1330.log stop1330_base.txt stop1330_n1.txt stop906.log stop906_base.txt stop906_n1.txt
+readM のファイル 42：新とバイト一致 12・生の道を伏せて一致 6・違う 24（readM は基準の生 keep_1943・成績表と NG の基準も m1943 の物＝記録）
+  args.txt: readM 1 行・新 1 行・中身は違う
+  capabroad.txt: readM 29 行・新 29 行・中身は違う
+  card_difflines.txt: readM 1 行・新に無い
+  cost.txt: readM 4 行・新に無い
+  discread.txt: readM 73 行・新 69 行・中身は違う
+  floor_priced.txt: readM 8 行・新 8 行・中身は違う
+  gate_ff.txt: readM 175 行・新 173 行・中身は違う
+  gate_ff2.txt: readM 15 行・新 13 行・中身は違う
+  gtread.txt: readM 25 行・新 25 行・中身は違う
+  hol_v4_base.txt: readM 28 行・新 54 行・中身は違う
+  home_break.txt: readM 80 行・新 80 行・中身は違う
+  invreason.txt: readM 2 行・新 2 行・中身は違う
+  natcount.txt: readM 12 行・新 12 行・中身は違う
+  ng.txt: readM 33 行・新 23 行・中身は違う
+  paper_cr.txt: readM 101 行・新 101 行・中身は違う
+  pxjump.txt: readM 3 行・新 3 行・中身は違う
+  read_sr.txt: readM 36 行・新 36 行・中身は違う
+  read_tt.txt: readM 55 行・新 55 行・中身は違う
+  rebirth_base.txt: readM 1 行・新 1 行・中身は違う
+  rec_merch.txt: readM 4 行・新 4 行・中身は違う
+  rec_pband.txt: readM 2 行・新 2 行・中身は違う
+  stop1330_base.txt: readM 68 行・新 92 行・中身は違う
+  stop906_base.txt: readM 59 行・新 85 行・中身は違う
+  warcount.txt: readM 19 行・新 19 行・中身は違う
