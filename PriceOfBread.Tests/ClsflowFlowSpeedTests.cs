@@ -141,6 +141,7 @@ public class ClsflowFlowSpeedTests
     {
         Assert.Equal(0.0, Instruments.ClsWindowCancel(new double[] { 1, 1, 1, 1, 1 }), 12);       // 一方向＝打ち消しなし
         Assert.Equal(10.0, Instruments.ClsWindowCancel(new double[] { 5, -5, 0, 0, 0 }), 12);      // 行って戻る
+        Assert.Equal(12.0, Instruments.ClsWindowCancel(new double[] { -3, 3, -3, 3, -3 }), 12);     // 和が負でも同じ（|Σ| の絶対値）
         Assert.Equal(12.0, Instruments.ClsWindowCancel(new double[] { 3, -3, 3, -3, 3 }), 12);     // Σ|x|=15・|Σ|=3 → 12
     }
 

@@ -8,6 +8,7 @@
 import csv, sys, os, math
 from collections import defaultdict
 base = sys.argv[1]
+FOUR = ("清", "フランス", "イギリス", "プロイセン")   # (1946) 設計の数（6,600 件・40 件）と同じ 4 国に絞る（計器の国が増えても同じ母集合）
 
 def rd(name, s):
     return csv.DictReader(open(os.path.join(base, f"{name}_s{s}.tsv"), encoding="utf-8"), delimiter="\t")
@@ -79,6 +80,7 @@ for s in range(1, 11):
         pop[k] += f(r["sizeK"]); cnt[k] += 1
         if r["className"] == "農民": ru[k] += f(r["ruralUrbanOutK"]) - f(r["ruralUrbanInK"])
     for (n, y), (fa, wo) in sh.items():
+        if n not in FOUR: continue
         if (n, y + 1) in sh and cnt[(n, y)] >= 52:
             fb, wb = sh[(n, y + 1)]
             recs.append((s, n, y, (fb - fa) * 100, (wb - wo) * 100))
@@ -104,7 +106,7 @@ for s in range(1, 11):
         if r["time"] in ("open", "q0"):
             (o if r["time"] == "open" else q0).setdefault(r["nation"], {})[r["className"]] = f(r["sizeK"])
     for n in o:
-        if n in q0:
+        if n in q0 and n in FOUR:
             ta = sum(o[n].values()); tb = sum(q0[n].values())
             wq[(s, n)] = (o[n].get("農民", 0) / ta - q0[n].get("農民", 0) / tb) * 100   # ＋＝都市へ
 # (1946) 助走の行（phase=1）が有れば、助走の純はそれで置き換える（class_s の open→q0 の代用より正確）
