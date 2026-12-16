@@ -67,10 +67,34 @@ public static class WarmOrder
                 tgt = t.Target; rep = t.Repayable; mx = t.MaxLoans; loans = bank.Loans.Value;
             }
             _wn!.WriteLine(string.Join('\t', _clear.ToString(CultureInfo.InvariantCulture), ev, Phase, GameQuarter.ToString(CultureInfo.InvariantCulture), dayInQ.ToString(CultureInfo.InvariantCulture),
-                w.Region.Name, F(lat), pos.ToString(CultureInfo.InvariantCulture), w.Regions.Count.ToString(CultureInfo.InvariantCulture), F(w.ShipCapacity),
+                Instruments.NameOf(w), F(lat), pos.ToString(CultureInfo.InvariantCulture), w.Regions.Count.ToString(CultureInfo.InvariantCulture), F(w.ShipCapacity),
                 ports.ToString(CultureInfo.InvariantCulture), frozen.ToString(CultureInfo.InvariantCulture), inv.ToString(CultureInfo.InvariantCulture), F(earned), F(tgt), F(rep), F(mx), F(loans), F(stockV), F(stockQ)));
         }
         _wn!.Flush();
+    }
+
+    static StreamWriter? _wneed;
+    /// <summary>四半期の最初の清算の直前：財ごとに、買い手の行の門（BilateralMarket の A-1 の上界）の 4 つの項の和と、値段の項を 1 とした時に上界が正の行の数。</summary>
+    public static void BeforeFirstClearing(MultiNationSim sim, int dayInQ)
+    {
+        if (!LogOn || (Phase == "game" && GameQuarter >= LogQuarters)) return;
+        if (_wneed is null) { Directory.CreateDirectory(LogDir!); _wneed = new StreamWriter(Path.Combine(LogDir!, "wo_need.tsv")) { NewLine = "\n" }; _wneed.WriteLine("clearNext\tphase\tgameQ\tgood\trows\trowsNeedPos\tsumTargetStock\tsumLastDemand\tsumLastProduced\tsumStock\trowsStockGeTarget\trowsProducedGeDemand"); }
+        int gc = Catalog.Goods.Length;
+        var rowsN = new int[gc]; var pos = new int[gc]; var sgt = new int[gc]; var spd = new int[gc];
+        var tS = new double[gc]; var dS = new double[gc]; var pS = new double[gc]; var sS = new double[gc];
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                for (int g = 0; g < gc && g < r.Markets.Length; g++)
+                {
+                    var m = r.Markets[g];
+                    rowsN[g]++; tS[g] += m.TargetStock; dS[g] += m.LastDemand; pS[g] += m.LastProduced; sS[g] += m.Stock;
+                    if (m.TargetStock + m.LastDemand - m.LastProduced - m.Stock > 0) pos[g]++;
+                    if (m.Stock >= m.TargetStock) sgt[g]++;
+                    if (m.LastProduced >= m.LastDemand) spd[g]++;
+                }
+        for (int g = 0; g < gc; g++)
+            _wneed.WriteLine(string.Join('\t', (_clear + 1).ToString(CultureInfo.InvariantCulture), Phase, GameQuarter.ToString(CultureInfo.InvariantCulture), Catalog.Goods[g].Name, rowsN[g].ToString(CultureInfo.InvariantCulture), pos[g].ToString(CultureInfo.InvariantCulture), F(tS[g]), F(dS[g]), F(pS[g]), F(sS[g]), sgt[g].ToString(CultureInfo.InvariantCulture), spd[g].ToString(CultureInfo.InvariantCulture)));
+        _wneed.Flush();
     }
 
     /// <summary>四半期の最初の清算の直後：国の行と、財ごとの売り手・買い手の行の終わり方（tradeskip の積算をこの清算だけで取った物）。</summary>
