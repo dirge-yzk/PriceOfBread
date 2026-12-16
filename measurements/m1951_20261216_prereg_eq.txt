@@ -58,3 +58,16 @@
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す（コミットは旗ごとではなく読み手の群ごと）。
  - 最後の木で全試験（SKIPINS=1・Tests.Ui を含む・split_suite.sh）と ㉘ の束が緑であること（sha を書く）。
+
+[追記 1] 実装の後に書いた試験の扱いの実績（事前登録の区分のとおり・結果を見た後の変更ではなく、区分 K・T・W・D・R の中身を名指したもの）
+ 削除した試験 14 本（--tests-delta -14）：BuildFillOutsideTests.旗BuildSeesVacancyは既定1・BuildSeesVacancyTests.旗BuildSeesVacancyは既定1・V1_民間の望みは州の埋まりの倍に縮む・V2_空きの無い州と席の無い工場では旗0と同じ値（V1・V2 は旗 0 の同じ盤面との比が主張で、焼き込みで作れない）・FactoryEquipmentTests.旗は既定1で点火済み・旗0では設備の規則は走らず・FactorySlotTests.T4_旗SlotWear0…・iii_対照_旗0…・HydroMachineMidLifeTests.G4（席の道の無い世界）・InstrumentsSlotcmpTests.T1（旗 0 の盤面）・InstrumentsViTests.VI3・VI5（旗 0）・StatePendingBuildTests.G5・StateSeatGapTests.G5。
+ 名と中身を直した試験：FactorySlotTests（旗SlotWearは既定1→席の傷みの率は工業化度と同じ係数0_003・旗は既定1_助走の無い世界…→助走の無い世界…）・FactoryEquipmentTests（国家の工場の完成…旗 0 の腕を消した）・InstrumentsViTests VI2・VI4（旗の引数を消した）・StatePendingBuildTests I1（旗 0 の腕を消した）・BuildFillOutsideTests W1〜W5・BuildSeesVacancyTests V3・V5・V6（旗 0 の素の点数は置く前の州〔SlotsPlaced 偽〕で読む・V5・V6・W5 は旗 0 の腕を消し旗 1 の側の Assert だけ残す）。補助（Make の slots の引数）は全て消した。
+ 助走なしの盤面の前提の行（区分 W 11 ファイル）：旗の行を外して回すだけにした。盤面が変わり赤になった物は同じ線で直した（㉜ の改め）：
+  ・GenderTests・DiscoveryScoreTests・MobilityTests：〈席がまだ置かれていない〉の前提の Assert だけを外した。
+  ・PowerByRecipeTests.T1・SubsidyDependenceRemovedTests.G1・G2：席の道の工場の能力の倍を、能力÷月の頭の席（席の素の能力×傷みの後）で読む形へ書き直した（旗 0 では能力÷(頭数×生産性)＝席の道では頭数が注入された人数で式が違う）。主張（石炭と電力の値段・補助で倍が動かない）と閾値 1e-12 は同じ。
+  ・GenderTests.女性財産権法は労働供給を増やす：席の道の単独の国では 120 四半期の時点で行政の充足が 0（国の届き 0）で、賃金保持が 0.345 で止まる（旗 0 の盤面は 0.5 超）。〈法の段に届いたのに賃金保持が上がらない〉の閾値を 0.5 から〈対照＋0.1〉へ書き換えた＝結果の後の変更と名乗る（旗 0 の盤面が作れず、旗 1 の形へ書き直す区分）。機構（法→賃金保持の配線）の向きは残る。
+ FlagLifeTableTests：表の行数の下限 100→96（tsv 4 行減と同時・読み損ね検知の下限）。
+ 区分 R・C は事前登録のとおり。DormantIdentityTests と WriterRatchetTests は触れていない。
+ 試験の数：Category!=FullLength の Tests は 3750（全て --list-tests）。基線の 4126（Tests＋Tests.Ui）から -14 の予言どおり（フルスイートの list-tests の行で突き合わせる）。
+ 突然変異（出力 measurements/m1951_20261216_mut_eq.txt・台本 scripts/instruments/c277eq/mut.sh）：(a) 欄を足し戻す→RetiredNameRosterTests 赤・(b) tsv に 1 行戻す→FlagLifeTableTests 赤・戻した後は緑。
+ 腕 Z の宣言：--tests-delta は -14（増 0・減 14）。
