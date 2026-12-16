@@ -1,0 +1,18 @@
+merge_start 12-16 12:37
+suite0 start 12-16 12:40 tree=8e3ef53a4
+suite0 end 13:00 (4094 緑)
+armz start 13:01 tree=4b0468399 E:
+M start 13:01 tree=8e3ef53a4 D:
+armz end 13:27 判定 恒等（段 2）・M end 13:27
+S11 start 13:27 tree=8e3ef53a4 E:
+readM start 13:28
+B5 start 13:28 D:
+B5 end 13:38
+S11 end 13:47
+readS11 start 13:47
+keep start 14:04
+readM end 14:03
+readS11 end 14:11
+keep end 14:13（keepsum base_ins 1471・a11 1055）
+old keep removed 14:17（D:/PoB_work/keep_1934・E:/PoB_work/keep_1938）
+docs start 14:15

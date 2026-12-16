@@ -1,0 +1,6 @@
+# bh_rec ins=E:/PoB_work/m1943S_work/out_S11_10_s11/ins seeds=11-20 files=10
+good	hi1e3HomeMonths	hi1e3ColonyMonths	lo1e3HomeMonths	lo1e3ColonyMonths	servantBoughtDomesticQtyYear	domesticServiceOutQtyYear
+労働力	0	0	0	5164	0	0
+家事奉仕	0	0	0	0	14.8725	5.52605e+07
+農業労働力	0	0	12	7452	0	0
+使用人の買い÷家事奉仕の産出（全ての国と年の和）= 2.69135e-07
