@@ -1,0 +1,118 @@
+(1975) c283ns 事前登録（腕の前・実装の前の単独のコミット）— 書いたモデル: Claude Opus 5.5
+題：2 の 73 の 2 回目＝器の外（RGO・採掘・置く前の州）の国営の建設の点数を、効く増え ΔS＝max(0, 床の後−max(今の下限, 民間の目標)) で数える 1 棟の限界の率へ替える。同じ試験ファイルの 0 の 131 を含む。3 回の規則の 2 回目（次が最後）。
+種類：挙動（旗・係数・状態変数・環・CostLedger の行は足さない＝上書き 22 (b) ①・旧の当量の形は同じ線で消す）。門の型〈単体〉（作者「全て推奨で」で推奨を採った）。結果を見た後に門の型を変えない。
+枝：c283ns（origin/main 5224dbb0c から）・worktree D:/PoB_work/wt_c283ns・作業フォルダ D:/PoB_work/c283ns_work（この回に作った物はこの 2 つだけ）。
+基線：m1974（D:/PoB_work/keep_1974/base_ins）。土台：origin/c282ns（頭 97625265c）の SelfPlay.cs と試験の中身をファイルの写しで持ってくる（m1971 の measurements と台本は持ってこない・紙の台本 paper.py だけ c283ns へ写した）。
+
+== 0. 前の形（(1971)・c282ns）との違い（(ii)）==
+(1971) の効く増え：ΔS＝max(0, min(max(床, (BuiltScale＋u)×(1−休止)), ScaleMax)−今の Scale)。
+保留の理由（measurements/m1974_20261217/held_ns.txt）：
+ v2 高＝民間の目標が床の後より上の RGO でも正の ΔS を数える（棟が産出を増やさないのに点数が付く）・完成させて EconomyStep を回す試験が無い。
+ v 中＝今の Scale が今の下限より下（追いつきの途中）なら、前の棟の追いつきの分を二重に数える。
+ v2 中＝〈同じ POP の他の作り手の減りを引かない〉の理由 (ii) は数式の誤り。
+この回の違い：今の Scale の代わりに〈棟が無い時にエンジンが寄せる目標 T0〉を引く（§1 (c)）。T0 の式は EconomyStep の規模の更新の写しを SelfPlay.cs の 1 か所に置き、式の一致を試験で見張る（§3 N4・N7）。寄る速さ k÷(k＋h) を掛ける（§1 (d)）。取り分の前後は T0 の上で数える（§1 (e)）。理由 (ii) は取り下げる。根の特定はしない。
+
+== 1. 形（〈AI の推奨・確認待ち〉）==
+置き換える旧の規則（5224dbb0c の SelfPlay.cs BuildSignalAdd :741〜748・BuildSignalRate :752〜765）：器の外の個体を州×財の集めに〈席の当量〉eq＝Scale×u÷UnitSeats で足し、率 s＝Σπ÷(Σeq×P)−h（平均の率）。Scale 0 の器の外は集めに入らず、席 0 の見積もり SeatZeroOrderBase が −1＝cap1＝0＝s＝−h。
+新の規則：
+(a) 席の道（FactoryEquipment.SeatUnits(pr, c, rg.SlotsPlaced) が真）の候補は今の形のまま＝州×財の席の工場の集め→SignalExcess÷(Σ席×P)、席 0 なら SeatZeroOrderBase の見積もり。純な席の盤面で 1 ビットも変えない（試験 N3）。
+(b) 州×財の集めは席の道の作り手だけを足す。器の外の個体は集めに足さない＝旧の当量 eq の式を消す（BuildSignalAdd の eq 枝と旧の写しの口 SeatEq ごと）。同じ周で POP ごとの器の外の重みの和 W を作る（(1971) のまま）。
+(c) 器の外の候補 pr の効く増え ΔS：
+    席になる工場（FactoryEquipment.Eligible＝置く前の州）は完成で Scale に u を足す（World.cs:1529）＝ΔS＝u（(1971) のまま）。
+    それ以外（RGO ほか＝完成は BuiltScale を上げるだけ・Scale は月の Toward で目標へ寄る）：
+      今の下限 F0＝min(max(ScaleFloor, BuiltScale×(1−休止)), ScaleMax)（EconomyStep.cs:2059 の floor）
+      床の後   F1＝min(max(ScaleFloor, (BuiltScale＋u)×(1−休止)), ScaleMax)
+      民間の目標 R＝1＋margin＋(BuysLabor なら InvestExtrapolationWeight×(margin−SmoothedMargin)・でなければ 0)（EconomyStep.cs:2061 の clamp の中）
+        margin＝mc＞1e-9 なら (値段×(1＋subEff)−mc)÷mc・でなければ 0。subEff＝SubsidyRate×FiscalFundingRatio×(1−World.StateProfitShare(pr))（:1974・:1996・:1997 の写し）。
+        値段は市場の値段 rg.Markets[g].Price（エンジンはその月の清算の値段＝SelfPlay から見えない＝近似として名指す）。mc＝MineralSelfCost＋InputCostPerUnit（エンジンの mcOf と同じ式）。
+      棟が無い時の目標 T0＝clamp(R, F0, ScaleMax)（＝max(今の下限, 民間の目標) を ScaleMax で抑えた物＝エンジンの scaleTarget）。
+      ΔS＝max(0, F1−T0)。
+    写しは SelfPlay.cs の関数 1 つ（NonSeatScaleTarget＝F0 と T0、と ΔS を返す口）にまとめる。EconomyStep.cs・World.cs・FactoryEquipment.cs は読むだけ。
+(d) 寄る速さ：Eligible でない器の外の個体は、完成の後 Scale が月に k ずつ T1 へ寄る（Toward・k＝ScaleAdjustSpeed、RGO で魚でなければ ×RgoScaleSpeedFactor＝EconomyStep.cs:2048〜2051 の catSpeed の写し）。
+    増えの流れ ΔV×(1−(1−k)^t) の今の値を、永続の流れ ΔV と同じ尺に直す係数 k÷(k＋h) を ΔV に掛ける（採る）。理由：点数のハードル h×U は永続の流れの尺＝立ち上がりの遅れを数えないと、寄りの遅い RGO（k＝0.0125／月・h≒0.004／月で 0.76）を寄りの速い個体と同じ尺で過大に数える。Eligible は完成の月に u が乗る＝係数 1。
+    k＋h が正でなければ係数 0（建たない側）。
+(e) ΔV＝人数×Δf×v（v＝1 人あたりの月の付加価値＝(1971) の NonSeatValue のまま：1 人あたりの能力〔前の月の Capacity÷HeadsLastMonth・頭数 0 なら Productivity×発見の門〕×採算×(値段−mc)）。
+    〈Scale あたりの能力〉として名指す既にある量：LaborWeight（Scale 1 あたりの労働の重み）・POP の人数・Productivity（Scale 0 でも定まる）＝能力の式（EconomyStep.cs の 人数×取り分×1 人あたりの能力・取り分＝LaborWeight×Scale÷W）の Scale についての差。
+    取り分の前後は T0 の上で数える：a＝LaborWeight×T0・W0＝W＋LaborWeight×(T0−Scale)（候補が W に入る時＝NonSeatLaborWeighs）・d＝LaborWeight×ΔS・Δf＝(a＋d)÷(W0＋d)−(W0＞0 なら a÷W0・でなければ 0)。
+    候補が W に入らない（労働の財・〈倒産かつ席になる工場〉・POP の外）なら ΔV＝0。Eligible は T0 の代わりに今の Scale（ΔS＝u・完成で Scale に乗る）。
+    W0＋d が正でなければ Δf＝0。非有限は 0。
+(f) 率 s＝(ΔV×k÷(k＋h)−h×U)÷U（U＝u×P＝1 棟の値段・(1971) のまま）。
+(g) 同じ POP の他の作り手の取り分の減りの差し引き：採らない。理由 (i) だけ：設計の行（00一覧〈次の波〉7 行目）は〈1 棟で増える産出〉＝個体の私的な限界で、国全体の差し引きは 2 の 74〈埋まりの二重計上〉と同じ題。(1971) の理由 (ii) は数式の誤りとして取り下げる（v2 中）。
+(h) Score＝s×(1＋FacilityBuildIdleWeight×idle)・正なら埋まりを掛ける（2 の 74＝FillOf は触らない）。上流の口 us も同じ BuildSignalRate。
+(i) A102：新しい崖を足さない。新しい比べは端の扱い（W0＋d＞0・k＋h＞0・mc＞1e-9＝エンジンの margin の式の写し）と clamp（エンジンの scaleTarget の写し）だけ。0.05 の門（FacilityBuildMinMargin）と SmoothedMargin の門は名指すだけで触らない。
+(j) 12-09 の決まり：点数は着工の選びだけ＝実効値を直に寄せない・建設は今の道。廃止した値（工業化度・技術水準・条約港・威信）を読まない（読む値＝値段・mc・LaborWeight・Scale・BuiltScale・休止・SmoothedMargin・補助の率・国の資金の割合・POP の人数・Capacity・頭数・Productivity・国債の利回り・束の費用・係数 ScaleFloor・ScaleMax・ScaleAdjustSpeed・RgoScaleSpeedFactor・InvestExtrapolationWeight）。
+(k) 新しい状態・旗・係数・環・CostLedger の行は足さない。名簿（抽象値の一掃）の SelfPlay.cs の値（5・68 _importEma・345・346・376）は関数の外の別の分野＝触れない。
+
+== 2. 点数を前提にした読み手と試験（5224dbb0c で grep）==
+SimCore：SelfPlay.cs:857（TryBuildFacility の FacilityBuildScore）・:876（上流の口 us の BuildSignalRate）・World.cs:2180（全国目標の州の選び＝FacilityBuildScore(...).Score）。App の GameViewModel.Production.cs:626 は注の言及だけ（0 行）。Display・Runner は 0。
+試験（FacilityBuildScore か BuildSignalRate を呼ぶ・名指す）：BuildFillOutsideTests・BuildSeesVacancyTests・HouseholdProductionTests・RootSupplyTests・StateBuildOrderTests・StateBuildSignalTests・StateFactoryTests・StateFractionalBuildTests・StatePendingBuildTests・SteelMarketAiTests。加えて (1971) の見た赤：AiBuildOutlayGateTests・OpeningFiscalAlignTests・InstrumentsViTests（写しの口 ProfitAsPrice・ProfitRateGood 経由）。
+このうち盤面の候補が器の外の個体なら赤になりうる。持ち主の外（BuildSeesVacancyTests.cs・GenderTests.cs・StateFractionalBuildTests.cs）が赤なら直さず報告の先頭に名乗る。
+
+== 3. 試験（単体の機構の試験・盤面は試験の中で置く）==
+新しい試験ファイル PriceOfBread.Tests/StateBuildMarginalTests.cs（(1971) の物を土台に作り直す・8 本）：
+  N1 大きい Scale の RGO（Scale が今の下限に張りつき・民間の目標が今の下限より下）で、限界の率が正の個体が DecideQuarter（TryBuildFacility）で選ばれる。期待の率は試験が盤面の数から自分の式で数える（Assert.Equal 小数 9 桁）。
+  N2 Scale 0 の器の外の個体で、値段が mc を十分に超えると選ばれる（旧の規則では s＝−h）。
+  N3 席の道の盤面で Signal が旧の式 (π−h×S×P)÷(S×P) とビット一致。
+  N4 月の駆動：同じ盤面を 2 つ作り、片方だけ完成（BuiltScale＋u）させて EconomyStep.Run を 1 か月回す。Scale の差＝k×ΔS（式の ΔS・相対 1e-9）。2 か月目の Capacity の差が正。
+  N5 民間の目標が床の後より上の RGO：ΔS＝0・率＝−h（値段がどれだけ高くても）。加えて同じ盤面を EconomyStep で 1 か月回し、完成ありと無しの Scale の差が 0 に近い（|差|≦k×u×0.01）。
+  N6 Scale＜BuiltScale（追いつきの途中）の盤面：ΔS＝F1−F0（今の Scale から数えない）。
+  H1 ハードル：器の外の個体で ΔV×k÷(k＋h)÷U＝0.5h（率 −0.5h）＝建たない。
+  N7 写しの見張り：EconomyStep.cs の floor の行と scaleTarget の行と catSpeed の行の式の字を試験が読み、写しを書いた時の字と一致する（エンジンの式が変われば赤＝写しを直す合図・ソースを走査する番人）。
+0 の 131（SteelMarketAiTests.cs:61〜91）：名と注を〈世界の値段が門を開け、儲けの率が正なら建つ〉へ直す。同じ盤面で儲けの率を負にすると建たない Assert を足す（(1971) の形を土台）。
+書き換える既存の試験（㉜ の改め・旧の当量の規則の番人）：StateBuildSignalTests の S4 と写しの口（SeatEq を消し SteerNonSeat・PrepNonSeat を新の式へ）。件数：書き換え 1 本（S4）＋ 0 の 131 の 1 本。
+試験の数：4147→4155（足す 8 本・FullLength 6 は変えない）。腕 Z への宣言：挙動の線＝腕 Z の木に入れない（--tests-delta +8）。
+
+== 4. 突然変異の表（㉚・使い捨ての木・台本 scripts/instruments/c283ns/mutate.sh・出力 measurements/m1975_20261217/mutation.txt）==
+| 名 | 中身 | 赤の門 | 緑のはず |
+| m0 | 変えない | なし | 全て |
+| m1 | 器の外を旧の当量の平均の率へ戻す | N1・N2・S4・0 の 131 | N3・N5 |
+| m2 | Scale 0 で Δf を 0（cap を 0） | N2 | N3・N5・N6 |
+| m3 | h×U を外す | H1・N1・N2 | N3 |
+| m4 | 民間の目標を引かない（T0 を F0 に） | N5 | N3・N6 |
+| m5 | 今の下限を引かない（T0 を min(R, ScaleMax) に） | N6 | N3 |
+| m6 | k÷(k＋h) を外す | N1・H1 | N2（Eligible でない時は赤もありうる）・N3 |
+| m7 | 今の Scale を引く（(1971) の形） | N6 | N3 |
+| m8 | 儲けの率を読まない（点数の元を定数 1） | 0 の 131 の負の盤面・N3・S 系 | — |
+| m9 | 席の候補も限界の率 | N3 | — |
+| m10 | 写しの margin に補助を掛けない（subEff 0）＝N7 は字だけ見るので緑・N4 は盤面の補助 0 で緑＝〈補助の写しを縛る番人は無い〉を名乗る候補 | 見込み：赤なし | — |
+旗 0 の盤面＝旧の規則（m1 と同じ形）で N1・N2・S4 が赤（門は何もしない実装で落ちる＝★(790)）。
+m10 が緑のままなら、同じ線で補助の率を置いた盤面の試験を足し、m10 で赤を確かめる（★(790)）。
+
+== 5. 予言（keep_1974 の生から・2 つの数え方）==
+紙の台本：python -I -X utf8 scripts/instruments/c283ns/paper.py <基線の生> <腕の生> [種の起点=1] [種の数=10]（合流が M と S11 にそのまま掛ける）・数え方 2：scripts/instruments/m1969/nonseat.py（同じ引数）。
+今の盤面（基線 D:/PoB_work/keep_1974/base_ins 対 同じ生＝台本の恒等の確かめ・measurements/m1975_20261217/paper_null.txt）：
+  nonSeatDoneRgo 4・nonSeatDonePre 0・startedCount 2641・stateNewN 3396・工事中の割合 0.972
+  着工の上位：パン 533・小麦粉 387・時計 115・医薬品 99・製材 92・綿布 87・紙 83・灯油 62・建造物 59・鋼 59・火砲 57・鉄 48
+  並べる物：m1964 の 1〜10 種は 981（measurements/m1974_20261217/readM/nonseat.txt・生は消えた）・m1964 の 11〜20 種（E:/PoB_work/keep_1964/a11）は 1160・着工の上位 医薬品 374・綿布 279・綿花 261・キニーネ 243・銀 168・硝石 161・金 143（measurements/m1975_20261217/paper_s11_1964.txt）。
+予言（記録・門にしない＝作者 11-16 ①）：
+  P1 器の外の国営の完成（nonSeatDoneRgo＋nonSeatDonePre）は 4 から上がる向き。桁は 4〜数百（(1971) より上がる側＝今の Scale でなく T0 を引くので、追いつきの途中の RGO の ΔS は小さくなるが、Scale が床に張りついた RGO は変わらない・k÷(k＋h) は 0.76 倍）。m1964 の 981 へは戻らない見込み（RGO の多くは民間の目標が床の後より上＝ΔS＝0）。
+  P2 着工の財の上位に RGO・採掘の財が 1 つ以上入る向き（弱い予言）。
+  P3 stateNewN は 3396 から下がるか同じ・工事中の割合 0.972 は同じか下がる向き（弱い予言）。
+(iv) 上界：基線の生（KEEPINS）に器の外の個体の LaborWeight・POP の人数・T0 の材料（SmoothedMargin・BuiltScale）の列が無い＝狙いの量の上界は数えられない（記録）。〈基線と N1〉の組：基線の生の器の外の完成 4 は旧の規則（m1 と同じ形）の値＝効きが無い実装では門（単体の N1・N2・S4）が赤（§4 m1）。世界の数は門にしない。
+㉗ 紙の台本は門の破れを予言しない。
+
+== 6. 止める線（この回の形をそのまま写す）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・推定の計算量 248.5 秒超・機構の試験の赤（ソースを走査する番人を含む）。
+空洞化 1/10 未満〈線が原因〉と史実の桁は記録の先頭。gdp_zero10 は記録。器の外の完成の数・着工の財・stateNewN・工事中の割合は記録。
+
+== 7. ソースを走査する番人の点検（㉘）と件数の予言（㉑）・旧の規則の番人の grep（㉜）==
+  OnDoubleReadScanTests:40 SelfPlay.cs::TryBuildFacility#0＝8（Instruments.On の読みを足さない＝変わらない）。
+  CalendarTests:66 SelfPlay.cs＝2（裸の時間の換算を足さない・h は Calendar.PerYearToPerMonth のまま）。
+  RetiredNameRosterTests:106 Industrialization の SelfPlay.cs＝3・:130 Satisfaction＝2（読まない・足さない）。
+  new MoneyStock( の SelfPlay.cs の件数 0（変わらない）。route_anchors.tsv に SelfPlay の鍵の行は無い。WriterRatchetTests に SelfPlay.cs の行は無い（宣言の表の軌道の件数の写しは (1971) と同じく取り直しの見込み＝★(749)・取り直したら verdict に列挙）。
+  工業化度の読み手の許可表：SelfPlay.cs に足さない。
+  変わる件数の予言：走査の番人の件数は全て 0 件の変わり。新しい N7 は EconomyStep.cs を読むだけ（書かない）。
+  ㉜：旧の当量の規則を固定する番人＝StateBuildSignalTests の S4 と写しの口 SeatEq だけ（(1971) の grep・5224dbb0c で同じ）。
+
+== 8. 計算量 ==
+候補ごとに T0 の写し（mc は v と同じ読み＝1 回にまとめる）と k の分岐が増えるだけ＝O(1)。推定の増え 0.3 秒以下・上限 1 秒（.cost の新しい項は足さない）。基線 M 236.7 秒・上限 248.5 秒・保守側の余り 約 11.8 秒のうち 1 秒を使う。
+
+== 9. 合流の腕 Z に渡す宣言 ==
+挙動の線（旗なし）＝腕 Z の木には入れない。ident.sh の旗の字：--tests-delta +8（足す表・列・.cost の項は無し＝--grown-ok・--added-tables・--cost-allow は無し）。
+
+== 10. 前半の項 ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(ii) §0。
+(iii) 式の端と単位：単位は月の率（儲け÷建設費・h は国債の利回りの月の率）。P≦0→NaN（今のまま・選ばれない）。U＞0。mc≦1e-9→margin 0（エンジンと同じ）。F1≦T0→ΔS＝0→ΔV＝0→s＝−h。W0＋d≦0→Δf＝0。値段≦mc→採算 0→v＝0→s＝−h。k＋h≦0→係数 0。NaN の値段→v は 0（NonSeatValue の非有限は 0）・T0 の clamp は NaN を返しうる→ΔS は Math.Max(0, NaN)＝NaN→非有限の ΔV は 0。BuiltScale が ScaleMax を超えると F0＝F1＝ScaleMax→ΔS＝0。
+(iv) §5。
+後半への申し送り：フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
