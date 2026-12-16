@@ -56,6 +56,7 @@ def clsflow(path):
         ix = {k: i for i, k in enumerate(h)}
         iq, iy, inat, icl, isz, ifo, imf = (ix[k] for k in ('quarter', 'year', 'nation', 'className', 'sizeK', 'fallOutK', 'midFallOutK'))
         for row in rd:
+            if 'phase' in ix and row[ix['phase']] == '1': continue   # (1946) 助走の行は数えない
             q = int(row[iq]); y = int(row[iy])
             up = fnum(row[ifo]); md = fnum(row[imf]); sz = fnum(row[isz])
             up = up if up == up else 0.0; md = md if md == md else 0.0; sz = sz if sz == sz else 0.0

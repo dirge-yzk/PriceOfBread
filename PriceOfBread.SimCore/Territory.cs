@@ -260,6 +260,7 @@ public static class Territory
 
     internal static double TransferRegion(World from, World? to, Region r, Rehoming how, bool sameCore = false)
     {
+        if (Instruments.On) Instruments.ClsXfer(from, to, r);   // (1946) clsflow_s の xferOutK・xferInK（計器・力学の値を書かない）
         bool wasCapital = r.Id == 0;
         MoneyStock S = r.SumSavings(), D = default; double P = r.SumPopulation();
         foreach (var p in r.Pops) D += p.Debt;
