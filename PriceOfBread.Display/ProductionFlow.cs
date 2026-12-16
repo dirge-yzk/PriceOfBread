@@ -106,7 +106,7 @@ public static class ProductionFlow
     public static int LaborClass(int labId) => labId == Catalog.LaborId ? PopClass.Worker : labId == Catalog.FarmLaborId ? PopClass.Peasant : labId == Catalog.AdvLaborId ? PopClass.Engineer : -1;
 
     /// <summary>労働 1 単位あたりの人数（その州の担い手の層の人数÷その労働の今月の供給）。供給が事実上無い州は 0。</summary>
-    public static double HeadsPerLabor(Region rg, int labId, int classId, double eps)
+    private static double HeadsPerLabor(Region rg, int labId, int classId, double eps)
     {
         if (labId < 0 || labId >= rg.Markets.Length) return 0;
         double lp = rg.Markets[labId].LastProduced;

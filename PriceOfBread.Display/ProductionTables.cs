@@ -256,9 +256,12 @@ public static class ProductionTables
                     foreach (var sp in r.Producers)
                         if (sp.GoodId == id && EconomyStep.IsHumanLaborSupply(sp) && !sp.Bankrupt && sp.LaborPopIndex == lp) hs += sp.Output;
                 humanSupply += hs;
-                double heads = ProductionFlow.HeadsPerLabor(r, id, cls, w.Coef.TargetStockFloor);
-                gaps.Add((m.LastDemand - (id == Catalog.AdvLaborId ? m.LastProduced : hs), heads));
-                if (heads > 0) { sizeAll += heads * m.LastProduced; lpAll += m.LastProduced; }
+                // 人数への換算の分母は差の供給と同じ量（人力の産出・技師は州の市場の産出）＝機械の産出で 1 単位あたりの人数を薄めない
+                double sup = id == Catalog.AdvLaborId ? m.LastProduced : hs, size = 0;
+                foreach (var p in r.Pops) if (p.ClassId == cls) size += p.Size;
+                double heads = sup > w.Coef.TargetStockFloor ? size / sup : 0;
+                gaps.Add((m.LastDemand - sup, heads));
+                if (heads > 0) { sizeAll += size; lpAll += sup; }
                 if (floorOn && c > 1e-9 && lp >= 0)
                 {
                     double f = MinimumWageFloor.PerUnit(r, id, law);

@@ -61,7 +61,10 @@ public static class StageGate
         if (level > cur && !CanReach(w, axis, level, cur)) return Plain(PlayText.FormatPrereq(Government.LawPrereq(w, a, level, w.Coef).Reason));
         var (_, cost, reason) = NextStep(w, axis, level, cur);
         // 政治資本の不足は足りない量を添える（作者 2026-12-16「政治資本が足りない場合、どれだけ足りないかを表示する」）。物差しは法の表の上の政治資本と同じ（×100）
-        if (reason == Government.ReasonNoCapitalStock) return $"{CapitalShortPrefix}{CapitalShort(w, cost)} 不足";
+        //   代価が上限そのものを超える段は待っても貯まらない＝「上限を n 超える」と分ける（残りの不足と読ませない）
+        if (reason == Government.ReasonNoCapitalStock)
+            return cost > w.PoliticalCapitalMax ? $"{CapitalShortPrefix}上限を {Hundredths(cost - w.PoliticalCapitalMax)} 超える"
+                 : $"{CapitalShortPrefix}{CapitalShort(w, cost)} 不足";
         return reason.Length == 0 ? null : Plain(Government.IsPoliticalGateReason(reason) ? reason : PlayText.FormatPrereq(reason));
     }
 
@@ -73,11 +76,17 @@ public static class StageGate
         : why.StartsWith(CapitalShortPrefix, StringComparison.Ordinal) || why == Government.ReasonNoLegitimacy ? 1
         : why == Government.ReasonNoMandate ? 2 : 0;
 
-    /// <summary>足りない政治資本（残り＝最大−使った量 に対する代価の超過・×100 で切り上げ）。</summary>
+    /// <summary>足りない政治資本（残り＝最大−使った量 に対する代価の超過）。</summary>
     private static string CapitalShort(World w, double cost)
     {
         double left = w.PoliticalCapitalMax - w.MandateSpent;
-        double s = (cost - (left > 0 ? left : 0)) * 100;
+        return Hundredths(cost - (left > 0 ? left : 0));
+    }
+
+    /// <summary>政治資本の量を法の表の上と同じ物差し（×100・切り上げ・最小 1）で。</summary>
+    private static string Hundredths(double v)
+    {
+        double s = v * 100;
         return (s > 0 ? Math.Ceiling(s) : 1).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
