@@ -718,11 +718,42 @@ public sealed class UtilityAgent : INationAgent
     }
 
 
-    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）
+    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN, double Signal = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）・(1966) Signal＝州×財の儲けの信号の率 s（失業と埋まりを掛ける前・上流の口 us の元）
 
-    public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null);
+    public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null, null);
 
-    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs)
+    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs) => FacilityBuildScore(w, rg, pr, rs, null);
+
+    /// <summary>(1966) c281ss 州×財の集めに数える作り手＝同じ財・倒産でない・席（Scale）が正・家内工業の行でない。席の道の州の席の工場では FactoryEquipment.SignalCounts と同じ母集合・器の外の個体（RGO ほか＝Scale は棟）も同じ口で足す。</summary>
+    private static bool BuildSignalCounts(Producer q) => !q.Bankrupt && q.Scale > 0 && q.RecipeName != Simulation.HouseholdRecipeName;
+
+    /// <summary>(1966) c281ss 州の財ごとの集め（儲け π＝LastRevenue−LastCost を FactoryEquipment.SignalAdd で足す）を <paramref name="cells"/> へ作り直す（TryBuildFacility が州ごとに 1 回）。</summary>
+    private static void BuildSignalCells(Region rg, FactoryEquipment.SignalAcc[] cells)
+    {
+        System.Array.Clear(cells);
+        foreach (var q in rg.Producers)
+            if (q.GoodId >= 0 && q.GoodId < cells.Length && BuildSignalCounts(q)) FactoryEquipment.SignalAdd(ref cells[q.GoodId], q, q.LastRevenue - q.LastCost);
+    }
+
+    /// <summary>(1966) c281ss 国営の建設の点数の元＝州×財の儲けの信号の率 s（1 席・1 か月の超過の儲け÷席の値段）。
+    /// 席のある財＝SignalExcess(集め, P, h)÷(Σ席×P)。席 0 の財（SignalExcess が NaN）＝((値段−mc)×1 席の能力×採算−h×P)÷P（1 席の能力×採算＝EconomyStep.SeatZeroOrderBase・倍率 1・−1 なら 0）。
+    /// h＝国債の利回りの月の率・P＝席の値段（計器 capvan と同じ）。P が正でなければ NaN（選ばれない）。</summary>
+    private static double BuildSignalRate(World w, Region rg, Producer pr, in FactoryEquipment.SignalAcc cell)
+    {
+        var c = w.Coef;
+        double seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
+        if (!(seatP > 0)) return double.NaN;
+        double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
+        double e = FactoryEquipment.SignalExcess(in cell, seatP, hMonth);
+        if (!double.IsNaN(e)) return e / (cell.Seats * seatP);
+        double price = rg.Markets[pr.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(pr, rg, c, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, c);
+        double cap1 = EconomyStep.SeatZeroOrderBase(pr, rg.SlotsPlaced, Discovery.Gate(rg, pr), 1.0, EconomyStep.ProfitFactor(pr, price, mc, c));
+        if (!(cap1 >= 0)) cap1 = 0.0;
+        return ((price - mc) * cap1 - hMonth * seatP) / seatP;
+    }
+
+    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs, FactoryEquipment.SignalAcc[]? cells)
     {
         if (pr.GoodId < 0 || pr.GoodId >= Catalog.RefPrices.Length || pr.GoodId >= rg.Markets.Length) return new(double.NaN, double.NaN, false);
         if (pr.RecipeName == Simulation.HouseholdRecipeName) return new(double.NaN, double.NaN, false);
@@ -744,10 +775,14 @@ public sealed class UtilityAgent : INationAgent
         }
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
-        double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
+        FactoryEquipment.SignalAcc cell = default;   // (1966) c281ss 点数の元を値段の比 eff から州×財の儲けの信号の率 s へ替えた（eff は 0.05 の門・世界の値段・SmoothedMargin の門の水準の読みに残す）
+        if (cells is not null && pr.GoodId < cells.Length) cell = cells[pr.GoodId];
+        else foreach (var q in rg.Producers) if (q.GoodId == pr.GoodId && BuildSignalCounts(q)) FactoryEquipment.SignalAdd(ref cell, q, q.LastRevenue - q.LastCost);
+        double sig = BuildSignalRate(w, rg, pr, in cell);
+        double score = sig * (1.0 + FacilityBuildIdleWeight * idle);
         double scoreBeforeFill = score;
-        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
-        return new(score, eff, worldOpened, scoreBeforeFill);
+        if (score > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
+        return new(score, eff, worldOpened, scoreBeforeFill, sig);
     }
 
     private static void TryBuildFacility(World w)
@@ -788,6 +823,7 @@ public sealed class UtilityAgent : INationAgent
         int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
         if (Instruments.On) { oldGr = new int[w.Regions.Count]; oldScoreR = new double[w.Regions.Count]; for (int i = 0; i < oldGr.Length; i++) oldGr[i] = -1; }
         var firstOf = new Producer?[Catalog.Goods.Length];
+        var sigCells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length];
         var rootSupply = new RootSupply(w);
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
@@ -799,6 +835,7 @@ public sealed class UtilityAgent : INationAgent
                 foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length) pendGood[pq.GoodId] += Pending(rg, pq);
             }
             bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
+            BuildSignalCells(rg, sigCells);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
@@ -806,7 +843,7 @@ public sealed class UtilityAgent : INationAgent
                 if (pr.Bankrupt) continue;   // (1957) c279fb 工事中の作り手も +1 棟の候補（選ばれたら目標だけ上げる・次の工事は今の工事の完成の後）
                 if (pr.GoodId < 0 || pr.GoodId >= Catalog.Goods.Length) continue;
                 if (Catalog.Goods[pr.GoodId].Tier == GoodTier.Service) continue;
-                var val = FacilityBuildScore(w, rg, pr, rootSupply);
+                var val = FacilityBuildScore(w, rg, pr, rootSupply, sigCells);
                 if (double.IsNaN(val.Score))
                 {
                     if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
@@ -825,7 +862,7 @@ public sealed class UtilityAgent : INationAgent
                         && World.FindFactory(rg, starved) is { Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
                         && rootSupply.Of(upstream))
                     {
-                        double us = eff * (1.0 + (1.0 - minFill));
+                        double us = val.Signal * (1.0 + (1.0 - minFill));   // (1966) c281ss 上流の口も下流の信号の率 s の尺（本線の Score と Consider で比べる）
                         if (oldGr is not null && us * PendFactor(ri, starved) is var uo && uo > oldScoreR![ri]) { oldScoreR[ri] = uo; oldGr[ri] = starved; }   // 旧の選び＝埋まりを掛ける前の us（待ちの比は掛ける）
                         if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
                         Consider(ri, starved, us);
