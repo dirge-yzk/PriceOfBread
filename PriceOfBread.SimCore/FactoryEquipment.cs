@@ -5,13 +5,13 @@ internal static class FactoryEquipment
     internal static bool Eligible(Producer s)
         => s.BuysLabor && !s.IsRgo && s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].Tier != GoodTier.Service;
 
-    internal static bool On(Coefficients c, bool warmFrozen) => c.RecipeEquipment > 0 && !warmFrozen;
+    internal static bool On(Coefficients c, bool warmFrozen) => !warmFrozen;
 
     // === (1587) c180fv 旗 FactorySlots：工場の器（旗 1 の道・既定 0）。Scale＝席の数・能力＝席の労働÷素の l×倍率 ===
 
     /// <summary>旗 1 で席の置きが済んだ州（置きの前の月は今の式のまま）。</summary>
     internal static bool SlotsActive(Coefficients c, Region r) => SlotsActive(c, r.SlotsPlaced);
-    internal static bool SlotsActive(Coefficients c, bool placed) => c.FactorySlots > 0 && c.RecipeEquipment > 0 && placed;
+    internal static bool SlotsActive(Coefficients c, bool placed) => placed;
 
     /// <summary>労働の投入の素の量 l（電化で減る前）。電化は倍率と労働の買いの側で既に効くので、能力は素の l で割る（3 重にしない）。無ければ表の値。</summary>
     internal static double RawLabor(Producer s)
@@ -54,7 +54,7 @@ internal static class FactoryEquipment
     internal static bool PlaceRate(Region r, Coefficients c, out double k)
     {
         k = 0.0;
-        if (!(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return false;
+        // (1951) 旗 FactorySlots・RecipeEquipment は焼き込んだ（旗 0 の門を消した）
         double sumSeat = 0, sumShare = 0;
         foreach (var s in r.Producers)
         {
@@ -93,14 +93,14 @@ internal static class FactoryEquipment
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
         if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
-        double u = c.SlotWear > 0
-            ? SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c))   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）
-            : Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        double u = SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c));   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）
+            // (1951) 旗 SlotWear は焼き込んだ（旧の式〈費用÷(B×束の参照×(1＋工賃の率))〉は消した）
+        // (1951) 旗 SlotWear は焼き込んだ
         return u > 1e-9 ? u : c.FactoryBuildScale;
     }
 
     /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。(1630) 旗 SlotWear なら四捨五入。</summary>
-    internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && c.FactorySlots > 0 && c.RecipeEquipment > 0 && Eligible(p);
+    internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && Eligible(p);
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
     internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
@@ -144,7 +144,7 @@ internal static class FactoryEquipment
     }
 
     /// <summary>(1614) 建設が工場の空きを見る道（旗 BuildSeesVacancy・旗 FactorySlots・置き済みの州）。</summary>
-    internal static bool SeesVacancy(Coefficients c, Region r) => c.BuildSeesVacancy > 0 && SlotsActive(c, r);
+    internal static bool SeesVacancy(Coefficients c, Region r) => SlotsActive(c, r);
 
     /// <summary>(1614) 工場の埋まり＝注入された人数÷席（＝稼働・席を超えない＝1 以下）。席が 0・NaN の工場は 1（空きの席が無い＝掛けない側）。席が正で能力 0 は 0。(1621) AI の +1 棟の点数では器の外の個体（RGO・採掘ほか＝棟が Scale）にも同じ 1 本を掛ける＝min(産出÷能力,1)（鉱脈の無い州の採掘は 0）。</summary>
     internal static double FillOf(Producer s)

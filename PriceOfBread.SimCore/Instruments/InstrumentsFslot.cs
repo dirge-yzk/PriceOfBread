@@ -60,7 +60,7 @@ public static partial class Instruments
         foreach (var p in r.Pops) pop += p.Size;
         // (1630) 国営の目標の棟と席：旧の規則（切り上げの棟＜目標）と新の規則（目標の席−国営の席＞半棟）を同じ盤面で数える。席の道（置き済み・旗 FactorySlots と RecipeEquipment・Eligible）の目標が正の個体だけ。1 棟の席は FactoryEquipment.UnitSeats（純関数）を読む。
         int underCeil = 0, underHalf = 0; double seatGap = 0;
-        if (r.SlotsPlaced && w.Coef.FactorySlots > 0 && w.Coef.RecipeEquipment > 0)
+        if (r.SlotsPlaced)
             foreach (var p in r.Producers)
             {
                 if (!FactoryEquipment.Eligible(p) || p.StateTarget <= 0) continue;
