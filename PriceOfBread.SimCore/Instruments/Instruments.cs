@@ -1053,6 +1053,7 @@ public static partial class Instruments
     internal static void FacilityCompleted(World w, Region r, Producer p)
     {
         InheritParCompleted(w, p);   // InheritParCompleted〔履歴 Instruments.cs#177〕
+        AibCompleted(w, r, p);   // (1953) c278fb 席の道でない作り手の完成の件数（aib_s の nonSeatDone）
         var st = S(w);
         st.FacDone++;
         if (Discovery.Gate(r, p) > 0) return;
