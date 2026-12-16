@@ -1,0 +1,16 @@
+表	連続の差が初めて出た月	列	相対の差	離散の分かれが初めて出た月	列
+nation	62	importsPerClearing	1.72e-02	65	consumeBudgetBoundRowsCount
+warentry	62	willNow	2.70e-02	68	tauPos,tauPosWeak
+stock	62	navalBudgetCapitalPerMonth	5.70e-02	83	navalOrderStatesCount
+invade				86	target
+lawstep	65	netUpIndex	1.25e-02	98	行の数 2→1
+coupgate	62	challenge	2.97e-06	104	passSplit,route
+popclose	62	residualK	1.97e+00	104	nation,region,tier
+warpair	95	tensionEnd	4.69e-03	104	行の数 2→3
+wars				104	行の数 0→1
+rule	62	ruleCutPerMonth	3.84e-04	107	bureaucracyLawCode,landReformLawCode,nation,region,serfLawCode,tier
+inheritintent				107	行の数 61→62
+cwend				134	行の数 0→1
+rulepeace				137	行の数 3→0
+pxgoods	62	stockQty	4.22e-02	140	activeRegions
+formation2	62	weightCulture	5.82e-08	143	ownDep

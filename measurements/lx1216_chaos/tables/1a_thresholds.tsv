@@ -1,0 +1,76 @@
+種	腕	ずらした係数	物差し	1e-6 を初めて超えた四半期	1e-3 を	1e-2 を	1783〜1799 年の最大	1783 年の頭（q0）の差
+1	pas	PriceAdjustSpeed	人口	q0（1783 年）	q0（1783 年）	q1（1783 年）	0.263	0.0049
+1	pas	PriceAdjustSpeed	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.331	0.0317
+1	pas	PriceAdjustSpeed	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.803	0.126
+1	pas	PriceAdjustSpeed	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.429	0.217
+1	pas	PriceAdjustSpeed	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.803	0.217
+1	ffs	FoodFillSmoothing	人口	q4（1784 年）	q7（1784 年）	q22（1788 年）	0.462	0
+1	ffs	FoodFillSmoothing	GDP	q2（1783 年）	q5（1784 年）	q8（1785 年）	0.418	0
+1	ffs	FoodFillSmoothing	国庫	q1（1783 年）	q5（1784 年）	q6（1784 年）	0.88	0
+1	ffs	FoodFillSmoothing	主食の値段	q2（1783 年）	q4（1784 年）	q4（1784 年）	0.364	8.87e-11
+1	ffs	FoodFillSmoothing	全部	q1（1783 年）	q4（1784 年）	q4（1784 年）	0.88	8.87e-11
+1	ies	InflationExpectationSmoothing	人口	q0（1783 年）	q0（1783 年）	q22（1788 年）	0.326	0.00207
+1	ies	InflationExpectationSmoothing	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.338	0.017
+1	ies	InflationExpectationSmoothing	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.873	0.177
+1	ies	InflationExpectationSmoothing	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.392	0.117
+1	ies	InflationExpectationSmoothing	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.873	0.177
+1	exb	ExpansionWillBourgeois	人口	超えない	超えない	超えない	0	0
+1	exb	ExpansionWillBourgeois	GDP	超えない	超えない	超えない	0	0
+1	exb	ExpansionWillBourgeois	国庫	超えない	超えない	超えない	0	0
+1	exb	ExpansionWillBourgeois	主食の値段	超えない	超えない	超えない	0	0
+1	exb	ExpansionWillBourgeois	全部	超えない	超えない	超えない	0	0
+1	dis	DiscoveryOwnHalfPerMonth	人口	超えない	超えない	超えない	0	0
+1	dis	DiscoveryOwnHalfPerMonth	GDP	超えない	超えない	超えない	0	0
+1	dis	DiscoveryOwnHalfPerMonth	国庫	超えない	超えない	超えない	0	0
+1	dis	DiscoveryOwnHalfPerMonth	主食の値段	超えない	超えない	超えない	0	0
+1	dis	DiscoveryOwnHalfPerMonth	全部	超えない	超えない	超えない	0	0
+2	pas	PriceAdjustSpeed	人口	q0（1783 年）	q0（1783 年）	q2（1783 年）	0.275	0.00629
+2	pas	PriceAdjustSpeed	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.32	0.0147
+2	pas	PriceAdjustSpeed	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.881	0.145
+2	pas	PriceAdjustSpeed	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.545	0.13
+2	pas	PriceAdjustSpeed	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.881	0.145
+2	ffs	FoodFillSmoothing	人口	q3（1783 年）	q5（1784 年）	q24（1789 年）	0.283	0
+2	ffs	FoodFillSmoothing	GDP	q2（1783 年）	q5（1784 年）	q7（1784 年）	0.312	0
+2	ffs	FoodFillSmoothing	国庫	q2（1783 年）	q2（1783 年）	q4（1784 年）	0.52	0
+2	ffs	FoodFillSmoothing	主食の値段	q2（1783 年）	q2（1783 年）	q3（1783 年）	0.588	6.49e-11
+2	ffs	FoodFillSmoothing	全部	q2（1783 年）	q2（1783 年）	q3（1783 年）	0.588	6.49e-11
+2	ies	InflationExpectationSmoothing	人口	q0（1783 年）	q0（1783 年）	q3（1783 年）	0.395	0.00389
+2	ies	InflationExpectationSmoothing	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.407	0.03
+2	ies	InflationExpectationSmoothing	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.796	0.132
+2	ies	InflationExpectationSmoothing	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.606	0.307
+2	ies	InflationExpectationSmoothing	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.796	0.307
+2	exb	ExpansionWillBourgeois	人口	超えない	超えない	超えない	0	0
+2	exb	ExpansionWillBourgeois	GDP	超えない	超えない	超えない	0	0
+2	exb	ExpansionWillBourgeois	国庫	超えない	超えない	超えない	0	0
+2	exb	ExpansionWillBourgeois	主食の値段	超えない	超えない	超えない	0	0
+2	exb	ExpansionWillBourgeois	全部	超えない	超えない	超えない	0	0
+2	dis	DiscoveryOwnHalfPerMonth	人口	超えない	超えない	超えない	0	0
+2	dis	DiscoveryOwnHalfPerMonth	GDP	超えない	超えない	超えない	0	0
+2	dis	DiscoveryOwnHalfPerMonth	国庫	超えない	超えない	超えない	0	0
+2	dis	DiscoveryOwnHalfPerMonth	主食の値段	超えない	超えない	超えない	0	0
+2	dis	DiscoveryOwnHalfPerMonth	全部	超えない	超えない	超えない	0	0
+3	pas	PriceAdjustSpeed	人口	q0（1783 年）	q0（1783 年）	q20（1788 年）	0.226	0.00276
+3	pas	PriceAdjustSpeed	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.263	0.0219
+3	pas	PriceAdjustSpeed	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.682	0.128
+3	pas	PriceAdjustSpeed	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.485	0.175
+3	pas	PriceAdjustSpeed	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.682	0.175
+3	ffs	FoodFillSmoothing	人口	q2（1783 年）	q5（1784 年）	q27（1789 年）	0.398	3.19e-08
+3	ffs	FoodFillSmoothing	GDP	q0（1783 年）	q2（1783 年）	q7（1784 年）	0.423	5.83e-05
+3	ffs	FoodFillSmoothing	国庫	q0（1783 年）	q1（1783 年）	q3（1783 年）	0.901	0.00011
+3	ffs	FoodFillSmoothing	主食の値段	q0（1783 年）	q2（1783 年）	q2（1783 年）	0.512	9.16e-05
+3	ffs	FoodFillSmoothing	全部	q0（1783 年）	q1（1783 年）	q2（1783 年）	0.901	0.00011
+3	ies	InflationExpectationSmoothing	人口	q0（1783 年）	q0（1783 年）	q9（1785 年）	0.177	0.00186
+3	ies	InflationExpectationSmoothing	GDP	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.177	0.0461
+3	ies	InflationExpectationSmoothing	国庫	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.87	0.0945
+3	ies	InflationExpectationSmoothing	主食の値段	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.506	0.179
+3	ies	InflationExpectationSmoothing	全部	q0（1783 年）	q0（1783 年）	q0（1783 年）	0.87	0.179
+3	exb	ExpansionWillBourgeois	人口	超えない	超えない	超えない	0	0
+3	exb	ExpansionWillBourgeois	GDP	超えない	超えない	超えない	0	0
+3	exb	ExpansionWillBourgeois	国庫	超えない	超えない	超えない	0	0
+3	exb	ExpansionWillBourgeois	主食の値段	超えない	超えない	超えない	0	0
+3	exb	ExpansionWillBourgeois	全部	超えない	超えない	超えない	0	0
+3	dis	DiscoveryOwnHalfPerMonth	人口	超えない	超えない	超えない	0	0
+3	dis	DiscoveryOwnHalfPerMonth	GDP	超えない	超えない	超えない	0	0
+3	dis	DiscoveryOwnHalfPerMonth	国庫	超えない	超えない	超えない	0	0
+3	dis	DiscoveryOwnHalfPerMonth	主食の値段	超えない	超えない	超えない	0	0
+3	dis	DiscoveryOwnHalfPerMonth	全部	超えない	超えない	超えない	0	0

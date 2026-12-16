@@ -1,0 +1,17 @@
+表	連続の差が初めて出た月	列	相対の差	離散の分かれが初めて出た月	列
+nation	62	foreignBondClaims	1.15e-07	68	consumeBudgetBoundRowsCount
+stock	62	stapleStockValueStock	2.64e-10	83	navalOrderStatesCount
+lawstep	68	netUpIndex	8.66e-09	83	行の数 7→6
+warentry	62	sumTau2	1.92e-10	86	calls,crossWeakWill,evals,rCalls,r_dependent,r_ok,r_self,r_weak,r_will,sh_will,tauPos,tauPosWeak,tgtNonMinor
+invade				86	行の数 0→1
+inheritintent				95	pendingWillCount,pendingWillSum
+coupgate	62	kappa	8.45e-13	101	行の数 51→52
+rule	65	militancyRegionIndex	4.74e-10	107	landReformLawCode
+warpair	95	tensionEnd	1.17e-03	107	行の数 6→7
+wars				107	months
+rulepeace				122	行の数 1→0
+popclose	62	residualK	1.94e+00	128	nation,region,tier
+pxgoods	62	lastShortageQty	1.09e-09	131	activeRegions
+formation2	62	weightAll	3.13e-13	140	ownDep
+unifwar				188	行の数 6→0
+cwend				338	行の数 0→1

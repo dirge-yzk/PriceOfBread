@@ -1,0 +1,97 @@
+表	連続の差が初めて出た月	列	相対の差	離散の分かれが初めて出た月	列
+fsx	5	govDebtEnd	8.92e-10	44	treasuryOverLineFlag
+stock	60	capitalArtilleryStock	1.00e+00	62	navalOrderStatesCount
+aib				62	oldOutside,overCapGoods,overCostCapCandidateCount,rootDroppedBlockers,rootDroppedGoods,skippedGoods
+capskip				62	行の数 578→594
+capvan				62	belowRawN,belowTrueN,lkBudget0,lkBudget0Stk,lkBudgetPos,lkBudgetPosStk,lkBudgetPosSw,lkN,lkNSw,lkNoWill,lkNoWillStk,lkNoWillStkSw,lkNoWillSw,lkStk2,lkStk2Sw,lockN,lockSewer,lossNewN,lossOldN,mismatchN
+cearn				62	billBlockedClearings,emptyDebtAfterEstate,frozenFlag,importPayerKind,inTop1Route,outTop1Route,outTop2Route,stapleGood,top1Good,top2Good,top3Good
+coupgate				62	route
+cpop				62	emptiedMonths,emptiedPosMonths,outOtherTop1Route,posMonths,stuckClaimZeroMonths,stuckIncomeZeroMonths,stuckOtherMonths
+disc				62	行の数 125→123
+engineer				62	行の数 2→0
+f2				62	bpLeftBuyN,cheapSwitchN,ebBindN,regLeftUnmetN,swOldOver1N,swPartOldOver1N,swPartRegN,swPopN,swTakeGainN,swTakeN,swTinyRegN,z0PopN,z0RegN
+flow				62	行の数 1029→1020
+fm				62	colonialBorderTop3,needLandTop3
+fslot				62	stateUnderCeil,stateUnderHalf
+imcap				62	rows,rowsDiff,rowsI
+invfinr				62	budgetZeroCalls,capSavNonPositiveCalls
+landsale				62	buyerCountSum,lowRpNationMonths,popsScanned,rp1NationMonths,saleBuyerCount,saleBuyerNonInvestorCount,saleEventCount,unpaidHolderCount
+landshare				62	crownProppedRgoMonths
+lawstep				62	aiTargetStage,axis,fromStage,toStage
+merch				62	lockABlockedArtisan,lockABlockedMerchant,lockBOpen,merchFallGateIn
+migcap				62	domBindNew,domBindOld
+migration				62	行の数 61→47
+mintcap				62	capAboveM,capFloorM,capNoStockM
+mintreg				62	aboveM,boughtM,noStockM,notPaidM,wouldBuyM
+monlaw				62	Censorship,CensorshipTarget,LaborUnionTarget,MinimumWageTarget,ShorterHours
+nation				62	adminOverNeedRegionMonthsCount,borrowGateClosedMonths,consumeBudgetBoundRowsCount,consumeRowsCount,frontCapitalFixedCount,frontCapitalStarvedContinuousCount,frontCapitalStarvedLevelCount,frontCapitalS
+paysale2				62	calls,flipNegToPos,good,nation,negNew,negOld,prodMonths
+port				62	congestedGate
+reform				62	blockedLawCount,blockedSliderCount,censorshipLawCode,wallPassAxes,wallPassCount,wallPassLawCount
+rulepower				62	bestClass,foreignTopKey,openQualFlag
+sbu				62	eligN
+scalars				62	censorship
+score				62	rankInForce,rankShare
+sinkgood				62	行の数 2285→2186
+t1buy				62	dealsX,gateEval,instSkip,oldSkip,popA,popAPx,popASmallD,popC,popCDealX,popCPart0,popCPart0DealX,popCUb,retreatDeals,retreatDealsRaw,retreatDealsTol,retreatRowInsN,retreatRowN,rows,rowsDealt,rowsDealtX
+tb				62	a1Close,evalAll,evalDone,evalSkip,ps0,ps1,ps2,r4q,r4qImpGoods,rows,sk0,sk1,sk2,smallD,smallDSkip,u1Abs,u1Deals,u1Gt10pct,u1Gt1pct,u1Rel,u1SmallD,u1SmallDRel
+tensionwhy				62	rankB
+treasledger				62	行の数 897→899
+urxpd				62	famineGated,flowFlipRegionMonths,gPosMarketA2RegionMonths,gPosMarketRegionMonths,ppOppRegionQuarters,serfGated
+urxrt				62	行の数 34→33
+warentry				62	crossWeakWill,r_weak,r_will,rank,sh_will,tauPos,tauPosWeak
+xmig				62	行の数 34→43
+armycmd	62	civ	2.05e-01	65	condA
+cons	62	investorSavingsStock	1.00e+00	65	desiringMonthsCount
+consf	62	oscFirstDiffLagProductSum	1.77e+00	65	budgetBoundRegionMonthsCount,desiringRegionMonthsCount,flowBoundRegionMonthsCount,flowDesiringRegionMonthsCount
+crownpc	62	crownSupportIndex	1.81e+00	65	driftMaskCode,explainCode
+dcont	62	milVoiceMeanShare	1.47e-01	65	clusterCountMil,clusterCountNew,factionsCount
+region	62	stapleImportPerMonth	1.00e+00	65	extractionActiveCount
+clock				65	行の数 2→0
+admrule	62	excessSoldierK	1.00e+00	68	popSideDecidesFlag
+facfloor2	65	minRegionPopP	9.92e-03	68	cellsAboveN,cellsAboveP,cellsAboveR,facAbsorbed,facEngCount,facSeenCount,factionsCount
+lawgate	62	meanIndustrialization	1.36e-01	71	goldLawCode
+sf	62	budgetNegCumPopMonthK	1.00e+00	71	migrantNativeSuffrageLaw
+inheritintent				71	pendingWillCount,pendingWillSum
+s4cost				71	producers
+center	62	sumCheckIndex	2.00e+00	77	coupFlag
+factory	62	unmatchedBoundDesiredRefValuePerMonth	1.00e+00	77	factoryActiveCount,factoryBankruptCount
+rule	62	stateReachIndex	4.26e-01	77	intermediaryDegreeIndex,landReformLawCode
+stproc	62	exportValueNow	1.00e+00	86	procCount,settleTickMatchFlag
+invade				86	行の数 0→1
+warband				86	b0,b0_20,b20_70
+parlseat	62	seatConsEnd	5.09e-03	89	polityCode
+rnd				89	alliesCount
+labor	62	plainFloor1OverLivIndex	9.99e-01	95	plainTinyPriceRegionShare
+pxmonth	1	earnedPerMonthClass0	1.25e-09		
+pinit	2	gdpRealPerMonth	7.86e-10		
+pxgoods	2	lastShortageQty	1.00e+00		
+class	60	sizeK	3.93e-01		
+anchor	62	deltaK	4.53e-01		
+capinv	62	capitalistIncomePerYear	6.67e-02		
+clsflow	62	deathsK	1.95e+00		
+conscripttgt	62	econLimitK	4.18e-01		
+divhost	62	divNewIndex	3.02e-01		
+epi	62	deadK	3.85e-01		
+fd	62	belowOldK	1.00e+00		
+formation2	62	weightAll	1.21e-01		
+hdroom	62	weightSum	1.00e+00		
+ideology	62	ideoPopMeanTraditionalismShare	1.99e-01		
+invfin	62	capNewFlowNetInCall	1.97e+00		
+labeltier	62	colLabelledPopC	1.49e-01		
+pop	62	deathsOtherK	1.86e+00		
+popclose	62	residualK	2.00e+00		
+rponset	62	fallS	7.40e-15		
+satneeds	62	dailyMet	5.34e-01		
+secession	62	tariffInterestIndex	1.91e+00		
+soldiervac	62	eqSumLogK	1.89e+00		
+subst	62	s2BakeSigmaDiff	1.00e+00		
+idn	65	decline	1.00e+00		
+discflow	68	valueFlowQ	1.00e+00		
+arrears	71	foreignShare	7.63e-01		
+lawdir	71	prefModernIndex	1.87e+00		
+lwk	71	mShare	1.00e+00		
+prodcap	71	profitFactor	1.00e+00		
+slotcmp	71	profitFactor	1.00e+00		
+warpair	80	tensionEnd	1.42e-03		
+wars	89	deadK	2.29e-01		

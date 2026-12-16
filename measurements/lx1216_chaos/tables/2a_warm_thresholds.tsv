@@ -1,0 +1,10 @@
+種	腕	ずらした係数	最大が 1e-6 を超えた月	1e-3 を	1e-2 を	中央値が 1e-3 を超えた月	跳びでない月の 1 か月の伸び（中央値・倍）	跳び（30 倍以上）の数
+1	pas	PriceAdjustSpeed	9 か月目（wm9）	12 か月目（wm12）	12 か月目（wm12）	20 か月目（wm20）	1.2	2
+1	ffs	FoodFillSmoothing	66 か月目（qm6）	67 か月目（qm7）	67 か月目（qm7）	83 か月目（qm23）	0.522	3
+1	ies	InflationExpectationSmoothing	9 か月目（wm9）	14 か月目（wm14）	14 か月目（wm14）	20 か月目（wm20）	0.766	2
+2	pas	PriceAdjustSpeed	5 か月目（wm5）	8 か月目（wm8）	12 か月目（wm12）	18 か月目（wm18）	0.775	2
+2	ffs	FoodFillSmoothing	66 か月目（qm6）	67 か月目（qm7）	68 か月目（qm8）	77 か月目（qm17）	3.99	1
+2	ies	InflationExpectationSmoothing	12 か月目（wm12）	12 か月目（wm12）	12 か月目（wm12）	21 か月目（wm21）	0.983	1
+3	pas	PriceAdjustSpeed	11 か月目（wm11）	14 か月目（wm14）	15 か月目（wm15）	25 か月目（wm25）	3.45	1
+3	ffs	FoodFillSmoothing	62 か月目（qm2）	62 か月目（qm2）	65 か月目（qm5）	74 か月目（qm14）	0.894	1
+3	ies	InflationExpectationSmoothing	12 か月目（wm12）	13 か月目（wm13）	15 か月目（wm15）	20 か月目（wm20）	1.66	2

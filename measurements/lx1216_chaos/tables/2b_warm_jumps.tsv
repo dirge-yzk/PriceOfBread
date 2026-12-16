@@ -1,0 +1,16 @@
+種	腕	月	時	前の月の最大	この月の最大	倍	一番跳んだ国	列
+1	pas	9	wm9	5.63e-09	4.58e-05	8.13e+03	フランス	earnedPerMonthClass10
+1	pas	12	wm12	1.61e-05	0.0166	1.03e+03	サルデーニャ＝ピエモンテ	earnedPerMonthClass10
+1	ffs	66	qm6	1.23e-09	4.7e-05	3.82e+04	ロシア	earnedPerMonthClass10
+1	ffs	67	qm7	4.7e-05	0.0231	491	イギリス	stapleRelPriceMedianRatio
+1	ffs	70	qm10	0.000174	0.0113	65.1	ロシア	stapleRelPriceMedianRatio
+1	ies	9	wm9	2.91e-10	4.58e-05	1.57e+05	フランス	earnedPerMonthClass10
+1	ies	14	wm14	1.83e-05	0.052	2.84e+03	プロイセン	stapleRelPriceMedianRatio
+2	pas	5	wm5	2.19e-08	6.86e-05	3.12e+03	イギリス	earnedPerMonthClass10
+2	pas	8	wm8	8.11e-06	0.00205	253	イギリス	earnedPerMonthClass5
+2	ffs	66	qm6	7.84e-10	0.00043	5.49e+05	清	earnedPerMonthClass0
+2	ies	12	wm12	8.31e-10	0.0381	4.58e+07	サルデーニャ＝ピエモンテ	stapleRelPriceMedianRatio
+3	pas	14	wm14	6.19e-05	0.00519	83.8	イギリス	earnedPerMonthClass10
+3	ffs	62	qm2	1e-10	0.00262	2.62e+07	フランス	earnedPerMonthClass10
+3	ies	12	wm12	1.18e-09	0.00059	5.02e+05	アメリカ	savingsStockClass2
+3	ies	15	wm15	0.00441	0.148	33.5	ロシア	earnedPerMonthClass10
