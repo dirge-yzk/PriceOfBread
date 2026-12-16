@@ -1,0 +1,87 @@
+(1971) c282ns 事前登録（腕の前・実装の前の単独のコミット）— 書いたモデル: Claude Opus 5.5
+題：2 の 73＝器の外（RGO・採掘・置く前の州）の国営の建設の点数を、平均の儲けの率（席の当量 eq）から〈1 棟で増える産出×(値段−mc)−h×1 棟の値段〉÷1 棟の値段の限界の率へ替える。同じ試験ファイルの 0 の 131 を含む。題の 1 回目。
+種類：挙動（旗・係数・状態変数・環・CostLedger の行は足さない＝上書き 22 (b) ①・旧の当量の形は同じ線で消す）。門の型〈単体〉（作者「全て推奨で」で推奨を採った）。
+枝：c282ns（f1023ab43 から）・worktree D:/PoB_work/wt_c282ns・作業フォルダ D:/PoB_work/c282ns_work（この回に作った物はこの 2 つだけ）。
+基線：m1969（D:/PoB_work/keep_1969/base_ins）。器の外の国営の完成は m1964 の 981 件→m1969 の 3 件（measurements/m1969_20261217/readM/nonseat.txt）。
+
+== 1. 形（〈AI の推奨・確認待ち〉）==
+置き換える旧の規則（SelfPlay.cs BuildSignalAdd :741〜748）：器の外の個体 q を州×財の集めに〈席の当量〉eq＝Scale×u÷UnitSeats（u＝SeatsOfBundles(材料の割合×建設費÷束の参照)・UnitSeats＝FactoryBuildScale）で足し、率 s＝Σπ÷(Σeq×P)−h（平均の率）。
+  Scale 0 の器の外の個体は集めに入らず（Scale＞0 が条件）、席 0 の見積もり SeatZeroOrderBase が −1＝cap1＝0＝s＝−h（建たない錠）。
+新の規則：
+(a) 候補の個体 pr が席の道（FactoryEquipment.SeatUnits(pr, c, rg.SlotsPlaced) が真）なら、今の形のまま＝州×財の席の工場の集め（SignalAdd）→SignalExcess÷(Σ席×P)、席 0 なら SeatZeroOrderBase の見積もり。1 ビットも変えない（純な席の盤面）。
+(b) 州×財の集め（BuildSignalCells と公の口のその場の集め）は席の道の作り手だけを足す（FactoryEquipment.SignalAdd・儲け π＝LastRevenue−LastCost）。器の外の個体は集めに足さない＝旧の当量 eq の式を消す。
+    集めに席の道と器の外が混ざる州×財では、(a) の席の候補の集めから器の外の個体が抜ける＝その盤面だけ席の候補の率が変わる（混ざりの合わせ方：候補の個体の道で読む＝器の外の候補は (c) の自分の限界の率・席の候補は席の工場だけの集め。理由：棟は候補の個体（FindFactory）に載る＝増える産出はその個体の式で決まる・席の値段 P は席の工場の物差し）。
+(c) 候補の個体 pr が器の外なら、限界の率 s＝(ΔQ×(値段−mc)−h×(u×P))÷(u×P)。
+    1 棟の値段＝u×P（u＝SeatsOfBundles(c, 材料の割合×その財の建設費÷束の参照)・P＝席の値段＝今の BuildSignalRate と同じ式）。
+    ΔQ＝1 棟（ΔS＝UnitSeats＝FactoryBuildScale の Scale）で増える産出＝州の能力の式（EconomyStep.cs:921 能力＝POP の人数×fraction×Productivity×倍率・:845 fraction＝prodW÷laborTotalW・:785 prodW＝LaborWeight×Scale）の差：
+      ΔQ＝人数 N(lp)×Δf×Productivity×採算 pf（倍率は 1＝その月の倍率〔規模・土地・内戦・戦争・天候・鉱床の品位・発見の門の傾斜〕の控えが無い＝(1966) の席 0 の見積もりと同じ近似・〈確証なし〉）。
+      Δf＝(a＋d)÷(W＋d)−(W＞0 なら a÷W・でなければ 0)。a＝LaborWeight×Scale・d＝LaborWeight×ΔS・W＝同じ POP（LaborPopIndex）の器の外の作り手（労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない）の Σ LaborWeight×Scale（EconomyStep.cs:783〜787 の母集合の写し）。
+      W＋d が正でなければ Δf＝0（ΔQ＝0＝s＝−h）。LaborPopIndex が州の POP の外なら Δf＝0。
+      Scale 0 の個体でも Δf＝d÷(W＋d) で定まる（LastOutput÷Scale と違い Scale 0 で使える量＝LaborWeight と POP の人数と Productivity）。
+      pf＝EconomyStep.ProfitFactor(pr, 値段, mc)・mc＝MineralSelfCost＋InputCostPerUnit（今の BuildSignalRate の席 0 の読みと同じ）。
+    近似として名指す物：W は前の月の LaborWeight（状態・Toward で動く）で数える・眠り（sleep＝1）の作り手もエンジンは外すがこの式は数える（眠りの判定は Run の中の値＝SelfPlay から見えない）・ΔS を足した個体の重みで他の個体の取り分が減る分（同じ POP の別の財の産出の減り）は数えない（建てる個体の私的な限界）。
+(d) W の集め：TryBuildFacility は州ごとに 1 回、BuildSignalCells と同じ周で POP ごとの W を作る（配列は 1 回だけ確保・州ごとに 0 へ戻す）。公の口（World.cs:2181 の全国目標の展開ほか）は候補が器の外の時だけその場で州の作り手を 1 周。
+(e) Score＝s×(1＋FacilityBuildIdleWeight×idle)・正なら埋まりを掛ける（2 の 74＝:795 は触らない）。上流の口 us＝BuildSignalRate(上流の個体…)×(1＋(1−minFill)) も同じ関数＝上流が器の外なら上流の限界の率。
+(f) 0.05 の門（FacilityBuildMinMargin）と SmoothedMargin の門・世界の値段の口は触らない（名指すだけ）。A102：新しい崖を足さない＝この線の新しい比べは無い（W＋d＞0・W＞0・POP の範囲は分母 0 の端の扱いで、値の崖ではない）。
+(g) 12-09 の決まり：実効値を直に寄せない（点数は着工の選びだけ・建設は今の道）・廃止した値（工業化度・技術水準・条約港・威信）を読まない（読む値＝値段・mc・LaborWeight・Scale・POP の人数・Productivity・国債の利回り・束の費用）。
+
+== 2. 予言（keep_1969 の生から・紙の台本 scripts/instruments/c282ns/paper.py）==
+紙の台本：python -I -X utf8 scripts/instruments/c282ns/paper.py <基線の生> <腕の生> [種の起点=1] [種の数=10]（合流が M にそのまま掛ける・S11 は回さない）。
+今の盤面の出力（基線 m1964 D:/PoB_work/keep_1964/base_ins・腕 m1969 D:/PoB_work/keep_1969/base_ins）：
+  sum nonSeatDoneRgo base=981 arm=3 ／ nonSeatDonePre base=0 arm=0 ／ startedCount base=2929 arm=2886 ／ stateNewN base=3207 arm=3559
+  buildingShare base 0.828 arm 0.975
+  topStarted base 医薬品:327;綿布:238;綿花:232;硝石:194;キニーネ:192;紙:111;硫酸:109;銀:109;米:105;金:101;楽器:93;チョコレート:88
+  topStarted arm  パン:576;小麦粉:414;医薬品:125;時計:122;製材:102;紙:89;建造物:79;鋼:73;綿布:69;火砲:61;灯油:58;鉄:50
+  同じ生どうし（m1969 対 m1969）は全て arm/base=1.000（台本の恒等の確かめ・D:/PoB_work/c282ns_work/paper_null.txt）。
+予言（記録・門にしない＝作者 11-16 ①）：
+  P1 器の外の国営の完成（nonSeatDoneRgo＋nonSeatDonePre）は 3 から上がる向き（m1964 の 981 と並べる）。桁は予言しない（基線の生に個体ごとの LaborWeight・POP の人数の列が無く、限界の率を数え直せない＝(iv) の上界は数えられない）。
+  P2 国営の着工の財の上位に RGO・採掘の財（綿花・硝石・銀・米・金ほか＝m1964 の上位）が戻る向き。
+  P3 stateNewN（席の工場の新しい国営）は 3559 から下がるか同じ向き（器の外へ回る分・混ざりの州×財の分）。工事中の割合 0.975 は下がる向き（器の外の工事は 1 棟が軽い＝u×P の材料の束が同じでも完成が早いとは限らない＝向きは弱い予言）。
+  点の予言は門にしない（教訓 ③）。
+計算量（.cost の項）：BuildSignalRate の器の外の枝は O(1)（W は州ごとに 1 回の集め＝既にある BuildSignalCells の周に足す）。推定の増え 0.3 秒以下・上限 1 秒（作者の止める線 248.5 秒・m1969 の M 237.1 秒・保守側の余り 約 11.2 秒）。.cost の新しい項は足さない。
+
+== 3. 試験（単体の機構の試験・盤面は試験の中で置き、四半期の DecideQuarter〔TryBuildFacility〕を通す）==
+新しい試験ファイル PriceOfBread.Tests/StateBuildMarginalTests.cs（4 本）：
+  N1 大きい Scale の RGO B（Scale 1000・π＝0＝旧の平均の率は −h）と同じ POP の器の外の相手 C（重み 1000）。値段を限界の率が 2h になる所に置く＝B に +1 棟。期待の率は試験が盤面の数（人数・Productivity・重み・u・P・h）から自分の式で数える（Assert.Equal 1e-9 の相対）。
+  N2 Scale 0 の器の外の個体 B（同じ POP の相手 C の重み 1000）。値段が mc を十分に超える（限界の率 2h）＝B に +1 棟（旧の規則では s＝−h で建たない）。
+  N3 席の道の盤面（置き済みの州の席の工場・器の外の同じ財の作り手なし）で Signal が旧の式 (π−h×S×P)÷(S×P) とビット一致（試験が自分で数える）。
+  N4 ハードル：器の外の個体で ΔQ×(値段−mc)÷(u×P)＝0.5h（限界の率 −0.5h）＝建たない。
+0 の 131（SteelMarketAiTests.cs:61〜91）：名と注を〈世界の値段が門を開け、儲けの率が正なら建つ〉へ直す。同じ盤面で儲けの率を負（−h 未満）に置くと建たない、の Assert を足す（同じ [Fact] の中の 2 つ目の盤面）。盤面の個体が器の外なら、儲けの率は (c) の式の値段で置く（試験の中で名乗る）。
+書き換える既存の試験：StateBuildSignalTests.cs の S4（旧の当量の規則そのものの番人＝㉜ の改めで新の規則の試験へ：器の外の個体の率＝(c) の限界の率・Assert は新の式で書く・旧の S4 の性質〈器の外の個体の分母は 1 棟の値段〉は残す）と、試験の写しの口 SeatEq（旧の当量の式＝消す・ProfitAsPrice と ProfitRateGood は Scale×P で置く）。
+  件数：書き換え 1 本（S4）＋ 0 の 131 の 1 本（Assert を足す・名を直す）。足す試験 4 本（N1〜N4）＝試験の数 4141→4145（FullLength 6 は変えない）。
+点数を前提にした読み手と試験（(1956) の教訓 ②・f1023ab43 で grep）：
+  SimCore：World.cs:2181（StepFactoryTargets の Score）・SelfPlay.cs:857・:876（TryBuildFacility）・FacilityBuildValue.Signal の読み手は試験だけ。App の GameViewModel.Production.cs:626 は注の言及だけ（0 行）。
+  試験：StateBuildSignalTests（S1〜S5＋写しの口）・AiBuildOutlayGateTests:33・BuildFillOutsideTests:55〜57・:195〜197・BuildSeesVacancyTests:55〜66・:145〜147・:195〜197・InstrumentsViTests:85・:156・OpeningFiscalAlignTests:154・StateBuildOrderTests:102〜113・:190・StateFractionalBuildTests:142〜143・StatePendingBuildTests:46〜78・SteelMarketAiTests:80・:105・:129・:157・:226・HouseholdProductionTests:144〜146・RootSupplyTests（NaN の判定だけ＝変わらない）・StateFactoryTests:421・:650。
+  このうち盤面の候補が器の外の個体（RGO・置く前の州）なら、写しの口の π はもう効かない＝赤になりうる。赤は線の中で直す（持ち主の外の BuildSeesVacancyTests.cs・GenderTests.cs・StateFractionalBuildTests.cs が赤なら直さず報告の先頭に名乗る）。
+
+== 4. 突然変異の表（㉚・使い捨ての木・出力 measurements/m1971_20261217/mutation.txt）==
+| 名 | 中身 | 赤の門 | 緑のはず |
+| m1 | 器の外の候補を旧の当量の平均の率へ戻す（BuildSignalAdd の eq 枝と cap1＝0 の錠） | N1・N2・S4′ | N3・N4・0 の 131 |
+| m2 | Scale 0 で Δf を 0 に置く（cap を 0） | N2 | N1・N3・N4 |
+| m3 | h×(u×P) を外す | N4・S2 は席の道なので緑 | N1・N2・N3 |
+| m4 | 儲けの率を読まない（席の道の s を Σπ によらず正の定数に） | 0 の 131 の負の盤面・N3 | N1・N2・N4 |
+| m5 | 席の候補も (c) の限界の率で読む | N3（S1〜S3 も） | N1・N2・N4 |
+旗 0 の盤面＝旧の規則（m1 と同じ形）で N1・N2・S4′ が赤（門は何もしない実装で落ちる＝★(790)）。
+
+== 5. 止める線（この回の形をそのまま写す）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍（建国の直後の型はヌル腕と並べる）・1e10 倍・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・計算量 248.5 秒超・機構の試験の赤（ソースを走査する番人を含む）。
+空洞化 1/10 未満〈線が原因〉と、1 四半期で 100 倍の動きは記録の先頭。gdp_zero10 は止める線に書かない。器の外の完成の数・着工の財・stateNewN・工事中の割合は記録。
+
+== 6. ソースを走査する番人の点検（㉘）と件数の予言（㉑）・旧の規則の番人の grep（㉜）==
+  OnDoubleReadScanTests:40 SelfPlay.cs::TryBuildFacility#0＝8（Instruments.On の読みを足さない＝変わらない）。
+  CalendarTests:66 SelfPlay.cs＝2（裸の時間の換算を足さない・h は Calendar.PerYearToPerMonth のまま＝変わらない）。
+  RetiredNameRosterTests:105 Industrialization の SelfPlay.cs＝3・:129 Satisfaction＝2（読まない・足さない＝変わらない）。
+  new MoneyStock( の SelfPlay.cs の件数 0（変わらない）。route_anchors.tsv（scripts/instruments/flow262）に SelfPlay の鍵の行は無い。WriterRatchetTests に SelfPlay.cs の行は無い（宣言の表は変わらない）。
+  ㉜：旧の当量の規則を固定する番人＝StateBuildSignalTests の S4 と写しの口 SeatEq だけ（grep の結果）。
+変わる件数の予言：走査の番人の件数は全て 0 件の変わり。
+
+== 7. 合流の腕 Z に渡す宣言 ==
+挙動の線（旗なし）＝腕 Z の木には入れない。ident.sh の旗の字：--tests-delta +4（足す表・列・.cost の項は無し）。
+
+== 8. 前半の項 ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(ii) 題の 1 回目＝前の形は無い。
+(iii) 式の端と単位：単位は月の率（儲け÷建設費・h は国債の利回りの月の率）。P≦0→NaN（今のまま・選ばれない）。u×P＞0（全ての財で費用＞0）。W＋d≦0→Δf＝0→s＝−h。W＝0 かつ d＞0→Δf＝1（POP を丸ごと取る＝エンジンの等分の旧の分け 1÷数 との差は名指す）。値段≦mc→pf＝0→ΔQ＝0→s＝−h。LaborWeight は負にならない（rentR と売れる量の積の Toward）。NaN の値段は pf＝0 側へ（ProfitFactor の否定形）。
+(iv) 基線の生（KEEPINS）に器の外の個体の限界の率の材料（LaborWeight・POP の人数）の列が無い＝上界は数えられない（記録）。門は単体の機構の試験だけ＝効きが無い実装（旗 0＝旧の規則）で N1・N2・S4′ が赤（§4）。
+㉗ 紙の台本は門の破れを予言しない（世界の数は記録）。
+後半への申し送り：フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。

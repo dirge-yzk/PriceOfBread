@@ -1,0 +1,19 @@
+seed	base_nonSeat	arm_nonSeat	base_started	arm_started
+1	0	0	214	214
+2	0	0	281	281
+3	0	0	273	273
+4	0	0	233	233
+5	0	0	345	345
+6	1	1	361	361
+7	0	0	312	312
+8	0	0	224	224
+9	0	0	349	349
+10	2	2	294	294
+sum	nonSeatDoneRgo	base=3	arm=3	arm/base=1.000
+sum	nonSeatDonePre	base=0	arm=0	arm/base=NA
+sum	startedCount	base=2886	arm=2886	arm/base=1.000
+sum	stateNewN	base=3559	arm=3559	arm/base=1.000
+buildingShare	base	0.975
+topStarted	base	パン:576;小麦粉:414;医薬品:125;時計:122;製材:102;紙:89;建造物:79;鋼:73;綿布:69;火砲:61;灯油:58;鉄:50
+buildingShare	arm	0.975
+topStarted	arm	パン:576;小麦粉:414;医薬品:125;時計:122;製材:102;紙:89;建造物:79;鋼:73;綿布:69;火砲:61;灯油:58;鉄:50
