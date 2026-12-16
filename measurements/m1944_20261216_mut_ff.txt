@@ -1,0 +1,11 @@
+(1944) c275ff 突然変異の表（使い捨ての木 D:/PoB_work/c275ff_work/mut_t・台本 scripts/instruments/c275ff/mut_ff3.py・名指しのクラス FoodMixTests と PriceFactorFloorRemovalTests）
+1 回目（木 4d3dff989・MU1〜MU4）：
+MU1	2 回目の縛りの直しを外す（必要が Eps 以下の層の買いを R から引かない）	赤 1（('1', '17')）	FoodMixTests.T18
+MU2	配りの割合 F2W を 1 にする	赤 2（('2', '16')）	FoodMixTests.T18・FoodMixTests.T6
+MU3	買い占めの分を許しから外す	赤 0（('0', '18')）	
+MU4	食の財に値段の冪を掛ける	赤 0（('0', '18')）
+2 回目（木 f603489c0・T19 を足した後・MU3 と MU4 だけ・MU4 は値段の冪の弾力 elasEff も食の財に戻す形へ直した〔1 回目の MU4 は弾力 0 のまま因子を掛けた＝因子が 1 で当て損ない〕）：
+MU3	買い占めの分を許しから外す	赤 1（('1', '18')）	FoodMixTests.T19
+3 回目（MU4・台本の赤の名の読みを日本語の名へ広げた後）：
+MU4	食の財に値段の冪を掛ける	赤 1（('1', '18')）	PriceFactorFloorRemovalTests.食の財の欲しい量の和は値段によらず市場の必要のまま
+まとめ：MU1→T18・MU2→T18 と T6・MU3→T19・MU4→PriceFactorFloorRemovalTests.食の財の欲しい量の和は値段によらず市場の必要のまま（全て赤）。

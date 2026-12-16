@@ -37,7 +37,7 @@ for name, what, edits, filt in MUTS:
     if rc != 0:
         lines.append(f'{name}\t{what}\tビルドの失敗'); continue
     rc, o = sh(['dotnet', 'test', 'PriceOfBread.Tests', '-c', 'Release', '--artifacts-path', art, '--no-build', '--filter', 'FullyQualifiedName~' + filt])
-    red = sorted(set(re.findall(r'失敗 PriceOfBread\.Tests\.([A-Za-z0-9_]+\.[A-Za-z0-9]+)', o)))
+    red = sorted(set(re.findall(r'失敗 PriceOfBread\.Tests\.([A-Za-z0-9_]+\.[^\s\[(]+)', o)))
     tot = re.findall(r'失敗:\s+(\d+)、合格:\s+(\d+)', o)
     lines.append(f'{name}\t{what}\t赤 {len(red)}（{tot[-1] if tot else "?"}）\t' + '・'.join(red))
     with open(out, 'wb') as fo:
