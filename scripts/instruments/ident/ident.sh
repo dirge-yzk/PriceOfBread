@@ -8,6 +8,7 @@
 #
 # 何を回すか（腕は同時に走る＝batch.sh の上限 POB_MAX_ARMS を守る）：
 #   a ＝ 素の 5 種            batch.sh prep→run ia 5            ─ 成績表 b5 を基準の素の 5 種と全行（名乗り行を除く）で突き合わせる
+#   b ＝ 計器つきの種          INS=1 batch.sh run ib <N> <起点>   ─ cfg の ARMB=5:6（(1937)＝種 6〜10 の 5 種・全期間）。計器の表は基準 INSRAW の同じ種のファイルと突き合わせる・成績表は〈基準と素の成績表に無い見出しの行〉と種ごとの忠実度・.cost は件数の行の名前の集合と種ごとの忠実度・注視の表は比べない。ARMB の行が無い cfg は今までの 10 種（成績表 b10・全行・注視の表を比べる）
 #   b ＝ 計器つきの 10 種      INS=1 batch.sh run ib 10          ─ 成績表 b10・計器の表（約 380 本×10 種）・注視の表を基準と突き合わせる（計器の国は batch.sh の 9 国の既定）
 #   t ＝ テストの数            Tests をビルドして --list-tests   ─ Category!=FullLength と FullLength の数を基準と突き合わせる＋(1426) 分けた形（(spd1201) から filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H＋R）の --list-tests の和・重複 0 を確かめる（(1206) 件数だけ＝赤の試験が有っても〈判定: 恒等〉は付く・赤の有無は ㉘ とフルスイートで見る）
 #   s ＝ savetest と leakhunt  （--saveleak を付けたときだけ）  ─ saveleak.sh：savetest OK と leakhunt の保存則違反なし
@@ -49,7 +50,7 @@ case "$CMD" in
     export POB_WORK="$W" POB_REPO="$TREE" MEASURE_CACHE=0
     case "$ARM" in
       a) bash "$IS/batch.sh" prep ia "dir:$TREE" plain && bash "$IS/batch.sh" run ia 5 ;;
-      b) bash "$IS/batch.sh" prep ib "dir:$TREE" plain && { unset POB_INSTRUMENTS_TABLES; [ -s "$M/small.txt" ] && export POB_INSTRUMENTS_TABLES="$(cat "$M/small.txt")"; INS=1 bash "$IS/batch.sh" run ib 10; } ;;
+      b) bash "$IS/batch.sh" prep ib "dir:$TREE" plain && { unset POB_INSTRUMENTS_TABLES; [ -s "$M/small.txt" ] && export POB_INSTRUMENTS_TABLES="$(cat "$M/small.txt")"; INS=1 bash "$IS/batch.sh" run ib "${IDENT_BN:-10}" "${IDENT_BS:-1}"; } ;;
       t) bash "$IS/batch.sh" prep it "dir:$TREE" plain && {
            T="$W/src_it"
            : > "$W/tests_build.txt"; rm -f "$W/tests_list_nonfull.txt" "$W/tests_list_full.txt" "$W"/tests_list_split_*.txt
@@ -84,11 +85,16 @@ case "$CMD" in
     TREE="$(cd "$TREE" && pwd)"; W="${W:-/d/PoB_work/ident_$LABEL}"; mkdir -p "$W/marks"
     rm -f "$W/marks/"*.done "$W/tests_count.txt"
     # 前の回の出力を消す（同じラベルで回し直して腕が走らなかったとき、古い出力で〈恒等〉にならないように）。写しの木 src_*・ビルド art_* は prep が作り直す
-    rm -rf "$W"/b5_ia_5.txt* "$W"/b10_ib_10.txt* "$W/mon_ib_10.txt" "$W/out_ia_5" "$W/out_ib_10" "$W"/tests_list_*.txt "$W/tests_build.txt" \
+    rm -rf "$W"/b5_ia_5.txt* "$W"/b[0-9]*_ib_*.txt* "$W"/mon_ib_*.txt "$W/out_ia_5" "$W"/out_ib_* "$W"/tests_list_*.txt "$W/tests_build.txt" \
            "$W/savetest.txt" "$W/leakhunt.txt" "$W/saveleak.log" "$W/ng" "$W/marks/tree_hash.txt" "$W/prune_manifest.tsv" "$W/prune_deleted.txt" "$W/check_out.txt"
     # 測る木の SOURCE-HASH（measure.sh の src_manifest と同じ数え方＝写した後と同じ値）。check が腕 a・b のマニフェストと突き合わせる
     #   ★2026-11-28：腕を回すのは測る木の measure.sh＝tree_hash も必ず**その木の式**で数える（ROOT の式は使わない）
     tree_hash "$TREE" > "$W/marks/tree_hash.txt"
+    # (1937) 腕 b の形：cfg の ARMB=<種の数>:<種の起点>（5:6＝計器つきの種 6〜10）。行が無ければ今までの 10 種（種 1〜10）。出力名は batch.sh の TAG（起点 1 は ib_<N>・それ以外は ib_<N>_s<起点>）。check は marks/armb.txt を読む
+    ARMB=$(grep '^ARMB=' "${CFG:-$ROOT/scripts/instruments/ident/ident.cfg}" | head -1 | cut -d= -f2- | tr -d '\r'); BN=10; BS=1
+    [ -n "$ARMB" ] && { BN="${ARMB%%:*}"; BS="${ARMB##*:}"; }
+    if [ "$BS" = 1 ]; then BTAG="ib_$BN"; else BTAG="ib_${BN}_s$BS"; fi
+    echo "$BN $BS $BTAG" > "$W/marks/armb.txt"; export IDENT_BN="$BN" IDENT_BS="$BS"
     # (1061) 判定の段：stage.py が基準のコミットとの差から決める（段 1 → 2 へ上げる --stage2 だけがある＝段 2 から 1 へ手で下げる口は無い）。段 1 の腕 b は SMALL の表だけを出す。
     CF0="${CFG:-$ROOT/scripts/instruments/ident/ident.cfg}"; SBASE=$(grep '^STAGE_BASE=' "$CF0" | head -1 | cut -d= -f2- | tr -d '\r')
     if [ -n "$SBASE" ]; then python -X utf8 -I "$SP/stage.py" "$TREE" "$SBASE" > "$W/marks/stage.txt" 2>&1; else printf '段=2\nSTAGE_BASE が cfg に無い\n' > "$W/marks/stage.txt"; fi
@@ -117,7 +123,7 @@ case "$CMD" in
       SAVED=""; i=0; while [ $i -lt ${#EXTRA[@]} ]; do [ "${EXTRA[$i]}" = "--save" ] && SAVED="${EXTRA[$((i+1))]}_"; i=$((i+1)); done
       PRESPEC=$(grep '^PRESPEC=' "$CF" | head -1 | cut -d= -f2- | tr -d '\r'); [ -n "$PRESPEC" ] && PRESPEC="$ROOT/$PRESPEC"   # (1061) cfg の物（m1053 の決め打ちをやめた）
       # (1054) manifest は measurements/ident_<日付>_<ラベル>_manifest.tsv へ写す（--save が無ければ日付なし）。--allow は自分の作業フォルダの名だけ。
-      python -X utf8 -I "$IS/tools/prune.py" prune "$W/out_ib_10/ins" "$BASEINS" --verdict-file "$W/check_out.txt" --manifest "$W/prune_manifest.tsv" --copy-to "$ROOT/measurements/ident_${SAVED}${LABEL}_manifest.tsv" ${PRESPEC:+--pre-spec "$PRESPEC"} --allow "$(basename "$W")" --deleted "$W/prune_deleted.txt" --keep-prefix "$KP" --heavy-keep "${HEAVY_KEEP:-}" $([ "${PRUNE_HEAVY:-0}" = 1 ] && echo --heavy) | tee -a "$W/check_out.txt"
+      python -X utf8 -I "$IS/tools/prune.py" prune "$W/out_$BTAG/ins" "$BASEINS" --verdict-file "$W/check_out.txt" --manifest "$W/prune_manifest.tsv" --copy-to "$ROOT/measurements/ident_${SAVED}${LABEL}_manifest.tsv" ${PRESPEC:+--pre-spec "$PRESPEC"} --allow "$(basename "$W")" --deleted "$W/prune_deleted.txt" --keep-prefix "$KP" --heavy-keep "${HEAVY_KEEP:-}" $([ "${PRUNE_HEAVY:-0}" = 1 ] && echo --heavy) | tee -a "$W/check_out.txt"
       RCP=${PIPESTATUS[0]}
       # (1061) 刈り込みの結果を check_out の末尾 1 行で名乗る（拒み・刈らないも含む）
       echo "刈り込みの結果：rc=$RCP・$(grep -E '^(刈り込み|刈らない|拒む)' "$W/check_out.txt" | tail -1)" | tee -a "$W/check_out.txt"
