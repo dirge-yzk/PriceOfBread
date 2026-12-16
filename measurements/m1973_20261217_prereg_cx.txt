@@ -1,0 +1,10 @@
+m1973 事前登録 cx（線 c282cx・0 の 124・恒等の計器・実装の前に単独でコミット）
+[1] 恒等の線・予言 0。注の直しと計器の呼びの形だけ。Territory.cs:263 の `if (Instruments.On) Instruments.ClsXfer(...)` を `Instruments.ClsXferIfOn(from, to, r);`（On の読みは計器の中）へ。行の数は保つ。新しい状態・旗・係数・浮動小数の順序の変更は 0 箇所（紙の台本で食い違い 0）。
+[2] 足す物：Instruments/InstrumentsClsflow.cs の ClsXfer の隣に ClsXferIfOn（先例＝InstrumentsCrown.cs:26 CrownSourceIfOn の形）。消す物：Territory.cs:263 の呼び手側の On の読み 1 つ。残す物：ClsXfer 本体（読み手は ClsXferIfOn のみ）・Territory.cs の :216・:283・:287・:289・:297 の On の読み・名簿の値（移住先の評価の床 0.1 の :6・:133・:139 ほか＝関数の外の別の物なので触れない）。
+ 読み手の grep（f1023ab43）：ClsXfer は SimCore の Territory.cs:263 と定義のみ。Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF・SaveGame に 0。
+ 他の線との重なり：Territory.cs を触る線は無し。InstrumentsClsflow.cs・OnDoubleReadScanTests.cs も他の線の持ち主ではない。
+[3] 足す試験 0。OnDoubleReadScanTests.cs:48 の Territory.cs::TransferRegion#0 の許可を 5→4（件数の予言＝-1）。注を今の数え方（On を中で読む口へ移した分）に直す。突然変異：:263 を元の形に戻すと OnDoubleReadScanTests が赤（使い捨ての木で確かめて measurements/ に出力を残す）。㉘の束（走査）を回す。
+ 点検：工業化度の読み手の許可表・MoneyStock の件数・route_anchors・WriterRatchetTests は触れない。
+ 新しい崖は足さない（A102）。
+[4] 合流の腕 Z：--tests-delta 0（試験の数は変わらない）。素 5 種・計器つき 10 種が m1969 と名乗り行を除いて全行一致、clsflow_s の xferOutK・xferInK を含む全表で一致の見込み。宣言は無し（--grown-ok・--added-tables・--cost-allow は不要）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。線では自前の恒等は回さない。
