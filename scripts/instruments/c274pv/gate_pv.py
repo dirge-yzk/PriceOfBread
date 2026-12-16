@@ -13,12 +13,17 @@
 #      その種の腕の中のピークの後に 1/10 未満に落ち、かつ基線の同じ種・同じ国ではピークの 1/4 以上を保った件。1 件でも止める。
 #      割合で読む＝戦の併合や割譲で国の人数が縮む件（カオス性＝記録）を数えない。
 #   S5 普の谷の形：腕の中の 1913÷1870 年の人口の種の中央値が、基線の 10 種の同じ比の最小を下回る。
-# 記録（門にしない）：仏・普・英の人口（腕÷基線・腕の中の 1870 年比）・医者と官僚と商人の人数（1850 年比）・中流の出の率（midFallOutK÷人数）。
+#   S6 （腕の前の反証の高で足した）小商いの入りの行き過ぎ：どれかの種・国（工場労働者の人数 20 千人以上）の四半期で、工場労働者の pettyOutK÷sizeK が
+#      min(0.05, 基線の全ての種・国の最大の 10 倍) を越える。
+#   W1 （腕の前の反証の中で直した・狙いどおり働いたか＝外れたら採らない）：仏・普・英×医者・官僚×1890・1900・1910 年の 18 の枠で、
+#      x＝(層の稼ぎ÷人数)÷(工場労働者の稼ぎ÷人数×1.5)（class_s の年の終わり）の種の中央値の |ln x| の平均が、腕で基線の 0.8 倍以上なら止める（x が 1 へ寄らない）。
+# 記録（門にしない）：州の都市労働者が小商いで 1 四半期に半分以上移った件（merch_s）・点が 0 の州（都市労働者が空か稼ぎ 0）の数とそこの商人と職人の人数・仏・普・英の人口（腕÷基線・腕の中の 1870 年比）・医者と官僚と商人の人数（1850 年比）・中流の出の率（midFallOutK÷人数）。
 import csv, sys, os, statistics as st, collections as C
 
 NAT = ['フランス', 'プロイセン', 'イギリス']
 PRO = {'医者': '医療', '官僚': '行政'}
 DONOR = ('農民', '工場労働者')
+WORKER = '工場労働者'
 
 def fl(x):
     try: return float(x)
@@ -42,9 +47,14 @@ def load(d, s):
         o['cls'] = {k: v[1:] for k, v in last.items()}
     t = rd(f'{d}/clsflow_s{s}.tsv')
     if t:
-        ix, rows = t; fam = C.defaultdict(lambda: [0.0, 0.0]); ex = C.defaultdict(lambda: [0.0, 0.0])
+        ix, rows = t; fam = C.defaultdict(lambda: [0.0, 0.0]); ex = C.defaultdict(lambda: [0.0, 0.0]); pmax = (0.0, '')
         for r in rows:
             y = int(r[ix['year']]); n = r[ix['nation']]; c = r[ix['className']]
+            if c == WORKER:
+                szw = fl(r[ix['sizeK']])
+                if szw >= 20:
+                    v = fl(r[ix['pettyOutK']]) / szw
+                    if v == v and v > pmax[0]: pmax = (v, f'{n} {y}')
             if n not in NAT: continue
             sz = fl(r[ix['sizeK']])
             if 1900 <= y < 1910 and c in PRO:
@@ -53,6 +63,7 @@ def load(d, s):
                 b = ex[(n, c, y // 10 * 10)]; b[0] += fl(r[ix['midFallOutK']]) if 'midFallOutK' in ix else float('nan'); b[1] += sz
         o['fam'] = {k: (v[0] / v[1] if v[1] > 0 else float('nan')) for k, v in fam.items()}
         o['exit'] = {k: (v[0] / v[1] if v[1] > 0 else float('nan')) for k, v in ex.items()}
+        o['pmax'] = pmax
     t = rd(f'{d}/pband_s{s}.tsv')
     if t:
         ix, rows = t; o['fill'] = {}
@@ -60,6 +71,16 @@ def load(d, s):
             if r[ix['nation']] not in NAT or r[ix['good']] not in PRO.values(): continue
             dq, sh = fl(r[ix['demandQtyYear']]), fl(r[ix['shortageQtyYear']])
             if dq > 0: o['fill'][(r[ix['nation']], r[ix['good']], int(r[ix['year']]))] = max(1e-3, 1 - sh / dq)
+    t = rd(f'{d}/merch_s{s}.tsv')
+    if t:
+        ix, rows = t; half = 0; zero = C.defaultdict(lambda: [0, 0.0])
+        for r in rows:
+            wk = fl(r[ix['workerK']])
+            pin = fl(r[ix['merchPettyIn']]) + fl(r[ix['artisanPettyIn']])
+            if wk >= 1 and pin == pin and pin >= 0.5 * wk: half += 1
+            if r[ix['quarter']].isdigit() and int(r[ix['quarter']]) % 4 == 3 and (not (wk > 1e-6) or not (fl(r[ix['workerIncomePerCap']]) > 0)):
+                z = zero[r[ix['nation']]]; z[0] += 1; z[1] += fl(r[ix['merchantK']]) + fl(r[ix['artisanK']])
+        o['half'] = half; o['zero'] = dict(zero)
     t = rd(f'{d}/nation_s{s}.tsv')
     if t:
         ix, rows = t; last = {}
@@ -160,6 +181,41 @@ def main():
                 for L, nm in ((B, '基線'), (A, '腕')):
                     v = [med([x['exit'].get((nn, c, dd), float('nan')) for x in L]) for dd in (1850, 1870, 1890, 1900)]
                     out.append(f'記録\t中流の出の率（四半期）\t{nn}\t{c}\t{nm}\t' + '\t'.join(f'{dd}年代={u:.4f}' for dd, u in zip((1850, 1870, 1890, 1900), v)))
+    # S6 と記録（小商い）
+    if has(B, 'pmax') and has(A, 'pmax'):
+        bm = max(x['pmax'][0] for x in B); line = min(0.05, 10 * bm)
+        am = max(A, key=lambda x: x['pmax'][0])['pmax']
+        hit = am[0] > line
+        out.append(f'S6\t工場労働者の小商いの出の率（四半期・国）\t基線の最大={bm:.5f}\t腕の最大={am[0]:.5f}（{am[1]}）\t線={line:.5f}\t{"止める" if hit else "通る"}')
+        if hit: stops.append('S6')
+    else: out.append('S6\t表なし')
+    if has(B, 'half') and has(A, 'half'):
+        out.append(f'記録\t州の都市労働者が小商いで1四半期に半分以上移った件（種の和）\t基線={sum(x["half"] for x in B)}\t腕={sum(x["half"] for x in A)}')
+        for L, nm in ((B, '基線'), (A, '腕')):
+            z = C.defaultdict(lambda: [0, 0.0])
+            for x in L:
+                for k, v in x['zero'].items(): z[k][0] += v[0]; z[k][1] += v[1]
+            top = sorted(z.items(), key=lambda kv: -kv[1][0])[:6]
+            out.append(f'記録\t点が0の州×年（種の和）\t{nm}\t件={sum(v[0] for v in z.values())}\t' + '・'.join(f'{k} {v[0]}件 商人と職人{v[1]:.1f}千人' for k, v in top))
+    # W1（狙いどおり働いたか）
+    if has(B, 'cls') and has(A, 'cls'):
+        import math
+        def dev(L):
+            ds = []
+            for nn in NAT:
+                for c in PRO:
+                    for y in (1890, 1900, 1910):
+                        def xv(x):
+                            a = x['cls'].get((nn, c, y)); w = x['cls'].get((nn, WORKER, y))
+                            if not a or not w or not (a[0] > 0) or not (w[0] > 0) or not (w[1] > 0) or not (a[1] >= 0): return float('nan')
+                            return (a[1] / a[0]) / (w[1] / w[0] * 1.5)
+                        m = med([xv(x) for x in L])
+                        if m == m and m > 0: ds.append(abs(math.log(m)))
+            return (sum(ds) / len(ds) if ds else float('nan')), len(ds)
+        db, nb = dev(B); da, na = dev(A)
+        hit = not (da == da and db == db and da < 0.8 * db)
+        out.append(f'W1\t医者と官僚のxの|ln x|の平均（1890・1900・1910・仏普英）\t基線={db:.4f}（{nb}枠）\t腕={da:.4f}（{na}枠）\t線=基線の0.8倍={0.8*db:.4f}未満で通る\t{"止める（狙いの外れ）" if hit else "通る"}')
+        if hit: stops.append('W1')
     out.append('判定\t' + ('止める：' + '・'.join(stops) if stops else '止める線に当たらない'))
     sys.stdout.buffer.write(('\n'.join(out) + '\n').encode('utf-8'))   # LF のまま
 
