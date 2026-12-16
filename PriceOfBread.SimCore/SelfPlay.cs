@@ -740,10 +740,25 @@ public sealed class UtilityAgent : INationAgent
         }
     }
 
-    /// <summary>(1971) c282ns 州の POP の労働を重みで分ける器の外の作り手（EconomyStep.cs の prodW と laborTotalW の母集合の写し）＝労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない・POP の番号が州の中。</summary>
+    /// <summary>(1971) c282ns 州の POP の労働を重みで分ける器の外の作り手（EconomyStep.cs の prodW と laborTotalW の母集合の写し）＝労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない・POP の番号が州の中。
+    /// 眠りの作り手（EconomyStep.SleepState が眠りを返すのは Scale＝0 かつ Output＝0 の時だけ）は重み LaborWeight×Scale が 0＝数えても W は engine の laborTotalW と同じ。</summary>
     private static bool NonSeatLaborWeighs(Producer q, Coefficients c, Region rg)
         => q.LaborPopIndex >= 0 && q.LaborPopIndex < rg.Pops.Count && !Catalog.IsLaborGood(q.GoodId)
            && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
+
+    /// <summary>(1971) c282ns 器の外の作り手 q の 1 人あたりの月の付加価値 v＝1 人あたりの能力×採算×(値段−mc)。
+    /// 1 人あたりの能力＝前の月の Capacity÷HeadsLastMonth（＝Productivity×その月の倍率〔boost×収穫×鉱床の品位×土地の逓減・発見の門を含む〕・EconomyStep の能力の式の控え）。
+    /// 頭数の控えが 0（Scale 0・眠り・未だ月を通っていない）なら Productivity×発見の門（倍率の他の因子は 1＝席 0 の見積もり SeatZeroOrderBase と同じ近似）。倒産は産出 0＝v＝0。非有限・負は 0。</summary>
+    private static double NonSeatValue(World w, Region rg, Producer q)
+    {
+        if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
+        var c = w.Coef;
+        double price = rg.Markets[q.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+        double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q);
+        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
+        return double.IsFinite(v) && v > 0 ? v : 0.0;
+    }
 
     /// <summary>(1971) c282ns 公の口（集めの配列なし）の W＝候補 <paramref name="pr"/> の POP の器の外の重みの和（その州の作り手を 1 周）。</summary>
     private static double NonSeatPopWeight(World w, Region rg, Producer pr)
@@ -774,24 +789,30 @@ public sealed class UtilityAgent : INationAgent
         return ((price - mc) * cap1 - hMonth * seatP) / seatP;
     }
 
-    /// <summary>(1971) c282ns 器の外の個体の 1 棟の限界の率 s＝(ΔQ×(値段−mc)−h×(u×P))÷(u×P)（u×P＝1 棟の値段・u＝1 棟が買う材料の束の席）。
-    /// ΔQ＝1 棟（ΔS＝UnitSeats＝FactoryBuildScale）で増える産出＝州の能力の式（人数×取り分×Productivity・取り分＝LaborWeight×Scale÷W）の差＝人数×Δf×Productivity×採算 pf（その月の倍率は 1＝控えが無い）。
-    /// Δf＝(a＋d)÷(W＋d)−a÷W（a＝LaborWeight×Scale・d＝LaborWeight×ΔS・W＝同じ POP の器の外の重みの和・W＝0 なら旧の取り分 0）＝Scale 0 でも定まる。W＋d が正でなければ Δf＝0（s＝−h）。</summary>
+    /// <summary>(1971) c282ns 器の外の個体の 1 棟の限界の率 s＝(ΔV−h×(u×P))÷(u×P)（u×P＝1 棟の値段・u＝1 棟が買う材料の束の席）。
+    /// ΔV＝1 棟で個体 B の付加価値が増える量（州の能力の式＝人数×取り分×1 人あたりの能力・取り分＝LaborWeight×Scale÷W）＝人数×Δf×v_B（v＝<see cref="NonSeatValue"/>）・
+    /// Δf＝(a＋d)÷(W＋d)−a÷W（a＝LaborWeight×Scale・d＝LaborWeight×ΔS・W＝同じ POP の器の外の重みの和・W＝0 なら旧の取り分 0）＝Scale 0 でも定まる。
+    /// 同じ POP の他の作り手の取り分の減り（POP の労働は取り分の和 1 に固定）は引かない＝個体の私的な限界（設計の行の ΔQ・国全体の差し引きは 2 の 74 と同じ二重計上の題として申し送り）。
+    /// ΔS＝1 棟で実際に増える Scale：席になる工場（置く前の州・Eligible）は完成で Scale に u を足す（World の完成の処理）＝ΔS＝u。それ以外（RGO ほか）は完成が BuiltScale（Scale の下限）を上げるだけ＝
+    /// ΔS＝max(0, 下限の後−今の Scale)（下限の後＝EconomyStep の floor の式に BuiltScale＋u を入れた物・今の Scale を今の目標の代わりに読む）。労働の財は取り分が Scale に依らない＝ΔV＝0。Δf が正でなければ ΔV＝0（s＝−h）。</summary>
     private static double NonSeatMarginalRate(World w, Region rg, Producer pr, double seatP, double hMonth, double popW)
     {
         var c = w.Coef;
         double unitP = FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
-        double df = 0.0;
-        if (pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rg.Pops.Count)
+        double dv = 0.0;
+        if (pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rg.Pops.Count && !Catalog.IsLaborGood(pr.GoodId))
         {
-            double a = pr.LaborWeight * pr.Scale, d = pr.LaborWeight * FactoryEquipment.UnitSeats(pr, c, rg.SlotsPlaced);
+            double u = FactoryEquipment.UnitSeats(pr, c, rg.SlotsPlaced);
+            double ds = FactoryEquipment.Eligible(pr) ? u
+                : Math.Max(0.0, Math.Min(Math.Max(c.ScaleFloor, (pr.BuiltScale + u) * (1.0 - pr.MothballFrac.Value)), c.ScaleMax) - pr.Scale);
+            double d = pr.LaborWeight * ds;
+            double a = pr.LaborWeight * pr.Scale;
             double den = popW + d;
-            if (den > 0) df = (a + d) / den - (popW > 0 ? a / popW : 0.0);
+            double df = den > 0 ? (a + d) / den - (popW > 0 ? a / popW : 0.0) : 0.0;
+            if (df > 0) dv = rg.Pops[pr.LaborPopIndex].Size * df * NonSeatValue(w, rg, pr);
         }
-        double price = rg.Markets[pr.GoodId].Price;
-        double mc = EconomyStep.MineralSelfCost(pr, rg, c, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, c);
-        double dq = df > 0 ? rg.Pops[pr.LaborPopIndex].Size * df * pr.Productivity * EconomyStep.ProfitFactor(pr, price, mc, c) : 0.0;
-        return (dq * (price - mc) - hMonth * unitP) / unitP;
+        if (!double.IsFinite(dv)) dv = 0.0;
+        return (dv - hMonth * unitP) / unitP;
     }
 
     internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs, FactoryEquipment.SignalAcc[]? cells, double[]? popW)
