@@ -236,17 +236,6 @@ public static class PopTables
         return [(RuleStateName, dom), (RuleLocalName, loc), (RuleForeignName, foreign), (RuleUngovernedName, ungov)];
     }
 
-    /// <summary>州の主食の作柄＝州の収穫係数×緯度帯の天候（作物の病気は本体から消えた＝main (1413)）。</summary>
-    private static double CropFill(Region rg) => rg.HarvestFactor * rg.WeatherBandFactor;
-
-    /// <summary>国の作柄（豊凶×緯度帯の天候）。州ごとに持つ値ではなく国の値の写しなので、州の表の列にせず国の 1 行で出す＝人口で重みづけた州の平均。</summary>
-    public static double NationCropFill(World w)
-    {
-        double sum = 0, size = 0;
-        foreach (var rg in w.Regions) { double n = rg.SumPopulation(); sum += CropFill(rg) * n; size += n; }
-        return size > 1e-9 ? sum / size : 1.0;
-    }
-
     /// <summary>自国の稼働中の州（人口の降順）。</summary>
     public static IReadOnlyList<RegionLine> RegionLines(World w)
     {
@@ -261,7 +250,7 @@ public static class PopTables
     }
 
     /// <summary>州の表（人口・失業者・主食と住居の充足・支配度の 4 区分・港の容量）。</summary>
-    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州の表", Page.ProvinceList, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
+    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州詳細", Page.ProvinceList, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
     [
         Col.Text<RegionLine>("name", "州名", l => l.Name),
         Col.Number<RegionLine>("population", "人口", Unit.People, l => l.Population),

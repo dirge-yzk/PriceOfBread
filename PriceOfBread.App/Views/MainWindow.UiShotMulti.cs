@@ -127,11 +127,10 @@ public partial class MainWindow
         Show(Slot.Population);
         var age = g.AgePyramid;
         var ageRows = Enumerable.Range(0, age.Labels.Count).Select(i => (IReadOnlyList<string>)[age.Labels[i], Fmt.PopFmtK(age.Male[i]), Fmt.PopFmtK(age.Female[i])]).ToList();
-        if (g.CropLine.Length > 0) ageRows.Add([g.CropLine, "", ""]);
         if (g.ChildLaborLine.Length > 0) ageRows.Add([g.ChildLaborLine, "", ""]);
-        t.Add(UiShotDump.TextTable("pop.age", "年齢の層", Page.Population, ["層", "男性", "女性"], ageRows));
+        t.Add(UiShotDump.TextTable("pop.age", "人口ピラミッド", Page.Population, ["層", "男性", "女性"], ageRows));
         t.Add(UiShotDump.TextTable("pop.births", "出生と死", Page.Population, ["項目", "最新"],
-            [["粗出生率", g.BirthRateText], ["粗死亡率", g.DeathRateText], ["合計出生率", g.FertilityText]]));
+            [["出生率", g.BirthRateText], ["死亡率", g.DeathRateText], ["合計出生率", g.FertilityText]]));
 
         Show(Slot.DiplomacyWar);
         g.RefreshDiplomacyPage();

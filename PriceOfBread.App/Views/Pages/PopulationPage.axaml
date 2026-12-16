@@ -10,20 +10,19 @@
         <ctl:Section Key="classes" Title="階級" Scrolls="False">
             <ctl:TableView Snapshot="{Binding ClassTable}" InnerScroll="True" ScrollX="True"/>
         </ctl:Section>
-        <ctl:Section Key="age" Title="年齢の層">
+        <ctl:Section Key="age" Title="人口ピラミッド">
             <StackPanel Spacing="4">
                 <ctl:AgeBars Data="{Binding AgePyramid}"/>
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">   <!-- 数の行は図の下の 1 か所に揃える -->
-                    <TextBlock Grid.Row="0" Text="粗出生率" Classes="range"/>
+                <!-- 数の行は図の下の 1 か所に 2 段組（作者 2026-12-16「出生率 合計出生率／死亡率 児童就労率の形で 2 段組に」・作柄は出さない） -->
+                <Grid ColumnDefinitions="*,Auto,20,*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="出生率" Classes="range"/>
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding BirthRateText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
-                    <TextBlock Grid.Row="1" Text="粗死亡率" Classes="range"/>
+                    <TextBlock Grid.Row="0" Grid.Column="3" Text="合計出生率" Classes="range"/>
+                    <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding FertilityText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="死亡率" Classes="range"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeathRateText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
-                    <TextBlock Grid.Row="2" Text="合計出生率" Classes="range"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FertilityText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
-                    <TextBlock Grid.Row="3" Text="作柄" Classes="range"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CropValue}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
-                    <TextBlock Grid.Row="4" Text="児童の就業率" Classes="range" IsVisible="{Binding HasChildLabor}"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ChildLaborValue}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}" IsVisible="{Binding HasChildLabor}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="3" Text="児童就労率" Classes="range" IsVisible="{Binding HasChildLabor}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding ChildLaborValue}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}" IsVisible="{Binding HasChildLabor}"/>
                 </Grid>
             </StackPanel>
         </ctl:Section>
