@@ -120,3 +120,20 @@
 
 ━━ 12. 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv） ━━
 - 持ち主のファイルの名簿の値は報告に名指す。147 FactoryMothballCap（p04:34）は別の題で触らない。85 の束の StateTarget は作者の 0〜99 の目標の欄なので残す。
+
+━━ 追記 1（実装の後・腕の前・前半の担当 20:45） ━━
+- 実装のコミット：4744df80a（エンジン）・aa4f30f80（計器）・79f54922e（T1〜T5）。旗は無い＝⑤〈旗の既定を 1〉に当たるのは 4744df80a。
+- 突然変異（予言どおり全て赤）：measurements/m1953_20261216/mutation.txt。m0（何もしない実装）で T1・T1E・T2・T3・T4 が赤（T5 はデータの性質で緑）。m1 T1・T3／m2 T1・T3／m3 T1／m4 T1E／m5 T2／m6 T1・T3／m7 T4。
+  予言との差：m1・m2・m6 は T3 でも赤（T3 も端数の工賃と完成を読むため）。表の予言は〈少なくとも〉の側で外れていない。
+- 対象のクラス（7 の 29 ファイルのうち Tests の 25 クラス＋新しい試験）を実装の木で回した（フルスイートではない）：276 本中 17 本が赤（予言 6〜9 ファイル・15〜30 本の内＝8 ファイル・17 本）。
+  旧の規則 R1〜R5 の番人（㉜ の改めで新しい規則の試験へ書き換える＝後半）：
+   StateSeatGapTests の G1・G2・G3・G6・G7（R2 半棟と R3 の u の棟）・StateSlotWearTests.G4（R2・R3）・StateFactoryTests〈目標を下げると 1 棟ずつ払い下げ〉（R5）・
+   FactorySlotTests.T10（1 棟の席を旧の 0.5 と見分ける Assert＝1 棟＝N に替わった）・InstrumentsTests〈投げ売りの輪と動詞の個体の食い違い〉（R5 の売りが端数の売りで回数が増える）。
+  名指した記録の道（FE:249 の床が N を読む）の番人：FactoryEquipmentTests の〈配り_〉4 本（置く前の州の旧の配りの床が 0.5→N）。
+  盤面の前提（〈試験のバグ〉の区分＝工事中の欄の対：ConstructionLeft だけ置き ConstructionPayPerDay を 0 のままにすると、新しい形では完成の席と材料が 0）：
+   FactoryEquipmentTests〈国家の工場の完成は適格な個体の設備にも足される〉・FactoryTierTests〈資本区画のない州でも…〉→ 満額の工賃を置く 1 行を足して緑（試験だけのコミット・Assert と閾値は変えない・旧の盤面に固定する形ではない＝満額 ρ＝1 は新しい規則の 1 点）。
+   StateFactoryTests〈係数 0 では接収が走らない〉・CapvanInstrumentTests.T1b は盤面の前提の Assert（席が N＝800 で立ち、接収の隙間・州の列の前提が変わる）＝後半で盤面を N に合わせる。
+- BuildSeesVacancyTests・GenderTests は対象のクラスの回しで緑（閾値は触っていない）。Tests.Ui（PlayHarness*・ProblemScan・SubsidyVerb）は回していない（後半のフルスイート）。
+- 反証役へ（先頭に読む物）：席の道でない作り手（RGO・置く前の州）は Scale が倍率（ScaleMax 3）の単位で、1 棟＝N（席）を足すと床が 1 回で ScaleMax に届く・置く前の州は Scale += N。
+  仕様の〈0 でなければ N で数える〉のとおりに入れた（基線で RGO の財の着工は 0 でない）。単位の食い違いは〈AI の推奨・確認待ち〉として、開幕の席と倒産・旧の配りを消す線で解く物に申し送る。
+  件数は計器 aib_s の nonSeatDone で数える（M の生で読む）。
