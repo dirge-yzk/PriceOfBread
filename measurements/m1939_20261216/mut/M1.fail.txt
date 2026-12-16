@@ -1,0 +1,3 @@
+   Assert.Equal() Failure: Values are not within 12 decimal places
+Expected: 1 (rounded from 1)
+Actual:   1.5157165665100001 (rounded from 1.5157165665103982)

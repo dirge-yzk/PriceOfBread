@@ -1,0 +1,3 @@
+   Assert.Equal() Failure: Values differ
+Expected: 3595.1962895436127
+Actual:   2696.7729965289786
