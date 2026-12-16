@@ -1,4 +1,5 @@
-"""(300) 線 i1 段 0：希望を小さくしている項の読み手（読むだけ）。
+"""(1936) 注：(1931) c272js で株式会社の行と 1.6 倍・cons_s の列 jointStockFactorMean が消えた＝この台本は m1931 より前の木の生を読む物。新しい木の生では株式会社の列は読まない（下の COLS から外した）。
+(300) 線 i1 段 0：希望を小さくしている項の読み手（読むだけ）。
   python an_i1.py <計器の出力ディレクトリ(ins)> <表の出力ディレクトリ>
   入力＝`INS=1 POB_INSTRUMENTS_NATIONS=イギリス,フランス,ネーデルラント,ポルトガル bash scripts/instruments/batch.sh run <腕> 10` の <出力>/ins の cons_s（希望を決める項の列つき）・nation_s（earnedTotalPerMonth）。
   窓（q は 0 始まり・表の Q は q+1）：Q5-40＝q4..39・Q41-160＝q40..159。本土の州＝tier が Colonial でない活きた州（an_d289.py と同じ）。
@@ -39,7 +40,7 @@ def table(path):
             yield dict(zip(head, ln.rstrip('\n').split('\t')))
 
 
-COLS = ['gainWithTechMean', 'satMean', 'techLevelMean', 'crowdingPremiumMean', 'financialHeatMean', 'hurdleMean', 'netReturnMean', 'absorbFactorMean', 'jointStockFactorMean', 'desiredUnitsMean', 'unitMoneyMean',
+COLS = ['gainWithTechMean', 'satMean', 'techLevelMean', 'crowdingPremiumMean', 'financialHeatMean', 'hurdleMean', 'netReturnMean', 'absorbFactorMean', 'desiredUnitsMean', 'unitMoneyMean',
         'desiredMoneyPerMonth', 'plannedMoneyPerMonth', 'budgetMoneyPerMonth', 'paidPerMonth', 'builtUnitsPerMonth', 'investorEarnedPerMonth', 'investorSavingsStock', 'populationK', 'productiveIndustrializationIndex',
         'industrializationIndex', 'termMonthsCount', 'desiringMonthsCount']
 CONS = collections.defaultdict(lambda: collections.defaultdict(list))  # (sd) -> nation -> rows
@@ -85,7 +86,7 @@ for win, (a, b) in WIN.items():
             cl['(gain-hurdle)/ceilNet'].append(max(0.0, r['netReturnMean']) / ceil_net)
             cl['hurdle/0.7'].append(r['hurdleMean'] / HURDLE0)
             cl['吸収'].append(r['absorbFactorMean'])
-            cl['株式会社/1.6'].append(r['jointStockFactorMean'] / JS_MAX)
+            cl['株式会社/1.6'].append(float('nan'))   # (1931) で消えた列 jointStockFactorMean は読まない（旧の木の生では 1.6 を読んでいた）
             cl['希望が正の行の割合'].append(1.0 if u > 0 else 0.0)
             cl['希望(束)'].append(u); cl['天井の希望(束)'].append(ceil_units)
         ratios[n] = {k: med(v) for k, v in cl.items()}

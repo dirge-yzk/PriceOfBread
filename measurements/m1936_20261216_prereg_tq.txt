@@ -1,0 +1,45 @@
+(1936) c273tq 事前登録（波273・恒等・注と試験のつまみと台本と手引きだけ・実装の前に単独でコミット）
+基線 m1934（d248b9b45）。仮番号 (1936)。書き手 Sonnet 5.5。
+
+[1] 恒等の線・予言 0
+  - SimCore は 0 行（IL は同じ・--tests-delta 0 の見込み）。触るのは試験の注と文字、App の注 1 行と手引きの html の 2 行、古い台本 4 本の注と読む行だけ。
+  - 浮動小数の順序が変わる箇所は無い（式を書き換えない）。同じ盤面で旧と新の比較の食い違い 0（紙の台本＝下の [3] の式）。
+  - 自前の ident・フルスイートは回さない（合流の腕 Z）。注とコメントと台本が主だが、試験のコードの行を 0 本も書き換えない場合は ㉘ の束だけ、書き換えた場合は対象のクラスも回す。
+
+[2] 消す物と残す物（名前・場所・読み手の grep の結果 27d70510e 以降の d248b9b45）
+  ① 試験のつまみ（旧の SoldierPayMult は (1928) で消えた・読み手は名簿 RetiredNameRosterTests:52 の 1 行だけ）
+     1 人の費用の旧の式＝賃金×SoldierPayMult＋装備×CostPriceLevel（mult 既定 1.0）。今の式＝賃金＋装備×CostPriceLevel（Military.cs:73〜74）。
+     (a) mult を 1.0 のまま使った所は x*1.0 を落としただけ＝値は同じ：RecruitWageLaborPriceTests:122・:130／SoldierPayPassThroughTests:35／SoldierVacancyFromZeroTests:76・:86・:101・:107・:133／MilitaryTests:320・:1867・:1888・:1926・:1927／ConscriptTargetByEnvelopeTests:7・:36・:50／ConscriptDepthRemovalTests:62
+         → 式で確かめる：旧の席の数 env÷(w×1.0+e)＝新の env÷(w+e)（ビット同じ）。コードは変えず、注が今の式と合っているかだけ読む。残った古い字（旧の式の注）があれば注だけ直す。
+     (b) mult を 1e-4・2 に振った所（旧＝賃金と装備の両方が 1e-4 倍・2 倍＝1 人の費用の比 1e-4・2）は (1928)(1933) で器の割合へ置き換え済み：
+         ConscriptDepthRemovalTests:27／ConscriptTargetByEnvelopeTests:138・:225／MilitaryTests:56／NationalConsciousnessRemovedTests:72／WarExitFromCapacityTests:315。
+         席の数＝器÷1 人の費用で、器の割合を 1e4 倍にすれば旧の 1 人の費用 1e-4 倍と同じ席の数（器÷(費用×1e-4)＝器×1e4÷費用・費用は賃金も装備も同じ比）。
+         MilitaryUpkeepScale を掛けない形（(1933) tk）が旧と同値：装備の単価側を残しても器の側で比を作るので席の数は同じ。MilitaryUpkeepScale の *= を残す試験は 0 本（grep 済み）。
+         ×2 の :225 は借入の器 BorrowFractionOfGdp も 0.5 倍（器の 2 項の両方・Military.EnvelopeAt）。
+     → 書き換えるコードの行の予言：0〜（残った古い注が見つかった行だけ）。Assert の文・桁・不等号は変えない。同じにできない物が見つかれば区分（★(743)）を名乗って報告に書く。
+  ② 株式会社の注と古い台本（(1931) で株式会社の行・1.6 倍・制度の分野は消えた）
+     - PriceOfBread.App/ViewModels/GameViewModel.Law.cs:26 の注：〈国有化の法と制度（特許制度・株式会社・鉄道）〉→ 制度の分野は消えた・政府の組は鉄道の行だけ。
+     - scripts/instruments/i1/an_i1.py（:8・:23・:42・:62・:66・:88・:92〜:116）：頭に〈(1931) で消えた列 jointStockFactorMean〉を書き、COLS から外し、:88 の読みを外す。
+     - scripts/instruments/c239sw/paper_sw.py:17・:141：E（株式会社の発見の行）が (1931) 以降の木では 0 件になる旨の注（読む行はそのまま・0 件で落ちないことを確かめる）。
+     - scripts/instruments/c260lu/mk_col13.py:89〜:91：一回きりの台帳の生成の台本＝頭に〈(1931) で消えた〉の注（書く内容は旧の木の記録）。
+     - scripts/instruments/c183fs/probe_g4.cs.txt:17：頭に〈JointStockRow は (1931) で消えた・旧の木用〉の注。
+     - 触れない：scripts/instruments/dsc4・dsc5・c272js（js の道具）・measurements の古い物・docs。
+  ③ PriceOfBread.App/マニュアル.html:190・:294（株式会社の文を消し、鉄道の進み方を今の式で書く・工業化度と技術水準の字を消す）。:295 は隣の行（技術水準の字がある）だが指示の範囲外＝触らず報告に残す。
+     今の式（Discovery.cs の工程の行の項）：鉄道＝機関車の製法の発見。発見の程度は、自国の技師が親の財に使う量（ParentEngineers）と、親の財を自国で作れている割合（push）で進む。
+  読み手の grep（d248b9b45）：JointStock・jointStock は SimCore・Runner・App・Display に 0（名簿 RetiredNameRosterTests:82 の行と試験の注だけ）。SoldierPayMult は名簿の 1 行と古い台本 2（c115sv/mut_sv.py・c197rc/mutants.py）と ident.cfg の 1 行＝いずれも触らない（za・古い台本）。
+  名簿の値：D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の行に、触る所の名（JointStock・株式会社・SoldierPayMult・MilitaryUpkeepScale・MilitaryEnvelopeShare）は 0 件。工業化度の字は名簿 4・5 の行（Industrialization）に関わるが、私が足すのは字の削除だけ。
+  POB_COEF の名前・SaveGame の名前：変えない。
+  他の線との重なり：ff（EconomyStep・Staple*・FoodLedger ほか）と za（ident）に重ならない。RetiredNameRosterTests・WriterRatchetTests・Coefficients.cs・Instruments.cs には触れない。
+
+[3] 足す試験と突然変異・走査の番人の点検（㉘）・件数の予言（㉑）
+  - 足す試験：0 本（注と台本と手引きと、試験の置き方の確認）。新しい番人は足さない＝(1928) の名簿の行（DeletedSp1928）と (1931) の名簿の行（DeletedJs1931）が既に走査している。
+  - 突然変異（使い捨ての木 D:/PoB_work/c273tq_work/mu）：sp の元の M1＝p08 に `public double SoldierPayMult = 1.0;` を戻す → RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤になること。出力は measurements/m1936_20261216_mu_tq.txt。
+    加えて (1933) の μ4b（Military.cs:146 の conscriptFrac を 0.5 倍）が、置き方を確かめた後の ConscriptDepthRemovalTests.T3 で赤のままであること。
+  - ソースを走査する番人の点検：WriterRatchetTests の宣言の表・route_anchors.tsv・new MoneyStock( の件数を grep し、書き換え後の結果を記録に書く（SimCore 0 行＝変わらない見込み）。書き換える件数の予言：0。
+  - 手引きの html を読む試験の有無：manual を読む番人があれば（git grep マニュアル -- PriceOfBread.Tests）対象クラスを回す。
+
+[4] 宣言（ident.sh の旗の字のまま・合流が腕 Z に渡す）
+  --tests-delta 0　　表の列の増減 0（--added-tables 無し・--grown-ok 無し）　.cost は 0 秒（--cost-allow 無し）。
+  合流の腕 Z（今の形・段 1）で素の 5 種・計器つき 10 種が m1934 と名乗り行を除いて全行一致。計器・表示の台帳には触れない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

@@ -1,3 +1,4 @@
+// (1936) 注：Discovery.JointStockRow は (1931) c272js で消えた＝この写しは旧の木用。
 using PriceOfBread.SimCore;
 using Xunit;
 using Xunit.Abstractions;

@@ -1,0 +1,6 @@
+(1936) c273tq 結果（波273・恒等・注と台本と手引き）木 e61038bf2（SimCore 0 行・試験のコード 0 行）
+突然変異 M1（sp の元の突然変異）：Coefficients.p08_audit_soldiers.cs の MilitaryEnvelopeShare の次の行に `public double SoldierPayMult = 1.0;` を戻す → RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤（7 本中 1 本）。元へ戻すと作業の木は clean。
+㉘ と走査の束（pob_filter fixed28 scan・Release・隔離ビルド D:/PoB_work/c273tq_art）：合格 300・失敗 0・6 分 22 秒。
+試験のつまみ：(a) ×1.0 を落とした 17 か所は式で同値（旧 env÷(w×1.0+e)＝新 env÷(w+e)）・注は今の式と合っており書き換え 0 行。(b) 1e-4・×2 の 6 か所は (1928)(1933) で器の割合へ置き換え済み（器の割合×1e4＝1 人の費用×1e-4 と同じ席の数）・MilitaryUpkeepScale の *= を残す試験は 0 本。
+(1933) μ4b（戦時の割合 0.5 倍）が ConscriptDepthRemovalTests.T3 で赤のままであることは measurements/m1934_20261216/mu4b_tk_check.txt の記録どおり（今回は試験のコード 0 行のため回し直さない）。
+書き換えた試験の行：0。ソースを走査する件数の番人の書き換え：0。マニュアル html を読む試験：0（git grep）。
