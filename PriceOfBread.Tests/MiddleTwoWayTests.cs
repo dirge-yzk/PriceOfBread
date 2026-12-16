@@ -9,7 +9,8 @@ namespace PriceOfBread.Tests;
 /// 範囲は中流の全て（官僚・商人・職人で試す）。0÷0（層の稼ぎと点が両方 0）は動かない。
 /// 盤面は試験の中で置く：英国の種 41 を 8 四半期回し、社会移動の率を試す道の他は全て 0 にし、稼ぎを手で置く。期待は試験の側で手で書く（エンジンの関数を呼ばない）。
 /// 事前登録 measurements/m1940_20261216_prereg_pv.txt。突然変異：μ1 入りの頭打ち min(x−1,1) を戻す→T1・μ2 出に旧の持ち金の閾値を戻す→T2・
-/// μ3 出の率を 2 倍→T2・T3・μ4 0÷0 の決まりを外す→T4・μ5 出の範囲から商人と職人を外す→T3・μ6 出の塊を消す（何もしない実装）→T2・T3。
+/// μ3 出の率を 2 倍→T2・T3・T4・μ4 0÷0 の決まりを外す→T4・μ5 出の範囲から商人と職人を外す→T3・μ6 出の塊を消す（何もしない実装）→T2・T3・T4・
+/// μ7 出が人を動かした後の x を読む（州のループの頭の x を使わない）→T5。
 /// </summary>
 public class MiddleTwoWayTests
 {
@@ -115,5 +116,34 @@ public class MiddleTwoWayTests
         double own = ExitShare(r => r.BureaucratPopIndex, 0.0, fromIncome: 1.0);
         Assert.True(System.Math.Abs(both) <= 1e-12, $"0÷0 で出た（{both:E3}）");
         Assert.True(System.Math.Abs(own - Rate) <= 1e-9, $"稼ぎ 0 の層の出 {own:R} が率 0.03 でない");
+    }
+
+    /// <summary>官僚を x＝1＋δ に置き、入りと出の両方を効かせた 1 回の社会移動の後の官僚の人数（他の行き先は稼ぎ 0）。</summary>
+    private static (double n0, double n1) BothAt(double x, bool exit)
+    {
+        var sim = Board(entry: true, exit: exit);
+        var r = sim.World.Region; var c = sim.World.Coef;
+        // 盤面：入りの速さを 200 倍に置く（入った分が官僚の 1 人あたりの稼ぎを x＝1 の下へ薄めるだけの量にする・x−1 が小さいので出し手の人数の限りには届かない）
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(200 * c.PromotionSpeedPerQuarter.Value);
+        // 他の中流の層は x＝1（入りも出も無い＝出た人が官僚の側へ置かれて数が混ざらない）
+        foreach (int i in Middle(r)) if (r.Pops[i].Size > 1e-9) SetIncome(r.Pops[i], 1.0 * Premium);
+        var b = r.Pops[r.BureaucratPopIndex];
+        SetIncome(b, x * Premium);
+        double n0 = b.Size;
+        Meritocracy.Step(sim.World, c);
+        return (n0, b.Size);
+    }
+
+    [Fact]
+    public void T5_xが1をわずかに越える層は同じ四半期に入った人をすぐ出さない()
+    {
+        const double x = 1.001;
+        var (n0, onlyIn) = BothAt(x, exit: false);
+        var (m0, both) = BothAt(x, exit: true);
+        double e = onlyIn - n0;
+        Assert.True(System.Math.Abs(m0 - n0) <= 1e-12, "前提：2 つの盤面の官僚の人数が違う");
+        // 前提：入った分で 1 人あたりの稼ぎが薄まり、動かした後に数え直せば x が 1 を下回る（稼ぎは人と一緒に運ばれない）
+        Assert.True(x * n0 / (n0 + e) < 1.0, $"前提：入り {e:E3} が官僚 {n0:E3} の x を 1 の下へ薄めない＝盤面が試す形になっていない");
+        Assert.True(System.Math.Abs(both - onlyIn) <= 1e-9 * System.Math.Max(1.0, onlyIn), $"入りと出を両方効かせると官僚が {onlyIn - both:E3} 減った＝入った人を同じ四半期に出した");
     }
 }

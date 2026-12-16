@@ -7,6 +7,7 @@ public static class Meritocracy
     public static void Step(World w, Coefficients c)
     {
         Span<int> targets = stackalloc int[5];
+        Span<double> xs = stackalloc double[7];   // (1940) 州のループの頭（人を動かす前）の x：targets の順・[tn]＝商人・[tn+1]＝職人（入りと出が同じ値を読む）
         bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[3 * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の EmptySeatIncome には使わない＝移動の後は POP が変わる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
@@ -44,6 +45,12 @@ public static class Meritocracy
             if (r.ResearcherPopIndex >= 0) targets[tn++] = r.ResearcherPopIndex;
 
             double fromIncome = from.Size > Eps ? Math.Max(0, from.EarnedPerMonth.Value) / from.Size : 0;
+            // (1940) x は人を動かす前に一度だけ数える（Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った分で薄まり、同じ四半期に入った人をすぐ出す往復になる）
+            for (int i = 0; i < tn + 2; i++)
+            {
+                int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
+                xs[i] = idx >= 0 ? AttractRatio(r.Pops[idx], fromIncome, c) : 1.0;
+            }
             double secular = w.EducationLaw switch
             {
                 EducationLaw.Public or EducationLaw.Compulsory => 1.0,
@@ -78,7 +85,7 @@ public static class Meritocracy
                 if (t.Size <= Eps) continue;
                 double gate = targets[i] == r.BureaucratPopIndex ? 1.0 : secular;
                 if (gate <= Eps) continue;
-                double attract = AttractRatio(t, fromIncome, c);
+                double attract = xs[i];
                 if (attract <= 1.0) continue;
                 double minorityF = MinorityFactor(w, c, m, from);
                 double gateEdu = targets[i] == r.BureaucratPopIndex ? eliteEducationFill : gateEduPro;
@@ -97,7 +104,7 @@ public static class Meritocracy
                     if (idx < 0) continue;
                     var t = r.Pops[idx];
                     if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;
-                    double attract = AttractRatio(t, fromIncome, c);
+                    double attract = xs[pi == 0 ? tn + 1 : tn];
                     if (attract > 1.0)
                     {
                         double petty = c.PettyEntryRatePerQuarter.Value * from.Size * (attract - 1.0);   // (1940) 頭打ちなし・出し手の人数を越える分は Move が削る
@@ -208,7 +215,7 @@ public static class Meritocracy
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
                 if (idx < 0) continue;
                 var t = r.Pops[idx];
-                double x = AttractRatio(t, fromIncome, c);
+                double x = xs[i];
                 if (ins && i == tn) Instruments.MerchGate(r, t, x);
                 if (t.Size <= Eps || !(x < 1.0)) continue;
                 double szE0 = ins ? t.Size : 0;
@@ -418,7 +425,7 @@ public static class Meritocracy
             : 1.0;
 
     /// <summary>x＝t の 1 人あたりの稼ぎ÷点（点＝出し手の 1 人あたりの稼ぎ×PromotionPremium）。入り（x−1）と中流の出（率×(1−x)）が同じ x を読む。
-    /// (1940) 0÷0 の決まり：t の稼ぎと点が両方 0 なら 1（動かない）。点だけ 0 なら大きな値（入り）・t の稼ぎだけ 0 なら 0（出は率まで）。</summary>
+    /// (1940) 0÷0 の決まり：t の稼ぎと点が両方 0 なら 1（動かない）。点だけ 0 なら大きな値（入り＝出し手が空なら動かない・その州の中流の出は止まる＝事前登録 §12(iii) で名指し）・t の稼ぎだけ 0 なら 0（出は率まで）。</summary>
     internal static double AttractRatio(Pop t, double fromIncome, Coefficients c)
     {
         double own = Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;

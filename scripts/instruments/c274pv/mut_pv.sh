@@ -26,8 +26,9 @@ mut mu1_entry_cap 'from.Size * (attract - 1.0) * minorityF' 'from.Size * Math.Mi
 mut mu2_old_threshold 'if (t.Size <= Eps || !(x < 1.0)) continue;' 'if (t.Size <= Eps || !(x < 1.0) || AssetPerCap(t) >= 0.4 * avgPerCap) continue;'
 mut mu3_rate_x2 'c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size' '2.0 * c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size'
 mut mu4_no_zero_rule 'if (own <= Eps && point <= Eps) return 1.0;' ''
-mut mu5_no_merchant_artisan 'for (int i = 0; i < tn + 2; i++)' 'for (int i = 0; i < tn; i++)'
+mut mu5_no_merchant_artisan 'if (t.Size <= Eps || !(x < 1.0)) continue;' 'if (t.Size <= Eps || !(x < 1.0) || i >= tn) continue;'   # (1940 後半) 州の頭の x のループと字が重なるので出のループの門で外す
 mut mu6_no_exit 'c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size' '0.0 * t.Size'
+mut mu7_live_x 'double x = xs[i];' 'double x = AttractRatio(t, fromIncome, c);'   # (1940 後半) 出が人を動かした後の x を読む（腕の前の反証の中）
 cp "$F.orig" "$F"; rm -f "$F.orig"
 mv "$OUT.tmp" "$OUT"
 echo "rc=0" > "$OUT.done"
