@@ -677,7 +677,7 @@ public class InstrumentsPricecostTests
         for (int k = 0; k < 4; k++) { r.Markets[g].Price = price[k]; r.Markets[g].LastShortage = shortage[k]; r.Markets[g].LastDemand = 10; Instruments.PcMonth(w); }
         var rows = Instruments.PbandRows([w], 1790);
         var cols = rows.First(x => x.Split('\t')[2] == Name(g)).Split('\t');
-        Assert.Equal(20, cols.Length);   // (1811) 右端に 2 列
+        Assert.Equal(26, cols.Length);   // (1811) 右端に 2 列・(1942) さらに右端に 6 列（件数の番人＝★(743) ②）
         Assert.StartsWith("year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear\tpricedMonths", Instruments.PbandHeaderText);
         Assert.Equal("4", cols[3]); Assert.Equal("2", cols[5]);
         Near(LnOf(r, g, 1.0), Num(cols[6]), 1e-6, "P10"); Near(LnOf(r, g, 1.2), Num(cols[7]), 1e-6, "P50"); Near(LnOf(r, g, 1.3), Num(cols[8]), 1e-6, "P90");
@@ -739,10 +739,66 @@ public class InstrumentsPricecostTests
         var r = Reg("a", DeadB(g), Flour(10, 1.0, 5, 0.2)); var w = Wd(new Coefficients(), r);
         double[] price = [1.0, 1.2, 1.1]; for (int k = 0; k < 3; k++) { r.Markets[g].Price = price[k]; r.Markets[g].LastDemand = 10; r.Markets[g].LastShortage = k; Instruments.PcMonth(w); }
         var h = Instruments.PbandHeaderText.Split('\t');
-        Assert.Equal(20, h.Length); Assert.Equal("bankruptMovingMonths", h[17]); Assert.Equal("bankruptDeadFrozenMonths", h[18]); Assert.Equal("bankruptDeadMovingMonths", h[19]);
+        Assert.Equal(26, h.Length); Assert.Equal("bankruptMovingMonths", h[17]); Assert.Equal("bankruptDeadFrozenMonths", h[18]); Assert.Equal("bankruptDeadMovingMonths", h[19]);
         var cols = Instruments.PbandRows([w], 1790).First(x => x.Split('\t')[2] == Name(g)).Split('\t');
         Assert.Equal("3", cols[3]); Assert.Equal("1", cols[5]); Assert.Equal("3", cols[11]);
         Near(LnOf(r, g, 1.0), Num(cols[6]), 1e-6, "P10"); Near(LnOf(r, g, 1.2), Num(cols[8]), 1e-6, "P90"); Near(3.0, Num(cols[9]), 1e-9, "shortageQtyYear");
         Assert.Equal("0", cols[16]); Assert.Equal("3", cols[17]); Assert.Equal("0", cols[18]); Assert.Equal("3", cols[19]);
+    }
+
+    // (1942) c274bh：役務の財の値段比が 1e3 以上・1e-3 以下の州×月の数（本国と植民地）と、使用人の層の家事奉仕の買い・産出の年の和。盤面は試験の中で置き、期待値は置いた数から手で作る。
+    private static readonly int Svc = Catalog.DomesticServiceId;
+    private static Region ServReg(string name, RegionTier tier, double price, double[]? popBought = null, double produced = 0)
+    {
+        var r = Reg(name); r.Tier = tier; r.Markets[Svc].Price = price * Catalog.RefPrices[Svc] * r.PriceLevel; r.Markets[Svc].LastProduced = produced; r.Markets[Svc].LastDemand = 1; r.Markets[Catalog.LaborId].LastDemand = 1;
+        if (popBought is not null) { r.Pops = [new Pop { Size = 100, ClassId = 0 }, new Pop { Size = 50, ClassId = 1 }]; r.ServantPopIndex = 1; r.Markets[Svc].PopBought = popBought; }
+        return r;
+    }
+
+    [Fact]
+    public void T36_1e3倍の州の月は数が1で本国と植民地に分かれる()
+    {
+        var home = ServReg("h", RegionTier.Core, 1000.0); var col = ServReg("c", RegionTier.Colonial, 1000.0);
+        var w = Wd(new Coefficients(), home, col); Instruments.PcMonth(w); Instruments.PcMonth(w);
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
+        Assert.Equal("2", row["hi1e3HomeMonths"]); Assert.Equal("2", row["hi1e3ColonyMonths"]);
+        Assert.Equal("0", row["lo1e3HomeMonths"]); Assert.Equal("0", row["lo1e3ColonyMonths"]);
+        var one = ServReg("h", RegionTier.Core, 1000.0); var w1 = Wd(new Coefficients(), one); Instruments.PcMonth(w1);
+        var r1 = Row(Instruments.PbandRows([w1], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
+        Assert.Equal("1", r1["hi1e3HomeMonths"]); Assert.Equal("0", r1["hi1e3ColonyMonths"]);
+    }
+
+    [Fact]
+    public void T37_閾値の境と役務でない財の行は0()
+    {
+        var lo = ServReg("l", RegionTier.Colonial, 1e-3); var mid = ServReg("m", RegionTier.Core, 999.0);
+        var w = Wd(new Coefficients(), lo, mid); Instruments.PcMonth(w);
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
+        Assert.Equal("0", row["hi1e3HomeMonths"]); Assert.Equal("1", row["lo1e3ColonyMonths"]); Assert.Equal("0", row["lo1e3HomeMonths"]);
+        var big = ServReg("b", RegionTier.Core, 1.0); big.Markets[Catalog.FlourId].Price = 5000.0 * Catalog.RefPrices[Catalog.FlourId]; big.Markets[Catalog.FlourId].LastDemand = 1;
+        var wb = Wd(new Coefficients(), big); Instruments.PcMonth(wb);
+        var fr = Row(Instruments.PbandRows([wb], 1790), Instruments.PbandHeaderText, 0, Name(Catalog.FlourId));
+        Assert.Equal("0", fr["hi1e3HomeMonths"]);
+    }
+
+    [Fact]
+    public void T38_使用人の買いと産出の年の和は置いた値の和と一致する()
+    {
+        var a = ServReg("a", RegionTier.Core, 1.0, [9.0, 2.5], 4.0); var b = ServReg("b", RegionTier.Colonial, 1.0, [7.0, 1.5], 3.0);
+        var w = Wd(new Coefficients(), a, b); Instruments.PcMonth(w); Instruments.PcMonth(w);
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Svc));
+        Near(2 * (2.5 + 1.5), Num(row["servantBoughtDomesticQtyYear"]), 1e-9, "使用人の買い");
+        Near(2 * (4.0 + 3.0), Num(row["domesticServiceOutQtyYear"]), 1e-9, "産出");
+        var other = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(Catalog.LaborId));
+        Assert.Equal("0", other["servantBoughtDomesticQtyYear"]);
+    }
+
+    [Fact]
+    public void T39_年の戻しで6列が0に戻る()
+    {
+        var a = ServReg("a", RegionTier.Core, 1000.0, [0.0, 2.0], 4.0); var w = Wd(new Coefficients(), a); Instruments.PcMonth(w);
+        Instruments.PcYearReset([w]); Instruments.PcMonth(w); Instruments.PcYearReset([w]);
+        var rows = Instruments.PbandRows([w], 1790);
+        Assert.DoesNotContain(rows, x => x.Split('\t')[2] == Name(Svc) && x.Split('\t')[20] != "0");
     }
 }
