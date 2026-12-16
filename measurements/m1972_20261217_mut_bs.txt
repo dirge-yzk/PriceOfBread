@@ -1,0 +1,11 @@
+== MB1_旧の字へ戻す
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 12 s - PriceOfBread.Tests.dll (
+== MB2_未発明の枝を消す
+失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 11 s - PriceOfBread.Tests.dll (
+== MB3_条件を壊す
+失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 10 s - PriceOfBread.Tests.dll (
+== mutate.sh M1
+== M1_未発明の枝を消す
+  失敗 PriceOfBread.Tests.BuyShadowInstrumentTests.T1_P_hat_は供給の産出と合う [3 s]
+失敗!   -失敗:     1、合格:    23、スキップ:     0、合計:    24、期間: 1 m 32 s - PriceOfBread.Tests.dll (net10.0)
+done
