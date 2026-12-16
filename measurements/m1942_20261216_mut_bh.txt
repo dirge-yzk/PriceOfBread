@@ -1,0 +1,11 @@
+== M1 植民地を本国に数える
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T36_1e3倍の州の月は数が1で本国と植民地に分かれる [203 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T37_閾値の境と役務でない財の行は0 [< 1 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 239 ms - PriceOfBread.Tests.dll (net10.0)
+== M2 閾値 1e2
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T37_閾値の境と役務でない財の行は0 [3 ms]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 397 ms - PriceOfBread.Tests.dll (net10.0)
+== M3 別の層を読む
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T38_使用人の買いと産出の年の和は置いた値の和と一致する [4 ms]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 613 ms - PriceOfBread.Tests.dll (net10.0)
+done
