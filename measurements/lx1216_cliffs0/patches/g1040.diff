@@ -1,0 +1,31 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index f53155574..954eaa441 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -898,7 +898,7 @@ public sealed partial class InternationalMarket
+                 int snA = 0, siA = 0; Market msA = null!; bool xPriceOn = false, crossA = false, seaA = false;
+                 bool dealtRow = false;
+                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
+-                int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false;
++                int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false; double rowQ = 0;
+                 if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen);
+                 while (true)
+                 {
+@@ -1084,6 +1084,8 @@ public sealed partial class InternationalMarket
+                     pot = Math.Min(pot, budget[t] / Math.Max(1e-12, costA));
+                     double qA = pot;
+                     qA = Math.Min(qA, Math.Min(capLeft[t], capLeft[snA]) / Math.Max(1e-9, Wg));
++                    { double selPx = sellers[bestA].Price, den = lp - selPx; double fr = den > 1e-12 ? Math.Max(0.0, Math.Min(1.0, (lp - bestDelA) / den)) : 0.0;
++                      double capRow = fr * (X + tr[t].access * rowQ) - rowQ; qA = Math.Min(qA, Math.Max(0.0, capRow)); }
+                     if (ts is not null) ts.Iter(X, Y, left[bestA], budget[t] / Math.Max(1e-12, costA), Math.Min(capLeft[t], capLeft[snA]) / Math.Max(1e-9, Wg));
+                     if (pot > 0)
+                     {
+@@ -1104,7 +1106,7 @@ public sealed partial class InternationalMarket
+                         candN--; candS[bestPos] = candS[candN]; candD![bestPos] = candD[candN]; candK![bestPos] = candK[candN]; candF![bestPos] = candF[candN];
+                         continue;
+                     }
+-                    dealtRow = true;
++                    dealtRow = true; rowQ += qA;
+                     if (!thin && dealtN < scopeK)
+                     {
+                         var dr = tr[snA].r; bool dup = false;

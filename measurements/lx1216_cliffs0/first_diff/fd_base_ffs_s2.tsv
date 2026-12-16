@@ -1,0 +1,103 @@
+表	連続の差が初めて出た月	列	相対の差	離散の分かれが初めて出た月	列
+f2				62	bpLeftBuyN,cheapSwitchN,ebBindN,regLeftUnmetN,swOldOver1N,swPartOldOver1N,swPartRegN,swPopN,swTakeGainN,swTakeN
+rulepower				62	bestClass
+t1buy				62	retreatDeals,retreatDealsRaw,rows,smallD
+tb				62	evalAll,ps0,rows,smallD
+flow	62	amountPerMonth	6.71e-09	65	eventCount
+nation	62	foreignBondClaims	1.15e-07	65	openFrontCosts
+paysale2	62	costBooked	4.05e-10	65	行の数 162→163
+aib				65	skippedGoods
+capvan	62	outVal	1.47e-10	68	belowRawN,belowTrueN,lkBudgetPosStk,lossNewN,mismatchN,sAboveH,sSmAboveH,sigBelowN
+cearn	62	residualPerQuarter	2.00e+00	68	outTop2Route,stapleGood,top2Good,top3Good
+cpop	62	groupNetFlowGap	2.00e+00	68	outOtherTop1Route,posMonths,stuckClaimZeroMonths,stuckOtherMonths
+fm	62	needLandGapShare	2.00e+00	68	colonialBorderTop3,needLandTop3
+sinkgood	62	inputStock2	6.04e-10	68	行の数 2113→2114
+imcap	65	valOld	2.48e-10	68	rowsDiff,rowsI
+merch	62	workerSavPerCap	1.00e+00	71	merchFallGateIn
+sbu	62	exportAll	2.93e-12	71	eligN
+urxrt	62	urbanInK	6.50e-09	71	calls
+capskip	65	offerWeight	1.20e-08	71	行の数 755→761
+dcont	65	livingDropMeanIndex	6.25e-10	71	factionsCount
+urxpd	65	wZ	6.56e-10	71	flowFlipRegionMonths,gPosMarketRegionMonths,ppRegionQuarters,serfGated
+reform	68	militaryPushIndex	2.69e-03	71	blockedLawCount,blockedWhileFrozenCount
+monlaw				71	MinimumWageTarget
+s4cost				71	producers
+score				71	rankShare
+invfinr	62	capSavAtBudgetMin	3.99e-13	74	budgetZeroCalls,capSavNonPositiveCalls
+migration	62	movedKPerQuarter	1.75e-07	74	行の数 31→30
+mintreg	62	fracAg	4.04e-11	74	aboveM,boughtM,wouldBuyM
+port	62	investorSavingsStock	2.49e-09	74	congestedGate
+treasledger	62	value	2.00e+00	74	行の数 765→767
+xmig	62	movedKPerQuarter	5.09e-07	74	行の数 7→5
+crownpc	65	residualShare	2.09e-08	74	driftMaskCode,explainCode
+facfloor2	68	partK	1.44e-09	74	cellsAboveP,facAbsorbed,facEngCount,facSeenCount,factionsCount
+fsx	68	excessWouldSum	2.17e-01	74	treasuryOverLineFlag
+mintcap	62	capStock	1.09e-11	77	capFloorM,capNoStockM
+region	62	crossBorderInKPerQuarter	5.09e-07	77	factoryActiveCount,factoryBankruptCount
+consf	65	flowConsumptionPaidLastMoneySum	1.00e+00	77	budgetBoundRegionMonthsCount
+landsale	65	exportRentPerQuarter	4.02e-10	77	popsScanned
+factory	65	unmatchedBoundLossRefValuePerMonth	2.90e-09	80	factoryActiveCount,factoryBankruptCount
+landshare	62	crownExpMaxRelDiff	1.00e+00	83	crownProppedRgoMonths
+stock	62	stapleStockValueStock	2.64e-10	83	navalOrderStatesCount
+admrule	68	seatsK	2.93e-02	83	popSideDecidesFlag
+lawgate	68	meanIndustrialization	7.77e-05	83	goldLawCode
+lawstep	68	netUpIndex	8.66e-09	83	行の数 7→6
+cons	62	investorSavingsStock	2.49e-09	86	desiringMonthsCount
+migcap	62	xbRatioNew	5.15e-07	86	domBindNew,domBindOld
+stproc	62	exportValueNow	1.85e-09	86	procCount,settleTickMatchFlag
+tensionwhy	62	tension	5.05e-12	86	行の数 63→67
+warentry	62	sumTau2	1.92e-10	86	calls,crossWeakWill,evals,rCalls,r_dependent,r_ok,r_self,r_weak,r_will,sh_will,tauPos,tauPosWeak,tgtNonMinor
+invade				86	行の数 0→1
+rnd				86	alliesCount
+warband				86	b0,b0_20,b20_70
+fslot	62	factoryLayerSize	1.96e-10	92	stateUnderCeil,stateUnderHalf
+inheritintent				95	pendingWillCount,pendingWillSum
+armycmd	62	civilian	3.85e-14	98	condA,condB,polity
+center	62	sumCheckIndex	2.00e+00	98	coupFlag,derivedPolityCode,kCode,nameCode,polityCode
+epi	71	regionUrbanShare	2.95e-04	98	行の数 9→11
+parlseat	83	seatConsEnd	2.79e-04	98	polityCode
+coupgate	62	kappa	8.45e-13	101	行の数 51→52
+soldiervac	62	eqSumLogK	1.00e+00	104	lawCode
+conscripttgt	65	envelopePerMonth	4.84e-10	104	lawCode
+arrears	71	arrNewMonth	1.00e+00	104	行の数 1→2
+rule	65	militancyRegionIndex	4.74e-10	107	landReformLawCode
+warpair	95	tensionEnd	1.17e-03	107	行の数 6→7
+dipcool				107	highRows,lowRows,obsBothRows,peaceRows
+wars				107	months,verdictCode
+rponset	71	fallS	5.99e-15	122	ownerAtWarFlag
+lrlock				122	atWarFlag
+rulepeace				122	行の数 1→0
+anchor	62	deltaK	4.55e-10	128	activeRegionsN,regionsN
+divhost	62	rentMonth3	2.02e-12	128	investorCount
+fd	62	desiredPerMonth	2.12e-10	128	nation,region,tier
+hdroom	62	policyTerm	1.02e-11	128	eligibleCount
+popclose	62	residualK	1.94e+00	128	nation,region,tier
+subst	62	hlFarmLamNew	3.90e-01	128	nation,producedZeroFlag,region,tier
+labeltier	68	homeLabelledPopC	3.62e-06	128	colonialRegions,regions
+capcol				128	regions
+cederule				128	行の数 0→2
+pxgoods	62	lastShortageQty	1.09e-09	131	activeRegions
+secession	62	ethnicTermIndex	1.85e-06	131	nation,region,restiveCount,sharedDivIndex,tier
+lwk	71	menIndex	6.28e-03	131	nation,region
+scalars	65	tradeToGdpRatio	3.10e-06	134	atWar
+formation2	62	weightAll	3.13e-13	140	ownDep
+prodcap	71	lastInputFill	1.00e+00	143	ownerNation
+sellr				143	ownerNation
+slotcmp	71	profitFactor	1.00e+00	155	行の数 20481→20492
+clsflow	62	migrationInK	5.77e-07	161	fallPlacedMiddleK
+formhold				170	行の数 0→1
+invfin	62	othDivPaidInCall	1.57e-08		
+pop	62	deathsOtherK	1.00e+00		
+satneeds	62	satisfaction	1.64e-12		
+sf	62	budgetNegCumAmount	1.14e-07		
+pxmonth	63	paidPerMonthClass6	9.58e-10		
+capinv	65	capitalistIncomePerYear	2.36e-06		
+class	65	savingsToEarnedMonths	9.14e-06		
+disc	65	techTerm	1.34e-02		
+ideology	65	ideoNationalImperialismShare	1.47e-09		
+labor	65	plainFloor1OverSuffIndex	2.18e-09		
+discflow	68	valueFlowQ	1.08e-04		
+idn	68	popMil	1.20e-09		
+lawdir	71	prefModernIndex	7.86e-01		
+engineer	83	replaced	1.99e+00		
+clock	86	prussiaPerMonth	9.28e-01		

@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index f53155574..f5ef1059a 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -828,8 +828,6 @@ public sealed partial class InternationalMarket
+             {
+                 if (ts is not null) ts.Row(tr[t].nation, g, tr[t].r, mktOf[t]);
+                 var m = mktOf[t];
+-                if (thin && !(m.PrevImport > 0) && !(m.LastShortage > 0)) continue;
+-                if (thin && !(m.PrevImport > 0) && m.ClearFailLp > 0 && !(lp > m.ClearFailLp)) continue;
+                 double potW = 1.0;
+                 if (idleN > 0 && !thin && !(m.PrevImport > 0) && (!(m.LastShortage > 0) || !stapleG))
+                 {

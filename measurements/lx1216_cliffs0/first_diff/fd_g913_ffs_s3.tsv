@@ -1,0 +1,102 @@
+表	連続の差が初めて出た月	列	相対の差	離散の分かれが初めて出た月	列
+f2				62	bpLeftBuyN,cheapSwitchN,ebBindN,regLeftUnmetN,swOldOver1N,swPartOldOver1N,swPartRegN,swPopN,swTakeGainN
+rulepower				62	bestClass
+t1buy				62	retreatDeals,retreatDealsRaw,rows,smallD
+tb				62	evalAll,ps0,rows,smallD
+capvan	62	lossResidNew	1.73e-10	65	belowRawN,belowTrueN,lkBudgetPos,lkN,lossNewN,lossOldN,pmN,sAboveH
+cpop	62	monthResidualSum	2.00e+00	65	posMonths
+fm	62	needLandGapShare	1.50e+00	65	colonialBorderTop3,needLandTop3
+aib				65	skippedGoods
+flow	62	amountPerMonth	8.28e-10	68	eventCount
+nation	62	exportsPerClearing	1.02e-09	68	openFrontCosts
+paysale2	62	payToProducers	1.22e-09	68	calls,negNew,negOld,prodMonths
+cearn	62	residualPerQuarter	2.00e+00	71	outTop2Route
+landshare	62	maxRelDiffSlotVsActual	1.00e+00	71	crownProppedRgoMonths
+sinkgood	62	lastInputFill	1.00e+00	71	行の数 2067→2068
+capskip	65	offerWeight	2.56e-09	71	行の数 782→781
+imcap	65	sumI	2.25e-06	71	rows,rowsDiff,rowsI
+s4cost				71	producers
+invfinr	62	capSavAtBudgetMin	8.99e-14	74	budgetZeroCalls,capSavNonPositiveCalls
+migcap	62	domRatioNew	1.50e-07	74	domBindNew,domBindOld
+mintcap	62	capStock	1.30e-12	74	capFloorM,capNoStockM
+mintreg	62	stockAg	9.96e-11	74	boughtM,noStockM,wouldBuyM
+sbu	62	exportFactory	4.73e-13	74	eligN
+urxpd	62	rgoResidualSum	2.75e-10	74	flowFlipRegionMonths,gPosMarketRegionMonths,serfGated
+urxrt	62	urbanInK	3.59e-10	74	calls
+xmig	62	movedKPerQuarter	2.37e-09	74	行の数 102→93
+dcont	65	livingDropMeanIndex	2.06e-04	74	clusterCountMil,clusterCountNew
+merch	62	workerSavPerCap	1.00e+00	77	artisanEmpty,merchFallGateIn
+migration	62	movedKPerQuarter	5.80e-09	77	行の数 82→80
+treasledger	62	value	2.00e+00	77	行の数 764→765
+fsx	65	lineEnd	1.57e-06	77	devalueMonths,repayGateMonths
+landsale	65	exportRentPerQuarter	3.45e-06	77	popsScanned
+port	65	portThroughput	4.93e-04	77	congestedGate
+reform	65	militaryPushIndex	2.65e-08	77	blockedSliderCount,blockedWhileFrozenCount
+facfloor2	68	partK	1.08e-07	77	cellsAboveN,cellsAboveP,cellsAboveR,facEngCount,facSeenCount,factionsCount
+arrears				77	行の数 1→2
+factory	62	unmatchedBoundLossRefValuePerMonth	4.16e-09	80	factoryActiveCount,factoryBankruptCount
+region	62	migrationInKPerQuarter	5.12e-09	80	extractionActiveCount,extractionBankruptCount,factoryActiveCount,factoryBankruptCount
+warentry	62	willInflowCommerce	4.47e-10	80	tauPos,tauPosWeak
+consf	65	flowConsumptionPaidLastMoneySum	1.00e+00	80	budgetBoundRegionMonthsCount,flowBoundRegionMonthsCount
+monlaw				80	MinimumWageTarget
+admrule	62	excessSoldierK	7.04e-10	83	popSideDecidesFlag
+stproc	62	exportValueNow	1.18e-09	83	procCount,settleTickMatchFlag
+tensionwhy	62	Threat	2.32e-11	83	行の数 73→76
+score	71	share2MilitarySpend	1.54e-03	83	rankShare
+invade				83	行の数 0→1
+rnd				83	alliesCount
+warband				83	b0,b0_20,b20_70,b70_100
+cons	65	desiredMoneyPerMonth	1.60e-03	86	desiringMonthsCount
+clock				86	holders
+lawstep	68	netUpIndex	2.72e-10	89	行の数 1→2
+armycmd	62	civilian	3.71e-14	95	condA,polity
+center	62	sumCheckIndex	2.00e+00	95	coupFlag,derivedPolityCode,kCode,nameCode,polityCode
+crownpc	62	crownSupportIndex	1.63e-09	95	aboveConstitutionalFloorFlag,polityCode
+fslot	62	regionPopK	1.46e-10	95	stateUnderCeil,stateUnderHalf
+stock	62	stapleStockValueStock	3.57e-10	95	navalOrderStatesCount
+lawgate	65	meanIndustrialization	4.24e-07	95	antiTargetNew
+scalars	65	tradeToGdpRatio	1.94e-06	95	censorship,polityCode,suffrage
+parlseat	83	seatConsEnd	6.46e-05	95	polityCode
+inheritintent				95	pendingWillCount,pendingWillSum
+wars				95	months
+coupgate	62	kappa	8.51e-13	98	行の数 52→51
+conscripttgt	62	econLimitK	1.74e-10	101	lawCode
+soldiervac	62	eqSumLogK	1.50e+00	101	lawCode
+labeltier	65	homeLabelledPopR	5.22e-09	101	newCulture,oldCulture
+warpair	80	tensionEnd	2.24e-04	104	monthsGt100,peaceResets
+dipcool				104	highRows,lowRows,obsBothRows,oldHyenaRows,peaceRows
+lrlock				104	atWarFlag
+rulepeace				104	行の数 0→1
+rponset	68	fallS	7.79e-15	107	ownerAtWarFlag
+epi	71	nationUrbanShare	5.00e-05	107	region
+formhold				125	行の数 0→1
+formation2	62	weightAll	3.86e-13	149	ownDep
+slotcmp	71	actualOutput	1.00e+00	155	行の数 20478→20471
+secession	62	ethnicTermIndex	1.80e-04	179	restiveCount,sharedDivIndex
+anchor	62	deltaK	6.77e-10		
+class	62	earnedPerMonth	1.38e-10		
+clsflow	62	deathsK	1.74e+00		
+divhost	62	rentMonth3	1.11e-11		
+fd	62	marketNeedPerMonth	3.45e-10		
+hdroom	62	weightSum	4.11e-13		
+invfin	62	othDivPaidInCall	2.44e-08		
+labor	62	farmDemandPerMonth	2.49e-10		
+pop	62	deathsNormalK	1.58e+00		
+popclose	62	residualK	1.98e+00		
+pxgoods	62	lastShortageQty	2.41e-09		
+pxmonth	62	stapleRelPriceMedianRatio	6.69e-10		
+rule	62	revenuePerMonth	2.07e-10		
+satneeds	62	foodFillLastMonth	1.07e-11		
+sf	62	budgetNegCumAmount	8.63e-03		
+subst	62	hlFarmLamNew	1.00e+00		
+capinv	65	capitalistIncomePerYear	2.39e-08		
+disc	65	replaced	6.60e-08		
+ideology	65	ideoNationalAnarchismShare	2.44e-08		
+idn	65	wageUnmet	4.82e-10		
+discflow	68	valueFlowQ	6.71e-09		
+lawdir	71	prefModernIndex	7.33e-03		
+lwk	71	menIndex	1.97e-06		
+prodcap	71	output	1.00e+00		
+engineer	83	replaced	1.97e+00		
+cederule	107	ungovTargetOldShare	6.49e-02		
+sellr	143	rentR	2.00e+00		
