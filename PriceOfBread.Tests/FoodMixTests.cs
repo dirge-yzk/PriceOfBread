@@ -377,6 +377,47 @@ public class FoodMixTests
             foreach (var id in Foods) r.Markets[id].LastDemand *= 2.0;   // totalDemand の記す行だけが崩れた形
             var (rec2, allow2) = Instruments.F2SelfCount(r, acc.SelfPanMax, sc);
             Assert.True(rec2 > allow2 * (1 + 1e-6), $"崩れた盤面で数えが超えを返す（記した {rec2:R}・許し {allow2:R}）");
+            // (1963) c280t20：F2Tail を通した数え（F2Self の呼びと閾値）＝計器の側の配線が壊れると鳴らない
+            Assert.True(acc.SelfPanMax == 1.0, $"重み 0 の盤面の買い占めの倍の上の端は 1（{acc.SelfPanMax:R}）");
+            double n0 = acc.SelfN;
+            Instruments.F2Tail(w, r, null);
+            Assert.True(acc.SelfN == n0 + 1, $"崩れた盤面で F2Tail を通すと SelfN が 1 増える（前 {n0:R}・後 {acc.SelfN:R}）");
+            Assert.True(acc.SelfExc > 0, $"超えた量が正（{acc.SelfExc:R}）");
+        }
+        finally { Instruments.On = saved; }
+    }
+
+    [Fact]
+    public void T21_計器の買い占めの倍の上の端は品薄の盤面で手の式と一致する()
+    {
+        // (1963) c280t20：目標在庫 1e9 の主食の格の財を、野菜の不足 0.95（倍 1.4）・パンの不足 0.8（倍 1.1）・他は不足 0.4（買い占め無し）に置いて 1 か月回す。
+        // 計器 f2_s の SelfPanMax（F2Head が自分で Stock・TargetStock・PanicBuyWeight から数える）が手の式の最大（1.4）に一致。1e9 に固定すると赤（突然変異 c）。
+        bool saved = Instruments.On; Instruments.On = true;
+        try
+        {
+            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+            var r = w.Region;
+            w.Coef.PanicBuyWeight = 0.5;
+            foreach (var id in Foods) r.Producers.RemoveAll(s => s.GoodId == id);
+            foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
+            foreach (var g in r.Goods)
+            {
+                if (g.Tier != GoodTier.Staple || g.Id >= r.Markets.Length) continue;
+                var m = r.Markets[g.Id]; m.TargetStock = 1e9;
+                m.Stock = g.Id == Catalog.VegetableId ? 0.05e9 : g.Id == Catalog.BreadId ? 0.2e9 : 0.6e9;
+            }
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var acc = Instruments.F2Of(w)!;
+            double hand = 1.0; int panicN = 0;
+            foreach (var g in r.Goods)
+            {
+                if (g.Tier != GoodTier.Staple || g.Id >= r.Markets.Length) continue;
+                var m = r.Markets[g.Id]; double sc = 1.0 - Math.Min(1.0, Math.Max(0, m.Stock) / m.TargetStock);
+                if (sc > 0.75) { panicN++; hand = Math.Max(hand, 1.0 + w.Coef.PanicBuyWeight * (sc - 0.75) * 4.0); }
+            }
+            Assert.True(panicN == 2, $"対照：買い占めが掛かる主食の財は野菜とパンの 2 財（{panicN}）");
+            Assert.True(Math.Abs(hand - 1.4) <= 0.05, $"対照：手の式の最大 {hand:R}≒1.4（不足 0.95・月の傷みで少し上がる）");
+            Assert.True(Math.Abs(acc.SelfPanMax - hand) <= 1e-9 * hand, $"計器の買い占めの倍の上の端 {acc.SelfPanMax:R}＝手の式 {hand:R}");
         }
         finally { Instruments.On = saved; }
     }
