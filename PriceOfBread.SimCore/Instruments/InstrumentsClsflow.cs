@@ -9,7 +9,7 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string ClsflowHeaderText = "quarter\tyear\tnation\tclassId\tclassName\tsizeK\tbirthsK\tdeathsK\tmoveInK\tmoveOutK"
-        + "\tdischargeOutK\tpromoOutK\tpettyOutK\tartisanDeclineOutK\tjobSearchOutK\tclergyJoinOutK\tclergyExitOutK\triseOutK"
+        + "\tdischargeOutK\tpromoOutK\tpettyOutK\tjobSearchOutK\tclergyJoinOutK\tclergyExitOutK\triseOutK"
         + "\triseFromMiddleK\triseFromMerchantK\triseFromArtisanK"
         + "\tfallOutK\tfallPlacedUpperK\tfallPlacedMiddleK\tfallForcedMiddleK\tfallForcedLowerK\tfallEmptyRegionK"
         + "\tmidFallOutK\tmidFallPlacedMiddleK\tmidFallPlacedLowerK\tmidFallForcedK\tmidFallEmptyRegionK"
@@ -18,7 +18,7 @@ public static partial class Instruments
         + "\truralUrbanInK\truralUrbanOutK";
 
     /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
-    internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtArtisanDecline = 4, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
+    internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
         ClsRtRiseMiddle = 8, ClsRtRiseMerchant = 9, ClsRtRiseArtisan = 10, ClsRtUpperFall = 11, ClsRtMidFall = 12;
 
     /// <summary>段の札（RouteViaPool の中）：0＝直の Move・1＝FillJobs 同じ階級・2＝FillJobs 1 つ下・3＝席を読まない押し込み・4＝住民 0 の州の行き先。</summary>
@@ -26,13 +26,13 @@ public static partial class Instruments
 
     /// <summary>列の添字（sizeK の後ろ・見出しと同じ順）。</summary>
     internal const int ClsBirths = 0, ClsDeaths = 1, ClsMoveIn = 2, ClsMoveOut = 3,
-        ClsDischargeOut = 4, ClsPromoOut = 5, ClsPettyOut = 6, ClsArtisanDeclineOut = 7, ClsJobSearchOut = 8, ClsClergyJoinOut = 9, ClsClergyExitOut = 10, ClsRiseOut = 11,
-        ClsRiseFromMiddle = 12, ClsRiseFromMerchant = 13, ClsRiseFromArtisan = 14,
-        ClsFallOut = 15, ClsFallPlacedUpper = 16, ClsFallPlacedMiddle = 17, ClsFallForcedMiddle = 18, ClsFallForcedLower = 19, ClsFallEmpty = 20,
-        ClsMidFallOut = 21, ClsMidPlacedMiddle = 22, ClsMidPlacedLower = 23, ClsMidForced = 24, ClsMidEmpty = 25,
-        ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30,
-        ClsDeathsFamine = 31, ClsDraftIn = 32, ClsDraftOut = 33, ClsSoldierRedist = 34,
-        ClsRuralUrbanIn = 35, ClsRuralUrbanOut = 36, ClsCols = 37;
+        ClsDischargeOut = 4, ClsPromoOut = 5, ClsPettyOut = 6, ClsJobSearchOut = 7, ClsClergyJoinOut = 8, ClsClergyExitOut = 9, ClsRiseOut = 10,
+        ClsRiseFromMiddle = 11, ClsRiseFromMerchant = 12, ClsRiseFromArtisan = 13,
+        ClsFallOut = 14, ClsFallPlacedUpper = 15, ClsFallPlacedMiddle = 16, ClsFallForcedMiddle = 17, ClsFallForcedLower = 18, ClsFallEmpty = 19,
+        ClsMidFallOut = 20, ClsMidPlacedMiddle = 21, ClsMidPlacedLower = 22, ClsMidForced = 23, ClsMidEmpty = 24,
+        ClsForcedFarmer = 25, ClsForcedWorker = 26, ClsMigIn = 27, ClsMigOut = 28, ClsChildMoved = 29,
+        ClsDeathsFamine = 30, ClsDraftIn = 31, ClsDraftOut = 32, ClsSoldierRedist = 33,
+        ClsRuralUrbanIn = 34, ClsRuralUrbanOut = 35, ClsCols = 36;
 
     /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
     internal sealed class ClsAcc
@@ -97,7 +97,6 @@ public static partial class Instruments
             case ClsRtDischarge: a.Add(fc, ClsDischargeOut, outK); break;
             case ClsRtPromo: a.Add(fc, ClsPromoOut, outK); break;
             case ClsRtPetty: a.Add(fc, ClsPettyOut, outK); break;
-            case ClsRtArtisanDecline: a.Add(fc, ClsArtisanDeclineOut, outK); break;
             case ClsRtJobSearch: a.Add(fc, ClsJobSearchOut, outK); break;
             case ClsRtClergyJoin: a.Add(fc, ClsClergyJoinOut, outK); break;
             case ClsRtClergyExit: a.Add(fc, ClsClergyExitOut, outK); break;

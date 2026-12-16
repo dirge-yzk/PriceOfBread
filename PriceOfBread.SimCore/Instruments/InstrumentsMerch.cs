@@ -34,19 +34,13 @@ public static partial class Instruments
     }
 
     /// <summary>
-    /// アンカー＝f≦0 なら州の平均資産（Σmax(0,貯蓄)÷Σ人数・門の時点で再計算）・f＞0 なら (1−f)×平均＋f×自分の年所得÷人数。〔履歴 InstrumentsMerch.cs#5〕
+    /// (1940) 門＝商人の 1 人あたりの稼ぎ÷点（Meritocracy の AttractRatio と同じ x を受け取る）が 1 未満。持ち金の列 SavPerCap は記録のまま。〔履歴 InstrumentsMerch.cs#5〕
     /// </summary>
-    internal static void MerchGate(Region r, Pop mt, Coefficients c)
+    internal static void MerchGate(Region r, Pop mt, double x)
     {
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
-        double total = 0, sav = 0;
-        foreach (var p in r.Pops) { total += p.Size; sav += System.Math.Max(0, p.Savings.Value); }
-        double avg = total > 0 ? sav / total : 0;
-        double f = c.FallAnchorReform, anchor = avg;
-        if (f > 0) anchor = (1.0 - f) * avg + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(mt.EarnedPerMonth.Value, mt.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, mt.Size));
-        double pc = mt.Savings.Value / System.Math.Max(MerchEps, mt.Size);
         a.SavPerCap = mt.Size > MerchEps ? mt.Savings.Value / mt.Size : double.NaN;
-        a.GateIn = mt.Size > MerchEps && pc < c.MiddleFallThreshold * anchor ? 1 : 0;
+        a.GateIn = mt.Size > MerchEps && x < 1.0 ? 1 : 0;   // (1940) c274pv 中流の出の門＝商人の稼ぎ÷点 x＜1（旧の持ち金÷MiddleFallThreshold×物差しは消した）
     }
 
     /// <summary>

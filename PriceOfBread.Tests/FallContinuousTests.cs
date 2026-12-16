@@ -18,7 +18,7 @@ public class FallContinuousTests
         var c = sim.World.Coef;
         // 転落だけを残す（昇格・職探し・小商い・職人の衰え・聖職の出入り・昇進は 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         var r = sim.World.Region;
@@ -61,9 +61,8 @@ public class FallContinuousTests
     }
 
     private static double UpRate => new Coefficients().UpperFallRatePerQuarter.Value;
-    private static double MidRate => new Coefficients().MiddleFallRatePerQuarter.Value;
+    private static double MidRate => new Coefficients().MiddleExitRatePerQuarter.Value;
     private static double UpLine => new Coefficients().UpperFallThreshold;
-    private static double MidLine => new Coefficients().MiddleFallThreshold;
 
     [Fact]
     public void G1_資本家は旧の破産の線の上と下で落ちる割合が跳ばない()
@@ -92,9 +91,9 @@ public class FallContinuousTests
     [Fact]
     public void G4_職人も旧の破産の線の上と下で落ちる割合が跳ばない()
     {
+        // (1940) c274pv 職人の出は持ち金を読まない＝稼ぎ 0（x＝0）の職人は持ち金に依らず 率×(1−0)（㉜ の改め：旧の深さの式を新しい規則の式へ書き換えた・跳ばない性質は残す）
         double above = DropShare(1, 0.101), below = DropShare(1, 0.099);
-        double depth = (MidLine - 0.1) / MidLine;
-        Assert.True(above > 0.5 * MidRate * depth, $"前提：線の下の職人が落ちない（{above:E3}）");
+        Assert.True(System.Math.Abs(above - MidRate) <= 1e-9, $"稼ぎ 0 の職人の出 {above:R} が率 {MidRate} でない");
         Assert.True(System.Math.Abs(below - above) <= 0.1 * MidRate, $"職人が旧の破産の線で跳んだ（上 {above:E4}・下 {below:E4}・率 {MidRate}）");
     }
 
@@ -104,7 +103,7 @@ public class FallContinuousTests
         var sim = Board();
         var c = sim.World.Coef; var r = sim.World.Region;
         Place(r, r.InvestorPopIndex, 0.3 * UpLine, c);
-        Place(r, r.ArtisanPopIndex, 0.3 * MidLine, c);
+        Place(r, r.ArtisanPopIndex, 0.3 * UpLine, c);   // (1940) 職人の出は持ち金を読まない＝置く値は任意
         double n0 = 0, s0 = 0;
         foreach (var reg in sim.World.Regions) foreach (var p in reg.Pops) { n0 += p.Size; s0 += p.Savings.Value; }
         double cap0 = r.Pops[r.InvestorPopIndex].Size;

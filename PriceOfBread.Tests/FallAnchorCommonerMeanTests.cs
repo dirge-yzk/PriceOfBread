@@ -59,7 +59,7 @@ public class FallAnchorCommonerMeanTests
 
     private static void NoFall(Coefficients c)
     {
-        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
     }
 
     /// <summary>(1806) c240cr 昇格（資本家へ）の他の道を止める（商人の減り＝昇格だけにする）。</summary>
@@ -67,7 +67,7 @@ public class FallAnchorCommonerMeanTests
     {
         NoFall(c);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
     }
 

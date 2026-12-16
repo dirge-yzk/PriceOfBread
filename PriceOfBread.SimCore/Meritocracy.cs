@@ -82,9 +82,10 @@ public static class Meritocracy
                 if (attract <= 1.0) continue;
                 double minorityF = MinorityFactor(w, c, m, from);
                 double gateEdu = targets[i] == r.BureaucratPopIndex ? eliteEducationFill : gateEduPro;
-                double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0) * minorityF;
+                // (1940) c274pv 入り＝(x−1)（x＝行き先の 1 人あたりの稼ぎ÷点・点＝労働者の 1 人あたりの稼ぎ×PromotionPremium）・頭打ちなし（台帳 A101）。出し手の人数を越える分は Move が削る
+                double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * (attract - 1.0) * minorityF;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
-                Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
+                Move(from, t, flow, c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
 
             if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
@@ -99,28 +100,11 @@ public static class Meritocracy
                     double attract = AttractRatio(t, fromIncome, c);
                     if (attract > 1.0)
                     {
-                        double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(attract - 1.0, 1.0), from.Size);
+                        double petty = c.PettyEntryRatePerQuarter.Value * from.Size * (attract - 1.0);   // (1940) 頭打ちなし・出し手の人数を越える分は Move が削る
                         double szP0 = ins ? t.Size : 0;
                         if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
                         Move(from, t, petty, c);
                         if (ins) Instruments.MerchRoute(r, pi == 1 ? 0 : 1, t.Size - szP0);
-                    }
-                }
-            }
-
-            if (c.ArtisanDeclineRatePerQuarter.Value > 0 && r.ArtisanPopIndex >= 0)
-            {
-                var artisan = r.Pops[r.ArtisanPopIndex];
-                if (artisan.Size > Eps && from.Size > Eps)
-                {
-                    double artIncome = Math.Max(0, artisan.EarnedPerMonth.Value) / artisan.Size;
-                    double wrkIncome = Math.Max(0, from.EarnedPerMonth.Value) / from.Size;
-                    double attract = wrkIncome / Math.Max(Eps, artIncome * c.PromotionPremium);
-                    if (attract > 1.0)
-                    {
-                        double f = Math.Min(c.ArtisanDeclineRatePerQuarter.Value * artisan.Size * Math.Min(attract - 1.0, 1.0), artisan.Size);
-                        if (ins) Instruments.ClsRoute(Instruments.ClsRtArtisanDecline);   // (1496) clsflow_s
-                        RouteViaPool(r, w, m, avgPerCap, artisan, 1, f, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     }
                 }
             }
@@ -216,50 +200,21 @@ public static class Meritocracy
                 }
             }
 
-            if (avgPerCap > Eps)
-                for (int i = 0; i < tn; i++)
-                {
-                    var t = r.Pops[targets[i]];
-                    if (t.Size <= Eps) continue;
-                    double pc5 = AssetPerCap(t);
-                    double thr5 = c.MiddleFallThreshold * FallAnchor(t, fallAvg, c);
-                    if (pc5 < thr5)
-                    {
-                        double depth5 = FallDepth(pc5, thr5, false);
-                        if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                        RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
-                    }
-                }
-
-            if (r.MerchantPopIndex >= 0 && avgPerCap > Eps)
+            // (1940) c274pv 中流の出（台帳 A101・入りと同じ点で両向き）：x＝その層の 1 人あたりの稼ぎ÷点（入りと同じ AttractRatio）・x＜1 の時だけ
+            // 出＝MiddleExitRatePerQuarter×(1−x)×人数（頭打ちなし・1 四半期に率まで＝層を空にしない）。範囲は中流の全て（技師・教師・官僚・医者・研究者・商人・職人）。
+            // 旧の転落（持ち金÷MiddleFallThreshold×物差しの深さ）と職人の衰え（ArtisanDeclineRatePerQuarter）は消した＝出口は 1 本。
+            for (int i = 0; i < tn + 2; i++)
             {
-                var mt = r.Pops[r.MerchantPopIndex];
-                double pcM = mt.Size > Eps ? AssetPerCap(mt) : 0;
-                double thrM = c.MiddleFallThreshold * FallAnchor(mt, fallAvg, c);
-                if (ins) Instruments.MerchGate(r, mt, c);
-                if (mt.Size > Eps && pcM < thrM)
-                {
-                    double depthM = FallDepth(pcM, thrM, false);
-                    double szF0 = ins ? mt.Size : 0;
-                    if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                    RouteViaPool(r, w, m, avgPerCap, mt, 1, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
-                    if (ins) Instruments.MerchRoute(r, 3, szF0 - mt.Size);
-                }
-            }
-
-            if (r.ArtisanPopIndex >= 0 && avgPerCap > Eps)
-            {
-                var artisan = r.Pops[r.ArtisanPopIndex];
-                double pc = artisan.Size > Eps ? AssetPerCap(artisan) : 0;
-                double anc6 = FallAnchor(artisan, fallAvg, c);
-                if (artisan.Size > Eps && pc < c.MiddleFallThreshold * anc6)
-                {
-                    double depth6 = FallDepth(pc, c.MiddleFallThreshold * anc6, false);
-                    double szA0 = ins ? artisan.Size : 0;
-                    if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                    RouteViaPool(r, w, m, avgPerCap, artisan, 1, c.MiddleFallRatePerQuarter.Value * depth6 * artisan.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
-                    if (ins) Instruments.MerchRoute(r, 4, szA0 - artisan.Size);
-                }
+                int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
+                if (idx < 0) continue;
+                var t = r.Pops[idx];
+                double x = AttractRatio(t, fromIncome, c);
+                if (ins && i == tn) Instruments.MerchGate(r, t, x);
+                if (t.Size <= Eps || !(x < 1.0)) continue;
+                double szE0 = ins ? t.Size : 0;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
+                RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                if (ins && i >= tn) Instruments.MerchRoute(r, i == tn ? 3 : 4, szE0 - t.Size);
             }
 
             volunteers += Math.Max(0, soldierVac0 - soldierVac);
@@ -462,8 +417,14 @@ public static class Meritocracy
             ? Math.Max(0, 1.0 - c.MinorityPromotionPenalty * (1.0 - c.MinorityPenaltyModernBlend * m) * (1.0 - from.CoreEthnicShare.Value))
             : 1.0;
 
-    private static double AttractRatio(Pop t, double fromIncome, Coefficients c)
-        => Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size) / Math.Max(Eps, fromIncome * c.PromotionPremium);
+    /// <summary>x＝t の 1 人あたりの稼ぎ÷点（点＝出し手の 1 人あたりの稼ぎ×PromotionPremium）。入り（x−1）と中流の出（率×(1−x)）が同じ x を読む。
+    /// (1940) 0÷0 の決まり：t の稼ぎと点が両方 0 なら 1（動かない）。点だけ 0 なら大きな値（入り）・t の稼ぎだけ 0 なら 0（出は率まで）。</summary>
+    internal static double AttractRatio(Pop t, double fromIncome, Coefficients c)
+    {
+        double own = Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
+        if (own <= Eps && point <= Eps) return 1.0;
+        return own / Math.Max(Eps, point);
+    }
 
     private static double AssetPerCap(Pop p)
         => p.Savings.Value / Math.Max(Eps, p.Size);

@@ -232,10 +232,9 @@ public class UnitTypeTests
         //   法の率・下限・昇格の比率は Share。EmigrationRate（機会差 1 あたりの率）・MinorityPromotionPenalty・JobPoolTemperature・JobSearchUsesEma は移していない
         (typeof(Coefficients), "CapitalRiseRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "UpperFallRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "MiddleFallRatePerQuarter", typeof(RatePerQuarter)),
+        (typeof(Coefficients), "MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyJoinRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "ArtisanDeclineRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "JobSearchRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "PromotionSpeedPerQuarter", typeof(RatePerQuarter)),
@@ -610,9 +609,9 @@ public class UnitTypeTests
     {
         (string Name, Type Type)[] fields =
         [
-            ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleFallRatePerQuarter", typeof(RatePerQuarter)),
+            ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
             ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
-            ("ArtisanDeclineRatePerQuarter", typeof(RatePerQuarter)), ("JobSearchRatePerQuarter", typeof(RatePerQuarter)), ("PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
+            ("JobSearchRatePerQuarter", typeof(RatePerQuarter)), ("PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
             ("PromotionSpeedPerQuarter", typeof(RatePerQuarter)), ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
             ("PopGrowthRatePerMonth", typeof(RatePerMonth)), ("CrudeBirthRatePerYear", typeof(RatePerYear)),
             ("ClergyFloorShare", typeof(Share)), ("ReligiousProfessionShare", typeof(Share)),
@@ -637,7 +636,8 @@ public class UnitTypeTests
             Assert.Equal(BitConverter.DoubleToInt64Bits((k + 2) / 13.0), BitConverter.DoubleToInt64Bits(got));
         }
         foreach (var old in new[] { "CapitalRiseRate", "UpperFallRate", "MiddleFallRate", "BankruptcyFallRate", "ClergyJoinRate", "ClergyExitRate", "ArtisanDeclineRate", "JobSearchRate",
-                                    "PettyEntryRate", "PromotionSpeed", "EmigrationMaxFrac", "ImmigrationReceiveCapFrac", "ColonySettlerRate", "PopGrowthRate", "CrudeBirthRate" })
+                                    "PettyEntryRate", "PromotionSpeed", "EmigrationMaxFrac", "ImmigrationReceiveCapFrac", "ColonySettlerRate", "PopGrowthRate", "CrudeBirthRate",
+                                    "MiddleFallRatePerQuarter", "ArtisanDeclineRatePerQuarter", "MiddleFallThreshold" })
             Assert.Null(typeof(Coefficients).GetField(old));   // 改名前の欄が残っていない（POB_COEF の旧名は〈存在しない係数名〉で止まる）
     }
 
