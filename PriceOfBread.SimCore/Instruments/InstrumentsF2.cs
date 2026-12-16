@@ -16,7 +16,8 @@ public static partial class Instruments
         + "\tz0RegN\tz0PopN\tz0BudMoney\tz0OldMoney\tz0NewMoney\tz0EngMoney\tz0OldOver1N\tz0NewOver1N\tz0EngOver1N\tz0OldOver2N\tz0EngOver2N\tz0OldMax\tz0EngMax\tebBindN\tebBindMoney"
         + "\tswRegN\tswPopN\tswBudMoney\tswOldMoney\tswNewMoney\tswEngMoney\tswOldOver1N\tswNewOver1N\tswEngOver1N\tswPartRegN\tswPartOldOver1N\tswPartEngOver1N\tswTinyRegN\tswEngMax"   // (1909) c267sw：2 回目を回した州×月（初めの予算＞0 の POP がある）の数・POP の行の数・初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔(1785) の空の棚の判定と積み U〕・新の形〔配り率の見込み ρ'＝min(1, 在庫÷上限の和) と届かない分の縛り τ'〕・エンジンの記した値）・金額÷予算が 1 を超える行の数・配り率 0〜1 の財が最後でない州×月とその中の 1 を超える行（旧・エンジン）・在庫が 0＜S≦1e-9×上限の和 の財がある州×月・エンジンの比の最大   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
         + "\tswTakeN\tswTakeMoveQty\tswTakeGainN"
-        + "\tdblCountN\toverBudgetPopK\tbelowCheapPopK";   // (1935) c273ff：λ の 3 列を消し、州×月の二重計上の件数（エンジンの作業欄の写し）と、計器の式で籠の費用＞手元の額の人口・最も安い籠にも届かない人口   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
+        + "\tdblCountN\toverBudgetPopK\tbelowCheapPopK"
+        + "\tdblExcessQty\tdblRelMax\tdblRealN";   // (1944) c275ff：二重計上の超えた量 Σmax(0, 記した和−(ΣM＋買い占め))・州×月の相対の超えの最大（÷(ΣM＋買い占め)）・相対 1e−9 を超えた州×月の件数（丸めと本物を分ける）   // (1935) c273ff：λ の 3 列を消し、州×月の二重計上の件数（エンジンの作業欄の写し）と、計器の式で籠の費用＞手元の額の人口・最も安い籠にも届かない人口   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
     static readonly int[] F2Foods = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId, Catalog.PreservedMeatId, Catalog.DriedFishId, Catalog.CannedFoodId];   // (1935) f2c_s の列の順（食の 8 財）
@@ -24,7 +25,7 @@ public static partial class Instruments
 
     internal sealed class F2Acc
     {
-        public double AllPopK, MarketNeed, BelowMin, DblN, OverBud, BelowCheap, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
+        public double AllPopK, MarketNeed, BelowMin, DblN, DblExc, DblRelMax, DblRealN, OverBud, BelowCheap, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
         public double CMinOld, CMinStock, UnmetAboveMinStock;   // (1718)
         public readonly double[] Got2Good = new double[F2Staples.Length];
         public readonly double[] Rest2Good = new double[F2Staples.Length];   // (1718)
@@ -147,11 +148,19 @@ public static partial class Instruments
     }
 
     /// <summary>消費の財のループの後：主食 5 財の階級の買った量の和（計器が自分で読む）と 2 回目に移した量（旗 0 は null＝0）を貯める。</summary>
-    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null, bool dbl = false)
+    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null, double hhRec = 0, double mTot = 0)
     {
         if (!Tg.F2 || w.WarmupFrozen) return;
         var a = F2Accs.GetValue(w, _ => new F2Acc());
-        if (dbl) a.DblN += 1;   // (1935) 二重計上の州×月
+        if (hhRec > mTot * (1 + 1e-12) + 1e-9) a.DblN += 1;   // (1935) 二重計上の州×月（判定は (1935) の追記 3 (d) のまま）
+        double exc = hhRec - mTot;   // (1944) 超えた量（家計の記した食の需要の和−(ΣM＋買い占めの分)）
+        if (exc > 0)
+        {
+            a.DblExc += exc;
+            double rel = mTot > 0 ? exc / mTot : 1.0;   // 分母 0 で記した量が正＝全てが超え（相対 1 と書く・非有限を書かない）
+            if (rel > a.DblRelMax) a.DblRelMax = rel;
+            if (exc > mTot * 1e-9) a.DblRealN += 1;   // (1944) 丸めと本物を分ける線＝相対 1e−9（事前登録 m1944 §3）
+        }
         for (int k = 0; k < F2Foods.Length; k++)   // (1935) 階級の買えた量（PopBought の純記帳）と食費（買えた量×m.Price）
         {
             int g = F2Foods[k];
@@ -373,7 +382,7 @@ public static partial class Instruments
             sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
             sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
             foreach (var v in new[] { a.Z0RegN, a.Z0PopN, a.Z0Bud, a.Z0Old, a.Z0New, a.Z0Eng, a.Z0Old1, a.Z0New1, a.Z0Eng1, a.Z0Old2, a.Z0Eng2, a.Z0OldMax, a.Z0EngMax, a.EbBindN, a.EbBindMoney }) sb.Append('\t').Append(FR(v));
-            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain, a.DblN, a.OverBud, a.BelowCheap }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
+            foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain, a.DblN, a.OverBud, a.BelowCheap, a.DblExc, a.DblRelMax, a.DblRealN }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
             sk.W.WriteLine(sb.ToString());
             if (yearLabel % 10 == 0 && q % 4 == 3)   // (1935) f2c_s：年が 10 の倍数の年の第 4 四半期だけ
             {
@@ -390,7 +399,7 @@ public static partial class Instruments
                 }
             }
             System.Array.Clear(a.CPop); System.Array.Clear(a.CSub); System.Array.Clear(a.CSubV); System.Array.Clear(a.CFlow); System.Array.Clear(a.CPW); System.Array.Clear(a.CCNow); System.Array.Clear(a.CSpend); System.Array.Clear(a.CQty);   // (1935)
-            a.AllPopK = a.MarketNeed = a.DblN = a.OverBud = a.BelowCheap = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
+            a.AllPopK = a.MarketNeed = a.DblN = a.DblExc = a.DblRelMax = a.DblRealN = a.OverBud = a.BelowCheap = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
