@@ -131,6 +131,76 @@ public class StateBuildOrderTests
         Assert.Equal(ri, w.Regions.IndexOf(rg));
     }
 
+    /// <summary>TM3：同じ財の工事中（傷みの補修）の国営の 1 棟の工場を 2 つの州に置き、四半期の初日の AI の月の枠を〈上げた 1 棟の見込み 1.5 個ぶん〉にする。
+    /// 工事中の作り手の上げも上げた 1 棟の見込みを枠に足すなら、同じ四半期に上がるのは 1 つだけ。対照：枠を大きくすると 2 つとも上がる（どちらも候補である確かめ）。
+    /// 上げた分を枠に足さない形（腕の前の反証役の中 2 の前）に戻すと 2 つとも上がって赤。</summary>
+    [Fact]
+    public void TM3_工事中の作り手の上げも月の枠を通る()
+    {
+        var (w0, _, a0, _, b0, _) = InBuildBoard(capInEst: 1e6);
+        Assert.Equal(2, a0.StateTarget); Assert.Equal(2, b0.StateTarget);   // 対照：枠が大きければ 2 つとも上がる
+        var (w, _, a, _, b, others) = InBuildBoard(capInEst: 1.5);
+        Assert.Equal(0, others);   // 盤面：ほかの州の上げが枠を食っていない
+        Assert.Equal(1, (a.StateTarget == 2 ? 1 : 0) + (b.StateTarget == 2 ? 1 : 0));   // 枠は 1 棟ぶん＝上がるのは 1 つ
+        Assert.True(a.ConstructionLeft > 0 && b.ConstructionLeft > 0, "補修の工事は続く");
+    }
+
+    /// <summary>TM3 の盤面：TM2 と同じ 4 国の英国で、同じ財 g の作り手を 2 つの州で 1 棟の国営の工場にし、1 か月傷めて月末に補修を着工させてから、
+    /// 月の枠（0.10×財政の緩衝）を〈上げた 1 棟の見込みの大きい方×capInEst〉に置いて DecideQuarter を 1 回呼ぶ。ほかの州の席の道の作り手は Scale 0（候補にしない）。</summary>
+    private static (World w, Region ra, Producer a, Region rb, Producer b, int others) InBuildBoard(double capInEst)
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
+        var w = sim.Nations[2].World;
+        w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0); w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7);
+        w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
+        w.WorldGoodsPrices = null;
+        foreach (var r in w.Regions)
+        {
+            r.SlotsPlaced = true;
+            for (int g = 0; g < r.Markets.Length && g < Catalog.RefPrices.Length; g++)
+            { r.Markets[g].Price = 0.5 * Catalog.RefPrices[g] * Math.Max(r.PriceLevel, 1e-9); r.Markets[g].LastRation = new Share(1.0); }
+            foreach (var p in r.Producers) { p.ConstructionLeft = 0; p.BuiltScale = 0; p.StateTarget = 0; }
+        }
+        Producer? Pick(Region r, int g)
+        {
+            if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) return null;
+            var p = World.FindFactory(r, g);
+            return p is not null && p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p) && !p.Bankrupt && Discovery.Gate(r, p) > 0 ? p : null;
+        }
+        Region? ra = null, rb = null; Producer? a = null, b = null;
+        for (int g = 0; g < Catalog.Goods.Length && rb is null; g++)
+        {
+            if (Catalog.Goods[g].Tier == GoodTier.Service) continue;
+            ra = null; a = null;
+            foreach (var r in w.Regions)
+            {
+                var p = Pick(r, g);
+                if (p is null) continue;
+                if (ra is null) { ra = r; a = p; } else { rb = r; b = p; break; }
+            }
+        }
+        Assert.True(rb is not null && a is not null && b is not null, "前提：同じ財の工場を置ける州が 2 つ");
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+        foreach (var (r, p) in new[] { (ra!, a!), (rb!, b!) })
+        {
+            double u = FactoryEquipment.UnitSeats(p, w.Coef, true);
+            p.Scale = u; p.Capacity = u; p.Output = u; p.BuiltScale = u; p.StateTarget = 1; p.SmoothedMargin = 0.5;
+            r.Markets[p.GoodId].Price = 4.0 * Catalog.RefPrices[p.GoodId] * Math.Max(r.PriceLevel, 1e-9);
+            FactoryEquipment.WearSlots(r, w.Coef.IndDepreciation, null);   // 月の傷み
+        }
+        w.StepStateTargets();   // 月末：補修を着工
+        Assert.True(a!.ConstructionLeft > 0 && b!.ConstructionLeft > 0, "前提：2 つとも補修の工事中");
+        double ea = UtilityAgent.NewFacilityOutlayPerMonth(w, ra!, a, 2), eb = UtilityAgent.NewFacilityOutlayPerMonth(w, rb!, b, 2);
+        Assert.True(ea > 0 && eb > 0 && Math.Min(ea, eb) > 0.6 * Math.Max(ea, eb), $"前提：上げた 1 棟の見込みが近い {ea} {eb}");
+        double cap = capInEst * Math.Max(ea, eb);
+        w.LastAdminClaimPerMonth = new MoneyPerMonth(cap / (0.10 * w.Coef.FiscalStressBufferMonths));   // 月の枠＝0.10×緩衝（SelfPlay.FacilityBuildOutlayShare）
+        Assert.True(Math.Abs(0.10 * UtilityAgent.FiscalBufferOf(w) - cap) < 1e-6 * cap, "前提：月の枠");
+        new UtilityAgent().DecideQuarter(w);   // 四半期の初日
+        int others = 0;
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (!ReferenceEquals(p, a) && !ReferenceEquals(p, b) && p.StateTarget > 0) others++;
+        return (w, ra!, a, rb!, b, others);
+    }
+
     /// <summary>TR1：置く前の州の国営の作り手（持分は置く前の棟の整数倍＝どの丸めでも静まる・頭数を大きくして置いた後に 1 棟以上の端数）を切り捨ての棟の目標で置き、PlaceSlots で席へ置き直した翌月に、国営の建設も売りも起きない。
     /// 対照：目標を 1 上げると同じ盤面で着工する（建てられる盤面であることの確かめ）。合わせ直しを切り上げ（覆う棟）に戻すと端数を建てて赤。</summary>
     [Fact]
