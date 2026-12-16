@@ -116,3 +116,30 @@ m10 が緑のままなら、同じ線で補助の率を置いた盤面の試験�
 (iii) 式の端と単位：単位は月の率（儲け÷建設費・h は国債の利回りの月の率）。P≦0→NaN（今のまま・選ばれない）。U＞0。mc≦1e-9→margin 0（エンジンと同じ）。F1≦T0→ΔS＝0→ΔV＝0→s＝−h。W0＋d≦0→Δf＝0。値段≦mc→採算 0→v＝0→s＝−h。k＋h≦0→係数 0。NaN の値段→v は 0（NonSeatValue の非有限は 0）・T0 の clamp は NaN を返しうる→ΔS は Math.Max(0, NaN)＝NaN→非有限の ΔV は 0。BuiltScale が ScaleMax を超えると F0＝F1＝ScaleMax→ΔS＝0。
 (iv) §5。
 後半への申し送り：フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
+
+== 11. 追記（前半・実装の後・腕の前＝世界の腕はまだ回っていない）— 書いたモデル: Claude Opus 5.5 ==
+実装 fa0a23166（SelfPlay.cs だけ・(1971) の土台＋§1 (c)〜(f)）・試験 d67cf14b1・計算量の表 276c08a2d。形は §1 のまま（形の変え直し 0 回）。旗は無い＝実装のコミットが新の既定（⑤の〈旗の既定を 1 にするコミット〉は無い）。
+1 回目の試験（隔離ビルド D:/PoB_work/c283ns_art）：対象の 15 クラス 118 本と走査の束 fixed28（166 本）。見た赤と直し（どれも試験の側・SimCore は §1 のまま）：
+- 新しい試験の盤面（自分の線の試験・コミットの前）：投入なしの RGO が盤面に無い→投入の値段を 0 に置く形へ。N7 の補助の盤面は国の持分 1 で補助が乗らない→Scale 2.0 と値段 mc×1.5 へ。
+- 種の選び直し（前提が成り立つ種へ・規則の検査は変えない）：SteelMarketAiTests の PickBuildable（:43）と OpeningFiscalAlignTests の Pick（:146）・:295 を席になる工場（FactoryEquipment.Eligible）へ。理由：選ばれていた RGO は値段が mc を上回る＝民間の目標 1＋margin が床の後（BuiltScale 0＋u＝0.5）より上＝新の規則で 1 棟が Scale を動かさず建たない（財政ガード・並行着工・連鎖の目・0 の 131 の番人の前提〈候補が建ちうる〉が成り立たない）。Assert の文と閾値は変えない。
+  0 の 131（SteelMarketAiTests :91）は選んだ工場が置く前の州で器の外＝投入の費用が自国の値段を超える→投入の値段を 0 に置く。
+- 写しの口（㉜ の改め・旧の規則の写しが新の規則で効かない型）：BuildFillOutsideTests W1・W3・W4、InstrumentsViTests VI4（器の外の RGO の点数が −h）。直し：StateBuildSignalTests の PrepNonSeat（:84〜95）が、1 棟が Scale を動かさない個体（T0≧F1）だけ、自分の費用を値段÷1.5（margin 0.5）に、BuiltScale を 1.5 に置く（StateTarget は動かさない＝意志の件数を変えない）。SteerNonSeat（:111〜）は ΔS＝max(0, F1−T0)・T0 の上の取り分・k÷(k＋h) で Productivity を解く（写しは SelfPlay の NonSeatScaleTarget を読む＝盤面の置きだけ・Assert の期待には使わない）。4 本の試験ファイルは変えていない。
+  旧の盤面に番人を固定する形に当たらない理由：写しの口は新の規則の式で率を置く（旧の当量へ戻すと N1・N2・N6・S4 が赤＝下の m1）。
+- 計算量の宣言の表（WriterRatchetTests:544・★(749) 軌道の件数の写し）：覇権の判定の国×国 3,706,077→2,464,118（−33.5%）。取り直した番人はこの 1 行だけ。建設の見た件数は宣言の内（取り直し無し）。取り直しの後 WriterRatchetTests 60 本緑。
+- 持ち主の外の BuildSeesVacancyTests・GenderTests・StateFractionalBuildTests は緑（t4）。
+最後の対象の試験：15 クラス 118 本緑（D:/PoB_work/c283ns_work/t4.trx）。走査の束は WriterRatchet の 1 本だけ赤→取り直して緑（t1s.trx・t5.trx）。
+試験の数：4147→4155（StateBuildMarginalTests 8 本・FullLength 6 は変えない）。腕 Z への宣言は §9 のまま（挙動の線＝腕 Z の木に入れない・--tests-delta +8）。
+突然変異の結果（使い捨ての木・基 d67cf14b1・台本 scripts/instruments/c283ns/mutate.sh と mut.py・出力 measurements/m1975_20261217/mutation.txt・生 D:/PoB_work/c283ns_work/mut_res_m*）：
+| m0 | 変えない | 赤 0（14 本緑） |
+| m1 | 旧の当量の平均の率 | N1・N2・N6・H1・S4・0 の 131 が赤（N5 は −h のまま緑＝予言どおり） |
+| m2 | Scale 0 の Δf を 0 | N2 が赤 |
+| m3 | h×U を外す | H1・N1・N2・N5・N6・S4・0 の 131 が赤 |
+| m4 | 民間の目標を引かない（T0＝F0） | N5 が赤 |
+| m5 | 今の下限を引かない（T0＝min(R, ScaleMax)） | N1・N6・H1 が赤 |
+| m6 | k÷(k＋h) を外す | N1・N6・H1 が赤（N2 は置く前の州で係数 1＝緑） |
+| m7 | 今の Scale を引く（(1971) の形） | N6 が赤 |
+| m8 | 儲けの率を読まない（点数の元を定数 1） | N1〜N3・N5・N6・H1・S1〜S5・0 の 131 が赤 |
+| m9 | 席の候補も限界の率 | N3・S1・S2・S3・S5 が赤 |
+| m10 | 写しの margin に補助を掛けない | N7 が赤（N7 (b) の補助の盤面＝§4 で〈緑なら足す〉と書いた盤面を最初の試験のコミットに入れた） |
+予言した赤は全て赤。予言より多い赤：m3 の N5・N6・S4・0 の 131、m5 の N1・H1（率の値の Assert.Equal が外れる＝赤の側へ多い）。旗 0 の盤面（旧の規則＝m1）で N1・N2・S4 が赤（門は何もしない実装で落ちる）。
+後半への申し送り：フルスイート（SKIPINS=1・Tests.Ui を含む）は腕の前の反証役の指摘を直した後に 1 回。計算量の宣言の表は軌道の件数の写し＝反証の直しで SimCore が変われば取り直しがありうる。
