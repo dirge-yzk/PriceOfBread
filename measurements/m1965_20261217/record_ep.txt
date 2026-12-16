@@ -1,0 +1,16 @@
+(1965) 線 c281ep 前半の記録（書き手 Claude Opus 5.5）
+- 事前登録 18fb3aa3d・試験 94308b24c・実装 609951b7d・突然変異の台本 54eb9959f。
+- 旧の形（5efe51820）で対象の試験：13 本のうち 2 本赤（新しい T1・T2 の C の Assert）・既存 11 本緑。
+- 新の形（609951b7d）で対象の試験：13 本緑。
+- 突然変異（使い捨ての木・HEAD 54eb9959f）：m1・m2 ともに T1・T2 赤、既存 11 本緑（mut_ep.txt）。事前登録 [5] の予言どおり。
+- 走査の束（pob_filter fixed28 scan・609951b7d の後の木 54eb9959f・SimCore は同じ）：302 本緑（8 分 52 秒・同時の重い仕事 0）。
+- MultiNationSim.cs の差分：5 行の置き換え（+0 行）。
+- フルスイートは回していない（後半の担当）。
+
+[後半 12-17] 腕の前の反証役：高 0・中 0・低 1（注の〈決まり 5〉の場所）→ 525b3dc62 で注に docs/分野の参照表.md を書き足した（行の数・式は不変）。
+フルスイート（SKIPINS=1・Tests.Ui を含む・FullLength は分けた）：木 525b3dc62・起動 04:08:50・終わり 04:44:54（約 36 分）・同時に走っていた重い仕事は他の線の 1 本（heavy_c281em.run）。
+- 合計 4131（Tests 3769＝H1 36・H2 94・I1 345・I2 435・R 2859／Tests.Ui 362）・合格 4130・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS の束の物）。
+- --list-tests 4131 と trx の和が一致・欠け 0・重複 0。基線 4129 ＋ 足した 2 本＝4131（予言どおり）。
+- FullLength 6 本緑・savetest OK（61 カ国・最大相対差 0）・leakhunt 完走（保存則違反なし）。
+- 写し：measurements/m1965_20261217/suite_ep.txt。trx は D:/PoB_work/c281ep_work/trx。
+フルスイートの後の SimCore の差分：0 行（git diff --stat 525b3dc62 -- PriceOfBread.SimCore）＝回し直しなし。
