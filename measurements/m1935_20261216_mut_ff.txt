@@ -1,0 +1,14 @@
+(1935) c273ff 突然変異の表（使い捨ての木 D:/PoB_work/c273ff_work/mut_tree・頭 c64d7f807・台本 scripts/instruments/c273ff/mut_ff.py・2026-12-16 07:07）
+列：名・当てた形・赤の数（失敗, 合格）・赤になった試験。M6 の StapleBudgetBindTests.G3 は突然変異の前の木でも赤（旧の 5 財の籠の規則の番人＝後半が書き換える）＝M6 だけの赤は G1・G4・N2・N5・N8・N9。
+M1	作者 12-14 の (P−p) の正の部分	赤 8（('8', '6')）	FoodMixTests.T1・FoodMixTests.T11・FoodMixTests.T2・FoodMixTests.T4・FoodMixTests.T5・FoodMixTests.T6・FoodMixTests.T8・FoodMixTests.T9
+M2	P を b÷M（手元の額の全額）	赤 2（('2', '12')）	FoodMixTests.T10・FoodMixTests.T9
+M3	X を最も安い 1 財に記す	赤 1（('1', '13')）	FoodMixTests.T6
+M4	X を混ざりの重み（e）の比で記す	赤 1（('1', '13')）	FoodMixTests.T6
+M5	1 回目に家計の全量を記す（2 度記し）	赤 1（('1', '13')）	FoodMixTests.T6
+M6	空の棚の判定を段差に戻す（ρ̂＝1）	赤 7（('7', '22')）	StapleBudgetBindTests.G1・StapleBudgetBindTests.G3・StapleBudgetBindTests.G4・StapleBudgetBindTests.N2・StapleBudgetBindTests.N5・StapleBudgetBindTests.N8・StapleBudgetBindTests.N9
+M7	重み e を外す	赤 2（('2', '12')）	FoodMixTests.T2・FoodMixTests.T3
+M8	p_min を引かない	赤 1（('1', '13')）	FoodMixTests.T2
+M9	P′ を解かず比例で縮めるだけ	赤 1（('1', '13')）	FoodMixTests.T11
+M10	P から自給の値を外す	赤 1（('1', '13')）	FoodMixTests.T10
+M11	P′ を解かず消費の並びの順に切る（頭で縮めない）	赤 1（('1', '13')）	FoodMixTests.T11
+M12	肉 3 財に買い占めを掛ける	赤 1（('1', '13')）	FoodMixTests.T17
