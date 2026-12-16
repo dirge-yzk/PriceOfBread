@@ -1,0 +1,31 @@
+D:\PoB_work\c279dr_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:03.30]     PriceOfBread.Tests.FoodMixTests.T20_計器の自分の数えは手の式と一致し記す行の崩れで鳴る [FAIL]
+  失敗 PriceOfBread.Tests.FoodMixTests.T20_計器の自分の数えは手の式と一致し記す行の崩れで鳴る [89 ms]
+  エラー メッセージ:
+   基線の盤面では鳴らない（SelfN 1・SelfExc 1.6000000000000118E-06・エンジンの数え DblRealN 0）
+  スタック トレース:
+     at PriceOfBread.Tests.FoodMixTests.T20_計器の自分の数えは手の式と一致し記す行の崩れで鳴る() in D:\PoB_work\wt_c279dr\PriceOfBread.Tests\FoodMixTests.cs:line 376
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.33]     PriceOfBread.Tests.FoodMixTests.T18_必要がEps以下の層も含めて記した需要の和は市場の必要の和を超えない [FAIL]
+[xUnit.net 00:00:03.35]     PriceOfBread.Tests.FoodMixTests.T19_買い占めで必要を超えて買った分は許しの内 [FAIL]
+  失敗 PriceOfBread.Tests.FoodMixTests.T18_必要がEps以下の層も含めて記した需要の和は市場の必要の和を超えない [3 ms]
+  エラー メッセージ:
+   対照：手の数えの記した和 1.4030110000000002E-05＝エンジンの数え 1.2430110000000002E-05
+  スタック トレース:
+     at PriceOfBread.Tests.FoodMixTests.T18_必要がEps以下の層も含めて記した需要の和は市場の必要の和を超えない() in D:\PoB_work\wt_c279dr\PriceOfBread.Tests\FoodMixTests.cs:line 314
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.FoodMixTests.T19_買い占めで必要を超えて買った分は許しの内 [3 ms]
+  エラー メッセージ:
+   対照：手の数えの記した和 9.22499999016E-06＝エンジンの数え 4.61249999508E-06
+  スタック トレース:
+     at PriceOfBread.Tests.FoodMixTests.T19_買い占めで必要を超えて買った分は許しの内() in D:\PoB_work\wt_c279dr\PriceOfBread.Tests\FoodMixTests.cs:line 346
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+失敗!   -失敗:     3、合格:    14、スキップ:     0、合計:    17、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
