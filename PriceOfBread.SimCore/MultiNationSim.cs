@@ -1046,7 +1046,7 @@ public sealed class MultiNationSim
             : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
     }
 
-    // 疫病の国家間伝播（B-4）：感染国（EpidemicActiveYears>0）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
+    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
     private int _lastEpiYear = int.MinValue;
     private void StepEpidemicTransmission()
@@ -1054,17 +1054,17 @@ public sealed class MultiNationSim
         int year = Nations.Count > 0 ? Nations[0].World.Year : 0;
         if (year == _lastEpiYear) return;   // 年が変わった四半期に1回
         _lastEpiYear = year;
-        int n = Nations.Count;
+        int n = Nations.Count; var src = new bool[n]; for (int k = 0; k < n; k++) src[k] = Nations[k].World.EpidemicActiveYears > 0;   // (1965) 年の頭の感染源の写し（並び順を因果にしない）
         for (int i = 0; i < n; i++)
         {
             var w = Nations[i].World;
-            if (w.EpidemicActiveYears > 0) continue;   // 既に流行中＝対象外
+            if (src[i]) continue;   // 既に流行中＝対象外
             double exposure = 0;
             for (int j = 0; j < n; j++)
             {
                 if (j == i) continue;
                 var m = Nations[j].World;
-                if (m.EpidemicActiveYears <= 0) continue;   // 感染源でない
+                if (!src[j]) continue;   // 年の頭の感染源でない
                 double km = Geo.DistanceKm(w.Latitude, w.Longitude, m.Latitude, m.Longitude);
                 double proximity = PoliticalQuantities.Clamp01(1.0 - km / _coef.EpidemicTransmitRange);   // 陸路＝近いほど強い〔履歴 MultiNationSim.cs#118〕
                 double trade = _coef.EpidemicTradeTransmit * w.ExternalTradeAccess() * m.ExternalTradeAccess();   // 海路＝両国が交易に開かれているほど（港経由のコレラ）
@@ -1075,7 +1075,7 @@ public sealed class MultiNationSim
             if (exposure <= 1e-9) continue;
             double chance = _coef.EpidemicTransmitChance * exposure * w.UrbanShare;   // chance〔履歴 MultiNationSim.cs#119〕
             var rng = Nations[i].EpidemicRng;   // 受け手の専用RNG（各国独立＝盤面非依存の決定論）
-            if (rng.NextDouble() < chance) w.TriggerEpidemic(_coef, EpidemicTransmitSeverityFloor + rng.NextDouble(), transmitted: true, pickRng: rng);   // 伝染＝死亡スパイク＋感染窓（連鎖しうる）
+            if (rng.NextDouble() < chance) w.TriggerEpidemic(_coef, EpidemicTransmitSeverityFloor + rng.NextDouble(), transmitted: true, pickRng: rng);   // 伝染＝死亡スパイク＋感染窓（連鎖は翌年から）
         }
     }
 
