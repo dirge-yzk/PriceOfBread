@@ -1,0 +1,13 @@
+merge_start 12-16 23:34
+suite0_start 23:37 tree=44efedd63
+suite0 end 00:08 (rc=0 OK)
+armz start 00:08 tree=8080e0d1e E:
+M start 00:08 tree=44efedd63 D:
+M end 00:49
+readM start 00:49
+B5 start 00:49 D: (M の推定 230.4 秒が予言 235.3〜236.5 から外れた＋fb を採る時の分)
+armz end 00:53
+readM end 01:00
+B5 end 01:00
+keep start 01:00
+scan start 01:03 head=44efedd63
