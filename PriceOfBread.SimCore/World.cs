@@ -1528,7 +1528,7 @@ public sealed class World
                 {
                     double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced) * ConstructionRatio(p, Coef); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1953) 完成の席＝u×日ごとの工賃÷満額の日ごとの工賃（＝着工の k）
                     if (FactoryEquipment.Eligible(p)) { p.Scale += unitSeats; }   // EquipmentCompleted〔履歴 World.cs#242〕
-                    p.StateTarget = Math.Max(p.StateTarget, CoverUnits(p, Coef, r.SlotsPlaced));   // (1953) 合わせ直しは覆う棟（不足が負にならない＝売り戻さない）
+                    p.StateTarget = Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced));   // (1957) 合わせ直しは切り捨ての棟（端数の建ても売りもしない）
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
                 }
             }
@@ -2019,19 +2019,21 @@ public sealed class World
         => unit > 1e-9
             ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
             : (x > 1e-9 ? 1 : 0);
-    /// <summary>(1953) c278fb 国営の持分を覆う棟（切り上げ・丸めの守りは <see cref="StateGap"/> と同じ相対 1e-9）＝目標をこれに合わせ直すと不足 g≧0（完成・発見の門の閉じ・接収・置きの合わせ直しで端数を売り戻さない）。</summary>
-    internal static int CoverUnits(Producer p, Coefficients c, bool placed)
+    /// <summary>(1957) c279fb 国営の持分を切り捨てた棟（floor(持分÷u)・丸めの守りは <see cref="StateGap"/> と同じ相対 1e-9）＝目標をこれに置くと不足 g は (−u, 0]＝建ても売りもしない（持分が 1 棟以上の時）。
+    /// 合わせ直し（完成・発見の門の閉じ・置き・領土の移り）と +1 棟・投げ売りの起点。1 棟に満たない持分は 0 棟＝目標 0 の売りに入る（基線の〈半棟未満は売る〉と同じ向き）。接収だけは下限 1（<see cref="Seize"/>）。</summary>
+    internal static int FloorUnits(Producer p, Coefficients c, bool placed)
     {
         double u = FactoryEquipment.UnitSeats(p, c, placed);
-        return (int)Math.Ceiling(p.BuiltScale / u - 1e-9);
+        return (int)Math.Floor(p.BuiltScale / u + 1e-9);
     }
-    /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足 g（<see cref="StateGap"/>）が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・負なら −1（売る＝<see cref="SellSeats"/>）・0 なら動かない。
-    /// 半棟の閾値は置かない（比例）。席が NaN なら比較が偽＝動かない。</summary>
+    /// <summary>(1953) c278fb 国営の目標の 1 歩の向き：不足 g（<see cref="StateGap"/>）が正なら +1（建てる＝<see cref="BuildRatio"/> の k）・0 なら動かない。
+    /// (1957) c279fb 売る（−1＝<see cref="SellSeats"/>）のは 1 棟以上の持ち過ぎか、持分の全部（目標 0）の時だけ＝−g≧min(u, 持分)。1 棟に満たない持ち過ぎ（傷みの残り・合わせ直しの端数）は売らない。
+    /// 半棟の閾値は置かない。席が NaN なら比較が偽＝動かない。</summary>
     private int StateStep(Producer p, Region r)
     {
-        double g = StateGap(p.StateTarget, p.BuiltScale, FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced));
+        double u = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced), g = StateGap(p.StateTarget, p.BuiltScale, u);
         if (g > 0) return 1;
-        if (g < 0) return -1;
+        if (g < 0 && -g >= Math.Min(u, p.BuiltScale)) return -1;
         return 0;
     }
     /// <summary>(1953) c278fb 払い下げ 1 回の持分＝余り min(−g, u)（g が負の時）・直に呼ぶ道（g≧0）は u。どれも国営の持分が上限。</summary>
@@ -2112,7 +2114,7 @@ public sealed class World
         if (step > 0)
         {
             // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
-            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = CoverUnits(p, Coef, Regions[regionIndex].SlotsPlaced); return false; }   // (1953) 覆う棟＝端数を売らない
+            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = FloorUnits(p, Coef, Regions[regionIndex].SlotsPlaced); return false; }   // (1957) 切り捨ての棟＝不足 0 以下（建てられない意志を残さない・端数の建ても売りもしない）
             return p.ConstructionLeft <= 0 && BuildFactory(regionIndex, p.GoodId);
         }
         if (step < 0) return SellFactory(regionIndex, p.GoodId);
@@ -2167,7 +2169,7 @@ public sealed class World
                 var p = FindFactory(r, g);
                 if (p is null) continue;
                 if (p.StateTarget > StateUnitsOf(p, r)) { pendingWill = true; break; }   // 前に立てた意志がまだ実現していない
-                if (p.ConstructionLeft > 0 || p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;   // ConstructionLeft〔履歴 World.cs#301〕
+                if (p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;   // ConstructionLeft〔履歴 World.cs#301〕・(1957) 工事中の作り手も候補（選ばれたら目標だけ上がり、次の工事は今の工事の完成の後に StateStep が起こす）
                 if (firstRi < 0) firstRi = ri;
                 double sc = UtilityAgent.FacilityBuildScore(this, r, p, rootSupply ??= new RootSupply(this)).Score;   // sc〔履歴 World.cs#302〕
                 if (sc > bestScore) { bestScore = sc; bestRi = ri; }   // NaNは両比較とも偽＝勝てない（fail-closed）
@@ -2176,7 +2178,7 @@ public sealed class World
             if (bestRi < 0) bestRi = firstRi;   // 全州のスコアが測れない財でもプレイヤーの意志は進む（州index順＝決定論）
             if (bestRi < 0) continue;
             var bp = FindFactory(Regions[bestRi], g);
-            if (bp is not null) SetStateTarget(bestRi, g, StateUnitsOf(bp, Regions[bestRi]) + 1);
+            if (bp is not null) SetStateTarget(bestRi, g, Math.Max(bp.StateTarget, FloorUnits(bp, Coef, Regions[bestRi].SlotsPlaced)) + 1);   // (1957) 今の目標か切り捨ての棟の大きい方から 1 棟（AI の +1 棟と同じ式）
         }
     }
 
@@ -2192,7 +2194,7 @@ public sealed class World
         if (!(suppress > resist)) return;                                                // 否定形＝NaN も「進まない」側へ落とす
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
-        p.StateTarget = Math.Max(p.StateTarget, CoverUnits(p, Coef, r.SlotsPlaced));   // 接収した持分をカウンターが翌月に売り戻さない（(1953) 覆う棟）
+        p.StateTarget = Math.Max(p.StateTarget, Math.Max(1, FloorUnits(p, Coef, r.SlotsPlaced)));   // 接収した持分をカウンターが翌月に売り戻さない（(1957) 切り捨ての棟・下限 1＝1 棟に満たない接収を同じ月に払い下げて資本家のお金を国庫へ汲む輪を作らない）
         double share = take / p.Scale;
         r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }

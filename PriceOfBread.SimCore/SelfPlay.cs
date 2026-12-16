@@ -803,7 +803,7 @@ public sealed class UtilityAgent : INationAgent
             foreach (var pr in rg.Producers)
             {
                 if (pr.GoodId >= 0 && pr.GoodId < firstOf.Length) firstOf[pr.GoodId] ??= pr;
-                if (pr.ConstructionLeft > 0 || pr.Bankrupt) continue;
+                if (pr.Bankrupt) continue;   // (1957) c279fb 工事中の作り手も +1 棟の候補（選ばれたら目標だけ上げる・次の工事は今の工事の完成の後）
                 if (pr.GoodId < 0 || pr.GoodId >= Catalog.Goods.Length) continue;
                 if (Catalog.Goods[pr.GoodId].Tier == GoodTier.Service) continue;
                 var val = FacilityBuildScore(w, rg, pr, rootSupply);
@@ -822,7 +822,7 @@ public sealed class UtilityAgent : INationAgent
                         if (!it.IsLabor && it.Qty > 1e-9 && it.Fill < minFill) { minFill = it.Fill; starved = it.GoodId; }
                     if (starved >= 0 && starved < Catalog.Goods.Length && starved < Catalog.RefPrices.Length
                         && Catalog.Goods[starved].Tier != GoodTier.Service
-                        && World.FindFactory(rg, starved) is { ConstructionLeft: <= 0, Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
+                        && World.FindFactory(rg, starved) is { Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
                         && rootSupply.Of(upstream))
                     {
                         double us = eff * (1.0 + (1.0 - minFill));
@@ -855,11 +855,13 @@ public sealed class UtilityAgent : INationAgent
             if (monthlyBuild > outlayCap) break;
             var bp = World.FindFactory(w.Regions[ri], bestGr[ri]);
             if (bp is null) continue;
-            int target1 = Math.Max(bp.StateTarget, World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced)) + 1;   // (1953) 今の目標か棟の大きい方から 1 棟上げる（待ちの端数の帯で目標が動かない空振りを避ける）
+            int target1 = Math.Max(bp.StateTarget, World.FloorUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced)) + 1;   // (1957) 今の目標か切り捨ての棟の大きい方から 1 棟上げる
             double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp, target1);   // (1953) 上げた後の目標の ρ で数える
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
+            bool inBuild = bp.ConstructionLeft > 0;   // (1957) 工事中の作り手は目標だけ上がる＝今の工事は入口の数え（上の輪）に入っている・上げた分は今の工事の完成の後に着工する
             w.SetStateTarget(ri, bestGr[ri], target1);
-            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
+            if (Instruments.On) { if (inBuild) Instruments.AiBuildRaisedInBuild(w); else Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0); }
+            if (inBuild) continue;   // (1957) 工事中の作り手の今の工事は入口の輪で数えた＝二重に数えない（上げた目標の分は今の工事の完成の後）
             if (bp.ConstructionLeft > 0)
             {
                 monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
@@ -1085,7 +1087,7 @@ public sealed class UtilityAgent : INationAgent
                         if (pr.BuiltScale > 1e-9 && w.CanSellFactory(ri, pr.GoodId).Ok)
                         {
                             if (Instruments.On) Instruments.FireSaleFired(w, rg, pr);
-                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;
+                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.FloorUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;   // (1957) 切り捨ての棟から 1 棟（持ち過ぎ 1 棟か持分の全部＝売りの規則に入る）
                         }
                     }
                     if (sold) break;

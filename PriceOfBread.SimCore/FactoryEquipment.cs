@@ -41,10 +41,10 @@ internal static class FactoryEquipment
         foreach (var s in r.Producers)
         {
             if (!Eligible(s) || !PlacedSeats(r, s, k, out double ns, out double nb)) continue;
-            int units0 = World.CoverUnits(s, c, false);
+            int units0 = World.FloorUnits(s, c, false);
             s.Scale = ns;
             s.BuiltScale = nb;
-            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.CoverUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す（(1953) 覆う棟で数える＝置いた直後に端数を売らない）
+            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.FloorUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す（(1957) 切り捨ての棟で数える＝置いた直後に端数を建ても売りもしない）
         }
         r.SlotsPlaced = true;
     }
