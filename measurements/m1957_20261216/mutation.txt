@@ -1,0 +1,16 @@
+(1957) c279fb 突然変異の表（使い捨ての木 D:/PoB_work/c279fb_mut・木 c279fb の頭に 1 つずつ当てる・台本 scripts/instruments/c279fb/mut.py と mut_run.sh）
+回した試験：StateBuildOrderTests（TM1・TM2・TR1・TR2）・StateFractionalBuildTests（T1〜T7 ほか 9 本）・StateFactoryTests〈接収は抑圧力が抵抗を上回る時だけ進む〉＝14 本
+生：D:/PoB_work/c279fb_work/mut_<μ>.trx・mut_<μ>.log（途中の 3 回の要約 mut_summary_try1〜3.txt＝m0 の checkout が索引を書き換えて m1〜m6 が当たらなかった回・TR1 の盤面の穴を 2 回直した回）
+
+μ	形	赤（予言）	赤（見た）
+none	実装の形のまま	なし	なし（14 本とも緑）
+m0	前の形 origin/c278fb のエンジン 4 ファイル	TM1・TM2・TR1・TR2・T4・T6・接収の番人	TM1・TM2・TR1・TR2・T4・T6（接収の番人は緑＝盤面の接収が 1 棟未満で、覆う棟 1 と接収の下限 1 が同じ目標）
+m1	World.StepFactoryTargets の〈工事中なら外す〉を戻す	TM1	TM1
+m2	SelfPlay の候補の輪の〈工事中なら外す〉を戻す	TM2	TM2
+m3	FloorUnits を切り上げに（合わせ直し全て）	TR1・TR2・接収の番人	TR1・TR2・T6（接収の番人は緑＝m0 と同じ理由）
+m4	売りの規則を g＜0 なら売るに戻す	T4	T4
+m5	門の閉じの合わせ直しを切り上げに	T6	T6
+m6	接収の下限 1 を外す	TR2	TR2・接収の番人
+
+予言との差：m0 と m3 の〈接収の番人〉は予言の赤に対して緑（番人の盤面〔Warm(2027) の炭鉱〕の接収が 1 棟未満で、切り上げも下限 1 も目標 1）。接収の合わせ直しの向きは TR2（2.6 棟）が m0・m3 で赤＝覆う。
+m3 は T6 でも赤（門の閉じも FloorUnits を通る）。どの μ も少なくとも 1 本の機構の試験で赤。

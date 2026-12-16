@@ -128,7 +128,15 @@ public class StateFactoryTests
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
         Assert.Equal(mil0, r.Pops[r.InvestorPopIndex].Militancy);     // (384) 接収が資本家の闘争度に直に足す項（SeizureMilitancyCost）は削除した＝押し切っても闘争度は動かない（復活の番人）
         Assert.True(r.SeizureChill > 0, "押し切った代償（資本逃避）が積まれない");
-        Assert.Equal(World.StateUnits(p, w.Coef), p.StateTarget);   // 接収した持分をカウンターが売り戻さない
+        // (1957) c279fb 接収した持分をカウンターが売り戻さず、端数を建て足しもしない（(1953) の〈覆う棟〉で消えた元の性質に戻した）：目標＝持分の切り捨ての棟（1 棟に満たなければ 1）。
+        double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
+        int heldS = p.BuiltScale >= uS ? (int)Math.Floor(p.BuiltScale / uS + 1e-9) : 1;   // 試験の式
+        Assert.Equal(heldS, p.StateTarget);
+        double bS = p.BuiltScale;
+        w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて翌月の駆動だけ
+        w.StepStateTargets();
+        Assert.True(p.BuiltScale >= bS, "接収した持分を翌月に売り戻した");
+        if (bS >= uS) { Assert.Equal(bS, p.BuiltScale); Assert.True(p.ConstructionLeft <= 0, "接収の翌月に端数を建て足した"); }
     }
 
     [Fact]

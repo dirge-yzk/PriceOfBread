@@ -1,0 +1,17 @@
+(1957) c279fb 追記 3 の突然変異（後半の担当・使い捨ての木 D:/PoB_work/c279fb_mut・木の頭 fc95648f4＋TM3 の試験 5c5abd605 を写した）
+台本：scripts/instruments/c279fb/mut_run.sh と mut.py（m7・m8 を足した）。絞り：StateBuildOrderTests・StateFractionalBuildTests・StateFactoryTests の接収の番人。
+- m7＝領土の移り（Territory:288）を切り捨て FloorUnits へ戻す。予言：TR3 で赤。
+- m8＝AI が工事中の作り手を上げた時に est を月の枠へ足さない（腕の前の反証役の中 2 の前の形）。予言：TM3 で赤。
+1 回目（TM3 を足す前）：m8 は緑＝穴。同じ線で TM3 を足し、2 回目で赤を確かめた。
+── 1 回目 ──
+none exit=0
+m7 exit=1
+m7   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR3_傷んだ1棟の工場は領土の移りで払い下げない [27 ms]
+m8 exit=0
+── 2 回目（TM3 を足した後）──
+none exit=0
+m7 exit=1
+m7   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR3_傷んだ1棟の工場は領土の移りで払い下げない [29 ms]
+m8 exit=1
+m8   失敗 PriceOfBread.Tests.StateBuildOrderTests.TM3_工事中の作り手の上げも月の枠を通る [154 ms]
+結果：none は全て緑。m7 は TR3 で赤、m8 は TM3 で赤＝予言どおり。trx は D:/PoB_work/c279fb_work/mut_m7.trx・mut_m8.trx・mut_none.trx。

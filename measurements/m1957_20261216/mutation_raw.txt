@@ -1,0 +1,23 @@
+none exit=0
+m0 exit=1
+m0   失敗 PriceOfBread.Tests.StateBuildOrderTests.TM1_月の順で全国の目標の1棟が補修の工事中に上がり補修の後に満額で着工する [1 s]
+m0   失敗 PriceOfBread.Tests.StateFractionalBuildTests.T6_門が閉じた合わせ直しで端数を売らない [18 ms]
+m0   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [21 ms]
+m0   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR1_置きの合わせ直しの翌月に建ても売りもしない [5 ms]
+m0   失敗 PriceOfBread.Tests.StateFractionalBuildTests.T4_持ち過ぎの払い下げは1棟でお金と席を保存し_値段は売る席の比 [28 ms]
+m0   失敗 PriceOfBread.Tests.StateBuildOrderTests.TM2_月末の補修の後の四半期の初日にAIの1棟が工事中の工場を選ぶ [99 ms]
+m1 exit=1
+m1   失敗 PriceOfBread.Tests.StateBuildOrderTests.TM1_月の順で全国の目標の1棟が補修の工事中に上がり補修の後に満額で着工する [1 s]
+m2 exit=1
+m2   失敗 PriceOfBread.Tests.StateBuildOrderTests.TM2_月末の補修の後の四半期の初日にAIの1棟が工事中の工場を選ぶ [49 ms]
+m3 exit=1
+m3   失敗 PriceOfBread.Tests.StateFractionalBuildTests.T6_門が閉じた合わせ直しで端数を売らない [17 ms]
+m3   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [34 ms]
+m3   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR1_置きの合わせ直しの翌月に建ても売りもしない [6 ms]
+m4 exit=1
+m4   失敗 PriceOfBread.Tests.StateFractionalBuildTests.T4_持ち過ぎの払い下げは1棟でお金と席を保存し_値段は売る席の比 [33 ms]
+m5 exit=1
+m5   失敗 PriceOfBread.Tests.StateFractionalBuildTests.T6_門が閉じた合わせ直しで端数を売らない [37 ms]
+m6 exit=1
+m6   失敗 PriceOfBread.Tests.StateFactoryTests.接収は抑圧力が抵抗を上回る時だけ進む [602 ms]
+m6   失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [42 ms]

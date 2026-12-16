@@ -403,7 +403,8 @@ public class FactoryEquipmentTests
             sim.Run(1);
             var (r, ps) = FourProducers(w);
             var p = ps[0];
-            p.Scale = 1.0; p.BuiltScale = 0; p.ConstructionLeft = 1e-12; p.ConstructionPayPerDay = 0;
+            p.Scale = 1.0; p.BuiltScale = 0; p.ConstructionLeft = 1e-12;
+            p.ConstructionPayPerDay = (1.0 - w.Coef.FactoryMaterialFrac.Value) * Catalog.FactorySpec(p.GoodId).Cost / (Math.Max(1, Catalog.FactorySpec(p.GoodId).Quarters) * (double)Calendar.DaysPerQuarter);   // (1953) 盤面：満額の工事（工賃の欄が完成の席を決める＝ρ 1）
             w.StepConstruction(1);
             Assert.Equal(0.0, p.ConstructionLeft);
             // (1602) ㉜ 新しい規則の式：旗 1 の置き済みの州では 1 棟＝建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))（試験が独りで数える＝B 1.5×(7÷0.5×0.31×12)）・それ以外は FactoryBuildScale
