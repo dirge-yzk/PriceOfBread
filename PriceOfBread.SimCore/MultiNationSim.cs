@@ -834,7 +834,7 @@ public sealed class MultiNationSim
     internal void SettleForeignBorrows()
     {
         List<Pop>[]? lenders = null;   // 各国の貸し手（投資家）＝四半期に1回だけ組む（POP の顔ぶれはこのループで変わらない）
-        double[]? heldGold = null;     // 貸し手の国の余力（金建て）＝口の頭の貯蓄
+        double[]? heldBy = null;     // 貸し手の国の余力（金建て）＝口の頭の貯蓄
         double fxLend = 0;
         for (int bi = 0; bi < Nations.Count; bi++)
         {
@@ -842,25 +842,25 @@ public sealed class MultiNationSim
             double owe = bw.PendingForeignBorrow;
             if (!(owe > 1e-9)) { bw.PendingForeignBorrow = 0; continue; }
             bw.PendingForeignBorrow = 0;
-            if (lenders is null || heldGold is null)
+            if (lenders is null || heldBy is null)
             {
-                lenders = new List<Pop>[Nations.Count]; heldGold = new double[Nations.Count];
+                lenders = new List<Pop>[Nations.Count]; heldBy = new double[Nations.Count];
                 for (int li = 0; li < Nations.Count; li++)
                 {
                     lenders[li] = CapitalMarket.Investors(Nations[li].World);
-                    foreach (var p2 in lenders[li]) heldGold[li] += Math.Max(0, p2.Savings.Value);
-                    heldGold[li] *= Nations[li].World.FxRate;
+                    foreach (var p2 in lenders[li]) heldBy[li] += Math.Max(0, p2.Savings.Value);
+                    heldBy[li] *= Nations[li].World.FxRate;
                 }
             }
             double lendTotal = 0;
-            for (int li = 0; li < Nations.Count; li++) if (li != bi) lendTotal += heldGold[li];
+            for (int li = 0; li < Nations.Count; li++) if (li != bi) lendTotal += heldBy[li];
             double oweGold = owe * bw.FxRate, lent = 0, paid = 0;   // lent＝借り手の通貨で届いた額・paid＝貸し手が払った額（各自の通貨）
             if (lendTotal > 1e-9)
                 for (int li = 0; li < Nations.Count; li++)
-                    if (li != bi && heldGold[li] > 0)
+                    if (li != bi && heldBy[li] > 0)
                     {
                         var lw = Nations[li].World;
-                        double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldGold[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
+                        double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
                         lw.ForeignBondClaims += new MoneyStock(k);
                         paid += k; lent += k * lw.FxRate / bw.FxRate;
                     }
