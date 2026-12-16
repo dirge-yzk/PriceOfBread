@@ -71,6 +71,7 @@ def count_lawdir(path):
 
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
     if len(sys.argv) < 4:
         print('usage: seize_paper.py <raw> <seed0> <seed1> [label]')
         return 2
