@@ -208,6 +208,8 @@ public static partial class Instruments
     }
 
     /// <summary>(1946) 州の付け替え（Territory.TransferRegion の頭）：付け替える州の POP の人数（移す前の Size）を、出し手の国の階級の行（出）と受け手の国の階級の行（入り）へ足す。受け手が無ければ出だけ。呼び手が Instruments.On を読む。</summary>
+    internal static void ClsXferIfOn(World from, World? to, Region r) { if (On) ClsXfer(from, to, r); }
+
     internal static void ClsXfer(World from, World? to, Region r)
     {
         if (!Wants("clsflow_s")) return;
