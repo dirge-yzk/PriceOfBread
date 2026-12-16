@@ -52,12 +52,9 @@ public class BuildFillOutsideTests
 
     private static double Score(World w, Region rg, Producer p, double flag)
     {
-        bool keep = rg.SlotsPlaced;
         StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝読む直前の席と値段の比を儲けへ写す
-        rg.SlotsPlaced = keep && flag != 0;   // (1951) 旗 0 の素の点数＝置く前の州で読む（掛けない）
-        double s = UtilityAgent.FacilityBuildScore(w, rg, p).Score;
-        rg.SlotsPlaced = keep;
-        return s;
+        var v = UtilityAgent.FacilityBuildScore(w, rg, p);
+        return flag != 0 ? v.Score : v.ScoreBeforeFill;   // (1966) 旗 0 の素の点数＝埋まりを掛ける前（置く前の州は席の当量が違う＝同じ π で率が変わるので代わりに使わない）
     }
 
     /// <summary>W1：同じ州の器の外の 2 つの個体。旗 0 の素の点数は a＞b。a の能力の埋まりを 0.08（能力 10・産出 0.8）、b を 1（能力 10・産出 10）に置くと、

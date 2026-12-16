@@ -150,7 +150,9 @@ public class SteelMarketAiTests
             rg.Markets[down.GoodId].Price = 100.0 * RefAnchor(rg, down.GoodId);   // 下流＝全国で突出した不足（eff≈99）
             down.SmoothedMargin = 1.0;                                            // 旧判断でも建つ候補
             rg.Markets[up.GoodId].LastRation = new Share(0.0);                               // 上流＝配給0％＝連鎖の律速（Fill=0）
-            // 上流の優先は下流の eff × (1+(1−Fill))＝2。下流自身は eff × (1+失業の重み×失業率)＝失業0なら1 ＝argmax が決定論
+            rg.Markets[up.GoodId].Price = 100.0 * RefAnchor(rg, up.GoodId);   // (1966) 律速の上流は不足で値段と儲けが立つ（上流の口の元は上流の財の信号）
+            up.SmoothedMargin = 0.0;                                          // (1966) 上流は本線の SmoothedMargin の門の下＝上流の口だけで選ばれる
+            // 上流の優先は上流の信号 × (1+(1−Fill))＝2 倍。下流自身は下流の信号 × (1+失業の重み×失業率)＝失業0なら1 ＝argmax が決定論
             foreach (var pp in w.AllPops()) pp.UnemploymentRate = new Share(0.0);
             StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す（上流の口は下流の信号の率×2）
 

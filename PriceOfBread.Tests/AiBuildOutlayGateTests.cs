@@ -26,10 +26,11 @@ public class AiBuildOutlayGateTests
                                    && Catalog.FactorySpec(p.GoodId).Category == "軽工業"
                                    && Discovery.Gate(rg, p) > 0).First();
 
-    private static void Plant(Region rg, Producer pr)   // 不足の深い黒字財＝AI が建てたい候補
+    private static void Plant(World w, Region rg, Producer pr)   // 不足の深い黒字財＝AI が建てたい候補
     {
         rg.Markets[pr.GoodId].Price = 2.0 * Catalog.RefPrices[pr.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
         pr.SmoothedMargin = 0.5;
+        StateBuildSignalTests.ProfitRateGood(w, rg, pr.GoodId, w.GovBondRatePerYear.Value / 12.0 * (2.0 - 1.0));   // (1966) 点数は儲けの信号＝値段の比 2 を州×財の信号の率 h×(2−1) へ写す（同じ財の全ての作り手の儲けを置く）
     }
 
     /// <summary>バッファを bufferMonthly×5 に置く（行政の請求だけを入れ、他の Last* は 0）。国庫は十分に大きく r は 1。月の出費の上限＝0.10×バッファ。</summary>
@@ -44,7 +45,7 @@ public class AiBuildOutlayGateTests
         w.FiscalFundingRatio = new Share(1.0);
         var rg = w.Regions.First(r => PickHeavy(r) is not null);
         var pr = PickHeavy(rg)!;
-        Plant(rg, pr);
+        Plant(w, rg, pr);
         double est = UtilityAgent.NewFacilityOutlayPerMonth(w, rg, pr);
         Assert.True(est > 0);
         Assert.True(Catalog.FactorySpec(pr.GoodId).Cost > UtilityAgent.FiscalBufferOf(w), "前提：この工場の総費用はバッファを超える＝旧の身の丈の門は落とす");
@@ -93,7 +94,7 @@ public class AiBuildOutlayGateTests
             w.FiscalFundingRatio = new Share(1.0);
             var rg = w.Regions[0];
             var light = PickLight(rg);
-            Plant(rg, light);
+            Plant(w, rg, light);
             var other = rg.Producers.First(p => !ReferenceEquals(p, light) && Catalog.Goods[p.GoodId].Tier != GoodTier.Service);
             other.ConstructionLeft = 400; other.ConstructionPayPerDay = 1e5;
             new UtilityAgent().DecideQuarter(w);
@@ -108,7 +109,7 @@ public class AiBuildOutlayGateTests
         int ri1 = w.Regions.IndexOf(rg1);
         var rg2 = w.Regions.Where((r, i) => i != ri1).First(r => r.Producers.Any(p => p.GoodId == pr1.GoodId && ReferenceEquals(World.FindFactory(r, p.GoodId), p) && Discovery.Gate(r, p) > 0));
         var pr2 = rg2.Producers.First(p => p.GoodId == pr1.GoodId && ReferenceEquals(World.FindFactory(rg2, p.GoodId), p));
-        Plant(rg2, pr2);
+        Plant(w, rg2, pr2);
         double est2 = UtilityAgent.NewFacilityOutlayPerMonth(w, rg2, pr2);
         w.LastAdminClaimPerMonth = new MoneyPerMonth((est1 + est2 * 0.3) / 0.5);   // 月の出費の上限＝0.10×5×これ＝1 件分と 2 件目の 3 割
         new UtilityAgent().DecideQuarter(w);

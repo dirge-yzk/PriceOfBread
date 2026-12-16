@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (1966) c281ss 突然変異：使い捨ての木で SelfPlay.cs を 1 か所ずつ壊し、StateBuildSignalTests（S1〜S3）が赤になるかを数える。
+# (1966) c281ss 突然変異：使い捨ての木で SelfPlay.cs を 1 か所ずつ壊し、StateBuildSignalTests（S1〜S5）が赤になるかを数える。
 # 使い方: bash mutate.sh <使い捨ての木（git worktree・作ってある）> <出力ファイル> <印>
 T="${1:?木}"; OUT="${2:?出力}"; MARK="${3:?印}"
 F="$T/PriceOfBread.SimCore/SelfPlay.cs"
@@ -23,5 +23,7 @@ run m2 "        double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.
         double e = FactoryEquipment.SignalExcess"
 run m3 "        if (!double.IsNaN(e)) return e / (cell.Seats * seatP);" "        if (double.IsNaN(e)) return 0.0;
         return e / (cell.Seats * seatP);"
+run m4 "        double eq = q.Scale * FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(q.GoodId).Cost / EconomyStep.BundleRef(c)) / FactoryEquipment.UnitSeats(q, c, placed);" "        double eq = q.Scale;"
+run m5 "                        double us = BuildSignalRate(w, rg, upstream, in sigCells[starved]) * (1.0 + (1.0 - minFill));" "                        double us = val.Signal * (1.0 + (1.0 - minFill));"
 git -C "$T" checkout -q -- PriceOfBread.SimCore/SelfPlay.cs
 echo "rc=0 $(date +%H:%M)" > "$MARK"
