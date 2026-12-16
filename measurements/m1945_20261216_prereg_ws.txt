@@ -1,0 +1,32 @@
+(1945) c275ws 事前登録（実装の前・単独コミット）  12-16
+[1] 恒等の線・予言 0
+ 水道局の作り手の投入を、財の行（Catalog.Goods[InfrastructureId].Inputs＝セメント 0.4・鋼 0.2）の読みに替える。
+ 並びと量は同じ＝セメント・鋼・労働力・高度労働力。結果は 1 ビットも変わらず、計器の鍵も同じ。
+ 変えるのは Simulation.cs の 1 行（:1128）と注（:1126）。行は増やさない。新しい状態・係数・旗は足さない。
+ Catalog.cs の AdvLaborPerOutput への InfrastructureId 足しは入れない（任意のため。読み手 Catalog.cs:554 の
+ 役務の参照費用が 0.02→0.2 に動くおそれがあり、恒等の線に不要）。高度労働力は 0.2 の字のまま残す。
+[2] 消す物と残す物
+ 消す：Simulation.cs:1128 の new Input(CementId,0.4)・new Input(SteelId,0.2) の二重書き 2 つ。
+ 残す：労働力 LaborPerOutputOf(InfrastructureId)・高度労働力 0.2（goods.json に無い工場外の量）。
+ json の 0.4・0.2 とコードの 0.4・0.2 が同じビットであることは BreakDetectionTests.cs:42〜:57 が見張る。
+ 読み手の grep：「水道局」は Simulation.cs:1126-1127・FactorySlotTests.cs:646（RecipeName で引くだけ）・
+ scripts/instruments/m1321/rev/*.py の名前集合のみ。POB_COEF・SaveGame に名前なし。
+ ProductionTables.cs（Display）は役務を飛ばすため水道局の投入の読み手ではなく、読み手の表から外す。
+ 役務の行の生産性（行 2.5・作り手 1.4）は読まれない（医療・教育と同じ型）。
+ 他の線との重なり：ff は EconomyStep.cs 等・fw は Clsflow 等で、Simulation.cs の :1126〜:1128 は ws だけ。
+ 名簿：Simulation.cs の 44 AnimalPower は持つ行の外のため触れない。
+[3] 足す試験と突然変異
+ 新ファイル PriceOfBread.Tests/SewerBureauInputsTests.cs の 2 本。
+  T1 水道局の投入 ＝ 財の行の投入＋労働力＋高度労働力 と並びまで同じ（行を読んでいる見張り）。
+  T2 手で書いた期待（セメント 0.4・鋼 0.2・労働力 LaborPerOutputOf・高度労働力 0.2）と一致。
+ 突然変異（使い捨ての木・出力は measurements/m1945_20261216_mut_ws.txt）：
+  M1 財の行を読まずセメントを 0.3 にする→ T2 が赤。
+  M2 並びを入れ替える→ T1・T2 が赤。
+  M3 高度労働力を落とす→ T1・T2 が赤。
+ ソースを走査する番人（㉘）：書き換える件数の予言は 0（走査の対象の字を変えない見込み）。束で確かめる。
+ WriterRatchet・new MoneyStock( の件数・route_anchors.tsv の鍵の行は触れない。
+[4] 合流の腕 Z の宣言
+ --tests-delta 2（足す試験の数だけ）。それ以外の宣言なし（--grown-ok・--added-tables・--cost-allow は不要）。
+ 素の 5 種・計器つき 10 種が m1943 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。
+ 浮動小数の順序が変わる箇所：なし（同じ定数をそのまま読むだけ）。紙の台本の食い違い数 0。
