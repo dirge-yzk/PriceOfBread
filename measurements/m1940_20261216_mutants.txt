@@ -1,0 +1,11 @@
+(1940) c274pv 突然変異の表（使い捨ての木 D:/PoB_work/c274pv_mut＝9ad5b51e2・隔離ビルド D:/PoB_work/c274pv_mutart・台本 scripts/instruments/c274pv/mut_pv.sh・試験 MiddleTwoWayTests T1〜T4）
+生：D:/PoB_work/c274pv_work/mutants.txt.<名>.build.txt と .test.txt
+予言（事前登録 §7）との違い：μ2 は T2・T3 の予言に T4 の赤が加わった（T4 の〈層の稼ぎだけ 0〉の盤面も持ち金が平均の 10 倍＝旧の閾値で止まる・予言より強い側）。他は予言どおり。μ0 は字を変えない対照＝緑。
+
+mu0_none	赤＝なし	成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu1_entry_cap	赤＝T1 	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu2_old_threshold	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu3_rate_x2	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu4_no_zero_rule	赤＝T4 	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu5_no_merchant_artisan	赤＝T3 	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu6_no_exit	赤＝T2 T3 T4 	失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
