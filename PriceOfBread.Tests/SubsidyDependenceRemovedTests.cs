@@ -20,7 +20,7 @@ public class SubsidyDependenceRemovedTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario((ulong)seed), new NullAgent());
         sim.Run(1);
-        var c = sim.World.Coef; c.FactorySlots = 0; c.ScaleEconomyGain = 0;
+        var c = sim.World.Coef; c.ScaleEconomyGain = 0;
         var r = sim.World.Region;
         int p = -1;
         for (int i = 0; i < r.Producers.Count; i++) if (LaborFactory(r.Producers[i])) { p = i; break; }
@@ -39,8 +39,9 @@ public class SubsidyDependenceRemovedTests
         for (int m = 0; m < MonthsRun; m++)
         {
             r.Markets[pr.GoodId].Price = 1e-6;
+            double sc0 = pr.Scale; bool seatPath = FactoryEquipment.Eligible(pr) && r.SlotsPlaced;   // (1951) 席の道では能力＝（傷んだ後の）席×素の能力×倍＝月の頭の席で割って倍を読む
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            double ratio = pr.HeadsLastMonth > 0 && pr.Productivity > 0 ? pr.Capacity / (pr.HeadsLastMonth * pr.Productivity) : double.NaN;
+            double ratio = seatPath ? (sc0 > 0 ? pr.Capacity / sc0 : double.NaN) : pr.HeadsLastMonth > 0 && pr.Productivity > 0 ? pr.Capacity / (pr.HeadsLastMonth * pr.Productivity) : double.NaN;   // (1951) 席の道では倍＝能力÷席の素の能力
             double stFrac = World.StateProfitShare(pr);
             // (1918) c269sb 新しい規則の写し：ρe＝補助の率×払える率×民間の取り分・払い＝ρe×上乗せ前の売上。LastRevenue は上乗せを含む＝上乗せ前の売上は LastRevenue÷(1＋ρe)。
             double rho = pr.SubsidyRate.Value * w.FiscalFundingRatio.Value * (1.0 - stFrac);

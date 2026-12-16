@@ -266,7 +266,7 @@ public class StateFactoryTests
             var s = Warm(seed);
             // (1602) 盤面の前提（㉜・旧の規則〈Scale は ScaleMax で上が止まる〉に依る）：旗 1 の置き済みの州の工場の Scale は席（人の単位・ScaleMax を超える）で、建設が席を足して伸びる。
             //   ＝その工場では国営持分を席そのものに置き、建設が席を足さない盤面（SlotCapitalYears 1e12）で走行中ずっと stateFrac=1 を保つ。旗 0 の道（ScaleMax）は今のまま。
-            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = double.PositiveInfinity;   // (1927) 1e12 では DistributeSlots が built÷B の小さな席を足した＝無限大で席の増えを 0 にする（UnitSeats は 1e12 と同じく FactoryBuildScale へ戻る）
+            s.World.Coef.SlotCapitalYears = double.PositiveInfinity;   // (1927) 1e12 では DistributeSlots が built÷B の小さな席を足した＝無限大で席の増えを 0 にする（UnitSeats は 1e12 と同じく FactoryBuildScale へ戻る）
             foreach (var r in s.World.Regions)
                 foreach (var p in r.Producers)
                 {

@@ -1,0 +1,73 @@
+(1951) c277eq 恒等（段 2）：工場の器の旗 4 本〈FactorySlots・SlotWear・BuildSeesVacancy・RecipeEquipment〉の焼き込み（線 6-1）。旗 0 の道と欄を消し、旗 0 を読む試験を直す。
+枝 c277eq（0f38423f8 から）・worktree D:/PoB_work/wt_c277eq・作業フォルダ D:/PoB_work/c277eq_work・隔離ビルド D:/PoB_work/c277eq_art（この回に作った物はこの 3 つだけ）
+書いたモデル：Claude Sonnet 5.5
+仕様：D:/PoB_work/spd_1128/invest_lines_1215_v2.txt §6-1。先例：measurements/m1915_20261215_prereg_bd.txt。
+
+[1] 恒等の線・予言 0
+ - 4 本とも既定 1。POB_COEF・json・Runner・App が旗を書く所は 0（grep 済み）。旗 1 の式をそのまま残し、旗を見る条件と旗 0 の枝と欄を消す。
+ - 腕 Z の予言：素の 5 種・計器つき 10 種が m1947 と名乗り行を除いて全行一致。表と列の増減 0。.cost は 0 秒（推定 236.1 秒のまま）。
+ - 浮動小数の足す順・掛ける順は変えない。係数のリテラルは書き換えない。新しい状態・係数・旗は足さない。
+ - 行の数を保つ（[CallerLineNumber] の鍵・計器の鍵）。消した行の所は同じ行に残す（式だけ短くする）か、〈(1951) 旗 … は焼き込んだ〉の注の行を置く。
+ - 使わなくなった引数（Coefficients c）は、呼び手が試験にも広がる口（On・SlotsActive・SeatUnits・UnitSeats・SeesVacancy・PlaceRate・PlaceSlots）では残す（呼び手を 33 ファイルへ広げず、行の数と呼びの形を保つため・倒産と旧の配りを消す後の線で一緒に整理する）。計器の中の局所変数 c が旗だけに使われていれば消す。
+
+[2] 消す物と残す物
+ 欄（4 本）：Coefficients.p04_trade.cs:18 FactorySlots・:20 SlotWear・:21 BuildSeesVacancy／Coefficients.p06_rank_discovery.cs:100 RecipeEquipment。欄の行は〈(1951) 焼き込んだ〉の注の行に置き換える（行の数を保つ）。
+ 読み手（条件の旧→新・旗 1 のもとで同じ真偽）
+  FactoryEquipment.cs:8 On：RecipeEquipment>0 && !warmFrozen → !warmFrozen（RecipeEquipment=1>0 は真）
+  FactoryEquipment.cs:14 SlotsActive：FactorySlots>0 && RecipeEquipment>0 && placed → placed
+  FactoryEquipment.cs:57 PlaceRate の門：!(FactorySlots>0)||!(RecipeEquipment>0) で偽を返す → 門ごと消す（旗 1 では偽を返さない）
+  FactoryEquipment.cs:96 UnitSeats：SlotWear>0 ? A : B → A（SlotWear=1>0 は A）。B の式は消す
+  FactoryEquipment.cs:103 SeatUnits：placed && FactorySlots>0 && RecipeEquipment>0 && Eligible(p) → placed && Eligible(p)
+  FactoryEquipment.cs:147 SeesVacancy：BuildSeesVacancy>0 && SlotsActive → SlotsActive
+  EconomyStep.cs:668 PlaceSlots の呼び：eqOn && FactorySlots>0 → eqOn
+  EconomyStep.cs:797 WearSlots：SlotWear>0 && SlotsActive → SlotsActive
+  EconomyStep.cs:924 水力：!(FactorySlots>0 && RecipeEquipment>0 && Eligible(s)) → !Eligible(s)
+  EconomyStep.cs:987 SeesVacancy は呼びの形のまま（中の式が変わる）。:1738〜1739 の SlotsActive と旧の配り（Distribute）は残す。
+  World.cs:1504 完成：Coef.RecipeEquipment>0 && Eligible(p) → Eligible(p)
+  World.cs:2005：!(SlotWear>0) || !SeatUnits(...) → !SeatUnits(...)
+  SelfPlay.cs:781 perGood＝SlotWear>0（常に真）→ 欄ごと消し、:798 の `if (!perGood) continue;` を消す。:749・:802 の SeesVacancy は呼びのまま。
+  MultiNationSim.cs:577：if (FactorySlots>0) foreach … → if を外す（行は 1 行のまま）
+  計器：InstrumentsFslot.cs:63・InstrumentsRecipeout.cs:97・:124（旗の項を外す）・InstrumentsSinkgood.cs:26（eqOn＝c is not null）・InstrumentsCapvan.cs:245（SlotsActive の呼びのまま）
+ 残す物（旗と関係なく通る道）：助走の中（warmFrozen）・置く前の州の旧の配り（EconomyStep.cs:1739 Distribute・FactoryEquipment.cs の Distribute）。倒産と旧の配りの削除は別の線。
+ 注だけ：Model.cs:688・Simulation.cs:842・FactoryEquipment.cs:10・:102・:146 の注と、Display/ProductionFlow.cs:117 の注は触れない（Display は 0 行）。MultiNationSim.cs:1704 CostLedger の名の字は変えない（.cost の行の名が変わるため）。
+ 名簿の値（触れない）：147 FactoryMothballCap（p04:34）・90 AntiHegemonExtraAlliances ほか p04・p06 の固定の倍率。理由＝消すと世界が変わる挙動で、旗の焼き込みとは別の題。
+ 入れない物：線 3・線 5-3・倒産と旧の配りの削除・BuildingGoodBundle と FactoryBankruptcyEnabled・SlotCapitalYears・App・Display・Runner。
+ 読み手の grep（SimCore・Runner・App・Display・scripts・measurements の台本・POB_COEF の名前・SaveGame）：SimCore 上の通り。Runner・App・Display に旗を読む行は 0（Display/ProductionFlow.cs:117 は注）。scripts/instruments/c183fs・c184sb・c186vb・c188vb・c189sw・c190gd・c191fd・c247hy の mut と c186vb/head_read.py は古い台本＝直さない（名を報告に並べる）。SaveGame はリフレクションで全欄を触る＝欄が減るだけで型は変わらない（savetest はフルスイートの中）。POB_COEF は無い名に例外＝旗を渡す台本は 0（grep 済み）。
+ flag_life.tsv：53・96・97・98 行（4 行）を消す。FlagLifeTableTests は名が Coefficients に無い行を赤にする＝同時に消す。
+ 名簿：RetiredNameRosterTests.Roster に DeletedFs1951 を 1 行足す。正規表現 \b(?:coef|Coef|c)\.(FactorySlots|SlotWear|BuildSeesVacancy|RecipeEquipment)\b|\bdouble (FactorySlots|SlotWear|BuildSeesVacancy|RecipeEquipment)\b（先例 DeletedMx1664）。許可（Allowed）の行は 0 になることを確かめる。字だけの注と CostLedger の字は数えない。
+ docs/機能の台帳.md：S06-31・S06-32 の行の錨で 4 つの名が消える物を取り直す。
+ 他の線との重なり：c277ah は scripts/instruments/ident/ident_check.py と c277ah 配下だけ＝重ならない。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は自分の行だけ（WriterRatchetTests は触れない）。
+
+[3] 試験（新しい機構の試験は無い＝恒等）。旗を読む試験 33 ファイル・97 行（grep 済み）の扱い
+ 区分 K（旗の既定の番人を消す）：BuildFillOutsideTests.cs:63 旗BuildSeesVacancyは既定1・BuildSeesVacancyTests.cs:62 同・FactorySlotTests.cs:50 旗SlotWearは既定1・:63 の FactorySlots の既定の Assert・StateSlotWearTests.cs:16 の既定の Assert・FactoryEquipmentTests.cs:33 の既定の Assert＝削除（欄が無い・理由＝焼き込みで旗が無い）。
+ 区分 T（旗 0 の対照の腕を消し、旗 1 の側の Assert を残す）：BuildFillOutsideTests.cs:53〜58 Score 補助（旗 0＝置く前の州で読む）・:74・:95・:111・:129・:153（W5 の k=0 の腕）／BuildSeesVacancyTests.cs:80・:104・:131〜151・:185（V1・V2・V3・V5 の旗 0 の腕）／FactorySlotTests.cs:20・:171〜176・:433・:457（引数 slots の 0 の腕）／StateSeatGapTests.cs:15・:114（G5 旗 0 の対照＝削除）・StatePendingBuildTests.cs:26（slotWear の 0 の腕）・StateSlotWearTests.cs（旗 0 の腕）／FactoryEquipmentTests.cs:22・:432／InstrumentsViTests.cs:59・:120／InstrumentsSlotcmpTests.cs:23。旗 0 の腕だけが主張の試験は丸ごと削除。
+ 区分 W（助走なしの盤面の前提で FactorySlots=0 で回してから戻す行を、旗の行を外して回すだけにする）：DiscontentSplitTests.cs:22・DiscoveryScoreTests.cs:1165・FiscalTests.cs:154・FsxTests.cs:97・GenderTests.cs:34・MobilityTests.cs:108〜109・RepayFloorOnlyTests.cs:22・PowerByRecipeTests.cs:45・SubsidyCleanupTests.cs:90・SubsidyDependenceRemovedTests.cs:23・SubsidyMarkupTests.cs:21。盤面が変わって赤になる行は、赤の原因を調べて同じ線で直す（㉜ の改め）。
+ 区分 D（旗 0 を前提にした試験を削除）：HydroMachineMidLifeTests.cs:98（G4・席の道の無い世界）。
+ 区分 R（旗を 1 と置く行・条件の旗の項を外す）：FactorySlotLaborTests.cs:42・SaveRoundTripTests.cs:171・StateFactoryTests.cs:269・CapitalistSeatWorthPlaceTests.cs:57・:69・SinkgoodInstrumentTests.cs:101・:118。
+ 区分 C（注・コメント・文字列だけ＝触れない）：AdminServesRuleTests.cs:116・DormantIdentityTests.cs:22・:23・:36・:196（注。旗の行は表に無い）・FactoryEquipmentTests.cs:8・:493・:496・FactoryTierTests.cs:34・:54・FranceTests.cs:57・InstrumentsTests.cs:285・RevoltIgnitionTests.cs:956・StateFactoryTests.cs:56・WriterRatchetTests.cs の 4 行（InlineData の注）・各クラスの要約の注。
+ 件数の予言：書き換える試験ファイルは区分 K・T・W・D・R のファイル数。試験の数の差（--tests-delta）は、削除した試験の数のぶん減る。実際の数は実装後に追記で書く（削除は区分 K の 6 本前後と T の旗 0 専用の数本・D の 1 本の見込み）。
+ DormantIdentityTests の旗の行は表に無い（注だけ）＝区分 C。WriterRatchetTests の件数は変わらない予言（取り直さない）。
+ ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表＝触れない（0 行）。new MoneyStock( の件数＝変わらない。route_anchors.tsv の鍵の行＝触れない。WriterRatchetTests の宣言の表＝触れない（FactoryEquipmentTests.cs:493〜497 の \.Scale の書き手の件数は、書き手の行を変えないので 16 のまま）。FlagLifeTableTests＝tsv 4 行減と欄 4 つ減が同時＝緑。RetiredNameRosterTests＝新しい名簿の 1 行・許可 0。
+ 突然変異（2 本・出力は measurements/m1951_20261216_mut_eq.txt）：
+  (a) Coefficients に public double FactorySlots = 1; を足し戻す → RetiredNameRosterTests が赤。
+  (b) flag_life.tsv に消した 1 行（FactorySlots）を戻す → FlagLifeTableTests が赤。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ - 段 2・素の 5 種・計器つき 10 種が m1947 と名乗り行を除いて全行一致。--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta は実装後の追記の数（増減の差）。
+ - 計器 Fslot・Recipeout・Sinkgood・Capvan の旗の読みの行だけを触る＝腕 Z を全部の表で回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す（コミットは旗ごとではなく読み手の群ごと）。
+ - 最後の木で全試験（SKIPINS=1・Tests.Ui を含む・split_suite.sh）と ㉘ の束が緑であること（sha を書く）。
+
+[追記 1] 実装の後に書いた試験の扱いの実績（事前登録の区分のとおり・結果を見た後の変更ではなく、区分 K・T・W・D・R の中身を名指したもの）
+ 削除した試験 14 本（--tests-delta -14）：BuildFillOutsideTests.旗BuildSeesVacancyは既定1・BuildSeesVacancyTests.旗BuildSeesVacancyは既定1・V1_民間の望みは州の埋まりの倍に縮む・V2_空きの無い州と席の無い工場では旗0と同じ値（V1・V2 は旗 0 の同じ盤面との比が主張で、焼き込みで作れない）・FactoryEquipmentTests.旗は既定1で点火済み・旗0では設備の規則は走らず・FactorySlotTests.T4_旗SlotWear0…・iii_対照_旗0…・HydroMachineMidLifeTests.G4（席の道の無い世界）・InstrumentsSlotcmpTests.T1（旗 0 の盤面）・InstrumentsViTests.VI3・VI5（旗 0）・StatePendingBuildTests.G5・StateSeatGapTests.G5。
+ 名と中身を直した試験：FactorySlotTests（旗SlotWearは既定1→席の傷みの率は工業化度と同じ係数0_003・旗は既定1_助走の無い世界…→助走の無い世界…）・FactoryEquipmentTests（国家の工場の完成…旗 0 の腕を消した）・InstrumentsViTests VI2・VI4（旗の引数を消した）・StatePendingBuildTests I1（旗 0 の腕を消した）・BuildFillOutsideTests W1〜W5・BuildSeesVacancyTests V3・V5・V6（旗 0 の素の点数は置く前の州〔SlotsPlaced 偽〕で読む・V5・V6・W5 は旗 0 の腕を消し旗 1 の側の Assert だけ残す）。補助（Make の slots の引数）は全て消した。
+ 助走なしの盤面の前提の行（区分 W 11 ファイル）：旗の行を外して回すだけにした。盤面が変わり赤になった物は同じ線で直した（㉜ の改め）：
+  ・GenderTests・DiscoveryScoreTests・MobilityTests：〈席がまだ置かれていない〉の前提の Assert だけを外した。
+  ・PowerByRecipeTests.T1・SubsidyDependenceRemovedTests.G1・G2：席の道の工場の能力の倍を、能力÷月の頭の席（席の素の能力×傷みの後）で読む形へ書き直した（旗 0 では能力÷(頭数×生産性)＝席の道では頭数が注入された人数で式が違う）。主張（石炭と電力の値段・補助で倍が動かない）と閾値 1e-12 は同じ。
+  ・GenderTests.女性財産権法は労働供給を増やす：席の道の単独の国では 120 四半期の時点で行政の充足が 0（国の届き 0）で、賃金保持が 0.345 で止まる（旗 0 の盤面は 0.5 超）。〈法の段に届いたのに賃金保持が上がらない〉の閾値を 0.5 から〈対照＋0.1〉へ書き換えた＝結果の後の変更と名乗る（旗 0 の盤面が作れず、旗 1 の形へ書き直す区分）。機構（法→賃金保持の配線）の向きは残る。
+ FlagLifeTableTests：表の行数の下限 100→96（tsv 4 行減と同時・読み損ね検知の下限）。
+ 区分 R・C は事前登録のとおり。DormantIdentityTests と WriterRatchetTests は触れていない。
+ 試験の数：Category!=FullLength の Tests は 3750（全て --list-tests）。基線の 4126（Tests＋Tests.Ui）から -14 の予言どおり（フルスイートの list-tests の行で突き合わせる）。
+ 突然変異（出力 measurements/m1951_20261216_mut_eq.txt・台本 scripts/instruments/c277eq/mut.sh）：(a) 欄を足し戻す→RetiredNameRosterTests 赤・(b) tsv に 1 行戻す→FlagLifeTableTests 赤・戻した後は緑。
+ 腕 Z の宣言：--tests-delta は -14（増 0・減 14）。

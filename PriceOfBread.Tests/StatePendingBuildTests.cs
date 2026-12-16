@@ -18,12 +18,11 @@ public class StatePendingBuildTests
     private static void Seat(Producer p, double seats, double fill) { p.Scale = seats; p.Capacity = seats; p.Output = seats * fill; }
     private static void Price(Region rg, int g, double k) => rg.Markets[g].Price = k * Catalog.RefPrices[g] * Math.Max(rg.PriceLevel, 1e-9);
 
-    /// <summary>盤面：旗 SlotWear＝<paramref name="slotWear"/>。財 A に待ち（目標＝棟＋1・工事中でない）。A の値段 kA・B の値段 kB（参照の倍）。他の工事は全て 0 に置く。</summary>
-    private static (World w, Region rg, int ri, Producer A, Producer B) Board(double slotWear, double kA, double kB)
+    /// <summary>盤面：財 A に待ち（目標＝棟＋1・工事中でない）。A の値段 kA・B の値段 kB（参照の倍）。他の工事は全て 0 に置く。</summary>
+    private static (World w, Region rg, int ri, Producer A, Producer B) Board(double kA, double kB)
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
-        w.Coef.SlotWear = slotWear;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;
@@ -63,7 +62,7 @@ public class StatePendingBuildTests
     [Fact]
     public void G1_待ちのある州でも待ちの無い財Bを選ぶ()
     {
-        var bd = Board(1.0, 0.5, 4.0);
+        var bd = Board(0.5, 4.0);
         double sB = UtilityAgent.FacilityBuildScore(bd.w, bd.rg, bd.B).Score;
         Assert.True(double.IsFinite(sB) && sB > 0, "前提：B の点数が正 " + sB);
         var d = Decide(bd);
@@ -74,7 +73,7 @@ public class StatePendingBuildTests
     [Fact]
     public void G2_待ちの財A自身は点数が高くても候補に入らない()
     {
-        var bd = Board(1.0, 4.0, 1.5);
+        var bd = Board(4.0, 1.5);
         double sA = UtilityAgent.FacilityBuildScore(bd.w, bd.rg, bd.A).Score, sB = UtilityAgent.FacilityBuildScore(bd.w, bd.rg, bd.B).Score;
         Assert.True(double.IsFinite(sA) && double.IsFinite(sB) && sA > sB && sB > 0, $"前提：A {sA} > B {sB} > 0");
         var d = Decide(bd);
@@ -85,7 +84,7 @@ public class StatePendingBuildTests
     [Fact]
     public void G3_着工できる待ちは月の歩みで今までどおり着工する()
     {
-        var bd = Board(1.0, 0.5, 4.0);
+        var bd = Board(0.5, 4.0);
         Assert.False(bd.w.WarmupFrozen, "前提：助走の凍結の外");
         Assert.True(World.ConstructionAfford(bd.w, bd.rg) >= bd.w.Coef.FactoryStartAffordFloor, "前提：建材の門が開く");
         bd.w.StepStateTargets();
@@ -95,7 +94,7 @@ public class StatePendingBuildTests
     [Fact]
     public void G4_待ちの予約とBの見込みの和が月の枠を超えればBは着工しない()
     {
-        var bd = Board(1.0, 0.5, 4.0);
+        var bd = Board(0.5, 4.0);
         double eA = UtilityAgent.NewFacilityOutlayPerMonth(bd.w, bd.rg, bd.A), eB = UtilityAgent.NewFacilityOutlayPerMonth(bd.w, bd.rg, bd.B);
         Assert.True(eA > 0 && eB > 0, $"前提：見込み eA {eA} eB {eB}");
         double cap = Math.Max(eA, eB) + 0.5 * Math.Min(eA, eB);   // 枠は A だけ・B だけなら入り、和は超える
@@ -106,18 +105,9 @@ public class StatePendingBuildTests
         Assert.Equal(0, d.A);
     }
 
-    [Fact]
-    public void G5_旗0は待ちのある州を丸ごと外す()
+    private static (int Regions, int Pick, int Started, double IdleOutlay) Pend()
     {
-        var bd = Board(0.0, 0.5, 4.0);
-        var d = Decide(bd);
-        Assert.Equal(0, d.A);
-        Assert.Equal(0, d.B);
-    }
-
-    private static (int Regions, int Pick, int Started, double IdleOutlay) Pend(double slotWear)
-    {
-        var bd = Board(slotWear, 0.5, 4.0);
+        var bd = Board(0.5, 4.0);
         bool on0 = Instruments.On;
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pend_" + Guid.NewGuid().ToString("N"));
         try
@@ -130,14 +120,11 @@ public class StatePendingBuildTests
     }
 
     [Fact]
-    public void I1_計器は待ちのある州の選びを旗1で1つ旗0で0と数える()
+    public void I1_計器は待ちのある州の選びを1つと数える()
     {
-        var r1 = Pend(1.0);
+        var r1 = Pend();
         Assert.True(r1.Regions >= 1, "待ちのある州が数えられていない " + r1.Regions);
         Assert.Equal(1, r1.Pick);
         Assert.True(r1.IdleOutlay > 0, "工事中でない待ちの見込み " + r1.IdleOutlay);
-        var r0 = Pend(0.0);
-        Assert.True(r0.Regions >= 1, "対照：待ちのある州 " + r0.Regions);
-        Assert.Equal(0, r0.Pick);
     }
 }

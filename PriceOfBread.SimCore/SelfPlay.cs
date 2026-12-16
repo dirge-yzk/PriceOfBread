@@ -778,7 +778,7 @@ public sealed class UtilityAgent : INationAgent
         if (monthlyBuild > outlayCap) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: false); return; }
         var bestGr = new int[w.Regions.Count]; var bestScoreR = new double[w.Regions.Count]; for (int i = 0; i < bestGr.Length; i++) bestGr[i] = -1;
         // (1634) c191fd 旗 SlotWear（2 の⑯ の (d1)）：待ちのある州を丸ごと外さず、その州で待ちのある財だけを +1 棟の候補から外す（同じ財に二重に建てない・同じ州の他の財は選べる）。旗 0 は州ごと外す。
-        bool perGood = w.Coef.SlotWear > 0;
+        // (1951) 旗 SlotWear は焼き込んだ（待ちのある州でも待ちのある財だけを外す）
         var pendGood = new bool[Catalog.Goods.Length];   // 今の州の待ちのある財（州ごとに作り直す）
         bool Blocked(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length && pendGood[gid];
         void Consider(int cri, int gid, double sc)
@@ -795,7 +795,7 @@ public sealed class UtilityAgent : INationAgent
             var rg = w.Regions[ri];
             if (pendingRegion[ri] > 0)
             {
-                if (!perGood) continue;
+                // (1951) 待ちのある州を丸ごと外す旧の道は消した
                 System.Array.Clear(pendGood);
                 foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length && Pending(rg, pq) > 0) pendGood[pq.GoodId] = true;
             }

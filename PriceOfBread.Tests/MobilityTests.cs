@@ -105,9 +105,9 @@ public class MobilityTests
         r.Markets[Catalog.PaperId].Stock = 1e6;   // ★2026-08-23：閉じた英国は綿花なし→紙（教育の投入）が立たない＝多国世界の交易/植民地財の代替として紙を外生供給（検証対象は就学需要→教師の補充）
         r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6;   // 教育の投入は技術で紙→書籍へ切り替わる＝書籍も外生供給
         // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
-        int warm = sim.World.Coef.StartWarmupQuarters; double fs = sim.World.Coef.FactorySlots;
-        sim.World.Coef.FactorySlots = 0; sim.Run(warm); sim.World.Coef.FactorySlots = fs;
-        Assert.True(warm > 0 && warm < 240 && !r.SlotsPlaced);
+        int warm = sim.World.Coef.StartWarmupQuarters;
+        sim.Run(warm);
+        Assert.True(warm > 0 && warm < 240);
         // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：外生供給の紙と書籍は 1e6 を 1 度置くだけだと、在庫の差 1−√(在庫÷目標) の木では値段が床の近くへ下がり
         // 消費が増えて 240 四半期の途中で尽きる（紙は 60 四半期・書籍は 225 四半期前後・診断 D:/PoB_work/c236sq_work/diag）＝外生供給の前提が崩れる。四半期ごとに 1e6 へ置き直す（Assert と閾値は同じ）。
         int topUps = 0;
