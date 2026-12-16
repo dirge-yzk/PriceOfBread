@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # (1971) c282ns 突然変異の台本：bash mutate.sh <基のコミット> <作業フォルダ> <出力の表>
-# 使い捨ての木 <作業フォルダ>/mut に基のコミットを出し、m1〜m5 を 1 つずつ当ててビルドし、N1〜N4・S1〜S5・0 の 131 の結果（合格／失敗）を表に書く。
+# 使い捨ての木 <作業フォルダ>/mut に基のコミットを出し、m1〜m9（MUTS で絞れる）を 1 つずつ当ててビルドし、N1〜N5・S1〜S5・0 の 131 の結果（合格／失敗）を表に書く。
 set -u
 base="$1"; work="$2"; out="$3"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -8,7 +8,7 @@ repo="$(git -C "$here" rev-parse --show-toplevel)"
 filt="FullyQualifiedName~StateBuildMarginalTests|FullyQualifiedName~StateBuildSignalTests|FullyQualifiedName~SteelMarketAiTests.世界の値段が門を開け儲けの率が正なら建つ"
 : > "$out"
 printf 'mutant\ttest\toutcome\n' >> "$out"
-for m in m0 m1 m2 m3 m4 m5; do
+for m in ${MUTS:-m0 m1 m2 m3 m4 m5 m6 m7 m8 m9}; do
   git -C "$repo" worktree remove --force "$work/mut" >/dev/null 2>&1
   git -C "$repo" worktree add --detach "$work/mut" "$base" >/dev/null 2>&1 || { echo "worktree failed $m" >> "$out"; continue; }
   if [ "$m" != m0 ]; then python -I -X utf8 "$here/mut.py" "$work/mut" "$m" >> "$work/mutate.log" 2>&1 || { printf '%s\tAPPLY\tfailed\n' "$m" >> "$out"; continue; }; fi
