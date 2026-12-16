@@ -160,3 +160,9 @@
 - 書き換える試験の予言の追加：0 本（TR3 と TM3 を足すだけ）。--tests-delta は +15（4112→4127）。
 - 突然変異（measurements/m1957_20261216/mutation_m7m8.txt）：m7（移りを切り捨てへ戻す）は TR3 で赤。m8（工事中の上げの est を枠に足さない）は 1 回目に緑＝穴だったので、同じ線で TM3〈工事中の作り手の上げも月の枠を通る〉を足し、2 回目で赤を確かめた。
 - フルスイートは TM3 を足す前の木 fc95648f4 で起こした（SimCore は同じ・TM3 は試験だけ＝StateBuildOrderTests をフルスイートの後に回し直す）。
+━━ 追記 4（後半の担当 23:30・フルスイートの後・腕はまだ無い） ━━
+- フルスイートは木 fc95648f4 で赤 0（4126 本・--list-tests と一致・FullLength・Tests.Ui・savetest・leakhunt を含む）。記録 measurements/m1957_20261216/suite.txt。
+- WriterRatchetTests の item 11 はこの木で緑＝追記 2 の〈後半が ★(749) で取り直す〉は要らなくなった（書き換え 0 本）。
+- その後の SimCore の差分 0 行（TM3 は試験だけ）＝回し直しは StateBuildOrderTests だけ（6 本緑）。
+- 合流の腕 Z と M への宣言（ident.sh の旗の字）：--grown-ok fslot,aib・--added-tables なし・--cost-allow なし・--tests-delta +15（4112→4127）。
+
