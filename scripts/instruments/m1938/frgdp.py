@@ -7,7 +7,7 @@ from collections import defaultdict
 base, arm = sys.argv[1], sys.argv[2]
 s0 = int(sys.argv[3]); ns = int(sys.argv[4]) if len(sys.argv) > 4 else 10
 NAT = sys.argv[5].split(',') if len(sys.argv) > 5 else ['フランス', 'イギリス', 'ロシア', '清', 'プロイセン', 'オーストリア']
-YEARS = [str(y) for y in range(1784, 1791)]
+YEARS = (os.environ.get('FRY') or '1784,1785,1787,1790').split(',')  # 読む年（FRY で替える）
 
 
 def gdp(d, s):
@@ -31,7 +31,7 @@ CA = {s: gdp(arm, s) for s in range(s0, s0 + ns)}
 CB = {s: gdp(base, s) for s in range(s0, s0 + ns)}
 print('国\t年\t' + '\t'.join('s%d' % s for s in range(s0, s0 + ns)) + '\t中央値')
 for n in NAT:
-    for y in ['1784', '1785', '1787', '1790']:
+    for y in YEARS:
         v = []
         for s in range(s0, s0 + ns):
             a, b = CA[s], CB[s]
