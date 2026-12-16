@@ -55,11 +55,14 @@ public class RecruitVacancyTests
         var sim = Board();
         var (dst, hi, a, _) = Setup(sim);
         a.Markets[Catalog.AdvLaborId].LastShortage = 5.0;
-        double h0 = Spec(hi), a0 = Spec(a);
+        double h0 = Spec(hi), a0 = Spec(a), t0 = dst.Treasury.Value;
         Recruit(sim);
         Assert.True(Spec(a) - a0 > 1e-6, $"空席のある州 {a.Name} に技師が入らない（増え {Spec(a) - a0}）");
         Assert.Equal(h0, Spec(hi));
-        Assert.Equal(0.0, dst.RecruitBudget);
+        // (1976) 予約の 0 戻しは段の外（ClearRecruitReservations・CrossBorderStageHeadTests.G2）＝招聘の段の後の予約は、払った支度金（国庫の減り）の分だけ減る
+        double paid = t0 - dst.Treasury.Value;
+        Assert.True(paid > 0, $"対照：支度金を払っていない（国庫の減り {paid}）");
+        Assert.True(System.Math.Abs(dst.RecruitBudget - (1e9 - paid)) <= 1e-9 * 1e9, $"予約 {dst.RecruitBudget} が 予約−支度金 {1e9 - paid} と違う");
     }
 
     /// <summary>T2：空席の比で配る（a：b＝3：1 なら着いた量も 3：1）。</summary>
@@ -89,7 +92,7 @@ public class RecruitVacancyTests
         double p1 = 0; foreach (var r in dst.Regions) p1 += r.SumPopulation();
         Assert.Equal(p0, p1);
         Assert.Equal(t0, dst.Treasury.Value);
-        Assert.Equal(0.0, dst.RecruitBudget);
+        Assert.Equal(1e9, dst.RecruitBudget);   // (1976) 呼ばない時は予約も動かない（0 戻しは段の外＝CrossBorderStageHeadTests.G2）
     }
 
     /// <summary>T4：配っても人口と基礎貨幣の世界の和は変わらない（MoveAbroad と国庫→本人の支度金＝移るだけ）。</summary>
