@@ -125,11 +125,11 @@
                 </StackPanel>
             </Border>
             <Panel>
-                <Border IsVisible="{Binding LeftOpen}" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+                <!-- 問題の一覧は畳まない（作者 2026-12-16「問題の一覧の開閉機能を廃止」） -->
+                <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,6,4,4">
+                            <Grid DockPanel.Dock="Top" Margin="10,6,4,4" MinHeight="22">
                                 <TextBlock Text="問題の一覧" Classes="section" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
-                                <Button Grid.Column="1" Classes="edge" Content="◀" Command="{Binding ToggleLeftColumnCommand}"/>
                             </Grid>
                             <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource LineBrush}"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -165,9 +165,6 @@
                                 </ItemsControl>
                             </ScrollViewer>
                         </DockPanel>
-                </Border>
-                <Border IsVisible="{Binding LeftClosed}" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
-                    <Button Classes="edge" Content="▶" Command="{Binding ToggleLeftColumnCommand}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,6,0,0"/>
                 </Border>
             </Panel>
             </DockPanel>

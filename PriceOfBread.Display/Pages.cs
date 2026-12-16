@@ -28,7 +28,7 @@ public static class PageKeys
         Page.PoliticsLaw => "法律",
         Page.DiplomacyWar => "外交",
         Page.Discovery => "発見",
-        Page.ProvinceList => "州の一覧",   // 人口から分けた州の表（2026-12-05 作者の指摘 15・2026-12-06 キーの割り当て）。窓「州」（地図で指す州）とは別
+        Page.ProvinceList => "州一覧",   // 作者 2026-12-16「州の一覧→州一覧」。 人口から分けた州の表（2026-12-05 作者の指摘 15・2026-12-06 キーの割り当て）。窓「州」（地図で指す州）とは別
         _ => "",
     };
 

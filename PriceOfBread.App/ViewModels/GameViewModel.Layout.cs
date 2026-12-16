@@ -34,8 +34,6 @@ public partial class GameViewModel
     public bool TradeShown => Layout.IsShown(Slot.Trade);
     public bool DiplomacyShown => Layout.IsShown(Slot.DiplomacyWar);
 
-    public bool LeftOpen => Layout.LeftOpen;
-    public bool LeftClosed => !Layout.LeftOpen;
     public bool ChronicleOpen => Layout.ChronicleOpen;
     public bool ChronicleClosed => !Layout.ChronicleOpen;
 
@@ -60,7 +58,7 @@ public partial class GameViewModel
         _shownPrev = now;
         if (now.Contains(Slot.PoliticsLaw)) PoliticsTabAlert = false;   // 動かせる法の点灯は、政治と法のページを見たら消灯
         foreach (var s in added) RefreshOnShown(s);
-        OnPropertyChanged(nameof(LeftOpen)); OnPropertyChanged(nameof(LeftClosed)); OnPropertyChanged(nameof(ChronicleOpen)); OnPropertyChanged(nameof(ChronicleClosed));
+        OnPropertyChanged(nameof(ChronicleOpen)); OnPropertyChanged(nameof(ChronicleClosed));
         SyncPageButtons();
         LayoutStore.Save(Layout);
     }
@@ -100,6 +98,5 @@ public partial class GameViewModel
     /// <summary>Tab（作者の指示 2026-11-04）：生産と地図（背景）を切り替える。</summary>
     public void ToggleProductionMap() => Layout.ToggleProductionMap();
 
-    [RelayCommand] private void ToggleLeftColumn() => Layout.SetLeftOpen(!Layout.LeftOpen);
     [RelayCommand] private void ToggleChronicle() => Layout.SetChronicleOpen(!Layout.ChronicleOpen);
 }

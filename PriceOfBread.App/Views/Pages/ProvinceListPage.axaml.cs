@@ -9,7 +9,7 @@ public partial class ProvinceListPage : UserControl
 {
     public static PageTable Plan { get; } = new(
     [
-        new SectionSpec("regions", "州の表", 8, 3),
+        new SectionSpec("regions", "州詳細", 8, 3),
     ],
     [["regions"]],
     ColumnMinWidth: 490);   // 州の表の自然な幅（約 490）

@@ -39,12 +39,11 @@ public readonly record struct WindowRect(double X, double Y, double W, double H)
 /// 起動は地図の背景で窓は 1 つも開いていない。</summary>
 public sealed class LayoutModel
 {
-    public const double LeftWidth = 260;   // 左の列の幅（開いているとき）
+    public const double LeftWidth = 260;   // 左の列の幅（問題の一覧は畳まない＝作者 2026-12-16「問題の一覧の開閉機能を廃止」）
     public const double MinWindowWidth = 420, MinWindowHeight = 280;
 
     /// <summary>背景＝地図か生産（この 2 つだけ）。初めは地図。</summary>
     public Slot Background { get; private set; } = Slot.Map;
-    public bool LeftOpen { get; private set; } = true;
     /// <summary>年表の帯を出すか（作者指示 2026-11-23「年表は閉じるボタンを実装」）。閉じると盤の左下に開く釦だけが残る。</summary>
     public bool ChronicleOpen { get; private set; } = true;
 
@@ -113,13 +112,6 @@ public sealed class LayoutModel
         if (Front is { } f) { Close(f); return true; }
         if (Background == Slot.Production) { Open(Slot.Map); return true; }
         return false;
-    }
-
-    public void SetLeftOpen(bool left)
-    {
-        if (left == LeftOpen) return;
-        LeftOpen = left;
-        Raise();
     }
 
     public void SetChronicleOpen(bool open)
@@ -203,17 +195,16 @@ public sealed class LayoutModel
     /// <summary>初めの配置へ戻す（撮影が毎回同じ所から始める）。</summary>
     public void Reset()
     {
-        Background = Slot.Map; LeftOpen = true; ChronicleOpen = true;
+        Background = Slot.Map; ChronicleOpen = true;
         _open.Clear(); _rects.Clear(); _auto.Clear();
         Raise();
     }
 
-    // ---- 保存（%LOCALAPPDATA%/PriceOfBread/配置.json）＝左の列の開閉・窓の位置と大きさだけ（背景と開く窓は起動のたびに地図・窓なし）----
+    // ---- 保存（%LOCALAPPDATA%/PriceOfBread/配置.json）＝年表の開閉・窓の位置と大きさだけ（左の列の開閉は廃止＝旧の保存の項目は読み捨てる）（背景と開く窓は起動のたびに地図・窓なし）----
 
     private sealed class Dto
     {
         public int Version { get; set; }      // 形の版。旧の版の窓の大きさと位置は読み捨てる
-        public bool LeftOpen { get; set; } = true;
         public bool ChronicleOpen { get; set; } = true;
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<string, double[]>? Windows { get; set; }   // 窓の名前 → [X, Y, W, H]
@@ -226,7 +217,6 @@ public sealed class LayoutModel
     public string ToJson() => JsonSerializer.Serialize(new Dto
     {
         Version = FormatVersion,
-        LeftOpen = LeftOpen,
         ChronicleOpen = ChronicleOpen,
         Windows = _rects.Count == 0 ? null : _rects.OrderBy(kv => (int)kv.Key).ToDictionary(kv => kv.Key.ToString(), kv => new[] { kv.Value.X, kv.Value.Y, kv.Value.W, kv.Value.H }),
     }, JsonOptions);
@@ -241,7 +231,6 @@ public sealed class LayoutModel
         {
             var d = JsonSerializer.Deserialize<Dto>(json, JsonOptions);
             if (d is null) return m;
-            m.LeftOpen = d.LeftOpen;
             m.ChronicleOpen = d.ChronicleOpen;
             if (d.Windows is not null && d.Version >= FormatVersion)
                 foreach (var (name, v) in d.Windows)

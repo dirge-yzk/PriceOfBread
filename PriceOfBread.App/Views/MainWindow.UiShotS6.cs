@@ -22,7 +22,7 @@ public partial class MainWindow
             // ---- Tab：地図（背景）⇄ 生産。Esc・同じページのキーで地図へ戻る ----
             lay.Reset();
             await Task.Delay(900);
-            string Now() => $"背景 {lay.Background}・窓 [{string.Join(",", lay.OpenWindows)}]・左{(lay.LeftOpen ? "開" : "閉")}";
+            string Now() => $"背景 {lay.Background}・窓 [{string.Join(",", lay.OpenWindows)}]";
             Capture(dir, $"{no():D2}_S6_起動_地図.png");
             BootLog.Write($"uishot: 起動 {Now()}（地図から始まる）");
             gvm.ToggleProductionMap();   // Tab

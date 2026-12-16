@@ -462,18 +462,13 @@ public partial class MainWindow : Window
                 k++;
             }
             await Page3Shots(gameView, gvm, dir);   // (501) 段3：政治と法・外交と戦争の撮影と確かめ（Views/MainWindow.Page3Shots.cs）
-            // 配置の見本：既定（地図）・左の列を畳んだ図
+            // 配置の見本：既定（地図）
             lay.Reset();
             await Task.Delay(1200);
             Capture(dir, $"{k++:D2}_配置_既定.png");
             LogOuterFlow(gameView, "既定の配置");
-            lay.SetLeftOpen(false);
-            await Task.Delay(800);
-            Capture(dir, $"{k++:D2}_配置_左の列を畳む.png");
-            LogOuterFlow(gameView, "左の列を畳む");
-            lay.SetLeftOpen(true);
             var back = LayoutModel.FromJson(lay.ToJson());
-            BootLog.Write($"uishot: 配置の往復 {(back.ToJson() == lay.ToJson() ? "一致" : "不一致")}・左 {(back.LeftOpen ? "開" : "閉")}");
+            BootLog.Write($"uishot: 配置の往復 {(back.ToJson() == lay.ToJson() ? "一致" : "不一致")}");
             lay.Reset();
             await Task.Delay(300);
             await ShootPagesFiscalPopulationDiscovery(dir, gvm, gameView, lay);   // 段3：財政と貨幣・人口・発見の 3 ページを撮る（Views/MainWindow.UiShot.P2.cs）
