@@ -83,6 +83,15 @@ public class StateBuildSignalTests
         if (!FactoryEquipment.Eligible(p))
         {
             p.MothballFrac = default;
+            var t = UtilityAgent.NonSeatScaleTarget(w, rg, p, FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced));
+            if (!(t.F1 > t.T0))
+            {
+                // (1975) c283ns 1 棟が Scale を動かさない盤面（棟の無い時の目標 T0 が床の後以上）：自分の費用を値段÷1.5（margin 0.5＝T0 1.5）に、
+                // Scale の下限 BuiltScale を 1.5 に置く（1 棟で下限が 1.5＋u へ上がり Scale が動く＝ΔS が正）・国の目標 StateTarget は動かさない（番人の数える意志の件数を変えない）。
+                double own = rg.Markets[p.GoodId].Price / 1.5 - EconomyStep.InputCostPerUnit(p, rg, rg, c);
+                if (own > 0) { p.MarginalCost = 1.0; double r1 = EconomyStep.MineralSelfCost(p, rg, c, w); if (r1 > 0) p.MarginalCost = own / r1; }
+                p.BuiltScale = Math.Max(p.BuiltScale, 1.5);
+            }
             double fl = Math.Max(c.ScaleFloor, p.BuiltScale);
             if (p.Scale > fl) p.Scale = fl;
         }
@@ -90,7 +99,7 @@ public class StateBuildSignalTests
 
     /// <summary>(1971) c282ns 器の外の個体（席の道でない）の 1 棟の限界の率を <paramref name="rate"/> に置く写しの口（盤面の置きだけ・Assert の期待には使わない・先に <see cref="PrepNonSeat"/>）。
     /// 限界の率 s＝人数×Δf×v÷U−h が rate になる 1 人あたりの付加価値 v を解き、頭数の控えを 0（1 人あたりの能力＝Productivity×発見の門）にして Productivity を置く（U＝1 棟の値段）。
-    /// Δf＝(a＋d)÷(W＋d)−a÷W・d＝重み×ΔS（席になる工場は u・それ以外は max(0, min(max(床, BuiltScale＋u), ScaleMax)−Scale)）。値段が mc 以下・Δf が 0 なら置けない（そのまま）。</summary>
+    /// Δf＝(a＋d)÷(W0＋d)−a÷W0・d＝重み×ΔS（席になる工場は u・それ以外は (1975) max(0, F1−T0)＝SelfPlay の写し NonSeatScaleTarget・a と W0 は T0 の上・k÷(k＋h) を掛ける）。値段が mc 以下・Δf が 0 なら置けない（そのまま）。</summary>
     internal static void SteerNonSeat(World w, Region rg, Producer p, double rate)
     {
         var c = w.Coef;
@@ -101,11 +110,16 @@ public class StateBuildSignalTests
         foreach (var q in rg.Producers)
             if (q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q))) W += q.LaborWeight * q.Scale;
         double u = FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced);
-        double ds = FactoryEquipment.Eligible(p) ? u : Math.Max(0.0, Math.Min(Math.Max(c.ScaleFloor, p.BuiltScale + u), c.ScaleMax) - p.Scale);
-        double a = p.LaborWeight * p.Scale, d = p.LaborWeight * ds;
-        double df = (a + d) / (W + d) - (W > 0 ? a / W : 0.0);
+        double ds = u, s0 = p.Scale, rk = 1.0;
+        if (!FactoryEquipment.Eligible(p))
+        {
+            var t = UtilityAgent.NonSeatScaleTarget(w, rg, p, u);   // (1975) c283ns 効く増え ΔS＝max(0, F1−T0)・取り分は T0 の上・寄る速さ k÷(k＋h)
+            ds = Math.Max(0.0, t.F1 - t.T0); s0 = t.T0; rk = t.K / (t.K + HMonth(w));
+        }
+        double a = p.LaborWeight * s0, d = p.LaborWeight * ds, W0 = W + p.LaborWeight * (s0 - p.Scale);
+        double df = (a + d) / (W0 + d) - (W0 > 0 ? a / W0 : 0.0);
         double U = c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
-        double vNeed = (rate + HMonth(w)) * U / (rg.Pops[lp].Size * df);
+        double vNeed = (rate + HMonth(w)) * U / (rg.Pops[lp].Size * df * rk);
         double price = rg.Markets[p.GoodId].Price;
         double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
         double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc));

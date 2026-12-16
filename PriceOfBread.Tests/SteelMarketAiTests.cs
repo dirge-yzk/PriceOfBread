@@ -40,7 +40,7 @@ public class SteelMarketAiTests
     /// 代替レシピで同じ財の個体が複数ある州でカウンターが噛み合わない事故を避ける。</summary>
     private static Producer PickBuildable(Region rg)
         => rg.Producers.First(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service
-                                   && !p.Bankrupt && p.ConstructionLeft <= 0
+                                   && !p.Bankrupt && p.ConstructionLeft <= 0 && FactoryEquipment.Eligible(p)   // (1975) c283ns 席になる工場を選ぶ（RGO は民間の目標が床の後より上＝1 棟が Scale を動かさず建たない＝財政と門の番人の盤面の前提が成り立たない）
                                    && ReferenceEquals(World.FindFactory(rg, p.GoodId), p));
 
     /// <summary>その州の参照価格建ての費用錨（TryBuildFacility の分母 rp と同一式）。</summary>
@@ -85,7 +85,11 @@ public class SteelMarketAiTests
         wgp[pr.GoodId] = 100.0 * rp;              // 世界の着値だけが高い（他財は0＝世界チャネルは開かない）
         w.WorldGoodsPrices = wgp;
         Assert.True(pr.Scale > 0, "前提：Scale のある個体");
-        if (!FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced)) pr.MarginalCost = 0.25 * 0.5 * rp / w.CostPriceLevel;   // 器の外の個体：自分の費用を自国の値段の 1/4 に置く
+        if (!FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced))
+        {
+            pr.MarginalCost = 0.25 * 0.5 * rp / w.CostPriceLevel;   // 器の外の個体：自分の費用を自国の値段の 1/4 に置く
+            foreach (var inp in pr.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rg.Markets.Length && inp.GoodId != pr.GoodId) rg.Markets[inp.GoodId].Price = 0.0;   // (1975) c283ns 投入の値段 0（席になる工場を選んだ＝投入の費用が自国の値段を超えない盤面へ）
+        }
         double mc = EconomyStep.MineralSelfCost(pr, rg, w.Coef, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, w.Coef);
         Assert.True(FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced) || 0.5 * rp > mc, "前提：器の外の個体の自国の値段が費用を上回る " + mc);
         double h = w.GovBondRatePerYear.Value / 12.0;
