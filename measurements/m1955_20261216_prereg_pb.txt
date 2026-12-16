@@ -1,0 +1,20 @@
+m1955 事前登録 c278pb (1955) 恒等（試験だけ）：0 の 121。基準 04e1aa5e7。実装の前に単独でコミット。
+[1] 恒等の線・予言：SimCore 0 行・係数 0・計器の列 0。結果は変わらない（試験だけの直し）。
+[2] 消す物：なし。残す物：InstrumentsPricecost.cs の ResetYear（:56）と呼び（:648）は触らない。読み手の grep：T38・T39 は InstrumentsPricecostTests.cs だけ（:785・:797）。他の試験・scripts・measurements の台本・POB_COEF・SaveGame に名前は無い。
+    他の線との重なり：c278fb は BuildSeesVacancyTests・GenderTests と SimCore の建設の行、c278ma は an_i1.py・マニュアル・ident.cfg。InstrumentsPricecostTests.cs は pb だけ＝重なり 0。
+[3] 足す Assert と盤面（試験の数の増減 0＝同じ 2 本を直す）
+  T39（年の戻しで 6 列が 0 に戻る）
+    盤面：本国で値段比 1e3 の州・植民地で 1e3 の州・本国で 1e-3 の州・植民地で 1e-3 の州（役務の財）の 4 州に、使用人の層の買い（添字と ClassId をずらす）と産出を置く。
+    対照：戻す前に右端 6 列（添字 20〜25）が全て 0 でない（hi 本国・hi 植民地・lo 本国・lo 植民地・買い・産出）。家事奉仕の行が出なければ赤（行の数の下限 1）。
+    本体：戻した後（月を 1 回回して戻す形と、戻した直後の両方）に同じ行が出て、6 列が全て "0"。
+  T38（使用人の買いと産出の年の和）
+    盤面：使用人の層の位置と ClassId をずらす（本国は位置 2・ClassId 0、植民地は位置 0・ClassId 2、買いの配列は 3 要素で値を区別）。期待値は置いた数から手で作る（本国の買い 2.5・植民地 1.5 の 2 か月分）。
+[3b] 突然変異（使い捨ての木＝wt_c278pb_mut。SimCore を変える・出力は measurements/m1955_20261216/）と予言
+  M1 ResetYear から Hi3 の Clear を消す：新 T39 赤。旧 T39 は赤（列 20 を見ている）。
+  M2 Lo3 の Clear を消す：新 T39 赤。旧 T39 は緑（穴）。
+  M3 ServBought = 0 を消す：新 T39 赤。旧 T39 は緑（穴）。
+  M4 ServOut = 0 を消す：新 T39 赤。旧 T39 は緑（穴）。
+  M5 買いの添字を ClassId から位置へ替える（spb[scid] を spb[r.ServantPopIndex] へ）：新 T38 赤。旧 T38 は緑（位置と ClassId が同じ盤面）。
+  ソースを走査する番人（㉘）：SimCore 0 行なので書き換える件数は 0 の予言。
+[4] 恒等の宣言：合流の腕 Z は不要（SimCore 0 行・IL の門で一致）。--tests-delta 0。
+[5] 門：M1〜M4 が新 T39 で全て赤・M5 が新 T38 で赤・今の木で T38・T39 が緑・全試験は最後に 1 回（SKIPINS=1）。
