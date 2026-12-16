@@ -99,6 +99,7 @@ public class StateBuildOrderTests
         a.SmoothedMargin = 0.5; b.SmoothedMargin = 0.5;
         rg.Markets[a.GoodId].Price = 4.0 * Catalog.RefPrices[a.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
         rg.Markets[b.GoodId].Price = 1.2 * Catalog.RefPrices[b.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
+        StateBuildSignalTests.ProfitAsPrice(w, rg, a); StateBuildSignalTests.ProfitAsPrice(w, rg, b);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
 
         FactoryEquipment.WearSlots(rg, w.Coef.IndDepreciation, null);   // 月の傷み（EconomyStep の月の終わりと同じ口）
         Assert.True(Math.Abs(a.BuiltScale / u - (1 - w.Coef.IndDepreciation)) < 1e-12, "傷みの後の国営の席（棟）" + a.BuiltScale / u);
@@ -186,6 +187,7 @@ public class StateBuildOrderTests
             double u = FactoryEquipment.UnitSeats(p, w.Coef, true);
             p.Scale = u; p.Capacity = u; p.Output = u; p.BuiltScale = u; p.StateTarget = 1; p.SmoothedMargin = 0.5;
             r.Markets[p.GoodId].Price = 4.0 * Catalog.RefPrices[p.GoodId] * Math.Max(r.PriceLevel, 1e-9);
+            StateBuildSignalTests.ProfitAsPrice(w, r, p);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
             FactoryEquipment.WearSlots(r, w.Coef.IndDepreciation, null);   // 月の傷み
         }
         w.StepStateTargets();   // 月末：補修を着工

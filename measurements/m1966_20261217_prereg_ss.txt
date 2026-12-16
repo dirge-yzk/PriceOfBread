@@ -1,0 +1,113 @@
+(1966) c281ss 事前登録（実装の前に単独でコミット）— 書いたモデル: Claude Opus 5.5
+題：線 5-3＝国営の建設の点数を、値段の比から州×財の儲けの信号へ替え、上流の口の点数も同じ尺にそろえる（題の 1 回目・挙動）
+枝 c281ss（5efe51820 から）・worktree D:/PoB_work/wt_c281ss・作業フォルダ D:/PoB_work/c281ss_work
+仕様：D:/PoB_work/spd_1128/invest_lines_1215_v2.txt の 5-3（:373〜）と〈並べてよい〉（:464〜）
+門の型：〈単体〉（結果を見た後に変えない）
+
+== 0. 前提の確かめ（この木で grep し直した行）==
+- SelfPlay.cs:181 FacilityBuildMinMargin 0.05・:182 FacilityBuildIdleWeight 2.0
+- :725〜751 FacilityBuildScore（:731 eff＝値段÷参照−1・:733〜738 世界の値段・:747 score＝eff×(1＋2×idle)・:749 埋まり）
+- :753〜 TryBuildFacility（:761〜775 待ちの環・:779 bestScoreR の初め 0・:783〜787 Consider・:809 呼び・:817/:834 eff＞0.05・:828 us・:835 SmoothedMargin の門）
+- TryBuildFacility は DecideQuarter（SelfPlay.cs:645）から四半期に 1 回。
+- FacilityBuildScore の読み手：World.cs:2181（全国の目標の展開・初め −∞）・SelfPlay.cs:809・App は注 1 行（GameViewModel.Production.cs:626＝コードの読み無し）・Simulation.cs は注のみ・試験 9 ファイル（下の §6）。
+- World.cs:2181 の展開は GoodFactoryTarget が正の財だけ。GoodFactoryTarget を書くのは SetFactoryTarget＝App（GameViewModel.Production.cs:1158）と Runner の PlayHarness.cs:777 だけ＝selfplay-batch では 0 件。
+
+== 1. 形（〈AI の推奨・確認待ち〉）==
+置き換える旧の規則：順位の点数 Score の元＝値段の比 eff（値段÷参照−1・世界の値段の口を含む）。上流の口 us＝eff×(1＋(1−minFill))。
+新の規則：
+(a) 州×財の集め：州 rg の作り手 q のうち 同じ財・倒産でない・席（Scale）が正・家内工業の行でない物を FactoryEquipment.SignalAdd で足す（儲け π＝q.LastRevenue−q.LastCost）。
+    席の道の州の席の工場では FactoryEquipment.SignalCounts と同じ母集合。器の外の個体（RGO・採掘ほか＝Scale は棟）も同じ口で足す〈AI の推奨・確認待ち〉＝これを外すと国営の着工の約 28%（綿花・硝石・銀・米・金ほか・基線 aib の startedGoods）が点数を失う。器の外の棟に席の値段 P を当てるのは〈確証なし〉。
+    計器 capvan の π は二国間の代金の控えで直した値（InstrumentsCapvan.cs:150〜151）・この線は帳の値のまま（差を名指す）。
+(b) 席のある財（集めの席の和＞0）：信号の率 s＝SignalExcess(集め, P, h)÷(Σ席×P)。h＝GovBondRatePerYear の月の率（Calendar.PerYearToPerMonth）・P＝SlotBundleCount×BundleCost(州)×(1＋ConstructionLaborWageFrac)（capvan と同じ）。
+(c) 席 0 の財（SignalExcess が NaN）：s＝((値段−mc)×cap1−h×P)÷P。mc＝MineralSelfCost＋InputCostPerUnit（World.cs:1919 と同じ読み）・cap1＝EconomyStep.SeatZeroOrderBase(候補, 州の席の置き, 発見の門, 倍率 1, ProfitFactor(候補, 値段, mc))（〈1 席の能力×採算〉）。
+    SeatZeroOrderBase が −1（席の道の外・器の外の個体で Scale 0 など）なら cap1＝0＝s＝−h（儲けの見込みが無い＝選ばれない）。
+    その月の能力の倍率（規模の経済・土地・内戦）は控えが無いので 1（〈確証なし〉の近似として名指す）。
+(d) Score＝s×(1＋FacilityBuildIdleWeight×idle)。埋まりは Score＞0 の時だけ掛ける（旧の eff＞0 の条件＝〈正の点数に埋まり〉を新の点数の符号へ写す）。
+(e) eff（Excess）は 0.05 の門・世界の値段の比べ・SmoothedMargin の門に残す（水準の読み）。
+(f) us＝（下流の信号の率 s）×(1＋(1−minFill))×（席の道なら上流の埋まり）。FacilityBuildValue に欄 Signal（＝s・埋まりと失業の前）を足す（既定 NaN・公の口の署名は変えない）。
+(g) 集めの置き場：TryBuildFacility は州の候補の環の頭で州の集めを 1 回作り（財ごとの配列・州ごとに作り直す）、内部の口へ渡す。公の口と World.cs:2181 の呼び（RootSupply の口）は候補の財の集めをその場で作る（その州の作り手を 1 周）。World.cs は触らない。
+(h) 旗・係数・状態変数は足さない。旧の点数の道は同じ線で消す（上書き 22 (b) ①）。0.05 と SmoothedMargin の門は後の国営の投資の線の物として名指すだけ（A102：新しい崖を足さない＝この線の新しい比べは Score＞0 の埋まりの条件だけで、旧の eff＞0 の条件の写し）。
+式の端と単位（iii）：
+- 単位：s は 1 席あたり 1 か月の超過の儲け÷席の値段＝月の率（無次元/月）。旧の eff（無次元の比）と尺が違う＝Consider で比べる全ての点数（本線と us）を同じ s へそろえる。
+- 0：集めの儲け＝h×Σ席×P なら s＝0＝bestScoreR の初め 0 を超えない＝選ばれない。
+- 負：選ばれない（TryBuildFacility）。World.cs:2181 では負も勝てる（初め −∞）＝プレイヤーの意志は最も負の小さい州へ（selfplay-batch では 0 件）。
+- 分母 0：P≤0 か NaN なら Score は NaN（fail-closed・選ばれない）。席の和＞0 は (b) の条件で保たれる。NaN の h・値段は NaN へ伝わり選ばれない。
+
+== 2. 予言（基線 D:/PoB_work/keep_1964/base_ins・10 種・紙の台本 scripts/instruments/c281ss/paper.py の出力 §7）==
+全て記録（門ではない・作者 11-16 ①）。
+- 国営の新しい工場の件数 stateNewN の和（種の平均）：基線 320.7（10 年ごと 1800 年代 52.3 が山）。予言：0.6〜1.3 倍（信号が負の候補が外れる向き＝やや減る）。0.5〜2 倍は記録。
+- 着工の時の州×財の信号が正だった割合：基線は生に列が無い（数えられない）＝代わりに州×財の席の集めで信号が負の割合 sigBelowShare 0.3045（基線）＝信号が正の割合 69.6% を母集合の値とする。腕：TryBuildFacility の着工は Score＞0 ⇔ s＞0 なので構成上 100%（上がる向き）。
+- 国営の建設の支出：startedOutlayPerMonth の和 6.609e6・着工 2929 件（10 種）・工事中の割合 stateProdBuildingShare 0.8276。予言：支出と件数は 0.6〜1.2 倍・工事中の割合 ±0.1。3 の 56（支出 0.71 倍・工事中 0.83）は材料として並べるだけ（読みは波の外）。
+- 信号が負で選ばれなくなる候補の数：州×財の席の集めの 30.45% が負（基線の capvan）。席 0 の財は (c) の見積もりで別に決まる（生に列が無い）。
+- World.cs:2181 で負の点数が勝つ件：selfplay-batch では 0 件（§0）。
+- 計算量：州ごとに作り手を 1 周足す（四半期に 1 回・AI の国だけ）＋席 0 の候補ごとに投入の値段の和を 1 回。推定 0.2 秒未満・割り当ては上限 1.0 秒（.cost の項は AI の建設の行が無い＝合流の木の累計で読む）。新しい CostLedger の行は足さない。
+- 書き換える試験の予言：§6 の 8 ファイル（点数の前提を値段だけで置いた盤面）の中で赤が出る見込み。足す試験：新しいファイル 1 つ（PriceOfBread.Tests/StateBuildSignalTests.cs）・3 本。
+
+== 3. 門（単体）==
+単体の機構の試験（盤面を試験の中で置き・DecideQuarter の月の駆動を通る＝(1956) 教訓 ①）：
+- S1：同じ州の 2 財。A＝値段が参照の 2 倍・州×財の儲けが負（ハードルの下）。B＝値段が参照の 1.2 倍（0.05 の門は通る）・儲けが h×Σ席×P の 3 倍。DecideQuarter で B の目標が +1・A は 0。Score を試験の式で数えて相対 1e-9 で合う。旧の規則（値段の比）なら A が勝つ＝m1 で赤。
+- S2：B だけが候補（A の値段は 0.05 の門の下）。B の儲けは正だがハードルの半分（0＜π＜h×Σ席×P）。Score＜0 で B の目標は動かない。h×P を外すと Score＞0 で選ばれる＝m2 で赤。
+- S3：B の財の席を州で 0（同じ財の他の作り手も Scale 0）・値段を高く置き、(値段−mc)×cap1＞h×P。Score は有限で正・試験の式と相対 1e-9 で合い、DecideQuarter で B の目標が +1。NaN を 0 と扱うと Score＝0 で選ばれない＝m3 で赤。
+旗 0 の確かめ：この線に旗は無い＝〈何もしない実装〉＝旧の規則（5efe51820）で S1・S2・S3 が赤になることを突然変異 m0（新の点数の道を外して旧の eff へ戻す＝m1 と同じ形）で確かめる。
+世界の門：合流の M の作者の止める線（壊れだけ）。stateNewN の 0.5〜2 倍は記録。
+
+突然変異の表（㉚・腕の前・使い捨ての木 D:/PoB_work/c281ss_work/mut）：
+| 変異 | 中身 | 赤になる門 | 緑のままの門 |
+| m1 | s の元を eff（値段の比）へ戻す（us も eff） | S1（A を選ぶ）・S2（eff＞0 で選ぶ）・S3（Score が式と合わない） | なし |
+| m2 | h を 0（ハードルの項を外す） | S2（Score＞0）・S1（Score の式） | S3 は式で赤の見込み（−h×P の項） |
+| m3 | 席 0 の NaN を s＝0 と扱う | S3 | S1・S2 |
+出力は measurements/m1966_20261217/mutation.txt。
+
+== 4. 止める線（この回の形をそのまま写す）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・発散・1 四半期に 100 倍以上（建国の直後の型はヌル腕と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。名目 GDP 0 の 4 四半期以上・史実の桁・NG・国力は記録。判定は合流の M と S11 だけ（線は腕を回さない）。
+
+== 5. 点検（㉘・㉜・㉞）==
+- ㉘ ソースを走査する番人：SelfPlay.cs の `new MoneyStock(` 0 件（足さない）・工業化度の読みは SelfPlay.cs:171/:413（IndustrializationRoomTarget）＝この線は触れず新しい読みを作らない・route_anchors.tsv（scripts/instruments/flow262/）は SelfPlay の鍵の行なし・WriterRatchetTests の宣言の表は SelfPlayMatch.Run の 40 四半期の .cost の件数（:227 Cost40）＝軌道が変わる線なので件数の写しの表が動けば ★(749) で取り直す（機構の向き・大きさを主張しない番人）＝取り直した行は verdict に列挙。
+- ㉜ 旧の規則（値段の比の点数）を前提に置いた試験（grep `FacilityBuildScore` の Score を読む物）：BuildFillOutsideTests（:57・:196）・BuildSeesVacancyTests（:56〜:68・:148・:196）・HouseholdProductionTests（:144・:146＝NaN かどうかだけ＝変わらない見込み）・RootSupplyTests（:54〜:245＝NaN かどうかと公の口と内部の口の一致＝変わらない見込み・:76〜79 は前と後の比べ）・StateBuildOrderTests（:112）・StateFactoryTests（:421・:650）・StateFractionalBuildTests（:142）・StatePendingBuildTests（:66・:77・DecideQuarter の選び）・SteelMarketAiTests（注で参照）。
+  値段だけで点数の大小・正を置いた盤面（StatePendingBuild の G1/G2・StateBuildOrder・StateFractionalBuild・BuildSeesVacancy の V3・BuildFillOutside）は赤の見込み＝新の規則の盤面（儲けを置く）へ書き換え、旧の番人が守っていた性質（待ちの比・埋まりの比・工事中の候補・NaN の fail-closed）は残す。
+- ㉞ 他の線の持ち物との重なり：ep＝MultiNationSim.cs・fi＝CapitalMarket.cs・em＝Diplomacy.cs・zd＝docs/分野の参照表.md＝重なり無し。この線は SelfPlay.cs と試験だけ（EconomyStep.cs・FactoryEquipment.cs・World.cs は読むだけ）。
+
+== 6. 腕 Z に渡す宣言 ==
+なし（挙動の線＝腕 Z の木に入らない）。計器の列は足さない（aib_s の旧の選び oldGr は〈埋まりの前の点数〉の意味のまま＝新の s の埋まりの前を読む）。
+
+== 7. 紙の台本の出力（今の盤面）==
+台本：python -I -X utf8 scripts/instruments/c281ss/paper.py <基線の生> <腕の生> [種の起点] [種の数]（合流が M と S11 にそのまま掛ける＝S11 は 11 10）。
+基線どうし（keep_1964/base_ins 対 同じ）：allStateNewN 320.7 320.7 比 1・sigBelowShare 0.3045・startedCount 2929・startedOutlayPerMonthSum 6.609e+06・buildingOutlayPerMonthMean 2181・stateProdBuildingShare 0.8276・pickRegions 1182250・pickDiff 1119703・raiseInBuild 120。
+基線と N1（iv）：E:/PoB_work/keep_1711/n1 には aib_s と capvan_s がそろわない（種 7〜10 が欠け・NO_DATA）＝1 組の当ては取れない（記録）。世界の数は門でないので門の数はこれで決めない。
+
+== 8. 必ず書く項 ==
+(i) 予言した赤・見た赤のまま合流へ出さない（§5 の書き換えは線の中で済ませる・済まないなら合流へ出さず止める）。
+(ii) 題の 1 回目＝前の形は無い。
+(iii) §1 の式の端と単位。
+(iv) §7。
+㉗ 紙の台本は門の破れを予言しない（世界の数は記録）。
+後半への申し送り：フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
+
+== 9. 追記（後半・腕の前の反証役の指摘の反映・結果を見る前＝M はまだ回っていない）— 書いたモデル: Claude Opus 5.5 ==
+反証の高（器の外の個体の分母の次元）＝直した：
+- 席の道の外の個体（RGO・置く前の州）の Scale は棟の倍率の単位。集めに足す時、Scale を席の当量 e＝u÷UnitSeats（u＝その財の 1 棟が買う材料の束の席＝SeatsOfBundles(材料の割合×建設費÷束の参照)・UnitSeats＝FactoryBuildScale）に直す（SelfPlay.cs BuildSignalAdd）。
+- s＝π÷(当量×P)−h＝建て直しの費用あたりの儲けの率。席の道は当量＝Scale（FactoryEquipment.SignalAdd のまま・計器 capvan と同じ母集合と式）＝1 本の式にそろう。
+- 〈確証なし〉：RGO の Scale は労働を分ける重みなので、平均の儲けの率は 1 棟を足した時の限界の率ではない（工場の席も頭数に縛られる点は同じ）。
+- 予言の母集合（§2 の stateNewN・信号が負の割合 0.3045）は席の工場だけの数＝RGO の着工（基線の aib_s の nonSeatDoneRgo＝完成 981 件・10 種・着工 2929 件の約 33%）は予言に入っていない。RGO の着工の件数の変わりは予言しない（記録）。
+- 門：S4（置く前の州の個体で、当量で割ると s＝h×m÷e−h・Scale のまま割ると符号が逆の盤面＝e＞1 なら選ばない・e＜1 なら選ぶ）。突然変異 m4〈当量を Scale のままにする〉で S4 が赤。
+反証の中 1（席 0 の錠）＝数えて名乗る（広げない）：
+- 基線の aib_s の nonSeatDonePre（置く前の州の席の道の外の完成）は 10 種で 0 件＝置く前の州の工場の錠は基線で起きていない形。
+- Scale 0 の RGO・採掘の着工の件数は生に列が無い（数えられない）。席 0 の見積もりは席の道の外へ広げない＝Scale 0 の器の外の個体は s＝−h で国営では建たない＝〈確証なし〉の錠として名乗る。
+反証の中 2（上流の口）＝直した：
+- us＝（上流の財の州×財の信号の率 s＝BuildSignalRate(上流の個体, その財の集め)）×(1＋(1−minFill))×（席の道なら上流の埋まり）。下流の不足→上流の値段と儲け→上流の信号の順（最長経路）。
+- 門：S5（下流は値段が門の上で儲けが負・上流は本線の門の下で儲けがハードルの 3 倍＝上流の口で上流に +1）。突然変異 m5〈us の元を下流の信号へ戻す〉で S5 が赤。
+反証の中 3（埋まりの二重）＝直さない。理由：s は州×財の集め（民間の席・同じ財の他の製法を含む）の儲けの率で、FillOf は棟が載る個体（FindFactory）の空き＝別の量。ただし州×財で個体が 1 つの時は埋まりが 2 回効く疑いが残る（設計思想⑨）。外すと (1614)(1621) の埋まりの番人 7 本（V3・V5・V6・W1・W2・W3・W5）を新の規則へ作り直すことになり、この線の後半の範囲を越える＝次の挙動の線で外すことを推奨（申し送り）。この腕は埋まりを掛けたまま測る。
+反証の中 4（帳の値の π）＝コードで確かめた：InternationalMarket.cs:78 の記帳は LastRevenue に代金 amt・LastCost に賃金の分 wages を足す＝計器 capvan の控え（ShRev＝amt・ShCost＝wages）と同じ量。賃金の分が負でない時、capvan の直しの式は LastRevenue−LastCost に等しい＝同じ量（差は読む時点だけ）。
+反証の低 1（小さい Σ席）：門は足さない。合流が aib_s の着工の財で極端な点数を見るなら記録で。
+反証の低 2：aib_s の pickDiff・pickRegions（旧の選び）は、基線では値段の比・腕では儲けの率を読む＝基線と腕で比べない（記録の読みに使わない）。
+書き換える試験の追記：試験の写しの口 ProfitAsPrice・ProfitRateGood は、席の道の外の個体の儲けを当量 e 倍で置く（新の規則の尺へ写す・Assert は変えない）。足す試験は S4・S5 の 2 本（計 5 本）。
+突然変異の表の追記（㉚）：
+| m4 | 席の道の外の当量を Scale のままにする | S4 | S1・S2・S3・S5 |
+| m5 | 上流の口の元を下流の信号 val.Signal へ戻す | S5 | S1〜S4 |
+m1〜m3 は S4・S5 を含めて回し直す（出力は measurements/m1966_20261217/mutation.txt を上書き）。
+予言の追記（器の外の個体）：開幕の英国の首都州の鉄（置く前の州）で当量 e＝約 1796（1 棟の材料の束の席 u≒898・FactoryBuildScale 0.5）。器の外の個体の率は前半の形より桁で下がる＝RGO・採掘の国営の着工（基線の完成 981 件）は大きく減る見込み（〈確証なし〉・記録）。
+書き換えた試験の追記（㉜・旧の規則の番人の盤面を新の規則へ・Assert の文と閾値は変えない）：
+- BuildSeesVacancyTests V3：旗 0 の素の点数を〈置く前の州で読む〉から〈ScoreBeforeFill（埋まりを掛ける前）〉へ（置く前の州は当量が違う＝同じ π で率が変わる）。性質〈正の点数に埋まり・選びが入れ替わる〉は残す。
+- BuildFillOutsideTests の Score の口（W1〜W3・W5 が使う）：同じ置き換え。
+- SteelMarketAiTests 連鎖の目：律速の上流の値段を参照の 100 倍に置き（不足で値段が立つ）、上流の SmoothedMargin を 0（本線の門の下＝上流の口だけで選ばれる）。Assert（上流に +1・下流 0）は変えない。
+- AiBuildOutlayGateTests の Plant（2 本が使う）：値段の比 2 を州×財の信号の率 h×(2−1) へ写す（ProfitRateGood・同じ財の全ての作り手）。前半では開幕の帳の儲けで偶然に緑だった（同じ財の 2 つ目の作り手で薄まる）。

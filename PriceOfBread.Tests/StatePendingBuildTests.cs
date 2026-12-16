@@ -43,6 +43,7 @@ public class StatePendingBuildTests
             Seat(a, 4.0, 1.0); Seat(b, 4.0, 1.0);
             a.SmoothedMargin = 0.5; b.SmoothedMargin = 0.5;
             Price(r, a.GoodId, kA); Price(r, b.GoodId, kB);
+            StateBuildSignalTests.ProfitAsPrice(w, r, a); StateBuildSignalTests.ProfitAsPrice(w, r, b);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
             a.StateTarget = World.StateUnits(a, w.Coef, true) + 1;   // 待ち（工事中でない）
             Assert.True(a.StateTarget > World.StateUnits(a, w.Coef, true), "前提：A に待ち");
             Assert.True(b.StateTarget == World.StateUnits(b, w.Coef, true), "前提：B に待ちが無い");

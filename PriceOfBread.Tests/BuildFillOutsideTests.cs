@@ -52,11 +52,9 @@ public class BuildFillOutsideTests
 
     private static double Score(World w, Region rg, Producer p, double flag)
     {
-        bool keep = rg.SlotsPlaced;
-        rg.SlotsPlaced = keep && flag != 0;   // (1951) 旗 0 の素の点数＝置く前の州で読む（掛けない）
-        double s = UtilityAgent.FacilityBuildScore(w, rg, p).Score;
-        rg.SlotsPlaced = keep;
-        return s;
+        StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝読む直前の席と値段の比を儲けへ写す
+        var v = UtilityAgent.FacilityBuildScore(w, rg, p);
+        return flag != 0 ? v.Score : v.ScoreBeforeFill;   // (1966) 旗 0 の素の点数＝埋まりを掛ける前（置く前の州は席の当量が違う＝同じ π で率が変わるので代わりに使わない）
     }
 
     /// <summary>W1：同じ州の器の外の 2 つの個体。旗 0 の素の点数は a＞b。a の能力の埋まりを 0.08（能力 10・産出 0.8）、b を 1（能力 10・産出 10）に置くと、
@@ -132,7 +130,8 @@ public class BuildFillOutsideTests
         a.Productivity = prod;
         Out(a, 0.0, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
         Out(a, double.NaN, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
-        Use(a, 10.0, 0.8); a.Scale = 0.0; Assert.Equal(full, Score(w, rg, a, dflt));       // 棟 0 は掛けない
+        Use(a, 10.0, 0.8); a.Scale = 0.0; Assert.Equal(1.0, FactoryEquipment.FillOf(a));   // 棟 0 は掛けない（(1966) 棟 0 の個体は州×財の儲けの集めに入らず点数の元が変わる＝埋まりの口で直に見る）
+        a.Scale = 3.0;
         Out(a, 10.0, 30.0); Assert.Equal(full, Score(w, rg, a, dflt));
         Out(a, 10.0, -1.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
     }
@@ -193,9 +192,11 @@ public class BuildFillOutsideTests
             T.Scale = 4.0; Use(T, 4.0, 4.0); Out(U, 10.0, 0.5);
             T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
             Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
+            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（上流の口も同じ尺）
+            double hM = w.GovBondRatePerYear.Value / 12.0;
             double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
             Assert.True(double.IsFinite(sT) && sT > 0, "本線の点数が正でない " + sT);
-            Assert.True(sT < 6.0 && sT > 6.0 * 0.05, $"前提：本線 {sT} は上流の口の旗 0 の点数 6 より小さく旗 1 の 0.3 より大きい");
+            Assert.True(sT < 6.0 * hM && sT > 6.0 * hM * 0.05, $"前提：本線 {sT} は上流の口の旗 0 の点数 6 より小さく旗 1 の 0.3 より大きい");
             int t0 = T.StateTarget, u0 = U.StateTarget;
             new UtilityAgent().DecideQuarter(w);
             built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;

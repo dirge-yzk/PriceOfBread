@@ -147,10 +147,11 @@ public class OpeningFiscalAlignTests
                                    && ReferenceEquals(World.FindFactory(rg, p.GoodId), p)
                                    && Catalog.FactorySpec(p.GoodId).Category == "軽工業").Skip(skip).First();
 
-    private static void Plant(Region rg, Producer pr)   // 不足の深い黒字財＝AI が建てたい候補
+    private static void Plant(World w, Region rg, Producer pr)   // 不足の深い黒字財＝AI が建てたい候補
     {
         rg.Markets[pr.GoodId].Price = 2.0 * Catalog.RefPrices[pr.GoodId] * Math.Max(rg.PriceLevel, 1e-9);
         pr.SmoothedMargin = 0.5;
+        StateBuildSignalTests.ProfitRateGood(w, rg, pr.GoodId, w.GovBondRatePerYear.Value / 12.0 * (2.0 - 1.0));   // (1966) 点数は儲けの信号＝値段の比 2 を州×財の信号の率 h×(2−1) へ写す（同じ財の全ての作り手の儲けを置く）
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public class OpeningFiscalAlignTests
         Room(w);
         var rg = w.Regions[0];
         var pr = Pick(rg);
-        Plant(rg, pr);
+        Plant(w, rg, pr);
         double est = UtilityAgent.NewFacilityOutlayPerMonth(w, rg, pr);
         Assert.True(est > 0);
         Assert.True(est < Cap(w), "前提：この工事の出費が単独では上限の内＝門は通す");
@@ -217,7 +218,7 @@ public class OpeningFiscalAlignTests
         Room(w);
         var rg = w.Regions[0];
         var cand = Pick(rg, 0); var other = Pick(rg, 1);
-        Plant(rg, cand);
+        Plant(w, rg, cand);
         double est = UtilityAgent.NewFacilityOutlayPerMonth(w, rg, cand);
         double cap = Cap(w);
         Assert.True(est < cap, "前提：この工事の出費が単独では上限の内（束縛するのは今ある工事との和）");
@@ -236,7 +237,7 @@ public class OpeningFiscalAlignTests
         Room(w);
         var rg = w.Regions[0];
         var cand = Pick(rg);
-        Plant(rg, cand);
+        Plant(w, rg, cand);
         double est = UtilityAgent.NewFacilityOutlayPerMonth(w, rg, cand);
         Assert.True(est < Cap(w) * 0.5, "前提：今ある工事 0 に足しても上限の半分の内");
 
@@ -256,7 +257,7 @@ public class OpeningFiscalAlignTests
             Room(w);
             var rgA = w.Regions[0]; var rgB = w.Regions[1];
             var other = Pick(rgA); var cand = Pick(rgB);
-            Plant(rgB, cand);
+            Plant(w, rgB, cand);
             double eA = UtilityAgent.NewFacilityOutlayPerMonth(w, rgA, other), eB = UtilityAgent.NewFacilityOutlayPerMonth(w, rgB, cand);
             double targetCap = eA + 0.5 * eB;
             double months = w.Coef.FiscalStressBufferMonths;
@@ -294,7 +295,7 @@ public class OpeningFiscalAlignTests
             var pr = rg.Producers.FirstOrDefault(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service && !p.Bankrupt && p.ConstructionLeft <= 0
                                                       && ReferenceEquals(World.FindFactory(rg, p.GoodId), p) && Catalog.FactorySpec(p.GoodId).Category == "軽工業");
             if (pr is null) continue;
-            Plant(rg, pr); planted.Add((rg, pr));
+            Plant(w, rg, pr); planted.Add((rg, pr));
         }
         Assert.True(planted.Count >= 3, $"前提：意志を立てられる州が 3 以上（{planted.Count}）");
         double cap = Cap(w);

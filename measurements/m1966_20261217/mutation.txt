@@ -1,0 +1,40 @@
+(1966) c281ss 突然変異（使い捨ての木 D:/PoB_work/c281ss_work/mut・頭 144ea8f10・台本 scripts/instruments/c281ss/mutate.sh・生 D:/PoB_work/c281ss_work/mo/）
+変異	赤になった門（StateBuildSignalTests）	合計
+m1	赤: S1 S2 S3 	失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 3 s
+m2	赤: S1 S2 S3 	失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 3 s
+m3	赤: S3 	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 4 s
+
+事前登録の表との突き合わせ：m1 予言 S1・S2・S3＝一致。m2 予言 S1・S2（S3 は式で赤の見込み）＝S1・S2・S3 赤。m3 予言 S3＝一致。緑のままの門なし（m3 で S1・S2 が緑は予言どおり＝席のある財の道は変わらない）。
+
+旧の規則の番人の書き換え（㉜）：書き換えの前（144ea8f10）に対象 10 クラスで赤 20 本＝書き換えを外すと赤（生 D:/PoB_work/c281ss_work/test1.log）:
+  SteelMarketAiTests.眠った生産者の凍った採算では着工しない
+  StateFractionalBuildTests.T2b_待ちの端数の帯でも選んだら目標が1上がる
+  StateFractionalBuildTests.T2_不足が少し正の財も点数の比例で候補に残る
+  SteelMarketAiTests.世界価格が高ければ自国価格が潰れていても参入する
+  StateBuildOrderTests.TM3_工事中の作り手の上げも月の枠を通る
+  StateBuildOrderTests.TM2_月末の補修の後の四半期の初日にAIの1棟が工事中の工場を選ぶ
+  SteelMarketAiTests.財政ガードは国家の支払い率が1未満の月だけ着工を止める
+  SteelMarketAiTests.連鎖の目は上流の律速財を先に建てる
+  SteelMarketAiTests.州ごとに並行着工する
+  StatePendingBuildTests.I1_計器は待ちのある州の選びを1つと数える
+  StatePendingBuildTests.G2_待ちの財A自身は点数が高くても候補に入らない
+  StatePendingBuildTests.G1_待ちのある州でも待ちの無い財Bを選ぶ
+  BuildSeesVacancyTests.V3_AIの選びは埋まった工場を空いた工場より先に選ぶ
+  BuildSeesVacancyTests.V5_AIの財の点数は棟が載る個体の埋まりで数える
+  BuildSeesVacancyTests.V6_上流の口も建てる先の埋まりで縮む
+  BuildFillOutsideTests.W2_器の中の個体の点数は席の埋まりのまま
+  BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮む
+  BuildFillOutsideTests.W4_能力0は0_棟0は1_超えは1_負は0
+  BuildFillOutsideTests.W3_旗0と置く前の州では掛けない
+  BuildFillOutsideTests.W1_器の外の個体の点数は能力の埋まりで縮み選びが入れ替わる
+書き換えの後：対象 10 クラス 82 本 緑（生 D:/PoB_work/c281ss_work/test2.log）。
+
+== 後半（反証の直しの後・使い捨ての木 D:/PoB_work/c281ss_work/mut・頭 2767156dc・同じ台本に m4・m5 を足した・生 D:/PoB_work/c281ss_work/mo/）==
+変異	赤になった門（StateBuildSignalTests S1〜S5）	合計
+m1	赤: S1 S2 S3 S4 S5 	失敗!   -失敗:     5、合格:     0、スキップ:     0、合計:     5、期間: 3 s
+m2	赤: S1 S2 S3 S4 S5 	失敗!   -失敗:     5、合格:     0、スキップ:     0、合計:     5、期間: 1 s
+m3	赤: S3 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s
+m4	赤: S4 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s
+m5	赤: S5 	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 4 s
+事前登録 §9 の表との突き合わせ：m4 予言 S4＝一致。m5 予言 S5＝一致。m1・m2 は S1〜S5 全てが赤（S4・S5 も点数の元と h に依る）。m3 は S3 だけ＝予言どおり。緑のままの門なし。
+反証の直しの後の書き換え（㉜）：直しの後に対象 10 クラスで赤 5 本（V3・W2・連鎖の目・着工の門 2 本＝生 D:/PoB_work/c281ss_work/test5.log の 1 回目）→ 盤面の写しを直して 81 本 緑。
