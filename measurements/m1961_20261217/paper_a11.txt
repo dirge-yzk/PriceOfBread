@@ -1,0 +1,13 @@
+# seize_paper a11_m1947 raw=E:/PoB_work/keep_1947/a11 seeds=11..20
+seed	capvanRows	cnMonths	cnChillNRows	cnChillNSum	chillNations	natLawRows	natLawPos	natLawNations
+11	NA	NA	NA	NA	NA	1503	0	0
+12	NA	NA	NA	NA	NA	1503	0	0
+13	NA	NA	NA	NA	NA	1503	0	0
+14	NA	NA	NA	NA	NA	1503	0	0
+15	NA	NA	NA	NA	NA	1503	0	0
+16	NA	NA	NA	NA	NA	1503	0	0
+17	NA	NA	NA	NA	NA	1503	0	0
+18	NA	NA	NA	NA	NA	1503	0	0
+19	NA	NA	NA	NA	NA	1503	0	0
+20	NA	NA	NA	NA	NA	1503	0	0
+total	cnChillNRows=0	natLawPos=0	verdict=effect0
