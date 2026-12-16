@@ -1,0 +1,28 @@
+(1963) c280t20 事前登録 0 の 129（恒等・試験だけ）  基準 38344dbc5（m1960）  12-17
+
+[1] 恒等の線・予言 0
+ - SimCore・Runner・App・Display は 0 行。変えるのは PriceOfBread.Tests/FoodMixTests.cs だけ。腕 Z は不要（合流は git diff --stat で SimCore 0 行を示す）。
+
+[2] 消す物と残す物
+ - 消す物：無し。残す物：T20 の今の Assert 全て（F2SelfCount を直に呼ぶ 2 箇所も残す）。
+ - 名簿の値：無し（試験だけ。名の廃止・新しい名も無し）。
+ - 読み手の grep：F2Tail の呼び手は EconomyStep.cs:1650 だけ・Tests の F2Tail／F2SelfCount は FoodMixTests.cs のみ（3 行）。POB_COEF・SaveGame の名前は増減 0。
+ - 他の線との重なり：c280sz は World.cs・StateBuildOrderTests.cs・StateFactoryTests.cs、c280gc は an_i1.py。FoodMixTests.cs を触るのはこの線だけ＝重ならない。
+
+[3] 足す試験（計 1 本の新しい Fact＋T20 の拡張）
+ - T20 に追加 ①：LastDemand を 2 倍にした後で Instruments.F2Tail(w, r, null) を呼ぶ。acc.SelfN が 1 増え（0→1）、acc.SelfExc＞0。呼ぶ前に SelfN==0 を Assert 済み。
+ - T20 に追加 ③：重み 0 の盤面で acc.SelfPanMax==1。
+ - T21 を新しく作る（品薄の盤面）：PanicBuyWeight=0.5・食の財（主食の格）の目標在庫 1e9。野菜の在庫 0.05e9（不足 0.95）・パンの在庫 0.2e9（不足 0.8）・他の主食は在庫を目標の 0.6 倍（不足 0.4＝買い占め無し）。
+   EconomyStep.Run（計器 on）の後、acc.SelfPanMax が試験の手の式 max(1, 1＋PanicBuyWeight×(不足−0.75)×4) の主食の最大に 1e-9 相対で一致。
+   手の式の読む在庫は Run の後の在庫（野菜に人はほぼ居ない＝消費は無視できる）。加えて文字どおりの値 1.4（＝1＋0.5×0.2×4）に ±0.01 で一致（手の式と同じ式の写しだけにしない）。
+   00一覧の〈1.5〉は、不足 1 の盤面の手の式 1＋0.5×(1−0.75)×4＝1.5 であり、T21 の盤面では 1.4。
+ - 足した試験の数：新しい Fact 1 本（T21）・T20 は拡張。基準 4128 → 4129。
+ - 突然変異（使い捨ての木・コミットしない・出力は measurements/m1963_20261217_mut_t20.txt）：
+   a：F2Tail から F2Self の呼びを消す → T20 の ① が赤（SelfN が 0 のまま）。T21 は緑。
+   b：F2Self の閾値を `e > 1e30` にする → T20 の ① が赤。
+   c：SelfPanMax を 1e9 に固定（F2Head の a.SelfPanMax = 1e9）→ T20 の ③ と T21 が赤、①は許しが大きすぎて赤（SelfN 0）。
+   元の木では 3 本とも緑。
+ - ソースを走査する番人（㉘）：FoodMixTests.cs を走査する番人は無い見込み（grep で確かめ、無ければ書き換え件数の予言 0）。㉘ の束は試験の追加だけなので回す。WriterRatchetTests の宣言の表・route_anchors・工業化度の読み手の許可表は触らない＝0。new MoneyStock( は 257 件のまま。
+
+[4] 合流の腕 Z：不要（SimCore 0 行）。宣言：--tests-delta +1（4128→4129）。浮動小数の順序が変わる箇所：無し（SimCore 0 行）。
+[5] 合流は SimCore 0 行を示して採る。全試験は 1 回目の終わりに 1 回（SKIPINS=1・Tests.Ui 込み）。
