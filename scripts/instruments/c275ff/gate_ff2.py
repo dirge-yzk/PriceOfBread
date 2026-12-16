@@ -3,7 +3,7 @@
 #   M  ＝ gate_ff2.py D:/PoB_work/keep_1943/base_ins <M の ins> 1
 #   S11＝ gate_ff2.py E:/PoB_work/keep_1943/a11 <S11 の ins> 11
 # 世界の門 G2〜G8 と 1 回目の止める線は scripts/instruments/c273ff/gate_ff.py をそのまま掛ける（記録）。この台本は 2 回目の止める線 S1〜S5 だけを数える。
-# 数は全て基線の同じ台本の値から腕の前に決めた（事前登録 §6）。結果は〈止める線〉〈記録〉の 2 段で出す。
+# 数は全て基線の同じ台本の値から腕の前に決めた（事前登録 §6・追記 3〔腕の前の反証役の指摘：①を全ての線に同じに当てた＝止める線は桁の線と S1 だけ・幅の線と S3 国・S4 は記録〕）。結果は〈止める線〉〈記録〉の 2 段で出す。
 import sys, os, math, csv, statistics
 from collections import defaultdict
 
@@ -74,12 +74,14 @@ def famine(d, s):
     return world, nat
 
 
-def imports(d, s):
-    """S4：1900 年の主食 5 財の世界の国をまたぐ輸入の量（nationgood の crossImportQty）。"""
-    t = 0.0; seen = False
+def imports(d, s, by_nation=False):
+    """S4：1900 年の主食 5 財の世界の国をまたぐ輸入の量（nationgood の crossImportQty）。by_nation＝国ごとの量（記録の内訳）。"""
+    t = 0.0; seen = False; nat = defaultdict(float)
     for x in rows(os.path.join(d, f'nationgood_s{s}.tsv')):
         if x['year'] == '1900' and x['good'] in STAPLE:
-            t += fl(x['crossImportQty'], 0.0); seen = True
+            v = fl(x['crossImportQty'], 0.0); t += v; nat[x['nation']] += v; seen = True
+    if by_nation:
+        return nat
     return t if seen else None
 
 
@@ -109,26 +111,31 @@ if 'dblRealN' in srcs:
         stops['S1 二重計上（相対 1e−9 を超えた州×月）'] = [(s, A[s]['dbl'][1], round(A[s]['dbl'][3], 12)) for s in SEEDS if A[s]['dbl'][1] > 0]
     rec.append(f'S1 本物の件数={real:g}・国={len(natall)} {dict(sorted(natall.items(), key=lambda t: -t[1])[:6])}・超えた量の和={sum(A[s]["dbl"][2] for s in SEEDS):.6g}・相対の最大={max(A[s]["dbl"][3] for s in SEEDS):.3g}・dblCountN の和={sum(A[s]["dbl"][4] for s in SEEDS):g}')
 else:
-    rec.append(f'S1 腕に dblRealN の列なし（出所={sorted(x for x in srcs if x)}）＝dblCountN の和={sum(A[s]["dbl"][4] for s in SEEDS):g}（丸めか本物かは読めない＝記録）')
+    stops['S1 腕に dblRealN の列なし（止める線は読めない＝合流は止める・§6）'] = [sorted(x for x in srcs if x)]
+    rec.append(f'S1 腕に dblRealN の列なし（出所={sorted(x for x in srcs if x)}）＝dblCountN の和={sum(A[s]["dbl"][4] for s in SEEDS):g}')
 
-# S2 食の充足：腕の 10 種の中央値が 基線の最小−基線の幅 を下回る（1850・1900 のどちらか）。
+# S2 食の充足（追記 3）：止める線＝腕の 10 種の中央値の不足（1−充足）が 基線の中央値の不足の 10 倍を超える（桁の線・1850・1900 のどちらか）。
+#   基線の最小−幅を下回るか（幅の線）は記録＝作者 2026-11-16 ①。
 for y in ('1850', '1900'):
     bv = [B[s]['ff'].get(y) for s in SEEDS if B[s]['ff'].get(y) is not None]
     av = [A[s]['ff'].get(y) for s in SEEDS if A[s]['ff'].get(y) is not None]
     if len(bv) < NEED or len(av) < NEED:
         rec.append(f'S2 {y} 読めない（基線 {len(bv)}・腕 {len(av)} 種）'); continue
     w = max(bv) - min(bv); lo = min(bv) - w; am = statistics.median(av)
-    rec.append(f'S2 {y} FoodFill 基線 最小={min(bv):.4f} 最大={max(bv):.4f} 幅={w:.4f} 線={lo:.4f}・腕の中央値={am:.4f}')
-    if am < lo:
-        stops[f'S2 食の充足 {y}'].append((round(am, 4), round(lo, 4)))
+    bm = statistics.median(bv); lim = 1.0 - 10.0 * (1.0 - bm)
+    rec.append(f'S2 {y} FoodFill 基線 最小={min(bv):.4f} 最大={max(bv):.4f} 中央値={bm:.4f} 幅={w:.4f} 幅の線={lo:.4f}・腕の中央値={am:.4f}・桁の線（不足 10 倍）={lim:.4f}' + ('・幅の線の外（記録・当たり）' if am < lo else ''))
+    if 1.0 - am > 10.0 * (1.0 - bm):
+        stops[f'S2 食の不足 {y} 10 倍'].append((round(am, 4), round(lim, 4)))
 
-# S3 飢えの死‰：世界＝腕の中央値＞基線の最大＋幅 かつ 基線の中央値の 2 倍超。国＝腕＞基線の同じ種の 3 倍 かつ 差＞1‰（平均人口 1,000 千人以上）・5 件以上 かつ 3 国以上。
+# S3 飢えの死‰（追記 3）：止める線＝世界の腕の中央値＞基線の中央値の 10 倍（桁の線）。幅の線（基線の最大＋幅 かつ 中央値の 2 倍超）は記録。
+#   国＝腕＞基線の同じ種の 3 倍 かつ 差＞1‰（平均人口 1,000 千人以上）・5 件以上 かつ 3 国以上で〈当たり〉＝記録（§6）。
 bw = [B[s]['fam'][0] for s in SEEDS if B[s]['fam'][0] is not None]; aw = [A[s]['fam'][0] for s in SEEDS if A[s]['fam'][0] is not None]
 if len(bw) >= NEED and len(aw) >= NEED:
     w = max(bw) - min(bw); hi = max(bw) + w; am = statistics.median(aw)
-    rec.append(f'S3 世界の飢えの死‰ 基線 最小={min(bw):.4f} 最大={max(bw):.4f} 中央値={statistics.median(bw):.4f} 線={hi:.4f}・腕の中央値={am:.4f}')
-    if am > hi and am > 2 * statistics.median(bw):
-        stops['S3 世界の飢えの死‰'].append((round(am, 4), round(hi, 4)))
+    bm = statistics.median(bw)
+    rec.append(f'S3 世界の飢えの死‰ 基線 最小={min(bw):.4f} 最大={max(bw):.4f} 中央値={bm:.4f} 幅の線={hi:.4f}・腕の中央値={am:.4f}・桁の線（10 倍）={10 * bm:.4f}' + ('・幅の線の外（記録・当たり）' if am > hi and am > 2 * bm else ''))
+    if am > 10.0 * bm:
+        stops['S3 世界の飢えの死‰ 10 倍'].append((round(am, 4), round(10 * bm, 4)))
 case = []
 for s in SEEDS:
     bn = B[s]['fam'][1]; an = A[s]['fam'][1]
@@ -140,9 +147,9 @@ for c in case:
     cn[c[1]] += 1
 rec.append(f'S3 国の件（腕＞基線×3 かつ差＞1‰）={len(case)} 件・{len(cn)} 国 {dict(sorted(cn.items(), key=lambda t: -t[1])[:8])}')
 if len(case) >= 5 and len(cn) >= 3:
-    stops['S3 国の飢えの死‰'] = case[:8]
+    rec.append(f'S3 国の飢えの死‰ 当たり（記録・§6）＝{case[:8]}')
 
-# S4 主食の輸入（1900 年・世界）：腕÷基線が [min(1/3, 基線の種の最小÷最大), max(3, 最大÷最小)] の外の種が 8/10 以上。
+# S4 主食の輸入（1900 年・世界）：腕÷基線が [min(1/3, 基線の種の最小÷最大), max(3, 最大÷最小)] の外の種が 8/10 以上で〈当たり〉＝記録（§6）。絶対の量と国の内訳も記録（追記 3・作者の判定の材料）。
 bi = [B[s]['imp'] for s in SEEDS if B[s]['imp']]
 if len(bi) >= NEED:
     lo = min(1 / 3, min(bi) / max(bi)); hi = max(3.0, max(bi) / min(bi))
@@ -150,7 +157,15 @@ if len(bi) >= NEED:
     rr = [round(A[s]['imp'] / B[s]['imp'], 3) for s in SEEDS if A[s]['imp'] is not None and B[s]['imp']]
     rec.append(f'S4 主食の輸入 1900 基線の種の 最小÷最大={min(bi) / max(bi):.3f}・帯=[{lo:.3f}, {hi:.3f}]・腕÷基線={rr}')
     if len(out) >= NEED:
-        stops['S4 主食の輸入 1/3〜3 倍の外'] = out
+        rec.append(f'S4 主食の輸入 1/3〜3 倍の外 当たり（記録・§6）＝{len(out)} 種 {out[:10]}')
+    ai = [A[s]['imp'] for s in SEEDS if A[s]['imp'] is not None]
+    rec.append(f'S4 主食の輸入 1900 の絶対の量（主食 5 財・世界の和）基線の中央値={statistics.median(bi):.6g}・腕の中央値={statistics.median(ai) if ai else float("nan"):.6g}')
+    bn = defaultdict(list); an = defaultdict(list)
+    for s in SEEDS:
+        for n, v in imports(base, s, True).items(): bn[n].append(v)
+        for n, v in imports(arm, s, True).items(): an[n].append(v)
+    top = sorted(bn, key=lambda n: -statistics.median(bn[n]))[:8]
+    rec.append('S4 主な輸入国（基線の中央値の多い順・基線の中央値→腕の中央値）＝' + '・'.join(f'{n} {statistics.median(bn[n]):.4g}→{statistics.median(an[n]) if an.get(n) else 0:.4g}' for n in top))
 
 # S5 開幕の名目 GDP（1784 年・大国 6 国の 腕÷基線 の中央値）：[1/10, 10] の外の種が 8/10 以上（史実の桁・落ちはこの線の効きと名乗る＝記録）。
 g5 = []
