@@ -1,0 +1,2 @@
+基準（種 10/10）: r_ok 5130・r_will 1560238・r_mil 407877・r_ship 1106138・r_sea 20・r_canned 41・r_maxDep 250735・r_atWar 5545・r_ally 30523・r_weak 2556951・r_dependent 4808696
+腕（種 10/10）: r_ok 5130・r_will 1560238・r_mil 407877・r_ship 1106138・r_sea 20・r_canned 41・r_maxDep 250735・r_atWar 5545・r_ally 30523・r_weak 2556951・r_dependent 4808696

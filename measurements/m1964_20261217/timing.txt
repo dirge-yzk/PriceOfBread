@@ -1,0 +1,11 @@
+merge_start 12-17 02:12
+predict commit 02937e340 02:17・merge gc→t20→sz head dbd24bc53 02:17
+suite0_start 02:18 tree=dbd24bc53 (SKIPINS=1)
+M start 02:18 tree=dbd24bc53 D:
+S11 start 02:18 tree=dbd24bc53 E:
+M end 03:05 (rc=0)・S11 end 03:04 (rc=0)
+readM start 03:08・readS11 start 03:08
+M の成績表は b10_20261216_m1960_ins と SOURCE-HASH を除き全行一致（差 0）・S11 は m1947 と差 124 行（予言どおり不一致）
+rawcmp start 03:09（M の生と keep_1960/base_ins のバイト比べ）
+B5 start 03:10 D:（sz を採る見込み＝M が基線と全行一致・段の終わりの波）
+readers end 03:21・B5 end 03:20（全行一致）・keep と keepsum 03:24〜03:27・keep_1947 削除 03:28・docs 03:28〜03:40
