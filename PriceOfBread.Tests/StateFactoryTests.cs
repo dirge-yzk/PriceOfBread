@@ -111,6 +111,7 @@ public class StateFactoryTests
         r.NationalizedMask = w.NationalizedMask();
         var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
         p.BuiltScale = 0;
+        Assert.True(p.ConstructionLeft <= 0, "盤面の前提：工事中（建て足さないの番人が空振りする）");   // (1961) c280sz
 
         // ① 抵抗を抑圧力より大きくする＝1棟も奪えない
         w.Coef.SeizureResistanceWeight = 1e6;
@@ -128,15 +129,17 @@ public class StateFactoryTests
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
         Assert.Equal(mil0, r.Pops[r.InvestorPopIndex].Militancy);     // (384) 接収が資本家の闘争度に直に足す項（SeizureMilitancyCost）は削除した＝押し切っても闘争度は動かない（復活の番人）
         Assert.True(r.SeizureChill > 0, "押し切った代償（資本逃避）が積まれない");
-        // (1957) c279fb 接収した持分をカウンターが売り戻さず、端数を建て足しもしない（(1953) の〈覆う棟〉で消えた元の性質に戻した）：目標＝持分の切り捨ての棟（1 棟に満たなければ 1）。
+        // (1957) c279fb 接収した持分をカウンターが売り戻さず、端数を建て足しもしない（(1953) の〈覆う棟〉で消えた元の性質に戻した）：目標＝持分の切り捨ての棟。
+        // (1961) c280sz 下限 1 を外した＝1 棟に満たない接収も目標は切り捨て（0）＝建て足さず、国有化法の間は売りも拒まれる（1 棟未満の枝も同じ Assert で見る）。
         double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
-        int heldS = p.BuiltScale >= uS ? (int)Math.Floor(p.BuiltScale / uS + 1e-9) : 1;   // 試験の式
+        int heldS = (int)Math.Floor(p.BuiltScale / uS + 1e-9);   // 試験の式（下限なし）
         Assert.Equal(heldS, p.StateTarget);
+        Assert.True(p.ConstructionLeft <= 0, "接収の月に端数を建て足した");
         double bS = p.BuiltScale;
         w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて翌月の駆動だけ
         w.StepStateTargets();
         Assert.True(p.BuiltScale >= bS, "接収した持分を翌月に売り戻した");
-        if (bS >= uS) { Assert.Equal(bS, p.BuiltScale); Assert.True(p.ConstructionLeft <= 0, "接収の翌月に端数を建て足した"); }
+        Assert.Equal(bS, p.BuiltScale); Assert.True(p.ConstructionLeft <= 0, "接収の翌月に端数を建て足した");
     }
 
     [Fact]

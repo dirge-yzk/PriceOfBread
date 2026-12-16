@@ -2020,7 +2020,7 @@ public sealed class World
             ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
             : (x > 1e-9 ? 1 : 0);
     /// <summary>(1957) c279fb 国営の持分を切り捨てた棟（floor(持分÷u)・丸めの守りは <see cref="StateGap"/> と同じ相対 1e-9）＝目標をこれに置くと不足 g は (−u, 0]＝建ても売りもしない（持分が 1 棟以上の時）。
-    /// 合わせ直し（完成・発見の門の閉じ・置き・領土の移り）と +1 棟・投げ売りの起点。1 棟に満たない持分は 0 棟＝目標 0 の売りに入る（基線の〈半棟未満は売る〉と同じ向き）。接収だけは下限 1（<see cref="Seize"/>）。</summary>
+    /// 合わせ直し（完成・発見の門の閉じ・置き・領土の移り）と +1 棟・投げ売りの起点。1 棟に満たない持分は 0 棟＝目標 0 の売りに入る（基線の〈半棟未満は売る〉と同じ向き）。接収（<see cref="Seize"/>）も同じ（(1961) 下限 1 を外した＝国有化法の間は <see cref="CanSellFactory"/> が売りを拒み、端数は建ても売りもしない）。</summary>
     internal static int FloorUnits(Producer p, Coefficients c, bool placed)
     {
         double u = FactoryEquipment.UnitSeats(p, c, placed);
@@ -2201,7 +2201,7 @@ public sealed class World
         if (!(suppress > resist)) return;                                                // 否定形＝NaN も「進まない」側へ落とす
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
-        p.StateTarget = Math.Max(p.StateTarget, Math.Max(1, FloorUnits(p, Coef, r.SlotsPlaced)));   // 接収した持分をカウンターが翌月に売り戻さない（(1957) 切り捨ての棟・下限 1＝1 棟に満たない接収を同じ月に払い下げて資本家のお金を国庫へ汲む輪を作らない）
+        p.StateTarget = Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced));   // 接収した持分をカウンターが売り戻さず端数も建てない（(1961) 合わせ直しと同じ切り捨ての棟＝1 棟に満たない接収は目標 0 のまま＝国有化法の対象は CanSellFactory が売りを拒む＝同じ月の建て足しも払い下げの輪も起きない）
         double share = take / p.Scale;
         r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }
