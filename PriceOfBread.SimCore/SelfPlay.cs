@@ -763,14 +763,17 @@ public sealed class UtilityAgent : INationAgent
 
     /// <summary>(1971) c282ns 器の外の作り手 q の 1 人あたりの月の付加価値 v＝1 人あたりの能力×採算×(値段−mc)。
     /// 1 人あたりの能力＝前の月の Capacity÷HeadsLastMonth（＝Productivity×その月の倍率〔boost×収穫×鉱床の品位×土地の逓減・発見の門を含む〕・EconomyStep の能力の式の控え）。
-    /// 頭数の控えが 0（Scale 0・眠り・未だ月を通っていない）なら Productivity×発見の門（倍率の他の因子は 1＝席 0 の見積もり SeatZeroOrderBase と同じ近似）。倒産は産出 0＝v＝0。非有限・負は 0。</summary>
+    /// 頭数の控えが 0（Scale 0・眠り・未だ月を通っていない）なら Productivity×発見の門（倍率の他の因子は 1＝席 0 の見積もり SeatZeroOrderBase と同じ近似）。倒産は産出 0＝v＝0。非有限・負は 0。
+    /// (1996) c287fi 頭数の控えが正の枝は 1 人あたりの能力に前の月の投入の充足 LastInputFill を掛ける＝エンジンの産出の目標（SupplyTargetAt＝能力×LastInputFill×採算）と同じ 1 人あたりの量（Capacity は投入の不足の前の量）。
+    /// 頭数の控えが正⇔その月に能力の式を通った（眠りでない）⇔LastInputFill がその月に書かれた。控えが 0 の枝は他の倍率と同じく 1 の近似のまま（眠りの充足は書かれず古い値）＝新しい場合分けは足さない。
+    /// 限界と平均：投入は州の配り率 ration で全ての買い手に同じ割合で配られる＝新しい 1 棟の足しの需要も同じ率で満たされる（1 次）＝限界の充足＝平均の充足。1 棟の需要が配り率を下げる 2 次の分は読まない。</summary>
     private static double NonSeatValue(World w, Region rg, Producer q)
     {
         if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
         var c = w.Coef;
         double price = rg.Markets[q.GoodId].Price;
         double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
-        double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q);
+        double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q);
         double v = perHead * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }
