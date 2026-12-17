@@ -1,0 +1,108 @@
+(2002) c288cq 事前登録：闘争度の目標の徴兵の項を、徴兵の法と外国との戦争に絞る（00一覧〈次の波〉2 の 78・(1988) m2 の pv の中 2・v2 の中・題の 1 回目）
+枝 c288cq（基点 9ae084bc3）・worktree D:/PoB_work/wt_c288cq・作業フォルダ D:/PoB_work/c288cq_work・書いたモデル Claude Opus 5.5
+〈AI の推奨・確認待ち〉を作者「全て推奨で」で推奨を採った。旗・係数・状態変数・倍率は足さない（読むのは既にある量だけ）。
+
+[0] 形（線が選んだ物・先頭に名乗る＝指示の推奨 (a)＋(b) から (a) を (a′) に替えた）
+  (a′) 徴兵の項を立てるのは、徴兵の法が選抜以上の国だけ（Military.Step の lawConscripts＝`w.ConscriptionLaw >= ConscriptionLaw.Selective` と同じ読み）。
+       志願兵の国では戦時も項が 0。選抜と皆兵は同じ（項＝旧の式のまま）。
+  (b)  項が立つ戦時を、外国との戦争（War.CivilWarParent が null の戦争）に加わっている時に絞る。内戦だけの国（親の側も反乱の側も）では立たない。
+       内戦と外国の戦争が重なる国では立つ（外国の戦争の分）。
+  (a) を採らない理由：ConscriptionDepth（志願 0・選抜 0.5・皆兵 1）は AI の法の選び（SelfPlay.cs:391・:393）だけが読む物差しで、
+       兵の数にも徴募の式にも入っていない（Military.Step は選抜と皆兵で同じ席を目標にし、差は徴募の年齢の端 DraftAgeHi だけ＝(1676) で法の倍率を消した）。
+       選抜の 0.5 を項に掛けると、物の量に裏づけの無い新しい倍率になる（作者 2026-10-16 の倍率の削除）。
+       (a′) は〈兵の内訳から徴集の分だけを数える〉別の形の盤面の量だけの版＝徴兵の法が選抜以上の国では平時の兵も法で留められ（Military.cs:56・:134 の keep）、
+       戦時の徴募は法が選抜以上の国だけで走る（Military.cs:150・:155）。志願兵の国の兵は徴集でない＝徴集の分 0。よって州の兵÷(兵＋庶民) に法の門を掛けた物が徴集の割合。
+  式（Politics.cs）：新しい関数 `Politics.ConscriptWarNow(World w)`＝`w.ConscriptionLaw >= Selective && 外国との戦争に加わっている`。
+       Step の `bool atWarNow = w.AtWarNow;` を `ConscriptWarNow(w)` へ替え、RegionConscriptShare(州, その真偽) に渡す（RegionConscriptShare と MilitancyTargetTerms の式は変えない）。
+  A102 の宣言：法の段の切り替え（志願→選抜）で項が 0 から立つ崖は、A102 が崖を許す分野（法の決定）。効きは州の兵の割合という連続の量で入る。
+       戦争の始まりと終わりで立つ・消える崖は旧の規則と同じ（戦争の判定の種類だけを絞る）。
+  門の型〈世界〉：上へ向かう錠を M で見る（[3]）。結果を見た後に変えない。
+
+[1] 置き換える旧の規則と式の端
+  旧：`atWarNow = w.AtWarNow`（World.cs:38＝Diplomacy.AtWarAny＝内戦を含む全ての戦争）で、法を読まずに州の兵÷(兵＋庶民) を項にした。
+  (iii) 端：ConscriptWarNow は真偽だけ＝単位なし。偽なら RegionConscriptShare は 0（旧と同じ枝）。真なら旧の式そのまま（分母 0 は 0・負は来ない＝人数は非負）。
+        w.Diplomacy か w.SelfPower が null の国は偽（旧の AtWarNow と同じ）。NaN の入口は増えない。
+  輪が切れる理由（b）：内戦→（旧）兵の割合が項へ→大衆の闘争度→派閥の結束と蜂起の熱→内戦、の正の輪。新では内戦だけの戦時は項を開かない＝輪の 1 辺が消える。
+        内戦の兵の負担は残さない（内戦の兵の徴集は、内戦を起こした闘争度の続きで、外から課された負担でない＝喪失の項の〈権力の喪失〉に当たらない）。
+
+[2] 基線 D:/PoB_work/keep_2000/base_ins（10 種・種の起点 1）の数え（紙の台本 scripts/instruments/c288cq/gate_cq.py・出力 measurements/m2002_20261217/paper_base_vs_base.txt）
+  内訳 0.5 超（dcont の milLossMeanShare＋milFamineMeanShare）の国×四半期／種：ロシア 19.4・オスマン 1.9・フランス 0・イギリス 0・清 0・全ての国 28.8
+  8 四半期以上続く塊（上へ向かう錠）：11.8 国×四半期／種（塊 0.90／種・全てロシア）
+  ロシアの 0.5 超の四半期の内訳（種 1〜3）：飢え 0.63〜0.73・喪失 0.08〜0.11・うち徴兵の項（4×兵の割合）0.016〜0.042＝錠の主は飢え（1790 年代）。
+  大衆の闘争度の平均：全体 0.0591・ロシア 0.073・オスマン 0.090・フランス 0.063・イギリス 0.088・清 0.055
+  戦時の州の兵の割合（旧の読み・大衆の人口で重み）：ロシア 0.0030・オスマン 0.0025・フランス 0.0031・イギリス 0.0011
+  内戦の四半期（nation の civilWarMonths>0）124 件のうち旧の項が立つ割合 0.895
+  交戦の四半期の徴兵の法：志願 3126・選抜 3031・皆兵 3989。志願兵の国の交戦の四半期で旧の項が立つ割合 0.871
+  項が立つ行（dcont の conscriptMassShare>0）10103 行・平均 4×割合 0.0548・0.1 超 1397 行
+
+[3] 止める線（数字で固定・結果を見た後に変えない）
+  作者の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・発散・1 四半期に 100 倍以上（建国の直後の型はヌル腕と並べる）・1e10 倍以上・
+    空洞化 1/10 未満の名簿の外（規則 A2＝scripts/instruments/hol/an_h2.py -v4 の既定 -ex rule・この線が原因と読めた件だけ・基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・
+    推定の計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）。
+  線の止める線（gate_cq.py が判定・合流が M の生に掛ける）：
+    LK 上へ向かう錠：内訳 0.5 超が 8 四半期以上続く塊に入る国×四半期／種（全ての国の和）が〈基線×1.5＋5〉を超える＝基線 11.8 なら 22.7 超で止める。
+    S2 政体の入れ替わり／種が基線の 0.7 倍未満（gate_m2.py と同じ定め）。
+    S3 隔たりの多い国（c285m2 の固定の名簿 11 国）の入れ替わり／種が基線の 0.5 倍未満（gate_m2.py と同じ定め）。
+    S1（1820 年より後の内戦の始まり）は S11 が無い回なので記録。
+  呼び方：python -I -X utf8 scripts/instruments/c288cq/gate_cq.py D:/PoB_work/keep_2000/base_ins <M の ins> 1
+         （S2・S3 は python -I -X utf8 scripts/instruments/c285m2/gate_m2.py でも同じ値が出る＝並べて読んでよい）
+  記録（採否に使わない）：ロシアの数・闘争度の平均・内戦の始まり・NG・史実の線。
+
+[4] 予言（2 つの数え方・点の予言は門にしない）
+  紙（基線の盤面に新の規則を静的に当てる＝項の分を目標から引く・外国の戦争は nation の atWarMonths＞civilWarMonths の近似・動きは追わない）：
+    内訳 0.5 超：ロシア 19.4→19.3・オスマン 1.9→1.8・全ての国 28.8→28.5（下がる向き・小さい）。LK 11.8→11.8。
+    大衆の闘争度の平均（下がり幅の上界）：全体 0.0591→0.0582・ロシア 0.073→0.072・オスマン 0.090→0.087・イギリス 0.088→0.086。
+  同じ盤面（M の生・新しい計器の列 dcont の conscriptNewMassShare÷旧の列 conscriptMassShare）：
+    ロシア（法は選抜〜皆兵）は 1 に近い（内戦の四半期の分だけ下がる）・志願兵の国の交戦の四半期では新の列が 0。全体の比は 0.6〜0.8 の見込み（志願の交戦の四半期が約 3 割）。
+  向き：ロシアの内訳 0.5 超は下がるか変わらない（錠の主は飢え）。志願兵の国の項は 0。大衆の闘争度の平均は下がる（上界 −1.5%）。
+  (iv) 上界と〈効きが無くても門が赤になるか〉：狙いの量（ロシアの内訳 0.5 超）が届く下限は静的に 19.3（−0.1）＝世界の数では働きは見えにくい。
+    働きは単体の試験（[5]）で示す。基線と N1（E:/PoB_work/keep_1711/n1）の組で門を当てた結果（1 組・1 点・記録）：LK 16.4／11.8・S2 比 1.934・S3 比 1.813＝止める線に当たらない
+    （measurements/m2002_20261217/paper_base_vs_n1.txt）。基線と基線（＝旗 0・何もしない実装）では LK・S2・S3 は緑（世界の線は〈壊さない〉線＝何もしない実装で赤にならない型。
+    〈働いた〉は単体の試験 C1・C3 が旧の道で赤になることで示す＝[6] の M0）。
+  ㉗ 紙の台本は止める線の破れを予言しない。
+
+[5] 試験
+  足す：新しい試験ファイル PriceOfBread.Tests/ConscriptWarGateTests.cs（盤面は試験の中で置く・仏 1789＋英・中核 1・食は満ちる・州の外国の分 0・闘争度の速さ 1）
+    C1 外国と戦時・志願兵の法の国で、大衆の MilLoss が 0（旧の道では 4×兵の割合＞0）。
+    C2 外国と戦時・国民皆兵の国で、大衆の MilLoss が 4.0×RegionConscriptShare(州, true)（旧の式）とビットで同じ。
+    C2s 同じく選抜の国でもビットで同じ（(a′) の形＝半分にしない）。
+    C3 内戦だけ（CivilWarParent＝自国）の国で、大衆の MilLoss が 0（皆兵・兵を置いた盤面）。
+    C4 内戦と外国の戦争が重なる国で、項が立つ（C2 と同じ値）。
+    対照：各試験で項が立ちうる盤面（兵の割合＞0 の大衆の POP の数＞20）を Assert する。
+  書き換える：MilitancyTargetTermsTests.cs:43 `bool war = wb.AtWarNow;` → `bool war = Politics.ConscriptWarNow(wb);`（Step の呼び手の読みを写す行・Assert は変えない）＝1 件。
+  書き換えない見込み：MilitancyLossFamineTests.L2（仏の既定の法は選抜・敵は英＝外国の戦争＝新でも同じ値）・MilitaryTests:60（RegionConscriptShare の式は変えない）・
+    NationalConsciousnessRemovedTests（徴兵の項の値の写しが無い＝grep で 0 件）・DiscontentSplitTests:67・MilitancyLossFamineTests:60（係数 4.0 の写し＝値は変えない）。
+  ㉜ 旧の規則を固定しうる試験（内戦か志願兵の盤面で闘争度を読む物の grep）：PolicyPoliticsTests（EnterCivilWar）・RevoltIgnitionTests・WarThemeTests・ReturnedDominanceFullTests・
+    MilitaryTests（志願兵）＝どれも徴兵の項の値を Assert していない（読んだ範囲）＝赤の予言 0 件。赤が出たら ㉜ の改めのとおり後半で書き換える。
+  足す試験の数：5（C1・C2・C2s・C3・C4）＝Category!=FullLength 4210→4215（--tests-delta +5）。
+  計器：dcont の末尾に列 conscriptNewMassShare を 1 つ足す（InstrumentsDiscontent.cs の見出しと行と計算の 2 行＝owns の外の行・この回に他の線は触れない・報告に名指す）。
+    計器は自分で読む（徴兵の法の門と CivilWarParent の無い戦争を計器の中で数える＝エンジンの ConscriptWarNow を呼ばない）。
+    DiscontentReaderTests:154 は見出しを定数と比べる＝定数を直すので緑のまま。
+
+[6] 突然変異（使い捨ての木 D:/PoB_work/c288cq_work/mut・出力 measurements/m2002_20261217/mut_*.txt）と、どの門で赤か（㉚・腕の前の予言）
+  M0 旧の道（Step を w.AtWarNow へ戻す＝何もしない実装）：C1 赤・C3 赤・C2・C2s・C4 緑
+  M1 法の門を外す：C1 赤・他は緑
+  M2 内戦の除外を外す（CivilWarParent を読まない）：C3 赤・他は緑
+  M3 法の門を皆兵だけにする（Selective→Universal）：C2s 赤・他は緑
+  M4 内戦が 1 つでもあれば項を消す：C4 赤・他は緑
+  世界の門（LK・S2・S3）は突然変異では回さない（〈壊さない〉線＝合流の M だけが読む）。
+
+[7] ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+  工業化度の読み手の許可表：触れない。`new MoneyStock(` Politics.cs 0→0。route_anchors.tsv の Politics.cs の鍵（:56 の革命の没収の行の本文）は触れない。
+  WriterRatchetTests の宣言の表：Politics の行なし＝変わらない。OnDoubleReadScanTests の Politics.cs::Transition#0＝7 は触れない。
+  DiscontentReaderTests:268 の不満度の読み手の数・FactionMergeOnceTests:240 の結束の書き手の数：増えない。変わる件数の予言 0。
+  Politics.cs の行数は +2（新しい関数の注と本体）＝[CallerLineNumber] の鍵は行がずれる（腕 Z の既知の揺れ・この線は挙動なので M で読む）。
+
+[8] 空洞化の判定の基準（この回の止める線の形を写す）：ピークの 1/10 未満・規則 A2（植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満）以外・主要国は例外にしない・
+  この線が原因と読めた件だけ・基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。
+
+[9] 計算量の割り当て：0 秒（国ごと四半期ごとに戦争の一覧を 1 回なめるだけ・旧の AtWarAny と同じ量）。.cost の推定は変わらない見込み。
+
+[10] 合流に渡す宣言（M の読み・ident.sh の旗の字）：--grown-ok dcont --tests-delta 5（旗 0 の器は無い＝この線は挙動。腕 Z では恒等にならない）
+
+[11] その他
+  (i) 予言した赤・見た赤のまま合流へ出さない。
+  (ii) 題の 1 回目（前の形なし）。
+  名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：ConscriptLossWeight・MilitancyTargetTerms・RegionConscriptShare の行は無い（Conscript の行は ConscriptGrievanceRate ほか別の物）＝触れない。
+  入れない物：2 の 77・2 の 80・特権の項と声の喪失・ConscriptLossWeight と ForeignRuleLossWeight の値・Diplomacy.cs の戦争の判定・SelfPlay.cs の徴兵の法の選び。
+  この担当は前半（形の①〜④と既定のコミットまで）。フルスイートは後半の担当が回す。
