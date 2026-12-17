@@ -114,3 +114,12 @@ EconomyStep.cs（owns の 3 か所だけ）：
 == 12. 他の線との重なり（㉞） ==
 - c286cr（Fiscal・World・Coefficients.p03・SelfPlay・Instruments・Display）・c286rn（Catalog・goods.json・App）・c286fu（InstrumentsSubst・docs）・c286zd（docs）：EconomyStep.cs と Colonial.cs に触れる線は無い。
 - WriterRatchetTests：この線は触れない（予言 0 行）。
+
+== 追記（腕の前・2026-12-17 17:03・線の前半の終わり） ==
+- 予言の外れ（§7）：WriterRatchetTests の取り直しは 0 行と予言したが、走査の束（pob_filter fixed28・168 本）で 1 本赤＝計算量の宣言の表〈外交：覇権の判定の国×国〉が 2,447,329→2,933,767（+19.9%・許し +2%）。
+  区分＝★(749) の軌道の件数の写し（新しい計数の処理は無い・植民地の州の軌道の変化で 1 種 40 四半期の見た件数が変わった）。7c3634597 で取り直し、WriterRatchetTests のクラスを回し直して緑（66 本＝AbsenteeReignitionTests 4 と合わせて）。
+  合流への申し送り：c286cr も同じ行を取り直したら (1988) の教訓①（合わせた木の実測で取り直す）。
+- 単体の試験の直し（13d3eae91・試験だけ）：突然変異 m4 で P4 が緑のまま＝P4 の盤面（バルセロナ）に注文が立っていなかった（持ち高の厚い側の払いは消費だった）。
+  盤面に錠の形（産出 0・先月の投入の充足 0・採算正）を置き、〈注文の立つ作り手が 1 以上〉を前提の Assert に足した。Assert の文と閾値は変えていない。m4 で P4 が赤を確かめた。
+- 突然変異の結果（measurements/m1990_20261217/mutation_pb.txt）：m1→P2_P3・P5 赤／m2→P1・P5 赤／m3→P1・P2_P3・P5 赤／m4→P4 赤。どれも §9 の予言の門を含む（m1 と m2 は予言より 1 本多く赤）。
+- 世界の門（S1・S2・A1・A2）の旗 0 の確かめは §6 のまま（A1・A2 赤）。
