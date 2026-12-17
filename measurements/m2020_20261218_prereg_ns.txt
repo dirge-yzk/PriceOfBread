@@ -27,3 +27,7 @@ M0 何もしない → 足した試験は旗 0 の盤面でも 0.5 で落ちる�
 
 == 5. 採る条件
 足した試験が緑・M1 で赤・ビルド緑・全試験（SKIPINS=1・Tests.Ui 込み）が 1 回緑・sha・合流の腕 Z が〈判定: 恒等〉。
+
+== 6. 結果（1 回目の終わり）
+足した試験 2 本（NsrateV1FillTests の V1_・S_）・M1 で V1_ 赤・M2 は足す前は束 25 本全て緑（穴）→S_ を足して赤（measurements/m2020_20261218/mutation.txt）。書き換えた既存の試験 0 本。
+全試験（SKIPINS=1・Tests.Ui 込み）木 951bc5b9d 時点の SimCore 差は InstrumentsNsrate.cs だけ・suite.done rc=0 OK・list-tests 4234（4232＋足した 2 本）一致・欠け 0。生 D:/PoB_work/c291ns_work/suite。
