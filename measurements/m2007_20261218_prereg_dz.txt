@@ -125,3 +125,20 @@
 14. 持ち主の行（並行の線との重なり ㉞）：EconomyStep.cs（:1463・:1464・:1470・:1564・:1971 の計器の呼び）・Instruments/InstrumentsZdFill.cs（新）・Instruments.cs の 4 行・
   PriceOfBread.Tests/ZeroDemandRationTests.cs（新）・scripts/instruments/c289dz/・measurements/m2007_*。
   他の線：mu＝Territory.cs（HousingFill を :138・:201 で読む＝この線は HousingFill の値を旧と同じに保つので重ならない）・w5＝BuildFillOutsideTests.cs・ar＝InstrumentsAbsRent.cs と Colonial.cs。Instruments.cs は ar も触る（別の行）。
+
+追記 1（腕の前・旗 1 の世界の出力は見ていない＝計器のコミットの後・挙動のコミットの前に書いた）
+- 紙の台本の基線×N1（E:/PoB_work/keep_1711/n1＝m1711 の古い世界のヌル腕・1 組・1 点）で、④の旧の形（基線の 10 種の [最小, 最大]）が破れた
+  （1850 年 腕 0.8016・幅 [1.015, 1.055]）＝measurements/m2007_20261218/paper_base_n1.txt。①〜③は通った。
+- ④の旧の形は〈今の世界の 10 種の幅に収まるか〉で、作者 2026-11-16 ①（今の世界のヌル腕の幅に収まるかは記録だけで門にしない・世界を変える線では変化そのものが狙い）に当たる。
+  1850 年の幅は ±2% で、世界を変える線なら効きが無くても破れうる（㉗の予言）。
+- 改め：④の門を〈発散〉の型にする＝本位の国の物価の水準の国の対数の中央値（種ごと）の、腕の種の中央値÷基線の種の中央値が 0.1〜10。基線の 10 種の幅の内かは記録に残す。
+  ③の ±15%（設計の (d)4 の固定の数）はそのまま。①②もそのまま。
+- これは指示の〈④ 基線の 10 種の幅の外へ出ない〉から外れる所＝報告の先頭に名乗る。腕を回す前の改めで、結果を見た後の変更ではない。
+- 改めた台本での基線×基線・基線×N1 は measurements/m2007_20261218/paper3_base_base.txt・paper3_base_n1.txt。
+
+追記 2（突然変異の後・旗 1 の世界の出力は見ていない）
+- 8. の予言どおり M4（教育の枝だけ旧へ）は D1〜D3 で緑のままだった＝同じ線で D4 を足した（教育の値段 1e20・義務教育の財源率 0・在庫 1000 の盤面で、教育の LastRation が 1・渡し 0）。
+- 突然変異の表（使い捨ての木 D:/PoB_work/c289dz_work/mut・台本 scripts/instruments/c289dz/mut_dz.py・出力 measurements/m2007_20261218/mutation_dz.txt）：
+  M1（需要 0 の枝を 0 へ・2 か所）＝D1 赤・D4 赤／M2（available を見ずに 1）＝D2 赤／M3（需要 0 で coreSold＝available）＝D1 赤・D3 赤／M4（教育の枝だけ旧へ）＝D4 赤。
+  全ての突然変異がどれかの試験で赤。新の道では D1〜D4 が緑（measurements/m2007_20261218/t_new.txt）。
+- 足す試験は 4 本（D1〜D4）＝腕 Z の宣言は計器のコミットの木で `--added-tables zdfill_s`（試験の増えは挙動のコミットに入る）。

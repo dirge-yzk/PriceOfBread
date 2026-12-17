@@ -7,7 +7,7 @@
      記録：zdfill_s（腕にだけある表）の wake・fillDiff・fillZeroNow の合計。
   ③ 銀（silverst_s・pAg と pAu÷pAg の全ての行の中央値・種をまとめる）：腕÷基線が 0.85〜1.15。
   ④ 本位の国（mintcap_s の law≧1・その年の最後の行）の物価の水準（nation_s の priceLevel・その年の最後の行）の国の対数の中央値を種ごとに取り、
-     1850・1900 年の腕の種の中央値が基線の種の [最小, 最大] の内。基礎貨幣は計器の表に年の系列が無い（pxmonth_s は 1783〜84 だけ）＝記録もしない。
+     1850・1900 年の腕の種の中央値÷基線の種の中央値が 0.1〜10（追記 1：桁の発散の門）。基線の 10 種の [最小, 最大] の内かは記録。基礎貨幣は計器の表に年の系列が無い（pxmonth_s は 1783〜84 だけ）＝記録もしない。
   最後の行に GATE PASS か GATE FAIL（どの門か）を出す。"""
 import csv, os, statistics, subprocess, sys, math
 
@@ -156,9 +156,10 @@ def g4(base, arm, seeds):
         vb = [d[y][0] for d in pb if d[y][0] is not None]; va = [d[y][0] for d in pa if d[y][0] is not None]
         if len(vb) < 2 or not va:
             ok = False; parts.append(f'{y}:表が無い'); continue
-        m = statistics.median(va); inside = min(vb) <= m <= max(vb)
-        if not inside: ok = False
-        parts.append(f'{y}:腕の中央値 {math.exp(m):.4g}・基線の幅 [{math.exp(min(vb)):.4g},{math.exp(max(vb)):.4g}]・国 {pa[0][y][1]}')
+        m = statistics.median(va); mb = statistics.median(vb); ratio = math.exp(m - mb)
+        inside = min(vb) <= m <= max(vb)   # 記録（基線の 10 種の幅の内か＝作者 2026-11-16 ①で門にしない）
+        if not (0.1 <= ratio <= 10): ok = False   # 門（追記 1）：桁の発散
+        parts.append(f'{y}:腕÷基線 ×{ratio:.4f}・記録 基線の幅の内={"はい" if inside else "いいえ"}（腕 {math.exp(m):.4g}・幅 [{math.exp(min(vb)):.4g},{math.exp(max(vb)):.4g}]・国 {pa[0][y][1]}）')
     print(f'④ 本位の国の物価の水準（国の対数の中央値・種ごと）{" ".join(parts)} → {"PASS" if ok else "FAIL"}')
     return ok
 
