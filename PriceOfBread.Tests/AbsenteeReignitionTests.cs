@@ -93,9 +93,12 @@ public class AbsenteeReignitionTests
             var r = w.Regions.First(x => x.Tier != RegionTier.Colonial && !ReferenceEquals(x, w.Region)
                 && x.Producers.Any(p => !p.IsRgo && p.OwnerPopIndex >= 0 && p.Inputs.Any(i => i.QtyPerOutput > 0)));
             var owner = r.Pops[r.Producers.First(p => !p.IsRgo && p.OwnerPopIndex >= 0 && p.Inputs.Any(i => i.QtyPerOutput > 0)).OwnerPopIndex];
-            foreach (var p in r.Producers.Where(p => p.OwnerPopIndex >= 0 && ReferenceEquals(r.Pops[p.OwnerPopIndex], owner)))
-            {
-                p.Output = 0; p.DesiredOutput = Math.Max(p.DesiredOutput, 10.0);
+            var mine = r.Producers.Where(p => p.OwnerPopIndex >= 0 && ReferenceEquals(r.Pops[p.OwnerPopIndex], owner) && !p.Bankrupt).ToList();
+            foreach (var p in mine)
+            {   // ペルーの盤面と同じ錠の形（産出 0・先月の投入の充足 0・採算正）＝注文が立つ
+                p.Output = 0; p.DesiredOutput = Math.Max(p.DesiredOutput, 10.0); p.LastInputFill = 0;
+                double mc = EconomyStep.MineralSelfCost(p, r, w.Coef, w) + EconomyStep.InputCostPerUnit(p, r, r, w.Coef);
+                if (mc > 0) r.Markets[p.GoodId].Price = Math.Max(r.Markets[p.GoodId].Price, 3 * mc);
                 foreach (var inp in p.Inputs) r.Markets[inp.GoodId].Stock = Math.Max(r.Markets[inp.GoodId].Stock, 1e6);
             }
             owner.SetSavings(ownerSavings);
@@ -103,7 +106,9 @@ public class AbsenteeReignitionTests
             inv.SetSavings(1e12);   // 首都の投資家が厚くても、不在地主でない作り手の注文は持ち主の予算だけで決まる
             double i0 = inv.Savings.Value;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            _out.WriteLine($"{r.Name}：持ち主の貯蓄 {ownerSavings:G3}・持ち主の払い {owner.PaidPerMonth.Value:G6}");
+            int ordered = mine.Count(p => p.Output == 0 && p.DesiredOutput > 0);
+            _out.WriteLine($"{r.Name}：持ち主の貯蓄 {ownerSavings:G3}・持ち主の払い {owner.PaidPerMonth.Value:G6}・注文の立つ作り手 {ordered}");
+            Assert.True(ordered >= 1, "前提が崩れた：注文の立つ作り手が無い");
             if (ownerSavings == 0) Assert.Equal(0.0, owner.PaidPerMonth.Value);
             else Assert.True(owner.PaidPerMonth.Value > 0, "持ち主の予算が厚いのに止めた工場の注文が払われない");
             Assert.Equal(i0, inv.Savings.Value);
