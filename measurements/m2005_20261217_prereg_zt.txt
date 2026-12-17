@@ -1,0 +1,11 @@
+m2005 事前登録 c288zt（(2005) 道具：注と突然変異だけ・0 の 142）  基線 m2000（9ae084bc3）
+[1] 恒等の線・予言 0：SimCore 0 行・試験の数は変わらない（Assert・盤面は変えない）。注とコメントだけ＝ident・フルスイートは回さない（ビルドと ㉘ の束と ForeignClaimsAlignTests だけ）。
+[2] 消す物＝なし。直す物＝ForeignClaimsAlignTests.cs:133〜134 の T4 の注（行数は変えない・読み手は注なので 0）。
+    前の注＝〈債権の書き手のうち外国の借入以外は止めない〉。盤面の実際＝外国の借入（ForeignBondCapacity=0）・移民の国債の持ち分（BondHoldings・GovDebt=0）・外交（DiplomacyFrozen）・資本の逃避と配当（係数 0）を全て止める。動く書き手は CapitalMarket.cs:185 の AlignClaims（四半期の末の合わせ）だけ。
+    他の線との重なり＝なし（zt の持ち主は ForeignClaimsAlignTests.cs だけ・他の 4 本の owns に当たらない）。
+[3] 足す試験＝0。突然変異（使い捨ての木・CapitalMarket.cs:185 の AlignClaims(nations); の呼びを消す）：
+    予言＝T4 赤（債権が 0 にならず 100 のまま＝1 期目で Assert 失敗）・T2 緑（合わせの口を直に呼ぶ）・T1/T3 は読まない（記録だけ）。外れたら注を書き直し報告の先頭に書く。
+    走査の番人（㉘）＝注の直しなので件数は動かない。許可表・new MoneyStock( の件数・route_anchors・WriterRatchetTests の宣言の表は触れない（書き換える件数の予言＝0）。
+[4] 合流の腕 Z の宣言＝なし（SimCore 0 行）。素の 5 種・計器つき 10 種は m2000 と名乗り行を除いて全行一致の見込み。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所＝なし。
+門＝突然変異が予言どおり・走査の束（fixed28＋scan）緑・ForeignClaimsAlignTests 緑。
