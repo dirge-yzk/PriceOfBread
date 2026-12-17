@@ -941,6 +941,7 @@ public sealed class UtilityAgent : INationAgent
                     if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
                     continue;
                 }
+                if (Instruments.On && !FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced)) Instruments.NsrateRow(w, rg, pr);   // (1980) c284nv nsrate_s：器の外の候補の旧と新の率（計器が自分で数える）
                 double eff = val.Excess;
                 bool worldOpened = val.WorldOpened;
                 if (eff > FacilityBuildMinMargin)

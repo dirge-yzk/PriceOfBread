@@ -225,6 +225,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Osolve; public bool OsolveHeader;   // (1712) c210os osolve_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
+        public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -1712,6 +1713,7 @@ public static partial class Instruments
             SbFold(sk, seed, w, q);                 // SbFold〔履歴 Instruments.cs#283〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
+            NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
             FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1865,6 +1867,7 @@ public static partial class Instruments
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
+        sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
