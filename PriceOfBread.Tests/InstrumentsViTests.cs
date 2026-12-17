@@ -132,10 +132,11 @@ public class InstrumentsViTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); Instruments.On = on0; }
     }
 
-    /// <summary>(1622) 線 c188vt：VI4＝器の外（RGO・Eligible でない）の個体を産出＝能力（埋まり 1）で置く。旧の選びは器の内の埋まりの低い工場 T（点数 2）、新の選びは器の外の R（点数 1・埋まりを掛けない）。
-    /// oldOutside＝0・newOutside＝1 をリテラルで読む＝AiBuildPick の Out（FindFactory が無いか Eligible でない）と、旧と新の取り違えを見張る。R の埋まりは 1＝器の外にも埋まりを掛ける線が入っても答えは動かない。</summary>
+    /// <summary>(1622) 線 c188vt：VI4＝器の外（RGO・Eligible でない）の個体を産出＝能力（埋まり 1）で置く。
+    /// (1985) c285fo 作り直し：旧の選び＝埋まりを掛けた旧の規則（器の内の埋まり 0.05 の T は 2×0.05＝0.1）＝器の外の R（点数 1）・新の選び＝埋まりを掛けない（T は 2）＝器の内の T。
+    /// oldOutside＝1・newOutside＝0 をリテラルで読む＝AiBuildPick の Out（FindFactory が無いか Eligible でない）と、旧と新の取り違えを見張る。μ1〈本線の掛けを戻す〉で新も R＝diff 0＝赤。</summary>
     [Fact]
-    public void VI4_旧の選びは器の内で新の選びは器の外_器の外を数える()
+    public void VI4_旧の選びは器の外で新の選びは器の内_器の外を数える()
     {
         var w = Ai4World();
         Region? rg = null; Producer? T = null, R = null;
@@ -158,11 +159,11 @@ public class InstrumentsViTests
         // ＝R だけを他の個体を盤面のまま率 h×(2−1)（点数 1）へ置き直す（事前登録 m1980 §13・Assert は変えない）。
         StateBuildSignalTests.SteerNonSeat(w, rg, R, w.GovBondRatePerYear.Value / 12.0 * (2.0 - 1.0));
         var vT = UtilityAgent.FacilityBuildScore(w, rg, T); var vR = UtilityAgent.FacilityBuildScore(w, rg, R);
-        Assert.True(vR.Score > vT.Score && vR.ScoreBeforeFill < vT.ScoreBeforeFill, $"盤面の前提：R の点数＞T の埋まりの後・R の埋まりの前＜T（R {vR.Score}/{vR.ScoreBeforeFill} T {vT.Score}/{vT.ScoreBeforeFill}）");
+        Assert.True(vT.Score > vR.Score && vT.Score * 0.05 < vR.Score, $"盤面の前提：T の点数＞R・T×埋まり 0.05（旧の規則）＜R（R {vR.Score} T {vT.Score}）");
         var r4 = Decide(w);
         Assert.Equal(1, r4.Regions);
         Assert.Equal(1, r4.Diff);
-        Assert.Equal(0, r4.Old);
-        Assert.Equal(1, r4.New);
+        Assert.Equal(1, r4.Old);
+        Assert.Equal(0, r4.New);
     }
 }

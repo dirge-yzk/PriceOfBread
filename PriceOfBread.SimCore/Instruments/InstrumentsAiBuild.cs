@@ -80,7 +80,7 @@ public static partial class Instruments
         if (!rootDead) return;
         a.BestDead++; string n = Catalog.Goods[goodId].Name; a.BestDeadGoods.TryGetValue(n, out var c); a.BestDeadGoods[n] = c + 1;
     }
-    /// <summary>州ごとの +1 棟の選び：旧（埋まりを掛ける前の点数の最大の財）と新（今の選び）。-1＝選びなし。器の外＝棟の載る個体（FindFactory）が無いか Eligible でない。旗 0 では旧＝新（違いは 0）。</summary>
+    /// <summary>州ごとの +1 棟の選び：旧（(1985) c285fo 正の点数と上流の口に埋まり FillOf を掛けた (1614)(1621) の旧の規則の最大の財）と新（今の選び＝埋まりを掛けない）。-1＝選びなし。器の外＝棟の載る個体（FindFactory）が無いか Eligible でない。置く前の州では旧＝新（違いは 0）。</summary>
     internal static void AiBuildPick(World w, Region r, int oldGid, int newGid, bool pendingRegion)
     {
         if (!Tg.AiBuild) return;
