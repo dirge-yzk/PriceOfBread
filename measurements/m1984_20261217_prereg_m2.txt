@@ -92,3 +92,29 @@
   持ち主の外へ触れる行（宣言）：PriceOfBread.SimCore/PlayText.cs:5（名 3→2）・PriceOfBread.Display/PopTables.cs:140・:174〜175（宣言の範囲 :145〜160 の外の同じ内訳の行）・Politics.cs の Step の頭の regimeCoord の行（:147 付近・目標の段の材料）・scripts/instruments/flags/flag_life.tsv の 1 行・試験 TerritoryTests・FlagLifeTableTests・EventRecordTests・PlayTextTests・PoliticsStepFusionTests・MilitaryTests・CaInstruments1206Tests・UnificationPeaceAnnexTests・ColonialSuffrageThreatTests・SuffrageInclusionAlignTests・RevoltIgnitionTests・PrivilegeDisplayTests・MilWarRemovalTests。
   他の線（fo・cl・zm）の持ち主の行と重ならない（SelfPlay.cs・MultiNationSim.cs・WriterRatchetTests・measure.sh に触れない）。
   名簿：この線で消す 106・117・212・277・279（ColoniesForFullColonial は残す）・109 は Pop への足しだけ。触れずに名指す 116・291・326・382・Politics.cs の 300〜355（譲歩で半分にする所・急進と改革の力）。
+
+[11] 追記（2026-12-17 14:30・腕の前の Opus の反証役の指摘を反映・代理の腕（POB_COEF の腕）を見た後の改め＝〈結果の後の変更〉と名乗る・M と S11 の前）
+  高 S1（1820 年より後の内戦の始まり）：
+  - S1 は M と S11 の 20 種の和で判定する。線は 1 種あたり 0.5 のまま＝20 種の和で 10 件未満なら止める。基線の 20 種の和は 18 件（M 12・S11 6）＝ポアソン(18) で 9 件以下の確率 0.015＝線は基線の件数の下側 1.5% に当たる。M だけ・S11 だけの組の S1 は記録。
+  - 理由：S11 の基線 6 件と線 5 件の差は 1 件・keep_1983 の半分ずつで 3 件と 9 件＝1 組の判定は揺れだけで赤になる。
+  - 合流の呼び方：M の組は前のとおり（S1 は記録・S2 と S3 は判定）。S11 の組は `python -I -X utf8 scripts/instruments/c285m2/gate_m2.py E:/PoB_work/keep_1964/a11 <S11 の ins> 11 10 --pool D:/PoB_work/keep_1983/base_ins,<M の ins>,1`（この行の S1 が 20 種の判定・S2 と S3 は S11 の組の判定）。
+  - 旗 0 の確かめ：基線どうし（M と S11 の両方）で 18 件対 18 件＝緑（m1984_20261217/gate_pool_base.txt）。種が欠けたら判定の行を出さず終了コード 2（代理の腕 5 種へ 10 種で掛けて rc=2・gate_missing_rc2.txt）。
+  - 代理の腕の S1 0.20 は 5 種で 1 件＝揺れの内。[4] の ㉗ の行の〈S1 が赤〉は〈5 種で 1 件・揺れの内で赤とは言えない〉に読み替える。
+  - [10](i) と ㉗ の食い違いは ㉗ を採る＝赤の予言があっても回し、M か S11 で当たったら物差しを替えず〈採らない〉。[10](i) は〈見た赤のまま合流へ出さない〉の意。
+  - S2・S3 を残す理由：波285 の計画（ORDER）が設計 §7 の 3 つを止める線に足すと決めた。件数が大きい（S2 1 種 176 件・S3 1 種 23.6 件）ので揺れで赤になる形ではない。今の世界のヌル腕の幅を取る線ではなく、〈政体の入れ替わりが止まる＝政治の機構が止まる〉という進行不能の仲間を見る線＝作者 11-16 ① の破綻の側に置く。ヌル腕の幅との比べは記録だけ。
+  中 秘密投票法の効き：
+  - 消した EffectiveVoice が w.SecretBallot の値で効きを変える唯一の読み手だった。残る読み手は制定の前提（Government.cs:330）・AI の選び（SelfPlay.cs:249・:483）・法の表（Government.cs:56）だけ＝世界への効きの無い法になる（AI と議会は効きの無い法を出し入れする）。
+  - この線では直さない（World.cs と SelfPlay.cs は入れない物）。World.cs:85 の注〈発言権の鎮静効果〉も古いまま。〈AI の推奨・確認待ち〉：次の波で、選挙の側に効きの道があるかを grep し、無ければ法ごと消す（声の喪失を入れない決めに沿う）。合流が〈次の波〉に起こす。
+  中 徴兵の項の母集合と内戦：
+  - 州の兵は志願兵と常備の兵も数える（徴兵の法も強制の徴募も読まない）＝志願兵の国でも戦時は同じ大きさで立つ。〈AI の推奨・確認待ち〉として名乗る。理由：ORDER の形（徴兵の重み×[国が戦時]×州の兵÷(州の兵＋州の庶民)）のまま・戦時に州から兵として人を出す負担は法の名に依らず立つ（家計の働き手が減る）。徴兵の法で絞る形は次の波の候補。旧の ConscriptGrievanceRate は強制の徴兵の引きにだけ掛かっていた。
+  - 戦時（w.AtWarNow＝Diplomacy.AtWarAny）は内戦を含む＝内戦→親の国の大衆の闘争度が上がる→蜂起の熱が上がる、の正の輪がある。大きさは 4×兵の割合（基線の 9 割で 0.11・最大 0.19）で Clamp01・兵が庶民に戻ると消える＝錠にはなりにくい向き〈推〉。
+  - 記録に足した（gate_m2.py の記録の行）：闘争度の内訳の和が 0.5 を超える国×四半期／種（ロシア・オスマン・フランス・清＝基線 ロシア 22.8・オスマン 1.4）と、戦時の州の兵の割合（dcont の conscriptMassShare・腕だけ）。内戦の長さは warpolity に終わりの年が無く数えられない＝記録から外す。
+  低 移民の押しの向き：
+  - [2] と [5] の〈押しは 2 倍前後に強まる・越境移民は比 1.0〜1.5〉は誤り。基線（keep_1983 種 1〜10）の大衆の不満度の平均 0.0262 ／旧の押し 0.5×闘争度＝0.0349 → 平均では押しが約 25% 弱まる。越境移民の予言を〈比 0.8〜1.1〉に直す（記録）。代理の腕の越境移民 比 1.008 は押しの変更を含まない（PushUnrestWeight を 0 にしていない）。
+  - 押しが暮らしの落ち込みを読むと、Opportunity の失業と賃金の項と原因が重なりうる〈推〉＝名乗るだけ（移民が不満度を読むのは ORDER の決め）。
+  低 使わなくなった値：
+  - 直した：dcont の注（InstrumentsDiscontent.cs の書きの行）・ColoniesForFullColonial の注（Coefficients.p05_port_insurance.cs:16＝持ち主の外の注 1 行・ここで宣言）。
+  - 名指すだけ（入れない物・持ち主の外）：World.PrivilegeLastActive（World.cs・書き手 Privileges.cs は残る・読み手 0）・EventForm.PrivilegeStripped と文の型（EventRecord.cs:105・:173＝0 行の決まり）・計器 soldiervac_s の常に 0 の列と SoldierVacDraw の引数 milPop（InstrumentsSoldierVac.cs＝持ち主の外・列を消すと表の読み手の確かめが要る）。
+  - EventRecordTests の〈外す型〉の例外は戻さない：型 PrivilegeStripped は EventRecord.cs に残り書き手が無い＝戻すと赤。型を消す線で例外ごと消す。
+  低 重みの確証：ForeignRuleLossWeight 0.5 と ConscriptLossWeight 4.0 は〈AI の推奨・史実の確証なし〉。出所は今の世界の桁（0.5＝旧の割譲の足し 0.3 と同じ桁・4.0＝基線の戦時の兵の割合の 9 割 0.027 で項が 0.1 前後）。重みは変えない。
+  エンジンの変更：注 2 行だけ（値と順序は変えない）。この追記の後に全試験を 1 回回す。

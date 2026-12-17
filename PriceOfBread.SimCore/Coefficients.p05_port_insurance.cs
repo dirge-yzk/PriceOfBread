@@ -13,7 +13,7 @@ public sealed partial class Coefficients
     public double PortFeeRate = 0.01;          // 港湾料率＝海路の成約の額×これを港の1端ごとに港所有者(地元投資家)へ（商人仲介料とは別＝施設使用料）
     public double PortCongestionTarget = 0.9;  // この律速率(LastTradeThrottle)未満＝港/船腹が交易を絞っている＝拡張の採算が立つ（混雑ゲート）
 
-    public double ColoniesForFullColonial = 3.0;  // 植民地の数がこれで満額になる目盛り（入手率ではない・読み手は Colonial.cs の本国の不安の重みと SelfPlay.cs の植民地防衛の重み）
+    public double ColoniesForFullColonial = 3.0;  // 植民地の数がこれで満額になる目盛り（入手率ではない・読み手は SelfPlay.cs の植民地防衛の重み・(1984) Colonial.cs の本国の不安の重みは消した）
     public double WhitePeaceScore = 0.25;         // 戦勝点がこれ未満の講和は白紙（得るものなし）
     public double ForcedPeaceBlankOverCollapse = 0;   // AI とプレイヤーで同じ経路
     public double ColonyCaptureBudget = 100;       // 完全勝利(戦勝点1)の奪取予算＝100点（budget ＝ 戦勝点 × これ）

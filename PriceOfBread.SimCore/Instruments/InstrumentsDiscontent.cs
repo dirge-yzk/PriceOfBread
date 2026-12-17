@@ -85,6 +85,6 @@ public static partial class Instruments
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mLoss / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime), F(frM / m), F(csM / m)));   // (1746) 末尾 3 列＝前半の形の母体・議会制の系統の実績・協力度（状態を読むだけ）
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime), F(frM / m), F(csM / m)));   // (1746) crimeVessel の 3 列のあとの 2 列＝議会制の系統の実績・協力度（状態を読むだけ）・(1984) 末尾 2 列＝外国の支配と戦時の兵の割合（計器が自分で数える）
     }
 }
