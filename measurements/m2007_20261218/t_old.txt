@@ -1,0 +1,10 @@
+     at PriceOfBread.Tests.ZeroDemandRationTests.D1_ZeroDemandPositiveSupply_RationOne() in D:\PoB_work\wt_c289dz\PriceOfBread.Tests\ZeroDemandRationTests.cs:line 70
+     失敗: 1
+     成功: 2
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.ZeroDemandRationTests.D1_ZeroDemandPositiveSupply_RationOne [80 ms]
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D2_ZeroDemandZeroSupply_RationZero [33 ms]
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D3_ZeroDemandMonth_NothingSoldNothingPaid [4 s]
+ マドリード 衣料 投入 染料: 需要 0 在庫 980 売れた 0 配り率 0
+ マドリード 衣料 投入 綿布: 需要 0 在庫 980 売れた 0 配り率 0
+テストの実行に失敗しました。
