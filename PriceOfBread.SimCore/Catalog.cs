@@ -5,7 +5,8 @@ public readonly record struct GoodDef(
     double Nutrition = -1,
     double WearRatePerMonth = double.NaN,
     GoodUse Use = GoodUse.Consumed,
-    double DepositYears = 0);   // 埋蔵の年数（鉱物だけ・(1778)）：鉱脈の初めの量＝捕らえた月の目標の年率×これ。鉱物でない財は 0（JSON に NaN を書けない）
+    double DepositYears = 0,   // 埋蔵の年数（鉱物だけ・(1778)）：鉱脈の初めの量＝捕らえた月の目標の年率×これ。鉱物でない財は 0（JSON に NaN を書けない）
+    string BaseRecipeName = "");   // 基本の作り方（鍵が空の作り手）の名＝表示の名の持ち主（(1991)）。製法の発見の行がある財（鋼・紙・キニーネ・肥料）は空＝口が行の名を返す
 
 public enum GoodUse { Consumed, Held }
 
@@ -55,92 +56,92 @@ public static class Catalog
         new(CocoaId, "カカオ",   GoodTier.Intermediate, 0.0,  0.8, 2.0, [], true, WearRatePerMonth: 0.03),
         new(SpiceId, "香辛料",   GoodTier.Luxury,       0.05, 0.9, 2.0, [], true, WearRatePerMonth: 0.005),
 
-        new(IronId, "鉄",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(IronOreId,1.0), I(CoalId,0.824), I(LimestoneId,0.25)], WearRatePerMonth: 0.005),
+        new(IronId, "鉄",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(IronOreId,1.0), I(CoalId,0.824), I(LimestoneId,0.25)], WearRatePerMonth: 0.005, BaseRecipeName: "コークス製鉄"),
         new(SteelId, "鋼",       GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(IronId,1.0), I(CoalId,0.659)], WearRatePerMonth: 0.005),
-        new(CopperId, "銅",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(CopperOreId,1.0), I(CoalId,0.659)], WearRatePerMonth: 0.005),
-        new(LeadId, "鉛",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LeadOreId,1.0), I(CoalId,0.659)], WearRatePerMonth: 0.005),
-        new(CementId, "セメント", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LimestoneId,0.8), I(ClayId,0.2), I(CoalId,0.4)], WearRatePerMonth: 0.005),
-        new(GlassId, "ガラス",   GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(SilicaSandId,0.7), I(LimestoneId,0.2028), I(SodaAshId,0.15)], WearRatePerMonth: 0.005),
-        new(SulfuricAcidId, "硫酸", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(SulfurId,0.8), I(SaltpeterId,0.1), I(CoalId,0.6)], WearRatePerMonth: 0.03),
-        new(GunpowderId, "火薬",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(SaltpeterId,0.75), I(SulfurId,0.10), I(TimberId,0.15)], WearRatePerMonth: 0.03),
-        new(LumberId, "製材",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(TimberId,1.0)], WearRatePerMonth: 0.02),
-        new(CottonClothId, "綿布",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(CottonId,1.0)], WearRatePerMonth: 0.02),
-        new(CanvasId, "帆布",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(HempId,1.0)], WearRatePerMonth: 0.02),
-        new(WoolId, "羊毛",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,0.5)], WearRatePerMonth: 0.02),
-        new(WoolenClothId, "毛織物",   GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(WoolId,1.0)], WearRatePerMonth: 0.02),
-        new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02),
-        new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.15)], WearRatePerMonth: 0.02),
-        new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.3)], GrainChain: true, WearRatePerMonth: 0.06),
-        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.2)], NonTradeable: true, WearRatePerMonth: 0.15),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4〜4.5 割〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
-        new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02),
-        new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.2)], WearRatePerMonth: 0.02),
+        new(CopperId, "銅",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(CopperOreId,1.0), I(CoalId,0.659)], WearRatePerMonth: 0.005, BaseRecipeName: "石炭製銅"),
+        new(LeadId, "鉛",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LeadOreId,1.0), I(CoalId,0.659)], WearRatePerMonth: 0.005, BaseRecipeName: "石炭製鉛"),
+        new(CementId, "セメント", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LimestoneId,0.8), I(ClayId,0.2), I(CoalId,0.4)], WearRatePerMonth: 0.005, BaseRecipeName: "セメント窯"),
+        new(GlassId, "ガラス",   GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(SilicaSandId,0.7), I(LimestoneId,0.2028), I(SodaAshId,0.15)], WearRatePerMonth: 0.005, BaseRecipeName: "ソーダガラス"),
+        new(SulfuricAcidId, "硫酸", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(SulfurId,0.8), I(SaltpeterId,0.1), I(CoalId,0.6)], WearRatePerMonth: 0.03, BaseRecipeName: "鉛室法"),
+        new(GunpowderId, "火薬",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(SaltpeterId,0.75), I(SulfurId,0.10), I(TimberId,0.15)], WearRatePerMonth: 0.03, BaseRecipeName: "黒色火薬"),
+        new(LumberId, "製材",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(TimberId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "製材所"),
+        new(CottonClothId, "綿布",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(CottonId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "綿紡織"),
+        new(CanvasId, "帆布",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(HempId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "麻紡織"),
+        new(WoolId, "羊毛",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,0.5)], WearRatePerMonth: 0.02, BaseRecipeName: "剪毛"),
+        new(WoolenClothId, "毛織物",   GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(WoolId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "毛紡織"),
+        new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "絹織り"),
+        new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.15)], WearRatePerMonth: 0.02, BaseRecipeName: "なめし"),
+        new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.3)], GrainChain: true, WearRatePerMonth: 0.06, BaseRecipeName: "製粉"),
+        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.2)], NonTradeable: true, WearRatePerMonth: 0.15, BaseRecipeName: "屠畜"),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4〜4.5 割〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
+        new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "甘蔗糖"),
+        new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.2)], WearRatePerMonth: 0.02, BaseRecipeName: "加硫ゴム"),
 
-        new(MachineryId, "機械",     GoodTier.Producer,     0.0, 0.4, 1.4, [I(SteelId,1.514), I(CopperId,0.570)], WearRatePerMonth: 0.005),
-        new(SteamEngineId, "蒸気機関", GoodTier.Producer,     0.0, 0.4, 1.4, [I(MachineryId,0.726), I(CoalId,0.4)], WearRatePerMonth: 0.005),
-        new(RailId, "線路",     GoodTier.Producer,     0.0, 0.4, 1.8, [I(SteelId,1.0)], WearRatePerMonth: 0.005),
+        new(MachineryId, "機械",     GoodTier.Producer,     0.0, 0.4, 1.4, [I(SteelId,1.514), I(CopperId,0.570)], WearRatePerMonth: 0.005, BaseRecipeName: "鋼の機械"),
+        new(SteamEngineId, "蒸気機関", GoodTier.Producer,     0.0, 0.4, 1.4, [I(MachineryId,0.726), I(CoalId,0.4)], WearRatePerMonth: 0.005, BaseRecipeName: "機械製の機関"),
+        new(RailId, "線路",     GoodTier.Producer,     0.0, 0.4, 1.8, [I(SteelId,1.0)], WearRatePerMonth: 0.005, BaseRecipeName: "鋼レール"),
 
-        new(ClothingId, "衣料",     GoodTier.Daily,        0.30, 0.6, 1.8, [I(CottonClothId,0.6), I(DyeId,0.2)], WearRatePerMonth: 0.02),
-        new(LuxuryClothingId, "高級衣料", GoodTier.Luxury,       0.10, 0.9, 1.5, [I(SilkClothId,0.4), I(WoolenClothId,0.3), I(FurId,0.3)], WearRatePerMonth: 0.02),
-        new(FurnitureId, "家具",     GoodTier.Daily,        0.16, 0.6, 1.7, [I(LumberId,0.6), I(LeatherId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(LuxuryFurnitureId, "高級家具", GoodTier.Luxury,       0.10, 0.9, 1.5, [I(LumberId,0.5), I(SilkClothId,0.3), I(FurId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
+        new(ClothingId, "衣料",     GoodTier.Daily,        0.30, 0.6, 1.8, [I(CottonClothId,0.6), I(DyeId,0.2)], WearRatePerMonth: 0.02, BaseRecipeName: "綿衣料"),
+        new(LuxuryClothingId, "高級衣料", GoodTier.Luxury,       0.10, 0.9, 1.5, [I(SilkClothId,0.4), I(WoolenClothId,0.3), I(FurId,0.3)], WearRatePerMonth: 0.02, BaseRecipeName: "仕立て"),
+        new(FurnitureId, "家具",     GoodTier.Daily,        0.16, 0.6, 1.7, [I(LumberId,0.6), I(LeatherId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "機械木工"),
+        new(LuxuryFurnitureId, "高級家具", GoodTier.Luxury,       0.10, 0.9, 1.5, [I(LumberId,0.5), I(SilkClothId,0.3), I(FurId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "布張り家具"),
         new(PaperId, "紙",       GoodTier.Daily,        0.10, 0.6, 1.8, [I(TimberId,1.404), I(SulfuricAcidId,0.05), I(SodaAshId,0.0406)], WearRatePerMonth: 0.02),
-        new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25),
-        new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.6), I(FlourId,0.2688), I(SaltId,0.05)], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.2), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）
-        new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.6), I(IronId,0.25), I(TinOreId,0.05), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.005),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
-        new(BeerId, "ビール",   GoodTier.Daily,        0.12, 0.7, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.06),
-        new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.2)], WearRatePerMonth: 0.005),
-        new(LampOilId, "灯油",     GoodTier.Daily,        0.10, 0.6, 1.9, [I(FishId,0.8)], WearRatePerMonth: 0.005),
-        new(TobaccoId, "煙草",     GoodTier.Daily,        0.08, 0.7, 1.9, [I(TobaccoLeafId,1.0)], WearRatePerMonth: 0.03),
-        new(LeatherGoodsId, "革製品",   GoodTier.Daily,        0.08, 0.6, 1.7, [I(LeatherId,0.5), I(FurId,0.2), I(DyeId,0.2)], WearRatePerMonth: 0.005),
-        new(PorcelainId, "陶磁器",   GoodTier.Daily,        0.07, 0.6, 1.7, [I(ClayId,0.6), I(SilicaSandId,0.3)], WearRatePerMonth: 0.005),
-        new(SoapId, "石鹸",     GoodTier.Daily,        0.08, 0.6, 1.8, [I(PalmOilId,0.5), I(SodaAshId,0.2434)], WearRatePerMonth: 0.005),
-        new(ChocolateId, "チョコレート", GoodTier.Luxury,   0.05, 0.9, 1.5, [I(CocoaId,0.5), I(SugarId,0.4)], WearRatePerMonth: 0.03),
+        new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25, BaseRecipeName: "製パン"),
+        new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.6), I(FlourId,0.2688), I(SaltId,0.05)], Nutrition: 1.0, WearRatePerMonth: 0.06, BaseRecipeName: "塩漬け"),
+        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.2), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03, BaseRecipeName: "塩干し"),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）
+        new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.6), I(IronId,0.25), I(TinOreId,0.05), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.005, BaseRecipeName: "肉の缶詰"),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
+        new(BeerId, "ビール",   GoodTier.Daily,        0.12, 0.7, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.06, BaseRecipeName: "醸造所"),
+        new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.2)], WearRatePerMonth: 0.005, BaseRecipeName: "ワイン醸造"),
+        new(LampOilId, "灯油",     GoodTier.Daily,        0.10, 0.6, 1.9, [I(FishId,0.8)], WearRatePerMonth: 0.005, BaseRecipeName: "鯨油"),
+        new(TobaccoId, "煙草",     GoodTier.Daily,        0.08, 0.7, 1.9, [I(TobaccoLeafId,1.0)], WearRatePerMonth: 0.03, BaseRecipeName: "刻み煙草"),
+        new(LeatherGoodsId, "革製品",   GoodTier.Daily,        0.08, 0.6, 1.7, [I(LeatherId,0.5), I(FurId,0.2), I(DyeId,0.2)], WearRatePerMonth: 0.005, BaseRecipeName: "革細工"),
+        new(PorcelainId, "陶磁器",   GoodTier.Daily,        0.07, 0.6, 1.7, [I(ClayId,0.6), I(SilicaSandId,0.3)], WearRatePerMonth: 0.005, BaseRecipeName: "窯業"),
+        new(SoapId, "石鹸",     GoodTier.Daily,        0.08, 0.6, 1.8, [I(PalmOilId,0.5), I(SodaAshId,0.2434)], WearRatePerMonth: 0.005, BaseRecipeName: "パーム油石鹸"),
+        new(ChocolateId, "チョコレート", GoodTier.Luxury,   0.05, 0.9, 1.5, [I(CocoaId,0.5), I(SugarId,0.4)], WearRatePerMonth: 0.03, BaseRecipeName: "製菓"),
         new(TeaId, "茶",       GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
         new(CoffeeId, "コーヒー", GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
-        new(WaterproofClothId, "防水布",   GoodTier.Daily,        0.05, 0.7, 1.6, [I(RubberId,0.5), I(CottonClothId,0.4)], WearRatePerMonth: 0.02),
-        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(SulfuricAcidId,0.25), I(SodaAshId,0.2028), I(FruitId,0.3)], WearRatePerMonth: 0.03),
+        new(WaterproofClothId, "防水布",   GoodTier.Daily,        0.05, 0.7, 1.6, [I(RubberId,0.5), I(CottonClothId,0.4)], WearRatePerMonth: 0.02, BaseRecipeName: "ゴム引き"),
+        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(SulfuricAcidId,0.25), I(SodaAshId,0.2028), I(FruitId,0.3)], WearRatePerMonth: 0.03, BaseRecipeName: "製薬"),
         new(QuinineId, "キニーネ", GoodTier.Daily,        0.04, 0.7, 1.6, [I(CinchonaBarkId,0.5), I(SulfuricAcidId,0.3)], WearRatePerMonth: 0.03),
-        new(ApplianceId, "電化製品", GoodTier.Luxury,       0.10, 0.9, 1.3, [I(ElectricityId,0.5), I(MachineryId,0.363), I(CopperId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
+        new(ApplianceId, "電化製品", GoodTier.Luxury,       0.10, 0.9, 1.3, [I(ElectricityId,0.5), I(MachineryId,0.363), I(CopperId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "電機組立"),
 
-        new(ArtilleryId, "火砲",     GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteelId,1.0), I(MachineryId,0.363)], WearRatePerMonth: 0.005),
-        new(RifleId, "小銃",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(SteelId,0.6), I(LumberId,0.4)], WearRatePerMonth: 0.005),
-        new(AmmunitionId, "弾薬",     GoodTier.Producer,     0.0,  0.4, 1.5, [I(GunpowderId,0.6), I(LeadId,0.3), I(CopperId,0.2)], WearRatePerMonth: 0.005),
-        new(SailingShipId, "帆船",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(LumberId,1.0), I(CanvasId,0.5)], WearRatePerMonth: 0.005),
-        new(SteamshipId, "汽船",     GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(LumberId,0.6)], WearRatePerMonth: 0.005),
-        new(WarshipId, "軍艦",     GoodTier.Producer,     0.0,  0.4, 1.2, [I(SailingShipId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005),
-        new(ElectricityId, "電力",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(MachineryId,0.149), I(CoalId,0.42)], NonTradeable: true, WearRatePerMonth: 1.0),   // (1789) c235el 石炭 0.9→0.42（火力 3 本を同じ比 0.467 で縮めた・習熟のある世界の平均＝台帳 A072）
-        new(LocomotiveId, "機関車",   GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(SteelId,0.5)], WearRatePerMonth: 0.005),
-        new(JewelryId, "宝飾",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.3), I(SilverId,0.3), I(GlassId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(WatchId, "時計",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.2), I(SilverId,0.2), I(MachineryId,0.290)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(InstrumentId, "楽器",     GoodTier.Luxury,       0.04, 1.0, 1.4, [I(LumberId,0.5), I(IvoryId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
+        new(ArtilleryId, "火砲",     GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteelId,1.0), I(MachineryId,0.363)], WearRatePerMonth: 0.005, BaseRecipeName: "鋼の砲"),
+        new(RifleId, "小銃",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(SteelId,0.6), I(LumberId,0.4)], WearRatePerMonth: 0.005, BaseRecipeName: "後装銃"),
+        new(AmmunitionId, "弾薬",     GoodTier.Producer,     0.0,  0.4, 1.5, [I(GunpowderId,0.6), I(LeadId,0.3), I(CopperId,0.2)], WearRatePerMonth: 0.005, BaseRecipeName: "薬莢詰め"),
+        new(SailingShipId, "帆船",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(LumberId,1.0), I(CanvasId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "木造船"),
+        new(SteamshipId, "汽船",     GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(LumberId,0.6)], WearRatePerMonth: 0.005, BaseRecipeName: "蒸気造船"),
+        new(WarshipId, "軍艦",     GoodTier.Producer,     0.0,  0.4, 1.2, [I(SailingShipId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "帆走軍艦"),
+        new(ElectricityId, "電力",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(MachineryId,0.149), I(CoalId,0.42)], NonTradeable: true, WearRatePerMonth: 1.0, BaseRecipeName: "石炭火力"),   // (1789) c235el 石炭 0.9→0.42（火力 3 本を同じ比 0.467 で縮めた・習熟のある世界の平均＝台帳 A072）
+        new(LocomotiveId, "機関車",   GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(SteelId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "蒸気機関車"),
+        new(JewelryId, "宝飾",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.3), I(SilverId,0.3), I(GlassId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "金銀細工"),
+        new(WatchId, "時計",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.2), I(SilverId,0.2), I(MachineryId,0.290)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "時計製造"),
+        new(InstrumentId, "楽器",     GoodTier.Luxury,       0.04, 1.0, 1.4, [I(LumberId,0.5), I(IvoryId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "楽器製作"),
         new(OpiumId, "アヘン",   GoodTier.Luxury,       0.02, 0.8, 2.0, [], true, WearRatePerMonth: 0.005),
 
-        new(LaborId, "労働力",   GoodTier.Service,      0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
+        new(LaborId, "労働力",   GoodTier.Service,      0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0, BaseRecipeName: "人力"),
         new(EducationId, "教育",     GoodTier.Service,      0.06, 0.8, 2.0, [I(PaperId,0.05)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(HealthcareId, "医療",     GoodTier.Service,      0.05, 0.8, 3.0, [I(MedicineId,0.10), I(SoapId,0.05)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(AdminId, "行政",     GoodTier.Service,      0.0,  0.5, 3.0, [I(PaperId,0.10)], NonTradeable: true, WearRatePerMonth: 1.0),
 
-        new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03),
+        new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03, BaseRecipeName: "草木灰"),
 
         new(AdvLaborId, "高度労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
         new(FarmLaborId, "農業労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
 
         new(RiceId, "米",      GoodTier.Staple,       0.20, 0.4, 2.6, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(SpiritsId, "蒸留酒",  GoodTier.Daily,        0.05, 0.6, 1.8, [I(WheatId,0.6)], WearRatePerMonth: 0.005),
+        new(SpiritsId, "蒸留酒",  GoodTier.Daily,        0.05, 0.6, 1.8, [I(WheatId,0.6)], WearRatePerMonth: 0.005, BaseRecipeName: "麦の蒸留"),
 
-        new(MachineGunId, "機関銃",  GoodTier.Producer,     0.0,  0.4, 1.2, [I(SteelId,0.5), I(MachineryId,0.645)], WearRatePerMonth: 0.005),
-        new(IroncladId, "装甲艦",  GoodTier.Producer,     0.0,  0.4, 1.1, [I(SteamshipId,1.0), I(SteelId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005),
-        new(CheeseId, "チーズ",   GoodTier.Daily,        0.06, 0.6, 1.8, [I(LivestockId,0.6)], WearRatePerMonth: 0.03),
+        new(MachineGunId, "機関銃",  GoodTier.Producer,     0.0,  0.4, 1.2, [I(SteelId,0.5), I(MachineryId,0.645)], WearRatePerMonth: 0.005, BaseRecipeName: "機関銃製造"),
+        new(IroncladId, "装甲艦",  GoodTier.Producer,     0.0,  0.4, 1.1, [I(SteamshipId,1.0), I(SteelId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "装甲艦建造"),
+        new(CheeseId, "チーズ",   GoodTier.Daily,        0.06, 0.6, 1.8, [I(LivestockId,0.6)], WearRatePerMonth: 0.03, BaseRecipeName: "チーズ作り"),
 
         new(VegetableId, "野菜",     GoodTier.Staple,       0.25, 0.4, 3.0, [], Nutrition: 1.0, WearRatePerMonth: 0.2),   // (1917) c269mt 雑穀・豆・根菜を含む安い主食（A095 ④・名は変えない）
 
         new(FertilizerId, "肥料",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(SulfuricAcidId,0.2336), I(LivestockId,0.45)], WearRatePerMonth: 0.005),
-        new(FodderId, "飼料",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(WheatId,0.6)], WearRatePerMonth: 0.06),
+        new(FodderId, "飼料",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(WheatId,0.6)], WearRatePerMonth: 0.06, BaseRecipeName: "麦の飼料"),
         new(InfrastructureId, "上下水道", GoodTier.Service,      0.0,  0.4, 2.5, [I(CementId,0.4), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
-        new(BookId, "書籍",     GoodTier.Daily,        0.02, 0.6, 2.6, [I(PaperId,0.5)], WearRatePerMonth: 0.005),
-        new(GasId, "ガス",     GoodTier.Daily,        0.03, 0.6, 2.2, [I(CoalId,0.6)], WearRatePerMonth: 0.005),
-        new(BuildingId, "建造物", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LumberId,1.0), I(LimestoneId,0.15)], NonTradeable: true, WearRatePerMonth: 0.00168),
+        new(BookId, "書籍",     GoodTier.Daily,        0.02, 0.6, 2.6, [I(PaperId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "活版印刷"),
+        new(GasId, "ガス",     GoodTier.Daily,        0.03, 0.6, 2.2, [I(CoalId,0.6)], WearRatePerMonth: 0.005, BaseRecipeName: "石炭ガス"),
+        new(BuildingId, "建造物", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LumberId,1.0), I(LimestoneId,0.15)], NonTradeable: true, WearRatePerMonth: 0.00168, BaseRecipeName: "木造"),
 
         new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
         new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
@@ -149,19 +150,19 @@ public static class Catalog
         new(FurId, "毛皮",     GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.02),
         new(SilverId, "銀",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(GuanoId, "グアノ",   GoodTier.Intermediate, 0.0, 0.6, 2.2, [], true, WearRatePerMonth: 0.03),
-        new(TankId, "戦車",     GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(CombustionEngineId,0.6), I(ArtilleryId,0.4)], WearRatePerMonth: 0.005),
-        new(DreadnoughtId, "弩級戦艦", GoodTier.Producer, 0.0, 0.4, 1.0, [I(IroncladId,1.0), I(SteelId,1.0), I(MachineryId,0.537)], WearRatePerMonth: 0.005),
+        new(TankId, "戦車",     GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(CombustionEngineId,0.6), I(ArtilleryId,0.4)], WearRatePerMonth: 0.005, BaseRecipeName: "戦車製造"),
+        new(DreadnoughtId, "弩級戦艦", GoodTier.Producer, 0.0, 0.4, 1.0, [I(IroncladId,1.0), I(SteelId,1.0), I(MachineryId,0.537)], WearRatePerMonth: 0.005, BaseRecipeName: "弩級艦建造"),
         new(DomesticServiceId, "家事奉仕", GoodTier.Service, 0.06, 0.7, 1.0, [], NonTradeable: true, WearRatePerMonth: 1.0),
-        new(CombustionEngineId, "内燃機関", GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(MachineryId,0.5616)], WearRatePerMonth: 0.005),
-        new(HousingId, "住居", GoodTier.Daily, 0.0, 0.4, 1.2, [I(LumberId,0.5), I(LimestoneId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
-        new(HorseId, "馬",       GoodTier.Intermediate, 0.0, 0.5, 1.6, [I(LivestockId,0.6), I(FodderId,0.4)], WearRatePerMonth: 0.04),
-        new(BicycleId, "自転車",   GoodTier.Daily, 0.04, 0.5, 1.2, [I(SteelId,0.5), I(RubberId,0.3), I(MachineryId,0.218)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(MilitaryAircraftId, "軍用機",   GoodTier.Producer, 0.0, 0.4, 1.16, [I(CombustionEngineId,0.567), I(LumberId,0.284), I(WaterproofClothId,0.189), I(MachineGunId,0.123)], WearRatePerMonth: 0.005),
-        new(AutomobileId, "自動車",   GoodTier.Luxury, 0.05, 0.9, 1.2, [I(CombustionEngineId,0.6), I(SteelId,0.4), I(RubberId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(ChemicalWeaponId, "化学兵器", GoodTier.Producer, 0.0, 0.4, 1.2, [I(SaltId,0.7), I(ElectricityId,0.2025), I(SaltpeterId,0.2)], WearRatePerMonth: 0.005),
-        new(NewspaperId, "新聞",     GoodTier.Daily, 0.06, 0.6, 1.8, [I(PaperId,0.6), I(MachineryId,0.036)], WearRatePerMonth: 0.005),
-        new(RadioId, "ラジオ",   GoodTier.Daily, 0.03, 0.6, 1.4, [I(ApplianceId,0.6), I(MachineryId,0.145)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(RefrigeratorId, "冷蔵庫",   GoodTier.Luxury, 0.06, 0.9, 1.3, [I(MachineryId,0.430), I(CoalId,0.6444)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
+        new(CombustionEngineId, "内燃機関", GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(MachineryId,0.5616)], WearRatePerMonth: 0.005, BaseRecipeName: "エンジン製造"),
+        new(HousingId, "住居", GoodTier.Daily, 0.0, 0.4, 1.2, [I(LumberId,0.5), I(LimestoneId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005, BaseRecipeName: "木造家屋"),
+        new(HorseId, "馬",       GoodTier.Intermediate, 0.0, 0.5, 1.6, [I(LivestockId,0.6), I(FodderId,0.4)], WearRatePerMonth: 0.04, BaseRecipeName: "繁殖"),
+        new(BicycleId, "自転車",   GoodTier.Daily, 0.04, 0.5, 1.2, [I(SteelId,0.5), I(RubberId,0.3), I(MachineryId,0.218)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "自転車製造"),
+        new(MilitaryAircraftId, "軍用機",   GoodTier.Producer, 0.0, 0.4, 1.16, [I(CombustionEngineId,0.567), I(LumberId,0.284), I(WaterproofClothId,0.189), I(MachineGunId,0.123)], WearRatePerMonth: 0.005, BaseRecipeName: "航空機製造"),
+        new(AutomobileId, "自動車",   GoodTier.Luxury, 0.05, 0.9, 1.2, [I(CombustionEngineId,0.6), I(SteelId,0.4), I(RubberId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "自動車組立"),
+        new(ChemicalWeaponId, "化学兵器", GoodTier.Producer, 0.0, 0.4, 1.2, [I(SaltId,0.7), I(ElectricityId,0.2025), I(SaltpeterId,0.2)], WearRatePerMonth: 0.005, BaseRecipeName: "塩の電解"),
+        new(NewspaperId, "新聞",     GoodTier.Daily, 0.06, 0.6, 1.8, [I(PaperId,0.6), I(MachineryId,0.036)], WearRatePerMonth: 0.005, BaseRecipeName: "新聞印刷"),
+        new(RadioId, "ラジオ",   GoodTier.Daily, 0.03, 0.6, 1.4, [I(ApplianceId,0.6), I(MachineryId,0.145)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "ラジオ組立"),
+        new(RefrigeratorId, "冷蔵庫",   GoodTier.Luxury, 0.06, 0.9, 1.3, [I(MachineryId,0.430), I(CoalId,0.6444)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "冷凍機"),
         new(CinchonaBarkId, "金鶏樹皮", GoodTier.Intermediate, 0.0,  0.6, 2.0, [], true, WearRatePerMonth: 0.03),
     ];
 
@@ -192,6 +193,15 @@ public static class Catalog
     public static bool IsScarceMineral(int id) => id == SulfurId;
 
     public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId;
+
+    /// <summary>作り方の表示の名の読み口（(1991)）。鍵が空でなければ鍵（代わりの作り方と原料の施設の名）。空なら、その財の基本の発見が製法の行（Recipe が空の Process 行）ならその行の名、でなければ <see cref="GoodDef.BaseRecipeName"/>。</summary>
+    public static string RecipeLabel(int good, string key)
+    {
+        if (key.Length > 0) return key;
+        foreach (var d in Discoveries)
+            if (d.Good == good && d.Field == DiscoveryField.Process && d.Recipe.Length == 0) return d.Name;
+        return Goods[good].BaseRecipeName;
+    }
 
     public static string RgoFacilityName(int id) => id switch
     {
