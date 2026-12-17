@@ -138,6 +138,9 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            // GPU の絵の作り置きの枠（2026-12-18）：Avalonia 12 の既定は約 28MB で、地図の絵（地形のタイル 7 枚・海の段・塗り）だけで超え、毎コマ絵を送り直していた。
+            //   窓での計測（D:/PoB_work/app_lag/perf_1218）で全景のパン 1 コマ 83→33ms・4 倍 83→49ms・10 倍 67→50ms。枠は上限で、先に取る量ではない。
+            .With(new SkiaOptions { MaxGpuResourceSizeBytes = 512L * 1024 * 1024 })
 #if DEBUG
             .WithDeveloperTools()
 #endif
