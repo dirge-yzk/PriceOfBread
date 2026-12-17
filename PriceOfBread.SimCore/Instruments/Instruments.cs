@@ -228,6 +228,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
         public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
+        public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -1287,6 +1288,7 @@ public static partial class Instruments
     static void ClearCons(World w)
     {
         FslotClear(w);   // (1586) c180fm
+        AbsRentClear(w);   // (2003) c288pi
         SlotcmpClear(w);   // (1607) c184fc
         ConsDeparted.Remove(w);   // Remove〔履歴 Instruments.cs#200〕
         foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var a)) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
@@ -1720,6 +1722,7 @@ public static partial class Instruments
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
+            AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1875,6 +1878,7 @@ public static partial class Instruments
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
         sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
         sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
+        sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
