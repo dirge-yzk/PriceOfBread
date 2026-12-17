@@ -29,3 +29,7 @@ dotnet run --project PriceOfBread.App -c Release
 
 - 開発の索引と決まりは [docs/README.md](docs/README.md)。台本や文書が〈README〉とだけ書いた所は、全てこちらを指す（このファイルではない）。
 - 第三者の素材の許諾は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 利用の許諾
+
+遊ぶこと・Mod を作って配ること・プレイ動画や配信は、断らずにしてよい。本作そのものの再配布、エンジンの改変、作者を名乗ることは禁止。詳しくは [LICENSE](LICENSE)。第三者の素材は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
