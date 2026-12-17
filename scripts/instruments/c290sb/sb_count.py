@@ -9,7 +9,7 @@ for s in range(s0, s0 + n):
     with open(p, encoding='utf-8') as f:
         r = csv.reader(f, delimiter='\t'); h = next(r)
         i0 = h.index('EducationLaw'); ipol = h.index('polityCode'); inat = h.index('nation'); iyr = h.index('year')
-        axes = [k for k in range(i0, len(h)) if not h[k].startswith('lawGateOpen')]
+        axes = [k for k in range(i0, len(h)) if not h[k].startswith('lawGateOpen') and not h[k].endswith('Target')]  # AI の目標の列を除く
         isb = h.index('SecretBallot')
         last = {}; c = dict.fromkeys(tot, 0); first = {}
         for row in r:
