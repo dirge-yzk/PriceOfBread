@@ -59,7 +59,7 @@ public static class Colonial
     internal static void RemitAbsenteeRent(World w, Region r, double[] net)
     {
         var owner = AbsenteeOwner(w, r);
-        if (Instruments.On) Instruments.AbsRentNet(w, r, net);   // (2003) c288pi absrent_s（計器だけ・世界は変えない）
+        if (Instruments.On && owner is not null) Instruments.AbsRentMonth(w, r);   // (2010) c289ar absrent_s：月数（持ち主が無い州は数えない・計器だけ・世界は変えない）
         for (int k = 0; k < r.Pops.Count && k < net.Length; k++)
         {
             double a = net[k]; net[k] = 0;
@@ -67,7 +67,7 @@ public static class Colonial
             var local = r.Pops[k];
             var (payer, payee) = a > 0 ? (local, owner) : (owner, local);
             double moved = World.Transfer((w, [payer]), (w, [payee], [1.0]), Math.Abs(a), income: true);
-            payer.EarnedPerMonth -= new MoneyPerMonth(moved);
+            payer.EarnedPerMonth -= new MoneyPerMonth(moved); if (Instruments.On) Instruments.AbsRentMoved(w, r, a > 0 ? moved : -moved);   // (2010) 実際に移った額
             if (a > 0)
             {
                 double land = Math.Min(moved, Math.Max(0, local.LandRentPerMonth.Value));

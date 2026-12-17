@@ -1,8 +1,8 @@
 namespace PriceOfBread.SimCore;
 
 // (2003) c288pi 計器 absrent_s：不在地主の産地（植民地格の州の輸出作物の産地・首都の投資家が居る）の再点火の請求と、首都へ送る地代の正味を州ごとに数える。
-// 世界は変えない（値を書かない・乱数を引かない）。請求は EconomyStep の再点火の請求の行から（1 回の呼びに作り手と額を受け取る）、正味は RemitAbsenteeRent の頭から
-// 配列を読むだけ。B′ の道かどうかは計器が自分で決める（植民地格・RGO・輸出作物・州の資源・首都の投資家が居る）＝エンジンの absBill の有無は読まない。
+// 世界は変えない（値を書かない・乱数を引かない）。請求は EconomyStep の再点火の請求の行から（1 回の呼びに作り手と額を受け取る）、(2010) c289ar から送った額と埋めた額は
+// RemitAbsenteeRent の World.Transfer が返した実際に移った額（月数は持ち主が居る州だけ）。B′ の道かどうかは計器が自分で決める（植民地格・RGO・輸出作物・州の資源・首都の投資家が居る）＝エンジンの absBill の有無は読まない。
 // 積算は Region を鍵にした ConditionalWeakTable（セーブに書かない）。
 public static partial class Instruments
 {
@@ -36,13 +36,19 @@ public static partial class Instruments
         if (AbsRentIsAbsentee(w, r, s)) a.BillAbs += bill; else a.BillLocal += bill;
     }
 
-    /// <summary>RemitAbsenteeRent の頭から：送る正味の配列（層ごと）。正は首都へ送る額・負は首都の投資家が埋める額。</summary>
-    internal static void AbsRentNet(World w, Region r, double[] net)
+    /// <summary>RemitAbsenteeRent の頭から（持ち主が居る州だけ）：月数を 1 つ数える。</summary>
+    internal static void AbsRentMonth(World w, Region r)
+    {
+        if (!Wants("absrent_s")) return;
+        AbsRentAccOf(w, r).Months++;
+    }
+
+    /// <summary>RemitAbsenteeRent の World.Transfer の後から：実際に移った額 <paramref name="moved"/>（正は首都へ送った額・負は首都の投資家が埋めた額）。</summary>
+    internal static void AbsRentMoved(World w, Region r, double moved)
     {
         if (!Wants("absrent_s")) return;
         var a = AbsRentAccOf(w, r);
-        a.Months++;
-        foreach (double v in net) { if (v > 0) a.Sent += v; else if (v < 0) a.Filled += -v; }
+        if (moved > 0) a.Sent += moved; else if (moved < 0) a.Filled += -moved;
     }
 
     static void AbsRentClear(World w)
