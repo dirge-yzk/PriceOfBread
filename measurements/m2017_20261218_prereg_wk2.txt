@@ -151,3 +151,9 @@
 - D5 が緑のまま D6 が赤＝D6 は D5 の拾えない道（採算 0 の月の後に起きる道）を見ている。15. の予言のとおり。
 - 予言の外れ 1 件：D4 が赤。Assert の本体でなく前提〈教育の在庫が正〉が崩れた。Model.cs:500 の DesiredOutput は初期値 0 なので、M3 は新しい盤面の 1 か月目に全ての作り手の産出を 0 にし、
   傷み 1 の教育の在庫が 0 になった（読み・推測を含む）。M3 の副作用で、D4 が新しい道を見ているという意味ではない。D4 の試験は変えない。
+
+17. 追記（フルスイート 1 回＝後半・SKIPINS=1・Tests.Ui 込み）
+- 木 59b7a6d3d（D6 を足した後・SimCore 0 行）。split_suite.sh・起動 06:34:59・終わり 06:59:59（約 25 分）。同時の重い仕事は最大 2 本（この線の読みの走り hf3 と突然変異 M3 が順に 1 本ずつ）。
+- 和：合計 4233・合格 4232・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun）。--list-tests 4233 と一致・欠け 0・重複 0。
+  FullLength 6 本 緑・savetest OK・leakhunt 保存則違反なし。結果 D:/PoB_work/c291wk2_work/suite/suite.txt と trx/。
+- その後の 9bedbde36 は measurements と scripts/instruments/c291wk2 だけ（SimCore・試験の差 0 行）＝回し直しなし。
