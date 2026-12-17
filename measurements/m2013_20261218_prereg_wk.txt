@@ -92,3 +92,10 @@
   | M1 :1463 の需要 0 の枝を 0 へ戻す | 赤 | 緑 | 緑 | 緑 | 赤（1 か月目の〈充足＞0〉で落ちる） | mut2_M1.txt |
   | M2 前の月の産出が 0 の作り手は産出 0 のまま（起きる道を塞ぐ） | 緑 | 緑 | 緑 | 緑 | 赤（2 か月目の産出で落ちる） | mut2_M2.txt |
   前半の表（mut_M1・mut_M2）と同じ赤と緑。
+
+11. 追記（後半・フルスイート＝最後の形で 1 回）
+- 木 D:/PoB_work/wt_c290wk・コミット 73afa1f90（D5 を緩めた後）・SKIPINS=1・split_suite.sh・作業フォルダ D:/PoB_work/c290wk_work/suite・結果の写し measurements/m2013_20261218/suite.txt。
+- 起動 04:39:34・終わり 05:02:21。同時に走った重い仕事は最大 1 本（使い捨ての計器の短い走り hc4・668 四半期の hcf4・突然変異の回し直し mut2 を順に）。
+- trx の和：合計 4232・合格 4231・失敗 0・スキップ 1（計器の束 InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS=1 で飛ばす物）。
+  --list-tests 4232（Tests 3870＋Tests.Ui 362）と一致。FullLength 6 本 緑。savetest OK・leakhunt 保存則違反なし。
+- その後のコミット d8b01e5f5 以降は measurements と scripts だけ＝SimCore・試験の差分 0 行＝回し直しは要らない（⑤′）。
