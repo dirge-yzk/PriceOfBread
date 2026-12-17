@@ -166,12 +166,18 @@ public class BuildFillOutsideTests
     {
         var built = new (int T, int U)[2];
         int boards = 0;
+        int tried = 0, skipped = 0;
         for (int k = 1; k < 2; k++)
         {
-            var w = Nation(k);
-            Region? rg = null; Producer? T = null, U = null;
-            foreach (var r in w.Regions)
+            // (2001) c288sk ㊴ 試験のバグ（盤面の前提）：ProfitAsPriceAll の連立（州の POP の器の外の個体を全て同時に置く）は、組の作り手の数によって特異に近くなり、
+            // 1 人あたりの付加価値が 1e15 の桁へ飛んで SteerNonSeat が U の率を 2h に置けない（ロンドンは家内工業の行が 1 本減った組でこの形＝基線の木でも同じ組で同じ値）。
+            // そこで州を種として前から順に試し、U の率が 2h に置けた最初の州を盤面にする（規則の検査〈T は 0・U に +1〉と閾値は変えない）。
+            for (int ri = 0; ; ri++)
             {
+                var w = Nation(k);
+                if (ri >= w.Regions.Count) break;
+                Region? rg = null; Producer? T = null, U = null;
+                var r = w.Regions[ri];
                 foreach (var t in r.Producers.Where(p => Inside(r, p) && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && ReferenceEquals(World.FindFactory(r, p.GoodId), p)))
                 {
                     var first = r.Producers.First(p => p.GoodId == t.GoodId);
@@ -185,30 +191,33 @@ public class BuildFillOutsideTests
                     }
                     if (rg is not null) break;
                 }
-                if (rg is not null) break;
+                if (rg is null) continue;
+                tried++;
+                Price(rg, T!.GoodId, 4.0);
+                rg.Markets[U!.GoodId].LastRation = new Share(0.0);
+                Price(rg, T.GoodId, 2.0);
+                foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+                foreach (var pop in rg.Pops) pop.UnemploymentRate = new Share(0.0);
+                T.Scale = 4.0; Use(T, 4.0, 4.0); Out(U, 10.0, 0.5);
+                T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
+                Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
+                StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（T は h×(2−1)＝h）
+                double hM = w.GovBondRatePerYear.Value / 12.0;
+                StateBuildSignalTests.SteerNonSeat(w, rg, U, 2.0 * hM);   // 上流 U の 1 棟の限界の率を 2h へ（値段は本線の門の下のまま）
+                if (Math.Round(UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9) != Math.Round(2.0 * hM, 9)) { skipped++; continue; }   // (2001) 盤面の前提が立たない州は飛ばす
+                Assert.True(Math.Abs(FactoryEquipment.FillOf(U) - 0.05) < 1e-9, "前提：U の能力の埋まり " + FactoryEquipment.FillOf(U));
+                Assert.Equal(2.0 * hM, UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9);
+                double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
+                Assert.True(double.IsFinite(sT) && sT > 0, "本線の点数が正でない " + sT);
+                Assert.True(sT < 2.0 * hM && sT > 2.0 * hM * 2.0 * 0.05, $"前提：本線 {sT} は上流の口の新の点数 2h 以上より小さく旧の規則の 0.2h 以下より大きい");
+                int t0 = T.StateTarget, u0 = U.StateTarget;
+                new UtilityAgent().DecideQuarter(w);
+                built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
+                break;
             }
-            Assert.True(rg is not null, "器の外の上流を持つ工場の州が無い");
-            Price(rg!, T!.GoodId, 4.0);
-            rg!.Markets[U!.GoodId].LastRation = new Share(0.0);
-            Price(rg, T.GoodId, 2.0);
-            foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
-            foreach (var pop in rg.Pops) pop.UnemploymentRate = new Share(0.0);
-            T.Scale = 4.0; Use(T, 4.0, 4.0); Out(U, 10.0, 0.5);
-            T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
-            Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
-            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（T は h×(2−1)＝h）
-            double hM = w.GovBondRatePerYear.Value / 12.0;
-            StateBuildSignalTests.SteerNonSeat(w, rg, U, 2.0 * hM);   // 上流 U の 1 棟の限界の率を 2h へ（値段は本線の門の下のまま）
-            Assert.True(Math.Abs(FactoryEquipment.FillOf(U) - 0.05) < 1e-9, "前提：U の能力の埋まり " + FactoryEquipment.FillOf(U));
-            Assert.Equal(2.0 * hM, UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9);
-            double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
-            Assert.True(double.IsFinite(sT) && sT > 0, "本線の点数が正でない " + sT);
-            Assert.True(sT < 2.0 * hM && sT > 2.0 * hM * 2.0 * 0.05, $"前提：本線 {sT} は上流の口の新の点数 2h 以上より小さく旧の規則の 0.2h 以下より大きい");
-            int t0 = T.StateTarget, u0 = U.StateTarget;
-            new UtilityAgent().DecideQuarter(w);
-            built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
         }
-        Assert.Equal(1, boards);
+        Assert.True(tried >= 1, "器の外の上流を持つ工場の州が無い");   // (2001) 対照の件数：試した州が 1 つ以上
+        Assert.True(boards == 1, $"盤面の前提（U の率を 2h に置ける）が立つ州が無い（試した {tried}・飛ばした {skipped}）");
         Assert.True(built[1].T == 0 && built[1].U >= 1, $"上流の口の U に棟・本線 T は 0（T {built[1].T}・U {built[1].U}）");   // 器の外の U は床の棟から +1（棟の数え＝切り捨ての棟＋1 は 1 より大きくなり得る）
     }
 }
