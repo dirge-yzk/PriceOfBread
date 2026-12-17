@@ -1004,12 +1004,12 @@ public partial class GameViewModel
         tip.Append(tip.Length > 0 ? "\n" : "").Append(lab.Length > 0 ? lab + "\n" : "")
            .Append($"人件費　{(c.HasProducer ? $"£{c.LaborCost:F2}" : "—")}\n管理費と資本費　{(c.HasProducer ? $"£{c.OwnCost:F2}" : "—")}");
         string title = RecipeTitle(c.Items);
-        if (title.Length == 0) title = c.Recipe;
+        if (title.Length == 0) title = Catalog.RecipeLabel(detail.GoodId, c.Recipe);
         detail.CostRows.Add(new ProdCostRow(recipeIndex + "|塊")
         {
             IsGroup = true,
             Label = title,
-            Fill = expr.Length > 0 ? expr.ToString() : c.Recipe,
+            Fill = expr.Length > 0 ? expr.ToString() : Catalog.RecipeLabel(detail.GoodId, c.Recipe),
             Amount = $"生産コスト £{c.Mc:F2}",
             Tip = tip.ToString(),
             FillBrush = c.Open ? PNameText : PDimText,
@@ -1064,9 +1064,9 @@ public partial class GameViewModel
         detail.CostRows.Add(new ProdCostRow(key + "合計")
         {
             IsTotal = true,
-            Label = expr.Length > 0 ? expr.ToString() : c.Recipe,
+            Label = expr.Length > 0 ? expr.ToString() : Catalog.RecipeLabel(detail.GoodId, c.Recipe),
             Amount = $"生産コスト £{c.Mc:F2}",
-            Tip = c.Recipe.Length > 0 ? c.Recipe : null,   // レシピ名（ハーバーボッシュ／グアノ肥料…）＝データのツールチップ
+            Tip = Catalog.RecipeLabel(detail.GoodId, c.Recipe) is { Length: > 0 } rl ? rl : null,   // レシピ名（ハーバーボッシュ／グアノ肥料…）＝データのツールチップ
             RatioBrush = PUtilText, FillBrush = PUtilText,
         });
     }
