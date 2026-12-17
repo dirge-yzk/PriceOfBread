@@ -301,7 +301,7 @@ public class DormantIdentityTests
         "OpiumAddictionLogistic",   // (1517) c168g6：op (820) の焼き込み＝依存の更新は常に形 H（HabitProfile.Logistic も消した・番人 HabitLogisticTests・HabitTests）
         "TakeFloorPositive",   // (1517) c168g6：dd (984) の焼き込み＝Pop.Take の額の床は〈正なら動かす〉（旧の床 1e-12 は消した・番人 TakeDustFloorTests・LandsaleInstrumentTests）
         "EmptyPopEstate",   // (1517) c168g6：eh (848) の焼き込み＝人の居ない POP の在庫は常に相続へ回す。入れ子の EmptyPopDebtFirst は休眠のまま（番人 EmptyPopEstateTests・EmptyPopDebtFirstTests）
-        "SerfMobilityGate",   // (1512) c167sm：農奴の門の混ぜの重み（2026-08-16 から 1.0）の焼き込み＝農村→都市の流れは常に農奴解放の梯子 serfFree を掛ける（PopDecision.Run・計器の写し InstrumentsUrx）。入れ子の SerfGateCoversPool は休眠のまま（番人 UrxInstrumentTests・UrbanFlowRealTests・SerfGatePoolTests）
+        "SerfMobilityGate",   // (1512) c167sm：農奴の門の混ぜの重み（2026-08-16 から 1.0）の焼き込み＝農村→都市の流れは常に農奴解放の梯子 serfFree を掛ける（PopDecision.Run・計器の写し InstrumentsUrx）。入れ子の旗は (2023) で消した（番人 UrxInstrumentTests・UrbanFlowRealTests・SerfGatePoolTests）
         "DomesticServiceMarketRation",   // (1507) c166fb：sb (433) の焼き込み＝家事奉仕は常に役務の優先配分の外（比例の配給）・満足度の重みは 0（EconomyStep.Run・番人 DomesticServiceRationTests）
         "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）
         "MoTrendInitNeedsGdp",   // (1507) c166fb：mt (972) の焼き込み＝World.UpdatePriceLevel は実質 GDP が正の四半期にだけ M/Y の趨勢の基準を置く（計器 pinit_s の旗の列も消した・番人 MoTrendInitTests）
