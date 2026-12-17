@@ -1,0 +1,46 @@
+mut	test	outcome
+M0	PriceOfBread.Tests.LiquorFoldTests.S2_物品税と家内工業の配列は酒を1度だけ数える	Passed
+M0	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.表の書き漏れが無い_損耗の率は有限で0から1の間	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.建設の資材の持ち越しは財ごとの耐久度で減る	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: Nation)	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.貯蔵できない財は耐久度が0_それ以外は0より大きい	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: FullChain)	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.耐久度は読み口だけで出す_旧の式の1から損耗の率を引いた値とビットまで同じ	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: France)	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.多国のシミュの財の写しも表の損耗の率と同じ	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.使われ方の欄_持って効く財は設計の表の10財だけ	Passed
+M0	PriceOfBread.Tests.LiquorFoldTests.S1_酒の作り手は醸造所と3つの蒸留の製法と家内工業を持ち名は読み口で引ける	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.全ての財で表の損耗の率は旧のswitchの値とビットまで同じ	Passed
+M0	PriceOfBread.Tests.LiquorFoldTests.S3_酒の傷みの率と必要と弾力は必要の重みの平均で月の経済の傷みの道で在庫が率どおり減る	Passed
+M0	PriceOfBread.Tests.GoodDurabilityTests.艦の在庫は毎月その艦の財の耐久度だけ残る	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.表の書き漏れが無い_損耗の率は有限で0から1の間	Passed
+M4	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.多国のシミュの財の写しも表の損耗の率と同じ	Failed
+M4	PriceOfBread.Tests.GoodDurabilityTests.貯蔵できない財は耐久度が0_それ以外は0より大きい	Passed
+M4	PriceOfBread.Tests.LiquorFoldTests.S1_酒の作り手は醸造所と3つの蒸留の製法と家内工業を持ち名は読み口で引ける	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: FullChain)	Failed
+M4	PriceOfBread.Tests.LiquorFoldTests.S2_物品税と家内工業の配列は酒を1度だけ数える	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.使われ方の欄_持って効く財は設計の表の10財だけ	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.耐久度は読み口だけで出す_旧の式の1から損耗の率を引いた値とビットまで同じ	Failed
+M4	PriceOfBread.Tests.GoodDurabilityTests.建設の資材の持ち越しは財ごとの耐久度で減る	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.艦の在庫は毎月その艦の財の耐久度だけ残る	Passed
+M4	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: Nation)	Failed
+M4	PriceOfBread.Tests.LiquorFoldTests.S3_酒の傷みの率と必要と弾力は必要の重みの平均で月の経済の傷みの道で在庫が率どおり減る	Failed
+M4	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: France)	Failed
+M4	PriceOfBread.Tests.GoodDurabilityTests.全ての財で表の損耗の率は旧のswitchの値とビットまで同じ	Failed
+M6	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: France)	Passed
+M6	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: FullChain)	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.全ての財で表の損耗の率は旧のswitchの値とビットまで同じ	Passed
+M6	PriceOfBread.Tests.LiquorFoldTests.S3_酒の傷みの率と必要と弾力は必要の重みの平均で月の経済の傷みの道で在庫が率どおり減る	Failed
+M6	PriceOfBread.Tests.GoodDurabilityTests.耐久度は読み口だけで出す_旧の式の1から損耗の率を引いた値とビットまで同じ	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.艦の在庫は毎月その艦の財の耐久度だけ残る	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.使われ方の欄_持って効く財は設計の表の10財だけ	Passed
+M6	PriceOfBread.Tests.LiquorFoldTests.S2_物品税と家内工業の配列は酒を1度だけ数える	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.多国のシミュの財の写しも表の損耗の率と同じ	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.表の書き漏れが無い_損耗の率は有限で0から1の間	Passed
+M6	PriceOfBread.Tests.LiquorFoldTests.S1_酒の作り手は醸造所と3つの蒸留の製法と家内工業を持ち名は読み口で引ける	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.建設の資材の持ち越しは財ごとの耐久度で減る	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.貯蔵できない財は耐久度が0_それ以外は0より大きい	Passed
+M6	PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: Nation)	Passed
