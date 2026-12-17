@@ -79,7 +79,7 @@ public sealed partial class Coefficients
     public double TensionDecay = 0.42;            // 平時の緊張の自然減（月）
     public double FriendlyTensionMax = 20;        // これ未満＝友好（同盟の条件）
     public double RivalTensionThreshold = 40;     // これ超＝ライバル（共通の敵）
-    public int WarTriggerMonths = 6;              // 緊張100以上がこれだけ続くと開戦（攻守区別なし）
+    public int WarTriggerMonths = 6;              // 開戦の門 WarGateOpen（緊張が WarDeclareTension 以上ほか）がこれだけ続くと開戦（攻守区別なし）
     public double AllyJoinTension = 40;           // 同盟国が参戦する敵への緊張（参加義務なし＝利害一致時のみ）
     public int MaxAlliances = 2;                  // 1国の同盟数の上限（全員同盟を防ぐ）
     public double HegemonThreatMin = 0.3;         // 覇権と見なす最低脅威超過（GDP×0.6＋植民地×0.4 の平均超過分）
