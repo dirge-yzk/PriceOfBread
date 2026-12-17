@@ -733,11 +733,13 @@ public sealed class UtilityAgent : INationAgent
     {
         System.Array.Clear(cells);
         System.Array.Clear(pools, 0, rg.Pops.Count);
+        long nAdd = 0;   // (1986) c285cl 計算量の台帳：器の外の作り手を組に足した回数（周の最後に 1 回だけ台帳へ・熱い周に書き込みを足さない）
         foreach (var q in rg.Producers)
         {
             if (q.GoodId >= 0 && q.GoodId < cells.Length && BuildSignalCounts(q) && FactoryEquipment.SeatUnits(q, w.Coef, rg.SlotsPlaced)) FactoryEquipment.SignalAdd(ref cells[q.GoodId], q, q.LastRevenue - q.LastCost);
-            if (NonSeatLaborWeighs(q, w.Coef, rg)) NonSeatPoolAdd(ref pools[q.LaborPopIndex], w, rg, q);
+            if (NonSeatLaborWeighs(q, w.Coef, rg)) { NonSeatPoolAdd(ref pools[q.LaborPopIndex], w, rg, q); nAdd++; }
         }
+        var cost = w.Cost; cost[CostLedger.NonSeatPoolAdds] += nAdd; cost[CostLedger.NonSeatPoolScans] += rg.Producers.Count;   // (1986) c285cl 計算量の台帳（診断）
     }
 
     /// <summary>(1980) c284nv POP ごとの器の外の組＝W（重み LaborWeight×Scale の和）・WV（重み×v の和）・V（起きている作り手の v の和）・N（起きている作り手の数＝エンジンの laborCount の写し）。
@@ -777,8 +779,10 @@ public sealed class UtilityAgent : INationAgent
     private static NonSeatPool NonSeatPoolOf(World w, Region rg, Producer pr)
     {
         var p = default(NonSeatPool);
+        long nAdd = 0;   // (1986) c285cl 計算量の台帳：公の口の周で組に足した回数
         foreach (var q in rg.Producers)
-            if (q.LaborPopIndex == pr.LaborPopIndex && NonSeatLaborWeighs(q, w.Coef, rg)) NonSeatPoolAdd(ref p, w, rg, q);
+            if (q.LaborPopIndex == pr.LaborPopIndex && NonSeatLaborWeighs(q, w.Coef, rg)) { NonSeatPoolAdd(ref p, w, rg, q); nAdd++; }
+        var cost = w.Cost; cost[CostLedger.NonSeatPoolAdds] += nAdd; cost[CostLedger.NonSeatPoolScans] += rg.Producers.Count;   // (1986) c285cl 計算量の台帳（診断）
         return p;
     }
 
