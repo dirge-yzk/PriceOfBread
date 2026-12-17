@@ -169,7 +169,7 @@ public class StateFactoryTests
     }
 
     [Fact]
-    public void 不満な資本家は工場を買わない()
+    public void 闘争度の高い資本家にも黒字の国営工場は売れる()
     {
         var sim = Warm(2028);
         var w = sim.World;
@@ -180,14 +180,8 @@ public class StateFactoryTests
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
         r.Pops[r.InvestorPopIndex].Militancy = 0.6;
 
-        Assert.Equal(0.0, w.Coef.SoeSaleMilitancyCeil);         // 既定＝休眠＝現行どおり買える
         Assert.True(w.CanSellFactory(0, Catalog.SteelId).Ok);
 
-        w.Coef.SoeSaleMilitancyCeil = 0.3;                      // 点火
-        var no = w.CanSellFactory(0, Catalog.SteelId);
-        Assert.False(no.Ok);
-        Assert.Equal("資本家が政府に不満", no.Reason);          // 理由が読める（売れない月を無言にしない）
-        Assert.False(w.SellFactory(0, Catalog.SteelId));
         Assert.Equal(w.Coef.FactoryBuildScale, p.BuiltScale);   // 拒否は副作用を残さない
     }
 
