@@ -468,11 +468,17 @@ public class FiscalTests
             World.Transfer((pw, payers), (pw, null, null), x, TreasuryCat.OtherIn);   // 貯蓄の比で国庫へ（移し方の1本・2026-09-30 段4g）
         }
         double pwDom0 = pw.GovDebt.Value - pw.ForeignDebt.Value;
+        // (2018) c291fa 線 A：反乱国の債権のうち親の外債に向く分 y（束の比・親の勝ち＝x2 なし）は親の国内の保有へ戻る＝y を式から作るため、四半期の他の流れを挟まず再併合の 1 段だけを踏む
+        double sumDGold = 0; foreach (var n in sim.Nations) sumDGold += n.World.ForeignDebt.Value * n.World.FxRate;
+        double ySelf = rw.ForeignBondClaims.Value * rw.FxRate * (pw.ForeignDebt.Value * pw.FxRate) / sumDGold / pw.FxRate;
+        double tolD = 1e-9 * Math.Max(1.0, pwDom0);
+        Assert.True(ySelf > 1e-3 * Math.Max(1.0, pwDom0), $"前提が崩れた：反乱国の債権のうち親の外債に向く分 {ySelf} が無い");
         sim.Diplomacy.PendingReintegrations.Add((pw.SelfPower!, rw.SelfPower!, false, pw.Polity));
-        sim.StepQuarter();
+        sim.ReabsorbNations();
         Assert.DoesNotContain(sim.Nations, n => ReferenceEquals(n.World, rw));
-        foreach (var r in returning) foreach (var p in r.Pops) Assert.Equal(0.0, p.BondHoldings.Value);   // 反乱国の国債は消えた＝持ち手の損
-        Assert.True(pw.GovDebt.Value - pw.ForeignDebt.Value <= pwDom0 + 1e-9 * Math.Max(1.0, pwDom0), "親が反乱国の国債を継承している");
+        double hRet = 0; foreach (var r in returning) foreach (var p in r.Pops) hRet += p.BondHoldings.Value;
+        Assert.True(hRet >= -tolD && hRet <= ySelf + tolD, $"返った州の保有 {hRet} が戻した分 {ySelf} の配りを超える（反乱国の国債は消えた＝持ち手の損）");
+        Assert.True(Math.Abs(pw.GovDebt.Value - pw.ForeignDebt.Value - (pwDom0 + ySelf)) <= tolD, $"親の国内債 {pw.GovDebt.Value - pw.ForeignDebt.Value} ≠ 前 {pwDom0}＋戻した分 {ySelf}（反乱国の国債を継承している・戻しが無い）");
         new BondLedger().Check(pw);
         sim.StepQuarter();   // 返った州を含めた1四半期（エンジンの月次検査）
         new BondLedger().Check(pw);
