@@ -1,0 +1,24 @@
+m1987 事前登録 道具の線 zm（c285zm・上書き 27 (b) ⑦・仮番号 1987）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+  measure.sh の :61 の for の候補から、個人の名の入った絶対の道（/c/Users/ で始まる 1 つ）だけを消す。
+  残る候補 "$HOME/.dotnet/dotnet.exe" と "$(command -v dotnet || true)"・順・DOTNET の明示指定・:65 のエラーは変えない。
+  結果を変えない。SimCore・Tests・App・Display・Runner は 0 行。注とコメントだけの線ではなく台本 1 行の線＝ビルドと走査の束（fixed28＋scan）だけを回す。ident・フルスイートは回さない（合流が zm を腕 Z の木に入れてよい）。
+
+[2] 消す物と残す物
+  消す：measure.sh:61 の先頭の候補 1 つ（個人の名の入った絶対の道）。
+  残す：measure.sh:61 の "$HOME/.dotnet/dotnet.exe" と "$(command -v dotnet || true)"（順そのまま）。
+  読み手の grep（fa8e989de・個人の名の字で git grep）：measure.sh の 1 件（:61）だけ。SimCore・Runner・App・Display・Tests・ほかの scripts・measurements の台本・POB_COEF の名前・SaveGame の名前は 0 件。
+  measure.sh を読む番人：DormantIdentityTests.cs と WriterRatchetTests.cs の measure.sh は注の語だけで、台本の中身を読む試験は無い（grep 済み）。
+  他の線との重なり：c285m2・c285fo・c285cl の持ち主のファイルに measure.sh は無い＝重ならない。
+  浮動小数の順序が変わる箇所：無い（台本の 1 行）。同じ盤面での旧と新の食い違いの数の予言：0。
+
+[3] 足す試験と突然変異
+  試験は足さない（台本の候補 1 つの削除で、機構ではない）。代わりに使い捨ての確かめ scripts/instruments/c285zm/resolve_cmp.sh（:58〜65 の解き方を取り出して解いた道を echo する写し）で旧と新を比べる。
+  突然変異：DOTNET を空にして候補を 2 つとも潰した写しで resolved が変わる（空になる）ことを見て、比べの台本が同じ道を見分けられると確かめる。
+  ソースを走査する番人の点検（㉘）：個人の名の字・route_anchors.tsv の鍵の行・new MoneyStock( の件数は measure.sh の変更で動かない＝書き換える件数の予言 0。
+
+[4] 合流の腕 Z への宣言：なし（素の 5 種・計器つき 10 種が m1983 と名乗り行を除いて全行一致の予言。計器の表・台帳に触れない）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。A102（新しい崖を足さない）：足さない。

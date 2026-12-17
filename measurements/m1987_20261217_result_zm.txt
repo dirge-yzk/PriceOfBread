@@ -1,0 +1,6 @@
+m1987 結果 zm（署名：Claude Sonnet 5.5）
+bash -n measure.sh：正常。
+解いた dotnet（旧 origin/main の写し・新・DOTNET=/x の無効指定の新）：3 つとも /c/Program Files/dotnet/dotnet で同じ。
+突然変異（候補を 2 つとも潰した写し）：resolved が空になり、比べの台本が違いを見分ける。
+走査の束：fixed28 166 本緑（6m27s）・scan 282 本緑（7m55s）。
+行の増減：measure.sh +1 −1。SimCore・Tests・App・Display・Runner 0 行。他の台本の同じ道：0 件。
