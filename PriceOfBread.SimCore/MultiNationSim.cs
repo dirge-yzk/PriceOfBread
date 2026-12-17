@@ -981,6 +981,8 @@ public sealed class MultiNationSim
     internal void DissolveNation(Power parentP, Power rebelP, int pi, int ri, bool rebelWon, Polity rebelPolity, System.Collections.Generic.HashSet<Power>? peaceful, bool annex = false)
     {
         var pw = Nations[pi].World; var rw = Nations[ri].World;
+        double sumD = 0; foreach (var nn in Nations) sumD += nn.World.ForeignDebt.Value * nn.World.FxRate;   // (2018) 線 A：吸う前の外債の束（金建て）と吸う国・吸われる国の債権と外債（金建て）＝下の SelfClaimsGold が読む
+        double cR = rw.ForeignBondClaims.Value * rw.FxRate, cP = pw.ForeignBondClaims.Value * pw.FxRate, dR = rw.ForeignDebt.Value * rw.FxRate;
         // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・恐怖政治・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
         double T = rw.Treasury.Value;
         var moving = new System.Collections.Generic.List<Region>(rw.Regions);
@@ -1025,6 +1027,7 @@ public sealed class MultiNationSim
         var polityBefore = pw.Polity;
         if (pw.PoliticsEnabled && !(peaceful?.Contains(rebelP) ?? false))
             Politics.SettleRevolt(pw, _coef, rebelWon, rebelPolity, movement, moving.SelectMany(r => r.Pops));
+        double selfGold = SelfClaimsGold(sumD, cR, cP, dR, pw.ForeignDebt.Value * pw.FxRate, inherit is not null);   // (2018) D_p は政体の決着（急進の否認）の後の親の外債
         // 国内元本＝Σ保有＝rw.GovDebt−rw.ForeignDebt＝親の不変条件も閉じる。〔履歴 MultiNationSim.cs#115〕
         if (inherit is not null)
         {
@@ -1034,6 +1037,7 @@ public sealed class MultiNationSim
             pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false);
             if (pw.GovDebt.Value > 1e-9) pw.GovAvgCouponPerYear = (debt0 * pw.GovAvgCouponPerYear + rwDebt.Value * rw.GovAvgCouponPerYear) / pw.GovDebt.Value;   // 既往債の利率は元本の加重（起債の R9 の混ぜ方と同じ）
         }
+        ReturnSelfClaims(pw, selfGold);   // (2018) 線 A：自分の外債に向いた債権を国内の保有へ（分離の振り替え :385 の逆の形）
         // IsPlayer〔履歴 MultiNationSim.cs#116〕
         if (rebelP.IsPlayer)
         {
@@ -1052,6 +1056,33 @@ public sealed class MultiNationSim
             : rebelPolity != polityBefore
             ? EventForm.ReunifiedUnderRegime
             : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
+    }
+
+    /// <summary>(2018) 線 A（名簿 340）：合併で吸う国の債権のうち自分の外債に向く分（金建て）を、吸う前の外債の束の比で数える。
+    /// 債権は束への持ち分（線 B の CapitalMarket.AlignClaims）＝吸われる国の債権 C_r のうち親の外債 D_p に向く分 x1＝C_r×D_p/ΣD、
+    /// 外債を引き継ぐ時（反乱の勝ち・統一の併合）は親の債権 C_p のうち吸われる国の外債 D_r に向く分 x2＝C_p×D_r/ΣD も。ΣD が 0 なら 0（分母の守り）。
+    /// 束の比で戻らない残り（吸われる国の債権がほぼ親の国債から来た時）は相手つきの帳簿（台帳 A063）の後。</summary>
+    internal static double SelfClaimsGold(double sumD, double cR, double cP, double dR, double dP, bool inherits)
+    {
+        if (!(sumD > 1e-9)) return 0;
+        double x1 = cR * dP / sumD, x2 = inherits ? cP * dR / sumD : 0;
+        return x1 + x2;
+    }
+
+    /// <summary>(2018) 線 A：自分の外債に向いた債権 selfGold（金建て）を、親の外債と債権から同じ額下げ、親の投資家の国債の保有へ貯蓄の比で戻す
+    /// （分離の振り替え Fiscal.BookForeignDebt の逆の形・お金は動かない・GovDebt は動かさない＝Σ保有＝GovDebt−ForeignDebt のまま）。
+    /// 投資家の貯蓄の和が 0 なら人数の比（Fiscal.SeedBondHoldings と同じ配り方）。配る先が無い時は戻さない（保存則を割らない）。</summary>
+    internal static void ReturnSelfClaims(World pw, double selfGold)
+    {
+        if (!(selfGold > 0)) return;
+        double invSav = 0, size = 0;
+        foreach (var (_, p) in pw.AllPopsWithRegion()) { size += p.Size; if (CapitalMarket.IsInvestor(p)) invSav += Math.Max(0, p.Savings.Value); }
+        if (!(invSav > 0) && !(size > 0)) return;
+        MoneyStock y = new MoneyStock(selfGold / pw.FxRate);
+        pw.ForeignDebt -= y; pw.ForeignBondClaims -= y;
+        foreach (var r in pw.Regions)
+            foreach (var p in r.Pops)
+                p.BondHoldings += y * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : p.Size / size);
     }
 
     // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。

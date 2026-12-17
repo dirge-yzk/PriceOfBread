@@ -1103,6 +1103,7 @@ public class FiscalTests
         double ca0 = Sum(all0, w => w.CapitalAbroad.Value), fci0 = Sum(all0, w => w.ForeignCapitalIn.Value);
         // ★段3-3（2026-09-30）：債権は持ち手の国の通貨。(1970) 線 B：否認はここでは債権を動かさず、次の合わせ（CapitalMarket.AlignClaims）が写す（下の T4）。反乱国自身の債権は名目のまま親へ（貯蓄と同じ）
         double fwClaims0 = fw.ForeignBondClaims.Value, pwClaims0 = pw.ForeignBondClaims.Value, rwClaims0 = rw.ForeignBondClaims.Value;
+        double ySelf = rw.ForeignBondClaims.Value * rw.FxRate * (pw.ForeignDebt.Value * pw.FxRate) / Sum(all0, w => w.ForeignDebt.Value * w.FxRate) / pw.FxRate;   // (2018) c291fa 線 A：反乱国の債権のうち親の外債に向く分（束の比）は国内の保有へ戻る（親の勝ち＝x2 なし）
         double loans0 = pb.Loans.Value, hh0 = pb.HouseholdLoans.Value, tr0 = pw.Treasury.Value, rT = rw.Treasury.Value, rL = rb.Loans.Value, rHH = rb.HouseholdLoans.Value;
         double fx0 = sim.Diplomacy.CumulativeFxResidual;
         double caGold0 = Sum(all0, w => w.CapitalAbroad.Value * w.FxRate), fciGold0 = Sum(all0, w => w.ForeignCapitalIn.Value * w.FxRate);
@@ -1130,7 +1131,7 @@ public class FiscalTests
         double tolC = 1e-9 * Math.Max(1.0, scale);
         Assert.True(Math.Abs(Sum(all1, w => w.CapitalAbroad.Value * w.FxRate) - caGold0) <= tolC, "再併合で世界の対外資産の金の値打ちの和が動いた");
         Assert.True(Math.Abs(Sum(all1, w => w.ForeignCapitalIn.Value * w.FxRate) - fciGold0) <= tolC, "再併合で世界の外資負債の金の値打ちの和が動いた");
-        Assert.True(Math.Abs(pw.ForeignBondClaims.Value - (pwClaims0 + rwClaims0 * rho)) <= tolC, $"親の債権 {pw.ForeignBondClaims.Value} ≠ 親の債権＋反乱国の債権×換算（再併合の直後は合わせない）");
+        Assert.True(Math.Abs(pw.ForeignBondClaims.Value - (pwClaims0 + rwClaims0 * rho - ySelf)) <= tolC, $"親の債権 {pw.ForeignBondClaims.Value} ≠ 親の債権＋反乱国の債権×換算−親の外債に向く分 {ySelf}（再併合の直後は合わせない）");
         Assert.True(Math.Abs(fw.ForeignBondClaims.Value - fwClaims0) <= tolC, "再併合の直後に仏の債権が動いた（否認は次の合わせが写す）");
         // (c) 反乱国の国債の保有は消える（持ち手の損・親は継承しない）
         foreach (var r in returning) foreach (var p in r.Pops) Assert.Equal(0.0, p.BondHoldings.Value);
@@ -1428,6 +1429,9 @@ public class FiscalTests
         var held = rw.AllPops().ToDictionary(p => p, p => p.BondHoldings);
         Assert.True(HeldOf(rw) > 0, "前提が崩れた：反乱国の国債の持ち手がいない");
         double pwGov = pw.GovDebt.Value, pwFd = pw.ForeignDebt.Value, rwGov = rw.GovDebt.Value, rwFd = rw.ForeignDebt.Value, cl = fw.ForeignBondClaims.Value;
+        bool parentRepudiated = target is Polity.ProletarianDictatorship or Polity.Anarchy;   // (2018) c291fa 線 A：急進の否認の後の親の外債に向く分は戻さない
+        double sumDGold = 0; foreach (var n in sim.Nations) sumDGold += n.World.ForeignDebt.Value * n.World.FxRate;
+        double ySelf = (rw.ForeignBondClaims.Value * rw.FxRate * (parentRepudiated ? 0 : pwFd * pw.FxRate) + pw.ForeignBondClaims.Value * pw.FxRate * rwFd * rw.FxRate) / sumDGold / pw.FxRate;   // 束の比の x1＋x2（親の通貨）
         Assert.True(pwGov - pwFd > 0, "前提が崩れた：旧政府の国内債が無い");
         sim.Diplomacy.PendingReintegrations.Add((pw.SelfPower!, rw.SelfPower!, true, target));
         sim.ReabsorbNations();
@@ -1435,13 +1439,13 @@ public class FiscalTests
         bool radical = target is Polity.ProletarianDictatorship or Polity.Anarchy;
         double tol = 1e-9 * Math.Max(1.0, pwGov + rwGov);
         // 反乱国の国債＝引き継ぐ（持ち手の保有は残る＝親の通貨へ換算・対外債の債権は動かない）
-        foreach (var (p, h) in held) Assert.True(Math.Abs((p.BondHoldings - h * rho).Value) <= tol, $"反乱国の国債の持ち手 {p.ClassName} の保有が {h}×換算 → {p.BondHoldings}");
+        foreach (var (p, h) in held) Assert.True((p.BondHoldings - h * rho).Value >= -tol && (p.BondHoldings - h * rho).Value <= ySelf + tol, $"反乱国の国債の持ち手 {p.ClassName} の保有が {h}×換算＋戻した分の配り（0〜{ySelf}）→ {p.BondHoldings}");
         Assert.Equal(cl, fw.ForeignBondClaims.Value);
         // 旧政府の国債＝急進革命なら否認（旧政府の州の持ち手の保有は0）・それ以外は継承
         double oldGov = radical ? 0 : pwGov, oldFd = radical ? 0 : pwFd;
         Assert.True(Math.Abs(pw.GovDebt.Value - (oldGov + rwGov * rho)) <= tol, $"統一後の国債 {pw.GovDebt} ≠ 旧政府 {oldGov}＋反乱国 {rwGov}×換算");
-        Assert.True(Math.Abs(pw.ForeignDebt.Value - (oldFd + rwFd * rho)) <= tol, $"統一後の対外債 {pw.ForeignDebt} ≠ 旧政府 {oldFd}＋反乱国 {rwFd}×換算");
-        if (radical) foreach (var p in pw.AllPops()) if (!moving.Contains(p)) Assert.Equal(0.0, p.BondHoldings.Value);
+        Assert.True(Math.Abs(pw.ForeignDebt.Value - (oldFd + rwFd * rho - ySelf)) <= tol, $"統一後の対外債 {pw.ForeignDebt} ≠ 旧政府 {oldFd}＋反乱国 {rwFd}×換算−自分の外債に向く分 {ySelf}");
+        if (radical) { double oldHeld = 0; foreach (var p in pw.AllPops()) if (!moving.Contains(p)) oldHeld += p.BondHoldings.Value; Assert.True(oldHeld >= -tol && oldHeld <= ySelf + tol, $"否認の後の旧政府の州の保有 {oldHeld} が戻した分 {ySelf} の配りを超える"); }
         new BondLedger().Check(pw);
         sim.StepQuarter();   // 返った州を含めて1四半期（エンジンの月次検査）
         new BondLedger().Check(pw);
