@@ -38,7 +38,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _prodSalePriceNow = "";
     [ObservableProperty] private string _prodFlowWorldPriceNow = "";
     /// <summary>価格のマス（財詳細の 2 段組の上・財を選んでいない時は null）。</summary>
-    [ObservableProperty] private ProdPriceChart? _prodPriceCell;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ProdChartsShown))] private ProdPriceChart? _prodPriceCell;
     /// <summary>出力先の表（作者 2026-12-17「出力側には出力先のリスト」・行は <see cref="ProductionFlow.Uses"/>）。</summary>
     [ObservableProperty] private TableSnapshot _prodUses = TableSnapshot.Empty;
     /// <summary>価格の線の目盛りの書式（単価 £0.00）。</summary>

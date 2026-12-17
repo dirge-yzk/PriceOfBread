@@ -142,6 +142,9 @@ public partial class ProductionPage : UserControl
         }
     }
 
+    // 札の矢印の場所の押下は札へ抜けさせない（押せない矢印＝無効のボタンは当たり判定から外れ、押下が札の OnProdNodePressed へ届いていた）
+    private void OnArrowZonePressed(object? sender, PointerPressedEventArgs e) => e.Handled = true;
+
     // 財詳細のレシピの欄を押す＝その財の配線をそのレシピに替える（作者 2026-12-16）
     private void OnProdRecipePressed(object? sender, PointerPressedEventArgs e)
     {

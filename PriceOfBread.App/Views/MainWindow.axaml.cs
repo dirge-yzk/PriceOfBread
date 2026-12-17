@@ -559,17 +559,38 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 選択財[{gname}] 推移の終わり12点 販売 [{Pts(gvm.ProdSalePrice)}] 世界 [{Pts(gvm.ProdFlowPriceWorld)}] レシピ1 [{(gvm.ProdRecipes.Count > 0 ? Pts(gvm.ProdRecipes[0].Cost) : "")}]");
                 Capture(dir, $"{k++:D2}_生産_選択財_{tag}.png");
             }
-            // 札の ▲ を押す＝その財の財詳細と州別の工場が開く（作者 2026-12-17）。未配置の棟数と、州の生産コスト（労働も入る）をログへ。撮ったら ▼ で戻して閉じる（後の段の状態を変えない）
+            // 札の ▲ を押す＝その財の財詳細と州別の工場が開く（作者 2026-12-17）。未配置の棟数・州の生産コスト（労働も入る）・欄を開いた時のグラフの高さをログへ。
+            //   撮ったら ▼ で戻して閉じる（後の段の状態を変えない）。レシピの多い財（衣料）で、州別を開いて財詳細が縮んだ時のグラフの高さも見る。
+            foreach (var (gname, tag) in new[] { ("石炭", "鉱山"), ("衣料", "レシピが5本"), ("鋼", "レシピが2本") })
             {
-                int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
-                gvm.StepFactoryTargetAll(coal, +1);
+                int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
+                if (gid < 0) continue;
+                gvm.StepFactoryTargetAll(gid, +1);
                 await Task.Delay(900);
                 var regShown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().Any(c => c.Key == "regions" && c.IsEffectivelyVisible);
-                BootLog.Write($"uishot: 札の▲ 石炭 選び={gvm.ProdSelectedGood} 州別の工場 {(regShown ? "見える" : "隠れた")} {gvm.ProdUnplaced} 生産コスト [{string.Join(" ", gvm.ProdDetail?.Regions.Take(6).Select(r => $"{r.Name}:{r.UnitCost}") ?? [])}]");
-                Capture(dir, $"{k++:D2}_生産_矢印で州別の工場.png");
-                gvm.StepFactoryTargetAll(coal, -1);
+                var charts = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.LineChart>().Where(c => c.IsEffectivelyVisible && c.FindAncestorOfType<PriceOfBread.App.Controls.Section>() is { Key: "detail" }).Select(c => $"{c.Bounds.Height:F0}");
+                BootLog.Write($"uishot: 札の▲ {gname} 選び={gvm.ProdSelectedGood} 州別の工場 {(regShown ? "見える" : "隠れた")} {gvm.ProdUnplaced} グラフの高さ [{string.Join(",", charts)}] 生産コスト [{string.Join(" ", gvm.ProdDetail?.Regions.Take(8).Select(r => $"{r.Name}:{r.UnitCost}") ?? [])}]");
+                Capture(dir, $"{k++:D2}_生産_矢印で州別の工場_{tag}.png");
+                gvm.StepFactoryTargetAll(gid, -1);
                 gvm.CloseProdRegionsCommand.Execute(null);
                 await Task.Delay(300);
+            }
+            // 押せない ▼ の上を押した時に当たる部品（無効のボタンは当たり判定から外れる＝札の押下〈財の選び直し〉へ抜けないよう透明な枠が受け止める）
+            {
+                Point? Seen(Button b)   // 盤の視野の中に見えている矢印の中心（窓の座標）
+                {
+                    var sv = b.FindAncestorOfType<ScrollViewer>();
+                    if (sv is null || b.TranslatePoint(new Point(b.Bounds.Width / 2, b.Bounds.Height / 2), this) is not { } c || sv.TranslatePoint(default, this) is not { } o) return null;
+                    return new Rect(o, sv.Bounds.Size).Contains(c) ? c : null;
+                }
+                var dis = this.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("updown") && !b.IsEnabled && b.IsEffectivelyVisible && Seen(b) is not null);
+                if (dis is not null && Seen(dis) is { } pt)
+                {
+                    var hit = Avalonia.Input.InputExtensions.InputHitTest(this, pt) as Visual;
+                    bool caught = hit is Border { Background: Avalonia.Media.ISolidColorBrush { Color.A: 0 }, Child: Button };
+                    BootLog.Write($"uishot: 押せない矢印の上の当たり {hit?.GetType().Name ?? "なし"} 札へ抜けない={caught}");
+                }
+                else BootLog.Write("uishot: 押せない矢印が見つからない");
             }
             // 問題の一覧から財の表へ飛ぶ＝その財が選ばれ、選択財の欄に着く（財を選んでいる間は財の表を出さない・作者 12-15＝表の目印は隠れているのが正しい）
             {

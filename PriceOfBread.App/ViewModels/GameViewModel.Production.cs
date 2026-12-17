@@ -182,7 +182,9 @@ public partial class GameViewModel
 
     /// <summary>州別の工場の欄を出しているか（作者 2026-12-17「州別の工場は選択財からは非表示にし、矢印ボタンを押した際に表示され」）。
     /// 札の ▲▼ を押すと、その財を選んで開く。札や財の表から財を選び直す・✕ で閉じる。</summary>
-    [ObservableProperty] private bool _prodRegionsOpen;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ProdChartsShown))] private bool _prodRegionsOpen;
+    /// <summary>財詳細のグラフ（価格とレシピの推移）を出すか＝財を選んでいて、州別の工場を開いていない時。州別を開くと財詳細の欄が縮む＝グラフを隠してレシピの名・費用・式と出力先を残す（欄の中で流さない・重ねない）。</summary>
+    public bool ProdChartsShown => ProdPriceCell is not null && !ProdRegionsOpen;
     /// <summary>全国の予定のうち、まだどの州にも置いていない棟数（「未配置 n棟」・無ければ空）。本体が月の決算で 1 棟ずつ一番よい州へ置く（World.StepFactoryTargets）。</summary>
     [ObservableProperty] private string _prodUnplaced = "";
     [RelayCommand] private void CloseProdRegions() => ProdRegionsOpen = false;

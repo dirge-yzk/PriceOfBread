@@ -134,19 +134,24 @@
                                     <DockPanel Margin="5,0">
                                         <Border DockPanel.Dock="Left" Width="66" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0">
                                             <StackPanel VerticalAlignment="Center" Spacing="0">
-                                                <!-- ▲＝1 棟・Shift を押しながらなら 10 棟（Tag の命令を ProductionPage が差し替える・作者指示 2026-12-05「矢印にする」） -->
-                                                <Button Classes="counter updown" ClickMode="Press" Height="18" MinHeight="0" MinWidth="0" Padding="0"
-                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                        Command="{Binding UpFactoryCommand}" Tag="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                    <TextBlock Text="▲" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                </Button>
+                                                <!-- ▲＝1 棟・Shift を押しながらなら 10 棟（Tag の命令を ProductionPage が差し替える・作者指示 2026-12-05「矢印にする」）。
+                                                     透明な枠＝押せない矢印は当たり判定から外れる＝その押下が札（財の選び直し＝財詳細と州別の工場が閉じる）へ抜けないように受け止める -->
+                                                <Border Background="Transparent" PointerPressed="OnArrowZonePressed">
+                                                    <Button Classes="counter updown" ClickMode="Press" Height="18" MinHeight="0" MinWidth="0" Padding="0"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding UpFactoryCommand}" Tag="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                        <TextBlock Text="▲" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                    </Button>
+                                                </Border>
                                                 <TextBlock Text="{Binding TotalCount}" FontSize="{StaticResource FontEmph}" FontWeight="Bold"
                                                            Foreground="{StaticResource OnFillBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                <Button Classes="counter updown" ClickMode="Press" Height="18" MinHeight="0" MinWidth="0" Padding="0"
-                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                        Command="{Binding DownFactoryCommand}" Tag="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                    <TextBlock Text="▼" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                </Button>
+                                                <Border Background="Transparent" PointerPressed="OnArrowZonePressed">
+                                                    <Button Classes="counter updown" ClickMode="Press" Height="18" MinHeight="0" MinWidth="0" Padding="0"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding DownFactoryCommand}" Tag="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                        <TextBlock Text="▼" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                    </Button>
+                                                </Border>
                                             </StackPanel>
                                         </Border>
                                         <Image DockPanel.Dock="Left" Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="42" Height="42" VerticalAlignment="Center" Margin="0,0,3,0"/>
@@ -222,7 +227,7 @@
                         <ctl:StatRow Grid.Row="3" Grid.Column="0" Label="廃棄率" Value="{Binding ProdDetail.SpoilText}"/>
                     </Grid>
                     <!-- 価格のマス（販売価格＝自国の青い太線・世界価格＝淡い灰）。グラフは上の帯の指標のグラフと同じ横縦比で上に寄せる（作者 2026-12-16）。 -->
-                    <Grid Grid.Row="3" RowDefinitions="Auto,Auto" ColumnDefinitions="2*,12,3*" DataContext="{Binding ProdPriceCell}" IsVisible="{Binding $parent[UserControl].DataContext.ProdPriceCell, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid Grid.Row="3" RowDefinitions="Auto,Auto" ColumnDefinitions="2*,12,3*" DataContext="{Binding ProdPriceCell}" IsVisible="{Binding $parent[UserControl].((vm:GameViewModel)DataContext).ProdChartsShown}">
                         <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="12" Margin="1,0,0,2">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
@@ -266,7 +271,8 @@
                                             <TextBlock Grid.Column="1" Text="{Binding CostNow}" FontSize="{StaticResource FontBody}" FontWeight="Bold" Foreground="{StaticResource RustBrush}" VerticalAlignment="Center"/>
                                         </Grid>
                                         <TextBlock Grid.Row="1" Text="{Binding Formula}" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap" Margin="1,0,0,2"/>
-                                        <Border Grid.Row="2" Classes="recipe" Classes.cheap="{Binding Cheapest}" BorderThickness="1" CornerRadius="3" Padding="3,2" VerticalAlignment="Top">
+                                        <Border Grid.Row="2" Classes="recipe" Classes.cheap="{Binding Cheapest}" BorderThickness="1" CornerRadius="3" Padding="3,2" VerticalAlignment="Top"
+                                                IsVisible="{Binding $parent[UserControl].((vm:GameViewModel)DataContext).ProdChartsShown}">
                                             <ctl:LineChart MinHeight="20" Aspect="{x:Static ctl:LineChart.HeaderAspect}" ShowLabels="False" IsVisible="{Binding HasLine}" Values="{Binding Cost}" Stroke="{StaticResource RustBrush}"
                                                            Values2="{Binding Price}" Stroke2="{StaticResource BlueBrush}"/>
                                         </Border>

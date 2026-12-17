@@ -18,6 +18,39 @@ public class ProductionFlowTests
 
     private static int Id(string name) => Array.FindIndex(Catalog.Goods, g => g.Name == name);
 
+    [Theory]
+    [InlineData("鉄")]
+    [InlineData("石炭")]
+    public void 全国の予定は州の手の置き直しで減り_外すと未配置へ戻り_月の決算で一番よい州へ置かれる(string good)
+    {
+        var (sim, w, _) = Board(4);
+        int g = Id(good);
+        int Unplaced() { var c = w.FactoryCounter(g); return c.Planned - c.State - c.Private - c.Pending; }
+        int Planned() => w.FactoryCounter(g).Planned;
+        var ok = Enumerable.Range(0, w.Regions.Count).Where(ri => World.FindFactory(w.Regions[ri], g) is { } p && !p.Bankrupt && p.ConstructionLeft <= 0
+            && Discovery.Gate(w.Regions[ri], p) > 0 && p.StateTarget <= w.StateUnitsOf(p)).ToList();
+        Assert.True(ok.Count >= 2, $"{good} の州が足りない");
+        int p0 = Planned();
+        Assert.Equal(0, Unplaced());
+        w.SetFactoryTarget(g, p0 + 1);                       // 札の ▲（GameViewModel.StepFactoryTargetAll と同じ）
+        Assert.Equal(1, Unplaced());
+        int b = ok[^1];
+        var pb = World.FindFactory(w.Regions[b], g)!;
+        int tb = pb.StateTarget;
+        w.SetStateTarget(b, g, tb + 1);                      // 州の ＋＝未配置の 1 棟をこの州へ（GameViewModel.StepStateTargetAt と同じ）
+        Assert.Equal(0, Unplaced());
+        Assert.Equal(p0 + 1, Planned());                     // 合計の予定は増えない（2 棟にならない）
+        if (pb.ConstructionLeft <= 0 && w.StateUnitsOf(pb) == tb)   // まだ着工していなければ、外すと未配置へ戻る
+        {
+            w.SetStateTarget(b, g, tb);
+            Assert.Equal(1, Unplaced());
+            Assert.Equal(p0 + 1, Planned());
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();   // 月の決算で本体が一番よい州へ置く
+            Assert.Equal(0, Unplaced());
+            Assert.Equal(p0 + 1, Planned());
+        }
+    }
+
     [Fact]
     public void 出力先の表は列の鍵と名前が規則に合い_数の列は単位を持ち_行の鍵は表の中で重ならない()
     {
@@ -66,6 +99,8 @@ public class ProductionFlowTests
         foreach (string g in RecipeNames.NamedGoods) Assert.True(Id(g) >= 0, $"名の表の財 {g} が目録に無い");
         var cfgs = WorldData.Nations();
         var sim = new MultiNationSim(cfgs, seed: 1789);
+        var named = RecipeNames.NamedGoods.ToHashSet();
+        var fallback = new SortedSet<string>();   // 本体の名が空で、名の表にも無い財（「財名＋工場」に落ちる）
         var byGood = new Dictionary<int, Dictionary<string, string>>();   // 財 → 画面の名 → 本体の鍵（名＋投入）
         foreach (var n in sim.Nations)
             foreach (var r in n.World.Regions)
@@ -73,12 +108,14 @@ public class ProductionFlowTests
                 {
                     if (Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
                     string name = RecipeNames.Of(p.GoodId, p.RecipeName);
+                    if (p.RecipeName.Length == 0 && !named.Contains(Catalog.Goods[p.GoodId].Name)) fallback.Add(Catalog.Goods[p.GoodId].Name);
                     Assert.True(DisplayNames.IsValid(name), $"{Catalog.Goods[p.GoodId].Name} のレシピの名 {name} が規則に合わない");
                     string key = p.RecipeName + "." + string.Join(".", p.Inputs.Select(i => i.GoodId));
                     var m = byGood.TryGetValue(p.GoodId, out var d) ? d : byGood[p.GoodId] = new();
                     if (m.TryGetValue(name, out var k0)) Assert.True(k0 == key, $"{Catalog.Goods[p.GoodId].Name} の別のレシピが同じ名 {name}（{k0} と {key}）");
                     else m[name] = key;
                 }
+        Assert.True(fallback.Count == 0, $"本体の名が空のレシピが名の表に無い（「財名＋工場」に落ちる）: {string.Join("・", fallback)}");
     }
 
     [Fact]
