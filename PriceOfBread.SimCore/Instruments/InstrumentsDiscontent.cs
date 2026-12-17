@@ -6,7 +6,7 @@ public static partial class Instruments
     internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilLossMeanShare\tmilFamineMeanShare\t"
         + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartNewK\tdGtMShare\tclusterCountNew\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic\tforeignRuleMassShare\tconscriptMassShare\tconscriptNewMassShare";   // (1984) 末尾 2 列＝計器が自分で数える喪失の材料（州の Rule[2] と戦時の州の兵÷(兵＋庶民) を大衆の人口で重み・エンジンの関数を呼ばない）
+        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic\tforeignRuleMassShare\tconscriptMassShare\tconscriptNewMassShare";   // (1984) 末尾 2 列＝計器が自分で数える喪失の材料（州の Rule[2] と戦時の州の兵÷(兵＋庶民) を大衆の人口で重み・エンジンの関数を呼ばない）・(2002) 末尾の 3 列目＝新の規則の州の兵の割合（法が選抜以上で内戦でない戦争の時だけ・計器が自分で読む）
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
@@ -87,6 +87,6 @@ public static partial class Instruments
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mLoss / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime), F(frM / m), F(csM / m), F(csNewM / m)));   // (1746) crimeVessel の 3 列のあとの 2 列＝議会制の系統の実績・協力度（状態を読むだけ）・(1984) 末尾 2 列＝外国の支配と戦時の兵の割合（計器が自分で数える）
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime), F(frM / m), F(csM / m), F(csNewM / m)));   // (1746) crimeVessel の 3 列のあとの 2 列＝議会制の系統の実績・協力度（状態を読むだけ）・(1984) 末尾 2 列＝外国の支配と戦時の兵の割合（計器が自分で数える）・(2002) 末尾の 3 列目＝新の規則の州の兵の割合
     }
 }
