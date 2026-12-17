@@ -629,7 +629,7 @@ public sealed class MultiNationSim
     /// <summary>
     /// 各国の日次（純粋日次相のみ）を並列に回すか。〔履歴 MultiNationSim.cs#69〕
     /// </summary>
-    internal static readonly bool ParallelDays = System.Environment.GetEnvironmentVariable("POB_PAR") != "0";
+    internal static bool ParallelDays = System.Environment.GetEnvironmentVariable("POB_PAR") != "0";   // (1997) 試験から書き換えられる欄（CloseMode と同じ形・DayParallelTests）
     public static long TicksNations, TicksMarket;   // POB_TIME=1 の計器。〔履歴 MultiNationSim.cs#70〕
 
     /// <summary>1日進める（UIの日次描画用）。各国を1日進め、四半期末に共有層をまとめて発火。四半期が締まった日に true を返す。</summary>
