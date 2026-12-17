@@ -765,7 +765,7 @@ public sealed class MultiNationSim
                 {
                     var wn = Nations[i].World;
                     double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpPerMonth).Value;
-                    double openness = annualGdp > 1e-9 ? natTrade[i] * Calendar.MonthsPerYear / annualGdp : 0;   // 清算 1 回（1か月）→年換算
+                    double openness = annualGdp > 1e-9 ? Calendar.PerMonthToPerYear(natTrade[i]) / annualGdp : 0;   // 清算 1 回（1か月）→年換算
                     if (!(openness >= 0)) openness = 0;   // 否定形（分母が痩せた比の暴走もここで抑える）
                     natOpen[i] = openness; openSum += openness; openN++;
                 }
