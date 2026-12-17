@@ -1,0 +1,2 @@
+A dis=0.00086802556 food=1 unemp=0.020213465 stay=0.69967665 laborDisSum=3.3275855 laborPop=8892.8984 otherDisSum=9.6771089 otherPop=6088.1423 laborNeedFill=0.31350568 otherNeedFill=0.3116722 laborUnemp=0.034499745
+B dis=0.19483155 food=1 unemp=0.030169983 stay=0.37915723 laborDisSum=1723.0137 laborPop=8879.7597 otherDisSum=1189.3465 otherPop=6068.2471 laborNeedFill=0.033434689 otherNeedFill=0.032693225 laborUnemp=0.051452809
