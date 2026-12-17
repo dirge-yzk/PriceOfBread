@@ -58,8 +58,12 @@ public partial class GameViewModel
     private double _worldImpTotal;        // 上の輸入額の総和（同・輸入側の母数）
 
     // ホバー詳細のキャッシュ：ズーム再構築では再計算しない（内容は四半期でしか変わらない）。
+    // ★2026-12-17（本線の依頼・窓での計測）：全州ぶんを地図の更新のたびに作るのをやめ、地図で当たった時にその州だけ作る（ProvinceHoverOf・ColonyHoverOf）。
+    //   止めている間に釦（国営の目標・選挙・外交など）が地図込みの更新を呼ぶたび、全州のホバーを作り直していた。中身は同じ式＝作る時刻だけが〈更新の時〉から〈当たった時〉へ。
+    //   世界の分母（BuildWorldTotals）も同じ時刻に作る＝1 つのホバーの中で分子と分母の時刻がずれない。
     private readonly Dictionary<Region, MapHoverInfo> _provHoverCache = new();
     private readonly Dictionary<Colony, MapHoverInfo> _colHoverCache = new();
+    private bool _hoverTotalsStale = true;   // 地図の更新で捨てた＝次に作るホバーの前に世界の分母を作り直す
     private readonly Dictionary<string, List<Chokepoint>> _cpByHost = new();
     private double _zd = 1.0;   // サイズ用ズーム係数（5.0でクランプ＝それ以上ズームしても文字/線が縮まない）
     // 02断線走査2026-07-28：講和の優先割譲（Colony.PlayerInterest）の唯一の書き手＝他国植民地のクリックで狙いを付ける（再クリックで解除・地名を金で表示）
@@ -84,7 +88,7 @@ public partial class GameViewModel
         _zd = System.Math.Min(_mapZoom, 5.0);   // ★2026-08-31：ズーム上限2倍（6→12）に合わせ縮小補正も2.5→5.0（それ以上は文字が縮まない）
         if (!zoomOnly)
         {
-            BuildWorldTotals();   // 州ホバーの世界シェアの分母（財別の世界計）＝ホバーを組む前に1回だけ
+            _hoverTotalsStale = true;   // 州ホバーの世界シェアの分母（財別の世界計）＝次に当たったホバーを組む前に1回だけ
             _provHoverCache.Clear(); _colHoverCache.Clear();
             _cpByHost.Clear();
             foreach (var cp in _sim.Diplomacy.Chokepoints)
@@ -97,9 +101,6 @@ public partial class GameViewModel
         for (int ni = 0; ni < _sim.Nations.Count; ni++)
         {
             var w = _sim.Nations[ni].World;
-            string nation = w.SelfPower is { } spL ? Lbl(spL) : w.Region.Name;   // 国の一覧と同じ国号つきの名（W10）
-            // 属国は「国名（○○の属国）」形式（作者指示2026-08-03）＝地図ホバーで主権の帰属が一目で読める
-            if (w.SelfPower is { } spN && _sim.Diplomacy.Suzerain(spN) is { } suzN) nation = $"{nation}・{Lbl(suzN)}の属国";   // 括弧を入れ子にしない（州の題は「州（国・○○の属国）」になる）
             var homeCoords = new List<(double Lat, double Lon)>();
             double cenX = 0, cenY = 0, cenW = 0;
             double extMinX = double.PositiveInfinity, extMaxX = double.NegativeInfinity;   // B3（2026-09-05）：国名を領土の広がりに沿わせる   // 国名ラベルの位置＝中核州の人口重み重心（植民地・植民地格の州は入れない＝ラベルが海へ流れない）
@@ -109,9 +110,8 @@ public partial class GameViewModel
                 homeCoords.Add(co);
                 var (cx, cy) = MapData.Project(co.Lat, co.Lon);
                 double pop = rg.SumPopulation();
-                // ホバー詳細（ズーム時はキャッシュ）。★F7：当たりは塗り分けのセル（MapHitAt）がこのキャッシュを州で引く
-                if (!_provHoverCache.ContainsKey(rg)) _provHoverCache[rg] = BuildProvinceHover(rg, w, nation, pop);
-                if (ShownHover is null && ReferenceEquals(w, _player) && ReferenceEquals(rg, w.Region)) ShownHover = _provHoverCache[rg];   // 開始の直後は窓「州」を空にせず自国の首都の州を出す（B12）
+                // ホバー詳細は当たった時に作る（ProvinceHoverOf・2026-12-17）。★F7：当たりは塗り分けのセル（MapHitAt）
+                if (ShownHover is null && ReferenceEquals(w, _player) && ReferenceEquals(rg, w.Region)) ShownHover = ProvinceHoverOf(rg);   // 開始の直後は窓「州」を空にせず自国の首都の州を出す（B12）
                 if (rg.Tier != RegionTier.Colonial) { cenX += cx * pop; cenY += cy * pop; cenW += pop; if (cx < extMinX) extMinX = cx; if (cx > extMaxX) extMaxX = cx; }   // 国名の位置は**中核の重心**＝植民地格の州（州へ昇格した植民地）は入れない（西・葡・蘭の名が大西洋やインド洋へ流れる）
                 // ズーム時＝州名を英語で**州の座標の位置**に（世界全景では出さない＝密集を避ける・軽量化）。ズームを引くと消える。
                 // 括弧の数値＝州の開発度（項3・2026-07-27）＝工業化度×70（初期の最先進＝ロンドン0.42→29・マンチェスター→26。終盤は100超も正常）。表示のみ。
@@ -134,7 +134,6 @@ public partial class GameViewModel
                 foreach (var col in sp.ColonyList)
                 {
                     if (System.Math.Abs(col.Latitude) < 1e-9 && System.Math.Abs(col.Longitude) < 1e-9) continue;   // 座標未登録(0,0)は出さない
-                    if (!_colHoverCache.ContainsKey(col)) _colHoverCache[col] = BuildColonyHover(col, $"{nation}の植民地");
                     bool overlapsHome = false;
                     foreach (var hc in homeCoords)
                         if (System.Math.Abs(hc.Lat - col.Latitude) < 0.6 && System.Math.Abs(hc.Lon - col.Longitude) < 0.6) { overlapsHome = true; break; }
@@ -155,7 +154,6 @@ public partial class GameViewModel
             foreach (var col in p.ColonyList)
             {
                 if (System.Math.Abs(col.Latitude) < 1e-9 && System.Math.Abs(col.Longitude) < 1e-9) continue;
-                if (!_colHoverCache.ContainsKey(col)) _colHoverCache[col] = BuildColonyHover(col, "未領有");
                 var (gx, gy) = MapData.Project(col.Latitude, col.Longitude);
                 if (_mapZoom >= LabelThreshold)   // 空白地にも地名を出す（作者要望2026-08-16）＝場所の取り合いでは本国州・植民地に譲る
                     labelCands.Add((gx, gy, MapData.En(col.Name), 2, col.Population, ProvinceNameBrush));
@@ -823,6 +821,45 @@ public partial class GameViewModel
     /// <summary>州ホバーの世界シェアの分母（財別の世界計）。エンジンの実式をそのまま合算する＝
     /// 生産は <c>Market.LastProduced</c>（全モデル国の active 州）、輸出は <c>World.ExportsByGood</c>（国別×財別の決済額）。
     /// 生産タブの <c>BuildTradeInfo</c>・貿易タブの <c>RefreshTrade</c> と同一の分母（UI側で別の式を作らない）。</summary>
+    /// <summary>国の一覧と同じ国号つきの名（W10）。属国は「国名・○○の属国」（作者指示2026-08-03＝地図ホバーで主権の帰属が一目で読める・括弧を入れ子にしない）。</summary>
+    private string NationLabelOf(World w)
+    {
+        string nation = w.SelfPower is { } spL ? Lbl(spL) : w.Region.Name;
+        if (w.SelfPower is { } spN && _sim.Diplomacy.Suzerain(spN) is { } suzN) nation = $"{nation}・{Lbl(suzN)}の属国";
+        return nation;
+    }
+
+    /// <summary>州のホバー（当たった時に作り、次の地図の更新まで持つ）。座標の無い州・どの国にも無い州は null（旧の全州の組み立てと同じ範囲）。</summary>
+    private MapHoverInfo? ProvinceHoverOf(Region rg)
+    {
+        if (_provHoverCache.TryGetValue(rg, out var h)) return h;
+        if (!MapData.CityCoords.ContainsKey(rg.Name)) return null;
+        foreach (var nat in _sim.Nations)
+        {
+            var w = nat.World;
+            if (!w.Regions.Contains(rg)) continue;
+            if (_hoverTotalsStale) { BuildWorldTotals(); _hoverTotalsStale = false; }
+            return _provHoverCache[rg] = BuildProvinceHover(rg, w, NationLabelOf(w), rg.SumPopulation());
+        }
+        return null;
+    }
+
+    /// <summary>植民地・未領有の標的のホバー（当たった時に作る）。帰属の名は旧の組み立てと同じ（国の植民地＝「国名の植民地」・抽象の勢力＝「未領有」）。座標の無い物は null。</summary>
+    private MapHoverInfo? ColonyHoverOf(Colony col)
+    {
+        if (_colHoverCache.TryGetValue(col, out var h)) return h;
+        if (System.Math.Abs(col.Latitude) < 1e-9 && System.Math.Abs(col.Longitude) < 1e-9) return null;
+        string? owner = null;
+        foreach (var nat in _sim.Nations)
+            if (nat.World.SelfPower is { } sp && sp.ColonyList.Contains(col)) { owner = $"{NationLabelOf(nat.World)}の植民地"; break; }
+        if (owner is null)
+            foreach (var p in _sim.Diplomacy.Powers)
+                if (p.Nation is null && p.ColonyList.Contains(col)) { owner = "未領有"; break; }
+        if (owner is null) return null;
+        if (_hoverTotalsStale) { BuildWorldTotals(); _hoverTotalsStale = false; }
+        return _colHoverCache[col] = BuildColonyHover(col, owner);
+    }
+
     private void BuildWorldTotals()
     {
         int gc = Catalog.Goods.Length;

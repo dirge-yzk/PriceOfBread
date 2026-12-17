@@ -206,8 +206,8 @@ public partial class GameViewModel
         int s = MapFill.HitAt(hit, x, y);
         if (s < 0 || s >= tg.Count) return default;
         var t = tg[s];
-        if (t.Rg is { } rg) return (_provHoverCache.GetValueOrDefault(rg), rg, null);
-        if (t.Col is { } col) return (_colHoverCache.GetValueOrDefault(col), null, t.Aim ? col : null);
+        if (t.Rg is { } rg) return (ProvinceHoverOf(rg), rg, null);
+        if (t.Col is { } col) return (ColonyHoverOf(col), null, t.Aim ? col : null);
         return default;
     }
 
