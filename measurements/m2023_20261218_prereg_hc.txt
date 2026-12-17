@@ -29,3 +29,5 @@
 
 [4] 合流の腕 Z 宣言（ident.sh の旗の字のまま）：素の 5 種・計器つき 10 種が m2021 と名乗り行を除いて全行一致。--tests-delta は全試験の結果で追記。--grown-ok・--added-tables・--cost-allow は無し（計器・表示の台帳に触れない）。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければその旗を外して報告に回す（RevoltVoiceFloor は上の条件で食い違うなら外す）。
+
+[追記・試験だけの直し（㊴・区分：表の番人の入力の表）] フルスイートで FlagLifeTableTests が赤（表 scripts/instruments/flags/flag_life.tsv が消した名 5 行を持つ＝名が Coefficients に無い）。旗ごと消す変更の当然の帰結で、旧の盤面に番人を固定する形ではない。5 行を表から消した（Assert・閾値は不変）。SimCore は触れない＝赤だったクラスだけ回し直す。
