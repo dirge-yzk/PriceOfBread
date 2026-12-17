@@ -17,7 +17,7 @@ run() {
 }
 run m0_元の形
 run m1_正味から引かない \
-  "absentee[s.OwnerPopIndex] += absBill is null ? rent : rent - absBill[pi];" "absentee[s.OwnerPopIndex] += rent;"
+  "double rentOwn = absBill is not null && Colonial.AbsenteeRgo(region, s) ? rent - absBill[pi] : rent;" "double rentOwn = rent;"
 run m2_充足を常に1 \
   "double absFill = absOrder > 0 ? Math.Min(1.0, absHeld / absOrder) : 0;" "double absFill = absOrder > 0 ? 1.0 : 0;"
 run m3_Bプライムを外す \
@@ -26,4 +26,7 @@ run m4_不在地主でない作り手も首都で払う \
   "Pop? absOwner = world is not null && region.Tier == RegionTier.Colonial ? Colonial.AbsenteeOwner(world, region) : null;" "Pop? absOwner = world is not null ? Colonial.AbsenteeOwner(world, region) : null;" \
   "if (absOwner is not null && Colonial.AbsenteeRgo(region, region.Producers[pi])) absOrder += trickleFill[pi];" "if (absOwner is not null) absOrder += trickleFill[pi];" \
   "(absBill is not null && Colonial.AbsenteeRgo(region, s) ? absFill : trickleOwner[oi])" "(absBill is not null ? absFill : trickleOwner[oi])"
+run m5_請求を在地の支払いに載せる前の形 \
+  "if (absBill is not null && Colonial.AbsenteeRgo(region, s)) absBill[pi] = trickleBill;" "if (absBill is not null && Colonial.AbsenteeRgo(region, s)) { absBill[pi] = trickleBill; region.Pops[s.OwnerPopIndex].PaidPerMonth += new MoneyPerMonth(trickleBill); }" \
+  "PayOwnerRent(world, region, s, rentOwn, coef);" "PayOwnerRent(world, region, s, rent, coef);"
 ( cd "$T" && git checkout -q -- "$F" )

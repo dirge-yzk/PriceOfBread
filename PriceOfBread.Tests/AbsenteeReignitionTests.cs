@@ -46,6 +46,9 @@ public class AbsenteeReignitionTests
         return new Board(w, col, local, inv, abs);
     }
 
+    /// <summary>売り手の受け取りの和の丸めの床（全ての層の貯蓄の和の差＝1e-13 の桁の雑音が出る・請求は 243 の桁）。</summary>
+    private const double Noise = 1e-6;
+
     private static double AbsRent(Board b) { double r = 0; foreach (var p in b.Abs) r += p.LastRevenue - p.LastCost; return r; }
 
     /// <summary>1 か月を回し、売り手の側の受け取り（首都の投資家と在地の持ち主の外の全ての層の貯蓄の増えの和）と、国のお金の和（全ての層の貯蓄＋国庫）の増減を返す。</summary>
@@ -70,9 +73,9 @@ public class AbsenteeReignitionTests
         var r0 = RunMonth(none);
         _out.WriteLine($"受け取り（持ち高 1e6）={r1.Receipt:G6}・受け取り（持ち高 0）={r0.Receipt:G6}・在地の払い {rich.Local.PaidPerMonth.Value:G6}・不在地主の産地 {rich.Abs.Count}・作りたい量 "
             + string.Join(",", rich.Abs.Select(p => $"{Catalog.Goods[p.GoodId].Name}:{p.DesiredOutput:G4}/{p.Output:G4}")));
-        Assert.True(r1.Receipt > 0, $"首都の投資家が払えるのに注文が払われない（売り手の受け取り {r1.Receipt:G6}）");
+        Assert.True(r1.Receipt > Noise, $"首都の投資家が払えるのに注文が払われない（売り手の受け取り {r1.Receipt:G6}）");
         Assert.Equal(0.0, rich.Local.PaidPerMonth.Value);
-        Assert.Equal(0.0, r0.Receipt, 9);
+        Assert.True(Math.Abs(r0.Receipt) < Noise, $"首都の投資家の持ち高 0 なのに売り手が受け取った（{r0.Receipt:G6}）");
     }
 
     /// <summary>P2＋P3：払った請求の額だけ首都の投資家へ着く正味が減り（首都の投資家の増減＝不在地主の地代−請求）、在地の口座は素通しで増減 0（負に残らない）。
@@ -86,7 +89,7 @@ public class AbsenteeReignitionTests
         var (bill, dm, di, dl) = RunMonth(b);
         double rent = AbsRent(b);
         _out.WriteLine($"請求（売り手の受け取り）={bill:G6}・地代={rent:G6}・首都の投資家の増減={di:G6}・在地の増減={dl:G6}・お金の和の増減={dm:G6}・在地の所得 {b.Local.EarnedPerMonth.Value:G6}・支払い {b.Local.PaidPerMonth.Value:G6}・地代 {b.Local.LandRentPerMonth.Value:G6}");
-        Assert.True(bill > 0, "前提が崩れた：請求が立たない");
+        Assert.True(bill > Noise, $"前提が崩れた：請求が立たない（{bill:G6}）");
         Assert.True(rent - bill < 0, $"前提が崩れた：正味が負でない（地代 {rent:G6}・請求 {bill:G6}）");
         Assert.Equal(0.0, dm, 6);
         Assert.Equal(rent - bill, di, 6);
@@ -138,12 +141,12 @@ public class AbsenteeReignitionTests
     {
         var full = Peru(1e6);
         double billFull = RunMonth(full).Receipt;
-        Assert.True(billFull > 0, "前提が崩れた：満額の請求が立たない");
+        Assert.True(billFull > Noise, "前提が崩れた：満額の請求が立たない");
         double held = billFull / 4;
         var part = Peru(held);
         double billPart = RunMonth(part).Receipt;
         _out.WriteLine($"満額の請求={billFull:G6}・持ち高 {held:G6} の請求={billPart:G6}・首都の投資家の残り={part.Inv.Savings.Value:G6}");
-        Assert.True(billPart > 0, $"持ち高が正なのに請求が 0（{billPart:G6}）＝連続でない");
+        Assert.True(billPart > Noise, $"持ち高が正なのに請求が 0（{billPart:G6}）＝連続でない");
         Assert.True(billPart <= held * (1 + 1e-9), $"請求 {billPart:G6} が首都の投資家の持ち高 {held:G6} を超えた＝払えない注文を作った");
         Assert.True(billPart < billFull, "持ち高が満額の 1/4 なのに請求が満額＝充足が持ち高に連続でない");
         Assert.True(part.Local.Savings.Value >= -1e-9, $"在地の口座が負に残った（{part.Local.Savings.Value:G6}）");
