@@ -1,0 +1,5 @@
+突然変異	結果（ZeroDemandRationTests）
+M1 需要 0 の枝を 0 に戻す（2 か所）	D1=赤 D2=緑 D3=緑 D4=赤
+M2 available を見ずに需要 0 で 1（2 か所）	D1=緑 D2=赤 D3=緑 D4=緑
+M3 需要 0 の月に coreSold を available に	D1=赤 D2=緑 D3=赤 D4=緑
+M4 教育の枝（:1564）だけ旧へ	D1=緑 D2=緑 D3=緑 D4=赤

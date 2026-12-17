@@ -1,0 +1,32 @@
+# (2007) c289dz フルスイート（SKIPINS=1・Tests.Ui 込み・split_suite.sh）木 7312e5a57（SimCore は 81e21e88a と同じ）・起動 2026-12-18 01:59:58・終わり 02:26:49・同時の重い仕事＝他の線 1（heavy_c289ar.run）
+# (1426) split suite 木=/d/PoB_work/wt_c289dz HEAD=7312e5a57 2026-12-18 01:59:58
+list-tests Tests(Category!=FullLength)=3863 分け: H1=36 H2=94 I1=345 I2=437 R=2951 分けの和=3863 Tests.Ui=362 和=4225 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 408 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 353 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 6 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 389 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 7 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 428 秒
+Tests R rc=1 失敗!   -失敗:     4、合格:  2947、スキップ:     0、合計:  2951、期間: 16 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 970 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 970 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 46 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 7 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全62カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2951・合格 2947・失敗 4・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4225・合格 4220・失敗 4・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ;PriceOfBread.Tests.ReignitionSeatZeroTests.G1c_ただ1つの需要者の投入の財は注文で需要が立ちLastInputFillが0から正になる;PriceOfBread.Tests.StateFactoryTests.係数0では接収が走らない
+--list-tests の数 4225・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-18 02:26:49
+# 赤 4 本（R の組）：
+  失敗 PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ [2 s]
+  失敗 PriceOfBread.Tests.StateFactoryTests.係数0では接収が走らない [269 ms]
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G1c_ただ1つの需要者の投入の財は注文で需要が立ちLastInputFillが0から正になる [594 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [431 ms]
+# 赤 4 本は試験だけの直し 8c13b76fe（SimCore 0 行）の後、赤だった 4 クラスだけを回し直して緑（red_rerun.txt）

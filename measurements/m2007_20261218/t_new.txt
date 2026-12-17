@@ -1,0 +1,4 @@
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D1_ZeroDemandPositiveSupply_RationOne [14 ms]
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D2_ZeroDemandZeroSupply_RationZero [18 ms]
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D3_ZeroDemandMonth_NothingSoldNothingPaid [1 s]
+  成功 PriceOfBread.Tests.ZeroDemandRationTests.D4_EducationBranch_ZeroDemandPositiveSupply_RationOne [23 ms]

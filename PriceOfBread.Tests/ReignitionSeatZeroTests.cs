@@ -205,7 +205,7 @@ public class ReignitionSeatZeroTests
             (double[][] dem, double fo, double fn, double bs, Producer p, int[] goods) r;
             try { r = Probe(n); } catch (Xunit.Sdk.XunitException) { break; }
             tried++;
-            if (!(r.fo == 0.0 && r.fn > 0.0)) continue;
+            if (!(r.fn > 0.0)) continue;   // (2007) c289dz ㉜：前の規則の LastInputFill が 0（需要 0 の月の配り率 0＝旧の錠）を盤面の条件から外した。案 B では需要 0 でも在庫が正なら充足 1＝前 0 の盤面は無い。守る性質（ただ 1 つの需要者の需要が注文の式どおり立つ）は下の Assert のまま
             var sole = r.dem.Where(d => d[1] == 0.0).ToArray();   // 前の規則で需要が 0＝他に需要者がいない財
             if (sole.Length == 0) continue;
             var coef = new Coefficients();
