@@ -40,7 +40,7 @@ public class SteelMarketAiTests
     /// 代替レシピで同じ財の個体が複数ある州でカウンターが噛み合わない事故を避ける。</summary>
     private static Producer PickBuildable(Region rg)
         => rg.Producers.First(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service
-                                   && !p.Bankrupt && p.ConstructionLeft <= 0
+                                   && !p.Bankrupt && p.ConstructionLeft <= 0 && FactoryEquipment.Eligible(p)   // (1975) c283ns 席になる工場を選ぶ（RGO は民間の目標が床の後より上＝1 棟が Scale を動かさず建たない＝財政と門の番人の盤面の前提が成り立たない）
                                    && ReferenceEquals(World.FindFactory(rg, p.GoodId), p));
 
     /// <summary>その州の参照価格建ての費用錨（TryBuildFacility の分母 rp と同一式）。</summary>
@@ -58,31 +58,48 @@ public class SteelMarketAiTests
 
     // ============ (c) #2 AiWorldPriceEntry＝逆インセンティブの反転 ============
 
-    /// <summary>「安い輸入で国内価格が潰れ、採算も赤字」＝旧AIが**絶対に建てない**状態を作り、世界価格だけを高く置く。
-    /// 史実の型＝安い英国鋼が入ってくるからこそ独米は製鉄所を建てた（旧実装はその真逆＝診断B-3）。</summary>
+    /// <summary>(1971) c282ns 0 の 131：世界の値段が 0.05 の門を開け、儲けの率が正なら建つ（儲けの率が負なら、同じ盤面で世界の値段が門を開けても建たない）。
+    /// 盤面：自国の値段は参照の 0.5 倍（自国の値段の比は −0.5＝0.05 の門の下）・SmoothedMargin −0.5（国内の門も閉じる）・世界の着値だけが参照の 100 倍。
+    /// 儲けの率は州×財の信号（席の道は儲けの帳・器の外の個体は 1 棟の限界の率）で置く＝h（正）と −0.5h（負）。自国の値段が自分の費用を上回る（器の外の個体の mc を値段の 1/4 に置く）。
+    /// 史実の型＝安い英国鋼が入ってくるからこそ独米は製鉄所を建てた（世界の値段が門を開ける）。建つかは儲けの率で決まる。突然変異〈儲けの率を読まない〉で負の盤面が赤（measurements/m1971_20261217/mutation.txt）。</summary>
     [Fact]
-    public void 世界価格が高ければ自国価格が潰れていても参入する()
+    public void 世界の値段が門を開け儲けの率が正なら建つ()
     {
+        Assert.Equal(1, WorldOpenedBuild(+1.0));    // 儲けの率 h（ハードルの上）＝世界へ売れる門と儲けで参入
+        Assert.Equal(0, WorldOpenedBuild(-0.5));    // 儲けの率 −0.5h（ハードルの下）＝世界の値段が門を開けても建たない
+    }
+
+    /// <summary>0 の 131 の盤面（フランス・州 0 の着工できる個体 1 つ）で、儲けの率を <paramref name="rateOverH"/>×h に置いて四半期の選びを回し、個体の目標の増えを返す。</summary>
+    private static int WorldOpenedBuild(double rateOverH)
+    {
+        var w = FourNations().Nations[0].World;   // フランス
+        GiveBuildRoom(w, 1.5);
+        Assert.Equal(0.0, UtilityAgent.FiscalStressOf(w));   // 前提：既定の財政ガード（逼迫0必須）は通る
+        Assert.Equal(0, WilledCount(w));                     // 前提：未達の意志ゼロ
+        var rg = w.Regions[0];
+        var pr = PickBuildable(rg);
+        double rp = RefAnchor(rg, pr.GoodId);
+        rg.Markets[pr.GoodId].Price = 0.5 * rp;   // 自国 relExcess = −0.5 ＜ 参入閾値 0.05
+        pr.SmoothedMargin = -0.5;                 // 国内の門も閉じる
+        var wgp = new double[Catalog.Goods.Length];
+        wgp[pr.GoodId] = 100.0 * rp;              // 世界の着値だけが高い（他財は0＝世界チャネルは開かない）
+        w.WorldGoodsPrices = wgp;
+        Assert.True(pr.Scale > 0, "前提：Scale のある個体");
+        if (!FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced))
         {
-            var w = FourNations().Nations[0].World;   // フランス
-            GiveBuildRoom(w, 1.5);
-            Assert.Equal(0.0, UtilityAgent.FiscalStressOf(w));   // 前提：既定の財政ガード（逼迫0必須）は通る
-            Assert.Equal(0, WilledCount(w));                     // 前提：未達の意志ゼロ（旧ガードの全国 return を踏まない）
-            var rg = w.Regions[0];
-            var pr = PickBuildable(rg);
-            double rp = RefAnchor(rg, pr.GoodId);
-            rg.Markets[pr.GoodId].Price = 0.5 * rp;   // 自国 relExcess = −0.5 ＜ 参入閾値 0.05
-            pr.SmoothedMargin = -0.5;                 // 採算も赤字＝国内チャネルは二重に閉じている
-            var wgp = new double[Catalog.Goods.Length];
-            wgp[pr.GoodId] = 100.0 * rp;              // 世界の着値だけが高い（他財は0＝世界チャネルは開かない）
-            w.WorldGoodsPrices = wgp;
-            Assert.True(pr.Scale > 0, "前提：席のある個体");
-            StateBuildSignalTests.ProfitRateGood(w, rg, pr.GoodId, w.GovBondRatePerYear.Value / 12.0);   // (1966) 点数は州×財の儲けの信号＝世界の値段は 0.05 の門を開くだけ・儲けの率 h（ハードルの上）を置く
-
-            new UtilityAgent().DecideQuarter(w);
-
-            Assert.Equal(1, pr.StateTarget);   // 世界へ売れるレントを読んで参入＝反転（旧＝局所価格しか読まない＝安い輸入ほど建てない）
+            pr.MarginalCost = 0.25 * 0.5 * rp / w.CostPriceLevel;   // 器の外の個体：自分の費用を自国の値段の 1/4 に置く
+            foreach (var inp in pr.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rg.Markets.Length && inp.GoodId != pr.GoodId) rg.Markets[inp.GoodId].Price = 0.0;   // (1975) c283ns 投入の値段 0（席になる工場を選んだ＝投入の費用が自国の値段を超えない盤面へ）
         }
+        double mc = EconomyStep.MineralSelfCost(pr, rg, w.Coef, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, w.Coef);
+        Assert.True(FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced) || 0.5 * rp > mc, "前提：器の外の個体の自国の値段が費用を上回る " + mc);
+        double h = w.GovBondRatePerYear.Value / 12.0;
+        StateBuildSignalTests.ProfitRateGood(w, rg, pr.GoodId, rateOverH * h);
+        var v = UtilityAgent.FacilityBuildScore(w, rg, pr);
+        Assert.True(v.WorldOpened && v.Excess > 0.05, "前提：世界の値段が門を開ける " + v.Excess);
+        Assert.Equal(rateOverH * h, v.Signal, 9);   // 前提：儲けの率は置いたとおり
+        int t0 = pr.StateTarget;
+        new UtilityAgent().DecideQuarter(w);
+        return pr.StateTarget - t0;
     }
 
     // ============ (d) #3 AiBuildGuardRelax＝三重ガードの緩和 ============

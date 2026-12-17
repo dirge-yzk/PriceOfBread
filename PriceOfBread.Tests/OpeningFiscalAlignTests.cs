@@ -143,7 +143,7 @@ public class OpeningFiscalAlignTests
     }
 
     private static Producer Pick(Region rg, int skip = 0)
-        => rg.Producers.Where(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service && !p.Bankrupt && p.ConstructionLeft <= 0
+        => rg.Producers.Where(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service && !p.Bankrupt && p.ConstructionLeft <= 0 && FactoryEquipment.Eligible(p)   // (1975) c283ns 席になる工場を選ぶ（器の外の RGO は 1 棟が Scale を動かさず建たない）
                                    && ReferenceEquals(World.FindFactory(rg, p.GoodId), p)
                                    && Catalog.FactorySpec(p.GoodId).Category == "軽工業").Skip(skip).First();
 
@@ -292,7 +292,7 @@ public class OpeningFiscalAlignTests
         var planted = new List<(Region Rg, Producer Pr)>();
         foreach (var rg in w.Regions)
         {
-            var pr = rg.Producers.FirstOrDefault(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service && !p.Bankrupt && p.ConstructionLeft <= 0
+            var pr = rg.Producers.FirstOrDefault(p => Catalog.Goods[p.GoodId].Tier != GoodTier.Service && !p.Bankrupt && p.ConstructionLeft <= 0 && FactoryEquipment.Eligible(p)   // (1975) c283ns 席になる工場
                                                       && ReferenceEquals(World.FindFactory(rg, p.GoodId), p) && Catalog.FactorySpec(p.GoodId).Category == "軽工業");
             if (pr is null) continue;
             Plant(w, rg, pr); planted.Add((rg, pr));
