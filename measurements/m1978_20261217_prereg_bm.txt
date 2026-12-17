@@ -1,0 +1,23 @@
+(1978) 線 c283bm 事前登録（実装の前に単独でコミット）。署名: Claude Sonnet 5.5
+基底: origin/main 5224dbb0c（基線 m1974）
+
+[1] 恒等の線・予言 0
+- 種類: 恒等（署名と計器・段 2）。EconomyStep.SupplyTargetAt の 2 つの多重定義と計器 Instruments.BsPHat の bool baumol 引数を消す。本体（EconomyStep.cs:2324〜2353）は baumol を読まない（awk で確認済み・(1972) で門が !(gate>0) にそろった後は署名にだけ残っている）。
+- 腕 Z の予言: 素 5 種・計器つき 10 種が m1974 と名乗り行を除いて全行一致。
+
+[2] 消す物と残す物
+- 消す: EconomyStep.cs:2320・:2321・:2324 の `bool baumol, `／:926 の呼びの引数 `baumol, `（行数は保つ）。InstrumentsBuyShadow.cs:58 の `bool baumol, `・:81 の注の〈baumol は鏡の引数の形のために残す〉・:185〜186 の局所 isLabor と baumol（:187 の呼びのためだけにある・2 行減る＝同ファイルは [CallerLineNumber] を使わない＝呼んだ行の鍵への影響なし・申告）・:187 の呼びの引数。
+- 残す: EconomyStep.cs:860 の局所 baumol（:863・:905・:913 が読む）。
+- 呼び手の直し（署名が変わるため必須）: BuyShadowInstrumentTests.cs:85（局所を消す）・:90〜98。owns の外だが同じ署名の呼びだけを直す: InstrumentsBuyShadowGateTests.cs:53〜57（wantBaumol の渡しを消す・局所は他で読めば残す）・InstrumentsPricecostTests.cs:107・ServiceDiscoveryGateTests.cs:77・:80・TradeBilateralInstrumentTests.cs:62〜63・:219〜220。他の線の owns（ns・mg・tn）とは重ならない（ns の SteelMarketAiTests・tn の MilitaryTests・RailByRegionTests と別）。
+- scripts/instruments/c110tb/mutate.sh:18 M12 の置き換えの字を新しい行に合わせる。c112tt/mutate.sh の M1 は `if (!(gate > 0)) o = 0;` の字で baumol を含まない＝触れない。
+- 読み手の grep（SupplyTargetAt・BsPHat）: SimCore は EconomyStep.cs・InstrumentsBuyShadow.cs のみ（InstrumentsSlotcmp.cs は注の語だけ）。App・Display・Runner は 0 件。POB_COEF・SaveGame に名は無い。scripts は c110tb/mutate.sh（M12）・c109t0/BitIdentTmp.cs.txt（旧の写し・触れない）。measurements の過去の台本は記録（触れない）。名簿に baumol・BsPHat の値は 0 件（署名の外）。
+- 走査の番人の点検（㉘）: 工業化度の読み手の許可表＝触れない・new MoneyStock( の件数＝触れない・route_anchors.tsv＝触れない・WriterRatchetTests の宣言の表＝触れない（書き換える件数の予言 0）。
+- 浮動小数の順序が変わる箇所: なし（引数を消すだけ・式は触れない）。旧と新の食い違いの数: 0。
+- 新しい状態・旗・係数・計器の列は足さない。新しい崖は足さない（A102）。
+
+[3] 足す試験: 0 本（推奨どおり）。既存の BuyShadowInstrumentTests（門の A 行・P̂＝供給の一致）が働きを守る。
+- 突然変異 M12（c110tb/mutate.sh・新しい字）を 1 回回し、赤になることを measurements/m1978_20261217_mut_bm.txt に記録（使い捨ての木・D:/PoB_work/c283bm_work）。
+- 書き換える既存の試験: 署名の呼びだけ（Assert は不変）。件数の予言: 試験 4147 のまま（delta 0）。
+
+[4] 腕 Z の宣言: 宣言なし（--grown-ok・--added-tables・--cost-allow なし）・--tests-delta 0。計器の鏡に触れるので全部の表で回す（段 2）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告へ。

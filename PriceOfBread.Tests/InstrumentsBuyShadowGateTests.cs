@@ -50,11 +50,11 @@ public class InstrumentsBuyShadowGateTests
             double floor = w.Coef.TargetStockFloor;
             p.LastInputFill = 1.0; r.Markets[p.GoodId].Price = 1e6; p.Output = System.Math.Max(p.Output, 10 * floor);
             var c = w.Coef;
-            double open = EconomyStep.SupplyTargetAt(p, r, c, w, wantBaumol, 1.0, out _);
+            double open = EconomyStep.SupplyTargetAt(p, r, c, w, 1.0, out _);
             if (!(open > 0)) continue;
-            double engShut = EconomyStep.SupplyTargetAt(p, r, c, w, wantBaumol, 0.0, out _);
-            double hatShut = Instruments.BsPHat(p, r, c, w, wantBaumol, 0.0, p.Output);
-            double hatOpen = Instruments.BsPHat(p, r, c, w, wantBaumol, 1.0, p.Output);
+            double engShut = EconomyStep.SupplyTargetAt(p, r, c, w, 0.0, out _);
+            double hatShut = Instruments.BsPHat(p, r, c, w, 0.0, p.Output);
+            double hatOpen = Instruments.BsPHat(p, r, c, w, 1.0, p.Output);
             Assert.True(engShut == 0.0, $"エンジンが門 0 で 0 でない {engShut}");
             Assert.True(hatShut == 0.0, $"計器の鏡が門 0 で 0 でない {hatShut}（{Catalog.Goods[p.GoodId].Name}）");
             Assert.True(System.Math.Abs(open - hatOpen) <= 1e-12 * System.Math.Max(1.0, open), $"門を開けた行が合わない {open}/{hatOpen}");
