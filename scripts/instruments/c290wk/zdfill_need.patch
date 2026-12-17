@@ -1,0 +1,96 @@
+diff --git a/PriceOfBread.SimCore/Instruments/InstrumentsZdFill.cs b/PriceOfBread.SimCore/Instruments/InstrumentsZdFill.cs
+index df236bc37..8ff49bb4a 100644
+--- a/PriceOfBread.SimCore/Instruments/InstrumentsZdFill.cs
++++ b/PriceOfBread.SimCore/Instruments/InstrumentsZdFill.cs
+@@ -6,17 +6,17 @@ namespace PriceOfBread.SimCore;
+ // 積算は Region と Producer を鍵にした ConditionalWeakTable（セーブに書かない）。
+ public static partial class Instruments
+ {
+-    internal const string ZdFillHeaderText = "year\tquarter\tnation\tregion\tmonths\tzdPos\tzdZero\tfillDiff\tfillZeroNow\twake";
++    internal const string ZdFillHeaderText = "year\tquarter\tnation\tregion\tmonths\tzdPos\tzdZero\tfillDiff\tfillZeroNow\twake\tzdPosNeed0\tzdPosLt1\twakeNeed0\twakeLt01\twakeLt1";
+ 
+-    sealed class ZdFillAcc { public World? Owner; public int Months; public long ZdPos, ZdZero, FillDiff, FillZeroNow, Wake; }
+-    sealed class ZdFillPrev { public World? Owner; public bool Cand; }
++    sealed class ZdFillAcc { public World? Owner; public int Months; public long ZdPos, ZdZero, FillDiff, FillZeroNow, Wake, ZdPosNeed0, ZdPosLt1, WakeNeed0, WakeLt01, WakeLt1; }
++    sealed class ZdFillPrev { public World? Owner; public bool Cand; public double Ratio; }
+     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, ZdFillAcc> ZdFillAccs = new();
+     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Producer, ZdFillPrev> ZdFillPrevs = new();
+ 
+     static ZdFillAcc ZdFillAccOf(World w, Region r)
+     {
+         var a = ZdFillAccs.GetValue(r, _ => new ZdFillAcc());
+-        if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.ZdPos = a.ZdZero = a.FillDiff = a.FillZeroNow = a.Wake = 0; }
++        if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.ZdPos = a.ZdZero = a.FillDiff = a.FillZeroNow = a.Wake = a.ZdPosNeed0 = a.ZdPosLt1 = a.WakeNeed0 = a.WakeLt01 = a.WakeLt1 = 0; }
+         return a;
+     }
+ 
+@@ -30,30 +30,52 @@ public static partial class Instruments
+         if (!Wants("zdfill_s")) return;
+         var a = ZdFillAccOf(w, r);
+         a.Months++;
+-        foreach (var m in r.Markets)
++        // (2013) c290wk 作り手の 1 か月の必要＝州の作り手（この月に能力の式を通った＝頭数の控えが正）の、採算の合う作りたい量 DesiredOutput×投入の量の和（財ごと）
++        var need = new double[r.Markets.Length];
++        foreach (var q in r.Producers)
+         {
++            if (!(q.HeadsLastMonth > 0)) continue;
++            foreach (var inp in q.Inputs) if (inp.GoodId >= 0 && inp.GoodId < need.Length) need[inp.GoodId] += q.DesiredOutput * inp.QtyPerOutput;
++        }
++        for (int gi = 0; gi < r.Markets.Length; gi++)
++        {
++            var m = r.Markets[gi];
+             if (m.LastDemand > 1e-12) continue;
+-            if (m.Stock > 1e-12) a.ZdPos++; else a.ZdZero++;
++            if (m.Stock > 1e-12)
++            {
++                a.ZdPos++;
++                double nd = need[gi];
++                if (!(nd > 1e-12)) a.ZdPosNeed0++; else if (m.Stock / nd < 1) a.ZdPosLt1++;
++            }
++            else a.ZdZero++;
+         }
+         foreach (var s in r.Producers)
+         {
+             if (s.Inputs.Count == 0) continue;
+-            double oldF = 1.0, newF = 1.0;
++            double oldF = 1.0, newF = 1.0, ratio = double.PositiveInfinity;
+             foreach (var inp in s.Inputs)
+             {
+                 var m = r.Markets[inp.GoodId];
+                 double o, n;
+                 if (m.LastDemand > 1e-12) { o = m.LastRation.Value; n = o; }
+-                else { o = 0; n = m.Stock > 1e-12 ? 1.0 : 0; }
++                else
++                {
++                    o = 0; n = m.Stock > 1e-12 ? 1.0 : 0;
++                    if (m.Stock > 1e-12) { double nd = need[inp.GoodId]; double rr = nd > 1e-12 ? m.Stock / nd : double.NaN; if (double.IsNaN(rr) || double.IsNaN(ratio)) ratio = double.NaN; else if (rr < ratio) ratio = rr; }
++                }
+                 if (o < oldF) oldF = o;
+                 if (n < newF) newF = n;
+             }
+             bool diff = oldF != newF;
+             var pv = ZdFillPrevs.GetValue(s, _ => new ZdFillPrev());
+             if (!ReferenceEquals(pv.Owner, w)) { pv.Owner = w; pv.Cand = false; }
+-            if (pv.Cand && s.Output > 0 && Discovery.Gate(r, s) > 0) a.Wake++;
++            if (pv.Cand && s.Output > 0 && Discovery.Gate(r, s) > 0)
++            {
++                a.Wake++;
++                if (double.IsNaN(pv.Ratio)) a.WakeNeed0++; else if (pv.Ratio < 0.1) { a.WakeLt01++; a.WakeLt1++; } else if (pv.Ratio < 1) a.WakeLt1++;
++            }
+             if (diff) { a.FillDiff++; if (s.LastInputFill == 0) a.FillZeroNow++; }
+-            pv.Cand = diff && !(s.Output > 0);
++            pv.Cand = diff && !(s.Output > 0); pv.Ratio = ratio;   // (2013) 前の月の在庫÷必要（需要 0 で在庫が正の投入の最小・必要 0 なら NaN）
+         }
+     }
+ 
+@@ -73,8 +95,8 @@ public static partial class Instruments
+             sk.ZdFill ??= Open("zdfill", seed);
+             if (!sk.ZdFillHeader) { sk.ZdFill.WriteLine(ZdFillHeaderText); sk.ZdFillHeader = true; }
+             sk.ZdFill.WriteLine(I(w.Year) + "\t" + I(q) + "\t" + nation + "\t" + r.Name + "\t" + I(a.Months) + "\t" + I(a.ZdPos) + "\t" + I(a.ZdZero) + "\t"
+-                + I(a.FillDiff) + "\t" + I(a.FillZeroNow) + "\t" + I(a.Wake));
+-            a.Months = 0; a.ZdPos = a.ZdZero = a.FillDiff = a.FillZeroNow = a.Wake = 0;
++                + I(a.FillDiff) + "\t" + I(a.FillZeroNow) + "\t" + I(a.Wake) + "\t" + I(a.ZdPosNeed0) + "\t" + I(a.ZdPosLt1) + "\t" + I(a.WakeNeed0) + "\t" + I(a.WakeLt01) + "\t" + I(a.WakeLt1));
++            a.Months = 0; a.ZdPos = a.ZdZero = a.FillDiff = a.FillZeroNow = a.Wake = a.ZdPosNeed0 = a.ZdPosLt1 = a.WakeNeed0 = a.WakeLt01 = a.WakeLt1 = 0;
+         }
+     }
+ }

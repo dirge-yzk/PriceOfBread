@@ -1,0 +1,6 @@
+突然変異 M1（使い捨ての木 fb72a3c08＋ZeroDemandRationTests の D5）
+D4_EducationBranch_ZeroDemandPositiveSupply_RationOne	緑
+D1_ZeroDemandPositiveSupply_RationOne	赤
+D5_DormantProducer_ZeroDemandPositiveStock_WakesInTwoMonths	赤
+D3_ZeroDemandMonth_NothingSoldNothingPaid	緑
+D2_ZeroDemandZeroSupply_RationZero	緑
