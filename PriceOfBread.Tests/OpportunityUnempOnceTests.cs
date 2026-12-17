@@ -4,9 +4,10 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2008) c289mu：移民の機会の値（<see cref="Territory.Opportunity"/>）は失業を 1 回だけ数える（思想⑨・00一覧 2 の 80）。
-/// 失業の水準は州の 1 人あたりの稼ぎ（WagePremium＝失業者の稼ぎ 0 を含む州の所得÷国の平均）で、暮らしの落ち込みは州の不満度（充足の落ち込み）で数える。
-/// 旧の形は失業の率 (1−失業÷人口) をもう 1 度掛けていた。盤面は試験の中で置く・期待値は試験の中で部品から組む（エンジンの機会の関数を期待値に使わない）。
-/// ⚠突然変異 M1〈(1−失業÷人口) を戻す〉で U1・U1b が赤・M2〈不満度の項を外す〉で U1・U2 が赤・M3〈稼ぎの項を外す〉で U1・U3 が赤。</summary>
+/// 失業は稼ぎ→充足→不満度の道（暮らしの落ち込み）と食の充足（StayValue・MoveValue）で数える＝作者 2026-12-09 の最長経路。旧の形は失業の率 (1−失業÷人口) を近道でもう 1 度掛けていた。
+/// 稼ぎの項（WagePremium＝国の平均で割った州の稼ぎ）は国の中の相対だけを運ぶ＝失業の衝撃をほとんど運ばない（事前登録の追記 14. の ρ_c≈0）。
+/// 盤面は試験の中で置く・期待値は試験の中で部品から組む（エンジンの機会の関数を期待値に使わない）。
+/// ⚠突然変異 M1〈(1−失業÷人口) を戻す〉で U1・U1b・U4 が赤・M2〈不満度の項を外す〉で U1・U2・U4 が赤・M3〈稼ぎの項を外す〉で U1・U3・U4 が赤。</summary>
 public class OpportunityUnempOnceTests
 {
     private const double Floor = 0.1;   // Territory.OpportunityFactorFloor と同じ値（写さず試験の中に置く）
@@ -68,6 +69,46 @@ public class OpportunityUnempOnceTests
         Assert.True(Territory.Opportunity(rb, cb) < Territory.Opportunity(ra, ca), "失業の衝撃で機会が下がらない（稼ぎと不満度の道が死んでいる）");
     }
 
+    /// <summary>U4（腕の前の反証役の中 1）：国の全ての州の工場と採掘を止めて 3 か月進めた盤面（国全体の失業の衝撃＝越境の比べに効く水準）で、
+    /// 全ての州の機会は部品の積（失業の率を掛けない）に一致し、越境の送り元の値（StayValue の人口の重みの平均）は対照より下がり、その下がりは
+    /// 不満度の道で起きる＝失業の水準は直の項を外しても越境の比べに届く（稼ぎの項は国の中の相対なので運ばない）。</summary>
+    [Fact]
+    public void U4_国全体の失業の衝撃は不満度の道で越境の送り元の値を下げる()
+    {
+        var a = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        a.Run(8); b.Run(8);
+        int closed = 0;
+        foreach (var r in b.World.Regions)
+            foreach (var pr in r.Producers)
+                if (!Catalog.IsLaborGood(pr.GoodId)) { pr.Capacity = 0; pr.Scale = 0; pr.BuiltScale = 0; pr.Bankrupt = true; closed++; }
+        Assert.True(closed > 0, "前提が崩れた：止める作り手が無い");
+        for (int d = 0; d < 3 * Calendar.DaysPerMonth; d++) { a.StepDay(); b.StepDay(); }
+        double Mean(Simulation s, System.Func<Region, Coefficients, double> f)
+        {
+            double v = 0, w = 0;
+            foreach (var r in s.World.Regions) { double p = r.SumPopulation(); if (p >= 1.0) { v += p * f(r, s.World.Coef); w += p; } }
+            return v / w;
+        }
+        double uA = Mean(a, (r, c) => UnempShare(r)), uB = Mean(b, (r, c) => UnempShare(r));
+        Assert.True(uB - uA >= 0.03, $"前提が崩れた：国の失業が上がらない（対照 {uA:G4}・止めた {uB:G4}）");
+        int checkedRegions = 0;
+        foreach (var s in new[] { a, b })
+            foreach (var r in s.World.Regions)
+            {
+                if (!(r.SumPopulation() >= 1.0)) continue;
+                double got = Territory.Opportunity(r, s.World.Coef), exp = Expected(r, s.World.Coef);
+                Assert.True(exp > 0 && System.Math.Abs(got - exp) <= 1e-12 * exp, $"{r.Name}：機会 {got:G10} ≠ 部品の積 {exp:G10}");
+                checkedRegions++;
+            }
+        Assert.True(checkedRegions >= 4, $"前提が崩れた：調べた州 {checkedRegions}");
+        double pushA = Mean(a, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
+        double pushB = Mean(b, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
+        Assert.True(pushB < pushA, $"国全体の失業で不満度の項が下がらない（対照 {pushA:G6}・止めた {pushB:G6}）＝水準が越境の比べに届かない");
+        double stayA = Mean(a, Territory.StayValue), stayB = Mean(b, Territory.StayValue);
+        Assert.True(stayB < stayA, $"越境の送り元の値が下がらない（対照 {stayA:G6}・止めた {stayB:G6}）");
+    }
+
     /// <summary>U1b：失業の率だけを上げ（稼ぎ・充足・不満度は同じ）、機会は動かない。</summary>
     [Fact]
     public void U1b_失業の率だけでは機会は動かない()
@@ -102,7 +143,7 @@ public class OpportunityUnempOnceTests
         Assert.True(System.Math.Abs(o1 - o0 * ratio) <= 1e-12 * o0, $"機会 {o1:G10} ≠ {o0:G10}×押しの比 {ratio:G6}");
     }
 
-    /// <summary>U3：失業の水準を運ぶ稼ぎの項が働く＝州の稼ぎの比（WagePremium）を 0.5 下げると、機会は稼ぎの比 max(床,1+w(P−1)) の比だけ下がる。</summary>
+    /// <summary>U3：稼ぎの項が働く（国の中の相対の稼ぎ）＝州の稼ぎの比（WagePremium）を 0.5 下げると、機会は稼ぎの比 max(床,1+w(P−1)) の比だけ下がる。</summary>
     [Fact]
     public void U3_州の1人あたりの稼ぎが下がると稼ぎの項で機会が下がる()
     {
