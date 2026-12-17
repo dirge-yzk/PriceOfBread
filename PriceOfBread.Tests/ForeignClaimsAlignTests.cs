@@ -129,4 +129,30 @@ public class ForeignClaimsAlignTests
                 Assert.True(Math.Abs(got[name] - first[name]) <= 1e-12 * first[name], $"並び {string.Join("・", order)} で {name} の債権 {got[name]} ≠ {first[name]}");
         }
     }
+
+    /// <summary>T4（(1998) c287dt）：全ての外債が 0 になった次の期以降も債権は 0 のまま戻らない。T2 は合わせの口を 1 度呼んで 0 を見るだけで、月を進めた次の四半期に戻る道（新しい借入・配り直し）を見ない。
+    /// 盤面＝外債・未決の借入を 0・債権だけ正（古い債権が残った形）に置き、外国の借入を止めて（ForeignBondCapacity＝0）四半期を 2 回進める。債権の書き手のうち外国の借入以外（外交の賠償・領土・移民の国債の持ち分・併合）は止めない
+    /// （外交は凍結・資本の逃避と配当は T1〜T3 の盤面と同じに止めるが、債権の足し先ではない）。第三国の保全は〈和では満たすが持ち手ごとは相手つきの帳簿（台帳 A063）まで満たさない〉＝この試験は和（全て 0）だけを見る。
+    /// ⚠突然変異 m6（外債の和が 0 の時に合わせの口が早く戻って債権を 0 にしない）で赤。1 期目だけ見る写しでは m7（次の期に債権を足す）が見えない＝2 期目も数える。</summary>
+    [Fact]
+    public void T4_外債が全て0になった次の期も債権は戻らない()
+    {
+        var sim = Board(Names);
+        sim.Coef.ForeignBondCapacity = new Share(0);
+        foreach (var n in sim.Nations) { n.World.Coef.ForeignBondCapacity = new Share(0); n.World.ForeignDebt = default; n.World.PendingForeignBorrow = 0; n.World.ForeignBondClaims = new MoneyStock(100); }
+        // 国債の持ち分を持つ移民が国境を越えると外債が増える（MoveAbroad→BookForeignDebt）＝この書き手は T4 の対象外なので、持ち分と国債の元本を 0 に置いて止める（保有台帳の和＝国内元本を保つ）。
+        foreach (var n in sim.Nations) { foreach (var r in n.World.Regions) foreach (var p in r.Pops) p.BondHoldings = default; n.World.GovDebt = default; }
+        int checkedQuarters = 0;
+        for (int q = 0; q < 2; q++)
+        {
+            sim.StepQuarter();
+            foreach (var n in sim.Nations)
+            {
+                Assert.True(n.World.ForeignDebt.Value == 0.0, $"{q + 1} 期目：外債が {n.World.ForeignDebt.Value} に戻った（0 のはず）");
+                Assert.True(n.World.ForeignBondClaims.Value == 0.0, $"{q + 1} 期目：債権が {n.World.ForeignBondClaims.Value} に戻った（0 のはず）");
+            }
+            checkedQuarters++;
+        }
+        Assert.Equal(2, checkedQuarters);
+    }
 }
