@@ -69,10 +69,10 @@ public class PlayTextTests
     }
 
     [Fact]
-    public void 闘争度の目標の3本の名前は画面のホバーの語と同じ3つで重ならない()
+    public void 闘争度の目標の2本の名前は画面のホバーの語と同じ2つで重ならない()
     {
-        Assert.Equal(["政治的疎外", "民族的地位", "飢餓"], PlayText.MilitancyPartNames);
-        Assert.Equal(3, new System.Collections.Generic.HashSet<string>(PlayText.MilitancyPartNames).Count);
+        Assert.Equal(["権力の喪失", "飢餓"], PlayText.MilitancyPartNames);   // (1984) 闘争度の目標は 2 項
+        Assert.Equal(2, new System.Collections.Generic.HashSet<string>(PlayText.MilitancyPartNames).Count);
     }
 
     // ---- (1683) テストプレイ〈4 回目〉の報告の直し：期待値は文字列のリテラル（実装の式から作らない） ----

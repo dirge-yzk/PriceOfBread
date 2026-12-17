@@ -125,26 +125,17 @@ public class PolicyPoliticsTests
     }
 
     [Fact]
-    public void 紙の参政権は声の項を宥めきれない_既定の不満度は声を読まない()   // 1934拡張E5の是正（専制が選挙なしで参政権を発行しても満額は鎮まらない）。(1398) c149sd：既定の不満度は声の項を抜いた＝宥めの順は闘争度が読む声の項（DiscontentRaw の政治の項＝MilVoice と同じ PoliticalTerm）で見る（㉜ の改め）
+    public void 既定の不満度は投票の法と政体を読まない()   // (1984) 線 c285m2：旧〈紙の参政権は声の項を宥めきれない〉は、声の項（EffectiveVoice と係数 OpenBallotReality・PaperFranchiseReality）を法の隔たりの項と一緒に消したので、残る性質〈不満度は声を読まない〉の番人へ書き換えた（㉜ の改め）
     {
         var (sim, p, _) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
-        // ⚠政体は座標も動かすので、**同じ距離を渡して**発言権の実在だけを変える
         w.Polity = Polity.Republic; w.SecretBallot = SecretBallotLaw.Secret;
-        // (1670) DiscontentRaw は消えた＝声の項の序列は、声の項が掛ける (1−発言権) の発言権 EffectiveVoice の序列で見る（隔たり 1.0×意識の項は盤面で固定）
-        double secret = Politics.EffectiveVoice(w, c, p), dSecret = Politics.Discontent(w, c, p);
+        double dSecret = Politics.Discontent(w, c, p);
         w.SecretBallot = SecretBallotLaw.Open;
-        double open = Politics.EffectiveVoice(w, c, p), dOpen = Politics.Discontent(w, c, p);
+        double dOpen = Politics.Discontent(w, c, p);
         w.Polity = Polity.Absolutist;                                  // 非議会政体＝票はあるが選挙が実在しない
-        double paper = Politics.EffectiveVoice(w, c, p), dPaper = Politics.Discontent(w, c, p);
-
-        Assert.True(secret > 0, $"秘密投票の発言権が 0＝序列の比べが空振り（{secret}）");
-        Assert.True(open < secret, $"公開投票が秘密投票より宥まっている（公開の発言権 {open} ≧ 秘密 {secret}）");
-        Assert.True(paper < open, $"非議会政体の紙の参政権が公開投票より宥まっている（紙の発言権 {paper} ≧ 公開 {open}）");
-        // ⚠非議会政体では投票法は**読まれない**（reality は政体で決まる）＝ここを「秘密なら宥まる」と書くと空洞の検査になる
-        w.SecretBallot = SecretBallotLaw.Secret;
-        Assert.Equal(paper, Politics.EffectiveVoice(w, c, p));
-        // 既定の不満度（旗 1）は声を読まない＝3 つの盤面で同じ・生活の失望だけ（手計算 0.8×0.1）
+        double dPaper = Politics.Discontent(w, c, p);
+        // 既定の不満度は声を読まない＝3 つの盤面で同じ・生活の失望だけ（手計算 0.8×0.1）
         Assert.Equal(0.8 * 0.1, dSecret, 12); Assert.Equal(dSecret, dOpen); Assert.Equal(dSecret, dPaper);
     }
 

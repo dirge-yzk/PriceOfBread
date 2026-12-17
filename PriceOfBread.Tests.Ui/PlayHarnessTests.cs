@@ -502,13 +502,12 @@ public class PlayHarnessTests
 
     [Fact]
     public void 不満度は生活の失望の0_8倍をクランプしたもの_法の隔たりは読まない()
-    // ★(436) 合流：(431) の二量分離で闘争度の目標の先頭は法の項だけ（生活の項は不満度だけ）。闘争度の内訳（MilVoice＝法の項・生活の欄は無い）は DiscontentSplitTests が手計算で見る。
+    // ★(436) 合流：(431) の二量分離で生活の項は不満度だけ。(1984) 闘争度の目標は喪失と飢えの 2 項（法の隔たりの項は消した）＝内訳は DiscontentSplitTests が手計算で見る。
     //   (1670) 旧の名の〈和でクランプの前〉の DiscontentRaw と、法の隔たりの等号は消えた（旗 SatReadersToDiscontent の焼き込み）。
     {
         var (_, w, _, _, _) = Board();
         var c = w.Coef;
-        c.WantWeight = 0.8; c.PoliticalDistanceWeight = 0.35;   // 重みが 1 だと取り違え（重みの掛け忘れ）が見えない＝既定と違う値を置く
-        double[] regime = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+        c.WantWeight = 0.8;   // (1984) 法の隔たりの係数は消した
         int n = 0;
         foreach (var p in w.AllPops())
         {

@@ -218,11 +218,11 @@ public class UnificationPeaceAnnexTests
     }
 
     [Fact]
-    public void T11_併合した州の住民に割譲と同じ被征服の不満が足される()
+    public void T11_併合した州の住民の闘争度は割譲と同じく直に足されない()
     {
+        // (1984) 線 c285m2：割譲の被征服の不満の足し（CededColonyMilitancy）を消した（上書き 27 (c)・名簿 106）＝旧の番人〈0.1＋0.25〉を新しい規則〈直に動かない〉へ書き換えた（㉜ の改め）。
+        //   被征服の不満は闘争度の目標の喪失の項（別の文化なら中核 0＝少数派の項）が四半期ごとに運ぶ。
         var sim = Board(); Premise(sim);
-        sim.Coef.CededColonyMilitancy = 0.25;
-        foreach (var n in sim.Nations) n.World.Coef.CededColonyMilitancy = 0.25;
         var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
         var region = W(sim, "ザクセン").Regions[0];
         Assert.NotEmpty(region.Pops);
@@ -232,7 +232,7 @@ public class UnificationPeaceAnnexTests
         Assert.False(Alive(sim, hv));
         Assert.Contains(region, pr.Nation!.Regions);
         Assert.NotEmpty(region.Pops);
-        foreach (var p in region.Pops) Assert.Equal(0.35, p.Militancy, 9);
+        foreach (var p in region.Pops) Assert.Equal(0.1, p.Militancy, 9);
     }
 
     [Fact]

@@ -13,10 +13,10 @@ public class MilWarRemovalTests
     private static string[] Fields => typeof(Pop).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).Select(f => f.Name).ToArray();
 
     [Fact]
-    public void Popに厭戦の欄は無く_闘争度の目標の3本は残る()
+    public void Popに厭戦の欄は無く_闘争度の目標の2本は残る()
     {
         Assert.DoesNotContain(Fields, n => n.Contains("War", System.StringComparison.Ordinal));
-        Assert.Contains("MilVoice", Fields); Assert.Contains("MilNation", Fields); Assert.Contains("MilFamine", Fields);   // 対照＝他の 3 本は残る（反射が空振りでない）
+        Assert.Contains("MilLoss", Fields); Assert.Contains("MilFamine", Fields);   // (1984) MilVoice・MilNation は MilLoss へ   // 対照＝他の 3 本は残る（反射が空振りでない）
     }
 
     [Fact]

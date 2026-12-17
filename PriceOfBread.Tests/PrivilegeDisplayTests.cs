@@ -147,17 +147,17 @@ public class PrivilegeDisplayTests
         Assert.True(System.Math.Abs((clergyAfter - clergyBefore) - expected) <= 1e-9 * System.Math.Max(1, expected), $"請求の額と聖職者の受取が一致しない（{expected:R}/{clergyAfter - clergyBefore:R}）");
     }
 
-    // ==== 剥離の怒り＝特権 段3（二量分離の設計メモ §7-6・2026-09-09）====================================================
-    //   ★これは**インパルス**であって積分ではない（史実16件はすべて日付のある法令が引き金・中央値2か月）。
-    //   ⚠測るのは3つ＝(a) 落ちた月に1度だけ立つ（翌月は積まない）(b) 受益層の判定が Privileges.HeldBy の1本
-    //     （身分制免税は貴族と聖職の**両方**＝取り分を記帳する人口と怒る人口が一致する）(c) 係数0で1ビットも動かない。
+    // ==== 特権の剥離＝特権 段3 ====================================================
+    //   (1984) 線 c285m2：剥がれた月に受益層の闘争度へ直に足す形（係数 PrivilegeStripMilitancy・既定 0）は、闘争度の直の足し込み 6 か所と一緒に消した
+    //   （上書き 27 (c)・特権の項は帳簿の旗を点ける線で闘争度の目標の項として入れる）。旧の番人 2 本（落ちた月に 1 度だけ・貴族と聖職の両方）は、
+    //   新しい規則〈剥がれても闘争度は直に動かない〉の番人へ書き換えた（㉜ の改め）。受益層の判定が HeldBy の 1 本（身分制免税＝貴族と聖職）は残す。
 
     /// <summary>特権 k を「1か月活きて、翌月に法令で消える」形で回し、各月の受益層/非受益層の闘争度を返す。</summary>
-    private static (double[] Held, double[] Other) 剥離を1回踏む(int kind, double rate)
+    private static (double[] Held, double[] Other) 剥離を1回踏む(int kind)
     {
         var w = Warm(NationConfig.France());
         var c = w.Coef;
-        c.PrivilegeLedgerEnabled = 1.0; c.PrivilegeStripMilitancy = rate;
+        c.PrivilegeLedgerEnabled = 1.0;
         foreach (var p in w.AllPops()) p.Militancy = 0;
         var held = new double[3]; var other = new double[3];
         for (int m = 0; m < 3; m++)
@@ -177,45 +177,15 @@ public class PrivilegeDisplayTests
         return (held, other);
     }
 
-    [Fact]
-    public void 段3_特権の剥離は落ちた月に1度だけ怒りを立てる()
+    [Theory]
+    [InlineData(Privileges.Tithe)]
+    [InlineData(Privileges.TaxExemption)]
+    public void 段3_特権の剥離は闘争度を直に変えない(int kind)
     {
-        Assert.Equal(0.0, new Coefficients().PrivilegeStripMilitancy);   // ★既定は休眠（点火したら本アサートも直す）
-        const double rate = 0.5;   // ★点火値＝RegionalRevoltThreshold と同じ0.50（満期の特権を1度に剥がすと門に届く）
-        var (held, other) = 剥離を1回踏む(Privileges.Tithe, rate);
-
-        Assert.Equal(0.0, held[0]);                       // 取り分が立っている月＝怒りなし
-        Assert.True(held[1] > 0, "剥離の月に怒りが立っていない");
-        Assert.Equal(held[1], held[2], 12);               // ★翌月は**積まない**＝インパルス（積分ならここで倍になる）
-        foreach (double v in other) Assert.Equal(0.0, v); // 受益層でない層は1ビットも動かない
-
-        // 強度に比例する＝1783年から在る特権は**既に世代長ぶん既得権化している**（Privileges.StepMonth の初期化）＝強度1＝怒りは係数そのもの
-        Assert.Equal(rate, held[1], 9);
-
-        var (zero, _) = 剥離を1回踏む(Privileges.Tithe, 0.0);   // 係数0＝1ビットも動かない
-        foreach (double v in zero) Assert.Equal(0.0, v);
-    }
-
-    [Fact]
-    public void 段3_身分制免税の剥離は貴族と聖職の両方を怒らせる()
-    {
-        // ⚠旧は Beneficiary[k]（台帳の代表1クラス＝貴族）と直接比べていた＝**取り分を記帳する人口（閉鎖階級すべて）と
-        //   怒る人口（貴族だけ）が違う**＝分子と分母の非対称。判定は Privileges.HeldBy の1本に畳んだ（2026-09-09）。
         Assert.True(Privileges.HeldBy(Privileges.TaxExemption, PopClass.Noble));
         Assert.True(Privileges.HeldBy(Privileges.TaxExemption, PopClass.Clergy));
-        var (held, other) = 剥離を1回踏む(Privileges.TaxExemption, 0.5);
-        Assert.True(held[1] > 0, "身分制免税の剥離で閉鎖階級が怒っていない");
+        var (held, other) = 剥離を1回踏む(kind);
+        foreach (double v in held) Assert.Equal(0.0, v);    // 剥がれた月も翌月も受益層は 1 ビットも動かない
         foreach (double v in other) Assert.Equal(0.0, v);
-
-        // 聖職者だけを見ても実際に上がっている（＝「貴族の平均に紛れて見えているだけ」ではない）
-        var w = Warm(NationConfig.France());
-        var c = w.Coef; c.PrivilegeLedgerEnabled = 1.0; c.PrivilegeStripMilitancy = 0.5;
-        foreach (var p in w.AllPops()) p.Militancy = 0;
-        Privileges.Record(w, Privileges.TaxExemption, 100.0); Privileges.StepMonth(w, c);
-        Privileges.StepMonth(w, c);
-        double clergy = 0, clergySize = 0;
-        foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy && !p.IsSoldier) { clergy += p.Militancy * p.Size; clergySize += p.Size; }
-        Assert.True(clergySize > 1e-9, "聖職者のいない世界＝この検査は空洞");
-        Assert.True(clergy / clergySize > 0, "聖職者が身分制免税の剥離で怒っていない（旧＝Beneficiary の代表1クラスだけを見ていた欠陥）");
     }
 }

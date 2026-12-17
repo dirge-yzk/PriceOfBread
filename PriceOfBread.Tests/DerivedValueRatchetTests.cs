@@ -82,7 +82,7 @@ public class DerivedValueRatchetTests
     /// <summary>(1373・1379) 機械で数えられない入力＝局所変数を通る書き手の右辺と、その局所変数の定義の文の指紋（局所変数の中身が変わっても項の数は動かない＝文面で守る）。
     /// 変えたら宣言して指紋を更新する（その時は局所変数の中身を見て入力が増えていないか確かめる）。</summary>
     [Theory]
-    [InlineData("Militancy@pop", "5:cfe02ac9d33b")]
+    [InlineData("Militancy@pop", "2:3a32a7a2a650")]   // (1984) c285m2 目標の局所変数が 3 つ（声・民族・飢え）から 2 つ（喪失・飢え）へ（旧 5:cfe02ac9d33b）＝入力は州の Rule[2] と州の兵の割合が喪失の中に足された（事前登録 m1984 [7]）
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
     [InlineData("Legitimacy", "8:cfebefd1c6d4")]
     [InlineData("WarExhaustion", "2:14f29848e9c2")]

@@ -131,6 +131,8 @@ public class ColonialSuffrageThreatTests
         var core0 = new Dictionary<Pop, double>();
         foreach (var (_, p) in w.AllPopsWithRegion()) core0[p] = p.CoreEthnicShare.Value;
         var incl0 = w.Regions.ToDictionary(r => r, r => Politics.RegionAvgSuffrageInclusion(w, r));
+        foreach (var rr in w.Regions) if (rr.Rule.Length == 4) rr.Rule[2] = 0;   // (1984) 喪失の項のうち外国の支配を 0・平時＝喪失の項＝少数派の項だけ（欄 MilNation は MilLoss へ・0.0 を足してもビットは同じ）
+        Assert.False(w.AtWarNow);
         Politics.Step(w, c);
         int positive = 0, seen = 0;
         foreach (var r in new[] { colony, home })
@@ -141,8 +143,8 @@ public class ColonialSuffrageThreatTests
                 Assert.Equal(core0[p], p.CoreEthnicShare.Value);   // 前提：中核の割合は 1 四半期の政治で書かれない
                 double drive = Politics.MinorityMilitancyDrive(w, c, p);
                 Assert.Equal(c.MinorityMilitancy * (1.0 - core0[p]), drive, 15);   // 口の値は試験の中で組んだ値
-                Assert.Equal(BitConverter.DoubleToInt64Bits(drive * left), BitConverter.DoubleToInt64Bits(p.MilNation));
-                seen++; if (p.MilNation > 0) positive++;
+                Assert.Equal(BitConverter.DoubleToInt64Bits(drive * left), BitConverter.DoubleToInt64Bits(p.MilLoss));
+                seen++; if (p.MilLoss > 0) positive++;
             }
         }
         Assert.True(seen >= 4 && positive >= 2, $"対照：見た POP {seen}・少数派の項が正の POP {positive}");
