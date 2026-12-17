@@ -3,6 +3,7 @@
 # wakeNeed0＝起きた作り手の前の月に、需要 0・在庫が正の投入の財の必要（州の作り手の DesiredOutput×投入の量の和）が 0
 # wakeLt01・wakeLt1＝在庫÷必要の最小が 0.1 未満・1 未満／残り（wake−wakeNeed0−wakeLt1）＝1 以上
 import csv, glob, os, sys
+sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
 d = sys.argv[1]
 cuts = [int(x) for x in (sys.argv[2] if len(sys.argv) > 2 else '1800,1850,1900').split(',')]
 K = ['zdPos', 'zdPosNeed0', 'zdPosLt1', 'fillDiff', 'wake', 'wakeNeed0', 'wakeLt01', 'wakeLt1']
