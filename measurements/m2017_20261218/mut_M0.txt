@@ -1,0 +1,7 @@
+突然変異 M0（使い捨ての木 8b7504941＝D6 を足した後）
+D1_ZeroDemandPositiveSupply_RationOne	緑
+D2_ZeroDemandZeroSupply_RationZero	緑
+D3_ZeroDemandMonth_NothingSoldNothingPaid	緑
+D4_EducationBranch_ZeroDemandPositiveSupply_RationOne	緑
+D5_DormantProducer_ZeroDemandPositiveStock_WakesInTwoMonths	緑
+D6_ProfitTurnsPositive_AfterZeroDemandMonth_Wakes	緑
