@@ -83,8 +83,8 @@ public static class FiscalTables
         // 税の予想の 4 列はエンジンの徴税の走査と同じ査定の関数を目標の率で呼ぶ（課税への同意・身分の免税・前の月の所得・国庫へ届く割合・仲介者の取り分・払える割合・犯罪者の除外）
         var (gIncome, gProg, gPoll, gLand) = Fiscal.ForecastTax(w, c, w.Policy.IncomeTaxTarget, w.Policy.ProgressiveTaxTarget, w.Policy.PollTaxTarget, w.Policy.LandTaxTarget);
         double net = gIncome + gProg + gPoll + gLand;
-        // 関税：直近の貿易額（世界価格建て・清算単位を MonthsPerClearing で月割）×率。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
-        double tImpVal = w.LastImportValue / (double)c.MonthsPerClearing, tExpVal = w.LastExportValue / (double)c.MonthsPerClearing;
+        // 関税：直近の貿易額（世界価格建て・清算 1 回＝1 か月）×率。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
+        double tImpVal = w.LastImportValue, tExpVal = w.LastExportValue;
         double TariffRev(double rate) => (rate >= 0 ? tImpVal : tExpVal) * rate;
         double tariffGross = TariffRev(w.Policy.TariffTarget);
         double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovBondRatePerYear.Value);
@@ -288,7 +288,7 @@ public static class FiscalTables
         if (w.ExportsByGood is not null && w.ImportsByGood is not null)   // 貿易収支＝市場の輸出と輸入の総額（市場の表の総額と同じ源・月割）の差。決済の前は出さない
         {
             var (ex, im) = TradeTables.Totals(w);
-            double bal = (ex - im) / w.Coef.MonthsPerClearing;
+            double bal = (ex - im);
             rows.Add(new("tradeBalance", "貿易収支", $"{(bal >= 0 ? "＋" : "−")}{DisplayFormat.Money(Math.Abs(bal))}/月", StageCell.None, null));
         }
         rows.Add(new("lossFinanced", "損失の負債化の累計", DisplayFormat.Money(w.LossFinanced), StageCell.None, null));

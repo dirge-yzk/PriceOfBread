@@ -181,9 +181,8 @@ public class ControlsTests
         var imp = TradeTables.Imports.Read(sim, w);
         var exp = TradeTables.Exports.Read(sim, w);
         var (te, ti) = TradeTables.Totals(w);
-        double mpc = w.Coef.MonthsPerClearing;
-        double sumI = imp.Rows.Sum(r => ((NumberCell)r.Cells[1]!).Value) * mpc;
-        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[3]!).Value) * mpc;
+        double sumI = imp.Rows.Sum(r => ((NumberCell)r.Cells[1]!).Value);
+        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[3]!).Value);
         Assert.Equal(ti, sumI, 6);   // 総額は全額＝行の和（小さな財も全て行に出る）
         Assert.Equal(te, sumE, 6);
         Assert.True(imp.Rows.Count + exp.Rows.Count > 0, "清算を通しても貿易の行が 1 つも無い＝この試験の前提が崩れた");

@@ -765,7 +765,7 @@ public sealed class MultiNationSim
                 {
                     var wn = Nations[i].World;
                     double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpPerMonth).Value;
-                    double openness = annualGdp > 1e-9 ? natTrade[i] * _coef.ClearingsPerYear / annualGdp : 0;   // 清算単位→年換算（単位ヘルパー）
+                    double openness = annualGdp > 1e-9 ? Calendar.PerMonthToPerYear(natTrade[i]) / annualGdp : 0;   // 清算 1 回（1か月）→年換算
                     if (!(openness >= 0)) openness = 0;   // 否定形（分母が痩せた比の暴走もここで抑える）
                     natOpen[i] = openness; openSum += openness; openN++;
                 }
@@ -1372,7 +1372,7 @@ public sealed class MultiNationSim
     /// (1976) internal＝番人が計画の中の受けて送る層を自分で数えるため（中身と順は MigrateBetweenNations の旧の前半のまま）。</summary>
     internal List<(World Src, Region SrcR, World Dst, Region DstR, int Cls, double Flow)> PlanCrossBorder()
     {
-        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 診断（UI）：四半期の移民収支カウンタ（無条件に0へ＝滞留しない）
+        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 四半期の移民収支カウンタ（画面と政策の読み）（無条件に0へ＝滞留しない）
         int n = Nations.Count;
         // 1. 行き先の州・機会・座標・受入国の重み・州の受入の上限・居る階級
         var dstA = new double[n];
@@ -1479,7 +1479,7 @@ public sealed class MultiNationSim
         double moved = MoveAbroad(src, dst, sp, dp, flow);
         Instruments.ClsMigEnd(src, dst, sp, dp);
         if (!(moved > 0)) return;
-        src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）：越境の流出/流入
+        src.LastEmigration += moved; dst.LastImmigration += moved;           // 越境の流出と流入の四半期の累計（画面と政策の読み）
     }
 
     /// <summary>
@@ -1616,7 +1616,7 @@ public sealed class MultiNationSim
         // ★支度金＝国庫→呼ばれた本人（⚠受入国の内側で保存する。〔履歴 MultiNationSim.cs#161〕
         double cost = System.Math.Min(perHead * moved, dst.RecruitBudget);   // cost〔履歴 MultiNationSim.cs#162〕（(1976) 支払い率は人数に掛けた＝支度金は満額）
         dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);
-        src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）
+        src.LastEmigration += moved; dst.LastImmigration += moved;           // 越境の流出と流入の四半期の累計（画面と政策の読み）
         (_recruitLog ??= new()).Add((src, dst, moved));                      // ★段2A：発見の伝わりの技師の移動（同じ四半期末の発見の段が読んで空にする）
     }
 

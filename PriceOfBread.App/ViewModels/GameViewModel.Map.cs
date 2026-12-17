@@ -53,7 +53,6 @@ public partial class GameViewModel
     // 州ホバーの「世界の n%」の分母＝財別の世界計。⚠州ごとに組み直すと 162州 × 全モデル国 × 全州 × 全財 の走査になる＝
     // ホバー詳細を作り直す時（RefreshMap の非ズーム）に**1回だけ**組んで全州で使い回す。
     private double[]? _worldProdByGood;   // 生産＝全モデル国の active 州の Market.LastProduced 合算（月次・数量）
-    private double[]? _worldImpByGood;    // 輸入＝全モデル国の World.ImportsByGood 合算（四半期・世界価格建ての額）
     private double _worldProdValueTotal;  // 上の生産量を参照価格で額にした総和（幻の生産の足切りの母数）
     private double _worldImpTotal;        // 上の輸入額の総和（同・輸入側の母数）
 
@@ -848,7 +847,7 @@ public partial class GameViewModel
             if (gi < Catalog.RefPrices.Length) prodValue += prod[gi] * Catalog.RefPrices[gi];
             expValue += exp[gi];
         }
-        _worldProdByGood = prod; _worldImpByGood = exp;
+        _worldProdByGood = prod;
         _worldProdValueTotal = prodValue; _worldImpTotal = expValue;
     }
 

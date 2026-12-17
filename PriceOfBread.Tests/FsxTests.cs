@@ -101,7 +101,7 @@ public class FsxTests(ITestOutputHelper output)
         w.Coef.ForeignBondCapacity = new Share(0);
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);
         foreach (var r in w.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
-        w.LastTariffRevenuePerClearing = (w.Coef.MonthsPerClearing * w.NominalGdpPerMonth).Value;
+        w.LastTariffRevenuePerClearing = w.NominalGdpPerMonth.Value;
         Month(w, 0.5, -Ample);   // r＜1 の月に起債（払えない額が 1 件の額より大きい＝満額の 1 件）
         Assert.True(w.GovDebt.Value > 2e3, $"前提が崩れた：起債が立っていない（{w.GovDebt}）");
         return w;
