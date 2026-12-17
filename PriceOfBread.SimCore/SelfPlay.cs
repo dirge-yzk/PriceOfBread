@@ -636,7 +636,7 @@ public sealed class UtilityAgent : INationAgent
             if (Instruments.On) Instruments.Mobilization(w, mAtWar, mScale, mLosing);
         }
         Apply(w, ChooseStance(w));
-        if (!w.OnGoldStandard && w.CurrencyReformCooldown <= 0
+        if (!w.OnGoldStandard
             && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold)
             && w.NoDevaluationMonths >= w.Coef.CurrencyReformCalmMonths)
             w.RequestCurrencyReform(w.ExchangeRate);
