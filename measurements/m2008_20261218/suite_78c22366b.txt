@@ -1,0 +1,38 @@
+(2008) c289mu フルスイート：木 78c22366b・SKIPINS=1・Tests.Ui 込み・ART=D:/PoB_work/c289mu_art・起動 2026-12-18 01:36:52・終わり 2026-12-18 02:11:35・同時の重い仕事は最初の約 2.5 分だけ 1 本（突然変異の木）
+# (1426) split suite 木=/d/PoB_work/wt_c289mu HEAD=78c22366b 2026-12-18 01:36:52
+list-tests Tests(Category!=FullLength)=3864 分け: H1=36 H2=94 I1=345 I2=437 R=2952 分けの和=3864 Tests.Ui=362 和=4226 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 9 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 547 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 14 s - PriceOfBread.Tests.dll (net10.0) 壁 318 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 5 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 353 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 6 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 419 秒
+Tests R rc=1 失敗!   -失敗:     6、合格:  2946、スキップ:     0、合計:  2952、期間: 18 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 1103 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1103 秒
+  失敗 PriceOfBread.Tests.ConservationTests.国家間移民の段の前後で世界の総人口と基礎貨幣は変わらない [1 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [121 ms]
+  失敗 PriceOfBread.Tests.ImmigrationDemandSaveObTests.T1_書き手の後の計画の流入はセーブの往復でビットが同じで次の四半期の移民制限法も同じ [1 m 24 s]
+  失敗 PriceOfBread.Tests.ConservationTests.越境の出る側は残る人の持ち分で止まり規模の床を持たない [1 s]
+  失敗 PriceOfBread.Tests.ConservationTests.国家間移民の受入は上限以下_閉鎖は開放の2割以下 [10 s]
+  失敗 PriceOfBread.Tests.ConservationTests.国家間移民の流出は行き先の数によらず上限を1回だけ [2 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 53 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2952・合格 2946・失敗 6・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4226・合格 4219・失敗 6・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ConservationTests.国家間移民の受入は上限以下_閉鎖は開放の2割以下;PriceOfBread.Tests.ConservationTests.国家間移民の段の前後で世界の総人口と基礎貨幣は変わらない;PriceOfBread.Tests.ConservationTests.国家間移民の流出は行き先の数によらず上限を1回だけ;PriceOfBread.Tests.ConservationTests.越境の出�
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4226・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-18 02:11:35
+== 赤のクラスだけの回し直し（木 d7c61b9be・試験だけの直し・SimCore 0 行）
+成功!   -失敗:     0、合格:    39、スキップ:     0、合計:    39、期間: 5 m 5 s - PriceOfBread.Tests.dll (net10.0)
+== 旗 0 の盤面（旧の形＝突然変異 M1 を d7c61b9be に入れた使い捨ての木）で直した越境の試験 9 本（ConservationTests の 国家間移民*・越境* と ImmigrationDemandSaveObTests.T1）
+成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+== 直しを外した形（木 78c22366b）では上の 5 件が赤（フルスイートの赤の名）＝直しを外す突然変異の赤
