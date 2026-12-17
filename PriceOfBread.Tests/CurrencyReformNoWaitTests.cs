@@ -101,7 +101,7 @@ public class CurrencyReformNoWaitTests
     {
         var visible = typeof(FiscalTables).GetMethod("CurrencyReformVisible", BindingFlags.NonPublic | BindingFlags.Static)!;
         Assert.NotNull(visible);
-        int rows = 0, open = 0, afterOpen = 0;
+        int rows = 0, open = 0, afterOpen = 0, offMemory = 0;
         foreach (bool after in new[] { false, true })
         foreach (bool broken in new[] { false, true })
         foreach (int calmGap in new[] { -1, 0 })
@@ -120,8 +120,10 @@ public class CurrencyReformNoWaitTests
             Fiscal.Step(w, w.Coef);   // 予約を消化して空にする（この盤面の判定と同じ条件で 2 件目が起きうる）
             int reformedNow = Reforms(w) - (after ? 1 : 0);
             Assert.Equal(broken && calmGap == 0 ? 1 : 0, reformedNow);   // 改革の段の門（記憶と切下げゼロ・待ちは無い）
-            // 改革で記憶が 0 に戻った盤面は、記憶を置き直して画面と AI を比べる
+            // 改革で記憶が 0 に戻った盤面は、記憶を置き直して画面と AI を比べる。記憶の無い盤面は Fiscal.Step が兌換へ戻す＝兌換の外へ置き直す
+            //（置き直さないと記憶の無い盤面は兌換の中で両方偽になり、画面の記憶の門を外しても通る＝突然変異 M6 で見つけた穴）
             w.CumulativeDevaluation = broken ? 2.0 * Line(w) : 0;
+            w.OnGoldStandard = false;
             Assert.Equal(0.0, w.PendingCurrencyReform);
             bool show = (bool)visible.Invoke(null, [w])!;
             new UtilityAgent().DecideQuarter(w);
@@ -129,8 +131,10 @@ public class CurrencyReformNoWaitTests
             Assert.True(show == asked, $"直後={after}・記憶={broken}・切下げゼロの差={calmGap}：画面 {show} ≠ AI の要求 {asked}");
             Assert.Equal(broken && calmGap == 0, show);
             rows++; if (show) open++; if (show && after) afterOpen++;
+            if (!broken && calmGap == 0) offMemory++;
         }
         Assert.Equal(8, rows);
+        Assert.Equal(2, offMemory);   // 記憶だけが欠けた盤面（兌換の外・切下げゼロと財源は揃う）を 2 つ比べた
         Assert.Equal(2, open);
         Assert.Equal(1, afterOpen);   // 改革の直後の盤面で開く（待ちが無い）
     }
