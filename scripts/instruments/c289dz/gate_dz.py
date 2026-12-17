@@ -2,7 +2,8 @@
 """(2007) c289dz 案 B（需要 0 の月の配り率を極限の向きへ）の線の止める線①〜④の紙の台本。
 使い方：python -I -X utf8 gate_dz.py <基線の ins> <腕の ins> [種の起点=1] [種の数=10]
   基線＝計器つきの基線の生（例 D:/PoB_work/keep_2006/base_ins）・腕＝合流の M（種 1〜10）か S11（起点 11）の <出力>/ins。
-  ① 空洞（hollow_regions.py --min 20・region_s）：腕の件の数の合計 ≦ 基線の合計、かつ基線の同じ種に無い州の件で、件の始まりの四半期の州の格が Colonial でない物が 0。
+  ① 空洞（hollow_regions.py --min 20・region_s）：基線の同じ種に無い州の件で、件の始まりの四半期の州の格が Colonial でない物が 0。
+     件の数の合計（腕 ≦ 基線）は記録（追記 3・作者 2026-11-16 ①）。
   ② 動く工場の数（factory_s の factoryActiveCount を全ての国で足す・1800／1850／1900 年の最初の四半期・種の中央値）：腕÷基線 ≦ 10（桁の跳ねで止める）。
      記録：zdfill_s（腕にだけある表）の wake・fillDiff・fillZeroNow の合計。
   ③ 銀（silverst_s・pAg と pAu÷pAg の全ての行の中央値・種をまとめる）：腕÷基線が 0.85〜1.15。
@@ -44,27 +45,36 @@ def hollow_cases(ins, s):
     return cases
 
 
-def tier_at(ins, s, region, q):
+def tiers_at(ins, s, keys):
+    """(region, quarter) の集合の格を、種ごとに表を 1 周だけ読んで返す（追記 3・反証の低の 2）。"""
+    out = {}
+    if not keys:
+        return out
     rs, h = rows(os.path.join(ins, f'region_s{s}.tsv'))
+    ir, iq, it = h['region'], h['quarter'], h['tier']
     for r in rs:
-        if r[h['region']] == region and int(r[h['quarter']]) == q:
-            return r[h['tier']]
-    return '?'
+        k = (r[ir], int(r[iq]))
+        if k in keys:
+            out[k] = r[it]
+    return out
 
 
 def g1(base, arm, seeds):
+    # 追記 3：件の数の合計（腕 ≦ 基線）は記録（作者 2026-11-16 ①）。門は〈基線の同じ種に無く植民地でない州の新しい件 0〉だけ。
     nb = na = 0; new_core = []
     for s in seeds:
         cb = hollow_cases(base, s); ca = hollow_cases(arm, s)
         nb += len(cb); na += len(ca)
         breg = {c[0] for c in cb}
+        keys = {(reg, q) for reg, q in ca if reg not in breg}
+        tiers = tiers_at(arm, s, keys)
         for reg, q in ca:
             if reg not in breg:
-                t = tier_at(arm, s, reg, q)
+                t = tiers.get((reg, q), '?')
                 if t != 'Colonial':
                     new_core.append(f's{s}:{reg}@q{q}:{t}')
-    ok = na <= nb and not new_core
-    print(f'① 空洞 --min 20：基線 {nb}・腕 {na}・基線に無く植民地でない州の件 {len(new_core)} {" ".join(new_core[:10])} → {"PASS" if ok else "FAIL"}')
+    ok = not new_core
+    print(f'① 空洞 --min 20：基線 {nb}・腕 {na}（件の数は記録）・基線に無く植民地でない州の件 {len(new_core)} {" ".join(new_core[:10])} → {"PASS" if ok else "FAIL"}')
     return ok
 
 
