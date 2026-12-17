@@ -1,0 +1,85 @@
+(1989) c286cr 事前登録：通貨改革の 120 か月の待ちを消す（挙動・題の 1 回目）
+書いた担当：Claude Opus 5.5（線の前半）・枝 c286cr（a360a43b7 から）・作業フォルダ D:/PoB_work/c286cr_work
+出発：ORDER 上書き 28 (d)①（＝上書き 27 (c)④）・名簿 46・278〈消す〉・台帳 S21-23〈再改革の禁止〉・作者の決まり〈クールダウン禁止〉。答え待ちなし。
+
+[0] 門の型と A102
+- 門の型〈単体〉。採否の門は単体の機構の試験 R1〜R4 と突然変異の赤だけ。世界（合流の M・S11）は作者の止める線（壊れ・NaN・保存・savetest・発散・空洞化・計算量）だけを読む。改革の件数・間隔・焼いた預金・正統性は記録（止める線にしない）。結果を見た後にこの型を変えない。
+- A102：新しい崖を足さない。改革は国の決定の動詞（World.RequestCurrencyReform）で AI とプレイヤーが同じ口を使う。この線はその入口の門を 1 つ（待ち）外すだけ。旗・係数・状態変数は足さない（上書き 22 (b)①＝欄と係数は同じ線で消す）。
+- (i) 予言した赤・見た赤のまま合流へ出さない。(ii) 題の 1 回目＝前の形なし。
+
+[1] 置き換える旧の規則と、消す名・読み手の全て（a360a43b7 で grep）
+- 旧の規則：改革の後 CurrencyReformCooldownMonths（120）か月は再改革できない（毎月 1 減る待ち）。
+- 消す名：World.CurrencyReformCooldown（World.cs:817・セーブに載る状態）・Coefficients.CurrencyReformCooldownMonths（p03_debt_money.cs:108＝120）。
+- 読み手と書き手（コード）：
+  Fiscal.cs:102 月ごとに 1 減らす／:111 発動の条件 `CurrencyReformCooldown <= 0`／:131 改革の後に待ちを置く
+  SelfPlay.cs:639 AI の要求の条件
+  Display/FiscalTables.cs:266 釦を出す条件（CurrencyReformVisible）
+  Instruments/Instruments.cs:1472 ReformedThisMonth（待ち＝係数の月数で改革の月を見分ける）
+  Tests/CurrencyMemoryFadeTests.cs:149（T4 の前提の Assert）
+- Runner・App・XAML・scripts・measure.sh・batch.sh・POB_COEF の名簿（flag_life.tsv ほか）に名は無い（grep 0）。docs の読み手：機能の台帳 S21-23・洗-S06-149・洗-S09-079（直す）・docs/history と 202611 の材料・ゲーム概要（履歴＝触れない）。
+- 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：この線で消す 46・278。触れずに名指す 123〜125（CurrencyReformBurnCap・BurnShare・LegitimacyHit＝固定の倍率の一掃は ver2.0 の後・A058）・271〜273（国債の 3 つ・財政の大枠の線）。277 は (1984) で消えた。
+- 入れない物：CurrencyReformCalmMonths・NoDevaluationMonths（経済の状態の条件として残す）・焼き方と帳消しの式・DefaultCooldownMonths・EconomyStep.cs・EventRecord.cs・App。
+- 既にある非対称（この線で直さない・記録）：AI の要求（SelfPlay）は財源の比と MonetaryEnabled を見ない＝要求しても Fiscal が退ける（結果は同じ）。画面は財源の比を見る。R3 は財源の門が開いた盤面で比べる。
+
+[2] 計器の見分けの替え方（案 (a) を選ぶ）
+- Instruments.CurrencyReformed(World w)（関数の中で On を読む・On でなければ何もしない）を改革の段から呼ぶ。計器の WState に今月の改革の印（bool・計器の状態・セーブに載らない）を置き、Instruments.Begin（月の頭）で偽に戻す。ReformedThisMonth は印を読む。
+- 案 (b)（出来事の記録）を採らない理由：記録を切った試合（EventLog.Enabled=false）で見えない。
+- OnDoubleReadScanTests の表：Fiscal.cs::Step#0＝4 は変わらない（On の読みは Instruments.cs の新しい関数の中の 1 回＝表に載らない＝変わる件数の予言 0）。
+- 変わる表の列：fiscal_s の currencyReformFlag と currencyMemoryUnfadedStock は、旧と新で同じ月に同じ値（旧＝待ちが係数の月数と等しい月＝改革の月）。列は足さない・消さない。
+- 呼んだ行を鍵に持つ口（World.Transfer の CallerLineNumber）：Fiscal.cs で待ちの 2 行を消すので、改革の焼却（Fiscal.cs の burn の Transfer）より下の行の鍵が 2〜3 行ずれる（腕 Z の既知の揺れ・挙動の線なので腕 Z では判定しない）。route_anchors.tsv は字で鍵を持つ＝変わらない。
+
+[3] 線の頭の式：待ちが無くても改革の直後に再び発動しうるか
+- 改革：CumulativeDevaluation *= 1−CurrencyReformForgiveShare（既定 1＝0 に）。
+- 発動の門（Fiscal）：MonetaryEnabled ∧ ¬OnGoldStandard ∧ 記憶が壊れた（CumulativeDevaluation > CapitalFlightDistrustThreshold（0.02）× 月の名目 GDP）∧ NoDevaluationMonths ≥ CurrencyReformCalmMonths（24）∧ FiscalFundingRatio ≥ GoldStandardMinFunding（0.85）∧（旧のみ）待ち ≤ 0。
+- 既定の係数での最短：改革の月 t0 は切下げゼロ（門が 24 か月を要る）。記憶は 0 から切下げでしか増えない＝記憶が線を越えるには t0+1 以降に切下げが要り、その月 NoDevaluationMonths は 0 に戻る（Simulation.cs:1890）。その後 24 か月の切下げゼロ（その間も四半期ごとに置き換わり率で薄れる＝線の上に残るには切下げの額 > 線×(1−r)^−8 程度）。＝次の発動は早くて t0+25 か月（AI は四半期の頭に要求＝t0+25〜27）。旧の待ち 120 か月より短い。
+- 帳消しの割合 < 1 の係数（POB_COEF）では記憶が線の上に残り得る＝切下げゼロが続けば翌月にも発動する（R1 の盤面はこれと同じ〈翌月に記憶を置き直す〉形）。
+
+[4] 線の頭の数（基線の生・台本 scripts/instruments/c286cr/head_cr.py・母集合＝fiscal_s の計器が選んだ 9 国・月の行）
+- 数え方 A（記録の印）：改革の月＝currencyReformFlag=1。
+- 数え方 B（門の再現）：記憶 > 線 ∧ onGold=0 ∧ 切下げゼロの連続 ≥ 24（devaluedPerMonth から数える）。財源の比と MonetaryEnabled は表に無い＝上界。〈待ちだけが止めた月〉＝B が揃い、同じ国の前の改革から 120 か月の内の月。
+- D:/PoB_work/keep_1988/base_ins（種 1〜10）：改革 2 件（種 5 アメリカ 月 1891・種 7 イギリス 月 115）・同じ国の 2 件目なし（間隔なし）・B が揃う月 4（イギリス 3・アメリカ 1）・待ちだけが止めた月 0（四半期 0）。
+- E:/PoB_work/keep_1988/a11（種 11〜20）：改革 1 件（種 18 イギリス 月 121）・B が揃う月 3・待ちだけが止めた月 0。
+- E:/PoB_work/keep_1711/n1 は記憶の列が無い（古い計器）＝数えられない（記録）。
+- (iv) 基線で狙いの量が届く上界：待ちが止めた月 0＝この 10 種の世界では待ちは一度も効いていない。世界の腕（M）は 9 国の表の上でほぼ同じ軌道になる見込み（効きが無くても、門は単体なので赤にならない＝世界の門は止める線だけ）。基線と N1 の組で門を当てる＝N1 は列が無く当てられない（記録）。
+
+[5] 予言（記録・止める線にしない・2 つの数え方）
+- A：M の種 1〜10 の改革の件数 2（基線と同じ）・同じ国の 2 件目 0・間隔なし。S11 の種 11〜20 は 1。
+- B：待ちだけが止めた月 0 → 新の世界で〈待ちが無いので起きた改革〉は 0 件。
+- 焼いた預金の和・正統性の落ち：基線と同じ（新÷旧＝1.00）。9 国の外（52 国）は表に無い＝数えない（読み手の限界）。
+- 合流の読み手：head_cr.py を基線と腕の生に掛け、2 行（改革の件数・待ちだけが止めた月）を並べる。腕の側の〈待ちだけが止めた月〉は〈旧の規則なら止めた改革〉＝同じ国の 120 か月の内の 2 件目の数（gaps の 120 以下の数）で読む。
+
+[6] 計算量：.cost の推定 0 秒（毎月 1 回の整数の比べと減算を消す・改革の月に計器の印を 1 つ置く）。
+
+[7] 試験（盤面は試験の中で置く）
+- 新しいファイル 1 つ PriceOfBread.Tests/CurrencyReformNoWaitTests.cs：
+  R1a 改革の翌月に記憶を壊し直し、切下げゼロと財源の条件が揃えば、再び発動する（Fiscal.Step を 2 回・出来事の記録 2 件・記憶 0）。
+  R1b 月の駆動（MultiNationSim.StepDay を 1 か月分ずつ）を通る盤面で、2 か月続けて要求すると 2 か月とも発動する。
+  R2 対照（全て揃う）は発動し、切下げゼロの月数（23＜24）・財源の比（門を 1 を超えて置く）・記憶（0）のどれか 1 つを欠くと発動しない。
+  R3 同じ盤面の格子（記憶 壊れ／壊れず × 切下げゼロ 23／24 × 改革の直後／前）で、AI の要求（UtilityAgent.DecideQuarter の後の PendingCurrencyReform>0）と画面の釦（FiscalTables.CurrencyReformVisible を反射で呼ぶ）が一致し、改革の直後の盤面で両方が真。
+- CurrencyMemoryFadeTests の作り直し：
+  T4 の前提の Assert（:149 待ちの欄＝係数の月数）→ 出来事の記録に通貨改革が 1 件（性質＝〈改革が起きた〉は残す）。
+  R4（T8 として足す）計器つきの月の駆動で、決めた月に改革を起こし、fiscal_s の currencyReformFlag がその国のその月だけ 1・他の月 0、その月の currencyMemoryUnfadedStock が赦しの割合を掛けた値。
+- 書き換える試験 1 件（CurrencyMemoryFadeTests.T4 の 1 行）・足す試験 5 件（R1a・R1b・R2・R3・R4）。名簿の番人 RetiredNameRosterTests に 1 行（CurrencyReformCooldown(Months)?）。WriterRatchetTests に待ちの欄の行は無い（grep 0）＝取り直しなし。DormantIdentityTests に名は無い。
+- 旧の規則を固定する試験の一覧（grep の結果）：CurrencyMemoryFadeTests.cs:149 だけ（EventRecordTests・FiscalTests・UnitTypeTests・DormantIdentityTests は待ちを読まない）。
+
+[8] 旧の木（a360a43b7＝旗 0 に当たる〈何もしない〉形）で門が落ちることの確かめ（紙の台本の代わりに試験を旧の木に当てる）
+- R1a・R1b：旧の木では 2 回目が待ちで止まる＝赤の予言。R3：旧の木では改革の直後の盤面で両方偽＝〈直後に両方真〉で赤の予言。R2・R4：旧の木でも緑の予言（条件の門と計器の見分けは旧でも働く＝働きの番人）。
+- 結果は measurements/m1989_20261217_oldtree_cr.txt に書く。
+
+[9] 突然変異（使い捨ての木・出力は measurements/m1989_20261217_mut_cr.txt）
+| 突然変異 | 赤の予言 |
+| M1 Fiscal・World・係数の待ち（欄・減らす・門・置く）を旧の木の字のまま戻す（SelfPlay と画面は新のまま） | R1a・R1b 赤 |
+| M2 Fiscal の切下げゼロの門を外す | R2 赤 |
+| M3 計器の見分け ReformedThisMonth を常に偽 | R4 赤 |
+| M4 M1 の待ちを戻した上で、画面の釦の条件にだけ `CurrencyReformCooldown <= 0` を戻す | R3 赤（R1 も赤） |
+| M5 計器の印を月の頭で戻さない | R4 赤（改革の翌月以後も 1） |
+
+[10] 走査の番人の点検（㉘）
+- 工業化度の読み手の許可表：触れない。`new MoneyStock(` の件数：SimCore 61・変わらない（予言）。route_anchors.tsv の鍵の行：通貨改革の焼却の行は字のまま（変わらない）。WriterRatchetTests の宣言の表：待ちの欄の行なし。OnDoubleReadScanTests：変わる件数 0（[2]）。RetiredNameRosterTests：名を 1 行足す（SimCore・Display・App・Runner の残り 0 の予言）。
+- ㉜ 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep：CurrencyReformCooldown を名指す試験は CurrencyMemoryFadeTests.cs:149 だけ。
+
+[11] 空洞化の判定の基準（この回の止める線を写す）：an_h2.py -v4・ピークの 1/10 未満・規則 A2 の例外以外・その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ）。
+
+[12] 合流の腕 Z に渡す宣言：なし（挙動の線＝腕 Z の木 A に入らない）。--grown-ok・--added-tables・--added-cols・--cost-allow・--tests-delta は無し。試験の件数は +5（R1a・R1b・R2・R3・R4）。
+
+[13] 重なり（㉞）：pb＝EconomyStep.cs・Colonial.cs、rn＝Catalog.cs・goods.json・App、fu＝InstrumentsSubst.cs・docs/機能の台帳.md の S04-25、zd＝docs/分野の参照表.md。cr の機能の台帳の行（S21-23・洗-S06-149・洗-S09-079）は fu の S04-25 と別の行。Instruments.cs は cr だけ（fu は InstrumentsSubst.cs）。
