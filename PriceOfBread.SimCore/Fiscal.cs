@@ -2,7 +2,7 @@
 
 public static class Fiscal
 {
-    private const double ForeignBondYieldRatioCap = 3.0;
+    // (1997) c287hc 外国の利回り比の上限 3.0（ForeignBondYieldRatioCap）は消した＝比は下だけ 0 で切る（名簿 272・世界の比の最大は紙で 2.469）。行数はここで保つ＝[CallerLineNumber] の鍵を動かさない
     private static readonly RatioToGdpYear DebtToGdpYearUnbounded = new(DebtRatioUnbounded);
     private const double DebtRatioUnbounded = 1e9;
 
@@ -367,7 +367,7 @@ public static class Fiscal
         double capSavings = CapitalMarket.InvestorSavings(w);
         double openness = w.CapitalControlLaw ? PoliticalQuantities.Clamp01(c.CapitalControlOpenness.Value) : 1.0;
         double domesticPool = capSavings * c.BondAppetite.Value;
-        double foreignPool = openness * c.ForeignBondCapacity.Value * Math.Max(0, nominalGdp) * Math.Clamp(c.BondBaseRatePerYear.Value / Math.Max(1e-9, w.GovBondRatePerYear.Value), 0, ForeignBondYieldRatioCap);
+        double foreignPool = openness * c.ForeignBondCapacity.Value * Math.Max(0, nominalGdp) * Math.Max(0, c.BondBaseRatePerYear.Value / Math.Max(1e-9, w.GovBondRatePerYear.Value));
         double foreignPoolRaw = foreignPool;
         foreignPool = Math.Min(foreignPool, Math.Max(0.0, w.ForeignBondInvestorPool));
         double pool = domesticPool + foreignPool;

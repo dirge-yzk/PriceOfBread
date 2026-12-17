@@ -61,7 +61,7 @@ public partial class GameViewModel
     private readonly Dictionary<Colony, MapHoverInfo> _colHoverCache = new();
     private readonly Dictionary<string, List<Chokepoint>> _cpByHost = new();
     private double _zd = 1.0;   // サイズ用ズーム係数（5.0でクランプ＝それ以上ズームしても文字/線が縮まない）
-    // 02断線走査2026-07-28：講和の優先割譲（Colony.PlayerInterest）の唯一の書き手＝他国植民地のクリックで狙いを付ける（再クリックで解除・地名を金で表示）
+    // 02断線走査2026-07-28：講和の優先割譲（Colony.PlayerInterest）の書き手は World.cs:1784（Invade の interest）＝ここは他国植民地のクリックで狙いを付ける口（再クリックで解除・地名を金で表示）
     private SimCore.Colony? _interestColony;
     private static readonly IBrush InterestBrush = new SolidColorBrush(Color.Parse("#C9A227"));
     public void ToggleColonyInterest(SimCore.Colony col)
