@@ -82,12 +82,6 @@ public static class Privileges
             double take = w.PrivilegeTakeMonth[k];
             w.PrivilegeTakeYear[k] = w.PrivilegeTakeYear[k] * (1.0 - dt) + take;
             bool active = take > 0;
-            if (c.PrivilegeStripMilitancy > 0 && !active && w.PrivilegeHeldYears[k] > 0 && w.PrivilegeLastActive[k])
-            {
-                double anger = c.PrivilegeStripMilitancy * Strength(w, c, k);
-                foreach (var p in w.AllPops()) if (HeldBy(k, p.ClassId) && !p.IsSoldier) p.Militancy = System.Math.Min(1.0, p.Militancy + anger);
-                w.LogAdd(EventForm.PrivilegeStripped, w.Year, [EventRef.Scope(w.SelfPower)], Names[k], anger);
-            }
             w.PrivilegeLastActive[k] = active;
             if (w.PrivilegeHeldYears[k] < 0) w.PrivilegeHeldYears[k] = active ? c.DominanceMatureYears : 0;
             w.PrivilegeHeldYears[k] = active ? w.PrivilegeHeldYears[k] + dt : System.Math.Max(0, w.PrivilegeHeldYears[k] - dt);

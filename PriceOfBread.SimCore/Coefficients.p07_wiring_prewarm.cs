@@ -46,7 +46,7 @@ public sealed partial class Coefficients
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
     // --- POP動詞 ---
-    public double ConscriptGrievanceRate = 0.05;      // 戦時の強制徴兵（徴兵法≥選抜の国・総動員はその深さを上げる）で徴兵された階級の闘争度加算×徴兵率＝E5徴兵法の一般効果
+    public double ConscriptLossWeight = 4.0;          // (1984) 闘争度の目標の喪失の項：戦時の州の兵÷(兵＋庶民) の重み（大衆の層だけ・復員で消える水準の項・戦時の兵の割合の 9 割 0.027 で 0.1 前後・設計 §3〈AI の推奨・確認待ち〉）
 
     // --- 軍需調達（国家が軍需財を消費＝死蔵解消。財源は国庫→生産者で保存。戦時増＝武器需要ブーム）---
     public int[] MilitaryGoods = [Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId, Catalog.SteamshipId, Catalog.HorseId, Catalog.AutomobileId];   // 裸の127をHorseIdへ＋自動車132を輜重へ（馬と併存＝WWIも馬匹依存だが自動車が食い込む。晩期のみ実需（旧の DemandOnset1 は削除済み）） // 小銃・弾薬・火砲・軍艦・汽船・馬・自動車
@@ -92,7 +92,6 @@ public sealed partial class Coefficients
     public double DistanceWarDecay = 1.0;         // 戦力投射の距離減衰（1あたり1万km）
     public double HomeDefenseBonus = 1.25;        // 本土防衛の地の利（抽象標的＝自領で戦う側は投射せず守りに専念）
     public double InvadeSeaControlMin = 0.45;     // 海越え侵略に要る最低制海権（弱海軍の内陸国は海外植民地を取れない＝英の海上覇権が意味を持つ）
-    public double PushUnrestWeight = 0.5;            // 移民のプッシュ要因：地域の不満（迫害・治安悪化）が土地機会を下げ流出を促す（ポグロム型）
 
     // === 開始前の助走（作者裁定2026-08-10「助走をプレイヤーの世界と自己対戦バッチで統一し、延長する」）===
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）

@@ -133,8 +133,8 @@ public static class Territory
         double wagePull = Math.Max(OpportunityFactorFloor, 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0));
         if (!(pop >= 1.0)) return r.ProductivityBonus * wagePull * land;
         double unemp = 0; foreach (var p in r.Pops) if (!p.IsSoldier) unemp += p.Size * p.UnemploymentRate.Value;
-        double unrest = Politics.AvgRegionMilitancy(r);
-        double pushPenalty = 1.0 - c.PushUnrestWeight * unrest - c.CrimePushWeight * r.CrimeRate;
+        double unrest = Politics.AvgRegionDiscontent(r, c);   // (1984) 移りの押しは州の不満度（暮らしの落ち込み）を読む＝闘争度を読まない（上書き 27 (c)・A103・名簿 212 の係数 PushUnrestWeight は消した）
+        double pushPenalty = 1.0 - unrest - c.CrimePushWeight * r.CrimeRate;
         double housingFriction = 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill);
         return r.ProductivityBonus * wagePull * land * (1.0 - unemp / pop) * Math.Max(OpportunityFactorFloor, pushPenalty) * Math.Max(OpportunityFactorFloor, housingFriction);
     }

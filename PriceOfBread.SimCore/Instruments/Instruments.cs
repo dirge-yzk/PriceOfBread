@@ -1937,16 +1937,16 @@ public static partial class Instruments
             var extraRows = RegionExtraRows(w);   // (1386) 末尾 7 列（国ごとに ShareBasis と産出の和を 1 回）
             foreach (var r in w.Regions)
             {
-                double pop = 0, rural = 0, unemp = 0, unrest = 0, foodMet = 0, foodNeed = 0, earned = 0;
+                double pop = 0, rural = 0, unemp = 0, foodMet = 0, foodNeed = 0, earned = 0;
                 foreach (var p in r.Pops)
                 {
                     pop += p.Size; if (!p.IsUrban) rural += p.Size;
-                    unemp += p.Size * p.UnemploymentRate.Value; unrest += p.Size * p.Militancy; foodMet += p.FoodMet; foodNeed += p.FoodNeed;   earned += Calendar.OneMonthOf(p.LastEarnedPerMonth).Value;   // Value〔履歴 Instruments.cs#425〕
+                    unemp += p.Size * p.UnemploymentRate.Value; foodMet += p.FoodMet; foodNeed += p.FoodNeed;   earned += Calendar.OneMonthOf(p.LastEarnedPerMonth).Value;   // Value〔履歴 Instruments.cs#425〕
                 }
                 double floor = Territory.OpportunityFactorFloor;
                 double wage = Math.Max(floor, 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0));
                 double emp = pop >= 1.0 ? 1.0 - unemp / pop : 1.0;
-                double push = pop >= 1.0 ? Math.Max(floor, 1.0 - c.PushUnrestWeight * (unrest / pop) - c.CrimePushWeight * r.CrimeRate) : 1.0;
+                double push = pop >= 1.0 ? Math.Max(floor, 1.0 - Politics.AvgRegionDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate) : 1.0;   // (1984) Territory.Opportunity の押しと同じ（州の不満度）
                 double hous = pop >= 1.0 ? Math.Max(floor, 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill)) : 1.0;
                 var f = FlowOf(r);
                 sk.Region.WriteLine(string.Join('\t', I(q), I(year), I(i), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(rural),

@@ -322,15 +322,15 @@ internal static class PlayHarness
         double pop = 0, urbanPop = 0, lit = 0, cons = 0, savings = 0;
         var byClass = new Dictionary<int, (double size, double lit, double sat, double mil, double sav)>();
         var classNames = new SortedDictionary<int, string>();   // ★(405) 階級の番号→名前の表（POP の ClassName の最初の非空）＝報告の階級を番号でなく名前で読める
-        var milByClass = new Dictionary<int, double[]>();   // ★(410) 闘争度の目標の 4 本（Pop.MilVoice ほか・★(551) 生活の欄は削除）の人口加重和：階級ごと（画面の階級の表と同じ母集団＝階級の全 POP）
-        var milMass = new double[3]; double massSize = 0;   // ★(410) 同・大衆（ヘッダーの闘争度と同じ母集団＝Politics.IsMassPop）
+        var milByClass = new Dictionary<int, double[]>();   // ★(410) 闘争度の目標の 2 本（(1984) Pop.MilLoss と MilFamine）の人口加重和：階級ごと（画面の階級の表と同じ母集団＝階級の全 POP）
+        var milMass = new double[2]; double massSize = 0;   // ★(410) 同・大衆（ヘッダーの闘争度と同じ母集団＝Politics.IsMassPop）
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
             {
                 if (p.ClassName.Length > 0 && !classNames.ContainsKey(p.ClassId)) classNames[p.ClassId] = p.ClassName;
-                if (!milByClass.TryGetValue(p.ClassId, out var mc)) milByClass[p.ClassId] = mc = new double[3];
-                double[] mp = [p.MilVoice, p.MilNation, p.MilFamine];
+                if (!milByClass.TryGetValue(p.ClassId, out var mc)) milByClass[p.ClassId] = mc = new double[2];
+                double[] mp = [p.MilLoss, p.MilFamine];
                 for (int k = 0; k < mp.Length; k++) mc[k] += mp[k] * p.Size;
                 if (Politics.IsMassPop(p)) { for (int k = 0; k < mp.Length; k++) milMass[k] += mp[k] * p.Size; massSize += p.Size; }
                 pop += p.Size; if (p.IsUrban) urbanPop += p.Size;

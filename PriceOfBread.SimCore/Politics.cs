@@ -77,37 +77,22 @@ public static class Politics
         return PoliticalQuantities.Clamp01(drive);
     }
 
-    internal static double EffectiveVoice(World w, Coefficients c, Pop p)
-    {
-        double effVoice = InterestGroups.FranchiseVoice(p, w.Suffrage, c);
-        {
-            double reality = PolicyPreferences.HasLegislature(w.Polity)
-                ? (w.SecretBallot == SecretBallotLaw.Secret ? 1.0 : c.OpenBallotReality)
-                : c.PaperFranchiseReality;
-            effVoice *= reality;
-        }
-        return effVoice;
-    }
+    internal static double Discontent(World w, Coefficients c, Pop p) => LivingDiscontent(c, p);
 
-    internal static double Discontent(World w, Coefficients c, Pop p)
+    private static double LivingDiscontent(Coefficients c, Pop p)
     {
         // (1371)(1670) 不満度 D＝Clamp01(WantWeight×Pos(R−s))・声の項を持たない（(1846) 読まない引数 2 つと法の隔たりの係数を消した）
         double want = LivingWant(p);
         return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
     }
 
-    private static double PoliticalTerm(World w, Coefficients c, Pop p, double distance)
-        => c.PoliticalDistanceWeight * LawDistance(w, c, p, distance);
-
-    private static double AxisDistance(Pop p, double[] regimeCoord)
+    /// <summary>(1984) 州の不満度の人口平均（庶民＝<see cref="AvgRegionMilitancy"/> と同じ母集合・式は <see cref="Discontent"/> と同じ）＝移りの押し（Territory.Opportunity）が読む（上書き 27 (c)・A103＝移りは闘争度を読まない）。</summary>
+    internal static double AvgRegionDiscontent(Region r, Coefficients c)
     {
-        Span<double> ideal = stackalloc double[4]; Ideologies.IdealPointInto(p.IdeologyShares, ideal);
-        double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regimeCoord[i]; pd2 += x * x; }
-        return Math.Sqrt(pd2) * 0.5;
+        double dis = 0, size = 0;
+        foreach (var p in r.Pops) if (p.IsCommoner) { dis += LivingDiscontent(c, p) * p.Size; size += p.Size; }
+        return size > 1e-9 ? dis / size : 0;
     }
-
-    private static double LawDistance(World w, Coefficients c, Pop p, double distance)
-        => Math.Min(p.Consciousness, p.Literacy) * (1.0 - EffectiveVoice(w, c, p)) * distance;
 
     /// <summary>保持力 Coercion の式（Step が毎四半期 w.Coercion へ書く）。
     /// BaseCoercion × 正統性 × 支払い率（厭戦も戦時も読まない）。</summary>
@@ -116,16 +101,27 @@ public static class Politics
         return w.BaseCoercion * w.Legitimacy * w.FiscalFundingRatio.Value;
     }
 
-    /// <summary>(1981) 闘争度の目標の 3 項＝法（政治）の隔たり・民族（×排除の残り）・飢えを返す（足す順は呼び手の voice＋nation＋famine のまま）。
+    /// <summary>(1984) 闘争度の目標の 2 項＝権力の喪失と飢え（作者 12-16・台帳 A103「権力の喪失と飢えの 2 つだけ」・設計 militancy_two_1216.md §3〈AI の推奨・確認待ち〉）。
+    /// 喪失＝少数派（MinorityMilitancy×(1−中核)×州の算入の残り）＋外国の支配（ForeignRuleLossWeight×州の Rule[2]）＋徴兵（ConscriptLossWeight×州の徴兵の割合・大衆の層だけ）。
+    /// foreignRule＝州の支配のうち外国の分（Rule[0] と Dominance は闘争度を読んで決まるので読まない＝輪にしない）。conscriptShare＝戦時の州の兵÷(兵＋庶民)・平時は 0（呼び手が州ごとに 1 回出す）。
     /// [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。</summary>
-    internal static (double Voice, double Nation, double Famine) MilitancyTargetTerms(World w, Coefficients c, Pop p, double[] regimeCoord, double inclusionLeft)
+    internal static (double Loss, double Famine) MilitancyTargetTerms(World w, Coefficients c, Pop p, double inclusionLeft, double foreignRule, double conscriptShare)
     {
-        double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
         double minorityMil = MinorityMilitancyDrive(w, c, p);
         if (w.EthnicEnabled)
             minorityMil *= inclusionLeft;
+        double loss = minorityMil + c.ForeignRuleLossWeight * foreignRule + (IsMassPop(p) ? c.ConscriptLossWeight * conscriptShare : 0);
         double famineMil = FamineDrive(p, c);
-        return (voice, minorityMil, famineMil);
+        return (loss, famineMil);
+    }
+
+    /// <summary>(1984) 州の徴兵の割合＝国が戦時なら州の兵÷(州の兵＋州の庶民)・平時と分母 0 は 0（復員で兵が庶民へ戻ると消える）。</summary>
+    internal static double RegionConscriptShare(Region r, bool atWar)
+    {
+        if (!atWar) return 0;
+        double soldiers = 0, commoners = 0;
+        foreach (var p in r.Pops) { if (p.IsSoldier) soldiers += p.Size; else if (p.IsCommoner) commoners += p.Size; }
+        return soldiers + commoners > 1e-9 ? soldiers / (soldiers + commoners) : 0;
     }
 
     public static void Step(World w, Coefficients c)
@@ -150,11 +146,12 @@ public static class Politics
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
-        double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+        bool atWarNow = w.AtWarNow;   // (1984) 徴兵の項の戦時（Simulation の atWarNation と同じ読み）
         bool clergyModeled = false; double clergySize = 0;
         foreach (var milReg in w.Regions)
         {
         double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
+        double foreignRule = milReg.Rule.Length == 4 ? milReg.Rule[2] : 0, conscriptShare = RegionConscriptShare(milReg, atWarNow);   // (1984) 州ごとに 1 回（環の中で兵と庶民の人数と Rule は書かれない）
         foreach (var p in milReg.Pops)
         {
         {
@@ -172,14 +169,13 @@ public static class Politics
             if (p.LivingRef < 0) p.LivingRef = p.NeedFill;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
-            var (voice, minorityMil, famineMil) = MilitancyTargetTerms(w, c, p, regimeCoord, inclusionLeft);
-            // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／飢餓の 3 本（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
+            var (loss, famineMil) = MilitancyTargetTerms(w, c, p, inclusionLeft, foreignRule, conscriptShare);
+            // [PORT:P1] 闘争度targetへの寄与（加算項）＝権力の喪失／飢餓の 2 本（(1984) 法の隔たりは消した・生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
             {
-                p.MilVoice = voice;
-                p.MilNation = minorityMil;
+                p.MilLoss = loss;
                 p.MilFamine = famineMil;
             }
-            double sum = voice + minorityMil + famineMil;
+            double sum = loss + famineMil;
             double target = PoliticalQuantities.Clamp01(sum);
             p.Militancy = PoliticalQuantities.Toward(p.Militancy, target, c.MilitancySpeed);
             if (c.LivingRefSpeed > 0)

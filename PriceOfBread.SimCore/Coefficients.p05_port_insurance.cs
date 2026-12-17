@@ -31,7 +31,6 @@ public sealed partial class Coefficients
     public double CessionUnified = 0;               // 0＝今の 4 経路（ColonyList の奪取・植民地格の州の複数割譲・境界改定・戦利品）の候補と費用と予算のまま・1 ビットも変わらない
     public FractionPerQuarter DefeatShockDecayPerQuarter = FractionPerQuarter.FromQuarter(0.15);   // 敗戦ショックと戦勝ショックの四半期の減る割合（残る分は 1−これ＝0.85・1.0 から数年で消える）
     public double DefeatShockLegitWeight = 0.075;  // 敗戦ショック→正統性の低下幅（leg −= これ×DefeatShock）
-    public double CededColonyMilitancy = 0.3;      // 移転州（被征服地）の pop に上乗せする不満（征服への反発＝高すぎると即分離）
     public double RevanchismTension = 70.0;        // 復讐心：領土を奪われた国が勝者へ抱く恒久的遺恨（緊張上乗せ・ライバル閾値40超で失地回復戦を駆動）
     public double ConcertReparationRestraint = 0.04;  // 会議外交＝ウィーン体制（傍観する非交戦列強が勝者の賠償を削る＝サンステファノ→ベルリン1878）
     public double ConcertRestraintMax = 0.5;         // 抑制の上限（会議度が高くても賠償の半分まで）
