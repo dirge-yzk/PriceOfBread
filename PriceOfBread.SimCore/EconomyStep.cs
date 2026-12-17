@@ -1460,14 +1460,14 @@ public static class EconomyStep
                               + inputTrickle[gi];
             double available = p2 ? m.Stock : m.Stock + produced[gi];   // (1714) 2 回目の在庫＝1 回目の残り
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
-            double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : 0; if (!p2) ration[gi] = rationNow;   // (1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）
-            if (gi == coef.SoapGoodId) region.SoapFill = ration[gi];   // 石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
+            double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : (available > 1e-12 ? 1.0 : 0); if (!p2) ration[gi] = rationNow;   // (1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）・(2007) c289dz 需要 0 の月は min(1, 届く量÷需要) の需要→0 の極限（届く量が正なら 1・0 なら 0）。渡しと払いは coreSold＝0 のまま
+            if (gi == coef.SoapGoodId) region.SoapFill = coreDemand > 1e-12 ? ration[gi] : 0;   // (2007) 需要 0＝誰も使っていない＝0（需要で読む）。石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
                 foreach (var p in region.Pops) p.NewsFill = p.GoodNeed > Eps ? PoliticalQuantities.Clamp01(p.GoodDemand * ration[gi] / p.GoodNeed) : 0;
             else if (gi == Catalog.RadioId)
                 foreach (var p in region.Pops) p.RadioFill = !needless && p.GoodNeed > Eps ? PoliticalQuantities.Clamp01(p.GoodDemand * ration[gi] / p.GoodNeed) : 0;   // 必要の無い財＝必要0＝0（作業欄は前の財の値＝読まない）
-            if (housingGood) region.HousingFill = housingGate > 0 ? ration[gi] : 1.0;   // 住居充足＝移民摩擦へ。都市化ゲート未満の州＝住居需要なし＝過密なし(1.0)
+            if (housingGood) region.HousingFill = housingGate > 0 ? (coreDemand > 1e-12 ? ration[gi] : 0) : 1.0;   // (2007) 門の開いた州で需要 0＝家計が住居を買えない＝0（需要で読む）。住居充足＝移民摩擦へ。都市化ゲート未満の州＝住居需要なし＝過密なし(1.0)
             // 価格はコア＋効率化の総需要で形成＝高需要なら高騰し、profit-gateで効率化用途が自然に買い控える（史実の奪い合い）。〔履歴 EconomyStep.cs#232〕
             double effResid = Math.Max(0, available - coreSold);
             double effSold = !p2 && effDemand[gi] > 1e-12 ? Math.Min(effResid, effDemand[gi]) : 0;
@@ -1561,7 +1561,7 @@ public static class EconomyStep
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // 供給が足りる月は want == boughtQty で 0 を足さない）〔履歴 EconomyStep.cs#247〕
                 }
-                ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : 0;
+                ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : (available > 1e-12 ? 1.0 : 0);   // (2007) c289dz 需要 0 の月は極限の向き（:1463 と同じ）
             }
             else
             {
