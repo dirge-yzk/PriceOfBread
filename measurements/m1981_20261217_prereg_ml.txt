@@ -11,3 +11,5 @@
     書き換える試験：StateFactoryTests 1 本（消した名の試験・点火の半分を削除）・DormantIdentityTests 1 行・RetiredNameRosterTests 1 行（足し）。
 [4] 腕 Z への宣言（合流が dn・zm と同じ木で段 2 に渡す）：素の 5 種・計器つき 10 種が m1979 と名乗り行を除いて全行一致。宣言は行の鍵のずれだけ＝Politics.cs の MilitancyTargetTerms 関数の挿入（Step の定義より前）で Step 以降の呼んだ行（CallerLineNumber）が +14 行ずれる・World.cs:1956 より後が −2 行ずれる（腕 Z の既知の揺れ）。--tests-delta は +1（M1）−0（StateFactoryTests は本数を保つ）。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。自前の ident は回さない。
+
+[追記・全試験の後] FlagLifeTableTests の読み損ねの床（行数 >= 96）が、表から SoeSaleMilitancyCeil の 1 行を消して 95 行になり赤（予言から漏れた件数の番人＝★(764) の静的な件数・消した行の分だけ −1）。床を 95 へ（読み損ねの検知の目的は同じ・件数は消した行数と一致）。結果の後の変更と名乗る。
