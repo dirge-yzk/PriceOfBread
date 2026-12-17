@@ -8,7 +8,7 @@ public static partial class Instruments
 {
     internal const string NsrateHeaderText = "quarter\tyear\tnationUid\tnation\tregion\tgood\trgo\teligible\tscale\tbuiltScale\tdS\tt0\tm\twOther\tvB\tvBar\tfallback\toldRate\tnewRate";
 
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<string>> NsrateRows = new();
+    internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<string>> NsrateRows = new();   // 試験 R1 が読む
 
     /// <summary>候補 <paramref name="pr"/>（席の道でない）の旧と新の率を数え、書く行なら溜める（四半期の末に <see cref="NsrateFold"/> が書く）。</summary>
     internal static void NsrateRow(World w, Region rg, Producer pr)
