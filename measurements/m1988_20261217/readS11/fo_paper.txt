@@ -1,0 +1,11 @@
+# c285fo 紙の台本  基線=E:/PoB_work/keep_1964/a11  腕=E:/PoB_work/m1988S_work/out_m1988S_10_s11/ins  種 11〜20
+種の数	基線 0	腕 0	腕÷基線 -
+国営の着工（startedCount の和）	基線 0.0	腕 0.0	腕÷基線 -
+国営の着工（startedGoods の財ごとの和＝2 つ目の数え）	基線 0	腕 0	腕÷基線 -
+新しい国営の作り手（capvan stateNewN の和）	基線 0.0	腕 0.0	腕÷基線 -
+工事中の割合（stateProdBuildingCount÷stateProdCount の和）	基線 nan	腕 nan	腕÷基線 nan
+選びの州の回（pickRegions）	基線 0.0	腕 0.0	腕÷基線 -
+旧の選びと新の選びが違う割合（pickDiff÷pickRegions）	基線 nan	腕 nan	腕÷基線 nan
+州×財の信号の席で重みを付けた埋まり（国×四半期）の 10・25・50・75・90%	基線 nan nan nan nan nan	腕 nan nan nan nan nan	腕÷基線 -
+埋まり 0.5 未満の国×四半期の割合	基線 nan	腕 nan	腕÷基線 nan
+着工の財の上位 8	基線 	腕 	腕÷基線 -
