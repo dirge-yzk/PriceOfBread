@@ -1,0 +1,9 @@
+置き換えた：1 箇所・D:/PoB_work/c288cq_work/mut/PriceOfBread.SimCore/Politics.cs・68307 → 68279 バイト
+ PriceOfBread.SimCore/Politics.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+緑	PriceOfBread.Tests.ConscriptWarGateTests.C1_外国と戦時でも志願兵の国では徴兵の項が立たない
+緑	PriceOfBread.Tests.ConscriptWarGateTests.C2_外国と戦時の徴兵の国では項が旧の式とビットで同じ(law: Selective)
+緑	PriceOfBread.Tests.ConscriptWarGateTests.C2_外国と戦時の徴兵の国では項が旧の式とビットで同じ(law: Universal)
+赤	PriceOfBread.Tests.ConscriptWarGateTests.C3_内戦だけの国では徴兵の項が立たない
+緑	PriceOfBread.Tests.ConscriptWarGateTests.C4_内戦と外国の戦争が重なる国では項が立つ
+計 Failed=1 Passed=4
