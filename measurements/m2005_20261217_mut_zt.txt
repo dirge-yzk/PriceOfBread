@@ -1,0 +1,6 @@
+m2005 突然変異 m_zt1：CapitalMarket.cs:185 の AlignClaims(nations); の呼びを消す（使い捨ての木・ForeignClaimsAlignTests だけ）
+結果：失敗 1（T4）・合格 3（T1・T2・T3）・合計 4　＝予言どおり（T4 赤・T2 緑）
+[xUnit.net 00:00:08.59]     PriceOfBread.Tests.ForeignClaimsAlignTests.T4_外債が全て0になった次の期も債権は戻らない [FAIL]
+   1 期目：債権が 100 に戻った（0 のはず）
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+走査の束 fixed28＋scan＋ForeignClaimsAlignTests：失敗 0・合格 308・合計 308（11 分 17 秒）
