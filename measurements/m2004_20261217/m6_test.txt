@@ -1,0 +1,95 @@
+  復元対象のプロジェクトを決定しています...
+  D:\PoB_work\wt_c288nf\PriceOfBread.Display\PriceOfBread.Display.csproj を復元しました (102 ミリ秒)。
+  D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj を復元しました (100 ミリ秒)。
+  D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj を復元しました (285 ミリ秒)。
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\BilateralMarket.cs(1025,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\EconomyStep.cs(1327,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\Instruments.cs(2308,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(189,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(205,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(235,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\Politics.cs(640,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\wt_c288nf\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c288nf_work\art_m6\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c288nf_work\art_m6\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ClearingScopeTests.cs(361,22): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ClearingScopeTests.cs(366,25): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ConservationTests.cs(268,48): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\UnitTypeTests.cs(345,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\UnitTypeTests.cs(345,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\UnitTypeTests.cs(346,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\UnitTypeTests.cs(346,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ConservationTests.cs(969,113): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\TestplayTextTests.cs(31,43): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\TestplayTextTests.cs(32,53): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\SubstInstrumentTests.cs(204,17): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\SubstInstrumentTests.cs(210,14): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\StartWarmupTests.cs(173,16): warning CS8321: ローカル関数 'R' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ServiceDiscoveryGateTests.cs(72,22): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(41,32): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(42,28): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(55,28): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(69,29): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(70,53): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(71,29): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ReformPathTests.cs(289,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\RecipeOvertakeNameTests.cs(98,45): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\ReformPathTests.cs(425,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PopulationInstrumentTests.cs(254,79): warning CS0219: 変数 'vNeg' は割り当てられていますが、その値は使用されていません [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\FoodMixTests.cs(51,19): warning CS0169: フィールド 'FoodMixTests._w' は使用されていません [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\DependencyCycleTests.cs(74,23): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c288nf\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c288nf\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c288nf_work\art_m6\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c288nf_work\art_m6\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:00.58]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:01.19]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:01.25]   Starting:    PriceOfBread.Tests
+[xUnit.net 00:00:01.65]     PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(placed: False) [FAIL]
+[xUnit.net 00:00:01.66]       相手の充足で率が動く器の外の候補が無い（placed=False）
+[xUnit.net 00:00:01.66]       Stack Trace:
+[xUnit.net 00:00:01.66]         D:\PoB_work\wt_c288nf\PriceOfBread.Tests\NonSeatInputFillTests.cs(212,0): at PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Boolean placed)
+[xUnit.net 00:00:01.66]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:01.66]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+[xUnit.net 00:00:01.67]     PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(placed: True) [FAIL]
+[xUnit.net 00:00:01.67]       相手の充足で率が動く器の外の候補が無い（placed=True）
+[xUnit.net 00:00:01.67]       Stack Trace:
+[xUnit.net 00:00:01.67]         D:\PoB_work\wt_c288nf\PriceOfBread.Tests\NonSeatInputFillTests.cs(212,0): at PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Boolean placed)
+[xUnit.net 00:00:01.67]            at InvokeStub_NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Object, Span`1)
+[xUnit.net 00:00:01.67]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.68]   Finished:    PriceOfBread.Tests
+  失敗 PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(placed: False) [353 ms]
+  エラー メッセージ:
+   相手の充足で率が動く器の外の候補が無い（placed=False）
+  スタック トレース:
+     at PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Boolean placed) in D:\PoB_work\wt_c288nf\PriceOfBread.Tests\NonSeatInputFillTests.cs:line 212
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(placed: True) [4 ms]
+  エラー メッセージ:
+   相手の充足で率が動く器の外の候補が無い（placed=True）
+  スタック トレース:
+     at PriceOfBread.Tests.NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Boolean placed) in D:\PoB_work\wt_c288nf\PriceOfBread.Tests\NonSeatInputFillTests.cs:line 212
+   at InvokeStub_NonSeatInputFillTests.F5_相手の充足が下がると候補の率が上がり1次で動く(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F2_充足が1の盤面では旧の式とビットで同じ(placed: True) [7 ms]
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F2_充足が1の盤面では旧の式とビットで同じ(placed: False) [< 1 ms]
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F1_器の外の率は投入の充足で下がり充足について一次(placed: False) [< 1 ms]
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F1_器の外の率は投入の充足で下がり充足について一次(placed: True) [1 ms]
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F3_席の道の率は充足を読まず儲けの帳だけで読む [< 1 ms]
+  成功 PriceOfBread.Tests.NonSeatInputFillTests.F4_頭数の控えが0の枝は充足を読まない [1 ms]
+
+テストの実行に失敗しました。
+テストの合計数: 8
+     成功: 6
+     失敗: 2
+合計時間: 3.2060 秒

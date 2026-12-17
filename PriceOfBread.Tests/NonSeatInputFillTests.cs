@@ -164,4 +164,51 @@ public class NonSeatInputFillTests
         Assert.True(Math.Abs(r1 + h) > 1e-12 * h, $"前提：控え 0 の枝で v が率に効かない盤面 {r1}");
         Assert.Equal(BitConverter.DoubleToInt64Bits(r1), BitConverter.DoubleToInt64Bits(r3));
     }
+
+    /// <summary>F5：同じ住民層の相手の投入の充足が下がると、候補の率は上がる（相手の v が下がる＝相手の減りの価値 L が下がる）。候補の充足は 1・相手の頭数の控えは正（相手の充足を読む枝）。
+    /// 相手の充足を 0／0.3／1 に置いた率は相手の充足について 1 次（組の WV と V が相手の v の和＝充足に比例）。期待は本体の率から作らず、試験の中の端の 2 点の線形補間で書く。
+    /// μ6〈組の足しだけ旧の v（充足を読まない）〉で相手の充足が率に効かない＝赤（F1 は候補自身の充足だけを動かすので緑のまま）。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void F5_相手の充足が下がると候補の率が上がり1次で動く(bool placed)
+    {
+        var w = new Simulation(Fr(47), new NullAgent()).World;
+        w.WorldGoodsPrices = null;
+        foreach (var rg in w.Regions)
+        {
+            rg.SlotsPlaced = placed;
+            foreach (var p in rg.Producers)
+            {
+                if (!Usable(w, rg, p) || FactoryEquipment.SeatUnits(p, w.Coef, rg.SlotsPlaced)) continue;
+                if (placed == FactoryEquipment.Eligible(p)) continue;
+                StateBuildSignalTests.PrepNonSeat(w, rg, p);
+                Price(rg, p.GoodId, 2.0);
+                p.Capacity = 10.0; p.HeadsLastMonth = 5.0; p.Output = 3.0;
+                int peers = 0;
+                foreach (var q in rg.Producers)
+                {
+                    if (ReferenceEquals(q, p) || q.LaborPopIndex != p.LaborPopIndex || Catalog.IsLaborGood(q.GoodId) || q.Bankrupt
+                        || FactoryEquipment.SeatUnits(q, w.Coef, rg.SlotsPlaced) || q.GoodId < 0 || q.GoodId >= rg.Markets.Length || q.Scale <= 0) continue;
+                    Price(rg, q.GoodId, 2.0);
+                    q.Capacity = 10.0; q.HeadsLastMonth = 5.0; q.Output = 3.0;
+                    peers++;
+                }
+                if (peers == 0) continue;
+                double R(double pf)
+                {
+                    foreach (var q in rg.Producers) if (!ReferenceEquals(q, p) && q.HeadsLastMonth > 0) q.LastInputFill = pf;
+                    p.LastInputFill = 1.0;
+                    return UtilityAgent.FacilityBuildScore(w, rg, p).Signal;
+                }
+                double r0 = R(0.0), r3 = R(0.3), r1 = R(1.0);
+                if (!double.IsFinite(r0) || !double.IsFinite(r1) || !(r0 > r1 + 1e-9 * Math.Abs(r1))) continue;
+                Assert.True(r0 > r3 && r3 > r1, $"相手の充足が下がっても率が上がらない 0:{r0} 0.3:{r3} 1:{r1}");
+                double want = r1 + 0.7 * (r0 - r1);
+                Assert.True(Math.Abs(r3 - want) <= 1e-9 * Math.Max(1.0, Math.Abs(r0 - r1)), $"率が相手の充足について 1 次でない r0 {r0} r0.3 {r3} r1 {r1}（1 次なら {want}）");
+                return;
+            }
+        }
+        throw new Xunit.Sdk.XunitException("相手の充足で率が動く器の外の候補が無い（placed=" + placed + "）");
+    }
 }
