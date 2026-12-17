@@ -35,7 +35,6 @@ public sealed partial class Coefficients
     public double FactionCohesionDecay = 0.10;     // 不在クラスタの結束減衰（四半期あたり・結束が 0.05 未満になった四半期に忘却＝(749) c-11 で連続不在の時計を外した）
     public double RebelArmsMarketEnabled = 0.0;   // 国軍と同じ市場で同じ財を買う（首都州の運動は国庫と同じ配給を奪い合う）
     public double FactionCohesionFightThreshold = 0.8;   // 内乱化に要る結束（≈持続3年超の組織運動のみ＝一揆や瞬間革命と役割分担）
-    public double RevoltIgnitionIntensity = 0.0;   // 戦争の形の再併合も旧経路の鎮圧の行（Politics.SettleRevolt の1本＝返還州の闘争度の緩和・断裂の窓・運動の燃え尽き）を常に通る
     public double RevoltVoiceFloor = 0.0;   // 蜂起の強度の発言権の床：(1−発言権) の下限をこの値にする。0＝恒等
     public int FactionConcessionSteps = 2;       // 内戦の講和の経済決着（Politics.ConcedeToFaction）：要求最上位の法を2段・以下1段のむ
     public double FactionConcessionSlider = 0.15;  // 経済決着：スライダー軸の強制移動量

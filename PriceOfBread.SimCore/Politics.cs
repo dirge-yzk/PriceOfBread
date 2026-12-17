@@ -478,38 +478,26 @@ public static class Politics
     {
         if (!w.ParliamentEnabled) return;   // 勢力の段の述語（NationConfig の有無）
         if (w.InCivilWar || w.PendingRebelRegions is not null) return;
-        FactionState? best = null; double bestStrength = 0, bestDespair = 0;
+        FactionState? best = null; double bestStrength = 0;
         foreach (var f in w.Factions)
         {
             if (f.Cohesion < c.FactionCohesionFightThreshold) continue;
             if (!w.Regions.Contains(f.Region)) continue;
             double strength = FactionStrength(w, c, f);
-            if (!(c.RevoltIgnitionIntensity > 0))
-            {
-                if (strength > bestStrength) { bestStrength = strength; best = f; }
-                continue;
-            }
-            double intensity = strength / Math.Max(1e-9, f.Size);
-            double despair = RegionRevoltHeat(f.Region, c);
-            if (!(intensity > c.RevoltIgnitionIntensity)) continue;
-            if (!(despair > c.RegionalRevoltThreshold)) continue;
-            if (despair > bestDespair || (despair == bestDespair && strength > bestStrength)) { bestDespair = despair; bestStrength = strength; best = f; }
+            if (strength > bestStrength) { bestStrength = strength; best = f; }
         }
         if (best is null) { ClearFactionCrisis(w); return; }
         double hold = LocalizedHold(w, c, best.Region, coerce);
         double militia = LoyalistMilitia(w, c, best);
-        if (!(c.RevoltIgnitionIntensity > 0))
-        {
-            if (bestStrength <= hold + militia) { ClearFactionCrisis(w); return; }
-            bool externalWar = false;
-            if (w.Diplomacy is { } dipEx && w.SelfPower is { } spEx)
-                foreach (var war in dipEx.Wars)
-                    if (war.CivilWarParent is null && (war.A == spEx || war.B == spEx)) { externalWar = true; break; }
-            bool weakness = w.Legitimacy < c.FactionStrikeLegitimacy
-                         || w.GdpDrawdown.Value > c.FactionStrikeDrawdown.Value
-                         || externalWar;
-            if (!weakness && bestStrength < (hold + militia) * c.FactionOverwhelmFactor) { ClearFactionCrisis(w); return; }
-        }
+        if (bestStrength <= hold + militia) { ClearFactionCrisis(w); return; }
+        bool externalWar = false;
+        if (w.Diplomacy is { } dipEx && w.SelfPower is { } spEx)
+            foreach (var war in dipEx.Wars)
+                if (war.CivilWarParent is null && (war.A == spEx || war.B == spEx)) { externalWar = true; break; }
+        bool weakness = w.Legitimacy < c.FactionStrikeLegitimacy
+                     || w.GdpDrawdown.Value > c.FactionStrikeDrawdown.Value
+                     || externalWar;
+        if (!weakness && bestStrength < (hold + militia) * c.FactionOverwhelmFactor) { ClearFactionCrisis(w); return; }
         CrisisThroughLawPath(w, c, best, coerce);
     }
 
