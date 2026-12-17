@@ -122,7 +122,7 @@ public class ZeroDemandRationTests
 
     /// <summary>D5（(2013) c290wk・00一覧 0 の 147）：眠った作り手が起きる道。倒産でなく、発見済み（Discovery.Gate＞0）で採算が正（作りたい量 DesiredOutput＞0）、
     /// 産出 0・投入の充足 0 の作り手 Q を 1 つ残し（採算は盤面で Q の財の値段を 100 倍にして正にする）、Q の投入の財（G）を使う他の作り手と作る作り手は州の中で全て倒産にする。再点火の注文の割合はこの国の係数だけ 0
-    /// （Q の注文が G の需要に入らない＝G の需要が 0 の月を作る）。G の在庫 1000。1 か月目：G の需要 0・在庫が正 → 配り率 1 → Q の投入の充足 1。
+    /// （Q の注文が G の需要に入らない＝G の需要が 0 の月を作る）。G の在庫 1000。1 か月目：G の需要 0・在庫が正 → 配り率が正 → Q の投入の充足が正（値の 1 は D1 が見る）。
     /// 2 か月目：Q の産出の目標＝能力×充足×採算＞0 → 産出が正。期待は規則の式から手で決める（エンジンの作業配列を読まない）。
     /// 需要 0 の枝を 0 へ戻す突然変異（M1）では 1 か月目の充足が 0 のまま → 2 か月目の産出も 0 で赤。</summary>
     [Fact]
@@ -163,7 +163,7 @@ public class ZeroDemandRationTests
             bool zd = g.All(gi => r.Markets[gi].LastDemand <= 1e-12 && r.Markets[gi].Stock > 1e-12);
             if (!(zd && q.Output == 0 && q.DesiredOutput > 0 && !q.Bankrupt)) continue;   // 前提（需要 0・在庫が正・産出 0・採算が正）が立つ作り手を選ぶ
             _out.WriteLine($"{r.Name} {Catalog.Goods[q.GoodId].Name}（候補 {k}）: 1 か月目 充足 {q.LastInputFill:G4} 作りたい量 {q.DesiredOutput:G4}");
-            Assert.Equal(1.0, q.LastInputFill);   // 需要 0・届く量が正 → 配り率 1 → 最も不足する投入の配り率＝1
+            Assert.True(q.LastInputFill > 0, $"需要 0・届く量が正の投入で充足が 0（{q.LastInputFill}）");   // 値の 1 は D1 が見る。D5 は起きる道だけ（次の形〈在庫に比例〉でも通る）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);   // 2 か月目
             _out.WriteLine($"  2 か月目 産出 {q.Output:G4}");
             Assert.True(q.Output > 0, $"眠った作り手が起きない（産出 {q.Output}）");
