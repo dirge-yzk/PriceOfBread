@@ -121,7 +121,7 @@ public static class ProductionDiag
                 int k = -1;
                 for (int i = 0; i < reps.Count; i++) if (SameRecipe(reps[i], s)) { k = i; break; }
                 if (k < 0) { reps.Add(s); sums.Add(new double[6]); open.Add(false); k = reps.Count - 1; }
-                double mc = EconomyStep.MineralSelfCost(s, region, coef, w) + EconomyStep.InputCostPerUnit(s, region, region, coef);
+                double mc = RecipeCostAt(w, region, s);
                 double price = region.Markets[goodId].Price;
                 var a = sums[k];
                 a[0] += s.Capacity; a[1] += s.Capacity * mc; a[2] += s.Capacity * price; a[3] += 1; a[4] += mc; a[5] += price;
@@ -151,6 +151,11 @@ public static class ProductionDiag
         return outp;
         static int DecadeOf(Producer p) => p.DiscoveryRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
     }
+
+    /// <summary>1 つの州の 1 人の作り手の生産コスト（産出 1 単位・その州の局所の通貨）＝<see cref="ExplainRecipeCosts"/> と同じ 2 項（MineralSelfCost＋InputCostPerUnit・労働も入る）。
+    /// 読み手＝生産のページの州別の工場の「生産コスト」の列（作者 2026-12-17「材料価格には現在採用レシピのコストを表示…原材料でも労働力コストが表示される」）。診断だけ＝本体の結果は変わらない。</summary>
+    public static double RecipeCostAt(World w, Region region, Producer p)
+        => EconomyStep.MineralSelfCost(p, region, w.Coef, w) + EconomyStep.InputCostPerUnit(p, region, region, w.Coef);
 
     private static bool SameRecipe(Producer a, Producer b)
     {
@@ -241,7 +246,7 @@ public static class ProductionDiag
                 if (s.GoodId != goodId || s.Bankrupt) continue;
                 nProd++;
                 here = true;
-                double mc = EconomyStep.MineralSelfCost(s, region, coef, w) + EconomyStep.InputCostPerUnit(s, region, region, coef);
+                double mc = RecipeCostAt(w, region, s);
                 double price = region.Markets[s.GoodId].Price;
                 double profit = EconomyStep.ProfitFactor(s, price, mc, coef);
                 double fill = s.LastInputFill;

@@ -554,10 +554,22 @@ public partial class MainWindow : Window
                 var charts = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.LineChart>().Where(c => c.IsEffectivelyVisible && c.FindAncestorOfType<PriceOfBread.App.Controls.Section>() is { Key: "detail" }).Select(c => $"{c.Bounds.Height:F0}");
                 var sec = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().FirstOrDefault(c => c.Key == "detail");
                 BootLog.Write($"uishot: 選択財[{gname}] 選び={gvm.ProdSelectedGood} 稼働率 {gvm.ProdUtilText} {gvm.ProdUtilLimit} 定員 {gvm.ProdSeats.Seats:F1}/{gvm.ProdSeats.Workers:F1} 販売価格 {gvm.ProdSalePriceNow} 世界 {gvm.ProdFlowWorldPriceNow} 欄の高さ {sec?.Bounds.Height:F0} グラフの高さ [{string.Join(",", charts)}]"
-                    + $" レシピ {string.Join(" ／ ", gvm.ProdRecipes.Select(r => $"{r.Title} {r.CostNow}{(r.Cheapest ? " 最安" : "")}{(r.Open ? "" : " 未解禁")} 点{r.Cost.Count}"))}");
+                    + $" レシピ {string.Join(" ／ ", gvm.ProdRecipes.Select(r => $"{r.Name}［{r.Formula}］ {r.CostNow}{(r.Cheapest ? " 最安" : "")}{(r.Open ? "" : " 未解禁")} 点{r.Cost.Count}"))}");
                 string Pts(IReadOnlyList<double> l) => string.Join(" ", l.Skip(Math.Max(0, l.Count - 12)).Select(v => v.ToString("0.##")));
                 BootLog.Write($"uishot: 選択財[{gname}] 推移の終わり12点 販売 [{Pts(gvm.ProdSalePrice)}] 世界 [{Pts(gvm.ProdFlowPriceWorld)}] レシピ1 [{(gvm.ProdRecipes.Count > 0 ? Pts(gvm.ProdRecipes[0].Cost) : "")}]");
                 Capture(dir, $"{k++:D2}_生産_選択財_{tag}.png");
+            }
+            // 札の ▲ を押す＝その財の財詳細と州別の工場が開く（作者 2026-12-17）。未配置の棟数と、州の生産コスト（労働も入る）をログへ。撮ったら ▼ で戻して閉じる（後の段の状態を変えない）
+            {
+                int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
+                gvm.StepFactoryTargetAll(coal, +1);
+                await Task.Delay(900);
+                var regShown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().Any(c => c.Key == "regions" && c.IsEffectivelyVisible);
+                BootLog.Write($"uishot: 札の▲ 石炭 選び={gvm.ProdSelectedGood} 州別の工場 {(regShown ? "見える" : "隠れた")} {gvm.ProdUnplaced} 生産コスト [{string.Join(" ", gvm.ProdDetail?.Regions.Take(6).Select(r => $"{r.Name}:{r.UnitCost}") ?? [])}]");
+                Capture(dir, $"{k++:D2}_生産_矢印で州別の工場.png");
+                gvm.StepFactoryTargetAll(coal, -1);
+                gvm.CloseProdRegionsCommand.Execute(null);
+                await Task.Delay(300);
             }
             // 問題の一覧から財の表へ飛ぶ＝その財が選ばれ、選択財の欄に着く（財を選んでいる間は財の表を出さない・作者 12-15＝表の目印は隠れているのが正しい）
             {

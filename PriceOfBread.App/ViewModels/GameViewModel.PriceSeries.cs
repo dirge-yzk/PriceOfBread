@@ -49,6 +49,15 @@ public partial class GameViewModel
         }
     }
 
+    /// <summary>札の品名の右下の販売価格（£・作者 2026-12-17）＝財詳細の販売価格の推移の最後の有限な点（記録は四半期＝札の組み直しと同じ刻み）。記録が無い財は空。</summary>
+    internal string SalePriceLast(int good)
+    {
+        if (good < 0 || good >= Catalog.Goods.Length || !_series.Contains(SalePriceKey(good))) return "";
+        var l = _series.Of(SalePriceKey(good));
+        for (int i = l.Count - 1; i >= 0; i--) if (double.IsFinite(l[i])) return Fmt.Of(PriceOfBread.SimCore.Display.Unit.PricePerUnit, l[i]);
+        return "";
+    }
+
     /// <summary>今の販売価格（£）＝作り手の居る州の能力で重みを付けた市場価格（能力が 0 なら素の平均）×為替。作り手が居なければ首都の市場価格×為替。</summary>
     private double SalePriceNow(int good, ProductionDiag.RecipeCost[] rc)
     {

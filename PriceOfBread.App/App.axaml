@@ -434,7 +434,14 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="TextElement.Foreground" Value="{StaticResource Gray70Brush}"/>
         </Style>
-        <!-- 供給の網の札の上下（▲▼）は札の枠の外（紙の地）に出した（作者 2026-12-16）＝州別の表の ＋/− と同じ細い線の枠と墨の字（旧の明るい字の「updown」は縦線の地の上の専用＝廃止） -->
+        <!-- 供給の網の札の上下（▲▼）：tier の色の縦線の中で合計の棟数の上下に載る（作者 2026-12-17「矢印は工場数合計の上下に表示」）＝線の枠を付けず、明るい字（OnFill）で描く。押せない時も▲と同じ濃さ（点検④＝茶の地に灰で見えなかった） -->
+        <Style Selector="Button.counter.updown">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource OnFillBrush}"/>
+        </Style>
+        <Style Selector="Button.counter.updown:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="TextElement.Foreground" Value="{StaticResource OnFillBrush}"/>
+        </Style>
         <Style Selector="Button.row">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>

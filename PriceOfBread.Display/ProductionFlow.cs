@@ -118,4 +118,98 @@ public static class ProductionFlow
 
     /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>
     public static BarCell SeatBar(SeatLine l) => new([(l.Workers, BarInk.Bad), (l.Machines, BarInk.Good), (l.Vacant, BarInk.Empty)], l.Seats);
+
+    /// <summary>出力先の 1 行（財詳細の「出力」・12-15 に外した加工先の表を作者 2026-12-17「出力側には出力先のリスト（以前使っていたものと同じでよい）」で戻した）。
+    /// <paramref name="IsPop"/>＝国民がそのまま買う分（財ではない＝選べない）。<paramref name="Use"/>＝選んだ財を使った量（月）。
+    /// <paramref name="Fill"/>＝その出力先が選んだ財を買えた割合（使う量で重み付けた全国の値）。他は出力先の財の表の値。</summary>
+    public sealed record UseLine(int Good, string Name, bool IsPop, double Use, double Fill, double Prod, double Util, double InpFill);
+
+    private static GoodLine? LineOf(IReadOnlyList<GoodLine> all, int gid)
+    {
+        foreach (var l in all) if (l.Good == gid) return l;
+        return null;
+    }
+
+    /// <summary>選んだ財の出力先。先頭が国民がそのまま買う分、残りは選んだ財を材料に使った自国の作り手の財。
+    /// 使った量が量として意味を持たない（在庫目標の下限 TargetStockFloor 未満）行は出さない（作者の指示 2026-12-15「用途のうち 0 のものは非表示」）。並びは使った量の多い順。</summary>
+    public static IReadOnlyList<UseLine> Uses(World w, int good, IReadOnlyList<GoodLine> all)
+    {
+        if (good < 0 || good >= Catalog.Goods.Length) return [];
+        double floor = w.Coef.TargetStockFloor;
+        var use = new Dictionary<int, (double Q, double QF)>();
+        foreach (var rg in w.Regions)
+        {
+            if (good >= rg.Markets.Length) continue;
+            double ration = rg.Markets[good].LastRation.Value;
+            foreach (var p in rg.Producers)
+            {
+                if (p.GoodId == good) continue;
+                foreach (var inp in p.Inputs)
+                {
+                    if (inp.GoodId != good) continue;
+                    double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
+                    var u = use.GetValueOrDefault(p.GoodId);
+                    use[p.GoodId] = (u.Q + q, u.QF + q * ration);
+                }
+            }
+        }
+        var list = new List<UseLine>();
+        var d0 = Catalog.Goods[good];
+        var pop = ProductionDiag.ExplainPopConsumption(w, good);
+        if (pop.Total >= floor)
+            list.Add(new UseLine(-1, d0.Tier == GoodTier.Staple ? "食料" : ProductionTables.TierName(d0.Tier), true, pop.Total, double.NaN, double.NaN, double.NaN, double.NaN));
+        var kept = new List<(int G, double Q, double QF)>();
+        foreach (var (g0, (q0, qf0)) in use) if (q0 >= floor) kept.Add((g0, q0, qf0));
+        foreach (var (g, q, qf) in kept.OrderByDescending(e => e.Q).ThenBy(e => e.G))
+        {
+            var dl = LineOf(all, g);
+            list.Add(new UseLine(g, Catalog.Goods[g].Name, false, q, qf / q,
+                dl?.Prod ?? double.NaN, dl is null || dl.None ? double.NaN : dl.Util, dl is null || !dl.IsFactory ? double.NaN : dl.InpFill));
+        }
+        return list;
+    }
+
+    /// <summary>出力先の表（行は呼ぶ側が <c>with { Rows = … }</c> で渡す。既定は空）。割合の色は 1 つの定義（<see cref="ShareInk.Util"/>）。</summary>
+    public static Table<UseLine> UseTable { get; } = new("production.flow.uses", "出力先", Page.Production,
+        (_, _) => [], l => l.IsPop ? "pop" : l.Good.ToString(System.Globalization.CultureInfo.InvariantCulture), l => l.Name,
+    [
+        Col.Text<UseLine>("name", "財名", l => l.Name),
+        Col.Number<UseLine>("use", "使用量", Unit.Quantity, l => l.Use),
+        Col.Number<UseLine>("fill", "充足率", Unit.Share, l => l.Fill, ink: l => ShareInk.Util(l.Fill)),
+        Col.Number<UseLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
+        Col.Number<UseLine>("util", "稼働率", Unit.Share, l => l.Util, ink: l => ShareInk.Util(l.Util)),
+    ]);
+}
+
+/// <summary>レシピの表示名（作者 2026-12-17「レシピには名前をつけたい」）。本体のレシピ名（<c>Producer.RecipeName</c>）は記録の鍵と発見の比べに使うので変えない＝
+/// 本体の名が空の基本のレシピにだけ、画面の名を財ごとに当てる（〈AI の推奨・確認待ち〉の名）。表に無い財は財名に「工場」を付ける。</summary>
+public static class RecipeNames
+{
+    private static readonly Dictionary<string, string> Base = new()
+    {
+        ["鉄"] = "コークス製鉄", ["鋼"] = "転炉製鋼", ["銅"] = "石炭製銅", ["鉛"] = "石炭製鉛", ["セメント"] = "セメント窯", ["ガラス"] = "ソーダ石灰ガラス",
+        ["硫酸"] = "鉛室法", ["火薬"] = "黒色火薬", ["製材"] = "製材所", ["綿布"] = "綿紡織", ["帆布"] = "麻織り", ["羊毛"] = "剪毛", ["毛織物"] = "毛紡織",
+        ["絹織物"] = "絹織り", ["革"] = "なめし", ["小麦粉"] = "製粉", ["肉"] = "屠畜", ["砂糖"] = "甘蔗糖", ["ゴム"] = "加硫", ["機械"] = "鋼の機械",
+        ["蒸気機関"] = "機械組立の機関", ["線路"] = "鋼のレール", ["衣料"] = "綿衣料", ["高級衣料"] = "仕立て", ["家具"] = "家具工場", ["高級家具"] = "指物",
+        ["紙"] = "木材パルプ", ["パン"] = "製パン", ["加工肉"] = "塩漬け", ["干物"] = "塩干し", ["缶詰"] = "肉の缶詰", ["ビール"] = "醸造所", ["ワイン"] = "ワイン醸造",
+        ["灯油"] = "魚油", ["煙草"] = "刻み煙草", ["革製品"] = "革工場", ["陶磁器"] = "窯業", ["石鹸"] = "パーム油石鹸", ["チョコレート"] = "製菓", ["防水布"] = "ゴム引き",
+        ["医薬品"] = "製薬", ["キニーネ"] = "キニーネ抽出", ["電化製品"] = "電機組立", ["火砲"] = "鋼の砲", ["小銃"] = "後装銃", ["弾薬"] = "薬莢詰め", ["帆船"] = "木造船",
+        ["汽船"] = "蒸気造船", ["軍艦"] = "艦船建造", ["電力"] = "石炭火力", ["機関車"] = "機関車製造", ["宝飾"] = "金銀細工", ["時計"] = "時計製造", ["楽器"] = "楽器製作",
+        ["ソーダ灰"] = "草木灰", ["蒸留酒"] = "麦の蒸留", ["機関銃"] = "機関銃製造", ["装甲艦"] = "装甲艦建造", ["チーズ"] = "酪農工場", ["肥料"] = "過リン酸石灰",
+        ["飼料"] = "麦の飼料", ["書籍"] = "活版印刷", ["ガス"] = "石炭ガス", ["建造物"] = "木造", ["戦車"] = "戦車製造", ["弩級戦艦"] = "弩級艦建造", ["内燃機関"] = "エンジン製造",
+        ["住居"] = "木造家屋", ["馬"] = "繁殖", ["自転車"] = "自転車製造", ["軍用機"] = "航空機製造", ["自動車"] = "自動車組立", ["化学兵器"] = "毒ガス", ["新聞"] = "輪転印刷",
+        ["ラジオ"] = "ラジオ組立", ["冷蔵庫"] = "冷凍機",
+    };
+
+    /// <summary>レシピの画面の名。本体の名があればそのまま、空なら財ごとの名。</summary>
+    public static string Of(int goodId, string recipeName)
+    {
+        if (recipeName.Length > 0) return recipeName;
+        if (goodId < 0 || goodId >= Catalog.Goods.Length) return "";
+        string g = Catalog.Goods[goodId].Name;
+        return Base.TryGetValue(g, out var n) ? n : g + "工場";
+    }
+
+    /// <summary>名を当てた財の名（番人の試験が読む）。</summary>
+    public static IEnumerable<string> NamedGoods => Base.Keys;
 }

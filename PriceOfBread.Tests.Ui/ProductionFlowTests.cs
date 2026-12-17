@@ -3,7 +3,7 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>生産のページの選択財の欄の部品（SimCore/Display/ProductionFlow の工場の定員の棒・一番足りない投入と、ProductionDiag のレシピごとの費用）の番人。
+/// <summary>生産のページの財詳細の欄の部品（SimCore/Display/ProductionFlow の工場の定員の棒・一番足りない投入・出力先の表・レシピの画面の名と、ProductionDiag のレシピごとの費用）の番人。
 /// 機構と不変条件だけを見る（見た目は --uishot が見る）。</summary>
 public class ProductionFlowTests
 {
@@ -17,6 +17,87 @@ public class ProductionFlowTests
     }
 
     private static int Id(string name) => Array.FindIndex(Catalog.Goods, g => g.Name == name);
+
+    [Fact]
+    public void 出力先の表は列の鍵と名前が規則に合い_数の列は単位を持ち_行の鍵は表の中で重ならない()
+    {
+        var (sim, w, all) = Board(4);
+        foreach (int g in Enumerable.Range(0, Catalog.Goods.Length))
+        {
+            var uses = ProductionFlow.Uses(w, g, all);
+            ITable t = ProductionFlow.UseTable with { Rows = (_, _) => uses };
+            Assert.True(DisplayNames.IsValid(t.Name), $"表の名前が規則に合わない: {t.Key}");
+            Assert.Equal(t.ColumnInfos.Count, t.ColumnInfos.Select(c => c.Key).Distinct().Count());
+            foreach (var c in t.ColumnInfos)
+            {
+                Assert.True(DisplayNames.IsValid(c.Name), $"{t.Key} の列の名前が規則に合わない: {c.Name}");
+                if (c.Kind == ColumnKind.Number) Assert.NotNull(c.Unit);
+            }
+            var data = t.Read(sim, w);
+            Assert.Equal(data.Rows.Count, data.Rows.Select(r => r.Key).Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void 出力先は選んだ財を材料に持つ財で_使用量は作り手の産出と投入の係数の積の和に一致する()
+    {
+        var (_, w, all) = Board(4);
+        int coal = Id("石炭");
+        var uses = ProductionFlow.Uses(w, coal, all).Where(u => !u.IsPop).ToList();
+        Assert.Contains(uses, u => u.Good == Id("鋼"));
+        foreach (var u in uses)
+        {
+            Assert.True(w.Regions.Any(rg => rg.Producers.Any(p => p.GoodId == u.Good && p.Inputs.Any(i => i.GoodId == coal))), $"{u.Name} は石炭を使わない");
+            Assert.True(u.Use >= w.Coef.TargetStockFloor, $"{u.Name} の使用量 {u.Use} は量として意味を持たない＝出さない（作者の指示 2026-12-15）");
+            double expect = 0;
+            foreach (var rg in w.Regions)
+                foreach (var p in rg.Producers)
+                    if (p.GoodId == u.Good && !p.Bankrupt)
+                        foreach (var inp in p.Inputs) if (inp.GoodId == coal) expect += p.Output * inp.QtyPerOutput;
+            Assert.Equal(expect, u.Use, 9);
+        }
+        var bread = ProductionFlow.Uses(w, Id("パン"), all);
+        Assert.True(bread.Count > 0 && bread[0].IsPop, "国民が買う財は出力先の先頭に国民の行を持つ");
+    }
+
+    [Fact]
+    public void レシピの画面の名は全ての作り手で規則に合い_同じ財の中で重ならず_名の表の財は目録に在る()
+    {
+        foreach (string g in RecipeNames.NamedGoods) Assert.True(Id(g) >= 0, $"名の表の財 {g} が目録に無い");
+        var cfgs = WorldData.Nations();
+        var sim = new MultiNationSim(cfgs, seed: 1789);
+        var byGood = new Dictionary<int, Dictionary<string, string>>();   // 財 → 画面の名 → 本体の鍵（名＋投入）
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                foreach (var p in r.Producers)
+                {
+                    if (Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
+                    string name = RecipeNames.Of(p.GoodId, p.RecipeName);
+                    Assert.True(DisplayNames.IsValid(name), $"{Catalog.Goods[p.GoodId].Name} のレシピの名 {name} が規則に合わない");
+                    string key = p.RecipeName + "." + string.Join(".", p.Inputs.Select(i => i.GoodId));
+                    var m = byGood.TryGetValue(p.GoodId, out var d) ? d : byGood[p.GoodId] = new();
+                    if (m.TryGetValue(name, out var k0)) Assert.True(k0 == key, $"{Catalog.Goods[p.GoodId].Name} の別のレシピが同じ名 {name}（{k0} と {key}）");
+                    else m[name] = key;
+                }
+    }
+
+    [Fact]
+    public void 州の生産コストを能力で均すと_レシピごとの費用に一致する()
+    {
+        var (_, w, _) = Board(4);
+        foreach (string name in new[] { "鋼", "石炭", "麦" })
+        {
+            int g = Id(name);
+            var rc = ProductionDiag.ExplainRecipeCosts(w, g);
+            double cap = 0, cm = 0;
+            foreach (var rg in w.Regions)
+                foreach (var p in rg.Producers)
+                    if (p.GoodId == g && !p.Bankrupt) { cap += p.Capacity; cm += p.Capacity * ProductionDiag.RecipeCostAt(w, rg, p); }
+            if (!(cap > 1e-9)) continue;
+            Assert.Equal(rc.Sum(r => r.Capacity * r.Mc) / rc.Sum(r => r.Capacity), cm / cap, 9);
+            Assert.True(cm / cap > 0, $"{name} の生産コストが 0（素材でも労働の費用が入る＝作者 2026-12-17）");
+        }
+    }
 
     [Fact]
     public void 一番足りない投入は労働を含む投入の1つで_その配給率は他のどの投入の配給率も上回らない()

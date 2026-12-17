@@ -20,14 +20,14 @@ public partial class ProductionPage : UserControl
     private const double MainShare = 0.56, SideShare = 1 - MainShare;
 
     /// <summary>欄の宣言（鍵・名前・最小の行数・余りの高さの重み）と置き場（列ごとに上から下）。
-    /// 並びは 選択財 → 州別の工場 → 財の表（作者の指示 2026-12-15「財の表は州別の工場の下に配置」・財を選んでいる間は財の表を出さない）。
+    /// 並びは 財詳細 → 州別の工場（札の ▲▼ で開く）→ 財の表（作者の指示 2026-12-15「財の表は州別の工場の下に配置」・財を選んでいる間は財の表を出さない）。
     /// 狭いとき＝1 つの PageGrid（サプライチェーンの下に全部を 1 列）／広いとき＝盤の列（サプライチェーン）と他の欄の列の 2 つの PageGrid。
-    /// 選択財の欄は中身に合わせず、重みで高さを取り、中身をその高さに合わせる（流さない・グラフが残りの高さを分け合う・作者 12-15「スクロールにならないように」）。
+    /// 財詳細の欄は中身に合わせず、重みで高さを取り、中身をその高さに合わせる（流さない・グラフが残りの高さを分け合う・作者 12-15「スクロールにならないように」）。
     /// 戻り値は [主の表] か [主の表, 側の表]。</summary>
     public static PageTable[] BuildPlans(bool wide, bool full = false)
     {
         var supply = new SectionSpec("supply", "サプライチェーン", MinRows: 14, Weight: 3);
-        var detail = new SectionSpec("detail", "選択財", MinRows: 9, Weight: 5);
+        var detail = new SectionSpec("detail", "財詳細", MinRows: 9, Weight: 5);
         var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 4);
         var goods = new SectionSpec("goods", "財の表", MinRows: 6, Weight: 3);
         // 工場全体の定員の棒と労働力は、生産のページの上の行（ProductionHost）にある（作者の指示 2026-12-09・12-15）
@@ -81,7 +81,7 @@ public partial class ProductionPage : UserControl
         SectionFit.Attach(SupplySection, BoardBody);
         SectionFit.Attach(GoodsSection, GoodsTable);
         SectionFit.Attach(RegionsSection, RegionsBody);
-        SectionFit.Attach(DetailSection, DetailBody);   // 選択財も欄の高さに合わせる＝流さない（作者の指示 2026-12-15）
+        SectionFit.Attach(DetailSection, DetailBody);   // 財詳細も欄の高さに合わせる＝流さない（作者の指示 2026-12-15）
         // 州別の工場は自前の行の並び＝行の下端を欄へ教え、最後の行が半分で切れないようにする
         RegionsRows.RowControls = () => RegionsList.ItemsPanelRoot?.Children ?? (IEnumerable<Control>)System.Array.Empty<Control>();
         // 財の表の行を押す＝その財を選ぶ（盤の財を押したのと同じ動詞）
@@ -142,7 +142,7 @@ public partial class ProductionPage : UserControl
         }
     }
 
-    // 選択財のレシピの欄を押す＝その財の配線をそのレシピに替える（作者 2026-12-16）
+    // 財詳細のレシピの欄を押す＝その財の配線をそのレシピに替える（作者 2026-12-16）
     private void OnProdRecipePressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is Control c && c.DataContext is ViewModels.ProdRecipeChart r && DataContext is ViewModels.GameViewModel vm)

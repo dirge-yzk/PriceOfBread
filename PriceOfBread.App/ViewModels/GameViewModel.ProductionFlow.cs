@@ -1,4 +1,4 @@
-// GameViewModel.ProductionFlow.cs ＝ 生産のページの選択財の欄のうち、稼働率と一番の足かせ・レシピごとの生産コストの推移・販売価格の推移・工場の定員（作者の指示 2026-12-15）。
+// GameViewModel.ProductionFlow.cs ＝ 生産のページの財詳細の欄のうち、稼働率と一番の足かせ・レシピごとの生産コストの推移・販売価格の推移・工場の定員（作者の指示 2026-12-15）。
 // 材料と用途の表・稼働率の内訳の全行・費用の内訳と価格の積み上げの文字の表・世界の中の割合は外した（作者 12-15「選んだ財の表示はスクロールにならないように」＝欄に収める）。
 // 費用と価格はどちらも「採算」と同じ側で読む＝作り手の居る州の能力で重みを付けた値（ProductionDiag.ExplainRecipeCosts・為替で £ へ）。記録は GameViewModel.PriceSeries.cs。
 using System.Collections.Generic;
@@ -11,12 +11,13 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.ViewModels;
 
-/// <summary>選択財の欄のレシピ 1 本。<see cref="Title"/>＝「石炭×0.87 + 鉄×0.97」（労働も含む・作者 12-15「A×0.5 + B×1」）。
+/// <summary>財詳細の入力のレシピ 1 本（作者 2026-12-17「レシピ名 コスト／実際のリスト／グラフ」）。<see cref="Name"/>＝レシピの名（本体の名が空なら画面の名＝<see cref="RecipeNames"/>）・
+/// <see cref="Formula"/>＝「石炭×0.87 + 鉄×0.97」（労働も含む・作者 12-15「A×0.5 + B×1」）。
 /// <see cref="Cost"/>＝そのレシピの生産コストの推移（四半期・£）・<see cref="Price"/>＝同じ目盛りに重ねる販売価格の推移・<see cref="CostNow"/>＝今の生産コスト。
 /// <see cref="Cheapest"/>＝レシピが 2 本以上ある時、解禁されたうちで今の生産コストが一番安い物（作者 12-15「採用される最安値レシピは枠で囲む」）。</summary>
-public sealed record ProdRecipeChart(string Title, IReadOnlyList<double> Cost, IReadOnlyList<double> Price, string CostNow, bool Cheapest, bool Open, bool HasLine, string Key = "", bool Selected = false);
+public sealed record ProdRecipeChart(string Name, string Formula, IReadOnlyList<double> Cost, IReadOnlyList<double> Price, string CostNow, bool Cheapest, bool Open, bool HasLine, string Key = "", bool Selected = false);
 
-/// <summary>選択財の欄の価格のマス（販売価格＝自国・世界価格の推移）。グラフの 2 列の並びの先頭に置く（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）」で空いた右下をレシピが使う）。</summary>
+/// <summary>財詳細の価格のマス（販売価格＝自国・世界価格の推移）。入力と出力の 2 段組の上に 1 つ（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）」）。</summary>
 public sealed record ProdPriceChart(IReadOnlyList<double> Sale, IReadOnlyList<double> World, string SaleNow, string WorldNow, bool HasLine);
 
 /// <summary>上の行の労働力の 1 つ（名前と需要−供給）。</summary>
@@ -36,8 +37,10 @@ public partial class GameViewModel
     [ObservableProperty] private bool _prodFlowHasPrice;
     [ObservableProperty] private string _prodSalePriceNow = "";
     [ObservableProperty] private string _prodFlowWorldPriceNow = "";
-    /// <summary>グラフの 2 列の並び＝価格のマス（<see cref="ProdPriceChart"/>）→レシピ（<see cref="ProdRecipeChart"/>）の順。</summary>
-    [ObservableProperty] private IReadOnlyList<object> _prodChartCells = [];
+    /// <summary>価格のマス（財詳細の 2 段組の上・財を選んでいない時は null）。</summary>
+    [ObservableProperty] private ProdPriceChart? _prodPriceCell;
+    /// <summary>出力先の表（作者 2026-12-17「出力側には出力先のリスト」・行は <see cref="ProductionFlow.Uses"/>）。</summary>
+    [ObservableProperty] private TableSnapshot _prodUses = TableSnapshot.Empty;
     /// <summary>価格の線の目盛りの書式（単価 £0.00）。</summary>
     public static System.Func<double, string> PriceLabelFormat { get; } = v => Fmt.Of(Unit.PricePerUnit, v);
 
@@ -86,11 +89,14 @@ public partial class GameViewModel
         var line = gi >= 0 ? all.FirstOrDefault(l => l.Good == gi) : null;
         if (line is null)
         {
-            ProdRecipes = []; ProdChartCells = []; ProdUtilText = "—"; ProdUtilLimit = "";
+            ProdRecipes = []; ProdPriceCell = null; ProdUses = TableSnapshot.Empty; ProdUtilText = "—"; ProdUtilLimit = "";
             return;
         }
         int built = line.State + line.Private, want = line.Planned - built;
         ProdFlowFactories = want > 0 ? $"{built}+{want}" : $"{built}";
+        var fc = _player.FactoryCounter(gi);
+        int unplaced = fc.Planned - fc.State - fc.Private - fc.Pending;
+        ProdUnplaced = unplaced > 0 ? $"未配置 {unplaced}棟" : "";
         (ProdUtilText, ProdUtilBrush, ProdUtilLimit) = UtilAndLimit(gi);
         double ex = _player.ExchangeRate;
         var (sale, wld) = PriceHistoryOf(gi);
@@ -102,7 +108,9 @@ public partial class GameViewModel
         ProdSalePriceNow = sNow > 1e-9 ? Fmt.Of(Unit.PricePerUnit, sNow) : "—";
         ProdFlowWorldPriceNow = wNow > 1e-9 ? Fmt.Of(Unit.PricePerUnit, wNow) : "—";
         ProdRecipes = RecipeCharts(gi, rc, sale, ex);
-        ProdChartCells = [new ProdPriceChart(sale, wld, ProdSalePriceNow, ProdFlowWorldPriceNow, ProdFlowHasPrice), .. ProdRecipes];
+        ProdPriceCell = new ProdPriceChart(sale, wld, ProdSalePriceNow, ProdFlowWorldPriceNow, ProdFlowHasPrice);
+        var uses = ProductionFlow.Uses(_player, gi, all);
+        ProdUses = TableSnapshot.From((ProductionFlow.UseTable with { Rows = (_, _) => uses }).Read(_sim, _player));
     }
 
     /// <summary>選んでいるレシピの鍵（<see cref="ProductionDiag.RecipeCost.Key"/>）。null＝既定（一番安い開いたレシピ）。財を替えると null に戻る。</summary>
@@ -151,7 +159,7 @@ public partial class GameViewModel
         {
             var c = ProductionDiag.ExplainCostByRecipe(_player, _player.Region, gi)[0];
             string t = RecipeExpr(Catalog.Goods[gi].Inputs);
-            if (t.Length > 0) o.Add(new ProdRecipeChart(t, [], [], c.Mc > 1e-9 ? Fmt.Of(Unit.PricePerUnit, c.Mc * ex) : "—", false, c.Open, false));
+            if (t.Length > 0) o.Add(new ProdRecipeChart(RecipeNames.Of(gi, ""), t, [], [], c.Mc > 1e-9 ? Fmt.Of(Unit.PricePerUnit, c.Mc * ex) : "—", false, c.Open, false));
             return o;
         }
         int cheap = -1;
@@ -162,10 +170,8 @@ public partial class GameViewModel
         for (int i = 0; i < rc.Length; i++)
         {
             var r = rc[i];
-            string t = RecipeExpr(r.Inputs);
-            if (t.Length == 0) t = r.RecipeName;
             var cost = RecipeCostHistoryOf(gi, r.Key);
-            o.Add(new ProdRecipeChart(t, cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0, r.Key, i == chosen));
+            o.Add(new ProdRecipeChart(RecipeNames.Of(gi, r.RecipeName), RecipeExpr(r.Inputs), cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0, r.Key, i == chosen));
         }
         return o;
     }
