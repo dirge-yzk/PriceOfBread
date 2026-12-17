@@ -220,7 +220,7 @@ public class StartWarmupTests3
         {
             var w = sim.Nations[i].World;
             double mon = 0; foreach (var r in w.Regions) mon -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
-            double tar = System.Math.Max(0, w.LastTariffRevenuePerClearing) / w.Coef.MonthsPerClearing;
+            double tar = System.Math.Max(0, w.LastTariffRevenuePerClearing);
             return (w.LastRevenuePerMonth.Value - mon - tar) / w.NominalGdpPerMonth.Value;
         }
         // ★(400) 2026-10-18：英・蘭は開幕の専売の段をデータで持つ（OpeningStateMonopolyTier＝3・旗 OpeningFiscalAlign は (405) で焼き込み済み）＝専売益が歳入に入り、開幕の歳入が年GDP の 0.14 を超えうる

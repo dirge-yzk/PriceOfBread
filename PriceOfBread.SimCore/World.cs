@@ -297,7 +297,7 @@ public sealed class World
     public bool WomenEducationLaw => WomenRights >= WomenRightsLaw.Education;
     /// <summary>女性参政権が成立しているか（＝梯子が最上段）。男女普通選挙(Universal)の前提。</summary>
     public bool WomenSuffrage => WomenRights >= WomenRightsLaw.Suffrage;
-    public double LastRuleCut { get; internal set; }          // 診断用（計器 rule_s が読む）〔履歴 World.cs#56〕
+    public double LastRuleCut { get; internal set; }          // 月の値（Fiscal.Step が書き、読み手は Fiscal.cs・PolicyPreferences.cs と計器 rule_s）〔履歴 World.cs#56〕
     /// <summary>
     /// 診断（読むだけ）＝予算表の実効が読む （旧は画面が税率×課税ベース×漏れを自前で計算し、課税への同意・身分の免税・払える割合を落としていた）。〔履歴 World.cs#57〕
     /// </summary>
@@ -311,8 +311,8 @@ public sealed class World
     /// ⚠議会の予算権は3つのパイ（選挙doc E12〜E15）実装まで ParliamentControl で暫定代用（8c 未決＝差し替え前提）。〔履歴 World.cs#59〕
     /// </summary>
     // 監視の3因子は消した（(1745)・読み手 0）。〔履歴 World.cs#60〕
-    public MoneyPerMonth LastColonialUpkeepPerMonth { get; internal set; }      // 直近月の植民地維持費（駐留・海軍の俸給＝現金分）の実支払い（診断・予算表。〔履歴 World.cs#61〕
-    public double LastTributeOutPerQuarter { get; internal set; }          // 直近四半期に宗主へ払った貢納（診断・予算表＝月表示は/3。〔履歴 World.cs#62〕
+    public MoneyPerMonth LastColonialUpkeepPerMonth { get; internal set; }      // 月の流れ＝直近月の植民地維持費（駐留・海軍の俸給＝現金分）の実支払い（読み手は Colonial.cs・Simulation.cs・財政の表と計器。〔履歴 World.cs#61〕
+    public double LastTributeOutPerQuarter { get; internal set; }          // 四半期の流れ＝宗主への貢納の請求額（r を掛ける前・読み手は Diplomacy.cs・Simulation.cs・財政の表と計器。〔履歴 World.cs#62〕
     public double LastTributeInPerQuarter { get; internal set; }           // 直近四半期に属国から受け取った貢納合計（同上）
     public bool IsQuarterEndMonth { get; internal set; }   // 四半期の締め月の月次決算で true（Simulation の月次決算が書く）。〔履歴 World.cs#63〕
     // 財5（対外国債の閉鎖系化）：他モデル国の資本家貯蓄の合計（対外国債の引き受け余力）。〔履歴 World.cs#64〕
@@ -611,8 +611,8 @@ public sealed class World
     public ExplainLedger? Explain;   // 説明台帳（#63）。null＝説明モードオフ（既定・ゼロコスト）。装着すると Politics 等が各数値の内訳を横に記帳する（本計算はビット恒等・ExplainLedger 参照）。
     // 読み手を残すと『ゲート緑≠機構が働いた』の温床になる。〔履歴 World.cs#101〕
     public double SecessionHold { get; internal set; }                // 診断：中央の保持力（正統性/人口＋軍事項）
-    public double LastImmigration { get; internal set; }              // 診断：今四半期の移民流入（越境の流入・人口千人。〔履歴 World.cs#102〕
-    public double LastEmigration { get; internal set; }               // 診断：今四半期の移民流出（越境）
+    public double LastImmigration { get; internal set; }              // 四半期の流れ＝越境の移民流入（人口千人・MultiNationSim が四半期の頭で 0 に戻し、読み手は PolicyPreferences.cs と画面の見出し。〔履歴 World.cs#102〕
+    public double LastEmigration { get; internal set; }               // 四半期の流れ＝越境の移民流出（人口千人・読み手は画面の見出し）
     // (1449) 今四半期の越境の計画の流入（千人/四半期・受け入れの上限で縮める前・大衆だけ＝技師の招聘を含まない）。書き手＝MultiNationSim.MigrateBetweenNations（毎四半期）。
     //   読み手＝SelfPlay の移民制限法の締める条件。新しい状態の理由＝全ての国の州の対から決まる計画の量で、判断の段で既存の状態から導けない（セーブに載る）。
     public double LastImmigrationDemand { get; internal set; }
@@ -751,15 +751,15 @@ public sealed class World
     /// </summary>
     public Share FiscalFundingRatio { get; internal set; } = new Share(1.0);
     public MoneyPerMonth FiscalCapacityPerMonth { get; internal set; }   // 直近の税収フロー（EMA）。〔履歴 World.cs#143〕
-    public MoneyPerMonth LastRevenuePerMonth { get; internal set; }       // 診断：当月の予算の基数＝純税収（汚職漏れ控除後）＋間接税（月次の流れ・Fiscal.Step が毎月書く。〔履歴 World.cs#144〕
-    public MoneyPerMonth LastInterestPerMonth { get; internal set; }      // 診断：当月の利払い（月次の流れ・残高×クーポン÷12。〔履歴 World.cs#145〕
+    public MoneyPerMonth LastRevenuePerMonth { get; internal set; }       // 月の流れ＝当月の予算の基数＝純税収（汚職漏れ控除後）＋間接税（月次の流れ・Fiscal.Step が毎月書く。〔履歴 World.cs#144〕
+    public MoneyPerMonth LastInterestPerMonth { get; internal set; }      // 月の流れ＝当月の利払い（残高×クーポン÷12。〔履歴 World.cs#145〕
     public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#146〕
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
     public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段）と計器。〔履歴 World.cs#148〕
     public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
-    public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 診断：当月の行政調達予算（行政費×歳入シェア・月次の流れ。〔履歴 World.cs#150〕
+    public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政調達予算（行政費×歳入シェア・読み手は Fiscal.cs・PoliticalQuantities.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
     public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#151〕
-    public double LastTariffRevenuePerClearing { get; internal set; } // 診断：直近の清算1回ぶんの関税収入（国庫へ実収・月次清算なら1か月ぶん／四半期清算なら3か月ぶん＝Coefficients.MonthsPerClearing で月割する）
+    public double LastTariffRevenuePerClearing { get; internal set; } // 月の流れ＝直近の清算1回（1か月）ぶんの関税収入（国庫へ実収・読み手は Fiscal.cs）
 
     /// <summary>
     /// ⚠既定0＝LastRevenue をそのまま返す（浮動小数点演算を足さない厳密恒等）。〔履歴 World.cs#152〕
@@ -785,8 +785,8 @@ public sealed class World
         double line = UtilityAgent.OpulenceLineOf(this);   // line〔履歴 World.cs#153〕
         return LastRevenuePerMonth.Value + Calendar.PerYearToPerMonth(Coef.OpulenceSpendRatePerYear.Value * Math.Max(0, Treasury.Value - line));
     }
-    public double LastImportValue { get; internal set; }   // 診断：直近四半期の輸入額（世界価格建て）＝関税予想の課税ベース
-    public double LastExportValue { get; internal set; }   // LastExportValue〔履歴 World.cs#154〕
+    public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸入額（世界価格建て）＝関税予想の課税ベース
+    public double LastExportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸出額（世界価格建て）〔履歴 World.cs#154〕
     public double TradeValueSmoothed { get; internal set; }   // TradeValueSmoothed〔履歴 World.cs#155〕
     // 国債（§財政）：赤字を借金で賄う。国内＝資本家の余剰貯蓄（工場投資とクラウディングアウト）、海外＝開放度に応じ。
     // 売り切れない＝部分的債務不履行（焦げ付き）。対外債の不履行＝介入（正統性↓＋貸し手有利の緊縮）。

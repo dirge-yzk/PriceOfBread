@@ -19,7 +19,6 @@ public static class TradeTables
         if (w.ExportsByGood is not { } eg || w.ImportsByGood is not { } ig) return result;   // 決済前／単一国は空
         var wp = sim.Market.Price;
         int gc = Catalog.Goods.Length;
-        double mpc = w.Coef.MonthsPerClearing;   // 清算単位→月割（四半期清算=3・月次清算=1）
 
         // 世界シェアの分母＝全モデル国の同財輸出額の合計
         var worldExp = new double[gc];
@@ -69,11 +68,11 @@ public static class TradeTables
                 fraction = worldExp[g] > 1e-12 ? eg[g] / worldExp[g] : 0;
             else
             {
-                double qtyMonthly = ig[g] / p / mpc;   // 消費（前期総需要・月次）に占める輸入量（月割）
+                double qtyMonthly = ig[g] / p;   // 消費（前期総需要・月次）に占める輸入量（月割）
                 double demand = demandByGood[g];
                 fraction = demand > 1e-9 ? Math.Min(1.0, qtyMonthly / demand) : 0;
             }
-            result.Add(new TradeLine(g, Catalog.Goods[g].Name, src[g], src[g] / mpc, ratio, fraction, TopPartner(g, !exports), src[g] / mpc / p));
+            result.Add(new TradeLine(g, Catalog.Goods[g].Name, src[g], src[g], ratio, fraction, TopPartner(g, !exports), src[g] / p));
         }
         return result.OrderByDescending(l => l.Raw).ToList();   // 額の降順（安定＝同額は財の番号順）
     }
@@ -100,7 +99,7 @@ public static class TradeTables
         Col.Number<TradeLine>("value", "金額", Unit.MoneyPerMonthSmall, l => l.MonthlyValue),
     ]);
 
-    /// <summary>清算 1 回分の輸出と輸入の総額（全額＝台帳と同じ。全ての財が表の行に入っている）。月割は呼び手が <see cref="Coefficients.MonthsPerClearing"/> で割る。</summary>
+    /// <summary>清算 1 回分の輸出と輸入の総額（全額＝台帳と同じ。全ての財が表の行に入っている）。清算 1 回＝1 か月なのでそのまま月の額。</summary>
     public static (double Export, double Import) Totals(World w)
     {
         double e = 0, i = 0;

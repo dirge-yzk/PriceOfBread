@@ -1813,8 +1813,8 @@ public sealed class Simulation
         double erClaim = World.FxRate;
         double tradeClaim = World.Tariff < 0 ? World.LastExportValue / erClaim * -World.Tariff : 0;
         // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
-        claims += tradeClaim / World.Coef.MonthsPerClearing;
-        if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim / World.Coef.MonthsPerClearing);
+        claims += tradeClaim;
+        if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim);
         // 先月の区分つき StateSpent で見込む行（義務教育・健康保険・工場の材料・民営の補助）は先月の r で払った額＝請求へ戻すには先月の r で割る
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;

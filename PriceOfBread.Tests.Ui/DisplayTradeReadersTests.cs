@@ -34,7 +34,7 @@ public class DisplayTradeReadersTests
                 if (g < eg.Length && eg[g] > 1e-9) ex += eg[g];
                 if (g < ig.Length && ig[g] > 1e-9) im += ig[g];
             }
-            double bal = (ex - im) / wn.Coef.MonthsPerClearing;
+            double bal = (ex - im);
             var row = FiscalTables.Finance.Read(sim, wn).Rows.FirstOrDefault(r => r.Key == "tradeBalance");
             Assert.NotNull(row);
             string expect = $"{(bal >= 0 ? "＋" : "−")}{DisplayFormat.Money(Math.Abs(bal))}/月";
