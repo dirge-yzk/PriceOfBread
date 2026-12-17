@@ -1,0 +1,34 @@
+(2010) c289ar 事前登録（恒等・計器）：0 の 145＝計器 absrent_s の sentNet・filledByCapital を実際に移った額にする（形 (i)）・持ち主が無い州を数えない
+署名：Claude Sonnet 5.5（実際に書いたモデル）  作成 12-18 01:0x  基線 m2006（4c1f13bed）
+
+[1] 恒等の線・予言 0
+  世界は変えない。変えるのは計器つき（INS）の腕の absrent_s の sentNet・filledByCapital・months の 3 列だけ。素の腕（INS なし）は計器の呼びが Instruments.On で飛ぶ＝バイト一致。
+  形：(i)。Colonial.cs RemitAbsenteeRent の :62（旧 AbsRentNet を World.Transfer の前に呼ぶ）を AbsRentMonth（持ち主が居る州だけ月数を数える）へ置き換え、
+  実際に移った額 moved を World.Transfer の後（:71 の既存の行の末尾）から AbsRentMoved へ渡す。行の数は変えない（:62 は同じ行の置き換え・:71 は同じ行の末尾に足す＝以降の行番号は動かない）。
+  Transfer の引数・払い手と受け手・足す順は触らない。浮動小数の順序が変わる箇所：なし（計器の積算 Sent・Filled の足す順は旧と同じ層の順＝moved を足すだけ）。
+  同じ盤面で旧と新の食い違いの数（紙）：エンジンは持ち主が無い州で配列を作らない（EconomyStep.cs:1988 は AbsenteeOwner が null でない州だけ）＝持ち主が無い州の食い違いは 0。
+  食い違いうるのは首都の投資家の貯蓄が埋める額に足りない月だけ（Transfer は払い手の max(0,貯蓄) まで）。keep_2006 の absrent_s は 215 千行/種（2124067 行/10 種）。
+  予言：食い違う行は 0〜数十行/種（全行の 0.1% 未満）・月数は全行一致・billAbs・billLocal・nAbsProducers は全行一致・腕の sentNet と filledByCapital は基準以下。
+
+[2] 触る物と読み手
+  Colonial.cs :62 の 1 行（置き換え）・:71 の末尾（足す）。InstrumentsAbsRent.cs：AbsRentNet を消し AbsRentMonth と AbsRentMoved を足す（見出し・列名は変えない＝sentNet・filledByCapital は元から〈送った額・埋めた額〉の意味で、いま実際の額になる）。
+  消す物：AbsRentNet（読み手 grep：SimCore は Colonial.cs の 1 行だけ・Tests 0・Runner 0・App 0・Display 0・scripts 0・measurements は過去の記録の文字だけ）。POB_COEF の名前・SaveGame の名前は無し（計器の欄は ConditionalWeakTable・セーブに書かない）。
+  使わなくなる値：なし（廃止した名前の再導入なし・工業化度・技術水準・条約港の読み手なし）。
+  他の線との重なり：c289dz（EconomyStep.cs）・c289mu（Territory.cs）・c289w5（BuildFillOutsideTests.cs）＝ファイルは重ならない。Colonial.cs の名簿の行（279 ColonialUnrestHomeWeight・351 植民地の地代を州の格で首都へ）は
+  この線の行の外＝触れない（名簿の線は別の席・この線は計器の呼びだけ）。Instruments.cs には触れない。
+  Colonial.cs:62〜71 の行番号は変わらない（flow_s・cearn_s・cpop_s の [CallerLineNumber] の鍵は動かない見込み＝動いたら既知の揺れとして宣言）。
+  ㉘ 点検：新しい MoneyStock なし（件数は変えない）・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の宣言の表に触れない・工業化度の読み手なし。ソースを走査する番人の書き換え：0 件の予言。
+
+[3] 足す試験（1）と突然変異
+  PriceOfBread.Tests/AbsRentMovedTests.cs：ペルー州（種 83）で層 0 に埋める -100（首都の投資家の貯蓄 30）・層 1 に送る +50 を渡し、計器の埋め=30（移す前の 100 ではない）・送り=50・月数 1・首都の投資家の貯蓄 50 を確かめる。
+  首都の州そのもの（持ち主が無い）に同じ配列を渡すと月数・送り・埋めが全て 0。期待は手で決める（エンジンの変数を写さない）。
+  突然変異：M1 数えを World.Transfer の前（net の額）へ戻す＝埋め 100 で赤。M2 持ち主の null を数える（AbsRentMonth の条件を外す）＝首都の州の月数 1 で赤。M3 moved の符号を逆にする＝送り・埋めの Assert で赤。
+  既存の AbsRentInstrumentTests.T1（(2003) pi）は盤面で首都の投資家の貯蓄が厚く、移した額＝移す前の額＝緑のまま。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --rewritten-tables absrent_s@scripts/instruments/c289ar/absrent_rw.py --tests-delta 1
+  検算の台本：scripts/instruments/c289ar/absrent_rw.py（線が書く）＝行の鍵が同じ（腕に無い行は請求 0 の行だけ）・billAbs・billLocal・nAbsProducers は文字列一致・months・sentNet・filledByCapital は基準以下。差のある行の数を出す。
+  素の 5 種は宣言なしで全行一致・計器つき 10 種は absrent_s の書き換えの宣言だけが差。--grown-ok は使わない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。自前の恒等の判定（ident.sh）は回さない。
+  試験：1 回目はビルド・対象の試験（AbsRentMovedTests・AbsRentInstrumentTests・ColonialPopTests）・突然変異 3 本。全試験（SKIPINS=1・Tests.Ui 込み）は最後の形で 1 回。
