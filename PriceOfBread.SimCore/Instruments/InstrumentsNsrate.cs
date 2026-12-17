@@ -22,6 +22,17 @@ public static partial class Instruments
         NsrateAggs.GetOrCreateValue(w).Rg = null;
     }
 
+    /// <summary>(2020) c291ns 器の外の作り手の 1 人あたりの月の付加価値 v（エンジン UtilityAgent.NonSeatValue と同じ式＝頭数の控えが正の枝は能力÷頭数×前の月の投入の充足 LastInputFill・控えが 0 の枝は Productivity×発見の門）。試験から呼ぶ口。</summary>
+    internal static double NsrateV1(World w, Region rg, Coefficients c, Producer q)
+    {
+        if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
+        double price = rg.Markets[q.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+        double ph = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q);
+        double v = ph * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
+        return double.IsFinite(v) && v > 0 ? v : 0.0;
+    }
+
     /// <summary>候補 <paramref name="pr"/>（席の道でない）の旧と新の率を数え、書く行なら溜める（四半期の末に <see cref="NsrateFold"/> が書く）。</summary>
     internal static void NsrateRow(World w, Region rg, Producer pr)
     {
@@ -31,15 +42,7 @@ public static partial class Instruments
         if (lp < 0 || lp >= rg.Pops.Count || pr.GoodId < 0 || pr.GoodId >= rg.Markets.Length) return;
         bool Member(Producer q) => q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
         if (!Member(pr)) return;
-        double V1(Producer q)
-        {
-            if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
-            double price = rg.Markets[q.GoodId].Price;
-            double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
-            double ph = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q);
-            double v = ph * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
-            return double.IsFinite(v) && v > 0 ? v : 0.0;
-        }
+        double V1(Producer q) => NsrateV1(w, rg, c, q);
         double seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
         if (!(seatP > 0)) return;
         double h = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);

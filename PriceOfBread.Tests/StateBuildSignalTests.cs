@@ -115,7 +115,7 @@ public class StateBuildSignalTests
         {
             if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
             double pq = rg.Markets[q.GoodId].Price, mq = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
-            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, c) * (pq - mq);
+            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, c) * (pq - mq);
             return double.IsFinite(v) && v > 0 ? v : 0.0;
         }
         var list = set.Where(t => !FactoryEquipment.SeatUnits(t.P, c, rg.SlotsPlaced) && t.P.LaborPopIndex >= 0 && t.P.LaborPopIndex < rg.Pops.Count).ToList();
