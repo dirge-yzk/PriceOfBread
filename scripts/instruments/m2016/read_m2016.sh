@@ -105,7 +105,7 @@ export R S INS BASE TAG OUT SB SE K NGB
 ST0="stop1330 ng home dz_gate mu_gate sk_paper cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
 if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; [ "$SB" = 1 ] && ST="$ST invreason"; fi
 printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
-python -X utf8 -I - "$OUT/stop1330.txt" "$OUT/stop906.txt" <<'PY'
+[ -f "$OUT/stop1330.txt" ] && python -X utf8 -I - "$OUT/stop1330.txt" "$OUT/stop906.txt" <<'PY'
 import sys
 b=open(sys.argv[1],'rb').read()
 k=b.find('\n== 記録（1002・'.encode('utf-8'))
