@@ -1,5 +1,5 @@
-(1995) c287nt 突然変異の表（使い捨ての木 D:/PoB_work/c287nt_work/mut_tree・木のコミット 64b61d8a7・台本 scripts/instruments/c287nt/mut_nt.sh と mut_nt.py・試験 RecipeOvertakeNameTests）
-生：D:/PoB_work/c287nt_work/mut_logs/mut_M*.trx・.log
+(1995) c287nt 突然変異の表（後半の回し直し・使い捨ての木 D:/PoB_work/c287nt_work/mut_tree2・木のコミット 080534261＝反証役の指摘を反映した形・台本 scripts/instruments/c287nt/mut_nt.sh と mut_nt.py・試験 RecipeOvertakeNameTests）
+生：D:/PoB_work/c287nt_work/mut_logs2/mut_M*.trx・.log（前半の 64b61d8a7 の表の生は D:/PoB_work/c287nt_work/mut_logs・結果は同じ 20 行）
 変異	試験	結果
 M1	N1	Failed
 M1	N2	Passed
@@ -21,5 +21,5 @@ M5	N1	Passed
 M5	N2	Passed
 M5	N3	Failed
 M5	N4	Passed
-予言（事前登録 6）との照合：M1→N1 赤・M2→N4 赤（N2 は緑の予言どおり）・M3→N4 赤・M4→N1 赤・M5→N3 赤＝全て予言どおり。
-元の形（64b61d8a7）：N1〜N4 緑（D:/PoB_work/c287nt_work/target1.trx・対象の試験 61 本緑）。走査の束（pob_filter fixed28 scan）304 本緑（D:/PoB_work/c287nt_work/scan1.trx）。
+予言（事前登録 6・13 (3)）との照合：M1→N1 赤・M2→N4 赤（N2 は緑の予言どおり）・M3→N4 赤・M4→N1 赤・M5→N3 赤＝全て予言どおり。赤は全て Assert の不一致（翻訳の失敗ではない）。
+元の形（080534261）の N1〜N4 はフルスイート（D:/PoB_work/c287nt_work/suite/trx）で読む。
