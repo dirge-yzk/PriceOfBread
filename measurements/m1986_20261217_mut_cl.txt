@@ -1,0 +1,4 @@
+M1:   失敗 PriceOfBread.Tests.NonSeatCostLedgerTests.C1b_州ごとの集めは州の作り手の数と器の外の作り�|失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 3 s - PriceOfBread.Tests.dll (n|
+M2:   失敗 PriceOfBread.Tests.NonSeatCostLedgerTests.C1a_公の口の呼びは周で見た作り手と組に足した作�|失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 4 s - PriceOfBread.Tests.dll (n|
+M4:   失敗 PriceOfBread.Tests.NonSeatCostLedgerTests.C1b_州ごとの集めは州の作り手の数と器の外の作り�|失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 4 s - PriceOfBread.Tests.dll (n|
+M3:   失敗 PriceOfBread.Tests.NonSeatCostLedgerTests.C1a_公の口の呼びは周で見た作り手と組に足した作�|失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 6 s - PriceOfBread.Tests.dll (n|
