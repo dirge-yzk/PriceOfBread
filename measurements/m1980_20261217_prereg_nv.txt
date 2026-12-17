@@ -106,3 +106,13 @@ A102：新しい崖を足さない。負の差を 0 で切らない（§1 ①）
  python -I -X utf8 scripts/instruments/c284nv/nsrate.py <M の生> 1 10（新しい表の和：行の数・旧＞0・新＞0・旧＞0 で新≦0・w0≦Eps の行・v_B＜v̄ の行）
 新しい表（--added-tables 用）：nsrate_s。--grown-ok・--cost-allow・--tests-delta：無し（腕 Z に入らない）。試験の数の増え：+6〜7（§4）。
 重なり（㉞）：SelfPlay.cs は dn が :1604 の 1 行・この線は :728〜:962（NonSeatScaleTarget :830 と FillOf :874・:959 は触れない）。Instruments.cs は dn が :2164・この線は Sink の欄の行・四半期の束の呼び・閉じの 3 行だけ（:227 付近・:1714 付近・:1867 付近）。RetiredNameRosterTests は触れない。
+
+== 10. 追記（実装の後・世界の腕の前・対象の試験 92 本を回した後）— 書いたモデル: Claude Opus 5.5 ==
+対象の試験（StateBuild*・SteelMarketAi・BuildFillOutside・BuildSeesVacancy・StateBuildOrder・StateFractionalBuild・StatePendingBuild・AiFirstWave・RootSupply）を新の規則で回して見た赤：§4 の予言の外に 4 本。
+ SteelMarketAiTests.世界の値段が門を開け儲けの率が正なら建つ（前提の Assert〈儲けの率は置いたとおり〉）・BuildFillOutsideTests の W1・W3・W4（前提〈素の点数が正〉と同じ盤面の 2 回の読みの一致）。
+ 区分：㉜〈旧の規則を前提にした盤面の置きの口〉＝StateBuildSignalTests.SteerNonSeat（器の外の個体の率を目標へ置く口）が旧の式（相手を引かない・W0＝0 で旧の取り分 0）で v を解いていた。
+  新の規則では同じ POP の個体の率が互いの v を引き合う＝1 つずつ置くと後の置きが前の個体の率を動かし（置くたびに値が変わる＝同じ盤面の 2 回の読みが一致しない）、目標の率に届かない。
+ 直し（試験だけ・SimCore 0 行）：置きの口を新の規則で解く形へ書き換えた＝StateBuildSignalTests.SteerNonSeatSet（POP ごとに 1 次の連立を解いて置く個体の v を同時に置く・置かない相手の v は盤面のまま＝何度掛けても同じ）。
+  SteerNonSeat（1 個体）は SteerNonSeatSet の 1 要素の呼び。ProfitAsPriceAll と ProfitRateGood は財や州の全ての個体を 1 回の連立で置く。
+  BuildFillOutsideTests.cs と SteelMarketAiTests.cs は 1 行も変えない（Assert の文と閾値は変えない）。旧の盤面に番人を固定する形ではない（置きの口が新の規則の式で解く）。
+ 直した後：対象の試験 92 本 全て緑。
