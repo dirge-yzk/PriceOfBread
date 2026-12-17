@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 internal static class Improvement
 {
-    internal const string ArtisanRecipeName = "職人";
+    internal const string ArtisanRecipeName = "工房";
 
     internal static int ColumnCount => Catalog.Discoveries.Length + Catalog.Goods.Length;
 

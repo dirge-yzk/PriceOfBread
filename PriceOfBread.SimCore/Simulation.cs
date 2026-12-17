@@ -1056,7 +1056,7 @@ public sealed class Simulation
             var d = Catalog.Goods[gid];
             producers.Add(new Producer
             {
-                GoodId = gid, RecipeName = "職人",
+                GoodId = gid, RecipeName = Improvement.ArtisanRecipeName,
                 Productivity = d.Productivity * FullChainProductivityScale * HandcraftProductivityRatio,   // Productivity〔履歴 Simulation.cs#106〕
                 Output = 30, Scale = 1.0, MarginalCost = HandcraftSelfCost,   // 1789＝職人が現役の主役（工場は0.5/0.05から育つ）
                 LaborPopIndex = artisanIdx, OwnerPopIndex = artisanIdx, RentShare = default,
@@ -1579,9 +1579,9 @@ public sealed class Simulation
                 if (pr.GoodId < 0 || pr.GoodId >= nGoods || pr.Bankrupt) continue;
                 double q = pr.Output * pr.Scale;
                 if (!(q > 0)) continue;
-                if (pr.RecipeName == "職人") { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= "職人"; }
-                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newName[pr.GoodId] ??= (pr.RecipeName.Length > 0 ? pr.RecipeName : Catalog.Discoveries[pr.DiscoveryRow].Name); }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
-                else { oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= (pr.RecipeName.Length > 0 ? pr.RecipeName : "従来の製法"); }
+                if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }
+                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
+                else { oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }
             }
             for (int g = 0; g < nGoods; g++)
             {
@@ -1590,7 +1590,7 @@ public sealed class Simulation
                 if ((flags[g] & 1) == 0 && newOut[g] > oldOut[g] && oldOut[g] > 1e-9 && newName[g] is { } nn)
                 {
                     flags[g] |= 1;
-                    World.LogAdd(EventForm.RecipeOvertook, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name, nn, oldName[g] ?? "旧製法");
+                    World.LogAdd(EventForm.RecipeOvertook, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name, nn, oldName[g]!);
                 }
                 double artShare = artOut[g] / total;
                 if (artShare >= 0.5) flags[g] |= 2;

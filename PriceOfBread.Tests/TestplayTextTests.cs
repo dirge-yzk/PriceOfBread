@@ -40,8 +40,8 @@ public class TestplayTextTests
         var self = EventRecord.Make(EventForm.RecipeOvertook, 1813, [], ["キニーネ", "キニーネの単離", "樹皮の粉末"]);
         Assert.Equal("1813 ：キニーネの単離が樹皮の粉末を上回った（旧設備の座礁）", self.Text);
         Assert.Equal(EventKind.Economy, self.Kind);
-        var other = EventRecord.Make(EventForm.RecipeOvertook, 1813, [], ["建造物", "鋳鉄の骨組み", "旧製法"]);
-        Assert.Equal("1813 ：建造物の鋳鉄の骨組みが旧製法を上回った（旧設備の座礁）", other.Text);
+        var other = EventRecord.Make(EventForm.RecipeOvertook, 1813, [], ["建造物", "鋳鉄の骨組み", "木造"]);
+        Assert.Equal("1813 ：建造物の鋳鉄の骨組みが木造を上回った（旧設備の座礁）", other.Text);
     }
 
     /// <summary>T2：符号つきの 2 桁の書式（政治の行・戦争の行が同じ書式）。丸めて 0 になる値に符号を付けない。

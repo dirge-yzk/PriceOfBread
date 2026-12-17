@@ -37,7 +37,7 @@ public class FactoryEquipmentTests
                 bool e = FactoryEquipment.Eligible(p);
                 if (p.IsRgo) { Assert.False(e); rgo++; }
                 else if (Catalog.Goods[p.GoodId].Tier == GoodTier.Service) { Assert.False(e); svc++; }
-                else if (p.RecipeName == "職人") { Assert.False(e); craft++; }
+                else if (p.RecipeName == Improvement.ArtisanRecipeName) { Assert.False(e); craft++; }
                 else if (p.BuysLabor) { Assert.True(e); fac++; }
             }
         Assert.True(fac > 20 && rgo > 20 && svc > 3 && craft > 0, $"盤面の組成が想定と違う fac={fac} rgo={rgo} svc={svc} craft={craft}");
