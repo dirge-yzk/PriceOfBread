@@ -1,0 +1,33 @@
+(2020) c291ns 事前登録：計器 nsrate_s の V1 と試験の助け手 SteerNonSeatSet の Val に、エンジン（SelfPlay.NonSeatValue）と同じ投入の充足 LastInputFill を入れる（00一覧〈次の波〉0 の 141・(2000) fi の v2 中 1）
+枝 c291ns（410c7c7a5 から）・worktree D:/PoB_work/wt_c291ns・作業 D:/PoB_work/c291ns_work・波 291
+答え待ちなし。計器と試験だけの線。署名：Claude Sonnet 5.5
+
+== 1. 恒等の線・予言 0
+世界の軌道は変わらない。変わるのは nsrate_s の表（newRate の列）だけ。SelfPlay.cs・Display・App・Runner は 0 行。
+宣言（合流の腕 Z にそのまま渡す）：--rewritten-tables nsrate_s（nsrate_s の値が変わるため。表の名簿を増やさない＝--added-tables は要らない）。自前の ident は回さない。
+SteerNonSeatSet を使う試験は盤面の置き方が変わる＝結果が変わる試験が出る見込みは下の表。
+
+== 2. 消す物と残す物
+変える：InstrumentsNsrate.cs の V1（ローカル関数→同じ式を internal static NsrateV1(w, rg, c, q) に出して試験から呼べるようにする・頭数の控えが正の枝だけ × LastInputFill）。
+変える：StateBuildSignalTests.cs の SteerNonSeatSet の Val（同じ形）。
+残す：控えが 0 の枝（Productivity × 発見の門）・ProfitFactor×(price−mc) の順・SelfPlay.NonSeatValue の式。足す順はエンジンにそろえる＝Capacity / HeadsLastMonth * LastInputFill。
+消す物なし（名簿の値なし）。読み手の grep：V1 は InstrumentsNsrate.cs 内のみ（:34 定義・:68・:75 で読む）。NsrateV1 は新名＝他の読みなし・POB_COEF と SaveGame に名前なし。
+他の線との重なり：持ち主は InstrumentsNsrate.cs の V1 の行・StateBuildSignalTests.cs の Val の行・新しい試験ファイル NsrateV1FillTests.cs。wk2・fa・uf の持ち主に同じファイルなし。
+浮動小数の順序：V1 の v は ph × ProfitFactor × (price−mc)・ph＝Capacity/Heads*Fill（エンジンと同じ左から）。紙の台本で旧と新の食い違い＝Fill＝1 で 0（掛け算の × 1.0 は恒等）・Fill≠1 で表の値が変わるのは宣言どおり。
+
+== 3. 足す試験と突然変異（㉚）
+足す試験 1 本：NsrateV1FillTests（新ファイル）。LastInputFill を 0.5 に置いた器の外の作り手の盤面（NonSeatInputFillTests と同じ形・フランス開幕・能力 10・頭数 5）で、計器の NsrateV1 の値がエンジンの NonSeatValue（リフレクションで呼ぶ）と同じ（Assert.Equal・同じ盤面から 0.5 と 1.0 の 2 点・値が正であること・0.5 の値が 1.0 の半分であることも Assert）。
+M1 V1 の LastInputFill を外す → 足した試験が赤（予言）。
+M2 Val を戻す（Fill を外す）→ SteerNonSeatSet を使う試験のどれが赤かを表に書く（予言：NonSeatInputFillTests の F 群・BuildFillOutsideTests・InstrumentsViTests・StateBuildSignalTests の S4 のうち、LastInputFill が 1 でない盤面を置く物。実測して追記する。書き換える試験は 0 本の見込み）。
+M0 何もしない → 足した試験は旗 0 の盤面でも 0.5 で落ちる（旧の式は Fill を読まない＝0.5 倍の差）。
+ソースを走査する番人（㉘）：SimCore の走査番人の件数は変わらない（書き換える件数の予言 0）。工業化度の読み手・new MoneyStock( ・route_anchors.tsv は触れない。
+
+== 4. 合流の腕 Z
+合流は挙動の線の前の木 A で腕 Z（素の 5 種・計器つき 10 種）。宣言は --rewritten-tables nsrate_s。nsrate_s 以外の全行が m2011 と名乗り行を除いて一致。
+
+== 5. 採る条件
+足した試験が緑・M1 で赤・ビルド緑・全試験（SKIPINS=1・Tests.Ui 込み）が 1 回緑・sha・合流の腕 Z が〈判定: 恒等〉。
+
+== 6. 結果（1 回目の終わり）
+足した試験 2 本（NsrateV1FillTests の V1_・S_）・M1 で V1_ 赤・M2 は足す前は束 25 本全て緑（穴）→S_ を足して赤（measurements/m2020_20261218/mutation.txt）。書き換えた既存の試験 0 本。
+全試験（SKIPINS=1・Tests.Ui 込み）木 951bc5b9d 時点の SimCore 差は InstrumentsNsrate.cs だけ・suite.done rc=0 OK・list-tests 4234（4232＋足した 2 本）一致・欠け 0。生 D:/PoB_work/c291ns_work/suite。
