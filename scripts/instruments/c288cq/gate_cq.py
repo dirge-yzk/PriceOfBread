@@ -119,6 +119,8 @@ print(f"全体の平均 腕 {ta:.4f}・基線 {tb:.4f}")
 print("戦時の州の兵の割合 旧の読み（腕／基線）: " + "・".join(f"{n} {mm(a['csOld'], n):.4f}／{mm(b['csOld'], n):.4f}" for n in TOPS[:4]))
 if a["hasNew"]:
     print("同じ盤面の新の読み÷旧の読み（腕の計器 conscriptNewMassShare）: " + "・".join(f"{n} {mm(a['csNew'], n):.4f}÷{mm(a['csOld'], n):.4f}" for n in TOPS[:4]))
+    sN = sum(v[1] for v in a["csNew"].values()); sO = sum(v[1] for v in a["csOld"].values())
+    print(f"同じ盤面の新÷旧 全体（全ての国の大衆の人口で重みをかけた和の比・腕）: {sN / max(1e-12, sO):.4f}")
 print(f"内戦の四半期（civilWarMonths>0）のうち旧の項が立つ割合：腕 {a['cwQterm'] / max(1, a['cwQ']):.3f}（{a['cwQ']}）・基線 {b['cwQterm'] / max(1, b['cwQ']):.3f}（{b['cwQ']}）")
 print(f"交戦の四半期の徴兵の法（0 志願・1 選抜・2 皆兵）基線: {dict(sorted(b['warQlaw'].items()))}・志願兵の国の交戦の四半期で旧の項が立つ割合 {b['volWarTerm'] / max(1, b['volWarQ']):.3f}（{b['volWarQ']}）")
 print("--- 紙の予言（基線の盤面に新の規則を静的に当てた数え・動きは追わない・外国の戦争は nation の atWarMonths＞civilWarMonths の近似）")
