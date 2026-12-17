@@ -1,0 +1,32 @@
+(2003) c288pi 事前登録（恒等・計器）：0 の 139＝不在地主の産地の請求と首都の投資家の払いを州ごとに数える計器＋再点火の請求の spend の行の層の付け直し
+署名：Claude Sonnet 5.5（実際に書いたモデル）  作成 12-17 21:5x  基線 m2000（9ae084bc3）
+
+[1] 恒等の線・予言 0
+  世界は変えない。変えるのは計器つき（INS）の腕の spend_s の ReignitionOrder の行の層だけ（B′ の道＝不在地主の産地の請求を、在地の持ち主の層でなく首都の投資家の層へ付ける）。
+  素の腕（INS なし）は insSpend が null＝EconomyStep.cs の変更行は走らない＝バイト一致。新しい表 absrent_s は INS の腕だけに出る。
+  浮動小数の順序が変わる箇所：なし（足し算の順・掛け算の形は触らない。層の番号を選ぶ三項だけ）。同じ盤面で旧と新の食い違いの数：計算に入る量は 0（層の番号だけが違う）。
+
+[2] 触る物と読み手
+  EconomyStep.cs:1693 の AddSpend の 1 行（行は増やさない＝1 行の中で層の選びと計器の呼び 1 つを足す・[CallerLineNumber] の鍵は動かない＝AddSpend に鍵なし）。
+  Colonial.cs RemitAbsenteeRent の頭に計器の呼び 1 行（行は 1 行増える・Colonial.cs には [CallerLineNumber] の口なし）。
+  Instruments.cs：Sink の欄 1・ClearCons の呼び 1・Fold の呼び 1・Dispose の呼び 1（自分の行）。新しいファイル Instruments/InstrumentsAbsRent.cs（表 absrent_s）。
+  消す物：なし。使わなくなる値：なし（廃止した名前の再導入なし・工業化度・技術水準・条約港の読み手なし）。
+  他の線との重なり：c288sk（Catalog/goods.json/Simulation/World/Tests）・c288cq（Politics.cs）・c288nf・c288zt（試験だけ）＝ファイルは重ならない。Instruments.cs の自分の行だけ。
+  ㉘ 点検：新しい MoneyStock なし・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の宣言の表に触れない（Earned などの書き手を増やさない）。
+
+[3] 足す試験（1）と突然変異
+  AbsRentInstrumentTests.T1：ペルー州の盤面（種 83・在地の持ち主を貴族の層に置く）で 1 か月回し、
+    (a) 計器の請求 billAbs＋billLocal＝売り手の側の受け取り（全ての層の貯蓄の増え）
+    (b) filledByCapital＝−（首都の投資家の貯蓄の増減）かつ sentNet＝0
+    (c) spend の ReignitionOrder の行：首都の投資家の層＝billAbs・在地の層＝0
+  突然変異（赤になること）：M1 層の付け直しを外す＝(c) で赤／M2 請求の呼びを外す＝(a) で赤／M3 正味の呼びを外す＝月数の Assert で赤。
+  ソースを走査する番人の書き換え：0 件の予言（走査の対象の行に触れない）。
+
+[4] 合流の腕 Z に渡す宣言
+  --rewritten-tables spend_s --added-tables absrent_s（素の 5 種は宣言なしで全行一致・計器つき 10 種は spend_s の書き換えと absrent_s の追加だけが差）。
+  spend_s の差は ReignitionOrder の行の層の移動だけ：階級ごとの和（全階級の和）は一致するはず。
+
+[5] keep_2000（base_ins）での B′ の道の州と国の数（種 1〜10・landshare の rentColonialPerQuarter>0 の国の数＝上限）
+  種ごとの植民地の地代が立つ国の数：1:17 2:20 3:14 4:16 5:17 6:13 7:15 8:15 9:15 10:16
+  州の数そのものは既存の表に無い＝新しい表 absrent_s（nAbsProducers）が腕で初めて測る。予言：B′ の道の州は種ごとに数十の桁・国は植民地の地代が立つ国の部分集合。
+  採る条件：合流の腕 Z が〈判定: 恒等〉。

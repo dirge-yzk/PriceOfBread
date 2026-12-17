@@ -59,6 +59,7 @@ public static class Colonial
     internal static void RemitAbsenteeRent(World w, Region r, double[] net)
     {
         var owner = AbsenteeOwner(w, r);
+        if (Instruments.On) Instruments.AbsRentNet(w, r, net);   // (2003) c288pi absrent_s（計器だけ・世界は変えない）
         for (int k = 0; k < r.Pops.Count && k < net.Length; k++)
         {
             double a = net[k]; net[k] = 0;
