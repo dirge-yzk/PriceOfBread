@@ -11,28 +11,29 @@ namespace PriceOfBread.Tests;
 /// ΔV＝人数×Δf×v×k÷(k＋h)（Δf＝(a＋d)÷(W0＋d)−a÷W0・a＝T0・W0＝W＋T0−Scale・d＝ΔS・重みは全て 1・置く前の州の工場は T0 の代わりに今の Scale で k÷(k＋h) は 1）・
 /// v＝1 人あたりの能力（頭数の控えが正なら Capacity÷頭数・0 なら Productivity×発見の門）×採算×(値段−mc)。
 /// 盤面の RGO B は MarginalCost 0・投入の値段 0＝mc 0＝margin 0＝T0 は max(F0, 1)（値段に依らない＝月の駆動でも同じ）。
-/// 同じ POP には重み 1・Scale 2 の器の外の相手 C と、W に入らない相手 X（労働の財か席の道・重み 1・Scale 2）を置く（W＝B と C）。</summary>
+/// 同じ POP には重み 1・Scale 2 の器の外の相手 C と、W に入らない相手 X（労働の財か席の道・重み 1・Scale 2）を置く（W＝B と C）。
+/// (1980) c284nv 新の規則は相手の減りの価値を引く（ΔV＝人数×Δf×(v_B−v̄)）＝率の値を読む N1・H1・N6 は相手 C の財の値段を 0（v_C＝0＝v̄＝0）に置き、上の式のまま読む（相手の v を引く形は StateBuildNetValueTests）。</summary>
 public class StateBuildMarginalTests
 {
-    private static double SeatPrice(World w, Region rg)
+    internal static double SeatPrice(World w, Region rg)
         => FactoryEquipment.SlotBundleCount(w.Coef) * EconomyStep.BundleCost(rg, w.Coef) * (1.0 + w.Coef.ConstructionLaborWageFrac);
 
-    private static double HMonth(World w) => w.GovBondRatePerYear.Value / 12.0;
+    internal static double HMonth(World w) => w.GovBondRatePerYear.Value / 12.0;
 
-    private static double UnitPrice(World w, Region rg, int g)
+    internal static double UnitPrice(World w, Region rg, int g)
     {
         var c = w.Coef;
         return c.FactoryMaterialFrac.Value * Catalog.FactorySpec(g).Cost / EconomyStep.BundleRef(c) / FactoryEquipment.SlotBundleCount(c) * SeatPrice(w, rg);
     }
 
     /// <summary>RGO の寄る速さ k（鉱山・畑＝規模の調整の速さ×RGO の倍率・盤面は魚でない）。</summary>
-    private static double RgoK(World w) => w.Coef.ScaleAdjustSpeed * w.Coef.RgoScaleSpeedFactor;
+    internal static double RgoK(World w) => w.Coef.ScaleAdjustSpeed * w.Coef.RgoScaleSpeedFactor;
 
     /// <summary>寄る速さの係数 k÷(k＋h)。</summary>
-    private static double Rk(World w) { double k = RgoK(w), h = HMonth(w); return k / (k + h); }
+    internal static double Rk(World w) { double k = RgoK(w), h = HMonth(w); return k / (k + h); }
 
     /// <summary>盤面の世界：英国・全ての州は置き済み・全ての値段は参照の 0.5 倍（0.05 の門の下）・待ち無し・国庫は十分。</summary>
-    private static World NewWorld()
+    internal static World NewWorld()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
@@ -50,11 +51,11 @@ public class StateBuildMarginalTests
         return w;
     }
 
-    private sealed record Bd(World W, Region Rg, Producer B, Producer C);
+    internal sealed record Bd(World W, Region Rg, Producer B, Producer C);
 
     /// <summary>器の外の盤面：RGO の個体 B（魚でない・投入の値段 0・MarginalCost 0＝mc 0・棟は B に載る）・同じ POP の器の外の相手 C（別の財）・W に入らない相手 X。同じ POP の他の作り手の重みは 0。
     /// B の Scale は <paramref name="scaleB"/>・BuiltScale は <paramref name="builtB"/>・休止 0・補助 0・儲けの帳は 0。C は重み 1・Scale 2。世界の値段（参照の 1.2 倍＋運びの幅）で 0.05 の門を開ける。</summary>
-    private static Bd Board(double scaleB, double builtB)
+    internal static Bd Board(double scaleB, double builtB)
     {
         var w = NewWorld();
         var c = w.Coef;
@@ -113,7 +114,7 @@ public class StateBuildMarginalTests
         return rate * h;
     }
 
-    private static int Decide(World w, Producer b)
+    internal static int Decide(World w, Producer b)
     {
         int b0 = b.StateTarget;
         new UtilityAgent().DecideQuarter(w);
@@ -126,6 +127,7 @@ public class StateBuildMarginalTests
     public void N1_RGOは平均でなく効く増えの限界の儲けで選ぶ()
     {
         var bd = Board(2.7, 2.7);
+        bd.Rg.Markets[bd.C.GoodId].Price = 0.0;   // (1980) 相手 C の v＝0（v̄＝0 の盤面）
         var c = bd.W.Coef;
         double ds = Math.Min(Math.Max(c.ScaleFloor, 2.7 + c.FactoryBuildScale), c.ScaleMax) - 2.7;
         Assert.True(ds > 0 && ds < c.FactoryBuildScale, "前提：効く ΔS は u より小さい " + ds);
@@ -141,6 +143,7 @@ public class StateBuildMarginalTests
     public void H1_限界の儲けがハードルの下なら建たない()
     {
         var bd = Board(2.7, 2.7);
+        bd.Rg.Markets[bd.C.GoodId].Price = 0.0;   // (1980) 相手 C の v＝0（v̄＝0 の盤面）
         var c = bd.W.Coef;
         double ds = Math.Min(Math.Max(c.ScaleFloor, 2.7 + c.FactoryBuildScale), c.ScaleMax) - 2.7;
         double want = PlaceRate(bd, 2.7, ds, Rk(bd.W), -0.5, 50.0);
@@ -275,6 +278,7 @@ public class StateBuildMarginalTests
     public void N6_追いつきの途中の分を二重に数えない()
     {
         var bd = Board(0.5, 2.0);
+        bd.Rg.Markets[bd.C.GoodId].Price = 0.0;   // (1980) 相手 C の v＝0（v̄＝0 の盤面）
         var c = bd.W.Coef;
         double ds = Math.Min(Math.Max(c.ScaleFloor, 2.0 + c.FactoryBuildScale), c.ScaleMax) - 2.0;
         double want = PlaceRate(bd, 2.0, ds, Rk(bd.W), 1.0, 50.0);
