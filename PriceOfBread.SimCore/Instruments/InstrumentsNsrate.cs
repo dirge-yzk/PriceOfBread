@@ -10,6 +10,18 @@ public static partial class Instruments
 
     internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<string>> NsrateRows = new();   // 試験 R1 が読む
 
+    // 州ごとの集め（腕の前の反証役の中 1 の (a)）：州の 1 周の初めに NsrateRegion が印を消し、最初の候補で州の作り手を 1 周して POP ごとの W・WV・V・m を溜める。
+    // 候補ごとの数えは候補の分だけになる（州×四半期で作り手の 1 周は 1 回）。POP ごとの足す順は前の形（候補ごとに州を 1 周）と同じ＝値は同じ。
+    sealed class NsrateAgg { public Region? Rg; public double[] W = [], WV = [], V = []; public int[] M = []; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, NsrateAgg> NsrateAggs = new();
+
+    /// <summary>TryBuildFacility の州の 1 周の初めに呼ぶ：その州の集めを消す（作り手は州の候補の環の中で変わらない）。</summary>
+    internal static void NsrateRegion(World w, Region rg)
+    {
+        if (!Wants("nsrate_s")) return;
+        NsrateAggs.GetOrCreateValue(w).Rg = null;
+    }
+
     /// <summary>候補 <paramref name="pr"/>（席の道でない）の旧と新の率を数え、書く行なら溜める（四半期の末に <see cref="NsrateFold"/> が書く）。</summary>
     internal static void NsrateRow(World w, Region rg, Producer pr)
     {
@@ -41,15 +53,25 @@ public static partial class Instruments
             ds = Math.Max(0.0, f1s - t0s); s0 = t0s;
             rk = k + h > 0 ? k / (k + h) : 0.0;
         }
-        double sumW = 0.0, sumWV = 0.0, sumV = 0.0; int m = 0;
-        foreach (var q in rg.Producers)
+        var ag = NsrateAggs.GetOrCreateValue(w);
+        if (!ReferenceEquals(ag.Rg, rg))
         {
-            if (!Member(q)) continue;
-            double wq = q.LaborWeight * q.Scale;
-            double vq = V1(q);
-            sumW += wq; sumWV += wq * vq;
-            if (EconomyStep.SleepState(rg, q, c) != 1) { sumV += vq; m++; }
+            int np = rg.Pops.Count;
+            if (ag.W.Length < np) { ag.W = new double[np]; ag.WV = new double[np]; ag.V = new double[np]; ag.M = new int[np]; }
+            System.Array.Clear(ag.W); System.Array.Clear(ag.WV); System.Array.Clear(ag.V); System.Array.Clear(ag.M);
+            foreach (var q in rg.Producers)
+            {
+                int lq = q.LaborPopIndex;
+                if (lq < 0 || lq >= np) continue;
+                if (Catalog.IsLaborGood(q.GoodId) || FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) || (q.Bankrupt && FactoryEquipment.Eligible(q))) continue;
+                double wq = q.LaborWeight * q.Scale;
+                double vq = V1(q);
+                ag.W[lq] += wq; ag.WV[lq] += wq * vq;
+                if (EconomyStep.SleepState(rg, q, c) != 1) { ag.V[lq] += vq; ag.M[lq]++; }
+            }
+            ag.Rg = rg;
         }
+        double sumW = ag.W[lp], sumWV = ag.WV[lp], sumV = ag.V[lp]; int m = ag.M[lp];
         double vB = V1(pr), n = rg.Pops[lp].Size;
         double a = pr.LaborWeight * s0, w0 = sumW + pr.LaborWeight * (s0 - pr.Scale), d = pr.LaborWeight * ds;
         // 旧の式（5d290c6af の NonSeatMarginalRate）

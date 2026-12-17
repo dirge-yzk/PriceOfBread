@@ -950,6 +950,7 @@ public sealed class UtilityAgent : INationAgent
             bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             if (pools.Length < rg.Pops.Count) pools = new NonSeatPool[rg.Pops.Count];
             BuildSignalCells(w, rg, sigCells, pools);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
+            if (Instruments.On) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る）
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
