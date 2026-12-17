@@ -1,0 +1,5 @@
+(2010) c289ar 突然変異（AbsRentMovedTests・Release・使い捨ての木で Colonial.cs を 1 か所ずつ書き換え→戻す）
+M1 数えを移す前の額へ戻す（AbsRentMoved に a を渡す）：赤（失敗 1/1・埋め 100 対 30）
+M2 持ち主が null の州も月数に数える（owner is not null の条件を外す）：赤（失敗 1/1・首都の州の月数 1）
+M3 moved の符号を逆にする：赤（失敗 1/1・送りと埋めが入れ替わる）
+元の木：緑（AbsRentMovedTests・AbsRentInstrumentTests・ColonialPopTests 合格 10/10）
