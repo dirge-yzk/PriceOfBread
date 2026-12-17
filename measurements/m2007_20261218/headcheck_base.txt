@@ -1,0 +1,3 @@
+seed 1 rows 18475 zdPos 560892 zdZero 1457155 fillDiff 614397 fillZeroNow 614107 wake 0
+seed 2 rows 18476 zdPos 558098 zdZero 1438273 fillDiff 623009 fillZeroNow 622576 wake 0
+seed 3 rows 18477 zdPos 565345 zdZero 1484775 fillDiff 601540 fillZeroNow 601094 wake 0

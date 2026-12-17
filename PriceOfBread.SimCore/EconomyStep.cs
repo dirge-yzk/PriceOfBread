@@ -1968,6 +1968,7 @@ public static class EconomyStep
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
         }
+        if (Instruments.On && world is not null) Instruments.ZdFill(world, region);   // (2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
         if (region.MerchantPopIndex >= 0)
