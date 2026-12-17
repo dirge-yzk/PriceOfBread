@@ -82,7 +82,7 @@ public sealed class World
     public ConscriptionLaw ConscriptionLaw { get; internal set; } = ConscriptionLaw.Selective;   // 既定 Selective＝選抜以上で戦時徴兵（Military）＝旧2値の「徴兵」と同値〔履歴 World.cs#16〕
     // 書き手＝Government.Step だけ   （交戦中で記録が無ければ今の段を記録・戦争が終わった四半期に、今の段が記録より上なら記録の段へ戻して消す）。〔履歴 World.cs#17〕
     public int ConscriptionPreWar { get; internal set; } = -1;
-    public SecretBallotLaw SecretBallot { get; internal set; } = SecretBallotLaw.Open;              // 秘密投票法（現在値・1934拡張E5）。発言権の鎮静効果を選挙の実在で変調（紙の参政権是正）。
+    public SecretBallotLaw SecretBallot { get; internal set; } = SecretBallotLaw.Open;              // 秘密投票法（現在値・1934拡張E5）。読み手は法の段・前提・AI の手・好みの票と議題だけ（声の項は (1984) で消した＝世界の量を動かす読み手は無い・根の式は法の作り直し A093 の材料）。
     // 予算権と統帥権は独立ストックを持たず、   王権正統性 Lc と議会正統性 Lp（合計1）に**法の重み**を掛けて正規化するだけで出す（<see cref="PowerAffinity"/>）。〔履歴 World.cs#18〕
     public BudgetLaw BudgetLaw { get; internal set; } = BudgetLaw.Decree;
     public CommandLaw CommandLaw { get; internal set; } = CommandLaw.Crown;
