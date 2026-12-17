@@ -227,6 +227,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
+        public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -1718,6 +1719,7 @@ public static partial class Instruments
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
+            NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1872,6 +1874,7 @@ public static partial class Instruments
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
         sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
+        sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
@@ -2547,5 +2550,37 @@ public static partial class Instruments
         if (osum <= 1e-9 && ports > 0) for (int b = 0; b < Basins.Count; b++) o[b] = portsIn[b] / (double)ports;
         for (int b = 0; b < Basins.Count; b++) if (freezeB[b]) ofs += o[b];
         cols.Add(F(mx)); cols.Add(F(fs)); cols.Add(F(ofs));
+    }
+
+    // (1996) c287fi 計器 nsfill_s：四半期の末の同じ盤面で、器の外の作り手（席の道でない・労働の財でない・〈倒産かつ席になる工場〉でない・POP の番号が州の中・頭数の控えが正）ごとに
+    // 旧の 1 人あたりの付加価値（能力÷頭数×採算×(値段−mc)）と新（能力÷頭数×投入の充足×採算×(値段−mc)）を計器が自分で数え、国ごとに 1 行（数・充足＜1 の数・Σ頭数×v の旧と新・新＜旧の数）。
+    // SelfPlay の率の関数を呼ばない（盤面の読みの口 MineralSelfCost・InputCostPerUnit・ProfitFactor だけ）・力学の値を書かない・乱数を引かない・表を選ばない時は何もしない（事前登録 measurements/m1996_20261217_prereg_fi.txt §5）。
+    internal const string NsfillHeaderText = "quarter\tyear\tnationUid\tnation\tn\tnFillLt1\tvalueOld\tvalueNew\tnDown";
+
+    static void NsfillFold(Sink sk, ulong seed, World w, int q)
+    {
+        if (!Wants("nsfill_s")) return;
+        var c = w.Coef;
+        int n = 0, nf = 0, nd = 0; double sumOld = 0.0, sumNew = 0.0;
+        foreach (var rg in w.Regions)
+            foreach (var p in rg.Producers)
+            {
+                int lp = p.LaborPopIndex;
+                if (lp < 0 || lp >= rg.Pops.Count || Catalog.IsLaborGood(p.GoodId) || p.GoodId < 0 || p.GoodId >= rg.Markets.Length) continue;
+                if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || p.Bankrupt || !(p.HeadsLastMonth > 0)) continue;
+                double price = rg.Markets[p.GoodId].Price;
+                double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+                double margin = EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc);
+                double vo = p.Capacity / p.HeadsLastMonth * margin, vn = p.Capacity * p.LastInputFill / p.HeadsLastMonth * margin;
+                if (!(double.IsFinite(vo) && vo > 0)) vo = 0.0;
+                if (!(double.IsFinite(vn) && vn > 0)) vn = 0.0;
+                n++; if (p.LastInputFill < 1.0) nf++; if (vn < vo) nd++;
+                sumOld += p.HeadsLastMonth * vo; sumNew += p.HeadsLastMonth * vn;
+            }
+        if (n == 0) return;
+        sk.Nsfill ??= Open("nsfill", seed);
+        if (!sk.NsfillHeader) { sk.Nsfill.WriteLine(NsfillHeaderText); sk.NsfillHeader = true; }
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        sk.Nsfill.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), I(n), I(nf), F(sumOld), F(sumNew), I(nd)));
     }
 }
