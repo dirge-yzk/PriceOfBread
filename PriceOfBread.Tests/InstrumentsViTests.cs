@@ -154,6 +154,11 @@ public class InstrumentsViTests
         Seat(T, 4.0, 0.05); Seat(R, 4.0, 1.0);
         T.SmoothedMargin = 0.5; R.SmoothedMargin = 0.5;
         StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す（器の外の R は席の当量で）
+        // (1980) c284nv 新の規則（同じ住民層の相手の減りを引く）では住民層 1 の器の外の約 25 個を全て同時に正の率へ置く連立が解けない（移し替えの和は 0）
+        // ＝R だけを他の個体を盤面のまま率 h×(2−1)（点数 1）へ置き直す（事前登録 m1980 §13・Assert は変えない）。
+        StateBuildSignalTests.SteerNonSeat(w, rg, R, w.GovBondRatePerYear.Value / 12.0 * (2.0 - 1.0));
+        var vT = UtilityAgent.FacilityBuildScore(w, rg, T); var vR = UtilityAgent.FacilityBuildScore(w, rg, R);
+        Assert.True(vR.Score > vT.Score && vR.ScoreBeforeFill < vT.ScoreBeforeFill, $"盤面の前提：R の点数＞T の埋まりの後・R の埋まりの前＜T（R {vR.Score}/{vR.ScoreBeforeFill} T {vT.Score}/{vT.ScoreBeforeFill}）");
         var r4 = Decide(w);
         Assert.Equal(1, r4.Regions);
         Assert.Equal(1, r4.Diff);
