@@ -101,7 +101,6 @@ public class DormantIdentityTests
         // ★ScarceCountsIncludeColonies（希少鉱物の総量保存の k/N に植民地を数える）は 2026-10-04 (197) で**点火**（反証役 vq2#1）＝この表から外した。
         // ★LuxuryIncomeElasticity・DomesticServiceIncomeFactorExponent（(302)(329) 奢侈品と家事奉仕の所得弾力）は 2026-10-14 (331) の合流で**点火**（0.5・1）＝この表から外した。
         "PrivilegeLedgerEnabled",       // 特権の台帳（段1・観測のみ）＝0で1命令も走らない
-        "PrivilegeStripMilitancy",      // 特権システム 段3＝剥離の怒り（PrivilegeLedgerEnabled>0 が前提）＝0で加算なし
         "PrivilegeMonopolyInLedger",    // 特権システム 段5前半＝特許会社の取り分を台帳へ（記帳のみ）
         // ★LaborFloorOffGate・LaborBandFloorOffGate・MinimumWageLawGate（(469) 労働の下限の撤去と最低賃金法）は 2026-10-20 (475) の合流で 2・1・1 へ**点火**＝この表から外した。LaborBandFloorOffGate は (1175) で旗ごと焼いた（RetiredFields）。
         "MintParitySells",             // ★器（2026-09-07）＝床の standing offer を両側に（平価の上で準備を平価売り＝平価買いの逆操作）＝0で従来（片側）
@@ -262,7 +261,7 @@ public class DormantIdentityTests
         //   ⚠主フラグではないので休眠表には置かない（休眠表は「これ1本で機構が入り切りする器」の一覧である）。
         "DebtRepayFrac", "DebtRuinRatio",
         "HouseholdCreditMonths",
-        "AiDevelopmentalSubsidy",   // AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
+        // AiDevelopmentalSubsidy は 2026-12-15 (1918) c269sb に発展の補助の枝ごと削除（補助は売上の上乗せへ）。AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
         // BondRateDebtQuad は 2026-09-29 に係数ごと削除（国債の金利を史実から出し直した＝債務の二次項は英の債務比2.5 の史実と合わない）
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
         "ElectionBribePovertyWeight",
@@ -271,7 +270,6 @@ public class DormantIdentityTests
         "ReactionFromLoss",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
-        "SoeSaleMilitancyCeil",
     ];
 
     /// <summary>★休眠の棚卸し（2026-10-11 (253)・measurements/dormant_20261011.tsv の行き先「消す」）で削除した係数の名簿＝**再び入れたら赤**。
@@ -282,6 +280,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
         "CapitalHeadroomFromReturn",   // (1588) c180hb：(1581) c179hr の焼き込み＝外資の余地は常に 目標×設備の収益の持ち分（旧の max(0, 目標−国の平均の工業化度) の枝は消えた・番人は CapitalHeadroomReturnTests）
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
         "PromotionGateHigherEdu",   // (1578) c178dl：技師・研究者への昇格を高等教育の充足で絞る度合い（既定 0＝絞らない・休眠）の削除＝Meritocracy.cs の 2 行ごと（S08-007）

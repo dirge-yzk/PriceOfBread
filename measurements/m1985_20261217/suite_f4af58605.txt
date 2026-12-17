@@ -1,0 +1,35 @@
+# (1985) c285fo フルスイート（SKIPINS=1・Tests.Ui 込み・FullLength・savetest・leakhunt）木 f4af58605・起動 2026-12-17 13:59:31・終わり 2026-12-17 14:32:31・同時の重い仕事 1（heavy_m2.run）
+# (1426) split suite 木=/d/PoB_work/wt_c285fo HEAD=f4af58605 2026-12-17 13:59:32
+list-tests Tests(Category!=FullLength)=3809 分け: H1=36 H2=94 I1=345 I2=435 R=2899 分けの和=3809 Tests.Ui=362 和=4171 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 415 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 6 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 371 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 6 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 402 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   435、スキップ:     0、合計:   435、期間: 7 m 13 s - PriceOfBread.Tests.dll (net10.0) 壁 440 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2899、スキップ:     0、合計:  2899、期間: 16 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 1015 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1015 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 2 m 8 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 49 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 435・合格 435・失敗 0・スキップ 0
+trx tests_R.trx：合計 2899・合格 2899・失敗 0・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4171・合格 4170・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4171・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-17 14:32:31
+# sha256
+d1c06f68bc5a303a3a2097f89d3917c3115f7661fce90c96fc6d6ab6d627b476 *suite.txt
+299304653299aed684661c73c05cb4611d32b582e7de21305ad58da1f85c63e4 *trx/tests_H1.trx
+5d46dcecca5b2802c5f55040813c6c62f040d5936835129dfc8322a2e19e37d0 *trx/tests_H2.trx
+5fccd98a1f9d28cfe96ae2c71db48592102305fa53e4c9b01dcb2945cda9754d *trx/tests_I1.trx
+7a282958ddfcdcfa40778ff494acf2caf2d8602403dee9e59bcb06346f642353 *trx/tests_I2.trx
+0bb4ed38d596b909f7078628954a3cc308811e01c070c9344c700c3816b00725 *trx/tests_R.trx
+d7e256ee408f23c7ec85d700ae8a6941a0853df7cce1bb815839c393d4a5fffa *trx/ui.trx

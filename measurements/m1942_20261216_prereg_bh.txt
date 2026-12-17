@@ -1,0 +1,30 @@
+m1942 (1942) c274bh 線ハ〈帯の計器〉 事前登録（実装の前の最初のコミット）
+基点 673ff3219・種類 恒等（計器だけ・SimCore の Instruments/InstrumentsPricecost.cs だけ・エンジン 0 行）
+
+[1] 恒等の線・予言 0
+ pband_s の右端に 6 列を足す。エンジンの値は読むだけで書かない。足す列以外の違いは 0 の予言。
+ 宣言（ident.sh の旗の字のまま）：--added-cols pband_s:hi1e3HomeMonths,hi1e3ColonyMonths,lo1e3HomeMonths,lo1e3ColonyMonths,servantBoughtDomesticQtyYear,domesticServiceOutQtyYear　段 2
+
+[2] 列の定義（式）
+ 値段比 = max(価格,1e-9) ÷ max(参照値段×州の物価,1e-9)（lnPriceOverRefPl の列と同じ分母＝exp(u)）。
+ hi1e3 = 値段比 >= 1e3 の州×月の数・lo1e3 = 値段比 <= 1e-3 の州×月の数。州の Tier==Colonial なら Colony、そうでなければ Home（本国＝Core と Integrated）。
+ 数える財は GoodTier.Service の行（労働力・高度労働力・農業労働力を含む）。ほかの財の行は 0。
+ servantBoughtDomesticQtyYear = 年の和（月ごと・州ごと）の Markets[家事奉仕].PopBought[使用人の層の ClassId]。使用人の層＝Pops[ServantPopIndex]。PopBought が無い・層が無い月は 0。家事奉仕の行だけ・ほかの財の行は 0。
+ domesticServiceOutQtyYear = 年の和の Markets[家事奉仕].LastProduced。家事奉仕の行だけ。比は読み手が出す。
+ 溜めは州ごと（PcMonthAcc）・年末の戻しで 0 に戻す・行は国×財の和。
+ 浮動小数の順序が変わる箇所：なし（新しい足し算の列を足すだけ・既存の足す順に触れない）。紙の台本で旧と新の同じ盤面の食い違い＝旧の 20 列は 0 件の予言。
+
+[3] 消す物と残す物
+ 消す物：なし。名簿の値：InstrumentsPricecost.cs に PriceFactorMin・WageClamp の語は 0 件（grep 済み）。new MoneyStock( は SimCore 全体で 62 行（この線は触れない）。
+ 読み手：列の位置で読む台本は見つからず（c161pc0/mut.py・c163im/gate_im2.py・c176lk・c178im・c236sq・c237sq・c240pf・c241pb・c265pr・c270mt は見出しの名か先頭の列だけを読む）。Tests は InstrumentsPricecostTests の T31・T35 が 20 列を数える（★(743) ②の件数の番人＝26 へ書き換え・旧 20 列の値の Assert はそのまま）。
+ 他の線との重なり：なし（pf は EconomyStep.cs・Coefficients.cs、pv は Meritocracy.cs、wn は App。docs/機能の台帳.md は pband_s の行だけ触る）。
+
+[4] 足す試験（InstrumentsPricecostTests.cs）と突然変異
+ T36 1e3 倍の州×月 1 つを置くと hi1e3 が 1・本国と植民地の州を 1 つずつ置くと Home と Colony に分かれる（突然変異 M1 植民地を本国に数える→赤）
+ T37 閾値の境（999 倍は 0・1000 倍は 1・1e-3 倍は lo に 1）と、役務でない財の行は 0（突然変異 M2 閾値を 1e2 にする→赤）
+ T38 使用人の買いの和が盤面に置いた PopBought の和と一致・家事奉仕の産出が置いた LastProduced の和と一致（突然変異 M3 別の層の PopBought を読む→赤）
+ T39 年の戻しで 6 列が 0 に戻る
+ 書き換える件数の予言：T31・T35 の列数 20→26 の 2 件・WriterRatchetTests・DormantIdentityTests・走査の番人は 0 件。
+ 突然変異の出力は measurements/m1942_20261216_mut_bh.txt に置く。
+
+[5] 合流の腕 Z で素の 5 種・計器つき 10 種が m1934 と名乗り行を除いて全行一致（pband_s は上の 6 列の追加だけが差）。〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートと走査の束は最後の木で回す。

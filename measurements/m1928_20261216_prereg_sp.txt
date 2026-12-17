@@ -1,0 +1,35 @@
+(1928) c271sp 事前登録（波271・恒等・段 2・実装の前に単独でコミット）
+基線 m1926（27d70510e）。仮番号 (1928)。
+
+[1] 恒等の線・予言 0
+  - 兵の給与の倍率 SoldierPayMult（既定 1.0・読み手は全て ×1.0）を外す。double に 1.0 を掛けても値は同じ＝ビット一致。
+  - 足す順・掛ける順は変えない（x*1.0 の項を落とすだけ）。浮動小数の順序が変わる箇所は無い＝紙の台本で食い違い 0。
+  - 注を今の式（募集の 2 階級の労働の売れた量×州の労働の値段÷働き盛り）へ合わせる。エンジンの .cs は行の数を変えない。
+  - 入れない物：兵の給与の式・徴兵の係数・EconomyStep.cs・名簿の他の値（99・112・116・118〜120・155・168・189 ほか）。
+
+[2] 消す物と残す物
+  消す：Coefficients.p08_audit_soldiers.cs:18（行ごと）。
+  外す（×SoldierPayMult）：Military.cs:73・:139／Simulation.cs:1671・:1672（注 :1659）／Meritocracy.cs:397・:421（注 :393・:406）
+        Instruments/InstrumentsConscriptTgt.cs:58・InstrumentsSoldierVac.cs:79・:118・:120（注 :6）。
+  表と文書：scripts/instruments/flags/flag_life.tsv:62・docs/機能の台帳.md:554・docs/ゲーム概要と実装機能.md:4618・:4634。
+  触れない：docs/history・docs/202609 の記録・scripts/instruments/c115sv/mut_sv.py・c197rc/mutants.py（古い台本）・measurements の古い物。
+  読み手の grep（27d70510e）：SimCore 上記のみ・Runner 0・App 0・Display 0・data json 0（国ごとの上書き無し）・POB_COEF の名前は係数の行ごと消える・SaveGame は欄の反射＝係数の欄の消去は旧版との互換不要。
+  p08:18 は呼び位置の鍵（[CallerLineNumber]）を持たない（係数の宣言行）。ただし p08 より後ろの行は 1 行ずれる＝宣言行は鍵の対象外であることを grep で確かめる。
+  他の線との重なり：tq は RetiredNameRosterTests 末尾・Instruments.cs・SelfPlay.cs・DormantIdentityTests（RetiredFields）。sp は名簿の :52（DeletedBb1903）の直前の 1 行だけ。sm は EconomyStep.cs・UnionBargaining.cs ほか＝重ならない。docs/機能の台帳.md は別の行。
+
+[3] 試験
+  書き換える試験（つまみの行だけ・各試験の主張と Assert の文は変えない・区分＝★(743) ①の係数名の消去に伴う盤面の置き方の変更）：
+    ConscriptDepthRemovalTests.cs:27・:62／ConscriptTargetByEnvelopeTests.cs:7・:36・:50・:138・:225／MilitaryTests.cs:56・:320・:1867・:1888・:1926・:1927
+    NationalConsciousnessRemovedTests.cs:72／RecruitWageLaborPriceTests.cs:122・:130／SoldierPayPassThroughTests.cs:35
+    SoldierVacancyFromZeroTests.cs:76・:86・:101・:107・:133／WarExitFromCapacityTests.cs:315
+  兵を安くするつまみ（SoldierPayMult=1e-4 と MilitaryUpkeepScale*=1e-4）は、盤面にある量で器を大きくする形（MilitaryEnvelopeShare を掛ける）へ置き換える。×2 の所は装備の単価側と器の側で同じ比を作る。
+  試験の本数の差 --tests-delta：足す試験 1 本（RetiredNameRosterTests の名簿の行は既存の走査の中の行＝試験の本数は 0・SoldierPayMult の名簿の行を足す）。--tests-delta 0 を宣言（走査の試験は既存の 1 本）。
+  突然変異：M1＝p08 に SoldierPayMult の行を戻す→名簿の番人が赤。M2＝名簿の行を消す→名簿の番人が緑のまま（行が無いと走査しない）では意味が無いので、M1 だけで赤を確かめる。
+  番人：RetiredNameRosterTests（名簿）・FlagLifeTableTests（flag_life.tsv の行を消して緑）。㉘ の束の点検は実装後に grep して実装ログに残す（WriterRatchetTests の宣言の表・route_anchors.tsv の鍵の行は SoldierPayMult を含まない見込み）。
+  書き換える件数の予言（㉑）：ソースを走査する件数の番人の書き換え 0。
+
+[4] 宣言（ident.sh の旗の字のまま・合流が腕 Z に渡す）
+  --tests-delta 0　　表の列の増減 0（--added-tables 無し・--grown-ok 無し）　.cost は 0 秒（--cost-allow 無し）
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1926 と名乗り行を除いて全行一致。計器 2 本（InstrumentsConscriptTgt・InstrumentsSoldierVac）に触れる＝段 2＝腕 Z を全部の表で回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。線は ident・フルスイートを自前で回さない（合流）。線では対象の試験のクラスと名簿・FlagLife の番人だけを回す。

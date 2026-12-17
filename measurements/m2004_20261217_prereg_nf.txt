@@ -1,0 +1,23 @@
+(2004) c288nf 恒等（試験だけ）：0 の 140＝NonSeatInputFillTests に F5 と突然変異 M6
+署名：Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- SimCore 0 行・SelfPlay.cs は読むだけ・試験だけの線。挙動は変わらない（旗も係数も状態も足さない）。
+- 足す試験：NonSeatInputFillTests.cs に F5 を 1 本（Theory・placed の真と偽の 2 件）。試験の数 4210 → 4212（FullLength 6 は変わらない）。
+- 浮動小数の順序が変わる箇所：なし（SimCore に触れない）。同じ盤面で旧と新の比較の食い違いの数＝0（数える対象がない）。
+
+[2] 消す物と残す物
+- 消す物：なし。残す物：F1〜F4 と OldV・OldRate は書き換えない。
+- 読み手の grep：NonSeatPoolAdd は SelfPlay.cs のみ（:740・:787 の呼び）。試験・Runner・App・Display・scripts・POB_COEF・SaveGame に名の参照なし（新しい名を足さない）。
+- 他の線との重なり：c288nf の持ち主は NonSeatInputFillTests.cs だけ。sk・cq・pi・zt のどの持ち主とも重ならない。0 の 141（nsrate_s）と StateBuildSignalTests.cs は入れない。
+
+[3] 足す試験と突然変異
+- F5：候補の充足を 1・相手（同じ住民層・器の外・Scale 正）の頭数の控え 5・能力 10・値段 2 倍に置き、相手の充足 0／0.3／1 で率を測る。
+  Assert：r(0)＞r(0.3)＞r(1)（相手の充足が下がると率が上がる）・r(0.3)＝r(1)＋0.7×(r(0)−r(1))（1 次）。期待は本体の率の関数から作らず、試験の中の 2 点の補間で書く。
+- 突然変異 M6（使い捨て＝SelfPlay.cs の 1 行を直してビルド・試験・git checkout で戻す・別のビルド先 c288nf_work/art_m6）：NonSeatPoolAdd の vq を、q の充足を 1 に置いて読んだ値（旧の v＝充足を読まない）にする。
+  予言：F5(placed)・F5(置く前) は赤・F1・F2・F3・F4 は緑（F1 は候補の充足だけ動かし、組の足しの v は充足に依らず一定＝1 次のまま）。
+- ㉘ ソースを走査する番人：SimCore 0 行・番人の件数を書き換えない（予言 0 件）。新しいコードは MoneyStock・route_anchors の鍵・WriterRatchet の表に触れない。
+
+[4] 宣言（腕 Z へそのまま）：--tests-delta（試験 +2）。ほかの宣言なし。素の 5 種・計器つき 10 種は m2000 と名乗り行を除いて全行一致の見込み（SimCore 0 行）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+- 試験：1 回目の終わりに全試験を 1 回（SKIPINS=1・Tests.Ui 込み）。

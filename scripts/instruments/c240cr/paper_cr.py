@@ -94,6 +94,7 @@ def seed_stats(raw, s, predict):
     cols = ["riseOutK", "riseFromMiddleK", "riseFromMerchantK", "riseFromArtisanK"]
     acc = defaultdict(float)
     for d in rows(f"{raw}/clsflow_s{s}.tsv"):
+        if d.get("phase") == "1": continue   # (1946) 助走の行は数えない
         y = int(d["year"])
         for a, b in per:
             if a <= y <= b:

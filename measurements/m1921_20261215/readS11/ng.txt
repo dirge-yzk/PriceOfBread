@@ -1,0 +1,16 @@
+navy_m1921S.txt 11 0
+rail_m1921S.txt 6 0
+steam_m1921S.txt 13 0
+fin_m1921S.txt 149 0
+hist171_m1921S.txt 17 0
+hist_m1921S.txt 32 0
+sold_m1921S.txt 9 0
+wardead_m1921S.txt 17 0
+mil180_m1921S.txt 103 0
+trade_m1921S.txt 13 0
+warlaw_m1921S.txt 12 0
+lawmatch_m1921S.txt 13 0
+# 基準 rd:D:/PoB_work/wt_m1921/measurements/ng1916_20261215:m1916＝NG 0／比べる rd:D:/PoB_work/m1921_work/readS11/ng:m1921S＝NG 0（片側にしか無い種類は外した：navy・rail・steam・fin・hist171・hist・sold・wardead・law・trade・warlaw）
+## 新しい NG（基準では NG でない）: 0
+## 外れた NG（比べる側で NG でない）: 0
+## 前からの NG: 0

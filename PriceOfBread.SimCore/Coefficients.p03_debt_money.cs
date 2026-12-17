@@ -105,7 +105,6 @@ public sealed partial class Coefficients
     public Share CurrencyReformBurnCap = new(0.5);        // 焼却の上限＝総貯蓄のこの割合（1度で全財産は焼かない）
     public double CurrencyReformLegitimacyHit = 0.35; // 正統性の代価＝帳消し比に比例（大きな罪を許すほど高い）
     public int CurrencyReformCalmMonths = 24;         // 発動に要る「切下げゼロ」の連続月数＝財政の同時再建（1923年11月だけ成功した差）
-    public int CurrencyReformCooldownMonths = 120;    // 濫用防止
     public double ExchangeRateFloor = 0.3;           // レート下限（極端な減価の底＝暴走防止）
     public double ExchangeRateCeil = 3.0;            // レート上限
     public double CapitalIndTarget = 4.0;            // 外資の余地の目標＝余地は これ×設備の収益の持ち分（World.ModernizeReturnShare）

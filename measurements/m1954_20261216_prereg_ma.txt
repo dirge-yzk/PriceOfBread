@@ -1,0 +1,13 @@
+(1954) c278ma 事前登録（実装の前・単独コミット）  書いたモデル: Claude Sonnet 5.5
+[1] 恒等の線。SimCore・Tests・App のコード・Runner は 0 行。挙動の予言 0。
+[2] 直す行（行は 04e1aa5e7）
+ - scripts/instruments/i1/an_i1.py  :1 の注（現状に合わせる）・:24 GAIN0/LEV/JS_MAX を外す（天井の式から技術水準と 1.6 倍を外す＝JS_MAX は 1 にせず定数ごと消す。理由＝株式会社の列は (1931) で消え、1.6 倍の根拠が無い）
+   :43 COLS から techLevelMean を外す・:75 株式会社の欄（jointStockFactorMean）と見出しの「株式会社」「技術の水準」の列を外す・:79-82/:115-117 の天井は gainWithTechMean（技術後の限界収益）をそのまま天井の収益にし、SPEED*net/PERCON とする・:89 の NaN の行を消す・(b) 表の株式会社/1.6 の列を消す。
+ - PriceOfBread.App/マニュアル.html  :262 条約港・:295 技術水準・:327 :347 工業化度・:364 技術 の 5 行だけ。廃止語を今の盤面の語へ直すか文を消す。
+ - scripts/instruments/ident/ident.cfg  :100 の SoldierPayMult は (1930) の履歴の注＝残す（0 行）。c273tq の申し送りが指す別の行は無い。
+ 読み手の grep（techLevelMean）：SimCore・Runner・App・Display・Tests・measure.sh に 0 件の想定（消えた列）。an_i1_j.py は名前を持たない（上で grep）。他の古い台本（c183fs ほかの mut 台本）は触らず、名を報告に並べるだけ。
+ 他の線との重なり：fb は SimCore と試験、pb は InstrumentsPricecostTests.cs だけ＝重ならない。
+[3] 足す試験なし（台本と文書だけ）。確かめ＝合成の cons_s・nation_s（今の見出しの写し・数行・2 国 2 種）で an_i1.py が KeyError なしで最後まで通る。予言：終了コード 0・t_stage0.md が出る・(a) の表の行数＝国の数 4 ×窓 2 ・(b)(c) も同じ。出力は measurements/m1954_20261216/ へ。
+ ㉘ 走査の束・廃止の名の番人は緑の想定。書き換える番人の件数の予言＝0。
+[4] 腕 Z 不要（SimCore 0 行・IL の門）。宣言なし。
+[5] 合流が IL の門で SimCore 0 行を確かめれば採る。フルスイートは最後の形で 1 回（SKIPINS=1・Tests.Ui を含む）。

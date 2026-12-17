@@ -28,6 +28,8 @@ public static partial class Instruments
     {
         public double Paid, PaidLand, PaidDomestic, PaidLandDomestic, Received, WKmReal;
         public double LandSellerSideIn, LandBuyerSideIn, LandInToOwnCarriers;   // LandInToOwnCarriers〔履歴 InstrumentsTransport.cs#5〕
+        public double LandInMonthWeighted, PendLand, PendRecv;   // (1924) 月の重み：清算 1 回ごとの〈国の中の陸脚の運賃×その国の受け取り÷世界の受け取り〉の年の和・Pend＝今の清算の溜め
+        public bool InPend;
         public double LocoImport;   // (1477) 越境の機関車の成約の量（買い手の国・年の和）
     }
     /// <summary>(1477) 国の線路の財の産出の蓄え＝今その国にある州の RailAcc.RailProducedYr の和（月の輸送の段の頭で Market.LastProduced を写した年の和・新しい置き場は作らない）。
@@ -40,9 +42,19 @@ public static partial class Instruments
         public readonly Dictionary<(Region S, Region B, string SN, string BN), TrPair> Pairs = new();   // Pairs〔履歴 InstrumentsTransport.cs#7〕
         public readonly Dictionary<string, TrNat> Nats = new();
         public int FoldedQuarters;
+        public readonly List<TrNat> Pend = new(); public bool PendRecvOpen; public double PendRecvSum;   // (1924) 今の清算の溜め（計器の中だけ・エンジンの状態とセーブに入れない）
+        public void FlushPend()
+        {
+            foreach (var n in Pend)
+            {
+                if (PendRecvSum > 0) n.LandInMonthWeighted += n.PendLand * n.PendRecv / PendRecvSum;
+                n.PendLand = 0; n.PendRecv = 0; n.InPend = false;
+            }
+            Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0;
+        }
         // 名前の文字列が同じ物のときだけ使う＝外れれば表を引く（結果は同じ）〔履歴 InstrumentsTransport.cs#8〕
         public string? LastBName, LastSName; public TrNat? LastB, LastS;
-        public void Clear() { Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
+        public void Clear() { Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TrAcc> TrAccs = new();
     [ThreadStatic] static InternationalMarket? trLastM;   // trLastM〔履歴 InstrumentsTransport.cs#9〕
@@ -61,6 +73,7 @@ public static partial class Instruments
     {
         NgDeal(m, buyer, seller, good, qty, value, freight, cross, dutyT, dutyC);   // NgDeal〔履歴 InstrumentsTransport.cs#10〕
         var a = TrOf(m);
+        if (a.PendRecvOpen) a.FlushPend();   // (1924) 配りの後の最初の成約＝次の清算
         double w = qty * weight, eq = rt.EqSea + rt.EqLand;
         double frLand = eq > 0 ? freight * rt.EqLand / eq : 0.0;
         double frLandS = eq > 0 ? freight * rt.EqLandSeller / eq : 0.0, frLandB = eq > 0 ? freight * rt.EqLandBuyer / eq : 0.0;   // frLandS〔履歴 InstrumentsTransport.cs#11〕
@@ -74,6 +87,9 @@ public static partial class Instruments
         var ns = ReferenceEquals(sName, a.LastSName) && a.LastS is not null ? a.LastS : (a.LastS = TrNatOf(a, a.LastSName = sName));   // 戻る額＝その国の船腹の比（清算の運賃の配りと同じ値）〔履歴 InstrumentsTransport.cs#12〕
         ns.LandSellerSideIn += frLandS; ns.LandInToOwnCarriers += frLandS * shipShareSeller;
         nb.LandBuyerSideIn += frLandB; nb.LandInToOwnCarriers += frLandB * shipShareBuyer;
+        ns.PendLand += frLandS; nb.PendLand += frLandB;   // (1924) 月の重み用の溜め（TradeDeal の shipShare を写さない）
+        if (!ns.InPend) { ns.InPend = true; a.Pend.Add(ns); }
+        if (!nb.InPend) { nb.InPend = true; a.Pend.Add(nb); }
         if (!a.Pairs.TryGetValue((sellerR, buyerR, sName, bName), out var p)) a.Pairs[(sellerR, buyerR, sName, bName)] = p = new TrPair { SellerNation = sName, BuyerNation = bName };
         p.Route = rt; p.Deals++; p.Value += value; p.Weight += w; p.Freight += freight; p.FreightLand += frLand;
         p.FreightLandSeller += frLandS; p.FreightLandBuyer += frLandB; p.ValueEqLandSeller += value * rt.EqLandSeller; p.ValueEqLandBuyer += value * rt.EqLandBuyer;
@@ -84,7 +100,13 @@ public static partial class Instruments
     }
 
     /// <summary>清算の終わりに世界の船腹の比で配った運賃（金建て・国ごと）。<c>BilateralMarket</c> の <c>World.Transfer</c> の直前・読むだけ。</summary>
-    internal static void TradeFreightReceived(InternationalMarket m, World owner, double gold) => TrNatOf(TrOf(m), NameOf(owner)).Received += gold;
+    internal static void TradeFreightReceived(InternationalMarket m, World owner, double gold)
+    {
+        var a = TrOf(m); var n = TrNatOf(a, NameOf(owner));
+        if (n.PendRecv > 0) a.FlushPend();   // (1924) 同じ国の 2 度目の配り＝次の清算（運賃が線路の分だけの清算も区切る）
+        n.Received += gold; n.PendRecv += gold; a.PendRecvSum += gold; a.PendRecvOpen = true;
+        if (!n.InPend) { n.InPend = true; a.Pend.Add(n); }
+    }
 
     /// <summary>番人用：この試合の市場に蓄えがあるか（計器を切っている間は作られない＝hook が 1 命令も走らない）。</summary>
     internal static bool TrAccExists(MultiNationSim sim) => TrAccs.TryGetValue(sim.Market, out _);
@@ -148,7 +170,8 @@ public static partial class Instruments
         + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
         + "\tshipCapacityEnd\tshipFillShare"   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
-        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare";   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
+        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare"   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
+        + "\tfreightLandInNationMonthShareWeightedGoldPerYear";   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -168,6 +191,7 @@ public static partial class Instruments
     static void FlushTransport(Sink sk, ulong seed, MultiNationSim sim)
     {
         var a = TrOf(sim.Market);
+        a.FlushPend();   // (1924)
         int year = sim.Nations[0].World.Year;
         sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed); sk.TrStat ??= Open("trstat", seed);
         if (!sk.TrHeader) { sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
@@ -177,7 +201,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w)));
+                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w), F(n.LandInMonthWeighted)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)

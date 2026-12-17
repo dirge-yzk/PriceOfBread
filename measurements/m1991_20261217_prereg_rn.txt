@@ -1,0 +1,35 @@
+(1991) c286rn 事前登録（恒等・仮番号）  2026-12-17  出発 a360a43b7
+題：レシピの名を本体に 1 か所で持つ（GoodDef 末尾に BaseRecipeName・読み口 Catalog.RecipeLabel・goods.json 書き出し直し・画面の札 4 行が口を読む）
+根拠：ORDER 上書き 28 (c)①・台帳 A109（灯油の基本の名は鯨油）・summary.md §0〜§3（D:/PoB_work/spare_1205/design_1215b/recipe_names_1217/）。A102：崖なし。
+
+[1] 恒等の線
+- 判定：合流の腕 Z〈恒等〉・宣言なし（--grown-ok 等は全て付けない）。変わってよいのは SOURCE-HASH だけ。
+- 予言 0：素の 5 種・計器つき 10 種の全表が m1988 と名乗り行を除いて全行一致。1 表でも違えば止める（設計の読み違い）。
+- 理由：鍵（Producer.RecipeName）は 1 つも変えない・GoodDef は盤の状態に無い（新しい状態変数 0）・口は画面だけが読む。
+- 浮動小数の順序が変わる箇所：0（計算に触れない）。同じ盤面で旧と新の食い違い：紙の台本でも数える物が無い＝0。
+- 自前の ident・フルスイート前の腕は回さない。1 回目の終わりに全試験（SKIPINS=1・Tests.Ui 込み）を 1 回だけ。
+
+[2] 足す物・消す物・読み手
+- 足す：GoodDef.BaseRecipeName（末尾・既定 ""）／BuiltinGoods の 73 行（工場の財 72＋労働力）の行の中の名前つき引数（行は増やさない）／Catalog.RecipeLabel(int good, string key)／goods.json の baseRecipeName（全 124 件・既定は空）／画面 GameViewModel.Production.cs の c.Recipe の 4 か所（:1007・:1012・:1067・:1069）を Catalog.RecipeLabel(detail.GoodId, c.Recipe) へ。
+- 口の順：1 鍵が空でなければ鍵 2 鍵が空で、その財に Process 行（Recipe が空）があれば行の名（鋼・紙・キニーネ・肥料の 4 財・欄は空）3 欄。
+- 消す物：0。残す物：RgoFacilityName（作り手の鍵）・ProductionDiag.cs:146・CostParts.Recipe・PlayFacts.cs:31（鍵のまま）・Simulation.cs 全部。
+- 名の全表の写し：scripts/instruments/c286rn/names.tsv（73 行・灯油は鯨油＝A109）。適用の台本 scripts/instruments/c286rn/apply_names.py（バイトで読み書き）。
+- 読み手の grep（a360a43b7）：BaseRecipeName・RecipeLabel は無い名（新しい名）。GoodDef( を作る所は Catalog.cs の BuiltinGoods だけ（Tests・Runner・App・Display に 0）。goods.json の読み手は Catalog.LoadGoods と BreakDetectionTests:44〜56 だけ。POB_COEF の名前に無関係。SaveGame は GoodDef を持たない（Catalog.Goods は静的）。
+- 他の線との重なり：c286cr・c286pb・c286fu・c286zd は Catalog.cs・goods.json・GameViewModel.Production.cs に触れない（owns で分かれる）。GameViewModel.Production.cs の 362（建設の可否の写し）は画面の線 A の持ち物で触れない。
+
+[3] 試験（新しいファイル 1 つ・PriceOfBread.Tests/RecipeLabelTests.cs・6 本）と突然変異
+ T2 標準の世界の全ての作り手で口の返す名が空でない（原料の作り手は鍵＝RgoFacilityName）。
+ T3 同じ財の中で違う鍵が同じ名に写らない。  突然変異 M1：2 つの財の名（例：鉄と銅）を同じ字にする・同じ財の基本と代わりを同じ名にする→ T3 赤。
+ T4 名は 2 字以上。
+ T5 Process 行のある財（鋼・紙・キニーネ・肥料）は欄が空。 M2：製法の行の名を欄へ写す→ T5 赤。
+ T6 欄に名があるのは、鍵が空の基本の作り手が標準の世界に居る財だけ。
+ T7 工場の財の基本の作り手は鍵が空。 M3：基本の作り手に鍵を入れる→ T7 赤。
+ 既にある BreakDetectionTests:56 も緑（goods.json 一致）。 M4：goods.json の 1 件の名を直さず C# だけ直す→ BreakDetectionTests 赤（既存の番人）。
+ 期待は同じ出所から作らない：T5 は Discoveries の Process 行（Recipe が空）の財の集合を試験の側で数え、欄の空を主張する。T3・T4・T6・T7 は世界の作り手を走査する構造の主張で、names.tsv を読まない。
+ 追加の番人（任意）：名の全表の件数 73 を試験側に書き下す（欄が非空の財＝73 件）＝書き換えで増減したら赤。
+- ㉘ ソースを走査する番人の点検：Catalog.cs の BuiltinGoods を字で走査する試験は無い（grep 済み・GoodIdGuardTests は定数を反射で読む）。書き換える件数の予言：WriterRatchetTests の宣言の表 0 行・ValueCountRatchetTests 0・DerivedValueRatchetTests 0・RetiredNameRosterTests 0（GameViewModel.Production.cs:118 の件数 3 は不変）。工業化度の読み手の許可表 0・new MoneyStock( の件数 0・route_anchors.tsv 0。
+- 試験の数：TESTS_NONFULL 4181 → 4187（+6）。
+
+[4] 腕 Z の宣言（ident.sh の旗の字のまま）：なし。合流が素の 5 種・計器つき 10 種を m1988 と比べる。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。不一致なら外して報告。

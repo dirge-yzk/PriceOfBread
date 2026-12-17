@@ -1,0 +1,25 @@
+(1958) c279gn 事前登録（実装の前・単独コミット）0 の 127
+
+[1] 種類：恒等（台本だけ）。SimCore・Tests・App・Display・Runner は 0 行。腕 Z は不要（宣言：SimCore の差 0 行・表の差なし）。
+    ig 宣言（合流が腕 Z に渡す物）：なし（計器の表は変わらない）。
+
+[2] 直す行（scripts/instruments/i1/an_i1.py・b94fc24f7）
+  - :1・:8・:63 の注：天井の収益＝GAIN0（係数 IndProductivityGain の今の既定 1.2・Coefficients.p04_trade.cs:46・エンジンは EconomyStep.cs:2188 で IndProductivityGain÷(sat×sat)）。
+  - :41 の定数：GAIN0 = 1.2 を足す（HURDLE0 の隣）。
+  - :79 の ceil_gain と :114 の cn：行の gainWithTechMean をやめ GAIN0 にする（sat=1 の天井）。
+  - 外す物：なし（LEV・tech・JS_MAX は (1954) で外し済み）。
+  - :44 の COLS と :130・:141 の (d) の表：productiveIndustrializationIndex・industrializationIndex の読みを外す（廃止の値＝作者 2026-12-09 ③④）。cons_s の見出し側（Instruments.cs:1303）には両列が今も書かれているが、SimCore は 0 行の線なので書く側は触らず、読み手だけ外す＝書く側の列の整理は別の線へ申し送る。
+  - 読み手の grep（an_i1.py の工業化度の字）：a/ SimCore の書き手は Instruments.cs:1303 の見出しのみ b/ 他の台本・Tests は an_i1.py の列を読まない（an_i1_j.py は別ファイル・触らない）。
+  - 他の線との重なり：fb は SimCore・Tests だけ・dr は InstrumentsF2.cs だけ＝重なり 0。
+
+[3] 足す物
+  - measurements/m1958_20261216/synth_cons_header.txt（今の cons_s の見出しの写し）・make_synth.py（合成の入力を作る台本）・synth_out.txt（実行の出力）・synth の cons_s・nation_s の数行。
+  - 試験は足さない（SimCore・Tests は 0 行の台本の線）。突然変異：GAIN0 を gainWithTechMean に戻すと合成の表で比が 1 を超える（行の gain＝1.2÷sat²を入れた形）＝この台本の確かめで赤になる（合成は sat=1.1 を含める）。
+  - ㉘ 走査の束：台本は走査の対象外（.cs を変えない）＝件数の書き換えの予言は 0。
+
+[4] 予言
+  - 合成の表：台本が KeyError なしで最後まで通る・(b) の 実際の希望÷天井 と netReturn/天井のnet がどの国でも 1 以下・(d) の表の列は 11 列（工業化度の列なし）。
+  - 合成の入力：4 国×本土 2 州×窓内 3 四半期・種 1 本。sat は 1.0 と 1.1 を混ぜる。gainWithTechMean 列は 1.2÷sat²（旧の天井の形では 1 を超える）。
+  - 試験は全試験を 1 回（SKIPINS=1・Tests.Ui を含む）・sha を書く。
+
+[5] 〈判定: 恒等〉は SimCore 0 行の差で名乗る（測った種の一致ではなく差の無さ）。

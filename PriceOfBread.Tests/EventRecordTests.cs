@@ -114,8 +114,8 @@ public class EventRecordTests
                     C(EventForm.Bonanza, [EventRef.Place(R), EventRef.ActorOf(ww)], [s0], $"{Y} {R.Name}で{s0}の大鉱脈が見つかった（{who}）");
                     C(EventForm.Plantation, [EventRef.Place(R), EventRef.ActorOf(ww)], [s0], $"{Y} {R.Name}で{s0}の植林が始まった（{who}）");
                 }
-                foreach (string? oldName in new[] { null, "職人" })
-                    C(EventForm.RecipeOvertook, [EventRef.Place(R), EventRef.Scope(A)], [s0, s1, oldName ?? "旧製法"], $"{Y} {R.Name}：{s0}の{s1}が{oldName ?? "旧製法"}を上回った（旧設備の座礁）");
+                foreach (string oldName in new[] { "木造", "工房" })
+                    C(EventForm.RecipeOvertook, [EventRef.Place(R), EventRef.Scope(A)], [s0, s1, oldName], $"{Y} {R.Name}：{s0}の{s1}が{oldName}を上回った（旧設備の座礁）");
                 C(EventForm.ArtisansRuined, [EventRef.Place(R), EventRef.Scope(A)], [s0], $"{Y} {R.Name}：{s0}の職人が没落（工場化）");
                 C(EventForm.UnregisteredLandmass, [EventRef.Place(R), EventRef.Scope(A)], [], $"{Y} {R.Name}州はlandmass.json未登録＝IsPort=falseへ倒した（沈黙回避）");
                 C(EventForm.CurrencyReform, [a], [d2, d0], $"{Y} {A.Name}が通貨改革（新平価{d2:F2}・焼却{d0:F0}）");
@@ -264,7 +264,7 @@ public class EventRecordTests
         }
         Assert.True(bad.Count == 0, "型の口を通らない書き手：\n" + string.Join("\n", bad));
         foreach (var (k, hit) in allowed) Assert.True(hit == 1, $"許す名簿の行 {k} が {hit} 回当たった（1 回であるべき）");
-        Assert.True(calls >= 68, $"対照：見た書き手の呼びが {calls}（68 未満）");
+        Assert.True(calls >= 67, $"対照：見た書き手の呼びが {calls}（67 未満）");   // (1984) c285m2 特権の剥離の書き手を消した＝68→67
     }
 
     private static int _evals;
@@ -482,7 +482,6 @@ public class EventRecordTests
         ("RevoltSuppressed", "Actor(w.SelfPower),Place(worst)", "表"),
         ("RevoltConceded", "Actor(w.SelfPower),Place(worst)", "表"),
         ("SecessionRose", "Place(r3),Actor(w.SelfPower)", "表"),
-        ("PrivilegeStripped", "Scope(w.SelfPower)", "表"),
         ("UnregisteredLandmass", "Place(region),Scope(w.SelfPower)", "表"),
         ("RecipeOvertook", "Place(r),Scope(World.SelfPower)", "表"),
         ("ArtisansRuined", "Place(r),Scope(World.SelfPower)", "表"),
@@ -539,7 +538,10 @@ public class EventRecordTests
         Assert.True(multi >= 47, $"対照：役を 2 つ以上持つ書き手の文が {multi}（47 未満）");   // (1740) c220tp 条約港の 2 つの書き手（2 役ずつ）を 1 つへ＝48→47（静的な件数・事前登録 §12 (f)）
         // 押さえ方の名乗り：型の名の全て（Plain を除く）が表のどこかの行に出る・盤面と名乗った行は 4 つ
         var named = WriterRoles.SelectMany(e => e.Forms.Split('|')).ToHashSet();
-        var missing = Enum.GetValues<EventForm>().Where(x => x != EventForm.Plain && !named.Contains(x.ToString())).ToList();
+        // (1984) 線 c285m2：特権の剥離の書き手（Privileges.StepMonth の闘争度の足し）を消した。型 PrivilegeStripped は EventRecord.cs に触れない線なので残る（特権の項を入れる線か型を消す線が戻すか消す）＝名乗りの検査から外す型はこの 1 つだけ
+        var unwritten = new[] { EventForm.PrivilegeStripped };
+        Assert.All(unwritten, x => Assert.DoesNotContain(x.ToString(), named));
+        var missing = Enum.GetValues<EventForm>().Where(x => x != EventForm.Plain && !unwritten.Contains(x) && !named.Contains(x.ToString())).ToList();
         Assert.True(missing.Count == 0, "表に名乗りの無い型：" + string.Join(",", missing));
         Assert.Equal(4, WriterRoles.Count(e => e.How == "盤面"));
         Assert.All(WriterRoles, e => Assert.Contains(e.How, new[] { "盤面", "表" }));

@@ -1,0 +1,4 @@
+reform seed=5 nation=アメリカ month=1891
+reform seed=7 nation=イギリス month=115
+seeds=10 reforms=2 gaps=[] cond_months=4 blocked_by_cooldown_months=0 blocked_quarters=0
+cond_months_by_nation=イギリス:3,アメリカ:1

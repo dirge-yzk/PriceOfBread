@@ -1,0 +1,22 @@
+突然変異（c276sg・Claude Sonnet 5.5）a=boost の門を外す b=未発明の baumol 除外を戻す c=引退を Service 除外へ戻す d=引退の労働除外も消す
+== Ma
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Singl
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Singl
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Singl
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Emp
+D:\PoB_work\wt_c276sg\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Sin
+  失敗 PriceOfBread.Tests.ServiceDiscoveryGateTests.T1_門0の役務は能力0_産出0_Scale0 [3 s]
+== Mb
+  失敗 PriceOfBread.Tests.ServiceDiscoveryGateTests.T1_門0の役務は能力0_産出0_Scale0 [3 s]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   25.826629950165884
+== Mc
+  失敗 PriceOfBread.Tests.ServiceDiscoveryGateTests.T1_門0の役務は能力0_産出0_Scale0 [3 s]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1.1432759029008654
+== Md
+  失敗 PriceOfBread.Tests.ServiceDiscoveryGateTests.T3_労働の2財は門0でも引退しない [640 ms]

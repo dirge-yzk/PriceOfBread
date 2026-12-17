@@ -11,7 +11,7 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.ViewModels;
 
-/// <summary>財詳細の入力のレシピ 1 本（作者 2026-12-17「レシピ名 コスト／実際のリスト／グラフ」）。<see cref="Name"/>＝レシピの名（本体の名が空なら画面の名＝<see cref="RecipeNames"/>）・
+/// <summary>財詳細の入力のレシピ 1 本（作者 2026-12-17「レシピ名 コスト／実際のリスト／グラフ」）。<see cref="Name"/>＝レシピの名（本体の読み口 <see cref="Catalog.RecipeLabel"/>）・
 /// <see cref="Formula"/>＝「石炭×0.87 + 鉄×0.97」（労働も含む・作者 12-15「A×0.5 + B×1」）。
 /// <see cref="Cost"/>＝そのレシピの生産コストの推移（四半期・£）・<see cref="Price"/>＝同じ目盛りに重ねる販売価格の推移・<see cref="CostNow"/>＝今の生産コスト。
 /// <see cref="Cheapest"/>＝レシピが 2 本以上ある時、解禁されたうちで今の生産コストが一番安い物（作者 12-15「採用される最安値レシピは枠で囲む」）。</summary>
@@ -159,7 +159,7 @@ public partial class GameViewModel
         {
             var c = ProductionDiag.ExplainCostByRecipe(_player, _player.Region, gi)[0];
             string t = RecipeExpr(Catalog.Goods[gi].Inputs);
-            if (t.Length > 0) o.Add(new ProdRecipeChart(RecipeNames.Of(gi, ""), t, [], [], c.Mc > 1e-9 ? Fmt.Of(Unit.PricePerUnit, c.Mc * ex) : "—", false, c.Open, false));
+            if (t.Length > 0) o.Add(new ProdRecipeChart(Catalog.RecipeLabel(gi, ""), t, [], [], c.Mc > 1e-9 ? Fmt.Of(Unit.PricePerUnit, c.Mc * ex) : "—", false, c.Open, false));
             return o;
         }
         int cheap = -1;
@@ -171,7 +171,7 @@ public partial class GameViewModel
         {
             var r = rc[i];
             var cost = RecipeCostHistoryOf(gi, r.Key);
-            o.Add(new ProdRecipeChart(RecipeNames.Of(gi, r.RecipeName), RecipeExpr(r.Inputs), cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0, r.Key, i == chosen));
+            o.Add(new ProdRecipeChart(Catalog.RecipeLabel(gi, r.RecipeName), RecipeExpr(r.Inputs), cost, sale, Fmt.Of(Unit.PricePerUnit, r.Mc * ex), i == cheap, r.Open, cost.Count > 0, r.Key, i == chosen));
         }
         return o;
     }

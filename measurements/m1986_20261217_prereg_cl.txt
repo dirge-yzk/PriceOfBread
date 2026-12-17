@@ -1,0 +1,36 @@
+題：(1986) c285cl＝0 の 136（恒等：計算量の台帳）。器の外の作り手の集め（SelfPlay.BuildSignalCells・NonSeatPoolAdd）と公の口 NonSeatPoolOf の周を、計算量の台帳 CostLedger の件数の行に足して .cost の推定に出す。
+基点：origin/main fa8e989de（基線 m1983）。種類：恒等（数えるだけ・計算は変えない）。A102：新しい崖は足さない。新しい状態・旗・係数は足さない。AI（Claude Sonnet 5.5）の線の形であって作者の承認ではない。
+
+[1] 恒等の線・予言 0
+  足す物：台帳の 2 行（47 番 NonSeatPoolAdds＝器の外の作り手を組に足した数・48 番 NonSeatPoolScans＝周で見た作り手の数）・名前 2・単価 2・SelfPlay の 2 か所に局所の数え（周の外で 1 回だけ w.Cost へ足す）。
+  結果の計算は 1 行も変えない（NonSeatPoolAdd の呼びの順・足す順・値は同じ）。台帳 w.Cost は [NonSerialized] の作業領域＝軌道・セーブに載らない。
+  予言：腕 Z で素の 5 種・計器つき 10 種が m1983 と名乗り行を除いて全行一致・.cost は件数だけが変わる（47・48 番の行が増え、推定の秒が増える）。
+  浮動小数の順序が変わる箇所：0 件（足したのは整数の数えだけ）。同じ盤面で旧と新の比較の食い違い：0（紙の台本＝新しい式を置いていない）。
+
+[2] 消す物と残す物
+  消す物：なし。足す物：CostLedger.NonSeatPoolAdds/NonSeatPoolScans（MultiNationSim.cs:1774 の定数・Names 2・UnitMicros 2・単価の定数 2）・SelfPlay.cs BuildSignalCells と NonSeatPoolOf の局所の数え。
+  読み手の grep：CostLedger.Count を読む所＝Runner/Program.cs:975〜980・World/BilateralMarket/Diplomacy/MultiNationSim/SelfPlay の配列の長さ（長さは Count から作る＝自動）・Tests の件数の番人 2 本（SecessionLaborLawInstrumentTests・ZeroPopSkipTests の Count＝FoodMixPopGoods+1）。
+  CostLedger.Names/UnitMicros を読む試験：AgeLedgerTests・DiscontentReaderTests・DiscoveryClockTests・RailPairedBuyTests・SecessionLaborLawInstrumentTests・WriterRatchetTests・ZeroPopSkipTests（長さ＝Count の一致を見る物）。
+  scripts・measurements の台本：.cost は Runner が Names/UnitMicros から書く＝台本は名前を持たない。POB_COEF・SaveGame の名前：なし（係数も欄も足さない）。
+  他の線との重なり：c285fo は SelfPlay.cs の :888〜898・:950・:983（FacilityBuildScore と TryBuildFacility）＝cl は :732〜790 だけ＝行は重ならない。c285m2 は Politics ほか＝重ならない。WriterRatchetTests・Coefficients は自分の行だけ。
+  入れない物：FacilityBuildScore :896・TryBuildFacility :950・:983・NonSeatScaleTarget・EconomyStep.cs（読むだけ）・App・Display・Runner・名簿の値。
+
+[3] 足す試験と突然変異・走査の番人
+  PriceOfBread.Tests/NonSeatCostLedgerTests.cs（新しい 1 ファイル）：
+    C1a 公の口 FacilityBuildScore を作った盤面で 1 回・2 回呼ぶ→47 番の増え＝同じ POP の器の外の作り手の数（試験が別に書いた述語で数える）・48 番の増え＝州の作り手の数（2 回で 2 倍）。
+    C1b 四半期の DecideQuarter→47 番の増え＝全州の器の外の作り手の数・48 番の増え＝全州の作り手の数。
+    C1c 新しい 2 行の表が揃い単価が正・Count＝NonSeatPoolScans+1。
+  突然変異（使い捨ての木・出力は measurements/m1986_20261217_mut_cl.txt）：
+    M1 BuildSignalCells の nAdd++ を外す→C1b 赤。M2 NonSeatPoolOf の nAdd++ を外す→C1a 赤。M3 NonSeatPoolOf の Scans を足さない→C1a 赤。M4 BuildSignalCells の Scans を足さない→C1b 赤。
+  旗 0 に当たる物はない（旗を足さない＝何もしない実装＝行を足さない形は C1 が赤）。
+  ソースを走査する番人（㉘）の点検：`new MoneyStock(` 61 件（SimCore・足さない）・工業化度の読み手の許可表・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表＝足す行 2（47・48 番・件数は線の木の 1 種 40 四半期の実測・参考）。件数の番人の書き換え＝Count の 2 本（47→49）。書き換える件数の予言：Count の Assert 2 本・宣言の行 2 本。
+  README ★(743) の区分：表への行の足し（★(749)(764)）と件数の番人の Count の取り直しだけ。
+
+[4] 宣言（ident.sh の字のまま）：--cost-allow 47,48（足した行の番号・合流が名前で渡す）・--tests-delta +3（NonSeatCostLedgerTests の 3 本・試験の数 4168→4171）・--grown-ok と --added-tables は無し（計器の表に触れない＝腕 Z は段 1）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。恒等の判定（測った種で一致）と名乗る。
+
+計算量の見積もり（推定の単位・覆う割合 44.5% の基線 234.8 秒・上限 248.5 秒・余り 13.7 秒）
+  紙：BuildSignalCells は州×四半期に 1 回（全作り手 約 4.4 万×668 四半期＝約 2.9×10^7 件を周で見る・うち器の外が 4 割＝約 1.2×10^7 件を足す）。
+    推定の増え＝足す 1.2×10^7×0.15µs＝1.8 秒・見る 2.9×10^7×0.02µs＝0.6 秒＝計 約 2.4 秒（上限への余り 約 11 秒）。公の口 NonSeatPoolOf（World.cs の国の建設の目標の道・財×州）の呼びの数は紙で出せない＝実測の件数で取り直す（m1983 の 1 試合の CPU が約 8% 増えた分〔約 39 秒・推定の単位で約 17 秒〕の出どころの読み）。
+  余りが 5 秒未満になるなら速くする手（結果のビットを変えない物だけ）を同じ線で入れる。減る秒は壁時計（同じ機械・同じ時に前後を交互）で示す。
+  実測の見積もりの取り方：この線の木で 1 種の全期間（measure.sh）を 1 回回し、47・48 番の件数を読む。単価は紙の値＝合流の木の .cost で取り直す。

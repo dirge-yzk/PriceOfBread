@@ -1,0 +1,40 @@
+(1967) 線 c281fi 事前登録（実装の前に単独でコミット）  種類＝恒等（保存則の端）  名簿 367
+
+[1] 恒等の線・予言 0
+ 宣言：腕 Z の段 1 で一致する見込み（素の 5 種・計器つき 10 種が m1964 と名乗り行を除いて全行一致）。
+ 変える物：CapitalMarket.Step の外債の利払いの溜まり（ForeignIntPaidThisQuarter）の 0 戻しを、配れると決まった後へ回す。
+  配る先が無い時（請求の和も投資家の貯蓄の和も 1e-9 以下）は、払った国の国庫へ World.Transfer((null,null),(w,null,null), F_i, TreasuryCat.OtherIn) で返す。返す枝では fx に触らない。
+  :192 の門は intPool > 0 にする（:197 の 0 で割らない守りは残す）。局所の配列・新しい状態・旗・係数は足さない。
+ 浮動小数の順序：配る枝の足し算・割り算・掛け算の順は 1 文字も変えない（claims・basis・share・k の式はそのまま）。
+  順序が変わる箇所の列挙＝無し（紙の台本の旧≠新の食い違い＝0 行）。
+ ビットがずれる予言：基線で〈溜まり＞0 かつ配りの基≦1e-9〉または〈0＜溜まり≦1e-9〉に入る四半期が 1 件でもあれば、その種の国庫の値がずれて腕 Z が不一致になる。
+  その時は合流が外して保留にし、次の波で挙動の小物として扱う（3 回の規則に数えない）。
+ 件数の取り方：計器の invfin_s はこの条件を直接は持たない（段 2 と 3 は貯蓄と国庫の増減の差で、条件の判定は無い）。
+  使い捨ての探り（枝の外・stderr に条件の件数を出す）で数え、measurements/m1967_20261217_count.txt へ置く。数えられなければ腕 Z の結果をそのまま件数の代わりに読む。
+ 新しい崖を足さない（A102）：新しい閾値・上限・下限は無い。:192 の門を 1e-9 から 0 へ下げるだけ（崖を減らす向き）。
+
+[2] 消す物と残す物
+ 消す物：名簿 367（溜まりが消える所）。
+ 残す物：ForeignIntPaidThisQuarter の名前（改名は入れない）・Fiscal.cs:147・:190・MultiNationSim.cs:1008・World.cs:677 は触らない。
+ 読み手の grep（SimCore）：CapitalMarket.cs:184、Fiscal.cs:147・:190、MultiNationSim.cs:1008、World.cs:677。App・Display・Runner＝0 件。scripts・measure.sh＝0 件。
+  Tests：CapitalCouponWriteDownTests・CapitalDividendHostRentTests・CapitalReturnPolicyRateTests・FiscalTests・InvfinInstrumentTests・UnitTypeTests が 0 に置く・読む。
+ POB_COEF の名前＝無し。SaveGame の名前＝World の欄名（名前表は据え置き・新しい型なし）。
+ 他の線との重なり：c281ep＝MultiNationSim.cs 1049〜1081・c281ss＝SelfPlay.cs・c281em＝Diplomacy.cs・c281zd＝docs。CapitalMarket.cs を触る線は他に無い。重なり 0。
+ 触れない：線 B（AdjustClaims・PrevForeignDebt・合わせの一括）・N12・名簿 338・339・341〜343・線 A・Fiscal.cs・MultiNationSim.cs・App。
+
+[3] 足す試験（新しいファイル 1 つ PriceOfBread.Tests/CapitalIntPoolReturnTests.cs）
+ ① 配る先が無い盤面（2 か国・請求 0・投資家の貯蓄 0・片方が外債の利子を払う）で、清算の後の基礎貨幣（為替を掛けた和）と為替の残りの和が変わらない（旧は赤）。
+ ② 普通の盤面（請求あり）で、配りの額と配り先が試験の置いた数（率×貯蓄の比）と一致する。
+ 突然変異（使い捨ての木・出力は measurements/m1967_20261217_mutation.txt）：
+  m1：0 戻しを前（配りの判定の前）へ戻す → ①が赤。
+  m2：返す額を fx に載せる → ①が赤。
+ ソースを走査する番人の点検（㉘）：新しい走査の番人は足さない。new MoneyStock( の件数は変わらない見込み（返す枝は double のまま）。route_anchors・WriterRatchet の宣言の表：CapitalMarket.cs の行の数は 1 つの局所の追加で動く可能性があるので、実装後に grep し直し、動いた時だけ表を取り直す（件数の予言：試験の書き換え 0 件を見込む）。
+ 既存の試験の書き換え：0 件の見込み。
+ 試験の数の差：+2（非 FullLength）。
+
+[4] 合流の腕 Z へ渡す宣言
+ --tests-delta +2（試験の本数・基準 ident.cfg の TESTS_NONFULL は 4129）。計器や表示の台帳には触らない＝--grown-ok・--added-tables・--cost-allow は無し。
+ 計算量：推定を変えない（.cost が一致）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。不一致なら外して保留（[1] のとおり）。
+ 自前の恒等（ident.sh）は回さない。全試験は 1 回目の終わりに 1 回だけ（SKIPINS=1・Tests.Ui を含む）。

@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (1166) c115sv：兵 0 の崖（旗 SoldierVacancyFromZero は (1682) で焼いた・Meritocracy.cs）の恒等の計器 soldiervac_s（国×四半期）。事前登録 measurements/m1166_20261116_prereg_sv.txt。
 //   口は Meritocracy.Step の州の空きを組んだ直後（SoldierVacEnter）と州の終わり（SoldierVacExit）。Instruments.On の時だけ呼ばれる。助走の月は数えない。
 //   大きさ 0 の州の埋まり（後−前）と、空き（soldierVac0＝エンジンの局所の値を受け取る＝限界）を超えた量を数える。
-//   同じ盤面で、大きさ＞0 の兵の今の読み（EarnedPerMonth÷Size）と、新しい読み（徴募の母数の単価×SoldierPayMult×国の兵の受け取りの比 seatPayRate）を計器が自分で組んで比べる
+//   同じ盤面で、大きさ＞0 の兵の今の読み（EarnedPerMonth÷Size）と、新しい読み（徴募の母数の単価×国の兵の受け取りの比 seatPayRate）を計器が自分で組んで比べる
 //   （eqSumLogLast・Now の列は指示の元の形＝×(1−U)・記録。eqSumLogK が採る形）
 //   （単価は計器が州の POP を自分で回して組む＝Military.RecruitWage を呼ばない）。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。
 public static partial class Instruments
@@ -61,7 +61,7 @@ public static partial class Instruments
         }
     }
 
-    /// <summary>社会移動の頭（州の移動の前）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth÷Σ（兵の大きさ×計器が組む単価×SoldierPayMult）を計器が自分で組む。</summary>
+    /// <summary>社会移動の頭（州の移動の前）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth÷Σ（兵の大きさ×計器が組む単価）を計器が自分で組む。</summary>
     internal static void SoldierVacBegin(World w)
     {
         if (!Tg.SoldierVac) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
@@ -76,7 +76,7 @@ public static partial class Instruments
                 if (p.Size > 1e-9)
                 {
                     num += System.Math.Max(0, p.EarnedPerMonth.Value);
-                    den += p.Size * SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult;
+                    den += p.Size * SoldierVacUnit(r, w.Coef, keep);
                 }
                 break;
             }
@@ -115,9 +115,9 @@ public static partial class Instruments
         if (!(actual > 0)) return;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double rate = System.Math.Max(0, 1.0 - soldier.UnemploymentRate.Value);
-        double fLast = SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult * rate;
+        double fLast = SoldierVacUnit(r, w.Coef, keep) * rate;
         if (!(fLast > 0)) return;
-        double fK = SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult * a.K;
+        double fK = SoldierVacUnit(r, w.Coef, keep) * a.K;
         if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
         double lL = DetMath.Log(fLast / actual);
         a.EqN++; a.EqSumLast += lL;

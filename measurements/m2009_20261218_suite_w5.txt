@@ -1,0 +1,26 @@
+# (2009) c289w5 フルスイート（頭 3d81d6628・SKIPINS=1・Tests.Ui 込み・01:42 終わり）
+list-tests Tests(Category!=FullLength)=3859 分け: H1=36 H2=94 I1=345 I2=437 R=2947 分けの和=3859 Tests.Ui=362 和=4221 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 8 m 32 s - PriceOfBread.Tests.dll (net10.0) 壁 518 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 7 m 22 s - PriceOfBread.Tests.dll (net10.0) 壁 448 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 8 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 516 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 9 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 547 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2947、スキップ:     0、合計:  2947、期間: 21 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 1274 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1274 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 2 m 20 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 4 m 2 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2947・合格 2947・失敗 0・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4221・合格 4220・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4221・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-18 01:41:57

@@ -15,12 +15,12 @@ public class InstrumentsSlotcmpTests
     private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_slotcmp_" + Guid.NewGuid().ToString("N"));
     private static double D(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
 
-    private static MultiNationSim Board(string dir, double slots)
+    private static MultiNationSim Board(string dir)
     {
         Instruments.Configure(dir, "*");
         Instruments.SelectTables("slotcmp_s");
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], Seed, _ => new UtilityAgent(), null);
-        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; n.World.Coef.FactorySlots = slots; }
+        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; }
         sim.DiplomacyFrozen = true;
         Instruments.Phase(sim, Seed, "open");
         sim.StartWarmup();
@@ -28,13 +28,13 @@ public class InstrumentsSlotcmpTests
         return sim;
     }
 
-    private static List<string[]> RunRows(double slots, out string[] header)
+    private static List<string[]> RunRows(out string[] header)
     {
         string dir = TmpDir();
         int every0 = Instruments.NgEveryYears;
         try
         {
-            var sim = Board(dir, slots);
+            var sim = Board(dir);
             Instruments.NgEveryYears = 1;
             for (int q = 0; q < 8; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
             Instruments.Close(sim);
@@ -47,27 +47,9 @@ public class InstrumentsSlotcmpTests
     }
 
     [Fact]
-    public void T1_旗0の盤面で旧の列は本体のCapacityとビットで一致する()
-    {
-        var rows = RunRows(0.0, out var h);
-        int io = Array.IndexOf(h, "oldCapacity"), ia = Array.IndexOf(h, "actualCapacity"), isl = Array.IndexOf(h, "slotsOn"), inw = Array.IndexOf(h, "newCapacity");
-        int n = 0;
-        foreach (var f in rows)
-        {
-            Assert.Equal(h.Length, f.Length);
-            Assert.Equal("0", f[isl]);
-            Assert.Equal("nan", f[inw]);
-            Assert.True(D(f[io]) == D(f[ia]), $"旧の列が本体の Capacity とビットで違う：{f[io]} 対 {f[ia]}（{f[3]} {f[4]}）");
-            n++;
-        }
-        Assert.True(n > 50, "調べた行 " + n);
-        Assert.Contains(rows, f => D(f[ia]) > 0);   // 対照：能力が正の行がある（全部 0 で緑にならない）
-    }
-
-    [Fact]
     public void T2_旗1の盤面で新の列は本体のCapacityとビットで一致する()
     {
-        var rows = RunRows(1.0, out var h);
+        var rows = RunRows(out var h);
         int inw = Array.IndexOf(h, "newCapacity"), ia = Array.IndexOf(h, "actualCapacity"), isl = Array.IndexOf(h, "slotsOn");
         int n = 0;
         foreach (var f in rows)
@@ -86,7 +68,7 @@ public class InstrumentsSlotcmpTests
         string dir = TmpDir();
         try
         {
-            var sim = Board(dir, 1.0);
+            var sim = Board(dir);
             var w = sim.Nations[0].World;
             Region? reg = null; List<Producer>? pair = null;
             foreach (var r in w.Regions)
@@ -123,7 +105,7 @@ public class InstrumentsSlotcmpTests
         int every0 = Instruments.NgEveryYears;
         try
         {
-            var sim = Board(dir, 1.0);
+            var sim = Board(dir);
             Instruments.NgEveryYears = 1;
             var w = sim.Nations[0].World;
             var r = w.Regions.First(x => x.Producers.Any(p => FactoryEquipment.Eligible(p) && !p.IsRgo && p.Inputs.Count > 0 && p.LaborPopIndex >= 0));

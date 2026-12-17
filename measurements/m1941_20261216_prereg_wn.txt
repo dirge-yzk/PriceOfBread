@@ -1,0 +1,40 @@
+m1941 事前登録（線 wn・(1941)・波274・恒等）  2026-12-16  実装の前に単独でコミット
+署名：Claude Sonnet 5.5
+題：国を選ぶ画面の 3 つの表（強さの札・国力・兵の千人）を保存し、2 回目からの待ちを消す（上書き 25 (d) ⓪）
+仕様：D:/PoB_work/spare_1205/design_1215b/warmup_removal_1215_v2.md §1・反証 _refute.txt の N-1・N-4・N-5
+注：開幕の跳ねの直しではない（2 回目からの起動を速くするだけ）。助走の線 B で一緒に消える前提（§1-6）＝線 B が StartWarmupQuarters と遊ぶ世界のキャッシュを消す時に、この保存（部品・選ぶ画面の呼び・試験）も同じ線で消す。
+
+[1] 恒等の線・予言 0
+- 触れるのは PriceOfBread.App（SimFactory.cs・ViewModels/MainWindowViewModel.cs の読み書きの塊だけ・ViewModels/NationSelectViewModel.cs の :35 の呼びと注だけ）と PriceOfBread.Tests.Ui（新しい試験 1 ファイル）。SimCore（NationBrief.cs を含む）0 行・Display 0 行・Runner 0 行・EventRecord.cs 0 行。IL は同じ（SimCore の dll は 673ff3219 と同じ MVID でなくてよいが、SimCore の差分 0 行を git diff --stat で記録）。
+- Tests の数の差は足す試験の数だけ（Tests.Ui に +新規の本数・SimCore 側の Tests は 0）。既存の試験は 1 本も書き換えない（SpectateTests.cs の warm_abc_2_20.pob はそのまま緑）。
+- 画面は起動も撮影もしない。9.5〜24 秒→1 秒未満は〈推〉のまま記録（実測しない）。
+
+[2] 消す物と残す物
+- 消す物：MainWindowViewModel.cs の BuildWarmedSim 内の手書きの try・File.Exists・マジック照合・File.Create の枠（SimFactory の部品へ移す）。NationSelectViewModel.cs:35 の注〈実測 約6.5秒〉。
+- 残す物：WarmMagic=POBWARM2（遊ぶ世界の印）・WarmCachePath・WarmCacheFileName（名は変えない＝SpectateTests の warm_abc_2_20.pob）・SaveGame・NationBrief.Opening（呼ぶ側から引数で渡す）。
+- 足す物：SimFactory.cs に部品 1 つ（読み・書き・失敗した時に組み直す枠）と、3 つの表の読み書き。頭の印 POBBRIEF1。名は WarmCacheFileName(mvid, -1, StartWarmupQuarters, false, 1789UL)。
+- 鍵：MVID・助走の長さ・種 1789UL。POB_COEF が空白でない時、POB_AGE_BANDS が空でも 11 でもない時は、読まず書かない（N-1・遊ぶ世界のキャッシュも同じ部品で閉じる）。
+- 書きは一時の名（.tmp）で書いてから File.Move で名替え。読みは、3 つの表の件数が WorldData.Nations() の長さと同じか、読み終わりがファイルの終わりかを確かめる（N-5・外れれば例外→組み直し）。小数は 8 バイトのまま（BinaryWriter.Write(double)）。名の並びは string.CompareOrdinal。
+- 浮動小数の順序が変わる箇所：なし（計算を足さない・書いて読むだけ）。紙の台本で旧と新の比較の食い違いの数：0（double は 8 バイトの往復・DoubleToInt64Bits の一致を試験 1 で数える）。
+- 読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF の名前・SaveGame の名前）：
+  WarmMagic／WarmCachePath／WarmCacheFileName／BuildWarmedSim の読み手＝App の SimFactory.cs・GameViewModel.cs・MainWindowViewModel.cs と Tests.Ui の SpectateTests.cs だけ。scripts・measure.sh・Runner・Display・Tests（SimCore の側）に 0。NationBrief.Opening の読み手＝NationSelectViewModel.cs・NationBrief.cs・Tests/NationBriefTests.cs（呼ぶ形は変えない）。POB_COEF の名前・SaveGame の名前の表に足す物は 0（新しい係数・新しい型は作らない）。
+- 名簿（抽象値の一掃）：App の持つ 4 ファイルに、工業化度・技術水準・条約港・威信の名の行は 0（grep 済み）。新しい MoneyStock は作らない（App の `new MoneyStock(` は既存 1 件のまま）。
+- 他の線との重なり：pf（EconomyStep.cs ほか）・pv（Meritocracy.cs ほか）・bh（InstrumentsPricecost.cs）と持ち主のファイルは重ならない（App と Tests.Ui は wn だけ）。
+
+[3] 足す試験（Tests.Ui の新しい 1 ファイル NationBriefCacheTests.cs）と赤にする突然変異
+ 試験は一時のフォルダへ向ける（N-4）。部品は保存先のフォルダを引数に取るので、作者の機械の %LOCALAPPDATA%/PriceOfBread を読み書きしない。SaveDirOverride を使う試験は足さない（部品が直に受ける）。
+ T1 往復：Opening を生で求めた 3 つの表と、書いて読んだ 3 つの表が、キーの並び・札の文字列・小数の DoubleToInt64Bits まで一致。突然変異 M1＝小数を float で書く／兵の表を落とす → 赤。
+ T2 当たり：ファイルがある時は組む関数が呼ばれない（呼ばれたら落ちる関数を渡す）。M2＝名替えをやめて .tmp のまま置く → 赤（当たらず組む関数が呼ばれる）。
+ T3 壊れたファイル・印の違い・短いファイル・件数の違い・終わりに余りがあるファイル：落ちずに組み直し、書き直す。M3＝印の照合を外す → 赤（印の違いで組み直さず読む）。
+ T4 印の分離：遊ぶ世界の読み手に選ぶ画面のファイルを渡すと外れる。その逆も外れる。M3 で赤。
+ T5 読まず書かない：CacheAllowed(POB_COEF の値, POB_AGE_BANDS の値) の表（空・空白→可・"a=1"→不可・bands "" と "11"→可・"8"→不可・"x"→不可）。M4＝POB_AGE_BANDS の条件を外す → 赤。部品に allowed=false を渡した時にファイルが作られず読まれない（M4 と別の突然変異 M5＝allowed を読まず書く → 赤）。
+ T6 名：国の番号 −1 の名が 0〜6 の名と重ならず、遊ぶ世界の名の形（観戦・種つきを含む）とも重ならない。SpectateTests の warm_abc_2_20.pob は無修正で緑。M6＝−1 を 0 にする → 赤。
+- ソースを走査する番人の点検（㉘）：App の 4 ファイルを読む走査の番人は無い見込み。書き換える件数の予言＝0。線の最後に fixed28 の束を 1 回回して確かめる。
+- WriterRatchetTests・Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・RetiredNameRosterTests：触れない（0 行）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+  --tests-delta <T1〜T6 の数え方で実測した本数>（実装の後に報告へ書く・Theory の行は 1 本として数えず ListTests の差を書く）
+  --grown-ok・--added-tables・--cost-allow は無し（SimCore 0 行・計器 0 行・.cost の推定は変わらない）。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1934 と名乗り行を除いて全行一致なら採る。計器・表示の台帳には触れない。
+
+[5] 判定：合流の腕 Z が〈判定: 恒等〉なら採る。線は ident を回さない（恒等の判定は〈測った種で一致〉と名乗る）。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）を回し、sha を書く。

@@ -1,0 +1,28 @@
+# (1976) c283mg フルスイート（後半・反証の直しの後の最後の形）
+# 回した木 cf8b7ac28（SKIPINS=1・Tests.Ui と FullLength・savetest・leakhunt を含む）・起動 08:48:16・終わり 09:15:38・同時に走っていたこの線の重い仕事 1 本（他の担当の分は数えていない）
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [23 s]
+--list-tests の数 4151・欠け（list−和）0・一致
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 15 s - PriceOfBread.Tests.dll (net10.0)
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 22 s - PriceOfBread.Tests.dll (net10.0) 壁 326 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 267 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 5 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 307 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   435、スキップ:     0、合計:   435、期間: 5 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 341 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2878、スキップ:     0、合計:  2879、期間: 17 m - PriceOfBread.Tests.dll (net10.0) 壁 1025 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 46 s - PriceOfBread.Tests.Ui.dll (net10.0)
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四�
+list-tests Tests(Category!=FullLength)=3789 分け: H1=36 H2=94 I1=345 I2=435 R=2879 分けの和=3789 Tests.Ui=362 和=4151 FullLength=6
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 435・合格 435・失敗 0・スキップ 0
+trx tests_R.trx：合計 2879・合格 2878・失敗 1・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+trx_sum rc=3
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+㊴ 計器の束 rc=0 
+和：合計 4151・合格 4149・失敗 1・スキップ 1
+赤の名 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない
+重複（同じ名が 2 度以上）0
+# 試験だけの直し（SimCore 0 行・git diff --stat cf8b7ac28 -- PriceOfBread.SimCore が空）の後、赤だったクラスと直したクラスだけ回し直した：
+#   木 3a88086f4・GoodIdGuardTests と CrossBorderStageHeadTests：成功! -失敗: 0、合格: 47、スキップ: 0、合計: 47、期間: 8 s - PriceOfBread.Tests.dll (net10.0)

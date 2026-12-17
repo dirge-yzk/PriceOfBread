@@ -1,0 +1,37 @@
+(1968) c281em 事前登録（実装の前・単独コミット）  基線 5efe51820 (m1964)
+種類：恒等（挙動を変えない）。名簿 283（開戦の強制の禁輸）を消す。
+
+[1] 恒等の線・予言 0
+- Diplomacy.cs:1480 の命令 `_embargo.Add(Key(war.A, war.B));` を消し、同じ行を注に替える（行の数を保つ＝[CallerLineNumber] の鍵はずれない）。
+- :2935 の注を〈挑発の禁輸も講和で消える（平時の出口と一緒に直す・00一覧 2 の 64）〉へ言い直す（命令は残す）。
+- 新しい状態・旗・係数は足さない。浮動小数の順序が変わる箇所は無い（整数の集合への Add の有無だけ）。旧と新の比較の食い違い数（紙の台本）：
+  _embargo の唯一の読み手は TradeAccess（:674）の `HasEmbargo || AtWar`。開戦の足しは AddBelligerent で Wars.Add と同じ関数・同じ組。
+  Wars から外れる道は EndWar（:2941）だけで、同じ関数が同じ鍵を Remove する＝禁輸が開戦由来だけの組では Wars に居る間 AtWar が真で、居なくなれば旧も禁輸が無い。
+  よって TradeAccess の入力の食い違いは 0 件。他の読み手が無いので計測の表は全て一致の見込み。
+
+[2] 消す物と残す物
+- 消す：Diplomacy.cs:1480 AddBelligerent の Add（命令のみ）。
+- 残す：:292 宣言・:357 国の除去の Remove・:1239 宗主と属国の Remove・:1875 挑発の Add・:2935 EndWar の Remove（挑発の禁輸を講和で消す出口として必要）・:437 HasEmbargo・:674 TradeAccess。
+- 読み手の grep（5efe51820・--include=*.cs/*.sh/*.py/*.tsv）：
+  SimCore：Diplomacy.cs の上記のみ（BilateralMarket・MultiNationSim・Instruments・SaveGame・StateDigest・ExternalTradeAccess に _embargo／HasEmbargo の語は無い）。
+  Runner・Display：0。App：GameViewModel.Diplomacy.cs:168〈禁輸中〉（App は 0 行・表示が変わる＝作者への知らせ）。
+  Tests：TensionPoliticsTests.cs:174（挑発の禁輸＝残る挙動）。
+  scripts：m190/inj_navy_n.py:123-124・inj_war171n.py:168-169（古い注入の台本＝開戦の行の文字列を鍵にする。現行の腕では使わない）・measurements/m947 の写しの表（記録）。
+  POB_COEF の名前：0。SaveGame：HashSet<long> を名前と型で書く（型は変えない）。
+- 既知として申告：保存される _embargo の中身と StateDigest の要約が、交戦中（挑発の無い組）で違う。
+- 作者への知らせ：画面の〈禁輸中〉が、挑発の無い交戦の組では出なくなる（交戦は別の表示で分かる）。
+- 他の線との重なり：c281ep=MultiNationSim.cs・c281ss=SelfPlay.cs・c281fi=CapitalMarket.cs・c281zd=docs。Diplomacy.cs は本線だけ＝重ならない。
+- 名簿 283 はこの線で消す。残り（:1239・:357・挑発の出口）は 2 の 64 の物＝触れない。
+- 入れない物：平時の禁輸の出口(A088)・飛び火の開かれ具合・賠償と貢納(:1244 付近)・闘争度・App の文・MultiNationSim.cs。
+- 新しい崖を足さない（A102）。実効値を直に寄せない・廃止した値を読まない。
+
+[3] 足す試験（新しい試験ファイル PriceOfBread.Tests/EmbargoFromWarTests.cs・3 本）と突然変異
+ (1) 挑発なしで開戦すると HasEmbargo が偽・TradeAccess は交戦の相手の重みを失う（期待値は IsAtWar と TradeWeight から試験が自分で組む）。
+ (2) 挑発→開戦→終戦（RemovePower の道が EndWar を通る）の後 HasEmbargo が偽。
+ (3) 3 国の盤面で交戦中の 4 四半期、毎四半期の TradeAccess が IsAtWar だけから組んだ旧の値と同じ（覇権国でない国で読む）。
+ 突然変異：M1 `HasEmbargo(fr,p) || AtWar(fr,p)` の `|| AtWar` を外す→(1)(3) 赤。M2 :1480 に Add を戻す→(1) 赤。M3 :2935 の Remove を外す→(2) 赤。（使い捨ての木・出力は measurements/m1968_20261217_mut_em.txt）
+ ソースを走査する番人（㉘）の点検：開戦の行の文字列を走査する既存の番人は無い見込み（フルスイートで確かめる）。書き換える件数の予言＝0。
+ 試験の書き換え：既存の試験は 0 件。
+
+[4] 合流の腕 Z 宣言：素の 5 種・計器つき 10 種が m1964 と名乗り行を除いて全行一致。宣言は無し（--grown-ok・--added-tables・--cost-allow なし・--tests-delta は足す 3 本）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。

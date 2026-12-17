@@ -41,7 +41,7 @@ public class PoliticsStepFusionTests
         foreach (var p in w.AllPops())
         {
             n++;
-            Add(p.Consciousness); Add(p.Militancy); Add(p.MilVoice); Add(p.MilNation); Add(p.MilFamine); Add(p.LivingRef); Add(p.FoodRef);
+            Add(p.Consciousness); Add(p.Militancy); Add(p.MilLoss); Add(p.MilFamine); Add(p.LivingRef); Add(p.FoodRef);
             foreach (var v in p.IdeologyShares) Add(v);
         }
         Add(w.DynasticMandate); Add(w.ReformistPower); Add(w.RadicalPower);
@@ -80,6 +80,6 @@ public class PoliticsStepFusionTests
     private const long GoldenLegitimacyBits = 4606750379023788731L;   // (1752) c224xp 外圧を消した軌道へ取り直し（旧 4606721006463706859）
     private const long GoldenMandateBits = 4602691310445872360L;
     private const int GoldenCount = 104;
-    private const long GoldenXor = 4527026051658397536L;   // (1752) 同上（旧 4588357555606214941）
-    private const long GoldenSum = 9011094949388081950L;   // (1752) 同上（旧 -7948420111807341811）
+    private const long GoldenXor = 31001302946469517L;   // (1984) c285m2 闘争度の 2 項の軌道の写しの取り直し（旧 4527026051658397536）
+    private const long GoldenSum = -172234015092677549L;   // (1984) 同上（旧 9011094949388081950）
 }

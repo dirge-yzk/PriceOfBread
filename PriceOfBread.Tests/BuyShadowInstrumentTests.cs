@@ -81,21 +81,19 @@ public class BuyShadowInstrumentTests
             foreach (var (w, r, p) in AllProducers(sim))
             {
                 var c = w.Coef;
-                bool isLabor = p.GoodId is Catalog.LaborId or Catalog.FarmLaborId;
-                bool baumol = Catalog.Goods[p.GoodId].Tier == GoodTier.Service && !isLabor;
                 double gate = Discovery.Gate(r, p);
                 hand.TryGetValue(p, out char hk);
                 if (hk == 'A')
                 {   // 門を開けた対照が正＝門を 0 にすると産出 0（計器も同じ）
-                    double open = EconomyStep.SupplyTargetAt(p, r, c, w, baumol, 1.0, out _);
-                    double shut = EconomyStep.SupplyTargetAt(p, r, c, w, baumol, 0.0, out _);
-                    double hatShut = Instruments.BsPHat(p, r, c, w, baumol, 0.0, p.Output);
-                    Assert.True(Near(open, Instruments.BsPHat(p, r, c, w, baumol, 1.0, p.Output), 1e-12), "A 門を開けた行が合わない");
+                    double open = EconomyStep.SupplyTargetAt(p, r, c, w, 1.0, out _);
+                    double shut = EconomyStep.SupplyTargetAt(p, r, c, w, 0.0, out _);
+                    double hatShut = Instruments.BsPHat(p, r, c, w, 0.0, p.Output);
+                    Assert.True(Near(open, Instruments.BsPHat(p, r, c, w, 1.0, p.Output), 1e-12), "A 門を開けた行が合わない");
                     if (open > 0) { Assert.True(shut == 0.0 && hatShut == 0.0, $"未発明（門 0）の行の産出が 0 でない {shut}/{hatShut}"); handA++; }
                     continue;
                 }
-                double got = EconomyStep.SupplyTargetAt(p, r, c, w, baumol, gate, out double pf);
-                double hat = Instruments.BsPHat(p, r, c, w, baumol, gate, p.Output);
+                double got = EconomyStep.SupplyTargetAt(p, r, c, w, gate, out double pf);
+                double hat = Instruments.BsPHat(p, r, c, w, gate, p.Output);
                 Assert.True(Near(got, hat, 1e-12), $"P̂ {hat} ≠ 供給 {got}（{Catalog.Goods[p.GoodId].Name}）");
                 if (hk == 'B') { Assert.True(got == 0.0 && hat == 0.0, $"能力 0・産出が床の下の行が 0 に落ちない {got}/{hat}"); handB++; continue; }
                 if (hk == 'C') { Assert.True(got > 0 && hat > 0, $"能力 0・産出が床の上の行が 0 になった {got}/{hat}"); handC++; continue; }

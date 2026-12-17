@@ -1,0 +1,7 @@
+# (1996) c287fi 走査の束（pob_filter fixed28 scan）を線の木（b0d9c8782 と同じ SelfPlay.cs・Instruments.cs）で回した結果
+total="304" executed="304" passed="301" failed="3"
+赤 3 件＝WriterRatchetTests の軌道の件数（★(749) の型・§6 の予言の内・後半の担当が最後の形で取り直す）：
+  item 11 外交：覇権の判定の国×国 2863770（宣言 2447329・+17.0%）
+  item 6 請求：見た生産者（月）1776（宣言 1721・+3.2%）
+  item 2 建設：見た生産者（旬）5236（宣言 5041・+3.9%）
+  他の走査の番人（RetiredNameRoster・CalendarTests の換算の件数ほか）は緑＝§8 の予言どおり。

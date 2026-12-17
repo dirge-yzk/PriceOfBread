@@ -1,0 +1,6 @@
+(1992) c286fu 突然変異：SubstS3Calc の sraw を Math.Min(1.0, …) で削る（使い捨て・戻し済み）
+通常：合格 13・失敗 0
+  失敗 PriceOfBread.Tests.SubstInstrumentTests.s3は凶作で食べる量がσrawかけるfで決まる [4 ms]
+  失敗 PriceOfBread.Tests.SubstInstrumentTests.s3は手で置いた盤面で式どおり [< 1 ms]
+  失敗 PriceOfBread.Tests.FarmUnempInstrumentTests.U1_削る前の自給の割合は1で削られず読み手の列が
+失敗!   -失敗:     3、合格:    10、スキップ:     0、合計:    13、期間: 8 s - PriceOfBread.Tests.dll (net10.0)

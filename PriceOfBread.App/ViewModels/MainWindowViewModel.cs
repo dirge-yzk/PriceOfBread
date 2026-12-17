@@ -79,44 +79,14 @@ public partial class MainWindowViewModel : ViewModelBase
     //   ＋playerIndex（プレイヤー国だけ NullAgent＝国ごとに別）＋助走長。書けない/読めないときは従来どおり組む（致命的にしない）。
     private static string WarmCachePath(int playerIndex, bool spectate)
     {
-        var mvid = typeof(MultiNationSim).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+        var mvid = SimFactory.SimCoreMvid();
         return System.IO.Path.Combine(GameViewModel.SaveDir, SimFactory.WarmCacheFileName(mvid, playerIndex, new Coefficients().StartWarmupQuarters, spectate, Program.Seed));   // 観戦は鍵が別（世界が別物）・種も鍵
     }
     private const string WarmMagic = "POBWARM2";
 
     private static MultiNationSim BuildWarmedSim(int playerIndex, bool spectate)
-    {
-        string cachePath = WarmCachePath(playerIndex, spectate);
-        try
-        {
-            if (System.IO.File.Exists(cachePath))
-            {
-                var sw = System.Diagnostics.Stopwatch.StartNew();
-                using var fs = System.IO.File.OpenRead(cachePath);
-                using var br = new System.IO.BinaryReader(fs, System.Text.Encoding.UTF8, leaveOpen: true);
-                if (br.ReadString() == WarmMagic)
-                {
-                    var cached = SaveGame.Load(fs);
-                    BootLog.Write($"⏱ 助走キャッシュから読み込み {sw.ElapsedMilliseconds}ms（{System.IO.Path.GetFileName(cachePath)}）");
-                    return cached;
-                }
-            }
-        }
-        catch (Exception ex) { BootLog.Write($"助走キャッシュ読み込み失敗（従来どおり組む）: {ex.Message}"); }
-        var built = BuildWarmedSimFresh(playerIndex, spectate);
-        try
-        {
-            System.IO.Directory.CreateDirectory(GameViewModel.SaveDir);
-            using var fs = System.IO.File.Create(cachePath);
-            using var bw = new System.IO.BinaryWriter(fs, System.Text.Encoding.UTF8, leaveOpen: true);
-            bw.Write(WarmMagic);
-            bw.Flush();
-            SaveGame.Save(built, fs);
-            BootLog.Write($"助走キャッシュを書いた（{System.IO.Path.GetFileName(cachePath)}）");
-        }
-        catch (Exception ex) { BootLog.Write($"助走キャッシュ書き込み失敗: {ex.Message}"); }
-        return built;
-    }
+        => SimFactory.LoadOrBuild(WarmCachePath(playerIndex, spectate), WarmMagic, SimFactory.CacheAllowedNow(),
+            () => BuildWarmedSimFresh(playerIndex, spectate), fs => SaveGame.Load(fs), (fs, sim) => SaveGame.Save(sim, fs), BootLog.Write, "助走キャッシュ");
 
     private static MultiNationSim BuildWarmedSimFresh(int playerIndex, bool spectate)
     {

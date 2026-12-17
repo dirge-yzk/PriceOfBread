@@ -1,0 +1,10 @@
+(1929) c271tq 突然変異の記録（2026-12-16・使い捨ての木＝元へ戻し済み・Release・隔離ビルド）
+Mb Catalog.cs に static int ScarceMineralOnlySulfur; → RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤（失敗 1・合格 5）
+Ma Catalog.cs に static bool AiDevelopmentalSubsidy; → 同じ試験が赤（失敗 1・合格 5）
+Mp World.cs に public double Pension; → RetiredNameRosterTests.Worldに年金の写しの欄が戻っていない が赤（名簿の正規表現 w.Pension は当たらない＝この Fact だけ）
+Md BilateralMarket.cs の if (cc.Lat != 0 || cc.Lon != 0) linked = true; を消す → TransitTests.港を持たず借りもしない内陸州も座標があれば陸の取引先へ流れる だけが赤（既存の 陸路の直行が勝つ組… は緑のまま＝新しい Fact が穴を埋めた）（失敗 1・合格 6）
+Mc Instruments.cs の nation_s の行へ列を 1 本余分に足す（ヘッダーと数が合わない）→ InstrumentsMonTests ほか 22 本が赤（失敗 22・合格 522・Instrument 系の絞り）＝既存の列の番人が効く
+115 ④：(b) は〈記録〉と名乗った（盤面を替えない）＝突然変異の対象にしない。
+
+フルスイート（SKIPINS=1・木 ffb1c16db・split_suite 5 本）：Category!=FullLength 3719（H1 36・H2 94・I1 345・I2 434・R 2810＝和 3719）・Tests.Ui 343・FullLength 6＝全て赤 0（H2 のスキップ 1 は既存）。非 FullLength の合計 4062（基線 4060＋新 Fact 2）。
+予言の訂正：試験の数の差は +2（事前登録の [4] の +4 は仮＝腕 Z へ渡すのは --tests-delta 2）。Roster の行の足しは既存の Fact の中。

@@ -234,7 +234,7 @@ public class EpidemicByUrbanContactTests
             double total0 = w.Regions.Sum(r => Sums(r).pop);
             var p = Board3(w, new[] { 10.0, 30.0, 60.0 });
             p[2].Pops.First(q => !q.IsUrban).Size += total0 - w.Regions.Sum(r => Sums(r).pop);   // 総人口を保つ（人口保存の不変条件）
-            var c = w.Coef; c.EpidemicIntraCountrySpread = 0; c.EpidemicChance = 1e6; c.EpidemicSeverity = new Share(0.9);   // 衛生は実衛生財だけ（(667) 工業化度の代理を混ぜない）＝死は大きく取る
+            var c = w.Coef; c.EpidemicIntraCountrySpread = 0; c.EpidemicChance = 1e6; c.EpidemicSeverity = new Share(0.95);   // (1935) c273ff ㊴：0.9→0.95（食の混ざりの軌道で前提〈1 割以上減る〉が 0.0997＝盤面の余白を広げる・検査は同じ）・衛生は実衛生財だけ（(667) 工業化度の代理を混ぜない）＝死は大きく取る
             var before = p.Select(r => Sums(r).urban).ToArray();
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
             Assert.True(w.EpidemicActiveYears > 0, "前提：発生した");

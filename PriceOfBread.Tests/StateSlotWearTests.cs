@@ -11,9 +11,8 @@ public class StateSlotWearTests
 
     private static (World w, Region r, List<Producer> fac, Producer state, Producer mixed) Board12()
     {
-        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）
+        var sim = FactorySlotLinkTests.Make(1e12); var w = sim.World;   // B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）
         Assert.Equal(0.003, w.Coef.IndDepreciation);
-        Assert.Equal(1.0, w.Coef.SlotWear);
         var r = FactorySlotLinkTests.Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -72,7 +71,7 @@ public class StateSlotWearTests
     [Fact]
     public void G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない()
     {
-        var sim = FactorySlotLinkTests.Make(1); var w = sim.World;
+        var sim = FactorySlotLinkTests.Make(); var w = sim.World;
         sim.Run(1);
         int tried = 0;
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
@@ -99,7 +98,7 @@ public class StateSlotWearTests
                 p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
                 w.StepConstruction(1);
                 Assert.True(p.ConstructionLeft <= 0, "工事が完成していない");
-                Assert.Equal(b135 + u, p.BuiltScale, 6);
+                Assert.Equal(3 * u, p.BuiltScale, 6);   // (1953) c278fb 建て直しは失った分（3u−b135）だけ＝完成で目標の席ちょうど（旧は 1 棟丸ごと b135＋u）
                 Assert.Equal(3, w.StateUnitsOf(p, r));
                 Assert.Equal(3, p.StateTarget);
                 return;

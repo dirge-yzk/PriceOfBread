@@ -1,0 +1,14 @@
+(1946) c275fw 突然変異（使い捨て：木を書き換え→F の試験→元へ戻す）
+== M1：2 本が赤
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F2_助走の行は別の行で印が立ち_本番の行は印が0で�
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F1_助走の蓄えは助走の器にあり本番の器へ持ち越さ�
+== M2：2 本が赤
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F2_助走の行は別の行で印が立ち_本番の行は印が0で�
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F1_助走の蓄えは助走の器にあり本番の器へ持ち越さ�
+== M3：1 本が赤
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F3_付け替えの列は出し手の国の出と受け手の国の入�
+== M4：1 本が赤
+  失敗 PriceOfBread.Tests.ClsflowFlowSpeedTests.F4_10倍の物差しは値を置いた盤面で超えた流れの名�
+== M6：0 本が赤
+== M6（初版）：0 本が赤＝穴。F5 に和が負の盤面（-3,3,-3,3,-3）を足した（同じ線で機構の試験を足す）。
+== M6b（F5 を足した後・同じ突然変異 return sa - sn）：1 本が赤（F5_5年の窓の打ち消し）

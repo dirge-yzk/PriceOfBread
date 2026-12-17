@@ -1,0 +1,11 @@
+base1969	seed1	q=668	open_claims=2650.7	open_debt=2650.7	cut0=0	move=39521/39918	gap_end=-700.5	gapq=667	esp_both=662	cut0_by=
+base1969	seed2	q=668	open_claims=2456.2	open_debt=2456.2	cut0=0	move=40480/40489	gap_end=-4268.5	gapq=667	esp_both=667	cut0_by=
+base1969	seed3	q=668	open_claims=2444.4	open_debt=2444.4	cut0=0	move=40004/40470	gap_end=-5284.6	gapq=667	esp_both=665	cut0_by=
+base1969	seed4	q=668	open_claims=2727.3	open_debt=2727.3	cut0=0	move=40063/40078	gap_end=-3283.6	gapq=667	esp_both=667	cut0_by=
+base1969	seed5	q=668	open_claims=2474.7	open_debt=2474.7	cut0=673	move=40421/40432	gap_end=-5472.4	gapq=667	esp_both=667	cut0_by=オーストリア:12,フランス:11,日本:11,イギリス:11
+base1969	seed6	q=668	open_claims=2375.8	open_debt=2375.8	cut0=0	move=40372/40400	gap_end=26.6	gapq=667	esp_both=667	cut0_by=
+base1969	seed7	q=668	open_claims=2498.4	open_debt=2498.4	cut0=0	move=40212/40223	gap_end=448.4	gapq=667	esp_both=667	cut0_by=
+base1969	seed8	q=668	open_claims=2469.2	open_debt=2469.2	cut0=0	move=40196/40535	gap_end=-1093.7	gapq=667	esp_both=667	cut0_by=
+base1969	seed9	q=668	open_claims=2341.9	open_debt=2341.9	cut0=0	move=40349/40508	gap_end=-309.7	gapq=667	esp_both=666	cut0_by=
+base1969	seed10	q=668	open_claims=2428.8	open_debt=2428.8	cut0=0	move=40100/40403	gap_end=-476.4	gapq=667	esp_both=667	cut0_by=
+base1969	TOTAL	cut0=673	move=401718/403456	gapq=6670/6670

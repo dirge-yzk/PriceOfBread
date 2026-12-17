@@ -1,6 +1,6 @@
 ﻿namespace PriceOfBread.SimCore;
 
-public enum DiscoveryField { Institution, Idea, Process, Weapon, Product }
+public enum DiscoveryField { Idea, Process, Weapon, Product }
 
 public enum WarDomain { None, Land, Sea, Air }
 
@@ -189,7 +189,6 @@ public static class Discovery
     public static bool RailTransport(bool[]? known) => Known(known, LocomotiveRow);
     public static bool Refrigeration(bool[]? known) => Known(known, ReeferRow);
 
-    public static readonly int JointStockRow = Catalog.DiscoveryRowNamed("株式会社");
     public static readonly int SocialismRow = Catalog.DiscoveryRowNamed("社会主義");
     public static readonly int CommunismRow = Catalog.DiscoveryRowNamed("共産主義");
     public static readonly int ImperialismRow = Catalog.DiscoveryRowNamed("帝国主義");
@@ -204,22 +203,20 @@ public static class Discovery
     public static readonly int[] SpreadRows = Enumerable.Range(0, Catalog.Discoveries.Length).Where(r => IsSpread(Catalog.Discoveries[r].Field)).ToArray();
     private static readonly int[] SpreadSlots = Enumerable.Range(0, Catalog.Discoveries.Length).Select(r => System.Array.IndexOf(SpreadRows, r)).ToArray();
     public static int SpreadSlot(int row) => row >= 0 && row < SpreadSlots.Length ? SpreadSlots[row] : -1;
-    public static bool IsSpread(DiscoveryField f) => f is DiscoveryField.Institution or DiscoveryField.Idea;
+    public static bool IsSpread(DiscoveryField f) => f is DiscoveryField.Idea;   // (1931) c272js 制度の分野（株式会社の 1 行だけ）を消した
 
     internal static double SpreadSource(World a, int slot, double[] nat)
     {
         int row = SpreadRows[slot];
-        if (Catalog.Discoveries[row].Field == DiscoveryField.Institution) return Known(a.Discovered, row) ? 1.0 : 0.0;
         int k = row == SocialismRow ? (int)Ideology.Socialism : row == CommunismRow ? (int)Ideology.Communism
               : row == ImperialismRow ? (int)Ideology.Imperialism : row == FascismRow ? (int)Ideology.Fascism : -1;
         return k >= 0 && k < nat.Length && nat[k] > 0 ? nat[k] : 0.0;
     }
 
-    private static double SpreadNeed(int row, World w, double seatShare, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
+    private static double SpreadNeed(int row, World w, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
     {
         double s;
-        if (row == JointStockRow) s = seatShare;   // (1803) c239sw 国の工場の席の値打ち÷国の年の所得（旧＝州の工業化度の最大）
-        else if (row == SocialismRow) s = workerMil;
+        if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
         else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = FasStrength(crisis, popMil, decline); }
@@ -228,9 +225,6 @@ public static class Discovery
     }
 
     internal static double FasStrength(double crisis, double popMil, double decline) => crisis * popMil * decline;
-
-    /// <summary>(1803) c239sw 株式会社の必要性＝国の工場の席の値打ち÷国の年の所得（無次元・係数なし）。所得が 0 以下なら 0。</summary>
-    internal static double SeatValueShare(double seatValue, double earnedPerMonth) => earnedPerMonth > 0 ? seatValue / Calendar.PerMonthToPerYear(earnedPerMonth) : 0;
 
     internal static double ScoreDecline(double standing, double? now)
     {
@@ -470,14 +464,8 @@ public static class Discovery
         if (worldOut is not null) System.Array.Fill(worldOut, double.NaN);
         var recipes = new List<Producer>?[ng];
         int nAct = Aggregate(w, ng, prod, imp, dem, pxd);
-        double seatValue = 0, earnedSum = 0;   // (1803) c239sw 株式会社の必要性の材料：工場の席の値打ち（席×P）と所得の月の和（国の全ての州）
-        double seatBundles = FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac);   // 席 1 つの束の数×(1＋工賃の率)＝P÷束の費用
         foreach (var r in w.Regions)
         {
-            double seats = 0;
-            foreach (var fp in r.Producers) if (FactoryEquipment.Eligible(fp)) seats += fp.Scale;
-            if (seats > 0) seatValue += seats * seatBundles * EconomyStep.BundleCost(r, c);
-            foreach (var ep in r.Pops) if (ep.LastEarnedPerMonth.Value > 0) earnedSum += ep.LastEarnedPerMonth.Value;   // 負の層は足さない（EconomyStep の州の所得と同じ作法）
             foreach (var p in r.Producers)
             {
                 int row = p.DiscoveryRow;
@@ -556,7 +544,7 @@ public static class Discovery
             }
             if (spread)
             {
-                double sNeed = SpreadNeed(row, w, SeatValueShare(seatValue, earnedSum), workerMil, colonialShare, popMil, ref crisis, decline, c);
+                double sNeed = SpreadNeed(row, w, workerMil, colonialShare, popMil, ref crisis, decline, c);
                 double hNeed = NeedHalf(d.Field, c);
                 int slot = SpreadSlot(row);
                 double xr = reach is not null && slot >= 0 && slot < reach.Length ? reach[slot] : 0;
@@ -614,7 +602,7 @@ public static class Discovery
     public static double NeedHalf(DiscoveryField f, Coefficients c) => f switch
     {
         DiscoveryField.Process => c.DiscoveryNeedHalfProcess, DiscoveryField.Weapon => c.DiscoveryNeedHalfWeapon,
-        DiscoveryField.Institution => c.DiscoveryNeedHalfInstitution, DiscoveryField.Idea => c.DiscoveryNeedHalfIdea,
+        DiscoveryField.Idea => c.DiscoveryNeedHalfIdea,
         _ => c.DiscoveryNeedHalfProduct,
     };
     private static int Aggregate(World w, int ng, double[] prod, double[] imp, double[] dem, double[] pxd)

@@ -1,0 +1,105 @@
+(1917) c269mt 突然変異の表（使い捨ての木 D:/PoB_work/c269mt_work/mut・木 2655cd972 の上で置き換え・絞った試験 33 本・trx は D:/PoB_work/c269mt_work/mut_trx_<変異>/）
+台本：bash scripts/instruments/c269mt/mutants.sh <木> <作業フォルダ> <出力>（MUTS=… で一部だけ）・置き換えは mutate.py・赤の読みは trx_red.py
+変異：none＝置き換えなし／flag0＝データの直しの前（e1bea9d69）の Catalog.cs と goods.json／MD1 goods.json の直し忘れ／MD2 農の口を戻す／MD3 肉の歩留まりを戻す（目録と goods.json）／MD4 工場の口を戻す／MD5 缶詰の栄養 0.5（目録と goods.json）／MD5目録だけ（2 回目の形・走る値は動かない）
+
+none	合計 33	通過 33	赤 0
+flag0	合計 33	通過 22	赤 11
+flag0	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+flag0	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+flag0	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+flag0	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+flag0	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD5_冷蔵の加工肉の行の労働は加工肉の口と同じ
+flag0	赤	PriceOfBread.Tests.SecondRecipeContentsTests.冷蔵の加工肉の行は肉と冷蔵庫と労働と技師を投入にし塩漬けの1_4倍の生産性
+flag0	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD1	合計 33	通過 25	赤 8
+MD1	赤	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する
+MD1	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD1	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+MD1	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+MD1	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD1	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD1	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD1	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD2	合計 33	通過 29	赤 4
+MD2	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+MD2	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+MD2	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+MD2	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+MD3	合計 33	通過 28	赤 5
+MD3	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD3	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD3	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD3	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD3	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD4	合計 33	通過 24	赤 9
+MD4	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD4	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+MD4	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD5_冷蔵の加工肉の行の労働は加工肉の口と同じ
+MD4	赤	PriceOfBread.Tests.SecondRecipeContentsTests.冷蔵の加工肉の行は肉と冷蔵庫と労働と技師を投入にし塩漬けの1_4倍の生産性
+MD4	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD5目録だけ	合計 33	通過 32	赤 1
+MD5目録だけ	赤	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する
+MD5	合計 33	通過 32	赤 1
+MD5	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+
+# 1 回目（TD3 の試験のバグを直す前・事前登録の追記 1）
+none	合計 33	通過 32	赤 1
+none	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+flag0	合計 33	通過 21	赤 12
+flag0	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+flag0	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+flag0	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+flag0	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+flag0	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+flag0	赤	PriceOfBread.Tests.MeatPriceDataTests.TD5_冷蔵の加工肉の行の労働は加工肉の口と同じ
+flag0	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+flag0	赤	PriceOfBread.Tests.SecondRecipeContentsTests.冷蔵の加工肉の行は肉と冷蔵庫と労働と技師を投入にし塩漬けの1_4倍の生産性
+flag0	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD1	合計 33	通過 24	赤 9
+MD1	赤	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する
+MD1	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD1	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+MD1	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+MD1	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD1	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD1	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD1	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+MD1	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD2	合計 33	通過 28	赤 5
+MD2	赤	PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+MD2	赤	PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+MD2	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+MD2	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+MD2	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+MD3	合計 33	通過 27	赤 6
+MD3	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD3	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD3	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD3	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD3	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+MD3	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD4	合計 33	通過 23	赤 10
+MD4	赤	PriceOfBread.Tests.FullChainTests.畳んだ中間財の下流は参照価格を保つ
+MD4	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T1_口の値は手書きの表の値
+MD4	赤	PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD1_肉の3財と缶詰の基本の値段は紙で組んだ手書きの値
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD2_加工肉と干物の基本の値段はパンの2から3倍
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD4_家内工業の行の費用は工場の基本の値段の0_8から1_25倍
+MD4	赤	PriceOfBread.Tests.MeatPriceDataTests.TD5_冷蔵の加工肉の行の労働は加工肉の口と同じ
+MD4	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1
+MD4	赤	PriceOfBread.Tests.SecondRecipeContentsTests.冷蔵の加工肉の行は肉と冷蔵庫と労働と技師を投入にし塩漬けの1_4倍の生産性
+MD4	赤	PriceOfBread.Tests.SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格
+MD5	合計 33	通過 31	赤 2
+MD5	赤	PriceOfBread.Tests.BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する
+MD5	赤	PriceOfBread.Tests.NutritionTests.TD3_食の8財の栄養は全て1

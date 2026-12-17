@@ -1,0 +1,152 @@
+(1918) c269sb 事前登録　補助金を〈売った量×単価〉の売上の上乗せへ替える（段 C の線 4・台帳 A075 ②）
+書いた日：2026-12-15（波269・開始 18:51）。枝 c269sb（e1bea9d69 から）。書いたのは実装の前。
+材料：D:/PoB_work/spd_1128/invest_lines_1215_v2.txt §4（:246〜:333）・§0-1・§9 の 3〜4（作者「全て推奨で」で推奨を採った）。
+反証：D:/PoB_work/spd_1128/invest_lines_1215_refute.txt・D:/PoB_work/spare_1205/design_1215b/invest_later_1215_refute.txt の 1-1【高】と 1-5。
+3 回の規則：題〈補助金の付け替え〉の 1 回目＝(ii) 前の形との違いは無い（初回）。
+
+■ 門の型：世界（結果を見た後に変えない）
+
+■ 作者の指示から外れる所（先に名乗る）
+1. 形 (5)〈月初の請求に補助の見込みを足す〉は、今の木に既にある＝足さない。
+   - Simulation.cs:1824-1827：claims += regrow×max(0, 先月の StateSpent[Subsidy])・regrow＝1÷先月の r（先月の r が 0 なら 0）。
+   - これは〈先月の上乗せ÷先月の r〉＝r を掛ける前の満額そのもの（反証 1-1 の直しの形と同じ）。材料 v2 の 0-2〈今の補助も請求に入っていない〉は今の木では誤り。
+   - AddStateClaim に足すと同じ額を 2 度請求する（二重計上）。よって Simulation.cs は 0 行。
+   - 上乗せは StateSpent[Subsidy] に書く（払った額＝ρe×売上・ρe は r を含む）ので、上の行がそのまま満額の見込みになる。LastRevenue から逆算する式は使わない（ρ の 2 度掛けは起きない）。
+   - 機構の試験 T5 でこの行を番人にする（r＝0.3・請求を r 済みに戻す突然変異で赤）。
+2. 旗を足さない（作者 12-14〈新しい道は最初から効かせ旧の道と旗を同じ線で消す〉・指示〈新しい状態・係数・旗は足さない〉）。
+   - 雛形の〈② 計器と旗（既定 0）〉〈⑤ 旗の既定を 1 にするコミット〉は、〈⑤ 新しい規則を入れ旧の道を消すコミット〉1 本に読み替える。旗 0 の盤面＝親のコミット e1bea9d69 の木。
+3. 教訓①〈同じ盤面で旧と新を両方数える恒等の計器〉の新しい表は足さない〈AI の推奨・確認待ち〉。
+   - 理由：門が読む量は今ある表（treasledger の Subsidy・nationgood の産出・nation の atWarMonths・treasledger の _treasuryEnd）にある。新しい表は Instruments.cs の月の口（:392・cv の線も近くを触る）と登録と列の番人を足す＝この線の時間の枠を超える。
+   - 同じ盤面の旧と新の比べは機構の試験が受け持つ（T1・T2 は双子の世界で率 ρ と 0 を並べる・T4 は旧の木で赤）。
+4. 釦（App）の率 1.0：画面の切り替え（PriceOfBread.App/ViewModels/GameViewModel.Production.cs:1296 SubsidyOn）は SetSubsidyRate(1.0) を書く。新しい意味では〈売上の倍を足す〉。App は 0 行の決まりなので触らない。次の線へ申し送る（推奨：SubsidyOn を SetSubsidy(on) へ）。
+5. scripts/instruments/flags/flag_life.tsv の AiDevelopmentalSubsidy の 1 行を消す（FlagLifeTableTests が Coefficients の欄と表を突き合わせる＝旗を消すと要る）。持ち主の一覧の外。
+
+■ 置き換える旧の規則（㉜ の改め）
+- 旧 A：補助＝民間の赤字×補助の率×r を国庫が肩代わり（EconomyStep.cs:2024）・採算 margin×(1−subEff)（:2049）。
+- 旧 B：国営の持分の赤字は国庫が ×r だけ負い、払えない分 unpaidState を民間の持ち主の地代へ回す（:2021・:2023・:2025）・休止の上限 ×(1−stateCover)（:2056）。
+- 旧 C：SetSubsidy(on)＝率 1.0（World.cs:1892）。
+- 旧 D：AI の発展の補助の枝（SelfPlay.cs:1073-1081・平滑した採算＜0 を読む）と旗 AiDevelopmentalSubsidy（Coefficients.p07_wiring_prewarm.cs:8・既定 0）。軍需の枝（:1064-1071）は 0/1 の切り替え（率 1.0）。
+
+■ 新しい形
+(1) 上乗せ markup＝ρe×producerRevenue（国内の清算の売上・輸出の代金 PaySales には乗らない）。ρe＝SubsidyRate×r×(1−stateFrac)（今の subEff と同じ）。
+    producerRevenue に足して付加価値＝R×(1＋ρe)−投入の費用。地代と賃金は今の割り（RentShareOf・組合の交渉）で分ける。StateSpent[Subsidy] += markup（国庫→作り手＝保存）。売上 0 なら 0。
+    採算 margin＝(清算の値段×(1＋ρe)−mc)÷mc。値段への効き（ProfitFactor）には入れない。LastRevenue は上乗せを含む。
+(2) SetSubsidy(on) の率＝max(0, 1−値段÷mc)。値段＝その州の市場の値段（Markets[g].Price）、mc＝MineralSelfCost＋InputCostPerUnit(s, r, r, c)（capvan :156 と同じ呼び）。off は 0。SetSubsidyRate はそのまま（Clamp01 と国営 100% の 0）。
+(3) 軍需の枝：AI の決めの度（DecideQuarter＝四半期ごと）に、条件〈戦時かつ財政の圧 0.5 未満〉が立てば SetSubsidy(on) で今の赤字の割合を書き直す。条件が外れれば 0。閾値 :1066 は残す。発展の枝と旗は枝ごと消す。
+    計器 SubsidyWrite は実際に補助の有無が変わった時だけ呼ぶ（新しい形では赤字の割合 0 の書き直しが多い＝毎回書くと表が膨らむ）。
+(4) 国営の持分の赤字は全額を国庫が負う（StateSpent[StateFactory] += −valueAdded×stateFrac）。払えない分は国庫の借越（Sim:1837-1843 の今ある道）。民間の地代は valueAdded×privFrac だけ。休止の上限 ×(1−stateFrac)。
+(5) 上の〈外れる所 1〉のとおり既にある。
+新しい状態・係数・旗：なし。
+
+■ (iii) 式の端と単位
+- 売上 0・負：markup＝ρe×R。R≦0 か NaN なら足さない（markup＞0 の時だけ足す＝否定形で NaN を落とす）。
+- ρe：SubsidyRate∈[0,1]（Clamp01）×r∈[0,1]×privFrac∈[0,1]＝[0,1]。stateFrac＝1 なら 0。
+- mc≦1e-12 か NaN・値段が負か NaN：率 0（否定形）。mc＝+∞ なら率 1（Clamp01 の内）。値段≧mc なら 0。
+- 単位：markup は お金／月（売上と同じ）。率は無次元。
+
+■ 前の数え（基線 D:/PoB_work/keep_1916/base_ins・種 1〜10）＝紙の台本 scripts/instruments/c269sb/gate_sb.py
+- 表は grep で確かめた：treasledger（quarter year nation item value・item に Subsidy・Tax・Tariff・_treasuryEnd）・nation（atWarMonths）・nationgood（producedQty）。fiscal に claimLastMonthSubsidyPerMonth もある（読むだけ・門にしない）。
+- 戦時の国×年 7,395・補助の支出の和 2.961e6・税収（Tax＋Tariff）の和 1.900e8・割合 0.01558。和＞0 かつ 100 以上＝G1 は使える。
+- 戦時の軍需（火砲・小銃・弾薬・帆船）の産出の和 298,371。借越の国×四半期 51・深さの和 10,478。
+- S11 の基線 E:/PoB_work/keep_1916/a11（種 11〜20）：割合 0.01632・軍需 474,382・借越 48・深さ 39,445。
+
+■ 門（合流の M と S11 が判定・線は読まない）
+- G1 戦時の国×年の補助の支出÷税収：基線の 0.1〜2 倍。
+- G2 戦時の国×年の軍需の産出の和：基線の 0.5〜2 倍。
+- G3n 国庫の借越の国×四半期の数・G3d 深さの和：基線の 0.5〜2 倍（表が四半期ごとなので〈月の数〉を〈国×四半期の数〉で数える）。
+- 止める線：壊れだけ（下の〈止める線〉）。補助のある財の倒産の増えは記録。
+- 呼び方：python -I -X utf8 scripts/instruments/c269sb/gate_sb.py <基線の生> <腕の生> <種の起点> [種の数]
+  M：gate_sb.py D:/PoB_work/keep_1916/base_ins <M の ins> 1 10 ／ S11：gate_sb.py E:/PoB_work/keep_1916/a11 <S11 の ins> 11 10
+
+■ 予言（点の予言は門にしない）
+- 補助の支出÷税収は下がる。紙の上界：新の払い≦戦時の軍需の売上×r×率。基線の戦時の軍需の売上の近似（nationgood の producedQty×priceMeanGold÷exRateAtPay の和）は約 5.0e5＝補助の支出の和 2.96e6 の約 0.17 倍。率は 1 未満（多くは 0.1〜0.3〈推〉）なので G1 の比は 0.03〜0.17 前後〈推〉。
+- ㉗ 紙の台本は G1 の下限 0.1 の破れを予言する（単位の近似を含む）。それでも回す理由：下がり方は作者の裁定の形（A075 ②＝損の肩代わりから売上の上乗せへ）がそのまま出す量で、壊れではない。門 G1 は指示どおり据え置き、破れたら合流がそのまま〈採らない〉か、腕の前の反証役が下限を記録に移すかを決める（線は変えない）。
+- 補助のある工場の SmoothedMargin は正に寄る（採算に ρe×値段÷mc が足される）。
+- 軍需の産出は旧（赤字を全額埋めて縮まない）より下がる見込み〈推〉。下がり方の桁は読めない。
+- 借越：国営の損の全額を国庫が負うので深さは増える向き〈推〉。基線の国営の損の付け替え（unpaidState）は月 0〜5 件と小さい（材料 v3）。
+
+■ (iv) 効きが無くても門が赤になるか（記録・門の数をこれで決めない）
+- 基線×基線（何もしない実装＝旧の木の世界）：G1〜G3 は全て比 1.0＝通る。この 4 門は〈壊さない〉門なので、何もしない実装は通る。
+  ＝働きは単体の機構の試験 T1〜T4 が示す（何もしない実装＝親の木では T1〜T4 が赤）。T5 は今ある請求の行の番人で、親の木でも緑（下の表に書く）。
+- 基線×N1（E:/PoB_work/keep_1711/n1＝m1711 の世界）：G1 7.23・G2 6.03・G3n 69.3・G3d 4281＝全て赤（世界の差が大きい・記録）。
+  出力：D:/PoB_work/c269sb_work/paper_base_base.txt・paper_base_n1.txt・paper_a11.txt（measurements/m1918_20261215_paper_sb.txt に写す）。
+
+■ 機構の試験（新しいファイル PriceOfBread.Tests/SubsidyMarkupTests.cs・盤面は試験の中で置く）
+T1 売上 0 の工場への支出が 0：フランスの種で選んだ労働を買う工場の値段を 0 に置き、率 1 で 1 か月。StateSpent[Subsidy]＝0。対照：同じ工場の投入の費用＞0（旧の形なら赤字を払う）。
+T2 付加価値＝R×(1＋ρe)−投入：双子の世界（率 ρ と 0・同じ種）で 1 か月。率 ρ の側の LastRevenue−率 0 の側の LastRevenue＝StateSpent[Subsidy]＝ρe×率 0 の側の LastRevenue（相対 1e-12）・ρe は試験が r と国の取り分から作る。
+T3a SetSubsidy(on) の率は値段と mc だけで決まる：同じ値段で SmoothedMargin を ＋0.5 と −0.5 に置いても同じ率・値段を半分にすると (1−率) が半分・値段を mc の上に置くと 0。
+T3b 軍需の AI：戦時・財政の圧 0.5 未満の盤面で、値段を毎回同じに置いて DecideQuarter を 2 回。2 回とも同じ率（＞0）で、2 回目の前に SmoothedMargin を正に置いても変わらない。
+T4 国営の持分 1・r＝0.5 の赤字の工場：StateSpent[StateFactory]＝赤字の全額（LastCost−LastRevenue）・休止の割合 MothballFrac が 0 のまま（上限 ×(1−stateFrac)＝0）。
+T5 r＝0.3 で請求は満額：双子の世界で先月の StateSpent[Subsidy] を X と 0 に置き、FiscalFundingRatio を 0.3 に置いて 1 か月。請求の和の差＝X÷0.3（相対 1e-9）＝払いの和（請求×r）は払える額を超えない。計器の Rate の口（ClaimsTotal）で請求の和を読む。
+
+■ 突然変異ごとの赤の表（㉚・使い捨ての木で確かめて measurements/m1918_20261215_mut_sb.txt へ）
+| 突然変異 | 予言の赤 |
+| μ0 何もしない実装（親の木 e1bea9d69 の SimCore） | T1・T2・T3a・T3b・T4（T5 は緑＝今ある行の番人） |
+| μ1 上乗せを付加価値へ入れない（StateSpent だけ書く） | T2 |
+| μ2 上乗せを売上でなく赤字に掛ける（旧の肩代わりへ戻す） | T1・T2 |
+| μ3 SetSubsidy(on) の率を 1.0 へ戻す | T3a |
+| μ4 軍需の枝が平滑した採算＜0 の時だけ点ける（上乗せを含む採算を読む形） | T3b |
+| μ5 国営の損を ×r へ戻す（unpaidState を地代へ） | T4 |
+| μ6 休止の上限を ×(1−stateFrac×r) へ戻す | T4 |
+| μ7 請求の補助の行を r 済みに戻す（Simulation.cs:1827 の Subsidy を regrow の外へ） | T5 |
+| μ8 採算に ρe を入れない（margin＝(値段−mc)÷mc） | 記録（世界の門と SmoothedMargin の予言だけが見る・単体で赤を作れたら試験を足す） |
+世界の門 G1〜G3 は〈壊さない〉門なので突然変異の表には載せない（どの突然変異でも腕を回さない限り読めない）。
+
+■ 書き換える試験（grep：SetSubsidy・SubsidyRate・AiDevelopmentalSubsidy・Subsidized・TreasuryCat.Subsidy）
+- AiFirstWaveTests.cs：:24 の旗の既定の Assert と :292-311 の発展の補助の試験を消す（旗と枝を消す）・:10-11 の注。
+- DormantIdentityTests.cs：:265 の名簿の "AiDevelopmentalSubsidy" を消す。
+- SubsidyDependenceRemovedTests.cs：G3（旧の払いの式の番人・:93 の注が〈A075 ② の線で書き換える〉と名指す）を新しい式（ρe×上乗せ前の売上）へ。G1 の〈支えられた月〉の数えは新しい形でも成り立つ見込み（値段 1e-6 でも上乗せ＞0）。
+- FranceTests.cs:99：注だけ（率 1.0 の全工場の補助で基礎貨幣の保存＝新しい形でも成り立つ）。
+- 変わらない見込み：StateFactoryTests（SetSubsidyRate はそのまま・国営 100% は ρe＝0）・GoodIdGuardTests（名は残る）・UnitTypeTests（欄は残る）・Tests.Ui/PlayHarnessRpTests（!subsidy は SetSubsidyRate）・TreasuryLedgerTests・CearnTradeColumnsTests・Tests.Ui/FiscalPopDiscoveryTablesTests・PlayHarnessTests。
+- FlagLifeTableTests：flag_life.tsv の 1 行を消すので緑のまま。RetiredNameRosterTests は pn の持ち物＝触らない（AiDevelopmentalSubsidy は次の 0 の行へ）。
+- WriterRatchetTests：StateSpent の書き込みの件数 18 は変わらない予言（消す 1〔赤字の枝の Subsidy〕・足す 1〔上乗せ〕・StateFactory の 2 本は式だけ変わる）。
+
+■ ㉘ ソースを走査する番人の点検
+- 工業化度・技術水準・条約港：新しい道は読まない（読む欄は SubsidyRate・FiscalFundingRatio・StateProfitShare・Markets[g].Price・MineralSelfCost・InputCostPerUnit）。
+- new MoneyStock( の件数：EconomyStep 0・World 5・SelfPlay 0＝変えない。
+- route_anchors.tsv（scripts/instruments/flow262/）：World.cs の鍵の行（Transfer の 3 行）は触らない。World.cs の行数は変えない（SetSubsidy と SetSubsidyRate の 13 行の内で並べ替える）＝[CallerLineNumber] の鍵を動かさない。
+- WriterRatchetTests の宣言の表：上のとおり件数は変わらない予言。
+- 〔履歴 …〕の印：EconomyStep の #330・#331・#340・#343 を含む行は書き直すが、印の字は同じ所の注に残す。
+
+■ ㉜ 旧の規則を固定する番人の grep（旗 1＝新しい木で赤になる見込みの物）
+- SubsidyDependenceRemovedTests.G3（旧 A の式）・AiFirstWaveTests の発展の補助（旧 D）・AiFirstWaveTests の既定の Assert（旧 D）・DormantIdentityTests の名簿（旧 D）。他は上の〈変わらない見込み〉。
+
+■ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+■ 止める線（この回の形をそのまま写す・結果を見る前）
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。名目 GDP が 0 のまま 4 四半期以上続く国は記録の段の先頭。
+
+■ 計算量
+- 作り手の環に掛け算 2 つ（ρe×R・値段×(1＋ρe)）と比べ 1 つ。SetSubsidy は AI の決めの度に軍需の作り手ごとに mc を 1 回（capvan と同じ呼び・四半期ごと）。推定の差は 0.1 秒未満〈推〉＝.cost の項は足さない。
+
+■ 合流の腕 Z に渡す宣言：無い（挙動の線・旗 0 の器を足さない）。--grown-ok・--added-tables・--cost-allow・--tests-delta は使わない。
+
+■ 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv・読むだけ）
+- 56 SmoothedMargin：SelfPlay.cs:1076 の読みは発展の枝ごと消える。E の採算・休止・席の配りの読みは残る。
+- 147 FactoryMothballCap・224 ScaleFloor・225 ScaleMax・98（p07:9）：固定の倍率の一掃は ver2.0 の後（A058）＝触れない。
+- AiDevelopmentalSubsidy：消した名。RetiredNameRosterTests は pn の持ち物なので触らない＝次の 0 の行へ渡す。
+
+■ 重なり（㉞）
+- c269pn：World.cs :81・:354（この線は :1891-1903）・SelfPlay.cs :1117・:1240・:1588（この線は :1060-1082）。離れている。
+- c269cv：Instruments の Capvan・Cons・Invfin（この線は Instruments を触らない）。c269mt：Catalog.cs・goods.json（触らない）。
+- DormantIdentityTests.cs・WriterRatchetTests.cs・docs/機能の台帳.md は自分の行だけ。
+
+■ 追記 1（2026-12-15・新しい規則のコミット 2d7a92b1a の後・腕の前）㊴ 試験のバグの直し
+- 赤：StateFactoryTests.補助金は国営持分の採算を底上げしない（:284 の Scale の和の Assert・9 桁で 1.3e-9 の差）。絞って回した試験で見た（フルスイートではない）。
+- 区分：軌道に依る前提（README ★(743) の区分）。盤面〈国営 100%〉は走行中に民間の持分が生まれる工場を含み、旧の規則では黒字の工場に補助が効かないので世界が変わらなかった＝前提が旧の規則に依っていた。
+- 旧の盤面に番人を固定する形に当たらない理由：新しい規則の盤面で〈国営 100% の工場には補助が効かない〉を見るため、日ごとに国営持分を Scale に置き直す（双子の両方に同じ置き直し）。Assert の文と閾値は変えない。対照の件数の Assert（置き直した件数）を足す。SimCore には触れない。
+- 直しを外す突然変異（置き直しを止める）で赤・旗 0（親の木の SimCore）でも緑を確かめる（measurements/m1918_20261215_mut_sb.txt）。
+
+■ 追記 2（2026-12-15・腕の前）突然変異 μ8（採算に ρe を入れない）が T1〜T5 で緑だった＝穴。同じ線で T6〈採算は上乗せを含む売上の単価で見る〉（双子の世界で補助のある側の平滑した採算が大きい）を足し、μ8 で赤を確かめる。
+
+■ 追記 3（2026-12-15・腕の前の反証役〔opus〕の指摘を反映・腕は誰も回していない＝結果を見る前）
+- 【高】G1・G2・G3n・G3d を門から記録へ移す。理由：4 つとも今の世界の基線との比で、作者 2026-11-16 の決まり①〈今の世界の幅に収まるかは記録だけ・門にも反証の高にもしない〉に当たる。さらに G1 は作りの上で満たせない線だった（新の払いの上界＝戦時の軍需の売上×r×率≒基線の支出の 0.17 倍×率＜1 → 比 0.1 を超えるには平均の率が約 0.6 より上が要る）。
+  ＝門は次に絞る：作者の止める線（上の〈止める線〉のまま）・単体の機構の試験 T1〜T6・SubsidyDependenceRemovedTests の G1・G3・フルスイート。史実の桁の線は下のとおり無し。
+  ＝gate_sb.py は数え方と幅を変えず、出力の字だけを GATE/PASS/FAIL から RECORD/IN/OUT へ、VERDICT を RECORD_SUMMARY（記録だけ）へ改めた。結果を見てから幅を動かさない。
+  ＝上の (i) と ㉗〈それでも回す〉の食い違いは、G1 を記録へ移したことで消える（予言した OUT は記録の先頭に書く）。
+- 【中】予言の直し（腕の前）：補助のある工場の採算は x(1＋ρe)−1（x＝値段÷mc・ρe≦1−x）≦ x(2−x)−1 ＝ −(1−x)² ≦ 0。＝〈SmoothedMargin は正に寄る〉を〈旧の形（r≒1 で損益の釣り合いに張り付く）より下・0 へ寄るが正にはならない〉へ直す。T6 の〈補助のある側が大きい〉は双子（同じ規則で率 0 と率 x）の比べなので、この直しと食い違わない。
+  ＝戦時の軍需の産出は旧より縮むのが式から出る向き（G2 の下限 0.5 も割れうる〈推〉）。記録へ移したので採否には使わない。
+- 【中】画面の釦の率 1.0（App/ViewModels/GameViewModel.Production.cs の SubsidyOn・:1166 付近）と PlayHarness.cs:619 の SetSubsidyRate（Claude のプレイの道）は、新しい意味では黒字の工場にも〈r×国内の売上〉を足せる＝プレイヤーの側だけ上限の無い汲み出しが開き、対称の原則が合流から次の線までの間は崩れる。App と PlayHarness はこの線の持ち物の外なので直さない。合流へ〈壊れ物〉として申し送る（00一覧の〈次の波〉・App の持ち主の線で SubsidyOn と PlayHarness の補助の動詞を SetSubsidy(on) の口へ）。M と S11（selfplay）には効かない。
+- 【低】軍需の枝の書き直しは DecideQuarter の中なので四半期ごと（材料 v2 §4 の〈条件が立つ月ごと〉と違う）。黒字に戻っても払うのは最大 3 か月。桁は変わらない〈推〉。コードは直さない（材料との違いを名乗るだけ）。
+- 【低】外れる所：国営の持分の損だけは払える率 r の外で払う（StateSpent[StateFactory]・払えない分は負の国庫＝記録されない当座借越）。根拠は台帳 A075 ②（国営の損を民間へ回さず国庫が負う）。〈支払いは比率〉の裁定の例外を 1 つ足す形〈確証なし・AI の推奨〉。借越の深さ（G3d）は記録の段の先頭に出す。
+- 【低】史実の桁の線：無し。理由：戦時の軍需への補助を税収で割った出典のある系列を、この線の時間の内で見つけられなかった（第一次大戦の各国は軍需を補助でなく買い上げと前払いで賄い、分母の定義が揃わない）。

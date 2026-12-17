@@ -1,0 +1,3 @@
+変異	中身	ビルド	F1(placed)	F1(置く前)	F2(placed)	F2(置く前)	F3	F4	F5(placed)	F5(置く前)
+M0	変異なし	ok	緑	緑	緑	緑	緑	緑	緑	緑
+M6	NonSeatPoolAdd の v だけ充足 1 で読む（旧の v）	ok	緑	緑	緑	緑	緑	緑	赤	赤

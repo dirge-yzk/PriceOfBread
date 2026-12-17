@@ -132,11 +132,11 @@ public static class Territory
         double land = LandFactor(r, r.SumRuralPopulation(), c);
         double wagePull = Math.Max(OpportunityFactorFloor, 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0));
         if (!(pop >= 1.0)) return r.ProductivityBonus * wagePull * land;
-        double unemp = 0; foreach (var p in r.Pops) if (!p.IsSoldier) unemp += p.Size * p.UnemploymentRate.Value;
-        double unrest = Politics.AvgRegionMilitancy(r);
-        double pushPenalty = 1.0 - c.PushUnrestWeight * unrest - c.CrimePushWeight * r.CrimeRate;
+        // (2008) c289mu：失業の率 (1−失業÷人口) を直に掛けない（思想⑨・2 の 80）＝失業の水準は稼ぎ wagePull（失業者の稼ぎ 0 を含む 1 人あたりの稼ぎ）・暮らしの落ち込みは不満度 unrest・行き先の職の空きは JobRoom が数える。
+        double unrest = Politics.AvgRegionDiscontent(r, c);   // (1984) 移りの押しは州の不満度（暮らしの落ち込み）を読む＝闘争度を読まない（上書き 27 (c)・A103・名簿 212 の係数 PushUnrestWeight は消した）
+        double pushPenalty = 1.0 - unrest - c.CrimePushWeight * r.CrimeRate;
         double housingFriction = 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill);
-        return r.ProductivityBonus * wagePull * land * (1.0 - unemp / pop) * Math.Max(OpportunityFactorFloor, pushPenalty) * Math.Max(OpportunityFactorFloor, housingFriction);
+        return r.ProductivityBonus * wagePull * land * Math.Max(OpportunityFactorFloor, pushPenalty) * Math.Max(OpportunityFactorFloor, housingFriction);
     }
 
     internal static double LandFactor(Region r, double ruralLabor, Coefficients c)
@@ -260,6 +260,7 @@ public static class Territory
 
     internal static double TransferRegion(World from, World? to, Region r, Rehoming how, bool sameCore = false)
     {
+        Instruments.ClsXferIfOn(from, to, r);   // (1946) clsflow_s の xferOutK・xferInK（計器・力学の値を書かない）
         bool wasCapital = r.Id == 0;
         MoneyStock S = r.SumSavings(), D = default; double P = r.SumPopulation();
         foreach (var p in r.Pops) D += p.Debt;
@@ -284,7 +285,7 @@ public static class Territory
         }
         from.CumulativeTradeFlow -= B; from.PopulationDelta -= P;
         if (Instruments.On) Instruments.InheritIntentBefore(from, r, how);
-        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.StateUnits(pr, from.Coef, r.SlotsPlaced)); pr.FrozenLandRentPerMonth = null; }
+        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.CeilUnits(pr, from.Coef, r.SlotsPlaced)); pr.FrozenLandRentPerMonth = null; }
         if (Instruments.On) Instruments.InheritIntentAfter(from, r);
         MoneyStock Din = D, Bin = B;
         if (to is not null && to.FxRate != from.FxRate)

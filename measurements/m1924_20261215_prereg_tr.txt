@@ -1,0 +1,33 @@
+(1924) c270tr 事前登録（恒等・段 2・計器と試験だけ）  2026-12-15  Sonnet 5.5
+門の型：恒等（段 2）。エンジンのファイルに触れない（BilateralMarket.cs・EconomyStep.cs・Catalog.cs・goods.json は 0 行）。
+
+[1] 恒等の線・予言
+- 予言 0：エンジンの値・[CallerLineNumber] の鍵は動かない。.cost は 0 秒（計器が切れていれば 0）。
+- 足す物：trnation_s の右端に 1 列 freightLandInNationMonthShareWeightedGoldPerYear（16 列目の末尾）。
+  月（清算 1 回）ごとに〈国の中の陸脚の運賃（売り手側＋買い手側）×その国のその清算の受け取り÷世界のその清算の受け取りの和〉を足した値。
+  溜めは計器の中だけ（TrNat の欄・ConditionalWeakTable の蓄え）＝エンジンの状態とセーブに入れない。
+  清算の区切りは、TradeFreightReceived の後の最初の TradeDeal と、同じ国の TradeFreightReceived の 2 度目と、年の書き出しで切る。
+  TradeDeal の shipShare 引数を写さない（別の経路＝清算の終わりの配りの額から比を組む）。
+- 浮動小数の順序が変わる箇所：なし（既存の列の式は 1 文字も変えない）。同じ盤面で旧と新の食い違いの数＝既存列 0 件（新しい列を足すだけ）。
+- 宣言（ident.sh の旗の字のまま・合流がそのまま腕 Z に渡す）：--grown-ok trnation_s　＋　--tests-delta（足す試験 0 本・TransportInstrumentTests と InstrumentColumnTests の既存の試験の中身の直しだけ＝本数の差 0）。
+
+[2] 消す物と残す物
+- 消す：TransportInstrumentTests.cs :146〜178 の〈年ごとの比を国の中の陸脚の運賃で重みづけた平均と 5% の幅で比べる〉段（recvY・swBy・shw・shareOff の 5%）。
+  読み手の grep：recvY・swBy は同ファイル内のみ（SimCore・Runner・App・Display・scripts・measurements の台本に 0）。
+- 残す：recvBy・sh0（3% 以上の国の母集合）・Assert の文。幅 5% の比べは〈新しい列＝戻る額 を 1e-6〉の突き合わせに置き換え、旧の 5% の比べは消す（記録の文は注に 1 行残す）。
+- 他の線との重なり：tr だけが InstrumentsTransport.cs と TransportInstrumentTests.cs :146〜178・:534 を触る。sv は Instruments.cs の nation_s。mt は Catalog.cs・goods.json。sm は EconomyStep.cs。重ならない。
+- 列の名の番人：TransportInstrumentTests.cs :534 の Tail 15→16 と、InstrumentColumnTests.cs :156（Tail("trnation", 15 → 16）に新しい列の名を足す。
+- 名簿（抽象値の一掃）の値：InstrumentsTransport.cs に 0 件。工業化度・技術水準・条約港の読み手を足さない。`new MoneyStock(` の件数は変えない。
+
+[3] 試験と突然変異
+- 直す試験：TransportInstrumentTests の〈⑥ (385) 国の表〉（戻る額＝新しい列を国ごとに 1e-6 で突き合わせ。母集合・対照の件数の Assert は残す）。
+- 突然変異：
+  M-a 売り手と買い手の比の取り違え（TradeDeal の ns.LandInToOwnCarriers と nb の shipShare の引数を入れ替える）→ 既存の列がずれて 1e-6 の突き合わせで赤。
+  M-b 新しい列の月の溜めを年の比（年の合計の受け取りの比）に戻す → 赤。
+  M-c 区切りを消す（清算を区切らず年の溜めにする）→ M-b と同じ形で赤。
+- ソースを走査する番人の点検（㉘）：件数を変える番人は 0 の予言（InstrumentsTransport.cs は走査の対象だが、書き換える件数の表の行は無い）。書き換える件数の予言＝0。
+- 探り（段 1）：同じ 24 四半期の盤面で (i) origin/main 相当の木・(ii) origin/main に origin/c269mt を merge した木の両方で、新しい列÷既存の列 LandInToOwnCarriers が相対 1e-6 で合うかを国ごとに見る。出力 measurements/m1924_20261215_probe_tr.txt。
+  合わない時：計器と試験を変えず、食い違いを書いて止める（mt は保留のまま）。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1921 と名乗りの行を除いて全行一致（計器の表の差は trnation_s の右端の 1 列だけ＝--grown-ok trnation_s）。腕 Z は全部の表で回す。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。フルスイートと走査の束は線の最後の木で回す（SKIPINS=1・split_suite.sh）。

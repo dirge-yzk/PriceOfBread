@@ -1,0 +1,16 @@
+(1998) c287dt 事前登録（恒等・試験だけ）　基線 m1994（dd427ed75）
+[1] 恒等の線。SimCore 0 行・足す試験 1（ForeignClaimsAlignTests.T4）。予言 0（挙動は変わらない）。腕 Z は要らない（合流は --tests-delta 1）。
+[2] 消す物 無し。足す物：T4_外債が全て0になった次の期も債権は戻らない（PriceOfBread.Tests/ForeignClaimsAlignTests.cs 末尾）。
+  ForeignBondClaims の書き手（SimCore 全域 grep・計器を除く）：
+   CapitalMarket.cs:281 合わせの倍率掛け／:298 債権の和 0 の時の配り（AlignClaims＝T1〜T4 が見る）
+   Fiscal.cs:499 BookForeignDebt（外交の賠償 Diplomacy.cs:1253・:2675／領土 Territory.cs:303／建国 MultiNationSim.cs:385／移民 MoveAbroad :1495）
+   MultiNationSim.cs:866 SettleForeignBorrows（外国の借入の貸し手の口）／:1015 反乱国の債権の親への合算
+  盤面で生きる道：合わせ（:281・:298）と貸し手の口（:866）と反乱の合算（:1015＝反乱が起きない盤面では動かない）。止める道：外国の借入（ForeignBondCapacity＝0）・外交（凍結）・
+  移民の国債の持ち分（移民が国債を運ぶと外債が増える＝初回の赤で見つかった・Pop の持ち分と GovDebt を 0 に置く）。資本の逃避・配当は債権を足さない（Board の係数は T1〜T3 と同じ）。
+  他の線との重なり：ForeignClaimsAlignTests.cs は c287dt だけが触る。CapitalMarket.cs・MultiNationSim.cs は読むだけ。
+  第三国の保全は、和（全て 0）では満たし、持ち手ごとは相手つきの帳簿（台帳 A063）まで満たさない（試験の注に 1 行）。招聘の試験・線 A は入れない。
+[3] 突然変異（使い捨てで CapitalMarket.AlignClaims を壊し、元へ戻す）：m6＝目標が 0 以下で早く戻り債権を 0 にしない → T4 と T2 が赤（measurements/m1998_20261217_mut_dt_m6.log）。
+  対照：外債が戻る・債権が戻る形は 1 期目の末で見える＝2 期目も数える（checkedQuarters を 2 に固定）。ソースを走査する番人の件数は変えない（㉑ 予言 0）。
+  走査の束（㉘）：試験のファイルだけの追加＝ソースの件数は変わらない予言。
+[4] 宣言：--tests-delta 1（他は無し）。素の 5 種・計器つき 10 種は m1994 と名乗り行を除いて全行一致の予言。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

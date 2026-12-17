@@ -22,7 +22,7 @@ public class DissolveNationTests
         double rho = rw.FxRate / pw.FxRate;
         double scale = System.Math.Max(1.0, rw.TotalMoney.Value);
         double fd = 0.1 * scale;
-        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd); rw.PrevForeignDebt += new MoneyStock(fd);
+        rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd);
         rw.ForeignBondClaims += new MoneyStock(0.03 * scale);
         rw.SilverReserveQty += 7.0; rw.GoldReserveQty += 3.0;
         // 行列の各要素を別の値に置く＝詰めの添字の取り違えが値で割れる

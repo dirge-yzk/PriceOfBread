@@ -1,0 +1,38 @@
+m1977 事前登録 c283tn（(1977) 恒等：上書き 27 (b) ②＝Region.Terrain を init だけにする）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+ - 宣言：シミュの数は変わらない見込み（欄の形の変更と試験の書き方だけ）。計算量の推定も変わらない。
+ - 浮動小数の順序が変わる箇所：なし（Terrain は enum・計算に触れない）。紙の台本の食い違い数＝0。
+ - 既知の申告：保存と StateDigest の欄の名と並びが変わる（public 欄 Terrain → 裏の欄 <Terrain>k__BackingField）。
+   SaveGame.FieldsOf は全欄を反射で名前順に拾うので往復は同じ版で通る。古いセーブは読めなくなるがセーブ互換は不要の決まりの内。
+
+[2] 消す物と残す物
+ - 変える：PriceOfBread.SimCore/Model.cs:779 `public Terrain Terrain;` → `public Terrain Terrain { get; init; }`（行数は保つ）。
+ - 本体の書き手は初期化子だけ（Simulation.cs:798・:1318）＝直さない。
+ - 開幕の後に書く試験 4 か所：MilitaryTests.cs:557・:916・:1018、RailByRegionTests.cs:103。
+   直し方＝試験だけの道具 RegionTerrainForTest.Set（反射で裏の欄へ値を入れる）を新しい試験ファイルに置き、同じ値を入れる。
+   （州の作り直しは Simulation の州の参照が多数ありこわれやすいので採らない）
+ - 読み手（読むだけ・直さない）：ArmyShape.cs・BilateralMarket.cs・Discovery.cs・Places.cs・Transport.cs・InstrumentsTransport.cs・
+   App の GameViewModel.Map.cs・GameViewModel.MapFill.cs・MapTerrainLayer.cs。Runner・Display は 0 行。
+ - POB_COEF の名前：Terrain は係数ではない（TerrainHorseCost 等は別名で無関係）。scripts 内の Terrain は計測の台本の読みで書き手ではない。
+ - 名簿（抽象値の一掃_名簿.tsv）の行 286 は本線の対象（Model.cs:779）。名簿の値は触れない。
+ - 他の線との重なり：c283ns＝SelfPlay.cs・c283mg＝MultiNationSim.cs・c283bm＝EconomyStep.cs と Instruments の 1 つ・BuyShadowInstrumentTests。
+   Model.cs は他の線が触らない。MilitaryTests.cs・RailByRegionTests.cs は他の線の持ち物に無い。重なり 0。
+ - 新しい状態・旗・係数は足さない。新しい崖を足さない（A102）。
+
+[3] 足す試験と突然変異
+ - T1 `Region_Terrain_の書き口はinitだけ`（新ファイル PriceOfBread.Tests/RegionTerrainInitTests.cs）：
+   typeof(Region).GetProperty("Terrain").SetMethod の戻り値の必須修飾に IsExternalInit があること。
+   突然変異 M1＝`{ get; init; }` を `public Terrain Terrain;` へ戻す（GetProperty が null）→赤。M2＝`{ get; set; }` →赤。
+ - T2 試験の道具が値を入れられること（Set した後に読むと入った値）：突然変異＝道具の本体を空にする→T2 赤。
+ - 既存：山の地形の試験 3 本・鉄道の試験 1 本が同じ値で緑のまま（Assert は変えない）。
+ - ソースを走査する番人の点検（㉘）：Model.cs の欄の行数は保つ・Terrain を名指す走査の番人は grep で 0 件（下の記録）。書き換える件数の予言＝0。
+ - テスト数の予言：+2（4147 → 4149・FullLength 6 のまま）。
+
+[4] 合流の腕 Z の宣言
+ - 素の 5 種・計器つき 10 種が m1974 と名乗り行を除いて全行一致。--grown-ok・--added-tables・--cost-allow は無し。
+   --tests-delta +2。計器・表示の台帳には触らない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+ - 自前の恒等（ident.sh）は回さない。全試験（SKIPINS=1・Tests.Ui 含む）は 1 回目の終わりに 1 回。

@@ -1,0 +1,7 @@
+m1:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.CapitalIntPoolReturnTests.配る先が無い時は払った国の国庫へ返り基礎貨幣の和が戻る [16 ms]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+m2:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.CapitalIntPoolReturnTests.配る先が無い時は払った国の国庫へ返り基礎貨幣の和が戻る [16 ms]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,6 @@
+(2003) c288pi 突然変異（AbsRentInstrumentTests.T1・使い捨ての直しを戻して確かめた・Release）
+基準（直し無し）：成功 1/1
+M1 層の付け直しを外す（B′ の道でも在地の持ち主の層へ付ける）：失敗 1/1（spend の首都の投資家の層＝請求の Assert で赤・6 桁の不一致）
+M2 請求の計器の呼び AbsRentBill を外す：失敗 1/1（請求の和の Assert で赤）
+M3 正味の計器の呼び AbsRentNet を外す：失敗 1/1（月数の Assert で赤）
+戻した後：成功 1/1

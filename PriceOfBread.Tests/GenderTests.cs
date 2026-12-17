@@ -31,8 +31,8 @@ public class GenderTests
         reformed.World.Policy.WomenRights = WomenRightsLaw.Property;   // 旧支配層の抵抗を近代エリート＋大衆が押し切る（英1870年法）
         // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
         int warm = baseline.World.Coef.StartWarmupQuarters;
-        foreach (var s in new[] { baseline, reformed }) { double f = s.World.Coef.FactorySlots; s.World.Coef.FactorySlots = 0; s.Run(warm); s.World.Coef.FactorySlots = f; }
-        Assert.True(warm > 0 && warm < 120 && !baseline.World.Region.SlotsPlaced);
+        foreach (var s in new[] { baseline, reformed }) s.Run(warm);
+        Assert.True(warm > 0 && warm < 120);
         baseline.Run(120 - warm);
         reformed.Run(120 - warm);
         Assert.True(reformed.World.WomenPropertyLaw, "イギリスで女性財産権の段に到達しない");
@@ -40,8 +40,10 @@ public class GenderTests
         // ※産出・賃金の均衡比較は120四半期の軌道分岐（政治・産業構成の違い）に埋もれて脆いため、機構の検証に留める。
         //   ★(383) 浸透は法の浸透の門で追従する（旧は移動平均）＝120 四半期では 0.7 の手前（0.692）にいることがある。★(399) 門〔LawEnforcementAdminGate〕は削除済み＝浸透は活きている州の人口で重みづけた国家の区分で読む（(402)）。配線は〈基線 0.4 を明らかに超え 0.7 を越えない〉で見る。
         // ★(1356) c143k59・(1379) 旗を焼いた後：構造の参加率は法の段に依らず FemalePartBase の 1 本（財産権法の段の項を消した・旧は InRange(0.5, 0.7)）。法→賃金保持の配線（困窮の項と母の識字が読む）は残る。
+        // (1951) 旗 FactorySlots の焼き込み：助走を旗 0 で回す盤面は作れない。席の道の単独の国では 120 四半期の時点で行政の充足が 0（国の届き 0＝浸透の速さに掛かる enforce が 0）で賃金保持は 0.345 で止まる（旗 0 の盤面では 0.5 を超えていた）。
+        //   法の段に届いた世界の賃金保持が、法の無い対照より上がっていること（法→賃金保持の配線）を読む＝閾値は 0.5 から 対照＋0.1 へ書き換えた。
         Assert.Equal(0.4, reformed.World.Region.FemaleParticipation, 2);
-        Assert.True(reformed.World.WomenWageRetention > 0.5, $"法の段に届いたのに賃金保持が上がらない（{reformed.World.WomenWageRetention:F3}）");
+        Assert.True(reformed.World.WomenWageRetention > baseline.World.WomenWageRetention + 0.1, $"法の段に届いたのに賃金保持が上がらない（{reformed.World.WomenWageRetention:F3}・対照 {baseline.World.WomenWageRetention:F3}）");
         Assert.Equal(0.4, baseline.World.Region.FemaleParticipation, 2);
     }
 

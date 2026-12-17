@@ -1,0 +1,19 @@
+# (1997) c287hc 突然変異 M1〜M3（台本 scripts/instruments/c287hc/mut.sh・木 09b522589 に一度に入れて 3 つの試験を回し git checkout で戻した）
+置き換えた：1 箇所・PriceOfBread.SimCore/MultiNationSim.cs・152715 → 152707 バイト
+置き換えた：1 箇所・PriceOfBread.SimCore/Fiscal.cs・32461 → 32468 バイト
+M3 applied
+1	1	PriceOfBread.SimCore/Fiscal.cs
+1	1	PriceOfBread.SimCore/MultiNationSim.cs
+1	1	scripts/instruments/flags/flag_life.tsv
+MUT DayParallelTests rc=1
+MUT FiscalTests.外資の貸し手は低金利の国ほど深い rc=1
+MUT FlagLifeTableTests rc=1
+# 赤の文
+失敗 PriceOfBread.Tests.DayParallelTests.日ごとの並列を切っても状態の指紋と記録が同じで並列の締めは真の時だけ数える [6 s]
+並列を切った側で並列の締めを 6 回通った＝欄を読んでいない
+失敗 PriceOfBread.Tests.FiscalTests.外資の貸し手は低金利の国ほど深い [3 s]
+金利 1% の借入 3078.59127127156 が 4% の国の 4 倍（比は金利の比どおり・上限なし）でない
+失敗 PriceOfBread.Tests.FlagLifeTableTests.表の行の形が正しい [16 ms]
+「CriminalClassEnabled」の扱い「後」が 空・消す・点ける・焼く・残す のどれでもない
+# 1 回目の対象の試験と走査の束（t1.sh）：合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+# 事前登録の数え違い（結果を見る前の名の列は正しい）：[2] 項 4 の〈残す 24・消す 8〉は名を 7 つ挙げていて、正しくは 残す 25・消す 7・点ける 1（計 33）。

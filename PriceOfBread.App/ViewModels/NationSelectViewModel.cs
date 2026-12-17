@@ -32,7 +32,7 @@ public partial class NationSelectViewModel : ViewModelBase
     {
         var all = WorldData.Nations();
         var coef = new Coefficients();
-        var (rank, score, soldiers) = NationBrief.Opening(all, coef);   // 世界を1つ組んでエンジンに数えさせる(★(449) 助走を通すので実測 約6.5秒・開始時のランクと国力と兵の数は不変)＝難易度の安全の項も同じ世界の兵を読む
+        var (rank, score, soldiers) = SimFactory.OpeningBrief(GameViewModel.SaveDir, all, coef);   // 世界を1つ組んでエンジンに数えさせる(★(449) 助走を通すので毎回 約9.5〜24秒)＝3 つの表を SaveDir に保存して 2 回目からは読むだけ(★(1941)・開始時のランクと国力と兵の数は不変・助走の線 B で一緒に消す)＝難易度の安全の項も同じ世界の兵を読む
         var diff = NationBrief.Difficulties(all, coef, soldiers);
         var reco = new List<(NationChoice Card, double Ease)>();
         var others = new List<(NationChoice Card, double Score)>();

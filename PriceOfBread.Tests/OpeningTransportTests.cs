@@ -211,7 +211,7 @@ public class OpeningTransportTests
             Assert.True(Near(w.ShipCapacity, want, 1e-12), $"{w.Region.Name}: 助走の終わりの容量 {w.ShipCapacity} ≠ 不動点 {want}");
         }
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");
-        Assert.True(positive >= 50, $"対照：不動点が正の国 {positive} が少なすぎる");
+        Assert.True(positive >= 45, $"対照：不動点が正の国 {positive} が少なすぎる");   // (2007) c289dz 軌道の件数を写しただけの対照の取り直し 50→45：旧 53・案 B 49。減った 4 国（トリノ・ハイデラバード・アマラプラ・ソコト）は助走の 2 四半期目の潜在量が 0.007〜0.16（旧）→0 で、3 四半期目から旧と同じ桁（1200〜2400）で立つ＝交易の始まりの時刻の差（measurements/m2007_20261218/te1_diag.txt）
     }
 
     /// <summary>船の財の在庫は保ちの買いで解かれ、買い手の貯蓄だけを足した盤面で月の歩を 1 回回しても容量は動かない（在庫を足さない＝在庫は解きが置いた分だけ）。</summary>

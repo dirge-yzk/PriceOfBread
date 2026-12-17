@@ -100,7 +100,7 @@ public class RailByRegionTests
         var (w, regs) = LayBoard(coef);
         coef = w.Coef;
         Assert.True(regs.Count >= 3, "前提：投資家の居る州 " + regs.Count);
-        regs[0].Terrain = Terrain.Mountain; regs[1].Terrain = Terrain.Hill; regs[2].Terrain = Terrain.Forest;   // 地形の敷く費用が 1 でない州
+        RegionTerrainForTest.Set(regs[0], Terrain.Mountain); RegionTerrainForTest.Set(regs[1], Terrain.Hill); RegionTerrainForTest.Set(regs[2], Terrain.Forest);   // 地形の敷く費用が 1 でない州
         foreach (var r in w.Regions) r.RailTrack = 0;
         var stock0 = regs.Select(r => r.Markets[coef.RailGoodId].Stock + r.Markets[coef.LocoGoodId].Stock).ToArray();
         Transport.Step(w, coef);

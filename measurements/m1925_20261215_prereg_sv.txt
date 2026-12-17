@@ -1,0 +1,34 @@
+m1925 事前登録（線 c270sv・仮番号 (1925)・実装の前に単独でコミット・結果を見た後に変えない）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線（段 2・計器だけ）。予言：エンジンの結果は 0 行も変わらない。nation_s の右端に shipSteamShare を 1 列足すだけ。
+    値は行を書く時の w.ShipSteamShare.Value を読むだけ（式・旗・器・エンジンの欄は置かない）。出力は F()＝G10。
+    散らばりの列（船腹÷買い足し）は足さない。理由：船の財の買いの量と軍艦の材料の分は、既に計器の口がある値ではない
+    （Transport.cs・EconomyStep.cs の中の局所の量で、読むにはエンジンへ呼びを足す必要がある＝この線は 0 行と約束した物）。
+    shipSteamShare 1 本は足す＝σ の時代の形は 10 種の生の列から読める。散らばりの根は段 1 の事前登録で別に決める。
+
+[2] 消す物と残す物：消す物は無い。足す物＝Instruments.cs の nation_s 行の 1 列と見出し 1 語（NationSvHeaderText）。
+    既存の行の本数を変えない（同じ行へ書き足す・Instruments.cs の行数は不変＝[CallerLineNumber] の鍵は動かない予言）。
+    読み手の grep（nation_s の列の位置に依る物）：
+      - PriceOfBread.Tests/RkInstrumentTests.cs R2（右端が守る海の 6 列の前提＝右端 1 列ずれる＝書き換える 1 件）
+      - R8 など列の数を見出しと突き合わせる試験は見出しと行が同じだけ増えるので書き換え不要。
+      - scripts の読み手は列の名で引く（c248bs/read_bs.py は名で引く）＝位置の読みは無い見込み（実装時に grep）。
+    他の線との重なり：c270mt・c270sm・c270tr は Instruments.cs に触れない（tr は InstrumentsTransport.cs）。
+    Instruments.cs は全ての線が自分の行だけ＝この線は nation_s の頭と行の右端の 2 行と Bs の定数の行だけ。
+    名簿の行（4・5・55・74・79・121・212）は触れない。
+
+[3] 足す試験と突然変異
+    T1（新しいファイル NationShipSteamShareColumnTests）：盤面で World.ShipSteamShare を 0.37 に置き、列の値が 0.37 になる
+        （手で置いた数が期待値・同語反復にしない）。突然変異 M1＝列の読みを ShipCapacity に替える→赤。M2＝0.37 を 0 に潰す→赤。
+    T2：nation_s の見出しの右端が shipSteamShare で、列の数が NationSvHeaderText の分だけ増え、各行の列の数が見出しと同じ。
+        突然変異 M3＝行へ列を足さない→赤（R8 の仲間も赤）。
+    書き換える 1 件：RkInstrumentTests.R2 の右端の前提（守る海の 6 列の後ろに 1 列）。区分＝★(743) の列の位置の追従・Assert の意味は不変。
+    ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の
+    宣言の表は、この線が触れない（計器の 1 列だけ）＝件数の予言は変化 0。
+
+[4] 合流の腕 Z の宣言：--grown-ok nation_s（増える列＝1 本・shipSteamShare）。試験の数の差＝＋2（T1・T2）。.cost は 0 秒。
+    素の 5 種・計器つき 10 種が m1921 と名乗り行を除いて全行一致（nation_s の差は宣言の 1 列だけ）。
+    浮動小数の順序が変わる箇所：無い（読むだけ）＝同じ盤面で旧と新の食い違い 0。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。合流の記録（門にしない）：M の生で σ の時代の形を 10 種で数える。
+    段 0 の止める線〈スエズが 1840 年より前の種が過半〉は作者のセッションが読む。

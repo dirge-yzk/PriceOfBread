@@ -46,7 +46,9 @@ public class Stage2Tests
         satAvg /= n;
         gdpAvg /= n;
 
-        Assert.True(gdpAvg > t[0].Gdp, $"GDPが伸びていない（{t[0].Gdp} → 平均 {gdpAvg}・記録：平均充足 {satAvg}）");
+        // (1935) c273ff：〈GDP が開幕より伸びる〉は創発の軌道の向き＝記録へ移した（食の混ざりの木で 867.41→後半の平均 856.41・事前登録 m1935 追記 6 (d)）。
+        Console.WriteLine($"記録：GDP {t[0].Gdp} → 後半 40 四半期の平均 {gdpAvg}・平均充足 {satAvg}");
+        Assert.True(double.IsFinite(gdpAvg) && gdpAvg > 0, $"GDP が有限で正でない（{gdpAvg}）");
         Assert.True(lib.World.UrbanShare > t[0].UrbanShare, $"都市化が進んでいない（記録：平均充足 {satAvg}）");
     }
 

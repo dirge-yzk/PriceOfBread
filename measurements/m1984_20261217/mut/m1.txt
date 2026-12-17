@@ -1,0 +1,4 @@
+MUT m1 PriceOfBread.SimCore/Politics.cs
+  失敗 PriceOfBread.Tests.MilitancyLossFamineTests.L3_意識が高く声の無い層でも闘争度の目標は喪失と飢えだけ [22 ms]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+rc=1

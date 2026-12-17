@@ -49,7 +49,6 @@ public class CaInstruments1206Tests
     {
         var sim = France(); var w = sim.World; c = w.Coef;
         w.ConscriptionLaw = ConscriptionLaw.Universal;
-        c.ConscriptGrievanceRate = 0.2;
         int i = 0;
         foreach (var r in w.Regions)
         {
@@ -79,7 +78,8 @@ public class CaInstruments1206Tests
             Instruments.SoldierVacDrawReset(w);
             e = Expect(w, c, () => Military.Step(w, c, atWar: true));
             s = Instruments.SoldierVacDrawSnapshot(w);
-            Assert.True(e.home > 1e-6 && e.col > 1e-6 && e.milCol > 0, $"前提が崩れた：戦時の強制が立たない（{e.home}・{e.col}・{e.milCol}）");
+            Assert.True(e.home > 1e-6 && e.col > 1e-6, $"前提が崩れた：戦時の強制が立たない（{e.home}・{e.col}）");
+            Assert.True(e.milHome == 0 && e.milCol == 0, $"(1984) 徴兵の引きが闘争度を直に足した（{e.milHome}・{e.milCol}）＝徴兵の負担は闘争度の目標の喪失の項だけが運ぶ");
             Assert.Equal(e.home, s[0], 9); Assert.Equal(e.col, s[1], 9);
             Assert.Equal(e.milHome, s[2], 9); Assert.Equal(e.milCol, s[3], 9);
             Assert.True(s[4] == 0 && s[5] == 0, "戦時の強制が強制でない列へ入った");

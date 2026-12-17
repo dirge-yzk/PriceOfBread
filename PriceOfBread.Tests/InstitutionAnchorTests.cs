@@ -28,7 +28,7 @@ public class InstitutionAnchorTests
             foreach (var p in r.Pops) p.Literacy = r.Tier == RegionTier.Colonial ? colonial : core;
     }
 
-    private static readonly string[] SpreadNamesWithD = ["株式会社", "社会主義", "共産主義", "帝国主義", "ファシズム"];   // d＞0 の行（特許は 1780 年代＝d＝0）
+    private static readonly string[] SpreadNamesWithD = ["社会主義", "共産主義", "帝国主義", "ファシズム"];   // d＞0 の行（特許は 1780 年代＝d＝0）・(1931) c272js 株式会社の行を消した
 
     [Fact]
     public void 比の関数は識字を基準で割りクランプし不正な識字は閉じる側へ倒す()

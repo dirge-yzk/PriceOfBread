@@ -1,0 +1,2 @@
+走査の束（fixed28＋scan）頭 6ee5c38be
+成功!   -失敗:     0、合格:   304、スキップ:     0、合計:   304、期間: 6 m 2 s - PriceOfBread.Tests.dll (net10.0)

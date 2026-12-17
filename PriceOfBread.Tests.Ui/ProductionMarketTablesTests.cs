@@ -111,7 +111,7 @@ public class ProductionMarketTablesTests
             double dom = ((NumberCell)r.Cells[1]!).Value, world = Sim.Market.Price[g], ratio = ratioCell.Value;
             if (!double.IsNaN(ratio)) Assert.Equal(dom / world, ratio, 9);
             Assert.Equal(ShareInk.Ratio(ratio - 1.0), ratioCell.Ink);   // 色は割合の色の 1 つの定義（高騰は赤・下落は青・近いのは墨）
-            if (ratio > 1.005) Assert.StartsWith("#", ratioCell.Ink);
+            if (ratio - 1.0 > ShareInk.RatioBand) Assert.StartsWith("#", ratioCell.Ink);   // 境は色の定義の幅（12-16 に 10% へ・旧の 0.5% は古い）
             double dem = ((NumberCell)r.Cells[3]!).Value, sup = ((NumberCell)r.Cells[4]!).Value;
             Assert.True(dem > 0 || sup > 0);
         }

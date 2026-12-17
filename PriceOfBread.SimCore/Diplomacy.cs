@@ -90,7 +90,7 @@ public sealed class Colony
     public double Militancy;                            // 独立への不満（搾取×識字＝接触で育つ。産出を乱し、本国の抑えを超えると独立）
     public double Literacy = 0.05;                      // 識字（開発との接触でゆっくり上がる＝教育された植民地ほど独立を求める）
     // 入植と昇格の主体は植民地格の州＝Colonial の B1）〔履歴 Diplomacy.cs#18〕
-    public bool PlayerInterest;                         // プレイヤーが「関心」を付けた＝講和でプレイヤーが勝つ時この州を優先割譲（侵略で狙う州にも自動付与）
+    public bool PlayerInterest;                         // プレイヤーが「関心」を付けた＝講和でプレイヤーが勝つ時この州を優先割譲（侵略で狙う州にも自動付与）。勝者がプレイヤーの時だけ読む（:2572・名簿 321＝作り直しは ver2.0 の後 A093）
     public double Value => Resources.Length + 0.5 + Population * 0.5;   // 争奪の優先順＝資源数＋人口（豊かで人口の多い植民地が先に奪われる）
 }
 
@@ -285,7 +285,7 @@ public sealed class Diplomacy
     // **合計は常に現在の緊張に一致する**（Explain と同じ会計の作法）＝ クランプで切れた分は積まず、減衰・屈服で冷めた分は比例で削り、講和/独立/初期値の代入は台帳をその理由1本へ置き換える。〔履歴 Diplomacy.cs#55〕
     private readonly Dictionary<long, double[]> _tensionWhy = [];
     private static readonly int TensionReasonCount = System.Enum.GetValues<TensionReason>().Length;
-    internal readonly Dictionary<long, int> _warClock = [];   // 緊張100以上が続いた月数
+    internal readonly Dictionary<long, int> _warClock = [];   // 開戦の門 WarGateOpen（緊張が WarDeclareTension 以上ほか）が開き続けた月数（名簿 314・作り直しは ver2.0 の後 A093）
     [System.NonSerialized] private Dictionary<World, CrownForm>? _crownAtPeaceHead;   // _crownAtPeaceHead〔履歴 Diplomacy.cs#56〕
     private (Power w, Power l)? _pendingRevanch;   // _pendingRevanch〔履歴 Diplomacy.cs#57〕
     private readonly HashSet<long> _alliance = [];
@@ -1294,7 +1294,7 @@ public sealed class Diplomacy
             }
     }
 
-    // 緊張100以上が WarTriggerMonths 続いたペアを開戦（攻守区別なし）。〔履歴 Diplomacy.cs#143〕
+    // 開戦の門 WarGateOpen（緊張が WarDeclareTension 以上ほか）が WarTriggerMonths 続いたペアを開戦（攻守区別なし）。〔履歴 Diplomacy.cs#143〕
     internal bool WorthFighting(Power a, Power b, Coefficients c)   // (1681) internal＝統一の宣戦の門（Formations.UnificationWarBlock）も読む
     {
         // ハイデラバードは内陸インドの藩王国、マレーはベンガル湾の向こうである。〔履歴 Diplomacy.cs#144〕
@@ -1464,7 +1464,7 @@ public sealed class Diplomacy
         // 挙動には一切影響しない（書くだけ）。〔履歴 Diplomacy.cs#166〕
         _warCount[Key(a, b)] = _warCount.GetValueOrDefault(Key(a, b)) + 1;
         Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
-        // 交戦の入口の1本（強制禁輸・同盟は「参加義務なし」＝敵への緊張が高い同盟国だけ参戦＝別の1v1戦争として・両陣営の同盟へ問う）
+        // 交戦の入口の1本（開戦は禁輸を足さない＝AddBelligerent の注・同盟は「参加義務なし」＝敵への緊張が高い同盟国だけ参戦＝別の1v1戦争として・両陣営の同盟へ問う）
         AddBelligerent(new War { A = a, B = b }, c, depth: 0);
         // 従属の防衛＝宗主のみ参戦義務（ユーザー指示）。攻守どちらでも従属の宗主は無条件で従属側に参戦。
         DefendDependent(a, b, c); DefendDependent(b, a, c);
@@ -1477,7 +1477,7 @@ public sealed class Diplomacy
     {
         Wars.Add(war);
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
-        _embargo.Add(Key(war.A, war.B));   // 戦争中は強制禁輸
+        // 開戦は禁輸を足さない＝交戦の交易の重みは AtWar が数える（TradeAccess）
         if (depth > (int)c.WarChainMaxDepth) return;
         JoinAllies(war.A, war.B, c, depth, visited);
         if (war.CivilWarParent is null) JoinAllies(war.B, war.A, c, depth, visited);
@@ -1959,7 +1959,6 @@ public sealed class Diplomacy
             else
             {
                 SetDependency(great, target);
-                if (target.Nation is { } tw) foreach (var pop in tw.AllPops()) pop.Militancy = Math.Min(1, pop.Militancy + c.ColonizeAnnexMilitancy);   // A5：屈服した属国住民の遺恨＝離反圧（StepDependencyの離反判定に乗る）
                 Log.On?.Add(EventForm.InvadedSubmitted, _year, [EventRef.Actor(target), EventRef.Target(great)]);
             }
             return true;
@@ -2798,7 +2797,7 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// 決定的（|戦勝点|≧1）なら 勝者の国＝勝利の免責（正統性）と戦勝の衝撃／敗者の国＝敗戦の衝撃と敗戦の怒り（全POPの闘争度）。〔履歴 Diplomacy.cs#327〕
+    /// 決定的（|戦勝点|≧1）なら 勝者の国＝勝利の免責（正統性）と戦勝の衝撃／敗者の国＝敗戦の衝撃（DefeatShock を 1 へ上げるだけ・闘争度への直の足し込みは (1984) で消えた・名簿 323）。〔履歴 Diplomacy.cs#327〕
     /// </summary>
     private static void OutcomeShocks(Coefficients c, World? winW, World? loseW, double absScore)
     {
@@ -2919,7 +2918,6 @@ public sealed class Diplomacy
     {
         //   民族の一致＝両国の主流文化が同じか（違えば割譲州の住民は勝者の中核民族ではない＝col-04）。
         if (loser.Regions.Count > 1) Territory.TransferRegion(loser, ww, cede, Territory.Rehoming.Ceded, sameCore: loser.SelfPower is { } lsp0 && lsp0.Culture == winner.Culture); else PendingAnnexations.Add((winner, loser.SelfPower!));   // (1693) 最後の 1 州（ガードを通るのは統一の目的の標的だけ）＝国ごと併合の予約（州は四半期の末に DissolveNation が同じ Ceded で渡す・不満と出来事は下の割譲と同じ行）
-        foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);   // 被征服の不満
         // 0〔履歴 Diplomacy.cs#341〕
         loser.LostRegionsCumulative += 1.0;
         Log.On?.Add(EventForm.RegionCeded, _year, [EventRef.Actor(winner), EventRef.Of(EventRole.Target, loser.SelfPower, loserName), EventRef.Place(cede)]);
@@ -2932,7 +2930,7 @@ public sealed class Diplomacy
         EndedWars.Add(new EndedWarRecord { AId = war.A.Id, BId = war.B.Id, Score = war.Score, Months = war.Months, Verdict = EndedWarRecord.VerdictOf(war.Score, war.CivilWarParent is not null && !war.CivilWarSecession, c.WhitePeaceScore), EndYear = _year, DeadA = war.DeadA, DeadB = war.DeadB, CivDeadA = war.CivDeadA, CivDeadB = war.CivDeadB });
         if (EndedWars.Count > EndedWarRingCapacity) EndedWars.RemoveAt(0);
         long k = Key(war.A, war.B);
-        _embargo.Remove(k);                            // 戦争終結で強制禁輸も解除
+        _embargo.Remove(k);                            // 挑発の禁輸も講和で消える（平時の出口と一緒に直す・00一覧 2 の 64）
         // 終えた戦争を指す待ちは下ろす。〔履歴 Diplomacy.cs#343〕
         foreach (var q in Powers)
             if (q.PendingCallToArms is { } call && ((call.Caller == war.A && call.Enemy == war.B) || (call.Caller == war.B && call.Enemy == war.A))) q.PendingCallToArms = null;

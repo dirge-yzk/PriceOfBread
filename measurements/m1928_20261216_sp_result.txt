@@ -1,0 +1,6 @@
+(1928) c271sp 結果（波271）
+突然変異 M1：p08 に `public double SoldierPayMult = 1.0;` を戻す → RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤（5 本中 1 本）。戻すと緑。
+対象の試験（つまみ 8 ファイル・名簿・FlagLifeTableTests・台帳系）：合格 164・失敗 0（書き換え後の木）。
+つまみの置き換え：SoldierPayMult=1e-4 → MilitaryEnvelopeShare ×1e4（MilitaryUpkeepScale ×1e-4 は残す）。×2 → MilitaryEnvelopeShare ×0.5（MilitaryUpkeepScale ×2 は残す）。
+式の中の ×c.SoldierPayMult は 1.0 倍の項を落とした（Assert の文は変更なし・区分 ★(743) ①）。
+機能の台帳の p08 の錨の行番号は、元から行数を超えた物が混じっており（読み手の試験なし）、再錨は触れない。

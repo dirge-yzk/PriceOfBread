@@ -1,0 +1,30 @@
+(1972) 線 c282bs 事前登録（実装の前に単独でコミット）。署名: Claude Sonnet 5.5
+基底: origin/main f1023ab43（基線 m1969）
+
+[1] 恒等の線・予言 0
+- 種類: 恒等（計器・段 2）。計器の鏡 InstrumentsBuyShadow.cs:81 `if (!baumol && !(gate > 0)) o = 0;` を、エンジン EconomyStep.cs:2339 と同じ `if (!(gate > 0)) o = 0;` へそろえる（(1948) sg の申し送り）。行の数は保つ。
+- 今の盤面では門は常に 1.0（(1948) sg の P0 が 3 国・助走＋8 四半期で全数確認済み）＝門 0 の役務の作り手は 0 件の見込み。腕 Z の予言: 素 5 種・計器つき 10 種が m1969 と名乗り行を除いて全行一致。
+- 基線の件数: 門 0（!(gate>0)）の役務の作り手を数える前提の試験 P0 が数える（件数は measurements/m1972_20261217_probe_bs.txt に残す）。予言 0 件。
+
+[2] 消す物と残す物
+- 変える: InstrumentsBuyShadow.cs:81 の `!baumol &&` を消す（1 行・条件だけ）。BsPHat の注に〈役務も同じ門〉を 1 文足す（行を増やさず :56 の注の末尾へ）。
+- 残す: BsPHat の baumol 引数（:58）と呼び :186〜187。理由: EconomyStep.SupplyTargetAt(…, bool baumol, …) も同じ引数を持つ（エンジンとの鏡の形）・既存の BuyShadowInstrumentTests.cs:92〜98 と scripts/instruments/c110tb/mutate.sh M12 が引数つきで呼ぶ＝owns の外。引数の削除はエンジンの引数と合わせて別の線へ申し送る（0 の 125 の続き）。
+- mutate.sh（c112tt）M1: 旧の字 'if (!baumol && !(gate > 0)) o = 0;' を新しい字 'if (!(gate > 0)) o = 0;' に直す（置き換え先は 'if (false) o = 0;' のまま）。
+- 読み手の grep（baumol・BsPHat）: SimCore は InstrumentsBuyShadow.cs（:58・:81・:186〜187）と EconomyStep.cs（エンジン側＝触れない）。Tests は BuyShadowInstrumentTests.cs・BuyPriceQtyCopyTests.cs（読むだけ）。scripts は c110tb/mutate.sh（M12）・c112tt/mutate.sh（M1）。Runner・App・Display・POB_COEF・SaveGame に名は無い。名簿（抽象値の一掃_名簿.tsv）に BsPHat・InstrumentsBuyShadow・baumol の値は 0 件。
+- 他の線との重なり: c282cb・c282ns・c282cx の owns と重ならない（このファイルは bs だけ）。
+- 走査の番人の点検（㉘）: 工業化度の読み手の許可表＝触れない・new MoneyStock( は 62 件のまま・route_anchors.tsv＝触れない・WriterRatchetTests の宣言の表＝触れない（書き換える件数の予言 0）。
+- 浮動小数の順序が変わる箇所: なし（条件の論理だけ・式は触れない）。同じ盤面で旧と新の食い違いは、門 1.0 の全行で 0（旧 `!baumol && gate==1` と新 `gate==1` はともに偽）。門 0 の役務の行だけ旧≠新（旧は 0 に落とさない・新は 0）＝今の盤面に無い。
+- 新しい状態・旗・係数・計器の列は足さない。
+
+[3] 足す試験（PriceOfBread.Tests/InstrumentsBuyShadowGateTests.cs・新しい 1 ファイル・3 本）と突然変異
+- P0 前提の全数: 3 国・助走＋8 四半期・労働を除く役務の作り手の Discovery.Gate を全数・件数の下限（行数）を置き、!(gate>0) の件数が 0 であること。
+- T1 門 0 の役務の盤面: 役務の作り手の 1 行を手で置き（能力＞0・投入充足 1・値段を高く・産出を床の 10 倍）、門を渡さない（0）と BsPHat==0 かつ EconomyStep.SupplyTargetAt==0、門 1 で両方が一致して正。今の実装では BsPHat が正で赤。
+- T2 労働財（人間の労働）でも門 0 なら 0＝全ての財で同じ。
+- 突然変異（使い捨ての木）: MB1 `if (!(gate > 0)) o = 0;` を `if (!baumol && !(gate > 0)) o = 0;` に戻す→T1 が赤。MB2 `if (false) o = 0;`（c112tt M1 の字）→T1 が赤（既存の BuyShadowInstrumentTests T1 の A も赤）。MB3 条件を `gate < 0` に→T1 が赤。出力は measurements/m1972_20261217_mut_bs.txt。
+- mutate.sh M1 が新しい字で当たること（`run M1 … 当たらない` が出ない）を 1 回回して記録。
+- 足す試験の数の予言: +3（TESTS_NONFULL 4141→4144）。書き換える既存の試験: 0 件。
+
+[4] 腕 Z の宣言（ident.sh の旗の字・合流がそのまま渡す）
+- 宣言なし（--grown-ok・--added-tables・--cost-allow は無し）。--tests-delta 3。素の 5 種・計器つき 10 種が m1969 と名乗り行を除いて全行一致（計器の表の差は宣言なしで 0）。計器の鏡に触れるので腕 Z は全部の表で回す（段 2）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告へ。新しい崖を足さない（A102）。

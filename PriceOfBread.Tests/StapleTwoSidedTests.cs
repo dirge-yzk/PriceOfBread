@@ -64,7 +64,7 @@ public class StapleTwoSidedTests
                 r.Markets[id].Stock = bd.S[j];
             }
             SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
-            SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
+            SetF(sc, "F2Bp", bp); SetF(sc, "F2Rj", mn);   /* (1935) c273ff 届かない残りの重みの作業欄の名の追従（F2Mn→財ごとの 1 回目の残り F2Rj・同じ値）*/ SetF(sc, "F2Order", order);
             var costL = new long[CostLedger.Count];
             Share.Invoke(null, [r, sc, bd.Bp[0], n, costL]);
             return new Out { Q = (double[])F<double[]>(sc, "F2Q").Clone(), W = F<double[]>(sc, "F2W").Take(n).ToArray(), Ledger = costL[CostLedger.StapleLedgerPops], Pops = np, Region = r, Coef = w.Coef, Sc = sc };

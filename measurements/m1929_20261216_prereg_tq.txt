@@ -1,0 +1,42 @@
+(1929) c271tq 恒等（段 2・試験と番人と計器）事前登録 2026-12-16（実装の前に単独でコミット）
+基線 m1926（origin/main 27d70510e）。枝 c271tq。
+
+[1] 恒等の線・予言 0
+- 0 の 115（名簿の番人・内陸州の陸の取引の試験・台帳の錨・新7 の (b)）と 0 の 116（旗 AiDevelopmentalSubsidy と World.Pension の名簿・計器 SubsidyWrite）。
+- SimCore の挙動は変えない。変えるのは計器の列 2 本の削除だけ（nation_s の subsidyWriteMismatchCount・subsidyWriteMismatchWantOffCount）。
+- .cost 0 秒。浮動小数の順序が変わる箇所は 0（紙の台本の食い違い 0）。
+
+[2] 消す物と残す物
+- 消す（116 ②＝列ごと削除を選ぶ）：
+  - Instruments.cs の SubsidyWrite（:1018）・St の SubMismatch と SubMismatchOff（:102）・零戻し（:863 の代入の連鎖から 2 つ）・列（:2173 の cols.Add 2 つ）・ヘッダー（:2211〜2212 の 2 名）。
+  - SelfPlay.cs:1070 の呼び。
+  - 理由：呼びの条件 pr.Subsidized != was は SetSubsidy が FindFactory の個体へ書く限り別個体なら偽＝作りの上で常に 0（書く前の want との食い違いへ戻すと、今 0 の列が非 0 になりうる＝恒等でなくなる）。12-14 の決まり（旧の道を同じ線で消す）に従い列ごと消す。
+  - 宣言：--removed-cols nation_s:subsidyWriteMismatchCount,nation_s:subsidyWriteMismatchWantOffCount。
+- 行数を保つ（[CallerLineNumber] の鍵）：SelfPlay.cs は :1070 を同じ 1 行の注へ置き換え、Instruments.cs は消す行を空の注の行へ置き換えて行の数を変えない（Instruments.cs に [CallerLineNumber] の呼び手は無い＝grep 済み・それでも保つ）。
+- 残す：Instruments.cs の名簿の行（4・5・55・74・79・121・212）・StakeMismatch の staleSubsidy（別の数え）・SelfPlay.cs の補助の判断と :1066 の閾値・WheelGoods の他の書き手。
+- 読み手の grep（subsidyWriteMismatch・SubMismatch）：SimCore は Instruments.cs の上の箇所だけ。Runner・App・Display・Tests・scripts は 0 件。measurements の過去の表・docs の過去の記録は歴史＝触れない。POB_COEF・SaveGame の名前の表に無い（計器の欄で係数でも保存でもない）。
+- SelfPlay.cs の触れる行（:1070）に名簿の値（Industrialization 等）は無い（grep 済み）。
+- 他の線との重なり：sp は RetiredNameRosterTests :52 の前・tq は末尾（Roster の :78 の後）。sm は Instruments.cs と SelfPlay.cs に触れない。Coefficients.cs・WriterRatchetTests に触れない。
+
+[3] 足す試験と突然変異
+- 115 ① RetiredNameRosterTests.Roster に DeletedBd1915（ScarceMineralOnlySulfur|LandRouteEnabled|RailLayTerrain）を末尾へ。DormantIdentityTests.RetiredFields へ同じ 3 つ。
+  - 突然変異 Mb：Catalog.cs の非コメント行に int ScarceMineralOnlySulfur; を足す → 名簿の走査が赤。
+- 116 ① Roster に AiDevelopmentalSubsidy（正規表現 \bAiDevelopmentalSubsidy\b）。別の Fact で typeof(World).GetMember("Pension") が空。
+  - 突然変異 Ma：SimCore の非コメント行に bool AiDevelopmentalSubsidy; → 走査が赤。
+  - 突然変異 Mp：World に public double Pension; を足す → GetMember の Fact が赤（今の正規表現の行 w.Pension は当たらない＝この Fact だけが赤）。
+- 115 ② TransitTests に新しい Fact：座標のある内陸州（ベルン）の TransitPortName・TransitPort2Name・NearestPortName を空にして seaOk を偽に置き、陸の取引先（ジェノヴァ）へ流れる（LastLandPartnerFlow > 0）・港の取扱高 0 を確かめる。
+  - 突然変異 Md：BilateralMarket.cs の if (cc.Lat != 0 || cc.Lon != 0) linked = true; を消す → この Fact が赤。使い捨ての木で確かめ、元へ戻す。
+- 115 ③ docs/機能の台帳.md S25-45 の錨を Diplomacy.cs:2024:ExecuteMediation と Diplomacy.cs:1517:DeclareWar へ（grep で今の行）。
+- 115 ④ 〈記録〉を選ぶ（盤面を替えない）：新7 の (b) は 24 か月で必ず通る（向きの変わる回数は最大 22 ＜ 23）＝コメントに〈記録〉と名乗る。Assert の文と式は変えない。
+- 116 ② 列の番人：ヘッダーの名と cols の数が揃うことを見る既存の試験があればそれで赤を確かめる。
+  - 突然変異 Mc：cols.Add の 2 本だけ戻して消し、ヘッダーに名を残す（または逆）→ 既存の列の番人が赤になることを確かめる。緑なら同じ線で試験を足す。
+- ㉘ ソースを走査する番人の束：RetiredNameRosterTests の許可の件数は Industrialization 等の行を動かさない（予言：Allowed の件数の書き換え 0 件）。
+- 出力は measurements/m1929_20261216_mut_tq.txt へ。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- --removed-cols nation_s:subsidyWriteMismatchCount,nation_s:subsidyWriteMismatchWantOffCount
+- --tests-delta +4（予言：新しい Fact は 3＝名簿の Pension・TransitTests の新・Roster の行が既存の Fact の中なので試験の数は Fact の分だけ。実測で書き直す）
+- 素の 5 種・計器つき 10 種が m1926 と名乗り行・消した列を除いて全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+- フルスイート（SKIPINS=1・Tests.Ui を含む）を最後の木で 1 回。

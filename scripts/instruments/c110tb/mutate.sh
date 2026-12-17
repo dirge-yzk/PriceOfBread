@@ -15,7 +15,7 @@ run() {
   res=$(cd $MT && dotnet test PriceOfBread.Tests/PriceOfBread.Tests.csproj -c Release --artifacts-path D:/PoB_work/c110tb_mtart --filter "FullyQualifiedName~TradeBilateralInstrumentTests" 2>&1 | grep -E "^\s+失敗 |成功!|失敗!" | cut -c1-160)
   echo "== $name" >> $OUT; echo "$res" >> $OUT
 }
-run M12_P_hatをエンジンの純関数に "import sys;p=sys.argv[1];b=open(p,'rb').read().decode();a='sum += BsPHat(p, r, c, w, baumol, Discovery.Gate(r, p), p.Output, u);';assert a in b;b=b.replace(a,'sum += EconomyStep.SupplyTargetAt(p, r, c, w, baumol, Discovery.Gate(r, p), out _);');open(p,'wb').write(b.encode())"
+run M12_P_hatをエンジンの純関数に "import sys;p=sys.argv[1];b=open(p,'rb').read().decode();a='sum += BsPHat(p, r, c, w, Discovery.Gate(r, p), p.Output, u);';assert a in b;b=b.replace(a,'sum += EconomyStep.SupplyTargetAt(p, r, c, w, Discovery.Gate(r, p), out _);');open(p,'wb').write(b.encode())"
 run M2_境の等号を落とす "import sys;p=sys.argv[1];b=open(p,'rb').read().decode();a='return (true, ubBb > 0, ubBb <= 0 && ubA1 > 0, ubA1 <= 0, ev, xOld, ubBb, ubA1);';assert a in b;b=b.replace(a,'return (true, ubBb > 0, ubBb < 0 && ubA1 > 0, ubA1 < 0, ev, xOld, ubBb, ubA1);');open(p,'wb').write(b.encode())"
 run M4_成約の前のSで読む "import sys;p=sys.argv[1];b=open(p,'rb').read().decode();a='double eAbs = m.Stock - ub,';assert a in b;b=b.replace(a,'double eAbs = m.Stock - qA - ub,');open(p,'wb').write(b.encode())"
 run M5_分母をDだけにする "import sys;p=sys.argv[1];b=open(p,'rb').read().decode();a='den = System.Math.Max(m.LastDemand, m.TargetStock);';assert a in b;b=b.replace(a,'den = m.LastDemand;');open(p,'wb').write(b.encode())"

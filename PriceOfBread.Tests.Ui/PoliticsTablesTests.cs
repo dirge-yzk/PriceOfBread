@@ -98,8 +98,7 @@ public class PoliticsTablesTests
         var t = DiscoveryTables.SocialDiscoveries.Read(sim, w);
         int state = t.Columns.ToList().FindIndex(c => c.Key == "name");   // 制度の施行は名前の列の末尾（列は名前と棒だけ）
         Assert.True(state >= 0);
-        var joint = t.Rows.First(r => r.Name == "株式会社");
-        Assert.EndsWith(w.JointStock ? "　施行" : "　未施行", (string)joint.Cells[state]!);
+        Assert.DoesNotContain(t.Rows, r => r.Name == "株式会社");   // (1931) c272js 株式会社の行（制度の分野）を消した＝政府の行は鉄道だけ
         var rail = t.Rows.First(r => r.Name == "鉄道");   // 鉄道の施行も政府の行の状態の列に出る（V16）
         Assert.EndsWith(w.Railways ? "　施行" : "　未施行", (string)rail.Cells[state]!);
         Assert.DoesNotContain(t.Rows, r => r.Name == "特許");   // (1840) 特許の行を消した

@@ -58,7 +58,7 @@ if [ -n "${POB_INSTRUMENTS:-}" ]; then RUN_NOTE="$RUN_NOTE（計器 POB_INSTRUME
 # dotnet と隔離先は環境ごとに違う（機体を跨ぐと旧既定は存在しない）。明示指定＞既定パス＞PATH の順で解決する。
 DOTNET="${DOTNET:-}"
 if [ -z "$DOTNET" ] || [ ! -x "$DOTNET" ]; then
-  for cand in /c/Users/takuto.motoki/.dotnet/dotnet.exe "$HOME/.dotnet/dotnet.exe" "$(command -v dotnet || true)"; do
+  for cand in "$HOME/.dotnet/dotnet.exe" "$(command -v dotnet || true)"; do
     [ -n "$cand" ] && [ -x "$cand" ] && DOTNET="$cand" && break
   done
 fi

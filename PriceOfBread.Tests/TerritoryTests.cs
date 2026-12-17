@@ -236,16 +236,21 @@ public class TerritoryTests
     /// 植民地の維持費の不満・反帝世論が同じ集合を読む。旧＝3か所が全 POP（駐留の兵・在地の貴族と聖職）の和で手書きした。
     /// 盤面＝仏の首都州の兵士だけ闘争度1＝機会は動かない／平民の民間人を闘争度1＝機会が下がる。⚠突然変異「全 POP で数える」で赤。</summary>
     [Fact]
-    public void 州の不穏は平民の民間人の闘争度だけで兵と貴族を含まない()
+    public void 州の押しは平民の民間人の不満度だけで兵と貴族を含まない()
     {
+        // (1984) 線 c285m2：移りの押しは闘争度でなく州の不満度を読む（上書き 27 (c)・A103）＝旧の番人〈平民の民間人の闘争度〉を同じ母集合の不満度へ書き換えた（㉜ の改め）。
+        //   闘争度の州の平均（Politics.AvgRegionMilitancy）は他の読み手が残るので、その母集合の確かめは残す。
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
-        foreach (var p in r.Pops) p.Militancy = 0;
+        foreach (var p in r.Pops) { p.Militancy = 0; p.LivingRef = p.NeedFill; }
         double o0 = Territory.Opportunity(r, c);
-        foreach (var p in r.Pops) if (!p.IsCommoner) p.Militancy = 1.0;
+        foreach (var p in r.Pops) if (!p.IsCommoner) p.LivingRef = p.NeedFill + 0.5;
         Assert.Equal(o0, Territory.Opportunity(r, c), 12);
         foreach (var p in r.Pops) if (p.IsCommoner) p.Militancy = 1.0;
-        Assert.True(Territory.Opportunity(r, c) < o0, "平民の民間人の闘争度で機会が下がらない＝押し出しが死んでいる");
+        Assert.Equal(o0, Territory.Opportunity(r, c), 12);   // 闘争度では押さない
+        foreach (var p in r.Pops) if (p.IsCommoner) p.LivingRef = p.NeedFill + 0.5;
+        Assert.True(Territory.Opportunity(r, c) < o0, "平民の民間人の不満度で機会が下がらない＝押し出しが死んでいる");
+        Assert.Equal(0.8 * 0.5, Politics.AvgRegionDiscontent(r, c), 12);
         Assert.Equal(1.0, Politics.AvgRegionMilitancy(r), 12);
     }
 }

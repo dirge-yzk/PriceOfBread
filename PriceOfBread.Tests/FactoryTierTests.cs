@@ -86,6 +86,7 @@ public class FactoryTierTests
         var pA = rA.Producers.Find(p => p.GoodId == sg);
         Assert.NotNull(pA);
         pA!.ConstructionLeft = Catalog.FactorySpec(sg).Quarters * (double)Calendar.DaysPerQuarter;
+        pA.ConstructionPayPerDay = (1.0 - c.FactoryMaterialFrac.Value) * Catalog.FactorySpec(sg).Cost / (Catalog.FactorySpec(sg).Quarters * (double)Calendar.DaysPerQuarter);   // (1953) 盤面：満額の工事（材料の比は工賃の欄から解く＝ρ 1）
         EconomyStep.Run(rA, sA.World.Coef);
         EconomyStep.Run(rC, sC.World.Coef);
         int mg = EconomyStep.BundleOf(rA, c).G0;   // ★(555) 束の最初の財（既定は建造物・旗 0 なら鋼）

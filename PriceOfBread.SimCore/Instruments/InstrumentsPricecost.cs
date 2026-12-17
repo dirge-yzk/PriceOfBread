@@ -10,7 +10,7 @@ public static partial class Instruments
 {
     internal const string PcostHeaderText = "year\tnation\tgood\tregionsWithProducer\tregionsNoProducer\tregionsNoLanded\tdemandQty\texportQty\tcapFillSum\tunitCostCapW\tunitCostCapWGold\tselfPartCapW\tlaborPartCapW\tinputPartCapW\tpriceDemW\trefTimesPlDemW\tlnPriceOverCostP10\tlnPriceOverCostP50\tlnPriceOverCostP90\tuP50\tuP90\tstockOverTargetP50\trestStockOverTargetP50\tpivotShiftedDemW\tsrcProdQty\tsrcPriceProdWGold\tlandedRegionP50\tlnPriceOverLandedRegionP10\tlnPriceOverLandedRegionP90\tlandedNationReal\tbestDelP50\tlnPriceOverBestDelP10\tlnPriceOverBestDelP90\tbestDelRows\tbestDelNoneRows\tbestDelNarrowRows	capFillHumanSum	uP50Head	uP90Head	capSeatSum	uSeatP50	uSeatP90	fillSideP50	valueAddedCostCapW	lnPriceCostGapP50	seatSum	seatNetYear	smoothedMarginP50	zeroFillSeatStates	zeroFillSeatDemandSum";   // (1771) 右端の 3 列＝人力の作り手だけの能力×投入充足の和と、それで数えた uP50・uP90（労働力の行だけ・他の財は nan）。能力は全てのレシピの和（人力 1＋畜力＋水車＋蒸気）で同じ頭数を何度も数えるので、頭数 1 回の読みは人力の作り手だけ
     internal const string PstapleHeaderText = "year\tnation\tregion\tisPort\tpopK\tbreadPrice\tbreadStockOverTarget\tricePrice\triceStockOverTarget\tvegetablePrice\tvegetableStockOverTarget\tpotatoPrice\tpotatoStockOverTarget\tmaizePrice\tmaizeStockOverTarget\tc0CheapestPerBelly\tc0CheapestGood\tc0R\tc0BellyNeedSum\tc0MarketNeedM\tc1CheapestPerBelly\tc1CheapestGood\tc1R\tc1BellyNeedSum\tc1MarketNeedM\tc3CheapestPerBelly\tc3CheapestGood\tc3R\tc3BellyNeedSum\tc3MarketNeedM\twheatPrice\twheatUnitCost\tflourPrice\tflourUnitCost";
-    internal const string PbandHeaderText = "year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear\tpricedMonths\tlnPriceOverRefPlP10Priced\tlnPriceOverRefPlP50Priced\tlnPriceOverRefPlP90Priced\tlnPriceOverRefPlDemW\tbankruptFrozenMonths\tbankruptMovingMonths\tbankruptDeadFrozenMonths\tbankruptDeadMovingMonths";   // (1811) 右端の 2 列＝.cost の倒産と同じ集団の作り手×月を値の凍った月・動く月に分けた数。(1807) 右端の 7 列＝値の作られた州×月（需要か産出が 1e-9 以上＝MarketFlow の continue の否定）だけで数えた月数・分位・需要の重みの平均と、倒産の作り手×月を値の凍った月・動く月に分けた 2 列
+    internal const string PbandHeaderText = "year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear\tpricedMonths\tlnPriceOverRefPlP10Priced\tlnPriceOverRefPlP50Priced\tlnPriceOverRefPlP90Priced\tlnPriceOverRefPlDemW\tbankruptFrozenMonths\tbankruptMovingMonths\tbankruptDeadFrozenMonths\tbankruptDeadMovingMonths\thi1e3HomeMonths\thi1e3ColonyMonths\tlo1e3HomeMonths\tlo1e3ColonyMonths\tservantBoughtDomesticQtyYear\tdomesticServiceOutQtyYear";   // (1942) 右端の 6 列＝役務の財の値段比（価格÷(参照×州の物価)）が 1e3 以上・1e-3 以下の州×月の数（本国と植民地を分ける）と、使用人の層が買った家事奉仕・家事奉仕の産出の年の和。(1811) 右端の 2 列＝.cost の倒産と同じ集団の作り手×月を値の凍った月・動く月に分けた数。(1807) 右端の 7 列＝値の作られた州×月（需要か産出が 1e-9 以上＝MarketFlow の continue の否定）だけで数えた月数・分位・需要の重みの平均と、倒産の作り手×月を値の凍った月・動く月に分けた 2 列
     internal const string PclearHeaderText = "year\tnation\tgood\trows\tcapOutRows\tbudgetBoundRows\tshortageQtyInCapOutRows";
     /// <summary>労働の財のレシピ 5 本（RecipeName・人力は空）と列の頭。</summary>
     internal static readonly string[] PcRecipeNames = ["", "畜力", "蒸気機関", "電動", "水車"];
@@ -44,14 +44,16 @@ public static partial class Instruments
         public double[] PrevDem = [], PrevProd = [], WSum = [], LnWSum = [];
         public int[] Priced = [], BkFrozen = [], BkMoving = [], BkDeadFrozen = [], BkDeadMoving = [], BkScratch = [], BkDeadScratch = [];   // (1811) 後ろの 2 つは PcMonth の州ごとの使い回し
         public float[] LnPriced = [];
+        public int[] Hi3 = [], Lo3 = [];   // (1942) 値段比が 1e3 以上・1e-3 以下の月の数（役務の財だけ）
+        public double ServBought, ServOut;   // (1942) 使用人の層が買った家事奉仕・家事奉仕の産出の年の和
         public int Months;
         public void Size(int gc)
         {
             if (Prev.Length == gc) return;
             Prev = new double[gc]; System.Array.Fill(Prev, double.NaN); Short = new double[gc]; Dem = new double[gc]; Sign = new sbyte[gc]; Hit = new int[gc]; Flip = new int[gc]; Ln = new float[gc * PcMonthsMax]; Months = 0;
-            PrevDem = new double[gc]; System.Array.Fill(PrevDem, double.NaN); PrevProd = new double[gc]; WSum = new double[gc]; LnWSum = new double[gc]; Priced = new int[gc]; BkFrozen = new int[gc]; BkMoving = new int[gc]; BkDeadFrozen = new int[gc]; BkDeadMoving = new int[gc]; BkScratch = new int[gc]; BkDeadScratch = new int[gc]; LnPriced = new float[gc * PcMonthsMax];
+            PrevDem = new double[gc]; System.Array.Fill(PrevDem, double.NaN); PrevProd = new double[gc]; WSum = new double[gc]; LnWSum = new double[gc]; Priced = new int[gc]; BkFrozen = new int[gc]; BkMoving = new int[gc]; BkDeadFrozen = new int[gc]; BkDeadMoving = new int[gc]; BkScratch = new int[gc]; BkDeadScratch = new int[gc]; LnPriced = new float[gc * PcMonthsMax]; Hi3 = new int[gc]; Lo3 = new int[gc];
         }
-        public void ResetYear() { System.Array.Clear(Short); System.Array.Clear(Dem); System.Array.Clear(Hit); System.Array.Clear(Flip); Months = 0; System.Array.Clear(WSum); System.Array.Clear(LnWSum); System.Array.Clear(Priced); System.Array.Clear(BkFrozen); System.Array.Clear(BkMoving); System.Array.Clear(BkDeadFrozen); System.Array.Clear(BkDeadMoving); }
+        public void ResetYear() { System.Array.Clear(Short); System.Array.Clear(Dem); System.Array.Clear(Hit); System.Array.Clear(Flip); Months = 0; System.Array.Clear(WSum); System.Array.Clear(LnWSum); System.Array.Clear(Priced); System.Array.Clear(BkFrozen); System.Array.Clear(BkMoving); System.Array.Clear(BkDeadFrozen); System.Array.Clear(BkDeadMoving); System.Array.Clear(Hi3); System.Array.Clear(Lo3); ServBought = 0; ServOut = 0; }
     }
     const int PlRows = 0, PlCapOut = 1, PlBudget = 2, PlShortCapOut = 3, PlBest = 4, PlNone = 5, PlNarrow = 6, PlLen = 7;
     /// <summary>国ごとの清算の溜め（財×数え）と、値のある行の（最良の着値・ln(買い手の値÷最良の着値)）の並び。</summary>
@@ -127,6 +129,16 @@ public static partial class Instruments
                 }
                 a.Prev[g] = p;
                 a.Short[g] += m.LastShortage; a.Dem[g] += m.LastDemand;
+                if (Catalog.Goods[g].Tier == GoodTier.Service)
+                {
+                    double ratio = System.Math.Max(p, 1e-9) / rp;   // (1942) 値段比＝exp(u)
+                    if (ratio >= 1e3) a.Hi3[g]++; else if (ratio <= 1e-3) a.Lo3[g]++;
+                }
+                if (g == Catalog.DomesticServiceId)
+                {
+                    a.ServOut += m.LastProduced;
+                    if (r.ServantPopIndex >= 0 && r.ServantPopIndex < r.Pops.Count && m.PopBought is { } spb && r.Pops[r.ServantPopIndex].ClassId is var scid && (uint)scid < (uint)spb.Length) a.ServBought += spb[scid];
+                }
             }
             a.Months++;
         }
@@ -592,7 +604,7 @@ public static partial class Instruments
             foreach (var r in w.Regions) foreach (var p in r.Producers) if (!p.Bankrupt && (uint)p.GoodId < (uint)gc && p.Capacity * p.LastInputFill > 0) hasP[p.GoodId] = true;
             for (int g = 0; g < gc; g++)
             {
-                int rm = 0, hit = 0, flip = 0, pm = 0, bkF = 0, bkM = 0, bdF = 0, bdM = 0; double sh = 0, dem = 0, demNow = 0, wS = 0, lwS = 0; ln.Clear(); lnP.Clear();
+                int rm = 0, hit = 0, flip = 0, pm = 0, bkF = 0, bkM = 0, bdF = 0, bdM = 0, hiH = 0, hiC = 0, loH = 0, loC = 0; double sBought = 0, sOut = 0; double sh = 0, dem = 0, demNow = 0, wS = 0, lwS = 0; ln.Clear(); lnP.Clear();
                 foreach (var r in w.Regions)
                 {
                     if (g < r.Markets.Length && r.Markets[g] is { } m) demNow += m.LastDemand;
@@ -601,9 +613,11 @@ public static partial class Instruments
                     int n = System.Math.Min(a.Months, PcMonthsMax);
                     for (int k = 0; k < n; k++) { float v = a.Ln[g * PcMonthsMax + k]; if (!float.IsNaN(v)) ln.Add(v); float vp = a.LnPriced[g * PcMonthsMax + k]; if (!float.IsNaN(vp)) lnP.Add(vp); }
                     pm += a.Priced[g]; bkF += a.BkFrozen[g]; bkM += a.BkMoving[g]; bdF += a.BkDeadFrozen[g]; bdM += a.BkDeadMoving[g]; wS += a.WSum[g]; lwS += a.LnWSum[g];
+                    if (r.Tier == RegionTier.Colonial) { hiC += a.Hi3[g]; loC += a.Lo3[g]; } else { hiH += a.Hi3[g]; loH += a.Lo3[g]; }
+                    if (g == Catalog.DomesticServiceId) { sBought += a.ServBought; sOut += a.ServOut; }
                 }
                 if (!(demNow > 0) && !(dem > 0) && !hasP[g] && !(ca is not null && ca.Q[g, PlRows] > 0)) continue;
-                rows.Add(string.Join('\t', ys, nm, Catalog.Goods[g].Name, PcI(rm), PcI(hit), PcI(flip), F(PcQ(ln, 0.1)), F(PcQ(ln, 0.5)), F(PcQ(ln, 0.9)), F(sh), F(dem), PcI(pm), F(PcQ(lnP, 0.1)), F(PcQ(lnP, 0.5)), F(PcQ(lnP, 0.9)), F(wS > 0 ? lwS / wS : double.NaN), PcI(bkF), PcI(bkM), PcI(bdF), PcI(bdM)));
+                rows.Add(string.Join('\t', ys, nm, Catalog.Goods[g].Name, PcI(rm), PcI(hit), PcI(flip), F(PcQ(ln, 0.1)), F(PcQ(ln, 0.5)), F(PcQ(ln, 0.9)), F(sh), F(dem), PcI(pm), F(PcQ(lnP, 0.1)), F(PcQ(lnP, 0.5)), F(PcQ(lnP, 0.9)), F(wS > 0 ? lwS / wS : double.NaN), PcI(bkF), PcI(bkM), PcI(bdF), PcI(bdM), PcI(hiH), PcI(hiC), PcI(loH), PcI(loC), F(sBought), F(sOut)));
             }
         }
         return rows;

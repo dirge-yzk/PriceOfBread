@@ -11,7 +11,6 @@ public sealed partial class Coefficients
     // --- 国家アイデンティティ（変名・formable・2026-07-12・点火済み2026-07-27）---
 
     public double PrivilegeLedgerEnabled = 0.0;   // 0＝決着は二値（挑戦力 > 治安維持力+民兵 で反乱勝利）／1＝州が陣営を選び、両陣営が州を保持したまま拮抗すれば国が2つに割れる
-    public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない

@@ -11,7 +11,7 @@ public static partial class Instruments
     /// <summary>国の sf_s の行の値（列の順＝<see cref="SfHeaderText"/> の pensionLevel 以後）。番人（テスト）が世界から直に呼べるよう値の組で返す。</summary>
     internal static double[] SfRow(World w)
     {
-        double level = w.Pension switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
+        double level = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         double elder = 0, soldierElder = 0, all = 0, scoped = 0, colonial = 0, scopedCol = 0;
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {

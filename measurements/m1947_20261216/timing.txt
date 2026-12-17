@@ -1,0 +1,15 @@
+merge_start 12-16 15:51
+suite0_start 15:53 tree=f1de732af
+suite0 end 16:14 (4122 緑・赤 0)
+armz start 16:14 tree=68d18fb18 E:
+M start 16:14 tree=f1de732af D:
+readM start 16:42
+armz end 16:41 札 不一致（見出しの比べの道具の誤り・合流の読み＝恒等）・M end 16:40
+S11 start 16:42 tree=f1de732af E:
+S11 end 16:57・readS11 start 16:57
+readM end 17:19
+B5 start 17:20 D:
+readS11 end 17:26・B5 end rc=0 end=2026-12-16 17:25:46
+keep start 17:27
+old keep removal start 17:30
+old keep removed 17:31

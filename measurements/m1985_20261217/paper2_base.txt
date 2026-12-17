@@ -1,0 +1,5 @@
+基線 D:/PoB_work/keep_1983/base_ins 種 10・行 7284004
+  A 席の道 lastInputFill<1 の能力の割合 0.358・<0.9 の割合 0.266
+  B 席の道 埋まりの不足のうち投入の部分の割合（-ln の能力の重み）0.075
+  C 器の外（採算が正）lastInputFill<1 の能力の割合 0.149
+  D 席の道 lastInputFill の能力の重みの平均 0.8043

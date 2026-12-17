@@ -87,10 +87,10 @@ public partial class GameViewModel
     {
         _pfSuf = _player.Suffrage; _pfEdu = _player.EducationLaw; _pfCen = _player.Censorship; _pfUni = _player.LaborUnion; _pfWh = _player.WorkHours;
         _pfChild = _player.ChildLaborLegal >= 0.5; _pfWomenRights = _player.WomenRights;
-        _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfPen = _player.Pension; _pfSS = _player.SocialSecurityLaw;
+        _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfSS = _player.SocialSecurityLaw;
         _pfColSuf = _player.ColonialSuffrage; _pfMigSuf = _player.MigrantNativeSuffrage;   // 参政権の範囲2法（2026-08-16）
         _pfGold = _player.OnGoldStandard;
-        _pfDefault = _player.HadSovereignDefault; _pfJoint = _player.JointStock; _pfEpidemic = _player.EpidemicActiveYears > 0;
+        _pfDefault = _player.HadSovereignDefault; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
         _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
@@ -250,7 +250,7 @@ public partial class GameViewModel
         if (_player.CornLaws != _pfCorn) Notice(Page.PoliticsLaw, $"穀物法が「{JaEnumConverter.Ja(_player.CornLaws)}」になった", NewsBlue);
         if (_player.LandReform != _pfLand) Notice(Page.PoliticsLaw, $"土地改革が「{JaEnumConverter.Ja(_player.LandReform)}」になった", NewsBlue);
         if (_player.SerfEmancipation != _pfSerf) Notice(Page.PoliticsLaw, $"農奴解放が「{JaEnumConverter.Ja(_player.SerfEmancipation)}」になった", NewsBlue);
-        if (_player.Pension != _pfPen) Notice(Page.PoliticsLaw, $"年金が「{JaEnumConverter.Ja(_player.Pension)}」になった", NewsBlue);
+        // (1919) 年金の知らせは消した＝次の行の社会保障の段の知らせが同じ変化を知らせる（行数を保つ注）
         if (_player.SocialSecurityLaw != _pfSS) Notice(Page.PoliticsLaw, $"社会保障が「{JaEnumConverter.Ja(_player.SocialSecurityLaw)}」になった", NewsBlue);   // 弧3-3（2026-07-24）：段階の変わり目をニュースに残す
         // 参政権の範囲2法（2026-08-16）：施行通知。点火2026-09-06
         if (_player.ColonialSuffrage != _pfColSuf) Notice(Page.PoliticsLaw, $"植民地参政権が「{JaEnumConverter.Ja(_player.ColonialSuffrage)}」になった", NewsBlue);
@@ -258,7 +258,6 @@ public partial class GameViewModel
         if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
         if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
         if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
-        if (_player.JointStock && !_pfJoint) Notice(Page.PoliticsLaw, "株式会社制度が施行された", NewsGreen);
         bool epiNow = _player.EpidemicActiveYears > 0;
         if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
         // 接15（監査2026-07-11・2026-07-25）：治安崩壊のエッジ通知（従来は観測量が毎月更新されるのにプレイヤーに不可視だった）

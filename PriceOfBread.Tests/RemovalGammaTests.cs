@@ -117,7 +117,7 @@ public class RemovalGammaTests
     [Fact]
     public void G4_ダイナマイトは火薬の製法でクロムは無く鉱山の増強材は鉄と火薬()
     {
-        Assert.Equal(124, Catalog.Goods.Length);
+        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123
         for (int i = 0; i < Catalog.Goods.Length; i++) Assert.Equal(i, Catalog.Goods[i].Id);
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "クロム" || g.Name == "ダイナマイト");
         Assert.DoesNotContain(Catalog.Discoveries, x => x.Name == "クロムなめし");

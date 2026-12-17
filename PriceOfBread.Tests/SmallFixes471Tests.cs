@@ -30,13 +30,13 @@ public class SmallFixes471Tests
     }
 
     /// <summary>仏を 6 か月温め、年金を満額にし、兵士の POP の 1 つを〈60〜69 歳の男だけ〉の大きさ soldierSize にして Fiscal.Step を 1 回。</summary>
-    private static PensionBoard BuildPension(double soldierSize)
+    private static PensionBoard BuildPension(double soldierSize, SocialSecurityLaw law = SocialSecurityLaw.Pension)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
         sim.Run(6);
         var w = sim.World;
         w.Coef.PensionCostRatePerMonth = PensionRate;
-        w.Pension = ReformLevel.Full;
+        w.SocialSecurityLaw = law;
         w.FiscalFundingRatio = new Share(1.0);
         Pop? s = null;
         foreach (var p in w.AllPops()) if (p.IsSoldier) { if (s is null) s = p; p.Ages = Pop.SoldierAges(); }   // 全ての兵士を 20〜39 歳へ（元から混じる極少の老年を消す）
@@ -78,6 +78,19 @@ public class SmallFixes471Tests
             Assert.True(b.W.DiagSfPensionToSoldiersCum > 0.01 * claim * share, $"兵士へ届いた額 {b.W.DiagSfPensionToSoldiersCum} が手の見積り {claim * share} の 1% にも届かない");
             return 0;
         });
+    }
+
+    [Fact]
+    public void 年金の請求は社会保障法の段が年金の時だけ立つ_途中の段は0()
+    {
+        // (1919) 年金の写し World.Pension を消した＝水準は段を直に読む（Pension 段で 1.0・それ以外は 0。旧の 0.5 の枝は無い）
+        var on = BuildPension(5000);
+        Assert.Equal(PensionRate * (on.ElderNonSoldier + on.ElderSoldier), on.W.LastPensionCostPerMonth.Value, 9);
+        foreach (var law in new[] { SocialSecurityLaw.PoorLaw, SocialSecurityLaw.WorkersComp, SocialSecurityLaw.Unemployment })
+        {
+            var off = BuildPension(5000, law);
+            Assert.Equal(0.0, off.W.LastPensionCostPerMonth.Value);
+        }
     }
 
     [Fact]

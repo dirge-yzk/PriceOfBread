@@ -39,7 +39,6 @@ public class FactorySlotLaborTests
     private static Simulation Make(ulong seed)
     {
         var sim = new Simulation(Fr(seed), new NullAgent());
-        sim.World.Coef.FactorySlots = 1;
         return sim;
     }
 

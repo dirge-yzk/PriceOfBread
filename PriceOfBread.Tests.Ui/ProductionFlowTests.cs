@@ -94,31 +94,6 @@ public class ProductionFlowTests
     }
 
     [Fact]
-    public void レシピの画面の名は全ての作り手で規則に合い_同じ財の中で重ならず_名の表の財は目録に在る()
-    {
-        foreach (string g in RecipeNames.NamedGoods) Assert.True(Id(g) >= 0, $"名の表の財 {g} が目録に無い");
-        var cfgs = WorldData.Nations();
-        var sim = new MultiNationSim(cfgs, seed: 1789);
-        var named = RecipeNames.NamedGoods.ToHashSet();
-        var fallback = new SortedSet<string>();   // 本体の名が空で、名の表にも無い財（「財名＋工場」に落ちる）
-        var byGood = new Dictionary<int, Dictionary<string, string>>();   // 財 → 画面の名 → 本体の鍵（名＋投入）
-        foreach (var n in sim.Nations)
-            foreach (var r in n.World.Regions)
-                foreach (var p in r.Producers)
-                {
-                    if (Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
-                    string name = RecipeNames.Of(p.GoodId, p.RecipeName);
-                    if (p.RecipeName.Length == 0 && !named.Contains(Catalog.Goods[p.GoodId].Name)) fallback.Add(Catalog.Goods[p.GoodId].Name);
-                    Assert.True(DisplayNames.IsValid(name), $"{Catalog.Goods[p.GoodId].Name} のレシピの名 {name} が規則に合わない");
-                    string key = p.RecipeName + "." + string.Join(".", p.Inputs.Select(i => i.GoodId));
-                    var m = byGood.TryGetValue(p.GoodId, out var d) ? d : byGood[p.GoodId] = new();
-                    if (m.TryGetValue(name, out var k0)) Assert.True(k0 == key, $"{Catalog.Goods[p.GoodId].Name} の別のレシピが同じ名 {name}（{k0} と {key}）");
-                    else m[name] = key;
-                }
-        Assert.True(fallback.Count == 0, $"本体の名が空のレシピが名の表に無い（「財名＋工場」に落ちる）: {string.Join("・", fallback)}");
-    }
-
-    [Fact]
     public void 州の生産コストを能力で均すと_レシピごとの費用に一致する()
     {
         var (_, w, _) = Board(4);

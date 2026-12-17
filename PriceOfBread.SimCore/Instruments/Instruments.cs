@@ -57,6 +57,7 @@ public static partial class Instruments
 
     sealed class WState
     {
+        public bool ReformedNow;   // (1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
         public double MemUnfaded; public bool MemSeen;   // (1729) c217dv fiscal_s の currencyMemoryUnfadedStock＝薄れの無い旧の規則の写し（計器が自分で足す・セーブに載らない）
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
@@ -99,7 +100,7 @@ public static partial class Instruments
         // SavLedger〔履歴 Instruments.cs#25〕
         public readonly Dictionary<(int Cls, int Kind, string File, int Line, char Cp), double[]> SavLedger = new();
         // SubMismatchOff〔履歴 Instruments.cs#26〕
-        public int FsRun, FsSeenMismatch, FsFired, FsFiredMismatch, FsFiredOver, SubMismatch, SubMismatchOff;
+        public int FsRun, FsSeenMismatch, FsFired, FsFiredMismatch, FsFiredOver;
         public readonly List<string> WheelGoods = new(), FacStartedGoods = new();   // 食い違いの財の名前（「投げ売り:」「補助:」を前置）・着工した財の名前
         // BondMonths〔履歴 Instruments.cs#27〕
         public int BondMonths;
@@ -225,6 +226,10 @@ public static partial class Instruments
         public System.IO.StreamWriter? Osolve; public bool OsolveHeader;   // (1712) c210os osolve_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
+        public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
+        public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
+        public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
+        public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader;                            // (2007) c289dz zdfill_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -286,7 +291,7 @@ public static partial class Instruments
         var st = S(w);
         CearnRegister(w);   // CearnRegister〔履歴 Instruments.cs#118〕
         if (IsPicked(w, st)) RegisterPops(w, st);   // RegisterPops〔履歴 Instruments.cs#119〕
-        st.Active = !w.WarmupFrozen; st.Armed = true;
+        st.Active = !w.WarmupFrozen; st.Armed = true; st.ReformedNow = false;
         if (!st.Active) { st.HaveLedger = false; st.LimitPrev = -1; return; }   // HaveLedger〔履歴 Instruments.cs#120〕
         Array.Clear(st.Claim);
         st.Treasury0 = w.Treasury.Value; st.Payable0 = st.Spare0 = st.Payable1 = st.Borrowed = st.Devalued = st.ClaimsTotal = st.PayRate = double.NaN;
@@ -860,7 +865,7 @@ public static partial class Instruments
         st.AdmSimClaim = st.AdmCatClaim = st.AdmCatPaid = st.AdmFiscClaim = st.AdmBase = st.AdmSpendable = st.AdmLastRev = st.AdmSimMul = st.AdmCover = st.AdmFiscMul = st.AdmPayRate = st.AdmFill = st.AdmFillRBelow1 = 0;
         st.DecScale = st.DecLosing = st.DecShare = double.NaN;
         st.DecAtWar = st.DecMobilized = st.DecOpen = st.DecTarget = st.DecEnforced = -1; st.DecPicked = 0;
-        st.FsRun = st.FsSeenMismatch = st.FsFired = st.FsFiredMismatch = st.FsFiredOver = st.SubMismatch = st.SubMismatchOff = 0; st.WheelGoods.Clear(); st.FacStartedGoods.Clear();   // FsRun〔履歴 Instruments.cs#164〕
+        st.FsRun = st.FsSeenMismatch = st.FsFired = st.FsFiredMismatch = st.FsFiredOver = 0; st.WheelGoods.Clear(); st.FacStartedGoods.Clear();   // FsRun〔履歴 Instruments.cs#164〕
         // BondMonths〔履歴 Instruments.cs#165〕
         st.BondMonths = 0; st.BondBase = st.BondDebt = st.BondFisher = st.BondDistrust = st.BondPolicy = st.BondGold = st.BondRepr = st.BondClamp = st.BondRate = st.BondDebtRatio = st.BondConvMul = st.BondReprMul = 0;
         st.QAdmClaim = st.QAdmNeedB = st.QAdmMinB = st.QAdmNeedP = st.QAdmMinP = st.QCfBorrowed = 0; st.QAdmOverRegionMonths = st.QCfShortMonths = st.QCfRBelow1Months = st.QCfObs = 0;
@@ -1014,16 +1019,16 @@ public static partial class Instruments
         st.WheelGoods.Add($"投げ売り:{Catalog.Goods[pr.GoodId].Name}({prUnits}→{pUnits}/{(Discovery.Gate(rg, p) > 0 ? "開" : "閉")}/{(Discovery.Gate(rg, pr) > 0 ? "開" : "閉")}/{(target > pUnits ? "着工" : target < pUnits ? "売却" : "同じ")})");
     }
 
-    /// <summary>補助の輪が補助を書き換える（<c>pr.Subsidized != want</c>）：動詞（<see cref="World.SetSubsidy"/>）が掴む個体が <paramref name="pr"/> と別なら数える。</summary>
-    internal static void SubsidyWrite(World w, Region rg, Producer pr, bool want)
-    {
-        var p = World.FindFactory(rg, pr.GoodId);
-        if (p is null || ReferenceEquals(p, pr)) return;
-        var st = S(w);
-        st.SubMismatch++; if (!want) st.SubMismatchOff++;
-        st.WheelGoods.Add($"補助:{Catalog.Goods[pr.GoodId].Name}");
-    }
-
+    // (1929) c271tq 計器 SubsidyWrite と列 subsidyWriteMismatch*（呼びの条件が作りの上で常に偽＝常に 0）は列ごと消した（行数はここで保つ＝[CallerLineNumber] の鍵）。
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     /// <summary>四半期の末の断面：国営の持分がある生産者のうち、FindFactory が別の個体を返すもの（動詞が掴めない持分）の数。
     /// 返る個体も持分があるなら <paramref name="toInvested"/>（持分が2つの個体に分かれている）・無いなら <paramref name="toUninvested"/>（持分は売れない＝CanSellFactory が「国営でない」を返す）。</summary>
     static int StakeMismatch(World w, out int toInvested, out int toUninvested, out int staleSubsidy, List<string> goods)
@@ -1053,6 +1058,7 @@ public static partial class Instruments
     internal static void FacilityCompleted(World w, Region r, Producer p)
     {
         InheritParCompleted(w, p);   // InheritParCompleted〔履歴 Instruments.cs#177〕
+        AibCompleted(w, r, p);   // (1953) c278fb 席の道でない作り手の完成の件数（aib_s の nonSeatDone）
         var st = S(w);
         st.FacDone++;
         if (Discovery.Gate(r, p) > 0) return;
@@ -1226,13 +1232,14 @@ public static partial class Instruments
 
     // ConAcc〔履歴 Instruments.cs#191〕
 
-    sealed class ConAcc { public int Judged; public double Desired, Budget, Planned, PlannedUnits, BuiltUnits, Paid; public int TermMonths, DesiringMonths; public double TermGain, TermSat, TermCrowd, TermHeat, TermHurdle, TermNet, TermAbsorb, TermJoint, TermUnits, TermUnitMoney; }
+    sealed class ConAcc { public int Judged; public double Desired, Budget, Planned, PlannedUnits, BuiltUnits, Paid; public int TermMonths, DesiringMonths; public double TermGain, TermSat, TermCrowd, TermHeat, TermHurdle, TermNet, TermAbsorb, TermUnits, TermUnitMoney; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, ConAcc> ConAccs = new();
     /// <summary>
     /// 挙げた国だけ。〔履歴 Instruments.cs#192〕
     /// </summary>
     internal static void ConsRegion(World w, Region r, double desiredUnits, double budgetUnits, double unitMoney, double plannedUnits)
     {
+        CapvanConsRegion(w, r, desiredUnits, budgetUnits, unitMoney, plannedUnits);   // (1920) c269cv capvan_s (c)
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.Judged++; if (desiredUnits > 0) a.Desired += desiredUnits * unitMoney;
@@ -1242,14 +1249,15 @@ public static partial class Instruments
     /// <summary>
     /// 挙げた国だけ。〔履歴 Instruments.cs#194〕
     /// </summary>
-    internal static void ConsTerms(World w, Region r, double gainTech, double sat, double hurdle, double netReturn, double joint, double absorb, double units, double unitMoney)
+    internal static void ConsTerms(World w, Region r, double gainTech, double sat, double hurdle, double netReturn, double absorb, double units, double unitMoney)
     {
+        CapvanConsTerms(w, r, absorb);   // (1920) c269cv capvan_s (c)・(1931) c272js 株式会社の因子を消した
         FslotTerms(w, r, gainTech, hurdle, units, unitMoney);   // (1586) c180fm fslot_s（挙げた国に限らない）
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.TermMonths++; if (units > 0) a.DesiringMonths++;
         a.TermGain += gainTech; a.TermSat += sat; a.TermCrowd += r.CrowdingPremium; a.TermHeat += r.FinancialHeat; a.TermHurdle += hurdle; a.TermNet += netReturn;
-        a.TermAbsorb += absorb; a.TermJoint += joint; a.TermUnits += units; a.TermUnitMoney += unitMoney;
+        a.TermAbsorb += absorb; a.TermUnits += units; a.TermUnitMoney += unitMoney;
     }
     /// <summary>
     /// 〔履歴 Instruments.cs#195〕
@@ -1281,13 +1289,15 @@ public static partial class Instruments
     static void ClearCons(World w)
     {
         FslotClear(w);   // (1586) c180fm
+        AbsRentClear(w);   // (2003) c288pi
+        ZdFillClear(w);   // (2007) c289dz
         SlotcmpClear(w);   // (1607) c184fc
         ConsDeparted.Remove(w);   // Remove〔履歴 Instruments.cs#200〕
         foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var a)) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
         U4ClearWorld(w);   // U4ClearWorld〔履歴 Instruments.cs#201〕
     }
     static string TermMean(ConAcc? a, double? sum) => a is null || a.TermMonths == 0 || sum is null ? "nan" : F(sum.Value / a.TermMonths);
-    static void ClearTerms(ConAcc a) { a.TermMonths = a.DesiringMonths = 0; a.TermGain = a.TermSat = a.TermCrowd = a.TermHeat = a.TermHurdle = a.TermNet = a.TermAbsorb = a.TermJoint = a.TermUnits = a.TermUnitMoney = 0; }
+    static void ClearTerms(ConAcc a) { a.TermMonths = a.DesiringMonths = 0; a.TermGain = a.TermSat = a.TermCrowd = a.TermHeat = a.TermHurdle = a.TermNet = a.TermAbsorb = a.TermUnits = a.TermUnitMoney = 0; }
     internal const int ConsMaxQuarter = 160;
     /// <summary>
     /// 資本家の貯蓄の在庫（四半期の末）・希望・投資枠・計画・実際に払った額（月あたり）と、州の人口・工業化度・工場の規模。〔履歴 Instruments.cs#202〕
@@ -1298,7 +1308,7 @@ public static partial class Instruments
         if (ConsDeparted.TryGetValue(w, out var dl)) { departed = new(dl); ConsDeparted.Remove(w); }   // ConsDeparted〔履歴 Instruments.cs#203〕
         if (q > ConsMaxQuarter) return;
         sk.Cons ??= Open("cons", seed);
-        if (!sk.ConsHeader) { sk.Cons.WriteLine("quarter\tyear\tnation\tregion\ttier\tactiveFlag\tpopulationK\tinvestorSizeK\tinvestorSavingsStock\tcapitalistSavingsStock\tinvestorEarnedPerMonth\tindustrializationIndex\tproductiveIndustrializationIndex\tfactoryScale\tjudgedMonthsCount\tmonthsCount\tdesiredMoneyPerMonth\tbudgetMoneyPerMonth\tplannedMoneyPerMonth\tplannedUnitsPerMonth\tbuiltUnitsPerMonth\tpaidPerMonth	termMonthsCount	desiringMonthsCount	gainWithTechMean	satMean	crowdingPremiumMean	financialHeatMean	hurdleMean	netReturnMean	absorbFactorMean	jointStockFactorMean	desiredUnitsMean	unitMoneyMean"); sk.ConsHeader = true; }
+        if (!sk.ConsHeader) { sk.Cons.WriteLine("quarter\tyear\tnation\tregion\ttier\tactiveFlag\tpopulationK\tinvestorSizeK\tinvestorSavingsStock\tcapitalistSavingsStock\tinvestorEarnedPerMonth\tindustrializationIndex\tproductiveIndustrializationIndex\tfactoryScale\tjudgedMonthsCount\tmonthsCount\tdesiredMoneyPerMonth\tbudgetMoneyPerMonth\tplannedMoneyPerMonth\tplannedUnitsPerMonth\tbuiltUnitsPerMonth\tpaidPerMonth	termMonthsCount	desiringMonthsCount	gainWithTechMean	satMean	crowdingPremiumMean	financialHeatMean	hurdleMean	netReturnMean	absorbFactorMean	desiredUnitsMean	unitMoneyMean"); sk.ConsHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         double cm = st.ClsMonths > 0 ? st.ClsMonths : double.NaN;
         string nation = NameOf(w);
@@ -1312,7 +1322,7 @@ public static partial class Instruments
             ConAccs.TryGetValue(r, out var a);
             sk.Cons.WriteLine(string.Join('\t', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(invSize), F(invSav), F(capSav), F(invEarn), F(r.Industrialization), F(r.ProductiveIndustrialization), F(scale),
                 I(a?.Judged ?? 0), F(cm), F((a?.Desired ?? 0) / cm), F((a?.Budget ?? 0) / cm), F((a?.Planned ?? 0) / cm), F((a?.PlannedUnits ?? 0) / cm), F((a?.BuiltUnits ?? 0) / cm), F((a?.Paid ?? 0) / cm),
-                I(a?.TermMonths ?? 0), I(a?.DesiringMonths ?? 0), TermMean(a, a?.TermGain), TermMean(a, a?.TermSat), TermMean(a, a?.TermCrowd), TermMean(a, a?.TermHeat), TermMean(a, a?.TermHurdle), TermMean(a, a?.TermNet), TermMean(a, a?.TermAbsorb), TermMean(a, a?.TermJoint), TermMean(a, a?.TermUnits), TermMean(a, a?.TermUnitMoney)));
+                I(a?.TermMonths ?? 0), I(a?.DesiringMonths ?? 0), TermMean(a, a?.TermGain), TermMean(a, a?.TermSat), TermMean(a, a?.TermCrowd), TermMean(a, a?.TermHeat), TermMean(a, a?.TermHurdle), TermMean(a, a?.TermNet), TermMean(a, a?.TermAbsorb), TermMean(a, a?.TermUnits), TermMean(a, a?.TermUnitMoney)));
             if (a is not null) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
         }
         if (departed is null) return;
@@ -1320,7 +1330,7 @@ public static partial class Instruments
         foreach (var (r, a) in departed)
             sk.Cons.WriteLine(string.Join('	', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), "0", F(0), F(0), F(0), F(0), F(double.NaN), F(double.NaN), F(double.NaN), F(0),
                 I(a.Judged), F(cm), F(a.Desired / cm), F(a.Budget / cm), F(a.Planned / cm), F(a.PlannedUnits / cm), F(a.BuiltUnits / cm), F(a.Paid / cm),
-                I(a.TermMonths), I(a.DesiringMonths), TermMean(a, a.TermGain), TermMean(a, a.TermSat), TermMean(a, a.TermCrowd), TermMean(a, a.TermHeat), TermMean(a, a.TermHurdle), TermMean(a, a.TermNet), TermMean(a, a.TermAbsorb), TermMean(a, a.TermJoint), TermMean(a, a.TermUnits), TermMean(a, a.TermUnitMoney)));
+                I(a.TermMonths), I(a.DesiringMonths), TermMean(a, a.TermGain), TermMean(a, a.TermSat), TermMean(a, a.TermCrowd), TermMean(a, a.TermHeat), TermMean(a, a.TermHurdle), TermMean(a, a.TermNet), TermMean(a, a.TermAbsorb), TermMean(a, a.TermUnits), TermMean(a, a.TermUnitMoney)));
     }
 
     // PortAcc〔履歴 Instruments.cs#205〕
@@ -1464,8 +1474,11 @@ public static partial class Instruments
         if (ReformedThisMonth(w)) st.MemUnfaded *= 1.0 - Math.Clamp(w.Coef.CurrencyReformForgiveShare.Value, 0.0, 1.0);
     }
 
-    /// <summary>(1729) この月に通貨改革があった＝改革がこの月に置いた冷えが係数の月数のまま（翌月の頭で 1 減る）。</summary>
-    static bool ReformedThisMonth(World w) => w.Coef.CurrencyReformCooldownMonths > 0 && w.CurrencyReformCooldown == w.Coef.CurrencyReformCooldownMonths;
+    /// <summary>(1989) c286cr この月に通貨改革があった＝改革の段が置いた計器の印（月の頭の Begin で戻す）。旧＝待ちの欄が係数の月数のまま（待ちを消した）。</summary>
+    static bool ReformedThisMonth(World w) => S(w).ReformedNow;
+
+    /// <summary>(1989) c286cr 通貨改革の段（Fiscal.Step）が改革した月に呼ぶ＝今月の印を置く。On でなければ何もしない（呼び手は On を読まない）。</summary>
+    internal static void CurrencyReformed(World w) { if (!On) return; S(w).ReformedNow = true; }
 
     // ---------------------------------------------------------------- 四半期の末・断面（SelfPlay.Run が呼ぶ） ----------------------------------------------------------------
 
@@ -1709,6 +1722,10 @@ public static partial class Instruments
             SbFold(sk, seed, w, q);                 // SbFold〔履歴 Instruments.cs#283〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
+            NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
+            NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
+            AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
+            ZdFillFold(sk, seed, w, q);                     // (2007) c289dz zdfill_s
             FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1862,6 +1879,10 @@ public static partial class Instruments
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
+        sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
+        sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
+        sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
+        sk.ZdFill?.Dispose(); sk.ZdFill = null;   // (2007) c289dz
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
@@ -1931,16 +1952,16 @@ public static partial class Instruments
             var extraRows = RegionExtraRows(w);   // (1386) 末尾 7 列（国ごとに ShareBasis と産出の和を 1 回）
             foreach (var r in w.Regions)
             {
-                double pop = 0, rural = 0, unemp = 0, unrest = 0, foodMet = 0, foodNeed = 0, earned = 0;
+                double pop = 0, rural = 0, unemp = 0, foodMet = 0, foodNeed = 0, earned = 0;
                 foreach (var p in r.Pops)
                 {
                     pop += p.Size; if (!p.IsUrban) rural += p.Size;
-                    unemp += p.Size * p.UnemploymentRate.Value; unrest += p.Size * p.Militancy; foodMet += p.FoodMet; foodNeed += p.FoodNeed;   earned += Calendar.OneMonthOf(p.LastEarnedPerMonth).Value;   // Value〔履歴 Instruments.cs#425〕
+                    unemp += p.Size * p.UnemploymentRate.Value; foodMet += p.FoodMet; foodNeed += p.FoodNeed;   earned += Calendar.OneMonthOf(p.LastEarnedPerMonth).Value;   // Value〔履歴 Instruments.cs#425〕
                 }
                 double floor = Territory.OpportunityFactorFloor;
                 double wage = Math.Max(floor, 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0));
                 double emp = pop >= 1.0 ? 1.0 - unemp / pop : 1.0;
-                double push = pop >= 1.0 ? Math.Max(floor, 1.0 - c.PushUnrestWeight * (unrest / pop) - c.CrimePushWeight * r.CrimeRate) : 1.0;
+                double push = pop >= 1.0 ? Math.Max(floor, 1.0 - Politics.AvgRegionDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate) : 1.0;   // (1984) Territory.Opportunity の押しと同じ（州の不満度）
                 double hous = pop >= 1.0 ? Math.Max(floor, 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill)) : 1.0;
                 var f = FlowOf(r);
                 sk.Region.WriteLine(string.Join('\t', I(q), I(year), I(i), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(rural),
@@ -2158,7 +2179,7 @@ public static partial class Instruments
         cols.Add(F(threat + own > 0 ? threat / (threat + own) : 0)); cols.Add(F(army + own > 0 ? army / (army + own) : 0)); cols.Add(I((int)w.SerfEmancipation));
         cols.Add(I(core)); cols.Add(I(integrated)); cols.Add(I(colonial)); cols.Add(nonCore.ToString());
         cols.Add(F(led[(int)TreasuryCat.Borrow])); cols.Add(F(led[(int)TreasuryCat.Devalue])); cols.Add(F(led[(int)TreasuryCat.Army])); cols.Add(F(led[(int)TreasuryCat.Navy]));
-        cols.Add(F(w.GovDebt.Value)); cols.Add(F(exports)); cols.Add(F(imports)); cols.Add(I(w.Coef.ClearingsPerYear));
+        cols.Add(F(w.GovDebt.Value)); cols.Add(F(exports)); cols.Add(F(imports)); cols.Add(I(Calendar.MonthsPerYear));
         // 量は四半期の月平均（月数で割る）・月の数は整数〔履歴 Instruments.cs#453〕
         double mo = st.ClsMonths > 0 ? st.ClsMonths : double.NaN;
         cols.Add(I(st.QGateObs)); cols.Add(I(st.QGateClosed)); cols.Add(I(st.QShortMonths)); cols.Add(I(st.QRUnder1Months));
@@ -2168,7 +2189,7 @@ public static partial class Instruments
         // 台帳の月の和は四半期の末の POP の値（月の途中でない）〔履歴 Instruments.cs#454〕
         var stakeGoods = new List<string>();
         int stakeAll = StakeMismatch(w, out int stakeToInv, out int stakeToUninv, out int staleSub, stakeGoods);
-        cols.Add(I(st.FsRun)); cols.Add(I(st.FsSeenMismatch)); cols.Add(I(st.FsFired)); cols.Add(I(st.FsFiredMismatch)); cols.Add(I(st.FsFiredOver)); cols.Add(I(st.SubMismatch)); cols.Add(I(st.SubMismatchOff));
+        cols.Add(I(st.FsRun)); cols.Add(I(st.FsSeenMismatch)); cols.Add(I(st.FsFired)); cols.Add(I(st.FsFiredMismatch)); cols.Add(I(st.FsFiredOver));
         cols.Add(I(stakeAll)); cols.Add(I(stakeToInv)); cols.Add(I(stakeToUninv));
         cols.Add(string.Join(';', st.WheelGoods)); cols.Add(string.Join(';', st.FacStartedGoods));
         cols.Add(F(foodNeedSum > 0 ? foodMetSum / foodNeedSum : double.NaN)); cols.Add(F(needTotalSum > 0 ? needMetSum / needTotalSum : double.NaN));
@@ -2195,7 +2216,7 @@ public static partial class Instruments
         var ext329 = Extras329(w);   // ext329〔履歴 Instruments.cs#465〕
         foreach (var ex in ext329) cols.Add(ex.Value);
         cols.Add(w.SelfPower?.Name ?? "");   // (1206) displayName（Power.Name＝成立・付け替えの後の表示名）
-        NationRkCols(w, cols); NationBsCols(w, cols);   // (1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
+        NationRkCols(w, cols); NationBsCols(w, cols); cols.Add(NationSvCol(w)); cols.AddRange(NationShCols(w));   // (1932) その後ろに軍艦の帆船と船の財の 3 列・(1925) その後ろに shipSteamShare の 1 列・(1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
         sk.Nation ??= Open("nation", seed);
         if (!sk.NationHeader)
         {
@@ -2206,7 +2227,7 @@ public static partial class Instruments
                 + "borrowGateObservedMonths\tborrowGateClosedMonths\tshortfallMonths\tpayRateBelowOneMonths\t"
                 + "interestMeanPerMonth\trevenueBaseMeanPerMonth\tdirectTaxNetMeanPerMonth\tindirectRevenueMeanPerMonth\tshortfallMeanPerMonth\tborrowedMeanPerMonth\t"
                 + "stateFacilityStartedCount\tstateFacilityStartedGateClosedCount\tstateFacilityCompletedCount\tstateFacilityCompletedGateClosedCount\tstateFacilityCompletedGateClosedAtStartCount\tsupplyFillShare\t"
-                + "fireSaleRunCount\tfireSaleSeenMismatchCount\tfireSaleFiredCount\tfireSaleFiredMismatchCount\tfireSaleFiredOverTargetCount\tsubsidyWriteMismatchCount\tsubsidyWriteMismatchWantOffCount\t"
+                + "fireSaleRunCount\tfireSaleSeenMismatchCount\tfireSaleFiredCount\tfireSaleFiredMismatchCount\tfireSaleFiredOverTargetCount\t"
                 + "stakeMismatchProducerCount\tstakeMismatchToInvestedCount\tstakeMismatchToUninvestedCount\twheelMismatchGoods\tstateFacilityStartedGoods\tfoodMetShare\tneedMetShare\tstaleSubsidyNotGrabbedCount\tstakeMismatchGoods\t"
                 + string.Join('\t', ext265.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext271.Select(e => e.Name)) + "\t"
@@ -2217,7 +2238,7 @@ public static partial class Instruments
                 + string.Join('\t', ext286.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext287.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext289.Select(e => e.Name)) + "\t"
-                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText);
+                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText + "\t" + NationSvHeaderText + "\t" + NationShHeaderText);
             sk.NationHeader = true;
         }
         sk.Nation.WriteLine(string.Join('\t', cols));
@@ -2490,7 +2511,7 @@ public static partial class Instruments
     }
 
     // ---- (1833) c248bs 守る海の振れ：nation_s の右端の 6 列（e_n の後ろ）。盤面（港の座標の凍結・取扱高・居場所の配列）から読み直す＝エンジンの関数を呼ばない・エンジンに欄を足さない ----
-    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";
+    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";   internal const string NationSvHeaderText = "shipSteamShare"; internal static string NationSvCol(World w) => F(w.ShipSteamShare.Value);   // (1925) c270sv 右端 1 列＝World.ShipSteamShare を読むだけ
 
     /// <summary>計器の書く時点（四半期の歩の後）は暦が 1 つ進み、港の凍結の欄は 3 か月目の清算（次の四半期の凍結）を写している＝凍結は座標の物理（Climate.PortFrozen）を
     /// 終わった四半期（(w.Quarter+2)%4）に掛けて読み直す。旧の式（凍った港は取扱高 0・港と植民地の半分ずつ・和が 0 なら港の数で等分）を同じ盤面に掛けた値を並べる
@@ -2537,5 +2558,37 @@ public static partial class Instruments
         if (osum <= 1e-9 && ports > 0) for (int b = 0; b < Basins.Count; b++) o[b] = portsIn[b] / (double)ports;
         for (int b = 0; b < Basins.Count; b++) if (freezeB[b]) ofs += o[b];
         cols.Add(F(mx)); cols.Add(F(fs)); cols.Add(F(ofs));
+    }
+
+    // (1996) c287fi 計器 nsfill_s：四半期の末の同じ盤面で、器の外の作り手（席の道でない・労働の財でない・〈倒産かつ席になる工場〉でない・POP の番号が州の中・頭数の控えが正）ごとに
+    // 旧の 1 人あたりの付加価値（能力÷頭数×採算×(値段−mc)）と新（能力÷頭数×投入の充足×採算×(値段−mc)）を計器が自分で数え、国ごとに 1 行（数・充足＜1 の数・Σ頭数×v の旧と新・新＜旧の数）。
+    // SelfPlay の率の関数を呼ばない（盤面の読みの口 MineralSelfCost・InputCostPerUnit・ProfitFactor だけ）・力学の値を書かない・乱数を引かない・表を選ばない時は何もしない（事前登録 measurements/m1996_20261217_prereg_fi.txt §5）。
+    internal const string NsfillHeaderText = "quarter\tyear\tnationUid\tnation\tn\tnFillLt1\tvalueOld\tvalueNew\tnDown";
+
+    static void NsfillFold(Sink sk, ulong seed, World w, int q)
+    {
+        if (!Wants("nsfill_s")) return;
+        var c = w.Coef;
+        int n = 0, nf = 0, nd = 0; double sumOld = 0.0, sumNew = 0.0;
+        foreach (var rg in w.Regions)
+            foreach (var p in rg.Producers)
+            {
+                int lp = p.LaborPopIndex;
+                if (lp < 0 || lp >= rg.Pops.Count || Catalog.IsLaborGood(p.GoodId) || p.GoodId < 0 || p.GoodId >= rg.Markets.Length) continue;
+                if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || p.Bankrupt || !(p.HeadsLastMonth > 0)) continue;
+                double price = rg.Markets[p.GoodId].Price;
+                double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+                double margin = EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc);
+                double vo = p.Capacity / p.HeadsLastMonth * margin, vn = p.Capacity * p.LastInputFill / p.HeadsLastMonth * margin;
+                if (!(double.IsFinite(vo) && vo > 0)) vo = 0.0;
+                if (!(double.IsFinite(vn) && vn > 0)) vn = 0.0;
+                n++; if (p.LastInputFill < 1.0) nf++; if (vn < vo) nd++;
+                sumOld += p.HeadsLastMonth * vo; sumNew += p.HeadsLastMonth * vn;
+            }
+        if (n == 0) return;
+        sk.Nsfill ??= Open("nsfill", seed);
+        if (!sk.NsfillHeader) { sk.Nsfill.WriteLine(NsfillHeaderText); sk.NsfillHeader = true; }
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        sk.Nsfill.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), I(n), I(nf), F(sumOld), F(sumNew), I(nd)));
     }
 }

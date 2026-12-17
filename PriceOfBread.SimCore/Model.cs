@@ -123,8 +123,7 @@ public sealed class Pop
     public Share ChildLaborRate;
     public Share CoreEthnicShare = new Share(1.0);
 
-    public double MilVoice;
-    public double MilNation;
+    public double MilLoss;   // (1984) 闘争度の目標の喪失の項（少数派＋外国の支配＋徴兵）＝表示と計器の内訳（旧 MilVoice・MilNation）
     public double MilFamine;
 
     public double RemainingBudget;
@@ -776,7 +775,7 @@ public sealed class Region
     public double MilitaryQualityFill = 0.0;
     public RegionTier Tier;
     public RegionTier? TierInParent;
-    public Terrain Terrain;
+    public Terrain Terrain { get; init; }
     public double Dominance = 1.0;
     public double[] Rule = [1.0, 0.0, 0.0, 0.0];
     public double[] RuleInit = [1.0, 0.0, 0.0, 0.0];

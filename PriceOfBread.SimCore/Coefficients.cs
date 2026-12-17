@@ -15,7 +15,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double SupplyAdjustSpeed = 0.15;  // 供給能力調整の速さ（§9-A 仕組み4）
     public double SupplySlope = 0.5;         // 供給曲線の傾き（オプションB）：価格が mc×(1+これ) で能力上限
     public Share ReignitionDemandFrac = new(0.03);  // 入力需要の再点火トリクル＝採算が合えば「作りたい量」のこの割合を最低需要に（産出の床に代わるデッドロック防止。死んだ工場も需要を残し価格で蘇生＝無から有なし）
-    public double PriceFactorMin = 0.4;      // 価格弾力の下クランプ
     public double PriceFactorMax = 1.4;      // 価格弾力の上クランプ
     public double PriceFloorFactor = 0.01;    // 暴落の底（安全網）
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）
@@ -25,8 +24,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double InventoryAdjustGain = 0.1;     // メッツラー在庫循環＝在庫についての期待
     public double DesiredInventoryCover = 1.0;   // 望ましい在庫＝これ×LastDemand（TargetStockBufferと一致＝定常でギャップ0）
     public double TargetStockFloor = 1.0;    // 在庫目標の下限（需要≈0でのゼロ除算回避）＝「量として意味を持たない」の既存の物差し（下の幻の生産のスナップもこの実用スケールを流用する）
-    public int ClearingsPerYear => Calendar.MonthsPerYear;   // 国際清算の年あたり回数（年換算の単位ヘルパー）
-    public int MonthsPerClearing => 1;                    // 1清算が覆う月数（月割の単位ヘルパー）
     // --- 企業の操業規模（参入退出。採算で伸縮し供給を需要へ寄せる＝価格二極化の是正・§9-A 仕組み4）---
     public double ScaleAdjustSpeed = 0.05;   // 操業規模が採算の目標へ寄る速さ（緩やか＝供給の振動を防ぐ）
     public double ScaleFloor = 0.1;          // 採算が悪い工場の最小規模（≒閉鎖。0でなく＝需要回復で再開できる）
@@ -45,8 +42,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double EliteForFullTech = 0.5;         // 基礎採用/革新に要るエリート水準（厳しい＝乏しい社会は失敗型）
     public double ScoreInertiaRate = 0.02;   // 序列に使う国力を在庫化する1四半期あたりの追従率
 
-    // --- 制度（発見の表の制度の行の2値＝2026-10-01 (152)・設計 §1A-6）---
-    public double JointStockInvestBonus = 1.6;    // 株式会社：工業化投資 ×これ（中産の資本が株で工業へ＝資本調達の拡大の proxy）
+    // --- 株式の過熱・研究と招聘（制度の行は (1931) c272js で消した）---
     public double EquityHeatEuphoria = 0.05;      // 株式バブル（金融改革②）：与信過熱(FinancialHeat 0..1.5)×これ を投資ハードルから減じる＝過熱→株高→投資ブーム→Confidence崩壊で恐慌
     public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）
     public Share ModernizationToRecruit = new(0.05);   // 近代化予算のうち招聘へ回す割合
@@ -72,7 +68,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double FamineDriveGain = 30.0;    // 飢餓の駆動の利得＝落ち込み D が起点を超えた分の傾き（1/(D の p95 中央値 − p90 中央値)）
     public double FamineDropOnset = 0.07;    // 飢餓の駆動の起点＝平常 FoodRef からの落ち込み D がこれを超えると駆動>0（観測5カ国の D の p90 の中央値 0.0687）
     public double WantWeight = 0.8;                   // 不満(1-充足)の闘争度寄与（満たされた階級は穏健＝改革派）
-    public double PoliticalDistanceWeight = 0.25;     // 政治の空間モデル：意識×dist(POPの理想点, 現政体座標) の闘争度寄与（旧 VoiceWeight＝参政権ギャップの一般化＝4軸全体の乖離）
+    public double ForeignRuleLossWeight = 0.5;        // (1984) 闘争度の目標の喪失の項：州の支配のうち外国の分 Rule[2] の重み（基線の最大 0.63 で 0.3 前後＝割譲の旧の足し 0.3 と同じ桁・設計 militancy_two_1216.md §3〈AI の推奨・確認待ち〉）
     public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
     public double SuffrageConcession = 1.0;           // 革命脅威下でエリートが参政権拡大に譲歩する強さ（trad/modern の反対 −1 に threat×これを加算）
     public double ModernEliteSubCensusVoice = 0.3;    // 倍率排除②：制限選挙(Census)未満での近代エリート（ブルジョワ）の実効発言権

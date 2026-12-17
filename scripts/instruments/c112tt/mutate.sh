@@ -13,7 +13,7 @@ PY
   dotnet test PriceOfBread.Tests -c Release --artifacts-path D:/PoB_work/c112tt_mtart --filter "$FT" 2>&1 | grep -E "^\s+失敗 |^(成功|失敗)!" | cut -c1-200 >> "$OUT"
   git checkout -q -- .
 }
-run M1_未発明の枝を消す $BS 'if (!baumol && !(gate > 0)) o = 0;' 'if (false) o = 0;'
+run M1_未発明の枝を消す $BS 'if (!(gate > 0)) o = 0;' 'if (false) o = 0;'
 run M2_床の枝を消す $BS 'else if (!(target > 0) && o < c.TargetStockFloor) o = 0;' 'else if (false) o = 0;'
 run M3_床の枝を無条件に $BS 'else if (!(target > 0) && o < c.TargetStockFloor) o = 0;' 'else if (!(target > 0)) o = 0;'
 run M4_UbBbから0.5を引く $BS 'double ubBb = ts + d * root - p - s, ubA1 = ubBb;' 'double ubBb = ts + d * root - p - s - 0.5, ubA1 = ts + d * root - p - s;'

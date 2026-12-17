@@ -1,0 +1,32 @@
+(1948) 線 c276sg 事前登録（実装の前に単独でコミット）。署名: Claude Sonnet 5.5
+基底: origin/main e7959654e（基線 m1947）
+
+[1] 恒等の線・予言 0
+- 種類: 恒等（段 2）。役務（労働の 2 財を除く）の作り手も、発見の門を 3 か所とも同じ門で読む形にそろえる。
+- 今の盤面では労働を除く役務の作り手の門は全て 1.0 ちょうどの見込み（発見の表に行が無い＝DiscoveryRow -1・OpenedBy なし・Retirements は蒸気機関の鋳鉄の機関だけ）。
+  Catalog.cs:429 の電化製品の Replaces: DomesticServiceId は表示用の置き換えで、Gate の読み先（DiscoveryRowOf／RetiredByRowOf）ではない。
+- 腕 Z の予言: 素 5 種・計器つき 10 種が m1947 と名乗り行を除いて全行一致。Tests の数の差は足す試験の数だけ。
+- 1.0 でない作り手が 1 つでもあれば恒等にならない＝線を止めて報告する。確かめは試験 P0（下）で、助走＋ 8 四半期の毎四半期、3 国で Discovery.Gate==1.0 を全数見る。出力は measurements/m1948_20261216_probe_sg.txt。
+
+[2] 消す物と残す物
+- 変える 3 か所（行の数は変えない）:
+  a EconomyStep.cs:863 boost の baumol の枝に `* gate` を掛ける（門 1.0 なら x*1.0＝x でビット同じ）。
+  b EconomyStep.cs:2339 `bool unInvented = !baumol && !(gate > 0);` -> `!(gate > 0)`。
+  c EconomyStep.cs:2065〜2066 引退の判定: `Tier != Service` -> `s.GoodId is not (LaborId or FarmLaborId)`。労働の 2 財の除外は残す（労働の並存レシピ＝蒸気機関・電動〔Catalog.cs:403・:416〕の発見の前の作り手の Scale が 0 になり軌道が変わりうる＝挙動の題として申し送る・注に書く）。
+- 注の直し: :858〜:864・:2339・:2065 の注を〈役務も同じ門を読む〉へ。〔履歴 EconomyStep.cs#120〜#122・#347〕の印は残す。
+- 読み手の grep（baumol）: SimCore/Instruments/InstrumentsBuyShadow.cs:58・:81・:186（計器の鏡＝門 1.0 では同じ。門 0 の役務だけ旧の規則のまま。scripts/instruments/c112tt/mutate.sh の M1 がこの行の文字を使うため触らない＝申し送り）・Tests: BuyShadowInstrumentTests.cs:85-98（baumol の行は手の盤面 A から除外・B/C は実際の門＝1.0）・TradeBilateralInstrumentTests.cs:62・:219（実際の門）。Runner・App・Display・POB_COEF の名前・SaveGame の名前: 0 件（新しい状態・係数・旗なし）。
+- 名簿 275 ProductiveIndustrialization・276 IndSaturation（EconomyStep.cs:2179・:2187・状態〈残〉）は触れない。理由: 民間の投資の収益の読みで、消すと世界が変わる＝挙動。段 C の民間の投資の線で消す。
+- 入れない物: 労働の並存レシピの引退・:2054 の休止と :2084 の倒産の Service の除外・上下水道の錠・線 6-1・MarketFlow.cs・Simulation.cs・Catalog.cs・goods.json。
+- 走査の番人の点検（㉘）: 工業化度の読み手の許可表＝触れない・new MoneyStock( は 62 件のまま（足さない）・route_anchors.tsv の鍵の行＝EconomyStep.cs の行数を変えないので不変・WriterRatchetTests の宣言の表＝計算量の宣言に触れない（書き換え 0 件の予言）。書き換える既存の試験の予言: 0 本。
+- 浮動小数の順序が変わる箇所: boost の `…*gate` の追加のみ（門 1.0 の x*1.0 は恒等）。紙の台本で旧と新の食い違い 0 を P0 が数える（門 1.0 の全行）。
+
+[3] 足す試験（ServiceDiscoveryGateTests.cs）と突然変異
+- P0 前提の全数: 3 国・助走＋ 8 四半期・労働を除く役務の作り手の Gate==1.0 を全数・件数の下限を置く。
+- T1 門 0 の役務の盤面（教育の作り手の DiscoveryRow を未発見の行へ置く）で 1 四半期進め、Capacity==0（a）・SupplyTargetAt(baumol:true, gate:0)==0（b）・Scale==0（c）。期待は 0 と手で書く。
+- T2 対照: 門 1 の別の役務の作り手は Capacity>0 かつ SupplyTargetAt(gate 1)>0＝旧と同じ値。T3 労働の 2 財は門 0 でも引退しない（除外を残す番人）。
+- 突然変異（使い捨ての木・出力は measurements/m1948_20261216_mut_sg.txt）: Ma a を旧へ→T1 の Capacity で赤。Mb b を旧へ→T1 の SupplyTargetAt で赤。Mc c を旧へ→T1 の Scale で赤。Md c を労働の除外なしにする→T3 で赤。
+
+[4] 腕 Z の宣言（ident.sh の字のまま）: --tests-delta <足す試験の数>。他の宣言なし。素 5・計器つき 10 は m1947 と全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。
+自前の ident は回さない。フルスイートは最後の形で 1 回（SKIPINS=1・Tests.Ui を含む）。

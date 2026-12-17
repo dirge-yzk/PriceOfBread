@@ -58,9 +58,7 @@ public class TradeBilateralInstrumentTests
         double s = 0; var c = w.Coef;
         foreach (var p in r.Producers.Where(p => p.GoodId == g))
         {
-            bool isLabor = p.GoodId is Catalog.LaborId or Catalog.FarmLaborId;
-            bool baumol = Catalog.Goods[p.GoodId].Tier == GoodTier.Service && !isLabor;
-            s += EconomyStep.SupplyTargetAt(p, r, c, w, baumol, Discovery.Gate(r, p), out _);
+            s += EconomyStep.SupplyTargetAt(p, r, c, w, Discovery.Gate(r, p), out _);
         }
         return s;
     }
@@ -215,9 +213,7 @@ public class TradeBilateralInstrumentTests
                 var ps = rg.Producers.Where(p => p.GoodId == g).ToList();
                 double One(Producer p)
                 {
-                    bool isLabor = p.GoodId is Catalog.LaborId or Catalog.FarmLaborId;
-                    bool baumol = Catalog.Goods[p.GoodId].Tier == GoodTier.Service && !isLabor;
-                    return EconomyStep.SupplyTargetAt(p, rg, c, w, baumol, Discovery.Gate(rg, p), out _);
+                    return EconomyStep.SupplyTargetAt(p, rg, c, w, Discovery.Gate(rg, p), out _);
                 }
                 var victim = ps[0];
                 double full = One(victim);

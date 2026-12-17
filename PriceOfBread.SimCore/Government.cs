@@ -50,7 +50,7 @@ public static class Government
                 p.SocialSecurityLaw = (SocialSecurityLaw)t;
                 w.SocialSecurityLaw = (SocialSecurityLaw)StepLevel((int)w.SocialSecurityLaw, t, w, PolicyAxis.SocialSecurity);
                 w.SocialSecurity = (int)w.SocialSecurityLaw / (double)SocialSecurityMaxLevel;
-                w.Pension = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? ReformLevel.Full : ReformLevel.None;
+                // (1919) 年金の写しは消した＝読み手は SocialSecurityLaw を直に読む（行数を保つ注）
             }),
         new(PolicyAxis.ConscriptionLaw, w => (int)w.ConscriptionLaw, (w, v) => w.ConscriptionLaw = (ConscriptionLaw)v, (w, p) => (int)p.ConscriptionLaw, 2, Stage: 2),
         new(PolicyAxis.SecretBallot, w => (int)w.SecretBallot, (w, v) => w.SecretBallot = (SecretBallotLaw)v, (w, p) => (int)p.SecretBallot, 1),

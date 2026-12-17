@@ -1,0 +1,7 @@
+# (1935) c273ff 後半の突然変異（scripts/instruments/c273ff/mut_ff2.py・使い捨ての木 E:/PoB_work/c273ff_e/mut_tree2＝c6827c908・絞り＝StapleLambdaFlowTests・StapleTwoTierTests・StapleSpreadTests・StapleBudgetBindTests）
+# 名	何を壊したか	赤の数（失敗・合格）	赤の試験
+MG	飢饉の守りの留めを籠の最後の財（最も高い肉）の買い値に戻す	赤 1（('1', '50')）	StapleTwoTierTests.U6
+M1	作者 12-14 の (P−p) の正の部分	赤 21（('21', '30')）	StapleLambdaFlowTests.G1a・StapleLambdaFlowTests.G1b・StapleLambdaFlowTests.G1c・StapleLambdaFlowTests.G1d・StapleLambdaFlowTests.G2・StapleSpreadTests.B1・StapleSpreadTests.B2・StapleSpreadTests.B3・StapleSpreadTests.B4・StapleSpreadTests.B5・StapleSpreadTests.T3・StapleSpreadTests.T6・StapleTwoTierTests.T11・StapleTwoTierTests.T11b・StapleTwoTierTests.T14・StapleTwoTierTests.T4a・StapleTwoTierTests.T5・StapleTwoTierTests.T7・StapleTwoTierTests.T8・StapleTwoTierTests.T9・StapleTwoTierTests.U3
+M2	P を b÷M（手元の額の全額）	赤 5（('5', '46')）	StapleLambdaFlowTests.G1a・StapleLambdaFlowTests.G1b・StapleLambdaFlowTests.G1c・StapleLambdaFlowTests.G1d・StapleSpreadTests.B1
+M4	X を混ざりの重み（e）の比で記す	赤 12（('12', '39')）	StapleBudgetBindTests.G1・StapleBudgetBindTests.G2・StapleBudgetBindTests.G4・StapleBudgetBindTests.N1・StapleBudgetBindTests.N2・StapleBudgetBindTests.N5・StapleBudgetBindTests.N8・StapleBudgetBindTests.N9・StapleSpreadTests.T2・StapleSpreadTests.T6・StapleTwoTierTests.T10・StapleTwoTierTests.T12
+M5	1 回目に家計の全量を記す（2 度記し）	赤 3（('3', '48')）	StapleBudgetBindTests.G3・StapleTwoTierTests.T10・StapleTwoTierTests.T12

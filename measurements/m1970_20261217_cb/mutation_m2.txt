@@ -1,0 +1,9 @@
+  失敗 PriceOfBread.Tests.FiscalTests.債権の合わせは債務国自身の債権も含め金建ての同じ倍率で外債の束にそろう [1 s]
+  成功 PriceOfBread.Tests.ForeignClaimsAlignTests.T3_国の並びの6通りで各国の債権が同じ [1 s]
+  失敗 PriceOfBread.Tests.ForeignClaimsAlignTests.T1_借入のあった四半期の末に債権の和は外債の和にそろう [19 ms]
+  成功 PriceOfBread.Tests.ForeignClaimsAlignTests.T2_外債が無ければ債権も無く負にならない [15 ms]
+  失敗 PriceOfBread.Tests.FiscalTests.外国から借りた四半期の末に債権の和は外債の和にそろい翌四半期に二重に付かない [701 ms]
+  失敗 PriceOfBread.Tests.FiscalTests.再併合_反乱国の与信と負の国庫は親へ渡り世界の貨幣は変わらない [678 ms]
+テストの合計数: 6
+     成功: 2
+     失敗: 4

@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(418) 日用品の自給（00-CE2 案 B）の番人（事前登録 measurements/ce_20261019_prereg.txt の D1〜D8）。
-/// 農家の手仕事を実の生産者の行（<c>RecipeName</c>＝〈家内工業〉・8 財）にする規則（旗 <c>HouseholdProductionEnabled</c> は (811) で焼き込み＝常に建つ）。期待値は本体の表（<c>Simulation.HouseholdGoods</c> と財の表の投入）から作らず、
+/// 農家の手仕事を実の生産者の行（<c>RecipeName</c>＝〈家内工業〉・7 財＝(2001) でビールと蒸留酒を酒へ畳んだ）にする規則（旗 <c>HouseholdProductionEnabled</c> は (811) で焼き込み＝常に建つ）。期待値は本体の表（<c>Simulation.HouseholdGoods</c> と財の表の投入）から作らず、
 /// 下の手書きの表（財→財の表の投入と量＝工場の連鎖の最後の一段・(418) 追記3 の形 ③）と、職人の工房の手計算の値（衣料の生産性 1.8×7×0.6・自己費用 0.35）で書く（同語反復にしない）。
 /// 機構と不変条件の番人であって、創発の主張（手仕事の産出の割合・日用品の充足）は成績表と計器 <c>house_s</c> が見る。
 /// 本土の州は 1 国の Simulation の構築（下の <c>Nation</c>）・昇格した植民地の州は MultiNationSim の構築（下の <c>Multi</c>）で建つ。
@@ -34,9 +34,8 @@ public class HouseholdProductionTests
         (Catalog.ClothingId,      [(Catalog.CottonClothId, 0.6), (Catalog.DyeId, 0.2)]),
         (Catalog.FurnitureId,     [(Catalog.LumberId, 0.6), (Catalog.LeatherId, 0.3)]),
         (Catalog.PreservedMeatId, [(Catalog.MeatId, 0.6), (Catalog.FlourId, 0.2688), (Catalog.SaltId, 0.05)]),   // ★(493) G11：塩漬けに塩を足した（小麦粉 0.3→0.2688・塩 0.05＝費用中立・家内工業の行は工場の連鎖の最後の一段を写す）
-        (Catalog.DriedFishId,     [(Catalog.FishId, 0.7), (Catalog.SaltId, 0.2)]),
-        (Catalog.BeerId,          [(Catalog.WheatId, 0.5)]),
-        (Catalog.SpiritsId,       [(Catalog.WheatId, 0.6)]),
+        (Catalog.DriedFishId,     [(Catalog.FishId, 2.2), (Catalog.SaltId, 0.2)]),   // (1917) c269mt 漁獲の歩留まり 2.2
+        (Catalog.LiquorId,        [(Catalog.WheatId, 0.5)]),   // (2001) c288sk ビールと蒸留酒を酒へ畳んだ（基本の作り方〈醸造所〉の麦 0.5）
         (Catalog.CheeseId,        [(Catalog.LivestockId, 0.6)]),
         (Catalog.LeatherGoodsId,  [(Catalog.LeatherId, 0.5), (Catalog.FurId, 0.2), (Catalog.DyeId, 0.2)]),
     ];
@@ -44,7 +43,7 @@ public class HouseholdProductionTests
     private static void AssertHomeRows(Region r)
     {
         var rows = r.Producers.Where(p => p.RecipeName == "家内工業").ToList();
-        Assert.Equal(8, rows.Count);
+        Assert.Equal(7, rows.Count);   // (2001) c288sk 8→7
         for (int k = 0; k < Expected.Length; k++)
         {
             var row = rows[k];
@@ -58,7 +57,7 @@ public class HouseholdProductionTests
             // 工場の労働力・高度労働力は雇わない。農業労働力は RGO の行と同じ量（手書きの 0.4＝自家農家の産出 1 単位あたり）を最後の 1 本で買う
             Assert.DoesNotContain(row.Inputs, i => i.GoodId == Catalog.LaborId || i.GoodId == Catalog.AdvLaborId);
             Assert.Equal(Catalog.FarmLaborId, row.Inputs[^1].GoodId);
-            Assert.Equal(0.4, row.Inputs[^1].QtyPerOutput);
+            Assert.Equal(Expected[k].Good == Catalog.PreservedMeatId ? 2.0 : Expected[k].Good == Catalog.DriedFishId ? 1.3 : 0.4, row.Inputs[^1].QtyPerOutput);   // (1917) c269mt 加工肉・干物は加工の手間（手書き 2.0・1.3）・他は 0.4
             // 担い手＝所有者＝農民
             Assert.Equal(row.LaborPopIndex, row.OwnerPopIndex);
             Assert.Equal(PopClass.Peasant, r.Pops[row.LaborPopIndex].ClassId);
@@ -119,7 +118,7 @@ public class HouseholdProductionTests
         int seen = 0;
         foreach (var w in Worlds())
             foreach (var r in w.Regions)
-                foreach (var p in r.Producers.Where(p => p.RecipeName == "職人" && p.GoodId == Catalog.ClothingId))
+                foreach (var p in r.Producers.Where(p => p.RecipeName == Improvement.ArtisanRecipeName && p.GoodId == Catalog.ClothingId))
                 {
                     seen++;
                     Assert.Equal(1.8 * 7.0 * 0.6, p.Productivity, 12);
@@ -135,7 +134,7 @@ public class HouseholdProductionTests
         foreach (var w in Worlds())
             foreach (var r in w.Regions)
             {
-                var def = r.Producers.First(p => p.GoodId == Catalog.ClothingId && p.RecipeName != "家内工業" && p.RecipeName != "職人");   // 比較の相手＝同じ財の既定の行
+                var def = r.Producers.First(p => p.GoodId == Catalog.ClothingId && p.RecipeName != "家内工業" && p.RecipeName != Improvement.ArtisanRecipeName);   // 比較の相手＝同じ財の既定の行
                 foreach (var row in r.Producers.Where(p => p.RecipeName == "家内工業"))
                 {
                     seen++;
@@ -155,9 +154,9 @@ public class HouseholdProductionTests
         foreach (var w in Worlds())
         {
             var r = w.Regions[0];
-            foreach (var gid in new[] { Catalog.ClothingId, Catalog.BeerId, Catalog.CheeseId })
+            foreach (var gid in new[] { Catalog.ClothingId, Catalog.LiquorId, Catalog.CheeseId })
             {
-                var def = r.Producers.First(p => p.GoodId == gid && p.RecipeName != "家内工業" && p.RecipeName != "職人");
+                var def = r.Producers.First(p => p.GoodId == gid && p.RecipeName != "家内工業" && p.RecipeName != Improvement.ArtisanRecipeName);
                 Assert.NotEqual("家内工業", World.FindFactory(r, gid)!.RecipeName);
                 // 既定の行の門を閉じても（未発見の産地の扱い）、動詞は手仕事の行へ付け替わらない＝門が閉じた既定の行（または職人）を返す
                 int row = def.SiteRow; bool found = def.SiteFound;

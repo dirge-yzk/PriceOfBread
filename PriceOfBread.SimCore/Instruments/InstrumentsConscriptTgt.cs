@@ -55,7 +55,7 @@ public static partial class Instruments
             int g = c.MilitaryGoods[b];
             if (g < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[g];
         }
-        double perSoldier = wage * c.SoldierPayMult + equip * w.CostPriceLevel;
+        double perSoldier = wage + equip * w.CostPriceLevel;
         double envelope = Military.EnvelopeOf(w, c);
         double econ = perSoldier > 1e-9 ? envelope / perSoldier : 0;
         double manLimit = c.MaxSoldierFraction.Value * natMan;

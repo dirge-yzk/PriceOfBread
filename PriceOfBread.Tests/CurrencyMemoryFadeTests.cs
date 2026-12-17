@@ -146,7 +146,7 @@ public class CurrencyMemoryFadeTests
             gN = w.NominalOf(w.GdpPerMonth.Value);
             Fiscal.Step(w, w.Coef);
             Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し（改革の掛け算は残る）
-            Assert.Equal(w.Coef.CurrencyReformCooldownMonths, w.CurrencyReformCooldown);   // 前提：改革が起きた
+            Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform);   // 前提：改革が起きた（(1989) 待ちの欄を消した＝出来事の記録で見る）
             return w.Legitimacy;
         }
         double l0 = Run(false, out double g0, out _, out var w0), l1 = Run(true, out double g1, out double r1, out _);
@@ -243,6 +243,64 @@ public class CurrencyMemoryFadeTests
             }
             Assert.True(fr >= 10, $"仏の行が少ない（{fr}）");
             Assert.True(below >= 6, $"薄れた後の行が少ない（{below}）");
+        }
+        finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1989) c286cr R4：計器の〈この月の通貨改革〉は待ちの欄なしで改革の月を見分ける（改革の段が置く計器の印・月の頭で戻す）。
+    /// 計器つきの月の駆動で、仏に 2 四半期目の頭で改革を起こす。fiscal_s の currencyReformFlag は仏のその 1 行だけ 1、薄れの無い記憶の写しはその行で赦し（1＝全消し）を掛けて 0。</summary>
+    [Fact]
+    public void T8_計器は待ちの欄なしで改革の月を見分ける()
+    {
+        const ulong seed = 1802;
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_c286cr_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, "*");
+            try
+            {
+                var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia()], seed, _ => new NullAgent()) { DiplomacyFrozen = true };
+                Instruments.Phase(sim, seed, "open");
+                sim.StartWarmup(quartersOverride: 2);
+                Instruments.Phase(sim, seed, "warm");
+                var fr = sim.Nations[1].World;
+                fr.CumulativeDevaluation += 1e6;   // 最初の写しの月より前に記憶を置く（T7 と同じ）
+                try
+                {
+                    for (int q = 0; q < 3; q++)
+                    {
+                        if (q == 1)
+                        {
+                            fr.OnGoldStandard = false; fr.Coef.GoldStandardMinFunding = new Share(0); fr.NoDevaluationMonths = 100;
+                            fr.CumulativeDevaluation = Math.Max(fr.CumulativeDevaluation, 2.0 * Line(fr));
+                            fr.RequestCurrencyReform(fr.ExchangeRate);
+                        }
+                        sim.StepQuarter(); Instruments.Quarter(sim, seed, q);
+                    }
+                }
+                finally { Instruments.Close(sim); }
+            }
+            finally { Instruments.Configure(null, null); }
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"fiscal_s{seed}.tsv"));
+            var h = lines[0].Split('\t');
+            int iN = Array.IndexOf(h, "nation"), iM = Array.IndexOf(h, "monthIndex"), iB = Array.IndexOf(h, "currencyMemoryUnfadedStock"), iR = Array.IndexOf(h, "currencyReformFlag");
+            Assert.True(iN >= 0 && iM >= 0 && iB >= 0 && iR >= 0, "見出しに列が無い");
+            int frRows = 0, flagged = 0, others = 0; double prevB = double.NaN, atB = double.NaN, beforeB = double.NaN;
+            foreach (var line in lines.Skip(1))
+            {
+                var c = line.Split('\t');
+                double b = double.Parse(c[iB], System.Globalization.CultureInfo.InvariantCulture);
+                if (c[iN] != "フランス") { if (c[iR] == "1") others++; continue; }
+                frRows++;
+                if (c[iR] == "1") { flagged++; atB = b; beforeB = prevB; }
+                else Assert.Equal("0", c[iR]);
+                prevB = b;
+            }
+            Assert.True(frRows >= 7, $"仏の行が少ない（{frRows}）");
+            Assert.Equal(1, flagged);   // 改革の月の 1 行だけ（印は月の頭で戻る）
+            Assert.Equal(0, others);
+            Assert.True(beforeB > 0, $"前提：改革の前の月の写し {beforeB} が正");
+            Assert.Equal(0.0, atB);   // 改革の月の写しは赦し（1）を掛けて 0
         }
         finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

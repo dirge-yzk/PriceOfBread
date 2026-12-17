@@ -35,9 +35,9 @@ public static class DiscoveryTables
             var tm = terms[row];
             double s = known ? 1.0 : Math.Clamp(tm.Score / Discovery.GateScore, 0, 1);
             if (!(s >= 0)) s = 0;
-            string group = d.Field == DiscoveryField.Institution ? Groups[0] : d.Field == DiscoveryField.Idea ? Groups[1] : Groups[2];
-            var line = new DiscoveryLine("row." + row, group, d.Name, s, known ? double.NaN : tm.Tech, known ? double.NaN : tm.Need, known ? double.NaN : tm.Transmit, $"{d.Decade}年代", d.Decade, group == Groups[0] ? (known ? "施行" : "未施行") : "");
-            (group == Groups[0] ? gov : group == Groups[1] ? ideo : tech).Add(line);
+            string group = d.Field == DiscoveryField.Idea ? Groups[1] : Groups[2];   // (1931) c272js 制度の分野（株式会社）を消した＝政府の組は鉄道の行だけ
+            var line = new DiscoveryLine("row." + row, group, d.Name, s, known ? double.NaN : tm.Tech, known ? double.NaN : tm.Need, known ? double.NaN : tm.Transmit, $"{d.Decade}年代", d.Decade, "");
+            (group == Groups[1] ? ideo : tech).Add(line);
             // 鉄道の施行は「機関車」の行の 2 値（World.Railways と同じ物）＝政府の群へ制度の行として並べる（制度の表を吸収した時に画面から消えていた・V16）
             if (row == Discovery.LocomotiveRow)
                 gov.Add(line with { Key = "rail", Group = Groups[0], Name = "鉄道", State = known ? "施行" : "未施行" });
@@ -65,7 +65,7 @@ public static class DiscoveryTables
     public static Table<DiscoveryLine> Discoveries { get; } = new("discovery.rows", "技術", Page.Discovery, (_, w) => DiscoveryLines(w).Where(l => l.Group == Groups[2]).ToList(), l => l.Key, l => l.Name,
         DiscoveryColumns);
 
-    /// <summary>発見の表・政府と思想（2 段組みの右）。政府の行（株式会社）は制度の施行か未施行を「状態」の列に持つ。</summary>
+    /// <summary>発見の表・政府と思想（2 段組みの右）。政府の行（鉄道）は施行か未施行を「状態」の列に持つ。</summary>
     public static Table<DiscoveryLine> SocialDiscoveries { get; } = new("discovery.social", "政府と思想", Page.Discovery, (_, w) => DiscoveryLines(w).Where(l => l.Group != Groups[2]).ToList(), l => l.Key, l => l.Name,
         [Col.Text<DiscoveryLine>("name", "名前", l => l.State.Length > 0 ? $"{l.Name}　{l.State}" : l.Name), DiscoveryColumns[1]], l => l.Group);   // 制度の施行か未施行は名前の列の末尾へ
 

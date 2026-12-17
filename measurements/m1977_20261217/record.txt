@@ -1,0 +1,5 @@
+m1977 c283tn 記録（署名 Claude Sonnet 5.5）
+実装の頭 074a92aaf・全試験（SKIPINS=1・Tests.Ui 含む・split_suite 5 本）：全て rc=0・--list-tests 4149 と一致（FullLength 6 は別）
+試験数 4147 -> 4149（+2：RegionTerrainInitTests T1・T2）
+突然変異 M2（{ get; set; }）：T1 赤・T2 緑（mutation_M2_set.log）。M1（public 欄へ戻す）は GetProperty が null になるので T1 赤（Assert.NotNull）
+試験の書き方：試験だけの道具 RegionTerrainForTest.Set（反射で裏の欄へ）・値は同じ（山 3 本・鉄道 1 本緑）

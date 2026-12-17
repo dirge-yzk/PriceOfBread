@@ -49,7 +49,7 @@ public class FoodLedgerTests
     public void 前提_係数は番人の手の算術が置いた値()
     {
         var c = new Coefficients();
-        Assert.Equal(0.4, c.PriceFactorMin); Assert.Equal(1.4, c.PriceFactorMax);
+        Assert.Equal(1.4, c.PriceFactorMax);   // (1939) 下の留めは係数ごと消した（主食の手の算術は留めを読まない）
         for (int i = 0; i < 5; i++) Assert.Equal(E[i], Catalog.Goods[Staples[i]].BaseNeed);
     }
 

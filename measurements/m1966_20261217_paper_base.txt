@@ -1,0 +1,25 @@
+seeds from=1 n=10 base_got=10 arm_got=10
+decade	baseStateNewN	armStateNewN	ratio
+1780	7.6	7.6	1
+1790	25.9	25.9	1
+1800	52.3	52.3	1
+1810	33.9	33.9	1
+1820	15.5	15.5	1
+1830	18	18	1
+1840	25.2	25.2	1
+1850	20.1	20.1	1
+1860	19.4	19.4	1
+1870	14.7	14.7	1
+1880	16.6	16.6	1
+1890	11.7	11.7	1
+1900	12.5	12.5	1
+1910	12.9	12.9	1
+1920	13.9	13.9	1
+1930	12.3	12.3	1
+1940	7.9	7.9	1
+1950	0.3	0.3	1
+allStateNewN	320.7	320.7	1
+base	sigBelowShare	0.3045	startedCount	2929	startedOutlayPerMonthSum	6.609e+06	buildingOutlayPerMonthMean	2181	stateProdBuildingShare	0.8276	pickRegions	1182250	pickDiff	1119703	raiseInBuild	120
+base	topStartedGoods	医薬品:327 綿布:238 綿花:232 硝石:194 キニーネ:192 紙:111 硫酸:109 銀:109 米:105 金:101 楽器:93 チョコレート:88 製材:75 新聞:68 防水布:65
+arm	sigBelowShare	0.3045	startedCount	2929	startedOutlayPerMonthSum	6.609e+06	buildingOutlayPerMonthMean	2181	stateProdBuildingShare	0.8276	pickRegions	1182250	pickDiff	1119703	raiseInBuild	120
+arm	topStartedGoods	医薬品:327 綿布:238 綿花:232 硝石:194 キニーネ:192 紙:111 硫酸:109 銀:109 米:105 金:101 楽器:93 チョコレート:88 製材:75 新聞:68 防水布:65

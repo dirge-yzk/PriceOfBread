@@ -1,0 +1,53 @@
+(1966) c281ss 前半の記録（書いたモデル: Claude Opus 5.5）
+作ったフォルダ：D:/PoB_work/wt_c281ss（worktree）・D:/PoB_work/c281ss_work（作業・mut＝使い捨ての木・mo＝突然変異の生）・D:/PoB_work/c281ss_art・D:/PoB_work/c281ss_mart（隔離ビルド）
+
+コミット：
+- b7a0950b1 事前登録（measurements/m1966_20261217_prereg_ss.txt）・47fc7fdfe 紙の台本の出力を LF に
+- 144ea8f10 挙動（SelfPlay.cs・StateBuildSignalTests.cs）
+- 次のコミット：旧の規則の番人の書き換え（試験だけ・SimCore 0 行）
+
+試験（線の 1 回目＝ビルド・対象の試験・走査の束）：
+- 144ea8f10 の木：対象 10 クラス 82 本＝赤 20（予言どおり・旧の規則を値段で置いた盤面）・新の 3 本は緑。
+- 書き換えの後：対象 10 クラス 82 本 緑。
+- 走査の束 fixed28（pob_filter fixed28）166 本＝赤 2（WriterRatchetTests の計算量の宣言の表・軌道の件数の写し）→ ★(749) で 2 行を取り直し → WriterRatchetTests 60 本 緑。
+  - ClaimProducers 1705→2001（+17.4%）・DiploHegemonScans 3533367→3064493（−13.3%）。
+- フルスイートは前半では回さない（後半の担当が腕の前の反証の直しの後に 1 回）。
+
+書き換えた試験（㉜・新の規則の盤面へ写す口 StateBuildSignalTests.ProfitAsPrice／ProfitAsPriceAll／ProfitRateGood＝値段の比 k を儲けの信号の率 h×(k−1) へ写す）：
+- StatePendingBuildTests.cs:46（Board）＝G1・G2・I1
+- StateBuildOrderTests.cs:102（TM2 の盤面）・:190（InBuildBoard＝TM3）
+- StateFractionalBuildTests.cs:142＝T2・T2b
+- BuildSeesVacancyTests.cs:55（V3）・:148（V5）・:198〜（V6：前提の閾値 6.0 と 6.0×0.05 を h 倍＝新の尺）
+- BuildFillOutsideTests.cs:56（Score の口＝W1〜W4）・:136（W4 の〈棟 0 は掛けない〉を Score の比べから FillOf(a)＝1 の直の Assert へ＝棟 0 の個体は儲けの集めに入らず点数の元が変わるため・性質〈棟 0 は 1〉は残す）・:198〜（W5：前提の閾値を h 倍）
+- SteelMarketAiTests.cs:79〜80（世界の値段で参入：州×財の儲けの率を h に置く・前提 Scale＞0 を足した＝世界の値段は 0.05 の門を開くだけ）・:105（財政の門）・:129（並行着工）・:155（連鎖の目）・:224（眠った生産者）
+- WriterRatchetTests.cs:414・:544（★(749) 軌道の件数の写し）
+旧の番人が守っていた性質（待ちの比・埋まりの比・工事中の候補・門が閉じた個体の NaN・連鎖の上流の優先・並行着工・財政の門）は全て残した。書き換えを外すと 20 本が赤（mutation.txt）。
+
+hook に止められた回数 0・前面の待ち 4 回・覗き 0 回。
+
+== 後半（書いたモデル: Claude Opus 5.5・04:12〜04:53）==
+腕の前の反証役の指摘の反映（事前登録 §9・コミット 69ab8b91d＝結果を見る前）：
+- 高（器の外の個体の分母）：直した（d75e66d56）。席の道の外の個体の Scale を席の当量 e＝u÷FactoryBuildScale に直して集める（SelfPlay.cs BuildSignalAdd）。試験 S4・突然変異 m4。
+- 中（席 0 の錠）：数えて名乗った。基線の aib_s の nonSeatDonePre＝10 種で 0 件。Scale 0 の RGO の着工は列が無く数えられない＝〈確証なし〉の錠。
+- 中（上流の口）：直した（d75e66d56）。us の元を上流の財の州×財の信号へ。試験 S5・突然変異 m5。
+- 中（埋まりの二重）：直さない（理由は事前登録 §9）。次の挙動の線で外すことを推奨。
+- 中（帳の値の π）：InternationalMarket.cs:78 の記帳で capvan の直しと同じ量と確かめた。
+- 低 2 件：記録だけ。
+突然変異（後半・m1〜m5）：measurements/m1966_20261217/mutation.txt。緑のままの門なし。
+フルスイート（SKIPINS=1・Tests.Ui を含む）：木 2767156dc・起動 04:22:23・終わり 04:51:58・同時に走った重い仕事 1（突然変異の台本・04:22〜04:24）。
+- list-tests：Tests(Category!=FullLength) 3772＋Tests.Ui 362＝4134（分けの和 3772・欠け 0）・FullLength 6。
+- trx の和：合計 4134・合格 4124・失敗 9・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝既定の飛ばし）。FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+- 赤 9 本＝旧の規則の番人の盤面（㉜）と ★(749) の軌道の件数：
+  - OpeningFiscalAlignTests 4 本（Plant の盤面が値段だけで着工を置いた＝値段の比 2 を信号の率 h×(2−1) へ写す・Assert は変えない）
+  - InstrumentsViTests VI2・VI4（盤面の儲けを ProfitAsPriceAll で写す・Assert は変えない）
+  - WriterRatchetTests 3 行（★(749)・軌道の件数の写し）：ClaimProducers 2,001→1,693（−15.4%）・DiploHegemonScans 3,064,493→2,651,862（−13.5%）・DeadProdZeroPop 176,809→181,610（+2.7%）
+- 直しのコミット 073fe9f0c（SimCore 0 行＝git diff 2767156dc -- PriceOfBread.SimCore が空）。赤だったクラス 3 つを回し直して 74 本緑（trx D:/PoB_work/c281ss_work/trx7/red7.trx）。フルスイートの回し直しは要らない（㉜ の改め）。
+後半の書き換えの一覧（ファイル・区分・前と後）：
+- BuildSeesVacancyTests V3：素の点数を〈置く前の州で読む〉→〈ScoreBeforeFill〉
+- BuildFillOutsideTests の Score の口：同じ置き換え
+- SteelMarketAiTests 連鎖の目：上流の値段を参照の 100 倍・上流の SmoothedMargin 0
+- AiBuildOutlayGateTests・OpeningFiscalAlignTests の Plant：ProfitRateGood で信号の率 h×(2−1)
+- InstrumentsViTests VI2・VI4：ProfitAsPriceAll を足した
+- StateBuildSignalTests の写しの口 ProfitAsPrice・ProfitRateGood：席の道の外の個体は当量 e 倍
+生：D:/PoB_work/c281ss_work（suite.txt・t_*.txt・trx/・test5.log・test7.log・mo/）。
+hook に止められた回数 0・前面の待ち 8 回・覗き 1 回。

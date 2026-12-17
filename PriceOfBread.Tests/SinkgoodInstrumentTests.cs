@@ -98,7 +98,7 @@ public class SinkgoodInstrumentTests
     public void T5_倒産した装置の重みは0で分母が0なら件数の逆数()
     {
         var sim = Board();
-        var w = sim.Nations[0].World; var c = w.Coef; c.RecipeEquipment = 1;
+        var w = sim.Nations[0].World; var c = w.Coef;
         var r = w.Regions.First(x => x.Tier != RegionTier.Colonial && x.Producers.Count(p => !Catalog.IsLaborGood(p.GoodId) && p.Scale > 1e-9 && p.BuysLabor && !p.IsRgo) >= 2);
         var s = r.Producers.First(p => !Catalog.IsLaborGood(p.GoodId) && p.Scale > 1e-9 && p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service);
         s.Bankrupt = true;
@@ -115,7 +115,7 @@ public class SinkgoodInstrumentTests
             var p = r.Producers[k];
             if (Catalog.IsLaborGood(p.GoodId) || p.LaborPopIndex != grp) continue;
             p.LaborWeight = 0;
-            if (!Instruments.SinkgoodDormant(r, p) && !(c.RecipeEquipment > 0 && p.Bankrupt && FactoryEquipment.Eligible(p))) members.Add(k);
+            if (!Instruments.SinkgoodDormant(r, p) && !(p.Bankrupt && FactoryEquipment.Eligible(p))) members.Add(k);
         }
         Assert.True(members.Count >= 1, "前提が崩れた：群が空");
         (_, fr) = Instruments.SinkgoodFractions(r, c);

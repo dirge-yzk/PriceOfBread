@@ -14,7 +14,7 @@
                   （fslot_s の scaleSum の国の和）÷始まりの席の和。件数と中央値。予言＝腕の中央値が基線より上
   D war           戦争の州×四半期（region_s の warIntensity>0）で、次の四半期の州の席（fslot_s の scaleSum）÷この四半期の席。
                   件数・平均・中央値と、戦争でない州×四半期の中央値。予言＝腕の戦争の州の比が基線より下（今は戦災が席を削らない）
-  E jointstock    株式会社の発見（disc_s の kind=E・行〈株式会社〉）の、1783 年の最初の四半期の後の最初の年・見つけた国の数（種ごと）
+  E jointstock    〔(1931) c272js で株式会社の行は発見の表から消えた＝それ以降の木の生では 0 件・旧の木の生を読む時だけ意味がある〕株式会社の発見（disc_s の kind=E・行〈株式会社〉）の、1783 年の最初の四半期の後の最初の年・見つけた国の数（種ごと）
   F realgdp       世界の実質 GDP（nation_s の realGdpPerYear の国の和の年の平均）の 1950÷1850
 払えない資本家の割合は scripts/instruments/m1802/rec_fc.py を同じ種に掛ける（この台本では数えない）。
 """
@@ -138,7 +138,7 @@ for s in range(s0, s1 + 1):
     yrs = []; nats = set()
     ix, r = rd(P('disc'))
     for row in r:
-        if row[ix['kind']] != 'E' or row[ix['row']] != '株式会社':
+        if row[ix['kind']] != 'E' or row[ix['row']] != '株式会社':   # (1931) 以降の木では行が無い＝0 件
             continue
         q = int(row[ix['quarter']])
         if q == 0:

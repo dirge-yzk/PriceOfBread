@@ -636,7 +636,7 @@ public sealed class UtilityAgent : INationAgent
             if (Instruments.On) Instruments.Mobilization(w, mAtWar, mScale, mLosing);
         }
         Apply(w, ChooseStance(w));
-        if (!w.OnGoldStandard && w.CurrencyReformCooldown <= 0
+        if (!w.OnGoldStandard
             && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold)
             && w.NoDevaluationMonths >= w.Coef.CurrencyReformCalmMonths)
             w.RequestCurrencyReform(w.ExchangeRate);
@@ -718,11 +718,160 @@ public sealed class UtilityAgent : INationAgent
     }
 
 
-    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）
+    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double Signal = double.NaN);   // (1966) Signal＝州×財の儲けの信号の率 s（失業を掛ける前）・(1985) c285fo 埋まりを掛ける前の点数の欄は消した（点数に埋まりを掛けない＝点数と同じ値）
 
-    public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null);
+    public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null, null, null);
 
-    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs)
+    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs) => FacilityBuildScore(w, rg, pr, rs, null, null);
+
+    /// <summary>(1966) c281ss 州×財の集めに数える作り手＝同じ財・倒産でない・席（Scale）が正・家内工業の行でない。席の道の州の席の工場では FactoryEquipment.SignalCounts と同じ母集合・器の外の個体（RGO ほか＝Scale は棟）も同じ口で足す。</summary>
+    private static bool BuildSignalCounts(Producer q) => !q.Bankrupt && q.Scale > 0 && q.RecipeName != Simulation.HouseholdRecipeName;
+
+    /// <summary>(1966) c281ss 州の財ごとの集め（儲け π＝LastRevenue−LastCost を FactoryEquipment.SignalAdd で足す）を <paramref name="cells"/> へ作り直す（TryBuildFacility が州ごとに 1 回）。
+    /// (1971) c282ns 集めは席の道の作り手だけ（器の外の個体は候補ごとの限界の率＝<see cref="NonSeatMarginalRate"/>）。同じ周で POP ごとの器の外の組（<see cref="NonSeatPool"/>）を <paramref name="pools"/> へ作る。</summary>
+    private static void BuildSignalCells(World w, Region rg, FactoryEquipment.SignalAcc[] cells, NonSeatPool[] pools)
+    {
+        System.Array.Clear(cells);
+        System.Array.Clear(pools, 0, rg.Pops.Count);
+        long nAdd = 0;   // (1986) c285cl 計算量の台帳：器の外の作り手を組に足した回数（周の最後に 1 回だけ台帳へ・熱い周に書き込みを足さない）
+        foreach (var q in rg.Producers)
+        {
+            if (q.GoodId >= 0 && q.GoodId < cells.Length && BuildSignalCounts(q) && FactoryEquipment.SeatUnits(q, w.Coef, rg.SlotsPlaced)) FactoryEquipment.SignalAdd(ref cells[q.GoodId], q, q.LastRevenue - q.LastCost);
+            if (NonSeatLaborWeighs(q, w.Coef, rg)) { NonSeatPoolAdd(ref pools[q.LaborPopIndex], w, rg, q); nAdd++; }
+        }
+        var cost = w.Cost; cost[CostLedger.NonSeatPoolAdds] += nAdd; cost[CostLedger.NonSeatPoolScans] += rg.Producers.Count;   // (1986) c285cl 計算量の台帳（診断）
+    }
+
+    /// <summary>(1980) c284nv POP ごとの器の外の組＝W（重み LaborWeight×Scale の和）・WV（重み×v の和）・V（起きている作り手の v の和）・N（起きている作り手の数＝エンジンの laborCount の写し）。
+    /// TryBuildFacility の局所の配列か、公の口のその場の 1 周だけで作る（保存しない・状態ではない）。</summary>
+    internal struct NonSeatPool { public double W, WV, V; public int N; }
+
+    /// <summary>(1980) c284nv 器の外の作り手 q を組に足す。眠り（EconomyStep.SleepState＝1＝エンジンの環が数えない・Scale 0 で重み 0）は足さない。</summary>
+    private static void NonSeatPoolAdd(ref NonSeatPool p, World w, Region rg, Producer q)
+    {
+        if (EconomyStep.SleepState(rg, q, w.Coef) == 1) return;
+        double wq = q.LaborWeight * q.Scale;
+        double vq = NonSeatValue(w, rg, q);
+        p.W += wq; p.WV += wq * vq; p.V += vq; p.N++;
+    }
+
+    /// <summary>(1971) c282ns 州の POP の労働を重みで分ける器の外の作り手（EconomyStep.cs の prodW と laborTotalW の母集合の写し）＝労働の財でない・席の道でない・〈倒産かつ席になる工場〉でない・POP の番号が州の中。
+    /// 眠りの作り手（EconomyStep.SleepState が眠りを返すのは Scale＝0 かつ Output＝0 の時だけ）は重み LaborWeight×Scale が 0＝数えても W は engine の laborTotalW と同じ。</summary>
+    private static bool NonSeatLaborWeighs(Producer q, Coefficients c, Region rg)
+        => q.LaborPopIndex >= 0 && q.LaborPopIndex < rg.Pops.Count && !Catalog.IsLaborGood(q.GoodId)
+           && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
+
+    /// <summary>(1971) c282ns 器の外の作り手 q の 1 人あたりの月の付加価値 v＝1 人あたりの能力×採算×(値段−mc)。
+    /// 1 人あたりの能力＝前の月の Capacity÷HeadsLastMonth（＝Productivity×その月の倍率〔boost×収穫×鉱床の品位×土地の逓減・発見の門を含む〕・EconomyStep の能力の式の控え）。
+    /// 頭数の控えが 0（Scale 0・眠り・未だ月を通っていない）なら Productivity×発見の門（倍率の他の因子は 1＝席 0 の見積もり SeatZeroOrderBase と同じ近似）。倒産は産出 0＝v＝0。非有限・負は 0。
+    /// (1996) c287fi 頭数の控えが正の枝は 1 人あたりの能力に前の月の投入の充足 LastInputFill を掛ける＝エンジンの産出の目標（SupplyTargetAt＝能力×LastInputFill×採算）と同じ 1 人あたりの量（Capacity は投入の不足の前の量）。
+    /// 頭数の控えが正⇔その月に能力の式を通った（眠りでない）⇔LastInputFill がその月に書かれた。控えが 0 の枝は他の倍率と同じく 1 の近似のまま（眠りの充足は書かれず古い値）＝新しい場合分けは足さない。
+    /// 限界と平均：投入は州の配り率 ration で全ての買い手に同じ割合で配られる＝新しい 1 棟の足しの需要も同じ率で満たされる（1 次）＝限界の充足＝平均の充足。1 棟の需要が配り率を下げる 2 次の分は読まない。</summary>
+    private static double NonSeatValue(World w, Region rg, Producer q)
+    {
+        if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
+        var c = w.Coef;
+        double price = rg.Markets[q.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+        double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q);
+        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
+        return double.IsFinite(v) && v > 0 ? v : 0.0;
+    }
+
+    /// <summary>(1980) c284nv 公の口（集めの配列なし）の組＝候補 <paramref name="pr"/> の POP の器の外の組（その州の作り手を 1 周）。</summary>
+    private static NonSeatPool NonSeatPoolOf(World w, Region rg, Producer pr)
+    {
+        var p = default(NonSeatPool);
+        long nAdd = 0;   // (1986) c285cl 計算量の台帳：公の口の周で組に足した回数
+        foreach (var q in rg.Producers)
+            if (q.LaborPopIndex == pr.LaborPopIndex && NonSeatLaborWeighs(q, w.Coef, rg)) { NonSeatPoolAdd(ref p, w, rg, q); nAdd++; }
+        var cost = w.Cost; cost[CostLedger.NonSeatPoolAdds] += nAdd; cost[CostLedger.NonSeatPoolScans] += rg.Producers.Count;   // (1986) c285cl 計算量の台帳（診断）
+        return p;
+    }
+
+    /// <summary>(1966) c281ss 国営の建設の点数の元＝州×財の儲けの信号の率 s（1 席・1 か月の超過の儲け÷席の値段）。
+    /// 席のある財＝SignalExcess(集め, P, h)÷(Σ席×P)。席 0 の財（SignalExcess が NaN）＝((値段−mc)×1 席の能力×採算−h×P)÷P（1 席の能力×採算＝EconomyStep.SeatZeroOrderBase・倍率 1・−1 なら 0）。
+    /// h＝国債の利回りの月の率・P＝席の値段（計器 capvan と同じ）。P が正でなければ NaN（選ばれない）。
+    /// (1971) c282ns 候補が器の外（席の道でない＝RGO・採掘・置く前の州）なら 1 棟の限界の率（<see cref="NonSeatMarginalRate"/>・<paramref name="pool"/>＝候補の POP の組）。</summary>
+    private static double BuildSignalRate(World w, Region rg, Producer pr, in FactoryEquipment.SignalAcc cell, in NonSeatPool pool)
+    {
+        var c = w.Coef;
+        double seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
+        if (!(seatP > 0)) return double.NaN;
+        double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
+        if (!FactoryEquipment.SeatUnits(pr, c, rg.SlotsPlaced)) return NonSeatMarginalRate(w, rg, pr, seatP, hMonth, in pool);
+        double e = FactoryEquipment.SignalExcess(in cell, seatP, hMonth);
+        if (!double.IsNaN(e)) return e / (cell.Seats * seatP);
+        double price = rg.Markets[pr.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(pr, rg, c, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, c);
+        double cap1 = EconomyStep.SeatZeroOrderBase(pr, rg.SlotsPlaced, Discovery.Gate(rg, pr), 1.0, EconomyStep.ProfitFactor(pr, price, mc, c));
+        if (!(cap1 >= 0)) cap1 = 0.0;
+        return ((price - mc) * cap1 - hMonth * seatP) / seatP;
+    }
+
+    /// <summary>(1971) c282ns 器の外の個体の 1 棟の限界の率 s＝(ΔV−h×(u×P))÷(u×P)（u×P＝1 棟の値段・u＝1 棟が買う材料の束の席）。
+    /// ΔV＝1 棟で州の付加価値が増える量（州の能力の式＝人数×取り分×1 人あたりの能力・取り分はエンジンの式 W＞Eps ? 重み÷W : 1÷N〔EconomyStep.cs の fraction〕）。
+    /// (1980) c284nv 同じ POP の器の外の相手の取り分の減りを引く（POP の労働は取り分の和 1）＝ΔV＝人数×(Δf_B×v_B−L)×rk（v＝<see cref="NonSeatValue"/>）・
+    /// Δf_B＝sh1−sh0（sh0＝w0＞Eps ? a÷w0 : 1÷N・sh1＝w0＋d＞Eps ? (a＋d)÷(w0＋d) : 1÷N・a＝重み×s0・d＝重み×ΔS・N＝起きている作り手の数〔B を含む〕）・
+    /// L＝相手の減りの価値＝G(w0)−G(w0＋d)・G(t)＝t＞Eps ? WV_o÷t : V_o÷N（WV_o・V_o＝組から B の分を引いた和）＝人数×Δf×(v_B−v̄)（v̄＝減りで重みを付けた相手の平均）と同じ量・v̄ の割り算はしない。
+    /// 相手がいない（N＝1・W＝0）なら Δf＝0＝ΔV＝0（エンジンは B に全員分を既に配っている＝旧の〈W＝0 なら旧の取り分 0＝全員分〉の枝を消した）。v_B＜v̄ なら ΔV は負のまま（0 で切らない＝新しい下限を作らない）。
+    /// ΔS＝1 棟で実際に増える Scale：席になる工場（置く前の州・Eligible）は完成で Scale に u を足す（World の完成の処理）＝ΔS＝u・取り分の前後は今の Scale の上。
+    /// それ以外（RGO ほか）は完成が BuiltScale（Scale の下限）を上げるだけ＝(1975) c283ns ΔS＝max(0, F1−T0)（F1＝床の後・T0＝棟の無い時にエンジンが寄せる目標＝max(今の下限, 民間の目標)＝<see cref="NonSeatScaleTarget"/>）・
+    /// 取り分の前後は T0 の上（a＝重み×T0・W0＝W＋重み×(T0−Scale)＝追いつきの途中の分を二重に数えない）・Scale は月に k ずつ寄る＝ΔV に k÷(k＋h) を掛けて永続の流れの尺へ直す。
+    /// 候補が W に入らない（労働の財は取り分が Scale に依らない・〈倒産かつ席になる工場〉・POP の外）なら ΔV＝0（s＝−h）。</summary>
+    private static double NonSeatMarginalRate(World w, Region rg, Producer pr, double seatP, double hMonth, in NonSeatPool pool)
+    {
+        var c = w.Coef;
+        double unitP = FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
+        double dv = 0.0;
+        if (NonSeatLaborWeighs(pr, c, rg))
+        {
+            double u = FactoryEquipment.UnitSeats(pr, c, rg.SlotsPlaced);
+            double ds = u, s0 = pr.Scale, rk = 1.0;
+            if (!FactoryEquipment.Eligible(pr))
+            {
+                var (_, f1, t0, k) = NonSeatScaleTarget(w, rg, pr, u);
+                ds = Math.Max(0.0, f1 - t0); s0 = t0;
+                rk = k + hMonth > 0 ? k / (k + hMonth) : 0.0;
+            }
+            double a = pr.LaborWeight * s0;
+            double w0 = pool.W + pr.LaborWeight * (s0 - pr.Scale);
+            double d = pr.LaborWeight * ds;
+            double vB = NonSeatValue(w, rg, pr);
+            double wvo = pool.WV - pr.LaborWeight * pr.Scale * vB, vo = pool.V - vB;   // 組から B の分を引く（組の足しと同じ積の順＝B だけの組なら 0 に戻る）
+            int m = pool.N;
+            double sh0 = w0 > NonSeatShareEps ? a / w0 : 1.0 / m;
+            double sh1 = w0 + d > NonSeatShareEps ? (a + d) / (w0 + d) : 1.0 / m;
+            double lost = (w0 > NonSeatShareEps ? wvo / w0 : vo / m) - (w0 + d > NonSeatShareEps ? wvo / (w0 + d) : vo / m);
+            dv = rg.Pops[pr.LaborPopIndex].Size * ((sh1 - sh0) * vB - lost) * rk;
+        }
+        if (!double.IsFinite(dv)) dv = 0.0;
+        return (dv - hMonth * unitP) / unitP;
+    }
+
+    /// <summary>(1975) c283ns EconomyStep の規模の更新（EconomyStep.cs の catSpeed・floor・scaleTarget の 3 行）の写し＝器の外の個体 q に 1 棟（u）が乗る前と後の Scale の下限と、棟の無い時の目標。
+    /// F0＝今の下限 min(max(ScaleFloor, BuiltScale×(1−休止)), ScaleMax)・F1＝床の後（BuiltScale＋u）・T0＝clamp(1＋margin＋外挿, F0, ScaleMax)・K＝寄る速さ（RGO で魚でなければ ×RgoScaleSpeedFactor）。
+    /// margin はエンジンと同じ式（補助の率×国の資金の割合×民間の持分を値段に乗せる・mc＞1e-9 の時だけ）・値段は市場の値段（エンジンはその月の清算の値段＝近似）。
+    /// エンジンの式が変われば試験 StateBuildMarginalTests.N7 が赤＝この写しを直す。</summary>
+    /// <summary>(1980) c284nv エンジンの取り分の式の分母の閾（EconomyStep.cs の Eps＝laborTotalW＞Eps の写し）。</summary>
+    private const double NonSeatShareEps = 1e-9;
+
+    internal static (double F0, double F1, double T0, double K) NonSeatScaleTarget(World w, Region rg, Producer q, double u)
+    {
+        var c = w.Coef;
+        double catMax = c.ScaleMax, k = c.ScaleAdjustSpeed;
+        if (q.IsRgo && q.GoodId != Catalog.FishId) k = c.ScaleAdjustSpeed * c.RgoScaleSpeedFactor;
+        double f0 = Math.Min(Math.Max(c.ScaleFloor, q.BuiltScale * (1.0 - q.MothballFrac.Value)), catMax);
+        double f1 = Math.Min(Math.Max(c.ScaleFloor, (q.BuiltScale + u) * (1.0 - q.MothballFrac.Value)), catMax);
+        double price = rg.Markets[q.GoodId].Price;
+        double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+        double subEff = q.SubsidyRate.Value * w.FiscalFundingRatio.Value * (1.0 - World.StateProfitShare(q));
+        double margin = mc > 1e-9 ? (price * (1.0 + subEff) - mc) / mc : 0;
+        double t0 = Math.Clamp(1.0 + margin + (q.BuysLabor ? c.InvestExtrapolationWeight * (margin - q.SmoothedMargin) : 0.0), f0, catMax);
+        return (f0, f1, t0, k);
+    }
+
+    internal static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr, RootSupply? rs, FactoryEquipment.SignalAcc[]? cells, NonSeatPool[]? pools)
     {
         if (pr.GoodId < 0 || pr.GoodId >= Catalog.RefPrices.Length || pr.GoodId >= rg.Markets.Length) return new(double.NaN, double.NaN, false);
         if (pr.RecipeName == Simulation.HouseholdRecipeName) return new(double.NaN, double.NaN, false);
@@ -744,10 +893,13 @@ public sealed class UtilityAgent : INationAgent
         }
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
-        double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
-        double scoreBeforeFill = score;
-        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
-        return new(score, eff, worldOpened, scoreBeforeFill);
+        FactoryEquipment.SignalAcc cell = default;   // (1966) c281ss 点数の元を値段の比 eff から州×財の儲けの信号の率 s へ替えた（eff は 0.05 の門・世界の値段・SmoothedMargin の門の水準の読みに残す）
+        if (cells is not null && pr.GoodId < cells.Length) cell = cells[pr.GoodId];
+        else foreach (var q in rg.Producers) if (q.GoodId == pr.GoodId && BuildSignalCounts(q) && FactoryEquipment.SeatUnits(q, w.Coef, rg.SlotsPlaced)) FactoryEquipment.SignalAdd(ref cell, q, q.LastRevenue - q.LastCost);   // (1971) c282ns 集めは席の道の作り手だけ
+        var pool = FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced) ? default : pools is not null && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rg.Pops.Count ? pools[pr.LaborPopIndex] : NonSeatPoolOf(w, rg, pr);   // (1971) 器の外の候補の POP の組（集めの配列が無い公の口はその場で 1 周）・(1980) W から組へ
+        double sig = BuildSignalRate(w, rg, pr, in cell, in pool);
+        double score = sig * (1.0 + FacilityBuildIdleWeight * idle);
+        return new(score, eff, worldOpened, sig);   // (1985) c285fo 正の点数に埋まり FillOf を掛けない＝s が π（埋まりの低い工場は産出と収入が低い）と空いた席を含む分母で埋まりを既に読む（(1614)(1621) の掛けは二重計上）
     }
 
     private static void TryBuildFacility(World w)
@@ -756,8 +908,8 @@ public sealed class UtilityAgent : INationAgent
         if (!(w.FiscalFundingRatio.Value >= 1)) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: true); return; }
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;
-        var pendingRegion = new int[w.Regions.Count];
-        int Pending(Region rg1, Producer pr1) => Math.Max(0, pr1.StateTarget - World.StateUnits(pr1, w.Coef, rg1.SlotsPlaced));   // 国営の待ち（目標−棟）＝月の枠の数えと待ちの財の印で同じ式
+        var pendingRegion = new double[w.Regions.Count];
+        double Pending(Region rg1, Producer pr1) { double u1 = FactoryEquipment.UnitSeats(pr1, w.Coef, rg1.SlotsPlaced); return Math.Max(0, World.StateGap(pr1.StateTarget, pr1.BuiltScale, u1)) / u1; }   // (1953) 国営の待ち＝不足÷1 棟の u（小数の棟）＝月の枠の数えと待ちの財の比で同じ式
         for (int ri0 = 0; ri0 < w.Regions.Count; ri0++)
         {
             var rg0 = w.Regions[ri0];
@@ -768,7 +920,7 @@ public sealed class UtilityAgent : INationAgent
                     monthlyBuild += Calendar.PerDayToPerMonth(pr0.ConstructionPayPerDay);
                     monthlyBuild += World.ConstructionMaterialPerMonth(rg0, pr0, w.Coef);
                 }
-                int pw = Pending(rg0, pr0);
+                double pw = Pending(rg0, pr0);
                 if (pw > 0 && pr0.ConstructionLeft <= 0) { double e0 = NewFacilityOutlayPerMonth(w, rg0, pr0); monthlyBuild += e0 > 0 ? e0 : 0; }
                 pendingRegion[ri0] += pw;
             }
@@ -777,42 +929,47 @@ public sealed class UtilityAgent : INationAgent
         if (Instruments.On) Instruments.AiBuildEnter(w, outlayCap - monthlyBuild, buffer);
         if (monthlyBuild > outlayCap) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: false); return; }
         var bestGr = new int[w.Regions.Count]; var bestScoreR = new double[w.Regions.Count]; for (int i = 0; i < bestGr.Length; i++) bestGr[i] = -1;
-        // (1634) c191fd 旗 SlotWear（2 の⑯ の (d1)）：待ちのある州を丸ごと外さず、その州で待ちのある財だけを +1 棟の候補から外す（同じ財に二重に建てない・同じ州の他の財は選べる）。旗 0 は州ごと外す。
-        bool perGood = w.Coef.SlotWear > 0;
-        var pendGood = new bool[Catalog.Goods.Length];   // 今の州の待ちのある財（州ごとに作り直す）
-        bool Blocked(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length && pendGood[gid];
+        // (1953) c278fb 待ちのある財を +1 棟の候補から外さず、点数に max(0, 1−待ち)（待ち＝その州のその財の不足÷1 棟の u）を掛ける＝傷みで不足が少し正の財も候補に残る（片方向の錠を避ける比例）・待ちが 1 棟以上なら 0＝選ばれない。
+        var pendGood = new double[Catalog.Goods.Length];   // 今の州の財ごとの待ち（州ごとに作り直す）
+        double PendFactor(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length ? Math.Max(0, 1.0 - pendGood[gid]) : 1.0;
         void Consider(int cri, int gid, double sc)
         {
-            if (Blocked(cri, gid)) return;
+            sc *= PendFactor(cri, gid);
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
-        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
+        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（(1985) 埋まりを掛けた旧の規則の点数・FindFactory の絞りは新と同じ）＝Instruments.On の時だけ・世界へは返さない
         if (Instruments.On) { oldGr = new int[w.Regions.Count]; oldScoreR = new double[w.Regions.Count]; for (int i = 0; i < oldGr.Length; i++) oldGr[i] = -1; }
         var firstOf = new Producer?[Catalog.Goods.Length];
+        var sigCells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length];
+        var pools = new NonSeatPool[0];   // (1971) c282ns 州の POP ごとの器の外の組（(1980) W・WV・V・N・州ごとに作り直す・足りなければ伸ばす）
         var rootSupply = new RootSupply(w);
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             var rg = w.Regions[ri];
             if (pendingRegion[ri] > 0)
             {
-                if (!perGood) continue;
+                // (1951) 待ちのある州を丸ごと外す旧の道は消した
                 System.Array.Clear(pendGood);
-                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length && Pending(rg, pq) > 0) pendGood[pq.GoodId] = true;
+                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length) pendGood[pq.GoodId] += Pending(rg, pq);
             }
-            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
+            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 置き済みの州＝財の点数は建てる先の個体（FindFactory）の点数に限る・(1985) 点数に埋まりは掛けない（計器 aib_s の旧の選びだけが埋まりを掛けた旧の規則を数える）
+            if (pools.Length < rg.Pops.Count) pools = new NonSeatPool[rg.Pops.Count];
+            BuildSignalCells(w, rg, sigCells, pools);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
+            if (oldGr is not null) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る・Instruments.On は環の前の 1 回の読み〔oldGr〕を使う＝二重読みの番人）
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
                 if (pr.GoodId >= 0 && pr.GoodId < firstOf.Length) firstOf[pr.GoodId] ??= pr;
-                if (pr.ConstructionLeft > 0 || pr.Bankrupt) continue;
+                if (pr.Bankrupt) continue;   // (1957) c279fb 工事中の作り手も +1 棟の候補（選ばれたら目標だけ上げる・次の工事は今の工事の完成の後）
                 if (pr.GoodId < 0 || pr.GoodId >= Catalog.Goods.Length) continue;
                 if (Catalog.Goods[pr.GoodId].Tier == GoodTier.Service) continue;
-                var val = FacilityBuildScore(w, rg, pr, rootSupply);
+                var val = FacilityBuildScore(w, rg, pr, rootSupply, sigCells, pools);
                 if (double.IsNaN(val.Score))
                 {
                     if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
                     continue;
                 }
+                if (oldGr is not null && !FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced)) Instruments.NsrateRow(w, rg, pr);   // (1980) c284nv nsrate_s：器の外の候補の旧と新の率（計器が自分で数える）
                 double eff = val.Excess;
                 bool worldOpened = val.WorldOpened;
                 if (eff > FacilityBuildMinMargin)
@@ -823,20 +980,19 @@ public sealed class UtilityAgent : INationAgent
                         if (!it.IsLabor && it.Qty > 1e-9 && it.Fill < minFill) { minFill = it.Fill; starved = it.GoodId; }
                     if (starved >= 0 && starved < Catalog.Goods.Length && starved < Catalog.RefPrices.Length
                         && Catalog.Goods[starved].Tier != GoodTier.Service
-                        && World.FindFactory(rg, starved) is { ConstructionLeft: <= 0, Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
+                        && World.FindFactory(rg, starved) is { Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
                         && rootSupply.Of(upstream))
                     {
-                        double us = eff * (1.0 + (1.0 - minFill));
-                        if (oldGr is not null && us > oldScoreR![ri] && !Blocked(ri, starved)) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
-                        if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
+                        double us = BuildSignalRate(w, rg, upstream, in sigCells[starved], upstream.LaborPopIndex >= 0 && upstream.LaborPopIndex < rg.Pops.Count ? pools[upstream.LaborPopIndex] : default(NonSeatPool)) * (1.0 + (1.0 - minFill));   // (1966) c281ss 上流の口の元は上流の財の州×財の信号の率 s（下流の不足→上流の値段と儲け→上流の信号の順＝反証の中・本線の Score と同じ尺）
+                        if (oldGr is not null && (vac ? us * FactoryEquipment.FillOf(upstream) : us) * PendFactor(ri, starved) is var uo && uo > oldScoreR![ri]) { oldScoreR[ri] = uo; oldGr[ri] = starved; }   // (1985) 計器の旧の選び＝(1614)(1621) の旧の規則（上流の口に建てる先の埋まりを掛ける・待ちの比は掛ける）＝世界へは返さない
                         Consider(ri, starved, us);
                     }
                 }
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
-                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri] && !Blocked(ri, pr.GoodId)) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
-                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
+                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数だけが財を選ぶ
+                if (oldGr is not null && (val.Score > 0 && vac ? val.Score * FactoryEquipment.FillOf(pr) : val.Score) * PendFactor(ri, pr.GoodId) is var so && so > oldScoreR![ri]) { oldScoreR[ri] = so; oldGr[ri] = pr.GoodId; }   // (1985) 計器の旧の選び＝(1614)(1621) の旧の規則（正の点数に埋まりを掛ける・絞りの後・待ちの比は掛ける）＝世界へは返さない
                 Consider(ri, pr.GoodId, val.Score);
             }
         }
@@ -856,10 +1012,13 @@ public sealed class UtilityAgent : INationAgent
             if (monthlyBuild > outlayCap) break;
             var bp = World.FindFactory(w.Regions[ri], bestGr[ri]);
             if (bp is null) continue;
-            double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp);
+            int target1 = Math.Max(bp.StateTarget, World.FloorUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced)) + 1;   // (1957) 今の目標か切り捨ての棟の大きい方から 1 棟上げる
+            double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp, target1);   // (1953) 上げた後の目標の ρ で数える
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
-            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced) + 1);
-            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
+            bool inBuild = bp.ConstructionLeft > 0;   // (1957) 工事中の作り手は目標だけ上がる＝今の工事は入口の数え（上の輪）に入っている・上げた分は今の工事の完成の後に着工する
+            w.SetStateTarget(ri, bestGr[ri], target1);
+            if (Instruments.On) { if (inBuild) Instruments.AiBuildRaisedInBuild(w); else Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0); }
+            if (inBuild) { monthlyBuild += est > 0 ? est : 0; continue; }   // (1957) 今の工事は入口の輪で数えた＝足すのは上げた 1 棟の見込み est（工事中でない作り手の待ちの e0 と同じ式）＝同じ四半期の上げも枠を通る（腕の前の反証役の中 2）
             if (bp.ConstructionLeft > 0)
             {
                 monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
@@ -869,10 +1028,12 @@ public sealed class UtilityAgent : INationAgent
         }
     }
 
-    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp)
+    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp) => NewFacilityOutlayPerMonth(w, rg, bp, bp.StateTarget);
+    internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp, int target)
     {
-        double payPerDay = World.FactoryPayPerDay(bp.GoodId, w.Coef, out _);
-        return Calendar.PerDayToPerMonth(payPerDay) + World.ConstructionMaterialPerMonth(rg, bp, w.Coef);
+        double rho = World.BuildRatio(bp, w.Coef, rg.SlotsPlaced, target);   // (1953) 次の着工の ρ＝k÷u（目標 target の時）
+        double payPerDay = World.FactoryPayPerDay(bp.GoodId, w.Coef, out _) * rho;
+        return Calendar.PerDayToPerMonth(payPerDay) + World.ConstructionMaterialPerMonth(rg, bp, w.Coef, rho);   // 材料も同じ ρ
     }
 
     internal static void Apply(World w, Stance s)
@@ -1063,22 +1224,11 @@ public sealed class UtilityAgent : INationAgent
                     if (Catalog.Goods[pr.GoodId].Tier == GoodTier.Service) continue;
                     if (Catalog.FactorySpec(pr.GoodId).Category == "軍需")
                     {
-                        bool want = atWar && fiscalStress < 0.5;
-                        if (pr.Subsidized != want)
-                        {
-                            if (Instruments.On) Instruments.SubsidyWrite(w, rg, pr, want);
-                            w.SetSubsidy(ri, pr.GoodId, want);
-                        }
-                    }
-                    else if (w.Coef.AiDevelopmentalSubsidy > 0 && s == Stance.Industrialize
-                             && Catalog.Goods[pr.GoodId].Tier is GoodTier.Intermediate or GoodTier.Producer)
-                    {
-                        bool want = !atWar && fiscalStress < 0.5 && pr.SmoothedMargin < 0 && !pr.Bankrupt;
-                        if (pr.Subsidized != want)
-                        {
-                            if (Instruments.On) Instruments.SubsidyWrite(w, rg, pr, want);
-                            w.SetSubsidy(ri, pr.GoodId, want);
-                        }
+                        // (1918) c269sb 条件が立つ決めの度に今の赤字の割合（1−値段÷mc）を書き直す＝比例・上乗せを含む採算は読まない（点けて消すの往復を作らない）。
+                        //   発展の補助の枝と旗 AiDevelopmentalSubsidy は枝ごと消した（既定 0 で効き 0）。
+                        bool want = atWar && fiscalStress < 0.5, was = pr.Subsidized;
+                        if (want || was) w.SetSubsidy(ri, pr.GoodId, want);
+                        // (1929) c271tq 計器 SubsidyWrite の呼びは消した（常に 0 の列ごと・行数を保つ）
                     }
                 }
             }
@@ -1094,7 +1244,7 @@ public sealed class UtilityAgent : INationAgent
                         if (pr.BuiltScale > 1e-9 && w.CanSellFactory(ri, pr.GoodId).Ok)
                         {
                             if (Instruments.On) Instruments.FireSaleFired(w, rg, pr);
-                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;
+                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.FloorUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;   // (1957) 切り捨ての棟から 1 棟（持ち過ぎ 1 棟か持分の全部＝売りの規則に入る）
                         }
                     }
                     if (sold) break;
@@ -1237,7 +1387,7 @@ public static class SelfPlayMatch
                 return new NationStanding(w.Region.Name, NationalScore.Standing(w),
                     w.MeanIndustrialization, NationalScore.MeanSatisfaction(w), w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
                     w.TotalPopulation, w.SelfPower?.Military ?? 0, w.Polity, w.WarDeadCumulative, w.Tariff,
-                    w.Suffrage, w.EducationLaw, w.Censorship, w.LaborUnion, w.WorkHours, w.CornLaws, w.LandReform, w.SerfEmancipation, w.Pension,
+                    w.Suffrage, w.EducationLaw, w.Censorship, w.LaborUnion, w.WorkHours, w.CornLaws, w.LandReform, w.SerfEmancipation, w.SocialSecurityLaw == SocialSecurityLaw.Pension ? ReformLevel.Full : ReformLevel.None,
                     PoliticalQuantities.MilitaryPoliticalRatio(w), w.ConscriptionLaw,
                     w.SelfPower?.BaseName ?? w.Region.Name,
                     (w.SelfPower is { } sp2 ? sim.Diplomacy.Suzerain(sp2)?.BaseName : null) ?? "",
@@ -1479,7 +1629,7 @@ public static class SelfPlayMatch
         double ex = 0, im = 0;
         if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
         if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-        return (ex + im) * w.Coef.ClearingsPerYear / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
+        return Calendar.PerMonthToPerYear(ex + im) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
     }
 
     private const int JumpRankSteps = 10;

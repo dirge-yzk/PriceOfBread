@@ -86,6 +86,7 @@ while i < len(lines):
         if rid in JUDGE: cells[8] = JUDGE[rid]; changed.append(rid)
         if rid in SCREEN_NOTE: cells[8] = SCREEN_NOTE[rid]; changed.append(rid)
         if rid == 'S01-H006d':
+            # (1936) 注：(1931) c272js で株式会社の行・JointStockInvestBonus・1.6 倍は消えた。ここは消える前の台帳の写しを作る一回きりの台本（読み直さない）
             cells[4] = 'EconomyStep.cs:1004:JointStockInvestBonus'
             cells[2] = '制度の効き（株式会社）'
             cells[3] = '株式会社＝工業化の投資×1.6（L652）'

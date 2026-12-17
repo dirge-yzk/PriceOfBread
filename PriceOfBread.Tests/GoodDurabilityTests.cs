@@ -16,7 +16,8 @@ public class GoodDurabilityTests
         Catalog.FruitId or Catalog.FishId or Catalog.VegetableId or Catalog.PotatoId => 0.20,                                             // 果実・漁獲・野菜・ジャガイモ（生鮮塊茎）
         Catalog.LivestockId or Catalog.MeatId => 0.15,                                                           // 畜産・肉
         Catalog.SugarCaneId => 0.10,                                                                 // サトウキビ
-        Catalog.WheatId or Catalog.FlourId or Catalog.TobaccoLeafId or Catalog.PreservedMeatId or Catalog.BeerId or Catalog.FodderId or Catalog.MaizeId or Catalog.RiceId => 0.06,                    // 麦・小麦粉・葉煙草・加工肉・ビール・飼料・トウモロコシ・米（乾燥穀粒）。デ9：米(102)は従来defaultに落ち0.005＝鋼並みの保存性で米在庫が永久滞留し価格床を作りえた。乾燥穀粒0.06へ（麦・トウモロコシと一貫）
+        Catalog.WheatId or Catalog.FlourId or Catalog.TobaccoLeafId or Catalog.PreservedMeatId or Catalog.FodderId or Catalog.MaizeId or Catalog.RiceId => 0.06,                    // 麦・小麦粉・葉煙草・加工肉・ビール・飼料・トウモロコシ・米（乾燥穀粒）。デ9：米(102)は従来defaultに落ち0.005＝鋼並みの保存性で米在庫が永久滞留し価格床を作りえた。乾燥穀粒0.06へ（麦・トウモロコシと一貫）
+        Catalog.LiquorId => 0.044,                                                              // (2001) c288sk 酒＝ビール 0.06 と蒸留酒 0.005 の必要の重みの平均（(0.12×0.06＋0.05×0.005)÷0.17＝0.0438）
         Catalog.HorseId => 0.04,                                                                // 馬（B6レビュー2026-07-19）：生体在庫の飼養損耗＝金属既定0.005に落とすと馬余りが半永久滞留し価格床になる。革(0.02)と飼料(0.06)の間
         Catalog.TimberId or Catalog.SilkId or Catalog.CinchonaBarkId or Catalog.PalmOilId or Catalog.CocoaId or Catalog.SulfuricAcidId or Catalog.SodaAshId or Catalog.GunpowderId or Catalog.DriedFishId or Catalog.TobaccoId
             or Catalog.ChocolateId or Catalog.TeaId or Catalog.CoffeeId or Catalog.MedicineId or Catalog.QuinineId or Catalog.CheeseId or Catalog.GuanoId => 0.03,                    // 木・生糸・嗜好品原料・薬・化学・パルプ・チーズ・グアノ等（半生鮮）
@@ -31,7 +32,7 @@ public class GoodDurabilityTests
     [Fact]
     public void 全ての財で表の損耗の率は旧のswitchの値とビットまで同じ()
     {
-        Assert.Equal(124, Catalog.Goods.Length);   // (1873) c258dg クロムとダイナマイトを消して 124・財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
+        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124・財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
         var bad = new List<string>();
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {

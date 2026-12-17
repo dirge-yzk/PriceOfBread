@@ -1,0 +1,43 @@
+パンの値段（Price of Bread）利用の許諾 第 1 版
+Copyright (c) 2026 dirge-yzk. All rights reserved.
+
+このリポジトリにある作者の著作物（ソースコード・データ・文書・画像などのうち、第三者の素材を除く物。以下「本作」）の権利は作者が持ちます。次の範囲では、作者に断らずに使ってかまいません。
+
+■ 断らずにしてよいこと
+1. 本作を遊ぶこと。ソースコードを読むこと。改変していない本作を、自分で遊ぶためにビルドすること。
+2. Mod を作って配ること。Mod とは、本作が読み込む形に合わせて自分で作ったファイル（データ・画像・文章など）で、本作のエンジン（PriceOfBread.* のソースコードとそこから作った実行ファイル）を含まず、書き換えもしない物を言います。配ってよいのは自分で作った部分だけです。本作のファイルを丸ごと写して配ることはしないでください。
+3. 本作を遊ぶ動画・配信・画面写真・記事などを作って公開すること。収益化してもかまいません。
+
+■ してはいけないこと
+1. 本作そのもの（ソースコード・ビルドした実行ファイル・データのファイル）を、全部でも一部でも、改変の有無にかかわらず、他の人へ配ること・公開すること。
+2. 本作のエンジンを改変すること。改変したエンジンやそこから作った物を配ること・公開すること。
+3. 自分が本作の作者であると名乗ること。Mod や派生の物を、作者の公式の物であるかのように示すこと。
+
+■ その他
+- 第三者の素材（字体・地図・絵画・部品など）は、それぞれの許諾に従います。一覧は THIRD_PARTY_NOTICES.md にあります。
+- 本作は現状のまま提供され、何の保証もありません。本作を使ったことで起きた損害について、作者は責任を負いません。
+- この許諾にない使い方をしたい時は、作者に問い合わせてください。
+- 日本語の文と英語の文が食い違う時は、日本語の文が優先します。
+
+---
+
+Price of Bread License, version 1
+Copyright (c) 2026 dirge-yzk. All rights reserved.
+
+All rights in the author's works in this repository (source code, data, documents, images and the like, excluding third-party materials; "the Work") are reserved by the author. You may do the following without asking.
+
+You MAY:
+1. Play the Work, read its source code, and build an unmodified copy of the Work for your own play.
+2. Make and distribute mods. A mod is a set of files you made yourself (data, images, text, etc.) in a format the Work can load, which neither contains nor alters the Work's engine (the PriceOfBread.* source code and executables built from it). Distribute only the parts you made; do not copy and distribute the Work's files wholesale.
+3. Make and publish videos, streams, screenshots, articles and similar content showing the Work, including monetized content.
+
+You MAY NOT:
+1. Distribute or publish the Work itself (source code, built executables or data files), in whole or in part, modified or not.
+2. Modify the Work's engine, or distribute or publish a modified engine or anything built from one.
+3. Claim to be the author of the Work, or present a mod or derivative as an official release by the author.
+
+Other terms:
+- Third-party materials (fonts, maps, paintings, libraries, etc.) are governed by their own licenses, listed in THIRD_PARTY_NOTICES.md.
+- The Work is provided "as is", without warranty of any kind. The author is not liable for any damages arising from its use.
+- For uses not covered here, contact the author.
+- If the Japanese and English texts differ, the Japanese text governs.

@@ -94,7 +94,7 @@ public static partial class Instruments
     {
         var c = w.Coef;
         int g = p.GoodId;
-        if (!(c.FactorySlots > 0) || !(c.RecipeEquipment > 0) || !r.SlotsPlaced || w.WarmupFrozen) return 0.0;
+        if (!r.SlotsPlaced || w.WarmupFrozen) return 0.0;
         if (!p.BuysLabor || p.IsRgo || g < 0 || g >= Catalog.Goods.Length || Catalog.Goods[g].Tier == GoodTier.Service) return 0.0;
         if (p.Scale != 0 || p.Bankrupt) return 0.0;
         double gate = Discovery.Gate(r, p);
@@ -121,7 +121,7 @@ public static partial class Instruments
     {
         var c = w.Coef;
         int g = p.GoodId;
-        if (!(c.FactorySlots > 0) || !(c.RecipeEquipment > 0) || !r.SlotsPlaced || w.WarmupFrozen) return 0;
+        if (!r.SlotsPlaced || w.WarmupFrozen) return 0;
         if (!p.BuysLabor || p.IsRgo || g < 0 || g >= Catalog.Goods.Length || Catalog.Goods[g].Tier == GoodTier.Service) return 0;
         if (!(p.Scale > 0 && p.Scale < 1) || p.Bankrupt) return 0;
         return Discovery.Gate(r, p) > 0 ? 1 : 0;

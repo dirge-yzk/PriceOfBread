@@ -1,0 +1,11 @@
+# (1953) c278fb 突然変異の表（使い捨ての木 D:/PoB_work/c278fb_mut・実装の頭 79f54922e・台本 scripts/instruments/c278fb/mut_run.sh と mut.py）
+# m0＝何もしない実装（SimCore を 04e1aa5e7 に戻す）・m1 着工の rho を外す・m2 完成の席を満額 u に戻す・m3 W の材料の rho を外す・m4 E の材料の rho を外す
+# m5 待ちの財を外す旧の形・m6 半棟の閾値を戻す・m7 売る席を N 丸ごとに。列＝赤になった試験（StateFractionalBuildTests の T1〜T5・T1E）。生の trx は D:/PoB_work/c278fb_work/mut_m*.trx
+m0	赤: T1 T1E T2 T3 T4 	total="6"
+m1	赤: T1 T3 	total="6"
+m2	赤: T1 T3 	total="6"
+m3	赤: T1 	total="6"
+m4	赤: T1E 	total="6"
+m5	赤: T2 	total="6"
+m6	赤: T1 T3 	total="6"
+m7	赤: T4 	total="6"

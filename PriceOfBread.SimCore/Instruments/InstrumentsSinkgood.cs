@@ -23,7 +23,7 @@ public static partial class Instruments
         int n = r.Producers.Count;
         var wt = new double[n]; var fr = new double[n];
         var total = new Dictionary<int, double>(); var count = new Dictionary<int, int>();
-        bool eqOn = c is not null && c.RecipeEquipment > 0;   // エンジンの FactoryEquipment.On（助走の凍結は四半期の末には無い）。c＝null は装置の項なし
+        bool eqOn = c is not null;   // エンジンの FactoryEquipment.On（助走の凍結は四半期の末には無い）。c＝null は装置の項なし
         var inGroup = new bool[n];
         for (int i = 0; i < n; i++)
         {

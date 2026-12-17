@@ -1,0 +1,34 @@
+=== 恒等の判定（測った種で一致） m1926z（2026-12-16 00:34:37）===
+測った木：D:/PoB_work/wt_m1926A（HEAD fd6c33608・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1926A/scripts/instruments/ident/ident.cfg
+宣言：grown=['trnation_s', 'nation_s'] tests_delta=2
+腕 a：rc=0 end=2026-12-16 00:20:07
+腕 b：rc=0 end=2026-12-16 00:34:37
+腕 t：rc=0 end=2026-12-16 00:06:15
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：7ce3451a415c907e
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 7ce3451a415c907e
+[素の 5 種] b5_ia_5.txt 対 b5_20261215_m1921
+  ○ 改行だけの不一致（違う行 164・CR は腕 164 個・基準 0 個・本文は全行一致・178 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261215_m1921.cost
+  ○ 件数の行 46 本・推定 233.2 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: 7ce3451a415c907e
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261215_m1921_ins
+  ○ 改行だけの不一致（違う行 165・CR は腕 165 個・基準 0 個・本文は全行一致・179 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261215_m1921_ins.cost
+  ○ 件数の行 46 本・推定 232.5 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 E:/PoB_work/ident_m1926z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1921/base_ins
+  基準 1468 本・腕 1468 本・バイト一致 1428 本
+  列が増えた表（--grown-ok の宣言）20 本：nation_s1.tsv+1列・nation_s10.tsv+1列・nation_s2.tsv+1列・nation_s3.tsv+1列・nation_s4.tsv+1列・nation_s5.tsv+1列
+  既知の揺れの列だけが違う表 20 本：burscan_s:seconds×10・clock_s:worldTotalPerMonth@kind=C×10
+  ○ 計器の表は恒等（バイト一致 1428・既知の揺れ 20・宣言された増減 20）
+  内訳：共通の表 1468 本＝バイト一致 1428＋既知の揺れ 20＋列が増えた 20＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1468）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261215_m1921.txt（タグの行を除く）
+  ○ タグの行以外が一致（5339 行）
+[テストの数] --list-tests
+  ○ Category!=FullLength 4055（基準 4053+2 を宣言）・FullLength 6（基準 6）
+  ○ 分けた形：H1 36＋H2 94＋I1 345＋I2 434＋R 2803＝3712（Tests の Category!=FullLength 3712・重なり 0）
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等

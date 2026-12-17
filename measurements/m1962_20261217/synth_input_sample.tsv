@@ -1,0 +1,3 @@
+quarter	year	nation	region	tier	activeFlag	populationK	investorSizeK	investorSavingsStock	capitalistSavingsStock	investorEarnedPerMonth	industrializationIndex	productiveIndustrializationIndex	factoryScale	judgedMonthsCount	monthsCount	desiredMoneyPerMonth	budgetMoneyPerMonth	plannedMoneyPerMonth	plannedUnitsPerMonth	builtUnitsPerMonth	paidPerMonth	termMonthsCount	desiringMonthsCount	gainWithTechMean	satMean	crowdingPremiumMean	financialHeatMean	hurdleMean	netReturnMean	absorbFactorMean	desiredUnitsMean	unitMoneyMean
+5	1784	イギリス	R00	Core	1	500	0	0	0	1000	0	0	0	0	0	60.0	1	1	0	0	1	3	3	1.2	1.0	0.0	0.0	0.7	0.5	1	0.6	100
+6	1784	イギリス	R00	Core	1	500	0	0	0	1000	0	0	0	0	0	60.0	1	1	0	0	1	3	3	1.2	1.0	0.0	0.0	0.7	0.5	1	0.6	100

@@ -42,9 +42,12 @@ public class PowerByRecipeTests
         double[] Boosts(double coal, double elec)
         {
             var sim = Board(50);
-            var c = sim.World.Coef; c.FactorySlots = 0; c.ScaleEconomyGain = 0;
-            Months(sim, 3, coal, elec);
-            return sim.World.Region.Producers.Select(s => LaborFactory(s) ? s.Capacity / (s.HeadsLastMonth * s.Productivity) : double.NaN).ToArray();
+            var c = sim.World.Coef; c.ScaleEconomyGain = 0;
+            Months(sim, 2, coal, elec);
+            var sc0 = sim.World.Region.Producers.Select(s => s.Scale).ToArray(); bool placed = sim.World.Region.SlotsPlaced;   // (1951) 席の道では能力＝（傷んだ後の）席×素の能力×倍＝月の頭の席で割って倍を読む
+            Months(sim, 1, coal, elec);
+            var ps = sim.World.Region.Producers;
+            return ps.Select((s, i) => LaborFactory(s) ? (FactoryEquipment.Eligible(s) && placed ? (sc0[i] > 0 ? s.Capacity / sc0[i] : double.NaN) : s.Capacity / (s.HeadsLastMonth * s.Productivity)) : double.NaN).ToArray();
         }
         var cheap = Boosts(1e-4, 1e-4);
         var dear = Boosts(1e4, 1e4);

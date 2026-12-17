@@ -14,10 +14,9 @@ public class FactorySlotTests
         EducationLaw = EducationLaw.Religious,
     };
 
-    private static Simulation Make(ulong seed, double slots, double years = 1.5)
+    private static Simulation Make(ulong seed, double years = 1.5)
     {
         var sim = new Simulation(Fr(seed), new NullAgent());
-        sim.World.Coef.FactorySlots = slots;
         sim.World.Coef.SlotCapitalYears = years;
         return sim;
     }
@@ -47,20 +46,18 @@ public class FactorySlotTests
 
     /// <summary>(1606) c184sb 旗 SlotWear の既定は 1（民間の席の傷みと国営の 1 棟の 1 本の式）。傷みの率は工業化度と同じ係数（0.003）。</summary>
     [Fact]
-    public void 旗SlotWearは既定1()
+    public void 席の傷みの率は工業化度と同じ係数0_003()
     {
         var c = new Coefficients();
-        Assert.Equal(1.0, c.SlotWear);
         Assert.Equal(0.003, c.IndDepreciation);
     }
 
     /// <summary>(1602) 既定 1。助走の無い世界（単独の Simulation）では置きの入口は月の頭（EconomyStep.cs:708）＝最初の月の頭は頭数が無く置かず、頭数が立った後の月の頭に置く。
     /// 1 四半期の後、置き済みの州があり、その席の和は 0 でない。旗 0 の対照は置かない。</summary>
     [Fact]
-    public void 旗は既定1_助走の無い世界では頭数が立った後の月の頭に置き_席は0でない()
+    public void 助走の無い世界では頭数が立った後の月の頭に置き_席は0でない()
     {
         var c = new Coefficients();
-        Assert.Equal(1.0, c.FactorySlots);
         Assert.Equal(1.5, c.SlotCapitalYears);
         var sim = new Simulation(Fr(31), new NullAgent());
         sim.Run(1);
@@ -71,15 +68,12 @@ public class FactorySlotTests
             double seats = r.Producers.Where(FactoryEquipment.Eligible).Sum(p => p.Scale);
             Assert.True(seats > 0.01, $"{r.Name} 置き済みの州の席の和 {seats}（全ての工場が席 0 で置かれた？）");
         }
-        var off = Make(31, 0);
-        off.Run(1);
-        Assert.All(off.World.Regions, r => Assert.False(r.SlotsPlaced));
     }
 
     [Fact]
     public void T1_置きは直に代入_素のlで割る_Scale0の工場も置く_能力は頭数の式と一致()
     {
-        var w = Make(32, 1).World;
+        var w = Make(32).World;
         var (r, ps) = Four(w);
         ps[0].HeadsLastMonth = 10; ps[0].Scale = 0.3; ps[0].BuiltScale = 0.1;   // (1750) c223se 電化の省人を消した＝l は名前どおり
         ps[1].HeadsLastMonth = 4; ps[1].Scale = 0;                                                    // Scale 0＝新÷旧の比が作れない
@@ -103,7 +97,7 @@ public class FactorySlotTests
     [Fact]
     public void T2_席は建った束をBで割った分だけ増える_和は保たれない_利幅に比例()
     {
-        var w = Make(33, 1, 2.0).World;
+        var w = Make(33, 2.0).World;
         var (r, ps) = Four(w);
         ps[0].Scale = 0; ps[0].SmoothedMargin = 1.0;
         ps[1].Scale = 2.0; ps[1].SmoothedMargin = 3.0;
@@ -122,7 +116,7 @@ public class FactorySlotTests
     [Fact]
     public void T3_頭数や人口を変えても席の能力は変わらない()
     {
-        var w = Make(34, 1).World;
+        var w = Make(34).World;
         var (r, ps) = Four(w);
         ps[0].Scale = 2.0;
         double c0 = FactoryEquipment.SlotCapacity(ps[0], 1.7);
@@ -138,7 +132,7 @@ public class FactorySlotTests
     [Fact]
     public void T4_α_建設が席を足さない盤面で12か月回すと民間と国営の席は傷みの率で減る()
     {
-        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        var sim = FactorySlotLinkTests.Make(1e12); var w = sim.World;
         Assert.Equal(0.003, w.Coef.IndDepreciation);
         var r = FactorySlotLinkTests.Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
@@ -168,39 +162,13 @@ public class FactorySlotTests
         Assert.True(open[0].BuiltScale < (1.0 - 0.03) * built0[fac.IndexOf(open[0])], "国営だけの工場の国営の席が傷んでいない");
     }
 
-    /// <summary>(1602) ⑤ の旧の T4 の盤面を旗 SlotWear 0 で回す対照（旗 0 の道は残す＝(1606) の後も席は減価しない）。</summary>
-    [Fact]
-    public void T4_旗SlotWear0では建設が席を足さない盤面で12か月回しても民間と国営の席は減らない()
-    {
-        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
-        w.Coef.SlotWear = 0;
-        var r = FactorySlotLinkTests.Board(w);
-        FactoryEquipment.PlaceSlots(r, w.Coef);
-        Assert.True(r.SlotsPlaced);
-        var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
-        var open = fac.Where(p => p.Scale > 0).ToList();
-        Assert.True(open.Count >= 4, "席を置いた工場が足りない " + open.Count);
-        open[0].BuiltScale = open[0].Scale;           // 国営だけ
-        open[1].BuiltScale = 0.5 * open[1].Scale;     // 国営と民間が混ざる
-        double sum0 = fac.Sum(p => p.Scale);
-        double priv0 = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale));
-        var built0 = fac.Select(p => p.BuiltScale).ToArray();
-        Assert.True(priv0 * w.Coef.IndDepreciation > 1e-3, $"民間の席が小さすぎて減価が見えない priv={priv0}");
-        for (int m = 0; m < 12; m++) EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        double sum1 = fac.Sum(p => p.Scale);
-        Assert.True(sum1 >= sum0 - 1e-9 * sum0, $"席の和が減った {sum0}→{sum1}");
-        Assert.True(sum1 - sum0 < 1e-6, $"建設が席を足さない盤面なのに席が増えた {sum0}→{sum1}");
-        for (int k = 0; k < fac.Count; k++) Assert.Equal(built0[k], fac[k].BuiltScale, 12);
-        Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は減らない
-    }
-
     /// <summary>(1606) c184sb ③ (β)：国営の 1 棟の席（UnitSeats）＝同じ量の建った束を民間の席の増え（DistributeSlots）に渡した時の席の和。
     /// 束＝国営の建設が買う材料の束（0.6×費用÷束の参照の費用）・期待は試験が手で数える（0.6×費用÷(束×B)・B＝1.5×(7÷0.5×0.31×12)÷(束×1.67)）。
     /// 旗 SlotWear 0 の 1 棟＝費用÷(B×束×1.67)＝0.2% 大きい席の差で赤（桁 3 で見える：軽工業 384 対 384.77）。</summary>
     [Fact]
     public void T5β_国営の1棟の席は同じ建った束の民間の席の増えと同じ式()
     {
-        var w = Make(36, 1).World;
+        var w = Make(36).World;
         var (r, ps) = Four(w);
         r.SlotsPlaced = true;
         var p = ps[0];
@@ -220,7 +188,7 @@ public class FactorySlotTests
     [Fact]
     public void T5_Scale0の工場にも利幅が正なら配られる()
     {
-        var w = Make(36, 1).World;
+        var w = Make(36).World;
         var (r, ps) = Four(w);
         ps[3].Scale = 0; ps[3].SmoothedMargin = 2.0;
         double given = FactoryEquipment.DistributeSlots(r, w.Coef, 0.1, null);
@@ -232,7 +200,7 @@ public class FactorySlotTests
     [Fact]
     public void T6_投入の届かない工場には配られない_重みが全て0なら等分()
     {
-        var w = Make(37, 1).World;
+        var w = Make(37).World;
         var (r, ps) = Four(w);
         ps[0].SmoothedMargin = 1.0; ps[0].LastInputFill = 0.0;
         ps[1].SmoothedMargin = 1.0; ps[1].LastInputFill = 1.0;
@@ -240,7 +208,7 @@ public class FactorySlotTests
         Assert.Equal(0.0, ps[0].Scale, 12);
         Assert.Equal(given, ps[1].Scale, 12);
         // 投入の充足が部分的なら重みは 利幅×充足（0.25 : 1 → 0.2 : 0.8）
-        var w4 = Make(37, 1).World;
+        var w4 = Make(37).World;
         var (r4, hs) = Four(w4);
         hs[0].SmoothedMargin = 1.0; hs[0].LastInputFill = 0.25;
         hs[1].SmoothedMargin = 1.0; hs[1].LastInputFill = 1.0;
@@ -248,7 +216,7 @@ public class FactorySlotTests
         Assert.Equal(0.2 * g4, hs[0].Scale, 12);
         Assert.Equal(0.8 * g4, hs[1].Scale, 12);
         // 重みの和が 0（全員が利幅 0）なら候補に等分
-        var w2 = Make(37, 1).World;
+        var w2 = Make(37).World;
         var (r2, qs) = Four(w2);
         int cand = r2.Producers.Count(p => FactoryEquipment.Eligible(p) && Discovery.Gate(r2, p) > 0 && !p.Bankrupt);
         double g2 = FactoryEquipment.DistributeSlots(r2, w2.Coef, 0.1, null);
@@ -256,7 +224,7 @@ public class FactorySlotTests
         Assert.Equal(g2 / cand, qs[0].Scale, 12);
         Assert.Equal(g2 / cand, qs[3].Scale, 12);
         // NaN の利幅は 0 側へ倒す
-        var w3 = Make(37, 1).World;
+        var w3 = Make(37).World;
         var (r3, zs) = Four(w3);
         zs[0].SmoothedMargin = double.NaN; zs[1].SmoothedMargin = 1.0;
         FactoryEquipment.DistributeSlots(r3, w3.Coef, 0.1, null);
@@ -269,7 +237,7 @@ public class FactorySlotTests
     [Fact]
     public void T9_倒産と門の閉じた工場は置きで0_眠りの工場は取り分から席を得る_頭数の無い州は置かない()
     {
-        var w = Make(39, 1).World;
+        var w = Make(39).World;
         Region? rr = null; List<Producer>? open = null; Producer? closed = null;
         foreach (var x in w.Regions)
         {
@@ -300,12 +268,6 @@ public class FactorySlotTests
         Assert.Equal(0.0, ps[2].Scale); Assert.Equal(0.0, ps[2].BuiltScale);
         Assert.Equal(0.0, cl.Scale);
         Assert.Equal(0.0, ps[3].Scale);
-        // 旗 0：同じ盤面で置かない
-        var w0 = Make(39, 0).World;
-        var r0 = w0.Regions[w.Regions.IndexOf(r)];
-        foreach (var p in r0.Producers) if (FactoryEquipment.Eligible(p)) p.HeadsLastMonth = 10;
-        FactoryEquipment.PlaceSlots(r0, w0.Coef);
-        Assert.False(r0.SlotsPlaced, "旗 0 で置かれた");
     }
 
     /// <summary>(1602) ③ (δ)：旗 1 の置き済みの州で国営の目標の動詞 +1 が 1 棟を建てる。完成で BuiltScale と Scale が 1 棟の席だけ増える
@@ -314,7 +276,7 @@ public class FactorySlotTests
     [Fact]
     public void T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ()
     {
-        var sim = Make(53, 1); var w = sim.World;
+        var sim = Make(53); var w = sim.World;
         sim.Run(1);
         int tried = 0;
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
@@ -350,7 +312,7 @@ public class FactorySlotTests
     [Fact]
     public void T12_旗1で1棟に満たない国営の持分も目標0で売り切れる()
     {
-        var sim = Make(53, 1); var w = sim.World;
+        var sim = Make(53); var w = sim.World;
         sim.Run(1);
         int tried = 0;
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced && x.InvestorPopIndex >= 0))
@@ -383,7 +345,7 @@ public class FactorySlotTests
     [Fact]
     public void T11_旗1の頭数は注入された人数_席を超えない()
     {
-        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        var sim = FactorySlotLinkTests.Make(1e12); var w = sim.World;
         var r = FactorySlotLinkTests.Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -406,7 +368,7 @@ public class FactorySlotTests
     [Fact]
     public void T7_旗1で1四半期回すと置きが済み_能力は席の式_保存則と型のセーブの往復()
     {
-        var sim = Make(38, 1);
+        var sim = Make(38);
         sim.Run(2);
         var w = sim.World;
         int placed = 0, checkedN = 0;
@@ -430,7 +392,6 @@ public class FactorySlotTests
     public void T8_助走の終わりに置きが済み_型のセーブの往復が同じ版で一致()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) n.World.Coef.FactorySlots = 1;
         sim.WarmupEconomy(2);
         int placed = sim.Nations.Sum(n => n.World.Regions.Count(r => r.SlotsPlaced));
         Assert.True(placed > 0, "助走の終わりの置きが 1 州も済んでいない");
@@ -451,10 +412,10 @@ public class FactorySlotTests
 [Collection("Instruments")]
 public class FactorySlotLinkTests
 {
-    internal static Simulation Make(double slots, double years = 1.5, ulong seed = 41)
+    internal static Simulation Make(double years = 1.5, ulong seed = 41)
     {
         var sc = NationConfig.Britain().ToScenario(seed, sharedWorld: true);
-        var co = new Coefficients { FactorySlots = slots, SlotCapitalYears = years };
+        var co = new Coefficients { SlotCapitalYears = years };
         typeof(Scenario).GetProperty(nameof(Scenario.Coef))!.SetValue(sc, co);
         return new Simulation(sc, new NullAgent());
     }
@@ -502,7 +463,7 @@ public class FactorySlotLinkTests
             // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝この盤面（頭数を置いただけで産出のほぼ無い工場）は o≈0.003 で、建った束÷B が 2.6e-5＝前提〈1e-3 を超える〉を割った。
             //   盤面の B を小さく（席 1 つの束の年 1.5→0.01）して建った束を席の単位で大きく読む＝席の和の増え＝建った束÷B−傷み の検査は同じ。Assert の文と閾値は変えない。
             const double years = 0.01;
-            var sim = Make(1, years); var w = sim.World; var r = Board(w);
+            var sim = Make(years); var w = sim.World; var r = Board(w);
             FactoryEquipment.PlaceSlots(r, w.Coef);
             Assert.True(r.SlotsPlaced, "席が置かれていない");
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
@@ -527,7 +488,7 @@ public class FactorySlotLinkTests
     [Fact]
     public void ii_1か月で民間の席も国営の席も傷みの率で減り混ざった工場の国営持分は保つ()
     {
-        var sim = Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝傷みだけを読む
+        var sim = Make(1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝傷みだけを読む
         var r = Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -550,7 +511,7 @@ public class FactorySlotLinkTests
     {
         double[] Cap(double layerMul, out double heads, out double seats, out double layer, out int n)
         {
-            var sim = Make(1); var w = sim.World;
+            var sim = Make(); var w = sim.World;
             var r = Board(w);
             FactoryEquipment.PlaceSlots(r, w.Coef);
             var fac = r.Producers.Where(p => Open(r, p)).ToList();
@@ -586,7 +547,7 @@ public class FactorySlotLinkTests
             //   錨を、同じ種の同じ盤面（Board＋PlaceSlots で 1 か月）で稼働（産出÷能力）が最も高い門の開いた工場に選ぶ＝席 0 の工場が席を得る検査は同じ。Assert の文と閾値は変えない。
             int ai = -1; double best = 0;
             {
-                var tw = Make(1).World; var rt = Board(tw);
+                var tw = Make().World; var rt = Board(tw);
                 FactoryEquipment.PlaceSlots(rt, tw.Coef);
                 EconomyStep.Run(rt, tw.Coef, 1.0, tw.Bank, tw);
                 for (int i = 0; i < rt.Producers.Count; i++)
@@ -598,7 +559,7 @@ public class FactorySlotLinkTests
                 }
             }
             Assert.True(ai >= 0 && best > 0, "同じ盤面で産出のある工場が無い（対照）");
-            var sim = Make(1); var w = sim.World; var r = Board(w);
+            var sim = Make(); var w = sim.World; var r = Board(w);
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             var anchor = r.Producers[ai];   // 頭数＞0 の工場を 1 つ（州を置くため・利幅 0＝席の増えを受けない）
             Assert.True(Open(r, anchor), "錨が門の開いた適格な工場でない");
@@ -626,9 +587,9 @@ public class FactorySlotLinkTests
     }
 
     /// <summary>1 か月回した後の、工場と同じ労働の層を共有する工場でない非労働の生産者（役務の個体）の能力と、工場の能力。mod は置きの後・月の前に盤面を変える。</summary>
-    private static (double[] others, double[] fac) Month(double slots, Action<Region, List<Producer>>? mod)
+    private static (double[] others, double[] fac) Month(Action<Region, List<Producer>>? mod)
     {
-        var sim = Make(slots); var w = sim.World; var r = Board(w);
+        var sim = Make(); var w = sim.World; var r = Board(w);
         SecondService(r);   // (1789) c235el 盤面：層を共有する役務の個体を 2 本にする（下の注）
         FactoryEquipment.PlaceSlots(r, w.Coef);
         var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
@@ -650,25 +611,15 @@ public class FactorySlotLinkTests
     [Fact]
     public void iii_工場は割り当ての重みの輪の外_席や頭数で同じ層の他の生産者の能力は動かない()
     {
-        var a = Month(1, null);
+        var a = Month(null);
         Assert.True(a.others.Count(c => c > 0) >= 2, "工場と層を共有する他の生産者が足りない " + a.others.Length);
         // 工場の席を 5 倍にしても、同じ層の他の生産者の能力は変わらない（工場の prodW＝0）
-        var big = Month(1, (r, fac) => { foreach (var p in fac) { p.Scale *= 5; p.BuiltScale *= 5; } });
+        var big = Month((r, fac) => { foreach (var p in fac) { p.Scale *= 5; p.BuiltScale *= 5; } });
         for (int i = 0; i < a.others.Length; i++) Assert.Equal(a.others[i], big.others[i], 12);
         Assert.True(big.fac.Zip(a.fac).Any(t => t.Second > 0 && t.First > 4.9 * t.Second), "席を 5 倍にした工場の能力が増えていない（探りが効いていない）");
         // 工場の層の人口を 2 倍にしても、工場の能力は変わらない（能力は席の労働＝頭数の式でない）
-        var pop2 = Month(1, (r, fac) => { foreach (var i in fac.Select(p => p.LaborPopIndex).Distinct()) r.Pops[i].Size *= 2; });
+        var pop2 = Month((r, fac) => { foreach (var i in fac.Select(p => p.LaborPopIndex).Distinct()) r.Pops[i].Size *= 2; });
         for (int i = 0; i < a.fac.Length; i++) Assert.Equal(a.fac[i], pop2.fac[i], 12);
         Assert.True(pop2.others.Zip(a.others).Any(t => t.Second > 0 && t.First > 1.5 * t.Second), "層の人口を 2 倍にした他の生産者の能力が増えていない（探りが効いていない）");
-    }
-
-    [Fact]
-    public void iii_対照_旗0では工場が重みの輪の中にいて層の労働を占める_同じ盤面の他の生産者は労働を取れない()
-    {
-        // 旗 1（上の試験）では輪の外の工場が重み 0 なので、層を共有する役務の個体は労働を取れる（能力＞0）。旗 0 の同じ盤面では工場が輪を占めて 0＝探りが輪の有無を見分ける。
-        var a = Month(0, null);
-        Assert.True(a.others.Length >= 2, "層を共有する他の生産者が足りない " + a.others.Length);
-        Assert.All(a.others, c => Assert.Equal(0.0, c));
-        Assert.Contains(Month(1, null).others, c => c > 0);
     }
 }

@@ -1,0 +1,7 @@
+# (2007) c289dz 赤だった 4 クラスの回し直し（試験の直しの後・SimCore 0 行）
+## 新（7312e5a57＋試験の直し）
+成功!   -失敗:     0、合格:    45、スキップ:     0、合計:    45、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+## 旧（4c1f13bed＋同じ 4 ファイル＝旗 0 の世界）
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [154 ms]
+失敗!   -失敗:     1、合格:    44、スキップ:     0、合計:    45、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+# 旧の T2 の赤は軌道の値の写し（新の軌道の値）で想定どおり

@@ -1,0 +1,54 @@
+(1997) c287hc 事前登録：健全性監査の恒等の束（上書き 27 (b)⑧ の残り・上書き 28 (c)③）
+枝 c287hc（dd427ed75 から）・worktree D:/PoB_work/wt_c287hc・作業 D:/PoB_work/c287hc_work・書いたモデル Claude Opus 5.5
+材料：D:/PoB_work/spare_1205/reviews_1216/確かめ/review_health1217.md §2（:214〜279）・同 health1217/A_flags_env.md（指示の health1217/A_flags_env.md は reviews_1216/確かめ/ の下にあった）
+
+[0] 指示から外れる所（先頭に名乗る）
+- 項 3 は PriceOfBread.Tests/FiscalTests.cs:1061 の Assert（金利 1% の借入が 4% の国の 3 倍＝上限 3 で止まる）が上限そのものを固定している（★(768) が名指した番人）。
+  上限を消すと赤になるのは想定どおり＝㉜ の改め（作者 2026-11-19）の型〈規則を置き換える線で旧の規則そのものを固定する番人〉。
+  置き換える旧の規則：外国の買い手の利回り比を 3.0 で切る（Fiscal.cs:5・:370）。それを固定する試験の一覧（grep の結果）：FiscalTests.cs:1037〜1062 の 外資の貸し手は低金利の国ほど深い の最後の Assert 1 本だけ（ForeignBondYieldRatioCap と〈上限3〉を Tests で grep して他に 0）。
+  書き換え：Assert は新しい規則の式（比は金利の比どおり＝0.04÷0.01 ÷ 0.04÷0.04＝4）で書く。保存・向き（①〜③の Assert）は残す。FiscalTests.cs は持ち主の表の外＝この 1 Assert と注 2 行だけを触る（他の線の持ち主と重ならない）。
+- 項 4：FlagLifeTableTests.cs:18・:97 が〈扱い〉の列を 空・消す・点ける・焼く・残す の 5 語に縛る（作者 12-14 A086＝効き 1% の決め）。review の〈後（A091）〉などの字は列に入らない＝列には 5 語のどれかを入れ、時期と根拠は scripts/instruments/c287hc/flag_handling_1217.tsv に写す。
+- 項 4：既定 0 の行は 35 でなく 33（PrivilegeStripMilitancy と SoeSaleMilitancyCeil は (1984) で消えて表に無い）。
+- 項 1：docs/分野の参照表.md の開戦の禁輸の字は :90・:151 でなく :112・:173（grep し直した）。
+
+[1] 恒等の線・予言 0（素の 5 種・計器つき 10 種で m1994 と名乗り行を除き全行一致）
+
+[2] 消す物と残す物（ファイル:行は dd427ed75）
+項 1 H-a 注の直し（行は増減させない・〔履歴〕の印は動かさない）
+- Diplomacy.cs:288（_warClock の注）・:1297・Coefficients.p04_trade.cs:82 の〈緊張100以上〉→〈WarGateOpen（緊張が WarDeclareTension＝140 以上ほか）〉。門は Diplomacy.cs:1312-1315 WarGateOpen＝Tension≧c.WarDeclareTension（p04_trade.cs:105＝140.0）を読んで確かめた。
+- Diplomacy.cs:2800〈敗戦の怒り（全POPの闘争度）〉→ 今の中身（DefeatShock を 1.0 へ上げるだけ・:2818）。闘争度への直の足し込みは (1984) で消えた。
+- Diplomacy.cs:93 Colony.PlayerInterest の注に〈勝者がプレイヤーの時だけ読む〉（読み手 :2572 winnerIsPlayer）。
+- App GameViewModel.Map.cs:64〈唯一の書き手〉→〈書き手は World.cs:1784〉（grep：PlayerInterest = true は World.cs:1784 だけ・false は Diplomacy.cs:2607）。
+- Diplomacy.cs:1467〈強制禁輸〉→ 開戦は禁輸を足さない（:1480 の注）。App GameViewModel.Diplomacy.cs:224〈戦時は強制〉→ 戦時の強制は無い（挑発の禁輸だけ・講和で解除）。
+- docs/分野の参照表.md :112・:173 の開戦の強制禁輸の字 → (1969) で消えた旨・講和での解除の行を今の行（Diplomacy.cs:2933・:357・:1239）へ。
+- 名簿 314（_warClock）・321（PlayerInterest）・323（DefeatShock）は値を消さない＝戦争と外交の作り直しは ver2.0 の後（A093・作者 12-14）。注で名簿の番号に触れる。
+項 2 H-b 日ごとの並列
+- MultiNationSim.cs:632 `internal static readonly bool ParallelDays` → `internal static bool ParallelDays`（宣言の行は動かさない・:1676 CloseMode と同じ形）。
+- 読み手 grep：MultiNationSim.cs:640・:1725・BilateralMarket.cs:1267・Diplomacy.cs:3297（注 BilateralMarket.cs:1266・Diplomacy.cs:3295）。Runner・App・Display・scripts の読み手 0（scripts は m1684〜m1711/identz.sh の注〈POB_PAR* は立てない〉だけ）。POB_COEF の名前・SaveGame の名前の表に無い（静的欄はセーブに載らない）。
+- 読み手の注は字を変えない（中身が同じ＝欄でも POB_PAR≠0 が既定）。
+項 3 外国の利回り比の上限 3.0（名簿 272 の片方）
+- Fiscal.cs:5 `private const double ForeignBondYieldRatioCap = 3.0;` → 同じ行を注 1 行に置き換える（行数を保つ＝Fiscal.cs の World.Transfer の [CallerLineNumber] の鍵を動かさない）。
+- Fiscal.cs:370 `Math.Clamp(比, 0, ForeignBondYieldRatioCap)` → `Math.Max(0, 比)`（下だけ）。
+- 読み手 grep：SimCore は Fiscal.cs:5・:370 だけ。Runner・App・Display・Tests・scripts・POB_COEF（const＝係数でない）・SaveGame に 0。docs は履歴と実装ログ・00一覧の過去の行だけ。
+- 比の最大：keep_1994/base_ins の fiscal_s（10 種・180,270 行）で 0.04÷max(1e-9, govBondRatePerYear) の最大 2.3595（アメリカ 1911・種 7）・3 を超える行 0（台本 scripts/instruments/c287hc/ratio_max.py）。紙の下限：bond＝(0.04＋0×債務＋max(-0.02,期待)×0.5＋…)×0.6×0.9≧0.0162 → 比≦2.469（(757) と同じ）。
+- 浮動小数の順序：変えない（Clamp(v,0,3) と Max(0,v) は v∈[0,3] で同じビット）。同じ盤面で旧と新の食い違いの数＝比が 3 を超えた行の数＝0。
+- 腕 Z が不一致なら、この項のコミットだけを外す。BondRateMaxPerYear（272 のもう片方）は ver2.0 の後なので残す。
+項 4 H-a′ 旗の寿命の表
+- scripts/instruments/flags/flag_life.tsv の〈扱い〉の列（7 列目）だけ。33 行を埋める：残す 24・消す 8（EduProducersCoexist・SerfGateCoversPool・SilverRushEnabled・AssimilationRevival・RevoltIgnitionIntensity・RevoltVoiceFloor・ResearcherFrac）・点ける 1（RebelArmsMarketEnabled）。全て〈AI の推奨・確認待ち〉（作者に聞く 1・5・6 の推奨を含む）。写しは scripts/instruments/c287hc/flag_handling_1217.tsv。
+- 読み手：FlagLifeTableTests（9 列・5 語）・scripts/instruments/flags/flag_life.py。本体のコードは読まない。
+
+他の線との重なり（㉞）：nt＝Simulation.cs・Improvement.cs・試験 5 ファイル／fi＝SelfPlay.cs・試験／dt＝ForeignClaimsAlignTests.cs／zi＝ident_check.py。この線の持ち主（Diplomacy.cs 注・p04_trade.cs:82・MultiNationSim.cs:632・Fiscal.cs:5・:370・App 注 2 行・参照表・flag_life.tsv・FiscalTests.cs:1037-1062・新しい試験 1 ファイル）と重なり 0。
+
+[3] 足す試験と突然変異
+- 新しい試験 PriceOfBread.Tests/DayParallelTests.cs（[Collection("Instruments")]・1 本）：英・仏・普の 3 国・種 1789・助走の後 2 四半期を ParallelDays＝真と偽で回し、StateDigest.Digest(sim, 2) の全ての群と出来事の記録がビットで一致。並列の締めの数え（ParallelCloseCount）は真で 6 以上・偽で 0。finally で戻す。
+  突然変異 M1：MultiNationSim.cs:640 で欄を読まず常に真 → 偽の側の数えの Assert が赤。
+- 項 3：FiscalTests.cs:1061 の書き換え（上の [0]）。突然変異 M2：:370 を元の上限 3 へ戻す → 赤。
+- 項 4：突然変異 M3：扱いの列に 5 語の外の字（後）を入れる → FlagLifeTableTests が赤（既存の番人）。
+- 項 1：注だけ＝試験なし（ビルドと ㉘ の束）。
+- ㉘ ソースを走査する番人の点検：工業化度の読み手の許可表（IndustrializationReaderTests）に触れない・`new MoneyStock(` は SimCore で 61 のまま・route_anchors.tsv（flow262）は行の字を鍵にする＝Fiscal.cs の行数を保つので鍵の行は不変・WriterRatchetTests の宣言の表に触れない。書き換える件数の予言（㉑）：走査の番人の件数の書き換え 0。
+- 試験の数：+1（4198→4199・FullLength 6 のまま）。
+
+[4] 腕 Z への宣言（ident.sh の旗の字のまま）：--tests-delta 1 だけ（--grown-ok・--added-tables・--cost-allow は無し）。計器と表示の台帳に触れない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。不一致なら項ごとのコミットを外せるように、項ごとに 1 コミット（注・並列・利回り比・旗の表）。
+- 注の行の数：Diplomacy.cs・p04_trade.cs・MultiNationSim.cs・Fiscal.cs・App の 2 ファイル・参照表は前後で行数が同じ（git diff --numstat の足しと引きが同じ）。

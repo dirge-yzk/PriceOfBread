@@ -1,0 +1,6 @@
+段=2
+基準 e34ce3f20 との差 94 本・段 2 の条件に当たった 3 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=e34ce3f20
+  段 2 の理由：measure.sh
+  段 2 の理由：scripts/instruments/c285cl_mut.sh
+  段 2 の理由：scripts/instruments/c285cl_mut3.sh

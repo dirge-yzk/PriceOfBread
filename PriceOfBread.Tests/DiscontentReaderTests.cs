@@ -37,62 +37,54 @@ public class DiscontentReaderTests
     [Fact]
     public void 闘争度の目標に生活の項は入らず_不満度の前クランプは落差の0_25に合う()
     {
-        var w = Board(drop: 0.25);
+        // (1984) 線 c285m2：旧の番人は〈法の項の欄 MilVoice が 0〉で生活の項の不在を見ていた（法の項は消した）。同じ性質を、落差 0.25 と 0 の 2 つの盤面で
+        //   闘争度の目標の 2 項（MilLoss・MilFamine）がビットで同じ＝生活の失望を読まない、で見る（㉜ の改め・事前登録 measurements/m1984_20261217_prereg_m2.txt）。
+        var w = Board(drop: 0.25); var w0 = Board(drop: 0.0);
         var c = w.Coef;
-        // 意識を 0 にすると政治の隔たりは 0 になる（wEdu＝min(意識,識字)＝0）＝生活の項だけが立つ。手計算＝WantWeight×0.25。
-        var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         var before = new Dictionary<Pop, double>();
         foreach (var p in ActivePops(w)) before[p] = Politics.Discontent(w, c, p);
-        Politics.Step(w, c);
+        Politics.Step(w, c); Politics.Step(w0, w0.Coef);
+        var a = ActivePops(w).ToList(); var z = ActivePops(w0).ToList();
+        Assert.Equal(a.Count, z.Count);
         int n = 0;
-        foreach (var p in ActivePops(w))
+        for (int i = 0; i < a.Count; i++)
         {
-            if (!before.TryGetValue(p, out double d0)) continue;   // Step の中で生まれた POP は比べない
+            if (!before.TryGetValue(a[i], out double d0)) continue;   // Step の中で生まれた POP は比べない
             n++;
-            Assert.Equal(0.0, p.MilVoice, 12);
-            Assert.Equal(d0, c.WantWeight * 0.25, 12);   // 不満度は生活の項を持つ（意識 0＝法の項 0・クランプの内）
+            Assert.Equal(z[i].MilLoss, a[i].MilLoss);   // 喪失の項は生活の失望を読まない（ビット一致）
+            Assert.Equal(z[i].MilFamine, a[i].MilFamine);
+            Assert.Equal(d0, c.WantWeight * 0.25, 12);   // 不満度は生活の項を持つ（クランプの内）
         }
         Assert.True(n > 50, $"比べた POP が少ない {n}");
     }
 
     [Fact]
-    public void 意識のある盤面でも闘争度の政治の項は不満度の政治の項と同じ式で_同じ盤面は同じビット()
+    public void 意識と識字が高く声の無い盤面でも闘争度の目標は喪失と飢えだけで_意識0の盤面と同じビット()
     {
-        // 意識と識字を高く置く＝政治の隔たりが立つ。2 つの同一の盤面で DiscontentLawGap だけ変える（闘争度の目標の政治の項は変わらない＝4 軸の距離のまま）。
-        World Make()
+        // (1984) 線 c285m2：旧の番人〈闘争度の政治の項は手計算の法の隔たり〉は、法の隔たりの項を消したので新しい規則の番人へ書き換えた（㉜ の改め）。
+        //   意識と識字を 0.9（旧の規則なら隔たりの項が立つ盤面）と 0 の 2 つで、目標の 2 項がビットで同じ＝隔たりと声を読まない。不満度も政治の項を読まない（落差 0＝0）。
+        World Make(double edu)
         {
             var w = Board(drop: 0.0);
-            foreach (var p in ActivePops(w)) { p.Consciousness = 0.9; p.Literacy = 0.9; }
+            foreach (var p in ActivePops(w)) { p.Consciousness = edu; p.Literacy = edu; }
             return w;
         }
-        var w0 = Make(); var w1 = Make();
-        var coord = PoliticalQuantities.DriftedPolityCoord(w0.Polity, w0.Suffrage, w0.Coef);
-        // (1398) c149sd：不満度（旧の旗 SatReadersToDiscontent は (1670) で焼き込み）は声の項を抜いた＝政治の項は闘争度だけが持つ。〈同じ式〉は手計算の政治の項（expectVoice）で見て、不満度は 0（落差 0）を見る（㉜ の改め・(1670) で DiscontentRaw は消えた）。
-        var pre = new List<double>(); var expectVoice = new List<double>();
-        foreach (var p in ActivePops(w0))
-        {
-            pre.Add(Politics.Discontent(w0, w0.Coef, p));
-            // 政治の項の手計算（テストの側の書き方）＝PoliticalDistanceWeight×min(意識,識字)×(1−発言権)×(4 軸の距離÷2)
-            var ideal = Ideologies.IdealPoint(p.IdeologyShares);
-            double s2 = 0; for (int k = 0; k < 4; k++) s2 += (ideal[k] - coord[k]) * (ideal[k] - coord[k]);
-            expectVoice.Add(w0.Coef.PoliticalDistanceWeight * Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(w0, w0.Coef, p)) * (Math.Sqrt(s2) / 2.0));
-        }
+        var w0 = Make(0.9); var w1 = Make(0.0);
+        var pre = new List<double>();
+        foreach (var p in ActivePops(w0)) pre.Add(Politics.Discontent(w0, w0.Coef, p));
         Politics.Step(w0, w0.Coef); Politics.Step(w1, w1.Coef);
         var a = ActivePops(w0).ToList(); var b = ActivePops(w1).ToList();
         Assert.Equal(a.Count, b.Count);
         Assert.Equal(pre.Count, a.Count);
-        int voiced = 0;
+        int seen = 0;
         for (int i = 0; i < a.Count; i++)
         {
-            Assert.Equal(expectVoice[i], a[i].MilVoice, 12);   // 手計算（4 軸の距離÷2）に合う
-            Assert.Equal(a[i].MilVoice, b[i].MilVoice);   // 旗に依らず同じ（ビット一致）
-            if (a[i].MilVoice > 0) voiced++;
-            // 旧の経路の不満度の前クランプ＝闘争度の目標の 2 項の和。両方が [0,1] の内なので等しい。
-            double sum = a[i].MilVoice;   // 生活の項は闘争度の目標に入らない（(431)・(551) で Pop.MilLiving の欄も削除）＝目標の先頭は法の項だけ
-            Assert.Equal(sum > 1 ? 1.0 : sum, Math.Clamp(expectVoice[i], 0.0, 1.0), 12);
+            Assert.Equal(b[i].MilLoss, a[i].MilLoss);
+            Assert.Equal(b[i].MilFamine, a[i].MilFamine);
             Assert.Equal(0.0, pre[i]);   // 既定の不満度は政治の項を読まない（落差 0＝0）
+            if (a[i].Consciousness > 0.5) seen++;
         }
-        Assert.True(voiced > 50, $"政治の隔たりが立った POP が少ない {voiced}＝この番人は政治の項を見ていない");
+        Assert.True(seen > 50, $"意識の高い POP が少ない {seen}＝この番人は隔たりの立つ盤面を見ていない");
     }
 
     [Fact]

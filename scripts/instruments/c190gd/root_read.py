@@ -21,6 +21,7 @@ def seed(ins, s):
         k = (int(y) - 1781) // 10 * 10 + 1790   # 1781..1790 → 1790
         return k if k in d else None
     for r in rows(f'{ins}/clsflow_s{s}.tsv'):
+        if r.get('phase') == '1': continue   # (1946) 助走の行は数えない
         if r['className'] != '資本家': continue
         k = dec(r['year'])
         if k is None: continue

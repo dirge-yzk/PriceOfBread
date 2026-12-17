@@ -1,0 +1,5 @@
+m1932 突然変異（線 c272sh・各変異は同じ木で適用→試験→git checkout で戻す）
+M1_coef0 : 失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 11 s - PriceOfBread.Tests.dll (net10.0) / 赤の試験:   失敗 PriceOfBread.Tests.NationShipMaterialColumnTests.T1_盤面で置いた軍艦の�;
+M2_sold_as_demand : 失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 11 s - PriceOfBread.Tests.dll (net10.0) / 赤の試験:   失敗 PriceOfBread.Tests.NationShipMaterialColumnTests.T1_盤面で置いた軍艦の�;
+M3_no_steam : 失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 11 s - PriceOfBread.Tests.dll (net10.0) / 赤の試験:   失敗 PriceOfBread.Tests.NationShipMaterialColumnTests.T1_盤面で置いた軍艦の�;
+M4_no_cols : 失敗!   -失敗:     4、合格:     7、スキップ:     0、合計:    11、期間: 11 s - PriceOfBread.Tests.dll (net10.0) / 赤の試験:   失敗 PriceOfBread.Tests.RkInstrumentTests.R8_計器の表の各行の列の数が見�;  失敗 PriceOfBread.Tests.RkInstrumentTests.R2_国の表の末尾の5列と各行のe_n�;  失敗 PriceOfBread.Tests.NationShipSteamShareColumnTests.T2_nation_sの右端がshipSte;  失敗 PriceOfBread.Tests.NationShipMaterialColumnTests.T2_nation_sの右端4列が見�;

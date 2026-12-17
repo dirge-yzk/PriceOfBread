@@ -81,8 +81,8 @@ public class RecipeCostTests
                 bool power = a[j].GoodId == Catalog.LaborId && a[j].RecipeName.Length > 0;
                 if (a[j].IsRgo) rgoSeen++;
                 if (a[j].RecipeName.Length > 0 && g.Tier == GoodTier.Service && a[j].GoodId != Catalog.LaborId) noBaseSeen++;
-                if (a[j].RecipeName.Length > 0 && a[j].RecipeName != "職人" && g.Tier != GoodTier.Service && !a[j].IsRgo) factoryAltSeen++;
-                if (a[j].RecipeName == "職人") artisanSeen++;
+                if (a[j].RecipeName.Length > 0 && a[j].RecipeName != Improvement.ArtisanRecipeName && g.Tier != GoodTier.Service && !a[j].IsRgo) factoryAltSeen++;
+                if (a[j].RecipeName == Improvement.ArtisanRecipeName) artisanSeen++;
                 if (changed) Assert.True(power, $"動力でないのに自己費用が動いた：{g.Name}/{a[j].RecipeName}");
                 if (!power) Assert.Equal(cost0[j], a[j].MarginalCost);
             }

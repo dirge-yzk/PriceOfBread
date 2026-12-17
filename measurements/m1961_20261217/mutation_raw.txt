@@ -1,0 +1,27 @@
+m1 applied
+m1 exit=1
+m1     失敗 PriceOfBread.Tests.StateFactoryTests.接収は抑圧力が抵抗を上回る時だけ進む [800 ms]
+m1      Assert.Equal() Failure: Values differ
+m1   Expected: 0
+m1   Actual:   1
+m1   [xUnit.net 00:00:03.97]     PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [FAIL]
+m1     失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [2 s]
+m1      1 棟に満たない接収の月に国営の建設が起きた
+m1        at PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない() in D:\PoB_work\c280sz_work\wt_mut\PriceOfBread.Tests\StateBuildOrderTests.cs:line 270
+m2 applied
+m2 exit=1
+m2     失敗 PriceOfBread.Tests.StateFactoryTests.接収は抑圧力が抵抗を上回る時だけ進む [755 ms]
+m2      Assert.Equal() Failure: Values differ
+m2   Expected: 1637264.3239809717
+m2   Actual:   1639215.3976492269
+m2   [xUnit.net 00:00:03.36]     PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [FAIL]
+m2     失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [2 s]
+m2        at PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない() in D:\PoB_work\c280sz_work\wt_mut\PriceOfBread.Tests\StateBuildOrderTests.cs:line 276
+m3 applied
+m3 exit=1
+m3   [xUnit.net 00:00:03.61]     PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [FAIL]
+m3     失敗 PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない [2 s]
+m3      Assert.Equal() Failure: Values differ
+m3   Expected: 2
+m3   Actual:   0
+m3        at PriceOfBread.Tests.StateBuildOrderTests.TR2_接収の合わせ直しの翌月に建ても売りもしない() in D:\PoB_work\c280sz_work\wt_mut\PriceOfBread.Tests\StateBuildOrderTests.cs:line 256

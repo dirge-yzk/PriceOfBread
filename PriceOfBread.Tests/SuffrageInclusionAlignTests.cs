@@ -139,8 +139,10 @@ public class SuffrageInclusionAlignTests
             {
                 var (w, c, r, _) = SecBoard(mig, col);
                 var p = r.Pops.First(q => !q.IsSoldier && q.Size > 1e-9);
+                foreach (var rr in w.Regions) if (rr.Rule.Length == 4) rr.Rule[2] = 0;   // (1984) 喪失の項のうち外国の支配を 0・平時＝喪失の項＝少数派の項だけ（欄 MilNation は MilLoss へ）
+                Assert.False(w.AtWarNow);
                 Politics.Step(w, c);
-                return p.MilNation;
+                return p.MilLoss;
             }
             double none = M(ColonialSuffrageLaw.None), full = M(ColonialSuffrageLaw.Full);
             Assert.True(none > 1e-9, $"前提が崩れた：植民地参政権なしの少数派の項が 0（移民 {mig}）");

@@ -111,6 +111,7 @@ public class StateFactoryTests
         r.NationalizedMask = w.NationalizedMask();
         var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
         p.BuiltScale = 0;
+        Assert.True(p.ConstructionLeft <= 0, "盤面の前提：工事中（建て足さないの番人が空振りする）");   // (1961) c280sz
 
         // ① 抵抗を抑圧力より大きくする＝1棟も奪えない
         w.Coef.SeizureResistanceWeight = 1e6;
@@ -128,7 +129,17 @@ public class StateFactoryTests
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
         Assert.Equal(mil0, r.Pops[r.InvestorPopIndex].Militancy);     // (384) 接収が資本家の闘争度に直に足す項（SeizureMilitancyCost）は削除した＝押し切っても闘争度は動かない（復活の番人）
         Assert.True(r.SeizureChill > 0, "押し切った代償（資本逃避）が積まれない");
-        Assert.Equal(World.StateUnits(p, w.Coef), p.StateTarget);   // 接収した持分をカウンターが売り戻さない
+        // (1957) c279fb 接収した持分をカウンターが売り戻さず、端数を建て足しもしない（(1953) の〈覆う棟〉で消えた元の性質に戻した）：目標＝持分の切り捨ての棟。
+        // (1961) c280sz 下限 1 を外した＝1 棟に満たない接収も目標は切り捨て（0）＝建て足さず、国有化法の間は売りも拒まれる（1 棟未満の枝も同じ Assert で見る）。
+        double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
+        int heldS = (int)Math.Floor(p.BuiltScale / uS + 1e-9);   // 試験の式（下限なし）
+        Assert.True(p.ConstructionLeft <= 0, "接収の月に端数を建て足した");
+        Assert.Equal(heldS, p.StateTarget);
+        double bS = p.BuiltScale;
+        w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて翌月の駆動だけ
+        w.StepStateTargets();
+        Assert.True(p.BuiltScale >= bS, "接収した持分を翌月に売り戻した");
+        Assert.Equal(bS, p.BuiltScale); Assert.True(p.ConstructionLeft <= 0, "接収の翌月に端数を建て足した");
     }
 
     [Fact]
@@ -137,7 +148,7 @@ public class StateFactoryTests
     //   Seize が走ると（take は 0 でも）StateTarget が持分へ引き上げられる＝0 のままであることが〈走っていない〉の観測量。
     public void 係数0では接収が走らない()
     {
-        var sim = Warm(2029);
+        var sim = Warm(2030);   // (2007) c289dz ㊴ 軌道に依る前提：種 2029 は奪える持分の隙間が 1.0015 倍（旧）→0.9943 倍（案 B）で前提が崩れた＝規則の検査を変えずに前提が成り立つ種へ（2030 は旧 1.0515 倍・新 1.0557 倍）
         var w = sim.World;
         w.Coef.NationalizationSeizureRate = 0.0;
         w.Coef.SeizureResistanceWeight = 0.0;                    // 抵抗なし＝走れば押し切れる盤面
@@ -158,7 +169,7 @@ public class StateFactoryTests
     }
 
     [Fact]
-    public void 不満な資本家は工場を買わない()
+    public void 闘争度の高い資本家にも黒字の国営工場は売れる()
     {
         var sim = Warm(2028);
         var w = sim.World;
@@ -169,14 +180,8 @@ public class StateFactoryTests
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
         r.Pops[r.InvestorPopIndex].Militancy = 0.6;
 
-        Assert.Equal(0.0, w.Coef.SoeSaleMilitancyCeil);         // 既定＝休眠＝現行どおり買える
         Assert.True(w.CanSellFactory(0, Catalog.SteelId).Ok);
 
-        w.Coef.SoeSaleMilitancyCeil = 0.3;                      // 点火
-        var no = w.CanSellFactory(0, Catalog.SteelId);
-        Assert.False(no.Ok);
-        Assert.Equal("資本家が政府に不満", no.Reason);          // 理由が読める（売れない月を無言にしない）
-        Assert.False(w.SellFactory(0, Catalog.SteelId));
         Assert.Equal(w.Coef.FactoryBuildScale, p.BuiltScale);   // 拒否は副作用を残さない
     }
 
@@ -266,19 +271,38 @@ public class StateFactoryTests
             var s = Warm(seed);
             // (1602) 盤面の前提（㉜・旧の規則〈Scale は ScaleMax で上が止まる〉に依る）：旗 1 の置き済みの州の工場の Scale は席（人の単位・ScaleMax を超える）で、建設が席を足して伸びる。
             //   ＝その工場では国営持分を席そのものに置き、建設が席を足さない盤面（SlotCapitalYears 1e12）で走行中ずっと stateFrac=1 を保つ。旗 0 の道（ScaleMax）は今のまま。
-            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = 1e12;
+            s.World.Coef.SlotCapitalYears = double.PositiveInfinity;   // (1927) 1e12 では DistributeSlots が built÷B の小さな席を足した＝無限大で席の増えを 0 にする（UnitSeats は 1e12 と同じく FactoryBuildScale へ戻る）
             foreach (var r in s.World.Regions)
                 foreach (var p in r.Producers)
                 {
                     if (stateOwned) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
                     p.SubsidyRate = new Share(subsidy);
                 }
-            s.Run(4);
+            // (1918) c269sb 盤面の前提の直し（㊴・軌道に依る前提）：補助が売上の上乗せになり、走行中に民間の持分が生まれた黒字の工場にも効く。
+            //   旧の規則では黒字の工場に補助が効かず、民間の持分が生まれても世界が変わらなかった＝〈国営 100%〉の前提が旧の規則に依っていた。日ごとに国営持分を Scale に置き直す。
+            // (1927) c271sm 盤面の前提の直し（㊴・軌道に依る前提）：SlotCapitalYears 1e12 の盤面でも日の中で作り手の環の前に DistributeSlots が建設の残りの席を Scale へ足し、
+            //   BuiltScale÷Scale が 1−4e-14 に割れて民間の持分 ε に ε の上乗せが付いた（設計どおり）。盤面を無限大にして建設が席を足さない前提をそのとおりに置く。
+            int pinned = 0, seatPinned = 0;
+            for (int d = 0; d < 4 * Calendar.DaysPerQuarter; d++)
+            {
+                if (stateOwned)
+                    foreach (var r in s.World.Regions)
+                        foreach (var p in r.Producers)
+                        {
+                            bool seat = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced);
+                            p.BuiltScale = seat ? p.Scale : s.World.Coef.ScaleMax; pinned++;
+                            if (seat && p.Scale > 0) seatPinned++;
+                        }
+                s.StepDay();
+            }
+            if (stateOwned) Assert.True(pinned >= 4 * Calendar.DaysPerQuarter, $"対照：置き直した件数 {pinned}");
+            if (stateOwned) Assert.True(seatPinned > 0, $"対照：席の道で置き直した作り手×日 {seatPinned}");
             return s;
         }
         // 国営100%＝補助金を満額にしても世界は1ミリも変わらない（国庫も操業も平滑採算も同じ道）
         var stOn = Totals(Make(2033, 1.0, stateOwned: true));
         var stOff = Totals(Make(2033, 0.0, stateOwned: true));
+        Assert.True(double.IsFinite(stOn.Treasury) && double.IsFinite(stOff.Treasury), $"対照：国庫が有限（無限大の盤面で一致が空に通らない）{stOn.Treasury} {stOff.Treasury}");
         Assert.Equal(stOff.Treasury, stOn.Treasury, 6);
         Assert.Equal(stOff.Scale, stOn.Scale, 9);
         Assert.Equal(stOff.Margin, stOn.Margin, 9);

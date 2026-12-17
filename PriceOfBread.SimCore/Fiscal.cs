@@ -2,7 +2,7 @@
 
 public static class Fiscal
 {
-    private const double ForeignBondYieldRatioCap = 3.0;
+    // (1997) c287hc 外国の利回り比の上限 3.0（ForeignBondYieldRatioCap）は消した＝比は下だけ 0 で切る（名簿 272・世界の比の最大は紙で 2.469）。行数はここで保つ＝[CallerLineNumber] の鍵を動かさない
     private static readonly RatioToGdpYear DebtToGdpYearUnbounded = new(DebtRatioUnbounded);
     private const double DebtRatioUnbounded = 1e9;
 
@@ -87,7 +87,7 @@ public static class Fiscal
         }
         double foreignShare = w.GovDebt.Value > 1e-9 ? PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt) : 0;
         if (goldDebtBurden > 1.0) interest *= 1.0 + foreignShare * (goldDebtBurden - 1.0);
-        double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing) / w.Coef.MonthsPerClearing;
+        double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
         double adminClaim = c.AdminBudgetFrac.Value * w.AdminSpending * budgetBase * AdminDistanceMean(w);
@@ -99,7 +99,6 @@ public static class Fiscal
         w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
-        if (w.CurrencyReformCooldown > 0) w.CurrencyReformCooldown--;
         bool broken = CurrencyMemoryBroken(w.CumulativeDevaluation, nominalGdp, c.CapitalFlightDistrustThreshold);
         if (w.PendingCurrencyReform > 0)
         {
@@ -107,8 +106,7 @@ public static class Fiscal
             w.PendingCurrencyReform = 0;
             if (w.MonetaryEnabled && !w.OnGoldStandard && broken
                 && w.NoDevaluationMonths >= c.CurrencyReformCalmMonths
-                && w.FiscalFundingRatio >= c.GoldStandardMinFunding
-                && w.CurrencyReformCooldown <= 0)
+                && w.FiscalFundingRatio >= c.GoldStandardMinFunding)
             {
                 double sav = 0; foreach (var p in pops) sav += Math.Max(0, p.Savings.Value);
                 double burnMem = c.CurrencyReformBurnShare.Value * w.CumulativeDevaluation;
@@ -121,8 +119,6 @@ public static class Fiscal
                 if (burn > 1e-12 && sav > 1e-9)
                 {
                     burn = World.Transfer((w, pops), (null, null, null), burn, outside: World.Outside.Fiat, fromHeld: sav);
-                    double bite = burn / sav;
-                    foreach (var p in pops) p.Militancy = Math.Min(1, p.Militancy + bite);
                 }
                 double forgiveRatio = nominalGdp > 1e-9 ? Math.Min(1.0, w.CumulativeDevaluation / nominalGdp) : 0;
                 w.CumulativeDevaluation *= 1.0 - PoliticalQuantities.Clamp01(c.CurrencyReformForgiveShare.Value);
@@ -130,7 +126,7 @@ public static class Fiscal
                 w.Legitimacy = Math.Max(0, w.Legitimacy - c.CurrencyReformLegitimacyHit * forgiveRatio);
                 w.Explain?.Add("Legitimacy", "通貨改革(預金を焼いて記憶を消す)", w.Legitimacy - legBefore);
                 w.GoldParity = parity;
-                w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;
+                Instruments.CurrencyReformed(w);   // (1989) 計器の印（On でなければ何もしない）＝今月の改革の見分け（待ちの欄を消した）
                 w.LogAdd(EventForm.CurrencyReform, w.Year, [EventRef.Actor(w.SelfPower)], parity, burn);
             }
         }
@@ -249,7 +245,7 @@ public static class Fiscal
         }
         else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
 
-        double pensionLevel = InternationalMarket.CornFactor(w.Pension);
+        double pensionLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         if (pensionLevel > 1e-9)
         {
             // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）
@@ -371,7 +367,7 @@ public static class Fiscal
         double capSavings = CapitalMarket.InvestorSavings(w);
         double openness = w.CapitalControlLaw ? PoliticalQuantities.Clamp01(c.CapitalControlOpenness.Value) : 1.0;
         double domesticPool = capSavings * c.BondAppetite.Value;
-        double foreignPool = openness * c.ForeignBondCapacity.Value * Math.Max(0, nominalGdp) * Math.Clamp(c.BondBaseRatePerYear.Value / Math.Max(1e-9, w.GovBondRatePerYear.Value), 0, ForeignBondYieldRatioCap);
+        double foreignPool = openness * c.ForeignBondCapacity.Value * Math.Max(0, nominalGdp) * Math.Max(0, c.BondBaseRatePerYear.Value / Math.Max(1e-9, w.GovBondRatePerYear.Value));
         double foreignPoolRaw = foreignPool;
         foreignPool = Math.Min(foreignPool, Math.Max(0.0, w.ForeignBondInvestorPool));
         double pool = domesticPool + foreignPool;
@@ -391,7 +387,6 @@ public static class Fiscal
         w.PendingForeignBorrow += foreignPortion;
         double added = domesticMoved + foreignPortion;
         w.GovDebt += new MoneyStock(added); var foreignPortionStock = new MoneyStock(foreignPortion); w.ForeignDebt += foreignPortionStock;
-        w.PrevForeignDebt += foreignPortionStock;
         { double debtBefore = w.GovDebt.Value - added; w.GovAvgCouponPerYear = (debtBefore * w.GovAvgCouponPerYear + added * w.GovBondRatePerYear) / System.Math.Max(1e-9, w.GovDebt.Value); }
         return domesticMoved > 0 ? borrowed : foreignPortion;
     }
@@ -500,7 +495,7 @@ public static class Fiscal
     {
         if (!(h.Value > 0)) return;
         if (p is null) issuer.GovDebt += h; else p.BondHoldings -= h;
-        issuer.ForeignDebt += h; issuer.PrevForeignDebt += h;
+        issuer.ForeignDebt += h;
         holderNation.ForeignBondClaims += h * issuer.FxRate / holderNation.FxRate;
     }
 

@@ -16,7 +16,7 @@ public static partial class Instruments
         double ex = 0, im = 0;
         if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
         if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-        return (ex + im) * w.Coef.ClearingsPerYear / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
+        return Calendar.PerMonthToPerYear(ex + im) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
     }
 
     static void ScalarsFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)

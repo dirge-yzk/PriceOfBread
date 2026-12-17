@@ -1,0 +1,19 @@
+(1982) c284dn 事前登録（注とコメントと単位の助けの除去・恒等）  基点 5d290c6af
+[1] 恒等の線・予言 0。注の行は増減させない。係数・状態・旗・計器の列は足さない（A102：崖なし）。
+    Instruments.cs の列の値は 12 のまま（ClearingsPerYear を Calendar.MonthsPerYear に置き換えるだけ）。
+[2] 消す物：Coefficients.cs:27 ClearingsPerYear・:28 MonthsPerClearing。App の書くだけの欄 GameViewModel.Map.cs:56 _worldImpByGood（:851 の代入は _worldProdByGood だけにする）。
+    読み手（grep 済み）：
+    ClearingsPerYear → Calendar.MonthsPerYear：ArmyShape.cs:26・Instruments.cs:2164・InstrumentsScalars.cs:19・MultiNationSim.cs:768・SelfPlay.cs:1604・scripts/instruments/m205/inj_fx205.py:65（古い台本・読むだけ）
+    MonthsPerClearing（÷1 を消す）：Fiscal.cs:90・Simulation.cs:1816〜1817・App Trade.cs:14(注)・:42・:57(注)・:61・Display FiscalTables.cs:86(注)〜87・:291・TradeTables.cs:22・:103(注)・Tests.Ui ControlsTests.cs:184・DisplayTradeReadersTests.cs:37・Tests FiscalTests.cs:164・FsxTests.cs:104・RepayFloorOnlyTests.cs:29・StartWarmupTests.cs:223
+    POB_COEF の名前・SaveGame：Coefficients の => 式の読み取り専用で書き換え口なし（名前の文字列の読み手は grep で 0）。
+    浮動小数の順序：x/1 と x*12(int→double) は IEEE で同じビット。順序の変わる箇所なし（紙の台本で食い違い 0）。
+    直す注（行の増減なし・名簿 293・347・348 の注の分）：World.cs :300・:314・:315・:614・:615・:754・:755・:760・:762・:788・:789、MultiNationSim.cs :1375・:1482・:1619。
+    〈診断〉を外し、力学が読む欄は期間と読み手、計器と画面だけが読む欄はそう書く。
+    触れない：名簿 62（Pension ほか World.cs のほかの値）・348 の月の食い違い・日ごとの並列・欄の名の付け替え（LastTariffRevenuePerClearing の名は残す）。
+    他の線との重なり：ml は World.cs :1955〜1957 だけ・nv は SelfPlay.cs :728〜:960 だけ（こちらは :1604）。RetiredNameRosterTests は名を足すだけ（衝突したら両方残す）。
+[3] 足す試験 0 本。RetiredNameRosterTests に名簿 1 行（MonthsPerClearing|ClearingsPerYear・単語の境で LastTariffRevenuePerClearing に当たらない）。SimCore と Runner の許可は 0＝増えたら赤。
+    突然変異：Coefficients.cs に MonthsPerClearing を戻すと名簿の番人が赤（使い捨ての木・出力は measurements/m1982_20261217_mut_dn.txt）。
+    走査の番人（㉘）：件数に触れる表は工業化度の読み手・MoneyStock の件数・route_anchors・WriterRatchet の宣言のうち、行番号の鍵に触れるものを走査の束で確かめる。予言：書き換える件数 0（行の増減なし）。
+[4] 合流の腕 Z（段 2・計器の表あり）：宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は付けない）。素 5 種・計器つき 10 種が m1979 と名乗り行を除いて全行一致の見込み。
+    ClearingsPerYear が一致しなければ、この名だけ外して報告。
+[5] 腕 Z が〈判定: 恒等〉なら採る。注とコメントとビット同一の整理だが、計器を触るので腕 Z を回す。

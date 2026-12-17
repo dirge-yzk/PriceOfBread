@@ -168,7 +168,6 @@ public class SaveRoundTripTests
         MultiNationSim Make()
         {
             var s = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
-            foreach (var n in s.Nations) n.World.Coef.FactorySlots = 1;
             return s;
         }
         var sim1 = Make();

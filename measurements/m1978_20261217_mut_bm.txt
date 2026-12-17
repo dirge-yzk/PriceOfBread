@@ -1,0 +1,2 @@
+M12 P_hatをエンジンの純関数に（新しい字・c110tb/mutate.sh:18 の置き換えを使い捨ての木 HEAD f39a7d0b6 に適用・当たった）
+TradeBilateralInstrumentTests: 失敗 2・合格 6・合計 8 = 赤（元の形は 66 本緑）

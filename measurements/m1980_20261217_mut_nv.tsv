@@ -1,0 +1,187 @@
+mutant	test	outcome
+m0	H1_限界の儲けがハードルの下なら建たない	Passed
+m0	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m0	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m0	N3_席の道の率は今の式のまま	Passed
+m0	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m0	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m0	N6_追いつきの途中の分を二重に数えない	Passed
+m0	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m0	R1_計器の行が旧と新の率を書く	Passed
+m0	V1_同じvの相手からの移し替えは点数にならない	Passed
+m0	V2_点数は相手の重みつき平均との差に比例する	Passed
+m0	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m0	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m0	V4_置く前の州の枝でも差し引く	Passed
+m1	H1_限界の儲けがハードルの下なら建たない	Passed
+m1	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m1	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m1	N3_席の道の率は今の式のまま	Passed
+m1	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m1	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m1	N6_追いつきの途中の分を二重に数えない	Passed
+m1	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m1	R1_計器の行が旧と新の率を書く	Passed
+m1	V1_同じvの相手からの移し替えは点数にならない	Failed
+m1	V2_点数は相手の重みつき平均との差に比例する	Failed
+m1	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m1	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m1	V4_置く前の州の枝でも差し引く	Failed
+m2	H1_限界の儲けがハードルの下なら建たない	Passed
+m2	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m2	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m2	N3_席の道の率は今の式のまま	Passed
+m2	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m2	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m2	N6_追いつきの途中の分を二重に数えない	Passed
+m2	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m2	R1_計器の行が旧と新の率を書く	Passed
+m2	V1_同じvの相手からの移し替えは点数にならない	Passed
+m2	V2_点数は相手の重みつき平均との差に比例する	Passed
+m2	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Failed
+m2	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Failed
+m2	V4_置く前の州の枝でも差し引く	Passed
+m3	H1_限界の儲けがハードルの下なら建たない	Failed
+m3	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Failed
+m3	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Failed
+m3	N3_席の道の率は今の式のまま	Passed
+m3	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m3	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m3	N6_追いつきの途中の分を二重に数えない	Failed
+m3	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m3	R1_計器の行が旧と新の率を書く	Passed
+m3	V1_同じvの相手からの移し替えは点数にならない	Failed
+m3	V2_点数は相手の重みつき平均との差に比例する	Failed
+m3	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m3	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m3	V4_置く前の州の枝でも差し引く	Failed
+m4	H1_限界の儲けがハードルの下なら建たない	Passed
+m4	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m4	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m4	N3_席の道の率は今の式のまま	Passed
+m4	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m4	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m4	N6_追いつきの途中の分を二重に数えない	Passed
+m4	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m4	R1_計器の行が旧と新の率を書く	Passed
+m4	V1_同じvの相手からの移し替えは点数にならない	Passed
+m4	V2_点数は相手の重みつき平均との差に比例する	Passed
+m4	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m4	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m4	V4_置く前の州の枝でも差し引く	Failed
+m5	H1_限界の儲けがハードルの下なら建たない	Passed
+m5	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m5	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m5	N3_席の道の率は今の式のまま	Passed
+m5	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m5	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m5	N6_追いつきの途中の分を二重に数えない	Passed
+m5	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m5	R1_計器の行が旧と新の率を書く	Passed
+m5	V1_同じvの相手からの移し替えは点数にならない	Passed
+m5	V2_点数は相手の重みつき平均との差に比例する	Failed
+m5	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m5	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m5	V4_置く前の州の枝でも差し引く	Passed
+m6	H1_限界の儲けがハードルの下なら建たない	Passed
+m6	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m6	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m6	N3_席の道の率は今の式のまま	Passed
+m6	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m6	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m6	N6_追いつきの途中の分を二重に数えない	Passed
+m6	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m6	R1_計器の行が旧と新の率を書く	Passed
+m6	V1_同じvの相手からの移し替えは点数にならない	Failed
+m6	V2_点数は相手の重みつき平均との差に比例する	Failed
+m6	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Failed
+m6	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Failed
+m6	V4_置く前の州の枝でも差し引く	Failed
+m6	計算量の見た件数は宣言した表を超えない(item: 0, declared: 5114813)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 1, declared: 19587826)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 10, declared: 9840)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 11, declared: 2121442)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 12, declared: 240305)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 13, declared: 240305)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 14, declared: 3794)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 15, declared: 9822099)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 16, declared: 4369684)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 17, declared: 2637)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 18, declared: 318001)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 19, declared: 2637)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 2, declared: 5484)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 20, declared: 1441830)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 21, declared: 3830)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 22, declared: 297359)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 29, declared: 30617566)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 3, declared: 34146)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 30, declared: 9723312)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 31, declared: 4536417)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 32, declared: 4536417)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 33, declared: 181610)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 34, declared: 9770)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 35, declared: 104825)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 36, declared: 39479)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 37, declared: 34915)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 38, declared: 122262)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 39, declared: 100821)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 4, declared: 28595736)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 40, declared: 1524325)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 45, declared: 94092)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 46, declared: 4243519)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 5, declared: 7124196)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 6, declared: 1851)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 7, declared: 720915)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 8, declared: 4939704)	Passed
+m6	計算量の見た件数は宣言した表を超えない(item: 9, declared: 25073224)	Passed
+m7	H1_限界の儲けがハードルの下なら建たない	Passed
+m7	N1_RGOは平均でなく効く増えの限界の儲けで選ぶ	Passed
+m7	N2_Scale0の置く前の州の工場も1棟の産出で選ぶ	Passed
+m7	N3_席の道の率は今の式のまま	Passed
+m7	N4_完成させて月を回すとScaleの増えが式のΔSと合う	Passed
+m7	N5_民間の目標が床の後より上のRGOは建たない	Passed
+m7	N6_追いつきの途中の分を二重に数えない	Passed
+m7	N7_エンジンの規模の更新の式の写しを見張る	Passed
+m7	R1_計器の行が旧と新の率を書く	Failed
+m7	V1_同じvの相手からの移し替えは点数にならない	Passed
+m7	V2_点数は相手の重みつき平均との差に比例する	Passed
+m7	V3_相手のいない住民層で全員分を数えない(withPartner: False)	Passed
+m7	V3_相手のいない住民層で全員分を数えない(withPartner: True)	Passed
+m7	V4_置く前の州の枝でも差し引く	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 0, declared: 5114813)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 1, declared: 19587826)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 10, declared: 9840)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 11, declared: 2121442)	Failed
+m7	計算量の見た件数は宣言した表を超えない(item: 12, declared: 240305)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 13, declared: 240305)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 14, declared: 3794)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 15, declared: 9822099)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 16, declared: 4369684)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 17, declared: 2637)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 18, declared: 318001)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 19, declared: 2637)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 2, declared: 5484)	Failed
+m7	計算量の見た件数は宣言した表を超えない(item: 20, declared: 1441830)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 21, declared: 3830)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 22, declared: 297359)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 29, declared: 30617566)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 3, declared: 34146)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 30, declared: 9723312)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 31, declared: 4536417)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 32, declared: 4536417)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 33, declared: 181610)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 34, declared: 9770)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 35, declared: 104825)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 36, declared: 39479)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 37, declared: 34915)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 38, declared: 122262)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 39, declared: 100821)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 4, declared: 28595736)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 40, declared: 1524325)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 45, declared: 94092)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 46, declared: 4243519)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 5, declared: 7124196)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 6, declared: 1851)	Failed
+m7	計算量の見た件数は宣言した表を超えない(item: 7, declared: 720915)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 8, declared: 4939704)	Passed
+m7	計算量の見た件数は宣言した表を超えない(item: 9, declared: 25073224)	Passed

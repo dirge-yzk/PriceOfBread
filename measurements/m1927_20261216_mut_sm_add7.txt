@@ -1,0 +1,12 @@
+(1927) c271sm 突然変異の追記 7（事前登録の追記 4-7＝試験の盤面を SlotCapitalYears 正の無限大へ替えた後）
+木：使い捨ての木 D:/PoB_work/c271sm_work/mut7（d5794fba9 から・回した後に消した）・台本 scripts/instruments/c271sm/mut_sm4.py の M5 と M9 だけ（引数 M5,M9）。
+呼び方：python -I -X utf8 scripts/instruments/c271sm/mut_sm4.py <木> <出力.tsv> <ビルドの置き場> M5,M9
+生：D:/PoB_work/c271sm_work/mut_out7/mut_M5.log・mut_M9.log
+予言との一致：M5＝G2・G3・G6 と StateFactoryTests〈底上げしない〉で赤（予言どおり）。M9＝StateFactoryTests〈底上げしない〉の国庫で赤（予言どおり）。
+  M9 の値：期待 2479950.2390582818・実際 2479950.239059878（直しの前の赤と同じ値＝c270sm の盤面に戻る）。
+  M5 の値（新しい盤面）：期待 2454684.0166948265・実際 2331461.7752151391（国の持分に上乗せが掛かり国庫が 4.9% 動く＝盤面が空でない）。
+M1〜M4・M6〜M8 は StateFactoryTests を門にしないので前の出力 measurements/m1927_20261216_mut_sm.txt を名指す（全て赤・予言どおり）。
+
+変異	中身	結果	赤の試験	要約
+M5	上乗せから (1−sf) を外す（案 A）	赤	G2_混ざった工場の上乗せは民間の持分だけに乗り国の取り分は上乗せで動かない,G3_赤字の混ざった工場でも上乗せは民間の側だけで国の損は上乗せで動かない,G6_上乗せで黒字へ戻る中間の帯でも国の損は地代の割りに依らず上乗せで動かない,補助金は国営持分の採算を底上げしない	失敗!   -失敗:     4、合格:     8、スキップ:     0、合計:    12、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M9	StateFactoryTests の盤面の直し（SlotCapitalYears 正の無限大）を 1e12 へ戻す（追記 4-7）	赤	補助金は国営持分の採算を底上げしない	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

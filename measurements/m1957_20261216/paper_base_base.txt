@@ -1,0 +1,32 @@
+seeds base=10 arm=10 from=1
+decade	baseFactoryBuild	armFactoryBuild	ratio	gate
+1780	3.88961e+06	3.88961e+06	1	ok
+1790	1.42936e+07	1.42936e+07	1	ok
+1800	2.88429e+07	2.88429e+07	1	ok
+1810	2.61514e+07	2.61514e+07	1	ok
+1820	3.00195e+07	3.00195e+07	1	ok
+1830	3.06461e+07	3.06461e+07	1	ok
+1840	3.29205e+07	3.29205e+07	1	ok
+1850	4.25465e+07	4.25465e+07	1	ok
+1860	4.65132e+07	4.65132e+07	1	ok
+1870	4.47713e+07	4.47713e+07	1	ok
+1880	5.02775e+07	5.02775e+07	1	ok
+1890	5.80767e+07	5.80767e+07	1	ok
+1900	5.36965e+07	5.36965e+07	1	ok
+1910	5.35438e+07	5.35438e+07	1	ok
+1920	6.65418e+07	6.65418e+07	1	ok
+1930	5.88524e+07	5.88524e+07	1	ok
+1940	5.9616e+07	5.9616e+07	1	ok
+1950	1.69518e+06	1.69518e+06	1	ok
+allFactoryBuild	7.02894e+08	7.02894e+08	1
+stateSeatMeanPerSeedQuarter	95992.9	95992.9	1
+stateSeatShare1900on	0.6101	0.6101
+natQuarterStateSeatMax	75622.1	75622.1	Nupper(base)=763.859
+natQuarterStateSeatMaxBySeed	1:6.184e+04 2:7.562e+04 3:5.152e+04 4:5.673e+04 5:5.182e+04 6:3.422e+04 7:6.008e+04 8:5.789e+04 9:5.971e+04 10:5.96e+04
+startedCount	4926	4926
+startedOutlayPerMonthMean	65.4593	65.4593
+stateUnitsMaxNG(arm)	None
+pendBuildingCount	262736	262736	1
+raiseInBuildCount(arm)	None
+stateProdBuildingShare(arm)	nan	stateProd=0	building=0
+GATE_FACTORYBUILD	PASS	badDecades=0

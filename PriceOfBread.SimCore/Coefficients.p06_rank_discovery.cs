@@ -66,7 +66,6 @@ public sealed partial class Coefficients
     public double InterventionSubmitBar = 0.5;   // 応諾の敷居（無次元）
     public double InterventionRivalTension = 22.0;   // 提案が他の列強との緊張を上げる量（ColonizeRivalTension=22.0 と同型・同値）
     public double InterventionWarMinMonths = 12.0;   // 開戦からこの月数未満の戦争には口を出さない（始まったばかりの戦争に列強は動かない）
-    public double ColonialUnrestHomeWeight = 0.006; // C1植民地不満→本国大衆の闘争度（反帝世論）の月次係数（植民地人口加重平均不満×帝国規模）
 
     // --- 人口動態（ロジスティック＝扶養力へ収束。人口転換。§A-3 拡張）。出生−死亡の純を扶養力との差で表す＝頑健（暴走/崩壊しない）---
     public RatePerMonth PopGrowthRatePerMonth = new(0.006);          // 扶養力へ収束する速さ（月次）
@@ -97,9 +96,8 @@ public sealed partial class Coefficients
     public double DiscoveryOwnHalfPerMonth = 12.5677;     // 単位は W0 と同じ
     public double DiscoveryClockStock = 1;          // (1762) c226ck 旗（波226 既定 1）。1＝時計を知識の在庫（世界の高度労働の使用÷全ての労働の使用＝比を四半期ごとに積んだ月数）で読む・0＝旧の道（絶対量 W÷(W0·d)）
     public double DiscoveryClockRefShare = 0.0215;  // (1762) 旗 1 の時計の参照の比 w_ref（DiscoveryClockWorldPerMonth の置き換え）＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
-    public double RecipeEquipment = 1;              // 0＝旧の規則（操業規模 Scale は利幅を目標にただで伸び縮みする）＝厳密恒等
+    // (1951) c277eq 旗 RecipeEquipment は焼き込んだ（レシピごとの設備の道だけ）。
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
-    public double DiscoveryNeedHalfInstitution = 0.5; // 制度（特許・株式会社）の必要性の半分点＝強度（特許＝中核エリート・株式会社＝国の工場の席の値打ち÷国の年の所得〔(1803)〕）がこの値で35
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35
     public double DiffusionWeight = 1.0;   // メディア=NewsFill×識字+RadioFill（全て既存量＝「思想は商人と本と留学生を通じて広がった」＝貿易路がそのまま伝播路・原典§5-4）
     public double IsolationExportWeight = 1.0;   // 二乗＝新しい数を作らず高関税レジームだけを閉じる（0.25→×0.94・0.8→×0.36・1.0→×0＝真の鎖国）

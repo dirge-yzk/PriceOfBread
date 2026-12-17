@@ -1,0 +1,21 @@
+(1956) 合流（波278）の予言（merge の前にコミットする・書き手 Opus 5.5・12-16 21:55）
+
+入れる線：恒等 c278ma (1954・頭 87c57ada9・an_i1.py・マニュアル.html の名指した 5 行・measurements だけ)・恒等 c278pb (1955・頭 b009ee504・InstrumentsPricecostTests の T38・T39 だけ・フルスイートの木 7b624689d)。
+外す線：挙動 c278fb (1953・頭 c4892bfdd)＝保留（held_fb.txt）。
+ - 理由：腕の後でなく報告の後の反証役 v の〈高〉が晴れない。傷みで不足が毎月正になり、国営の席の道の工場はほぼ常に小さな建て直しの工事中になる。SelfPlay.cs:806 の〈工事中なら外す〉と World の全国の目標が工事中の作り手を飛ばすので、AI と全国の目標の +1 棟が届かない錠が残る（T2・T2b は工事中でない盤面を試験の中で置くので、月の順では届かない形を拾わない）。
+ - 中身の区分（作者 2026-12-05「その分け方でよい」の段 ④）：機構の欠陥（AI の +1 棟の選びが働かない）＝外す側。世界での効きや偏りの型ではない。
+ - 線の ⑭ の枠（形の変え直し 1 回）は 815ca12b4 で使った＝線の中で 2 回目の直しはできない。合流はエンジンの .cs を直さない。
+ - 挙動の線が 0 本になる＝M・S11・素の 5 種・読み手は回さない。基線は m1947 のまま。
+merge の順：ma → pb。衝突の予言：0（ma は scripts/instruments/i1/an_i1.py・PriceOfBread.App/マニュアル.html・scripts/instruments/c278ma・measurements/m1954_*。pb は PriceOfBread.Tests/InstrumentsPricecostTests.cs・measurements/m1955_*）。
+消す名の grep（★(773)）：ma が消すのは台本の中の列の読み（techLevelMean・jointStockFactorMean）と定数（GAIN0・LEV・JS_MAX）とマニュアルの廃止語の文だけ＝コードの名を消さない。pb は名を消さない。
+
+⓪：省く予言。合わせた木の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui は pb のフルスイートの木 7b624689d から 0 行（ma はこの 3 つに 0 行・pb の 7b624689d..b009ee504 は measurements だけ）。push する頭も同じなら後のフルスイートも回さない。
+腕 Z：起こさない予言。合わせた木の PriceOfBread.SimCore は 04e1aa5e7（(1952) の腕 Z で m1947 と〈判定: 恒等〉の木）から 0 行＝SimCore.dll の IL は同じ（ORDER 上書き 13・(1816) の前例）。ident.cfg は変えない（TESTS_NONFULL 4112 のまま・試験の数の増減 0）。
+走査の番人：最後の頭で fixed28＋scan の束を 1 回回す（予言 302 本緑）。
+
+止める線の段：恒等の線だけ＝止める線は試験の赤と走査の番人の赤。
+記録の段：
+ - 反証役の〈高〉：fb の v の 1 件（上・保留）。
+ - 反証役の〈中〉（〈次の波〉へ起票）：fb の v の中 1（覆う棟が誰も決めていない端数の建設を起こす）・fb の v2 の中 1〜3（接収と置きの着工・門の閉じた作り手の待ちの見込みと全国の目標の停止・補修が増設を塞ぐ）・ma の v の中 1（an_i1.py の天井の収益は sat=1 の GAIN0 であるべき＝今の形は事前登録の側の誤り）。
+ - 〈低〉は記録だけ。
+ - 予言の外れ：無しの予言。

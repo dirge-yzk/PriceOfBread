@@ -574,7 +574,7 @@ public sealed class MultiNationSim
         }
         _calendarFrozen = false;
         DiplomacyFrozen = prevDiplomacy;
-        foreach (var n in Nations) if (n.World.Coef.FactorySlots > 0) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);   // (1587) 旗 FactorySlots：助走の終わりの席の置き
+        foreach (var n in Nations) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);   // (1587) 旗 FactorySlots：助走の終わりの席の置き
         // 助走中に生まれた国は無い（外交凍結＝戦争も分離独立も起きない）が、Nations が伸びても添字が壊れないよう長さで守る
         for (int i = 0; i < Nations.Count; i++)
         {
@@ -629,7 +629,7 @@ public sealed class MultiNationSim
     /// <summary>
     /// 各国の日次（純粋日次相のみ）を並列に回すか。〔履歴 MultiNationSim.cs#69〕
     /// </summary>
-    internal static readonly bool ParallelDays = System.Environment.GetEnvironmentVariable("POB_PAR") != "0";
+    internal static bool ParallelDays = System.Environment.GetEnvironmentVariable("POB_PAR") != "0";   // (1997) 試験から書き換えられる欄（CloseMode と同じ形・DayParallelTests）
     public static long TicksNations, TicksMarket;   // POB_TIME=1 の計器。〔履歴 MultiNationSim.cs#70〕
 
     /// <summary>1日進める（UIの日次描画用）。各国を1日進め、四半期末に共有層をまとめて発火。四半期が締まった日に true を返す。</summary>
@@ -694,6 +694,7 @@ public sealed class MultiNationSim
                 MigrateBetweenNations(); ProbeDiff("国家間移民");   // 国家間移民：貧しい国の大衆が豊かな国へ抜ける（欧州→新大陸）
                 RecruitSpecialists(); ProbeDiff("技師の招聘");                // 後進国が国庫で先進国から技師・研究者を買う（大衆とは逆向き・ゼロサム）
             }
+            ClearRecruitReservations();   // (1976) 招聘の予約の 0 戻しは助走の門の外（助走の四半期に予約を溜めない）
             StepDiscoveries(evaluate: !_calendarFrozen);   // ★段2A：発見（伝わりの接触＝この四半期の取引と技師の移動→国ごとに点数を求めて100に届いた行を解禁）。助走は記帳を捨てるだけ
             CapitalMarket.Step(Nations, _coef); ProbeDiff("国際金融");   // 国際金融（第3b段）：民間外資が高収益国へ流れ工業化を支え、配当を送り、危機で逃避・伝染
             if (!DiplomacyFrozen) StepEpidemicTransmission();          // 疫病の国家間伝播（年次）：感染国から近接＋交易接触で未感染国へ飛び火（コレラの世界的流行）
@@ -764,7 +765,7 @@ public sealed class MultiNationSim
                 {
                     var wn = Nations[i].World;
                     double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpPerMonth).Value;
-                    double openness = annualGdp > 1e-9 ? natTrade[i] * _coef.ClearingsPerYear / annualGdp : 0;   // 清算単位→年換算（単位ヘルパー）
+                    double openness = annualGdp > 1e-9 ? Calendar.PerMonthToPerYear(natTrade[i]) / annualGdp : 0;   // 清算 1 回（1か月）→年換算
                     if (!(openness >= 0)) openness = 0;   // 否定形（分母が痩せた比の暴走もここで抑える）
                     natOpen[i] = openness; openSum += openness; openN++;
                 }
@@ -813,49 +814,7 @@ public sealed class MultiNationSim
                     Nations[k].World.ForeignBondInvestorPool = Math.Max(0, worldCapSavings - inv[k]) / Nations[k].World.FxRate;
             }
             // 借り手は Fiscal で +CumulativeTradeFlow 済み＝   ここで他国資本家の貯蓄から比例控除し、貸し手国の CumulativeTradeFlow を同額 − する＝両建てで世界の貨幣創造を閉じる。〔履歴 MultiNationSim.cs#101〕
-            {
-                List<Pop>[]? lenders = null;   // 各国の貸し手（投資家）＝四半期に1回だけ組む（POP の顔ぶれはこのループで変わらない）
-                double fxLend = 0;
-                for (int bi = 0; bi < Nations.Count; bi++)
-                {
-                    var bw = Nations[bi].World;
-                    double owe = bw.PendingForeignBorrow;
-                    if (!(owe > 1e-9)) { bw.PendingForeignBorrow = 0; continue; }
-                    bw.PendingForeignBorrow = 0;
-                    if (lenders is null)
-                    {
-                        lenders = new List<Pop>[Nations.Count];
-                        for (int li = 0; li < Nations.Count; li++) lenders[li] = CapitalMarket.Investors(Nations[li].World);
-                    }
-                    var heldBy = new double[Nations.Count]; double lendTotal = 0;   // 貸し手の国の余力（金建て）
-                    for (int li = 0; li < Nations.Count; li++)
-                    {
-                        if (li == bi) continue;
-                        foreach (var p2 in lenders[li]) heldBy[li] += Math.Max(0, p2.Savings.Value);
-                        heldBy[li] *= Nations[li].World.FxRate;
-                        lendTotal += heldBy[li];
-                    }
-                    double oweGold = owe * bw.FxRate, lent = 0, paid = 0;   // lent＝借り手の通貨で届いた額・paid＝貸し手が払った額（各自の通貨）
-                    if (lendTotal > 1e-9)
-                        for (int li = 0; li < Nations.Count; li++)
-                            if (li != bi && heldBy[li] > 0)
-                            {
-                                var lw = Nations[li].World;
-                                double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
-                                lw.ForeignBondClaims += new MoneyStock(k);
-                                paid += k; lent += k * lw.FxRate / bw.FxRate;
-                            }
-                    double unmet = owe - lent;
-                    double back = unmet > 0 ? unmet : 0;
-                    if (back > 0)
-                    {
-                        var backStock = new MoneyStock(back); bw.GovDebt -= backStock; bw.ForeignDebt -= backStock; bw.PrevForeignDebt -= backStock;
-                        World.Transfer((bw, null), (null, null, null), back, TreasuryCat.Borrow);
-                    }
-                    fxLend += (owe - back) - paid;   // 借り手が受け取ったまま残る額（借り手の通貨）−貸し手が払った額
-                }
-                Diplomacy.CumulativeFxResidual += fxLend;
-            }
+            SettleForeignBorrows();   // (1970) 貸し手の口（名簿 339）
             ReabsorbNations();       // ★内戦一元化：内戦決着の再統合（州の返還・国家除去）。SpawnSecededNations の前＝同四半期の建国と衝突しない
             SpawnSecededNations();   // 建国キューの回収（分離戦勝利の州→新国家）。Nations走査の外＝リスト追記が安全・新国家は次の四半期から鼓動
             // 配線を読むのは国際市場の清算（BilateralMarket）だけ   ＝旧の位置からここまでの間（港湾・海上保険・移民・国際金融・疫病・天候・伝播）に読み手は無い＝動いたのは再併合と建国の四半期だけ。〔履歴 MultiNationSim.cs#102〕
@@ -867,6 +826,56 @@ public sealed class MultiNationSim
         }
         _dayInQuarter = Calendar.NextDayInQuarter(_dayInQuarter);
         return quarterDone;
+    }
+
+    /// <summary>貸し手の口（四半期の末・合わせの後）：その四半期の外国からの借入（未決の借入）を、他国の投資家の貯蓄から比例で引き落とし、払った額を貸し手の国の債権にする。
+    /// 借り手は Fiscal で +CumulativeTradeFlow 済み＝ここで他国資本家の貯蓄から比例控除し、貸し手国の CumulativeTradeFlow を同額 − する＝両建てで世界の貨幣創造を閉じる。
+    /// (1970) 名簿 339：貸し手の国の余力（金建て）は口の頭の貯蓄で 1 度だけ決める（前の借り手が引いた後の貯蓄で次の借り手の貸し手を決めない＝貸し手の貯蓄が足りる間は国の順に依らない）。
+    /// 残り：同じ四半期に借り手の注文の和が貸し手の貯蓄を超えると、World.Transfer が残りまでしか引かず、並びの前の借り手が先に取る（名簿 339 の残り＝貸し手ごとに注文を先に足し同じ比で払う形）。
+    /// 払えなかった分は借り手の国債と外債から戻す。internal＝番人（ForeignClaimsAlignTests）が四半期の他の流れを挟まずにこの 1 段だけを踏む。</summary>
+    internal void SettleForeignBorrows()
+    {
+        List<Pop>[]? lenders = null;   // 各国の貸し手（投資家）＝四半期に1回だけ組む（POP の顔ぶれはこのループで変わらない）
+        double[]? heldBy = null;     // 貸し手の国の余力（金建て）＝口の頭の貯蓄
+        double fxLend = 0;
+        for (int bi = 0; bi < Nations.Count; bi++)
+        {
+            var bw = Nations[bi].World;
+            double owe = bw.PendingForeignBorrow;
+            if (!(owe > 1e-9)) { bw.PendingForeignBorrow = 0; continue; }
+            bw.PendingForeignBorrow = 0;
+            if (lenders is null || heldBy is null)
+            {
+                lenders = new List<Pop>[Nations.Count]; heldBy = new double[Nations.Count];
+                for (int li = 0; li < Nations.Count; li++)
+                {
+                    lenders[li] = CapitalMarket.Investors(Nations[li].World);
+                    foreach (var p2 in lenders[li]) heldBy[li] += Math.Max(0, p2.Savings.Value);
+                    heldBy[li] *= Nations[li].World.FxRate;
+                }
+            }
+            double lendTotal = 0;
+            for (int li = 0; li < Nations.Count; li++) if (li != bi) lendTotal += heldBy[li];
+            double oweGold = owe * bw.FxRate, lent = 0, paid = 0;   // lent＝借り手の通貨で届いた額・paid＝貸し手が払った額（各自の通貨）
+            if (lendTotal > 1e-9)
+                for (int li = 0; li < Nations.Count; li++)
+                    if (li != bi && heldBy[li] > 0)
+                    {
+                        var lw = Nations[li].World;
+                        double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);   // 貸し手国の台帳＝流出（借り手の +流入 と対）
+                        lw.ForeignBondClaims += new MoneyStock(k);
+                        paid += k; lent += k * lw.FxRate / bw.FxRate;
+                    }
+            double unmet = owe - lent;
+            double back = unmet > 0 ? unmet : 0;
+            if (back > 0)
+            {
+                var backStock = new MoneyStock(back); bw.GovDebt -= backStock; bw.ForeignDebt -= backStock;
+                World.Transfer((bw, null), (null, null, null), back, TreasuryCat.Borrow);
+            }
+            fxLend += (owe - back) - paid;   // 借り手が受け取ったまま残る額（借り手の通貨）−貸し手が払った額
+        }
+        Diplomacy.CumulativeFxResidual += fxLend;
     }
 
     /// <summary>
@@ -1001,9 +1010,8 @@ public sealed class MultiNationSim
         }
         pw.CumulativeTradeFlow -= L;   // 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
         pw.ForeignCapitalIn += World.CrossFx(rw, pw, rw.ForeignCapitalIn, book: false); pw.CapitalAbroad += World.CrossFx(rw, pw, rw.CapitalAbroad, book: false);
-        // 反乱国の対外債の否認（政府の勝ち）：債権へ繰り上げ済みの額（PrevForeignDebt）を、反乱国以外の債権の比で落とす（債権の増減の1本＝CapitalMarket.AdjustClaims・
-        //   四半期の償還と同じ規則）。反乱国自身の債権は次の行で親へ。
-        if (!rebelWon && rw.PrevForeignDebt.Value > 1e-9) CapitalMarket.AdjustClaims(Nations, ri, -rw.PrevForeignDebt.Value);
+        // 反乱国の対外債の否認（政府の勝ち）：(1970) 線 B＝ここでは債権を動かさない。消えた外債は次の四半期末の合わせ（CapitalMarket.AlignClaims）が
+        //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。
         pw.ForeignBondClaims += World.CrossFx(rw, pw, rw.ForeignBondClaims, book: false);
         pw.ForeignIntPaidThisQuarter += World.CrossFx(rw, pw, rw.ForeignIntPaidThisQuarter, book: false); pw.PendingForeignBorrow += World.CrossFx(rw, pw, rw.PendingForeignBorrow, book: false);
         pw.SilverReserveQty += rw.SilverReserveQty; pw.GoldReserveQty += rw.GoldReserveQty;
@@ -1023,7 +1031,7 @@ public sealed class MultiNationSim
             // ★人と動くお金の換算（段4e）：反乱国の国債の元本と保有は反乱国の通貨＝親の通貨へ（名目の残高＝換算の台帳に積まない・Σ保有＝国内元本の不変条件は同じ比で保つ）。
             foreach (var (hp, h) in inherit) hp.BondHoldings += World.CrossFx(rw, pw, h, book: false);
             double debt0 = pw.GovDebt.Value; MoneyStock rwDebt = World.CrossFx(rw, pw, rw.GovDebt, book: false);
-            pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false); pw.PrevForeignDebt += World.CrossFx(rw, pw, rw.PrevForeignDebt, book: false);
+            pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false);
             if (pw.GovDebt.Value > 1e-9) pw.GovAvgCouponPerYear = (debt0 * pw.GovAvgCouponPerYear + rwDebt.Value * rw.GovAvgCouponPerYear) / pw.GovDebt.Value;   // 既往債の利率は元本の加重（起債の R9 の混ぜ方と同じ）
         }
         // IsPlayer〔履歴 MultiNationSim.cs#116〕
@@ -1046,7 +1054,7 @@ public sealed class MultiNationSim
             : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
     }
 
-    // 疫病の国家間伝播（B-4）：感染国（EpidemicActiveYears>0）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
+    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
     private int _lastEpiYear = int.MinValue;
     private void StepEpidemicTransmission()
@@ -1054,17 +1062,17 @@ public sealed class MultiNationSim
         int year = Nations.Count > 0 ? Nations[0].World.Year : 0;
         if (year == _lastEpiYear) return;   // 年が変わった四半期に1回
         _lastEpiYear = year;
-        int n = Nations.Count;
+        int n = Nations.Count; var src = new bool[n]; for (int k = 0; k < n; k++) src[k] = Nations[k].World.EpidemicActiveYears > 0;   // (1965) 年の頭の感染源の写し（並び順を因果にしない）
         for (int i = 0; i < n; i++)
         {
             var w = Nations[i].World;
-            if (w.EpidemicActiveYears > 0) continue;   // 既に流行中＝対象外
+            if (src[i]) continue;   // 既に流行中＝対象外
             double exposure = 0;
             for (int j = 0; j < n; j++)
             {
                 if (j == i) continue;
                 var m = Nations[j].World;
-                if (m.EpidemicActiveYears <= 0) continue;   // 感染源でない
+                if (!src[j]) continue;   // 年の頭の感染源でない
                 double km = Geo.DistanceKm(w.Latitude, w.Longitude, m.Latitude, m.Longitude);
                 double proximity = PoliticalQuantities.Clamp01(1.0 - km / _coef.EpidemicTransmitRange);   // 陸路＝近いほど強い〔履歴 MultiNationSim.cs#118〕
                 double trade = _coef.EpidemicTradeTransmit * w.ExternalTradeAccess() * m.ExternalTradeAccess();   // 海路＝両国が交易に開かれているほど（港経由のコレラ）
@@ -1075,7 +1083,7 @@ public sealed class MultiNationSim
             if (exposure <= 1e-9) continue;
             double chance = _coef.EpidemicTransmitChance * exposure * w.UrbanShare;   // chance〔履歴 MultiNationSim.cs#119〕
             var rng = Nations[i].EpidemicRng;   // 受け手の専用RNG（各国独立＝盤面非依存の決定論）
-            if (rng.NextDouble() < chance) w.TriggerEpidemic(_coef, EpidemicTransmitSeverityFloor + rng.NextDouble(), transmitted: true, pickRng: rng);   // 伝染＝死亡スパイク＋感染窓（連鎖しうる）
+            if (rng.NextDouble() < chance) w.TriggerEpidemic(_coef, EpidemicTransmitSeverityFloor + rng.NextDouble(), transmitted: true, pickRng: rng);   // 伝染＝死亡スパイク＋感染窓（連鎖は翌年から）
         }
     }
 
@@ -1293,7 +1301,78 @@ public sealed class MultiNationSim
     // 「アメリカに流すのではなく、アメリカが豊かだから流入する」。〔履歴 MultiNationSim.cs#151〕
     internal void MigrateBetweenNations()   // internal＝番人テストが段を単離して1回だけ呼ぶため（StepAssimilation・MoveMigrants と同じ扱い）
     {
-        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 診断（UI）：四半期の移民収支カウンタ（無条件に0へ＝滞留しない）
+        var plan = PlanCrossBorder();
+        // 5. 移す。(1976) 移しは段の頭の層の値で決める（名簿 287）：送り出しは 1 人あたりの値（識字・貯蓄・債務・年齢の形・闘争度・意識・思想）を変えない
+        //   ＝ある層への受け入れより先にその層の送り出しを済ませれば、全ての送り出しが段の頭の値を読む（先に着いた人が送り出しに混ざらない）。
+        //   順は DepartBeforeArrive（送り手の層の段の昇順・同じ段は計画の順）＝受けて送る層が無い四半期は計画の順のまま。局所の配列だけ・保存しない。
+        int np = plan.Count;
+        var popId = new Dictionary<Pop, int>(ReferenceEqualityComparer.Instance);
+        int IdOf(Pop p) { if (!popId.TryGetValue(p, out int id)) { id = popId.Count; popId.Add(p, id); } return id; }
+        var sN = new int[np]; var dN = new int[np];
+        for (int i = 0; i < np; i++)
+        {
+            sN[i] = dN[i] = -1;
+            var e = plan[i];
+            if (!(e.Flow > 1e-9)) continue;
+            var sp = e.SrcR.PopOf(e.Cls); var dp = e.DstR.PopOf(e.Cls);   // MoveMigrants が移す層と同じ述語
+            if (sp is null || dp is null) continue;
+            sN[i] = IdOf(sp); dN[i] = IdOf(dp);
+        }
+        foreach (int i in DepartBeforeArrive(sN, dN, popId.Count, out _))
+        {
+            var (src, srcR, dstW, dstR, cls, flow) = plan[i];
+            if (!(flow > 1e-9)) continue;
+            MoveMigrants(src, dstW, srcR, dstR, cls, flow);
+        }
+    }
+
+    /// <summary>(1976) 越境の移しの順：送り手の層ごとに〈段〉＝行き先の層のうち自分も送り手である層の段の最大＋1（無ければ 0）を求め、段の昇順に並べる
+    /// （同じ段の中は計画の順＝安定）。これで輪でない全ての層は、その層の送り出しが全て、その層への受け入れより先に来る。
+    /// 輪（A→B→A）とその上流の層は段が決まらない＝計画の順のまま最後（stuck＝その送り手の層の数）。番号が負の行（移さない行）は段 0。
+    /// 受けて送る層が 1 つも無ければ順は恒等（旧と同じ順）。</summary>
+    internal static int[] DepartBeforeArrive(int[] srcNode, int[] dstNode, int nodes, out int stuck)
+    {
+        int ne = srcNode.Length;
+        var order = new int[ne];
+        stuck = 0;
+        var isSrc = new bool[nodes];
+        for (int e = 0; e < ne; e++) if (srcNode[e] >= 0 && dstNode[e] >= 0) isSrc[srcNode[e]] = true;
+        var pending = new int[nodes]; var inStart = new int[nodes + 1];
+        bool relay = false;
+        for (int e = 0; e < ne; e++)
+            if (srcNode[e] >= 0 && dstNode[e] >= 0 && isSrc[dstNode[e]]) { pending[srcNode[e]]++; inStart[dstNode[e] + 1]++; relay = true; }
+        if (!relay) { for (int e = 0; e < ne; e++) order[e] = e; return order; }
+        for (int u = 0; u < nodes; u++) inStart[u + 1] += inStart[u];
+        var inEdge = new int[inStart[nodes]]; var fill = new int[nodes];
+        for (int e = 0; e < ne; e++)
+            if (srcNode[e] >= 0 && dstNode[e] >= 0 && isSrc[dstNode[e]]) { int u = dstNode[e]; inEdge[inStart[u] + fill[u]++] = e; }
+        var level = new int[nodes]; var done = new bool[nodes]; var queue = new int[nodes];
+        int qh = 0, qt = 0, maxL = 0;
+        for (int u = 0; u < nodes; u++) if (isSrc[u] && pending[u] == 0) queue[qt++] = u;
+        while (qh < qt)
+        {
+            int u = queue[qh++]; done[u] = true;
+            if (level[u] > maxL) maxL = level[u];
+            for (int k = inStart[u]; k < inStart[u + 1]; k++)
+            {
+                int v = srcNode[inEdge[k]];
+                if (level[u] + 1 > level[v]) level[v] = level[u] + 1;
+                if (--pending[v] == 0) queue[qt++] = v;
+            }
+        }
+        for (int u = 0; u < nodes; u++) if (isSrc[u] && !done[u]) { level[u] = maxL + 1; stuck++; }
+        var cnt = new int[maxL + 3];
+        for (int e = 0; e < ne; e++) cnt[(srcNode[e] >= 0 && dstNode[e] >= 0 ? level[srcNode[e]] : 0) + 1]++;
+        for (int l = 0; l + 1 < cnt.Length; l++) cnt[l + 1] += cnt[l];
+        for (int e = 0; e < ne; e++) order[cnt[srcNode[e] >= 0 && dstNode[e] >= 0 ? level[srcNode[e]] : 0]++] = e;
+        return order;
+    }
+
+    /// <summary>越境移民の計画（1〜4：行き先・流量・受入の上限での縮め）。移さない。返すのは移す行（受入の上限で縮めた後の流量）を計画の順で。
+    /// (1976) internal＝番人が計画の中の受けて送る層を自分で数えるため（中身と順は MigrateBetweenNations の旧の前半のまま）。</summary>
+    internal List<(World Src, Region SrcR, World Dst, Region DstR, int Cls, double Flow)> PlanCrossBorder()
+    {
+        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 四半期の移民収支カウンタ（画面と政策の読み）（無条件に0へ＝滞留しない）
         int n = Nations.Count;
         // 1. 行き先の州・機会・座標・受入国の重み・州の受入の上限・居る階級
         var dstA = new double[n];
@@ -1376,15 +1455,15 @@ public sealed class MultiNationSim
         // (1449) 越境の計画の流入（上限で縮める前）を国ごとに毎四半期書く＝SelfPlay の移民制限法の締める条件の左辺
         foreach (var sim0 in Nations) sim0.World.LastImmigrationDemand = 0;
         for (int x = 0; x < m; x++) Nations[dst[x].D].World.LastImmigrationDemand += toX[x];
-        // 4〜5. 受入の上限で縮めてから移す（縮んだ分は送出州に残る）
+        // 4. 受入の上限で縮める（縮んだ分は送出州に残る）。移すのは MigrateBetweenNations の 5。
+        var outPlan = new List<(World Src, Region SrcR, World Dst, Region DstR, int Cls, double Flow)>(plan.Count);
         foreach (var (src, srcR, cls, x, f) in plan)
         {
             double cap = dst[x].Cap;
             double scale = toX[x] <= cap ? 1.0 : cap > 0 ? cap / toX[x] : 0.0;   // ★上限が NaN なら0の側へ倒す（fail-closed）
-            double flow = f * scale;
-            if (!(flow > 1e-9)) continue;
-            MoveMigrants(src, Nations[dst[x].D].World, srcR, dst[x].R, cls, flow);
+            outPlan.Add((src, srcR, Nations[dst[x].D].World, dst[x].R, cls, f * scale));
         }
+        return outPlan;
     }
 
     // 越境移民の実転送：大衆（農民・労働者）の1つの階級 cls を srcR→dstR へ、決まった人数 flow だけ移す（流量は MigrateBetweenNations が決める）。
@@ -1400,7 +1479,7 @@ public sealed class MultiNationSim
         double moved = MoveAbroad(src, dst, sp, dp, flow);
         Instruments.ClsMigEnd(src, dst, sp, dp);
         if (!(moved > 0)) return;
-        src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）：越境の流出/流入
+        src.LastEmigration += moved; dst.LastImmigration += moved;           // 越境の流出と流入の四半期の累計（画面と政策の読み）
     }
 
     /// <summary>
@@ -1439,6 +1518,8 @@ public sealed class MultiNationSim
         {
             var dst = Nations[d].World;
             if (!(dst.RecruitBudget > 0)) continue;   // ★否定形＝NaN の予算も弾く
+            // (1976) 払えた予算＝予約×支払い率（予約を請求に入れた四半期の締めの月の率＝月末の締めは共有の段の前）。率は人数にだけ掛ける（支度金は満額）。
+            double paidBudget = dst.RecruitBudget * dst.FiscalFundingRatio.Value;
             // 受入先＝機会が最も高い州（★大衆移民の行き先選定と同じ物差し＝新しいスカラーを置かない）
             Region? dstR = null; double dstO = double.NegativeInfinity;
             List<(Region R, double V)>? vac = null; double vacSum = 0;
@@ -1453,7 +1534,7 @@ public sealed class MultiNationSim
                     if (!double.IsFinite(o)) continue;
                     (vac ??= new()).Add((r, v)); vacSum += v; ow += v * o;
                 }
-                if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は下の無条件のゼロ化で戻る）
+                if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は段の外の無条件の 0 戻し ClearRecruitReservations で戻る）
                 dstR = vac[0].R; dstO = ow / vacSum;
             }
             if (dstR is null) continue;
@@ -1486,7 +1567,7 @@ public sealed class MultiNationSim
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
                 double perHead = _coef.RecruitCostPerHead * premium;
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
-                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
+                double heads = System.Math.Min(paidBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;
                 if (heads > bestHeads) { bestHeads = heads; bestS = sIdx; bestSrcR = srcR; bestCost = perHead; }
             }
@@ -1499,9 +1580,14 @@ public sealed class MultiNationSim
                 srcKnown[bestS] = srcKnown[d] = false;   // 州の POP が動いた2国だけ引き直す
             }
         }
-        // ⚠予約のゼロ化は**無条件**（EconomyStep.Run の教育・医療の Fill のゼロ化と同じ規律＝条件の内側でゼロ化すると永久滞留する既知のバグ型）。
-        //   ★カネは Pay した分しか国庫を出ていないので、捨てても保存は不変＝これが「空振りの返金」である。
-        for (int i = 0; i < n; i++) Nations[i].World.RecruitBudget = 0;
+    }
+
+    // (1976) 招聘の予約の 0 戻し＝四半期の締めの共有の段で、助走の門の外に置く（助走の四半期にも走る＝予約が溜まらない）。
+    // ⚠**無条件**（EconomyStep.Run の教育・医療の Fill のゼロ化と同じ規律＝条件の内側でゼロ化すると永久滞留する既知のバグ型）。
+    //   ★カネは Pay した分しか国庫を出ていないので、捨てても保存は不変＝これが「空振りの返金」である。
+    internal void ClearRecruitReservations()
+    {
+        for (int i = 0; i < Nations.Count; i++) Nations[i].World.RecruitBudget = 0;
     }
 
     // 専門職の実転送：pool の中で階級ごとに比例配分して heads 人を動かす。保存＝人口/貨幣の台帳が両国で閉じる（国境をまたぐ人の運搬の1本 MoveAbroad）。
@@ -1528,9 +1614,9 @@ public sealed class MultiNationSim
         }
         if (!(moved > 0)) return;
         // ★支度金＝国庫→呼ばれた本人（⚠受入国の内側で保存する。〔履歴 MultiNationSim.cs#161〕
-        double cost = System.Math.Min(perHead * moved, dst.RecruitBudget) * dst.FiscalFundingRatio.Value;   // cost〔履歴 MultiNationSim.cs#162〕
+        double cost = System.Math.Min(perHead * moved, dst.RecruitBudget);   // cost〔履歴 MultiNationSim.cs#162〕（(1976) 支払い率は人数に掛けた＝支度金は満額）
         dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);
-        src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）
+        src.LastEmigration += moved; dst.LastImmigration += moved;           // 越境の流出と流入の四半期の累計（画面と政策の読み）
         (_recruitLog ??= new()).Add((src, dst, moved));                      // ★段2A：発見の伝わりの技師の移動（同じ四半期末の発見の段が読んで空にする）
     }
 
@@ -1685,7 +1771,7 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryRatioPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, Count = 46;
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, Count = 49;
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
@@ -1721,6 +1807,9 @@ public static class CostLedger
         "清算：A-1 の生産者の一覧と P̂ を評価した生産者（州×財の生産者を清算ごとに並べた数＋行の門と決まり直しで見た生産者・(1144)）",
         "清算：A-1 の写しを 0 へ戻した生産者（その清算で並べた生産者だけ・(1159)）",
         "輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）",
+        "食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）",
+        "器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）",
+        "器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）",
     ];
 
     /// <summary>
@@ -1765,6 +1854,9 @@ public static class CostLedger
         ClearingA1EvalUnitMicros,      // (1144) A-1 の生産者の一覧と P̂ の評価（紙の見積もり・合流の木の .cost で読む）
         ClearingA1EvalUnitMicros,      // (1159) A-1 の写しを 0 へ戻す（3 つの書き込み＝並べ替えと同じ桁の紙の値）
         0.0,                           // (1485) 輸送の買いの巡回＝単価は測っていない（件数だけ・推定に入れない）
+        FoodMixUnitMicros,             // (1935) 食の混ざり：POP×籠の財
+        NonSeatPoolAddUnitMicros,      // (1986) 器の外の作り手を組に足す（紙の見積もり・合流の木の .cost で取り直す）
+        NonSeatPoolScanUnitMicros,     // (1986) 器の外の集めの周で作り手を見る（紙の見積もり）
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1801,6 +1893,14 @@ public static class CostLedger
     /// 前計算は POP ごとに主食 5 財の乗算と加算（約 20 演算）、締めは POP ごとに 2 回の比較。〔履歴 MultiNationSim.cs#207〕
     /// </summary>
     public const double StapleLedgerUnitMicros = 0.04;
+    /// <summary>
+    /// (1935) c273ff 食の混ざり：1 件＝POP×籠の財ごとに DetMath.Exp 1 回と積と和（割合と籠の 1 単位の値段）。籠の費用が手元の額を超える約 6% の POP はニュートン法 4 回で同じ輪を回し直す（紙の見積もり・合流の木の .cost で読む）。
+    /// </summary>
+    public const double FoodMixUnitMicros = 0.03;
+    /// <summary>(1986) c285cl 1 件＝器の外の作り手 1 つを組に足す（SleepState の判定＋NonSeatValue＝MineralSelfCost・InputCostPerUnit〔投入の輪〕・ProfitFactor）＝請求の見た生産者より重く生産者×月（0.4855）より軽い桁の紙の値。</summary>
+    public const double NonSeatPoolAddUnitMicros = 0.15;
+    /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
+    public const double NonSeatPoolScanUnitMicros = 0.02;
     /// <summary>
     /// 件数の上限＝国×月×州×3 周（61 国で全長 約 8 千州×月 3 周でも 1 試合 0.1 秒未満）。〔履歴 MultiNationSim.cs#208〕
     /// </summary>
