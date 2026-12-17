@@ -950,7 +950,7 @@ public sealed class UtilityAgent : INationAgent
             bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             if (pools.Length < rg.Pops.Count) pools = new NonSeatPool[rg.Pops.Count];
             BuildSignalCells(w, rg, sigCells, pools);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
-            if (Instruments.On) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る）
+            if (oldGr is not null) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る・Instruments.On は環の前の 1 回の読み〔oldGr〕を使う＝二重読みの番人）
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
@@ -964,7 +964,7 @@ public sealed class UtilityAgent : INationAgent
                     if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
                     continue;
                 }
-                if (Instruments.On && !FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced)) Instruments.NsrateRow(w, rg, pr);   // (1980) c284nv nsrate_s：器の外の候補の旧と新の率（計器が自分で数える）
+                if (oldGr is not null && !FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced)) Instruments.NsrateRow(w, rg, pr);   // (1980) c284nv nsrate_s：器の外の候補の旧と新の率（計器が自分で数える）
                 double eff = val.Excess;
                 bool worldOpened = val.WorldOpened;
                 if (eff > FacilityBuildMinMargin)
