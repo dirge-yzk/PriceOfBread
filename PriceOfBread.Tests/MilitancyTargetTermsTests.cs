@@ -38,7 +38,7 @@ public class MilitancyTargetTermsTests
     public void 闘争度の目標の2項は欄と闘争度にビットで一致する()
     {
         var wa = Make(); var wb = Make();
-        bool war = wb.AtWarNow;
+        bool war = Politics.ConscriptWarNow(wb);   // (2002) Step の徴兵の項の戦時の読みを写す
         var expect = new List<(double l, double f, double mil)>();
         foreach (var r in wb.Regions)
         {

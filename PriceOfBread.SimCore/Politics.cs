@@ -103,7 +103,7 @@ public static class Politics
 
     /// <summary>(1984) 闘争度の目標の 2 項＝権力の喪失と飢え（作者 12-16・台帳 A103「権力の喪失と飢えの 2 つだけ」・設計 militancy_two_1216.md §3〈AI の推奨・確認待ち〉）。
     /// 喪失＝少数派（MinorityMilitancy×(1−中核)×州の算入の残り）＋外国の支配（ForeignRuleLossWeight×州の Rule[2]）＋徴兵（ConscriptLossWeight×州の徴兵の割合・大衆の層だけ）。
-    /// foreignRule＝州の支配のうち外国の分（Rule[0] と Dominance は闘争度を読んで決まるので読まない＝輪にしない）。conscriptShare＝戦時の州の兵÷(兵＋庶民)・平時は 0（呼び手が州ごとに 1 回出す）。
+    /// foreignRule＝州の支配のうち外国の分（Rule[0] と Dominance は闘争度を読んで決まるので読まない＝輪にしない）。conscriptShare＝徴兵の戦時（ConscriptWarNow）の州の兵÷(兵＋庶民)・それ以外は 0（呼び手が州ごとに 1 回出す）。
     /// [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。</summary>
     internal static (double Loss, double Famine) MilitancyTargetTerms(World w, Coefficients c, Pop p, double inclusionLeft, double foreignRule, double conscriptShare)
     {
@@ -115,7 +115,9 @@ public static class Politics
         return (loss, famineMil);
     }
 
-    /// <summary>(1984) 州の徴兵の割合＝国が戦時なら州の兵÷(州の兵＋州の庶民)・平時と分母 0 は 0（復員で兵が庶民へ戻ると消える）。</summary>
+    /// <summary>(2002) 徴兵の項が立つ戦時＝徴兵の法が選抜以上（Military.Step の lawConscripts と同じ読み＝志願兵の国は戦時も徴募しない）で、外国との戦争（CivilWarParent の無い戦争）に加わっている。内戦だけの国では立たない（内戦→闘争度→蜂起の熱の正の輪を切る）。</summary>
+    internal static bool ConscriptWarNow(World w) => w.ConscriptionLaw >= ConscriptionLaw.Selective && w.Diplomacy is { } d && w.SelfPower is { } sp && d.Wars.Exists(x => x.CivilWarParent is null && (x.A == sp || x.B == sp));
+    /// <summary>(1984) 州の徴兵の割合＝atWar（(2002) 呼び手は ConscriptWarNow）なら州の兵÷(州の兵＋州の庶民)・それ以外と分母 0 は 0（復員で兵が庶民へ戻ると消える）。</summary>
     internal static double RegionConscriptShare(Region r, bool atWar)
     {
         if (!atWar) return 0;
@@ -146,7 +148,7 @@ public static class Politics
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
-        bool atWarNow = w.AtWarNow;   // (1984) 徴兵の項の戦時（Simulation の atWarNation と同じ読み）
+        bool atWarNow = ConscriptWarNow(w);   // (2002) 徴兵の項の戦時＝徴兵の法が選抜以上×外国との戦争（(1984) は w.AtWarNow＝内戦と志願兵の国も含めた）
         bool clergyModeled = false; double clergySize = 0;
         foreach (var milReg in w.Regions)
         {
