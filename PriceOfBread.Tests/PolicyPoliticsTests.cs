@@ -633,7 +633,7 @@ public class PolicyPoliticsTests
     [Fact]
     public void 専売の梯子は史実の物品税の財から始まり役務が最後()
     {
-        int[] excise = [Catalog.BeerId, Catalog.SpiritsId, Catalog.WineId, Catalog.TobaccoId, Catalog.TeaId, Catalog.CoffeeId, Catalog.SoapId];
+        int[] excise = [Catalog.LiquorId, Catalog.WineId, Catalog.TobaccoId, Catalog.TeaId, Catalog.CoffeeId, Catalog.SoapId];
         Assert.Equal(5, World.StateMonopolyMaxTier);
         for (int g = 0; g < Catalog.Goods.Length; g++)
         {
@@ -657,7 +657,7 @@ public class PolicyPoliticsTests
         }
         w.SetStateMonopolyTier(1);
         int n = 0; for (int g = 0; g < w.StateMonopolyMargins.Length; g++) if (w.StateMonopolyMargins[g] > 1e-9) n++;
-        Assert.Equal(excise.Length, n);   // 段1＝物品税の7財だけ（役務も奢侈品もまだ課さない）
+        Assert.Equal(excise.Length, n);   // 段1＝物品税の6財だけ（(2001) c288sk ビールと蒸留酒を酒へ畳んだ）（役務も奢侈品もまだ課さない）
         w.SetStateMonopolyTier(World.StateMonopolyMaxTier - 1);
         Assert.False(w.StateMonopolyMargins[Catalog.EducationId] > 1e-9, "主食まで広げた段で役務（教育）に専売が掛かっている＝役務が最後でない");
     }

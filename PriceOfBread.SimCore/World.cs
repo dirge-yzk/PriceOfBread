@@ -176,7 +176,7 @@ public sealed class World
     /// <summary>
     /// 段0＝非課税。〔履歴 World.cs#50〕
     /// </summary>
-    internal static readonly int[] ExciseGoods = [Catalog.BeerId, Catalog.SpiritsId, Catalog.WineId, Catalog.TobaccoId, Catalog.TeaId, Catalog.CoffeeId, Catalog.SoapId];
+    internal static readonly int[] ExciseGoods = [Catalog.LiquorId, Catalog.WineId, Catalog.TobaccoId, Catalog.TeaId, Catalog.CoffeeId, Catalog.SoapId];
     internal const int StateMonopolyMaxTier = 5;
     /// <summary>財 → 梯子の群（0..4）・梯子の外は −1。Catalog からの導出（状態ではない）。</summary>
     internal static readonly int[] StateMonopolyStepOf = BuildStateMonopolySteps();

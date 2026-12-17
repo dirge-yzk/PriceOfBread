@@ -95,7 +95,7 @@ public class GoodIdGuardTests
             (Catalog.PreservedMeatId, "加工肉"),
             (Catalog.DriedFishId, "干物"),
             (Catalog.CannedFoodId, "缶詰"),
-            (Catalog.BeerId, "ビール"),
+            (Catalog.LiquorId, "酒"),   // (2001) c288sk ビール→酒
             (Catalog.WineId, "ワイン"),
             (Catalog.LampOilId, "灯油"),
             (Catalog.TobaccoId, "煙草"),
@@ -128,7 +128,7 @@ public class GoodIdGuardTests
             (Catalog.AdvLaborId, "高度労働力"),
             (Catalog.FarmLaborId, "農業労働力"),
             (Catalog.RiceId, "米"),
-            (Catalog.SpiritsId, "蒸留酒"),
+            (Catalog.CinchonaBarkId, "金鶏樹皮"),   // (2001) c288sk 蒸留酒の空けた 92 へ末尾から移した
             (Catalog.MachineGunId, "機関銃"),
             (Catalog.IroncladId, "装甲艦"),
             (Catalog.CheeseId, "チーズ"),
@@ -158,7 +158,6 @@ public class GoodIdGuardTests
             (Catalog.NewspaperId, "新聞"),
             (Catalog.RadioId, "ラジオ"),
             (Catalog.RefrigeratorId, "冷蔵庫"),
-            (Catalog.CinchonaBarkId, "金鶏樹皮"),   // ★2026-09-30 (129)：戻した財は末尾（既存の番号は変えない）
             (Catalog.SodaAshId, "ソーダ灰"),   // ★2026-10-23 (493)：旧 化学薬品 のアルカリの側＝末尾（128）→(1789) c235el 送電網の空いた 90 へ
             (Catalog.BuildingId, "建造物"),   // ★2026-10-25 (550) 線 fb：工場の建屋の財＝末尾（129）→(1789) c235el 電化インフラの空いた 104 へ
         ];
@@ -244,7 +243,7 @@ public class GoodIdGuardTests
     /// <summary>この規則はこのファイルでだけ許す（定義の表そのもの）。</summary>
     private static readonly (string Rule, string File)[] RuleFiles =
     [
-        ("const int …Id = n", "PriceOfBread.SimCore/Catalog.cs"),   // 財の番号の定義（129 本・①の表と goods.json が検査する）
+        ("const int …Id = n", "PriceOfBread.SimCore/Catalog.cs"),   // 財の番号の定義（128 本・①の表と goods.json が検査する）
     ];
 
     /// <summary>当たり1件。Pos＝走査した文字列の中の位置（同じ位置の同じ文字列に2つの規則が当たったら1件に数える）。</summary>
