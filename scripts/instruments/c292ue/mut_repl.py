@@ -16,8 +16,8 @@ jobs = {
     'M5': ('PriceOfBread.SimCore/Model.cs', [(nf, 'public double NeedFill => UnemploymentRate.Value > 0 ? 1.0 : (NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0);'.encode('utf-8'))]),
     'M6': ('PriceOfBread.SimCore/Model.cs', [(nf, 'public double NeedFill => UnemploymentRate.Value > 0 ? (NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0) : 1.0;'.encode('utf-8'))]),
 }
-ss = 'p.SettleMonth();   // SettleMonth〔履歴 EconomyStep.cs#353〕'.encode('utf-8')
-mu = ('foreach (var sM in region.Producers) if (Catalog.IsLaborGood(sM.GoodId) && sM.LaborPopIndex >= 0 && sM.LaborPopIndex < region.Pops.Count && region.Pops[sM.LaborPopIndex] == p && region.InvestorPopIndex >= 0 && region.Pops[region.InvestorPopIndex] != p) { var mM = region.Markets[sM.GoodId]; double xM = Math.Max(0, mM.LastProduced - mM.LastSold) * mM.Price; p.EarnedPerMonth += new MoneyPerMonth(xM); region.Pops[region.InvestorPopIndex].PaidPerMonth += new MoneyPerMonth(xM); } p.SettleMonth();   // SettleMonth〔履歴 EconomyStep.cs#353〕').encode('utf-8')
+ss = '        foreach (var p in region.Pops)\n        {\n            p.SettleMonth();'.encode('utf-8')
+mu = ('        foreach (var p0 in region.Pops) foreach (var sM in region.Producers) if (Catalog.IsLaborGood(sM.GoodId) && sM.LaborPopIndex >= 0 && sM.LaborPopIndex < region.Pops.Count && region.Pops[sM.LaborPopIndex] == p0 && region.InvestorPopIndex >= 0 && region.Pops[region.InvestorPopIndex] != p0) { var mM = region.Markets[sM.GoodId]; double xM = Math.Max(0, mM.LastProduced - mM.LastSold) * mM.Price; p0.EarnedPerMonth += new MoneyPerMonth(xM); region.Pops[region.InvestorPopIndex].PaidPerMonth += new MoneyPerMonth(xM); }\n').encode('utf-8') + ss
 jobs['MU'] = ('PriceOfBread.SimCore/EconomyStep.cs', [(ss, mu)])
 rel, pairs = jobs[m]
 if rel:

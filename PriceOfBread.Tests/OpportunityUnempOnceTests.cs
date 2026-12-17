@@ -1,3 +1,4 @@
+using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
 
@@ -131,7 +132,7 @@ public class OpportunityUnempOnceTests
 
     /// <summary>U5（(2024) c292ue・0 の 149′）：労働の層の稼ぎだけを落とした盤面で、稼ぎ→買い→充足→不満度→機会の道を測る（U4 は工場停止の物価と品不足の道と混ざる）。
     /// 稼ぎは清算の呼びの中で積まれ同じ呼びの末で精算される＝試験からは精算の後の形で置く：1 か月進めた後に労働の層（生産者の LaborPopIndex が指す層）の
-    /// 稼ぎの記録 LastEarnedPerMonth を 0.1 倍にし、その月の稼ぎの 90% 分を貯蓄から同じ州の投資家の貯蓄へ移す（貨幣保存・稼ぎの行き先が投資家へ移った 1 か月と同じ）。値段・供給・他の層は同じ。翌 1 か月進めて a（対照）・b（落とす）・c（落とさない）を比べる。
+    /// 稼ぎの記録 LastEarnedPerMonth を 0.1 倍にし、その月の稼ぎの 90% 分を貯蓄から同じ州の投資家の貯蓄へ移す（貨幣保存・稼ぎの行き先が投資家へ移った 1 か月と同じ）。値段・供給・他の層は同じ。労働の層の貯蓄は月の稼ぎの 2 倍へ（蓄えが厚いと買いが予算で縛られず稼ぎの道が見えない）・最大の州の工場と採掘は 3 つの盤面で同じに止める（失業のある層を作る＝差は稼ぎだけ）。失業のある労働の層で、翌 1 か月進めて a（対照）・b（落とす）・c（落とさない）を比べる。
     /// 期待値は部品（LivingRef−NeedFill と WantWeight）から試験の中で組む。</summary>
     [Fact]
     public void U5_労働の層の稼ぎだけが落ちると充足と不満度と機会が下がる()
@@ -140,6 +141,15 @@ public class OpportunityUnempOnceTests
         var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var c0 = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         a.Run(8); b.Run(8); c0.Run(8);
+        var chain = new System.Collections.Generic.HashSet<int>();   // 食の連鎖（U4 と同じ）＝残す。他の工場と採掘は 3 つの盤面で同じに止める＝失業のある層を作る（差は稼ぎだけ）
+        var todo = new System.Collections.Generic.Stack<int>();
+        foreach (var g in Catalog.Goods) if (g.Nutrition > 0 && chain.Add(g.Id)) todo.Push(g.Id);
+        while (todo.Count > 0) foreach (var inp in Catalog.Goods[todo.Pop()].Inputs) if (!Catalog.IsMineral(inp.GoodId) && inp.GoodId != Catalog.IronId && chain.Add(inp.GoodId)) todo.Push(inp.GoodId);
+        int big = 0; { double best = -1; for (int i = 0; i < a.World.Regions.Count; i++) { double q = a.World.Regions[i].SumPopulation(); if (q > best) { best = q; big = i; } } }
+        foreach (var s in new[] { a, b, c0 })
+            foreach (var r in s.World.Regions.Where((_, i) => i == big))
+                foreach (var pr in r.Producers)
+                    if (!Catalog.IsLaborGood(pr.GoodId) && !chain.Contains(pr.GoodId)) { pr.Capacity = 0; pr.Scale = 0; pr.BuiltScale = 0; pr.Bankrupt = true; }
         for (int d = 0; d < Calendar.DaysPerMonth; d++) { a.StepDay(); b.StepDay(); c0.StepDay(); }
         var labor = new System.Collections.Generic.HashSet<(int, int)>();
         for (int ri = 0; ri < b.World.Regions.Count; ri++)
@@ -171,36 +181,39 @@ public class OpportunityUnempOnceTests
         }
         Assert.True(cut >= 4, $"前提が崩れた：稼ぎを落とした労働の層 {cut}");
         for (int d = 0; d < Calendar.DaysPerMonth; d++) { a.StepDay(); b.StepDay(); c0.StepDay(); }
-        double Fill(Simulation s, bool isLabor, out double size)
+        double Fill(Simulation s, bool isLabor, out double size, System.Collections.Generic.HashSet<(int, int)> set = null)
         {
             double v = 0, w = 0;
             for (int ri = 0; ri < s.World.Regions.Count; ri++)
                 for (int pi = 0; pi < s.World.Regions[ri].Pops.Count; pi++)
                 {
                     var p = s.World.Regions[ri].Pops[pi];
-                    if (!p.IsCommoner || pi == s.World.Regions[ri].InvestorPopIndex || labor.Contains((ri, pi)) != isLabor) continue;
+                    if (!p.IsCommoner || pi == s.World.Regions[ri].InvestorPopIndex || labor.Contains((ri, pi)) != isLabor || (set is not null && !set.Contains((ri, pi)))) continue;
                     v += p.Size * p.NeedFill; w += p.Size;
                 }
             size = w; return w > 1e-9 ? v / w : 1.0;
         }
-        double Disc(Simulation s)
+        double Disc(Simulation s, System.Collections.Generic.HashSet<(int, int)> set = null)
         {
             double v = 0, w = 0;
-            foreach (var (ri, pi) in labor)
+            foreach (var (ri, pi) in set ?? labor)
             {
                 var p = s.World.Regions[ri].Pops[pi]; double f = p.NeedFill, refv = p.LivingRef < 0 ? f : p.LivingRef, want = refv - f;
                 v += p.Size * (want > 0 ? System.Math.Min(1.0, s.World.Coef.WantWeight * want) : 0); w += p.Size;
             }
             return v / w;
         }
-        double laborA = Fill(a, true, out double sizeA), laborB = Fill(b, true, out _), laborC = Fill(c0, true, out _);
+        var jobless = new System.Collections.Generic.HashSet<(int, int)>();   // 失業のある労働の層（落とした盤面 b で失業の率が正）
+        foreach (var (ri, pi) in labor) if (b.World.Regions[ri].Pops[pi].UnemploymentRate.Value > 0) jobless.Add((ri, pi));
+        Assert.True(jobless.Count >= 2, $"前提が崩れた：失業のある労働の層 {jobless.Count}");
+        double laborA = Fill(a, true, out double sizeA, jobless), laborB = Fill(b, true, out _, jobless), laborC = Fill(c0, true, out _, jobless);
         double othA = Fill(a, false, out _), othB = Fill(b, false, out _);
         Assert.True(sizeA > 0, "前提が崩れた：労働の層の人口が 0");
-        Assert.True(laborA - laborB >= 0.02, $"労働の層の充足が稼ぎの落ちで下がらない（対照 {laborA:G6}・落とした {laborB:G6}）＝稼ぎ→買い→充足の道が死んでいる");
+        Assert.True(laborA - laborB >= 0.02, $"失業のある労働の層の充足が稼ぎの落ちで下がらない（対照 {laborA:G6}・落とした {laborB:G6}）＝稼ぎ→買い→充足の道が死んでいる");
         Assert.True(laborA - laborB > System.Math.Abs(othA - othB), $"他の層の充足の差 {System.Math.Abs(othA - othB):G6} が労働の層の差 {laborA - laborB:G6} 以上＝稼ぎの道でなく物価と品不足の道が主");
-        Assert.True(Disc(b) > Disc(a), $"労働の層の不満度が上がらない（対照 {Disc(a):G6}・落とした {Disc(b):G6}）");
+        Assert.True(Disc(b, jobless) > Disc(a, jobless), $"労働の層の不満度が上がらない（対照 {Disc(a, jobless):G6}・落とした {Disc(b, jobless):G6}）");
         Assert.Equal(laborA, laborC);   // 対照：落とさない盤面は動かない（同じ種で同じ道）
-        Assert.Equal(Disc(a), Disc(c0));
+        Assert.Equal(Disc(a, jobless), Disc(c0, jobless));
         double Mean(Simulation s, System.Func<Region, Coefficients, double> f) { double v = 0, w = 0; foreach (var r in s.World.Regions) { double p = r.SumPopulation(); if (p >= 1.0) { v += p * f(r, s.World.Coef); w += p; } } return v / w; }
         double pushA = Mean(a, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
         double pushB = Mean(b, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
