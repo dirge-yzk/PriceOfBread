@@ -1,0 +1,24 @@
+前提 基線の職人の鍵の行=387356 工房の鍵の行=0（前提＝職人>0 かつ 工房=0：成り立つ）
+G1 腕の職人の鍵の行=0 工房の鍵の行=386479 → 通る
+R1 腕の工房の行÷基線の職人の行=386479/387356（記録）
+R2 戻した字が基線と同じ表=0 違う表=50 腕に無い表=2（recipe 列の表だけ・記録）
+  違う表 inheritintent_s1.tsv
+  違う表 prodcap_s1.tsv
+  違う表 recipeout_s1.tsv
+  違う表 sinkgood_s1.tsv
+  違う表 slotcmp_s1.tsv
+  違う表 inheritintent_s2.tsv
+  違う表 prodcap_s2.tsv
+  違う表 recipeout_s2.tsv
+  違う表 sinkgood_s2.tsv
+  違う表 slotcmp_s2.tsv
+  違う表 inheritintent_s3.tsv
+  違う表 prodcap_s3.tsv
+  違う表 recipeout_s3.tsv
+  違う表 sinkgood_s3.tsv
+  違う表 slotcmp_s3.tsv
+  違う表 inheritintent_s4.tsv
+  違う表 prodcap_s4.tsv
+  違う表 recipeout_s4.tsv
+  違う表 sinkgood_s4.tsv
+  違う表 slotcmp_s4.tsv
