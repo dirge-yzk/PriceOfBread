@@ -54,7 +54,8 @@ public partial class GameViewModel
     // ★F7：州の当たり＝いま表示している1枚の割り当て（格子→種の番号）と、種の番号→州/植民地。塗りと同時に差し替える＝絵と当たりが食い違わない。
     //   Aim＝クリックで狙いを付けられる植民地（他国の植民地だけ＝旧・植民地○の Colony と同じ条件）。
     private short[]? _fillHit;
-    private List<(Region? Rg, Colony? Col, bool Aim)>? _fillTargets;
+    //   Nation＝種の国の番号（国境の太い線・未領有の標的は国の後ろに続く番号）。地形の模様と境目の線を作り直すかの比べにも使う（RefreshPoliticalFill）。
+    private List<(Region? Rg, Colony? Col, bool Aim, int Nation)>? _fillTargets;
     private bool _fillBusy;         // 焼いている最中（重なって走らせない）
 
     /// <summary>所有が変わっていなくても焼き直す。地図の背景（＝塗りの型紙）が用意できた直後に View から1回だけ呼ぶ
@@ -62,18 +63,17 @@ public partial class GameViewModel
     public void RebuildPoliticalFill()
     {
         _fillSignature = 0;
-        RefreshPoliticalFill();
+        RefreshPoliticalFill(reshape: true);   // 型紙（陸と海のマスク）が変わった＝当たりが同じでも境目の線が変わりうる＝形も必ず作り直す
     }
 
     /// <summary>所有が変わっていれば塗りを焼き直す（四半期の地図更新から呼ぶ）。
     /// ⚠焼くのは背景スレッド＝征服や割譲の瞬間に時間が止まらない。種の採取だけはUIスレッドで行う
     /// （エンジンはUIスレッドで進む＝背景スレッドから World を読むと競合する）。</summary>
-    private void RefreshPoliticalFill()
+    private void RefreshPoliticalFill(bool reshape = false)
     {
         // 種＝active な本国州＋植民地（色は MapData.NationColor）＝UIに第二の所有データを置かない。
         var seeds = new List<MapFill.Seed>(384);
-        var targets = new List<(Region? Rg, Colony? Col, bool Aim)>(384);   // seeds と同じ並び＝種の番号→州/植民地
-        var seedNation = new List<int>(384);   // 塗る種ごとの国の番号（国境の太い線・2026-11-28）
+        var targets = new List<(Region? Rg, Colony? Col, bool Aim, int Nation)>(384);   // seeds と同じ並び＝種の番号→州/植民地と国の番号（国境の太い線・2026-11-28）
         ulong sig = 1469598103934665603UL;   // FNV-1a 64の初期値（指紋＝この実行の中だけで比べる）
         for (int ni = 0; ni < _sim.Nations.Count; ni++)
         {
@@ -101,16 +101,14 @@ public partial class GameViewModel
                 double cover = qCover * inv;
                 Avalonia.Media.Color mixed = qCover <= 0 ? default : Avalonia.Media.Color.FromRgb(ToByte(cr / cover), ToByte(cg / cover), ToByte(cb / cover));
                 seeds.Add(new MapFill.Seed(co.Lat, co.Lon, mixed, cover, ni, col));
-                targets.Add((rg, null, false));
-                seedNation.Add(ni);
+                targets.Add((rg, null, false, ni));
             }
             if (w.SelfPower is { } sp)
                 foreach (var colony in sp.ColonyList)
                 {
                     if (Math.Abs(colony.Latitude) < 1e-9 && Math.Abs(colony.Longitude) < 1e-9) continue;   // 座標未登録(0,0)＝ギニア湾の海上
                     seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, col, 1.0, ni, col));
-                    targets.Add((null, colony, sp != _player.SelfPower));
-                    seedNation.Add(ni);
+                    targets.Add((null, colony, sp != _player.SelfPower, ni));
                     sig = Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), (ulong)ni);
                 }
         }
@@ -128,8 +126,7 @@ public partial class GameViewModel
             {
                 if (Math.Abs(colony.Latitude) < 1e-9 && Math.Abs(colony.Longitude) < 1e-9) continue;
                 seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, acol, 1.0, ai, acol));
-                targets.Add((null, colony, false));
-                seedNation.Add(ai);
+                targets.Add((null, colony, false, ai));
                 sig = Mix(Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), 0xFFFFUL), (ulong)ai);
             }
         }
@@ -141,8 +138,19 @@ public partial class GameViewModel
         // 種ごとの地形（州は Region.Terrain・植民地は地名の地形＝places.json）。並びは seeds と同じ
         var seedTerrain = new Terrain[targets.Count];
         for (int i = 0; i < targets.Count; i++) seedTerrain[i] = targets[i].Rg is { } trg ? trg.Terrain : targets[i].Col is { } tcol ? Places.TerrainOf(tcol.Name) : Terrain.Plain;
+        var seedNation = targets.Select(t => t.Nation).ToList();
         var nationNames = _sim.Nations.Select(nn => nn.World.SelfPower?.Name ?? nn.World.Region.Name).Concat(tierNames).ToArray();
         int year = _sim.Nations.Count > 0 ? _sim.Nations[0].World.Year : 0;
+        // 地形の模様と境目の線は、当たりの格子・種の並び（州と植民地＝地形を決める）・種の国が前と同じなら前の形をそのまま使う（2026-12-17・本線の依頼の反証で採った）。
+        //   支配度だけが動いた焼き直し（序盤に数秒おき）は塗りの濃さだけが変わり、当たりは変わらない（MapFill の種の重みは不透明度にだけ掛かる）＝形を作り直すと、
+        //   参照が変わって UI のスレッドで帯 約 1.66 万本・点 約 4 万の形を作り直していた。型紙が変わった直後（reshape）は境目が陸と海のマスクも読むので必ず作り直す。
+        var prevHit = _fillHit; var prevTerr = MapTerrain; var prevBorders = MapBorders;
+        bool sameSeeds = !reshape && prevHit is not null && prevTerr is not null && prevBorders is not null && _fillTargets is { } prevTargets && prevTargets.Count == targets.Count;
+        for (int i = 0; sameSeeds && i < targets.Count; i++)
+        {
+            var (a, b) = (targets[i], _fillTargets![i]);
+            sameSeeds = ReferenceEquals(a.Rg, b.Rg) && ReferenceEquals(a.Col, b.Col) && a.Nation == b.Nation;
+        }
         Task.Run(() =>
         {
             WriteableBitmap? bmp = null;
@@ -151,8 +159,16 @@ public partial class GameViewModel
             Views.BorderLines? borders = null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try { bmp = MapFill.Build(seeds, firstTier, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
-            try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
-            try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted, seedNation); } catch { /* 線が出なくてもゲームは動く */ }
+            if (sameSeeds && hit is not null && hit.AsSpan().SequenceEqual(prevHit))   // 同じ形＝同じ参照（描き直さない）
+            {
+                terr = prevTerr; borders = prevBorders;
+                if (Program.UiShotDir is not null) BootLog.Write("uishot: 地図の塗りを焼き直し、地形の模様と境目の線は前の形のまま");
+            }
+            else
+            {
+                try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
+                try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted, seedNation); } catch { /* 線が出なくてもゲームは動く */ }
+            }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
             if (Program.UiShotDir is { } shotDir && hit is not null) DumpNationPairs(shotDir, hit, painted, seedNation, nationNames, year);
             Dispatcher.UIThread.Post(() =>
