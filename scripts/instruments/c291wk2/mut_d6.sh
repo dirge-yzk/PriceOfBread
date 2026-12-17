@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (2013) c291wk2：D6 を足した後の突然変異（使い捨ての木＝枝の頭を detached で・出力は measurements/m2017_20261218/mut_M*.txt）。
+# (2017) c291wk2：D6 を足した後の突然変異（使い捨ての木＝枝の頭を detached で・出力は measurements/m2017_20261218/mut_M*.txt）。
 #   bash scripts/instruments/c291wk2/mut_d6.sh <枝の木> <作業フォルダ>   待つ印は <作業フォルダ>/mut.done
 SRC=${1:?枝の木}; W=${2:?作業フォルダ}; T=$W/mtree; A=$W/m_art; OUTD=$SRC/measurements/m2017_20261218
 rm -f $W/mut.done; mkdir -p $W/mut
@@ -19,7 +19,7 @@ import sys,re
 t=open(sys.argv[1],encoding='utf-8-sig').read()
 for n,o in sorted(re.findall(r'testName="[^"]*\.([^".]+)"[^>]*outcome="(\w+)"',t)): print(n+'\t'+('緑' if o=='Passed' else '赤'))
 PY
-  } | tr -d '\r' > $OUTD/mut2_$M.txt
+  } | tr -d '\r' > $OUTD/mut_$M.txt
 done
 git -C $T checkout -q -- PriceOfBread.SimCore/EconomyStep.cs
 echo "rc=0 $(date '+%F %T')" > $W/mut.done
