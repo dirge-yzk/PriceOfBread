@@ -54,3 +54,8 @@
 - 名簿（抽象値の一掃）の EconomyStep.cs の 275・276・299・305・311・349・351・370・371：エンジンを変えないので触れない（どれも配り率の行の外）。
 
 6. 入れない物（指示のとおり）：案 A／A′・空の層の稼ぎの広げ・SoapFill と HousingFill の形・B′ と Colonial.cs・Meritocracy.cs。
+
+7. 追記（試験の結果・腕の前）
+- ZeroDemandRationTests 5 本：緑（D:/PoB_work/wt_c290wk・試験のコミット 87d853641 の内容）。
+- 走査の束（pob_filter fixed28）を同じ木で 1 回：168 本 全て緑（trx D:/PoB_work/c290wk_work/f28/fixed28.trx）。
+- フルスイートは回していない（前半の担当の決まり・SimCore の変更 0 行）。
