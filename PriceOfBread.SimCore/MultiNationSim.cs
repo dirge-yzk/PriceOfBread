@@ -694,6 +694,7 @@ public sealed class MultiNationSim
                 MigrateBetweenNations(); ProbeDiff("国家間移民");   // 国家間移民：貧しい国の大衆が豊かな国へ抜ける（欧州→新大陸）
                 RecruitSpecialists(); ProbeDiff("技師の招聘");                // 後進国が国庫で先進国から技師・研究者を買う（大衆とは逆向き・ゼロサム）
             }
+            ClearRecruitReservations();   // (1976) 招聘の予約の 0 戻しは助走の門の外（助走の四半期に予約を溜めない）
             StepDiscoveries(evaluate: !_calendarFrozen);   // ★段2A：発見（伝わりの接触＝この四半期の取引と技師の移動→国ごとに点数を求めて100に届いた行を解禁）。助走は記帳を捨てるだけ
             CapitalMarket.Step(Nations, _coef); ProbeDiff("国際金融");   // 国際金融（第3b段）：民間外資が高収益国へ流れ工業化を支え、配当を送り、危機で逃避・伝染
             if (!DiplomacyFrozen) StepEpidemicTransmission();          // 疫病の国家間伝播（年次）：感染国から近接＋交易接触で未感染国へ飛び火（コレラの世界的流行）
@@ -1300,6 +1301,77 @@ public sealed class MultiNationSim
     // 「アメリカに流すのではなく、アメリカが豊かだから流入する」。〔履歴 MultiNationSim.cs#151〕
     internal void MigrateBetweenNations()   // internal＝番人テストが段を単離して1回だけ呼ぶため（StepAssimilation・MoveMigrants と同じ扱い）
     {
+        var plan = PlanCrossBorder();
+        // 5. 移す。(1976) 移しは段の頭の層の値で決める（名簿 287）：送り出しは 1 人あたりの値（識字・貯蓄・債務・年齢の形・闘争度・意識・思想）を変えない
+        //   ＝ある層への受け入れより先にその層の送り出しを済ませれば、全ての送り出しが段の頭の値を読む（先に着いた人が送り出しに混ざらない）。
+        //   順は DepartBeforeArrive（送り手の層の段の昇順・同じ段は計画の順）＝受けて送る層が無い四半期は計画の順のまま。局所の配列だけ・保存しない。
+        int np = plan.Count;
+        var popId = new Dictionary<Pop, int>(ReferenceEqualityComparer.Instance);
+        int IdOf(Pop p) { if (!popId.TryGetValue(p, out int id)) { id = popId.Count; popId.Add(p, id); } return id; }
+        var sN = new int[np]; var dN = new int[np];
+        for (int i = 0; i < np; i++)
+        {
+            sN[i] = dN[i] = -1;
+            var e = plan[i];
+            if (!(e.Flow > 1e-9)) continue;
+            var sp = e.SrcR.PopOf(e.Cls); var dp = e.DstR.PopOf(e.Cls);   // MoveMigrants が移す層と同じ述語
+            if (sp is null || dp is null) continue;
+            sN[i] = IdOf(sp); dN[i] = IdOf(dp);
+        }
+        foreach (int i in DepartBeforeArrive(sN, dN, popId.Count, out _))
+        {
+            var (src, srcR, dstW, dstR, cls, flow) = plan[i];
+            if (!(flow > 1e-9)) continue;
+            MoveMigrants(src, dstW, srcR, dstR, cls, flow);
+        }
+    }
+
+    /// <summary>(1976) 越境の移しの順：送り手の層ごとに〈段〉＝行き先の層のうち自分も送り手である層の段の最大＋1（無ければ 0）を求め、段の昇順に並べる
+    /// （同じ段の中は計画の順＝安定）。これで輪でない全ての層は、その層の送り出しが全て、その層への受け入れより先に来る。
+    /// 輪（A→B→A）とその上流の層は段が決まらない＝計画の順のまま最後（stuck＝その送り手の層の数）。番号が負の行（移さない行）は段 0。
+    /// 受けて送る層が 1 つも無ければ順は恒等（旧と同じ順）。</summary>
+    internal static int[] DepartBeforeArrive(int[] srcNode, int[] dstNode, int nodes, out int stuck)
+    {
+        int ne = srcNode.Length;
+        var order = new int[ne];
+        stuck = 0;
+        var isSrc = new bool[nodes];
+        for (int e = 0; e < ne; e++) if (srcNode[e] >= 0 && dstNode[e] >= 0) isSrc[srcNode[e]] = true;
+        var pending = new int[nodes]; var inStart = new int[nodes + 1];
+        bool relay = false;
+        for (int e = 0; e < ne; e++)
+            if (srcNode[e] >= 0 && dstNode[e] >= 0 && isSrc[dstNode[e]]) { pending[srcNode[e]]++; inStart[dstNode[e] + 1]++; relay = true; }
+        if (!relay) { for (int e = 0; e < ne; e++) order[e] = e; return order; }
+        for (int u = 0; u < nodes; u++) inStart[u + 1] += inStart[u];
+        var inEdge = new int[inStart[nodes]]; var fill = new int[nodes];
+        for (int e = 0; e < ne; e++)
+            if (srcNode[e] >= 0 && dstNode[e] >= 0 && isSrc[dstNode[e]]) { int u = dstNode[e]; inEdge[inStart[u] + fill[u]++] = e; }
+        var level = new int[nodes]; var done = new bool[nodes]; var queue = new int[nodes];
+        int qh = 0, qt = 0, maxL = 0;
+        for (int u = 0; u < nodes; u++) if (isSrc[u] && pending[u] == 0) queue[qt++] = u;
+        while (qh < qt)
+        {
+            int u = queue[qh++]; done[u] = true;
+            if (level[u] > maxL) maxL = level[u];
+            for (int k = inStart[u]; k < inStart[u + 1]; k++)
+            {
+                int v = srcNode[inEdge[k]];
+                if (level[u] + 1 > level[v]) level[v] = level[u] + 1;
+                if (--pending[v] == 0) queue[qt++] = v;
+            }
+        }
+        for (int u = 0; u < nodes; u++) if (isSrc[u] && !done[u]) { level[u] = maxL + 1; stuck++; }
+        var cnt = new int[maxL + 3];
+        for (int e = 0; e < ne; e++) cnt[(srcNode[e] >= 0 && dstNode[e] >= 0 ? level[srcNode[e]] : 0) + 1]++;
+        for (int l = 0; l + 1 < cnt.Length; l++) cnt[l + 1] += cnt[l];
+        for (int e = 0; e < ne; e++) order[cnt[srcNode[e] >= 0 && dstNode[e] >= 0 ? level[srcNode[e]] : 0]++] = e;
+        return order;
+    }
+
+    /// <summary>越境移民の計画（1〜4：行き先・流量・受入の上限での縮め）。移さない。返すのは移す行（受入の上限で縮めた後の流量）を計画の順で。
+    /// (1976) internal＝番人が計画の中の受けて送る層を自分で数えるため（中身と順は MigrateBetweenNations の旧の前半のまま）。</summary>
+    internal List<(World Src, Region SrcR, World Dst, Region DstR, int Cls, double Flow)> PlanCrossBorder()
+    {
         foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 診断（UI）：四半期の移民収支カウンタ（無条件に0へ＝滞留しない）
         int n = Nations.Count;
         // 1. 行き先の州・機会・座標・受入国の重み・州の受入の上限・居る階級
@@ -1383,15 +1455,15 @@ public sealed class MultiNationSim
         // (1449) 越境の計画の流入（上限で縮める前）を国ごとに毎四半期書く＝SelfPlay の移民制限法の締める条件の左辺
         foreach (var sim0 in Nations) sim0.World.LastImmigrationDemand = 0;
         for (int x = 0; x < m; x++) Nations[dst[x].D].World.LastImmigrationDemand += toX[x];
-        // 4〜5. 受入の上限で縮めてから移す（縮んだ分は送出州に残る）
+        // 4. 受入の上限で縮める（縮んだ分は送出州に残る）。移すのは MigrateBetweenNations の 5。
+        var outPlan = new List<(World Src, Region SrcR, World Dst, Region DstR, int Cls, double Flow)>(plan.Count);
         foreach (var (src, srcR, cls, x, f) in plan)
         {
             double cap = dst[x].Cap;
             double scale = toX[x] <= cap ? 1.0 : cap > 0 ? cap / toX[x] : 0.0;   // ★上限が NaN なら0の側へ倒す（fail-closed）
-            double flow = f * scale;
-            if (!(flow > 1e-9)) continue;
-            MoveMigrants(src, Nations[dst[x].D].World, srcR, dst[x].R, cls, flow);
+            outPlan.Add((src, srcR, Nations[dst[x].D].World, dst[x].R, cls, f * scale));
         }
+        return outPlan;
     }
 
     // 越境移民の実転送：大衆（農民・労働者）の1つの階級 cls を srcR→dstR へ、決まった人数 flow だけ移す（流量は MigrateBetweenNations が決める）。
@@ -1446,6 +1518,8 @@ public sealed class MultiNationSim
         {
             var dst = Nations[d].World;
             if (!(dst.RecruitBudget > 0)) continue;   // ★否定形＝NaN の予算も弾く
+            // (1976) 払えた予算＝予約×支払い率（予約を請求に入れた四半期の締めの月の率＝月末の締めは共有の段の前）。率は人数にだけ掛ける（支度金は満額）。
+            double paidBudget = dst.RecruitBudget * dst.FiscalFundingRatio.Value;
             // 受入先＝機会が最も高い州（★大衆移民の行き先選定と同じ物差し＝新しいスカラーを置かない）
             Region? dstR = null; double dstO = double.NegativeInfinity;
             List<(Region R, double V)>? vac = null; double vacSum = 0;
@@ -1460,7 +1534,7 @@ public sealed class MultiNationSim
                     if (!double.IsFinite(o)) continue;
                     (vac ??= new()).Add((r, v)); vacSum += v; ow += v * o;
                 }
-                if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は下の無条件のゼロ化で戻る）
+                if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は段の外の無条件の 0 戻し ClearRecruitReservations で戻る）
                 dstR = vac[0].R; dstO = ow / vacSum;
             }
             if (dstR is null) continue;
@@ -1493,7 +1567,7 @@ public sealed class MultiNationSim
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
                 double perHead = _coef.RecruitCostPerHead * premium;
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
-                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
+                double heads = System.Math.Min(paidBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;
                 if (heads > bestHeads) { bestHeads = heads; bestS = sIdx; bestSrcR = srcR; bestCost = perHead; }
             }
@@ -1506,9 +1580,14 @@ public sealed class MultiNationSim
                 srcKnown[bestS] = srcKnown[d] = false;   // 州の POP が動いた2国だけ引き直す
             }
         }
-        // ⚠予約のゼロ化は**無条件**（EconomyStep.Run の教育・医療の Fill のゼロ化と同じ規律＝条件の内側でゼロ化すると永久滞留する既知のバグ型）。
-        //   ★カネは Pay した分しか国庫を出ていないので、捨てても保存は不変＝これが「空振りの返金」である。
-        for (int i = 0; i < n; i++) Nations[i].World.RecruitBudget = 0;
+    }
+
+    // (1976) 招聘の予約の 0 戻し＝四半期の締めの共有の段で、助走の門の外に置く（助走の四半期にも走る＝予約が溜まらない）。
+    // ⚠**無条件**（EconomyStep.Run の教育・医療の Fill のゼロ化と同じ規律＝条件の内側でゼロ化すると永久滞留する既知のバグ型）。
+    //   ★カネは Pay した分しか国庫を出ていないので、捨てても保存は不変＝これが「空振りの返金」である。
+    internal void ClearRecruitReservations()
+    {
+        for (int i = 0; i < Nations.Count; i++) Nations[i].World.RecruitBudget = 0;
     }
 
     // 専門職の実転送：pool の中で階級ごとに比例配分して heads 人を動かす。保存＝人口/貨幣の台帳が両国で閉じる（国境をまたぐ人の運搬の1本 MoveAbroad）。
@@ -1535,7 +1614,7 @@ public sealed class MultiNationSim
         }
         if (!(moved > 0)) return;
         // ★支度金＝国庫→呼ばれた本人（⚠受入国の内側で保存する。〔履歴 MultiNationSim.cs#161〕
-        double cost = System.Math.Min(perHead * moved, dst.RecruitBudget) * dst.FiscalFundingRatio.Value;   // cost〔履歴 MultiNationSim.cs#162〕
+        double cost = System.Math.Min(perHead * moved, dst.RecruitBudget);   // cost〔履歴 MultiNationSim.cs#162〕（(1976) 支払い率は人数に掛けた＝支度金は満額）
         dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);
         src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）
         (_recruitLog ??= new()).Add((src, dst, moved));                      // ★段2A：発見の伝わりの技師の移動（同じ四半期末の発見の段が読んで空にする）
