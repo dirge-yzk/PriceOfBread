@@ -1,0 +1,18 @@
+[band] seeds=1..10 国（全種にそろう）F=62 D=62 欠けた国の延べ=28
+[band]	F	ポルトガル	low	悪い側	armMedian=0.980205	base=[0.982852,0.990412]
+[band]	D	イギリス	low	良い側	armMedian=1.0779	base=[1.14533,1.7304]
+[band]	D	ボルヌ帝国	low	良い側	armMedian=0.829078	base=[0.846368,12.5119]
+[band] 悪い側=1（F 下=1・D 上=0）良い側=2（記録） 止める線＝悪い側 4 以上 → 通る
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_c288sk\scripts\instruments\c288sk\paper_sk.py", line 136, in <module>
+    pred()
+  File "D:\PoB_work\wt_c288sk\scripts\instruments\c288sk\paper_sk.py", line 125, in pred
+    a = [world_sums(ARM, s) for s in SEEDS]
+         ^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c288sk\scripts\instruments\c288sk\paper_sk.py", line 103, in world_sums
+    for ix, r in rows(d, 'nationgood', s):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c288sk\scripts\instruments\c288sk\paper_sk.py", line 29, in rows
+    with open(p, encoding='utf-8', newline='') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:/PoB_work/keep_1994/a11\\nationgood_s1.tsv'
