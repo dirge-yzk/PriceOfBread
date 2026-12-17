@@ -1,5 +1,5 @@
 # (2018) c291fa 突然変異の台本（使い捨ての木で 1 つずつ当て、ビルドして門の試験を回し、trx から赤の試験の名を集める）。
-# 呼び方： python -I -X utf8 mut.py <使い捨ての木> <成果物のフォルダ> <出力のフォルダ>
+# 呼び方： python -I -X utf8 mut.py <使い捨ての木> <成果物のフォルダ> <出力のフォルダ> [突然変異の名…]（環境 MUT_FILTER で試験の絞りを差し替える＝追記 4 の番人だけを回す時）
 import sys, os, subprocess, re, xml.etree.ElementTree as ET
 tree, art, out = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)
@@ -14,7 +14,7 @@ MUTS = {
     'M7_D_pを決着の前の値で': [(b'double cR = rw.ForeignBondClaims.Value * rw.FxRate,', b'double dP0 = pw.ForeignDebt.Value * pw.FxRate, cR = rw.ForeignBondClaims.Value * rw.FxRate,'),
                               (b'pw.ForeignDebt.Value * pw.FxRate, inherit is not null);', b'dP0, inherit is not null);')],
 }
-FILTER = ('FullyQualifiedName~SelfClaimReturnTests|FullyQualifiedName~DissolveNationTests|FullyQualifiedName~FiscalTests.再併合_反乱国の与信と負の国庫'
+FILTER = os.environ.get('MUT_FILTER') or ('FullyQualifiedName~SelfClaimReturnTests|FullyQualifiedName~DissolveNationTests|FullyQualifiedName~FiscalTests.再併合_反乱国の与信と負の国庫'
           '|FullyQualifiedName~FiscalTests.内戦の国債は勝った反乱側')
 orig = open(SRC, 'rb').read()
 names = sys.argv[4:] or list(MUTS)
