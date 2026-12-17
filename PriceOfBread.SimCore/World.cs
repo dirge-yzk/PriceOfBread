@@ -814,11 +814,10 @@ public sealed class World
     // 不信 = 累積切下げ / 名目GDP なので、切下げを止めても資本逃避でGDPが縮めば不信は上がり続ける＝吸収状態。〔履歴 World.cs#163〕
     public double GoldParity { get; internal set; } = 1.0;        // 金本位に戻る時の平価（1.0＝旧平価）。Convertibility>0 でしか効かない
     public int NoDevaluationMonths { get; internal set; }         // 切下げを1度もしていない連続月数（発動ゲート＝赤字を閉じた実績）
-    public int CurrencyReformCooldown { get; internal set; }      // 濫用防止（月次で消化）
     public double PendingCurrencyReform { get; internal set; }    // 予約された新平価（0＝予約なし）
 
     /// <summary>通貨改革の予約（プレイヤーのボタンもAIも**この同じ口**を通る）。parity＝新平価。</summary>
-    public void RequestCurrencyReform(double parity) => PendingCurrencyReform = Math.Clamp(parity, Coef.ExchangeRateFloor, 1.0);   // 新平価を [ExchangeRateFloor,1.0] にクランプして予約（月次で消化・CurrencyReformCooldown）
+    public void RequestCurrencyReform(double parity) => PendingCurrencyReform = Math.Clamp(parity, Coef.ExchangeRateFloor, 1.0);   // 新平価を [ExchangeRateFloor,1.0] にクランプして予約（月次で消化）
     public double InsolvencyMonths { get; internal set; }       // 払えた月（r＝1）・門が開いた月に0。〔履歴 World.cs#164〕
     public int BorrowCooldownMonths { get; internal set; }              // デフォルト後の借入禁止の残り**月数**（信用喪失）。0になるまで借りられない
     public bool HadSovereignDefault { get; internal set; }        // 過去にデフォルトしたか（年表・診断）

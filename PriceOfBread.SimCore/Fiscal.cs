@@ -99,7 +99,6 @@ public static class Fiscal
         w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
-        if (w.CurrencyReformCooldown > 0) w.CurrencyReformCooldown--;
         bool broken = CurrencyMemoryBroken(w.CumulativeDevaluation, nominalGdp, c.CapitalFlightDistrustThreshold);
         if (w.PendingCurrencyReform > 0)
         {
@@ -107,8 +106,7 @@ public static class Fiscal
             w.PendingCurrencyReform = 0;
             if (w.MonetaryEnabled && !w.OnGoldStandard && broken
                 && w.NoDevaluationMonths >= c.CurrencyReformCalmMonths
-                && w.FiscalFundingRatio >= c.GoldStandardMinFunding
-                && w.CurrencyReformCooldown <= 0)
+                && w.FiscalFundingRatio >= c.GoldStandardMinFunding)
             {
                 double sav = 0; foreach (var p in pops) sav += Math.Max(0, p.Savings.Value);
                 double burnMem = c.CurrencyReformBurnShare.Value * w.CumulativeDevaluation;
@@ -128,7 +126,7 @@ public static class Fiscal
                 w.Legitimacy = Math.Max(0, w.Legitimacy - c.CurrencyReformLegitimacyHit * forgiveRatio);
                 w.Explain?.Add("Legitimacy", "通貨改革(預金を焼いて記憶を消す)", w.Legitimacy - legBefore);
                 w.GoldParity = parity;
-                w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;
+                Instruments.CurrencyReformed(w);   // (1989) 計器の印（On でなければ何もしない）＝今月の改革の見分け（待ちの欄を消した）
                 w.LogAdd(EventForm.CurrencyReform, w.Year, [EventRef.Actor(w.SelfPower)], parity, burn);
             }
         }
