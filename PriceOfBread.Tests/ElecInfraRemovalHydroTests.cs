@@ -15,8 +15,8 @@ public class ElecInfraRemovalHydroTests
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "送電網");
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "電化インフラ");
-        Assert.Equal(124, Catalog.Goods.Length);   // (1873) c258dg クロムとダイナマイトを消して 124
-        Assert.Equal(Enumerable.Range(0, 124), Catalog.Goods.Select(g => g.Id));
+        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124
+        Assert.Equal(Enumerable.Range(0, 123), Catalog.Goods.Select(g => g.Id));
         Assert.Equal(88, Catalog.SodaAshId);
         Assert.Equal(102, Catalog.BuildingId);
         Assert.Equal(88, Array.FindIndex(Catalog.Goods, g => g.Name == "ソーダ灰"));

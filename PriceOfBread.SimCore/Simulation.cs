@@ -1141,15 +1141,18 @@ public sealed class Simulation
         // 毛織衣料（衣料57の第2レシピ）：綿布(綿花)の代わりに毛織物(畜産)で仕立てる＝綿花が断たれた時の代替（米南北戦争の綿花飢饉でランカシャーが羊毛へ）。
         producers.Add(new Producer { GoodId = Catalog.ClothingId, RecipeName = "毛織衣料", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.WoolenClothId, 0.7), new Input(Catalog.DyeId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ClothingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ClothingId))] });
+        // (2001) c288sk 麦の蒸留：財〈蒸留酒〉を〈酒〉へ畳んだので、蒸留酒の基本の作り方（麦 0.6・生産性 1.8）を鍵つきの作り手として運んだ（基本の作り手は〈醸造所〉）。
+        producers.Add(new Producer { GoodId = Catalog.LiquorId, RecipeName = "麦の蒸留", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+            Inputs = [new Input(Catalog.WheatId, 0.6), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LiquorId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LiquorId))] });
         // ジャガイモが安い産地で起動。〔履歴 Simulation.cs#118〕
-        producers.Add(new Producer { GoodId = Catalog.SpiritsId, RecipeName = "ジャガイモ蒸留酒", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.PotatoId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SpiritsId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SpiritsId))] });
+        producers.Add(new Producer { GoodId = Catalog.LiquorId, RecipeName = "ジャガイモ蒸留酒", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+            Inputs = [new Input(Catalog.PotatoId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LiquorId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LiquorId))] });
         // トウモロコシが安い産地で起動し畜産(19)の濃厚飼料を賄う。〔履歴 Simulation.cs#119〕
         producers.Add(new Producer { GoodId = Catalog.FodderId, RecipeName = "トウモロコシ飼料", Productivity = 2.2 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.MaizeId, 0.6), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FodderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FodderId))] });
         // 米が安い産地で起動（麦蒸留酒との燃料/原料択一）。〔履歴 Simulation.cs#120〕
-        producers.Add(new Producer { GoodId = Catalog.SpiritsId, RecipeName = "米酒", Productivity = 1.9 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.RiceId, 0.6), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SpiritsId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SpiritsId))] });
+        producers.Add(new Producer { GoodId = Catalog.LiquorId, RecipeName = "米酒", Productivity = 1.9 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+            Inputs = [new Input(Catalog.RiceId, 0.6), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LiquorId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LiquorId))] });
         // グアノ肥料（肥料109の第3レシピ）：合成(硫酸+畜産の骨)・ハーバーボッシュ(電力)に並ぶ天然窒素源＝グアノ(121・ペルー賦存の植民地材)。ペルー保有国(グアノ輸入可)でのみ起動し、合成肥料より安価＝1840s-70sのグアノ時代を再現。非保有国は合成肥料のまま。
         producers.Add(new Producer { GoodId = Catalog.FertilizerId, RecipeName = "グアノ肥料", Productivity = 2.0 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.GuanoId, 0.6), new Input(Catalog.SulfuricAcidId, 0.1), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });
@@ -2543,7 +2546,7 @@ public sealed class Simulation
     internal static readonly int[] HouseholdGoods =
     [
         Catalog.ClothingId, Catalog.FurnitureId, Catalog.PreservedMeatId, Catalog.DriedFishId,
-        Catalog.BeerId, Catalog.SpiritsId, Catalog.CheeseId, Catalog.LeatherGoodsId,
+        Catalog.LiquorId, Catalog.CheeseId, Catalog.LeatherGoodsId,
     ];
 
     /// <summary>

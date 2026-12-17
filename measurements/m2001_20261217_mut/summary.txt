@@ -1,0 +1,23 @@
+M0.test.log:成功!   -失敗:     0、合格:    15、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M1.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S2_物品税と家内工業の配列は酒を1度だけ数える [261 ms]
+M1.test.log:失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M1.apply.txt:applied M1
+M2.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S2_物品税と家内工業の配列は酒を1度だけ数える [232 ms]
+M2.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S1_酒の作り手は醸造所と3つの蒸留の製法と家内工業を持ち名は読み口で引ける [49 ms]
+M2.test.log:失敗!   -失敗:     2、合格:    13、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M2.apply.txt:applied M2
+M3.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S1_酒の作り手は醸造所と3つの蒸留の製法と家内工業を持ち名は読み口で引ける [41 ms]
+M3.test.log:失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M3.apply.txt:applied M3
+M4.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S3_酒の傷みの率と必要と弾力は必要の重みの平均で在庫は1か月に率どおり減る [7 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: FullChain) [4 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: Nation) [2 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.シミュの財の写しも表の損耗の率と同じ(kind: France) [4 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.耐久度は読み口だけで出す_旧の式の1から損耗の率を引いた値とビットまで同じ [< 1 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.全ての財で表の損耗の率は旧のswitchの値とビットまで同じ [< 1 ms]
+M4.test.log:  失敗 PriceOfBread.Tests.GoodDurabilityTests.多国のシミュの財の写しも表の損耗の率と同じ [35 ms]
+M4.test.log:失敗!   -失敗:     7、合格:     8、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M4.apply.txt:applied M4
+M5.test.log:  失敗 PriceOfBread.Tests.LiquorFoldTests.S3_酒の傷みの率と必要と弾力は必要の重みの平均で在庫は1か月に率どおり減る [6 ms]
+M5.test.log:失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M5.apply.txt:applied M5

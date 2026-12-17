@@ -80,7 +80,7 @@ public class RecipeLabelTests
                 named++;
                 Assert.Contains(d.Id, baseGoods);
             }
-        Assert.Equal(73, named);   // 工場の財 72＋労働力（手で書いた件数）
+        Assert.Equal(72, named);   // 工場の財 71＋労働力（手で書いた件数）・(2001) c288sk 蒸留酒の〈麦の蒸留〉が鍵つきの作り手へ移って 73→72
     }
 
     [Fact]

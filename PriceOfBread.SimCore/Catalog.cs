@@ -89,7 +89,7 @@ public static class Catalog
         new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.6), I(FlourId,0.2688), I(SaltId,0.05)], Nutrition: 1.0, WearRatePerMonth: 0.06, BaseRecipeName: "塩漬け"),
         new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.2), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03, BaseRecipeName: "塩干し"),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）
         new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.6), I(IronId,0.25), I(TinOreId,0.05), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.005, BaseRecipeName: "肉の缶詰"),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
-        new(BeerId, "ビール",   GoodTier.Daily,        0.12, 0.7, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.06, BaseRecipeName: "醸造所"),
+        new(LiquorId, "酒",     GoodTier.Daily,        0.17, 0.67, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.044, BaseRecipeName: "醸造所"),   // (2001) c288sk ビールと蒸留酒を畳んだ（台帳 A108 ②）：必要 0.12＋0.05・弾力と傷みは必要の重みの平均（0.6706・0.0438）・麦の蒸留は鍵つきの作り手へ
         new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.2)], WearRatePerMonth: 0.005, BaseRecipeName: "ワイン醸造"),
         new(LampOilId, "灯油",     GoodTier.Daily,        0.10, 0.6, 1.9, [I(FishId,0.8)], WearRatePerMonth: 0.005, BaseRecipeName: "鯨油"),
         new(TobaccoId, "煙草",     GoodTier.Daily,        0.08, 0.7, 1.9, [I(TobaccoLeafId,1.0)], WearRatePerMonth: 0.03, BaseRecipeName: "刻み煙草"),
@@ -128,7 +128,7 @@ public static class Catalog
         new(FarmLaborId, "農業労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
 
         new(RiceId, "米",      GoodTier.Staple,       0.20, 0.4, 2.6, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(SpiritsId, "蒸留酒",  GoodTier.Daily,        0.05, 0.6, 1.8, [I(WheatId,0.6)], WearRatePerMonth: 0.005, BaseRecipeName: "麦の蒸留"),
+        new(CinchonaBarkId, "金鶏樹皮", GoodTier.Intermediate, 0.0,  0.6, 2.0, [], true, WearRatePerMonth: 0.03),   // (2001) c288sk 蒸留酒の空けた 92 へ末尾から移した
 
         new(MachineGunId, "機関銃",  GoodTier.Producer,     0.0,  0.4, 1.2, [I(SteelId,0.5), I(MachineryId,0.645)], WearRatePerMonth: 0.005, BaseRecipeName: "機関銃製造"),
         new(IroncladId, "装甲艦",  GoodTier.Producer,     0.0,  0.4, 1.1, [I(SteamshipId,1.0), I(SteelId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "装甲艦建造"),
@@ -163,7 +163,6 @@ public static class Catalog
         new(NewspaperId, "新聞",     GoodTier.Daily, 0.06, 0.6, 1.8, [I(PaperId,0.6), I(MachineryId,0.036)], WearRatePerMonth: 0.005, BaseRecipeName: "新聞印刷"),
         new(RadioId, "ラジオ",   GoodTier.Daily, 0.03, 0.6, 1.4, [I(ApplianceId,0.6), I(MachineryId,0.145)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "ラジオ組立"),
         new(RefrigeratorId, "冷蔵庫",   GoodTier.Luxury, 0.06, 0.9, 1.3, [I(MachineryId,0.430), I(CoalId,0.6444)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "冷凍機"),
-        new(CinchonaBarkId, "金鶏樹皮", GoodTier.Intermediate, 0.0,  0.6, 2.0, [], true, WearRatePerMonth: 0.03),
     ];
 
     public static readonly GoodDef[] Goods = LoadGoods();
@@ -305,7 +304,7 @@ public static class Catalog
     public const int BreadId = 54;
     public const int PreservedMeatId = 55;
     public const int DriedFishId = 56;
-    public const int BeerId = 58;
+    public const int LiquorId = 58;
     public const int WineId = 59;
     public const int LampOilId = 60;
     public const int TobaccoId = 61;
@@ -325,7 +324,6 @@ public static class Catalog
     public const int WatchId = 81;
     public const int InstrumentId = 82;
     public const int OpiumId = 83;
-    public const int SpiritsId = 92;
     public const int MachineGunId = 93;
     public const int IroncladId = 94;
     public const int CheeseId = 95;
@@ -342,7 +340,7 @@ public static class Catalog
     public const int RefrigeratorId = 122;
     public const int SodaAshId = 88;
     public const int BuildingId = 102;
-    public const int CinchonaBarkId = 123;
+    public const int CinchonaBarkId = 92;   // (2001) c288sk 123→92（蒸留酒の空けた番号へ）
 
     public static double ServiceRefPrice(int id) => id switch
     {

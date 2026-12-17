@@ -1266,10 +1266,10 @@
   },
   {
     "id": 58,
-    "name": "ビール",
+    "name": "酒",
     "tier": "Daily",
-    "baseNeed": 0.12,
-    "elasticity": 0.7,
+    "baseNeed": 0.17,
+    "elasticity": 0.67,
     "productivity": 1.9,
     "inputs": [
       {
@@ -1281,7 +1281,7 @@
     "nonTradeable": false,
     "grainChain": false,
     "nutrition": -1,
-    "wearRatePerMonth": 0.06,
+    "wearRatePerMonth": 0.044,
     "use": "Consumed",
     "depositYears": 0,
     "baseRecipeName": "醸造所"
@@ -1563,7 +1563,7 @@
     "productivity": 1.6,
     "inputs": [
       {
-        "goodId": 123,
+        "goodId": 92,
         "qtyPerOutput": 0.5
       },
       {
@@ -2087,25 +2087,20 @@
   },
   {
     "id": 92,
-    "name": "蒸留酒",
-    "tier": "Daily",
-    "baseNeed": 0.05,
+    "name": "金鶏樹皮",
+    "tier": "Intermediate",
+    "baseNeed": 0,
     "elasticity": 0.6,
-    "productivity": 1.8,
-    "inputs": [
-      {
-        "goodId": 15,
-        "qtyPerOutput": 0.6
-      }
-    ],
-    "isColonial": false,
+    "productivity": 2,
+    "inputs": [],
+    "isColonial": true,
     "nonTradeable": false,
     "grainChain": false,
     "nutrition": -1,
-    "wearRatePerMonth": 0.005,
+    "wearRatePerMonth": 0.03,
     "use": "Consumed",
     "depositYears": 0,
-    "baseRecipeName": "麦の蒸留"
+    "baseRecipeName": ""
   },
   {
     "id": 93,
@@ -2821,22 +2816,5 @@
     "use": "Held",
     "depositYears": 0,
     "baseRecipeName": "冷凍機"
-  },
-  {
-    "id": 123,
-    "name": "金鶏樹皮",
-    "tier": "Intermediate",
-    "baseNeed": 0,
-    "elasticity": 0.6,
-    "productivity": 2,
-    "inputs": [],
-    "isColonial": true,
-    "nonTradeable": false,
-    "grainChain": false,
-    "nutrition": -1,
-    "wearRatePerMonth": 0.03,
-    "use": "Consumed",
-    "depositYears": 0,
-    "baseRecipeName": ""
   }
 ]
