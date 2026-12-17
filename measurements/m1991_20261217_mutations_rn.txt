@@ -1,0 +1,7 @@
+(1991) c286rn 突然変異（使い捨ての変更→試験→git checkout で戻す・台本 scripts/instruments/c286rn/mut.py・mut.sh）
+M1 鉄の欄を代わりの鍵と同じ名（木炭製鉄）へ（C# と goods.json の両方）→ 赤：RecipeLabelTests.T3
+M2 鋼の欄へ製法の行の名（転炉鋼）を写す（両方）→ 赤：T5・T6
+M3 Simulation.cs:873 の基本の作り手の鍵を空でなく "x基本" へ→ 赤：T7・T6・BreakDetectionTests.並存レシピは既定レシピの解禁を迂回しない
+M4 goods.json の 1 件だけ名を直す（C# は直さない）→ 赤：BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する（既存の番人）
+（初回の M1・M2 は C# だけを変えたため実行時の読み＝goods.json と食い違い BreakDetection だけが赤になった＝両方を変えて再実行した結果が上）
+素の状態：RecipeLabelTests 6 本＋BreakDetectionTests 2 本＝8 本緑。
