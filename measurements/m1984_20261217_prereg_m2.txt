@@ -1,0 +1,94 @@
+(1984) 線 c285m2 事前登録（挙動・闘争度の線 2・上書き 27 (c)・台帳 A103・A102・題の 1 回目）
+書いた時刻 2026-12-17 13:58 ／ 枝 c285m2（fa8e989de から）／ 作業フォルダ D:/PoB_work/c285m2_work ／ worktree D:/PoB_work/wt_c285m2
+書いたモデル：Claude Opus 5.5
+
+[0] この線は 1 回目（前の形なし）。門の型〈世界〉。旗を置かない（作者 12-14〈0 で入れて後で点けるをやめる・新しい道は最初から効かせ旧の道を同じ線で消す〉）＝旗 0 の役は origin/main（fa8e989de）が持つ。
+    A102：新しい崖を足さない。徴兵の項が戦時で入り切りするのは、戦争の決定の崖（許す側）と名乗る。新しい状態変数を足さない（読むのは Rule・Pop.Size・中核の割合・戦争の有無＝全て今ある）。
+
+[1] 形（設計 D:/PoB_work/spare_1205/design_1215b/militancy_two_1216.md §3・〈AI の推奨・確認待ち〉）
+  目標＝Clamp01(喪失＋飢え)（Politics.MilitancyTargetTerms の中・足す順は 喪失→飢え）
+  喪失＝少数派の項（MinorityMilitancy×(1−中核)×州の算入の残り・今のまま）＋ ForeignRuleLossWeight 0.5 × 州の Rule[2] ＋（大衆の層 IsMassPop だけ）ConscriptLossWeight 4.0 × [国が戦時 w.AtWarNow] × 州の兵÷(州の兵＋州の庶民)
+  飢え＝FamineDrive（変えない）
+  Rule[0] と Dominance は読まない（輪）。特権の項は入れない（ORDER：帳簿の旗 PrivilegeLedgerEnabled＝0 で常に 0 の項）。声の喪失は入れない。
+  州の値（外国の分・徴兵の割合）は州ごとに 1 回出す（環の中で兵と庶民の人数と Rule は書かれない）。
+  直の足し込み 6 か所を消す：Fiscal.cs 通貨改革の bite・Diplomacy.cs 屈服の +ColonizeAnnexMilitancy（Pop への足しだけ・Colony.Militancy は残す）・Diplomacy.cs 割譲の +CededColonyMilitancy・Colonial.cs 本国の大衆へ ColonialUnrestHomeWeight・Military.cs ConscriptGrievanceRate・Privileges.cs PrivilegeStripMilitancy（と出来事の書き）。
+  移りの押し：Territory.Opportunity の 1−PushUnrestWeight×州の闘争度 を 1−州の不満度の人口平均（庶民＝AvgRegionMilitancy と同じ母集合・式は Politics.Discontent と同じ）へ。係数を置かない（名簿 212 の〈消す〉の向き）。計器 region_s の pushFactor の写し（Instruments.cs）も同じ式。
+  欄 MilVoice・MilNation を MilLoss 1 つへ。表示の名 PlayText.MilitancyPartNames を ["権力の喪失","飢餓"] へ（名簿外の持ち主の行へ 1 行触れる＝(1859) と同じ扱い）。
+  式の端と単位（iii）：Rule[2]∈[0,1]・長さ 4 でない州は 0。州の兵＋庶民＝0 なら徴兵の割合 0。平時は 0。負は出ない（重みは正・割合は 0〜1）。目標は Clamp01 のまま＝和が 1 を超えても 1。不満度は Clamp01(0.8×Pos(落ち込み))＝0〜1・NaN は 0。移りの押しは Max(OpportunityFactorFloor, …) のまま。
+
+[2] 桁（腕と基線の生から・重みは設計の出発点のまま＝結果を見た後に変えない）
+  外国の分（D:/PoB_work/keep_1983/base_ins・10 種）：州×四半期の 1.47% で立つ・最大 0.634・人口で重みの平均 0.00111 → 外国の項 最大 0.32・平均 0.0006。
+  戦時の兵÷総人口：中央 0.0153・9 割 0.0271・最大 0.0470 → 徴兵の項 9 割で 0.11。国×四半期の戦時は 4.6%・徴兵の項の人口重みの平均 0.0037（4×兵÷総人口×戦時・大衆は分母が小さいので少し上）。
+  法の隔たりの項（今）：大衆の平均 0.009〜0.012（時代別）・全体の闘争度 0.05〜0.09 の 9〜20%（base_dcont.txt）。
+  移りの押し：今の押し＝0.5×州の闘争度（大衆の平均 0.07 → 0.035）・新＝州の不満度（大衆の不満度の平均＝dcont discontentMeanShare）。基線の大衆の不満度の平均は 闘争度の平均と同じ桁〈推〉＝押しは 2 倍前後に強まる向き〈推〉＝越境移民は増える向き（記録）。
+
+[3] POB_COEF の腕（origin/main fa8e989de・PoliticalDistanceWeight・CededColonyMilitancy・ColonialUnrestHomeWeight・ConscriptGrievanceRate を 0・SEEDS=5・計器つき・全期間）
+  出力 D:/PoB_work/c285m2_work/out_cz_5/ins（744 表）・成績表 b5_cz_5.txt・manifest SOURCE-HASH=1d7b2693a45e01a8（measurements/m1984_20261217/b5_cz_5.manifest）・推定の計算量 234.7 秒。
+  gate_m2.py（基線 keep_1983 の種 1〜5）：S1 1820 年より後の内戦 0.20／種（基線 0.60）＝赤・S2 政体の入れ替わり 176.4／177.0（比 0.997）・S3 隔たりの多い国 25.6／23.8（比 1.076）。
+  記録：内戦（全期間）3.4／4.4・属国の外し 1.4／2.6・越境移民 比 1.008・大衆の闘争度の全体平均 0.0568／0.0692（−18%）・フランス 0.047／0.080。
+  読み：隔たりの項と 3 つの足しを消すと闘争度は 2 割下がり、1820 年より後の内戦は 3 件→1 件（5 種）。政体の入れ替わりは動かない（政体の引き寄せは思想の集計が運ぶ）。
+
+[4] 止める線（設計 §7 の 3 つ・数で固定・台本 scripts/instruments/c285m2/gate_m2.py <基線の生> <腕の生> <種の起点> [種の数]）
+  S1：1820 年より後（startYear>1820）の内戦の始まり（warpolity の civilWarFlag）が 1 種あたり 0.5 未満で止める。基線 keep_1983 種 1〜10＝1.20（12 件）・S11 の基線 a11（E:/PoB_work/keep_1964/a11・種 11〜20）＝0.60（6 件）。
+  S2：政体の入れ替わり（nation_s の polityCode が前の四半期と違う国×四半期・crownpc は S11 の表の名簿に無いので nation_s で数える）が基線の 7 割未満で止める。基線 M＝176.0／種・S11＝186.1／種。
+  S3：隔たりの割合が 30% を超える国（keep_1983 の 10 種の dcont で数えて固定＝ハイデラバード・マラータ同盟・西山朝・カンボジア・フランス・ビルマ・シャム・阮氏・ヒヴァ・マダガスカル・アラビア の 11 国・vshare.txt）の政体の入れ替わりの和が基線の半分未満で止める。基線 M＝23.6／種・S11＝23.5／種。
+  合流は M に `python -I -X utf8 scripts/instruments/c285m2/gate_m2.py D:/PoB_work/keep_1983/base_ins <M の ins> 1 10`、S11 に `… gate_m2.py E:/PoB_work/keep_1964/a11 <S11 の ins> 11 10` を掛ける（S11 の基線は m1964 の a11＝今の S11 の基線）。
+  作者の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ・基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・推定の計算量 ＞248.5 秒・機構の試験の赤（走査の番人を含む）。gdp_zero10 は記録。
+  ㉗ 紙の台本が門の破れを予言した：POB_COEF の腕で S1 が赤（0.20＜0.5）。S11 の基線も 0.60 で線に近い。それでも回す理由：この腕には徴兵の項（戦時の大衆へ 4×兵の割合）と外国の支配の項が無い＝新しい形は戦時の闘争度を上げる向きで、S1 の数（数件）を戻しうる。形は作者の決め（A103）＝確証あり。当たったら物差しを替えず〈採らない〉で止め、合流へ出す。
+  旗 0 の確かめ：基線どうし（keep_1983 対 keep_1983）は 3 つとも比 1.000＝緑（gate_base_base.txt）。止める線は〈壊さない〉線なので何もしない実装で緑なのは想定どおり＝〈狙いどおり働いた〉は [6] の単体の試験と突然変異で示す。
+  (iv) 基線と N1（E:/PoB_work/keep_1711/n1）の組＝1 組・記録：S1 2.00・S2 比 1.844・S3 比 1.890（gate_base_n1.txt）＝古い木なので幅の読みには使わない（記録だけ）。
+
+[5] 予言（記録・止める線にしない）
+  内戦の数：1820 年より後は 1.2→0.6〜1.2／種（徴兵の項が戦時に戻す分しだい）。全期間 5.1→4〜5／種。
+  政体の入れ替わり：176→165〜180／種（比 0.95〜1.02）。
+  属国の外し（dep の kindCode 3）：減る向き（2.7→1.5 前後／種）＝屈服の足しが消えるため（設計 §5・止める線にしない）。
+  大衆の闘争度の全体平均：0.0698→0.058〜0.064（隔たりと足しで −0.012・徴兵 ＋0.004・外国 ＋0.0006・通貨改革と屈服の足しの分だけ更に下）。フランスは 0.082→0.05 前後（隔たり 0.025 を失う）。戦争の多い国（ロシア・オスマン）は下がり方が小さいか上がる。
+  越境移民（州の越境の出の和）：比 1.0〜1.5（押しが闘争度×0.5 から不満度×1 へ）。
+  計算量：.cost の推定は ±1 秒の内（州ごとに兵と庶民を 1 回数える・移りの機会で庶民の不満度を数える ⇔ 消した理想点と距離の計算）。推奨の上限 1 秒。
+
+[6] 単体の機構の試験（新しいファイル PriceOfBread.Tests/MilitancyLossFamineTests.cs・5 本・盤面は試験の中で置く）と突然変異の表（㉚）
+  L1 喪失の項は州の Rule[2] に比例（0.1 と 0.3 で 3 倍・値 0.5×x）
+  L2 徴兵の項は戦時だけ立ち（大衆だけ 4×州の兵÷(兵＋庶民)）、兵が庶民に戻ると 0
+  L3 意識と識字 0.95・専制（声なし）でも目標＝喪失＋飢え＝0
+  L4 SimCore の走査：POP の闘争度へ〈今の値＋何か〉を書く行が 0（6 か所の旧の形に模様が当たる対照つき・Colony.Militancy の Max は当たらない）
+  L5 移りの押し：闘争度 0.9・不満度 0 の州は押さない（ビット一致）・不満度 0.24 なら押す
+  突然変異（使い捨ての木・出力 measurements/m1984_20261217/mut/）：
+    m1 法の隔たりの項を喪失へ戻す            → L3 赤（予言）
+    m2 Rule[2] の項を外す                     → L1 赤（予言）
+    m3 戦時を見ない（RegionConscriptShare の !atWar を外す）→ L2 赤（予言）
+    m4 Territory の押しを闘争度へ戻す         → L5 赤（予言）
+    m5 割譲の足しを戻す                       → L4 赤・UnificationPeaceAnnexTests.T11 赤（予言）
+  旗 0（origin/main）の木では L1〜L5 はコンパイルできない（MilLoss・ForeignRuleLossWeight が無い）＝旧の規則で赤になることは m1・m4・m5（旧の形へ戻す突然変異）で示す。
+
+[7] 置き換える旧の規則と、それを固定する試験（grep の結果・㉜ の改めで新しい規則の試験へ書き換える）
+  消す名（SimCore・Runner・Display・App の非コメント行で 0 にする・RetiredNameRosterTests に DeletedM2_1984 で足す）：
+    PoliticalDistanceWeight・OpenBallotReality・PaperFranchiseReality・EffectiveVoice・PoliticalTerm・LawDistance・AxisDistance（他の読み手なし＝grep）・CededColonyMilitancy・ColonialUnrestHomeWeight・PrivilegeStripMilitancy・ConscriptGrievanceRate（ConscriptLossWeight へ名を変えて水準の重み）・PushUnrestWeight・MilVoice・MilNation（MilLoss へ）。App の読み手 0・Runner は PlayHarness.cs の内訳の配列（3→2）だけ。
+    残す：ColonizeAnnexMilitancy（Colony.Militancy と SelfPlay が読む）・ColoniesForFullColonial。
+    出来事の型 PrivilegeStripped は書き手が無くなる（EventRecord.cs に触れない）＝EventRecordTests の名乗りの検査から外す型 1 つ（名指し）。
+  書き換える試験（18 ファイル・件数の増減 0）：
+    DiscontentReaderTests 2 本（法の項→生活の失望を読まない・隔たりを読まない）／DiscontentSplitTests 1 本（法の項の手計算→喪失の項の手計算）／MilitancyTargetTermsTests 1 本（3 項→2 項）／
+    PolicyPoliticsTests 1 本（声の序列→不満度は投票の法と政体を読まない）／PoliticsStepFusionTests（欄の名・Golden の Xor と Sum の写しの取り直し＝★(764) 型・件数 GoldenCount は変わらない）／
+    RevoltIgnitionTests 2 本（MilVoice＋MilNation→MilLoss）／PrivilegeDisplayTests 2 本の Fact→1 本の Theory 2 件（剥がしの怒り→闘争度を直に変えない）／UnificationPeaceAnnexTests.T11（0.35→0.1）／
+    SuffrageInclusionAlignTests.G3b・ColonialSuffrageThreatTests.G3（MilNation→MilLoss・州の Rule[2]＝0 と平時を盤面で置く）／MilWarRemovalTests（欄の名）／MilitaryTests 2 本（遺恨の係数の前提を消す・総動員の遺恨＝州の兵の割合）／
+    CaInstruments1206Tests.T1（徴兵の引きの闘争度の足し＝0）／TerritoryTests（押しは平民の民間人の不満度）／DormantIdentityTests（PrivilegeStripMilitancy の行を消す）／FlagLifeTableTests（行の下限 95→94）／
+    EventRecordTests（PrivilegeStripped の表の行を消す・書き手の数の下限 68→67・名乗りの外し 1 つ）／PlayTextTests（名 3→2）／PriceOfBread.Tests.Ui/PlayHarnessTests（係数の行を消す）。
+  走査の番人と軌道の件数の写し（下見のビルドの走査の束で見た赤・腕の前）：WriterRatchetTests の計算量の宣言 6 行を実測へ取り直す（★(749) 軌道の件数の写し・機構の向きと大きさを主張しない物）＝建設の見た生産者 4,800→5,041・請求の見た生産者 1,625→1,721・消費の人口 0 の POP×財 2 行 4,536,417→4,633,180・人数 0.0 の POP×月 122,262→124,893・覇権の判定の国×国 3,910,149→2,913,678（−25.5%）。DerivedValueRatchetTests の Militancy@pop の文の指紋 5:cfe02ac9d33b→2:3a32a7a2a650（目標の局所変数 3→2・入力は喪失の中に州の Rule[2] と州の兵の割合が足された＝宣言）。新しい private 関数の名は LivingDiscontent（DiscontentOf は FactionSnapshot の名と走査で重なるので避けた）。
+  走査の番人の変わる件数の予言（㉑）：EventRecordTests の WriterRoles の行 −1・stmts −1・書き手の呼び 68→67・FlagLife の表の行 −1（95→94）・RetiredNameRoster の名簿 +1 行。
+  足す試験：5 本（4168→4173）。Tests.Ui は件数 0 の増減。
+  ㉘ の点検：工業化度の読み手の許可表に触れない・`new MoneyStock(` は SimCore 61 件のまま・route_anchors.tsv の鍵に触れない・WriterRatchetTests の宣言の表に触れない（新しい表なし）。
+  ㉜ grep：旗 1 の木で旧の規則を固定する番人は上の一覧で全て（PoliticalDistanceWeight・EffectiveVoice・MilVoice・MilNation・ConscriptGrievanceRate・CededColonyMilitancy・PrivilegeStripMilitancy を読む試験と、闘争度で押す移りの番人）。
+
+[8] 計器の列（足した物）
+  dcont_s：milVoiceMeanShare・milNationMeanShare の 2 列を milLossMeanShare 1 列へ。末尾に foreignRuleMassShare・conscriptMassShare の 2 列（計器が自分で州の Rule[2] と、戦時の州の兵÷(兵＋庶民) を数えて大衆の人口で重み・エンジンの関数を呼ばない）。
+  soldiervac_s：強制の徴募の足した闘争度の列は常に 0（足しを消した）。region_s の pushFactor は新しい押しの式。
+  合流の読み手（scripts/instruments/m1983/）は dcont を読まない（grep で 0 件）。S11 の表の名簿 s11_tables.txt に dcont_s・warpolity_s・nation_s・dep_s・region_s は在る（crownpc_s は無い＝S2 は nation_s で数える）。
+
+[9] 合流の腕 Z に渡す宣言：この線は旗を置かない挙動の線＝腕 Z の木（zm＋cl）に入れない。宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta はこの線から渡さない）。M と S11 に入る時の試験の増減は +5（4173）。
+  Politics.cs の行がずれる（−6 行前後）＝[CallerLineNumber] を鍵にする計器の鍵が動く（挙動の線なので M の比べでは既知の揺れ）。
+
+[10] 決まりの確かめ
+  (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+  (ii) 1 回目＝前の形なし。
+  持ち主の外へ触れる行（宣言）：PriceOfBread.SimCore/PlayText.cs:5（名 3→2）・PriceOfBread.Display/PopTables.cs:140・:174〜175（宣言の範囲 :145〜160 の外の同じ内訳の行）・Politics.cs の Step の頭の regimeCoord の行（:147 付近・目標の段の材料）・scripts/instruments/flags/flag_life.tsv の 1 行・試験 TerritoryTests・FlagLifeTableTests・EventRecordTests・PlayTextTests・PoliticsStepFusionTests・MilitaryTests・CaInstruments1206Tests・UnificationPeaceAnnexTests・ColonialSuffrageThreatTests・SuffrageInclusionAlignTests・RevoltIgnitionTests・PrivilegeDisplayTests・MilWarRemovalTests。
+  他の線（fo・cl・zm）の持ち主の行と重ならない（SelfPlay.cs・MultiNationSim.cs・WriterRatchetTests・measure.sh に触れない）。
+  名簿：この線で消す 106・117・212・277・279（ColoniesForFullColonial は残す）・109 は Pop への足しだけ。触れずに名指す 116・291・326・382・Politics.cs の 300〜355（譲歩で半分にする所・急進と改革の力）。
