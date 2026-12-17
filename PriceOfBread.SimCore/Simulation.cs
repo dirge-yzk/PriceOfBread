@@ -1573,24 +1573,24 @@ public sealed class Simulation
             var flags = r.RecipeTransitionFlags;
             if (flags.Length < nGoods) continue;   // 財が増えた旧セーブ＝安全側（次のロードで揃う）
             newOut.Clear(); oldOut.Clear(); artOut.Clear();
-            string?[] newName = new string?[nGoods], oldName = new string?[nGoods];
+            string?[] newKey = new string?[nGoods], oldKey = new string?[nGoods];
             foreach (var pr in r.Producers)
             {
                 if (pr.GoodId < 0 || pr.GoodId >= nGoods || pr.Bankrupt) continue;
                 double q = pr.Output * pr.Scale;
                 if (!(q > 0)) continue;
-                if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }
-                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
-                else { oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= Catalog.RecipeLabel(pr.GoodId, pr.RecipeName); }
+                if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
+                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newKey[pr.GoodId] ??= pr.RecipeName; }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
+                else { oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
             }
             for (int g = 0; g < nGoods; g++)
             {
                 double total = newOut[g] + oldOut[g];
                 if (!(total > 1e-9)) continue;
-                if ((flags[g] & 1) == 0 && newOut[g] > oldOut[g] && oldOut[g] > 1e-9 && newName[g] is { } nn)
+                if ((flags[g] & 1) == 0 && newOut[g] > oldOut[g] && oldOut[g] > 1e-9 && newKey[g] is { } nk)
                 {
                     flags[g] |= 1;
-                    World.LogAdd(EventForm.RecipeOvertook, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name, nn, oldName[g]!);
+                    World.LogAdd(EventForm.RecipeOvertook, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name, Catalog.RecipeLabel(g, nk), Catalog.RecipeLabel(g, oldKey[g]!));
                 }
                 double artShare = artOut[g] / total;
                 if (artShare >= 0.5) flags[g] |= 2;
@@ -2534,7 +2534,7 @@ public sealed class Simulation
     /// 〔履歴 Simulation.cs#344〕
     /// </summary>
     internal const double HandcraftSelfCost = 0.35;
-    /// <summary>農家の手仕事の行の RecipeName（職人の `"職人"` と衝突しない＝職人の没落の計器は数えない・FacilityBuildScore が候補から外す述語）。</summary>
+    /// <summary>農家の手仕事の行の RecipeName（職人の `"工房"`＝Improvement.ArtisanRecipeName と衝突しない＝職人の没落の計器は数えない・FacilityBuildScore が候補から外す述語）。</summary>
     internal const string HouseholdRecipeName = "家内工業";
 
     /// <summary>
