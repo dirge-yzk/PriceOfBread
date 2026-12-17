@@ -1,0 +1,4 @@
+reform seed=3 nation=イギリス month=70
+reform seed=8 nation=イギリス month=64
+seeds=10 reforms=2 gaps=[] cond_months=6 blocked_by_cooldown_months=0 blocked_quarters=0
+cond_months_by_nation=イギリス:6
