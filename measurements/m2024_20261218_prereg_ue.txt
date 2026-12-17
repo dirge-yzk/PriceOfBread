@@ -1,0 +1,42 @@
+(2024) c292ue 事前登録：OpportunityUnempOnceTests に U5（労働の層の稼ぎだけを落とした盤面で、買い→充足→不満度→機会の道を測る）を足し、M5 の注を直す。
+枝 c292ue（c4304f367 から）・worktree D:/PoB_work/wt_c292ue・作業 D:/PoB_work/c292ue_work・波 292・署名：Claude Sonnet 5.5
+答え待ちなし。試験だけの線（0 の 149′）。
+
+== 1. 恒等の線・予言 0
+SimCore・Display・App・Runner は 0 行。試験の数は 4241→4242（+1・U5）＋FullLength 6。U1〜U4 の Assert と閾値は動かさない。
+腕 Z は要らない（合流は --tests-delta 1）。自前の恒等の判定は回さない。
+
+== 2. 消す物と残す物
+消す物：なし。足す物：U5 1 本・突然変異（使い捨ての木でだけ）・:10 の注の直し（M5 の説明だけ・行数は変えない）。
+読み手の grep：OpportunityUnempOnceTests は試験 1 ファイル（SimCore・Runner・App・Display・POB_COEF・SaveGame の読み手 0）。
+他の線との重なり：持ち主は OpportunityUnempOnceTests.cs の :10 の注と U5 の追加だけ。rk（Catalog.cs・Simulation.cs・LiquorFoldTests）・hc（Politics.cs ほか・DormantIdentityTests ほか）と同じファイルは無い。
+
+== 3. 足す試験と突然変異（㉚）と予言
+通す段を grep で決めた（読んだ行）：稼ぎ EarnedPerMonth（EconomyStep.cs:2049・2112 で積む）→月末の精算 Pop.SettleMonth（Model.cs:224・EconomyStep.cs:2117）で貯蓄へ →翌月の月初に RemainingBudget=Savings（EconomyStep.cs:722）→買い NeedMet（:1620）→Pop.NeedFill（Model.cs:93）→不満度＝min(1, WantWeight×(LivingRef−NeedFill))（Politics.cs:61 と同じ形・試験の中で部品から組む）→機会の押しの項（Territory.Opportunity）。
+稼ぎは清算（EconomyStep.Run）の中で積まれ同じ呼びの末で精算されるため、試験から月の途中の稼ぎには触れない。そこで盤面は、1 か月進めた後に労働の層（生産者の LaborPopIndex が指す層）の
+〈その月の稼ぎの 90% 分〉を、稼ぎの記録（LastEarnedPerMonth ×0.1）と精算で貯蓄へ入った分（貯蓄 −0.9×OneMonthOf(旧 LastEarnedPerMonth)・下限 0）から落とす＝稼ぎが 1 か月分だけ低かった盤面と同じ。値段・供給・他の層は同じ。
+U5：同じ種の 2 つの盤面 a（対照）・b（落とす）で、翌 1 か月進めた後に、
+  (i) 労働の層の充足（人口の重み）が b＜a で差 ≥0.02、(ii) 労働の層の不満度（部品から組む）が b＞a、(iii) 労働の層以外の層の充足の差は労働の層の差より小さい（物価と品不足の道が主でないことの確認）、
+  (iv) 3 つめの盤面 c（落とさない）は a とビット一致（対照）、(v) 落とした州の機会 Territory.Opportunity が b＜a（押しの項の道）、(vi) 調べた労働の層の数 ≥4。
+閾値 0.02 は予言であり、腕の前に探査で取り直さない。実測が届かなければ試験を採らず報告に回す（結果の後に動かさない）。
+突然変異（scripts/instruments/c292ue/mut.sh・出力 measurements/m2024_20261218/mut_*.txt）の予言：
+  M0 何も入れない → U1〜U5 全て緑。
+  M2 押しの項を外す → U5 赤（(v)）。U4・U2・U1 も赤（c291uf の記録どおり）。
+  M4 NeedFill を 1 に固定 → U5 赤（(i)）。
+  M5 失業のある層だけ NeedFill を 1 に固定（両方の道ごと） → U5 赤（(i)・労働の層は失業率が正）。U4 は緑（c291uf の記録）。
+  M6 失業の無い層だけ固定 → U5 緑（労働の層は失業のある層＝(i)(ii) は残る）。（(iii) が他の層の固定で動くなら赤もあり得る＝実測を記録）
+  MU 〈売れ残った労働を清算の値段で労働の層の稼ぎへ足す〉（EconomyStep.cs の SettleMonth の前の 1 か所へ ΣLaborMarket(LastProduced−LastSold)×Price を EarnedPerMonth へ足す）→ U5 は緑の予言（b と a は同じ市場で、足しは両方に同額＝落とした差を消さない）。U4 は実測を記録。置けなければ場所と理由を書く。
+  MU は金を湧かせる突然変異（保存則の試験は範囲外）。U5 が緑でも穴は名乗る：U5 は〈稼ぎ→買い〉の道の下流（精算の後の貯蓄から先）を測り、稼ぎの源（売れ残りへの支払い）は測らない。
+
+== 4. ソースを走査する番人の点検（㉘・㉑）
+試験のソースと注だけの変更。SimCore の走査番人の件数は変わらない（書き換える件数の予言 0）。route_anchors・MoneyStock の件数・WriterRatchet の表に触れない。試験は新しい MoneyStock を作らない。
+
+== 5. 合流の腕 Z
+宣言：--tests-delta 1。SimCore 0 行＝素の 5 種・計器つき 10 種は m2021 と名乗り行を除いて全行一致の見込み。
+
+== 6. 採る条件
+M0 が全て緑・M4 と M5 と M2 で U5 が赤・M6 と MU の結果を予言と並べて記録・U1〜U5 が緑・全試験（SKIPINS=1・Tests.Ui 込み）が 1 回緑・sha を書く。
+浮動小数の順序が変わる箇所：なし（試験だけ）。〈門の型〉：単体の機構の試験。A102：本線で数や挙動を変えない。
+
+== 7. 結果（突然変異の後・予言との並び）
+（腕の後に追記）
