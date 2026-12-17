@@ -83,3 +83,11 @@
 [12] 合流の腕 Z に渡す宣言：なし（挙動の線＝腕 Z の木 A に入らない）。--grown-ok・--added-tables・--added-cols・--cost-allow・--tests-delta は無し。試験の件数は +5（R1a・R1b・R2・R3・R4）。
 
 [13] 重なり（㉞）：pb＝EconomyStep.cs・Colonial.cs、rn＝Catalog.cs・goods.json・App、fu＝InstrumentsSubst.cs・docs/機能の台帳.md の S04-25、zd＝docs/分野の参照表.md。cr の機能の台帳の行（S21-23・洗-S06-149・洗-S09-079）は fu の S04-25 と別の行。Instruments.cs は cr だけ（fu は InstrumentsSubst.cs）。
+
+[追記 1]（実装の後・腕の前・世界の腕はこの線では回さない）
+- R1b の盤面の直し（コミット c01ff1687 の前・試験の初回の赤）：開幕の最初の月の中で名目 GDP が動き（線 198→641）、2 か月目に置いた記憶（線の 2 倍）が線の下になった＝盤面の前提の崩れ（区分＝軌道に依る前提）。開幕の月を 1 つ回してから、記憶を線の 10 倍に置く形へ直した。改革の見分けは〈記憶が 0 に戻る〉（帳消しだけが正の記憶を 0 にする）。Assert の数（2 か月とも発動）は変えない。
+- R3 の穴（突然変異 M6〈画面の釦から記憶の門を外す〉が 1 回目に緑）：記憶の無い盤面は Fiscal.Step が兌換へ戻すため、画面と AI が兌換の中で両方偽になっていた。盤面を兌換の外へ置き直し、記憶だけが欠けた盤面を 2 つ比べた件数の Assert を足した（62284a009・試験だけ）。旧の規則を固定する形ではない（待ちの有無に関わらない盤面の置き直し）。
+- 突然変異 M6 を事前登録の表の後に足した（対称の変異）。
+- 旧の木の確かめ：予言どおり R1a・R1b・R3 赤／R2・T8 緑（measurements/m1989_20261217_oldtree_cr.txt）。
+- 走査の束（pob_filter fixed28）168 本緑（木 af911bec3 の試験の形＝R3 の直しの前・R3 の直しは試験だけ）。対象のクラス（CurrencyReformNoWaitTests・CurrencyMemoryFadeTests・RetiredNameRosterTests・OnDoubleReadScanTests・FiscalTests・EventRecordTests・UnitTypeTests・DormantIdentityTests・WriterRatchetTests）195 本緑（R1b の直しの前の 1 本の赤を除く）・直した後の 2 クラス 13 本緑（62284a009）。
+- 書き換えた試験：CurrencyMemoryFadeTests.cs:149（T4 の前提・区分＝旧の規則の欄を読む前提の Assert）前＝`Assert.Equal(w.Coef.CurrencyReformCooldownMonths, w.CurrencyReformCooldown)` 後＝`Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform)`（性質〈改革が起きた〉は残す）。足した試験＝R1a・R1b・R2・R3・T8（+5）。名簿の番人に DeletedCr1989 を 1 行。

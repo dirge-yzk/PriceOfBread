@@ -1,0 +1,9 @@
+(1989) c286cr 旧の木（a360a43b7＝待ちのある旧の規則）に新しい試験を当てた結果（事前登録 [8] の確かめ）
+木：D:/PoB_work/c286cr_oldwt（a360a43b7 に CurrencyReformNoWaitTests.cs と CurrencyMemoryFadeTests.cs を写した）・フィルタ CurrencyReformNoWaitTests|CurrencyMemoryFadeTests
+予言：R1a・R1b・R3 赤／R2・T8 緑
+失敗 PriceOfBread.Tests.CurrencyReformNoWaitTests.R3_AIの要求と画面の釦は同じ盤面で一致し_改革の直後も開く
+失敗 PriceOfBread.Tests.CurrencyReformNoWaitTests.R1b_月の駆動で2か月続けて要求すると2か月とも発動する
+失敗 PriceOfBread.Tests.CurrencyReformNoWaitTests.R1a_改革の翌月に条件が揃えば再び発動する
+失敗!   -失敗:     3、合格:    10、スキップ:     0、合計:    13、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+判定：予言どおり（赤 3＝R1a・R1b・R3・緑 10＝R2・T1〜T8 ほか）
+追記：R3 を直した後（62284a009 の試験）で旧の木に当て直した＝同じ結果（赤 3＝R1a・R1b・R3・合計 13）。
