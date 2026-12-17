@@ -1,0 +1,59 @@
+# (2018) c291fa 突然変異の実測（使い捨ての木 D:/PoB_work/wt_c291fa_mut＝a2c87c672・台本 scripts/instruments/c291fa/mut.py）
+# 回した試験：SelfClaimReturnTests 6・DissolveNationTests 2・FiscalTests の再併合 1・内戦の国債の Theory 4（計 11 件の結果＝Theory は 4 件）
+# 生：D:/PoB_work/c291fa_work/mut/*.trx（合流の判断まで残す）
+M1_戻しを外す: 回した 11・赤 6
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T1_親が勝つ再併合で吸われる国の債権のうち親の外債に向く分が国内の保有へ戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+M2_保有へ足す所を外す: 回した 11・赤 7
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T1_親が勝つ再併合で吸われる国の債権のうち親の外債に向く分が国内の保有へ戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T6_戻す額は投資家の貯蓄の比で配り外債と債権を同じ額下げ国債は動かさない
+M3_x2を外す: 回した 11・赤 5
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+M4_外債を下げない: 回した 11・赤 8
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T1_親が勝つ再併合で吸われる国の債権のうち親の外債に向く分が国内の保有へ戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T5_次の四半期末の合わせは戻した分を作り直さない
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T6_戻す額は投資家の貯蓄の比で配り外債と債権を同じ額下げ国債は動かさない
+M5_GovDebtも下げる: 回した 11・赤 7
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T1_親が勝つ再併合で吸われる国の債権のうち親の外債に向く分が国内の保有へ戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T6_戻す額は投資家の貯蓄の比で配り外債と債権を同じ額下げ国債は動かさない
+M6_合併の後の債権の和でx1: 回した 11・赤 4
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: Republic)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T1_親が勝つ再併合で吸われる国の債権のうち親の外債に向く分が国内の保有へ戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T2_反乱の勝ちは吸われる国の外債を引き継ぐので親の債権のうちその外債に向く分も戻る
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T3_統一の併合の道でも同じ額が戻る
+M7_D_pを決着の前の値で: 回した 11・赤 2
+  赤 PriceOfBread.Tests.FiscalTests.内戦の国債は勝った反乱側を統一後の国が引き継ぎ旧政府の国債は既存の規則(target: ProletarianDictatorship)
+  赤 PriceOfBread.Tests.SelfClaimReturnTests.T4_急進革命の勝ちで親の国債が否認されたら親の外債に向く分は戻さず外債は負にならない
+
+# 事前登録の表（5 節）との突き合わせ
+- M1：予言どおり T1〜T4 赤・T5 緑（T6 も緑＝ReturnSelfClaims を直に呼ぶので外しても当たらない）。予言の外れ：DissolveNationTests と FiscalTests の再併合は緑のまま＝その盤面では親の外債に向く分 y が 0 か許しの内（英の州 1 の持ち手の国債が小さい・親の外債が 0）。書き換えは新しい式で書いたが、その 2 本はこの線の働きを測らない。働きの門は SelfClaimReturnTests。FiscalTests の内戦の国債の Theory は 4 件のうち 2 件（急進でない時）で赤。
+- M2：予言どおり T1〜T4 赤（A3）・T5 緑。追記 1 のとおり T6 も赤。
+- M3：予言どおり T1 緑・T2〜T4 赤。
+- M4：予言どおり T1〜T5 赤。T6 も赤。
+- M5：予言どおり T1〜T4 赤・T5 緑。T6 も赤。
+- M6：予言の外れ＝T4 は緑（急進の否認で D_p＝0 なので x1 は C の取り方に依らず 0）。T1〜T3 は赤。
+- M7：予言どおり T4 だけ赤（FiscalTests の Theory の急進の件も赤）。
+- 全ての突然変異で、門（SelfClaimReturnTests）のどれかが赤。緑のまま残った突然変異は無い。
