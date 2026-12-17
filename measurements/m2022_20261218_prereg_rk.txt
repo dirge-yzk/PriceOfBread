@@ -32,7 +32,7 @@ scripts の .py：標準の読み手（scripts/instruments/m2021/read_m2021.sh �
   過去の線の台本 c105mc/gates.py・c108mc/gates.py・m1122/rec1122.py は recipe＝〈鉱山〉の行を鉱山として数える（原油が抜ける）＝過去の記録の台本なので変えない（再現のため・標準の読み手に入っていない）。
 
 == 3. 変わる表と列の予言（紙の台本で基線の生 D:/PoB_work/keep_2021/base_ins の種 1 を数えた） ==
---rewritten-tables の名：prodcap_s・recipeout_s・sinkgood_s・slotcmp_s（recipe 列の字だけ）。
+字が変わる表の名：prodcap_s・recipeout_s・sinkgood_s・slotcmp_s（recipe 列の字だけ）。
   種 1 の旧の対の行：prodcap 18558・recipeout 3489・sinkgood 51176・slotcmp 5627（対ごとの和：塩・農場 7375／原油・鉱山 7973／酒・米酒 63502）。
   inheritintent_s は種 1 で 0 行＝変わらない予言（他の種で行が出れば字だけ）。他の表に〈米酒〉〈鉱山〉〈農場〉の字は 0。
 行の順：recipeout_s は (財, 鍵の序数, 級) の順に並べる（Recipeout:158）。酒の鍵の並び（(既定)・ジャガイモ蒸留酒・家内工業・米酒・麦の蒸留）で〈米の蒸留〉も〈家内工業〉と〈麦の蒸留〉の間（米 U+7C73）＝並びは変わらない予言。塩・原油は鍵が 1 つ＝並びは変わらない。
@@ -86,7 +86,10 @@ NG・国力・史実度・gdp_zero10 は記録。
 
 == 10. 合流への宣言 ==
 - 腕 Z（木 A＝予言→ue→hc）：この線は木 A の外＝宣言なし。
-- M：--rewritten-tables prodcap_s,recipeout_s,sinkgood_s,slotcmp_s（recipe 列の字・表@検算の台本＝prodcap_s,recipeout_s,sinkgood_s,slotcmp_s@scripts/instruments/c292rk/paper_rk.py）。
+- M：新しい読み手（read_m2022.sh）に段を 1 本足す（§13 で書き直した・M は --rewritten-tables を読まない）：
+  rk_paper) python -X utf8 -I "$S/c292rk/paper_rk.py" "$BASE" "$INS" $SB 10 --tables prodcap,recipeout,sinkgood,slotcmp > "$OUT/rk_paper.txt" 2>&1 ;;
+  読み：G1（通る）・R1・R2 の不一致の行。R2 が 0 でなければ記録の先頭に〈順の効き〉として書く。
+  ident 系の道具へ〈表@検算の台本〉で渡すなら prodcap_s,recipeout_s,sinkgood_s,slotcmp_s@scripts/instruments/c292rk/paper_rk.py（1 対の口：基準の tsv と腕の tsv の 2 つを受け、R2 の不一致 0 と腕の旧の対 0 で rc=0）。この線は木 A の外なので今回の腕 Z には渡さない。
   状態の指紋の字の欄・セーブの字・追い越しの知らせの名の字が変わる。--added-tables なし・--grown-ok なし・--cost-allow なし・--tests-delta +2。
 - 合流は M の成績表の本文の数（名の字の行を除く）を m2021 と並べる。外れたら記録の先頭に書く（順の効き）。
 - S11 は回さない（門の型〈単体〉）。素の 5 種は挙動を採ると決めた後だけ。
@@ -103,3 +106,10 @@ NG・国力・史実度・gdp_zero10 は記録。
 - 突然変異（measurements/m2022_20261218_mut_rk.txt・台本 scripts/instruments/c292rk/mut_rk.sh と mut_rk.py）：M0 全て緑／M1・M2・M3 K1 赤・K2 赤（S1 緑）／M4 K1 赤・S1 赤（K2 緑）＝§6 の予言どおり。
 - 1 回目の試験（c00b8804b の木・隔離ビルド D:/PoB_work/c292rk_art）：ビルド緑／対象の試験（RecipeKeyRenameTests・LiquorFoldTests・RecipeLabelTests・RecipeOvertakeNameTests・ProductionFlowTests・GoodIdGuardTests）58 本緑／走査の束 pob_filter fixed28 168 本緑。
 - フルスイートは後半の担当が、腕の前の反証役の指摘を直した後に 1 回回す（前半は回さない）。
+
+== 13. 追記（後半の担当・腕の前の反証役の指摘の反映・腕はまだ回していない・門と予言の数は変えていない） ==
+- 中（§10 の宣言の届け先の口が合わない）：反映した。§10 を〈新しい読み手に段 rk_paper を 1 本足す〉へ書き直し、〈M に --rewritten-tables〉の文言を消した（§3 の見出しの字も〈字が変わる表の名〉へ）。
+  あわせて paper_rk.py に 1 対の口を足した（引数が 2 つで両方ファイル＝基準の tsv と腕の tsv・R2 の不一致 0 と腕の旧の対 0 で rc=0）。selftest：4 表とも 合成の腕 rc=0／旗 0（基線どうし）rc=1（旧の対が残る）。
+- 低（同じ表を 2 回読む・遅い）：反映した。数えると戻して比べるを 1 回の走査（scan）にまとめ、(種, 表) ごとに別の進程で回す（--jobs N・既定 8）。
+  前の版との一致：旗 0 と合成の腕（種 1）の出力の本文が前の版と同じ。旗 0 の 10 種の段の時間は 58 秒（G1 落ちる・rc=1）。
+- 出力：measurements/m2022_20261218_paper_v2_rk.txt（台本 D:/PoB_work/c292rk_work/run_paper2.sh）。

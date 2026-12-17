@@ -7,7 +7,10 @@
 # 記録 R1：表ごとの 腕の新の対の行 ÷ 基線の旧の対の行。
 # 記録 R2：腕の行を旧の字へ戻した時に基線と同じ行の数（表ごと・行の順のまま比べる）。全ての行が一致＝〈数は不変・字だけ〉の予言どおり。
 # 期待は事前登録 measurements/m2022_20261218_prereg_rk.txt の字（Catalog から作らない）。
+# 速さ（腕の前の反証役の低の指摘）：数えると戻して比べるを 1 回の走査（scan）にまとめ、(種, 表) ごとに別の進程で回す（--jobs N・既定 8・結果の順と値は N に依らない）。
+# 1 対の口（腕の前の反証役の中の指摘・〈表@検算の台本〉の口）：引数が 2 つで両方ファイルなら、その 1 対で R2 の不一致 0 と腕の旧の対 0 を見る＝両方 0 で rc=0・どちらか非 0 で rc=1。
 import sys, os, glob
+from concurrent.futures import ProcessPoolExecutor
 
 PAIRS = [("塩", "農場", "製塩場"), ("原油", "鉱山", "油井"), ("酒", "米酒", "米の蒸留")]
 OLD = {(g, o): n for g, o, n in PAIRS}
@@ -34,35 +37,54 @@ def to_old(line, gi, ri):
         if k in NEW: f[ri] = NEW[k]
     return "\t".join(f).replace("米の蒸留", "米酒") + end
 
+def zero():
+    c = {("old", g): 0 for g, _, _ in PAIRS}; c.update({("new", g): 0 for g, _, _ in PAIRS}); return c
+
+def tally(line, gi, ri, c, txt):
+    if "米酒" in line: txt[0] += 1
+    if "米の蒸留" in line: txt[1] += 1
+    if gi < 0 or ri < 0: return
+    f = line.split("\t")
+    if len(f) <= max(gi, ri): return
+    k = (f[gi], f[ri].rstrip("\r\n"))
+    if k in OLD: c[("old", k[0])] += 1
+    elif k in NEW: c[("new", k[0])] += 1
+
 def count(path):
-    c = {("old", g): 0 for g, _, _ in PAIRS}; c.update({("new", g): 0 for g, _, _ in PAIRS}); txt = [0, 0]
+    c = zero(); txt = [0, 0]
     with open(path, encoding="utf-8", newline="") as fh:
         head = fh.readline(); gi, ri = cols(head)
-        for line in fh:
-            if "米酒" in line: txt[0] += 1
-            if "米の蒸留" in line: txt[1] += 1
-            if gi < 0 or ri < 0: continue
-            f = line.split("\t")
-            if len(f) <= max(gi, ri): continue
-            k = (f[gi], f[ri].rstrip("\r\n"))
-            if k in OLD: c[("old", k[0])] += 1
-            elif k in NEW: c[("new", k[0])] += 1
+        for line in fh: tally(line, gi, ri, c, txt)
     return c, txt, (gi >= 0 and ri >= 0)
 
-def same_rows(bp, ap):
-    eq = ne = 0
+def scan(bp, ap):
+    """1 回の走査で 基線と腕の数え（count と同じ値）と R2（腕を旧の字へ戻して行の順のまま基線と比べる）を出す。"""
+    cb, ca = zero(), zero(); tb, ta = [0, 0], [0, 0]; eq = ne = 0
     with open(bp, encoding="utf-8", newline="") as fb, open(ap, encoding="utf-8", newline="") as fa:
-        hb, ha = fb.readline(), fa.readline(); gi, ri = cols(ha)
+        hb, ha = fb.readline(), fa.readline(); gb, rb = cols(hb); ga, ra = cols(ha)
         if hb != ha: ne += 1
         for lb, la in zip(fb, fa):
-            if to_old(la, gi, ri) == lb: eq += 1
+            tally(lb, gb, rb, cb, tb); tally(la, ga, ra, ca, ta)
+            if to_old(la, ga, ra) == lb: eq += 1
             else: ne += 1
-        rest = sum(1 for _ in fb) + sum(1 for _ in fa)
-    return eq, ne + rest
+        for lb in fb: tally(lb, gb, rb, cb, tb); ne += 1
+        for la in fa: tally(la, ga, ra, ca, ta); ne += 1
+    return cb, tb, ca, ta, eq, ne
+
+def scan_job(args):
+    return scan(*args)
+
+def pair(bp, ap):
+    cb, tb, ca, ta, eq, ne = scan(bp, ap)
+    oa = sum(v for k, v in ca.items() if k[0] == "old")
+    print(f"1 対：R2 不一致 {ne}・腕の旧の対 {oa}・R2 一致 {eq}（{os.path.basename(ap)}）")
+    return 0 if ne == 0 and oa == 0 else 1
 
 def main(a):
+    if len(a) == 2 and os.path.isfile(a[0]) and os.path.isfile(a[1]): return pair(a[0], a[1])
     base, arm, s0, ns = a[0], a[1], int(a[2]), int(a[3])
-    tables = None; synth = None
+    tables = None; synth = None; jobs = 8
+    if "--jobs" in a: jobs = max(1, int(a[a.index("--jobs") + 1]))
     if "--tables" in a: tables = a[a.index("--tables") + 1].split(",")
     if "--synth" in a: synth = a[a.index("--synth") + 1]
     if tables is None:
@@ -80,13 +102,18 @@ def main(a):
                 head = fi.readline(); fo.write(head); gi, ri = cols(head)
                 for line in fi: fo.write(to_new(line, gi, ri))
         print(f"合成の腕を書いた：{synth}（{len(tables)} 表・種 {s0}）"); return 0
-    pre_ok = True; tot = {}; rows = []
+    pre_ok = True; tot = {}; rows = []; work = []
     for s in range(s0, s0 + ns):
         for t in tables:
             bp = os.path.join(base, f"{t}_s{s}.tsv"); ap = os.path.join(arm, f"{t}_s{s}.tsv")
             if not os.path.exists(bp) or not os.path.exists(ap):
                 print(f"欠け：種 {s} {t}（基線 {os.path.exists(bp)}・腕 {os.path.exists(ap)}）"); pre_ok = False; continue
-            cb, tb, _ = count(bp); ca, ta, _ = count(ap); eq, ne = same_rows(bp, ap)
+            work.append((s, t, bp, ap))
+    if jobs > 1 and len(work) > 1:
+        with ProcessPoolExecutor(max_workers=min(jobs, len(work))) as ex: res = list(ex.map(scan_job, [(w[2], w[3]) for w in work]))
+    else:
+        res = [scan(w[2], w[3]) for w in work]
+    for (s, t, _, _), (cb, tb, ca, ta, eq, ne) in zip(work, res):
             for k in cb: tot[("b",) + k] = tot.get(("b",) + k, 0) + cb[k]
             for k in ca: tot[("a",) + k] = tot.get(("a",) + k, 0) + ca[k]
             ob = sum(v for k, v in cb.items() if k[0] == "old"); na = sum(v for k, v in ca.items() if k[0] == "new")
