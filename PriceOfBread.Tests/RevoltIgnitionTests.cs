@@ -427,48 +427,6 @@ public class RevoltIgnitionTests
     }
 
     // ============================================================================================
-    // ★裁定1＝発言権の床（F3b蜂起doc §8(A)・作者裁定②・2026-09-08）。
-    //   (1−発言権) は旧支配層(bloc0)で恒久0、大衆(bloc2)も男子普選の到達後は恒久0＝**強度が恒久ゼロ**＝
-    //   点火式をどう直しても武装できない（実測：1888年の英仏の大衆運動は闘争度0.99・結束1.00でも intensity 0.0000）。
-    //   ⚠段4本体とは別の係数＝単独で測れる（参政権の意味は決着・UI・AIの択も読む）。
-    // ============================================================================================
-    [Fact]
-    public void 裁定1_発言権の床が旧支配層と普選後の大衆に強度を残す()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        sim.Run(20);
-        var w = sim.World; var c = w.Coef;
-        Assert.Equal(0.0, c.RevoltVoiceFloor);   // 既定＝休眠（この番人自身が既定値の宣言）
-        FactionState Make(int bloc) => new()
-        {
-            Region = w.Regions[1], Bloc = bloc, Ideo = (int)Ideology.Communism,
-            Size = 1000, FightHeads = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
-        };
-        var mass = Make(2); var oldRuling = Make(0);
-        const double floor = 0.2;
-        double full = 1000.0;   // 声なき大衆の強度＝Size×闘争1×結束1×(1−0)（★段2で org・年季は削除）
-
-        // (i) 声を持たない側＝床より上＝**1ビットも動かない**（床は上限を作らない）
-        Assert.True(w.Suffrage < Suffrage.AdultMale, "前提が崩れた：この時点で男子普選に達している");
-        Assert.Equal(full, Politics.FactionStrength(w, c, mass));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full, Politics.FactionStrength(w, c, mass));
-
-        // (ii) 旧支配層＝(1−発言権)≡0＝恒久ゼロ（ヴァンデ1793・カルリスタ1833・西南戦争1877・クリステロ1926が構造的に不可能だった）
-        c.RevoltVoiceFloor = 0;
-        Assert.Equal(0.0, Politics.FactionStrength(w, c, oldRuling));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full * floor, Politics.FactionStrength(w, c, oldRuling), 9);
-
-        // (iii) 男子普選の到達後の大衆も同じ穴（スパルタクス団1919・ルール1920・アストゥリアス1934）
-        w.Suffrage = Suffrage.AdultMale;
-        c.RevoltVoiceFloor = 0;
-        Assert.Equal(0.0, Politics.FactionStrength(w, c, mass));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full * floor, Politics.FactionStrength(w, c, mass), 9);
-    }
-
-    // ============================================================================================
     // ★段5＝民兵と寝返り（F3b蜂起doc・作者裁定3・2026-09-08）。
     //   ①民兵は**POPの状態**（Pop.MilitiaShare＝そのPOPの何割が武器を取ったか）＝IsSoldier（常備軍）とは別概念。
     //   ②蜂起した運動の**自分のブロック**から不満度加重で立つ（⚠階級の禁止規則をどこにも書かない）。
@@ -1143,7 +1101,6 @@ public class RevoltIgnitionTests
     {
         var (w, f) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
         f.FightHeads = 1e9;                     // 旧の道（力の門＝強度が保持力＋郷勇×圧倒の倍率を越える）で危機が立つ大きさの運動
-        w.Coef.RevoltVoiceFloor = 1.0;          // 発言権を門から外す（要求で参政権が動いても示強量が消えない＝門の評価を法の動きから独立させる）
         w.Coef.FactionCohesionDecay = 0;        // 不在減衰を凍結（複数四半期の評価で結束が門を割らない）
         w.Coef.RegionalRevoltThreshold = 0;     // F1 遮蔽（上の注記）
         return (w, f);
