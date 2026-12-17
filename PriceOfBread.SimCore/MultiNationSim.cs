@@ -1314,12 +1314,11 @@ public sealed class MultiNationSim
             {
                 double assim = _coef.EthnicAssimilation + (w.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory ? _coef.AssimilationEducationBonus : 0);
                 // 識字は「自民族語の学校網・出版市場を持てたか」の代理変数）。〔履歴 MultiNationSim.cs#149〕
-                bool revive = _coef.AssimilationRevival > 0;
-                double rr = revive ? _coef.AssimilationRevival : _coef.AssimilationLiteracyResist;
+                double rr = _coef.AssimilationLiteracyResist;
                 foreach (var (_, p) in w.AllPopsWithRegion())
                 {
                     double resist = rr > 0 ? 1.0 - rr * p.Literacy : 1.0;
-                    if (!revive) resist = Math.Max(0.0, resist);   // revive〔履歴 MultiNationSim.cs#150〕
+                    resist = Math.Max(0.0, resist);   // 〔履歴 MultiNationSim.cs#150〕
                     // 逆流の核＝core×(1−core)：中核度1のPOPは1ビットも動かない（**持っていない民族は復興できない**＝
                     // 単一文化国の自国民が自分から離反する暴走を構造で閉じる）。同化側の核は従来どおり (1−core)＝core=0 から立ち上がる。
                     double kernel = resist > 0 ? 1.0 - p.CoreEthnicShare.Value : p.CoreEthnicShare.Value * (1.0 - p.CoreEthnicShare.Value);
