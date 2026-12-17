@@ -16,7 +16,13 @@ MUT = [
     ('M4 待ちを戻し画面にだけ待ちの門', lambda: (restore_wait(), rep(DIS, '        return !w.OnGoldStandard\n', '        return !w.OnGoldStandard\n            && w.CurrencyReformCooldown <= 0\n'))),
     ('M5 計器の印を月の頭で戻さない', lambda: rep(INS, ' st.ReformedNow = false;\n', '\n')),
     ('M6 画面の釦から記憶の門を外す', lambda: rep(DIS, '            && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, c0.CapitalFlightDistrustThreshold)\n', '')),
+    # (1989) 追記 2：反証役の指摘〈M4 は M1 と同じ赤＝画面と AI の比べを単独で確かめていない〉への M4'。待ちの欄・減らす・置くは戻すが Fiscal の門と計器の印は新のまま、画面の釦にだけ待ちの門。
+    ("M4' 待ちの欄を戻し画面の釦にだけ待ちの門（Fiscal の門と計器は新のまま）", lambda: (restore_wait(),
+        rep(FIS, '                && w.FiscalFundingRatio >= c.GoldStandardMinFunding\n                && w.CurrencyReformCooldown <= 0)\n', '                && w.FiscalFundingRatio >= c.GoldStandardMinFunding)\n'),
+        rep(FIS, '                w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;\n', '                w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;\n                Instruments.CurrencyReformed(w);\n'),
+        rep(DIS, '        return !w.OnGoldStandard\n', '        return !w.OnGoldStandard\n            && w.CurrencyReformCooldown <= 0\n'))),
 ]
+if len(sys.argv) > 5: MUT = [m for m in MUT if m[0].startswith(sys.argv[5])]   # 引数 5＝名の頭で絞る（例 "M4'"）
 F = 'FullyQualifiedName~CurrencyReformNoWaitTests|FullyQualifiedName~CurrencyMemoryFadeTests'
 out = open(OUT, 'wb')
 def w(s): out.write((s + '\n').encode('utf-8')); out.flush()

@@ -16,7 +16,7 @@
   Display/FiscalTables.cs:266 釦を出す条件（CurrencyReformVisible）
   Instruments/Instruments.cs:1472 ReformedThisMonth（待ち＝係数の月数で改革の月を見分ける）
   Tests/CurrencyMemoryFadeTests.cs:149（T4 の前提の Assert）
-- Runner・App・XAML・scripts・measure.sh・batch.sh・POB_COEF の名簿（flag_life.tsv ほか）に名は無い（grep 0）。docs の読み手：機能の台帳 S21-23・洗-S06-149・洗-S09-079（直す）・docs/history と 202611 の材料・ゲーム概要（履歴＝触れない）。
+- Runner・App・XAML・scripts・measure.sh・batch.sh・POB_COEF の名簿（flag_life.tsv ほか）に名は無い（grep 0）。docs の読み手：機能の台帳 S21-23・洗-S06-149・洗-S09-079（直す）・docs/history と 202611 の材料・ゲーム概要（履歴＝触れない→追記 2 で〈今も使う文書＝直す〉へ改めた）。
 - 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：この線で消す 46・278。触れずに名指す 123〜125（CurrencyReformBurnCap・BurnShare・LegitimacyHit＝固定の倍率の一掃は ver2.0 の後・A058）・271〜273（国債の 3 つ・財政の大枠の線）。277 は (1984) で消えた。
 - 入れない物：CurrencyReformCalmMonths・NoDevaluationMonths（経済の状態の条件として残す）・焼き方と帳消しの式・DefaultCooldownMonths・EconomyStep.cs・EventRecord.cs・App。
 - 既にある非対称（この線で直さない・記録）：AI の要求（SelfPlay）は財源の比と MonetaryEnabled を見ない＝要求しても Fiscal が退ける（結果は同じ）。画面は財源の比を見る。R3 は財源の門が開いた盤面で比べる。
@@ -36,7 +36,7 @@
 
 [4] 線の頭の数（基線の生・台本 scripts/instruments/c286cr/head_cr.py・母集合＝fiscal_s の計器が選んだ 9 国・月の行）
 - 数え方 A（記録の印）：改革の月＝currencyReformFlag=1。
-- 数え方 B（門の再現）：記憶 > 線 ∧ onGold=0 ∧ 切下げゼロの連続 ≥ 24（devaluedPerMonth から数える）。財源の比と MonetaryEnabled は表に無い＝上界。〈待ちだけが止めた月〉＝B が揃い、同じ国の前の改革から 120 か月の内の月。
+- 数え方 B（門の再現）：記憶 > 線 ∧ onGold=0 ∧ 切下げゼロの連続 ≥ 24（devaluedPerMonth から数える）。財源の比と MonetaryEnabled は表に無い＝上界（→追記 2 で〈近似・上界とは限らない〉へ改めた）。〈待ちだけが止めた月〉＝B が揃い、同じ国の前の改革から 120 か月の内の月。
 - D:/PoB_work/keep_1988/base_ins（種 1〜10）：改革 2 件（種 5 アメリカ 月 1891・種 7 イギリス 月 115）・同じ国の 2 件目なし（間隔なし）・B が揃う月 4（イギリス 3・アメリカ 1）・待ちだけが止めた月 0（四半期 0）。
 - E:/PoB_work/keep_1988/a11（種 11〜20）：改革 1 件（種 18 イギリス 月 121）・B が揃う月 3・待ちだけが止めた月 0。
 - E:/PoB_work/keep_1711/n1 は記憶の列が無い（古い計器）＝数えられない（記録）。
@@ -91,3 +91,15 @@
 - 旧の木の確かめ：予言どおり R1a・R1b・R3 赤／R2・T8 緑（measurements/m1989_20261217_oldtree_cr.txt）。
 - 走査の束（pob_filter fixed28）168 本緑（木 af911bec3 の試験の形＝R3 の直しの前・R3 の直しは試験だけ）。対象のクラス（CurrencyReformNoWaitTests・CurrencyMemoryFadeTests・RetiredNameRosterTests・OnDoubleReadScanTests・FiscalTests・EventRecordTests・UnitTypeTests・DormantIdentityTests・WriterRatchetTests）195 本緑（R1b の直しの前の 1 本の赤を除く）・直した後の 2 クラス 13 本緑（62284a009）。
 - 書き換えた試験：CurrencyMemoryFadeTests.cs:149（T4 の前提・区分＝旧の規則の欄を読む前提の Assert）前＝`Assert.Equal(w.Coef.CurrencyReformCooldownMonths, w.CurrencyReformCooldown)` 後＝`Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform)`（性質〈改革が起きた〉は残す）。足した試験＝R1a・R1b・R2・R3・T8（+5）。名簿の番人に DeletedCr1989 を 1 行。
+
+[追記 2]（腕の前の反証役 opus の点検の後・フルスイートの前・世界の腕はこの線では回さない＝結果を見る前）
+- 中（[1] の区分の直し）：docs/ゲーム概要と実装機能.md は〈履歴〉ではなく〈今も使う文書〉（README の索引の機能の一覧）。[1] の〈ゲーム概要（履歴＝触れない）〉を〈今も使う文書＝直す〉へ改める。直し：L4126 の⚠〈改革の後120か月は再改革できない〉を〈(1989) c286cr で消した〉へ書き換え、L4128 の変数の列から CurrencyReformCooldownMonths=120 を外し、同じ行の 10-18 の焼き込みの注と同じ形で〈(1989) c286cr で消した（欄 CurrencyReformCooldown ごと）〉を添えた。owns（docs/機能の台帳.md）の外の 2 行＝報告の先頭に名乗る。他の線の持ち物と重ならない（grep：pb・rn・fu・zd の owns にこの文書は無い）。
+- 低（M4 が M1 と同じ赤）：M4' を足す。Fiscal・World・係数の待ちの欄と減らす行と置く行だけを戻し、Fiscal の門には戻さない・計器の印（Instruments.CurrencyReformed）も残す。画面の釦の条件にだけ `CurrencyReformCooldown <= 0` を足す。予言：R1a・R1b・R2・T8 は緑、R3 だけが `show == asked`（:131）で赤。台本 scripts/instruments/c286cr/mut_cr.py（引数 5 で名の頭を絞る口を足した）・出力は measurements/m1989_20261217_mut_cr.txt に行を足す。M4 の行は消さず残す（M1 と同じ赤＝単独の確かめにはならない、と注を添える）。
+- 低（数え方 B の〈上界〉）：[3] の〈上界〉を〈近似（上界とは限らない）〉へ改める。理由：切下げゼロの連続の数えをその国の fiscal_s の最初の行から 0 で始める（本物の NoDevaluationMonths ではない）ため最初の 24 か月は少なく数え、AI の要求が四半期の頭だけであることを数えないためその他の月は多めに数える。台本は直さない（世界の数は記録で門ではない）。
+- 低（史実の確証の欄）：消す理由は作者の決まり〈クールダウン禁止〉で、史実は門にしない（記録）。待ちを消すと最短の間は約 25 か月（[3]）。期間内に同じ国で 120 か月未満の間に 2 度目の通貨改革が起きた例（記録・出典は担当の知識で、線の中で一次資料は確かめていない）：
+  - ドイツ：レンテンマルク（1923 年 11 月）→ライヒスマルク（1924 年 8 月の貨幣法）＝約 9 か月（Sargent 1982〈The Ends of Four Big Inflations〉）
+  - ソ連：1922 年のデノミ（1 万分の 1）・1923 年（100 分の 1）・1924 年の通貨改革（チェルヴォネツと金貨ルーブルの並びを終える）＝2 年の内に 3 度
+  - 中国：金圓券（1948 年 8 月）→銀圓券（1949 年 7 月）＝約 11 か月
+  - ハンガリー：アドーペンゲー（1946 年 1 月・税の単位）→フォリント（1946 年 8 月）＝約 7 か月（前者を改革に数えるかは揺れる）
+  - 分母（概数・記録）：1783〜1950 年の主な通貨改革（新しい通貨か平価で安定させた物）を約 15〜20 件とみて、そのうち 120 か月未満で同じ国の 2 度目は上の 3〜4 件。120 か月の待ちはこれらを全て止める形だった。
+- 高は無い＝形は変えない（エンジンの変更なし）。この追記は旗 1 の出力を見る前（世界の腕は回していない）＝⑭の数えに入らない。
