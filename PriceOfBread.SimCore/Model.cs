@@ -776,7 +776,7 @@ public sealed class Region
     public double MilitaryQualityFill = 0.0;
     public RegionTier Tier;
     public RegionTier? TierInParent;
-    public Terrain Terrain;
+    public Terrain Terrain { get; init; }
     public double Dominance = 1.0;
     public double[] Rule = [1.0, 0.0, 0.0, 0.0];
     public double[] RuleInit = [1.0, 0.0, 0.0, 0.0];
