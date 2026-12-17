@@ -204,6 +204,8 @@ public static class Catalog
 
     public static string RgoFacilityName(int id) => id switch
     {
+        SaltId => "製塩場",
+        CrudeOilId => "油井",   // 原油は IsMineral に入る＝鉱物の腕より前に置く（(2022) c292rk・台帳 A109）
         _ when IsMineral(id) => "鉱山",
         GuanoId => "採掘場",
         LivestockId => "牧場",
