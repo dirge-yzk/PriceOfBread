@@ -4,7 +4,7 @@
 SRC=${1:?枝の木}; W=${2:?作業フォルダ}; T=$W/mtree; A=$W/m_art; OUTD=$SRC/measurements/m2017_20261218
 rm -f $W/mut.done; mkdir -p $W/mut
 H=$(git -C $SRC rev-parse --short HEAD)
-[ -d $T ] || git -C $SRC worktree add -q --detach $T $H
+[ -d $T ] || git -C $SRC worktree add -q --detach $T $H; git -C $T checkout -q --detach $H
 F=$T/PriceOfBread.SimCore/EconomyStep.cs
 for M in M0 M1 M2; do
   git -C $T checkout -q -- PriceOfBread.SimCore/EconomyStep.cs
