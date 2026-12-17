@@ -120,6 +120,8 @@ public class OpportunityUnempOnceTests
                 checkedRegions++;
             }
         Assert.True(checkedRegions >= 4, $"前提が崩れた：調べた州 {checkedRegions}");
+        double disA = Mean(a, (r, c) => AvgDiscontent(r, c)), disB = Mean(b, (r, c) => AvgDiscontent(r, c));
+        Assert.True(disB > disA, $"前提が崩れた：稼ぎ→充足→不満度の道が動かない（対照 {disA:G6}・止めた {disB:G6}）");
         double pushA = Mean(a, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
         double pushB = Mean(b, (r, c) => System.Math.Max(Floor, 1.0 - AvgDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate));
         Assert.True(pushB < pushA, $"国全体の失業で不満度の項が下がらない（対照 {pushA:G6}・止めた {pushB:G6}）＝水準が越境の比べに届かない");
