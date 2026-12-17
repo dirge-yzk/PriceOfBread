@@ -191,19 +191,22 @@ def seed_fid(rows, seeds):
     return [l for l in rows if re.match(r'^  seed(\d+)\texact', l) and int(re.match(r'^  seed(\d+)', l).group(1)) in seeds]
 
 
-def cmp_cost_sub(title, new, base, seeds):
+def cmp_cost_sub(title, new, base, seeds, allow=()):
     say(f'[{title}] {os.path.basename(new)}（件数と推定は種の数が違うので比べない・件数の行の名前の集合と種 {min(seeds)}〜{max(seeds)} の忠実度の行を比べる）')
     if not os.path.exists(new): miss(f'{title}：.cost が無い'); return
     if not os.path.exists(base): miss(f'{title}：基準の .cost が無い'); return
     ra, ea, fa = parse_cost(new); rb, eb, fb = parse_cost(base)
     if not ra: miss(f'{title}：件数の行が読めない'); return
     nu, nb = sorted(set(ra) - set(rb)), sorted(set(rb) - set(ra))
+    ex = [k for k in nu + nb if any(k.startswith(x) for x in allow)]   # (1999) 宣言の頭に当たる名は例外（cmp_cost と同じ書き方）
+    nu, nb = [k for k in nu if k not in ex], [k for k in nb if k not in ex]
     if nu or nb: fail(f'{title}：件数の行の名前の集合が違う（腕だけ {nu[:4]}・基準だけ {nb[:4]}）')
+    if ex: say(f'  △ 宣言された例外（--cost-allow）{len(ex)} 本：' + '・'.join(k[:30] for k in ex))
     fa, fb = seed_fid(fa, seeds), seed_fid(fb, seeds)
     if not fb: miss(f'{title}：基準に種 {sorted(seeds)} の忠実度の行が無い')
     elif fa != fb: fail(f'{title}：種 {min(seeds)}〜{max(seeds)} の忠実度の行が違う')
     if not nu and not nb and fb and fa == fb:
-        ok(f'件数の行の名前 {len(ra)} 本が基準と同じ集合・種 {min(seeds)}〜{max(seeds)} の忠実度の行 {len(fa)} 行が一致')
+        ok(f'件数の行の名前 {len(ra)} 本が基準と同じ集合・種 {min(seeds)}〜{max(seeds)} の忠実度の行 {len(fa)} 行が一致' + (f'（例外 {len(ex)} 本を宣言）' if ex else ''))
 
 
 # ---------- 3 計器の表（バイト一致・違う表は列まで） ----------
@@ -990,7 +993,7 @@ def main():
             cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'])
         else:
             cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'))
-            cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS)
+            cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS, a['cost_allow'])
         cmp_ins(J(W, f'out_{BTAG}', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
                 only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x),
                 rewritten=tuple(_rw_abs(x, tree, root) for x in a['rewritten']), seeds=SUBSEEDS)

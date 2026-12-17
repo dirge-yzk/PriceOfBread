@@ -1,0 +1,15 @@
+(1999) c287zi 事前登録（道具だけ・腕の前の最初のコミット）
+[1] 道具の線。予言 0（SimCore・Tests・App・Runner は 0 行。試合の結果は変わらない）。
+[2] 変える物：scripts/instruments/ident/ident_check.py の cmp_cost_sub（:194）と呼び手 :993 の引数だけ。
+    呼び手は cmp_cost_sub 1 か所（grep：scripts 内 ident_check.py :993 のみ・SimCore/Runner/App/Tests/measurements の台本に無し）。
+    入れない物：ident.sh・stage.py・arm.sh・ARMB・cmp_cost ほか比べの関数・札の字。
+    他の線との重なり：c287nt/fi/hc/dt のどれも ident_check.py を持たない（owns の行を grep して重なり 0）。
+[3] 形：cmp_cost_sub(title,new,base,seeds,allow=()) 。名前の集合の差（腕だけ・基準だけ）のうち allow の頭に当たる名は
+    excused へ移し、△ 宣言された例外（--cost-allow）N 本 と書く。宣言の無い名の差は今までどおり fail。
+    足す確かめ：scripts/instruments/c287zi/synth.py（合成の .cost 組）。
+    盤面：A 宣言あり＝一致(△1本) B 宣言なし＝不一致 C 宣言の名が違う＝不一致 D 差なし＝一致（旧と同じ字）。
+    突然変異 M1：許しを空にする→A が不一致に戻る。 M2：頭でなく全名を許す（常に excused）→B,C が緑になり赤。
+    ソース走査の番人の点検（㉘）：ident_check.py を読む試験は grep で 0 件を確認する・書き換える件数の予言 0。
+    浮動小数の順序が変わる箇所：無し（文字列の集合の比べだけ）。
+[4] 合流の腕 Z へ渡す宣言：なし（SimCore 0 行＝宣言不要・札は変わらない）。腕 Z の既存の出力 armz_check_out.txt の生が残れば回し直し札が同じことを見る。
+[5] 注とコメントだけではなく道具の変更＝ビルドは要らない。走査の束 fixed28＋scan は回す。合流の腕 Z が〈判定: 恒等〉なら採る。
