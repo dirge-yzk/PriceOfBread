@@ -1,0 +1,30 @@
+== mu1  差分  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI2_埋まりの低い工場と高い工場で旧の選びと新の選びが違う
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旧の選びは器の外で新の選びは器の内_器の外を数える
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V3_AIの点数は埋まりを掛けず選びの順が変わらない
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V5_AIの財の点数は埋まりを掛けず棟は載る個体へ
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F1_信号が同じなら埋まりが違っても点数は同じ
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W2_器の中の個体の点数は席の埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W1_器の外の個体の点数は能力の埋まりで縮まず選びが変わらない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W3_置き済みでも置く前でも埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W4_点数は埋まりの端で変わらず_FillOfの端は残る
+失敗!   -失敗:     9、合格:     6、スキップ:     0、合計:    15
+== mu2  差分  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V6_上流の口は建てる先の埋まりで縮まない
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F3_上流の口の点数も埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮まない
+失敗!   -失敗:     3、合格:    12、スキップ:     0、合計:    15
+== mu0  差分  1 file changed, 2 insertions(+), 2 deletions(-)
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI2_埋まりの低い工場と高い工場で旧の選びと新の選びが違う
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旧の選びは器の外で新の選びは器の内_器の外を数える
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V3_AIの点数は埋まりを掛けず選びの順が変わらない
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V5_AIの財の点数は埋まりを掛けず棟は載る個体へ
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V6_上流の口は建てる先の埋まりで縮まない
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F1_信号が同じなら埋まりが違っても点数は同じ
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F3_上流の口の点数も埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮まない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W2_器の中の個体の点数は席の埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W1_器の外の個体の点数は能力の埋まりで縮まず選びが変わらない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W3_置き済みでも置く前でも埋まりを掛けない
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W4_点数は埋まりの端で変わらず_FillOfの端は残る
+失敗!   -失敗:    12、合格:     3、スキップ:     0、合計:    15
