@@ -1,0 +1,22 @@
+(1992) c286fu 事前登録（恒等：農家の隠れた失業の読み・結果を変えない）
+[1] 恒等の線・予言 0：SimCore は 0 行（InstrumentsSubst.cs も EconomyStep.cs も触れない）。腕 Z の宣言は無し（--added-cols なし）。
+    線の頭の確かめ：当座の 2 つの数は subst_s の今の列だけで数えられる＝足す列は 0。
+      削る前の σ＝s3SrawInst（ρ×U×T÷(必要量×人数)・SubstS3Calc）・要る労働÷能力＝s2LneedEnd÷s2CapEnd・農民の失業＝s2UnempEngine・重み＝subPopK。
+      s2SigmaInst は :134 の Min で削った後なので使わない。
+    keep_1988 の生（base_ins 種 1〜10・年末の四半期 538,371 行）の読み手の数（summary は m1979 の 538,796 行）：
+      農民の失業が 0.001 以上：行 0.475%・人の重み 0.165%／正の行 2,638（0.490%・summary 0.56%）・正の値の中央 0.020（summary 0.024）
+      削る前の σ>1：行 0.477%・人の重み 0.166%＝失業が立つ行と一致（定義どおり）
+      要る労働÷能力の中央 1.099（summary 1.10）・1 以上の行 73.3%（summary 73%）
+      桁は合う（0.5% 前後・中央 1.10）。差は基線が m1979→m1988 に動いた分。
+[2] 消す物：無し。足す物：scripts/instruments/c286fu/farm_unemp.py（読み手）・PriceOfBread.Tests/FarmUnempInstrumentTests.cs・docs/機能の台帳.md の S04-25 の行。
+    読み手の grep：SimCore の s2/s3 の列名は InstrumentsSubst.cs だけ・既存の読み手 scripts/instruments/c69ss 等は列を変えないので影響なし。
+    他の線との重なり：c286rn（Catalog.cs・GameViewModel.Production.cs）・c286pb（EconomyStep.cs）・c286cr とファイルは重ならない。docs/機能の台帳.md は cr が別の行（洗-S06-149・S09-079）を触る＝行が違う。
+    触れない物：EconomyStep.cs:87〜137・:2121・:2110 の古い注（pb の持ち物・Politics が参照は今は成り立たない＝報告に名指す）・耕地の既定 1.8・SubsistenceBasis(Kind)・InstrumentsCearn。
+[3] 足す試験 2 本（FarmUnempInstrumentTests）：
+      U1 手の盤面 σraw=1.5 が 1 で削られず出る・D は必要量で頭打ち・E と失業が正・読み手の使う列が見出しと台本にある。突然変異：SubstS3Calc の sraw を Math.Min(1.0, …) で削る→U1 赤（使い捨ての木で確認して記録する）。
+      U2 計器 On と Off で人口・お金・農民の失業の指紋が同じ（6 四半期・英仏・種 1791）。
+    ソース走査の番人（㉘）：SimCore 0 行なので書き換える件数の予言は 0（WriterRatchetTests・MoneyStock の件数・route_anchors は変わらない）。
+    SubstInstrumentTests の見出しの固定（:217〜）は列を足さないので変わらない。
+[4] 合流の腕 Z：段 2 の宣言は要らない（subst_s の列は変わらない）。素の 5 種・計器つき 10 種が m1988 と名乗り行を除いて全行一致なら採る。恒等は〈測った種で一致〉と名乗る。
+    浮動小数の順序が変わる箇所：無し（SimCore 0 行）。A102：崖なし。
+[5] 台帳 S04-25：〈0.07%〉（11 月の基線）を今の数（0.5% 前後）と根（失業＝自給が 10 割を超えた分・助走の出口の焼き EconomyStep.cs:118・耕地の既定 1.8 倍）へ直す。
