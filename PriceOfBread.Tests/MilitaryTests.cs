@@ -20,7 +20,6 @@ public class MilitaryTests
             var w = sim.Nations[0].World;
             w.ConscriptionLaw = ConscriptionLaw.Volunteer;
             w.Mobilized = mobilized;
-            Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             double before = PoolMilitancy(w);
             Military.Step(w, w.Coef, atWar: true);
             return (Soldiers(w), before, PoolMilitancy(w));
@@ -54,12 +53,11 @@ public class MilitaryTests
             w.ConscriptionLaw = law;
             w.Mobilized = mobilized;
             w.Coef.MilitaryEnvelopeShare = new Share(w.Coef.MilitaryEnvelopeShare.Value * 1e4);   // (1658) 器の割合を 1e4 倍＝1 人の費用を 1e-4 倍にした時と同じ席の数（装備の単価は触らない）＝器が割合の項を押さえない（(1933)）
-            Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             Assert.True(w.Coef.MobilizationConscriptFrac.Value > w.Coef.ConscriptionFraction.Value, "前提が崩れた：総動員の深さが通常戦時の深さを超えない＝この番人は無意味");
             Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);
             Assert.True(econ > w.Coef.MobilizationConscriptFrac.Value * nat * 1.01, $"前提が崩れた：器 {econ:G6} が総動員の割合の項 {w.Coef.MobilizationConscriptFrac.Value * nat:G6} を押さえる＝深さが見えない盤面");   // (1676) 法の倍率を消した
             Military.Step(w, w.Coef, atWar: true);
-            return (Soldiers(w), PoolMilitancy(w));
+            return (Soldiers(w), Politics.RegionConscriptShare(w.Region, true));   // (1984) 遺恨＝闘争度の目標の徴兵の項が読む州の兵÷(兵＋庶民)（徴兵の引きは闘争度を直に足さない）
         }
 
         var plain = Run(mobilized: false);
@@ -67,7 +65,7 @@ public class MilitaryTests
         Assert.True(mob.Soldiers > plain.Soldiers + 1e-9,
             $"{law}：総動員で兵数が増えない（総動員なし {plain.Soldiers:F2} / 総動員 {mob.Soldiers:F2}）＝深さが強制徴募に届いていない");
         Assert.True(mob.Militancy > plain.Militancy + 1e-9,
-            $"{law}：総動員で徴兵遺恨が深まらない（総動員なし {plain.Militancy:F6} / 総動員 {mob.Militancy:F6}）");
+            $"{law}：総動員で徴兵の負担（州の兵の割合）が深まらない（総動員なし {plain.Militancy:F6} / 総動員 {mob.Militancy:F6}）");
     }
 
     private static double PoolMilitancy(World w)

@@ -68,7 +68,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double FamineDriveGain = 30.0;    // 飢餓の駆動の利得＝落ち込み D が起点を超えた分の傾き（1/(D の p95 中央値 − p90 中央値)）
     public double FamineDropOnset = 0.07;    // 飢餓の駆動の起点＝平常 FoodRef からの落ち込み D がこれを超えると駆動>0（観測5カ国の D の p90 の中央値 0.0687）
     public double WantWeight = 0.8;                   // 不満(1-充足)の闘争度寄与（満たされた階級は穏健＝改革派）
-    public double PoliticalDistanceWeight = 0.25;     // 政治の空間モデル：意識×dist(POPの理想点, 現政体座標) の闘争度寄与（旧 VoiceWeight＝参政権ギャップの一般化＝4軸全体の乖離）
+    public double ForeignRuleLossWeight = 0.5;        // (1984) 闘争度の目標の喪失の項：州の支配のうち外国の分 Rule[2] の重み（基線の最大 0.63 で 0.3 前後＝割譲の旧の足し 0.3 と同じ桁・設計 militancy_two_1216.md §3〈AI の推奨・確認待ち〉）
     public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
     public double SuffrageConcession = 1.0;           // 革命脅威下でエリートが参政権拡大に譲歩する強さ（trad/modern の反対 −1 に threat×これを加算）
     public double ModernEliteSubCensusVoice = 0.3;    // 倍率排除②：制限選挙(Census)未満での近代エリート（ブルジョワ）の実効発言権

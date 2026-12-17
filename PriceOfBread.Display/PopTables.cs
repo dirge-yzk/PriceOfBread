@@ -137,7 +137,7 @@ public static class PopTables
             if (!(members.Sum(m => m.P.Size) > 1e-9)) continue;   // 人数 0 の階級は行にしない（不満度などが 0% に見える）
             double size = 0, sav = 0, earned = 0, milW = 0, disW = 0, litW = 0, femW = 0, childW = 0, oldW = 0, unempW = 0;
             double leanC = 0, leanL = 0, leanS = 0;
-            double mVoice = 0, mNation = 0, mFamine = 0;
+            double mLoss = 0, mFamine = 0;
             double milTgtW = 0, livRefW = 0, livNowW = 0;   // 闘争度の向かう先・不満度の元（慣れた暮らしと今の暮らし）＝人口加重
             double debt = 0;
             foreach (var (rg, p) in members)
@@ -148,9 +148,8 @@ public static class PopTables
                 double a20 = p.AgeShare(20, double.PositiveInfinity);   // 女性比＝20歳以上のうちの女性・子供比＝15歳未満・老年比＝60歳以上
                 femW += (a20 > 1e-300 ? p.AgeShare(20, double.PositiveInfinity, 1) / a20 : 0) * p.Size; childW += p.AgeShare(0, 15) * p.Size; oldW += p.AgeShare(60, double.PositiveInfinity) * p.Size;
                 if (!p.IsSoldier) unempW += p.UnemploymentRate.Value * p.Size;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
-                mVoice += p.MilVoice * p.Size;
-                mNation += p.MilNation * p.Size; mFamine += p.MilFamine * p.Size;
-                milTgtW += PoliticalQuantities.Clamp01(p.MilVoice + p.MilNation + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
+                mLoss += p.MilLoss * p.Size; mFamine += p.MilFamine * p.Size;
+                milTgtW += PoliticalQuantities.Clamp01(p.MilLoss + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
                 livRefW += (p.LivingRef < 0 ? p.Satisfaction : p.LivingRef) * p.Size; livNowW += p.Satisfaction * p.Size;   // Politics.LivingWant の 2 項
                 var (headC, headL, headS) = IdeologyHeads(p);
                 leanC += headC; leanL += headL; leanS += headS;
@@ -171,8 +170,7 @@ public static class PopTables
             // 闘争度の要因内訳（全国 size 加重の各寄与・多い順・0.5% 未満は省略）。頭の 1 行＝今の値と向かう先（2026-12-06 作者「向かう先がパーセントで見える」）
             var milb = new List<(string Label, double V)>
             {
-                (PlayText.MilitancyPartNames[0], mVoice * inv),
-                (PlayText.MilitancyPartNames[1], mNation * inv), (PlayText.MilitancyPartNames[2], mFamine * inv),
+                (PlayText.MilitancyPartNames[0], mLoss * inv), (PlayText.MilitancyPartNames[1], mFamine * inv),
             };
             string? milTip = $"闘争度 {DisplayFormat.Share(milAvg)}（向かう先 {DisplayFormat.Share(milTgtW * inv)}）";
             foreach (var (label, v) in milb.Where(x => x.V > 0.005).OrderByDescending(x => x.V))

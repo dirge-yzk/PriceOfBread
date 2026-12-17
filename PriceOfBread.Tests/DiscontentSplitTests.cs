@@ -55,28 +55,36 @@ public class DiscontentSplitTests
     }
 
     [Fact]
-    public void Stepの内訳は生活の項が0で法の項が手計算の政治の項に等しい()
+    public void Stepの内訳は生活の項が0で喪失の項が手計算の外国の支配と徴兵の項に等しい()
     {
-        // 意識を高くして法の項も立てる（正の落差と負の落差の両方の盤面）。別々に作った2つの同一の盤面の一方を Step して内訳を取り、
-        // もう一方で更新前に法の項を手計算する（4 軸の距離÷2・0.25×min(意識,識字)×(1−発言権) はテストの側の書き方）。MilVoice＝その値（生活の項 0.8×落差は目標に入らない＝落差に依らない）。
+        // (1984) 線 c285m2：旧の番人〈MilVoice＝手計算の法の隔たり〉は法の隔たりの項を消したので、新しい規則の手計算へ書き換えた（㉜ の改め・事前登録 m1984）。
+        //   中核 1（民族の項 0）・州の外国の分 Rule[2]＝0.2 を置き、喪失＝0.5×0.2＋（大衆かつ戦時なら 4×州の兵÷(兵＋庶民)）をテストの側で数える。落差 ±0.25 で同じ＝生活の項は入らない。
         foreach (double drop in new[] { 0.25, -0.25 })
         {
-            World Make() { var w = Board(drop); foreach (var p in ActivePops(w)) { p.Consciousness = 0.9; p.Literacy = 0.9; } return w; }
-            var wa = Make(); var wb = Make();
-            var coord = PoliticalQuantities.DriftedPolityCoord(wa.Polity, wa.Suffrage, wa.Coef);
-            Assert.Equal(0.25, wa.Coef.PoliticalDistanceWeight);   // 手計算のリテラルの前提
-            var raw = ActivePops(wa).Select(p => 0.25 * Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(wa, wa.Coef, p)) * (Math.Sqrt(Distance2(p, coord)) / 2.0)).ToList();
-            Politics.Step(wb, wb.Coef);
-            var pops = ActivePops(wb).ToList();
-            Assert.Equal(raw.Count, pops.Count);
-            int voiced = 0;
+            var w = Board(drop);
+            foreach (var r in w.Regions) if (r.Rule.Length == 4) r.Rule[2] = 0.2;
+            Assert.Equal(0.5, w.Coef.ForeignRuleLossWeight);   // 手計算のリテラルの前提
+            Assert.Equal(4.0, w.Coef.ConscriptLossWeight);
+            bool war = w.Diplomacy is { } dg && w.SelfPower is { } sp && dg.Wars.Any(x => x.A == sp || x.B == sp);
+            var expect = new List<double>();
+            foreach (var r in w.Regions)
+            {
+                double sol = 0, com = 0;
+                foreach (var p in r.Pops) { if (p.IsSoldier) sol += p.Size; else if (!p.Closed) com += p.Size; }
+                double share = war && sol + com > 0 ? sol / (sol + com) : 0;
+                foreach (var p in r.Pops) if (p.Size > 1e-9) expect.Add(0.5 * (r.Rule.Length == 4 ? 0.2 : 0) + (!p.Closed && !p.IsSoldier && !p.IsModernElite ? 4.0 * share : 0));
+            }
+            Politics.Step(w, w.Coef);
+            var pops = ActivePops(w).ToList();
+            Assert.Equal(expect.Count, pops.Count);
+            int foreign = 0;
             for (int i = 0; i < pops.Count; i++)
             {
-                Assert.Equal(raw[i], pops[i].MilVoice, 12);                            // 法の項の手計算（生活の項は入らない＝落差 ±0.25 で同じ）
-                if (pops[i].MilVoice > 0) voiced++;
+                Assert.Equal(expect[i], pops[i].MilLoss, 12);   // 喪失の項の手計算（生活の項は入らない＝落差 ±0.25 で同じ）
+                if (pops[i].MilLoss >= 0.1 - 1e-12) foreign++;
             }
             Assert.True(pops.Count > 50, $"比べた POP が少ない {pops.Count}");
-            Assert.True(voiced > 50, $"法の項が立った POP が少ない {voiced}＝この番人は法の項を見ていない");
+            Assert.True(foreign > 50, $"外国の支配の項が立った POP が少ない {foreign}＝この番人は喪失の項を見ていない");
         }
     }
 

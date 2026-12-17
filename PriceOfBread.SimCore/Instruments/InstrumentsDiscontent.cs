@@ -3,10 +3,10 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsDiscontent.cs#1〕
 public static partial class Instruments
 {
-    internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilVoiceMeanShare\tmilNationMeanShare\tmilFamineMeanShare\t"
+    internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilLossMeanShare\tmilFamineMeanShare\t"
         + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartNewK\tdGtMShare\tclusterCountNew\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic";
+        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic\tforeignRuleMassShare\tconscriptMassShare";   // (1984) 末尾 2 列＝計器が自分で数える喪失の材料（州の Rule[2] と戦時の州の兵÷(兵＋庶民) を大衆の人口で重み・エンジンの関数を呼ばない）
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
@@ -16,13 +16,17 @@ public static partial class Instruments
         if (!Tg.Discontent) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;
         var c = w.Coef;
-        double mass = 0, sat = 0, dis = 0, mil = 0, mVoice = 0, mNation = 0, mFamine = 0, chronic = 0, drop = 0, hiHi = 0;
+        double mass = 0, sat = 0, dis = 0, mil = 0, mLoss = 0, mFamine = 0, frM = 0, csM = 0, chronic = 0, drop = 0, hiHi = 0;
         double partNew = 0, partMil = 0, dGtM = 0, partDen = 0;
         var newCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         var milCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         double crimeOld = 0, crimeNew = 0, crimeAll = 0;   // (1746) 犯罪の母体を旧（全ての POP の規模×闘争度×(1−充足の比)）・新（大衆の規模×闘争度）・前半の形（全ての POP の規模×闘争度）の 3 通りで同じ盤面に数える（計器が自分で足す）
+        bool insWar = w.Diplomacy is { } insDip && w.SelfPower is { } insSp && insDip.Wars.Any(x => x.A == insSp || x.B == insSp);   // (1984) 計器が自分で読む戦時
         foreach (var r in w.Regions)
         {
+            double rFr = r.Rule.Length == 4 ? r.Rule[2] : 0, rSol = 0, rCom = 0;
+            foreach (var p in r.Pops) { if (p.IsSoldier) rSol += p.Size; else if (!p.Closed) rCom += p.Size; }
+            double rCs = insWar && rSol + rCom > 1e-9 ? rSol / (rSol + rCom) : 0;
             foreach (var p in r.Pops)
             {
                 if (p.Size <= 1e-9) continue;
@@ -33,7 +37,7 @@ public static partial class Instruments
                 {
                     double s = p.Size;
                     mass += s; sat += s * p.NeedFill; dis += s * d; mil += s * p.Militancy;
-                    mVoice += s * p.MilVoice; mNation += s * p.MilNation; mFamine += s * p.MilFamine;
+                    mLoss += s * p.MilLoss; mFamine += s * p.MilFamine; frM += s * rFr; csM += s * rCs;
                     chronic += s * (1.0 - p.NeedFill);
                     drop += s * (p.LivingRef < 0 ? 0.0 : p.LivingRef - p.NeedFill);
                     if (p.NeedFill >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;
@@ -78,9 +82,9 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.Dcont ??= Open("dcont", seed);
         if (!sk.DcontHeader) { sk.Dcont.WriteLine(DcontHeaderText); sk.DcontHeader = true; }
-        sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mVoice / m), F(mNation / m), F(mFamine / m),
+        sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mLoss / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime)));   // (1746) 末尾 3 列＝前半の形の母体・議会制の系統の実績・協力度（状態を読むだけ）
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime), F(frM / m), F(csM / m)));   // (1746) crimeVessel の 3 列のあとの 2 列＝議会制の系統の実績・協力度（状態を読むだけ）・(1984) 末尾 2 列＝外国の支配と戦時の兵の割合（計器が自分で数える）
     }
 }

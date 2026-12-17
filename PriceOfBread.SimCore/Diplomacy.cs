@@ -1959,7 +1959,6 @@ public sealed class Diplomacy
             else
             {
                 SetDependency(great, target);
-                if (target.Nation is { } tw) foreach (var pop in tw.AllPops()) pop.Militancy = Math.Min(1, pop.Militancy + c.ColonizeAnnexMilitancy);   // A5：屈服した属国住民の遺恨＝離反圧（StepDependencyの離反判定に乗る）
                 Log.On?.Add(EventForm.InvadedSubmitted, _year, [EventRef.Actor(target), EventRef.Target(great)]);
             }
             return true;
@@ -2919,7 +2918,6 @@ public sealed class Diplomacy
     {
         //   民族の一致＝両国の主流文化が同じか（違えば割譲州の住民は勝者の中核民族ではない＝col-04）。
         if (loser.Regions.Count > 1) Territory.TransferRegion(loser, ww, cede, Territory.Rehoming.Ceded, sameCore: loser.SelfPower is { } lsp0 && lsp0.Culture == winner.Culture); else PendingAnnexations.Add((winner, loser.SelfPower!));   // (1693) 最後の 1 州（ガードを通るのは統一の目的の標的だけ）＝国ごと併合の予約（州は四半期の末に DissolveNation が同じ Ceded で渡す・不満と出来事は下の割譲と同じ行）
-        foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);   // 被征服の不満
         // 0〔履歴 Diplomacy.cs#341〕
         loser.LostRegionsCumulative += 1.0;
         Log.On?.Add(EventForm.RegionCeded, _year, [EventRef.Actor(winner), EventRef.Of(EventRole.Target, loser.SelfPower, loserName), EventRef.Place(cede)]);

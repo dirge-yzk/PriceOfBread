@@ -121,8 +121,6 @@ public static class Fiscal
                 if (burn > 1e-12 && sav > 1e-9)
                 {
                     burn = World.Transfer((w, pops), (null, null, null), burn, outside: World.Outside.Fiat, fromHeld: sav);
-                    double bite = burn / sav;
-                    foreach (var p in pops) p.Militancy = Math.Min(1, p.Militancy + bite);
                 }
                 double forgiveRatio = nominalGdp > 1e-9 ? Math.Min(1.0, w.CumulativeDevaluation / nominalGdp) : 0;
                 w.CumulativeDevaluation *= 1.0 - PoliticalQuantities.Clamp01(c.CurrencyReformForgiveShare.Value);
