@@ -718,7 +718,7 @@ public sealed class UtilityAgent : INationAgent
     }
 
 
-    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN, double Signal = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）・(1966) Signal＝州×財の儲けの信号の率 s（失業と埋まりを掛ける前）
+    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double Signal = double.NaN);   // (1966) Signal＝州×財の儲けの信号の率 s（失業を掛ける前）・(1985) c285fo 埋まりを掛ける前の点数の欄は消した（点数に埋まりを掛けない＝点数と同じ値）
 
     public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null, null, null);
 
@@ -896,9 +896,7 @@ public sealed class UtilityAgent : INationAgent
         var pool = FactoryEquipment.SeatUnits(pr, w.Coef, rg.SlotsPlaced) ? default : pools is not null && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rg.Pops.Count ? pools[pr.LaborPopIndex] : NonSeatPoolOf(w, rg, pr);   // (1971) 器の外の候補の POP の組（集めの配列が無い公の口はその場で 1 周）・(1980) W から組へ
         double sig = BuildSignalRate(w, rg, pr, in cell, in pool);
         double score = sig * (1.0 + FacilityBuildIdleWeight * idle);
-        double scoreBeforeFill = score;
-        if (score > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
-        return new(score, eff, worldOpened, scoreBeforeFill, sig);
+        return new(score, eff, worldOpened, sig);   // (1985) c285fo 正の点数に埋まり FillOf を掛けない＝s が π（埋まりの低い工場は産出と収入が低い）と空いた席を含む分母で埋まりを既に読む（(1614)(1621) の掛けは二重計上）
     }
 
     private static void TryBuildFacility(World w)
@@ -936,7 +934,7 @@ public sealed class UtilityAgent : INationAgent
             sc *= PendFactor(cri, gid);
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
-        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
+        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（(1985) 埋まりを掛けた旧の規則の点数・FindFactory の絞りは新と同じ）＝Instruments.On の時だけ・世界へは返さない
         if (Instruments.On) { oldGr = new int[w.Regions.Count]; oldScoreR = new double[w.Regions.Count]; for (int i = 0; i < oldGr.Length; i++) oldGr[i] = -1; }
         var firstOf = new Producer?[Catalog.Goods.Length];
         var sigCells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length];
@@ -951,7 +949,7 @@ public sealed class UtilityAgent : INationAgent
                 System.Array.Clear(pendGood);
                 foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length) pendGood[pq.GoodId] += Pending(rg, pq);
             }
-            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
+            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 置き済みの州＝財の点数は建てる先の個体（FindFactory）の点数に限る・(1985) 点数に埋まりは掛けない（計器 aib_s の旧の選びだけが埋まりを掛けた旧の規則を数える）
             if (pools.Length < rg.Pops.Count) pools = new NonSeatPool[rg.Pops.Count];
             BuildSignalCells(w, rg, sigCells, pools);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
             if (oldGr is not null) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る・Instruments.On は環の前の 1 回の読み〔oldGr〕を使う＝二重読みの番人）
@@ -983,16 +981,15 @@ public sealed class UtilityAgent : INationAgent
                         && rootSupply.Of(upstream))
                     {
                         double us = BuildSignalRate(w, rg, upstream, in sigCells[starved], upstream.LaborPopIndex >= 0 && upstream.LaborPopIndex < rg.Pops.Count ? pools[upstream.LaborPopIndex] : default(NonSeatPool)) * (1.0 + (1.0 - minFill));   // (1966) c281ss 上流の口の元は上流の財の州×財の信号の率 s（下流の不足→上流の値段と儲け→上流の信号の順＝反証の中・本線の Score と同じ尺）
-                        if (oldGr is not null && us * PendFactor(ri, starved) is var uo && uo > oldScoreR![ri]) { oldScoreR[ri] = uo; oldGr[ri] = starved; }   // 旧の選び＝埋まりを掛ける前の us（待ちの比は掛ける）
-                        if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
+                        if (oldGr is not null && (vac ? us * FactoryEquipment.FillOf(upstream) : us) * PendFactor(ri, starved) is var uo && uo > oldScoreR![ri]) { oldScoreR[ri] = uo; oldGr[ri] = starved; }   // (1985) 計器の旧の選び＝(1614)(1621) の旧の規則（上流の口に建てる先の埋まりを掛ける・待ちの比は掛ける）＝世界へは返さない
                         Consider(ri, starved, us);
                     }
                 }
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
-                if (oldGr is not null && val.ScoreBeforeFill * PendFactor(ri, pr.GoodId) is var so && so > oldScoreR![ri]) { oldScoreR[ri] = so; oldGr[ri] = pr.GoodId; }   // 旧の選び＝埋まりを掛ける前の点数・絞りの前（待ちの比は掛ける）
-                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
+                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数だけが財を選ぶ
+                if (oldGr is not null && (val.Score > 0 && vac ? val.Score * FactoryEquipment.FillOf(pr) : val.Score) * PendFactor(ri, pr.GoodId) is var so && so > oldScoreR![ri]) { oldScoreR[ri] = so; oldGr[ri] = pr.GoodId; }   // (1985) 計器の旧の選び＝(1614)(1621) の旧の規則（正の点数に埋まりを掛ける・絞りの後・待ちの比は掛ける）＝世界へは返さない
                 Consider(ri, pr.GoodId, val.Score);
             }
         }

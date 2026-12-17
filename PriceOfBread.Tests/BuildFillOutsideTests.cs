@@ -5,7 +5,9 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1621) c188vb 旗 <c>BuildSeesVacancy</c> の中の直し：AI の +1 棟の点数に掛ける埋まりを器の外（Eligible でない個体＝RGO・採掘ほか）にもそろえる
 /// （器の中と同じ 1 本の埋まり FillOf＝棟×min(産出÷能力,1)÷棟・棟が正で能力 0 は 0・棟 0 は 1）。盤面は試験の中で置き、期待の比は手で置いた棟・産出・能力のリテラル（本体の FillOf を期待の出所にしない）。
-/// 事前登録 measurements/m1621_20261205_prereg_vb.txt の W1〜W5。突然変異は measurements/m1621_20261205/mutation.txt。</summary>
+/// 事前登録 measurements/m1621_20261205_prereg_vb.txt の W1〜W5。突然変異は measurements/m1621_20261205/mutation.txt。
+/// (1985) c285fo W1〜W5 は旧の規則（AI の点数に埋まりを掛ける）の写しの型＝㉜ の改めで新の規則（器の外の点数も 1 棟の限界の率 s のまま・埋まりを掛けない）の番人へ作り直した
+/// （事前登録 measurements/m1985_20261217_prereg_fo.txt §6・突然変異 measurements/m1985_20261217/mutation.txt）。埋まり FillOf の式の端（W4 の後半）は席の配りと計器が読むので残す。</summary>
 [Collection("Instruments")]
 public class BuildFillOutsideTests
 {
@@ -50,90 +52,90 @@ public class BuildFillOutsideTests
         throw new Xunit.Sdk.XunitException("器の外の個体 2 つと器の中の個体 1 つが揃う州が無い");
     }
 
-    private static double Score(World w, Region rg, Producer p, double flag)
+    private static double Score(World w, Region rg, Producer p)
     {
         StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号＝読む直前の席と値段の比を儲けへ写す
-        var v = UtilityAgent.FacilityBuildScore(w, rg, p);
-        return flag != 0 ? v.Score : v.ScoreBeforeFill;   // (1966) 旗 0 の素の点数＝埋まりを掛ける前（置く前の州は席の当量が違う＝同じ π で率が変わるので代わりに使わない）
+        return UtilityAgent.FacilityBuildScore(w, rg, p).Score;
     }
 
-    /// <summary>W1：同じ州の器の外の 2 つの個体。旗 0 の素の点数は a＞b。a の能力の埋まりを 0.08（能力 10・産出 0.8）、b を 1（能力 10・産出 10）に置くと、
-    /// 旗の既定（1）では a の点数＝素の点数×0.08・b は素の点数のまま＝大小が入れ替わる。旗の既定が 0・器の外に掛けない・u を 1−u にする突然変異で赤。</summary>
+    /// <summary>W1（(1985) 作り直し）：同じ州の器の外の 2 つの個体。埋まり 1 の点数は a＞b。高い方の能力の埋まりを 0.08（能力 10・産出 0.8）に置いても、
+    /// 点数（1 棟の限界の率）は同じ＝大小は入れ替わらない。μ1〈本線の掛けを戻す〉で高い方が 0.08 倍＝入れ替わる＝赤。</summary>
     [Fact]
-    public void W1_器の外の個体の点数は能力の埋まりで縮み選びが入れ替わる()
+    public void W1_器の外の個体の点数は能力の埋まりで縮まず選びが変わらない()
     {
         var (w, rg, a, b, _) = Board();
-        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0); Price(rg, b.GoodId, 1.5);
         Out(a, 10.0, 10.0); Out(b, 10.0, 10.0);
-        double a0 = Score(w, rg, a, 0), b0 = Score(w, rg, b, 0);
-        Assert.True(double.IsFinite(a0) && double.IsFinite(b0) && a0 > 0 && b0 > 0, $"前提：素の点数が正でない a {a0} b {b0}");
+        double a0 = Score(w, rg, a), b0 = Score(w, rg, b);
+        Assert.True(double.IsFinite(a0) && double.IsFinite(b0) && a0 > 0 && b0 > 0, $"前提：点数が正でない a {a0} b {b0}");
         var (hi, lo, shi, slo) = a0 >= b0 ? (a, b, a0, b0) : (b, a, b0, a0);
-        Assert.True(shi * 0.08 < slo, $"前提：0.08 倍で入れ替わる盤面 {shi}×0.08 < {slo}");
+        Assert.True(shi * 0.08 < slo, $"前提：旧の規則（×0.08）なら入れ替わる盤面 {shi}×0.08 < {slo}");
         Out(hi, 10.0, 0.8);
-        Assert.Equal(shi, Score(w, rg, hi, 0));   // 旗 0 は能力の埋まりを読まない
-        double s1hi = Score(w, rg, hi, dflt), s1lo = Score(w, rg, lo, dflt);
-        Assert.Equal(shi * 0.08, s1hi, 12);
+        double s1hi = Score(w, rg, hi), s1lo = Score(w, rg, lo);
+        Assert.Equal(shi, s1hi, 12);
         Assert.Equal(slo, s1lo, 12);
-        Assert.True(s1lo > s1hi, $"選びが入れ替わらない 旗0 {shi}>{slo}・旗1 {s1lo}>{s1hi}");
+        Assert.True(s1hi > s1lo, $"選びが入れ替わった {s1hi}<={s1lo}");
     }
 
-    /// <summary>W2：器の中の個体の点数は (1614) の値のまま＝席の埋まり（注入された人数÷席）。席 4・能力 4・産出 1 で 0.25 倍。
-    /// 席 4 で能力 0 の工場は席の埋まり 0（注入された人数 0）＝点数 0（能力の埋まりの 1 へ変えない）。突然変異〈器の中も能力の埋まりへ〉で赤。</summary>
+    /// <summary>W2（(1985) 作り直し）：器の中の個体（席の工場）の点数は儲けの信号の率のまま＝席の埋まり（注入された人数÷席）を掛けない。
+    /// 儲けの帳を同じに置いた席 4 の工場で、埋まり 1（能力 4・産出 4）・0.25（産出 1）・0（能力 0）の点数が同じ。埋まりの低い工場が低い点数になるのは儲けの帳（π）を通してだけ（BuildFillSignalTests.F2）。
+    /// μ1〈本線の掛けを戻す〉で 0.25 倍と 0＝赤。</summary>
     [Fact]
-    public void W2_器の中の個体の点数は席の埋まりのまま()
+    public void W2_器の中の個体の点数は席の埋まりを掛けない()
     {
         var (w, rg, _, _, f) = Board();
-        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, f.GoodId, 2.0);
-        f.Scale = 4.0; Use(f, 4.0, 1.0);
-        double s0 = Score(w, rg, f, 0);
-        Assert.True(double.IsFinite(s0) && s0 > 0, "前提：器の中の個体の素の点数が正でない " + s0);
-        Assert.Equal(s0 * 0.25, Score(w, rg, f, dflt));
+        f.Scale = 4.0; Use(f, 4.0, 4.0);
+        double s0 = Score(w, rg, f);
+        Assert.True(double.IsFinite(s0) && s0 > 0, "前提：器の中の個体の点数が正でない " + s0);
+        Use(f, 4.0, 1.0);
+        Assert.Equal(s0, Score(w, rg, f));
         Use(f, 0.0, 1.0);
-        Assert.Equal(s0, Score(w, rg, f, 0));
-        Assert.Equal(0.0, Score(w, rg, f, dflt));
+        Assert.Equal(s0, Score(w, rg, f));
     }
 
-    /// <summary>W3：旗 0 では器の外の個体に掛けない（能力の埋まり 0.08 でも素の点数）。置く前の州（SlotsPlaced 偽）でも掛けない。</summary>
+    /// <summary>W3（(1985) 作り直し）：置き済みの州でも置く前の州（SlotsPlaced 偽）でも、器の外の個体の点数に能力の埋まりを掛けない（0.08 でも埋まり 1 の点数）。
+    /// μ1〈本線の掛けを戻す〉で置き済みの州の点数が 0.08 倍＝赤。</summary>
     [Fact]
-    public void W3_旗0と置く前の州では掛けない()
+    public void W3_置き済みでも置く前でも埋まりを掛けない()
     {
         var (w, rg, a, _, _) = Board();
-        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0);
         Out(a, 10.0, 10.0);
-        double full = Score(w, rg, a, 0);
+        double full = Score(w, rg, a);
+        Assert.True(double.IsFinite(full) && full > 0, "前提：点数が正でない " + full);
         Out(a, 10.0, 0.8);
-        Assert.Equal(full, Score(w, rg, a, 0));
+        Assert.Equal(full, Score(w, rg, a), 12);
         rg.SlotsPlaced = false;
-        Assert.Equal(full, Score(w, rg, a, dflt));
+        Assert.Equal(full, Score(w, rg, a), 12);
         rg.SlotsPlaced = true;
-        Assert.Equal(full * 0.08, Score(w, rg, a, dflt), 12);   // 対照（掛かる側）
+        Assert.Equal(full, Score(w, rg, a), 12);
     }
 
-    /// <summary>W4：式の端（器の中の FillOf と同じ倒し方）。棟が正で能力 0（鉱脈の無い州の採掘＝硫黄の型：生産性 0・能力 0・産出 0）は 0（点数 0＝選ばれない）・
-    /// 棟が正で能力 NaN も 0・棟 0 は 1（掛けない）・産出が能力を超えても 1・産出が負なら 0。突然変異〈能力 0 を 1 へ倒す（前の形）〉〈棟 0 を 0 へ倒す〉で赤。</summary>
+    /// <summary>W4（(1985) 作り直し）：点数は能力の埋まりの端（超え・負）で変わらない。埋まり FillOf の式の端（席の配り DistributeSlots と計器 aib_s の旧の選びが読む）は残す：
+    /// 棟が正で能力 0 は 0・能力 NaN も 0・棟 0 は 1・産出が能力を超えても 1・産出が負なら 0。
+    /// 鉱脈の無い州の採掘（硫黄の型：生産性 0・能力 0・産出 0）の点数は正にならない（旧は×0 で 0・新は 1 棟の限界の率が −h 以下）。
+    /// μ1〈本線の掛けを戻す〉で負の産出の点数が 0＝赤・FillOf の端を壊す突然変異（能力 0 を 1 へ倒す・棟 0 を 0 へ倒す）で赤。</summary>
     [Fact]
-    public void W4_能力0は0_棟0は1_超えは1_負は0()
+    public void W4_点数は埋まりの端で変わらず_FillOfの端は残る()
     {
         var (w, rg, a, _, _) = Board();
-        const double dflt = 1.0;   // (1951) 置き済み（掛かる側）
         Price(rg, a.GoodId, 2.0);
         Out(a, 10.0, 10.0);
-        double full = Score(w, rg, a, 0);
-        Assert.True(double.IsFinite(full) && full > 0, "前提：素の点数が正でない " + full);
-        Assert.Equal(full, Score(w, rg, a, dflt));
+        double full = Score(w, rg, a);
+        Assert.True(double.IsFinite(full) && full > 0, "前提：点数が正でない " + full);
+        Out(a, 10.0, 30.0); Assert.Equal(full, Score(w, rg, a), 12);
+        Out(a, 10.0, -1.0); Assert.Equal(full, Score(w, rg, a), 12);
         double prod = a.Productivity;
-        a.Productivity = 0; Out(a, 0.0, 0.0); Assert.Equal(0.0, Score(w, rg, a, dflt));   // 硫黄の型
-        Assert.Equal(full, Score(w, rg, a, 0));                                            // 対照：旗 0 は掛けない
+        a.Productivity = 0; a.HeadsLastMonth = 0; Out(a, 0.0, 0.0);
+        double sulf = UtilityAgent.FacilityBuildScore(w, rg, a).Score;   // 盤面の写しの口（ProfitAsPriceAll）は率を置くために生産性を置き直す＝通さずに読む
+        Assert.False(sulf > 0, "生産性 0・能力 0 の個体の点数が正 " + sulf);   // 硫黄の型（1 人あたりの付加価値 0＝1 棟の限界の率は −h 以下）
         a.Productivity = prod;
-        Out(a, 0.0, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
-        Out(a, double.NaN, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
-        Use(a, 10.0, 0.8); a.Scale = 0.0; Assert.Equal(1.0, FactoryEquipment.FillOf(a));   // 棟 0 は掛けない（(1966) 棟 0 の個体は州×財の儲けの集めに入らず点数の元が変わる＝埋まりの口で直に見る）
-        a.Scale = 3.0;
-        Out(a, 10.0, 30.0); Assert.Equal(full, Score(w, rg, a, dflt));
-        Out(a, 10.0, -1.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
+        Out(a, 0.0, 5.0); Assert.Equal(0.0, FactoryEquipment.FillOf(a));
+        Out(a, double.NaN, 5.0); Assert.Equal(0.0, FactoryEquipment.FillOf(a));
+        Out(a, 10.0, 30.0); Assert.Equal(1.0, FactoryEquipment.FillOf(a));
+        Out(a, 10.0, -1.0); Assert.Equal(0.0, FactoryEquipment.FillOf(a));
+        Use(a, 10.0, 0.8); a.Scale = 0.0; Assert.Equal(1.0, FactoryEquipment.FillOf(a));
     }
 
     // ---- W5：上流の口（投入の不足で上流を建てる道）の器の外の上流も能力の埋まりで縮む。AI の着工（UtilityAgent.DecideQuarter→TryBuildFacility）を本体で 1 回回す ----
@@ -157,10 +159,10 @@ public class BuildFillOutsideTests
         return w;
     }
 
-    /// <summary>W5：財 g の工場 T（器の中・埋まり 1・値段 4 倍）と、その投入の上流で器の外の個体 U（能力の埋まり 0.05＝能力 10・産出 0.5）。投入 U の配給を 0。
-    /// 旗 1 では上流の口（3×2×0.05＝0.3）が本線 T に負け T に +1。対照：旗 0 では上流の口（6）が勝ち U に +1。突然変異〈上流の口だけ今の式へ戻す〉で旗 1 も U＝赤。</summary>
+    /// <summary>W5（(1985) 作り直し）：財 g の工場 T（器の中・埋まり 1・値段 2 倍・s＝h・失業 0）と、その投入の上流で器の外の個体 U（能力の埋まり 0.05＝能力 10・産出 0.5・値段は参照の半分＝本線の門の下）。投入 U の配給を 0。
+    /// U の 1 棟の限界の率を 2h に置く＝上流の口（2h×(1＋(1−不足の充足))≧2h）が本線 T（h）に勝ち U に +1。μ2〈上流の口の掛けを戻す〉で 0.2h 以下＜h＝T に +1＝赤。</summary>
     [Fact]
-    public void W5_器の外の上流の口も能力の埋まりで縮む()
+    public void W5_器の外の上流の口も能力の埋まりで縮まない()
     {
         var built = new (int T, int U)[2];
         int boards = 0;
@@ -188,20 +190,25 @@ public class BuildFillOutsideTests
             Assert.True(rg is not null, "器の外の上流を持つ工場の州が無い");
             Price(rg!, T!.GoodId, 4.0);
             rg!.Markets[U!.GoodId].LastRation = new Share(0.0);
+            Price(rg, T.GoodId, 2.0);
             foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+            foreach (var pop in rg.Pops) pop.UnemploymentRate = new Share(0.0);
             T.Scale = 4.0; Use(T, 4.0, 4.0); Out(U, 10.0, 0.5);
             T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
             Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
-            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（上流の口も同じ尺）
+            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（T は h×(2−1)＝h）
             double hM = w.GovBondRatePerYear.Value / 12.0;
+            StateBuildSignalTests.SteerNonSeat(w, rg, U, 2.0 * hM);   // 上流 U の 1 棟の限界の率を 2h へ（値段は本線の門の下のまま）
+            Assert.True(Math.Abs(FactoryEquipment.FillOf(U) - 0.05) < 1e-9, "前提：U の能力の埋まり " + FactoryEquipment.FillOf(U));
+            Assert.Equal(2.0 * hM, UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9);
             double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
             Assert.True(double.IsFinite(sT) && sT > 0, "本線の点数が正でない " + sT);
-            Assert.True(sT < 6.0 * hM && sT > 6.0 * hM * 0.05, $"前提：本線 {sT} は上流の口の旗 0 の点数 6 より小さく旗 1 の 0.3 より大きい");
+            Assert.True(sT < 2.0 * hM && sT > 2.0 * hM * 2.0 * 0.05, $"前提：本線 {sT} は上流の口の新の点数 2h 以上より小さく旧の規則の 0.2h 以下より大きい");
             int t0 = T.StateTarget, u0 = U.StateTarget;
             new UtilityAgent().DecideQuarter(w);
             built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
         }
         Assert.Equal(1, boards);
-        Assert.True(built[1].T == 1 && built[1].U == 0, $"旗 1 は本線 T に +1（T {built[1].T}・U {built[1].U}）");
+        Assert.True(built[1].T == 0 && built[1].U >= 1, $"上流の口の U に棟・本線 T は 0（T {built[1].T}・U {built[1].U}）");   // 器の外の U は床の棟から +1（棟の数え＝切り捨ての棟＋1 は 1 より大きくなり得る）
     }
 }

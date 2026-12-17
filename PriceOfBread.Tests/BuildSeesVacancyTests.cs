@@ -5,7 +5,9 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1614) c186vb 旗 <c>BuildSeesVacancy</c>（建設が工場の空きを見る）の機構の番人。盤面は試験の中で置く。
 /// 事前登録 measurements/m1614_20261204_prereg_vb.txt の V1〜V4。突然変異 μ1〜μ6 は measurements/m1614_20261204/mutation.txt。
-/// 埋まりの期待は試験が自分の式（席×min(産出÷能力, 1) の和÷席の和）で数える＝本体の Occupancy・FillOf を期待の出所にしない。</summary>
+/// 埋まりの期待は試験が自分の式（席×min(産出÷能力, 1) の和÷席の和）で数える＝本体の Occupancy・FillOf を期待の出所にしない。
+/// (1985) c285fo V3・V5・V6 は旧の規則（AI の点数に埋まりを掛ける）の写しの型＝㉜ の改めで新の規則（点数は信号の率 s・埋まりを掛けない）の番人へ作り直した
+/// （事前登録 measurements/m1985_20261217_prereg_fo.txt §6・突然変異 measurements/m1985_20261217/mutation.txt）。V4（席の配り）は変えない。</summary>
 [Collection("Instruments")]
 public class BuildSeesVacancyTests
 {
@@ -39,10 +41,10 @@ public class BuildSeesVacancyTests
 
 
 
-    /// <summary>V3 ③：AI の +1 棟と全国目標の州の選びが読む点数（FacilityBuildScore）は、正の点数に工場の埋まり（産出÷能力）を掛ける＝点数の高い空いた工場より埋まった工場を先に選ぶ。
-    /// 盤面：同じ州の 2 つの工場の値段を参照の 2 倍・1.5 倍に置き（eff 正）、旗 0 で点数の高い方を 1 割未満の埋まりへ、低い方を埋まり 1 へ。旗の既定が 0 なら選びが変わらない＝赤。</summary>
+    /// <summary>V3（(1985) 作り直し）：AI の +1 棟と全国目標の州の選びが読む点数（FacilityBuildScore）は、工場の埋まり（産出÷能力）を掛けない＝儲けの信号が同じなら点数も同じ。
+    /// 盤面：同じ州の 2 つの工場の値段を参照の 2 倍・1.5 倍に置き（eff 正）、点数の高い方を 1 割未満の埋まりへ、低い方を埋まり 1 へ。点数と選びの順は変わらない。μ1〈本線の掛けを戻す〉で高い方が縮み順が入れ替わる＝赤。</summary>
     [Fact]
-    public void V3_AIの選びは埋まった工場を空いた工場より先に選ぶ()
+    public void V3_AIの点数は埋まりを掛けず選びの順が変わらない()
     {
         var w = Fresh(43);
         var (r, ps) = Four(w);
@@ -53,20 +55,20 @@ public class BuildSeesVacancyTests
             r.Markets[p.GoodId].Price = Catalog.RefPrices[p.GoodId] * Math.Max(r.PriceLevel, 1e-9) * (cand.Count == 0 ? 2.0 : 1.5);
             Seat(p, 4.0, 1.0);
             StateBuildSignalTests.ProfitAsPriceAll(w, r);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
-            double s0 = UtilityAgent.FacilityBuildScore(w, r, p).ScoreBeforeFill;   // (1966) 素の点数＝埋まりを掛ける前（置く前の州は席の当量が違う＝同じ π で率が変わるので代わりに使わない）
+            double s0 = UtilityAgent.FacilityBuildScore(w, r, p).Score;   // 埋まり 1 の点数
             if (double.IsFinite(s0) && s0 > 0) cand.Add(p);
             if (cand.Count == 2) break;
         }
         Assert.True(cand.Count == 2, "点数が正の工場が 2 つ揃わない");
-        double a0 = UtilityAgent.FacilityBuildScore(w, r, cand[0]).ScoreBeforeFill, b0 = UtilityAgent.FacilityBuildScore(w, r, cand[1]).ScoreBeforeFill;
+        double a0 = UtilityAgent.FacilityBuildScore(w, r, cand[0]).Score, b0 = UtilityAgent.FacilityBuildScore(w, r, cand[1]).Score;
         var (hi, lo, shi, slo) = a0 >= b0 ? (cand[0], cand[1], a0, b0) : (cand[1], cand[0], b0, a0);
         double fillHi = Math.Min(0.09, 0.5 * slo / shi);
         Seat(hi, 4.0, fillHi);
-        Assert.Equal(shi, UtilityAgent.FacilityBuildScore(w, r, hi).ScoreBeforeFill);   // 素の点数は埋まりを読まない（前提）
+        Assert.True(shi * fillHi < slo, $"前提：旧の規則（×埋まり）なら入れ替わる盤面 {shi}×{fillHi} < {slo}");
         double s1hi = UtilityAgent.FacilityBuildScore(w, r, hi).Score, s1lo = UtilityAgent.FacilityBuildScore(w, r, lo).Score;
-        Assert.Equal(shi * fillHi, s1hi, 12);
+        Assert.Equal(shi, s1hi, 12);   // 埋まり 1 割未満でも点数は同じ（儲けの帳は手で置いたまま＝s が同じ）
         Assert.Equal(slo, s1lo, 12);
-        Assert.True(shi > slo && s1lo > s1hi, $"選びが入れ替わらない 旗0 {shi}>{slo}・旗1 {s1lo}>{s1hi}");
+        Assert.True(s1hi > s1lo, $"選びの順が入れ替わった {s1hi}<={s1lo}");
     }
 
     /// <summary>V4 ①：新しい席（建った束÷B）は工場の埋まりに比例して多く配られる。利幅と投入の充足が同じ 2 工場（埋まり 1 と 0.25）＝0.8 と 0.2。旗の既定が 0 なら 0.5 ずつ＝赤。</summary>
@@ -112,13 +114,13 @@ public class BuildSeesVacancyTests
 
     private static void Price(Region rg, int g, double k) => rg.Markets[g].Price = k * Catalog.RefPrices[g] * Math.Max(rg.PriceLevel, 1e-9);
 
-    /// <summary>V5 ③（指摘 1）：同じ財に 2 つの製法があり、棟が載る個体（World.FindFactory）は空いていて（埋まり 0.05）、もう一方は席 0（埋まり 1）。
-    /// 競う財 h（埋まり 1・eff 0.5）を同じ州に置く。旗 1 では財 g の点数は建てる先の個体の点数（3×0.05×…）＝h が勝ち、g の個体に +1 棟を置かない。
-    /// 対照：旗 0 では g（eff 3）が勝ち、建てる先の個体に +1 棟。突然変異〈建てる先に限る行を外す〉で旗 1 も g を選ぶ＝赤。</summary>
+    /// <summary>V5（(1985) 作り直し）：同じ財に 2 つの製法があり、棟が載る個体（World.FindFactory）T は空いていて（埋まり 0.05）、もう一方 N は席 0。
+    /// 競う財 h（埋まり 1・eff 0.5）を同じ州に置く。点数は埋まりを掛けない＝財 g（eff 3）が勝ち、棟は建てる先の個体 T に載る（N には載らない＝(1614) の絞りは残る）。
+    /// μ1〈本線の掛けを戻す〉で g の点数が 3×0.05 倍へ縮み h に +1＝赤。</summary>
     [Fact]
-    public void V5_AIの財の点数は棟が載る個体の埋まりで数える()
+    public void V5_AIの財の点数は埋まりを掛けず棟は載る個体へ()
     {
-        var built = new (int T, int H)[2];
+        var built = new (int T, int H, int N)[2];
         int boards = 0;
         for (int k = 1; k < 2; k++)
         {
@@ -146,21 +148,21 @@ public class BuildSeesVacancyTests
             Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(H, World.FindFactory(rg, H.GoodId));
             double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score, sN = UtilityAgent.FacilityBuildScore(w, rg, N).Score, sH = UtilityAgent.FacilityBuildScore(w, rg, H).Score;
             Assert.True(double.IsFinite(sT) && double.IsFinite(sN) && double.IsFinite(sH), $"点数が測れない T {sT} N {sN} H {sH}");
-            if (k == 1) Assert.True(sT < sH && sH < sN, $"前提：旗 1 の点数 T {sT} < H {sH} < N {sN}");
-            int t0 = T.StateTarget, h0 = H.StateTarget;
+            Assert.True(sH < sT && sH < sN, $"前提：点数 H {sH} < T {sT}・N {sN}");
+            Assert.True(sT * 0.05 < sH, $"前提：旧の規則（×埋まり 0.05）なら h が勝つ盤面 {sT}×0.05 < {sH}");
+            int t0 = T.StateTarget, h0 = H.StateTarget, n0 = N.StateTarget;
             new UtilityAgent().DecideQuarter(w);
-            built[k] = (T.StateTarget - t0, H.StateTarget - h0); boards++;
+            built[k] = (T.StateTarget - t0, H.StateTarget - h0, N.StateTarget - n0); boards++;
         }
         Assert.Equal(1, boards);
-        Assert.True(built[1].T == 0 && built[1].H == 1, $"旗 1 は埋まった財 h に +1（T {built[1].T}・H {built[1].H}）");
+        Assert.True(built[1].T == 1 && built[1].H == 0 && built[1].N == 0, $"空いた個体 T に +1・N と h は 0（T {built[1].T}・H {built[1].H}・N {built[1].N}）");
     }
 
-    /// <summary>V6 ③（指摘 3）：上流の口（投入の不足で上流を建てる道）も、建てる先（upstream）の埋まりで縮める。
-    /// 盤面：財 g の個体 T は埋まり 1・eff 3。投入 u の配給を 0（上流の口の点数＝3×2×埋まり(U)）・上流の個体 U は埋まり 0.05。
-    /// 旗 1 では本線 g が勝ち T に +1（U に置かない）。対照：旗 0 では上流の口（3×2＝6）が本線（3×(1＋2×失業率)）に勝ち U に +1（前提が崩れる州は飛ばす）。
-    /// 突然変異〈上流の口の埋まりを外す〉で旗 1 も U を選ぶ＝赤。</summary>
+    /// <summary>V6（(1985) 作り直し）：上流の口（投入の不足で上流を建てる道）は建てる先（upstream）の埋まりを掛けない。
+    /// 盤面：財 g の個体 T は埋まり 1・値段は参照の 2 倍・儲けで s＝h（失業 0）。投入 u の配給を 0・上流の個体 U は埋まり 0.05・値段は参照の 0.9 倍（本線の 0.05 の門の下）・儲けで s＝2h。
+    /// 上流の口（2h×(1＋(1−不足の充足))≧2h）が本線（h）に勝ち U に +1・T は 0。μ2〈上流の口の掛けを戻す〉で 0.2h 以下＜h＝T に +1＝赤。</summary>
     [Fact]
-    public void V6_上流の口も建てる先の埋まりで縮む()
+    public void V6_上流の口は建てる先の埋まりで縮まない()
     {
         var built = new (int T, int U)[2];
         int boards = 0;
@@ -188,20 +190,24 @@ public class BuildSeesVacancyTests
             Assert.True(rg is not null, "投入の上流を建てられる州が無い");
             Price(rg!, T!.GoodId, 4.0);
             rg!.Markets[U!.GoodId].LastRation = new Share(0.0);
-            foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+            foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; p.LastRevenue = 0; p.LastCost = 0; }
+            foreach (var pop in rg.Pops) pop.UnemploymentRate = new Share(0.0);
             Seat(T, 4.0, 1.0); Seat(U, 4.0, 0.05);
             T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
+            Price(rg, T.GoodId, 2.0); Price(rg, U.GoodId, 0.9);
             Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
-            StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（上流の口も同じ尺）
             double hM = w.GovBondRatePerYear.Value / 12.0;
+            double P = FactoryEquipment.SlotBundleCount(w.Coef) * EconomyStep.BundleCost(rg, w.Coef) * (1.0 + w.Coef.ConstructionLaborWageFrac);
+            T.LastCost = 10.0; T.LastRevenue = 10.0 + 2.0 * hM * 4.0 * P;   // s_T＝2h−h＝h
+            U.LastCost = 10.0; U.LastRevenue = 10.0 + 3.0 * hM * 4.0 * P;   // s_U＝3h−h＝2h
             double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
             Assert.True(double.IsFinite(sT) && sT > 0, "本線の点数が正でない " + sT);
-            Assert.True(sT < 6.0 * hM && sT > 6.0 * hM * 0.05, $"前提：本線 {sT} は上流の口の旗 0 の点数 6 より小さく旗 1 の 0.3 より大きい");
+            Assert.True(sT < 2.0 * hM && sT > 2.0 * hM * 2.0 * 0.05, $"前提：本線 {sT} は上流の口の新の点数 2h 以上より小さく旧の規則の 0.2h 以下より大きい");
             int t0 = T.StateTarget, u0 = U.StateTarget;
             new UtilityAgent().DecideQuarter(w);
             built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
         }
         Assert.Equal(1, boards);
-        Assert.True(built[1].T == 1 && built[1].U == 0, $"旗 1 は本線 T に +1（T {built[1].T}・U {built[1].U}）");
+        Assert.True(built[1].T == 0 && built[1].U == 1, $"上流の口の U に +1・本線 T は 0（T {built[1].T}・U {built[1].U}）");
     }
 }
