@@ -1251,11 +1251,21 @@ public static class EconomyStep
             }
         }
         // 実支払いは決済で Paid へ。〔履歴 EconomyStep.cs#190〕
+        // (1990) c286pb 植民地の不在地主の産地（Colonial.AbsenteeRgo・首都の投資家が居る州＝④の absentee と同じ区分）の再点火の注文は、在地の持ち主の予算を通さず
+        //   首都の投資家の持ち高（World.Transfer が削るのと同じ max(0, 貯蓄)）で充足を決める＝min(1, 持ち高÷州の不在地主の注文の和)（持ち高に連続＝崖なし）。
+        //   請求は決済で在地の口座が受け（下の請求の行のまま）、④で送る地代の正味から同じ額を引く＝正味が負なら RemitAbsenteeRent が首都の投資家から埋める（新しいお金の道は作らない）。
+        Pop? absOwner = world is not null && region.Tier == RegionTier.Colonial ? Colonial.AbsenteeOwner(world, region) : null;
+        double absOrder = 0;
         for (int pi = 0; pi < np; pi++)
         {
             int oi = region.Producers[pi].OwnerPopIndex;
-            if (trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count) trickleOwner[oi] += trickleFill[pi];
+            if (!(trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count)) continue;
+            if (absOwner is not null && Colonial.AbsenteeRgo(region, region.Producers[pi])) absOrder += trickleFill[pi];
+            else trickleOwner[oi] += trickleFill[pi];
         }
+        double absHeld = absOwner is not null && absOwner.Savings.Value > 0 ? absOwner.Savings.Value : 0;
+        double absFill = absOrder > 0 ? Math.Min(1.0, absHeld / absOrder) : 0;
+        double[]? absBill = absOrder > 0 ? new double[np] : null;   // 不在地主の産地の請求（決済で書き④で正味から引く・この月だけの作業配列）
         for (int k = 0; k < region.Pops.Count; k++)
         {
             if (!(trickleOwner[k] > 0)) continue;
@@ -1268,7 +1278,7 @@ public static class EconomyStep
         {
             var s = region.Producers[pi];
             int oi = s.OwnerPopIndex;
-            double fill = trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count ? trickleOwner[oi] : 0;
+            double fill = trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count ? (absBill is not null && Colonial.AbsenteeRgo(region, s) ? absFill : trickleOwner[oi]) : 0;
             trickleFill[pi] = fill;   // 以後は生産者ごとの充足率（決済が同じ量を再現して請求する）
             if (!(fill > 0)) continue;
             foreach (var inp in s.Inputs)
@@ -1678,6 +1688,7 @@ public static class EconomyStep
             }
             // 発注は需要の段で持ち主の予算を通して控えてある＝請求は控えた額以下（値段は同じ・配給率≦1）＝払い切れる。〔履歴 EconomyStep.cs#282〕
             if (trickleBill > 0) region.Pops[s.OwnerPopIndex].PaidPerMonth += new MoneyPerMonth(trickleBill);
+            if (absBill is not null) absBill[pi] = trickleBill;   // (1990) c286pb 不在地主の産地の分は④で送る地代の正味から引く（読むのは不在地主の産地の行だけ）
             if (insSpend is not null && trickleBill > 0) Instruments.AddSpend(insSpend, region.Pops[s.OwnerPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.ReignitionOrder), trickleBill, 0, trickleBill);   // ReignitionOrder〔履歴 EconomyStep.cs#283〕
             // (1750) c223se 工場の電力と石炭（倍が払う動力）の決済と、電化率・蒸気率の平滑は消した。〔履歴 EconomyStep.cs#284〕
             // RGO効率化材の決済（任意＝買えなくても基礎産出は出る）。買えた率が効率(EffFill)に積もる。
@@ -2033,7 +2044,7 @@ public static class EconomyStep
             if (insOn && s.IsRgo && world is not null) Instruments.LandshareRgo(world, region, s, rent, lsSf0);   // LandshareRgo〔履歴 EconomyStep.cs#336〕
             PayOwnerRent(world, region, s, rent, coef);   // PayOwnerRent〔履歴 EconomyStep.cs#337〕
             region.Pops[s.LaborPopIndex].EarnedPerMonth += new MoneyPerMonth(wages);
-            if (absentee is not null && Colonial.AbsenteeRgo(region, s)) absentee[s.OwnerPopIndex] += rent;   // R1：不在地主の分（精算の後に送る・赤字も）
+            if (absentee is not null && Colonial.AbsenteeRgo(region, s)) absentee[s.OwnerPopIndex] += absBill is null ? rent : rent - absBill[pi];   // R1：不在地主の分（精算の後に送る・赤字も）・(1990) c286pb 再点火の請求を引いた正味
             if (!s.IsRgo && rent > 0 && s.OwnerPopIndex == region.InvestorPopIndex
                      && !(s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].GrainChain))
                 region.Pops[s.OwnerPopIndex].IndustrialRentPerMonth += new MoneyPerMonth(rent);   // 工業レントの物差し（書き込みタグ。〔履歴 EconomyStep.cs#338〕
