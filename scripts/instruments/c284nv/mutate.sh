@@ -5,10 +5,10 @@ set -u
 base="$1"; work="$2"; out="$3"
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
-filt="FullyQualifiedName~StateBuildMarginalTests|FullyQualifiedName~StateBuildNetValue"
+filt="${FILT:-FullyQualifiedName~StateBuildMarginalTests|FullyQualifiedName~StateBuildNetValue}"
 : > "$out"
 printf 'mutant\ttest\toutcome\n' >> "$out"
-for m in ${MUTS:-m0 m1 m2 m3 m4 m5}; do
+for m in ${MUTS:-m0 m1 m2 m3 m4 m5 m6 m7}; do
   git -C "$repo" worktree remove --force "$work/mut" >/dev/null 2>&1
   git -C "$repo" worktree add --detach "$work/mut" "$base" >/dev/null 2>&1 || { echo "worktree failed $m" >> "$out"; continue; }
   if [ "$m" != m0 ]; then python -I -X utf8 "$here/mut.py" "$work/mut" "$m" >> "$work/mutate.log" 2>&1 || { printf '%s\tAPPLY\tfailed\n' "$m" >> "$out"; continue; }; fi

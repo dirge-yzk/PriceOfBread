@@ -12,7 +12,16 @@ M = {
  'm4': (DV, "dv = rg.Pops[pr.LaborPopIndex].Size * ((sh1 - sh0) * vB - (FactoryEquipment.Eligible(pr) ? 0.0 : lost)) * rk;"),
  'm5': (DV, "dv = Math.Max(0.0, rg.Pops[pr.LaborPopIndex].Size * ((sh1 - sh0) * vB - lost) * rk);"),
 }
-a, b = M[name]
-assert s.count(a) == 1, (name, s.count(a))
-open(p, 'wb').write(s.replace(a, b).encode('utf-8'))
+if name == 'm7':   # 計器の新の率から差し引きを外す（R1 が計器そのものを見ていることの確かめ）
+    p = os.path.join(tree, 'PriceOfBread.SimCore', 'Instruments', 'InstrumentsNsrate.cs')
+    s = open(p, 'rb').read().decode('utf-8')
+    a = "double dvNew = n * ((f1 - f0) * vB - lost) * rk;"
+    assert s.count(a) == 1
+    open(p, 'wb').write(s.replace(a, "double dvNew = n * ((f1 - f0) * vB) * rk;").encode('utf-8'))
+    print('applied', name); sys.exit(0)
+for nm in (['m1', 'm2'] if name == 'm6' else [name]):   # m6＝旧の規則（差し引きなし・W＝0 で旧の取り分 0）＝旗 0 の盤面
+    a, b = M[nm]
+    assert s.count(a) == 1, (nm, s.count(a))
+    s = s.replace(a, b)
+open(p, 'wb').write(s.encode('utf-8'))
 print('applied', name)
