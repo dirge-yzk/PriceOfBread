@@ -136,7 +136,7 @@ public class CrossBorderStageHeadTests
         Assert.Equal(2, stuck);
         // 中継の層が無い計画（行き先はどれも送り手でない）＝順は恒等
         int[] s2 = [0, 1, 0, 2]; int[] d2 = [3, 4, 5, 3];
-        Assert.Equal(new[] { 0, 1, 2, 3 }, MultiNationSim.DepartBeforeArrive(s2, d2, 6, out int stuck2));
+        Assert.Equal(Enumerable.Range(0, s2.Length).ToArray(), MultiNationSim.DepartBeforeArrive(s2, d2, 6, out int stuck2));
         Assert.Equal(0, stuck2);
     }
 
