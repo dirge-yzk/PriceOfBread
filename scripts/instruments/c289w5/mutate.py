@@ -12,6 +12,8 @@ if mu == 'mu2':
 elif mu == 'm2':
     sub('PriceOfBread.Tests/StateBuildSignalTests.cs', 'var c = w.Coef;\n        double h = HMonth(w);\n        const double eps = 1e-9;', 'if (set.Count >= 0) return;\n        var c = w.Coef;\n        double h = HMonth(w);\n        const double eps = 1e-9;')
 elif mu == 'm3':
+    sub('PriceOfBread.Tests/BuildFillOutsideTests.cs', 'private const double VaLimit = 1e12;', 'private const double VaLimit = double.PositiveInfinity;')
+elif mu == 'm4':
     sub('PriceOfBread.Tests/BuildFillOutsideTests.cs', 'private const double VaLimit = 1e12;', 'private const double VaLimit = 0.0;')
 elif mu == 'm0':
     pass

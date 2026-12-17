@@ -4,7 +4,7 @@ T="$1"; O="$2"; A="$3"
 S="$(cd "$(dirname "$0")" && pwd)"
 F="FullyQualifiedName~BuildFillOutsideTests"
 mkdir -p "$O"; : > "$O/mutation.txt"
-for mu in m0 mu2 m2 m3; do
+for mu in ${4:-m0 mu2 m2 m3 m4}; do
   git -C "$T" checkout -q -- .
   python -I -X utf8 "$S/mutate.py" "$T" "$mu" > /dev/null
   echo "== $mu  差分 $(git -C "$T" diff --stat | tail -1)" >> "$O/mutation.txt"
