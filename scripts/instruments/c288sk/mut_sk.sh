@@ -6,7 +6,7 @@ set -u
 T=$1; O=$2; S=$3
 mkdir -p "$O"
 printf 'mut\ttest\toutcome\n' > "$O/mut_table.tsv"
-for M in M0 M1 M2 M3 M4 M5; do
+for M in ${MUTS:-M0 M1 M2 M3 M4 M5 M6}; do   # 追記 2：MUTS で回す突然変異を選べる
   ( cd "$T" && git checkout -q -- PriceOfBread.SimCore )
   if [ "$M" != M0 ]; then python -I -X utf8 "$S/mut_sk.py" "$T" "$M" > "$O/$M.apply.txt" 2>&1 || { printf '%s\tAPPLY\tFAIL\n' "$M" >> "$O/mut_table.tsv"; continue; }; fi
   ( cd "$T" && dotnet build PriceOfBread.Tests -c Release --artifacts-path "$O/art" > "$O/$M.build.log" 2>&1 ) || { printf '%s\tBUILD\tFAIL\n' "$M" >> "$O/mut_table.tsv"; continue; }
