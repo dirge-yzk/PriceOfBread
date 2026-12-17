@@ -1,0 +1,5 @@
+MUT m5 PriceOfBread.SimCore/Diplomacy.cs
+  失敗 PriceOfBread.Tests.UnificationPeaceAnnexTests.T11_併合した州の住民の闘争度は割譲と同じく直に足されない [1 s]
+  失敗 PriceOfBread.Tests.MilitancyLossFamineTests.L4_六か所は闘争度を直に足さない_SimCoreの走査 [79 ms]
+失敗!   -失敗:     2、合格:    13、スキップ:     0、合計:    15、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+rc=1

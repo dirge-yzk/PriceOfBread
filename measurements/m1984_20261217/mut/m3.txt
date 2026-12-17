@@ -1,0 +1,6 @@
+MUT m3 PriceOfBread.SimCore/Politics.cs
+  失敗 PriceOfBread.Tests.MilitancyLossFamineTests.L1_喪失の項は州の外国の分に比例する [103 ms]
+  失敗 PriceOfBread.Tests.MilitancyLossFamineTests.L2_徴兵の項は戦時だけ立ち兵が庶民に戻ると消える [29 ms]
+  失敗 PriceOfBread.Tests.MilitancyLossFamineTests.L3_意識が高く声の無い層でも闘争度の目標は喪失と飢えだけ [16 ms]
+失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+rc=1
