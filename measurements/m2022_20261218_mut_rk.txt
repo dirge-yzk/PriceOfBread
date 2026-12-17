@@ -1,0 +1,16 @@
+# (2022) c292rk 突然変異（使い捨ての木・c00b8804b・bash scripts/instruments/c292rk/mut_rk.sh）：M0＝書き換えなし・M1 塩の腕を外す・M2 原油の腕を外す・M3 原油の腕を鉱物の腕の後ろへ・M4 米酒のまま
+M0	RecipeKeyRenameTests.K1	Passed
+M0	RecipeKeyRenameTests.K2	Passed
+M0	LiquorFoldTests.S1	Passed
+M1	RecipeKeyRenameTests.K1	Failed
+M1	RecipeKeyRenameTests.K2	Failed
+M1	LiquorFoldTests.S1	Passed
+M2	RecipeKeyRenameTests.K1	Failed
+M2	RecipeKeyRenameTests.K2	Failed
+M2	LiquorFoldTests.S1	Passed
+M3	RecipeKeyRenameTests.K1	Failed
+M3	RecipeKeyRenameTests.K2	Failed
+M3	LiquorFoldTests.S1	Passed
+M4	RecipeKeyRenameTests.K1	Failed
+M4	RecipeKeyRenameTests.K2	Passed
+M4	LiquorFoldTests.S1	Failed
