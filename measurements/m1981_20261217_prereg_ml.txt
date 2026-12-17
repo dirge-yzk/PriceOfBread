@@ -1,0 +1,15 @@
+(1981) c284ml 事前登録（恒等・闘争度の 2 項の線 1）。枝 c284ml（5d290c6af から）。作者の裁定に頼る所なし（推奨の下準備・種類は恒等）。
+[1] 恒等の線・予言 0：Politics.Step の闘争度の目標の 3 項（法の隔たり voice・民族 minorityMil×inclusionLeft・飢え famineMil）を static 関数 Politics.MilitancyTargetTerms へ出す。足す順（voice+minorityMil+famineMil）と ×inclusionLeft の位置は呼び手・関数とも元のまま。係数のリテラル・計算の順序は変えない。係数 SoeSaleMilitancyCeil（名簿 303・値 0.0）と World.CanSellFactory の売却の門 2 行（係数 0 で一度も評価されない）を消す。新しい状態・旗・係数・崖は足さない（A102）。
+    浮動小数の順序が変わる箇所：なし（式の移動だけ。紙の台本の旧新の食い違い 0）。
+[2] 消す物：SoeSaleMilitancyCeil（Coefficients.p09_kingship_tax.cs:74）・World.cs:1956〜1957（売却の門）・DormantIdentityTests.cs:274 の名・flag_life.tsv:77・StateFactoryTests.cs:183〜191 の点火の半分（消した名の試験＝区外の削除でなく消した機能の試験。試験の名は〈闘争度の高い資本家にも黒字の国営工場は売れる〉へ）。
+    読み手の grep（5d290c6af）：SimCore＝Coefficients.p09 と World.cs の 2 か所だけ・Tests＝DormantIdentityTests・StateFactoryTests・Runner 0・App 0・Display 0・scripts＝flag_life.tsv 1・POB_COEF の名＝係数の反射（名が消えれば無い名＝例外・台本での指定 0）・SaveGame は欄の反射で名の表なし。docs は履歴・台帳（S05-H023 の錨を World.cs:1944:CanSellFactory へ取り直す）。
+    名簿の足し：RetiredNameRosterTests に DeletedMl1981 を 1 行。
+    残す物（触れない）：名簿 300・301・302・312・315・317・323・328・330・355（Politics.cs の値）・p09 の 23・136・158・219・245・249・302・334・379・MilVoice/MilNation/MilFamine の写しと Clamp01・Toward（呼び手に残す）。
+    他の線との重なり：World.cs は dn が注の行（:300〜:790 ほか）・ml は :1955〜1957 だけで行は重ならない。Politics.cs・p09・StateFactoryTests は ml だけ。RetiredNameRosterTests は dn と ml が 1〜2 行ずつ足す（衝突したら両方残す）。
+[3] 足す試験 1 本：MilitancyTargetTermsTests（M1）＝作った盤面（EthnicEnabled・3 項とも 0 でない・和が 1 で切れない）で、関数の 3 項が欄 MilVoice・MilNation・MilFamine とビットで一致し、Toward(旧, Clamp01(声+民族+飢え), 速さ) が 1 四半期後の闘争度とビットで一致する。突然変異 1＝呼び手の和の順を (飢え+民族)+声 に替える → M1 が赤（measurements/m1981_20261217_mutation_ml.txt）。突然変異 0（盤面が 3 項そろわない旧の形）は緑のままだった＝盤面を散らして直した。
+    ソースを走査する番人（㉘）の束 fixed28 を回す。件数の予言：書き換わる件数 0（MinorityMilitancyDrive・FamineDrive の呼び手は Politics.cs の中で 1 か所のまま・関数へ移るだけ）。
+    書き換える試験：StateFactoryTests 1 本（消した名の試験・点火の半分を削除）・DormantIdentityTests 1 行・RetiredNameRosterTests 1 行（足し）。
+[4] 腕 Z への宣言（合流が dn・zm と同じ木で段 2 に渡す）：素の 5 種・計器つき 10 種が m1979 と名乗り行を除いて全行一致。宣言は行の鍵のずれだけ＝Politics.cs の MilitancyTargetTerms 関数の挿入（Step の定義より前）で Step 以降の呼んだ行（CallerLineNumber）が +14 行ずれる・World.cs:1956 より後が −2 行ずれる（腕 Z の既知の揺れ）。--tests-delta は +1（M1）−0（StateFactoryTests は本数を保つ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。自前の ident は回さない。
+
+[追記・全試験の後] FlagLifeTableTests の読み損ねの床（行数 >= 96）が、表から SoeSaleMilitancyCeil の 1 行を消して 95 行になり赤（予言から漏れた件数の番人＝★(764) の静的な件数・消した行の分だけ −1）。床を 95 へ（読み損ねの検知の目的は同じ・件数は消した行数と一致）。結果の後の変更と名乗る。

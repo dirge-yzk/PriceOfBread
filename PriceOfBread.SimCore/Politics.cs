@@ -116,6 +116,18 @@ public static class Politics
         return w.BaseCoercion * w.Legitimacy * w.FiscalFundingRatio.Value;
     }
 
+    /// <summary>(1981) 闘争度の目標の 3 項＝法（政治）の隔たり・民族（×排除の残り）・飢えを返す（足す順は呼び手の voice＋nation＋famine のまま）。
+    /// [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。</summary>
+    internal static (double Voice, double Nation, double Famine) MilitancyTargetTerms(World w, Coefficients c, Pop p, double[] regimeCoord, double inclusionLeft)
+    {
+        double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
+        double minorityMil = MinorityMilitancyDrive(w, c, p);
+        if (w.EthnicEnabled)
+            minorityMil *= inclusionLeft;
+        double famineMil = FamineDrive(p, c);
+        return (voice, minorityMil, famineMil);
+    }
+
     public static void Step(World w, Coefficients c)
     {
         if (!w.PoliticsEnabled) return;
@@ -160,12 +172,7 @@ public static class Politics
             if (p.LivingRef < 0) p.LivingRef = p.NeedFill;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
-            double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
-            double minorityMil = MinorityMilitancyDrive(w, c, p);
-            if (w.EthnicEnabled)
-                minorityMil *= inclusionLeft;
-            // [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。
-            double famineMil = FamineDrive(p, c);
+            var (voice, minorityMil, famineMil) = MilitancyTargetTerms(w, c, p, regimeCoord, inclusionLeft);
             // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／飢餓の 3 本（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
             {
                 p.MilVoice = voice;

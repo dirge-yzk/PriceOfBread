@@ -74,7 +74,6 @@ UnificationV1Only	1	器	-	-	-			12-11 棚卸し 3-2. 器：p09:56 ／ Formations
 DynMandateFoodWeight	1	重み	-	-	-			
 SeizureResistanceWeight	1	重み	-	-	-			
 SeizureInvestmentChill	1	重み	-	-	-			
-SoeSaleMilitancyCeil	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
 PrivilegeLedgerEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:13 ／ EconomyStep.cs:663・:1747・:1751・:1760・Fiscal.cs:44・:63・:76・:77 ／ 特権の記帳 ／／ 3-1. 器（本文で名指し）
 PrivilegeStripMilitancy	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:14 ／ Privileges.cs:89・:91 ／ 特権を剥がすと闘争度が上がる ／／ 3-1. 器（本文で名指し）
 PrivilegeMonopolyInLedger	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:15 ／ EconomyStep.cs:1759・:1760 ／ 独占を記帳する ／／ 3-1. 器（本文で名指し）

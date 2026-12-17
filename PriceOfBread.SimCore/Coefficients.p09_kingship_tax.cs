@@ -71,7 +71,6 @@ public sealed partial class Coefficients
     public double SeizureResistanceWeight = 1.0;       // 抵抗＝これ×資本家ブロックの政治力（InterestGroups.Blocs.Modern）×奪われる持分
     public double SeizureInvestmentChill = 1.0;        // 資本逃避＝Region.SeizureChill＋＝これ×奪った持分（私的投資予算に ×(1−chill)）
     public double SeizureChillDecay = 0.1;             // 資本逃避の月次減衰（chill ×= 1−これ）
-    public double SoeSaleMilitancyCeil = 0.0;   // 量は既存の Pop.Militancy（闘争度0..1）＝他の「政府への不満」の読み手と同じ物差し（新しい不満の定義を作らない）
     public int StateTargetMax = 99;                    // 国営工場カウンターの上限（作者仕様＝0〜99）
 
 

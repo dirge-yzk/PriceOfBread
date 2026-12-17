@@ -84,6 +84,7 @@ public class RetiredNameRosterTests
         ("DeletedJs1931", new Regex(@"\b(JointStockInvestBonus|DiscoveryNeedHalfInstitution|JointStock|JointStockRow)\b|\bDiscoveryField\.Institution\b", RegexOptions.Compiled), "2026-12-12（台帳 A078〈特許〉〈株式会社〉の行を両方廃止）・2026-12-06（名簿 185「固定倍率は全て消す予定」）", "(1931) c272js 株式会社の行と倍率 JointStockInvestBonus（1.6）と制度の分野を消した（World.JointStock・Discovery.JointStockRow・半分点 DiscoveryNeedHalfInstitution ごと）"),
         ("DeletedCb1970", new Regex(@"\b(PrevForeignDebt|AdjustClaims)\b", RegexOptions.Compiled), "2026-12-17", "(1970) c282cb 線 B（名簿 338・339）：債権の差分の配り CapitalMarket.AdjustClaims と前の四半期の外債の写し World.PrevForeignDebt を消した＝債権は四半期の末の合わせ CapitalMarket.AlignClaims の 1 本（作者「全て推奨で」で推奨を採った）"),
         ("DeletedMc1982", new Regex(@"\b(MonthsPerClearing|ClearingsPerYear|_worldImpByGood)\b", RegexOptions.Compiled), "2026-12-17", "(1982) c284dn 上書き 27 (b) ⑤：いつも 1 の単位の助け 2 つと App の書くだけの欄を消した（清算 1 回＝1 か月・年換算は Calendar.MonthsPerYear）。LastTariffRevenuePerClearing は別の名＝単語の境で当たらない"),
+        ("DeletedMl1981", new Regex(@"\bSoeSaleMilitancyCeil\b", RegexOptions.Compiled), "2026-12-17", "(1981) c284ml 名簿 303・係数 0 で一度も評価されなかった国営工場の売却の門（資本家の闘争度が高いと売れない）を門ごと消した"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

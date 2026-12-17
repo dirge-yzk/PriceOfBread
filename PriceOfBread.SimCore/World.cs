@@ -1953,8 +1953,6 @@ public sealed class World
         double profit = p.LastRevenue - p.LastCost;
         if (!(profit > 0) || !(p.SmoothedMargin > 0)) return (false, 0, "赤字で買い手がつかない");   // 黒字のみ売却可（否定形＝NaN も弾く）
         // 人工的なクールダウンは要らない）。〔履歴 World.cs#287〕
-        if (Coef.SoeSaleMilitancyCeil > 0 && r.Pops[r.InvestorPopIndex].Militancy > Coef.SoeSaleMilitancyCeil)
-            return (false, 0, "資本家が政府に不満");
         double price = UnitSalePrice(p, profit, r.SlotsPlaced);
         if (r.Pops[r.InvestorPopIndex].Savings.Value < price) return (false, price, "資本家の資金不足");   // 育っていないと買えない
         return (true, price, "売却可");
