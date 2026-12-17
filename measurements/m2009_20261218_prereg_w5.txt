@@ -1,0 +1,20 @@
+# (2009) c289w5 事前登録（試験だけ・SimCore 0 行・試験の数は変わらない）  2026-12-18
+[1] 恒等の線（試験だけ）。予言：全ての行が m2006 と名乗り行を除いて一致（腕 Z・素の 5 種・計器つき 10 種）。SimCore・Runner・App・Display は 0 行。
+[2] 変える物：PriceOfBread.Tests/BuildFillOutsideTests.cs の W5 だけ（:162〜220 付近）。消す物なし。
+  現状の穴：W5 は 〈U の率が 2h に置けない州〉を理由を問わず飛ばす（Signal が 2h でなければ skipped++）。ため、前提が壊れても緑になり得る（Assert.Equal(2h, Signal) に届かない）。
+  直し：飛ばす条件を診断した原因＝州の POP の器の外の個体の 1 人あたりの付加価値 v の絶対値の最大が有限でない、または 1e12 以上（診断した値は 1e15 の桁）に絞る。
+        それ以外で Signal が 2h にならなければ Assert.True（前提）で赤にする。選ばれた州の名・試した数・飛ばした数・州ごとの付加価値の最大を ITestOutputHelper に出す。失敗の文にも飛ばした州の名を入れる。
+  読み手の grep：BuildFillOutsideTests は他の試験・SimCore・scripts の読み手なし（scripts/instruments/c188vb と c285fo の突然変異の台本が名で選ぶだけ）。POB_COEF・SaveGame の名はなし。
+  他の線との重なり：c289dz（EconomyStep.cs と新しい試験 1 ファイル）・c289mu（Territory.cs）・c289ar（InstrumentsAbsRent.cs・Colonial.cs）と持ち主のファイルが重ならない。
+[3] 足す試験：新しい試験は足さない（W5 の中の前提の Assert を足す・テストの数は 4221 のまま）。
+  突然変異（使い捨ての木・出力は measurements/m2009_20261218_mut_w5.txt）：
+    M0 無変更 → W5 緑
+    μ2〈上流の口の掛けを戻す〉SelfPlay.cs の Consider(ri, starved, us) を us×FillOf(upstream) へ戻す → W5 赤（U の点数が 0.2h 以下＝T に +1・U は 0）
+    M2〈前提を壊す〉StateBuildSignalTests.SteerNonSeatSet を何もしない形（先頭で return）→ W5 赤（ジャマイカで Signal が 2h にならず前提の Assert が落ちる／全州が飛ばされても boards==1 で赤）。飛ばして緑にならないこと。
+    M3〈飛ばす条件を外す〉VaLimit を 0 へ（飛ばす条件が全て偽）→ W5 赤は予言しない（診断の確認＝ロンドンで前提の Assert が落ちる＝飛ばす条件が実際に働いている証拠として記録する）。
+  選ばれる州の予言：ジャマイカ（試した 6・飛ばした 5＝ロンドン・マンチェスター・バーミンガム・グラスゴー・ダブリン）。付加価値の最大は飛ばした州で 1e15 の桁・ジャマイカで 61。
+  ソースを走査する番人（㉘）の点検：W5 の中の変更だけ。工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言の表のどれも触れない＝書き換える件数の予言は 0。
+[4] 宣言（ident.sh の旗）：--tests-delta 0（--grown-ok・--added-tables・--cost-allow は無し）。合流の腕 Z に渡す。
+    浮動小数の順序が変わる箇所：なし（SimCore 0 行・診断の式は試験の中の読みだけで盤面を変えない＝MaxVaPerHead は読むだけ）。紙の台本の食い違いの数：0。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。作者の決まり：2026-11-16 ①〜⑦。A102（App・Display・Runner・EventRecord.cs は 0 行）。
+    門：突然変異の予言どおり・W5 緑・全試験は 1 回目の終わりに 1 回だけ（SKIPINS=1・Tests.Ui 込み）。

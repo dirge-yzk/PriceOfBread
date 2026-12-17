@@ -11,6 +11,28 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class BuildFillOutsideTests
 {
+    private readonly Xunit.Abstractions.ITestOutputHelper _out;
+    public BuildFillOutsideTests(Xunit.Abstractions.ITestOutputHelper o) { _out = o; }
+
+    /// <summary>(2009) c289w5 診断：U と同じ POP の器の外の個体の 1 人あたりの付加価値 v（StateBuildSignalTests.SteerNonSeatSet の Val と同じ式）の絶対値の最大。有限でない v が 1 つでもあれば +∞。</summary>
+    private static double MaxVaPerHead(World w, Region rg, Producer u)
+    {
+        var c = w.Coef; double mx = 0.0;
+        foreach (var q in rg.Producers)
+        {
+            if (q.LaborPopIndex != u.LaborPopIndex || Catalog.IsLaborGood(q.GoodId) || FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) || (q.Bankrupt && FactoryEquipment.Eligible(q))) continue;
+            if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) continue;
+            double pq = rg.Markets[q.GoodId].Price, mq = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, c) * (pq - mq);
+            if (!double.IsFinite(v)) return double.PositiveInfinity;
+            mx = Math.Max(mx, Math.Abs(v));
+        }
+        return mx;
+    }
+
+    /// <summary>(2009) 飛ばしてよい 1 人あたりの付加価値の桁（診断した原因＝連立が特異に近く 1e15 の桁へ飛ぶ）。</summary>
+    private const double VaLimit = 1e12;
+
     private static Scenario Fr(ulong s) => new()
     {
         Seed = s, StartYear = 1789, Kind = ScenarioKind.France, PoliticsEnabled = true, InitialPolity = Polity.Absolutist,
@@ -166,7 +188,7 @@ public class BuildFillOutsideTests
     {
         var built = new (int T, int U)[2];
         int boards = 0;
-        int tried = 0, skipped = 0;
+        int tried = 0, skipped = 0; var skippedNames = new List<string>(); string chosen = "";
         for (int k = 1; k < 2; k++)
         {
             // (2001) c288sk ㊴ 試験のバグ（盤面の前提）：ProfitAsPriceAll の連立（州の POP の器の外の個体を全て同時に置く）は、組の作り手の数によって特異に近くなり、
@@ -204,7 +226,12 @@ public class BuildFillOutsideTests
                 StateBuildSignalTests.ProfitAsPriceAll(w, rg);   // (1966) 点数は儲けの信号の率＝値段の比×h（T は h×(2−1)＝h）
                 double hM = w.GovBondRatePerYear.Value / 12.0;
                 StateBuildSignalTests.SteerNonSeat(w, rg, U, 2.0 * hM);   // 上流 U の 1 棟の限界の率を 2h へ（値段は本線の門の下のまま）
-                if (Math.Round(UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9) != Math.Round(2.0 * hM, 9)) { skipped++; continue; }   // (2001) 盤面の前提が立たない州は飛ばす
+                double sig = UtilityAgent.FacilityBuildScore(w, rg, U).Signal;
+                bool placed = Math.Round(sig, 9) == Math.Round(2.0 * hM, 9);
+                double va = MaxVaPerHead(w, rg, U);
+                _out.WriteLine($"W5 試 {tried} 州 {rg.Name} U={Catalog.Goods[U.GoodId].Name} T={Catalog.Goods[T.GoodId].Name} 率が2hに置けた={placed} 付加価値の最大={va:G6} 信号={sig:G9} 2h={2.0 * hM:G9}");
+                if (!placed && !(va < VaLimit)) { skipped++; skippedNames.Add(rg.Name); continue; }   // (2009) 飛ばすのは診断した原因（1 人あたりの付加価値が有限でないか桁の外）だけ
+                Assert.True(placed, $"前提：{rg.Name} は U の率が 2h に置けないが 1 人あたりの付加価値は有限で桁の中（{va:G6}）＝飛ばす原因ではない（信号 {sig:G9}・2h {2.0 * hM:G9}）");
                 Assert.True(Math.Abs(FactoryEquipment.FillOf(U) - 0.05) < 1e-9, "前提：U の能力の埋まり " + FactoryEquipment.FillOf(U));
                 Assert.Equal(2.0 * hM, UtilityAgent.FacilityBuildScore(w, rg, U).Signal, 9);
                 double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
@@ -212,12 +239,13 @@ public class BuildFillOutsideTests
                 Assert.True(sT < 2.0 * hM && sT > 2.0 * hM * 2.0 * 0.05, $"前提：本線 {sT} は上流の口の新の点数 2h 以上より小さく旧の規則の 0.2h 以下より大きい");
                 int t0 = T.StateTarget, u0 = U.StateTarget;
                 new UtilityAgent().DecideQuarter(w);
-                built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++;
+                built[k] = (T.StateTarget - t0, U.StateTarget - u0); boards++; chosen = rg.Name;
                 break;
             }
         }
         Assert.True(tried >= 1, "器の外の上流を持つ工場の州が無い");   // (2001) 対照の件数：試した州が 1 つ以上
-        Assert.True(boards == 1, $"盤面の前提（U の率を 2h に置ける）が立つ州が無い（試した {tried}・飛ばした {skipped}）");
+        _out.WriteLine($"W5 選ばれた州 {chosen}・試した {tried}・飛ばした {skipped}（{string.Join(",", skippedNames)}）");
+        Assert.True(boards == 1, $"盤面の前提（U の率を 2h に置ける）が立つ州が無い（試した {tried}・飛ばした {skipped}：{string.Join(",", skippedNames)}）");
         Assert.True(built[1].T == 0 && built[1].U >= 1, $"上流の口の U に棟・本線 T は 0（T {built[1].T}・U {built[1].U}）");   // 器の外の U は床の棟から +1（棟の数え＝切り捨ての棟＋1 は 1 より大きくなり得る）
     }
 }
