@@ -1635,7 +1635,7 @@ public static class EconomyStep
             m.Stock = Math.Max(0, available - sold); if (p2) scratch.F2Sold2[gi] = sold;   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ
             m.LastProduced = produced[gi]; if (food && !p2) { scratch.F2Avail1[gi] = available; scratch.F2CoreSold1[gi] = coreSold; scratch.F2CoreDem1[gi] = coreDemand; }
             m.LastSold = p2 ? m.LastSold + sold : sold;
-            m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : 0) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし
+            m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : (scratch.F2Avail1[gi] > 1e-12 ? 1.0 : 0)) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし
             m.LastShortage = p2 ? Math.Max(0, m.LastDemand - scratch.F2Avail1[gi]) : Math.Max(0, totalDemand - available);
             // ※価格形成（在庫ギャップ＋需給フロー）は日次へ移譲（MarketFlow.StepDay）。〔履歴 EconomyStep.cs#272〕
         }
