@@ -6,7 +6,8 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1990) c286pb 植民地の不在地主の産地の再点火の注文（事前登録 measurements/m1990_20261217_prereg_pb.txt の P1〜P5）。
 /// 規則：不在地主の産地（Colonial.AbsenteeRgo・首都の投資家が居る州）の注文の充足＝min(1, 首都の投資家の持ち高÷州の不在地主の注文の和)・在地の持ち主の予算は通さない・
-/// 請求は在地の口座が受けて④で送る地代の正味から引く（正味が負なら Colonial.RemitAbsenteeRent が首都の投資家から埋める）。
+/// 請求は在地の口座の支払いに載せず、④で持ち主へ払う地代と送る正味から引く（正味が負なら Colonial.RemitAbsenteeRent が首都の投資家から埋める）。
+/// 請求の額は売り手の側（首都の投資家と在地の持ち主の外の全ての層の貯蓄の増え）で読む＝エンジンの作業配列も在地の支払いの欄も読まない。
 /// 盤面は試験の中で置く：英とスペイン（種 83）のスペインのペルー州（銀の産地）で、不在地主の産地の産出を 0・作りたい量を正にし、在地の資本家の貯蓄を 0 にする。
 /// 期待は規則の式から手で決める（エンジンの作業配列を読まない）。突然変異の表は measurements/m1990_20261217/mutation_pb.txt。</summary>
 public class AbsenteeReignitionTests
@@ -47,37 +48,52 @@ public class AbsenteeReignitionTests
 
     private static double AbsRent(Board b) { double r = 0; foreach (var p in b.Abs) r += p.LastRevenue - p.LastCost; return r; }
 
-    /// <summary>P1：在地の持ち主の予算が 0 でも、首都の投資家が払えるなら止まった不在地主の産地の注文が払われる（請求＝在地の口座の支払いが正）。
+    /// <summary>1 か月を回し、売り手の側の受け取り（首都の投資家と在地の持ち主の外の全ての層の貯蓄の増えの和）と、国のお金の和（全ての層の貯蓄＋国庫）の増減を返す。</summary>
+    private static (double Receipt, double DMoney, double DInv, double DLocal) RunMonth(Board b)
+    {
+        var others = b.W.AllPops().Where(p => !ReferenceEquals(p, b.Inv) && !ReferenceEquals(p, b.Local)).ToList();
+        var s0 = others.Select(p => p.Savings.Value).ToArray();
+        double i0 = b.Inv.Savings.Value, l0 = b.Local.Savings.Value, m0 = b.W.TotalMoney.Value + b.W.Treasury.Value;
+        EconomyStep.Run(b.Col, b.W.Coef, 1.0, b.W.Bank, b.W);
+        double rec = 0; for (int k = 0; k < others.Count; k++) rec += others[k].Savings.Value - s0[k];
+        return (rec, b.W.TotalMoney.Value + b.W.Treasury.Value - m0, b.Inv.Savings.Value - i0, b.Local.Savings.Value - l0);
+    }
+
+    /// <summary>P1：在地の持ち主の予算が 0 でも、首都の投資家が払えるなら止まった不在地主の産地の注文が払われる（売り手の側の受け取りが正・在地の支払いの欄には載らない）。
     /// 対照（同じ盤面で首都の投資家の持ち高 0）は払われない。⚠突然変異 m3（B′ を外す＝在地の予算を通す旧の規則）で赤。</summary>
     [Fact]
     public void P1_在地の予算が0でも首都の投資家が払えるなら注文は払われる()
     {
-        var rich = Peru(1e9);
-        EconomyStep.Run(rich.Col, rich.W.Coef, 1.0, rich.W.Bank, rich.W);
+        var rich = Peru(1e6);
+        var r1 = RunMonth(rich);
         var none = Peru(0);
-        EconomyStep.Run(none.Col, none.W.Coef, 1.0, none.W.Bank, none.W);
-        _out.WriteLine($"払い（持ち高 1e9）={rich.Local.PaidPerMonth.Value:G6}・払い（持ち高 0）={none.Local.PaidPerMonth.Value:G6}・不在地主の産地 {rich.Abs.Count}・作りたい量 "
+        var r0 = RunMonth(none);
+        _out.WriteLine($"受け取り（持ち高 1e6）={r1.Receipt:G6}・受け取り（持ち高 0）={r0.Receipt:G6}・在地の払い {rich.Local.PaidPerMonth.Value:G6}・不在地主の産地 {rich.Abs.Count}・作りたい量 "
             + string.Join(",", rich.Abs.Select(p => $"{Catalog.Goods[p.GoodId].Name}:{p.DesiredOutput:G4}/{p.Output:G4}")));
-        Assert.True(rich.Local.PaidPerMonth.Value > 0, $"首都の投資家が払えるのに注文が払われない（{rich.Local.PaidPerMonth.Value:G6}）");
-        Assert.Equal(0.0, none.Local.PaidPerMonth.Value);
+        Assert.True(r1.Receipt > 0, $"首都の投資家が払えるのに注文が払われない（売り手の受け取り {r1.Receipt:G6}）");
+        Assert.Equal(0.0, rich.Local.PaidPerMonth.Value);
+        Assert.Equal(0.0, r0.Receipt, 9);
     }
 
     /// <summary>P2＋P3：払った請求の額だけ首都の投資家へ着く正味が減り（首都の投資家の増減＝不在地主の地代−請求）、在地の口座は素通しで増減 0（負に残らない）。
     /// ペルー州は産出 0 で地代がほぼ 0＝正味は負＝首都の投資家が既にある送金の道で埋める（湧かない＝首都の投資家の減りと請求−地代が同じ額）。
-    /// ⚠突然変異 m1（正味から引かない）で赤。</summary>
+    /// 在地の持ち主の所得・支払い・地代の欄は請求の分だけ膨らまない（盤面の地代 0＝旧の止まった形と同じ 0）。国のお金の和は増減 0（湧かない）。
+    /// ⚠突然変異 m1（正味から引かない）と m5（請求を在地の支払いに載せる前の形）で赤。</summary>
     [Fact]
     public void P2_P3_請求は送る正味から引かれ在地の口座は素通しで首都の投資家が埋める()
     {
         var b = Peru(1e6);   // 持ち高は注文（約 243）より厚く・貯蓄の桁を小さく（1e9 の桁は丸めが 1e-7）
-        double i0 = b.Inv.Savings.Value, l0 = b.Local.Savings.Value;
-        EconomyStep.Run(b.Col, b.W.Coef, 1.0, b.W.Bank, b.W);
-        double bill = b.Local.PaidPerMonth.Value, rent = AbsRent(b);
-        double di = b.Inv.Savings.Value - i0, dl = b.Local.Savings.Value - l0;
-        _out.WriteLine($"請求={bill:G6}・地代={rent:G6}・首都の投資家の増減={di:G6}・在地の増減={dl:G6}");
+        var (bill, dm, di, dl) = RunMonth(b);
+        double rent = AbsRent(b);
+        _out.WriteLine($"請求（売り手の受け取り）={bill:G6}・地代={rent:G6}・首都の投資家の増減={di:G6}・在地の増減={dl:G6}・お金の和の増減={dm:G6}・在地の所得 {b.Local.EarnedPerMonth.Value:G6}・支払い {b.Local.PaidPerMonth.Value:G6}・地代 {b.Local.LandRentPerMonth.Value:G6}");
         Assert.True(bill > 0, "前提が崩れた：請求が立たない");
         Assert.True(rent - bill < 0, $"前提が崩れた：正味が負でない（地代 {rent:G6}・請求 {bill:G6}）");
+        Assert.Equal(0.0, dm, 6);
         Assert.Equal(rent - bill, di, 6);
         Assert.Equal(0.0, dl, 6);
+        Assert.Equal(0.0, b.Local.EarnedPerMonth.Value, 9);
+        Assert.Equal(0.0, b.Local.PaidPerMonth.Value, 9);
+        Assert.Equal(0.0, b.Local.LandRentPerMonth.Value, 9);
         Assert.True(b.Local.Savings.Value >= 0, $"在地の口座が負に残った（{b.Local.Savings.Value:G6}）");
     }
 
@@ -120,14 +136,12 @@ public class AbsenteeReignitionTests
     [Fact]
     public void P5_充足は首都の投資家の持ち高に連続()
     {
-        var full = Peru(1e9);
-        EconomyStep.Run(full.Col, full.W.Coef, 1.0, full.W.Bank, full.W);
-        double billFull = full.Local.PaidPerMonth.Value;
+        var full = Peru(1e6);
+        double billFull = RunMonth(full).Receipt;
         Assert.True(billFull > 0, "前提が崩れた：満額の請求が立たない");
         double held = billFull / 4;
         var part = Peru(held);
-        EconomyStep.Run(part.Col, part.W.Coef, 1.0, part.W.Bank, part.W);
-        double billPart = part.Local.PaidPerMonth.Value;
+        double billPart = RunMonth(part).Receipt;
         _out.WriteLine($"満額の請求={billFull:G6}・持ち高 {held:G6} の請求={billPart:G6}・首都の投資家の残り={part.Inv.Savings.Value:G6}");
         Assert.True(billPart > 0, $"持ち高が正なのに請求が 0（{billPart:G6}）＝連続でない");
         Assert.True(billPart <= held * (1 + 1e-9), $"請求 {billPart:G6} が首都の投資家の持ち高 {held:G6} を超えた＝払えない注文を作った");
