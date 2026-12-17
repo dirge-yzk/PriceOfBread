@@ -3,10 +3,10 @@
 #   基線の生・腕の生＝計器つきの帯の生（satneeds_s<k>.tsv・pop_s<k>.tsv・nationgood_s<k>.tsv・fiscal_s<k>.tsv を読む）。
 #   合流が M にそのまま掛ける（腕の生＝M の生）。腕に基線を渡すと〈何もしない実装〉の盤面＝食の帯は 0 件。
 # 出すもの：
-#   [band] 線の止める線〈食の帯〉：国ごと・種ごとに F＝食の充足の平均（satneeds.foodFillLastMonth の全行の平均）と
+#   [band] 記録〈食の帯〉（追記 2 で止める線から記録へ下げた＝作者 2026-11-16 ①）：国ごと・種ごとに F＝食の充足の平均（satneeds.foodFillLastMonth の全行の平均）と
 #          D＝飢えの死の‰（年あたり＝1000×Σ deathsFamineK÷Σ popMeanK×4・pop の scope=N の行）を数え、
 #          基線の 10 種の [最小, 最大] を帯とし、腕の 10 種の中央値が帯の外へ出た国を数える。
-#          止める線＝悪い側（F が帯の下・D が帯の上）の件数の合計が 4 以上。良い側は記録。
+#          悪い側（F が帯の下・D が帯の上）と良い側の件数を出す。全て記録（門にしない）。腕で欠けた国は国名で出す。
 #          国＝基線と腕の両方の全ての種に出る国（ほかは記録の行に数だけ）。
 #   [pred] 記録の予言：酒の世界の産出額÷(ビール＋蒸留酒)（2 つの数え方＝nationgood の producedQty×priceMeanGold と
 #          outputSum×priceMeanGold）・麦の世界の需要・専売の収入（fiscal の ledgerStateMonopolyPerMonth の和）の 腕÷基線。
@@ -19,7 +19,6 @@ NS = int(sys.argv[4]) if len(sys.argv) > 4 else 10
 SEEDS = list(range(S0, S0 + NS))
 LIQ_NEW = {'酒'}
 LIQ_OLD = {'ビール', '蒸留酒'}
-STOP_AT = 4
 MUT = float(os.environ.get('POB_SK_MUTFILL', '1'))
 ARMOFF = int(os.environ.get('POB_SK_ARMOFF', '0'))   # 腕の種のずらし（記録の確かめだけ：種 11〜20 の生を腕に当てる時 10）
 
@@ -82,6 +81,9 @@ def band():
         names = set.intersection(*(set(x) for x in B + A))
         allnames = set.union(*(set(x) for x in B + A))
         skipped += len(allnames - names)
+        for n in sorted(allnames - names):
+            inb = all(n in x for x in B); ina = all(n in x for x in A)
+            out.append(f'{metric}\t{n}\t欠け\t基線の全種に={"ある" if inb else "欠けあり"}\t腕の全種に={"ある" if ina else "欠けあり"}')
         for n in sorted(names):
             bv = [x[n] for x in B]
             av = statistics.median([x[n] for x in A])
@@ -95,7 +97,7 @@ def band():
     for line in out:
         print('[band]\t' + line)
     print(f'[band] 悪い側={worse}（F 下={tot["F_low"]}・D 上={tot["D_high"]}）良い側={tot["F_high"] + tot["D_low"]}（記録）'
-          f' 止める線＝悪い側 {STOP_AT} 以上 → {"止める" if worse >= STOP_AT else "通る"}')
+          f' 記録だけ（門にしない・追記 2）')
 
 
 def world_sums(d, s):
@@ -122,7 +124,7 @@ def world_sums(d, s):
 
 def pred():
     b = [world_sums(BASE, s) for s in SEEDS]
-    a = [world_sums(ARM, s) for s in SEEDS]
+    a = [world_sums(ARM, s + ARMOFF) for s in SEEDS]
     names = ['酒の産出額（producedQty×値）', '酒の産出額（outputSum×値）', '麦の需要', '専売の収入']
     for k, nm in enumerate(names):
         rs = [x[k] / y[k] for x, y in zip(a, b) if y[k] > 0]
