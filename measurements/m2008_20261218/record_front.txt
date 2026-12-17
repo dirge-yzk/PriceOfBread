@@ -1,0 +1,48 @@
+(2008) c289mu 前半の記録（署名：Claude Opus 5.5）
+
+== 作ったフォルダ
+D:/PoB_work/wt_c289mu（worktree）・D:/PoB_work/c289mu_work（作業）・D:/PoB_work/c289mu_art（隔離ビルド）
+使い捨て：D:/PoB_work/c289mu_work/mut（突然変異の worktree・消した）・D:/PoB_work/c289mu_mutart（消した）
+
+== コミット
+b26ba8e2d 事前登録（measurements/m2008_20261218_prereg_mu.txt・紙の台本 overlap.py・gate_mu.py と出力）
+d46f8754a 挙動（Territory.Opportunity から (1−失業÷人口) を外す・試験 4 本・MilitaryTests の 1 件の書き換え）
+この記録のコミット：突然変異の台本と出力・WriterRatchetTests の宣言の表 3 行の取り直し
+
+== 突然変異（㉚・使い捨ての木 d46f8754a・台本 scripts/instruments/c289mu/mut.sh と mut_repl.py・出力 mut_M0〜M3.txt）
+         U1  U1b U2  U3
+ M0 対照  緑  緑  緑  緑
+ M1 旧の形 赤  赤  緑  緑   ＝旗 0（何もしない実装）で単体の門が落ちる
+ M2 押し無 赤  緑  赤  緑
+ M3 稼ぎ無 赤  緑  緑  赤
+事前登録 7. の表と全て一致。
+
+== 走査の束（㉘・pob_filter fixed28・木 d46f8754a・隔離ビルド D:/PoB_work/c289mu_art）
+168 本中 165 緑・3 赤＝全て WriterRatchetTests.計算量の見た件数は宣言した表を超えない（軌道の件数の写し）
+ item 2  建設：見た生産者（旬）          宣言 5081 → 実測 5198（+2.3%）
+ item 11 外交：覇権の判定の国×国        宣言 4888773 → 実測 3170839（10 % を超えて下がった）
+ item 38 中身の無い物：人数 0 の POP×月  宣言 124893 → 実測 127979（+2.5%）
+直し：★(749)〈軌道の件数を写しただけの番人〉として 3 行を実測へ取り直した（機構の向きと大きさを主張しない物）。
+ 事前登録 9. の予言に無い取り直し＝〈結果の後の取り直し〉と名乗る（★(764) の〈予言と一致〉ではない）。
+ 合流で dz と合わせた木では値が変わる＝合流が合わせた木の実測へ取り直す前提（(2006) と同じ）。
+取り直しの後に WriterRatchetTests のクラスだけを回し直した（結果は下の追記）。
+
+== 書き換えた試験（区分・前と後）
+PriceOfBread.Tests/MilitaryTests.cs:1843 と :1859〜1860 移民の引力は兵士の未払いを失業に数えない（㉜ の改め・事前登録 9. の予言の 1 件）
+ 前：Assert.True(Opportunity < o0,〈民間の失業が移民の引力を下げない〉)
+ 後：Assert.Equal(o0, Opportunity)（民間の失業の率を直に上げても機会は動かない）・前半の兵士の未払いの Assert.Equal は残る
+ 注：★(161) の突然変異〈兵士の失業も足す（旧）〉は、直の項が無くなったので的が無い（兵士の未払いを数えない性質は新しい形では構造で成り立つ）。
+PriceOfBread.Tests/WriterRatchetTests.cs:409・:436・:548（★(749)・前と後は上の表）
+
+== 足した試験
+PriceOfBread.Tests/OpportunityUnempOnceTests.cs（U1・U1b・U2・U3）＝--tests-delta +4
+
+== 対象の試験（1 回目）
+OpportunityUnempOnceTests・MilitaryTests.移民の引力・TerritoryTests＝15 本緑（木 d46f8754a の作業ツリー）
+
+== 待ちと覗き
+前面の waitmark：7 回（探り 1・紙の台本 2・試験 1・走査の束 2）・覗き 1 回（突然変異の出力の一覧）・hook に止められた回数 0
+フルスイートは回していない（前半の担当の決まり＝後半が腕の前の反証役の指摘を直した後に回す）。
+
+== 追記（取り直しの後）
+WriterRatchetTests のクラスだけを回し直した：62 本緑（赤 0）。

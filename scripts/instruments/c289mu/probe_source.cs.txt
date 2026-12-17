@@ -1,0 +1,43 @@
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(2008) c289mu の使い捨ての探り（事前登録の材料・コミットしない）。</summary>
+public class OpportunityUnempOverlapProbe
+{
+    private static string Row(string tag, int month, Region r, Coefficients c)
+    {
+        double pop = r.SumPopulation(), unemp = 0, nf = 0, ns = 0, earn = 0;
+        foreach (var p in r.Pops) if (!p.IsSoldier) unemp += p.Size * p.UnemploymentRate.Value;
+        foreach (var p in r.Pops) if (p.IsCommoner) { nf += p.NeedFill * p.Size; ns += p.Size; earn += p.EarnedPerMonth.Value; }
+        double d = Politics.AvgRegionDiscontent(r, c);
+        double push = System.Math.Max(Territory.OpportunityFactorFloor, 1.0 - d - c.CrimePushWeight * r.CrimeRate);
+        return $"{tag}\t{month}\t{r.Name}\t{pop:G6}\t{unemp / pop:G6}\t{d:G6}\t{push:G6}\t{Territory.Opportunity(r, c):G6}\t{r.FoodFill:G6}\t{nf / ns:G6}\t{earn:G6}";
+    }
+
+    [Fact]
+    public void Probe()
+    {
+        string? outp = System.Environment.GetEnvironmentVariable("POB_MU_PROBE");
+        if (outp is null) return;
+        var lines = new System.Collections.Generic.List<string> { "tag\tmonth\tregion\tpop\tu\tD\tpush\topp\tfoodfill\tneedfill\tearn" };
+        foreach (ulong seed in new ulong[] { 41 })
+        {
+            var a = new Simulation(NationConfig.Britain().ToScenario(seed), new NullAgent());
+            var b = new Simulation(NationConfig.Britain().ToScenario(seed), new NullAgent());
+            a.Run(8); b.Run(8);
+            int ri = 0; double best = -1;
+            for (int i = 0; i < a.World.Regions.Count; i++) { double s = a.World.Regions[i].SumPopulation(); if (s > best) { best = s; ri = i; } }
+            var rb = b.World.Regions[ri];
+            foreach (var pr in rb.Producers) if (!Catalog.IsLaborGood(pr.GoodId) && pr.GoodId != Catalog.FarmLaborId) { pr.Capacity = 0; pr.Scale = 0; pr.BuiltScale = 0; pr.Bankrupt = true; }
+            for (int m = 0; m <= 6; m++)
+            {
+                lines.Add(Row($"A{seed}", m, a.World.Regions[ri], a.World.Coef));
+                lines.Add(Row($"B{seed}", m, rb, b.World.Coef));
+                for (int d = 0; d < Calendar.DaysPerMonth; d++) { a.StepDay(); b.StepDay(); }
+            }
+        }
+        System.IO.File.WriteAllLines(outp, lines);
+    }
+}

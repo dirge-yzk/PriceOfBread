@@ -22,6 +22,8 @@ public class ImmigrationDemandSaveObTests
     {
         var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new UtilityAgent());
         sim.StartWarmup();
+        // (2008) c289mu：越境の差を新の規則の道（不満度）で作る＝奇数番の国の平民の参照点を充足 +1.0 に置く（旧の盤面は直の項＝国ごとの失業の差が差を作っていた・事前登録 m2008 追記 15.）
+        for (int i = 1; i < sim.Nations.Count; i += 2) foreach (var p in sim.Nations[i].World.AllPops()) if (p.IsCommoner) p.LivingRef = p.NeedFill + 1.0;
         int positive = 0;
         for (int q = 0; q < 12 && positive == 0; q++)
         {
