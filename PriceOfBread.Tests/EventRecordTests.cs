@@ -114,8 +114,8 @@ public class EventRecordTests
                     C(EventForm.Bonanza, [EventRef.Place(R), EventRef.ActorOf(ww)], [s0], $"{Y} {R.Name}で{s0}の大鉱脈が見つかった（{who}）");
                     C(EventForm.Plantation, [EventRef.Place(R), EventRef.ActorOf(ww)], [s0], $"{Y} {R.Name}で{s0}の植林が始まった（{who}）");
                 }
-                foreach (string? oldName in new[] { null, "職人" })
-                    C(EventForm.RecipeOvertook, [EventRef.Place(R), EventRef.Scope(A)], [s0, s1, oldName ?? "旧製法"], $"{Y} {R.Name}：{s0}の{s1}が{oldName ?? "旧製法"}を上回った（旧設備の座礁）");
+                foreach (string oldName in new[] { "木造", "工房" })
+                    C(EventForm.RecipeOvertook, [EventRef.Place(R), EventRef.Scope(A)], [s0, s1, oldName], $"{Y} {R.Name}：{s0}の{s1}が{oldName}を上回った（旧設備の座礁）");
                 C(EventForm.ArtisansRuined, [EventRef.Place(R), EventRef.Scope(A)], [s0], $"{Y} {R.Name}：{s0}の職人が没落（工場化）");
                 C(EventForm.UnregisteredLandmass, [EventRef.Place(R), EventRef.Scope(A)], [], $"{Y} {R.Name}州はlandmass.json未登録＝IsPort=falseへ倒した（沈黙回避）");
                 C(EventForm.CurrencyReform, [a], [d2, d0], $"{Y} {A.Name}が通貨改革（新平価{d2:F2}・焼却{d0:F0}）");

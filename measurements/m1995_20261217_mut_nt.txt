@@ -1,0 +1,25 @@
+(1995) c287nt 突然変異の表（後半の回し直し・使い捨ての木 D:/PoB_work/c287nt_work/mut_tree2・木のコミット 080534261＝反証役の指摘を反映した形・台本 scripts/instruments/c287nt/mut_nt.sh と mut_nt.py・試験 RecipeOvertakeNameTests）
+生：D:/PoB_work/c287nt_work/mut_logs2/mut_M*.trx・.log（前半の 64b61d8a7 の表の生は D:/PoB_work/c287nt_work/mut_logs・結果は同じ 20 行）
+変異	試験	結果
+M1	N1	Failed
+M1	N2	Passed
+M1	N3	Passed
+M1	N4	Passed
+M2	N1	Passed
+M2	N2	Passed
+M2	N3	Passed
+M2	N4	Failed
+M3	N1	Passed
+M3	N2	Passed
+M3	N3	Passed
+M3	N4	Failed
+M4	N1	Failed
+M4	N2	Passed
+M4	N3	Passed
+M4	N4	Passed
+M5	N1	Passed
+M5	N2	Passed
+M5	N3	Failed
+M5	N4	Passed
+予言（事前登録 6・13 (3)）との照合：M1→N1 赤・M2→N4 赤（N2 は緑の予言どおり）・M3→N4 赤・M4→N1 赤・M5→N3 赤＝全て予言どおり。赤は全て Assert の不一致（翻訳の失敗ではない）。
+元の形（080534261）の N1〜N4 はフルスイート（D:/PoB_work/c287nt_work/suite/trx）で読む。

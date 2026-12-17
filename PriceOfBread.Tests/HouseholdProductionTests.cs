@@ -119,7 +119,7 @@ public class HouseholdProductionTests
         int seen = 0;
         foreach (var w in Worlds())
             foreach (var r in w.Regions)
-                foreach (var p in r.Producers.Where(p => p.RecipeName == "職人" && p.GoodId == Catalog.ClothingId))
+                foreach (var p in r.Producers.Where(p => p.RecipeName == Improvement.ArtisanRecipeName && p.GoodId == Catalog.ClothingId))
                 {
                     seen++;
                     Assert.Equal(1.8 * 7.0 * 0.6, p.Productivity, 12);
@@ -135,7 +135,7 @@ public class HouseholdProductionTests
         foreach (var w in Worlds())
             foreach (var r in w.Regions)
             {
-                var def = r.Producers.First(p => p.GoodId == Catalog.ClothingId && p.RecipeName != "家内工業" && p.RecipeName != "職人");   // 比較の相手＝同じ財の既定の行
+                var def = r.Producers.First(p => p.GoodId == Catalog.ClothingId && p.RecipeName != "家内工業" && p.RecipeName != Improvement.ArtisanRecipeName);   // 比較の相手＝同じ財の既定の行
                 foreach (var row in r.Producers.Where(p => p.RecipeName == "家内工業"))
                 {
                     seen++;
@@ -157,7 +157,7 @@ public class HouseholdProductionTests
             var r = w.Regions[0];
             foreach (var gid in new[] { Catalog.ClothingId, Catalog.BeerId, Catalog.CheeseId })
             {
-                var def = r.Producers.First(p => p.GoodId == gid && p.RecipeName != "家内工業" && p.RecipeName != "職人");
+                var def = r.Producers.First(p => p.GoodId == gid && p.RecipeName != "家内工業" && p.RecipeName != Improvement.ArtisanRecipeName);
                 Assert.NotEqual("家内工業", World.FindFactory(r, gid)!.RecipeName);
                 // 既定の行の門を閉じても（未発見の産地の扱い）、動詞は手仕事の行へ付け替わらない＝門が閉じた既定の行（または職人）を返す
                 int row = def.SiteRow; bool found = def.SiteFound;

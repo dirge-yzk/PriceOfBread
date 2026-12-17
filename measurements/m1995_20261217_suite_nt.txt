@@ -1,0 +1,14 @@
+(1995) c287nt フルスイート（後半・SKIPINS=1・Tests.Ui 込み・split_suite.sh）
+回した木：080534261（反証役の指摘を反映した形・SimCore はこの後 0 行）。作業フォルダ D:/PoB_work/c287nt_work/suite（trx は trx/）。suite.txt の sha256 の頭 93da012759d88934
+起動 19:36:27・終わり 20:06:14（約 30 分）。同時に走っていた重い仕事：この線の突然変異の束 1 本（19:36〜19:39）。
+list-tests Tests(Category!=FullLength)=3840 分け: H1=36 H2=94 I1=345 I2=437 R=2928 分けの和=3840 Tests.Ui=362 和=4202 FullLength=6
+Tests(分けた H1 H2 I1 I2 R) 壁 1123 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 58 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 26 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+和：合計 4202・合格 4201・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+予言（事前登録 5・13 (4)）：4198→4202（+4）・FullLength 6 ＝一致。
