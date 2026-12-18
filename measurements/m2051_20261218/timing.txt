@@ -8,3 +8,5 @@ S11 22:01:55〜22:43:07（41 分・木 a7017df51・E:・検診）
 読み手 S11 22:43:28〜22:53:33（10 分・CHECKUP=1）
 keepsum と比べ 22:44〜22:46
 記録と docs 23:01〜
+走査の束 23:03〜23:11（fixed28＋scan・301 緑・頭 f0e91187c・⓪ の artifacts を --no-build で使った）
+S11 の生（E:/PoB_work/m2051S_work 21GB）と腕 Z の生（D:/PoB_work/ident_m2051z 6.3GB）を消した 23:05〜23:09
