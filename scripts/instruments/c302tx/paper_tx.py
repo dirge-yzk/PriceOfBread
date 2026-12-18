@@ -7,6 +7,7 @@
 #   上の 3 つは全て Territory.Rehome の市場の 0 戻しの道（how != Sovereign）を通る。
 #   独立の確定（Rehoming.Sovereign＝市場に触れない道）は持ち主を変えない＝同じ国で格が Core 以外から Core に変わった回を上界として別に数える。
 import os, sys
+sys.stdout.reconfigure(newline='\n')   # 記録を LF で書く（Windows の文字モードは CRLF にする）
 
 
 def read(path):
