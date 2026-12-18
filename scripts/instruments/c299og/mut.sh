@@ -12,7 +12,7 @@ def rep(o,n):
 if m=='mu1':   # 中央を最小で書く
     rep('C(fMed); C(fMin)','C(fMin); C(fMin)')
 elif m=='mu2': # 予算の変わりを opened でなく直前の月と比べる（opened の控えを毎行で更新する）
-    rep('C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN);','C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN); if (ow.OpenedBudget is not null) ow.OpenedBudget[k] = bud[k];')
+    rep('for (int k = 0; k < 5; k++) C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN);','for (int k = 0; k < 5; k++) { C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN); if (ow.OpenedBudget is not null) ow.OpenedBudget[k] = bud[k]; }')
 elif m=='mu3': # d1 の行を戻す（opened の行を d1 の名でも書く）
     rep('foreach (var s in rows) OpenWrite(os, false, s);\n            }\n        }\n        if (warm)','foreach (var s in rows) OpenWrite(os, false, s);\n                var d1 = new List<string>(); OpeningMarketRows("d1", 0, n.World, d1, record: false);\n                foreach (var s in d1) OpenWrite(os, false, s);\n            }\n        }\n        if (warm)')
 open(p,'wb').write(b.encode('utf-8'))

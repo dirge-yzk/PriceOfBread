@@ -1,0 +1,5 @@
+(2046) c299og 突然変異（scripts/instruments/c299og/mut.sh・使い捨ての木 D:/PoB_work/c299og_mut）
+基線の木：試験 OpeningGaugeInstrumentTests 3 本 緑（T1・T2・T3）
+mu1 中央を最小で書く：T3 が赤（合格 2・失敗 1）
+mu2 予算の変わりを直前の月と比べる（1 回目の台本は for の括弧の書き損じでビルド不能→台本を直して取り直し）：T3 が赤（合格 2・失敗 1）
+mu3 d1 の行を戻す：T1 が赤（合格 2・失敗 1）
