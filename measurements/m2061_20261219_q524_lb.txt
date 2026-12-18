@@ -1,0 +1,41 @@
+# (2061) c303lb 門の段 2（524 四半期）。台本 scripts/instruments/c303lb/gate_lb.py <ins> --maxq 524 --parent D:/PoB_work/keep_2060/base_ins
+## 2 種（木 616713451 の前の頭 c1e6833c3＝SimCore 同じ・生 D:/PoB_work/c303lb_work/q524_2/ins）
+seed 1 PASS over/made=0 under/made=0 short/got=3.43e-18 retTie/got=2.12e-17 book=0 zeroClampQ=4.69e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.66401e+09 rows=163565 madeV÷親=0.8269
+seed 2 PASS over/made=0 under/made=0 short/got=3.28e-18 retTie/got=2.09e-17 book=0 zeroClampQ=4.77e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.70646e+09 rows=167844 madeV÷親=0.8442
+GATE PASS
+## 10 種（木 616713451・生 D:/PoB_work/c303lb_work/q524_10/ins）
+seed 1 PASS over/made=0 under/made=0 short/got=3.43e-18 retTie/got=2.12e-17 book=0 zeroClampQ=4.69e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.66401e+09 rows=163565 madeV÷親=0.8269
+seed 2 PASS over/made=0 under/made=0 short/got=3.28e-18 retTie/got=2.09e-17 book=0 zeroClampQ=4.77e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.70646e+09 rows=167844 madeV÷親=0.8442
+seed 3 PASS over/made=0 under/made=0 short/got=3.08e-18 retTie/got=2.03e-17 book=0 zeroClampQ=4.74e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.78712e+09 rows=167982 madeV÷親=0.8561
+seed 4 PASS over/made=0 under/made=0 short/got=3.18e-18 retTie/got=2.07e-17 book=0 zeroClampQ=4.75e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.64118e+09 rows=165857 madeV÷親=0.8225
+seed 5 PASS over/made=0 under/made=0 short/got=3.33e-18 retTie/got=2.09e-17 book=0 zeroClampQ=4.93e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.60571e+09 rows=169707 madeV÷親=0.8331
+seed 6 PASS over/made=0 under/made=0 short/got=3.14e-18 retTie/got=2.06e-17 book=0 zeroClampQ=4.69e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.74356e+09 rows=168581 madeV÷親=0.8537
+seed 7 PASS over/made=0 under/made=0 short/got=3.17e-18 retTie/got=2.07e-17 book=0 zeroClampQ=4.94e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.6947e+09 rows=167900 madeV÷親=0.8404
+seed 8 PASS over/made=0 under/made=0 short/got=3.17e-18 retTie/got=2.06e-17 book=0 zeroClampQ=4.66e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.69769e+09 rows=163841 madeV÷親=0.8802
+seed 9 PASS over/made=0 under/made=0 short/got=3.17e-18 retTie/got=2.07e-17 book=0 zeroClampQ=4.93e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.74883e+09 rows=168771 madeV÷親=0.8463
+seed 10 PASS over/made=0 under/made=0 short/got=3.13e-18 retTie/got=2.04e-17 book=0 zeroClampQ=4.8e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=3.72824e+09 rows=166736 madeV÷親=0.8504
+GATE PASS
+## 10 種の報告の頭と硬性ゲート
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 3
+ハーネス不合格を含む試合: 2/10
+要注意フラグ（3件）:
+  ⚠ 常勝の疑い：清 が 10/10 勝
+  ⚠ 即死/低迷の疑い：ラヘジ が 10/10 で最下位
+  ⚠ 損失financing率が高い：3/10 試合（ピーク率の最大 46.3 %＝seed2 アルタ=カリフォルニア王国 Q339・その四半期の名目産出 612）
+
+=== ゲート0（機械判定・seeds 1,2,3,4,5,6,7,8,9,10）===
+  緑 破綻: 0/10
+  緑 デッドロック: 0/10
+  ★赤 異常: 3件
+  ★赤 ハーネス不合格: 2/10（許容≤5 %＝0.5試合）
+  ★赤 要注意フラグ: 3件
+  --- 忠実度の生値（分子/分母・丸めなし。★参照エントリ数が小さい次元はゲートに載せない）---
+## 異常の中身（1 種ずつの selfplay 524 四半期・種 1 と 2）
+D:/PoB_work/c303lb_work/anom/sp1.txt:異常/要注意（0件）:
+D:/PoB_work/c303lb_work/anom/sp1.txt-  なし
+--
+D:/PoB_work/c303lb_work/anom/sp2.txt:異常/要注意（1件）:
+D:/PoB_work/c303lb_work/anom/sp2.txt-  ⚠ 損失financing率が高い：ピーク46.3 %（アルタ=カリフォルニア王国・Q339・その四半期の名目産出612）
