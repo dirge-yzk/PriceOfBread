@@ -169,4 +169,33 @@ public static partial class Instruments
             Array.Clear(a.Q);
         }
     }
+    // (2065) c304lb2 作り手ごとの〈その月に作った量〉の口（計器だけ・世界は変えない）。線 B で作った量は計画 s.Output と違う＝prodcap_s・recipeout_s が作り手ごとに読む。
+    // 書く口 MadeOut は ProdGuardMade と同じ 2 か所（投入なしの月の初め・ProduceAtClearing）、月の締め MadeOutClose は ProdGuardClose と同じ行。読む口 MadeOf は最後に締めた月の量（作らなかった作り手は 0）。
+    // 置き場は Region を鍵にした ConditionalWeakTable（セーブに書かない・州と国の欄に足さない）。表 prodcap_s・recipeout_s・nationgood_s ほか（Tg.BuyShadow）が選ばれた時だけ書く。
+    sealed class MadeOutAcc
+    {
+        public Dictionary<Producer, double> Cur = new(ReferenceEqualityComparer.Instance), Last = new(ReferenceEqualityComparer.Instance);
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MadeOutAcc> MadeOutAccs = new();
+
+    /// <summary>在庫へ入れる行から（INS のときだけ）：作り手 <paramref name="s"/> がその月に作った量 <paramref name="qty"/>。</summary>
+    internal static void MadeOut(World w, Region r, Producer s, double qty)
+    {
+        if (!Tg.BuyShadow) return;
+        var a = MadeOutAccs.GetValue(r, _ => new MadeOutAcc());
+        a.Cur[s] = a.Cur.GetValueOrDefault(s) + qty;
+    }
+
+    /// <summary>州の月の締め（INS のときだけ）：その月の量を〈最後に締めた月〉へ移す。</summary>
+    internal static void MadeOutClose(World w, Region r)
+    {
+        if (!Tg.BuyShadow) return;
+        var a = MadeOutAccs.GetValue(r, _ => new MadeOutAcc());
+        (a.Last, a.Cur) = (a.Cur, a.Last);
+        a.Cur.Clear();
+    }
+
+    /// <summary>作り手 <paramref name="p"/> が最後に締めた月に作った量（作らなかった・まだ締めていない作り手は 0）。</summary>
+    internal static double MadeOf(Region r, Producer p)
+        => MadeOutAccs.TryGetValue(r, out var a) ? a.Last.GetValueOrDefault(p) : 0.0;
 }

@@ -143,7 +143,7 @@ public static partial class Instruments
                 var x = RoRead(w, r, p);
                 var key = (g, p.RecipeName.Length == 0 ? "(既定)" : p.RecipeName, x.Class);
                 if (!acc.TryGetValue(key, out var a)) { a = new RoAcc(); acc[key] = a; }
-                double o = p.Output;
+                double o = MadeOf(r, p);   // (2065) c304lb2 その月に作った量（線 B で計画 s.Output と違う）
                 a.N++; a.O += o; a.Cap += p.Capacity; a.Sc += p.Scale;
                 a.OMc += o * x.Mc; a.OSelf += o * x.Self; a.OAb += o * x.IfAbundance; a.OBp += o * x.IfBprime;
                 a.SMc += x.Mc; a.SSelf += x.Self; a.SAb += x.IfAbundance; a.SBp += x.IfBprime;
