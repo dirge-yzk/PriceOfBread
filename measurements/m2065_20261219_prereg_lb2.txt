@@ -117,3 +117,21 @@ new MoneyStock( の件数 62（SimCore・この追記で足さない）・route_
     (b) FranceTests.工業化はゆるやかに進むが都市化は史実的な範囲に縛られる：工業化の Assert（TotalIndustrialization＞0.3）は史実の桁の番人＝止める線ではない（作者 10-17）・
         工業化度は廃止済みの値（作者 12-09 ③）＝この Assert を記録（Assert の文の値を注に残す）へ移し、都市化の Assert は残す。区分＝史実の桁の試験を記録へ（運用の決まり）。
 [F] StartWarmupTests4：この追記の後に単独とクラスで回し、並びの競合かを書く（全体はフルスイート＝後半）。
+
+== 追記 7（書き換えの後・2026-12-19 08:10 ごろ） ==
+[G] 書き換えた 2 本の結果（D:/PoB_work/c304lb2_work/r2.trx・OpeningTransport・OpeningSolve・France・StartWarmupTests4 の 29 本：失敗 3）：
+    (a) TE2：在庫の Assert（エンジンの境界を写した後）はコンゴで合う。その次の Assert〈月の歩で容量が動かない〉がコンゴで赤（1.66e-7→1.63e-7・相対 −0.02＝減耗の率そのまま）。
+        読み：開幕の解き Transport.ShipFixedPoint は ShipWantPerRegion の〈和が 1e-9 以下なら買わない〉境界を読まない＝不動点が境界の下だと買いが 0 で減耗だけ進む（エンジンの境界の食い違い・(1725) からある）。
+        線 B でコンゴの不動点が境界の下に入った＝見えた。根は Transport.cs（持ち物の外）＝この線では直さない。試験の式の直しは正しいので残す（Assert の文と閾値は変えていない）。OpeningSolveTests は緑。
+    (b) FranceTests.工業化：工業化の Assert を記録へ移した後、都市化の Assert は緑。
+    残りの赤：FranceTests.国営工場（建材の根）・TE1（対照の件数）・TE2（上の境界）。
+[H] StartWarmupTests4.助走の後も政治と外交の凍結は解けている：単独で緑（sw1.trx）・クラス StartWarmupTests* の 16 本で緑（sw2.trx）・赤の 32 本の組でも緑（頭の確かめ）。
+    コードは直さない＝フルスイートの並びの中だけの赤（計器の静的な状態を同時に替える型の疑い・推測）として記録。後半のフルスイートで再び赤なら、計器を替える試験と同じ組に入れる直しを読む。
+[I] この担当は前半で止める（追記 6 [D]）。フルスイートは回していない。残りの赤（区分つき）：
+    紙の連鎖の根（持ち物の外）7：FiscalTests.遠い州の行政・AdminServesRuleTests.G3・GenderTests・PolityTests.幕府・MobilityTests×2・PolicyPoliticsTests×2（PolicyPolitics は推測＝読み切れていない）。
+    建材の根（読み切れていない）4：FactoryTierTests×2・FranceTests.国営工場・StateFactoryTests。
+    失業の衝撃（読み切れていない）2：OpportunityUnempOnceTests.U1・U4。
+    軌道の値の写し 1：NationalConsciousnessRemovedTests.T2（根の後に ★(764) で取り直す）。
+    対照の件数 1：OpeningTransportTests.TE1（根の後に読み直す）。
+    エンジンの境界（持ち物の外の Transport.cs）1：OpeningTransportTests.TE2。
+    並びの疑い 1：StartWarmupTests4（今の組では緑）。
