@@ -105,7 +105,7 @@ public class StateBuildSignalTests
     /// <summary>(1980) c284nv 器の外の個体の組を同時に置く：同じ POP の個体の率は互いの v を引き合う（新の規則 ΔV＝人数×(Δf×v_p−Σ_q α_pq×v_q)×rk）＝POP ごとに 1 次の連立を解いて v を置く
     /// （置かない相手の v は盤面のまま・置く個体の v は連立の解＝何度掛けても同じ）。α_pq＝q の前の取り分−後の取り分（W0＞Eps ? 重み÷W0 : 起きていれば 1÷数・後は W0＋d で同じ）。
     /// 解の v が正でない・有限でない個体は置けない（そのまま）。
-    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。部分ピボットの消去で枢軸が対角の最大の 1e-6 倍以下の列の個体・Δf が 0 か有限でない行・生産性への換算の分母が正でない行・解の v が正でない行を外して盤面のままにし
+    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。部分ピボットの消去で枢軸が対角の最大の 1e-6 倍以下の列の個体・Δf が 0 か有限でない行・生産性への換算の分母が正でない行を外して盤面のままにし
     /// （外した個体の v は相手の式の右辺へ）、残りを同時に置く。置けた個体は信号が目標と一致する。</summary>
     internal static void SteerNonSeatSet(World w, Region rg, IReadOnlyList<(Producer P, double Rate)> set)
     {
@@ -203,9 +203,7 @@ public class StateBuildSignalTests
                 }
                 if (bad >= 0) { live.RemoveAt(bad); continue; }
                 for (int r = 0; r < n; r++) vSol[live[r]] = R[r] / M[r, r];
-                int before = live.Count;
-                live.RemoveAll(i => !(vSol[i] > 0.0 && double.IsFinite(vSol[i])));   // v が正でない解は置けない（NonSeatValue は正の v だけ数える）＝外して解き直す
-                if (live.Count == before) break;
+                break;
             }
             foreach (int i in live)
             {

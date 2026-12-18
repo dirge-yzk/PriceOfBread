@@ -16,9 +16,7 @@ elif m == '2':   # 置きを飛ばす
     rep("if (double.IsFinite(prod) && prod > 0) { p.Productivity = prod; p.HeadsLastMonth = 0; }", "if (double.IsFinite(prod) && prod > 0 && false) { p.Productivity = prod; p.HeadsLastMonth = 0; }")
 elif m == '3':   # 特異な列を外さない
     rep("const double PivotTol = 1e-6;", "const double PivotTol = 0.0;")
-elif m == '4':   # 解が正でない行を外さない
-    rep("live.RemoveAll(i => !(vSol[i] > 0.0 && double.IsFinite(vSol[i])));", "live.RemoveAll(i => false);")
-elif m == '5':   # 分母が正でない行を外さない
+elif m == '4':   # 分母が正でない行を外さない
     rep("if (fin && Den(S[i].P) > 0.0) live.Add(i);", "if (fin) live.Add(i);")
 elif m != '0':
     raise SystemExit('?')
