@@ -1,4 +1,4 @@
-# (2060) 合流（波302）の読み手：m2034/read_m2034.sh の写し。既定（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔S11 は RMD=measurements/m2034_20261218 を渡す＝readS11・BASE は E:/PoB_work/keep_2034/a11〕・K は keep_1711〔n1〕）はそのまま。前の挙動の線の台本 c292rk/paper_rk.py（段 rk_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c302tx の紙の台本 c302tx/paper_tx.py（段 tx_paper・事前登録 [8]＝州の持ち主の変化の数・記録）を置いた。
+# (2060) 合流（波302）の読み手：m2034/read_m2034.sh の写し。既定（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔S11 は RMD=measurements/m2034_20261218 を渡す＝readS11・BASE は E:/PoB_work/keep_2034/a11〕・K は keep_1711〔n1〕）はそのまま。前の挙動の線の台本 c292rk/paper_rk.py（段 rk_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c302tx の紙の台本 c302tx/paper_tx.py（段 tx_paper・事前登録 [8]＝州の持ち主の変化の数・記録）を置いた。c302tx が nationgood_s の outputSum を消したので、それを読む c288sk/paper_sk.py（段 sk_paper）を CHECKUP=1 の並びから外した（case の行は残す＝列が無いと KeyError）。
 # (2034) 合流（波295・検診の回）の読み手：m2025/read_m2025.sh の写し。既定を基線 m2025 へ直した（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔検診の S11 は RMD=measurements/m2011_20261218 を渡す＝readS11・BASE は前の検診の a11＝E:/PoB_work/keep_2011/a11〕・K は keep_1711〔n1〕のまま）。この回は挙動の線 0 本＝段は m2025 のまま。検診の回なので CHECKUP=1 で古い挙動の線の記録の段も回す。
 # (2025) 合流（波292）の読み手：m2021/read_m2021.sh の写し。既定を基線 m2021 へ直した（NGB＝ng2021_20261218:m2021M・RMD＝measurements/m2021_20261218・K は keep_1711〔n1〕のまま）。前の挙動の線の台本 c291fa/gate_fa.py（段 fa_gate・fa_gate_base）を既定の並び ST0 から外して CHECKUP=1 の並びへ移し、この回の挙動の線 c292rk の紙の台本 c292rk/paper_rk.py（段 rk_paper・事前登録 §10・§13＝G1 通る・R1 1.0・R2 不一致の行は記録）を置いた。
 # (2021) 合流（波291）の読み手：m2016/read_m2016.sh の写し。既定（NGB＝ng2011_20261218:m2011M・RMD＝measurements/m2011_20261218・K は keep_1711〔n1〕）はそのまま。この回の挙動の線 c291fa の紙の台本 c291fa/gate_fa.py（段 fa_gate〔腕〕・fa_gate_base〔基準〕・記録＝門は単体の試験 SelfClaimReturnTests）を足した。検診でない回なので、古い挙動の線の段（dz_gate・mu_gate・sk_paper・cq_gate・nt_paper・fi_paper・pb_read・cr_head・cr_head_base・pb_hollow・nonseat）は既定の並び ST0 から外した（case の行は残す＝検診の回は CHECKUP=1 で並びへ戻す）。
@@ -111,7 +111,7 @@ fi
 export R S INS BASE TAG OUT SB SE K NGB
 # 門の組（長い順）→ 記録の組（長い順）。種 1〜10 だけの段は SB=1 の時だけ並べる。
 ST0="stop1330 ng home tx_paper holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
-[ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 rk_paper fa_gate fa_gate_base dz_gate mu_gate sk_paper cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
+[ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
 if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; [ "$SB" = 1 ] && ST="$ST invreason"; fi
 printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
 [ -f "$OUT/stop1330.txt" ] && python -X utf8 -I - "$OUT/stop1330.txt" "$OUT/stop906.txt" <<'PY'
