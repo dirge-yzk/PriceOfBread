@@ -230,7 +230,7 @@ public static class Territory
     {
         if (how != Rehoming.Sovereign)
         {
-            foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastSold = m.LastImport = m.LastExport = m.LastShortage = 0; m.PopBought = null; }
+            foreach (var m in r.Markets) { m.PrevStock = m.Stock - m.LastProduced; m.LastSold = m.LastImport = m.LastExport = m.LastShortage = 0; m.PopBought = null; }   // (2052) c301tr その月に作った分は州と一緒に残す（旧＝0 に戻し、次の月の値段の歩が〈作った分 0〉を読んで跳ねた）・帳は前の在庫で閉じる（前の在庫は負の帳の値になり得る・傷みは Run の初めに引き済み）
         }
         switch (how)
         {
