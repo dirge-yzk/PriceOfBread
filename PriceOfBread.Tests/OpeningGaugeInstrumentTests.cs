@@ -136,24 +136,32 @@ public class OpeningGaugeInstrumentTests
             Assert.True(budMoved >= 10, $"前提：予算の割り振りが開いた時点から動いた欄 {budMoved}（直前の月との比べを見分ける）");
             int iF = Ix("famineDeathsMonth");
             // (2049) ① 月ごとの飢えの死の和＝蓄えの累計の（m3 の時点）−（opened の時点）。期待は PopAccOf の累計の差（計器の差分の取り方とは別の読み）
-            int famNations = 0;
+            int famNations = 0; List<int>? commonD = null;
             foreach (var n in sim.Nations)
             {
                 string nm = Instruments.NameOf(n.World);
-                double sum = 0; int cnt = 0;
+                double sum = 0; int cnt = 0; var mv = new double[3];
                 foreach (var t in new[] { "m1", "m2", "m3" })
                 {
                     var rows = nl.Skip(1).Select(l => l.Split('\t')).Where(c => c[iT] == t && c[iN] == nm).ToList();
                     Assert.Single(rows);
                     double f = P(rows[0][iF]); Assert.True(!double.IsNaN(f) && f >= 0, nm + " " + t + " 飢えの死の月の値は 0 以上");
-                    sum += f; cnt++;
+                    mv[cnt] = f; sum += f; cnt++;
                 }
                 Assert.Equal(3, cnt);
-                // 期待＝累計の日ごとの値−opened の値。m3 の決算の日（60〜89 日目のどこか）の値と一致する日が 1 つはある
-                bool hit = false; for (int d = 2 * Calendar.DaysPerMonth - 1; d < Calendar.DaysPerQuarter; d++) { double want = famDay[nm][d] - famOpened[nm]; if (Math.Abs(sum - want) <= 1e-8 * Math.Max(1, Math.Abs(want))) hit = true; }
-                Assert.True(hit, $"{nm} 飢えの死 m1〜m3 の和 {sum:G12} が累計の差のどの日の値とも合わない（四半期末 {famDay[nm][^1] - famOpened[nm]:G12}）");
+                // (2059) 期待＝累計の日ごとの値−opened の値。ある 1 つの日 d（1 か月目の内）で m1＝d の差・m1+m2＝d+30 の差・m1+m2+m3＝d+60 の差が全て合う（月ごとの値の取り違えを見逃さない）
+                var okD = new List<int>();
+                for (int d = 0; d < Calendar.DaysPerMonth; d++)
+                {
+                    bool all = true; double acc = 0;
+                    for (int k = 0; k < 3; k++) { acc += mv[k]; double want = famDay[nm][d + k * Calendar.DaysPerMonth] - famOpened[nm]; if (Math.Abs(acc - want) > 1e-8 * Math.Max(1, Math.Abs(want))) all = false; }
+                    if (all) okD.Add(d);
+                }
+                Assert.True(okD.Count > 0, $"{nm} 飢えの死 m1,m2,m3＝{mv[0]:G12},{mv[1]:G12},{mv[2]:G12} が、同じ並びの日 d・d+30・d+60 の累計の差の累計に合わない");
+                commonD = commonD == null ? okD : commonD.Intersect(okD).ToList();
                 if (sum > 0) famNations++;
             }
+            Assert.True(commonD != null && commonD.Count > 0, "全ての国で同じ日 d が合う（月の決算の日は国で揃う）");
             Assert.True(famNations >= 1, $"前提：飢えの死が正の国 {famNations}");
             // (2049) ② 国×財の和の行（*SUM*）＝州の行から試験の側で組んだ値（lastSold＝和・demandZeroStockZero＝個数の和・stockOverLastDemand＝在庫の和÷需要の和）
             var mlr = ReadShared(System.IO.Path.Combine(dir, $"openmk_s{Seed}.tsv"));
