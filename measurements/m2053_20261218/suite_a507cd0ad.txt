@@ -1,0 +1,36 @@
+# (1426) split suite 木=/d/PoB_work/wt_c301cw HEAD=a507cd0ad 2026-12-19 00:24:46
+list-tests Tests(Category!=FullLength)=3891 分け: H1=36 H2=94 I1=345 I2=437 R=2979 分けの和=3891 Tests.Ui=362 和=4253 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 13 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 843 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 9 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 560 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 10 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 616 秒
+Tests I2 rc=1 失敗!   -失敗:     6、合格:   431、スキップ:     0、合計:   437、期間: 10 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 671 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  2977、スキップ:     0、合計:  2979、期間: 22 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 1356 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1356 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 25073224) [1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 1577463) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 5398354) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2208) [3 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 6477) [< 1 ms]
+  失敗 PriceOfBread.Tests.RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる [858 ms]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U5_労働の層の稼ぎが落ちると精算後の貯蓄を通って翌月の充足が下がる [972 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [424 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 2 m 12 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 35 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 431・失敗 6・スキップ 0
+trx tests_R.trx：合計 2979・合格 2977・失敗 2・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4253・合格 4244・失敗 8・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.OpportunityUnempOnceTests.U5_労働の層の稼ぎが落ちると精算後の貯蓄を通って翌月の充足が下がる;PriceOfBread.Tests.RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 5398354);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超�
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4253・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-19 01:02:46
+rc=1 2026-12-19 01:02:47 RED
+木 dd519c58d の赤だったクラスの回し直し: 失敗!   -失敗:     2、合格:    72、スキップ:     0、合計:    74、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
