@@ -536,7 +536,6 @@ public static class Catalog
         new("ヴィクトリアの金", "オーストラリア", GoldOreId, 1850, SiteKind.Deposit),
         new("ラントの金", "南アフリカ", GoldOreId, 1880, SiteKind.Deposit),
         new("クロンダイクの金", "フォートユーコン", GoldOreId, 1890, SiteKind.Deposit),
-        new("コムストックの銀", "西部", SilverId, 1850, SiteKind.Deposit),
         new("ルイジアナの硫黄", "西部", SulfurId, 1890, SiteKind.Deposit),
         new("九州の硫黄", "北九州", SulfurId, 1880, SiteKind.Deposit),
         new("ジャワのキナ", "バタヴィア", CinchonaBarkId, 1850, SiteKind.Plantation),

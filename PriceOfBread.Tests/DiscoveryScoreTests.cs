@@ -733,10 +733,10 @@ public class DiscoveryScoreTests
     }
 
     /// <summary>産地は表からだけ来る（州も植民地も同じ表・場所の名前で引く）：産地の生産者は表の場所の州にあり財が一致する・開始の盤面に場所がある行は
-    /// ちょうど1つの生産者を持つ・銀の行は SilverRushEnabled＝0 の間は置かない（検討 Q13 (d)）・抽象の標的（アルタ=カリフォルニア・南アフリカ）は入植するまで無い。
-    /// ⚠壊し方＝銀の旗を読まない → 西部の銀の生産者が産地になる＝赤。</summary>
+    /// ちょうど1つの生産者を持つ・表に銀の行は無い（旧の旗は (2047) で消した・検討 Q13 (d)）・抽象の標的（アルタ=カリフォルニア・南アフリカ）は入植するまで無い。
+    /// ⚠壊し方＝表に銀の行を足し戻す → 西部の銀の生産者が産地になる＝赤。</summary>
     [Fact]
-    public void 産地は表からだけ来る_銀は旗が0の間は置かない()
+    public void 産地は表からだけ来る_銀の行は表に無い()
     {
         var sim = Board();
         var count = new int[Catalog.Sites.Length];
@@ -755,11 +755,17 @@ public class DiscoveryScoreTests
                     count[p.SiteRow]++;
                 }
             }
-        Assert.Equal(0.0, new Coefficients().SilverRushEnabled);
+        Assert.DoesNotContain(Catalog.Sites, x => x.Good == Catalog.SilverId);
+        int silverProducers = 0;
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                foreach (var p in r.Producers)
+                    if (p.GoodId == Catalog.SilverId) { silverProducers++; Assert.True(p.SiteRow < 0, $"{r.Name} の銀が産地の行を持つ"); }
+        Assert.True(silverProducers > 0, "盤面に銀の生産者が無い＝対照が空");
         for (int i = 0; i < Catalog.Sites.Length; i++)
         {
             var st = Catalog.Sites[i];
-            int expect = st.Good == Catalog.SilverId || !places.Contains(st.Place) ? 0 : 1;
+            int expect = !places.Contains(st.Place) ? 0 : 1;
             Assert.True(count[i] == expect, $"{st.Name}（{st.Place}）：産地の生産者 {count[i]}（期待 {expect}）");
         }
         foreach (var name in new[] { "ジャワのキナ", "ニルギリのキナ", "セイロンのキナ", "ルイジアナの硫黄", "九州の硫黄", "ヴィクトリアの金", "クロンダイクの金" })
