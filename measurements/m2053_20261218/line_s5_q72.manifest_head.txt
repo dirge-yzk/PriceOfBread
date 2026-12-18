@@ -1,0 +1,5 @@
+SOURCE-HASH: 4e21795ff98558ed
+FILES: 962
+RUN: selfplay-batch 1 - 0 5 72（1種）
+---
+5511d23c2c1e14707288ddba0ca77702618d91139cda1d3c9856758abbb3b64c *./PriceOfBread.App/App.axaml

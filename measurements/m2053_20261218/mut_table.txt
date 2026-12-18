@@ -1,0 +1,18 @@
+== none
+成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+== mu1
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.賃金が1e9でも建設の労働は建設の量かけるLbで有限
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+== mu2
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.予算は束の単価と今の賃金の工賃で割る(wageOverRef: 1.0000000000000001E-09)
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.予算は束の単価と今の賃金の工賃で割る(wageOverRef: 10)
+失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+== mu3
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.賃金が1e9でも建設の労働は建設の量かけるLbで有限
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+== mu4
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.予算は束の単価と今の賃金の工賃で割る(wageOverRef: 1)
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.予算は束の単価と今の賃金の工賃で割る(wageOverRef: 10)
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.賃金が1e9でも建設の労働は建設の量かけるLbで有限
+失敗 PriceOfBread.Tests.ConstructionLaborPerBundleTests.参照の値段では新旧の建設の量と工賃が一致する
+失敗!   -失敗:     4、合格:     1、スキップ:     0、合計:     5、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
