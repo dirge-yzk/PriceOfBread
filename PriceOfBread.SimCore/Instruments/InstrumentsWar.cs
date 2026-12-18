@@ -235,14 +235,14 @@ public static partial class Instruments
 
     // ---------------------------------------------------------------- 影の評価 ----------------------------------------------------------------
     /// <summary>World.CanInvade の弱小国の門より後の門を同じ順で純関数として評価する（弱小国の門は飛ばす）。最初に落ちた門の番号（0＝全て通った）。
-    /// (1701) skipAlly＝同盟の門を飛ばす（allyOldOk＝旧の規則なら通った数を、旗 0 でも 1 でも同じ定義で数える）。同盟の門は旗を国の係数（gw.Coef＝CanInvade と同じ）で読む。</summary>
+    /// (1701) skipAlly＝同盟の門を飛ばす（allyOldOk＝旧の規則なら通った数を同じ定義で数える）。</summary>
     internal static int WarShadowGate(World gw, Diplomacy d, Coefficients c, Power self, Power t, bool skipAlly = false)
     {
         if (d.Suzerain(t) is not null) return 1;
         if (d.Suzerain(self) == t) return 2;
         if (t.Nation is null && t.ColonyList.Count == 0) return 3;
         if (d.IsAtWar(self, t)) return 4;
-        if (!skipAlly && gw.Coef.InvadeSparesAlly > 0 && d.HasAlliance(self, t)) return 5;
+        if (!skipAlly && d.HasAlliance(self, t)) return 5;
         if (d.DependentCount(self) >= c.MaxDependents) return 6;
         if (gw.ExpansionWill < gw.InvadeWillCost(t)) return 7;
         if (self.Military < c.InvadeMilitaryFactor * t.Military) return 8;

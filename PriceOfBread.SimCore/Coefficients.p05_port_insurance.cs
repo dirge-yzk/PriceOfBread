@@ -56,6 +56,5 @@ public sealed partial class Coefficients
     public RatePerMonth WarCasualtyRatePerMonth = new(0.002 / Military.WorkingMenStdShare);   // 戦死（上限前）＝兵士POP×（接触÷自軍の Military）×これ/月＝自軍のうち実際にぶつかった兵の、月の死亡率（無次元）
     public RatePerMonth WarCasualtyCapPerMonth = new(0.04);   // 戦死の月の上限
     public Share OfficerCasualtyShare = new(0.06);    // B-1：戦死の一部が士官＝伝統支配層(貴族)にも及ぶ割合＝WarFeverを煽る貴族も血を流す（士官は少数なので小・上限は貴族の5%/月）
-    public double InvadeSparesAlly = 1;   // (1701) c207ca 旗：1＝侵略の門（World.CanInvade）は同盟を結んでいる相手（Diplomacy.HasAlliance）を通さない（理由〈同盟国〉・AI もプレイヤーも同じ門）／0＝同盟を見ない旧の門
 
 }

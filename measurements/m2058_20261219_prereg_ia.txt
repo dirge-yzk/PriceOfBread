@@ -1,0 +1,51 @@
+(2058) c302ia 事前登録（波302・恒等の線・A112 旗の寿命の表の 1 件）  2026-12-19  署名 Claude Sonnet 5.5
+頭 dfd33d7d0。実装の前に単独でコミットする。
+
+[1] 恒等の線・予言 0
+- 旗 InvadeSparesAlly（既定 1.0・読み手は World.cs:1761 と Instruments/InstrumentsWar.cs:245 の 2 か所）を旗ごと焼く。既定 1 の道だけが残る＝軌道は変わらない。
+- 両方とも 1 行のまま、`Coef.InvadeSparesAlly > 0 && ` と `gw.Coef.InvadeSparesAlly > 0 && ` だけを外す（行の数を変えない＝呼んだ行を鍵にする計器のため）。
+- 浮動小数の順序が変わる箇所：なし（比較 1 つを外すだけ）。紙の台本の食い違い数：0。
+- A102：崖を足さない。A113 は当てない（恒等）。
+- 注とコメントだけではない（SimCore の 2 行）＝全試験を最後の形で 1 回回す。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p05_port_insurance.cs:59 の旗の行（旗ごと）
+- World.cs:1761・InstrumentsWar.cs:245 の旗の項（行末の注の旗の名は残さない）
+- InvadeSparesAllyTests.cs：SetFlag・A6（既定の値の番人）・A1 の旗 0 の半分・A4 の旗 0 の盤（旧の道の番人）・A5 の旗 0 の半分
+- scripts/instruments/flags/flag_life.tsv:85 の行
+残す（名乗り）：
+- skipAlly と allyOldOk（InstrumentsWar.cs:238・:284）：旗に依らない数えの定義なので残す。--removed-cols は申告しない（表の列を変えない）。
+- 列 allyInvades・allySubmits（WarNoteInvade）：旗 0 の道が無くなると常に 0 の列になるが、表の列を変えると計器の鍵と --removed-cols の申告が要る＝この線では残し、消すかは次の波へ送る。
+- 他の旗（1 波 1 件）・p05 の名簿の値（MaxDependents 192・ColonyCaptureMax 111・WarCasualtyCapPerMonth 308 ほか。InstrumentsWar.cs:246 の MaxDependents も）・侵略の門の作り直し（A062）
+- 古い台本 scripts/instruments/c207ca・m1703・履歴の印・MediationSparesAllyTests.cs:12 の注（旗でなく別の名の注）
+読み手の grep（dfd33d7d0・名 InvadeSparesAlly・measurements と docs を除く）：
+- SimCore 3（旗の宣言・World.cs:1761・InstrumentsWar.cs:245）・Runner 0・App 0・Display 0・Tests.Ui 0
+- Tests：InvadeSparesAllyTests のほか MediationSparesAllyTests.cs:12 の注（Coefficients 参照の cref でなく文）
+- scripts：flag_life.tsv・c207ca/mut.py・count_ca.py・ident.cfg の注・m1703/identz.sh の注（古い台本・注＝書き換えない）
+- POB_COEF の名前を腕の宣言で渡す物は 0・SaveGame は係数を保存しない。
+他の線との重なり：c302tx は Territory.cs・InstrumentsNationgood.cs・NationgoodOutputEventTests・RehomeKeepProducedTests、c302fw は OpeningGaugeInstrumentTests だけ＝重ならない。共有の行（Coefficients.p05:59・World.cs:1761・InstrumentsWar.cs:245・FlagLifeTableTests:55・RetiredNameRosterTests の名簿）はこの線だけの持ち物。
+
+[3] 試験の増減と突然変異
+- 試験の数：A6 を消して −1（TESTS_NONFULL 4251→4250）。
+- 書き換える試験（区分は README ★(743) ①〈道の消去〉）：
+  InvadeSparesAllyTests.cs Board の引数 flag・SetFlag（除去）／A1 の末尾（旗 0 の開く確認）を消す／A4 の旧の盤（Pick(0, …)）を消し Pick の引数 flag を除く／A5 の末尾（旗 0）を消す／A6 を消す。
+  A2・A3 は旗の盤を外すだけで Assert は変えない。
+  A7：旗 1 の半分は Assert 同じ。旗 0 の半分（allyInvades の数え）は旗 0 の盤が作れないので、同盟を置いた盤で Instruments.WarNoteInvade を直に呼んで allyInvades・allySubmits が 1 になることを見る形へ置き換える（期待は呼んだ回数から手で書く）。
+  FlagLifeTableTests.cs:55 の下限 85→84（表の行 85→84＝件数の予言）。
+  RetiredNameRosterTests に DeletedIa2058 を 1 行（\bInvadeSparesAlly\b）。
+- 番人は期待値を同じ出所から作らない：A1・A2 の理由の字〈同盟国〉と盤面に置いた同盟の有無から手で書く。
+- ソースを走査する番人の点検（㉘）：RetiredNameRosterTests に足す 1 行は SimCore・App・Runner・Display・Tests に名が 0 を要求。予言：書き換える件数 0・許可表の行の変化 0。試験の説明文（InvadeSparesAllyTests の summary の cref）は書き直して名を 0 にする。ほか（`new MoneyStock(` の件数・route_anchors.tsv・WriterRatchetTests の表・工業化度の許可表）は触れない。
+- 突然変異（使い捨ての木・scripts/instruments/c302ia/・出力はファイル）：
+  μ1：World.cs:1761 の HasAlliance の門を消す → A1 と A4 が赤
+  μ2：InstrumentsWar.cs:245 の HasAlliance の項を消す → A5 が赤
+  μ3：SimCore に名 InvadeSparesAlly を戻す → RetiredNameRosterTests が赤
+  μ4：flag_life.tsv に行を戻す → FlagLifeTableTests が赤（Coefficients に欄が無い）
+- 紙の台本：旗 0 の盤面は消える。旧の道の番人は消える物で、機構の番人（A1・A2・A4・A5）は μ1・μ2 で赤になる。
+
+[4] 腕 Z の宣言（合流がそのまま渡す）
+- 素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致。計器の表の列と行は変えない（InstrumentsWar.cs に触るが 1 行の項の削除だけ・行数不変）＝宣言の追加なし。計器のファイルに触るので腕 Z は段 2 の見込み。
+- --tests-delta -1。計算量：推定は変えない（.cost の推定が一致）。
+- c167zl/ledger_check.py：台帳の引けない錨が増えないことを実装後に確かめる。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。
