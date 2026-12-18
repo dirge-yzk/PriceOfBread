@@ -52,7 +52,7 @@ public class FlagLifeTableTests
     {
         var c = new Coefficients();
         var rows = Rows();
-        Assert.True(rows.Count >= 86, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");   // (1984) c285m2 PrivilegeStripMilitancy の行を消した＝95→94・(2047) c299sr SilverRushEnabled の行を消した＝88→87・(2023) c292hc 5 本の行を消した＝94→89・(2027) c293ep EduProducersCoexist の行を消した＝89→88・(2050) c300cd OpeningColonyDominanceFull の行を消した＝87→86
+        Assert.True(rows.Count >= 85, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");   // (1984) c285m2 PrivilegeStripMilitancy の行を消した＝95→94・(2047) c299sr SilverRushEnabled の行を消した＝88→87・(2023) c292hc 5 本の行を消した＝94→89・(2027) c293ep EduProducersCoexist の行を消した＝89→88・(2050) c300cd OpeningColonyDominanceFull の行を消した＝87→86・(2055) c301rd ReturnedDominanceFull の行を消した＝86→85
         foreach (var r in rows)
         {
             Assert.Equal(9, r.Length);   // 名・既定・種類・点けた波・焼く期限・出どころ＋扱い・効き・注（作者 12-14・台帳 A086）

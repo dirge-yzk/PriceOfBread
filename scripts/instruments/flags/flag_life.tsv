@@ -82,6 +82,5 @@ AntiHegemonExtraAlliances	1	重み	-	-	-
 PrivilegeFromCrownShare	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p06（行は未確認） ／ Fiscal.cs:458・Privileges.cs:30・:31・PopTables.cs:57・InstrumentsLandsale.cs:114 ／ 王が強いほど貴族の免税が通る ／／ 3-1. 器（本文で名指し）
 SoldierRecruitClassA	1	重み	-	-	-			
 NationalizationStateShare	1	重み	-	-	-			
-ReturnedDominanceFull	1	旗	204	206	(1689) c204sl			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:106 ／ MultiNationSim.cs:1006 ／ 0 ／ ReturnedDominanceFullTests:16（両方） ／ 206 ／ (1689) c204sl（波204） ／ 植民地の輪（入れない物）
 InvadeSparesAlly	1	旗	207	209	(1701) c207ca			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p05:64 ／ World.cs:1806・InstrumentsWar.cs:245 ／ 0 ／ InvadeSparesAllyTests:19・:20（両方） ／ 209 ／ (1701) c207ca（波207） ／ 3 回の規則の途中
 DiscoveryClockStock	1	旗	226	228	(1762) c226ck			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p06:100 ／ Discovery.cs:108（:463 の stockOn）・MultiNationSim.cs:501〜:510 ／ 10〜20〈推測〉（Discovery.cs:491 の poolOn の道・MultiNationSim.cs:508 の偽の側 WorldAdvLabor） ／ DiscoveryClockStockTests:15・:16・DiscoveryClockTests:22・:23（両方） ／ 228 ／ (1762) c226ck（波226） ／ ―（当時は無い）

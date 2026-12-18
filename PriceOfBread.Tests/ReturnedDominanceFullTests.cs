@@ -4,23 +4,16 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1689) c204sl：内戦の鎮定（親の勝ち・平和的な復帰でない）で返った州の支配度を 1.0 に置く（旗 ReturnedDominanceFull・MultiNationSim.DissolveNation の返す行）。
+/// (1689) c204sl：内戦の鎮定（親の勝ち・平和的な復帰でない）で返った州の支配度を 1.0 に置く（MultiNationSim.DissolveNation の返す行・(2055) で旗を焼いた）。
 /// 旧は分離の時の支配度 0 を持ち越し、余りが 1 四半期だけ負になれば次の四半期にまた分離した（独立と吸収の輪・D:/PoB_work/api_work/out_c26/findings.md §3）。
 /// 盤面は試験の中で置く。期待値は盤面に置いた値と尺度の端 1.0（独立の確定と同じ）から書く＝エンジンの式を読まない。
 /// </summary>
 public class ReturnedDominanceFullTests
 {
-    private static Coefficients Coef(double? flag)
-    {
-        var c = new Coefficients();
-        if (flag is { } f) c.ReturnedDominanceFull = f;
-        return c;
-    }
-
     /// <summary>盤面 S：英の植民地格の州（カナダ）が分離して 1 州の反乱国になった直後。支配度は分離の条件の 0 に置く。</summary>
-    private static (MultiNationSim Sim, World Pw, World Rw, Region Reg) Seceded(double? flag)
+    private static (MultiNationSim Sim, World Pw, World Rw, Region Reg) Seceded()
     {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83, coef: Coef(flag)) { DiplomacyFrozen = true };
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83, coef: new Coefficients()) { DiplomacyFrozen = true };
         var pw = sim.Nations[0].World;
         var reg = pw.Regions.First(r => r.Name == "カナダ");
         pw.PendingSecessionWars = [reg];
@@ -33,9 +26,9 @@ public class ReturnedDominanceFullTests
     }
 
     /// <summary>盤面 U：英の首都でない州が蜂起して反乱国になった直後（分離でない内戦）。反乱国の州の支配度は 0.3 に置く。</summary>
-    private static (MultiNationSim Sim, World Pw, World Rw, System.Collections.Generic.List<Region> Moved) Uprising(double? flag)
+    private static (MultiNationSim Sim, World Pw, World Rw, System.Collections.Generic.List<Region> Moved) Uprising()
     {
-        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: Coef(flag)) { DiplomacyFrozen = true };
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var pw = sim.Nations[0].World;
         pw.PendingRebelRegions = [pw.Regions[1]]; pw.PendingRebelPolity = Polity.Republic;
         sim.StepQuarter();
@@ -65,25 +58,16 @@ public class ReturnedDominanceFullTests
     [Fact]
     public void T1_鎮定で返った分離の州の支配度は1()
     {
-        var (sim, pw, rw, reg) = Seceded(null);
+        var (sim, pw, rw, reg) = Seceded();
         Crush(sim, pw, rw);
         Assert.Contains(reg, pw.Regions);
         Assert.Equal(1.0, reg.Dominance);
     }
 
     [Fact]
-    public void T2_旗0では分離の時の0を持ち越す()
-    {
-        var (sim, pw, rw, reg) = Seceded(0.0);
-        Crush(sim, pw, rw);
-        Assert.Contains(reg, pw.Regions);
-        Assert.Equal(0.0, reg.Dominance);
-    }
-
-    [Fact]
     public void T3_平和的な復帰は支配度を変えない()
     {
-        var (sim, pw, rw, reg) = Seceded(null);
+        var (sim, pw, rw, reg) = Seceded();
         reg.Dominance = 0.6;   // 残骸の国の中で動いた値（独立の確定の 1 から下がった）
         Dissolve(sim, pw, rw, rebelWon: false, pw.Polity, peaceful: true);
         Assert.Contains(reg, pw.Regions);
@@ -93,7 +77,7 @@ public class ReturnedDominanceFullTests
     [Fact]
     public void T4_反乱の勝ちの再統一は支配度を変えない()
     {
-        var (sim, pw, rw, moved) = Uprising(null);
+        var (sim, pw, rw, moved) = Uprising();
         Dissolve(sim, pw, rw, rebelWon: true, Polity.Republic, peaceful: false);
         Assert.NotEmpty(moved);
         foreach (var r in moved) { Assert.Contains(r, pw.Regions); Assert.Equal(0.3, r.Dominance); }
@@ -102,9 +86,8 @@ public class ReturnedDominanceFullTests
     [Fact]
     public void T5_直の割譲と返還は支配度を変えず独立の確定は1()
     {
-        foreach (double flag in new[] { 0.0, 1.0 })
         {
-            var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83, coef: Coef(flag)) { DiplomacyFrozen = true };
+            var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83, coef: new Coefficients()) { DiplomacyFrozen = true };
             var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
             var r = uk.Regions.First(x => x.Id != 0 && x.Tier != RegionTier.Colonial);
             r.Dominance = 0.3;
@@ -119,11 +102,12 @@ public class ReturnedDominanceFullTests
         }
     }
 
-    /// <summary>③ 返った州は、余りが負の 1 四半期（引き留め 0・圧 &gt; 0）では分離しない。旗 0 の同じ盤面は分離の予約に入る（盤面が分離を起こせることの対照）。</summary>
-    private static (bool Went, double Dom) OneCheckAfterCrush(double? flag)
+    /// <summary>③ 返った州は、余りが負の 1 四半期（引き留め 0・圧 &gt; 0）では分離しない。支配度 0 を置いた同じ盤面は分離の予約に入る（盤面が分離を起こせることの対照）。</summary>
+    private static (bool Went, double Dom) OneCheckAfterCrush(bool zeroFirst)
     {
-        var (sim, pw, rw, reg) = Seceded(flag);
+        var (sim, pw, rw, reg) = Seceded();
         Crush(sim, pw, rw);
+        if (zeroFirst) reg.Dominance = 0.0;                      // 対照：分離の時の 0 のまま返っていた盤面を試験の中で置く
         pw.Legitimacy = 0.0;                                     // 引き留め＝正統性÷(1+人口×k)＋強制の項（強制 0）＝0
         foreach (var p in reg.Pops) p.Militancy = 1.0;          // 圧 > 0
         pw.PendingSecessionWars = null;
@@ -134,13 +118,13 @@ public class ReturnedDominanceFullTests
     [Fact]
     public void T6_返った州は負の余りの1四半期では分離しない()
     {
-        var (went, dom) = OneCheckAfterCrush(null);
+        var (went, dom) = OneCheckAfterCrush(false);
         Assert.True(dom < 1.0, $"前提が崩れた：余りが負になっていない（支配度 {dom}）");
         Assert.True(dom > 0.0, $"支配度が 0 に落ちた（{dom}）");
         Assert.False(went, "返った州が負の余りの 1 四半期で分離の予約に入った");
-        var (went0, dom0) = OneCheckAfterCrush(0.0);
+        var (went0, dom0) = OneCheckAfterCrush(true);
         Assert.Equal(0.0, dom0);
-        Assert.True(went0, "対照が崩れた：旗 0 の盤面で分離の予約に入らない＝盤面が分離を起こせない");
+        Assert.True(went0, "対照が崩れた：支配度 0 の盤面で分離の予約に入らない＝盤面が分離を起こせない");
     }
 
     [Fact]
@@ -149,7 +133,7 @@ public class ReturnedDominanceFullTests
         var got = new System.Collections.Generic.List<double>();
         for (int who = 0; who < 3; who++)   // 0＝どちらも AI・1＝反乱国がプレイヤー・2＝親がプレイヤー
         {
-            var (sim, pw, rw, reg) = Seceded(null);
+            var (sim, pw, rw, reg) = Seceded();
             if (who == 1) rw.SelfPower!.IsPlayer = true;
             if (who == 2) pw.SelfPower!.IsPlayer = true;
             Crush(sim, pw, rw);
@@ -160,20 +144,13 @@ public class ReturnedDominanceFullTests
     }
 
     [Fact]
-    public void T8_蜂起の鎮定で返った州も支配度1で旗0は持ち越す()
+    public void T8_蜂起の鎮定で返った州も支配度1()
     {
-        foreach (double? flag in new double?[] { null, 0.0 })   // null＝既定の係数
         {
-            var (sim, pw, rw, moved) = Uprising(flag);
+            var (sim, pw, rw, moved) = Uprising();
             Crush(sim, pw, rw);
             Assert.NotEmpty(moved);
-            foreach (var r in moved) { Assert.Contains(r, pw.Regions); Assert.Equal(flag is null ? 1.0 : 0.3, r.Dominance); }
+            foreach (var r in moved) { Assert.Contains(r, pw.Regions); Assert.Equal(1.0, r.Dominance); }
         }
-    }
-
-    [Fact]
-    public void T9_既定は1()
-    {
-        Assert.Equal(1.0, new Coefficients().ReturnedDominanceFull);
     }
 }
