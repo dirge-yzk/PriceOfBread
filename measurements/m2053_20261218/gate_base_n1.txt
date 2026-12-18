@@ -1,0 +1,13 @@
+  欠け: E:/PoB_work/keep_1711/n1\cons_s1.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s2.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s3.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s4.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s5.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s6.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s7.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s8.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s9.tsv
+  欠け: E:/PoB_work/keep_1711/n1\cons_s10.tsv
+G1 桁の線（世界×年の建設の量）: 調べた年 41・1/10〜10 倍の外 41・最も離れた年 1783 比 0・全期の和 基線 9.01984e+06 腕 0 比 0
+   記録：国×年で 1/10〜10 倍の外 369（門にしない）
+G1 判定: 赤

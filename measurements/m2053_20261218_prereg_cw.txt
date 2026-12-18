@@ -1,0 +1,100 @@
+(2053) c301cw 事前登録（腕の前・実装の前・単独のコミット）
+書き手：Claude Opus 5.5（線 cw の担当・前半）。枝 c301cw（9355f8c72 から）。worktree D:/PoB_work/wt_c301cw。作業フォルダ D:/PoB_work/c301cw_work。
+門の型：〈世界〉。指示文 D:/PoB_work/spare_1205/root1218_t1_spike.md §5 の案 1〈AI の推奨・確認待ち〉。台帳 A115 の直し（上書き 31 (a)③・(b)②）。採否には A113 を当てる。
+
+== 1. 置き換える旧の規則と新しい形 ==
+旧（9355f8c72 の EconomyStep.cs）
+- :987  construction = min(望み÷privateIndPerConstruction, 予算÷(buildCostPerUnit×(1＋ConstructionLaborWageFrac)))
+- :988〜990 計器 Construction・ConsRegion・ConsTerms の 1 単位の費用の引数も buildCostPerUnit×(1＋frac)
+- :999  lWagePrice = max(労働力の値段, Eps)（Eps の止め）
+- :1002 conLaborUnits = frac×costPerUnit×construction÷lWagePrice（工賃の額÷賃金）
+新
+- Lb = ConstructionLaborWageFrac×BundleRef(coef)÷Catalog.RefPrices[Catalog.LaborId]（参照の値段から毎回解く 1 束あたりの労働の量・新しい係数も状態も作らない）
+- 1 単位の費用 unitMoney = buildCostPerUnit＋Lb×労働力の値段（労働力の市場が州に無い時は旧と同じ 1.0 を値段に使う）
+- construction = min(望み÷privateIndPerConstruction, 予算÷unitMoney)
+- conLaborUnits = Lb×construction（:1002 の旧の式と :999 の Eps の止めを同じ線で消す・下の止めも上の止めも置かない）
+- 払い（:1723〜1732）は今のまま（買えた分×清算の値段）。built≦construction×労働力の配り率も今のまま。
+- 計器 Construction・ConsRegion・ConsTerms の unitMoney の引数を同じ unitMoney へ直す＝cons_s の desired/budget/plannedMoney・capvan_s・u4・fslot_s の 1 単位の費用の列の意味が〈材料×1.67〉から〈材料＋Lb×今の賃金〉に変わる（名乗る）。budgetMoney＝budgetUnits×unitMoney＝予算のままで意味は変わらない。
+- 旗は置かない（記憶〈0 で入れて後で点けるをやめる 12-14〉・指示〈旧い式を同じ線で消す〉）。よって雛形の〈②計器と旗（既定 0）〉〈⑤旗の既定を 1 にするコミット〉は〈実装のコミット 1 本（旧の道ごと消す）〉に読み替える。旗 0 の盤面は〈旧の規則〉＝親 9355f8c72 そのもの。
+- 変えない物：PrivateIndPerConstruction（:2307）・FactoryEquipment.cs:31・SelfPlay.cs:799・Meritocracy.cs:485・計器の席の値段の (1＋frac)（席の値打ちの物差し・揃えるかは記録）。案 2 は採らない。
+- 式の端と単位（iii）：Lb は〈労働の量÷束〉（無次元の財の量の比・値段の水準に依らない）。労働力の値段 w→0：unitMoney→buildCostPerUnit（有限）・conLaborUnits＝Lb×construction≦Lb×予算÷buildCostPerUnit（有限）。w＝0：割り算が無いので非有限は出ない。予算 0 → construction 0 → 需要 0。buildCostPerUnit は bundle.Cost の Max(値段, Eps) で正。RefPrices[LaborId] は定数で正（Catalog の参照の値段）。負は出ない（Lb≧0・w≧0）。
+
+== 2. 予言（点の予言は門にしない）==
+- 跳ねの州×月（種 5・1792 年 6 月・スペインのイキトス）の建設の工賃の需要が 4,956,050 から Lb×建設の桁（約 3 単位・Lb の見積もり約 240）へ下がる。
+- 労働力の需要が 1e5 を超える州×月（種 5・72 四半期）が 4 → 0。
+- 建設の量（国×年の和）は親と同じ桁（賃金の安い州で少し増える）。世界の数はほぼ動かない。
+- .cost の推定の差は約 0 秒（割り当て 0 秒・Max 1 つを消し掛け算 1 つを足す）。
+
+== 3. 腕の前の確かめ（使い捨ての数えの木）==
+- 親の木：D:/PoB_work/c301cw_work/tree_par（git archive 9355f8c72 ＋ D:/PoB_work/root1218/spike/spike_count.diff の写し〔パスの頭だけ a/・b/ に替えた D:/PoB_work/c301cw_work/spike_count_ab.diff〕・行末に呼びを足すだけで行を増やさない）。
+- measure.sh で selfplay-batch 1 - 0 5 72（SPIKE_OUT 付き）。出力 D:/PoB_work/c301cw_work/par_s5_q72.txt（.manifest SOURCE-HASH=447ea23b1f8d71ab・.cost 推定 29.5 秒・終了コード 1 は root1218 の 3 回と同じ）。
+- 結果：親（m2025 の木）でも 1792 年 6 月（通しの月 114）のイキトスの跳ね 4,956,053（うち建設の工賃 4,956,050・賃金 3.28e-7）が出る。需要 1e5 超の州×月は 4（月 114〜117・全てイキトス・全て建設の工賃）。root1218 の parts_s5.tsv と 1792 年の行は同じ値（助走の行は末の桁が違う＝記録）。
+- よって跳ねの門は単体の盤と、この数えの木の G2 の両方に置く（結果を見た後で門を変えない）。
+- 線の木の数え：実装の後、同じ diff の 2 つ目の呼び（:1476 相当）はそのまま、1 つ目の呼びは新しい conLaborUnits の行の行末へ移して同じ引数（units＝新しい量・wage＝今の賃金）で回す。同じ行の注〈工賃の額＝frac×束の単価×建設〉÷賃金が、同じ盤面の旧の規則の量（教訓①の〈同じ盤面で旧と新を両方数える〉の代わり＝計器を Instruments/ に足すのは持ち主の外なので、使い捨ての木で数える・計器の表は足さない）。
+
+== 4. 門（両側・数）==
+単体の機構の試験（新しい試験 1 ファイル PriceOfBread.Tests/ConstructionLaborPerBundleTests.cs・盤面を試験の中で置く・英国の資本の州・同じ盤で投資家の貯蓄 S と 0 の差を読む）
+- 盤 1：材料の値段を参照の 3 倍・労働力の値段 1e-9。労働力の需要の差÷建設の量（建造物の需要の差÷ConsBuilding）＝Lb（試験の中で frac×(ConsBuilding×参照の建造物＋ConsMachine×参照の機械)÷参照の労働力 を自分で計算・相対 1e-9）・有限・正。旧の式では 1÷賃金で 5e8 倍＝赤。
+- 盤 2：全ての値段を参照（労働力も参照）。労働力の需要の差÷建設の量＝frac×束の単価÷賃金（旧の式の値）と一致（Lb の定義の検算・相対 1e-9）。
+- 盤 3：予算が縛る小さな S で、労働力の値段 w∈{1e-9・参照・参照の 10 倍}。建設の量×(束の単価＋Lb×w)＝予算（予算は coef.IndInvestmentFrac.Close(S)・相対 1e-9）。旧の (1＋frac) の割りでは w≠参照で赤。
+- 対照：建設の量＞0（どの盤も）・労働力の需要の差＞0。
+合流の M（線は読まない＝合流が判定）
+- G1 桁の線：scripts/instruments/c301cw/gate_cw.py <基線の生> <腕の生> <種の起点> <種の数>。cons_s の plannedUnitsPerMonth×monthsCount の世界×年の和で、腕÷基線が 1/10〜10 倍の外の年が 0 で緑。国×年は記録。
+- G2 跳ね：gate_cw.py --parts <親の数え> <線の数え>（線が回す種 5・72 四半期の数えの木）。線の建設の工賃が 1e5 を超える州×月が 0 で緑。
+- 作者の止める線：破綻・非有限・保存則・1e10 倍・savetest・計算量 248.5 秒・空洞化（下の基準）・機構の試験の赤。
+- 全試験（後半の担当が最後の形で 1 回・SKIPINS=1・Tests.Ui 込み）と走査の束が緑。
+
+== 5. 紙の台本の出力（今の盤面 D:/PoB_work/keep_2025/base_ins・旗 0＝親で門が落ちるかの確かめ）==
+python -I -X utf8 scripts/instruments/c301cw/gate_cw.py D:/PoB_work/keep_2025/base_ins D:/PoB_work/keep_2025/base_ins 1 10 --parts par_parts_s5.tsv par_parts_s5.tsv
+G2 親: 需要>1e5 の州×月 4・うち建設の工賃>1e5 4・建設の工賃の州×月の最大 4.95605e+06・同じ行の旧の規則〈工賃の額÷賃金〉>1e5 4
+G2 線: （親を線の側に置いた＝旗 0 の盤面）同じ 4
+G2 判定（線の建設の工賃>1e5 が 0）: 赤   ← 旗 0（旧の規則）で G2 は落ちる
+G1 桁の線（世界×年の建設の量）: 調べた年 41・1/10〜10 倍の外 0・最も離れた年 1783 比 1・全期の和 基線 9.01984e+06 腕 9.01984e+06 比 1
+G1 判定: 緑   ← G1 は〈壊さない〉門＝旗 0 で緑なのは想定どおり（働いたことは単体の盤 1〜3 と G2 で示す）
+(iv) 〈基線と N1〉の組：E:/PoB_work/keep_1711/n1 に cons_s の表が無い（欠け 10）＝G1 は腕 0 として赤を返す（欠けは失敗に倒れる・記録）。G1 の門の数はこれで決めていない。
+狙いの量の上界（基線の生）：G2 の数は基線の生に表が無く読めない（州×月の労働力の需要の表が計器に無い・labor_s は国×年の抜き取りで 1792 年 6 月を含まない＝種 5 の 1792 年のスペインの plainDemandPerMonth は 10,133）。よって G2 は線の種 5・72 四半期の数えの木だけで読む。
+
+== 6. 突然変異（使い捨ての木・scripts/instruments/c301cw/・出力は measurements/m2053_20261218/ へ）==
+| 変異 | 盤 1 | 盤 2 | 盤 3 | G2（紙） |
+| μ1：:1002 を旧の〈frac×cost×建設÷max(賃金,Eps)〉へ戻す | 赤（5e8 倍） | 緑 | 緑 | 赤（親の数えが 4） |
+| μ2：予算の割りを旧の buildCost×(1＋frac) へ戻す | 緑 | 緑 | 赤（w≠参照） | 緑 |
+| μ3：Lb を今の束の単価で解く（frac×costPerUnit÷参照の労働力） | 赤（材料 3 倍） | 緑 | 赤 | 緑 |
+（盤 2 は Lb の定義の検算＝参照の値段では新旧が一致することを守る番人で、どの変異でも緑が想定。盤 2 を落とす変異 μ4：Lb の分母を参照の労働力でなく 1.0 にする → 盤 1・2・3 赤。）
+
+== 7. 走査の番人の点検（㉘）と変わる件数の予言（㉑）==
+- 工業化度の読み手の許可表（RetiredNameRosterTests ("Industrialization","SimCore","EconomyStep.cs",5)）：触れる行に工業化度の読みは無い＝件数 5 のまま。
+- new MoneyStock( の件数：足さない・消さない＝変わらない。
+- route_anchors.tsv（scripts/instruments/flow262/）：EconomyStep の鍵の行は 0 件＝影響なし。
+- WriterRatchetTests の宣言の表：.SettleMonth( の EconomyStep.cs 1 件のみで、触れない＝変わらない。
+- OnDoubleReadScanTests ["EconomyStep.cs::Run#0"]=12：Instruments.On の読みの数は変えない（:988〜990 の 3 本はそのまま）＝12 のまま。
+- CalendarTests の EconomyStep.cs=1・StateBuildMarginalTests N7 の字の見張り（規模の更新の式）：触れない。
+- [CallerLineNumber] の鍵：:999 を消すので以降の行が 1 行上へずれる（挙動の線なので腕 Z の対象外・記録）。
+変わる件数の予言：走査の番人の件数は全て 0 件の変化。
+
+== 8. 旧の規則を固定する試験の grep（㉜）==
+grep -n "ConstructionLaborWageFrac|conLaborUnits|ConstructionFill" PriceOfBread.Tests/*.cs → 11 行。全て席の値段の写し（BuildFillSignalTests:20・BuildSeesVacancyTests:277・CapitalistSeatWorthPlaceTests:61・CapvanInstrumentTests:236・MeritRiseRatioTests:59・NonSeatInputFillTests:87・PrivateInvestmentScaleTests:46・SkeletonSignalTests:73・StateBuildMarginalTests:19・StateBuildSignalTests:19・UnitTypeTests:273 の注）＝この線で変えない席の値段の式で、旧の規則（:987 の割り・:1002 の工賃の量）を固定していない。
+1 単位の費用の列を読む試験（意味が変わる列の読み手）：InstrumentsFslotTests（unitMoney）・CapvanInstrumentTests・U4InstrumentTests・InstrumentsTests（cons_s）・ConsDepartTests（払いの閉じ＝払いは変えない）。赤の予言：0 本（列の意味は変わるが、席の値段と本体の min の両辺を同じ unitMoney で書くので閉じの番人は保たれる）。赤が出たら ㉜ の改めで新しい規則の試験へ書き換える。
+呼び手の試験（後半の --filter の対象）：BuildingGoodBundleTests・BuildSeesVacancyTests・BuildFillSignalTests・ConsDepartTests・CapvanInstrumentTests・U4InstrumentTests・InstrumentsFslotTests・InstrumentsTests・PrivateInvestmentScaleTests・FactorySlotTests・ConservationTests・ConstructionLaborPerBundleTests。
+
+== 9. 空洞化の判定の基準（この回の止める線の形をそのまま写す）==
+空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）。A113：空洞化や開幕の跳ねの悪化は件ごとに振り分けて記録し、直しの形そのものが作る不具合（負の在庫・値段の崖・在庫 0 の谷・幽霊の注文の残り）だけを止める。
+
+== 10. A102（崖を足さない）==
+足す物は Lb×construction と buildCost＋Lb×w の連続な式だけ。閾値・下の止め・上の止め・場合分けを足さない（:999 の Eps の止めは消す）。労働力の市場が無い州の 1.0 は旧の三項をそのまま残す（新しい分岐ではない）。
+
+== 11. 名簿の値（EconomyStep.cs にある名簿）==
+275・276 IndSaturation・299 建設の資材の量に国の支払い率・305 RebelArmsSpent・311・349・351・370・371 CumPrivateIndustrialization は、この建設の工賃の段（:954〜1003）と払いの段（:1723〜1732）に無い＝触れない（371 は :1741 の近くにあるが読まない）。
+
+== 12. 計算量の割り当て ==
+0 秒（.cost の推定の差は揺れの内と予言）。上限 248.5 秒。
+
+== 13. 合流の腕 Z に渡す宣言 ==
+この線は挙動の線で、旗を置かない＝腕 Z（挙動を入れる前の木）には何も足さない：--added-tables なし・--grown-ok なし・--cost-allow なし・--tests-delta なし（試験の増え〔新しい試験 1 ファイル〕は M の木にだけ入る）。
+
+== 14. 必ず書く項 ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(ii) 1 回目（前の形は無い）。
+(iii) 式の端と単位は §1 の末。
+(iv) §5 の末。
+入れない物：線 B・賃金の下の止め・工賃の上の止め・案 2・PrivateIndPerConstruction ほかの席の値段の式・Territory.cs・人数 0 の投資家の層が貯蓄を持つ件（記録だけ）。
+重なり：EconomyStep.cs に触れるのはこの線だけ（tr は Territory.cs:233・py は Instruments/・rd は MultiNationSim.cs:999 と Coefficients.p08）。
