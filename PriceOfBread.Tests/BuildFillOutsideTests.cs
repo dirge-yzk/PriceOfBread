@@ -191,9 +191,8 @@ public class BuildFillOutsideTests
         int tried = 0, skipped = 0; var skippedNames = new List<string>(); string chosen = "";
         for (int k = 1; k < 2; k++)
         {
-            // (2001) c288sk ㊴ 試験のバグ（盤面の前提）：ProfitAsPriceAll の連立（州の POP の器の外の個体を全て同時に置く）は、組の作り手の数によって特異に近くなり、
-            // 1 人あたりの付加価値が 1e15 の桁へ飛んで SteerNonSeat が U の率を 2h に置けない（ロンドンは家内工業の行が 1 本減った組でこの形＝基線の木でも同じ組で同じ値）。
-            // そこで州を種として前から順に試し、U の率が 2h に置けた最初の州を盤面にする（規則の検査〈T は 0・U に +1〉と閾値は変えない）。
+            // (2001) c288sk ㊴ 試験のバグ（盤面の前提）：州を種として前から順に試し、U の率が 2h に置けた最初の州を盤面にする（規則の検査〈T は 0・U に +1〉と閾値は変えない）。
+            // (2032) c295pa 助けの関数 ProfitAsPriceAll の連立は特異な行（POP の相手が全て組に入ると行の和が 0）を外して解く形になり、ロンドンで初めから置ける（飛ばした州 0）。飛ばす輪は診断として残す。
             for (int ri = 0; ; ri++)
             {
                 var w = Nation(k);
