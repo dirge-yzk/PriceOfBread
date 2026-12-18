@@ -37,4 +37,5 @@
 ## §6　形=trail　元の行=109-109　次のメンバー=outSum
 `````text
 // (1028) その国の州の Producer.Output の和（財ごと・prodcap_s と同じ歩き方）
+// ★(2052) c301tr（2026-12-18）：列 outputSum ごと消した。州が移る時の 0 戻しで作った分を残すようにした後は producedQty（Σ LastProduced）と同じ量を書くため。
 `````

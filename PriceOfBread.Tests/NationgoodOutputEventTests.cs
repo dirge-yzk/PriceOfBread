@@ -5,8 +5,9 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1028) 線 c97ws：nationgood_s の末尾 2 列 outputSum（国×財の州の Producer.Output の和）と eventRegions（その四半期に RegionMoved を通った州か新しく現れた州の数）の番人。事前登録 measurements/m1028_20261111_prereg_ws.txt [3]。
-/// 期待は試験が盤面から自分で歩いて置く（計器の関数を呼ばない）。G1＝全ての行で outputSum が試験の歩きの和と合う（LastProduced の和にすると、移した州の行で赤）。
-/// G2＝eventRegions＝0 の行は outputSum＝producedQty（量の保存）・eventRegions＞0 の行には両者が食い違う行が有る（対照）。E＝州を 1 つ移した四半期だけ受け手の国の eventRegions が 1。
+/// 期待は試験が盤面から自分で歩いて置く（計器の関数を呼ばない）。E＝州を 1 つ移した四半期だけ受け手の国の eventRegions が 1。
+/// (2052) c301tr：州が移る時の 0 戻しで作った分を残すようにした（Territory.Rehome）＝outputSum の列を消し、G1G2 を〈producedQty（Σ LastProduced）は全ての行（移した四半期の受け手の行を含む）で試験が歩いた Σ Output と合う〉へ書き換えた。
+///   旧の対照〈eventRegions＞0 の行には産出量と食い違う行が有る〉は旧の 0 戻しを固定する番人だった（事前登録 measurements/m2052_20261218_prereg_tr.txt [3]）。旧の 0 戻しに戻す突然変異で、移した州の財の行が producedQty＜歩き になり赤。
 /// </summary>
 [Collection("Instruments")]
 public class NationgoodOutputEventTests
@@ -15,7 +16,7 @@ public class NationgoodOutputEventTests
     private static MultiNationSim Make() => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], Seed, _ => new UtilityAgent(), null);
 
     [Fact]
-    public void G1G2_outputSumは州の産出の和でありeventRegionsの行だけが産出量と食い違う()
+    public void G1G2_producedQtyは移した州を含め州の産出の和と合う()
     {
         string dir = Path.Combine(Path.GetTempPath(), "pob_ngo_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
@@ -55,23 +56,23 @@ public class NationgoodOutputEventTests
         {
             var lines = File.ReadAllLines(Path.Combine(dir, $"nationgood_s{Seed}.tsv"));
             var h = lines[0].Split('\t'); int Ix(string s) => Array.IndexOf(h, s);
-            Assert.True(Ix("outputSum") == h.Length - 2 && Ix("eventRegions") == h.Length - 1, "末尾の 2 列");
+            Assert.True(Ix("outputSum") < 0 && Ix("eventRegions") == h.Length - 1, "末尾の列は eventRegions・outputSum の列は無い");
             var ci = System.Globalization.CultureInfo.InvariantCulture;
-            int rows = 0, posEv = 0, evDiffer = 0, zeroEvEq = 0; var evByNation = new Dictionary<(string, string), int>();
+            int rows = 0, posEv = 0, posEvProd = 0, zeroEvEq = 0; var evByNation = new Dictionary<(string, string), int>();
             foreach (var l in lines.Skip(1))
             {
                 var f = l.Split('\t'); rows++;
                 var key = (int.Parse(f[Ix("year")]), f[Ix("nation")], f[Ix("good")]);
-                double os = double.Parse(f[Ix("outputSum")], ci), pq = double.Parse(f[Ix("producedQty")], ci); int ev = int.Parse(f[Ix("eventRegions")]);
+                double pq = double.Parse(f[Ix("producedQty")], ci); int ev = int.Parse(f[Ix("eventRegions")]);
                 double w0 = want.GetValueOrDefault(key);
-                Assert.True(Math.Abs(os - w0) <= 1e-9 * Math.Max(Math.Abs(w0), 1e-300) + 1e-12, $"G1 {key}：計器 {os}・歩き {w0}");
+                Assert.True(Math.Abs(pq - w0) <= 1e-9 * Math.Max(Math.Abs(w0), 1e-300) + 1e-12, $"G1 {key}（eventRegions {ev}）：producedQty {pq}・歩き {w0}");
                 evByNation[(f[Ix("year")], f[Ix("nation")])] = ev;
-                if (ev == 0) { Assert.True(Math.Abs(os - pq) <= 1e-9 * Math.Max(Math.Abs(pq), 1e-300) + 1e-12, $"G2 {key}：outputSum {os}・producedQty {pq}"); if (pq > 1e-6) zeroEvEq++; }
-                else { posEv++; if (Math.Abs(os - pq) > 1e-6 * Math.Max(1.0, Math.Abs(pq))) evDiffer++; }
+                if (ev == 0) { if (pq > 1e-6) zeroEvEq++; }
+                else { posEv++; if (w0 > 1e-6) posEvProd++; }
             }
             Assert.True(rows >= 4 * Catalog.Goods.Length * 2, $"行が少ない {rows}");
             Assert.True(zeroEvEq >= 200, $"対照：eventRegions＝0 で産出が正の行が少ない {zeroEvEq}");
-            Assert.True(posEv > 0 && evDiffer > 0, $"対照：州を移した四半期の受け手の行に、産出量と食い違う行が有る（posEv {posEv}・evDiffer {evDiffer}）");
+            Assert.True(posEv > 0 && posEvProd > 0, $"対照：州を移した四半期の受け手の行で、産出が正の行を調べた（posEv {posEv}・posEvProd {posEvProd}）");
             // E：受け手の国は移した年に 1・送り手と移さない年は 0
             Assert.Equal(1, evByNation[(movedYear.ToString(), recv)]);
             Assert.Equal(0, evByNation[(movedYear.ToString(), send)]);
