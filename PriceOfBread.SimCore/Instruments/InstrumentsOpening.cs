@@ -3,7 +3,8 @@ namespace PriceOfBread.SimCore;
 // (2037) c296og 計器 opening_s（国×時点）・openmk_s（州×財×時点）：開幕の物差し。世界は変えない（値を書かない・乱数を引かない・欄を足さない）。
 // 時点：built＝構築の直後（Phase "open"）・opened＝StartWarmup が戻った直後（Phase "warm"）・m1〜m3＝遊びの 1〜3 か月目の月末・q0〜q7＝遊びの四半期の締め。
 // (2046) c299og d1（遊びの 1 日目の後）は消した＝国内の値段は月 1 回しか動かない（PriceOnlyStepDays 30）ので opened の写し（measurements/m2038_20261218/d1count.txt）。〈開いた日の値段の動き〉は m1 の logPriceDiffFromOpened で読む。
-// (2046) 国の表の末尾に欠けた列（地租・工場の席・飢えの死・予算の変わり・海軍の燃料の需要）、市場の表に国×財の和の行（州の名の欄＝*SUM*）を足した。
+// (2046) 国の表の末尾に欠けた列（地租・工場の席・飢えの死・予算の変わり）、市場の表に国×財の和の行（州の名の欄＝*SUM*）を足した。
+// (2049) 海軍の燃料の需要の列は外した（既定 NavalFuelPerGauge=0 で作りの上で常に 0）＝海軍の燃料は navalFuelFill（World.NavalFuelFillEma）で読む。
 // 構築の直後の人数は計器の側の配列（OpenW.Built）に控える（シミュの状態にしない・セーブに書かない）。量の残りは記帳の欄（LastProduced・LastImport・LastDemand・LastExport）から読む。
 public static partial class Instruments
 {
@@ -17,7 +18,7 @@ public static partial class Instruments
             + "\tbankLoansOverGdpYear\tsavingsOverIncomeYear\tsilverGoldRatio\tshipCapacity\tportStates\tlaborPriceMean\tlaborPriceOverGdpPerCapita\tsubsistProductivityPopShare"
             + "\tbankruptCount\tcapitalistLastEarnedPerMonth\tcapitalistEarnedPerMonth\ttaxRate\tnavalFuelFill"
             + "\tlandTaxBaseShare\tfactoryRegionN\tfactoryFillMedian\tfactoryFillMin\tfactoryFillMax\tfamineDeathsMonth"
-            + "\tdArmyUpkeepFromOpened\tdNavyUpkeepFromOpened\tdEducationSpendingFromOpened\tdAdminSpendingFromOpened\tdTaxRateFromOpened\tnavalFuelWant");
+            + "\tdArmyUpkeepFromOpened\tdNavyUpkeepFromOpened\tdEducationSpendingFromOpened\tdAdminSpendingFromOpened\tdTaxRateFromOpened");
         return h.ToString();
     }
     internal const string OpeningMarketHeader = "time\tq\tnation\tregion\tgood\tpriceOverRef\tlogPriceDiffFromOpened\tresidualOverDemand\tstockOverLastDemand\tdemandZeroStockZero\tofferedOverProduced\tlastSold\treservationWage";
@@ -106,7 +107,6 @@ public static partial class Instruments
         double famCum = Instruments.S(w).PopA?.DeathsFamine ?? 0.0, famMonth = double.NaN;
         if (time == "opened") ow.FamineSeen = famCum;
         else if (time is "m1" or "m2" or "m3") { double d = famCum - ow.FamineSeen; famMonth = d >= 0 ? d : double.NaN; ow.FamineSeen = famCum; }
-        double fuelWant = w.Region is { } cap ? w.Coef.NavalFuelPerGauge * (w.SelfPower?.FleetGauge ?? 0) * PoliticalQuantities.Clamp01(w.NavyUpkeep.Value) * Discovery.GoodGate(cap, w.Coef.ShipTier2GoodId) : 0.0;
         var sb = new System.Text.StringBuilder();
         sb.Append(time).Append('\t').Append(OpenI(q)).Append('\t').Append(NameOf(w)).Append('\t').Append(OpenI(w.Year));
         foreach (var v in cls) sb.Append('\t').Append(F(v));
@@ -117,7 +117,6 @@ public static partial class Instruments
         C(npop > 0 ? (double)nprod / npop : double.NaN); C(bankrupt); C(capEarnL); C(capEarn); C(w.TaxRate.Value); C(w.NavalFuelFillEma);
         C(npop > 0 ? (double)landPos / npop : double.NaN); C(facRegions); C(fMed); C(fMin); C(fMax); C(famMonth);
         for (int k = 0; k < 5; k++) C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN);
-        C(fuelWant);
         return sb.ToString();
     }
 

@@ -89,7 +89,15 @@ public class OpeningGaugeInstrumentTests
             sim.StartWarmup();
             Instruments.Phase(sim, Seed, "warm");
             var opened = sim.Nations.ToDictionary(n => Instruments.NameOf(n.World), n => new[] { n.World.ArmyUpkeep.Value, n.World.NavyUpkeep.Value, n.World.EducationSpending, n.World.AdminSpending, n.World.TaxRate.Value });
-            for (int q = 0; q < 4; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
+            var famOpened = sim.Nations.ToDictionary(n => Instruments.NameOf(n.World), n => Instruments.PopAccOf(n.World).DeathsFamine);
+            var famDay = new Dictionary<string, double[]>();   // 1 四半期目の日ごとの飢えの死の累計（月の決算の日は計器の側が決める＝試験は日ごとに控え、和がどれかの日の値と合うかで読む）
+            foreach (var n in sim.Nations) famDay[Instruments.NameOf(n.World)] = new double[Calendar.DaysPerQuarter];
+            for (int q = 0; q < 4; q++)
+            {
+                if (q == 0) for (int d = 0; d < Calendar.DaysPerQuarter; d++) { sim.StepDay(); foreach (var n in sim.Nations) famDay[Instruments.NameOf(n.World)][d] = Instruments.PopAccOf(n.World).DeathsFamine; }
+                else sim.StepQuarter();
+                Instruments.Quarter(sim, Seed, q);   // 蓄えは四半期の締め（Quarter）で空になる＝その前に読む
+            }
             var nl = ReadShared(System.IO.Path.Combine(dir, $"opening_s{Seed}.tsv"));
             var h = nl[0].Split('\t'); int Ix(string c) { int i = Array.IndexOf(h, c); Assert.True(i >= 0, "列が無い：" + c); return i; }
             int iT = Ix("time"), iN = Ix("nation");
@@ -121,15 +129,60 @@ public class OpeningGaugeInstrumentTests
                 var ob = opened[nm]; var now = new[] { w.ArmyUpkeep.Value, w.NavyUpkeep.Value, w.EducationSpending, w.AdminSpending, w.TaxRate.Value };
                 string[] cols = ["dArmyUpkeepFromOpened", "dNavyUpkeepFromOpened", "dEducationSpendingFromOpened", "dAdminSpendingFromOpened", "dTaxRateFromOpened"];
                 for (int k = 0; k < 5; k++) { Near(now[k] - ob[k], c[Ix(cols[k])], nm + " " + cols[k]); if (Math.Abs(now[k] - ob[k]) > 1e-9) budMoved++; }
-                double want = w.Region is { } cap ? w.Coef.NavalFuelPerGauge * (w.SelfPower?.FleetGauge ?? 0) * Math.Clamp(w.NavyUpkeep.Value, 0, 1) * Discovery.GoodGate(cap, w.Coef.ShipTier2GoodId) : 0.0;
-                Near(want, c[Ix("navalFuelWant")], nm + " navalFuelWant");
             }
             Assert.True(factoryNations >= 10, $"前提：工場の席が置かれた国 {factoryNations}");
             Assert.True(medNeMin >= 1, "前提：中央と最小が違う国が 1 つ以上（中央を最小で書く突然変異を見分ける）");
+            Assert.DoesNotContain("navalFuelWant", h);   // (2049) 作りの上で常に 0 の列は外した
             Assert.True(budMoved >= 10, $"前提：予算の割り振りが開いた時点から動いた欄 {budMoved}（直前の月との比べを見分ける）");
             int iF = Ix("famineDeathsMonth");
-            foreach (var t in new[] { "m1", "m2", "m3" })
-                foreach (var c in nl.Skip(1).Select(l => l.Split('\t')).Where(c => c[iT] == t)) { double f = P(c[iF]); Assert.True(double.IsNaN(f) || f >= 0, "飢えの死の月の値は NaN か 0 以上"); }
+            // (2049) ① 月ごとの飢えの死の和＝蓄えの累計の（m3 の時点）−（opened の時点）。期待は PopAccOf の累計の差（計器の差分の取り方とは別の読み）
+            int famNations = 0;
+            foreach (var n in sim.Nations)
+            {
+                string nm = Instruments.NameOf(n.World);
+                double sum = 0; int cnt = 0;
+                foreach (var t in new[] { "m1", "m2", "m3" })
+                {
+                    var rows = nl.Skip(1).Select(l => l.Split('\t')).Where(c => c[iT] == t && c[iN] == nm).ToList();
+                    Assert.Single(rows);
+                    double f = P(rows[0][iF]); Assert.True(!double.IsNaN(f) && f >= 0, nm + " " + t + " 飢えの死の月の値は 0 以上");
+                    sum += f; cnt++;
+                }
+                Assert.Equal(3, cnt);
+                // 期待＝累計の日ごとの値−opened の値。m3 の決算の日（60〜89 日目のどこか）の値と一致する日が 1 つはある
+                bool hit = false; for (int d = 2 * Calendar.DaysPerMonth - 1; d < Calendar.DaysPerQuarter; d++) { double want = famDay[nm][d] - famOpened[nm]; if (Math.Abs(sum - want) <= 1e-8 * Math.Max(1, Math.Abs(want))) hit = true; }
+                Assert.True(hit, $"{nm} 飢えの死 m1〜m3 の和 {sum:G12} が累計の差のどの日の値とも合わない（四半期末 {famDay[nm][^1] - famOpened[nm]:G12}）");
+                if (sum > 0) famNations++;
+            }
+            Assert.True(famNations >= 1, $"前提：飢えの死が正の国 {famNations}");
+            // (2049) ② 国×財の和の行（*SUM*）＝州の行から試験の側で組んだ値（lastSold＝和・demandZeroStockZero＝個数の和・stockOverLastDemand＝在庫の和÷需要の和）
+            var mlr = ReadShared(System.IO.Path.Combine(dir, $"openmk_s{Seed}.tsv"));
+            var mh = mlr[0].Split('\t'); int Mx(string c) { int i = Array.IndexOf(mh, c); Assert.True(i >= 0, "列が無い：" + c); return i; }
+            int mT = Mx("time"), mN = Mx("nation"), mR = Mx("region"), mG = Mx("good"), mSold = Mx("lastSold"), mZ = Mx("demandZeroStockZero"), mSt = Mx("stockOverLastDemand");
+            int sumChecked = 0;
+            foreach (var n in sim.Nations)
+            {
+                string nm = Instruments.NameOf(n.World);
+                foreach (var tm in new[] { "q0", "q3" })
+                {
+                    var rows = mlr.Skip(1).Select(l => l.Split('\t')).Where(c => c[mT] == tm && c[mN] == nm).ToList();
+                    foreach (var g in rows.Select(c => c[mG]).Distinct())
+                    {
+                        var sr = rows.Where(c => c[mG] == g && c[mR] == "*SUM*").ToList();
+                        var rr = rows.Where(c => c[mG] == g && c[mR] != "*SUM*").ToList();
+                        if (rr.Count == 0) continue;
+                        Assert.Single(sr);
+                        Near(rr.Sum(c => P(c[mSold])), sr[0][mSold], $"{nm} {g} {tm} *SUM* lastSold");
+                        Near(rr.Sum(c => P(c[mZ])), sr[0][mZ], $"{nm} {g} {tm} *SUM* demandZeroStockZero");
+                        // 比の列の和：州の比（在庫÷需要）を需要で重み直して足す＝在庫の和÷需要の和。需要は州の行から直接読めないので盤面（試験が自分で選んだ州の市場）から読む
+                        double sStock = 0, sDem = 0;
+                        foreach (var r in n.World.Regions) { int gi = Array.FindIndex(Catalog.Goods, x => x.Name == g); if (gi < 0 || gi >= r.Markets.Length) continue; sStock += r.Markets[gi].Stock; sDem += r.Markets[gi].LastDemand; }
+                        if (tm == "q3") Near(sStock / sDem, sr[0][mSt], $"{nm} {g} {tm} *SUM* stockOverLastDemand");
+                        sumChecked++;
+                    }
+                }
+            }
+            Assert.True(sumChecked >= 61 * 7 * 0.9, $"前提：和の行を突き合わせた件数 {sumChecked}");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
