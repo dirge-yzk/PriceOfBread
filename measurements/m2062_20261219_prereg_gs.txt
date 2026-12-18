@@ -1,0 +1,23 @@
+(2062) c303gs 事前登録：旗 FactoryBuildPriceGateScale を旗ごと消す（A112・上書き 31 (c)②）  署名 Claude Sonnet 5.5
+[1] 恒等の線・予言 0
+  既定 1 の道（FactoryBuildProgress == FactoryBuildAfford）だけが残る。0 の道（scale<1）を読む本体の所は無い。
+  FactoryBuildProgress は名と引数を残し本体を `=> FactoryBuildAfford(cpuNow, cpuRef);` にする（呼び手 EconomyStep.cs:2172・World.cs:1474/1502・StateFractionalBuildTests:47 は触れない）。
+  浮動小数の順序が変わる箇所：なし（旧は a をそのまま返す枝・新も a をそのまま返す）。紙の台本で旧と新の食い違い 0。
+[2] 消す物と残す物
+  消す：Coefficients.p04_trade.cs:38 の旗の行・:42 の三項の枝。DormantIdentityTests:199 の DormantOneFields の名。FactoryTierTests:168・:204 の scale=0 の代入。flag_life.tsv:28。
+  残す：FactoryBuildAfford・FactoryBuildPriceCeil・FactoryBuildAffordSteep（名簿の値＝線の外）・UnificationV1Only・FactoryBuildProgress の名と引数・呼び手・〔履歴〕の印・measurements の過去の記録。
+  読み手の grep（git grep 09b02a2aa・docs/history と measurements の過去記録を除く）：SimCore＝p04 の 2 行だけ／Runner・App・Display＝0／Tests＝DormantIdentityTests:199・FactoryTierTests:168・:204（DormantIdentityTests:333 は別の旗 MilitaryProcurePriceGateScale）／scripts＝flag_life.tsv:28 と r1084/flags50.py:55（過去の計測の台本・触れない）／POB_COEF の名前の文字列＝0／SaveGame＝リフレクション（欄ごと消えるので同じ版の往復で足りる）。
+  docs：機能の台帳.md:1352（S05-H017）が旧の位置 :45 で名指し＝すでに〈引けない〉の錨（消す前から）＝増えない。c167zl/ledger_check.py で数を確かめる。
+  他の線との重なり：lb は EconomyStep.cs（触れない）・pm は PopYearInstrumentTests のみ。重ならない。DormantIdentityTests・Coefficients は自分の行だけ。
+[3] 試験の増減と突然変異
+  足す：DormantIdentityTests に〈FactoryBuildProgress は FactoryBuildAfford と同じ〉の番人（既存の loop を独立の @Fact に切り出す・Assert 同じ）＋名簿 DeletedGs2062 1 行。FactoryTierTests の 2 盤に前提 Assert（FactoryBuildAfford(…)==1.0）を足す。
+  試験数の予言：4252 → 4253（番人の切り出しで +1・他は 0）。FlagLifeTableTests の下限 84 → 83。
+  書き換える試験（★(743) の盤の置き換え）：FactoryTierTests:168・:204（scale=0 → FactoryBuildPriceCeil=0 で採算率ちょうど 1）。DormantIdentityTests DormantOneFields（名を外す）。FlagLifeTableTests:55（下限）。Assert の文と閾値は変えない。
+  突然変異（使い捨ての木 scripts/instruments/c303gs/）：
+   μ1 FactoryBuildProgress が 1.0 を返す → DormantIdentityTests の番人が赤
+   μ2 FactoryTierTests の盤から Ceil=0 を外す → 前提 Assert が赤
+   μ3 名簿の対象の名を Coefficients へ戻す → RetiredNameRosterTests が赤
+   μ4 flag_life.tsv に行を戻す → FlagLifeTableTests が赤
+  ㉘ ソース走査の番人：工業化度の読み手の許可表・MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言の表は触らない＝件数の変化 0 の予言（Coefficients の欄 1 つ減は WriterRatchet の表に載らないことを実装後に grep で確かめる）。
+[4] 腕 Z（合流）：計器に触れない・係数を書き出す表が無ければ段 1。素の 5 種と計器つき 10 種が m2060 と名乗り行を除いて全行一致。宣言は前のまま（--added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py）。係数の表（units 台帳など）に欄が載るなら --tests-delta で試験数 +1 を渡す。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。A102・A113 は当てない。自前の ident は回さない。
