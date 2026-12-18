@@ -24,7 +24,6 @@ public sealed partial class Coefficients
     // --- 役務（サービス財）の経済：教育者の生産性は法で切替（聖職者の宗教学校＝少人数しか教えられない＝供給希少）---
     public double ClergyEduProductivity = 2.0;   // 聖職者1人あたりの教育算出（宗教学校）
     public double TeacherEduProductivity = 5.0;  // 教師1人あたりの教育算出（公教育・義務教育）
-    public double EduProducersCoexist = 0.0;   // 「公立学校（教師・TeacherEduProductivity・書籍112×0.05）」の常設2件として並置する（E-13 の黄鉄鉱法・蒸気タービンと同じ「同じ財に複数レシピ」型）
     // --- RGO の効率化材。(1750) c223se 工場の電化と蒸気動力の倍・省人・送電網の係数（ElecPerOutput・ElecBoost・ElecLaborSave・GridBuildRate・EnergyPerOutput・SteamBoost）は消した＝動力は労働力の並存レシピだけ ---
     public double EffPerOutput = 0.08;            // RGO産出1単位あたりの効率化材消費（profit-gateで割に合う時だけ買う）
     public double EffBoost     = 0.3;             // 完全充足時のRGO産出の上乗せ（肥料/飼料/漁船/工具が満たされた時）

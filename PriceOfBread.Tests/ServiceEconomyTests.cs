@@ -225,20 +225,18 @@ public class ServiceEconomyTests
         EducationLaw = EducationLaw.Religious,
     };
 
-    // === ★教育の三層化 段1 器 EduProducersCoexist（2026-09-12・doc §2-1／LIST §0-9-C 段1・段3）の機構の番人 ===
-    //   国家世界（BuildProvince＝聖職者6・教師7）を密閉で組む。器は構築時に読まれる（AddServiceProducers）ので Scenario.Coef で渡す。
+    // === ★教育の三層化 （2026-09-12）の跡の番人 ===
+    //   (2027) c293ep 器 EduProducersCoexist を旗ごと消した＝教育の生産者は州に 1 件（月次差し替え）。国家世界（BuildProvince＝聖職者6・教師7）を密閉で組む。
     private static Simulation NationWorld(Coefficients c, EducationLaw law, ulong seed = 7) =>
         new(new Scenario { Kind = ScenarioKind.Nation, NationConfig = WorldData.ByName("イギリス"), Seed = seed, Coef = c, EducationLaw = law }, new NullAgent());
 
     [Theory]
-    [InlineData(0.0, EducationLaw.Public)]
-    [InlineData(1.0, EducationLaw.Public)]
-    [InlineData(0.0, EducationLaw.Compulsory)]
-    [InlineData(1.0, EducationLaw.Compulsory)]
-    public void 公教育と義務教育の教師の生産性は基底のまま_教師の質の補正を掛けない(double coexist, EducationLaw law)
+    [InlineData(EducationLaw.Public)]
+    [InlineData(EducationLaw.Compulsory)]
+    public void 公教育と義務教育の教師の生産性は基底のまま_教師の質の補正を掛けない(EducationLaw law)
     {
         // 旗 TeacherQualityWeight（師範学校の効果の補正）は消した（(1281)）＝教師の識字・高等教育の充足が何であれ生産性は TeacherEduProductivity そのまま。
-        var sim = NationWorld(new Coefficients { EduProducersCoexist = coexist }, law);
+        var sim = NationWorld(new Coefficients(), law);
         for (int i = 0; i < 2 * Calendar.DaysPerMonth; i++) sim.StepDay();
         var r = sim.World.Region;
         Assert.True(r.TeacherPopIndex >= 0, "教師の階級が無い");
@@ -253,68 +251,20 @@ public class ServiceEconomyTests
     }
 
     [Fact]
-    public void 教育生産者の並置は器ゼロで生産者の数と添字が旧と一致し軌道も動かない()
+    public void 教育の生産者は州に1件で添字の次は医療のまま()
     {
         var off = NationWorld(new Coefficients(), EducationLaw.Religious);
-        var zero = NationWorld(new Coefficients { EduProducersCoexist = 0.0 }, EducationLaw.Religious);
-        Assert.Equal(off.World.Regions.Count, zero.World.Regions.Count);
-        for (int i = 0; i < off.World.Regions.Count; i++)
+        foreach (var a in off.World.Regions)
         {
-            var a = off.World.Regions[i]; var b = zero.World.Regions[i];
-            Assert.Equal(a.Producers.Count, b.Producers.Count);
-            Assert.Equal(a.EducationProducerIndex, b.EducationProducerIndex);
             Assert.True(a.EducationProducerIndex >= 0, $"{a.Name}：教育の生産者の添字が無い");
             Assert.Equal(1, a.Producers.Count(p => p.GoodId == Catalog.EducationId));   // 旧＝教育の生産者は州に**1件**（月次差し替え）＝器0では2件目を add しない
             Assert.Equal(Catalog.EducationId, a.Producers[a.EducationProducerIndex].GoodId);
             Assert.Equal(Catalog.HealthcareId, a.Producers[a.EducationProducerIndex + 1].GoodId);   // 添字+1 は医療のまま（並びが不変）
         }
-        off.Run(8); zero.Run(8);
-        Assert.Equal(off.World.BaseMoney, zero.World.BaseMoney);
-        Assert.Equal(off.World.TotalPopulation, zero.World.TotalPopulation);
+        off.Run(8);
         var r0 = off.World.Regions[0];
         var ep = r0.Producers[r0.EducationProducerIndex];
         Assert.Equal(r0.ClergyPopIndex, ep.LaborPopIndex);   // 宗教学校＝現行の月次差し替えが聖職者を担い手に置いている（器0の世界はこの崖のまま）
         Assert.Equal(off.World.Coef.ClergyEduProductivity, ep.Productivity);
-    }
-
-    [Fact]
-    public void 教育生産者の並置は器で教区学校と公立学校が常設され法は非活性側の操業をゼロにするだけで担い手を差し替えない()
-    {
-        var c = new Coefficients { EduProducersCoexist = 1.0 };
-        var sim = NationWorld(c, EducationLaw.Religious);
-        var w = sim.World;
-        foreach (var r in w.Regions)
-        {
-            Assert.True(r.EducationProducerIndex >= 0 && r.EducationProducerIndex + 1 < r.Producers.Count, $"{r.Name}：教育の生産者の添字が無い");
-            var parish = r.Producers[r.EducationProducerIndex]; var pub = r.Producers[r.EducationProducerIndex + 1];
-            Assert.Equal(2, r.Producers.Count(p => p.GoodId == Catalog.EducationId));   // 同じ州に**同時に**2件
-            Assert.Equal(Catalog.EducationId, parish.GoodId); Assert.Equal(Catalog.EducationId, pub.GoodId);
-            Assert.Equal(r.ClergyPopIndex, parish.LaborPopIndex); Assert.Equal(r.ClergyPopIndex, parish.OwnerPopIndex);   // 教区学校＝聖職者の自営
-            Assert.Equal(r.TeacherPopIndex, pub.LaborPopIndex); Assert.Equal(r.TeacherPopIndex, pub.OwnerPopIndex);         // 公立学校＝教師の自営
-            Assert.Equal(c.ClergyEduProductivity, parish.Productivity); Assert.Equal(c.TeacherEduProductivity, pub.Productivity);
-            Assert.Equal(Catalog.PaperId, Assert.Single(parish.Inputs).GoodId); Assert.Equal(Catalog.BookId, Assert.Single(pub.Inputs).GoodId);   // 紙／書籍
-            Assert.Equal(0.0, parish.RentShare.Value); Assert.Equal(0.0, pub.RentShare.Value);
-        }
-        var r0 = w.Regions[0];
-        var pa = r0.Producers[r0.EducationProducerIndex]; var pu = r0.Producers[r0.EducationProducerIndex + 1];
-        sim.Run(4);   // 宗教学校の1年
-        Assert.Equal(0.0, pu.Capacity);   // 法の非活性側（公立学校）＝StepMonth が Scale=0 を置き、EconomyStep が教育財に限り fraction=0 と読む＝能力0
-        Assert.Equal(0.0, pu.Output);     // 初期産出1は目標0で減衰し幻の生産のスナップ（<TargetStockFloor）で0
-        Assert.True(pa.Capacity > 0 && pa.Output > 0, $"教区学校が動いていない（能力 {pa.Capacity:F2}・産出 {pa.Output:F2}）");
-        double parishOut = pa.Output;
-        // ⚠担い手・生産性・投入の**差し替えが起きていない**（旧＝月次で LaborPopIndex/Productivity/Inputs[0] を上書き）
-        Assert.Equal(r0.ClergyPopIndex, pa.LaborPopIndex); Assert.Equal(r0.TeacherPopIndex, pu.LaborPopIndex);
-        Assert.Equal(c.ClergyEduProductivity, pa.Productivity); Assert.Equal(c.TeacherEduProductivity, pu.Productivity);
-
-        // 法を公教育へ（PolityTests と同じ作法＝World と Policy の両方）
-        w.EducationLaw = EducationLaw.Public; w.Policy.EducationLaw = EducationLaw.Public;
-        sim.Run(4);
-        Assert.Equal(0.0, pa.Capacity);   // 今度は教区学校が非活性
-        Assert.True(pa.Output < parishOut, $"法を公教育へ変えても教区学校の産出が減らない（{parishOut:F2}→{pa.Output:F2}）");
-        Assert.True(pu.Capacity > 0 && pu.Output > 0, $"公教育で公立学校が立ち上がらない（能力 {pu.Capacity:F2}・産出 {pu.Output:F2}）");
-        Assert.Equal(r0.ClergyPopIndex, pa.LaborPopIndex); Assert.Equal(r0.TeacherPopIndex, pu.LaborPopIndex);
-        Assert.Equal(c.ClergyEduProductivity, pa.Productivity); Assert.Equal(c.TeacherEduProductivity, pu.Productivity);
-        Assert.Equal(Catalog.PaperId, Assert.Single(pa.Inputs).GoodId); Assert.Equal(Catalog.BookId, Assert.Single(pu.Inputs).GoodId);
-        Assert.Equal(2, r0.Producers.Count(p => p.GoodId == Catalog.EducationId));   // 法を変えても生産者の数は不変（差し替えでなく並置）
     }
 }
