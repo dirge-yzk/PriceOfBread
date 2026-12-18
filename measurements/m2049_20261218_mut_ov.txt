@@ -1,0 +1,8 @@
+(2049) c300ov 突然変異（scripts/instruments/c300ov/mut.py・試験 OpeningGaugeInstrumentTests・基準は緑 3/3・変異は同じ木で当ててから git checkout で戻した）
+mu1: 失敗!   -失敗:     1、合格:     2、スキップ:     0、合�
+   フランス 飢えの死 m1〜m3 の和 0 が累計の差のどの日の値とも合わない（四半期末 3.29042803938）
+mu2: 失敗!   -失敗:     1、合格:     2、スキップ:     0、合�
+   フランス 労働力 q3 *SUM* stockOverLastDemand：期待 0.00297979623689・計器 6.801256074
+mu3: 失敗!   -失敗:     1、合格:     2、スキップ:     0、合�
+   Assert.DoesNotContain() Failure: Item found in collection
+μ1=famMonth を 0→T3① 赤・μ2=*SUM* の stockOverLastDemand を州の数で割る→T3② 赤・μ3=navalFuelWant を見出しへ戻す→T3③ 赤。基準の緑（μ なし）：合格 3/3。
