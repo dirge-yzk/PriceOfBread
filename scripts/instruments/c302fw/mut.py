@@ -9,7 +9,7 @@ def rep(s, a, b):
     return s.replace(a, b)
 if m == 'mu1':   # m3 の行を書いた時に m1 と m2 の行の飢えの値を入れ替える（和は同じ）
     o = rep(o, '        if (ow.Months > 3) return;',
-      '        if (ow.Months > 3) return;\n        if (ow.Months == 3 && Wants("opening_s") && ow.NRows.Count >= 2) { /*mu1*/ int i1 = ow.NRows.Count - 2, i2 = ow.NRows.Count - 1; var a = ow.NRows[i1].Split(\'\\t\'); var b = ow.NRows[i2].Split(\'\\t\'); (a[^1], b[^1]) = (b[^1], a[^1]); ow.NRows[i1] = string.Join("\\t", a); ow.NRows[i2] = string.Join("\\t", b); }')
+      '        if (ow.Months > 3) return;\n        if (ow.Months == 3 && Wants("opening_s") && ow.NRows.Count >= 2) { /*mu1*/ int i1 = ow.NRows.Count - 2, i2 = ow.NRows.Count - 1; var a = ow.NRows[i1].Split(\'\\t\'); var b = ow.NRows[i2].Split(\'\\t\'); (a[^6], b[^6]) = (b[^6], a[^6]); ow.NRows[i1] = string.Join("\\t", a); ow.NRows[i2] = string.Join("\\t", b); }')
     # m3 の行はこの後で足される＝入れ替えは m3 の行の追加の前（m1・m2 が溜まっている）に行うので、Months==3 の時点で行は 2 本
 elif m == 'mu2':   # 直前の 1 回の死の足しの分だけ手前を読む
     q = rep(q, 'a.DeathsFamine += d; PyFamine(w, d);', 'a.DeathsFamine += d; a.LastFamD = d; PyFamine(w, d);')
