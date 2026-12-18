@@ -105,7 +105,7 @@ public class StateBuildSignalTests
     /// <summary>(1980) c284nv 器の外の個体の組を同時に置く：同じ POP の個体の率は互いの v を引き合う（新の規則 ΔV＝人数×(Δf×v_p−Σ_q α_pq×v_q)×rk）＝POP ごとに 1 次の連立を解いて v を置く
     /// （置かない相手の v は盤面のまま・置く個体の v は連立の解＝何度掛けても同じ）。α_pq＝q の前の取り分−後の取り分（W0＞Eps ? 重み÷W0 : 起きていれば 1÷数・後は W0＋d で同じ）。
     /// 解の v が正でない・有限でない個体は置けない（そのまま）。
-    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。消去の前に Δf が 0 か有限でない行・生産性への換算の分母が正でない行を外し（(2039) c297pz＝0 の行が枢軸にならず別の個体を巻き添えで外すのを防ぐ）、消去で枢軸が対角の最大の 1e-6 倍以下の列の個体を外して盤面のままにし
+    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。(2039) c297pz・(2043) c298pz 消去の前に、Δf（対角）が 0 の行（ΔS＝0＝零行）・有限でない行・生産性への換算の分母が正でない行を外し（零行を残すと消去の末尾の列＝別の個体が巻き添えで外れる＝試験 P2）、消去で枢軸が対角の最大の 1e-6 倍以下の列の個体を外して盤面のままにし
     /// （外した個体の v は相手の式の右辺へ）、残りを同時に置く。置けた個体は信号が目標と一致する。</summary>
     internal static void SteerNonSeatSet(World w, Region rg, IReadOnlyList<(Producer P, double Rate)> set)
     {
@@ -156,7 +156,8 @@ public class StateBuildSignalTests
                 }
             }
             // (2032) c295pa 連立は〈特異に近い列の個体〉を外して解く：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1＝1 人を増やす分は他の減り）＝連立は特異で、
-            // 1 人あたりの付加価値 v が 1e15 の桁へ飛び信号が目標と合わない。Δf が 0（ΔS＝0）の行・有限でない行も同じ。部分ピボットの消去で枢軸が対角の最大の PivotTol 倍以下になった列の個体を連立から外し
+            // 1 人あたりの付加価値 v が 1e15 の桁へ飛び信号が目標と合わない。
+            // 消去の前（下の live）に Δf が 0（ΔS＝0＝零行）・有限でない行・分母が正でない個体を外す（外した個体の v は盤面のまま右辺へ）。そのあと部分ピボットの消去で枢軸が対角の最大の PivotTol 倍以下になった列の個体を連立から外し
             // （その v は盤面のまま＝相手の式の右辺へ）、残りを同時に置く（置けた個体は信号が目標と一致する）。外した個体は置かない（そのまま）。
             const double PivotTol = 1e-6;
             double scale = 0.0;
@@ -245,7 +246,8 @@ public class StateBuildSignalTests
     /// <summary>(2039) c297pz 前提に〈置ける候補 C（器の外で Δf≠0・分母が正・ΔS が有限）のうち置けなかった数が、POP の起きている相手が全て C に入る特異な POP の数以下〉を足した（Δf が 0 の行は消去の前に外すので巻き添えで外れない）。
     /// (2032) c295pa P1：助けの関数 <see cref="ProfitAsPriceAll"/> の連立は特異な組を外し、置けた全ての器の外の個体で信号が目標 h×(k−1) と一致する（POP の相手が全て組に入ると行の和が 0＝特異＝今までは 1 人あたりの付加価値が 1e15 の桁へ飛んだ）。
     /// 盤面：ロンドン（<see cref="NewWorld"/>＝W5 の Nation(1) と同じ置き方・値段を財ごとに参照の 0.5〜0.9 倍へずらす）。期待値は盤面から組む（目標＝h×(値段÷(参照×物価水準)−1)）・信号は州の点数の関数の読み。
-    /// 置けた＝生産性か頭数の控えが置き直された個体。置けない個体（Δf が 0 ほか）は連立の外＝盤面のまま。</summary>
+    /// 置けた＝生産性か頭数の控えが置き直された個体。置けない個体（Δf が 0 ほか）は連立の外＝盤面のまま。
+    /// 独立の程度：候補 C の ΔS（<see cref="FactoryEquipment.UnitSeats"/>・<see cref="UtilityAgent.NonSeatScaleTarget"/>）と分母の式は助けの関数と同じ読み口を使う＝独立なのは連立の消去と外しの部分だけ。Δf＝0 の行の外しは小さな盤 P2 が守る。</summary>
     [Fact]
     public void P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する()
     {
@@ -308,6 +310,53 @@ public class StateBuildSignalTests
         Assert.True(unplacedC <= singularPops, $"置ける候補 C {inC.Count} のうち置けなかった {unplacedC} が特異な POP の数 {singularPops} を超える（置けた {placed}・置けない {unplaced}）");
         Assert.True(maxV < 1e12, $"1 人あたりの付加価値の最大 {maxV:G6} が 1e12 以上");
         Assert.True(worst <= 1e-9, $"置けた個体の信号が目標と合わない（最大の差 {worst:G6}・置けた {placed}・読めた {read}・置けない {unplaced}）");
+    }
+
+    /// <summary>(2043) c298pz P2：連立の中の Δf＝0 の行（ΔS＝max(0,F1−T0)＝0・重み＞0・分母＞0）は消去の前に外れ、同じ POP の残りの個体は巻き添えなく置かれて信号が目標と一致する（外しを戻す突然変異 μ1 で赤）。
+    /// 盤面：ロンドン（<see cref="NewWorld"/>・値段は P1 と同じ）の 1 つの POP に器の外の個体 3 つ z・x・y。z だけ BuiltScale を ScaleMax に置く（F0＝F1＝T0＝ScaleMax＝ΔS が 0・<see cref="PrepNonSeat"/> は BuiltScale を下げない）。
+    /// 同じ POP の他の個体は Scale＝0（連立にも右辺にも効かない）。連立の並びは z を先頭＝外しが無いと零行（Δf＝0 なら G0＝G1 が厳密に等しく α＝0）が末尾の列を巻き添えにする。
+    /// 期待は盤面から手で組む：z は置かれない（連立の外）・x と y は置かれ信号が rate と一致。盤は構造の条件だけで選ぶ（POP の中の順に最初の 3 つ・結果を見て選ばない）。</summary>
+    [Fact]
+    public void P2_連立の中のΔfが0の行は消去の前に外れ残りの個体は巻き添えなく置かれる()
+    {
+        var w = NewWorld();
+        var rg = w.Regions[0];
+        Assert.Equal("ロンドン", rg.Name);
+        var c = w.Coef;
+        double h = HMonth(w);
+        for (int g = 0; g < rg.Markets.Length && g < Catalog.RefPrices.Length; g++) Price(rg, g, 0.5 + 0.1 * (g % 5));
+        bool Member(Producer q, int lp) => q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
+        double Den(Producer p)
+        {
+            double pr = rg.Markets[p.GoodId].Price, mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+            return Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc, c) * (pr - mc);
+        }
+        double Ds(Producer p) { var t = UtilityAgent.NonSeatScaleTarget(w, rg, p, FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced)); return Math.Max(0.0, t.F1 - t.T0); }
+        foreach (var p in rg.Producers) PrepNonSeat(w, rg, p);
+        Producer? z = null, x = null, y = null; int lpSel = -1;
+        foreach (var grp in rg.Producers.Where(p => p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length && p.LaborPopIndex >= 0 && p.LaborPopIndex < rg.Pops.Count && !FactoryEquipment.Eligible(p) && Member(p, p.LaborPopIndex))
+                                   .GroupBy(p => p.LaborPopIndex))
+        {
+            var ok = grp.Where(p => p.LaborWeight > 0 && Den(p) > 0.0 && double.IsFinite(Den(p)) && Ds(p) > 0.0 && double.IsFinite(UtilityAgent.FacilityBuildScore(w, rg, p).Signal)).ToList();
+            if (ok.Count < 3) continue;
+            z = ok[0]; x = ok[1]; y = ok[2]; lpSel = grp.Key; break;
+        }
+        Assert.True(z is not null, "前提：同じ POP に器の外の個体が 3 つ（重み＞0・分母＞0・ΔS＞0・信号が有限）ある盤面が無い");
+        foreach (var q in rg.Producers) if (Member(q, lpSel) && !ReferenceEquals(q, z) && !ReferenceEquals(q, x) && !ReferenceEquals(q, y)) q.Scale = 0.0;
+        z!.BuiltScale = c.ScaleMax;
+        PrepNonSeat(w, rg, z);
+        Assert.True(Ds(z) == 0.0, $"前提：z の ΔS が 0 でない {Ds(z)}（BuiltScale {z.BuiltScale}・ScaleMax {c.ScaleMax}）");
+        Assert.True(z.LaborWeight > 0 && Den(z) > 0.0 && z.Scale > 0, $"前提：z の重み {z.LaborWeight}・分母 {Den(z)}・Scale {z.Scale}");
+        foreach (var q in new[] { x!, y! }) Assert.True(Ds(q) > 0.0 && q.LaborWeight > 0 && Den(q) > 0.0 && q.Scale > 0, $"前提：{Catalog.Goods[q.GoodId].Name} の ΔS {Ds(q)}・重み {q.LaborWeight}・分母 {Den(q)}・Scale {q.Scale}");
+        var before = new[] { z, x, y }.ToDictionary(p => p, p => (p.Productivity, p.HeadsLastMonth));
+        double rate = 0.5 * h;
+        SteerNonSeatSet(w, rg, [(z, rate), (x!, rate), (y!, rate)]);
+        Assert.Equal(before[z], (z.Productivity, z.HeadsLastMonth));   // Δf＝0 の個体は置かれない（そのまま）
+        foreach (var q in new[] { x!, y! })
+        {
+            Assert.True(q.Productivity != before[q].Productivity || q.HeadsLastMonth != before[q].HeadsLastMonth, $"{Catalog.Goods[q.GoodId].Name} が置かれていない（Δf＝0 の行の巻き添え）");
+            Assert.Equal(rate, UtilityAgent.FacilityBuildScore(w, rg, q).Signal, 9);
+        }
     }
 
     private static (int A, int B) Decide(World w, Producer a, Producer b)
