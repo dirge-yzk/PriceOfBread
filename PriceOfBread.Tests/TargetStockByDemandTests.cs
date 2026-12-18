@@ -107,9 +107,11 @@ public class TargetStockByDemandTests
         MarketFlow.StepDay(b.Buyer, c, 1);
         double desired = c.DesiredInventoryCover * d;
         Assert.True(m.TargetStock == desired, $"値の式の目標 {m.TargetStock} が DesiredInventoryCover×需要 {desired} でない");
-        double expect = Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desired - s) / (desired + s + 1e-9)));
+        // (2061) c303lb 線 B（B9）：計画の側の望む在庫は州の傷みで持てない分を除く（望む在庫×(1−州の傷み)）。値の式の目標（上の TargetStock）は変えない＝2 つの定義に割れるのは記録（lineB.md・t1_fix4 B9）。
+        double desiredInv = desired * (1.0 - EconomyStep.RegionWearRate(b.Buyer, b.G, c));
+        double expect = Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desiredInv - s) / (desiredInv + s + 1e-9)));
         double got = EconomyStep.InventoryAdjust(b.Buyer, b.G, c);
-        Assert.True(Math.Abs(got - expect) < 1e-12, $"InventoryAdjust {got} が 望ましい在庫＝{desired} の値 {expect} と違う（床 1 なら {Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((1.0 - s) / (1.0 + s + 1e-9)))}）");
+        Assert.True(Math.Abs(got - expect) < 1e-12, $"InventoryAdjust {got} が 望ましい在庫＝{desiredInv} の値 {expect} と違う（床 1 なら {Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((1.0 - s) / (1.0 + s + 1e-9)))}）");
         Assert.True(got < 1.0, $"在庫が望ましい在庫の 2 倍なのに産出目標の乗数 {got} が 1 以上");
     }
 
