@@ -1,0 +1,2 @@
+  失敗 PriceOfBread.Tests.PopYearInstrumentTests.T4_越境の移民は入りと出が移った人数に一致する [33 ms]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
