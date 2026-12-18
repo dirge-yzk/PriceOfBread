@@ -1,0 +1,11 @@
+(2047) c299sr 結果の記録（署名：Claude Sonnet 5.5）
+実装の木：233520061（c299sr）。基点 4398de349。
+突然変異（使い捨ての木・実装の木から）：
+ μ1 SimCore の係数に SilverRushEnabled を書き戻す → RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤
+ μ2 flag_life.tsv に行を戻す（Coefficients には無い）→ FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである が赤
+ μ3 Catalog.Sites に銀の行を戻す → DiscoveryScoreTests.産地は表からだけ来る_銀の行は表に無い が赤
+ （μ1・μ3 は 1 本の木で同時・μ2 は別に回した＝μ1 と同じ木では係数があり表の行が有効になって緑のため）
+試験：呼び手の絞り（10 クラス 146 本）は FlagLifeTableTests の行数下限 88→87 だけ赤（名簿の件数の番人・同じ線で直した）。
+フルスイート（SKIPINS=1・split_suite.sh）：Tests 3887（H1 36・H2 94〔1 件スキップは元からの印〕・I1 345・I2 437・R 2975）＋Tests.Ui 362＝4249（一覧と一致）・FullLength 6 緑・savetest 緑・leakhunt 緑。sha 233520061。
+試験の数の差 +0（--tests-delta 0）。書き換えた試験：FlagLifeTableTests.cs:55 行数の下限 88→87（区分：件数の番人）・DiscoveryScoreTests.cs の産地の番人（銀の旗の Assert を銀の行が表に無い・盤面の銀が産地でないに置換）・DormantIdentityTests 名簿 1 欄削除。
+腕 Z の宣言（合流へ）：--rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py（基準の prodcap_s の siteRow は -1・0〜3・5〜9 だけ＝4 は無いことを確認済み・台本は使い捨ての 3 例で 0・1・1）。og の --added-tables prodguard_s,opening_s,openmk_s と合わせる。段 2。
