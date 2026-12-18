@@ -88,7 +88,7 @@ public class RecipeCostTests
             }
         }
         Assert.True(moved > 0 && rgoSeen > 0 && noBaseSeen > 0 && factoryAltSeen > 0 && artisanSeen > 0, $"前提の確認：動いた{moved}・一次産品{rgoSeen}・基準の無い財{noBaseSeen}・工場の別レシピ{factoryAltSeen}・職人{artisanSeen}");
-        // 教育の並置（教区学校・公立学校）は基準が無い＝動かない（運転時に Productivity が書き換わるので播種の比に意味が無い）
+        // 教育の生産者は基準が無い＝動かない（運転時に Productivity が書き換わるので播種の比に意味が無い）
         foreach (var p in on.World.Regions[0].Producers.FindAll(p => p.GoodId == Catalog.EducationId)) Assert.Equal(0.4, p.MarginalCost, 12);
     }
 
