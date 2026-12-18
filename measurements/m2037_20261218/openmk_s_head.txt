@@ -1,0 +1,4 @@
+time	q	nation	region	good	priceOverRef	logPriceDiffFromOpened	residualOverDemand	stockOverLastDemand	demandZeroStockZero	offeredOverProduced	lastSold	reservationWage
+opened	0	フランス	パリ	労働力	0.5564981538	0	0.01975912624	0.01975912624	0	nan	8833.952355	0.2782490769
+opened	0	フランス	パリ	高度労働力	0.8170417246	0	0.06040631941	0.06040631941	0	nan	307.2691846	0.6536333844
+opened	0	フランス	パリ	農業労働力	0.2229221754	0	-0.06211529198	0	0	nan	8161.16293	0.1114610877
