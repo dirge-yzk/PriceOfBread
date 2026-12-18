@@ -1,0 +1,30 @@
+# (2066) c304bv 事前登録（波304・恒等の線・試験だけ・注の直し 1 行）  2026-12-19
+# 持ち主：PriceOfBread.Tests/BuildSeesVacancyTests.cs（V1′・V2′ を足す）・PriceOfBread.Tests/StateFractionalBuildTests.cs の :8 の注だけ・scripts/instruments/c304bv/・measurements/m2066_*
+# 注記：V1′・V2′ の盤面が組めるかの下書きは、この事前登録のコミットの前に作業ツリーで 1 回回した（V2′ の対照の腕が V1′ の盤面と比べられるかの確かめ）。下の形はその最終形で、結果を見た後の門の変更は無い。
+
+[1] 恒等の線
+ - SimCore 0 行（突然変異の使い捨ての木を除く）。挙動は変わらない＝予言 0。腕 Z は要らない見込み（合流が SimCore 0 行を確かめる）。
+ - 浮動小数の順序が変わる箇所：無い（試験の式だけ）。紙の台本の食い違い数：0。
+
+[2] 足す物と残す物（消す物は無い）
+ - 足す：BuildSeesVacancyTests.V1p_民間の望みは州の埋まりの倍に縮む・V2p_空きの席が無い州では望みは対照と同じ値（と補助 OwnOccupancy・TmpDir・DesiredOf・DesiredBothArms）。
+ - 直す：StateFractionalBuildTests.cs:8 の注〈接収だけ下限 1〉→〈接収も同じ切り捨て＝下限 1 は (1961) で消えた〉（今の形は World.cs:1529・:2200 の FloorUnits で確かめた・行数は変えない）。
+ - 読み手の grep：BuildSeesVacancyTests を名指す読み手は DormantIdentityTests・InstrumentsViTests・StatePendingBuildTests の注と scripts（c186vb/mutate.sh・c191fd/mut.py・c278fb/mut_run.sh＝過去の突然変異の台本）だけ。名簿・POB_COEF・SaveGame の名前は触れない（係数も欄も足さない）。
+ - 他の線との重なり：c304lb2 の持ち物（EconomyStep.cs ほか・赤の 28 本の試験のファイル）と重ならない（BuildSeesVacancyTests・StateFractionalBuildTests は lb2 の名指しに無い）。
+ - 入れない物：V5・V6 の旗 0 の対照（理由：(1985) で V5・V6 は〈点数は埋まりを掛けない〉の新の規則の番人に作り直され、旗 0 の腕が守っていた旧の規則は無い。置いていない州の腕は V5c が持つ）。GenderTests（0 の 126 ②）・0 の 162 の呼び手。
+
+[3] 足す試験の Assert の式（旗は使わない・読みは計器 fslot_s の desiredUnitsMean）
+ 対照の腕＝同じ盤面（FactorySlotLinkTests.Make(1e12)＝建設の席の増えを 0 に近づける・Board・PlaceSlots）で r.SlotsPlaced＝false（SeesVacancy が偽）にし頭数を 0 にして月の頭の置き直しを止めた腕。
+ - V1′：前提 des0＞0・0＜o＜0.9（o＝試験が自分の式 Σ席×min(産出÷能力,1)÷Σ席 で月の後に数える）。Assert：|des1 − o×des0| ≦ 1e-9×des0。
+ - V2′：同じ盤面の適格な工場の席を全て 0 にする（席の和 0＝空きの席が無い）。前提 des0＞0・試験の数えた o（月の前）＝1。Assert：|des1 − des0| ≦ 1e-9×des0。V2′ は同時に〈対照の腕が V1′ の盤面と比べられる〉ことの対照（旗の無い 2 腕が席 0 で同じ値）。
+ - 試験の数の予言：+2（--tests-delta 2）。
+ 突然変異（使い捨ての木・scripts/instruments/c304bv/mutate.sh・出力 measurements/m2066_20261219/mutation.txt）と予言：
+  μ1 EconomyStep.cs:985 の掛け算を外す                 → V1′ 赤・V2′ 緑（空きが無ければ元から掛けない）。
+  μ2 Occupancy の定義を壊す（c186vb μ2 の形＝分母を層の人口へ）  → V1′ 赤・V2′ 緑（席 0 は先の return 1.0 で返る）。※作者指示の〈V1′・V2′ とも赤〉とは違う予言＝V2′ の盤面では席が 0 で定義の式まで届かない。
+  μ3 SeesVacancy を常に偽                              → V1′ 赤（V2′ 緑）。
+  μ4 Occupancy の席の和が 0 の戻りを 1.0→0.0           → V2′ 赤（V1′ 緑）。
+ 今の V3〜V5c が μ1・μ2 を見逃すことの表：実測して mutation.txt に書く（予言：V3〜V5c は μ1・μ2 とも緑）。
+
+[4] 合流の腕 Z への宣言：SimCore 0 行＝腕 Z を回さない（回すなら --tests-delta 2・他の宣言なし）。
+ - ㉘ の束：注とコメントとテストの足しだけ。new MoneyStock( の件数 62（SimCore・変わらない）・工業化度の読み手の許可表と route_anchors.tsv と WriterRatchetTests の宣言の表は触れない。
+[5] 全試験（SKIPINS=1・Tests.Ui 込み）を最後の形で 1 回・sha を書く。〈判定: 恒等〉は SimCore 0 行の確認で名乗る（測った種で一致ではなく、SimCore を触らない）。
