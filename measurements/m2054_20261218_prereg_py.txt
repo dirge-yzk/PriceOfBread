@@ -1,0 +1,44 @@
+(2054) c301py 事前登録（波301・恒等の線・計器＝人口の年ごとの表 popyear_s）  2026-12-18  署名 Claude Sonnet 5.5
+頭 9355f8c72。実装の前に単独でコミットする。
+
+[1] 恒等の線・予言 0
+- 新しい表 popyear_s（国×年に 1 行）を足す。軌道は変えない（Instruments.On の時だけ動く・力学の値を書かない・乱数を引かない・[CallerLineNumber] の鍵を持たない＝A112）。
+- 列：year・nation・quarters（その年に積んだ四半期の数＝通常 4）・populationK（年末の Σ 層の人数）・hungerLayerMonths（月の終わりに食の充足 Pop.FoodFill＜1 の層の数の年の和）・hungerPersonMonthsK（その層の人数の年の和）・birthsK・deathsFamineK・crossBorderInK・crossBorderOutK・domesticMoveInK・domesticMoveOutK（国内の州の間）・emptyRegions（年末に人口 0 の州の数＝州の人数の和が 1e-9 未満）。
+- 蓄え：国は World を鍵の弱い表、移民は Region を鍵の弱い表（popclose_s と同じ流儀＝セーブに載らない・新しい状態を作らない）。出生と飢えの死は DemoPop・DemoFamine の既存 hook に 1 行ずつ足す。飢えの層は MonthClose の頭に 1 行。越境と国内の移りは CrossBorder・Migrated に 1 行ずつ。
+- 年の区切りは World.Quarter が 1 に戻った四半期の末（World.Year が進んだ直後）。行の year は進む前の年。助走の直後（Phase の warm）で蓄えを空にする。部分の年は書かない。
+- 浮動小数の順序が変わる箇所：なし（既存の計算を 1 つも変えない・足すだけ）。紙の台本の食い違い数：0。
+- A102（崖を足さない）・A113 は当てない（恒等・計器）。名簿の値（満足度・工業化度ほか）は読まない。
+
+[2] 足す物と触る行（grep は 9355f8c72）
+- 新しいファイル InstrumentsPopYear.cs（表の名 popyear_s・既存の表の名と重ならない：grep popyear は SimCore・Tests・scripts で 0）。
+- Instruments.cs：Quarter の PopCloseTable の次に 1 行・Close の PopCloseClose の次に 1 行・Phase の PopClosePhase の行に 1 呼び・MonthClose の頭に 1 行・Migrated と CrossBorder に各 1 行。InstrumentsTg.cs に旗 1 行。InstrumentsPop.cs の DemoPop・DemoFamine に各 1 行。
+- Instruments/ の外（Simulation.cs・MultiNationSim.cs・EconomyStep.cs・Territory.cs）は触らない。他の線（tr＝Territory.cs・cw＝EconomyStep.cs・rd＝MultiNationSim.cs:999 と旗）と持ち主が重ならない。
+- pop_s・popclose_s の列は書き換えない。扶養力の錨と農村の移りの値打ちの列は入れない。
+- 消す物：なし（足すだけ）。
+
+[3] 試験と突然変異（PopYearInstrumentTests.cs・盤面は試験の中で置き、期待は計器の列でなく盤面から組む）
+1. 年の人口＝4 四半期を回した後の Σ 層の人数（試験の側で足す）。
+2. 飢えの人×月・層×月：1 国で 1 日ずつ回し、月の終わりごとに試験の側で Σ(FoodFill＜1 の層の人数・層の数)を足す。前提：飢えの層が 1 つ以上ある国を Assert（無ければ盤面で食の不足を置く）。
+3. 出生＝年の World.DiagBirths の差。飢えの死＝1 回の DemographicStep の前に盤面の式（係数と充足と規模）から組んだ期待。
+4. 移民：MoveMigrants を 1 回呼び、世界の和で越境の入り＝出＝移った人数（州の人数の差で組む）。
+5. 人口 0 の州の数＝州の人数を 0 にして試験の側で数えた値。
+6. 表を出す・出さない（POB_TABLES の選び）で 4 四半期後の人口・出生・貨幣がビット一致。
+突然変異（使い捨ての木・scripts/instruments/c301py/・出力はファイル）：
+- μ1：FoodFill＜1 を ≦1 にする → 試験 2 が赤（FoodFill が 1 ちょうどの層が盤面に居る）。
+- μ2：年の区切りを 1 四半期ずらす → 試験 1 か 3 が赤。
+- μ3：越境の出を数えない → 試験 4 が赤。
+ソースを走査する番人（㉘）：書き換える件数の予言 0（工業化度の読み手の許可表・new MoneyStock(・route_anchors の鍵の行・WriterRatchetTests の宣言の表は変えない＝試験で確かめ、違えば結果を記す）。試験の数：+6（4248→4254）。
+紙の台本：旗なしの形＝表を選ばない時は hook が Tg 旗で何もしない＝旧と同じ軌道。門は旗 0（hook を空にした）盤面で試験 1〜5 が赤になる形。
+
+[4] 腕 Z の宣言（合流がそのまま渡す）
+--added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py（既存の宣言に popyear_s を足す）
+- 素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致（計器の差は popyear_s の足しだけ）。
+- S11 の表の名簿（m1849_s11_tables.txt）は変えない（推奨＝M だけで出す・(2051) の教訓①）。
+- .cost は 0 秒（計器が切れている時は件数が増えない）。WriterRatchet の件数：変わらない予言。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。
+
+[結果の追記・実装の後]
+- 頭 2f1c4ed73：試験 +5（4248→4253・T5 は T1 に同居させた＝予言の +6 との差は 1 本の統合）。全試験 sha 2f1c4ed73（SKIPINS=1・Tests.Ui 込み・FullLength 6 込み）緑・--list-tests と一致。
+- 突然変異：mu1 → T1・T2 赤／mu2 → T1 赤／mu3 → T4 赤（measurements/m2054_20261218/mu*.txt・台本 scripts/instruments/c301py/mutate.py）。
+- 予言の差：人×月は四半期の末の月だけ計器（月の決算の終わり）と四半期の処理の後の盤面で最大 2e-3 ずれる＝T2 はその月だけ相対 1e-2 で比べ、層の数は全月で厳密。

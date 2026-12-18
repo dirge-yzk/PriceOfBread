@@ -52,6 +52,7 @@ public static partial class Instruments
         int nb = p.Ages.Length, nbands = Pop.Layout.Bands;
         Span<double> n0 = stackalloc double[AgeLayout.MaxSlots]; n0 = n0[..nb];
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
+        PyBirths(w, births);   // (2054) popyear_s
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
         PopCloseDemoHere(births, deaths, 0);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#3〕
         ClsDemo(w, p, births, deaths);   // (1496) clsflow_s
@@ -75,7 +76,7 @@ public static partial class Instruments
         Span<double> took = stackalloc double[AgeLayout.MaxSlots]; took = took[..nb];
         for (int k = 0; k < n.Length; k++) n[k] = p.Ages[k] * p.Size;
         Pop.TakeWeighted(n, took, disasterW, d);
-        a.DeathsFamine += d;
+        a.DeathsFamine += d; PyFamine(w, d);   // (2054) popyear_s
         ClsFamine(w, p, d);   // (1502) clsflow_s
         PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
