@@ -20,19 +20,26 @@ public static partial class Instruments
 
     sealed class OpenW { public bool Armed; public int Months; public double[]? Built; public readonly List<string> NRows = new(); public readonly List<string> MRows = new(); }
     sealed class OpenR { public double[] Stock0 = new double[7]; public double[] PriceOpened = new double[7]; public bool HasStock0, HasOpened; }
-    sealed class OpenSim { public bool Armed; public int Days; public ulong Seed; public System.IO.StreamWriter? N, M; public bool NH, MH; }
+    sealed class OpenSim { public bool Armed; public int Days; public ulong Seed; public readonly System.Text.StringBuilder N = new(), M = new(); public bool NH, MH; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, OpenW> OpenWs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, OpenR> OpenRs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, OpenSim> OpenSims = new();
 
     static OpenW OpenWOf(World w) => OpenWs.GetValue(w, _ => new OpenW());
 
-    static System.IO.StreamWriter OpenOwn(string kind, ulong seed)
+    /// <summary>溜めた行を追記して閉じる（手を開いたままにしない＝読み手の試験が同じファイルを読める）。最初の 1 回はファイルを作り直す。</summary>
+    static void OpenFlush(OpenSim os, bool nation)
     {
+        var sb = nation ? os.N : os.M;
+        if (sb.Length == 0) return;
         System.IO.Directory.CreateDirectory(Dir);
-        var fs = new System.IO.FileStream(System.IO.Path.Combine(Dir, $"{kind}_s{seed}.tsv"), System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.ReadWrite | System.IO.FileShare.Delete);
-        return new System.IO.StreamWriter(fs, new System.Text.UTF8Encoding(false), 1 << 16);
+        string path = System.IO.Path.Combine(Dir, (nation ? "opening" : "openmk") + $"_s{os.Seed}.tsv");
+        bool first = nation ? !os.NH : !os.MH;
+        if (first) { if (nation) os.NH = true; else os.MH = true; System.IO.File.WriteAllText(path, sb.ToString(), new System.Text.UTF8Encoding(false)); }
+        else System.IO.File.AppendAllText(path, sb.ToString(), new System.Text.UTF8Encoding(false));
+        sb.Clear();
     }
+    static void OpenFlushAll(OpenSim os) { OpenFlush(os, true); OpenFlush(os, false); }
 
     static bool OpeningWanted => Wants("opening_s") || Wants("openmk_s");
 
@@ -41,16 +48,14 @@ public static partial class Instruments
         if (nation)
         {
             if (!Wants("opening_s")) return;
-            os.N ??= OpenOwn("opening", os.Seed);
-            if (!os.NH) { os.N.WriteLine(OpeningNationHeader()); os.NH = true; }
-            os.N.WriteLine(row);
+            if (os.N.Length == 0 && !os.NH) os.N.Append(OpeningNationHeader()).Append('\n');
+            os.N.Append(row).Append('\n');
         }
         else
         {
             if (!Wants("openmk_s")) return;
-            os.M ??= OpenOwn("openmk", os.Seed);
-            if (!os.MH) { os.M.WriteLine(OpeningMarketHeader); os.MH = true; }
-            os.M.WriteLine(row);
+            if (os.M.Length == 0 && !os.MH) os.M.Append(OpeningMarketHeader).Append('\n');
+            os.M.Append(row).Append('\n');
         }
     }
 
@@ -87,9 +92,9 @@ public static partial class Instruments
         sb.Append(time).Append('\t').Append(OpenI(q)).Append('\t').Append(NameOf(w)).Append('\t').Append(OpenI(w.Year));
         foreach (var v in cls) sb.Append('\t').Append(F(v));
         void C(double v) => sb.Append('\t').Append(F(v));
-        C(bitDiff); C(soldier); C(popK); C(rev); C(gdpYear); C(rev * Calendar.MonthsPerYear / gdpYear); C(w.GovDebt.Value / gdpYear); C(w.Treasury.Value / rev);
+        C(bitDiff); C(soldier); C(popK); C(rev); C(gdpYear); C(Calendar.PerMonthToPerYear(rev) / gdpYear); C(w.GovDebt.Value / gdpYear); C(w.Treasury.Value / rev);
         C(rev > 0 ? 1 : 0); C(gdpYear > 0 ? 1 : 0);
-        C(loans / gdpYear); C(sav / (earn * Calendar.MonthsPerYear)); C(w.SilverGoldRatio); C(w.ShipCapacity); C(ports); C(labMean); C(labMean / gdpPerCap);
+        C(loans / gdpYear); C(sav / Calendar.PerMonthToPerYear(earn)); C(w.SilverGoldRatio); C(w.ShipCapacity); C(ports); C(labMean); C(labMean / gdpPerCap);
         C(npop > 0 ? (double)nprod / npop : double.NaN); C(bankrupt); C(capEarnL); C(capEarn); C(w.TaxRate.Value); C(w.NavalFuelFillEma);
         return sb.ToString();
     }
@@ -107,7 +112,7 @@ public static partial class Instruments
                 var m = r.Markets[g];
                 if (record) { orr ??= OpenRs.GetValue(r, _ => new OpenR()); orr.PriceOpened[k] = m.Price; orr.HasOpened = true; }
                 double refP = g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : double.NaN;
-                double dlog = orr is { HasOpened: true } ? System.Math.Log(m.Price / orr.PriceOpened[k]) : double.NaN;
+                double dlog = orr is { HasOpened: true } ? DetMath.Log(m.Price / orr.PriceOpened[k]) : double.NaN;
                 double dem = m.LastDemand;
                 double resid = (m.LastProduced + m.LastImport - dem - m.LastExport) / dem;
                 double offered = orr is { HasStock0: true } && time.StartsWith('m') ? orr.Stock0[k] / m.LastProduced : double.NaN;
@@ -139,7 +144,7 @@ public static partial class Instruments
             }
         }
         if (warm) { os.Armed = true; os.Days = 0; }
-        os.N?.Flush(); os.M?.Flush();
+        OpenFlushAll(os);
     }
 
     /// <summary>月の初め（経済の歩の直前）の在庫を控える。</summary>
@@ -170,7 +175,7 @@ public static partial class Instruments
         var rows = new List<string>();
         foreach (var n in sim.Nations) OpeningMarketRows("d1", 0, n.World, rows, record: false);
         foreach (var s in rows) OpenWrite(os, false, s);
-        os.M?.Flush();
+        OpenFlushAll(os);
     }
 
     /// <summary>四半期の締め（Quarter の中）。</summary>
@@ -191,6 +196,6 @@ public static partial class Instruments
                 foreach (var s in rows) OpenWrite(os, false, s);
             }
         }
-        os.N?.Flush(); os.M?.Flush();
+        OpenFlushAll(os);
     }
 }
