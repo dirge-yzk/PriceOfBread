@@ -8,18 +8,12 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1701) c207ca 侵略の門（World.CanInvade）は同盟を結んでいる相手を通さない（旗 <see cref="Coefficients.InvadeSparesAlly"/>・理由〈同盟国〉）。
+/// <summary>(1701) c207ca 侵略の門（World.CanInvade）は同盟を結んでいる相手を通さない（理由〈同盟国〉）。
 /// 事前登録 measurements/m1701_20261208_prereg_ca.txt [4] の A1〜A7。盤面は試験の中で置く（同盟は本体の締結が条件の枝だけ＝私有の同盟の表へ反射で置く・WarThemeTests と同じ作法）。
-/// 期待は盤面に置いた同盟の有無と旗から手で書き、門の式を期待の側で写さない。旗は各試験が sim.Coef と全ての国の World.Coef の両方へ置く（World.Coef は国ごと）。</summary>
+/// 期待は盤面に置いた同盟の有無から手で書き、門の式を期待の側で写さない。</summary>
 [Collection("Instruments")]
 public class InvadeSparesAllyTests
 {
-    private static void SetFlag(MultiNationSim sim, double f)
-    {
-        sim.Coef.InvadeSparesAlly = f;
-        foreach (var n in sim.Nations) n.World.Coef.InvadeSparesAlly = f;
-    }
-
     private static void Ally(Diplomacy d, Power a, Power b)
     {
         var set = (HashSet<long>)typeof(Diplomacy).GetField("_alliance", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(d)!;
@@ -27,11 +21,10 @@ public class InvadeSparesAllyTests
     }
 
     /// <summary>英・仏・スウェーデン（実在の弱小国）の盤面。攻め手（英と仏）に余剰戦力・兵・物資を置き、同盟が無ければどちらも門を通る形にする。</summary>
-    private static (MultiNationSim sim, World uk, World fr, Power swe) Board(double flag)
+    private static (MultiNationSim sim, World uk, World fr, Power swe) Board()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("スウェーデン")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
-        SetFlag(sim, flag);
         var swe = sim.Diplomacy.Powers.Find(p => p.Name == "スウェーデン")!;
         Assert.True(swe.Nation is not null && sim.Diplomacy.RankOf(swe) == PowerRank.Minor, "前提が崩れた：標的が実在の弱小国でない");
         swe.Military = 100;
@@ -46,9 +39,9 @@ public class InvadeSparesAllyTests
     }
 
     [Fact]
-    public void A1_同盟を結んでいる弱小国には門が閉じ理由は同盟国_旗0では開く()
+    public void A1_同盟を結んでいる弱小国には門が閉じ理由は同盟国()
     {
-        var (sim, uk, _, swe) = Board(1);
+        var (sim, uk, _, swe) = Board();
         Ally(sim.Diplomacy, uk.SelfPower!, swe);
         Assert.False(uk.CanInvade(swe, out string why));
         Assert.Equal("同盟国", why);
@@ -58,14 +51,12 @@ public class InvadeSparesAllyTests
         Assert.False(sim.Diplomacy.IsAtWar(uk.SelfPower!, swe));
         Assert.Null(sim.Diplomacy.Suzerain(swe));
 
-        SetFlag(sim, 0);   // 旧の門＝同盟を見ない
-        Assert.True(uk.CanInvade(swe, out string why0), why0);
     }
 
     [Fact]
     public void A2_同盟の無い弱小国には今のまま門が開く()
     {
-        var (sim, uk, fr, swe) = Board(1);
+        var (sim, uk, fr, swe) = Board();
         Assert.True(uk.CanInvade(swe, out string why), why);
         Ally(sim.Diplomacy, fr.SelfPower!, swe);   // 第三国（仏）とスウェーデンの同盟は英の門に関わらない
         Assert.True(uk.CanInvade(swe, out why), why);
@@ -76,7 +67,7 @@ public class InvadeSparesAllyTests
     [Fact]
     public void A3_プレイヤーの国とAIの国が同じ答えを返す()
     {
-        var (sim, uk, fr, swe) = Board(1);
+        var (sim, uk, fr, swe) = Board();
         uk.SelfPower!.IsPlayer = true; fr.SelfPower!.IsPlayer = false;
         Ally(sim.Diplomacy, uk.SelfPower!, swe); Ally(sim.Diplomacy, fr.SelfPower!, swe);
         bool okP = uk.CanInvade(swe, out string whyP), okA = fr.CanInvade(swe, out string whyA);
@@ -88,9 +79,9 @@ public class InvadeSparesAllyTests
     }
 
     /// <summary>AI の標的選び（Diplomacy.TryAiSubjugate）を 1 回通し、侵略された標的（従属したか・交戦に入ったか・植民地を取られた標的）を返す。</summary>
-    private static List<Power> Pick(double flag, bool ally)
+    private static List<Power> Pick(bool ally)
     {
-        var (sim, uk, _, swe) = Board(flag);
+        var (sim, uk, _, swe) = Board();
         var d = sim.Diplomacy; var me = uk.SelfPower!;
         me.IsPlayer = false;
         // 標的の候補を 2 つに絞る：スウェーデン（兵 1）と、届く（投射が AI の床 AiColonizeMinProjection 以上の）抽象の弱小の標的 1 つ（兵 1000）。他の全ての力は兵を桁で上げて〈兵力が不足〉で落とす。
@@ -107,22 +98,19 @@ public class InvadeSparesAllyTests
     [Fact]
     public void A4_AIは同盟の相手を標的に選ばず同盟の無い次の候補を選ぶ()
     {
-        var free = Pick(1, ally: false);
+        var free = Pick(ally: false);
         Assert.Single(free);
         Assert.Equal("スウェーデン", free[0].Name);   // 前提＝同盟が無ければスウェーデンが最も魅力のある標的
-        var allied = Pick(1, ally: true);
+        var allied = Pick(ally: true);
         Assert.Single(allied);
         Assert.NotEqual("スウェーデン", allied[0].Name);   // 同盟の相手は飛ばし、次の候補（抽象の標的）を選ぶ
         Assert.Null(allied[0].Nation);
-        var old = Pick(0, ally: true);   // 旧の門＝同盟の相手でも選ぶ
-        Assert.Single(old);
-        Assert.Equal("スウェーデン", old[0].Name);
     }
 
     [Fact]
     public void A5_影の評価は同じ盤面で本物の門と同じ番号と名を返す()
     {
-        var (sim, uk, _, swe) = Board(1);
+        var (sim, uk, _, swe) = Board();
         var d = sim.Diplomacy; var me = uk.SelfPower!;
         Ally(d, me, swe);
         Assert.False(uk.CanInvade(swe, out string why));
@@ -132,16 +120,10 @@ public class InvadeSparesAllyTests
         Assert.Equal(0, Instruments.WarShadowGate(uk, d, sim.Coef, me, swe, skipAlly: true));   // 同盟の門を飛ばすと全て通る（旧の規則なら通った）
         int rIdx = Array.IndexOf(Instruments.WarReasons, why);
         Assert.Equal("ally", Instruments.WarReasonCols[rIdx]);   // 理由の列の名も同じ添字
-        SetFlag(sim, 0);
-        Assert.True(uk.CanInvade(swe, out string why0), why0);
-        Assert.Equal(0, Instruments.WarShadowGate(uk, d, sim.Coef, me, swe));
     }
 
-    [Fact]
-    public void A6_旗の既定は1() => Assert.Equal(1.0, new Coefficients().InvadeSparesAlly);
-
-    /// <summary>計器（warentry_s の r_ally・allyOldOk・allyInvades・allySubmits）：旗 1 の盤面で同盟の標的を評価すると r_ally と allyOldOk が 1、
-    /// 旗 0 の盤面で同盟の標的を侵略すると allyInvades が 1（屈服なら allySubmits も 1）。期待は盤面に置いた回数から手で書く。</summary>
+    /// <summary>計器（warentry_s の r_ally・allyOldOk・allyInvades・allySubmits）：同盟の標的を評価すると r_ally と allyOldOk が 1、
+    /// 同盟の組への侵略の記録を 1 回呼ぶと allyInvades が 1（屈服の印つきなら allySubmits も 1）。期待は盤面に置いた回数から手で書く。</summary>
     [Fact]
     public void A7_計器は同盟の標的の評価と侵略を数える()
     {
@@ -151,7 +133,7 @@ public class InvadeSparesAllyTests
         Instruments.Configure(dir, null);
         try
         {
-            var (s1, uk1, _, swe1) = Board(1);
+            var (s1, uk1, _, swe1) = Board();
             Instruments.Phase(s1, 1UL, "open");
             Ally(s1.Diplomacy, uk1.SelfPower!, swe1);
             bool ok1 = uk1.CanInvade(swe1, out string r1);
@@ -160,11 +142,11 @@ public class InvadeSparesAllyTests
             Instruments.Quarter(s1, 1UL, 0);
             Instruments.Close(s1);
 
-            var (s0, uk0, _, swe0) = Board(0);
+            var (s0, uk0, _, swe0) = Board();
             Instruments.Phase(s0, 2UL, "open");
             Ally(s0.Diplomacy, uk0.SelfPower!, swe0);
-            Assert.True(uk0.Invade(swe0));
-            bool submitted = s0.Diplomacy.Suzerain(swe0) == uk0.SelfPower;
+            Instruments.WarNoteInvade(s0.Diplomacy, uk0.SelfPower!, swe0, true);   // 同盟を結んでいる組への侵略の記録を 1 回直に呼ぶ（本物の門は同盟の組を通さない）
+            bool submitted = true;
             Instruments.Quarter(s0, 2UL, 0);
             Instruments.Close(s0);
 
