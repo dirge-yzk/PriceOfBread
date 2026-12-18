@@ -1,0 +1,29 @@
+(2064) 合流（波303・上書き 31 の 3 波目）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-19 07:06・基点 09b02a2aa（m2060 の基線のまま）
+
+[1] 入れる線と順：予言 → c303gs (2062・頭 41964f11d) → c303pm (2063・頭 70dd716b4) → ⓪ と腕 Z を同時（挙動の線 0 本）。
+    外す線（合流の前に担当が止めた・報告どおり）：
+    - c303lb (2061・頭 c749e904d)：線 B＝投入なしの産出の直し。フルスイート（木 616713451）が赤 32・直したのは 4 本・残り 28 本（計器の側 9・盤面の前提 9・機構の向き 9・並びの競合の疑い 1）＝機構の試験の赤（止める線）。担当が〈できなかった〉と名乗り合流へ出さなかった。さらに後で SimCore を 1 行変えた（61501a777）のでフルスイートは古い。反証役 v2 の高 1 件（役務の失業の分母が作った量）が晴れていない。
+      ＝保留（held_c303lb.txt）。挙動の線 0 本。M・S11・素の 5 種・読み手は回さない。基線は m2060 のまま。帰属の腕は無い。計算量の上限は 248.5 秒のまま（280 秒は lb の合流から＝入らない）。
+    消す名前：gs の FactoryBuildPriceGateScale は origin/c303pm で基点と同じ件数（56 行＝新しい読み手 0）。pm は名前を消さない。
+    持ち主のファイルの重なり 0（gs＝Coefficients.p04_trade.cs・試験 4 本・flag_life.tsv、pm＝PopYearInstrumentTests.cs）。
+    予言：merge の衝突 0（git merge-tree origin/c303gs origin/c303pm で衝突なし）。
+
+[2] 合わせた木（⓪ の木）：
+    - SimCore の差：gs だけ（Coefficients.p04_trade.cs＝旗の行を消し FactoryBuildProgress の本体を FactoryBuildAfford を返す式に）。pm は SimCore 0 行。App・Display・Runner 0 行。
+    - 試験の数：4252 ＋1（gs：恒等の loop を独立の Fact に切り出し）＋1（pm：T7）＝4254（Category!=FullLength 3892＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+    - ⓪ は回す（合わせた木の Tests は、どちらの線のフルスイートの木〔gs e7a103b70・pm 70dd716b4〕とも違う）。挙動の線 0 本＝腕 Z と同時に起こす。
+
+[3] 腕 Z（恒等の判定・測った種で一致）：合わせた木・段 1 の見込み（gs は係数のファイルに触るが計器・表示の台帳に触らない・係数を丸ごと書き出す表は見当たらない＝gs の反証役 v の読み）。stage.py が段 2 を選べばそれに従う。宣言
+      --added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py --tests-delta 2
+    予言：〈判定: 恒等〉。素の 5 種は b5_20261219_m2060 と本文の全行一致・.cost の件数の行 49 本と推定 233.1 秒が一致（gs は既定 1 の道の式をそのまま返すだけ・pm は試験だけ）。
+    計器つきの種 6〜10 は既知の揺れ（KNOWN の表）と宣言の表の他はバイト一致。
+    不一致なら：式や順を組み替えた恒等の線は無い（gs は旧の既定 1 の枝 a をそのまま返す・pm は試験だけ）＝両線を外した木で腕 Z を 1 回だけ起こし直す（指示の ② の形）。
+
+[4] 一致すれば：基線は m2060 のまま。ident.cfg は TESTS_NONFULL 4252→4254・STAGE_BASE→合わせた木だけ直す（BASE_COMMIT 6269aed95・INSRAW keep_2060/base_ins は変えない）。
+    読み手の雛形 scripts/instruments/m2060/read_m2060.sh の既定の NGB と RMD を m2060 へ直す（計画の担当の指示・この回は回さない）。
+
+[5] 空き（07:02）：D: 52GB・E: 62GB。腕 Z（D:・段 1 の生 約 4GB）と ⓪（D:）。古い keep は消さない（新しい keep を作らない回＝段 ② の条件に当たらない）。
+
+[6] A102（崖を足さない）：gs は常に偽の枝（scale<1）を消すだけ・pm は試験だけ＝エンジンに崖を足さない。A113 は当てない（挙動の線 0 本）。A112〈旗の焼き込み〉：FactoryBuildPriceGateScale を消す。
+    止める線の段：挙動の線 0 本＝M の門は無い。記録の段も無い（腕 Z の判定だけ）。
