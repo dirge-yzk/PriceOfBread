@@ -158,6 +158,43 @@ public class BuildSeesVacancyTests
         Assert.True(built[1].T == 1 && built[1].H == 0 && built[1].N == 0, $"空いた個体 T に +1・N と h は 0（T {built[1].T}・H {built[1].H}・N {built[1].N}）");
     }
 
+    /// <summary>V5b（(2026) 0 の 138）：棟は FindFactory の個体に載る＝同じ財のもう一方の個体 N の点数は選びに載らない（(1614) の絞り・SelfPlay の FindFactory への絞り）。
+    /// 盤面：T（FindFactory の個体）は儲けが負で外れ、N は儲けが正・席 0 で、財 g の点数は h より高い。h は儲けが正。絞りがあれば N は載らず着工は h の +1 だけ。
+    /// 絞りを消す突然変異では N の財 g が選ばれ棟が T に載る＝T +1 で赤。期待値は盤面の置き方（T 負・N と h 正）から組み、エンジンの点数の式は前提の確かめにだけ使う。</summary>
+    [Fact]
+    public void V5b_棟はFindFactoryの個体に載りもう一方の個体は選びに載らない()
+    {
+        var w = Nation(1);
+        Region? rg = null; Producer? T = null, N = null, H = null;
+        foreach (var r in w.Regions)
+        {
+            var ok = r.Producers.Where(p => Buildable(w, r, p)).ToList();
+            foreach (var grp in ok.GroupBy(p => p.GoodId))
+            {
+                var t = World.FindFactory(r, grp.Key);
+                if (t is null || !grp.Contains(t) || grp.Count() < 2) continue;
+                var h = ok.FirstOrDefault(p => p.GoodId != grp.Key && ReferenceEquals(World.FindFactory(r, p.GoodId), p));
+                if (h is null) continue;
+                rg = r; T = t; N = grp.First(p => !ReferenceEquals(p, t)); H = h; break;
+            }
+            if (rg is not null) break;
+        }
+        Assert.True(rg is not null, "同じ財に 2 つの製法を持つ州が無い");
+        Price(rg!, T!.GoodId, 4.0); Price(rg!, H!.GoodId, 1.5);
+        foreach (var p in rg!.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+        Seat(T, 4.0, 0.05); Seat(N!, 0.0, 0.0); Seat(H, 4.0, 1.0);
+        T.SmoothedMargin = -0.5; N!.SmoothedMargin = 0.5; H.SmoothedMargin = 0.5;   // T は儲けが負で外れる・N と h は正
+        StateBuildSignalTests.ProfitAsPriceAll(w, rg);
+        Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(H, World.FindFactory(rg, H.GoodId));
+        Assert.True(!ReferenceEquals(N, T) && N.GoodId == T.GoodId, "前提：N は T と同じ財のもう一方の個体");
+        double sN = UtilityAgent.FacilityBuildScore(w, rg, N).Score, sH = UtilityAgent.FacilityBuildScore(w, rg, H).Score;
+        Assert.True(double.IsFinite(sN) && double.IsFinite(sH) && sN > sH && sH > 0, $"前提：N の点数 {sN} が h {sH} より高く h は正（絞りが無ければ N の財が勝つ盤面）");
+        int t0 = T.StateTarget, h0 = H.StateTarget, n0 = N.StateTarget;
+        new UtilityAgent().DecideQuarter(w);
+        int dT = T.StateTarget - t0, dH = H.StateTarget - h0, dN = N.StateTarget - n0;
+        Assert.True(dH == 1 && dT == 0 && dN == 0, $"着工は h の +1 だけ・T と N の財には載らない（T {dT}・H {dH}・N {dN}）");
+    }
+
     /// <summary>V6（(1985) 作り直し）：上流の口（投入の不足で上流を建てる道）は建てる先（upstream）の埋まりを掛けない。
     /// 盤面：財 g の個体 T は埋まり 1・値段は参照の 2 倍・儲けで s＝h（失業 0）。投入 u の配給を 0・上流の個体 U は埋まり 0.05・値段は参照の 0.9 倍（本線の 0.05 の門の下）・儲けで s＝2h。
     /// 上流の口（2h×(1＋(1−不足の充足))≧2h）が本線（h）に勝ち U に +1・T は 0。μ2〈上流の口の掛けを戻す〉で 0.2h 以下＜h＝T に +1＝赤。</summary>
