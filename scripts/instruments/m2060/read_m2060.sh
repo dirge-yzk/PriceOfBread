@@ -1,3 +1,4 @@
+# (2064) 合流（波303）：既定の NGB と RMD を基線 m2060 へ直した（NGB＝ng2060_20261219:m2060M・RMD＝measurements/m2060_20261219〔S11 も同じ RMD＝readS11・BASE は E:/PoB_work/keep_2060/a11〕）。この回は挙動の線 0 本で回していない。
 # (2060) 合流（波302）の読み手：m2034/read_m2034.sh の写し。既定（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔S11 は RMD=measurements/m2034_20261218 を渡す＝readS11・BASE は E:/PoB_work/keep_2034/a11〕・K は keep_1711〔n1〕）はそのまま。前の挙動の線の台本 c292rk/paper_rk.py（段 rk_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c302tx の紙の台本 c302tx/paper_tx.py（段 tx_paper・事前登録 [8]＝州の持ち主の変化の数・記録）を置いた。c302tx が nationgood_s の outputSum を消したので、それを読む c288sk/paper_sk.py（段 sk_paper）を CHECKUP=1 の並びから外した（case の行は残す＝列が無いと KeyError）。
 # (2034) 合流（波295・検診の回）の読み手：m2025/read_m2025.sh の写し。既定を基線 m2025 へ直した（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔検診の S11 は RMD=measurements/m2011_20261218 を渡す＝readS11・BASE は前の検診の a11＝E:/PoB_work/keep_2011/a11〕・K は keep_1711〔n1〕のまま）。この回は挙動の線 0 本＝段は m2025 のまま。検診の回なので CHECKUP=1 で古い挙動の線の記録の段も回す。
 # (2025) 合流（波292）の読み手：m2021/read_m2021.sh の写し。既定を基線 m2021 へ直した（NGB＝ng2021_20261218:m2021M・RMD＝measurements/m2021_20261218・K は keep_1711〔n1〕のまま）。前の挙動の線の台本 c291fa/gate_fa.py（段 fa_gate・fa_gate_base）を既定の並び ST0 から外して CHECKUP=1 の並びへ移し、この回の挙動の線 c292rk の紙の台本 c292rk/paper_rk.py（段 rk_paper・事前登録 §10・§13＝G1 通る・R1 1.0・R2 不一致の行は記録）を置いた。
@@ -86,8 +87,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2025_20261218:m2025M}
-RMD=${RMD:-measurements/m2025_20261218}
+NGB=${NGB:-ng2060_20261219:m2060M}
+RMD=${RMD:-measurements/m2060_20261219}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

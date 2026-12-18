@@ -1,0 +1,15 @@
+(2064) 保留：c303lb (2061)〈挙動・線 B＝投入なしの産出の直し（台帳 A110・形 S・腕 D）・EconomyStep.cs ほか・旗なし・門の型〈世界〉〉
+枝の頭 c749e904d（origin/c303lb・基点 09b02a2aa）・事前登録 4c978f20b（追記 1〜4 は measurements/m2061_20261219_prereg_lb.txt）。
+当たった物：試験（機構の試験の赤＝止める線）。フルスイート（木 616713451・SKIPINS=1）で赤 32・合計 4265（--list-tests と一致）。
+  直した 4 本（61501a777・台帳の行の数 3 本と数字の財の番号の走査 1 本＝SimCore の ReserveFor の 1 行）＝フルスイートは回し直していない（SimCore が変わった）。
+  残り 28 本＝計器の側 9（Prodcap P1・Recipeout T1・NationgoodOutputEvent G1G2・TradeBilateral T2/T4/T7・BuyShadow T1・BuyShadowGate T1/T2）・
+  盤面の前提 9（Fiscal・AdminServesRule G3・FactoryTier×2・France の国営工場・StateFactory・OpportunityUnemp U1/U4・OpeningTransport TE1）・
+  機構の向き 9（Polity の幕府・Mobility×2・Gender・France の工業化・PolicyPolitics×2・NationalConsciousnessRemoved T2・OpeningTransport TE2）・並びの競合の疑い 1（StartWarmupTests4・単独では緑）。
+  担当が〈できなかった〉と名乗り合流へ出さなかった（赤なら合流の前に直す決まり）。止める線（破綻・非有限・保存則・計算量）には当たっていない：
+  524 四半期の 10 種で破綻 0・門 GATE PASS（作り過ぎ 0・前の月の配り率を読んだ回数 0・0 に留めた量 4.7e-11〜4.9e-11）・素の 5 種の推定 266.3 秒（一時の上限 280 秒の内）。
+反証役の晴れていない物（次の波の 2 の 87 に起票）：
+  v2 高：役務（教育・行政・医療）の失業の率の分母が作った量（EconomyStep.cs:2229）＝投入が届かないと失業 0 に数える（Mobility の赤と向きが合う・推測）。
+  v2 中：InstrumentsBuyShadow.cs:75 の在庫の写しが傷みを引いていない＝TradeBilateral と BuyShadow の 6 本は〈作った量の口〉では緑にならない。
+  v・v2 中：〈盤面の前提〉9 本は本物の国の開幕を回した世界＝世界の変化（行政が紙だけで 0.0148→7.9e-5・フランスで建材の値段が 60 四半期着工の床の上に戻らない）＝機構の向きへ区分し直して根を読む。FactoryTierTests.cs は c303gs の持ち物（gs を入れた後の木で直す）。
+次：00一覧〈次の波〉の 2 の 87。生は D:/PoB_work/c303lb_work（suite・q524_2・q524_10・anom・b5）＝帰属の材料として残す（線の担当の物・合流は消さない）。
+3 回の規則：機構の試験の赤で外した回は数えない。
