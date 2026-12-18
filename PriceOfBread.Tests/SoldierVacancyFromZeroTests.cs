@@ -29,7 +29,6 @@ public class SoldierVacancyFromZeroTests
     static Board Make(MultiNationSim sim, bool zeroSoldier)
     {
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
-        c.SerfGateCoversPool = 0;   // 農奴の移動の門を外す（送った人数＝流れ）
         Pop? s = null, farm = null, other = null;
         for (int i = 0; i < r.Pops.Count; i++)
         {

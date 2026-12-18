@@ -108,5 +108,4 @@ public sealed partial class Coefficients
     public double RentProtectionWeightCoef = 1.0;       // 関税・穀物法の選好が読む
     public double AISubmitLegitCost = 0.05;        // 屈服の正統性コスト（下関・三国干渉の屈辱＝国内の怒り）
     public double AssimilationLiteracyResist = 0.6;   // ボヘミア1900年識字95%の同化拒否
-    public double AssimilationRevival = 0.0;   // 識字が 1/これ を超えた少数派で resist が負になる＝中核度が下がる（自民族語の学校網と出版市場を持てた少数派は同化を押し返す）
 }

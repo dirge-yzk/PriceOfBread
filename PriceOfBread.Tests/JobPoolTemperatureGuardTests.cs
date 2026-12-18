@@ -57,7 +57,6 @@ public class JobPoolTemperatureGuardTests
             sim.Run(1);
             var world = sim.World; var c = world.Coef; var r = world.Region;
             if (temperature.HasValue) c.JobPoolTemperature = temperature.Value;
-            c.SerfGateCoversPool = 0;
             var s = r.Pops[r.SoldierPopIndex];
             Pop? farm = null, work = null;
             foreach (var p in r.Pops)

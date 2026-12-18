@@ -1,0 +1,34 @@
+(2023) c292hc 恒等の線：hc の旗の表の 5・6＝既定 0 の器 5 本を旗ごと消す（名簿 40・302）　事前登録（腕の前・最初のコミット）
+署名：Claude Sonnet 5.5　基点 c4304f367　門の型：恒等（腕 Z）
+
+[1] 恒等の線・予言 0
+- 世界の軌道と表は m2021 と変わらない（5 本とも既定 0 で、0 の時に走る旧の道だけを残す）。.cost 0 秒。
+- 宣言：--tests-delta は全試験の後に実数を書く（旗 0 の道の試験を残し、新しい道を試す試験だけを消す）。消す名 5 つ。
+- 浮動小数の順序が変わる箇所：なし（式は 1 文字も書き換えず、枝の外側を消すだけ）。旧と新の食い違い 0（紙の台本 scripts/instruments/c292hc/paper.txt）。
+
+[2] 消す物と残す物（c4304f367 で grep・SimCore・Runner・App・Display・scripts・measurements の字は上の確かめどおり）
+1 RevoltIgnitionIntensity（p09:38・既定 0）：読み手 Politics.cs:487・494・501 の 3 行のみ。Runner・App・Display 0。POB_COEF 名は係数の反射で自動（旗ごと消える）。
+  消す：新の枝（intensity・despair・bestDespair）。残す：旧の道（bestStrength と hold＋militia の比べ・weakness）。
+2 RevoltVoiceFloor（p09:39・既定 0）：読み手 Politics.cs:602 の 1 行。床 0 は silenced が負か NaN の時だけ 0 を置く。
+  根拠：silenced＝1−voice・voice＝SuffrageGate（InterestGroups.cs:74）＝1.0／0.0／ModernEliteSubCensusVoice（既定 0.3）のいずれか→silenced∈[0,0.7]∪{0,1}・NaN 無し＝床 0 は恒等。
+  外れうる条件＝ModernEliteSubCensusVoice を POB_COEF で 1 超にした時だけ（既定の世界では無い・記録）。
+3 ReactionFromLoss（Coefficients.cs:76・既定 0）：読み手 Ideology.cs:24〜25（privLoss）・38〜41。残す：else の r[1] += 2.0*mil*conserv。privLoss は読み手が消えるので消す。
+4 SerfGateCoversPool（p03:46・既定 0）：読み手 Meritocracy.cs:286〜291（RouteViaPool の頭の枝）。
+5 AssimilationRevival（p06:111・既定 0）：読み手 MultiNationSim.cs:1317・1318・1322。残す：revive が偽の道（rr＝AssimilationLiteracyResist・Max(0,resist)・kernel の式は書き換えない）。
+試験が読む名（grep）：DormantIdentityTests（97・99・131・132・270 の名の行）・RevoltIgnitionTests（434〜467・486〜512・1190〜1191）・FactionFloorRegionTests:26・SerfGatePoolTests（25・64・P1）・ForcedExitEmptyPopSxTests:25・JobPoolTemperatureGuardTests:60・MilitaryTests:1798・SoldierVacancyFromZeroTests:32・NcOpennessTests（36・47〜82）。
+  書き換え：新しい道を試す試験（段4_力の門に届かない…・段4_戦う気の乏しい…・裁定1_発言権の床…・P1・段4_点火すると識字の高い少数派…）は消す。ピン行（= 0）は消す。法の経路の 3 本の盤面は旧の道で危機が立つ形（運動の頭数を大きく）へ直す。
+  名簿・台帳：RetiredNameRosterTests に 5 名（DeletedHc2023）・名簿 40・302 を閉じる・docs/機能の台帳.md の錨 S16-32・S16-33・S14-H020・S12-H011・S13-54 を〈消した＋コミット〉へ。
+他の線との重なり：rk は Catalog.cs・Simulation.cs・LiquorFoldTests・鍵の字の試験のみ／ue は OpportunityUnempOnceTests のみ＝重ならない。Coefficients.cs・DormantIdentityTests.cs は自分の行だけ。
+触れない名簿の行：Politics.cs の 301・312・315・328・355・378〜382／Ideology.cs の 27・324・325／p09 の 23・136・158・219・245・249／p03・p06 の他の行／Meritocracy.cs の 206／MultiNationSim.cs の 287・377＝闘争度・法・支配の作り直し（A093・A103）か骨組みの物で、5 本の旗の読み手ではない。A103 の闘争度の 2 項（MilitancyTargetTerms）は 5 本とも読まない（grep 確認）。
+入れない物：EduProducersCoexist・EmptyPopDebtFirst・ResearcherFrac・CriminalClassEnabled・LandTaxPhiMove・ElectionBribePovertyWeight・SilverRushEnabled・闘争度の式と点火の作り直し。
+
+[3] 足す試験と突然変異
+- RetiredNameRosterTests に DeletedHc2023（正規表現 \b(RevoltIgnitionIntensity|RevoltVoiceFloor|ReactionFromLoss|SerfGateCoversPool|AssimilationRevival)\b）。突然変異：使い捨ての木で消した名を 1 つ戻す（Coefficients.p09 に RevoltVoiceFloor を戻す）→ RetiredNameRosterTests が赤。
+- 旧の道の働きは既存の法の経路の試験（旧の道で危機が立つ）と NcOpennessTests 段4_逆流は既定で起きない が守る。
+- ソースを走査する番人の点検（㉘）：Allowed 表（RetiredNameRosterTests）・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表・`new MoneyStock(` の件数は、この線の消す行が含まない（grep 結果を記録に書く）。書き換える件数の予言：0（名簿の名の許可表に 5 名の行は無い）。
+
+[4] 合流の腕 Z 宣言（ident.sh の旗の字のまま）：素の 5 種・計器つき 10 種が m2021 と名乗り行を除いて全行一致。--tests-delta は全試験の結果で追記。--grown-ok・--added-tables・--cost-allow は無し（計器・表示の台帳に触れない）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければその旗を外して報告に回す（RevoltVoiceFloor は上の条件で食い違うなら外す）。
+
+[追記・試験だけの直し（㊴・区分：表の番人の入力の表）] フルスイートで FlagLifeTableTests が赤（表 scripts/instruments/flags/flag_life.tsv が消した名 5 行を持つ＝名が Coefficients に無い）。旗ごと消す変更の当然の帰結で、旧の盤面に番人を固定する形ではない。5 行を表から消した（Assert・閾値は不変）。SimCore は触れない＝赤だったクラスだけ回し直す。
+[追記 2・件数の番人（★(764)）] FlagLifeTableTests の行数の下限を 94→89 へ（消した行 5 本＝件数だけの番人・機構の向きは主張しない）。予言に入れ損ねた物＝表 flag_life.tsv と、この下限の件数（表の 5 行・下限 −5）。

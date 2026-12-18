@@ -1,0 +1,29 @@
+# (1426) split suite 木=/d/PoB_work/wt_c292hc HEAD=35276772c 2026-12-18 08:31:54
+list-tests Tests(Category!=FullLength)=3873 分け: H1=36 H2=94 I1=345 I2=437 R=2961 分けの和=3873 Tests.Ui=362 和=4235 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 12 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 754 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 279 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 5 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 321 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 5 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 357 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2960、スキップ:     0、合計:  2961、期間: 18 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 1110 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1110 秒
+  失敗 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである [2 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 52 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 2 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2961・合格 2960・失敗 1・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4235・合格 4233・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4235・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-18 09:02:49
+
+(追記) suite.done は RED（FlagLifeTableTests 1 本）。直しは試験の表だけ（SimCore 0 行）で、そのクラスを回し直して 4 本とも緑（RetiredNameRosterTests と合わせて 12 本緑）。木の頭の sha はこの行の次のコミットで確定。

@@ -94,9 +94,7 @@ public class DormantIdentityTests
         // ★MilitaryWarMultFromContact（(959) c85mw 戦時の軍需の倍率を接触の割合から導く）は 2026-11-08 に枝 c85mw で 1 に**点火**＝この表から外した（番人 MilitaryWarMultContactTests）。
         // ★FamineDriveGain は 2026-09-22 に 10 で**点火**、NeedTierSplit は同日に旗ごと削除（階層3分割を既定化＝作者裁定2026-09-20）＝この表から外した。
         // ★ParticipationDiscontent は 2026-10-19 (431) に 1 で**点火**、DiscontentSplit は焼き込んで旗ごと削除（二量分離の完成＝闘争度の目標から生活の項を外し、参加の述語と思想の更新の入力は max(不満度, 闘争度)）。この表から外した。
-        "AssimilationRevival",          // ★段4（2026-09-09・§7-7バグa後半）＝民族復興＝抵抗の床を外して符号を反転させる（勾配の差し替え）。
                                         //   0＝床あり＝厳密恒等。点火値 1.0526＝1/0.95（反転点＝ボヘミア1900の識字0.95）
-        "SerfGateCoversPool",           // C-03：農奴の移動制限を失業プール経路へも広げる
         // ★DomesticFlightHasHost は 2026-09-22 に**点火**（旗ごと削除＝逃避の受け皿が常に外資の負債を記帳）＝この表から外した。
         // ★ScarceCountsIncludeColonies（希少鉱物の総量保存の k/N に植民地を数える）は 2026-10-04 (197) で**点火**（反証役 vq2#1）＝この表から外した。
         // ★LuxuryIncomeElasticity・DomesticServiceIncomeFactorExponent（(302)(329) 奢侈品と家事奉仕の所得弾力）は 2026-10-14 (331) の合流で**点火**（0.5・1）＝この表から外した。
@@ -128,8 +126,6 @@ public class DormantIdentityTests
         // ★B9（州一揆の保持力の州按分）・項目2(b)（F1鎮圧枝の緩和なし）・項目3（F1の州選択＝熱×群衆）は 2026-09-11 に1腕で**点火**（係数ごと削除）＝この表から外した。
         // ★ColonyPlantationRent（実バグ B5＝植民地格の昇格州に大農園の地代）は 2026-10-02 (173) で**点火**（R1＋c6・旗ごと削除）＝この表から外した。
         // ★CivilWarPredicateUnified は 2026-09-08 に 1.0 で**点火**（F3b蜂起doc §5 段3・作者裁定②）＝この表から外した。
-        "RevoltIgnitionIntensity",      // F3b蜂起doc 段4＝点火の付け替え（門1＝FactionStrength÷f.Size の示強量）。0で旧2門（力の門＋好機/圧倒）＝厳密恒等
-        "RevoltVoiceFloor",             // F3b蜂起doc 裁定1＝(1−発言権)の床（旧支配層と普選後の大衆の恒久ゼロを外す）。0で FactionStrength は1命令も変わらない
         // ★SoldierDefectionByMilitancy（F3b蜂起doc 段5＝守備兵の寝返りは割合）は 2026-09-29 処理の一元化 段3 で**点火**（係数ごと削除）＝この表から外した。
         // ★RevoltCooldownRetire（F3b蜂起doc 段6＝共有クールダウンの退役）は 2026-09-29 に**点火**（作者裁定「根拠のない待ち」・旗・タイマー・係数ごと削除）＝この表から外した。
         // ★要求は法の経路（作者裁定2026-09-11）は同日に**点火**（主フラグごと削除・旧3枝も物理削除）＝この表から外した。
@@ -267,7 +263,6 @@ public class DormantIdentityTests
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
         "NavalFuelPerGauge",
-        "ReactionFromLoss",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
     ];
@@ -306,7 +301,7 @@ public class DormantIdentityTests
         "OpiumAddictionLogistic",   // (1517) c168g6：op (820) の焼き込み＝依存の更新は常に形 H（HabitProfile.Logistic も消した・番人 HabitLogisticTests・HabitTests）
         "TakeFloorPositive",   // (1517) c168g6：dd (984) の焼き込み＝Pop.Take の額の床は〈正なら動かす〉（旧の床 1e-12 は消した・番人 TakeDustFloorTests・LandsaleInstrumentTests）
         "EmptyPopEstate",   // (1517) c168g6：eh (848) の焼き込み＝人の居ない POP の在庫は常に相続へ回す。入れ子の EmptyPopDebtFirst は休眠のまま（番人 EmptyPopEstateTests・EmptyPopDebtFirstTests）
-        "SerfMobilityGate",   // (1512) c167sm：農奴の門の混ぜの重み（2026-08-16 から 1.0）の焼き込み＝農村→都市の流れは常に農奴解放の梯子 serfFree を掛ける（PopDecision.Run・計器の写し InstrumentsUrx）。入れ子の SerfGateCoversPool は休眠のまま（番人 UrxInstrumentTests・UrbanFlowRealTests・SerfGatePoolTests）
+        "SerfMobilityGate",   // (1512) c167sm：農奴の門の混ぜの重み（2026-08-16 から 1.0）の焼き込み＝農村→都市の流れは常に農奴解放の梯子 serfFree を掛ける（PopDecision.Run・計器の写し InstrumentsUrx）。入れ子の旗は (2023) で消した（番人 UrxInstrumentTests・UrbanFlowRealTests・SerfGatePoolTests）
         "DomesticServiceMarketRation",   // (1507) c166fb：sb (433) の焼き込み＝家事奉仕は常に役務の優先配分の外（比例の配給）・満足度の重みは 0（EconomyStep.Run・番人 DomesticServiceRationTests）
         "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）
         "MoTrendInitNeedsGdp",   // (1507) c166fb：mt (972) の焼き込み＝World.UpdatePriceLevel は実質 GDP が正の四半期にだけ M/Y の趨勢の基準を置く（計器 pinit_s の旗の列も消した・番人 MoTrendInitTests）

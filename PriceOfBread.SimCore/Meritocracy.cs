@@ -283,12 +283,6 @@ public static class Meritocracy
                                      double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
-        if (c.SerfGateCoversPool > 0 && !src.IsUrban)
-        {
-            double serfFreePool = 1.0 - Privileges.SeigneurialDegree(w);
-            flow *= serfFreePool;
-            if (flow <= Eps) return;
-        }
         double srcInc = Math.Max(0, src.EarnedPerMonth.Value) / src.Size;
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
