@@ -1,0 +1,18 @@
+(2069) c305fp 事前登録（恒等の線・0 の 162）  2026-12-19  開始 08:26 の波305
+[1] 恒等の線・予言 0
+- FactoryBuildProgress(cpuNow,cpuRef,priceLevel) は FactoryBuildAfford(cpuNow,cpuRef) をそのまま返すだけで priceLevel を読まない。呼び手 3 か所を FactoryBuildAfford(cpuNow,cpuRef) へ替え、定義を消す＝計算は 1 ビットも変わらない。浮動小数の順序が変わる箇所は 0（同じ関数への呼び替えのみ）。紙の台本：旧と新の戻りの食い違い 0 件（旧は新の本体そのもの）。
+- 腕 Z 段 1 で素の 5 種・計器つき 10 種が m2060 と名乗り行を除いて全行一致を予言。
+[2] 消す物と残す物
+- 消す：Coefficients.p04_trade.cs:38 FactoryBuildProgress ／ EconomyStep.cs:2172 の引数 region.PriceLevel ／ World.cs:1474・:1502 の引数 r.PriceLevel（局所変数は無い）／ DormantIdentityTests.cs:215〜221 の同値の試験（区分：守る旧の規則が無い＝同値を見るだけ）。
+- 替える：StateFractionalBuildTests.cs:47 の式の写しを FactoryBuildAfford(cpuNow, cpuRef) へ。
+- 足す：RetiredNameRosterTests に DeletedFp2069 の行（\bFactoryBuildProgress\b・gs の作法）。許可表の行は足さない。
+- 残す：FactoryBuildAfford の式・FactoryBankruptcyEnabled・EconomyStep.cs の他の行・docs/history と measurements の過去の記述（名簿は SimCore・Runner・App・Display・Tests を見る＝docs と measurements は対象外）。scripts/instruments/c303gs/mut.sh と m1096 は過去の道具で読み手ではない（走査の対象外）。
+- 読み手の grep（5f005f173）：SimCore 3 呼び手＋定義 1／Tests 3（DormantIdentityTests・StateFractionalBuildTests＋名簿に足す行）／Runner・App・Display 0／POB_COEF の名前 0（メソッドで欄ではない）／SaveGame 0。
+- 他の線との重なり：rp（Simulation.cs・GameViewModel.Production.cs・BreakDetectionTests・RagPaperRecipeTests）・dc（p06・Discovery・MultiNationSim・InstrumentsClock・Discovery 系試験）とファイルは重ならない。共有は RetiredNameRosterTests（名簿の行の追加＝合流で両方残す）・DormantIdentityTests（自分の行のみ）。
+- 名簿 抽象値の一掃_名簿.tsv：FactoryBuild／Progress の行の当たり 0（grep）。触れる値は価格水準の引数だけで、それは消える側。
+[3] 試験と突然変異
+- 足す試験：名簿の番人（RetiredNameRosterTests の既存の走査に行を足す）。消す試験：1。試験の数の予言：非 FullLength 4256 → 4255（−1、名簿は既存の走査の行追加で本数は増えない）。
+- ㉘ ソースを走査する番人の書き換え：件数の番人の書き換え 0。許可表の行の増減 0。
+- μ1：名簿の行を外し、消した名を 1 か所に戻す → 名簿の番人が赤。μ2：EconomyStep.cs の buildAfford に region.PriceLevel を掛ける → StateFractionalBuildTests／FactoryTierTests のどれかが赤を期待（無ければ番人が無いと書く）。出力は scripts/instruments/c305fp/。
+[4] 合流の腕 Z 宣言：追加の宣言なし（--tests-delta -1）。計算量：推定は変えない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。自前の ident は回さない。A102・A113 は当てない。
