@@ -1389,7 +1389,7 @@ public static class EconomyStep
         var clearOrder = BuildClearOrder(region, consumeOrder, ngoods, sleep, ng, scratch, out int f2Ins, ref cntOrder, ref cntCyc);
         if (f2N > 0) f2S = f2Ins;
         if (Catalog.LaborId < ng)
-        {   // 労働力の 2 段の 1 段目の比 r1（名のある例外 1・比例）：輪の財の作り手は、機械の労働力ができる前の労働力を、全ての買い手と同じ比で買う。
+        {   // 労働力の 2 段の 1 段目の比 r1（名のある例外 1）：1 段目の人の労働の分だけ全ての買い手に同じ比。輪の財の作り手はその月の機械の労働力を使えない（2 段目の買い手の比は r1 以上＝r1＋mach×(1−r1)÷(tot−cycOrd)・(2061) 腕の前の反証役の指摘）。
             //   分子＝労働力の在庫＋投入なしで作った労働力・全ての注文（再点火の注文を含む）から、機械の労働力（投入を持つ労働力の作り手＝畜力・蒸気・電動）の計画で賄われる分を除く。
             //   賄われる分＝min(機械の労働力の計画の和, 全ての注文−輪の注文)（輪の注文は全ての注文に含まれる＝差は丸めの桁より下に行かない・下限で削る形は置かない〈AI の推奨・確認待ち〉）。
             int L = Catalog.LaborId;
@@ -2661,7 +2661,7 @@ public static class EconomyStep
     {
         if (!(coef.InventoryAdjustGain > 0)) return 1.0;
         var im = region.Markets[goodId];
-        double desiredInv = coef.DesiredInventoryCover * im.LastDemand * (1.0 - RegionWearRate(region, goodId, coef));   // (1510) MarketFlow の目標と同じ形（床を外した）・(2061) c303lb 傷みで持てない在庫は望まない（州の傷み＝冷蔵の効きを含む・値段の目標 MarketFlow は変えない）
+        double desiredInv = coef.DesiredInventoryCover * im.LastDemand * (1.0 - RegionWearRate(region, goodId, coef));   // (1510) 床を外した・(2061) c303lb 値段の目標（MarketFlow＝TargetStockBuffer×需要）から傷みの分を引いた値＝傷みで持てない在庫は望まない（傷みの率 1.0 の労働力・電力は 0＝在庫の調整 1.0 倍）（州の傷み＝冷蔵の効きを含む・値段の目標 MarketFlow は変えない）
         double invGap = (desiredInv - im.Stock) / (desiredInv + im.Stock + Eps);   // 不足で+・過剰で−・有界
         return System.Math.Max(0.0, 1.0 + coef.InventoryAdjustGain * invGap);
     }

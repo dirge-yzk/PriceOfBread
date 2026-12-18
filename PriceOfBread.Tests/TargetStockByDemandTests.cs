@@ -92,10 +92,10 @@ public class TargetStockByDemandTests
         Assert.True(Math.Abs(hi / lo / 10.0 - 1) < 1e-6, $"輸入の比 {hi / lo}（需要 0.09→0.9）が 10 でない：{lo} → {hi}");
     }
 
-    /// <summary>T3：InventoryAdjust の望ましい在庫が値の式の目標と同じ値（DesiredInventoryCover×需要）。需要 0.005・在庫 0.01（需要の 2 倍＝過剰の側）。
+    /// <summary>T3：InventoryAdjust の望ましい在庫が値の式の目標（DesiredInventoryCover×需要）から州の傷みを引いた値（(2061) c303lb）。需要 0.005・在庫 0.01（需要の 2 倍＝過剰の側）。
     /// 期待＝max(0, 1＋InventoryAdjustGain×(D−S)÷(D＋S＋1e-9))・D＝DesiredInventoryCover×需要＝値の式が置いた目標。旗 0 は D＝1（不足の側）で赤。InventoryAdjust だけ旧（μ2）も赤。</summary>
     [Fact]
-    public void T3_望ましい在庫は目標と同じ値()
+    public void T3_望ましい在庫は目標から傷みを引いた値()
     {
         var b = Make();
         var c = b.Bw.Coef;

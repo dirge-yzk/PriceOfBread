@@ -19,7 +19,7 @@ PriceOfBread.SimCore/BilateralMarket.cs:323	供給の和（値の要らない作
 PriceOfBread.SimCore/Discovery.cs:16・113	発見の時計の産出の重み	計画	作った量を読むべき（後の線・作らなかった分で学ばない）
 PriceOfBread.SimCore/FactoryEquipment.cs:87	稼働の割合（計画÷能力）	計画	要確認（稼働＝作った量の方が正しい見込み）
 PriceOfBread.SimCore/InternationalMarket.cs:59・72	輸出の量を作り手へ分ける比	計画	作った量を読むべき（後の線）
-PriceOfBread.SimCore/Military.cs:109	売れた量＝計画×(売れた÷LastProduced)	計画（LastProduced は作った量になった＝比が割れる）	作った量を読むべき（後の線・優先）
+PriceOfBread.SimCore/Military.cs:109	売れた量＝計画×(売れた÷LastProduced)	計画＝作った量（人力の作り手は投入なし＝月の初めに計画の全量を作る・EconomyStep.cs IsHumanLaborSupply は Inputs.Count==0）	直さない（(2061) 腕の前の反証役の指摘で改めた・前の版の〈比が割れる〉は誤り）
 PriceOfBread.SimCore/Model.cs:712-713	水車と水力発電の産出の和	計画	作った量を読むべき（後の線）
 PriceOfBread.SimCore/Model.cs:815	州の産出の値（産出×値段）	計画	作った量を読むべき（後の線）
 PriceOfBread.SimCore/ProductionDiag.cs:199-200	生産の診断（画面の説明）	計画	要確認（表示）
