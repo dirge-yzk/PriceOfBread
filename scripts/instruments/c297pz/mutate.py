@@ -14,8 +14,8 @@ elif m == '3':   # 特異な列を外さない
     rep("const double PivotTol = 1e-6;", "const double PivotTol = 0.0;")
 elif m == '4':   # 分母が正でない行を外さない
     rep("if (fin && A[i, i] != 0.0 && Den(S[i].P) > 0.0) live.Add(i);", "if (fin && A[i, i] != 0.0) live.Add(i);")
-elif m == '5':   # P1 の前提を弱める（C のうち置けなかった数の縛りを消す＝試験側の突然変異）
-    rep("Assert.True(unplacedC <= singularPops,", "Assert.True(true || unplacedC <= singularPops,")
+elif m == '5':   # 連立の先頭の個体を余分に外す（置けるのに外れる巻き添えの型＝新しい前提〈C のうち置けなかった数〉で赤の予言）
+    rep("if (fin && A[i, i] != 0.0 && Den(S[i].P) > 0.0) live.Add(i);", "if (fin && A[i, i] != 0.0 && i != 0 && Den(S[i].P) > 0.0) live.Add(i);")
 elif m != '0':
     raise SystemExit('?')
 open(p, 'wb').write(s.encode('utf-8'))
