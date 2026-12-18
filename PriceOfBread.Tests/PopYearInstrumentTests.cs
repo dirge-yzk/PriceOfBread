@@ -157,6 +157,46 @@ public class PopYearInstrumentTests
     }
 
     [Fact]
+    public void T7_国内の移りは入りと出が州の人数の前後の差に一致し_越境の列は0()
+    {
+        var sim = One(); var w = sim.Nations[0].World; var c = w.Coef;
+        // 盤：州 0 の機会を低く・州 1 の機会を高くして、同じ国の州の間に機会の差を作る（他の州は 1.0 のまま）
+        foreach (var r in w.Regions) r.ProductivityBonus = 1.0;
+        w.Regions[0].ProductivityBonus = 0.3; w.Regions[1].ProductivityBonus = 3.0;
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_py_" + Guid.NewGuid().ToString("N"));
+        Instruments.SelectTables("popyear_s"); Instruments.Configure(dir, "*");
+        try
+        {
+            Instruments.Phase(sim, Seed, "warm");
+            var before = w.Regions.Select(r => r.SumPopulation()).ToArray();
+            Territory.Step(w, c);
+            var diff = w.Regions.Select((r, i) => r.SumPopulation() - before[i]).ToArray();
+            double gain = diff.Where(d => d > 0).Sum(), loss = -diff.Where(d => d < 0).Sum();
+            Assert.True(gain > 1e-6, $"前提が崩れた：国内の移りが起きない（{gain}）");
+            Assert.Equal(gain, loss, 9);   // 保存（国内の移りでは人口は湧かず消えない）
+            double sumIn = 0, sumOut = 0;
+            for (int i = 0; i < w.Regions.Count; i++)
+            {
+                var m = Instruments.PopYearMovesOf(w.Regions[i]);
+                Assert.Equal(0.0, m[0]); Assert.Equal(0.0, m[1]);                                   // 越境の列は 0
+                Assert.Equal(diff[i], m[2] - m[3], 9);                                              // 州ごとの入り−出＝人数の差
+                sumIn += m[2]; sumOut += m[3];
+            }
+            Assert.True(sumIn >= gain - 1e-9 && Math.Abs(sumIn - sumOut) <= 1e-9 * Math.Max(1.0, sumIn), $"入り {sumIn:R}・出 {sumOut:R}・増えた分 {gain:R}");
+            // 表の列：4 四半期を閉じて行を読む（移りは最初の 1 回だけ）
+            for (int q = 0; q < 4; q++) Instruments.Quarter(sim, Seed, q);
+            Instruments.Close(sim);
+            var t = Read(dir);
+            Assert.Equal(4, t.Rows.Count);   // 年の区切りを待たず四半期ごとに 1 行（移りは行ごとに閉じて次へ持ち越さない）
+            double tIn = 0, tOut = 0, tCi = 0, tCo = 0;
+            for (int i = 0; i < t.Rows.Count; i++) { tIn += Col(t, i, "domesticMoveInK"); tOut += Col(t, i, "domesticMoveOutK"); tCi += Col(t, i, "crossBorderInK"); tCo += Col(t, i, "crossBorderOutK"); }
+            Near(sumIn, tIn); Near(sumOut, tOut);
+            Assert.Equal(0.0, tCi); Assert.Equal(0.0, tCo);
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); }
+    }
+
+    [Fact]
     public void T6_表を出しても軌道はビット一致する()
     {
         var on = RunYear(true, 0); var off = RunYear(false, 0);
