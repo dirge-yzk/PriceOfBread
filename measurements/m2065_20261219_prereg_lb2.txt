@@ -1,0 +1,85 @@
+(2065) c304lb2 事前登録の追記 5：線 B（投入なしの産出の直し・台帳 A110・形 S・腕 D・旗なし）の続き＝フルスイートの赤 28 の直し
+書いた日時：2026-12-19 07:50 ごろ（実装の前）。枝 c304lb2＝origin/c303lb（c749e904d）に origin/main（bc10ea3a7＝gs と pm）を merge した木（06bc350c3・衝突なし）。
+worktree D:/PoB_work/wt_c304lb2・作業フォルダ D:/PoB_work/c304lb2_work。書いたモデル：Claude Opus 5.5。
+追記 1〜4 は measurements/m2061_20261219_prereg_lb.txt（形・門・止める線・予言はそのまま。この追記は足すだけ）。
+
+== 門の型 ==
+門の型〈世界〉と名乗る（EconomyStep.cs に触れ、世界の軌道が変わる）。緑で出たら合流は M（計器つき 10 種）と S11 を回す。採否には作者 A113 を当てる。計算量は 280.0 秒で読む（一時・作者 12-18 夜）。
+A102：崖を足さない（この追記の直しは分母の取り替え・計器の写しの直し・計器の口だけ＝閾値も上限も足さない）。
+名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の値には、この線では触れない（理由：線 B の部だけ・倍率の一掃は ver2.0 の後）。
+3 回の規則：前の回（c303lb）は試験の赤で外した＝数えない。(ii) 前の形との違い：エンジンの形は c303lb のまま。足すのは下の ①（失業の分母）と計器の ②③ だけ。
+
+== 頭の確かめ（merge した木・赤の 32 本を --filter で回した・D:/PoB_work/c304lb2_work/head_res_keep.txt） ==
+合計 32・失敗 27・合格 5。合格 5＝直し済みの 4 本（台帳の行 3・数字の財の番号の走査 1）と StartWarmupTests4（並びの競合の疑い＝この組では緑）。
+赤は 28 から増えていない＝gs と pm の merge の影響は無い（見込みどおり）。
+
+== ① 役務の失業の分母（v2 の高） ==
+所：EconomyStep.cs の〈式は労働3財と同一（売れ残り率）〉の段（この木の :2221〜:2231）。
+今：unsold＝1−LastSold÷LastProduced。線 B で LastProduced は〈その月に作った量〉になった＝投入（紙・ほか）が届かず作れないと分母が 0 に近づき、失業を 0 に数える（売れない役務の働き手が失業に数えられない）。
+直し：分母を働き手の側の量＝その財の計画の和 produced[g]（Run の頭の周で Σ s.Output・清算の前の読み手が読む配列・線 B は計画のまま残した）に置く。
+  unsold＝produced[g]＞Eps ? 1−LastSold÷produced[g] : 0。計画は働き手の労働の注文の和（役務の作り手の計画＝その層が働きたい量）。旧（線 B の前）の LastProduced＝計画の和と同じ量＝分母の定義を線 B の前に戻すだけ。
+  労働 3 財の段（:2204〜:2218）は変えない（人の労働は投入なし＝月の初めに計画の全量を作る＝LastProduced＝計画。機械の労働力の作り手は同じ財の LastProduced に入るが、その件はこの線の外＝記録）。
+(iii) 端：計画 0 なら失業 0（今どおり）。売れ＞計画は起きない（売れ≦作った≦計画）＝負にならない。Clamp01 は今のまま。
+機構の試験（ProduceAtClearingTests に足す・盤面を試験の中で置く）：U1〈投入の届かない役務の層の失業は 1 に近い〉＝行政（投入に紙）の作り手を置き紙の在庫と作り手を 0 にした州で Run 1 回→行政の層の UnemploymentRate＞0.99。
+  対照：紙を十分に置いた同じ盤で失業＜0.5（作った量が売れる）。
+突然変異 M1：分母を LastProduced に戻す→U1 が赤（失業 0）。
+Mobility×2 との向き（推測と名乗る）：〈職のない教師が転落していない（4→8）〉は教育の作り手が作れない月に失業 0 と数えられて転落の入口に入らない型と合う。〈聖職者が世俗化で減らない〉も同じ役務の失業の道なら直る。直らなければ ⑤ で読む。
+
+== ② 計器の在庫の写しと傷み（v2 の中） ==
+所：Instruments/InstrumentsBuyShadow.cs の BsPHat の desired（:75）。エンジン EconomyStep.InventoryAdjust（:2664）は線 B で〈望む在庫×(1−州の傷み)〉にした＝写しが食い違う。
+直し：desired＝c.DesiredInventoryCover×mk.LastDemand×(1.0−EconomyStep.RegionWearRate(r, s.GoodId, c))（エンジンと同じ掛ける順）。
+  TradeBilateral の表（TbHeaderText の回り）は BsPHat を呼ぶ（:185）＝同じ直しで合う。別の写しは無い（grep：desired の写しは :75 の 1 か所）。
+見込み：TradeBilateral T2・T4・T7、BuyShadow T1、BuyShadowGate T1・T2 の 6 本が緑。
+突然変異 M2：傷みの因子を外す→6 本が赤。
+表の値が変わる：s4cost_s（BuyShadowTable）と tb の P̂ の列＝計器の写しを本体に合わせる直し（合流の腕 Z の段では --rewritten-tables に名指す：s4cost_s・tb の読み手は表を読む台本の無い物は〈読み手なし〉と報告に書く）。
+
+== ③ 計器が作り手ごとに作った量を読む口 ==
+口の名：Instruments.MadeOut(World, Region, Producer, double)＝書く口（ProdGuardMade と同じ 2 か所＝投入なしの月の初め・ProduceAtClearing の作る行）、
+  Instruments.MadeOutClose(World, Region)＝月の締め（ProdGuardClose と同じ行）、Instruments.MadeOf(Region, Producer)＝読む口（最後に締めた月に作った量・作らなかった作り手は 0）。
+置き場：計器の側の ConditionalWeakTable<Region, …>（ProdGuardAcc と同じ置き方・セーブに書かない・州と国の欄に足さない＝設計思想⑩）。
+  指示の〈その月だけの作業の入れ物（RentScratch の置き方）〉は、作業の入れ物が糸ごとに次の州で使い回され、四半期の表を書く時には残らない＝計器の側の表に置く（名乗る・推奨の上書き）。
+  書く口は計器の表 prodcap_s・recipeout_s・nationgood_s のどれかが選ばれた時だけ書く（insOn の時だけ呼ぶ＝計器の外では世界を変えない）。
+読み手：InstrumentsProdcap.cs の output の列・InstrumentsRecipeout.cs の o（outputSum と重みの和）を s.Output から MadeOf へ。InstrumentsNationgood.cs は市場の LastProduced（作った量）を読む＝今のまま（直さない）。
+試験：NationgoodOutputEventTests.G1G2 の〈歩き〉は試験の側が p.Output（計画）を足していた＝試験の側の歩きを MadeOf（作り手ごとの量）へ（区分：旧の規則〈作った＝計画〉を固定した番人の書き換え・㉜ の改め。
+  Assert の文と閾値は変えない。比べる 2 つは出どころが別＝エンジンが作り手ごとに渡した量の和 と 市場の LastProduced）。
+見込み：Prodcap P1・Recipeout T1・NationgoodOutputEvent G1G2 の 3 本が緑。
+突然変異 M3：MadeOf が s.Output（計画）を返す→3 本が赤。M3b：月の締めで入れ替えない（前の月の量が残る）→P1・T1 のどれかが赤の見込み（緑なら穴と名乗り試験を足す）。
+表の列の意味が変わる：prodcap_s の output・recipeout_s の outputSum（計画→作った量）＝合流の腕 Z へ --rewritten-tables に申告する（prodcap_s は ident.cfg で既に prodcap_check.py の書き換えた表）。
+
+== ④ 〈盤面の前提〉9 本の区分のし直し（v・v2 の中） ==
+対象：FiscalTests.遠い州の行政・AdminServesRuleTests.G3・FactoryTierTests×2・FranceTests.国営工場・StateFactoryTests.カウンター・OpportunityUnempOnceTests.U1/U4・OpeningTransportTests.TE1。
+区分：本物の国の開幕を回した世界の試験＝〈盤面の前提〉でなく〈機構の向き〉へ区分し直し、根を 1 本ずつ読む。前提の輪（助走を延ばす・盤の作り直しで前提だけを通す）は延ばさない。
+判断の物差し（結果を見る前に固定）：
+  (a) 線 B が原因か：同じ試験の盤で、merge の木の基点の main（bc10ea3a7）と線 B の木の値を並べる（試験の前提の量そのもの）。
+  (b) 史実の桁（10 倍の線）：前提の量が史実の桁（行政の充足は 0.1〜1 の桁＝1780 年代の仏の行政は働いていた・建材の値段は着工の床の 1/10〜10 倍の内）に、
+      旧（main）で入っていて新で外れた＝〈線が桁を外した〉→根を owns の中で直すか、直せなければ止めて返す。
+      旧も既に桁の外（旧で既に 0.1 の 1/10 未満）＝〈元からの弱さ・線が桁を外したのではない〉→記録にして後の線へ（試験は ㉜ の改めで新しい規則の盤へ書き換えるか、読みの結果を書いて残りに回す）。
+  (c) 行政が紙だけで 0.0148→7.9e-5 の件：(b) で読む。旧 0.0148 は史実の桁 0.1 の 1/10 未満＝旧も桁の外。＝〈元からの弱さ〉の見込み〈AI の推奨・確認待ち〉（合流の前に 1 行で書く）。
+  (d) フランスで建材の値段が 60 四半期のあいだ着工の床の上に戻らない件：(a)(b) で読む（旧で床の上・新で床の下なら〈線が桁を外した〉の候補＝床との比が 1/10 の内か外かで決める）。
+書き換えの宣言：書き換えると決めた試験は、書き換える前にこの文書へ〈名・区分・理由・前と後〉を追記してから直す（追記 6 以降）。
+
+== ⑤ 機構の向き 9 本と StartWarmupTests4 ==
+対象：PolityTests.幕府・MobilityTests×2・GenderTests・FranceTests.工業化・PolicyPoliticsTests×2・NationalConsciousnessRemovedTests.T2・OpeningTransportTests.TE2。
+順：①〜③ を入れた木で 27 本を回し直し、残った赤だけを 1 本ずつ読む（① で直る見込み：Mobility×2・OpportunityUnemp・PolicyPolitics の一部＝推測）。
+決め方：根の直し（owns の中）か、試験の書き換え（区分つき・㉜ の改め・★(826)② の Theory 化の型に当たれば名乗る）か。決めたら書き換える前に追記する。
+GenderTests の 0 の 126 ②（閾値を 0.5 へ戻す件）は読むだけ＝この線では閾値を変えない（名乗る）。
+StartWarmupTests4：単独・クラス・全体で回して並びの競合を確かめる。頭の確かめの 32 本の組では緑。コードの直しでなく記録で済むならそう書く。
+
+== 時間の区切り（(2064) 教訓①） ==
+線の始め 07:46。10:46 までに全試験が緑にならなければ止め、残りの赤を区分・読んだ根・次の手の表にして push し〈できなかった〉と名乗って返す（波305 が同じ枝を続ける）。
+この担当は前半＝フルスイートは回さない（後半の担当が、腕の前の反証役の指摘を直した後に回す）。前半で回すのは赤の 32 本の --filter と、直した物の試験だけ。
+
+== 門（追記 1〜4 に足す） ==
+単体：M1・M2・M3（・M3b）が予言の試験で赤。lb の ProduceAtClearingTests と突然変異の表（m2061_20261219_mut_lb.txt）が緑のまま（突然変異は使い捨ての木で・出力は measurements/m2065_20261219_mut_lb2.txt）。
+524 四半期：① で軌道が変わる＝measure.sh selfplay-batch 2 - 2 1 524（GATE＝scripts/instruments/c303lb/gate_lb.py が PASS・親 keep_2060/base_ins と lb の q524_2 と比べる）＝後半（フルスイートの後）。
+素の 5 種の .cost：① は分母の取り替えだけ・②③ は計器だけ＝処理を足さない＝出し直さない（lb の推定 266.3 秒のまま）。
+止める線：lineB.md §6 のまま（破綻・非有限・保存則・Invariants の例外・1e10 倍・savetest・overV・underV・inShortV・retTieV・prodBookDiffQ が丸めの桁・zeroClampQ の和 1e-6 超・lagProdMonths 1 以上・計算量 280.0 秒）。
+(i) 予言した赤・見た赤のまま合流へ出さない。
+
+== ㉘ の点検（この木で grep） ==
+new MoneyStock( の件数 62（SimCore・この追記で足さない）・route_anchors.tsv 72 行（鍵の行に触れない）・工業化度の読み手は作らない・WriterRatchetTests の宣言の表は変えない見込み（① は件数を変えない）。
+㉑ の予言：ソースを走査する番人で件数が変わる物は無い（計器の口 3 つを足すだけ・ProdGuardMade を名で数える番人は無い＝grep で試験の参照は ProdGuardInstrumentTests.cs だけ）。
+㉜ の grep：役務の失業の分母（LastProduced を読む失業の式）を固定する試験＝grep〈UnemploymentRate〉の試験のうち役務の盤を置く物は無い見込み（書き換えが要れば追記）。
+
+== 合流の腕 Z に渡す宣言（足す物） ==
+--rewritten-tables に prodcap_s（output の列＝作った量）・recipeout_s（outputSum ほか）・s4cost_s（P̂ の望む在庫に傷み）を足す（lb の後に基準を取り直す時）。cost の項は足さない。
