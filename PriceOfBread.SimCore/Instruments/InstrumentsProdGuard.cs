@@ -2,13 +2,17 @@ namespace PriceOfBread.SimCore;
 
 // (2036) c296pg 計器 prodguard_s：根の 1 の番人。作り手が市場の在庫へ入れた量（made）を、届いた投入で賄える量（backed）と比べて、
 // 作り過ぎ（overV）・作り足りない（underV）・足りない投入（inShortV）・使わなかった投入（inUnusedV）・戻しの 3 列と帳の合いを州×四半期で数える。
-// 世界は変えない（値を書かない・乱数を引かない）。エンジンから受け取るのは、在庫へ入れた量（Made）・清算の配る比と注文の合計（Market・1 回目だけ）・月の締め（Close）の 3 つだけ。
-// 届いた量は清算の規則そのもの（注文 s.Output×量 に配る比を掛ける）＝作り手の充足（LastInputFill）は読まない。市場の公の欄（Price・LastProduced・LastSold・PrevStock）と作り手の公の欄は計器が自分で読む。
+// 世界は変えない（値を書かない・乱数を引かない）。エンジンから受け取るのは、在庫へ入れた量（Made）・清算の配る比と注文の合計（Market・1 回目だけ）・
+// 作り手ごとに清算の比と違う比で受け取った投入の比（Recv）・戻した量（Back）・月の数え（MonthCounts）・月の締め（Close）。
+// 届いた量は清算の規則そのもの（注文 s.Output×量 に、その作り手が受け取った比を掛ける＝Recv が無ければ清算の配る比）＝作り手の充足（LastInputFill）は読まない。
+// 市場の公の欄（Price・LastProduced）と作り手の公の欄は計器が自分で読む。
+// (2061) c303lb 線 B：列 w1Sold・w1PrevStock・w1OverMonths を消した（その月に作って売る形では前の在庫がいつも 0＝合わない）。
+//   列を 2 本足した：lagProdMonths＝まだ清算していない投入を前の月の配り率で読んだ作り手×月・zeroClampQ＝清算と労働力の 2 段目で 0 に留めた量の和。
 // 積算は Region を鍵にした ConditionalWeakTable（セーブに書かない）。助走の月は数えない（Close の頭で World.WarmupFrozen）。
 public static partial class Instruments
 {
-    internal const string ProdGuardHeaderText = "year\tquarter\tnation\tregion\tmonths\tmadeV\toverV\tunderV\tinUseV\tinGotV\tinShortV\tinUnusedV\tretV\tnegRetV\tretTieV\ttrickleV\torderDiffQ\tprodBookDiffQ\tprodBookQ\tw1Sold\tw1PrevStock\tw1OverMonths";
-    const int PgMonths = 0, PgMade = 1, PgOver = 2, PgUnder = 3, PgUse = 4, PgGot = 5, PgShort = 6, PgUnused = 7, PgRet = 8, PgNegRet = 9, PgRetTie = 10, PgTrickle = 11, PgOrderDiff = 12, PgBookDiff = 13, PgBookQ = 14, PgW1Sold = 15, PgW1Prev = 16, PgW1Over = 17, PgN = 18;
+    internal const string ProdGuardHeaderText = "year\tquarter\tnation\tregion\tmonths\tmadeV\toverV\tunderV\tinUseV\tinGotV\tinShortV\tinUnusedV\tretV\tnegRetV\tretTieV\ttrickleV\torderDiffQ\tprodBookDiffQ\tprodBookQ\tlagProdMonths\tzeroClampQ";
+    const int PgMonths = 0, PgMade = 1, PgOver = 2, PgUnder = 3, PgUse = 4, PgGot = 5, PgShort = 6, PgUnused = 7, PgRet = 8, PgNegRet = 9, PgRetTie = 10, PgTrickle = 11, PgOrderDiff = 12, PgBookDiff = 13, PgBookQ = 14, PgLag = 15, PgClamp = 16, PgN = 17;
 
     sealed class ProdGuardAcc
     {
@@ -16,15 +20,16 @@ public static partial class Instruments
         public readonly double[] Q = new double[PgN];
         public readonly Dictionary<Producer, double> Made = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Producer, double[]> Back = new(ReferenceEqualityComparer.Instance);
+        public readonly Dictionary<Producer, double[]> Recv = new(ReferenceEqualityComparer.Instance);   // (2061) 作り手ごとの受け取った比（財ごと・NaN＝清算の配る比）
         public double[] MadeBook = [], Rho = [], Need = [], OrderSum = [];
         public bool[] Seen = [];
-        public double MonthTrickleV;
+        public double MonthTrickleV, MonthLag, MonthClamp;
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, ProdGuardAcc> ProdGuardAccs = new();
 
     static void ProdGuardMonthReset(ProdGuardAcc a, int ng)
     {
-        a.Made.Clear(); a.Back.Clear(); a.MonthTrickleV = 0;
+        a.Made.Clear(); a.Back.Clear(); a.Recv.Clear(); a.MonthTrickleV = 0; a.MonthLag = 0; a.MonthClamp = 0;
         if (a.MadeBook.Length != ng) { a.MadeBook = new double[ng]; a.Rho = new double[ng]; a.Need = new double[ng]; a.OrderSum = new double[ng]; a.Seen = new bool[ng]; }
         else { Array.Clear(a.MadeBook); Array.Clear(a.Rho); Array.Clear(a.Need); Array.Clear(a.OrderSum); Array.Clear(a.Seen); }
     }
@@ -37,7 +42,8 @@ public static partial class Instruments
         return a;
     }
 
-    /// <summary>在庫へ入れる行から（INS のときだけ）：作り手 <paramref name="s"/> が市場の在庫へ入れた量 <paramref name="qty"/>。</summary>
+    /// <summary>在庫へ入れる行から（INS のときだけ）：作り手 <paramref name="s"/> が市場の在庫へ入れた量 <paramref name="qty"/>。
+    /// (2061) 投入を持たない作り手は月の初め、投入を持つ作り手は自分の財の清算の直前に呼ばれる。</summary>
     internal static void ProdGuardMade(World w, Region r, Producer s, double qty)
     {
         if (!Wants("prodguard_s")) return;
@@ -55,13 +61,31 @@ public static partial class Instruments
         a.MonthTrickleV += r.Markets[gi].Price * trickle * rationNow;
     }
 
-    /// <summary>戻しの行から（恒等の線ではエンジンは呼ばない・試験 G7 だけが呼ぶ）：実際に売り手の在庫へ戻した量（符号つき・切らない）。</summary>
+    /// <summary>(2061) c303lb 作る行から（INS のときだけ）：作り手 <paramref name="s"/> が投入 <paramref name="gi"/> を清算の配る比でなく <paramref name="ratio"/> で受け取った
+    /// （労働力の 2 段の 1 段目＝輪の財の作り手の労働力）。受け取った量＝s.Output×量×比。呼ばれない作り手と投入は清算の配る比（ProdGuardMarket）。</summary>
+    internal static void ProdGuardRecv(World w, Region r, Producer s, int gi, double ratio)
+    {
+        if (!Wants("prodguard_s")) return;
+        var a = ProdGuardAccOf(w, r);
+        if (!a.Recv.TryGetValue(s, out var arr)) { a.Recv[s] = arr = new double[r.Markets.Length]; Array.Fill(arr, double.NaN); }
+        arr[gi] = ratio;
+    }
+
+    /// <summary>戻しの行から（INS のときだけ）：実際に売り手の在庫へ戻した量（符号つき・切らない）。</summary>
     internal static void ProdGuardBack(World w, Region r, Producer s, int gi, double qty)
     {
         if (!Wants("prodguard_s")) return;
         var a = ProdGuardAccOf(w, r);
         if (!a.Back.TryGetValue(s, out var arr)) a.Back[s] = arr = new double[r.Markets.Length];
         arr[gi] += qty;
+    }
+
+    /// <summary>(2061) c303lb 清算の環の後から（INS のときだけ）：その月に前の月の配り率で投入を読んだ作り手の数と、0 に留めた量の和。</summary>
+    internal static void ProdGuardMonthCounts(World w, Region r, long lagProducers, double clampQ)
+    {
+        if (!Wants("prodguard_s")) return;
+        var a = ProdGuardAccOf(w, r);
+        a.MonthLag += lagProducers; a.MonthClamp += clampQ;
     }
 
     /// <summary>月の締め（Instruments.ZdFill と同じ行）から：州の全ての作り手を回して量を出し、四半期の積みへ足し、月の一覧を空にする。助走の月は数えない。</summary>
@@ -77,12 +101,13 @@ public static partial class Instruments
             double pOut = r.Markets[s.GoodId].Price;
             double minRho = double.PositiveInfinity;
             a.Back.TryGetValue(s, out var back);
+            a.Recv.TryGetValue(s, out var recv);
             foreach (var inp in s.Inputs)
             {
                 int j = inp.GoodId; double qj = inp.QtyPerOutput;
                 a.OrderSum[j] += s.Output * qj;
                 if (!a.Seen[j]) continue;
-                double rho = a.Rho[j]; if (rho < minRho) minRho = rho;
+                double rho = recv is not null && !double.IsNaN(recv[j]) ? recv[j] : a.Rho[j]; if (rho < minRho) minRho = rho;
                 double pj = r.Markets[j].Price;
                 double n = made * qj, got = s.Output * qj * rho;
                 double ret = back is null ? 0 : back[j];
@@ -100,18 +125,10 @@ public static partial class Instruments
             double lp = r.Markets[g].LastProduced;
             bookDiff += Math.Abs(a.MadeBook[g] - lp); bookQ += lp;
         }
-        double w1Sold = 0, w1Prev = 0, w1Over = 0;
-        foreach (var gd in r.Goods)
-        {
-            if (!(gd.WearRatePerMonth >= 1)) continue;
-            var m = r.Markets[gd.Id];
-            w1Sold += m.LastSold; w1Prev += m.PrevStock;
-            if (m.LastSold > m.PrevStock + 1e-9 * (1 + m.PrevStock)) w1Over++;
-        }
         var q = a.Q;
         q[PgMonths]++; q[PgMade] += madeV; q[PgOver] += overV; q[PgUnder] += underV; q[PgUse] += useV; q[PgGot] += gotV; q[PgShort] += shortV; q[PgUnused] += unusedV;
         q[PgRet] += retV; q[PgNegRet] += negRetV; q[PgRetTie] += retTieV; q[PgTrickle] += a.MonthTrickleV; q[PgOrderDiff] += orderDiff;
-        q[PgBookDiff] += bookDiff; q[PgBookQ] += bookQ; q[PgW1Sold] += w1Sold; q[PgW1Prev] += w1Prev; q[PgW1Over] += w1Over;
+        q[PgBookDiff] += bookDiff; q[PgBookQ] += bookQ; q[PgLag] += a.MonthLag; q[PgClamp] += a.MonthClamp;
         ProdGuardMonthReset(a, r.Markets.Length);
     }
 
@@ -120,16 +137,16 @@ public static partial class Instruments
         foreach (var r in w.Regions) ProdGuardAccs.Remove(r);
     }
 
-    /// <summary>試験の読み口：四半期の積みの写し（months から w1OverMonths まで 18 個・数の字）。</summary>
+    /// <summary>試験の読み口：四半期の積みの写し（months から zeroClampQ まで 17 個・数の字）。</summary>
     internal static string[] ProdGuardCells(World w, Region r)
     {
         var q = ProdGuardRaw(w, r);
         var o = new string[PgN];
-        for (int i = 0; i < PgN; i++) o[i] = (i == PgMonths || i == PgW1Over) ? ((long)q[i]).ToString(System.Globalization.CultureInfo.InvariantCulture) : F(q[i]);
+        for (int i = 0; i < PgN; i++) o[i] = (i == PgMonths || i == PgLag) ? ((long)q[i]).ToString(System.Globalization.CultureInfo.InvariantCulture) : F(q[i]);
         return o;
     }
 
-    /// <summary>試験の読み口（丸めなし）：四半期の積みの写し（18 個）。</summary>
+    /// <summary>試験の読み口（丸めなし）：四半期の積みの写し（17 個）。</summary>
     internal static double[] ProdGuardRaw(World w, Region r)
     {
         ProdGuardAccs.TryGetValue(r, out var a);

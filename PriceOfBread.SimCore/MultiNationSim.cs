@@ -1801,7 +1801,7 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryRatioPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, Count = 49;
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, Count = 54;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
@@ -1840,6 +1840,11 @@ public static class CostLedger
         "食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）",
         "器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）",
         "器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）",
+        "線 B：清算の順（州×月×家計の順の財・(2061)）",
+        "線 B：輪の集合（州×月×作り手〔索引の 1 周＋不動点の周〕・(2061)）",
+        "線 B：労働力の 2 段の比 r1（州×月×作り手・(2061)）",
+        "線 B：家計の取り置き（層×まだ清算していない財＋家計の順の前の財の走査・(2061)）",
+        "線 B：財ごとの作り（訪れた作り手・(2061)）",
     ];
 
     /// <summary>
@@ -1887,6 +1892,11 @@ public static class CostLedger
         FoodMixUnitMicros,             // (1935) 食の混ざり：POP×籠の財
         NonSeatPoolAddUnitMicros,      // (1986) 器の外の作り手を組に足す（紙の見積もり・合流の木の .cost で取り直す）
         NonSeatPoolScanUnitMicros,     // (1986) 器の外の集めの周で作り手を見る（紙の見積もり）
+        ClearOrderGoodUnitMicros,      // (2061) c303lb 清算の順（盤 6 の 1 試合の時間の内訳の最小）
+        ClearCycleScanUnitMicros,      // (2061) 輪の集合（同上）
+        LaborTwoStageScanUnitMicros,   // (2061) 労働力の 2 段の比 r1（同上）
+        HouseholdReserveItemUnitMicros,   // (2061) 家計の取り置き（同上）
+        ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1931,6 +1941,9 @@ public static class CostLedger
     public const double NonSeatPoolAddUnitMicros = 0.15;
     /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
     public const double NonSeatPoolScanUnitMicros = 0.02;
+    /// <summary>(2061) c303lb 線 B の 5 行の単価（µs/件）＝D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（盤 6 の 1 試合の時間の内訳・5 回の最小）。
+    /// 清算の順＝州×月×家計の順の財・輪の集合＝州×月×作り手（索引の 1 周＋不動点の周）・r1＝州×月×作り手・取り置き＝層×まだ清算していない財＋家計の順の前の財の走査・財ごとの作り＝訪れた作り手。</summary>
+    public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.10554;
     /// <summary>
     /// 件数の上限＝国×月×州×3 周（61 国で全長 約 8 千州×月 3 周でも 1 試合 0.1 秒未満）。〔履歴 MultiNationSim.cs#208〕
     /// </summary>
@@ -1963,7 +1976,7 @@ public static class CostLedger
     /// <summary>
     /// ★予算の上限（推定の計算量・1試合の秒）＝今の値（速くなるたびに下げるだけ＝目標に届くまで）。〔履歴 MultiNationSim.cs#215〕
     /// </summary>
-    public const double BudgetLimitEstSeconds = 248.5;
+    public const double BudgetLimitEstSeconds = 280.0;   // (2061) c303lb 一時・作者 12-18 A110 の決め（「一時的に2、その後に1、足りなければ3」）・計算量を下げる盤の後に 248.5 へ戻す
     /// <summary>
     /// 上限を置いたときの覆う割合（推定÷実測の CPU・バッチの条件）＝目標を推定の単位へ写す（目標の推定＝目標の CPU×これ）。〔履歴 MultiNationSim.cs#216〕
     /// </summary>

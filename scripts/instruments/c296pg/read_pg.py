@@ -1,6 +1,6 @@
 # (2036) c296pg prodguard_s の読み手（読むだけ）。使い方：python -I -X utf8 read_pg.py <prodguard_*.tsv を含む出力フォルダ> [国の上位の数]
 # 出すもの：全期間・10 年ごとの overV/madeV・underV/madeV・inShortV/inGotV・inUnusedV/inGotV・negRetV/inGotV・retTieV/inGotV・
-#   prodBookDiffQ/prodBookQ・orderDiffQ（絶対）・w1Sold/w1PrevStock・w1OverMonths、国ごとの overV の割合の上位、国×年（--nation-year で全行）。
+#   prodBookDiffQ/prodBookQ・orderDiffQ（絶対）・lagProdMonths・zeroClampQ（(2061) c303lb で w1 の 3 列を消し 2 列を足した＝21 列）、国ごとの overV の割合の上位、国×年（--nation-year で全行）。
 import sys, glob, os, collections
 d = sys.argv[1]; top = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 7
 files = sorted(glob.glob(os.path.join(d, '**', 'prodguard*.tsv'), recursive=True))
@@ -13,11 +13,11 @@ tot = collections.defaultdict(float); nations = set(); maxbook = 0.0; maxorder =
 for f in files:
     with open(f, encoding='utf-8') as fh:
         h = fh.readline().rstrip('\n').split('\t')
-        assert len(h) == 22, (f, len(h))
+        assert len(h) == 21, (f, len(h))
         ix = {k: i for i, k in enumerate(h)}
         for ln in fh:
             v = ln.rstrip('\n').split('\t')
-            if len(v) != 22: continue
+            if len(v) != 21: continue
             rows += 1
             y = int(v[ix['year']]); n = v[ix['nation']]; nations.add(n)
             num = {k: float(v[ix[k]]) for k in h[4:]}
@@ -31,7 +31,7 @@ def line(t):
     return ' '.join('%s=%.4g' % (k, x) for k, x in (
         ('over/made', r(t['overV'], t['madeV'])), ('under/made', r(t['underV'], t['madeV'])), ('short/got', r(t['inShortV'], t['inGotV'])),
         ('unused/got', r(t['inUnusedV'], t['inGotV'])), ('negRet/got', r(t['negRetV'], t['inGotV'])), ('retTie/got', r(t['retTieV'], t['inGotV'])),
-        ('bookDiff/bookQ', r(t['prodBookDiffQ'], t['prodBookQ'])), ('orderDiffQ', t['orderDiffQ']), ('w1Sold/w1Prev', r(t['w1Sold'], t['w1PrevStock'])), ('w1OverMonths', t['w1OverMonths'])))
+        ('bookDiff/bookQ', r(t['prodBookDiffQ'], t['prodBookQ'])), ('orderDiffQ', t['orderDiffQ']), ('lagProdMonths', t['lagProdMonths']), ('zeroClampQ', t['zeroClampQ'])))
 print('rows=%d nations=%d' % (rows, len(nations)))
 print('ALL', line(tot), 'retV=%.4g trickleV=%.4g madeV=%.4g inGotV=%.4g' % (tot['retV'], tot['trickleV'], tot['madeV'], tot['inGotV']))
 print('max prodBookDiffQ/prodBookQ (州×四半期)=%.3g  max orderDiffQ (絶対)=%.3g  max orderDiffQ/prodBookQ=%.3g' % (maxbook, maxorder, maxorder_rel))
