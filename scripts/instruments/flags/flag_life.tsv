@@ -56,7 +56,6 @@ FaminePushMaxFracBoost	1	重み	-	-	-
 HoardPanicWeight	1	重み	-	-	-			
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
-OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:105 ／ MultiNationSim.cs:149 ／ 0 ／ OpeningColonyDominanceTests:14（両方） ／ 86 ／ (952) c84kp（波84） ／ 支配の力と割譲の束（上書き 13）
 CompostLivestockInput	1	重み	-	-	-			
 ModernizationCostGdpShare	1	重み	-	-	-			
 FoodOutputAnchorProduction	1	重み	-	-	-			

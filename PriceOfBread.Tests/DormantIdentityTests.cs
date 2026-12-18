@@ -156,7 +156,7 @@ public class DormantIdentityTests
         // ★ReentryShortageSameMonth（(1378) c146bk 倒産した工場の再開の品薄を同じ月の LastShortage で読む）は 2026-11-26 に 1 で腕 B の木へ・(1386) で旗と旧の枝を焼き込んだ＝この表から外した（番人は BankruptReentryShortageTests）。
         // ★TradeCheapSellSubsidy（(471)〈安く売る〉の輸出奨励金）は (1823) c245tb（台帳 A076・作者 12-12「廃止でよい」）で売買方針の効きごと消した＝この表から外した（番人 TradeBiasRemovedTests・RetiredNameRosterTests）。
         // ★EmptyPopEstate（(848) c69eh 人の居ない POP の在庫の相続 R1）は 2026-11-05 に 1 で**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）。
-        // ★OpeningColonyDominanceFull（(952) c84kp 開幕の一括昇格の植民地の支配度を 1.0 から）は 2026-11-08 に 1 で**点火**＝この表から外した（番人 OpeningColonyDominanceTests）。
+        // ★OpeningColonyDominanceFull（(952) c84kp 開幕の一括昇格の植民地の支配度を 1.0 から）は 2026-11-08 に 1 で**点火**＝この表から外した。(2050) で旗ごと焼き込み（番人 OpeningColonyDominanceTests・RetiredNameRosterTests）。
         "LandTaxPhiMove",               // (990) c90px 土地税の基数の定額の度合い φ* を動かす器（0＝world.json のまま・番人 LandTaxPhiTests）。点火は A-2b-1d（答え待ち）
         // ★ResourceRowsFix（(1025) c96rd 段0″a 資源のデータ＝world.json に足した史実の産地の 10 行を州の構築で使う旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 ResourceRowsTests）
         // ★RailLocoNeedsDiscovery（(1130) c110lo 機関車の需要と払いに鉄道の発見の門）は 2026-11-14 に 1 で**点火**＝この表から外した（旗 0 と 1 の番人は RailLocoDiscoveryTests＝旗を明示）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。

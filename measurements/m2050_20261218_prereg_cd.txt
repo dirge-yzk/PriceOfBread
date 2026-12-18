@@ -1,0 +1,46 @@
+(2050) c300cd 事前登録（波300・恒等の線・A112 旗の寿命の表の 1 件）  2026-12-18  署名 Claude Sonnet 5.5
+頭 31739812e。実装の前に単独でコミットする。
+
+[1] 恒等の線・予言 0
+- 旗 OpeningColonyDominanceFull（既定 1.0・読み手は MultiNationSim.cs:149 の 1 か所）を旗ごと焼く。既定 1 の道だけが残る＝軌道は変わらない。
+- 代入 reg.Dominance = 1.0 は常に実行される（旗の既定 1.0 > 0 は常に真・旗を 0 にする口は試験の Build 引数だけ）。
+- 浮動小数の順序が変わる箇所：なし（比較 1 つを外すだけ・数式なし）。紙の台本の食い違い数：0。
+- A102：崖を足さない（閾値・上限・新しい分岐を足さない）。A113 は当てない（恒等）。
+- 注とコメントだけではない（SimCore の 1 行を変える）＝全試験を最後の形で 1 回回す。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p08_audit_soldiers.cs:88 の旗の行（旗ごと）
+- MultiNationSim.cs:149 の条件（`if (_coef.OpeningColonyDominanceFull > 0)` を外し `reg.Dominance = 1.0;` にする）・:146〜148 の注の旗の字
+- OpeningColonyDominanceTests.cs の T4（旧の道の番人）・Build の引数 flag・T2 の旗 0 対 1 の比べ
+- scripts/instruments/flags/flag_life.tsv:59 の行
+- DormantIdentityTests.cs:159 の注の旗の字
+残す：
+- 接収の道は 0 のまま（Simulation.PromoteColonyToRegion は変えない）＝T3・T3x は旗なしで残す
+- ReturnedDominanceFull ほか他の旗・InstrumentsOpening.cs（ov の持ち物）・scripts/instruments/c84kp・c85kp の古い台本・docs/202611・docs/history
+読み手の grep（31739812e・名 OpeningColonyDominanceFull）：
+- SimCore 2（旗の宣言・MultiNationSim.cs:149）・Runner 0・App 0・Display 0
+- Tests：OpeningColonyDominanceTests・DormantIdentityTests:159（注）
+- scripts：flag_life.tsv・c84kp・c85kp（旧の台本＝書き換えない）・m961 ほかの docs 台本（履歴）
+- POB_COEF の名前：Tests・scripts・measure.sh・batch.sh に渡す腕の宣言は 0（c84kp・c85kp の古い台本だけ）
+- SaveGame：係数は保存しない（旗は欄の名が出るだけ）。
+- 抽象値の一掃の名簿：なし（grep 0）。名簿 348 は MultiNationSim.cs:679 以降で線の外。
+他の線との重なり：c300ov は InstrumentsOpening.cs・OpeningGaugeInstrumentTests.cs だけ＝重ならない。共有ファイルは DormantIdentityTests.cs:159 の注だけ。
+
+[3] 試験の増減と突然変異
+- 試験の数：T4 を消して −1（4250→4249）。T2 は旗 0 対 1 の比べの意味が無くなる＝消す（植民地格でない州の支配度が昇格の前後で変わらない形は、開幕の昇格が植民地格の州だけを触る性質で、T1 の全州 1.0 と T3 の 0 で他の道の番人は残る）。T2 を消して −1 の見込み（合計 −2：4248）。
+  ＝ただし T2 の Tier・Rule・RuleInit の比べは旗で変わらない形の番人で、旗が無ければ比べる相手が無い。消す。
+- 書き換える試験：OpeningColonyDominanceTests（Build・T1・T2・T4）・FlagLifeTableTests.cs:55 の下限 87→86（件数の予言：行 87→86）・RetiredNameRosterTests に DeletedCd2050 を 1 行（\bOpeningColonyDominanceFull\b）・DormantIdentityTests:159 は注のみ。
+- 番人は期待値を同じ出所から作らない：T1 は字の 1.0 と国名の一覧・前提（植民地格の州 40 以上）を Assert。
+- ソースを走査する番人の点検（㉘）：RetiredNameRosterTests は名の走査で、足す 1 行は SimCore・App・Runner・Display に名が 0 であることを要求（予言：書き換える件数 0・許可表の行の変化 0）。`new MoneyStock(` の件数・route_anchors.tsv・WriterRatchetTests の表・工業化度の許可表には触れない。
+- 突然変異（使い捨ての木・scripts/instruments/c300cd/）：
+  μ1：MultiNationSim.cs:149 の代入を消す → T1 が赤
+  μ2：RetiredNameRosterTests の名簿へ名を戻した SimCore の行（コメントではない宣言）→ RetiredNameRosterTests が赤
+  μ3：flag_life.tsv に行を戻す → FlagLifeTableTests が赤（Coefficients に欄が無い）
+- 紙の台本：旗 0 の盤面は消える。門は旗 0 の盤面で落ちる形（μ）で確かめる。
+
+[4] 腕 Z の宣言（合流がそのまま渡す）
+- 素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致。計器の表に触れない＝宣言の追加なし（基本の --added-tables prodguard_s,opening_s,openmk_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py だけ）。--grown-ok・--cost-allow・--tests-delta は −2（見込み・実測を線の報告で合わせる）。
+- 計算量：推定は変えない（.cost の推定が一致）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。
