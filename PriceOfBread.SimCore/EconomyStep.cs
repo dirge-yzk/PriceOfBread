@@ -843,10 +843,8 @@ public static class EconomyStep
             if (s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
             double fraction = Catalog.IsLaborGood(s.GoodId) ? (s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
-                    ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕
+                    ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕〔履歴 EconomyStep.cs#118〕
                     : laborCount[lp] > 0 ? 1.0 / laborCount[lp] : 1.0;
-            // 教育財に限り Scale=0 を   fraction=0 と読む＝技術ゲート0の操業規模0（工場は boost の発明ゲートが同時に0）の役務版。〔履歴 EconomyStep.cs#118〕
-            if (coef.EduProducersCoexist > 0 && s.GoodId == Catalog.EducationId && !(s.Scale > 0)) fraction = 0;
             // 不作は**畑（農作物RGO）**の産出を落とす（麦→小麦粉→パンと波及し食糧高騰）。工場（製パン所）は天候の影響を受けない
             // ＝供給減は連鎖を通って届く。小世界の主食RGO（食料・IsRgo未設定の旧式）は無投入で判別し従来どおり対象。
             bool fieldLike = s.IsRgo || s.Inputs.Count == 0;
