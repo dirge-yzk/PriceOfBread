@@ -1,0 +1,7 @@
+(2059) c302fw 突然変異（scripts/instruments/c302fw/mut.py・run_mut.sh・使い捨ての木 D:/PoB_work/c302fw_work/mut・T3 だけを回す）
+基準（変異なし・新の T3）：OpeningGaugeInstrumentTests 3/3 緑
+        新の T3   旧の T3（dfd33d7d0 の形）
+mu1     赤        緑（見逃す）  m1 と m2 の値を入れ替える（和は同じ）
+mu2     赤        赤            直前の 1 回の死の足しの分だけ手前を読む
+mu3     赤        赤            1 か月前の値を書く（m1 は 0）
+注：mu1 の 1 回目は列を最後と取り違えて（後ろに 5 列）変異が当たらず緑だった＝列の指しを -6 に直して回し直した（出力 mut_out_run1.txt の mu1 は無効）。
