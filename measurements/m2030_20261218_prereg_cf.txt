@@ -1,0 +1,13 @@
+(2030) c294cf 事前登録 — 恒等：AddServiceProducers の使われない引数 coef を外す（0 の 151）
+[1] 恒等の線。予言＝世界の軌道と表は変わらない（旗・係数・小数の順は触れない）。腕 Z の宣言なし（--tests-delta 0）。.cost 0 秒。
+    A102：崖を足さない（使われない引数を消すだけ）。注とコメントと引数の削除だけの線＝自前の ident・フルスイートは回さず、ビルドと走査の束（㉘）だけ。
+    行の数は変えない＝cearn・flow の行の番号の鍵は 8420623f3 と同じ（予言）。Simulation.cs は +4/-4。
+[2] 消す物：Simulation.cs:1071 の引数 Coefficients? coef = null（本体 1072〜1094 に読み手 0）・:780 と :1300 の呼びの coef: coef（呼び 3 か所のうち 2 か所）。
+    残す物：:503 の呼び・AddAdvancedProducers の coef・本体の数。読み手の grep：AddServiceProducers( は SimCore の 3 呼びと宣言だけ。Runner・App・Display・Tests・scripts・POB_COEF・SaveGame に 0 件。
+    他の線との重なり：c294vc は BuildSeesVacancyTests.cs だけ＝重ならない。
+    注の字だけ：Simulation.cs:1299・DormantIdentityTests.cs の続きの注 1 行（表の行でない）・RecipeCostTests.cs:91・docs/ゲーム概要と実装機能.md:1960・機能の台帳 S11-H005a の処置と読みの列。
+    名簿：AddServiceProducers・LaborProductivity・FullChainProductivityScale は抽象値の一掃の名簿に 0 件。ほかの名簿の値は〈1 行の引数と注の直しに閉じる線〉のため触れない。
+[3] 足す試験なし。使われない引数の削除は試験の赤で見る型ではない。代わりの確かめ：突然変異 M1＝本体に `_ = coef?.ScaleMax;` を足した形を作る＝宣言が無いビルドで CS0103 で落ちる（読み手が 0 件であることの裏づけ・出力は measurements/m2030_20261218_mut_cf.txt）。
+    走査の束（㉘）で書き換える件数の予言＝0。
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致（宣言なし）。IL は変わる＝記録として行番号属性を外した IL の差が AddServiceProducers の宣言と 2 つの呼びだけかを見てよい。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
