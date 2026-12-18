@@ -10,7 +10,6 @@ DesperationChallengeWeight	1	重み	-	-	-
 DefaultArrearsMonths	1	重み	-	-	-			
 CrimeMilitancyWeight	1	重み	-	-	-			
 CriminalClassEnabled	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:19 ／ Simulation.cs:2548・:2552・Instruments.cs:1477・:1478 ／ 犯罪者の層を並べる ／／ 3-1. 器（本文で名指し）
-EduProducersCoexist	0	器	-	-	-	消す		12-11 棚卸し 3-1. 器：p02:29 ／ EconomyStep.cs:887・Simulation.cs:783・:1089・:1768 ／ 公立学校と私塾を並置する ／／ 3-1. 器（本文で名指し）
 FertilityBase	1	重み	-	-	-			
 ReservationWageRisePerDay	1	重み	-	-	-			
 LandTaxPhiMove	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:91 ／ EconomyStep.cs:648・Government.cs:151・World.cs:376 ／ 土地税の基準を動かす ／／ 3-1. 器（本文で名指し）
