@@ -5,3 +5,4 @@
 ⓪ は省いた（git diff --stat cb5acb725 6c40751fe -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.Tests.Ui が 0 行・cb5acb725 は u6 が全試験 4247 緑を回した木）
 腕 Z・M・S11・素の 5 種は回していない（SimCore 0 行・挙動の線 0 本）
 ビルド（走査の束のため）17:42〜17:43・記録と docs 17:46〜
+走査の束 17:45〜17:51（6 分・301 緑）
