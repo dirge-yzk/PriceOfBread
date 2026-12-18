@@ -1,0 +1,3 @@
+走査の束（fixed28＋scan）頭 158ef5b5e（隔離ビルド D:/PoB_work/m2031_work/art・SimCore・Tests・Tests.Ui は ⓪ の木 7f4ccd31b から 0 行）
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+成功!   -失敗:     0、合格:   301、スキップ:     0、合計:   301、期間: 5 m 54 s - PriceOfBread.Tests.dll (net10.0)
