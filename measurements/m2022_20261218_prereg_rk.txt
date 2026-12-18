@@ -113,3 +113,6 @@ NG・国力・史実度・gdp_zero10 は記録。
 - 低（同じ表を 2 回読む・遅い）：反映した。数えると戻して比べるを 1 回の走査（scan）にまとめ、(種, 表) ごとに別の進程で回す（--jobs N・既定 8）。
   前の版との一致：旗 0 と合成の腕（種 1）の出力の本文が前の版と同じ。旗 0 の 10 種の段の時間は 58 秒（G1 落ちる・rc=1）。
 - 出力：measurements/m2022_20261218_paper_v2_rk.txt（台本 D:/PoB_work/c292rk_work/run_paper2.sh）。
+- フルスイート（§13 の後・後半の担当）：木 c2bce4d92・SKIPINS=1・Tests.Ui 込み・起動 08:58:06・終わり 09:20:35・同時の重い仕事は自分だけ。
+  --list-tests 4243（Tests 3881＋Tests.Ui 362）・trx の和 4243（合格 4242・失敗 0・スキップ 1＝InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし＝予言（4241＋2・FullLength 6・旧の字の番人の他の赤なし）どおり。
+  記録 measurements/m2022_20261218_suite_rk.txt（suite.txt の sha256 先頭 16＝f0b857fe86185a13）。この後の SimCore の差分は 0 行＝回し直しなし。
