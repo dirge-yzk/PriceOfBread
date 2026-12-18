@@ -170,6 +170,37 @@ if (args.Length > 0 && args[0] == "leakhunt")
 // 【削除2026-09-26（棚卸し econ-15）】gapdec（量式の厳密分解）と vesselprobe（器 scaleT の反証）＝どちらも旧経路（定数速度×自州規模の量式
 //   value = access × TradeSpeed × gap × scaleT × unit）を分解する計器で、既定の清算（S4＝水準式）では列の大半が常に0だった。旧経路ごと削除。
 
+// === (2037) 起動の秒数： dotnet run -- startup-times [回数=3] [種=1789] ===
+// 61 国で〈構築だけ〉〈構築＋StartWarmup〉〈助走の後の盤面の保存の書き出し・読み込み〉の壁の時計を回数ぶん測り中央を出す。シミュの値は変えない（読むだけ）。
+if (args.Length > 0 && args[0] == "startup-times")
+{
+    int reps = System.Math.Max(1, ArgInt(args, 1, 3)); ulong seedT = (ulong)ArgInt(args, 2, 1789);
+    var tBuild = new List<double>(); var tWarm = new List<double>(); var tSave = new List<double>(); var tLoad = new List<double>();
+    double Sec(System.Diagnostics.Stopwatch s) => s.Elapsed.TotalSeconds;
+    double Med(List<double> l) { var s = l.OrderBy(x => x).ToList(); return s[s.Count / 2]; }
+    for (int i = 0; i < reps; i++)
+    {
+        System.GC.Collect();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var simA = new PriceOfBread.SimCore.MultiNationSim(PriceOfBread.SimCore.WorldData.Nations(), seedT, _ => new PriceOfBread.SimCore.UtilityAgent());
+        tBuild.Add(Sec(sw));
+        sw.Restart();
+        var simB = new PriceOfBread.SimCore.MultiNationSim(PriceOfBread.SimCore.WorldData.Nations(), seedT, _ => new PriceOfBread.SimCore.UtilityAgent());
+        simB.StartWarmup();
+        tWarm.Add(Sec(sw));
+        sw.Restart();
+        using var ms = new System.IO.MemoryStream();
+        PriceOfBread.SimCore.SaveGame.Save(simB, ms);
+        tSave.Add(Sec(sw));
+        ms.Position = 0; sw.Restart();
+        var simC = PriceOfBread.SimCore.SaveGame.Load(ms);
+        tLoad.Add(Sec(sw));
+        System.Console.WriteLine($"startup-times 回 {i + 1}: 構築 {tBuild[i]:F2}s・構築＋StartWarmup {tWarm[i]:F2}s・保存の書き出し {tSave[i]:F2}s・保存の読み込み {tLoad[i]:F2}s・国 {simC.Nations.Count}・{ms.Length / 1048576.0:F1}MB");
+    }
+    System.Console.WriteLine($"startup-times 中央（{reps} 回・種 {seedT}）: 構築だけ {Med(tBuild):F2}s／構築＋StartWarmup {Med(tWarm):F2}s／助走後の保存 書き出し {Med(tSave):F2}s・読み込み {Med(tLoad):F2}s");
+    return;
+}
+
 // === セーブ/ロードの往復検証： dotnet run -- savetest [seed] [事前四半期] [事後四半期] ===
 // 事前四半期ぶん進めて保存→さらに事後四半期進めた「継続系列」と、ロード→事後四半期の「復元系列」を突き合わせる。
 // 復元系列は自己完結の決定論（同じセーブ→同じ未来）。継続系列との厳密ビット一致は Dictionary の列挙順（削除履歴）に依存しうるため、相対差で判定する。
