@@ -9,11 +9,12 @@ def tab(p):
 def fnum(s):
     try: return float(s)
     except: return float('nan')
+MISS = []   # 追記 2：欠けが 1 つでもあれば G1 は赤（反証役の指摘 6）
 def cons_by_year(d, s0, n):
     yr = {}; ny = {}
     for s in range(s0, s0 + n):
         p = os.path.join(d, f'cons_s{s}.tsv')
-        if not os.path.exists(p): print(f'  欠け: {p}'); continue
+        if not os.path.exists(p): print(f'  欠け: {p}'); MISS.append(p); continue
         h, rows = tab(p); iy, inn, ip, im = h.index('year'), h.index('nation'), h.index('plannedUnitsPerMonth'), h.index('monthsCount')
         for r in rows:
             v = fnum(r[ip]) * fnum(r[im])
@@ -32,9 +33,9 @@ def g1(base, arm, s0, n):
         if worst[1] is None or abs(math.log(max(ratio, 1e-300))) > abs(math.log(max(worst[0], 1e-300))): worst = (ratio, y)
     nout = sum(1 for k in set(bn) | set(an) if bn.get(k, 0) > 0 and not (0.1 <= an.get(k, 0) / bn[k] <= 10.0))
     tb, ta = sum(by.values()), sum(ay.values())
-    print(f'G1 桁の線（世界×年の建設の量）: 調べた年 {checked}・1/10〜10 倍の外 {out}・最も離れた年 {worst[1]} 比 {worst[0]:.4g}・全期の和 基線 {tb:.6g} 腕 {ta:.6g} 比 {ta/tb if tb>0 else float("nan"):.4g}')
+    print(f'G1 壊さない門・桁（世界×年の建設の量・基線との比べで史実の門ではない）: 欠け {len(MISS)}・ 調べた年 {checked}・1/10〜10 倍の外 {out}・最も離れた年 {worst[1]} 比 {worst[0]:.4g}・全期の和 基線 {tb:.6g} 腕 {ta:.6g} 比 {ta/tb if tb>0 else float("nan"):.4g}')
     print(f'   記録：国×年で 1/10〜10 倍の外 {nout}（門にしない）')
-    print(f'G1 判定: {"緑" if out == 0 and checked > 0 else "赤"}')
+    print(f'G1 判定: {"緑" if out == 0 and checked > 0 and not MISS else "赤"}')
 def parts(p):
     with open(p, encoding='utf-8', newline='') as f: lines = f.read().split('\n')
     i2 = [i for i, l in enumerate(lines) if l.startswith('年\t月の通し')][0]
