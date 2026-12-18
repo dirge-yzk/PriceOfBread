@@ -14,7 +14,7 @@ assert b.count(a)==1;open(p,'wb').write(b.replace(a,'').encode())
 PY
 run "FullyQualifiedName~InvadeSparesAllyTests|FullyQualifiedName~WarInstrumentTests" mu2
 python -I -X utf8 - <<'PY'
-p='PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs';b=open(p,'rb').read().decode();a='    public double MaxDependents'
+p='PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs';b=open(p,'rb').read().decode();a='    public int MaxDependents'
 assert b.count(a)==1;open(p,'wb').write(b.replace(a,'    public double InvadeSparesAlly = 1;\n'+a).encode())
 PY
 run "FullyQualifiedName~RetiredNameRosterTests" mu3
