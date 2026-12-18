@@ -18,10 +18,10 @@ public class LiquorFoldTests
     {
         var r = Britain().Regions[0];
         var keys = r.Producers.Where(p => p.GoodId == Catalog.LiquorId).Select(p => p.RecipeName).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        var want = new[] { "", "ジャガイモ蒸留酒", "家内工業", "米酒", "麦の蒸留" }.OrderBy(k => k, StringComparer.Ordinal).ToList();
+        var want = new[] { "", "ジャガイモ蒸留酒", "家内工業", "米の蒸留", "麦の蒸留" }.OrderBy(k => k, StringComparer.Ordinal).ToList();
         Assert.Equal(want, keys);
         Assert.Equal("醸造所", Catalog.RecipeLabel(Catalog.LiquorId, ""));
-        foreach (var k in new[] { "麦の蒸留", "ジャガイモ蒸留酒", "米酒" }) Assert.Equal(k, Catalog.RecipeLabel(Catalog.LiquorId, k));
+        foreach (var k in new[] { "麦の蒸留", "ジャガイモ蒸留酒", "米の蒸留" }) Assert.Equal(k, Catalog.RecipeLabel(Catalog.LiquorId, k));
         var brew = r.Producers.Single(p => p.GoodId == Catalog.LiquorId && p.RecipeName == "");
         var still = r.Producers.Single(p => p.GoodId == Catalog.LiquorId && p.RecipeName == "麦の蒸留");
         Assert.Equal(0.5, brew.Inputs.Single(i => i.GoodId == Catalog.WheatId).QtyPerOutput, 12);   // 醸造所＝麦 0.5（旧ビールの行）
