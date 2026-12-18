@@ -1,0 +1,52 @@
+(2046) c299og 事前登録（実装の前に単独でコミット）：開幕の物差しの計器 opening_s・openmk_s の欠けた列を足し、d1 の行を消す（0 の 155 ＋ 0 の 156）
+基線：origin/main 4398de349（m2025）
+
+[1] 恒等の線・予言 0
+- 世界は変えない。SimCore の変更は Instruments/InstrumentsOpening.cs と MultiNationSim.cs:658 の 1 句（`if (Instruments.On) Instruments.OpeningDay(this);` を消す・同じ行の FlushLog は残す）だけ。
+- 計器の決まり：値を書かない・乱数を引かない・シミュの欄を足さない・セーブに載せない。作業の配列は ConditionalWeakTable（OpenW）。Simulation.cs・EconomyStep.cs・Catalog.cs には触れない。
+- 浮動小数の順序が変わる箇所：なし（世界の値を計算しない）。紙の台本の旧と新の食い違い 0。
+- A102（崖を足さない）：新しい閾値・上限・下限は置かない。A113 は当てない（恒等）。
+
+[2] 消す物と残す物
+消す：
+- Instruments.OpeningDay（InstrumentsOpening.cs:171）と OpenSim.Days（:23・:146）。MultiNationSim.cs:658 の呼びの句。:4 の注の d1 の説明。試験 T1 の時点の並びの "d1"。
+- 理由：measurements/m2038_20261218/d1count.txt で 5 種とも d1 は logPriceDiffFromOpened が 0 でない行が 0/2156（m1 は 1,842〜1,856/2156）。国内の値段は月 1 回しか動かない（PriceOnlyStepDays 30）ので d1 は作りの上で opened の写し。
+- 〈開いた日の値段の動き〉は m1 の logPriceDiffFromOpened で読む（t2_plan2 §7-2 の読み先の移し・t2_plan2 は作者のセッションの物なので書き換えない・移した旨は合流が 00一覧へ）。
+残す：OpenSim の Armed・Seed・N・M・NH・MH（Days だけ消す）。OpenGoods・既存の 42 列・13 列は位置も名も変えない（新しい列は末尾に足す）。
+読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements）：
+- OpeningDay の呼び手＝MultiNationSim.cs:658 の 1 か所だけ。"d1" を opening/openmk の列として読む台本は無い（scripts の d1 は別の表 unsoldD1Share ほか）。
+- scripts/instruments/c296og/mut.sh（μ2 が d1 の行 `if (++os.Days != 1 ...` を鍵に当てる）＝d1 を消すと当たらなくなる＝c299og/mut.sh に置き換える（c296og は動かさない・古い物として残す）。
+- opening_s・openmk_s を列の位置で読む台本：無い（scripts/instruments/c296og 以外に該当なし）。POB_COEF・SaveGame に名前なし。
+- measurements/m2038_20261218 の d1count.txt 等は過去の生の読み＝触れない。
+他の線との重なり：c299sr（SilverRushEnabled）は Coefficients.p04・Simulation.cs:676〜682・InstrumentsRecipeout.cs・Catalog.cs・DiscoveryScoreTests ほか。本線は InstrumentsOpening.cs・OpeningGaugeInstrumentTests.cs・MultiNationSim.cs:658・scripts/instruments/c299og・measurements/m2046_* だけ＝重ならない。
+
+足す列（国の表 opening_s の末尾・書く時点は既存のまま built・opened・m1〜m3・q3）：
+- landTaxBaseShare：Pop のうち Fiscal.LandTaxBase(p).Value>0 の割合（Fiscal.cs:448・Pop.LandRentPerMonth＋LandTaxBasisAdjPerMonth）。
+- factoryRegionN：Region.SlotsPlaced が真の州の数（Model.cs:688）。
+- factoryFillMedian／factoryFillMin／factoryFillMax：SlotsPlaced の州ごとに Σ HeadsLastMonth÷Σ Scale（FactoryEquipment.Eligible な生産者・倒産を除く・Scale 合計>0 の州だけ）の国内の中央・最小・最大。席の道（FactoryEquipment.cs:94 UnitSeats）の席数でなく、生産者の Scale（席の規模）を分母にした頭数の比（定義は事前登録で固定）。
+- famineDeathsMonth：計器側の累積 PopAcc.DeathsFamine（InstrumentsPop.cs:25・DemoFamine が書く）の、前の行からの差。opened の行で控え、m1〜m3 で差を出す。負（四半期の締めの Clear をまたいだ）は NaN。built・opened・q3 は NaN。読むだけで PopAcc は作らない（S(w).PopA が null なら 0）。
+- dArmyUpkeepFromOpened／dNavyUpkeepFromOpened／dEducationSpendingFromOpened／dAdminSpendingFromOpened／dTaxRateFromOpened：World.ArmyUpkeep・NavyUpkeep（World.cs:321-322）・EducationSpending（:126）・AdminSpending（:169）・TaxRate の、opened の行で OpenW に控えた値からの差（opened の行は 0・built は NaN）。
+- navalFuelWant：NavalFuelPerGauge×FleetGauge×Clamp01(NavyUpkeep)×GoodGate(首都の州, ShipTier2GoodId)（Military.cs:241 NavalFuelStep の coalWant と同じ式を計器の側で読む・既定は NavalFuelPerGauge=0 なので 0）。navalFuelFill は残す。
+足さない列と代わりの表：
+- 遊び 1 年の階級の移り÷人口：新しい列は足さない＝既存の clsflow_s（InstrumentsClsflow.cs:11 の moveInK・moveOutK・sizeK ほか・四半期ごと・国×階級）を読む。
+- 飢えの死亡の四半期の値：既存の pop_s 系（InstrumentsPop.cs:285 の DeathsFamine の列）。本線の famineDeathsMonth は月ごとの差だけを足す。
+- 労働の財・主食の売りに出た量÷作った量：既存の列 offeredOverProduced（m1〜m3）。
+市場の表 openmk_s：国×財の和の行を各時点の最後に 1 行ずつ足す（州の名の欄＝"*SUM*"）。列：priceOverRef＝Σ(価格×需要)÷Σ需要÷参照値段（需要 0 なら NaN）・logPriceDiffFromOpened＝需要重みの平均（有限の行だけ）・residualOverDemand＝(Σ作った＋Σ輸入−Σ需要−Σ輸出)÷Σ需要・stockOverLastDemand＝Σ在庫÷Σ需要・demandZeroStockZero＝該当の州の数・offeredOverProduced＝Σ控えた在庫÷Σ作った量（m1〜m3）・lastSold＝Σ売れた量・reservationWage＝州の単純平均。
+時点：d1 は消す。opened・m1〜m3・q0〜q7 は残す。
+
+[3] 足す試験と突然変異（足す 1 本・書き換える 1 本）
+- T1（書き換え・OpeningGaugeInstrumentTests.cs:49）：時点の並びから "d1" を外し、d1 の行が 0 本であることを Assert。〈区分：消した時点の番人を移す＝同じ線の旧の規則の番人の書き換え（作者 2026-11-19 の改め）・守っていた性質（全ての時点で 61 国が埋まる）は残す〉。市場の和の行（"*SUM*"）が全ての時点に国ごとに 1 行あることも足す。
+- T3（足す・新しい列）：4 四半期まで回し（q=0〜3）、q3 の行を試験の中の独立な計算（試験が盤面を自分で読む）と突き合わせる：landTaxBaseShare・factoryRegionN・factoryFill の中央／最小／最大・d*FromOpened（開いた直後に試験が控えた値との差）・navalFuelWant。m1〜m3 の famineDeathsMonth が NaN か 0 以上。列が有限（NaN を許す列は事前登録の famine・factoryFill・d*（built）だけ）。件数の下限（国 61・州の行）。
+- 試験数：+1（T3）・書き換え 1。ほかは増減なし。計算量の宣言の表（WriterRatchetTests）に opening の項なし＝書き換えなし（走査で 0 件の予言）。
+- 突然変異（scripts/instruments/c299og/mut.sh・使い捨ての木）：
+  μ1 中央を最小で書く → T3 の factoryFillMedian で赤。
+  μ2 予算の変わりを opened でなく直前の月と比べる → T3 の d*FromOpened（q3 行）で赤。
+  μ3 d1 の行を戻す → T1 で赤。
+  門の確かめは紙の台本：旗 0 に当たる物なし（計器のみ）。何もしない実装（列を足さない）は T3 の列の有無で赤。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+--added-tables prodguard_s,opening_s,openmk_s
+腕 Z で素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致（計器の表の差は opening_s・openmk_s の宣言だけ）。
+走査の束（㉘）：`new MoneyStock(` は 62 件のまま（SimCore の本体には触れない）・WriterRatchetTests に opening の項なし・工業化度の読み手と route_anchors の鍵の行は触れない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。
