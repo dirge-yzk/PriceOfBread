@@ -337,4 +337,26 @@ public class ProduceAtClearingTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+    /// <summary>(2065) c304lb2 U1：役務の働き手の失業の分母は計画の和（働き手の側の量）。投入（製材）が届かず作れない月に、教育の層の失業は 1（売れ 0÷計画）。
+    /// 対照：製材が足りる同じ盤で、作った教育が売れて失業は 1 より下。突然変異〈分母を LastProduced（作った量）に戻す〉で投入 0 の盤の失業が 0 になり赤。</summary>
+    [Fact]
+    public void U1_ServiceUnemploymentDenominatorIsPlanNotMade()
+    {
+        (double unemp, double plan, double made, double sold) Board(double xProd)
+        {
+            const int EDU = Catalog.EducationId;
+            var mk = Markets(); mk[EDU].Price = 10.0; mk[X].Price = 0.5;
+            var px = new Producer { GoodId = X, Productivity = xProd, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 100 * xProd };
+            var pe = new Producer { GoodId = EDU, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 10, Inputs = [new Input(X, 0.05)] };
+            var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "盤U", Goods = [Gd(X), Gd(EDU), Gd(L)], Pops = [Worker(), Capi("教師"), Peas()], Producers = [px, pe], Markets = mk };
+            EconomyStep.Run(r, new Coefficients());
+            return (r.Pops[1].UnemploymentRate.Value, pe.Output, r.Markets[EDU].LastProduced, r.Markets[EDU].LastSold);
+        }
+        var none = Board(0.0); var ample = Board(1.0);
+        _out.WriteLine($"製材 0：失業 {none.unemp:G6}・計画 {none.plan:G6}・作った {none.made:G6}・売れ {none.sold:G6}／製材あり：失業 {ample.unemp:G6}・計画 {ample.plan:G6}・作った {ample.made:G6}・売れ {ample.sold:G6}");
+        Assert.True(none.plan > 1e-6 && none.made == 0.0, $"前提が崩れた：製材 0 の盤で計画 {none.plan} が正でないか作った {none.made} が 0 でない");
+        Assert.True(none.unemp > 0.99, $"投入が届かず作れない教育の層の失業が 1 に近くない（{none.unemp}）");
+        Assert.True(ample.made > 1e-6 && ample.sold > 1e-6, $"対照が効かない：製材ありの盤で作った {ample.made}・売れ {ample.sold}");
+        Assert.True(ample.unemp < 0.99, $"対照が効かない：製材ありの盤で失業が下がらない（{ample.unemp}）");
+    }
 }

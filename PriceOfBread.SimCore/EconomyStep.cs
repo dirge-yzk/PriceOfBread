@@ -953,7 +953,7 @@ public static class EconomyStep
             if (s.Inputs.Count == 0)
             {   // (2061) c303lb 線 B（台帳 A110）：投入を持たない作り手は月の初めに計画の全量を作る（作った比 1）。投入を持つ作り手は自分の財の清算の直前に作る（ProduceAtClearing）
                 scratch.Made[s.GoodId] += s.Output; scratch.ActOut[pi] = s.Output; scratch.ActSum[s.GoodId] += s.Output; scratch.FillP[pi] = 1.0;
-                if (insOn) Instruments.ProdGuardMade(world!, region, s, s.Output);   // (2036) c296pg prodguard_s（計器だけ）
+                if (insOn) { Instruments.ProdGuardMade(world!, region, s, s.Output); Instruments.MadeOut(world!, region, s, s.Output); }   // (2036) c296pg prodguard_s・(2065) 作り手ごとの作った量の口（計器だけ）
             }
         }
         if (costL is not null)   // 熱いループの中で台帳に足さず局所の和を周の後に足す〔履歴 EconomyStep.cs#136〕
@@ -2048,7 +2048,7 @@ public static class EconomyStep
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
         }
-        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
+        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
         if (region.MerchantPopIndex >= 0)
@@ -2218,7 +2218,7 @@ public static class EconomyStep
                 lpop.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(unsold));
             }
 
-        // 式は労働3財と同一（売れ残り率）。(1263) c129k12 で旗 ServiceUnemployment（×1.0）を焼いた。〔履歴 EconomyStep.cs#357〕
+        // 式は労働3財と同一（売れ残り率・(2065) 分母は計画の和＝人の労働は作った量＝計画）。(1263) c129k12 で旗 ServiceUnemployment（×1.0）を焼いた。〔履歴 EconomyStep.cs#357〕
         foreach (var s in region.Producers)
             if (s.GoodId is Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.DomesticServiceId
                 && s.LaborPopIndex >= 0 && s.LaborPopIndex < region.Pops.Count)
@@ -2226,7 +2226,8 @@ public static class EconomyStep
                 var m = region.Markets[s.GoodId];
                 var sp = region.Pops[s.LaborPopIndex];
                 if (sp.IsSoldier) continue;
-                double unsold = m.LastProduced > Eps ? 1.0 - m.LastSold / m.LastProduced : 0;
+                double plan = produced[s.GoodId];   // (2065) c304lb2 分母＝働き手の側の量（計画の和）。線 B で LastProduced は作った量＝投入が届かず作れない月に失業 0 と数えていた
+                double unsold = plan > Eps ? 1.0 - m.LastSold / plan : 0;
                 sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(unsold));
             }
 
@@ -2596,7 +2597,7 @@ public static class EconomyStep
             if (lag) lagN++;
             double act = s.Output * f;
             sc.FillP[pi] = f; sc.ActOut[pi] = act; sc.ActSum[gi] += act; sc.Made[gi] += act;
-            if (insOn) Instruments.ProdGuardMade(world!, region, s, act);   // (2036) prodguard_s：在庫へ入れた量（計器だけ）
+            if (insOn) { Instruments.ProdGuardMade(world!, region, s, act); Instruments.MadeOut(world!, region, s, act); }   // (2036) prodguard_s：在庫へ入れた量・(2065) 作り手ごとの作った量の口（計器だけ）
         }
     }
 
