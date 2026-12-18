@@ -1,0 +1,96 @@
+## PriceOfBread.Tests.ProdcapInstrumentTests.P1_産出の和はnationgoodの産出と合う
+   (1784, フランス, 鉄鉱石)：計器 371.64496124452637・nationgood 361.4305164
+  @ InstrumentTests.P1_産出の和はnationgoodの産出と合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\ProdcapInstrumentTests.cs:line 64
+## PriceOfBread.Tests.RecipeoutInstrumentTests.T1_量の保存は国と財ごとにnationgoodの産出と合う
+   (1784, フランス, 鉄鉱石)：計器 371.64496124452637・nationgood 361.4305164
+  @ ntTests.T1_量の保存は国と財ごとにnationgoodの産出と合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\RecipeoutInstrumentTests.cs:line 67
+## PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う
+   G1 (1784, フランス, 鉄鉱石)（eventRegions 0）：producedQty 259.4214594・歩き 260.97675408343434
+  @ ts.G1G2_producedQtyは移した州を含め州の産出の和と合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\NationgoodOutputEventTests.cs:line 68
+## PriceOfBread.Tests.TradeBilateralInstrumentTests.T2_U1のEは成約の後の台帳のSで式と一致
+   E 275.2049016816743/27.52049016816743 ≠ 式 275.1887176934026/27.51887176934026
+  @ mentTests.T2_U1のEは成約の後の台帳のSで式と一致() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\TradeBilateralInstrumentTests.cs:line 255
+## PriceOfBread.Tests.SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う
+   Assert.Equal() Failure: Values differ | Expected: 49 | Actual:   54
+  @ 制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\SecessionLaborLawInstrumentTests.cs:line 314
+## PriceOfBread.Tests.TradeBilateralInstrumentTests.T7_倒産した生産者はOutputのまま足す
+   倒産の枝 122.58355490990269 ≠ 122.58181461027303
+  @ mentTests.T7_倒産した生産者はOutputのまま足す() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\TradeBilateralInstrumentTests.cs:line 225
+## PriceOfBread.Tests.ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない
+   Assert.Equal() Failure: Values differ | Expected: 49 | Actual:   54
+  @ oPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\ZeroPopSkipTests.cs:line 21
+## PriceOfBread.Tests.TradeBilateralInstrumentTests.T4_P_hatの値段の差し替えはエンジンの値段を書き換えた値と合う
+   P̂(u) 17.58171926488656 ≠ エンジン 17.581378638754618
+  @ _P_hatの値段の差し替えはエンジンの値段を書き換えた値と合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\TradeBilateralInstrumentTests.cs:line 295
+## PriceOfBread.Tests.BuyShadowInstrumentTests.T1_P_hat_は供給の産出と合う
+   A 門を開けた行が合わない
+  @ adowInstrumentTests.T1_P_hat_は供給の産出と合う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\BuyShadowInstrumentTests.cs:line 91
+## PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T2_労働財も門0なら0
+   門を開けた行が合わない 5202.311904218012/5409.502695474691
+  @ teTests.ShutRow(Boolean wantBaumol) in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\InstrumentsBuyShadowGateTests.cs:line 60
+## PriceOfBread.Tests.FactoryTierTests.建材が高すぎる間は着工できない
+   平常の相場で採算が半減点を割っている＝テスト前提の破れ
+  @ OfBread.Tests.FactoryTierTests.建材が高すぎる間は着工できない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\FactoryTierTests.cs:line 62
+## PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T1_役務の作り手に門0を渡すと鏡もエンジンも0
+   門を開けた行が合わない 27.89362302157535/29.832985323725705
+  @ teTests.ShutRow(Boolean wantBaumol) in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\InstrumentsBuyShadowGateTests.cs:line 60
+## PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する
+   Assert.NotEqual() Failure: Values are equal | Expected: Not Shogunate | Actual:       Shogunate
+  @ at PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\PolityTests.cs:line 36
+## PriceOfBread.Tests.OpportunityUnempOnceTests.U4_国全体の失業の衝撃は不満度の道で越境の送り元の値を下げる
+   前提が崩れた：国の失業が上がらない（対照 0.04147・止めた 0.03493）
+  @ ests.U4_国全体の失業の衝撃は不満度の道で越境の送り元の値を下げる() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\OpportunityUnempOnceTests.cs:line 110
+## PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす
+   法の段に届いたのに賃金保持が上がらない（0.004・対照 0.000）
+  @ at PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\GenderTests.cs:line 46
+## PriceOfBread.Tests.StartWarmupTests4.助走の後も政治と外交の凍結は解けている
+   System.AggregateException : One or more errors occurred. (Object reference not set to an instance of an object.) | ---- System.NullReferenceException : Object reference not set to an instance of an object.
+  @ d.Tests.StartWarmupTests4.助走の後も政治と外交の凍結は解けている() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\StartWarmupTests.cs:line 403
+## PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ
+   前提が崩れた：失業が上がらない（対照 0.03478・止めた 0.04595）
+  @ eTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\OpportunityUnempOnceTests.cs:line 68
+## PriceOfBread.Tests.OpeningTransportTests.TE2_船の財の在庫は保ちの買いで解かれ月の歩で容量が動かない
+   ンバンザ=コンゴ/ンバンザ=コンゴ: 帆船の在庫 0 ≠ 保ちの買い 5.535232922785219E-11
+  @ ortTests.TE2_船の財の在庫は保ちの買いで解かれ月の歩で容量が動かない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\OpeningTransportTests.cs:line 232
+## PriceOfBread.Tests.FiscalTests.遠い州の行政は同じ充足に距離の割増の金額を払う
+   前提が崩れた：予算が効いていない（充足 0.000800344744354811）
+  @ OfBread.Tests.FiscalTests.遠い州の行政は同じ充足に距離の割増の金額を払う() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\FiscalTests.cs:line 1532
+## PriceOfBread.Tests.StateFactoryTests.カウンターは意志であって実現ではない
+   前提：建材の値段が着工の床の上に戻らない（20 四半期）
+  @ ad.Tests.StateFactoryTests.カウンターは意志であって実現ではない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\StateFactoryTests.cs:line 60
+## PriceOfBread.Tests.NonSeatCostLedgerTests.C1c_新しい行は三つの表が揃い単価が正
+   Assert.Equal() Failure: Values differ | Expected: 49 | Actual:   54
+  @ SeatCostLedgerTests.C1c_新しい行は三つの表が揃い単価が正() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\NonSeatCostLedgerTests.cs:line 63
+## PriceOfBread.Tests.FranceTests.国営工場の建設と売却で基礎貨幣を保存し民営化される
+   前提：建材の値段が着工の床の上に戻らない（20 四半期）
+  @ OfBread.Tests.FranceTests.国営工場の建設と売却で基礎貨幣を保存し民営化される() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\FranceTests.cs:line 60
+## PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない
+   財の番号を数字で書いた箇所が 1 件＝Catalog の定数（…Id）で書くこと（財を畳む・振り直すと数値は黙って別の財を読む）：PriceOfBread.SimCore/EconomyStep.cs:2611［財の一覧・賦存の配列］UGood = new Good[consumeOrder.Length + 16]（1 件・許可 0）
+  @ iceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\GoodIdGuardTests.cs:line 440
+## PriceOfBread.Tests.MobilityTests.聖職者は世俗化で没落するが消えない
+   世俗化でも聖職者が減らない（182→世俗化の後の最小 182）
+  @ iceOfBread.Tests.MobilityTests.聖職者は世俗化で没落するが消えない() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\MobilityTests.cs:line 204
+## PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ
+   値 213.41458111109594
+  @ vedTests.T2_戦時の徴兵は旧の重み0の値と同じ() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\NationalConsciousnessRemovedTests.cs:line 107
+## PriceOfBread.Tests.AdminServesRuleTests.G3_行政費を0にした国は国庫に届く割合が旧の式より下がる
+   前提が崩れた：行政費 0.5 の充足が 0 と変わらない（7.941192514683356E-05）
+  @ esRuleTests.G3_行政費を0にした国は国庫に届く割合が旧の式より下がる() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\AdminServesRuleTests.cs:line 128
+## PriceOfBread.Tests.MobilityTests.食えない中層は労働者に転落し不満を持ち込む
+   職のない教師が転落していない（4→8）
+  @ OfBread.Tests.MobilityTests.食えない中層は労働者に転落し不満を持ち込む() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\MobilityTests.cs:line 94
+## PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True)
+   重税なのに不満度が上がらない（3 つの助走の差の合計 0.0011・充足の差 -0.0057・闘争度の差 0.0799＝記録）＝C3の鎖（生活苦→不満度）が切れている [助走20: 充足-0.0033 闘争度0.0000（全体の平均の差 0.0000） 貯蓄比-0.0110] [助走60: 充足0.0003 闘争度0.0291（全体の平均の差 0.0283） 貯蓄比-0.0174] [助走100: 充足-0.0026 闘争度0.0508（全体の平均の差 0.0490） 貯蓄比-0.0185]
+  @  investExtrapolationWeight, Action`1 tweak) in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\PolicyPoliticsTests.cs:line 1270
+## PriceOfBread.Tests.FranceTests.工業化はゆるやかに進むが都市化は史実的な範囲に縛られる
+   工業化が進んでいない
+  @ read.Tests.FranceTests.工業化はゆるやかに進むが都市化は史実的な範囲に縛られる() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\FranceTests.cs:line 112
+## PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False)
+   重税なのに不満度が上がらない（3 つの助走の差の合計 0.0011・充足の差 -0.0057・闘争度の差 0.0799＝記録）＝C3の鎖（生活苦→不満度）が切れている [助走20: 充足-0.0033 闘争度0.0000（全体の平均の差 0.0000） 貯蓄比-0.0110] [助走60: 充足0.0003 闘争度0.0291（全体の平均の差 0.0283） 貯蓄比-0.0174] [助走100: 充足-0.0026 闘争度0.0508（全体の平均の差 0.0490） 貯蓄比-0.0185]
+  @  investExtrapolationWeight, Action`1 tweak) in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\PolicyPoliticsTests.cs:line 1270
+## PriceOfBread.Tests.FactoryTierTests.工場建設のフル走行で基礎貨幣を保存する
+   前提：建材の値段が着工の床の上に戻らない（20 四半期）
+  @ ead.Tests.FactoryTierTests.工場建設のフル走行で基礎貨幣を保存する() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\FactoryTierTests.cs:line 37
+## PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ
+   対照：不動点が正の国 30 が少なすぎる
+  @ ingTransportTests.TE1_助走の終わりの容量は不動点の式と同じ() in D:\PoB_work\wt_c303lb\PriceOfBread.Tests\OpeningTransportTests.cs:line 214

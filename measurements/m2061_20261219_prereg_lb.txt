@@ -184,3 +184,26 @@ lb の後に基準を取り直す時：--rewritten-tables prodguard_s@scripts/in
     基線：異常 0・ハーネス不合格 1/5・要注意 2（清 5/5 勝・ラヘジ最下位）＝基線から硬性ゲートは赤。
     線 B：異常 2・ハーネス不合格 2/5（下流の無い財 4 と 3）・要注意 3（基線の 2＋損失 financing の率 2/5）。
     異常 2 件の中身はバッチの報告に出ない＝後で 1 種ずつの selfplay で中身を読む（非有限〈スコアが NaN/∞〉なら止める線）。
+
+== 追記 4（フルスイートの後・2026-12-19 06:55 ごろ・後半の担当） ==
+フルスイート（木 616713451・SKIPINS=1・06:22〜06:46・同時の重い仕事 1〜2 本＝524 四半期の 2 種と 1 種ずつの selfplay）：
+  合計 4265（Tests 3903＋Tests.Ui 362）＝--list-tests 4265 と一致・合格 4232・失敗 32・スキップ 1。FullLength 6 緑・savetest OK・leakhunt 完走（保存則違反なし）。
+赤 32 の区分（直す前に書く）：
+[L] 事前登録 ㉑ の予言どおり（台帳の行 49→54）：NonSeatCostLedgerTests.C1c・SecessionLaborLawInstrumentTests（台帳の行の Assert）・ZeroPopSkipTests。
+    直し：最後の行の名を NonSeatPoolScans から ProduceAtClearingScans へ（★(764) 静的な件数の番人・件数は予言と一致）。試験だけ。
+[M] ソースを走査する番人の赤（線の書き漏れ）：GoodIdGuardTests.数値の財idは書かない＝EconomyStep.cs の ReserveFor の UGood の配列の長さ〈+ 16〉。
+    直し：長さを consumeOrder.Length ちょうどにした（作業の入れ物の大きさだけ＝値は変わらない）。SimCore の 1 行＝フルスイートを回し直す条件に当たる。
+[N] 並びの競合の疑い：StartWarmupTests4.助走の後も政治と外交の凍結は解けている＝Instruments.Wants の中の NullReferenceException（他の試験が計器の静的な状態を同時に替えた型）。
+    単独で回して緑（下の 67 本の中）。エンジンの例外ではない見込み（推測）。直していない。
+[O] 周りのモジュール（計器）が計画の量を足している（㉜ ①）：計器の和＝s.Output（計画）・nationgood の産出＝LastProduced（作った量）で合わない。
+    ProdcapInstrumentTests.P1・RecipeoutInstrumentTests.T1・NationgoodOutputEventTests.G1G2・TradeBilateralInstrumentTests.T2・T4・T7・BuyShadowInstrumentTests.T1・InstrumentsBuyShadowGateTests.T1・T2（10 本）。
+    直し方の案：計器が作り手ごとの作った量（s.Output×その月の届いた比）を読む口を持つ。今の作り手ごとの作った量は糸ごとの作業の入れ物（Scratch.ActOut）にしか無く、計器の締めの時には残らない。
+    ＝計器の側の設計が要る（作り手の [NonSerialized] の欄か、ProdGuardMade と同じ形の計器の口）。この線の残り。
+[P] 試験の盤面が投入なしの産出に依っていた（前提の崩れ・試験のバグの区分）：
+    FiscalTests.遠い州の行政（行政の充足 0.0008）・AdminServesRuleTests.G3（同じ）＝行政（財 87）は投入に紙（財 53）0.1 を要る。1 回だけ Run する盤面に紙が無く、新しい規則では作れない。
+    FactoryTierTests×2・FranceTests.国営工場・StateFactoryTests（建材の値段が着工の床の上に戻らない）・OpportunityUnempOnceTests.U1・U4（失業が上がらない）・OpeningTransportTests.TE1（対照の国の数）。
+    直し方の案：盤面に投入を置く（Assert と閾値は変えない・㊴）。1 本ずつ読む＝この線の残り。
+[Q] 機構の向きの赤（読み終えていない）：PolityTests.幕府・MobilityTests×2・GenderTests・FranceTests.工業化・PolicyPoliticsTests×2・NationalConsciousnessRemovedTests.T2・OpeningTransportTests.TE2（在庫 0 と保ちの買い 5.5e-11 の差）。
+    原因を読んでいない＝この線は合流へ出さない（赤なら合流の前に直す）。
+524 四半期の段（門の段 2）：2 種は GATE PASS（作り過ぎ 0・前の月の配り率 0・0 に留めた量 4.7e-11）。異常 1 件は〈損失 financing の率が高い〉（非有限ではない＝1 種ずつの selfplay で読んだ）。
+素の 5 種の異常 2 件も同じ型の見込み（損失 financing の率 2/5 と数が合う・推測）。
