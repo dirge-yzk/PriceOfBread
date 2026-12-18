@@ -655,7 +655,7 @@ public sealed class MultiNationSim
         CloseAll(par);   // (1631) A1：月末の締めは国ごとに並列（国をまたいで書かない・計器の行と記録は国ごとに溜めて国の順に書き出す＝事前登録 m1631）
         StageTimer.End(StageTimer.Close, tClose);
         if (splitWorlds is not null) Ideologies.ClearCultureSplit(splitWorlds);
-        foreach (var sim in Nations) sim.World.FlushLog(); if (Instruments.On) Instruments.OpeningDay(this);      // 国順フラッシュ＝共有ログの順序を旧・直接書きと一致させる
+        foreach (var sim in Nations) sim.World.FlushLog();      // 国順フラッシュ＝共有ログの順序を旧・直接書きと一致させる
         if (TimeOn) System.Threading.Interlocked.Add(ref TicksNations, System.Diagnostics.Stopwatch.GetTimestamp() - t0);
 
         bool quarterDone = Calendar.IsQuarterEndDay(_dayInQuarter);
