@@ -1,0 +1,29 @@
+# (2039) c297pz 突然変異の結果（2026-12-18・使い捨ての木 D:/PoB_work/c297pz_work/mt・台本 scripts/instruments/c297pz/mutate.py と run_mut.sh・対象と呼び手 8 クラス 47 本）
+# 予言：μ0 緑／μ1 赤（ロンドンでは緑のままの可能性あり）／μ2 赤／μ3 赤／μ4 赤／μ5 赤。
+# 結果：μ0 緑・μ2 赤（5 本）・μ3 赤（P1）・μ4 赤（P1 と V5c）・μ5 赤（P1＝新しい前提）。μ1（Δf が 0 の行を外さない）は緑のまま。
+# μ1 の読み：器の外の個体は PrepNonSeat が重みを正・ΔS を正に置くので、連立に結びついた Δf＝0 の行は作れない＝Δf が 0 になるのは重み 0 の労働の財（連立と結びつかない行＝消去で自分の列だけが外れ巻き添えは出ない）だけ。小さな盤でも赤にできない（到達できない形）＝今回の外しは防御（事前登録の字と形を合わせるもの）で、現在の盤面の結果は変えない。
+# P1 の数え（μ0）：置ける候補 C 40 以上・置けた 31（前と同じ）・読めた 29・置けない 19（うち C に入るのは特異な POP の 1 個体）。
+== m0
+成功!   -失敗:     0、合格:    47、スキップ:     0、合計:    47、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+== m1
+成功!   -失敗:     0、合格:    47、スキップ:     0、合計:    47、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+== m2
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [1 s]
+   前提：置けた個体が無い
+  失敗 PriceOfBread.Tests.SteelMarketAiTests.世界の値段が門を開け儲けの率が正なら建つ [33 ms]
+  失敗 PriceOfBread.Tests.NsrateV1FillTests.S_助け手SteerNonSeatSetの率は充足0_5の盤面でエンジンの率に戻る [2 ms]
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旧の選びは器の外で新の選びは器の内_器の外を数える [6 ms]
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮まない [10 ms]
+   前提：ロンドン は U の率が 2h に置けないが 1 人あたりの付加価値は有限で桁の中（7.56）＝飛ばす原因ではない（信号 -0.00356681281・2h 0.00666666667）
+失敗!   -失敗:     5、合格:    42、スキップ:     0、合計:    47、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+== m3
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [2 s]
+失敗!   -失敗:     1、合格:    46、スキップ:     0、合計:    47、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+== m4
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [1 s]
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V5c_置いていない州ではFindFactoryでない個体の点数も財を選べる [10 ms]
+   前提：N の点数 -0.3187932711390911 は正で h 0.027952204674044343 より高い（置いていない州では N と h が両方正になる盤面は組めない＝h は選びの外）
+失敗!   -失敗:     2、合格:    45、スキップ:     0、合計:    47、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+== m5（μ5 を差し替えて再実行＝先頭の個体を余分に外す・P1 だけ）
+  失敗 P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する
+   置ける候補 C 36 のうち置けなかった 6 が特異な POP の数 5 を超える（置けた 30・置けない 20）

@@ -1,0 +1,15 @@
+# (2043) c298pz 全試験（SKIPINS=1・Tests.Ui 込み・split_suite.sh 5 本同時・POB_SPLIT 既定）頭 fcebcbbb1・2026-12-18 18:30
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2974・合格 2974・失敗 0・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4248・合格 4247・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4248・欠け（list−和）0・一致
+trx_sum rc=0
+印 suite.done: rc=0 2026-12-18 18:30:46 OK
+試験の総数 4247→4248（予言どおり +1＝P2）・SimCore 0 行：git diff --stat 2b739a29a -- PriceOfBread.SimCore = 0 行

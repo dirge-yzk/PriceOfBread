@@ -1,0 +1,35 @@
+# (2043) c298pz 事前登録の追記（2026-12-18・恒等・試験だけ・0 の 152′・上書き 30 (c)④・3 回の規則の 2 回目）
+# 元：保留にした c297pz の事前登録 measurements/m2039_20261218_prereg_pz.txt（この枝へ merge 済み）。この追記は実装の前の単独のコミット。
+[1] 恒等の線・予言 0：SimCore・App・Display・Runner は 0 行（StateBuildSignalTests.cs・scripts/instruments/c298pz/・measurements/ だけ）。A102：崖を足さない（点数・閾値・確率を作らない）。A113 は当てない（恒等）。
+[2] 読み手の grep（SteerNonSeatSet・ProfitAsPrice・PrepNonSeat・ProfitRateGood）：試験は StateBuildSignalTests のほか AiBuildOutlayGateTests・BuildFillOutsideTests・BuildSeesVacancyTests・InstrumentsViTests・NonSeatInputFillTests・NsrateV1FillTests・OpeningFiscalAlignTests・StateBuildOrderTests・StateFractionalBuildTests・StatePendingBuildTests・SteelMarketAiTests の 11 クラス。
+  台本は scripts/instruments/c290wm/mutate.py・c295pa/probe_patch*.py（文字の読みだけ・触らない）。SimCore・Runner・App・Display・POB_COEF・SaveGame に 0 件。
+  前の事前登録 [2] の呼び手の一覧（8 クラス）は 3 クラス足りなかった（NonSeatInputFillTests・StateBuildOrderTests・StateFractionalBuildTests・StatePendingBuildTests の 4 つ）＝この線の呼び手の確かめは 11 クラスで回す。
+  他の線との重なり：c298pg は ProdGuardInstrumentTests.cs だけ＝重ならない。
+[3] 追記
+ (a) 足す試験（+1 本・P2）：1 つの POP に器の外の個体 3 つ（z・x・y）。z は重み＞0・分母 Den＞0・Scale＞0 で ΔS＝max(0,F1−T0)＝0（z の BuiltScale を ScaleMax に置く＝F1 も T0 も ScaleMax）、x・y は ΔS＞0。同じ POP の他の個体は Scale＝0 に置く（連立に入らず右辺にも効かない）。
+   連立の個体の並びは z を先頭（x・y が後）。盤は構造の条件（POP・重み・ΔS・Den・信号が有限）で選び、結果を見て選び直さない。
+   期待は盤面から手で組む：z は置かれない（Productivity と HeadsLastMonth が不変）・x と y は置かれ信号が目標 rate と 1e-9 で一致。前提は Assert（z の ΔS＝0・重み＞0・Den＞0・x と y の ΔS＞0・x と y の Den＞0・z に Scale＞0・x と y の信号が盤の上で有限）。
+   予言：μ1（Δf＝0 の行を外さない）で P2 が赤。理由＝z の行は Δf＝0 かつ α＝0（d＝0 なら G0＝G1 が同じ式で厳密に等しい）＝零行・消去の枢軸が PivotTol×scale 以下になる列は常に末尾の列＝z を先頭に置くと末尾の x・y の列が先に外れ（巻き添え）、x・y が置かれない。
+   予言：基線（今の形）で P2 緑・x と y は連立の 2×2（z は右辺の Val）で厳密に解ける（z が POP の起きている相手として組の外に残るので行の和は 0 でない＝非特異）。
+ (b) 〈Δf＝0・重み＞0・分母＞0 の行は作れない〉は誤りだった（c297pz の名乗りの訂正）。全ての道をコードで追った（SelfPlay.cs:859 NonSeatScaleTarget・StateBuildSignalTests.cs:76 PrepNonSeat）：
+   ・ΔS＝max(0,F1−T0)・F1＝min(max(床,(BuiltScale＋u)(1−休止)),ScaleMax)・T0＝clamp(1＋margin＋外挿, F0, ScaleMax) で F0＝min(max(床,BuiltScale(1−休止)),ScaleMax)。T0≧F0。
+   ・PrepNonSeat は !(F1>T0) の時だけ own＝値段÷1.5−投入費 を作り、own＞0 かつ MineralSelfCost r1＞0 なら MarginalCost を直し（T0 を 1.5 へ）BuiltScale を max(Built,1.5) にする＝この直しは F1 を ScaleMax 以上の天井へは動かさない。
+   ・道 1 own≦0：MarginalCost を直さない＝margin が元のまま（値段が投入費に近ければ T0 は小さく F1＞T0 になり ΔS＞0＝この道では ΔS＝0 にならない）。道 2 r1＝0：MarginalCost は 1.0 のまま。どちらも BuiltScale を 1.5 に上げるだけ。
+   ・道 3 catMax で切る：BuiltScale が ScaleMax 以上なら F0＝F1＝ScaleMax・T0＝ScaleMax（clamp の上限と下限が一致）＝ΔS＝0。Prep はこの個体の BuiltScale を下げない（max しか取らない）＝ΔS＝0 のまま残る。**この道が使える**。
+   ・道 4 重み 0：LaborWeight が 0 以下は Prep が 1 に置く（労働の財・席の道・倒産で席になる工場を除く）＝重み＞0 になる。
+   ・道 5 高い値段：margin が大きく T0＝ScaleMax になっても F1＜ScaleMax なら ΔS＞0 のまま、F1＝T0 の時は Prep が own で T0 を 1.5 に戻す＝この道は使わない。
+   結論：z は BuiltScale＝ScaleMax で作れる（重み＞0・Den＞0 は盤の値段で足りる）。c297pz の〈到達できない形〉の名乗りを取り下げる。
+ (c) P1 の候補 C の定義と数えについて名乗る（⑫）：C の定義（Δf≠0・分母が正・ΔS が有限・行が有限）は、赤（C 41 のうち置けなかった 10 が特異な POP 6 を超える・p1.log 16:43:25）を見た後で狭めた＝〈結果の後の変更〉。
+   区分：★(743) の ①〜④ に当たらない試験の前提の絞り込み（試験の母集団の定義の変更）。理由：Δf＝0 の個体は設計上置かれない（連立の外）ので、置けなかった数の分母から外すのが正しい。
+   旧の盤面に番人を固定する形ではない（前提の追加だけ・Assert の閾値は変えない・ロンドンの盤は変えない）。特異な POP の〈起きている〉の条件（重み×Scale＞0）と C≧20 も、赤の後に決めた物と名乗る。
+   取り直す μ0 の数え（C・置けた・置けない・C のうち置けなかった・特異な POP・読めた）は生から（μ0 の数え用の変異 cnt）。記録（C 40 以上・置けない 19）と報告（C 40・置けなかった 9 のうち 1）の食い違いは 1 つの表にそろえる。
+ (d) 足す試験の数：+1（P2）。予言：試験の総数 4247 → 4248（FullLength 6 は不変）。
+ (e) 突然変異（使い捨ての木・台本 scripts/instruments/c298pz/mutate.py と run_mut.sh）：
+   μ0 無変更＝11 クラス緑。cnt＝P1 の数えを失敗の文に出す（数えの生）。
+   μ1 Δf＝0 の行を外さない＝P2 が赤（予言）・P1 は緑のままでもよい。
+   μ2 置きを飛ばす＝P1 と P2 が赤・μ3 PivotTol＝0＝P1 が赤（P2 は緑でもよい）・μ4 分母が正でない行を外さない＝P1 が赤・μ5 先頭の個体を余分に外す＝P1 が赤（P2 も z が先頭で i!=0 が z になる＝P2 は緑のはず）。
+   μ5 は c297pz の事前登録（μ0〜μ4）の外だったと名乗る。最初の μ5（C 36・置けなかった 6＞5 で赤）は差し替え前の形で緑だった記録があり、差し替え後の生は残っていない＝回し直して生をコミットする。
+ (f) ソースを走査する番人（㉘）：StateBuildSignalTests の文字を読む番人は無い見込み（grep：試験の中でこのファイルの文字を読む物 0）・書き換える件数の予言＝0。
+ (g) 低 2 件：P1 の C の数えは助けの関数と同じ読み口（UnitSeats・NonSeatScaleTarget）を使う＝独立なのは消去の部分だけと注に書く。(2032) c295pa の古い注（SteerNonSeatSet の summary と :158 の辺り）を今の形（Δf＝0 と分母が正でない行を消去の前に外す）へ合わせる。
+[4] 宣言：なし（SimCore 0 行＝腕 Z は回さない）。
+[5] 採る条件：対象と呼び手の 11 クラスが緑・μ1 で P2 が赤・全試験（最後の形で 1 回）と走査の束が緑。
