@@ -1,0 +1,6 @@
+== mu1
+  失敗 PriceOfBread.Tests.OpeningGaugeInstrumentTests.T1_61国の行が全ての時点で埋まる [10 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 28 s - PriceOfBread.Tests.dll (net10.0)
+== mu2
+  失敗 PriceOfBread.Tests.OpeningGaugeInstrumentTests.T2_表を選んだ時と選ばない時で8四半期後の盤面がビットで一致する [17 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 23 s - PriceOfBread.Tests.dll (net10.0)

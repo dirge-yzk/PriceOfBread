@@ -1,0 +1,4 @@
+startup-times 回 1: 構築 1.31s・構築＋StartWarmup 7.11s・保存の書き出し 0.72s・保存の読み込み 0.63s・国 61・35.4MB
+startup-times 回 2: 構築 0.04s・構築＋StartWarmup 5.00s・保存の書き出し 0.25s・保存の読み込み 0.30s・国 61・35.4MB
+startup-times 回 3: 構築 0.01s・構築＋StartWarmup 7.85s・保存の書き出し 0.29s・保存の読み込み 0.24s・国 61・35.4MB
+startup-times 中央（3 回・種 1789）: 構築だけ 0.04s／構築＋StartWarmup 7.11s／助走後の保存 書き出し 0.29s・読み込み 0.30s
