@@ -1,0 +1,37 @@
+ファイル:行（木 74c7b3307）	中身	読む量（線 B の後）	後の線で直すか
+PriceOfBread.SimCore/EconomyStep.cs:94-95	州の主食の自給の重み（作り手の産出の和）	計画	要確認（自給の重み＝作った量の方が正しい見込み）
+PriceOfBread.SimCore/EconomyStep.cs:201	先読み（値を書かない）	—	直さない
+PriceOfBread.SimCore/EconomyStep.cs:671	眠りの判定（産出 0 か）	計画	直さない（計画の状態の判定）
+PriceOfBread.SimCore/EconomyStep.cs:860	倒産の作り手の計画を 0 に	計画	直さない
+PriceOfBread.SimCore/EconomyStep.cs:936	労働の配分の比（計画÷需要）	計画	要確認
+PriceOfBread.SimCore/EconomyStep.cs:945-946	供給の目標と追従（計画を書く所）	計画	直さない（計画そのもの）
+PriceOfBread.SimCore/EconomyStep.cs:952	produced[]＝計画の和（原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む）	計画	直さない（t1_fix4 B3' で計画に揃えた）
+PriceOfBread.SimCore/EconomyStep.cs:955-956	投入なしの作り手が月の初めに作る量（作った比 1）	作った量＝計画	—
+PriceOfBread.SimCore/EconomyStep.cs:966	席 0 の作り手の判定	計画	直さない
+PriceOfBread.SimCore/EconomyStep.cs:1248-1254・1311	投入の注文（inputNeed）と再点火の注文	計画（注文は計画×量）	直さない（B15・B16 は入れない）
+PriceOfBread.SimCore/EconomyStep.cs:1273	効率化材の注文	計画	要確認
+PriceOfBread.SimCore/EconomyStep.cs:1403-1404	輪の注文と機械の労働力の計画（r1 の分母）	計画	直さない（式の定義）
+PriceOfBread.SimCore/EconomyStep.cs:1742・1755-1756・1766	投入の払い（届いた・使った・再点火の請求）	計画×比	直さない（使った＝作った量×量）
+PriceOfBread.SimCore/EconomyStep.cs:2429	供給の追従（前の計画から）	計画	直さない
+PriceOfBread.SimCore/EconomyStep.cs:2597	作る量＝計画×届いた比の最小	作った量	—
+PriceOfBread.SimCore/EconomyStep.cs:2728-2730	労働力の動力の割合（蒸気・電動の産出の和）	計画	作った量を読むべき（後の線）
+PriceOfBread.SimCore/BilateralMarket.cs:323	供給の和（値の要らない作り手）	計画	作った量を読むべき候補（後の線）
+PriceOfBread.SimCore/Discovery.cs:16・113	発見の時計の産出の重み	計画	作った量を読むべき（後の線・作らなかった分で学ばない）
+PriceOfBread.SimCore/FactoryEquipment.cs:87	稼働の割合（計画÷能力）	計画	要確認（稼働＝作った量の方が正しい見込み）
+PriceOfBread.SimCore/InternationalMarket.cs:59・72	輸出の量を作り手へ分ける比	計画	作った量を読むべき（後の線）
+PriceOfBread.SimCore/Military.cs:109	売れた量＝計画×(売れた÷LastProduced)	計画（LastProduced は作った量になった＝比が割れる）	作った量を読むべき（後の線・優先）
+PriceOfBread.SimCore/Model.cs:712-713	水車と水力発電の産出の和	計画	作った量を読むべき（後の線）
+PriceOfBread.SimCore/Model.cs:815	州の産出の値（産出×値段）	計画	作った量を読むべき（後の線）
+PriceOfBread.SimCore/ProductionDiag.cs:199-200	生産の診断（画面の説明）	計画	要確認（表示）
+PriceOfBread.SimCore/Simulation.cs:822	地代の配り（作り手ごと）	計画	要確認
+PriceOfBread.SimCore/Simulation.cs:1573	産出×規模	計画	要確認
+PriceOfBread.SimCore/Simulation.cs:2241・2319	鉱物の産地の産出の和	計画	作った量を読むべき候補
+PriceOfBread.SimCore/Simulation.cs:2474	食の作り手の産出（診断の行）	計画	直さない（診断）
+PriceOfBread.SimCore/TechEducation.cs:63・65	教育の作り手の産出の和	計画	作った量を読むべき候補
+PriceOfBread.SimCore/Territory.cs:192	州の産出の和	計画	作った量を読むべき候補
+PriceOfBread.SimCore/World.cs:1137	産出×参照値段	計画	作った量を読むべき候補
+PriceOfBread.Display/ProductionFlow.cs:48・93	流れの図の投入の量	計画	表示（後の線）
+PriceOfBread.Display/ProductionTables.cs:55-59・251	生産の表（産出・能力）	計画	表示（後の線）
+PriceOfBread.App/ViewModels/GameViewModel.Production.cs:727・1086・1089	生産の画面	計画	表示（後の線）
+PriceOfBread.App/ViewModels/GameViewModel.ProductionFlow.cs:102	生産の流れの画面	計画	表示（後の線）
+PriceOfBread.SimCore/Instruments/（70 か所）	計器の読み	計画	記録（計器は線ごとに読み直す）
