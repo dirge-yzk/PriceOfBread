@@ -1,0 +1,10 @@
+(2055) c301rd 結果（波301・恒等の線）  署名 Claude Sonnet 5.5
+実装コミット 4a3e4ce5a（事前登録 95b89c5a9）。SimCore の差は 2 行（旗の行の削除・:999 の条件の項の削除）。
+突然変異（使い捨ての木 D:/PoB_work/c301rd_mut・台本 scripts/instruments/c301rd/mutate.sh・生は m2055_20261218_mu{1,2,3}_rd.txt）：
+  μ1 代入を消す → ReturnedDominanceFullTests 7 本中 4 本赤（T1・T6・T7・T8）
+  μ2 SimCore に名を戻す → RetiredNameRosterTests 1 本赤
+  μ3 flag_life.tsv に行を戻す → FlagLifeTableTests 1 本赤
+呼び手の束（ReturnedDominanceFull・RetiredNameRoster・FlagLifeTable・DormantIdentity・CivilWar・Secession）38 本緑。
+全試験（SKIPINS=1・split_suite・最後の形 4a3e4ce5a）：rc=0 OK。Category!=FullLength 3884（H1 36・H2 94〔skip 1〕・I1 345・I2 437・R 2972）全緑・Tests.Ui 362 緑・FullLength 6 緑・list-tests 4246 一致（予言 4248−2＝4246 的中）。savetest・leakhunt は束の中。壁 約 68 分（Tests 2499 秒・他の担当と同居）。
+㉘ の点検：SimCore・App・Runner・Display に ReturnedDominanceFull 0（残りは Tests の名簿の正規表現・FlagLifeTable の注・クラス名だけ）・`new MoneyStock(` 62 件（SimCore・変えない）・route_anchors・WriterRatchet の表は触れない。
+増減：8 ファイル変更（事前登録・結果・μ ログ含む）。腕 Z は合流が回す（宣言：--tests-delta -2・表の追加なし）。
