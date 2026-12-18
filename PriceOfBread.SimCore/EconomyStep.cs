@@ -2608,7 +2608,7 @@ public static class EconomyStep
     {
         int pc = sc.PosC[gi];
         bool p2Pend = !p2Done && f2N > 0 && pc >= f2Food;
-        if (sc.UGood.Length < consumeOrder.Length) sc.UGood = new Good[consumeOrder.Length + 16];
+        if (sc.UGood.Length < consumeOrder.Length) sc.UGood = new Good[consumeOrder.Length];
         var ugood = sc.UGood; int nh = 0;
         for (int i = 0; i < pc; i++)
         {
