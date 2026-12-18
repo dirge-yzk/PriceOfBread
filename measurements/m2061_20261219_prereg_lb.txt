@@ -139,3 +139,15 @@ lb の後に基準を取り直す時：--rewritten-tables prodguard_s@scripts/in
 
 == 計算量の割り当て ==
 使う量 約 38 秒（推定 233.1→約 271 秒）＝一時の上限 280 秒の内（余り 約 9 秒）。払い先：作者の決め 2（一時に上げる）。後で計算量を下げる盤（1）。
+
+== 追記 1（実装の後・腕の前・2026-12-19 06:00 ごろ） ==
+[A] 計算量の宣言の表（WriterRatchetTests）の取り直し（★(749) 軌道の件数の写し・機構の向きと大きさを主張しない番人）。線の木 2e6ebb7b1 の 1 種 40 四半期の実測：
+  新しい 5 行：ClearOrderGoods 6,819,120・ClearCycleScans 37,315,440・LaborTwoStageScans 9,328,860・HouseholdReserveItems 3,103,428・ProduceAtClearingScans 6,903,052。
+  許しを外れた今の行（軌道の変化＝世界の産出と人口が下がる・処理の形は同じ）：PriceDailyRuns 19,587,826→23,762,230（+21.3%）・DiploHegemonScans 2,298,452→2,503,885（+8.9%）・
+  ConstructionSeen 5,712→4,253（-25.5%）・ClaimProducers 1,940→1,440（-25.8%）・ClearingFills 25,073,224→20,751,935（-17.2%）・ConsumeSkipZeroPop と ConsumeZeroPopIndep 4,633,180→3,974,452（-14.2%）・
+  DeadProdZeroPop 181,610→147,577（-18.7%）・DeadProdOther 37,524→32,022（-14.7%）・ZeroPopMonth 127,979→110,162（-13.9%）・ZeroPopEmptyMonth 103,198→90,358（-12.4%）。
+  PriceDailyRuns の +21% は計算量の推定を押し上げる側＝素の 5 種の .cost で読む（280.0 秒の止める線）。
+[B] 書き換えた試験（事前登録の一覧に名のある物・旧の規則を固定していた番人）：
+  ProdGuardInstrumentTests G1（作り過ぎ＝1−√r0 → 0）・G8（足りない投入＞0 → 0・1 回目の配り率で作る）・G3（w1 の列ごと消した）・TargetStockByDemandTests.T3（望む在庫×(1−州の傷み)）・
+  SbBargainTests と SubsidyCleanupTests（Prepare の引数だけ・Assert は変えない）。
+[C] 突然変異〈商人の国内の値を計画に戻す〉〈取り置きを外す〉を赤にする単体の試験 T11・T20 を足した（事前登録の表の〈単体だけが門〉の行）。

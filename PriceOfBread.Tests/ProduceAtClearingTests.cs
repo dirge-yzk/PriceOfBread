@@ -232,6 +232,76 @@ public class ProduceAtClearingTests
         Assert.Equal(BitConverter.DoubleToInt64Bits(va), BitConverter.DoubleToInt64Bits(cx.AvgVaPerHead));
     }
 
+    /// <summary>T11：商人の国内の値＝その月に作った量×値段（輸入の在庫を売った分だけが商人へ）・売上の分け＝その月に作った量の比。
+    /// 盤 1 に家具の第 2 の作り手（労働力だけ＝製材に縛られない）と輸入の家具 50・商人の層を置く（小売の取り分は 0＝商人の稼ぎは輸入の捌きだけ）。
+    /// 突然変異〈商人の国内の値を計画に戻す〉〈売上の分けを計画の比に戻す〉で赤。</summary>
+    [Fact]
+    public void T11_MerchantAndRevenueShareUseMadeQuantity()
+    {
+        var (r, _, _, py, _) = Board1(0.03);   // 製材が足りない盤（家具の第 1 の作り手は製材に縛られる）
+        var py2 = new Producer { GoodId = Y, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 10, Inputs = [new Input(L, 0.5)] };
+        r.Producers.Add(py2);
+        r.Pops.Add(new Pop { ClassId = 4, ClassName = "商人", IsUrban = true, Size = 10, Savings = new MoneyStock(1e5) });
+        r.MerchantPopIndex = r.Pops.Count - 1;
+        var c = new Coefficients(); c.MerchantMargin = 0;
+        int checkedMonths = 0, cutMonths = 0, splitMonths = 0;
+        for (int t = 0; t < 60; t++)
+        {
+            r.Markets[Y].LastImport = 50; r.Markets[Y].Stock += 50;   // 前の月に輸入した家具（次の Run の頭で PrevImport へ写る）
+            EconomyStep.Run(r, c);
+            var mk = r.Markets; double p = mk[Y].Price;
+            double earned = r.Pops[r.MerchantPopIndex].EarnedPerMonth.Value;
+            double domestic = mk[Y].LastProduced * p, rev = mk[Y].LastSold * p, imp = (mk[Y].PrevImport + mk[Y].LastImport) * p;
+            double cut = Math.Min(rev - domestic, imp);
+            if (cut > 1e-9) { cutMonths++; Assert.True(Math.Abs(earned - cut) <= 1e-9 * (1 + cut), $"t={t}：商人の稼ぎ {earned:R} が手の値 {cut:R} と違う"); }
+            double a1 = py.Output * Fill(r, py), a2 = py2.Output * Fill(r, py2);
+            if (py.LastRevenue > 0 && py2.LastRevenue > 0)
+            {
+                Assert.True(Math.Abs(py.LastRevenue / py2.LastRevenue - a1 / a2) <= 1e-9 * (a1 / a2), $"t={t}：売上の比 {py.LastRevenue / py2.LastRevenue:R} が作った量の比 {a1 / a2:R} と違う");
+                if (Math.Abs(a1 / a2 - py.Output / py2.Output) > 1e-3 * (a1 / a2)) splitMonths++;
+            }
+            checkedMonths++;
+        }
+        _out.WriteLine($"月 {checkedMonths}・商人の取り分がある月 {cutMonths}・作った量の比が計画の比と違う月 {splitMonths}・製材の配り率 {r.Markets[X].LastRation.Value:G4}・労働力 {r.Markets[L].LastRation.Value:G4}");
+        Assert.True(cutMonths >= 30, $"対照が効かない：商人の取り分がある月 {cutMonths}");
+        Assert.True(splitMonths >= 30, $"対照が効かない：作った量の比が計画の比と違う月 {splitMonths}");
+    }
+
+    /// <summary>T20：家計の順の取り置き（飢饉の盤・予算 60）。冷蔵庫（贅沢）は冷蔵の加工肉（食）の投入なので清算の順で先に来る。
+    /// 取り置きがあれば、飢饉の月に冷蔵庫の買いは平時の買いを超えない（贅沢を食より先に払わない）。突然変異〈取り置きを外す〉で赤（盤 4 の数：組 5.29≦20.54・外す 23.30＞23.18）。</summary>
+    [Fact]
+    public void T20_FamineReserveKeepsHouseholdOrder()
+    {
+        int V = Catalog.VegetableId, M = Catalog.MeatId, F = Catalog.RefrigeratorId, PM = Catalog.PreservedMeatId;
+        var savF = typeof(Pop).GetField("_savings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        double FridgeBuy(bool famine)
+        {
+            var mk = Markets(); mk[V].Price = 1.0; mk[M].Price = 1.0; mk[F].Price = 8.0; mk[PM].Price = 3.0; mk[L].Price = 1.0;
+            var pl = new Producer { GoodId = L, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default, Output = 400 };
+            var veg = new Producer { GoodId = V, Productivity = 3.0, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 300, IsRgo = true };
+            var meat = new Producer { GoodId = M, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 100, IsRgo = true };
+            var fr = new Producer { GoodId = F, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 60, Inputs = [new Input(L, 0.5)] };
+            var pm = new Producer { GoodId = PM, RecipeName = "冷蔵の加工肉", Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 3, OwnerPopIndex = 3, RentShare = default, Output = 100, Inputs = [new Input(M, 0.6), new Input(F, 0.15), new Input(L, 2.0)] };
+            var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "飢饉の盤", Goods = [Gd(V), Gd(PM), Gd(M), Gd(F), Gd(L)], Pops = [Worker(1000), Capi(), Peas(1000), Capi("資本家2")], Producers = [pl, veg, meat, fr, pm], Markets = mk };
+            var c = new Coefficients();
+            double sum = 0;
+            for (int t = 0; t < 22; t++)
+            {
+                if (t == 18 && famine) veg.Productivity *= 0.15;
+                if (t >= 18 && famine) r.Markets[V].Stock = 0;
+                savF.SetValue(r.Pops[0], new MoneyStock(60)); savF.SetValue(r.Pops[2], new MoneyStock(30));
+                EconomyStep.Run(r, c);
+                MarketFlow.StepDay(r, c, 30);
+                if (t >= 18) sum += r.Markets[F].PopBought is { } pb && pb.Length > 2 ? pb[2] : 0;
+            }
+            return sum;
+        }
+        double peace = FridgeBuy(false), famineBuy = FridgeBuy(true);
+        _out.WriteLine($"冷蔵庫の買い（19〜22 か月目の和・労働者）：平時 {peace:G6}・飢饉 {famineBuy:G6}");
+        Assert.True(peace > 0, "前提が崩れた：平時に冷蔵庫を買わない");
+        Assert.True(famineBuy <= peace, $"飢饉の月に冷蔵庫の買い {famineBuy:G6} が平時 {peace:G6} を超えた（贅沢を食より先に払った）");
+    }
+
     /// <summary>T21・T22：本番の世界（ロシアの盤・6 か月）で、番人の止める線の列が丸めの桁（作り過ぎ・作り足りない・足りない投入・戻しの合い・帳の合い）・
     /// 前の月の配り率を読んだ作り手 0・0 に留めた量の和が 1e-6 以下。旧の道（作った＝計画）では作り過ぎが正（事前登録の紙の台本で m2060 の生が赤）。</summary>
     [Fact]
