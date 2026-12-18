@@ -1,0 +1,15 @@
+(2029) c294vc 事前登録（試験だけ・SimCore 0 行）  基点 692b58f16
+[1] 恒等の線。挙動の予言 0。足すのは BuildSeesVacancyTests.V5c_置いていない州ではFindFactoryでない個体の点数も財を選べる の 1 本だけ。
+    A102：崖を足さない（試験だけ）。.cost 0 秒。作者の裁定の引用なし。
+[2] 消す物 0・残す物＝SelfPlay.cs:994 の絞り（読むだけ）。読み手の grep 対象の名の新設 0。他の線との重なり：cf は Simulation.cs・DormantIdentityTests・RecipeCostTests・docs（重ならない）。
+    抽象値の一掃の名簿の名は BuildSeesVacancyTests.cs に 0 件。
+[3] 試験：V5c（V5b と同じ盤面を、選んだ州だけ SlotsPlaced=false で置く）。
+    期待：dT==1・dH==0・dN==0（盤面の置き方 T 負・N と h 正から組む）。前提 Assert：SeesVacancy 偽・FindFactory が T と H・sN>sH>0 有限。
+    突然変異（使い捨ての木・台本は scripts/instruments/c294vc/）：
+      μ0 変更なし：対象の束（BuildSeesVacancyTests・InstrumentsViTests・BuildFillOutsideTests）全て緑。
+      μ1 SelfPlay.cs:994 の行を消す：V5b 赤・V5c は緑のまま。
+      μ2 :994 の `vac &&` を外す：V5c 赤（dH==1・dT==0）・V5b と他は緑。
+    置いていない州で着工の道が開かない場合は盤面を変えず記録して返す（3 回の規則に数えない）。
+    ㉘ ソースを走査する番人：試験だけの線で SimCore 0 行＝件数の変更の予言 0（WriterRatchet 表・MoneyStock 件数・route_anchors 鍵とも変わらない）。
+[4] 合流：--tests-delta +1・腕 Z は要らない（SimCore 0 行）。
+[5] μ2 で V5c 赤・μ1 で V5b 赤・μ0 全緑・最後の木で全試験（SKIPINS=1・Tests.Ui 込み）と走査の束が緑なら採る。
