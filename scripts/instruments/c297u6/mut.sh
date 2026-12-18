@@ -21,6 +21,7 @@ PY
 run M0 "何も入れない（対照）"
 run MB "月初の RemainingBudget を貯蓄から取らず 0 にする（貯蓄→買いの入口を切る）"
 run MS "精算で稼ぎを貯蓄へ足さない（稼ぎ→貯蓄の道を切る）"
+run MS2 "精算で貯蓄を一切動かさない（貨幣保存を壊さない形）"
 run D0 "充足のビット列を書くだけ（対照）"
 run D1 "U5 の b の LastEarnedPerMonth の書き込みを消す（死んだ書き込みか）"
 touch "$O/mut.done"
