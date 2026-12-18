@@ -394,7 +394,7 @@ public static partial class Instruments
     /// </summary>
     internal static void PreEconomy(World w, Region r)
     {
-        CapvanMonth(w, r); PaysaleMonth(w, r); if (Live(w) is not { } st || !IsPicked(w, st)) return;   // PaysaleMonth＝(1228) paysale_s の月の符号（挙げた国に限らない）
+        CapvanMonth(w, r); PaysaleMonth(w, r); OpeningPre(w, r); if (Live(w) is not { } st || !IsPicked(w, st)) return;   // PaysaleMonth＝(1228) paysale_s の月の符号（挙げた国に限らない）
         if (!st.CapSnap.TryGetValue(r, out var buf) || buf.Length != r.Pops.Count) st.CapSnap[r] = buf = new double[r.Pops.Count];
         for (int i = 0; i < buf.Length; i++) buf[i] = r.Pops[i].Savings.Value;
     }
@@ -915,7 +915,7 @@ public static partial class Instruments
     internal static void WarMonth(World w, bool atWar)
     {
         var st = S(w);
-        if (atWar) st.WarMonths++;
+        if (atWar) st.WarMonths++; OpeningMonth(w);
         st.WarNow = atWar;   // WarNow〔履歴 Instruments.cs#171〕
         if (w.InCivilWar) st.CivilWarMonths++;
     }
@@ -1670,7 +1670,7 @@ public static partial class Instruments
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); PxClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
-        PopClosePhase(sim, time);    // (1261) popclose_s
+        PopClosePhase(sim, time); OpeningPhase(sim, seed, time);    // (1261) popclose_s
     }
 
     /// <summary>四半期の末：挙げた国は毎四半期・全ての国は年末（q%4==3）。財政の月次の行を書き出し、階級の所得と支出の四半期の合計をゼロへ戻す。</summary>
@@ -1743,7 +1743,7 @@ public static partial class Instruments
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
         IdnTable(sim, seed);               // IdnTable〔履歴 Instruments.cs#306〕
-        PortchTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
+        PortchTable(sim, seed, q); OpeningTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
         DivhostTable(sim, seed, q); HdroomTable(sim, seed, q); ImcapTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
