@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal static string ClockHeaderText()
-        => "kind\tquarter\tyear\trow\tdecade\tworldTotalPerMonth\tholders\townNation\townPerMonth\ttop1Nation\ttop1PerMonth\tbritainPerMonth\tfrancePerMonth\tprussiaPerMonth\tchinaPerMonth\tworldLaborPerMonth\tknowledgeDecades\tstageOld\tstageNew";
+        => "kind\tquarter\tyear\trow\tdecade\tworldTotalPerMonth\tholders\townNation\townPerMonth\ttop1Nation\ttop1PerMonth\tbritainPerMonth\tfrancePerMonth\tprussiaPerMonth\tchinaPerMonth\tworldLaborPerMonth\tknowledgeDecades\tstageNew";
 
     /// <summary>8四半期ごとの世界の合計と国別の A（<see cref="MultiNationSim"/> の判定の段の頭の後・全ての国の判定の前）。<paramref name="worldTotal"/>＝世界の高度労働力の雇用の合計。
     /// <paramref name="scanTicks"/>・<paramref name="scanVisits"/>＝世界の合計の巡回の累計（Stopwatch の刻みと訪れた生産者・計算量の単価の根拠）。</summary>
@@ -53,8 +53,8 @@ public static partial class Instruments
             if (totN[i] > 0) holdersAll++;
             if (totN[i] > topAll) { topAll = totN[i]; topAllName = NameOf(nations[i].World); }
         }
-        st.ClockRows.Add(string.Join('\t', "W", quarter.ToString(inv), year.ToString(inv), "*", "0", F(worldTotal), holdersAll.ToString(inv), "*", "nan", topAllName, F(topAll), "nan", "nan", "nan", "nan", F(labAll), F(kDec), "nan", "nan"));
-        st.ClockRows.Add(string.Join('\t', "C", quarter.ToString(inv), year.ToString(inv), "*", "0", F(scanTicks / (double)System.Diagnostics.Stopwatch.Frequency), scanVisits.ToString(inv), "*", "nan", "nan", "nan", "nan", "nan", "nan", "nan", F(labAll), F(kDec), "nan", "nan"));
+        st.ClockRows.Add(string.Join('\t', "W", quarter.ToString(inv), year.ToString(inv), "*", "0", F(worldTotal), holdersAll.ToString(inv), "*", "nan", topAllName, F(topAll), "nan", "nan", "nan", "nan", F(labAll), F(kDec), "nan"));
+        st.ClockRows.Add(string.Join('\t', "C", quarter.ToString(inv), year.ToString(inv), "*", "0", F(scanTicks / (double)System.Diagnostics.Stopwatch.Frequency), scanVisits.ToString(inv), "*", "nan", "nan", "nan", "nan", "nan", "nan", "nan", F(labAll), F(kDec), "nan"));
         for (int row = 0; row < nr; row++)
         {
             var d = Catalog.Discoveries[row];
@@ -71,14 +71,14 @@ public static partial class Instruments
             }
             st.ClockRows.Add(string.Join('\t', "T", quarter.ToString(inv), year.ToString(inv), d.Name, d.Decade.ToString(inv), F(worldTotal), holders.ToString(inv), "*", "nan",
                 top1Name, F(top1), F(named[0]), F(named[1]), F(named[2]), F(named[3]), F(labAll), F(kDec),
-                Stage(c.DiscoveryClockWorldPerMonth > 0 ? worldTotal / c.DiscoveryClockWorldPerMonth : double.NaN, (d.Decade - 1780) / 10.0), Stage(kDec, (d.Decade - 1780) / 10.0)));
+                Stage(kDec, (d.Decade - 1780) / 10.0)));
         }
     }
 
     /// <summary>国が行を解禁した四半期の自国の A_n と世界の合計 W（<see cref="Discovery.Step"/>・計器だけ）。</summary>
     internal static void ClockOpened(World w, int row, double a, double worldTotal)
         => S(w).ClockRows.Add(string.Join('\t', "E", Calendar.QuarterIndexOfTick(w.Tick).ToString(System.Globalization.CultureInfo.InvariantCulture), w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            Catalog.Discoveries[row].Name, Catalog.Discoveries[row].Decade.ToString(System.Globalization.CultureInfo.InvariantCulture), F(worldTotal), "nan", NameOf(w), F(a), "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"));
+            Catalog.Discoveries[row].Name, Catalog.Discoveries[row].Decade.ToString(System.Globalization.CultureInfo.InvariantCulture), F(worldTotal), "nan", NameOf(w), F(a), "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan", "nan"));
 
     static void ClockTable(Sink sk, ulong seed, MultiNationSim sim)
     {

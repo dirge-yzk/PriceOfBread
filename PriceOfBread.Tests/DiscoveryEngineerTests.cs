@@ -7,39 +7,28 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(474) 発見の技術力の前提を今の機構（発見の時計の細い傾斜〔(461)〕＝技術力 70×S×C）で作る試験用の口。旧は <c>LegacyDiscovery.Apply</c>（旗 <see cref="Coefficients.DiscoveryEngineerHalfPerMonth"/>＝0＝旧の式〔技術水準÷難易度〕）に固定して
 /// 技術水準を書き換えて前提を作っていた（(415)）。今の既定では製法・新製品・新兵器の行の技術力が <see cref="Discovery.WorldView.WorldAdvLabor"/>（W＝時計 S の入力）と自国の項 C（親の産業の技師 A÷(A＋Am)）で決まる
-/// ＝前提は W（<see cref="OpenClock"/>・<see cref="ClosedClock"/>）と C（<see cref="OwnShare"/>）で作る。旗は倒さない。</summary>
+/// ＝前提は W（<see cref="OpenClock"/>・<see cref="ClosedClock"/>）と C（<see cref="HasParentEngineers"/>）で作る。旗は倒さない。</summary>
 internal static class DiscoveryPremise
 {
     /// <summary>時計 S を 1 にする W（月あたり・W0×d の最大〔d＜50〕より桁違いに大きい）。</summary>
     internal const double OpenClockW = 1e12;
 
-    /// <summary>(1762) 在庫の時計（旗 DiscoveryClockStock 1）の段 S を 1 にする知識の在庫（月・十年の単位 d×120×w_ref の最大〔d＜50〕より桁違いに大きい）。</summary>
+    /// <summary>(1762) 在庫の時計（在庫の時計）の段 S を 1 にする知識の在庫（月・十年の単位 d×120×w_ref の最大〔d＜50〕より桁違いに大きい）。</summary>
     internal const double OpenKnowledgeMonths = 1e12;
 
     /// <summary>時計 S＝1（技術力の上限は C）の見え方＝旧の時計の W と (1762) 在庫の時計の在庫の両方を開く。<paramref name="v"/> の接触・損耗・市場はそのまま持つ。</summary>
     internal static Discovery.WorldView OpenClock(Discovery.WorldView? v = null)
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: OpenClockW, KnowledgeMonths: OpenKnowledgeMonths) : v with { WorldAdvLabor = OpenClockW, KnowledgeMonths = OpenKnowledgeMonths };
 
-    /// <summary>自国の項 C＝A÷(A＋Am)（旧）・s÷(s＋h)（(1776) s＝A÷世界の和）を 1 に近づける半分点（極小の正）＝親の産業に技師が居る国（A＞0）は C≈1・技師の居ない国（A＝0）は C＝0 のまま。</summary>
-    internal const double FullOwnShareAm = 1e-9;
-
-    /// <summary>(1762) 自国の項の半分点を旧と新の両方で極小にする（<see cref="FullOwnShareAm"/>）。</summary>
-    /// (1783) 新の道（在庫の時計）の半分点は見え方の国の数から導く（1÷国の数）＝係数で極小にできない。国の数を持たない見え方（試験の見え方）は h＝0＝C＝1（A＞0）。
-    internal static void FullOwn(Coefficients c) { c.DiscoveryOwnHalfPerMonth = FullOwnShareAm; }
-
     /// <summary>時計 S＝0（W＝0・在庫 0）の見え方＝技術力 0。</summary>
     internal static Discovery.WorldView ClosedClock(Discovery.WorldView? v = null)
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: 0, KnowledgeMonths: 0) : v with { WorldAdvLabor = 0, KnowledgeMonths = 0 };
 
-    /// <summary>その国のその行の自国の項 C を <paramref name="cTarget"/>∈(0,1) にする＝半分点を親の産業の技師 A から逆算して国の係数へ書く（A＝今の盤面の値・時計は開けて測る）。
-    /// (1783) <paramref name="cTarget"/> が効くのは旧の道（Am＝A の単位の <see cref="Coefficients.DiscoveryOwnHalfPerMonth"/>）だけ。新の道（在庫の時計）の h は見え方の国の数から導く＝ここでは書かない（国の数の無い見え方では h＝0＝C＝1）。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
-    internal static bool OwnShare(World w, int row, double cTarget, Discovery.WorldView? v = null)
+    /// <summary>その国のその行の親の産業に技師が居る（A＞0・世界の和も正）か＝自国の項 C を立てられる盤面かの前提。自国の項の半分点は見え方の国の数から導く（1÷国の数・国の数が無い見え方は 0＝C＝1）＝ここでは書かない。時計は開けて測る。</summary>
+    internal static bool HasParentEngineers(World w, int row, Discovery.WorldView? v = null)
     {
         var a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef, out _, out _, out var aw, out _);
-        if (!(a[row] > 0) || !(aw[row] > 0)) return false;
-        w.Coef.DiscoveryOwnHalfPerMonth = a[row] * (1.0 - cTarget) / cTarget;
-        // (1783) 新の道の半分点は見え方の国の数（1÷国の数・国の数が無い見え方は 0＝C＝1）＝ここでは書けない。呼び手は技術の項を Evaluate から読み直す。
-        return true;
+        return a[row] > 0 && aw[row] > 0;
     }
 }
 
