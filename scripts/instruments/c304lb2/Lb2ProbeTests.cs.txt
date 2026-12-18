@@ -1,0 +1,103 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace PriceOfBread.Tests;
+
+// (2065) c304lb2 使い捨ての読み（コミットしない）：旧の木（main）と線 B の木で同じ盤の前提の量を並べる。
+public class Lb2ProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public Lb2ProbeTests(ITestOutputHelper o) { _o = o; }
+
+    void Goods(World w, string tag, params int[] ids)
+    {
+        foreach (int g in ids)
+        {
+            double made = 0, plan = 0, dem = 0, sold = 0, stock = 0; int np = 0; double fmin = 1, fsum = 0;
+            var recipes = new System.Collections.Generic.Dictionary<string, (int n, double plan, double fill)>();
+            foreach (var r in w.Regions)
+            {
+                var m = r.Markets[g]; made += m.LastProduced; dem += m.LastDemand; sold += m.LastSold; stock += m.Stock;
+                foreach (var p in r.Producers) if (p.GoodId == g)
+                {
+                    np++; plan += p.Output; fmin = Math.Min(fmin, p.LastInputFill); fsum += p.LastInputFill;
+                    var k = p.RecipeName.Length == 0 ? "(既定)" : p.RecipeName;
+                    var v = recipes.GetValueOrDefault(k); recipes[k] = (v.n + 1, v.plan + p.Output, v.fill + p.LastInputFill);
+                }
+            }
+            _o.WriteLine($"{tag} 財 {Catalog.Goods[g].Name}: 作った {made:G4} 計画 {plan:G4} 需要 {dem:G4} 売れ {sold:G4} 在庫 {stock:G4} 作り手 {np} 充足の平均 {(np > 0 ? fsum / np : 0):G3} 最小 {fmin:G3}");
+            foreach (var kv in recipes) _o.WriteLine($"   {kv.Key}: n {kv.Value.n} 計画 {kv.Value.plan:G4} 充足の平均 {kv.Value.fill / kv.Value.n:G3}");
+        }
+    }
+
+    [Fact]
+    public void P1_Britain1q()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        sim.Run(1);
+        var w = sim.World; double pop = 0, fill = 0;
+        foreach (var r in w.Regions) { double p = r.SumPopulation(); pop += p; fill += p * r.AdminFill; }
+        _o.WriteLine($"英 1q 行政の充足（人口加重）{fill / pop:G4}");
+        Goods(w, "英1q", Catalog.AdminId, Catalog.PaperId, Catalog.EducationId, Catalog.HempId, Catalog.CottonClothId, Catalog.TimberId, Catalog.SulfuricAcidId, Catalog.SodaAshId, Catalog.AdvLaborId);
+    }
+
+    [Fact]
+    public void P2_France4q()
+    {
+        foreach (double spend in new[] { 0.5 })
+        {
+            var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());
+            var w = sim.World; w.Policy.AdminSpendingTarget = spend; w.AdminSpending = spend;
+            for (int q = 1; q <= 8; q++)
+            {
+                sim.Run(1);
+                double pop = 0, fill = 0;
+                foreach (var r in w.Regions) { if (r.Rule.Length != 4) continue; double p = r.SumPopulation(); if (!(p > 0)) continue; pop += p; fill += p * r.AdminFill; }
+                _o.WriteLine($"仏 q{q} 行政の充足 {fill / pop:G4}・紙の値段（州 0）{w.Regions[0].Markets[Catalog.PaperId].Price:G4}");
+            }
+            Goods(w, "仏8q", Catalog.AdminId, Catalog.PaperId, Catalog.HempId, Catalog.CottonClothId, Catalog.AdvLaborId);
+        }
+    }
+
+    [Fact]
+    public void P3_FranceBuild()
+    {
+        var fr = typeof(FactoryTierTests).GetMethod("Fr", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var sc = (Scenario)fr.Invoke(null, new object[] { 2025UL, 1.0, 1_000_000.0 })!;
+        var sim = new Simulation(sc, new NullAgent());
+        sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
+        var w = sim.World; var c = w.Coef; var r = w.Regions[0];
+        for (int q = 1; q <= 100; q++)
+        {
+            sim.Run(1);
+            if (q == 1 || q == 4 || q == 20)
+            {
+                _o.WriteLine($"仏建 q{q} 州0 人口 {r.SumPopulation():G5}・層 {string.Join(" ", r.Pops.Select(pp => pp.ClassName + ":" + pp.Size.ToString("G4") + "/失" + pp.UnemploymentRate.Value.ToString("G2")))}");
+                foreach (var pr in r.Producers.Where(pr => pr.HeadsLastMonth > 0).OrderByDescending(pr => pr.HeadsLastMonth).Take(12))
+                    _o.WriteLine($"   q{q} 頭数 {Catalog.Goods[pr.GoodId].Name}/{pr.RecipeName} {pr.HeadsLastMonth:G4} 能力 {pr.Capacity:G4} 計画 {pr.Output:G4} 層 {pr.LaborPopIndex} 値段 {r.Markets[pr.GoodId].Price:G4}");
+            }
+            if (q % 5 != 0) continue;
+            double now = EconomyStep.BundleCost(r, c), refp = EconomyStep.BundleRef(c) * Math.Max(r.PriceLevel, 1e-9);
+            _o.WriteLine($"仏建 q{q} 建造物 {r.Markets[Catalog.BuildingId].Price:G4} afford {World.ConstructionAfford(w, r):G4}（床 {c.FactoryStartAffordFloor}）束 {now:G4}／参照 {refp:G4}＝{now / refp:G4}・鋼 {r.Markets[c.SteelGoodId].Price:G4} 機械 {r.Markets[c.MachineGoodId].Price:G4} セメント {r.Markets[c.CementGoodId].Price:G4} 製材 {r.Markets[c.LumberGoodId].Price:G4} 物価 {r.PriceLevel:G4}");
+        }
+        Goods(w, "仏建100q", Catalog.BuildingId, c.MachineGoodId, c.LumberGoodId, Catalog.LimestoneId, Catalog.TimberId);
+        _o.WriteLine($"州0 建造物の値段 {r.Markets[Catalog.BuildingId].Price:G4} 作った {r.Markets[Catalog.BuildingId].LastProduced:G4} 需要 {r.Markets[Catalog.BuildingId].LastDemand:G4}・石灰石 {r.Markets[Catalog.LimestoneId].Price:G4} 作った {r.Markets[Catalog.LimestoneId].LastProduced:G4}・製材 作った {r.Markets[c.LumberGoodId].LastProduced:G4}");
+        foreach (var p in r.Producers) if (p.GoodId == c.LumberGoodId || p.GoodId == Catalog.TimberId) _o.WriteLine($"  州0 {Catalog.Goods[p.GoodId].Name}/{p.RecipeName} 能力 {p.Capacity:G4} 計画 {p.Output:G4} 望む {p.DesiredOutput:G4} 充足 {p.LastInputFill:G4} 頭数 {p.HeadsLastMonth:G4} 値段 {r.Markets[p.GoodId].Price:G4} 自己費用 {p.MarginalCost:G4} 在庫 {r.Markets[p.GoodId].Stock:G4} 需要 {r.Markets[p.GoodId].LastDemand:G4} 在庫の調整 {EconomyStep.InventoryAdjust(r, p.GoodId, c):G4} 投入 {string.Join(",", p.Inputs.Select(i => Catalog.Goods[i.GoodId].Name + ":" + i.QtyPerOutput.ToString("G3") + "@" + r.Markets[i.GoodId].LastRation.Value.ToString("G3")))}");
+        foreach (var p in r.Producers) if (p.GoodId == Catalog.BuildingId || p.GoodId == Catalog.LimestoneId) _o.WriteLine($"  州0 作り手 {Catalog.Goods[p.GoodId].Name}/{p.RecipeName} 計画 {p.Output:G4} 充足 {p.LastInputFill:G4} 投入 {string.Join(",", p.Inputs.Select(i => Catalog.Goods[i.GoodId].Name + ":" + r.Markets[i.GoodId].LastRation.Value.ToString("G3")))}");
+    }
+    [Fact]
+    public void P4_JapanEdu()
+    {
+        var sim = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+        sim.World.EducationLaw = EducationLaw.Public; sim.World.Policy.EducationLaw = EducationLaw.Public;
+        sim.Run(40);
+        var w = sim.World;
+        Goods(w, "日40q", Catalog.EducationId, Catalog.PaperId, Catalog.HempId, Catalog.CottonClothId, Catalog.AdvLaborId);
+        foreach (var r in w.Regions.Take(3)) foreach (var p in r.Producers) if (p.GoodId == Catalog.PaperId || p.GoodId == Catalog.EducationId)
+            _o.WriteLine($"  {r.Name} {Catalog.Goods[p.GoodId].Name}/{p.RecipeName} 計画 {p.Output:G4} 充足 {p.LastInputFill:G4} 投入 {string.Join(",", p.Inputs.Select(i => Catalog.Goods[i.GoodId].Name + ":" + r.Markets[i.GoodId].LastRation.Value.ToString("G3")))}");
+    }
+}
