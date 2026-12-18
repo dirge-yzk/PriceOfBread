@@ -104,7 +104,9 @@ public class StateBuildSignalTests
 
     /// <summary>(1980) c284nv 器の外の個体の組を同時に置く：同じ POP の個体の率は互いの v を引き合う（新の規則 ΔV＝人数×(Δf×v_p−Σ_q α_pq×v_q)×rk）＝POP ごとに 1 次の連立を解いて v を置く
     /// （置かない相手の v は盤面のまま・置く個体の v は連立の解＝何度掛けても同じ）。α_pq＝q の前の取り分−後の取り分（W0＞Eps ? 重み÷W0 : 起きていれば 1÷数・後は W0＋d で同じ）。
-    /// 解の v が正でない・有限でない個体は置けない（そのまま）。</summary>
+    /// 解の v が正でない・有限でない個体は置けない（そのまま）。
+    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。部分ピボットの消去で枢軸が対角の最大の 1e-6 倍以下の列の個体・Δf が 0 か有限でない行・生産性への換算の分母が正でない行を外して盤面のままにし
+    /// （外した個体の v は相手の式の右辺へ）、残りを同時に置く。置けた個体は信号が目標と一致する。</summary>
     internal static void SteerNonSeatSet(World w, Region rg, IReadOnlyList<(Producer P, double Rate)> set)
     {
         var c = w.Coef;
@@ -153,23 +155,60 @@ public class StateBuildSignalTests
                     if (j >= 0) A[i, j] -= al; else B[i] += al * Val(q);
                 }
             }
-            for (int col = 0; col < k; col++)   // 部分ピボットの消去
+            // (2032) c295pa 連立は〈特異に近い列の個体〉を外して解く：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1＝1 人を増やす分は他の減り）＝連立は特異で、
+            // 1 人あたりの付加価値 v が 1e15 の桁へ飛び信号が目標と合わない。Δf が 0（ΔS＝0）の行・有限でない行も同じ。部分ピボットの消去で枢軸が対角の最大の PivotTol 倍以下になった列の個体を連立から外し
+            // （その v は盤面のまま＝相手の式の右辺へ）、残りを同時に置く（置けた個体は信号が目標と一致する）。外した個体は置かない（そのまま）。
+            const double PivotTol = 1e-6;
+            double scale = 0.0;
+            for (int i = 0; i < k; i++) if (double.IsFinite(A[i, i])) scale = Math.Max(scale, Math.Abs(A[i, i]));
+            double Den(Producer p)
             {
-                int piv = col;
-                for (int r = col + 1; r < k; r++) if (Math.Abs(A[r, col]) > Math.Abs(A[piv, col])) piv = r;
-                if (piv != col) { for (int cc = 0; cc < k; cc++) (A[col, cc], A[piv, cc]) = (A[piv, cc], A[col, cc]); (B[col], B[piv]) = (B[piv], B[col]); }
-                for (int r = 0; r < k; r++)
-                {
-                    if (r == col || A[col, col] == 0.0) continue;
-                    double f = A[r, col] / A[col, col];
-                    for (int cc = 0; cc < k; cc++) A[r, cc] -= f * A[col, cc];
-                    B[r] -= f * B[col];
-                }
+                double price = rg.Markets[p.GoodId].Price;
+                double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+                double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc);
+                return double.IsFinite(den) ? den : 0.0;
             }
+            var live = new List<int>();
             for (int i = 0; i < k; i++)
             {
+                bool fin = double.IsFinite(B[i]);
+                for (int j = 0; j < k && fin; j++) fin = double.IsFinite(A[i, j]);
+                if (fin && Den(S[i].P) > 0.0) live.Add(i);   // 生産性への換算の分母が正でない個体は置けない＝連立から外す
+            }
+            var vSol = new double[k];
+            while (live.Count > 0)
+            {
+                int n = live.Count;
+                var M = new double[n, n]; var R = new double[n];
+                for (int r = 0; r < n; r++)
+                {
+                    R[r] = B[live[r]];
+                    for (int cc = 0; cc < k; cc++) if (!live.Contains(cc)) R[r] -= A[live[r], cc] * Val(S[cc].P);   // 外した個体は盤面の v
+                    for (int cc = 0; cc < n; cc++) M[r, cc] = A[live[r], live[cc]];
+                }
+                int bad = -1;
+                for (int col = 0; col < n && bad < 0; col++)   // 部分ピボットの消去
+                {
+                    int piv = col;
+                    for (int r = col + 1; r < n; r++) if (Math.Abs(M[r, col]) > Math.Abs(M[piv, col])) piv = r;
+                    if (!(Math.Abs(M[piv, col]) > PivotTol * scale)) { bad = col; break; }
+                    if (piv != col) { for (int cc = 0; cc < n; cc++) (M[col, cc], M[piv, cc]) = (M[piv, cc], M[col, cc]); (R[col], R[piv]) = (R[piv], R[col]); }
+                    for (int r = 0; r < n; r++)
+                    {
+                        if (r == col) continue;
+                        double f = M[r, col] / M[col, col];
+                        for (int cc = 0; cc < n; cc++) M[r, cc] -= f * M[col, cc];
+                        R[r] -= f * R[col];
+                    }
+                }
+                if (bad >= 0) { live.RemoveAt(bad); continue; }
+                for (int r = 0; r < n; r++) vSol[live[r]] = R[r] / M[r, r];
+                break;
+            }
+            foreach (int i in live)
+            {
                 var p = S[i].P;
-                double vNeed = B[i] / A[i, i];
+                double vNeed = vSol[i];
                 double price = rg.Markets[p.GoodId].Price;
                 double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
                 double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc));
@@ -200,7 +239,47 @@ public class StateBuildSignalTests
                 Profit(p, p.Scale * SeatPrice(w, rg) * HMonth(w) * k);
                 set.Add((p, HMonth(w) * (k - 1.0)));
             }
-        SteerNonSeatSet(w, rg, set);   // (1980) c284nv 器の外の個体は同じ POP の相手と同時に置く（1 つずつ置くと後の置きが前の個体の率を動かす）
+        SteerNonSeatSet(w, rg, set);   // (1980) c284nv 器の外の個体は同じ POP の相手と同時に置く（1 つずつ置くと後の置きが前の個体の率を動かす＝探りで 1332/1416 が目標と合わず）・(2032) c295pa 連立が特異な行は SteerNonSeatSet が外す
+    }
+
+    /// <summary>(2032) c295pa P1：助けの関数 <see cref="ProfitAsPriceAll"/> の連立は特異な組を外し、置けた全ての器の外の個体で信号が目標 h×(k−1) と一致する（POP の相手が全て組に入ると行の和が 0＝特異＝今までは 1 人あたりの付加価値が 1e15 の桁へ飛んだ）。
+    /// 盤面：ロンドン（<see cref="NewWorld"/>＝W5 の Nation(1) と同じ置き方・値段を財ごとに参照の 0.5〜0.9 倍へずらす）。期待値は盤面から組む（目標＝h×(値段÷(参照×物価水準)−1)）・信号は州の点数の関数の読み。
+    /// 置けた＝生産性か頭数の控えが置き直された個体。置けない個体（Δf が 0 ほか）は連立の外＝盤面のまま。</summary>
+    [Fact]
+    public void P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する()
+    {
+        var w = NewWorld();
+        var rg = w.Regions[0];
+        Assert.Equal("ロンドン", rg.Name);
+        var c = w.Coef;
+        for (int g = 0; g < rg.Markets.Length && g < Catalog.RefPrices.Length; g++) Price(rg, g, 0.5 + 0.1 * (g % 5));
+        foreach (var p in rg.Producers) PrepNonSeat(w, rg, p);
+        var cand = rg.Producers.Where(p => p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length && !FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced)).ToList();
+        var before = cand.ToDictionary(p => p, p => (p.Productivity, p.HeadsLastMonth));
+        ProfitAsPriceAll(w, rg);
+        double h = HMonth(w);
+        int placed = 0, unplaced = 0, unread = 0, read = 0; double worst = 0.0, maxV = 0.0;
+        foreach (var p in cand)
+        {
+            bool set = p.Productivity != before[p].Productivity || p.HeadsLastMonth != before[p].HeadsLastMonth;
+            double pq = rg.Markets[p.GoodId].Price, mq = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+            double v = (p.HeadsLastMonth > 0 ? p.Capacity / p.HeadsLastMonth : p.Productivity * Discovery.Gate(rg, p)) * EconomyStep.ProfitFactor(p, pq, mq, c) * (pq - mq);
+            Assert.True(double.IsFinite(v), $"{Catalog.Goods[p.GoodId].Name} の 1 人あたりの付加価値が有限でない {v}");
+            maxV = Math.Max(maxV, Math.Abs(v));
+            if (!set) { unplaced++; continue; }
+            placed++;
+            double target = h * (pq / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9)) - 1.0);
+            double sig = UtilityAgent.FacilityBuildScore(w, rg, p).Signal;
+            if (!double.IsFinite(sig)) { unread++; continue; }   // 州の点数の関数が NaN を返す個体（根の供給の道の外）は信号を読めない＝数えて前提で縛る
+            Assert.True(double.IsFinite(target), $"{Catalog.Goods[p.GoodId].Name}：目標 {target}");
+            read++;
+            worst = Math.Max(worst, Math.Abs(sig - target));
+        }
+        Assert.True(placed >= 1, "前提：置けた個体が無い");
+        Assert.True(read >= 5, $"前提：信号を読めた置けた個体が少ない（読めた {read}・読めない {unread}・置けた {placed}）");
+        Assert.True(unplaced >= 1, "前提：置けない個体（Δf が 0 ほか）が無い＝特異な行を外す道を通らない盤面");
+        Assert.True(maxV < 1e12, $"1 人あたりの付加価値の最大 {maxV:G6} が 1e12 以上");
+        Assert.True(worst <= 1e-9, $"置けた個体の信号が目標と合わない（最大の差 {worst:G6}・置けた {placed}・読めた {read}・置けない {unplaced}）");
     }
 
     private static (int A, int B) Decide(World w, Producer a, Producer b)
