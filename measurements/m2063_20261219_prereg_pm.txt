@@ -1,0 +1,21 @@
+(2063) c303pm 事前登録（波303・開始 12-19 05:33・仮番号）
+[1] 恒等の線（試験だけ）。SimCore 0 行・計器の行 0 行・予言 0。腕 Z は要らない見込み（合流が判定。測った種で一致と名乗る）。
+    宣言：--tests-delta +1（PopYearInstrumentTests に T7 を 1 本足す・4252 -> 4253）。A102・A113 は当てない。
+[2] 消す物：なし。残す物：全て。読み手の grep：domesticMoveInK は InstrumentsPopYear.cs・PopYearInstrumentTests.cs・docs・measurements の記録のみ（Runner・App・Display・POB_COEF・SaveGame には無い）。
+    名簿：この試験のファイルは名簿の値を読まない。
+    他の線との重なり：lb は EconomyStep.cs ほか・gs は Coefficients.p04_trade.cs ほか。PopYearInstrumentTests.cs は pm だけ＝重なり 0。
+[3] 足す試験：PopYearInstrumentTests.T7_国内の移りは入りと出が州の人数の前後の差に一致し_越境の列は0
+    盤：イギリス 1 国・全州の ProductivityBonus=1・州0=0.3・州1=3.0（機会の差）。計器を点け（popyear_s）、Territory.Step を 1 回。
+    前提の Assert：州の人数の増えた分 gain > 1e-6（国内の移りが起きている）・gain と減った分が相対 1e-9（保存）。
+    Assert（期待は盤面の前後の人数の差から組む）：
+      (a) 州ごとに PopYearMovesOf の [2]-[3] ＝ 人数の差（9 桁）・[0]=[1]=0（越境）
+      (b) 入りの和 >= gain・入りの和 と 出の和が一致
+      (c) 4 四半期を閉じた表の domesticMoveInK・domesticMoveOutK の行の和が (b) の和に相対 1e-8（表の書式 G10）・crossBorderInK・crossBorderOutK の行の和が 0
+    突然変異（計器の側・使い捨てで直して元へ戻す・出力は measurements/m2063_20261219_mut_pm.txt）：
+      mu1 Instruments.cs の Migrated の PyMove(...,false) を true に -> T7 赤（(a) の越境の列が非 0）。T1〜T6 は見逃す見込み（表にする）。
+      mu2 PyMove(src, dst, ...) を PyMove(dst, src, ...) に -> 赤（(a) の符号）。
+      mu3 PyMove に sizeK*0.5 -> 赤（(a)）。
+    ソースを走査する番人：触れない（SimCore 0 行）。書き換える件数の予言：0。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m2060 と名乗り行を除いて全行一致（SimCore 0 行のため）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+    注記：試験の下書きは事前登録のコミットの前に手元で作って動かした（コミットは本ファイルが先）。
