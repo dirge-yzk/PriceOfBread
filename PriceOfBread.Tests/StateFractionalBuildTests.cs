@@ -44,7 +44,7 @@ public class StateFractionalBuildTests
     {
         var fs = Catalog.FactorySpec(p.GoodId);
         double cpuRef = EconomyStep.BundleRef(c), cpuNow = EconomyStep.BundleCost(r, c);
-        return c.FactoryMaterialFrac.Value * fs.Cost / Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter) / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel) * cpuNow;
+        return c.FactoryMaterialFrac.Value * fs.Cost / Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter) / cpuRef * c.FactoryBuildAfford(cpuNow, cpuRef) * cpuNow;
     }
 
     private static void Finish(World w, Producer p)

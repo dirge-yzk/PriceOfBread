@@ -212,15 +212,6 @@ public class DormantIdentityTests
     }
 
     [Fact]
-    public void FactoryBuildProgressはFactoryBuildAffordと同じ()
-    {
-        var c = new Coefficients();
-        // 機構の恒等＝既定の FactoryBuildProgress は FactoryBuildAfford そのもの（ビット同値・参照束の物差しも名目のまま）
-        foreach (var (now, rf, pl) in new[] { (1.0, 1.0, 1.0), (3.7, 1.2, 1.4), (0.2, 5.0, 0.7), (12.0, 2.0, 3.0) })
-            Assert.Equal(c.FactoryBuildAfford(now, rf), c.FactoryBuildProgress(now, rf, pl));
-    }
-
-    [Fact]
     public void 休眠フラグは既定でゼロである()
     {
         var c = new Coefficients();

@@ -35,7 +35,6 @@ public sealed partial class Coefficients
         if (!(ratio >= 0)) return 1.0;
         return 1.0 / (1.0 + DetMath.Pow(ratio / FactoryBuildPriceCeil, FactoryBuildAffordSteep));
     }
-    public double FactoryBuildProgress(double cpuNow, double cpuRef, double priceLevel) => FactoryBuildAfford(cpuNow, cpuRef);   // 工事の進捗の採算ゲート（価格水準は読まない）
     public double SoeSaleYears = 5.0;             // 国営工場の民間売却価格＝年間利益×これ（資本家の貯蓄が足りないと売れない＝レッセフェール移行のゲート）
     public double CreditRepayableYears = 5.0;     // 与信の上限の〈借り手の返せる額〉＝投資家の年間所得×これ（Credit.Step・A16）
     public double IndProductivityGain = 1.2;      // 低工業化度での生産性の伸び（飽和カーブの初期傾き）
