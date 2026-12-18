@@ -1,0 +1,44 @@
+# (2043) c298pz 突然変異の結果（2026-12-18・使い捨ての木 D:/PoB_work/c298pz_work/mt・台本 scripts/instruments/c298pz/mutate.py と run_mut.sh・対象と呼び手 12 クラス 76 本＝StateBuildSignalTests 7 本入り）
+# 予言（事前登録 m2043 [3](e)）：μ0 緑／μ1 P2 赤／μ2 P1・P2 赤／μ3 P1 赤／μ4 P1 赤／μ5 P1 赤（P2 は緑）。結果は全て予言どおり。
+# μ1：c297pz では緑のままだった（ロンドンの盤に Δf＝0 の行が無い）＝この線の小さな盤 P2 で赤（石炭が巻き添えで置かれない）。事前登録の約束を果たした。
+# μ0 の数え（cnt＝P1 の数えを失敗の文に出す変異・生から）：C 36・置けた 31・置けない 19・C のうち置けなかった 5・特異な POP 5・読めた 29。
+#   前の記録との食い違い（C 40 以上・置けない 19／C 40・置けなかった 9 のうち 1）は記録の書き間違い。正は C 36・置けなかった 5（5≦5 で等号）＝余裕が無い前提（μ5 で 6＞5 の赤）。
+# μ5：c297pz の事前登録（μ0〜μ4）の外の変異だった。差し替える前の最初の μ5 は緑だった（c297pz の mut.txt の m5）。差し替え後（先頭の個体を余分に外す）の生はここ：C 36・置けなかった 6＞5・置けた 30・置けない 20 で赤。
+== m0
+成功!   -失敗:     0、合格:    76、スキップ:     0、合計:    76、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+== mcnt
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [1 s]
+   CNT C=36 placed=31 unplaced=19 unplacedC=5 singular=5 read=29
+失敗!   -失敗:     1、合格:    75、スキップ:     0、合計:    76、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+== m1
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P2_連立の中のΔfが0の行は消去の前に外れ残りの個体は巻き添えなく置かれる [35 ms]
+   石炭 が置かれていない（Δf＝0 の行の巻き添え）
+失敗!   -失敗:     1、合格:    75、スキップ:     0、合計:    76、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+== m2
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [1 s]
+   前提：置けた個体が無い
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P2_連立の中のΔfが0の行は消去の前に外れ残りの個体は巻き添えなく置かれる [35 ms]
+   石炭 が置かれていない（Δf＝0 の行の巻き添え）
+  失敗 PriceOfBread.Tests.SteelMarketAiTests.世界の値段が門を開け儲けの率が正なら建つ [11 ms]
+  失敗 PriceOfBread.Tests.NsrateV1FillTests.S_助け手SteerNonSeatSetの率は充足0_5の盤面でエンジンの率に戻る [2 ms]
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旧の選びは器の外で新の選びは器の内_器の外を数える [10 ms]
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮まない [10 ms]
+   前提：ロンドン は U の率が 2h に置けないが 1 人あたりの付加価値は有限で桁の中（7.56）＝飛ばす原因ではない（信号 -0.00356681281・2h 0.00666666667）
+失敗!   -失敗:     6、合格:    70、スキップ:     0、合計:    76、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+== m3
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [3 s]
+失敗!   -失敗:     1、合格:    75、スキップ:     0、合計:    76、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+== m4
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [3 s]
+  失敗 PriceOfBread.Tests.BuildSeesVacancyTests.V5c_置いていない州ではFindFactoryでない個体の点数も財を選べる [21 ms]
+   前提：N の点数 -0.3187932711390911 は正で h 0.027952204674044343 より高い（置いていない州では N と h が両方正になる盤面は組めない＝h は選びの外）
+失敗!   -失敗:     2、合格:    74、スキップ:     0、合計:    76、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
+== m5
+  失敗 PriceOfBread.Tests.StateBuildSignalTests.P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する [3 s]
+   置ける候補 C 36 のうち置けなかった 6 が特異な POP の数 5 を超える（置けた 30・置けない 20）
+  失敗 PriceOfBread.Tests.SteelMarketAiTests.世界の値段が門を開け儲けの率が正なら建つ [19 ms]
+  失敗 PriceOfBread.Tests.NsrateV1FillTests.S_助け手SteerNonSeatSetの率は充足0_5の盤面でエンジンの率に戻る [1 ms]
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旧の選びは器の外で新の選びは器の内_器の外を数える [12 ms]
+  失敗 PriceOfBread.Tests.BuildFillOutsideTests.W5_器の外の上流の口も能力の埋まりで縮まない [9 ms]
+   前提：ロンドン は U の率が 2h に置けないが 1 人あたりの付加価値は有限で桁の中（11.6765）＝飛ばす原因ではない（信号 -0.00793016535・2h 0.00666666667）
+失敗!   -失敗:     5、合格:    71、スキップ:     0、合計:    76、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
