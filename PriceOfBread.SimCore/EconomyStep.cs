@@ -951,7 +951,7 @@ public static class EconomyStep
         double privateIndPerConstruction = coef.IndPerConstruction;   // privateIndPerConstruction〔履歴 EconomyStep.cs#137〕
         ConsBundle bundle = ConsBundle.Steel(coef);   // 資本家の建設の頭（BundleOf）か下の工場建設の頭で決め、需要・決済・繰越が同じ組を読む〔履歴 EconomyStep.cs#138〕
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
-        double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
+        double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（建設の量×1 束の労働の量 Lb・配給前）。(2053) c301cw〈工賃予算÷労働価格〉をやめた。〔履歴 EconomyStep.cs#139〕
         // (1803) c239sw 鉄道の石炭の門 railCoalGate は保守と一緒に消した。〔履歴 EconomyStep.cs#140〕
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
         // 経17：資本家建設束のうち先月から繰越した資材（律速で使い残した非律速成分）を今月適用した量（good.Id添字）。〔履歴 EconomyStep.cs#142〕
@@ -984,10 +984,13 @@ public static class EconomyStep
             }
             if (FactoryEquipment.SeesVacancy(coef, region)) desiredGrowth *= FactoryEquipment.Occupancy(region, costL);   // (1614) 旗 BuildSeesVacancy：望みを州の埋まり o（Σ注入された人数÷Σ席・o≦1 は式から）で縮める
             privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // privateIndPerConstruction〔履歴 EconomyStep.cs#151〕
-            construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
-            if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
-            if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
+            // (2053) c301cw 1 束あたりの労働の量 Lb＝工賃の割合×束の参照の費用÷労働力の参照の値段（参照の値段から解く量・係数も状態も足さない）。1 単位の費用＝材料＋Lb×今の賃金。
+            double conLaborPerUnit = coef.ConstructionLaborWageFrac * BundleRef(coef) / Catalog.RefPrices[Catalog.LaborId];
+            double conUnitMoney = buildCostPerUnit + conLaborPerUnit * (Catalog.LaborId < ng ? region.Markets[Catalog.LaborId].Price : 1.0);
+            construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / conUnitMoney);   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
+            if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (conUnitMoney), grossReturn, hurdle, conUnitMoney, construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
+            if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (conUnitMoney), conUnitMoney, construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
+            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), conUnitMoney);   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -995,11 +998,10 @@ public static class EconomyStep
             AddConsWithCarry(investDemand, conCarryApplied, region.ConstructionCarryover, bundle.G1, bundle.Q1 * construction);
             AddConsWithCarry(investDemand, conCarryApplied, region.ConstructionCarryover, bundle.G2, bundle.Q2 * construction);
             AddConsWithCarry(investDemand, conCarryApplied, region.ConstructionCarryover, bundle.G3, bundle.Q3 * construction);
-            // 労働量＝工賃予算/労働価格で換算（材料cost比例の工賃を労働財の量へ）。〔履歴 EconomyStep.cs#156〕
-            double lWagePrice = Catalog.LaborId < ng ? Math.Max(region.Markets[Catalog.LaborId].Price, Eps) : 1.0;
+            // 労働量＝建設の量×1 束の労働の量 Lb（(2053) c301cw：旧の〈工賃予算÷労働価格〉と賃金の Eps の止めを消した＝賃金が 0 に近づいても量は予算÷束の単価で有限）。〔履歴 EconomyStep.cs#156〕
             if (Catalog.LaborId < ng && conWorker >= 0)
             {
-                conLaborUnits = coef.ConstructionLaborWageFrac * costPerUnit * construction / lWagePrice;
+                conLaborUnits = conLaborPerUnit * construction;
                 investDemand[Catalog.LaborId] += conLaborUnits;
             }
             // 式・順序は抽出前と同一＝ CapitalEnabled=true の州ではビット恒等。〔履歴 EconomyStep.cs#157〕
