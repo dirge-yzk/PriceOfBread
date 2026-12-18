@@ -105,7 +105,7 @@ public class StateBuildSignalTests
     /// <summary>(1980) c284nv 器の外の個体の組を同時に置く：同じ POP の個体の率は互いの v を引き合う（新の規則 ΔV＝人数×(Δf×v_p−Σ_q α_pq×v_q)×rk）＝POP ごとに 1 次の連立を解いて v を置く
     /// （置かない相手の v は盤面のまま・置く個体の v は連立の解＝何度掛けても同じ）。α_pq＝q の前の取り分−後の取り分（W0＞Eps ? 重み÷W0 : 起きていれば 1÷数・後は W0＋d で同じ）。
     /// 解の v が正でない・有限でない個体は置けない（そのまま）。
-    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。部分ピボットの消去で枢軸が対角の最大の 1e-6 倍以下の列の個体・Δf が 0 か有限でない行・生産性への換算の分母が正でない行を外して盤面のままにし
+    /// (2032) c295pa 連立が特異になる列の個体は外す：POP の起きている相手が全て組に入ると行の和が 0（取り分の和は 1）＝厳密に特異＝解が丸めで決まり 1e15 の桁へ飛んでいた。消去の前に Δf が 0 か有限でない行・生産性への換算の分母が正でない行を外し（(2039) c297pz＝0 の行が枢軸にならず別の個体を巻き添えで外すのを防ぐ）、消去で枢軸が対角の最大の 1e-6 倍以下の列の個体を外して盤面のままにし
     /// （外した個体の v は相手の式の右辺へ）、残りを同時に置く。置けた個体は信号が目標と一致する。</summary>
     internal static void SteerNonSeatSet(World w, Region rg, IReadOnlyList<(Producer P, double Rate)> set)
     {
@@ -173,7 +173,7 @@ public class StateBuildSignalTests
             {
                 bool fin = double.IsFinite(B[i]);
                 for (int j = 0; j < k && fin; j++) fin = double.IsFinite(A[i, j]);
-                if (fin && Den(S[i].P) > 0.0) live.Add(i);   // 生産性への換算の分母が正でない個体は置けない＝連立から外す
+                if (fin && A[i, i] != 0.0 && Den(S[i].P) > 0.0) live.Add(i);   // (2039) c297pz Δf＝A[i,i] が 0 の行（ΔS＝0）・生産性への換算の分母が正でない個体は置けない＝消去の前に連立から外す（外した個体の v は盤面のまま右辺へ＝消去で枢軸にならない 0 の行が別の個体を巻き添えで外さない）
             }
             var vSol = new double[k];
             while (live.Count > 0)
@@ -242,7 +242,8 @@ public class StateBuildSignalTests
         SteerNonSeatSet(w, rg, set);   // (1980) c284nv 器の外の個体は同じ POP の相手と同時に置く（1 つずつ置くと後の置きが前の個体の率を動かす＝探りで 1332/1416 が目標と合わず）・(2032) c295pa 連立が特異な行は SteerNonSeatSet が外す
     }
 
-    /// <summary>(2032) c295pa P1：助けの関数 <see cref="ProfitAsPriceAll"/> の連立は特異な組を外し、置けた全ての器の外の個体で信号が目標 h×(k−1) と一致する（POP の相手が全て組に入ると行の和が 0＝特異＝今までは 1 人あたりの付加価値が 1e15 の桁へ飛んだ）。
+    /// <summary>(2039) c297pz 前提に〈置ける候補 C（器の外で Δf≠0・分母が正・ΔS が有限）のうち置けなかった数が、POP の起きている相手が全て C に入る特異な POP の数以下〉を足した（Δf が 0 の行は消去の前に外すので巻き添えで外れない）。
+    /// (2032) c295pa P1：助けの関数 <see cref="ProfitAsPriceAll"/> の連立は特異な組を外し、置けた全ての器の外の個体で信号が目標 h×(k−1) と一致する（POP の相手が全て組に入ると行の和が 0＝特異＝今までは 1 人あたりの付加価値が 1e15 の桁へ飛んだ）。
     /// 盤面：ロンドン（<see cref="NewWorld"/>＝W5 の Nation(1) と同じ置き方・値段を財ごとに参照の 0.5〜0.9 倍へずらす）。期待値は盤面から組む（目標＝h×(値段÷(参照×物価水準)−1)）・信号は州の点数の関数の読み。
     /// 置けた＝生産性か頭数の控えが置き直された個体。置けない個体（Δf が 0 ほか）は連立の外＝盤面のまま。</summary>
     [Fact]
@@ -256,9 +257,34 @@ public class StateBuildSignalTests
         foreach (var p in rg.Producers) PrepNonSeat(w, rg, p);
         var cand = rg.Producers.Where(p => p.Scale > 0 && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length && !FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced)).ToList();
         var before = cand.ToDictionary(p => p, p => (p.Productivity, p.HeadsLastMonth));
+        // (2039) 候補 C を盤面から手で数える（助けの関数と同じ置きの後に ΔS を読む＝d＝重み×ΔS＞0 なら Δf＝(a＋d)÷(W0＋d)−a÷W0 は 0 でない＝重みが 0 の労働の財は d＝0）
+        foreach (var p in cand)
+        {
+            double k0 = rg.Markets[p.GoodId].Price / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9));
+            Profit(p, p.Scale * SeatPrice(w, rg) * HMonth(w) * k0);
+        }
+        var inC = new HashSet<Producer>();
+        foreach (var p in cand)
+        {
+            double ds = FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced), s00 = p.Scale;
+            if (!FactoryEquipment.Eligible(p)) { var t = UtilityAgent.NonSeatScaleTarget(w, rg, p, ds); ds = Math.Max(0.0, t.F1 - t.T0); s00 = t.T0; }
+            // 行が有限＝取り分の前と後が数えられる（W0＞0 か、起きている相手が 1 つ以上）
+            var memP = rg.Producers.Where(q => q.LaborPopIndex == p.LaborPopIndex && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q))).ToList();
+            double W0t = memP.Sum(q => q.LaborWeight * q.Scale) + p.LaborWeight * (s00 - p.Scale);
+            bool rowFinite = (W0t > 1e-9 && W0t + p.LaborWeight * ds > 1e-9) || memP.Any(q => EconomyStep.SleepState(rg, q, c) != 1);
+            double pr = rg.Markets[p.GoodId].Price, mc0 = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
+            double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc0, c) * (pr - mc0);
+            if (p.LaborPopIndex >= 0 && p.LaborPopIndex < rg.Pops.Count && rowFinite && double.IsFinite(ds) && p.LaborWeight * ds > 0.0 && double.IsFinite(den) && den > 0.0) inC.Add(p);
+        }
+        int singularPops = 0;
+        foreach (var grp in inC.GroupBy(p => p.LaborPopIndex))
+        {
+            var mem = rg.Producers.Where(q => q.LaborPopIndex == grp.Key && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q)) && q.LaborWeight * q.Scale > 0.0);
+            if (mem.All(q => inC.Contains(q))) singularPops++;
+        }
         ProfitAsPriceAll(w, rg);
         double h = HMonth(w);
-        int placed = 0, unplaced = 0, unread = 0, read = 0; double worst = 0.0, maxV = 0.0;
+        int placed = 0, unplaced = 0, unread = 0, read = 0, unplacedC = 0; double worst = 0.0, maxV = 0.0;
         foreach (var p in cand)
         {
             bool set = p.Productivity != before[p].Productivity || p.HeadsLastMonth != before[p].HeadsLastMonth;
@@ -266,7 +292,7 @@ public class StateBuildSignalTests
             double v = (p.HeadsLastMonth > 0 ? p.Capacity / p.HeadsLastMonth : p.Productivity * Discovery.Gate(rg, p)) * EconomyStep.ProfitFactor(p, pq, mq, c) * (pq - mq);
             Assert.True(double.IsFinite(v), $"{Catalog.Goods[p.GoodId].Name} の 1 人あたりの付加価値が有限でない {v}");
             maxV = Math.Max(maxV, Math.Abs(v));
-            if (!set) { unplaced++; continue; }
+            if (!set) { unplaced++; if (inC.Contains(p)) unplacedC++; continue; }
             placed++;
             double target = h * (pq / (Catalog.RefPrices[p.GoodId] * Math.Max(rg.PriceLevel, 1e-9)) - 1.0);
             double sig = UtilityAgent.FacilityBuildScore(w, rg, p).Signal;
@@ -278,6 +304,8 @@ public class StateBuildSignalTests
         Assert.True(placed >= 1, "前提：置けた個体が無い");
         Assert.True(read >= 5, $"前提：信号を読めた置けた個体が少ない（読めた {read}・読めない {unread}・置けた {placed}）");
         Assert.True(unplaced >= 1, "前提：置けない個体（Δf が 0 ほか）が無い＝特異な行を外す道を通らない盤面");
+        Assert.True(inC.Count >= 20, $"前提：置ける候補 C が少ない（{inC.Count}）");
+        Assert.True(unplacedC <= singularPops, $"置ける候補 C {inC.Count} のうち置けなかった {unplacedC} が特異な POP の数 {singularPops} を超える（置けた {placed}・置けない {unplaced}）");
         Assert.True(maxV < 1e12, $"1 人あたりの付加価値の最大 {maxV:G6} が 1e12 以上");
         Assert.True(worst <= 1e-9, $"置けた個体の信号が目標と合わない（最大の差 {worst:G6}・置けた {placed}・読めた {read}・置けない {unplaced}）");
     }

@@ -1,0 +1,15 @@
+# (2039) c297pz 事前登録（2026-12-18・恒等・試験だけ・0 の 152・上書き 30 (c)④）
+[1] 恒等の線・予言 0：SimCore・App・Display・Runner は 0 行（StateBuildSignalTests.cs だけ）。.cost 0 秒。A102：崖を足さない（試験だけ＝点数・閾値・確率を作らない）。A113 は当てない（恒等）。
+  直しの形：SteerNonSeatSet の live を選ぶ所で、Δf（A[i,i] の元の値）が ちょうど 0 の行（ΔS＝0）も消去の前に外す（外した個体の v は盤面の Val で右辺へ＝今の外した列と同じ扱い）。
+  採らない形：〈外す個体を欠けた行の個体に合わせる〉。理由＝(2032) の事前登録の字（Δf が 0 の行を外す）に合い簡素。
+  P1 の前提を足す：置ける候補 C（器の外・ΔS＞0 かつ有限・分母が正）を盤面から手で数え、C のうち置けなかった数 ≦ 特異な POP の数（POP の起きている相手で重みが正の全員が C に入る POP＝連立の行の和が 0）を Assert。試験の数は +0。注（summary）も字を合わせる。
+[2] 消す物：なし。残す物：SteerNonSeatSet の PivotTol 1e-6 の消去と Den の行外し。読み手の grep：SteerNonSeatSet の呼び手＝StateBuildSignalTests（ProfitAsPriceAll・SteerNonSeat）から AiBuildOutlayGateTests・BuildFillOutsideTests・BuildSeesVacancyTests・InstrumentsViTests・NsrateV1FillTests・OpeningFiscalAlignTests・SteelMarketAiTests が読む（全て試験・SimCore/Runner/App/Display/scripts には 0 件）。名簿・POB_COEF・SaveGame の名前：なし。
+  他の線との重なり：u6＝OpportunityUnempOnceTests.cs・zn＝README 2 つ＝重ならない。
+[3] 足す試験：なし（P1 を強める）。突然変異（使い捨ての木・台本 scripts/instruments/c297pz/mutate.py）：
+  μ0 無変更＝対象と呼び手 8 クラスが緑。
+  μ1 Δf が 0 の行を外さない（今回の外しを戻す）＝P1 が赤の予言。ロンドンの盤で緑のままなら、1 つの POP に器の外の個体 3 つ（うち 1 つが ΔS＝0）の小さな盤の試験を足して赤を確かめる（★(790)）。
+  μ2 置きを飛ばす・μ3 PivotTol＝0・μ4 分母が正でない行を外さない：前の (2032) と同じく P1 が赤の予言（回し直して表に書く）。
+  P1 の数えの予言：置けた数は 31 から増えるか同じ（減らない）・C の数は 31 以上・置けた≦C・巻き添えは 0〜数件（ロンドンで 0 のこともある＝その時は小さな盤で示す）。
+  ソースを走査する番人（㉘）：StateBuildSignalTests の文字を走査する番人は無い見込み（grep で確かめる）・書き換える件数の予言＝0。
+[4] 宣言（ident.sh の旗）：なし（SimCore 0 行＝腕 Z は回さない）。
+[5] 恒等の線は腕 Z を回さず、試験の門（対象と呼び手の 8 クラス緑・μ1 で赤・全試験 1 回）が緑なら採る。
