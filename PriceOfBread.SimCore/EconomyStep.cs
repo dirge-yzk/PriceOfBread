@@ -927,7 +927,7 @@ public static class EconomyStep
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
-            produced[s.GoodId] += s.Output;
+            produced[s.GoodId] += s.Output; if (insOn) Instruments.ProdGuardMade(world!, region, s, s.Output);   // (2036) c296pg prodguard_s（計器だけ）
         }
         if (costL is not null)   // 熱いループの中で台帳に足さず局所の和を周の後に足す〔履歴 EconomyStep.cs#136〕
         {
@@ -1458,7 +1458,7 @@ public static class EconomyStep
                               + inputTrickle[gi];
             double available = p2 ? m.Stock : m.Stock + produced[gi];   // (1714) 2 回目の在庫＝1 回目の残り
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
-            double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : (available > 1e-12 ? 1.0 : 0); if (!p2) ration[gi] = rationNow;   // (1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）・(2007) c289dz 需要 0 の月は min(1, 届く量÷需要) の需要→0 の極限（届く量が正なら 1・0 なら 0）。渡しと払いは coreSold＝0 のまま
+            double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : (available > 1e-12 ? 1.0 : 0); if (!p2) ration[gi] = rationNow; if (insOn && !p2) Instruments.ProdGuardMarket(world!, region, gi, inputNeed[gi], inputTrickle[gi], rationNow);   // (2036) c296pg prodguard_s・(1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）・(2007) c289dz 需要 0 の月は min(1, 届く量÷需要) の需要→0 の極限（届く量が正なら 1・0 なら 0）。渡しと払いは coreSold＝0 のまま
             if (gi == coef.SoapGoodId) region.SoapFill = coreDemand > 1e-12 ? ration[gi] : 0;   // (2007) 需要 0＝誰も使っていない＝0（需要で読む）。石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
@@ -1966,7 +1966,7 @@ public static class EconomyStep
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
         }
-        if (Instruments.On && world is not null) Instruments.ZdFill(world, region);   // (2007) c289dz zdfill_s（計器だけ・世界は変えない）
+        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
         if (region.MerchantPopIndex >= 0)
