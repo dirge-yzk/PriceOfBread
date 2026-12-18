@@ -92,6 +92,7 @@ public class RetiredNameRosterTests
         ("DeletedM2_1984", new Regex(@"\b(PoliticalDistanceWeight|OpenBallotReality|PaperFranchiseReality|EffectiveVoice|PoliticalTerm|LawDistance|AxisDistance|CededColonyMilitancy|ColonialUnrestHomeWeight|PrivilegeStripMilitancy|ConscriptGrievanceRate|PushUnrestWeight|MilVoice|MilNation)\b", RegexOptions.Compiled), "2026-12-16（台帳 A103）・2026-12-17", "(1984) c285m2 闘争度の線 2（上書き 27 (c)・名簿 106・117・212・277・279）：法の隔たりの項と係数・関数・直の足し込みの係数・移りの押しの係数・欄 MilVoice と MilNation（MilLoss へ）を消した（作者 12-16「権力の喪失と飢えの 2 つだけ」）"),
         ("DeletedSr2047", new Regex(@"\bSilverRushEnabled\b", RegexOptions.Compiled), "2026-12-18", "(2047) c299sr A112 旗の寿命の表の 1 件・既定 0 で銀の産地の行を置く道が死んでいた器を旗ごと消し、表のコムストックの銀の行も消した（上書き 30 (c)⑥）"),
         ("DeletedCd2050", new Regex(@"\bOpeningColonyDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2050) c300cd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈開幕の植民地格の州の支配度を 0 から〉が死んでいた旗を旗ごと焼き込んだ（上書き 30 (c)⑥）"),
+        ("DeletedRd2055", new Regex(@"\bReturnedDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2055) c301rd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈内戦の鎮定で返った州の支配度に分離の時の値を持ち越す〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
