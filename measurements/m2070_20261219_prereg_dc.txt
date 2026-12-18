@@ -1,0 +1,25 @@
+(2070) c305dc 事前登録（恒等の線・A112 の旗 DiscoveryClockStock の焼き込み）　開始 12-19 08:30　署名 Claude Sonnet 5.5
+[1] 恒等の線・予言 0（腕 Z は合流が回す・測った種で一致を名乗る）
+  旗 DiscoveryClockStock の既定は 1（p06:97）＝旧の道（poolOn・ClockStage・clockOn・WorldAdvLabor の巡回）は既定で死んでいる。
+  StockClockOn の旗の項を外しても、既定で true のまま（DiscoveryEngineerHalfPerMonth>0・RefShare>0・RampWidth>0 は既定で全て成り立つ）。
+  浮動小数の順序が変わる箇所：なし（WorldAdvAndLabor・KnowledgeGainMonths・ClockStageStock の式と足し順は触れない）。紙の台本の食い違い 0。
+[2] 消す物と残す物
+  消す：Coefficients DiscoveryClockStock・DiscoveryClockWorldPerMonth・DiscoveryOwnHalfPerMonth（読み手は OwnCapacity だけ＝旧の道の部品なので同じ線で消す）
+        Discovery.ClockStage・OwnCapacity・WorldAdvLabor（静的な巡回）・poolOn・wClock・:571 の旧の枝
+        MultiNationSim.cs の clockOn と WorldAdvLabor の偽の側（Instruments.On のときも WorldAdvAndLabor を使う）
+        Instruments clock_s の列 stageOld（消す選択＝nan 固定にしない）
+  残す：WorldView.WorldAdvLabor の欄（計器 ClockOpened と試験の読み手がある＝名乗って残す）・WorldAdvAndLabor・ClockStageStock・RefShare・RampWidth・DiscoveryWorldScans の数え方（stockOn の巡回のまま）
+  読み手の grep（5f005f173）：SimCore は p06・Discovery.cs・MultiNationSim.cs・InstrumentsClock.cs だけ。Runner・App・Display は 0 件。POB_COEF の台本は scripts/instruments/c226ck/mut_ck.py（旧の突然変異の台本・読むだけで消す物ではない）と de502/judge.py の注の字だけ。SaveGame は係数を載せない。
+  他の線との重なり：rp（Simulation.cs・Production.cs 等）・fp（p04・EconomyStep・World）と持ち主のファイルは重ならない。RetiredNameRosterTests は fp も行を足す＝合流で両方残す。
+[3] 試験
+  書き換え（区分）：DiscoveryClockTests＝(a) 旧の道を固定していた番人を今の盤面へ移す型：BoardOff は RefShare=0 で作る（stockOn 偽・技師の項は残る＝同じ (415) の式の盤）、BoardOn・MotorOff・StockOnly は既定の盤へ一本化・WorldAdvLabor の巡回の番人は WorldAdvAndLabor へ付け替え・1783 年の前提の不等式は在庫の下端へ。
+    消す：時計Sは細ランプ…（ClockStage と OwnCapacity だけを固定＝新の式は DiscoveryClockStockTests が固定）。
+  DiscoveryClockStockTests＝旗の書き込みと旗 0 の盤を RefShare=0 の盤へ・既定の確かめから旗の行を外す。DiscoveryEngineerTests＝FullOwn（極小の旧の Am を書くだけで新の道に効かない）を消し、呼び手 3 か所（DiscoveryScoreTests・DiscoveryTierTests）と OwnShare の cTarget の書き込みを外す。
+  足す：RetiredNameRosterTests の名簿に DeletedDc2070（DiscoveryClockStock|DiscoveryClockWorldPerMonth|DiscoveryOwnHalfPerMonth|ClockStage 単語|OwnCapacity）・FlagLifeTableTests の行数を 1 減らす。
+  試験の数の予言：4256 → 4255（時計Sは細ランプ -1）。WriterRatchetTests の宣言の表は変わらない（件数の番人は変更 0）。
+  突然変異（使い捨ての木）：μ1 StockClockOn を常に偽→DiscoveryClockStockTests 赤。μ2 名簿の番人から消した名を外して 1 か所に戻す→名簿の番人赤。μ3 WorldAdvAndLabor の足し順を変える→世界の合計 W の一致の試験赤。
+  ㉘ 走査の番人の束：件数の番人は WriterRatchetTests の宣言の表・route_anchors・MoneyStock の件数を触らない（コードの行の追加削除だけ）。
+[4] 腕 Z の宣言（合流がそのまま渡す）：段 2（計器に触れる）--removed-cols clock_s:stageOld　--tests-delta -1（予言）。素の 5 種・計器つき 10 種は他の表が全行一致。
+  clock_s の既知の揺れ（秒の行）は従来どおり。
+[5] 名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv：p06 と Discovery.cs の行に当たる値を grep して、当たる物があれば名指す（この線は消す側＝名簿を増やさない）。
+  A102・A113 は当てない（恒等・削除）。
