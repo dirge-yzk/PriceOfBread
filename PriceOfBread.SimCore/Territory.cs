@@ -228,10 +228,10 @@ public static class Territory
 
     internal static void Rehome(Region r, Rehoming how, bool sameCore = false)
     {
-        if (how != Rehoming.Sovereign)
-        {
-            foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastSold = m.LastImport = m.LastExport = m.LastShortage = 0; m.PopBought = null; }
-        }
+        // (2057) c302tx 州が移っても市場の月の帳（作った分・売れた量・輸入・輸出・不足・世帯の買い・前の在庫）は 0 に戻さない＝州と一緒に移る。
+        //   旧＝0 に戻し、移した州は次の月まる 1 か月、値段の歩（MarketFlow の流れ・在庫の側・輸出）と次の Run の初め（PrevImport の写し・SubsistenceHead の売れ）で
+        //   〈作った分 0・輸出 0・輸入 0・売れた量 0〉と読まれて値段が跳ねた。帳（在庫＝前の在庫＋作った分＋輸入−売れた量−輸出）は移す前に閉じている＝書き直さない。
+        //   月の帳を戻すのは今どおり次の EconomyStep.Run の初め。経緯は docs/history/Territory.cs.md の Rehome の節。
         switch (how)
         {
             case Rehoming.Ceded:

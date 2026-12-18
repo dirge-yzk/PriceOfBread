@@ -1,0 +1,131 @@
+(2057) c302tx 事前登録：州が移る時に市場の月の帳を 0 に戻さない（Territory.cs:233・挙動の線・実装の前に単独でコミット）
+基点：origin/main dfd33d7d0（波301 の合流 (2056)）。基線 m2025 のまま。署名：Claude Opus 5.5
+指示：00一覧〈次の波（波302〜）〉の 2 の 85〈AI の推奨・確認待ち〉。保留の tr〔(2052) c301tr・origin/c301tr cdf90393c〕の 2 回目。上書き 31 (b)① の作り直し＝線 B の前提①。
+門の型：〈世界〉。A102：崖を消す側（移した月の〈作った分 0・輸出 0・売れた量 0〉の崖を消す。新しい閾値・上限・下限・旗・傷みの項を置かない）。A113：採否に当てる。
+
+[0] 先に書く物
+- 指示の形から外れる所（紙の確かめで広げた・下の [2]）：指示の形は〈作った分と輸出を残し、前の在庫＝在庫−作った分＋輸出・売れた量と輸入と不足は 0・世帯の買いは null〉。
+  紙で、輸入（LastImport）と売れた量（LastSold）も門 2 の値段に効くと読めた（次の Run の初めで読まれる＝[2] の表）。指示の〈その欄も残す形（在庫＝前の在庫＋作った分＋輸入−売れた量−輸出で閉じる）〉に従って全ての欄を残すと、
+  前の在庫の式は〈在庫−作った分−輸入＋売れた量＋輸出〉＝移す前の前の在庫そのもの（帳は移す前に既に閉じている・Invariants.cs:120 の検査）。
+  ＝式で書き直すと同じ値を丸めの差つきで書き直すだけで、帳が閉じていない時はそれを隠す。よって〈式で書き直す〉でなく、市場の 0 戻しの文そのもの（:231〜234 の if と 1 行）を消し、同じ 4 行を理由の注にする（行の数を変えない）。
+  ＝結果は〈何も 0 に戻さない〉形。c301tr の指示 §6-3 はこの形を禁じたが、この線の指示は紙で欄を広げることを許している（:233 の 1 行の範囲で閉じる）。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。門 2 が赤なら直さずに止めて返す（紙の結論に反する赤）。
+- (ii) 前の形との違い：tr（(2052)）は作った分だけを残し、輸出・輸入・売れた量・不足・世帯の買いを 0 に戻した＝門 2 の 1 か月目に輸出のあった 7 財が食い違った（値段の歩が輸出を読む）。この形は全ての欄を残す。
+- (iii) 式の端：文を消すので式は無い。0・負・分母 0 は起きない。前の在庫は移す前の値のまま（負の帳の値は作らない＝tr の形で出た〈前の在庫が負〉は、この形では出ない）。本当の在庫（Stock）には触れない。NaN は入らない。
+- 名簿：Territory.cs の名簿の値 OpportunityFactorFloor（名簿 358・:6・:133・:139＝移住の床・線 P の題）には触れない。
+- 新しい状態・旗・計器の列は作らない（outputSum の列は消す＝[3]）。
+
+[1] 形（実装と一致させる＝★(778)）
+- 旧（Territory.cs:231〜234）：
+    if (how != Rehoming.Sovereign)
+    {
+        foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastSold = m.LastImport = m.LastExport = m.LastShortage = 0; m.PopBought = null; }
+    }
+- 新：同じ 4 行を注にする（理由：州が移っても市場の月の帳を 0 に戻さない・帳は移す前に閉じている・次の Run の初め〔EconomyStep.cs:758〜763〕が今どおり戻す・(2057) の番号と docs/history の場所）。
+- docs/history/Territory.cs.md の Rehome の節に 1 行（〔履歴〕の印は動かさない）。
+- 傷みの項は足さない。旗は作らない。旧の 0 戻しは同じ線で消える。
+- 計算量：州が移る時だけの市場の数のループが消える。月の歩は変わらない＝割り当て 0 秒（推定の変化 0 秒の予言）。
+- 保存の書き出し：欄は増えず減らない（SaveGame は反射で全て書く）＝変更なし。
+
+[2] 紙の確かめ（(2056) の教訓①・grep は dfd33d7d0・SimCore の計器の外）
+移す時点：割譲＝四半期末の外交（MultiNationSim.cs:683 Diplomacy.Step → Diplomacy.cs:2920 → Territory.TransferRegion → Rehome）＝月の締めの後・清算（:687）の前。建国と再併合＝清算の後（:818 ReabsorbNations・:819 SpawnSecededNations・MultiNationSim.cs:340・:999）。独立の確定（Diplomacy.cs:453 Rehome(Sovereign)）は市場に触れない。
+移した後で次の Run の 0 戻し（EconomyStep.cs:758〜763）までに各欄を読む所：
+| 欄 | 読む所（時点） | 門 2（清算の後に Rehome・4 か月の値段）に効くか |
+| LastExport | MarketFlow.cs:71 stockSide・:73 capD・:170 demandRaw（日の値段の歩） | 効く（1 か月目・tr の 7 財） |
+|  | EconomyStep.cs:759 PrevExport＝LastExport（Run の初め）→ Simulation.cs:2031 主食の純輸入（DemographicStep・Run の後） | 効く（1 か月目の Run の後の人口→2 か月目から） |
+|  | Discovery.cs:619（四半期末）・MultiNationSim.cs:727・:799（四半期末・移す前）・Politics.cs:928 | 門 2 の窓では Run の後（0 に戻った後）か移す前 |
+| LastImport | EconomyStep.cs:759 PrevImport＝LastImport（Run の初め）→ :1979 商人の輸入の上限（Run の中）・Simulation.cs:2322 鋳造（Run の後）・AiRootSupply.cs:66 max(LastImport, PrevImport) | 効く（1 か月目の Run→2 か月目の値段から） |
+|  | MarketFlow.cs:27 Prefetch（和を捨てる sink） | 効かない |
+|  | Transport.cs:375 ShipPick（在庫≦1e−9 かつ 作った分 0 の財だけ） | 稀に効く |
+| LastSold | EconomyStep.cs:111 SubsistenceHead（Run の :659＝0 戻し :758 の前に前の月の農の労働の売れを読む）・:133 | 効く（1 か月目の Run→2 か月目から） |
+|  | Military.cs:109 RecruitPool（売れた÷作った）・SelfPlay.cs:42〜43（石炭と原油の売れ） | 呼ばれる時点しだいで効く |
+| LastShortage | Territory.cs:182 JobRoom（移住の受け入れ）・MultiNationSim.cs:1561（技師の招聘・四半期末 :695＝移す前）・BilateralMarket.cs:831・:834（清算） | JobRoom は時点しだいで効く・清算は割譲の時だけ（移した四半期の清算） |
+| PopBought | World.cs:256 StateMonopolyBase（専売の段の組み立て）・ProductionDiag.cs:161（画面） | 時点しだいで効く（画面は結果に効かない） |
+| PrevStock | Invariants.cs:120（財収支の検査）・Simulation.cs:2569・:2601（開幕の解きだけ） | 効かない（値段の式は読まない） |
+結論：輸出のほか、輸入（Run の初めの PrevImport の写し）と売れた量（Run の初めの SubsistenceHead）が、移した月の Run を通って 2 か月目からの値段に効く。
+  ＝指示の形（作った分と輸出だけ残す）では門 2 が 2 か月目から赤になる見込み。全ての欄を残せば、Rehome(Ceded, sameCore: true) は持ち主を変えない時に市場の何も変えない＝門 2 は 4 か月とも全ての財でビット一致の見込み。
+国の和への帰属（0 戻しの元の理由の候補）：
+- 移した後に国の和で読むのは全て〈その時点の写し〉（四半期末の MultiNationSim.cs:727・:799・Politics.cs:928・Discovery.cs:619・SelfPlay.cs:41〜43・Simulation.cs:2019〜2031）。月ごとに国へ積む読み手（力学の側）は無い（grep）。
+- よって残した欄は、移した後の写しでは新しい持ち主の州として読まれ、古い持ち主の写しからは外れる＝二重には数えない。割譲の時（清算の前）は輸出入はもともと 0。建国と再併合の時は、その四半期の清算の輸出入が新しい国の州として次の Run まで残る（記録の国の和に入るのは次の四半期末の写しの前に Run が 0 に戻すので、四半期末の写しには入らない）。
+- 計器の nationgood_s の producedQty（Σ LastProduced）は、移した四半期の受け手の行に移した州の分を含むようになる（[3]）。
+- docs/history/Territory.cs.md の Rehome の要約の注は 0 戻しの理由を〈財収支の恒等式を保つ〉だけと書く＝文を消しても恒等式は保たれる（帳は移す前に閉じている）。
+
+[3] outputSum の列を消す（c301tr e4ce941e7 の形を写す）
+- nationgood_s の outputSum（(1028) c97ws・移した州の LastProduced が 0 に戻るために足した列）は、直しの後は producedQty と同じ量＝同じ線で消す。
+- 消す所：InstrumentsNationgood.cs の見出しの outputSum・:105〜106 の outSum の歩き・:120 の FR(outSum[g])。eventRegions の列は残す。docs/history/InstrumentsNationgood.cs.md に 1 行。
+- 読み手の git grep（nationgood_s の outputSum）：scripts/instruments/c97ws/gates.py（(1028) の門の台本）・scripts/instruments/c288sk/paper_sk.py:114（(c288sk) の紙の台本）＝どちらも終わった線の台本（今の腕の読み手でない・直さない）。試験は NationgoodOutputEventTests.cs だけ。
+  同じ名の列は minecap_s・recipeout_s にあるが別の表で触れない。
+- 合流の宣言：--removed-cols nationgood_s:outputSum
+
+[4] 置き換える旧の規則と、それを固定する試験（㉜・回す前の宣言）
+- 旧の規則：Rehome で市場の月の帳（作った分・売れた量・輸入・輸出・不足・世帯の買い）を 0 に戻し、前の在庫＝在庫 とする。
+- 固定する試験と書き換え（回す前の宣言）：
+  1. NationgoodOutputEventTests.cs の G1G2（:74 の対照〈移した四半期の受け手の行に産出量と食い違う行が有る〉）＝赤の見込み。c301tr e4ce941e7 の書き換えを写す（〈producedQty は全ての行で試験が盤面から歩いた Σ Output と合う〉・eventRegions>0 で歩いた Σ Output が正の行が 1 行以上の対照・見出しの Assert は末尾が eventRegions で outputSum が無い）。
+  2. WriterRatchetTests の計算量の宣言の表（★(749)・1 種 40 四半期の軌道の件数の写し＝機構の向きと大きさを主張しない番人）：tr では 外交：覇権の判定の国×国・請求：見た生産者（月）・建設：見た生産者（旬）の 3 件が 10% を超えて下がった。
+     この形でも 40 四半期の中で州が移る軌道が変わる＝同じ 3 件か、ほかの行が許しの外へ出る見込み。外へ出た行だけを取り直し、verdict に〈ファイル:行・前と後〉で列挙する（件数と値は事前に点では予言しない＝軌道の写し）。
+- ㉜ の grep：Tests の中で Rehome の 0 戻しを写して固定する試験は 0 件。StateProcureLedgerTests.cs:74 は同じ形の 0 戻しを手で書いた自分の盤（Rehome を呼ばない）＝触れない。
+- TransferRegion・Rehome・SpawnSeceded・Reabsorb を呼ぶ試験 33 ファイルのうち市場の月の欄を読むのは 3 本：InstrumentsTests.cs:834〜841（割譲の後に四半期を挟んで両側を同じ盤面で比べる）＝緑・RevoltIgnitionTests.cs:458・:853（建国の後に Run を挟む）＝緑・TransportInstrumentTests.cs:197（鍵を読む・:677〜682 は自分の盤）＝緑。
+  c301tr の 1 回目で緑だった FiscalTests・InstrumentsTests・RevoltIgnitionTests・TransportInstrumentTests は、この形でも緑の見込み。
+
+[5] 門（単体の機構の試験・PriceOfBread.Tests/RehomeKeepProducedTests.cs を c301tr bb5697892 から写して名と注を (2057) に直す・2 本）
+門 1（盤 2・交易と国なし・Board2(0.04, 1.0, 0.5)）：同じ盤を 3 つ 120 か月回し、Run の後に 1 つだけ Rehome(Ceded)。
+  - 門 1a：家具と電力の値段が、移す月とその後 3 か月で、移さない盤と小数 4 桁まで同じ。
+  - 門 1b：移した直後と、その後 3 か月の Run の後の財の帳の差 max|Stock−(PrevStock＋LastProduced＋LastImport−LastSold−LastExport)| ≦ 1e−12。
+  - 門 1c（対照）：3 つ目の盤に旧の 0 戻しを試験が手で書いて当てると、家具の次の値段の歩が +500% を超えて跳ねる。
+  - 本当の在庫：移した盤の全ての財で Stock ≧ 0。
+門 2（本番の世界・種 1789・4 国・StartWarmup の後 4 四半期＝清算と建国・再併合の後）：片方の世界だけ、本土でなく分離の時点の格が無い交易のある州へ Rehome(Ceded, sameCore: true)（持ち主を変えない）。
+  - その州の全ての財の値段が、移した後 1〜4 か月目の末で呼ばない世界と同じ（相対差 ≦ 1e−9・値段 0 の財は絶対差 ≦ 1e−12）。対照：値段が正の財を調べた件数 ≧ 40。
+  - 試験の失敗の文に、輸出のあった財ごとの 1 か月目の相対差を並べる（突然変異の表のため・Assert は変えない）。
+  - 紙の予言：μ0（この形）で 財×月 0（ビット一致の見込み）。
+- 財収支の検査（InvariantTests）とお金の保存の試験：1 回目の確かめに入れる（緑の予言）。フルスイートは後半の担当。
+
+[6] 門 2 の州で、輸出のあった財の 1 か月目の相対差の予言（北部サン=ドマング・c301tr の世界と同じ見込み＝(2052)〜(2056) は挙動の線 0 本）
+| 財 | μ0（この形） | μ1（旧の 0 戻し） | μ3（tr の形＝作った分だけ残す） | μ4（指示の形＝作った分と輸出を残す） |
+| サトウキビ | 0 | 3.98%（c301tr mut_mu1） | 9.5% | 0 |
+| 硫酸 | 0 | 0.027%（held_c301tr・反証役 v2） | 22.2% | 0 |
+| 火薬 | 0 | 突然変異で取る | 25.3% | 0 |
+| 砂糖 | 0 | 突然変異で取る | 18.4% | 0 |
+| 蒸気機関 | 0 | 突然変異で取る | 33.4% | 0 |
+| コーヒー | 0 | 突然変異で取る | 1.9% | 0 |
+| 米 | 0 | 突然変異で取る | 1.9% | 0 |
+- μ4 の 1 か月目が 0 の予言の理由：日の値段の歩（MarketFlow）は輸入・売れた量・不足・世帯の買いを読まない。2 か月目からは [2] の Run の初めの読みで食い違う見込み（財の数は点で予言しない）。
+- μ1 の 1 か月目の食い違いは 50 財（c301tr）、μ3 は 7 財（c301tr）。
+
+[7] 突然変異（使い捨ての木 D:/PoB_work/c302tx_work/mut・台本 scripts/instruments/c302tx/mut.sh・出力 measurements/m2057_20261219/mut_*.txt）
+各突然変異は、注にした 4 行の最初の注の行を、次の文 1 つに差し替える（Sovereign を分ける if は戻さない＝門の試験は Ceded だけを呼ぶ）。
+| 突然変異 | 門 1a 値段 | 門 1b 帳 | 門 1c 対照 | 門 2 世界 | G1G2 の書き換え |
+| μ0 この形（文なし） | 緑 | 緑 | 緑 | 緑（0） | 緑 |
+| μ1 旧の 0 戻し | 赤（家具 +519.65%） | 緑 | 緑 | 赤（1 か月目 50 財） | 赤 |
+| μ2 前の在庫＝在庫 だけを書く（他の欄は残す） | 緑 | 赤（帳の差＝作った分＋輸入−売れた量−輸出） | 緑 | 緑（値段の式は前の在庫を読まない） | 緑 |
+| μ3 tr の形（前の在庫＝在庫−作った分・他は 0） | 緑 | 緑 | 緑 | 赤（1 か月目 7 財） | 緑 |
+| μ4 指示の形（前の在庫＝在庫−作った分＋輸出・売れた量と輸入と不足は 0・世帯の買い null） | 緑 | 緑 | 緑 | 赤（2 か月目から） | 緑 |
+- 旗 0（何もしない実装）＝旧の木＝μ1（旗を作らない線）。門 1a・門 2・G1G2 が旧の木で赤＝何もしない実装では通らない（★(790)）。
+- μ4 が門 2 で緑なら、紙の [2] の〈輸入と売れた量が効く〉の読みが外れ＝報告に書く（形は変えない＝全ての欄を残す形は μ4 を含む）。
+
+[8] 紙の台本（記録・門ではない）：scripts/instruments/c302tx/paper_tx.py <基線の生> [<腕の生>|-] [種の起点] [種の数]
+- region_s の四半期ごとの持ち主の変化を数え、道（建国・戻り・割譲）に分ける。全て Rehome の 0 戻しの道（how != Sovereign）。独立の確定（Sovereign＝市場に触れない）は持ち主を変えない＝同じ国で格が Core へ変わった回を上界として別に数える。
+- 基線 D:/PoB_work/keep_2025/base_ins（種 1〜10）の出力 measurements/m2057_20261219/paper_base.txt：持ち主の変化 307（建国 46・戻り 46・割譲 215）＝0 戻しの道。Sovereign の上界 2。
+  ＝10 種で 307 回の確かめと一致。旗 0（旧の木）の盤面で 307 回の 0 戻しが起きている＝この直しが効く回の数（効きが無ければ門 1a・門 2 が赤＝[7]）。
+- 予言：世界の数はほぼ動かない（10 種で 307 回・1 種あたり約 31 回の州の移り）。移した州の次の月の値段の跳ねが消える。計算量 0 秒。
+
+[9] 止める線
+- 線の中：財収支の赤・本当の Stock が負・保存の破れ・紙の結論に反する門 2 の赤・宣言の外の試験の赤で理由が 0 戻しの前提でない時・行の数が変わる書き換えが要る時。
+- 合流の M：作者の止める線（破綻＝クラッシュ・NaN・保存則・savetest・進行不能／1e10 倍／計算量 248.5 秒）。
+  A113：この線は不具合の直し＝空洞化・飢え・開幕の跳ねの悪化は件ごとに振り分けて記録し、それで戻さない。直しの形そのものが作る不具合（本当の Stock が負・財収支の赤）は止める。
+  空洞化の判定の基準（記録・この回の止める線の形を写す）：ピークの 1/10 未満・規則 A2（an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州）以外・主要国の州は例外にしない・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。
+  1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）。NG と国力・史実度は記録。
+
+[10] ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない（Territory.cs の Rehome も InstrumentsNationgood.cs の outputSum も工業化度を読まない）＝変化 0。
+- new MoneyStock( の件数：Territory.cs 0・InstrumentsNationgood.cs 0＝変化 0。
+- route_anchors.tsv（scripts/instruments/flow262/）の鍵：Territory.cs の鍵は :68 の MoveBetweenRegions の行だけ＝:231〜234 は鍵でない・行の数を変えない＝変化 0。
+- WriterRatchetTests の宣言の表：[4] の 2＝軌道の写しの取り直し（件数は点で予言しない・取り直した行を列挙）。
+- 呼んだ行を鍵にする計器：Territory.cs の行の数は変わらない。InstrumentsNationgood.cs は 2 行減る（:105〜106）＝このファイルに [CallerLineNumber] の口は無い（grep 0 件）。
+
+[11] 合流の腕 Z・M に渡す宣言（ident.sh の旗の字のまま）
+--removed-cols nationgood_s:outputSum --tests-delta 2
+（--grown-ok・--added-tables・--cost-allow は無し。挙動の線なので合流は M で読む。）
+
+[12] 上界（iv）：基線の生で狙いの量（0 戻しの回）が届く上界＝[8] の 307 回（種 1〜10）。効きが無くても門が赤になるか：門 1a・門 2・G1G2 は旧の木（μ1）で赤＝効きが無ければ赤。N1（E:/PoB_work/keep_1711/n1）は門に使わない（記録だけ）。
+
+[13] 重なり（㉞）：c302ia（Coefficients.p05・World.cs:1761・InstrumentsWar.cs・InvadeSparesAllyTests ほか）・c302fw（OpeningGaugeInstrumentTests.cs の T3）とファイルが重ならない。WriterRatchetTests.cs は自分の宣言の行だけを触る。
