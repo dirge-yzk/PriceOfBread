@@ -1,0 +1,37 @@
+(2038) 合流（波296）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-18 15:55・基点 dc87ef428（m2025 の基線のまま）
+
+[1] 入れる線と順：予言 → c296zd (2035・頭 ae5bfaf3f) → c296pg (2036・頭 e18e5587f) → c296og (2037・頭 34096a54b)。挙動の線 0 本。
+    消す名前：3 線とも 0（既存のファイルの変えた行は全て行の中の追記＝-行の字は +行に残る・宣言や欄の名を消した行なし）。
+    既存のファイルで触る行：pg＝EconomyStep.cs :930・:1461・:1969／Instruments.cs :232・:1293・:1728・:1885。og＝Instruments.cs :397・:918・:1673・:1746／MultiNationSim.cs :658／Runner/Program.cs（savetest の前に 31 行）。
+    最も近い行は pg :1728 と og :1746（18 行離れる）＝予言：merge の衝突 0。どのファイルも行の数は変わらない（Runner の Program.cs だけ +31）。
+    zd は docs だけ（docs/README.md・docs/README_線の担当.md・measurements）＝コードの行 0（注とコメントだけの線の確かめ＝コードのファイルの差 0 行）。
+
+[2] 合わせた木（⓪ の木＝og を入れた後の merge の頭）：
+    - 試験の数 4238＋pg 7＋og 2＝4247（Tests の Category!=FullLength 3885＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+    - ⓪ は回す（合わせた木の SimCore と Tests は pg の木 37ff216bf とも og の木 c147768d8 とも違う）。挙動の線が無い回＝腕 Z と同時に起こす。
+
+[3] 腕 Z（ident m2038z・合わせた木・段 2〔--stage2・pg が EconomyStep.cs と Instruments.cs に触れる・計器の線〕・PRUNE は既定）：
+    渡す宣言：--stage2 --added-tables prodguard_s,opening_s,openmk_s --tests-delta 9（pg --added-tables prodguard_s --tests-delta 7＋og --added-tables opening_s,openmk_s --tests-delta 2＋zd 宣言なし）。
+    予言：判定: 恒等（測った種で一致）。
+    - 素の 5 種：b5_20261218_m2025 と全行一致（改行だけの不一致は道具の既知）・.cost の件数の行 49 本と推定 229.7 秒が一致（呼びは全て Instruments.On／insOn の内側）。
+    - 計器つきの種 6〜10：足した 3 表のほかは keep_2025/base_ins とバイト一致。
+    - 既知の揺れ：cearn_s の経路の列の行の番号＝INSRAW は 979e89102 の木の鍵で、ep (2027) が行をずらした。ident.cfg の BASE_COMMIT 7f4ccd31b からの写像では写せない行が出うる。
+      出たら、BASE_COMMIT を INSRAW を出した木 979e89102 にした写しの cfg で check をもう 1 回だけ回し、加えて行の番号を伏せた比べ（scripts/instruments/m2038/linecmp.py＝m2025 の物の写し・種 6〜10）を記録に書く。
+      伏せた比べで 0 行なら〈恒等〉と読む。伏せても違う行が 1 行でもあれば不一致＝線を外す（式や順を組み替えた線は無いので、外すのは計器の線そのもの）。
+    - flow_s は sourceLine を除いて比べる（道具の既定）＝行の番号の揺れは出ない予言。dep_s の callerLine は KNOWN。
+    この予言は腕の前に書く。結果を見た後に宣言を足さない（足すなら〈結果の後の変更〉と名乗る）。
+
+[4] M・S11・素の 5 種は回さない（挙動の線 0 本・S11 は検診の回でない）。基線は m2025 のまま。
+
+[5] ident.cfg：TESTS_NONFULL 4238→4247・STAGE_BASE を腕 Z の木へ（行の差を数える基準）・BASE_COMMIT は腕 Z の木へ（(2031) の形）。
+    INSRAW は D:/PoB_work/keep_2025/base_ins のまま（腕 Z の計器つきは種 6〜10 だけ＝種 1〜10 の INSRAW を作り直せない）。
+    INSRAW に無い 3 表は、次に M が INSRAW を作り直すまで、腕 Z が --added-tables prodguard_s,opening_s,openmk_s を宣言する（(1171) の形）＝ident.cfg の注と〈次の波〉に書く。
+
+[6] 止める線の段：腕 Z の不一致・⓪ の赤・クラッシュ・非有限・保存則（savetest・leakhunt）＝止める線。
+    記録の段：反証役の指摘（中 3 件＝pg の M6 を捕まえる試験・og の足りない列・og の d1 の行）は〈次の波〉の番号つきの行に起票する。低は記録だけ。
+    空洞化・NG・戦争の数・英の不履行：M も S11 も回さないので該当なし。
+
+[7] A102（崖を足さない）：3 線とも閾値・上限・分岐の新設なし（計器と docs だけ）。A113：挙動 0 本＝記録だけ。
+
+[8] 空き（予言の時点）：D: 78GB・E: 62GB。腕 Z は D:/PoB_work/ident_m2038z（段 2・種 6〜10 の全表 約 17GB・刈り込みの後は足した 3 表と cearn_s の残り）＝床〈35GB＋量〉の内。古い keep は消さない。
