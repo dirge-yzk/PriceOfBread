@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(2036) c296pg 計器 prodguard_s（根の 1 の番人）の試験（事前登録 measurements/m2036_20261218_prereg_pg.txt の [3]）。
 /// 盤面は試験の中で置く（t1_probe2 の Board1＝製材→家具・Board2＝石炭→電力→家具）。期待は市場の公の欄（LastProduced・LastSold・Price）と作り手の公の欄から手で組む＝計器の式を呼ばない。
 /// 探りの 0.5104 などの数は固定しない（1−√r0 は盤から試験の中で出す）。値段は固定（EconomyStep.Run だけを回し値段の歩は回さない）。
-/// ⚠突然変異 M1〜M5 で赤・M6（ProdGuardMarket を p2 でも呼ぶ）は盤に食が無いので捕まえない（台本 scripts/instruments/c296pg/mut.sh）。</summary>
+/// 突然変異 M1〜M6 で赤（台本 scripts/instruments/c298pg/mut.sh）。M6（ProdGuardMarket を p2 でも呼ぶ）は盤に食の財が要る＝Board3（米→家具）の G8 が捕まえる（(2044) c298pg）。</summary>
 [Collection("Instruments")]
 public class ProdGuardInstrumentTests
 {
@@ -79,6 +79,22 @@ public class ProdGuardInstrumentTests
         var pz = new Producer { GoodId = Y, Productivity = zProd, MarginalCost = 0.1, LaborPopIndex = 3, OwnerPopIndex = 3, RentShare = default, Output = 20 * zProd * 0.5, Inputs = [new Input(E, 0.5)] };
         var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "盤2", Goods = [Gd(COAL), Gd(E), Gd(Y), Gd(L)], Pops = [worker, capi, peas, capi2], Producers = [pl, pc, pe, pz], Markets = mk };
         return new Board { R = r, W = new World([r], new Coefficients()), PL = pl, PX = pc, PY = pe, PZ = pz, Qx = 0.42, Ql = 0.5, Qz = 0.5 };
+    }
+
+    private const int RICE = Catalog.RiceId;
+    /// <summary>(2044) 食の財を投入に持つ盤：米（主食・籠に入る）を作る PX と、米だけを投入（量 qx）に持つ家具の PY。家計が米を買うので 1 回目の後に 2 回目の p2 が米を訪れる。労働を投入に持たせない＝PY.LastInputFill＝米の 1 回目の配り率。</summary>
+    private static Board Board3(double xProd, double qx = 0.5)
+    {
+        var mk = Markets();
+        mk[Y].Price = 10.0;
+        var worker = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 1000, Savings = new MoneyStock(1e6) };
+        var capi = new Pop { ClassId = 3, ClassName = "資本家", IsUrban = true, Size = 20, Savings = new MoneyStock(1e6) };
+        var peas = new Pop { ClassId = 1, ClassName = "農民", IsUrban = false, Size = 100, Savings = new MoneyStock(1e5) };
+        var pl = new Producer { GoodId = L, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default, Output = 0 };
+        var px = new Producer { GoodId = RICE, Productivity = xProd, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 100 * xProd };
+        var py = new Producer { GoodId = Y, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 10.0, Inputs = [new Input(RICE, qx)] };
+        var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "盤3", Goods = [Gd(RICE), Gd(Y), Gd(L)], Pops = [worker, capi, peas], Producers = [pl, px, py], Markets = mk };
+        return new Board { R = r, W = new World([r], new Coefficients()), PL = pl, PX = px, PY = py, Qx = qx, Ql = 0 };
     }
 
     private static void WithInstruments(Action body)
@@ -276,5 +292,56 @@ public class ProdGuardInstrumentTests
         // 値の確かめ（手の計算）：(2) 作り過ぎ＝pY×(8−6)・足りない投入 X＝pX×(8×1.0−6)
         Assert.Equal(pY * 2.0, c2[cOver], 9); Assert.Equal(pX * 2.0, c2[cShort], 9);
         Assert.Equal(pY * 2.0, c3[cUnder], 9);
+    }
+
+    /// <summary>(2044) 食の財を投入に持つ作り手：足りない投入 inShortV は 1 回目の配り率（PY.LastInputFill）で組んだ手の値と一致し、2 回目（p2）の配り率を混ぜない。M6（ProdGuardMarket を p2 でも呼ぶ）で赤。</summary>
+    [Fact]
+    public void G8_Board3_FoodInput_ShortUsesFirstPassRatio()
+    {
+        WithInstruments(() =>
+        {
+            foreach (double xProd in new[] { 0.05, 0.1 })
+            {
+                var b = Board3(xProd);
+                double sShort = 0, sExp = 0, sExpWrong = 0; int n = 0;
+                for (int t = 0; t < 240; t++)
+                {
+                    var d = b.Step();
+                    if (t < 200) continue;
+                    var mk = b.R.Markets;
+                    double rho1 = b.PY.LastInputFill, rhoAll = mk[RICE].LastRation.Value;
+                    Assert.True(rho1 > 0 && rho1 < 1.0, $"前提が崩れた：米の 1 回目の配り率 {rho1} が (0,1) でない");
+                    Assert.True(Math.Abs(rhoAll - rho1) > 1e-6, $"前提が崩れた：米の合算の配り率 {rhoAll} が 1 回目 {rho1} と同じ＝p2 が米を訪れていない");
+                    double pR = mk[RICE].Price, lpY = mk[Y].LastProduced;
+                    double exp = pR * Math.Max(0, lpY * b.Qx - b.PY.Output * b.Qx * rho1);
+                    double wrong = pR * Math.Max(0, lpY * b.Qx - b.PY.Output * b.Qx * rhoAll);
+                    Assert.True(Math.Abs(d[cShort] - exp) <= 1e-9 * (1 + exp), $"月 {t}：inShortV {d[cShort]:G10} が 1 回目の配り率の手の値 {exp:G10} と合わない");
+                    sShort += d[cShort]; sExp += exp; sExpWrong += wrong; n++;
+                }
+                _out.WriteLine($"x{xProd}: short={sShort:G8} exp={sExp:G8} wrong(合算)={sExpWrong:G8} months={n}");
+                Assert.Equal(40, n);
+                Assert.True(sExp > 0);
+                Assert.True(Math.Abs(sExp - sExpWrong) > 1e-3 * sExp, "対照が効かない：合算の配り率で組んだ値が 1 回目の値と同じ");
+            }
+            // 世界を変えない（G4 の Board3 版）：計器あり・なしで 24 か月のビットが一致する
+        });
+        long[] Run(bool on)
+        {
+            var o = new List<long>();
+            Action body = () =>
+            {
+                var b = Board3(0.1);
+                for (int t = 0; t < 24; t++) b.Step();
+                foreach (var m in b.R.Markets) { o.Add(BitConverter.DoubleToInt64Bits(m.Stock)); o.Add(BitConverter.DoubleToInt64Bits(m.Price)); }
+                foreach (var p in b.R.Pops) o.Add(BitConverter.DoubleToInt64Bits(p.Savings.Value));
+                foreach (var p in b.R.Producers) o.Add(BitConverter.DoubleToInt64Bits(p.Output));
+                o.Add((long)Instruments.ProdGuardRaw(b.W, b.R)[cMonths]);
+            };
+            if (on) WithInstruments(body); else { Instruments.SelectTables(null); Instruments.Configure(null, null); body(); }
+            return o.ToArray();
+        }
+        var a = Run(true); var c = Run(false);
+        Assert.Equal(24, a[^1]); Assert.Equal(0, c[^1]);
+        Assert.Equal(a[..^1], c[..^1]);
     }
 }
