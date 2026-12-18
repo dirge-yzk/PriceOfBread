@@ -1,0 +1,12 @@
+== mu1（台本 scripts/instruments/c302tx/mut.sh・木 D:/PoB_work/c302tx_work/mut＝821c9dd34 に注の 1 行目を文 1 つへ差し替え）
+  失敗 PriceOfBread.Tests.RehomeKeepProducedTests.門1_盤で移した州の値段は移さない州と同じで帳は閉じる [645 ms]
+  失敗 PriceOfBread.Tests.RehomeKeepProducedTests.門2_本番の世界で持ち主を変えずにRehomeした交易のある州の値段は呼ばない世界と同じ [21 s]
+  失敗 PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う [10 s]
+失敗!   -失敗:     3、合格:     9、スキップ:     0、合計:    12、期間: 47 s - PriceOfBread.Tests.dll (net10.0)
+門 1a：+0 か月 家具 移した 48.987545 対 移さない 7.905682
+門 2：北部サン=ドマング
+[1 か月目の食い違い 50 財]
+[2 か月目の食い違い 57 財]
+[3 か月目の食い違い 63 財]
+[4 か月目の食い違い 89 財]
+G1 (1785, プロイセン, 鉄鉱石)（eventRegions 1）：p

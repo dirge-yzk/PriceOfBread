@@ -17,7 +17,7 @@ for MU in "$@"; do
     *) echo "知らない突然変異 $MU"; continue ;;
   esac
   git checkout -q -- "$F"
-  python -I -X utf8 scripts/instruments/tools/replace1.py "$F" "$NEW" "$REP" > "$O/$MU.replace.txt" 2>&1 || { echo "$MU 置き換えに失敗"; continue; }
+  MSYS_NO_PATHCONV=1 python -I -X utf8 scripts/instruments/tools/replace1.py "$F" "$NEW" "$REP" > "$O/$MU.replace.txt" 2>&1 || { echo "$MU 置き換えに失敗"; continue; }
   git diff --stat > "$O/$MU.diffstat.txt"
   if ! dotnet build PriceOfBread.Tests -c Release --artifacts-path "$ART" > "$O/$MU.build.log" 2>&1; then echo "$MU BUILD FAILED"; git checkout -q -- "$F"; continue; fi
   dotnet test PriceOfBread.Tests -c Release --no-build --artifacts-path "$ART" --filter "FullyQualifiedName~RehomeKeepProducedTests|FullyQualifiedName~NationgoodOutputEventTests|FullyQualifiedName~InvariantTests" --logger "trx;LogFileName=$MU.trx" --results-directory "$O" > "$O/$MU.test.log" 2>&1
