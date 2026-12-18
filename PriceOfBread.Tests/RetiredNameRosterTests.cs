@@ -94,6 +94,7 @@ public class RetiredNameRosterTests
         ("DeletedCd2050", new Regex(@"\bOpeningColonyDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2050) c300cd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈開幕の植民地格の州の支配度を 0 から〉が死んでいた旗を旗ごと焼き込んだ（上書き 30 (c)⑥）"),
         ("DeletedRd2055", new Regex(@"\bReturnedDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2055) c301rd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈内戦の鎮定で返った州の支配度に分離の時の値を持ち越す〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
         ("DeletedIa2058", new Regex(@"\bInvadeSparesAlly\b", RegexOptions.Compiled), "2026-12-19", "(2058) c302ia A112 旗の寿命の表の 1 件・既定 1 で旧の道〈侵略の門が同盟の相手を見ない〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
+        ("DeletedGs2062", new Regex(@"\bFactoryBuildPriceGateScale\b", RegexOptions.Compiled), "2026-12-19", "(2062) c303gs A112 旗の寿命の表の 1 件・既定 1 で本体に 0 の道を読む所が無かった工事の価格の門の混ぜを旗ごと焼き込んだ（上書き 31 (c)②）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
