@@ -674,11 +674,10 @@ public sealed class Simulation
     /// <summary>
     /// ⚠共有世界だけ（密閉世界＝単国の較正とテストでは産地を絞らない＝旧 LateResources の枝と同じ・ScarceEndowment と同じ理由）。〔履歴 Simulation.cs#50〕
     /// </summary>
-    internal static int SiteRowFor(string place, int good, Coefficients c, bool sharedWorld)
+    internal static int SiteRowFor(string place, int good, bool sharedWorld)
     {
         if (!sharedWorld) return -1;
-        int row = Catalog.SiteRowOf(place, good);
-        return row >= 0 && good == Catalog.SilverId && !(c.SilverRushEnabled > 0) ? -1 : row;
+        return Catalog.SiteRowOf(place, good);
     }
     private const double LandHeadroom = 1.8;         // 本土州の耕地賦存量＝初期農民×これ。初期は余裕（landFactor=1＝既存収支を保持）、流入で農村人口がこれを超えると収穫逓減が効く
     // PolicyDefaults〔履歴 Simulation.cs#51〕
@@ -700,7 +699,7 @@ public sealed class Simulation
         var (goods, markets, producers) = CatalogEconomy(Math.Min(cfg.FarmLordShare, 1.0 - coef.SerfCashShareFloor.Value), coef);   // 農奴の市場参加床（既定0.15・FarmLordShare の上限を 1−床 に抑える Math.Min。0 なら効かない）：オブローク＝農奴も市場で現金を得た＝取り分100%の現金遮断を緩める（辺境は対象外＝入植小農）
         // 気候ゲート財（茶葉/ゴム/香辛料…旧colonial）は賦存州（Resources に列挙）のみ産する＝非賦存州の生産者を除去（英は茶を産めない＝気候の現実）。
         // 列挙する州（中国の茶州等）は下の賦存ブースト×3.5で産み、加工して世界へ売る＝供給の偏在が地理から創発する（287州世界）。
-        producers.RemoveAll(pr => Catalog.IsColonial(pr.GoodId) && System.Array.IndexOf(resources, pr.GoodId) < 0 && SiteRowFor(city, pr.GoodId, coef, sharedWorld) < 0);
+        producers.RemoveAll(pr => Catalog.IsColonial(pr.GoodId) && System.Array.IndexOf(resources, pr.GoodId) < 0 && SiteRowFor(city, pr.GoodId, sharedWorld) < 0);
         // 未登録都市・単一州世界は首都座標へフォールバック（テスト世界の(0,0)＝従来挙動を保存）。〔履歴 Simulation.cs#58〕
         var (plat, plon) = Climate.CityCoord(city);
         if (plat == 0 && plon == 0) { plat = cfg.Latitude; plon = cfg.Longitude; }
@@ -713,7 +712,7 @@ public sealed class Simulation
         foreach (var pr in producers)
         {
             // 開始時の賦存（resources）に載る財（カリフォルニアの金・アジアのキナ）は下の賦存の枝をそのまま通す（地代の取り分も同じ）＝門が付くだけ。〔履歴 Simulation.cs#60〕
-            int site = pr.IsRgo ? SiteRowFor(city, pr.GoodId, coef, sharedWorld) : -1;
+            int site = pr.IsRgo ? SiteRowFor(city, pr.GoodId, sharedWorld) : -1;
             if (site >= 0 && System.Array.IndexOf(resources, pr.GoodId) < 0)
             {
                 ApplyEndowment(pr, ResourceEndowment(pr.GoodId) * coef.ResourceEndowmentScale, 1.0, coef);   // ApplyEndowment〔履歴 Simulation.cs#61〕
@@ -1225,13 +1224,13 @@ public sealed class Simulation
         if (clat == 0 && clon == 0) { clat = col.Latitude; clon = col.Longitude; }   // 表に無い名前（将来の新植民地）は植民地オブジェクトの座標（積出港）で代用
         var (goods, markets, producers) = CatalogEconomy(0.0, coef);   // 自作農（RGOの残余は床0.3＝自分の土地の地代・所有は農民自身）
         // 気候ゲート（BuildProvince と同じ規則）：気候ゲート財（茶葉/ゴム…旧colonial）は賦存列挙のみ・米/綿花は適地のみ産する
-        producers.RemoveAll(pr => Catalog.IsColonial(pr.GoodId) && System.Array.IndexOf(col.Resources, pr.GoodId) < 0 && SiteRowFor(col.Name, pr.GoodId, coef, !w.StepsDiplomacy) < 0);
+        producers.RemoveAll(pr => Catalog.IsColonial(pr.GoodId) && System.Array.IndexOf(col.Resources, pr.GoodId) < 0 && SiteRowFor(col.Name, pr.GoodId, !w.StepsDiplomacy) < 0);
         producers.RemoveAll(pr => pr.GoodId == Catalog.RiceId && !Climate.RiceSuitable(clat, clon) && System.Array.IndexOf(col.Resources, pr.GoodId) < 0);
         producers.RemoveAll(pr => pr.GoodId == Catalog.CottonId && !Climate.CottonSuitable(clat) && System.Array.IndexOf(col.Resources, pr.GoodId) < 0);
         foreach (var pr in producers)
         {
             // site〔履歴 Simulation.cs#131〕
-            int site = pr.IsRgo ? SiteRowFor(col.Name, pr.GoodId, coef, !w.StepsDiplomacy) : -1;
+            int site = pr.IsRgo ? SiteRowFor(col.Name, pr.GoodId, !w.StepsDiplomacy) : -1;
             if (site >= 0 && System.Array.IndexOf(col.Resources, pr.GoodId) < 0)
             {
                 ApplyEndowment(pr, ResourceEndowment(pr.GoodId) * coef.ResourceEndowmentScale, 1.0, coef);   // ApplyEndowment〔履歴 Simulation.cs#132〕

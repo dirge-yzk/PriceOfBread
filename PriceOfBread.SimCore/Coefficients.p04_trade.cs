@@ -90,7 +90,6 @@ public sealed partial class Coefficients
     public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(近代エリートの就学の充足, これ×本人の学校の充足)（0 で近代エリートの就学だけ）
     public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
-    public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
     public double EndowmentCostFollowsAbundance = 0.0;   // 賦存倍率>1 の州：自己費用÷倍率^これ（0＝割らない＝厳密恒等／1＝完全に「同一費用あたりの産出能力」）
     public double EndowmentCostFollowsScarcity = 0.0;    // 賦存倍率<1（非産地 0.4）の州：自己費用÷倍率^これ＝費用が上がる（0＝上げない＝厳密恒等）

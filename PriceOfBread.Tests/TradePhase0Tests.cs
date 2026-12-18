@@ -87,7 +87,7 @@ public class TradePhase0Tests
                 Region Promote(World w) => Simulation.PromoteColonyToRegion(w, w.Coef, new Colony { Name = site.Place, Resources = inRes ? [site.Good] : [], PopSize = 50, Latitude = 10, Longitude = 10, Population = 1.0 }, RegionTier.Colonial);
                 var rOn = Promote(wOn); var rOff = Promote(wOff);
                 var pOn = rOn.Producers.Find(p => p.GoodId == site.Good && p.SiteRow >= 0); var pOff = rOff.Producers.Find(p => p.GoodId == site.Good && p.SiteRow >= 0);
-                if (pOff is null) { Assert.Null(pOn); continue; }   // 銀の行は SilverRushEnabled＝0 の間は置かない
+                if (pOff is null) { Assert.Null(pOn); continue; }   // 表に無い行（置かれない産地）は旗 0・旗 1 のどちらでも無い
                 Assert.NotNull(pOn);
                 double div = Simulation.ResourceEndowment(site.Good) * wOff.Coef.ResourceEndowmentScale;
                 Assert.Equal(inRes ? pOff.MarginalCost / div : pOff.MarginalCost, pOn!.MarginalCost);   // 載る行は昇格の播種で割る・載らない行は割らない

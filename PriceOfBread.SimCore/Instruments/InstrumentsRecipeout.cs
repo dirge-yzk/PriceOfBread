@@ -12,11 +12,10 @@ public static partial class Instruments
     /// <summary>生産者 1 個体の級・規則値・単位費用（番人用）。Class は X/E/Z/N/S/F/U・Rule は倍率の規則値（F は 1.0・U は NaN）。</summary>
     internal readonly record struct RoProd(string Class, double Rule, double Endow, double Mc, double Self, double IfAbundance, double IfBprime);
 
-    static int RoSiteRow(string place, int good, Coefficients c, bool shared)
+    static int RoSiteRow(string place, int good, bool shared)
     {
         if (!shared) return -1;
-        int row = Catalog.SiteRowOf(place, good);
-        return row >= 0 && good == Catalog.SilverId && !(c.SilverRushEnabled > 0) ? -1 : row;
+        return Catalog.SiteRowOf(place, good);
     }
 
     /// <summary>生産者 1 個体を読む（級・費用）。<paramref name="r"/>＝その生産者を持つ州（価格も同じ州）。</summary>
@@ -33,7 +32,7 @@ public static partial class Instruments
         {
             bool shared = !w.StepsDiplomacy;
             bool inRes = System.Array.IndexOf(r.Resources, g) >= 0; inRes0 = inRes;
-            int site = p.IsRgo ? RoSiteRow(r.Name, g, c, shared) : -1;
+            int site = p.IsRgo ? RoSiteRow(r.Name, g, shared) : -1;
             if (site >= 0)
             {
                 cls = "X";

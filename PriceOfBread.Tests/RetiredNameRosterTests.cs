@@ -90,6 +90,7 @@ public class RetiredNameRosterTests
         ("DeletedMl1981", new Regex(@"\bSoeSaleMilitancyCeil\b", RegexOptions.Compiled), "2026-12-17", "(1981) c284ml 名簿 303・係数 0 で一度も評価されなかった国営工場の売却の門（資本家の闘争度が高いと売れない）を門ごと消した"),
         ("DeletedCr1989", new Regex(@"\bCurrencyReformCooldown(Months)?\b", RegexOptions.Compiled), "2026-12-17", "(1989) c286cr 名簿 46・278・台帳 S21-23・上書き 28 (d)①：通貨改革の 120 か月の待ち（欄 World.CurrencyReformCooldown と係数 CurrencyReformCooldownMonths）を消した（作者の決まり〈クールダウン禁止〉）"),
         ("DeletedM2_1984", new Regex(@"\b(PoliticalDistanceWeight|OpenBallotReality|PaperFranchiseReality|EffectiveVoice|PoliticalTerm|LawDistance|AxisDistance|CededColonyMilitancy|ColonialUnrestHomeWeight|PrivilegeStripMilitancy|ConscriptGrievanceRate|PushUnrestWeight|MilVoice|MilNation)\b", RegexOptions.Compiled), "2026-12-16（台帳 A103）・2026-12-17", "(1984) c285m2 闘争度の線 2（上書き 27 (c)・名簿 106・117・212・277・279）：法の隔たりの項と係数・関数・直の足し込みの係数・移りの押しの係数・欄 MilVoice と MilNation（MilLoss へ）を消した（作者 12-16「権力の喪失と飢えの 2 つだけ」）"),
+        ("DeletedSr2047", new Regex(@"\bSilverRushEnabled\b", RegexOptions.Compiled), "2026-12-18", "(2047) c299sr A112 旗の寿命の表の 1 件・既定 0 で銀の産地の行を置く道が死んでいた器を旗ごと消し、表のコムストックの銀の行も消した（上書き 30 (c)⑥）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

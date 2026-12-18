@@ -109,7 +109,6 @@ public class DormantIdentityTests
         "MintBuysAtCapital",            // ★器（(1180) c117b0 B-1′ 段 B′-0）＝造幣の買いを首都の州の市場だけに（Simulation.MintGold）。0＝全ての州＝厳密恒等
         // ★BuildingGoodBundle（(550)(555) 工場の建屋の財・建設の束の 2 枠）は 2026-10-25 (555) 線 fb2 で既定 1 へ**点火**＝この表から外した。
         // ★MusketRecipeEnabled（前期の軍需レシピ）は 2026-09-27 回2-1 で**点火**（旗ごと削除）＝この表から外した。
-        "SilverRushEnabled",            // 銀の後期産地＝シルバーラッシュ（0＝解禁も富鉱化もしない）
         "MineralCostFollowsGrade",      // ★器（2026-09-07）＝鉱脈の倍率を鉱物RGOの限界費用にも通す（EconomyStep.MineralSelfCost）。0＝鉱脈で割らない＝厳密恒等
         "EndowmentCostFollowsAbundance",   // ★器（2026-09-08）＝賦存倍率>1 の州の自己費用を賦存で割る（Simulation.ApplyEndowment）。0＝MarginalCost そのまま＝厳密恒等
         // ★TradeBuyFillsStockGap（(1563) c176lk・(1516) c168lk・(1544) c173lk の式＝清算の買い手の値段の量 BuyPriceQty に在庫の目標の項）は 2026-12-03 に 1 で腕 M の木へ＝この表から外し、(1577) c178tb で旗ごと焼き込んだ（RetiredFields・番人は TradeBuyFillsStockGapTests・BuyPriceQtyCopyTests・CapSkipSellerPotentialTests）。
