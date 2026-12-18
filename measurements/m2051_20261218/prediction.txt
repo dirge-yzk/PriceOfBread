@@ -1,0 +1,39 @@
+(2051) 合流（波300・検診の回・上書き 30 の最後の波）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-18 22:03・基点 31739812e（m2025 の基線のまま）
+
+[1] 入れる線と順：予言 → c300cd (2050・頭 d6a397d3b) → c300ov (2049・頭 58ba47150) → 腕と読み手の台本 → ⓪・腕 Z・検診の S11。
+    どちらも恒等の線（挙動の線 0 本）。
+    消す名前：cd の OpeningColonyDominanceFull は origin/c300ov で基点と同じ件数（新しい読み手 0）。ov の navalFuelWant は origin/c300cd で基点の写しだけ（新しい読み手 0）。
+    持ち主のファイルの重なり 0（cd＝Coefficients.p08_audit_soldiers.cs・MultiNationSim.cs・試験 4 本・flag_life.tsv・機能の台帳、ov＝InstrumentsOpening.cs・OpeningGaugeInstrumentTests.cs）。
+    予言：merge の衝突 0。
+
+[2] 合わせた木（⓪ の木）：
+    - SimCore の差は 3 ファイルだけ（cd：係数の欄 1 行を消す・MultiNationSim.cs:149 の代入 1 行＝行数は変わらない、ov：InstrumentsOpening.cs +3 −4＝計器の中だけ）。App・Display・Runner は 0 行。
+    - 試験の数 4250−2（cd：T2 と T4）±0（ov）＝4248（Category!=FullLength＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（SKIPINS の EveryTableAloneIsByteIdenticalToFullRun）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+      （計画の行は cd を −1 と書いたが、cd の事前登録 b77a09a8b が実装の前に −2 と予言している＝−2 で読む。）
+    - ⓪ は回す（合わせた木の SimCore と Tests は、どちらの線のフルスイートの木〔cd 4df5176aa・ov 5ed66d54f〕とも違う）。
+
+[3] 腕 Z（恒等の判定・測った種で一致）：合わせた木・段は stage.py の判定どおり（計器のファイルに触る＝段 2 の見込み）・宣言
+      --added-tables prodguard_s,opening_s,openmk_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py --tests-delta -2
+    予言：〈判定: 恒等〉。素の 5 種は b5_20261218_m2025 と全行一致・.cost の推定 229.7 秒が一致・計器つきの種 6〜10 は既知の揺れ（KNOWN の表）と宣言の表の他はバイト一致。
+    opening_s は宣言の表（INSRAW に無い）＝navalFuelWant の列の削りは腕 Z の比べに入らない（列の削りの確かめは ov の T3③ と μ3）。
+    不一致なら：M は回さない回なので、式や順を組み替えた恒等の線は無い（cd は比べを 1 つ外すだけ・ov は計器の列を消すだけ）＝両線を外した木で腕 Z を 1 回だけ起こし直す（指示の ② の形）。
+
+[4] 検診の S11（種 11〜20・全期間・計器つき・表の名簿は measurements/m1849_s11_tables.txt の中身）：
+    - 木は合わせた木。名簿は m2034 の S11（measurements/m1717_20261208/s11_tables.txt）と 4 名違う（habitlg_s・tport_s と f2c_s・fd_s）が、keep_2034/a11 の 107 表にはどれも無い（今の木はその 4 表を出さない）＝出る表は同じ見込み。
+    - 予言（恒等）：成績表 b10s11 は measurements/b10s11_20261218_m2025_ins と SOURCE-HASH の行の他は全行一致。
+      生は keep_2034/a11 と keepsum（measurements/m2034_20261218/keepsum_a11_2034.tsv・1054 本）で突き合わせて、ファイルの本数 1054 が同じ・sha の違いは ident.cfg の KNOWN の表（burscan_s の秒・clock_s・dep_s の呼び出し行）だけ。
+      違う表が出たら、違う表と列を記録の先頭に書く（腕 Z の判定を上書きしない）。
+    - 止める線の段（予言）：クラッシュ 0・非有限 0・保存則違反 0・1e10 倍 0・1 四半期 100 倍 0（建国の直後はヌル腕と並べる）・推定の計算量 230.8 秒（m2034 の S11 と同じ）＝上限 248.5 秒の内。
+    記録の段（採否に使わない・予言が外れても止めない）：
+    - 読み手は CHECKUP=1・基準の生は E:/PoB_work/keep_2034/a11・RMD=measurements/m2034_20261218（readS11）。
+    - 空洞化 1/10 未満 0 件・1/4 未満 3 件（m2034 の S11 と同じ）・名目 GDP 0 の 4 四半期以上の続き 0・英の国債の不履行 0/10・NG 101（m2034 の S11 と同じ・基準 ng2025 と比べた数）。
+    - 戦争の 4 つの数は m2034 の S11 と同じ（戦争の行 3,046・内戦 43・main 562・declare 33）。
+    - 挙動の線 0 本＝空洞化の〈線が原因〉は定義から 0。
+
+[5] 一致すれば：S11 の基準は m2034 のまま（成績表 b10s11_20261218_m2025_ins・readS11 は m2034_20261218/readS11・a11 は E:/PoB_work/keep_2034/a11）。この回の S11 の生は keepsum を measurements/ に残して消す（新しい keep は作らない）。
+    ident.cfg は TESTS_NONFULL 4250→4248 と STAGE_BASE→合わせた木だけ直す（BASE_COMMIT 979e89102・INSRAW keep_2025/base_ins・宣言は今のまま）。M と素の 5 種は回さない（挙動の線 0 本・指示どおり）。
+
+[6] 空き（22:00）：D: 67GB・E: 62GB。腕 Z（D:）と ⓪（D:）・S11（E:・生 約 20GB）。S11 の生はこの回の中で消す＝古い keep は消さない。
+
+[7] A102（崖を足さない）：cd は閾値の比べ（旗 > 0）を 1 つ外すだけ・ov は計器の列を消すだけ＝エンジンに崖（閾値で切る枝）を足さない。A113 は当てない（恒等）。
