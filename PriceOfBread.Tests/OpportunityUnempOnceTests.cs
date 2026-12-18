@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// 失業は稼ぎ→充足→不満度の道（暮らしの落ち込み）と食の充足（StayValue・MoveValue）で数える＝作者 2026-12-09 の最長経路。旧の形は失業の率 (1−失業÷人口) を近道でもう 1 度掛けていた。
 /// 稼ぎの項（WagePremium＝国の平均で割った州の稼ぎ）は国の中の相対だけを運ぶ＝失業の衝撃をほとんど運ばない（事前登録の追記 14. の ρ_c≈0）。
 /// 盤面は試験の中で置く・期待値は試験の中で部品から組む（エンジンの機会の関数を期待値に使わない）。
-/// ⚠突然変異 M1〈(1−失業÷人口) を戻す〉で U1・U1b・U4 が赤・M2〈不満度の項を外す〉で U1・U2・U4 が赤・M3〈稼ぎの項を外す〉で U1・U3・U4 が赤・M4〈NeedFill を 1 に固定〉で U4 が赤・M5〈失業のある層だけ NeedFill を 1 に固定〉で U5 が赤（U4 は緑）・M6〈失業の無い層だけ固定〉では U4・U5 とも緑＝失業のある層の充足は両方の道ごと U5 が固定する（(2019) c291uf・(2033) c295u5）。</summary>
+/// ⚠突然変異 M1〈(1−失業÷人口) を戻す〉で U1・U1b・U4 が赤・M2〈不満度の項を外す〉で U1・U2・U4 が赤・M3〈稼ぎの項を外す〉で U1・U3・U4 が赤・M4〈NeedFill を 1 に固定〉で U1・U4・U5 が赤・M5〈失業のある層だけ NeedFill を 1 に固定〉で U5 が赤（U4 は緑）・M6〈失業の無い層だけ固定〉では U4・U5 とも緑＝失業のある層の充足は両方の道ごと U5 が固定する（(2019) c291uf・(2033) c295u5）。道そのものを切る突然変異（(2040) c297u6）：MB〈月初の RemainingBudget を貯蓄から取らず 0〉で U1・U4・U5 が赤・MS〈精算で稼ぎを足さない〉は貨幣保存の例外で 6 本とも赤（道の証拠にならない）・MS2〈精算で貯蓄を動かさない〉も貨幣保存の例外で 6 本とも赤＝精算の道は保存の番人が先に落ちて U5 の見る道かどうかは分けられない（measurements/m2040_20261218_mut_MS*.txt）。</summary>
 public class OpportunityUnempOnceTests
 {
     private const double Floor = 0.1;   // Territory.OpportunityFactorFloor と同じ値（写さず試験の中に置く）
@@ -131,7 +131,9 @@ public class OpportunityUnempOnceTests
 
     /// <summary>U5（(2033) c295u5・0 の 149′）：労働の層の稼ぎが 1 か月分落ちた盤面で、精算の後の貯蓄→翌月の買い→充足が下がる（稼ぎ→買い→充足の単体の機構・不満度と機会は U1・U2・U4 が持つ）。
     /// 盤面は事前登録（measurements/m2033_20261218_prereg_u5.txt）で固定：最大の州の工場と採掘を 3 つの盤面で同じに止め（失業のある層を作る）、労働の層（生産者の LaborPopIndex が指す平民の層）の貯蓄を月の稼ぎの 2 倍へ置く（差額は投資家へ＝貨幣保存）。
-    /// b だけ稼ぎの記録を 0.1 倍にし稼ぎの 90% 分を貯蓄から投資家へ移す。a（対照）・b（落とす）・c（落とさない）を 1 か月進めて、b で失業の率が正の労働の層の充足を比べる。</summary>
+    /// b だけ稼ぎの 90% 分を貯蓄から投資家へ移す。a（対照）・b（落とす）・c（落とさない）を 1 か月進めて、b で失業の率が正の労働の層の充足を比べる。
+    /// 穴の名乗り：盤面は精算（Pop.SettleMonth）を通らない（貯蓄を SetSavings で直に置く）＝稼ぎ→貯蓄の道は U5 が見ない。見るのは貯蓄→月初の予算→買い→充足の道（MB で赤）。
+    /// 盤面の由来：前の線（c292ue）で結果の後に選んだ盤面を写し、腕の前に固定して同じ結果を再現した（結果の後に選んだ事実は消えない）。</summary>
     [Fact]
     public void U5_労働の層の稼ぎが落ちると精算後の貯蓄を通って翌月の充足が下がる()
     {
@@ -173,7 +175,6 @@ public class OpportunityUnempOnceTests
             if (inv == lp) continue;
             double moved = System.Math.Min(lp.Savings.Value, 0.9 * old);   // 引いた分は同じ州の投資家へ（貨幣保存）
             lp.SetSavings(lp.Savings.Value - moved); inv.SetSavings(inv.Savings.Value + moved);
-            lp.LastEarnedPerMonth = new MoneyPerMonth(0.1 * old);
             cut++;
         }
         Assert.True(cut >= 4, $"前提が崩れた：稼ぎを落とした労働の層 {cut}（下限 4）");
