@@ -1,0 +1,17 @@
+(2059) c302fw 事前登録（腕の前・実装の前に単独でコミット）  0 の 160＝OpeningGaugeInstrumentTests T3① の飢えの死の照合を、事前登録の等式の形へ戻す
+[1] 恒等の線（試験だけ・SimCore 0 行・計器の行 0 行）。予言：腕 Z は要らない見込み（SimCore と scripts/instruments の差 0）。浮動小数の順序が変わる箇所：0（試験の側の比較だけ）。
+    区分：★(743) の〈結果を見た後に緩めた窓を、事前登録の等式へ戻す〉（(2049) ov の反証役 v の指摘＝窓 60〜89 日目のどれかの日は、月ごとの値の取り違えを見逃す）。A102・A113 は当てない。
+[2] 消す物：OpeningGaugeInstrumentTests.cs:153 の窓の照合（m1+m2+m3 の和が 59〜89 日目のどれかの累計の差と合う）の 1 行だけ。残す物：前提（飢えの死が正の国 1 つ以上）・m1〜m3 が 1 行ずつ・値が 0 以上・T1・T2・T3②③。
+    読み手：名前を消さない・足さない（grep 済み：famineDeathsMonth の書き手は InstrumentsOpening.cs:20,109 だけ・読み手は T3 だけ）。この試験のファイルは名簿の値を読まない。他の線との重なり：c302tx（Territory.cs・InstrumentsNationgood.cs 他）・c302ia（World.cs・InstrumentsWar.cs 他）と持ち主のファイルは重ならない。
+[3] 足す等式（国ごと）：ある 1 つの日 d（0 <= d < DaysPerMonth＝1 か月目の内）について次の 3 つが全て合う。
+      m1 = famDay[d] − opened ／ m1+m2 = famDay[d+DaysPerMonth] − opened ／ m1+m2+m3 = famDay[d+2×DaysPerMonth] − opened（相対 1e-8）
+    加えて：全ての国で同じ d が合う（国ごとの合う d の集合の共通部分が空でない）＝推奨を採る（月の決算の日は計器の側で国に依らず揃う見込み）。飢えの死が 0 の国は全ての d が合うので共通部分を狭めない。
+    stockOverLastDemand の期待（盤面から・q3 だけ）：事前登録の形へは揃えない。理由＝q0 の行は試験が読める盤面（四半期の締めの後）と時点が違い、盤面から組めるのは q3 だけ。
+    試験の数の増減：0（T3 の中の Assert の置き換え）。件数の番人（ソース走査）の書き換え：0 件。
+    突然変異（使い捨ての木・scripts/instruments/c302fw/・出力は measurements/m2059_20261219_mut_fw.txt）：
+      μ1＝m1 と m2 の値を入れ替える（和は同じ）→ 旧の窓の形は緑・新の形は赤の予言。
+      μ2＝決算の読みを 1 回手前の足しの分だけずらす（直前の 1 回の死の足しの分を引く）→ 新で赤。旧は不明（表に書く）。
+      μ3＝famineDeathsMonth に 1 か月前の値を書く（m2 に m1 の値・m1 に 0）→ 新で赤。
+    旧の形（今の T3）でも μ1〜μ3 を回して表にする。門：新の T3 が緑・μ1〜μ3 が赤・OpeningGaugeInstrumentTests 全体が緑・全試験（最後の形で 1 回・SKIPINS=1）と走査の束が緑。
+[4] --added-tables なし・--rewritten-tables なし・--tests-delta 0（宣言は無し）。合流の腕 Z は SimCore 0 行なので素の 5 種・計器つき 10 種は全行一致の見込み。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。署名：Claude Sonnet 5.5。
