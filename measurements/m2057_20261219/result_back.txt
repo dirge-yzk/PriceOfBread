@@ -26,4 +26,13 @@
 - 門 1c は合否の門でなく対照（盤が 0 戻しに敏感なことを示すだけ）。盤は試験の中で置く決定論の盤＝この線の外の変化で動くのは値段の式が変わった時だけで、その時は対照が赤になって知らせる方が良い。
 - 見た値の後で閾値を下げると〈結果の後の変更〉になる（波47 の決まり）。下げるなら別の線で旧の既定のまま。
 
-[E] フルスイート（形の⑤）：下に追記する。
+[E] フルスイート（形の⑤・㉜）：緑
+- 回した木：wt_c302tx の HEAD 95629b292（[A]〜[D] のコミット＝反証役の指摘を反映した後の最後の形）。
+- 呼び方：SKIPINS=1 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c302tx_work/suite（Tests.Ui 込み）。
+- 起動 2026-12-19 03:15:24・終わり 03:45:46（約 30 分）。同時に走っていた重い仕事：この線では 0 本（他の担当の分は数えていない）。
+- --list-tests：Tests(Category!=FullLength)=3891（分け H1 36・H2 94・I1 345・I2 437・R 2979＝和 3891）・Tests.Ui=362・和 4253・FullLength=6。
+- trx の和：合計 4253・合格 4252・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS=1 の既知の飛ばし）・重複 0・欠け 0＝--list-tests と一致。
+- 4253＝ident.cfg の TESTS_NONFULL 4251＋2（RehomeKeepProducedTests の門 1・門 2）＝腕 Z へ --tests-delta 2 の申告と一致。
+- FullLength 6 本 緑。savetest OK（12 四半期後も全 61 か国が継続系列と一致・最大相対差 0）。leakhunt 完走（seed 1789・200 四半期・保存則違反なし・説明できない増減 0）。
+- ⑤′：フルスイートの後の SimCore の差分（git diff --stat 95629b292 -- PriceOfBread.SimCore）は 0 行＝回し直しなし。
+- 生：D:/PoB_work/c302tx_work/suite（suite.txt・trx・savetest.txt・leakhunt.txt）。ビルドの出力と一時フォルダは消した。
