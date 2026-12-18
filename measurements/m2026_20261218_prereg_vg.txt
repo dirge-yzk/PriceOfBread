@@ -1,0 +1,25 @@
+(2026) c293vg 事前登録（恒等・試験だけ）  2026-12-18  署名 Claude Sonnet 5.5
+基線 9dae79037（m2025）。0 の 138＝V5 の FindFactory への絞りの番人を戻す。
+
+[1] 恒等の線・予言 0
+- 試験だけ。SimCore・App・Display・Runner・EventRecord.cs は 0 行。.cost 0 秒。名簿の値なし。
+- 足す試験：BuildSeesVacancyTests.V5b を 1 本（--tests-delta +1・Category!=FullLength 4237→4238）。旧の V5 と V3・V4・V6・VI4 の Assert は動かさない。
+- A102：新しい読み手・抽象値・工業化度・技術水準・条約港は作らない。
+
+[2] 消す物と残す物
+- 消す物：なし。残す物：SelfPlay.cs:994 の絞り（試験が守る対象）・Instruments.cs:1003 の写し（持ち物の外）。
+- 読み手の grep：V5b は FindFactory・FacilityBuildScore・DecideQuarter を呼ぶだけの読み手で、POB_COEF の名前・SaveGame の名前・scripts と measurements の台本に新しい名は無い。
+- 他の線との重なり：c293ep は Simulation.cs・EconomyStep.cs・ServiceEconomyTests.cs ほか。BuildSeesVacancyTests.cs は触らない＝重なり 0。
+
+[3] 足す試験と突然変異
+- V5b 盤面：同じ財に 2 つの製法（T は FindFactory の個体・N は別の個体）と別の財の H。T の SmoothedMargin を負・N と H を正。
+  T は空き（埋まり 0.05）・N は席 0・H は埋まり 1。値段は T の財 4 倍・H 1.5 倍（V5 と同じ）。
+  絞りがあれば N は FindFactory の個体でないため選びに載らず、T は儲けが負で外れ、着工は H だけ。
+  絞りが無いと N の財の点数（H より高い）が選ばれ、棟は T に載る。
+- Assert：H が +1・T が 0・N が 0。期待値は盤面の置き方から組む（エンジンの点数関数は前提の確かめにだけ使い、期待値には使わない）。
+- 突然変異：μ1＝SelfPlay.cs:994 の行を消す → V5b 赤・旧の V5 緑のまま（今の穴の確かめ）。μ2＝`vac &&` を外す → 結果は記録だけ。
+- ㉘ 走査の番人：本線は触れない＝件数の書き換え 0。
+- 門：μ1 で V5b 赤・V3〜V6・VI4 緑・最後の木で全試験（SKIPINS=1・Tests.Ui 込み）と走査の束が緑。
+
+[4] 合流の宣言：--tests-delta +1。腕 Z は素の 5 種・計器つき 10 種が m2025 と全行一致（SimCore 0 行なので IL も同じ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所なし。

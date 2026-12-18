@@ -1,0 +1,6 @@
+(2026) c293vg 突然変異（使い捨ての木 D:/PoB_work/c293vg_mut・基線 V5b 入りの 340c905d0 の次のコミット）  署名 Claude Sonnet 5.5
+対象の束：BuildSeesVacancyTests・InstrumentsViTests・BuildFillOutsideTests（13 本）
+μ0 変更なし：13 本緑（V3・V4・V5・V5b・V6 と VI・W 系）。
+μ1 SelfPlay.cs:994 の行（vac && FindFactory の個体でない作り手を飛ばす）を消す：V5b 赤（T 1・H 0・N 0＝棟が T に載る）・旧の V5 を含む他の 12 本は緑のまま＝今までの穴の確かめ。
+μ2 `vac &&` を外して全ての作り手に絞りを掛ける：13 本全て緑（記録だけ・vac の盤面では同じ選び）。
+紙の予言どおり。
