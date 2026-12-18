@@ -1,5 +1,5 @@
 名	扱い	時期	根拠（A_flags_env.md の表に review_health1217.md §2 の直しを入れた写し・すべて〈AI の推奨・確認待ち〉）
-ReactionFromLoss	残す	闘争度の線（A103）	並存・思想の線か洗い出し 1212 の 26 番（review §2 の直し）
+ReactionFromLoss	消した	(2023) c292hc（波292・(2025) で入れた）	並存・思想の線か洗い出し 1212 の 26 番（review §2 の直し）（(2025) 合流：上書き 29 (a)③〈既定で死んだ道なら旗ごと消す恒等の線〉を表の〈残す〉より先に採った）
 CriminalClassEnabled	残す	後（A091）	review §2 の直し：後（A091）＝治安の悪さが投資を傷つける作り直しの器
 EduProducersCoexist	消す	作者の答えの後	review §2 の直し：A081・廃止寄り（作者 12-13「それでよい」＝高等教育は整備より廃止寄り）
 LandTaxPhiMove	残す	ver2.0 の後（A093）	法の軸（土地税の基準を法で動かす）＝洗い出し 1212 の 26 番から除く（作者に聞く 6 の推奨）
@@ -7,7 +7,7 @@ PopDebtDriven	残す	骨組み（投資と信用）	review §2 の直し：債�
 DebtRepayFrac	残す	骨組み（投資と信用）	債務の束（名簿 41・骨組み）
 DebtRuinRatio	残す	骨組み（投資と信用）	債務の束（名簿 41・骨組み）
 HouseholdCreditMonths	残す	骨組み（投資と信用）	債務の束（名簿 41・骨組み）
-SerfGateCoversPool	消す	作者の答えの後	洗い出し 1212 の 26 番の残り＝作者に聞く 6（推奨：A079 の〈残骸は全て消す〉に入れて恒等で消す）
+SerfGateCoversPool	消した	(2023) c292hc（波292・(2025) で入れた）	洗い出し 1212 の 26 番の残り＝作者に聞く 6（推奨：A079 の〈残骸は全て消す〉に入れて恒等で消す）
 ArrearsOnePredicate	残す	ver2.0 の中	(1284) で点けて止める線で外した器＝外した理由を読んでから消すか作り直すか
 CapitalDividendFromHostRent	残す	ver2.0 の中	並存＝効き 1% の線で測る
 SilverRushEnabled	消す	恒等の線	review §2 の直し：消す（A079・銀の産地の旗＝残骸）
@@ -19,10 +19,10 @@ ForcedPeaceBlankOverCollapse	残す	ver2.0 の後（A093）	戦争の作り直�
 CessionUnified	残す	ver2.0 の後（A093）	割譲 4 経路の統合は戦争の作り直しで決める
 ElectionBribePovertyWeight	残す	ver2.0 の後（A093）	法と政治の作り直し＝洗い出し 1212 の 26 番から除く（作者に聞く 6 の推奨）
 UrbanFlowReal	残す	9-2 の線	名簿 42（食と扶養力 9-2 で決める）
-AssimilationRevival	消す	作者の答えの後	洗い出し 1212 の 26 番の残り＝作者に聞く 6（推奨：恒等で消す）
+AssimilationRevival	消した	(2023) c292hc（波292・(2025) で入れた）	洗い出し 1212 の 26 番の残り＝作者に聞く 6（推奨：恒等で消す）
 RebelArmsMarketEnabled	点ける	点ける時期だけ（A079）	review §2 の直し：A079「民間の武器購入は反乱規模にかかわるので残す」＝点ける時期だけ
-RevoltIgnitionIntensity	消す	闘争度の 2 項（A103）	作者に聞く 5（推奨：闘争度の 2 項の線で下限でない形に直して器を消す・09-08 の裁定は引き継ぐ）
-RevoltVoiceFloor	消す	闘争度の 2 項（A103）	作者に聞く 5（同上・名簿 302）
+RevoltIgnitionIntensity	消した	(2023) c292hc（波292・(2025) で入れた）	作者に聞く 5（推奨：闘争度の 2 項の線で下限でない形に直して器を消す・09-08 の裁定は引き継ぐ）
+RevoltVoiceFloor	消した	(2023) c292hc（波292・(2025) で入れた）	作者に聞く 5（同上・名簿 302）
 PrivilegeLedgerEnabled	残す	闘争度の線 2 と時期をそろえる	review §2 の直し：作者に聞く 1（特権は A093 の後に帳簿と一緒に足す）
 PrivilegeMonopolyInLedger	残す	ver2.0 の後（A093）	特権の作り直しで帳簿と一緒に決める
 EmptyPopDebtFirst	残す	骨組み（投資と信用）	review §2 の直し：債務の束と一緒に〈名簿 41・骨組み〉
