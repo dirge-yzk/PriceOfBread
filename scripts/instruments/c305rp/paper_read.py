@@ -11,6 +11,8 @@ NATIONS = ['フランス', 'イギリス', '日本', '清', 'ロシア', 'プロ
 GOODS = ['麻', '綿布', '紙', '帆布', '帆船', '軍艦', '書籍']
 YEARS = ['1790', '1800', '1850']
 NAVAL = ['帆布', '帆船', '軍艦']
+# 追記 2（反証役の指摘の 1 つ目）：桁の判定は麻と紙を足した 5 財・種ごと・nationgood の全ての年で値段の比（腕÷基線・同じ種）の最大と最小を数える＝記録（採否に使わない・事前登録 m2068 の追記 2）。
+JUDGE = ['麻', '紙', '帆布', '帆船', '軍艦']
 
 def fl(x):
     try:
@@ -43,6 +45,17 @@ def load(root):
 def mean(d, key):
     v = d.get(key)
     return sum(v) / len(v) if v else float('nan')
+
+def load_price(root):
+    pr = {}
+    for s in SEEDS:
+        p = os.path.join(root, f'nationgood_s{s}.tsv')
+        with open(p, encoding='utf-8', newline='') as f:
+            for row in csv.DictReader(f, delimiter='\t'):
+                if row['nation'] not in NATIONS or row['good'] not in JUDGE: continue
+                v = fl(row['priceMeanGold'])
+                if math.isfinite(v) and v > 0: pr[(s, row['year'], row['nation'], row['good'])] = v
+    return pr
 
 b_ng, b_ro, b_bad = load(BASE)
 lines = [f'# 紙の台本 c305rp・基線 {BASE}・種 {SEEDS[0]}〜{SEEDS[-1]}・基線の非有限 {b_bad}']
@@ -80,7 +93,22 @@ for y in YEARS[:2]:
         pd = mean(b_ng, (y, n, '紙', 'demandQty'))
         add = 0.4 * pd
         lines.append(f'{y}\t{n}\t麻の産出 {hp:.4g}\t麻の需要 {hd:.4g}\t麻の在庫 {hs:.4g}\t紙の需要 {pd:.4g}\t足す麻 {add:.4g}\t足す麻÷麻の需要 {(add / hd if hd else float("nan")):.3g}\t余り {hp + hs - hd - add:.4g}')
-lines.append('# 史実の桁の線（帆布と海軍の財の値段の比が 10 倍超か 1/10 未満）：' + ('なし' if not flag10 else '・'.join(flag10)) if ARM else '# 腕なし')
+if ARM:
+    bp, ap = load_price(BASE), load_price(ARM)
+    lines.append('# 追記 2：種ごと・全ての年の値段の比（腕÷基線・同じ種・同じ年）の最大と最小（国×財・記録）')
+    lines.append('国\t財\t比べた行\t最大\t最大の種と年\t最小\t最小の種と年\t10 倍超か 1/10 未満の行')
+    flag_seed = []
+    for n in NATIONS:
+        for g in JUDGE:
+            rs = [(ap[k] / bp[k], k[0], k[1]) for k in bp if k[2] == n and k[3] == g and k in ap]
+            if not rs: lines.append(f'{n}\t{g}\t0'); continue
+            mx = max(rs); mn = min(rs); out = [r for r in rs if r[0] > 10 or r[0] < 0.1]
+            lines.append(f'{n}\t{g}\t{len(rs)}\t{mx[0]:.4g}\ts{mx[1]} {mx[2]}\t{mn[0]:.4g}\ts{mn[1]} {mn[2]}\t{len(out)}')
+            flag_seed += [f'{n} {g} s{r[1]} {r[2]} {r[0]:.4g}' for r in out]
+    lines.append('# 史実の桁の線・種の平均（帆布と海軍の財・1790/1800/1850）：' + ('なし' if not flag10 else '・'.join(flag10)))
+    lines.append(f'# 史実の桁の線・種ごと全ての年（麻・紙・帆布・帆船・軍艦）：{len(flag_seed)} 行' + ('' if not flag_seed else '：' + '・'.join(flag_seed[:40])))
+else:
+    lines.append('# 腕なし')
 with open(OUT, 'wb') as f:
     f.write(('\n'.join(lines) + '\n').encode('utf-8'))
 print(OUT, len(lines))

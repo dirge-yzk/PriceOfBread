@@ -22,7 +22,9 @@ PY
   local r1 r2
   r1=$(grep -o 'testName="[^"]*R1_[^"]*"[^>]*outcome="[A-Za-z]*"' "$WORK/mut_$name.trx" | grep -o 'outcome="[A-Za-z]*"')
   r2=$(grep -o 'testName="[^"]*R2_[^"]*"[^>]*outcome="[A-Za-z]*"' "$WORK/mut_$name.trx" | grep -o 'outcome="[A-Za-z]*"')
-  echo -e "$name\trc=$rc\tR1 $r1\tR2 $r2\t置き換え: $rep" >> "$OUT"
+  local cs
+  cs=$(grep -o '\[C[123]\]' "$WORK/mut_$name.trx" | sort -u | tr '\n' ' ')   # 追記 2：R2 の条件ごとの赤（C1 綿布の需要・C2 材料の充足・C3 麻の需要）
+  echo -e "$name\trc=$rc\tR1 $r1\tR2 $r2\tR2 の赤の条件 [${cs}]\t置き換え: $rep" >> "$OUT"
 }
 run_one base "$NEW"
 run_one mu1 'Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.CottonClothId, 0.4), new Input(Catalog.LaborId'
