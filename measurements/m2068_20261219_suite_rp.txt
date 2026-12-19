@@ -1,0 +1,48 @@
+(2068) c305rp フルスイートの記録・後半・Claude Opus 5.5
+回した木：30bf75eab（SimCore は 90fa346fc と同じ・形の最後）・SKIPINS=1・Tests.Ui 込み・bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c305rp_work/suite
+起動 12-19 08:50:06・終わり 12-19 09:17:33（壁 約 27 分）。同時に走った自分の重い仕事：突然変異の回し 2 回（08:50〜08:55）・G2（08:55〜09:04）＝最大 2 本。他の線の仕事は数えていない。
+suite.txt の sha256：612c4142d97670402ed9d6c2fa7024e4fd1811594602fe68eac2897e49f761f5
+結果：合計 4258（--list-tests 4258・欠け 0・重複 0）・合格 4251・失敗 6・スキップ 1。FullLength 6 緑・savetest OK・leakhunt 保存則違反なし・計器の束は SKIPINS=1 で飛ばした。
+赤 6 本の区分は事前登録 m2068_20261219_prereg_rp.txt の追記 4。
+試験だけの直しの後（SimCore は 30bf75eab から 0 行＝フルスイートは回し直さない）、赤だったクラスと RagPaperRecipeTests だけを回し直した（木 1657b2a6b）：
+  失敗 PriceOfBread.Tests.InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ家事奉仕と建設の門の列が揃う [4 s]
+  失敗!   -失敗:     1、合格:   111、スキップ:     0、合計:   112、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+  残る赤 1 本：InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ家事奉仕と建設の門の列が揃う（計器の穴・EconomyStep.cs:1691・この線は触れない・合流へ申し送る）。
+生：D:/PoB_work/c305rp_work/suite（suite.txt・trx）・D:/PoB_work/c305rp_work/rerun（rerun.trx・rerun.log）
+
+== suite.txt（LF に直した写し） ==
+# (1426) split suite 木=/d/PoB_work/wt_c305rp HEAD=30bf75eab 2026-12-19 08:50:06
+list-tests Tests(Category!=FullLength)=3896 分け: H1=36 H2=94 I1=345 I2=437 R=2984 分けの和=3896 Tests.Ui=362 和=4258 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=1 失敗!   -失敗:     1、合格:    35、スキップ:     0、合計:    36、期間: 10 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 607 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 333 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 6 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 400 秒
+Tests I2 rc=1 失敗!   -失敗:     3、合格:   434、スキップ:     0、合計:   437、期間: 7 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 434 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  2982、スキップ:     0、合計:  2984、期間: 17 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 1076 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1076 秒
+  失敗 PriceOfBread.Tests.InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ家事奉仕と建設の門の列が揃う [8 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2298452) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1940) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 5712) [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [351 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.道具のPythonは財の番号を数字で書かない [1 m 51 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 58 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 49 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 35・失敗 1・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 434・失敗 3・スキップ 0
+trx tests_R.trx：合計 2984・合格 2982・失敗 2・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4258・合格 4251・失敗 6・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.GoodIdGuardTests.道具のPythonは財の番号を数字で書かない;PriceOfBread.Tests.InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ家事奉仕と建設の門の列が揃う;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2298452);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 5712);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1940)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4258・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-19 09:17:33

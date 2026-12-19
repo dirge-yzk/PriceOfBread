@@ -102,7 +102,7 @@ public class MobilityTests
         // ②昇格：給与差駆動で、教育が売れる限り教師の給与が立ち志望者が補充される（枠の凍結事故は構造ごと廃止）。
         var sim = new Simulation(NationConfig.Britain().ToScenario(59), new NullAgent());   // イギリス＝最初から公教育
         var r = sim.World.Region;
-        r.Markets[Catalog.PaperId].Stock = 1e6;   // ★2026-08-23：閉じた英国は綿花なし→紙（教育の投入）が立たない＝多国世界の交易/植民地財の代替として紙を外生供給（検証対象は就学需要→教師の補充）
+        r.Markets[Catalog.PaperId].Stock = 1e6;   // ★2026-08-23：閉じた英国の盤では紙（教育の投入）の供給を検証の外に置く＝多国世界の交易の代替として紙を外生供給（(2068) で紙の材料は麻だけになり綿花には頼らない）（検証対象は就学需要→教師の補充）
         r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6;   // 教育の投入は技術で紙→書籍へ切り替わる＝書籍も外生供給
         // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
         int warm = sim.World.Coef.StartWarmupQuarters;

@@ -1,0 +1,17 @@
+base	rc=0	R1 outcome="Passed"	R2 outcome="Passed"	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.LaborId
+mu1	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.CottonClothId, 0.4), new Input(Catalog.LaborId
+mu2	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	置き換え: Inputs = [new Input(Catalog.LaborId
+mu3	rc=1	R1 outcome="Failed"	R2 outcome="Passed"	置き換え: Inputs = [new Input(Catalog.HempId, 0.6), new Input(Catalog.LaborId
+# mu1 R2 の赤の文:
+#   綿布の需要 2.74167（ぼろ布製紙の他に綿布を読む者は居ない盤）
+#   Assert.DoesNotContain() Failure: Filter matched in collection
+# mu2 R2 の赤の文:
+#   麻の需要 0（ぼろ布製紙が麻を注文していない）
+#   Assert.Single() Failure: The collection did not contain any matching items
+# 生 D:/PoB_work/c305rp_work/mut_*.log・mut_*.trx・木 90fa346fc（使い捨ての worktree c305rp_work/mut_tree）
+# 追記 3（後半・608944e15 の木・R2 の条件ごと：C0 計画のある作り手が居ない・C1 綿布の需要・C2 材料の充足〔記録〕・C3 麻の需要）
+# 生 D:/PoB_work/c305rp_work/mut3（1 回目の追記 2 の形の生は mut2）・台本 scripts/instruments/c305rp/mut.sh
+base	rc=0	R1 outcome="Passed"	R2 outcome="Passed"	R2 の赤の条件 []	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.LaborId
+mu1	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	R2 の赤の条件 [[C0] [C1] ]	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.CottonClothId, 0.4), new Input(Catalog.LaborId
+mu2	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	R2 の赤の条件 [[C3] ]	置き換え: Inputs = [new Input(Catalog.LaborId
+mu3	rc=1	R1 outcome="Failed"	R2 outcome="Passed"	R2 の赤の条件 []	置き換え: Inputs = [new Input(Catalog.HempId, 0.6), new Input(Catalog.LaborId
