@@ -1,0 +1,51 @@
+(2100) c313ds 突然変異の表（値を見る前の予言は事前登録 §9・台本 scripts/instruments/c313ds/mut.sh と mut_table.py・使い捨ての木 D:/PoB_work/c313ds_work/mut_tree〔4c981c5e2＋apply_ds.py の形〕・生 D:/PoB_work/c313ds_work/mut_<形>.log・.trx と pre・post・post2）
+呼び方：TREE=D:/PoB_work/c313ds_work/mut_tree bash scripts/instruments/c313ds/mut.sh new mu131 mu189 mu123 mu119 mu270 mu322 mu549 mu203 mu174 old／python -I -X utf8 scripts/instruments/c313ds/mut_table.py D:/PoB_work/c313ds_work pre post post2 mut_new … mut_old
+pre・post・post2 は wt_c313ds の木（65 本＝ConservationTests を含む）・mut_* は 32 本（ConservationTests を含まない束）。
+
+形	TE1	TE2	TE3	TE5	TE6	SPL	TDR	D1	D2	D3	D4	D5	他の赤	数
+pre	緑	緑	緑	緑	緑	緑	緑	赤	赤	赤	赤	赤	0	65
+post	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤	緑	0	65
+post2	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	0	65
+mut_new	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	0	32
+mut_mu131	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤	緑	緑	0	32
+mut_mu189	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤	緑	0	32
+mut_mu123	緑	緑	緑	緑	緑	緑	緑	赤	赤	緑	赤	赤	0	32
+mut_mu119	緑	緑	緑	緑	緑	緑	緑	赤	緑	緑	緑	赤	0	32
+mut_mu270	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	0	32
+mut_mu322	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤	0	32
+mut_mu549	緑	緑	緑	緑	緑	緑	赤	赤	赤	緑	赤	赤	0	32
+mut_mu203	緑	緑	緑	緑	緑	緑	赤	赤	赤	緑	赤	緑	0	32
+mut_mu174	赤	赤	赤	緑	緑	緑	赤	赤	赤	緑	赤	赤	T2_解いた容量は月の歩で動かない,T3_osの呼びは容量を動かさない,T1_解いた容量は不動点の式と同じ,T5_解きの前後でお金と財は動かない	32
+mut_old	緑	緑	緑	緑	緑	緑	緑	赤	赤	赤	赤	赤	0	32
+-- D の赤の文
+pre	D4_	容量 0
+pre	D1_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+pre	D2_	Assert.Equal() Failure: Values differ  Expected: 9.9999999999999998E-13  Actual:   0
+pre	D5_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+pre	D3_	州ごとの 1 単位の数 0
+post	D4_	買った量の和 0
+mut_mu131	D3_	州ごとの 1 単位の数 0
+mut_mu189	D4_	容量 0
+mut_mu123	D1_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_mu123	D2_	Assert.Equal() Failure: Values differ  Expected: 9.9999999999999998E-13  Actual:   0
+mut_mu123	D5_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_mu123	D4_	容量 0
+mut_mu119	D1_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_mu119	D5_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_mu322	D5_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_mu549	D4_	商人の貯蓄の減りの和 0 ≠ 買った量×値段 1.4E-11
+mut_mu549	D2_	買い手の貯蓄の減り 0 ≠ 買った量×値段 1E-12
+mut_mu549	D1_	買い手の貯蓄の減り 0 ≠ 買った量×値段 1E-10
+mut_mu549	D5_	買い手の貯蓄の減り 0 ≠ 買った量×値段 1E-10
+mut_mu203	D2_	買い手の貯蓄の減り 0 ≠ 買った量×値段 1E-12
+mut_mu203	D1_	買い手の貯蓄の減り 0 ≠ 買った量×値段 1E-10
+mut_mu203	D4_	商人の貯蓄の減りの和 0 ≠ 買った量×値段 1.4E-11
+mut_mu174	D4_	System.AggregateException : One or more errors occurred. (移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）)  ---- PriceOfBread.SimCore.InvariantViolationException : 移し方の1本：受け
+mut_mu174	D5_	PriceOfBread.SimCore.InvariantViolationException : 移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）
+mut_mu174	D2_	PriceOfBread.SimCore.InvariantViolationException : 移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）
+mut_mu174	D1_	PriceOfBread.SimCore.InvariantViolationException : 移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）
+mut_old	D3_	州ごとの 1 単位の数 0
+mut_old	D1_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
+mut_old	D2_	Assert.Equal() Failure: Values differ  Expected: 9.9999999999999998E-13  Actual:   0
+mut_old	D4_	容量 0
+mut_old	D5_	Assert.Equal() Failure: Values differ  Expected: 1E-10  Actual:   0
