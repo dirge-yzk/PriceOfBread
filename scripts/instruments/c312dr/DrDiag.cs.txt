@@ -1,0 +1,61 @@
+// (2098) c312dr 使い捨ての数え（使い捨ての木の SimCore にだけ写す・枝には .cs.txt で置く）。事前登録 measurements/m2098_20261220_prereg_dr.txt の 3.。
+// 旧の境界（1e-9・1e-12）で削っていた払いを、基線の木と線の木の両方で同じ述語で数える（エンジンの関数は呼ばない・フックは同じ行の頭か後ろに足す＝行の鍵を動かさない）。
+// 国は並列に回る（MultiNationSim の Parallel.ForEach）ので、数えは lock の中で足し、文脈の印は [ThreadStatic]。
+using System.Collections.Generic;
+namespace PriceOfBread.SimCore;
+public static class DrDiag
+{
+    public sealed class Col { public long N; public double Sum, Max; public void Add(double x) { N++; Sum += x; if (x > Max) Max = x; } }
+    public static readonly object L = new();
+    public static readonly SortedDictionary<string, Col> C = new(System.StringComparer.Ordinal);
+    [System.ThreadStatic] public static bool InProc;     // Procure の PaySales の中
+    [System.ThreadStatic] public static bool MerchPath;  // PaySales の商人の道（清算でない払い）
+    static void Add(string k, double x) { lock (L) { if (!C.TryGetValue(k, out var c)) C[k] = c = new Col(); c.Add(x); } }
+    static string Short(string f) => System.IO.Path.GetFileName(f);
+    // (n0) World.Transfer の入口：0＜額≦1e-9（払うはずの額）。出口（return moved）で実際に移った額。
+    public static void N0In(double amount) { if (amount > 0 && amount <= 1e-9) Add("n0 払うはずの額", amount); }
+    public static void N0Out(double amount, double moved) { if (amount > 0 && amount <= 1e-9) Add("n0 実際に移った額", moved); }
+    // (n1) World.cs:549 の旧の境界：0＜tw≦1e-9。重みの意味で列を分ける（呼び手の鍵は Transfer の [CallerLineNumber]＝PaySales 経由は PaySales の呼び手）。
+    // (n4) 同じ行で、PaySales の商人の道（清算でない）で tw≦1e-9（0 ちょうどを含む）。
+    public static void N1(string file, int line, bool weightsNull, double tw, double amount)
+    {
+        string key = Short(file) + ":" + line;
+        if (MerchPath && tw <= 1e-9)
+        {
+            string b = tw == 0 ? "0 ちょうど" : tw <= 1e-12 ? "0 より上 1e-12 以下" : "1e-12 より上 1e-9 以下";
+            Add("n4 商人の道 " + b + (InProc ? "（Procure）" : "（Procure の外）"), amount);
+        }
+        if (!(tw > 0 && tw <= 1e-9)) return;
+        string kind;
+        if (weightsNull || key is "Fiscal.cs:276" or "MultiNationSim.cs:1647" or "World.cs:502") kind = tw <= 1e-12 ? "人数 0＜tw≦1e-12" : "人数 1e-12＜tw≦1e-9";
+        else if (key is "Credit.cs:107" or "Fiscal.cs:141" or "Fiscal.cs:178") kind = "保有";
+        else kind = "額";
+        Add("n1 " + kind + (InProc ? "（Procure）" : "（Procure の外）"), amount);
+        Add("n1 鍵 " + kind + " " + key, amount);
+    }
+    // (n2) Model.cs:203 の旧の境界：take＞0 かつ 0＜held≦1e-9（払うはずの額＝take）。
+    public static void N2(double take, double held) { if (take > 0 && held > 0 && held <= 1e-9) Add("n2 保有≦1e-9" + (InProc ? "（Procure）" : "（Procure の外）"), take); }
+    // (n3) InternationalMarket.cs:63 の旧の境界：0＜totalOut≦1e-9（州の売り・国の売り）と 1e-9＜totalOut≦1e-6（記録）。額＝amount。
+    public static void N3(bool national, double totalOut, double amount)
+    {
+        string s = national ? "国の売り" : "州の売り";
+        if (totalOut > 0 && totalOut <= 1e-9) Add("n3 0＜totalOut≦1e-9 " + s, amount);
+        else if (totalOut > 1e-9 && totalOut <= 1e-6) Add("n3 1e-9＜totalOut≦1e-6 " + s, amount);
+    }
+    // (n5) PaySales で払い手が POP の時の〈額−移った額〉（差が正の時）。道：Procure・MultiNationSim.cs:1168・:1203・その他。
+    public static void N5(bool payerPop, string file, int line, double amount, double moved)
+    {
+        if (!payerPop) return;
+        double d = amount - moved;
+        if (!(d > 0)) return;
+        string key = Short(file) + ":" + line;
+        string path = InProc ? "Procure" : key is "MultiNationSim.cs:1168" or "MultiNationSim.cs:1203" ? key : "その他";
+        Add("n5 " + path, d);
+    }
+    // (n7) MintGold（Simulation.cs:2319）：0＜totOut≦1e-12 と 1e-12＜totOut≦1e-9。額＝qty×price（払うはずの額）。
+    public static void N7(double totOut, double want)
+    {
+        if (totOut > 0 && totOut <= 1e-12) Add("n7 0＜totOut≦1e-12", want);
+        else if (totOut > 1e-12 && totOut <= 1e-9) Add("n7 1e-12＜totOut≦1e-9", want);
+    }
+}
