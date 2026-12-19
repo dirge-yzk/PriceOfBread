@@ -2051,6 +2051,7 @@ public static class EconomyStep
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
         }
+        region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
         if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
