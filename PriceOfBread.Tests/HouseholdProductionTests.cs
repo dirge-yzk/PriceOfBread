@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(418) 日用品の自給（00-CE2 案 B）の番人（事前登録 measurements/ce_20261019_prereg.txt の D1〜D8）。
-/// 農家の手仕事を実の生産者の行（<c>RecipeName</c>＝〈家内工業〉・7 財＝(2001) でビールと蒸留酒を酒へ畳んだ）にする規則（旗 <c>HouseholdProductionEnabled</c> は (811) で焼き込み＝常に建つ）。期待値は本体の表（<c>Simulation.HouseholdGoods</c> と財の表の投入）から作らず、
+/// 農家の手仕事を実の生産者の行（<c>RecipeName</c>＝〈家内工業〉・8 財＝(2001) でビールと蒸留酒を酒へ畳んで 7 財・(2080) で製材を足した）にする規則（旗 <c>HouseholdProductionEnabled</c> は (811) で焼き込み＝常に建つ）。期待値は本体の表（<c>Simulation.HouseholdGoods</c> と財の表の投入）から作らず、
 /// 下の手書きの表（財→財の表の投入と量＝工場の連鎖の最後の一段・(418) 追記3 の形 ③）と、職人の工房の手計算の値（衣料の生産性 1.8×7×0.6・自己費用 0.35）で書く（同語反復にしない）。
 /// 機構と不変条件の番人であって、創発の主張（手仕事の産出の割合・日用品の充足）は成績表と計器 <c>house_s</c> が見る。
 /// 本土の州は 1 国の Simulation の構築（下の <c>Nation</c>）・昇格した植民地の州は MultiNationSim の構築（下の <c>Multi</c>）で建つ。
@@ -38,12 +38,13 @@ public class HouseholdProductionTests
         (Catalog.LiquorId,        [(Catalog.WheatId, 0.5)]),   // (2001) c288sk ビールと蒸留酒を酒へ畳んだ（基本の作り方〈醸造所〉の麦 0.5）
         (Catalog.CheeseId,        [(Catalog.LivestockId, 0.6)]),
         (Catalog.LeatherGoodsId,  [(Catalog.LeatherId, 0.5), (Catalog.FurId, 0.2), (Catalog.DyeId, 0.2)]),
+        (Catalog.LumberId,        [(Catalog.TimberId, 1.0)]),   // (2080) c308lm 手挽きの製材（建設の輪の入口・財の表の製材所と同じ木 1.0）
     ];
 
     private static void AssertHomeRows(Region r)
     {
         var rows = r.Producers.Where(p => p.RecipeName == "家内工業").ToList();
-        Assert.Equal(7, rows.Count);   // (2001) c288sk 8→7
+        Assert.Equal(8, rows.Count);   // (2001) c288sk 8→7   // (2080) c308lm 7→8＝製材を足した
         for (int k = 0; k < Expected.Length; k++)
         {
             var row = rows[k];
