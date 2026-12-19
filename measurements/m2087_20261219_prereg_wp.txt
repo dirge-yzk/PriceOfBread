@@ -138,3 +138,16 @@ eefedae1f で grep：new MoneyStock( は SimCore に 63 件（この線で 0 件
 入れない：p2（工場の作り方）・p3（地域で分ける）・p4（楮と竹の財）・書籍と活版印刷（Catalog.cs:142）・線 B と錠を解く節・EconomyStep.cs・BuildingGoodBundle（次の波）・HouseholdLumberRingTests.cs（hr の物）・2-2 の 2 ファイル（NationalConsciousnessRemovedTests.cs・WriterRatchetTests.cs）・ds・ce・hr・zg の持ち物。
 持ち物：Simulation.cs（:2524-2553 の家内工業の表・注・投入の読みだけ）・HouseholdProductionTests.cs（:10 の注・Expected・:47）・FullChainTests.cs（:23）・BreakDetectionTests.cs（:15）・HouseholdPaperTests.cs（新）・docs/history/Simulation.cs.md の該当の節・docs/ゲーム概要と実装機能.md（家内工業の行）・scripts/instruments/c309wp/・measurements/m2087_*。
 重なり：ds（Transport.cs・InternationalMarket.cs・DustBoundaryTests.cs）・ce（Instruments.cs・EconomyStep.cs:1691・AbsRentInstrumentTests.cs・f1s0 の台本）・hr（HouseholdLumberRingTests.cs）・zg（c308gf/chk_trrail.py）とファイルが重ならない。LiquorFoldTests.cs は書き換えない。
+
+== 追記1（2026-12-19 19:50・実装 c1ba630fc と突然変異の後・前半の担当・門と数は変えていない） ==
+(1) 門の試験の束（69 本・scripts/instruments/c309wp/t.sh）：線の木で 69 緑（t_line2）。最初の回（t_line）は FullChainTests.cs:23 だけ赤（期待 145・実際 146）＝(f) の予言〈128→129〉どおりで、:23 を 129 に直した（予言の書き換え・Assert の文は変えていない）。
+(2) 盤 P：q50 の比 0.4859→0.9822（≧0.5）・門 2 の家内工業の紙 0→2724（>0）＝緑。μ2 で 0.4859・0（赤＝変更の前と同じ値）。400 四半期：教育 890.1・識字 0.341 前後・政体 立憲君主（250 四半期から・変更の前は 300 四半期から）＝記録。
+(3) 突然変異の表（measurements/m2087_20261219_mutation_wp.txt）＝6. の予言と全て一致、ただし盤 P の μ1 だけ予言〈赤の見込み・記録〉と違って緑（q50 0.8778・家内工業の紙 2413）：
+  | μ1 | 期待の表 赤（2 本）・main の盤 赤・硫酸とソーダ灰の使い手の表 赤・FullChain 緑・Break 緑・盤 P 緑（記録） |
+  | μ2 | 期待の表 赤・main の盤 赤・FullChain 赤・盤 P 赤（0.4859）・他は緑 |
+  | μ3 | 期待の表 赤・main の盤 赤・他は緑 |
+  | μ4 | BreakDetectionTests 赤だけ（名簿の〈家内工業〉が要る） |
+  読み（盤 P の μ1）：日本の開幕の木では、硫酸とソーダ灰（草木灰＝木 2.0）が手に入る＝財の表の投入を写した家内工業の紙でも紙は作れる。盤 P の不足の根は〈投入の財が無い〉より〈紙の作り手が席の道の工場とぼろ布製紙だけ〉の側〈推測〉。μ1 は期待の表・main の盤・硫酸とソーダ灰の使い手の表の 3 つで赤＝門は〈何もしなくても通る〉形ではない。盤 P は μ1 を門にしていない（6. の表で〈記録〉）。
+(4) 盤 P′（線 B の無い木・記録）：main 0.6863→線の木 0.9077・家内工業の紙 0→2794（q50）。政体はどちらも 200 四半期から立憲君主。
+(5) この線にエンジンの変え直しは無い（実装の後のエンジンの変更 0 回＝⑭ の枠を使っていない）。
+(6) 前半はここまで。フルスイート（SKIPINS=1・Tests.Ui 込み）・savetest・leakhunt・FullLength は後半の担当が、腕の前の反証役の指摘を直した後に回す（(e) の名簿の赤の扱いは (e) のとおり）。試験の本数の予言：4262→4263（HouseholdPaperTests の 1 本）。
