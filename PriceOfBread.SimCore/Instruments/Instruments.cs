@@ -509,6 +509,14 @@ public static partial class Instruments
         int k = (c * SpendW + slot) * SpendStride;
         buf[k] += pay; buf[k + 1] += qty; buf[k + 2] += receipt; buf[k + 3] += stateTake;
     }
+    /// <summary>(2072) c306sc 不在地主の産地の再点火の請求：台帳は地代から引く＝持ち主の <c>PaidPerMonth</c> に載らない。内訳の行（<see cref="AddSpend"/>）には載るので、階級の行（<c>ClsPaid</c>）へも同じ階級で足して閉じる。読むだけ（エンジンの値は変えない）・月の末が <c>Live</c> の月だけ。</summary>
+    internal static void AddSpendClassPaid(World w, int cls, double bill)
+    {
+        if (Live(w) is not { } st) return;
+        st.ClsPaid[(uint)cls < (uint)NC ? cls : NC - 1] += bill;
+    }
+    /// <summary>試験の読み口：階級 <paramref name="cls"/> の今の四半期の支出の積算（月末の <see cref="MonthClose"/> の後）。</summary>
+    internal static double ClsPaidAcc(World w, int cls) => S(w).ClsPaid[(uint)cls < (uint)NC ? cls : NC - 1];
     internal static int ExtraSlot(SpendExtra e) => Catalog.Goods.Length + (int)e;
 
     /// <summary>四半期の末：今の四半期の支払いの積算を窓の区切りの積算へ足す（<see cref="Quarter"/> が国ごとに呼ぶ・<c>st.Uid</c> が採番された後）。</summary>
