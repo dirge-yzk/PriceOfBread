@@ -1471,7 +1471,7 @@ public sealed class World
         if (!(cpuNow >= 0)) return 0;
         var fs = Catalog.FactorySpec(p.GoodId);
         double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
-        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // AccumulateFactoryBuild の u と同じ式
+        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildAfford(cpuNow, cpuRef);   // AccumulateFactoryBuild の u と同じ式
         double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比
         return material;
     }
@@ -1499,7 +1499,7 @@ public sealed class World
             if (hasConsMarkets && Coef.SteelGoodId < r.Markets.Length && Coef.MachineGoodId < r.Markets.Length && Coef.CementGoodId < r.Markets.Length && Coef.LumberGoodId < r.Markets.Length)
             {
                 double cpuNow = EconomyStep.BundleCost(r, Coef);   // 建設の資材の束の1本（建てる州の価格）
-                buildAfford = Coef.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // buildAfford〔履歴 World.cs#239〕
+                buildAfford = Coef.FactoryBuildAfford(cpuNow, cpuRef);   // buildAfford〔履歴 World.cs#239〕
             }
             if (buildAfford <= 1e-9) continue;
             foreach (var p in sites)   // 一覧は配列の写し＝完成で ConstructionLeft が0になると印が立ち次の呼び出しで作り直す（この呼び出しの中の順は旧と同じ）

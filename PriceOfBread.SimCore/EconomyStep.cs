@@ -2169,7 +2169,7 @@ public static class EconomyStep
         // プレイヤーの工場建設（特定財）：建設中の生産者は材料を建設期間で徐々に消費（工賃はStepConstructionで日次・国庫）。
         // 素材の必要「量」は参照価格で較正した固定量＝実支払い（下段）は現在の市場価格×量なので、鋼などが高い時期は建設費も上がる（真の素材価格依存）。
         double costPerUnitRef = BundleRef(coef);
-        double buildAfford = coef.FactoryBuildProgress(costPerUnit, costPerUnitRef, region.PriceLevel);              // buildAfford〔履歴 EconomyStep.cs#361〕
+        double buildAfford = coef.FactoryBuildAfford(costPerUnit, costPerUnitRef);              // buildAfford〔履歴 EconomyStep.cs#361〕
         foreach (var cs in region.Producers)
             if (cs.ConstructionLeft > 0)
             {
