@@ -191,3 +191,13 @@ B4Probe の生で割り直した：redivide.py の再実行の出力が auto.md 
   (b) OnDoubleReadScanTests〈InstrumentsOn を 2 回以上読む関数は表の物だけで読みは増えない〉：InternationalMarket.cs::PaySales 4→5。8. の名簿の外。原因は前半の 4-2 の数えの口（Instruments.ProdGuardSales の前の Instruments.On の読み）＝試験の物差しではなく線のコードの側の壊れ（㉜ の改めの〈周りの壊れ〉）。番人の表は替えず、コードを直した：計器の旗を関数で 1 回読み、割りの輪の中の読みをその値で置き換えた（4 回のまま・Instruments.On は走りの中で変わらない＝世界も計器の出力も変えない）。結果の後の変更として名乗る（cd8b89ba0・SimCore の差 2 行・行のずれ 0）。
 - 世界の腕の読み（measurements/m2102_20261220_arm_lb/summary.txt）：止める行は全て通った（投入なしの産出 0・谷の和 34→23・計算量の全長の見込み 257.5 秒）。記録の行で家計の買えた量 1850 年が 3 種で帯の外（上の側）。空洞化 0。日本の公教育は 400 四半期目 840.1・立憲君主。
 - 2-10：戻した木と全行一致（測った種で一致）。ident.sh ではなく measure.sh の同じ条件の 2 本で比べた（理由は summary.txt）。
+
+== 追記 4（12-20 08:45・後半の担当・フルスイートの 2 回目〔木 d0876d3ad・4306 本・合格 4270・赤 35・スキップ 1・savetest OK・leakhunt 違反なし・FullLength 6 緑・走査の束 286 緑〕の後） ==
+- 赤 35 本の扱い（measurements/m2102_20261220_suite_lb_run2_reds.txt）：
+  (a) 8. の名簿の内 33 本を規則のとおりに直した：手で写す試験 17 本（ProduceAtClearingTests.T18 は前半で済み）・Fsx 6・RepayFloorOnly 4・Fiscal 1・U1・TE1・T2（徴兵の値 1 つ）・InstrumentHookClosureTests 2（種 1792→1794・measurements/m2102_20261220_hc_seed.txt）。
+  (b) 手で写す試験のうち 4 本（RailByRegionTests.G3・RailNeedByOutputTests.G_F・TransportInstrumentTests の 2 本）は、手の式が試験でなく計器 InstrumentsTransport.cs の写し（州の産出×参照価格・3 か所）にあった＝同じ規則で計器の写しを MadeOutput へ替えた（e0e1b6562・世界は変えない・SimCore の計器のファイル＝持ち主の名簿の外〈名乗る〉）。
+  (c) 名簿の外の 2 本を〈試験のバグ〉と読んで直した（Assert と閾値は替えない）：Tests.Ui の ProductionFlowTests（使用量）＝前半が直した画面の読み手 ProductionFlow.cs:93 の手で写す式（4. の表にある読み手＝手で写す試験の規則と同じ形）・DustBoundaryTests.D4＝盤が〈売り手の出来高を 1 に置く〉のに Output だけを置いていた＝売上の分けの読み手 MadeOutput に合わせて LastInputFill も 1 に置いた（旧の盤面に番人を固定する形ではない＝読み手の替わりに盤を合わせただけ）。
+  (d) TE1：線の木で不動点が正の国 32（M は 45 以上＝main で緑）。読みの回（WarmTe(8)・成約した量の和が 0 の国）：線の木 0・M 0＝止めない（D:/PoB_work/c314lb_work/te）。
+  (e) U1：L_c と ua・ub は Assert の文に出す（緑のときは出ない）。
+- 書き換えを外す突然変異（measurements/m2102_20261220_mut_lb_pass45.txt）：エンジンの読み手を 1 つずつ計画へ戻すと、書き換えた試験は全て赤（M13 発見・M14 職の空き・M15 鉱脈・M16 計器の写し・M3 P̂）。
+- SimCore はフルスイートの 2 回目の後に計器のファイル 1 つが変わった＝⑤′ のとおりフルスイートを最後の木でもう 1 回回す。
