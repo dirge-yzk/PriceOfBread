@@ -1,0 +1,4 @@
+BASE | 失敗:     0、合格:    26 | 赤: なし
+M2 | 失敗:    10、合格:    16 | 赤: ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T18ab_LaborStage2RatioMatchesHandFormula(coalProd: 0.02, tag: "b") ProduceAtClearingTests.T18ab_LaborStage2RatioMatchesHandFormula(coalProd: 2, tag: "a") ProduceAtClearingTests.T18cd_MachReadsPlanTimesPrevFill ProduceAtClearingTests.T19a_SalesSplitGivesZeroToUnmadeProducer ProduceAtClearingTests.T19b_DepositDepletionCountsMadeNotPlan ProduceAtClearingTests.T19c_GdpCountsMadeNotPlan ProduceAtClearingTests.T19d_MintCountsMadeNotPlan ProduceAtClearingTests.T19e_NextMonthForecastUsesFill ProduceAtClearingTests.T19f_AllUnmadeSalesGoToMerchant 
+M3 | 失敗:     1、合格:    25 | 赤: ProduceAtClearingTests.T19e_NextMonthForecastUsesFill 
+M4 | 失敗:     1、合格:    25 | 赤: ProduceAtClearingTests.T19e_NextMonthForecastUsesFill 
