@@ -279,7 +279,7 @@ public partial class GameViewModel
         }
         foreach (var d in Catalog.Goods)
             foreach (var inp in d.Inputs) AddEdge(inp.GoodId, d.Id);
-        // 代替レシピ（石油火力＝原油→電力・魚の缶詰＝漁獲→缶詰・ぼろ布製紙＝麻/綿布→紙…）の辺も合流させる
+        // 代替レシピ（石油火力＝原油→電力・魚の缶詰＝漁獲→缶詰・ぼろ布製紙＝麻→紙…）の辺も合流させる
         // ＝用途内訳・従業員・ハイライトは全生産者を集計するため、グラフの辺も実レシピと揃える。労働・役務は map に無いので自然に除外。
         // ★全国民の生産者から取る（自国の保有州に依存しない静的グラフにする）＝征服・州昇格で後から加わる代替レシピの辺も初回表示から出る。
         foreach (var n in _sim.Nations)
