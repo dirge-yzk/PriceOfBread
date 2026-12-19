@@ -1,0 +1,51 @@
+(2085) 合流（波308・上書き 32 の 3 波目・2 の 89 の 2 波目）の予言（merge の前にコミット）
+書き手 Opus 5.5（合流）。基点 da8c86fb3（origin/main）。線の頭：c308ce cde3996d0・c308gf 4960be82f・c308zf 4a89d3daf・c308lm 4de4b4681・c308ds bd89ee8dd。
+作ったフォルダ：D:/PoB_work/m2085_work（印・⓪・読み手の出力・下書き）・D:/PoB_work/wt_m2085（枝 m2085＝push する木）。この後に作る物は記録に書く。
+消した物（予言の前）：E:/PoB_work/keep_2034/a11（古い基線 m2034 の S11 の生・19GB・計画の席が消してよいと名指した）＝E: の空き 62→81GB。
+
+[0] 入れる線と外す線（merge の前に決める）
+- 入れる（恒等）：c308ce (2082) 0 の 165〔計器の所得 ClsEarn にも不在地主の請求を同じ階級で足す・口の名 AddSpendClassPaid→AddSpendClassBill〕・線のフルスイートの木 86dbeb630 で 4262 緑。
+  c308gf (2083) 運賃の計器 G_F〔InstrumentsTransport.cs:641-642＝産出の比が合えば産出の比の φ〕・線のフルスイートの木 3ec7c3c3d で 4261 緑（合格 4260・スキップ 1）。
+  c308zf (2084) 0 の 166〔FiscalTables.cs:104 の注だけ〕＝git diff -w の差からコメントの行と空の行を除いた残り 0 行（合流が数えた）。
+- 入れる（挙動・門の型〈世界〉）：c308lm (2080) 線 輪の出し直し（2 回目）〔家内工業の行に製材〈木 1.0＋農業労働力 0.4〉〕・線のフルスイートの木 c75ab8dc6 で 4262＝赤 3 本は 2-2 の名簿の内（下の [2]）。
+- 外す：c308ds (2081) 線 塵＝線が〈採らない〉と名乗って返った（盤の門 (a)〈盤の木の TE2 が書き換えずに緑〉が後の形でも赤・世界の和の比 0.914）。held_c308ds.txt。
+  3 回の規則：門で外れた 1 回目に数える（原因は事前登録の見落とし〔㉜ の grep を main の木で取った〕と物差しの選び〔作者 11-16 ① に無い世界の和の比〕＝次の ds は門と物差しを直した形）。
+- 反証役の高：どの線にも無い。
+- 反証役の中（全て記録し〈次の波〉へ運ぶ・merge は止めない）：
+  ce v 中：T3 の前提と (iii) を、新しい形のコードで赤（t3.log 14:54）を見た後に書き換え、事前登録の追記が無い（⑪・㊴）。書き換えた後の式は数式として正しく μ1〜μ3 で赤＝門の強さは保つ。合流は記録に名乗る。
+  gf v 中 1：検算の台本は〈変わった行〉だけを払いと照合する＝何もしない実装でも通る（基準の生で陸の行の計器と払いの食い違い 37 行）。腕 Z の判定は恒等の判定として読み、働きの照合の強さは次の波へ運ぶ。
+  gf v 中 2：許しの幅（10 桁目の 1 つ分）。合流は線の台本と幅をそのまま使う（結果の前に決める）＝変わった行が幅の外で台本が非 0 なら〈不一致〉と読み gf を外す（結果の後で幅を緩めない）。
+  lm v2 中：盤 1 の (d) は構築の値の名残り（30×0.85^15＝2.62）で μ4 でも緑のままでありうる（推測・計算から）＝試験だけの直し（盤で家内工業の製材の行の Output を 0 に置く・μ4b）を次の波へ運ぶ。
+  ds v 中・ds pv 中 1・中 2・ds v2 低 3：次の ds の事前登録へ運ぶ。
+- 消す名の突き合わせ（README ★(773)）：ce が消す AddSpendClassPaid は origin/c308gf・c308zf・c308lm・c308ds で基点と同じ 2 か所だけ（新しい読み手 0）。gf は旗 RailNeedByOutput の古い注を消すだけ。lm・zf は名を消さない。
+- 計器の列：足した列 0（ce は class_s・nation_s・spend_s の値、gf は trrail_s の値が変わるだけ）。
+
+[1] merge：予言 → c308ce → c308gf → c308zf（木 A＝腕 Z）→ c308lm → 2-2 の軌道の写しの取り直し（木 B＝⓪・M・S11・素の 5 種）。
+    衝突 0（git merge-tree で順に重ねて確かめた）。段は線の木で stage.py を回して 段=2（ce・gf とも SimCore/Instruments/ に当たる・教訓①）。
+
+[2] 2-2 の軌道の写し（木 B で 1 回だけ取り直す・★(749)・★(764)＝軌道の件数と値の写し）：
+    WriterRatchetTests.cs:577 TransportBuyScans 94092→（予言 83888）・:549 DiploHegemonScans 3702942→（予言 3979163）・NationalConsciousnessRemovedTests.cs:120 T2SoldiersExpected 212.09440780145718→（予言 212.145523800717）。
+    予言の根：ce・gf・zf はエンジンの値を変えない＝lm だけの木の値と同じ。違えば予言の外れとして記録の先頭に書き、木 B の値を写す。
+
+[3] ⓪（木 B・split_suite.sh・SKIPINS=1・D:）：試験 4263（4261＋ce の T3＋lm の盤 1）＝Category!=FullLength 3900＋Tests.Ui 363・--list-tests と一致・失敗 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 違反なし。
+    赤が出たら持ち主の線を決めて外し、外した木で回し直す。
+
+[4] 腕 Z（木 A＝予言＋ce＋gf＋zf・ARMB=5:6・段 2・E:）：
+    宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s
+         --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py,class_s@scripts/instruments/c308ce/class_check.py,nation_s@scripts/instruments/c308ce/class_check.py,spend_s@scripts/instruments/c308ce/class_check.py,trrail_s@scripts/instruments/c308gf/chk_trrail.py
+         --tests-delta 1
+    予言〈判定: 恒等〉＝素の 5 種は本文が全行一致・.cost の件数の行と推定 231.6 秒が一致・計器つきの種 6〜10 は宣言した 4 表（class_s・nation_s・spend_s・trrail_s）が台本で通る他はバイト一致か既知の揺れ。
+    class_s・nation_s・spend_s の変わる行は 0 より多い（不在地主の請求が正の（四半期・国）のある種）。trrail_s の変わる行は 0 か少数の陸の行。試験 4262・FullLength 6。
+
+[5] M（木 B・計器つき 10 種・E:）を腕 Z と同時に起こす。S11（木 B・種 11〜20・名簿 m1849_s11_tables.txt の中身・E:）は腕 Z が段 2 なので腕 Z の判定（と刈り込み）の後に起こす（lm の門の型が〈世界〉）。
+    止める線（採否・作者 12-03 の決まり）：クラッシュ・非有限・保存則・1e10 倍・savetest・機構の試験の赤・計算量 248.5 秒。予言は全て 0。
+    記録の段（採って先頭に書く）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに〈線が原因／元からの弱さ〉＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ・
+    種 1〜10 は D:/PoB_work/keep_2075/base_ins・種 11〜20 は E:/PoB_work/keep_2075/a11〔計画の文の keep_1938/a11 は今は無い＝m2075 の a11 を使う〕）・史実の桁の外れ・名目 GDP 0 の続き・NG・戦争の 4 つの数・英の国債の不履行の種の数。
+    lm の門：盤 1（HouseholdLumberRingTests）・家内工業の数の試験・全試験＝⓪ で読む。lm の紙の台本 scripts/instruments/c308lm/gate_lm.py を M と S11 に掛ける（R1・W1・P1〜P4 は記録・採否に使わない）。
+    機構が狙いどおり働いたか（記録の段・観測できる量）：W1＝1850 年の英と仏で家内工業の製材の産出が正の種の数が腕で 0 より多い（基線は 0 種）。
+    M の推定 231.2〜234.2±3 秒（lm の割り当て 3.0 秒）。
+[6] 素の 5 種（木 B・E:）：lm を採る時だけ回す（ident.cfg の B5 を新しい軌道へ替えるため＝(2075) の教訓②・段の終わりの決まりからの外れとして名乗る）。
+[7] 採ったら新しい基線 m2085：keep_2085（base_ins も a11 も E:＝D: は空き 20GB で M の生が入らない）・keepsum の後に D:/PoB_work/keep_2075/base_ins（D: の床 68GB に届かない）と、
+    E: が床 53GB に届かなければ E:/PoB_work/keep_2075/a11 を消す（作者のセッションの段 ②）。NG の新しい基準 ng2085_20261219（タグ m2085M）。読み手の雛形 scripts/instruments/m2085/read_m2085.sh（m2075 の写し・rp_paper を CHECKUP の並びへ・lm_gate を門の組へ）。
+[8] ident.cfg：採れば BASE_COMMIT と STAGE_BASE を木 B へ・INSRAW を E:/PoB_work/keep_2085/base_ins へ・成績表と NG を m2085 へ・TESTS_NONFULL 4263。
+    採らなければ STAGE_BASE を木 A へ・TESTS_NONFULL 4262・前からの宣言に class_s・nation_s・spend_s・trrail_s の台本を足す（基準の生に旧の値が残るため）。
