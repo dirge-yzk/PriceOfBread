@@ -1,6 +1,6 @@
 import subprocess,sys
 R='D:/PoB_work/wt_c310bg/'
-def :
+def unused():
     b=open(R+p,'rb').read().decode('utf-8'); assert b.count(old)==1,(p,old); open(R+p,'wb').write(b.replace(old,new).encode('utf-8'))
 M={
 'mu1':('PriceOfBread.SimCore/EconomyStep.cs',"        int n = r.Markets.Length;\n        if (!(Catalog.BuildingId < n","        return ConsBundle.Steel(c);\n        int n = r.Markets.Length;\n        if (!(Catalog.BuildingId < n",'BuildingGoodBundleTests'),
