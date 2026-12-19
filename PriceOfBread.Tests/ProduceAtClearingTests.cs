@@ -542,6 +542,12 @@ public class ProduceAtClearingTests
         Assert.True(Math.Abs(Hat(pH) - 0.5 * full) <= 1e-12 * full, $"届いた比 0.5 の見込み {Hat(pH):R} が 1 の半分 {0.5 * full:R} でない");
         var bare = new Producer { GoodId = X, Output = 4, LastInputFill = 0.25 };   // 写しが無い作り手（T1Base・T1OutPrev・T1Mc が 0）
         Assert.Equal(1.0, Hat(bare));
+        // 計器の写し（Instruments.T1PHat・InstrumentsBuyShadow.cs）も同じ：届いた比 0 の作り手だけの州で 0・全ての作り手の州でエンジンの和と相対 1e-12（突然変異〈計器の × LastInputFill を外す〉で赤）
+        Region Rg(params Producer[] ps) => new() { Id = 0, Name = "見込みの盤", Goods = [Gd(X)], Pops = [Worker()], Producers = [.. ps], Markets = Markets() };
+        Assert.Equal(0.0, Instruments.T1PHat(Rg(P(0.0)), X, cn, 2.0));
+        double eng = Hat(P(0.0), P(0.5), P(1.0), new Producer { GoodId = X, Output = 4, LastInputFill = 0.25 });
+        double ins = Instruments.T1PHat(Rg(P(0.0), P(0.5), P(1.0), new Producer { GoodId = X, Output = 4, LastInputFill = 0.25 }), X, cn, 2.0);
+        Assert.True(Math.Abs(ins - eng) <= 1e-12 * eng, $"計器の写し {ins:R} がエンジンの見込み {eng:R} と合わない");
     }
 
     private static (Simulation sim, Region r, Producer p) SimPick(Func<Region, Producer, bool> pick)
