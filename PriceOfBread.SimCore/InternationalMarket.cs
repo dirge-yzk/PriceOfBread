@@ -116,11 +116,11 @@ public sealed partial class InternationalMarket
     {
         var m = r.Markets[g];
         m.LastDemand += want;
-        if (m.Stock <= 1e-9 || m.Price <= 1e-9) return 0;
+        if (m.Price <= 0) return 0;   // (2081) c308ds 値段が正かの確かめ＝下の〈買う量＝払い÷値段〉の割り算の 0 避け（在庫の塵の崖 1e-9 は消した＝在庫 0 なら買う量 0 で下の行が返す）
         double buy = Math.Min(m.Stock, want);
         double pay = buy * m.Price;
         if (buyer is not null && pay > buyer.Savings.Value) { pay = Math.Max(0, buyer.Savings.Value); buy = pay / m.Price; }
-        if (buy <= 1e-9) return 0;
+        if (buy <= 0) return 0;   // (2081) c308ds 正かの確かめ（0 の買いで払いの道を通らない・塵の桁でも大きさで削らない）
         m.Stock -= buy;
         m.LastSold += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
         if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // stproc_s の受け口（中で Instruments.On を読む）

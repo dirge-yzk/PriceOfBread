@@ -320,3 +320,7 @@
 ## (1493) c163pn
 - 旗 RailProcureNational（旧 1.0・(1407) c150rp・Coefficients.p04_trade.cs）を焼き込んで消した：BuyPaired の局所 nationalOn を外し、州の在庫で足りない分は必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。
 - 試験の口 ProcureNational（エンジンの呼び手 0）を消した。機構の説明の注は ProcureNationalFrom へ移し、ProcureNationalFrom を internal にした（試験が NationalSource と並べて直に呼ぶ・中身は同じ）。番人 RailProcureNationalTests（T1 の旗 0 の対照は試験が自分で数える前提へ）。
+
+## (2081) c308ds
+- 船の買いの塵の桁の崖を消した（設計 D:/PoB_work/spare_1205/root1219_constr.md 版 3 の 1-4）：ShipWantPerRegion の〈1 単位の数が 1e-9 以下なら 0〉を〈0 以下なら 0〉へ、BuyToward の船の枝の〈買えた量が 1e-9 以下なら容量に足さない〉を〈0 以下なら足さない〉へ。塵の桁の容量（線 B の木でコンゴ 1.656e-7・保ちの買い約 1.1e-10 単位）でも保ちの買いが容量へ足され、容量が不動点に留まる（OpeningTransportTests の TE2）。比べは〈≦ 0〉の形のまま＝NaN は旧と同じく先へ通す。BuyToward の船の枝の注〈差 1e-9 以下〉を〈差 0 以下〉へ直した。
+- 残した同じ型の境界（:72・:81・:95・:170・:214-215・:235・:260・:263・:270・:292・:319・:322）は設計の外。:270 と :322 は、口が塵の量を返すようになったので払いの済んだ塵の買いを足さずに捨てる（お金は動いた分だけ・財は 1 回に 1e-9 単位以下）＝次の線で揃える候補。:126 の要約の注〈1 単位の数が 1e-9 以下〉も古い（持ち物の外）。

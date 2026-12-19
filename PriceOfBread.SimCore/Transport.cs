@@ -128,7 +128,7 @@ public static class Transport
     {
         double sunk = capBefore - ShipAfterDecay(capBefore, c);
         double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) / c.TransportCapPerUnit;
-        if (gapUnits <= 1e-9) return 0;
+        if (gapUnits <= 0) return 0;   // (2081) c308ds 正かの確かめ（塵の崖 1e-9 を消した＝塵の桁の国も保ちの買いで不動点に留まる・NaN は先へ通す）
         int regCount = 0;
         foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
         return regCount == 0 ? 0 : gapUnits / regCount;
@@ -148,7 +148,7 @@ public static class Transport
         else
         {
             perGood = ShipWantPerRegion(w, c, target, shipPreDecay);   // (1725) 開幕の解き（保ちの買い）と同じ純関数・(1885) 減耗の前の容量を渡す（中で減耗の後を同じ ShipAfterDecay で導く）
-            if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 1e-9 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
+            if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 0 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
         }
         foreach (var r in w.Regions)
         {
@@ -186,7 +186,7 @@ public static class Transport
                 double mult = gi == c.ShipTier2GoodId ? steamMult : 1.0;
                 double want = perGood / mult;
                 double buy = InternationalMarket.Procure(w, r, gi, want, investor);
-                if (buy <= 1e-9) continue;
+                if (buy <= 0) continue;   // (2081) c308ds 正かの確かめ（買えた塵の量も容量に足す）
                 double add = buy * c.TransportCapPerUnit * mult;
                 w.ShipCapacity += add;   // (1489) ここへ届くのは船だけ（州の線路は上の BuyPaired）
                 addTotal += add;
