@@ -24,18 +24,20 @@ ROOT = {
     '174': (Md, b'if (!(total > 1e-9)) return amount;', b'if (!(total > 0)) return amount;'),
 }
 MU119 = b'if (m.Stock <= 1e-9 || m.Price <= 0) return 0;'
+MU119P = b'if (m.Price <= 1e-9) return 0;'   # (2100) 追記4：値段の側だけ戻す（mu119p）
 want = {}
 key = form[2:] if form.startswith('mu') else None
-if form not in ('old', 'new') and key not in SITES and key not in ROOT: sys.exit('形が不明：' + form)
+if form not in ('old', 'new') and key not in SITES and key not in ROOT and key != '119p': sys.exit('形が不明：' + form)
 for k, (p, old, new) in SITES.items():
     if form == 'old': want[k] = old
     elif key == k: want[k] = MU119 if k == '119' else old
+    elif key == '119p' and k == '119': want[k] = MU119P
     else: want[k] = new
 for k, (p, old, new) in ROOT.items():
     want[k] = old if key == k else new
 for k, (p, old, new) in list(SITES.items()) + list(ROOT.items()):
     b = open(p, 'rb').read()
-    cands = [old, new] + ([MU119] if k == '119' else [])
+    cands = [old, new] + ([MU119, MU119P] if k == '119' else [])
     hits = [c for c in cands if b.count(c) == 1]
     if len(hits) != 1: sys.exit(f'{k}: 当たりが 1 つでない {[(c, b.count(c)) for c in cands]}')
     b = b.replace(hits[0], want[k])

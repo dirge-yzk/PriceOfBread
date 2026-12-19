@@ -3,7 +3,7 @@
 import sys, re, os, html
 sys.stdout.reconfigure(newline="\n")   # LF で書く（Windows の文字モードの CRLF を避ける・measurements/ は LF）
 W = sys.argv[1]; tags = sys.argv[2:]
-keys = ['TE1_', 'TE2_', 'TE3_', 'TE5_', 'TE6_', 'SPL', 'TDR', 'D1_', 'D2_', 'D3_', 'D4_', 'D5_']
+keys = ['TE1_', 'TE2_', 'TE3_', 'TE5_', 'TE6_', 'SPL', 'TDR', 'D1_', 'D2_', 'D3_', 'D4_', 'D5_', 'D6_']
 print('形\t' + '\t'.join(k.rstrip('_') for k in keys) + '\t他の赤\t数')
 msgs = []
 for t in tags:
