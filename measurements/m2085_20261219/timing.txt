@@ -1,0 +1,18 @@
+plan_start 12-19 14:45 lines 14:45〜16:14 merge_start 12-19 16:18
+retake start 12-19 16:24 tree=4f556fcad
+suite0 start 12-19 16:26 tree=fc210b23b
+suite0 end 12-19 17:04 OK
+armz start 12-19 17:04 tree=cfce4f842 E:
+M start 12-19 17:04 tree=fc210b23b E:
+M end 12-19 17:40
+readM start 12-19 17:40
+armz end 12-19 17:42 判定: 不一致（class_s7・s8・s10＝ce の検算の台本の (e)）
+armz2 start 12-19 17:46 tree=33dec4d12 E:
+M2 start 12-19 17:46 tree=ac44ed2b4 E:
+suite0b start 12-19 17:46 tree=ac44ed2b4
+armz2 end 12-19 18:33 判定: 恒等 / M2 end 18:35（233.4 秒）
+S11 start 12-19 18:35 E: / B5 start
+readM start 12-19 18:35
+suite0b end 12-19 19:00 OK / B5 end 18:54（233.9 秒）
+S11 end 12-19 19:01 / readS11 start 19:01
+readS11 end 12-19 19:09

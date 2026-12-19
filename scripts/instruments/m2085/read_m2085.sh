@@ -1,4 +1,4 @@
-# (2085) 合流（波308）の読み手（m2075/read_m2075.sh の写し）。変えた所：既定の NGB と RMD はこの回が採れば m2085 へ直す（下の 2 行）・前の挙動の線の段 rp_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 lm_gate（scripts/instruments/c308lm/gate_lm.py）を門の組へ置いた。M と S11 の基準の生は keep_2075（base_ins・a11）。
+# (2085) 合流（波308）の読み手（m2075/read_m2075.sh の写し）。変えた所：既定の NGB と RMD を m2085 へ直した（この回に採った後）・前の挙動の線の段 rp_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 lm_gate（scripts/instruments/c308lm/gate_lm.py）を門の組へ置いた。M と S11 の基準の生は keep_2075（base_ins・a11）。
 # (2075) 合流（波306）の読み手：m2060/read_m2060.sh の写し。この回の M と S11 は既定（NGB＝ng2060_20261219:m2060M・RMD＝measurements/m2060_20261219〔readM・readS11〕・K は keep_1711〔n1〕）で回した。回した後に既定を基線 m2075 へ直した（NGB＝ng2075_20261219:m2075M・RMD＝measurements/m2075_20261219〔S11 の BASE は E:/PoB_work/keep_2075/a11〕）。前の挙動の線の台本 c302tx/paper_tx.py（段 tx_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c306rp の紙の台本 c305rp/paper_read.py（段 rp_paper・事前登録 m2074 の 2.・記録）を置いた。
 # (2064) 合流（波303）：既定の NGB と RMD を基線 m2060 へ直した（NGB＝ng2060_20261219:m2060M・RMD＝measurements/m2060_20261219〔S11 も同じ RMD＝readS11・BASE は E:/PoB_work/keep_2060/a11〕）。この回は挙動の線 0 本で回していない。
 # (2060) 合流（波302）の読み手：m2034/read_m2034.sh の写し。既定（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔S11 は RMD=measurements/m2034_20261218 を渡す＝readS11・BASE は E:/PoB_work/keep_2034/a11〕・K は keep_1711〔n1〕）はそのまま。前の挙動の線の台本 c292rk/paper_rk.py（段 rk_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c302tx の紙の台本 c302tx/paper_tx.py（段 tx_paper・事前登録 [8]＝州の持ち主の変化の数・記録）を置いた。c302tx が nationgood_s の outputSum を消したので、それを読む c288sk/paper_sk.py（段 sk_paper）を CHECKUP=1 の並びから外した（case の行は残す＝列が無いと KeyError）。
@@ -91,8 +91,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2075_20261219:m2075M}
-RMD=${RMD:-measurements/m2075_20261219}
+NGB=${NGB:-ng2085_20261219:m2085M}
+RMD=${RMD:-measurements/m2085_20261219}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
