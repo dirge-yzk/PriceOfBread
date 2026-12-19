@@ -49,3 +49,16 @@
     E: が床 53GB に届かなければ E:/PoB_work/keep_2075/a11 を消す（作者のセッションの段 ②）。NG の新しい基準 ng2085_20261219（タグ m2085M）。読み手の雛形 scripts/instruments/m2085/read_m2085.sh（m2075 の写し・rp_paper を CHECKUP の並びへ・lm_gate を門の組へ）。
 [8] ident.cfg：採れば BASE_COMMIT と STAGE_BASE を木 B へ・INSRAW を E:/PoB_work/keep_2085/base_ins へ・成績表と NG を m2085 へ・TESTS_NONFULL 4263。
     採らなければ STAGE_BASE を木 A へ・TESTS_NONFULL 4262・前からの宣言に class_s・nation_s・spend_s・trrail_s の台本を足す（基準の生に旧の値が残るため）。
+
+[追記 1]（17:50・腕 Z の 1 回目の後・2 回目の腕の前にコミット）
+- 1 回目の腕 Z（木 A cfce4f842）は〈判定: 不一致〉＝計器の表で宣言の無い違い 3 本（class_s7・s8・s10）＝ce の検算の台本 c308ce/class_check.py の規則 (e)
+  〈savingsToEarnedMonths が違う行は earnedPerMonth も違う〉が非 0（所得の変わりが印字の桁より小さく比の 10 桁目だけが動いた行・armz1_class_rows.txt）。
+  素の 5 種は本文が全行一致・.cost の推定 231.6 秒が一致・他の 749 本はバイト一致・nation_s・spend_s・trrail_s と class_s6・s9 は台本で通った。
+- 扱い：結果の後で台本を緩めない（予言 [0] の gf と同じ読み）＝ce を外す（保留 held_c308ce.txt）。原因の線は判定の出力から決まる（宣言の無い違いは ce の表だけ）。
+  M（木 B fc210b23b＝ce 込み）は決まりのとおり捨てて回し直す（エンジンの値は ce で変わらないが、新しい基線の生は push する木の計器の値でないと次の腕 Z が合わない）。
+  1 回目の腕 Z の生と 1 回目の M の生は、E: の空きが足りない（31GB）ので記録を写した後に消す（M の成績表と .cost と .manifest は残す）。M の読み手は途中で止めた。
+- 2 回目：木 A′＝予言＋追記＋gf＋zf（腕 Z・段 2〔gf が SimCore/Instruments/〕・E:）、木 B′＝A′＋lm＋軌道の写し（同じ値）＋台本（M・⓪′・S11・素の 5 種）。
+  宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py,trrail_s@scripts/instruments/c308gf/chk_trrail.py --tests-delta 0
+  予言〈判定: 恒等〉＝trrail_s は 1 回目と同じく台本で通り、class_s・nation_s・spend_s はバイト一致（ce が無い）。試験 4261・FullLength 6。
+  ⓪′（木 B′）は試験 4262（ce の T3 が抜ける）・赤 0 の予言。⓪′ は腕 Z と M と同時に回す（1 回目の ⓪ が ce 込みの上位の木で赤 0＝持ち主を決める役は済んでいる・push の前の回し直しの決まりを先に回す形）。
+  軌道の写しの 3 つの値は 1 回目の木の値のまま（ce は軌道を変えない）＝⓪′ で確かめる。2 回目も不一致なら全て 0 本で止める。

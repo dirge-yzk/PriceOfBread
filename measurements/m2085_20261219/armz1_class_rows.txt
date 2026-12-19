@@ -1,0 +1,17 @@
+(2085) 腕 Z 1 回目の不一致の行（合流がバイトで数えた・腕 E:/PoB_work/ident_m2085z/out_ib_5_s6/ins・基準 D:/PoB_work/keep_2075/base_ins）
+種	行	四半期・国・年・階級	違う列（腕・基準）
+6	7571	q22・フランス・1788・3	earnedPerMonth=25254.44138/25254.44131 savingsToEarnedMonths=396.2485238/396.248525
+7	15488	q49・フランス・1795・3	savingsToEarnedMonths=401.3693674/401.3693675
+7	70803	q243・スペイン・1844・3	earnedPerMonth=10278.70554/10278.70552 savingsToEarnedMonths=341.6286479/341.6286486
+7	121139	q419・スペイン・1888・3	earnedPerMonth=17074.33165/17074.33164
+8	26031	q87・イギリス・1805・3	savingsToEarnedMonths=540.2097823/540.2097824
+8	26824	q88・イギリス・1805・3	earnedPerMonth=18648.39761/18648.3976 savingsToEarnedMonths=539.7683764/539.7683765
+8	47936	q163・清・1824・3	earnedPerMonth=101055.1912/101055.1911 savingsToEarnedMonths=662.2772263/662.2772264
+9	14578	q47・フランス・1795・3	earnedPerMonth=27828.45442/27828.45436 savingsToEarnedMonths=406.0495723/406.0495732
+9	15371	q48・フランス・1795・3	earnedPerMonth=28032.72254/28032.72192 savingsToEarnedMonths=404.857213/404.857222
+9	22716	q75・スペイン・1802・3	earnedPerMonth=5581.896349/5581.895582 savingsToEarnedMonths=661.5301009/661.5301919
+10	18010	q59・フランス・1798・3	savingsToEarnedMonths=448.0000563/448.0000564
+10	18803	q60・フランス・1798・3	earnedPerMonth=22945.25294/22945.25281 savingsToEarnedMonths=519.3220533/519.3220561
+10	18920	q61・フランス・1798・3	earnedPerMonth=15897.34873/15897.34855 savingsToEarnedMonths=750.6169423/750.6169508
+読み：違う列は全て宣言の 2 列（earnedPerMonth・savingsToEarnedMonths）の内。台本の非 0 は規則 (e)〈savingsToEarnedMonths が違う行は earnedPerMonth も違う〉＝所得の変わりが印字の桁より小さく、比の 10 桁目だけが動いた行（種 7 の 15488・種 8 の 26031・種 10 の 18010）。
+扱い（予言の追記のとおり・結果の後で台本を緩めない）：〈判定: 不一致〉のまま ce を外す。台本の直しは ce の出し直しの線へ。
