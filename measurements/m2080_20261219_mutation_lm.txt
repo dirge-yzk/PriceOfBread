@@ -1,0 +1,25 @@
+(2080) c308lm 突然変異と盤 2 の結果（腕の前・使い捨ての木・書いたモデル Claude Opus 5.5）
+台本：scripts/instruments/c308lm/mutate_lm.py・mu_run.sh・b2.sh・t1.sh・out_trx.py（trx で成否を読む）
+線の木：D:/PoB_work/wt_c308lm（1891d9a3fe93dc8cf46f42cf02e2217bc138fdf0）。絞り＝HouseholdLumberRingTests・HouseholdProductionTests・FullChainTests・LiquorFoldTests・MeatPriceDataTests
+生：D:/PoB_work/c308lm_work/<名>.trx・.log・.build・.apply（合流の判断まで残す）
+
+== 当てない形（線の木 1891d9a3f） ==
+impl：26 本 緑（失敗 0）。
+
+== 突然変異（使い捨ての木 D:/PoB_work/c308lm_work/mu_tree＝1891d9a3f） ==
+| 突然変異 | 盤 1 | HouseholdProductionTests | FullChainTests:23 | Liquor・Meat | 合計 |
+| μ1 HouseholdGoods から製材を外す | 赤（家内工業の製材の行を持つ州が少ない（0）） | 赤 2 本（8 に 7） | 赤（145 に 144） | 緑 | 失敗 4・合格 22 |
+| μ2 製材の行の投入（財の表の分）を空にする | 赤（投入 2 に 1） | 赤 2 本（投入 2 に 1） | 緑 | 緑 | 失敗 3・合格 23 |
+| μ3 製材の家内工業の行の投入の充足を 0（EconomyStep.cs の LastInputFill を書く所） | 赤（家内工業の製材の行が作らない（計画 2.62・投入の充足 0）＝計画は正のまま・旧の盤 1 の Output>0 なら緑だった形） | 緑 | 緑 | 緑 | 失敗 1・合格 25 |
+| μ3b μ3＋盤 1 の〈作った量が正〉の Assert を外す | 赤（席の道の外から製材が入らない（家内工業の作った量 0・席の能力 1.285）） | 回さない | 回さない | 回さない | 失敗 1 |
+| μ4 製材の行の生産性を 0 | 赤（家内工業の製材の行の能力が 0（0）） | 緑 | 緑 | 緑 | 失敗 1・合格 25 |
+予言（事前登録 6.）との突き合わせ：全て予言どおり。μ3b は事前登録の〈(d) の 2 つが赤〉の 2 つ目を 1 つ目と切り離して確かめるために足した（追記1）。
+
+== 盤 2（使い捨ての木 D:/PoB_work/c308lm_work/b2_tree＝origin/main da8c86fb3 に origin/c304lb2 を merge・a8f7ad17e＋線の実装 f0690a95c の cherry-pick 628f09de9） ==
+衝突：PriceOfBread.Tests/WriterRatchetTests.cs だけ＝ours（main 側）で解いた（盤 2 の絞りに入らない・コンパイルのためだけ）。記録 D:/PoB_work/c308lm_work/b2_merge.log。
+| 形 | (a) 席 q1→q100 | (b) 束の比の中央値（60〜100 四半期・41 点） | (c) 4 本 | 盤 2 の読み |
+| 線の変更あり（b2） | 30.27→32.96 緑 | 0.734 緑 | 緑 4 本 | 緑（失敗 0・合格 5） |
+| μ1（b2mu1） | 30.29→20.97 赤 | 24.13 赤 | 赤 4 本 | 赤（失敗 5・合格 0） |
+q100 の読み（b2）：席 32.96・束の比 0.788・製材の値段 0.832・作った 1691（家内工業の計画 1315・充足 0.982）・建造物の値段 1.004・作った 30.93。
+q100 の読み（b2mu1）：席 20.97・束の比 24.93・製材の値段 4.83・作った 280.6・建造物の値段 38.04・作った 17.74。
+前の回（664e832e9 の上）と同じ値（(a) 30.27→32.96・(b) 0.734）＝間に入った fk・ft は盤 2 を変えていない。

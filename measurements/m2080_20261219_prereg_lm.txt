@@ -132,3 +132,10 @@ da8c86fb3 で grep：new MoneyStock( は SimCore に 64 件（この線で 0 件
 入れない：線 紙・EconomyStep.cs・建設の束と BuildingGoodBundle・FranceTests.cs:112・2-2 の 2 ファイル（NationalConsciousnessRemovedTests.cs・WriterRatchetTests.cs）・ds・ce・gf・zf の持ち物。
 持ち物：Simulation.cs（:2524 の注と :2530 の 1 行）・HouseholdProductionTests.cs（:10・Expected・:46）・FullChainTests.cs（:23）・HouseholdLumberRingTests.cs（新）・docs/history/Simulation.cs.md の該当の節・docs/ゲーム概要と実装機能.md（家内工業の行）・scripts/instruments/c308lm/・measurements/m2080_*。
 重なり：ds（Transport.cs・InternationalMarket.cs）・ce（Instruments.cs・EconomyStep.cs:1691・AbsRentInstrumentTests.cs）・gf（InstrumentsTransport.cs）・zf（Display/FiscalTables.cs）とファイルが重ならない。
+
+== 追記1（2026-12-19 15:10・世界の腕の前・実装 f0690a95c と盤 1 1891d9a3f の後・前半の担当） ==
+(1) 突然変異と盤 2 の結果：measurements/m2080_20261219_mutation_lm.txt。6. の予言どおり（μ1〜μ4 で盤 1 赤・μ1 と μ2 で HouseholdProductionTests 赤・μ1 で FullChainTests 赤・盤 2 は線の変更で (a)(b)(c) 緑・μ1 で全て赤）。
+(2) 足した突然変異 μ3b（門は変えていない）：μ3 では盤 1 が〈作った量が正〉で先に止まり、2 つ目〈席の道の外から席の能力を超えて入る〉が赤かは見えない。使い捨ての木で 1 つ目の Assert を外して μ3 を当て、2 つ目も赤（家内工業の作った量 0・席の能力 1.285）と確かめた。
+(3) μ3 の読み：投入の充足 0 でも計画 Output は 2.62 で正のまま＝前の回の盤 1（Output>0 と LastProduced>席の能力）は投入が届かなくても通りうる形だった（00一覧の (d) の指摘どおり）。今の盤 1 はそれで赤になる。
+(4) 盤 1 の形は事前登録 5. のまま（長さ 4 四半期・前提・狙い）。この線にエンジンの変え直しは無い（旗 1 の出力を見た後のエンジンの変更 0 回＝⑭ の枠を使っていない）。
+(5) 前半はここまで。フルスイート・savetest・leakhunt・FullLength は後半の担当が、腕の前の反証役の指摘を直した後に回す（(e) の名簿の赤の扱いは (e) のとおり）。
