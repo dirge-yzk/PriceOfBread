@@ -7,16 +7,27 @@ namespace PriceOfBread.Tests;
 /// <summary>(2087) c309wp 家内工業の紙（手漉き〈木 2.0＋農業労働力〉）の main の盤（事前登録 measurements/m2087_20261219_prereg_wp.txt の 5.）。
 /// 日本の 1789 年の開幕で、紙の作り手の在る州に家内工業の紙の行が入り、財の表の木材パルプ製紙（硫酸・ソーダ灰）でもぼろ布製紙（麻）でもない投入で、実際に紙を作ることを見る。
 /// 期待は手書きのリテラル（木 2.0・農業労働力 0.4）で書く（Simulation.HouseholdRows から作らない＝同語反復にしない）。
-/// ⚠突然変異（measurements/m2087_20261219_mutation_wp.txt）：μ1 紙の行の投入を財の表のまま／μ2 HouseholdRows から紙を外す／μ3 紙の行の農業労働力を落とす。</summary>
+/// ⚠突然変異（measurements/m2087_20261219_mutation_wp.txt）：μ1 紙の行の投入を財の表のまま／μ2 HouseholdRows から紙を外す／μ3 紙の行の農業労働力を落とす／μ5 紙の行の生産性を 0（(2093)：Output 0 の置きで赤）。</summary>
 public class HouseholdPaperTests
 {
+    private static bool HomePaper(Producer p) => p.GoodId == Catalog.PaperId && p.RecipeName == "家内工業";
+
+    /// <summary>構築の値の名残りを封じる（(2093) c310pq）：家内工業の行の計画 Output は構築で 30・追従で数か月かけて 0.85 倍ずつ下がるだけ（6 か月で約 11）＝生産性 0 でも作った量が正で通る。
+    /// 計画 Output を 0 に置いてから回す＝生産性が正のときだけ追従で立つ。</summary>
+    private static void SealResidue(World w)
+    {
+        foreach (var r in w.Regions)
+            foreach (var p in r.Producers.Where(HomePaper)) p.Output = 0;
+    }
+
     [Fact]
     public void 日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る()
     {
         var sim = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         var w = sim.World;
         Assert.True(w.Regions.Count >= 5, $"前提が崩れた：日本の州が {w.Regions.Count}");
-        sim.Run(1);
+        SealResidue(w);
+        sim.Run(2);
         int rowsSeen = 0; double made = 0;
         foreach (var r in w.Regions)
         {
@@ -40,13 +51,14 @@ public class HouseholdPaperTests
 
     /// <summary>(2087) 腕の前の反証（中）への答え：硫酸とソーダ灰の無い盤（日本の 1789 年・全ての州でその作り手の産出と在庫を毎日 0 に置く）。
     /// 化学の投入を要る作り手（木材パルプ製紙ほか・月の歩を通った物）は止まり（対照）、家内工業の紙だけが木と農業労働力で紙を作り続けることを見る。
-    /// μ1〈紙の行の投入を財の表のまま〉では家内工業の紙の充足も 0 になり赤。</summary>
+    /// μ1〈紙の行の投入を財の表のまま〉では家内工業の紙の充足も 0 になり赤。μ5〈紙の行の生産性を 0〉は計画 Output を 0 に置くので追従で立たず赤（(2093)）。</summary>
     [Fact]
     public void 硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる()
     {
         var sim = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         var w = sim.World;
         int[] starved = [Catalog.SulfuricAcidId, Catalog.SodaAshId];
+        SealResidue(w);   // 名残りの封じ（(2093)）
         for (int d = 0; d < 2 * Calendar.DaysPerQuarter; d++)
         {
             foreach (var r in w.Regions)

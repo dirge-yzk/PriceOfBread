@@ -1,0 +1,28 @@
+(2093) c310pq 恒等（試験だけ）0 の 170＝HouseholdPaperTests（盤 P の 1 本目と盤 Q）の〈家内工業の紙の作った量＞0〉の名残りの封じの事前登録
+書いた時刻：2026-12-19 22:30 ごろ（実装の前・この文書だけのコミット）。書いたモデル：Claude Sonnet 5.5。
+枝：c310pq（35cb2b908 から）・worktree D:/PoB_work/wt_c310pq・作業フォルダ D:/PoB_work/c310pq_work（この回に作ったフォルダはこの 2 つ）
+判断は全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等の線。SimCore 0 行・試験だけ。予言 0（SimCore のビットは動かない）。
+根の読み（推測）：家内工業の行は Output=30 で立つ。生産性 0（μ5）でも Output は数か月かけて 0.85 倍ずつ下がるだけ（6 か月で 30×0.85^6≒11）。
+盤 Q（:45・2 四半期）と 1 本目（:14・1 四半期）の hhMade／made＝Output×LastInputFill は、投入の充足が正なら正のまま通りうる。
+形（1 つに決める）：hr（(2089)）と同じ。家内工業の紙の行の Output を、構築の直後（Simulation を作った直後・行は建造時に在る）に 0 へ置く。回す長さは盤 Q は今のまま（2 四半期）、1 本目は Run(1)→Run(2)。
+  採算（T1Base）の Assert は足さない（形を 1 つにする）。1 本目も同じ扱いにする（同じ名残りが :38 にあるため）。
+  生産性が正なら追従で Output が立ち、0 なら立たない。Assert の主張（化学の投入を断った盤で家内工業の紙が作られる）と判定の式は弱めない。
+直す文：注 :10 に μ5 を足す・:41 の注に〈Output 0 の置き〉を足す。
+
+[2] 消す物＝無し。残す物：全ての Assert。読み手の grep：変更は HouseholdPaperTests.cs と scripts/instruments/c310pq/ と measurements/ だけ（SimCore・Runner・App・Display・POB_COEF・SaveGame に触れない）。
+他の線との重なり：c310bg は HouseholdPaperTests を持たない（BuildingGoodBundleTests ほか）・c310zt は AbsRentInstrumentTests のみ。ファイルは重ならない。
+
+[3] 足す試験＝0 本（直すだけ）。試験の数 4265 のまま。突然変異（scripts/instruments/c310pq/）：μ1〜μ4 は (2087) の形のまま（m2087_20261219_mutation_wp.txt）。足す物 μ5＝家内工業の紙の行の生産性を 0（Simulation.AddHouseholdProducers の紙の行）。
+ソースを走査する番人：触れない（㉘ の束は回さず、フルスイートで 1 回）。件数の書き換え予言（㉑）＝0 件。
+
+予言（値を見る前）：
+ P1 今の形の μ5 は盤 Q・1 本目とも緑（＝穴の確証）。理由：Output が 30 から下がるだけで正が残り、投入の充足は正。
+ P2 直した形で μ1・μ2・μ5 は赤（μ1＝充足 0 で赤・μ2＝行が無く赤・μ5＝Output が立たず赤）。μ3・μ4 は盤 Q で緑のまま（m2087 のとおり。μ3 は 1 本目が赤・μ4 は BreakDetectionTests が赤）。直した形の無変異は緑。
+ P3 P1 が外れて今の形の μ5 が赤なら〈推測は外れ〉と記録し、Output 0 の置きは名残りの封じとして入れる。
+ P4 直した形で無変異が赤（Output 0 から立たない）なら、置きを替えず止めて報告。
+門：直した形で μ1・μ2・μ5 が赤／HouseholdPaperTests・HouseholdProductionTests・HouseholdLumberRingTests が緑／全試験 1 回（最後の形）。
+
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m2091 と名乗り行を除いて全行一致（試験だけ・SimCore 0 行）。宣言は無し。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
