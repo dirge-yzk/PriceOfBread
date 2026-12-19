@@ -1688,7 +1688,7 @@ public static class EconomyStep
             // 発注は需要の段で持ち主の予算を通して控えてある＝請求は控えた額以下（値段は同じ・配給率≦1）＝払い切れる。〔履歴 EconomyStep.cs#282〕
             if (absBill is not null && Colonial.AbsenteeRgo(region, s)) absBill[pi] = trickleBill;   // (1990) c286pb 不在地主の産地の請求は在地の支払いに載せず④で持ち主へ払う地代から引く
             else if (trickleBill > 0) region.Pops[s.OwnerPopIndex].PaidPerMonth += new MoneyPerMonth(trickleBill);
-            if (insSpend is not null && trickleBill > 0) { Instruments.AddSpend(insSpend, absBill is not null && absOwner is not null && Colonial.AbsenteeRgo(region, s) ? absOwner.ClassId : region.Pops[s.OwnerPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.ReignitionOrder), trickleBill, 0, trickleBill); if (absBill is not null && absOwner is not null && Colonial.AbsenteeRgo(region, s)) Instruments.AddSpendClassPaid(world!, absOwner.ClassId, trickleBill); Instruments.AbsRentBill(world!, region, s, trickleBill); }   // ReignitionOrder〔履歴 EconomyStep.cs#283〕
+            if (insSpend is not null && trickleBill > 0) { Instruments.AddSpend(insSpend, absBill is not null && absOwner is not null && Colonial.AbsenteeRgo(region, s) ? absOwner.ClassId : region.Pops[s.OwnerPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.ReignitionOrder), trickleBill, 0, trickleBill); if (absBill is not null && absOwner is not null && Colonial.AbsenteeRgo(region, s)) Instruments.AddSpendClassBill(world!, absOwner.ClassId, trickleBill); Instruments.AbsRentBill(world!, region, s, trickleBill); }   // ReignitionOrder〔履歴 EconomyStep.cs#283〕
             // (1750) c223se 工場の電力と石炭（倍が払う動力）の決済と、電化率・蒸気率の平滑は消した。〔履歴 EconomyStep.cs#284〕
             // RGO効率化材の決済（任意＝買えなくても基礎産出は出る）。買えた率が効率(EffFill)に積もる。
             if (effNeed[pi] > 0)
