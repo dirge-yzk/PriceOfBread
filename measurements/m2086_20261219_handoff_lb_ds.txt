@@ -1,0 +1,8 @@
+(2086) c309ds 申し送り：線 B（c304lb2）の出し直しへ（00一覧〈次の波（波309〜）〉の線 塵 (a)・反証役 v の中・v2 の低 3）
+- origin/c304lb2 の ab478c368〈(2065) c304lb2 試験の直し〉は PriceOfBread.Tests/OpeningTransportTests.cs:198 の試験の助け KeepWantOf に
+  `if (gapUnits <= 1e-9) return 0.0;`（エンジン Transport.ShipWantPerRegion の旧の境界の写し）を足した。
+- 線 塵（(2086) c309ds）が main に入った後は、エンジンの境界は〈gapUnits が 0 以下なら 0〉。線 B の出し直しは ab478c368 の :198 の 1e-9 の行を入れない
+  （入れると TE2 が〈帆船の在庫 5.52e-11 ≠ 保ちの買い 0〉で赤＝(2081) の盤の木で見た赤・m2081_20261219_mutation_ds.txt）。
+  KeepWantOf に境界を写すなら〈0 以下なら 0〉（エンジンと同じ）にする。main の KeepWantOf（:191〜）には境界の行が無い＝写さなくても gapUnits が正なら同じ値。
+- 設計 D:/PoB_work/spare_1205/root1219_constr.md 1-4 の行（盤の木の :245 など）は main の TE2 では :243（容量の Assert）・:232（船の財の在庫の Assert）・:226（KeepWantOf の読み）。
+  線 B の事前登録はこの行を自分の木で grep し直して書く〈AI の推奨・確認待ち〉。

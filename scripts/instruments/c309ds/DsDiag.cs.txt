@@ -1,0 +1,22 @@
+// (2086) c309ds 使い捨ての数え（使い捨ての木の SimCore にだけ写す・枝には .cs.txt で置く）：新しい形のまま、旧の形なら 0 に削った買いを数える。
+// 呼び手の鍵は Procure の [CallerLineNumber]（行は動かさない＝フックは同じ行の後ろに足す）。
+using System.Collections.Generic;
+namespace PriceOfBread.SimCore;
+public static class DsDiag
+{
+    public sealed class Row { public long NAll, NCut, NPriceDust, NPriceDustBig; public double SumBuy, SumPay, CutBuy, CutPay, MaxCutBuy, MaxPriceDustBuy; }
+    public static readonly Dictionary<string, Row> Rows = new();
+    public static long T131, T189, T270, T322; public static double T189Add, T322Got, MaxT131;
+    internal static void P(string file, int line, bool oldCut, bool priceDust, double buy, double pay)
+    {
+        string k = System.IO.Path.GetFileName(file) + ":" + line;
+        if (!Rows.TryGetValue(k, out var r)) Rows[k] = r = new Row();
+        r.NAll++; r.SumBuy += buy; r.SumPay += pay;
+        if (oldCut) { r.NCut++; r.CutBuy += buy; r.CutPay += pay; if (buy > r.MaxCutBuy) r.MaxCutBuy = buy; }
+        if (priceDust) { r.NPriceDust++; if (buy > 1e-9) r.NPriceDustBig++; if (buy > r.MaxPriceDustBuy) r.MaxPriceDustBuy = buy; }
+    }
+    internal static void G131(double g) { if (g > 0 && g <= 1e-9) { T131++; if (g > MaxT131) MaxT131 = g; } }
+    internal static void G189(double b, double add) { if (b > 0 && b <= 1e-9) { T189++; T189Add += add; } }
+    internal static void G270(double g) { if (g > 0 && g <= 1e-9) T270++; }
+    internal static void G322(double g) { if (g > 0 && g <= 1e-9) { T322++; T322Got += g; } }
+}

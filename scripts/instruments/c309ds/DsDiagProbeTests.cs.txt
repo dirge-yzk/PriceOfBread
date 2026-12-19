@@ -1,0 +1,35 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2086) c309ds 使い捨ての盤：世界（全ての国・NullAgent・種 1）を 1850 年まで回し、DsDiag の数えと国の船の容量の和を年ごとに書く（記録だけ）。
+public class DsDiagProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public DsDiagProbeTests(ITestOutputHelper o) { _o = o; }
+    private void Dump(string tag)
+    {
+        _o.WriteLine($"{tag} T131 {DsDiag.T131} max {DsDiag.MaxT131:R} T189 {DsDiag.T189} add {DsDiag.T189Add:R} T270 {DsDiag.T270} T322 {DsDiag.T322} got {DsDiag.T322Got:R}");
+        foreach (var kv in DsDiag.Rows.OrderBy(k => k.Key, System.StringComparer.Ordinal))
+        {
+            var r = kv.Value;
+            _o.WriteLine($"{tag} ROW {kv.Key} nAll {r.NAll} sumBuy {r.SumBuy:R} sumPay {r.SumPay:R} nCut {r.NCut} cutBuy {r.CutBuy:R} cutPay {r.CutPay:R} maxCutBuy {r.MaxCutBuy:R} nPriceDust {r.NPriceDust} nPriceDustBig {r.NPriceDustBig} maxPriceDustBuy {r.MaxPriceDustBuy:R}");
+        }
+    }
+    [Fact]
+    public void P()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new NullAgent());
+        Dump("OPEN");
+        int year() => sim.Nations[0].World.Year;
+        while (year() < 1850)
+        {
+            sim.Run(4);
+            double sum = 0; int dust = 0;
+            foreach (var n in sim.Nations) { double v = n.World.ShipCapacity; sum += v; if (v > 0 && v < 1e-3) dust++; }
+            _o.WriteLine($"DSYEAR {year()} {sum:R} {dust}");
+            if (year() == 1784 || year() == 1800 || year() == 1825 || year() == 1850) Dump("Y" + year());
+        }
+    }
+}
