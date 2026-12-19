@@ -100,7 +100,7 @@ public class DustBoundaryTests
         Assert.True(Transport.Target(w, c) > 0, "前提：船の目標が 0");
         foreach (var r in w.Regions) foreach (var p in r.Pops) p.SetSavings(0);   // (2100) お金の盤：受け取りを塵の桁で読めるように
         w.SetTreasuryRaw(0);
-        int buyers = 0;
+        int buyers = 0, sellersAll = 0;
         var merchants = new System.Collections.Generic.List<Pop>();
         foreach (var r in w.Regions)
         {
@@ -120,17 +120,19 @@ public class DustBoundaryTests
                 pr.Output = 1.0; sellers++;
             }
             Assert.True(sellers > 0, $"前提：{r.Name} に船の財の売り手が居ない");
+            sellersAll += sellers;
         }
         Assert.True(buyers > 0, "前提：投資家の居る州が無い");
+        Assert.True(sellersAll >= buyers, $"前提：売り手の数の和 {sellersAll} が投資家の居る州の数 {buyers} より少ない");   // (2100) 対照の件数（追記1）
         Assert.False(Transport.RailBuyGate(w), "前提：鉄道の買い（投資家が払う別の道）が開いている");   // (2100) この月の払いは船の買いだけ
         Assert.True(w.ShipSteamShare.Value == 0, "前提：汽船の割合が正（燃料の買いの道が開く）");
-        var stock0 = w.Regions.Select(r => c.ShipGoodIds.Select(gi => r.Markets[gi].Stock).ToArray()).ToArray();
         var sav0 = w.Regions.SelectMany(r => r.Pops).ToDictionary(p => p, p => p.Savings.Value);
         double tr0 = w.Treasury.Value;
         Transport.Step(w, c);
         Assert.True(w.ShipCapacity > 0, $"容量 {w.ShipCapacity}");
-        double pay = 0;   // 買った量の和×値段（値段は盤で 1）
-        for (int ri = 0; ri < w.Regions.Count; ri++) for (int k = 0; k < c.ShipGoodIds.Length; k++) pay += (stock0[ri][k] - w.Regions[ri].Markets[c.ShipGoodIds[k]].Stock) * 1.0;
+        // (2100) 追記1：買った量の和は船の容量の増え÷1 単位の容量（帆船の倍率 1）で読む＝在庫 1e6 から 1e-12 の減りは double で表せない（試験のバグ・観測の量の取り違え）
+        Assert.True(w.ShipSteamShare.Value == 0, $"前提：月の後の汽船の割合 {w.ShipSteamShare.Value}（汽船を買った＝倍率が 1 でない）");
+        double pay = w.ShipCapacity / c.TransportCapPerUnit * 1.0;   // 買った量の和×値段（値段は盤で 1・月の初めの容量 0）
         double spent = 0, recv = w.Treasury.Value - tr0;
         foreach (var kv in sav0) { double d = kv.Key.Savings.Value - kv.Value; if (merchants.Contains(kv.Key)) spent -= d; else recv += d; }
         Assert.True(pay > 0, $"買った量の和 {pay:R}");
