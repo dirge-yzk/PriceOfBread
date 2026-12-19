@@ -1,0 +1,7 @@
+(2088) c309ce 突然変異の結果（AbsRentInstrumentTests T1・T2・T3）
+mu1_所得の足しを外す：終了コード 1
+  赤：失敗 PriceOfBread.Tests.AbsRentInstrumentTests.T3_請求が立った月に_階級の所得と支出の差引が台帳の正味と貯蓄の増減に閉じる [3 s]
+mu2_別の階級へ足す：終了コード 1
+  赤：失敗 PriceOfBread.Tests.AbsRentInstrumentTests.T3_請求が立った月に_階級の所得と支出の差引が台帳の正味と貯蓄の増減に閉じる [3 s]
+mu3_2倍で足す：終了コード 1
+  赤：失敗 PriceOfBread.Tests.AbsRentInstrumentTests.T3_請求が立った月に_階級の所得と支出の差引が台帳の正味と貯蓄の増減に閉じる [3 s]
