@@ -1,0 +1,42 @@
+// (2100) c313ds 使い捨ての数え（使い捨ての木の SimCore にだけ写す・枝には .cs.txt で置く）。(2086) c309ds の写しに (b)(c)(d) を足した。
+// 呼び手の鍵は Procure の [CallerLineNumber]（行は動かさない＝フックは同じ行の後ろに足す）。基線の木（旧の形）と線の木（新の形）の両方に当てる。
+using System.Collections.Generic;
+namespace PriceOfBread.SimCore;
+public static class DsDiag
+{
+    public sealed class Row { public long NAll, NCut119, NCut123, NPriceDust, NPriceDustBig, NShort; public double SumBuy, SumPay, SumMoved, Cut119Buy, Cut119Pay, Cut123Buy, Cut123Pay, MaxCutBuy, MaxPriceDustBuy, ShortSum; }
+    public static readonly Dictionary<string, Row> Rows = new();
+    public static long T131, T189, T270, T322; public static double T189Add, T322Got, MaxT131;
+    // (c) ただで買える穴（払うはずの額＞移った額）を商人の頭数で：0 ちょうど・(0,1e-12]・(1e-12,1e-9]・それ以外（商人が 1e-9 超えか商人の層なし）
+    public static readonly long[] FreeN = new long[4]; public static readonly double[] FreeSum = new double[4];
+    // (d) CapitalMarket.cs:259 の heldSum が (0,1e-9]（人数の重みへ落ちた）回数と額・0 ちょうどの回数
+    public static long H259Dust, H259Zero; public static double H259DustAmt;
+    static Row Get(string file, int line) { string k = System.IO.Path.GetFileName(file) + ":" + line; if (!Rows.TryGetValue(k, out var r)) Rows[k] = r = new Row(); return r; }
+    internal static void P(string file, int line, bool cut119, bool cut123, bool priceDust, double buy, double pay)
+    {
+        var r = Get(file, line);
+        r.NAll++; r.SumBuy += buy; r.SumPay += pay;
+        if (cut119) { r.NCut119++; r.Cut119Buy += buy; r.Cut119Pay += pay; if (buy > r.MaxCutBuy) r.MaxCutBuy = buy; }
+        else if (cut123) { r.NCut123++; r.Cut123Buy += buy; r.Cut123Pay += pay; if (buy > r.MaxCutBuy) r.MaxCutBuy = buy; }
+        if (priceDust) { r.NPriceDust++; if (buy > 1e-9) r.NPriceDustBig++; if (buy > r.MaxPriceDustBuy) r.MaxPriceDustBuy = buy; }
+    }
+    internal static void M(Region reg, string file, int line, double pay, double moved)
+    {
+        var r = Get(file, line); r.SumMoved += moved;
+        double gap = pay - moved;
+        if (!(gap > 0)) return;
+        r.NShort++; r.ShortSum += gap;
+        int b = 3;
+        if (reg.MerchantPopIndex >= 0 && reg.MerchantPopIndex < reg.Pops.Count)
+        {
+            double s = reg.Pops[reg.MerchantPopIndex].Size;
+            b = s == 0 ? 0 : s <= 1e-12 ? 1 : s <= 1e-9 ? 2 : 3;
+        }
+        FreeN[b]++; FreeSum[b] += gap;
+    }
+    internal static void H(double heldSum, double amount) { if (heldSum == 0) H259Zero++; else if (heldSum > 0 && heldSum <= 1e-9) { H259Dust++; H259DustAmt += amount; } }
+    internal static void G131(double g) { if (g > 0 && g <= 1e-9) { T131++; if (g > MaxT131) MaxT131 = g; } }
+    internal static void G189(double b, double add) { if (b > 0 && b <= 1e-9) { T189++; T189Add += add; } }
+    internal static void G270(double g) { if (g > 0 && g <= 1e-9) T270++; }
+    internal static void G322(double g) { if (g > 0 && g <= 1e-9) { T322++; T322Got += g; } }
+}
