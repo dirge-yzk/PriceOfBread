@@ -1,0 +1,31 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+public class LmProbe4Tests
+{
+    private readonly ITestOutputHelper _o;
+    public LmProbe4Tests(ITestOutputHelper o) { _o = o; }
+    [Theory]
+    [InlineData("仏")]
+    [InlineData("英")]
+    public void P(string who)
+    {
+        var cfg = who == "仏" ? NationConfig.France() : NationConfig.Britain();
+        var sim = new Simulation(cfg.ToScenario(13), new NullAgent());
+        var w = sim.World;
+        for (int q = 1; q <= 470; q++)
+        {
+            sim.Run(1);
+            if (q % 40 != 0 && q != 1 && q != 270 && q != 470) continue;
+            double home = 0, seat = 0, seats = 0;
+            foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.GoodId == Catalog.LumberId)
+            {
+                double made = p.Output * p.LastInputFill;
+                if (p.RecipeName == Simulation.HouseholdRecipeName) home += p.Output; else { seat += p.Output; seats += p.Scale; }
+            }
+            _o.WriteLine($"{who} q{q} 年 {w.Year} 製材 席の道の計画 {seat:G4}（席 {seats:G4}）家内工業の計画 {home:G4} 製材所の割合 {seat / (seat + home):G3} 製材の値段（州0） {w.Regions[0].Markets[Catalog.LumberId].Price:G4}");
+        }
+    }
+}

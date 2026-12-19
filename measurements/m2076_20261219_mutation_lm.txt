@@ -1,0 +1,30 @@
+(2076) c307lm 突然変異の記録（使い捨ての木 D:/PoB_work/c307lm_work/mu_tree＝84f1e6e3b の detached・台本 scripts/instruments/c307lm/mutate_lm.py と mu_run.sh・試験の絞り HouseholdLumberRingTests|HouseholdProductionTests|FullChainTests＝19 本）
+生：D:/PoB_work/c307lm_work/mu1.trx・mu2.trx・mu3.trx（μ3 の 1 回目＝盤 1 の能力の Assert を足す前）・mu3b.trx（足した後）・impl.trx〜impl5.trx（当てない形）
+
+当てない形（84f1e6e3b＋盤 1 の能力の Assert）：19 本 緑（impl.trx は 26 本のうち盤 1 の旧い前提の 1 本だけ赤＝試験を書いている途中の物・impl5 で盤 1 緑）
+
+== mu1（mu1: 当てた）
+失敗!   -失敗:     4、合格:    15、スキップ:     0、合計:    19、期間: 8 s
+Failed PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る Failed PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る Failed PriceOfBread.Tests.FullChainTests.全50財がロードされ放置で破綻せず基礎貨幣を保存する Failed eOfBread.Tests.HouseholdLumberRingTests.製材所の席が0の州でも家内工業の製材が作られ建造物が作られる 
+  MSG Assert.Equal() Failure: Values differ Expected: 8 Actual:   7 
+  MSG Assert.Equal() Failure: Values differ Expected: 8 Actual:   7 
+  MSG Assert.Equal() Failure: Values differ Expected: 145 Actual:   144 
+  MSG 家内工業の製材の行を持つ州が少ない（0） 
+
+== mu2（mu2: 当てた）
+失敗!   -失敗:     3、合格:    16、スキップ:     0、合計:    19、期間: 7 s
+Failed PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る Failed eOfBread.Tests.HouseholdLumberRingTests.製材所の席が0の州でも家内工業の製材が作られ建造物が作られる Failed PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る 
+  MSG Assert.Equal() Failure: Values differ Expected: 2 Actual:   1 
+  MSG Assert.Equal() Failure: Values differ Expected: 2 Actual:   1 
+  MSG Assert.Equal() Failure: Values differ Expected: 2 Actual:   1 
+
+== mu3（mu3: 当てた）
+成功!   -失敗:     0、合格:    19、スキップ:     0、合計:    19、期間: 7 s
+
+
+== mu3b（mu3: 当てた）
+失敗!   -失敗:     1、合格:    18、スキップ:     0、合計:    19、期間: 7 s
+Failed eOfBread.Tests.HouseholdLumberRingTests.製材所の席が0の州でも家内工業の製材が作られ建造物が作られる 
+  MSG 家内工業の製材の行の能力が 0（0） 
+
+== 盤 2 の μ1（b2mu1）＝measurements/m2076_20261219_board2_lm.txt

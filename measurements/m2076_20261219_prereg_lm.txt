@@ -107,3 +107,19 @@ grep：rg 'HouseholdGoods|HouseholdRecipeName|"家内工業"' PriceOfBread.Tests
 == 14. 入れない物 ==
 線 紙（HouseholdGoods を〈財と投入の組〉の表にする形）・EconomyStep.cs・建設の束（Coefficients.p04_trade.cs）と BuildingGoodBundle・FranceTests.cs:112 の Assert（線 B 版 3 の記録の列）・ds・ft・fk の持ち物。
 重なりの読み：lm は Simulation.cs（:2524・:2530 の 2 行）・HouseholdProductionTests.cs・FullChainTests.cs・新しい試験 1 ファイル・WriterRatchetTests.cs（★(749) の値だけ）・NationalConsciousnessRemovedTests.cs（T2 の値だけ）。ds（Transport.cs・InternationalMarket.cs）・ft（Display/FiscalTables.cs）・fk（Coefficients.cs:31・EconomyStep.cs:2095）とファイルが重ならない。WriterRatchetTests.cs と NationalConsciousnessRemovedTests.cs の値は ds も触る＝合流が合わせた木で取り直す。
+
+== 追記1（2026-12-19 13:30・世界の腕の前・実装のコミット 84f1e6e3b の後）==
+(1) 盤 1 の形を事前登録 5. から変えた（試験を書いている途中＝世界の腕も合流の腕もまだ回していない・㊴ の区分ではなく形の一致〔★(778)〕の名乗り）：
+  - 回す長さ 2 四半期→4 四半期：開幕の建造物の在庫（州 0 で約 78）が尽きるまで建造物の作り手が作らない（使い捨ての読み measurements/m2076_20261219_probe_share_lm.txt の下段＝3 四半期目から作る）。
+  - 前提〈州 0 の席が 0 のまま〉→〈1 席未満のまま〉：民の小さな建て増しで 0.046 席が戻った（開幕の約 30 席に比べて無いに等しい）。
+  - 狙い〈製材の作った量が正〉→〈作った量が席の道の能力の和を超える〉（超えた分は席の道の外から来た＝より強い形）。
+  - 狙いに〈家内工業の製材の行の能力が正〉を足した：μ3（生産性 0）で盤 1 が緑のままだった（計画が能力を追って数か月かけて下がる名残りで〈作った量＞席の能力〉が通った）＝★(790) のとおり同じ線で機構の Assert を足し、μ3 で赤を確かめた（mu3b）。
+  - 調べた州の数の下限 10→5（仏の 1 国の世界は本土 8 州＝前提の数の誤り・試験を書いている途中）。
+(2) 突然変異の結果（measurements/m2076_20261219_mutation_lm.txt・board2_lm.txt）：
+  | μ1 | 盤 1 赤（家内工業の製材の行が 0 州）・HouseholdProductionTests 赤 2 本・FullChainTests 赤（145→144）・盤 2 (a) 赤（席 30.29→20.97）(b) 赤（中央値 24.1）(c) 赤 4 本 |
+  | μ2 | 盤 1 赤（投入 2→1）・HouseholdProductionTests 赤 2 本・FullChainTests 緑 |
+  | μ3 | 足す前は 19 本 緑（穴）→ 能力の Assert を足して盤 1 赤・他は緑 |
+  当てない形：盤 1 緑・HouseholdProductionTests・FullChainTests・LiquorFoldTests・MeatPriceDataTests 緑。盤 2 (a) 席 30.27→32.96 緑・(b) 中央値 0.734 緑・(c) 4 本 緑。
+(3) ㉗ 紙の読みが止める線の破れを示した：1 国の Simulation（NullAgent・種 13・470 四半期）の使い捨ての読み（measurements/m2076_20261219_probe_share_lm.txt）で、製材所の割合は 1900 年に 仏 0.243・英 0.742（1850 年 仏 0.200・英 0.615）。仏は S1（0.5 未満）に当たる形。開幕の 1 四半期目から仏 0.082・英 0.338（家内工業の製材が開幕から大きい）。予言 P1（1850 年 仏 0.4〜0.9）は外れる見込み。基線の世界でも家内工業の行は家具 0.72・加工肉 0.98・干物 0.94（仏 1900）を取っている（同じ規則の行が同じだけ強い）。
+  それでも世界の腕に出す理由（1 行）：1 国の読みは AI の建設・国をまたぐ取引・世界の値段を持たない＝世界の割合と同じでない、合流の M は ds と同じ 1 本の腕で lm の追加の費用は小さい、そして S1 は合流の M と S11 が判定する（線は止める線を読まない）。S1 に当たれば合流は lm を採らず（片方を外した木で帰属を読んでよい）、根〈家内工業の製材の生産性（手挽き）が工場の 0.6 倍のままで強すぎる〉を設計（線 紙の〈財と投入の組〉の表で財ごとの比を持つ形など）へ返す〈AI の推奨・確認待ち〉。
+  結果を見る前の名乗り：S1 の形・予言の帯・門は変えない（変えれば〈結果の後の変更〉）。

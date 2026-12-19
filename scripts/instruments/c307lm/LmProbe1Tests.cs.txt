@@ -1,0 +1,29 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+public class LmProbe1Tests
+{
+    private readonly ITestOutputHelper _o;
+    public LmProbe1Tests(ITestOutputHelper o) { _o = o; }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void P(bool zero)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
+        var w = sim.World;
+        sim.Run(1);
+        if (zero) foreach (var r in w.Regions) { foreach (var p in r.Producers) if (p.GoodId == Catalog.LumberId && p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.StateTarget = 0; p.ConstructionLeft = 0; } r.Markets[Catalog.LumberId].Stock = 0; }
+        for (int q = 0; q < 4; q++)
+        {
+            sim.Run(1);
+            for (int i = 0; i < w.Regions.Count; i++)
+            {
+                var r = w.Regions[i]; var mb = r.Markets[Catalog.BuildingId]; var ml = r.Markets[Catalog.LumberId];
+                _o.WriteLine($"zero {zero} q{q} 州{i} 建造物 作った {mb.LastProduced:G4} 需要 {mb.LastDemand:G4} 在庫 {mb.Stock:G4} 値段 {mb.Price:G4} 製材 作った {ml.LastProduced:G4} 需要 {ml.LastDemand:G4} 値段 {ml.Price:G4} 建造物の作り手 " + string.Join(";", r.Producers.Where(p => p.GoodId == Catalog.BuildingId).Select(p => $"{p.RecipeName}:S{p.Scale:G3}/C{p.Capacity:G3}/O{p.Output:G3}")));
+            }
+        }
+    }
+}

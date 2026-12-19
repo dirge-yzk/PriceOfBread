@@ -1,0 +1,43 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2076) c307lm 盤 2 の使い捨ての読み（コミットしない・scripts/instruments/c307lm/ に写しを置く）：線 B（c304lb2）を merge した木で仏の開幕・州 0・100 四半期。
+public class LmBoard2ProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public LmBoard2ProbeTests(ITestOutputHelper o) { _o = o; }
+    private static bool SeatLumber(Producer p) => p.GoodId == Catalog.LumberId && p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p);
+    [Fact]
+    public void B2()
+    {
+        var fr = typeof(FactoryTierTests).GetMethod("Fr", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var sc = (Scenario)fr.Invoke(null, new object[] { 2025UL, 1.0, 1_000_000.0 })!;
+        var sim = new Simulation(sc, new NullAgent());
+        sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
+        var w = sim.World; var c = w.Coef; var r = w.Regions[0];
+        double seat1 = 0, seat100 = 0; var ratios = new System.Collections.Generic.List<double>();
+        _o.WriteLine($"家内工業の製材の行 {r.Producers.Count(p => p.GoodId == Catalog.LumberId && p.RecipeName == Simulation.HouseholdRecipeName)}");
+        for (int q = 1; q <= 100; q++)
+        {
+            sim.Run(1);
+            double seat = r.Producers.Where(SeatLumber).Sum(p => p.Scale);
+            if (q == 1) seat1 = seat; if (q == 100) seat100 = seat;
+            double now = EconomyStep.BundleCost(r, c), refp = EconomyStep.BundleRef(c) * Math.Max(r.PriceLevel, 1e-9);
+            if (q >= 60) ratios.Add(now / refp);
+            if (q == 1 || q % 10 == 0)
+            {
+                var home = r.Producers.FirstOrDefault(p => p.GoodId == Catalog.LumberId && p.RecipeName == Simulation.HouseholdRecipeName);
+                _o.WriteLine($"q{q} 席 {seat:G5} 束の比 {now / refp:G4} 製材の値段 {r.Markets[Catalog.LumberId].Price:G4} 作った {r.Markets[Catalog.LumberId].LastProduced:G4} 家内工業の計画 {(home is null ? double.NaN : home.Output):G4} 充足 {(home is null ? double.NaN : home.LastInputFill):G4} 建造物の値段 {r.Markets[Catalog.BuildingId].Price:G4} 作った {r.Markets[Catalog.BuildingId].LastProduced:G4}");
+            }
+        }
+        ratios.Sort(); double med = ratios.Count % 2 == 1 ? ratios[ratios.Count / 2] : 0.5 * (ratios[ratios.Count / 2 - 1] + ratios[ratios.Count / 2]);
+        _o.WriteLine($"門 (a) 席 q1 {seat1:G6} q100 {seat100:G6} → {(seat100 >= seat1 ? "緑" : "赤")}");
+        _o.WriteLine($"門 (b) 束の比の 60〜100 四半期の中央値 {med:G6}（{ratios.Count} 点）→ {(med < 10 ? "緑" : "赤")}");
+        Assert.True(seat100 >= seat1, $"(a) 席 q1 {seat1} q100 {seat100}");
+        Assert.True(med < 10, $"(b) 束の比の中央値 {med}");
+    }
+}

@@ -1,0 +1,28 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+public class LmProbe3Tests
+{
+    private readonly ITestOutputHelper _o;
+    public LmProbe3Tests(ITestOutputHelper o) { _o = o; }
+    [Fact]
+    public void P()
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
+        var w = sim.World;
+        var h0 = w.Regions[0].Producers.Single(p => p.GoodId == Catalog.LumberId && p.RecipeName == Simulation.HouseholdRecipeName);
+        _o.WriteLine($"q0 家内 Productivity {h0.Productivity:G4}");
+        sim.Run(1);
+        foreach (var r in w.Regions) { foreach (var p in r.Producers) if (p.GoodId == Catalog.LumberId && p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.StateTarget = 0; p.ConstructionLeft = 0; } r.Markets[Catalog.LumberId].Stock = 0; }
+        for (int q = 1; q <= 4; q++)
+        {
+            sim.Run(1);
+            var r0 = w.Regions[0];
+            foreach (var p in r0.Producers.Where(p => p.GoodId == Catalog.LumberId))
+                _o.WriteLine($"q{q} {p.RecipeName} Prod {p.Productivity:G4} Cap {p.Capacity:G4} Out {p.Output:G4} Fill {p.LastInputFill:G4} Scale {p.Scale:G4} Elig {FactoryEquipment.Eligible(p)}");
+            _o.WriteLine($"q{q} 製材 作った {r0.Markets[Catalog.LumberId].LastProduced:G4} 輸入 {r0.Markets[Catalog.LumberId].LastImport:G4}");
+        }
+    }
+}
