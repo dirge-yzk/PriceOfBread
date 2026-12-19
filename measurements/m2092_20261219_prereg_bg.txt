@@ -1,0 +1,47 @@
+(2092) c310bg 事前登録（恒等・A112 の旗 BuildingGoodBundle の焼き込み）  2026-12-19 22:3x
+基点 35cb2b908（m2091）。恒等の線＝挙動を変えない。予言 0。注とコメントだけの線ではない（SimCore を変える）。
+
+[1] 恒等の線
+- 既定 1 で旗 0 の道は本体に残っていても読まれない（旗 1 の道だけが走る）。旗の欄と旗 0 の道を消し、旗 1 の道を条件なしにする。
+- 浮動小数の順序が変わる箇所：なし。BundleRef は建造物の式（ConsBuilding×参照価格＋ConsMachine×参照価格）をそのまま残す（項の並び・括弧も同じ）。紙の台本で旧と新が食い違う盤面の数：0（旗 1 の式をそのまま写す）。
+- 自前の ident は回さない。合流の腕 Z が判定する。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p04_trade.cs:54 の欄 BuildingGoodBundle
+- EconomyStep.cs BundleOf の旗 0 の行（:2249）・注の旗の言い回し。BundleRef の旗 0 の鋼の式の枝
+- Simulation.cs:391・:465・:864 の 3 行（`!(…BuildingGoodBundle > 0)` で建造物を飛ばす行・前の 2 本は既定を読むので常に偽）・:975 の `if (coef.BuildingGoodBundle > 0)`（ブロックは波括弧だけ残す）
+- Validation.cs:73 の 1 行
+- scripts/instruments/flags/flag_life.tsv の BuildingGoodBundle の 1 行（指示文は 29 行と書いたが実際は 1 行＝名前が 29 行目にある。表の行数 81→80）
+- 注：GameViewModel.Production.cs:688・PlayHarness.cs:435・kappa.py:43・DormantIdentityTests.cs:110
+- 試験の旗の読み：FactorySlotTests.cs:41・:176・:442／PrivateInvestmentScaleTests.cs:42／FullChainTests.cs:23／GoodDurabilityTests.cs:163-170／BuildingGoodBundleTests（下の [3]）
+残す（理由）：
+- ConsSteel・ConsCement・ConsLumber・SteelGoodId・CementGoodId・LumberGoodId・ConsBundle.Steel：BundleOf の最小の世界（建造物の市場が州に無い）の分岐と、World.cs:1467〜1603 の 4 枠の律速・在庫の読みが今も読む＝生きた道
+- EconomyStep.cs:2251 の最小の世界の Steel（生きた道）・:952 の Steel の初期値
+- 建造物の財・レシピの量・InstrumentsFb.cs の表の形・FactoryBankruptcyEnabled（済）
+- 履歴 docs/history：消さない。Coefficients.p04_trade.cs.md:367 の節に〈焼き込んだ〉を足す
+読み手の grep（旗の名 BuildingGoodBundle）：SimCore＝Coefficients.p04:54・EconomyStep（BundleOf・BundleRef）・Simulation 4 か所・Validation:73／Runner＝PlayHarness:435（注）／App＝GameViewModel.Production:688（注）／Display 0／Tests＝上の一覧／scripts＝flag_life.tsv・kappa.py（注）・measurements の過去の台本は読むだけ／POB_COEF の名前の文字列：BuildingGoodBundle を渡す台本は無い（grep 0）／SaveGame：リフレクションで全欄＝欄が消えるだけ（旧版の互換は要らない）。
+名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の BuildingGoodBundle・ConsSteel・BundleOf：計画の担当の grep で 0 件（持ち物は旗の行だけで触れない）。
+他の線との重なり：pq＝HouseholdPaperTests.cs だけ・zt＝AbsRentInstrumentTests.cs の注だけ＝重ならない。Coefficients.cs・Instruments.cs・DormantIdentityTests・WriterRatchetTests は自分の行だけ。
+
+[3] 試験
+書き換え（旗 0 の半分を消す＝旗 0 の世界だけを見る・旗 0 と旗 1 の差を見る物。消す理由＝旗が無くなるので比べる相手の世界が無い）：
+- BuildingGoodBundleTests：旗の既定の Assert（c.BuildingGoodBundle==1）を消す／BundleRef の旗 0 の等式を消す／作り手の旗 0 で 0 本・offRegion+5 を消し（5 本そのものは残す）／BundleOf の旗 0 の鋼の組の半分と BundleCost 旧の式を消し ConsBundle.Steel を直に読む形にする／資本家の建設の月の旗 0 と 1 の差の比を、建造物の需要が立つだけにする／工場建設の旗の差を、着工中の有無の差に替える／国庫の投資の重みの旗 0 の半分を消す
+- 消す試験 2 本：旗0では鋳鉄の骨組みの行を誰も発見しない（旗 0 の世界だけを見る）・旗0では建造物の量を壊しても軌道が変わらない（旗 0 の恒等の検出器＝旗が無い）
+- 突然変異へ移す物（旗 0 の比べ）：旧の鋼の束を返す道の有無は μ1・μ4 で見る
+- 残す：4 枠の律速（ConsBundle.Steel を直に読む）・建造物の市場が無い世界で BundleOf が鋼の組を返す（既存の assert・足す試験 0 本）・繰越・発見の門・保存則
+- GoodDurabilityTests：旗 1・0 の 2 回の輪を 1 回にする（旗 0 の輪を消す）
+- 名簿の番人：RetiredNameRosterTests に DeletedBg2092 を 1 行足す（足す試験 0 本・行 +1）
+- 番人の件数の予言（値を見る前）：FlagLifeTableTests:55 の rows.Count >= 81 → 80（表 82→81 ではなく 81→80 の 1 行消し）／FullChainTests:23 の `? 5 : 0` → 5（Producers.Count の合計は 129+1+11+5＝146 で不変）／ほかに .Length ==・Count == の当たりで本線に触れる物：なし（grep 済み）。
+- 突然変異（scripts/instruments/c310bg/mut.sh・出力はファイル）：
+  μ1 BundleOf が常に Steel を返す → BuildingGoodBundleTests の BundleOf の 2 枠の assert（束は建造物の組）が赤
+  μ2 Simulation.cs の建造物の作り手のブロックを飛ばす → 〈全ての州に 5 本〉が赤（FullChainTests も赤）
+  μ3 BundleRef を鋼の式へ戻す → 参照価格の試験（BundleRef の等式）が赤
+  μ4 :2251 の最小の世界の Steel を消す → 最小の世界の assert（IsBuilding が偽）が赤
+- ㉘ 走査の束：旗の名を grep した結果は上のとおり。工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors・WriterRatchetTests の表はこの線では触れない＝件数は不変の予言。
+
+[4] 腕 Z の宣言（ident.sh の字のまま・合流がそのまま渡す）
+段 1・新しい宣言なし（前からの --added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables … のまま）。--tests-delta は書き換えの後の数（消す 2 本・足す 0 本＝−2 を合流が実の数で確かめる）。計器の表に触れない。
+素の 5 種・計器つき 10 種が m2091 と名乗り行を除いて全行一致。
+
+[5] 判定：合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。一致しなければこの変更を外して報告に回す。

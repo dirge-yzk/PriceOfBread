@@ -388,7 +388,6 @@ public sealed class Simulation
             if (d.Tier == GoodTier.Service && d.Id != Catalog.LaborId && d.Id != Catalog.AdvLaborId && d.Id != Catalog.FarmLaborId) continue;
             goodsById[d.Id] = new Good { Id = d.Id, Name = d.Name, Tier = d.Tier, BaseNeed = d.BaseNeed, RefPrice = refP, Elasticity = d.Elasticity, IsColonial = d.IsColonial, WearRatePerMonth = d.WearRatePerMonth, NonTradeable = d.NonTradeable, GrainChain = d.GrainChain, Nutrition = d.Nutrition > 0 ? d.Nutrition : 0 };
             if (d.Tier == GoodTier.Service) continue;   // 役務（労働力・高度労働力・農業労働力）の生産者は下で紐づけて追加
-            if (d.Id == Catalog.BuildingId && !(new Coefficients().BuildingGoodBundle > 0)) continue;   // 本番の州の構築は CatalogEconomy が旗を読む）〔履歴 Simulation.cs#28〕
             bool isFactory = d.Inputs.Length > 0;
             // 雇用の一本化：工場＝労働力＋高度労働力、自家農家（RGO）＝農業労働力を市場で買う（自作農＝一次労働者が所有）。
             producers.Add(new Producer
@@ -462,7 +461,6 @@ public sealed class Simulation
             goodsById[d.Id] = new Good { Id = d.Id, Name = d.Name, Tier = d.Tier, BaseNeed = d.BaseNeed, RefPrice = refP, Elasticity = d.Elasticity, IsColonial = d.IsColonial, WearRatePerMonth = d.WearRatePerMonth, NonTradeable = d.NonTradeable, GrainChain = d.GrainChain, Nutrition = d.Nutrition > 0 ? d.Nutrition : 0 };
             markets[d.Id] = new Market { Price = refP, Stock = 200, TargetStock = 200 };
             if (d.Tier == GoodTier.Service) continue;   // 役務は AddServiceProducers が担い手popに紐づけて追加
-            if (d.Id == Catalog.BuildingId && !(new Coefficients().BuildingGoodBundle > 0)) continue;   // BuildingGoodBundle〔履歴 Simulation.cs#33〕
             bool isFactory = d.Inputs.Length > 0;
             // 雇用の一本化：工場＝労働力＋高度労働力、自家農家（RGO）＝農業労働力を市場で買う。残余＝地代（旧体制＝小作0.5を貴族へ）。
             producers.Add(new Producer
@@ -861,7 +859,6 @@ public sealed class Simulation
             // 旧「colonial財は国内生産者なし（輸入のみ）」のスキップを撤廃＝colonial財も RGO 生産者を持つ。
             // 賦存州（州が Resources に列挙）のみ産み、非賦存州の生産者は BuildProvince が除去する＝茶＝中国/ゴム＝東南ア…の偏在が地理から創発（287州世界）。
             if (d.Tier == GoodTier.Service) continue;   // 役務の生産者は AddServiceProducers が担い手popに紐づけて追加
-            if (d.Id == Catalog.BuildingId && !(coef.BuildingGoodBundle > 0)) continue;   // 旗が正（既定 1）のときだけ木造〔既定〕の生産者を置く〔履歴 Simulation.cs#86〕
             bool isFactory = d.Inputs.Length > 0;
             // 雇用の一本化：工場は労働力＋高度労働力、自家農家（RGO）は農業労働力を市場で買う＝全生産者が同一ロジック。
             // 自家農家の残余（売上−労働費）＝地代：農奴制では全て地主（貴族）へ、小作は折半、自作農は農民自身へ。
@@ -972,7 +969,6 @@ public sealed class Simulation
                 LaborPopIndex = machineDefault.LaborPopIndex, OwnerPopIndex = machineDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
                 Inputs = [new Input(Catalog.IronId, 2.52), new Input(Catalog.CopperId, 0.57), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.MachineryId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.MachineryId))] });
         // 鋳鉄の機械（上）と同じ型・新しい倍率なし。〔履歴 Simulation.cs#98〕
-        if (coef.BuildingGoodBundle > 0)
         {
             Producer? woodDefault = null;
             foreach (var pr in producers) if (pr.GoodId == Catalog.BuildingId) { woodDefault = pr; break; }

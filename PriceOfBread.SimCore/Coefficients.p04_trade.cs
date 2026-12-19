@@ -51,7 +51,6 @@ public sealed partial class Coefficients
     public int MachineGoodId = Catalog.MachineryId;
     public int CementGoodId = Catalog.CementId;
     public int LumberGoodId = Catalog.LumberId;
-    public double BuildingGoodBundle = 1;   // 線 fb2 の採用で既定を 0→1 に倒した（旗 0 で従来の束へ戻せる）
     public double ConsBuilding = 2.3969;
     public int RailGoodId = Catalog.RailId;                   // 線路
     public int LocoGoodId = Catalog.LocomotiveId;                   // 機関車
