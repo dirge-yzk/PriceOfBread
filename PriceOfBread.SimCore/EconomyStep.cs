@@ -1389,7 +1389,10 @@ public static class EconomyStep
         var clearOrder = BuildClearOrder(region, consumeOrder, ngoods, sleep, ng, scratch, out int f2Ins, ref cntOrder, ref cntCyc);
         if (f2N > 0) f2S = f2Ins;
         if (Catalog.LaborId < ng)
-        {   // 労働力の 2 段の 1 段目の比 r1（名のある例外 1）：1 段目の人の労働の分だけ全ての買い手に同じ比。輪の財の作り手はその月の機械の労働力を使えない（2 段目の買い手の比は r1 以上＝r1＋mach×(1−r1)÷(tot−cycOrd)・(2061) 腕の前の反証役の指摘）。
+        {   // 労働力の 2 段の 1 段目の比 r1（名のある例外 1・比例）：輪の財の作り手は r1 で受け取る（受け取る量＝r1×cycOrd）＝輪の財はその月の機械の労働力を使えない。
+            //   (2102) c314lb 式：M′＝min(mach, tot−cycOrd)・r1＝min(1, av0÷(tot−M′))（分母 1e-12 以下は 1）。2 段目（輪の外の買い手・機械の労働力ができた後の普通の清算）の比＝min(1, (av0＋made−r1×cycOrd)÷(tot−cycOrd))。
+            //   r1＜1 の時は av0＝r1×(tot−M′) なので 2 段目の比＝min(1, r1＋(made−r1×M′)÷(tot−cycOrd))。向き：made＝mach なら輪の外は r1 以上／mach≧tot−cycOrd で av0＜cycOrd なら輪の外は 1／made＜r1×M′（石炭や馬が届かず機械の労働力が作れない月）なら輪の外は r1 より低い＝作れなかった分は輪の外の買い手だけが負う。
+            //   mach は機械の労働力の作り手の作る量の見込み（計画×前の月の届いた比）＝〈前の月の比で見込む形〉（例外〈作り手の見込み〉A116 の窓）。2 段目の注文 tot−cycOrd が 1e-12 以下の月は式を解かず、普通の清算の留め（注文 1e-12 以下なら在庫があれば比 1・無ければ 0）に任せる。
             //   分子＝労働力の在庫＋投入なしで作った労働力・全ての注文（再点火の注文を含む）から、機械の労働力（投入を持つ労働力の作り手＝畜力・蒸気・電動）の計画で賄われる分を除く。
             //   賄われる分＝min(機械の労働力の計画の和, 全ての注文−輪の注文)（輪の注文は全ての注文に含まれる＝差は丸めの桁より下に行かない・下限で削る形は置かない〈AI の推奨・確認待ち〉）。
             int L = Catalog.LaborId;
@@ -2407,6 +2410,7 @@ public static class EconomyStep
     /// <summary>
     /// ① 供給の目標と追従を 1 本にした純関数（T0a・旗なし・恒等の括り出し）：能力×投入充足×採算 →×在庫の調整 → Toward → 負の切り捨て → 未発明と床。
     /// 状態は書かない（Output・DesiredOutput は呼び側が書く）。<paramref name="profitFactor"/>＝採算の乗数（DesiredOutput＝Capacity×これ）。返り値＝新しい Output。
+    /// (2102) c314lb 二重計上の例外〈作り手の見込み〉（台帳 A116・錠を残す）：この計画は前の月の届いた比 LastInputFill を含み、作る量（ProduceAtClearing の act）はさらにその月の届いた比を掛ける。理由：作り手は前の月の届き具合から今月の計画を立てる（見込みで仕入れを決める）。
     /// </summary>
     internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor)
         => SupplyTargetAt(s, region, coef, world, gate, out profitFactor, out _, out _);
@@ -2591,7 +2595,7 @@ public static class EconomyStep
                 f = Math.Min(f, r);
             }
             if (lag) lagN++;
-            double act = s.Output * f;
+            double act = s.Output * f;   // (2102) c314lb 二重計上の例外〈作り手の見込み〉（台帳 A116）：計画 s.Output はすでに前の月の届いた比を含む（SupplyTargetAt）。作る量はそれにその月の届いた比の最小 f をもう 1 回掛ける＝不足が 2 か月続くと同じ不足を 2 回数える。理由：作り手は前の月の届き具合から今月の計画を立て（見込み）、その月に届いた分だけを作る
             sc.FillP[pi] = f; sc.ActOut[pi] = act; sc.ActSum[gi] += act; sc.Made[gi] += act;
             if (insOn) { Instruments.ProdGuardMade(world!, region, s, act); Instruments.MadeOut(world!, region, s, act); }   // (2036) prodguard_s：在庫へ入れた量・(2065) 作り手ごとの作った量の口（計器だけ）
         }
