@@ -3,7 +3,7 @@
 #   mu1 紙の行の投入を財の表のまま（表の紙の投入の欄を null）
 #   mu2 HouseholdRows から紙を外す（効きの無い形）
 #   mu3 紙の行の農業労働力を落とす（表に投入がある行だけ労働の 1 本を足さない）
-#   mu4 BreakDetectionTests の名簿の〈家内工業〉を外す（試験の側）
+#   mu4 BreakDetectionTests の組の名簿〈家内工業・紙〉を空にする（試験の側）
 import sys, os
 
 SIM = "PriceOfBread.SimCore/Simulation.cs"
@@ -14,7 +14,7 @@ MU = {
     "mu1": (SIM, ROW, "        (Catalog.PaperId, null),\n"),
     "mu2": (SIM, ROW, ""),
     "mu3": (SIM, INP, "Inputs = rowInputs is null ? [.. d.Inputs, new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(gid))] : [.. rowInputs],"),
-    "mu4": (BRK, ', "坩堝鋼", "家内工業"];', ', "坩堝鋼"];'),
+    "mu4": (BRK, '[("家内工業", Catalog.PaperId)];', '[];'),   # 追記2：名簿を〈財と作り方の組〉にした後の形（組を空にする）
 }
 
 
