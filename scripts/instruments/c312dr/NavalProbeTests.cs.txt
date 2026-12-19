@@ -1,0 +1,32 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2098) c312dr 使い捨ての盤（後半）：WarThemeTests.海軍シェアは艦の乗員と兵士の比から決まる と同じ盤（仏・日・英・米・種 1789・120 か月の後に同期を 1 か月）で、
+// 同期の前と後の交戦・兵士・艦の隻数・海軍シェアを国ごとに書く（記録だけ）。基線の木と線の木で並べる。
+public class NavalProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public NavalProbeTests(ITestOutputHelper o) { _o = o; }
+    [Fact]
+    public void P()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
+        var c = sim.Coef;
+        sim.Run(120);
+        var before = sim.Nations.ToDictionary(n => n.World.SelfPower!.BaseName, n => (war: sim.Diplomacy.Wars.Count(x => x.A == n.World.SelfPower || x.B == n.World.SelfPower), men: n.World.SoldierSizeK()));
+        _o.WriteLine($"NAV wars before {sim.Diplomacy.Wars.Count}");
+        sim.Diplomacy.Step(c, month: 1);
+        _o.WriteLine($"NAV wars after {sim.Diplomacy.Wars.Count}");
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World; var p = w.SelfPower!;
+            double denom = EconomyStep.FleetGaugeDenominator(w.Regions[0], w.Coef);
+            double hulls = 0; foreach (var u in EconomyStep.FleetHeldUnits(w, w.Coef)) hulls += u;
+            double need = hulls * EconomyStep.FleetCrewPerHull(w.Regions[0], w.Coef, denom), men = w.SoldierSizeK();
+            var b = before[p.BaseName];
+            _o.WriteLine($"NAV {p.BaseName} warBefore {b.war} warAfter {sim.Diplomacy.Wars.Count(x => x.A == p || x.B == p)} menBefore {b.men:R} menAfter {men:R} hulls {hulls:R} need {need:R} share {p.NavalShare.Value:R} crewOverMen {(men > 1e-9 ? System.Math.Min(need, men) / men : 0):R} crewFill {p.CrewFill:R}");
+        }
+    }
+}
