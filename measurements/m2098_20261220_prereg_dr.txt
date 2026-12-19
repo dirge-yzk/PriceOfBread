@@ -249,3 +249,7 @@ EmptyPopEstateTests.cs:77（tiny の在庫を国庫へ移す行＝直しの後�
   旧の盤面に番人を固定する形に当たらない理由：盤面の閾値 CrossBorderOppGapThreshold を 0 に置き（CrossBorderStageHeadTests の G3Coef と同じ置き方）、越境が起きる盤を試験の中で作る＝旧の軌道の種へ寄せない。
   Assert の文と閾値・種の範囲（1789〜1830）・①〜④は変えない。旗 0〔基線の木〕と線の木の両方で緑・直しを外すと線の木で赤（走査の束の赤そのもの）を確かめる。SimCore には触れない。
   持ち主の外のファイル（InstrumentsTests.cs）に触れる＝報告の先頭に書く（この波の線は 1 本で重なりは無い）。
+
+追記6（12-20 02:42・追記5 の直しの確かめ・追記5 の見出しの時刻は 02:41 の誤り）
+- InstrumentsTests.州の人口と移動の表が揃い流れの出と入が合う（閾値 0 の盤）：基線の木 3825d9fdc（旗 0 に当たる木）で緑（14 秒）・線の木 e4216cffc で緑（14 秒）。
+  直しを外した形（e4216cffc のまま）は線の木で赤（走査の束 D:/PoB_work/c312dr_work/suite/t_scan.txt・5 分 47 秒で 42 種とも越境 0）。生：D:/PoB_work/c312dr_work/fix_base.log・fix_line.log。
