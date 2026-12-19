@@ -57,6 +57,7 @@ def read(path):
     return dict(s0=s0, s1=s1, s1rows=s1rows, s2=s2, s2raw=s2raw, s2near=s2near, s2rows=s2rows, neg=neg, nneg=nneg, share=share)
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
     base, arm, sb = sys.argv[1], sys.argv[2], int(sys.argv[3])
     n = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     stop = []; tot = dict(s0=0, s1a=0, s1b=0, s2a=0, s2b=0, nega=0, negb=0, newneg=0, r6=0, seeds=0)
