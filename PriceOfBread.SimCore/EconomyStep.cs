@@ -1410,6 +1410,7 @@ public static class EconomyStep
             double den = tot - Math.Min(mach, tot - cycOrd);
             scratch.R1 = den > 1e-12 ? Math.Min(1.0, av0 / den) : 1.0;   // 分母が 0（労働力の注文が無い月）は比 1
             scratch.CycOrd = cycOrd; scratch.S1 = scratch.R1 * cycOrd; scratch.R1On = true;
+            if (insOn) Instruments.ProdGuardR1(world!, region, scratch.R1, !(den > 1e-12));   // (2102) c314lb 番人 prodguard_s の 2 段目の比−r1（計器だけ）
         }
         int npopR = region.Pops.Count;
         if (scratch.PosC.Length < ng) { scratch.PosC = new int[ng]; scratch.ResBp = new double[ng]; scratch.ResPf = new double[ng]; }
@@ -1528,6 +1529,7 @@ public static class EconomyStep
                 available -= scratch.S1; coreDemand -= scratch.CycOrd;
                 if (available < 0) { clampQ += -available; available = 0; }
                 if (coreDemand < 0) { clampQ += -coreDemand; coreDemand = 0; }
+                if (insOn && !(coreDemand > 1e-12)) Instruments.ProdGuardSt2OrdZero(world!, region);   // (2102) c314lb 2 段目の注文が 1e-12 以下＝普通の清算の留めに任せた月（計器だけ）
             }
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : (available > 1e-12 ? 1.0 : 0); if (!p2) ration[gi] = rationNow; if (insOn && !p2) Instruments.ProdGuardMarket(world!, region, gi, inputNeed[gi], inputTrickle[gi], rationNow);   // (2036) c296pg prodguard_s・(1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）・(2007) c289dz 需要 0 の月は min(1, 届く量÷需要) の需要→0 の極限（届く量が正なら 1・0 なら 0）。渡しと払いは coreSold＝0 のまま
