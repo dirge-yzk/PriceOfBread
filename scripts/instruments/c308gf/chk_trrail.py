@@ -2,8 +2,9 @@
 #   python chk_trrail.py <基準の trrail_s<種>.tsv> <腕の trrail_s<種>.tsv>      0＝宣言どおり・1＝宣言の外の違い・2＝読めない
 # 宣言（事前登録 measurements/m2083_20261219_prereg_gf.txt の [4]）：
 #   (1) 鍵（year・nation・region）の集まりが同じ。 (2) railFreightInsGoldPerYear 以外の列が文字で同じ。
-#   (3) 陸の行（waterFlag=0）で railFreightInsGoldPerYear が変わった行は、腕の値が同じ行の railFreightPaidGoldPerYear と
-#       〈大きい方の値の 10 桁目の 1 つ分〉以内で一致（両方 0 も一致）。 (4) 水運の行は記録だけ（変わった行の数）。
+#   (3) 腕の全ての陸の行（waterFlag=0）で railFreightInsGoldPerYear が同じ行の railFreightPaidGoldPerYear と
+#       〈大きい方の値の 10 桁目の 1 つ分〉以内で一致（両方 0 も一致・変わった行かどうかを問わない＝(2090) c309zg）。
+#   (4) 水運の行は記録だけ（変わった行の数と、計器と払いが合わない行の数を基準・腕で出す）。
 # 標準ライブラリだけ。
 import sys, math
 
@@ -19,6 +20,19 @@ def read(p):
 def ulp10(v):
     v = abs(v)
     return 0.0 if v == 0 else 10.0 ** (math.floor(math.log10(v)) - 9)
+
+
+def agree(vi, vp):
+    # 10 桁の印字の丸めは大きい方の 1e-10〜1e-9 倍・double の引き算の丸めは 1e-16 倍＝ちょうど 1 つ分の差は (1+1e-6) の余裕で通す
+    return abs(vi - vp) <= ulp10(max(abs(vi), abs(vp))) * (1 + 1e-6)
+
+
+def mism(rows, ci, cp, cw):
+    n = [0, 0]  # 陸・水運の、計器と払いが合わない行の数
+    for r in rows:
+        if not agree(float(r[ci]), float(r[cp])):
+            n[1 if r[cw] != b'0' else 0] += 1
+    return n
 
 
 def main(a, b):
@@ -67,14 +81,16 @@ def main(a, b):
         if ra[c_ins] != rb[c_ins]:
             w = 1 if ra[c_w] != b'0' else 0
             chg[w] += 1
-            if w == 0:
-                vi, vp = float(rb[c_ins]), float(rb[c_paid])
-                d = abs(vi - vp)
-                if d > ulp10(max(abs(vi), abs(vp))):
-                    print('陸の変わった行が払いと合わない', k, vi, vp)
-                    return 1
-                worst = max(worst, d)
-    print('行', len(da), '変わった行 陸', chg[0], '水運', chg[1], '陸の差の最大', worst, 'g1FormulaOutViol 和', sa, sb)
+        if rb[c_w] == b'0':
+            vi, vp = float(rb[c_ins]), float(rb[c_paid])
+            if not agree(vi, vp):
+                print('陸の行が払いと合わない', k, vi, vp)
+                return 1
+            worst = max(worst, abs(vi - vp))
+    ma, mb = mism(A[1:], c_ins, c_paid, c_w), mism(B[1:], c_ins, c_paid, c_w)
+    print('行', len(da), '変わった行 陸', chg[0], '水運', chg[1], '陸の差の最大', worst,
+          '陸の合わない行 基準', ma[0], '腕', mb[0], '水運の合わない行 基準', ma[1], '腕', mb[1],
+          'g1FormulaOutViol 和', sa, sb)
     return 0
 
 
