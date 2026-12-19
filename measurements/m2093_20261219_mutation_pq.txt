@@ -1,0 +1,34 @@
+(2093) c310pq 突然変異の結果（使い捨ての木 D:/PoB_work/c310pq_work/mt・台本 scripts/instruments/c310pq/mu_run.sh・書いたモデル：Claude Sonnet 5.5）
+絞り＝HouseholdPaperTests|HouseholdProductionTests|HouseholdLumberRingTests|BreakDetectionTests（13 本）
+== old_mu5 rc=0 22:26:00
+成功!   -失敗:     0、合格:    13、スキップ:     0、合計:    13、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+== new_none rc=0 22:26:30
+成功!   -失敗:     0、合格:    13、スキップ:     0、合計:    13、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+== new_mu5 rc=1 22:27:04
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる [152 ms]
+失敗!   -失敗:     2、合格:    11、スキップ:     0、合計:    13、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+== new_mu1 rc=1 22:27:36
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる [157 ms]
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る [26 ms]
+失敗!   -失敗:     4、合格:     9、スキップ:     0、合計:    13、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+== new_mu2 rc=1 22:28:10
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる [179 ms]
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る [24 ms]
+失敗!   -失敗:     4、合格:     9、スキップ:     0、合計:    13、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== new_mu3 rc=1 22:28:41
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る [2 s]
+  失敗 PriceOfBread.Tests.HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る [30 ms]
+失敗!   -失敗:     3、合格:    10、スキップ:     0、合計:    13、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== new_mu4 rc=1 22:29:19
+  失敗 PriceOfBread.Tests.BreakDetectionTests.並存レシピは既定レシピの解禁を迂回しない [2 s]
+失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+予言との突き合わせ：
+ P1 今の形（旧の試験）の μ5 は緑＝穴の確証（一致）。
+ P2 直した形で無変異は緑・μ5 は盤 Q と 1 本目の 2 本が赤・μ1 と μ2 は盤 Q と 1 本目が赤・μ3 は 1 本目だけ赤（盤 Q は緑）・μ4 は BreakDetectionTests だけ赤（一致）。
+ P3・P4 は当たらない。形の変え直し 0 回・SimCore 0 行。
