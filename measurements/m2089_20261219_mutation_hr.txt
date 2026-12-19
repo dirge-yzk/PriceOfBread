@@ -1,0 +1,13 @@
+(2089) c309hr 突然変異の結果（腕の前・使い捨ての木 D:/PoB_work/c309hr_work/mu_tree＝eefedae1f・書いたモデル Claude Sonnet 5.5）
+台本：scripts/instruments/c309hr/mutate_hr.py・mu_run.sh・t1.sh。絞り＝HouseholdLumberRingTests・HouseholdProductionTests（9 本）。生：D:/PoB_work/c309hr_work/old・new（.trx・.log）
+== 今の形（eefedae1f の試験のまま・Output=30） ==
+無変異：緑（失敗 0・合格 9）。
+μ4＋μ4b（生産性 0＋Capacity>0 の Assert を外す）：緑（失敗 0・合格 9）＝穴の確証（予言 P1 のとおり）。
+== 直した形（家内工業の製材の行の Output を 0 に置く） ==
+無変異：緑（失敗 0・合格 9）
+μ1 製材を外す：赤（失敗 3）／μ2 投入を空：赤（失敗 3）／μ3 充足 0：赤（失敗 1）／μ3b μ3＋作った量の Assert を外す：赤（失敗 1）／μ4 生産性 0：赤（失敗 1）
+μ4b μ4＋Capacity>0 の Assert を外す：赤（失敗 1・家内工業の製材の行が作らない（計画 0・投入の充足 1））
+予言 P1・P2 と全て一致。P3・P4 は当たらず。
+
+== 全試験（SKIPINS=1・Tests.Ui 込み・木 bae63d2c5・SimCore 0 行）==
+4262 本（Category!=FullLength 3899＋Ui 363）緑・list-tests と一致・FullLength 6・生 D:/PoB_work/c309hr_work/full（suite.txt）・壁 2053 秒（分け 5 本）。
