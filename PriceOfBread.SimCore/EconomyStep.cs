@@ -92,7 +92,7 @@ public static class EconomyStep
         {
             if (!s.IsRgo || s.Bankrupt || s.GoodId >= Catalog.Goods.Length || Catalog.Goods[s.GoodId].Tier != GoodTier.Staple) continue;
             if (!(s.Output > 0)) continue;
-            w += s.Output; ws += s.Output * (1.0 + coef.EffBoost * s.EffFill);
+            double mo = s.MadeOutput; w += mo; ws += mo * (1.0 + coef.EffBoost * s.EffFill);   // (b1219 board2 L1) 重みは作った量
         }
         return w > 0 ? ws / w : 1.0;
     }
@@ -933,7 +933,7 @@ public static class EconomyStep
             if (!fieldLike && !baumol && !isLabor && coef.ScaleEconomyGain > 0)
             {
                 double demand = System.Math.Max(region.Markets[s.GoodId].LastDemand, 1e-9);
-                double u = s.Output / demand;
+                double u = s.MadeOutput / demand;   // (b1219 board2 L1) 前期に作った量（供給①の前＝計画×その月の充足は前の月に作った量）
                 boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
             }
             if (slotsOn && FactoryEquipment.Eligible(s)) { s.Capacity = FactoryEquipment.SlotCapacity(s, boost); }   // (1587) 旗 FactorySlots：席の能力（素の l で割る）・頭数は産出の目標の後（(1602) ②）
@@ -949,7 +949,7 @@ public static class EconomyStep
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
-            produced[s.GoodId] += s.Output;   // 計画の和（清算の前の読み手＝原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む・(2061) c303lb 線 B は計画のまま残す）
+            produced[s.GoodId] += s.MadeOutput;   // (b1219 board2 L1) 作る量の見込み（計画×前の月の充足）の和・旧＝計画の和（清算の前の読み手＝原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む・(2061) c303lb 線 B は計画のまま残す）
             if (s.Inputs.Count == 0)
             {   // (2061) c303lb 線 B（台帳 A110）：投入を持たない作り手は月の初めに計画の全量を作る（作った比 1）。投入を持つ作り手は自分の財の清算の直前に作る（ProduceAtClearing）
                 scratch.Made[s.GoodId] += s.Output; scratch.ActOut[pi] = s.Output; scratch.ActSum[s.GoodId] += s.Output; scratch.FillP[pi] = 1.0;
@@ -1401,7 +1401,7 @@ public static class EconomyStep
                 if (sleep[pi] == 1) continue;
                 var s = region.Producers[pi];
                 if (scratch.CycProd[pi]) foreach (var inp in s.Inputs) if (inp.GoodId == L) cycOrd += s.Output * inp.QtyPerOutput;
-                if (s.GoodId == L && s.Inputs.Count > 0) mach += s.Output;
+                if (s.GoodId == L && s.Inputs.Count > 0) mach += s.MadeOutput;   // (b1219 board2 L1) 機械の労働力の作る量の見込み（計画×前の月の充足）
             }
             cntR1 += np;
             double den = tot - Math.Min(mach, tot - cycOrd);
@@ -2226,7 +2226,7 @@ public static class EconomyStep
                 var m = region.Markets[s.GoodId];
                 var sp = region.Pops[s.LaborPopIndex];
                 if (sp.IsSoldier) continue;
-                double plan = produced[s.GoodId];   // (2065) c304lb2 分母＝働き手の側の量（計画の和）。線 B で LastProduced は作った量＝投入が届かず作れない月に失業 0 と数えていた
+                double plan = 0; foreach (var s2 in region.Producers) if (s2.GoodId == s.GoodId) plan += s2.Output;   // (b1219 board2 L1) 計画の和を直に数える（produced は作る量の見込みになった・眠りの作り手は Output 0 なので同じ和）。(2065) c304lb2 分母＝働き手の側の量（計画の和）。線 B で LastProduced は作った量＝投入が届かず作れない月に失業 0 と数えていた
                 double unsold = plan > Eps ? 1.0 - m.LastSold / plan : 0;
                 sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(unsold));
             }
@@ -2722,9 +2722,9 @@ public static class EconomyStep
         double all = 0.0, powered = 0.0;
         foreach (var s in region.Producers)
         {
-            if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
-            all += s.Output;
-            if (s.RecipeName is "蒸気機関" or "電動") powered += s.Output;
+            if (s.GoodId != Catalog.LaborId || !(s.MadeOutput > 0)) continue;   // (b1219 board2 L1) 前の月に作った量
+            all += s.MadeOutput;
+            if (s.RecipeName is "蒸気機関" or "電動") powered += s.MadeOutput;
         }
         if (!(all > 0)) return 0.0;
         double m = powered / all;

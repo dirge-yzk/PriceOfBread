@@ -56,7 +56,7 @@ public sealed partial class InternationalMarket
         {
             var rr = r ?? w.Regions[ri];
             foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051 州×財の売り手の候補の一覧から引く（売る条件は毎回確かめる）
-                if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.Output);
+                if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.MadeOutput);   // (b1219 board2 L1) 売上は作った量の比で分ける
         }
         var to = new List<Pop>(); List<double>? wt = null;
         double stateCut = 0;
@@ -69,7 +69,7 @@ public sealed partial class InternationalMarket
                     foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051
                 {
                     if (!Sells(pr, rr, goodId)) continue;
-                    double amt = amount * (Math.Max(0, pr.Output) / totalOut);
+                    double amt = amount * (Math.Max(0, pr.MadeOutput) / totalOut);
                     if (!(amt > 0)) continue;
                     bool insOn = Instruments.On;
                     if (insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);

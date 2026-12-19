@@ -189,7 +189,7 @@ public static class Territory
         {
             if (!EconomyStep.IsHeadsShareLabor(s) || (uint)s.LaborPopIndex >= (uint)np) continue;
             if (!seen[s.LaborPopIndex]) { seen[s.LaborPopIndex] = true; heads += r.Pops[s.LaborPopIndex].Size; }
-            output += s.Output;
+            output += s.MadeOutput;   // (b1219 board2 L1) 作った量
         }
         return heads * shortage / (output + shortage);   // (1443) 不足＞0＝分母は正
     }
