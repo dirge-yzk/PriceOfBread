@@ -1,0 +1,25 @@
+(2089) c309hr 恒等（試験だけ）0 の 168＝盤 1 HouseholdLumberRingTests の (d)〈作った量が正〉の名残りの封じの事前登録
+書いた時刻：2026-12-19 19:35 ごろ（実装の前・この文書だけのコミット）。書いたモデル：Claude Sonnet 5.5。
+枝：c309hr（eefedae1f から）・worktree D:/PoB_work/wt_c309hr・作業フォルダ D:/PoB_work/c309hr_work（この回に作ったフォルダはこの 2 つ）
+判断は全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等の線。SimCore 0 行・試験だけ。予言 0（SimCore のビットは動かない）。
+根の読み（推測）：家内工業の行は Output=30 で立つ（Simulation.cs AddHouseholdProducers）。生産性 0（μ4）でも Output は数か月かけて下がるだけ（30×0.85^15≈2.62）で、
+(d) の homeMade＝Output×LastInputFill が正のまま通りうる。今は :50 の Capacity>0 の Assert だけが μ4 を赤にしている。
+形：盤で、家内工業の製材の行の Output を 0 に置いてから回す（盤面を試験の中で置く）。生産性が正なら追従で Output が立ち、0 なら立たない＝構築の値の名残りで通らない。
+直す文：注〈名残りでは通らない〉の文と (d) の行の説明だけ。Assert の判定の式は変えない。
+
+[2] 消す物＝無し。残す物：Capacity>0 の Assert（μ4 の読み）。読み手の grep：変更は HouseholdLumberRingTests.cs 1 本のみ（SimCore・Runner・App・Display・scripts・POB_COEF・SaveGame に触れない）。
+他の線との重なり：c309wp は HouseholdProductionTests・HouseholdPaperTests を持つ＝本線は触れない。ds・ce・zg とファイルは重ならない。
+
+[3] 足す試験＝0 本（直すだけ）。突然変異（scripts/instruments/c309hr/）：μ1・μ2・μ3・μ4・μ3b は (2080) の形のまま。足す物 μ4b＝μ4＋:50 の Capacity>0 の Assert を外す。
+ソースを走査する番人：触れない（㉘ の束は回さず、フルスイートで 1 回）。件数の書き換え予言（㉑）＝0 件。
+
+予言（値を見る前）：
+ P1 今の形（Output=30 のまま）の μ4b は緑（＝穴の確証）。理由：Output は 30 から下がるだけで正が残り、投入の充足は正。
+ P2 直した形で μ1・μ2・μ3・μ3b・μ4・μ4b は全て赤。直した形の無変異は緑。
+ P3 P1 が外れて今の形の μ4b が赤なら〈推測は外れ〉と記録し、Output 0 の置きは名残りの封じとして入れる。
+ P4 直した形で無変異が赤（Output 0 から立たない）なら、置きを替えず止めて報告（形の変え直しとして名乗る）。
+
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m2085 と名乗り行を除いて全行一致（試験だけ・SimCore 0 行）。宣言は無し。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
