@@ -1,0 +1,19 @@
+(2071) 合流（波305・上書き 31 の 5 波目・検診の回）の予言（merge の前にコミット）
+書き手 Opus 5.5（合流）。基点 5f005f173（origin/main）。線の頭：c305fp 731666d55・c305dc 20357ed10・c305rp 92c574ccd。
+
+[0] 入れる線と外す線（merge の前に決める）
+- 入れる：恒等の線 c305fp (2069)〔FactoryBuildProgress を畳む〕・c305dc (2070)〔旗 DiscoveryClockStock の焼き込み〕。どちらも線のフルスイートが緑（fp の木 09d8e5794・dc の木 3592c11fa）。
+- 外す（保留）：挙動の線 c305rp (2068)〔ぼろ布製紙の投入を麻 1.0 だけに〕。線のフルスイート（木 30bf75eab）の赤 6 のうち試験だけの直しの後も赤 1 本が残る（InstrumentsTests の〈富裕層のお金の行き先の表が階級の支出に閉じる〉試験・木 1657b2a6b の回し直し）。基点 5f005f173 の main は同じ試験が緑（(2067) の bv のフルスイートの木 b8bee3539 から SimCore・Tests 0 行）＝赤の持ち主は rp。合流は線のコードと試験を直さない（EconomyStep.cs:1691 の計器は rp の持ち物の外）＝合わせた木の ⓪ が赤になる線は外す（合流の腕の順 ⓪）。機構の試験の赤＝保留（作者 12-03「それでよい」の採否の決まり）。反証役 v・v2 とも〈中〉で同じ赤を挙げた。試験の赤で外す回＝3 回の規則に数えない。
+- 消す名の突き合わせ（README ★(773)）：fp の FactoryBuildProgress は dc・rp の足した行に 0。dc の DiscoveryClockStock・DiscoveryClockWorldPerMonth・DiscoveryOwnHalfPerMonth・ClockStage・OwnCapacity・WorldAdvLabor(・poolOn・clockOn・stageOld は fp・rp の足した行に 0。
+
+[1] merge：予言 → c305fp → c305dc。衝突は RetiredNameRosterTests.cs の名簿の行で 0〜1 件（両方の行を残す）。他のファイルの重なり 0。
+
+[2] ⓪（合わせた木・split_suite.sh・SKIPINS=1）：試験 4254（4256−1〔fp〕−1〔dc〕＝Category!=FullLength 3892＋Tests.Ui 362）・--list-tests と一致・失敗 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 違反なし。挙動の線の無い回＝腕 Z と同時に起こす（赤なら腕 Z を捨てる）。
+
+[3] 腕 Z（合わせた木・ARMB=5:6・段 2〔dc が Instruments/InstrumentsClock.cs に触れる〕・E:）：宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py --removed-cols clock_s:stageOld --tests-delta -2。予言〈判定: 恒等〉＝素の 5 種は本文が全行一致・.cost の件数の行と推定（基線の素の 5 種 233.1 秒前後・腕 Z の素は m2060 の腕 Z と同じ 229.7 秒前後）が一致（DiscoveryWorldScans の数え方は既定で同じ）・計器つきの種 6〜10 の共通の表は clock_s の stageOld 列を除いて一致。
+
+[4] M・素の 5 種：回さない（挙動の線 0 本＝世界は動かない予言）。基線は m2060 のまま。
+[5] S11（検診）：挙動の線が全て返った＝上書き 29 (a) ② の形＝新しい腕は起こさず、基線の生 E:/PoB_work/keep_2060/a11 に読み手を当てる。既定の段は (2060) の readS11（同じ生）がその読み＝写して引く。検診の追加として CHECKUP=1 の古い挙動の線の記録の段だけを a11 に当てる（基準 E:/PoB_work/keep_2034/a11・記録）。
+[6] 止める線の段：挙動の線 0 本＝M の門は無い。⓪ の赤と腕 Z の不一致だけが止める線。記録の段：S11 の CHECKUP の段・戦争の 4 つの数は (2060) の readS11 の値を写す。
+[7] ident.cfg：TESTS_NONFULL 4256→4254。基線の生 INSRAW（keep_2060/base_ins）には clock_s の stageOld が残る＝次の腕 Z から --removed-cols clock_s:stageOld を前からの宣言に足して運ぶ（新しい基線の生ができるまで）。
+[8] 計算量：恒等の 2 本＝推定は変わらない（m2060 の M 232.1 秒のまま・上限 248.5 秒）。
