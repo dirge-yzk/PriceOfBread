@@ -1,0 +1,3 @@
+# (2091) 走査の束（fixed28＋scan）・頭 8ae7e2891（SimCore・Tests・Tests.Ui は ⓪ の木 d2d404088 から 0 行）・隔離ビルド D:/PoB_work/m2091_work/scan/art
+成功!   -失敗:     0、合格:   301、スキップ:     0、合計:   301、期間: 5 m 3 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 end=2026-12-19 22:17:38
