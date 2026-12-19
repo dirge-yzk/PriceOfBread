@@ -1,0 +1,26 @@
+(2072) c306sc 事前登録 ― 0 の 163：計器 spend_s の閉じの穴（恒等・エンジンの値は変えない）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+ 根：不在地主の産地の再点火の請求は、台帳では地代から引く（EconomyStep.cs:2045）＝持ち主の PaidPerMonth に載らない。内訳の行（AddSpend・:1691）には載る。
+     階級の行 class の積算（Instruments.cs MonthClose の ClsPaid）は PaidPerMonth の和＝請求が入らず、内訳の和が class を超える（rp の木で英の資本家 差 0.00125／支出 9763.96）。
+ 形（1 つに決める）：v2＝請求を階級の支出の積算（ClsPaid・国ごと・階級ごとの配列 WState.ClsPaid）にも同じ層（absOwner.ClassId）で足す。
+     新しい Instruments.AddSpendClassPaid（Live の月だけ・読むだけ）を :1691 の AddSpend の直後に不在地主の産地の時だけ呼ぶ。内訳の行と AbsRentBill はそのまま。
+     PaidPerMonth・地代・貯蓄・乱数・順序は変えない（INS=1 の時だけ動く計器の欄）＝エンジンの軌道は不変。
+ 採らない形 v（不在地主の産地で AddSpend を飛ばす）：同じ括弧の AbsRentBill も飛ぶか、AddSpend だけ飛ばすと T1 の AtCls(inv.ClassId) が 0 で赤。かつ表から落とすと本当の支出（地代が減る分）を少なく書く。
+ 新しい状態・係数・旗・セーブ欄は足さない。試験の読み口 Instruments.ClsPaidAcc（internal・読むだけ）を 1 つ足す。
+ 名簿 抽象値の一掃_名簿.tsv：EconomyStep.cs:1691 と Instruments.cs の追加行に当たる抽象値（工業化度・技術水準・条約港・倍率）は無い（計器の行・金額の足し算だけ）。
+ A102（崖を足さない）：足すのは請求の足し算だけで閾値・場合分けの新設なし（既存の不在地主の産地の条件を再利用）。A113 は当てない。
+ 書き換わる行の予言：書き換わるのは spend_s の kind=class の行の payPerMonth だけ（不在地主の産地がある国の、首都の投資家の階級）。差＝請求の和÷月数＞0 で、同じ（区切り・国・階級）の内訳の和以下。
+ 照合の台本 scripts/instruments/c306sc/spend_check.py を合流へ渡す：--rewritten-tables spend_s@scripts/instruments/c306sc/spend_check.py（前からの宣言に足す）。
+ 他の表（absrent_s ほか）は不変の見込み＝宣言なし。
+[2] 消す物：無し。残す物：AbsRentBill・内訳の行・地代の式。足す物：Instruments.AddSpendClassPaid・Instruments.ClsPaidAcc（Instruments.cs）・EconomyStep.cs:1691 の 1 呼び。
+ 読み手の grep：AddSpend／ClsPaid は SimCore の Instruments.cs と EconomyStep.cs・Tests の InstrumentsTests/AbsRentInstrumentTests のみ。Runner・App・Display・POB_COEF・SaveGame に無し。
+ 他の線との重なり：rp は Simulation.cs・Tests（別ファイル）・WriterRatchetTests（取り直した行だけ）。EconomyStep.cs は rp が触れない（門の型〈世界〉）。bp は Tests の新ファイルだけ。重ならない。
+[3] 足す試験：AbsRentInstrumentTests.T2（盤は T1 と同じ・英とスペイン種 83・前提＝請求＞0・月の内訳の和が階級の行 ClsPaid に 1e-9 で閉じる）＝1 本。
+ 突然変異（使い捨ての木）：μ1 足しを外す→T2 赤（差＝請求）・μ2 2 倍で足す→T2 赤・μ3 足す層を在地の持ち主の階級へ→T2 赤（T1 は緑のまま＝T2 が守る）。
+ ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表は PaidPerMonth の += の件数などを数える物で、足すのは ClsPaid への += だけ＝件数の変化なしの予言（フルスイートで確かめ、変われば取り直して名乗る）。
+ 記録：閉じの試験（InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ…）は main の木で緑のまま・rp の木（origin/c305rp 92c574ccd に cherry-pick）で T1・T2・閉じの試験が緑かを measurements/m2072_20261219_sc_on_rp.txt に書く（緑でなければ報告の先頭）。
+[4] 合流の腕 Z（段 2）：素の 5 種・計器つき 10 種が m2060 と名乗り行を除いて全行一致。宣言は前からの物に --rewritten-tables spend_s@scripts/instruments/c306sc/spend_check.py を足す。
+ 浮動小数の順序が変わる箇所：無し（計器の欄だけ・エンジンの式に触れない）。計算量：推定は変わらない（計器つきの腕の加算 1 回が増えるだけ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。全試験は最後の形で 1 回。
