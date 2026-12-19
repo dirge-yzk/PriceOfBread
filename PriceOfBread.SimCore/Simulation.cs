@@ -2522,13 +2522,17 @@ public sealed class Simulation
     internal const string HouseholdRecipeName = "家内工業";
 
     /// <summary>
-    /// 外した財＝硫酸・ソーダ灰など工業の投入を要する物（紙・陶磁器・石鹸・缶詰・防水布・医薬品・キニーネ・書籍・新聞・ガス・自転車・ラジオ）と、輸入・商品作物の地理に偏る物（茶・コーヒー・灯油・煙草）。(2080) c308lm 製材（木 1.0）を足した（(2076) c307lm の形の出し直し）＝建設の輪（席の道の製材所→建造物→建設の完成で席が増える）の外から製材が入る道（手挽きの製材）。〔履歴 Simulation.cs#345〕
+    /// 外した財＝硫酸・ソーダ灰など工業の投入を要する物（陶磁器・石鹸・缶詰・防水布・医薬品・キニーネ・書籍・新聞・ガス・自転車・ラジオ）と、輸入・商品作物の地理に偏る物（茶・コーヒー・灯油・煙草）。(2080) c308lm 製材（木 1.0）を足した（(2076) c307lm の形の出し直し）＝建設の輪（席の道の製材所→建造物→建設の完成で席が増える）の外から製材が入る道（手挽きの製材）。〔履歴 Simulation.cs#345〕
+    /// (2087) c309wp 表を〈財と投入の組〉にした：投入の欄が null なら財の表の投入（工場の連鎖の最後の一段）を写す。紙だけ手漉き〈木 2.0〉（楮・三椏・竹の繊維を木 1 つで表す・財の表の木材パルプ製紙〈木 1.404＋硫酸＋ソーダ灰〉と別の投入）。
     /// </summary>
-    internal static readonly int[] HouseholdGoods =
+    internal static readonly (int Good, Input[]? Inputs)[] HouseholdRows =
     [
-        Catalog.ClothingId, Catalog.FurnitureId, Catalog.PreservedMeatId, Catalog.DriedFishId,
-        Catalog.LiquorId, Catalog.CheeseId, Catalog.LeatherGoodsId, Catalog.LumberId,
+        (Catalog.ClothingId, null), (Catalog.FurnitureId, null), (Catalog.PreservedMeatId, null), (Catalog.DriedFishId, null),
+        (Catalog.LiquorId, null), (Catalog.CheeseId, null), (Catalog.LeatherGoodsId, null), (Catalog.LumberId, null),
+        (Catalog.PaperId, [new Input(Catalog.TimberId, 2.0)]),
     ];
+    /// <summary>家内工業の財の並び（HouseholdRows から導く・同じ順）。</summary>
+    internal static readonly int[] HouseholdGoods = System.Array.ConvertAll(HouseholdRows, h => h.Good);
 
     /// <summary>
     /// ★形は 2 度直した（事前登録 追記2・追記3）：①最初は職人と同じ自営（労働を投入に置かない）＝賃金が上がると手仕事の行の取り分が増える逆向きで、農民の時間が二重に使われた（点検の指摘・ソースで確定）。〔履歴 Simulation.cs#346〕
@@ -2538,7 +2542,7 @@ public sealed class Simulation
         int peasantIdx = -1;
         foreach (var pr in producers) if (pr.IsRgo) { peasantIdx = pr.LaborPopIndex; break; }
         if (peasantIdx < 0) return;   // RGO の無い世界（最小シナリオ）は不発
-        foreach (int gid in HouseholdGoods)
+        foreach (var (gid, rowInputs) in HouseholdRows)
         {
             if (!producers.Exists(p => p.GoodId == gid)) continue;   // その財を作らない世界は不発
             var d = Catalog.Goods[gid];
@@ -2548,7 +2552,7 @@ public sealed class Simulation
                 Productivity = d.Productivity * FullChainProductivityScale * HandcraftProductivityRatio,
                 Output = 30, Scale = 1.0, MarginalCost = HandcraftSelfCost,   // 職人と同じ自己費用 0.35（工場の最後の一段を手でやる行＝工場より遅く高い）
                 LaborPopIndex = peasantIdx, OwnerPopIndex = peasantIdx, RentShare = default,
-                Inputs = [.. d.Inputs, new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(gid))],   // 財の表の投入（職人と同じ）＋農家の時間を市場で買う（RGO の行と同じ 1 本＝賃金が両方の付加価値に同じ向きで効く）
+                Inputs = [.. (rowInputs ?? d.Inputs), new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(gid))],   // 表の投入（空なら財の表＝職人と同じ）＋農家の時間を市場で買う（RGO の行と同じ 1 本＝賃金が両方の付加価値に同じ向きで効く）
             });
         }
     }
