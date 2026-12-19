@@ -1,0 +1,40 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+// (2100) c313ds 使い捨ての盤：世界（全ての国・NullAgent・種 1）を 1850 年まで回し、DsDiag の数えと (e) 帯の層の貯蓄の比を四半期ごとにファイルへ書く（記録だけ）。
+//   出力：環境変数 DSDIAG_OUT のファイル（無ければ書かない）。
+public class DsDiagProbeTests
+{
+    static System.Text.StringBuilder sb = new();
+    static void Dump(string tag)
+    {
+        sb.AppendLine($"{tag} T131 {DsDiag.T131} max {DsDiag.MaxT131:R} T189 {DsDiag.T189} add {DsDiag.T189Add:R} T270 {DsDiag.T270} T322 {DsDiag.T322} got {DsDiag.T322Got:R}");
+        sb.AppendLine($"{tag} FREE n0 {DsDiag.FreeN[0]} s0 {DsDiag.FreeSum[0]:R} n12 {DsDiag.FreeN[1]} s12 {DsDiag.FreeSum[1]:R} n9 {DsDiag.FreeN[2]} s9 {DsDiag.FreeSum[2]:R} nOther {DsDiag.FreeN[3]} sOther {DsDiag.FreeSum[3]:R}");
+        sb.AppendLine($"{tag} H259 dust {DsDiag.H259Dust} amt {DsDiag.H259DustAmt:R} zero {DsDiag.H259Zero}");
+        foreach (var kv in DsDiag.Rows.OrderBy(k => k.Key, System.StringComparer.Ordinal))
+        {
+            var r = kv.Value;
+            sb.AppendLine($"{tag} ROW {kv.Key} nAll {r.NAll} sumBuy {r.SumBuy:R} sumPay {r.SumPay:R} sumMoved {r.SumMoved:R} nShort {r.NShort} shortSum {r.ShortSum:R} nCut119 {r.NCut119} cut119Buy {r.Cut119Buy:R} cut119Pay {r.Cut119Pay:R} nCut123 {r.NCut123} cut123Buy {r.Cut123Buy:R} cut123Pay {r.Cut123Pay:R} maxCutBuy {r.MaxCutBuy:R} nPriceDust {r.NPriceDust} nPriceDustBig {r.NPriceDustBig} maxPriceDustBuy {r.MaxPriceDustBuy:R}");
+        }
+    }
+    [Fact]
+    public void P()
+    {
+        var outp = System.Environment.GetEnvironmentVariable("DSDIAG_OUT");
+        var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new NullAgent());
+        Dump("OPEN");
+        int year() => sim.Nations[0].World.Year;
+        int q = 0;
+        while (year() < 1850)
+        {
+            sim.Run(1); q++;
+            double band = 0, all = 0;
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) { double v = p.Savings.Value; all += v; if (p.Size > 1e-12 && p.Size <= 1e-9) band += v; }
+            sb.AppendLine($"R6Q {q} {year()} {band:R} {all:R} {(all != 0 ? band / all : 0):R}");
+            if (q % 4 == 0 && (year() == 1784 || year() == 1800 || year() == 1825 || year() == 1850)) Dump("Y" + year());
+        }
+        Dump("END");
+        if (!string.IsNullOrEmpty(outp)) System.IO.File.WriteAllText(outp, sb.ToString());
+    }
+}
