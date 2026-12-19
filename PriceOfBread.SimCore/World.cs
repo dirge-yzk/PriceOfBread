@@ -546,7 +546,7 @@ public sealed class World
             double tw = 0;
             if (to.Weights is null) foreach (var p in tp) tw += p.Size;
             else foreach (var x in to.Weights) tw += x;
-            if (tp.Count == 0 || !(tw > 1e-9)) return 0;   // 受け手不在＝動かさない（払い手に残る）
+            if (tp.Count == 0 || !(tw > 0)) return 0;   // 受け手不在（重みの和が 0 か数でない値）＝動かさない（払い手に残る）・Pop.Distribute の割り算の 0 避けと同じ数に同じ述語（(2098) 旧の 1e-9 の崖を消した）
             toTotal = tw;
         }
         double moved;
@@ -560,8 +560,8 @@ public sealed class World
             moved = amount;
             from.W?.Pay(cat, -moved);   // 国庫（世界の外なら引く相手が無い）
         }
-        double got = CrossFx(from.W, to.W, moved);   // 受け手の通貨の額（国をまたげば換算＝換算の1本）
-        if (to.Pops is { } rp) Pop.Distribute(rp, got, to.Weights, income, toTotal);   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
+        double got = CrossFx(from.W, to.W, moved); if (!double.IsFinite(got)) throw new InvariantViolationException("移し方の1本：受け手の通貨の額が有限でない（換算の率が無限大か数でない値＝払い手から取った額が消える）");   // 受け手の通貨の額（国をまたげば換算＝換算の1本）・(2098) 国庫の受け手（下の Pay）も同じ確かめ
+        if (to.Pops is { } rp) { if (Pop.Distribute(rp, got, to.Weights, income, toTotal) != 0) throw new InvariantViolationException("移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）"); }   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
         else to.W?.Pay(toCat ?? cat, got);
         if (!ReferenceEquals(from.W, to.W))
         {

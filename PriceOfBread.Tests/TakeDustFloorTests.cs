@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(984) c89dd ⑬ 塵の債務：Pop.Take（重み null の枝）の額の床（旗 TakeFloorPositive は (1517) で焼き込み）の番人。事前登録 measurements/m984_20261109_prereg_dd.txt [1]。
-/// 動かす額が正なら動かす（0＜額≦1e-12 の返しも動く）・旧の床 1e-12 は消した。保有の床（held ＞1e-9）は残る。
+/// 動かす額が正なら動かす（0＜額≦1e-12 の返しも動く）・旧の床 1e-12 は消した。(2098) 保有の床（held ＞1e-9）も消した＝保有が塵でも返す。
 /// 期待は試験が置いた債務と貯蓄から手で決める（エンジンの式を写さない）。返しの経路は清算の決済 ①（BilateralMarket・Bank.Lend の負の額）と同じ Bank.Lend。</summary>
 [Collection("Instruments")]
 public class TakeDustFloorTests
@@ -35,13 +35,13 @@ public class TakeDustFloorTests
     }
 
     [Fact]
-    public void 保有の床は両方の旗で残る()
+    public void 保有が塵でも返す()
     {
         var sim = Gt(); var w = sim.Nations[0].World; var p = Payer(w);
-        p.SetSavings(5e-10); p.Debt = new MoneyStock(1e-13);   // 保有 ≦1e-9＝取り立ては 0
+        p.SetSavings(5e-10); p.Debt = new MoneyStock(1e-13);   // 保有 ≦1e-9（(2098) で床を消した）＝債務 1e-13 を返す
         Settle(w, p);
-        Assert.Equal(1e-13, p.Debt.Value);
-        Assert.Equal(5e-10, p.Savings.Value);
+        Assert.Equal(0.0, p.Debt.Value);
+        Assert.True(Math.Abs(p.Savings.Value - (5e-10 - 1e-13)) <= 1e-12 * 5e-10, $"貯蓄 {p.Savings.Value:R} ≠ 5e-10−1e-13");
     }
 
     [Fact]

@@ -1,0 +1,88 @@
+// (2098) c312dr 使い捨ての数え（使い捨ての木の SimCore にだけ写す・枝には .cs.txt で置く）。事前登録 measurements/m2098_20261220_prereg_dr.txt の 3.。
+// 旧の境界（1e-9・1e-12）で削っていた払いを、基線の木と線の木の両方で同じ述語で数える（エンジンの関数は呼ばない・フックは同じ行の頭か後ろに足す＝行の鍵を動かさない）。
+// 国は並列に回る（MultiNationSim の Parallel.ForEach）ので、数えは lock の中で足し、文脈の印は [ThreadStatic]。
+using System.Collections.Generic;
+namespace PriceOfBread.SimCore;
+public static class DrDiag
+{
+    public sealed class Col { public long N; public double Sum, Max; public void Add(double x) { N++; Sum += x; if (x > Max) Max = x; } }
+    public static readonly object L = new();
+    public static readonly SortedDictionary<string, Col> C = new(System.StringComparer.Ordinal);
+    [System.ThreadStatic] public static bool InProc;     // Procure の PaySales の中
+    [System.ThreadStatic] public static bool MerchPath;  // PaySales の商人の道（清算でない払い）
+    static void Add(string k, double x) { lock (L) { if (!C.TryGetValue(k, out var c)) C[k] = c = new Col(); c.Add(x); } }
+    static string Short(string f) => System.IO.Path.GetFileName(f);
+    // (n0) World.Transfer の入口：0＜額≦1e-9（払うはずの額）。出口（return moved）で実際に移った額。
+    public static void N0In(double amount) { if (amount > 0 && amount <= 1e-9) Add("n0 払うはずの額", amount); }
+    public static void N0Out(double amount, double moved) { if (amount > 0 && amount <= 1e-9) Add("n0 実際に移った額", moved); }
+    // (n1) World.cs:549 の旧の境界：0＜tw≦1e-9。重みの意味で列を分ける（呼び手の鍵は Transfer の [CallerLineNumber]＝PaySales 経由は PaySales の呼び手）。
+    // (n4) 同じ行で、PaySales の商人の道（清算でない）で tw≦1e-9（0 ちょうどを含む）。
+    public static void N1(string file, int line, bool weightsNull, double tw, double amount)
+    {
+        string key = Short(file) + ":" + line;
+        if (MerchPath && tw <= 1e-9)
+        {
+            string b = tw == 0 ? "0 ちょうど" : tw <= 1e-12 ? "0 より上 1e-12 以下" : "1e-12 より上 1e-9 以下";
+            Add("n4 商人の道 " + b + (InProc ? "（Procure）" : "（Procure の外）"), amount);
+        }
+        if (!(tw > 0 && tw <= 1e-9)) return;
+        string kind;
+        if (weightsNull || key is "Fiscal.cs:276" or "MultiNationSim.cs:1647" or "World.cs:502") kind = tw <= 1e-12 ? "人数 0＜tw≦1e-12" : "人数 1e-12＜tw≦1e-9";
+        else if (key is "Credit.cs:107" or "Fiscal.cs:141" or "Fiscal.cs:178") kind = "保有";
+        else kind = "額";
+        Add("n1 " + kind + (InProc ? "（Procure）" : "（Procure の外）"), amount);
+        Add("n1 鍵 " + kind + " " + key, amount);
+    }
+    // (n2) Model.cs:203 の旧の境界：take＞0 かつ 0＜held≦1e-9（払うはずの額＝take）。
+    public static void N2(double take, double held) { if (take > 0 && held > 0 && held <= 1e-9) Add("n2 保有≦1e-9" + (InProc ? "（Procure）" : "（Procure の外）"), take); }
+    // (n3) InternationalMarket.cs:63 の旧の境界：0＜totalOut≦1e-9（州の売り・国の売り）と 1e-9＜totalOut≦1e-6（記録）。額＝amount。
+    public static void N3(bool national, double totalOut, double amount)
+    {
+        string s = national ? "国の売り" : "州の売り";
+        if (totalOut > 0 && totalOut <= 1e-9) Add("n3 0＜totalOut≦1e-9 " + s, amount);
+        else if (totalOut > 1e-9 && totalOut <= 1e-6) Add("n3 1e-9＜totalOut≦1e-6 " + s, amount);
+    }
+    // 追記3（後半・反証役の中）(n3) の受け手の作り手の列：0＜totalOut≦1e-9 の州の売りで、その州の財 goodId の作り手（Output＞0・持ち手と働き手の添字が州の中＝計器が自分で選ぶ）を数える。
+    //   N3R（両方の木）：候補の作り手の、付け替えの前の損益 LastRevenue−LastCost（値）と作った量。基線の木ではこの払いは商人へ行く＝作り手の損益は変わらない。
+    //   N3P（線の木だけで呼ばれる＝基線では totalOut≦1e-9 の時にこの行へ来ない）：付け替えた後の損益・損益の増え（＝建てる信号 SignalAdd へ足される量の上限）・
+    //   増え÷作った量（単位あたりの利益の増え）・赤字（≦0）から黒字（＞0）へ替わった数（Simulation.cs:1513 の国営の赤字の見込みと World.cs:1952 の売却の判定が読む符号）。
+    [System.ThreadStatic] public static bool Dust3;
+    public static void N3R(Region? r, int goodId, double totalOut)
+    {
+        Dust3 = r is not null && totalOut > 0 && totalOut <= 1e-9;
+        if (!Dust3) return;
+        foreach (var pr in r!.Producers)
+        {
+            if (pr.GoodId != goodId || !(pr.Output > 0) || pr.OwnerPopIndex < 0 || pr.OwnerPopIndex >= r.Pops.Count || pr.LaborPopIndex < 0 || pr.LaborPopIndex >= r.Pops.Count) continue;
+            double pi = pr.LastRevenue - pr.LastCost;
+            Add("n3r 候補の作り手 前の損益 " + (pi > 0 ? "黒字" : "赤字か0"), System.Math.Abs(pi));
+            Add("n3r 候補の作り手 作った量", pr.Output);
+        }
+    }
+    public static void N3P(Producer pr, double amt, double revBefore, double costBefore)
+    {
+        if (!Dust3) return;
+        double before = revBefore - costBefore, after = pr.LastRevenue - pr.LastCost, d = after - before;
+        Add("n3p 受け取り amt", amt);
+        Add("n3p 損益の増え（建てる信号の足しの上限）", d);
+        Add("n3p 付け替えた後の損益 " + (after > 0 ? "黒字" : "赤字か0"), System.Math.Abs(after));
+        if (pr.Output > 0) Add("n3p 損益の増え÷作った量", d / pr.Output);
+        if (!(before > 0) && after > 0) Add("n3p 赤字か0から黒字へ", d);
+    }
+    // (n5) PaySales で払い手が POP の時の〈額−移った額〉（差が正の時）。道：Procure・MultiNationSim.cs:1168・:1203・その他。
+    public static void N5(bool payerPop, string file, int line, double amount, double moved)
+    {
+        if (!payerPop) return;
+        double d = amount - moved;
+        if (!(d > 0)) return;
+        string key = Short(file) + ":" + line;
+        string path = InProc ? "Procure" : key is "MultiNationSim.cs:1168" or "MultiNationSim.cs:1203" ? key : "その他";
+        Add("n5 " + path, d);
+    }
+    // (n7) MintGold（Simulation.cs:2319）：0＜totOut≦1e-12 と 1e-12＜totOut≦1e-9。額＝qty×price（払うはずの額）。
+    public static void N7(double totOut, double want)
+    {
+        if (totOut > 0 && totOut <= 1e-12) Add("n7 0＜totOut≦1e-12", want);
+        else if (totOut > 1e-12 && totOut <= 1e-9) Add("n7 1e-12＜totOut≦1e-9", want);
+    }
+}

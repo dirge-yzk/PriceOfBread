@@ -60,7 +60,7 @@ public sealed partial class InternationalMarket
         }
         var to = new List<Pop>(); List<double>? wt = null;
         double stateCut = 0;
-        if (totalOut > 1e-9)
+        if (totalOut > 0)   // 割り算 Output÷totalOut の 0 避け（数でない値は商人の道へ）・(2098) 旧の 1e-9 の崖を消した
         {
             wt = [];
             for (int ri = 0; ri < nr; ri++)

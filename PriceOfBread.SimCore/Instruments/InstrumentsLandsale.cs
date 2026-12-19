@@ -291,7 +291,7 @@ public static partial class Instruments
             {
                 double sj = System.Math.Max(0, r.Pops[j].Savings.Value);
                 double amt = System.Math.Min(phi * (sj / sumS) * price, sj);
-                if (sj > 1e-9 && amt > floor) copy += amt;
+                if (sj > 0 && amt > floor) copy += amt;   // (2098) エンジンの Take（保有の床なし）にそろえた
             }
         a.PPrice = price; a.PNet = net; a.PCopy = copy;
         a.PHeld = LdHeldSnapshot(r, a.PSlot);

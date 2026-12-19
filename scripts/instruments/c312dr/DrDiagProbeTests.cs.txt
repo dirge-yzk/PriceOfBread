@@ -1,0 +1,32 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2098) c312dr 使い捨ての盤：世界（全ての国・NullAgent・種 1）を 1850 年まで回し、DrDiag の数え（(n0)〜(n5)・(n7)）と、
+// 四半期ごとの帯の層（頭数 1e-12 より上・1e-9 以下）の貯蓄の和・世界の POP の貯蓄の和（(n6)）を書く（記録だけ）。
+public class DrDiagProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public DrDiagProbeTests(ITestOutputHelper o) { _o = o; }
+    [Fact]
+    public void P()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new NullAgent());
+        int q = 0;
+        while (sim.Nations[0].World.Year < 1850)
+        {
+            sim.Run(1); q++;
+            double band = 0, all = 0; int nb = 0;
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops)
+            {
+                double s = p.Savings.Value; all += s;
+                if (p.Size > 1e-12 && p.Size <= 1e-9) { band += s; nb++; }
+            }
+            _o.WriteLine($"DRQ {q} {sim.Nations[0].World.Year} {band:R} {all:R} {(all != 0 ? band / all : 0):R} {nb}");
+        }
+        lock (DrDiag.L)
+            foreach (var kv in DrDiag.C)
+                _o.WriteLine($"DRC {kv.Key}\tN {kv.Value.N}\tSum {kv.Value.Sum:R}\tMax {kv.Value.Max:R}");
+    }
+}
