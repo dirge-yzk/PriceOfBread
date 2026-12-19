@@ -56,6 +56,8 @@ public class HouseholdLumberRingTests
         // 席の道の外（家内工業の行）から来た作った量だけで、席の道が作れる量（能力の和）を超える
         double outsideMade = r0.Producers.Where(HomeLumber).Sum(p => p.Output * p.LastInputFill);
         Assert.True(outsideMade > seatCap, $"席の道の外から製材が入らない（家内工業の作った量 {outsideMade}・席の能力 {seatCap}）");
-        Assert.True(r0.Markets[Catalog.BuildingId].LastProduced > 0, $"建造物が作られない（{r0.Markets[Catalog.BuildingId].LastProduced}）");
+        // 建造物も投入が届いて作った量（計画×投入の充足）で読む＝計画 Output は投入の充足を掛けずに市場へ入るので、LastProduced では製材が無くても正でありうる（事前登録の追記2 (3)）
+        double buildMade = r0.Producers.Where(p => p.GoodId == Catalog.BuildingId).Sum(p => p.Output * p.LastInputFill);
+        Assert.True(buildMade > 0, $"建造物が投入の届いた量で作られない（{buildMade}）");
     }
 }
