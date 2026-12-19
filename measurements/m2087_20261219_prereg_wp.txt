@@ -1,0 +1,140 @@
+(2087) c309wp 線 紙の 1 回目＝2 の 89 の 3 本目・日本と清の紙（家内工業の表を〈財と投入の組〉にし、紙〈木 2.0＋農業労働力〉を足す）の事前登録
+書いた時刻：2026-12-19 19:40 ごろ（腕の前・実装のコミットの前・この文書と紙の台本だけのコミット）。書いたモデル：Claude Opus 5.5。
+枝：c309wp（origin/main eefedae1f から）・worktree D:/PoB_work/wt_c309wp・作業フォルダ D:/PoB_work/c309wp_work（この回に作ったフォルダはこの 2 つ。使い捨ての木 D:/PoB_work/c309wp_work/boardP・mainT はその中）
+門の型：単体（期待の表と盤 P・main の盤）。世界の数は合流の M の記録。線は ident と腕 B を回さない・止める線を線で判定しない。
+判断は全て〈AI の推奨・確認待ち〉（作者「全て推奨で」で推奨を採った）。設計は D:/PoB_work/spare_1205/root1219_constr.md 版 3 の 1-3・2-1〈線 紙〉・2-2・2-6、最後の反証 D:/PoB_work/root1219/final_refute_constr.txt（ready・低 2＝組の表に替えると LiquorFoldTests.cs:37・:39 が通らない）。
+
+== 0. 根と形（版 3 の 1-3 の p1） ==
+根：PoB の紙の作り方は木材パルプ製紙（Catalog.cs:87・木 1.404＋硫酸 0.05＋ソーダ灰 0.0406・発見 1840 年 Catalog.cs:418）と、ぼろ布製紙（麻 1.0・Simulation.cs:1153）の 2 つだけ。日本と清の 1789 年の紙は樹皮（楮・三椏）と竹の手漉き＝その道が無い。
+置き換える旧の規則：〈家内工業の行は財の表の投入を写す・紙は家内工業に無い〉。新しい規則：〈家内工業の表は財と投入の組。投入の欄が空なら財の表のまま、紙だけ木 2.0〉＋農業労働力 FarmLaborPerOutputOf(紙)＝0.4（既定）。
+形（eefedae1f で grep し直した）：Simulation.cs:2524 の注（外した財の並びから紙を消す）・:2527-2531 の int[] HouseholdGoods を、組の表 HouseholdRows（9 行・紙は末）と、それから導く int[] HouseholdGoods（同じ名・同じ型・同じ順）に置き換える・:2541 の foreach を組で回す・:2551 の投入を〈表の投入 ?? 財の表の投入〉＋農業労働力にする。ループの中に財の名の分かれを書かない。
+名 HouseholdGoods を int[] のまま残す（推奨〈AI〉）＝LiquorFoldTests.cs:37・:39 は書き換えない（最後の反証の低 2 への答え）。
+変えない物：手仕事の比 0.6・自己費用 0.35・Output 30・Scale 1.0・担い手と所有者＝農民・作り方の名〈家内工業〉（読み手の述語 AiRootSupply.cs:85・Improvement.cs:14・SelfPlay.cs:728・:877・World.cs:1999 は同じ扱いのまま）・財の表。既存 8 行の順と投入はそのまま（紙は末に足す＝既存の作り手の並びは変わらない）。
+足さない物：崖・状態変数・係数・旗・国の名・地域の名（A102・作者 12-14〈0 で入れて後で点けるをやめる〉）＝旗が無いので〈旗の既定を 1 にするコミット〉は実装のコミットそのもの。
+抽象値の一掃の名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv：Simulation.cs:2510〜2560 に当たる値は 0 件（eefedae1f で grep し直した・grep -c "Simulation.cs:25[1-5][0-9]" が 0・HouseholdGoods と〈家内工業〉の語も 0 件）。
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。下の (a) の外しは、この波の計画の担当が席で決めた門の型の直し（(2085) lm の (a) と同じ扱い）で、線が結果を見て緩めた形ではない（世界の腕はまだ回していない・この線は世界の腕を回さない）。
+(ii) 前の形との違い：1 回目（前の形は無い）。
+(iii) 式の端と単位：新しい式は無い（既存の AddHouseholdProducers を紙にも掛けるだけ）。投入＝[木 2.0・農業労働力 0.4]（紙 1 単位あたりの木の単位・農業労働力の単位）。生産性＝紙の財の表の値 1.8×FullChainProductivityScale×0.6＝正の有限。木が 0 の州は投入の充足 0＝作った量 0（他の家内工業の行と同じ・分母 0 の新しい割り算は無い）。負の量は出ない（量は全て正の手書き）。
+(iv) 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか：基線（m2085・E:/PoB_work/keep_2085/base_ins）で家内工業の紙の産出は 0＝W1 0 種・家内工業の割合は全て 0。上界：家内工業の紙は木と農業労働力で縛られ、割合は 1 まで届きうる（日本の 1850 年の紙は基線で需要の 1.05 倍＝世界では紙の不足は無い・(g) の P4）。効きが無い形（変更なし・μ2）で門は赤：期待の表の行の数 9 が 8（赤）・main の盤は家内工業の紙の行が 0（赤）・盤 P の q50 の比は 0.486（下の 5. の生・0.5 未満＝赤）。基線と N1 の組（1 組・記録）：4. のとおり W1 0・割合 0＝世界の台本は効きが無いと働きの観測が 0 になる。
+
+== (a) 設計 1-3 の止める線 2 つを記録へ下ろす ==
+対象：〈1850 年の英か仏で家内工業の紙の割合 0.5 超え〉〈日本の主食の産出の比 0.97 未満〉。
+理由：作者 11-16 ① の門の型（破綻・発散・空洞化・計算量・史実の桁 10 倍・単体の機構の試験）のどれでもない。A113（④〈正しい挙動＞バランス〉の注釈）により、バランスの悪化で正しい形を戻さない。
+この外しは計画の担当がこの波の席で決めた物（指示文の (a)・(2085) lm の (a) と同じ扱い）で、線が結果を見て緩めた形ではない。
+2 つは紙の台本の記録の列 R1・R2 にする（scripts/instruments/c309wp/gate_wp.py）。
+史実の桁の線〈1850 年の英か仏で家内工業の紙の割合が史実の 10 倍超〉は置かない：下の (c) に頁を確かめた出典と分母（量の割合）が無い。
+
+== (b) 割合の量 ==
+世界（合流の M）：recipeout_s の outputSum（作り手の Output の和＝その月に市場へ入った量・(2080) lm の (b) と同じ量・gate_lm と同じ）。
+main の盤と盤 P の家内工業の紙の行：Output×LastInputFill（その月に投入が届いて作った量・世界の表に無いので盤だけ）。
+盤 P の門の比：市場の LastProduced÷LastDemand の全州の和（設計 1-3 と probe_board.txt:29 の Q4 と同じ数え方＝比べられるように）。
+
+== (c) 史実の出典（設計 1-3 の一覧の写し・どれも頁は確かめていない） ==
+  - 竹紙は竹を石灰に漬けて煮て漉く（宋応星『天工開物』1637 年・巻中〈殺青〉〈頁は確かめていない〉）。清の竹紙は福建・江西の山村の槽戸が作った〈記憶・出典の頁なし〉。
+  - 和紙は楮・三椏・雁皮の樹皮から漉き、農家の冬の副業として作られた所が多い（寿岳文章『日本の紙』吉川弘文館 1967 年・Dard Hunter, Papermaking: The History and Technique of an Ancient Craft, 1947〈頁は確かめていない〉）。
+  - 寺子屋と往来物・江戸の出版は和紙への木版刷り（R. P. Dore, Education in Tokugawa Japan, 1965・P. Kornicki, The Book in Japan, 1998〈頁は確かめていない〉）。
+  - 欧州の紙は 19 世紀の半ばまで麻と亜麻のぼろから漉いた（Hunter 1947〈頁は確かめていない〉）。
+開幕の水準（1789〜1800 年）：日本と清の紙は大半が手漉きの樹皮と竹〈推測・量の分母なし〉。英と仏は大半がぼろ〈推測〉。
+1800〜1850 年の伸び：日本と清は手漉きのまま（木材パルプは 1840 年代の発見の後でも東アジアでは遅い）〈推測〉。英と仏はぼろから、1850 年代以後に木材パルプへ〈推測〉。
+木 2.0・手仕事の比 0.6 は、割合が何かの線に届くように決めていない（較正の型にしない・設計 1-3 の桁の推測のまま）。
+
+== (d) 1-3 の戻り道は記録だけ ==
+〈教育の作った量が 100 未満か、政体が幕府のまま〉は線 B 版 3 の事前登録の物。ここでは盤 P の 400 四半期の教育・識字・意識・政体を記録するだけ。
+盤 P の変更の前の値（5. の生）は 400 四半期で教育 898.6・政体 立憲君主（300 四半期から）＝今の木では戻り道の条件はすでに外れている（記録）。
+
+== (e) 2-2 の軌道の写しは書き換えない ==
+対象：NationalConsciousnessRemovedTests の T2 の 3 つの期待の値と WriterRatchetTests の★(749) の行。この線では取り直さない（ds と同じ波＝合流が ds と合わせた木で 1 回取り直す）。
+線の全試験（後半の担当）で、この名簿の試験が赤なら、その実測の値を measurements/ に書き、〈合流が取り直す予言した赤〉と名乗る。名簿の外の赤は止めて返す（下の (f) で予言した構造の数の試験と、㉜ の旧の規則の番人は除く）。数の番人 6 本（ValueCountRatchetTests・ZeroPopSkipTests・PathGraphTests・NonSeatCostLedgerTests・ScalarDeletionTests・SecessionLaborLawInstrumentTests）は取り直さない。
+
+== (f) 数える試験の予言（値を見る前・eefedae1f で grep） ==
+grep：rg 'HouseholdGoods|HouseholdRecipeName|"家内工業"' PriceOfBread.Tests（24 ファイル・D:/PoB_work/c309wp_work/grep_household.txt）・rg 'rows.Count >=' と rg '\.Length ==' PriceOfBread.Tests（家内工業の行・紙・HouseholdGoods の長さを数える物は 0 件）・rg 'Producers.Count' の Assert（州の作り手の数の絶対値を見る物は FullChainTests.cs:23 だけ・他は相対）。
+  - HouseholdProductionTests.cs:47 Assert.Equal(8, rows.Count) → 9。:10 の注〈8 財〉→〈9 財〉。Expected の末に (Catalog.PaperId, [(Catalog.TimberId, 2.0)])。農業労働力は 0.4（:56 の既定の枝）。試験の名〈8本〉はそのまま（持ち物の行の外・件数を Assert しない名）。
+  - FullChainTests.cs:23：128 → 129（Full(1) の州 0 に紙の作り手がある＝全 118 財の世界で紙の財の表の作り手が州 0 に在る〈見込み・実装の後に読んで確かめる〉）。
+  - LiquorFoldTests.cs:37・:39・:44 と MeatPriceDataTests.cs:50：緑のまま（HouseholdGoods は int[]・紙は 1 度だけ・加工肉と干物だけを読む）。
+  - RagPaperRecipeTests（R1・R2）：緑のまま（RecipeName〈ぼろ布製紙〉だけを読む・R2 は麻と綿布の需要を数える＝家内工業の紙は木だけ＝麻も綿布も読まない）。
+  - DiscoveryScoreTests.cs:277（紙の GoodGate＝1）：緑のまま（ぼろ布製紙ですでに 1）。
+  - BreakDetectionTests.cs:15：赤になる見込み＝家内工業の紙の行は DiscoveryRowOf(紙,〈家内工業〉)＝-1（地理差）で、紙の既定の作り方（木材パルプ 1840 年）に発見の行があるので〈迂回〉と数えられる。直し：SanctionedEarlyRecipes に〈家内工業〉を足す（早期の手漉きの紙は意図した橋＝設計 1-3）。家内工業の他の 8 財は既定の作り方に発見の行が無い（今の名簿で違反 0）ので、名簿に足しても他の検査は変わらない。持ち物の :15 の 1 行だけ。
+  - SulfuricAcidSodaAshTests.使い手の表：緑のまま（家内工業の紙は硫酸もソーダ灰も読まない）。μ1 では〈紙〈家内工業〉〉が硫酸とソーダ灰の使い手に入って赤（予言）。
+  - HouseholdLumberRingTests.cs:48（製材の行の投入 2 本）：緑のまま（hr の持ち物・触れない）。
+  - HouseholdProductionTests の他の Fact（後ろに連続・発見の門 1・眠らない・国営の候補外・動詞が掴まない・短い走行と保存の往復）：緑のまま。
+  - 席の道だけを選ぶ述語の試験（BuildFillOutsideTests:52・:57 ほか (2080) の (f) の一覧）：家内工業の行を外す形＝紙が足されても選ぶ集合は変わらない。
+  - 計器の表 recipeout_s に〈紙・家内工業〉の鍵が足される（挙動の変化そのもの）。recipeout の行の数を Assert する試験は grep で 0 件。
+  - 新しい試験ファイル HouseholdPaperTests.cs の [Fact] が 1 本増える（試験の本数 4262→4263・FullLength は変わらない）。
+
+== (g) 予言（設計 1-3 の 2 つの表・同じ数え方の 2 本・M の 10 種の中央値・全て推測・記録だけ） ==
+紙の台本 scripts/instruments/c309wp/gate_wp.py が基線と腕に同じ形で掛ける（呼び方は 4.）。
+  - P1 紙のうち家内工業の割合 1800 年：日 0.5〜0.9・清 0.5〜0.9・英 0.0〜0.2・仏 0.05〜0.3。1850 年：日 0.4〜0.9・清 0.5〜0.9・英 0.0〜0.15・仏 0.0〜0.25。
+  - P2 紙の値段÷基線 1800 年：日と清 0.4〜0.9・英と仏 0.9〜1.05。
+  - P3 日本の主食の産出÷基線 1850 年：0.98〜1.01。
+  - W1（1800 年の日本で家内工業の紙の産出が正の種の数）・R1・R2・P4（日本の紙の作った量÷需要 1850）：記録。
+予言の外れは止めずに記録（設計 2-6）。結果の後に予言の帯と止める線を替えない。
+
+== (h) 計算量の割り当て ==
+作り手が紙の作り手の在る州ごとに 1 つ増える（州の作り手は約 146＝+0.7%）。前の線 lm（同じ形で製材を 1 行足した）は .cost の推定を 231.2（m2075）→233.4（m2085）＝+2.2 秒動かした（合流の木の累計・他の線も混ざる）。
+.cost の項ごとの見積もり（measurements/b10_20261219_m2085_ins.cost の推定×0.7%）：生産者×月 43.29→+0.30・労働の重み 6.23→+0.04・最低賃金の籠 3.47→+0.02・設備の配り 3.23→+0.02・GDP の和 1.76→+0.01・清算の A-1 の一覧 6.91＋2.27→+0.06。清算の売り手の行（紙の市場に売り手が 1 つ増える）：見た買い手行 12.34・着値の充填 22.05・下界 8.52 のうち紙の分→+0.2〜1.0〈推測〉。
+割り当て：+2.5 秒まで（233.4→235.9 以下）＝上限 248.5 秒の内（余り 14.6 秒のうち 2.5 秒を使う）。2 秒以下の割り当ては 1 本の腕で門にしない＝合流の木の累計で読む。
+
+== 4. 紙の台本の出力（今の盤面で取った物） ==
+台本：python -I -X utf8 scripts/instruments/c309wp/gate_wp.py <基線の生> <腕の生> <種の起点> [種の数=10]
+  合流の M：... E:/PoB_work/keep_2085/base_ins <M の ins> 1
+検算（合成の行・印字の桁で片方の列だけ動く）：python -I -X utf8 scripts/instruments/c309wp/mk_synth.py <根> → gate_wp.py <根>/base <根>/arm 1 1＝measurements/m2087_20261219_paper_synth.txt
+  腕だけ動かした 4 か所（日本 1800 の家内工業の紙 1.0〔割合 0.0001〕・日本 1800 の紙の値段 1.0001・日本 1850 の主食 10001・日本 1850 の紙の産出 501）が、W1 1・P1 日本 1800 0.0001・P2 日本 1.0001・P3 1.0001（R2 の中央値も）・P4 0.5010 の行にだけ出た（他の行は 0.0000 か 1.0000 のまま）。
+基線どうし（変更なしと同じ＝効きが無い形）：measurements/m2087_20261219_paper_base_vs_base.txt
+  W1 0 種・R1 0 件・R2 0 種・P1 は全て 0.0000・P2・P3 は 1.0000・P4 1.0507（基線の日本の紙は 1850 年に需要の 1.05 倍）。
+基線と N1（E:/PoB_work/keep_1711/n1・1 組・記録）：measurements/m2087_20261219_paper_base_vs_n1.txt
+  W1 0 種・R1 0 件・P1 は全て 0.0000・P2 日 1.08・清 2.27・英 0.50・仏 3.57・P3 1.37（R2 1 種）。
+  読み：P2・P3 は効きが無くても世界の違いだけで大きく動く＝世界の予言は門にならない（記録だけ）。働きは W1・P1 と、5. の盤で読む。
+
+== 5. 機構の試験（〈狙いどおり働いた〉を示す・盤面を試験の中で置く） ==
+期待の表（main の木・HouseholdProductionTests）：(f) のとおり 9 行・紙は〈木 2.0〉＋農業労働力 0.4（手書き）。
+main の盤（新 PriceOfBread.Tests/HouseholdPaperTests.cs）：日本の 1789 年の開幕（NationConfig.Japan().ToScenario(1789)・NullAgent）を作り、1 四半期回す。
+  - 前提（対照の件数）：家内工業の紙の行の在る州 ≧ 5・日本の州の数 ≧ 5。
+  - 狙い：家内工業の紙の行の投入が [木 2.0・農業労働力 0.4]（手書き・同じ出所から作らない）で、硫酸・ソーダ灰・麻を読まない。全州の家内工業の紙の行の Output×LastInputFill の和 > 0（実際に作った量）。
+盤 P（使い捨ての木 D:/PoB_work/c309wp_work/boardP＝origin/main eefedae1f に origin/c304lb2 55bae60c9 を merge＝4c93bd589・衝突は WriterRatchetTests.cs の 4 か所だけで main の側を取った〔盤 P の試験は WriterRatchetTests を回さない〕・root1219/board_tree・c304lb2_work には触れない）。
+  盤の試験：scripts/instruments/c309wp/BoardPProbeTests.cs.txt（Q4_JapanReform の写し・日本 1789・飢えの駆動 0・強制 0.7 倍・公教育・400 四半期）を写して回す（scripts/instruments/c309wp/bp.sh <木> <札>）。
+  変更の前の生（D:/PoB_work/c309wp_work/bp_before.txt・19:35）：q50 の紙の作った量÷需要 0.4859（860.8÷1772）＝0.5 未満（設計の予言の 0.33 ではない＝今の木では rp と lm が入って紙の不足が小さい）。q100 で 1.043・以後 0.87〜1.40。家内工業の紙の Output×LastInputFill は全て 0。400 四半期：教育 898.6・識字 0.341・意識 0.522・政体 立憲君主（300 四半期から）。
+  ★読み：0.5 未満なので指示の〈何もしなくても通る門〉には当たらない＝止めずに進める。ただし 0.5 までの差は 0.014 と小さい＝q50 の比の門だけでは働きの強さを示さない。よって結果を見る前に、盤 P に門を 1 つ足す（緩める向きではなく足す向き）：
+    - 盤 P 門 2：q50 の家内工業の紙の Output×LastInputFill の和 > 0（変更の前 0）。
+  盤 P の門：変更の後に q50 の比 ≧ 0.5 かつ門 2。μ2 で q50 の比が 0.5 未満へ戻る（＝変更の前の 0.4859 と同じ見込み）。400 四半期の教育・識字・意識・政体は記録。
+盤 P′（記録・門にしない）：線 B の無い木（main＝D:/PoB_work/c309wp_work/mainT と線の木）でも同じ盤を回して q50 の比と家内工業の紙の量を並べる（(2080) lm の追記 2 の指摘〈線 B の木だけで測ると main の上の働きを示さない〉への先回り）。
+  main の変更の前の生（measurements/m2087_20261219_boardPmain_before.txt・19:38）：q50 の比 0.6863（1772÷2582）＝main ではすでに 0.5 以上（q50 の比は main の上では門にならない）。400 四半期：教育 1192・政体 立憲君主（200 四半期から）。家内工業の紙 0。
+  盤 P の変更の前の生は measurements/m2087_20261219_boardP_before.txt に写した。
+
+== 6. 突然変異（使い捨ての木・scripts/instruments/c309wp/・出力は measurements/m2087_20261219_mutation_wp.txt）とどの門で赤か（㉚・腕の前の予言） ==
+| 突然変異 | 期待の表 HouseholdProductionTests | main の盤 HouseholdPaperTests | 盤 P（比・門 2） | SulfuricAcidSodaAshTests 使い手の表 | BreakDetectionTests | FullChainTests:23 |
+| μ1 紙の行の投入を財の表のまま（表の紙の投入の欄を null） | 赤（投入 3＋1 本） | 赤（硫酸とソーダ灰を読む） | 赤の見込み（硫酸とソーダ灰が無い州は充足 0）・記録 | 赤（紙〈家内工業〉が使い手に入る） | 緑 | 緑 |
+| μ2 HouseholdRows から紙を外す（効きの無い形） | 赤（行の数 8） | 赤（行が 0 州） | 赤（比 0.4859・門 2 も 0） | 緑 | 緑 | 赤（128） |
+| μ3 紙の行の農業労働力を落とす（表の投入だけ・労働の 1 本を足さない） | 赤（最後の投入が木） | 赤（投入が 1 本） | 回さない | 緑 | 緑 | 緑 |
+| μ4 BreakDetectionTests の名簿の〈家内工業〉を外す（試験の側・新しいエンジン） | 緑 | 緑 | 回さない | 緑 | 赤（家内工業の紙が迂回） | 緑 |
+μ が予言と違って緑なら、★(790) のとおり同じ線で機構の Assert を足し、赤を確かめる（追記で名乗る）。
+
+== 7. 門（両側・数） ==
+  - 期待の表・main の盤が緑・μ1〜μ3 で赤。
+  - 盤 P：q50 の比 ≧ 0.5（下だけ）かつ門 2（家内工業の紙の作った量 > 0）。μ2 で比 < 0.5。
+  - RagPaperRecipeTests・DiscoveryScoreTests・BreakDetectionTests（名簿に〈家内工業〉を足した形）が緑。μ4 で BreakDetectionTests が赤。
+  - 全試験（最後の形で 1 回・後半の担当・(e) の名簿の内の赤だけを許す）と走査の束。木の sha を書く。
+  - 世界の数は合流の M で読む（W1・P1〜P4・R1・R2 は記録）。
+
+== 8. 止める線（この回の形をそのまま写す） ==
+  - 破綻（クラッシュ・NaN・非有限・保存則・savetest・進行不能）・1e10 倍・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+  - 盤 P が、変更の前に 0.5 未満でない（前は 0.4859＝当たらない）か、変更の後に 0.5 以上にならない。
+  - 史実の桁の線は置かない（(c) に頁を確かめた出典と分母が無い）。
+  - 空洞化の判定の基準（結果を見る前に写す）：州の人口がピークの 1/10 未満になった州のうち、例外の規則 A2（scripts/instruments/hol/an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州）以外・主要国の州は例外にしない・python scripts/instruments/hol/an_h2.py <出力>/ins -v4 で読む。その線が原因と読めた件だけ止める＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない。記録の先頭で件ごとに振り分ける（A113）。
+  - 記録の段の先頭：名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）＝止める線ではない。
+  - NG・国力・史実度・予言の外れ・R1・R2 は記録。
+
+== 9. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+eefedae1f で grep：new MoneyStock( は SimCore に 63 件（この線で 0 件足す）・route_anchors.tsv（scripts/instruments/flow262/）の Simulation.cs の鍵の行は Transfer と PaySales の行だけ（HouseholdGoods の行は鍵でない・触れない）・工業化度の読み手の許可表は触れない（工業化度・技術水準・条約港を読まない）・WriterRatchetTests の宣言の表は (e) のとおり触れない・GoodIdGuardTests の〈new Input(数字,〉の走査：Simulation.cs の新しい投入は Catalog.TimberId で書く（数字を書かない）。
+変わる件数の予言：ソースを走査する番人の件数は 0 件変わる（新しい関数・Transfer・MoneyStock・係数・旗・CallerLineNumber の行を足さない）。CallerLineNumber の口は Simulation.cs:2524-2553 に無い＝行の数が 4 行増えても計器の表の鍵は動かない〈見込み・後ろの行に口があれば腕 Z の既知の揺れ〉。
+
+== 10. 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep（㉜） ==
+旧の規則〈紙は家内工業に無い・家内工業は財の表の投入を写す〉を固定する試験（grep 'PaperId|家内工業|HouseholdGoods|HouseholdRecipeName' PriceOfBread.Tests）：HouseholdProductionTests.cs:47（8 行）・FullChainTests.cs:23（128）・BreakDetectionTests.cs:15（名簿）だけ（(f) で直す）。紙の作り手を数える他の試験（RagPaperRecipeTests・SulfuricAcidSodaAshTests・DiscoveryScoreTests）は家内工業の紙で値が変わらない（(f)）。
+
+== 11. 合流の腕 Z に渡す宣言 ==
+この線は挙動の線で、腕 Z の木（zg まで）に入らない＝腕 Z に渡す宣言は無い（--grown-ok・--added-tables・--cost-allow・--tests-delta のどれも足さない）。M の計器つきの生では recipeout に〈紙・家内工業〉の鍵が足される（挙動の変化そのもの）。
+合流の試験の本数の数え：新しい試験ファイル HouseholdPaperTests の [Fact] 1 本だけ増える（+1・FullLength は変わらない）。
+
+== 12. 入れない物・重なり（㉞） ==
+入れない：p2（工場の作り方）・p3（地域で分ける）・p4（楮と竹の財）・書籍と活版印刷（Catalog.cs:142）・線 B と錠を解く節・EconomyStep.cs・BuildingGoodBundle（次の波）・HouseholdLumberRingTests.cs（hr の物）・2-2 の 2 ファイル（NationalConsciousnessRemovedTests.cs・WriterRatchetTests.cs）・ds・ce・hr・zg の持ち物。
+持ち物：Simulation.cs（:2524-2553 の家内工業の表・注・投入の読みだけ）・HouseholdProductionTests.cs（:10 の注・Expected・:47）・FullChainTests.cs（:23）・BreakDetectionTests.cs（:15）・HouseholdPaperTests.cs（新）・docs/history/Simulation.cs.md の該当の節・docs/ゲーム概要と実装機能.md（家内工業の行）・scripts/instruments/c309wp/・measurements/m2087_*。
+重なり：ds（Transport.cs・InternationalMarket.cs・DustBoundaryTests.cs）・ce（Instruments.cs・EconomyStep.cs:1691・AbsRentInstrumentTests.cs・f1s0 の台本）・hr（HouseholdLumberRingTests.cs）・zg（c308gf/chk_trrail.py）とファイルが重ならない。LiquorFoldTests.cs は書き換えない。

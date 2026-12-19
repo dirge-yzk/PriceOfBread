@@ -1,0 +1,9 @@
+q50	政体 Shogunate	教育 作った 4.811	紙 作った 860.8	需要 1772	比 0.4859	家内工業の紙 Output×LastInputFill 0	識字 0.2327	意識 0.1362
+q100	政体 Shogunate	教育 作った 44.19	紙 作った 924.8	需要 886.3	比 1.043	家内工業の紙 Output×LastInputFill 0	識字 0.1971	意識 0.1955
+q150	政体 Shogunate	教育 作った 97.87	紙 作った 1352	需要 1125	比 1.202	家内工業の紙 Output×LastInputFill 0	識字 0.1719	意識 0.2208
+q200	政体 Shogunate	教育 作った 834.6	紙 作った 1963	需要 1407	比 1.396	家内工業の紙 Output×LastInputFill 0	識字 0.2062	意識 0.2376
+q250	政体 Shogunate	教育 作った 692.4	紙 作った 2497	需要 1788	比 1.397	家内工業の紙 Output×LastInputFill 0	識字 0.2728	意識 0.2901
+q300	政体 ConstitutionalMonarchy	教育 作った 815.4	紙 作った 2724	需要 2784	比 0.9784	家内工業の紙 Output×LastInputFill 0	識字 0.2956	意識 0.3648
+q350	政体 ConstitutionalMonarchy	教育 作った 883.3	紙 作った 2955	需要 2484	比 1.19	家内工業の紙 Output×LastInputFill 0	識字 0.3201	意識 0.4584
+q400	政体 ConstitutionalMonarchy	教育 作った 898.6	紙 作った 3022	需要 3454	比 0.8749	家内工業の紙 Output×LastInputFill 0	識字 0.341	意識 0.5222
+門 q50 の紙の作った量÷需要 0.485857（0.5 以上で緑）
