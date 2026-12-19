@@ -2510,3 +2510,7 @@
 
 ## (1507) c166fb（pinit_s の旗の列を消した）
 - PriceStep が書く pinit_s の末尾の列 moTrendInitNeedsGdpFlag（旗 MoTrendInitNeedsGdp の値）を、旗の焼き込みと一緒に消した（見出しと行・残りは time〜moTrendAfterMonths の 7 列）。§232 の注の〈旗 MoTrendInitNeedsGdp が 1 で〉は当時の字＝今は常にその形。
+
+## (2088) c309ce（AddSpendClassPaid を AddSpendClassBill に改名・所得の側にも請求を足した＝(2082) c308ce の出し直し）
+- sc (2072) の AddSpendClassPaid は階級の支出の積算 ClsPaid にだけ請求を足した＝所得の積算 ClsEarn は正味（地代−請求）のままで、class_s の earn−paid が請求の分だけずれた。AddSpendClassBill は同じ階級で ClsPaid と ClsEarn の両方へ請求を足す（エンジンの値は変えない）。
+- 値が動く表は 3 つ：class_s の earnedPerMonth と savingsToEarnedMonths・nation_s の earnedTotalPerMonth・spend_s の kind=class の receiptPerMonth（請求を受ける階級だけ）。検算の台本 scripts/instruments/c309ce/class_check.py（(2085) の 1 回目は規則 (e) と (d) の上限の不備で外れた＝直した）。
