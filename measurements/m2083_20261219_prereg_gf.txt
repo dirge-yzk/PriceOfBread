@@ -1,0 +1,14 @@
+(2083) c308gf 事前登録（恒等・計器・エンジン 0 行）  基点 da8c86fb3
+[1] 恒等の線。エンジンは 0 行。変わるのは計器の表 trrail_s の列 railFreightInsGoldPerYear だけ。予言：変わる行は 0 か、ごく少数の陸の行（φ が 1e-9 ほどで陸の運賃が正の州）。g1FormulaOutViol の和は基準と同じ。
+[2] 変える物：PriceOfBread.SimCore/Instruments/InstrumentsTransport.cs:642 を `if (outOk) { phi = phiOut; terr = terrOut; }` に・:641 の注を直す（旗 RailNeedByOutput の古い注を消す）。
+    残す物：潜在量の比の φ（g1FormulaViol・RailByRegionTests.cs:196・RailNeedByOutputTests.cs:67・gates_rr.py が読む）。
+    読み手の grep：potOk・phiOut・terrOut は InstrumentsTransport.cs の中だけ（SimCore 外 0）。名簿 抽象値の一掃_名簿.tsv の当たり 0（trrail・InsRail・RailNeedByOutput で grep）。
+    他の線との重なり：なし（c308gf の持ち物のみ。lm・ds・ce・zf と同じファイルは無い）。
+    浮動小数の順序：式は変えず選ぶ φ だけを替える。計器の表の中だけで、エンジンの値は動かない。
+[3] 足す試験：なし（cw §2-4 の推奨どおり、計器の中の和を直に比べる Assert は足さない）。既存の RailNeedByOutputTests・RailByRegionTests が全て緑であること。
+    走査の番人：本線は SimCore の 2 行のみで走査の束の件数は変わらない（書き換える件数の予言 0）。
+    検算の台本 scripts/instruments/c308gf/chk_trrail.py（鍵の集まり・他の列が文字で同じ・陸の変わった行は払いと 10 桁目の 1 つ分まで一致・水運は記録）。
+    台本の突然変異（出力 measurements/m2083_20261219_mut_gf.txt）：μ1 基準の陸の行 1 つを 1 割ずらした写し→台本が非 0（門）／μ2 列を 1 つ消した写し→非 0。
+    紙の台本：旗 0（何もしない実装）では変わる行 0 で通る＝この線は恒等が狙いで、働きの確かめは陸の変わった行の払いとの一致（変わる時のみ）。それでも回す理由：合流の腕 Z が全部の表で恒等を判定するため。
+[4] 合流の腕 Z の宣言：--rewritten-tables trrail_s@scripts/instruments/c308gf/chk_trrail.py （ほかは前からの宣言のまま）。素の 5 種・計器つき 10 種が m2075 と名乗り行を除いて全行一致（trrail_s の宣言の差を除く）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
