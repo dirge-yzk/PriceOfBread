@@ -128,17 +128,21 @@ public class ProduceAtClearingTests
     {
         var (r, human, mach, coal, elec, furn) = BoardC(2.0, 0.3, 0.5);
         var c = new Coefficients();
-        int bound = 0, denDiff = 0;
+        int bound = 0, denDiff = 0, machLag = 0;
         for (int t = 0; t < 120; t++)
         {
+            double machFillPrev = mach.LastInputFill;   // (2102) c314lb 手で写す試験（事前登録 8.）：mach は機械の労働力の作る量の見込み＝計画×前の月の届いた比（Run の前の欄）
             EconomyStep.Run(r, c);
             var mk = r.Markets;
             foreach (var s in new[] { elec, furn }) Assert.True(s.Output >= c.ReignitionDemandFrac.Value * s.DesiredOutput, "前提が崩れた：再点火の注文がある（手の計算の外）");
             double av0 = mk[L].PrevStock + human.Output;
             double tot = elec.Output * 0.5 + furn.Output * 2.0;
             double cyc = elec.Output * 0.5;
-            double machPlan = mach.Output;
+            double machPlan = mach.Output * machFillPrev;
             double den = tot - Math.Min(machPlan, tot - cyc);
+            double denPlan = tot - Math.Min(mach.Output, tot - cyc);   // 対照：計画の和で読む旧の mach
+            double r1Plan = denPlan > 1e-12 ? Math.Min(1.0, av0 / denPlan) : 1.0;
+            if (machFillPrev < 1.0 && Math.Abs(r1Plan - (den > 1e-12 ? Math.Min(1.0, av0 / den) : 1.0)) > 1e-9) machLag++;
             double r1 = den > 1e-12 ? Math.Min(1.0, av0 / den) : 1.0;
             double r1Wrong = tot > 1e-12 ? Math.Min(1.0, av0 / tot) : 1.0;   // 分母を全ての注文にした比（対照）
             double want = Math.Min(Math.Min(1.0, mk[COAL].LastRation.Value), r1);
@@ -148,7 +152,7 @@ public class ProduceAtClearingTests
             if (r1 < 1.0 && mk[COAL].LastRation.Value >= 1.0) bound++;
             if (r1 < 1.0 && Math.Abs(r1Wrong - r1) > 1e-6 * r1) denDiff++;
         }
-        _out.WriteLine($"r1 が電力を縛った月 {bound}・分母を全ての注文にした比と違った月 {denDiff}");
+        _out.WriteLine($"r1 が電力を縛った月 {bound}・分母を全ての注文にした比と違った月 {denDiff}・前の月の比で mach が計画と違って r1 が動いた月 {machLag}");
         Assert.True(bound >= 30, $"対照が効かない：r1 が 1 未満で電力を縛った月 {bound}");
         Assert.True(denDiff >= 30, $"対照が効かない：機械の労働力の賄う分が効いた月 {denDiff}");
     }
@@ -358,5 +362,261 @@ public class ProduceAtClearingTests
         Assert.True(none.unemp > 0.99, $"投入が届かず作れない教育の層の失業が 1 に近くない（{none.unemp}）");
         Assert.True(ample.made > 1e-6 && ample.sold > 1e-6, $"対照が効かない：製材ありの盤で作った {ample.made}・売れ {ample.sold}");
         Assert.True(ample.unemp < 0.99, $"対照が効かない：製材ありの盤で失業が下がらない（{ample.unemp}）");
+    }
+
+    /// <summary>(2102) c314lb T22 の盤：T20 の飢饉の盤（FridgeBuy）の写し（同じ盤）。18 か月を予算 60 で温め、19 か月目だけ予算 budget で回し、その月の冷蔵庫の買いと食の充足を返す（軌道の分かれを 1 か月に絞る）。</summary>
+    private static (double fridge, double food) FamineBoardBuy(bool famine, double budget)
+    {
+        int V = Catalog.VegetableId, M = Catalog.MeatId, F = Catalog.RefrigeratorId, PM = Catalog.PreservedMeatId;
+        var savF = typeof(Pop).GetField("_savings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var mk = Markets(); mk[V].Price = 1.0; mk[M].Price = 1.0; mk[F].Price = 8.0; mk[PM].Price = 3.0; mk[L].Price = 1.0;
+        var pl = new Producer { GoodId = L, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default, Output = 400 };
+        var veg = new Producer { GoodId = V, Productivity = 3.0, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 300, IsRgo = true };
+        var meat = new Producer { GoodId = M, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 2, OwnerPopIndex = 2, RentShare = default, Output = 100, IsRgo = true };
+        var fr = new Producer { GoodId = F, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 60, Inputs = [new Input(L, 0.5)] };
+        var pm = new Producer { GoodId = PM, RecipeName = "冷蔵の加工肉", Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 3, OwnerPopIndex = 3, RentShare = default, Output = 100, Inputs = [new Input(M, 0.6), new Input(F, 0.15), new Input(L, 2.0)] };
+        var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "飢饉の盤", Goods = [Gd(V), Gd(PM), Gd(M), Gd(F), Gd(L)], Pops = [Worker(1000), Capi(), Peas(1000), Capi("資本家2")], Producers = [pl, veg, meat, fr, pm], Markets = mk };
+        var c = new Coefficients();
+        double sum = 0, food = 0;
+        for (int t = 0; t < 19; t++)
+        {
+            if (t == 18 && famine) veg.Productivity *= 0.15;
+            if (t >= 18 && famine) r.Markets[V].Stock = 0;
+            double bud = t < 18 ? 60 : budget;
+            savF.SetValue(r.Pops[0], new MoneyStock(bud)); savF.SetValue(r.Pops[2], new MoneyStock(bud * 0.5));
+            EconomyStep.Run(r, c);
+            MarketFlow.StepDay(r, c, 30);
+            if (t == 18) { sum = r.Markets[F].PopBought is { } pb && pb.Length > 2 ? pb[2] : 0; food = r.Pops[0].FoodNeed > 0 ? r.Pops[0].FoodMet / r.Pops[0].FoodNeed : 0; }
+        }
+        return (sum, food);
+    }
+
+    /// <summary>T22 取り置きの門（版 3 の 5-2）：家計の取り置きは食の満たされない量 u2 で比例に効く＝飢えが始まる予算の折れ目 p0 の両側 p0×(1−1e-6)・p0×(1＋1e-6) で、
+    /// 冷蔵庫の買いと食の充足の差が相対 1e-4 以下（値の上で跳ばない）。突然変異〈u2＞0 の時に満額を取り置く〉で赤。</summary>
+    [Fact]
+    public void T22_ReserveDoesNotJumpAtKink()
+    {
+        double lo = 1, hi = 60;   // 19 か月目の予算：1 で食が足りない・60 で足りる
+        Assert.True(FamineBoardBuy(false, lo).food < 0.99 && FamineBoardBuy(false, hi).food >= 1.0, $"前提が崩れた：折れ目が 1〜60 の間に無い（{FamineBoardBuy(false, lo).food:R}・{FamineBoardBuy(false, hi).food:R}）");
+        for (int i = 0; i < 40; i++) { double mid = 0.5 * (lo + hi); if (FamineBoardBuy(false, mid).food >= 1.0) hi = mid; else lo = mid; }   // 折れ目＝食の満たされない量 u2 が 0 から正へ移る予算
+        double p0 = hi;
+        var a = FamineBoardBuy(false, p0 * (1 - 1e-6)); var b = FamineBoardBuy(false, p0 * (1 + 1e-6));
+        _out.WriteLine($"折れ目 p0 {p0:R}：下 冷蔵庫 {a.fridge:R}・食 {a.food:R}／上 冷蔵庫 {b.fridge:R}・食 {b.food:R}");
+        double scaleF = Math.Max(1e-9, Math.Max(Math.Abs(a.fridge), Math.Abs(b.fridge)));
+        Assert.True(Math.Abs(a.fridge - b.fridge) <= 1e-4 * Math.Max(scaleF, 1.0), $"折れ目の両側で冷蔵庫の買いが跳んだ（{a.fridge:R}→{b.fridge:R}）");
+        Assert.True(Math.Abs(a.food - b.food) <= 1e-4 * Math.Max(a.food, b.food), $"折れ目の両側で食の充足が跳んだ（{a.food:R}→{b.food:R}）");
+    }
+
+    // ===== (2102) c314lb 線 B（版 5 の形 L0R）の機構の試験：2 段目の比（T18a〜T18d）と作った量の読み手（T19）=====
+    // 事前登録 measurements/m2102_20261220_prereg_lb.txt の 6.・突然変異の表は m2102_20261220_mut_lb.txt。
+
+    /// <summary>手の式の 2 段目の比＝min(1, (av0＋made−r1×cycOrd)÷(tot−cycOrd))（輪の外の買い手＝機械の労働力ができた後の普通の清算）。</summary>
+    private static (double r1, double stage2, double made, double mPrime) HandTwoStage(double av0, double tot, double cyc, double machSeen, double made)
+    {
+        double mPrime = Math.Min(machSeen, tot - cyc);
+        double den = tot - mPrime;
+        double r1 = den > 1e-12 ? Math.Min(1.0, av0 / den) : 1.0;
+        double st2 = Math.Min(1.0, (av0 + made - r1 * cyc) / (tot - cyc));
+        return (r1, st2, made, mPrime);
+    }
+
+    /// <summary>T18a・T18b：輪の盤 C で、輪の外の買い手（家具）の労働の配り率が手の式の 2 段目の比と相対 1e-12 で合う。
+    /// (a) 石炭が足りる盤（機械の労働力が作れる）・(b) 石炭を切った盤（made＜r1×M′）では 2 段目の比が r1 より低い月がある。
+    /// 突然変異〈M′ を 0 に置く〉〈2 段目の比を r1 に置く〉で赤。</summary>
+    [Theory]
+    [InlineData(2.0, "a")]
+    [InlineData(0.02, "b")]
+    public void T18ab_LaborStage2RatioMatchesHandFormula(double coalProd, string tag)
+    {
+        var (r, human, mach, coal, elec, furn) = BoardC(coalProd, 0.3, 0.5);
+        var c = new Coefficients();
+        int checkedM = 0, below = 0;
+        for (int t = 0; t < 120; t++)
+        {
+            double machFillPrev = mach.LastInputFill;
+            EconomyStep.Run(r, c);
+            var mk = r.Markets;
+            if (elec.Output < c.ReignitionDemandFrac.Value * elec.DesiredOutput || furn.Output < c.ReignitionDemandFrac.Value * furn.DesiredOutput) continue;   // 再点火の注文のある月は手の計算の外
+            double av0 = mk[L].PrevStock + human.Output;
+            double tot = elec.Output * 0.5 + furn.Output * 2.0;
+            double cyc = elec.Output * 0.5;
+            if (!(tot - cyc > 1e-12)) continue;
+            double made = mach.Output * mach.LastInputFill;   // その月に作った機械の労働力（月の締めの後の欄）
+            var h = HandTwoStage(av0, tot, cyc, mach.Output * machFillPrev, made);
+            double got = mk[L].LastRation.Value;
+            Assert.True(Math.Abs(got - h.stage2) <= 1e-12 * Math.Max(1e-300, h.stage2), $"{tag} t={t}：輪の外の配り率 {got:R} が手の 2 段目の比 {h.stage2:R}（r1 {h.r1:R}・made {made:R}・M′ {h.mPrime:R}）と合わない");
+            checkedM++;
+            if (h.r1 < 1.0 && got < h.r1 - 1e-9) below++;
+        }
+        _out.WriteLine($"{tag}：調べた月 {checkedM}・2 段目が r1 より低い月 {below}");
+        Assert.True(checkedM >= 30, $"{tag}：対照が効かない：調べた月 {checkedM}");
+        if (tag == "b") Assert.True(below >= 1, $"b：機械の労働力が作れない盤で 2 段目が r1 より低い月が無い（{below}）");
+    }
+
+    /// <summary>T18c・T18d：機械の労働力の作り手の前の月の届いた比を 0.5 に置いた月、輪の財（電力）の充足が〈mach＝計画×0.5〉の r1 と相対 1e-12 で合い（d）、
+    /// 計画の和で読んだ r1 とは違う（対照）。電力の受け取る比は r1（c：充足＝min(石炭の配り率, r1)）。突然変異〈mach を計画の和に戻す〉で赤。</summary>
+    [Fact]
+    public void T18cd_MachReadsPlanTimesPrevFill()
+    {
+        var (r, human, mach, coal, elec, furn) = BoardC(2.0, 0.3, 0.5);
+        var c = new Coefficients();
+        for (int t = 0; t < 24; t++) EconomyStep.Run(r, c);
+        int checkedM = 0, differ = 0;
+        for (int t = 0; t < 24; t++)
+        {
+            mach.LastInputFill = 0.5;   // 盤を試験の中で置く：前の月の届いた比
+            EconomyStep.Run(r, c);
+            var mk = r.Markets;
+            if (elec.Output < c.ReignitionDemandFrac.Value * elec.DesiredOutput || furn.Output < c.ReignitionDemandFrac.Value * furn.DesiredOutput) continue;
+            double av0 = mk[L].PrevStock + human.Output;
+            double tot = elec.Output * 0.5 + furn.Output * 2.0;
+            double cyc = elec.Output * 0.5;
+            var h = HandTwoStage(av0, tot, cyc, mach.Output * 0.5, 0);
+            var hp = HandTwoStage(av0, tot, cyc, mach.Output, 0);
+            double want = Math.Min(Math.Min(1.0, mk[COAL].LastRation.Value), h.r1);
+            Assert.True(Math.Abs(elec.LastInputFill - want) <= 1e-12 * Math.Max(1e-300, want), $"t={t}：電力の充足 {elec.LastInputFill:R} が mach＝計画×0.5 の r1 {h.r1:R} と合わない（計画で読んだ r1 {hp.r1:R}）");
+            checkedM++;
+            if (Math.Abs(h.r1 - hp.r1) > 1e-9 && mk[COAL].LastRation.Value >= 1.0) differ++;
+        }
+        _out.WriteLine($"調べた月 {checkedM}・計画で読んだ r1 と違う月 {differ}");
+        Assert.True(checkedM >= 12, $"対照が効かない：調べた月 {checkedM}");
+        Assert.True(differ >= 6, $"対照が効かない：前の月の比 0.5 が r1 を動かした月 {differ}");
+    }
+
+    private static (World w, Region r, int g, Producer a, Producer b) SalesBoard(double fillA, double fillB)
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        sim.Run(2);
+        var w = sim.World;
+        var r = w.Regions.First(x => x.InvestorPopIndex >= 0 && x.InvestorPopIndex < x.Pops.Count && x.MerchantPopIndex >= 0 && x.MerchantPopIndex < x.Pops.Count && x.Pops[x.MerchantPopIndex].Size > 1e-9 && x.Pops.Count >= 3);
+        int g = Enumerable.Range(0, r.Markets.Length).First(i => i != Catalog.LaborId && !r.Producers.Any(p => p.GoodId == i));   // その州に売り手の作り手が居ない財
+        int labor = Enumerable.Range(0, r.Pops.Count).First(i => i != r.InvestorPopIndex && i != r.MerchantPopIndex);
+        Producer Make(double output, double fill) => new() { GoodId = g, Output = output, LastInputFill = fill, OwnerPopIndex = r.InvestorPopIndex, LaborPopIndex = labor, RentShare = new Share(0.4), IsRgo = false, LastRevenue = 10, LastCost = 4 };
+        var a = Make(3.0, fillA); var b = Make(1.0, fillB);
+        r.Producers.Add(a); r.Producers.Add(b);
+        return (w, r, g, a, b);
+    }
+
+    /// <summary>T19a：売上の分け（PaySales）は作った量の比＝計画が正で届いた比 0 の作り手の取り分は 0・届いた比 1 の作り手が全額。
+    /// 突然変異〈MadeOutput の中身を Output に戻す〉〈売上の分けの重みを計画に戻す〉で赤（0 の作り手が 75 を受ける）。</summary>
+    [Fact]
+    public void T19a_SalesSplitGivesZeroToUnmadeProducer()
+    {
+        var (w, r, g, a, b) = SalesBoard(0.0, 1.0);
+        Assert.True(a.Output > 0 && a.LastInputFill == 0 && b.LastInputFill == 1, "前提が崩れた");
+        double ra = a.LastRevenue, rb = b.LastRevenue;
+        double moved = InternationalMarket.PaySales((null, null), r, g, 100.0, w);
+        Assert.True(Math.Abs(moved - 100.0) <= 1e-12 * 100.0, $"移した額 {moved:R}");
+        Assert.Equal(ra, a.LastRevenue);
+        Assert.True(Math.Abs((b.LastRevenue - rb) - 100.0) <= 1e-12 * 100.0, $"届いた比 1 の作り手の売上の増え {b.LastRevenue - rb:R} が 100 でない");
+    }
+
+    /// <summary>T19f：州の全ての売り手の届いた比が 0 の盤（作った量の和 0）で、売上は商人の層へ回り、その額が売上と相対 1e-12 で合う。
+    /// 盤の前提：州の商人の層の頭数 Size が 1e-9 を越える。突然変異〈商人の層へ回す道を壊す〉で赤。</summary>
+    [Fact]
+    public void T19f_AllUnmadeSalesGoToMerchant()
+    {
+        var (w, r, g, a, b) = SalesBoard(0.0, 0.0);
+        var mp = r.Pops[r.MerchantPopIndex];
+        Assert.True(mp.Size > 1e-9 && a.Output > 0 && b.Output > 0, "前提が崩れた：商人の層が空か計画が 0");
+        double m0 = mp.Savings.Value, ra = a.LastRevenue, rb = b.LastRevenue;
+        double moved = InternationalMarket.PaySales((null, null), r, g, 100.0, w);
+        Assert.True(Math.Abs(moved - 100.0) <= 1e-12 * 100.0, $"移した額 {moved:R}");
+        Assert.True(Math.Abs((mp.Savings.Value - m0) - 100.0) <= 1e-12 * Math.Max(100.0, Math.Abs(m0)), $"商人の層の貯えの増え {mp.Savings.Value - m0:R} が売上 100 と合わない");
+        Assert.Equal(ra, a.LastRevenue); Assert.Equal(rb, b.LastRevenue);
+    }
+
+    /// <summary>T19e：来月の産出の見込み（InternationalMarket.A1PHat・BilateralMarket.cs）は届いた比を掛ける＝届いた比 0 の作り手は足さない・0.5 は 1 の半分・写しが無い作り手は作った量（計画×比）。
+    /// 盤の前提：T1Base が正かつ LastInputFill が 1 未満の作り手を含む。突然変異〈BilateralMarket.cs:329 の × LastInputFill を外す〉〈MadeOutput を Output に戻す〉で赤。</summary>
+    [Fact]
+    public void T19e_NextMonthForecastUsesFill()
+    {
+        var cn = new Coefficients();
+        Producer P(double fill) => new() { GoodId = X, Output = 8, T1Base = 10, T1OutPrev = 5, T1Mc = 0.1, LastInputFill = fill, MarginalCost = 0.1, Productivity = 1.0 };
+        double Hat(params Producer[] ps) { long cnt = 0; return InternationalMarket.A1PHat(ps, [0, ps.Length], 0, 2.0, cn, ref cnt); }
+        var p0 = P(0.0); var pH = P(0.5); var p1 = P(1.0);
+        Assert.True(pH.T1Base > 0 && pH.LastInputFill < 1, "前提が崩れた");
+        double full = Hat(p1);
+        Assert.True(full > 0, $"前提が崩れた：届いた比 1 の見込みが正でない {full:R}");
+        Assert.Equal(0.0, Hat(p0));
+        Assert.True(Math.Abs(Hat(pH) - 0.5 * full) <= 1e-12 * full, $"届いた比 0.5 の見込み {Hat(pH):R} が 1 の半分 {0.5 * full:R} でない");
+        var bare = new Producer { GoodId = X, Output = 4, LastInputFill = 0.25 };   // 写しが無い作り手（T1Base・T1OutPrev・T1Mc が 0）
+        Assert.Equal(1.0, Hat(bare));
+    }
+
+    private static (Simulation sim, Region r, Producer p) SimPick(Func<Region, Producer, bool> pick)
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        sim.Run(2);
+        foreach (var r in sim.World.Regions) foreach (var p in r.Producers) if (pick(r, p)) return (sim, r, p);
+        throw new Xunit.Sdk.XunitException("前提が崩れた：選ぶ作り手が無い");
+    }
+
+    /// <summary>T19c：国内総生産（World.GdpPerMonth）は作った量を読む＝届いた比 0 の作り手の盤 B と、同じ作り手の計画を 0 にした盤 C がビットで同じ・元の盤より小さい。
+    /// 突然変異〈MadeOutput を Output に戻す〉で赤。</summary>
+    [Fact]
+    public void T19c_GdpCountsMadeNotPlan()
+    {
+        static bool Pick(Region r, Producer p) { var gd = r.GoodOf(p.GoodId); return gd is not null && gd.Tier != GoodTier.Service && gd.RefPrice > 0 && p.Output > 1e-3 && p.LastInputFill > 0.5; }
+        var (sb, rb, pb) = SimPick(Pick); var (sc, rc, pc) = SimPick(Pick);
+        Assert.Equal(pb.GoodId, pc.GoodId);
+        double g0 = sb.World.GdpPerMonth.Value;
+        pb.LastInputFill = 0; rb.GdpVersion++;   // 月の締めの書きと同じく写しを古くする
+        pc.Output = 0; rc.GdpVersion++;
+        double gB = sb.World.GdpPerMonth.Value, gC = sc.World.GdpPerMonth.Value;
+        Assert.Equal(BitConverter.DoubleToInt64Bits(gC), BitConverter.DoubleToInt64Bits(gB));
+        Assert.True(gB < g0, $"対照が効かない：作り手の産出が国内総生産に入っていない（前 {g0:R}・後 {gB:R}）");
+    }
+
+    /// <summary>T19b：鉱床の掘り減り（Simulation.StepMineralDeposits）は作った量を読む＝届いた比 0 の鉱物の作り手の盤 B と、同じ作り手の計画を 0 にした盤 C で鉱床がビットで同じ。
+    /// 対照：計画のままの盤 A とは違う。突然変異〈MadeOutput を Output に戻す〉で赤。</summary>
+    [Fact]
+    public void T19b_DepositDepletionCountsMadeNotPlan()
+    {
+        static bool Pick(Region r, Producer p) => Region.MineralSlot(p.GoodId) >= 0 && p.Output > 1e-3 && p.DesiredOutput > 1e-3 && r.Producers.Count(q => Region.MineralSlot(q.GoodId) == Region.MineralSlot(p.GoodId)) == 1;
+        var (sa, ra, pa) = SimPick(Pick); var (sb, rb, pb) = SimPick(Pick); var (sc, rc, pc) = SimPick(Pick);
+        foreach (var sm in new[] { sa, sb, sc }) { sm.World.WarmupFrozen = false; sm.World.Diplomacy = new Diplomacy(); }   // 掘り減りの段の門を開ける（DepositInitFromCapacityTests と同じ置き方）
+        pb.LastInputFill = 0; pc.Output = 0;
+        var step = typeof(Simulation).GetMethod("StepMineralDeposits", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        foreach (var s in new[] { sa, sb, sc }) { step.Invoke(s, null); step.Invoke(s, null); }   // 1 回目は初めの量の捕まえ・2 回目で掘り減る
+        int k = Region.MineralSlot(pa.GoodId);
+        static double Dep(Region r, int k) => r.MineralDeposit is { } d ? d[k] : -1.0;   // 鉱床の欄が無い州は −1（掘っていない）
+        Assert.True(ra.MineralDeposit is not null, "前提が崩れた：計画のままの盤でも鉱床が無い（掘り減りの段が回っていない）");
+        Assert.Equal(BitConverter.DoubleToInt64Bits(Dep(rc, k)), BitConverter.DoubleToInt64Bits(Dep(rb, k)));
+        Assert.NotEqual(BitConverter.DoubleToInt64Bits(Dep(ra, k)), BitConverter.DoubleToInt64Bits(Dep(rb, k)));
+    }
+
+    /// <summary>T19d：造幣（Simulation.MintGold）は作った量を読む＝州に手で置いた金属の作り手が届いた比 0 の盤 B と、計画 0 の盤 C で、州の層の貯えと造幣の累計がビットで同じ。
+    /// 対照：届いた比 1 の盤 A とは違う（輸入の分け impShare が作った量の和で替わる）。突然変異〈MadeOutput を Output に戻す〉で赤。</summary>
+    [Fact]
+    public void T19d_MintCountsMadeNotPlan()
+    {
+        (Simulation sim, Region r) Build(double output, double fill)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            sim.Run(2);
+            var w = sim.World;
+            int metal = w.MonetaryLaw == MonetaryStandardLaw.Silver ? Catalog.SilverId : Catalog.GoldOreId;
+            var r = w.Regions.First(x => x.MerchantPopIndex >= 0 && x.MerchantPopIndex < x.Pops.Count && x.Pops[x.MerchantPopIndex].Size > 1e-9 && x.InvestorPopIndex >= 0 && x.InvestorPopIndex < x.Pops.Count && metal < x.Markets.Length);
+            foreach (var p in r.Producers) if (p.GoodId == metal) p.Output = 0;   // 州の金属の作り手は手で置く 1 本だけ
+            int labor = Enumerable.Range(0, r.Pops.Count).First(i => i != r.InvestorPopIndex && i != r.MerchantPopIndex);
+            r.Producers.Add(new Producer { GoodId = metal, Output = output, LastInputFill = fill, OwnerPopIndex = r.InvestorPopIndex, LaborPopIndex = labor, RentShare = new Share(0.4), IsRgo = true });
+            var m = r.Markets[metal]; m.Stock = 1000; m.Price = 1e-6; m.LastProduced = 5; m.PrevImport = 0; m.LastImport = 5;   // 床の道（値段が平価より低い）で引き取る盤
+            return (sim, r);
+        }
+        var (sa, ra) = Build(5, 1.0); var (sb, rb) = Build(5, 0.0); var (sc, rc) = Build(0, 1.0);
+        Assert.True(sa.World.MonetaryLaw != MonetaryStandardLaw.Fiat, "前提が崩れた：不換の国（造幣しない）");
+        var mint = typeof(Simulation).GetMethod("MintGold", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        double a0 = sa.World.CumulativeGoldMinted.Value;
+        foreach (var sm in new[] { sa, sb, sc }) mint.Invoke(sm, null);
+        Assert.True(sa.World.CumulativeGoldMinted.Value != a0, "前提が崩れた：造幣が起きていない");
+        Assert.Equal(BitConverter.DoubleToInt64Bits(sc.World.CumulativeGoldMinted.Value), BitConverter.DoubleToInt64Bits(sb.World.CumulativeGoldMinted.Value));
+        bool diffA = false;
+        for (int i = 0; i < rb.Pops.Count; i++)
+        {
+            Assert.Equal(BitConverter.DoubleToInt64Bits(rc.Pops[i].Savings.Value), BitConverter.DoubleToInt64Bits(rb.Pops[i].Savings.Value));
+            if (BitConverter.DoubleToInt64Bits(ra.Pops[i].Savings.Value) != BitConverter.DoubleToInt64Bits(rb.Pops[i].Savings.Value)) diffA = true;
+        }
+        Assert.True(diffA, "対照が効かない：届いた比 1 の盤と層の貯えが同じ");
     }
 }
