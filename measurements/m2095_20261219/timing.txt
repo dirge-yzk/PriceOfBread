@@ -8,3 +8,5 @@ S11 end 12-20 00:01（.cost 229.0 秒）・a11 を E:/PoB_work/keep_2095/a11 へ
 readS11 start 12-20 00:05
 readS11 end 12-20 00:15
 suite0 end 12-20 00:21 OK 4263（壁 57 分・3 本同時）
+scan start 12-20 00:24 head=08554af1a
+scan end 12-20 00:33 301 緑
