@@ -1,0 +1,29 @@
+(2081) c308ds 突然変異の表（盤の木＝origin/main da8c86fb3＋origin/c304lb2 55bae60c9・D1〜D4 は scripts/instruments/c308ds/DsDustBoardTests.cs.txt を写した物）
+台本：scripts/instruments/c308ds/mut.sh（apply_ds.py で形を当て t.sh で OpeningTransportTests と DsDustBoardTests を回す）・表 mut_table.py・生 D:/PoB_work/c308ds_work/<名>.log・<名>.trx
+
+== 事前登録の盤のまま（TE2 を書き換えない） ==
+形	TE1	TE2	TE3	TE5	TE6	D1	D2	D3	D4	他の赤
+board_pre	赤	赤	緑	緑	緑	—	—	—	—	0
+board_new	赤	赤	緑	緑	緑	緑	緑	緑	緑	0
+board_mu131	赤	赤	緑	緑	緑	緑	緑	赤	緑	0
+board_mu189	赤	赤	緑	緑	緑	緑	緑	緑	赤	0
+board_mu123	赤	赤	緑	緑	緑	赤	赤	緑	赤	0
+board_mu119	赤	赤	緑	緑	緑	赤	緑	緑	緑	0
+
+main の木（da8c86fb3 に後の SimCore を写した木 main_probe）：
+形	TE1	TE2	TE3	TE5	TE6	D1	D2	D3	D4	他の赤
+main_pre	緑	緑	緑	緑	緑	—	—	—	—	0
+main_pre3	—	—	—	—	—	赤	赤	赤	赤	0
+main_post	緑	緑	緑	緑	緑	緑	緑	緑	緑	0
+
+読み：盤の TE2 は後の形（board_new）でも赤＝事前登録の門〈盤の TE2 が書き換えずに緑〉に当たった（止める線）。赤の場所が変わった：前は〈1 か月で容量 1.656e-7→1.623e-7〉、後は〈帆船の在庫 5.52e-11 ≠ 保ちの買い 0〉。保ちの買いの期待を作る試験の助け KeepWantOf に、c304lb2 の試験の直し（ab478c368・(2065)〈エンジンの境界を写す〉）がエンジンの旧の境界〈gapUnits≦1e-9 なら 0〉を写していた＝盤の木の TE2 は旧の規則の写しを持つ（main の TE2 には無い）。
+
+== 切り分け（門ではない・結果の後）：盤の試験の助けの写しをエンジンに合わせた木（OpeningTransportTests.cs の KeepWantOf の 1e-9 を 0 へ・試験の Assert は変えない） ==
+形	TE1	TE2	TE3	TE5	TE6	D1	D2	D3	D4	他の赤
+boardh_new	赤	緑	緑	緑	緑	緑	緑	緑	緑	0
+boardh_mu131	赤	赤	緑	緑	緑	緑	緑	赤	緑	0
+boardh_mu189	赤	赤	緑	緑	緑	緑	緑	緑	赤	0
+boardh_mu123	赤	赤	緑	緑	緑	赤	赤	緑	赤	0
+boardh_mu119	赤	赤	緑	緑	緑	赤	緑	緑	緑	0
+読み：写しを合わせると後の形で TE2 が緑・3 つの突然変異（mu131・mu189・mu123）で赤に戻る＝エンジンの直しは設計どおり働く。mu119（在庫の 1e-9 だけ戻す）も TE2 赤＝設計の予言〈赤にならない見込み〉は外れ（選ばれた市場の在庫は塵の桁 5.52e-11＝線の担当の見立てのほう）。TE1 は盤で赤のまま（不動点が正の国 31・記録）。
+D1〜D4 は予言の表と全て一致（緑のままの突然変異は無い）。
