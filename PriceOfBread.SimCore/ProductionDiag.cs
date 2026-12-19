@@ -169,16 +169,16 @@ public static class ProductionDiag
 
     public readonly record struct UtilParts(
         double Capacity, double Output, double Utilization,
-        double ProfitFactor, double InputFill, double MaterialFill, double InventoryAdjust, double Inertia,
+        double ProfitFactor, double InputFill, double MaterialFill, double InventoryAdjust, double Inertia, double MadeFill,
         int Producers, bool Valid)
     {
-        public double Rebuilt => ProfitFactor * InputFill * InventoryAdjust * Inertia;
+        public double Rebuilt => ProfitFactor * InputFill * InventoryAdjust * Inertia * MadeFill;   // (2102) c314lb 段〈その月の届いた比〉＝作った量÷計画
     }
 
     public static UtilParts ExplainUtilization(World w, int goodId)
     {
         var coef = w.Coef;
-        double sCap = 0, sCapP = 0, sCapPF = 0, sTarget = 0, sOut = 0, sOutMat = 0;
+        double sCap = 0, sCapP = 0, sCapPF = 0, sTarget = 0, sOut = 0, sOutMat = 0, sMade = 0;
         int nProd = 0;
         foreach (var region in w.Regions)
         {
@@ -198,9 +198,10 @@ public static class ProductionDiag
                 sTarget += s.Capacity * profit * fill * invAdj;
                 sOut += s.Output;
                 sOutMat += s.Output * s.LastMaterialFill;
+                sMade += s.MadeOutput;   // (2102) c314lb 作った量（計画×その月の届いた比）
             }
         }
-        double util = sCap > Eps ? sOut / sCap : 0.0;
+        double util = sCap > Eps ? sMade / sCap : 0.0;   // (2102) c314lb 稼働率＝作った量÷能力
         bool valid = sCap > Eps && sCapP > Eps && sCapPF > Eps && sTarget > Eps;
         return new UtilParts(
             Capacity: sCap,
@@ -211,6 +212,7 @@ public static class ProductionDiag
             MaterialFill: sOut > Eps ? sOutMat / sOut : 1.0,
             InventoryAdjust: sCapPF > Eps ? sTarget / sCapPF : 0.0,
             Inertia: sTarget > Eps ? sOut / sTarget : 0.0,
+            MadeFill: sOut > Eps ? sMade / sOut : 1.0,
             Producers: nProd,
             Valid: valid);
     }

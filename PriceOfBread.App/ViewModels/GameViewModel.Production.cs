@@ -724,7 +724,7 @@ public partial class GameViewModel
                     if (p2.GoodId != gi || p2.Bankrupt) continue;
                     foreach (var inp in p2.Inputs)
                     {
-                        double units = p2.Output * inp.QtyPerOutput;
+                        double units = p2.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
                         if (inp.GoodId == Catalog.LaborId) empR += units * perW;
                         else if (inp.GoodId == Catalog.FarmLaborId) empR += units * perF;
                         else if (inp.GoodId == Catalog.AdvLaborId) empR += units * perA;
@@ -1074,7 +1074,7 @@ public partial class GameViewModel
     /// <summary>稼働率の内訳（作者仕様2026-08-10 項目5「低い稼働率の原因がわからない」）。
     /// 旧UIは**素材のみの充足率**しか出しておらず、労働不足・採算割れ・在庫過剰が画面から読めなかった＝原因を追えない直接の理由。
     /// エンジンの実式（EconomyStep ①供給）を <see cref="ProductionDiag.ExplainUtilization"/> が再評価し、
-    /// <c>採算 × 投入充足 × 在庫調整 × 慣性 ＝ 稼働率</c> の恒等式で返す。ここはその戻り値を文字に直すだけ。
+    /// <c>採算 × 投入充足 × 在庫調整 × 慣性 × 届いた比 ＝ 稼働率</c> の恒等式で返す。ここはその戻り値を文字に直すだけ。
     /// 素材のみの配給率（LastMaterialFill）は積に入らない併記＝投入充足との差が**労働不足の量**。
     /// ★2026-08-10（項目5）：設備欄の全廃に伴い、この文字列は**州別テーブルの「生産」列のツールチップ**になった。
     ///   分解は全国値（集計範囲は節点カードと同一＝active州・非倒産）なので、稼働率の行にも「全国の」と明記する。</summary>
@@ -1086,6 +1086,7 @@ public partial class GameViewModel
              + $"\n投入充足 {P(u.InputFill)}（素材のみ {(u.Output > QtyEps ? Fmt.Share(u.MaterialFill) : "—")}）"   // 産出が事実上0では加重平均の分母が消える＝「—」
              + $"\n在庫調整 {P(u.InventoryAdjust)}"
              + $"\n慣性による遅れ {P(u.Inertia)}"
+             + $"\n届いた比 {P(u.MadeFill)}"   // (2102) c314lb 段の名だけ（作った量÷計画）
              + $"\n能力 {Fmt.Qty(u.Capacity)}　産出 {Fmt.Qty(u.Output)}";   // 量はk統一（項目4・2026-08-10）
     }
 
