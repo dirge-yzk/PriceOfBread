@@ -53,6 +53,7 @@ public class RagPaperRecipeTests
         // C0 も数えてから判定する（追記 3：C0 で先に止まると C1 の赤が読めない）。C2 は記録の条件（追記 3：Output>0 の絞りは届かなかった作り手を外すので、材料の欠けでは赤にならない）。
         if (rag.Count < 1) fails.Add("[C0] 計画のあるぼろ布製紙の作り手が居ない");
         // (2074) C2 は値を数えて Assert の文に書き添えるだけ＝fails に足さない（事前登録 m2074 の 4.・μ1 で C2 は赤にならず拘束が無い＝追記 3 の規則の適用）。
+        // (2074) 名の〈麻で充足する〉は C0（産出のある作り手が居る）で間接に見るだけ＝C2 は記録・麻の量は R1 が守る（腕の前の反証役の低 1）。
         string c2Note = rag.Count < 1 ? "" : $" [C2 記録] ぼろ布製紙の材料の充足の最小 {rag.Min(p => p.LastMaterialFill):G6}（麻を積んだ盤）";
         // 麻で充足した＝麻を実際に注文した（麻を読む者はぼろ布製紙だけの盤＝需要が 0 なら麻を読んでいない）。
         double hempDemand = w.Regions.Sum(r => r.Markets[Catalog.HempId].LastDemand);
