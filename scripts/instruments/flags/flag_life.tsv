@@ -74,7 +74,6 @@ MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simula
 MintBuysAtCapital	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:43 ／ Simulation.cs:2343・InstrumentsMintcap.cs:4 ／ 造幣の買いを首都の州だけに ／／ 3-1. 器（本文で名指し）
 MintReserveTargetWeight	1	重み	-	-	-			
 NavalFuelPerGauge	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で名指し）
-FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf			12-11 棚卸し 束 A 工場の器と建設の資材：Coefficients.cs:35（bool） ／ EconomyStep.cs:2273 ／ 0 ／ FlagLifeTableTests:78（型の見本） ／ 不明 ／ 不明（(1561) c175zf で表に載せた） ／ 期限不明
 ResearcherFrac	0	器	-	-	-	消す		12-11 棚卸し 3-1. 器：Coefficients.cs（行は未確認） ／ Simulation.cs:752・:1105 ／ 知識層のうち研究者の割合 ／／ 3-1. 器（本文で名指し）
 CurrencyReformForgiveShare	1	重み	-	-	-			
 AntiHegemonExtraAlliances	1	重み	-	-	-			

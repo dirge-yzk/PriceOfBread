@@ -97,6 +97,7 @@ public class RetiredNameRosterTests
         ("DeletedIa2058", new Regex(@"\bInvadeSparesAlly\b", RegexOptions.Compiled), "2026-12-19", "(2058) c302ia A112 旗の寿命の表の 1 件・既定 1 で旧の道〈侵略の門が同盟の相手を見ない〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
         ("DeletedGs2062", new Regex(@"\bFactoryBuildPriceGateScale\b", RegexOptions.Compiled), "2026-12-19", "(2062) c303gs A112 旗の寿命の表の 1 件・既定 1 で本体に 0 の道を読む所が無かった工事の価格の門の混ぜを旗ごと焼き込んだ（上書き 31 (c)②）"),
         ("DeletedFp2069", new Regex(@"\bFactoryBuildProgress\b", RegexOptions.Compiled), "2026-12-19", "(2069) c305fp 名簿 0 の 162・(2062) c303gs の申し送り：価格水準の引数を読まず FactoryBuildAfford をそのまま返すだけだった工事の進捗の採算の窓口を畳んだ（呼び手は FactoryBuildAfford を直に呼ぶ）"),
+        ("DeletedFk2078", new Regex(@"\bFactoryBankruptcyEnabled\b", RegexOptions.Compiled), "2026-12-19", "(2078) c307fk A112 旗の寿命の表の 1 件・既定 true で本体に旗 0 の道を読む所が無かった倒産の機構の旗を旗ごと焼き込んだ（上書き 32 (c)③・倒産の機構そのものは残す）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

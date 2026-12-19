@@ -71,12 +71,13 @@ public class FlagLifeTableTests
     }
 
     [Fact]
-    public void 母集合はint_bool_Shareの欄も読み表から外した行を不足に出す()
+    public void 母集合はint_Shareの欄も読み表から外した行を不足に出す()
     {
         var names = Rows().Select(r => r[0]).ToList();
         Assert.Empty(MissingFrom(names));
-        // 型ごとに 1 本ずつ（int・bool・Share・double）外した表で不足に出る＝広げる前の読み方（double だけ）では int・bool・Share の 3 本は出ない
-        foreach (string n in new[] { "AntiHegemonExtraAlliances", "FactoryBankruptcyEnabled", "NationalizationStateShare", "TargetStockBuffer" })
+        // 型ごとに 1 本ずつ（int・Share・double）外した表で不足に出る＝広げる前の読み方（double だけ）では int・Share の 2 本は出ない。bool の見本だった FactoryBankruptcyEnabled は (2078) で焼いた＝今の Coefficients に bool の欄は無い（母集合の読み InPopulation は bool を含んだまま残す）
+        Assert.Empty(typeof(Coefficients).GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => f.FieldType == typeof(bool)).Select(f => f.Name));
+        foreach (string n in new[] { "AntiHegemonExtraAlliances", "NationalizationStateShare", "TargetStockBuffer" })
         {
             var f = typeof(Coefficients).GetField(n)!;
             Assert.True(f is not null && InPopulation(f), $"試験の前提：{n} が母集合の型にある");
