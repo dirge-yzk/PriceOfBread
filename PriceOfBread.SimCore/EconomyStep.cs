@@ -2242,11 +2242,10 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 旗 BuildingGoodBundle が 0 なら鋼の組（旧の束）・正なら建造物の組 （建造物の市場が州に無い世界〔最小の試験の世界〕は鋼の組）。〔履歴 EconomyStep.cs#368〕
+    /// 建造物の組 （建造物の市場が州に無い世界〔最小の試験の世界〕は鋼の組）。〔履歴 EconomyStep.cs#368〕
     /// </summary>
     internal static ConsBundle BundleOf(Region r, Coefficients c)
     {
-        if (!(c.BuildingGoodBundle > 0)) return ConsBundle.Steel(c);
         int n = r.Markets.Length;
         if (!(Catalog.BuildingId < n && c.MachineGoodId < n)) return ConsBundle.Steel(c);
         return ConsBundle.Building(c);
@@ -2310,10 +2309,7 @@ public static class EconomyStep
 
     /// <summary>建設の資材の束1単位の参照価格（名目・1783年＝<see cref="Catalog.RefPrices"/>）。実質で比べる所は呼び手が州の物価水準を掛ける。</summary>
     internal static double BundleRef(Coefficients c)
-        => c.BuildingGoodBundle > 0
-            ? c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId]   // MachineGoodId〔履歴 EconomyStep.cs#373〕
-            : c.ConsSteel * Catalog.RefPrices[c.SteelGoodId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId]
-            + c.ConsCement * Catalog.RefPrices[c.CementGoodId] + c.ConsLumber * Catalog.RefPrices[c.LumberGoodId];
+        => c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId];   // MachineGoodId〔履歴 EconomyStep.cs#373〕
 
     /// <summary>経17：建設束の1資材について、手持ち繰越(carry)を want まで充当し、新規需要は不足分だけ investDemand へ積む。
     /// 充当量を applied[gid] に記録（決済で built に足し戻す）し、手持ち carry からは充当分を差し引く（消費）。</summary>

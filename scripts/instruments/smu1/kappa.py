@@ -40,7 +40,7 @@ for _ in range(24):
         for inp in g["inputs"]:
             if 0 <= inp["goodId"] < len(rp): c += inp["qtyPerOutput"] * rp[inp["goodId"]]
         rp[g["id"]] = c
-BUNDLE_REF = 2.3969 * rp[GID['建造物']] + 0.15 * rp[GID['機械']]   # Coefficients.ConsBuilding×RefPrices[建造物]＋ConsMachine×RefPrices[機械]（BuildingGoodBundle＝1）
+BUNDLE_REF = 2.3969 * rp[GID['建造物']] + 0.15 * rp[GID['機械']]   # Coefficients.ConsBuilding×RefPrices[建造物]＋ConsMachine×RefPrices[機械]
 # 工場の財の参照価格のうち VA（自己費用＋労働＋技師）の割合（既定のレシピ）＝財ごとの散らばりの記録
 vashare = {g["name"]: (FACTORY_VA + 0.25 + ADV.get(g["id"], 0.02) * 0.8) / rp[g["id"]] for g in goods if g["tier"] != "Service" and g["inputs"]}
 

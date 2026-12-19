@@ -685,7 +685,7 @@ public partial class GameViewModel
         string buildCostTip;
         {
             var cf = _player.Coef;
-            var bun = EconomyStep.BundleOf(cap0, cf);   // ★(568) 今の建設の資材の組（エンジンと同じ関数＝旗 BuildingGoodBundle が正なら建造物＋機械・0 なら旧の鋼の束）
+            var bun = EconomyStep.BundleOf(cap0, cf);   // ★(568) 今の建設の資材の組（エンジンと同じ関数＝建造物＋機械・建造物の市場が無い最小の世界は鋼の束）
             double cpuRef = EconomyStep.BundleRef(cf);
             double units = cpuRef > 1e-9 ? cf.FactoryMaterialFrac.Value * spec.Cost / cpuRef : 0;   // 総建設ユニット
             double P(int id) => id >= 0 && id < cap0.Markets.Length ? cap0.Markets[id].Price : 0;
