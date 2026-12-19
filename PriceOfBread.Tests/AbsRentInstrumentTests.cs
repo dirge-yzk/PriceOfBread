@@ -147,10 +147,12 @@ public class AbsRentInstrumentTests
             double ledger = inClass.Sum(p => p.EarnedPerMonth.Value - p.PaidPerMonth.Value);   // 台帳の正味（請求は地代から引く＝載らない）
             double dsav = inClass.Sum(p => p.Savings.Value) - sav0;
             _out.WriteLine($"請求(計器)={bill:G8}・所得の積算={earn:G10}・支出の積算={paid:G10}・差引={earn - paid:G10}・台帳の正味={ledger:G10}・貯蓄の増減={dsav:G10}");
+            // 前提 1e-6 は T1・T2 と同じ形を 1 回目から引き継いだ物（0 より強い前提）。0 へ直したのではない。
             Assert.True(bill > 1e-6, "前提が崩れた：請求が立たない");
             Assert.True(Math.Abs((earn - paid) - ledger) <= 1e-9 * Math.Max(1.0, Math.Abs(ledger)), $"差引 {earn - paid} が台帳の正味 {ledger} に閉じない（差 {earn - paid - ledger}・請求 {bill}）");
             Assert.True(Math.Abs((earn - paid) - dsav) <= 0.01 * bill + 1e-9 * Math.Max(1.0, Math.Abs(dsav)), $"差引 {earn - paid} が貯蓄の増減 {dsav} に閉じない（請求 {bill}）");
             double earnLedger = inClass.Sum(p => p.EarnedPerMonth.Value);
+            // (iii) の実装の式：所得の積算の増え（総額）−台帳の所得の和（正味）＝請求。事前登録 (2088) の字〈ClsEarn の増え＝請求〉とは違う（measurements/m2094_20261219_addendum_ce.txt）。
             Assert.True(Math.Abs((earn - earnLedger) - bill) <= 1e-6 * Math.Max(1.0, bill), $"所得の積算（総額）と台帳の所得（正味）の差 {earn - earnLedger} が請求 {bill} に一致しない");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
