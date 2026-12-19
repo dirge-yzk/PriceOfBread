@@ -52,14 +52,11 @@ public class RagPaperRecipeTests
         var rag = w.Regions.SelectMany(r => r.Producers).Where(p => p.RecipeName == Rag && p.Output > 0).ToList();
         // C0 も数えてから判定する（追記 3：C0 で先に止まると C1 の赤が読めない）。C2 は記録の条件（追記 3：Output>0 の絞りは届かなかった作り手を外すので、材料の欠けでは赤にならない）。
         if (rag.Count < 1) fails.Add("[C0] 計画のあるぼろ布製紙の作り手が居ない");
-        else
-        {
-            double minFill = rag.Min(p => p.LastMaterialFill);
-            if (!(minFill >= 0.99)) fails.Add($"[C2] ぼろ布製紙の材料の充足の最小 {minFill:G6}（麻を積んだ盤）");
-        }
+        // (2074) C2 は値を数えて Assert の文に書き添えるだけ＝fails に足さない（事前登録 m2074 の 4.・μ1 で C2 は赤にならず拘束が無い＝追記 3 の規則の適用）。
+        string c2Note = rag.Count < 1 ? "" : $" [C2 記録] ぼろ布製紙の材料の充足の最小 {rag.Min(p => p.LastMaterialFill):G6}（麻を積んだ盤）";
         // 麻で充足した＝麻を実際に注文した（麻を読む者はぼろ布製紙だけの盤＝需要が 0 なら麻を読んでいない）。
         double hempDemand = w.Regions.Sum(r => r.Markets[Catalog.HempId].LastDemand);
         if (!(hempDemand > 0)) fails.Add($"[C3] 麻の需要 {hempDemand:G6}（ぼろ布製紙が麻を注文していない）");
-        Assert.True(fails.Count == 0, string.Join(" / ", fails));
+        Assert.True(fails.Count == 0, string.Join(" / ", fails) + c2Note);
     }
 }
