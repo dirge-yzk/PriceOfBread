@@ -1,0 +1,13 @@
+plan_start 12-19 19:20 lines 19:20〜20:51 merge_start 12-19 20:55
+retake 12-19 21:03 tree=d2d404088 (線の実測を写した)
+suite0 start 12-19 20:58 tree=d2d404088
+suite0 end 12-19 21:25 OK 4265
+armz start 12-19 21:25 tree=7a36802cb D:
+M start 12-19 21:25 tree=d2d404088 E:
+M end 12-19 21:58 (232.3 秒)
+readM start 12-19 21:59
+B5 start 12-19 21:59 tree=d2d404088 E:
+armz end 12-19 21:59 判定: 恒等（段 2）
+keep start 12-19 22:08
+keep end 12-19 22:10（keepsum 一致・keep_2085/base_ins を消した）
+docs 12-19 22:10〜22:12
