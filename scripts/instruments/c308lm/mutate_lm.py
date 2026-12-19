@@ -8,6 +8,7 @@ import sys
 
 SIM = "PriceOfBread.SimCore/Simulation.cs"
 ECO = "PriceOfBread.SimCore/EconomyStep.cs"
+TST = "PriceOfBread.Tests/HouseholdLumberRingTests.cs"
 MU = {
     "mu1": (SIM, "Catalog.LeatherGoodsId, Catalog.LumberId,", "Catalog.LeatherGoodsId,"),
     "mu2": (SIM, "Inputs = [.. d.Inputs, new Input(Catalog.FarmLaborId", "Inputs = [.. d.Inputs.Where(_ => gid != Catalog.LumberId), new Input(Catalog.FarmLaborId"),
@@ -15,6 +16,9 @@ MU = {
             "            if (s.GoodId == Catalog.LumberId && s.RecipeName == Simulation.HouseholdRecipeName) fill = 0;\n            s.LastInputFill = fill;\n"),
     "mu4": (SIM, "RecipeName = HouseholdRecipeName,\n                Productivity = d.Productivity * FullChainProductivityScale * HandcraftProductivityRatio,\n",
             "RecipeName = HouseholdRecipeName,\n                Productivity = gid == Catalog.LumberId ? 0.0 : d.Productivity * FullChainProductivityScale * HandcraftProductivityRatio,\n"),
+    # mu3c1・mu3c2：μ3c（追記2 (3)）＝μ3 に重ねて盤 1 の (d) の 2 つの Assert を外し、建造物の Assert の赤を見る
+    "mu3c1": (TST, "        Assert.True(homeMade > 0,", "        if (false) Assert.True(homeMade > 0,"),
+    "mu3c2": (TST, "        Assert.True(outsideMade > seatCap,", "        if (false) Assert.True(outsideMade > seatCap,"),
 }
 
 root, k = sys.argv[1], sys.argv[2]
