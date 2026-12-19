@@ -101,7 +101,8 @@ public static class FiscalTables
         // 相続税の実績は台帳の「その他の収入」の中にある＝台帳が立っている間はその月の差分を超えない（月のずれで負の行を作らない）
         double aEstate = f.LedgerDiff.Any(x => x != 0) ? Math.Min(w.LastEstateDutyPerMonth, Math.Max(0, LedgerOf(f, TreasuryCat.OtherIn))) : w.LastEstateDutyPerMonth, estRateNow = Government.InheritanceRate(w.Inheritance), estRateTgt = Government.InheritanceRate(w.Policy.Inheritance);
         double aIncome = w.LastTaxIncomePerMonth.Value, aProg = w.LastTaxProgressivePerMonth.Value, aPoll = w.LastTaxPollPerMonth.Value, aLand = w.LastTaxLandPerMonth.Value;
-        // 4 行の実績は最後の月の値、台帳の税は四半期の月平均＝単位が違う。台帳が立っている間は、台帳の税を最後の月の 4 つの比で分ける
+        // 4 行の実績は最後の月の値。台帳の差が月の差（画面の呼び手＝月の境ごとに 1 か月の差）なら台帳の税との比はほぼ 1。何か月かの平均を渡す呼び手（試験の盤）は単位を揃えて渡す
+        //   台帳が立っている間は、台帳の税を最後の月の 4 つの比で分ける
         //   （和が 0 の時は 4 行を 0 にし、台帳の税は下の「その他」へ畳む）。台帳がまだ立っていない間は最後の月の値のまま
         if (f.LedgerDiff.Any(x => x != 0))
         {
