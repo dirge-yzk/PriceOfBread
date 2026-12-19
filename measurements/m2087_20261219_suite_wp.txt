@@ -1,0 +1,38 @@
+# (2087) c309wp フルスイート（後半の担当・最後の形 e6580c95f・SKIPINS=1・Tests.Ui と FullLength・savetest・leakhunt 込み・scripts/instruments/suite/split_suite.sh D:/PoB_work/c309wp_work/suite）
+# 起動 2026-12-19 20:04:42・終わり 20:49:22。同時に走っていた重い仕事：突然変異の束 1 本（20:05〜20:15・mu_run2.sh）＝重い仕事は 2 本まで。
+# (1426) split suite 木=/d/PoB_work/wt_c309wp HEAD=e6580c95f 2026-12-19 20:04:42
+list-tests Tests(Category!=FullLength)=3901 分け: H1=36 H2=94 I1=345 I2=436 R=2990 分けの和=3901 Tests.Ui=363 和=4264 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 12 m 38 s - PriceOfBread.Tests.dll (net10.0) 壁 768 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 10 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 616 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 10 m 39 s - PriceOfBread.Tests.dll (net10.0) 壁 650 秒
+Tests I2 rc=1 失敗!   -失敗:     5、合格:   431、スキップ:     0、合計:   436、期間: 11 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 690 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2989、スキップ:     0、合計:  2990、期間: 26 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 1625 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1625 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 2 m 47 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 5 m 23 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全62カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 132・その月の額の和 1362 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 436・合格 431・失敗 5・スキップ 0
+trx tests_R.trx：合計 2990・合格 2989・失敗 1・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4264・合格 4257・失敗 6・スキップ 1
+重複（同じ名が 2 度以上）0
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4264・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-19 20:49:22
+
+== 赤の名と実測（trx の Message）＝全て事前登録 (e) の名簿の内（NationalConsciousnessRemovedTests の T2・WriterRatchetTests の★(749) の行）＝〈合流が ds と合わせた木で取り直す予言した赤〉。名簿の外の赤は 0。
+tests_I2.trx atchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3979163) | 計算量「外交：覇権の判定の国×国」が 3421524 件（宣言 3979163）＝10 % を超えて**下がった**＝表を 3421524 へ下げて理由を書く（＝改善の宣言）。
+tests_I2.trx terRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2087) | 計算量「請求：見た生産者（月）」が 2591 件（宣言 2087・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+tests_I2.trx terRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 6156) | 計算量「建設：見た生産者（旬）」が 7617 件（宣言 6156・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+tests_I2.trx atchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 19587826) | 計算量「価格：日次の写像の回」が 17577195 件（宣言 19587826）＝10 % を超えて**下がった**＝表を 17577195 へ下げて理由を書く（＝改善の宣言）。
+tests_I2.trx atchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 1577463) | 計算量「中身の無い物：州×財で需要・産出・在庫が全て 0（州×月・計器 (1072)）」が 1625273 件（宣言 1577463・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+tests_R.trx .Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ | 値 212.3397831150383
+
+== 記録：★(749) の行のうち〈見た生産者〉の 2 行（建設 6156→7617・請求 2087→2591）は +24 % 前後で、家内工業の紙の行（州ごとに 1 つ）だけの増え（作り手の数は州あたり約 146 の内の 1 本＝+1 % 前後）より大きい＝軌道の変化（作り手が建つ・起きる）を含む〈推測〉。合流は ds と合わせた木で取り直す時に、この線の分と ds の分を分けて読むとよい〈推奨〉。
+== フルスイートの後の SimCore の差分：git diff --stat e6580c95f -- PriceOfBread.SimCore が 0 行＝回し直しは無い。
