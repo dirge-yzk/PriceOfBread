@@ -26,8 +26,8 @@ public class HeirDebtSettledMovedTests
                 m.Debt = new MoneyStock(0); m.SetSavings(100);
                 var h = o.First(p => p.Size > 1e-6); h.Debt = new MoneyStock(3); h.SetSavings(5e-10);
             }, out _);
-            // 列は債務（3）の前後の差＝丸めは債務の桁（3 の 1 ulp＝4.4e-16）で、5e-10 に対し相対 1e-6 の桁＝許しは債務の桁の絶対 1e-12×3（0 と 5e-10 は分かれる）
-            Assert.True(Math.Abs(floor.HeirDebtSettled - 5e-10) <= 1e-12 * 3, $"塵の保有の決済で移った額 {floor.HeirDebtSettled:R} ≠ 5e-10");   // 保有の床を戻すと 0 で赤
+            // 列は債務（3）の前後の差＝丸めは債務の桁（3 の 1 ulp＝4.4e-16）で、5e-10 に対し相対 1e-7 の桁（実測のずれ 4e-17）＝許しは債務の桁の丸め 1e-15×3（約 7 ulp・0 と 5e-10 は分かれる）
+            Assert.True(Math.Abs(floor.HeirDebtSettled - 5e-10) <= 1e-15 * 3, $"塵の保有の決済で移った額 {floor.HeirDebtSettled:R} ≠ 5e-10");   // 保有の床を戻すと 0 で赤
             // 通常：貯蓄 100・債務 2＝2 がそのまま移る
             var normal = BillBlockedColumnsTests.RunClearing((r, m, o) =>
             {

@@ -42,6 +42,33 @@ public static class DrDiag
         if (totalOut > 0 && totalOut <= 1e-9) Add("n3 0＜totalOut≦1e-9 " + s, amount);
         else if (totalOut > 1e-9 && totalOut <= 1e-6) Add("n3 1e-9＜totalOut≦1e-6 " + s, amount);
     }
+    // 追記3（後半・反証役の中）(n3) の受け手の作り手の列：0＜totalOut≦1e-9 の州の売りで、その州の財 goodId の作り手（Output＞0・持ち手と働き手の添字が州の中＝計器が自分で選ぶ）を数える。
+    //   N3R（両方の木）：候補の作り手の、付け替えの前の損益 LastRevenue−LastCost（値）と作った量。基線の木ではこの払いは商人へ行く＝作り手の損益は変わらない。
+    //   N3P（線の木だけで呼ばれる＝基線では totalOut≦1e-9 の時にこの行へ来ない）：付け替えた後の損益・損益の増え（＝建てる信号 SignalAdd へ足される量の上限）・
+    //   増え÷作った量（単位あたりの利益の増え）・赤字（≦0）から黒字（＞0）へ替わった数（Simulation.cs:1513 の国営の赤字の見込みと World.cs:1952 の売却の判定が読む符号）。
+    [System.ThreadStatic] public static bool Dust3;
+    public static void N3R(Region? r, int goodId, double totalOut)
+    {
+        Dust3 = r is not null && totalOut > 0 && totalOut <= 1e-9;
+        if (!Dust3) return;
+        foreach (var pr in r!.Producers)
+        {
+            if (pr.GoodId != goodId || !(pr.Output > 0) || pr.OwnerPopIndex < 0 || pr.OwnerPopIndex >= r.Pops.Count || pr.LaborPopIndex < 0 || pr.LaborPopIndex >= r.Pops.Count) continue;
+            double pi = pr.LastRevenue - pr.LastCost;
+            Add("n3r 候補の作り手 前の損益 " + (pi > 0 ? "黒字" : "赤字か0"), System.Math.Abs(pi));
+            Add("n3r 候補の作り手 作った量", pr.Output);
+        }
+    }
+    public static void N3P(Producer pr, double amt, double revBefore, double costBefore)
+    {
+        if (!Dust3) return;
+        double before = revBefore - costBefore, after = pr.LastRevenue - pr.LastCost, d = after - before;
+        Add("n3p 受け取り amt", amt);
+        Add("n3p 損益の増え（建てる信号の足しの上限）", d);
+        Add("n3p 付け替えた後の損益 " + (after > 0 ? "黒字" : "赤字か0"), System.Math.Abs(after));
+        if (pr.Output > 0) Add("n3p 損益の増え÷作った量", d / pr.Output);
+        if (!(before > 0) && after > 0) Add("n3p 赤字か0から黒字へ", d);
+    }
     // (n5) PaySales で払い手が POP の時の〈額−移った額〉（差が正の時）。道：Procure・MultiNationSim.cs:1168・:1203・その他。
     public static void N5(bool payerPop, string file, int line, double amount, double moved)
     {
