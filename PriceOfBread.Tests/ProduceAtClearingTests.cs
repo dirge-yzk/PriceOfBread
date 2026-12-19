@@ -392,7 +392,8 @@ public class ProduceAtClearingTests
     }
 
     /// <summary>T22 取り置きの門（版 3 の 5-2）：家計の取り置きは食の満たされない量 u2 で比例に効く＝飢えが始まる予算の折れ目 p0 の両側 p0×(1−1e-6)・p0×(1＋1e-6) で、
-    /// 冷蔵庫の買いと食の充足の差が相対 1e-4 以下（値の上で跳ばない）。突然変異〈u2＞0 の時に満額を取り置く〉で赤。</summary>
+    /// 冷蔵庫の買いと食の充足の差が相対 1e-4 以下（値の上で跳ばない）。この盤は在庫が足りる＝1 回目の届かなかった量 FoodUnmet がほぼ 0 で、u2 の項を縛らない
+    /// （腕の前の反証役の指摘・突然変異〈u2＞0 の時に満額を取り置く〉はここで緑）＝u2 の式は T23 が縛る。</summary>
     [Fact]
     public void T22_ReserveDoesNotJumpAtKink()
     {
@@ -405,6 +406,41 @@ public class ProduceAtClearingTests
         double scaleF = Math.Max(1e-9, Math.Max(Math.Abs(a.fridge), Math.Abs(b.fridge)));
         Assert.True(Math.Abs(a.fridge - b.fridge) <= 1e-4 * Math.Max(scaleF, 1.0), $"折れ目の両側で冷蔵庫の買いが跳んだ（{a.fridge:R}→{b.fridge:R}）");
         Assert.True(Math.Abs(a.food - b.food) <= 1e-4 * Math.Max(a.food, b.food), $"折れ目の両側で食の充足が跳んだ（{a.food:R}→{b.food:R}）");
+    }
+
+    /// <summary>(2102) c314lb T23：取り置きの食の 2 回目の見込み u2＝min(1 回目の届かなかった量 FoodUnmet, 残りの必要 F2R)×留めの単価（名のある例外 2・EconomyStep.ReserveFor）。
+    /// 盤を試験の中で置く（作業欄を手で書き、清算の順で前に未清算の財が無い＝食の 2 回目だけが残る位置）。期待値は手の数（同じ出所から作らない）。
+    /// 突然変異〈u2＞0 の時に満額 F2R を取り置く〉（M8）・〈u2 の行を外す〉・〈min を max に〉で赤。</summary>
+    [Fact]
+    public void T23_ReserveSecondFoodRoundIsMinOfUnmetAndRemaining()
+    {
+        var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
+        var scT = typeof(EconomyStep).GetNestedType("Scratch", bf)!;
+        var mi = typeof(EconomyStep).GetMethod("ReserveFor", bf)!;
+        (bool on, double res) Call(double unmet, double remain, double hold, bool p2Done, int f2Food)
+        {
+            var sc = Activator.CreateInstance(scT, nonPublic: true)!;
+            scT.GetField("PosC")!.SetValue(sc, new int[4096]);   // 冷蔵庫は家計の順の 0 番＝前に財が無い
+            scT.GetField("FoodUnmet")!.SetValue(sc, new[] { unmet });
+            scT.GetField("F2R")!.SetValue(sc, new[] { remain });
+            scT.GetField("Res")!.SetValue(sc, new[] { double.NaN });
+            scT.GetField("F2HoldBp")!.SetValue(sc, hold);
+            var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "盤R", Goods = [Gd(Catalog.RefrigeratorId)], Pops = [Worker()], Markets = Markets() };
+            var args = new object?[] { r, new Coefficients(), Catalog.RefrigeratorId, Array.Empty<Good>(), f2Food, 1, p2Done, sc, new double[4096], new bool[4096], null, 0L };
+            bool on = (bool)mi.Invoke(null, args)!;
+            return (on, ((double[])scT.GetField("Res")!.GetValue(sc)!)[0]);
+        }
+        var a = Call(2.0, 5.0, 3.0, false, 0);    // 1 回目の届かなかった量が縛る：2×3＝6
+        var b = Call(5.0, 2.0, 3.0, false, 0);    // 残りの必要が縛る：2×3＝6
+        var c = Call(2.0, -1.0, 3.0, false, 0);   // 残りの必要が負（買い占め）＝取り置かない
+        var d = Call(2.0, 5.0, 3.0, true, 0);     // 食の 2 回目が済んだ＝未清算の財も無い＝取り置かない
+        var e = Call(2.0, 5.0, 3.0, false, 1);    // 食の 2 回目は家計の順で後ろ＝取り置かない
+        _out.WriteLine($"a {a}・b {b}・c {c}・d {d}・e {e}");
+        Assert.True(a.on && a.res == 6.0, $"FoodUnmet が縛る盤で取り置き {a.res:R}（手の数 6）");
+        Assert.True(b.on && b.res == 6.0, $"F2R が縛る盤で取り置き {b.res:R}（手の数 6）");
+        Assert.True(c.on && c.res == 0.0, $"残りの必要が負の盤で取り置き {c.res:R}（手の数 0）");
+        Assert.False(d.on, "食の 2 回目が済んだ盤で取り置いた");
+        Assert.False(e.on, "食の 2 回目が後ろの盤で取り置いた");
     }
 
     // ===== (2102) c314lb 線 B（版 5 の形 L0R）の機構の試験：2 段目の比（T18a〜T18d）と作った量の読み手（T19）=====
@@ -445,6 +481,9 @@ public class ProduceAtClearingTests
             var h = HandTwoStage(av0, tot, cyc, mach.Output * machFillPrev, made);
             double got = mk[L].LastRation.Value;
             Assert.True(Math.Abs(got - h.stage2) <= 1e-12 * Math.Max(1e-300, h.stage2), $"{tag} t={t}：輪の外の配り率 {got:R} が手の 2 段目の比 {h.stage2:R}（r1 {h.r1:R}・made {made:R}・M′ {h.mPrime:R}）と合わない");
+            // (2102) 後半・腕の前の反証役の指摘：労働力の保存（T8 と同じ形）＝売れた量＝輪の作り手（電力）が使った量 Output×0.5×min(石炭の配り率, 手の r1)＋輪の外（家具）の Output×2×2 段目の比
+            double used = elec.Output * 0.5 * Math.Min(mk[COAL].LastRation.Value, h.r1) + furn.Output * 2.0 * got;
+            Assert.True(Math.Abs(mk[L].LastSold - used) <= 1e-12 * (1 + used), $"{tag} t={t}：労働力の売れ {mk[L].LastSold:R} が使った量 {used:R} と合わない");
             checkedM++;
             if (h.r1 < 1.0 && got < h.r1 - 1e-9) below++;
         }
