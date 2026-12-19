@@ -94,7 +94,7 @@ public class HouseholdProductionTests
     }
 
     [Fact]
-    public void 本土の全ての州に8本の行が手書きの表どおりに入る()
+    public void 本土の全ての州に家内工業の行が手書きの表どおりに入る()
     {
         int regions = 0;
         foreach (var w in Worlds()) foreach (var r in w.Regions) { regions++; AssertHomeRows(r); }
@@ -102,7 +102,7 @@ public class HouseholdProductionTests
     }
 
     [Fact]
-    public void 昇格した植民地の州にも同じ8本が入る()
+    public void 昇格した植民地の州にも同じ家内工業の行が入る()
     {
         // 昇格した植民地の州〔MultiNationSim が建てる〕にも行が入る＝行を持つ州の数が本土の州だけの世界（Worlds）より多いことで確かめる。
         var sim = Multi();
