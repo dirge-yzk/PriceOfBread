@@ -1,0 +1,40 @@
+(2082) c308ce 事前登録 ― 0 の 165：計器の階級の所得 ClsEarn にも不在地主の請求を足し、所得を総額にそろえる（恒等・エンジンの値は変えない）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+ 根：sc (2072) の後、支出の側 ClsPaid は請求込み（AddSpendClassPaid）・所得の側 ClsEarn は正味（地代 rent−bill が Colonial.RemitAbsenteeRent で持ち主の Earned に入る）。
+     class_s の earn−paid と f1s0 の残差が請求の分だけずれる。
+ 形（1 つに決める）：口の名を直す。AddSpendClassPaid → AddSpendClassBill（Instruments.cs:513）に改め、同じ呼びで ClsPaid と ClsEarn の両方へ同じ階級で請求を足す（所得を総額＝正味＋請求にそろえる）。
+     EconomyStep.cs:1691 は行の中の呼びの名だけを変える（行の数は変えない＝[CallerLineNumber] の鍵）。別の口は足さない（呼びを 2 つにすると片方の外し忘れが残る）。
+     PaidPerMonth・EarnedPerMonth・地代・貯蓄・乱数・順序は変えない（INS=1 で Live の月だけ動く計器の欄）＝エンジンの軌道は不変・計器が切れている時の計算量は 0。
+ 読み手が変わる表（grep：ClsEarn の読み手は Instruments.cs の 531・1213・1415・2455 だけ。Runner・App・Display・POB_COEF・SaveGame に無し）＝請求を受ける国の首都の投資家の階級だけ増える：
+     class_s の earnedPerMonth と savingsToEarnedMonths（Instruments.cs:2455）・nation_s の earnedTotalPerMonth（:1213＝class_s の和と同じ量）・spend_s の kind=class の receiptPerMonth（:555）。
+     指示の〈他の表がバイト一致〉は 3 表に広げて名乗る（根が同じ積算器 ClsEarn の 3 つの読み口＝1 つだけ直すと nation_s の閉じの試験 InstrumentsTests:2172 が割れる）。
+ 採らない形：①口を足して EarnedFix だけ別に持つ（二重の口）②nation_s の列だけ旧のまま（InstrumentsTests:2172 の閉じが割れる）③エンジンの Earned を総額にする（エンジンの値が変わる・入れない物）。
+ 名簿 抽象値の一掃_名簿.tsv：Instruments.cs に当たる行を grep した結果は 0 件（工業化度・技術水準・条約港・倍率のいずれにも当たらない・金額の足し算だけ）＝触れない理由は無し。
+ A102（崖を足さない）：足すのは請求の足し算 1 つ・閾値や場合分けの新設なし。A113 は当てない。新しい状態・係数・旗・セーブ欄は足さない。
+ 浮動小数の順序が変わる箇所：無し（計器の積算器への += だけ・エンジンの式に触れない）。同じ盤面で旧と新の比較の食い違い：エンジン側 0（紙の台本＝呼びの名と足し先の追加だけ）。
+ 書き換わる行の予言：不在地主の産地がある国×四半期の、首都の投資家の階級の行だけ（上の 3 表）。差＝請求の和÷月数＞0。差は absrent_s の同じ四半期の billAbs の和以下（相対 1e-6）。
+ 台本 scripts/instruments/c308ce/class_check.py（標準ライブラリだけ・3 表を表の名で分けて読む）。合流の腕 Z の宣言案：
+   --rewritten-tables class_s@scripts/instruments/c308ce/class_check.py,nation_s@scripts/instruments/c308ce/class_check.py,spend_s@scripts/instruments/c308ce/class_check.py（前からの宣言に足す・前の台本 m2075/class_check.py と c306sc/spend_check.py は置き換わる＝所得が請求込みに変わるので、旧の台本の宣言は外す）。
+ 他の表は全行バイト一致の見込み。
+[2] 消す物：AddSpendClassPaid の名（Instruments.cs:513・EconomyStep.cs:1691・AbsRentInstrumentTests は名を呼ばない＝ClsPaidAcc だけ）。残す物：ClsPaidAcc・内訳の行・AbsRentBill・地代の式。足す物：ClsEarnAcc（試験の読み口・internal・読むだけ）。
+ 読み手の grep（名 AddSpendClassPaid）：SimCore 2 か所（Instruments.cs:513・EconomyStep.cs:1691）・Tests 0・Runner／App／Display 0・scripts は 0（measurements の m2072 の事前登録の文だけ）・POB_COEF／SaveGame に無し。
+ 他の線との重なり：lm は Simulation.cs・HouseholdProductionTests・FullChainTests・HouseholdLumberRingTests。ds は Transport.cs・InternationalMarket.cs。gf は InstrumentsTransport.cs。zf は FiscalTables.cs。
+   ce は Instruments.cs（:505-520 の口と注）・EconomyStep.cs:1691 の 1 行の中・AbsRentInstrumentTests.cs・f1s0 の台本の注だけ＝重ならない。
+[3] 足す試験：AbsRentInstrumentTests.T3（盤は T2 と同じ・英とスペイン種 83・前提＝請求＞0 と ClsEarn の増え＞0）＝1 本。
+     (i) 持ち主の階級（首都の投資家）で ClsEarn−ClsPaid が、その階級の全ての層の（Earned−Paid の台帳の正味）の和に 1e-9 の相対で閉じる。
+     (ii) 同じ階級の貯蓄の月の増減に、請求がある月の閉じの残差が請求の 1/100 以内で一致する（相対の幅は盤で測って書く・閉じなければ (i) だけを門にして (ii) は記録）。
+     (iii) ClsEarn の増え（呼びの前後）＝請求（absrent_s の billAbs）に 1e-6。
+   T1・T2 は緑のまま（ClsPaidAcc の形は変えない）。
+ 突然変異（使い捨ての木・出力は measurements/m2082_20261219_mut_ce.txt・台本 scripts/instruments/c308ce/mut.sh）：
+   μ1 所得の側の足しを外す → T3 の (i)(iii) が赤（T1・T2 は緑）
+   μ2 別の階級（在地の持ち主の階級）へ足す → T3 の (i) が赤
+   μ3 2 倍で足す → T3 の (i)(iii) が赤
+ ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表は ClsEarn への += を数えない見込み＝件数の変化なし（予言）。EarnedPerMonth の += は触れない。
+   点検の grep（実装の後に書く）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表。
+ spend_s の予言：spend_s の kind=class の receiptPerMonth だけが（請求を受ける階級で）増える。payPerMonth・kind=good／extra の行は変わらない。
+ 前の注：f1s0/an_f1s0_savings_chain.py の注に、sc の後〜ce の前は請求の分だけ残差がずれ、ce の後は閉じると 1 行書く（注だけ）。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m2075 と名乗り行を除いて全行一致（計器の表の差は上の 3 表だけ＝宣言）。計器や表示の台帳に触るので腕 Z は全部の表で回す。
+ 計算量：推定は変わらない（計器が切れている時 0・入っている時は加算 1 回が増えるだけ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。全試験は最後の形で 1 回（SKIPINS=1・Tests.Ui 込み）。
