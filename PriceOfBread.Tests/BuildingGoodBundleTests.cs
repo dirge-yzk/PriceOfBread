@@ -8,8 +8,8 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (550) 線 fb：工場の建屋の財（建造物）と、建設の資材の束の〈建造物＋機械〉の 2 枠。事前登録 <c>measurements/fb550_20261025_prereg.txt</c>。
-/// 旗 <c>BuildingGoodBundle</c>（既定 1＝(555) 線 fb2 で 0 から倒した）：0 は今の鋼・機械・セメント・製材の束・建造物の作り手 0 本。正は 2 枠の束・作り手 5 本（既定の木造＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。
-/// 期待は本体の式の写しでなく<b>手の値</b>で書く（参照価格は Runner の <c>refprice</c> の出力・量は事前登録の数字）。旗は Scenario.Coef に差す（州の構築時に届く＝IvfInitialValuesTests の先例）。
+/// 束は 2 枠（建造物＋機械）・作り手は全ての州に 5 本（既定の木造＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。(2092) c310bg で旗 BuildingGoodBundle を旗ごと焼き込んだ（旗 0 の半分の試験は消し・旧の鋼の束は最小の世界の分岐と 4 枠の律速だけが残る）。
+/// 期待は本体の式の写しでなく<b>手の値</b>で書く（参照価格は Runner の <c>refprice</c> の出力・量は事前登録の数字）。係数は Scenario.Coef に差す（州の構築時に届く＝IvfInitialValuesTests の先例）。
 /// </summary>
 public class BuildingGoodBundleTests
 {
@@ -46,10 +46,9 @@ public class BuildingGoodBundleTests
     }
 
     [Fact]
-    public void 旗の既定は1_量は事前登録のとおり_鋼の束の量は動かしていない()
+    public void 量は事前登録のとおり_鋼の束の量は動かしていない()
     {
         var c = new Coefficients();
-        Assert.Equal(1.0, c.BuildingGoodBundle);   // (555) 線 fb2 の採用で既定を 0→1 へ倒した
         Assert.Equal(2.3969, c.ConsBuilding);
         Assert.Equal(0.15, c.ConsMachine);
         Assert.Equal((1.0, 0.15, 0.4, 0.5), (c.ConsSteel, c.ConsMachine, c.ConsCement, c.ConsLumber));
@@ -58,26 +57,22 @@ public class BuildingGoodBundleTests
     /// <summary>建造物の組の参照価格の合計が鋼の組の参照の合計に（相対で 0.02% 以内）合う＝PrivateIndPerConstruction・FactoryMaterialFrac・巨大建造物の BuildUnits の較正が動かない。
     /// 期待は係数の量×参照価格の手の和（生きた RefPrices から）で作り、<c>BundleRef</c> の呼び戻しと突き合わせる。</summary>
     [Fact]
-    public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは旗で組を切り替える()
+    public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは建造物の組()
     {
         double[] rp = Catalog.RefPrices;
         double steelSet = 1.0 * rp[Catalog.SteelId] + 0.15 * rp[Catalog.MachineryId] + 0.4 * rp[Catalog.CementId] + 0.5 * rp[Catalog.LumberId];
         double buildSet = 2.3969 * rp[Catalog.BuildingId] + 0.15 * rp[Catalog.MachineryId];
         Assert.True(steelSet > 3 && buildSet > 3);
         Assert.True(Math.Abs(buildSet / steelSet - 1.0) < 2e-4, $"建造物の組の参照が鋼の組の参照から 0.02% を超えて離れた（{buildSet} 対 {steelSet}）");
-        Assert.Equal(steelSet, EconomyStep.BundleRef(new Coefficients { BuildingGoodBundle = 0 }), 9);
-        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 既定（旗 1）は建造物の組
-        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients { BuildingGoodBundle = 1 }), 9);
+        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 建造物の組
     }
 
-    // ---------------------------------------------------------------- 作り手：旗 0 は 0 本・旗 1 は全ての州に 5 本
+    // ---------------------------------------------------------------- 作り手：全ての州に 5 本
 
     [Fact]
-    public void 作り手は旗0で0本_旗1で全ての州に5本_入力と門の印は手の値()
+    public void 作り手は全ての州に5本_入力と門の印は手の値()
     {
-        var off = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 0);
-        var on = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);
-        Assert.Equal(0, off.World.Regions.Sum(r => r.Producers.Count(p => p.GoodId == Catalog.BuildingId)));
+        var on = Make(NationConfig.Britain(), c => { });
         int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), housingRcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
         Assert.True(castRow >= 0 && bessemerRow >= 0 && housingRcRow >= 0);
         Assert.True(castRow > bessemerRow && castRow > housingRcRow);              // 新しい行は表の後ろにだけ足す（dz2 の規則・表の長さは固定しない）
@@ -86,8 +81,6 @@ public class BuildingGoodBundleTests
         foreach (var r in on.World.Regions)
         {
             var rows = r.Producers.Where(p => p.GoodId == Catalog.BuildingId).ToList();
-            var offRegion = off.World.Regions.First(x => x.Id == r.Id);
-            Assert.Equal(offRegion.Producers.Count + 5, r.Producers.Count);   // 旗 0 に対しちょうど 5 本
             Assert.Equal(5, rows.Count); regions++;
             var wood = rows.Single(p => p.RecipeName == "");
             var brick = rows.Single(p => p.RecipeName == "煉瓦造");
@@ -122,7 +115,7 @@ public class BuildingGoodBundleTests
     [Fact]
     public void 段の参照の単位費用の順序と手の値()
     {
-        var r = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1).World.Regions[0];
+        var r = Make(NationConfig.Britain(), c => { }).World.Regions[0];
         double Cost(string recipe) => RefCost(r.Producers.First(p => p.GoodId == Catalog.BuildingId && p.RecipeName == recipe));
         // RefCost＝自己費用 0.06＋全ての投入（労働 0.5×0.5＝0.25・高度労働 0.02×0.8＝0.016 を含む）×参照価格
         double wood = Cost(""), brick = Cost("煉瓦造"), cast = Cost("鋳鉄の骨組み"), steel = Cost("鋼の骨組み"), rc = Cost("鉄筋コンクリート造");
@@ -140,18 +133,15 @@ public class BuildingGoodBundleTests
     }
 
     [Fact]
-    public void 旗0は鋼の組_旗1は建造物の組_費用は旧の式と2枠の手の値()
+    public void 束は建造物の組_最小の世界は鋼の組_費用は2枠の手の値()
     {
-        var off = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 0);
-        var r0 = CapitalRegion(off.World); var c0 = off.World.Coef;
-        SetPrices(r0, 3.0, 8.0, 2.0, 1.5, 0.01);   // 建造物が極端に安くても旗 0 は鋼の組
-        var b0 = EconomyStep.BundleOf(r0, c0);
+        var c0 = new Coefficients();
+        var b0 = EconomyStep.ConsBundle.Steel(c0);   // 鋼の組の形（最小の世界の分岐と 4 枠の律速が読む）
         Assert.Equal(4, b0.Slots); Assert.False(b0.IsBuilding);
         Assert.Equal((Catalog.SteelId, Catalog.MachineryId, Catalog.CementId, Catalog.LumberId), (b0.G0, b0.G1, b0.G2, b0.G3));
         Assert.Equal((1.0, 0.15, 0.4, 0.5), (b0.Q0, b0.Q1, b0.Q2, b0.Q3));
-        Assert.Equal(1.0 * 3.0 + 0.15 * 8.0 + 0.4 * 2.0 + 0.5 * 1.5, EconomyStep.BundleCost(r0, c0), 12);
 
-        var on = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);
+        var on = Make(NationConfig.Britain(), c => { });
         var r1 = CapitalRegion(on.World); var c1 = on.World.Coef;
         SetPrices(r1, 3.0, 8.0, 2.0, 1.5, 1.3);
         var b1 = EconomyStep.BundleOf(r1, c1);
@@ -183,13 +173,13 @@ public class BuildingGoodBundleTests
 
     // ---------------------------------------------------------------- 需要・決済・繰越が同じ組（資本家・国家・工場建設・国庫の投資の重み）
 
-    /// <summary>需要が走る道：同じ州・同じ仕込みで資本家の建設の月を 1 回回し、旗 1 の需要の差が組の量どおり（建造物 +2.3969u・鋼 −1.0u・セメント −0.4u・機械 0）。u＝鋼の需要の減り（鋼の量 1.0 で割る）。</summary>
+    /// <summary>需要が走る道：資本家の建設の月を 1 回回し、建造物の需要が立つ（買い手は建設の束だけ）。</summary>
     [Fact]
-    public void 資本家の建設の月は建造物の組の需要を立てる_量の差は手の値()
+    public void 資本家の建設の月は建造物の組の需要を立てる()
     {
-        double[] Month(double flag, out double paid)
+        double[] Month(out double paid)
         {
-            var sim = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = flag);
+            var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);   // 予算が建設の量を縛らない形
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
@@ -197,14 +187,9 @@ public class BuildingGoodBundleTests
             paid = r.Pops[r.InvestorPopIndex].PaidPerMonth.Value;
             return new[] { Catalog.BuildingId, Catalog.SteelId, Catalog.CementId, Catalog.MachineryId }.Select(g => r.Markets[g].LastDemand).ToArray();
         }
-        var d0 = Month(0.0, out double p0); var d1 = Month(1.0, out double p1);
-        double u = d0[1] - d1[1];   // 鋼の量 1.0×u
-        Assert.True(u > 0, $"鋼の需要が減らない（{d0[1]} → {d1[1]}）");
-        Assert.Equal(0.0, d0[0]);   // 旗 0 は建造物の買い手が居ない
-        Assert.Equal(2.3969, (d1[0] - d0[0]) / u, 2);
-        Assert.Equal(0.4, (d0[2] - d1[2]) / u, 2);
-        Assert.Equal(0.0, (d1[3] - d0[3]) / u, 2);   // 機械の量 0.15 は両方の組に残る
-        Assert.True(p1 > 0 && p0 > 0);
+        var d1 = Month(out double p1);
+        Assert.True(d1[0] > 0, $"建造物の需要が立たない（{d1[0]}）");   // 建造物の買い手は建設の束だけ
+        Assert.True(p1 > 0);
     }
 
     // ★(599) 国家の建設（StateBuildQueue → stateConstruction）の試験は、段ごと物理削除したので消した（書き手は (583) から 0 本）。
@@ -213,28 +198,27 @@ public class BuildingGoodBundleTests
     [Fact]
     public void 工場建設の材料は建造物の組()
     {
-        double[] Month(double flag)
+        double[] Month(bool underConstruction)
         {
-            var sim = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = flag);
+            var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
-            foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; break; }
+            if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; break; }
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
-            return new[] { Catalog.BuildingId, Catalog.SteelId }.Select(g => r.Markets[g].LastDemand).ToArray();
+            return new[] { Catalog.BuildingId }.Select(g => r.Markets[g].LastDemand).ToArray();
         }
-        var a = Month(0.0); var b = Month(1.0);
-        Assert.True(b[0] > a[0], $"建造物の需要が増えない（{a[0]} → {b[0]}）");
-        Assert.True(b[1] < a[1], $"鋼の需要が減らない（{a[1]} → {b[1]}）");
+        var b = Month(true);
+        Assert.True(b[0] > 0, $"着工中の生産者がある月に建造物の需要が立たない（{b[0]}）");
     }
 
     /// <summary>国庫の近代化投資の按分の重み（World.StateInvestWeight）の在庫の単位数も同じ組（手の値）。</summary>
     [Fact]
-    public void 国庫の投資の重みは選んだ組の在庫で決まる()
+    public void 国庫の投資の重みは建造物の組の在庫で決まる()
     {
-        double Weight(double flag, out double head)
+        double Weight(out double head)
         {
-            var sim = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = flag);
+            var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
             r.Markets[Catalog.SteelId].Stock = 100; r.Markets[Catalog.MachineryId].Stock = 100; r.Markets[Catalog.CementId].Stock = 100; r.Markets[Catalog.LumberId].Stock = 100;
             r.Markets[Catalog.BuildingId].Stock = 50;
@@ -242,8 +226,7 @@ public class BuildingGoodBundleTests
             Assert.True(head > 0);
             return w.StateInvestWeight(r);
         }
-        double w0 = Weight(0.0, out double h0), w1 = Weight(1.0, out double h1);
-        Assert.Equal(h0 * Math.Min(Math.Min(100 / 1.0, 100 / 0.15), Math.Min(100 / 0.4, 100 / 0.5)), w0, 9);   // 鋼の組の最小＝100（鋼 1.0 で割った）
+        double w1 = Weight(out double h1);
         Assert.Equal(h1 * Math.Min(50 / 2.3969, 100 / 0.15), w1, 9);                                          // 建造物の組の最小＝建造物 50÷2.3969（後ろの 2 枠は読まない）
     }
 
@@ -251,7 +234,7 @@ public class BuildingGoodBundleTests
     [Fact]
     public void 建造物の組の繰越は二重に積まれない()
     {
-        var sim = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);
+        var sim = Make(NationConfig.Britain(), c => { });
         var w = sim.World; var r = CapitalRegion(w);
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
         r.Markets[Catalog.BuildingId].Stock = 1e9; r.Markets[Catalog.MachineryId].Stock = 1e9;   // 配給が満額
@@ -269,7 +252,7 @@ public class BuildingGoodBundleTests
     [Fact]
     public void 段の門は発見の行で開く_木造と煉瓦造は1783年から()
     {
-        var on = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);
+        var on = Make(NationConfig.Britain(), c => { });
         var w = on.World; var r = CapitalRegion(w);
         int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), housingRcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
         Producer P(string recipe) => r.Producers.First(p => p.GoodId == Catalog.BuildingId && p.RecipeName == recipe);
@@ -285,20 +268,9 @@ public class BuildingGoodBundleTests
         Assert.True(Discovery.Gate(r, P("鉄筋コンクリート造")) > 0);
     }
 
-    /// <summary>旗 0 の世界では新しい行を誰も見つけない（代表の生産者が居ない行は Score が読み飛ばす）＝発見の配列の長さだけが 1 行ぶん増える。</summary>
+    /// <summary>検証ハーネスの〈下流の無い財〉の検査：建造物（作り手 5 本と買い手の建設の束が居る）を数えない。</summary>
     [Fact]
-    public void 旗0では鋳鉄の骨組みの行を誰も発見しない()
-    {
-        var off = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 0);
-        int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み");
-        off.Run(8);
-        foreach (var r in off.World.Regions) if (r.Discovered is { } d && castRow < d.Length) Assert.False(d[castRow]);
-        Assert.False(off.World.Discovered[castRow]);
-    }
-
-    /// <summary>検証ハーネスの〈下流の無い財〉の検査：旗 0 では建造物（作り手も買い手も居ない）を数えない（数えると旗 0 の標準出力の 1 行が基点の木と変わる＝selfplay の出力の cmp が非恒等になる）。</summary>
-    [Fact]
-    public void 既定でも旗0でも下流の無い財の検査に建造物を数えない()
+    public void 下流の無い財の検査に建造物を数えない()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 83) { DiplomacyFrozen = true };
         sim.Run(2);
@@ -306,31 +278,14 @@ public class BuildingGoodBundleTests
         Assert.DoesNotContain(m.DeadEndNames ?? [], n => n.Contains("建造物"));
     }
 
-    /// <summary>旗 1 の世界を走らせて保存則（Run の月次の検査）が通る（2 四半期）。</summary>
+    /// <summary>世界を走らせて保存則（Run の月次の検査）が通る（2 四半期）。</summary>
     [Fact]
-    public void 旗1の世界を走らせて保存則が通る()
+    public void 世界を走らせて保存則が通る()
     {
-        var sim = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);
+        var sim = Make(NationConfig.Britain(), c => { });
         var ex = Record.Exception(() => sim.Run(2));
         Assert.Null(ex);
         var r = CapitalRegion(sim.World);
         Assert.True(r.Markets[Catalog.BuildingId].LastDemand >= 0 && !double.IsNaN(r.Markets[Catalog.BuildingId].Price));
-    }
-
-    /// <summary>旗 0 は建造物の欄・量を 1 度も読まない＝量を壊しても軌道が同じ（旗 0 の恒等の自動の検出器）。</summary>
-    [Fact]
-    public void 旗0では建造物の量を壊しても軌道が変わらない()
-    {
-        string Trace(Action<Coefficients> set)
-        {
-            var sim = Make(NationConfig.France(), set);
-            sim.Run(3);
-            var sb = new System.Text.StringBuilder();
-            foreach (var r in sim.World.Regions)
-                foreach (int g in new[] { Catalog.SteelId, Catalog.IronId, Catalog.MachineryId, Catalog.CementId, Catalog.LumberId })
-                    sb.Append(r.Markets[g].Price.ToString("R")).Append(',').Append(r.Markets[g].Stock.ToString("R")).Append(';');
-            return sb.ToString();
-        }
-        Assert.Equal(Trace(c => c.BuildingGoodBundle = 0), Trace(c => { c.BuildingGoodBundle = 0; c.ConsBuilding = 77; }));
     }
 }
