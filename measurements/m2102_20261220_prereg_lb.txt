@@ -184,3 +184,10 @@ B4Probe の生で割り直した：redivide.py の再実行の出力が auto.md 
   (低 4) 稼働率の内訳：ProductionDiag.cs の充足の読みに〈時刻 C でその月の比を読む〉の注を足した（世界は変えない）。
   (低 5) ProdGuardCells・ProdGuardRaw の注を PgN＝28 に直した。
 - 世界の腕（線の木 681f9ff47 の写し D:/PoB_work/c314lb_tL と M 58e86224b の写し D:/PoB_work/c314lb_tM・素の 5 種 524 四半期＋B4Probe の数えの走り）は 07:29 に起こした。上の直しは試験と注だけ（SimCore の差は注 2 行・行のずれ 0）＝腕の木と最後の木の世界は同じ。
+
+== 追記 3（12-20 08:00・後半の担当・フルスイートの 1 回目〔木 1222d4e43〕の後） ==
+- フルスイートの 1 回目は走査の束（SKIPSCAN=0）で止まった（11 本）：
+  (a) WriterRatchetTests の計算量の宣言の表 10 名（HouseholdReserveItems・TransportBuyScans・ClaimProducers・ConstructionSeen・PriceDailyRuns・ZeroPopMonth・DiploHegemonScans・ClearingFills・DeadProdOther・ZeroPopEmptyMonth）＝全て 8. の名簿の内＝線の木の実測へ値だけ 1 回取り直した（d0876d3ad・幅は替えない）。
+  (b) OnDoubleReadScanTests〈InstrumentsOn を 2 回以上読む関数は表の物だけで読みは増えない〉：InternationalMarket.cs::PaySales 4→5。8. の名簿の外。原因は前半の 4-2 の数えの口（Instruments.ProdGuardSales の前の Instruments.On の読み）＝試験の物差しではなく線のコードの側の壊れ（㉜ の改めの〈周りの壊れ〉）。番人の表は替えず、コードを直した：計器の旗を関数で 1 回読み、割りの輪の中の読みをその値で置き換えた（4 回のまま・Instruments.On は走りの中で変わらない＝世界も計器の出力も変えない）。結果の後の変更として名乗る（2c3… の前のコミット・SimCore の差 2 行・行のずれ 0）。
+- 世界の腕の読み（measurements/m2102_20261220_arm_lb/summary.txt）：止める行は全て通った（投入なしの産出 0・谷の和 34→23・計算量の全長の見込み 257.5 秒）。記録の行で家計の買えた量 1850 年が 3 種で帯の外（上の側）。空洞化 0。日本の公教育は 400 四半期目 840.1・立憲君主。
+- 2-10：戻した木と全行一致（測った種で一致）。ident.sh ではなく measure.sh の同じ条件の 2 本で比べた（理由は summary.txt）。
