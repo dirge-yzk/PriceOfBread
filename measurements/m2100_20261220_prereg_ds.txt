@@ -236,3 +236,15 @@ InternationalMarket.cs:99 の式（0-5）・:78〜:80 の帳の順（0-6）・Pr
 - 突然変異は 12 形（new・old・mu131・mu189・mu123・mu119・mu119p・mu270・mu322・mu549・mu203・mu174）を D6 と D4 の足しの後の試験で回し直し、measurements/m2100_20261220_mutation_ds.txt を取り替える（前の 11 形の表は git の履歴に残る）。
 - 足す試験の数：+6（DustBoundaryTests の D1〜D6）＝全試験の予言は 4281＋FullLength 6（前の予言 4280 を改める）。
 - 3 回の規則と門は替えない。D6 は門〈今の形で赤・後の形で緑・突然変異で赤〉に加わる。
+
+== 追記5（05:36・線の後半の結果・記録） ==
+- 突然変異（12 形・D6 と D4 の足しの後の試験 903578c20）＝measurements/m2100_20261220_mutation_ds.txt（取り替えた版）。
+  - new：全て緑（33 本）。old：D1〜D6 全て赤。mu119p：D6 だけ赤（予言どおり）。mu119：D1・D5 赤・D6 緑（予言どおり）。mu123：D1・D2・D4・D5 赤・D6 緑（予言どおり）。mu131・mu189・mu322・mu270 は前の版と同じ（mu270 は全て緑＝等価）。
+  - D4 に足した Assert〈買った量×値段＝投資家の居る州の数×1e-12〉は new で緑。
+  - 予言の外れ（記録・門は替えない）：mu549 と mu203 で D6 も赤〈買い手の貯蓄の減り 0 ≠ 2E-10〉（予言は緑）。D6 の払い 2e-10 が根の側の 1e-9 の崖の下にある＝D6 は根の側も拾う。mu174 では前の版と同じく OpeningTransportTests も赤、D6 も受けの側の例外で赤。
+- フルスイート（木 903578c20・SKIPINS=1・Tests.Ui 込み・split_suite.sh・作業フォルダ D:/PoB_work/c313ds_work/suite）：
+  - 1 回目（05:02 起動・SKIPSCAN=0）は走査の束で STOP：281 本のうち赤 1＝WriterRatchetTests〈覇権の判定の国×国〉3,711,077 件（宣言 4,382,355＝10% を超えて下がった）。名簿の内（§4・★(749)）。生 D:/PoB_work/c313ds_work/t_scan_run1.txt。同時に走っていた重い仕事：突然変異の束 1 本（05:02〜05:08）。
+  - 2 回目（05:09 起動・SKIPSCAN=1・同じ成果物）：--list-tests 4281（Tests 3918＋Tests.Ui 363）＝trx の和 4281・欠け 0・重複 0。合格 4279・失敗 1（同じ WriterRatchetTests の 1 本）・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝前からのスキップ）。FullLength 6 緑・savetest OK（最大相対差 0）・leakhunt 完走（保存則違反なし）。終わり 05:31。同時の重い仕事 0。
+  - 名簿の外の赤：0。
+- 取り直し（§4 の規則どおり線の最後に 1 回）：WriterRatchetTests.cs:549 の DiploHegemonScans 4,382,355→3,711,077（−15.3%）。名簿の他の値（T2 の 3 値・数の番人 6 本）は動かなかった＝取り直さない。コミット d7177aa7f（SimCore 0 行）。
+- 取り直しの後：赤だったクラスを含む走査の束（pob_filter fixed28 scan）を d7177aa7f で回し直した＝301 本 全て緑（05:35・生 D:/PoB_work/c313ds_work/scan2.log・.trx）。フルスイートの後の SimCore の差分 0 行＝フルスイートは回し直さない（㉜）。
