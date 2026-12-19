@@ -2222,6 +2222,16 @@ public static class EconomyStep
             }
 
         // 式は労働3財と同一（売れ残り率・(2065) 分母は計画の和＝人の労働は作った量＝計画）。(1263) c129k12 で旗 ServiceUnemployment（×1.0）を焼いた。〔履歴 EconomyStep.cs#357〕
+        // (2102) c314lb 版 5 の 2-10：役務の 4 財の計画の和を 1 周で財ごとに積む（足す順は region.Producers の並び順で、旧の 2 重の周と同じ）。
+        double pEdu = 0, pHea = 0, pAdm = 0, pDom = 0;
+        foreach (var s2 in region.Producers)
+            switch (s2.GoodId)
+            {
+                case Catalog.EducationId: pEdu += s2.Output; break;
+                case Catalog.HealthcareId: pHea += s2.Output; break;
+                case Catalog.AdminId: pAdm += s2.Output; break;
+                case Catalog.DomesticServiceId: pDom += s2.Output; break;
+            }
         foreach (var s in region.Producers)
             if (s.GoodId is Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.DomesticServiceId
                 && s.LaborPopIndex >= 0 && s.LaborPopIndex < region.Pops.Count)
@@ -2229,7 +2239,7 @@ public static class EconomyStep
                 var m = region.Markets[s.GoodId];
                 var sp = region.Pops[s.LaborPopIndex];
                 if (sp.IsSoldier) continue;
-                double plan = 0; foreach (var s2 in region.Producers) if (s2.GoodId == s.GoodId) plan += s2.Output;   // (b1219 board2 L1) 計画の和を直に数える（produced は作る量の見込みになった・眠りの作り手は Output 0 なので同じ和）。(2065) c304lb2 分母＝働き手の側の量（計画の和）。線 B で LastProduced は作った量＝投入が届かず作れない月に失業 0 と数えていた
+                double plan = s.GoodId == Catalog.EducationId ? pEdu : s.GoodId == Catalog.HealthcareId ? pHea : s.GoodId == Catalog.AdminId ? pAdm : pDom;   // (b1219 board2 L1) 計画の和（produced は作る量の見込みになった・眠りの作り手は Output 0 なので同じ和）。(2065) c304lb2 分母＝働き手の側の量（計画の和）。線 B で LastProduced は作った量＝投入が届かず作れない月に失業 0 と数えていた
                 double unsold = plan > Eps ? 1.0 - m.LastSold / plan : 0;
                 sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(unsold));
             }
