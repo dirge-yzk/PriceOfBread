@@ -1,0 +1,6 @@
+(2082) c308ce 全試験の記録（署名：Claude Sonnet 5.5）
+木：頭 86dbeb630（SimCore は da8c86fb3 から Instruments.cs と EconomyStep.cs:1691 の呼びの名だけ・この後のコミットは docs/history と測定の記録だけ）。SKIPINS=1・Tests.Ui 込み・split_suite（5 本同時）。
+Tests（Category!=FullLength）3899 緑（H1 36・H2 94・I1 345・I2 436・R 2988）・Tests.Ui 363 緑・FullLength 6 緑。--list-tests の合計 4262＝ident.cfg の TESTS_NONFULL 4261＋T3 の 1 本・欠け 0。
+作業 2026-12-19 14:59〜15:50（フルスイート 51 分）。
+走査の束（㉘）の点検：new MoneyStock( は SimCore で 62 件のまま（基線 da8c86fb3 も 62）・WriterRatchetTests に ClsEarn の字は 0 件＝件数の宣言の表は変わらない（予言どおり）。
+突然変異：m2082_20261219_mut_ce.txt（μ1〜μ3 は T3 だけ赤・T1・T2 は緑）。台本の紙の試験：class_check.py は上限を超える差で 1・上限内の差で 0 を返す（class_s・nation_s で確認）。
