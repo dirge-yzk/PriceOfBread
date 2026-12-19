@@ -1,0 +1,47 @@
+(2075) 合流（波306・上書き 32 の 1 波目）の予言（merge の前にコミット）
+書き手 Opus 5.5（合流）。基点 0f5f2015c（origin/main）。線の頭：c306sc fc6a0e283・c306bp 6e6d563bc・c306rp 62b279eb6。
+作ったフォルダ：D:/PoB_work/m2075_work（印・⓪・下書き）・D:/PoB_work/wt_m2075（枝 m2075＝push する木）。この後に作る物は記録に書く。
+
+[0] 入れる線と外す線（merge の前に決める）
+- 入れる：恒等の線 c306sc (2072)〔計器 spend_s の閉じの穴＝請求を階級の支出の積算器 ClsPaid にも足す〕・c306bp (2073)〔工事の採算の窓口を PriceLevel≠1 の盤で固定する試験だけ〕。
+  どちらも線のフルスイートが緑（sc の木 4de1fa8cb・bp の木 6e6d563bc）。
+- 入れる：挙動の線 c306rp (2074)〔2 の 88 の再提出・ぼろ布製紙の投入を麻 1.0 だけに・門の型〈世界〉〕。線のフルスイート（木 9e26d2787）の赤は事前登録で名乗った 1 本だけ
+  （InstrumentsTests の〈富裕層のお金の行き先の表が階級の支出に閉じる〉試験）＝作者のセッションの段 ⓪⁗⁗（上書き 32 (b) ①）の例外に当たる。sc の後の木の ⓪ で赤 0 を確かめる。赤が残れば rp を保留する。
+- 反証役の高（sc の v の 1 つ目）：ClsPaid を読む口は spend_s（Instruments.cs:555）の他に class_s の paidPerMonth（Instruments.cs:2456）がある＝宣言が spend_s だけでは腕 Z が宣言の外の不一致で止まる。
+  合流の手当て（腕 Z の前・この予言で）：class_s を --rewritten-tables に足し、検算の台本 scripts/instruments/m2075/class_check.py を置く（下の [3]）。台本はエンジンの .cs ではない＝合流の持ち物。
+  台本の確かめ（使い捨て・D:/PoB_work/m2075_work/cc）：基準と基準で 0（種 6〜10 の全て）・paidPerMonth を下げる 1・他の列を替える 1・差が請求の和を超える 1・請求の和の 1/3 だけ上げる 0。
+  これで高は晴れる＝sc を外さない。
+- 反証役の中（sc の v の 2 つ目・所得の側は正味のまま＝class_s の earn−paid で請求が 2 回引かれる）：恒等の線の中の計器の設計の問い＝この回は入れて、00一覧〈次の波〉に番号つきの行として起票する（恒等の計器の線〈ClsEarn にも同じ階級で請求を足すか、earn−paid のずれを台本の注で名乗るか〉）。
+- 反証役の中（rp の v2 の 1 つ目・綿布と綿花の減りの大半は直の道の上界〔0.4×紙の産出〕で説明できない）：門は変えない。M の紙の台本の綿花の段を〈rp の効き〉と書かない。00一覧〈次の波〉に起票する（同じ盤面で旧と新の規則を数える計器が無い）。
+- 消す名の突き合わせ（README ★(773)）：3 本とも名を消さない（rp はぼろ布製紙の投入から綿布の財の番号を外すだけ＝名 CottonClothId は残る）。sc の足した名 AddSpendClassPaid・ClsPaidAcc は他の 2 本の枝に 0。
+- 計器の列：足した列 0（sc は spend_s と class_s の値が変わるだけ）。
+
+[1] merge：予言 → c306sc → c306bp（木 A＝腕 Z）→ c306rp（木 B＝⓪・M・S11）。衝突 0（反証役 rp v の merge-tree の重ねで 0）。
+
+[2] ⓪（木 B・split_suite.sh・SKIPINS=1）：試験 4260（4254＋1〔sc の T2〕＋3〔bp の T1〜T3〕＋2〔rp の R1・R2〕）＝Category!=FullLength 3898＋Tests.Ui 362・--list-tests と一致・失敗 0（閉じの試験は sc の後で緑）・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 違反なし。
+    赤が 1 本でも残れば rp を外した木（木 A）で回し直し、rp は保留（held_c306rp.txt）。
+
+[3] 腕 Z（木 A＝予言＋sc＋bp・ARMB=5:6・段 2〔sc が Instruments/Instruments.cs に触れる〕・E:）：
+    宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s
+         --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py,spend_s@scripts/instruments/c306sc/spend_check.py,class_s@scripts/instruments/m2075/class_check.py
+         --removed-cols clock_s:stageOld --tests-delta 4
+    予言〈判定: 恒等〉＝素の 5 種は本文が全行一致・.cost の件数の行と推定が一致（エンジンの値は変わらない）・計器つきの種 6〜10 の共通の表は
+    spend_s・class_s が検算の台本で通る他はバイト一致か既知の揺れ。
+    class_s の変わる行の上限（基準の生 keep_2060/base_ins の absrent_s で billAbs＞0 の（四半期・国）の数）：種 6＝8・7＝30・8＝21・9＝14・10＝3（和 76）。
+    変わる行は 0 より多く 76 以下（値が小さい請求は印字の桁で変わらない＝上限）。spend_s の class 行も 0 より多い。
+    試験 4258（4254＋4）・FullLength 6。
+
+[4] M（木 B・計器つき 10 種・D:）を腕 Z と同時に起こす。S11（木 B・種 11〜20・名簿 m1849_s11_tables.txt・E:）は腕 Z が段 2 なので腕 Z の判定の後に起こす
+    （作者のセッションの段 ⓪⁗″＝rp の門の型が〈世界〉なので回す）。
+    止める線（採否・作者 12-03 の決まり）：クラッシュ・非有限・保存則・1e10 倍・savetest・機構の試験の赤・計算量 248.5 秒。予言は全て 0・M の推定 232.1±3 秒（rp は使う量 0 秒の予言）。
+    記録の段（採って先頭に書く）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに〈線が原因／元からの弱さ〉＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ・
+    種 1〜10 は D:/PoB_work/keep_2060/base_ins・種 11〜20 は E:/PoB_work/keep_2060/a11）・史実の桁の外れ・名目 GDP 0 の続き・NG・戦争の 4 つの数・英の国債の不履行の種の数。
+    rp の紙の台本 scripts/instruments/c305rp/paper_read.py を M と S11 に掛ける（呼び方は rp の事前登録 m2074 の 2.・予言の幅もそこ＝点の予言は門にしない）。
+    rp の門 G1（R1・R2 と突然変異）は ⓪ で読む。G2（524 四半期）の使い回しの代わりに、M の破綻 0・非有限 0 を書く（rp の pv の低 2）。
+    綿布と綿花の段は、同じ盤面の数（旧の規則なら同じ盤でぼろ布製紙が買った綿布＝0.4×腕のぼろ布製紙の産出）を並べられる範囲で並べ、超える分は〈軌道の差・帰属は未定〉と書く（rp の v2 の中）。
+[5] 素の 5 種：回さない（段の終わりの波でない）。M の推定が 232.1±3 秒の外なら回す。
+[6] 採ったら新しい基線 m2075：keep_2075（base_ins は D:・M の生を移す／a11 は E:・S11 の生を移す）・keepsum を取った後に D:/PoB_work/keep_2060/base_ins を消す（上書き 32 (d)）。
+    NG の新しい基準 ng2075_20261219（タグ m2075M）。読み手の雛形 scripts/instruments/m2075/read_m2075.sh（m2060 の写し・tx_paper を rp の紙の台本へ替える）。
+[7] ident.cfg：TESTS_NONFULL 4254→4260。採れば BASE_COMMIT と STAGE_BASE を木 B へ・INSRAW を keep_2075/base_ins へ・成績表と NG を m2075 へ・前からの宣言の --removed-cols clock_s:stageOld は新しい生に stageOld が無いので外す。
+    採らなければ STAGE_BASE を木 A へ・TESTS_NONFULL 4258・前からの宣言に spend_s と class_s を足す（基線の生に旧の値が残るため）。
+[8] 計算量：恒等の 2 本は推定を変えない・rp は 0 秒の予言＝M の推定 232.1±3 秒（上限 248.5 秒）。
