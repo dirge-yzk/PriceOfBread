@@ -1,0 +1,27 @@
+(2096) c311bt 事前登録（恒等・試験だけ・0 の 171）  2026-12-20 00:4x  書いたモデル：Sonnet 5.5
+[1] 恒等の線。SimCore 0 行。予言：挙動の差 0。
+    BuildingGoodBundleTests.cs〈工場建設の材料は建造物の組〉(:197-213) の Assert を、着工なし a と着工あり b の比べ（b[0] > a[0]）へ戻す。
+    戻す形は measurements/m2095_20261219/bg_material/ed5.py.txt の字（Assert の文は 着工中の生産者があっても建造物の需要が増えない（a → b））。
+    鋼の需要の Assert は戻さない（旗が無く比べの意味が無い）。注に〈比べは旗を読まない＝着工の有無だけ〉と突然変異の名を 1 行足す。
+[2] 書き換える試験はこの 1 本だけ（区分：恒等の線の試験の直し・Assert を強める向き）。消す物なし。他の BuildingGoodBundleTests の試験・SimCore・係数・名簿の番人・flag_life.tsv には触れない。
+    他の線との重なり：この波の線は bt だけ＝重なりなし。持ち主：BuildingGoodBundleTests.cs の :197-213 のみ。
+[3] 足す試験 0 本。ソースを走査する番人は触れない（㉘ の件数の予言：変わらない）。
+    予言（値を見る前）：
+      P1 戻した Assert は今の main で緑（a[0] は資本家の建設の月の需要で正、b[0] は a[0] に着工の分 Q0*u を足した値で b[0] > a[0]）。
+      P2 大きさの見込み：a[0] > 0・b[0]/a[0] は 1.001〜数倍の間（着工 1 本の素材の必要量は資本家の建設の量に比べ小さい見込み）。厳密な値の予言はしない（門にしない）。
+      P3 突然変異（scripts/instruments/c311bt/ で当てて戻す）：
+        μ1 AccumulateFactoryBuild の本体を何もしない形にする → 戻した Assert が赤（b[0]=a[0]）。今の形 b[0] > 0 は緑のまま（資本家の建設で正）＝穴の確証。
+        μ2 EconomyStep.cs:2174 の ConstructionLeft > 0 を常に偽にする → 赤。今の形は緑のまま。
+        μ3（対照）資本家の建設の頭 :963 の BundleOf を ConsBundle.Steel(coef) に替える → 赤の予言（建造物の需要が a も b も 0＝b[0] > a[0] が偽。今の形 b[0] > 0 も赤）。
+    門と赤になる門の表：戻した Assert（μ1・μ2・μ3 で赤）／BuildingGoodBundleTests 全試験が緑／フルスイート 1 回（最後の形）。
+[4] 宣言なし（--grown-ok・--added-tables・--cost-allow は無し・--tests-delta 0＝試験の数は 4263 のまま）。
+    腕 Z を省ける理由：SimCore 0 行・試験の数不変。合流で IL が一致すれば腕 Z を省く。合わせた木が線の全試験の木と 0 行なら ⓪ も省く。
+    浮動小数の順序が変わる箇所：なし。
+[5] 合流が IL 一致を確かめたら採る。ヌル腕・M・S11・素の 5 種は回さない。
+
+[追記 00:5x] 結果の後の変更と名乗る（P1 は外れた）。
+    戻した Assert を今の main で回すと赤：a[0]＝b[0]＝0.2594124965050263（完全に同じ）。
+    原因（読み）：試験の置き方が ConstructionLeft = 8 だけで ConstructionPayPerDay を置かない＝EconomyStep.AccumulateFactoryBuild の u に掛かる World.ConstructionRatio（p.ConstructionPayPerDay ÷ FactoryPayPerDay）が 0 になり、着工の素材の需要が 0。(1953) 以後の置き方の古さ（試験のバグ）。エンジンの欠陥ではない（実際の着工 BuildFactory は World.cs:1453 で ConstructionPayPerDay を置く）。
+    区分（㊴）：試験のバグ（試験の置き方の欠け・★(743) の区分で名乗れる・Assert の式と文は変えない）。旧の盤面に番人を固定する形に当たらない理由：旗も旧の規則も読まず、置き方を実際の着工（World.cs:1453）に揃えるだけ。
+    直し：着工ありの時だけ p.ConstructionPayPerDay = World.FactoryPayPerDay(p.GoodId, w.Coef, out _)（満額＝ρ 1）を足す。直しは試験だけの別のコミット。
+    直しを外す突然変異（置き方を元へ）で赤は上のとおり確認済み（今の赤そのもの）。μ1〜μ3 の予言は不変。
