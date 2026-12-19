@@ -1,0 +1,11 @@
+(2088) c309ce 全試験の記録（SKIPINS=1・Tests.Ui 込み・split_suite.sh 5 本）木 82a6668ea（SimCore はこの木から変わらない）
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 436・合格 436・失敗 0・スキップ 0
+trx tests_R.trx：合計 2989・合格 2989・失敗 0・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4263・合格 4262・失敗 0・スキップ 1
+trx_sum rc=0
+FullLength 6 緑（4 m 41 s）・Tests.Ui 363 緑・savetest と leakhunt は split_suite の中で緑（rc=0 OK）
+試験の数：4263（合格 4262・スキップ 1）＝前の基線 4262 から +1（T3）。突然変異 μ1〜μ3 は T3 だけ赤（measurements/m2088_20261219_mut_ce.txt）
