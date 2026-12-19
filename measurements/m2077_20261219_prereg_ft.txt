@@ -1,0 +1,23 @@
+m2077 事前登録 線 表 (c307ft・仮番号 2077)  基線 664e832e9 (m2075)  [AI の推奨・作者「全て推奨で」で推奨を採った]
+
+[1] 恒等の線（画面だけ）。予言：SimCore 0 行・Runner 0 行・軌道の変化 0。
+    根：税の 4 行の実績（FiscalTables.cs:103）は最後の月の値、台帳の差は四半期の平均＝単位の食い違いが「その他」に残る。
+    形：台帳が立っている間は、4 行の実績＝LedgerOf(f,Tax)×（その行の最後の月の値÷4 つの和）。和が 0 の時は 4 行を 0 にし、台帳の税は「その他」へ畳む（0 での割りの避け）。
+    台帳が立っていない間は今のまま。予測の列とレバーは変えない。
+    浮動小数の順序が変わる箇所：画面の表の実績の値だけ（SimCore の計算へは戻らない）。腕 Z の対象外（表示のみ）。
+
+[2] 消す物：なし。触る行（grep し直した）：Display/FiscalTables.cs の :103 の aIncome..aLand の宣言と、その直後に按分を足す。
+    残す物：名簿 抽象値の一掃 の 360 TariffCeil・363 行政費の式の写し（触れない）・貢納の均し・予測の列。
+    読み手：Budget の呼び手は App GameViewModel.Fiscal.cs:94・Tests.Ui の FiscalPopDiscoveryTablesTests と ObservationFixTests（呼び口は変えない）。
+    他の線との重なり：lm=Simulation.cs/HouseholdProductionTests ほか・ds=Transport.cs/InternationalMarket.cs・fk=Coefficients.cs/EconomyStep.cs:2095。ft の持ち物（FiscalTables.cs・FiscalPopDiscoveryTablesTests.cs）とは重ならない。
+    画面の枝：origin/codex/ui-review と origin/uifix3news は FiscalTables.cs を触っている（git log で確認：55d340b02・60eaacac7 ほか）。その木には触れない。合流の時に行が重なれば合流が解く。
+    新しい状態：作らない（既存の LedgerDiff と LastTax* だけから導く）。
+
+[3] 足す試験：Tests.Ui FiscalPopDiscoveryTablesTests に 1 本（+1）。盤 Board(7)＋StepQuarter（最後の月と平均が違う）。
+    前提 Assert：最後の月の 4 つの和 ≠ 台帳の税（相対差 1e-9 超）・台帳の差が立っている。
+    (a) 4 行の実績の和＝台帳の税（相対 1e-12） (b) 各行の比＝最後の月の 4 つの比 (c) LastTax* を 0 にした盤で 4 行が 0・収支は台帳と一致・NaN なし。
+    突然変異（使い捨ての木 scripts/instruments/c307ft/）：μ1 最後の月の値へ戻す→(a) 赤。μ2 4 つに等しく分ける→(b) 赤。μ3 和 0 の枝を外す→(c) 赤か NaN。
+    ソースを走査する番人（㉘）：触れない物＝書き換える件数 0。`new MoneyStock(` 件数・route_anchors・WriterRatchet 表は変えない。
+
+[4] 宣言：腕 Z は要らない見込み（SimCore 0 行）。合流が腕 Z を回すなら宣言は無し（追加の表なし・書き換えの表なし）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。門：新しい試験が緑・μ1〜μ3 が赤・SimCore 差 0 行・全試験と走査の束が緑。
