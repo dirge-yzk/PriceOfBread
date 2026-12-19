@@ -1,0 +1,47 @@
+欠け：種 11 prodcap（基線 False・腕 False）
+欠け：種 11 sinkgood（基線 False・腕 False）
+欠け：種 12 prodcap（基線 False・腕 False）
+欠け：種 12 sinkgood（基線 False・腕 False）
+欠け：種 13 prodcap（基線 False・腕 False）
+欠け：種 13 sinkgood（基線 False・腕 False）
+欠け：種 14 prodcap（基線 False・腕 False）
+欠け：種 14 sinkgood（基線 False・腕 False）
+欠け：種 15 prodcap（基線 False・腕 False）
+欠け：種 15 sinkgood（基線 False・腕 False）
+欠け：種 16 prodcap（基線 False・腕 False）
+欠け：種 16 sinkgood（基線 False・腕 False）
+欠け：種 17 prodcap（基線 False・腕 False）
+欠け：種 17 sinkgood（基線 False・腕 False）
+欠け：種 18 prodcap（基線 False・腕 False）
+欠け：種 18 sinkgood（基線 False・腕 False）
+欠け：種 19 prodcap（基線 False・腕 False）
+欠け：種 19 sinkgood（基線 False・腕 False）
+欠け：種 20 prodcap（基線 False・腕 False）
+欠け：種 20 sinkgood（基線 False・腕 False）
+種	表	基線の旧の対	腕の新の対	基線の字〈米酒〉の行	腕の字〈米の蒸留〉の行	R2 一致	R2 不一致
+11	recipeout	0	3481	0	1099	0	190703
+11	slotcmp	0	5498	0	5498	22176	412140
+12	recipeout	0	3506	0	1099	0	190790
+12	slotcmp	0	5677	0	5677	22176	418007
+13	recipeout	0	3491	0	1099	0	190701
+13	slotcmp	0	5676	0	5676	22176	420436
+14	recipeout	0	3546	0	1118	0	193732
+14	slotcmp	0	5649	0	5649	22176	412200
+15	recipeout	0	3474	0	1101	0	190868
+15	slotcmp	0	5605	0	5605	22176	416137
+16	recipeout	0	3488	0	1099	0	190577
+16	slotcmp	0	5579	0	5579	22176	409805
+17	recipeout	0	3482	0	1098	0	190719
+17	slotcmp	0	5599	0	5599	22176	412766
+18	recipeout	0	3492	0	1100	0	190669
+18	slotcmp	0	5660	0	5660	22176	415481
+19	recipeout	0	3489	0	1099	0	190974
+19	slotcmp	0	5656	0	5656	22176	417281
+20	recipeout	0	3459	0	1089	0	190547
+20	slotcmp	0	5636	0	5636	22176	418669
+対 塩：基線 旧〈農場〉0・新〈製塩場〉11897／腕 旧 0・新 11915
+対 原油：基線 旧〈鉱山〉0・新〈油井〉11965／腕 旧 0・新 11992
+対 酒：基線 旧〈米酒〉0・新〈米の蒸留〉66704／腕 旧 0・新 67236
+前提（基線に旧あり・新なし）：成り立たない
+門 G1：通る
+記録 R1（腕の新の対÷基線の旧の対）：91143.000000・記録 R2 の不一致の行：6063202
