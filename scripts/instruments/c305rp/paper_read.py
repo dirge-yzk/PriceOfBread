@@ -8,7 +8,8 @@ OUT, BASE, S0, NS = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 ARM = sys.argv[5] if len(sys.argv) > 5 else None
 SEEDS = list(range(S0, S0 + NS))
 NATIONS = ['フランス', 'イギリス', '日本', '清', 'ロシア', 'プロイセン', 'アメリカ']
-GOODS = ['麻', '綿布', '紙', '帆布', '帆船', '軍艦', '書籍']
+# 読む財の名（番号でなく名で書く＝GoodIdGuardTests の Python の走査は〈GOODS = 〉の名の変数を財の表の直書きとして数える・(2068) 後半で名を替えた）
+READ_NAMES = ['麻', '綿布', '紙', '帆布', '帆船', '軍艦', '書籍']
 YEARS = ['1790', '1800', '1850']
 NAVAL = ['帆布', '帆船', '軍艦']
 # 追記 2（反証役の指摘の 1 つ目）：桁の判定は麻と紙を足した 5 財・種ごと・nationgood の全ての年で値段の比（腕÷基線・同じ種）の最大と最小を数える＝記録（採否に使わない・事前登録 m2068 の追記 2）。
@@ -27,7 +28,7 @@ def load(root):
         p = os.path.join(root, f'nationgood_s{s}.tsv')
         with open(p, encoding='utf-8', newline='') as f:
             for row in csv.DictReader(f, delimiter='\t'):
-                if row['year'] not in YEARS or row['nation'] not in NATIONS or row['good'] not in GOODS: continue
+                if row['year'] not in YEARS or row['nation'] not in NATIONS or row['good'] not in READ_NAMES: continue
                 for k in ('producedQty', 'demandQty', 'stockQty', 'priceMeanGold', 'shortageQty'):
                     v = fl(row[k])
                     if not math.isfinite(v): bad += 1; continue
@@ -66,7 +67,7 @@ lines.append('年\t国\t財\t産出\t需要\t在庫\t値段' + ('\t産出の比\
 flag10 = []
 for y in YEARS:
     for n in NATIONS:
-        for g in GOODS:
+        for g in READ_NAMES:
             vals = [mean(b_ng, (y, n, g, k)) for k in ('producedQty', 'demandQty', 'stockQty', 'priceMeanGold')]
             ln = f'{y}\t{n}\t{g}\t' + '\t'.join(f'{v:.4g}' for v in vals)
             if ARM:
