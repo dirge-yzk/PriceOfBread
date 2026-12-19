@@ -1,0 +1,26 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2081) c308ds 使い捨ての盤：世界（全ての国・NullAgent・種 1）を 1850 年まで回し、国の船の容量を年ごとに書く（前と後の木で同じ物を回し比べる）。
+// 1 国だけの Simulation は交易の潜在量が無く船の容量が 0 のまま（前の木で 1784〜1850 年とも 0 を確かめた）＝盤にならないので世界で回す。
+public class DsShipProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public DsShipProbeTests(ITestOutputHelper o) { _o = o; }
+    [Fact]
+    public void P()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new NullAgent());
+        int year() => sim.Nations[0].World.Year;
+        while (year() < 1850)
+        {
+            sim.Run(4);
+            double sum = 0; int dust = 0;
+            foreach (var n in sim.Nations) { double v = n.World.ShipCapacity; sum += v; if (v > 0 && v < 1e-3) dust++; }
+            _o.WriteLine($"DSYEAR {year()} {sum:R} {dust}");
+        }
+        foreach (var n in sim.Nations) _o.WriteLine($"DSNAT {n.World.Region.Name} {n.World.ShipCapacity:R} {n.World.ShipSteamShare.Value:R}");
+    }
+}

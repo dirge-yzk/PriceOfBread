@@ -1,0 +1,107 @@
+(2081) c308ds 事前登録：線 塵（輸送と買う口の塵の桁の境界 1e-9 を〈0 以下〉へ）・波308・2 の 89 の 2 本目
+書いた担当：Claude Opus 5.5（線の前半）・枝 c308ds（da8c86fb3 から）・worktree D:/PoB_work/wt_c308ds
+作ったフォルダ：D:/PoB_work/wt_c308ds・D:/PoB_work/c308ds_work（中に使い捨ての木 board_tree〔盤〕と main_probe〔main の木の盤〕・成果物 art_board・art_main）
+設計：D:/PoB_work/spare_1205/root1219_constr.md（版 3）1-4・2-1・2-2・2-6。最後の反証 D:/PoB_work/root1219/final_refute_constr.txt は ready（低 3＝Transport.cs:151 の注）。
+回の数：3 回の規則の 1 回目（(2079) では始まらなかった＝数えない）。前の形との違い：前の形は無い（初めて回す）。
+
+== 0. 先に書くこと ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。2-2 の名簿の内の赤だけは〈合流が lm と合わせた木で取り直す予言した赤〉と名乗って出す（名簿の外の赤は止めて返す）。
+(ii) 2 回目より後ではない（初回）。
+(iii) 式の端と単位（下の 1.）。
+(iv) 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（下の 6.）。
+指示からの外れ（先頭に名乗る）：止める線〈1 国の盤（NullAgent・種 1・1850 年）で船の容量の比 0.99〜1.01〉は、1 国だけの Simulation では交易の潜在量が無く船の容量が 1784〜1850 年とも 0（main の木の前の生 c308ds_work/main_pre.log の DSPROBE の行）＝盤にならない。そこで同じ止める線を〈世界（全ての国）・NullAgent・種 1・1850 年まで〉の盤で読む（台本 scripts/instruments/c308ds/DsShipProbeTests.cs.txt）。後の値を見る前の変更。
+
+== 1. 形（設計 1-4 の表のまま） ==
+- Transport.cs:131 `if (gapUnits <= 1e-9) return 0;` → `if (gapUnits <= 0) return 0;`（正かの確かめ・NaN は今と同じく先へ通す）
+- Transport.cs:151 の注〈差 1e-9 以下〉→〈差 0 以下〉（低 3）
+- Transport.cs:189 `if (buy <= 1e-9) continue;` → `if (buy <= 0) continue;`
+- InternationalMarket.cs:119 `if (m.Stock <= 1e-9 || m.Price <= 1e-9) return 0;` → `if (m.Price <= 0) return 0;`（在庫の確かめを消す＝在庫 0 なら買う量 0 で :123 が返す。値段の確かめは :122 の割り算〈買う量＝払い÷値段〉の 0 避け）
+- InternationalMarket.cs:123 `if (buy <= 1e-9) return 0;` → `if (buy <= 0) return 0;`
+- 比べは〈≦ 0〉の形のまま（否定形にすると NaN の通り方が変わる）。崖・状態変数・係数・旗は足さない（台帳 A102〈崖は許す分野を最小に〉＝この線は 1e-9 の崖を 4 つ消すだけで、残る〈≦ 0〉は符号の確かめ）。大きさで削らない。行は足さない・消さない（呼び手の行番号を鍵にする計器の表と route_anchors を動かさない）。
+- 式の端：値段 0 か負→0 を返す（旧と同じ）。値段 NaN→旧と同じく先へ通る（NaN≦0 は偽）。在庫 0→買う量 Min(0, want)=0→:123 で 0（払いの道を通らない）。在庫が負→買う量が負→:123 で 0（旧は :119 で 0＝同じ結果）。在庫 NaN→旧と同じく先へ通る。買い手の貯蓄 0 か負→払い Max(0, 貯蓄)=0→買う量 0→:123 で 0。gapUnits が負（容量が目標の r÷(r−d) 倍以上）→0（旧と同じ）。分母 0（値段 0）は :119 が先に返す。単位：買う量は財の単位・払いは金。
+- A113（作者 2026-12-18〈正しい挙動・簡素な実装は副作用より価値が高い〉）：塵の桁の買いを 0 に削る崖は、買えた分を捨てて容量を不動点から落とす（R4）＝正しくない挙動。世界の釣り合いが動いても止めない（止めるのは止める線だけ）。
+
+== 2. 買う口を呼ぶ道ごとの予言（設計 1-4 の表のまま・da8c86fb3 で grep し直した行） ==
+| 呼ぶ所 | 道 | 口の前の自分の境界 | 予言（推測） |
+| Transport.cs:188（BuyToward・船） | 国の船の容量 | :131・:151 | 塵の桁の国で容量が不動点に留まる。盤の TE2 が緑 |
+| Transport.cs:106（BuyShipFuel・船の燃料） | 船の燃料 | :95 の和が 1e-9 超え | 在庫が 1e-9 以下の州で塵の買いが入る。国の燃料の買いの和の変わりは相対 1e-6 未満 |
+| Transport.cs:260（BuyPaired・線路） | 州の線路 | :214・:215・:260 の 1e-9 | 変わりは在庫と値段の塵の桁だけ。線路の容量の和の変わりは相対 1e-6 未満 |
+| Transport.cs:321（ProcureNationalFrom） | 線路の足りない分 | :319・:322 の 1e-9 | 同上 |
+| Colonial.cs:99（BuyUpkeepGood） | 国の買い（植民地の維持・海軍の燃料 Military.cs:252・戦費 World.cs:1739・:1792・:1793・:1803） | :93・:95・:98 の 1e-9 | 同上・維持の払いの和の変わりは相対 1e-6 未満 |
+| 試験 StateProcureLedgerTests.cs:37・:55・:76・:90・:123-126 | 直に呼ぶ（量 2〜5） | — | 塵の桁でないので緑のまま |
+- 線の担当が grep で見つけた物（記録・この線では直さない＝持ち物の外・設計 外れ 4 の崖の名簿へ）：口が塵の量（0〜1e-9）を返すようになると、呼び手の後ろの境界 Transport.cs:270（`!(got[k] > 1e-9)`＝線路に足さない）と :322（`!(got > 1e-9)`＝0 を返す）が、払いの済んだ塵の買いを容量に足さずに捨てる。お金は Transfer で動いた分だけ動く（保存則は崩れない見込み）。財は 1 回に 1e-9 単位以下が消える。旧では口が 1e-9 以下を返さなかったのでこの捨ては起きなかった＝この線で新しく生まれる塵の捨て。次の線で :270・:322 を〈0 以下〉へ揃える〈AI の推奨・確認待ち〉。
+- EconomyStep.SettleStateProcure は買う口を通らない＝変わらない。InstrumentsTests.cs:1321 のお金の道の名簿は呼ぶ所の数が変わらない＝緑のまま。
+
+== 3. 2-2 の軌道の写しの名簿と規則（設計 2-2 を写す） ==
+- 名簿：NationalConsciousnessRemovedTests（T2）の 3 つの期待の値（T2SecExpected・T2SoldiersExpected・T2RevExpected）と WriterRatchetTests の★(749) の行（許しの幅 上 0.02・下 0.10）。
+- この線は名簿の値を書き換えない（どちらの線も持たない）。合流が lm と合わせた木で 1 回だけ値を取り直す（Assert の文と許しの幅は変えない）。
+- 名簿の内の赤は、値を measurements に書いて〈合流が取り直す予言した赤〉と名乗る。名簿の外の赤は止めて返す。数の番人 6 本（ValueCountRatchetTests:52・ZeroPopSkipTests:21・PathGraphTests:95・NonSeatCostLedgerTests:63・ScalarDeletionTests:129・SecessionLaborLawInstrumentTests:314）は取り直さない（赤ならコードを直すか止めて返す）。
+- 予言：この線は軌道を変える（塵の桁でも買いが入る＝ビットがずれる）。T2 の 3 値と★(749) の行は動きうる（推測・動いた物だけ書く）。
+
+== 4. 盤の前提（変更の前に TE2 が赤：生で確かめた） ==
+- 使い捨ての木 D:/PoB_work/c308ds_work/board_tree＝origin/main（da8c86fb3）に origin/c304lb2（55bae60c9）を merge（衝突は PriceOfBread.Tests/WriterRatchetTests.cs の 1 か所だけ＝main の側を取った・SimCore の衝突は無し）。root1219/board_tree・c304lb2_work には触れていない。
+- 生 D:/PoB_work/c308ds_work/board_pre.log・board_pre.trx（OpeningTransportTests の 14 本）：TE2 赤〈ンバンザ=コンゴ: 1 か月で 1.6562572697292157E-07→1.6231321243346314E-07（相対 -0.02）〉＝減耗の率そのまま（買いが 0 に削られた）。TE1 も赤〈対照：不動点が正の国 31 が少なすぎる〉（記録・設計 1-4 の TE1 の 49→31 と一致・区分 D の調査の回で読む）。ほかの 12 本は緑。
+- ＝門（盤の TE2）は何もしない実装（今の形）で赤＝〈何もしなくても通る門〉ではない。
+
+== 5. 機構の試験・門（両側・数） ==
+(a) 盤の TE2（書き換えない・OpeningTransportTests.cs:219〜245）：盤の木で赤→緑。下の側：全ての国で 1 か月の後の容量が開幕の解きと相対 1e-9 の内。対照：国 50 以上・投資家の居る州 100 以上（試験の中の Assert のまま）。
+(b) 塵の桁の機構の盤 D1〜D4（scripts/instruments/c308ds/DsDustBoardTests.cs.txt・盤面を試験の中で置く・イギリス種 41 を 2 四半期）。この線の持ち物に試験のファイルが無いので、枝には .cs.txt で置き、使い捨ての木 main_probe に写して回す（合流か次の線が試験へ入れる〈AI の推奨・確認待ち〉）。
+  - D1 在庫 1e-10・値段 1・買い手の貯蓄が足りる→買う量がちょうど 1e-10・在庫が 0・販売が増える。
+  - D2 買い手の貯蓄 1e-12・値段 1・在庫 20→買う量がちょうど 1e-12・在庫が減る。
+  - D3 容量＝目標＝1e-10×1 単位の容量÷減耗（1 単位の数が約 1e-10）→ShipWantPerRegion が正で〈沈んだ分÷1 単位の容量÷投資家の居る州の数〉と相対 1e-9。
+  - D4 船の容量 0・船の財の在庫 1e6・値段 1・船の買い手の貯蓄 1e-12 で Transport.Step→容量が正。前提の Assert：目標が正・投資家の居る州が有る。
+  - 期待の値は盤に置いた数（在庫・貯蓄・値段）から書く＝エンジンの出力から作らない（同語反復にしない）。
+  - 旗は無い＝〈旗 0〉の盤は〈今の形〉＝D1〜D4 は今の形で全て赤の予言（main_probe の前の生で確かめる＝追記に書く）。
+(c) main の木で緑のまま（線の後半のフルスイートで読む）：TE1・TE2・TE3・TE5・TE6・StateProcureLedgerTests（:37・:55・:76・:90・:123-126）・InstrumentsTests.cs:1321 のお金の道の名簿。前の生（main_pre.trx）で OpeningTransportTests 14 本と StateProcureLedgerTests は全て緑。
+(d) 止める線（線が読む）：世界の盤（NullAgent・種 1・1850 年まで）で国の船の容量の和の比（後÷前）が 0.99〜1.01 の外なら止めて返す。前の生 c308ds_work/main_pre2.log（DSYEAR・DSNAT の行）。合流の M と S11 では線 輪の効きと混ざるので記録だけ（台本 ship_ratio.py）。
+(e) TE1 の不動点の国の数（盤 31・main）は記録。
+
+== 6. 突然変異（値を見る前の予言・どの門で赤か ㉚） ==
+後の形（4 か所）から 1 か所ずつ戻す。台本 scripts/instruments/c308ds/apply_ds.py <木> <形>（形 new・mu131・mu189・mu123・mu119）。
+| 突然変異 | 盤の TE2 | D1 | D2 | D3 | D4 |
+| mu131（:131 を 1e-9 に戻す） | 赤 | 緑 | 緑 | 赤 | 緑（容量 0 の国は 1 単位の数が大きい） |
+| mu189（:189 を戻す） | 赤 | 緑 | 緑 | 緑 | 赤 |
+| mu123（IM:123 を戻す） | 赤 | 赤 | 赤 | 緑 | 赤 |
+| mu119（IM:119 の在庫の 1e-9 だけ戻す） | 赤にならない見込み（設計の予言＝選ばれた市場の在庫は開幕の解きが置くので塵でない・推測）。線の担当の見立て：在庫＝TargetStockBuffer×保ちの買いが塵の桁なら赤もありうる。どちらでも門と帯は替えない | 赤 | 緑 | 緑 | 緑 |
+| 今の形（4 か所とも戻す） | 赤（4. の生） | 赤 | 赤 | 赤 | 赤 |
+- 効かなかった突然変異は〈効かない〉と記録し、門と帯を替えない。D1〜D4 は突然変異の全て（mu119 を含む）でどれかが赤になる＝穴なしの予言。緑のままの突然変異が出たら、同じ線で機構の盤を足して赤を確かめる。
+- 出力は measurements/m2081_20261219_mutation_ds.txt（生 D:/PoB_work/c308ds_work/mu*.log・mu*.trx）。
+
+== 7. 紙の台本（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける） ==
+- scripts/instruments/c308ds/ship_ratio.py <基線の生> <腕の生> [--year 1850] [--seeds 1-10]（trnation_s の shipCapacityEnd の年の和・比・塵の国の数）。S11 は --seeds 11-20。
+- 基線と基線（D:/PoB_work/keep_2075/base_ins 同士）：10 種とも比 1.000000・塵の国 0・外の種 0（c308ds_work/paper_base_base.txt）。
+- 基線と N1（E:/PoB_work/keep_1711/n1）：N1 の trnation に shipCapacityEnd の列が無い＝並べられない（記録）。
+- 基線の生で狙いの量が届く上界：基線の 10 種で船の容量が 0＜容量＜1e-3 の国×年は 0、0 の国×年も 0（s1〜s3 を数えた）＝main の世界には塵の桁の船の国が無い。世界の数で効きは見えない上界（変わりは他の道の塵の買いとそこから広がるビットのずれだけ）。
+- 効きが無くても門が赤になるか：(d) の比の止める線は何もしない実装でも 1.0（基線と基線）＝止める線であって働きの門ではない。働きの門は 5.(a)(b)＝何もしない実装で赤（4. の生と main_probe の前の生）。
+- ㉗：紙の台本は門の破れを予言しない。
+
+== 8. ソースを走査する番人（㉘）と変わる件数の予言（㉑）・旧の規則の番人の grep（㉜） ==
+- 行は足さない・消さない＝[CallerLineNumber] の鍵・route_anchors.tsv（scripts/instruments/flow262/route_anchors.tsv の Procure の呼び手の行の文字列）は動かない。
+- ValueScan（ValueCountRatchetTests・DerivedValueRatchetTests）：`.Value` と書き手の数は変わらない。InternationalMarket.cs:119 の `m.Stock` の読みが 1 つ減る（上限の表＝赤にならない・表に Stock の行は無い）。変わる件数の予言：番人の件数の赤 0。
+- 工業化度の読み手の許可表：触れない（新しい読み手なし）。`new MoneyStock(` の件数：SimCore 62・変わらない。WriterRatchetTests の宣言の表：計算量の台帳の名を足さない（件数は軌道で動きうる＝2-2 の名簿の内）。
+- 走査の番人で Transport.cs・InternationalMarket.cs を名指す物：CearnInstrumentTests.cs:44（"InternationalMarket.cs" の経路の名・行 1）・InstrumentsTests.cs:529（経路の名に InternationalMarket.cs が出ない）＝呼び手の行を動かさないので緑の予言。
+- ㉜ 旧の規則（1e-9 の塵の崖）を固定する試験の grep：試験で買う口・Transport.Step・ShipWantPerRegion を呼ぶ 22 ファイルを grep（1e-10〜1e-9 の在庫や値段を置く盤）→該当なし。NavalPortProcurementTests.cs:204 は値段 0 を置く＝:119 の〈値段 0 以下〉で旧と同じく 0（緑の予言）。置き換える旧の規則を固定する番人：無し。
+- 抽象値の一掃の名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）の当たり：22 ProcureNational（Transport.cs・ver2.0 の後〈台帳 B037〉＝触れない）・372 世界の値段の硬い帯（InternationalMarket.cs:11-12＝別の線・触れない）。この線の 4 か所は名簿に無い。
+
+== 9. 空洞化の判定の基準（この回の止める線をそのまま写す） ==
+州の人口がピークの 1/10 未満（an_h2.py -v4・既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満の 7 州は例外・主要国の州は例外にしない）。その線が原因と読めた件だけ＝基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉で止めない。合流の M と S11 で読む。
+
+== 10. 計算量 ==
+塵の国でも買いの道を最後まで通る分だけ（州×月で数十回の足し・払いの Transfer が塵の回数だけ増える）。.cost の推定の見積もり：+0.0 秒（測れない桁・推測）。上限 248.5 秒のまま（余り約 16.9 秒）。
+
+== 11. 合流の腕 Z に渡す宣言 ==
+無し（この線は旗を持たない挙動の線で、腕 Z の木〔zf まで〕に入らない）。--grown-ok・--added-tables・--cost-allow・--tests-delta は渡さない。
+
+== 12. 重なり（㉞） ==
+持ち物：Transport.cs（:131・:151 の注・:189）・InternationalMarket.cs（:119・:123）・docs/history/Transport.cs.md・docs/history/InternationalMarket.cs.md の該当の節・scripts/instruments/c308ds/・measurements/m2081_*。
+他の線の持ち物（lm＝Simulation.cs と家内工業の試験・ce＝Instruments.cs と EconomyStep.cs:1691・gf＝InstrumentsTransport.cs:641-642・zf＝FiscalTables.cs:104-105）と重ならない。EconomyStep.cs に触れない。2-2 の 2 ファイル（NationalConsciousnessRemovedTests.cs・WriterRatchetTests.cs）に触れない。
+
+== 13. 入れない物 ==
+TE2 の書き換え・Transport.cs:72・:81・:95・:170・:214-215・:235 と :260・:263・:270・:292・:319・:322・Colonial.cs の 1e-9（設計の外）・EconomyStep.SettleStateProcure・2-2 の 2 ファイル・lm・ce・gf・zf の持ち物。Transport.cs:126 の要約の注〈1 単位の数が 1e-9 以下〉も古くなるが持ち物の外（:151 だけが持ち物）＝合流か次の線へ申し送る。
+
+== 14. 実装の前の生（今の形＝何もしない実装で門が落ちることの確かめ） ==
+- 盤の TE2：赤（4.）。生 D:/PoB_work/c308ds_work/board_pre.log・board_pre.trx。
+- D1〜D4（main_probe＝da8c86fb3 に .cs.txt を写した木）：4 本とも赤＝D1・D2〈Assert.Equal の値が違う（買う量 0）〉・D3〈州ごとの 1 単位の数 0〉・D4〈容量 0〉。生 D:/PoB_work/c308ds_work/main_pre3.log・main_pre3.trx。
+  （D4 は初め 1 国の盤で〈前提：船の目標が 0〉で落ちた＝前提の赤なので世界の盤へ替えた〔生 main_pre2.log〕。後の値を見る前の変更）
+- 世界の盤（NullAgent・種 1・1850 年まで）の前：国の船の容量の和 1850 年 669754.8004324428・塵の桁（0＜容量＜1e-3）の国×年 0（1784〜1850 年）。生 D:/PoB_work/c308ds_work/main_pre2.log・world_pre.txt（DSYEAR 67 行・DSNAT 61 行）。
+- main の木の OpeningTransportTests 14 本と StateProcureLedgerTests：全て緑（main_pre.trx）。
