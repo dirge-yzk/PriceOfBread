@@ -84,7 +84,7 @@ public class DiscoveryEngineerTests
         {
             if (rg.State != RegionState.Active) continue;
             foreach (var p in rg.Producers)
-                if (goods.Contains(p.GoodId) && Discovery.Gate(rg, p) > 0 && p.Output > 0) a += p.Output * AdvQty(p);
+                if (goods.Contains(p.GoodId) && Discovery.Gate(rg, p) > 0 && p.MadeOutput > 0) a += p.MadeOutput * AdvQty(p);   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
         }
         return a;
     }

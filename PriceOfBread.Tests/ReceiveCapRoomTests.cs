@@ -112,7 +112,7 @@ public class ReceiveCapRoomTests
             if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
             if (setOutput is double o) s.Output = o;
             if (seen.Add(s.LaborPopIndex)) heads += a.Pops[s.LaborPopIndex].Size;
-            output += s.Output;
+            output += s.MadeOutput;   // (2102) c314lb 手の式の読み手を作った量へ（事前登録 8.）
             if (s.Inputs.Count == 0 && s.RecipeName.Length == 0) n++; else nOther++;
         }
         return (heads, output, n, nOther);

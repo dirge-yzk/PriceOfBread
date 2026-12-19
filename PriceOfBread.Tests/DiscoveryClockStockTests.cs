@@ -33,12 +33,12 @@ public class DiscoveryClockStockTests
             {
                 foreach (var p in r.Producers)
                 {
-                    if (!(p.Output > 0)) continue;
+                    if (!(p.MadeOutput > 0)) continue;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
                     foreach (var inp in p.Inputs)
                     {
                         if (!(inp.QtyPerOutput > 0)) continue;
-                        if (inp.GoodId == Catalog.AdvLaborId) w += p.Output * inp.QtyPerOutput;
-                        if (inp.GoodId == Catalog.AdvLaborId || inp.GoodId == Catalog.LaborId || inp.GoodId == Catalog.FarmLaborId) l += p.Output * inp.QtyPerOutput;
+                        if (inp.GoodId == Catalog.AdvLaborId) w += p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
+                        if (inp.GoodId == Catalog.AdvLaborId || inp.GoodId == Catalog.LaborId || inp.GoodId == Catalog.FarmLaborId) l += p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
                     }
                 }
             }
