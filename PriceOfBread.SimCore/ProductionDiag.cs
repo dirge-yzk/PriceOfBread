@@ -190,7 +190,7 @@ public static class ProductionDiag
                 double mc = EconomyStep.MineralSelfCost(s, region, coef, w) + EconomyStep.InputCostPerUnit(s, region, region, coef);
                 double price = region.Markets[s.GoodId].Price;
                 double profit = EconomyStep.ProfitFactor(s, price, mc, coef);
-                double fill = s.LastInputFill;
+                double fill = s.LastInputFill;   // (2102) 時刻 C（月の締めの後）に読む＝その月の届いた比（計画が使ったのは前の月の比・ずれは慣性の段に吸われる）
                 double invAdj = EconomyStep.InventoryAdjust(region, s.GoodId, coef);
                 sCap += s.Capacity;
                 sCapP += s.Capacity * profit;

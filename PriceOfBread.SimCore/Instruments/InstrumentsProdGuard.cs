@@ -171,7 +171,7 @@ public static partial class Instruments
         foreach (var r in w.Regions) ProdGuardAccs.Remove(r);
     }
 
-    /// <summary>試験の読み口：四半期の積みの写し（months から zeroClampQ まで 17 個・数の字）。</summary>
+    /// <summary>試験の読み口：四半期の積みの写し（months から dustHiV まで PgN＝28 個・数の字）。</summary>
     internal static string[] ProdGuardCells(World w, Region r)
     {
         var q = ProdGuardRaw(w, r);
@@ -180,7 +180,7 @@ public static partial class Instruments
         return o;
     }
 
-    /// <summary>試験の読み口（丸めなし）：四半期の積みの写し（17 個）。</summary>
+    /// <summary>試験の読み口（丸めなし）：四半期の積みの写し（PgN＝28 個）。</summary>
     internal static double[] ProdGuardRaw(World w, Region r)
     {
         ProdGuardAccs.TryGetValue(r, out var a);
