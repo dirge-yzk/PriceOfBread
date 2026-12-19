@@ -1,0 +1,45 @@
+(2088) c309ce 事前登録 ― 0 の 165 の出し直し（2 回目）：計器の階級の所得 ClsEarn に不在地主の請求を同じ階級で足す・検算の台本の規則 (e) と上限を直す（恒等・エンジンの値は変えない）
+署名：Claude Sonnet 5.5
+
+[0] 3 回の規則：(2085) の 1 回目は検算の台本の不備で門で外れた（腕 Z 1 回目・木 cfce4f842・class_s の 種 7・8・10 の 3 本）。これは 2 回目。実装の形は c308ce（頭 cde3996d0）のまま・直すのは台本。
+    材料の枝 origin/c308ce の実装（69eee6064）と試験（T3）を cherry-pick する。反証役 v の中を名乗る：1 回目は T3 の前提と (iii) を、新しい形の赤（t3.log）の後に書き換え、事前登録に追記を置かなかった。
+    今回の T3 の前提（請求＞0）と (i)(ii)(iii) の形は、この事前登録で腕の前に固定する（実装の後で書き換えない）。書き換えるなら〈結果の後の変更〉と名乗る。
+
+[1] 恒等の線・予言 0
+ 根：支出の側 ClsPaid は請求込み・所得の側 ClsEarn は正味（地代 rent−bill が Colonial.RemitAbsenteeRent で持ち主の Earned に入る）。class_s の earn−paid と f1s0 の残差が請求の分だけずれる。
+ 形：AddSpendClassPaid → AddSpendClassBill（Instruments.cs:513）に改め、同じ呼びで ClsPaid と ClsEarn の両方へ同じ階級で請求を足す。EconomyStep.cs:1691 は行の中の呼びの名だけを変える（行の数は変えない）。
+     エンジンの EarnedPerMonth・PaidPerMonth・地代・貯蓄・乱数・順序は変えない。計器が切れている時の計算量は 0。
+ 読み手が変わる表（ClsEarn の読み手は Instruments.cs の 531・1213・1415・2455 だけ。Runner・App・Display・POB_COEF・SaveGame に無し・grep 済み）：class_s の earnedPerMonth と savingsToEarnedMonths・nation_s の earnedTotalPerMonth・spend_s の kind=class の receiptPerMonth。
+ 検算の台本の直し（2 つ・scripts/instruments/c309ce/class_check.py）。規則 (e) は次の 1 つに決める：
+   (e) 〈再計算〉印字の比 savingsToEarnedMonths×印字の earnedPerMonth（＝貯蓄の再計算）が、基準と腕で相対 3e-9 以内。貯蓄（savingsStock）は宣言の外の列で、バイトで同じだから、比と所得は積が動かない形でしか動けない。
+     印字は有効 10 桁で丸めの最大は 4 つの値の和で約 2e-9＝3e-9 は丸めを通し、所得が印字の桁を超えて動くのに比が追わない行・比だけが桁を超えて動く行は通さない。
+     旧の (e)〈比が違う行は所得も違う〉は外す（1 回目の不一致の 3 行の形＝所得は同じ印字で比の最後の桁だけ動く行を通すため）。所得の印字が同じ行は d＞0 の検査と (d) を飛ばす（class_s だけ）。
+   (d) の上限：billAbs は四半期の月ごとの請求の和・所得の列は月平均＝上限は billAbs の和÷月数（absrent_s の months の最大・無ければ 3）。1 回目の台本は割らずに 3 倍ゆるかった（反証役 ce v の低 ②）。印字の丸めは 1.5e-9×|所得|。
+ 他の宣言は 1 回目のまま：(a) 見出し・行数、(b) 違ってよい列＝class_s の earnedPerMonth・savingsToEarnedMonths／nation_s の earnedTotalPerMonth／spend_s の kind=class の行の receiptPerMonth だけ、(c) 所得の印字が違えば腕が大きい。
+ 合流の腕 Z の宣言：--rewritten-tables class_s@scripts/instruments/c309ce/class_check.py,nation_s@scripts/instruments/c309ce/class_check.py,spend_s@scripts/instruments/c309ce/class_check.py（前の台本 m2075/class_check.py と c306sc/spend_check.py の宣言は置き換わる）。
+
+[2] 消す物：AddSpendClassPaid の名（Instruments.cs:513・EconomyStep.cs:1691 の 2 か所だけ・Tests／Runner／App／Display／scripts／POB_COEF／SaveGame に 0＝grep 済み）。残す物：ClsPaidAcc・内訳の行・AbsRentBill・地代の式。足す物：ClsEarnAcc（試験の読み口・internal）。
+ 名簿 抽象値の一掃_名簿.tsv：Instruments.cs に当たる行を grep した結果は 0 件＝触れない理由は無し（金額の足し算だけ）。
+ 他の線との重なり：ds は Transport.cs・InternationalMarket.cs・DustBoundaryTests。wp は Simulation.cs・HouseholdProductionTests ほか。hr は HouseholdLumberRingTests。zg は chk_trrail.py。
+   ce は Instruments.cs（:505-520 の口と注）・EconomyStep.cs:1691 の行の中・AbsRentInstrumentTests.cs・f1s0 の注・scripts/instruments/c309ce だけ＝重ならない。
+[3] 足す試験：AbsRentInstrumentTests.T3（盤は T2 と同じ）＝1 本。前提：請求＞0（Assert・盤が請求を生まなければ赤）。
+     (i) 持ち主の階級で ClsEarn−ClsPaid が、その階級の全ての層の（Earned−Paid の台帳の正味）の和に 1e-9 の相対で閉じる。
+     (ii) 同じ階級の貯蓄の月の増減に閉じの残差が請求の 1/100 以内で一致（盤で閉じなければ (i) だけを門にして (ii) は記録）。
+     (iii) ClsEarn の増え（呼びの前後）＝請求（absrent_s の billAbs）に 1e-6。
+   T1・T2 は緑のまま。
+ 突然変異（scripts/instruments/c309ce/mut.py・出力 measurements/m2088_20261219_mut_ce.txt・合格の行も書く）：
+   μ1 所得の側の足しを外す → T3 が赤（T1・T2 は緑）／μ2 別の階級（Noble）へ足す → T3 が赤／μ3 2 倍で足す → T3 が赤。
+ 紙の台本（scripts/instruments/c309ce/paper.py）の盤と予言（腕の前に固定）：
+   P1 基準の生（E:/PoB_work/keep_2085/base_ins）を両方の腕に渡す（種 6〜10・3 表）→ 全て 0
+   P2 armz1_class_rows.txt の形（1 回目の基準と腕の値を、同じ行へ差し替えた 2 本）→ 0
+   P3 合成〈所得の印字が同じで比の最後の桁だけ動く〉〈所得も 1 桁動く〉→ 0
+   P4 合成〈宣言の外の列（savingsStock・sizeK）が動く〉→ 1
+   P5 合成〈所得が 1e-6 動くのに比が動かない〉〈比だけが 1e-6 動く〉→ 1
+   P6 合成〈所得の差＝請求の和÷月数〉→ 0／〈その半分〉→ 0／〈その 2 倍〉→ 1／〈請求の和＝月数で割らない〉→ 1（旧の台本なら通る形）
+   台本の突然変異：(e) を旧の形へ戻すと P2 が 1 になり、(d) の割る数を外すと P6c が 0 になる（paper の結果と一緒に measurements/m2088_20261219_paper_ce.txt）。
+ 実際の腕の生でも 1 回確かめる：実装を入れた木で種 8 の計器つきの帯を 1 本回し（measure.sh 経由・合流の腕 Z とは別の確かめ）、基準の生に対し class_check.py が 3 表で 0（(d) を実の absrent_s で確かめる）。
+ ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表は ClsEarn への += を数えない見込み＝件数の変化なし（予言）。new MoneyStock( の件数・route_anchors.tsv の鍵の行は触れない（実装の後に grep を書く）。
+ 浮動小数の順序が変わる箇所：無し（計器の積算器への += だけ）。同じ盤面で旧と新の比較の食い違い：エンジン側 0。
+ spend_s の予言：kind=class の receiptPerMonth だけが増える。payPerMonth・kind=good／extra の行は変わらない。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m2085 と名乗り行を除いて全行一致（計器の表の差は上の 3 表の宣言だけ・腕 Z は全部の表で回す）。計算量の推定は変わらない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。全試験は最後の形で 1 回（SKIPINS=1・Tests.Ui 込み）。
