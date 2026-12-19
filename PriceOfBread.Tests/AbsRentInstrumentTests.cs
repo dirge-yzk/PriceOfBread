@@ -63,4 +63,47 @@ public class AbsRentInstrumentTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    [Fact]
+    public void T2_請求が立った月に_spendの首都の投資家の層の内訳の和が階級の行に閉じる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_absrent_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables(null);
+            var sim = new MultiNationSim([NationConfig.Britain(), WorldData.ByName("スペイン")], seed: 83) { DiplomacyFrozen = true };
+            var w = sim.Nations[1].World;
+            var col = w.Regions.First(r => r.Name == "ペルー");
+            Assert.Equal(RegionTier.Colonial, col.Tier);
+            var abs = col.Producers.Where(p => Colonial.AbsenteeRgo(col, p)).ToList();
+            Assert.True(abs.Count >= 1, "前提が崩れた：ペルー州に不在地主の産地が無い");
+            int oi = abs[0].OwnerPopIndex;
+            foreach (var p in abs)
+            {
+                p.Output = 0; p.DesiredOutput = 50.0; p.LastInputFill = 0;
+                double mc = EconomyStep.MineralSelfCost(p, col, w.Coef, w) + EconomyStep.InputCostPerUnit(p, col, col, w.Coef);
+                Assert.True(mc > 0);
+                col.Markets[p.GoodId].Price = Math.Max(col.Markets[p.GoodId].Price, 3 * mc);
+                foreach (var inp in p.Inputs) col.Markets[inp.GoodId].Stock = Math.Max(col.Markets[inp.GoodId].Stock, 1e6);
+            }
+            var local = col.Pops[oi]; local.SetSavings(0);
+            var inv = w.Region.Pops[w.Region.InvestorPopIndex]; inv.SetSavings(1e6);
+            local.ClassId = PopClass.Noble;   // 盤面：在地の持ち主を貴族の層に置く（首都の投資家は資本家＝層が違わないと付け直しは見えない）
+            Assert.NotEqual(local.ClassId, inv.ClassId);
+            w.WarmupFrozen = false;
+            Instruments.Begin(w);
+            foreach (var p in w.AllPops()) p.PaidPerMonth = default;   // 盤面：今月の支払いを 0 から数える
+            EconomyStep.Run(col, w.Coef, 1.0, w.Bank, w);
+            Instruments.MonthClose(w);
+            var c = Instruments.AbsRentCells(w, col);
+            double bill = double.Parse(c[1], System.Globalization.CultureInfo.InvariantCulture);
+            var buf = Instruments.SpendBuf(w);
+            double sum = 0; for (int k = 0; k < Instruments.SpendW; k++) sum += buf[(inv.ClassId * Instruments.SpendW + k) * 4];
+            double cls = Instruments.ClsPaidAcc(w, inv.ClassId);
+            _out.WriteLine($"請求(計器)={bill:G8}・内訳の和={sum:G10}・階級の行={cls:G10}");
+            Assert.True(bill > 1e-6, "前提が崩れた：請求が立たない");
+            Assert.True(Math.Abs(sum - cls) <= 1e-9 * Math.Max(1.0, Math.Abs(cls)), $"内訳の和 {sum} が階級の行 {cls} に閉じない（差 {sum - cls}・請求 {bill}）");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
 }
