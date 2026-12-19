@@ -320,3 +320,7 @@
 ## (1493) c163pn
 - 旗 RailProcureNational（旧 1.0・(1407) c150rp・Coefficients.p04_trade.cs）を焼き込んで消した：BuyPaired の局所 nationalOn を外し、州の在庫で足りない分は必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。
 - 試験の口 ProcureNational（エンジンの呼び手 0）を消した。機構の説明の注は ProcureNationalFrom へ移し、ProcureNationalFrom を internal にした（試験が NationalSource と並べて直に呼ぶ・中身は同じ）。番人 RailProcureNationalTests（T1 の旗 0 の対照は試験が自分で数える前提へ）。
+
+## (2086) c309ds
+- 船と線路の買いの塵の桁の崖を消した（設計 D:/PoB_work/spare_1205/root1219_constr.md 版 3 の 1-4・00一覧〈次の波（波309〜）〉の線 塵 (e)）：ShipWantPerRegion の〈1 単位の数が 1e-9 以下なら 0〉を〈0 以下なら 0〉へ、BuyToward の船の枝の〈買えた量が 1e-9 以下なら容量に足さない〉を〈0 以下なら足さない〉へ、BuyPaired の〈財ごとの買えた量が 1e-9 以下なら線路に足さない〉と ProcureNationalFrom の〈買えた量が 1e-9 以下なら 0 を返す〉を〈0 以下〉へ（払いの済んだ塵の買いを捨てない）。比べの形は今の形のまま（NaN の通り方を変えない）。ShipWantPerRegion の要約の注と BuyToward の注〈差 0 以下〉も直した。
+- 残した同じ型の境界（:72・:81・:95・:170・:214-215・:235・:260・:263・:292・:319）は設計の外。BuyPaired の :270 は残る境界の下では塵の量が届かない（形を :322 と揃えただけ）。機構の盤 PriceOfBread.Tests/DustBoundaryTests.cs（D3・D4・D5）・事前登録 measurements/m2086_20261219_prereg_ds.txt。(2081) c308ds の同じ形（4 か所）は門で外れた 1 回目（保留の紙 measurements/m2085_20261219/held_c308ds.txt）。
