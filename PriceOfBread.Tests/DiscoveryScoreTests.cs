@@ -243,7 +243,6 @@ public class DiscoveryScoreTests
             Assert.True(only.Transmit > 69.9 && only.Tech == 0 && only.Need == 0, $"前提が崩れた（{only}）");
             Discovery.Step(w, viewLow, w.Coef);
             Assert.False(w.Discovered[row], $"{w.SelfPower?.Name}：伝わりだけで解禁した");
-            DiscoveryPremise.FullOwn(w.Coef);   // 自国の項 C≈1（既定の Am では開幕の技師が少なく C≈1e-4）
             var both = Discovery.Evaluate(w, viewHigh, w.Coef)[row];
             if (!(both.Score >= Discovery.GateScore)) continue;
             reached++;
@@ -1336,7 +1335,7 @@ public class DiscoveryScoreTests
         Assert.False(w.Discovered[row], "前提が崩れた（英が人絹を発見済み）");
         Assert.True(AliveIn(w, g), "前提が崩れた（英の絹織物の市場が死んでいる）");
         var view = DiscoveryPremise.OpenClock();   // ★(474) 旧は w.TechLevel＝難易度の2倍（旗0の盤面）
-        Assert.True(DiscoveryPremise.OwnShare(w, row, 0.8, view), "前提が崩れた（英の絹織物の産業に高度労働力の雇用が無い＝自国の項 C を立てられない）");
+        Assert.True(DiscoveryPremise.HasParentEngineers(w, row, view), "前提が崩れた（英の絹織物の産業に高度労働力の雇用が無い＝自国の項 C を立てられない）");
         double pl = w.NominalOf(1.0);
         w.DiscoveryPrice = Discovery.InstantRealPrices(w);   // 平滑化した値段＝瞬間の値段
         var ro = new (double Replaced, double Cost)[Catalog.Discoveries.Length];

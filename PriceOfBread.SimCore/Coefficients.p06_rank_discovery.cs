@@ -91,11 +91,8 @@ public sealed partial class Coefficients
     public double DiscoveryNeedHalfSite = 0.04;     // 産地の発見（大鉱床・植林＝Catalog.Sites）の必要性の半分点＝強度がこの値で35
     public double DiscoverySiteFindHalfPop = 10;     // 産地の見つける力の人の半分点（1単位=1000人）＝技術力＝70×min(1, 技術水準÷難易度)×N÷(N＋これ)（N＝鉱床は入植者〔中核民族の人数〕・植林は住民）
     public double DiscoveryEngineerHalfPerMonth = 3.42; // 発見の技術力の置き換え（段3・既定で点火）＝技術力＝70×A÷(A＋これ×d)×押し（A＝その発見の親の産業の生産者が雇った高度労働力の月あたりの量・d＝(行の年代−1780)÷10・d≦0 の行は 1）
-    public double DiscoveryClockWorldPerMonth = 7854.08;  // 発見の時計の細い傾斜（枝 dk・2026-10-20 腕 B の採用で既定 0→7854.08＝予備計測の規則から。0 以下＝旗＝(415) の式のまま）＝d＞0 の行の技術力＝70×S×C・S
-    public double DiscoveryClockRampWidth = 0.1;    // DiscoveryClockWorldPerMonth が正のときだけ読む
-    public double DiscoveryOwnHalfPerMonth = 12.5677;     // 単位は W0 と同じ
-    public double DiscoveryClockStock = 1;          // (1762) c226ck 旗（波226 既定 1）。1＝時計を知識の在庫（世界の高度労働の使用÷全ての労働の使用＝比を四半期ごとに積んだ月数）で読む・0＝旧の道（絶対量 W÷(W0·d)）
-    public double DiscoveryClockRefShare = 0.0215;  // (1762) 旗 1 の時計の参照の比 w_ref（DiscoveryClockWorldPerMonth の置き換え）＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
+    public double DiscoveryClockRampWidth = 0.1;    // 在庫の時計の傾斜の幅（技師の項と RefShare とこれが正のときだけ時計が動く）
+    public double DiscoveryClockRefShare = 0.0215;  // (1762) 在庫の時計の参照の比 w_ref＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
     // (1951) c277eq 旗 RecipeEquipment は焼き込んだ（レシピごとの設備の道だけ）。
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35

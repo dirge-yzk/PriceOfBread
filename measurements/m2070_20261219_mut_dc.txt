@@ -1,0 +1,7 @@
+(2070) c305dc 突然変異（使い捨ての木・scripts/instruments/c305dc/mut.py・木 3592c11fa）
+mu1 FullyQualifiedName~DiscoveryClockStockTests
+失敗!   -失敗:     5、合格:     1、スキップ:     0、合計:     6、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
+mu2 FullyQualifiedName~RetiredNameRosterTests
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu3 FullyQualifiedName~DiscoveryClockTests
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
