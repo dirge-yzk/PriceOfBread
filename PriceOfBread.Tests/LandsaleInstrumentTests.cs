@@ -202,21 +202,31 @@ public class LandsaleInstrumentTests
 
     private static void SameRel(double actual, double copy, string msg) => Assert.True(Math.Abs(actual - copy) <= 1e-12 * Math.Max(Math.Abs(actual), Math.Abs(copy)), $"{msg}: 実際 {actual:R} 写し {copy:R}");
 
-    /// <summary>T8（★(995)・a）塵の買い手だけ（貯蓄 5e-10×3）：Pop.Take は保有 1e-9 以下を拒む＝実際 0・写し 0（塵の述語を外せば写しが 1.5e-9 で赤）。</summary>
+    /// <summary>T8（★(995)・a）塵の買い手だけ（貯蓄 5e-10×3・V 216）：(2098) Pop.Take の保有の床を消した＝φ＝ΣS÷P で各買い手が貯蓄の全てを払う＝実際＝写し＝1.5e-9（手で数えた値）。
+    /// 写しの塵の述語を 1e-9 に戻すと写し 0 で赤・Take の床を戻すと実際 0 で赤。</summary>
     [Fact]
     public void T8_塵の買い手だけ()
     {
-        var (act, copy, rel) = SaleBoard(5e-10, 5e-10, 5e-10, 216);
-        Assert.Equal(0.0, act);
-        Assert.Equal(0.0, copy);
-        Assert.Equal(0.0, rel);
+        var (act, copy, _) = SaleBoard(5e-10, 5e-10, 5e-10, 216);
+        Assert.True(Math.Abs(act - 1.5e-9) <= 1e-12 * 1.5e-9, $"実際 {act:R}");
+        SameRel(act, copy, "T8");
     }
 
-    /// <summary>T9（★(995)・b）塵と塵でない買い手が混ざる（9e-10・2e-9・0・V 1e-9）：ΣS＝2.9e-9・φP＝1e-9＝買い手 2 の払いは 1e-9×2÷2.9＝6.9e-10（手で数えた値）。塵は払えない。</summary>
+    /// <summary>T8s（(2098)）T8 を 1e-289 倍に縮めた盤（貯蓄 5e-299×3・V 216）：実際＝写し＝1.5e-298。写しの述語を 1e-12 に置く突然変異（T8 では効かない）を赤にする。</summary>
+    [Fact]
+    public void T8s_縮めた塵の買い手だけ()
+    {
+        var (act, copy, _) = SaleBoard(5e-299, 5e-299, 5e-299, 216);
+        Assert.True(Math.Abs(act - 1.5e-298) <= 1e-12 * 1.5e-298, $"実際 {act:R}");
+        SameRel(act, copy, "T8s");
+    }
+
+    /// <summary>T9（★(995)・b）塵と塵でない買い手が混ざる（9e-10・2e-9・0・V 1e-9）：ΣS＝2.9e-9・φP＝1e-9＝買い手 1 は 1e-9×0.9÷2.9・買い手 2 は 1e-9×2÷2.9＝和 1e-9（手で数えた値）。
+    /// (2098) 保有の床を消した＝塵の買い手 1 も払う（旧は 6.9e-10）。</summary>
     [Fact]
     public void T9_塵と塵でない買い手()
     {
-        double want = 1e-9 * 2.0 / 2.9;
+        double want = 1e-9 * 0.9 / 2.9 + 1e-9 * 2.0 / 2.9;
         var (act, copy, _) = SaleBoard(9e-10, 2e-9, 0, 1e-9);
         Assert.True(Math.Abs(act - want) <= 1e-9 * want, $"実際 {act:R} 手の値 {want:R}");
         SameRel(act, copy, "T9");

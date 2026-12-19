@@ -42,7 +42,7 @@ public class InvariantTests
 
     /// <summary>M7（2026-09-11）：pop への配分の唯一定義＝Pop.Distribute（2026-10-01 段4g に World.Distribute から移した・旧 Diplomacy の同文複製を削除・2026-09-28 に Colonial.DistributeToPops もここへ畳んだ＝全POP×頭数は呼び手が集合を名乗る）。
     /// Σ⊿Savings==amount（保存）・受け手不在（総人口0）で amount をそのまま返す・
-    /// 1e-12 以下と NaN は配らず 0 を返す（否定形ガード＝Invariants の許容 1e-8×scale 未満）。</summary>
+    /// 額が 0 か NaN なら配らず 0 を返す（否定形ガード・額の大きさの床は無い＝微小な額も配り切る）。(2098) 注を今の式に合わせた（重みの和の境界は 0 より大）。</summary>
     [Fact]
     public void popへの配分は保存し受け手不在は返す()   // ★2026-09-28：分離で凍結した州（Region.Seceded）の腕は経路ごと削除（処理の一元化 段2 束3・作者裁定 g）
     {

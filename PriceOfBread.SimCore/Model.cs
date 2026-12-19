@@ -171,7 +171,7 @@ public sealed class Pop
         if (!double.IsNaN(totalKnown) && !PopWindow.Verify) total = totalKnown;   // (1575) S01-055 呼び手（World.Transfer）が同じ並び・同じ順で求めた和
         else if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
-        if (!(total > 1e-9)) return amount;
+        if (!(total > 0)) return amount;   // 割り算 cum÷total の 0 避け（和が 0 か数でない値なら配らずに返す・(2098) 旧の 1e-9 の崖を消した）
         // (1543) 取り分＝重みの累計の割合の差。累計は total と同じ順に足す＝最後は比 1 で upTo＝amount（配り切る）。
         // 累計は減らない＝取り分の符号は amount と同じ・重み 0 はちょうど 0（旧の〈最後だけ amount−done〉は端数で符号が反転した）。
         double cum = 0, prev = 0;
@@ -200,7 +200,7 @@ public sealed class Pop
                 if (!double.IsNaN(heldKnown)) PopWindow.Check("払い手の保有の合計", heldKnown, held);
             }
             double take = Math.Min(amount, held);
-            if (!(take > 0) || !(held > 1e-9)) return 0;
+            if (!(take > 0)) return 0;   // take＝min(額, 保有)＞0 なら保有≧take＞0（下の割り算は 0 割りにならない・数でない保有は Math.Min が数でない値でここ）・(2098) 旧の保有の床 1e-9 を消した
             if (PopWindow.Verify) PopWindow.GuardWrite("取り立て");
             foreach (var p in payers) { double s = take * (Math.Max(0, p._savings.Value) / held); p._savings -= new MoneyStock(s); moved += s; taken?.Add(s); if (Instruments.On) Instruments.Sav(p, Instruments.SavKind.Take, -s); }
             return moved;
