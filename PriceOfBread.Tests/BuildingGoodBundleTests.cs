@@ -203,13 +203,15 @@ public class BuildingGoodBundleTests
             var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
-            if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; break; }
+            if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; p.ConstructionPayPerDay = World.FactoryPayPerDay(p.GoodId, w.Coef, out _); break; }   // 工賃も実際の着工（World.BuildFactory）と同じ満額に置く＝素材の量に掛かる比 ρ が 0 にならない
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
             return new[] { Catalog.BuildingId }.Select(g => r.Markets[g].LastDemand).ToArray();
         }
+        // 比べは旗を読まない＝着工の有無だけ（資本家の建設の月でも建造物の需要は正＝b[0] > 0 だけでは工場建設の道を見ない）。突然変異：AccumulateFactoryBuild を空にする・ConstructionLeft の条件を偽にする（scripts/instruments/c311bt/）で赤。
+        var a = Month(false);
         var b = Month(true);
-        Assert.True(b[0] > 0, $"着工中の生産者がある月に建造物の需要が立たない（{b[0]}）");
+        Assert.True(b[0] > a[0], $"着工中の生産者があっても建造物の需要が増えない（{a[0]} → {b[0]}）");
     }
 
     /// <summary>国庫の近代化投資の按分の重み（World.StateInvestWeight）の在庫の単位数も同じ組（手の値）。</summary>
