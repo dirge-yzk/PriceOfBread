@@ -18,3 +18,10 @@
     腕 Z を省ける理由：SimCore 0 行・試験の数不変。合流で IL が一致すれば腕 Z を省く。合わせた木が線の全試験の木と 0 行なら ⓪ も省く。
     浮動小数の順序が変わる箇所：なし。
 [5] 合流が IL 一致を確かめたら採る。ヌル腕・M・S11・素の 5 種は回さない。
+
+[追記 00:5x] 結果の後の変更と名乗る（P1 は外れた）。
+    戻した Assert を今の main で回すと赤：a[0]＝b[0]＝0.2594124965050263（完全に同じ）。
+    原因（読み）：試験の置き方が ConstructionLeft = 8 だけで ConstructionPayPerDay を置かない＝EconomyStep.AccumulateFactoryBuild の u に掛かる World.ConstructionRatio（p.ConstructionPayPerDay ÷ FactoryPayPerDay）が 0 になり、着工の素材の需要が 0。(1953) 以後の置き方の古さ（試験のバグ）。エンジンの欠陥ではない（実際の着工 BuildFactory は World.cs:1453 で ConstructionPayPerDay を置く）。
+    区分（㊴）：試験のバグ（試験の置き方の欠け・★(743) の区分で名乗れる・Assert の式と文は変えない）。旧の盤面に番人を固定する形に当たらない理由：旗も旧の規則も読まず、置き方を実際の着工（World.cs:1453）に揃えるだけ。
+    直し：着工ありの時だけ p.ConstructionPayPerDay = World.FactoryPayPerDay(p.GoodId, w.Coef, out _)（満額＝ρ 1）を足す。直しは試験だけの別のコミット。
+    直しを外す突然変異（置き方を元へ）で赤は上のとおり確認済み（今の赤そのもの）。μ1〜μ3 の予言は不変。
