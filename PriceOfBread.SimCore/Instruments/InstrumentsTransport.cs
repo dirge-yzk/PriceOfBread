@@ -638,8 +638,8 @@ public static partial class Instruments
             if (!potOk) a.G1FormulaViol++;
             if (!outOk) a.G1FormulaOutViol++;
         }
-        // G3 の計器の線路の分：エンジンの倍率に合った方の式の φ で組む（潜在量の比が先・合わず産出の比が合えばそちら＝旗を読まない・(1137)）。旗 0 は旧と同じ式・同じ値
-        if (!potOk && outOk) { phi = phiOut; terr = terrOut; }
+        // G3 の計器の線路の分：エンジンは産出の比だけを使う（旗 RailNeedByOutput は (1682) で焼いた）ので、産出の比が倍率に合えばその φ で組む。合わない側だけ潜在量の比の φ のまま（潜在量の比の φ は g1FormulaViol も読む）
+        if (outOk) { phi = phiOut; terr = terrOut; }
         if (terr > 0 && phi > 0) a.InsRail += landFreight * (phi * rl / terr);
     }
 
