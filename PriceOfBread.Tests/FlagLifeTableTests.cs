@@ -52,7 +52,7 @@ public class FlagLifeTableTests
     {
         var c = new Coefficients();
         var rows = Rows();
-        Assert.True(rows.Count >= 82, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");   // (2070) c305dc DiscoveryClockStock の行を消した・(1984) c285m2 PrivilegeStripMilitancy の行を消した＝95→94・(2047) c299sr SilverRushEnabled の行を消した＝88→87・(2023) c292hc 5 本の行を消した＝94→89・(2027) c293ep EduProducersCoexist の行を消した＝89→88・(2050) c300cd OpeningColonyDominanceFull の行を消した＝87→86・(2055) c301rd ReturnedDominanceFull の行を消した＝86→85・(2058) c302ia InvadeSparesAlly の行を消した＝85→84・(2062) c303gs FactoryBuildPriceGateScale の行を消した＝84→83
+        Assert.True(rows.Count >= 81, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");   // (2078) c307fk FactoryBankruptcyEnabled の行を消した（82→81）・(2070) c305dc DiscoveryClockStock の行を消した・(1984) c285m2 PrivilegeStripMilitancy の行を消した＝95→94・(2047) c299sr SilverRushEnabled の行を消した＝88→87・(2023) c292hc 5 本の行を消した＝94→89・(2027) c293ep EduProducersCoexist の行を消した＝89→88・(2050) c300cd OpeningColonyDominanceFull の行を消した＝87→86・(2055) c301rd ReturnedDominanceFull の行を消した＝86→85・(2058) c302ia InvadeSparesAlly の行を消した＝85→84・(2062) c303gs FactoryBuildPriceGateScale の行を消した＝84→83
         foreach (var r in rows)
         {
             Assert.Equal(9, r.Length);   // 名・既定・種類・点けた波・焼く期限・出どころ＋扱い・効き・注（作者 12-14・台帳 A086）
@@ -71,12 +71,13 @@ public class FlagLifeTableTests
     }
 
     [Fact]
-    public void 母集合はint_bool_Shareの欄も読み表から外した行を不足に出す()
+    public void 母集合はint_Shareの欄も読み表から外した行を不足に出す()
     {
         var names = Rows().Select(r => r[0]).ToList();
         Assert.Empty(MissingFrom(names));
-        // 型ごとに 1 本ずつ（int・bool・Share・double）外した表で不足に出る＝広げる前の読み方（double だけ）では int・bool・Share の 3 本は出ない
-        foreach (string n in new[] { "AntiHegemonExtraAlliances", "FactoryBankruptcyEnabled", "NationalizationStateShare", "TargetStockBuffer" })
+        // 型ごとに 1 本ずつ（int・Share・double）外した表で不足に出る＝広げる前の読み方（double だけ）では int・Share の 2 本は出ない。bool の見本だった FactoryBankruptcyEnabled は (2078) で焼いた＝今の Coefficients に bool の欄は無い（母集合の読み InPopulation は bool を含んだまま残す）
+        Assert.Empty(typeof(Coefficients).GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => f.FieldType == typeof(bool)).Select(f => f.Name));
+        foreach (string n in new[] { "AntiHegemonExtraAlliances", "NationalizationStateShare", "TargetStockBuffer" })
         {
             var f = typeof(Coefficients).GetField(n)!;
             Assert.True(f is not null && InPopulation(f), $"試験の前提：{n} が母集合の型にある");
