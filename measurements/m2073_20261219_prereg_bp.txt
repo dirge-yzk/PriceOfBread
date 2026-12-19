@@ -1,0 +1,16 @@
+(2073) c306bp 事前登録（恒等・試験だけ・0 の 164）
+[1] 恒等の線。SimCore・Tests.Ui の差は 0 行。予言：腕 Z は要らない見込み（試験だけの追加）。足す試験 +3（4254 -> 4257）。
+[2] 消す物は無い。足す物＝PriceOfBread.Tests/BuildAffordPriceLevelTests.cs（新）。
+    見張る窓口（grep し直した行）：EconomyStep.cs:2172（AccumulateFactoryBuild の buildAfford）・World.cs:1474（ConstructionMaterialPerMonth の u）・World.cs:1502（StepConstruction の buildAfford）。
+    見張らない読み手：EconomyStep.cs:2263・World.cs:1549（建設の採算の別の問い合わせ＝州の値段÷（参照×PriceLevel）で PriceLevel を正しく使う側）・InstrumentsArms.cs:80（計器）。
+    PriceLevel の口：Region.PriceLevel は public フィールド（Model.cs:647）＝試験から直に置ける。
+    名簿 抽象値の一掃_名簿.tsv：PriceLevel の行（47 番・48 番）は SimCore の本体の記録欄。試験は読むだけで名簿の件数に当たらない。new MoneyStock( の件数は SimCore で 62＝変わらない。
+    他の線との重なり：c306sc は AbsRentInstrumentTests.cs・WriterRatchetTests.cs・EconomyStep.cs:1689 付近、c306rp は RagPaperRecipeTests ほか。c306bp の新ファイルは重ならない。
+[3] 試験（盤面＝FactorySlotLinkTests.Make の世界を 2 つ作り、違いは区の PriceLevel だけ＝1.0 と 2.0。建設の束 4 財の市場の値段は参照価格×FactoryBuildPriceCeil で同じ＝採算が 0.5 付近。着工中の工場を置く。前提で採算が 0.1〜0.9 であることを Assert）：
+    T1 ConstructionMaterialPerMonth が 2 つの盤で等しい   <- μ2（World.cs:1474 の u に r.PriceLevel を掛ける）で赤
+    T2 StepConstruction の後の ConstructionLeft の減りが等しい <- μ3（World.cs:1502 の buildAfford に PriceLevel を掛ける）で赤
+    T3 EconomyStep.Run の後の建設の束の最初の財の LastDemand の増えが等しい <- μ1（EconomyStep.cs:2172 の buildAfford に PriceLevel を掛ける）で赤
+    ソースを走査する番人の点検（㉘）：走査する番人は足さない・件数の予言 0。
+    門は旗 0 で落ちることを紙で確認＝何もしない実装では、3 窓口とも PriceLevel を読まないので緑（番人は現状を固定する物）。意味ある赤は μ1〜μ3 のみ。
+[4] 宣言：--tests-delta +3。腕 Z は試験だけなので回さない見込み（合流が判断）。浮動小数の順序が変わる箇所は無い（SimCore 0 行）。
+[5] 門＝新しい試験が main で緑・μ1〜μ3 で赤・全試験（最後の形で 1 回）が緑。A102・A113 は当てない。
