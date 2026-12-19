@@ -1,0 +1,33 @@
+(2079) 合流（波307・上書き 32 の 2 波目・2 の 89 の 1 波目）の予言（merge の前にコミット）
+書き手 Opus 5.5（合流）。基点 664e832e9（origin/main）。線の頭：c307fk ca9cfc48e・c307ft 95be5db15・c307lm 3dc6e9e32（入れない）。
+作ったフォルダ：D:/PoB_work/m2079_work（印・⓪・下書き）・D:/PoB_work/wt_m2079（枝 m2079＝push する木）・D:/PoB_work/ident_m2079z（腕 Z）。この後に作る物は記録に書く。
+
+[0] 入れる線と外す線（merge の前に決める）
+- 入れる：恒等の線 c307fk (2078)〔A112 の旗 FactoryBankruptcyEnabled を焼き込む・SimCore 2 ファイル・線のフルスイート 4260 は件数の下限 1 本の赤→試験だけの直し a54d421ca の後に当たったクラスが緑〕。
+- 入れる：恒等の線 c307ft (2077)〔財政の表の税の 4 行を台帳の税へ揃える・Display だけ・SimCore 0 行・線のフルスイート 4261 緑（木 95be5db15）〕。
+- 外す：挙動の線 c307lm (2076)〔線が自分で〈採らない〉と名乗った・腕の前の反証役 pv の高（追記1 の (3) が事前登録の (i) と食い違う）が晴れない〕＝枝 origin/c307lm を保留の材料として残す（held_c307lm.txt）。
+- 返らなかった：挙動の線 c307ds（線 塵）＝origin に枝が無い・報告が無い＝入れない（held_c307ds.txt に書く）。
+- これで挙動の線は 0 本＝基線は m2075 のまま。M・S11・素の 5 種（基準の替え）は回さない（挙動を採らないので B5 を替えない）。
+- 消す名の突き合わせ（README ★(773)）：fk が消す名 FactoryBankruptcyEnabled は origin/c307ft・origin/c307lm で基点と同じ 4 か所だけ（新しい読み手 0）。ft は名を消さない。
+- 計器の列：足した列 0。
+
+[1] merge：予言 → c307fk → c307ft（木 A＝⓪・腕 Z・push する木）。merge-tree の重ねで衝突 0。
+
+[2] ⓪（木 A・split_suite.sh・SKIPINS=1・腕 Z と同時＝挙動の線の無い回）：試験 4261（4260＋1〔ft の Tests.Ui の 1 本〕）＝Category!=FullLength 3898＋Tests.Ui 363・
+    --list-tests と一致・失敗 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 違反なし。赤なら持ち主の線を外して回し直し、腕 Z を捨てる。
+
+[3] 腕 Z（木 A・ARMB=5:6・段 1〔stage.py＝基準 d68e0cdb5 との差 121 本・段 2 の条件 0 本〕・D:）：
+    宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s
+         --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py
+         --tests-delta 1
+    （前からの宣言だけ＋ft の試験 1 本。fk と ft の事前登録の [4] は宣言なし）
+    予言〈判定: 恒等〉＝素の 5 種は本文が全行一致・.cost の件数の行と推定が一致（推定 231.6 秒のまま）・計器つきの種 6〜10 の SMALL の表はバイト一致か既知の揺れ。
+    fk は短絡評価の先頭の定数 true の項を外すだけ＝小数の順は変わらない。EconomyStep.cs の行の数は同じ＝CallerLineNumber の鍵は動かない。
+    Coefficients.cs は 1 行減るが、計器の呼んだ行の鍵は Coefficients.cs に無い（予言）。ft は Display だけ＝シミュの出力に入らない。
+    試験 Category!=FullLength 4261・FullLength 6。
+    不一致なら：式や順を組み替えた恒等の線（fk）を外した木で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本で止める。
+
+[4] 止める線と記録の段：挙動の線が無いので、止める線は ⓪ の赤と腕 Z の不一致だけ。記録の段は無し（M・S11 を回さない）。
+[5] 素の 5 種：腕 Z の腕 a が素の 5 種を回す（成績表 b5 は替えない）。計算量の推定は腕 a の .cost で読む（231.6 秒の予言）。
+[6] ident.cfg：TESTS_NONFULL 4260→4261・STAGE_BASE を木 A の merge の頭へ。BASE_COMMIT・INSRAW・成績表・NG は m2075 のまま。
+[7] 後のフルスイート：push する頭の SimCore・Tests・Tests.Ui が ⓪ の木から 0 行なら回さない（記録だけのコミットの予定）。走査の束は最後の頭で回す。
