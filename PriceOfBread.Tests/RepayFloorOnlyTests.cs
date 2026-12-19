@@ -27,8 +27,17 @@ public class RepayFloorOnlyTests
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);
         foreach (var r in w.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
         w.LastTariffRevenuePerClearing = w.NominalGdpPerMonth.Value;
-        Month(w, 0.5, -Ample);   // r＜1 の月に起債
-        Assert.True(w.GovDebt.Value > 2e3, $"前提が崩れた：起債が立っていない（{w.GovDebt}）");
+        // (2102) c314lb 事前登録 8.：前提〈GovDebt が 2e3 を越える〉を〈起債の前後の GovDebt の差が満額の 1 件の額と相対 1e-9〉へ（作った量で数えた国内総生産で 1 件の額が下がった＝額の大きさは試験の目的の外）。
+        //   Month を Fiscal.Step と Fiscal.Borrow の間で分け、Borrow の直前に期待の額を読み、門・持ち金・不足の 3 つの前提を名指しで確かめる（後ろの Assert は替えない）。
+        w.FiscalFundingRatio = new Share(0.5); Fiscal.Step(w, w.Coef, -Ample);   // r＜1 の月に起債
+        double expected = Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, w.Coef);
+        Assert.True(expected > 0, $"前提が崩れた：満額の 1 件の額が 0（{expected}）");
+        Assert.True(Fiscal.BorrowGateOpen(w, w.Coef), "前提が崩れた：起債の門が閉じている");
+        Assert.True(CapitalMarket.InvestorSavings(w) * w.Coef.BondAppetite.Value >= expected, $"前提が崩れた：持ち金（投資家の貯蓄×国債の割合 {CapitalMarket.InvestorSavings(w) * w.Coef.BondAppetite.Value}）が 1 件の額 {expected} に届かない");
+        Assert.True(Ample >= expected, "前提が崩れた：不足が 1 件の額に届かない");
+        double debt0 = w.GovDebt.Value;
+        Fiscal.Borrow(w, w.Coef, -Ample);
+        Assert.True(Math.Abs(w.GovDebt.Value - debt0 - expected) <= 1e-9 * expected, $"前提が崩れた：起債が立っていない（{w.GovDebt}・期待 {expected}）");
         return w;
     }
 

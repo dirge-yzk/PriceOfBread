@@ -65,7 +65,15 @@ public class OpportunityUnempOnceTests
         Region ra = a.World.Regions[ri], rb = b.World.Regions[ri];
         var ca = a.World.Coef; var cb = b.World.Coef;
         double ua = UnempShare(ra), ub = UnempShare(rb);
-        Assert.True(ub - ua >= 0.03, $"前提が崩れた：失業が上がらない（対照 {ua:G4}・止めた {ub:G4}）");
+        // (2102) c314lb 事前登録 8.：前提〈ub−ua が 0.03 以上〉を〈L_c が 0.03 以上〉かつ〈ub が ua より大きい〉へ（盤の値を見る前に決めた読み方）。
+        //   L_c＝対照 a の同じ州で、止めた作り手（労働の財でない作り手）が最後の月に受け取った労働力（Output×労働の投入の量×その労働の財の配り率）の和÷州の労働力の作った量の和。
+        double lcGot = 0, lcMade = 0;
+        foreach (var pr in ra.Producers)
+            if (!Catalog.IsLaborGood(pr.GoodId)) foreach (var inp in pr.Inputs) if (Catalog.IsLaborGood(inp.GoodId)) lcGot += pr.Output * inp.QtyPerOutput * ra.Markets[inp.GoodId].LastRation.Value;
+        foreach (var g in ra.Goods) if (Catalog.IsLaborGood(g.Id)) lcMade += ra.Markets[g.Id].LastProduced;
+        double lc = lcMade > 0 ? lcGot / lcMade : 0;
+        Assert.True(lc >= 0.03, $"前提が崩れた：止めた作り手の労働力の割合 L_c {lc:G4} が小さい（対照 {ua:G4}・止めた {ub:G4}）");
+        Assert.True(ub > ua, $"前提が崩れた：失業が上がらない（対照 {ua:G4}・止めた {ub:G4}）");
         Assert.True(AvgDiscontent(rb, cb) > AvgDiscontent(ra, ca), "前提が崩れた：稼ぎ→充足→不満度の道が動かない");
         foreach (var (r, c, tag) in new[] { (ra, ca, "対照"), (rb, cb, "止めた") })
         {
