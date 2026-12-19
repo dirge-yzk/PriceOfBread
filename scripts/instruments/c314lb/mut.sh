@@ -6,7 +6,7 @@ P=scripts/instruments/c314lb/mut_patch.py
 B=PriceOfBread.Tests
 FIL="FullyQualifiedName~$B.ProduceAtClearingTests|FullyQualifiedName~$B.BuyShadowInstrumentTests.T1_|FullyQualifiedName~$B.PaySalesProducerBookTests"
 : > "$OUT"
-for M in BASE M1 M2 M3 M4 M5 M6 M7 M8 M9; do
+for M in ${MUTS:-BASE M1 M2 M3 M4 M5 M6 M7 M8 M9}; do   # MUTS で回す名を選べる
   git checkout -q -- PriceOfBread.SimCore PriceOfBread.Tests
   if [ "$M" != BASE ]; then python -I -X utf8 $P "$M" > /dev/null || { echo "$M PATCHFAIL" >> "$OUT"; continue; }; fi
   dotnet build $B -c Release --artifacts-path "$ART" > "$OUT.$M.build" 2>&1 || { echo "$M BUILDFAIL" >> "$OUT"; continue; }
