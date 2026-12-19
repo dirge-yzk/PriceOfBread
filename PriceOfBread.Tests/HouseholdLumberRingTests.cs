@@ -45,6 +45,8 @@ public class HouseholdLumberRingTests
         Assert.Equal((Catalog.TimberId, 1.0), (home.Inputs[0].GoodId, home.Inputs[0].QtyPerOutput));
         Assert.Equal((Catalog.FarmLaborId, 0.4), (home.Inputs[1].GoodId, home.Inputs[1].QtyPerOutput));
         Assert.True(home.Output > 0, $"家内工業の製材の行が作らない（計画 {home.Output}）");
+        // 能力が正（農民の頭数×生産性の式から来る）＝計画の追従の名残り（能力 0 でも計画は数か月かけて下がる）で通らない形（μ3 の読み）
+        Assert.True(home.Capacity > 0, $"家内工業の製材の行の能力が 0（{home.Capacity}）");
         // 席の道が作れる量（能力の和）を超えて製材が作られる＝超えた分は席の道の外（家内工業の行）から入った
         Assert.True(r0.Markets[Catalog.LumberId].LastProduced > seatCap, $"席の道の外から製材が入らない（作った {r0.Markets[Catalog.LumberId].LastProduced}・席の能力 {seatCap}）");
         Assert.True(r0.Markets[Catalog.BuildingId].LastProduced > 0, $"建造物が作られない（{r0.Markets[Catalog.BuildingId].LastProduced}）");
