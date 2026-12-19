@@ -1,0 +1,12 @@
+(2065) c304lb2 突然変異の表（使い捨ての木 D:/PoB_work/c304lb2_work/mut・台本 scripts/instruments/c304lb2/mut.sh と mut_patch.py・木 44a747b5b）
+名 中身 予言した試験 結果
+M1 役務の失業の分母を LastProduced に戻す ProduceAtClearingTests.U1 赤 1/1
+M2 計器 BsPHat の望む在庫の傷みの因子を外す TradeBilateral T2/T4/T7・BuyShadow T1・BuyShadowGate T1/T2 赤 6/6
+M3 MadeOf が計画 p.Output を返す Prodcap P1・Recipeout T1・NationgoodOutputEvent G1G2 赤 3/3
+M3b 月の締めで入れ替えず足し続ける（前の月の量が残る） 同じ 3 本 赤 3/3
+生の出力：D:/PoB_work/c304lb2_work/mut_out.txt と mut_out.txt.<名>.trx
+--- mut_out.txt
+M1 rc=1 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 425 ms - PriceOfBread.Tests.dll (net10.0)
+M2 rc=1 失敗!   -失敗:     6、合格:     0、スキップ:     0、合計:     6、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+M3 rc=1 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 30 s - PriceOfBread.Tests.dll (net10.0)
+M3b rc=1 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 21 s - PriceOfBread.Tests.dll (net10.0)

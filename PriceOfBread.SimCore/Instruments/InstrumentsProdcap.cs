@@ -35,7 +35,7 @@ public static partial class Instruments
                     if (g < 0 || g >= r.Markets.Length || g >= goodLimit) continue;
                     var x = RoRead(w, r, p);
                     sk.W.WriteLine(string.Join('\t', I(yearLabel), I(q), r.Name, nm, Catalog.Goods[g].Name, p.RecipeName.Length == 0 ? "(既定)" : p.RecipeName,
-                        p.IsRgo ? "1" : "0", x.Class, FR(p.Productivity), FR(x.Endow), FR(p.Capacity), FR(p.Output), FR(p.MarginalCost), I(p.SiteRow), p.SiteFound ? "1" : "0", I(p.LaborPopIndex), FR(p.Scale), FR(p.LastInputFill), BsProfitFactorCell(p, r, w.Coef)));
+                        p.IsRgo ? "1" : "0", x.Class, FR(p.Productivity), FR(x.Endow), FR(p.Capacity), FR(MadeOf(r, p)), FR(p.MarginalCost), I(p.SiteRow), p.SiteFound ? "1" : "0", I(p.LaborPopIndex), FR(p.Scale), FR(p.LastInputFill), BsProfitFactorCell(p, r, w.Coef)));
                 }
         }
     }

@@ -16,7 +16,7 @@ public class ProdGuardInstrumentTests
 
     private const int X = Catalog.LumberId, Y = Catalog.FurnitureId, L = Catalog.LaborId, COAL = Catalog.CoalId, E = Catalog.ElectricityId;
     // 計器の積みの列（ProdGuardRaw の並び＝表の見出しの months 以降）
-    private const int cMonths = 0, cMade = 1, cOver = 2, cUnder = 3, cUse = 4, cGot = 5, cShort = 6, cUnused = 7, cRet = 8, cNegRet = 9, cRetTie = 10, cTrickle = 11, cOrderDiff = 12, cBookDiff = 13, cBookQ = 14, cW1Sold = 15, cW1Prev = 16, cW1Over = 17;
+    private const int cMonths = 0, cMade = 1, cOver = 2, cUnder = 3, cUse = 4, cGot = 5, cShort = 6, cUnused = 7, cRet = 8, cNegRet = 9, cRetTie = 10, cTrickle = 11, cOrderDiff = 12, cBookDiff = 13, cBookQ = 14, cLag = 15, cClamp = 16, cN = 17;   // (2061) c303lb w1 の 3 列を消し lagProdMonths・zeroClampQ を足した
 
     private sealed class Board
     {
@@ -24,14 +24,14 @@ public class ProdGuardInstrumentTests
         public World W = null!;
         public Producer PL = null!, PX = null!, PY = null!, PZ = null!;
         public double Qx, Ql, Qz;
-        double[] _prev = new double[18];
-        /// <summary>1 か月回し、その月の計器の増分（18 列）を返す。</summary>
+        double[] _prev = new double[cN];
+        /// <summary>1 か月回し、その月の計器の増分（17 列）を返す。</summary>
         public double[] Step()
         {
             EconomyStep.Run(R, W.Coef, 1.0, null, W);
             var cur = Instruments.ProdGuardRaw(W, R);
-            var d = new double[18];
-            for (int i = 0; i < 18; i++) d[i] = cur[i] - _prev[i];
+            var d = new double[cN];
+            for (int i = 0; i < cN; i++) d[i] = cur[i] - _prev[i];
             _prev = cur;
             return d;
         }
@@ -107,15 +107,18 @@ public class ProdGuardInstrumentTests
     private static double Cover(Board b)   // 家具の賄える量＝min(製材の LastSold÷量, 労働力の LastSold÷量)（市場の公の欄から）
         => Math.Min(b.R.Markets[X].LastSold / b.Qx, b.R.Markets[L].LastSold / b.Ql);
 
+    /// <summary>(2061) c303lb 線 B で旧の規則の番人（作った＝計画＝作り過ぎが 1−√r0）を新しい規則の機構の試験へ書き換えた（㉜ の改め）：
+    /// 製材が足りない定常の盤で、家具の作った量は〈計画×その月の届いた比の最小〉と公の欄の手の計算でビットが同じ・作り過ぎも作り足りないも 0・
+    /// 足りない投入と戻しの合いは丸めの桁・労働力の使わなかった分は全て売り手へ戻した（戻し＝使わなかった投入・負の戻し 0）。旧の番人が守った madeV の帳の合いは残す。</summary>
     [Fact]
-    public void G1_Board1_SteadyShort_OverEqualsOneMinusSqrtR0()
+    public void G1_Board1_SteadyShort_MadeEqualsReceivedNoOverproduction()
     {
         WithInstruments(() =>
         {
             foreach (double xProd in new[] { 0.05, 0.1, 0.16 })
             {
                 var b = Board1(xProd);
-                double sOver = 0, sMadeY = 0, sOverExp = 0, sMade = 0, sMadeExp = 0, sShort = 0, sShortExp = 0, sUnder = 0, sUnused = 0, sRet = 0, sNeg = 0, sTie = 0;
+                double sOver = 0, sMadeY = 0, sMade = 0, sMadeExp = 0, sShort = 0, sGot = 0, sUnder = 0, sUnused = 0, sRet = 0, sNeg = 0, sTie = 0; int n = 0;
                 for (int t = 0; t < 300; t++)
                 {
                     var d = b.Step();
@@ -123,22 +126,24 @@ public class ProdGuardInstrumentTests
                     var mk = b.R.Markets;
                     Assert.True(mk[X].LastRation.Value < 1.0, "前提が崩れた：製材の配り率が 1 未満でない");
                     double lpY = mk[Y].LastProduced, pY = mk[Y].Price;
-                    sOver += d[cOver]; sOverExp += pY * Math.Max(0, lpY - Cover(b)); sMadeY += pY * lpY;
+                    double hand = b.PY.Output * Math.Min(1.0, Math.Min(mk[X].LastRation.Value, mk[L].LastRation.Value));   // 計画×その月の届いた比の最小（公の欄から）
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(hand), BitConverter.DoubleToInt64Bits(lpY));
+                    sOver += d[cOver]; sMadeY += pY * lpY;
                     sMade += d[cMade]; sMadeExp += mk[X].Price * mk[X].LastProduced + pY * lpY + mk[L].Price * mk[L].LastProduced;
-                    sShort += d[cShort]; sShortExp += mk[X].Price * (lpY * b.Qx - mk[X].LastSold);
-                    sUnder += d[cUnder]; sUnused += d[cUnused]; sRet += d[cRet]; sNeg += d[cNegRet]; sTie += d[cRetTie];
+                    sShort += d[cShort]; sGot += d[cGot];
+                    sUnder += d[cUnder]; sUnused += d[cUnused]; sRet += d[cRet]; sNeg += d[cNegRet]; sTie += d[cRetTie]; n++;
                 }
-                double r0 = b.PX.Output / (b.PY.Capacity * EconomyStep.InventoryAdjust(b.R, Y, b.W.Coef) * b.Qx);
-                double want = 1 - Math.Sqrt(r0);
-                _out.WriteLine($"x{xProd}: over/madeY={sOver / sMadeY:F5} 1-sqrt(r0)={want:F5} madeV={sMade:G8} short={sShort:G8}");
-                Assert.True(sOverExp > 0);
-                Assert.True(Math.Abs(sOver - sOverExp) <= 1e-9 * sOverExp, "overV が公の欄の手の計算と合わない");
-                Assert.Equal(want, sOver / sMadeY, 4);
+                _out.WriteLine($"x{xProd}: over/madeY={sOver / sMadeY:G3} madeV={sMade:G8} short/got={sShort / sGot:G3} ret={sRet:G8} unused={sUnused:G8}");
+                Assert.Equal(60, n);
+                Assert.True(sMadeY > 0);
+                Assert.True(sOver <= 1e-12 * sMadeY, $"作り過ぎ {sOver:G6}（届いた投入で賄えない産出は 0 のはず）");
+                Assert.True(sUnder <= 1e-12 * sMadeY, $"作り足りない {sUnder:G6}");
                 Assert.True(Math.Abs(sMade - sMadeExp) <= 1e-12 * sMadeExp, "madeV が 値段×LastProduced の和と合わない");
-                Assert.True(sShortExp > 0 && Math.Abs(sShort - sShortExp) <= 1e-9 * sShortExp, "inShortV が手の計算と合わない");
-                Assert.Equal(0.0, sUnder); Assert.Equal(0.0, sUnused); Assert.Equal(0.0, sRet); Assert.Equal(0.0, sNeg);
-                // 戻しの帳が空の今の基線：retTieV＝Σ p×|届いた−使った−戻し|＝足りない投入そのもの（戻しが無いので）。線 B の後に戻しが入れば 0 になる。
-                Assert.True(Math.Abs(sTie - sShort) <= 1e-9 * sShort, $"retTieV {sTie:G8} は inShortV {sShort:G8} と同じのはず");
+                Assert.True(sShort <= 1e-12 * sGot, $"足りない投入 {sShort:G6}");
+                Assert.True(sUnused > 0, "前提が崩れた：使わなかった投入（労働力の余り）が無い盤");
+                Assert.True(Math.Abs(sRet - sUnused) <= 1e-9 * sUnused, $"戻し {sRet:G8} は使わなかった投入 {sUnused:G8} と同じのはず");
+                Assert.Equal(0.0, sNeg);
+                Assert.True(sTie <= 1e-12 * sGot, $"戻しの合い {sTie:G6}");
             }
         });
     }
@@ -158,27 +163,7 @@ public class ProdGuardInstrumentTests
         });
     }
 
-    [Fact]
-    public void G3_Board2_Wear1_SoldWithoutCarriedStock()
-    {
-        WithInstruments(() =>
-        {
-            var b = Board2(0.1, 0.5, 0.5);
-            int soldMonths = 0; double prevSum = 0;
-            var w1 = b.R.Goods.Where(g => g.WearRatePerMonth >= 1).Select(g => g.Id).ToArray();
-            Assert.Contains(E, w1); Assert.Contains(L, w1);
-            for (int t = 0; t < 120; t++)
-            {
-                b.Step();
-                foreach (int g in w1) { var m = b.R.Markets[g]; prevSum += m.PrevStock; if (m.LastSold > 1e-9) soldMonths++; }
-            }
-            var q = Instruments.ProdGuardRaw(b.W, b.R);
-            Assert.Equal(0.0, prevSum);
-            Assert.Equal(0.0, q[cW1Prev]);
-            Assert.True(q[cW1Sold] > 0 && soldMonths > 0, "前提が崩れた：傷み 1 の財が売れていない");
-            Assert.Equal((double)soldMonths, q[cW1Over]);
-        });
-    }
+    // (2061) c303lb G3（傷み 1 の財の w1 の列）は列ごと消した（その月に作って売る形では前の在庫がいつも 0 で、売れた月が全て数わる＝形 S に合わない・lineB.md §4）。
 
     [Fact]
     public void G4_Guard_DoesNotChangeWorld()
@@ -312,16 +297,17 @@ public class ProdGuardInstrumentTests
                     double rho1 = b.PY.LastInputFill, rhoAll = mk[RICE].LastRation.Value;
                     Assert.True(rho1 > 0 && rho1 < 1.0, $"前提が崩れた：米の 1 回目の配り率 {rho1} が (0,1) でない");
                     Assert.True(Math.Abs(rhoAll - rho1) > 1e-6, $"前提が崩れた：米の合算の配り率 {rhoAll} が 1 回目 {rho1} と同じ＝p2 が米を訪れていない");
+                    // (2061) c303lb 線 B：作った量は 1 回目の配り率で作る（計画×1 回目の比）＝足りない投入は 0。旧の番人（作った＝計画で inShortV＞0）を新しい規則の式へ書き換えた（㉜ の改め）。
                     double pR = mk[RICE].Price, lpY = mk[Y].LastProduced;
-                    double exp = pR * Math.Max(0, lpY * b.Qx - b.PY.Output * b.Qx * rho1);
-                    double wrong = pR * Math.Max(0, lpY * b.Qx - b.PY.Output * b.Qx * rhoAll);
-                    Assert.True(Math.Abs(d[cShort] - exp) <= 1e-9 * (1 + exp), $"月 {t}：inShortV {d[cShort]:G10} が 1 回目の配り率の手の値 {exp:G10} と合わない");
+                    double exp = b.PY.Output * rho1, wrong = b.PY.Output * rhoAll;   // 1 回目の配り率で作った量（手）・合算の配り率で作った量（対照）
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(exp), BitConverter.DoubleToInt64Bits(lpY));
+                    Assert.True(Math.Abs(d[cShort]) <= 1e-12 * (pR * lpY * b.Qx + 1e-300), $"月 {t}：inShortV {d[cShort]:G10} が 0 でない");
                     sShort += d[cShort]; sExp += exp; sExpWrong += wrong; n++;
                 }
                 _out.WriteLine($"x{xProd}: short={sShort:G8} exp={sExp:G8} wrong(合算)={sExpWrong:G8} months={n}");
                 Assert.Equal(40, n);
                 Assert.True(sExp > 0);
-                Assert.True(Math.Abs(sExp - sExpWrong) > 1e-3 * sExp, "対照が効かない：合算の配り率で組んだ値が 1 回目の値と同じ");
+                Assert.True(Math.Abs(sExp - sExpWrong) > 1e-3 * sExp, "対照が効かない：合算の配り率で作った量が 1 回目の値と同じ");
             }
             // 世界を変えない（G4 の Board3 版）：計器あり・なしで 24 か月のビットが一致する
         });

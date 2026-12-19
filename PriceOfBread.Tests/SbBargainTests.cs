@@ -144,7 +144,7 @@ public class SbBargainTests
         var sim = Warm(); var w = sim.World; var r = w.Region;
         int np = r.Producers.Count;
         var sleep = new byte[np]; Array.Fill(sleep, (byte)1);
-        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cnt = new int[Catalog.Goods.Length]; var inCost = new double[np];
+        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cnt = new int[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];   // (2061) c303lb 作り手ごとのその月に作った量（Prepare の比の分子・計画と同じ 1.0）
         var picks = new List<int>(); var seen = new HashSet<int>();
         for (int i = 0; i < np && picks.Count < 4; i++)
         {
@@ -157,10 +157,10 @@ public class SbBargainTests
         for (int k = 0; k < 4; k++)
         {
             var p = r.Producers[picks[k]]; int gi = p.GoodId;
-            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; cnt[gi] = 1; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
+            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; made[picks[k]] = 1.0; cnt[gi] = 1; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
             sleep[picks[k]] = (byte)(k == 3 ? 1 : 0);
         }
-        var c = UnionBargaining.Prepare(w, r, np, sleep, produced, cnt, revenue, inCost);
+        var c = UnionBargaining.Prepare(w, r, np, sleep, made, produced, cnt, revenue, inCost);
         Assert.True(c.Any);
         Assert.Equal((80.0 + 50.0) / (4.0 + 1.0), c.AvgVaPerHead, 12);   // 頭数加重＝Σ付加価値÷Σ頭数（単純平均 (20+50)/2 = 35 ではない）
     }

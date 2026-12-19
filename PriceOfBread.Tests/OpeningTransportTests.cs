@@ -194,7 +194,9 @@ public class OpeningTransportTests
         int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
         if (inv == 0) return 0.0;
         double fp = FixedOf(w);
-        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.TransportCapPerUnit / inv;
+        double gapUnits = (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.TransportCapPerUnit;
+        if (gapUnits <= 1e-9) return 0.0;   // (2065) c304lb2 ㊴ 試験のバグ（境界の写し漏れ）：エンジン Transport.ShipWantPerRegion の〈1 単位の数の和が 1e-9 以下なら 0〉を写す（線 B でコンゴの不動点が小さくなり割れた・事前登録 m2065 追記 6 [E](a)）
+        return gapUnits / inv;
     }
 
     private static double SailStockInv(World w) => w.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock);

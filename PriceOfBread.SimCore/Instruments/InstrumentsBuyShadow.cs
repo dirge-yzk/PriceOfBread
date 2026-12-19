@@ -72,7 +72,7 @@ public static partial class Instruments
         if (c.InventoryAdjustGain > 0)
         {
             var mk = r.Markets[s.GoodId];
-            double desired = c.DesiredInventoryCover * mk.LastDemand;   // (1510) EconomyStep.InventoryAdjust の写し
+            double desired = c.DesiredInventoryCover * mk.LastDemand * (1.0 - EconomyStep.RegionWearRate(r, s.GoodId, c));   // (1510) EconomyStep.InventoryAdjust の写し・(2065) c304lb2 線 B の〈望む在庫×(1−州の傷み)〉に合わせた
             adj = System.Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desired - mk.Stock) / (desired + mk.Stock + 1e-9)));
         }
         target *= adj;
