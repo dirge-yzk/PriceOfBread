@@ -262,3 +262,13 @@ EmptyPopEstateTests.cs:77（tiny の在庫を国庫へ移す行＝直しの後�
   出力：measurements/m2098_20261220/naval_probe.txt。試験の注の前提〈同期の直後に交戦していない国で厳密一致〉は、同期の月の中に交戦した国を外す意味＝母集合を〈同期の前か後に交戦中の国を外す〉へ直す。
   旧の盤面に番人を固定する形に当たらない理由：比べる式・許し 1e-9・Assert の文と対照（艦を持つ国が 2 以上）は変えず、同期の月に戦死の起きうる国を母集合から外すだけ＝どの軌道でも同じ規則。
   旗 0〔基線の木〕と線の木の両方で緑・直しを外すと線の木で赤（この赤そのもの）を確かめる。SimCore には触れない。持ち主の外のファイル（WarThemeTests.cs）に触れる＝報告の先頭に書く。
+
+追記8（12-20 03:11・後半の締め）
+- WarThemeTests の直し（9c85f6be0）：基線の木 3825d9fdc と線の木 e4216cffc の両方で WarThemeTests の 42 本が緑。直しを外した形は線の木で赤（追記7 のフルスイートの赤そのもの）。
+- 名簿の取り直し（24444b655・線の最後のコードのコミット）：WriterRatchetTests item 11〈外交：覇権の判定の国×国〉3,421,524→4,382,355 だけ。名簿のほかの試験（T2・ValueCountRatchet・ZeroPopSkip・PathGraph・
+  NonSeatCostLedger・ScalarDeletion・SecessionLaborLawInstrument・WriterRatchet のほかの項）はフルスイートで緑＝動かない＝取り直さない。
+- 赤だったクラスの回し直し（24444b655 の木・InstrumentsTests・WarThemeTests・WriterRatchetTests）：140 本が全て緑。フルスイートの後の SimCore の差分は 0 行（6826a12d4 から）＝全体の回し直しは要らない。
+- フルスイートの記録：走査の束（e4216cffc・02:20〜02:31・281 本のうち赤 2）measurements/m2098_20261220/suite_scan.txt、残り（7c141344b＝試験と SimCore は e4216cffc と同じ・02:32〜03:02・
+  和 4275＝--list-tests 4275・合格 4271・赤 3・スキップ 1・FullLength 6 緑・Tests.Ui 363 緑・savetest OK・leakhunt 保存則違反なし）measurements/m2098_20261220/suite_rest.txt。
+  同時に走っていた重い仕事：使い捨ての数え 2（02:20〜02:22）・突然変異の束 1（02:23〜02:27）・使い捨ての盤 2 組（02:33〜03:06）。
+- 7. の〈変わらない見込み〉の試験は全て緑だった。名簿の外の赤は 2 本（InstrumentsTests の越境の対照・WarThemeTests の海軍シェア）で、どちらも ㊴ の区分を名乗って試験だけで直した（追記5〜7）。
