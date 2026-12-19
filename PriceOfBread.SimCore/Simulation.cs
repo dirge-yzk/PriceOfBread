@@ -2522,12 +2522,12 @@ public sealed class Simulation
     internal const string HouseholdRecipeName = "家内工業";
 
     /// <summary>
-    /// 外した財＝硫酸・ソーダ灰など工業の投入を要する物（紙・陶磁器・石鹸・缶詰・防水布・医薬品・キニーネ・書籍・新聞・ガス・自転車・ラジオ）と、輸入・商品作物の地理に偏る物（茶・コーヒー・灯油・煙草）。〔履歴 Simulation.cs#345〕
+    /// 外した財＝硫酸・ソーダ灰など工業の投入を要する物（紙・陶磁器・石鹸・缶詰・防水布・医薬品・キニーネ・書籍・新聞・ガス・自転車・ラジオ）と、輸入・商品作物の地理に偏る物（茶・コーヒー・灯油・煙草）。(2076) c307lm 製材（木 1.0）を足した＝建設の輪（席の道の製材所→建造物→建設の完成で席が増える）の外から製材が入る道（手挽きの製材）。〔履歴 Simulation.cs#345〕
     /// </summary>
     internal static readonly int[] HouseholdGoods =
     [
         Catalog.ClothingId, Catalog.FurnitureId, Catalog.PreservedMeatId, Catalog.DriedFishId,
-        Catalog.LiquorId, Catalog.CheeseId, Catalog.LeatherGoodsId,
+        Catalog.LiquorId, Catalog.CheeseId, Catalog.LeatherGoodsId, Catalog.LumberId,
     ];
 
     /// <summary>
