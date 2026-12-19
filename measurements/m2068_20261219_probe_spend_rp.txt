@@ -1,0 +1,5 @@
+(2068) c305rp 計器の穴の確かめ（使い捨ての木・記録）
+木 30bf75eab の写しで、試験 InstrumentsTests.富裕層… の閉じの赤の組の行を書き出し（英・資本家・止まった工場の再開の発注 171.535…）、次に EconomyStep.cs:1691 を下のとおり替えて同じ試験を回した＝緑（生 D:/PoB_work/c305rp_work/probe.log・probe2.log）。
+この変更はこの線に入れない（EconomyStep.cs は触れない）。
+-            if (insSpend is not null && trickleBill > 0) { Instruments.AddSpend(insSpend, absBill is not null && absOwner is not null && Colonial.AbsenteeRgo(region, s) ? absOwner.ClassId : region.Po
++            if (insSpend is not null && trickleBill > 0 && !(absBill is not null && Colonial.AbsenteeRgo(region, s))) { Instruments.AddSpend(insSpend, absBill is not null && absOwner is not null && C
