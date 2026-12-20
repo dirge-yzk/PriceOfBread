@@ -169,10 +169,11 @@ public class SubsistenceFirstTests
     [Fact]
     public void S6_余りの代金は作り手の行と農家の層で分けて和が売上_お金は湧かず消えない()
     {
-        Assert.Equal(1.0, EconomyStep.SurplusShare(3.0, 3.0));
+        Assert.Equal(1.0, EconomyStep.SalesShare(3.0, 3.0));
         double q = 7.0, f = 3.0, rev = 11.0;
-        Rel(rev, rev * (q / (q + f)) + rev * EconomyStep.SurplusShare(f, q + f), 1e-15, "行と農家の和");
-        Assert.Equal(0.0, EconomyStep.SurplusShare(1e-12, 1e-12));   // 和が Eps 以下は 0（作り手の行は 1/producerCount の道）
+        Rel(rev, rev * (q / (q + f)) + rev * EconomyStep.SalesShare(f, q + f), 1e-15, "行と農家の和");
+        Assert.Equal(1.0, EconomyStep.SalesShare(1e-12, 1e-12));   // (2133) c322sd 和が正なら塵でも F÷和（旧の 1e-9 の崖を消した・旧は 0）
+        Assert.Equal(0.0, EconomyStep.SalesShare(0.0, 0.0));   // 和が 0 は 0（売上は商人へ・旧の性質のうち新しい規則でも成り立つ物）
         double m0 = 0, m1 = 0;
         var x = Month(1.3, useBank: false, before: (w, r) => { m0 = TotalMoney(w); return 0; });
         m1 = TotalMoney(x.W);
