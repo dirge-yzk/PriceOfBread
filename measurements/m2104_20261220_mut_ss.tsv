@@ -17,3 +17,5 @@ M14	RED	28	RetiredNameRosterTests.廃止した名を読む行の数は名簿の�
 M15	RED	28	SubsistenceFirstTests.S6b_眠りの麦の行しか無い州ではパンは自給に入らず余りも出ない
 M16	RED	28	SubsistenceFirstTests.S13_重なりは自給の無い作りと同じ085Δ
 #	M7 は生き残った＝同値の突然変異：農家への払いは producerCount!=0 の財だけで、その後に revenue[gi] を読むのは producerCount==0 の財の行（EconomyStep.cs の作り手の無い財の売上の分け）だけ＝引いても状態が変わらない。売上の分けの和（S6）は M5（分母に F を入れない）で赤。
+M7b	RED	28	SubsistenceFirstTests.S6_余りの代金は作り手の行と農家の層で分けて和が売上_お金は湧かず消えない
+#	M7b（追記 2 B4）：払いを作り手の分けの周より前に置き売上から引く形（商人の取り分の型）＝S6 で赤。使い捨ての木 D:/PoB_work/c315ss_work/mtree（de2c0438e）で当てて戻した。
