@@ -1,0 +1,113 @@
+(2139) c323uh 事前登録：組合の頭数を月の締めの後の実際の量へ（root1221_window.md 版 2 の案 E の組合の分・問い 3 は作者「全て推奨で」で推奨を採った〈AI の推奨・確認待ち〉）
+波323・枝 c323uh（3deb0a603 から）・worktree D:/PoB_work/wt_c323uh・作業フォルダ D:/PoB_work/c323uh_work
+書いた担当：前半（形の ①〜④ と ⑤ の既定のコミットまで・フルスイートは後半）。この題の 1 回目（3 回の規則）。
+
+== 0. 指示から外れる所（先頭に名乗る）==
+- 指示の形は〈締めの環の後・Prepare の前で HeadsLastMonth = InjectedHeads(s)〉。そのままだと席の数がずれる。
+  - InjectedHeads(s) は Scale×min(作った量÷能力, 1)（FactoryEquipment.cs:85〜90）で、今の Scale を掛ける。
+  - 窓（EconomyStep.cs:939）と締めの間に、民間の建設の席の配り DistributeSlots（EconomyStep.cs:1840 → FactoryEquipment.cs:130 `s.Scale += d`）がその月に建った席を足す。能力（:924 SlotCapacity＝Scale×λ0÷l×boost）は窓の時の席で決まり、その後は動かない。
+  - ゆえに締めの後の InjectedHeads(s) は〈その月に働いた席〉ではなく〈働いた席＋その月に足した席〉×稼働になる。足した席はその月に作っていない＝分母（頭数）の時刻が、直したい食い違いとは別の向きにまたずれる。設計（§4 案 E）は〈能力が動かないこと〉だけを推測で書き、Scale が動くことを読んでいない。
+- 推奨で採る形（作者 2026-11-16 ④〈設計が通らない時は方法を変える〉）：窓で頭数を書いた作り手について、その時の席の数を Run の中だけの作業の配列 seatsAtPlan（scratch・セーブに載らない・新しい状態ではない＝mcOf・seatZero と同じ型）に控え、締めの後は InjectedHeads(s)×(seatsAtPlan÷Scale) で書き直す（＝窓の時の席×その月の稼働）。関数 InjectedHeads は替えない・旗は置かない・書く欄は HeadsLastMonth の 1 つ。その月に席が足されなかった作り手では比が 1.0 ちょうどで、InjectedHeads(s) と同じビット。
+- そのために EconomyStep.cs の :939（窓の書き）の行に控えの 1 文を足し、作業の配列の宣言（:28 付近）・借りる所（:218 付近）・月の頭の −1 埋め（:837 付近）に各 1 行を足す。owns〈締めの環の後・Prepare の前の数行と注だけ〉より広い。同じ波で EconomyStep.cs に触れる線は無い（指示の重なりの表）。
+- 計器（教訓 ①）：sbu_s に列 5 つを足す＝InstrumentsSb.cs（ヘッダーと畳みの 2 行）と新しいファイル PriceOfBread.SimCore/Instruments/InstrumentsUh.cs。owns の外。同じ波で触る線は無い。
+
+== 1. 形 ==
+(1) EconomyStep.cs の作業の配列に seatsAtPlan（double[]・np）を足す。月の頭（①の前）に全要素 −1。
+(2) :939 の窓の書き `if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);` は残し、同じ条件の中で seatsAtPlan[pi] = s.Scale を控える（眠り :687 と倒産 :845 は continue で窓に来ない＝控えは −1 のまま）。
+(3) 締めの環（:2044〜:2061 の for）の閉じの直後・Prepare（:2086）の前に 1 つの環：
+    if (slotsOn) for pi: s0 = seatsAtPlan[pi]; s0 が 0 以上の作り手だけ HeadsLastMonth = Scale ＞ 0 ? InjectedHeads(s)×(s0÷Scale) : 0。
+    環の中に置かない（締めの環は眠りと投入 0 件の作り手を continue で飛ばす）。この時刻の MadeOutput＝Output×LastInputFill はその月に作った量（訪れなかった財の作り手も :2055 の比で締め済み）。
+(4) 書き直した値は次の月の :939（窓）か :927（席の道でない）で上書きされる。
+
+== 2. 式の端と単位（iii）==
+- 頭数の単位は人（席 1 つ＝λ0 人の月）。稼働 u＝作った量÷能力（無次元）・min(u,1)。
+- 能力 0 → InjectedHeads は 0（u＝0）。Scale 0 → s0 も 0（Scale は窓と締めの間で増えるだけ＝DistributeSlots の d ≥ 0・RetireMany :2197 と Scale の寄せ :2171 と倒産 :2194 は Prepare の後）→ 0 を書く（0 除算を通らない）。
+- 作った量 0（その月の比 0）→ 頭数 0。比 1 → 窓の値と同じ（前の月の比も 1 なら）。
+- 負：InjectedHeads は h ＞ 0 でなければ 0・s0÷Scale は 0 以上 1 以下 → 負にならない。NaN：Scale と s0 は有限（窓の後に NaN を作る書き手は無い）。
+
+== 3. 響きの一覧（締めの後から次の月の :939 までに HeadsLastMonth を読む物・3deb0a603 で grep）==
+| 読み手 | 意味が変わるか |
+|---|---|
+| UnionBargaining.cs:57 Prepare の sumH（州の平均の分母）・:87 Transfer の heads（工場ごとの超過×頭数） | 変わる＝狙い（見込み→その月の実際） |
+| UnionBargaining.cs:36 IsEligible（頭数 ＞ Eps） | 変わる（その月の比 0 の工場は対象から外れる＝付加価値も 0 の側） |
+| SelfPlay.cs:776 NonSeatValue の perHead | 変わらない（:765 の絞りが SeatUnits＝置き済みかつ Eligible の作り手を外す＝書き直す集合と重ならない）。AI の perHead は動かない |
+| MinimumWageFloor.cs:55 | 変わらない（人の労働力の作り手だけ＝労働力の財は Service＝Eligible でない） |
+| FactoryEquipment.cs:61・:75（PlaceRate・PlacedSeats）・:82 HeadSeats | 変わらない（置きの前の州だけ＝その州は slotsOn が偽で書き直さない） |
+| Instruments.cs:2597〜:2605 | 変わらない（SeatUnits の作り手を外す） |
+| InstrumentsFslot.cs:55・:57（fslot_s headsSum） | 変わる（月の後に読む＝実際の頭数） |
+| InstrumentsOpening.cs:78・InstrumentsPricecost.cs:531〜:532・InstrumentsNsrate.cs:31 | 変わる側（月の後に読む計器）＝記録 |
+| InstrumentsSlotcmp.cs:86（slotcmp_s） | 変わらない（窓で読む＝:940） |
+| SaveGame（HeadsLastMonth は internal 欄・リフレクション） | 月の後の値が実際の頭数になる。次の月の :939 が書き直すので読み込みの後の力学は同じ型 |
+| 画面・Display | 読み手なし（grep 0 件） |
+
+== 4. 予言（記録・点の予言は門にしない）==
+- 組合の頭数の和：腕の計器 uhHeadsAct÷uhHeadsWin が 10 種の和で 0.99〜1.01（設計 (c-2) の見込み÷実際 1.001〜1.005 の逆数の側）。
+- 工場ごと：uhAbsDiff÷uhHeadsWin が 0.06〜0.12（設計 (c-1) 0.120・(c-2) 0.060〜0.073・偏った標本の但し書きつき）。
+- 指示の字のままの形（今の Scale を掛ける）との差：uhHeadsScaleNow÷uhHeadsAct が 1 より大きい（その月に足した席の分）〈推測：1.001〜1.02〉。これは〈指示から外れる所〉の根拠の記録。
+- 組合の移転の和（sbu wageGain）：腕÷基線の桁は不変（10 種の和で 0.5〜2 倍の内）〈推測〉。
+- fslot headsSum：腕÷基線 0.98〜1.02〈推測〉。
+- AI の perHead（SelfPlay.cs:776）：動かない（響きの表）。
+
+== 5. 門 ==
+(G1) 単体の盤（新しい試験のファイル PriceOfBread.Tests/UnionHeadsActualTests.cs）：英の盤 FactorySlotLinkTests.Make()（建設が席を足す B）＋Board（前の月の比 LastInputFill＝1）で PlaceSlots の後に EconomyStep.Run を 1 回。
+   - 窓の時の席＝Run の前の Scale×(1−IndDepreciation)（:803 の WearSlots・試験の中で手で掛ける）。
+   - 置き済み・Eligible・倒産でない・門が開いた・席 ＞ 0 の全ての工場で、Run の後の HeadsLastMonth ＝ 窓の時の席×min(1, Output×LastInputFill÷Capacity)（手の算術・InjectedHeads を呼ばない・相対 1e-9）。
+   - 対照の件数：その月の比で稼働が前の月の比 1 の稼働と違う工場（|min(1,O×LIF÷C) − min(1,O÷C)| ＞ 1e-6）が 1 つ以上・その月に席が足された工場（Run の後の Scale ＞ 窓の時の席×(1＋1e-9)）で頭数 ＞ 0 が 1 つ以上・調べた工場が 4 つ以上。
+(G2) 対照（同じ試験のファイル）：同じ盤で、席の道でない作り手（Eligible でない・能力 ＞ 0・頭数 ＞ 0）のうち頭数 ≠ Scale×min(1, MadeOutput÷Capacity) の作り手が 1 つ以上（書き直しが席の道の外へ漏れていない）・眠り（Run の前の SleepState＝1）と倒産の作り手の頭数は 0。
+(G3) 組合の平均がこの頭数で割られる：UnionBargaining.cs:57・:87 は s.HeadsLastMonth を直に読み、書き直し（Prepare の前）から Transfer（:2119 の環）まで HeadsLastMonth の書き手は無い（grep：EconomyStep.cs の書き手は :687・:845・:927・:929・:935・:939 と新しい環だけ）。試験は Run の後の HeadsLastMonth を読む＝Prepare と Transfer が読んだ値。
+(G4) 止める線：保存則・非有限・1e10・負の在庫・savetest（合流の M と S11）。
+(G5) 全試験（SKIPINS=1）を最後の形で 1 回（後半の担当）。走査の束が緑。
+
+== 6. 突然変異の表（㉚・腕の前・使い捨ての木で確かめて measurements/m2139_20261221_mut_uh.txt に書く）==
+| 変異 | 何を壊す | 赤になる門 |
+|---|---|---|
+| M1 書き直しを消す（＝旗 0・何もしない実装） | 頭数が窓の見込みのまま | G1（その月の比の稼働と違う工場が 1 つ以上ある＝頭数≠手の算術） |
+| M2 書き直しを締めの環の前へ置く | 比がまだ前の月の比＝窓の値と同じ | G1（M1 と同じ件で赤） |
+| M3 眠りと倒産の作り手にも書く（控えを全ての作り手に置く） | 書く集合を広げる | 同値の変異の見込み：眠り（SleepState＝1）は Scale＝0 かつ Output＝0（EconomyStep.cs:656）・倒産は :845 で Output＝0 → InjectedHeads は 0 で今と同じ値。G2 の〈頭数 0〉は緑のまま＝穴ではなく同値と名乗る（理由つき） |
+| M3′ 席の道でない作り手にも書く（slotsOn かつ Eligible の条件を外す） | 書く集合を席の道の外へ広げる | G2（席の道でない作り手の頭数が全て Scale×min(1,MadeOutput÷能力) になる） |
+| M4 指示の字のまま InjectedHeads(s)（今の Scale を掛ける） | その月に足した席まで頭数に数える | G1（席が足された工場の件で頭数≠窓の時の席×稼働） |
+
+== 7. 紙の台本 ==
+- scripts/instruments/c323uh/paper_uh.py <基線の生> <腕の生> <種の起点> <種の数>（合流が M と S11 にそのまま掛ける）。
+- 今の盤面で取った物（基線 D:/PoB_work/keep_2125/base_ins を両側に＝旗 0 の腕に当たる）：measurements/m2139_20261221_paper_base.txt。全ての比が 1.0000・計器の列 uh* は基線に無い（−）＝〈働いた〉の観測量 uhAbsDiff÷uhHeadsWin が出ない。計器の列が入った木の旗 0 の腕（計器のコミットだけ）では uhHeadsAct＝uhHeadsWin・uhAbsDiff＝0 になる＝門の〈働いた〉は旗 0 で落ちる（紙の確かめ）。
+- (iv) 基線と N1（E:/PoB_work/keep_1711/n1）の組：N1 には sbu_s と fslot_s が無い（0 種）＝当てられない（記録）。
+- 狙いの量が届く上界：工場ごとの動き 0.06〜0.12・和 ±1%（設計 §1-3）。効きが無ければ uhAbsDiff＝0 で〈働いた〉は赤。
+
+== 8. ソースを走査する番人の点検（㉘）と変わる件数（㉑）==
+- 工業化度の読み手の許可表：触れない（Industrialization を読まない）。
+- `new MoneyStock(`：EconomyStep.cs で 0 件 → 0 件（足さない）。
+- route_anchors.tsv の鍵の行：触れない。
+- WriterRatchetTests の宣言の表：HeadsLastMonth の行は無い（grep 0 件）。.SettleMonth( の EconomyStep.cs の 1 件は変わらない。
+- RetiredNameRosterTests（Industrialization の EconomyStep.cs 5 件）：変わらない。
+- 変わる件数の予言：走査の番人の件数は全て不変。
+
+== 9. 旧の規則を固定する番人（㉜・旗 1 の木で grep）==
+- 置き換える旧の規則：〈月の後の席の道の工場の頭数＝窓の見込み（席×min(1, 計画×前の月の比÷能力)）〉。
+- これを固定する試験：PriceOfBread.Tests/FactorySlotTests.cs:342〜:362 T11_旗1の頭数は注入された人数_席を超えない（want＝Scale×min(1, Output÷Capacity)＝盤の前の月の比 1 の窓の値）。予言：赤になりうる（その月の比が 1 未満の工場があれば）。赤なら ㉜ の改めのとおり want を新しい規則 Scale×min(1, Output×LastInputFill÷Capacity) へ書き換える（盤は建設が席を足さない B＝1e12・席の上限の Assert と対照の件数は残す）。
+- 他に HeadsLastMonth を Assert する試験（ElecInfraRemovalHydroTests:144・:147・LaborCapacityAlignTests:50・LaborRecipeHeadsShareTests:56・:70・:176・SubsistenceFirstTests:268・StateBuildSignalTests・SaveRoundTripTests）は席の道でない作り手か、値を自分で置く試験＝変わらない見込み。
+
+== 10. 予言した赤・見た赤のまま合流へ出さない（i）==
+- FactorySlotTests.T11 が赤なら、この線の中で書き換える（後半のフルスイートの前）。それ以外の赤を見たまま合流へ出さない。
+(ii) 1 回目なので前の形との違いは無い。
+
+== 11. 空洞化の扱い（上書き 34 (e)・A113・この回の止める線をそのまま写す・結果を見る前）==
+- 空洞化 1/10 未満は止める線にしない。名簿の外（規則 A2・an_h2.py -v4）の件は、記録の先頭に件ごとに振り分ける：線が原因／元からの弱さ（基線の同じ種で同じ州がすでにピークの 1/4 未満）。線が原因の件は 00一覧へ根の側の直しとして起票して採る。
+- gdp_zero10 は記録。
+
+== 12. 計算量の割り当て ==
+- CostLedger の数え（.cost の項）を足さない・変えない＝.cost の推定は件数の動き（挙動の差）だけで動く。InjectedHeads の呼びは CostLedger に乗らない（grep：InjectedHeads の近くに costL の加算は無い）。
+- 実の時間：州×月に np の環 1 つ（席の道の工場で割り算 2 つ・掛け算 1 つ）と配列の埋め 1 回。推定 0.1 秒未満。上限は一時に 280 秒・素 263.1 秒（余り約 16.9 秒）。
+- 計器（insOn の時だけ）：州×月に np の環 2 つ。素の 5 種の計算量には乗らない。
+
+== 13. 門の型と S11 ==
+- 門の型〈世界〉の見込み＝合流の M（計器つき 10 種）と S11 を回す〈AI の推奨・確認待ち〉。
+- S11 の表の名簿（measurements/m2125_20261220/s11_tables.txt）：sb_s という表は無い。組合の表は sbu_s で名簿にある。fslot_s・slotcmp_s もある。
+
+== 14. 合流の腕 Z に渡す宣言（計器のコミットだけを恒等として読む時・ident.sh の旗の字のまま）==
+- --grown-ok sbu_s（列 5 つ uhN・uhHeadsWin・uhHeadsAct・uhAbsDiff・uhHeadsScaleNow を末尾に足す）
+- --added-tables なし・--cost-allow なし
+- --tests-delta +2（UnionHeadsActualTests の 2 本・挙動のコミットで足す）
+- 挙動のコミットは恒等ではない（腕 Z は回さない・M と S11）。
+
+== 15. 試験の数 ==
+- 4322＋FullLength 6 → 4324＋6（新しい試験 2 本）。書き換えは FactorySlotTests.T11 の 1 本（赤なら）。
