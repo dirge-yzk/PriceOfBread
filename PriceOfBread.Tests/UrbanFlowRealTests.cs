@@ -193,6 +193,24 @@ public class UrbanFlowRealTests
         Assert.Equal(-c.Mobility * cur * total, d, 9);
     }
 
+    [Fact]
+    public void 主な流れは都市がほぼ空の盤で_zの削りが目標を_e_40の桁に保つ_手の算術()
+    {
+        // 農村の規模 1e12・都市の規模 1e-5（割合 1e-17）。z＝(0.30−1e6)/温度 ≪ −40。削りがあれば目標＝1/(1+e^40)（約 4.2e-18）で、割合 1e-17 より小さいので流れは負（約 −5.8e-18×総数×Mobility）。
+        // 削りが無いと DetMath.Exp(+大) が inf・目標 0 になり、流れは −Mobility×1e-17×総数 へ変わる（相対差は約 0.7）
+        var (w, r, rural, urban, c) = Board(1.0e6, 0.0, 0.30, housingPrice: 1.0, housingOn: false);
+        rural.Size = 1.0e12; urban.Size = 1.0e-5;
+        rural.EarnedPerMonth = new MoneyPerMonth(1.0e6 * rural.Size); urban.EarnedPerMonth = new MoneyPerMonth(0.30 * urban.Size);   // 規模を置き直したので所得も取り直す（1 人あたり農村 1e6・都市 0.30）
+        double total = rural.Size + urban.Size, cur = urban.Size / total;
+        double target = 1.0 / (1.0 + Math.Exp(40.0));
+        double expected = c.Mobility * (target - cur) * total;
+        double u0 = urban.Size;
+        PopDecision.Run(r, c, 1.0);
+        double d = urban.Size - u0;   // 農村側は 1e12 の桁で流れ（約 1e-7）が丸めに埋もれるので、都市側の増分で読む
+        Assert.True(Math.Abs(expected) > 0, "前提：期待が 0");
+        Assert.True(Math.Abs(d - expected) <= 1e-6 * Math.Abs(expected), $"流れ {d} と手の算術 {expected}");
+    }
+
     // ---------------------------------------------------------------- ④ 計器 urxpd_s の新しい列 ----------------------------------------------------------------
 
     [Fact]

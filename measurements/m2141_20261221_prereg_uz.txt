@@ -1,0 +1,19 @@
+(2141) c323uz 事前登録（実装の前に単独でコミット）  開始 12-21 03:52  書き手 Claude Sonnet 5.5
+基線 3deb0a603（m2125 の軌道）  材料 measurements/m2134_20261221_mut_note.txt の M1・設計 root1221_urban.md 3-1
+
+[1] 恒等の線・予言 0
+- 試験だけ。SimCore は 0 行（git diff --stat で確かめて記録に書く）。PopDecision.cs の Clamp・式は触らない。IL は変わらず、腕 Z は回さない。
+
+[2] 触る物
+- PriceOfBread.Tests/UrbanFlowRealTests.cs に試験 1 本を足す。measurements/m2134_20261221_mut_note.txt の M1 の文を直す。
+- 読み手・消す物：無し（名前を足すだけ）。他の線との重なり：c323tt は PolicyPoliticsTests・c323mf/uh は別ファイル＝重ならない。
+
+[3] 足す試験と突然変異
+- 盤：Board(1.0e6, 0, 0.30, 住居なし)から、農村の規模 1e12・都市の規模 1e-5（割合 1e-17）に置き直す。z＝(0.30−1e6)/温度 は −40 を大きく下回る。
+- 期待（手の算術）：流れ d＝Mobility×(1/(1+e^40) − 1e-17)×総数 （約 Mobility×3.2e-18×1e12）。許容は相対 1e-6（値の桁に合わせる）。
+- M1（PopDecision.Run の Clamp(-40,40) を外す）の予言：赤（DetMath.Exp(+大)が inf→目標 0→流れが −Mobility×1e-17×総数 へ変わり、符号も逆＝相対差 約 3）。基線の木は緑。
+- 試験の数 +1（4322→4323）。ソースを走査する番人は触らない（㉘ 点検：新しい読み手・MoneyStock・鍵の行は足さない）。
+- 旗 0 の形：何もしない実装＝Clamp が無い形で赤になることを M1 で確かめる。赤にできなければ試験は作らず数を持って返す。
+
+[4] 腕 Z の宣言：--tests-delta 試験 +1 のみ（SimCore 0 行・成績表は全行一致の見込み）。
+[5] 合流が〈判定: 恒等〉または SimCore 0 行なら採る。

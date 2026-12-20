@@ -1,3 +1,3 @@
 (2134) c322ua 突然変異（使い捨ての木・コミットしない・UrbanFlowRealTests|UrxInstrumentTests|FamineGateReturnsRuralTests 22 本）
-M1 PopDecision.Run の Clamp(-40,40) を外す：緑のまま（22 合格）。同値の変異＝DetMath.Exp が大きな |z| で inf へ素直に飽和し、目標は 0 か 1 の端、差は 1e-17 の桁で試験の許容（1e-9）の外から見えない。足した試験（主な流れは極端な所得差でも有限…）は有限性と端の値を番する。Clamp は数値の守りで、観測できる差が無いことを記録する（段 A は Clamp を残す＝設計 3-1・動かさない）。
+M1 PopDecision.Run の Clamp(-40,40) を外す：(2134) の時点では 22 本が緑のまま（同値と記録した）。(2141) で訂正＝大きな |z| では DetMath.Exp が 0 へ落ち（目標が 1/(1+e^40)＝約 4.2e-18 から 0 へ）、都市が空か小さい盤で流れが変わる。新しい盤（農村 1e12・都市 1e-5・z≪−40）の試験 主な流れは都市がほぼ空の盤で_zの削りが目標を_e_40の桁に保つ_手の算術 が赤（流れ −2.0e-7 対 手の算術 −1.15e-7）。基線の木は 23 本緑・M1 は 22 緑 1 赤（measurements/m2141_20261221_mut_M1.txt）。段 A は Clamp を残す（設計 3-1・動かさない）。
 M2 計器の写しの流れを旗 1 の道の式（Gsym）へ替える：赤 3 本（UrxInstrumentTests.駆動の写しは本物のPopDecisionの前後の差と一致する・UrbanFlowRealTests.計器の駆動の行は…本物のRunと一致する・FamineGateReturnsRuralTests.計器の駆動の行は門の月に本物のRunと一致する）。
