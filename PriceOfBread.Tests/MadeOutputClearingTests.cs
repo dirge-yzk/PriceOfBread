@@ -171,7 +171,8 @@ public class MadeOutputClearingTests
         }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); try { Directory.Delete(dir, true); } catch { } }
         Assert.True(lagBoards >= 1, $"前提：清算の時に前の月の比を読み、その月の配り率の最小と 1e-6 より違う作り手の件数＝{lagBoards}");
-        Assert.True(checkedN >= lagBoards, $"対照：調べた作り手の件数＝{checkedN}・母集合＝{lagBoards}");
+        // (2130) c321mu 旧の checkedN>=lagBoards は作りから常に真（母集合は調べた全件の部分集合）。母集合の外で本体が確かめた件数 checkedN−lagBoards≥1 に直す＝本体の確かめを母集合だけに絞る変異で赤になる
+        Assert.True(checkedN - lagBoards >= 1, $"対照：母集合の外で本体が確かめた件数＝{checkedN - lagBoards}（調べた全件 {checkedN}・母集合 {lagBoards}）");
         Assert.True(bad == 0, $"LastInputFill が作った量÷計画（相対 1e-12）と合わない作り手 {bad}/{checkedN}・旧の最小との最小の差 {minGap:E3}");
     }
 }
