@@ -31,6 +31,7 @@ public class SerfGatePoolTests
                 p.LastEarnedPerMonth = new MoneyPerMonth(3.0 * p.Size * p.AgeShare(16, 60));
             if (Meritocracy.ClassOf(r, i) != 0 || p.Closed) continue;
             p.EarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0);
+            p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも〈所得 0〉の盤のまま・追記 4 (a)）
             if (p.ClassId == c.SoldierRecruitClassA && p.Size > 1) farm ??= p;
         }
         Assert.True(s is not null && farm is not null, "前提：首都に兵士と農民");
