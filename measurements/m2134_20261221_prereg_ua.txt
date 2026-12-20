@@ -1,0 +1,36 @@
+(2134) c322ua 事前登録（実装の前に単独でコミット）  開始 12-21 01:56  書き手 Claude Sonnet 5.5
+基線 867095fc8（m2125 の軌道）  設計 D:/PoB_work/spare_1205/root1221_urban.md 版 2・段 A だけ
+
+[1] 恒等の線・予言 0
+- 旗 UrbanFlowReal（既定 0）と 1 の道を消し、0 の道（現金のシグモイド）を本体にする。式・足す順・Clamp(-40,40) はビットごと残す。
+- 予言：素の 5 種と計器つき全表がビット一致（名乗り行を除く）。浮動小数の順序が変わる箇所は無い（式の行を動かさず、if の枝を外すだけ）。同じ盤面で旧と新の食い違いの数：0。
+- 自前の腕 Z・ident は回さない（合流の腕 Z が cu と合わせた木で段 2 で判定）。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p06_rank_discovery.cs:97 UrbanFlowReal
+- PopDecision.cs:55-59 の旗 1 の枝（else を本体へ）・:33・:79 の注の旗の名
+- InstrumentsUrx.cs:97-99 の旗の三項（印〔履歴 InstrumentsUrx.cs#11〕は残す・動かさない）
+- DormantIdentityTests.cs:46 の行（RetiredFields へ移す）
+- UrbanFlowRealTests.cs の旗 1 の試験（:186-269 の 6 本）と旗 1 の節の言い回し
+- FamineGateReturnsRuralTests.cs:32 の旗 0 の前提 Assert
+- flag_life.tsv:47 の行
+- 機能の台帳の錨 4 行（S13-14・S04-P03・S04-26・洗-S12-037）の名が消える錨を取り直す
+残す（理由）：
+- MigrationValues・Gsym・飢えの枝 :80（読み手＝飢えの枝と計器・段 B の外）
+- Clamp(-40,40)・MigrationTemperature・値打ちの 0 の切り・住居の門の段差（設計の〈入れない物〉）
+- Coefficients.p06 の他の名簿の値（Cooldown・倍率ほか）は A058（ver2.0 の後）＝この線の行の外
+読み手の grep（git grep UrbanFlowReal・測った後の予言）：SimCore は PopDecision.cs・InstrumentsUrx.cs・Coefficients.p06・Meritocracy.cs(注)・Tests は上の 4 ファイル＋HousingGateSharedTests(注)・Runner/App/Display は 0 件・SaveGame は欄の反射（名簿の表は無い＝セーブは新しい版で往復）。scripts と measurements の過去の台本（c134f1・c136ur・suite*.sh ほか）は過去の記録＝直さない（POB_COEF に渡せば例外になるのは正しい・★(773)）。
+他の線との重なり：Coefficients.cs 系・DormantIdentityTests.cs は全線が自分の行だけ。EconomyStep.cs・MultiNationSim.cs・Catalog.cs には触れない。重なりは DormantIdentityTests.cs（RetiredFields の足し・合流で解く）と docs/機能の台帳.md（別の行）。
+
+[3] 足す試験と突然変異
+- UrbanFlowRealTests.cs の旗 0 の試験（:175）：:180 の Assert だけ消して残し、名から〈旗0〉を外す（段 A の恒等の番）。
+- 計器の番人（:271）：旗 1 の突き合わせを外し、旗の無い本物の Run の都市の増分と UrxPdDrive の Flow を突き合わせる（盤面は試験の中・期待は Run の実測と手の算術）。
+- 突然変異（使い捨ての写し・コミットしない）：M1 Run の Clamp(-40,40) を外す→:175 の番か飢えの試験の赤を狙う（盤面の z が 40 を超える所得を使う＝Clamp 外しで目標が変わる盤面を 1 本足す）。M2 計器の写しの z を MigrationValues の Gsym に替える→計器の番人が赤。
+- 走査の番人の点検（㉘）：WriterRatchetTests・route_anchors.tsv・MoneyStock の件数（63 のまま）は触れない。書き換える静的な件数の予言：0 件。
+
+[4] 腕 Z の宣言（合流がそのまま渡す）
+--tests-delta：消す試験の数（旗 1 の 6 本＋計器の旗 1 の 1 本が名を替えて残る＝差は −6 の見込み・実測で確定して報告）。計器 urx の表は変わらない（列・名・値）。--grown-ok・--added-tables・--cost-allow は無し。計器 InstrumentsUrx.cs に触れるので腕 Z は段 2。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。
+門：UrbanFlowRealTests・FamineGateReturnsRuralTests・DormantIdentityTests・FlagLifeTableTests・RetiredNameRosterTests・UrxInstrumentTests 緑・全試験（SKIPINS=1）を最後の形で 1 回・走査の束（fixed28＋scan）緑。

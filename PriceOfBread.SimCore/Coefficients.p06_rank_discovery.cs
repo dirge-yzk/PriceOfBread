@@ -94,7 +94,6 @@ public sealed partial class Coefficients
     public double DiscoveryClockRampWidth = 0.1;    // 在庫の時計の傾斜の幅（技師の項と RefShare とこれが正のときだけ時計が動く）
     public double DiscoveryClockRefShare = 0.0215;  // (1762) 在庫の時計の参照の比 w_ref＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
     // (1951) c277eq 旗 RecipeEquipment は焼き込んだ（レシピごとの設備の道だけ）。
-    public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35
     public double DiffusionWeight = 1.0;   // メディア=NewsFill×識字+RadioFill（全て既存量＝「思想は商人と本と留学生を通じて広がった」＝貿易路がそのまま伝播路・原典§5-4）
     public double IsolationExportWeight = 1.0;   // 二乗＝新しい数を作らず高関税レジームだけを閉じる（0.25→×0.94・0.8→×0.36・1.0→×0＝真の鎖国）
