@@ -1,0 +1,7 @@
+(2143) c324sw 突然変異（使い捨ての木 D:/PoB_work/c324sw_work/mut・門の試験 FullyQualifiedName~SlotWeightOnceTests|FullyQualifiedName~FactorySlotTests.T2_）
+M0 突然変異なし（対照）：rc=0・成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 423 ms - PriceOfBread.Tests.dll (net10.0)・赤=なし
+M1 旧の式に戻す（席が正にも比を掛け直す）：rc=1・失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 310 ms - PriceOfBread.Tests.dll (net10.0)・赤=G1_席が正の工場は埋まりだけ_席0の工場は比を1回だけ読む,G4_計器slotw_sは同じ盤面で旧と新を数える
+M2 席 0 の工場も埋まりだけ（比を読まない）：rc=1・失敗!   -失敗:     3、合格:     3、スキップ:     0、合計:     6、期間: 333 ms - PriceOfBread.Tests.dll (net10.0)・赤=G1_席が正の工場は埋まりだけ_席0の工場は比を1回だけ読む,G3_NaNと能力0は重み0の側へ倒す,G4_計器slotw_sは同じ盤面で旧と新を数える
+M3 席が正の工場に埋まりも比も掛けない：rc=1・失敗!   -失敗:     4、合格:     2、スキップ:     0、合計:     6、期間: 334 ms - PriceOfBread.Tests.dll (net10.0)・赤=G1_席が正の工場は埋まりだけ_席0の工場は比を1回だけ読む,G2_比が全て1なら旧と新は同じ分け,G3_NaNと能力0は重み0の側へ倒す,G4_計器slotw_sは同じ盤面で旧と新を数える
+M4 計器の旧の式から埋まりを外す（計器だけ）：rc=1・失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 324 ms - PriceOfBread.Tests.dll (net10.0)・赤=G4_計器slotw_sは同じ盤面で旧と新を数える
+M5 T2 の書き換え（埋まり 1 を置く行）を外す：rc=1・失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 303 ms - PriceOfBread.Tests.dll (net10.0)・赤=T2_席は建った束をBで割った分だけ増える_和は保たれない_利幅に比例

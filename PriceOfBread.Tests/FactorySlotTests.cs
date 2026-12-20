@@ -99,6 +99,7 @@ public class FactorySlotTests
         var (r, ps) = Four(w);
         ps[0].Scale = 0; ps[0].SmoothedMargin = 1.0;
         ps[1].Scale = 2.0; ps[1].SmoothedMargin = 3.0;
+        ps[1].Capacity = 2.0; ps[1].Output = 2.0;   // (2143) c324sw ㉜：席が正の工場の重みは儲け×埋まり（置きに依らない）＝埋まり 1 を盤に置く（旧は置いていない州で埋まりを掛けない枝を固定していた）
         ps[2].Scale = 1.0; ps[2].SmoothedMargin = -2.0;   // 赤字＝重み 0
         double sumBefore = ps.Sum(p => p.Scale);
         double b = ExpectedB(w.Coef, 2.0);

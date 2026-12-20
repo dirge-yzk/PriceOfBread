@@ -100,13 +100,12 @@ internal static class FactoryEquipment
     /// <summary>(1602) ① 満額の 1 回の席を席の値段で解く道（置き済み・Eligible）。</summary>
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && Eligible(p);
 
-    /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
+    /// <summary>席の増え＝建った束 built÷B を重み <see cref="SlotWeight"/>（州の中の和で割る）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
     internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
     {
         if (!(built > 0)) return 0;
         var ps = r.Producers;
         var flags = Flags(ps.Count);
-        bool vac = SeesVacancy(c, r);
         double sumW = 0; int nCand = 0;
         for (int i = 0; i < ps.Count; i++)
         {
@@ -114,7 +113,7 @@ internal static class FactoryEquipment
             flags[i] = 0;
             if (!Eligible(s) || !(Discovery.Gate(r, s) > 0) || s.Bankrupt) continue;
             flags[i] = 2; nCand++;
-            sumW += SlotWeight(s, vac);
+            sumW += SlotWeight(s);
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
@@ -125,20 +124,21 @@ internal static class FactoryEquipment
         {
             if (flags[i] != 2) continue;
             var s = ps[i];
-            double w = sumW > 1e-12 ? SlotWeight(s, vac) / sumW : 1.0 / nCand;
+            double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
             double d = add * w;
             s.Scale += d; given += d;
         }
         return given;
     }
 
-    private static double SlotWeight(Producer s, bool vac)
+    /// <summary>(2143) c324sw 席の配りの重み＝儲け SmoothedMargin×届いた比の多くて 1 回の読み（稼働 1 以上で FillOf＝1 の端は比を読まない）。席が正の工場は埋まり <see cref="FillOf"/>（産出×前の月の比÷能力＝比を既に含む）、
+    /// 席 0 の工場（FillOf が 1 を返す側）は前の月の比 LastInputFill。旧の形は席が正の工場にも LastInputFill を掛け直していた（同じ比の 3 回目の読み＝二重計上・root1221_window.md 問い 2）。
+    /// 旧の vac の引数（置いていない州では埋まりを掛けない枝）は本体の呼びで常に真だった（呼びは EconomyStep の SlotsActive の時だけ）＝枝ごと消した。</summary>
+    private static double SlotWeight(Producer s)
     {
         double m = s.SmoothedMargin;
-        double f = s.LastInputFill;
-        double w = m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
-        if (vac) w *= FillOf(s);   // (1614) 新しい席は埋まった工場へ
-        return w;
+        double g = !(s.Scale > 0) ? s.LastInputFill : FillOf(s);
+        return m > 0 && g > 0 ? m * g : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
     }
 
     /// <summary>(1614) 建設が工場の空きを見る道（旗 BuildSeesVacancy・旗 FactorySlots・置き済みの州）。</summary>
