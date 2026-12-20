@@ -1,0 +1,26 @@
+# (1426) split suite 木=/d/PoB_work/wt_m2115 HEAD=461bb41dd 2026-12-20 16:52:23
+list-tests Tests(Category!=FullLength)=3958 分け: H1=36 H2=94 I1=340 I2=441 R=3047 分けの和=3958 Tests.Ui=363 和=4321 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 361 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 290 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 5 m 44 s - PriceOfBread.Tests.dll (net10.0) 壁 348 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 6 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 381 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3047、スキップ:     0、合計:  3047、期間: 16 m 14 s - PriceOfBread.Tests.dll (net10.0) 壁 980 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 980 秒
+Tests.Ui rc=0 
+FullLength rc=0 
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 136・その月の額の和 4062
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 340・合格 340・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 3047・合格 3047・失敗 0・スキップ 0
+読めない [Errno 2] No such file or directory: 'D:/PoB_work/m2115S0_work/trx/ui.trx'
+SUITEDONE 2026-12-20 17:14:01
+== (2115) 合流の追記：上の Tests.Ui と FullLength はプロジェクトの道の dotnet test が出力 0 バイト・rc=0 で何も回らなかった（ui.trx が無い＝trx_sum が RED）。同じ ⓪ のビルド（art）の dll を直に dotnet test して回し直した：
+Tests.Ui（dll）: 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 2 m - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength（dll）: 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 5 s - PriceOfBread.Tests.dll (net10.0)
