@@ -1,0 +1,3 @@
+mutation	A	C	D	D_reason
+none(HEAD)	green	green	green	-
+term1_reverted(:2048 fill=1.0 and :2051 condition removed)	green	green	RED	premise lagBoards=0 (LastInputFill equals the month min ration)

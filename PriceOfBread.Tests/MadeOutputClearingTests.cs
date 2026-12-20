@@ -108,4 +108,68 @@ public class MadeOutputClearingTests
         }
         finally { Instruments.Configure(null, null); }
     }
+
+    [Fact]
+    public void D_清算の順の後に来る投入の作り手の充足は清算で読んだ前の月の比で書かれる_その月の配り率の最小ではない()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "pob_mo_lag_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        var sim = Make(NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria());
+        foreach (var n in sim.Nations) n.World.Coef.CivilWarLandslideRatio = 0;
+        sim.DiplomacyFrozen = true;
+        int lagBoards = 0, checkedN = 0, bad = 0;
+        double minGap = double.MaxValue;
+        try
+        {
+            Instruments.Phase(sim, Seed, "open");
+            sim.StartWarmup();
+            Instruments.Phase(sim, Seed, "warm");
+            // 盤を置く：州ごとに投入を持つ 2 つの財 X・Y の作り手を 1 人ずつ選び、互いの財を投入に足して輪を作る（清算の順でどちらかの作り手が、まだ清算していない投入を前の月の配り率で読む）
+            // 投入の量は大きく置いて、足す財を不足させる＝月ごとの配り率が 1 でなく動く。Inputs の表は製法で共有されうるので新しい表に置き換える
+            bool Ok(Producer x) => x.Inputs.Count > 0 && x.Output > 0 && x.Inputs.All(i => i.GoodId != Catalog.LaborId && Catalog.Goods[i.GoodId].Nutrition <= 0) && Catalog.Goods[x.GoodId].Nutrition <= 0;
+            int wired = 0;
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            {
+                var a = r.Producers.FirstOrDefault(Ok);
+                if (a is null) continue;
+                var b = r.Producers.FirstOrDefault(x => Ok(x) && x.GoodId != a.GoodId);
+                if (b is null) continue;
+                a.Inputs = new List<Input>(a.Inputs) { new Input(b.GoodId, 3.0) };
+                b.Inputs = new List<Input>(b.Inputs) { new Input(a.GoodId, 3.0) };
+                wired++;
+            }
+            Assert.True(wired >= 5, $"盤：輪を置いた州の数＝{wired}");
+            for (int q = 0; q < 4; q++)
+            {
+                sim.StepQuarter();
+                foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Producers)
+                {
+                    if (p.Inputs.Count == 0 || !(p.Output > 0)) continue;
+                    double made = Instruments.MadeOf(r, p);
+                    if (!(made > 0)) continue;
+                    // 盤の前提：労働力と食の 2 段の財（LastRation が別の式で書かれる）を投入に持たない作り手だけ。この月の配り率の最小は市場の LastRation の最小に等しい
+                    bool plain = true; double oldMin = 1.0;
+                    foreach (var inp in p.Inputs)
+                    {
+                        var gd = Catalog.Goods[inp.GoodId];
+                        if (inp.GoodId == Catalog.LaborId || gd.Nutrition > 0) { plain = false; break; }
+                        oldMin = Math.Min(oldMin, r.Markets[inp.GoodId].LastRation.Value);
+                    }
+                    if (!plain) continue;
+                    double fillNow = p.LastInputFill;
+                    double gap = Math.Abs(fillNow - oldMin);
+                    if (gap <= 1e-6) continue;   // 清算の比とその月の配り率が同じ作り手は対象外（前提の Assert は下で件数を見る）
+                    lagBoards++;
+                    // 項 1：LastInputFill＝作った量÷計画（清算で作った時の比 FillP）
+                    double rel = Math.Abs(fillNow - made / p.Output) / Math.Max(fillNow, 1e-300);
+                    if (rel > 1e-12) bad++;
+                    checkedN++; minGap = Math.Min(minGap, gap);
+                }
+                Instruments.Quarter(sim, Seed, q);
+            }
+        }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); try { Directory.Delete(dir, true); } catch { } }
+        Assert.True(lagBoards >= 1, $"前提：清算の時に前の月の比を読み、その月の配り率の最小と 1e-6 より違う作り手の件数＝{lagBoards}");
+        Assert.True(bad == 0, $"LastInputFill が作った量÷計画（相対 1e-12）と合わない作り手 {bad}/{checkedN}・旧の最小との最小の差 {minGap:E3}");
+    }
 }
