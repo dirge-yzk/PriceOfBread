@@ -230,7 +230,8 @@ public static partial class Instruments
         public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
         public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
-        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
+        public System.IO.StreamWriter? Salesplit; public bool SalesplitHeader;              // (2109) c316mo salesplit_s
+        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
@@ -1301,6 +1302,7 @@ public static partial class Instruments
         FslotClear(w);   // (1586) c180fm
         AbsRentClear(w);   // (2003) c288pi
         ZdFillClear(w); ProdGuardClear(w);   // (2036) c296pg・(2007) c289dz
+        SalesplitClear(w);   // (2109) c316mo
         SlotcmpClear(w);   // (1607) c184fc
         ConsDeparted.Remove(w);   // Remove〔履歴 Instruments.cs#200〕
         foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var a)) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
@@ -1737,7 +1739,8 @@ public static partial class Instruments
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
-            FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
+            SalesplitFold(sk, seed, w, q);                  // (2109) c316mo salesplit_s
+            FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
             DcontFold(sk, seed, w, q, picked, yearEnd);     // DcontFold〔履歴 Instruments.cs#294〕
@@ -1896,6 +1899,7 @@ public static partial class Instruments
         sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
+        sk.Salesplit?.Dispose(); sk.Salesplit = null;   // (2109) c316mo
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn

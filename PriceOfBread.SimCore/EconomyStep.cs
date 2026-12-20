@@ -2044,10 +2044,11 @@ public static class EconomyStep
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#320〕
             var s = region.Producers[pi];
             if (s.Inputs.Count == 0) { s.LastInputFill = 1.0; s.LastMaterialFill = 1.0; continue; }
-            double fill = 1.0, mfill = 1.0;
+            bool madeAtClearing = scratch.Cleared[s.GoodId];   // (2109) c316mo その財を清算の順で訪れた＝この月の FillP が書かれた（月の頭に 0 へ戻す配列）
+            double fill = madeAtClearing ? scratch.FillP[pi] : 1.0, mfill = 1.0;   // (2109) 届いた比＝清算で作った時の比 FillP（MadeOutput＝ActOut）・訪れなかった財の作り手だけ下の RecvRatio
             foreach (var inp in s.Inputs)
             {
-                fill = Math.Min(fill, RecvRatio(scratch, pi, inp.GoodId, ration));   // (2061) 輪の財の作り手の労働力は 1 段目の比 r1 で読む
+                if (!madeAtClearing) fill = Math.Min(fill, RecvRatio(scratch, pi, inp.GoodId, ration));   // (2061) 輪の財の作り手の労働力は 1 段目の比 r1 で読む
                 // 力学は fill（労働込み）だけを読む＝挙動不変〔履歴 EconomyStep.cs#321〕
                 if (Catalog.Goods[inp.GoodId].Tier != GoodTier.Service && ration[inp.GoodId] < mfill) mfill = ration[inp.GoodId];
             }
@@ -2078,6 +2079,7 @@ public static class EconomyStep
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
+        if (insOn) Instruments.Salesplit(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, ubOn);   // (2109) c316mo 計器 salesplit_s（売上の分けの 2 つの道・計器だけ）
         List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
