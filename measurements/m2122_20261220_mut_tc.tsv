@@ -1,0 +1,12 @@
+(2122) c319tc 突然変異の表（予言どおり・予言の外の赤は 0）
+変異	内容	予言	結果
+M1	税→貯蓄を切る（Fiscal.cs kPoll=0）	段1	段1 赤
+M2	充足→生活苦を切る（Politics.LivingWant が 0）	段3と4 の 2 本	段3と4_充足… と 段3と4_参照点… の 2 本が赤
+M3	生活苦→不満度を切る（LivingDiscontent が 0）	段3と4 の 2 本	同上 2 本が赤
+M4	LivingRefSpeed=1	段3と4_参照点…	1 本だけ赤
+M5	LivingRefSpeed=0	段3と4_参照点…	1 本だけ赤
+M6	可処分所得→充足を切る（NeedMet の積み上げを 0 倍）	段2	段2 の 1 本だけ赤
+MD	md の木（origin/c318md の Catalog.cs・goods.json）	緑	新 4 本＋世界の試験 Theory 2 行＝6 本が緑
+基線（f7985fb0d）：新 4 本が緑。走査の束 fixed28＋scan と PolicyPoliticsTests・TaxChainMechanismTests＝395 本緑（7 分 22 秒）。
+段2 の探り：充足 0.2579（貯蓄あり）→0.1530（貯蓄を投資家の層へ移す）＝差 0.105。
+台本：scripts/instruments/c319tc/（mut.py・runmut.sh・runbundle.sh）。生：D:/PoB_work/c319tc_work/mut_raw.tsv。
