@@ -1,0 +1,11 @@
+seed 1 PASS over/made=0 under/made=0 short/got=2.93e-18 retTie/got=1.85e-17 book=0 zeroClampQ=8.11e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=5.02351e+09 rows=212686
+seed 2 PASS over/made=0 under/made=0 short/got=2.77e-18 retTie/got=1.84e-17 book=0 zeroClampQ=8.17e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.99353e+09 rows=212224
+seed 3 PASS over/made=0 under/made=0 short/got=2.87e-18 retTie/got=1.86e-17 book=0 zeroClampQ=8.57e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=5.0658e+09 rows=209853
+seed 4 PASS over/made=0 under/made=0 short/got=2.96e-18 retTie/got=1.86e-17 book=0 zeroClampQ=8.08e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.83464e+09 rows=213210
+seed 5 PASS over/made=0 under/made=0 short/got=2.85e-18 retTie/got=1.85e-17 book=0 zeroClampQ=8.07e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.92228e+09 rows=215131
+seed 6 PASS over/made=0 under/made=0 short/got=2.87e-18 retTie/got=1.86e-17 book=0 zeroClampQ=8.23e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.96128e+09 rows=207594
+seed 7 PASS over/made=0 under/made=0 short/got=2.75e-18 retTie/got=1.82e-17 book=0 zeroClampQ=8.25e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.99891e+09 rows=214338
+seed 8 PASS over/made=0 under/made=0 short/got=2.81e-18 retTie/got=1.85e-17 book=0 zeroClampQ=8.29e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.93295e+09 rows=210363
+seed 9 PASS over/made=0 under/made=0 short/got=2.97e-18 retTie/got=1.87e-17 book=0 zeroClampQ=8.97e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.95807e+09 rows=214338
+seed 10 PASS over/made=0 under/made=0 short/got=2.8e-18 retTie/got=1.86e-17 book=0 zeroClampQ=9.13e-11 lag=0 negRet/got=0 orderDiffQ=0 madeV=4.99748e+09 rows=215227
+GATE PASS

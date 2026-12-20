@@ -1,0 +1,17 @@
+基線 E:/PoB_work/keep_2103/a11・腕 E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins・種 11..20
+== 農民の失業率（cpop_s・popK の重みの平均）種 基線 0・腕 0
+  1783-1819  基線 nan  腕 nan
+  1820-1859  基線 nan  腕 nan
+  1860-1899  基線 nan  腕 nan
+  1900-1950  基線 nan  腕 nan
+== 町への移り（urxrt_s・千人の和）種 基線 10・腕 10
+  Meritocracy  in 基線 631425.1 腕 790796.4（1.252）  out 基線 3716757.8 腕 3510830.2（0.945）
+  Military  in 基線 0.0 腕 0.0（nan）  out 基線 126476.7 腕 123826.0（0.979）
+  MultiNationSim  in 基線 44029.6 腕 42671.7（0.969）  out 基線 19993.8 腕 18592.3（0.930）
+  PopDecision  in 基線 11849648.6 腕 10886366.1（0.919）  out 基線 9864197.5 腕 8909674.1（0.903）
+== 人口の年の表（popyear_s・全期間の和）種 基線 0・腕 0
+  hungerPersonMonthsK  基線 0.0  腕 0.0  腕÷基線 nan
+  birthsK  基線 0.0  腕 0.0  腕÷基線 nan
+  deathsFamineK  基線 0.0  腕 0.0  腕÷基線 nan
+  domesticMoveInK  基線 0.0  腕 0.0  腕÷基線 nan
+  crossBorderInK  基線 0.0  腕 0.0  腕÷基線 nan
