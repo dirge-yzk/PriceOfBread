@@ -1,0 +1,23 @@
+(2127) c320mt 事前登録（実装の前に単独でコミット）  開始 12-20 22:44・基線 73bd6f7cb
+[1] 恒等の線。予言 0（SimCore 0 行・Tests.Ui 0 行・計器の列 0・試験の数の増減 0）。注とコメントと試験だけ。
+[2] 消す物と残す物
+  変える：PriceOfBread.Tests/MadeOutputClearingTests.cs の試験 D（D_清算の順の後に来る投入の作り手の充足は…）の母集合の選びと注だけ。
+  残す：盤（輪を置く州 5 以上・4 四半期）・試験 A・C・他の閾値・SimCore（EconomyStep.cs:2047〜2051）。
+  読み手の grep：MadeOutputClearingTests は docs（00一覧・機能の台帳）と measurements の台本に名が出るだけ。SimCore・Runner・App・Display・POB_COEF・SaveGame に読み手なし（名前は変えない）。
+  他の線との重なり：c320ct は EconomyStep.cs と MultiNationSim.cs・本線は Tests/MadeOutputClearingTests.cs だけ＝重ならない。
+[3] 直す試験と選び方（結果で母集合を選ばない＝(2115) mc の反証役 v 中）
+  旧：gap＝|p.LastInputFill − oldMin|＞1e-6 で選ぶ（確かめる値そのもので選んでいた）。
+  新：madeRatio＝Instruments.MadeOf(r,p)÷p.Output（作った量÷計画）。gap＝|madeRatio − oldMin|＞1e-6 の作り手を〈前の月の比を読む母集合〉に選ぶ。LastInputFill には依らない。
+  oldMin＝plain な作り手の投入の市場 LastRation の最小（旧と同じ式）。
+  Assert 一覧：
+   (a) 盤：wired≥5（変えない）
+   (b) 前提：lagBoards≥1（新しい選びで数える）
+   (c) 本体：made＞0 で plain な全ての作り手（母集合の外も含む）で LastInputFill＝made÷Output（相対 1e-12）・bad==0
+   (d) 対照：checkedN≥lagBoards（調べた全件数の下限・全件を数える）
+  試験の数の増減 0（D を直すだけ・Assert の文は旧の趣旨）。注に選び方を変えた理由を書く。
+[4] 突然変異の予言（使い捨ての写しの木・コミットしない・表は measurements/m2127_mut_mt.tsv）
+  μ1 全部を戻す：EconomyStep.cs:2047〜2051 で madeAtClearing を常に偽（旧の RecvRatio の最小）。予言：(c) bad＞0 で赤（母集合の中の作り手で LastInputFill が made÷Output と違う）。
+  μ2 半分：:2051 の条件 `if (!madeAtClearing)` を消し、FillP と RecvRatio の最小を取る。予言：(c) で赤。(b) だけで赤になるなら盤か選びを直す（結果の後の取り直しは 34 (f) で名乗る）。
+  ㉘ 走査の番人の点検：MadeOutputClearingTests を数える番人（WriterRatchet・route_anchors・MoneyStock 件数）は触れない＝書き換える件数 0。
+[5] 腕 Z：ct だけを回す。本線は SimCore 0 行なので diff --stat を記録に書く。合流が〈判定: 恒等〉なら採る。全試験は回さない（合流の ⓪ が覆う）。
+署名：Claude Sonnet 5.5
