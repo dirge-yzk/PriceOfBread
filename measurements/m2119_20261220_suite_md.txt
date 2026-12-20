@@ -1,0 +1,37 @@
+# (2119) c318md フルスイート（後半・SKIPINS=1・SKIPSCAN=0＝走査の束を先に・Tests.Ui と FullLength と savetest・leakhunt 込み）
+# 木 4ad7276ce（旗の無い挙動の線＝既定を替えたコミット 74415deba の後に試験の取り直し cd12950e4 と記録 4ad7276ce）・起動 18:35:16・終わり 19:06:20（31 分）
+# 同時に走った重い仕事：自分の紙の台本（python・18:36〜18:40 ごろ）1 本。ほかの線の dotnet が起動の時に 7 プロセス（持ち主は確かめていない）。
+# その後の差分：c7cd5d305（追記 2）は scripts と measurements だけ＝git diff --stat 4ad7276ce c7cd5d305 -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.Tests.Ui は 0 行＝回し直し無し（㉜ の改め）
+# 赤 3 は全て事前登録 §9・追記 1 の予言どおり：講和の計器 2（tc の持ち物＝tc が入った木で緑になる見込みの赤）・清の直接税÷年 GDP 0.032227597887372172（帯 0.005〜0.03・§9 (c) で止める線と名乗った物）
+# スキップ 1 は [FactIfExhaustive]（網羅の時だけ回る番人・前から同じ）
+# (1426) split suite 木=/d/PoB_work/wt_c318md HEAD=4ad7276ce 2026-12-20 18:35:16
+list-tests Tests(Category!=FullLength)=3960 分け: H1=36 H2=94 I1=340 I2=441 R=3049 分けの和=3960 Tests.Ui=363 和=4323 FullLength=6
+走査の束 list-tests=287（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   287、スキップ:     0、合計:   287、期間: 4 m 28 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 358 秒
+Tests H2 rc=1 失敗!   -失敗:     2、合格:    91、スキップ:     1、合計:    94、期間: 4 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 279 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 5 m 44 s - PriceOfBread.Tests.dll (net10.0) 壁 348 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 6 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 373 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  3048、スキップ:     0、合計:  3049、期間: 16 m 14 s - PriceOfBread.Tests.dll (net10.0) 壁 979 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 979 秒
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [3 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing [2 s]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [45 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 1 m 59 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 6 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 91・失敗 2・スキップ 1
+trx tests_I1.trx：合計 340・合格 340・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 3049・合格 3048・失敗 1・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4323・合格 4319・失敗 3・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s");PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing;PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4323・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-20 19:06:20
