@@ -30,7 +30,7 @@ public static class PopDecision
             double totalPop = region.SumPopulation();
             if (HousingGateOpen(coef, region.SumUrbanPopulation(), totalPop)) housing = coef.HousingNeedPerUrban * region.Markets[Catalog.HousingId].Price;
         }
-        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ 1 本の定義（earnedR と sub は行の欄と計器が読む）
+        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ式（読み手は旗 UrbanFlowReal 1 の道・飢えの月の戻りの枝・InstrumentsUrx・行の欄だけ。既定 0 の農村→町の主な流れ〔else の枝〕は現金だけ＝一本化は 2 の 95）
         double vuRaw = (earnedU > 0 ? earnedU : 0.0) - housing;
         double vu = vuRaw > 0 ? vuRaw : 0.0;
         double sum = vr + vu;

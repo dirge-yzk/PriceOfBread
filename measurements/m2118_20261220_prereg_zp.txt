@@ -1,0 +1,9 @@
+(2118) c318zp 事前登録（注とコメントだけ・道具の扱い）
+[1] 恒等の線・予言 0（コードの字は 1 字も変えない・.cs の行数も変えない）。
+[2] 直す物：PopDecision.cs:33 行末の注／Meritocracy.cs:375 の要約の注／docs/history/PopDecision.cs.md:120。
+    docs/history/Meritocracy.cs.md の末尾（:716-718）に〈1 本の定義〉の主張は無い（grep 済み）＝触れない。
+    消す物なし。読み手の grep：MigrationValues の呼び手は PopDecision.cs:57(旗1)・:80(飢えの月)・InstrumentsUrx.cs:98 のみ（Runner・App・Display には無い）。
+    他の線との重なり：なし（持ち主のファイルが別）。Meritocracy.cs:206 PolityModernity は触れない。
+[3] 足す試験なし（注だけ）。走査の束 fixed28＋scan とビルドだけ回す。浮動小数の順序が変わる箇所なし（紙の台本の食い違い 0）。
+[4] 合流の腕 Z：宣言なし。素の 5 種・計器つき 10 種が m2115 と名乗り行を除いて全行一致（注だけなので）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。ident・フルスイートは線では回さない。
