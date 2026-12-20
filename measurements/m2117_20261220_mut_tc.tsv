@@ -1,0 +1,13 @@
+# (2117) c318tc 突然変異の表（使い捨ての木 D:/PoB_work/c318tc_work/t_base＝基線 174e02808 に試験の変更を写した木・台本は scripts/instruments/c318tc/）
+mut	変更	門	結果
+M0	なし（基線）	TaxChainMechanismTests 2 本・InstrumentHookClosureTests・PolicyPoliticsTests（種 1796・1797・1798）	緑 179/180（スキップ 1＝元から）×3 種
+M0md	なし（md の木＝Catalog.cs・goods.json を origin/c317md から写した）	同上	緑 179/180×3 種（税の鎖・講和の計器とも緑）
+M1	Fiscal.AssessPop の人頭税 kPoll を 0 に（税→可処分所得を切る）	TaxChainMechanismTests.段1	赤
+M2	Pop.NeedFill を常に 1.0 に（充足→生活苦を切る）	TaxChainMechanismTests.段3と4	赤
+M3	Politics.LivingDiscontent を 0 に（生活苦→不満度を切る）	TaxChainMechanismTests.段3と4	赤
+M4a	Run の ResolvePeace の呼びを外す（前提の Assert が存在確認だけの初版）	InstrumentHookClosureTests クラス全体	緑のまま＝穴（実の講和が月 19 に起きるので存在確認だけでは見えない）→ 行の中身（月 14・仏の勝ち）を見る Assert へ直した
+M5a	TriggerEpidemic の呼びを外す（同じ初版）	同上	緑のまま＝穴（実の疫病が q=0・3 に出る）→ q=3 に 4 国そろう Assert へ直した
+M4	ResolvePeace の呼びを外す（直した後）	InstrumentHookClosureTests.FullRunWritesManyTables	赤（前提が起きない：講和の値踏みの行）
+M5	TriggerEpidemic の呼びを外す（直した後・初回は if の巻き込みで講和の呼びも外れた＝M5fix で取り直し）	同上	赤（前提が起きない：疫病の行が q=3 に 4 国そろって出ない）
+# 世界 2 本の比べの旧の形：基線 dSat −0.0019・dDisc 0.0035（閾値 0.0005）／md の木 dSat −0.0037・dDisc 0.0017（閾値 0.0009）＝この盤では旧の形も両方緑。
+# 可処分所得→充足の probe（大衆の貯蓄の 9 割を国庫へ移して 1 四半期）：充足 0.257925→0.258106（貯蓄 5.48M→0.51M）＝与信が挟まり動かない＝この段は単体の Assert にせず記録（PolicyPoliticsTests の注に書いた）。
