@@ -7,6 +7,8 @@ M = {
  'tau4': ('PriceOfBread.SimCore/Fiscal.cs', b"revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);", b"revenue = 0 * taxPayers.Count;"),
  'mu1': ('PriceOfBread.SimCore/EconomyStep.cs', b"bool madeAtClearing = scratch.Cleared[s.GoodId];", b"bool madeAtClearing = false;"),
  'mu2': ('PriceOfBread.SimCore/EconomyStep.cs', b"if (!madeAtClearing) fill = Math.Min(", b"fill = Math.Min("),
+ 'm4': ('PriceOfBread.SimCore/Coefficients.cs', b"public double LivingRefSpeed = 0.03;", b"public double LivingRefSpeed = 1.0;"),
+ 'm5': ('PriceOfBread.SimCore/Coefficients.cs', b"public double LivingRefSpeed = 0.03;", b"public double LivingRefSpeed = 0.0;"),
  'nu': ('PriceOfBread.Tests/MadeOutputClearingTests.cs', None, None),
 }
 name = sys.argv[1]
