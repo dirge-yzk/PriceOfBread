@@ -92,10 +92,10 @@ public class TargetStockByDemandTests
         Assert.True(Math.Abs(hi / lo / 10.0 - 1) < 1e-6, $"輸入の比 {hi / lo}（需要 0.09→0.9）が 10 でない：{lo} → {hi}");
     }
 
-    /// <summary>T3：InventoryAdjust の望ましい在庫が値の式の目標と同じ値（DesiredInventoryCover×需要）。需要 0.005・在庫 0.01（需要の 2 倍＝過剰の側）。
+    /// <summary>T3：InventoryAdjust の望ましい在庫が値の式の目標（DesiredInventoryCover×需要）から州の傷みを引いた値（(2061) c303lb）。需要 0.005・在庫 0.01（需要の 2 倍＝過剰の側）。
     /// 期待＝max(0, 1＋InventoryAdjustGain×(D−S)÷(D＋S＋1e-9))・D＝DesiredInventoryCover×需要＝値の式が置いた目標。旗 0 は D＝1（不足の側）で赤。InventoryAdjust だけ旧（μ2）も赤。</summary>
     [Fact]
-    public void T3_望ましい在庫は目標と同じ値()
+    public void T3_望ましい在庫は目標から傷みを引いた値()
     {
         var b = Make();
         var c = b.Bw.Coef;
@@ -107,9 +107,11 @@ public class TargetStockByDemandTests
         MarketFlow.StepDay(b.Buyer, c, 1);
         double desired = c.DesiredInventoryCover * d;
         Assert.True(m.TargetStock == desired, $"値の式の目標 {m.TargetStock} が DesiredInventoryCover×需要 {desired} でない");
-        double expect = Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desired - s) / (desired + s + 1e-9)));
+        // (2061) c303lb 線 B（B9）：計画の側の望む在庫は州の傷みで持てない分を除く（望む在庫×(1−州の傷み)）。値の式の目標（上の TargetStock）は変えない＝2 つの定義に割れるのは記録（lineB.md・t1_fix4 B9）。
+        double desiredInv = desired * (1.0 - EconomyStep.RegionWearRate(b.Buyer, b.G, c));
+        double expect = Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desiredInv - s) / (desiredInv + s + 1e-9)));
         double got = EconomyStep.InventoryAdjust(b.Buyer, b.G, c);
-        Assert.True(Math.Abs(got - expect) < 1e-12, $"InventoryAdjust {got} が 望ましい在庫＝{desired} の値 {expect} と違う（床 1 なら {Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((1.0 - s) / (1.0 + s + 1e-9)))}）");
+        Assert.True(Math.Abs(got - expect) < 1e-12, $"InventoryAdjust {got} が 望ましい在庫＝{desiredInv} の値 {expect} と違う（床 1 なら {Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((1.0 - s) / (1.0 + s + 1e-9)))}）");
         Assert.True(got < 1.0, $"在庫が望ましい在庫の 2 倍なのに産出目標の乗数 {got} が 1 以上");
     }
 

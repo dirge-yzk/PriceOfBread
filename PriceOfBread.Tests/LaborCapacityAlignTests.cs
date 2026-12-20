@@ -83,8 +83,8 @@ public class LaborCapacityAlignTests
         // 試験の側の式：労働力の売り手の POP の人数（POP ごとに 1 回）と、倒産でない労働力の作り手の産出の和
         var sellers = r.Producers.Where(p => p.GoodId == Catalog.LaborId && !p.Bankrupt && p.LaborPopIndex >= 0 && p.LaborPopIndex < r.Pops.Count).ToList();
         double heads = sellers.Select(p => p.LaborPopIndex).Distinct().Sum(k => r.Pops[k].Size);
-        double output = sellers.Sum(p => p.Output);
-        double humanOut = sellers.Where(EconomyStep.IsHumanLaborSupply).Sum(p => p.Output);
+        double output = sellers.Sum(p => p.MadeOutput);   // (2102) c314lb 職の空きの産出は作った量（Territory.JobRoom と同じ・事前登録 8.）
+        double humanOut = sellers.Where(EconomyStep.IsHumanLaborSupply).Sum(p => p.MadeOutput);
         Assert.True(output > humanOut * 1.05, $"対照：並存レシピの産出が小さい（全 {output}・人力 {humanOut}）");
         double jr = Territory.JobRoom(r, sim.World.Coef);
         double expect = heads * shortage / (output + shortage);

@@ -1566,7 +1566,7 @@ public sealed class Simulation
             foreach (var pr in r.Producers)
             {
                 if (pr.GoodId < 0 || pr.GoodId >= nGoods || pr.Bankrupt) continue;
-                double q = pr.Output * pr.Scale;
+                double q = pr.MadeOutput * pr.Scale;   // (b1219 board2 L1) 作った量
                 if (!(q > 0)) continue;
                 if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
                 else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newKey[pr.GoodId] ??= pr.RecipeName; }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
@@ -2234,7 +2234,7 @@ public sealed class Simulation
         foreach (var r in World.Regions)
         {
             // 1 周目：鉱物の席ごとに産出と DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）を足す（(1530) c171vd・(1778) 鉱物ごと）
-            foreach (var p in r.Producers) { int k = Region.MineralSlot(p.GoodId); if (k >= 0) { outS[k] += p.Output; if (p.DesiredOutput > 0) desS[k] += p.DesiredOutput; } }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
+            foreach (var p in r.Producers) { int k = Region.MineralSlot(p.GoodId); if (k >= 0) { outS[k] += p.MadeOutput;   /* (b1219 board2 L1) 掘った量＝作った量 */ if (p.DesiredOutput > 0) desS[k] += p.DesiredOutput; } }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
             // 2 周目：州にある鉱物を席ごとに 1 回だけ進める（鉱脈は鉱物ごと＝ある鉱物の掘りが別の鉱物の品位を下げない）
             foreach (var p in r.Producers)
             {
@@ -2312,7 +2312,7 @@ public sealed class Simulation
                                : m.Stock * PoliticalQuantities.Clamp01(World.Coef.MintFloorBuyRatePerMonth.Value);   // 床＝在庫があれば買う（自由鋳造は持ち込み制＝産出と無関係）
             if (qty <= 1e-12) continue;
             double totOut = 0;
-            foreach (var p in r.Producers) if (p.GoodId == metal) totOut += p.Output;
+            foreach (var p in r.Producers) if (p.GoodId == metal) totOut += p.MadeOutput;   // (b1219 board2 L1) 作った量
             double price = atMarket ? m.Price : parity;   // 鋳造価値＝平価建て（旧 qty×m.Price は正帰還）。★市場買い（atMarket）だけ市場価格＝準備の購入代金
             // 払い手＝造幣局（新しい貨幣＝世界の台帳は鋳造＝移し方の1本の minted）。〔履歴 Simulation.cs#329〕
             double imp = Math.Max(0, m.PrevImport + m.LastImport), prodQ = Math.Max(0, m.LastProduced);

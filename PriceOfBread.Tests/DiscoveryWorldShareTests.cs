@@ -48,7 +48,7 @@ public class DiscoveryWorldShareTests
                 foreach (var p in rg.Producers)
                 {
                     if (p.GoodId < 0 || p.GoodId >= t.Length || !(Discovery.Gate(rg, p) > 0)) continue;
-                    double o = p.Output, u = 0;
+                    double o = p.MadeOutput, u = 0;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
                     if (o > 0)
                         foreach (var inp in p.Inputs)
                             if (inp.GoodId == Catalog.AdvLaborId) { u = inp.QtyPerOutput > 0 ? o * inp.QtyPerOutput : 0; break; }

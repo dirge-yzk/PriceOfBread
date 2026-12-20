@@ -1,0 +1,6 @@
+seed 1 FAIL[over/made=0.0738 short/got=0.0813 retTie/got=0.0813 zeroClampQ=列なし lagProdMonths=列なし] over/made=0.0738 under/made=0 short/got=0.0813 retTie/got=0.0813 book=0 zeroClampQ=nan lag=列なし negRet/got=0 orderDiffQ=0 madeV=4.57627e+09 rows=168865
+seed 2 FAIL[over/made=0.0761 short/got=0.098 retTie/got=0.098 zeroClampQ=列なし lagProdMonths=列なし] over/made=0.0761 under/made=0 short/got=0.098 retTie/got=0.098 book=0 zeroClampQ=nan lag=列なし negRet/got=0 orderDiffQ=0 madeV=4.61241e+09 rows=166429
+seed 3 FAIL[over/made=0.073 short/got=0.0799 retTie/got=0.0799 zeroClampQ=列なし lagProdMonths=列なし] over/made=0.073 under/made=0 short/got=0.0799 retTie/got=0.0799 book=0 zeroClampQ=nan lag=列なし negRet/got=0 orderDiffQ=0 madeV=4.67112e+09 rows=168254
+seed 4 FAIL[over/made=0.0756 short/got=0.0938 retTie/got=0.0938 zeroClampQ=列なし lagProdMonths=列なし] over/made=0.0756 under/made=0 short/got=0.0938 retTie/got=0.0938 book=0 zeroClampQ=nan lag=列なし negRet/got=0 orderDiffQ=0 madeV=4.63861e+09 rows=164860
+seed 5 FAIL[over/made=0.076 short/got=0.0971 retTie/got=0.0971 zeroClampQ=列なし lagProdMonths=列なし] over/made=0.076 under/made=0 short/got=0.0971 retTie/got=0.0971 book=0 zeroClampQ=nan lag=列なし negRet/got=0 orderDiffQ=0 madeV=4.4867e+09 rows=165705
+GATE FAIL

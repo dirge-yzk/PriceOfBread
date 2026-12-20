@@ -117,7 +117,7 @@ public class DustBoundaryTests
                 Assert.True(pr.OwnerPopIndex >= 0 && pr.OwnerPopIndex < r.Pops.Count && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < r.Pops.Count, $"前提：{r.Name} の売り手の層の番号");
                 Assert.True(pr.OwnerPopIndex != r.MerchantPopIndex && pr.LaborPopIndex != r.MerchantPopIndex && r.ClergyPopIndex != r.MerchantPopIndex && r.InvestorPopIndex != r.MerchantPopIndex, $"前提：{r.Name} で商人が受け手の層に重なる");
                 Assert.False(pr.IsRgo, $"前提：{r.Name} の船の作り手が原料の作り手（不在地主の道）");
-                pr.Output = 1.0; sellers++;
+                pr.Output = 1.0; pr.LastInputFill = 1.0; sellers++;   // (2102) c314lb 出来高＝作った量（売上の分けの読み手 MadeOutput＝Output×LastInputFill）を 1 に置く
             }
             Assert.True(sellers > 0, $"前提：{r.Name} に船の財の売り手が居ない");
             sellersAll += sellers;

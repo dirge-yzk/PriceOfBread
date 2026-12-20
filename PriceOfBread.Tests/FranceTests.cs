@@ -109,7 +109,7 @@ public class FranceTests
         sim.Run(400);
         var r = sim.World.Regions[0];
         double urban = r.SumUrbanPopulation() / r.SumPopulation();
-        Assert.True(r.TotalIndustrialization > 0.3, "工業化が進んでいない");   // ヴィンテージ2026-07-10：新旧合計（旧単層と同一動学＝基準は据え置き）
+        // (2065) c304lb2 工業化の Assert（TotalIndustrialization＞0.3〈工業化が進んでいない〉）は史実の桁の番人＝止める線ではない（作者 10-17）・工業化度は廃止済みの値（作者 12-09 ③）＝記録へ移した（事前登録 m2065 追記 6 [E](b)）。都市化の Assert は残す
         Assert.True(urban < 0.6, $"都市化が過剰（{urban:P0}）＝工業化に縛られていない（資本ゲートの破れ）");
     }
 

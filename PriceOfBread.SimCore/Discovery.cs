@@ -13,7 +13,7 @@ public static class Discovery
 
     internal static double EngineerUse(Producer p)
     {
-        double o = p.Output;
+        double o = p.MadeOutput;   // (b1219 board2 L1) 使った量＝作った量×量
         if (!(o > 0)) return 0;
         foreach (var inp in p.Inputs)
             if (inp.GoodId == Catalog.AdvLaborId) return inp.QtyPerOutput > 0 ? o * inp.QtyPerOutput : 0;
@@ -81,7 +81,7 @@ public static class Discovery
     /// <summary>(1762) 生産者が使う労働の 3 財（平・農・高度）の月あたりの量。</summary>
     internal static double LaborUse(Producer p)
     {
-        double o = p.Output;
+        double o = p.MadeOutput;   // (b1219 board2 L1) 使った量＝作った量×量
         if (!(o > 0)) return 0;
         double u = 0;
         foreach (var inp in p.Inputs)

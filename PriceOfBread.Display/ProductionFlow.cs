@@ -90,7 +90,7 @@ public static class ProductionFlow
                 foreach (var inp in p.Inputs)
                 {
                     if (inp.GoodId != good) continue;
-                    double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
+                    double q = p.Bankrupt ? 0 : p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 下流が使う量＝作った量×投入の量（使わなかった投入は売り手へ戻る）
                     double c = p.Bankrupt ? 0 : p.Capacity * inp.QtyPerOutput;
                     var u = use.GetValueOrDefault(p.GoodId);
                     use[p.GoodId] = (u.Q + q, u.QF + q * ration, u.C + c, u.CF + c * ration);

@@ -2456,3 +2456,6 @@
 
 ## (1507) c166fb（旗 DomesticServiceMarketRation の焼き込み）
 - 旗 DomesticServiceMarketRation（旧 1・(433) で点火・Coefficients.p08_audit_soldiers.cs）を焼き込んで消した：役務の優先配分の条件は `&& !(gi == Catalog.DomesticServiceId)`、満足度の重みは `foodTier || gi == Catalog.DomesticServiceId ? 0.0 : …`（どちらも旧の式の旗 1 の側・bool の項だけ）。§237 の注の〈旗が立つと〉は当時の字。番人 DomesticServiceRationTests。
+
+## (2102) c314lb 線 B（形 S・錠を残す・L0R）
+- 作る量＝計画×その月の届いた比の最小（ProduceAtClearing の act）。計画は前の月の届いた比を含むまま＝二重計上の例外〈作り手の見込み〉（台帳 A116）。注は SupplyTargetAt と act の行の両方。労働力の 2 段の注を式（M′＝min(mach, tot−cycOrd)・r1＝min(1, av0÷(tot−M′))・2 段目＝min(1, (av0＋made−r1×cycOrd)÷(tot−cycOrd))）と 3 つの向きへ書き直した。作った量の読み手（:95・:936・:952・:1404・:2725）は L0R のとおり。役務の失業の分母は計画の和を 1 周で財ごとに積む。

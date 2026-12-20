@@ -218,7 +218,7 @@ public class FiscalTests
         b.Coef.BondRepayFracPerMonth = new RatePerMonth(0);
         FiscalMonth(b, Short);
         double g0 = b.GovDebt.Value - b.ForeignDebt.Value;
-        Assert.True(g0 > 2e3, $"前提が崩れた：起債が小さい（{g0}）＝丸めの残り（相対1e-11）が旧の許容の床 1e-8 を越える盤面にならない");
+        Assert.True(g0 * 1e-11 > 1e-8, $"前提が崩れた：起債が小さい（{g0}）＝丸めの残り（相対1e-11）が旧の許容の床 1e-8 を越える盤面にならない");   // (2102) c314lb 事前登録 8.：前提の式を文の目的〈g0×1e-11 が 1e-8 を越える〉へ（旧 g0＞2e3）
         // 最大時の桁の丸めの残り（g0 の相対 1e-11＝旧の許容 1e-8 より3桁小さい）を最大の持ち手に置く＝全長で積もる丸めの形
         Pop? top = null;
         foreach (var p in AllPopsOf(b)) if (p.BondHoldings.Value > 0 && (top is null || p.BondHoldings > top.BondHoldings)) top = p;

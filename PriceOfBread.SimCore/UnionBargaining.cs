@@ -35,7 +35,7 @@ internal static class UnionBargaining
     internal static bool IsEligible(Producer s, byte sleep, double va)
         => sleep != 1 && s.BuysLabor && !s.IsRgo && va > 0 && s.HeadsLastMonth > Eps;
 
-    internal static Ctx Prepare(World w, Region r, int np, byte[] sleep, double[] produced, int[] producerCount, double[] revenue, double[] inputCost, bool ins = false)
+    internal static Ctx Prepare(World w, Region r, int np, byte[] sleep, double[] madeOut, double[] madeSum, int[] producerCount, double[] revenue, double[] inputCost, bool ins = false)
     {
         var c = new Ctx { LastLp = -1, LastOp = -1, Strike = w.LaborUnion == LaborUnionLaw.Tolerated };
         c.Kappa = Kappa(w, r, ins, out c.MassN, out c.UrbanMass, out c.FacScan);
@@ -47,7 +47,7 @@ internal static class UnionBargaining
             var s = r.Producers[pi];
             if (!s.BuysLabor || s.IsRgo) continue;
             int gi = s.GoodId;
-            double share = produced[gi] > Eps ? s.Output / produced[gi] : 1.0 / producerCount[gi];
+            double share = madeSum[gi] > Eps ? madeOut[pi] / madeSum[gi] : 1.0 / producerCount[gi];   // (2061) c303lb 線 B：その月に作った量の比（EconomyStep の売上の分けと同じ比・旧＝計画の比 s.Output÷計画の和）
             // (1923) c270sm 2 の 67：州の平均も上乗せの後の売上で数える（各工場の Transfer に渡す付加価値と同じ売上・同じ足し算の順）。
             double rev = revenue[gi] * share;
             double mk = MarkupOf(s, payRate, rev);

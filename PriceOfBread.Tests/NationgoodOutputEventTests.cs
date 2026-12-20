@@ -46,7 +46,7 @@ public class NationgoodOutputEventTests
                     {
                         var w = n.World; string nm = Instruments.NameOf(w);
                         foreach (var r in w.Regions) foreach (var p in r.Producers)
-                            if (p.GoodId >= 0 && p.GoodId < r.Markets.Length) { var k = (w.Year, nm, Catalog.Goods[p.GoodId].Name); want[k] = want.GetValueOrDefault(k) + p.Output; }
+                            if (p.GoodId >= 0 && p.GoodId < r.Markets.Length) { var k = (w.Year, nm, Catalog.Goods[p.GoodId].Name); want[k] = want.GetValueOrDefault(k) + Instruments.MadeOf(r, p); }   // (2065) c304lb2 歩きは作り手ごとにエンジンが渡した〈その月に作った量〉（線 B で計画 p.Output と違う）
                     }
                 Instruments.Quarter(sim, Seed, q);
             }

@@ -72,7 +72,7 @@ public static partial class Instruments
         if (c.InventoryAdjustGain > 0)
         {
             var mk = r.Markets[s.GoodId];
-            double desired = c.DesiredInventoryCover * mk.LastDemand;   // (1510) EconomyStep.InventoryAdjust の写し
+            double desired = c.DesiredInventoryCover * mk.LastDemand * (1.0 - EconomyStep.RegionWearRate(r, s.GoodId, c));   // (1510) EconomyStep.InventoryAdjust の写し・(2065) c304lb2 線 B の〈望む在庫×(1−州の傷み)〉に合わせた
             adj = System.Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desired - mk.Stock) / (desired + mk.Stock + 1e-9)));
         }
         target *= adj;
@@ -414,7 +414,7 @@ public static partial class Instruments
         foreach (var p in TbProducers(r, g))
         {
             double b = p.T1Base, o0 = p.T1OutPrev, mc = p.T1Mc;
-            if (b == 0 && o0 == 0 && mc == 0) { sum += p.Output; continue; }
+            if (b == 0 && o0 == 0 && mc == 0) { sum += p.MadeOutput; continue; }   // (b1219 board2 L1) エンジンの A1PHat と同じく作る量の見込み
             if (b < 0) continue;
             double pf;
             bool humanLabor = (p.GoodId == Catalog.LaborId || p.GoodId == Catalog.FarmLaborId) && p.RecipeName.Length == 0 && p.Inputs.Count == 0;
@@ -428,7 +428,7 @@ public static partial class Instruments
             double o = o0 + c.SupplyAdjustSpeed * (target - o0);
             if (o < 0) o = 0;
             else if (!(target > 0) && o < c.TargetStockFloor) o = 0;
-            sum += o;
+            sum += o * p.LastInputFill;   // (b1219 board2 L1)
         }
         return sum;
     }

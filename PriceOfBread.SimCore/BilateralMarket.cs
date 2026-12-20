@@ -320,13 +320,13 @@ public sealed partial class InternationalMarket
         {
             var p = pr[k];
             double b = p.T1Base, o0 = p.T1OutPrev, mc = p.T1Mc;
-            if (b == 0 && o0 == 0 && mc == 0) { sum += p.Output; continue; }
+            if (b == 0 && o0 == 0 && mc == 0) { sum += p.MadeOutput; continue; }   // (b1219 board2 L1) 来月に作る量の見込み＝計画×その月の充足
             if (b < 0) continue;
             double target = b * EconomyStep.ProfitFactor(p, pLoc, mc, cn);
             double o = PoliticalQuantities.Toward(o0, target, cn.SupplyAdjustSpeed);
             if (o < 0) o = 0;
             else if (!(target > 0) && o < cn.TargetStockFloor) o = 0;
-            sum += o;
+            sum += o * p.LastInputFill;   // (b1219 board2 L1)
         }
         return sum;
     }

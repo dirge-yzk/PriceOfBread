@@ -84,7 +84,7 @@ internal static class FactoryEquipment
     /// <summary>(1602) ② 旗 1 の頭数＝注入された人数＝席×稼働（産出÷能力・1 を超えない）＝席を超えない。能力 0・NaN は 0。</summary>
     internal static double InjectedHeads(Producer s)
     {
-        double u = s.Capacity > 0 ? s.Output / s.Capacity : 0.0;
+        double u = s.Capacity > 0 ? s.MadeOutput / s.Capacity : 0.0;   // (b1219 board2 L1) 稼働＝作る量（計画×前の月の充足の見込み）÷能力
         double h = s.Scale * (u < 1.0 ? u : 1.0);
         return h > 0 ? h : 0.0;
     }

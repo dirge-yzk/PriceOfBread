@@ -1,0 +1,209 @@
+(2061) c303lb 事前登録：線 B＝投入なしの産出の直し（台帳 A110・形 S・腕 D・旗なし）
+書いた日時：2026-12-19 05:50 ごろ（実装の前・腕の前）。枝 c303lb（09b02a2aa から）。worktree D:/PoB_work/wt_c303lb・作業フォルダ D:/PoB_work/c303lb_work。
+指示文の正：D:/PoB_work/spare_1205/root1218_lineB.md（版 2）。写す元：D:/PoB_work/spare_1205/root1218_lineB_probe.diff の POB_PROBE5＝D の道だけ。
+
+== 門の型 ==
+門の型〈世界〉と名乗る（EconomyStep.cs に触れ、世界の軌道が変わる）。合流は M（計器つき 10 種）と S11 を回す（(2060) 教訓①）。
+採否には作者 A113（原文「原則として、正しい挙動、シンプルな実装は、副作用より価値が高い。」）を当てる。止める線は lineB.md §6 のとおり。計算量の上限は 280.0 秒（一時・作者 12-18 夜「一時的に2、その後に1、足りなければ3」）。
+
+== 前提の確かめ（lineB.md §1・機械で確かめた・09b02a2aa の木） ==
+(a) 州の移りの直し：tx（(2057) c302tx）は Territory.cs の Rehome から市場の 0 戻しの文を丸ごと消した（Territory.cs:231-234 は注だけ）。
+    §1 の grep〈m.Stock - m.LastProduced〉は当たらない（0 戻しを消した形のため）。代わりに Rehome（:229 から switch の終わりまで・:229-300 を走査）の中で
+    市場の欄（PrevStock・LastProduced・LastSold・LastImport・LastExport・LastShortage・PopBought）への書き込みが 0 行であることを grep で確かめた＝満たす。
+(b) InstrumentsProdGuard.cs は main にある（PriceOfBread.SimCore/Instruments/InstrumentsProdGuard.cs・155 行）。prodguard_s は EconomyStep.cs:930・:1461・:1969 が呼ぶ＝満たす。
+(c) この波で EconomyStep.cs に触れる挙動の線はほかに無い（波303 の線は lb 挙動・gs 恒等〔Coefficients.p04_trade.cs ほか〕・pm 恒等〔試験だけ〕）＝満たす。
+(d) この線は Territory.cs に触れない＝満たす（触るファイルは下の〈持ち物〉だけ）。
+欠けは無い＝線を書く。
+
+== 形（lineB.md §2・旗は作らない） ==
+1. 清算の順（B1）：家計の順から、投入を先にたどる深さ優先の順。財ごとの作り手の索引（その月だけの作業の配列）で回す。食の 2 回目は清算の順で最後の食の財の後（B6）。
+2. 輪の切り（名のある例外 1・比例）：労働力（LaborId）から投入をたどって届き、かつ労働力へたどる財＝輪の財。輪の財の作り手が労働力を買う辺だけ切る。
+   1 段目の比 r1＝min(1, 分子÷(全ての注文−賄われる分))・分子＝労働力の在庫＋投入なしで作った労働力・全ての注文＝inputNeed＋investDemand＋militaryDemand＋rebelDemand＋inputTrickle・
+   賄われる分＝min(機械の労働力の計画の和, 全ての注文−輪の注文)（盤の max(0,…) の留めは写さない〈AI の推奨・確認待ち〉）・分母が 1e-12 以下なら r1＝1。
+   機械の労働力の計画の和と輪の注文は作り手の 1 つの周で数える。2 段目は機械の労働力ができた後に r2（注文から輪の分を引き、売りと注文を帳へ戻す）。
+3. 作る（B3）：投入を持たない作り手は月の初めに計画の全量。投入を持つ作り手は自分の財の清算の直前に〈計画×その月の届いた比の最小〉を作り、同じ清算で売る。
+   LastProduced＝その月に作った量。清算の前の読み手（原油の門 2 つ・主食の 2 段の頭・安い食の単価）は計画の和（produced[]）を読む（組の形どおり）。
+4. 使う量と戻し（B4）：使う＝min(届いた, 計画×量×作った比)。戻し＝届いた−使った を売り手の在庫へ（LastSold から引く）。払いと売上は使った分。
+5. 家計の順の取り置き（名のある例外 2）：清算の順で家計の順より早く来た財を買う時、家計の順で前にあって、まだ清算していない財（食の 2 回目を含む）の分の予算を届く比 1 の見込みで取り置く。
+   下げ方 1（取り置きの財の探しを索引に・値段の因子の写し P6Pf を含む）を写す。
+6. 次の月の計画が読む充足（LastInputFill）：輪の財の作り手の労働力は r1 で読む（盤の P4Rat）。
+7. 売上の分け（B7）と組合の比（UnionBargaining.cs:50）：その月に作った量の比。組合の比は盤 6 で測っていない変更〈AI の推奨・確認待ち〉。
+8. 商人の国内の値（B8）：その月に作った量×清算の値段。
+9. 望む在庫の傷み（B9）：計画の側の在庫の調整だけ〈望む在庫×(1−州の傷み〔冷蔵の効きを含む〕)〉。値段の目標（MarketFlow.cs）は変えない。
+10. まだ清算していない投入を前の月の配り率（LastRation）で読む道（§2-5）：写し、回数を番人の列 lagProdMonths で数える（全長で 1 回でも入れば止める線）。
+11. その月だけの作業の配列（清算の順・索引・輪の集合・取り置き・作った量）は糸ごとの作業の入れ物（Scratch＝RentScratch と同じ置き方）に置く。州や国の欄に足さない・セーブに載せない。
+12. 非負の量の留め（2 段目の在庫と注文の 0 留め・清算の在庫の 0 留め）は物理で負になれない量の丸めの留めとして残し、注に名を書く（大きさを削る上限や下限ではない〈AI の推奨・確認待ち〉）。
+    0 に留めた量の和を番人の列 zeroClampQ で数える。取り置きの u2＞0 の時だけ取り置く形・取り置きの後に予算が 0 以下なら買わない形も残す（列には数えない＝§4 は清算と 2 段目）。
+13. s.Output（計画）は残す。読み手の表（ファイル:行・計画を読むか作った量を読むべきか）を報告に付ける。作った量を読むべき所を直すのは後の別の線。
+消す旧の道（§2-6・同じ線で）：在庫＋計画の和で売る形・LastProduced＝計画の和・売上の分けの計画の比・商人の国内の値の計画の値・傷みを読まない望む在庫・組合の計画の比。
+入れない物（§2-7）：⑰・計画から前の月の充足を外す形（B15）・再点火を消す形（B16）・腕 B と腕 C・盤の数えの口・使い回し・
+  Territory.cs・MarketFlow.cs・Invariants.cs・Simulation.cs・World.cs・SelfPlay.cs・Runner・A114 の自給・計算量を下げる盤。
+A102：崖を足さない（名のある例外 2 つは比例＝r1 は全ての買い手に同じ比・取り置きは見込みの額を引くだけ）。
+名簿：EconomyStep.cs と UnionBargaining.cs にある抽象値の一掃の名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の値（11 行が当たる）は、この線では触れない（理由：線 B の部だけ・倍率の一掃は ver2.0 の後）。
+（ii）前の形との違い：この線は 1 回目（線 B の本番の 1 回目。盤 1〜6 は使い捨ての探り）。
+
+== 持ち物（触る行） ==
+PriceOfBread.SimCore/EconomyStep.cs・PriceOfBread.SimCore/UnionBargaining.cs（Prepare の比）・PriceOfBread.SimCore/MultiNationSim.cs（CostLedger の 5 行と BudgetLimitEstSeconds だけ）・
+PriceOfBread.SimCore/Instruments/InstrumentsProdGuard.cs・docs/history の該当の節・PriceOfBread.Tests/ProduceAtClearingTests.cs（新）・PriceOfBread.Tests/ProdGuardInstrumentTests.cs・
+PriceOfBread.Tests/WriterRatchetTests.cs の宣言の表・下の〈書き換える試験〉・scripts/instruments/c296pg/read_pg.py・scripts/instruments/c303lb/・measurements/m2061_*。
+重なり（㉞）：c303gs＝Coefficients.p04_trade.cs・FactoryTierTests・DormantIdentityTests・RetiredNameRosterTests・FlagLifeTableTests・flag_life.tsv。c303pm＝PopYearInstrumentTests.cs。
+  この線の持ち物と重なるファイルは無い（WriterRatchetTests.cs は全ての線が自分の行だけ＝この線は CostLedger の新しい 5 行と軌道で許しを超えた行だけ）。
+
+== 計算量（lineB.md §3） ==
+新しい 5 行（CostLedger 49〜53）：清算の順・輪の集合・2 段の労働力の比 r1・家計の取り置き・財ごとの作り。単価は D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（µs/件）：
+  清算の順 0.08763・輪の集合 0.00805・r1 0.00844・取り置き 0.12241・財ごとの作り 0.10554。
+.cost の項ごとの見積もり（盤 6 の 1 試合の件数×単価÷覆う割合 0.642・素の 5 種の基線 m2060＝233.1 秒に足す）：
+  清算の順 81,991,431×0.08763＝7.19 秒→11.2 秒・輪の集合 448,743,288×0.00805＝3.61 秒→5.6 秒・r1 112,185,822÷2（周をまとめる）×0.00844＝0.47 秒→0.7 秒・
+  取り置き 38,072,276×0.12241＝4.66 秒→7.3 秒・財ごとの作り 87,755,159×0.10554＝9.26 秒→14.4 秒。新しい 5 行の和 約 39.2 秒。
+  今の行の軌道の変化（世界の産出 0.72〜0.78 倍・人口 0.85〜0.89 倍）で消費・清算の行は下がる見込み＝推定 約 271 秒（lineB §7）。止める線：素の 5 種の .cost が 280.0 秒を超えたら止めて返す（+2% の許しは使わない）。
+BudgetLimitEstSeconds（MultiNationSim.cs:1966）を 248.5 から 280 へ一時に上げる（注とコミットに〈一時・作者 12-18 A110 の決め・計算量を下げる盤の後に 248.5 へ戻す〉）。387 と 0.642 は変えない。
+WriterRatchetTests の宣言の表：新しい 5 行を足す（値は線の木の 1 種 40 四半期の実測＝★(749) 軌道の件数の写し）。今の行が軌道の変化で許し（+2%／−10%）を外れたら、行ごとにこの文書へ追記してから取り直す。
+CostLedger の行の数を数える試験（AgeLedgerTests:15-16・DiscontentReaderTests:114-115・DiscoveryClockTests:382-383）は CostLedger.Count を名で読む＝Names と UnitMicros に 5 行足せば緑のまま（書き換えない見込み）。
+
+== 番人の計器（lineB.md §4・InstrumentsProdGuard.cs） ==
+消す：列 w1Sold・w1PrevStock・w1OverMonths と試験 G3（ProdGuardInstrumentTests.cs:162 の回り）。read_pg.py の w1 の読みを直す（列の数 22→21）。
+足す口：ProdGuardRecv(World, Region, Producer, int 投入の財, double 受け取った比)＝その作り手がその投入で実際に受け取った比（輪の財の作り手の労働力は r1）。
+  受け取った量＝s.Output×量×比。口を呼ばない作り手と投入は ProdGuardMarket の比（今どおり）。ProdGuardMarket は 2 段目で呼び直さない。労働力の行には inputNeed を渡す（orderDiffQ＝0）。
+ProdGuardMade は作る所（投入なしの月の初めと、各財の清算の直前）・ProdGuardClose は月の最後の作る所より後（今の :1969）・ProdGuardBack は戻しの行（符号つき）。trickleV は残す。
+足す列 2 本（計器だけ）：lagProdMonths（まだ清算していない投入を前の月の配り率で読んだ作り手×月）・zeroClampQ（0 に留めた量の和＝清算の在庫と 2 段目の在庫と注文）。
+見出し：year quarter nation region months madeV overV underV inUseV inGotV inShortV inUnusedV retV negRetV retTieV trickleV orderDiffQ prodBookDiffQ prodBookQ lagProdMonths zeroClampQ（21 列）。
+合流の腕 Z への申告：prodguard_s は〈書き換えた表〉（列を 3 本消し 2 本足した）＝--removed-cols w1Sold,w1PrevStock,w1OverMonths と --grown-ok は使わない。
+  この線は挙動の線なので腕 Z の判定には入らない（腕 Z は木 A〔gs まで〕で回る）。lb の後の合流の腕 Z の基準が変わる時は prodguard_s を --rewritten-tables に名指す（読み手 scripts/instruments/c303lb/gate_lb.py）。
+
+== 単体の試験（lineB.md §5・PriceOfBread.Tests/ProduceAtClearingTests.cs） ==
+t1_fix4 §6 の表から T12・T15・T16 を除く。盤の試験（RootInputlessProbe4Tests の T2_CycleBoards・T3_FamineReserve・T4_RealWorld・T4K_CrowdOutWithPrices・T1w_FullWorldInvariants）を旗と試験の口の無い形に移す。
+T17 は〈0 に留めた量の和が丸めの桁〉に置き換える。T18 に腕 D の分母の確かめ（r1 を式から手で出した値と相対 1e-12）を足す。組合の比の試験（同じ財の作り手 2 つ・組合の比がその月に作った量の比とビットで同じ）を足す。
+〈狙いどおり働いた〉単体の機構の試験（盤面を試験の中で置く）：T1 作った＝届いた÷量・T2 作った≦届いた÷量・T18 r1 の手の計算。旗が無いので〈旗 0 で赤〉は〈旧の形に戻す突然変異で赤〉で示す。
+
+== 突然変異ごとにどの門で赤か（㉚・腕の前・使い捨ての木で確かめて measurements/m2061_20261219_mut_lb.txt へ） ==
+| 突然変異 | 単体の試験で赤 | 番人の止める線（gate_lb.py）で赤 |
+| MB2 作る量を計画に戻す（act＝s.Output） | T1・T2 | overV（作った＞届いた） |
+| MB1a 充足を前の月の充足に戻す（f＝LastInputFill） | T2・T3 | overV か underV |
+| MB3 戻しを 0 にする | T8 | retTieV |
+| MD 分母を全ての注文に戻す（賄われる分を引かない） | T18（r1 の手の計算） | 赤にならない（比の大きさだけ＝番人は届いた比を受け取る）＝単体だけが門 |
+| MU 組合の比を計画の比に戻す | 組合の比の試験 | 赤にならない（売上の分けの外）＝単体だけが門 |
+| MC 輪の切りを前の月の配り率に戻す | T18 | lagProdMonths（前の月の配り率を読んだ回数） |
+| MR 取り置きを外す | T20 | 赤にならない（量の帳は合う）＝単体だけが門 |
+| MW 望む在庫の傷みを外す | T13 | 赤にならない＝単体だけが門 |
+| ML LastProduced を計画の和に戻す | T1 系の LastProduced の Assert | prodBookDiffQ |
+| MK 商人の国内の値を計画の値に戻す | T11 | 赤にならない＝単体だけが門 |
+番人の止める線の門は〈旧の形＝今の main〉で赤になることを紙の台本で確かめた（下）＝旗 0（何もしない実装）で通る門ではない。
+
+== 紙の台本（gate_lb.py）と旗 0 の盤面での確かめ ==
+台本：scripts/instruments/c303lb/gate_lb.py <出力> [--maxq N] [--parent <親>]（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）。
+今の盤面 D:/PoB_work/keep_2060/base_ins（m2060 の計器つき 10 種）で取った出力（全長）：10 種とも FAIL（over/made 0.0738〜0.0803・short/got と retTie/got 0.08 前後・列 zeroClampQ と lagProdMonths は列なし）＝GATE FAIL。
+  524 四半期（--maxq 524）：10 種とも FAIL（over/made 0.077〜0.080）＝GATE FAIL。＝今の道（何もしない実装）では門が落ちる。
+（iv）基線の生で狙いの量が届く上界：投入なしの産出の親の割合 over/made＝7.4〜8.0%（値段で重みをつけた番人の定義）＝この線が 0 へ下げる量の上界。効きが無ければ（旧の道のまま）門は赤（上のとおり）。
+  N1（E:/PoB_work/keep_1711/n1）は prodguard_s が入る前の生なので当てられない＝記録（門の数をこれで決めない）。
+
+== 門と止める線（lineB.md §6・t1_fix4 §8 の 3 段） ==
+1. 単体：上の表が全て緑、突然変異が全て赤。フルスイート（後半の担当）。
+2. 524 四半期：measure.sh selfplay-batch 2 - 2 1 524（種 1〜2）、通れば selfplay-batch 10 - 0 1 524（計器つき・POB_INSTRUMENTS_TABLES に prodguard_s）。親は keep_2060/base_ins の 524 四半期まで（回し直さない）。
+3. 全長の M と S11：合流が回す。
+止める線：破綻・非有限・保存則・Invariants の例外・1e10 倍・savetest・overV・underV・inShortV・retTieV・prodBookDiffQ が丸めの桁（種ごとの比 1e-9 以下）を超える・
+  zeroClampQ が 1 種でも 1e-6 を超える・lagProdMonths が 1 以上・計算量 280.0 秒（素の 5 種の .cost）。negRetV は記録（腕 D の作りでは構造上 0）。
+空洞化の判定の基準（この回の止める線の形をそのまま写す・記録だけ＝A113）：ピークの 1/10 未満・例外の規則 A2（an_h2.py の既定 -ex rule）以外・その線が原因と読めた件だけ・
+  基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。この回は空洞化・飢え・開幕の跳ね・谷と崖・戦争の数は記録だけ（A113）。
+(i) 予言した赤・見た赤のまま合流へ出さない。
+(iii) 式の端と単位：r1 の分母が 1e-12 以下なら r1＝1（労働力の注文が無い月）・分子 0（労働力の在庫も人力の労働も 0）なら r1＝0＝輪の財の作り手は作らない（再点火の注文で起きる）。
+  作った比 f は投入の届いた比の最小（0〜1）＝負にならない。全ての注文が 0 の財は今どおり比＝1（届く量が正）か 0。取り置きが予算を超えたら買える量 0（負にしない）。単位：比は無次元・作った量は財の単位・取り置きはお金。
+
+== 予言（lineB.md §7 の写し・出どころは盤 6 の種 1〜5 の全長） ==
+| 物差し | 向き | 大きさの目安 |
+| 投入なしの産出（親の定義） | 0 へ | 親は世界の産出の 6.43〜6.91% |
+| 世界の産出 | 下がる | 親の 0.72〜0.78 倍 |
+| 人口 | 下がる | 親の 0.85〜0.89 倍（7 つの参照の国全て） |
+| 労働の売れ | 下がる | 親の約 0.65 倍 |
+| r1 | 1 未満 | 0.92〜0.96 |
+| 労働力の需要の跳ね（1e5 超の州×月） | 減る | 腕 D は 5 種とも 0（親は 1〜32） |
+| 谷・6 か月の崖 | 増える | 1.2〜2.7 倍・1.1〜1.4 倍（記録） |
+| 計算量の推定 | 増える | 約 271 秒（一時の上限 280） |
+| 組合の比を作った量の比にした効き | 測っていない | 盤 6 は計画の比のまま測った |
+| 前の月の配り率を読んだ回数 | 0 | 盤の 3 か月で戻りの辺 0・全長は数えていない |
+点の予言は門にしない（記録）。狙いでない量は〈同じ盤面の新÷旧〉で読む。
+
+== 書き換える試験の宣言（㉜ の改め・置き換える旧の規則とそれを固定する試験の grep） ==
+置き換える旧の規則：〈在庫＋計画の和で売る〉〈LastProduced＝計画の和〉〈売上の分けと組合の比＝計画の比〉〈商人の国内の値＝計画の値〉〈望む在庫に傷みを読まない〉〈w1 の列〉。
+固定する試験（grep：LastProduced を読む試験は 40 本超・produced[] の比を渡す試験）：
+  ProdGuardInstrumentTests.cs（G3＝w1 の列・作った量＝計画を前提にする盤）・SbBargainTests.cs:163 と SubsidyCleanupTests.cs:62/67/77（UnionBargaining.Prepare の引数＝作った量の配列を足す）・
+  Hz6IdentityTests.cs:78-85・TargetStockByDemandTests.cs:111・ProdGuardInstrumentTests.cs:131（InventoryAdjust＝傷みのある財なら値が変わる）・
+  PhantomProductionTests.cs・RootSupplyTests.cs・EconomyTests.cs（LastProduced＝計画を読むなら）。
+  赤になったら、Assert を新しい規則の式で書き換え（保存則・符号・境界は残す）、書き換えを外す突然変異で赤を確かめる。一覧に無い赤は区分を名乗ってこの文書に追記してから直す。
+㉘ の点検：new MoneyStock( の件数 62（SimCore）＝この線は足さない見込み・route_anchors.tsv（scripts/instruments/flow262）の鍵の行は触らない（新しいコードは鍵の行に書き足さない）・
+  工業化度の読み手は作らない（作者 12-09 ③）・WriterRatchetTests の宣言の表 50 行＋新しい 5 行。
+㉑ の予言：ソースを走査する番人で件数が変わる物＝CostLedger の行の数（49→54）・prodguard_s の列の数（22→21）。ほかは変わらない見込み。
+
+== 合流の腕 Z に渡す宣言 ==
+この線は挙動の線＝腕 Z の木 A（gs まで）に入らない。腕 Z の後の段の宣言は無し（旗 0 の器は作らない＝旗なしの線）。
+lb の後に基準を取り直す時：--rewritten-tables prodguard_s@scripts/instruments/c303lb/gate_lb.py（列 w1 の 3 本を消し lagProdMonths・zeroClampQ を足した）・--cost-allow は新しい 5 行（CostLedger 49〜53）。
+
+== 計算量の割り当て ==
+使う量 約 38 秒（推定 233.1→約 271 秒）＝一時の上限 280 秒の内（余り 約 9 秒）。払い先：作者の決め 2（一時に上げる）。後で計算量を下げる盤（1）。
+
+== 追記 1（実装の後・腕の前・2026-12-19 06:00 ごろ） ==
+[A] 計算量の宣言の表（WriterRatchetTests）の取り直し（★(749) 軌道の件数の写し・機構の向きと大きさを主張しない番人）。線の木 2e6ebb7b1 の 1 種 40 四半期の実測：
+  新しい 5 行：ClearOrderGoods 6,819,120・ClearCycleScans 37,315,440・LaborTwoStageScans 9,328,860・HouseholdReserveItems 3,103,428・ProduceAtClearingScans 6,903,052。
+  許しを外れた今の行（軌道の変化＝世界の産出と人口が下がる・処理の形は同じ）：PriceDailyRuns 19,587,826→23,762,230（+21.3%）・DiploHegemonScans 2,298,452→2,503,885（+8.9%）・
+  ConstructionSeen 5,712→4,253（-25.5%）・ClaimProducers 1,940→1,440（-25.8%）・ClearingFills 25,073,224→20,751,935（-17.2%）・ConsumeSkipZeroPop と ConsumeZeroPopIndep 4,633,180→3,974,452（-14.2%）・
+  DeadProdZeroPop 181,610→147,577（-18.7%）・DeadProdOther 37,524→32,022（-14.7%）・ZeroPopMonth 127,979→110,162（-13.9%）・ZeroPopEmptyMonth 103,198→90,358（-12.4%）。
+  PriceDailyRuns の +21% は計算量の推定を押し上げる側＝素の 5 種の .cost で読む（280.0 秒の止める線）。
+[B] 書き換えた試験（事前登録の一覧に名のある物・旧の規則を固定していた番人）：
+  ProdGuardInstrumentTests G1（作り過ぎ＝1−√r0 → 0）・G8（足りない投入＞0 → 0・1 回目の配り率で作る）・G3（w1 の列ごと消した）・TargetStockByDemandTests.T3（望む在庫×(1−州の傷み)）・
+  SbBargainTests と SubsidyCleanupTests（Prepare の引数だけ・Assert は変えない）。
+[C] 突然変異〈商人の国内の値を計画に戻す〉〈取り置きを外す〉を赤にする単体の試験 T11・T20 を足した（事前登録の表の〈単体だけが門〉の行）。
+
+== 追記 2（突然変異の後・腕の前・2026-12-19 06:25 ごろ） ==
+[D] T20 の 1 回目は〈取り置きを外す〉で緑のままだった（飢饉の月の冷蔵庫の買い 4.7≦平時 83.2）。同じ盤で予算を絞ると取り置きの有る無しが分かれる（この木：予算 30 で平時の食の充足 1・予算 20 で冷蔵庫 0／外した木：予算 30 で 0.67・予算 20 で冷蔵庫 86）。
+    主張を 3 つ足した（予算 60・30 で平時の食の充足≧0.99・予算 20 で冷蔵庫の買い 0）。足した後の突然変異で赤。赤を同じ腕で緑にしたのではない（実装は変えていない・試験の主張を足しただけ）。
+[E] 突然変異は 12 名とも予言した試験が赤（measurements/m2061_20261219_mut_lb.txt）。門の台本の列は単体の T17・T21 で読んだ（全体の走りの gate_lb.py は後半の 524 四半期の段で当てる）。
+[F] 素の 5 種の計算量：推定 266.3 秒（上限 280.0 秒の内・248.5 秒の目標まで 17.8 秒の超え）。線 B の 5 行の和 27.1 秒。measurements/m2061_20261219_cost5_lb.txt。
+    同じ 5 種の報告で硬性ゲートが赤（終了コード 1：異常 2 件・ハーネス不合格 2/5＝下流の無い財 4 と 3・要注意 3 件）。基線の 5 種と並べていない＝後半で基線と比べる（予言した赤・見た赤のまま合流へ出さない (i)）。
+
+== 追記 3（腕の前の反証役の点検を受けて・フルスイートの前・2026-12-19 06:40 ごろ・後半の担当） ==
+反証役の点検：高 0・中 2・低 3。中 2 つは全て文と注と予言へ反映した。エンジンの式は変えていない（注の 2 行だけ）。
+[G]（中 1）A102 の文を改める：前の文〈名のある例外 2 つは比例＝r1 は全ての買い手に同じ比〉は式の上で成り立たない。
+    正しくは〈1 段目の人の労働の分だけ全ての買い手に同じ比。輪の財の作り手はその月の機械の労働力を使えない〉。
+    2 段目の買い手（輪の外）の比は r1＋mach×(1−r1)÷(tot−cycOrd)≧r1。mach≧tot−cycOrd かつ av0＜cycOrd では輪の外は 1・輪の財は av0÷cycOrd。
+    ＝その月に作った機械の労働力（畜力・蒸気・電動）は輪の外へ先に回る。輪の財（機械・石炭・蒸気機関・電力・馬と、それを作る財）は毎月 r1 の充足で動く見込み（推測：鉄・鋼・採掘も入る）。
+    史実の向き（蒸気機関は炭鉱の排水が最初）とは逆の偏り＝確証なし。崖は足していない（A102 の〈崖を足さない〉は守る）。
+    M では記録だけで読む（門にしない）。計器の列は足さない（理由：突然変異の表の後に prodguard_s の形を変えると門の台本と表が合わなくなる＝この線では計器を固定）。
+    後の線へ：州×月の〈2 段目の比−r1〉を数える記録の列と、〈前の月に残った機械の労働力の在庫〉の扱いの見直し〈AI の推奨・確認待ち〉。
+    注を直した：EconomyStep.cs の r1 の段の頭の注（〈全ての買い手と同じ比で買う〉→上の文）。
+[H]（中 2）予言の行を足す：傷みの率 1.0 の財（労働力・高度労働力・農業労働力・電力）は計画の時の在庫が月の初めの傷みで 0。
+    旧：望む在庫＝需要＞0 なので在庫の調整は 1＋0.1×1＝1.1 倍。新：望む在庫＝0・在庫 0 なので調整は 1.0 倍。
+    ＝人と機械の労働力の計画が世界中で一度に約 9% 下がる（1÷1.1＝0.909）。投入なしの産出の直しとは別の効き。
+    予言の表の人口 0.85〜0.89 倍・労働の売れ 約 0.65 倍は、この効きを分けていない（予言は変えない＝結果を見る前の数のまま）。
+    M では労働力の作り手の 産出÷能力 を記録で読み、効きを分ける（門にしない）。向き（労働が頭数を超えない）は正しい＝差し戻す理由にしない。
+    食い違っていた注と試験の名を同じ線で直した：Coefficients.cs の DesiredInventoryCover の注・EconomyStep.cs の InventoryAdjust の注〈(1510) MarketFlow の目標と同じ形〉・
+    TargetStockByDemandTests.T3 の名〈望ましい在庫は目標と同じ値〉→〈望ましい在庫は目標から傷みを引いた値〉（Assert は変えない・名と注だけ）。
+[I]（低 1）門の台本 gate_lb.py の 4 列（over/made・under/made・short/got・retTie/got）は〈帳の整合の番人〉。
+    前の月の配り率を読む作り手が 0 なら作りの上で必ず 0 になる（計器はエンジンと同じ比を受け取って式を組む）。採否の読みで GATE PASS をこの 4 列の効きの根拠に使わない。
+    効きの証拠は単体の試験と突然変異の表（measurements/m2061_20261219_mut_lb.txt）。中身として効く門は lagProdMonths＝0・zeroClampQ・帳の合い（prodBookDiffQ）の 3 つ。
+[J]（低 2）s.Output の読み手の表の Military.cs:109 を〈直さない〉に改めた（人力の作り手は投入なし＝月の初めに計画の全量を作る＝s.Output＝作った量）。後の線の優先は InternationalMarket.cs:59・72・Model.cs:815 などから選び直す〈AI の推奨・確認待ち〉。
+[K]（低 3）硬性ゲートの赤は基線の m2060 の素の 5 種の報告（measurements/b5_20261219_m2060・origin/main）を読んで並べる（回し直さない）。
+    基線：異常 0・ハーネス不合格 1/5・要注意 2（清 5/5 勝・ラヘジ最下位）＝基線から硬性ゲートは赤。
+    線 B：異常 2・ハーネス不合格 2/5（下流の無い財 4 と 3）・要注意 3（基線の 2＋損失 financing の率 2/5）。
+    異常 2 件の中身はバッチの報告に出ない＝後で 1 種ずつの selfplay で中身を読む（非有限〈スコアが NaN/∞〉なら止める線）。
+
+== 追記 4（フルスイートの後・2026-12-19 06:55 ごろ・後半の担当） ==
+フルスイート（木 616713451・SKIPINS=1・06:22〜06:46・同時の重い仕事 1〜2 本＝524 四半期の 2 種と 1 種ずつの selfplay）：
+  合計 4265（Tests 3903＋Tests.Ui 362）＝--list-tests 4265 と一致・合格 4232・失敗 32・スキップ 1。FullLength 6 緑・savetest OK・leakhunt 完走（保存則違反なし）。
+赤 32 の区分（直す前に書く）：
+[L] 事前登録 ㉑ の予言どおり（台帳の行 49→54）：NonSeatCostLedgerTests.C1c・SecessionLaborLawInstrumentTests（台帳の行の Assert）・ZeroPopSkipTests。
+    直し：最後の行の名を NonSeatPoolScans から ProduceAtClearingScans へ（★(764) 静的な件数の番人・件数は予言と一致）。試験だけ。
+[M] ソースを走査する番人の赤（線の書き漏れ）：GoodIdGuardTests.数値の財idは書かない＝EconomyStep.cs の ReserveFor の UGood の配列の長さ〈+ 16〉。
+    直し：長さを consumeOrder.Length ちょうどにした（作業の入れ物の大きさだけ＝値は変わらない）。SimCore の 1 行＝フルスイートを回し直す条件に当たる。
+[N] 並びの競合の疑い：StartWarmupTests4.助走の後も政治と外交の凍結は解けている＝Instruments.Wants の中の NullReferenceException（他の試験が計器の静的な状態を同時に替えた型）。
+    単独で回して緑（下の 67 本の中）。エンジンの例外ではない見込み（推測）。直していない。
+[O] 周りのモジュール（計器）が計画の量を足している（㉜ ①）：計器の和＝s.Output（計画）・nationgood の産出＝LastProduced（作った量）で合わない。
+    ProdcapInstrumentTests.P1・RecipeoutInstrumentTests.T1・NationgoodOutputEventTests.G1G2・TradeBilateralInstrumentTests.T2・T4・T7・BuyShadowInstrumentTests.T1・InstrumentsBuyShadowGateTests.T1・T2（10 本）。
+    直し方の案：計器が作り手ごとの作った量（s.Output×その月の届いた比）を読む口を持つ。今の作り手ごとの作った量は糸ごとの作業の入れ物（Scratch.ActOut）にしか無く、計器の締めの時には残らない。
+    ＝計器の側の設計が要る（作り手の [NonSerialized] の欄か、ProdGuardMade と同じ形の計器の口）。この線の残り。
+[P] 試験の盤面が投入なしの産出に依っていた（前提の崩れ・試験のバグの区分）：
+    FiscalTests.遠い州の行政（行政の充足 0.0008）・AdminServesRuleTests.G3（同じ）＝行政（財 87）は投入に紙（財 53）0.1 を要る。1 回だけ Run する盤面に紙が無く、新しい規則では作れない。
+    FactoryTierTests×2・FranceTests.国営工場・StateFactoryTests（建材の値段が着工の床の上に戻らない）・OpportunityUnempOnceTests.U1・U4（失業が上がらない）・OpeningTransportTests.TE1（対照の国の数）。
+    直し方の案：盤面に投入を置く（Assert と閾値は変えない・㊴）。1 本ずつ読む＝この線の残り。
+[Q] 機構の向きの赤（読み終えていない）：PolityTests.幕府・MobilityTests×2・GenderTests・FranceTests.工業化・PolicyPoliticsTests×2・NationalConsciousnessRemovedTests.T2・OpeningTransportTests.TE2（在庫 0 と保ちの買い 5.5e-11 の差）。
+    原因を読んでいない＝この線は合流へ出さない（赤なら合流の前に直す）。
+524 四半期の段（門の段 2）：2 種は GATE PASS（作り過ぎ 0・前の月の配り率 0・0 に留めた量 4.7e-11）。異常 1 件は〈損失 financing の率が高い〉（非有限ではない＝1 種ずつの selfplay で読んだ）。
+素の 5 種の異常 2 件も同じ型の見込み（損失 financing の率 2/5 と数が合う・推測）。

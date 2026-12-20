@@ -1,0 +1,8 @@
+# (2102) c314lb 突然変異の 3 回目（後半・木 25d7da9f8・台本 scripts/instruments/c314lb/mut.sh MUTS="BASE M8 M10 M11 M12"・絞り＝ProduceAtClearingTests 全て＋BuyShadowInstrumentTests.T1_＋PaySalesProducerBookTests）
+# 生：D:/PoB_work/c314lb_work/mut_out3.txt.*.log
+BASE | 失敗:     0、合格:    27 | 赤: なし
+M8 | 失敗:     1、合格:    26 | 赤: ProduceAtClearingTests.T23_ReserveSecondFoodRoundIsMinOfUnmetAndRemaining 
+M10 | 失敗:     1、合格:    26 | 赤: ProduceAtClearingTests.T23_ReserveSecondFoodRoundIsMinOfUnmetAndRemaining 
+M11 | 失敗:     1、合格:    26 | 赤: ProduceAtClearingTests.T23_ReserveSecondFoodRoundIsMinOfUnmetAndRemaining 
+M12 | 失敗:     6、合格:    21 | 赤: ProduceAtClearingTests.T17_GuardColumnsLagZeroClampTinyOverZeroOnCycleBoard ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T18ab_LaborStage2RatioMatchesHandFormula(coalProd: 0.02, tag: "b") ProduceAtClearingTests.T18ab_LaborStage2RatioMatchesHandFormula(coalProd: 2, tag: "a") ProduceAtClearingTests.T18cd_MachReadsPlanTimesPrevFill ProduceAtClearingTests.T21_RealWorldGuardColumns 
+# 予言との照合：M8・M10・M11 は T23 で赤（予言どおり）。T22 はどれでも緑＝T22 は u2 を縛らない（反証役の指摘どおり）。M12 は T18ab（a・b）ほかで赤。

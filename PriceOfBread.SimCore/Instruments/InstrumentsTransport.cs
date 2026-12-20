@@ -357,7 +357,7 @@ public static partial class Instruments
                 {
                     var good = r.GoodOf(pr.GoodId);
                     if (good is null || good.Tier == GoodTier.Service) continue;
-                    double o = pr.Output;
+                    double o = pr.MadeOutput;   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
                     if (pr.IsRgo) gat += o * good.RefPrice; else fac += o * good.RefPrice;
                     wt += o * Catalog.TransportWeight(pr.GoodId);
                 }
@@ -444,7 +444,7 @@ public static partial class Instruments
         foreach (var r in w.Regions)
         {
             double y = 0;
-            foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.Output * g.RefPrice; }
+            foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.MadeOutput * g.RefPrice; }   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
             v[r] = y; tot += y;
         }
         double even = w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0;
@@ -746,7 +746,7 @@ public static partial class Instruments
     internal static double RegionOutputRef(Region r)
     {
         double y = 0;
-        foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.Output * g.RefPrice; }
+        foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.MadeOutput * g.RefPrice; }   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
         return y;
     }
 

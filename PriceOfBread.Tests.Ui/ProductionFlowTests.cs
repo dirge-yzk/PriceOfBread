@@ -75,7 +75,7 @@ public class ProductionFlowTests
             foreach (var rg in w.Regions)
                 foreach (var p in rg.Producers)
                     if (p.GoodId == u.Good && !p.Bankrupt)
-                        foreach (var inp in p.Inputs) if (inp.GoodId == coal) expect += p.Output * inp.QtyPerOutput;
+                        foreach (var inp in p.Inputs) if (inp.GoodId == coal) expect += p.Output * p.LastInputFill * inp.QtyPerOutput;   // (2102) c314lb 下流が使う量は作った量（Output×LastInputFill）×投入の量（ProductionFlow の読み手と同じ・事前登録 8. の手で写す試験の規則）
             Assert.Equal(expect, u.Use, 9);
         }
     }
