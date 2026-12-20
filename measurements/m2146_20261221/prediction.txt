@@ -1,0 +1,36 @@
+(2146) 合流（波324・上書き 35 の 4 波目）の予言。merge の前にコミットする。書き手 Opus 5.5（合流）。
+
+作ったフォルダ：D:/PoB_work/wt_m2146（枝 m2146＝push する木）・D:/PoB_work/m2146_work（印・ログ・⓪・読み手の出力・下書き）・D:/PoB_work/wt_m2146z（腕 Z の木＝c324cu だけを合わせた木・detached）・D:/PoB_work/m2146Z_work（腕 Z）・D:/PoB_work/m2146M_work（M）・D:/PoB_work/m2146S_work（S11）。新しい生は D: だけ。
+
+1. 入れる線と順：予言 → c324cu（(2145) 恒等・生産者×月の単価 0.45349→0.41962）→ c324sw（(2143) 挙動・席の配りの重みから前の月の比の掛け直しを外す）→ c324rs（(2144) 挙動・作り方の量を 0.25 刻みへ・線 1）
+   - 反証役の高：晴れていない高は 0（rs の腕の前の高は追記 3 で止める線から記録へ下げて晴れた）。外す線の見込み：無し。
+   - 中（運ぶ）：cu v 中 1（配列を作る区間を np で割った＝単価は 0.42676 が正しい見込み・推定が約 0.64 秒甘い）・rs v 中 1 と v2 中 1（開幕の英の紙の配給 0.767→0.283・行政の配給 0.386→0.131＝道は未読）。合流はエンジンの .cs を直さない＝00一覧〈次の波〉に番号つきの行で起票する。
+   - 消す名（★(773)）：rs が OilMachineryInput（係数 p04:91）を消す。sw と cu の差分にこの名を使う行は 0（両枝にある 4 件は origin/main の元の行＝rs の削除がそのまま入る）。sw が消す SlotWeight の 2 引数の形と vac の枝：rs と cu の枝で呼ぶ行 0（git grep）。cu は名を消さない。
+   - 予想する衝突：PriceOfBread.Tests/WriterRatchetTests.cs の :409・:417・:553（sw と rs の両方）。docs/機能の台帳.md は別の行（衝突しない見込み）。
+
+2. 腕 Z（恒等の判定はこれだけ）：c324cu だけを合わせた木（挙動を入れる前の木）で段 1（ARMB=5:6・素の 5 種＋計器つきの種 6〜10）。宣言：--cost-unit-allow '生産：生産者×月=0.45349' --tests-delta 0。
+   予言：素の 5 種・計器つき 5 種の成績表と計器の表は m2142 と名乗り行を除いて全行一致。.cost は件数の列が全行一致・違うのは〈生産：生産者×月〉の単価と推定の列と推定の合計だけ（costcmp.py で確かめる）。新しい単価 0.41962 は目で確かめる。
+
+3. 合わせた木で動く物：
+   - SimCore：MultiNationSim.cs の 1 行（cu）・FactoryEquipment.cs の SlotWeight と vac の枝（sw）・InstrumentsSlotw.cs（新・計器 slotw_s）と Instruments.cs の 3 行（sw）・goods.json・Catalog.cs・Simulation.cs・p04・p08（rs）。
+   - 軌道は m2142 と違う（sw・rs とも挙動）。M・S11 の成績表は m2142 とバイト一致しない見込み。
+   - 軌道を写した番人：WriterRatchetTests の :409（建設）・:417（請求）・:434・:438・:440（中身の無い作り手）・:553（外交）と NationalConsciousnessRemovedTests.cs:120 は、各線の木の値が合わせた木では違う見込み＝⓪ の前に合わせた木の絞った走り（走査の束＋軌道を写したクラス）で実測を取り、★(749)・★(764) で 1 回だけ写す。写した後の木で ⓪ を 1 回だけ回す（(2142) 教訓 ②）。
+
+4. ⓪（合わせた木・SKIPINS=1・SKIPFULL=1・split_suite.sh・M と S11 の前）：
+   - 数の予言：Tests 3963＋sw 5＋rs 5＝3973・Tests.Ui 363＝4336（--list-tests と一致）・FullLength 6。
+   - 失敗 0・スキップ 1（前からの EveryTableAloneIsByteIdenticalToFullRun）。FullLength・savetest・leakhunt は ⓪ の緑の後に M・S11・腕 Z と同時に回す（作者のセッションの段 ⓪′ の (1770) の形）。
+   - 赤なら持ち主の線を決めて外す（合流は線のコードと試験を直さない）。sw の FactorySlotTests・SlotWeightOnceTests と rs の RecipeStepGrid・RecipeOrderLine1・FiscalTests（紙の在庫 1e4 の盤）は合わせた木でも緑の見込み（盤を試験の中で置く・互いの持ち物に触れない）。
+
+5. M（種 1〜10・計器つき・全期間・D:）と S11（種 11〜20・名簿 measurements/m2142_20261221/s11_tables.txt の中身＋slotw_s・D:）を腕 Z と同時に起こす。基準の生：M は D:/PoB_work/keep_2142/base_ins・S11 は D:/PoB_work/keep_2142/a11。ヌル腕 E:/PoB_work/keep_1711/n1。
+   止める線の段（保留にするのはこれだけ）：クラッシュ・非有限・保存則・発散（1e10 倍）・負の在庫・savetest・計算量（M の .cost の推定が上限 280 秒×1.02 を超える）・機構の試験の赤。
+   計算量の予言（基準の件数×今の単価＝(2142) 教訓 ①）：m2142 の M の件数 88,994,527×(0.41962−0.45349) µs＝−3.01 秒 → 258.5 秒。sw の動く項は 0.24 秒の桁・rs の軌道の揺れ ±2 秒 → M の推定 256.0〜261.0 秒。S11 は 258.9−3.0＝255.9 秒から ±2.5 秒。外れたら素の 5 種を回す。外れなければ素の 5 種は回さない（段の終わりの波でない）。cu v 中のとおり、単価が 0.42676 なら推定は約 +0.64 秒（記録）。
+   門の段（単体の試験は ⓪ が見る）：
+   - sw：単体の G1〜G5（SlotWeightOnceTests）と FactorySlotTests の T2（⓪）。世界の数は記録＝scripts/instruments/c324sw/paper_sw.py <生> <起点> <末>。予言（記録・計器 slotw_s の同じ盤面の旧と新）：zeroNew≦zeroOld（式の上で必ず）・lowNew≧lowOld（比の低い工場へ配る割合が上がる向き・席が正の工場の見積もり 0.530→0.572）。S11 の名簿に slotw_s を足すので [C] は M と S11 の両方で読む。[B] の〈席 0 への割合〉の列は形の上で 0（v2 低 2）＝読まない。
+   - rs：単体の RecipeStepGridTests・RecipeOrderLine1Tests ほか（⓪）。世界の数は記録＝python -I -X utf8 scripts/instruments/c324rs/l1_paper.py gate D:/PoB_work/c324rs_work/oldtree <基線の生> <腕の生>（全行が記録・目印の行も記録）。原油の記録の行は基線・a11（ヌルの組）・腕の 3 つを並べ、〈100 以上〉の年と 1913 年の量を主に読む（rs v 低 2）。
+   記録の段（採否に使わない・記録の先頭に書く）：
+   - 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：名簿の外の件は件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉を表に書く。〈線が原因〉の件は止めずに 00一覧へ根の側の直しとして起票して採る（上書き 34 (e)・A113・作者 12-03 の段 ④）。
+   - 1 四半期 100 倍（ヌル腕と並べる）・名目 GDP 0 の続き（gdp_zero10）・NG・史実の線・戦争の 4 つの数・英の国債の不履行の種の数・ハーネス不合格・値段の揺れ（A118）。
+   - rs の開幕（v 中・v2 中）：英の行政と税の記録（fiscal_s）を基線と腕で 1783〜1790 年に並べる。
+
+6. 採った時：新しい基線 m2146＝M の生を D:/PoB_work/keep_2146/base_ins・S11 の生を D:/PoB_work/keep_2146/a11 へ（keepsum を確かめ、次の合流の床 D: 68GB に届かない時だけ keep_2142 の base_ins・a11 を消す）。ident.cfg の B10INS・INSRAW・BASE_COMMIT・STAGE_BASE・MON・TESTS_NONFULL（4336）・NG_BASE を書き換える。B5 は素の 5 種を回した時だけ替える（回さなければ m2142 の b5 のまま＝軌道が違うので次の腕 Z の前に注で名乗る）。
+   採らなかった腕の生は D:/PoB_work/keep_2146_rej へ。挙動の 1 本が止める線に当たった時は、作者のセッションの段 ⓪⁗′ のとおり疑わしい 1 本を外した木で M だけを測り直す。
