@@ -1,0 +1,25 @@
+# (2119) c318md 事前登録 §9 の 5 クラスを線の木 74415deba で回した結果（2026-12-20 18:26・144 本・赤 9）
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [621 ms]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [10 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 9770) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 31, declared: 3974452) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 32, declared: 3974452) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 36, declared: 39479) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2103498) [< 1 ms]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [2 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing [1 s]
+失敗!   -失敗:     9、合格:   134、スキップ:     1、合計:   144、期間: 3 m 33 s - PriceOfBread.Tests.dll (net10.0)
+   値 212.4960630434625
+   Assert.InRange() Failure: Value not in range
+   計算量「中身の無い物：能力0・産出0の生産者×月（倒産）」が 28852 件（宣言 9770・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+   計算量「消費：飛ばした人口 0 の POP×財（人数がちょうど 0.0 の POP を必要量の輪と支払いの輪で飛ばした件数・計器つきでは 0・(1072)）」が 4085294 件（宣言 3974452・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+   計算量「消費：人口 0 の POP×財（独立）（州×月に POP を自分で 1 周して人数 0.0 を数え、見た財の数を掛けた・(1072)）」が 4085294 件（宣言 3974452・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+   計算量「中身の無い物：能力0・産出0の生産者×月（産地）」が 19969 件（宣言 39479）＝10 % を超えて**下がった**＝表を 19969 へ下げて理由を書く（＝改善の宣言）。
+   計算量「外交：覇権の判定の国×国」が 2646657 件（宣言 2103498・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+   PeaceVa：対照＝比べた表が 0 本（出力が両方とも無いまま緑になる）
+   対照：全表の走りで溜まらない置き場がある PvStates
+# 取り直しの後（木は取り直しのコミットの前の作業ツリー・WriterRatchet の計算量の表と T2）
+成功!   -失敗:     0、合格:    47、スキップ:     0、合計:    47、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+# 清の直接税÷年GDP（使い捨ての木・Assert を値を出す文に替えた・台本 D:/PoB_work/c318md_work/qing.sh）
+μ0 QDIRECT 0.027934929930244726
+none QDIRECT 0.03222759788737217

@@ -140,3 +140,20 @@
   NationalConsciousnessRemovedTests.cs:120（T2 の値だけ）・scripts/instruments/c318md/・measurements/m2119_*。
 - 他の線：ct＝EconomyStep.cs・MultiNationSim.cs・WriterRatchetTests.cs:578／tc＝PolicyPoliticsTests.cs・InstrumentHookClosureTests.cs／zp＝PopDecision.cs・Meritocracy.cs の注。
   重なり：WriterRatchetTests.cs だけ（行が別＝:578 は ct・この線は §9 (a) の名簿の行）＝合流で解く。
+
+== 追記 1（実装の後・腕の前・フルスイートの前・2026-12-20 18:28・前半の担当 Claude Opus 5.5） ==
+- 実装のコミット 74415deba。§12 の絞った試験（MedicineHerbalRecipe・SulfuricAcidSodaAsh・BreakDetection・HouseholdPaper・RecipeLabel）19 本が緑。
+- 突然変異（§11）：μ0〜μ4 の 15 行が全て予言どおり（measurements/m2119_mut_md.tsv）。μ0・μ1・μ2＝A・C・使い手の表 赤／μ3＝A 赤・C 緑・使い手の表 緑／μ4＝使い手の表 赤だけ。
+- §9 の (a)〜(d) を線の木 74415deba で先に回した（144 本・赤 9・D:/PoB_work/c318md_work/red9.mark.log）：
+  (a) 計算量の宣言の表：名簿の内で赤 3 行＝DeadProdBankrupt 9,770→28,852（+195.3%）・DeadProdRgo 39,479→19,969（−49.4%）・DiploHegemonScans 2,103,498→2,646,657（+25.8%）。
+      名簿の内で緑 3 行＝ConstructionSeen・ClaimProducers・HouseholdReserveItems（許しの内）。
+      名簿の外で赤 2 行＝ConsumeSkipZeroPop・ConsumeZeroPopIndep 3,974,452→4,085,294（+2.8%・許し +2% の外）＝〈結果の後の取り直し〉と名乗る（区分は同じ ★(749) 軌道の件数の写し・処理の形は同じ）。
+      :578（ClearCycleScans）は緑（ct の行に触れない）。5 行を取り直した（試験だけ・旧の行は〈（(2119) で注へ）〉で残した）。
+      増えた行の計算量は合流の M の .cost（10 種）で読む（DeadProdBankrupt は単価 0 の件数だけの行・(2113) と同じ）。
+  (b) T2：212.49606406016647→212.4960630434625（★(764) 軌道の値の写し・予言どおり）。取り直した。
+  (c) StartWarmupTests3 の清の直接税÷年 GDP：線の木 0.03222759788737217（帯 0.005〜0.03 の上を 7.4% 超える）＝赤。
+      同じ盤の基線（使い捨ての木で旧の行に戻した μ0・試験の Assert を値を出す文に替えて読んだ）0.027934929930244726（上の端まで 6.9%）＝線で +15.4%。
+      史実の桁（10 倍）の内＝〈細い帯〉。§9 (c) のとおり止める線として名乗り、帯は替えない。〈細い帯〉として次の波の物差しの線へ起票する（後半と合流への申し送り）。
+      名乗り：線の担当の一般の決まり（史実の桁を固定した試験の赤は止める線ではない＝記録へ移す・README 2026-10-17）と、この回の指示〈赤なら止める線〉がぶつかる。前半はこの回の指示に従い止める線と書く。どちらで読むかは後半・合流・作者のセッションに渡す。
+  (d) PolicyPoliticsTests〈実税が重い世界ほど生活が苦しく不満度が高い〉2 行は緑（(2113) の赤は hj の入った木で消えた）。InstrumentHookClosureTests は赤 2（PeaceVa の比べた表 0 本・PvStates が溜まらない）＝§9 (d) のとおり〈tc が入った木で緑になる見込みの赤〉。
+- 予言から外れた所：(a) の名簿の外の 2 行（+2.8%）・(d) の税の鎖が緑。予言の外の赤はほかに無い（回したのは §9 の 5 クラスだけ・フルスイートは後半）。
