@@ -1,4 +1,5 @@
 # (2103) 合流（波314）の読み手（m2101/read_m2101.sh の写し・既定を m2101 へ・前の挙動の線 ds の段 ship_ratio をこの回の挙動の線 lb の段 lb_gate〈c303lb/gate_lb.py〉と lb_st2〈m2103/lb_st2.py〉へ替えた）。S11 は RMD=measurements/m2095_20261219（readS11 の基準）を渡す。
+# (2103) 採った後に既定を基線 m2103 へ直した（NGB＝ng2103_20261220:m2103M・RMD＝measurements/m2103_20261220〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2103/base_ins・S11 の基準の生は E:/PoB_work/keep_2103/a11）。
 # (2101) 採った後に既定を基線 m2101 へ直した（NGB＝ng2101_20261220:m2101M・RMD＝measurements/m2101_20261220〔readM〕・M の基準の生は E:/PoB_work/keep_2101/base_ins）。S11 を回す時は RMD=measurements/m2095_20261219（readS11）・BASE＝E:/PoB_work/keep_2095/a11 を渡す。この回の M は m2099 の既定で回した。
 # (2101) 合流（波313）の読み手（m2099/read_m2099.sh の写し）。変えた所：この回の挙動の線 c313ds の紙の台本 c313ds/ship_ratio.py（段 ship_ratio・船の容量の和の比・記録）を記録の組に足した。門の組の dr_gate・dr_gate_l6・stop1330 はそのまま（ds の事前登録 §12 の止める線〈読み手の既定の段〉）。既定の NGB と RMD は m2099 のまま（M は keep_2099/base_ins と比べる）。
 # (2099) 採った後に既定を基線 m2099 へ直した（NGB＝ng2099_20261220:m2099M・RMD＝measurements/m2099_20261220〔readM〕・M の基準の生は D:/PoB_work/keep_2099/base_ins）。S11 を回す時は RMD=measurements/m2095_20261219（readS11）・BASE＝E:/PoB_work/keep_2095/a11 を渡す。この回の M は m2091 の既定で回した。
@@ -105,8 +106,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2101_20261220:m2101M}
-RMD=${RMD:-measurements/m2101_20261220}
+NGB=${NGB:-ng2103_20261220:m2103M}
+RMD=${RMD:-measurements/m2103_20261220}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

@@ -1,0 +1,25 @@
+== 腕 D:/PoB_work/m2103M_work/out_m2103M_10/ins
+seed 1 rows=212686 lagProdMonths=0 st2Months=638058 st2NegMonths=54012 st2MinusR1Sum=-2701.71 r1DenZeroMonths=11700 st2OrdZeroMonths=11602 merchSalesV=434574 merchSalesN=285997 dustLoN=2167 dustLoV=1133.52 dustHiN=13252 dustHiV=1368.43
+seed 2 rows=212224 lagProdMonths=0 st2Months=636672 st2NegMonths=53345 st2MinusR1Sum=-2302.94 r1DenZeroMonths=11558 st2OrdZeroMonths=11304 merchSalesV=345605 merchSalesN=322437 dustLoN=4440 dustLoV=1954.31 dustHiN=23371 dustHiV=3075.07
+seed 3 rows=209853 lagProdMonths=0 st2Months=629559 st2NegMonths=53961 st2MinusR1Sum=-2235.99 r1DenZeroMonths=10995 st2OrdZeroMonths=10903 merchSalesV=415743 merchSalesN=292532 dustLoN=1729 dustLoV=1484.78 dustHiN=14272 dustHiV=2008.79
+seed 4 rows=213210 lagProdMonths=0 st2Months=639630 st2NegMonths=51411 st2MinusR1Sum=-260.989 r1DenZeroMonths=11244 st2OrdZeroMonths=10976 merchSalesV=337571 merchSalesN=321854 dustLoN=2130 dustLoV=1572.18 dustHiN=17460 dustHiV=1952.75
+seed 5 rows=215131 lagProdMonths=0 st2Months=645393 st2NegMonths=54144 st2MinusR1Sum=-478.514 r1DenZeroMonths=11188 st2OrdZeroMonths=11099 merchSalesV=469055 merchSalesN=301968 dustLoN=1838 dustLoV=990.931 dustHiN=13685 dustHiV=1351.75
+seed 6 rows=207594 lagProdMonths=0 st2Months=622782 st2NegMonths=52244 st2MinusR1Sum=47.2299 r1DenZeroMonths=6484 st2OrdZeroMonths=6374 merchSalesV=401604 merchSalesN=296671 dustLoN=1642 dustLoV=1068.79 dustHiN=12671 dustHiV=1765.94
+seed 7 rows=214338 lagProdMonths=0 st2Months=643014 st2NegMonths=57078 st2MinusR1Sum=-2513.93 r1DenZeroMonths=12600 st2OrdZeroMonths=12502 merchSalesV=348672 merchSalesN=322445 dustLoN=2463 dustLoV=1220.19 dustHiN=18683 dustHiV=1873.61
+seed 8 rows=210363 lagProdMonths=0 st2Months=631089 st2NegMonths=53795 st2MinusR1Sum=9.87488 r1DenZeroMonths=8095 st2OrdZeroMonths=7990 merchSalesV=423274 merchSalesN=300717 dustLoN=2022 dustLoV=1199.83 dustHiN=15725 dustHiV=921.098
+seed 9 rows=214338 lagProdMonths=0 st2Months=643014 st2NegMonths=54270 st2MinusR1Sum=-948.634 r1DenZeroMonths=13505 st2OrdZeroMonths=13393 merchSalesV=376035 merchSalesN=313804 dustLoN=2009 dustLoV=1272.88 dustHiN=14048 dustHiV=2038.04
+seed 10 rows=215227 lagProdMonths=0 st2Months=645681 st2NegMonths=52846 st2MinusR1Sum=37.0999 r1DenZeroMonths=8495 st2OrdZeroMonths=8387 merchSalesV=430991 merchSalesN=333285 dustLoN=3289 dustLoV=1376.89 dustHiN=19504 dustHiV=1811.44
+和 lagProdMonths=0 st2Months=6.37489e+06 st2NegMonths=537106 st2MinusR1Sum=-11348.5 r1DenZeroMonths=105864 st2OrdZeroMonths=104530 merchSalesV=3.98312e+06 merchSalesN=3.09171e+06 dustLoN=23729 dustLoV=13274.3 dustHiN=162671 dustHiV=18166.9 数でない値=0
+== 基準 E:/PoB_work/keep_2101/base_ins
+seed 1 rows=217382 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 2 rows=214953 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 3 rows=216497 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 4 rows=212192 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 5 rows=212806 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 6 rows=215460 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 7 rows=218884 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 8 rows=216697 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 9 rows=218798 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+seed 10 rows=216434 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし
+和 lagProdMonths=列なし st2Months=列なし st2NegMonths=列なし st2MinusR1Sum=列なし r1DenZeroMonths=列なし st2OrdZeroMonths=列なし merchSalesV=列なし merchSalesN=列なし dustLoN=列なし dustLoV=列なし dustHiN=列なし dustHiV=列なし 数でない値=0
+LBST2 PASS

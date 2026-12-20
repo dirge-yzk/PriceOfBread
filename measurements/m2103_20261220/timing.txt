@@ -1,0 +1,10 @@
+plan_start 06:48
+lines 06:48-09:20 (c314lb 前半 06:53-07:21・後半-09:20)
+merge_start 09:25
+prediction 64b428434 09:27 / merge c1400e4ab 09:28 / suite0 なし（線の木 cc04cdb9b から SimCore・Tests・Tests.Ui 0 行）/ armZ なし
+M 09:28-10:00 (32 分・D:/PoB_work/m2103M_work) cost 258.6
+S11 09:28-09:59 (31 分・E:/PoB_work/m2103S_work) cost 260.1
+readers 10:00-10:08 (M と S11 を同時)
+adopt decided 10:08 / b5 10:08-10:15 (7 分・D:・259.1)
+keepsum 10:09-10:11 / keep_2099 と空の keep_2091 を消した 10:11
+records 10:16-
