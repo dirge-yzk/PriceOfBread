@@ -1,0 +1,50 @@
+(2115) 合流（波317・上書き 34 の 2 波目）の予言＝merge の前・腕の前に書く
+書き手：Claude Opus 5.5（合流）・12-20 16:55・木 3519f13a3（origin/main・基線 m2106＝fdcf2d31f の軌道）
+作ったフォルダ：D:/PoB_work/m2115_work（印・読み手の出力・下書き）・D:/PoB_work/wt_m2115（枝 m2115＝push する木）。この後 D:/PoB_work/m2115M_work（M）・D:/PoB_work/m2115S0_work（⓪）・素の 5 種の作業フォルダ・keep_2115 か keep_2115_rej を作る予定。
+
+== 1. 入れる線と順 ==
+予言（このコミット）→ c317mc（恒等・試験だけ・頭 966aeee4f）→ c317fn（恒等・試験の名と注だけ・頭 254cb4a31）→ c317hj（挙動・門の型〈単体〉・頭 ef21fe02c）→ 台本（m2115/arm.sh・read_m2115.sh・hj_read.py）→ 記録。
+外す線：c317md（挙動・頭 bf8fdcb94）＝線の担当が〈合流へ出さない〉と止めた（フルスイートで機構の試験 PolicyPoliticsTests〈実税が重い世界ほど生活が苦しく不満度が高い〉が赤・同じ腕で物差しを替えない）。保留＝held_c317md.txt。merge しない。
+消す名の確かめ（README ★(773)）：mc・fn・hj は名前を消さない（hj は JobIncome を private から internal にしただけ）。md は入れない。衝突の見込み 0（持ち物が重ならない）。
+
+== 2. 反証役の〈高〉の扱い（結果を見る前に決める）==
+hj の v2〈高〉＝設計の根の読み（ロ）の誤り：旗 UrbanFlowReal の既定 0 で、農村と町の主な流れ（PopDecision.cs:62-63）は現金だけ。線は職探しを〈現金＋自給の値〉にしたので、〈1 本の定義に揃えた〉は今の世界では成り立たない。
+扱い（作者のセッションの段 ④＝中身で分ける・作者 12-05「その分け方でよい」）：指摘は帰属の読みと注・docs の文の誤りで、v2 自身が〈SimCore の形を戻す必要は無い〉と書く。機構の欠陥・上限で削る・二重計上・新しい状態変数のどれにも当たらない＝記録の先頭に書いて hj を採る側に置く。
+  ・空洞化の振り分けを 3 つにする（v2 の (b)・腕の前にここで書く）：(i) 農民の職探しの出の減り（clsflow_s の 農民〔classId 1〕の jobSearchOutK）・(ii) 押し込みの行き先の移り（forcedDestFarmerK と forcedDestWorkerK）・(iii) PopDecision の農村から町への流れ（urxrt_s の route=PopDecision の urbanInK・urbanOutK）。基線と腕を同じ台本 m2115/hj_read.py で読む。
+  ・PopDecision.cs:33 の注と docs/history/PopDecision.cs.md の〈1 本の定義〉の直し、今の世界の道（:62-63）の一本化か旗 UrbanFlowReal の焼き込み・削除は、次の波へ起票する（合流はエンジンの .cs を直さない）。
+  ・hj の報告の〈classId 0 の jobSearchOutK〉は誤り（clsflow_s の classId 0 は貴族・農民は 1）。読み手は className=農民 で読む。
+
+== 3. 省く段（ORDER 上書き 13 ⑩・作者のセッションの段 ⓪⁗″）==
+腕 Z：起こさない。mc・fn は SimCore 0 行（git diff --stat を記録に書く）。hj は旗を持たない（設計 §0・作者 12-14）＝旗 0 の恒等の判定が当たらない。
+⓪：回す。合わせた木の Tests は hj のフルスイートの木 bf972b7cf と違う（mc が試験 D を足す・fn が名を直す・hj の bf972b7cf の後の試験の直し 6 ファイル）。試験の数の予言＝Category!=FullLength 4321（4313＋mc 1＋hj 7）＋FullLength 6。
+S11：回さない＝合流に入る挙動の線は hj だけで、門の型は〈単体〉（事前登録 1 行目で名乗り）。md は保留で入らない（S11 を回す理由だった md の〈世界〉の門は読まない）。加えて E: の空きが 18GB（16:49）で S11 の生（約 20GB）が入らない。a11 は E:/PoB_work/keep_2106/a11 のまま。
+素の 5 種：hj を採ると決めた後だけ回す（この回の指示）。
+
+== 4. 回す腕 ==
+⓪：合わせた木（hj を merge した後の頭）で split_suite.sh（SKIPINS=1・Tests.Ui 込み）。緑の後に M。
+M（計器つき 10 種・全期間・D:/PoB_work/m2115M_work）。木は hj を merge したコミット。
+読み手：scripts/instruments/m2115/read_m2115.sh（read_m2106.sh の写し・前の線の段 lb_gate・lb_gate_base・lb_st2・ss_gate・ss_gate_base を CHECKUP=1 の並びへ移し、hj の段 hj_read を門の組に足す）。基準は D:/PoB_work/keep_2106/base_ins（m2106 の軌道）・n1＝E:/PoB_work/keep_1711/n1。空洞化は m2106/hol4.py（腕と基線）と件ごとの表。
+
+== 5. 予言（止める線の段）==
+- 破綻 0/10・例外 0・非有限 0・1e10 倍 0・保存則の違反 0（⓪ の leakhunt）・savetest OK（⓪）・負の在庫 0（m2103/negstock.py）・FullLength 6 緑。
+- ⓪：赤 0（hj が bf972b7cf の後に直した 5 クラスは枝の頭で緑・mc の試験 D と fn の名は線で緑）。
+- 機構の試験（hj の門 G1〜G7・LivingIncomeJobSearchTests）：⓪ で緑。
+- 計算量：M の推定 257〜270 秒（基線 M 262.3 秒。hj の予言 ±1 秒は式の足し算だけで軌道の分を含まない＝v2 低・計算量の宣言の表で清算 +3.2%・覇権の判定 +22.9%・建設 −17.8%）。280.0 秒の止める線の内。
+
+== 6. 予言（記録の段・採否に使わない）==
+- 成績表：M は m2106 と 100 行以上違う（軌道が変わる線）。バイト一致しない。
+- 狙いの量（hj §8）：農民の職探しの出（千人あたり四半期あたり・1820 年以後・国の和）スペイン 0.336→0.05 以下・ロシア 0.056→0.02 以下・イギリス 0.043→0.02 以下。外れたら〈機構が狙いどおり働かなかった〉として採らない側で読む（単体の門 G1〜G7 が緑でも）。
+- 空洞化（hol4）：1/4 未満 M 60→10〜30・1/10 未満 M 2→0〜2〈推測〉。
+- 振り分けの (ii)：押し込みの行き先のうち農民の割合は上がる（pv 中 2）。(iii)：PopDecision の町への入りは向きを書けない（現金だけの道・軌道の分だけ動く）。
+- urxrt_s の Meritocracy の町への入り（M 種 1〜10）778,169→64〜70 万〈推測〉。
+- 工場労働者の大きさ（ロシア・スペイン・イギリス・1820・1860・1913 年）：腕は基線より小さい向き（v・v2 の低・線の診断 1 種で −62%）〈推測〉。
+- 都市化率（1950 年 M 0.350）：−0.05〜＋0.01。
+- NG・戦争の 4 つの数・英の国債の不履行：記録（向きは書かない）。
+
+== 7. 空洞化の扱い（結果の前に写す・上書き 34 (e)・A113）==
+1/10 未満（規則 A2 の外・an_h2.py -v4）は止める線にしない。件ごとに、基線（D:/PoB_work/keep_2106/base_ins）の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉、そうでなければ〈線が原因〉。線が原因の件は 00一覧へ根の側の直しとして起票して採る。
+
+== 8. 段の先 ==
+hj を採ったら：素の 5 種（全期間）・keep_2115/base_ins（M の生・D:）・keepsum・ident.cfg（B5・B10INS・MON・INSRAW・NG_BASE・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL 4321）。a11 は keep_2106/a11 のまま。
+採らなかったら：M の生を D:/PoB_work/keep_2115_rej へ・held_c317hj.txt・基線は m2106 のまま（mc・fn だけ入れる）。
+古い keep：新しい keep の keepsum を確かめた後、D: が床 68GB に届かなければ D:/PoB_work/keep_2106/base_ins（m2106 の古い INSRAW）を消す。E:/PoB_work/keep_2106/a11（今の a11）・keep_1711・keep_1550_rej は消さない。
