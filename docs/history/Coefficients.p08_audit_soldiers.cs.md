@@ -1367,3 +1367,6 @@
 
 ## (1490) c162sx で削除
 - ForcedExitToEmptyRecruitPop（旧 1.0）：(1480) c160sx の旗。旗の焼き込み＝社会移動の forced の残りは、全ての階級に大きさ＞0 の候補が無い時、州の徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先にする（Meritocracy.RouteViaPool）。2026-11-30 に 1（腕 B の木）だった。世界での発火は (1482) の種 1〜20 と N1 で 0＝不具合の直しの道として残す。番人 ForcedExitEmptyPopSxTests。
+
+## (2144) c324rs 作り方の量の 0.25 刻み（線 1）
+- CompostLivestockInput 1.0→1.25（肥料の作り方の順〈グアノ＜ハーバーボッシュ＜既定＜堆肥〉を保つ・設計 root1221_recipestep.md の外れ 3）。
