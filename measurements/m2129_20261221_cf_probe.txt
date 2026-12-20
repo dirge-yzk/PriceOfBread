@@ -15,3 +15,6 @@ F1：月の頭に州の作り手ごとの投入を Scratch の平らな配列（
 [5] 単価の取り直し（設計 3-9・2 回の大きい側の比）：払い・充足の周は 作り手×月の行 ProducerMonths（0.48553・件数 約 1.13 億）に入っていると読む〈推測＝この行の中の割合は測っていない〉。作り手 1 件あたりの正味の差＝(128.1−95.6)+(75.3−37.5)−33.2＝37.05 ns＝0.03705 µs → ProducerMonths 0.48553→0.44848。ProduceAtClearingScan は旧に対する比 106.687÷122.048＝0.8741 → 0.10554→0.09225。
     推定の見込み：−0.03705×1.13 億 −(0.10554−0.09225)×約 9.0e7 ≈ −4.2 −1.2 ＝ 約 −5.4 秒（件数は不変）。
 [6] 再現：python -I -X utf8 scripts/instruments/c321cf/probe_flat_patch.py <木>・PROBE_CF_OUT=<出力> SEEDS=1 bash measure.sh <出力> selfplay-batch。生は measurements/m2129_cf_probe_raw.txt。
+[7] 実装後の全試験（SKIPINS=1・頭 27af8297f・以後の SimCore の差 0 行）：Tests 3964 緑（H1 36・H2 94〔1 件スキップは元から〕・I1 340・I2 441・R 3053・分けの和＝list-tests）・Tests.Ui 363 緑・FullLength 6 緑（trx 6＝list-tests 6）・savetest 緑・leakhunt 緑。出力 measurements/m2129_20261221_cf_suite.txt。試験の数の増減 0。
+[8] 突然変異（使い捨ての写しの木・コミットしない・m2129_mut_cf.tsv）：M1b 財の Id だけ入れ替え→ProduceAtClearingTests 4 本赤（T18ab・T8 ほか）・M2 最初の 1 回だけ作る→12 本赤。どちらも赤＝穴なし。投入の順を量ごと入れ替える形（M1a）は結果が数学的に同じで足す順だけ違う＝軌道のビットは腕 Z が受け持つ（合流）。
+[9] 記録：作ったフォルダ D:/PoB_work/wt_c321cf・D:/PoB_work/c321cf_work（測りの木・突然変異の木 2 本・ビルド置き場・suite・out）。終わりに測りと突然変異の worktree とビルド置き場を消す。足した試験 0・消した物 0・覗き 0・前面の待ちは測りの 6 回・全試験の 14 回・hook に止められた 3 回（台本の本文にある字の並びで止まり、Write と Edit で書き直した）。
