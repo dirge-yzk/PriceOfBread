@@ -423,10 +423,10 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.FarmLaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = laborer.Size * 0.5, MarginalCost = 0.3, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default });
         // 原油0.6＝石炭0.9のエネルギー等価1/1.5）。〔履歴 Simulation.cs#30〕 (1789) c235el 火力 3 本（石炭火力 0.9・蒸気タービン 0.6・石油火力 0.6）を同じ比 0.467 で 0.42・0.28・0.28 へ縮めた＝習熟のある世界の平均（台帳 A072・作者 12-10 夕〈幾何平均〉）・順は変えない
         producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "石油火力", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.MachineryId, 0.498), new Input(Catalog.CrudeOilId, 0.28), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
+            Inputs = [new Input(Catalog.MachineryId, 0.5), new Input(Catalog.CrudeOilId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
         // 石炭が高い州でのみ火力に勝つ （燃料の地理が電源を分ける＝スイス/伊/ノルウェー型の水力国が価格から創発）。〔履歴 Simulation.cs#31〕
         producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "水力発電", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.MachineryId, 0.302), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
+            Inputs = [new Input(Catalog.MachineryId, 0.375), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
         // 魚の缶詰（缶詰の第2レシピ）：漁獲を缶詰める＝漁獲に第2の消費先（従来は干物のみ）。市場が安い方を選ぶ。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.FishId, 0.55), new Input(Catalog.IronId, 0.3), new Input(Catalog.TinOreId, 0.05), new Input(Catalog.SaltId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
@@ -878,9 +878,9 @@ public sealed class Simulation
                 IsRgo = !isFactory,
                 EffGoods = isFactory ? [] : Catalog.RgoBoosterGoods(d.Id),   // RGOの効率化材の候補（肥料/帆船/飼料/工具・火薬）。工場は空（電化を使う）
                 Inputs = isFactory ? [.. d.Inputs, new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(d.Id)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(d.Id))]
-                                   : d.Id == Catalog.CrudeOilId
-                                       ? [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id)), new Input(Catalog.MachineryId, coef.OilMachineryInput)]   // Input〔履歴 Simulation.cs#89〕
-                                       : [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id))],
+                                   : [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id))],   // Input〔履歴 Simulation.cs#89〕
+                                   // (2144) c324rs 原油の採油の機械の投入を外し係数ごと消した（設計 root1221_recipestep.md 問い 2 の推奨〈AI の推奨・確認待ち〉）。
+                                   // 掘る道具は州のスロットの設備で読む（1 単位あたりの摩耗は小さい〈推測〉）＝原油も他の一次産品と同じ農業労働だけ。
             });
         }
         var goodsList = new List<Good>(goodsById);
@@ -921,11 +921,11 @@ public sealed class Simulation
             {
                 producers.Add(new Producer { GoodId = Catalog.SteelId, RecipeName = "坩堝鋼", Productivity = 0.9 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                     LaborPopIndex = steelDefault.LaborPopIndex, OwnerPopIndex = steelDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                    Inputs = [new Input(Catalog.IronId, 2.2), new Input(Catalog.CoalId, 1.978), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SteelId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SteelId))] });
+                    Inputs = [new Input(Catalog.IronId, 2.25), new Input(Catalog.CoalId, 2.0), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SteelId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SteelId))] });
                 if (railDefault is not null)
                     producers.Add(new Producer { GoodId = Catalog.RailId, RecipeName = "錬鉄レール", Productivity = 1.0 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                         LaborPopIndex = railDefault.LaborPopIndex, OwnerPopIndex = railDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                        Inputs = [new Input(Catalog.IronId, 1.3), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RailId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RailId))] });
+                        Inputs = [new Input(Catalog.IronId, 1.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RailId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RailId))] });
             }
         }
         // 史実のマスケット（錬鉄の銃身）と鋳鉄砲/青銅砲は鋼を要しない＝**時代錯誤の投入**。〔履歴 Simulation.cs#94〕
@@ -959,7 +959,7 @@ public sealed class Simulation
             producers.Add(new Producer { GoodId = Catalog.SteamEngineId, RecipeName = "鋳鉄の機関",
                 Productivity = engineDefault.Productivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                 LaborPopIndex = engineDefault.LaborPopIndex, OwnerPopIndex = engineDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                Inputs = [new Input(Catalog.IronId, 1.832), new Input(Catalog.CopperId, 0.414), new Input(Catalog.CoalId, 0.4), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SteamEngineId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SteamEngineId))] });
+                Inputs = [new Input(Catalog.IronId, 2.0), new Input(Catalog.CopperId, 0.5), new Input(Catalog.CoalId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SteamEngineId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SteamEngineId))] });
         // 鋳鉄の機関（上）と同じ型。〔履歴 Simulation.cs#97〕
         Producer? machineDefault = null;
         foreach (var pr in producers) if (pr.GoodId == Catalog.MachineryId) { machineDefault = pr; break; }
@@ -967,7 +967,7 @@ public sealed class Simulation
             producers.Add(new Producer { GoodId = Catalog.MachineryId, RecipeName = "鋳鉄の機械",
                 Productivity = machineDefault.Productivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                 LaborPopIndex = machineDefault.LaborPopIndex, OwnerPopIndex = machineDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                Inputs = [new Input(Catalog.IronId, 2.52), new Input(Catalog.CopperId, 0.57), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.MachineryId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.MachineryId))] });
+                Inputs = [new Input(Catalog.IronId, 2.5), new Input(Catalog.CopperId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.MachineryId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.MachineryId))] });
         // 鋳鉄の機械（上）と同じ型・新しい倍率なし。〔履歴 Simulation.cs#98〕
         {
             Producer? woodDefault = null;
@@ -983,10 +983,10 @@ public sealed class Simulation
                         OpenedByRow = openedBy is null ? -1 : Catalog.DiscoveryRowNamed(openedBy),
                         Inputs = inputs });
                 }
-                AddBuilding("煉瓦造", [new Input(Catalog.ClayId, 0.8), new Input(Catalog.CoalId, 0.4), new Input(Catalog.LumberId, 0.35)], null);
-                AddBuilding("鋳鉄の骨組み", [new Input(Catalog.IronId, 0.25), new Input(Catalog.ClayId, 0.6), new Input(Catalog.CoalId, 0.3)], null);
-                AddBuilding("鋼の骨組み", [new Input(Catalog.SteelId, 0.2), new Input(Catalog.ClayId, 0.45), new Input(Catalog.CoalId, 0.2)], "転炉鋼");
-                AddBuilding("鉄筋コンクリート造", [new Input(Catalog.CementId, 0.4), new Input(Catalog.SteelId, 0.07), new Input(Catalog.LimestoneId, 0.25)], "鉄筋コンクリート");
+                AddBuilding("煉瓦造", [new Input(Catalog.ClayId, 0.75), new Input(Catalog.CoalId, 0.5), new Input(Catalog.LumberId, 0.5)], null);
+                AddBuilding("鋳鉄の骨組み", [new Input(Catalog.IronId, 0.25), new Input(Catalog.ClayId, 0.75), new Input(Catalog.CoalId, 0.25)], null);
+                AddBuilding("鋼の骨組み", [new Input(Catalog.SteelId, 0.25), new Input(Catalog.ClayId, 0.5), new Input(Catalog.CoalId, 0.125)], "転炉鋼");
+                AddBuilding("鉄筋コンクリート造", [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.125), new Input(Catalog.LimestoneId, 0.25)], "鉄筋コンクリート");
             }
         }
         // 既定は鯨油/魚油（漁獲0.8）。〔履歴 Simulation.cs#99〕
@@ -1019,7 +1019,7 @@ public sealed class Simulation
                 {
                 producers.Add(new Producer { GoodId = Catalog.SulfuricAcidId, RecipeName = "黄鉄鉱法", Productivity = leadChamber.Productivity * coef.SulfurFromPyriteProductivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                     LaborPopIndex = leadChamber.LaborPopIndex, OwnerPopIndex = leadChamber.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                    Inputs = [new Input(Catalog.CopperOreId, 1.4), new Input(Catalog.CoalId, 0.4), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SulfuricAcidId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SulfuricAcidId))] });   // 燃料は少量（黄鉄鉱は自分で燃える）。〔履歴 Simulation.cs#102〕
+                    Inputs = [new Input(Catalog.CopperOreId, 1.5), new Input(Catalog.CoalId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SulfuricAcidId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SulfuricAcidId))] });   // 燃料は少量（黄鉄鉱は自分で燃える）。〔履歴 Simulation.cs#102〕
                 }
             }
         // 既定は草木灰（goods.json の行）。〔履歴 Simulation.cs#103〕
@@ -1036,9 +1036,9 @@ public sealed class Simulation
                 producers.Add(new Producer { GoodId = Catalog.SodaAshId, RecipeName = recipe, Productivity = sodaAsh.Productivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                     LaborPopIndex = sodaAsh.LaborPopIndex, OwnerPopIndex = sodaAsh.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true, Inputs = inputs });
             }
-            AddSodaAsh("ルブラン法", (Catalog.SaltId, 0.5), (Catalog.SulfuricAcidId, 0.25), (Catalog.LimestoneId, 0.25), (Catalog.CoalId, 0.3));
-            AddSodaAsh("ソルベー法", (Catalog.SaltId, 0.5), (Catalog.LimestoneId, 0.4), (Catalog.CoalId, 0.25));
-            AddSodaAsh("電解", (Catalog.SaltId, 0.5), (Catalog.ElectricityId, 0.3));
+            AddSodaAsh("ルブラン法", (Catalog.SaltId, 0.5), (Catalog.SulfuricAcidId, 0.25), (Catalog.LimestoneId, 0.25), (Catalog.CoalId, 0.25));
+            AddSodaAsh("ソルベー法", (Catalog.SaltId, 0.5), (Catalog.LimestoneId, 0.25), (Catalog.CoalId, 0.25));
+            AddSodaAsh("電解", (Catalog.SaltId, 0.5), (Catalog.ElectricityId, 0.25));
         }
         AddHouseholdProducers(producers, coef);   // AddHouseholdProducers〔履歴 Simulation.cs#104〕
         ApplyRecipeCostFollowsProductivity(producers);   // 4本の構築経路の最後の add の後の1回〔履歴 Simulation.cs#105〕
@@ -1099,13 +1099,13 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.AdvLaborId, Productivity = 4.0, Output = pops[engineerIdx].Size * 0.5, MarginalCost = 0.5, LaborPopIndex = engineerIdx, OwnerPopIndex = engineerIdx, RentShare = default });
         // 石油火力（電力の第2レシピ）：他の工場と同じく労働力＋高度労働力を買う。〔履歴 Simulation.cs#112〕 (1789) c235el 原油 0.6→0.28（火力 3 本を同じ比 0.467 で縮めた・習熟のある世界の平均＝台帳 A072）
         producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "石油火力", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.MachineryId, 0.498), new Input(Catalog.CrudeOilId, 0.28), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
+            Inputs = [new Input(Catalog.MachineryId, 0.5), new Input(Catalog.CrudeOilId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
         // 石炭が高い州でのみ火力に勝つ＝スイス/伊/ノルウェー型の水力国が価格から創発（1914年に伊約2/3・スイス/ノルウェーほぼ100%水力）。〔履歴 Simulation.cs#113〕
         producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "水力発電", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.MachineryId, 0.302), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
+            Inputs = [new Input(Catalog.MachineryId, 0.375), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
         // 市場が安い方を選ぶ＝火力の中で石炭を節約する製法が創発的に置き換える。〔履歴 Simulation.cs#114〕
             producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "蒸気タービン", Productivity = 1.4 * coef.SteamTurbineProductivity * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 2, OwnerPopIndex = 3, RentShare = new Share(1.0), BuysLabor = true,
-                Inputs = [new Input(Catalog.MachineryId, 0.199), new Input(Catalog.CoalId, coef.SteamTurbineCoalInput), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
+                Inputs = [new Input(Catalog.MachineryId, 0.25), new Input(Catalog.CoalId, coef.SteamTurbineCoalInput), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
         // 魚の缶詰（缶詰の第2レシピ）：肉(畜産)の代わりに漁獲を缶詰める＝缶詰の軍需増を漁業からも賄える。漁獲に第2の消費先を与える（従来は干物のみ）。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.FishId, 0.55), new Input(Catalog.IronId, 0.3), new Input(Catalog.TinOreId, 0.05), new Input(Catalog.SaltId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
@@ -1120,10 +1120,10 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.LivestockId, 1.1), new Input(Catalog.SodaAshId, 0.2434), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SoapId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SoapId))] });
         // === 旧生産方式を駆逐する「電化/化学」の新レシピ（並存＝安くなった新法が旧法を置換＝創造的破壊）=== ハーバーボッシュ（肥料109の第2レシピ）：硫黄を使わず硫酸＋**電力**で窒素固定＝超安価。〔履歴 Simulation.cs#116〕
         producers.Add(new Producer { GoodId = Catalog.FertilizerId, RecipeName = "ハーバーボッシュ", Productivity = 2.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.SulfuricAcidId, 0.15), new Input(Catalog.ElectricityId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });   // 電力の燃料主導化とセット〔履歴 Simulation.cs#117〕
+            Inputs = [new Input(Catalog.SulfuricAcidId, 0.125), new Input(Catalog.ElectricityId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });   // 電力の燃料主導化とセット〔履歴 Simulation.cs#117〕
         // 合成染料（染料17の第2レシピ）：天然染料(RGO)の代わりに硫酸・ソーダ灰・石炭〔コールタール〕から合成（アニリン1856）。化学工業が成熟＝硫酸とソーダ灰が安い国で天然染料を駆逐。
         producers.Add(new Producer { GoodId = Catalog.DyeId, RecipeName = "合成染料", Productivity = 2.2 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.SulfuricAcidId, 0.35), new Input(Catalog.SodaAshId, 0.2084), new Input(Catalog.CoalId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.DyeId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.DyeId))] });
+            Inputs = [new Input(Catalog.SulfuricAcidId, 0.25), new Input(Catalog.SodaAshId, 0.25), new Input(Catalog.CoalId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.DyeId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.DyeId))] });
         // 毛織衣料（衣料57の第2レシピ）：綿布(綿花)の代わりに毛織物(畜産)で仕立てる＝綿花が断たれた時の代替（米南北戦争の綿花飢饉でランカシャーが羊毛へ）。
         producers.Add(new Producer { GoodId = Catalog.ClothingId, RecipeName = "毛織衣料", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.WoolenClothId, 0.7), new Input(Catalog.DyeId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ClothingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ClothingId))] });
@@ -1141,7 +1141,7 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.RiceId, 0.6), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LiquorId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LiquorId))] });
         // グアノ肥料（肥料109の第3レシピ）：合成(硫酸+畜産の骨)・ハーバーボッシュ(電力)に並ぶ天然窒素源＝グアノ(121・ペルー賦存の植民地材)。ペルー保有国(グアノ輸入可)でのみ起動し、合成肥料より安価＝1840s-70sのグアノ時代を再現。非保有国は合成肥料のまま。
         producers.Add(new Producer { GoodId = Catalog.FertilizerId, RecipeName = "グアノ肥料", Productivity = 2.0 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.GuanoId, 0.6), new Input(Catalog.SulfuricAcidId, 0.1), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });
+            Inputs = [new Input(Catalog.GuanoId, 0.5), new Input(Catalog.SulfuricAcidId, 0.125), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });
         // 化学法より高い＝硫黄が届かない所の代替。〔履歴 Simulation.cs#121〕
             producers.Add(new Producer { GoodId = Catalog.FertilizerId, RecipeName = "堆肥", Productivity = 2.0 * coef.CompostProductivity * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
                 Inputs = [new Input(Catalog.LivestockId, coef.CompostLivestockInput), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.FertilizerId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });   // Inputs〔履歴 Simulation.cs#122〕
@@ -1154,29 +1154,29 @@ public sealed class Simulation
         // 木炭製鉄/銅/鉛（鉄31・銅33・鉛34の代替）：コークス(石炭)の代わりに木炭(木)で還元＝石炭が乏しく森林が豊かな地域の製錬（スウェーデン/露ウラル/米の木炭高炉が19世紀半ばまで存続）。
         // 産出は低め＝石炭/コークスが安い地域ではコークス法が勝ち、石炭が高い地域でのみ木炭法が勝つ（燃料の地理が製錬法を分ける・倍率排除と同思想）。
         producers.Add(new Producer { GoodId = Catalog.IronId, RecipeName = "木炭製鉄", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.IronOreId, 1.0), new Input(Catalog.TimberId, 0.8), new Input(Catalog.LimestoneId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.IronId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.IronId))] });
+            Inputs = [new Input(Catalog.IronOreId, 1.0), new Input(Catalog.TimberId, 0.75), new Input(Catalog.LimestoneId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.IronId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.IronId))] });
         producers.Add(new Producer { GoodId = Catalog.CopperId, RecipeName = "木炭製銅", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CopperOreId, 1.0), new Input(Catalog.TimberId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CopperId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CopperId))] });
+            Inputs = [new Input(Catalog.CopperOreId, 1.0), new Input(Catalog.TimberId, 0.75), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CopperId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CopperId))] });
         producers.Add(new Producer { GoodId = Catalog.LeadId, RecipeName = "木炭製鉛", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.LeadOreId, 1.0), new Input(Catalog.TimberId, 0.7), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LeadId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LeadId))] });
+            Inputs = [new Input(Catalog.LeadOreId, 1.0), new Input(Catalog.TimberId, 0.75), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LeadId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LeadId))] });
         // ダイナマイト（火薬の製法・発見の表の1860年代・(1873) c258dg で財ダイナマイトを畳んだ）：硫酸（ニトログリセリンの硝化）＋硝石。投入と生産性は消えた財ダイナマイトの行（硫酸0.4・硝石0.1・生産性1.4）をそのまま写した＝無煙火薬と同じ型。
         producers.Add(new Producer { GoodId = Catalog.GunpowderId, RecipeName = "ダイナマイト", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.SulfuricAcidId, 0.4), new Input(Catalog.SaltpeterId, 0.1), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });
+            Inputs = [new Input(Catalog.SulfuricAcidId, 0.5), new Input(Catalog.SaltpeterId, 0.125), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });
         // 無煙火薬（火薬38の近代レシピ・発見の表の1880年代）：硫酸(ニトロセルロースの硝化)＋硝石＋綿花。高エネルギー密度＝総投入質量が黒色火薬(1.0)より小さい(0.55)＝少量で同威力＝onset後にコストで勝つ。
         producers.Add(new Producer { GoodId = Catalog.GunpowderId, RecipeName = "無煙火薬", Productivity = 2.0 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.SulfuricAcidId, 0.3), new Input(Catalog.SaltpeterId, 0.2), new Input(Catalog.CottonId, 0.05), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });
+            Inputs = [new Input(Catalog.SulfuricAcidId, 0.25), new Input(Catalog.SaltpeterId, 0.25), new Input(Catalog.CottonId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.GunpowderId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.GunpowderId))] });
         // 亜麻衣料（衣料57の代替）：綿布の代わりに帆布(麻織物)で仕立てる＝亜麻が安い地域・綿花が断たれた時の代替（市場が安い方を採る）。
         producers.Add(new Producer { GoodId = Catalog.ClothingId, RecipeName = "亜麻衣料", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.CanvasId, 0.6), new Input(Catalog.DyeId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ClothingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ClothingId))] });
         // 圧縮帯（自動車1.50・WWI財1.55・ラジオ1.60）へ整合。〔履歴 Simulation.cs#126〕
         producers.Add(new Producer { GoodId = Catalog.SilkClothId, RecipeName = "人絹", Productivity = 2.2 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.TimberId, 0.6415), new Input(Catalog.SulfuricAcidId, 0.25), new Input(Catalog.SodaAshId, 0.2028), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SilkClothId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SilkClothId))] });
+            Inputs = [new Input(Catalog.TimberId, 0.75), new Input(Catalog.SulfuricAcidId, 0.25), new Input(Catalog.SodaAshId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SilkClothId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SilkClothId))] });
         // 圧縮帯へ整合。〔履歴 Simulation.cs#127〕
         producers.Add(new Producer { GoodId = Catalog.HousingId, RecipeName = "鉄筋コンクリート", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CementId, 0.3), new Input(Catalog.SteelId, 0.2), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.HousingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.HousingId))] });
+            Inputs = [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.HousingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.HousingId))] });
         // ラジオ(1.60)の後へ。〔履歴 Simulation.cs#128〕
         producers.Add(new Producer { GoodId = Catalog.RubberId, RecipeName = "合成ゴム", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CoalId, 0.3), new Input(Catalog.LimestoneId, 0.3), new Input(Catalog.ElectricityId, 0.2661), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RubberId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RubberId))] });
+            Inputs = [new Input(Catalog.CoalId, 0.25), new Input(Catalog.LimestoneId, 0.5), new Input(Catalog.ElectricityId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RubberId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RubberId))] });
     }
 
     /// <summary>

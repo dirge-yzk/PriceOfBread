@@ -166,6 +166,7 @@ def check(old, new):
     d1, dp = defaults(g1), defaults(pg)
     for n in dp:
         if dp[n] != d1.get(n): diff.append(('goods.json', n, dp[n], d1.get(n)))
+    a1 = {k: v for k, v in a1.items() if v}   # 労働だけの作り方（水道局・水車）は PATCH の側でも空として落ちる
     for k in set(pa) | set(a1):
         if pa.get(k) != a1.get(k): diff.append(('代わり', k, pa.get(k), a1.get(k)))
     for d in diff: print('不一致', d)
