@@ -4,32 +4,34 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2113) c317md 薬の鎖の 1 本目（台帳 A117・案 B・設計 D:/PoB_work/spare_1205/root1220_med.md 版 2 の §3-3）：
-/// 医薬品の既定の作り方〈生薬〉の投入は果実だけ。果実の量 q は費用を変えない置き換え＝q×参照(果実)＝0.25×参照(硫酸)＋0.2028×参照(ソーダ灰)＋0.3×参照(果実)。
-/// 期待は旧の作り方の量（0.25・0.2028・0.3＝(2113) より前の Catalog.cs の医薬品の行の literal）と参照の値段から試験の側で組む（財の表の q から作らない＝同語反復にしない）。
-/// 試験 A は (2113) で 1 回だけ解いた量の番人。後の線で硫酸・ソーダ灰・果実の参照の値段が変わって赤になったら、その線の事前登録で〈q を解き直す〉か
-/// 〈量をそのまま置き、右辺を (2113) の時点の参照の値段の literal で固める〉かを決める（measurements/m2113_20261220_prereg_md.txt の追記 2）。
-/// ⚠突然変異（measurements/m2113_mut_md.tsv）：μ1 硫酸 0.25 を戻す→A・C 赤／μ2 ソーダ灰 0.2028 を戻す→A・C 赤／μ3 q を 0.3 にする→A 赤。</summary>
+/// <summary>(2113) c317md 薬の鎖の 1 本目（台帳 A117・案 B）：医薬品の既定の作り方〈生薬〉の投入は果実だけ。
+/// (2132) c322mf（台帳 A119・A120・設計 D:/PoB_work/spare_1205/root1221_medfruit.md 版 2）：果実の量は物の量 0.25（旧の作り方〈製薬〉の果実 0.3 を 0.25 刻みへ寄せた数・新しい根拠の数ではない）。
+/// (2113) の〈旧の硫酸 0.25・ソーダ灰 0.2028・果実 0.3 と参照の値段で同じ費用〉の置き換え（q＝1.3741）はやめた＝化学の鉱物・木・工場の手間の値打ちを果実の量へ割り戻さない。
+/// 期待は試験の側の literal（量 0.25・FactoryVa 0.06・労働 0.5・高度労働 0.02）と労働・高度労働・果実の参照の値段から組む（財の表の q や Catalog の労働の口から作らない＝同語反復にしない）。
+/// ⚠突然変異（measurements/m2132_mut_mf.tsv）：μ1 q を 1.3741 へ戻す→A2 赤／μ2 硫酸 0.25・ソーダ灰 0.2028 を戻す→A2・C 赤／μ3 費用の分を労働へ移す→A2 赤。</summary>
 /// (2119) c318md：(2113) の形を hj の入った main（174e02808）へ写して回し直した（事前登録 measurements/m2119_20261220_prereg_md.txt・突然変異 measurements/m2119_mut_md.tsv）。
 public class MedicineHerbalRecipeTests
 {
-    // 旧の作り方（〈製薬〉）の量＝費用を変えない置き換えの右辺の literal
-    private const double OldSulfuric = 0.25, OldSodaAsh = 0.2028, OldFruit = 0.3;
+    // (2132) 生薬 1 単位あたりの果実の量（物の量・台帳 A120 の 0.25 刻み）と、工場の財の参照の値段の式の literal
+    private const double Fruit = 0.25, FactoryVa = 0.06, Labor = 0.5, AdvLabor = 0.02;
 
     [Fact]
-    public void A_医薬品の既定の作り方は果実だけで費用を変えない量()
+    public void A2_医薬品の既定の作り方は果実0点25だけで値段は作り方の式()
     {
         var g = Catalog.Goods[Catalog.MedicineId];
         Assert.Equal("医薬品", g.Name);
-        double rf = Catalog.RefPrices[Catalog.FruitId], rs = Catalog.RefPrices[Catalog.SulfuricAcidId], ra = Catalog.RefPrices[Catalog.SodaAshId];
-        Assert.True(double.IsFinite(rf) && rf > 0 && double.IsFinite(rs) && rs > 0 && double.IsFinite(ra) && ra > 0, $"参照の値段が正でない：果実 {rf}・硫酸 {rs}・ソーダ灰 {ra}");
-        double rhs = OldSulfuric * rs + OldSodaAsh * ra + OldFruit * rf;
+        double rf = Catalog.RefPrices[Catalog.FruitId], rl = Catalog.RefPrices[Catalog.LaborId], rv = Catalog.RefPrices[Catalog.AdvLaborId];
+        Assert.True(double.IsFinite(rf) && rf > 0 && double.IsFinite(rl) && rl > 0 && double.IsFinite(rv) && rv > 0, $"参照の値段が正でない：果実 {rf}・労働 {rl}・高度労働 {rv}");
         Assert.True(g.Inputs.Length == 1 && g.Inputs[0].GoodId == Catalog.FruitId,
-            $"投入が果実だけでない：[{string.Join(",", g.Inputs.Select(i => $"{Catalog.Goods[i.GoodId].Name} {i.QtyPerOutput:R}"))}]（式の q＝{rhs / rf:R}）");
+            $"投入が果実だけでない：[{string.Join(",", g.Inputs.Select(i => $"{Catalog.Goods[i.GoodId].Name} {i.QtyPerOutput:R}"))}]");
         Assert.Equal("生薬", g.BaseRecipeName);
         double q = g.Inputs[0].QtyPerOutput;
-        double rel = System.Math.Abs(q * rf - rhs) / rhs;
-        Assert.True(rel <= 1e-12, $"q×参照(果実)={q * rf:R} と右辺 {rhs:R} の相対差 {rel:R}（式の q＝{rhs / rf:R}・表の q＝{q:R}）");
+        Assert.True(System.Math.Abs(q - Fruit) <= 1e-15, $"生薬の果実の量 {q:R}（{Fruit:R} を期待＝物の量・費用を変えない置き換えの 1.3741 でない）");
+        double want = FactoryVa + Labor * rl + AdvLabor * rv + Fruit * rf;
+        double rm = Catalog.RefPrices[Catalog.MedicineId];
+        Assert.True(double.IsFinite(rm) && rm > 0, $"医薬品の参照の値段 {rm}");
+        double rel = System.Math.Abs(rm - want) / want;
+        Assert.True(rel <= 1e-12, $"医薬品の参照の値段 {rm:R} と作り方の式 {want:R} の相対差 {rel:R}（費用が別の口へ逃げていないか）");
     }
 
     /// <summary>盤：1 州の国（スイス・1789 年）。毎日、硫酸とソーダ灰の在庫を 0・その作り手の産出と生産性と規模を 0 に置き（輸入も在庫に入る前に消える）、果実の在庫を置く。

@@ -2175,3 +2175,7 @@
 // 境界ガード（goods.json 手編集で範囲外 id が混ざっても静的初期化を TypeInitializationException で殺さない）
 ````
 
+## L103 T `new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(FruitId,1.3740814814814817)], ...`（(2132) c322mf で量を 0.25 にして注を書き直した時の旧い注）
+````
+// (2119) c318md（(2113) c317md の回し直し） 生薬＝果実だけ（旧 硫酸 0.25・ソーダ灰 0.2028・果実 0.3 と参照の値段で同じ費用・MedicineHerbalRecipeTests が式を番する）
+````
