@@ -1,0 +1,22 @@
+# (2140) c323tt 事前登録（試験だけ・SimCore 0 行）：税の鎖の試験〈実税が重い世界ほど生活が苦しく不満度が高い〉の物差し。作者「全て推奨で」で推奨を採った。
+# 木 3deb0a603。このコミットは実装の前（第 1 段＝理由と観測の比まで・形は第 2 段で突然変異の結果の後に固定する）。
+
+[1] 恒等の線・予言 0：SimCore と Tests.Ui は 0 行（git diff --stat で確かめる）。変えるのは PolicyPoliticsTests.cs の TaxChainCheck の最後の Assert 1 本（:1270）と注だけ。
+
+[2] 消す物と残す物
+- 消す物：`dDisc > 0.25 * -dSat`（PolicyPoliticsTests.cs:1270）の比の閾値 0.25。
+  - 根拠が無い：同じ行の上の注（:1269）が〈閾値 0.25 は AI の案・結果の後の閾値（観測の比 0.53〜0.55 の約半分）・確証なし〉と自分で書いている。(1310) c136tc が置いた時に、突然変異で赤になる最小の形かを確かめていない（M1・M3・M4 で赤になることだけを確かめた）。
+  - 基線の木の観測の比は 0.0017÷0.0037＝0.46（(2133) 実測：dDisc 0.0017・dSat −0.0037）。mf の木 0.0045÷0.0213＝0.21・sd の木 0.0038÷0.0177＝0.21。閾値は 0.46 の約半分（0.25）に置かれ、mf と sd の木では環が全て基線より強いのに比だけが閾値を割った＝分母の充足の低下が大きい世界ほど赤になる形で、鎖が切れたことを示さない。
+  - この理由は mf と sd の結果に依らない（閾値は mf や sd の値に合わせて決めない）。
+- 残す物：dSav<0（:1268）・dSat<0（:1271）・前提の Assert（税率・徴収）・TaxChainCheck の署名（tweak の引数は C136Mut.cs が読む）・盤面（助走 20・60・100・軽税 0・重税 0.6）。
+- 読み手の grep（TaxChainCheck）：PolicyPoliticsTests.cs:1191（Theory）・scripts/instruments/c136tc/C136Mut.cs:13（台本）・TaxChainMechanismTests.cs:9（注の言及だけ）。SimCore・Runner・App・Display・POB_COEF の名前・SaveGame：0 件。
+- 他の線との重なり：mf は PolicyPoliticsTests の 2 本を赤にしている（tt が入った木で緑の見込み）。uz は UrbanFlowRealTests・uh は SbBargainTests か新しい UnionHeadsActualTests・mf は MedicineHerbalRecipeTests ほか＝PolicyPoliticsTests.cs の持ち主は tt だけ（重なり 0）。
+
+[3] 足す試験・突然変異（形は第 2 段で固定）
+- 新しい形の候補は基線の木の突然変異 M0〜M4（scripts/instruments/c136tc/C136Mut.cs を c323tt へ写す・外挿の重み 0.3 と 0 の両方）だけで決める。M0＝何もしない・M1＝WantWeight=0・M2＝FamineDriveGain=0（記録）・M3＝LivingRefSpeed=1・M4＝WantWeight=−0.8。
+- 門：M0 緑・M1・M3・M4 が両方の盤で赤。M3 が符号だけの形で緑なら、符号だけは採らず、比に頼らない別の形（段ごとの差の符号など）を選ぶか、その主張を記録へ移すと名乗る。
+- ソースを走査する番人の点検（㉘）：PolicyPoliticsTests.cs は走査の対象外（走査の束は SimCore を読む）＝件数の書き換えの予言 0。
+
+[4] 腕 Z：SimCore 0 行なので回さない（上書き 3 ①）。素の 5 種・計器つき 10 種は m2137 と m2125 から変わらない。--tests-delta は試験の本数が変わらなければ 0（本数を増やす形を採ったら第 2 段で書く）。
+
+[5] 合流が ⓪ の赤 0 と、mf の木 799ef1d5a・sd の木 ed6bc8463 の写しでの新しい試験の結果（measurements/m2140_tt_trees.tsv）を読む。赤なら形を変えずに記録する＝その挙動の線は保留のまま。
