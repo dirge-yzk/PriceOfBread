@@ -196,6 +196,7 @@ public class ProductionDiagTests2
                 Assert.True(u.MaterialFill >= -Eps && u.MaterialFill <= 1.0 + 1e-9,
                     $"{name}／{Catalog.Goods[gi].Name}：素材の配給率が範囲外 {u.MaterialFill}");
                 if (!u.Valid) continue;   // 採算0の財（全工場が価格≤限界費用）は分母が消える＝分解できない＝UIも「—」を出す
+                if (!(u.Output > 1e-9)) continue;   // (2114) c317hj ㊴ 母集合の取り違え：産出の和が 1e-9 以下なら作った比の分母が消え ProductionDiag は 1.0 へ逃がす＝分解できない（Valid はこの分母を含まない・追記 4 (e)・探り measurements/m2114_20261220_utilprobe.txt＝ロシア／住居 能力 6.4e-9・産出 4.5e-10）
                 live++;
                 double tol = 1e-9 * System.Math.Max(1.0, u.Utilization);
                 Assert.True(System.Math.Abs(u.Rebuilt - u.Utilization) <= tol,

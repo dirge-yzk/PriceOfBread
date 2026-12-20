@@ -283,7 +283,7 @@ public static class Meritocracy
                                      double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
-        double srcInc = Math.Max(0, src.EarnedPerMonth.Value) / src.Size;
+        double srcInc = LivingIncomePerHead(src);
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
@@ -371,12 +371,24 @@ public static class Meritocracy
         return amount - placed;
     }
 
-    private static double JobIncome(Pop t, Pop src)
+    /// <summary>(2114) c317hj 1 人あたりの暮らしの所得＝現金の稼ぎ÷大きさ＋自給の値÷大きさ（それぞれ 0 以下と NaN を 0）。
+    /// 職探しの比べ（出どころ <see cref="RouteViaPool"/>・行き先 <see cref="JobIncome"/>）と農村と町の移り（<see cref="PopDecision.MigrationValues"/>）が読む 1 本の定義。
+    /// 自給の値は自分の畑で食べた量の値（EconomyStep の自給の段）＝現金の外の所得。三項の形は NaN を 0 にする（Math.Max は NaN を通す）。</summary>
+    internal static double LivingIncomePerHead(Pop p)
     {
-        double inc = Math.Max(0, t.EarnedPerMonth.Value) / t.Size;
+        if (!(p.Size > Eps)) return 0.0;
+        double e = p.EarnedPerMonth.Value / p.Size;
+        double s = p.SubsistenceValuePerMonth.Value / p.Size;
+        return (e > 0 ? e : 0.0) + (s > 0 ? s : 0.0);
+    }
+
+    internal static double JobIncome(Pop t, Pop src)
+    {
+        double inc = LivingIncomePerHead(t);
         if (t.IsSoldier == src.IsSoldier) return inc;
         double wa = t.IsSoldier ? t.Size : Military.WorkingAdults(t);
-        double perWorker = wa > Eps ? Math.Max(0, t.EarnedPerMonth.Value) / wa : 0;
+        double earned = t.EarnedPerMonth.Value, sub = t.SubsistenceValuePerMonth.Value;
+        double perWorker = wa > Eps ? ((earned > 0 ? earned : 0.0) + (sub > 0 ? sub : 0.0)) / wa : 0;
         double perHead = src.Size > Eps ? Military.WorkingAdults(src) / src.Size : 0;
         return perWorker * perHead;
     }

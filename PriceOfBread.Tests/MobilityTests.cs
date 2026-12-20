@@ -87,10 +87,30 @@ public class MobilityTests
     [Fact]
     public void 食えない中層は労働者に転落し不満を持ち込む()   // 宗教国の失業教師＝収入ゼロの中層は消える（受け皿＝下層）
     {
+        // (2114) c317hj 盤面の前提（㊴・軌道に依る前提）：旧の形は 120 四半期の世界の走りの量（教師の入りと持ち金の減り）で転落を読んでいた。
+        // 職探しの所得を〈現金＋自給の値〉で読む変更で、転落の効き（転落を止めた双子との比 旧 0.672・新 0.679）は同じまま、走りの量だけで 0.7 の線を越えた
+        // （診断 measurements/m2114_20261220_mob_diag.txt）。盤面の中で教師を収入ゼロ・持ち金 0 の中層に置き、社会移動を 20 回呼ぶ（Assert の文と閾値は同じ）。
         var sim = new Simulation(NationConfig.Russia().ToScenario(47), new NullAgent());   // 宗教法＝教師に職がない
-        var r = sim.World.Region;
-        double teacher0 = r.Pops[r.TeacherPopIndex].Size;
-        sim.Run(120);
+        var c = sim.World.Coef; var r = sim.World.Region;
+        // 転落だけを残す（昇格・職探し・小商い・職人の衰え・聖職の出入り・資本家への昇りは 0）
+        c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
+        c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+        Assert.True(r.TeacherPopIndex >= 0, "盤面に教師の席が無い");
+        var teacher = r.Pops[r.TeacherPopIndex];
+        double teacher0 = teacher.Size;
+        const int steps = 20;
+        int below = 0;
+        for (int i = 0; i < steps; i++)
+        {
+            teacher.EarnedPerMonth = new MoneyPerMonth(0); teacher.LastEarnedPerMonth = new MoneyPerMonth(0); teacher.SetSavings(0);
+            double n = 0, s = 0;   // 試験の側の物差し：閉じた上流を除く 1 人あたりの持ち金×(1−f)×転落の線の比（所得 0 の層）
+            foreach (var p in r.Pops) if (!p.Closed) { n += p.Size; s += System.Math.Max(0, p.Savings.Value); }
+            if (n > 0 && (1 - c.FallAnchorReform) * s / n * c.MiddleFallThreshold > 0) below++;   // 教師の持ち金 0 が転落の線の下にある
+            Meritocracy.Step(sim.World, c);
+        }
+        Assert.True(below == steps, $"対照：転落の前提（教師の持ち金 0＜転落の線）が成り立った回 {below}／{steps}");
         Assert.True(r.Pops[r.TeacherPopIndex].Size < teacher0 * 0.7,
             $"職のない教師が転落していない（{teacher0:F0}→{r.Pops[r.TeacherPopIndex].Size:F0}）");
     }
@@ -139,6 +159,7 @@ public class MobilityTests
             // 農民の半分が失業・労働者の1人あたり所得が農民を大きく上回る世界（工場が生産性で勝つ）を直接セット＝決定論
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // JobSearchUsesEma点火（2026-08-16）＝プールは慢性失業（EMA）を読む
             farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             // 職人は識字0（資格なし）＋半分失業：同階級に入れる職が無い→下層の最良職（労働者）へ降格
             var artisan = r.Pops[r.ArtisanPopIndex];
             artisan.UnemploymentRate = new Share(0.5); artisan.UnemploymentEma = new Share(0.5); artisan.Literacy = 0.0; artisan.EarnedPerMonth = new MoneyPerMonth(0);
@@ -172,6 +193,7 @@ public class MobilityTests
             var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // EMA点火に追随
             farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             before = farmer.Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
         }

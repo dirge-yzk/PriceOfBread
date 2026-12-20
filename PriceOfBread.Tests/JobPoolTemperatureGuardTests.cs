@@ -16,6 +16,7 @@ public class JobPoolTemperatureGuardTests
         var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
         farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);
         farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+        farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
         double before = farmer.Size;
         Meritocracy.Step(sim.World, sim.World.Coef);
         return (before - r.Pops[1].Size, r.SumPopulation());
@@ -73,6 +74,7 @@ public class JobPoolTemperatureGuardTests
                 if (!p.IsSoldier && Meritocracy.ClassOf(r, i) == 0 && !ReferenceEquals(p, farm) && !ReferenceEquals(p, work)) p.EarnedPerMonth = new MoneyPerMonth(0);
             }
             farm!.EarnedPerMonth = new MoneyPerMonth(1.2 * Military.WorkingAdults(farm));
+            farm.SubsistenceValuePerMonth = new MoneyPerMonth(0); work!.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             work!.EarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));
             s.EarnedPerMonth = new MoneyPerMonth(0.0);
             double flow = 0.1 * s.Size, f0 = farm.Size;
