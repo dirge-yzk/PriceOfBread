@@ -17,6 +17,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--trx', nargs='+', required=True)
 ap.add_argument('--ui', nargs='*', default=[])
 ap.add_argument('--list-total', type=int, required=True)
+ap.add_argument('--full', default='')        # (2123) FullLength の trx 1 本
+ap.add_argument('--list-full', type=int, default=-1)   # (2123) FullLength の --list-tests の数
 ap.add_argument('--list-names', default='')
 ap.add_argument('--out', default='')
 a = ap.parse_args()
@@ -35,6 +37,8 @@ try:
             if o == 'Failed': failed.append(n)
             if o == 'NotExecuted': skipped.append(n)
         allres += r
+except FileNotFoundError as e:
+    print('RED trx が無い', e); print('trx_sum rc=1'); sys.exit(1)   # (2123) trx の欠けは不一致として赤
 except Exception as e:
     print('読めない', e); sys.exit(2)
 dup = sorted(k[1] for k, v in seen.items() if v > 1)
@@ -53,6 +57,22 @@ if a.list_names:
     mis_l = len(L - T); mis_t = len(T - L)
     say(f'名の突き合わせ：list にあって trx に無い {mis_l}・trx にあって list に無い {mis_t}')
     if mis_l or mis_t: rc = 1
+if a.ui:
+    nui = sum(v for k, v in seen.items() if k[0])
+    if nui == 0: rc = 1; say('RED Tests.Ui の trx が 0 件')   # (2123)
+if a.full:
+    try:
+        fr = read(a.full)
+    except Exception as e:
+        fr = None; say(f'RED FullLength の trx が読めない {e}'); rc = 1
+    if fr is not None:
+        fc = collections.Counter(o for _, o in fr)
+        say(f'trx full.trx：合計 {len(fr)}・合格 {fc.get("Passed", 0)}・失敗 {fc.get("Failed", 0)}・スキップ {fc.get("NotExecuted", 0)}')
+        failed += [n for n, o in fr if o == 'Failed']
+        if len(fr) == 0 or len(fr) != a.list_full:
+            rc = 1; say(f'RED FullLength の件数が --list-tests {a.list_full} と合わない（trx {len(fr)}）')
+        else:
+            say(f'FullLength：trx {len(fr)} = --list-tests {a.list_full}・一致')
 if rc == 0 and failed: rc = 3
 say(f'trx_sum rc={rc}')
 if a.out: open(a.out, 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
