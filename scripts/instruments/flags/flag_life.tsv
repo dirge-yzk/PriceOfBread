@@ -53,7 +53,6 @@ FaminePushMaxFracBoost	1	重み	-	-	-
 HoardPanicWeight	1	重み	-	-	-			
 ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
 ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
-CompostLivestockInput	1	重み	-	-	-			
 ModernizationCostGdpShare	1	重み	-	-	-			
 FoodOutputAnchorProduction	1	重み	-	-	-			
 CoopPolicyGapWeight	1	重み	-	-	-			
