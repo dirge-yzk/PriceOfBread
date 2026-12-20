@@ -1,4 +1,4 @@
-# (2139) c323uh 突然変異：使い捨ての木で EconomyStep.cs を 1 つずつ壊し、UnionHeadsActualTests（G1・G2）の赤と緑を数える。
+# (2139) c323uh 突然変異：使い捨ての木で EconomyStep.cs を 1 つずつ壊し、UnionHeadsActualTests（G1・G2・G3）の赤と緑を数える。
 # 使い方：python -I -X utf8 mut_uh.py <使い捨ての木> <artifacts のフォルダ> <出力>
 import subprocess, sys, os, re
 
@@ -25,6 +25,18 @@ def m_before_close(b):
     return b2[:k] + blk + b2[k:]
 
 
+RET = "        if (retiring is not null) FactoryEquipment.RetireMany(region, retiring, costL);".encode()
+
+
+def m_after_transfer(b):
+    i = b.index(BLOCK_HEAD)
+    j = b.index(b"            }\n", i) + len(b"            }\n")
+    blk = b[i:j]
+    b2 = b[:i] + b[j:]
+    k = b2.index(RET)
+    return b2[:k] + blk + b2[k:]
+
+
 def m_sleep_bankrupt(b):
     return b.replace(FILL, "for (int q = 0; q < np; q++) seatsAtPlan[q] = FactoryEquipment.Eligible(region.Producers[q]) ? region.Producers[q].Scale : -1.0;".encode(), 1)
 
@@ -38,7 +50,8 @@ def m_scale_now(b):
 
 
 MUTS = [("M0 元の形", lambda b: b), ("M1 書き直しを消す（旗 0）", m_remove), ("M2 締めの環の前へ置く", m_before_close),
-        ("M3 眠りと倒産の作り手にも書く", m_sleep_bankrupt), ("M3' 席の道でない作り手にも書く", m_non_slot), ("M4 今の席を掛ける（指示の字のまま）", m_scale_now)]
+        ("M3 眠りと倒産の作り手にも書く", m_sleep_bankrupt), ("M3' 席の道でない作り手にも書く", m_non_slot), ("M4 今の席を掛ける（指示の字のまま）", m_scale_now),
+        ("M5 組合の Transfer の環の後へ置く", m_after_transfer)]
 
 lines = []
 try:
@@ -53,10 +66,11 @@ try:
         o = r.stdout + r.stderr
         g1 = "赤" if re.search(r"G1_\S+ \[FAIL\]", o) else "緑"
         g2 = "赤" if re.search(r"G2_\S+ \[FAIL\]", o) else "緑"
+        g3 = "赤" if re.search(r"G3_\S+ \[FAIL\]", o) else "緑"
         tot = re.findall(r"(失敗!|成功!)\s+-失敗:\s+(\d+)、合格:\s+(\d+)", o)
         if not tot:
-            g1 = g2 = "ビルド失敗"
-        lines.append(f"{name}\tG1={g1}\tG2={g2}\t{tot[-1] if tot else ''}")
+            g1 = g2 = g3 = "ビルド失敗"
+        lines.append(f"{name}\tG1={g1}\tG2={g2}\tG3={g3}\t{tot[-1] if tot else ''}")
         print(lines[-1], flush=True)
 finally:
     open(src, "wb").write(orig)

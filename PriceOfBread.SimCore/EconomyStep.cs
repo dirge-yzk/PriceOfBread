@@ -939,7 +939,7 @@ public static class EconomyStep
             }
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
-            mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) { s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s); seatsAtPlan[pi] = s.Scale; }   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）＝窓の見込み（計画×前の月の比）・(2139) c323uh 組合が読む頭数は締めの後にその月の量で書き直す（席はこの時の数を控える）
+            mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) { s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s); seatsAtPlan[pi] = s.Scale; }   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）＝窓の見込み（計画×前の月の比）・(2139) c323uh 組合が読む頭数は締めの後にその月の量で書き直す（席はこの時の数を控える）・窓から締めまでにこの頭数を読むエンジンの読み手は無い（読むのは計器 slotcmp_s と uh だけ）
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）

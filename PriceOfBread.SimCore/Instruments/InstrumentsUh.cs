@@ -46,6 +46,13 @@ public static partial class Instruments
         }
     }
 
+    /// <summary>積みを読むだけ（試験 UnionHeadsActualTests.G3 が、組合の Prepare の直前の頭数の和を手の算術と比べる）。</summary>
+    internal static (long N, double Win, double Act) UhOf(World w)
+    {
+        var acc = UhAccs.GetValue(w, _ => new UhAcc());
+        return (acc.N, acc.Win, acc.Act);
+    }
+
     /// <summary>sbu_s の末尾の列 5 つ（四半期の和）を返して積みを 0 へ戻す。</summary>
     static string UhCells(World w)
     {
