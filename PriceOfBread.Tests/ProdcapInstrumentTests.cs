@@ -29,6 +29,23 @@ public class ProdcapInstrumentTests
         return new Tab { H = lines[0].Split('\t'), R = lines.Skip(1).Select(l => l.Split('\t')).ToList() };
     }
 
+
+    // (2104) c315ss 自給を先に：主食の作物の LastProduced は作り手の作った量の和＋豊作の余り F（作り手の行でない農家の層の作物）。
+    //   nationgood_s を書く四半期（q%4==3・NationgoodOutputEventTests の歩きと同じ点）に、計器の読む口 SurplusOf で州の財ごとの F を (年,国,財) へ足して残す＝期待は〈計器の和＋F〉。
+    static readonly Dictionary<(string, string, string), double> Surplus = new();
+    static void SnapSurplus(MultiNationSim sim)
+    {
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World; string nm = Instruments.NameOf(w), y = w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var r in w.Regions)
+                for (int g = 0; g < r.Markets.Length && g < Catalog.Goods.Length; g++)
+                {
+                    double f = Instruments.SurplusOf(r, g);
+                    if (f != 0) { var k = (y, nm, Catalog.Goods[g].Name); Surplus[k] = Surplus.GetValueOrDefault(k) + f; }
+                }
+        }
+    }
     private static (string dir, Action restore) Run(int quarters, int everyYears)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pc_" + Guid.NewGuid().ToString("N"));
@@ -40,7 +57,8 @@ public class ProdcapInstrumentTests
         Instruments.Phase(sim, Seed, "open");
         sim.StartWarmup();
         Instruments.Phase(sim, Seed, "warm");
-        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); } }
+        Surplus.Clear();
+        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); if (q % 4 == 3) SnapSurplus(sim); Instruments.Quarter(sim, Seed, q); } }
         finally { Instruments.Close(sim); }
         return (dir, () => { Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
@@ -56,16 +74,17 @@ public class ProdcapInstrumentTests
             var sum = new Dictionary<(string, string, string), double>();
             int iy = pc.I("year"), inat = pc.I("ownerNation"), ig = pc.I("good");
             foreach (var r in pc.R) { var k = (r[iy], r[inat], r[ig]); sum[k] = sum.GetValueOrDefault(k) + pc.D(r, "output"); }
-            int cmp = 0, pos = 0;
+            int cmp = 0, pos = 0, fpos = 0;
             foreach (var r in ng.R)
             {
                 double want = ng.D(r, "producedQty"); var k = (r[ng.I("year")], r[ng.I("nation")], r[ng.I("good")]);
-                double got = sum.GetValueOrDefault(k);
+                double got = sum.GetValueOrDefault(k) + Surplus.GetValueOrDefault(k);   // (2104) c315ss 計器の和＋豊作の余り F
                 Assert.True(Math.Abs(got - want) <= 1e-9 * Math.Max(Math.Abs(want), 1e-300) + 1e-12, $"{k}：計器 {got}・nationgood {want}");
-                cmp++; if (want > 1e-6) pos++;
+                cmp++; if (want > 1e-6) pos++; if (Surplus.GetValueOrDefault(k) > 1e-6) fpos++;
             }
             Assert.True(cmp >= 1000, $"調べた組が少ない {cmp}");
             Assert.True(pos >= 200, $"産出が正の組が少ない {pos}");
+            Assert.True(fpos >= 2, $"余り F が正の組が少ない {fpos}（対照の件数＝余りを足す道を通った組・下限 2 は結果を見た後に置いた＝実測 4・m2104 追記 3）");
             Assert.True(pc.R.Count >= 20000, $"行が少ない {pc.R.Count}");
         }
         finally { restore(); }
