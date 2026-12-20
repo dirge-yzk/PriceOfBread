@@ -64,15 +64,15 @@ public class UnionHeadsActualTests
         Assert.Equal(0.0, bk.HeadsLastMonth);
         Assert.True(sleeping.Count >= 1, "眠りの作り手が無い盤");
         foreach (var p in sleeping) Assert.Equal(0.0, p.HeadsLastMonth);
-        int nOut = 0, differ = 0;
+        // 席の道でない作り手の頭数は人の数（能力の式の Size×配り・:927）で、席×稼働（席を超えない）の形ではない。書き直しが漏れると頭数は月の頭の席×稼働以下になる。
+        int nOut = 0, people = 0;
         foreach (var p in r.Producers)
         {
-            if (FactoryEquipment.Eligible(p) || p.Bankrupt || !(p.Capacity > 0) || !(p.HeadsLastMonth > 0)) continue;
+            if (FactoryEquipment.Eligible(p) || p.Bankrupt || !(p.Scale > 0) || !(p.HeadsLastMonth > 0)) continue;
             nOut++;
-            double u = Math.Min(1.0, p.MadeOutput / p.Capacity);
-            if (Math.Abs(p.HeadsLastMonth - p.Scale * u) > 1e-6 * Math.Max(1.0, p.HeadsLastMonth)) differ++;
+            if (p.HeadsLastMonth > 2.0 * p.Scale) people++;
         }
         Assert.True(nOut >= 4, "席の道でない作り手が足りない " + nOut);
-        Assert.True(differ >= 1, "席の道でない作り手の頭数が全て 席×稼働 になった（書き直しが席の道の外へ漏れた）");
+        Assert.True(people >= 1, "席の道でない作り手の頭数が全て席の 2 倍以下（書き直しが席の道の外へ漏れた）");
     }
 }
