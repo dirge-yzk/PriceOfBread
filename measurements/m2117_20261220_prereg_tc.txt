@@ -1,0 +1,46 @@
+(2117) c318tc 事前登録（恒等・試験だけ）。署名：Sonnet 5.5。出発 174e02808。実装の前に単独でコミットする。
+作ったフォルダ：D:/PoB_work/wt_c318tc・D:/PoB_work/c318tc_work（使い捨ての木は c318tc_work の下）。
+
+[1] 恒等の線。SimCore・Tests.Ui・Display・Runner・App の差は 0 行（git diff --stat を報告に写す）。予言＝試験の外の挙動は 1 ビットも変わらない（試験だけの線＝腕 Z の対象は試験以外に無い）。
+    ident・フルスイート・腕 B は回さない。回すのは対象の 2 クラス（PolicyPoliticsTests・InstrumentHookClosureTests）と走査の束（fixed28＋scan）だけ（合流の ⓪ が全試験を覆う）。
+    浮動小数の順序が変わる箇所：なし（SimCore に触れない）。
+
+[2] 消す物と残す物。
+  消す物：なし（Assert を消す区分は ① (b) の時だけ＝後述〈単体へ移した〉）。
+  残す物：InstrumentHookClosureTests の種の選び直しの注の連鎖（:18〜:20）は消さない。RunSeed の値は変えない（1796）。
+  読み手の grep（174e02808・読むだけ）：TaxChainCheck の名は PolicyPoliticsTests.cs・scripts/instruments/c136tc/C136Mut.cs・C136Paper.cs・docs の 00一覧と実装ログだけ（SimCore・Runner・App・Display・POB_COEF・SaveGame に無い）。
+  RunSeed の読み手は InstrumentHookClosureTests.cs の 3 行だけ。`new MoneyStock(` は SimCore に 62 件（今の木・この線は触れない＝件数 0 増減）。
+  他の線との重なり：ct は PriceOfBread.Tests/WriterRatchetTests.cs の 1 行と新しい試験 1 つ・zp は注だけ・md は PolicyPoliticsTests と InstrumentHookClosureTests に触れない（md の線の持ち主の表）。
+  持ち主：PolicyPoliticsTests.cs（TaxChainCheck と :1190 の周り）・InstrumentHookClosureTests.cs・新しい試験のファイル 1 つ（TaxChainMechanismTests.cs）・scripts/instruments/c318tc/・measurements/m2117_*。
+
+[3] 足す試験と突然変異。
+  ① 税の鎖。
+   (読み方) 使い捨ての木 2 つ（基線 174e02808・md の変更〔origin/c317md bf8fdcb94 の Catalog.cs と goods.json〕を 174e02808 へ写した木）で、TaxChainCheck の充足の差 dSat・不満度の差 dDisc を財ごとの項へ分けて書く
+   （不満度＝Politics.Discontent＝Clamp01(WantWeight×Pos(LivingRef−NeedFill))・NeedFill＝NeedMet÷NeedTotal＝財ごとの met の和の比。項＝EconomyStep の NeedMet の積み先の財ごと。
+   医薬品・医療・死亡に関わる項＝医薬品（MedicineId）とキニーネ（QuinineId）の消費の項。不満度に死亡の項は無い＝死亡は NeedFill の分母分子を通る人口の入れ替わりだけ）。
+   結果は measurements/m2117_20261220_tc_terms.tsv。
+   物差し（読む前に固定）：基線の木と md の木の差（md−基線）について、3 つの助走の合計の dSat の変化を財ごとの項に分け、医薬品＋キニーネの項の変化の絶対値 ÷ 全項の変化の絶対値の和 ＝ 割合 f。
+   (a) f ≧ 0.5：医薬品の項が差の動きの半分以上＝本物の効き。試験は変えない。数を持って返す（報告の next）。
+   (b) f ＜ 0.5：世界の比の揺れだけ。単体の機構の試験へ移す。
+   結果を見た後に線 0.5 を動かさない。
+   (b) の形：新しい試験 TaxChainMechanismTests（盤を試験の中で置く）。鎖 4 段（実税→可処分所得〔大衆の貯蓄〕→充足〔NeedFill〕→生活苦〔LivingWant＝LivingRef−NeedFill〕→不満度〔Discontent〕）を、同じ式（Fiscal の人頭税・EconomyStep の NeedMet・Politics.LivingWant・Politics.Discontent）の実コードで各段 Assert し、閾値は緩めない。
+   PolicyPoliticsTests の世界 2 本を比べる Assert（dSav・dDisc・dSat）は、値を書き出す記録（失敗の文言でなく出力）へ替える＝区分は〈単体へ移した〉。前提の Assert（税率が上がった・人頭税が取れた）と dSav の向きは対照として残す。
+   (a) の時：PolicyPoliticsTests は変えず、新しい試験も足さない（試験の数の増減 0）。
+  ② 講和の計器の試験の前提を軌道に依らない盤で置く。
+   InstrumentHookClosureTests.Run の四半期の中で、講和は Diplomacy.ResolvePeace（internal・CessionInstrumentTests と同じ作法で War を直に渡す・Score 1.0・仏が勝者・プロイセンが敗者）を呼び、疫病は World.TriggerEpidemic（public・乱数を引かない pickRng＝null）を呼ぶ。
+   どちらも実の口で、計器の口（PvPeaceBegin・EpidemicHit）の呼び先に当たる。直呼びの Instruments.EpidemicHit は使わない。
+   前提の Assert：全表の走りの peaceva_s・epi_s が出ていること（出ない＝〈前提が起きない〉）を、閉じの赤と別の文言で足す。
+   種の選び直しの注は消さない。RunSeed は 1796 のまま。
+   書き換える試験の区分：★(743) の ① ではなく ㊴（試験のバグ＝軌道に依る前提）。Assert の文と閾値は変えない。対照の件数の Assert（compared>0）は既にある。
+   試験の数：② は増減 0（既存の試験の中に前提の Assert を足す）。① (b) は新しい試験 +1 本（Theory なら +2）。
+  突然変異（使い捨ての木で 1 本ずつ・表は measurements/m2117_20261220_mut_tc.tsv）：
+   ①：M1 人頭税の徴収を切る（税→可処分所得）・M2 NeedFill を常に 1 にする（充足→生活苦）・M3 Discontent を 0 にする（生活苦→不満度）。いずれも新しい単体の試験が赤。基線で緑。
+   ②：M4 前提の Assert を外す＝緑のまま（前提の Assert が主張を持たない形なら緑＝それで良い）ではなく、前提が起きない盤（ResolvePeace の呼びを外す）で前提の Assert の文言で赤。M5 TriggerEpidemic の呼びを外す＝前提の Assert の文言で赤。
+   ②：基線の木と md の木の両方で、クラスの全てが 3 つの種（1796・1797・1798）で緑。
+  ソースを走査する番人の点検（㉘）：新しい試験ファイルは走査の束（fixed28）が読む。束を回して緑を確かめる。書き換える件数の予言：WriterRatchetTests の宣言の表 0 件・route_anchors.tsv 0 件・工業化度の読み手の許可表 0 件・`new MoneyStock(` の件数 0 増減（試験の盤の中の MoneyStock は SimCore の件数に数えない）。
+
+[4] 合流の腕 Z の宣言：素の 5 種・計器つき 10 種が m2115 と名乗り行を除いて全行一致。宣言 --added-tables・--ng・--grown-ok・--cost-allow なし。--tests-delta は ① (b) の時は +1（または +2）、(a) の時は 0。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。試験の外は 0 行なので測った種で一致が見込み。
+
+[6] 3 回の規則・md との関係：この線は md の保留の理由（税の鎖の赤・講和の計器の赤）を md の木で緑にする見込みの前提の直し。md の木で赤が残れば md を保留する（合流が読む）。
