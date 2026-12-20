@@ -54,6 +54,13 @@ public static partial class Instruments
         a.MadeBook[s.GoodId] += qty;
     }
 
+    /// <summary>(2104) c315ss 自給を先に：豊作の余り F（作り手の行でない農家の層の作物）が市場へ出た量を作った量の帳に入れる（帳と LastProduced の差の列を保つ・計器だけ）。</summary>
+    internal static void ProdGuardSurplus(World w, Region r, int g, double qty)
+    {
+        if (!Wants("prodguard_s")) return;
+        ProdGuardAccOf(w, r).MadeBook[g] += qty;
+    }
+
     /// <summary>清算の配り率の行から（1 回目の市場だけ・INS のときだけ）：財 <paramref name="gi"/> の注文の合計・再開の注文・戻しの前の配る比。</summary>
     internal static void ProdGuardMarket(World w, Region r, int gi, double need, double trickle, double rationNow)
     {

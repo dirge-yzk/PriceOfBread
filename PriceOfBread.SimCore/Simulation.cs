@@ -487,7 +487,7 @@ public sealed class Simulation
         // 身分・階級（代表スケール 1単位＝1000人・計≈28,000＝人口2800万）。識字は階級で大差。
         var nobility     = new Pop { ClassId = 0, ClassName = "貴族",       IsUrban = false, Size = 300,   Savings = new MoneyStock(900_000),   Literacy = 0.95, Closed = true };       // 世襲＝移民しない
         var clergy       = new Pop { ClassId = 6, ClassName = "聖職者",     IsUrban = false, Size = 200,   Savings = new MoneyStock(600_000),   Literacy = 0.92, Closed = true };       // 宗教学校の教育を算出（世俗化で没落）
-        var peasant      = new Pop { ClassId = 1, ClassName = "農民",       IsUrban = false, Size = 20000, Savings = new MoneyStock(4_000_000), Literacy = 0.15, SubsistenceBasis = 0.7 };   // 食料の多くを自給
+        var peasant      = new Pop { ClassId = 1, ClassName = "農民",       IsUrban = false, Size = 20000, Savings = new MoneyStock(4_000_000), Literacy = 0.15 };   // 食料の多くを自給（(2104) c315ss 自給の量は月ごとに畑の時間から＝割合の基準は消した）
         var worker       = new Pop { ClassId = 2, ClassName = "工場労働者", IsUrban = true,  Size = 4200,  Savings = new MoneyStock(1_260_000), Literacy = 0.40 };   // 労働力を算出し工場に売る
         var bourgeois    = new Pop { ClassId = 3, ClassName = "資本家",     IsUrban = true,  Size = 2500,  Savings = new MoneyStock(8_000_000), Literacy = 0.80, IsModernElite = true };   // 深い連鎖の投資元手（§8較正までのバッファ）
         var engineer     = new Pop { ClassId = 4, ClassName = "技師",       IsUrban = true,  Size = 520,   Savings = new MoneyStock(416_000),   Literacy = 0.85, IsModernElite = true };  // 工場の生産性（近代エリート）
@@ -736,7 +736,7 @@ public sealed class Simulation
         var lit = ClassLiteracy(cfg, coef);   // lit〔履歴 Simulation.cs#66〕
         var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000, closed: true);
         var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
-        var peasant      = MkPop(1, "農民",       false, cfg.Peasant * share,      lit[2], 200,  subs: cfg.PeasantSubsistence);
+        var peasant      = MkPop(1, "農民",       false, cfg.Peasant * share,      lit[2], 200);
         var worker       = MkPop(2, "工場労働者", true,  cfg.Worker * share,       lit[3], 300);
         var bourgeois    = MkPop(3, "資本家",     true,  cfg.Bourgeois * share,    lit[4], 3200, modern: true);
         var engineer     = MkPop(4, "技師",       true,  cfg.Professional * (1 - cfg.IntelligentsiaFrac) * share, lit[5], 800, modern: true);
@@ -1207,8 +1207,8 @@ public sealed class Simulation
     }
 
     // 階級（代表スケール 1単位＝1000人）。貯蓄＝サイズ×階級別の一人当たり富。識字・自給は設定から。
-    private static Pop MkPop(int id, string name, bool urban, double size, double lit, double wealthPer, bool closed = false, bool modern = false, double subs = 0)
-        => new() { ClassId = id, ClassName = name, IsUrban = urban, Size = size, Savings = new MoneyStock(size * wealthPer), Literacy = lit, Closed = closed, IsModernElite = modern, SubsistenceBasis = subs };
+    private static Pop MkPop(int id, string name, bool urban, double size, double lit, double wealthPer, bool closed = false, bool modern = false)
+        => new() { ClassId = id, ClassName = name, IsUrban = urban, Size = size, Savings = new MoneyStock(size * wealthPer), Literacy = lit, Closed = closed, IsModernElite = modern };
 
 
     /// <summary>
@@ -1249,11 +1249,9 @@ public sealed class Simulation
         double natives = Math.Max(0, col.PopSize);
         double peasantSize = natives;
         // 現地住民の自給率：植民地POPは元々市場の外で食っていた（台帳の外）＝自給農。〔履歴 Simulation.cs#137〕
-        double subs = 0.5; var subsKind = SubsistenceBasisKind.OpeningShare;
-        foreach (var cp in w.Region.Pops) if (cp.ClassId == PopClass.Peasant) { if (cp.SubsistenceBasisKind == SubsistenceBasisKind.Productivity) { subs = cp.SubsistenceBasis; subsKind = cp.SubsistenceBasisKind; } else subs = Math.Max(subs, cp.SubsistenceBasis); break; }
+        //   (2104) c315ss 割合の基準（植民の 0.5 と種類の写し）は消した＝自給の量は月ごとに農家の層の畑の時間から（EconomyStep の自給の頭）。〔履歴 Simulation.cs#138〕
         var nobility  = MkPop(0, "貴族",       false, 0, 0.5, 0, closed: true);
-        var peasant   = MkPop(1, "農民",       false, peasantSize, 0.3, 0, subs: subs);
-        peasant.SubsistenceBasisKind = subsKind;   // SubsistenceBasisKind〔履歴 Simulation.cs#138〕
+        var peasant   = MkPop(1, "農民",       false, peasantSize, 0.3, 0);
         var worker    = MkPop(2, "工場労働者", true,  0, 0.3, 0);   // 器（Size0）＝識字は 0.3
         var bourgeois = MkPop(3, "資本家",     true,  0, 0.5, 0, modern: true);
         var engineer  = MkPop(4, "技師",       true,  0, 0.5, 0, modern: true);

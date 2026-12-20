@@ -108,7 +108,7 @@ public static partial class Instruments
             basket.Add((m.Price, m.Stock + m.LastProduced)); baseSum += g.BaseNeed;
         }
         double needSum = 0;
-        foreach (var p in r.Pops) needSum += baseSum * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
+        foreach (var p in r.Pops) needSum += baseSum * p.Size * (1.0 - p.SubsistenceShare * System.Math.Min(harvest, 1.0));   // (2104) c315ss M＝N×(1−α×ĥ)
         basket.Sort((x, y) => x.Px.CompareTo(y.Px));
         double restNeed = needSum, fillCost = 0;
         foreach (var (px, av) in basket) { if (!(restNeed > 0)) break; if (!(av > 0)) continue; double q = System.Math.Min(av, restNeed); fillCost += q * px; restNeed -= q; }
@@ -132,7 +132,7 @@ public static partial class Instruments
             foreach (var g in r.Goods)
             {
                 if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
-                double mn = g.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
+                double mn = g.BaseNeed * p.Size * (1.0 - p.SubsistenceShare * System.Math.Min(harvest, 1.0));   // (2104) c315ss
                 need += mn; nAll += g.BaseNeed * p.Size;
             }
             double b = p.RemainingBudget, cMin = need * pMin;
@@ -164,14 +164,14 @@ public static partial class Instruments
     static readonly System.Reflection.FieldInfo? ScrHolder = typeof(EconomyStep).GetField("_scratch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
     static System.Reflection.FieldInfo? ScrF(string n) => typeof(EconomyStep).GetNestedType("Scratch", System.Reflection.BindingFlags.NonPublic)?.GetField(n);
     static readonly System.Reflection.FieldInfo?[] ScrOut = [ScrF("InputNeed"), ScrF("InvestDemand"), ScrF("MilitaryDemand"), ScrF("RebelDemand"), ScrF("InputTrickle"), ScrF("EffDemand")];
-    static readonly System.Reflection.FieldInfo? ScrSelf = ScrF("StapleSelf");
+    static readonly System.Reflection.FieldInfo? ScrHh = ScrF("SsHh");   // (2104) c315ss ĥ（市場の必要＝N×(1−α×ĥ)）
 
     internal static (double Rec, double Allow) F2SelfCount(Region r, double panMax, object sc)
     {
         double rec = 0, allow = 0;
         var outs = new double[ScrOut.Length][];
         for (int k = 0; k < outs.Length; k++) outs[k] = (double[])ScrOut[k]!.GetValue(sc)!;
-        var self = (double[])ScrSelf!.GetValue(sc)!;
+        double hh = (double)ScrHh!.GetValue(sc)!;
         foreach (var g in r.Goods)
         {
             if (!(g.Nutrition > 0) || g.Id >= r.Markets.Length) continue; int id = g.Id;
@@ -180,13 +180,13 @@ public static partial class Instruments
         }
         foreach (var p in r.Pops)
             foreach (var g in r.Goods)
-                if (g.Nutrition > 0 && g.Tier == GoodTier.Staple && g.BaseNeed > 0 && g.Id < self.Length) allow += g.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * self[g.Id]);
+                if (g.Nutrition > 0 && g.Tier == GoodTier.Staple && g.BaseNeed > 0 && g.Id < r.Markets.Length) allow += g.BaseNeed * p.Size * (1.0 - p.SubsistenceShare * hh);
         return (rec, allow * panMax);
     }
 
     static void F2Self(F2Acc a, Region r)
     {
-        if (ScrHolder?.GetValue(null) is not { } sc || ScrSelf is null) return;
+        if (ScrHolder?.GetValue(null) is not { } sc || ScrHh is null) return;
         var (rec, allow) = F2SelfCount(r, a.SelfPanMax, sc);
         double e = rec - allow;
         if (e > allow * 1e-9 && e > 1e-9) { a.SelfN += 1; a.SelfExc += e; }

@@ -56,8 +56,6 @@ public enum TreasuryCat
 
 public enum RegionTier { Core, Integrated, Colonial }
 
-public enum SubsistenceBasisKind : byte { OpeningShare, WarmupShare, Productivity }
-
 public enum Terrain { Plain, WaterMajor, WaterMinor, Hill, Forest, Mountain, Barren }
 
 public enum Basin { Atlantic, Mediterranean, BlackSea, IndianOcean, Pacific, Baltic, RedSea, Caspian }
@@ -98,8 +96,6 @@ public sealed class Pop
     public MoneyPerMonth LastEarnedPerMonth;
     public double[] IdeologyShares = new double[Ideologies.Count];
     public bool Closed;
-    public double SubsistenceBasis;
-    public SubsistenceBasisKind SubsistenceBasisKind;
     [System.NonSerialized] public double SubsistenceShare;
     public bool IsModernElite;
     public bool IsSoldier;
