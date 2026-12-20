@@ -1,0 +1,11 @@
+base	clean-1796	成功!   -失敗:     0、合格:    97、スキップ:     1、合計:    98、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 
+md	clean-1796	成功!   -失敗:     0、合格:    97、スキップ:     1、合計:    98、期間: 4 m 17 s - PriceOfBread.Tests.dll (net10.0) 
+base	seed-1797	成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 2 m 44 s - PriceOfBread.Tests.dll (net10.0) 
+base	seed-1798	成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 2 s - PriceOfBread.Tests.dll (net10.0) 
+base	M1-peace-month-assert	  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.FullRunWritesManyTables [9 s] 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 9 s - PriceOfBread.Tests.dll (net10.0) 
+base	M2-no-ResolvePeace	  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.FullRunWritesManyTables [9 s] 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 9 s - PriceOfBread.Tests.dll (net10.0) 
+md	M3-line-0.03	  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [4 s] 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 24 s - PriceOfBread.Tests.dll (net10.0) 
+base	M4-line-0.003	  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [4 s] 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 23 s - PriceOfBread.Tests.dll (net10.0) 
+# 注：事前登録の M1 の文言（Assert を外すと緑のまま）は不備＝実際は前提の Assert の月 14→99 に壊して赤を確かめた。
+# 走査の束 fixed28＋scan：成功 174・失敗 0（5 m 24 s）。基線・md の木ともに InstrumentHookClosureTests＋StartWarmupTests3 は 97 緑（スキップ 1）。種 1797・1798 は 93 緑。
+# git diff --stat f7985fb0d -- PriceOfBread.SimCore PriceOfBread.Tests.Ui = 0 行。
