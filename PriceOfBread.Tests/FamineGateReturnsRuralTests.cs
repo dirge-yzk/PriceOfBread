@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// (1283) 線 c132fg：旗 <c>FamineGateReturnsRural</c>＝飢えの門（PopDecision.Run：都市の充足が門の 0.8 の下で農村より低い月に農村→都市を 0 にする）が掛かった月に、
 /// 移る値打ちの g（農村は現金＋自給・都市は現金−住居）が負なら都市→農村へ Mobility×g×都市の規模を戻す。
 /// 盤面は試験の中で置く（英の開幕の州の最初の農村と都市の対）・期待は手の算術（g は盤面の literal から作る・エンジンの式を呼ばない）。
-/// 旗 0 の世界は今のまま（門は 0 にするだけ）＝①の〈戻る〉Assert は旗 0 で赤。
+/// 門の外の世界は現金のシグモイドのまま（門は 0 にするだけ）。
 /// </summary>
 [Collection("Instruments")]
 public class FamineGateReturnsRuralTests
@@ -29,7 +29,6 @@ public class FamineGateReturnsRuralTests
         urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = urbanFill * urban.FoodNeed;
         r.Markets[Catalog.HousingId].Price = 2.0;
         r.CapitalEnabled = false;
-        Assert.Equal(0.0, c.UrbanFlowReal);   // 前提：今の既定（シグモイドの旧の式）の上で門を見る
         Assert.Equal(0.8, c.FamineMigrationFillGate);
         Assert.Equal(0.02, c.Mobility);
         return (w, r, rural, urban, c);
@@ -69,18 +68,18 @@ public class FamineGateReturnsRuralTests
         Assert.True(d1 > 0, $"門の外の流れが農村→都市でない（{d1}）");
     }
 
-    // 盤面 C（門が掛かる・g＞0）：自給 0・農村 vr＝0.10・都市 vu＝0.54 → g＞0 → 旗 1 でも流れは 0（戻すのは g が負の時だけ・都市へも押さない）
+    // 盤面 C（門が掛かる・g＞0）：自給 0・農村 vr＝0.10・都市 vu＝0.54 → g＞0 → 流れは 0（戻すのは g が負の時だけ・都市へも押さない）
     [Fact]
-    public void 旗1_門が掛かってもgが正なら流れは0()
+    public void 門が掛かってもgが正なら流れは0()
     {
         var (_, r, rural, urban, c) = Board(0.10, 0.0, 0.60, 0.5);
         Assert.True(G(0.10, 0.54) > 0, "前提：g が正でない");
         Assert.Equal(0.0, Moved(r, rural, urban, c));
     }
 
-    // 計器 urxpd_s の駆動の行（InstrumentsUrx.UrxPdDrive の写しの式）：旗 1 の門の月の流れが本物の Run の都市の増分と一致し、famineGated は真のまま
+    // 計器 urxpd_s の駆動の行（InstrumentsUrx.UrxPdDrive の写しの式）：門の月の流れが本物の Run の都市の増分と一致し、famineGated は真のまま
     [Fact]
-    public void 計器の駆動の行は旗1の門の月に本物のRunと一致する()
+    public void 計器の駆動の行は門の月に本物のRunと一致する()
     {
         var (_, r, rural, urban, c) = Board(0.10, 1.00, 0.60, 0.5);
         Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d));

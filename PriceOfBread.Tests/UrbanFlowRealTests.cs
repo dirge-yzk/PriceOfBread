@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// ★(706) 線 urb3：都市化の目標の式（設計 20261031_都市化の目標の式_設計.md 案B）の段1 計器と段2 の器の番人。
 /// ①自給の値の欄（<see cref="Pop.SubsistenceValuePerMonth"/>）＝1 か月の主食の充足の自給の量×その州のその主食の市場価格（手の算術・5 財の必要量は goods.json の literal）
 /// ②<see cref="PopDecision.MigrationValues"/>＝農村は現金＋自給・都市は現金−住居・0 で切る・g の手の算術（盤面の量から作る・式を呼ばない）
-/// ③旗 <c>UrbanFlowReal</c> の流れ：旗 0 は新しい入力（自給の値・住居の価格）を読まない（ビット一致）／旗 1 は手の算術どおり・対称・食料の値段で細る・送り手の最大 4%
+/// ③農村→町の主な流れ（現金のシグモイド）：新しい入力（自給の値・住居の価格）を読まない（ビット一致）／旗 1 は手の算術どおり・対称・食料の値段で細る・送り手の最大 4%
 /// ④計器 urxpd_s の新しい列（wSubV・wHousU・wGsym・flowFlipRegionMonths）。
 /// 計器の静的な旗（<see cref="Instruments.On"/>）を触る試験があるので `Instruments` 収集で直列に回す。
 /// </summary>
@@ -159,7 +159,7 @@ public class UrbanFlowRealTests
         Assert.InRange(v3.Gsym, -2.0, 2.0);
     }
 
-    // ---------------------------------------------------------------- ③ 旗 UrbanFlowReal ----------------------------------------------------------------
+    // ---------------------------------------------------------------- ③ 主な流れ ----------------------------------------------------------------
 
     /// <summary>本物の Run の前後の都市 POP の規模の差（農村→都市が正）。</summary>
     static double Moved(World w, Region r, Pop rural, Pop urban, Coefficients c, double serfFree = 1.0)
@@ -172,114 +172,39 @@ public class UrbanFlowRealTests
     }
 
     [Fact]
-    public void 旗0は新しい入力_自給の値と住居の価格_を読まない_ビット一致()
+    public void 主な流れは新しい入力_自給の値と住居の価格_を読まない_ビット一致()
     {
-        // 同じ所得の 2 つの盤面で、自給の値と住居の価格だけを大きく違えても、旗 0 の Run の結果は 1 ビットも違わない
+        // 同じ所得の 2 つの盤面で、自給の値と住居の価格だけを大きく違えても、Run の結果は 1 ビットも違わない
         var (wa, ra, rua, ura, ca) = Board(0.10, 0.0, 0.30, housingPrice: 1.0, housingOn: true);
         var (wb, rb, rub, urb, cb) = Board(0.10, 5.0, 0.30, housingPrice: 100.0, housingOn: true);
-        Assert.Equal(0.0, ca.UrbanFlowReal); Assert.Equal(0.0, cb.UrbanFlowReal);
         double da = Moved(wa, ra, rua, ura, ca), db = Moved(wb, rb, rub, urb, cb);
         Assert.True(Math.Abs(da) > 1e-9, "前提：この盤面で人が動いていない");
         Assert.Equal(BitConverter.DoubleToInt64Bits(da), BitConverter.DoubleToInt64Bits(db));
     }
 
     [Fact]
-    public void 旗1の流れは手の算術どおり_農村から都市と都市から農村()
+    public void 主な流れは極端な所得差でも有限で_目標は端に張り付く_zの削り()
     {
-        // 農村→都市：vr＝0.10＋0.05＝0.15・vu＝0.60−0.03×2＝0.54 → g＞0 → 流れ＝0.02×g×農村の規模
-        var (w, r, rural, urban, c) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c.UrbanFlowReal = 1; Assert.Equal(0.02, c.Mobility);
-        double g = G(0.15, 0.54), rs = rural.Size;
-        Assert.True(g > 0);
-        Assert.Equal(0.02 * g * rs, Moved(w, r, rural, urban, c), 9);
-        // 都市→農村：vr＝0.50＋0.30＝0.80・vu＝0.40−0.06＝0.34 → g＜0 → 流れ＝0.02×g×都市の規模（負）
-        var (w2, r2, rural2, urban2, c2) = Board(0.50, 0.30, 0.40, housingPrice: 2.0, housingOn: true);
-        c2.UrbanFlowReal = 1;
-        double g2 = G(0.80, 0.34), us = urban2.Size;
-        Assert.True(g2 < 0);
-        Assert.Equal(0.02 * g2 * us, Moved(w2, r2, rural2, urban2, c2), 9);
-    }
-
-    [Fact]
-    public void 旗1_釣り合い_V農村とV都市が等しければ流れは0()
-    {
-        // vr＝0.20＋0.10＝0.30・vu＝0.36−0.03×2＝0.30
-        var (w, r, rural, urban, c) = Board(0.20, 0.10, 0.36, housingPrice: 2.0, housingOn: true);
-        c.UrbanFlowReal = 1;
-        Assert.Equal(0.0, Moved(w, r, rural, urban, c), 9);
-    }
-
-    [Fact]
-    public void 旗1_自給を0にすると名目の現金の比べと同じ向き_住居を0にしたとき()
-    {
-        // 自給 0・住居の門の下＝V は現金そのもの＝都市の現金が高ければ農村→都市・低ければ都市→農村（旧の名目の比べと同じ向き）
-        var (w, r, rural, urban, c) = Board(0.10, 0.0, 0.30, housingPrice: 5.0, housingOn: false);
-        c.UrbanFlowReal = 1;
-        Assert.True(Moved(w, r, rural, urban, c) > 0);
-        var (w2, r2, rural2, urban2, c2) = Board(0.30, 0.0, 0.10, housingPrice: 5.0, housingOn: false);
-        c2.UrbanFlowReal = 1;
-        Assert.True(Moved(w2, r2, rural2, urban2, c2) < 0);
-    }
-
-    [Fact]
-    public void 旗1_食料の値段が上がると_自給の値が増え_農村から都市への流れが比例で細る()
-    {
-        // 自給の値＝量×値段。値段が 2 倍なら自給の値が 2 倍（欄を倍にして盤面で確かめる）→ vr が増え g が減る
-        var (w, r, rural, urban, c) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c.UrbanFlowReal = 1;
-        double d1 = Moved(w, r, rural, urban, c);
-        var (w2, r2, rural2, urban2, c2) = Board(0.10, 0.10, 0.60, housingPrice: 2.0, housingOn: true);
-        c2.UrbanFlowReal = 1;
-        double d2 = Moved(w2, r2, rural2, urban2, c2);
-        Assert.True(d1 > 0 && d2 > 0 && d2 < d1, $"自給の値が 2 倍で流れが細らない（{d1}→{d2}）");
-        // 手の算術：g(0.15, 0.54) と g(0.20, 0.54) の比
-        Assert.Equal(G(0.20, 0.54) / G(0.15, 0.54), d2 / d1, 6);
-    }
-
-    [Fact]
-    public void 旗1_1か月に動けるのは送り手の最大4パーセント_農村が空でも都市の割合が極端でも()
-    {
-        // 農村の V＝0・都市の V＝1 → g＝2 → 流れ＝0.02×2×農村の規模＝農村の 4%（ちょうど）
-        var (w, r, rural, urban, c) = Board(0.0, 0.0, 1.03, housingPrice: 1.0, housingOn: true);   // vu＝1.03−0.03＝1.0
-        c.UrbanFlowReal = 1;
-        double rs = rural.Size;
-        Assert.Equal(0.04 * rs, Moved(w, r, rural, urban, c), 9);
-        // 逆：都市の V＝0（家賃で切る）・農村の V＞0 → g＝−2 → 都市の 4%
-        var (w2, r2, rural2, urban2, c2) = Board(0.5, 0.0, 0.0, housingPrice: 1.0, housingOn: true);
-        c2.UrbanFlowReal = 1;
-        double us = urban2.Size;
-        Assert.Equal(-0.04 * us, Moved(w2, r2, rural2, urban2, c2), 9);
-    }
-
-    [Fact]
-    public void 旗1でも農奴の門と飢えの門は残る()
-    {
-        var (w, r, rural, urban, c) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c.UrbanFlowReal = 1;
-        double open = Moved(w, r, rural, urban, c, 1.0);
-        var (w2, r2, rural2, urban2, c2) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c2.UrbanFlowReal = 1;
-        Assert.Equal(0.25 * open, Moved(w2, r2, rural2, urban2, c2, 0.25), 9);   // 農奴の門＝serfFree＝0.25
-        var (w3, r3, rural3, urban3, c3) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c3.UrbanFlowReal = 1; urban3.FoodMet = 0.2 * urban3.FoodNeed;   // 都市が飢えの線の下で農村より食べられない
-        Assert.Equal(0.0, Moved(w3, r3, rural3, urban3, c3));
+        // 農村の 1 人あたり現金が桁違いに大きい盤面（z＝(0.30−1e6)/0.15 は −40 を大きく下回る）：削りがあれば目標は e^−40 の桁・流れは −Mobility×今の割合×総数の近く
+        var (w, r, rural, urban, c) = Board(1.0e6, 0.0, 0.30, housingPrice: 1.0, housingOn: false);
+        double total = rural.Size + urban.Size, cur = urban.Size / total;
+        double d = Moved(w, r, rural, urban, c);
+        Assert.True(double.IsFinite(d));
+        Assert.Equal(-c.Mobility * cur * total, d, 9);
     }
 
     // ---------------------------------------------------------------- ④ 計器 urxpd_s の新しい列 ----------------------------------------------------------------
 
     [Fact]
-    public void 計器の駆動の行は本物のMigrationValuesと手の算術に合い_旗1の流れは本物のRunと一致する()
+    public void 計器の駆動の行は本物のMigrationValuesと手の算術に合い_流れは旗の無い本物のRunと一致する()
     {
         var (w, r, rural, urban, c) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        // 旗 0：列は出る（式は常に出す）・流れは旧の式
-        Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d0));
-        Assert.Equal(0.05, d0.SubsistenceValue, 12); Assert.Equal(0.06, d0.HousingCost, 12); Assert.Equal(G(0.15, 0.54), d0.Gsym, 12);
-        // 旗 1：計器の流れ＝本物の Run の都市の増分
-        c.UrbanFlowReal = 1;
-        Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d1));
+        Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d));
+        Assert.Equal(0.05, d.SubsistenceValue, 12); Assert.Equal(0.06, d.HousingCost, 12); Assert.Equal(G(0.15, 0.54), d.Gsym, 12);
+        // 計器の流れ＝本物の Run の都市の増分（手の算術：シグモイドの目標と今の割合の差）
         double moved = Moved(w, r, rural, urban, c);
         Assert.True(Math.Abs(moved) > 1e-9);
-        Assert.True(Math.Abs(moved - d1.Flow) <= 1e-9 * Math.Max(1, Math.Abs(moved)), $"計器の flow {d1.Flow} と本物の Run {moved}");
+        Assert.True(Math.Abs(moved - d.Flow) <= 1e-9 * Math.Max(1, Math.Abs(moved)), $"計器の flow {d.Flow} と本物の Run {moved}");
     }
 
     static void PdMonth(World w, Region r, Pop rural, Pop urban, double earnedR, double earnedU, double urbanFill)

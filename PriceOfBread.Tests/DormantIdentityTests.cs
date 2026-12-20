@@ -43,7 +43,6 @@ public class DormantIdentityTests
         // ★RailProcureNational（(1407) c150rp 線路と機関車の調達を同じ国の州の在庫へ）は 2026-11-27 に 1 で腕 B の木へ＝この表から外した。(1493) で旗ごと削除（RetiredFields）＝T1 の旗 0 の対照は試験が自分で数える前提へ移し、番人は RailProcureNationalTests。
         // ★CedeRuleToLocal（(902) c77ce 割譲の支配度 C1＋H-a）は (915) c79ce が 2026-11-07 に 1 で**点火**＝この表から外した。
         // ★SubsistenceStage2（(849) c69ss 自給の段 2）は (870) c72ss が 2026-11-06 に 1 で**点火**＝この表から外した。
-        "UrbanFlowReal",               // ★(706) 線 urb3：州の中の移動を〈移る値打ち〉の対称の相対差に比例させる案B（設計 20261031_都市化の目標の式_設計.md 段2 の器）＝0 で今のシグモイドの式・1 ビットも変わらない。旗 1 の腕は波49（番人 UrbanFlowRealTests）
         // ★FamineGateReturnsRural（(1283) c132fg）は 2026-11-22 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は FamineGateReturnsRuralTests の T1・T2）。旧の注：飢えの門が掛かった月に g が負なら都市→農村へ戻す（0 で門は流れを 0 にするだけ・番人 FamineGateReturnsRuralTests）
         // ★RuleOrderByRegion〔12-15 (1903) で旗ごと消した〕（(850) c69po・(862) c71po 州ごとの治安 P1-1）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は RuleOrderP1Tests の P1_0・P1_2・P1_5 と RuleSharesFormTests の D2 の 2 本（旗 0 を明示）。
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
@@ -269,6 +268,7 @@ public class DormantIdentityTests
     private static readonly string[] RetiredFields =
     [
         "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
+        "UrbanFlowReal",   // (2134) c322ua：農村→町の移る値打ちの旗（既定 0・1 の道は 3 回採らず）の始末＝1 の道を消し現金のシグモイドが本体（腕 Z 恒等・名簿 42 行）
         "CapitalHeadroomFromReturn",   // (1588) c180hb：(1581) c179hr の焼き込み＝外資の余地は常に 目標×設備の収益の持ち分（旧の max(0, 目標−国の平均の工業化度) の枝は消えた・番人は CapitalHeadroomReturnTests）
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
         "PromotionGateHigherEdu",   // (1578) c178dl：技師・研究者への昇格を高等教育の充足で絞る度合い（既定 0＝絞らない・休眠）の削除＝Meritocracy.cs の 2 行ごと（S08-007）

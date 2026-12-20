@@ -372,7 +372,7 @@ public static class Meritocracy
     }
 
     /// <summary>(2114) c317hj 1 人あたりの暮らしの所得＝現金の稼ぎ÷大きさ＋自給の値÷大きさ（それぞれ 0 以下と NaN を 0）。
-    /// 職探しの比べ（出どころ <see cref="RouteViaPool"/>・行き先 <see cref="JobIncome"/>）が読む定義。<see cref="PopDecision.MigrationValues"/> も同じ式を読むが、既定（旗 UrbanFlowReal 0）の農村→町の流れの本体は現金だけで比べる（一本化は 2 の 95）。
+    /// 職探しの比べ（出どころ <see cref="RouteViaPool"/>・行き先 <see cref="JobIncome"/>）が読む定義。<see cref="PopDecision.MigrationValues"/> も同じ式を読むが、農村→町の流れの本体は現金だけで比べる（一本化は 2 の 95）。
     /// 自給の値は自分の畑で食べた量の値（EconomyStep の自給の段）＝現金の外の所得。三項の形は NaN を 0 にする（Math.Max は NaN を通す）。</summary>
     internal static double LivingIncomePerHead(Pop p)
     {
