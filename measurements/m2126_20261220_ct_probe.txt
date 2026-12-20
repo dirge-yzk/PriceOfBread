@@ -1,0 +1,18 @@
+(2126) c320ct 手の測り（使い捨ての木 probe_tree・73bd6f7cb・SEEDS=1・668 四半期・measure.sh・SOURCE-HASH 052bca43492ce3d1）
+結論：全ての手が 新÷旧 0.9 を超えた＝実装せずに数を持って返す（記録の線。設計の先頭の条件・設計 3-8 の型）。EconomyStep.cs・MultiNationSim.cs は触っていない。事前登録の恒等の腕 Z も要らない。
+形：同じ走りの中で、清算の順の呼びごとに 旧・手1・手2 を 1 呼びずつ順に回して区間の時計を取る（3 つが同じ州×月の混ざりを均等に受ける）。旧は 4 周りに 1 回、別の作業の配列で再計算して順・f2Ins・CycProd を突き合わせた（10585 回・食い違い 0）。
+[1] BuildClearOrder（呼びの全体・1 種・CPU 秒・作り手の延べ 約 3850 万／モード）
+  旧                                   3.760 秒  97.6 ns/作り手
+  手1（Array.Clear を使う範囲だけ）     3.877 秒 100.7 ns   新÷旧 1.031
+  手2（手1＋Producers と Inputs を span で同じ順に読む＋Visit を静的な再帰）
+                                       3.587 秒  93.1 ns   新÷旧 0.954
+[2] ProduceAtClearing（手2＝Producers と Inputs を span で読む・走査 約 3000 万／モード）
+  旧 2.560 秒 85.3 ns/走査・新 2.642 秒 88.0 ns/走査   新÷旧 1.032（遅くなる）
+[3] 読み
+  - 手1：ng＝region.Markets.Length は全州で同じ＝配列は ng ちょうどで、Clear の範囲を絞っても同じ長さ。効くのは CycProd（np+16 の余り）だけ＝雑音の内。InReg・VState の〈使った所だけ戻す〉形は、Clear が元から 4 本×数百要素で、区間 (1) の 2.4 秒は作り手の 2 周が大半＝見込みが無く試作しない。
+  - 手2：区間 (4) の List 読みを span にしても 4.6％。ProduceAtClearing は逆に 3％遅い（span の取り直しと入れ子の呼びが、List の列挙子より安い所を食う）。
+  - 手3（設計 3-10 の順 2・財ごとの作りの投入）は、手2 の ProduceAtClearing が効かないと出たので同じ読み方で効かない＝試作しない。
+  - 全体の見込み：最良の手2 でも 1 種あたり BuildClearOrder で −0.17 秒（−4.6％）・全体の推定で −0.1 秒ほど＝2 秒以下の割り当て。雑音（1 種・±3％）と同じ桁。
+[4] 残り：計算量を下げるなら、状態なしの手は尽きた（逆向きの幅優先＝(2116)・span 読み＝この線）。残る案は箱（州ごとの清算の順の写し＝新しい状態）だけで、設計 §5 の作者への例外の確認が要る。
+[5] 再現：scripts/instruments/c320ct/probe_hands_patch.py <木> を使い捨ての木へ当て、PROBE_CT_OUT=<出力> SEEDS=1 bash measure.sh <出力> selfplay-batch。生の出力は measurements/m2126_ct_probe_raw.txt。
+[6] 記録：作ったフォルダ D:/PoB_work/wt_c320ct・D:/PoB_work/c320ct_work（probe_tree を含む）・足した試験 0・消した物 0・覗き 0・前面の待ち 2 回（うち 1 回はビルドの失敗）・hook に止められた 1 回（&）。
