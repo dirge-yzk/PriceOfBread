@@ -1856,7 +1856,7 @@ public static class CostLedger
         0.01300,   // 建設：見た生産者＝48.618 秒÷（走査 25.45億＋工事のある州の生産者 530.9万州×166）
         2.58278,   // 信用：国×呼び出し＝11.040 秒÷391.7万
         0.02801,   // 必要の無い財は楔・価格弾力の冪を求めない〔恒等〕＝消費の段の時間の比。〔履歴 MultiNationSim.cs#171〕
-        0.48553,   // 作業配列3本を消さない (spf) の分は取り直していない＝推定は下げない。〔履歴 MultiNationSim.cs#172〕
+        0.44848,   // (2129) c321cf 払いと充足の周を投入の平らな配列で読む手＝作り手 1 件あたり正味 −0.03705（測りの記録 m2129_20261221_cf_probe.txt [5]・0.48553 から）。作業配列3本を消さない (spf) の分は取り直していない＝推定は下げない。〔履歴 MultiNationSim.cs#172〕
         0.03490,   // 請求：見た生産者＝4.129 秒÷1.084億
         1.73157,   // 注〔履歴 MultiNationSim.cs#173〕
         0.19264,   // 注〔履歴 MultiNationSim.cs#174〕
@@ -1942,7 +1942,7 @@ public static class CostLedger
     public const double NonSeatPoolScanUnitMicros = 0.02;
     /// <summary>(2061) c303lb 線 B の 5 行の単価（µs/件）＝D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（盤 6 の 1 試合の時間の内訳・5 回の最小）。
     /// 清算の順＝州×月×家計の順の財・輪の集合＝州×月×作り手（索引の 1 周＋不動点の周）・r1＝州×月×作り手・取り置き＝層×まだ清算していない財＋家計の順の前の財の走査・財ごとの作り＝訪れた作り手。</summary>
-    public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.10554;
+    public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.09225;   // (2129) c321cf ProduceAtClearingScan＝0.10554×（新 106.687÷旧 122.048 ns）。
     /// <summary>
     /// 件数の上限＝国×月×州×3 周（61 国で全長 約 8 千州×月 3 周でも 1 試合 0.1 秒未満）。〔履歴 MultiNationSim.cs#208〕
     /// </summary>
