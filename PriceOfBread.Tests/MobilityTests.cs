@@ -139,6 +139,7 @@ public class MobilityTests
             // 農民の半分が失業・労働者の1人あたり所得が農民を大きく上回る世界（工場が生産性で勝つ）を直接セット＝決定論
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // JobSearchUsesEma点火（2026-08-16）＝プールは慢性失業（EMA）を読む
             farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             // 職人は識字0（資格なし）＋半分失業：同階級に入れる職が無い→下層の最良職（労働者）へ降格
             var artisan = r.Pops[r.ArtisanPopIndex];
             artisan.UnemploymentRate = new Share(0.5); artisan.UnemploymentEma = new Share(0.5); artisan.Literacy = 0.0; artisan.EarnedPerMonth = new MoneyPerMonth(0);
@@ -172,6 +173,7 @@ public class MobilityTests
             var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // EMA点火に追随
             farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             before = farmer.Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
         }

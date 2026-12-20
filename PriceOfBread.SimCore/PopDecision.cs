@@ -30,7 +30,7 @@ public static class PopDecision
             double totalPop = region.SumPopulation();
             if (HousingGateOpen(coef, region.SumUrbanPopulation(), totalPop)) housing = coef.HousingNeedPerUrban * region.Markets[Catalog.HousingId].Price;
         }
-        double vr = (earnedR > 0 ? earnedR : 0.0) + (sub > 0 ? sub : 0.0);
+        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ 1 本の定義（earnedR と sub は行の欄と計器が読む）
         double vuRaw = (earnedU > 0 ? earnedU : 0.0) - housing;
         double vu = vuRaw > 0 ? vuRaw : 0.0;
         double sum = vr + vu;
