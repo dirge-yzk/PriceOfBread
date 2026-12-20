@@ -5,3 +5,4 @@ suite0 start 12-20 14:41 tree=5b244c246 D:
 armz start 12-20 14:41 tree=5b244c246 D: 段2
 armz end 12-20 15:06 判定: 恒等（段 2・NG は ARMB=5:6 の形で未了＝--ng を外して check し直した 15:05-15:06）
 suite0 end 12-20 15:17 OK 4313（壁 37 分・腕 Z と 2 本同時）
+scan start 12-20 15:20 head=de9a0afea / end 15:24 fixed28＋scan 307 緑（後のフルスイートは回さない＝5b244c246 から SimCore・Tests・Tests.Ui 0 行）
