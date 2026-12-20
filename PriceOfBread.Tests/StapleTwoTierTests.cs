@@ -22,7 +22,7 @@ public class StapleTwoTierTests
     static bool Judged(Region r, int i)
     {
         var p = r.Pops[i];
-        if (!(p.Size > 1e-6) || p.SubsistenceBasis > 0 || i == r.InvestorPopIndex) return false;
+        if (!(p.Size > 1e-6) || p.ClassId == PopClass.Peasant || i == r.InvestorPopIndex) return false;   // (2104) c315ss 自給の担い手＝農民（割合の基準の欄は消えた）
         foreach (var s in r.Producers) if (s.OwnerPopIndex == i) return false;
         return true;
     }

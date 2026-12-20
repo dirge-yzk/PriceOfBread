@@ -98,6 +98,7 @@ public class RetiredNameRosterTests
         ("DeletedGs2062", new Regex(@"\bFactoryBuildPriceGateScale\b", RegexOptions.Compiled), "2026-12-19", "(2062) c303gs A112 旗の寿命の表の 1 件・既定 1 で本体に 0 の道を読む所が無かった工事の価格の門の混ぜを旗ごと焼き込んだ（上書き 31 (c)②）"),
         ("DeletedFp2069", new Regex(@"\bFactoryBuildProgress\b", RegexOptions.Compiled), "2026-12-19", "(2069) c305fp 名簿 0 の 162・(2062) c303gs の申し送り：価格水準の引数を読まず FactoryBuildAfford をそのまま返すだけだった工事の進捗の採算の窓口を畳んだ（呼び手は FactoryBuildAfford を直に呼ぶ）"),
         ("DeletedBg2092", new Regex(@"\bBuildingGoodBundle\b", RegexOptions.Compiled), "2026-12-19", "(2092) c310bg A112 旗の寿命の表の 1 件・既定 1 で旧の鋼の束を旗で選ぶ道が死んでいた建設の束の旗を旗ごと焼き込んだ（上書き 32 (c)③・最小の世界の鋼の組と ConsSteel ほかは残す）"),
+        ("DeletedSs2104", new Regex(@"\b(SubsistenceBasis|SubsistenceBasisKind|PeasantSubsistence|peasantSubsistence|FarmUnemploymentStage2|UnsoldFarmCapacity|StapleEffTech)\b", RegexOptions.Compiled), "2026-12-20", "(2104) c315ss 台帳 A114〈自給を先に〉：割合の基準（Pop の欄 SubsistenceBasis と種類・国の値 PeasantSubsistence と world.json の peasantSubsistence・植民の 0.5）と段 2 の道（失業の段 2・売れ残りの能力・技術の比）を同じ線で消した（A087・旗は足さない）"),
         ("DeletedFk2078", new Regex(@"\bFactoryBankruptcyEnabled\b", RegexOptions.Compiled), "2026-12-19", "(2078) c307fk A112 旗の寿命の表の 1 件・既定 true で本体に旗 0 の道を読む所が無かった倒産の機構の旗を旗ごと焼き込んだ（上書き 32 (c)③・倒産の機構そのものは残す）"),
     ];
 
@@ -299,5 +300,21 @@ public class RetiredNameRosterTests
         Assert.Empty(sc.GetMember("F2Lam", all));
         Assert.Empty(sc.GetMember("F2Mn", all));
         Assert.NotEmpty(sc.GetMember("F2Rj", all));   // 対照：反射が欄を見つけられる
+    }
+    /// <summary>(2104) c315ss S14：割合の基準の自給と段 2 の道の名が型と world.json に戻っていない（走査は .cs だけなので反射とデータの文字列で見る）。
+    /// 突然変異 M14＝Model.cs の Pop に SubsistenceBasis を戻す → 赤。対照＝同じ型に SubsistenceShare（作業の欄）が見つかる。</summary>
+    [Fact]
+    public void 自給の割合の基準と段2の名が型とデータに戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        Assert.Empty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceBasis", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceBasisKind", all));
+        Assert.Null(typeof(PriceOfBread.SimCore.Pop).Assembly.GetType("PriceOfBread.SimCore.SubsistenceBasisKind"));
+        Assert.Empty(typeof(PriceOfBread.SimCore.NationConfig).GetMember("PeasantSubsistence", all));
+        foreach (var n in new[] { "FarmUnemploymentStage2", "UnsoldFarmCapacity", "StapleEffTech", "HumanFarmLabor" })
+            Assert.Empty(typeof(PriceOfBread.SimCore.EconomyStep).GetMember(n, all));
+        string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
+        Assert.DoesNotContain("peasantSubsistence", json);
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceShare", all));   // 対照：反射が欄を見つけられる
     }
 }
