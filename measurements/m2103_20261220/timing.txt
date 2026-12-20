@@ -8,3 +8,4 @@ readers 10:00-10:08 (M と S11 を同時)
 adopt decided 10:08 / b5 10:08-10:15 (7 分・D:・259.1)
 keepsum 10:09-10:11 / keep_2099 と空の keep_2091 を消した 10:11
 records 10:16-
+scan 10:19-10:23 (306 緑) / push の前の fetch
