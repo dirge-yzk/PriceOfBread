@@ -20,3 +20,29 @@
  μ0（エンジンは 3519f13a3 と同じ）では緑＝この線が原因。区分の見込み〈軌道に依る前提〉〈推測〉。前半では書き換えない＝後半がフルスイートで ㊴ の区分を確かめて直す（直さずに合流へ出さない）。
 [試験の回し方] フルスイートは回していない（前半）。回したのは門と §7 の試験の絞り（新しい木 1 回 33 本・突然変異 10 回）。
 [計器] エンジンの計器の列は足していない。旧と新の規則を同じ盤面で数えるのは紙の台本 paper_hj.py（cpop_s から・エンジンの関数を呼ばない）。
+
+== 後半の記録（線の担当 Claude Opus 5.5・12-20 15:48〜） ==
+[腕の前の反証] 高 0・中 3・低 3。形（SimCore）を変える指摘は無い。答えは事前登録の追記 2（bf972b7cf）。
+ 中1 紙の分母は植民地格の州だけ＝§8 の国の予言は〈紙の裏づけなし〉・M は clsflow_s の国の行で読む。中2 押し込みの行き先（forcedDestFarmerK・forcedDestWorkerK）を基線と腕で読み、空洞化の変化を 2 つに振り分けて記録する。
+ 中3 MobilityTests の直し方の規則を調べる前に固定（転落を止めた双子と比べる・種と四半期は選び直さない・単体の盤へ）。低 1〜3 は記録と出典。
+[MobilityTests〈食えない中層は…〉] 診断 measurements/m2114_20261220_mob_diag.txt：転落あり÷転落なしの双子 旧 0.672・新 0.679＝転落は働いている・赤は走りの量（追記 3）。
+ 直し 1106f6272：単体の盤（露・種 47・転落だけを残し教師を収入 0・持ち金 0 に置いて社会移動 20 回）・Assert の文と閾値は同じ・対照の件数を足した。旧と新の木で MobilityTests 13 本が緑・MiddleFallRatePerQuarter＝0 で赤（4→4）。
+[フルスイート] 木 bf972b7cf（SimCore は実装 9218fd097 と同じ）・SKIPINS=1・Tests.Ui 込み・split_suite.sh（H1 H2 I1 I2 R＋Ui）。起動 15:49:48・終わり 16:26:24。
+ 同時に走っていた重い仕事：自分の診断のビルドと試験（使い捨ての木 dold・dnew・多くて 2 本）。他の担当の分は数えていない。
+ list-tests 4320（Tests 3957＋Ui 363）＝trx の和 4320（欠け 0・重複 0）。合格 4309・失敗 10・スキップ 1。FullLength 6 本は緑。savetest OK（61 カ国・最大相対差 0）。leakhunt は保存則違反なし（説明できない増減 0）。
+ suite.txt の sha256 の頭 53db1f973c96d927（D:/PoB_work/c317hj_work/suite/suite.txt・trx は同じフォルダの trx/）。
+ 赤 10 の振り分け（事前登録の追記 4・直す前に書いた）と直し：
+ - MobilityTests〈食えない中層は…〉：上のとおり（フルスイートの木より後のコミットで直し済み）。
+ - SerfGatePoolTests.P2（前提：人が動かない）：前提の置き換え（級 0 の層の自給の値も 0）。277af3e37。旧と新の木で緑。
+ - NationalConsciousnessRemovedTests.T2〈戦時の徴兵…〉：軌道の値の写し 215.98630658260964→212.49606406016647。a656c1d0f。
+ - WriterRatchetTests 4 件（★(749)）：建設 4232→3480・請求 1442→1191・清算 22299577→23016762・覇権の判定 1712021→2103498。a656c1d0f。
+ - InstrumentHookClosureTests 2 件（PeaceVa・PvStates）：種の選び直し 1794→1796（measurements/m2114_20261220_hc_seed.txt）。812122965。
+ - ProductionDiagTests2〈稼働率の内訳は掛け合わせると…〉（Ui）：母集合の取り違え（産出の和 1e-9 以下は作った比の分母が消える）。探り measurements/m2114_20261220_utilprobe.txt。df756d528。
+   根の直し（ProductionDiag.cs の Valid に産出の和の分母を足す）は持ち物の外＝起票〈AI の推奨・確認待ち〉。
+ SimCore の差分（フルスイートの木 bf972b7cf→枝の頭）は 0 行＝フルスイートは回し直さず、赤だったクラスだけを枝の頭で回し直す（下の［回し直し］）。
+[合流の腕 Z に渡す宣言] 旗 0 の形が無い挙動の線＝腕 Z の対象外。試験の数の差 --tests-delta 7。--added-tables・--grown-ok・--cost-allow は無し。
+[待ちと覗き] 前面の待ち（waitmark）は後半で 11 回。覗いた回数 0。hook に止められた回数 0。
+[回し直し] 枝の頭 812122965 で赤だったクラスだけ（D:/PoB_work/c317hj_work/rerun・trx あり）：Tests の 5 クラス（InstrumentHookClosure・WriterRatchet・SerfGatePool・NationalConsciousnessRemoved・Mobility）
+ 合格 178・スキップ 1・失敗 0。Tests.Ui の ProductionDiagTests2 合格 2・失敗 0。前面の待ちは後半で計 12 回（これを含む）。
+[片付け] 使い捨ての木 D:/PoB_work/c317hj_work/dold・dnew とビルドの置き場（c317hj_art_dold・c317hj_art_dnew・c317hj_art_rerun・suite/art・suite/tmp）を消した。
+ 残す物（合流の判断まで）：D:/PoB_work/c317hj_work（suite の suite.txt と trx・runs・diag・mutlogs・paper_M.txt）。
