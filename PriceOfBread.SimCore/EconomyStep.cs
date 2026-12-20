@@ -2084,7 +2084,6 @@ public static class EconomyStep
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
-        if (insOn) Instruments.Salesplit(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, ubOn);   // (2109) c316mo 計器 salesplit_s（売上の分けの 2 つの道・計器だけ）
         List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
