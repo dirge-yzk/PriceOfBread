@@ -38,7 +38,7 @@ def ok(s):
 
 
 def parse_args(argv):
-    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'rewritten': [],
+    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'cost_unit_allow': [], 'rewritten': [],
          'tests_delta': 0, 'saveleak': False, 'ng': False, 'save': None, 'work': None, 'cfg': None, 'tree': None, 'root': None}
     i = 1
     while i < len(argv):
@@ -59,6 +59,7 @@ def parse_args(argv):
         elif k == '--rewritten-tables': a['rewritten'] = [x for x in v.split(',') if x]   # (1303) 表@検算の台本（表の中身が宣言どおり変わった・台本が 0 を返した時だけ基準と違ってよい）
         elif k == '--known-extra': a['known_extra'] = [x for x in v.split(',') if x]
         elif k == '--cost-allow': a['cost_allow'] = [x for x in v.split(',') if x]
+        elif k == '--cost-unit-allow': a['cost_unit_allow'] = [tuple(x.rsplit('=', 1)) for x in v.split(',') if '=' in x]   # (2136) 行の名の頭=旧の単価（件数が同じで単価だけ違う行の宣言）
         elif k == '--tests-delta': a['tests_delta'] = int(v)
         else:
             print('不明な引数', k); sys.exit(2)
@@ -135,17 +136,21 @@ def parse_cost(p):
     return rows, est, fid
 
 
-def cmp_cost(title, new, base, allow):
+def cmp_cost(title, new, base, allow, unit_allow=()):
     say(f'[{title}] {os.path.basename(new)} 対 {os.path.basename(base)}')
     if not os.path.exists(new):
         miss(f'{title}：.cost が無い'); return
     if not os.path.exists(base):
         miss(f'{title}：基準の .cost が無い'); return
     ra, ea, fa = parse_cost(new); rb, eb, fb = parse_cost(base)
-    bad, excused = [], []
+    bad, excused, unit_ex = [], [], []
     for k in sorted(set(ra) | set(rb)):
         if ra.get(k) != rb.get(k):
-            (excused if any(k.startswith(x) for x in allow) else bad).append((k, ra.get(k), rb.get(k)))
+            if any(k.startswith(x) for x in allow): excused.append((k, ra.get(k), rb.get(k))); continue
+            fn, fo = (ra.get(k) or '').split('\t'), (rb.get(k) or '').split('\t')   # (2136) 件数・単価・秒の 3 列
+            if len(fn) == 3 and len(fo) == 3 and fn[0] == fo[0] and any(k.startswith(n) and fo[1] == u for n, u in unit_allow):
+                unit_ex.append((k, ra.get(k), rb.get(k)))   # 件数が同じで旧の単価が宣言と合う行だけ
+            else: bad.append((k, ra.get(k), rb.get(k)))
     if not ra:
         miss(f'{title}：件数の行が読めない'); return
     if bad:
@@ -154,15 +159,17 @@ def cmp_cost(title, new, base, allow):
             say(f'      {k[:60]}\n         新 {x}\n         基 {y}')
     if excused:
         say(f'  △ 宣言された例外（--cost-allow）{len(excused)} 本：' + '・'.join(k[:30] for k, _, _ in excused))
+    if unit_ex:
+        say(f'  △ 宣言された例外（--cost-unit-allow）{len(unit_ex)} 本：' + '・'.join(f'{k[:30]} 単価 {y.split(chr(9))[1]}→{x.split(chr(9))[1]}' for k, x, y in unit_ex))
     if ea != eb:
-        if excused and not bad:
+        if (excused or unit_ex) and not bad:
             say(f'  △ 推定 新 {ea} 秒 対 基準 {eb} 秒（宣言された例外の分）')
         else:
             fail(f'{title}：推定 新 {ea} 秒 対 基準 {eb} 秒')
     if fa != fb:
         fail(f'{title}：種ごとの忠実度の行が違う')
     if not bad and ea == eb and fa == fb:
-        ok(f'件数の行 {len(ra)} 本・推定 {ea} 秒・種ごとの忠実度 {len(fa)} 行が一致' + (f'（例外 {len(excused)} 本を宣言）' if excused else ''))
+        ok(f'件数の行 {len(ra)} 本・推定 {ea} 秒・種ごとの忠実度 {len(fa)} 行が一致' + (f'（例外 {len(excused)} 本を宣言）' if excused else '') + (f'（単価の例外 {len(unit_ex)} 本を宣言）' if unit_ex else ''))
 
 
 # ---------- 1b (1937) 計器つき 5 種（種 6〜10）の成績表と .cost：10 種の基準とは行ごとに比べられない＝(1241) の型と種ごとの行だけ読む ----------
@@ -946,7 +953,7 @@ def main():
     CEARN.update(root=root, base=cfg.get('BASE_COMMIT') or None, tree=tree)   # (835) cearn_s の経路の列の規則（BASE_COMMIT が無ければ使わない）
     say(f'測った木：{tree}（HEAD {sh_out(["git", "-C", tree, "rev-parse", "--short", "HEAD"])}・未コミット {len(sh_out(["git", "-C", tree, "status", "--porcelain"]).splitlines())} 本）')
     say(f'基準の設定：{cfgp}')
-    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow', 'rewritten') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
+    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow', 'cost_unit_allow', 'rewritten') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
     for ar in ('a', 'b', 't', 's'):
         if ar in arms:
             dp = J(W, 'marks', ar + '.done')
@@ -983,14 +990,14 @@ def main():
     if 'a' in arms:
         say('SOURCE-HASH（素の 5 種）' + first_line(pa + '.manifest', 'SOURCE-HASH'))
         cmp_report('素の 5 種', pa, base('B5'))
-        cmp_cost('素の 5 種の .cost', pa + '.cost', base('B5') + '.cost', a['cost_allow'])
+        cmp_cost('素の 5 種の .cost', pa + '.cost', base('B5') + '.cost', a['cost_allow'], a['cost_unit_allow'])
     if STAGE == 2 and 'b' not in arms:   # (1434) 腕 b が無い＝計器の表を見ていない（--no-ins の走りが〈恒等〉と出さない）
         miss('段 2 で腕 b〔計器つき 10 種〕の出力が無い＝計器の表を見ていない')
     if 'b' in arms:
         say(f'SOURCE-HASH（計器つき {BN} 種・種 {BS}〜{int(BS) + int(BN) - 1}）' + first_line(pb + '.manifest', 'SOURCE-HASH'))
         if SUBSEEDS is None:
             cmp_report('計器つき 10 種', pb, base('B10INS'))
-            cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'])
+            cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'], a['cost_unit_allow'])
         else:
             cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'))
             cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS, a['cost_allow'])
