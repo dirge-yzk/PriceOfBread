@@ -121,8 +121,9 @@ public static partial class Instruments
     /// 作物の行と眠りの述語（零の状態かつ発見の門 0）・製法の投入 1 つの鎖・需要の門・土地の逓減を組む＝エンジンの自給の関数を呼ばない。
     /// エンジンから読むのは結果の欄（層の SubsistenceShare・州の LastSubsistenceOutput・行の Output と Capacity）だけ。値は四半期の末＝その四半期の最後の月。
     /// ssNeedInst＝N＝E×S（四半期の末の人数）・ssLstarInst＝Σ N_j′×(q_j＋c_j×ĥ)・ssEatenInst＝α×ĥ×ssFoodNeedEngine（E_k＝0 なら 0・人数は月の後に動くので必要はその月の層の主食の必要 FoodNeed を読む）・ssSurplusInst＝Σ α×N_j′×(h−ĥ)×y_j・
-    /// ssOverlap＝農家の層の人の農業労働の行で産出が能力（取った後）を超えた量の和・ssFarmCapAfter＝同じ行の能力の和。</summary>
-    internal const string SubstSsHeaderText = "ssFarmerSize\tssNeedInst\tssLstarInst\tssHhat\tssH\tssAlpha\tssEatenEngine\tssEatenInst\tssSurplusInst\tssOverlap\tssFarmCapAfter\tssFoodNeedEngine";
+    /// ssOverlap＝農家の層の人の農業労働の行で産出が能力（取った後）を超えた量の和・ssFarmCapAfter＝同じ行の能力の和・
+    /// ssLandInst＝計器が四半期の末の村の人数で組んだ土地の逓減（(2104) 追記 2：1 の行だけが G1b と G1c の母集合＝エンジンと同じ ĥ）。</summary>
+    internal const string SubstSsHeaderText = "ssFarmerSize\tssNeedInst\tssLstarInst\tssHhat\tssH\tssAlpha\tssEatenEngine\tssEatenInst\tssSurplusInst\tssOverlap\tssFarmCapAfter\tssFoodNeedEngine\tssLandInst";
 
     static void SubstSsColumns(World w, Region r, List<string> cols)
     {
@@ -143,7 +144,8 @@ public static partial class Instruments
         Discovery.GoodGates(r, gate, nm, w.WorldDiscovered ?? r.Discovered);
         double rural = 0;
         foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
-        double h = r.HarvestFactor * r.WeatherBandFactor * Territory.LandFactor(r, rural, w.Coef);
+        double land = Territory.LandFactor(r, rural, w.Coef);   // 四半期の末の村の人数で組む土地の逓減（エンジンは Run の時の人数＝1 未満の行は人数の動きで ĥ がずれる）
+        double h = r.HarvestFactor * r.WeatherBandFactor * land;
         double hs = double.IsFinite(h) ? System.Math.Max(0.0, h) : 1.0, hh = System.Math.Min(hs, 1.0);
         double size = fp?.Size ?? 0.0, alpha = fp?.SubsistenceShare ?? 0.0;
         double eAll = 0, eK = 0;
@@ -181,7 +183,7 @@ public static partial class Instruments
                 capAfter += s.Capacity; overlap += System.Math.Max(0.0, s.Output - s.Capacity);
             }
         cols.Add(F(size)); cols.Add(F(need)); cols.Add(F(lStar)); cols.Add(F(hh)); cols.Add(F(hs)); cols.Add(F(alpha));
-        cols.Add(F(r.LastSubsistenceOutput)); cols.Add(F(eaten)); cols.Add(F(surplus)); cols.Add(F(overlap)); cols.Add(F(capAfter)); cols.Add(F(foodNeed));
+        cols.Add(F(r.LastSubsistenceOutput)); cols.Add(F(eaten)); cols.Add(F(surplus)); cols.Add(F(overlap)); cols.Add(F(capAfter)); cols.Add(F(foodNeed)); cols.Add(F(land));
     }
 
     /// <summary>(1838) c249hl λ の流れの列（subst_s の右端）：層 2 つ（hlFarm＝農の労働の売り手の POP・hlAll＝州の全ての POP の人数の重み付きの平均）×3 列。

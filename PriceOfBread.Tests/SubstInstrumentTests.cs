@@ -197,6 +197,7 @@ public class SubstInstrumentTests
             Assert.True(Math.Abs(eatE - eatI) <= 1e-9 * Math.Max(1.0, eatI), $"食べた量が計器とエンジンで違う {eatE} vs {eatI}");
             Assert.True(D(r, "ssLstarInst") > 0, "要る労働が 0");
             Assert.True(D(r, "ssSurplusInst") >= 0 && D(r, "ssOverlap") >= 0);
+            Assert.InRange(D(r, "ssLandInst"), 0.0, 1.0);
             if (a == 1.0 && hh == 1.0) { full++; double fn = D(r, "ssFoodNeedEngine"); Assert.True(Math.Abs(eatE / fn - 1.0) <= 1e-9, $"平年で食べた量が必要と違う {eatE}/{fn}"); }
         }
         Assert.True(full >= 10, $"平年で労働の足りる州が少ない {full}");
