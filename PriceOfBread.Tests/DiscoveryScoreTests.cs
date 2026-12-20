@@ -187,7 +187,8 @@ public class DiscoveryScoreTests
     }
 
     /// <summary>★(169) 1780年代の蒸気機関＝「鋳鉄の機関」（時代のレシピ・前期の軍需と同じ型）：蒸気機関の財の既定のレシピがある全ての州に並び、
-    /// 投入は鉄1.832＋銅0.414＋石炭0.4（＋労働力と高度労働力）＝鋼と機械を使わない・参照価格の世界で既定のレシピと同じ費用（1% 以内）・
+    /// 投入は鉄2.0＋銅0.5＋石炭0.5（＋労働力と高度労働力）＝鋼と機械を使わない・参照価格の世界で既定のレシピより高い（手の比 1.0696 の 1% 以内）・
+    /// （(2144) c324rs 0.25 刻み：旧の鉄 1.832・銅 0.414・石炭 0.4 は既定と同じ費用の換算だった＝設計 root1221_recipestep.md 3-13 の順の直しで鉄 2.0）・
     /// 門は転炉鋼の発見までは開き、発見で退く（退場の表）。⚠壊し方＝足さない・鋼か機械を投入にする・退場させない → 赤。</summary>
     [Fact]
     public void 一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼の発見で退く()
@@ -204,12 +205,13 @@ public class DiscoveryScoreTests
             var ci = rg.Producers.SingleOrDefault(p => p.GoodId == Catalog.SteamEngineId && p.RecipeName == "鋳鉄の機関");
             Assert.NotNull(ci);
             Assert.DoesNotContain(ci!.Inputs, i => i.GoodId == Catalog.SteelId || i.GoodId == Catalog.MachineryId);
-            Assert.Equal(1.832, ci.Inputs.Single(i => i.GoodId == Catalog.IronId).QtyPerOutput, 12);
-            Assert.Equal(0.414, ci.Inputs.Single(i => i.GoodId == Catalog.CopperId).QtyPerOutput, 12);
-            Assert.Equal(0.4, ci.Inputs.Single(i => i.GoodId == Catalog.CoalId).QtyPerOutput, 12);
-            // 参照価格の世界の費用＝自己費用＋Σ投入×参照価格（労働力と高度労働力も参照価格）＝既定のレシピと同じ（1% 以内）
+            Assert.Equal(2.0, ci.Inputs.Single(i => i.GoodId == Catalog.IronId).QtyPerOutput, 12);
+            Assert.Equal(0.5, ci.Inputs.Single(i => i.GoodId == Catalog.CopperId).QtyPerOutput, 12);
+            Assert.Equal(0.5, ci.Inputs.Single(i => i.GoodId == Catalog.CoalId).QtyPerOutput, 12);
+            // 参照価格の世界の費用＝自己費用＋Σ投入×参照価格（労働力と高度労働力も参照価格）＝既定のレシピより高い（手の比 4.1675÷3.8962＝1.0696 の 1% 以内・紙の台本 c324rs/l1_paper.py）
             double RefCost(Producer p) => p.MarginalCost + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
-            Assert.Equal(1.0, RefCost(ci) / RefCost(def), 2);
+            Assert.True(RefCost(ci) > RefCost(def), $"鋳鉄の機関 {RefCost(ci):F4} が既定 {RefCost(def):F4} 以下（順の逆転）");
+            Assert.True(System.Math.Abs(RefCost(ci) / RefCost(def) / 1.0696 - 1.0) <= 0.01, $"鋳鉄の機関÷既定＝{RefCost(ci) / RefCost(def):F4}（手の比 1.0696）");
             Assert.Equal(bessemer, ci.RetiredByRow);
             Assert.False(w.Discovered[bessemer], "前提が崩れた（開幕に転炉鋼）");
             Assert.Equal(1.0, Discovery.Gate(rg, ci));

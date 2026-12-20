@@ -50,7 +50,7 @@ public class IvfInitialValuesTests
             var p = rows[0];
             Assert.Equal(Catalog.MachineryId, p.GoodId);
             var iron = p.Inputs.Single(i => i.GoodId == Catalog.IronId); var cu = p.Inputs.Single(i => i.GoodId == Catalog.CopperId);
-            Assert.Equal(2.52, iron.QtyPerOutput); Assert.Equal(0.57, cu.QtyPerOutput);
+            Assert.Equal(2.5, iron.QtyPerOutput); Assert.Equal(0.5, cu.QtyPerOutput);   // (2144) c324rs 2.52・0.57→2.5・0.5（作り方の量の 0.25 刻み）
             Assert.DoesNotContain(p.Inputs, i => i.GoodId == Catalog.SteelId);   // 鋼を使わない（これがこのレシピの存在理由）
             var def = r.Producers.First(x => x.GoodId == Catalog.MachineryId && x.RecipeName == "");
             Assert.Equal(def.Productivity, p.Productivity);
@@ -59,14 +59,14 @@ public class IvfInitialValuesTests
         Assert.True(regions > 0);
     }
 
-    /// <summary>期待は goods.json の既定の機械から手で出す：鋼 1.514→鉄 2.52（×1.665）・銅 0.57 は同じ。付加価値は生きた参照価格の機械から逆算（反証役の点検 中#4：絶対値 4.8046・4.3943 は記録へ移した）。</summary>
+    /// <summary>期待は goods.json の既定の機械から手で出す：鋼 1.5→鉄 2.5（×5/3）・銅 0.5 は同じ（(2144) c324rs 0.25 刻み＝旧 鋼 1.514・鉄 2.52・銅 0.57）。付加価値は生きた参照価格の機械から逆算（反証役の点検 中#4：絶対値 4.8046・4.3943 は記録へ移した）。</summary>
     [Fact]
     public void 鋳鉄の機械の参照の費用は既定の機械の近傍()
     {
         double[] rp = Catalog.RefPrices;
         double def = rp[Catalog.MachineryId];
-        double added = def - 1.514 * rp[Catalog.SteelId] - 0.57 * rp[Catalog.CopperId];   // 付加価値（既定の機械の参照から逆算）
-        double cast = 2.52 * rp[Catalog.IronId] + 0.57 * rp[Catalog.CopperId] + added;
+        double added = def - 1.5 * rp[Catalog.SteelId] - 0.5 * rp[Catalog.CopperId];   // 付加価値（既定の機械の参照から逆算）
+        double cast = 2.5 * rp[Catalog.IronId] + 0.5 * rp[Catalog.CopperId] + added;
         Assert.True(added > 0);
         Assert.InRange(cast / def, 1.0, 1.2);   // 参照では同じ桁（坩堝鋼の機械は市場の値段では鋳鉄の機械より数倍高い＝これがレシピの存在理由）
         // ★(542) 合流（反証役 ivf〔bv〕低(b)）：リテラルどうしの算術の検算 2 行（鋳鉄の機関の比 1.832÷(1.514×0.726)＝5/3・鋼 1.514×5/3≈2.52）は本体を見ない同語反復＝消した（換算の出所は事前登録 [0] F3）。
