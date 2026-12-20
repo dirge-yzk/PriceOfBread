@@ -56,7 +56,7 @@ od = nw.replace("            for (int fk = scratch.InStart[pi]; fk < scratch.InS
 od = od.replace("if (scratch.InNotSvc[fk] && ration[ig] < mfill)", "if (Catalog.Goods[inp.GoodId].Tier != GoodTier.Service && ration[ig] < mfill)")
 od = re.sub(r"\big\b", "inp.GoodId", od)
 blk = blk[:a] + "            if (ProbeC.Flat(scratch.Mode)) {\n" + nw + "            } else {\n" + od + "            }\n" + blk[z:]
-blk = "        long probeT1 = System.Diagnostics.Stopwatch.GetTimestamp();\n        for (int probeRep = 0; probeRep < ProbeC.Reps(scratch.Mode); probeRep++)\n        {\n" + blk + "        }\n        ProbeC.Add(scratch.Mode, 3, (System.Diagnostics.Stopwatch.GetTimestamp() - probeT1) / ProbeC.Reps(scratch.Mode), nRun);\n"
+blk = "        long probeT1 = System.Diagnostics.Stopwatch.GetTimestamp();\n        for (int probeRep = 0; probeRep < ProbeC.Reps(scratch.Mode); probeRep++)\n        {\n" + blk + "        }\n        ProbeC.Add(scratch.Mode, 3, System.Diagnostics.Stopwatch.GetTimestamp() - probeT1, nRun);\n"
 b = b[:fi] + blk + b[fj:]
 # 7 ProduceAtClearing
 rep("            int fa = sc.InStart[pi], fe = sc.InStart[pi + 1];", "            bool flat = ProbeC.Flat(sc.Mode); int fa = flat ? sc.InStart[pi] : 0, fe = flat ? sc.InStart[pi + 1] : 0;")
