@@ -1,0 +1,22 @@
+(2114) c317hj 前半の記録（線の担当 Claude Opus 5.5・12-20 15:25〜15:45）
+木：事前登録 adf881c04・実装 9218fd097（枝 c317hj・3519f13a3 から）。旗なし（設計 §0）。
+
+[突然変異] 使い捨ての木 D:/PoB_work/c317hj_work/mut（9218fd097 から・当てて戻した）。台本 scripts/instruments/c317hj/mut_hj.py。表 measurements/m2114_20261220_mut_hj.tsv。生（trx とビルドの記録）D:/PoB_work/c317hj_work/mutlogs。
+| μ | 赤（予言） | 赤（見た） |
+| μ0 何もしない | G1 G3 G4 G5 G6 G7 | G1 G3 G4 G5 G6 G7（G2 緑・予言どおり） |
+| μ1 srcInc だけ | G3 G5 | G3 G5 |
+| μ2 JobIncome だけ | G1 G6 | G1 G6 |
+| μ3 大きさで割らない | G2 G4 G7 | G2 G4 G7 |
+| μ4 切りを和に | G4 G6 | G4 G6 |
+| μ5 量を読む | G4 G7 | G1 G3 G4 G6 G7（予言より多い） |
+| μ6 :379 を直し忘れ | G5 | G5 |
+| μ7 Math.Max の形 | G4 | G4 |
+緑のまま残った μ は 0。新しい規則（突然変異なし）で G1〜G7 は全て緑。
+[μR] §7 の置き換えと §6 の書き換えを外す（試験だけ 3519f13a3 へ戻す・SimCore は新しい規則）：14 本中 赤 5。
+ 赤＝JobPoolTemperatureGuardTests〈既定の温度は手計算のsoftmax…〉・MilitaryTests〈兵士が送り手のとき…〉・MilitaryTests〈兵士の席の所得は…〉・SoldierVacancyFromZeroTests F1・F3。
+ 緑のまま（その盤では置き換えが要らなかった＝盤面の農民の自給の値／人が門の向きを変えない大きさ）：JobSearchLiteracyOffTests T1・T3・JobPoolTemperatureGuardTests〈温度が0以下…〉〈既定の温度は低温の極限…〉・MobilityTests の失業プール 2 本・SoldierVacancyFromZeroTests F2・F4・F5。
+ 置き換えは残す（試験の文の所得の数を新しい定義の下で同じにする・軌道に依らない盤）。
+[名簿の外の赤] MobilityTests〈食えない中層は労働者に転落し不満を持ち込む〉（露・種 47・120 四半期・教師 4→3 千人・期待 0.7 倍未満）。
+ μ0（エンジンは 3519f13a3 と同じ）では緑＝この線が原因。区分の見込み〈軌道に依る前提〉〈推測〉。前半では書き換えない＝後半がフルスイートで ㊴ の区分を確かめて直す（直さずに合流へ出さない）。
+[試験の回し方] フルスイートは回していない（前半）。回したのは門と §7 の試験の絞り（新しい木 1 回 33 本・突然変異 10 回）。
+[計器] エンジンの計器の列は足していない。旧と新の規則を同じ盤面で数えるのは紙の台本 paper_hj.py（cpop_s から・エンジンの関数を呼ばない）。
