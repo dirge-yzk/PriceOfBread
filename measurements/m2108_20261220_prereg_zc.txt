@@ -1,0 +1,39 @@
+(2108) c316zc 事前登録（道具の線・台本と表だけ・実装の前に単独でコミット）
+署名：Claude Sonnet 5.5（実際に書いたモデル）
+
+[1] 種類：恒等の線ではなく道具の線。SimCore・Tests・Tests.Ui の変更は 0 行。予言（挙動）0。
+    自前の ident・全試験は回さない（注とスクリプトと表だけ＝ビルドと走査の束 fixed28＋scan だけ）。
+
+[2] 触る物と読み手
+  - scripts/instruments/c315zw/count_edits.py（検査を足す）・mutate.py（突然変異を足す）
+  - measurements/m2105_lb_testedits.tsv（区分の列だけ・4 行を ★(749)→★(764)）
+  - 読み手の grep（c315zw と m2105_lb_testedits）：make_table.py（表の下書きを書く側・区分の字を書く）・
+    ident.cfg・docs（00一覧・CURRENT・実装ログ＝合流が書く）・measurements/m2105_*・m2106_20261220/prediction.txt。
+    SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame の読み手は 0。
+  - 他の線との重なり：ft は FranceTests.cs だけ・mo は EconomyStep.cs と Instruments。重なりなし。
+    表の鍵 FranceTests.cs:112 は diff の範囲 58e86224b..c1400e4ab（固定）で数えるため、ft の変更で動かない。
+
+[3] 区分の分け方（行ごとの理由の列で決める）
+  - ★(749)＝計算量の宣言の表（WriterRatchetTests）の取り直し：8 行（:345・:409・:417・:425・:427・:436・:549・:577）。
+  - ★(764)＝派生の表と静的な件数・値の写し：4 行
+      NationalConsciousnessRemovedTests.cs:120（徴兵の値の写し）・NonSeatCostLedgerTests.cs:63・
+      SecessionLaborLawInstrumentTests.cs:314・ZeroPopSkipTests.cs:21（台帳の最後の行の件数の番人）。
+    （注：★(764) の本文は入力の資源の線が対象。徴兵の値の写しを ★(764) に置くのは、反証役 v 低 4 の指摘
+     〈軌道の値の写しは ★(749) と別〉に従った分け方で、AI の推奨。表の理由の文は変えない。）
+  - 件数の予言（分けた後・台本の定数 EXPECT_CELLS に持つ）：
+      前提の置き換え 内 44／★(749) 内 8／★(764) 内 4／試験のバグ㊴ 内 1・外 2／名簿の外 外 1（計 60）。
+  - 名簿の外（外）の行の鍵の集合の予言（台本の定数 EXPECT_OUT）：
+      FranceTests.cs:112・ProductionFlowTests.cs:78・DustBoundaryTests.cs:120（3 件）。
+  - 検査 2 つ：区分×名簿の件数が EXPECT_CELLS と一致／外の鍵の集合が EXPECT_OUT と一致。
+    区分の種類に ★(764) を足す。
+
+[4] 門
+  - 台本が終了コード 0（一致）。
+  - 突然変異（使い捨ての写し・戻す）：Mx1 2 行の区分を入れ替える（★(749) の 1 行と 前提の置き換え の 1 行）・
+    Mx2 名簿の内と外を 1 行入れ替える・Mx3 行を 1 つ消す（既存 M1 と別の行）。どれも終了コード 1 で赤。
+    現行の台本（検査追加前）では Mx1・Mx2 が緑のままになることも同じ写しで先に確かめる（門が何もしない実装でも通る形でないことの確認）。
+  - 結果の表を measurements/m2108_mut_zc.tsv（LF）に書く。
+  - git diff --stat で SimCore・Tests・Tests.Ui が 0 行。走査の束（fixed28＋scan）が緑。
+  - 腕 Z：合流が回す。SimCore 0 行のため宣言は不要（--added-tables なし）。
+
+[5] 浮動小数の順序が変わる箇所：なし（スクリプトと表だけ）。
