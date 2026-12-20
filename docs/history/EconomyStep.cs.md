@@ -2459,3 +2459,10 @@
 
 ## (2102) c314lb 線 B（形 S・錠を残す・L0R）
 - 作る量＝計画×その月の届いた比の最小（ProduceAtClearing の act）。計画は前の月の届いた比を含むまま＝二重計上の例外〈作り手の見込み〉（台帳 A116）。注は SupplyTargetAt と act の行の両方。労働力の 2 段の注を式（M′＝min(mach, tot−cycOrd)・r1＝min(1, av0÷(tot−M′))・2 段目＝min(1, (av0＋made−r1×cycOrd)÷(tot−cycOrd))）と 3 つの向きへ書き直した。作った量の読み手（:95・:936・:952・:1404・:2725）は L0R のとおり。役務の失業の分母は計画の和を 1 周で財ごとに積む。
+
+## (2104) c315ss 自給を先に（台帳 A114）
+- 割合の基準の自給（頭 SubsistenceHead の割合・段 2 の生産性 ρ・HumanFarmLabor・StapleEffTech・UnsoldFarmCapacity・FarmUnemploymentStage2・StapleNeedPerCapita）を消し、#11〜#18・#75・#76・#356 の印はコメントに残した。
+- 新しい頭（土地の逓減の後）：要る労働 L*＝Σ N′×(q＋c×ĥ)・ĥ＝min(h,1)（名前つきの例外）・作れるかの印は眠りでない作物の行。作り手の周で農家の層の人の農業労働の能力から取る（頭数の控えも同じ比）。
+- 周の後：α＝取った量÷L*・豊作の余り F を作物の財の Made・ActSum・produced へ。売上の分けの後に農家の層の稼ぎ＝売上×F÷ActSum（SurplusShare）。
+- 消費の環：市場の必要＝必要×(1−α×ĥ)・自給＝必要×α×self・値の記帳の財ごとの切りを消した・自給で満ちた層も 1 回目は記帳を通す。食の 2 段の頭の M は層の和の 1 行（引数 fdSelf を消した）。失業の農業労働は (作った−売れた)÷(作った＋取った量)。
+- 事前登録 measurements/m2104_20261220_prereg_ss.txt（追記 1）。

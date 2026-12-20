@@ -64,7 +64,8 @@ public class FoodMixTests
         var order = r.Goods.ToArray();
         var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
         var cost = new long[CostLedger.Count];
-        object?[] args = [r, w.Coef, sc, gate, new double[ng], new bool[ng], Enumerable.Repeat(1.0, ng).ToArray(), order, order.Length, ng, cost, 0];
+        SetF(sc, "SsHh", 1.0);   // (2104) c315ss 食べる分の収穫係数 ĥ（平年 1・旧＝自給の印の配列 1 を引数で渡した）
+        object?[] args = [r, w.Coef, sc, gate, new double[ng], new bool[ng], order, order.Length, ng, cost, 0];
         int n = (int)HeadM.Invoke(null, args)!;
         var bpv = F<double[]>(sc, "F2Bp");
         for (int j = 0; j < Foods.Length; j++) if (canned || Foods[j] != Catalog.CannedFoodId) Assert.Equal(px[j], bpv[Foods[j]]);   // 対照：買い値＝試験が置いた値（楔 0）
@@ -74,8 +75,8 @@ public class FoodMixTests
     /// <summary>(1944) 試験の手の式：POP i の主食の市場の必要＝人数×Σ主食の格の財 e×max(0, 1−自給率×その財の自給の印)（月の後の自給率と自給の印＝入力を読む・e＝BaseNeed・発見の門は 1 と置く）。</summary>
     static double HandM(Region r, object sc, int i)
     {
-        var self = F<double[]>(sc, "StapleSelf"); var p = r.Pops[i]; double m = 0;
-        foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Tier == GoodTier.Staple && g.BaseNeed > 0) m += g.BaseNeed * p.Size * Math.Max(0.0, 1.0 - p.SubsistenceShare * self[g.Id]);
+        double hh = F<double>(sc, "SsHh"); var p = r.Pops[i]; double m = 0;   // (2104) c315ss M＝N×(1−α×ĥ)
+        foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Tier == GoodTier.Staple && g.BaseNeed > 0) m += g.BaseNeed * p.Size * (1.0 - p.SubsistenceShare * hh);
         return m;
     }
     /// <summary>(1944) 試験の手の数え：家計の記した食の需要の和＝食の財の LastDemand から家計の外の需要（投入・投資・軍需・反乱・トリクル・効率化）を引いた和。</summary>

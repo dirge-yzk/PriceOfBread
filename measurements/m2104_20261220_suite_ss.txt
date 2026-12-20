@@ -1,0 +1,64 @@
+# (1426) split suite 木=/d/PoB_work/wt_c315ss HEAD=de2c0438e 2026-12-20 11:18:24
+list-tests Tests(Category!=FullLength)=3948 分け: H1=36 H2=94 I1=340 I2=441 R=3037 分けの和=3948 Tests.Ui=363 和=4311 FullLength=6
+走査の束 list-tests=287（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   287、スキップ:     0、合計:   287、期間: 3 m 15 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 328 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 248 秒
+Tests I1 rc=1 失敗!   -失敗:     1、合格:   339、スキップ:     0、合計:   340、期間: 5 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 315 秒
+Tests I2 rc=1 失敗!   -失敗:     3、合格:   438、スキップ:     0、合計:   441、期間: 5 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 338 秒
+Tests R rc=1 失敗!   -失敗:     3、合格:  3034、スキップ:     0、合計:  3037、期間: 14 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 882 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 882 秒
+  失敗 PriceOfBread.Tests.ProdcapInstrumentTests.P1_産出の和はnationgoodの産出と合う [5 s]
+  失敗 PriceOfBread.Tests.SmallFixes471Tests.月初の床は家計の与信の分岐の前_負の穴を借りて埋めて買う形を避ける [251 ms]
+  失敗 PriceOfBread.Tests.RecipeoutInstrumentTests.T1_量の保存は国と財ごとにnationgoodの産出と合う [5 s]
+  失敗 PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う [4 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [619 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.思想の到達は見つけた国から取引で届き_自国へは書き戻さない [2 s]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U5_労働の層の稼ぎが落ちると精算後の貯蓄を通って翌月の充足が下がる [612 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 1 m 57 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 51 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 340・合格 339・失敗 1・スキップ 0
+trx tests_I2.trx：合計 441・合格 438・失敗 3・スキップ 0
+trx tests_R.trx：合計 3037・合格 3034・失敗 3・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4311・合格 4303・失敗 7・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DiscoveryScoreTests.思想の到達は見つけた国から取引で届き_自国へは書き戻さない;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う;PriceOfBread.Tests.OpportunityUnempOnceTests.U5_労働の層の稼ぎが落ちると精算後の貯蓄を通って翌月の充足が下がる;PriceOfBread.Tests.ProdcapInstrumentTests.P1_産出の和はnationgoodの産出と合う;PriceOfBread.Tests.RecipeoutInstrumentTests.T1_量の保存は国と財ごとにnationgoodの産出と合う;PriceOfBread.Tests.SmallFixes471Tests.月初の床は家計の与信の分岐の前_負の穴を借りて埋めて買う形を避ける
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4311・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-20 11:46:25
+# ---- 回し直し（SimCore の計器の変更の後・⑤′）----
+# (1426) split suite 木=/d/PoB_work/wt_c315ss HEAD=8800b19d7 2026-12-20 11:46:41
+list-tests Tests(Category!=FullLength)=3948 分け: H1=36 H2=94 I1=340 I2=441 R=3037 分けの和=3948 Tests.Ui=363 和=4311 FullLength=6
+走査の束 list-tests=287（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   287、スキップ:     0、合計:   287、期間: 3 m 18 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 27 s - PriceOfBread.Tests.dll (net10.0) 壁 330 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 268 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 5 m 27 s - PriceOfBread.Tests.dll (net10.0) 壁 330 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 5 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 353 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3037、スキップ:     0、合計:  3037、期間: 14 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 867 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 868 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 1 m 56 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 51 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 340・合格 340・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 3037・合格 3037・失敗 0・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4311・合格 4310・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4311・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-20 12:13:45

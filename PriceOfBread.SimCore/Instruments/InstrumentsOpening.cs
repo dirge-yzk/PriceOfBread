@@ -83,7 +83,7 @@ public static partial class Instruments
                 if (p.IsSoldier) soldier += p.Size;
                 if (Fiscal.LandTaxBase(p).Value > 0) landPos++;
                 popK += p.Size; sav += p.Savings.Value; earn += p.LastEarnedPerMonth.Value; npop++;
-                if (p.SubsistenceBasisKind == SubsistenceBasisKind.Productivity) nprod++;
+                if (p.SubsistenceShare > 0) nprod++;   // (2104) c315ss 割合の種類は消した＝自給のある層（農家の層・α＞0）の数
             }
             if (r.IsPort) ports++;
             foreach (var s in r.Producers) if (s.Bankrupt) bankrupt++;

@@ -25,6 +25,7 @@ public class NationgoodOutputEventTests
         foreach (var n in sim.Nations) n.World.Coef.CivilWarLandslideRatio = 0;
         sim.DiplomacyFrozen = true;
         var want = new Dictionary<(int, string, string), double>();   // 試験が歩いた Σ Output（年・国・財）
+        int fWalk = 0;   // (2104) c315ss 余り F を足した州×財の数（対照の件数）
         string recv = "", send = ""; int movedYear = -1;
         try
         {
@@ -47,6 +48,12 @@ public class NationgoodOutputEventTests
                         var w = n.World; string nm = Instruments.NameOf(w);
                         foreach (var r in w.Regions) foreach (var p in r.Producers)
                             if (p.GoodId >= 0 && p.GoodId < r.Markets.Length) { var k = (w.Year, nm, Catalog.Goods[p.GoodId].Name); want[k] = want.GetValueOrDefault(k) + Instruments.MadeOf(r, p); }   // (2065) c304lb2 歩きは作り手ごとにエンジンが渡した〈その月に作った量〉（線 B で計画 p.Output と違う）
+                        foreach (var r in w.Regions)   // (2104) c315ss 自給を先に：作り手の行でない農家の層の豊作の余り F も〈その月に作った量〉＝計器の読む口 SurplusOf で州の財ごとに足す
+                            for (int g = 0; g < r.Markets.Length && g < Catalog.Goods.Length; g++)
+                            {
+                                double f = Instruments.SurplusOf(r, g);
+                                if (f != 0) { var k = (w.Year, nm, Catalog.Goods[g].Name); want[k] = want.GetValueOrDefault(k) + f; fWalk++; }
+                            }
                     }
                 Instruments.Quarter(sim, Seed, q);
             }
@@ -71,6 +78,7 @@ public class NationgoodOutputEventTests
                 else { posEv++; if (w0 > 1e-6) posEvProd++; }
             }
             Assert.True(rows >= 4 * Catalog.Goods.Length * 2, $"行が少ない {rows}");
+            Assert.True(fWalk >= 5, $"余り F を足した州×財が少ない {fWalk}（対照の件数＝余りを足す道を通った）");
             Assert.True(zeroEvEq >= 200, $"対照：eventRegions＝0 で産出が正の行が少ない {zeroEvEq}");
             Assert.True(posEv > 0 && posEvProd > 0, $"対照：州を移した四半期の受け手の行で、産出が正の行を調べた（posEv {posEv}・posEvProd {posEvProd}）");
             // E：受け手の国は移した年に 1・送り手と移さない年は 0

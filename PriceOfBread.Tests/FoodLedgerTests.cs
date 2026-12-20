@@ -59,7 +59,7 @@ public class FoodLedgerTests
         // 値段＝参照価格・在庫は十分・貯蓄は十分＝全員が全ての主食を満たす盤面（農民は自給率 0.7＝足し算の丸めで過分と不足が 1 ulp ずつ出る）。
         // 農民の人口は、自給＋買えた量が必要量から財ごとに逆向きに 1 ulp ずれる値（766.1368727868479 で パン・トウモロコシ=+1ulp・ジャガイモ=−1ulp〔Python の倍精度で確かめた〕）。
         //   丸めの許容が無いと過分と不足が 1 ulp ずつ立って台帳が 1 ulp を足す（突然変異 m7）＝計器の Carry（台帳が足した量の和）が 0 でなくなる。
-        void Noisy(Region r) { foreach (var p in r.Pops) if (p.SubsistenceBasis > 0) p.Size = 766.1368727868479; }
+        void Noisy(Region r) { foreach (var p in r.Pops) if (p.ClassId == PopClass.Peasant) p.Size = 766.1368727868479; }   // (2104) c315ss 農家の層＝農民（割合の基準の欄は消えた）
         var (_, r) = Month(c => { }, setup: Noisy, ins: true);
         var d = Instruments.FdDiagOf(r);
         Assert.NotNull(d);
@@ -68,7 +68,7 @@ public class FoodLedgerTests
         {
             if (!(p.FoodNeed > 1e-9)) continue;
             Assert.True(Math.Abs(p.FoodMet - p.FoodNeed) <= 1e-9 * p.FoodNeed, $"前提：{p.ClassName} が満たされていない {p.FoodMet}/{p.FoodNeed}");
-            fed++; if (p.SubsistenceBasis > 0) farmers++;
+            fed++; if (p.SubsistenceShare > 0) farmers++;
         }
         Assert.True(fed >= 8 && farmers >= 1, $"前提が崩れた：満たされた POP {fed}・農民 {farmers}");
         Assert.Equal(0.0, d!.Carry);   // 台帳は何も足さない（丸めの 1 ulp も）
@@ -87,8 +87,9 @@ public class FoodLedgerTests
         var bad = Run(0.7); var normal = Run(1.0); var good = Run(1.3);
         Assert.True(bad.Market > bad.Old * 1.04, $"凶作で市場の需要が増えない {bad.Market} vs {bad.Old}");
         Assert.Equal(normal.Old, normal.Market, 9);   // 平年は旧の式と同じ
-        Assert.True(good.Market < good.Old * 0.96, $"豊作で市場の需要が減らない {good.Market} vs {good.Old}");   // 追記 2：豊作は自給の産出が増える＝市場の需要は減る（決済の段の sub と同じ向き）
-        Assert.Equal(good.Old - good.Extra * 0.3, good.Market, 9);   // 手の算術：自給の増え分 (1.3−1.0) だけ減る
+        // (2104) c315ss 自給を先に（台帳 A114）：豊作でも必要より多くは食べない（ĥ＝min(h,1)）＝市場の需要は平年と同じ・余りは売る道で市場の供給へ（旧＝自給の増え分だけ需要が減る）
+        Assert.True(good.Extra > 0, "前提：自給のある層がいない");
+        Assert.Equal(good.Old, good.Market, 9);
         // 凶作の増え方の手の算術：Σ Size×E×自給率×(1−0.7) だけ増える
         Assert.Equal(bad.Old + bad.Extra * 0.3, bad.Market, 9);
     }

@@ -332,3 +332,6 @@
 // ⚠既定値付きの末尾追加なので world.json は無改修で通る（System.Text.Json がコンストラクタ既定を使う）   // Coastal＝沿岸/河港州＝世界市場と直接交易できる港州（IsPort）。改修2026-06-28：都市名ハードコード(PortCities)を**一次データ化**＝改名耐性・網羅性向上（gen_world.py の COASTAL で付与）
 ````
 
+
+## (2104) c315ss 自給を先に（台帳 A114）
+- 国ごとの農民の自給率 PeasantSubsistence（既定 0.7・world.json の peasantSubsistence 4 か所）を消した。

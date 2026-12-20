@@ -98,21 +98,22 @@ public class SubstInstrumentTests
         Assert.True(matched >= 3, $"labor_s と突き合わせた行が少ない {matched}");
     }
 
-    /// <summary>S3：開幕の比。自給率 0.7 の州で Σ導いた自給（D1）÷Σ名目の自給が帯の中、D2 の比は小さい（D2 の基準では開幕の自給が再現しない）。</summary>
+    /// <summary>S3：開幕の比。(2104) c315ss 自給を先に（台帳 A114）で割合の基準（開幕の割合 0.7）が消えた＝旧の〈自給率 0.7 の州で D1÷名目が 0.90〜1.15〉は旧の規則の較正の番人なので、
+    /// 新しい規則の性質へ書き換えた：開幕の四半期に農家の層のいる州の大半で自給の割合（subRateWeighted＝α）が 1（労働が足りる）・D2 の導いた自給は D1 より小さい（旧の番人から残る性質）。</summary>
     [Fact]
     public void 開幕の比はD1で1に近くD2では遠い()
     {
         var (dir, _) = Run(1789UL, 1);
         var rows = Rows(System.IO.Path.Combine(dir, "subst_s1789.tsv"), Instruments.SubstHeaderText);
-        double d1 = 0, d2 = 0, nom = 0; int n = 0;
+        double d1 = 0, d2 = 0; int n = 0, full = 0;
         foreach (var r in rows)
         {
-            if (Math.Abs(D(r, "subRateWeighted") - 0.7) > 0.005 || double.IsNaN(D(r, "derivedD1PerMonth"))) continue;
-            d1 += D(r, "derivedD1PerMonth"); d2 += D(r, "derivedD2PerMonth"); nom += D(r, "nominalSubPerMonth"); n++;
+            if (!(D(r, "subPopK") > 0) || double.IsNaN(D(r, "derivedD1PerMonth"))) continue;
+            d1 += D(r, "derivedD1PerMonth"); d2 += D(r, "derivedD2PerMonth"); n++;
+            if (D(r, "subRateWeighted") == 1.0) full++;
         }
-        Assert.True(n >= 5 && nom > 0, $"自給率 0.7 の州の行が少ない {n}");
-        Assert.InRange(d1 / nom, 0.90, 1.15);
-        // 結果の後の変更 1（事前登録の追記）：D2 の帯 0.30 未満は助走を通した盤面の見積もりで、助走なしの試験の盤面（産出が落ち着いていない）では 0.87 だった＝試験では向きだけ（D2 は D1 より小さい）を見て、帯は ident の生の読み (a) に回した。
+        Assert.True(n >= 5, $"農家の層のいる州の行が少ない {n}");
+        Assert.True(full >= 0.9 * n, $"開幕に労働の足りる州が少ない {full}/{n}");
         Assert.True(d2 < d1, $"D2 の導いた自給が D1 以上 {d2} ≥ {d1}");
     }
 
@@ -127,7 +128,7 @@ public class SubstInstrumentTests
             foreach (var n0 in s.Nations)
             {
                 n0.World.PollTax = 0.5;
-                foreach (var reg0 in n0.World.Regions) foreach (var p0 in reg0.Pops) if ((p0.Closed || p0.IsSoldier) && p0.SubsistenceBasis <= 0) p0.SubsistenceBasis = 0.5;
+                // (2104) c315ss 閉鎖階級と兵士の POP に割合の基準を置く盤面は消した＝自給の割合は毎月の頭が農家の層にだけ書く（基準の欄が無い）
             }
         });   // 最後の四半期の世界の状態は Quarter を呼んだ直後と同じ（計器は何も書き換えない）
         var rows = Rows(System.IO.Path.Combine(dir, "subst_s1789.tsv"), Instruments.SubstHeaderText).Where(r => r["quarter"] == "1").ToList();
@@ -143,7 +144,7 @@ public class SubstInstrumentTests
                 foreach (var p in reg.Pops)
                 {
                     double rent = Math.Max(0, p.LandRentPerMonth.Value);
-                    if (p.SubsistenceBasis > 0)
+                    if (p.SubsistenceShare > 0)   // (2104) c315ss 担い手＝その月の自給の割合 α＞0 の層
                     {
                         subPop += p.Size; farmers += rent;
                         if (!p.IsCommoner) closedSubPop += p.Size;
@@ -170,153 +171,35 @@ public class SubstInstrumentTests
         Assert.True(checkedRows >= 10, $"突き合わせた行が少ない {checkedRows}");
         Assert.True(valueAll > 0 && (pollAll > 0 || incAll > 0 || othersAll > 0), "材料が全て 0＝何もしない計器で緑にならない");
         Assert.True(pollAll > 0, "人頭税の請求が全て 0＝述語（平民だけ）の試験にならない");
-        Assert.True(closedSubPop > 0, "Subsistence を置いた閉鎖階級・兵士が無い＝述語の試験にならない");
+        Assert.Equal(0.0, closedSubPop);   // (2104) c315ss 担い手は農家の層だけ（平民）＝閉鎖階級と兵士は担い手にならない（旧の盤面の述語の試験は置けない）
     }
 
-    /// <summary>★(849) 自給の段 2 の末尾の列を、旗 0 と旗 1 の両方で読む（助走 1 四半期を通す）。旗 1：計器が自分で焼いた ρ・自分で数えた食べる割合と失業 (b′) がエンジンと 1e-9 で一致（G2・G3a・G4 の型）。
-    /// 旗 0：エンジンの印は OpeningShare のまま・食べる割合は欄そのもの・計器の反実仮想の食べる割合はエンジンと違う（門が旗 0 で落ちる）。</summary>
+    /// <summary>(2104) c315ss 自給を先に（台帳 A114）の列 ss*（段 2 の焼きの列 s2* と段 3-0 の列 s3* は機構ごと消えたので、その試験〔段 2 の列・s3 の 6 本〕をこの 1 本へ書き換えた）。
+    /// 計器は自分で農家の層・作物の行・需要の門・製法の鎖を組む＝エンジンの食べた量（州の LastSubsistenceOutput）と計器の α×ĥ×N が合う。平年の州（ĥ＝1・α＝1）では食べた量＝必要 N（世帯の主食の分を作る）。
+    /// 何もしない実装（割合の基準のまま＝食べた量が必要の 0.7 前後）では ĥ＝1 の行で食べた量÷必要＝1 が立たない（突然変異 M12・M11 と同じ向き）。</summary>
     [Fact]
-    public void 自給の段2の列は計器とエンジンを並べる()
+    public void 自給を先にの列は計器とエンジンを並べる()
     {
-        const double flag = 1.0;
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_subst2_" + Guid.NewGuid().ToString("N"));
-        var sim = Two(1791UL);
-        sim.StartWarmup(quartersOverride: 1);
-        Instruments.Configure(dir, "*");
-        try { for (int q = 0; q < 2; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1791UL, q); } }
-        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        var rows = Rows(System.IO.Path.Combine(dir, "subst_s1791.tsv"), Instruments.SubstHeaderText).Where(r => r["quarter"] == "1" && r["s2RhoSource"] == "1").ToList();
-        Assert.True(rows.Count >= 20, $"計器が焼いた州が少ない {rows.Count}");
-        int sigDiff = 0, eNeg = 0;
-        foreach (var r in rows)
-        {
-            double se = D(r, "s2SigmaEngine"), si = D(r, "s2SigmaInst"), ub = D(r, "s2UnempB"), ue = D(r, "s2UnempEngine"), e = D(r, "s2EEnd");
-            if (flag > 0)
-            {
-                Assert.Equal("2", r["s2BasisKind"]);
-                Assert.True(Math.Abs(se - si) <= 1e-9, $"食べる割合が計器と違う {se} vs {si}");
-                Assert.True(D(r, "s2BakeRhoRelDiff") <= 1e-9 && D(r, "s2BakeSigmaDiff") <= 1e-9, "焼いた月の ρ か食べる割合が計器と違う");
-                if (e > 0) Assert.True(Math.Abs(ue - ub) <= 1e-9, $"失業が (b′) と違う {ue} vs {ub}");
-                else { eNeg++; Assert.True(ue <= 1e-12, $"必要量に届かない売れ残りを失業と数えた {ue}"); }
-            }
-            else
-            {
-                Assert.Equal("0", r["s2BasisKind"]);
-                Assert.Equal(D(r, "s2BasisEngine"), se);
-                if (Math.Abs(se - si) > 1e-6) sigDiff++;
-            }
-        }
-        if (flag > 0) Assert.True(eNeg >= 10, $"下側の州が少ない {eNeg}");
-        else Assert.True(sigDiff >= rows.Count / 2, $"旗 0 で計器の反実仮想とエンジンの食べる割合が同じ＝門が旗 0 で落ちない {sigDiff}/{rows.Count}");
-    }
-
-    // ---- (1317) 段 3-0 の器：s3 の列。期待値は試験の中で手の式から作る（計器の関数の式を写さない）。事前登録 measurements/m1317_20261123_prereg_s3.txt の 1〜7。
-    private static readonly string[] S3Names = ["s3SrawInst", "s3HarvestInst", "s3QInst", "s3DInst", "s3EInst", "s3EWheatInst", "s3ESoldShareInst", "s3EValueInst", "s3KappaInst", "s3KappaEInst",
-        "s3UnempNewInst", "s3EatPerCapInst", "s3LandTaxPeasantInst"];
-
-    [Fact]
-    public void s3の見出しは13本で末尾に並ぶ()
-    {
-        var h = Instruments.SubstHeaderText.Split('\t');
-        int hl = Instruments.SubstHlHeaderText.Split('\t').Length;   // (1838) c249hl：s3 の後ろ（右端）に λ の流れの列を足した＝s3 の位置は末尾から hl の列の数だけ前
-        Assert.Equal(6, hl);
-        Assert.Equal(13, S3Names.Length);
-        Assert.Equal(S3Names, h.Skip(h.Length - hl - 13).Take(13).ToArray());
-        Assert.Equal(h.Length, h.Distinct().Count());
-        Assert.Equal("s2NewOverOld", h[h.Length - hl - 14]);   // 既存の列の並びは変えない（s3 は s2 の後ろ）
-    }
-
-    [Fact]
-    public void s3は手で置いた盤面で式どおり()
-    {
-        // 2 財：g1（必要量 0.25・f=1・売る財へ換算 0.5・売れ行き 0.4・値段 3）・g2（必要量 0.125・f=0.5）。人数 8＝必要量×人数 3
-        var st = new[] { new Instruments.S3Staple(0.25, 1.0, 0.4, 3.0, 0.5, true), new Instruments.S3Staple(0.125, 0.5, 0.9, 7.0, 1.0, false) };
-        var r = Instruments.SubstS3Calc(rho: 1.0, u: 3.0, t: 1.5, cap: 10.0, size: 8.0, st);
-        double sraw = 1.0 * 3.0 * 1.5 / 3.0;                 // 1.5
-        double fbar = (0.25 * 1.0 + 0.125 * 0.5) / 0.375;    // 必要量加重の f
-        double q = 2.0 * 1.5 * 1.0 + 1.0 * 1.5 * 0.5;        // 3.75（g1 は x=1.5・g2 は x=0.75）
-        double d = 2.0 * 1.0 + 1.0 * 0.75;                   // 2.75
-        double e = 2.0 * 0.5;                                // g1 だけ余る 1.0
-        double lneed = 3.0 / (1.0 * 1.5 * fbar);             // 2.4（f を入れる）
-        Assert.Equal(sraw, r.Sraw, 12); Assert.Equal(fbar, r.Harvest, 12);
-        Assert.Equal(q, r.Q, 12); Assert.Equal(d, r.D, 12); Assert.Equal(e, r.E, 12);
-        Assert.Equal(0.5, r.EWheat, 12);                     // 余り 1.0×換算 0.5
-        Assert.Equal(0.4, r.ESoldShare, 12);                 // 余りは g1 だけ＝売れ行き 0.4
-        Assert.Equal(0.5 * 3.0, r.EValue, 12);
-        Assert.Equal(1.0 - 2.4 / 10.0, r.Kappa, 12);
-        Assert.Equal(e / q, r.KappaE, 12);
-        Assert.Equal((3.0 - lneed) / 10.0 * (1.0 - 0.4), r.UnempNew, 12);   // 0.036（Lneed に f を入れないと 0.06）
-        Assert.Equal(d / 8.0, r.EatPerCap, 12);
-        Assert.True(Math.Abs(r.UnempNew - 0.06) > 1e-3);     // Lneed に f を入れない値 0.06 とは別
-        // ρ が nan（焼かれていない州）なら全て nan
-        var n = Instruments.SubstS3Calc(double.NaN, 3.0, 1.5, 10.0, 8.0, st);
-        Assert.True(double.IsNaN(n.Sraw) && double.IsNaN(n.Q) && double.IsNaN(n.UnempNew) && double.IsNaN(n.Kappa));
-    }
-
-    [Fact]
-    public void s3はσrawが1未満なら余りが厳密に0()
-    {
-        var st = new[] { new Instruments.S3Staple(0.25, 1.0, 0.4, 3.0, 0.5, true), new Instruments.S3Staple(0.125, 1.0, 0.9, 7.0, 1.0, false) };
-        var r = Instruments.SubstS3Calc(1.0, 1.5, 1.5, 10.0, 8.0, st);   // σraw＝0.75
-        Assert.Equal(0.75, r.Sraw, 12);
-        Assert.Equal(0.0, r.E); Assert.Equal(0.0, r.EWheat); Assert.Equal(0.0, r.EValue);
-        Assert.Equal(0.0, r.ESoldShare);                     // ΣE＝0 の時の s_E は 0
-        Assert.Equal(0.0, r.KappaE);
-        Assert.Equal(r.Q, r.D, 12);
-        Assert.Equal(0.75 * 3.0, r.D, 12);                   // 必要量×人数 3 の 0.75
-    }
-
-    [Fact]
-    public void s3は凶作で食べる量がσrawかけるfで決まる()
-    {
-        // 凶作：σraw＝1.2・f＝0.7＝今の sub は GoodNeed×min(1,1.2)×0.7＝1.4 だが、新しい D は GoodNeed×min(1,0.84)＝0.84×GoodNeed
-        var bad = new[] { new Instruments.S3Staple(0.5, 0.7, 0.0, 1.0, 1.0, false) };
-        var r = Instruments.SubstS3Calc(1.0, 1.6, 1.5, 10.0, 4.0, bad);   // 1×1.6×1.5÷(0.5×4)＝1.2
-        Assert.Equal(1.2, r.Sraw, 12);
-        Assert.Equal(0.84 * 2.0, r.D, 12); Assert.Equal(0.0, r.E);
-        Assert.NotEqual(2.0 * 1.0 * 0.7, r.D);
-    }
-
-    [Fact]
-    public void s3は豊作で余りが立ち売れ行きと失業の式に入る()
-    {
-        // 豊作：σraw＝0.9・f＝1.2＝x＝1.08＝余りは 0.08×GoodNeed（今の規則は σraw＜1 で余りを数えない）
-        var good = new[] { new Instruments.S3Staple(0.5, 1.2, 0.5, 2.0, 1.0, false) };
-        double sraw = 1.0 * 1.2 * 1.5 / 2.0;                 // 0.9
-        var g2 = Instruments.SubstS3Calc(1.0, 1.2, 1.5, 10.0, 4.0, good);
-        Assert.Equal(sraw, g2.Sraw, 12);
-        Assert.Equal(0.08 * 2.0, g2.E, 12); Assert.Equal(1.0 * 2.0, g2.D, 12); Assert.Equal(0.5, g2.ESoldShare, 12);
-        Assert.Equal(0.08 * 2.0 * 2.0, g2.EValue, 12);
-        // 売れ行き 1（余りが全て売れる）なら失業は 0・f＝0 でも nan にならない
-        var all = new[] { new Instruments.S3Staple(0.5, 1.2, 1.0, 2.0, 1.0, false) };
-        Assert.Equal(0.0, Instruments.SubstS3Calc(1.0, 1.2, 1.5, 10.0, 4.0, all).UnempNew, 12);
-        var zero = new[] { new Instruments.S3Staple(0.5, 0.0, 1.0, 2.0, 1.0, false) };
-        var z = Instruments.SubstS3Calc(1.0, 1.2, 1.5, 10.0, 4.0, zero);
-        Assert.Equal(0.0, z.UnempNew); Assert.False(double.IsNaN(z.Kappa)); Assert.Equal(0.0, z.D);
-    }
-
-    [Fact]
-    public void s3の列は実走で式の関係を保つ()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_subst3_" + Guid.NewGuid().ToString("N"));
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_substss_" + Guid.NewGuid().ToString("N"));
         var sim = Two(1791UL);
         sim.StartWarmup(quartersOverride: 1);
         Instruments.Configure(dir, "*");
         try { for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1791UL, q); } }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        var rows = Rows(System.IO.Path.Combine(dir, "subst_s1791.tsv"), Instruments.SubstHeaderText).Where(r => r["s2RhoSource"] == "1" && r["quarter"] != "0").ToList();
-        Assert.True(rows.Count >= 20, $"焼いた州が少ない {rows.Count}");
-        int sr = 0;
+        var rows = Rows(System.IO.Path.Combine(dir, "subst_s1791.tsv"), Instruments.SubstHeaderText).Where(r => r["quarter"] != "0" && D(r, "ssNeedInst") > 0).ToList();
+        Assert.True(rows.Count >= 20, $"農家の層のいる州が少ない {rows.Count}");
+        int full = 0;
         foreach (var r in rows)
         {
-            double sraw = D(r, "s3SrawInst"), q = D(r, "s3QInst"), d = D(r, "s3DInst"), e = D(r, "s3EInst");
-            Assert.False(double.IsNaN(sraw) || double.IsNaN(q) || double.IsNaN(d) || double.IsNaN(e), "焼いた州で s3 が nan");
-            Assert.True(Math.Abs(q - (d + e)) <= 1e-9 * Math.Max(1.0, q), $"Q≠D＋E {q} {d} {e}");
-            Assert.True(e >= 0 && d >= 0);
-            Assert.True(D(r, "s3EatPerCapInst") <= D(r, "stapleNeedPerCapita") + 1e-9, "食べる量が必要量を超えた");
-            double u = D(r, "s3UnempNewInst"); Assert.True(u >= 0 && u <= 1);
-            if (sraw > 0) sr++;
+            double a = D(r, "ssAlpha"), hh = D(r, "ssHhat"), need = D(r, "ssNeedInst"), eatE = D(r, "ssEatenEngine"), eatI = D(r, "ssEatenInst");
+            Assert.InRange(a, 0.0, 1.0);
+            Assert.True(Math.Abs(D(r, "ssFoodNeedEngine") / need - 1.0) <= 0.2, "その月の必要と四半期の末の必要が桁で違う");
+            Assert.True(Math.Abs(eatE - eatI) <= 1e-9 * Math.Max(1.0, eatI), $"食べた量が計器とエンジンで違う {eatE} vs {eatI}");
+            Assert.True(D(r, "ssLstarInst") > 0, "要る労働が 0");
+            Assert.True(D(r, "ssSurplusInst") >= 0 && D(r, "ssOverlap") >= 0);
+            Assert.InRange(D(r, "ssLandInst"), 0.0, 1.0);
+            if (a == 1.0 && hh == 1.0) { full++; double fn = D(r, "ssFoodNeedEngine"); Assert.True(Math.Abs(eatE / fn - 1.0) <= 1e-9, $"平年で食べた量が必要と違う {eatE}/{fn}"); }
         }
-        Assert.True(sr >= 10, $"σraw が正の州が少ない＝何もしない計器で緑にならない {sr}");
+        Assert.True(full >= 10, $"平年で労働の足りる州が少ない {full}");
     }
 }

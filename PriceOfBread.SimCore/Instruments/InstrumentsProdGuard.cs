@@ -54,6 +54,19 @@ public static partial class Instruments
         a.MadeBook[s.GoodId] += qty;
     }
 
+    /// <summary>(2104) c315ss 自給を先に：豊作の余り F（作り手の行でない農家の層の作物）が市場へ出た量を作った量の帳に入れる（帳と LastProduced の差の列を保つ・計器だけ）。</summary>
+    internal static void ProdGuardSurplus(World w, Region r, int g, double qty)
+    {
+        if (Tg.BuyShadow)
+        {   // 追記 2：作り手ごとの〈その月に作った量〉の口と同じ締めで、州の財ごとの余り F も残す（読む口 SurplusOf・作り手の和＋余り＝その月に作った量）
+            var m = MadeOutAccs.GetValue(r, _ => new MadeOutAcc());
+            if (m.CurF.Length < r.Markets.Length) System.Array.Resize(ref m.CurF, r.Markets.Length);
+            m.CurF[g] += qty;
+        }
+        if (!Wants("prodguard_s")) return;
+        ProdGuardAccOf(w, r).MadeBook[g] += qty;
+    }
+
     /// <summary>清算の配り率の行から（1 回目の市場だけ・INS のときだけ）：財 <paramref name="gi"/> の注文の合計・再開の注文・戻しの前の配る比。</summary>
     internal static void ProdGuardMarket(World w, Region r, int gi, double need, double trickle, double rationNow)
     {
@@ -209,6 +222,7 @@ public static partial class Instruments
     sealed class MadeOutAcc
     {
         public Dictionary<Producer, double> Cur = new(ReferenceEqualityComparer.Instance), Last = new(ReferenceEqualityComparer.Instance);
+        public double[] CurF = [], LastF = [];   // (2104) c315ss 州の財ごとの豊作の余り F（作り手の行でない農家の層の作物）
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MadeOutAcc> MadeOutAccs = new();
 
@@ -227,9 +241,15 @@ public static partial class Instruments
         var a = MadeOutAccs.GetValue(r, _ => new MadeOutAcc());
         (a.Last, a.Cur) = (a.Cur, a.Last);
         a.Cur.Clear();
+        (a.LastF, a.CurF) = (a.CurF, a.LastF);
+        System.Array.Clear(a.CurF);
     }
 
     /// <summary>作り手 <paramref name="p"/> が最後に締めた月に作った量（作らなかった・まだ締めていない作り手は 0）。</summary>
     internal static double MadeOf(Region r, Producer p)
         => MadeOutAccs.TryGetValue(r, out var a) ? a.Last.GetValueOrDefault(p) : 0.0;
+
+    /// <summary>(2104) c315ss 州 <paramref name="r"/> の財 <paramref name="g"/> の豊作の余り F の、最後に締めた月の量（余りの無い財・まだ締めていない州は 0）。作り手の MadeOf の和＋これ＝その月に作った量（市場の LastProduced）。</summary>
+    internal static double SurplusOf(Region r, int g)
+        => MadeOutAccs.TryGetValue(r, out var a) && g >= 0 && g < a.LastF.Length ? a.LastF[g] : 0.0;
 }

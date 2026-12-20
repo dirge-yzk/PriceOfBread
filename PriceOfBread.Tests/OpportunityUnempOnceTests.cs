@@ -161,7 +161,8 @@ public class OpportunityUnempOnceTests
         var labor = new System.Collections.Generic.HashSet<(int, int)>();
         for (int ri = 0; ri < b.World.Regions.Count; ri++)
             foreach (var pr in b.World.Regions[ri].Producers)
-                if (Catalog.IsLaborGood(pr.GoodId) && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < b.World.Regions[ri].Pops.Count && b.World.Regions[ri].Pops[pr.LaborPopIndex].IsCommoner)
+                if (Catalog.IsLaborGood(pr.GoodId) && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < b.World.Regions[ri].Pops.Count && b.World.Regions[ri].Pops[pr.LaborPopIndex].IsCommoner
+                    && !(b.World.Regions[ri].Pops[pr.LaborPopIndex].SubsistenceShare > 0))   // (2104) c315ss ㊴ 母集合：主食を自分の畑で作って食べる農家の層（自給の割合＞0）は稼ぎ→買い→充足の道の外（主食は市場を通らない）
                     labor.Add((ri, pr.LaborPopIndex));
         const double bufM = 2.0;   // 労働の層の貯蓄を月の稼ぎの 2 倍へ（事前登録で固定）
         foreach (var s in new[] { a, b, c0 })

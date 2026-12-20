@@ -18,6 +18,9 @@ public class UrbanFlowRealTests
 
     static readonly int[] Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
     static readonly double[] Need = [0.55, 0.20, 0.25, 0.06, 0.04];   // goods.json の主食 5 財の基礎の必要量（literal・FoodLedgerTests と同じ）
+    // (2104) c315ss 作れるかの印 k：主食の作物（パンは麦・他は自分）の作り手の行が州にあるか（盤面は開幕の州＝眠りの行は無い前提）。Fill＝ΣE÷Σ作れるE。
+    static readonly Func<Region, bool>[] K = [.. new[] { Catalog.WheatId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId }.Select(c => (Func<Region, bool>)(r => r.Producers.Any(s => s.GoodId == c)))];
+    static double Fill(Region r) { double e = 0, ek = 0; for (int i = 0; i < Need.Length; i++) { e += Need[i]; if (K[i](r)) ek += Need[i]; } return ek > 0 ? e / ek : 0; }
 
     /// <summary>英国の開幕の州に 1 か月だけ消費を回す（収穫係数 1・在庫は十分・値段＝ratio×参照価格）。</summary>
     static (World W, Region R) Month(double[] ratio, int months = 1, double harvest = 1.0)
@@ -45,10 +48,11 @@ public class UrbanFlowRealTests
         foreach (var p in r.Pops)
         {
             // 手の算術：自給で満たす量＝必要量(財ごと)×規模×自給率（収穫係数 1）・値段＝ratio×参照価格。★(713) urb4：食べられる量＝必要量で切る（自給率≦1・収穫係数 1 の盤面では切りは効かない＝値は (706) と同じ）
+            // (2104) c315ss 自給を先に：食べた量＝必要量×規模×α×k×ĥ×(ΣE÷Σ作れるE)（作れる主食で籠を埋める・ĥ＝1）・財ごとの切りは無い（食べた量の和＝必要の和）。
             double expect = 0;
-            for (int i = 0; i < Staples.Length; i++) expect += Math.Min(Need[i] * p.Size * p.SubsistenceShare, Need[i] * p.Size) * ratio[i] * Catalog.RefPrices[Staples[i]];
+            for (int i = 0; i < Staples.Length; i++) if (K[i](r)) expect += Need[i] * p.Size * p.SubsistenceShare * Fill(r) * ratio[i] * Catalog.RefPrices[Staples[i]];
             Assert.Equal(expect, p.SubsistenceValuePerMonth.Value, 9);
-            if (p.SubsistenceBasis > 0) { farmers++; Assert.True(p.SubsistenceValuePerMonth.Value > 0, "前提：自給のある POP の欄が 0"); }
+            if (p.SubsistenceShare > 0) { farmers++; Assert.True(p.SubsistenceValuePerMonth.Value > 0, "前提：自給のある POP の欄が 0"); }
             else Assert.Equal(0.0, p.SubsistenceValuePerMonth.Value);
         }
         Assert.True(farmers >= 1, "前提：自給率の正の POP が無い");
@@ -57,26 +61,19 @@ public class UrbanFlowRealTests
     [Fact]
     public void 自給の値は必要量で切る_豊作で自給の量が必要量を超えても食べられる分だけ()
     {
-        // ★(713) urb4：収穫係数 4（豊作）＝自給で満たす量 必要量×自給率×4 が必要量を超える POP がある。値打ちは食べられる量（必要量）までで切る（met と同じ上限）。
-        double[] ratio = [2.0, 0.5, 1.0, 3.0, 1.5];
-        const double harvest = 4.0;
-        var (_, r) = Month(ratio, 1, harvest);
-        int capped = 0;
-        foreach (var p in r.Pops)
+        // (2104) c315ss 自給を先に：食べる分の収穫係数 ĥ＝min(h,1)＝豊作でも必要より多くは食べない（余りは売る道で市場へ）＝自給の値は平年と 1 ビットも違わない。
         {
-            double expect = 0, uncapped = 0;
-            for (int i = 0; i < Staples.Length; i++)
+            double[] ratio = [2.0, 0.5, 1.0, 3.0, 1.5];
+            var (_, rn) = Month(ratio, 1, 1.0);
+            var (_, rh) = Month(ratio, 1, 4.0);
+            int farm = 0;
+            for (int i = 0; i < rn.Pops.Count; i++)
             {
-                double px = ratio[i] * Catalog.RefPrices[Staples[i]];
-                double raw = Need[i] * p.Size * p.SubsistenceShare * harvest;   // 手の算術（goods.json の必要量の literal）
-                double need = Need[i] * p.Size;
-                expect += (raw < need ? raw : need) * px;
-                uncapped += raw * px;
+                Assert.Equal(BitConverter.DoubleToInt64Bits(rn.Pops[i].SubsistenceValuePerMonth.Value), BitConverter.DoubleToInt64Bits(rh.Pops[i].SubsistenceValuePerMonth.Value));
+                if (rh.Pops[i].SubsistenceShare > 0) farm++;
             }
-            Assert.Equal(expect, p.SubsistenceValuePerMonth.Value, 9);
-            if (expect < uncapped - 1e-9 * (1 + uncapped)) capped++;
+            Assert.True(farm >= 1, "前提：自給のある POP が無い");
         }
-        Assert.True(capped >= 1, "前提：自給の量が必要量を超える POP が無い（収穫係数 4 で自給率 0.25 超の POP が要る）");
     }
 
     [Fact]
@@ -88,7 +85,7 @@ public class UrbanFlowRealTests
         int n = 0;
         for (int i = 0; i < r1.Pops.Count; i++)
         {
-            if (!(r1.Pops[i].SubsistenceBasis > 0)) continue;
+            if (!(r1.Pops[i].SubsistenceShare > 0)) continue;
             // 2 か月目も同じ盤面の値段＝1 か月ぶんと同じ値（積み上がっていない）
             Assert.Equal(r1.Pops[i].SubsistenceValuePerMonth.Value, r2.Pops[i].SubsistenceValuePerMonth.Value, 9);
             n++;

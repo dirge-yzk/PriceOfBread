@@ -28,7 +28,7 @@ public static partial class Instruments
                 if (ir > 0) rent += ir;
                 if (p.ClassId != PopClass.Worker) continue;
                 workerPop += p.Size;
-                double sub = p.SubsistenceBasisKind == SubsistenceBasisKind.Productivity ? p.SubsistenceShare : p.SubsistenceBasis; sub = PoliticalQuantities.Clamp01(sub);
+                double sub = p.SubsistenceShare; sub = PoliticalQuantities.Clamp01(sub);
                 double dep = p.Size * (1.0 - sub);
                 double fill = p.SupplyFill;
                 wage += dep; unmet += dep * (1.0 - fill); fillW += p.Size * fill;
