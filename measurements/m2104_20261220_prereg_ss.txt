@@ -174,3 +174,9 @@ C4 ㊴ 軌道に依る前提（接触の数）：DiscoveryScoreTests〈思想の
    種の選び直しでは前提が立たない＝盤面を 1 四半期進めてから測る。Assert の文と閾値 5 は変えない。記録：序盤の 2 四半期目の英の売り先が 8〜10→1〜4（世界の変化・A113 の記録・合流の M で序盤の貿易を基線と並べて読むことを頼む）。
 C5 ★(764) 軌道の値の写し：NationalConsciousnessRemovedTests.T2_戦時の徴兵 213.6907468215899→215.98630658260964（書き換えの名簿に無かった＝結果の後の取り直しと名乗る）。
 C6 結果を見た後に置いた下限：C1 の対照の件数〈F を足した組〉は 5 で書いて実測 4 で赤＝下限を 2 へ（新しく足した対照の Assert だけ・保存の Assert は同じ）。
+
+── 追記 4（12-20・全試験の結果）──
+D1 1 回目（木 de2c0438e・11:18〜11:46）：4311 本で赤 7（追記 3 の C1〜C5）・走査の束 287 緑・FullLength 6 緑・savetest と leakhunt は OK。
+D2 直しの後に SimCore（計器 InstrumentsProdGuard.cs だけ）が変わった＝⑤′ で全試験を回し直した（木 8800b19d7・11:46〜12:13）：4311 本で合格 4310・赤 0・飛ばし 1（前からの InstrumentHookClosureTests）・走査の束 287 緑・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+   --list-tests の数 4311（Tests 3948＋Tests.Ui 363）＝分けの和と一致。腕 Z に渡す --tests-delta は +5（ident.cfg の 4306→4311）。同時に走っていた重い仕事：1 回目は突然変異 M7b のビルドと試験（約 5 分）・2 回目は無し。
+D3 腕 Z に渡す宣言（ident.sh の旗の字のまま）：--grown-ok subst_s（ss 列 13 本・右端に ssLandInst）・--tests-delta 5・--added-tables なし・--cost-allow なし。挙動の線なので恒等の判定の対象ではない。
