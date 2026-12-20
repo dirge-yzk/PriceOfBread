@@ -49,6 +49,7 @@ def ratio(a, b):
 
 
 def main():
+    sys.stdout.reconfigure(newline="\n")   # measurements/ は LF
     base, arm, s0, n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
     sb = ["wageGain", "excessSum", "eligN", "uhN", "uhHeadsWin", "uhHeadsAct", "uhAbsDiff", "uhHeadsScaleNow"]
     fs = ["headsSum"]

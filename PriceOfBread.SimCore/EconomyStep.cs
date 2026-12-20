@@ -2040,6 +2040,7 @@ public static class EconomyStep
             region.StateSpent[(int)TreasuryCat.Army] += pay;
         }
 
+        if (insOn) Instruments.UhPre(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：窓の頭数を締めの前に控える（計器だけ）
         // 投入充足率を更新（次期の産出を制約。最も不足する投入が律速＝リービッヒ・§9-A 注2）。
         // 産出の床は撤廃（無から有を禁じる＝投入ゼロなら産出ゼロ）。デッドロックは入力需要の「再点火トリクル」で防ぐ
         // （死んだ工場も採算が合えば小さな入力需要を出す→入力財の価格が上がる→上流が蘇る。封鎖・独立からの回復）。
@@ -2080,6 +2081,7 @@ public static class EconomyStep
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
         // 植民地格でない州・世界の無い試験・不在地主の居ない国は null＝何もしない。〔履歴 EconomyStep.cs#326〕
         double[]? absentee = world is not null && region.Tier == RegionTier.Colonial && Colonial.AbsenteeOwner(world, region) is not null ? new double[region.Pops.Count] : null;
+        if (insOn) Instruments.UhPost(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：組合の Prepare が読む頭数を窓の頭数と並べる（計器だけ）
         // 旗 0／禁止の国は何も計算しない。〔履歴 EconomyStep.cs#327〕
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
