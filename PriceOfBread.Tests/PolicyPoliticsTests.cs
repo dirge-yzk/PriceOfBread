@@ -1266,9 +1266,12 @@ public class PolicyPoliticsTests
         //   重税の充足の差が 3 つの助走の合計で +0.0020（旗 0 は 5 つの助走の診断で −0.0311）。闘争度の向きは強く残る（合計 +0.23／旗 0 は +0.13）＝鎖の末端（実税→闘争度）は生きている。
         //   充足の差は〈税が取りきれる余力〉に依る創発の大きさで、機構の有無ではない（テストの層＝機構と創発）。差は失敗の文言の数で見る。
         Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（3 つの助走の相対の差の合計 {dSav:F4}・充足の差の合計 {dSat:F4}＝記録）＝C3の鎖（実税→可処分所得）が切れている");
-        // ★(1310) 鎖の終わりは不満度（闘争度の差 dMil は記録）。閾値 0.25 は AI の案・結果の後の閾値（Politics.cs の生活の項〈参照点が遅れて追う〉の観測の比 0.53〜0.55 の約半分・確証なし）。
-        Assert.True(dDisc > 0.25 * -dSat, $"重税なのに不満度が上がらない（3 つの助走の差の合計 {dDisc:F4}・充足の差 {dSat:F4}・闘争度の差 {dMil:F4}＝記録）＝C3の鎖（生活苦→不満度）が切れている{diagSteps}");
-        Assert.True(dSat < 0, $"重税なのに充足が下がらない（3 つの助走の差の合計 {dSat:F4}）＝C3の鎖（可処分所得→充足）が切れている");   // ★(533) 強い形へ戻した（下の注）
+        // ★(2117) c318tc 単体へ移した（★(826) ② の型・区分＝Assert を消す〈単体へ移した〉）：充足の差 dSat と不満度の差 dDisc の閾値の Assert は、世界の比の揺れの上にあった。
+        //   項ごとの読み（measurements/m2117_20261220_tc_terms.tsv）：基線と医薬品の作り方を変えた木で dSat は −0.0019 と −0.0037・差の動きの 98% は医薬品・キニーネの外の項（割合 0.05＜0.5）＝世界の比の揺れ。
+        //   さらに可処分所得→充足は与信（Bank.Lend）が挟まり、大衆の貯蓄の 9 割を国庫へ移しても充足は動かない（充足 0.2579→0.2581）＝2 本の世界の差で読む鎖ではない。
+        //   鎖の主張は TaxChainMechanismTests（段 1＝実税→貯蓄・段 3 と 4＝充足→生活苦→不満度・盤を試験の中で置く・閾値は係数から手で作る）が持つ。ここは前提の Assert と dSav の向き（対照）だけを残し、dSat・dDisc・dMil は値を書き出す（POB_TC_RECORD に道を渡した時だけ）。
+        if (System.Environment.GetEnvironmentVariable("POB_TC_RECORD") is { Length: > 0 } rec)
+            System.IO.File.AppendAllText(rec, $"{investExtrapolationWeight?.ToString() ?? "既定"}\tdSat={dSat:G9}\tdDisc={dDisc:G9}\tdMil={dMil:G9}\tdSav={dSav:G9}\t{diagSteps}\n");
     }
 
     [Fact]
