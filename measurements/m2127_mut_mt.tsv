@@ -1,0 +1,4 @@
+突然変異	変えた行	赤の Assert	bad/checkedN	予言
+基線(μ0)	無し	緑(3本合格)	0	緑
+μ1 全部を戻す	EconomyStep.cs madeAtClearing を常に偽	(c) 本体 bad==0	141/6046	(c) で赤＝一致
+μ2 半分	EconomyStep.cs :2051 の条件 !madeAtClearing を消す	(c) 本体 bad==0	125/6042	(c) で赤＝一致

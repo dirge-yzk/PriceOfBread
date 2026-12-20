@@ -156,20 +156,22 @@ public class MadeOutputClearingTests
                         oldMin = Math.Min(oldMin, r.Markets[inp.GoodId].LastRation.Value);
                     }
                     if (!plain) continue;
+                    // (2127) c320mt 母集合は作った量÷計画（MadeOf÷Output）とその月の配り率の最小の差で選ぶ。確かめる値 LastInputFill では選ばない（結果の値で母集合を選ぶと、旧の最小を読む壊れた実装は母集合から外れて緑のままになる＝(2115) mc の反証役 v 中）
+                    double madeRatio = made / p.Output;
                     double fillNow = p.LastInputFill;
-                    double gap = Math.Abs(fillNow - oldMin);
-                    if (gap <= 1e-6) continue;   // 清算の比とその月の配り率が同じ作り手は対象外（前提の Assert は下で件数を見る）
-                    lagBoards++;
-                    // 項 1：LastInputFill＝作った量÷計画（清算で作った時の比 FillP）
-                    double rel = Math.Abs(fillNow - made / p.Output) / Math.Max(fillNow, 1e-300);
+                    double gap = Math.Abs(madeRatio - oldMin);
+                    if (gap > 1e-6) { lagBoards++; minGap = Math.Min(minGap, gap); }   // 前の月の比を読む母集合（前提の Assert は下で件数を見る）
+                    // 項 1：made が正で plain な全ての作り手（母集合の外も含む）で LastInputFill＝作った量÷計画（清算で作った時の比 FillP）
+                    double rel = Math.Abs(fillNow - madeRatio) / Math.Max(fillNow, 1e-300);
                     if (rel > 1e-12) bad++;
-                    checkedN++; minGap = Math.Min(minGap, gap);
+                    checkedN++;
                 }
                 Instruments.Quarter(sim, Seed, q);
             }
         }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); try { Directory.Delete(dir, true); } catch { } }
         Assert.True(lagBoards >= 1, $"前提：清算の時に前の月の比を読み、その月の配り率の最小と 1e-6 より違う作り手の件数＝{lagBoards}");
+        Assert.True(checkedN >= lagBoards, $"対照：調べた作り手の件数＝{checkedN}・母集合＝{lagBoards}");
         Assert.True(bad == 0, $"LastInputFill が作った量÷計画（相対 1e-12）と合わない作り手 {bad}/{checkedN}・旧の最小との最小の差 {minGap:E3}");
     }
 }
