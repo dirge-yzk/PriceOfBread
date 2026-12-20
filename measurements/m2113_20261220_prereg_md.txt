@@ -104,3 +104,8 @@
 == 13. 持ち物と重なり（㉞） ==
 - c317md：Catalog.cs:103・SimCore/goods.json の医薬品の項・PriceOfBread.Tests/MedicineHerbalRecipeTests.cs（新）・PriceOfBread.Tests/SulfuricAcidSodaAshTests.cs:204-211（㉜ で名指した物）・scripts/instruments/c317md/・measurements/m2113_*。
 - 他の線：mc＝MadeOutputClearingTests.cs・fn＝FranceTests.cs:106・:111・hj＝Meritocracy.cs・PopDecision.cs ほか＝重ならない。
+
+== 追記 1（実装の後・腕の前・試験 C の盤の日数だけ・2026-12-20 15:41） ==
+- 試験 C の盤を〈1 か月〉から〈2 か月〉にする。理由：新しい表で 30 日回すと充足は 1（果実で届く）だが、1 か月目の計画の Output は開幕の 0 を読む（望み 0）＝作った量 0 のまま（60・90・180 日では緑）。
+  ＝線 B の道（計画は前の月の充足を読む）の 1 か月の遅れで、機構の主張（硫酸とソーダ灰の無い盤で果実で作る）は変えない。Assert の文と閾値（作った量＞0）は変えない。
+- 旗 0 の確かめを突然変異 μ0〈旧の行そのもの〉として足す（2 か月の盤でも旧の行は充足 0＝赤であることを使い捨ての木で確かめる）。

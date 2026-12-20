@@ -100,7 +100,7 @@ public static class Catalog
         new(TeaId, "茶",       GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
         new(CoffeeId, "コーヒー", GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
         new(WaterproofClothId, "防水布",   GoodTier.Daily,        0.05, 0.7, 1.6, [I(RubberId,0.5), I(CottonClothId,0.4)], WearRatePerMonth: 0.02, BaseRecipeName: "ゴム引き"),
-        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(SulfuricAcidId,0.25), I(SodaAshId,0.2028), I(FruitId,0.3)], WearRatePerMonth: 0.03, BaseRecipeName: "製薬"),
+        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(FruitId,1.3740814814814817)], WearRatePerMonth: 0.03, BaseRecipeName: "生薬"),   // (2113) c317md 生薬＝果実だけ（旧 硫酸 0.25・ソーダ灰 0.2028・果実 0.3 と参照の値段で同じ費用・MedicineHerbalRecipeTests が式を番する）
         new(QuinineId, "キニーネ", GoodTier.Daily,        0.04, 0.7, 1.6, [I(CinchonaBarkId,0.5), I(SulfuricAcidId,0.3)], WearRatePerMonth: 0.03),
         new(ApplianceId, "電化製品", GoodTier.Luxury,       0.10, 0.9, 1.3, [I(ElectricityId,0.5), I(MachineryId,0.363), I(CopperId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "電機組立"),
 
