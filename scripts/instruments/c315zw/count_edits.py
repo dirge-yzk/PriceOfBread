@@ -10,7 +10,7 @@ bad = []
 if len(hdr) != 8: bad.append('列の数が 8 でない')
 for r in rows:
     if len(r) != 8: bad.append(f'列の数 {len(r)}：{r[0]}')
-    elif r[4] not in ('★(749)', '前提の置き換え', '試験のバグ㊴', '名簿の外'): bad.append(f'区分が不明：{r[0]} {r[4]}')
+    elif r[4] not in ('★(749)', '★(764)', '前提の置き換え', '試験のバグ㊴', '名簿の外'): bad.append(f'区分が不明：{r[0]} {r[4]}')
     elif r[5] not in ('内', '外'): bad.append(f'名簿が不明：{r[0]}')
 keys = [r[0] for r in rows]
 hs = H.hunks()
@@ -37,7 +37,22 @@ wr = ' '.join(r[7] for r in rows if r[0].startswith('WriterRatchetTests.cs'))
 for n in 'HouseholdReserveItems TransportBuyScans ClaimProducers ConstructionSeen PriceDailyRuns ZeroPopMonth DiploHegemonScans ClearingFills DeadProdOther ZeroPopEmptyMonth'.split():
     if n not in wr: bad.append(f'計算量の宣言の表の名が表に無い：{n}')
 from collections import Counter
+cells = Counter((r[4], r[5]) for r in rows)
 print('区分：', dict(Counter(r[4] for r in rows)), '名簿：', dict(Counter(r[5] for r in rows)))
+# (2108) 予言（measurements/m2108_20261220_prereg_zc.txt [3]）：区分×名簿の件数と、名簿の外の鍵の集合
+EXPECT_CELLS = {('前提の置き換え', '内'): 44, ('★(749)', '内'): 8, ('★(764)', '内'): 4,
+                ('試験のバグ㊴', '内'): 1, ('試験のバグ㊴', '外'): 2, ('名簿の外', '外'): 1}
+EXPECT_OUT = {'FranceTests.cs:112', 'ProductionFlowTests.cs:78', 'DustBoundaryTests.cs:120'}
+if dict(cells) != EXPECT_CELLS: bad.append(f'区分×名簿の件数が予言と違う：{dict(cells)}')
+EXPECT_KEYS = {'★(749)': {f'WriterRatchetTests.cs:{n}' for n in (345, 409, 417, 425, 427, 436, 549, 577)},
+               '★(764)': {'NationalConsciousnessRemovedTests.cs:120', 'NonSeatCostLedgerTests.cs:63', 'SecessionLaborLawInstrumentTests.cs:314', 'ZeroPopSkipTests.cs:21'},
+               '試験のバグ㊴': {'DustBoundaryTests.cs:120', 'InstrumentHookClosureTests.cs:20', 'ProductionFlowTests.cs:78'},
+               '名簿の外': {'FranceTests.cs:112'}}
+for cat, ks in EXPECT_KEYS.items():
+    got = {r[0] for r in rows if len(r) == 8 and r[4] == cat}
+    if got != ks: bad.append(f'区分 {cat} の鍵の集合が予言と違う：増え {sorted(got - ks)}・欠け {sorted(ks - got)}')
+out_keys = {r[0] for r in rows if len(r) == 8 and r[5] == '外'}
+if out_keys != EXPECT_OUT: bad.append(f'名簿の外の鍵の集合が予言と違う：増え {sorted(out_keys - EXPECT_OUT)}・欠け {sorted(EXPECT_OUT - out_keys)}')
 for b in bad: print('赤：', b)
 print('一致' if not bad else f'食い違い {len(bad)} 件')
 sys.exit(1 if bad else 0)
