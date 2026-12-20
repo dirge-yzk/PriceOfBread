@@ -1,0 +1,60 @@
+# (2113) c317md フルスイートの記録（後半の担当 Claude Opus 5.5・SKIPINS=1・SKIPSCAN=0・Tests.Ui 込み）
+## 1 回目（木 5b5cebe0e・15:50〜16:00）＝走査の束で STOP
+# (1426) split suite 木=/d/PoB_work/wt_c317md HEAD=5b5cebe0e 2026-12-20 15:50:55
+list-tests Tests(Category!=FullLength)=3952 分け: H1=36 H2=94 I1=340 I2=441 R=3041 分けの和=3952 Tests.Ui=363 和=4315 FullLength=6
+走査の束 list-tests=287（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=1 失敗!   -失敗:     6、合格:   281、スキップ:     0、合計:   287、期間: 7 m 11 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 9770) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 4232) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 36, declared: 39479) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1442) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 52, declared: 655597) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 1712021) [< 1 ms]
+STOP 走査の番人が赤
+
+## 2 回目（木 5d27c8ade・16:01〜16:41）
+# (1426) split suite 木=/d/PoB_work/wt_c317md HEAD=5d27c8ade 2026-12-20 16:01:33
+list-tests Tests(Category!=FullLength)=3952 分け: H1=36 H2=94 I1=340 I2=441 R=3041 分けの和=3952 Tests.Ui=363 和=4315 FullLength=6
+走査の束 list-tests=287（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   287、スキップ:     0、合計:   287、期間: 4 m 35 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 399 秒
+Tests H2 rc=1 失敗!   -失敗:     2、合格:    91、スキップ:     1、合計:    94、期間: 5 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 313 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 6 m 18 s - PriceOfBread.Tests.dll (net10.0) 壁 382 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 6 m 55 s - PriceOfBread.Tests.dll (net10.0) 壁 420 秒
+Tests R rc=1 失敗!   -失敗:     4、合格:  3037、スキップ:     0、合計:  3041、期間: 20 m 40 s - PriceOfBread.Tests.dll (net10.0) 壁 1246 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1246 秒
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [3 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing [3 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [504 ms]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [44 s]
+  失敗 PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False) [14 s]
+  失敗 PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True) [15 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 3 m 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 4 m 30 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 136・その月の額の和 1388 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 91・失敗 2・スキップ 1
+trx tests_I1.trx：合計 340・合格 340・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 3041・合格 3037・失敗 4・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4315・合格 4308・失敗 6・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s");PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False);PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True);PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4315・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-20 16:41:29
+
+## C3 の鎖の診断（使い捨ての木・試験の終わりで値を出すだけの差し替え・C3_DIAG=1）
+### pbase（pbase＝origin/main 3519f13a3・pline＝線の木 5d27c8ade）
+DIAG dDisc=0.0048695613804461925 dSat=-0.016414305744421653 dMil=0.09295359936909928 dSav=-0.08742133869272115 thr=0.004103576436105413  [助走20: 充足-0.0066 闘争度0.0013（全体の平均の差 0.0013） 貯蓄比-0.0144] [助走60: 充足-0.0079 闘争度0.0356（全体の平均の差 0.0312） 貯蓄比-0.0227] [助走100: 充足-0.0019 闘争度0.0561（全体の平均の差 0.0526） 貯蓄比-0.0504]
+seed 1794 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 21 s - PriceOfBread.Tests.dll (net10.0)
+seed 1795 rc=1 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 3 m 22 s - PriceOfBread.Tests.dll (net10.0)
+### pline（pbase＝origin/main 3519f13a3・pline＝線の木 5d27c8ade）
+DIAG dDisc=0.0016961947389375314 dSat=-0.020790668088330022 dMil=0.07742924658012001 dSav=-0.09242439014288306 thr=0.0051976670220825055  [助走20: 充足-0.0039 闘争度0.0008（全体の平均の差 0.0008） 貯蓄比-0.0148] [助走60: 充足-0.0170 闘争度0.0335（全体の平均の差 0.0285） 貯蓄比-0.0230] [助走100: 充足0.0001 闘争度0.0431（全体の平均の差 0.0401） 貯蓄比-0.0546]
+seed 1794 rc=1 失敗!   -失敗:     2、合格:    91、スキップ:     1、合計:    94、期間: 3 m 20 s - PriceOfBread.Tests.dll (net10.0)
+seed 1795 rc=1 失敗!   -失敗:     3、合格:    90、スキップ:     1、合計:    94、期間: 3 m 25 s - PriceOfBread.Tests.dll (net10.0)
+（種の探りは 1795 の途中で止めた＝使い捨ての探りを打ち切った）
