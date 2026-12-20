@@ -25,6 +25,14 @@ LF=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --
 LU=$(dotnet test PriceOfBread.Tests.Ui -c Release --artifacts-path $A --no-build --list-tests 2>/dev/null | grep -c "^    ")
 echo "list-tests Tests(Category!=FullLength)=$LT 分け:$LSTR 分けの和=$LSUM Tests.Ui=$LU 和=$((LT+LU)) FullLength=$LF" >> $O
 if [ $LSUM != $LT ] || [ -n "$LZERO" ]; then echo "STOP 分けの和が list-tests と合わない（重なりか欠け）か、空の組がある：$LZERO" >> $O; exit 1; fi
+# (2123) 0 件の走りを緑にしない：list-tests が 0 の組は赤（札 RED＝行の頭は RED で STOP ではない）
+ZS_RED=0; zs_red() { echo "RED $*" >> $O; ZS_RED=1; }
+[ "$LT" != 0 ] || zs_red "list-tests の Tests(Category!=FullLength) が 0"
+[ "$LU" != 0 ] || zs_red "list-tests の Tests.Ui が 0"
+[ "${SKIPFULL:-0}" = 1 ] || [ "$LF" != 0 ] || zs_red "list-tests の FullLength が 0"
+[ $ZS_RED = 0 ] || exit 1
+# 出力の確かめ：0 バイトか 合計 の行が無ければ赤（走りは続ける）
+zs_chk() { if [ ! -s "$2" ] || ! grep -q '合計' "$2"; then zs_red "$1 の出力が 0 バイトか 合計 の行が無い（$2）"; fi; }
 if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$FS" ] || { echo "STOP 走査の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; LS=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FS" 2>/dev/null | grep -c "^    "); echo "走査の束 list-tests=$LS（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）" >> $O; [ "$LS" != 0 ] || { echo "STOP 走査の束の list-tests が 0（束の字がどの試験にも当たらない）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FS" > $WK/t_scan.txt 2>&1; RS=$?
 echo "㉘ 走査の番人＋T1・T2 rc=$RS $(grep -E '合計' $WK/t_scan.txt | tail -1)" >> $O
 if [ $RS != 0 ]; then grep -E "^\s+失敗 " $WK/t_scan.txt >> $O; echo "STOP 走査の番人が赤" >> $O; exit 1; fi
@@ -41,13 +49,15 @@ R1=0; TRXS=""
 for n in $SPLIT_NAMES; do
   rc=$(cat $WK/rc_$n.txt 2>/dev/null || echo 99); R1=$((R1+rc)); TRXS="$TRXS $WK/trx/tests_$n.trx"
   echo "Tests $n rc=$rc $(grep -E '合計' $WK/t_$n.txt | tail -1) 壁 $(( $(cat $WK/end_$n.txt 2>/dev/null || echo $T1)-T0 )) 秒" >> $O
+  zs_chk "Tests $n" $WK/t_$n.txt
 done
 echo "Tests(分けた $SPLIT_NAMES) 壁 $((T1-T0)) 秒" >> $O
 for n in $SPLIT_NAMES; do grep -E "^\s+失敗 " $WK/t_$n.txt >> $O; done
 dotnet test PriceOfBread.Tests.Ui -c Release --artifacts-path $A --no-build --logger "trx;LogFileName=ui.trx" --results-directory $WK/trx > $WK/t_ui.txt 2>&1; R2=$?
 echo "Tests.Ui rc=$R2 $(grep -E '合計' $WK/t_ui.txt | tail -1)" >> $O
+zs_chk "Tests.Ui" $WK/t_ui.txt
 grep -E "^\s+失敗 " $WK/t_ui.txt >> $O
-if [ "${SKIPFULL:-0}" = 1 ]; then echo "SKIPFULL=1：同じ SimCore の木で先に回した" > $WK/t_full.txt; R3=0; else dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "Category=FullLength" > $WK/t_full.txt 2>&1; R3=$?; fi
+if [ "${SKIPFULL:-0}" = 1 ]; then echo "SKIPFULL=1：同じ SimCore の木で先に回した" > $WK/t_full.txt; R3=0; echo "FullLength は数えない（SKIPFULL=1）" >> $O; else dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "Category=FullLength" --logger "trx;LogFileName=full.trx" --results-directory $WK/trx > $WK/t_full.txt 2>&1; R3=$?; zs_chk "FullLength" $WK/t_full.txt; fi
 echo "FullLength rc=$R3 $(grep -E '合計' $WK/t_full.txt | tail -1)" >> $O
 grep -E "^\s+失敗 " $WK/t_full.txt >> $O
 [ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; POB_WORK=$WK SAVELEAK_SRC=$R bash $R/scripts/instruments/saveleak.sh > /dev/null 2>&1; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
@@ -57,6 +67,8 @@ echo "leakhunt: $(tail -3 $WK/leakhunt.txt 2>/dev/null | tr '\n' ' ')" >> $O
 #   判定は saveleak_ok.sh の 1 か所（ident_check.py の cmp_saveleak と同じ規則・split_selftest.sh が見本で確かめる）。SKIPFULL=1 の時は回していないので判定しない。
 SL=0
 if [ "${SKIPFULL:-0}" != 1 ]; then bash "$R/scripts/instruments/suite/saveleak_ok.sh" $WK/savetest.txt $WK/leakhunt.txt >> $O || SL=1; fi
-PYTHONUTF8=1 python "$R/scripts/instruments/suite/trx_sum.py" --trx $TRXS --ui $WK/trx/ui.trx --list-total $((LT+LU)) --out $WK/trx_sum.txt >> $O 2>&1; RS2=$?
+ZF=""; [ "${SKIPFULL:-0}" = 1 ] || ZF="--full $WK/trx/full.trx --list-full $LF"
+PYTHONUTF8=1 python "$R/scripts/instruments/suite/trx_sum.py" --trx $TRXS --ui $WK/trx/ui.trx --list-total $((LT+LU)) $ZF --out $WK/trx_sum.txt >> $O 2>&1; RS2=$?
+[ $ZS_RED = 0 ] || echo "RED 0 バイト・合計の行なしの走りがある（上の RED の行）" >> $O
 echo "SUITEDONE $(date '+%F %T')" >> $O
-[ $R1 = 0 ] && [ $R2 = 0 ] && [ $R3 = 0 ] && [ $RS2 = 0 ] && [ $SL = 0 ]
+[ $R1 = 0 ] && [ $R2 = 0 ] && [ $R3 = 0 ] && [ $RS2 = 0 ] && [ $SL = 0 ] && [ $ZS_RED = 0 ]

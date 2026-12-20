@@ -1,0 +1,9 @@
+ラベル	exit	suite.done	RED の行
+M0_正	0	rc=0 2026-12-20 19:59:24 OK	FullLength：trx 6 = --list-tests 6・一致|
+M1_Fullの字が当たらない	1	rc=1 2026-12-20 19:59:27 RED	RED FullLength の出力が 0 バイトか 合計 の行が�|RED FullLength の trx が読めない [Errno 2] No such fil|RED 0 バイト・合計の行なしの走りがある（上|
+M2_Uiの道が壊れ	1	rc=1 2026-12-20 19:59:29 RED	RED Tests.Ui の出力が 0 バイトか 合計 の行が無|RED trx が無い [Errno 2] No such file or directory: 'D:/P|RED 0 バイト・合計の行なしの走りがある（上|
+M3_trx_Bを消す	1	rc=1 2026-12-20 19:59:33 RED	RED trx が無い [Errno 2] No such file or directory: 'D:/P|
+M4_full_trxを消す	1	rc=1 2026-12-20 19:59:35 RED	RED FullLength の trx が読めない [Errno 2] No such fil|
+M5_Aの出力0バイト	1	rc=1 2026-12-20 19:59:41 RED	RED Tests A の出力が 0 バイトか 合計 の行が無�|FullLength：trx 6 = --list-tests 6・一致|RED 0 バイト・合計の行なしの走りがある（上|
+M6_SKIPFULL	0	rc=0 2026-12-20 19:59:43 OK	FullLength は数えない（SKIPFULL=1）|
+M7_FullLengthが0件	1	rc=1 2026-12-20 19:59:44 RED	RED list-tests の FullLength が 0|
