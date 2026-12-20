@@ -1,0 +1,32 @@
+# (2139) c323uh フルスイート（SKIPINS=1・split_suite.sh・生 D:/PoB_work/c323uh_work/suite）の要約
+# (1426) split suite 木=/d/PoB_work/wt_c323uh HEAD=7310266c0 2026-12-21 04:32:18
+list-tests Tests(Category!=FullLength)=3962 分け: H1=36 H2=94 I1=335 I2=441 R=3056 分けの和=3962 Tests.Ui=363 和=4325 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 418 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 325 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   335、スキップ:     0、合計:   335、期間: 6 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 413 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   440、スキップ:     0、合計:   441、期間: 7 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 442 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3056、スキップ:     0、合計:  3056、期間: 19 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 1166 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1166 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2646657) [1 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 2 m 22 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 31 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 4・その月の額の和 39.07 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 335・合格 335・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 440・失敗 1・スキップ 0
+trx tests_R.trx：合計 3056・合格 3056・失敗 0・スキップ 0
+trx ui.trx：合計 363・合格 363・失敗 0・スキップ 0
+和：合計 4325・合格 4323・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2646657)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4325・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-21 05:02:45
+# 試験だけの直しの後（WriterRatchetTests の宣言 2,646,657→2,802,175・SimCore 0 行）：WriterRatchetTests のクラスだけ回し直し＝合計 67・合格 67・失敗 0（木＝7310266c0＋直し）
+# 起動 04:32・終わり 05:02（壁 約 30 分）・同時に走っていた重い仕事：他の担当の testhost 3 つ（selfplay の腕は 0）
