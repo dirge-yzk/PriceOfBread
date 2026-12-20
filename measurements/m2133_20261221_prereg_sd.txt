@@ -109,3 +109,14 @@
 - 表を比べる読み手（ident.sh・read_m2125.sh ほか）に `--removed-tables salesplit_s` を渡す（基線の INSRAW keep_2125/base_ins に salesplit_s がある）。
 - 腕 Z：この線は挙動の線＝腕 Z の木（挙動を入れる前）には入らない＝宣言は無い。M の木では `--removed-tables salesplit_s`・試験の数の差 `--tests-delta +3`（Tests 3964→3967）。--grown-ok・--added-tables・--cost-allow は無い（表と列と .cost の行を足さない）。
 - 空き：計器つきの生が 1 種あたり約 0.55GB 減る。
+
+== 10. 追記（12-21 02:22・実装の後・腕の前。門・予言の数は変えていない） ==
+- 形の畳み：指示の型の〈旗（既定 0）のコミット〉と〈旗の既定を 1 にするコミット〉は置かず、〈計器を消すコミット 62d9859be〉と〈新しい形のコミット 53dafa72e〉の 2 本にした（1 節のとおり・旧の形＝867095fc8）。
+- 門 H を旧の木（867095fc8＋門 H だけ）で回した：赤（作った量が 0 より大でないのに売上を受けた作り手 1846/20069・最大 7.07・例 パリの鉛鉱）。新しい形で緑。
+- 新しい形で MadeOutputClearingTests・SubsistenceFirstTests・RetiredNameRosterTests・ProduceAtClearingTests・SbBargainTests・SubsidyCleanupTests の 71 本が緑（開発の確かめ・門の判定はフルスイート）。
+- 突然変異（使い捨ての木 D:/PoB_work/c322sd_mut・頭 53dafa72e・measurements/m2133_mut_sd.tsv・台本 scripts/instruments/c322sd/mut.sh）：
+  M0（何も変えない対照）緑 25/25。
+  M1a 赤：E・F・H・A・D・S6・S12。M1b 赤：G・H・A・D・S6・S12。M2 赤：E・F・H・A・D・S6・S12。M3a 赤：E・F・H・A・D・S6。M3b 赤：G だけ。M4 赤：G だけ。
+  6 節の予言との違い：M2・M3a の H は〈緑〉と予言したが赤（世界の月を回す試験 A・D・H は、エンジンの貨幣保存の点検〈基礎貨幣の想定と実際〉が例外を投げて赤＝湧く・消えるをエンジン自身が止めた）。M1a・M1b・M2・M3a は既にある保存の試験 S6（TotalMoney）でも赤。M3b・M4 は予言どおり見張り G だけで赤（保存の門では見えない物）。
+  ＝保存の門は、お金を湧かす・消す突然変異（M1a・M1b・M2・M3a）を全て落とした。
+- 計器を消すコミット 62d9859be の木は単独でビルドが通る（使い捨ての木で dotnet build PriceOfBread.Tests・0 エラー）。
