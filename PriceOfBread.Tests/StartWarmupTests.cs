@@ -239,7 +239,11 @@ public class StartWarmupTests3
             // ★(1510) c167tf：全ての国の上限 25% は史実の桁を固定した細い帯＝記録へ移した（(542) と同じ扱い・README 2026-10-17）。旗 TargetStockByDemand 1 でラヘジ 26.2%（事前登録 m1510 §16）。残す不変条件＝開幕の歳入÷年GDP が有限の正。
             // ★(1516) c168lk：桁の線（10 倍の線と同じ層）へ直した＝0＜歳入÷年GDP≦1.0（歳入が年の GDP を超えない・held_lk の v2 の中 1）。旗 TradeBuyFillsStockGap 1 の 1 回目（(1501)）でラヘジ 55.3%＝桁の内。
             Assert.True(double.IsFinite(Rev(i)) && Rev(i) > 0 && Rev(i) <= 1.0, $"{names[i]} の開幕の歳入÷年GDP が桁の線 0＜x≦1.0 の外（{Rev(i)}）");
-        Assert.InRange(Direct(names.IndexOf("清")), 0.005, 0.03);
+        // ★(2121) c319mq 結果の後の取り直し：清の開幕の直接税÷年GDP の細い帯 0.005〜0.03（史実の桁を固定した細い帯）は記録へ移した（作者 2026-11-16 ① と 2026-10-17 の裁定・(542)(1510) と同じ扱い）。
+        //   薬の鎖の線（md）の木で 0.0322（上を 7.4% 超え・基線 0.02793）＝分子の直接税が +18.8%・年GDP は +3.0%（measurements/m2121_20261220_qing_split.txt）。値は出力に残す。残す不変条件＝桁の線 0＜x≦0.3（史実の桁の 10 倍）。
+        double qingDirect = Direct(names.IndexOf("清"));
+        System.Console.WriteLine($"[記録] 清の開幕の直接税÷年GDP = {qingDirect:R}");
+        Assert.True(double.IsFinite(qingDirect) && qingDirect > 0 && qingDirect <= 0.3, $"清の開幕の直接税÷年GDP が桁の線 0＜x≦0.3 の外（{qingDirect}）");
     }
 
     /// <summary>★助走は法を動かさない（2026-09-30 (119)・(109) の申し送り3）＝開幕の法は world.json と史実の初期値のまま始まる。

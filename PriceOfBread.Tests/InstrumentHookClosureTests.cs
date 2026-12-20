@@ -87,6 +87,16 @@ public class InstrumentHookClosureTests
                     Assert.True(fr is not null && pr is not null, "前提が崩れた：仏かプロイセンの力が無い");
                     d.DeclareWar(fr!, pr!, sim.Coef);
                 }
+                // (2117) c318tc ㊴ 前提を軌道に依らない盤で置く：講和の値踏み（peaceva_s）と疫病（epi_s）は軌道に依って当たらない種があった（種の選び直しが (1610)(1820)(2102)(2114) と続いた）。
+                //   実の口を直に呼ぶ＝講和は Diplomacy.ResolvePeace（War を直に渡す・CessionInstrumentTests と同じ作法・仏の勝ち）、疫病は World.TriggerEpidemic（乱数を引かない）。どちらも計器の口（PvPeaceBegin・EpidemicHit）の呼び先。
+                if (q == 3) foreach (var nn in sim.Nations) nn.World.TriggerEpidemic(sim.Coef, 1.0);
+                if (q == 5)
+                {
+                    var d5 = sim.Diplomacy;
+                    var fr5 = d5.Powers.Find(p => p.BaseName == "フランス"); var pr5 = d5.Powers.Find(p => p.BaseName == "プロイセン");
+                    Assert.True(fr5 is not null && pr5 is not null, "前提が崩れた：仏かプロイセンの力が無い");
+                    d5.ResolvePeace(sim.Coef, new War { A = fr5!, B = pr5!, Score = 1.0 });
+                }
                 sim.StepQuarter();
                 Instruments.Quarter(sim, 1789UL, q);
             }
@@ -147,6 +157,13 @@ public class InstrumentHookClosureTests
         int n = System.IO.Directory.GetFiles(Full.Value.Dir, "*_s1789.tsv").Length;
         Assert.True(n >= 90, $"対照：全表の走りが出した表が {n} 本（90 未満）＝比べる母集合が痩せている");
         Assert.True(Full.Value.State > 0, "対照：全表の走りの計器の状態が空");
+        // (2117) c318tc 前提の Assert：講和の値踏みと疫病の表が出ない＝前提が起きない（閉じの赤とは別の文言）。
+        //   行の中身まで見る＝軌道の本物の講和・疫病が出ただけでは通らない（呼びを外す突然変異で赤）。講和は q=5 の頭の呼び（外交の歩が渡した直前の月＝14）の仏の勝ち・プロイセンの負け、疫病は q=3 の頭に 4 国が揃って当たる。
+        string pv = Path(Full.Value, "peaceva_s"), ep = Path(Full.Value, "epi_s");
+        Assert.True(System.IO.File.Exists(pv) && System.IO.File.ReadAllLines(pv).Any(l => { var f = l.Split((char)9); return f.Length > 4 && f[0] == "peace" && f[2] == "14" && f[3] == "フランス" && f[4] == "プロイセン"; }),
+            "前提が起きない：全表の走りで講和の値踏みの行（月 14・仏の勝ち）が出ない（ResolvePeace の呼びを確かめる）");
+        Assert.True(System.IO.File.Exists(ep) && System.IO.File.ReadAllLines(ep).Skip(1).Select(l => l.Split((char)9)).Where(f => f.Length > 2 && f[0] == "3").Select(f => f[2]).Distinct().Count() >= 4,
+            "前提が起きない：全表の走りで疫病の行が q=3 に 4 国そろって出ない（TriggerEpidemic の呼びを確かめる）");
     }
 
     // 組＝共有する状態を持つ file の束（束ごとに 1 つの bool）。表の名は書く表（Open の鍵）。
