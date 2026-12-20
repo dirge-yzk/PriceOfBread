@@ -1,0 +1,2 @@
+args INS=D:/PoB_work/keep_2125/a11 CARD=- BCARD=b10s11_20261220_m2125_ins BASE=E:/PoB_work/keep_2106/a11 TAG=m2128ckS OUT=D:/PoB_work/m2128_work/readS11ck SB=11 K=E:/PoB_work/keep_1711 NGB=ng2125_20261220:m2125M 2026-12-20 23:02:30
+段の並び（環境 ST）: hj_read lb_gate lb_gate_base lb_st2 ss_gate ss_gate_base wp_gate lm_gate rp_paper tx_paper rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat

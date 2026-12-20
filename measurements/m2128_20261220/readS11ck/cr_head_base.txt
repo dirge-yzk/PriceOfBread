@@ -1,0 +1,4 @@
+reform seed=12 nation=プロイセン month=1696
+reform seed=13 nation=プロイセン month=1756
+seeds=10 reforms=2 gaps=[] cond_months=3 blocked_by_cooldown_months=0 blocked_quarters=0
+cond_months_by_nation=プロイセン:3
