@@ -1,0 +1,12 @@
+# M（基線 keep_2125・腕 keep_2142・scripts/instruments/m2142/taxchain.py）
+period	sat_base	sat_arm	disc_base	disc_arm	tax_per_popK_base	tax_per_popK_arm	tax_ratio(arm/base)
+1783-1819	0.3404	0.3451	0.0303	0.0301	0.09477	0.09282	0.9794
+1820-1859	0.3056	0.3095	0.0151	0.0153	0.1182	0.116	0.9819
+1860-1899	0.3308	0.3367	0.0163	0.0161	0.1067	0.1076	1.0089
+1900-1950	0.3017	0.3264	0.0243	0.0235	0.1009	0.1046	1.0364
+# S11（基線 keep_2125・腕 keep_2142・scripts/instruments/m2142/taxchain.py）
+period	sat_base	sat_arm	disc_base	disc_arm	tax_per_popK_base	tax_per_popK_arm	tax_ratio(arm/base)
+1783-1819	0.3416	0.3448	0.0302	0.0298	0.09431	0.09226	0.9783
+1820-1859	0.3031	0.3070	0.0154	0.0155	0.1142	0.1141	0.9997
+1860-1899	0.3325	0.3366	0.0165	0.0162	0.1055	0.107	1.0142
+1900-1950	0.2962	0.3220	0.0255	0.0241	0.1003	0.1036	1.0329

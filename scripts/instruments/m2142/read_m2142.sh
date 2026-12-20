@@ -1,3 +1,4 @@
+# (2142) 採った後に既定を基線 m2142 へ直した（NGB＝ng2142_20261221:m2142M・RMD＝measurements/m2142_20261221〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2142/base_ins・S11 の基準の生は D:/PoB_work/keep_2142/a11）。この回の M と S11 は m2125 の既定で回した。
 # (2142) 合流（波323）の読み手（m2125/read_m2125.sh の写し）。変えた所：前の挙動の線の段 md_gate（c319md）を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mf_gate（c322mf/gate_mf.py・§R6 の門＝果実の作った量の比 1850 と 1913 で 0.6 以下・基線の木 git:3deb0a603・腕の木は環境 ARMTREE）と uh_paper（c323uh/paper_uh.py・記録）を門の組に置いた。既定の NGB・RMD・K は基線 m2125 のまま。
 # (2125) 採った後に既定を基線 m2125 へ直した（NGB＝ng2125_20261220:m2125M・RMD＝measurements/m2125_20261220〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2125/base_ins・S11 の基準の生は D:/PoB_work/keep_2125/a11）。この回の M と S11 は m2115 の既定（S11 は RMD=measurements/m2106_20261220・BASE＝E:/PoB_work/keep_2106/a11・ALTB＝keep_2115 の門の表の写し）で回した。
 # (2125) 合流（波319）の読み手（m2115/read_m2115.sh の写し）。変えた所：既定の NGB と RMD を基線 m2115 へ直した（NGB＝ng2115_20261220:m2115M・RMD＝measurements/m2115_20261220〔readM〕・S11 は RMD=measurements/m2106_20261220〔readS11〕・BASE＝E:/PoB_work/keep_2106/a11 を渡す）。前の挙動の線の段 hj_read を CHECKUP=1 の並びへ移し、この回の挙動の線 c319md の門の台本 c319md/gate_md.py（段 md_gate・S11 は環境 ALTB に〈帯の代わりの基線の生〉を渡す）を門の組に置いた。
@@ -118,8 +119,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2125_20261220:m2125M}
-RMD=${RMD:-measurements/m2125_20261220}
+NGB=${NGB:-ng2142_20261221:m2142M}
+RMD=${RMD:-measurements/m2142_20261221}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
