@@ -41,8 +41,8 @@ public static partial class Instruments
             double a = actSum[g];
             string band = a <= 1e-9 ? "le1e-9" : a <= 1e-6 ? "le1e-6" : "le1e-3";
             rows.Add(w.Year.ToString(inv) + "\t{Q}\t" + w.Tick.ToString(inv) + "\t" + nation + "\t" + r.Name + "\t" + Catalog.Goods[g].Name + "\t" + producerCount[g].ToString(inv) + "\t" + makers[g].ToString(inv)
-                + "\t" + a.ToString("R", inv) + "\t" + revenue[g].ToString("R", inv) + "\t" + band + "\t" + (a <= 1e-9 ? "1" : "0") + "\t" + (unionOn ? "1" : "0")
-                + "\t" + toNon[g].ToString("R", inv) + "\t" + maxShare[g].ToString("R", inv) + "\t" + maxOut[g].ToString("R", inv));
+                + "\t" + a.ToString("G17", inv) + "\t" + revenue[g].ToString("G17", inv) + "\t" + band + "\t" + (a <= 1e-9 ? "1" : "0") + "\t" + (unionOn ? "1" : "0")
+                + "\t" + toNon[g].ToString("G17", inv) + "\t" + maxShare[g].ToString("G17", inv) + "\t" + maxOut[g].ToString("G17", inv));
         }
     }
 
