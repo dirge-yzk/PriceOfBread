@@ -241,8 +241,31 @@ def shares(ro, good, y):
             if yy == y and g == good and tot > 0: out.setdefault(r, []).append(o / tot)
     return {r: statistics.median(v + [0.0] * (len(ro) - len(v))) for r, v in out.items()}
 
+def crude_record(base, arm):
+    # 原油の記録（事前登録 追記 3・腕の前の反証役の中）：種ごとに原油の作った量（国と作り方の和）を年で並べ、初めて 1 以上・100 以上作った年と 1850・1880・1913 年の量（種の中央）
+    def series(raw):
+        out = {}
+        for f in sorted(glob.glob(os.path.join(raw, 'recipeout_s*.tsv'))):
+            s = re.search(r'_s(\d+)\.tsv$', f).group(1); t = defaultdict(float)
+            with open(f, encoding='utf-8') as fh:
+                hdr = fh.readline().rstrip('\n').split('\t'); iy, ig, io = (hdr.index(c) for c in ('year', 'good', 'outputSum'))
+                for l in fh:
+                    c = l.rstrip('\n').split('\t')
+                    if c[ig] == '原油' and c[io] not in ('nan', ''): t[int(c[iy])] += float(c[io])
+            out[s] = t
+        return out
+    print('\n## 原油（記録）：初めて作った年（1 以上・100 以上・種の中央と幅）と 1850・1880・1913 年の作った量（種の中央）')
+    for lab, raw in (('基', base), ('腕', arm)):
+        ser = series(raw); cols = []
+        for th in (1.0, 100.0):
+            first = [min((y for y, v in t.items() if v >= th), default=None) for t in ser.values()]
+            fy = [y for y in first if y is not None]
+            cols.append(f'{th:g} 以上 中央 {statistics.median(fy) if fy else "なし"}（{min(fy) if fy else "-"}〜{max(fy) if fy else "-"}・届かない種 {first.count(None)}）')
+        cols += [f'{y} {statistics.median([t.get(y, 0.0) for t in ser.values()]):.3g}' for y in (1850, 1880, 1913)]
+        print(f'{lab}\t種 {len(ser)}\t' + '\t'.join(cols))
+
 def gate(tree, base, arm, arm_old=False):
-    # 3-8 の止める線（事前登録 measurements/m2144_*_prereg_rs.txt の〈世界の止める線〉）。tree＝旧の木（PATCH の元）。
+    # 3-8 の行（事前登録 measurements/m2144_*_prereg_rs.txt 追記 3 で止める線から記録へ下げた＝全行の 基・腕・腕÷基・予言と目印を書き出すだけ・採否に使わない）。tree＝旧の木（PATCH の元）。
     goods, alts, coef, _ = load_tree(tree); ng, na = apply_patch(goods, alts)
     years = ['1850', '1880', '1913', '1950']
     rb, ra = recipeout(base, set(years)), recipeout(arm, set(years))
@@ -257,10 +280,10 @@ def gate(tree, base, arm, arm_old=False):
         x0, x1, xp = b.get((y, n)), a.get((y, n)), pred.get((y, n))
         if x0 is None or x1 is None or x0 <= 0: print(f'{n}\t{y}\t基 {x0}\t腕 {x1}\t判定しない（作った量 0）'); continue
         k = x1 / x0; dirp = (xp or x0) - x0; hit = ''
-        if (k > 1.5 and dirp <= 0) or (k < 2 / 3 and dirp >= 0): hit = '止める（1.5 倍か 3 分の 2 を越え予言の向きと違う）'
-        if x0 <= 1.1 and x1 > 1.25: hit += '止める（新しい使いすぎ）'
+        if (k > 1.5 and dirp <= 0) or (k < 2 / 3 and dirp >= 0): hit = '目印（1.5 倍か 3 分の 2 を越え予言の向きと違う・記録）'
+        if x0 <= 1.1 and x1 > 1.25: hit += '目印（基線 1.1 以下から 1.25 超・記録）'
         stop += bool(hit)
-        print(f'{n}\t{y}\t基 {x0:.3f}\t腕 {x1:.3f}\t腕÷基 {k:.3f}\t予言 {xp:.3f}\t{hit or "通る"}')
+        print(f'{n}\t{y}\t基 {x0:.3f}\t腕 {x1:.3f}\t腕÷基 {k:.3f}\t予言 {xp:.3f}\t{hit or "-"}')
     for y in ('1850', '1880'):
         print(f'# {y} 年（記録）：' + '・'.join(f'{n} {b.get((y,n)) or 0:.2f}→{a.get((y,n)) or 0:.2f}' for n in sorted({p[2] for p in PATCH})))
     print('\n## 作り方の割合（種の中央・予言の向きは RefCost の順の変わり）')
@@ -276,10 +299,11 @@ def gate(tree, base, arm, arm_old=False):
             rel = (c1[r] / m1) / (c0[r] / m0) - 1 if r in c0 and r in c1 else 0.0
             hit = ''
             # 向きの止める線：予言の費用の相対の動きが 5% 以上で、基線の割合が 5% 以上の作り方だけ（雑音で向きを読まない）
-            if abs(rel) >= 0.05 and x0 >= 0.05 and ((rel < 0 and x1 < x0 * 0.9) or (rel > 0 and x1 > x0 * 1.1)): hit = '止める（向きが予言と逆）'
+            if abs(rel) >= 0.05 and x0 >= 0.05 and ((rel < 0 and x1 < x0 * 0.9) or (rel > 0 and x1 > x0 * 1.1)): hit = '目印（向きが予言と逆・記録）'
             stop += bool(hit)
-            print(f'{good}\t{y}\t{r}\t基 {x0:.3f}\t腕 {x1:.3f}\t相対の費用 {100*rel:+.1f}%\t{hit or "通る"}')
-    print(f'\n# 止める線に当たった行 {stop}')
+            print(f'{good}\t{y}\t{r}\t基 {x0:.3f}\t腕 {x1:.3f}\t相対の費用 {100*rel:+.1f}%\t{hit or "-"}')
+    print(f'\n# 目印の行 {stop}（記録・止める線ではない＝事前登録 追記 3）')
+    crude_record(base, arm)
 
 if __name__ == '__main__':
     cmd = sys.argv[1]
