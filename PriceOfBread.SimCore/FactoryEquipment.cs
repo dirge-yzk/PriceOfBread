@@ -131,7 +131,7 @@ internal static class FactoryEquipment
         return given;
     }
 
-    /// <summary>(2143) c324sw 席の配りの重み＝儲け SmoothedMargin×届いた比の 1 回の読み。席が正の工場は埋まり <see cref="FillOf"/>（産出×前の月の比÷能力＝比を既に含む）、
+    /// <summary>(2143) c324sw 席の配りの重み＝儲け SmoothedMargin×届いた比の多くて 1 回の読み（稼働 1 以上で FillOf＝1 の端は比を読まない）。席が正の工場は埋まり <see cref="FillOf"/>（産出×前の月の比÷能力＝比を既に含む）、
     /// 席 0 の工場（FillOf が 1 を返す側）は前の月の比 LastInputFill。旧の形は席が正の工場にも LastInputFill を掛け直していた（同じ比の 3 回目の読み＝二重計上・root1221_window.md 問い 2）。
     /// 旧の vac の引数（置いていない州では埋まりを掛けない枝）は本体の呼びで常に真だった（呼びは EconomyStep の SlotsActive の時だけ）＝枝ごと消した。</summary>
     private static double SlotWeight(Producer s)
