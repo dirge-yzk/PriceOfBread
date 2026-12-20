@@ -1,0 +1,46 @@
+(2109) c316mo 事前登録（実装の前・単独コミット）  頭 a431d3d51  署名 Claude Sonnet 5.5
+種類：恒等の線（挙動の線ではない）。持ち主：EconomyStep.cs（:2041-2056 の投入充足の書き・:2087 の前の計器の呼び 1 行）・Instruments の新しい計器 1 ファイル・Instruments.cs の登録 4 か所。
+
+[1] 恒等の線・予言 0
+ 変更 A（項 1）：月の締めの s.LastInputFill を、清算で作った時の比 scratch.FillP[pi] で書く（旧＝RecvRatio の最小を 2 度目に計算）。
+   清算の f（ProduceAtClearing）と締めの fill は、同じ投入・同じ比の最小。違うのは次の 2 点だけ。
+   (i) まだ清算していない投入を前の月の配り率 LastRation で読んだ月（lag の月）。f は前の月の比・旧 fill はその月の比。
+       基線 m2106 の lagProdMonths は M・S11 とも 0（実装ログ (2106)）＝測った種では恒等の見込み。lag の月が有れば挙動が変わる＝これが (2103) v2 低 4 の直し（MadeOutput＝ActOut）。
+   (ii) 清算に呼ばれない作り手（眠り・清算の順に無い財）。FillP は書かれない（その月 0 のまま）。
+       書かれたかは scratch.Cleared[s.GoodId]（その財を清算の順で訪れたか）で見る＝新しい状態は作らない。Cleared が偽の作り手だけ旧の RecvRatio の最小を使う（眠りは :2044 で飛ばす＝旧のまま）。
+       先の月の FillP が残る道は無い（:226-227 が月の頭で全部 0 へ戻す）。
+   LastMaterialFill（mfill）の計算は今のまま。投入無しは :2046 のまま 1.0。
+   浮動小数：f と fill はどちらも 1.0 から Math.Min の連鎖＝同じ値の最小は順に依らずビット同一（足し算・掛け算を並べ替える箇所は 0）。順序が変わる箇所は無い＝紙の台本の食い違い数は lag 以外で 0。
+ 変更 B（項 2）：計器 salesplit_s（新しい表・Instruments.On かつ選ばれた時だけ計算・世界は変えない・行番号を鍵にしない）。
+ 予言：素の 5 種・計器つき 10 種は m2106 と名乗り行を除いて全行一致（新しい表 salesplit_s の足しを除く）。行がずれて計器の鍵が変わる所は既知の揺れ（腕 Z の扱い）。
+ 計算量：計器が切れている時の .cost の件数は増えない（変更 A は月の締めの内側の min 計算が減るだけ・件数の口に触れない）。
+
+[2] 消す物と残す物
+ 消す物：月の締めの fill の RecvRatio 経由の min（Cleared が真の作り手の分だけ。旗ではなく式）。名前を消す物は無い。
+ 残す物：RecvRatio（Cleared 偽の作り手の分と BuildClearOrder 外の読み手が使う）・LastMaterialFill・Model.cs の MadeOutput の定義・読み口 全部。
+ 読み手の grep（LastInputFill）：SimCore 11 ファイル（EconomyStep 8・Instruments 系・SelfPlay 3・Model 3 ほか）・Tests 多数・scripts/measurements の台本は mutate 系のみ。名前は変えない＝POB_COEF・SaveGame の名前の表に変更なし（LastInputFill は既存の欄・書き込む値だけが同値）。
+ 抽象値の一掃の名簿：持つファイルにある値には触れない（設計の外）。理由：この線は作った量の口の書き込み元を揃えるだけで、名簿の対象の欄・係数は触らない。
+ 入れない物：分けの式を〈>0〉に替える形（2 の 90 の挙動の側）・2 の 91・PaySales・線 B の例外〈作り手の見込み〉と SupplyTargetAt・Model.cs の MadeOutput の定義。
+ 他の線との重なり：ft は FranceTests.cs・zc は scripts/instruments/c315zw/ と measurements/m2105_lb_testedits.tsv。mo は EconomyStep.cs・Instruments の新ファイルと Instruments.cs の 4 行（登録）・新しい試験ファイル。重なり無し（Instruments.cs は全ての線が自分の行だけ）。
+ UnionBargaining.cs は触らない（組合の側は同じ ActSum を読む＝表に ubOn の列を添えるだけ）。
+
+[3] 足す試験（新ファイル PriceOfBread.Tests/MadeOutputClearingTests.cs・3 本＋対照の件数）と突然変異
+ (a) 実世界（4 国・数四半期・INS で BuyShadow の口を選ぶ）の月の後に、作った量が正の作り手の全てで MadeOutput＝その月の作った量 MadeOf（相対 1e-12）。対照の件数＝比べた作り手の数の下限。
+ (b) 投入の無い作り手の LastInputFill＝1.0・清算に呼ばれない（Cleared 偽）作り手があっても値が有限で 0〜1。
+ (c) 計器：売上＞0・ActSum＝0・作り手 3 人の盤で、頭数の道の件数 1・その道で作っていない作り手へ行った額＝売上・桁の区分＝≦1e-9。ActSum＝5e-7 の盤は区分＝≦1e-6・頭数の道 0・最大の分けの比 1・最大の分けの作り手の作った量 5e-7。
+ 突然変異（scripts/instruments/c316mo/・使い捨ての木に当てて戻す）：
+  M1 FillP に 0.5 を掛けて書く → (a) 赤（想定）
+  M2 FillP の代わりに LastRation を書く → (a) 赤（想定・失敗なら試験を足す）
+  M3 計器の頭数の道の条件を逆にする → (c) 赤
+  結果の表：measurements/m2109_mut_mo.tsv
+ ソースを走査する番人の点検（㉘）：fixed28 の束を回す。WriterRatchetTests は LastInputFill の書き手の件数を数えるなら書き口は 1 のまま（予言＝書き換える件数 0）。route_anchors・`new MoneyStock(`・工業化度の読み手の許可表は触れない（新しい読み手は作らない）。
+ 書き換える既存の試験の名簿＝0（予言）。足す試験＝3 本（＋対照の件数の Assert は各本の中）。表の名簿の番人（InstrumentsTablesSelectTests 等）は表の名を列挙しない＝件数の予言は 0 本の書き換え。
+ lag の月を固定した既存の試験（ProduceAtClearingTests）が新しい値に当たって赤なら、旧＝清算の f とその月の fill の違いを固定する番人かを読み、機構の向きの番人なら止める・性質を保つ番人でなければ ★(743) 区分で名乗る。
+
+[4] 合流の腕 Z の宣言（ident.sh の字のまま）
+ --added-tables salesplit_s
+ 腕 Z は全部の表で回す。素の 5 種・計器つき 10 種が m2106 と名乗り行を除いて全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。不一致（宣言の外）は止める。
+ 塵の路の読み：頭数の道（ActSum≦Eps かつ売上＞Eps）と塵の量の 1 人が全てを受ける道（Eps＜ActSum≦1e-3）を、桁の区分（≦1e-9・≦1e-6・≦1e-3）で並べる＝閾値で件数を切らない。行は ActSum≦1e-3 の州×月×財だけ（それより大きい財は〈普通の分け〉で行を書かない）。
+ 腕の前の反証役：この線は恒等＝合流の腕 Z が門。紙の台本：旗 0 に当たる物が無い（旗無し）＝門は腕 Z の全行一致と単体の試験。
