@@ -1,0 +1,19 @@
+(2105) c315zw 事前登録（波315・0 の 172・道具の線・表だけ）  12-20 10:50  署名：Sonnet 5.5
+
+[1] 恒等の線・予言 0：SimCore・Tests・Tests.Ui の diff は 0 行（git diff --stat origin/main..HEAD -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.Tests.Ui が空）。足すのは scripts/instruments/c315zw/ と measurements/m2105_* だけ。計器の列は足さない。
+
+[2] 消す物 0・残す物＝全て。読み手の grep（SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame）は消す名が無いので不要。
+  他の線との重なり：c315ss の持ち主の名簿（EconomyStep.cs ほか）・Tests の SubsistenceStage2Tests 等とは重ならない（この線は試験を触らない）。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs も触らない。
+
+[3] 足す物（試験は足さない・試験は直さない）
+  - 表 measurements/m2105_lb_testedits.tsv（LF・列＝ファイル:行(新)・試験名・前・後・区分・事前登録の名簿の内外・入れたコミット・理由）。
+  - 材料の範囲：git diff -U0 58e86224b c1400e4ab -- PriceOfBread.Tests PriceOfBread.Tests.Ui。新規の ProduceAtClearingTests.cs（+667・前半の機構の試験）は書き換えでない＝表に入れず台本が A（追加）と確かめる。
+  - 数える単位＝-U0 の塊（連続して変わった行のひとまとまり）。予言：表の行 60＝塊 60（28 ファイル）。区分の内訳の予言：前提の置き換え 44・★(749) 12・試験のバグ㊴ 3・名簿の外 1（FranceTests.cs:112）。名簿の外れ 3（France・ProductionFlow・DustBoundary D4）。
+  - 区分の種類は ★(749)（計算量の宣言の表・静的な件数の番人★(764)・軌道の値の写し）・前提の置き換え（㉜の改めの旧の番人の書き換えと手で写す試験の読み手を含む）・試験のバグ㊴（種の選び直しを含む）・名簿の外。
+  - FranceTests.cs:112 は〈廃止済みの値（工業化度・作者 12-09 ③）の読み手を消す向き〉と書く。
+  - 台本 scripts/instruments/c315zw/count_edits.py（hunks.py＝塊の取り出し・make_table.py＝手書きの分類から表を作る）。表の行と塊の鍵（ファイル:新しい行）の集合が一致・区分と名簿の値が正しい・(2103) ⑧ の列挙（計算量の 10 名・手で写す試験・Fsx・RepayFloorOnly・Fiscal・U1・TE1・T2・種・ProductionFlow・D4）が表に在り、Tests に差が無いはずの 3（RailByRegion・RailNeedByOutput・TransportInstrument＝計器の写しを SimCore で直した物）に差が無いことを確かめる。
+  - 突然変異（使い捨ての写しで当てて戻す）：M1 表の行を 1 つ消す・M2 行の鍵を 1 つ書き換える・M3 区分を不正にする・M4 計算量の 10 名の名を 1 つ消す。どれも台本が赤（終了コード 1）。結果は measurements/m2105_20261220_mut_zw.txt。
+  - 試験の書き換えが誤りと読めた物は直さず、報告の〈次の波〉に番号つきで書く。
+
+[4] 腕 Z の宣言：SimCore・Tests とも 0 行なので腕 Z は回さない（合流は ident を省く）。宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は要らない）。
+[5] 採る条件：台本が一致・突然変異 4 本が全て赤・3 つの diff が 0 行・走査の束（fixed28＋scan）が緑。フルスイートは回さない（コードの変更 0 行）。
