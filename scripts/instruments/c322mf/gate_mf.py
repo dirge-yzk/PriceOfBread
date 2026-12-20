@@ -11,6 +11,7 @@
 #   S11：gate_mf.py D:/PoB_work/keep_2125/a11 <S11 の生> git:867095fc8 <合わせた木> 11 10
 #   旗 0（何もしない実装）：腕に基線の生と基線の木を渡す＝比 1.0 で主の道は赤・判定は〈機構の欠陥〉。
 import sys, os, json, subprocess
+sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
 base, arm, tb, ta = sys.argv[1:5]
 s0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 ns = int(sys.argv[6]) if len(sys.argv) > 6 else 10
