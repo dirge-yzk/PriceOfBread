@@ -1,4 +1,4 @@
-# (2146) 合流（波324）の読み手（m2142/read_m2142.sh の写し）。変えた所：前の挙動の線の段 mf_gate・uh_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 sw_paper（c324sw/paper_sw.py・記録）と rs_gate（c324rs/l1_paper.py gate・旧の木 D:/PoB_work/c324rs_work/oldtree・全行が記録）を門の組に置いた。既定の NGB と RMD は m2142 のまま（基線）。
+# (2146) 合流（波324）の読み手（m2142/read_m2142.sh の写し）。変えた所：前の挙動の線の段 mf_gate・uh_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 sw_paper（c324sw/paper_sw.py・記録）を門の組に置いた（rs_gate〔c324rs/l1_paper.py gate〕の段は書いたが、rs を ⓪ の赤で保留にしたので並びに入れていない＝rs を入れる回は並びへ足す）。既定の NGB と RMD は m2142 のまま（基線）。
 # (2142) 採った後に既定を基線 m2142 へ直した（NGB＝ng2142_20261221:m2142M・RMD＝measurements/m2142_20261221〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2142/base_ins・S11 の基準の生は D:/PoB_work/keep_2142/a11）。この回の M と S11 は m2125 の既定で回した。
 # (2142) 合流（波323）の読み手（m2125/read_m2125.sh の写し）。変えた所：前の挙動の線の段 md_gate（c319md）を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mf_gate（c322mf/gate_mf.py・§R6 の門＝果実の作った量の比 1850 と 1913 で 0.6 以下・基線の木 git:3deb0a603・腕の木は環境 ARMTREE）と uh_paper（c323uh/paper_uh.py・記録）を門の組に置いた。既定の NGB・RMD・K は基線 m2125 のまま。
 # (2125) 採った後に既定を基線 m2125 へ直した（NGB＝ng2125_20261220:m2125M・RMD＝measurements/m2125_20261220〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2125/base_ins・S11 の基準の生は D:/PoB_work/keep_2125/a11）。この回の M と S11 は m2115 の既定（S11 は RMD=measurements/m2106_20261220・BASE＝E:/PoB_work/keep_2106/a11・ALTB＝keep_2115 の門の表の写し）で回した。
@@ -146,7 +146,7 @@ PY
 fi
 export R S INS BASE TAG OUT SB SE K NGB ALTB ARMTREE
 # 門の組（長い順）→ 記録の組（長い順）。種 1〜10 だけの段は SB=1 の時だけ並べる。
-ST0="stop1330 ng home dr_gate dr_gate_l6 sw_paper rs_gate holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
+ST0="stop1330 ng home dr_gate dr_gate_l6 sw_paper holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
 [ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 mf_gate uh_paper md_gate hj_read lb_gate lb_gate_base lb_st2 ss_gate ss_gate_base wp_gate lm_gate rp_paper tx_paper rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
 if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; [ "$SB" = 1 ] && ST="$ST invreason"; fi
 printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
