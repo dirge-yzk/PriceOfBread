@@ -87,3 +87,14 @@
 
 §10 試験の回し方
 前半（この担当）：絞った試験（MedicineHerbalRecipeTests・SulfuricAcidSodaAshTests・BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する）と突然変異だけ。フルスイートは回さない（後半の担当が腕の前の反証役の指摘を直した後に 1 回＝㉜）。
+
+§11 追記 1（実装と突然変異の後・腕の前・門と予言は変えない）
+- 試験の名：識別子に〈.〉を書けないので A2 の名は A2_医薬品の既定の作り方は果実0点25だけで値段は作り方の式（§9 の〈果実0.25〉と同じ物）。
+- 実装のコミット 799ef1d5a（Catalog.cs:103・goods.json:1537・MedicineHerbalRecipeTests.cs・SulfuricAcidSodaAshTests.cs:91・docs/history/Catalog.cs.md の末尾に旧い注）。絞った試験 10 本緑（D:/PoB_work/c322mf_work/res/impl.trx）。
+- scripts/instruments/c318md/ を消した変更は、道具のコミット 15cee3e86（紙の台本の出力を LF に）に入った（git rm で先に索引へ載せていたため・どちらも道具の種類）。
+- docs/機能の台帳.md に医薬品の作り方（生薬）の行は無い（grep〈生薬〉の当たり 0）＝触らない。
+- 突然変異の結果（使い捨ての木 D:/PoB_work/c322mf_work/mut・台本 scripts/instruments/c322mf/mutate.py・表 measurements/m2132_mut_mf.tsv）：§7 の予言どおり。
+  μ1：A2 赤（量 1.3740814814814817）・費用中立の表 赤・C 緑。
+  μ2：A2 赤（投入が果実だけでない）・C 赤・費用中立の表 赤・使い手の表_硫酸とソーダ灰とその両方 も赤（予言の外の赤＝向きは同じ）。
+  μ3：A2 赤（値段 1.041 と式 0.461）・費用中立の表 赤・C 緑。
+- 門の台本の分けの確かめ：腕の木だけ q＝0.25・生は基線のまま（効きが無い形）→ 主の道 1.0000 赤・判定〈働いていない（q は木に入っているが果実の量が下がらない）〉（measurements/m2132_20261221_paper_mf/gate_qin_noeffect_M.txt）。旗 0（木も同じ）は〈機構の欠陥〉（§6）。
