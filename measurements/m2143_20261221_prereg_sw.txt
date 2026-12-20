@@ -1,0 +1,106 @@
+(2143) c324sw 事前登録（挙動・門の型〈世界〉・この題の 1 回目）：席の配りの重み SlotWeight から前の月の比の掛け直しを外す
+書いた者：Claude Opus 5.5（線の担当の前半）。木の起点 c2835d9967e5（origin/main・基線 m2142＝木 1ca79ae24 の世界）。
+設計：D:/PoB_work/spare_1205/root1221_window.md 版 2（先頭に〈反証済み・席へ出してよい〉）§1-2 の表と〈席の配りの重みの注〉・§2・§4 案 E の最後の箇条・§5 問い 2。
+作者「全て推奨で」で推奨〈外す〉を採った（AI の推奨・確認待ち）。3 回の規則：この題の 1 回目＝(ii) 前の形は無い。
+
+== 形 ==
+- 今の形（FactoryEquipment.cs:135〜141）：w = (m>0 && f>0 ? m×f : 0)；vac なら w ×= FillOf(s)。m＝SmoothedMargin・f＝LastInputFill（配りの時刻では前の月の比）。
+  FillOf＝min(1, Output×f÷Capacity)（席が正）＝計画の錠と見込みで同じ比を既に含む＝f は 3 回目の読み（二重計上の芽）。
+- 新しい形：席が正の工場 w = m×FillOf（f を掛けない）・席 0 の工場（FillOf が 1 を返す側＝!(Scale>0)）w = m×LastInputFill。
+  否定形の番（m>0 && g>0 でなければ 0）は今の形を保つ＝NaN は 0 の側。旗・状態・係数は足さない（作者 12-14〈0 で入れて後で点けるをやめる〉＝最初から効かせ旧の道を同じ線で消す）。
+- vac の枝：SeesVacancy＝SlotsActive＝r.SlotsPlaced。本体の呼びは EconomyStep.cs:1843 だけで、条件が eqOn && SlotsActive＝vac は常に真。
+  偽の枝を通るのは試験の直の呼び（FactorySlotTests の T2・T5・T6 など置いていない州の盤）だけ（grep：DistributeSlots の呼びは EconomyStep.cs:1843・FactorySlotTests.cs:106/176/190/203/211/218/226・BuildSeesVacancyTests.cs:82 の 9 か所）。
+  ＝使わなくなった道なので、SlotWeight の vac の引数と DistributeSlots の `bool vac = SeesVacancy(c, r);` を消す（SeesVacancy 自体は EconomyStep.cs:1022・SelfPlay.cs:955 が読むので残す）。
+  新しい重みは置きに依らない（置いていない州の盤では、席が正の工場の埋まりが Output÷Capacity から決まる）。
+- 抽象値の一掃の名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv・386 行）で FactoryEquipment.cs の項は 0 件。読む値のうち SmoothedMargin が行 56〈盤面から導ける記録・Model.cs:518〉に載る＝この線では触らない（名簿の側の線の物）。
+
+== (iii) 式の端と単位 ==
+- 重みは無次元の比×儲け（儲けの単位）。州の中の和で割る（:117・:128）ので、動くのは工場の間の分けだけ。州の席の増え add＝built÷B は変わらない。
+- m≦0 か NaN → 0。席 0 で f＝0・負・NaN → 0。席が正で Capacity 0 → FillOf 0 → 0（今と同じ）。Scale が NaN → !(Scale>0) で f を読む（FillOf の 1 の側と同じ枝）。
+- FillOf の NaN（o が NaN）→ 1（今の FillOf の否定形）→ w＝m。今は m×f。分母 0 は sumW≦1e-12 → 候補に等分（今と同じ）。
+- f＝1 の盤では旧と新は同じ値（席が正：m×1×FillOf＝m×FillOf・席 0：m×1×1＝m×1）。差は f＜1 の工場だけに出る。
+
+== 響き（予言の向き） ==
+- 州の席の増えの和は変わらず、工場の間の分けだけが動く。f の低い工場へ配る割合が上がる向き（旧は f² 以上で割り引いていた）。
+- その先：席→能力→作った量→値段・次の月の Occupancy（EconomyStep.cs:1022 の建設の望み）・組合の頭数（席が足された月の割り戻し :2069〜2076）・AI の FillOf の点数（SelfPlay.cs:987・:995＝式は変わらない・盤が変わる）・計器 fslot_s・slotcmp_s（S11 の名簿 measurements/m2142_20261221/s11_tables.txt に両方ある）。
+
+== 予言（紙の台本の出力 measurements/m2143_20261221/paper_m2142.txt・生 D:/PoB_work/keep_2142/base_ins 種 1〜10） ==
+- 静的な見積もり（近似：儲けの代わりに profitFactor・工場の行＝prodcap_s の class F・isRgo 0・profitFactor＞0）：
+  州×四半期 61,719 件で、旧と新の分けの差（L1 の半分）は平均 0.0474（中央 0.0303・90% 0.1188・最大 0.6541）。
+  前の月の比が 0.999 未満の工場へ配る割合は 州×四半期あたり 旧 0.5301 → 新 0.5719（＋0.042）＝向きは〈上がる〉。席が正の行の 73% が f＜0.999。
+  席 0 の工場への割合は prodcap_s に席 0 の行が無く見えない（計器 slotw_s で読む）。
+- 点の予言は門にしない（③）。狙いの量の観測は計器 slotw_s（下）の lowNew−lowOld＞0 と dis で記録する。
+- .cost：0 秒（件数は同じ＝DistributeSlots の RecipeEquipmentScans 3×ps.Count は変えない・SlotWeight の呼びの数も同じ）。世界が動くので他の項の件数は軌道で揺れうる＝合流の .cost の比べ（costcmp.py）で読む。計算量の割り当て 0 秒。
+
+== 計器（教訓 ①・旗 0 で全行バイト一致の見込み） ==
+- 新しい表 slotw_s（PriceOfBread.SimCore/Instruments/InstrumentsSlotw.cs＝新しいファイル・Instruments.cs に Sink の欄・Fold の呼び・Dispose の 3 行）。
+  州×四半期（NgYear の年だけ・置き済みの州・候補が 1 つ以上）：year quarter nation region nCand nPos nZero wOld wNew lowOld lowNew zeroOld zeroNew dis。
+  計器は候補（Eligible・門が開いた・倒産していない）を自分で選び、埋まりも自分で組む（FillOf・SlotWeight・InjectedHeads を呼ばない）。同じ断面で旧と新の両方の規則を数える。
+  断面は四半期の末＝その月の比（配りの時刻の前の月の比とは時刻が違う＝両方の規則を同じ断面で比べる読みと名乗る）。
+- 計器のコミットは挙動のコミットの前に単独で置く（世界を変えない）。
+
+== 門（作者 2026-11-16 の①：止める線＋単体の機構の試験） ==
+- 新しい試験ファイル PriceOfBread.Tests/SlotWeightOnceTests.cs（5 本）：
+  G1 単体の盤：1 州に席が正の工場 A（比 0.5・産出 1・能力 1＝埋まり 0.5）・B（比 1・産出 0.8・能力 1＝埋まり 0.8）・席 0 の工場 C（比 0.4）、儲けは全て 1。
+     配った席の分けが手の算術 0.5/1.7・0.8/1.7・0.4/1.7 に一致（桁 12）。旧の式なら 0.1724・0.5517・0.2759。
+  G2 対照：比が全て 1 の盤（埋まり 0.5・0.8・席 0）で分けが 0.5/2.3・0.8/2.3・1/2.3＝旧と新が同じ値。
+  G3 端：儲け NaN・席 0 で比 NaN・席が正で能力 0 は重み 0、席は NaN にならない。
+  G4 計器 slotw_s：G1 の盤で計器の旧の和 1.45・新の和 1.7・lowOld 0.65/1.45・lowNew 0.9/1.7・zeroOld 0.4/1.45・zeroNew 0.4/1.7・dis が手の算術に一致し、新の分けが本体の配りに一致。
+  G5 置いていない州は計器の行が無い。
+- 旗 0（何もしない実装＝今の式）の盤で門が落ちることの紙の確かめ：paper_m2142.txt の [A]＝旧の規則で G1 が赤（A が 0.1724≠0.2941）。
+- 止める線（合流の M と S11 が判定・線は読まない）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・非有限・1 四半期に 100 倍（建国の直後はヌル腕と並べる）・1e10 倍・負の在庫・計算量（280 秒）・機構のテストの赤（走査の番人を含む）。
+- 全試験（SKIPINS=1）は最後の形で 1 回（後半の担当が、腕の前の反証役の指摘を直した後）。走査の束が緑。
+
+== 突然変異ごとの門の赤と緑（㉚・腕の前・紙の台本 [A] と試験の盤で） ==
+| 突然変異 | G1 | G2 | G3 | G4 | G5 |
+| M1 旧の式に戻す（席が正にも f を掛け直す） | 赤 | 緑 | 緑 | 赤（本体の分けが計器の新と違う） | 緑 |
+| M2 席 0 の工場も FillOf だけ（比を読まない） | 赤 | 緑 | 赤（席 0 で比 NaN の工場に重み 1） | 赤 | 緑 |
+| M3 席が正の工場に FillOf も f も掛けない | 赤 | 赤 | 赤（能力 0 の工場に重み） | 赤 | 緑 |
+| M4 計器の旧の式から埋まりを外す（計器だけ） | 緑 | 緑 | 緑 | 赤 | 緑 |
+- 突然変異は使い捨ての木で回し、出力を measurements/m2143_20261221/mutation.txt へ。
+
+== 既存の試験（grep：LastInputFill≠1 の盤で重みを Assert する物）と変わる件数の予言（㉑・㉜） ==
+- DistributeSlots を直に呼ぶ試験 8 か所：FactorySlotTests T2(:106)・T5β(:176)・T5(:190)・T6(:203/:211/:218/:226)・BuildSeesVacancyTests V4(:82)。
+  - LastInputFill≠1 の盤：T6 の 2 つ（席 0 で比 0 と比 0.25）＝席 0 の工場は新でも比を 1 回読む＝値は同じ＝緑の見込み。
+  - V4：比は全て 1（Four が 1 に戻す）＝旧と新が同じ値＝緑の見込み。T5・T5β：席が全て 0・比 1＝緑の見込み。
+  - T2：置いていない州の盤（Make は SlotsPlaced を立てない＝旧は vac の偽の枝＝m×f）で、ps[1] は席 2・比 1・産出と能力は開幕の値のまま。
+    新では ps[1] の重みが 3×FillOf（開幕の Output÷Capacity に依る）＝旧の規則（vac の偽の枝）を固定していた番人＝赤の見込み（開幕の Output≧Capacity でない限り）。
+    書き換え（㉜ の改め・区分〈旧の規則を固定する番人〉）：T2 の盤で ps[1].Capacity＝2・Output＝2（埋まり 1）を置く 1 行を足すだけ。Assert の文と値（0.25・0.75・和）は変えない。
+    守っていた性質（席は built÷B だけ増え和は保たれない・利幅に比例・赤字は 0）は新の規則でも残る。書き換えを外す突然変異で赤になるかは開幕の盤に依る＝後半で確かめて記録。
+- BuildFillOutsideTests：DistributeSlots を呼ばない（AI の点数の FillOf）＝変わらない。FactorySlotLaborTests：重みを Assert しない。
+- ソースを走査する番人（㉘）：FactoryEquipmentTests の .Scale の代入の件数 16（変えない＝代入の行は触らない）・RecipeEquipmentScans の 3×ps.Count（変えない）・
+  工業化度の読み手の許可表（読み手を足さない）・`new MoneyStock(` 62 件（変えない）・route_anchors.tsv に FactoryEquipment の行は 0（鍵の行は動かない）・
+  WriterRatchetTests の宣言の表（新しい CostLedger の項は足さない）。変わる件数の予言：0。
+- 軌道を写した試験（世界を回して件数や値を写した物）は世界が動くので変わりうる＝後半のフルスイートで実測し、取り直したら verdict に列挙。
+- ㉜ の grep（旗 1 の木で旧の規則を固定する番人）：旧の式〈m×f×FillOf〉を手で写した期待は FactorySlotTests・BuildSeesVacancyTests に無い（f＝1 の盤だけ）。T2 だけが vac の偽の枝を固定。
+
+== (i) 予言した赤・見た赤のまま合流へ出さない ==
+- T2 の予言した赤は書き換えで直す。後半のフルスイートで出た赤は持ち主の線で直してから出す（c105mc・c117k1・c137k49・c134k49 の型にしない）。
+
+== (iv) 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか ==
+- 上界：席が正の工場が全て f＝1 なら効きは 0。基線の生では席が正の行の 73% が f＜0.999・分けの差の平均 0.047（最大 0.65）＝効きは州の中の分けで数 % の桁。
+- 門は単体の機構の試験（G1〜G5）＝世界の効きが小さくても〈新の式が入ったか〉で赤と緑が決まる（旧の式で G1 赤＝何もしない実装は通らない）。基線と N1 の組で当てる世界の門は置かない（記録だけ）。
+
+== 空洞化の扱い（34 (e)・A113 をそのまま写す） ==
+- 空洞化 1/10 未満は止める線にしない。件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉に振り分けて記録の先頭に書き、線が原因の件は 00一覧へ根の側の直しとして起票して採る。
+  例外の規則 A2（an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）。主要国の州は例外にしない。値段の揺れ・gdp_zero10 は記録（A118）。
+
+== 読んで記録だけにする物（この線では直さない・申し送り） ==
+- 窓の書き EconomyStep.cs:942 から締めの後の書き直し（:2069〜:2076）までの間の HeadsLastMonth の読み手（grep）：
+  MinimumWageFloor.cs:55（人の労働力の作り手だけ）・SelfPlay.cs:776（器の外の作り手だけ）・FactoryEquipment.cs:61/:75/:82（席の置きの前だけ）・UnionBargaining.cs:36/:57/:87（:2076 の書き直しの後）。
+  残りは計器（Instruments/ の 14 か所）。＝席の工場の窓の値を読むエンジンの読み手は無い〈設計 1-2 の読みと一致〉＝:942 の書きは計器だけが読む＝〈使わなくなった値〉の候補。
+- 画面 Display/ProductionFlow.cs:151 の働き手＝InjectedHeads(s)（席の足された後の Scale で数える）。組合の頭数は :2076 で InjectedHeads×(s0÷Scale)＝席が足された月だけ s0÷Scale の比で食い違う。申し送り。
+
+== 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま） ==
+- この線は挙動の線（旗は無い）＝合流の M と S11 が判定する。計器のコミット（挙動の前の木）だけを恒等で測るなら：--added-tables slotw_s --tests-delta 0
+  （試験 5 本は挙動のコミットに入る＝挙動の木で --tests-delta 5＋T2 の書き換え 0 本）。.cost の項は足さない（--cost-allow なし）。
+
+== 持ち主のファイルと触る行（重なりの読み） ==
+- PriceOfBread.SimCore/FactoryEquipment.cs：:103 の注・:109 の削除・:116・:128・:135〜:141（SlotWeight）。
+- PriceOfBread.SimCore/Instruments/InstrumentsSlotw.cs（新）・Instruments.cs の 3 行（Sink :235 の次・Fold :1744 の次・Dispose :1904 の次）。
+- PriceOfBread.Tests/SlotWeightOnceTests.cs（新）・FactorySlotTests.cs（T2 の 1 行）。
+- scripts/instruments/c324sw/paper_sw.py・measurements/m2143_*。docs/history/FactoryEquipment.cs.md の末尾・docs/機能の台帳.md の席の配りの行。
+- 他の線：rs＝goods.json・Catalog.cs・Simulation.cs ほか・cu＝MultiNationSim.cs。重なりは Instruments.cs だけ（各線が自分の行）＝衝突の見込み無し。
+
+== 紙の台本 ==
+- python -I -X utf8 scripts/instruments/c324sw/paper_sw.py <生のフォルダ> <種の起点> <種の終わり> [<名札>]（M は 1 10・S11 は 11 20・基線は D:/PoB_work/keep_2142/base_ins）。
