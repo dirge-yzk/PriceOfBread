@@ -201,14 +201,15 @@ public class SulfuricAcidSodaAshTests
     {
         var r = Nation().Regions[0];
         // 精査 docs §5-1 の割り振りから手で書いた期待（札＝財〈レシピ〉）
-        string[] acid = ["火薬〈ダイナマイト〉", "キニーネ", "医薬品", "紙", "肥料", "肥料〈ハーバーボッシュ〉", "肥料〈グアノ肥料〉", "火薬〈無煙火薬〉", "絹織物〈人絹〉", "染料〈合成染料〉", "ソーダ灰〈ルブラン法〉"];
-        string[] alkali = ["石鹸", "石鹸〈獣脂石鹸〉", "ガラス", "医薬品", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
-        string[] both = ["医薬品", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
+        string[] acid = ["火薬〈ダイナマイト〉", "キニーネ", "紙", "肥料", "肥料〈ハーバーボッシュ〉", "肥料〈グアノ肥料〉", "火薬〈無煙火薬〉", "絹織物〈人絹〉", "染料〈合成染料〉", "ソーダ灰〈ルブラン法〉"];
+        string[] alkali = ["石鹸", "石鹸〈獣脂石鹸〉", "ガラス", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
+        string[] both = ["紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
         Assert.Equal(acid.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SulfuricAcidId));
         Assert.Equal(alkali.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SodaAshId));
         Assert.Equal(both.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SulfuricAcidId, Catalog.SodaAshId));
         // 化学薬品の外へ出した行（酸でもアルカリでもない）：塩素・アンモニア・根菜の糖・カーバイドは硫酸もソーダ灰も使わない
-        foreach (var label in new[] { "化学兵器", "冷蔵庫", "砂糖〈甜菜糖〉", "ゴム〈合成ゴム〉", "セメント", "内燃機関", "加工肉", "缶詰〈魚の缶詰〉" })
+        // (2113) c317md 医薬品の既定の作り方〈生薬〉は果実だけ＝酸とアルカリの使い手の表から外した（旧の表は 3 つの集合に医薬品）
+        foreach (var label in new[] { "医薬品", "化学兵器", "冷蔵庫", "砂糖〈甜菜糖〉", "ゴム〈合成ゴム〉", "セメント", "内燃機関", "加工肉", "缶詰〈魚の缶詰〉" })
         {
             Assert.DoesNotContain(label, UsersOf(r, Catalog.SulfuricAcidId));
             Assert.DoesNotContain(label, UsersOf(r, Catalog.SodaAshId));
