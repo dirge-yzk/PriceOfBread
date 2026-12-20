@@ -26,6 +26,7 @@ public static class EconomyStep
         public double[] InputCost = [], ProdW = [], EffNeed = [];
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[] SeatZero = [];   // (1842) c250rs 席 0 の再開の注文の元（1 席の能力×採算・生産者ごと・①の前に −1 へ戻す＝−1 は今の DesiredOutput を読む・月をまたいで持たない）
+        public double[] SeatsAtPlan = [];   // (2139) c323uh 窓（①）で頭数を書いた席の道の工場の、その時の席の数（他は −1・月をまたいで持たない）＝締めの後の頭数の書き直しが読む
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
         public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
@@ -216,6 +217,7 @@ public static class EconomyStep
             s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.McOf = new double[np];   // (1575) S08-047
             s.SeatZero = new double[np];   // (1842) c250rs ①の前に −1 で全要素を書く＝消さない
+            s.SeatsAtPlan = new double[np];   // (2139) c323uh 同上（①の前に −1）
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
@@ -835,6 +837,7 @@ public static class EconomyStep
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
+        var seatsAtPlan = scratch.SeatsAtPlan; System.Array.Fill(seatsAtPlan, -1.0, 0, np);   // (2139) c323uh 窓で頭数を書かない作り手（眠り・倒産・席の道でない）は −1＝締めの後に書き直さない
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
@@ -936,7 +939,7 @@ public static class EconomyStep
             }
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
-            mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
+            mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) { s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s); seatsAtPlan[pi] = s.Scale; }   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）＝窓の見込み（計画×前の月の比）・(2139) c323uh 組合が読む頭数は締めの後にその月の量で書き直す（席はこの時の数を控える）・窓から締めまでにこの頭数を読むエンジンの読み手は無い（読むのは計器 slotcmp_s と uh だけ）
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
@@ -2040,6 +2043,7 @@ public static class EconomyStep
             region.StateSpent[(int)TreasuryCat.Army] += pay;
         }
 
+        if (insOn) Instruments.UhPre(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：窓の頭数を締めの前に控える（計器だけ）
         // 投入充足率を更新（次期の産出を制約。最も不足する投入が律速＝リービッヒ・§9-A 注2）。
         // 産出の床は撤廃（無から有を禁じる＝投入ゼロなら産出ゼロ）。デッドロックは入力需要の「再点火トリクル」で防ぐ
         // （死んだ工場も採算が合えば小さな入力需要を出す→入力財の価格が上がる→上流が蘇る。封鎖・独立からの回復）。
@@ -2060,6 +2064,17 @@ public static class EconomyStep
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
         }
+        // (2139) c323uh 組合の頭数を月の締めの後の実際の量へ（root1221_window.md 案 E の組合の分）：組合の付加価値（分子）はその月に作った量、頭数（分母）は窓の見込みだった＝時刻を揃える。
+        // 窓で頭数を書いた席の道の工場だけ（眠り・倒産・席の道でない作り手は −1＝触らない）。この時刻の MadeOutput はその月に作った量。InjectedHeads は今の席を掛けるので、
+        // 窓の後に席の配り（DistributeSlots）が足した席（その月は働いていない）を、窓の時の席との比で外す（足されていなければ比は 1）。環の中に置かない（締めの環は投入 0 件の作り手を飛ばす）。
+        if (slotsOn)
+            for (int pi = 0; pi < np; pi++)
+            {
+                double s0 = seatsAtPlan[pi];
+                if (!(s0 >= 0)) continue;
+                var s = region.Producers[pi];
+                s.HeadsLastMonth = s.Scale > 0 ? FactoryEquipment.InjectedHeads(s) * (s0 / s.Scale) : 0.0;
+            }
         region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
         if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
@@ -2080,6 +2095,7 @@ public static class EconomyStep
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
         // 植民地格でない州・世界の無い試験・不在地主の居ない国は null＝何もしない。〔履歴 EconomyStep.cs#326〕
         double[]? absentee = world is not null && region.Tier == RegionTier.Colonial && Colonial.AbsenteeOwner(world, region) is not null ? new double[region.Pops.Count] : null;
+        if (insOn) Instruments.UhPost(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：組合の Prepare が読む頭数を窓の頭数と並べる（計器だけ）
         // 旗 0／禁止の国は何も計算しない。〔履歴 EconomyStep.cs#327〕
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;

@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・シミュの状態を足さない（蓄えは ConditionalWeakTable＝セーブに載らない）。〔履歴 InstrumentsSb.cs#1〕
 public static partial class Instruments
 {
-    internal const string SbUHeaderText = "quarter\tyear\tnation\tlaw\tsuffrage\tregionMonths\ttolMonths\tctrlMonths\tkappaSum\tmassN\turbanMassSum\tfacScan\teligN\tposN\tguardN\tvaSum\texcessSum\tuSum\townerLoss\twageGain\tbetaVa\tbetaNoStrikeVa\tsSum\tuRateSum\tvwSum\tvoSum\tstrikeSum\texportFactory\texportAll\tpremN\tpremPos\tsVoteSum";
+    internal const string SbUHeaderText = "quarter\tyear\tnation\tlaw\tsuffrage\tregionMonths\ttolMonths\tctrlMonths\tkappaSum\tmassN\turbanMassSum\tfacScan\teligN\tposN\tguardN\tvaSum\texcessSum\tuSum\townerLoss\twageGain\tbetaVa\tbetaNoStrikeVa\tsSum\tuRateSum\tvwSum\tvoSum\tstrikeSum\texportFactory\texportAll\tpremN\tpremPos\tsVoteSum\tuhN\tuhHeadsWin\tuhHeadsAct\tuhAbsDiff\tuhHeadsScaleNow";
 
     private sealed class SbAcc
     {
@@ -60,7 +60,7 @@ public static partial class Instruments
             sk.SbU ??= Open("sbu", seed);
             if (!sk.SbUHeader) { sk.SbU.WriteLine(SbUHeaderText); sk.SbUHeader = true; }
             sk.SbU.WriteLine(string.Join("\t", I(q), I(w.Year), NameOf(w), I((int)w.LaborUnion), I((int)w.Suffrage), I(a.RegionMonths), I(a.TolMonths), I(a.CtrlMonths), R(a.KappaSum), R(a.MassN), R(a.UrbanMass), R(a.FacScan), I(a.EligN), I(a.PosN), I(a.GuardN),
-                R(a.VaSum), R(a.ExcessSum), R(a.USum), R(a.OwnerLoss), R(a.WageGain), R(a.BetaVa), R(a.BetaNoStrikeVa), R(a.SSum), R(a.URateSum), R(a.VwSum), R(a.VoSum), R(a.StrikeSum), R(a.ExportFactory), R(a.ExportAll), R(a.PremN), R(a.PremPos), R(a.SVoteSum)));
+                R(a.VaSum), R(a.ExcessSum), R(a.USum), R(a.OwnerLoss), R(a.WageGain), R(a.BetaVa), R(a.BetaNoStrikeVa), R(a.SSum), R(a.URateSum), R(a.VwSum), R(a.VoSum), R(a.StrikeSum), R(a.ExportFactory), R(a.ExportAll), R(a.PremN), R(a.PremPos), R(a.SVoteSum), UhCells(w)));
         }
         a.RegionMonths = a.TolMonths = a.CtrlMonths = a.EligN = a.PosN = a.GuardN = 0;
         a.PremN = a.PremPos = a.SVoteSum = a.KappaSum = a.MassN = a.UrbanMass = a.FacScan = a.StrikeSum = a.ExportFactory = a.ExportAll = a.VaSum = a.ExcessSum = a.USum = a.OwnerLoss = a.WageGain = a.BetaVa = a.BetaNoStrikeVa = a.SSum = a.URateSum = a.VwSum = a.VoSum = 0;
