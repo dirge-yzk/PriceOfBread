@@ -1,0 +1,5 @@
+(2107) c316ft 門の記録 2026-12-20
+FranceTests 緑: 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+突然変異 urban<0.6 -> 0.0: 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+走査の束 fixed28: 成功!   -失敗:     0、合格:   174、スキップ:     0、合計:   174、期間: 4 m 13 s - PriceOfBread.Tests.dll (net10.0)
+SimCore・Tests.Ui の diff 0 行。変更は FranceTests.cs の 2 行（名と注）。
