@@ -50,6 +50,10 @@ public static class EconomyStep
         public Good?[] InReg = [];
         public byte[] VState = [];
         public Good[] ClearOrder = [];
+        //   (2129) c321cf 作り手ごとの投入の平らな写し（月の頭に BuildClearOrder が全て書き直す・その月だけ・セーブに載らない）：作り手 pi の投入は InStart[pi]〜InStart[pi+1]（眠りの作り手は空）・InGood＝財の Id・InEq＝作り 1 つあたりの量・InNotSvc＝役務でない財。
+        public int[] InStart = [], InGood = [];
+        public double[] InEq = [];
+        public bool[] InNotSvc = [];
         //   家計の順の取り置き（ReserveFor）：家計の順の位置（PosC）・買い値と値段の因子の写し（ResBp・ResPf）・層ごとの食の 1 回目の届かなかった量（FoodUnmet）と取り置き（Res）・まだ清算していない財の一覧（UGood）。
         public int[] PosC = [];
         public double[] ResBp = [], ResPf = [], FoodUnmet = [], Res = [];
@@ -1754,24 +1758,24 @@ public static class EconomyStep
             }
             double ic = 0;
             double trickleBill = 0;   // 持ち主の持ち出し＝工場の営業費用ではないので ic には入れない〔履歴 EconomyStep.cs#280〕
-            foreach (var inp in s.Inputs)
+            for (int fk = scratch.InStart[pi]; fk < scratch.InStart[pi + 1]; fk++)   // (2129) c321cf 投入は月の頭に写した平らな配列を同じ順で読む
             {
-                double eq = inp.QtyPerOutput;
+                int ig = scratch.InGood[fk]; double eq = scratch.InEq[fk];
                 // (2061) c303lb 線 B：届いた量（輪の財の作り手の労働力は 1 段目の比 r1）のうち、作った量の分だけ使う。使わなかった投入は売り手の在庫へ戻す（売れた量から引く）。払いと売上は使った分。
-                double got = s.Output * eq * RecvRatio(scratch, pi, inp.GoodId, ration);
+                double got = s.Output * eq * RecvRatio(scratch, pi, ig, ration);
                 double use = Math.Min(got, s.Output * eq * scratch.FillP[pi]);
                 if (got - use > 0)
                 {
-                    var mi = region.Markets[inp.GoodId]; mi.Stock += got - use; mi.LastSold -= got - use;
-                    if (insOn) Instruments.ProdGuardBack(world!, region, s, inp.GoodId, got - use);   // (2036) prodguard_s の戻しの列（計器だけ）
+                    var mi = region.Markets[ig]; mi.Stock += got - use; mi.LastSold -= got - use;
+                    if (insOn) Instruments.ProdGuardBack(world!, region, s, ig, got - use);   // (2036) prodguard_s の戻しの列（計器だけ）
                 }
-                double pay = clearPrice[inp.GoodId] * use;
+                double pay = clearPrice[ig] * use;
                 ic += pay;
-                revenue[inp.GoodId] += pay;
+                revenue[ig] += pay;
                 // 売った側の売上へそのまま入れる（請求と受け取りが同じ額＝厳密保存）。〔履歴 EconomyStep.cs#281〕
-                double tb = clearPrice[inp.GoodId] * Math.Max(0, coef.ReignitionDemandFrac.Value * reigBase - s.Output) * eq * trickleFill[pi] * ration[inp.GoodId];
+                double tb = clearPrice[ig] * Math.Max(0, coef.ReignitionDemandFrac.Value * reigBase - s.Output) * eq * trickleFill[pi] * ration[ig];
                 trickleBill += tb;
-                revenue[inp.GoodId] += tb;
+                revenue[ig] += tb;
             }
             // 発注は需要の段で持ち主の予算を通して控えてある＝請求は控えた額以下（値段は同じ・配給率≦1）＝払い切れる。〔履歴 EconomyStep.cs#282〕
             if (absBill is not null && Colonial.AbsenteeRgo(region, s)) absBill[pi] = trickleBill;   // (1990) c286pb 不在地主の産地の請求は在地の支払いに載せず④で持ち主へ払う地代から引く
@@ -2043,14 +2047,15 @@ public static class EconomyStep
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#320〕
             var s = region.Producers[pi];
-            if (s.Inputs.Count == 0) { s.LastInputFill = 1.0; s.LastMaterialFill = 1.0; continue; }
+            if (scratch.InStart[pi] == scratch.InStart[pi + 1]) { s.LastInputFill = 1.0; s.LastMaterialFill = 1.0; continue; }   // (2129) c321cf 投入が 0 件（眠りでない作り手の範囲が空）
             bool madeAtClearing = scratch.Cleared[s.GoodId];   // (2109) c316mo その財を清算の順で訪れた＝この月の FillP が書かれた（月の頭に 0 へ戻す配列）
             double fill = madeAtClearing ? scratch.FillP[pi] : 1.0, mfill = 1.0;   // (2109) 届いた比＝清算で作った時の比 FillP（MadeOutput＝ActOut）・訪れなかった財の作り手だけ下の RecvRatio
-            foreach (var inp in s.Inputs)
+            for (int fk = scratch.InStart[pi]; fk < scratch.InStart[pi + 1]; fk++)
             {
-                if (!madeAtClearing) fill = Math.Min(fill, RecvRatio(scratch, pi, inp.GoodId, ration));   // (2061) 輪の財の作り手の労働力は 1 段目の比 r1 で読む
+                int ig = scratch.InGood[fk];
+                if (!madeAtClearing) fill = Math.Min(fill, RecvRatio(scratch, pi, ig, ration));   // (2061) 輪の財の作り手の労働力は 1 段目の比 r1 で読む
                 // 力学は fill（労働込み）だけを読む＝挙動不変〔履歴 EconomyStep.cs#321〕
-                if (Catalog.Goods[inp.GoodId].Tier != GoodTier.Service && ration[inp.GoodId] < mfill) mfill = ration[inp.GoodId];
+                if (scratch.InNotSvc[fk] && ration[ig] < mfill) mfill = ration[ig];   // (2129) c321cf 役務でない財（平らな配列の印）
             }
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
@@ -2530,10 +2535,35 @@ public static class EconomyStep
     /// <summary>(2061) 清算の順。財ごとの作り手の索引（その月だけ）を作り、家計の順から投入を先にたどる深さ優先の順を返す。
     /// 輪の財（労働力から投入をたどって届き、かつ労働力へ投入をたどる財・労働力そのものは除く）の作り手が労働力を買う辺だけを切る（名のある例外 1）。
     /// 労働力の作り手（畜力・蒸気・電動）の投入の辺は切らない＝機械の労働力は、その月に清算した馬・蒸気機関・電力・石炭で作る。<paramref name="f2Ins"/>＝最後の食の財の次の位置（食の 2 回目の置き場）。</summary>
+    /// <summary>(2129) c321cf 州×月の頭に、眠りでない作り手の投入を平らな配列へ同じ順で写す（払いの周・充足の周・ProduceAtClearing が読む）。眠りの作り手の範囲は空。その月の中で Inputs は書かれない。</summary>
+    private static void BuildInputFlat(Region region, byte[] zz, Scratch sc, int np)
+    {
+        if (sc.InStart.Length < np + 1) sc.InStart = new int[np + 16];
+        var inStart = sc.InStart; var prods = region.Producers; int tot = 0;
+        for (int pi = 0; pi < np; pi++)
+        {
+            inStart[pi] = tot;
+            if (zz[pi] == 1) continue;
+            var ins = prods[pi].Inputs; int n = ins.Count;
+            if (sc.InGood.Length < tot + n)
+            {
+                int nl = Math.Max(sc.InGood.Length * 2, tot + n + 64);
+                System.Array.Resize(ref sc.InGood, nl); System.Array.Resize(ref sc.InEq, nl); System.Array.Resize(ref sc.InNotSvc, nl);
+            }
+            for (int k = 0; k < n; k++)
+            {
+                var inp = ins[k];
+                sc.InGood[tot] = inp.GoodId; sc.InEq[tot] = inp.QtyPerOutput; sc.InNotSvc[tot] = Catalog.Goods[inp.GoodId].Tier != GoodTier.Service; tot++;
+            }
+        }
+        inStart[np] = tot;
+    }
+
     private static Good[] BuildClearOrder(Region region, Good[] consumeOrder, int ngoods, byte[] zz, int ng, Scratch sc, out int f2Ins, ref long cntOrder, ref long cntCyc)
     {
         int np = region.Producers.Count, L = Catalog.LaborId;
         cntOrder += ngoods; cntCyc += np;
+        BuildInputFlat(region, zz, sc, np);
         if (sc.Start.Length < ng + 1) { sc.Start = new int[ng + 1]; sc.IdxFill = new int[ng]; sc.Cyc = new bool[ng]; sc.MarkA = new bool[ng]; sc.MarkB = new bool[ng]; sc.InReg = new Good?[ng]; sc.VState = new byte[ng]; sc.Queue = new int[ng]; }
         else { System.Array.Clear(sc.Start); System.Array.Clear(sc.Cyc); System.Array.Clear(sc.InReg); System.Array.Clear(sc.VState); }
         if (sc.Idx.Length < np) { sc.Idx = new int[np + 16]; sc.CycProd = new bool[np + 16]; } else System.Array.Clear(sc.CycProd);
@@ -2606,11 +2636,12 @@ public static class EconomyStep
             int pi = sc.Idx[ai];
             cnt++;
             var s = region.Producers[pi];
-            if (s.Inputs.Count == 0) continue;
+            int fa = sc.InStart[pi], fe = sc.InStart[pi + 1];   // (2129) c321cf 投入の平らな配列（BuildClearOrder が月の頭に書く）
+            if (fa == fe) continue;
             double f = 1.0; bool lag = false;
-            foreach (var inp in s.Inputs)
+            for (int fk = fa; fk < fe; fk++)
             {
-                int j = inp.GoodId;
+                int j = sc.InGood[fk];
                 bool r1 = sc.R1On && j == L && sc.CycProd[pi];
                 double r = r1 ? sc.R1 : sc.Cleared[j] ? ration[j] : region.Markets[j].LastRation.Value;
                 if (!r1 && !sc.Cleared[j]) lag = true;

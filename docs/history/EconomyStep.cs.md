@@ -2467,3 +2467,4 @@
 - 消費の環：市場の必要＝必要×(1−α×ĥ)・自給＝必要×α×self・値の記帳の財ごとの切りを消した・自給で満ちた層も 1 回目は記帳を通す。食の 2 段の頭の M は層の和の 1 行（引数 fdSelf を消した）。失業の農業労働は (作った−売れた)÷(作った＋取った量)。
 - 事前登録 measurements/m2104_20261220_prereg_ss.txt（追記 1）。
 - (2109) c316mo：月の締めの LastInputFill を、清算で作った時の比 FillP（その財を清算の順で訪れた作り手だけ・訪れなかった作り手は旧の RecvRatio の最小）で書く＝MadeOutput が ActOut と同じ値になる（lag の月の v2 低 4 の直し・基線では lag の月 0 で恒等の見込み）。計器 salesplit_s（売上の分けの頭数の道と塵の道・州×月×財）を売上の分けの前に呼ぶ。事前登録 measurements/m2109_20261220_prereg_mo.txt。
+- (2129) c321cf：作り手ごとの投入を州×月の頭に平らな配列（Scratch の InStart・InGood・InEq・InNotSvc・BuildInputFlat）へ同じ順で写し、払いの周・充足の周・ProduceAtClearing がそれを読む（恒等・読む順と式は旧のまま）。測り m2129_20261221_cf_probe.txt（新÷旧 0.814・0.836）・事前登録 m2129_20261221_prereg_cf.txt。

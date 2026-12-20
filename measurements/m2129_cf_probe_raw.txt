@@ -1,0 +1,23 @@
+# (2129) c321cf 手の測りの生（probe_flat_patch.py・使い捨ての木 probe_tree・8d77bb6ee・SEEDS=1・668 四半期・measure.sh）
+## 1 回目（突き合わせの数え方に誤りがあり cmp=0＝突き合わせは回っていない。時間の数字だけ読む）
+mode0 build_s=0.000 n=0 ns_per_n=0.000
+mode0 pac_s=6.101 n=45041624 ns_per_n=135.446
+mode0 payloop_s=9.004 n=57765946 ns_per_n=155.868
+mode0 fillloop_s=4.585 n=57765946 ns_per_n=79.379
+mode1 build_s=2.040 n=57761471 ns_per_n=35.326
+mode1 pac_s=5.350 n=45039376 ns_per_n=118.790
+mode1 payloop_s=6.225 n=57761471 ns_per_n=107.772
+mode1 fillloop_s=2.414 n=57761471 ns_per_n=41.799
+flatcheck cmp=0 mismatch=0
+paccheck cmp=0 mismatch=0
+## 2 回目（突き合わせ有効）
+mode0 build_s=0.000 n=0 ns_per_n=0.000
+mode0 pac_s=5.497 n=45040808 ns_per_n=122.048
+mode0 payloop_s=7.400 n=57764526 ns_per_n=128.098
+mode0 fillloop_s=4.352 n=57764526 ns_per_n=75.337
+mode1 build_s=1.918 n=57762891 ns_per_n=33.206
+mode1 pac_s=4.805 n=45040192 ns_per_n=106.687
+mode1 payloop_s=5.525 n=57762891 ns_per_n=95.642
+mode1 fillloop_s=2.168 n=57762891 ns_per_n=37.537
+flatcheck cmp=31848 mismatch=0
+paccheck cmp=1305768 mismatch=0
