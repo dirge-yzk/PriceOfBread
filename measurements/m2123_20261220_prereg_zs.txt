@@ -1,0 +1,30 @@
+(2123) c319zs 事前登録（実装の前に単独でコミット）・道具・0 の 179
+[1] 恒等の線・予言 0：SimCore・Tests・Tests.Ui・Runner・App・Display は 0 行（git diff --stat で確かめて記録に書く）。腕 Z は不要（SimCore 0 行）。〈注とコメントだけ〉ではなく台本の変更。
+  触る物：scripts/instruments/suite/split_suite.sh・scripts/instruments/suite/trx_sum.py・scripts/instruments/c319zs/・measurements/m2123_*。split_one.sh・filters.sh は要る所だけ（予定は触らない）。
+[2] 変える行（f7985fb0d の行番号）
+  split_suite.sh :24 LF と :25 LU の後：list-tests の数が 0 の組（LT・LF（SKIPFULL=1 以外）・LU）を赤にする。
+  :47 Tests.Ui の走り：trx は既に出す。出力の確かめを足す。
+  :50 FullLength：--logger trx（LogFileName=full.trx・--results-directory $WK/trx）を足す。SKIPFULL=1 の枝は〈FullLength は数えない（SKIPFULL=1）〉を suite.txt に書く。
+  :60 trx_sum.py の呼び：--full <full.trx> --list-full <LF> を足す。
+  trx_sum.py：--full（trx 1 本）と --list-full を足し、FullLength の件数を LF と突き合わせる。--ui を渡した時に Ui が 0 件なら不一致。trx が無い時は rc=1 で理由を言う。
+  残す物：試験の結果の数の書き方・suite.done の書き方（rc=・札 OK|BUILDFAIL|STOP|RED）・SUITEDONE の行・終了の値の作り方（最後の [ ... ] の形）・trx_sum の既存の口（--trx・--ui・--list-total）の意味。
+[3] 赤にする条件（札は RED＝行の頭は RED で STOP ではない・suite.txt に理由を 1 行）
+  (a) t_<名>.txt・t_ui.txt・t_full.txt が 0 バイト、または 合計 の行が無い（SKIPFULL=1 の t_full は除く）。
+  (b) --list-tests の数が 0（LT・LF・LU のどれか。LF は SKIPFULL=1 なら見ない）。
+  (c) trx が無い、または trx の件数が list と合わない（FullLength は --list-full、Ui は 0 件）。
+  既存の STOP（分けの和の不一致）は変えない。
+[4] 読み手の grep：suite.done と trx_sum.py の口を読む物は scripts/instruments/c1xx〜c2xx の呼び手が split_suite.sh を呼ぶだけ（口は変えない）。Tests・Tests.Ui に split_suite・trx_sum を読む試験は 0 件。POB_COEF・SaveGame・名簿は触れない。
+  他の線との重なり：mq・tc・md はこのファイルを持たない（持ち主の表のとおり）＝重ならない。
+[5] 試験は足さない（試験 0 行）。確かめは scripts/instruments/c319zs/mut_zs.sh（偽の dotnet を PATH の先頭に置く軽い形・c263zs の型）と、線の木での本物のフルスイート 1 回。
+  突然変異の予言（表は measurements/m2123_mut_zs.tsv）
+  M0 正（写しを変えない）：OK・rc=0。
+  M1 FullLength のフィルターを何にも当たらない字にした写し：RED（list 0 と出力 0 バイト）。
+  M2 Tests.Ui の走りの道を壊した写し（0 バイト・rc=0）：RED。
+  M3 分けた trx を 1 つ消した写し：RED。
+  M4 full.trx を消した写し：RED。
+  M5 Tests の走りが 0 バイトの出力（trx はある）：RED。
+  M6 SKIPFULL=1：OK・suite.txt に〈数えない〉。
+  本物のフルスイート：SKIPINS=1・suite.done が rc=0 OK・FullLength の trx が 6 件・Tests.Ui が 363 件・和が --list-tests と一致。
+  ソースを走査する番人（㉘）の点検：split_suite.sh の字を読む試験は 0 件（grep）。書き換える件数の予言 0。走査の束（fixed28＋scan）は緑の予言。
+  浮動小数の順序が変わる箇所：なし。
+[6] 合流の腕 Z は回さない（SimCore 0 行）。採る条件：M0〜M6 が予言どおり＋本物のフルスイート緑＋ SimCore・Tests の diff が 0 行。
