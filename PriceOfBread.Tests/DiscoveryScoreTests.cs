@@ -1188,6 +1188,7 @@ public class DiscoveryScoreTests
         // (1917) c269mt ㊴ の直し〈軌道に依る前提＝接触の数〉：種 7 の 2 四半期目に英が売った国の数は軌道で動く（e1bea9d69 で 6・肉の値段のデータの木で 4）。
         //   盤面の種を 2 へ取り直した（英が売った国 e1bea9d69 で 8・新しい木で 10）。Assert の文と閾値 5 は前のまま。前提の件数と〈届くのは売った国だけ〉を足した。
         var sim = Board(2);
+        sim.StepQuarter();   // (2104) c315ss ㊴〈軌道に依る前提＝接触の数〉：自給を先にの木では 2 四半期目の英の売り先が 3（種 1〜12 で 1〜4）・3 四半期目から 40 を超える＝盤面を 1 四半期進めてから測る（Assert の文と閾値 5 は前のまま）
         int js = Discovery.SocialismRow, slot = Discovery.SpreadSlot(js);   // (1931) c272js 株式会社の行→社会主義の行（変数の名はそのまま）
         foreach (var n in sim.Nations) { n.World.Discovered[js] = false; System.Array.Clear(n.World.SpreadReach); }
         var uk = Nation(sim, "イギリス");
