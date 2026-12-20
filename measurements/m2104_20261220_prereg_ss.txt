@@ -126,3 +126,22 @@ MinimumWageFloor.cs の頭数：能力と HeadsLastMonth を同じ比で減ら�
 
 == 10. 入れない物 ==
 §4-2 の 4 腕・割合の寄せ（§2）・Catalog.cs:371・籠を州で変える・PaySales の直し・2 の 90 と 2 の 91 の直し・MadeOutput を清算の値で書く形・土地税の算定の基準・A117 の薬の鎖・計算量を下げる盤・SelfPlay.cs・root1218/・root1219/ への書き込み。
+
+== 追記 1（12-20 11:10・実装の中・腕の前＝世界の腕はまだ 1 本も回していない）==
+A1 持ち主の名簿の外に触れたファイル（理由）：
+   - PriceOfBread.SimCore/Instruments/InstrumentsOpening.cs:86（1 行）＝列挙 SubsistenceBasisKind が消えるのでコンパイルが通らない。〈自給のある層の数〉を SubsistenceShare＞0 で数える。
+   - PriceOfBread.SimCore/Instruments/InstrumentsProdGuard.cs（口 ProdGuardSurplus を 1 つ足す）＝余り F を市場の作った量 Made に足すと、番人 prodguard_s の〈作った量の帳−LastProduced〉の列（prodBookDiffQ）に F が立ち、線 B の門 lb_gate が F の分で FAIL になる。帳に F を入れて列の意味を保つ（計器だけ・エンジンの値は変えない）。
+   - PriceOfBread.Tests/FarmUnempInstrumentTests.cs（U1 を消す）＝段 3-0 の列 s3* と段 2 の列 s2* が機構ごと消えた（U2 の計器の On と Off の指紋の試験は残す）。
+A2 計器の列：段 3-0 の列 s3*（13 本）も消した（割合の基準 ρ を読む＝基準が消えると全て nan）。ss の列に ssFoodNeedEngine（農家の層のその月の主食の必要 FoodNeed＝結果の欄）を足して 12 本。
+   ssEatenInst＝α×ĥ×ssFoodNeedEngine に直した（四半期の末の人数で組むと、月の後の人数の動きで 4% 前後ずれた＝実装の中の試験で見た・世界の腕の結果ではない）。
+   世界の門 G1b の分母を ssFoodNeedEngine にした（gate_ss.py の注に追記 1 と書いた）。G1a・G1c・G2 の閾値は変えない。
+A3 エンジンの形の直し（実装の中・単体の試験で見た・世界の腕の前）：消費の環の〈市場の必要＞0 か食の 2 段の M＞0〉の条件の中に自給の記帳（sub・FoodNeed・NeedMet・LastSubsistenceOutput・SubsistenceValuePerMonth）がある。
+   自給で満ちた農家の層（α×ĥ＝1）は市場の必要が 0 なので記帳ごと飛ばされる。1 回目（p2 でない）に限り〈主食かつ SubsistenceShare＞0〉の層も通す（農家以外の層はビットが変わらない）。旧の規則でも豊作の年（割合×h≧1）に同じ飛ばしがあった。
+A4 試験の数：SubsistenceFirstTests は 14 の手続き・19 本（S1・S2・S3・S4・S5・S6・S6b・S7・S8×3・S9・S10・S11×4・S12・S13）。名簿の反射の 1 本（S14）・subst_s の ss 列の 1 本（SubstInstrumentTests）。
+   S13 は〈自給なしの盤（作物の行を外す）〉と並べる形をやめ、同じ盤の 2 か月で〈取った量が民兵の割合を読まない〉と〈重なり＝0.85×Δ〉を見る形にした（作物の行を外すと子の労働の割合や女性の参加が盤ごと変わり、取る前の能力の落ちが別物になる＝等式の前提が崩れる）。
+   突然変異 M16（前の月の産出も同じ比で直す＝第 2 版の寄せ）を足した → S13 で赤の見込み。
+A5 ㉑ の予言の答え：EarnedPerMonth の書き手の番人は緑のまま（宣言の 12 を超えない）＝予言（+1）は外れ・表は取り直さない。
+   計算量の宣言の表（WriterRatchetTests〈計算量の見た件数〉）の 4 行が軌道の件数で動いた＝★(749) の軌道の件数の写しとして取り直した（1 種 40 四半期の線の木の実測）：
+   DeadProdZeroPop 147,577→159,738・ZeroPopMonth 107,884→111,680・ZeroPopEmptyMonth 88,008→92,065・DiploHegemonScans 2,182,783→1,712,021（10% を超えて下がった）。
+A6 書き換えた試験の追加：SubstInstrumentTests の S3〈開幕の比〉（旧の開幕の割合 0.7 の較正の番人＝D1÷名目 0.90〜1.15）を新しい規則の性質（開幕に α＝1 の州が 9 割以上・D2＜D1）へ、
+   S4〈Q2 の材料〉の閉鎖階級と兵士に基を置く盤面を消し〈担い手に閉鎖階級は入らない＝0〉へ、段 2 の列の試験と s3 の 6 本を ss の列の 1 本へ。UrbanFlowRealTests の豊作の試験は〈豊作でも自給の値は平年とビットで同じ（ĥ）〉へ。

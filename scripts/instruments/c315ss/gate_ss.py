@@ -3,7 +3,7 @@
 # 読む表は subst_s<種>.tsv だけ（S11 の名簿 measurements/m2103_20261220/s11_tables.txt にある表）。
 # 門（狙いどおり働いたか・事前登録 measurements/m2104_20261220_prereg_ss.txt §3）：
 #   G1a 農家の層のいる州×四半期のうち α（自給の割合）が 1 の行の割合 ≧ 0.90
-#   G1b α＝1 かつ ĥ＝1 の行で〈食べた量÷必要〉が 1 から相対 1e-6 以内の行の割合 ≧ 0.99
+#   G1b α＝1 かつ ĥ＝1 の行で〈食べた量÷その月の層の主食の必要 ssFoodNeedEngine〉が 1 から相対 1e-6 以内の行の割合 ≧ 0.99（(2104) 追記 1：四半期の末の人数で組んだ ssNeedInst は月の後の人数の動きでずれる）
 #   G1c 全ての行で計器が独立に組んだ食べた量とエンジンの食べた量（州の LastSubsistenceOutput）が相対 1e-6 以内の行の割合 ≧ 0.99
 #   G2  ss 列の非有限 0
 # ss の列が無い盤面（線の前の木＝旗 0 に当たる）は G1 を FAIL とし、旧の列から〈食べた量÷必要〉を数えて並べる。
@@ -29,7 +29,7 @@ def fnum(s):
 def read_arm(d, s0, n):
     out = {'rows': 0, 'farm': 0, 'a1': 0, 'a1h1': 0, 'a1h1ok': 0, 'instok': 0, 'nonfin': 0, 'alt1': 0, 'hlt1': 0,
            'surplus': 0.0, 'overlap': 0.0, 'capafter': 0.0, 'eaten': 0.0, 'need': 0.0, 'hasSs': None, 'oldRatioOk': 0, 'oldRows': 0, 'oldSum': 0.0, 'oldNeed': 0.0, 'seeds': 0}
-    cols = ['ssFarmerSize', 'ssNeedInst', 'ssLstarInst', 'ssHhat', 'ssH', 'ssAlpha', 'ssEatenEngine', 'ssEatenInst', 'ssSurplusInst', 'ssOverlap', 'ssFarmCapAfter']
+    cols = ['ssFarmerSize', 'ssNeedInst', 'ssLstarInst', 'ssHhat', 'ssH', 'ssAlpha', 'ssEatenEngine', 'ssEatenInst', 'ssSurplusInst', 'ssOverlap', 'ssFarmCapAfter', 'ssFoodNeedEngine']
     for k in range(s0, s0 + n):
         p = os.path.join(d, f'subst_s{k}.tsv')
         if not os.path.exists(p):
@@ -61,10 +61,10 @@ def read_arm(d, s0, n):
             if not h1: out['hlt1'] += 1
             if a1 and h1:
                 out['a1h1'] += 1
-                if abs(v['ssEatenEngine'] / v['ssNeedInst'] - 1.0) <= 1e-6: out['a1h1ok'] += 1
+                if v['ssFoodNeedEngine'] > 0 and abs(v['ssEatenEngine'] / v['ssFoodNeedEngine'] - 1.0) <= 1e-6: out['a1h1ok'] += 1
             if abs(v['ssEatenEngine'] - v['ssEatenInst']) <= 1e-6 * max(1.0, abs(v['ssEatenInst'])): out['instok'] += 1
             out['surplus'] += v['ssSurplusInst']; out['overlap'] += v['ssOverlap']; out['capafter'] += v['ssFarmCapAfter']
-            out['eaten'] += v['ssEatenEngine']; out['need'] += v['ssNeedInst']
+            out['eaten'] += v['ssEatenEngine']; out['need'] += v['ssFoodNeedEngine']
     return out
 
 def main():
