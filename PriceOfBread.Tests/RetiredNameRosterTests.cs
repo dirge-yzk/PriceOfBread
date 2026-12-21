@@ -41,6 +41,7 @@ public class RetiredNameRosterTests
         ("DeletedFj1690", new Regex(@"\b(PriceSupplyImportOnce|PriceDemandExportOnce|PriceSupplyCapWithExport|TargetStockByDemand|DepositInitFromCapacity|EquipFillPeaceNeed|ConscriptTargetByEnvelope)\b", RegexOptions.Compiled), "2026-12-07", "00一覧・flag_life.tsv の期限（180〜199）を過ぎた旗 7 本の焼き込み（旗 0 の道と定義を消した）(1690) c204fj・作者 2026-11-30「全て推奨で」で推奨を採った"),
         ("DeletedFl1694", new Regex(@"\b(NextCapitalHomeFirst|NextCapitalCoreFirst|DiscoveryCarrierDownstream|ColonyLabelsFromData|MajorityLabelTierOrder)\b", RegexOptions.Compiled), "2026-12-07", "(1694) c205fl 期限を過ぎた旗 5 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedDp1778", new Regex(@"\b(DepositYearsAtBirth|BonanzaDepositYears)\b", RegexOptions.Compiled), "2026-12-10", "(1778) c231dp 鉱物の埋蔵の年数を財のデータ GoodDef.DepositYears へ・鉱物ごとの鉱脈では大鉱床の足しが当たらないので消した（上書き 16 の列 ③・作者「全て推奨で」で推奨を採った）"),
+        ("DeletedCs2165", new Regex(@"\b(ConscriptionExhaustionWeight|ConscriptionFrontStep|ConscriptionEnemyRatioWeight|ConscriptionFloorFraction)\b", RegexOptions.Compiled), "2026-11-11・2026-12-06", "(2165) c331pg 名簿 118〜120・固定の倍率は全て消す予定・徴兵の深さの塊は (1676) c201cd で本体から消えた"),
         ("DeletedDh1783", new Regex(@"\bDiscoveryOwnHalfShare\b", RegexOptions.Compiled), "2026-12-11", "(1783) c233dh 2 の 51・発見の自国の項の半分点の係数を消し、1÷その月の国の数（盤面）から導く（作者「全て推奨で」で推奨を採った）"),
         ("DeletedDc2070", new Regex(@"\b(DiscoveryClockStock|DiscoveryClockWorldPerMonth|DiscoveryOwnHalfPerMonth|ClockStage|OwnCapacity)\b", RegexOptions.Compiled), "2026-12-19", "(2070) c305dc A112 の旗 DiscoveryClockStock を焼き込み、旧の絶対量の時計の道（W0・Am・ClockStage・OwnCapacity）を同じ線で消した（台帳 A112・作者 2026-12-09 ④）"),
         ("DeletedMg1781", new Regex(@"\bMineralGradeFactor\b", RegexOptions.Compiled), "2026-12-11", "(1781) c232mg 0 の 77・鉱脈の品位の配列は残り÷初めの量と膝・床から導けるので消した（セーブに載る状態が 1 本減る・作者「全て推奨で」で推奨を採った）"),
@@ -141,7 +142,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsWexit.cs", 5),
         ("WarExhaustion", "SimCore", "MultiNationSim.cs", 1),
         ("WarExhaustion", "Runner", "PlayHarness.cs", 1),
-        ("WarExhaustion", "App", "ViewModels/GameViewModel.Politics.cs", 1),
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 2),   // uifix3：調停の理由「厭戦」に自国の値を添える（作者の指摘 20・2026-12）＝旗 WarExitFromCapacity 0 の間だけ読む
 
 

@@ -289,10 +289,15 @@ public partial class GameViewModel
             rows.Add(new PowerShiftRow { Name = name, Value = Fmt.SignedPct2(delta), Magnitude = Math.Abs(delta), Tip = tip, Brush = delta >= 0 ? TermPlus : TermMinus });
         }
 
-        // ① 破産召集（1789三部会）＝CrownParliament.Step の SummonParliamentRate 節
-        if (c.SummonParliamentRate > 0 && w.AusterityIntensity > 0.5)
-            Add("破産による議会の召集", c.SummonParliamentRate * (w.AusterityIntensity - 0.5) * 2.0,
-                $"債務緊縮の強度 {Fmt.Share(w.AusterityIntensity)}　発火の下限 50%");
+        // ① 破産召集（1789三部会）＝CrownParliament.Step の SummonParliamentRate 節（利払い÷歳入の比例・閾値なし）
+        if (c.SummonParliamentRate > 0)
+        {
+            double rev = w.LastRevenuePerMonth.Value;
+            double interestShare = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
+            double s = PoliticalQuantities.Clamp01(interestShare / c.MaxInterestShareOfRevenue.Value);
+            Add("破産による議会の召集", c.SummonParliamentRate * s * Math.Max(0, PowerShares.DebtGrip(w) - w.ParliamentControl),
+                $"利払いの歳入比 {Fmt.Share(interestShare)}");
+        }
         // ② 王権の巻き返し（1907六三クーデタ）＝CrownParliament.Step の巻き返しの節（率は SummonParliamentRate・閾値の定数もエンジンから読む）
         if (c.SummonParliamentRate > 0
             && w.Crown != CrownForm.None
@@ -700,22 +705,7 @@ public partial class GameViewModel
         var me = Me;
         bool atWar = false;
         foreach (var war in dip.Wars) if (war.A == me || war.B == me) { atWar = true; break; }
-        double conscriptFrac = c.ConscriptionFraction.Value;
-        if (atWar)
-        {
-            int fronts = 0; double enemyLand = 0;
-            foreach (var war in dip.Wars)
-            {
-                var foe = war.A == me ? war.B : war.B == me ? war.A : null;
-                if (foe is null) continue;
-                fronts++; enemyLand += foe.LandPower;
-            }
-            double frontDepth = Math.Min(1.0, Math.Max(0, fronts - 1) * c.ConscriptionFrontStep);
-            double ratioDepth = me.LandPower > 1e-9 ? Math.Clamp(enemyLand / me.LandPower - 1.0, 0, 1) : 0;
-            double depth = Math.Clamp(c.ConscriptionExhaustionWeight * me.WarExhaustion + frontDepth + c.ConscriptionEnemyRatioWeight * ratioDepth, 0, 1);
-            conscriptFrac = c.ConscriptionFloorFraction.Value + (c.ConscriptionFraction.Value - c.ConscriptionFloorFraction.Value) * depth;
-        }
-        if (atWar && _player.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
+        double conscriptFrac = Military.ConscriptFracOf(_player, c, atWar);   // (2165) 本体 Military.Step と同じ 1 本（総動員の下限まで含む）
         bool wartimeConscript = atWar && _player.ConscriptionLaw >= ConscriptionLaw.Selective;   // Military.cs:187 と同式（M1 2026-09-19＝総動員は志願兵制を迂回しない）
         double lawFrac = _player.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
         double sustainTargetNat = Military.EstablishmentOf(_player, c, out double natMan);   // (155) 平時の目標＝定員（制度が開く席の数）
