@@ -103,6 +103,7 @@ public class RetiredNameRosterTests
         ("DeletedSd2133", new Regex(@"\b(salesplit_s|Salesplit\w*|SurplusShare)\b", RegexOptions.Compiled), "2026-12-21", "(2133) c322sd 2 の 90：売上の分けを作った量が 0 より大きい作り手だけにし（誰も作らなかった月の売上は商人へ）、2 つの道を数えた計器 salesplit_s と、比の関数へ畳んだ余りの比 SurplusShare を消した（作者「全て推奨で」で推奨を採った）"),
         ("DeletedFk2078", new Regex(@"\bFactoryBankruptcyEnabled\b", RegexOptions.Compiled), "2026-12-19", "(2078) c307fk A112 旗の寿命の表の 1 件・既定 true で本体に旗 0 の道を読む所が無かった倒産の機構の旗を旗ごと焼き込んだ（上書き 32 (c)③・倒産の機構そのものは残す）"),
         ("DeletedOm2144", new Regex(@"\bOilMachineryInput\b", RegexOptions.Compiled), "2026-12-21", "(2144) c324rs 作り方の量の 0.25 刻みの線 1（台帳 A119・A120）・設計 root1221_recipestep.md 問い 2 の推奨〈AI の推奨・確認待ち〉：原油の採油の機械の投入 0.05 を外し係数ごと消した（原油は他の一次産品と同じく農業労働だけ）"),
+        ("DeletedWe2168", new Regex(@"\b(ExpansionWill|TickExpansionWill|WarFever|WarFeverPublicSphere|MilitaryBudgetShare|InvadeWillCost|ExpansionCostFor|InterventionWillCost|ColonizeWillCost|NeedMen|WarFeverMilitancy|WarFeverMilitancyGate|WarFeverMilitarism|WarFeverMilSpend|WarFeverNoble|WarFeverSoldier|WarFeverThreat|WarFeverThreshold|WarFeverWeakness|ExpansionWillGrowth|ExpansionWillCap|ExpansionWillBourgeois|ColonizeWillSuperiorityDiscount|InvadeMilitaryFactor|WeakAmp)\b", RegexOptions.Compiled), "2026-12-22", "(2168) c332we 戦争の入口を貯めない陸の余りの 1 本の門へ（台帳 A134・設計 root1221_warentry.md 版 2）：戦争熱と膨張の意欲・兵力の比 1.2・宥和の弱腰を係数 14 本ごと消した"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

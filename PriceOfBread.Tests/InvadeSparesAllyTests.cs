@@ -30,7 +30,7 @@ public class InvadeSparesAllyTests
         swe.Military = 100;
         foreach (var w in new[] { sim.Nations[0].World, sim.Nations[1].World })
         {
-            w.ExpansionWill = 1e12; w.FiscalFundingRatio = new Share(1.0);
+            w.SelfPower!.LandSurplus = 1e12; w.FiscalFundingRatio = new Share(1.0);
             w.SelfPower!.Military = 1e9;
             foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
         }
@@ -45,9 +45,9 @@ public class InvadeSparesAllyTests
         Ally(sim.Diplomacy, uk.SelfPower!, swe);
         Assert.False(uk.CanInvade(swe, out string why));
         Assert.Equal("同盟国", why);
-        double will0 = uk.ExpansionWill;
+        double led0 = uk.TreasuryLedger[(int)TreasuryCat.WarCost];   // (2168) 意欲を消した＝実行の印は戦費の台帳（糧食の買い）
         Assert.False(uk.Invade(swe));   // 実行の動詞も同じ門を読む＝何も動かない
-        Assert.Equal(will0, uk.ExpansionWill);
+        Assert.Equal(led0, uk.TreasuryLedger[(int)TreasuryCat.WarCost]);
         Assert.False(sim.Diplomacy.IsAtWar(uk.SelfPower!, swe));
         Assert.Null(sim.Diplomacy.Suzerain(swe));
 

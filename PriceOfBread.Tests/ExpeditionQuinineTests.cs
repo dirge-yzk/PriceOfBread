@@ -17,7 +17,7 @@ public class ExpeditionQuinineTests
         var w = sim.Nations[0].World; var me = w.SelfPower!;
         var target = sim.Diplomacy.Powers.Find(p => p.Nation is null && p.RequiresQuinine && p.ColonyList.Count > 0 && sim.Diplomacy.Suzerain(p) is null);
         Assert.NotNull(target);   // 前提：キニーネの標的（熱帯の抽象標的）がある
-        w.ExpansionWill = 1e12; me.Military = 1e9; target!.Military = 1.0;
+        me.LandSurplus = 1e12; me.Military = 1e9; target!.Military = 1.0;
         w.FiscalFundingRatio = new Share(1.0);
         var m = w.Region.Markets;
         foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId }) m[g].Stock = 1e6;

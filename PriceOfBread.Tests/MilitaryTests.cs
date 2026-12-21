@@ -238,15 +238,18 @@ public class MilitaryTests
         var w = sim.Nations[0].World; var me = w.SelfPower!; var c = w.Coef;
         var target = InvasionTarget(sim);
         Assert.NotNull(target);
-        w.ExpansionWill = 1e12;
+        // (2168) 兵力の比 1.2 の門は陸の余りの門へ置き換えた＝門は LandSurplus（Military 由来＝即応度を含む）を読み、即応度を掛け直さない。
         w.MilitaryReadiness = 0.5;
         target.Military = 1.0;
-        me.Military = 1.01 * c.InvadeMilitaryFactor;
+        double tau = sim.Diplomacy.Tension(me, target) / c.WarDeclareTension;
+        double need = target.LandPower * (1 - tau * tau) / sim.Diplomacy.Projection(me, target, c) * (sim.Diplomacy.Fronts(me) + 1);
+        Assert.True(need > 0 && double.IsFinite(need), $"前提が崩れた：要る陸の余り {need}");
+        me.LandSurplus = 1.01 * need;
         w.CanInvade(target, out string reason);
-        Assert.NotEqual("兵力が不足", reason);   // 即応度 0.5 でも Military が要求を1%超えていれば兵力は足りる
-        me.Military = 0.99 * c.InvadeMilitaryFactor;
+        Assert.NotEqual("陸の余りが不足", reason);   // 即応度 0.5 でも陸の余りが要求を1%超えていれば門は通る
+        me.LandSurplus = 0.99 * need;
         Assert.False(w.CanInvade(target, out reason));
-        Assert.Equal("兵力が不足", reason);      // 前提＝門まで届いている（手前の門で落ちていない）
+        Assert.Equal("陸の余りが不足", reason);      // 前提＝門まで届いている（手前の門で落ちていない）
     }
 
     [Fact]
@@ -258,7 +261,7 @@ public class MilitaryTests
         var w = sim.Nations[0].World; var me = w.SelfPower!;
         var target = InvasionTarget(sim);
         Assert.NotNull(target);
-        w.ExpansionWill = 1e12; me.Military = 1e9; target.Military = 1.0;
+        me.LandSurplus = 1e12; me.Military = 1e9; target.Military = 1.0;
         w.FiscalFundingRatio = new Share(1.0);
         int[] goods = [Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId];
         var m = w.Region.Markets;
@@ -521,7 +524,6 @@ public class MilitaryTests
         Assert.Equal(5.0, c.CoercionPerSoldier * u, 9);
         Assert.Equal(0.18, c.MilitaryUpkeepScale * u, 12);
         Assert.Equal(5.0, c.ArmyPoliticalWeight * u, 9);
-        Assert.Equal(4.0, c.WarFeverSoldier * u, 9);
         Assert.Equal(250.0 * 0.18, c.SoldiersPerMilitary * c.MilitaryUpkeepScale, 9);   // 艦隊ゲージの分母の積は不変
         Assert.Equal(c.MaxSoldierFraction.Value * u, Military.PeaceCapShareOfPop(c), 15);    // 平時の上限の人口比
     }
@@ -1062,6 +1064,7 @@ public class MilitaryTests
             var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
+            sim.Diplomacy.Wars.Clear();   // (2168) ㊴ 軌道に依る前提の直し：意欲の待ちが消えて最初の四半期に侵略の戦争が起き得る＝平時の腕は戦争なしで置く
             if (war) sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
             c.MilitaryEnvelopeShare = new Share(1e-12);   // 席をほぼ0＝全ての州で超過
             double seatsNat = Military.EstablishmentOf(w, c, out double natMan);

@@ -192,7 +192,7 @@ public class PlayHarnessTests
     {
         var (sim, w, me, foe, _) = Board();
         me.Military = myMilitary; foe.Military = targetMilitary;
-        w.ExpansionWill = w.Coef.ExpansionWillCap;
+        me.LandSurplus = 1e12;   // (2168) 意欲を消した＝陸の余りの門を開く
         return (sim, w, me, foe);
     }
 
@@ -200,8 +200,8 @@ public class PlayHarnessTests
     public void 侵略_屈服線の下の盤面では拒否され開戦する_線の上では屈服して属国になる()
     {
         var c = new Coefficients();
-        // 屈服線＝標的の軍事×ColonizeSubmitRatio(3.0)・挑める線＝標的の軍事×InvadeMilitaryFactor(1.2)。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
-        Assert.True(c.InvadeMilitaryFactor < 2.0 && 2.0 < c.ColonizeSubmitRatio, "前提が崩れた：2 倍が〈挑めるが屈服線の下〉の帯にない");
+        // 屈服線＝標的の軍事×ColonizeSubmitRatio(3.0)（(2168) 挑める線の 1.2 は陸の余りの門へ置き換えた）。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
+        Assert.True(2.0 < c.ColonizeSubmitRatio, "前提が崩れた：2 倍が屈服線の下にない");
         var (sim, w, me, target) = InvadeBoard(myMilitary: 2.0, targetMilitary: 1.0);
         Assert.True(sim.Diplomacy.ColonizeForce(me, target, w.Coef) < sim.Diplomacy.SubmitLine(target, w.Coef), "前提が崩れた：実効戦力が屈服線の下にない");
         Assert.True(w.CanInvade(target, out string why0), $"前提が崩れた：挑める盤面でない（{why0}）");

@@ -33,7 +33,7 @@ public class PlayHarnessTp1674Tests
 
         // 戦時：戻さない
         var (sim2, w2, me2, foe2) = Board();
-        me2.Military = 2.0; foe2.Military = 1.0; w2.ExpansionWill = w2.Coef.ExpansionWillCap;   // 挑めるが屈服線の下＝開戦
+        me2.Military = 2.0; foe2.Military = 1.0; me2.LandSurplus = 1e12;   // 挑めるが屈服線の下＝開戦
         Assert.Contains("開戦", PlayHarness.RunVerb(w2, $"!invade {foe2.Name}"));
         w2.Mobilized = true;
         sim2.StepQuarter();
@@ -96,7 +96,7 @@ public class PlayHarnessTp1674Tests
         var (sim, w, me, _) = Board();
         var abs = sim.Diplomacy.Powers.FirstOrDefault(p => p.Nation is null && p.ColonyList.Count > 0 && sim.Diplomacy.RankOf(p) == PowerRank.Minor);
         Assert.NotNull(abs);
-        me.Military = 1000; abs!.Military = 0; w.ExpansionWill = w.Coef.ExpansionWillCap;
+        me.Military = 1000; abs!.Military = 0; me.LandSurplus = 1e12;
         if (!w.CanInvade(abs, out string why)) { Assert.Fail($"前提が崩れた：挑めない盤面（{why}）"); }
         int before = w.Regions.Count + me.ColonyList.Count;
         string r = PlayHarness.RunVerb(w, $"!invade {abs.Name}");
@@ -154,7 +154,7 @@ public class PlayHarnessTp1674Tests
         var mine = new Colony { Name = dup };                                       // 同じ名の植民地が自国と標的の両方にある盤面（開幕の英国は植民地を持たない＝試験の中で置く）
         me.ColonyList.Add(mine);
         Assert.Contains(me.ColonyList, c => c.Name == dup);
-        me.Military = 1000; abs.Military = 0; w.ExpansionWill = w.Coef.ExpansionWillCap;
+        me.Military = 1000; abs.Military = 0; me.LandSurplus = 1e12;
         if (!w.CanInvade(abs, out string why)) { Assert.Fail($"前提が崩れた：挑めない盤面（{why}）"); }
         bool mineFlag = mine.PlayerInterest;
         string r = PlayHarness.RunVerb(w, $"!invade {abs.Name} {dup}");

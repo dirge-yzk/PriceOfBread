@@ -208,7 +208,7 @@ public class ReuseCacheGuardTests
         Assert.Null(d.Suzerain(es));
     }
 
-    private static readonly string[] ProjectionReaders = ["Projection", "FrontPush", "WarScale", "WarGateOpen", "ThreatReach", "ThreatTension", "ColonizeForce", "ColonizeWillCost", "InterventionWillCost", "WarOutlook", "CanOfferPeace", "Engagement"];
+    private static readonly string[] ProjectionReaders = ["Projection", "FrontPush", "WarScale", "WarGateOpen", "ThreatReach", "ThreatTension", "ColonizeForce", "LandSurplusGate", "WarOutlook", "CanOfferPeace", "Engagement"];
 
     private static string InstrumentsDir([System.Runtime.CompilerServices.CallerFilePath] string self = "")
         => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.SimCore", "Instruments");
