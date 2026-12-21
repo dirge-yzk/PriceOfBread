@@ -1,0 +1,13 @@
+(2158) c329ub 事前登録（実装の前に単独でコミット）
+[1] 恒等の線。予言＝軌道は変わらない。SimCore の差は UnionBargaining.Prepare の宣言（使わない引数 producerCount）と、呼び出し EconomyStep.cs:2106 の引数 1 つだけ（行の数は変えない）。IL は変わるので合流は腕 Z を段 1 で回す（宣言なし・.cost 0 秒）。浮動小数の順序が変わる箇所は無い（式は触れない）。
+[2] 消す物：Prepare の第 7 引数 producerCount（UnionBargaining.cs:38）・EconomyStep.cs:2106 の呼び出しの引数・試験の呼び出し 5 か所（ProduceAtClearingTests.cs:232・SbBargainTests.cs:163・SubsidyCleanupTests.cs:62,67,77）と、その配列 cnt の組み立て（他で使われない＝一緒に消す）。
+  残す物：EconomyStep.cs の局所の producerCount（:715・:1257・:2090・:2221・:2229＝他でも読まれる）。抽象値の一掃の名簿の行（UnionBargaining.cs の 295・352 行・EconomyStep.cs の名簿の行）は別の所なので触れない。
+  読み手の grep：Prepare の呼び手は SimCore（EconomyStep.cs 1 か所）と試験 3 ファイルだけ。Runner・App・Display・scripts・measurements の台本・POB_COEF の名前・SaveGame の名前に producerCount の読み手なし（c315zw/make_table.py の文は説明の字だけ）。
+  mut.py（c315ss）：M6・M7・M7b の置き換えの元の字が旧の SurplusShare で今の木（SalesShare）に当たらない＝今の字へ直す（役目は農家の余りの払いの試験の突然変異で、まだ有効）。直して M6 を 1 本当て、当たることを確かめる。
+  他の線との重なり：rs は SimCore の Catalog・goods.json・Simulation・Coefficients 系と別の試験だけ＝重ならない。EconomyStep.cs は ub が :2106 の 1 行だけ。
+[3] 足す試験 1 本：SbBargainTests.cs の 和が 0 の財は分けが 0 で州の平均に入らない（有限）。盤＝作った量の和が 0 の財 2 つ（作った量 1 と 0＝0/0 や 1/0 になる盤）と、普通の財 1 つ。期待は Prepare を呼ばず手で出す（和が 0 の財の分けは 0・平均＝普通の財の付加価値÷頭数）。
+  突然変異：(1) SalesShare のガードを外す（made÷sum）→ 新しい試験が赤（平均が無限）。(2) 試験の期待の側を壊す（分けを 0 でなく頭数の比で出す）→ 赤。(3) mut.py の M6 を今の木で 1 本当てる。
+  走査の番人：WriterRatchetTests・RetiredNameRosterTests・route_anchors・MoneyStock の件数に影響なし（Prepare の字は名簿に無い）。書き換える件数の予言＝0。試験の書き換えは呼び出しの引数を 1 つ減らすだけ（README ★(743) ① の機械的な追従・Assert は不変）。
+  足す試験の数 1（--tests-delta 1）。
+[4] 合流の腕 Z（--tests-delta 1・他の宣言なし・計器の表の差なし）で素の 5 種・計器つき 10 種が m2157 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の恒等は回さない。全試験（SKIPINS=1）は最後の形で 1 回。

@@ -46,25 +46,25 @@ public class SubsidyCleanupTests
             if (p.BuysLabor && !p.IsRgo && seen.Add(p.GoodId)) picks.Add(i);
         }
         Assert.True(picks.Count == 2, "対照：財の違う工場が 2 つ無い");
-        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cnt = new int[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];   // (2061) c303lb 作り手ごとのその月に作った量（Prepare の比の分子・計画と同じ 1.0）
+        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];   // (2061) c303lb 作り手ごとのその月に作った量（Prepare の比の分子・計画と同じ 1.0）
         // 工場 0：売上 100・投入 20・頭数 4・補助の率 0.6／工場 1：売上 60・投入 10・頭数 1・補助なし
         double[] rev = [100, 60], ic = [20, 10], hd = [4, 1];
         for (int k = 0; k < 2; k++)
         {
             var p = r.Producers[picks[k]]; int gi = p.GoodId;
-            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; made[picks[k]] = 1.0; cnt[gi] = 1; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
+            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; made[picks[k]] = 1.0; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
         }
         var f0 = r.Producers[picks[0]];
         f0.SubsidyRate = new Share(rho);
         var awake = new byte[np]; System.Array.Fill(awake, (byte)1);
         awake[picks[0]] = 0; awake[picks[1]] = 0;
         // ① 平均＝Σ(売上×(1＋ρ×r)−投入)÷Σ頭数＝(100＋30−20＋60−10)÷5＝32（上乗せを数えない旧の形は (80＋50)÷5＝26）
-        var c = UnionBargaining.Prepare(w, r, np, awake, made, produced, cnt, revenue, inCost);
+        var c = UnionBargaining.Prepare(w, r, np, awake, made, produced, revenue, inCost);
         Assert.True(c.Any);
         Assert.True(System.Math.Abs(c.AvgVaPerHead - 32.0) <= 1e-9, $"州の平均 {c.AvgVaPerHead:R}（32＝上乗せの後・26＝上乗せの前）");
         // ② 工場 0 だけが起きている州：平均＝その工場の付加価値÷頭数＝超過 0＝上乗せの分が地代から賃金へ移らない
         awake[picks[1]] = 1;
-        var c1 = UnionBargaining.Prepare(w, r, np, awake, made, produced, cnt, revenue, inCost);
+        var c1 = UnionBargaining.Prepare(w, r, np, awake, made, produced, revenue, inCost);
         double r0 = 100.0, mk = rho * pay * r0;
         double va0 = r0 + mk - 20.0;   // 工場の環が Transfer に渡す付加価値（上乗せの後）
         var o = UnionBargaining.Transfer(ref c1, w, r, f0, 0, va0, 1e9);
@@ -74,7 +74,7 @@ public class SubsidyCleanupTests
         Assert.Equal(0.0, o.Transfer);
         // 対照：補助の無い双子の州（率 0）でも超過 0＝②は上乗せの有無に依らない
         f0.SubsidyRate = new Share(0.0);
-        var cz = UnionBargaining.Prepare(w, r, np, awake, made, produced, cnt, revenue, inCost);
+        var cz = UnionBargaining.Prepare(w, r, np, awake, made, produced, revenue, inCost);
         var oz = UnionBargaining.Transfer(ref cz, w, r, f0, 0, r0 - 20.0, 1e9);
         Assert.Equal(0.0, oz.Transfer);
     }

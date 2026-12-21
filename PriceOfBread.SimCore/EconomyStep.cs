@@ -2103,7 +2103,7 @@ public static class EconomyStep
         // 旗 0／禁止の国は何も計算しない。〔履歴 EconomyStep.cs#327〕
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
-        if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
+        if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
         List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {

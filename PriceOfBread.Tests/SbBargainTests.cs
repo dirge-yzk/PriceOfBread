@@ -144,7 +144,7 @@ public class SbBargainTests
         var sim = Warm(); var w = sim.World; var r = w.Region;
         int np = r.Producers.Count;
         var sleep = new byte[np]; Array.Fill(sleep, (byte)1);
-        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cnt = new int[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];   // (2061) c303lb 作り手ごとのその月に作った量（Prepare の比の分子・計画と同じ 1.0）
+        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];   // (2061) c303lb 作り手ごとのその月に作った量（Prepare の比の分子・計画と同じ 1.0）
         var picks = new List<int>(); var seen = new HashSet<int>();
         for (int i = 0; i < np && picks.Count < 4; i++)
         {
@@ -157,12 +157,45 @@ public class SbBargainTests
         for (int k = 0; k < 4; k++)
         {
             var p = r.Producers[picks[k]]; int gi = p.GoodId;
-            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; made[picks[k]] = 1.0; cnt[gi] = 1; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
+            p.Output = 1.0; p.HeadsLastMonth = hd[k]; produced[gi] = 1.0; made[picks[k]] = 1.0; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k];
             sleep[picks[k]] = (byte)(k == 3 ? 1 : 0);
         }
-        var c = UnionBargaining.Prepare(w, r, np, sleep, made, produced, cnt, revenue, inCost);
+        var c = UnionBargaining.Prepare(w, r, np, sleep, made, produced, revenue, inCost);
         Assert.True(c.Any);
         Assert.Equal((80.0 + 50.0) / (4.0 + 1.0), c.AvgVaPerHead, 12);   // 頭数加重＝Σ付加価値÷Σ頭数（単純平均 (20+50)/2 = 35 ではない）
+    }
+
+    [Fact]
+    public void 作った量の和が0の財は分けが0で州の平均に入らず有限()   // (2158) c329ub
+    {
+        var sim = Warm(); var w = sim.World; var r = w.Region;
+        int np = r.Producers.Count;
+        var off = new byte[np]; Array.Fill(off, (byte)1);
+        var produced = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var inCost = new double[np]; var made = new double[np];
+        var picks = new List<int>(); var seen = new HashSet<int>();
+        for (int i = 0; i < np && picks.Count < 3; i++)
+        {
+            var p = r.Producers[i];
+            if (p.BuysLabor && !p.IsRgo && seen.Add(p.GoodId)) picks.Add(i);
+        }
+        Assert.True(picks.Count == 3, "前提が崩れた：財の違う工場が 3 つ無い");
+        // 0＝普通の財（作った量 1・和 1・売上 100・投入 20・頭 4）／1＝和が 0 の財（作った量 1 だけ残る＝1÷0 の盤・売上 500・頭 1）／2＝和が 0 の財（作った量 0＝0÷0 の盤・売上 500・頭 1）
+        double[] mk = [1.0, 1.0, 0.0], sm = [1.0, 0.0, 0.0], rev = [100, 500, 500], ic = [20, 0, 0], hd = [4, 1, 1];
+        for (int k = 0; k < 3; k++)
+        {
+            var p = r.Producers[picks[k]]; int gi = p.GoodId;
+            p.Output = 1.0; p.HeadsLastMonth = hd[k]; p.SubsidyRate = new Share(0.0);
+            made[picks[k]] = mk[k]; produced[gi] = sm[k]; revenue[gi] = rev[k]; inCost[picks[k]] = ic[k]; off[picks[k]] = 0;
+        }
+        var c = UnionBargaining.Prepare(w, r, np, off, made, produced, revenue, inCost);
+        // 手の期待（Prepare を呼ばない）：和が 0 の財の分けは 0＝売上 0・付加価値 0（適格でない）→ 平均は普通の財だけ (100−20)÷4
+        double ShareOf(int k) => sm[k] > 0 ? mk[k] / sm[k] : 0.0;
+        double sumVa = 0, sumH = 0;
+        for (int k = 0; k < 3; k++) { double va = rev[k] * ShareOf(k) - ic[k]; if (va > 0) { sumVa += va; sumH += hd[k]; } }
+        Assert.True(c.Any);
+        Assert.True(double.IsFinite(c.AvgVaPerHead), $"平均が有限でない：{c.AvgVaPerHead}");
+        Assert.Equal(80.0 / 4.0, sumVa / sumH, 12);   // 期待の側の自己点検
+        Assert.Equal(BitConverter.DoubleToInt64Bits(sumVa / sumH), BitConverter.DoubleToInt64Bits(c.AvgVaPerHead));
     }
 
     [Fact]

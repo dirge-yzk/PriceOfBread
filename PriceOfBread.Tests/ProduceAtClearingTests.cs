@@ -225,11 +225,11 @@ public class ProduceAtClearingTests
         var pa = r.Producers[a]; var pb = r.Producers[b];
         int ga = pa.GoodId, gb = pb.GoodId;
         var lz = new byte[np]; Array.Fill(lz, (byte)1); lz[a] = 0; lz[b] = 0;
-        var made = new double[np]; var madeSum = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cnt = new int[Catalog.Goods.Length]; var ic = new double[np];
+        var made = new double[np]; var madeSum = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var ic = new double[np];
         pa.Output = 1.0; pb.Output = 1.0; pa.HeadsLastMonth = 1; pb.HeadsLastMonth = 1;
         pa.SubsidyRate = new Share(0.0); pb.SubsidyRate = new Share(0.0);
-        made[a] = 1.0; made[b] = 0.5; madeSum[ga] = 1.5; madeSum[gb] = 1.5; cnt[ga] = 2; cnt[gb] = 2; revenue[ga] = 90; revenue[gb] = 90; ic[a] = 0; ic[b] = 40;
-        var cx = UnionBargaining.Prepare(w, r, np, lz, made, madeSum, cnt, revenue, ic);
+        made[a] = 1.0; made[b] = 0.5; madeSum[ga] = 1.5; madeSum[gb] = 1.5; revenue[ga] = 90; revenue[gb] = 90; ic[a] = 0; ic[b] = 40;
+        var cx = UnionBargaining.Prepare(w, r, np, lz, made, madeSum, revenue, ic);
         // 作った量の比：a＝90×(1÷1.5)＝60（頭 1）・b＝90×(0.5÷1.5)−40＝−10（対象外）→ 平均 60。計画の比なら a＝60・b＝60−40＝20 → 平均 40
         Assert.True(cx.Any);
         double va = 90.0 * (1.0 / 1.5);
