@@ -79,12 +79,12 @@ public class OpenRecipeTableTests
     }
 
     [Fact]
-    public void T4_表の形は労働を持たず堆肥は係数の既定と同じ()
+    public void T4_表の形は労働を持たず堆肥は畜産1_25()
     {
         Assert.Equal(21, Catalog.OpenRecipes.Length);
         Assert.Equal(21, Catalog.OpenRecipes.Select(t => (t.Good, t.Recipe)).Distinct().Count());
         Assert.All(Catalog.OpenRecipes, t => Assert.DoesNotContain(t.Materials, m => m.GoodId == Catalog.LaborId || m.GoodId == Catalog.AdvLaborId));
         var compost = Assert.Single(Catalog.OpenRecipes, t => t.Recipe == "堆肥");
-        Assert.Equal(new Coefficients().CompostLivestockInput, Assert.Single(compost.Materials).QtyPerOutput);
+        Assert.Equal(1.25, Assert.Single(compost.Materials).QtyPerOutput);   // (2183) c335rf 係数 CompostLivestockInput を消して表の行へ一本化（量は (2144) c324rs の 1.25 のまま）
     }
 }

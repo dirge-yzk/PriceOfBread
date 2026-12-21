@@ -372,8 +372,6 @@ public static class Catalog
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
-    public static readonly double[] RefPrices = ComputeRefPrices();
-
     private const int ChainRelaxIterations = 24;
 
     public static bool IsRefrigerable(int id) => id is FruitId or LivestockId or FishId or MeatId or PreservedMeatId;
@@ -468,8 +466,8 @@ public static class Catalog
 
     /// <summary>
     /// (2180) 1783 年に開いている代わりの作り方（門の行が無い・Simulation.cs が作る）の材料の量。労働と高度労働の 2 行は持たない（作り手が末尾に足す）。
-    /// Simulation.cs はこの表から材料を読む（量を 2 か所に持たない）。堆肥の畜産の量は係数 CompostLivestockInput の既定と同じ値を置き、
-    /// 作り手は係数を読むまま（番人 OpenRecipeTableTests が一致を見張る）。参照の値段の式（ComputeRefPrices）はまだこの表を読まない。
+    /// Simulation.cs はこの表から材料を読む（量を 2 か所に持たない・堆肥も (2183) からこの表を読む）。
+    /// (2183) c335rf 参照の値段の式（ComputeRefPrices の 2 段目）もこの表を読む（番人 OpenRecipeTableTests が作り手との一致を見張る）。
     /// </summary>
     public static readonly (int Good, string Recipe, Input[] Materials)[] OpenRecipes =
     [
@@ -502,6 +500,9 @@ public static class Catalog
         foreach (var r in OpenRecipes) if (r.Good == good && r.Recipe == recipe) return r.Materials;
         throw new System.ArgumentException($"開いた作り方の表に無い：{good}/{recipe}");
     }
+
+    /// (2183) c335rf 宣言は発見の表・WeaponSuccessorGoods・OpenRecipes より下に置く（静的な初期化は書いた順）。
+    public static readonly double[] RefPrices = ComputeRefPrices(Goods, OpenRecipes);
 
     public static readonly int[] DiscoveryAfter = BuildDiscoveryAfter();
     private static int[] BuildDiscoveryAfter()
@@ -586,21 +587,81 @@ public static class Catalog
         return -1;
     }
 
-    private static double[] ComputeRefPrices()
+    /// <summary>参照の値段＝1783 年の名目の物差し（起動の時に 1 回だけ解く静的な表・走りの中では変えない）。
+    /// (2183) c335rf 2 段で解く（設計 D:/PoB_work/spare_1205/root1221_refprice.md 3-1）。
+    /// 1 段目：全ての財を既定の作り方で解く（(2183) より前の式そのもの）。
+    /// 2 段目：1783 年に開いた作り方を持つ財は、開いた作り方の中で費用が最も小さい物で解く。開いた作り方が無い財（開幕に誰も作れない財）は 1 段目の値。
+    /// 作り方が開いている＝門の行が無い（既定は DefaultDiscoveryRowOf と OpenedByRowOf が負・代わりの表の行は DiscoveryRowOf が負）、
+    /// かつ材料の全てが開いた財（材料の無い財・役務・開いた作り方を持つ財）。財と作り方の表だけから導く（国ごとの既知は読まない＝どの国も同じ値）。
+    /// 2 段目の輪は 1 段目と同じ初めの値・同じ足す順・同じ回数で回すので、既定が選ばれ上流も動かない財は 1 段目とビット単位で同じ。</summary>
+    internal static double[] ComputeRefPrices(GoodDef[] goods, (int Good, string Recipe, Input[] Materials)[] openRecipes)
     {
-        var rp = new double[Goods.Length];
-        foreach (var g in Goods)
+        var rp = new double[goods.Length];
+        foreach (var g in goods)
             rp[g.Id] = g.Tier == GoodTier.Service ? ServiceRefPrice(g.Id)
                      : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
                      : FactoryVa;
+        var start = (double[])rp.Clone();
         for (int iter = 0; iter < ChainRelaxIterations; iter++)
-            foreach (var g in Goods)
+            foreach (var g in goods)
             {
                 if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = FactoryVa + LaborPerOutputOf(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
-                foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
-                rp[g.Id] = c;
+                rp[g.Id] = RecipeRefCost(g.Id, g.Inputs, rp);
             }
-        return rp;
+
+        var open = OpenGoods1783(goods, openRecipes);
+        var rp2 = start;
+        foreach (var g in goods)
+            if (g.Tier != GoodTier.Service && g.Inputs.Length > 0 && !open[g.Id]) rp2[g.Id] = rp[g.Id];
+        for (int iter = 0; iter < ChainRelaxIterations; iter++)
+            foreach (var g in goods)
+            {
+                if (g.Tier == GoodTier.Service || g.Inputs.Length == 0 || !open[g.Id]) continue;
+                double best = double.NaN;
+                if (DefaultOpen1783(g.Id) && MaterialsOpen(g.Inputs, open)) best = RecipeRefCost(g.Id, g.Inputs, rp2);
+                foreach (var r in openRecipes)
+                {
+                    if (r.Good != g.Id || DiscoveryRowOf(r.Good, r.Recipe) >= 0 || !MaterialsOpen(r.Materials, open)) continue;
+                    double c = RecipeRefCost(g.Id, r.Materials, rp2);
+                    if (double.IsNaN(best) || c < best) best = c;   // 〔例外 決まり4 A128〕開いた作り方の中の最小（同点は既定を残す）
+                }
+                rp2[g.Id] = best;
+            }
+        return rp2;
+    }
+
+    private static double RecipeRefCost(int id, Input[] materials, double[] rp)
+    {
+        double c = FactoryVa + LaborPerOutputOf(id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(id) * ServiceRefPrice(AdvLaborId);
+        foreach (var inp in materials) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
+        return c;
+    }
+
+    private static bool DefaultOpen1783(int good) => DefaultDiscoveryRowOf(good) < 0 && OpenedByRowOf(good) < 0;
+
+    private static bool MaterialsOpen(Input[] materials, bool[] open)
+    {
+        foreach (var inp in materials) if (inp.GoodId >= 0 && inp.GoodId < open.Length && !open[inp.GoodId]) return false;
+        return true;
+    }
+
+    /// <summary>1783 年に作れる財（材料の無い財・役務・開いた作り方を 1 つ以上持つ財）。開いた財が増えなくなるまで輪で導く。</summary>
+    private static bool[] OpenGoods1783(GoodDef[] goods, (int Good, string Recipe, Input[] Materials)[] openRecipes)
+    {
+        var open = new bool[goods.Length];
+        foreach (var g in goods) open[g.Id] = g.Tier == GoodTier.Service || g.Inputs.Length == 0;
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (var g in goods)
+            {
+                if (open[g.Id]) continue;
+                bool any = DefaultOpen1783(g.Id) && MaterialsOpen(g.Inputs, open);
+                foreach (var r in openRecipes)
+                    if (!any && r.Good == g.Id && DiscoveryRowOf(r.Good, r.Recipe) < 0 && MaterialsOpen(r.Materials, open)) any = true;
+                if (any) { open[g.Id] = true; grew = true; }
+            }
+        }
+        return open;
     }
 }

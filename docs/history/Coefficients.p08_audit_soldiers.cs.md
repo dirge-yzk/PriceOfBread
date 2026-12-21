@@ -1370,3 +1370,6 @@
 
 ## (2144) c324rs 作り方の量の 0.25 刻み（線 1）
 - CompostLivestockInput 1.0→1.25（肥料の作り方の順〈グアノ＜ハーバーボッシュ＜既定＜堆肥〉を保つ・設計 root1221_recipestep.md の外れ 3）。
+
+## (2183) c335rf で削除
+- CompostLivestockInput（旧 1.25）：参照の値段の 2 本目（設計 D:/PoB_work/spare_1205/root1221_refprice.md 3-2）。堆肥の畜産の量を Catalog.OpenRecipes の堆肥の行（1.25）へ一本化した＝作り手（Simulation.cs の堆肥の行）も参照の値段の式も表を読む。POB_COEF で外から変えられる値が 1 つ減った。名は廃止の名簿の番人（RetiredNameRosterTests の DeletedCl2183）が見張る。

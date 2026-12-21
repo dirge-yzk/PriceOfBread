@@ -12,7 +12,8 @@ namespace PriceOfBread.Tests;
 /// ⚠突然変異（measurements/m2144_mut_rs.tsv）：μ0 データを今の木へ戻す→O1（銅と鉛の同点が 1.8%）・O2 赤／μ1 鉄の石炭 0.824→O1 赤／μ7 ソルベー法の石灰石 0.5→O1 赤。</summary>
 public class RecipeOrderLine1Tests
 {
-    private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
+    private static readonly double[] Stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2183) c335rf 手の順と手の比は既定の作り方の鎖（1 段目＝作り方の表を空で渡した式）の上で書いた量の設計＝1 段目を見る（2 段目は RefPriceOpenRecipeTests）
+    private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Stage1[i.GoodId]);
 
     private static int IdOf(string name) => Catalog.Goods.First(g => g.Name == name).Id;
 

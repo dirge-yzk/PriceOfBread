@@ -164,8 +164,9 @@ public class FullChainTests
             // (2161) c330r2 線 2 の 0.25 刻みで外れた行（同じ道具の値）：パン 1.0040→0.9770・加工肉 2.2272→2.1080・時計 1.7933→1.6748・馬 0.9100→0.8940・新聞 1.2762→2.0671
             // (2173) c333r3 線 3 の 0.25 刻みで外れた行（同じ道具の値）：電化製品 2.9645→2.4122・機関銃 4.2657→4.7188・弩級戦艦 12.7277→12.1173・自転車 2.6629→2.7475・ラジオ 2.7304→2.6108・冷蔵庫 2.5294→2.8885
         ];
+        var stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2183) c335rf コスト中立は既定の作り方の鎖（1 段目＝作り方の表を空で渡した式）の性質＝1 段目を見る
         foreach (var (id, rp) in pins)
-            Assert.True(System.Math.Abs(Catalog.RefPrices[id] / rp - 1.0) <= 0.005, $"{Catalog.Goods[id].Name}：参照価格 {Catalog.RefPrices[id]:F4}（畳む前 {rp:F4}）＝コスト中立が崩れた");
+            Assert.True(System.Math.Abs(stage1[id] / rp - 1.0) <= 0.005, $"{Catalog.Goods[id].Name}：参照価格（1 段目） {stage1[id]:F4}（畳む前 {rp:F4}）＝コスト中立が崩れた");
     }
 
     // ★2026-09-30 (129) 金鶏樹皮を戻す（作者裁定 2026-09-30＝財の削減 (123) で畳んだのを戻す・元の裁定 2026-09-29
@@ -207,8 +208,9 @@ public class FullChainTests
         Assert.DoesNotContain(powder.Inputs, i => i.GoodId == Catalog.SulfuricAcidId || i.GoodId == Catalog.SodaAshId);
         double BarkOf(Producer p) { double b = 0; foreach (var i in p.Inputs) if (i.GoodId == Catalog.CinchonaBarkId) b += i.QtyPerOutput; return b; }
         Assert.True(BarkOf(powder) > BarkOf(iso), $"粉末の樹皮 {BarkOf(powder)} が単離 {BarkOf(iso)} 以下＝効き目の低さが無い");
-        double unit = Catalog.FactoryVa;   // 参照価格の式（ComputeRefPrices）と同じ単位費用
-        foreach (var i in powder.Inputs) unit += i.QtyPerOutput * Catalog.RefPrices[i.GoodId];
-        Assert.True(unit > Catalog.RefPrices[Catalog.QuinineId], $"樹皮の粉末の単位費用 {unit:F3} が単離の参照価格 {Catalog.RefPrices[Catalog.QuinineId]:F3} 以下＝単離の後も粉末が勝つ");
+        // (2183) c335rf キニーネの参照は 1783 年に開いた樹皮の粉末の費用そのものになった＝比べる相手を単離（既定）の作り方の費用へ替えた（狙い〈単離の後は単離が勝つ〉は同じ）
+        double UnitOf(Producer p) { double u = Catalog.FactoryVa; foreach (var i in p.Inputs) u += i.QtyPerOutput * Catalog.RefPrices[i.GoodId]; return u; }
+        double unit = UnitOf(powder), isoUnit = UnitOf(iso);
+        Assert.True(unit > isoUnit, $"樹皮の粉末の単位費用 {unit:F3} が単離の単位費用 {isoUnit:F3} 以下＝単離の後も粉末が勝つ");
     }
 }

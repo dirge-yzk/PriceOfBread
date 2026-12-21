@@ -167,13 +167,15 @@ public class SulfuricAcidSodaAshTests
     public void 費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格()
     {
         Assert.Equal(121, OldRefPrices.Length);   // (2001) c288sk 蒸留酒の 1 行を消した（→121）・(1873) c258dg クロムとダイナマイトの 2 行を消した（→122）・(1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）・(1850) c252mp 兵力の 1 行を消した（→124）
+        // (2183) c335rf 費用中立は既定の作り方の鎖（1 段目＝作り方の表を空で渡した式）の性質＝ここは 1 段目を見る。2 段目（1783 年に開いた作り方の最小）は RefPriceOpenRecipeTests の G1・G3。
+        var stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);
         var bad = new List<string>();
         for (int i = 0; i < OldRefPrices.Length; i++)
         {
             var (name, old) = OldRefPrices[i];
             int id = Array.FindIndex(Catalog.Goods, g => g.Name == name);   // (1789) c235el 番号を詰めた（ソーダ灰 128→90・建造物 129→104）＝名で引く
             Assert.True(id >= 0, $"{name} が財の表に無い");
-            double now = Catalog.RefPrices[id];
+            double now = stage1[id];
             if (Math.Abs(now - old) > 5e-4) bad.Add($"{i} {name}: 旧 {old:F4} 新 {now:F4}");
         }
         Assert.True(bad.Count == 0, "費用中立が崩れた参照価格：" + string.Join(" / ", bad));
