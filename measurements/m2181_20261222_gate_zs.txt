@@ -1,0 +1,9 @@
+# (2181) 門の記録（Sonnet 5.5）
+## 落ちた段の盤（m2178 の readM を写し、natcount の段を rc=1・Traceback に替えた）
+seedtab rc=0
+# 欠け：natcount.txt（段 natcount の rc=1）
+nation_default の行: 0（落ちた段の値は外れた＝基線の表では M 分 10 行）
+## m2178 の readM・readS11 に当てた値行（seedtab_m2178.tsv と比べた）
+M と S11 とも rc=0・欠け行なし・値行 170 行が seedtab_m2178.tsv と同じ（差 0・0）
+走査の番人（scan 束・GoodIdGuardTests を含む）：287 本緑（頭 30c04ae95）
+〔履歴〕の印の数：前 3589・後 3589（measurements/m2181_* を除く）

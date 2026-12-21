@@ -1,0 +1,20 @@
+# (2181) c334zs 事前登録（道具の線・docs と statkit だけ・C# に触れない）。書いたモデル：Sonnet 5.5。腕の前の単独コミット。
+[1] 恒等の線：SimCore・Tests の差は 0 行。予言 0（浮動小数の順序が変わる箇所なし＝C# に触れない）。腕 Z は回さない（合流が段を決める）。
+[2] 変える物と残す物
+  変える：docs/README.md の判定の表〈州の空洞化〉の行（:330）＝〈線が原因と読めた件だけで採らない・1 件でも〉の文を、:115・:311 と同じ扱い（空洞化は止める線にしない・記録の段で件ごとに〈線が原因／元からの弱さ〉へ振り分け・線が原因の件は起票して採る・上書き 34 (e)・台帳 A113）へそろえる。数を直に書かない。
+  変える：scripts/instruments/tools/statkit.py（parse_reader と selftest）・statkit_selftest.txt
+  足す：scripts/instruments/c334zs/read_m2178.sh（m2178/read_m2178.sh の写し・合流が次に写す時に引き継ぐ 1 行を頭の注に書く）
+  残す：m2178/read_m2178.sh 本体（合流の写しの元・触れない）・c333st/read_m2167.sh・gates_st.py（読み手の無い変更）
+  読み手の grep（statkit）：scripts/instruments/c333st/gates_st.py・c333st/read_m2167.sh・m2178/read_m2178.sh・docs の 5 ファイル（00一覧・実装ログ・README・README_線の担当・機能の台帳）。SimCore・Runner・App・Display・Tests の読み手は 0（grep で確認）。POB_COEF の名前・SaveGame の名前に関わる物は無い。
+  他の線との重なり：p3 は SimCore・App・Tests・flags の表、rp は Catalog.cs・Simulation.cs。README.md :330 の行と statkit.py に触れるのは zs だけ＝重ならない。
+[3] 足す試験と突然変異（statkit.py selftest の中・埋め込みの小さい盤）
+  T1 緑の盤（照合 2 CARD の sha256・5 wars＝warcount・6 wars＝TOTAL・7 natcount の SUM・8 stop906・9 hol_v4・10 popjump）が通り、値が表に出る。
+  M1〜M7 照合を 1 つずつ壊した盤で終了コード 1（2 の CARD 内容違い・5・6・7・8・9・10）。
+  M8 和の行の無い natcount（Traceback の写し）＝照合の不一致にせず〈欠け〉に名が出て、その値は表に入らない。
+  M9 stages.txt に rc が 0 でない段＝その段のファイルを読まず〈欠け〉に名が出る（rc 0 なら読む）。
+  コード側の突然変異（measurements/m2181_20261222_mut_zs.txt に記録）：statkit.py の写しで照合の不一致の積み（bad.append）を外す／和の行の無い時の欠け扱いを外す→selftest が終了コード 1。
+  G3（事前登録 (2176) の〈wars の写し〉）：実際の形は wars.txt の TOTAL の行＝種ごとの和（照合 6）と warcount の W1（照合 5）の 2 本に替わっていた。ここで名乗る（形の替わりを記録に書く）。
+  ソースを走査する番人の点検（㉘）：新しい .py に財の番号を数字で書かない（GoodIdGuardTests の Python 規則③）・書き換える件数の予言＝C# 0 件・走査の番人の件数の変化 0。
+[4] 腕 Z の宣言：無し（C# 0 行・--grown-ok・--added-tables・--cost-allow・--tests-delta は全て無し）。key が z の線＝ident・フルスイートは回さない（注とコメントと道具だけ）。ビルドと ㉘ の束（GoodIdGuardTests を含む）だけ回す。
+[5] 門：selftest 緑・照合を外す突然変異で 1・落ちた段の盤で〈欠け〉・m2178 の readM・readS11 に当てて measurements/m2178_20261222/seedtab_m2178.tsv の値行と同じ・走査の番人緑・〔履歴〕の印の数が前後で同じ（前 3589）。
+  読み手の出力の欠けは seedtab の頭の〈# 欠け〉行へ名で出す（照合の不一致にはしない＝落ちた段を理由に表全体を止めない）。
