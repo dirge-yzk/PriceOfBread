@@ -366,7 +366,7 @@ public static class Catalog
     ///   食の財の 1 単位＝熱量の等しい量（A095 ②）。加工肉と干物の家内工業の行も同じ手間を農の口で買う（下の口と同じ値・他の家内工業の 7 財は農の口 0.75＝工場の口 0.5 より遅い手仕事）。
     public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.5, _ => 0.5 };
 
-    /// 自家農家・RGO・家内工業の行の産出 1 単位あたりの農業労働力（財ごとの口）。(2155) c328al 作物 0.75（人の 1 か月 7 単位に対し畑と副業の時間の割合 3〜5 割〈記憶〉・設計 root1221_agrilabor3.md）・米 1.75（0.88÷0.4×0.75＝1.65 の 0.25 刻みの最寄り＝籾から精米の歩留まりと水田の手間）・鉱物 13 財 0.4（IsMineral・決め直しは作り方の量の線）。
+    /// 自家農家・RGO・家内工業の行の産出 1 単位あたりの農業労働力（財ごとの口）。(2155) c328al 作物 0.75（人の 1 か月 7 単位に対し畑と副業の時間の割合 3〜5 割〈記憶・年 365 日を分母〉・設計 root1221_agrilabor3.md）・米 1.75（0.88÷0.4×0.75＝1.65 の 0.25 刻みの最寄り＝籾から精米の歩留まりと水田の手間）・鉱物 13 財 0.4（IsMineral・決め直しは作り方の量の線）。
     /// (1917) c269mt 加工肉 2.0・干物 1.5（(2155)）＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
     public static double FarmLaborPerOutputOf(int id) => IsMineral(id) ? 0.4 : id switch { RiceId => 1.75, PreservedMeatId => 2.0, DriedFishId => 1.5, _ => 0.75 };
     public const double FactoryVa = 0.06;

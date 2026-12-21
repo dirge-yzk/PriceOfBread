@@ -7,7 +7,9 @@
 #   T＝ssAlpha×ssLstarInst（計器が組んだ自給の労働）・K＝farmCapPerMonth＋T（取る前の能力）・
 #   市場の分＝Σ farmSoldPerMonth ÷ Σ K・2a＝Σ farmCapPerMonth ÷ Σ ssFarmerSize・2b＝Σ K ÷ Σ ssFarmerSize。
 #   失業率＝州ごとに (farmProducedPerMonth−farmSoldPerMonth)÷(farmProducedPerMonth＋T) を ssFarmerSize で重み（EconomyStep の農業労働の式と同じ形）。
-#   3b＝cpop_s の農民の unemploymentRate を popK で重み（cpop_s の 10 国）。
+#   3b＝cpop_s の農民の unemploymentRate を popK で重み（cpop_s の農民の行がある全ての国＝基線の種 1 では 12）。
+# 腕の前の反証役の指摘で改めた（腕の前・事前登録 §12）：門 3a・3b は記録へ（作者 2026-11-16 ①）。
+#   門 1 が赤でも、門 2a が緑で、市場の分が両年で基線より上なら〈お金が追いつかない下の端〉として記録に回す（判定〈緑・下の端〉）。
 import sys, os, math
 from collections import defaultdict
 
@@ -18,7 +20,8 @@ G2B_TOL = 0.1                             # 2b：基線との差の幅（両年�
 G3_TOL = 0.30                             # 3：期ごとの失業率の基線との比の幅（±30%）
 PERIODS = [(1783, 1819), (1820, 1859), (1860, 1899), (1900, 1950)]
 YEARS = (1783, 1913)
-CPOP10_NOTE = 'cpop_s の 10 国'
+CPOP10_NOTE = 'cpop_s の農民の行がある全ての国'
+RICE_NATIONS = {'清', '日本', 'マラータ同盟'}   # 記録：米を主食にする州の T÷K（反証役の指摘 4）
 
 def per(y):
     for i, (a, b) in enumerate(PERIODS):
@@ -53,7 +56,7 @@ def agg_subst(d, s0, n, nations10=None):
     A = defaultdict(float)
     for seed in range(s0, s0 + n):
         for y, nat, reg, size, cap, sold, prod, T, a, hh in subst_rows(d, seed):
-            sets = ['all'] + (['n10'] if nations10 and nat in nations10 else [])
+            sets = ['all'] + (['n10'] if nations10 and nat in nations10 else []) + (['rice'] if nat in RICE_NATIONS else [])
             for s in sets:
                 if y in YEARS:
                     A[(s, y, 'cap')] += cap; A[(s, y, 'sold')] += sold; A[(s, y, 'T')] += T; A[(s, y, 'size')] += size
@@ -89,6 +92,18 @@ def labor_rec(d, s0, n):
             A[(y, 'v')] += w * v; A[(y, 'w')] += w
     return A
 
+def driedfish_rec(d, s0, n):
+    A = defaultdict(float)
+    for seed in range(s0, s0 + n):
+        p = os.path.join(d, f'prodcap_s{seed}.tsv')
+        if not os.path.exists(p): return None
+        for ix, c in read_tsv(p):
+            if c[ix['good']] != '干物': continue
+            y = int(c[ix['year']])
+            if y not in YEARS: continue
+            A[(y, c[ix['recipe']])] += fl(c[ix['output']])
+    return A
+
 def summary(A, s='all'):
     out = {}
     for y in YEARS:
@@ -102,32 +117,49 @@ def summary(A, s='all'):
 def gate(base, arm, s0, n):
     print(f'# gate_al.py 基線 {base} ・腕 {arm} ・種 {s0}〜{s0 + n - 1}')
     cb, nat10 = cpop_unemp(base, s0, n); ca, _ = cpop_unemp(arm, s0, n)
-    B = summary(agg_subst(base, s0, n)); Ar = summary(agg_subst(arm, s0, n))
+    AB = agg_subst(base, s0, n); AA = agg_subst(arm, s0, n)
+    B = summary(AB); Ar = summary(AA)
     ok = True
-    def line(name, v, lo, hi, base_v):
+    def line(name, v, lo, hi, base_v, gate=True):
         nonlocal ok
         g = (lo is None or v >= lo) and (hi is None or v <= hi) and math.isfinite(v)
-        ok &= g
-        print(f"{name}\t腕 {v:.4f}\t基線 {base_v:.4f}\t下限 {'-' if lo is None else f'{lo:.4f}'}\t上限 {'-' if hi is None else f'{hi:.4f}'}\t{'緑' if g else '赤'}")
-    for y in YEARS: line(f'門1 市場の分 {y}', Ar[y]['market'], G1_MIN[y], None, B[y]['market'])
-    line('門2a 取った後の能力÷人 1783', Ar[1783]['g2a'], None, G2A_MAX_1783, B[1783]['g2a'])
+        if gate: ok &= g
+        print(f"{name}\t腕 {v:.4f}\t基線 {base_v:.4f}\t下限 {'-' if lo is None else f'{lo:.4f}'}\t上限 {'-' if hi is None else f'{hi:.4f}'}\t{('緑' if g else '赤') if gate else '記録'}")
+        return g
+    g1 = [line(f'門1 市場の分 {y}', Ar[y]['market'], G1_MIN[y], None, B[y]['market'], gate=False) for y in YEARS]
+    g2a = line('門2a 取った後の能力÷人 1783', Ar[1783]['g2a'], None, G2A_MAX_1783, B[1783]['g2a'])
     for y in YEARS: line(f'門2b (能力＋計器の T)÷人 {y}', Ar[y]['g2b'], B[y]['g2b'] - G2B_TOL, B[y]['g2b'] + G2B_TOL, B[y]['g2b'])
+    # 門 1 の判定（事前登録 §12）：閾値以上なら緑。赤でも 門 2a 緑 かつ 両年で基線より上なら〈下の端〉＝記録に回す。
+    above = all(Ar[y]['market'] > B[y]['market'] for y in YEARS)
+    lowend = False
+    if all(g1): print('門1 判定\t緑')
+    elif g2a and above: lowend = True; print('門1 判定\t緑・下の端（閾値の下・門 2a 緑・両年で基線より上＝お金が追いつかない下の端として記録）')
+    else: ok = False; print('門1 判定\t赤')
+    print('--- 記録（門にしない）')
     for i, (a, b) in enumerate(PERIODS):
-        line(f'門3a 失業率 全ての国 {a}-{b}', Ar['P'][i], B['P'][i] * (1 - G3_TOL), B['P'][i] * (1 + G3_TOL), B['P'][i])
+        line(f'記録3a 失業率 全ての国 {a}-{b}', Ar['P'][i], B['P'][i] * (1 - G3_TOL), B['P'][i] * (1 + G3_TOL), B['P'][i], gate=False)
     if cb is None or ca is None:
-        print('門3b 失業率 cpop_s の 10 国\tcpop_s が無い＝この腕では読まない（M だけで読む）')
+        print(f'記録3b 失業率 {CPOP10_NOTE}\tcpop_s が無い＝この腕では読まない（M だけで読む）')
     else:
         for i, (a, b) in enumerate(PERIODS):
             bv = cb[(i, 'u')] / cb[(i, 'w')] if cb[(i, 'w')] else float('nan'); av = ca[(i, 'u')] / ca[(i, 'w')] if ca[(i, 'w')] else float('nan')
-            line(f'門3b 失業率 {CPOP10_NOTE} {a}-{b}', av, bv * (1 - G3_TOL), bv * (1 + G3_TOL), bv)
-    print('--- 記録（門にしない）')
+            line(f'記録3b 失業率 {CPOP10_NOTE} {a}-{b}', av, bv * (1 - G3_TOL), bv * (1 + G3_TOL), bv, gate=False)
+        print(f'記録3b の母集合（基線）\t{len(nat10)} 国\t' + '・'.join(sorted(nat10)))
+    Rb = summary(AB, 'rice'); Ra = summary(AA, 'rice')
+    for y in YEARS:
+        print(f"自給 T÷K 米の国（清・日本・マラータ同盟）{y}\t腕 {Ra[y]['tk']:.4f}\t基線 {Rb[y]['tk']:.4f}")
+    fb, fa = driedfish_rec(base, s0, n), driedfish_rec(arm, s0, n)
+    if fb and fa:
+        for y in YEARS:
+            for r in sorted(set(k[1] for k in fb if k[0] == y) | set(k[1] for k in fa if k[0] == y)):
+                print(f"干物の産出 {y} {r}（prodcap_s・output の和）\t腕 {fa.get((y, r), 0.0):.4f}\t基線 {fb.get((y, r), 0.0):.4f}")
     for y in YEARS:
         print(f"自給 T÷K {y}\t腕 {Ar[y]['tk']:.4f}\t基線 {B[y]['tk']:.4f}\t使われた割合 腕 {Ar[y]['used']:.4f}\t基線 {B[y]['used']:.4f}")
     lb, la = labor_rec(base, s0, n), labor_rec(arm, s0, n)
     if lb and la:
         for y in YEARS:
             print(f"農業労働の値÷自己費用 {y}（farmPriceOverMcIndex・能力の重み）\t腕 {la[(y, 'v')] / la[(y, 'w')]:.4f}\t基線 {lb[(y, 'v')] / lb[(y, 'w')]:.4f}")
-    print(f"判定\t{'全て緑' if ok else '赤あり'}")
+    print(f"判定\t{('全て緑・門 1 は下の端' if lowend else '全て緑') if ok else '赤あり'}")
     return ok
 
 # ---- 紙の予言（基線の生を読み、口を替えた時の見込みを組む・需要の縮みは入れない上の端） ----
