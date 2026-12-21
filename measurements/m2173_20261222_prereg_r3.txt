@@ -365,3 +365,54 @@
 
 [逆向きの組] l3_paper.py gate <旧の木> keep_2163/a11 keep_2167/base_ins old（末尾）
 # 止める線 S1〜S3 の当たり 0
+
+== 追記 1（前半の終わり・腕の前・結果を見る前の数を変えない）
+- 実装：0ae82fd10（データ 3 ファイル・apply.py）・de79473cf（試験）。照合 l3_paper.py check 116fee857→新の木：不一致 0 件・全ての財の刻みの外 0 件。
+- 門の試験クラスの確かめ（前半・フルスイートではない）：RecipeStepGrid・RecipeOrderLine1〜3・BreakDetection・SulfuricAcidSodaAsh・FullChain・Military・WeaponParallel の 99 本が緑。
+- 突然変異（measurements/m2173_mut_r3.tsv・使い捨ての木 de79473cf・生のログ D:/PoB_work/c333r3_work/mutlogs/）：4 節の予言と全て一致。μ0 R1・R2・SulfuricAcidSodaAsh・FullChain 赤（O4 緑）／μ1 R1・R2・SulfuricAcidSodaAsh・FullChain 赤／μ2 BreakDetection 赤／μ3 R1 だけ赤／μ4 R1・R2・SulfuricAcidSodaAsh 赤（ガラスの参照の値段が動く分は予言の外の赤＝余分の赤で穴ではない）／μ5 O4 赤／μ6 O4 赤。base は全て緑。
+- 旗：この線は旗なし（データの量だけ）＝〈旗の既定を 1 にするコミット〉はデータのコミット 0ae82fd10 が兼ねる。
+- 一掃の名簿（purge_touch.py <木> origin/main HEAD）：44 行。全て Simulation.cs の別の塊の行（ファイル単位で拾われた）で、この線が触った行（マスケット :944・鋳鉄砲 :952 の投入）に無い＝消さない理由は〈触った行の外・別の大枠の持ち物〉。
+  4 Industrialization（行 Simulation.cs:798）＝触った行の外・消さない
+  32 dead:Fiscal 切り下げの上限（行 Simulation.cs:1844）＝触った行の外・消さない
+  41 器:PopDebtDriven（行 Simulation.cs:2374）＝触った行の外・消さない
+  44 AnimalPower（行 Simulation.cs:1071・行 Simulation.cs:430）＝触った行の外・消さない
+  45 LandRoomFertility（行 Simulation.cs:2057〜2060）＝触った行の外・消さない
+  51 FiatInflationPressure（行 Simulation.cs:1864）＝触った行の外・消さない
+  53 FoodRatioProductionSmoothed（行 Simulation.cs:2040〜2045）＝触った行の外・消さない
+  55 Convertibility（行 Simulation.cs:1830）＝触った行の外・消さない
+  59 WorkHoursValue（行 Simulation.cs:1626）＝触った行の外・消さない
+  60 WomenWageRetention・WomenWageRetention（行 Simulation.cs:1629）＝触った行の外・消さない
+  61 ChildLaborLegal・ChildLaborLegal（行 Simulation.cs:1632-1635）＝触った行の外・消さない
+  65 FiscalCapacityPerMonth（行 Simulation.cs:1762）＝触った行の外・消さない
+  74 WagePremium（行 Simulation.cs:1500-1501）＝触った行の外・消さない
+  99 CapacityFromFoodOutput（行 Simulation.cs:2047）＝触った行の外・消さない
+  132 DevaluationCapFracPerMonth（行 Simulation.cs:1843）＝触った行の外・消さない
+  134 DoctorHealthcareSubstitute（行 Simulation.cs:1994）＝触った行の外・消さない
+  151 FertilityFloor（行 Simulation.cs:2080）＝触った行の外・消さない
+  152 FertilityLitOnset（行 Simulation.cs:2080）＝触った行の外・消さない
+  153 FertilityLitSlope（行 Simulation.cs:2080）＝触った行の外・消さない
+  157 FoodCapacityWeight（行 Simulation.cs:2062）＝触った行の外・消さない
+  158 FoodOutputAnchorProduction（行 Simulation.cs:2045）＝触った行の外・消さない
+  162 HealthFillCapacityBonus（行 Simulation.cs:2061）＝触った行の外・消さない
+  163 HealthcareCapacityBonus（行 Simulation.cs:2061）＝触った行の外・消さない
+  186 LandAnchorCapacityWeight（行 Simulation.cs:2049・2054）＝触った行の外・消さない
+  187 LandRoomFertilityCap（行 Simulation.cs:2060）＝触った行の外・消さない
+  188 LandRoomFertilityWeight（行 Simulation.cs:2057-2058）＝触った行の外・消さない
+  203 OverworkHealthSlope（行 Simulation.cs:2219）＝触った行の外・消さない
+  207 PopGrowthRatePerMonth（行 Simulation.cs:2082）＝触った行の外・消さない
+  221 SanitationCapacityWeight（行 Simulation.cs:2063）＝触った行の外・消さない
+  247 UrbanCapacityPenalty（行 Simulation.cs:2062）＝触った行の外・消さない
+  282 Mobilized の機構の書きと軍の直の読み（行 Simulation.cs:1456・行 Simulation.cs:1469）＝触った行の外・消さない
+  290 扶養力の医療の項の SocialSecurity×FiscalFundingRatio（行 Simulation.cs:1989・行 Simulation.cs:2011・:2083）＝触った行の外・消さない
+  309 MaxSoldierFraction（行 Simulation.cs:541・:767・行 Simulation.cs:543・:770）＝触った行の外・消さない
+  355 RuleDelivery・RuleReach（行 Simulation.cs:1735・:2129・行 Simulation.cs:2151）＝触った行の外・消さない
+  356 Region.ProductivityBonus が公開の欄（行 Simulation.cs:268）＝触った行の外・消さない
+  377 _lastEpiYear・_lastWeatherYear・_lastHarvestYear（行 Simulation.cs:35・:1602-1604・行 Simulation.cs:35・:1613-1617）＝触った行の外・消さない
+  385 装備の予算を要る量で頭打ち（行 Simulation.cs:1700・行 Simulation.cs:1713）＝触った行の外・消さない
+  386 食の錨の床 0.3（行 Simulation.cs:2046）＝触った行の外・消さない
+  387 食の比の max（上方向専用）（行 Simulation.cs:2044）＝触った行の外・消さない
+  388 FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh（行 Simulation.cs:1960・2095）＝触った行の外・消さない
+  401 開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF（行 Simulation.cs:697）＝触った行の外・消さない
+  430 女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（（行 Simulation.cs:2076）＝触った行の外・消さない
+  444 上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合（行 Simulation.cs:1761-1762）＝触った行の外・消さない
+  486 扶養力 K の値そのものと錨（行 Simulation.cs:2046〜2063）＝触った行の外・消さない
