@@ -1,0 +1,6 @@
+(2162) c330um 突然変異の記録（LF）・名指した試験 SbBargainTests（13 本）・Release
+M1' UnionBargaining.cs:50 を madeOut[pi] / madeSum[gi] へ：RED 失敗 1・合格 12・赤の行 SbBargainTests.cs:196（平均が有限でない：Infinity）。Warm・盤の組み立てでは落ちず Prepare に届いた
+M2  SbBargainTests.cs の ShareOf を hd[k] / 6.0 へ：RED 失敗 1・合格 12・赤の行 SbBargainTests.cs:197（Expected 20・Actual 11.6667）。:198 は届かない
+戻した後の git diff：M1' 0 行・M2 0 行（SimCore・Tests・Tests.Ui の差 0 行）
+置き換え：scripts/instruments/c330um/mut.py・run.sh。生：D:/PoB_work/c330um_work/M1.txt・M2.txt
+走査の束・腕 Z・全試験は回さない（差が 0 行）。足した試験 0。前面の待ち 1 回・hook に止められた 1 回（& の切り離し）
