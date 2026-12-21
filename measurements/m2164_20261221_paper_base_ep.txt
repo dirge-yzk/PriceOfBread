@@ -1,0 +1,21 @@
+seeds	1-10
+base	rowsAll	8509150
+base	empty	2942472
+base	emptyRentPos	21399
+base	emptyRentPosAbs	15747
+base	emptyRentPosLocal	5644
+base	emptyRentPosNoAbs	8
+base	rentLocalSum	2.518183544729041
+base	rentAbsSum	919346.694470748
+base	rentNoAbsSum	182.66148474618012
+base	emptyLandSaleTop	131
+base	emptyLandSaleTopSum	0.20878029408787313
+base	saleEvents	362727.0
+base	salePaid	26377.248257313924
+base	unpaidCap	403.9769118179234
+base	blockNoBuyer	405.53260352987155
+base	emptyClaimMonths	27808.0
+base	copyMaxRel	0.0
+base	seedsWithEmptyBuy	10
+base_perSeed_emptyLandSaleTop	1:22 2:3 3:4 4:5 5:9 6:8 7:12 8:36 9:21 10:11
+G1_on_base(=flag0)	FAIL	131
