@@ -310,3 +310,15 @@
 ## 原油（記録）：初めて作った年（1 以上・100 以上・種の中央と幅）と 1850・1880・1913 年の作った量（種の中央）
 基	種 10	1 以上 中央 1865.0（1810〜1890・届かない種 0）	100 以上 中央 1890.0（1890〜1900・届かない種 0）	1850 0	1880 0	1913 2.2e+03
 腕	種 10	1 以上 中央 1875.0（1810〜1890・届かない種 0）	100 以上 中央 1890.0（1890〜1900・届かない種 0）	1850 0	1880 0	1913 2.05e+03
+
+== 追記 1（2026-12-21 16:48・前半の担当・merge の後・世界の結果は無い＝M・S11 の前・フルスイートの前）
+- merge（c33fb6dfa）：0 節の予言どおり、git diff 818de2425 HEAD -- PriceOfBread.SimCore は git diff c2835d996 origin/c324rs -- PriceOfBread.SimCore と同じ（numstat 一致・変わった行の並びが一致）。
+  衝突は予言の 3 本のうち 2 本（WriterRatchetTests・NationalConsciousnessRemovedTests）。RetiredNameRosterTests は衝突せず両方の行が入った。衝突した 2 本は main の側のまま残し、rs の側の軌道の写しは捨てた（分かれ目の上の値なので）。
+- 軌道の写しの取り直し（3de45e904・この木で WriterRatchetTests・NationalConsciousnessRemovedTests・FlagLifeTableTests・RetiredNameRosterTests を絞って回した＝merge の解きの一部・フルスイートではない）：
+  ★(749) 計算量の表 7 行：請求 1533→1283・その他 30865→33699・産地 19969→23702・人口 0 の担い手 159738→133730（枝の (2144) の一覧に無かった行）・建設 4262→3778・覇権の判定 1805827→2922506・倒産 28852→25155。
+  ★(764) T2SoldiersExpected 212.49915687592986→212.5229846419047。取り直した後の 2 クラスは緑（71 本）。FlagLifeTableTests（下限 78）・RetiredNameRosterTests は 1 回目から緑。
+- 盤面 S（2-5 (b)）：measurements/m2159_20261221_boardS.txt。4 つとも予言の向き（紙の配給 0.767→0.283・行政の配給 0.386→0.131・水道局の計画の産出 0→838.75・高度労働力の配給 1→0.796）。記録（止めない＝A113）。
+- 突然変異（measurements/m2159_mut_rs.tsv・台本 scripts/instruments/c329rs/mut.sh・使い捨ての木 D:/PoB_work/c329rs_work/mutwt）：対照 base は 13 クラスが全て緑。
+  μ0 R1〜R3 赤（0/3）・O1・O2 赤（0/2）・SulfuricAcidSodaAsh 赤・HydroMachineMidLife 赤・BreakDetection 緑（両方の表を同じに戻すので予言どおり）。
+  μ1 R 赤・O1 赤・SulfuricAcidSodaAsh 赤・BreakDetection 緑。μ2 R 赤・SulfuricAcidSodaAsh 赤（予言の表に無いが筋の通る赤＝ガラスの量が参照の値段を動かす）・BreakDetection 緑。μ3 BreakDetection 赤（他は緑）。
+  μ5 R1 赤・HydroMachineMidLife 赤。μ6 R3 赤。μ7 O1 赤・SulfuricAcidSodaAsh 赤・R 緑。μ8（期待の側を壊す）O1 赤・他は緑。予言の赤は全て出た。
