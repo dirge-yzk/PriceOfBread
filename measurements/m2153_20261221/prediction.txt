@@ -1,0 +1,38 @@
+(2153) 合流（波327・上書き 36 の 2 波目）の予言（merge の前にコミットする）
+書き手 Opus 5.5（合流）。基点 7f28cc81b（基線 m2146・素の 5 種は m2148）。
+
+[1] 入れる線
+- 恒等の線 c327tc（(2151)・枝の頭 c161a4414・フルスイートの木 f17e2d016〔c161a4414 との差は記録だけで SimCore・Tests・Tests.Ui 0 行〕）。税の鎖の番人を 3 つの環（貯蓄の差・予算が縛った層の充足・不満度）と世界の盤に分ける。試験だけ（SimCore 0 行）。
+- 恒等の線 c327ls（(2152)・枝の頭 d9c72a3b2・フルスイートの木 d57c31a71〔d9c72a3b2 との差は記録だけ〕）。土地の公売の試験 T5 の前提の 1 行を手作りの盤面 T12・T13 へ移す・landsale_s の末尾に emptyLandClaimPopMonths の 1 列（42→43 列）。
+- 挙動の線は 0 本（席を空けた回）。merge の順は 予言 → tc → ls → 腕 Z。
+- 消す名の確かめ（★(773)）：tc は TaxChainCheck の引数に record を足し、PolicyPoliticsTests に構築子を足しただけ（名前を消さない）。ls は計器の欄 1 組と T5 の前提の 1 文を消し替えただけ。互いの枝に当たる名は 0。
+
+[2] 合わせた木で動く物
+- SimCore は Instruments/InstrumentsLandsale.cs だけ（見出しの末尾 1 列・LdAcc の MEmpty/QEmpty・書き出しの末尾・リセット）。EconomyStep.cs・Fiscal.cs・Model.cs・係数は 0 行。
+- 試験：PolicyPoliticsTests（環 1〜3 の Fact 3 本・世界の盤の dSat を記録へ）・LandsaleInstrumentTests（T1 42→43・T5 の前提の 1 文を外す・T12・T13）。
+- 軌道は動かない（計器の数え上げは long の足し算だけ）。
+
+[3] ⓪（上書き 13 (2)）
+- 合わせた木の Tests は tc のフルスイートの木からも ls のフルスイートの木からも 0 行ではない（もう片方の線の試験が入る）＝⓪ を回す。挙動の線が無い回なので腕 Z と同時に起こす（赤なら腕 Z を捨てる）。
+- 予言：4338（Tests 3975＋Tests.Ui 363）が合格 4337・スキップ 1（計器の束）・失敗 0。FullLength 6 緑。--list-tests と一致。
+
+[4] 腕 Z（段 2・ARMB=5:6・宣言 --stage2 --grown-ok prodcap_s,landsale_s --tests-delta 5）
+- --grown-ok prodcap_s は INSRAW が作り直されるまでの既存の宣言（(2150)）。landsale_s は ls の事前登録 [4]。--tests-delta は tc の 3＋ls の 2。
+- 予言：判定は恒等（測った種で一致）。
+  - 素の 5 種の本文は b5_20261221_m2148 と全行一致（改行の CR だけの違いは既知）。
+  - 計器つきの種 6〜10：landsale_s は既存 42 列がバイト一致で末尾に 1 列が増える。prodcap_s は既存 19 列がバイト一致で末尾 2 列（(2150) の既知）。既知の揺れ（burscan_s の秒・clock_s）の他の全ての表はバイト一致。新しい表・消える表・消える列は無い。
+  - .cost は件数の列が全行一致・推定 254.3 秒のまま。
+  - テストの数 4333＋5＝4338（Category!=FullLength）＋FullLength 6。
+- 止める線：腕 Z の不一致（宣言した末尾の列の他）・テストの数の違い・クラッシュ・非有限・保存則・計算量（推定の秒が動くこと）・⓪ の赤。
+  - 不一致なら恒等の線を外した木で 1 回だけ起こし直す（指示の ②）。⓪ が赤なら持ち主の線を外す。
+
+[5] 記録の段（採否に使わない）
+- 腕 Z の計器つきの種 6〜10 の landsale_s から、新しい列 emptyLandClaimPopMonths の数を国ごとに記録する。同じ行の rp1NationMonths と並べる（ls の反証役 v 中＝rp が全て 1 の月が 0 なのが空の層のためかを見る材料・この木は軌道が m2146 と同じ＝m2146 の木の数になる・sd の木の数は sd の回し直しの線が取る）。
+- M・S11・素の 5 種の別の回しは無い（挙動の線 0 本・検診は波330）。素の 5 種は腕 Z の種 1〜5 をそのまま読む（26 (d)）。
+- 空洞化：挙動の線 0 本＝新しい腕が無い＝〈線が原因〉の件は 0 と予言する。仮に件が出た扱い（段 ④）：線が原因の件は 00一覧へ根の側の直しとして起票し、元からの弱さは記録の先頭へ。
+
+[6] ident.cfg
+- 基準（B5・B10INS・INSRAW・BASE_COMMIT・NG_BASE）は m2146／m2148 のまま。TESTS_NONFULL 4333→4338。STAGE_BASE は合わせた木へ。
+- 〈INSRAW が作り直されるまで --grown-ok prodcap_s を宣言する〉の注の行に landsale_s を足す。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
