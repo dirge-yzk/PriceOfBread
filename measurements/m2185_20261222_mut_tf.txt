@@ -1,0 +1,15 @@
+m2185 突然変異 tf  署名: Claude Sonnet 5.5
+M1 届き m を掛け忘れる（tax＝full）
+  失敗 PriceOfBread.Tests.FiscalClaimSingleSourceTests.払い切れない層の国庫と領主と土地の受けは同じ払える率で縮む [2 s]
+失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M3 所得の内訳だけ払える率を掛けない（Step の paidInc）
+  失敗 PriceOfBread.Tests.EngineReadIdentityTests.予算表の税の予想は今の率を渡すと同じ月の徴税の診断と合う(board: 2) [37 ms]
+  失敗 PriceOfBread.Tests.EngineReadIdentityTests.払える貯蓄が無ければ予算表の税の実効は0で旧の画面の式だけが正のまま [19 ms]
+失敗!   -失敗:     2、合格:    10、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M4 ForecastTax に PayRate の呼びを 1 か所足す
+  失敗 PriceOfBread.Tests.FiscalClaimSingleSourceTests.SimCoreでPayRateとTitheClaimを呼ぶ所は1か所ずつ [118 ms]
+失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M5 元ごとに別の rp（国庫の税だけ rp を 2 度掛ける）
+  失敗 PriceOfBread.Tests.FiscalClaimSingleSourceTests.払い切れない層の国庫と領主と土地の受けは同じ払える率で縮む [1 s]
+失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+finished
