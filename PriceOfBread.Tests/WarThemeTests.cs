@@ -349,14 +349,13 @@ public class WarThemeTests
         p.Military = m0;
         Assert.True(double.IsFinite(fr.SoldierSizeK()), "兵士POPが非有限になった");
 
-        // (5) 上限を大きく超える接触：兵士の減り＝その時点の兵士×月次上限（接触をさらに10倍にしても割合は同じ）
-        foreach (double k in new[] { 1e3, 1e4 })
-        {
-            double sb = fr.SoldierSizeK();
-            var (d, _) = Hit(k * m0);
-            Assert.True(Math.Abs(d - sb * c.WarCasualtyCapPerMonth.Value) <= 1e-9 * d,
-                $"上限で頭打ちにならない（割合×{k:G}：実 {d:G17} 上限 {sb * c.WarCasualtyCapPerMonth.Value:G17}）");
-        }
+        // (5) (2166) 月の上限で頭打ちにしない（天井の段 0・名簿 308 の Min を外した）：総力戦の上限の 2 倍に当たる接触でも、兵士の減り＝Rate×その時点の兵士×接触した割合（式どおり）
+        double shareHi = 2.0 * c.WarCasualtyCapPerMonth / c.WarCasualtyRatePerMonth;
+        double sb5 = fr.SoldierSizeK();
+        var (d5, _) = Hit(shareHi * m0);
+        Assert.True(Math.Abs(d5 - c.WarCasualtyRatePerMonth.Value * sb5 * shareHi) <= 1e-9 * d5,
+            $"上限の 2 倍の接触で式どおりでない（実 {d5:G17} 期待 {c.WarCasualtyRatePerMonth.Value * sb5 * shareHi:G17}）");
+        Assert.True(d5 > 1.5 * sb5 * c.WarCasualtyCapPerMonth.Value, "前提が崩れた：頭打ちが残っている");
     }
 
     // ★戦死の率は兵の頭数の単位（2026-10-02 (156)＝(145) の兵の単位の読み替えの取りこぼし・(157) で機構と単位の換算の形へ書き直した）：
@@ -399,9 +398,9 @@ public class WarThemeTests
             return fr.DiscoveryLossQ ?? new double[Discovery.LossDomains];
         }
         int land = (int)WarDomain.Land, sea = (int)WarDomain.Sea, air = (int)WarDomain.Air;
-        // (1) 上限で頭打ちの月（総力戦）＝陸＋空がちょうど1・制空が中立（0.5）なら空は0・海は戦死から積まない
-        var full = Hit(1e4 * m0, 0.5);
-        Assert.Equal(1.0, full[land] + full[air], 9);
+        // (1) (2166) 上限の 2 倍の月（Min を外した＝頭打ちにしない）＝陸＋空がちょうど2・制空が中立（0.5）なら空は0・海は戦死から積まない
+        var full = Hit(2.0 * c.WarCasualtyCapPerMonth / c.WarCasualtyRatePerMonth * m0, 0.5);
+        Assert.Equal(2.0, full[land] + full[air], 9);
         Assert.Equal(0.0, full[air]);
         Assert.Equal(0.0, full[sea]);
         // (2) 上限の下：強さ＝戦死÷兵士÷上限＝Rate×接触した割合÷上限（接触した割合を上限の1/20 に置く＝0.05）
