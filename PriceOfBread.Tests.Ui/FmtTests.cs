@@ -151,8 +151,6 @@ public class FmtTests
         Assert.Equal("+1.23%", Fmt.SignedPct2(0.01234));
         Assert.Equal("−1.50", Fmt.Signed2(-1.5));
         Assert.Equal("0.00", Fmt.Signed2(0));
-        Assert.StartsWith("+", Fmt.SignedPct1(0.0123));
-        Assert.StartsWith("−", Fmt.SignedPct1(-0.0123));
     }
 
     [Fact]

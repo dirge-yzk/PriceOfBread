@@ -9,7 +9,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2174) c333lg 正統性へ書く所の参照表の番人。
 /// 一掃の名簿の束〈出来事の一回の加算（問1b）〉のうち正統性へ書く 7 行（屈服と受諾・通貨改革・不履行・敗戦の侵食・一揆の鎮圧・戦勝・挑発と宥和）を消した後、
-/// 本体（SimCore・Runner・Display／計器の Instruments/ は除く・App は SeriesStore.cs に同じ名の系列の名の定数があり、世界へはエンジンの動詞を通してだけ書くので数えない）で正統性へ書くのは次の 5 か所だけ：
+/// 本体（SimCore・Runner・Display・App／計器の Instruments/ は除く・App の SeriesStore.cs の系列名の定数の 1 行だけは名指しで外す＝App は InternalsVisibleTo で World.Legitimacy へ直に書けるので見張る）で正統性へ書くのは次の 5 か所だけ：
 ///   四半期の更新・秩序の受け入れの床（Politics.cs）・選挙で逆風を押した代価（World.cs）・押し付けの政体（Diplomacy.cs）・保存の戻し（GovernanceSnapshot.cs）。
 /// 期待は手で書いた表（走査の出力から作らない）。書き手を 1 つ戻す（例＝不履行の −係数）と赤、表の 1 か所を消しても赤（両向き）。</summary>
 public class LegitimacyWriterSitesTests
@@ -27,6 +27,12 @@ public class LegitimacyWriterSitesTests
         ("GovernanceSnapshot.cs", "w.Legitimacy = _legitimacy;"),
     ];
 
+    // 名指しで外す行（書き手でない同名の定数）：App の系列名の定数
+    internal static readonly (string File, string Fragment)[] NotWriters =
+    [
+        ("SeriesStore.cs", "Legitimacy = \"nation.legitimacy\""),
+    ];
+
     internal static List<(string File, string Code)> Sites(IEnumerable<(string File, string Text)> files)
     {
         var found = new List<(string, string)>();
@@ -35,7 +41,7 @@ public class LegitimacyWriterSitesTests
             {
                 int c = raw.IndexOf("//", StringComparison.Ordinal);
                 string code = (c >= 0 ? raw[..c] : raw).Trim();
-                if (Writer.IsMatch(code)) found.Add((file, code));
+                if (Writer.IsMatch(code) && !NotWriters.Any(x => x.File == file && code.Contains(x.Fragment, StringComparison.Ordinal))) found.Add((file, code));
             }
         return found;
     }
@@ -57,7 +63,7 @@ public class LegitimacyWriterSitesTests
     static IEnumerable<(string File, string Text)> EngineFiles()
     {
         string root = GoodIdGuardTests.RepoRoot();
-        foreach (var project in new[] { "PriceOfBread.SimCore", "PriceOfBread.Runner", "PriceOfBread.Display" })
+        foreach (var project in new[] { "PriceOfBread.SimCore", "PriceOfBread.Runner", "PriceOfBread.Display", "PriceOfBread.App" })
             foreach (var f in Directory.GetFiles(Path.Combine(root, project), "*.cs", SearchOption.AllDirectories))
             {
                 string rel = f.Replace('\\', '/');

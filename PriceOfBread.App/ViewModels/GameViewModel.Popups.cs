@@ -279,7 +279,7 @@ public partial class GameViewModel
         if (myAl.Count > 0) TensionPopupBody += $"\n{Lbl(me)}の同盟：\n　{myList}";   // 同盟国は 1 国 1 行（括弧の中で折り返さない・V6）
         TensionPopupBody += $"\n\n{Lbl(pow)} {Troops(pow)}　+ 同盟 {Fmt.Men(foeAl.Sum(TroopUnits))}";
         if (foeAl.Count > 0) TensionPopupBody += $"\n{Lbl(pow)}の同盟：\n　{foeList}";
-        BuildTensionActionTips(me, pow);   // 2つのボタンのホバー＝緊張量＋政治的帰結の3行（項5・2026-07-27／作者FB②・2026-08-10）
+        BuildTensionActionTips(me, pow);   // 2つのボタンのホバー＝緊張量（(2174) 政治的帰結の3行は消した・項5・2026-07-27／作者FB②・2026-08-10）
         double ramp = dip.TensionRampRemaining(me, pow);   // 自国が押してまだ反映されていない緊張（回8-1＝待ちの撤去の後はデータだけを出す）
         TensionRampText = System.Math.Abs(ramp) >= 0.5 ? $"反映待ちの緊張 {(ramp > 0 ? "+" : "−")}{System.Math.Abs(ramp):F0}" : "";
     }

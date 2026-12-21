@@ -88,3 +88,9 @@
 - 直し（試験だけ）：T4 の Run の中で〈改革の月の財政の一歩の前後で正統性が 1 ビットも動かない〉の Assert を足した。M4 で赤・変異なしで緑を確かめた（measurements/m2174_20261222/mut_lg.txt の M4b・M0b）。
 - M2（係数の名を残す）で G1 は緑・G2 は赤＝表のとおり（G1 は書き手の番人で名の番人ではない）。
 - 一掃の名簿の照合：measurements/m2174_20261222/purge_rows.tsv（purge_touch.py が出した 200 行に 1 行ずつ＝消した 8〔86・125・128・129・219・249・322・260〕・残り 192 は消さない理由）。
+
+## 追記 2（腕の前の反証役の指摘を直した・12-22 03:58・フルスイートの前）
+- 中：App/Fmt.cs の SignedPct1（政治的帰結の符号つきの割合）は消した 3 行だけが読んでいた＝同じ線で消した。Tests.Ui/FmtTests.cs の 2 行の Assert も消した（Fact は他の Assert が残るので試験の数は変わらない＝Tests.Ui の数の予言は不変）。
+- 低：新しい番人の走査に App を入れた。App は InternalsVisibleTo で World.Legitimacy へ直に書けるため。書き手でない同名の定数（SeriesStore.cs の系列名の 1 行）だけを名指しで外す。参照表の 5 か所は変えない。App に書き手を足す突然変異 M6 で赤を確かめる（measurements/m2174_20261222/mut_lg.txt に追記）。
+- 低：古い注（GameViewModel.Popups.cs:282・GameView.axaml:248・MainWindow.axaml.cs:483・TensionPoliticsTests.cs の頭の注と :20・:104）を今の形に書き換えた。〔履歴〕の印には触れない。動きは変わらない。
+- 低：正統性の平均の予言 +0.01 は〈敗戦の項だけの一次の見積り・他の 4 つの項は数えていない〉。記録の段でこの注を添えて比べる。事前登録の予言そのものは書き換えない。

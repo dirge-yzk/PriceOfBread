@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>緊張の内訳台帳（作者FB①）・政治的帰結の見積もり純関数（同②）の番人（2026-08-10）。
+/// <summary>緊張の内訳台帳（作者FB①）の番人（2026-08-10）・②の見積もり純関数は (2174) で消した。
 /// ① 台帳は「内訳の合計＝現在の緊張」という会計の恒等を、増分・クランプ・減衰・講和リセットの全経路で保つ。
 /// ② (2174) 挑発と宥和の政治的帰結（正統性への一回の加算・見積もりの純関数）は名簿 322 で消した＝緊張の操作は正統性を動かさない。
 /// 〔2026-10-11 (271)〕③開戦の政治的帰結（WarStartPoliticsScale・既定 0 の枝）は係数ごと削除した。</summary>
@@ -17,7 +17,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
     //   テストの変数名 fr は『0番の国』（旧は仏・今はスペイン）。
     private static NationConfig[] ThreeNations() => [NationConfig.Iberia(), NationConfig.Britain(), NationConfig.Prussia()];
 
-    /// <summary>政治的帰結を測れる盤面：1四半期回してイデオロギー構成を立て（構築直後は全0）、正統性を上下の余地がある値へ置く
+    /// <summary>正統性が動かないことを測れる盤面（(2174) 前は政治的帰結を測った）：1四半期回してイデオロギー構成を立て（構築直後は全0）、正統性を上下の余地がある値へ置く
     /// （既定1.0のままだと喝采が上限クランプで消えて検査が空洞になる）。</summary>
     private static MultiNationSim WarmSim()
     {
@@ -101,7 +101,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
 
     // ===== 緊張の操作＝待ちなし・動いた分だけ払う・AI も同じ動詞（2026-09-28 回8-1・棚卸し dip-04・検討 20-A3）=====
     // ⚠機構だけを見る。①何度押しても1か月に動く緊張は ActionTensionStep÷TensionActionRampMonths まで（押した国ごと）。
-    //   ②押した瞬間は禁輸だけ・政治的帰結と近隣への波及は毎月実際に動いた緊張に比例して払う＝総額は押した回数×1回分の見積もり
+    //   ②押した瞬間は禁輸だけ・近隣への波及は毎月実際に動いた緊張に比例して払う（(2174) 政治的帰結＝正統性の加算は消した・正統性は動かない）
     //   （波及は隣接で最大・距離に比例して減衰＝作者裁定 A7 の回）。
     //   ③上限200で切れた分は払わない。④AI は相手へ向けた自分のならしが空のときだけ同じ動詞を押す（乱数なし）。⑤屈服は両向きのならしを消す。
     private static void SetTension(Diplomacy dip, Power a, Power b, double v) => dip.AddTension(a, b, v - dip.Tension(a, b), TensionReason.Initial);

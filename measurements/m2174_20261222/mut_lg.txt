@@ -19,3 +19,8 @@ done
 # 追記（T4 を強めた後の M4 の回し直し・使い捨ての木に強めた試験を写して）
 M4b	CM	赤	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9（CurrencyMemoryFadeTests の全体）
 M0b	CM	緑	成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9（変異なしの対照）
+
+## M6（追記 2・12-22 04:01）：App に正統性の書き手を 1 行足す（GameViewModel.Popups.cs の末尾に `w.Legitimacy = 1;`）
+- 本体で正統性へ書くのは参照表の5か所だけ：赤（表に無い書き手 GameViewModel.Popups.cs）
+- 書き手の形と両向きの判定：緑
+- 失敗 1・合格 1・合計 2。変異は戻した。生：D:/PoB_work/c333lg_work/m6.log
