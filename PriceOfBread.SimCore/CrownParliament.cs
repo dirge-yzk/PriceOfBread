@@ -28,8 +28,8 @@ public static class CrownParliament
             double classAffinity = w.Crown != CrownForm.None ? w.PartySeats[0] - w.PartySeats[2] : 0.0;
             double policyDist = PolicyDistance(w);
             double memory = System.Math.Min(1.0, w.MandateSpent);
-            w.CoopParliamentCrown = System.Math.Clamp(
-                c.CoopClassAffinityWeight * classAffinity - c.CoopPolicyGapWeight * policyDist - c.CoopConflictMemoryWeight * memory, -1, 1);
+            w.CoopParliamentCrown =
+                c.CoopClassAffinityWeight * classAffinity - c.CoopPolicyGapWeight * policyDist - c.CoopConflictMemoryWeight * memory;
         }
         else w.CoopParliamentCrown = 0;
 
@@ -53,7 +53,7 @@ public static class CrownParliament
             {
                 double crown = System.Math.Max(S(Polity.Absolutist), System.Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
                 if (crown > rep)
-                    w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.ParliamentPressureRate * (crown - rep) * w.Legitimacy);
+                    w.ParliamentControl = w.ParliamentControl * (1.0 - c.ParliamentPressureRate * (crown - rep) * w.Legitimacy);
             }
             if (c.ArmyPcPressure > 0 && lean > 0)
                 w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.ArmyPcPressure * lean * PolicyPreferences.ArmyPower(w));

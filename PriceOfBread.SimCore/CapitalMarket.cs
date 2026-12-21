@@ -5,7 +5,6 @@ namespace PriceOfBread.SimCore;
 public static class CapitalMarket
 {
     private static readonly RatioToGdpYear NoGdpDistressDebtRatio = new(9);
-    private const double BondConfMin = 0.2;
 
     internal static double Headroom(Coefficients c, World w)
         => c.CapitalIndTarget * w.ModernizeReturnShare();
@@ -54,8 +53,8 @@ public static class CapitalMarket
             RatioToGdpYear debtR = ngdp[i] > 1e-9 ? Calendar.ToGdpYear(w[i].GovDebt, Calendar.PerMonthToPerYear(new MoneyPerMonth(ngdp[i]))) : (w[i].GovDebt.Value > 0 ? NoGdpDistressDebtRatio : default);
             if (!(debtR <= NoGdpDistressDebtRatio)) debtR = NoGdpDistressDebtRatio;
             double bondSpread = System.Math.Max(0, (w[i].GovBondRatePerYear - c.BondBaseRatePerYear).Value);
-            double bondConf = System.Math.Clamp(1.0 - c.BondYieldFlightWeight * bondSpread, BondConfMin, 1.0);
-            double fxCredit = System.Math.Clamp(w[i].ExchangeRate, c.ExchangeRateFloor, 1.0);
+            double bondConf = PoliticalQuantities.Clamp01(1.0 - c.BondYieldFlightWeight * bondSpread);   // 値域の守り〔例外 ⑧ A133〕
+            double fxCredit = System.Math.Min(1.0, w[i].ExchangeRate);
             double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
             double goldTerm = c.OffGoldCapitalPenalty + (1.0 - c.OffGoldCapitalPenalty) * w[i].Convertibility;
             double cr = debtTerm * goldTerm * fxCredit * bondConf;

@@ -3,7 +3,6 @@
 public static class Territory
 {
     private const double MaxMigrationFraction = 0.2;
-    internal const double OpportunityFactorFloor = 0.1;
 
     /// <summary>(1575) S10-048 国ごとの州の間の距離の表（州の並び×州の並び・まだ求めていない組は NaN）。州の並びが変われば作り直す。
     /// 国（World）に弱く結び付けて持つ＝セーブに載らない・ロードの後は作り直す。値は Geo.DistanceKm の同じ式。</summary>
@@ -130,13 +129,13 @@ public static class Territory
     {
         double pop = r.SumPopulation();
         double land = LandFactor(r, r.SumRuralPopulation(), c);
-        double wagePull = Math.Max(OpportunityFactorFloor, 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0));
+        double wagePull = 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0);
         if (!(pop >= 1.0)) return r.ProductivityBonus * wagePull * land;
         // (2008) c289mu：失業の率 (1−失業÷人口) を直に掛けない（思想⑨・2 の 80）＝失業の水準は稼ぎ wagePull（失業者の稼ぎ 0 を含む 1 人あたりの稼ぎ）・暮らしの落ち込みは不満度 unrest・行き先の職の空きは JobRoom が数える。
         double unrest = Politics.AvgRegionDiscontent(r, c);   // (1984) 移りの押しは州の不満度（暮らしの落ち込み）を読む＝闘争度を読まない（上書き 27 (c)・A103・名簿 212 の係数 PushUnrestWeight は消した）
         double pushPenalty = 1.0 - unrest - c.CrimePushWeight * r.CrimeRate;
         double housingFriction = 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill);
-        return r.ProductivityBonus * wagePull * land * Math.Max(OpportunityFactorFloor, pushPenalty) * Math.Max(OpportunityFactorFloor, housingFriction);
+        return r.ProductivityBonus * wagePull * land * Math.Max(0, pushPenalty) * housingFriction;
     }
 
     internal static double LandFactor(Region r, double ruralLabor, Coefficients c)
