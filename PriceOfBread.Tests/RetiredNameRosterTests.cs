@@ -13,6 +13,8 @@ public class RetiredNameRosterTests
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
         ("PriceFactorMin", new Regex(@"\bPriceFactorMin\b", RegexOptions.Compiled), "2026-12-16", "(1939) c274pf 線ロ・名簿 210・台帳 A100：需要の値段の因子の下の留め 0.4 を係数ごと消した（11-11 問い 2〈作者「13 の問い→全て推奨でよい」〉）"),
+        ("RebelArmsSpent", new Regex(@"\bRebelArmsSpent\b", RegexOptions.Compiled), "2026-12-17", "名簿 305・台帳（外部監査の確かめ）：反乱の側の武器の支出の累計＝(2184) c335pb で消した。民間の武器購入の法と旗は A079 で残す"),
+        ("CumPrivateIndustrialization", new Regex(@"\bCumPrivateIndustrialization\b", RegexOptions.Compiled), "2026-12-17", "名簿 371・台帳（外部監査の確かめ）：廃止済みの工業化度の私的な累計＝(2184) c335pb で消した"),
         ("TechLevel", new Regex(@"\bTechLevel\b", RegexOptions.Compiled), "2026-10-16（09-29 の発言を採った）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16「技術水準 TechLevel→廃止」・台帳 A016"),
         ("WorldTechLevel", new Regex(@"\bWorldTechLevel\b", RegexOptions.Compiled), "2026-10-16・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（技術水準の廃止の一部）・台帳 A016"),
         ("Industrialization", new Regex(

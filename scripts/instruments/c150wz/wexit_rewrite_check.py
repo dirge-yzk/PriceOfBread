@@ -1,3 +1,4 @@
+# (2184) 注：wexit_s の列 kA・kB・newEndsFlag は (2184) c335pb で消えた＝この台本は消える前の表（m2178 まで）にだけ使える。
 # (1408) c150wz 項 2(c)：wexit_s の行の中身が、旧の崩壊の書き換えの前の戦勝点を読む形へ直った（計器だけ）ことの検算。
 # 呼び方：python wexit_rewrite_check.py <基準の表> <腕の表>。0＝宣言どおり（行の数と列の数が同じ・違う行は旧の崩壊の旗が立つ行だけ・
 # 違う列は scoreIndex・oldDecisiveFlag・newEndsFlag だけ）。非 0＝不一致。

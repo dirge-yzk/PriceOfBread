@@ -36,14 +36,14 @@ public class RailInfraTransportTests
         }
     }
 
-    /// <summary>EconomyStep を回し、資本家の建設が結実した州（CumPrivateIndustrialization が増えた州）の数を返す。</summary>
+    /// <summary>EconomyStep を回し、資本家の建設が結実した州（Industrialization が月の減価の後の値より増えた州）の数を返す。</summary>
     static int RunAllCountBuilt(World w)
     {
         var before = new double[w.Regions.Count];
-        for (int i = 0; i < before.Length; i++) before[i] = w.Regions[i].CumPrivateIndustrialization;
+        for (int i = 0; i < before.Length; i++) before[i] = w.Regions[i].Industrialization * (1.0 - w.Coef.IndDepreciation);   // (2184) 累計の欄を消した＝減価の後の値との差が建設の足し分
         RunAll(w);
         int built = 0;
-        for (int i = 0; i < before.Length; i++) if (w.Regions[i].CumPrivateIndustrialization > before[i]) built++;
+        for (int i = 0; i < before.Length; i++) if (w.Regions[i].Industrialization > before[i] + 1e-12) built++;
         return built;
     }
 

@@ -1,3 +1,4 @@
+# (2184) 注：wexit_s の列 kA・kB・newEndsFlag は (2184) c335pb で消えた＝この台本は消える前の表（m2178 まで）にだけ使える。
 # (1414) c151wr 項 1：wexit_s の oldDecisiveFlag が、旧の崩壊の書き換えの後の戦勝点で数え直されたことと、newEndsFlag の値の検算。
 # 呼び方：python wexit_check3.py <基準の表(m1418)> <腕の表> [<旧の生の wars_s＝省けば基準の表の隣の wars_s>]。0＝宣言どおり。
 # (1421) 3 つ目の引数を渡すと (e) を足す：終戦の記録（wars_s の verdictCode＝EndedWars の Verdict の写し）との値の検算。

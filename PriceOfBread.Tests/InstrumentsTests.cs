@@ -2230,7 +2230,7 @@ public class InstrumentsTests
 
     /// <summary>
     /// (301) 合流・反証役 i1〔v〕中#2：資本産出比 κ（<c>IndCapitalOutputYears</c>）の<b>配線</b>の番人。決済で州の工業化度の累積
-    /// （<c>CumPrivateIndustrialization</c>・書き手はこの 1 か所だけ）に足す量が〈建った束（<c>cons_s</c> の <c>builtUnitsPerMonth</c>×月数＝計器の別の積算器）
+    /// （旧は欄 累計の欄・(2184) で消した＝今は州の <c>Industrialization</c> の増えから月の減価を戻して読む）に足す量が〈建った束（<c>cons_s</c> の <c>builtUnitsPerMonth</c>×月数＝計器の別の積算器）
     /// × 1 束の工業化度 <c>PrivateIndPerConstruction</c>（四半期の初めと終わりの州の値）〉に閉じることを州×四半期で確かめる。1 束の工業化度は月ごとに州の所得で動く＝
     /// 四半期の初めと終わりの小さい方の半分〜大きい方の 2 倍の括りで見る（建った束が 1e-3 を超える州×四半期だけ）。決済の側を旧の <c>IndPerConstruction</c>（0.01）に戻すと、1 束の工業化度が 0.01 から 4 倍以上離れた州で括りの外へ出る
     /// ＝対照としてそういう州×四半期が実際にあることも数える（何もしない番人は必ず緑）。工業化度そのものと RGO の面積は同じ積 <c>privateIndGain</c> を読む（EconomyStep の決済）。
@@ -2271,7 +2271,7 @@ public class InstrumentsTests
                     if (Array.IndexOf(picked, nn) < 0) continue;
                     foreach (var r in n.World.Regions)
                     {
-                        double cum = r.CumPrivateIndustrialization, ipc = EconomyStep.PrivateIndPerConstruction(r, n.World.Coef);
+                        double cum = r.Industrialization, ipc = EconomyStep.PrivateIndPerConstruction(r, n.World.Coef);
                         if (q >= 0 && start.TryGetValue((nn, r.Name), out var s) && s.Q == q - 1)
                         {
                             double lo = Math.Min(s.Ipc, ipc), hi = Math.Max(s.Ipc, ipc);
@@ -2306,7 +2306,7 @@ public class InstrumentsTests
             foreach (var x in rows)
             {
                 if (!built.TryGetValue((x.Nation, x.Region, x.Q), out double b) || !(b > 1e-3)) continue;   // 建った束が 1e-3 以下の州×四半期（植民地の小さな州）は月ごとの所得の揺れが四半期の括りより大きい＝数えない
-                double gain = x.Cum1 - x.Cum0;
+                double gain = x.Cum1 - x.Cum0 * Math.Pow(1.0 - coef0.IndDepreciation, Calendar.MonthsPerQuarter);   // (2184) 累計の欄を消した＝州の工業化度の増えから月の減価（EconomyStep.cs の IndDepreciation）を戻して建設の足し分を読む（足し分は月の中で減価を受けるので括りの 0.5〜2 倍の中）
                 double lo = 0.5 * Math.Min(x.Ipc0, x.Ipc1), hi = 2.0 * Math.Max(x.Ipc0, x.Ipc1);
                 if (!(gain >= lo * b && gain <= hi * b)) bad.Add($"{x.Nation} {x.Region} Q{x.Q} 束 {b:G4} ÷束 {gain / b:G4} [{x.Ipc0:G4},{x.Ipc1:G4}]");
                 checkedRows++;
