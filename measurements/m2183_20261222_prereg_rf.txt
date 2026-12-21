@@ -81,3 +81,7 @@
 - 恒等の計器（教訓 ①）：同じ盤面で旧と新の規則を両方数える口は RefPriceOpenRecipeTests.Dump（旧＝表を空で渡した式・新＝RefPrices・全ての財・bitSame の列）。エンジンの関数でなく式の口を 2 回呼ぶだけで、走りの中には何も足さない。
 
 10. 重なり（㉞）：pb（EconomyStep.cs・Model.cs・World.cs・計器・App・RetiredNameRosterTests の先頭側）・tf（Fiscal.cs ほか）・zk（scripts だけ）と持ち主のファイルは重ならない。RetiredNameRosterTests は rf が Roster の末尾・pb が先頭の直後＝同じ塊にしない。docs/機能の台帳.md と docs/ゲーム概要と実装機能.md は 3 線とも該当行だけ（rf は :621・:688 と参照価格の行）。FullChainTests:166〜168・RecipeOrderLine1Tests・BuildingGoodBundleTests・IvfInitialValuesTests は指示の持ち主の一覧の外だが、他の 3 線の一覧にも無い（報告に名乗る）。
+
+11. 追記（腕の前の反証役の点検の後・結果を見る前・12-22 07:55）：高 0・中 0・低 2。
+- 低 1（肥料の錨）：肥料の参照は 1783 年に開いたグアノ肥料（0.741）で決まる。史実のグアノの欧州への輸入は 1840 年代から。設計 5 節のとおりグアノ肥料に門の行を付けるデータの線は別（この線では入れない）。その線が入ったら、肥料の錨は堆肥の側へ移り、G3 の肥料の件と refdump_old_new.tsv を書き直す。00一覧に起票の行は見当たらない（grep〈グアノ〉）＝合流へ起票を申し送る。錬鉄レール（線路 2.1135）も 1783 年の錨として早い見込み〈推測〉＝同じデータの線で読む。
+- 低 2（1 段目の意味）：書き換えた番人の注に〈1 段目＝全ての既定が開いた後の物差しで、1783 年の生きた順ではない（生きた順は G1・G3）〉を足した（RecipeOrderLine1Tests:15・BuildingGoodBundleTests:27・IvfInitialValuesTests:66・注だけ・SimCore は 0 行）。

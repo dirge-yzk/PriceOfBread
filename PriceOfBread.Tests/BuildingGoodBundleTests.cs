@@ -24,7 +24,7 @@ public class BuildingGoodBundleTests
 
     private static Region CapitalRegion(World w) => w.Regions.First(r => r.CapitalEnabled && r.InvestorPopIndex >= 0);
 
-    private static readonly double[] Stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2183) c335rf 手の順と手の比は既定の作り方の鎖（1 段目＝作り方の表を空で渡した式）の上で書いた量の設計＝1 段目を見る（2 段目は RefPriceOpenRecipeTests）
+    private static readonly double[] Stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2183) c335rf 手の順と手の比は既定の作り方の鎖（1 段目＝作り方の表を空で渡した式）の上で書いた量の設計＝1 段目を見る＝全ての既定が開いた後の物差しで 1783 年の生きた順ではない（1783 年の生きた順は RefPriceOpenRecipeTests の G1・G3）
     private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Stage1[i.GoodId]);
 
     // ---------------------------------------------------------------- 財・旗・量の既定（手の値）
