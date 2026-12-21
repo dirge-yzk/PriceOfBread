@@ -1,0 +1,23 @@
+m2171 事前登録 zd（波332・文書だけ・篩の外）  2026-12-22
+署名: Claude Sonnet 5.5
+
+[1] 種類: 恒等の線（docs だけ）。予言 0＝SimCore・Tests・Tests.Ui・Runner・App の差は 0 行。浮動小数の順序が変わる箇所は無い（コードに触れない）。
+    注とコメントだけの線と同じ扱い＝ident・フルスイートは回さない。ビルドと走査の番人の束（pob_filter fixed28）だけ回す。
+
+[2] 直す物・移す物（読み手の grep: Tests・Tests.Ui に README.md・README_線の担当.md・CURRENT.md・ゲーム概要と実装機能.md を開く試験は 0 件＝grep で確認済み）
+  a. docs/README.md の ⑧ の行(41)・docs/README_線の担当.md(14)・docs/ゲーム概要と実装機能.md §2-1(284)を A133 の文に（3 ファイルで同じ字）。
+  b. 計算量の上限の字(README 113・347／線の担当 52・94)を MultiNationSim.cs の BudgetLimitEstSeconds と BudgetSlack を指す形に（数を直に書かない）。
+  c. 空洞化の扱い(README 113／線の担当 52)を今の合流（記録の段の先頭で件ごとに振り分け・線が原因の件は件ごとに起票・上書き 34 (e)・A113）へ。
+  d. README 47 の後に〈効き 1% の読み〉を 1 行（今の keep の 20 種で読み直し・3 つの分け方・前の基線の値）。
+  e. 線の担当の事前登録の行(41)の後に統計の物差し 一・二の要点を 1 行。
+  f. README の規模の行(21〜24)の古い数を origin/main で数え直す（テスト 4364＋FullLength 6・州・財・行数）。巨大な履歴の欄(24 と 92 の古い分)は docs/history/README.md.md へ中身を変えずに移す。〔履歴〕の印は消さない・動かさない（前後で数が同じ）。
+  g. CURRENT.md の先頭 3 行に今の基線 m2167 を 1 行（合流が後で書き直す）。
+  他の線との重なり: README.md・README_線の担当.md・CURRENT.md・概要 §2-1 は zd だけが持つ（we・p2 は概要と機能の台帳の該当行だけ＝別の行）。
+
+[3] 足す試験: 無し（文書だけ・コードに触れない）。突然変異: 無し。
+    ソースを走査する番人の点検(㉘): 束は pob_filter fixed28 を隔離ビルドで回す。件数を数える番人が読む物（工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言の表）は SimCore に触れないので変わらない＝書き換える件数の予言(㉑)は 0。
+    門: SimCore・Tests・Tests.Ui の差が 0 行／fixed28 緑／〔履歴〕の印の数が前後で同じ。
+
+[4] 宣言（ident.sh の旗の字）: 無し（--grown-ok・--added-tables・--cost-allow・--tests-delta は全て無し）。合流の腕 Z で素の 5 種・計器つき 10 種が m2167 と名乗り行を除いて全行一致の見込み（コードの差が 0 なので）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
