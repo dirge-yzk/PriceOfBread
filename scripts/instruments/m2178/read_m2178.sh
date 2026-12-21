@@ -1,3 +1,4 @@
+# (2178) 採った後に既定を基線 m2178 へ直した（NGB＝ng2178_20261222:m2178M・RMD＝measurements/m2178_20261222〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2178/base_ins・S11 の基準の生は D:/PoB_work/keep_2178/a11・S11 の表の名簿は measurements/m2178_20261222/s11_tables.txt〔devcap_s を除いた〕）。回した時は m2167 の既定で回した（S11 は RMD=measurements/m2163_20261221）。
 # (2178) 合流（波333）の読み手（c333st/read_m2167.sh の写し＝seedtab と base の段を引き継ぐ）。変えた所：前の挙動の線の段 ep_gate を並びから外し、この回の挙動の線 c333lg の門の台本 c333lg/lg_paper.py を段 lg_gate として門の組に足した（L1 首都の蜂起・L2 政体の入れ替え）。c333r3 の門 c333r3/gate.sh は M と S11 の生を同時に読むので読み手の外で回す。既定の NGB・RMD は回した時の基線 m2167 のまま。
 # (2176) 統計の道具の線（c333st）の写し：m2167/read_m2167.sh に段 seedtab と base を足した（READDONE の前・全ての段が終わった後に直列）。合流が次に写す時は seedtab と base の行を消さない・写す元は origin/main の最新の m 番号の読み手にする。seedtab＝<出力>/seedtab.tsv（タグ M か S11・照合に 1 つでも合わなければ書かず rc に出す）・base＝兄弟のフォルダ（readM と readS11）の両方に seedtab.tsv があれば seedtab_<基線の名>.tsv と statkit_<基線の名>.txt を書く（基線の名は環境 BASENAME・既定は TAG の末の M か S を除いた物・M だけの回は BASE10=1）。始めに前の回の seedtab.tsv・seedtab_*.tsv・statkit_*.txt を消す（兄弟のフォルダの古い表を読まない）。
 # (2167) 採った後に既定を基線 m2167 へ直した（NGB＝ng2167_20261221:m2167M・RMD＝measurements/m2167_20261221〔readM〕・M の基準の生は D:/PoB_work/keep_2167/base_ins）。S11 を回す時は RMD=measurements/m2163_20261221（readS11）と基準の生 D:/PoB_work/keep_2163/a11 を渡す（この回は S11 を回していない）。
@@ -135,8 +136,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2167_20261221:m2167M}
-RMD=${RMD:-measurements/m2167_20261221}
+NGB=${NGB:-ng2178_20261222:m2178M}
+RMD=${RMD:-measurements/m2178_20261222}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
