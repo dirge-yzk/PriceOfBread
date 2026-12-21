@@ -1,0 +1,29 @@
+(2177) c333zm 0 の 205＝sz（(2170)）の突然変異 M1・M2 の赤の記録（記録だけ・試験もエンジンも変えない）
+木の sha：116fee857（使い捨ての木 D:/PoB_work/c333zm_work/mut・detach・記録の後で消した）
+命令：dotnet test PriceOfBread.Tests -c Release --artifacts-path D:/PoB_work/c333zm_art --filter "FullyQualifiedName~BundlesPerSlotTests|FullyQualifiedName~StateFractionalBuildTests|FullyQualifiedName~NonSeatInputFillTests"
+判定：M1・M2 の両方で赤（試験の穴なし）
+
+== M1：口が作り手の l（Catalog.LaborPerOutputOf(p.GoodId)）で B を出す ==
+差（FactoryEquipment.cs）：
+-    internal static double BundlesPerSlot(Producer p, Coefficients c) => SlotBundleCount(c);
++    internal static double BundlesPerSlot(Producer p, Coefficients c)
++    {
++        double l = Catalog.LaborPerOutputOf(p.GoodId);
++        double vaPerMonth = Simulation.SlotLaborPerHead / l * (Catalog.FactoryVa + l * Catalog.ServiceRefPrice(Catalog.LaborId));
++        double b = c.SlotCapitalYears * Calendar.PerMonthToPerYear(vaPerMonth) / (EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
++        return b > 1e-9 ? b : 1e-9;
++    }
+結果：失敗 2・合格 17・合計 19
+赤：BundlesPerSlotTests.口は全ての財の作り手で束の数と同じ値を返す（:20・ビットが違う＝期待 4623069022597623886・実際 4629912538165495894）
+赤：BundlesPerSlotTests.口は走らせた世界の全ての作り手で束の数と同じ値を返す（:40・同じ値）
+
+== M2：SeatsOfBundles が口でなく定数 1 を使う（bundles / 1.0） ==
+差（FactoryEquipment.cs）：
+-    internal static double SeatsOfBundles(Producer p, Coefficients c, double bundles) => bundles / BundlesPerSlot(p, c);
++    internal static double SeatsOfBundles(Producer p, Coefficients c, double bundles) => bundles / 1.0;
+失敗!   -失敗:     6、合格:    13、スキップ:     0、合計:    19、期間: 1 s
+赤の名：BundlesPerSlotTests.口は全ての財の作り手で束の数と同じ値を返す StateFractionalBuildTests.T1_端数の不足は端数だけ建て_工賃と材料は席の比で縮む StateFractionalBuildTests.T3_半棟に満たない端数も建て直す StateFractionalBuildTests.T4_持ち過ぎの払い下げは1棟でお金と席を保存し_値段は売る席の比 StateFractionalBuildTests.T6_門が閉じた合わせ直しで端数を売らない StateFractionalBuildTests.T7_丸めの残りでは着工しない 
+BundlesPerSlotTests.口は全ての財の作り手で束の数と同じ値を返す の Assert：SeatsOfBundles(x)＝x÷b の期待 0.30277545311955961 に実際 3.7（x÷1）
+StateFractionalBuildTests は席の値が 束÷B からずれて赤（T4 は値段 5971.09 対 期待 2596.12・T7 は丸めの残りで着工・T6 は期待 1 実際 0）
+
+回数：前面の待ち 5 回・覗き 2 回・hook に止められた 2 回（& の切り離し・書き込みの余計な行）・自動の分類器に止められた 1 回（待ち用のループの背景起動）
