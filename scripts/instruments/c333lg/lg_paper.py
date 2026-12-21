@@ -60,6 +60,7 @@ def mean_ci(a, b):
     return mb - ma, 2.101 * se   # t(18, 0.975)≒2.101（10 種と 10 種）
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
     base, arm = sys.argv[1], sys.argv[2]
     s0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1
     ns = int(sys.argv[4]) if len(sys.argv) > 4 else 10
