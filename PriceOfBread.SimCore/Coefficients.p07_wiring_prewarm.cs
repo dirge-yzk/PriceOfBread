@@ -22,7 +22,7 @@ public sealed partial class Coefficients
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
     // (1743) 内陸の外圧の係数は消した（外圧ごと・行の数を保つ注）
     public double ChilledMeatProductivity = 1.4;  // 冷蔵レシピの生産性倍率（塩漬け比）
-    public double ChilledMeatColdInput = 0.15;    // 加工肉1単位あたりの冷蔵庫の投入量（設備の摩耗＝機械と同じ扱い）
+    public double ChilledMeatColdInput = 0.25;    // 加工肉1単位あたりの冷蔵庫の投入量（設備の摩耗＝機械と同じ扱い）
     public double KeroseneOilInput = 0.5;         // 灯油1単位あたりの原油
     public double KeroseneOilProductivity = 1.6;  // 連続精製の生産性（既定＝鯨油レシピの相対。史実の価格差5〜10倍はこれと投入係数の合成で出す）
     public double MusketProductivity = 0.8;     // 前期レシピの生産性＝既定（鋼）レシピ比（前装式・手工程）

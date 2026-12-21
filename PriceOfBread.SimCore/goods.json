@@ -832,7 +832,7 @@
       },
       {
         "goodId": 11,
-        "qtyPerOutput": 0.15
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -854,7 +854,7 @@
     "inputs": [
       {
         "goodId": 15,
-        "qtyPerOutput": 1.3
+        "qtyPerOutput": 1.25
       }
     ],
     "isColonial": false,
@@ -876,7 +876,7 @@
     "inputs": [
       {
         "goodId": 19,
-        "qtyPerOutput": 2.2
+        "qtyPerOutput": 2.25
       }
     ],
     "isColonial": false,
@@ -1020,11 +1020,11 @@
     "inputs": [
       {
         "goodId": 36,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 17,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1046,15 +1046,15 @@
     "inputs": [
       {
         "goodId": 40,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 39,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 107,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1076,11 +1076,11 @@
     "inputs": [
       {
         "goodId": 35,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 41,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1106,11 +1106,11 @@
       },
       {
         "goodId": 40,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 107,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1184,15 +1184,15 @@
     "inputs": [
       {
         "goodId": 43,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 42,
-        "qtyPerOutput": 0.2688
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 6,
-        "qtyPerOutput": 0.05
+        "qtyPerOutput": 0.125
       }
     ],
     "isColonial": false,
@@ -1214,11 +1214,11 @@
     "inputs": [
       {
         "goodId": 20,
-        "qtyPerOutput": 2.2
+        "qtyPerOutput": 2.25
       },
       {
         "goodId": 6,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.125
       }
     ],
     "isColonial": false,
@@ -1240,7 +1240,7 @@
     "inputs": [
       {
         "goodId": 43,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 27,
@@ -1248,11 +1248,11 @@
       },
       {
         "goodId": 105,
-        "qtyPerOutput": 0.05
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 6,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1300,7 +1300,7 @@
       },
       {
         "goodId": 32,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1322,7 +1322,7 @@
     "inputs": [
       {
         "goodId": 20,
-        "qtyPerOutput": 0.8
+        "qtyPerOutput": 0.75
       }
     ],
     "isColonial": false,
@@ -1370,11 +1370,11 @@
       },
       {
         "goodId": 107,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 17,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1396,11 +1396,11 @@
     "inputs": [
       {
         "goodId": 9,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 8,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1426,7 +1426,7 @@
       },
       {
         "goodId": 88,
-        "qtyPerOutput": 0.2434
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1452,7 +1452,7 @@
       },
       {
         "goodId": 44,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -1512,7 +1512,7 @@
       },
       {
         "goodId": 36,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -1560,7 +1560,7 @@
       },
       {
         "goodId": 33,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1824,15 +1824,15 @@
     "inputs": [
       {
         "goodId": 4,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 108,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 32,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1854,15 +1854,15 @@
     "inputs": [
       {
         "goodId": 4,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 108,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 46,
-        "qtyPerOutput": 0.29
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1888,7 +1888,7 @@
       },
       {
         "goodId": 23,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -2160,7 +2160,7 @@
     "inputs": [
       {
         "goodId": 19,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2225,7 +2225,7 @@
     "inputs": [
       {
         "goodId": 15,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2591,11 +2591,11 @@
     "inputs": [
       {
         "goodId": 19,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 98,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2741,11 +2741,11 @@
     "inputs": [
       {
         "goodId": 53,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       },
       {
         "goodId": 46,
-        "qtyPerOutput": 0.036
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
