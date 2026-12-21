@@ -207,25 +207,51 @@ def parse_card(card_text, cost_text):
     return s0, seeds, vals, sums, facts
 
 
+# 読み手の出力のファイルと、それを書く段の名（stages.txt の行頭）。stop906.txt は stop1330 の段が書く。
+STAGE_OF = {'wars.txt': 'wars', 'warcount.txt': 'warcount', 'natcount.txt': 'natcount', 'hol_v4.txt': 'hol',
+            'popjump.txt': 'popjump', 'gdp_zero10.txt': 'gdpz', 'stop906.txt': 'stop1330'}
+
+
+def stage_rcs(rd):
+    """読み手の出力の stages.txt から {段の名: rc の文字}。無ければ空（古い出力は段の確かめをしない）。"""
+    p = os.path.join(rd, 'stages.txt')
+    out = {}
+    if os.path.isfile(p):
+        for ln in _read(p).split('\n'):
+            mm = re.match(r'^(\S+) rc=(\S+)', ln)
+            if mm: out[mm.group(1)] = mm.group(2)
+    return out
+
+
 def parse_reader(rd, seeds):
-    """読み手の出力のフォルダから種ごとの値を読む。欠けたファイルは missing に積む。返り値：(vals, sums, checks[(名, 合うか, 文)], missing)"""
+    """読み手の出力のフォルダから種ごとの値を読む。欠けたファイルは missing に積む。返り値：(vals, sums, checks[(名, 合うか, 文)], missing)
+    段が落ちた（stages.txt の rc が 0 でない・ファイルに Traceback）ファイルと、和の行の無いファイルは読まない＝名を missing に出して値を外す（0 の 209）。"""
     vals, sums, checks, missing = {}, {}, [], []
+    rcs = stage_rcs(rd)
 
     def get(name):
         p = os.path.join(rd, name)
         if not os.path.isfile(p): missing.append(name); return None
-        return _read(p)
+        st = STAGE_OF.get(name)
+        if st is not None and rcs.get(st, '0') != '0':
+            missing.append('%s（段 %s の rc=%s）' % (name, st, rcs[st])); return None
+        txt = _read(p)
+        if 'Traceback (most recent call last)' in txt:
+            missing.append('%s（Traceback）' % name); return None
+        return txt
 
     wt = get('wars.txt'); wc = get('warcount.txt')
     if wt is not None:
         w = {int(a): float(b) for a, b in re.findall(r'^seed (\d+) wars=(\d+)', wt, re.M)}
-        vals['wars'] = w
+        keep = True
         mm = re.search(r'^TOTAL .*?wars=(\d+)', wt, re.M)
         if mm: checks.append(('6 戦争の数の和＝wars.txt の TOTAL', int(sum(w.values())) == int(mm.group(1)), '%d / %s' % (sum(w.values()), mm.group(1))))
+        else: missing.append('wars.txt の TOTAL の行'); keep = False
         if wc is not None:
             mm = re.search(r'\[腕\].*?W1 戦争の行 (\d+)', wc, re.S)
             if mm: checks.append(('5 戦争の数の和＝warcount の W1（腕）', int(sum(w.values())) == int(mm.group(1)), '%d / %s' % (sum(w.values()), mm.group(1))))
-            else: missing.append('warcount.txt の [腕] W1')
+            else: missing.append('warcount.txt の [腕] W1'); keep = False
+        if keep: vals['wars'] = w
     sx = get('stop906.txt')
     if sx is not None:
         mm = re.search(r'英の国債の不履行（累計の最大）種ごと \[(.*?)\]・不履行のあった種 (\d+)/(\d+)', sx)
@@ -241,7 +267,8 @@ def parse_reader(rd, seeds):
             p = l.split('\t')
             if len(p) >= 5 and p[0].isdigit(): d[int(p[0])] = float(p[4])
             elif len(p) >= 5 and p[0] == 'SUM': ssum = float(p[4])
-        vals['nation_default'] = d
+        if ssum is None: missing.append('natcount.txt の SUM の行')
+        else: vals['nation_default'] = d
         if ssum is not None: checks.append(('7 国債の不履行の国の和＝natcount の SUM の defaults_arm', abs(sum(d.values()) - ssum) < 1e-9, '%g / %g' % (sum(d.values()), ssum)))
     hl = get('hol_v4.txt')
     if hl is not None:
@@ -249,8 +276,9 @@ def parse_reader(rd, seeds):
         for mm in re.finditer(r'^\s*\[[^\]\n]*・1/10\] s(\d+) ', hl, re.M):
             s = int(mm.group(1))
             if s in cnt: cnt[s] += 1
-        vals['hollow_1_10'] = cnt
         mm = re.search(r'^## ピークの1/10 未満: (\d+) 件', hl, re.M)
+        if not mm: missing.append('hol_v4.txt の〈ピークの1/10 未満: n 件〉の行')
+        else: vals['hollow_1_10'] = cnt
         if mm: checks.append(('9 空洞化の件の和＝hol_v4 の〈ピークの1/10 未満: n 件〉', int(sum(cnt.values())) == int(mm.group(1)), '%d / %s' % (sum(cnt.values()), mm.group(1))))
     pj = get('popjump.txt')
     if pj is not None:
@@ -262,7 +290,8 @@ def parse_reader(rd, seeds):
             if inb:
                 mm = re.match(r'^\s+行\t種 (\d+)\t', l)
                 if mm and int(mm.group(1)) in cnt: cnt[int(mm.group(1))] += 1
-        vals['pop_jump_rows'] = cnt
+        if hdr is None: missing.append('popjump.txt の B の見出しの〈行 n〉')
+        else: vals['pop_jump_rows'] = cnt
         if hdr is not None: checks.append(('10 人口の跳びの行の和＝popjump の B の見出しの〈行 n〉', int(sum(cnt.values())) == hdr, '%d / %d' % (sum(cnt.values()), hdr)))
     gz = get('gdp_zero10.txt')
     if gz is not None:
@@ -542,6 +571,7 @@ def _selftest_cases():
                 res.append(('seedtab の突然変異：' + nm + 'で 1', True, '照合が赤'))
     except CheckError as e:
         res.append(('seedtab の読み（緑の盤）', False, str(e)[:80]))
+    res += _selftest_reader()
     res += _selftest_git()
     return res
 
@@ -555,6 +585,95 @@ def _rm(path):
             if os.path.isdir(full): shutil.rmtree(full, onerror=onerr)
             else:
                 os.chmod(full, 0o700); os.remove(full)
+
+
+def _reader_board(tmp, over=None, card_text=None):
+    """読み手の出力の小さい盤（種 1〜3・緑）。照合 2（CARD の sha256）・5〜10 が全て通る形。over＝{ファイル名: 中身 か None（消す）}。
+    返り値：(成績表の道, 読み手のフォルダ)。成績表の道の隣に .cost を置くので main の seedtab をそのまま呼べる。"""
+    card = CARD_OK.replace('ハーネス不合格を含む試合: 2/3', 'ハーネス不合格を含む試合: 3/3') if card_text is None else card_text
+    cp = os.path.join(tmp, 'card.txt'); rd = os.path.join(tmp, 'rd')
+    os.makedirs(rd, exist_ok=True)
+    open(cp, 'wb').write(card.encode('utf-8')); open(cp + '.cost', 'wb').write(COST_OK.encode('utf-8'))
+    files = {
+        'args.txt': 'args SB=1 CARD=%s\n' % cp.replace('\\', '/'),
+        'wars.txt': 'seed 1 wars=5 blank=0\nseed 2 wars=7 blank=0\nseed 3 wars=3 blank=0\nTOTAL 3 seeds wars=15\n',
+        'warcount.txt': '[基線]\n  W1 戦争の行 99\n[腕]\n  W1 戦争の行 15（1 世界あたり 5.0）\n',
+        'stop906.txt': '英の国債の不履行（累計の最大）種ごと [0.0, 1.5, 0.0]・不履行のあった種 1/3・中央 0.0\n',
+        'natcount.txt': 'seed\tnations_base\tnations_arm\tdefaults_base\tdefaults_arm\n1\t60\t60\t0\t1\n2\t60\t60\t0\t0\n3\t60\t60\t0\t1\nSUM\t180\t180\t0\t2\n',
+        'hol_v4.txt': '## 空洞化\n## ピークの1/10 未満: 2 件 {}\n  [英・1/10] s1 ある州\n  [仏・1/10] s3 別の州\n',
+        'gdp_zero10.txt': 'arm: 名目 GDP が正でない国の区間 0・国×四半期 0\n',
+        'popjump.txt': 'B\t種 3（1〜3）\t行 3\t件（種・国の組）2\n  行\t種 1\tx\n  行\t種 1\ty\n  行\t種 2\tz\n2-base\t種 3（1〜3）\t行 0\n',
+    }
+    for k, v in (over or {}).items():
+        if v is None: files.pop(k, None)
+        else: files[k] = v
+    for k, v in files.items(): open(os.path.join(rd, k), 'wb').write(v.encode('utf-8'))
+    return cp, rd
+
+
+def _selftest_reader():
+    """読み手の照合 2・5〜10 と、落ちた段・和の行の無いファイルの扱い（0 の 208・0 の 209）。突然変異ごとに終了コード 1 と〈欠け〉を確かめる。"""
+    import contextlib, io
+    res = []
+    tmp = tempfile.mkdtemp(prefix='statkit_rd_')
+
+    def run(over=None, card_text=None):
+        _rm(tmp)
+        cp, rd = _reader_board(tmp, over, card_text)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            try: rows = build_seedtab(cp, rd, 1, 'T')
+            except CheckError as e: return 1, str(e), []
+        return 0, '', rows
+
+    def vals(rows, name): return sorted((int(l.split('\t')[1]), l.split('\t')[3]) for l in rows if l.split('\t')[2:3] == [name])
+
+    def head_missing(rows): return ''.join(l for l in rows if l.startswith('# 欠け'))
+    try:
+        rc, msg, rows = run()
+        res.append(('読み手の緑の盤（照合 2・5〜10）が通り、欠けが無い', rc == 0 and not head_missing(rows) and any('2 成績表の sha256' in l for l in rows) and len([l for l in rows if l.startswith('# 照合')]) >= 7, '行 %d' % len(rows)))
+        res.append(('読み手の緑の盤の値（戦争・国債の不履行の国・空洞化・人口の跳び）', vals(rows, 'wars') == [(1, '5'), (2, '7'), (3, '3')] and vals(rows, 'nation_default') == [(1, '1'), (2, '0'), (3, '1')]
+                    and vals(rows, 'hollow_1_10') == [(1, '1'), (2, '0'), (3, '1')] and vals(rows, 'pop_jump_rows') == [(1, '2'), (2, '1'), (3, '0')], '値の行を数えた'))
+    except Exception as e:
+        res.append(('読み手の緑の盤', False, repr(e)[:80]))
+    muts = (('2 CARD の中身を替えた（sha256）', {}, '2 読み手が当てた成績表', CARD_OK.replace('seed3=実測2', 'seed3=実測9').replace('ハーネス不合格を含む試合: 2/3', 'ハーネス不合格を含む試合: 3/3')),
+            ('5 warcount の W1 を替えた', {'warcount.txt': '[腕]\n  W1 戦争の行 14\n'}, '5 戦争の数の和', None),
+            ('6 wars の TOTAL を替えた', {'wars.txt': 'seed 1 wars=5\nseed 2 wars=7\nseed 3 wars=3\nTOTAL 3 seeds wars=16\n'}, '6 戦争の数の和', None),
+            ('7 natcount の SUM を替えた', {'natcount.txt': '1\t60\t60\t0\t1\n2\t60\t60\t0\t0\n3\t60\t60\t0\t1\nSUM\t180\t180\t0\t3\n'}, '7 国債', None),
+            ('8 stop906 の〈不履行のあった種〉を替えた', {'stop906.txt': '英の国債の不履行（累計の最大）種ごと [0.0, 1.5, 0.0]・不履行のあった種 2/3・中央 0.0\n'}, '8 英の国債', None),
+            ('9 hol_v4 の件数を替えた', {'hol_v4.txt': '## ピークの1/10 未満: 3 件 {}\n  [英・1/10] s1 ある州\n  [仏・1/10] s3 別の州\n'}, '9 空洞化', None),
+            ('10 popjump の B の見出しを替えた', {'popjump.txt': 'B\t種 3（1〜3）\t行 4\t件\n  行\t種 1\tx\n  行\t種 1\ty\n  行\t種 2\tz\n'}, '10 人口の跳び', None))
+    for nm, over, key, ctext in muts:
+        # 成績表を替える突然変異（2）は CARD のファイルだけ替える＝渡す成績表は元のまま
+        if ctext is not None:
+            _rm(tmp); cp, rd = _reader_board(tmp)
+            open(os.path.join(tmp, 'other_card.txt'), 'wb').write(ctext.encode('utf-8'))
+            a = open(os.path.join(rd, 'args.txt'), 'rb').read().decode('utf-8').replace(cp.replace('\\', '/'), os.path.join(tmp, 'other_card.txt').replace('\\', '/'))
+            open(os.path.join(rd, 'args.txt'), 'wb').write(a.encode('utf-8'))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err): rc = main(['seedtab', cp, rd, '1', 'T'])
+        else:
+            _rm(tmp); cp, rd = _reader_board(tmp, over)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err): rc = main(['seedtab', cp, rd, '1', 'T'])
+        res.append(('読み手の突然変異：' + nm + 'で終了コード 1', rc == 1 and key in err.getvalue(), 'rc=%d' % rc))
+    # 0 の 209：落ちた段・和の行の無いファイルは値を使わず〈欠け〉に名を出す（照合の不一致にはしない）
+    tb = 'Traceback (most recent call last):\n  File "x.py", line 1\nValueError: x\n'
+    cases = (('natcount が Traceback だけ（和の行なし）', {'natcount.txt': tb}, 'natcount.txt', 'nation_default'),
+             ('natcount が和の行まで出た後に Traceback（段の rc の記録なし）', {'natcount.txt': '1\\t60\\t60\\t0\\t1\\n2\\t60\\t60\\t0\\t0\\n3\\t60\\t60\\t0\\t1\\nSUM\\t180\\t180\\t0\\t2\\n' + tb}, '（Traceback）', 'nation_default'),
+             ('natcount の SUM の行だけ無い（段は rc=0）', {'natcount.txt': '1\t60\t60\t0\t1\n2\t60\t60\t0\t0\n3\t60\t60\t0\t1\n'}, 'SUM の行', 'nation_default'),
+             ('stages.txt で natcount の rc が 0 でない', {'stages.txt': 'wars rc=0 a b\nnatcount rc=1 a b\n'}, '段 natcount の rc=1', 'nation_default'),
+             ('stages.txt で stop1330 の rc が 0 でない（stop906 を読まない）', {'stages.txt': 'stop1330 rc=2 a b\n'}, '段 stop1330 の rc=2', 'uk_default'),
+             ('hol_v4 の〈n 件〉の行だけ無い', {'hol_v4.txt': '  [英・1/10] s1 ある州\n'}, '〈ピークの1/10 未満: n 件〉', 'hollow_1_10'),
+             ('popjump の B の見出しに行 n が無い', {'popjump.txt': 'B\t種 3（1〜3）\n  行\t種 1\tx\n'}, '〈行 n〉', 'pop_jump_rows'),
+             ('wars の TOTAL の行だけ無い', {'wars.txt': 'seed 1 wars=5\nseed 2 wars=7\nseed 3 wars=3\n'}, 'TOTAL の行', 'wars'))
+    for nm, over, key, vname in cases:
+        rc, msg, rows = run(over)
+        res.append(('落ちた段・和の行の無いファイル：' + nm + '＝〈欠け〉に名が出て値が外れる', rc == 0 and key in head_missing(rows) and not vals(rows, vname), 'rc=%d・欠け「%s」・%s の行 %d' % (rc, head_missing(rows)[:50], vname, len(vals(rows, vname)))))
+    rc, msg, rows = run({'stages.txt': 'natcount rc=0 a b\nwars rc=0 a b\n'})
+    res.append(('stages.txt の rc が 0 の段は読む（natcount の値が表に入る）', rc == 0 and not head_missing(rows) and len(vals(rows, 'nation_default')) == 3, 'rc=%d' % rc))
+    _rm(tmp); shutil.rmtree(tmp, ignore_errors=True)
+    return res
 
 
 def _selftest_git():

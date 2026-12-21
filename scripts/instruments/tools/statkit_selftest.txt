@@ -15,8 +15,26 @@
 緑 seedtab の突然変異：ハーネス不合格の k を書き換えた写しで 1：照合が赤
 緑 seedtab の突然変異：seeds の起点を書き換えた写しで 1：照合が赤
 緑 seedtab の突然変異：〈揺れ:〉の平均を書き換えた .cost の写しで 1：照合が赤
+緑 読み手の緑の盤（照合 2・5〜10）が通り、欠けが無い：行 36
+緑 読み手の緑の盤の値（戦争・国債の不履行の国・空洞化・人口の跳び）：値の行を数えた
+緑 読み手の突然変異：2 CARD の中身を替えた（sha256）で終了コード 1：rc=1
+緑 読み手の突然変異：5 warcount の W1 を替えたで終了コード 1：rc=1
+緑 読み手の突然変異：6 wars の TOTAL を替えたで終了コード 1：rc=1
+緑 読み手の突然変異：7 natcount の SUM を替えたで終了コード 1：rc=1
+緑 読み手の突然変異：8 stop906 の〈不履行のあった種〉を替えたで終了コード 1：rc=1
+緑 読み手の突然変異：9 hol_v4 の件数を替えたで終了コード 1：rc=1
+緑 読み手の突然変異：10 popjump の B の見出しを替えたで終了コード 1：rc=1
+緑 落ちた段・和の行の無いファイル：natcount が Traceback だけ（和の行なし）＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：natcount.txt（Traceback）」・nation_default の行 0
+緑 落ちた段・和の行の無いファイル：natcount が和の行まで出た後に Traceback（段の rc の記録なし）＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：natcount.txt（Traceback）」・nation_default の行 0
+緑 落ちた段・和の行の無いファイル：natcount の SUM の行だけ無い（段は rc=0）＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：natcount.txt の SUM の行」・nation_default の行 0
+緑 落ちた段・和の行の無いファイル：stages.txt で natcount の rc が 0 でない＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：natcount.txt（段 natcount の rc=1）」・nation_default の行 0
+緑 落ちた段・和の行の無いファイル：stages.txt で stop1330 の rc が 0 でない（stop906 を読まない）＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：stop906.txt（段 stop1330 の rc=2）」・uk_default の行 0
+緑 落ちた段・和の行の無いファイル：hol_v4 の〈n 件〉の行だけ無い＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：hol_v4.txt の〈ピークの1/10 未満: n 件〉の行」・hollow_1_10 の行 0
+緑 落ちた段・和の行の無いファイル：popjump の B の見出しに行 n が無い＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：popjump.txt の B の見出しの〈行 n〉」・pop_jump_rows の行 0
+緑 落ちた段・和の行の無いファイル：wars の TOTAL の行だけ無い＝〈欠け〉に名が出て値が外れる：rc=0・欠け「# 欠け：wars.txt の TOTAL の行」・wars の行 0
+緑 stages.txt の rc が 0 の段は読む（natcount の値が表に入る）：rc=0
 緑 cmp の git の盤：正しい盤（事前登録が先）で 0：rc=0
 緑 cmp の git の盤：(a) 事前登録が成績表を足したコミットの祖先でないで 1：rc=1
 緑 cmp の git の盤：(b) 事前登録のファイルが間に書き換わっているで 1：rc=1
 緑 cmp の git の盤：(c) 半分の表のタグが事前登録の基線の名と合わないで 1：rc=1
-selftest 合格（21 件中 赤 0）
+selftest 合格（39 件中 赤 0）
