@@ -130,9 +130,9 @@ s = open(src, encoding='utf-8', newline='').read()
 a = 'SPLIT_I2="'
 assert s.count(a) == 1
 open(m1, 'w', encoding='utf-8', newline='').write(s.replace(a, a + first + ' '))
-b = '_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2"'
+b = '_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1 $SPLIT_T2"'
 assert s.count(b) == 1
-open(m2, 'w', encoding='utf-8', newline='').write(s.replace(b, '_split_not "$HEAVY_CLASSES ${SPLIT_I1#* } $SPLIT_I2"'))
+open(m2, 'w', encoding='utf-8', newline='').write(s.replace(b, '_split_not "$HEAVY_CLASSES ${SPLIT_I1#* } $SPLIT_I2 $SPLIT_T1 $SPLIT_T2"'))
 import re
 open(m3, 'w', encoding='utf-8', newline='').write(re.sub(r'SPLIT_I2="[^"]*"', 'SPLIT_I2="NoSuchClassForSelftest"', s, count=1))
 EOF
