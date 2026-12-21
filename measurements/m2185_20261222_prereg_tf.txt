@@ -1,0 +1,41 @@
+m2185 事前登録 tf（波335・恒等の線・税の時の段 1 の後半＝設計 C の 3）  2026-12-22
+署名: Claude Sonnet 5.5
+設計: D:/PoB_work/spare_1205/root1221_taxtiming.md（版 4）2-1・2-2・C の 3・D の段 1。前半は (2175) tx で入った。
+作ったフォルダ: D:/PoB_work/wt_c335tf（worktree）・D:/PoB_work/c335tf_work（作業の置き場）
+
+[1] 種類: 恒等の線。予言＝ビットが一致する（素の 5 種・計器つき 10 種が m2178 と名乗り行を除いて全行一致）。
+    形: Fiscal に 1 人ぶんの請求の関数 ClaimPop を 1 本作り（返す物＝査定 TaxAssessed・tax・cut・tithe・claims・rp・m・lord）、Fiscal.Step の環と ForecastTax がそれを呼ぶ。
+    環の中の領主への移し（World.Transfer）と公売の記録 landSales は Step に残す（ForecastTax は写さない）。状態・係数は足さない。
+    浮動小数の順序が変わる箇所の列挙（同じ盤面で旧と新を比べる紙の台本の食い違い数）:
+    (a) 満額 full＝AssessPop の Total（所得→累進→人頭→土地の今の足す順のまま）。tax＝full×m。cut＝full×ruleCut（門 full×ruleCut＞1e-12 は和に掛けた形のまま）。claims＝tax+cut+tithe（今の順）。食い違い 0 件（式をそのまま関数の中へ移すだけ・順は同じ）。
+    (b) 国庫の額は（full×m）×rp（tax*=rp）・内訳は各税×（m×rp）の 2 通りのまとめ方を保つ。f＝m×rp を関数の外へ出さず呼び手で作る＝同じ式。食い違い 0 件。
+    (c) 聖職者の判定の 2 つの書き方（Step は clergy リスト・ForecastTax は bool）は同じ条件（層が聖職者かつ Size＞1e-9 が 1 人でも居る）。関数へは〈十分の一税を立てるか〉の bool を渡す。食い違い 0 件。
+    (d) 公売へ回す額 kLand×m×(1−rp) は Step に残す（土地の欄の不足だけ）。
+    (e) 払い手ごとに〈請求→rp→分け〉を環の中で済ませる・国庫と十分の一税の移しの束ね方は今のまま。
+    掛け忘れ・元ごとの m の掛け・元ごとの別の rp は入れない（突然変異の側）。
+
+[2] 消す物と残す物（行は 295d292da で grep した）
+  消す: ForecastTax の請求の写し（Fiscal.cs:444〜466 の環の中 :453〜461）と Step の環の中の請求の式（:39〜52）。
+  残す: AssessPop（internal・読み手＝Fiscal・LandSale 系の旧の呼び・試験）・TitheClaim・PayRate（定義は 1 本ずつ・呼びは新しい関数の中の 1 か所ずつ）・TaxScan・ForecastTax の署名（EngineReadIdentityTests が呼ぶ）。
+  読み手（SimCore・Runner・App・Display・Tests・scripts の grep）: PayRate・TitheClaim は SimCore では Fiscal.cs だけ・Tests は PolicyPoliticsTests の注だけ・scripts は台本の注。Meritocracy.SeatPayRate は別物。
+  他の線との重なり: Fiscal.cs は tf だけ（rf は Catalog・Simulation の堆肥の行・p08・pb は EconomyStep・Model・World・計器・App・zk は scripts）。RetiredNameRosterTests には触れない。
+
+[3] 足す試験と突然変異
+  T1（呼びの数の門）FiscalClaimSingleSourceTests に 1 本: Fiscal.cs を走査し、PayRate( と TitheClaim( の呼びが 1 か所ずつ（定義の行を除く・SeatPayRate は数えない）。旧の形では各 2 か所で赤。
+  T2（保つ物の番人）同じファイルに 1 本: 同じ払い手に所得・土地・人頭と十分の一税が重なり払い切れない盤で、国庫・領主・聖職者の受けが同じ rp で縮み（受けの比が請求の比に等しい）、公売へ回る額が土地の国庫の欄の不足だけ。期待値は Step の出力（台帳の動き）と請求の独立な計算（試験が自分で書く）。
+  突然変異（使い捨ての木・出力と台本を measurements/m2185_20261222_mut_tf.txt にコミット）:
+    M1 届き m を掛け忘れる（tax＝full）→ EngineReadIdentityTests の見込みの一致（盤面 2）が赤・腕 Z が赤。
+    M2 元ごとに m を掛けてから足す → 腕 Z が赤（丸め）＝線の木の素の 1 種で確かめる（任意）。
+    M3 元ごとに別の rp（所得だけ別の rp）→ T2 が赤。
+    M4 ForecastTax に PayRate の呼びを 1 か所足す（写しを戻す）→ T1 が赤。
+  ソースを走査する番人の点検(㉘): 工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵（Fiscal.cs の World.Transfer の行は文字列が同じまま＝鍵を動かさない）・WriterRatchetTests の宣言の表を grep（結果は measurements/m2185_20261222_scan28.txt）。件数の書き換えの予言(㉑)＝0 件。
+  テストの数の予言: Category!=FullLength の差＝+2（T1・T2）。
+
+[4] 宣言（ident.sh の旗の字のまま）
+    --tests-delta 2
+    他の旗は無し。段は stage.py の答え（SimCore の Fiscal.cs だけ＝計器・表示に触れない）。
+    揺れ: Fiscal.cs の World.Transfer の行番号が動く＝[CallerLineNumber] を鍵にする計器の表（cearn_s・cpop_s など）の経路の鍵が揺れる（既知の揺れ・ident_check.py が基準の行から写す）。
+    計算量: 関数の呼びが 1 人 1 月 1 回増える（構造体を返す）。推定は変えない見込み（.cost の推定が一致）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。丸めで割れたら (a) の足す順が崩れた印＝直してから出す。一致しなければ、その変更を外して報告に回す。
+    自前の ident は回さない。フルスイートは最後の形で 1 回（SKIPINS=1・split_suite.sh）。
