@@ -1,0 +1,34 @@
+# (1426) split suite 木=/d/PoB_work/wt_c333lg HEAD=84dcadd71 2026-12-22 03:56:34
+list-tests Tests(Category!=FullLength)=3991 分け: H1=36 H2=94 I1=341 I2=435 R=3085 分けの和=3991 Tests.Ui=367 和=4358 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 425 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 6 m 9 s - PriceOfBread.Tests.dll (net10.0) 壁 376 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   341、スキップ:     0、合計:   341、期間: 7 m - PriceOfBread.Tests.dll (net10.0) 壁 428 秒
+Tests I2 rc=1 失敗!   -失敗:     3、合格:   432、スキップ:     0、合計:   435、期間: 7 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 448 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  3084、スキップ:     0、合計:  3085、期間: 18 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 1127 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1127 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2306331) [3 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1118) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 3318) [< 1 ms]
+  失敗 PriceOfBread.Tests.PoliticsStepFusionTests.聖職の和は天命の宗教媒介を通して正統性に届き_変更の前の木のリテラルと全ビットで合う [59 ms]
+Tests.Ui rc=1 失敗!   -失敗:     2、合格:   365、スキップ:     0、合計:   367、期間: 2 m 11 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTests.answer動詞は1行で全ての待ちに答える_書式の誤りは待ちを残す [3 ms]
+  失敗 PriceOfBread.Tests.PlayHarnessTests.最後通牒_受諾は戦争にならず正統性を払う_開戦は戦争になり総動員は指定のときだけ動く [6 ms]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 18 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 137・その月の額の和 4108 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 341・合格 341・失敗 0・スキップ 0
+trx tests_I2.trx：合計 435・合格 432・失敗 3・スキップ 0
+trx tests_R.trx：合計 3085・合格 3084・失敗 1・スキップ 0
+trx ui.trx：合計 367・合格 365・失敗 2・スキップ 0
+和：合計 4358・合格 4351・失敗 6・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.PlayHarnessTests.answer動詞は1行で全ての待ちに答える_書式の誤りは待ちを残す;PriceOfBread.Tests.PlayHarnessTests.最後通牒_受諾は戦争にならず正統性を払う_開戦は戦争になり総動員は指定のときだけ動く;PriceOfBread.Tests.PoliticsStepFusionTests.聖職の和は天命の宗教媒介を通して正統性に届き_変更の前の木のリテラルと全ビットで合う;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2306331);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 3318);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1118)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4358・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-22 04:26:15
