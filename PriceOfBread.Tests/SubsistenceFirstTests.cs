@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2104) c315ss 自給を先に（台帳 A114・設計 D:/PoB_work/spare_1205/root1218_t3_bread3.md §4-1 の試験 1〜12 と添え書き 1・2・6）の単体の機構の試験。
 /// 事前登録 measurements/m2104_20261220_prereg_ss.txt §3-1（S1〜S13）。盤面は英国の開幕の単一の州を試験の中で置く（在庫と貯蓄は十分・値段は参照価格）。
-/// 期待は製法の表を手のリテラルで組む（パン＝麦 1.3×農の口 0.4＋パン焼き 0.25＋粉ひき 0.05×1.0・米 0.88・他 0.4・主食の必要 0.55・0.20・0.25・0.06・0.04）＝エンジンの関数を呼ばない。
+/// 期待は製法の表を手のリテラルで組む（パン＝麦 1.25〔(2161) c330r2 の 0.25 刻み・旧 1.3〕×農の口 0.4＋パン焼き 0.25＋粉ひき 0.05×1.0・米 0.88・他 0.4・主食の必要 0.55・0.20・0.25・0.06・0.04）＝エンジンの関数を呼ばない。
 /// 観測：取った量 T＝能力の後×(人数÷頭数の控え−1)（農業労働の行は頭数の配りが 1・能力と頭数を同じ比で減らす）・余り F＝作物の市場の作った量−作り手の行の産出の和・
 /// 農家の市場の必要＝計器 FdDiag の市場の必要−農家以外の層の必要の和。突然変異の表は measurements/m2104_20261220_mut_ss.tsv。</summary>
 [Collection("Instruments")]
@@ -14,9 +14,9 @@ public class SubsistenceFirstTests
     static readonly int[] St = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
     static readonly int[] Crop = [Catalog.WheatId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
     static readonly double[] Need = [0.55, 0.20, 0.25, 0.06, 0.04];
-    static readonly double[] Q = [1.3 * 0.4, 0.88, 0.4, 0.4, 0.4];
+    static readonly double[] Q = [1.25 * 0.4, 0.88, 0.4, 0.4, 0.4];
     static readonly double[] Cv = [0.25 + 0.05 * 1.0, 0, 0, 0, 0];
-    static readonly double[] Y = [1.3, 1, 1, 1, 1];
+    static readonly double[] Y = [1.25, 1, 1, 1, 1];
 
     sealed class Res
     {
@@ -159,7 +159,7 @@ public class SubsistenceFirstTests
         Rel(n.T, x.T, 1e-12, "取った量（平年と同じ）");
         Rel(x.N, x.Eaten, 1e-12, "食べた量");
         Rel(0.0, x.FarmerM, 1e-9, "農家の市場の必要");
-        Rel(1.3 * 0.3 * x.Np[0], x.F[0], 1e-9, "麦の余り");
+        Rel(1.25 * 0.3 * x.Np[0], x.F[0], 1e-9, "麦の余り");
         for (int j = 1; j < 5; j++) Rel(0.3 * x.Np[j], x.F[j], 1e-9, $"余り {j}");
         Assert.True(x.F[0] > 0, "前提：麦の余りが出る");
     }
@@ -206,7 +206,7 @@ public class SubsistenceFirstTests
         Rel(0.5, x.Alpha, 1e-9, "割合");
         Rel(0.5 * x.N, x.Eaten, 1e-9, "食べた量");
         Rel(0.5 * x.N, x.FarmerM, 1e-9, "農家の市場の必要");
-        Rel(0.5 * 0.3 * x.Np[0] * 1.3, x.F[0], 1e-9, "麦の余り");
+        Rel(0.5 * 0.3 * x.Np[0] * 1.25, x.F[0], 1e-9, "麦の余り");
     }
 
     [Theory]
