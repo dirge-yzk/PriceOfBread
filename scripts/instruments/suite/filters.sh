@@ -33,11 +33,28 @@ pob_filter() {
 # (spd1201) 記録用の試験の組（Collection("Instruments")・DisableParallelization＝プロセスの中で 1 本ずつ）を、時間でプロセスに分けて同時に流す（split_suite.sh と ident.sh の腕 t が読む 1 か所）。
 #   名の並び SPLIT_NAMES と、名ごとの絞り方 split_filter <名>。POB_SPLIT=2 で旧の 2 本（H と R＝上の FILTER_H・FILTER_R）へ戻す口。
 #   H1・H2＝HEAVY_CLASSES の 2 クラスを 1 本ずつ。I1・I2＝残りの記録用の試験のクラスを、試験の時間で 2 組に分けた物（c160lw・c160im の tests_H/R.trx の平均で約 365 秒ずつ・貪欲法）。
-#   R＝それ以外の全て（並べて回る試験と、どの組にも書いていない記録用の試験のクラス）。組に無いクラス（新しく足したクラス・名を変えたクラス）は R に入る＝落ちない（R が遅くなるだけ）。
+#   R＝それ以外の全て（並べて回る試験）。記録用の試験のクラスで組に無い物は上の T1・T2 が自分で拾う（(suite1222)）。
 #   静的な状態はプロセスごと（split_one.sh が TEMP と結果のフォルダを分ける）＝組の中は今までどおり 1 本ずつ。数の確かめは split_suite.sh（名ごとの --list-tests の和＝Category!=FullLength の数）と trx_sum.py。
 SPLIT_I1="ArrearsOnePredicateTests ArrearsUnderLimitPrevMonthTests BasisxInstrumentTests CapinvInstrumentTests CedeRuleInstrumentTests ClearingFillInstrumentTests ClearingThrottleScanTests CollapsePeaceTests ColonyPettyEntryTests ConsDepartTests CorncfInstrumentTests CornintInstrumentTests CoupGateNanMarkTests CpeaceColumnsTests CwendInstrumentTests DevaluationCapReliefTests DiscontentReaderTests DiscoveryClockInstrumentTests DiscoveryContactMechanismTests EmptyPopEstateTests FempInstrumentTests FlowMInstrumentTests HabitLogisticTests HyenaBranchTests InheritIntentTests InpFillTests InstrumentsMonTests InstrumentsTablesSelectTests InvadeInstrumentTests LandShareCrownTests LandfixInstrumentTests LandsaleInstrumentTests LrlockInstrumentTests MilitaryWarMultContactTests MintregInstrumentTests MoTrendInitTests NationalismUnificationInstrumentTests NextCapitalHomeFirstTests PopPreferenceTests PriceLevelPressureTests ProdcapInstrumentTests RailByRegionTests RkInstrumentTests RouteKmTests RuleInstrumentTests RuleOnsetInstrumentTests RulePowerAllocTests RulePowerTests SatReadersToDiscontentTests SecessionTreasuryShareTests SilverParityInstrumentTests SoldierToVacantSeatHookTests SubstInstrumentTests TradeInstrumentTests TradeSkipC4Tests TradeSkipC4dTests TradeT1Tests TsregInstrumentTests U4InstrumentTests UrbanFlowRealTests WarExitFromCapacityTests WarInstrumentTests WarWearyPoliticsCutTests WarsVerdictColumnTests"
 SPLIT_I2="BillBlockedColumnsTests BuyShadowInstrumentTests CaInstruments1206Tests CapSkipSellerPotentialTests CapacityAnchorTests CearnInstrumentTests CearnTradeColumnsTests CessionInstrumentTests CessionUnifiedTests CivilWarArmsDemandTests ClearingLowerBoundTests ClearingScopePriceTests ConsumptionEntryTests CrownPcInstrumentTests DependencyCycleTests DiscontentSplitTests DiscoveryClockTests FactionFloorRegionTests FactoryIdeologyInstrumentTests FoodLedgerTests ForcedPeaceBlankTests FsxTests HabitTests ImposeAndCrownSourceTests InstrumentsArmsTests InvfinInstrumentTests KmComponentTests LandSaleTests LandShareTests LandbaseInstrumentTests LawPreferenceDirectionTests LawstepInstrumentTests LordstatD1aTests LordstatInstrumentTests MerchInstrumentTests MineCapInstrumentTests NationgoodOutputEventTests NoContactWarExitTests PaySalesMerchantTests PopCloseInstrumentTests PopulationInstrumentTests PortlmInstrumentTests PowerCenterTests PrdsShadowTests PriceLevelCeilFreeTests RailNeedByOutputTests RecipeoutInstrumentTests ScalarDeletionTests SecessionLaborLawInstrumentTests SinkgoodInstrumentTests SmallFixes471Tests SoldierVacancyFromZeroTests StateProcureLedgerTests TrRailNationalPhiTests TradeBilateralInstrumentTests TradePhase0Tests TransportInstrumentTests TreasLedgerInstrumentTests UrxInstrumentTests WarLuckZeroTests WriterRatchetTests ZeroPopSkipTests"
-if [ "${POB_SPLIT:-5}" = 2 ]; then SPLIT_NAMES="H R"; else SPLIT_NAMES="H1 H2 I1 I2 R"; fi
+# (suite1222) 尾の組 T1・T2：記録用の試験のクラス（Collection("Instruments")）のうち H1・H2・I1・I2 のどれにも名の無い物を、台本が試験のソースから自分で拾って 2 組に散らす（手で名簿を持たない＝足したクラスが R の 1 本ずつの尾に落ちない）。
+#   尾の 5 クラスは先に固定（T1＝SettlePrepParallelTests DiplomacyParallelTests・T2＝CloseParallelTests DiscoveryParallelTests OpeningGaugeInstrumentTests・測った時間で約 350 秒と 336 秒）。残りは名の順に T1・T2 へ交互。
+#   試験のソースの場所は POB_ROOT（無ければこのファイルの 3 つ上＝木の根）。R は T1・T2 のクラスも外す。
+SPLIT_T1_PIN="SettlePrepParallelTests DiplomacyParallelTests"
+SPLIT_T2_PIN="CloseParallelTests DiscoveryParallelTests OpeningGaugeInstrumentTests"
+_pob_root=${POB_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}
+_instr_classes() {   # Collection("Instruments") の印の次の class の名を 1 行ずつ（名の順・入れ子の class は FullyQualifiedName の形が違うので桁 0 の物だけ）
+  grep -rl --include=*.cs 'Collection("Instruments")' "$_pob_root/PriceOfBread.Tests" 2>/dev/null | LC_ALL=C sort | xargs -r awk '
+    /\[Collection\("Instruments"\)\]/ { f = 1 }
+    f && match($0, /^((public|internal|sealed|static|partial|abstract)[ \t]+)*class +[A-Za-z0-9_]+/) { n = substr($0, RSTART, RLENGTH); sub(/^.*class +/, "", n); print n; f = 0 }' | LC_ALL=C sort -u
+}
+_known=" $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1_PIN $SPLIT_T2_PIN "
+SPLIT_T1="$SPLIT_T1_PIN"; SPLIT_T2="$SPLIT_T2_PIN"; _k=0
+for _c in $(_instr_classes); do
+  case "$_known" in *" $_c "*) continue ;; esac
+  if [ $((_k % 2)) = 0 ]; then SPLIT_T1="$SPLIT_T1 $_c"; else SPLIT_T2="$SPLIT_T2 $_c"; fi; _k=$((_k+1))
+done
+if [ "${POB_SPLIT:-7}" = 2 ]; then SPLIT_NAMES="H R"; else SPLIT_NAMES="H1 H2 I1 I2 T1 T2 R"; fi
 _split_or() { local c o=""; for c in $1; do o="${o:+$o|}FullyQualifiedName~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }
 _split_not() { local c o=""; for c in $1; do o="$o&FullyQualifiedName!~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }
 split_filter() {
@@ -49,7 +66,9 @@ split_filter() {
     H2) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$h2")" ;;
     I1) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_I1")" ;;
     I2) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_I2")" ;;
-    R)  if [ "$SPLIT_NAMES" = "H R" ]; then printf '%s\n' "$FILTER_R"; else printf 'Category!=FullLength%s\n' "$(_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2")"; fi ;;
+    T1) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_T1")" ;;
+    T2) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_T2")" ;;
+    R)  if [ "$SPLIT_NAMES" = "H R" ]; then printf '%s\n' "$FILTER_R"; else printf 'Category!=FullLength%s\n' "$(_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1 $SPLIT_T2")"; fi ;;
     *) echo "split_filter: 知らない名 $1" >&2; return 2 ;;
   esac
 }

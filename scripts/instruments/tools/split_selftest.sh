@@ -2,11 +2,12 @@
 # (spd1201) suite/filters.sh の SPLIT_NAMES と split_filter（記録用の試験の組をプロセスに分ける形）の自己試験。
 #   bash split_selftest.sh [filters.sh のパス]              段 1（字だけ・数秒）
 #   ART=<既にビルドした artifacts> bash split_selftest.sh   段 2（--list-tests の数・名の重なり）と突然変異 μ1〜μ3 も回す（ビルドはしない）
-#   段 1：既定は H1 H2 I1 I2 R・POB_SPLIT=2 は H R で split_filter H／R が旧の FILTER_H／FILTER_R と同じ字・組どうしと重い組でクラスが重ならない・R が全ての組のクラスを外す。
+#   段 1：既定は H1 H2 I1 I2 T1 T2 R・POB_SPLIT=2 は H R で split_filter H／R が旧の FILTER_H／FILTER_R と同じ字・組どうしと重い組でクラスが重ならない・R が全ての組のクラスを外す。
 #   段 2：名ごとの --list-tests の和＝Category!=FullLength の数・名が 2 つ以上の部分に出ない・空の部分が無い（既定と POB_SPLIT=2 の両方）。
 #   突然変異：μ1＝I1 のクラスを I2 にも足す・μ2＝R の外す字から 1 クラス落とす・μ3＝I2 を空にする。どれも段 2 で赤になること。全部期待どおりなら 0。
 #   段 S：suite/saveleak_ok.sh（savetest と leakhunt で止める判定）が正常な出力の見本 2 つ（saveleak_fixtures/・c160lw と c160im の写し）で止まらず、値の違い 303・最後の行が OK でない・出力が無い・leakhunt の違反で止まること。
 HERE="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$HERE/../../.." && pwd)"
+export POB_ROOT="$R"   # (suite1222) filters.sh が T1・T2 の自動の拾いで試験のソースを読む（突然変異の写しでも木の根を指す）
 F="${1:-$R/scripts/instruments/suite/filters.sh}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 rc=0
@@ -14,13 +15,19 @@ rc=0
 stage1() {   # $1＝filters.sh。食い違いを字で返す（空＝よい）
   ( . "$1"
     bad=""
-    [ "$SPLIT_NAMES" = "H1 H2 I1 I2 R" ] || bad="$bad 既定の名[$SPLIT_NAMES]"
-    dup=$(printf '%s\n' $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 | sort | uniq -d | tr '\n' ' ')
+    [ "$SPLIT_NAMES" = "H1 H2 I1 I2 T1 T2 R" ] || bad="$bad 既定の名[$SPLIT_NAMES]"
+    dup=$(printf '%s\n' $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1 $SPLIT_T2 | sort | uniq -d | tr '\n' ' ')
     [ -z "$dup" ] || bad="$bad 組の重なり[$dup]"
     rf="$(split_filter R)"
-    for c in $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2; do
+    for c in $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1 $SPLIT_T2; do
       case "$rf" in *"FullyQualifiedName!~PriceOfBread.Tests.$c."*) ;; *) bad="$bad R が外さない[$c]" ;; esac
     done
+    # (suite1222) 記録用のクラス（Collection("Instruments")・桁 0 の class）で、どの組にも名の無い物が 0（filters.sh の拾いと別の字で数える）
+    all=" $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 $SPLIT_T1 $SPLIT_T2 "; miss=""
+    for c in $(grep -rh --include=*.cs -A4 'Collection("Instruments")' "$POB_ROOT/PriceOfBread.Tests" | grep -o '^\(public \|internal \)\?\(sealed \|static \)*class [A-Za-z0-9_]*' | sed 's/.*class //'); do
+      case "$all" in *" $c "*) ;; *) miss="$miss $c" ;; esac
+    done
+    [ -z "$miss" ] || bad="$bad 組に無い記録用のクラス[$miss]"
     split_filter nosuch > /dev/null 2>&1 && bad="$bad 知らない名で 0"
     POB_SPLIT=2; . "$1"
     [ "$SPLIT_NAMES" = "H R" ] || bad="$bad POB_SPLIT=2 の名[$SPLIT_NAMES]"
@@ -49,6 +56,16 @@ stage2() {   # $1＝filters.sh・$2＝POB_SPLIT の値（空なら既定）。�
 
 d="$(stage1 "$F")"
 if [ -z "$d" ]; then echo "通る：段 1 字"; else echo "赤：段 1 ＝$d"; rc=1; fi
+# 段 1 の突然変異 μ4：T1・T2 の自動の拾いを空にした写し（尾に新しいクラスが落ちる形）で段 1 が赤になること
+python -I -X utf8 - "$F" "$T/m4.sh" <<'EOF4'
+import sys
+s = open(sys.argv[1], encoding='utf-8', newline='').read()
+a = 'for _c in $(_instr_classes); do'
+assert s.count(a) == 1
+open(sys.argv[2], 'w', encoding='utf-8', newline='').write(s.replace(a, 'for _c in ; do'))
+EOF4
+d4="$(stage1 "$T/m4.sh")"
+if [ -n "$d4" ]; then echo "通る：μ4（自動の拾いなし）は赤（$d4）"; else echo "赤：μ4 が通ってしまった"; rc=1; fi
 
 # 段 S：savetest と leakhunt で止める判定（suite/saveleak_ok.sh）を見本で確かめる（見本は c160lw・c160im の正常な出力の写し）
 OKS="$R/scripts/instruments/suite/saveleak_ok.sh"; FX="$HERE/saveleak_fixtures"

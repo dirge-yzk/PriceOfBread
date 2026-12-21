@@ -10,7 +10,7 @@
 #   a ＝ 素の 5 種            batch.sh prep→run ia 5            ─ 成績表 b5 を基準の素の 5 種と全行（名乗り行を除く）で突き合わせる
 #   b ＝ 計器つきの種          INS=1 batch.sh run ib <N> <起点>   ─ cfg の ARMB=5:6（(1937)＝種 6〜10 の 5 種・全期間）。計器の表は基準 INSRAW の同じ種のファイルと突き合わせる・成績表は〈基準と素の成績表に無い見出しの行〉と種ごとの忠実度・.cost は件数の行の名前の集合と種ごとの忠実度・注視の表は比べない。ARMB の行が無い cfg は今までの 10 種（成績表 b10・全行・注視の表を比べる）
 #   b ＝ 計器つきの 10 種      INS=1 batch.sh run ib 10          ─ 成績表 b10・計器の表（約 380 本×10 種）・注視の表を基準と突き合わせる（計器の国は batch.sh の 9 国の既定）
-#   t ＝ テストの数            Tests をビルドして --list-tests   ─ Category!=FullLength と FullLength の数を基準と突き合わせる＋(1426) 分けた形（(spd1201) から filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H＋R）の --list-tests の和・重複 0 を確かめる（(1206) 件数だけ＝赤の試験が有っても〈判定: 恒等〉は付く・赤の有無は ㉘ とフルスイートで見る）
+#   t ＝ テストの数            Tests をビルドして --list-tests   ─ Category!=FullLength と FullLength の数を基準と突き合わせる＋(1426) 分けた形（(spd1201) から filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 T1 T2 R・POB_SPLIT=2 で H＋R）の --list-tests の和・重複 0 を確かめる（(1206) 件数だけ＝赤の試験が有っても〈判定: 恒等〉は付く・赤の有無は ㉘ とフルスイートで見る）
 #   s ＝ savetest と leakhunt  （--saveleak を付けたときだけ）  ─ saveleak.sh：savetest OK と leakhunt の保存則違反なし
 # 測るのは --tree の木（既定＝この台本のある木）。回す道具（batch.sh・measure.sh は木の物）。基準は ident.cfg（--cfg で替える。合流で新しい基線を作ったら cfg を書き換える）。
 #
@@ -66,7 +66,7 @@ case "$CMD" in
            # (1426) 試験を 2 本の dotnet test（重い組 H と残り R）に分けて流す形の数：H と R の --list-tests の和が Tests の Category!=FullLength と一致するかを ident_check.py が読む
            . "$IS/suite/filters.sh"
            P=PriceOfBread.Tests
-           # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H と R）＝T と名ごとの --list-tests を書く（ident_check.py が和と重なりを読む）
+           # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 T1 T2 R・POB_SPLIT=2 で H と R）＝T と名ごとの --list-tests を書く（ident_check.py が和と重なりを読む）
            dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "Category!=FullLength" > "$W/tests_list_split_T.txt" 2>&1
            for n in $SPLIT_NAMES; do
              dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "$(split_filter $n)" > "$W/tests_list_split_$n.txt" 2>&1

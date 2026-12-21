@@ -849,7 +849,7 @@ def cmp_tests(W, cfg, delta):
     else:
         fail(f'テストの数：Category!=FullLength {nf}（基準 {bn}・宣言 {delta:+d}）・FullLength {fu}（基準 {bf}）')
     # (1426) 2 本に分けた形（重い組 H と残り R）の --list-tests：H と R の名は重ならず、和が Tests の Category!=FullLength と一致する（出力が無い木＝分けない形の古い run は読み飛ばす）
-    # (spd1201) 名は H と R の 2 つに限らない（filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R）＝T 以外の tests_list_split_*.txt を全て部分として読む
+    # (spd1201) 名は H と R の 2 つに限らない（filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 T1 T2 R）＝T 以外の tests_list_split_*.txt を全て部分として読む
     #   重なり＝2 つ以上の部分に出る名（1 つの部分の中の同じ名は数えない＝旧の set の交わりと同じ考え）。和＝部分の行の数の和が T の行の数と一致。
     names = {}
     for pth in sorted(glob.glob(J(W, 'tests_list_split_*.txt'))):
