@@ -1,0 +1,1 @@
+(2186) ㉘ の束（pob_filter fixed28・GoodIdGuardTests の Python 規則③を含む）：成功 174・失敗 0・スキップ 0（期間 6 分 43 秒・隔離ビルド D:/PoB_work/c335zk_art）。〔履歴〕の印：origin/main の木 3591・この枝の木 3593（増えた 2 は事前登録 m2186_20261222_prereg_zk.txt が自分の文に書いた 2 回だけ・ソースと docs は同じ）。purge_touch 0 行。SimCore・Tests の差 0 行。
