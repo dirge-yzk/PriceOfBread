@@ -1,0 +1,60 @@
+名簿の行で、この差分が触った所にある物：59 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+10	WarExhaustion	挙動	台帳 B014（戦争の作り直し・ver2.0 の後）・root1221_ceil	名 WarExhaustion
+11	WarExhaustion+器:WarExitFromCapacity	恒等	台帳 B014	名 WarExhaustion
+28	Scale100	挙動	台帳 A062・root1221_ceilings.md	行 Coefficients.p08_audit_soldiers.cs:106
+48	CostPriceLevel	挙動	root1221_agrilabor.md	行 Military.cs:73
+71	ArmySkill	挙動		行 Military.cs:9・:16
+75	NavalFuelFillEma	恒等	root1221_timing_audit.md 0-2 の表（消す名簿・別の小	行 GameViewModel.Politics.cs:605-616・行 Military.cs:257-258
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動		名 ParliamentControl
+99	CapacityFromFoodOutput	挙動	root1221_growthpop.md・k92_1211（扶養力の 9-2）	行 Coefficients.p08_audit_soldiers.cs:59・行 Coefficients.p08_audit_soldiers.cs:72
+112	ColonyShipOccupyPerDist	挙動		行 Coefficients.p08_audit_soldiers.cs:25・行 Coefficients.p08_audit_soldiers.cs:29
+116	ConquestColonyMilitancy	挙動		行 Coefficients.p08_audit_soldiers.cs:108
+118	ConscriptionEnemyRatioWeight	恒等		名 SoldierTargetNow・行 Coefficients.p08_audit_soldiers.cs:76・行 Coefficients.p08_au
+119	ConscriptionExhaustionWeight	恒等		名 SoldierTargetNow・行 Coefficients.p08_audit_soldiers.cs:74・行 Coefficients.p08_au
+120	ConscriptionFrontStep	恒等		名 SoldierTargetNow・行 Coefficients.p08_audit_soldiers.cs:75・行 Coefficients.p08_au
+155	FisherDeflationFloor	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p08_audit_soldiers.cs:30・行 Coefficients.p08_audit_soldiers.cs:39
+168	ImmigrationReceiveCapPerQuarter	挙動	台帳 B036（空洞化の根・受け入れの上限の飽和）・台帳 A133	行 Coefficients.p08_audit_soldiers.cs:65・行 Coefficients.p08_audit_soldiers.cs:78
+189	LandSeaCostRatio	挙動		行 Coefficients.p08_audit_soldiers.cs:54・行 Coefficients.p08_audit_soldiers.cs:67
+200	ModernizationOldGuardResist	挙動		行 Coefficients.p08_audit_soldiers.cs:100
+213	RailCostFraction	挙動		行 Coefficients.p08_audit_soldiers.cs:53・行 Coefficients.p08_audit_soldiers.cs:66
+227	SecessionCultureAdditive	挙動		行 Coefficients.p08_audit_soldiers.cs:81・行 Coefficients.p08_audit_soldiers.cs:98
+241	TradeWeightBase	挙動		行 Coefficients.p08_audit_soldiers.cs:71・行 Coefficients.p08_audit_soldiers.cs:85
+242	TradeWeightGdpSlope	挙動		行 Coefficients.p08_audit_soldiers.cs:72・行 Coefficients.p08_audit_soldiers.cs:86
+250	WageClampMax	挙動	root1221_ceilings.md:54（柔らかい帯は仕分けの外）	行 Coefficients.p08_audit_soldiers.cs:42・行 Coefficients.p08_audit_soldiers.cs:54
+251	WageClampMin	挙動	root1221_ceilings.md:54	行 Coefficients.p08_audit_soldiers.cs:41・行 Coefficients.p08_audit_soldiers.cs:53
+261	WarLivestockOutputDamage	挙動		行 Coefficients.p08_audit_soldiers.cs:45・行 Coefficients.p08_audit_soldiers.cs:57
+273	BorrowFractionOfGdp	挙動	root1221_ceilings.md:112・fiscal_1211	行 Military.cs:36
+282	Mobilized の機構の書きと軍の直の読み	挙動	戦争の作り直し（A093）	名 Mobilized・行 Military.cs:147
+309	MaxSoldierFraction	挙動	戦争の作り直し（A093）・root1221_ceilings.md:145	名 MaxSoldierFraction・行 Coefficients.p08_audit_soldiers.cs:16・行 Military.cs:68・:2
+327	MilitarismClout	挙動	戦争の作り直し（A093）	行 Coefficients.p08_audit_soldiers.cs:17
+342	不信の閾値 0.02	挙動	root1221_ceilings.md:100	行 Coefficients.p08_audit_soldiers.cs:29
+355	RuleDelivery・RuleReach	恒等	支配度（表の 65・84 行）	行 Military.cs:87
+357	ArmyPoliticalWeight	挙動	法の作り直し（A093・A058 に入るかは不明）	行 GameViewModel.Politics.cs:281・行 GameViewModel.Politics.cs:282
+364	破産による議会の召集の写し	恒等	画面の線 C	行 GameViewModel.Politics.cs:293-295
+365	王権が議会を押し戻す 2 本（巻き戻しの 4 つの門・王権を推す思想の圧）	挙動	王権と議会の作り直し・root1221_ceilings.md:271-272	行 GameViewModel.Politics.cs:296-303・行 GameViewModel.Politics.cs:297-303
+383	DebtGrip の Clamp01	挙動	root1221_ceilings.md:114・王権と議会	名 DebtGrip
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	挙動	9-2 の線 2・A132	行 Coefficients.p08_audit_soldiers.cs:31
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	束〈市場と財政の天井と床〉	名 Clamp01
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	挙動	王権と議会・A103	名 Clamp01
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	戦争の作り直し（ver2.0 の後）	行 GameViewModel.Politics.cs:638
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	挙動	天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）	行 Coefficients.p08_audit_soldiers.cs:15
+410	徴兵を層の半分 pool×0.5 で切る（係数ですらない）	挙動	戦争の作り直し（ver2.0 の後）	行 Military.cs:265
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	挙動	法の好み（政治の作り直し）	名 Clamp01
+412	海外資本の割合 Clamp01(CapitalAbroad÷月の名目 GDP)＝在庫と月の流れの単位	挙動	単独の不具合の直し（その場で）	名 Clamp01
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	挙動	王権と議会・A103	名 Clamp01
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	挙動	王権と議会・A103	名 Clamp01
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	挙動	A103（闘争度の 2 項）	名 Clamp01
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	挙動	王権と議会・A103	名 Clamp01
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	挙動	王権と議会・A103	名 Clamp01
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	挙動	政治の作り直し	名 Clamp01
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	挙動	政治の作り直し	名 Clamp01・行 Coefficients.p08_audit_soldiers.cs:103
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	挙動	政治の作り直し	名 Clamp01・行 Coefficients.p08_audit_soldiers.cs:104
+428	特権の強さ Clamp01(年数÷DominanceMatureYears)	恒等	法と支配度の作り直し（ver2.0 の後）	名 Clamp01
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	挙動	王権と議会・A103	名 Clamp01
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	挙動	上下水道の錠（sanit_1209/design.md）	名 Clamp01
+433	国選びの重荷 Clamp01((州＋植民地＋3×c.Industrialization)÷25)	恒等（画面の国選びだけ〈	画面	名 Clamp01
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（784 の早い戻りは通	挙動	国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growth	行 Coefficients.p08_audit_soldiers.cs:13
+439	軍の封筒＝段×MilitaryEnvelopeShare 0.7×使える歳入	挙動	国庫の積みの線（root1221_growthpop_gaps.md 3-2 の	行 Coefficients.p08_audit_soldiers.cs:12・行 Military.cs:34
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0.5×兵の給料)×O	挙動	国庫の積みの線（dbt・fsc・fsc2 の続き）	行 Coefficients.p08_audit_soldiers.cs:11
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDec	挙動	root1221_timing_audit.md B-4（熟練は ver2.0 	行 Military.cs:23
+452	海軍の燃料の旗 NavalFuelPerGauge（既定 0・p10:49）と NavalFuelF	恒等		行 GameViewModel.Politics.cs:605-616・行 Military.cs:243-258

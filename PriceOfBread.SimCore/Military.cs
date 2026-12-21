@@ -141,10 +141,17 @@ public static class Military
         return pay;
     }
 
+    /// <summary>(2165) 戦時の徴兵の割合（読むだけ）。(1676) c201cd 戦時の割合は深さ（戦線・敵の比・厭戦）も床も掛けない＝戦争の深さは総動員（0.22）と軍事費の段（器＝WarSeat の min）だけが持つ。Step と画面が同じ 1 本を読む。</summary>
+    internal static double ConscriptFracOf(World w, Coefficients c, bool atWar)
+    {
+        double conscriptFrac = c.ConscriptionFraction.Value;
+        if (atWar && w.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
+        return conscriptFrac;
+    }
+
     public static void Step(World w, Coefficients c, bool atWar)
     {
-        double conscriptFrac = c.ConscriptionFraction.Value;   // (1676) c201cd 戦時の割合は深さ（戦線・敵の比・厭戦）も床も掛けない＝戦争の深さは総動員（0.22）と軍事費の段（器＝WarSeat の min）だけが持つ
-        if (atWar && w.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
+        double conscriptFrac = ConscriptFracOf(w, c, atWar);
         var manR = new double[w.Regions.Count];   // (1575) S10-050 州ごとの兵役の母数を 1 回数え、配り直しと徴募が使う（配り直しで兵が動いた後も頭の値）
         double seatsNat = EstablishmentOf(w, c, out double natManpower, manR, out double econNat);
         bool lawConscripts = w.ConscriptionLaw >= ConscriptionLaw.Selective;

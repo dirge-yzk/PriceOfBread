@@ -212,7 +212,6 @@ public class UnitTypeTests
         // ★(307) 割合の型の残り その3＝軍の規模・動員・徴兵の係数（係数のテーマ1）。働き盛りの男の何割・軍事費の器の割合・艦隊の割合は Share、月ごとの動員・摩耗の速さは RatePerMonth（名前に PerMonth を足した）
         (typeof(Coefficients), "MaxSoldierFraction", typeof(Share)),
         (typeof(Coefficients), "ConscriptionFraction", typeof(Share)),
-        (typeof(Coefficients), "ConscriptionFloorFraction", typeof(Share)),
         (typeof(Coefficients), "MobilizationConscriptFrac", typeof(Share)),
         (typeof(Coefficients), "MilitaryEnvelopeShare", typeof(Share)),
         (typeof(Coefficients), "AbstractNavalShare", typeof(Share)),
@@ -541,7 +540,7 @@ public class UnitTypeTests
     {
         (string Name, Type Type)[] fields =
         [
-            ("MaxSoldierFraction", typeof(Share)), ("ConscriptionFraction", typeof(Share)), ("ConscriptionFloorFraction", typeof(Share)),
+            ("MaxSoldierFraction", typeof(Share)), ("ConscriptionFraction", typeof(Share)),
             ("MobilizationConscriptFrac", typeof(Share)), ("MilitaryEnvelopeShare", typeof(Share)), ("AbstractNavalShare", typeof(Share)),
             ("OfficerCasualtyShare", typeof(Share)), ("ConscriptionRatePerMonth", typeof(RatePerMonth)),
             ("NavalAttritionRatePerMonth", typeof(RatePerMonth)), ("ArmsWearRatePerMonth", typeof(RatePerMonth)),
