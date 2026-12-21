@@ -1,4 +1,4 @@
-# (2157) 合流（波328）の読み手（m2146/read_m2146.sh の写し）。基準は m2146 のまま（NGB・RMD の既定は変えない）。並びの sw_paper（前の挙動の線の台本）をこの回の挙動の線 c328sd の門 sd_gate（c322sd/gate_sd.py）へ替えた。
+# (2157) 合流（波328）の読み手（m2146/read_m2146.sh の写し）。回した時の基準は m2146（NGB=ng2146_20261221:m2146M・RMD=measurements/m2146_20261221 を渡した）・採った後に既定を m2157 へ直した。並びの sw_paper（前の挙動の線の台本）をこの回の挙動の線 c328sd の門 sd_gate（c322sd/gate_sd.py）へ替えた。
 # (2146) 採った後に既定を基線 m2146 へ直した（NGB＝ng2146_20261221:m2146M・RMD＝measurements/m2146_20261221〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2146/base_ins・S11 の基準の生は D:/PoB_work/keep_2146/a11）。この回の M と S11 は m2142 の既定で回した。
 # (2146) 合流（波324）の読み手（m2142/read_m2142.sh の写し）。変えた所：前の挙動の線の段 mf_gate・uh_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 sw_paper（c324sw/paper_sw.py・記録）を門の組に置いた（rs_gate〔c324rs/l1_paper.py gate〕の段は書いたが、rs を ⓪ の赤で保留にしたので並びに入れていない＝rs を入れる回は並びへ足す）。既定の NGB と RMD は m2142 のまま（基線）。
 # (2142) 採った後に既定を基線 m2142 へ直した（NGB＝ng2142_20261221:m2142M・RMD＝measurements/m2142_20261221〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2142/base_ins・S11 の基準の生は D:/PoB_work/keep_2142/a11）。この回の M と S11 は m2125 の既定で回した。
@@ -125,8 +125,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2146_20261221:m2146M}
-RMD=${RMD:-measurements/m2146_20261221}
+NGB=${NGB:-ng2157_20261221:m2157M}
+RMD=${RMD:-measurements/m2157_20261221}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
