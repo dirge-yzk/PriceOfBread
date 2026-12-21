@@ -31,13 +31,13 @@ public class HouseholdProductionTests
     /// <summary>手書きの表（産出 1 単位あたり・財の表の factory の投入を見て手で書いた＝工場の連鎖の最後の一段）。</summary>
     private static readonly (int Good, (int In, double Q)[] Inputs)[] Expected =
     [
-        (Catalog.ClothingId,      [(Catalog.CottonClothId, 0.6), (Catalog.DyeId, 0.2)]),
-        (Catalog.FurnitureId,     [(Catalog.LumberId, 0.6), (Catalog.LeatherId, 0.3)]),
-        (Catalog.PreservedMeatId, [(Catalog.MeatId, 0.6), (Catalog.FlourId, 0.2688), (Catalog.SaltId, 0.05)]),   // ★(493) G11：塩漬けに塩を足した（小麦粉 0.3→0.2688・塩 0.05＝費用中立・家内工業の行は工場の連鎖の最後の一段を写す）
-        (Catalog.DriedFishId,     [(Catalog.FishId, 2.2), (Catalog.SaltId, 0.2)]),   // (1917) c269mt 漁獲の歩留まり 2.2
+        (Catalog.ClothingId,      [(Catalog.CottonClothId, 0.5), (Catalog.DyeId, 0.25)]),   // (2161) c330r2 0.25 刻み（線 2）
+        (Catalog.FurnitureId,     [(Catalog.LumberId, 0.5), (Catalog.LeatherId, 0.25)]),
+        (Catalog.PreservedMeatId, [(Catalog.MeatId, 0.5), (Catalog.FlourId, 0.25), (Catalog.SaltId, 0.125)]),   // (2161) c330r2 0.25 刻み・塩は名指しの 0.125（旧 0.6・0.2688・0.05）・★(493) G11：塩漬けに塩を足した（小麦粉 0.3→0.2688・塩 0.05＝費用中立・家内工業の行は工場の連鎖の最後の一段を写す）
+        (Catalog.DriedFishId,     [(Catalog.FishId, 2.25), (Catalog.SaltId, 0.125)]),   // (2161) c330r2 0.25 刻み・塩は名指しの 0.125（旧 2.2・0.2）・(1917) c269mt 漁獲の歩留まり
         (Catalog.LiquorId,        [(Catalog.WheatId, 0.5)]),   // (2001) c288sk ビールと蒸留酒を酒へ畳んだ（基本の作り方〈醸造所〉の麦 0.5）
-        (Catalog.CheeseId,        [(Catalog.LivestockId, 0.6)]),
-        (Catalog.LeatherGoodsId,  [(Catalog.LeatherId, 0.5), (Catalog.FurId, 0.2), (Catalog.DyeId, 0.2)]),
+        (Catalog.CheeseId,        [(Catalog.LivestockId, 0.5)]),
+        (Catalog.LeatherGoodsId,  [(Catalog.LeatherId, 0.5), (Catalog.FurId, 0.25), (Catalog.DyeId, 0.25)]),
         (Catalog.LumberId,        [(Catalog.TimberId, 1.0)]),   // (2080) c308lm 手挽きの製材（建設の輪の入口・財の表の製材所と同じ木 1.0）
         (Catalog.PaperId,         [(Catalog.TimberId, 2.0)]),   // (2087) c309wp 手漉きの紙（楮・三椏・竹の繊維を木で表す・財の表の木材パルプ製紙〈木 1.404＋硫酸＋ソーダ灰〉と違う投入）
     ];

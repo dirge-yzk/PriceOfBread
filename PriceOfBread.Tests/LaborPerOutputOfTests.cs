@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1565) S2a の器：労働の量を財ごとの口 LaborPerOutputOf・FarmLaborPerOutputOf へ、主食 5 財に Nutrition 1.0（腹の口）。
-/// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3）・米の農の労働 0.88（腹は 1.0 のまま）。
+/// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3・(2161) c330r2 で 1.25）・米の農の労働 0.88（腹は 1.0 のまま）。
 /// 期待値は手書き（measurements/m1569_20261203_prereg_s2.txt の表・紙の台本 scripts/instruments/c177s2/refprice_paper.py で goods.json から独立に組んだ値）＝Catalog の式を写さない。</summary>
 public class LaborPerOutputOfTests
 {
@@ -32,12 +32,12 @@ public class LaborPerOutputOfTests
     {
         (string Name, double Ref)[] hand =
         [
-            ("小麦粉", 0.803000),   // 0.06＋0.05×0.5＋0.02×0.8＋1.3×0.54
-            ("パン", 1.004000),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×0.803
-            ("加工肉", 2.227246),   // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.514＋0.2688×0.803＋0.05×0.54（(1917) c269mt・紙の台本 c269mt/refprice_paper_mt.py）
+            ("小麦粉", 0.776000),   // 0.06＋0.05×0.5＋0.02×0.8＋1.25×0.54（(2161) c330r2 麦 1.3→1.25・旧 0.803）
+            ("パン", 0.977000),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×0.776（旧 1.004）
+            ("加工肉", 2.108000),   // 0.06＋2.0×0.5＋0.02×0.8＋0.5×1.541＋0.25×0.776＋0.125×0.54（(2161) c330r2・旧 2.227246）（(1917) c269mt・紙の台本 c269mt/refprice_paper_mt.py）
             ("米", 0.780000),       // 0.34＋0.88×0.5
             ("麦", 0.540000),       // 対照（動かない）：0.34＋0.4×0.5
-            ("肉", 1.514000),       // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.54（(1917) c269mt 歩留まり 2.2）
+            ("肉", 1.541000),       // 0.06＋0.5×0.5＋0.02×0.8＋2.25×0.54（(2161) c330r2 畜産 2.2→2.25・旧 1.514）（(1917) c269mt 歩留まり 2.2）
         ];
         foreach (var (name, rp) in hand)
         {
@@ -56,12 +56,12 @@ public class LaborPerOutputOfTests
         var flour = r.Producers.First(p => p.GoodId == Catalog.FlourId && p.RecipeName.Length == 0);
         var bread = r.Producers.First(p => p.GoodId == Catalog.BreadId && p.RecipeName.Length == 0);
         void Board(int one) { foreach (var m in r.Markets) m.Price = 0; r.Markets[one].Price = 1.0; }
-        // ① 麦の値だけ 1：小麦粉の費用＝麦の歩留まり 1.3・パンの費用÷麦の値＝1.3
+        // ① 麦の値だけ 1：小麦粉の費用＝麦の歩留まり 1.25・パンの費用÷麦の値＝1.25（(2161) c330r2 作り方の量の 0.25 刻みで 1.3→1.25）
         Board(Catalog.WheatId);
         double flourCost = EconomyStep.InputCostPerUnit(flour, r, r, c);
-        Assert.Equal(1.3, flourCost, 12);
+        Assert.Equal(1.25, flourCost, 12);
         foreach (var m in r.Markets) m.Price = 0; r.Markets[Catalog.FlourId].Price = flourCost;
-        Assert.Equal(1.3, EconomyStep.InputCostPerUnit(bread, r, r, c) / 1.0, 12);
+        Assert.Equal(1.25, EconomyStep.InputCostPerUnit(bread, r, r, c) / 1.0, 12);
         // ② 労働の値だけ 1：パン 1 の食の鎖の労働＝パン焼き 0.25＋小麦粉 1×粉ひき 0.05＝0.30
         Board(Catalog.LaborId);
         double laborPerBread = EconomyStep.InputCostPerUnit(bread, r, r, c) + 1.0 * EconomyStep.InputCostPerUnit(flour, r, r, c);
