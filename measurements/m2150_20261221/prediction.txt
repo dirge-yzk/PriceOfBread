@@ -1,0 +1,36 @@
+(2150) 合流（波326・上書き 36 の 1 波目）の予言（merge の前にコミットする）
+書き手 Opus 5.5（合流）。基点 a9a321238（基線 m2146・素の 5 種は m2148）。
+
+[1] 入れる線
+- 恒等の線 c326cm（(2149)・枝の頭 1580b188b・フルスイートの木 0485bfdca）。綿布の根 1 の計器 R1＝prodcap_s の末尾に lastMaterialFill・laborRationMin の 2 列。
+- 挙動の線は 0 本（席を空けた回）。merge の順は 予言 → cm → 腕 Z。
+
+[2] 合わせた木で動く物
+- SimCore は Instruments/InstrumentsProdcap.cs だけ（見出しの末尾 2 列・WriteLine の末尾・ProdcapTailCells）。EconomyStep.cs・Model.cs・係数は 0 行。
+- 試験：ProdcapInstrumentTests（P4 の見出しの文字列・P5・P6 を足す）・BuyShadowInstrumentTests（T5 の末尾 6 列）。
+- 軌道は動かない（計器は読むだけ・新しい計算は min の比較だけ）。
+
+[3] ⓪ の省き（上書き 13 (2)）
+- git diff --stat 0485bfdca <合わせた木> -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.Tests.Ui は 0 行と予言する（merge の前に 0485bfdca と枝の頭 1580b188b で 0 行を確かめた）＝⓪ を回さない。1 行でも出たら ⓪ を回す。
+
+[4] 腕 Z（段 2・ARMB=5:6・宣言 --stage2 --grown-ok prodcap_s --tests-delta 2）
+- 予言：判定は恒等（測った種で一致）。
+  - 素の 5 種の本文は b5_20261221_m2148 と全行一致（改行の CR だけの違いは既知）。
+  - 計器つきの種 6〜10：prodcap_s は既存 19 列がバイト一致で末尾に 2 列が増える。他の全ての表はバイト一致。新しい表も消える表も消える列も無い。
+  - .cost は件数の列が全行一致・推定は 254.3 秒のまま（単価の付け直しも無い）。
+  - テストの数 4331＋2＝4333（Category!=FullLength）＋FullLength 6。
+- 止める線：腕 Z の不一致（宣言した prodcap_s の末尾の列の他）・テストの数の違い・クラッシュ・非有限・保存則・計算量（推定の秒が動くこと）。
+  - 不一致なら cm を外し、入れる線 0・基線 m2146 のままで報告の先頭に書く。
+
+[5] 記録の段（採否に使わない）
+- 腕 Z の計器つきの種 6〜10 の prodcap_s に、線の台本 scripts/instruments/c326cm/r1read.py（イギリス・綿布）を当てて記録する。生を消す前に読む。
+  - 線 0.8 と一致の幅 1e-9 は事前登録の外で線が決めた値。区分は 4 つ（材料・労働・両方・不明）。
+  - 〈不明〉には列の読み方の外（輪の財の 1 段目の比 R1・清算の戻りの辺の前の月の比）が入りうる（反証役 v の中）。
+- M・S11・素の 5 種の別の回しは無い（挙動の線 0 本・検診は波330）。素の 5 種は腕 Z の種 1〜5 をそのまま読む（26 (d)）。
+- 空洞化：挙動の線 0 本＝新しい腕が無い＝〈線が原因〉の件は 0 と予言する。仮に件が出た扱い（段 ④）：線が原因の件は 00一覧へ根の側の直しとして起票し、元からの弱さは記録の先頭へ。
+
+[6] ident.cfg
+- 基準（B5・B10INS・INSRAW・BASE_COMMIT・NG_BASE）は m2146／m2148 のまま。TESTS_NONFULL 4331→4333。STAGE_BASE は合わせた木へ。
+- 〈INSRAW が作り直されるまで --grown-ok prodcap_s を宣言する〉の注の行を足す。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
