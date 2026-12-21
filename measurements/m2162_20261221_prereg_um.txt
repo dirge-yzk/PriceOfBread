@@ -1,0 +1,11 @@
+(2162) c330um 事前登録（LF・実装の前）
+[1] 恒等の線（試験と記録だけ）。予言：SimCore・Tests・Tests.Ui の差は 0 行。軌道は変わらない（腕 Z は要らない）。足す試験 0。
+[2] 消す物 0・残す物 全て。触る所は scripts/instruments/c330um/ と measurements/m2158_20261221_mut_ub.txt（直す行だけ）と measurements/m2162_*。他の線（c330r2）との重なり：無い（持ち主のファイルが別）。
+[3] 突然変異
+ M1' UnionBargaining.cs の中だけで EconomyStep.SalesShare(madeOut[pi], madeSum[gi]) を madeOut[pi] / madeSum[gi] へ置き換える。
+     見込み：名指した試験 作った量の和が0の財… が SbBargainTests の有限の Assert（double.IsFinite(c.AvgVaPerHead)）で赤。理由：試験は Warm 後に Prepare を直に呼び、和 0 の財の 1÷0 と 0÷0 が平均に入って非有限になるため。
+     Warm や盤の組み立てで先に落ちたら、落ちた所と理由をそのまま記録し、有限の Assert に届く置き換え方を 1 つ試す。届かなければ〈届かない〉と書く。
+ M2  試験の期待の側（ShareOf）を頭数の比に壊す。赤の行は期待の側の自己点検の Assert（有限の Assert でもビット一致でもない）と記録に正しく書く。
+ 置き換えの字は scripts/instruments/c330um/ にコミット・mut_log を残す・戻した後の git diff が 0 行であることを確かめる。
+ ソースを走査する番人：SimCore に触れないため件数の書き換え 0。
+[4] 腕 Z は回さない（SimCore の差 0 行）。全試験は回さない。判定：差の行数 0 と突然変異の結果が記録と一致。
