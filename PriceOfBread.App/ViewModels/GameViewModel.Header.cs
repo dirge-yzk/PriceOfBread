@@ -180,39 +180,6 @@ public partial class GameViewModel
             return sum <= 1e-9 ? "" : $"改革派 {reform:F1}\n急進派 {radical:F1}\n治安維持力 {coerce:F1}";
         }
     }
-    // 戦力余剰・好戦世論の内訳（World.WarFever の6項を再構成＋膨張意欲の今四半期増分）。ヘッダー左のホバー。
-    public string ExpansionTip
-    {
-        get
-        {
-            var c = _player.Coef;
-            var blocs = InterestGroups.Blocs(_player);
-            double trad = blocs.Traditional;
-            double soldiers = 0, total = 0;
-            foreach (var p in _player.AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }
-            double soldierShare = total > 1e-9 ? soldiers / total : 0;
-            double threat = _player.SelfPower is { } sp ? _sim.Diplomacy.MaxTension(sp) / 100.0 : 0;
-            double mil = PoliticalQuantities.WarFeverPublicSphere(_player);   // ★2026-08-18＝好戦世論の公共圏（報道×識字×都市化×屈辱）。同：World.WarFever
-            double outlet = Math.Clamp(trad + c.WarFeverMilitancyGate * mil, 0, 1);
-            double diversion = c.WarFeverMilitancy * Politics.AvgMassMilitancy(_player) * outlet;
-            double fever = _player.WarFever();
-            double cap = Math.Max(1e-9, c.ExpansionWillCap);
-            double gain = fever > c.WarFeverThreshold ? c.ExpansionWillGrowth * (fever - c.WarFeverThreshold) : 0;
-            double bourg = c.ExpansionWillBourgeois > 0 ? c.ExpansionWillBourgeois * blocs.Modern : 0;
-            string tip = $"好戦世論 {Fmt.Share(Math.Min(1.0, fever))}";
-            if (mil > 1e-9) tip += $"\n+{Fmt.Share(c.WarFeverMilitarism * mil)}　好戦世論の公共圏";
-            tip += $"\n+{Fmt.Share(c.WarFeverMilSpend * _player.MilitarySpending)}　軍事費"
-                 + $"\n+{Fmt.Share(c.WarFeverNoble * trad)}　将校貴族"
-                 + $"\n+{Fmt.Share(c.WarFeverSoldier * soldierShare)}　兵士規模"
-                 + $"\n+{Fmt.Share(c.WarFeverThreat * threat)}　外的脅威"
-                 + $"\n+{Fmt.Share(diversion)}　大衆の闘争の外征転化"
-                 + $"\n\n戦力余剰の今四半期の増加"   // ★2026-09-23作者指示：語を「戦力余剰」へ
-                 + $"\n+{Fmt.Share(gain / cap)}　戦争熱の超過分";
-            if (bourg > 1e-9) tip += $"\n+{Fmt.Share(bourg / cap)}　商業ロビー";
-            return tip;
-        }
-    }
-
     // 自国の国力スコア4分解（勝利条件の可視化・2026-07-15）：軍事/生産の豊かさ/金融/技術＋首位との差。国名/地位のホバーに出す（順位だけでは何を伸ばせば良いか読めない）。
     public string PlayerScoreTip => Fmt.Zen(PlayText.ScoreBreakdownText(_player));   // ★(435) 式は SimCore の 1 本（Runner の play の報告の〈自国の内訳〉と同じ）
     // 反体制派の戦力比＝動員（改革派＋急進派）÷鎮圧（治安維持力×人口）。100%超＝鎮圧を上回る＝政変圏

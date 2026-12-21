@@ -50,10 +50,8 @@ public partial class GameViewModel
         var unifTargets = unifRule != null ? Formations.UnificationTargets(_sim.Diplomacy, me, unifRule) : null;
         UnifLine = unifRule != null ? $"統一の機運　目標 {unifRule.NewName}" : "";   // 外交タブ上部の状態表示（機運なし＝非表示）
         if (Layout.IsShown(Slot.DiplomacyWar)) BuildNationTable(powers, scoreByPower, linesByPower, me, warEnemyIds, unifTargets);   // 国の一覧の表（外交と戦争のページが見えている間だけ）
-        double willCap = _player.Coef.ExpansionWillCap;
-        ExpansionText = Fmt.Share(_player.ExpansionWill / willCap); ArmySkillText = Fmt.Share(_player.ArmySkill);   // ★2026-09-23作者指示「余剰戦力」→「戦力余剰」。好戦世論はホバー内訳の先頭へ統合（ヘッダーの類似数値の削減・2026-07-16）
+        ExpansionText = Fmt.Men(me.LandSurplus * _player.Coef.SoldiersPerMilitary);   // (2168) 陸の余り（兵数） ArmySkillText = Fmt.Share(_player.ArmySkill);   // ★2026-09-23作者指示「余剰戦力」→「戦力余剰」。好戦世論はホバー内訳の先頭へ統合（ヘッダーの類似数値の削減・2026-07-16）
         // ★政治資本（MandateSpent）のヘッダー表示は撤去（2026-08-15作者確認＝選挙梯子E5で廃止予定・表示部分を前倒し。内部は「紛争記憶」への改名待ち＝E5本体）
-        OnPropertyChanged(nameof(ExpansionTip));   // 戦力余剰・好戦世論のホバー内訳を再計算
         // ★防衛同盟の枠数はヘッダーから撤去（2026-08-23作者指示）＝同盟の有無は外交タブの国カードのバッジ「同盟」で読む。
 
         // 概況（ヘッダーの不満度〜正統性・2026-11-03 に1段へ）。外した項目の控えは下の stats の注記。
@@ -226,7 +224,7 @@ public partial class GameViewModel
                 {
                     Key = $"{war.A.Id}|{war.B.Id}",
                     Title = $"{aName} ⚔ {bName}",
-                    Info = $"{war.Months}か月経過" + (ok ? $"　戦力余剰 {WillPct(_sim.Diplomacy.InterventionWillCost(me, war, cM))}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
+                    Info = $"{war.Months}か月経過" + (ok ? $"　{MediationLandLine(me, war)}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
                     CanMediate = ok, Reason = why == "厭戦" ? $"自国の厭戦 {Fmt.Share(me.WarExhaustion)}" : Fmt.Zen(why),
                     AttackerFrac = double.IsFinite(sc) ? System.Math.Clamp(0.5 + sc / 2.0, 0.0, 1.0) : 0.5,
                 });
