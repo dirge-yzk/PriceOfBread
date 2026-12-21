@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+# (suite1222) 計算量の宣言の表（WriterRatchetTests の InlineData(CostLedger.…)）と徴兵などの値の写し（NationalConsciousnessRemovedTests の T2…Expected）を 1 つの命令で取り直す。
+#   python -I -X utf8 scripts/instruments/tools/retake_tables.py --tree <木> --art <隔離した artifacts> --work <結果を置く作業フォルダ> --label "(番号)" [--reason 名=理由の文 ...] [--dry]
+#   やること：その 2 つの試験だけを --filter で 1 回走らせ（1 種 40 四半期は試験の中で 1 回だけ）、trx の赤の文から〈今の実測〉を読み、表を書き直し、旧→新→比の一覧を出す。
+#   +2% を超えて増えた計算量の行は、--reason 名=理由の文（名＝CostLedger の定数の名）が無ければ失敗（rc 2・何も書かない）。理由の文は行の注に入る。
+#   書き直す物＝許しの外へ出た行だけ（試験が赤にした行＝増えて +2% 超・下がって −10% 超）。許しの内の行は試験が緑のまま＝表は触らない（今までの取り直しと同じ）。
+#   徴兵などの値の写し（T2SecExpected・T2SoldiersExpected・T2RevExpected）は値が変わった物だけ書き直す（一覧には旧→新と最大の相対の変化）。
+#   rc：0＝書いた（か変化なし）・2＝理由が足りない・3＝試験が動かない・4＝文が読めない。--selftest で字だけの確かめ（dotnet は使わない）。
+import sys, re, os, argparse, subprocess, glob
+import xml.etree.ElementTree as ET
+
+NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+WR = 'PriceOfBread.Tests/WriterRatchetTests.cs'
+NC = 'PriceOfBread.Tests/NationalConsciousnessRemovedTests.cs'
+UP = 0.02   # 試験の CostSlackUp と同じ（許しの幅）
+NC_TESTS = {'T2_分離の圧は旧の重み0の値と同じ': 'T2SecExpected', 'T2_戦時の徴兵は旧の重み0の値と同じ': 'T2SoldiersExpected', 'T2_暴力の政体の変化の後は旧の重み0の値と同じ': 'T2RevExpected'}
+
+
+def ledger_names(src):
+    """CostLedger の public const int の並び（名 = 番号）→ {番号: 名}"""
+    m = re.search(r'public static class CostLedger\s*\{\s*public const int(.*?);', src, re.S)
+    if not m:
+        raise ValueError('CostLedger の定数の並びが見つからない')
+    return {int(k): n for n, k in re.findall(r'(\w+)\s*=\s*(\d+)', m.group(1))}
+
+
+def read_failures(trx):
+    out = []
+    for r in ET.parse(trx).getroot().iter(NS + 'UnitTestResult'):
+        if r.get('outcome') != 'Failed':
+            continue
+        msg = r.find(f'.//{NS}Message')
+        out.append((r.get('testName'), (msg.text or '') if msg is not None else ''))
+    return out
+
+
+def parse_cost(failures, idx2name):
+    """赤の文 → [(定数の名, 旧, 新)]"""
+    res = []
+    for tn, msg in failures:
+        m = re.search(r'計算量の見た件数は宣言した表を超えない\(.*?(\d+)\D+(\d+)\)\s*$', tn)
+        if not m:
+            continue
+        item, declared = int(m.group(1)), int(m.group(2))
+        mm = re.search(r'計算量「.*?」が (\d+) 件（宣言 (\d+)', msg)
+        if not mm or int(mm.group(2)) != declared:
+            raise ValueError(f'計算量の赤の文が読めない：{tn}：{msg[:120]}')
+        res.append((idx2name[item], declared, int(mm.group(1))))
+    return res
+
+
+def parse_nc(failures):
+    """赤の文 → [(定数の名, 旧の字, 新の字)]。旧の字は書き直しの時にファイルから読む（ここでは None）"""
+    res = []
+    for tn, msg in failures:
+        short = tn.split('.')[-1]
+        for k, c in NC_TESTS.items():
+            if short.startswith(k):
+                mm = re.search(r'値 (\S+)', msg)
+                if mm:
+                    res.append((c, None, mm.group(1)))
+    return res
+
+
+def ratio_nc(old, new):
+    try:
+        a = [float(x) for x in old.split(',')]; b = [float(x) for x in new.split(',')]
+        if len(a) != len(b):
+            return None
+        return max((abs(y - x) / abs(x) if x else (0 if y == x else float('inf'))) for x, y in zip(a, b))
+    except ValueError:
+        return None
+
+
+def rewrite(wr, nc, costs, ncs, reasons, label):
+    """文字列の書き直し。返り値＝(wr, nc, 一覧の行, 足りない理由の名)"""
+    lines = []; missing = []
+    for name, old, new in costs:
+        rt = new / old - 1 if old else float('inf')
+        if rt > UP and name not in reasons:
+            missing.append(name)
+        lines.append(f'計算量 {name}：{old} → {new}（{rt:+.1%}）' + ('' if rt <= UP else '＝+2% 超・理由あり' if name in reasons else '＝+2% 超・理由なし'))
+    if missing:
+        return wr, nc, lines, missing
+    for name, old, new in costs:
+        pat = re.compile(r'^(\s*\[InlineData\(CostLedger\.' + re.escape(name) + r', )(\d+)L(\)\])[^\n]*$', re.M)
+        ms = pat.findall(wr)
+        if len(ms) != 1 or int(ms[0][1]) != old:
+            raise ValueError(f'表の行が 1 つに決まらない／旧の値と違う：{name}（{len(ms)} 件）')
+        why = reasons.get(name, '許しの下へ出た＝表を下げる（改善の宣言）')
+        rt = new / old - 1 if old else 0
+        wr = pat.sub(lambda m: f'{m.group(1)}{new}L{m.group(3)}   // {label} {why}・{old:,}→{new:,}（{rt:+.1%}）', wr)
+    for c, _, new in ncs:
+        pat = re.compile(r'^(\s*private const string ' + c + r' = ")([^"]*)(";)([^\n]*)$', re.M)
+        ms = pat.findall(nc)
+        if len(ms) != 1:
+            raise ValueError(f'値の写しの行が 1 つに決まらない：{c}（{len(ms)} 件）')
+        old = ms[0][1]
+        if old == new:
+            continue
+        r = ratio_nc(old, new)
+        lines.append(f'値の写し {c}：{old} → {new}' + (f'（最大の相対の変化 {r:.3%}）' if r is not None else ''))
+        why = reasons.get(c, '軌道の値の写し')
+        nc = pat.sub(lambda m: f'{m.group(1)}{new}{m.group(3)}   // {label} {why}・旧 {old}', nc)
+    return wr, nc, lines, []
+
+
+def selftest():
+    wr = ('x\n    [InlineData(CostLedger.A, 1000L)]   // 古い注\n    [InlineData(CostLedger.B, 2000L)]\n'
+          '    // （合流で注へ）[InlineData(CostLedger.A, 900L)]\n')
+    nc = '    private const string T2SoldiersExpected = "212.5";   // 古い\n    private const string T2SecExpected = "0.1,0.2";\n'
+    bad = 0
+    def chk(c, m):
+        nonlocal bad
+        if not c:
+            print('赤：' + m); bad = 1
+        else:
+            print('通る：' + m)
+    w2, n2, ls, miss = rewrite(wr, nc, [('A', 1000, 1030), ('B', 2000, 1500)], [('T2SoldiersExpected', None, '213.0')], {}, '(t)')
+    chk(miss == ['A'] and w2 == wr, '+3% の行に理由が無いと何も書かず失敗')
+    w2, n2, ls, miss = rewrite(wr, nc, [('A', 1000, 1019), ('B', 2000, 1500)], [], {}, '(t)')
+    chk(not miss and 'CostLedger.A, 1019L' in w2 and 'CostLedger.B, 1500L' in w2 and '古い注' not in w2, '+1.9% と −25% は理由なしで書ける')
+    chk('// （合流で注へ）[InlineData(CostLedger.A, 900L)]' in w2, '注の行（// で始まる）は触らない')
+    w2, n2, ls, miss = rewrite(wr, nc, [('A', 1000, 1030)], [('T2SoldiersExpected', None, '213.0')], {'A': '建設が増えた'}, '(t)')
+    chk(not miss and 'CostLedger.A, 1030L)]   // (t) 建設が増えた・1,000→1,030（+3.0%）' in w2, '理由があれば +3% を書き、注に理由が入る')
+    chk('"213.0";   // (t) 軌道の値の写し・旧 212.5' in n2 and '"0.1,0.2";' in n2, '値の写しは変わった物だけ書く')
+    try:
+        rewrite(wr, nc, [('A', 999, 1000)], [], {}, '(t)'); chk(False, '旧の値が違えば例外')
+    except ValueError:
+        chk(True, '旧の値が違えば例外')
+    sys.exit(bad)
+
+
+def main():
+    if '--selftest' in sys.argv:
+        selftest()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tree', required=True); ap.add_argument('--art', required=True); ap.add_argument('--work', required=True)
+    ap.add_argument('--label', required=True); ap.add_argument('--reason', action='append', default=[]); ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+    reasons = {}
+    for r in a.reason:
+        k, _, v = r.partition('=')
+        if not v:
+            print(f'--reason は 名=理由の文：{r}'); sys.exit(2)
+        reasons[k] = v
+    os.makedirs(a.work, exist_ok=True)
+    for f in glob.glob(os.path.join(a.work, 'retake*.trx')):
+        os.remove(f)
+    flt = 'FullyQualifiedName~WriterRatchetTests.計算量の見た件数は宣言した表を超えない|FullyQualifiedName~NationalConsciousnessRemovedTests.T2'
+    p = subprocess.run(['dotnet', 'test', os.path.join(a.tree, 'PriceOfBread.Tests'), '-c', 'Release', '--artifacts-path', a.art, '--filter', flt,
+                        '--logger', 'trx;LogFileName=retake.trx', '--results-directory', a.work, '-v:q', '-nologo', '-clp:ErrorsOnly;Summary'],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    trx = os.path.join(a.work, 'retake.trx')
+    if not os.path.exists(trx):
+        print('RED 試験が動かない（trx が無い）\n' + (p.stdout or '')[-1500:]); sys.exit(3)
+    wrp, ncp = os.path.join(a.tree, WR), os.path.join(a.tree, NC)
+    wr = open(wrp, encoding='utf-8', newline='').read(); nc = open(ncp, encoding='utf-8', newline='').read()
+    try:
+        cost_src = open(os.path.join(a.tree, 'PriceOfBread.SimCore', 'MultiNationSim.cs'), encoding='utf-8').read()
+        fails = read_failures(trx)
+        costs = parse_cost(fails, ledger_names(cost_src)); ncs = parse_nc(fails)
+        wr2, nc2, lines, missing = rewrite(wr, nc, costs, ncs, reasons, a.label)
+    except (ValueError, KeyError) as e:
+        print('RED 読めない：' + str(e)); sys.exit(4)
+    print('\n'.join(lines) if lines else '許しの外へ出た行も変わった値の写しも無い')
+    if missing:
+        print('失敗：+2% を超えて増えた行に理由の文が無い → --reason ' + ' '.join(f'{m}=理由' for m in missing)); sys.exit(2)
+    if not a.dry:
+        open(wrp, 'w', encoding='utf-8', newline='').write(wr2); open(ncp, 'w', encoding='utf-8', newline='').write(nc2)
+        print(f'書いた：{WR}・{NC}（試験の取り直しは別に 1 回走らせて緑を確かめる）')
+    sys.exit(0)
+
+
+main()
