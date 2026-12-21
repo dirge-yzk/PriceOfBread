@@ -1,0 +1,10 @@
+(2180) c334rp 記録（2026-12-22・Claude Sonnet 5.5）
+実装：Catalog.OpenRecipes（21 行）と OpenRecipeMaterials を足し、Simulation.cs の 20 本（煉瓦造は AddBuilding の引数）が表から材料を読む。堆肥は係数 CompostLivestockInput を読むまま（表は 1.25 を持ち T4 が係数の既定と一致を見張る）。WeaponSuccessorGoods から SteamEngineId を消した。
+試験：OpenRecipeTableTests.cs T1〜T4（+4）。全試験 4350（=4346+4）緑・スキップ 1（既存の EveryTableAloneIsByteIdenticalToFullRun）・FullLength 6 緑・savetest と leakhunt は split_suite の中で緑。
+突然変異（使い捨てで直して戻した・木は clean）：
+ M1 Simulation.cs のジャガイモ蒸留酒の量を直に 0.8 → T1 赤
+ M2 Simulation.cs に表に無い煉瓦造2 を足す → T1 赤
+ M3 WeaponSuccessorGoods へ蒸気機関を戻す → T3 赤（OpenedByRowOf が 0 以上になる。蒸気機関の作り手には元から呼ばれないので作り手の値は変わらない）
+ M4 表の坩堝鋼の鉄を 2.5 へ → T2 赤（T2 の複製の値と同じ 2.5 になり複製が表と一致するため。T1 は作り手も表から読むので緑のまま＝表から読んでいる証拠）
+読み手：WeaponSuccessorGoods・OpenedByRowOf は SimCore/Catalog.cs・Simulation.cs:904・WeaponParallelTests.cs:132 と docs の記述だけ。
+名簿（purge_touch）：44 行が出たが全てファイル単位の一致（Simulation.cs の別の行）。この線が触れた行（Simulation.cs の代わりの作り方 21 本・Catalog.cs の WeaponSuccessorGoods 付近）に当たる名簿の行は無い。AnimalPower（名簿 44・Simulation.cs:1071）は畜力＝触れていない。堆肥の係数 CompostLivestockInput は名簿に無い＝2 本目で消す。

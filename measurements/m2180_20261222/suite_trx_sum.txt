@@ -1,0 +1,14 @@
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 337・合格 337・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 434・失敗 0・スキップ 0
+trx tests_R.trx：合計 3082・合格 3082・失敗 0・スキップ 0
+trx ui.trx：合計 367・合格 367・失敗 0・スキップ 0
+和：合計 4350・合格 4349・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4350・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0

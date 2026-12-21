@@ -464,7 +464,44 @@ public static class Catalog
         (SteamEngineId, "鋳鉄の機関", SteelId, ""),
     ];
 
-    private static readonly int[] WeaponSuccessorGoods = [RifleId, ArtilleryId, SteamEngineId];
+    private static readonly int[] WeaponSuccessorGoods = [RifleId, ArtilleryId];
+
+    /// <summary>
+    /// (2180) 1783 年に開いている代わりの作り方（門の行が無い・Simulation.cs が作る）の材料の量。労働と高度労働の 2 行は持たない（作り手が末尾に足す）。
+    /// Simulation.cs はこの表から材料を読む（量を 2 か所に持たない）。堆肥の畜産の量は係数 CompostLivestockInput の既定と同じ値を置き、
+    /// 作り手は係数を読むまま（番人 OpenRecipeTableTests が一致を見張る）。参照の値段の式（ComputeRefPrices）はまだこの表を読まない。
+    /// </summary>
+    public static readonly (int Good, string Recipe, Input[] Materials)[] OpenRecipes =
+    [
+        (SteelId, "坩堝鋼", [I(IronId, 2.25), I(CoalId, 2.0)]),
+        (RailId, "錬鉄レール", [I(IronId, 1.25)]),
+        (RifleId, "マスケット", [I(IronId, 1.0), I(LumberId, 0.5)]),
+        (ArtilleryId, "鋳鉄砲", [I(IronId, 1.25), I(LumberId, 0.25)]),
+        (SteamEngineId, "鋳鉄の機関", [I(IronId, 2.0), I(CopperId, 0.5), I(CoalId, 0.5)]),
+        (MachineryId, "鋳鉄の機械", [I(IronId, 2.5), I(CopperId, 0.5)]),
+        (BuildingId, "煉瓦造", [I(ClayId, 0.75), I(CoalId, 0.5), I(LumberId, 0.5)]),
+        (SoapId, "獣脂石鹸", [I(LivestockId, 1.0), I(SodaAshId, 0.25)]),
+        (ClothingId, "毛織衣料", [I(WoolenClothId, 0.75), I(DyeId, 0.25)]),
+        (LiquorId, "麦の蒸留", [I(WheatId, 0.5)]),
+        (LiquorId, "ジャガイモ蒸留酒", [I(PotatoId, 0.75)]),
+        (FodderId, "トウモロコシ飼料", [I(MaizeId, 0.5)]),
+        (LiquorId, "米の蒸留", [I(RiceId, 0.75)]),
+        (FertilizerId, "グアノ肥料", [I(GuanoId, 0.5), I(SulfuricAcidId, 0.125)]),
+        (FertilizerId, "堆肥", [I(LivestockId, 1.25)]),
+        (PaperId, "ぼろ布製紙", [I(HempId, 1.0)]),
+        (QuinineId, "樹皮の粉末", [I(CinchonaBarkId, 1.5)]),
+        (IronId, "木炭製鉄", [I(IronOreId, 1.0), I(TimberId, 0.75), I(LimestoneId, 0.25)]),
+        (CopperId, "木炭製銅", [I(CopperOreId, 1.0), I(TimberId, 0.75)]),
+        (LeadId, "木炭製鉛", [I(LeadOreId, 1.0), I(TimberId, 0.75)]),
+        (ClothingId, "亜麻衣料", [I(CanvasId, 0.5), I(DyeId, 0.25)]),
+    ];
+
+    /// <summary>表の行の材料（財と作り方の名で引く）。無い名は例外＝表の外の作り方を Simulation.cs が作れない。</summary>
+    public static Input[] OpenRecipeMaterials(int good, string recipe)
+    {
+        foreach (var r in OpenRecipes) if (r.Good == good && r.Recipe == recipe) return r.Materials;
+        throw new System.ArgumentException($"開いた作り方の表に無い：{good}/{recipe}");
+    }
 
     public static readonly int[] DiscoveryAfter = BuildDiscoveryAfter();
     private static int[] BuildDiscoveryAfter()
