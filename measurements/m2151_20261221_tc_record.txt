@@ -40,3 +40,7 @@ M3_LivingRefSpeed1	ring1=GREEN ring2=GREEN ring3=RED	layers=32 drained=0 paid=35
  2 つの木の差（合わせた木−基線）：行政費が既定で +0.0276・行政費 0 で +0.0080＝差の約 7 割が行政費の道（歳入に比例する行政の請求・還流）を止めると消える。物価水準の差と充足の差の相関：既定 基線 −0.93・合わせた木 −0.96／行政費 0 −0.52・−0.30（11 窓の標本相関）。
  読み：揺れの大きな部分は税収の還流（行政の請求が歳入に比例して配る道）で、rs の薄まりの大半もそこを通る見込み。残りの約 3 割と、行政費 0 でも残る符号の入れ替わり（負の窓 4/11）は別の揺れ。
  窓は隣どうしで 10 四半期が重なる・1 本の軌道＝世界を動かす線ごとの確率ではない。この数は rs の回し直しの物差しの材料で、門ではない。
+
+[F] 全試験（最後の形・頭 3e6b06206〔試験とスクリプト〕・SKIPINS=1・split_suite.sh）：2026-12-21 12:30〜12:58（約 28 分）
+ Category!=FullLength 3973（Tests）＋Tests.Ui 363＝4336（4333＋3）・合格 4335・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS=1 の計器の束）・--list-tests と一致・重複 0。FullLength 6 緑。走査の束（㊴）rc=0。
+ 足した試験 3 本（環 1・環 2・環 3）。既存の Theory（実税が重い世界ほど…）2 ケースは緑。生：D:/PoB_work/c327tc_work/suite/（trx）・out*/（突然変異の表）。
