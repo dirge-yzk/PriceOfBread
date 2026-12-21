@@ -152,17 +152,16 @@ public partial class GameViewModel
             double myAirFill = me.Military > 1e-9 ? o.MyAir / me.Military : 0;
             double enAirFill = foe.Military > 1e-9 ? o.EnAir / foe.Military : 0;
             // ★2026-09-07 作者指示「要求が出ていないので表示」：争点＝緊張の内訳の最大項（Diplomacy.TensionBreakdown＝エンジンと同じ1本）。
-            //   受諾の代価も実値で出す＝緊張の下げ先（ConcedeTensionTarget）と正統性の傷（ResolvePendingWar が引く AISubmitLegitCost）。
+            //   受諾の代価も実値で出す＝緊張の下げ先（ConcedeTensionTarget）。(2174) 正統性の傷（名簿 86）は消した。
             string issue = ""; double topV = 0;
             foreach (var (reason, value) in dip.TensionBreakdown(me, foe)) if (value > topV) { topV = value; issue = Diplomacy.TensionReasonJa(reason); }
             double tNow = dip.Tension(me, foe), tTo = _player.Coef.ConcedeTensionTarget;
-            double legCost = System.Math.Min(_player.Coef.AISubmitLegitCost, _player.Legitimacy);
             WarPopupBody = $"{Lbl(foe)}との緊張が限界に達した。\n"
                 + (issue.Length > 0 ? $"争点：{issue} {topV:F0}/緊張 {tNow:F0}\n\n" : "\n")
                 + $"自軍　陸軍 {Fmt.Men(myU * (1 - me.NavalShare.Value))}/海軍 {Fmt.Men(myU * me.NavalShare.Value)}/空軍 {Fmt.Men(myU * myAirFill)}\n"
                 + $"{Lbl(foe)}　陸軍 {Fmt.Men(enU * (1 - foe.NavalShare.Value))}/海軍 {Fmt.Men(enU * foe.NavalShare.Value)}/空軍 {Fmt.Men(enU * enAirFill)}\n\n"
                 + $"戦況予測：勝勢 {Fmt.Share(o.WinShare)}　{win}\n"
-                + $"要求を受け入れる：緊張 {tNow:F0}→{tTo:F0}　王権の正統性 −{legCost:F2}";
+                + $"要求を受け入れる：緊張 {tNow:F0}→{tTo:F0}";
             WarPopupMobilize = _player.Mobilized;
             WarPopupOpen = true;
             return;   // 最後通牒が最優先
@@ -307,10 +306,9 @@ public partial class GameViewModel
     [RelayCommand] private void TensionEase() { if (_tensionPopupFoe is { } f) _sim.Diplomacy.EaseTension(Me, f, _player.Coef); TensionPopupOpen = false; Refresh(); }
     [RelayCommand] private void TensionIgnore() => TensionPopupOpen = false;   // ✕/Esc＝何もせず閉じる（静観ボタンは廃止・項5）
 
-    // 挑発/緩和ボタンのホバー（項5・2026-07-27）＝緊張量＋政治的帰結の3行。
+    // 挑発/緩和ボタンのホバー（項5・2026-07-27）＝緊張量（(2174) 政治的帰結の3行＝正統性への一回の加算の予告は名簿 322 と一緒に消した）。
     // ★作者裁定2026-08-10：3行は**ボタンに合わせたときだけ**出す（常時表示は取り止め）＝ボタンの見た目と配置は元のまま。
     //   ツールチップはポップアップ＝高さが変わってもモーダル本体のレイアウトは動かない。
-    // ★式はUIで組み立てない＝エンジンの純関数 Diplomacy.PreviewTensionPolitics（本体 TensionPolitics と同じ1箇所）を読む。
     [ObservableProperty] private string _tensionProvokeTip = "";
     [ObservableProperty] private string _tensionEaseTip = "";
     // ★2026-09-28 回8-1：待ち（旧 TensionActionCooldown・18か月）の撤去＝ボタンは常に押せる。自国が押してまだ反映されていない緊張の量だけを出す。
@@ -320,17 +318,9 @@ public partial class GameViewModel
         var c = _player.Coef;
         var (neighbors, spreadSum) = _sim.Diplomacy.PreviewProvocationSpread(me, foe, c);   // ★(474) 近隣への波及はエンジンの 1 本を読む（旧は距離の式を画面に書き写していた）
         TensionProvokeTip = $"緊張 +{c.ActionTensionStep:F0}（{c.TensionActionRampMonths}か月かけて）"
-            + (neighbors > 0 ? $"　近隣 {neighbors}か国へ波及 計+{spreadSum:F0}" : "")
-            + "\n" + PoliticsLines(Diplomacy.PreviewTensionPolitics(me, foe, TensionPoliticsKind.Provoke, c));
-        TensionEaseTip = $"緊張 −{c.ActionTensionStep:F0}（{c.TensionActionRampMonths}か月かけて）"
-            + "\n" + PoliticsLines(Diplomacy.PreviewTensionPolitics(me, foe, TensionPoliticsKind.Appease, c));
+            + (neighbors > 0 ? $"　近隣 {neighbors}か国へ波及 計+{spreadSum:F0}" : "");
+        TensionEaseTip = $"緊張 −{c.ActionTensionStep:F0}（{c.TensionActionRampMonths}か月かけて）";
     }
-
-    // 政治的帰結の3行（作者指定の形・2026-08-10）。値が0でも行は出す＝押す前に必ず同じ3行が読める。
-    private static string PoliticsLines(TensionPoliticsPreview pv)
-        => $"国内{Fmt.Share(pv.HawkShare)}の国粋・帝国主義者からの支持：{Fmt.SignedPct1(pv.HawkDelta)}\n"
-         + $"国内{Fmt.Share(pv.DoveShare)}の自由・共和派からの支持：{Fmt.SignedPct1(pv.DoveDelta)}\n"
-         + $"正統性：{Fmt.SignedPct1(pv.LegitimacyDelta)}";
 
     // 要求を受け入れる＝屈服（緊張を下げて開戦を回避）。総動員には触れない（新たな戦争は始まらない＝進行中の別戦争の動員を巻き込まない・レビュー2026-07-20）。講和時は WarRows.Count==0 で自動解除。
     [RelayCommand] private void WarAccept() { _sim.Diplomacy.ResolvePendingWar(Me, false, _player.Coef); WarPopupOpen = false; Refresh(); }

@@ -23,12 +23,10 @@ public sealed partial class Coefficients
     public double SummonParliamentRate = 0.02;   // 利払い÷歳入の比×これ で議会の掌握を DebtGrip へ寄せる。王権の巻き戻しの速さにも使う
     public double GrantedControlOnReform = 0.3;    // P1-A 下賜（明治1889欽定）：上からの改革の遷移時にParliamentControlの床をこの値へ（弱い議会を与える）
     public double ParliamentBudgetVeto = 2.0;      // P1-C 予算闘争（憲法紛争1862）：所得税スライダーの抵抗に 統制力×max(0,−協力度)×これ を加算＝非協力議会は予算を通さない
-    public double VictoryLegitBoost = 0.05;         // P1-D 勝利の免責（ビスマルク型）：決定的勝利で正統性ストック+これ×戦勝点＝敗戦ショックの対称
     // --- 王権議会F1＝州一揆（2026-07-10・点火済み）---
     public double RegionalRevoltThreshold = 0.50;   // 発火閾値：州の熱（＝州平均闘争度）がこれ超で一揆（0=無効）
     public double RegionalRevoltStrength = 0.5;    // 蜂起の勢い係数（熱×州大衆規模×これ vs coerce＝Transitionのchallengeと同じ物差し）
     public Share RevoltSuppressDeadFrac = new(0.002);  // 鎮圧の戦死＝州大衆の0.2%（1848年級。貯蓄は遺族に残る＝貨幣保存非接触・人口台帳に計上）
-    public double RevoltSuppressLegitCost = 0.05;  // 鎮圧の正統性コスト（ストックへ直接＝流血の記憶。regen0.1で数年かけ回復）
     public double RevoltConcessionSpend = 0.125;   // 内戦の講和で要求をのませる（Politics.ConcedeToFaction）ときの政治資本消費（旧＝余白押し切り1歩と同額＝負のマンデート）
     // --- 創発的国内勢力F3＝牙と変異（F3a=永続化・F3b=内乱化は常に有効）---
     public double FactionCohesionGrowth = 0.05;   // 結束の四半期成長率×(0.5+ブロック意識)

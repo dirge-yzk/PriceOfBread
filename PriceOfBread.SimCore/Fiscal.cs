@@ -120,11 +120,7 @@ public static class Fiscal
                 {
                     burn = World.Transfer((w, pops), (null, null, null), burn, outside: World.Outside.Fiat, fromHeld: sav);
                 }
-                double forgiveRatio = nominalGdp > 1e-9 ? Math.Min(1.0, w.CumulativeDevaluation / nominalGdp) : 0;
-                w.CumulativeDevaluation *= 1.0 - PoliticalQuantities.Clamp01(c.CurrencyReformForgiveShare.Value);
-                double legBefore = w.Legitimacy;
-                w.Legitimacy = Math.Max(0, w.Legitimacy - c.CurrencyReformLegitimacyHit * forgiveRatio);
-                w.Explain?.Add("Legitimacy", "通貨改革(預金を焼いて記憶を消す)", w.Legitimacy - legBefore);
+                w.CumulativeDevaluation *= 1.0 - PoliticalQuantities.Clamp01(c.CurrencyReformForgiveShare.Value);   // (2174) 正統性への一回の加算（帳消しの比×係数）は消した＝名簿 125
                 w.GoldParity = parity;
                 Instruments.CurrencyReformed(w);   // (1989) 計器の印（On でなければ何もしない）＝今月の改革の見分け（待ちの欄を消した）
                 w.LogAdd(EventForm.CurrencyReform, w.Year, [EventRef.Actor(w.SelfPower)], parity, burn);
@@ -197,10 +193,7 @@ public static class Fiscal
         {
             RepudiateDebt(w, c);
             w.InsolvencyMonths = 0; w.HadSovereignDefault = true; w.SovereignDefaultCount++;
-            if (w.Bank is { } dbank) { dbank.Confidence = 0; dbank.Heat = 0; }
-            double legBeforeDefault = w.Legitimacy;
-            w.Legitimacy = Math.Max(0, w.Legitimacy - c.DefaultLegitimacyHit);
-            w.Explain?.Add("Legitimacy", "国家破産（デフォルト）の信認崩壊", w.Legitimacy - legBeforeDefault);
+            if (w.Bank is { } dbank) { dbank.Confidence = 0; dbank.Heat = 0; }   // (2174) 正統性への一回の加算は消した＝名簿 128
         }
         MoneyPerYear gdpPerYear = Calendar.PerMonthToPerYear(new MoneyPerMonth(nominalGdp));
         double gdpDenom = gdpPerYear.Value;

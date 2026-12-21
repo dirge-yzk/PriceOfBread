@@ -8,7 +8,6 @@ public sealed partial class Coefficients
     public Share BorrowFractionOfGdp = new(0.10);    // 1件の額＝月次名目GDPのこの割合＝月に借りられる額の上限（資本家貯蓄＋外資から調達＝保存）
     public Share MaxInterestShareOfRevenue = new(0.67);   // 借入の上限＝直近の月次決算の利払いの請求÷歳入がこれに届いたら借りない（借入の門・不履行の判定・巨大建造物の「まだ借りられる」が同じ1本を読む）
     public double DefaultArrearsMonths = 1.0;   // その累計が月の請求の何か月分に届いたら不履行（1.0＝国の全ての支払いの1か月分を払えなかった）
-    public double DefaultLegitimacyHit = 0.5;    // デフォルト時の正統性崩壊（→闘争度↑・革命リスク）
     public int DefaultCooldownMonths = 24;     // この間は赤字を切り下げ/薄給で凌ぐしかない
     public double CrowdingOutWeight = 1.5;       // クラウディングアウト（金利チャネル）：政府の国債金利プレミアム(GovBondRatePerYear−基礎)×これ を民間投資のハードルレートに上乗せ
     public double CrimeOrderPerPop = 0.8;        // 治安の必要治安維持力（人口あたり強度）
