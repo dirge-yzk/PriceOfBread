@@ -2479,3 +2479,6 @@
 // 押し合いが五分＝1.0（現行と同じ満額）
 // (1524) c170rc：旗 CollapseReachPushShare＝1 で届きを勝ち手の累計の押しの割合（五分＝0.5）へ。旧の 2 倍と Clamp01 は勝ち手の割合 1/3 以上で満額 1.5 に張り付き、崩壊の書き換えの行の 37%（m1523 の基線の生）が 1.5 だった＝戦場の結果によらず本国の割譲の門 1.2・属国化の門 1.4 を越えた（read_ukcede_1202 §5 根 1）。
 `````
+## (2168) c332we（戦争の入口を貯めない陸の余りの 1 本の門へ）
+- ColonizeWillCost（国力比の意欲の値段）と InterventionWillCost を消し、Fronts と LandSurplusGate を置いた（〔履歴 Diplomacy.cs#230〕の印は LandSurplusGate の注へ）。CanOfferPeace の意欲の門を陸の余りの門へ。ExecuteMediation の意欲の引き算を消した。
+- 宥和の弱腰（WarFeverWeakness×戦争熱）と TensionPoliticsPreview.WeakAmp を消した。Power.NeedMen（読み手 0）を LandSurplus に置き換えた。
