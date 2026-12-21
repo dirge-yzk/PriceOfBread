@@ -246,7 +246,7 @@ public class LandsaleInstrumentTests
     }
 
     /// <summary>★(995) 公売を直接回す盤面（LandSaleTests.Board と同じ型：英の 1 州・POP 0＝売り手・1 聖職・2 担い手・3 投資家・τ 0.1・金利 0.05・売り手の地代 100＝値段 21600・免税 0）。計器は On・未払いは窓で置く。</summary>
-    private static (double Actual, double Copy, double MaxRel) SaleBoard(double s1, double s2, double s3, double v)
+    private static (double Actual, double Copy, double MaxRel) SaleBoard(double s1, double s2, double s3, double v, bool emptyInvestor = false)
     {
         string dir = Begin();
         var sim = new MultiNationSim([WorldData.ByName("イギリス")], seed: Seed) { DiplomacyFrozen = true };
@@ -261,6 +261,7 @@ public class LandsaleInstrumentTests
             foreach (var p in r.Pops) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); }
             r.Pops[0].LandRentPerMonth = new MoneyPerMonth(100);
             r.Pops[0].SetSavings(0); r.Pops[1].SetSavings(s1); r.Pops[2].SetSavings(s2); r.Pops[3].SetSavings(s3);
+            if (emptyInvestor) r.Pops[3].Size = 0;   // (2164) L3：投資家の層を人数 0 に
             var pops = Fiscal.TaxScan.Of(w, w.Coef).Pops;
             Instruments.LandsaleTestOwe(w, r.Pops[0], v, 0.0);
             LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[0]), v)], 0.0);
@@ -322,5 +323,15 @@ public class LandsaleInstrumentTests
         var (a2, c2, _) = SaleBoard(6.291, 10.7077, 0, 1e9);
         Assert.Equal(6.291 + 10.7077, a2);
         Assert.Equal(a2, c2);
+    }
+
+    /// <summary>(2164) L3：計器の買い手の写し（LdBuyersOf）はエンジンと同じく人数 0 の層を外す。貯蓄 10・20・30（投資家は人数 0）・V 1e6＝生きた買い手 2 層が貯蓄の全てを払う＝実際 30（手の値）・写し＝実際。
+    /// エンジンが旧の規則なら実際 60・写しが旧の規則なら写し 60 で赤（事前登録 m2164 [5] の M1・M2）。</summary>
+    [Fact]
+    public void L3_人数0の層は写しでも買い手でない()
+    {
+        var (act, copy, _) = SaleBoard(10, 20, 30, 1e6, emptyInvestor: true);
+        Assert.True(Math.Abs(act - 30.0) <= 1e-12 * 30.0, $"実際 {act:R}");
+        SameRel(act, copy, "L3");
     }
 }
