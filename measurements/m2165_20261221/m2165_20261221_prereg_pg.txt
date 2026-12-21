@@ -1,0 +1,39 @@
+(2165) c331pg 事前登録（恒等・一掃の名簿の束 10・画面の写し）  作成 12-21 22:1x  モデル Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- シミュのビットは変わらない（腕 Z 段 1 で m2163 と名乗り行を除いて全行一致）。画面の数（兵の目標の行・議会召集の行）は変わる。
+- 浮動小数の順序が変わる箇所：なし。Military.Step の conscriptFrac の 2 行（c.ConscriptionFraction.Value と atWar&&Mobilized の Math.Max）を
+  同じ式のまま関数 ConscriptFracOf(World, Coefficients, bool) へ移すだけ（同じ演算・同じ順）。紙の台本の旧新の食い違い 0。
+
+[2] 消す物と残す物
+消す（名簿 118・119・120・364）
+- Coefficients.p08_audit_soldiers.cs:74 ConscriptionExhaustionWeight（118/119 の行）・:75 ConscriptionFrontStep・:76 ConscriptionEnemyRatioWeight
+- 加えて同じ変更の中で ConscriptionFloorFraction（:73）も消す（名簿の行は無いが、読み手は画面の写しだけで、写しの深さの式が消えると読み手が 0 になる＝使わなくなった値はその変更の中で消す決まり）。
+  → Tests/UnitTypeTests.cs:215 と :544 の名の表から 1 名ずつ消す（名前引きの試験が例外になるため・型の表の 2 行だけ）。
+- App GameViewModel.Politics.cs SoldierTargetNow の深さの塊（fronts・enemyLand・frontDepth・ratioDepth・depth）と写しの conscriptFrac の式。
+  me.WarExhaustion の読みが 1 行消える（廃止済みの名簿 10）→ RetiredNameRosterTests.cs:144 の許可 (WarExhaustion, App, Politics.cs, 1) の行を消す。
+- App :293-295 破産による議会の召集の旧い式（AusterityIntensity>0.5・(A-0.5)*2・〈発火の下限 50%〉の文）。
+  本体 CrownParliament.cs:14-20 の比例の式（SummonParliamentRate * s * max(0, DebtGrip - ParliamentControl)・s=利払い÷歳入÷MaxInterestShareOfRevenue）を
+  World の公開の値と PowerShares.DebtGrip（internal・App に InternalsVisibleTo あり）で読んで出す。CrownParliament.cs は触らない（c0 の持ち物）。閾値は画面に出さない。
+- 係数の名の読み手の掃除：scripts/instruments/flags/flag_life.tsv の 2 行（ConscriptionExhaustionWeight・ConscriptionEnemyRatioWeight）。
+足す（SimCore 1 関数）
+- Military.cs に internal static double ConscriptFracOf(World w, Coefficients c, bool atWar)（読むだけ）。Military.Step がこれを呼び、App も同じ口を呼ぶ。
+残す（この束の外）：purge_touch が出す p08 の他の行は報告に〈消さない理由〉を 1 行ずつ。scripts/instruments/c201cd・r1074 の過去の台本と measurements の過去の出力は履歴として残す。docs の履歴（Military.cs.md・Diplomacy.cs.md・実装ログ）は過去の記述として残す。
+読み手の grep（547bf64bc・名ごと）：SimCore＝宣言だけ・Runner 0・Display 0・App＝Politics.cs:713/715/716 だけ・Tests＝UnitTypeTests の Floor 2 行だけ・POB_COEF の台本 0（scripts は上の過去台本と flag_life.tsv だけ）・SaveGame は反射（欄ごと消えるので追加の分岐なし）。
+他の線との重なり：ep は LandSale.cs 系・c0 は Diplomacy/CrownParliament/CapitalMarket/Territory/EconomyStep。Coefficients.p08 は自分の 4 行だけ。重なり 0。
+SimCore の差：Coefficients.p08 の 4 行の宣言＋Military.cs の関数 1 つ。
+
+[3] 足す試験と突然変異
+- Tests/ConscriptFracOfTests.cs（新）：①平時は ConscriptionFraction ②戦時で総動員でなければ ConscriptionFraction のまま（厭戦・敵の比に依らない）③戦時で総動員なら max(ConscriptionFraction, MobilizationConscriptFrac) ④画面の SoldierTargetNow のソースが Military.ConscriptFracOf を呼び ConscriptionFrontStep 等・WarExhaustion を含まない（走査・対照＝呼びが 1 件ある）。期待値は係数の値から直に書く（関数の式を写さない）。
+  突然変異：M1＝関数に厭戦の項（床と深さ）を戻す→①〜③で赤。M2＝画面の写しへ深さの 1 項を戻す→④で赤。M3＝Mobilized の max を落とす→③で赤。
+- 破産召集の行：Tests.Ui 側に画面の式が本体と同じ値を出す試験は、画面が private でも出る PowerShiftRow の取り方が無ければ走査（④と同じ型）で〈AusterityIntensity>0.5 と 発火の下限 を含まない・DebtGrip を読む〉を確かめる。突然変異 M4＝旧の式を戻す→赤。
+- ㉘ 走査の番人の束：RetiredNameRosterTests に名 4 つ（DeletedCs2165）を足す。許可表の WarExhaustion の App の 1 行を消す（件数 1→0）。書き換える件数の予言（㉑）＝RetiredNameRosterTests 2 か所・UnitTypeTests 2 行・DormantIdentityTests 0・WriterRatchetTests 0・route_anchors 0・MoneyStock の件数 0・工業化度の読み手の許可表 0。書き換えは名簿の許可表（★(764) の件数の番人）だけで、機構の Assert には触れない。
+- 書き換える試験の数：2 ファイル（4 行）・足す試験 1 ファイル（約 5 本）。Tests.Ui は書き換え 0（SoldierTargetNow を呼ぶ試験は 0・grep 済み）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+--tests-delta +5  （足す試験の本数・合流が --list-tests で数え直す）
+素の 5 種・計器つき 10 種が m2163 と名乗り行を除いて全行一致。計器の表の差 0（計器・表示の台帳には触れない）。--grown-ok・--added-tables・--cost-allow は無し。
+注意：Military.cs の行がずれても [CallerLineNumber] の計器の鍵は Military.cs を使わない見込み（grep で確かめる・ずれたら既知の揺れとして腕 Z が示す）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ ConscriptFracOf の移し替えを外して報告に回す（係数 3 つと画面の消去は残る）。
+自前の ident・素の 5 種・計器つき 10 種は回さない。フルスイートは最後の形で 1 回（SKIPINS=1）。画面は起動しない・撮影しない。
