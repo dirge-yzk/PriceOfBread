@@ -1,0 +1,43 @@
+(2176) 統計の道具の線 1（恒等・台本と docs）の事前登録（実装の前に単独でコミット・すぐ push）。書き手 Sonnet 5.5（線 c333st）。枝 c333st・基点 116fee857（origin/main）。設計 D:/PoB_work/spare_1205/root1221_statkit.md（版 2）の線 1 と 0 の 204。仮番号 (2176)。
+
+[1] 恒等の線・予言 0
+- 触るのは scripts と docs と measurements だけ。SimCore・Tests・Runner・App・Display の差は 0 行（git diff --stat 116fee857 -- PriceOfBread.* が空）。C# と成績表の字と計器に触れない。
+- 注とコメントだけの線ではない（新しい .py を足す）が、エンジンの軌道に関わる物は 0。自前の ident・フルスイートは回さない（合流の腕 Z が判定する）。回すのはビルドと ㉘ の束（ソースを走査する番人。GoodIdGuardTests の Python の規則③を含む）だけ。
+- 浮動小数の順序が変わる箇所：SimCore に 0 行なので無し。道具（Python）の中の足す順は軌道に関係しない。紙の台本で旧と新を比べる箇所は 0。
+
+[2] 足す物と直す物（消す物は無い）
+- 新：scripts/instruments/tools/statkit.py（動詞 selftest・seedtab・base・cmp・rare）・scripts/instruments/tools/statkit_selftest.txt。標準のライブラリだけ。財の番号を数字で書かない。国の名簿を書かない。
+- 新：scripts/instruments/c333st/read_m2167.sh（m2167/read_m2167.sh の写し＋段 seedtab と base を READDONE の前に足す・頭の注に 1 行〈読み手を写す時は seedtab と base の行を消さない・写す元は origin/main の最新の m 番号の読み手〉）。元の m2167/read_m2167.sh は変えない。基線の表の段は始めに前の回の seedtab.tsv を消す（兄弟の古い表を読まない）。
+- 新：measurements/m2167_20261221/seedtab_m2167.tsv・statkit_m2167.txt（M は m2167 の軌道・S11 は m2163 の軌道で、表の頭に書く）。measurements/m2146_20261221/ の G2 の照合の出力（statkit_g2_m2146.txt）。G1・G3・G4 の出力（statkit_g_mut.txt）。
+- 直す：docs/README.md（測定の作法の表の揺れの行と〈捨ててよい腕〉の行・止める規則の行の後に cmp の 1 行・止める線の本文の括弧〈その線が原因と読めた件だけで止める〉を冒頭の〈空洞化は含まない〉にそろえる・止める線の表の行の空洞化と 248.5）。docs/README_線の担当.md の同じ行の抜き出し。docs/機能の台帳.md に道具の行を 1 行。
+- 読み手の grep（消す名が無いので参考）：statkit は repo の中で 0 件（git grep）。read_m2167.sh を呼ぶのは合流の台本だけ（写して名を替える）。〔履歴〕の印の数（docs 全体）は前後で同じ（G の門）。
+- 他の線との重なり：README.md は st だけ（指示）。Fiscal.cs・Simulation.cs・RetiredNameRosterTests は触れない（tx と lg の持ち物）。scripts/instruments/c333st/ は st だけ。重なり 0。
+- ㉘ の点検（SimCore を触れないので前後で同じ）：new MoneyStock( の件数 62（SimCore の grep・116fee857）・route_anchors.tsv は無い（0 行）・WriterRatchetTests の宣言の表は触れない。書き換える静的な件数の番人 0 件（㉑ の予言：書き換える件数 0）。
+
+[3] 足す試験（C# の試験は足さない＝Tests の差 0）と突然変異
+- 道具の自分の確かめ statkit.py selftest（G1）。突然変異：t 点の関数の自由度を 1 ずらす写し・並べ替えの全数の数え上げを 1 通り落とす写し・m の導きの比較の向きを替えた写し（どれも selftest が終了コード 1）。
+- G3（seedtab の照合の突然変異）：成績表の〈ハーネス不合格を含む試合: k/N〉の k を 1 つ書き換えた写し・〈seeds a..b〉の起点をずらした写し・戦争の数の行を 1 つ書き換えた wars の写し。どれも seedtab が終了コード 1。
+- G4（cmp の git の盤）：一時のフォルダに小さい git の盤を作る。正しい盤（事前登録を先にコミット）は 0。(a) 事前登録が腕の成績表を足したコミットの祖先でない・(b) 事前登録のファイルが間に書き換わっている・(c) 半分の表のタグが事前登録の基線の名と合わない。どれも 1。
+- 突然変異の出力は measurements/ にコミット（statkit_g_mut.txt）。門ごとにどの突然変異で赤かを表で書く（㉚）：G1←t 点・数え上げ・m／G3←上の 3 件／G4←(a)(b)(c)／G7←読み手に段を足さない写し（seedtab.tsv が出ない）。
+
+[4] 腕 Z（合流が回す・宣言は ident.sh の旗の字のまま）
+- 宣言：無し（--grown-ok・--added-tables・--cost-allow・--tests-delta は付けない＝Tests の差 0）。素の 5 種・計器つき 10 種が m2167 と名乗り行を除いて全行一致。計器の表の差は 0（計器・表示の台帳に触れない）。腕 Z は全部の表で回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+門と予言
+- G1：statkit.py selftest が終了コード 0。t の上側 2.5% 点（自由度 9・18・19）＝2.26216・2.10092・2.09302・上側 20% 点（自由度 18）＝0.86205・0 件の上限（20 種 0.13911・10 種 0.25887）・並べ替え（小さい盤 両側 p＝0.1・全数 両側 p＝2/184756）・m＝4（水準 5%）・見分けられる最小の変化 1.32508（比べる幅 ±0.5×10^-5）・seedtab の読み。
+- G2：seedtab を m2146 の M（b10_20261221_m2146_ins と readM）と S11（b10s11_20261221_m2146_ins と readS11）に当て、A-4 の照合が全て緑。base の 20 種で exact の平均 45.4・near の平均 89.95（それぞれ .cost の〈揺れ:〉の平均の平均との差 0.1 以下）・ハーネス不合格 1/20（0/10 と 1/10）。標準偏差（exact 3.35・near 2.6）は記録として並べるだけ（門にしない）。
+- G3・G4：上の突然変異で赤（終了コード 1）。
+- G5：㉘ の束（GoodIdGuardTests の Python の規則③を含む）が緑。
+- G6：腕 Z は全行一致（合流）。
+- G7：直した読み手を環境 ST で 1〜2 段に絞り、keep_2167/base_ins と m2167 の M の成績表を渡して通す＝seedtab.tsv が出て（絞った分は〈欠け〉）、stages.txt に seedtab の rc の行がある。
+- 〔履歴〕の印の数が前後で同じ。SimCore・Tests の差が 0 行。
+- 時間の予言：seedtab は 1 つの走りで 5 秒未満・base は 5 秒未満・cmp の全数の数え上げは 1 値あたり数秒（推測）。
+- 止める線：G2 の照合が合わなければ、照合を緩めずに止める（読み違いか、本当の食い違いかを分けて書く）。G1 の t の点が幅で合わない時も止める。
+
+0 の 204（README の止める線の古い字）
+- 止める線の表（README.md の ★★ 止める線の行）の〈州の空洞化〉と〈上限（248.5 秒）〉を、本文（止める線は次だけ）と同じ扱いにそろえる：空洞化は記録の段で件ごとに振り分けて起票・上限は MultiNationSim.cs の BudgetLimitEstSeconds を名で指し名目で読む。本文の括弧〈その線が原因と読めた件だけで止める〉を冒頭の〈空洞化は含まない〉にそろえる。README_線の担当.md の同じ字も。
+- 入れない物：線 2（硬性ゲートの 2 行・Runner）・C#・00一覧・実装ログ・CURRENT。
+
+名簿：purge_touch は SimCore に触れないので 0 行の見込み。出たら 1 行ずつ報告に書く。
