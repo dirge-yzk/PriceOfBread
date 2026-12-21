@@ -1,0 +1,27 @@
+seeds	1-10
+rowsAll	base=8509150	arm=8541130
+empty	base=2942472	arm=3007969
+emptyRentPos	base=21399	arm=24103
+emptyRentPosAbs	base=15747	arm=24082
+emptyRentPosLocal	base=5644	arm=2
+emptyRentPosNoAbs	base=8	arm=19
+rentLocalSum	base=2.518183544729041	arm=11.369673314
+rentAbsSum	base=919346.694470748	arm=1959707.6392572846
+rentNoAbsSum	base=182.66148474618012	arm=361.52074158573254
+emptyLandSaleTop	base=131	arm=0
+emptyLandSaleTopSum	base=0.20878029408787313	arm=0.0
+emptyLandSaleTopGenuine	base=131	arm=0
+emptyLandSaleTopMidQ	base=0	arm=0
+saleEvents	base=362727.0	arm=352528.0
+salePaid	base=26377.248257313924	arm=27468.488215735026
+unpaidCap	base=403.9769118179234	arm=1547.534707834559
+blockNoBuyer	base=405.53260352987155	arm=893.5457385683362
+emptyClaimMonths	base=27808.0	arm=2553.0
+copyMaxRel	base=0.0	arm=0.0
+seedsWithEmptyBuy	base=10	arm=0
+arm_perSeed_emptyLandSaleTop	1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+G1	PASS	armGenuine=0	armMidQ(rec)=0	baseGenuine=131	baseMidQ=0
+G2	PASS	armMax=0.0
+rec_pred2_emptyRentPosDrop	-2704	limit(baseLocal+NoAbs)=5652
+rec_rare	emptyLandSaleBuy	arm 0/10	base 10/10
+VERDICT	PASS
