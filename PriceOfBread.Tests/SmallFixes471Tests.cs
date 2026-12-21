@@ -338,24 +338,6 @@ public class SmallFixes471Tests
     }
 
     [Fact]
-    public void 月初の床は家計の与信の分岐の前_負の穴を借りて埋めて買う形を避ける()
-    {
-        // 残りの予算 −5e4 の POP は、床が無いと shortfall = (desired − 負の予算/値段)×値段 に負の穴の分が乗る＝その分まで借りる。床があると月初に 0 へ止まるので、借りる額は貯蓄 0 の POP と同じ。
-        long debtOf(double savings)
-        {
-            var (r, w, p) = BudgetBoard(savings, buyer: true);   // (2104) c315ss ㊴ 母集合：自給で主食の満ちた農家の層は買う穴が無く借りない＝主食を市場で買う層で見る
-            w.Coef.PopDebtDriven = 1; w.Coef.HouseholdCreditMonths = 12;
-            p.LastEarnedPerMonth = new MoneyPerMonth(1e9);   // 枠は大きい（借りる額は shortfall で決まる）
-            double d0 = p.Debt.Value;
-            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            return (long)Math.Round((p.Debt.Value - d0) * 1000);
-        }
-        long dNeg = debtOf(-5e4), dZero = debtOf(0);
-        Assert.True(dZero > 0, "前提が崩れた：貯蓄 0 の POP が借りない（与信の分岐に入っていない）");
-        Assert.Equal(dZero, dNeg);
-    }
-
-    [Fact]
     public void 立場の土台の高齢は兵士の老年と兵士の人口を分子と分母の両方に数える()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());

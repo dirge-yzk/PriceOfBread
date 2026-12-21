@@ -1505,21 +1505,7 @@ public static class EconomyStep
                     if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? DetMath.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
                     // 〔履歴 EconomyStep.cs#223〕
                     // (1935) 主食の買い占め（PanicBuyWeight〔履歴 EconomyStep.cs#224〕）は頭（StapleTwoTierHead）で主食の格の財だけに掛けた（肉 3 財には掛けない）。
-                    // **主食が買えないとき借りて買う**（質屋・掛け売り）。〔履歴 EconomyStep.cs#225〕
-                    if (coef.PopDebtDriven > 0 && coef.HouseholdCreditMonths > 0 && bank is not null && world is not null
-                        && food)
-                    {
-                        double shortfall = scratch.F2Short[pIdx]; scratch.F2Short[pIdx] = 0;   // (1714) 旗 1＝安い食の費用に届かない分 C_min−B だけを POP ごとに 1 回（好む食のためには借りない）
-                        if (shortfall > 0)
-                        {
-                            double creditCap = coef.HouseholdCreditMonths * Math.Max(0, p.LastEarnedPerMonth.Value) - p.Debt.Value;   // 枠＝前月所得の倍数（既存債務を差し引く）。★当月 Earned は Run 冒頭でゼロ化済み＝前月の LastEarnedPerMonth を読む
-                            double borrow = Math.Min(shortfall, Math.Max(0, creditCap));
-                            if (borrow > 0)
-                            {
-                                Bank.Lend(world, p, borrow); p.RemainingBudget += borrow;   // 債務の記録・預金・家計の与信を同じ額で（Bank.Lend の1本）
-                            }
-                        }
-                    }
+                    // 〔履歴 EconomyStep.cs#225〕（主食が買えないときの借りの入口は消した）
                     double affordable = (resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget) / buyerPrice;   // 税込みの実効価格で買える量（(2061) 家計の順で前にあってまだ清算していない財の取り置きを除く）
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
                     demand = Math.Min(desired, affordable);

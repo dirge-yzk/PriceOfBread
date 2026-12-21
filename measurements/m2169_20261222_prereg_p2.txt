@@ -1,0 +1,39 @@
+m2169 事前登録 c332p2（波332・恒等・一掃の名簿の束 2）  2026-12-22 00:5x  署名 Claude Sonnet 5.5
+基線 fcf30c0ad（m2167）。実装の前の単独コミット。
+
+[1] 恒等の線・予言 0
+- 家計と空の層の借りの死んだ旗 5 本を旗ごと消す（名簿 41・453・454・作者 12-14 A087）。
+- 5 本はどれも既定 0（PopDebtDriven・DebtRepayFrac・DebtRuinRatio・HouseholdCreditMonths は初期化子なし＝0・EmptyPopDebtFirst=0.0）。旗 0 の道だけが残るのでビットは一致するはず。
+- 浮動小数の順序が変わる箇所：なし（消す枝は旗 0 で通らない。FallDepth の shock 引数は常に false の形なので、式 (threshold-pc)/threshold の形はそのまま）。
+- 既知の揺れ（宣言）：Simulation.cs の RepayHouseholdDebt の呼び（:1884）と定義（:2372〜）を消すので、その後ろの行がずれる＝[CallerLineNumber] を鍵に持つ計器の表（cearn_s の経路など）の鍵が変わりうる。EconomyStep.cs :1509〜1520 の消しで EconomyStep の後ろの行もずれる。
+
+[2] 消す物と残す物
+消す（定義と読み手）：
+- Coefficients.p03_debt_money.cs:8〜11 の 4 本（PopDebtDriven・DebtRepayFrac・DebtRuinRatio・HouseholdCreditMonths）と見出しの注。
+- Coefficients.p10_ai_silver_overrides.cs:16 EmptyPopDebtFirst。
+- EconomyStep.cs:1509〜1520（主食の借りの入口）。
+- Meritocracy.cs:210〜211 debtRuined と、行き先が無くなった FallDepth の shock 引数（常に false）。
+- Simulation.cs:1884 の呼びと RepayHouseholdDebt（:2372〜）。:2400〜2402 の注（PopDebtDriven の名を持つ）。
+- EmptyPopEstate.cs:17 の旗の枝（債務を貯蓄から返す一文）。
+- Display/FiscalTables.cs:269 HouseholdLoanVisible と :308 の householdLoan の行。
+読み手の grep（fcf30c0ad・名前 7 つ）：SimCore＝上の行だけ・Runner 0・App 0・Display＝FiscalTables 2 行・Tests＝EmptyPopDebtFirstTests.cs（丸ごと）・BillBlockedColumnsTests.cs:103・SmallFixes471Tests.cs:347・StapleBudgetBindTests:428・StapleLambdaFlowTests:182・StapleSpreadTests:199,215,293,385,431,476・StapleTwoSidedTests:282・DormantIdentityTests:135,180,248〜251・scripts＝古い mut・scan の台本と flag_life.tsv など（履歴・読むだけで走らない物は残す・suite/filters.sh の束の名だけ直す）・measurements の台本 0・POB_COEF の名前＝上の旗 5 本（消すと無い名＝例外・台本に使う物は 0 を確認）・SaveGame は欄をリフレクションで触るが旗は係数＝セーブの欄に無い。
+残す：
+- Pop.Debt の欄：書き手 Bank.Lend（商人の手形 BilateralMarket:1209・資本の与信 Credit）・Model.cs の移し・Territory・MultiNationSim:1523・GovernanceSnapshot:57 が生きている＝残す。
+- EconomyStep の F2Short（:68・:2840・:2909）：書くだけの欄になるが、:1509〜1520 の外は触れない指示なので残し、次の波へ申し送る。
+- 計器 EstateRepay と cearn_s の列（estateDebtSettledPerQuarter ほか）：計器の持ち主の外・常に 0 になる＝次の波へ申し送る。
+- 銀行の信用（Credit・CapitalMarket）・空の層の相続の段 (2)・束 1 は入れない。
+他の線との重なり：we は Simulation.cs:1537・RetiredNameRosterTests（行を足す）・DormantIdentityTests（自分の行だけ）。こちらは Simulation.cs:1884 と :2372〜だけ。名簿の行は両方の中身を残して解く。r3 は Simulation.cs:432 と代わりの作り方の行。sz は重ならない。
+
+[3] 試験
+- 消す：EmptyPopDebtFirstTests.cs の 7 本・SmallFixes471Tests の月初の床の 1 本（借りの道を通す・道ごと消える）・StapleLambdaFlowTests.G3 の 1 本（借りの入口の道）＝計 9 本。Tests の数の差 −9。
+- 書き換え：BillBlockedColumnsTests.cs:103 の旗 {0,1} の繰り返しを旗の無い 1 回に（旗 0 の側の Assert を残す・旗 1 の側 EstDebtSettled=7 は道ごと消える）。noDebt の置き方（Staple 系 5 ファイル 9 行）は引数を null にして外す。DormantIdentityTests の 4 行を消す。
+- 足す：RetiredNameRosterTests の名簿に 1 行（旗 5 本・RepayHouseholdDebt・HouseholdLoanVisible）＝既存の番人 廃止した名を読む行の数は名簿の許可表のとおり が見張る。新しい Fact は足さない。
+- 突然変異：名簿に足した名を 1 つ本体に戻す（Coefficients.p03 に public double DebtRuinRatio; を戻す）→ 番人が赤。何もしない実装（名簿だけ足して本体に名を残す）で赤。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表＝触れない・new MoneyStock( の件数＝消す枝に無い（今 62 で変わらない予言）・route_anchors.tsv の鍵の行＝Simulation.cs の行のずれ分だけ鍵が動く可能性を宣言・WriterRatchetTests の宣言の表＝計算量に触れないが、EconomyStep と Simulation の行の数が変わるので件数の表が動くなら ★(749) の範囲で書き換え、列挙する。書き換える件数の予言（㉑）：RetiredNameRosterTests 許可表 0 行・WriterRatchet 0〜表の取り直し 1 行。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+--tests-delta -9　（--grown-ok・--added-tables・--cost-allow は無し・行のずれによる計器の表の鍵の揺れは既知として扱う）
+素の 5 種・計器つき 10 種が m2167（M：b10_20261221_m2167_ins・素：b5_20261221_m2167）と名乗り行を除いて全行一致。計器の表は触れない（鍵のずれだけ）＝腕 Z を全部の表で回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す。
+自前の ident・腕は回さない。全試験（SKIPINS=1）は最後の形で 1 回だけ。

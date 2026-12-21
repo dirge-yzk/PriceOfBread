@@ -1881,7 +1881,6 @@ public sealed class Simulation
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
-                RepayHouseholdDebt(r);   // ★出口：返済規律（消費の前・Savings 自体を削る。下の定義を見よ）
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
                 EconomyStep.Run(r, World.Coef, techProd, World.Bank, World);   // §9-A/B/C（active 地域ごと）
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
@@ -2366,21 +2365,7 @@ public sealed class Simulation
         return sold;
     }
 
-    /// <summary>
-    /// 黒字が出たらまず返す。〔履歴 Simulation.cs#335〕
-    /// </summary>
-    private void RepayHouseholdDebt(Region r)
-    {
-        if (!(World.Coef.PopDebtDriven > 0) || !(World.Coef.DebtRepayFrac > 0) || World.Bank is null) return;
-        foreach (var p in r.Pops)
-        {
-            if (!(p.Debt.Value > 0)) continue;   // ⚠否定形＝NaN も飛ばす
-            double pay = Math.Min(p.Debt.Value, Math.Max(0, p.Savings.Value) * World.Coef.DebtRepayFrac);
-            if (!(pay > 0)) continue;
-            Bank.Lend(World, p, -pay);   // 返済＝貸しの逆（Bank.Lend の1本）
-        }
-    }
-
+    // 〔履歴 Simulation.cs#335〕（黒字からの家計の借りの返済は旗ごと消した）
     /// <summary>
     ///  損失吸収の脆さの会計（§9-C 拡張）：月次の全フロー後、損失で貯蓄が負になった pop の不足を信用（借入）で埋める。〔履歴 Simulation.cs#336〕
     /// </summary>
@@ -2398,8 +2383,7 @@ public sealed class Simulation
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録
-                    // 消えた赤字のうち個人が背負う割合（分担率 PopDebtLossShare・既定 0＝休眠の枝で p.Debt に 0 を足すだけ）は (1664) で消した。〔履歴 Simulation.cs#338〕
-                    // 主旗 PopDebtDriven の下で個人へ負債を回す形は、旗を点ける時に分担率の置き方から決め直す（行数はここで保つ＝[CallerLineNumber] の鍵）。
+                    // 〔履歴 Simulation.cs#338〕（個人へ負債を回す形は旗ごと消した）
                 }
         // ★E6：負の分だけ与信を償却（基礎貨幣は償却の額だけ上がり、非常発行が同じ額だけ台帳に積まれる＝保存量は動かない）。
         //   ⚠NaN は比較が偽＝何もしない（否定形の門）。償却の後の基礎貨幣＝0（与信が足りれば）か国庫の負の分（与信を全部消しても残る分）。

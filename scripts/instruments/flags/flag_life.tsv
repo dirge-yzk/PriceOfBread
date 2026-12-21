@@ -13,10 +13,6 @@ CriminalClassEnabled	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:19 ／ S
 FertilityBase	1	重み	-	-	-			
 ReservationWageRisePerDay	1	重み	-	-	-			
 LandTaxPhiMove	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:91 ／ EconomyStep.cs:648・Government.cs:151・World.cs:376 ／ 土地税の基準を動かす ／／ 3-1. 器（本文で名指し）
-PopDebtDriven	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p03（行は未確認） ／ EconomyStep.cs:1532・Meritocracy.cs:217・Simulation.cs:2424・:2452・FiscalTables.cs:252 ／ 家計の借金で動く〈推測〉 ／／ 3-1. 器（本文で名指し）
-DebtRepayFrac	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で名指し）
-DebtRuinRatio	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で名指し）
-HouseholdCreditMonths	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で名指し）
 MilitaryCadrePayRatio	1	重み	-	-	-			
 PolicyRateCapitalDraw	1	重み	-	-	-			
 OverheatFragilityThreshold	1	重み	-	-	-			
@@ -62,7 +58,6 @@ SeizureResistanceWeight	1	重み	-	-	-
 SeizureInvestmentChill	1	重み	-	-	-			
 PrivilegeLedgerEnabled	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:13 ／ EconomyStep.cs:663・:1747・:1751・:1760・Fiscal.cs:44・:63・:76・:77 ／ 特権の記帳 ／／ 3-1. 器（本文で名指し）
 PrivilegeMonopolyInLedger	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:15 ／ EconomyStep.cs:1759・:1760 ／ 独占を記帳する ／／ 3-1. 器（本文で名指し）
-EmptyPopDebtFirst	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:18 ／ EmptyPopEstate.cs:17 ／ 空の層の遺産を借金から先に ／／ 3-1. 器（本文で名指し）
 CapitalControlPrefScale	1	重み	-	-	-			
 SilverParityDemandWeighted	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:41 ／ MultiNationSim.cs:736 ／ 銀の平価を需要で重みづけ ／／ 3-1. 器（本文で名指し）
 MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
