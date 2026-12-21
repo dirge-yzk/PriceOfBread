@@ -1,0 +1,40 @@
+# (1426) split suite 木=/d/PoB_work/wt_c332we HEAD=8fefee4cd 2026-12-22 01:08:14
+list-tests Tests(Category!=FullLength)=4005 分け: H1=36 H2=94 I1=341 I2=443 R=3091 分けの和=4005 Tests.Ui=367 和=4372 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 8 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 530 秒
+Tests H2 rc=1 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 7 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 438 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   341、スキップ:     0、合計:   341、期間: 8 m 40 s - PriceOfBread.Tests.dll (net10.0) 壁 526 秒
+Tests I2 rc=1 失敗!   -失敗:     4、合格:   439、スキップ:     0、合計:   443、期間: 9 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 557 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  3089、スキップ:     0、合計:  3091、期間: 20 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 1263 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1263 秒
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes [4 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2306331) [2 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 1625273) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1118) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 3318) [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [286 ms]
+  失敗 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである [1 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   366、スキップ:     0、合計:   367、期間: 2 m 24 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTests.callarms全ては進める間に立つ参戦要請へ同じ答えを置く [5 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 22 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 138・その月の額の和 4222 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 92・失敗 1・スキップ 1
+trx tests_I1.trx：合計 341・合格 341・失敗 0・スキップ 0
+trx tests_I2.trx：合計 443・合格 439・失敗 4・スキップ 0
+trx tests_R.trx：合計 3091・合格 3089・失敗 2・スキップ 0
+trx ui.trx：合計 367・合格 366・失敗 1・スキップ 0
+和：合計 4372・合格 4363・失敗 8・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである;PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.PlayHarnessTests.callarms全ては進める間に立つ参戦要請へ同じ答えを置く;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2306331);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 3318);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 1625273);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1118)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4372・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-22 01:41:00
+
+# 起動 01:08・終わり 01:41（同時に走っていた重い仕事：この木の分けたスイートの組だけ・他の担当の数は読んでいない）
+# 赤 8 本は追記 3 の区分で試験だけを直した（頭 adf6e3521・SimCore の差分 0 行＝回し直しはクラスだけ）
+# 赤だったクラスの回し直し：Tests 4 クラス 合計 169・合格 168・スキップ 1・失敗 0／Tests.Ui PlayHarnessTests 合計 50・合格 50・失敗 0
