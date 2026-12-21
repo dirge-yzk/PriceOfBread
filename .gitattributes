@@ -1,3 +1,13 @@
 * -text
 # (728) 追記だけの記録＝両側が末尾に節を足した合流で衝突させず、両側の行を残す（merge=union）。前提＝実装ログは末尾への追記だけ（既存の行を書き換えない＝両側が同じ行を書き換えると両方の版が黙って二重に残る）。00一覧は行を書き換えるので union にしない。
 docs/202609/99_実装ログ_20260903.md merge=union
+# (tools1222) 新しく書く記録と台本は commit の時に LF へ直す（text=auto＝索引が既に CRLF を持つ物は変換しない＝既存の CRLF の道は変更ありに見えない・索引が LF の物へ CRLF が混じった時だけ LF に戻る・.manifest・.cs・.json は対象外＝SOURCE-HASH とマニフェストのバイトを触らない）。
+measurements/**/*.txt text=auto eol=lf
+measurements/**/*.tsv text=auto eol=lf
+measurements/**/*.md text=auto eol=lf
+scripts/**/*.sh text=auto eol=lf
+scripts/**/*.py text=auto eol=lf
+scripts/**/*.txt text=auto eol=lf
+scripts/**/*.tsv text=auto eol=lf
+scripts/**/*.md text=auto eol=lf
+scripts/**/*.ps1 text=auto eol=lf
