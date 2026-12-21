@@ -1,0 +1,34 @@
+(2152) c327ls 事前登録（実装の前に単独でコミット・push）。恒等の線（試験と計器の列だけ）。
+
+[1] 恒等の線・予言 0
+- 土地の公売の試験 T5 の前提の 1 行（LandsaleInstrumentTests.cs:137〈rp1NationMonths の国ごとの和＞0〉）は機構の性質ではなく、軌道に依る試験の当たりの前提。
+  理由：英仏 4 四半期の実走で、土地税を払う層の払える割合が全て 1 の月が国ごとに 1 か月以上あることを要求する。軌道が変わると 0 に落ちる（reads2_187 §1：国×四半期の全額を払えた月）。
+  m2146 の木での数の予言：英 2〜7・仏 1。結果を見た後に閾値を緩めない（この行は外して手作りの盤面へ移す）。
+- 外す物：:137 の 1 行だけ。注に〈等式の門（:133）と和の写し（:141〜142）は手作りの盤面が受け持つ。実走では当たる月が 0 の時に空回りする〉と書く。向き・件数の下限・輸出の地代の一致は実走のまま。
+- 足す列：landsale_s の見出しの末尾に 1 列 emptyLandClaimPopMonths（同じ走査の中で w.LandTax>1e-9 かつ landBase>0 かつ p.Size<=1e-12 の層×月・四半期の和）。42→43 列。既存 42 列の順と中身は動かさない。
+- 計算の順序は変えない（新しい列は整数の数え上げだけ。力学の値は書かない）。浮動小数の順序が変わる箇所：0 件。
+
+[2] 消す物と残す物
+- 消す物：LandsaleInstrumentTests.cs:137 の Assert 1 行。
+- 残す物：既存 42 列・T1〜T11 の他の Assert。
+- 足す物：InstrumentsLandsale.cs の LdAcc に MEmpty/QEmpty（long）・見出し・行の書き出し・リセット。LandsaleInstrumentTests.cs に新しい Fact 2 本（T12 手作りの盤面の等式と向き・T13 空の層の列）。T1 は 42→43。
+- 読み手の grep（landsale 見出し・列）：SimCore は InstrumentsLandsale.cs・InstrumentsTg.cs（表の選択だけ）。Tests は LandsaleInstrumentTests.cs・InstrumentHookClosureTests.cs（表名だけ）・LandSaleTests.cs（列を読まない）。scripts/instruments の landsale の読み手は旧の線（c89ls・c90sl・c91lc・c91sl・c115sv ほか）で列を名前で読む＝末尾の足しで壊れない。Runner・App・Display は 0 件。POB_COEF の名前・SaveGame の名前：0 件（新しい欄は計器の ConditionalWeakTable の中だけ・シミュの状態ではない）。
+- 他の線との重なり：c327tc の持ち物は PolicyPoliticsTests.cs・C136Mut.cs＝重ならない。Fiscal.cs・EconomyStep.cs は触らない。
+- 抽象値の一掃の名簿：持ち主のファイルの該当行 0 件（線で grep し直す）。
+
+[3] 足す試験と突然変異
+- T12（手作りの盤面・StepQuarter で回さない）：英 1 国。全ての層の LandRentPerMonth・LandTaxBasisAdjPerMonth を 0 に置き、盤面の州の中だけ受け手の層の地代・LastEarnedPerMonth・貯蓄を置く。割引は既定 0.3・盤面の州の AdminFill＜1。Fiscal.Step を 1 回→Instruments.LandsaleMonth を 1 回→表を 1 行書いて読む。場合 A（全層が払える）：写し＝エンジンの取れた土地税（相対 1e-9）・rp1NationMonths＝1。場合 B（1 層だけ貯蓄が 0 より多く請求より少ない）：写し≦エンジン・写し＜届いた請求。前提の検査：盤面の外で請求の元が正の層 0・LdMul＜1・A で全額を払えた月 1・B で払える割合＜1 の層がちょうど 1。
+- T13：人数 0 の受け手の層を 1 つ置いた盤面で emptyLandClaimPopMonths が月あたり 1。生きた層だけなら 0。
+- 突然変異（--filter で名指しの試験だけ回す）：
+  M1 :156 の claimLand から mul を外す → T12 場合 A の等式が赤。
+  M2 :159 の写しに rp を掛けない → T12 場合 B の向きが赤。
+  M3 新しい列の条件を Size>1e-12 にする → T13 が赤。
+  旗 0 に当たる物は無い（旗を持たない計器の列と試験）。
+- ソースを走査する番人（㉘）：この線は SimCore を計器の列 1 本だけ触る＝走査の束はフルスイートの中で回る。書き換える件数の予言：0。WriterRatchetTests の宣言の表・MoneyStock の件数・route_anchors の鍵の行：触らない。
+- 点の予言：T5 の前提の数（m2146 の木）英 2〜7・仏 1。新しい列の数を m2146 の木と sd の木（origin/c322sd を合わせた使い捨て）で並べるのは記録だけ（門にしない）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+- 段 2・--grown-ok prodcap_s,landsale_s・--tests-delta は足す試験の数（T12・T13 の 2。tc の足す数と合わせて合流が和を渡す）。
+- 予言：.cost の件数の列は全行一致（計器は Instruments.On の時だけ）・推定 254.3 秒のまま・landsale_s は末尾の 1 列の足しだけ・他の表と素の 5 種は全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。止める線：試験の赤・突然変異が赤にならない場合。全試験（SKIPINS=1）は最後の形で 1 回。

@@ -14,7 +14,7 @@ public static partial class Instruments
         + "landClaimDeliveredPerQuarter\tpaidCopyPerQuarter\tengineLandTaxPerQuarter\tpaidCopyOverEngine\tpaidCopyRp1RelDiff\t"
         + "saleExpectedSharePerYear\tsaleIncludedUnpaidPerQuarter\tsaleNetRentPerQuarter\tsaleBlockedNoBuyerPerQuarter\tsaleBlockedNoPricePerQuarter\tsaleLawOpenFlag\tbuyerSavingsCoverShare\tbuyerCountSum\tbuyerFallbackSlotCount\t"
         + "sellerLandRentPerQuarter\texportRentPerQuarter\t"
-        + "saleActualPaidPerQuarter\tsaleCopyPaidPerQuarter\tsaleEventCount\tsalePaidCopyMaxRelDiff\tsaleSlotSumMaxAbsDev\tsaleHeldDropSum\tsalePhiSum\tsaleActualShareNetSum\tsaleActualNetSum\tsaleBuyerCount\tsaleBuyerNonInvestorCount";   // tsaleBuyerNonInvestorCount〔履歴 InstrumentsLandsale.cs#2〕
+        + "saleActualPaidPerQuarter\tsaleCopyPaidPerQuarter\tsaleEventCount\tsalePaidCopyMaxRelDiff\tsaleSlotSumMaxAbsDev\tsaleHeldDropSum\tsalePhiSum\tsaleActualShareNetSum\tsaleActualNetSum\tsaleBuyerCount\tsaleBuyerNonInvestorCount\temptyLandClaimPopMonths";   // tsaleBuyerNonInvestorCount〔履歴 InstrumentsLandsale.cs#2〕
 
     /// <summary>[0,1] へ閉じる（計器の写し・NaN は 0）。</summary>
     internal static double LdClamp01(double x) => !(x > 0) ? 0 : x > 1 ? 1 : x;
@@ -82,11 +82,11 @@ public static partial class Instruments
         // 月の積み
         public double MUnpaid, MPaidCopy, MClaimDelivered, MSellerRent, MInclUnpaid, MInclNetRent, MInclRate, MBlockNoBuyer, MBlockNoPrice, MCoverSavings, MExport;
         public readonly double[] MUnpaidByClass = new double[LdNC];
-        public long MHolders, MPops, MLowRp, MLandLow, MBuyerCount, MFallback;
+        public long MHolders, MPops, MLowRp, MLandLow, MBuyerCount, MFallback, MEmpty;
         // 四半期の和
         public double QUnpaid, QPaidCopy, QClaimDelivered, QEngine, QSellerRent, QInclUnpaid, QInclNetRent, QInclRate, QBlockNoBuyer, QBlockNoPrice, QCoverSavings, QExport;
         public readonly double[] QUnpaidByClass = new double[LdNC];
-        public long QHolders, QPops, QBuyerCount, QFallback; public int Months, ScanMonths, Rp1Months, LowRpMonths; public bool Law;
+        public long QHolders, QPops, QBuyerCount, QFallback, QEmpty; public int Months, ScanMonths, Rp1Months, LowRpMonths; public bool Law;
         public double MaxOver, MaxRp1Rel;
         // Owed〔履歴 InstrumentsLandsale.cs#3〕
         public readonly Dictionary<Pop, double> Owed = new(ReferenceEqualityComparer.Instance);
@@ -107,7 +107,7 @@ public static partial class Instruments
         a.Armed = true;
         a.MUnpaid = a.MPaidCopy = a.MClaimDelivered = a.MSellerRent = a.MInclUnpaid = a.MInclNetRent = a.MInclRate = a.MBlockNoBuyer = a.MBlockNoPrice = a.MCoverSavings = 0;
         System.Array.Clear(a.MUnpaidByClass);
-        a.MHolders = a.MPops = a.MLowRp = a.MLandLow = a.MBuyerCount = a.MFallback = 0;
+        a.MHolders = a.MPops = a.MLowRp = a.MLandLow = a.MBuyerCount = a.MFallback = a.MEmpty = 0;
         a.Owed.Clear();   // Clear〔履歴 InstrumentsLandsale.cs#4〕
         var c = w.Coef;
         double discount = c.PrivilegeTaxDiscount.Value;
@@ -144,6 +144,7 @@ public static partial class Instruments
                 if (w.PollTax > 1e-9 && p.IsCommoner) kPoll = c.PollTaxRate * w.PollTax * p.Size;
                 double landBase = p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value;
                 if (w.LandTax > 1e-9 && landBase > 0) kLand = w.LandTax * landBase * pb;
+                if (w.LandTax > 1e-9 && landBase > 0 && p.Size <= 1e-12) a.MEmpty++;   // 人数 1e-12 以下（EmptyPopEstate の空の層）で土地の請求の元が正の層×月＝記録だけ
                 double full = kInc + kProg + kPoll + kLand;
                 double toState = full * mul;
                 double cut = lord is not null && !ReferenceEquals(lord, p) && full * cutFrac > 1e-12 ? full * cutFrac : 0;
@@ -204,7 +205,7 @@ public static partial class Instruments
         a.QUnpaid += a.MUnpaid; a.QPaidCopy += copy; a.QClaimDelivered += a.MClaimDelivered; a.QEngine += eng; a.QSellerRent += a.MSellerRent;
         a.QInclUnpaid += a.MInclUnpaid; a.QInclNetRent += a.MInclNetRent; a.QInclRate += a.MInclRate; a.QBlockNoBuyer += a.MBlockNoBuyer; a.QBlockNoPrice += a.MBlockNoPrice; a.QCoverSavings += a.MCoverSavings;
         for (int k = 0; k < LdNC; k++) a.QUnpaidByClass[k] += a.MUnpaidByClass[k];
-        a.QHolders += a.MHolders; a.QPops += a.MPops; a.QBuyerCount += a.MBuyerCount; a.QFallback += a.MFallback;
+        a.QHolders += a.MHolders; a.QPops += a.MPops; a.QBuyerCount += a.MBuyerCount; a.QFallback += a.MFallback; a.QEmpty += a.MEmpty;
         a.Law = w.SerfEmancipation >= ReformLevel.Limited;
         if (LsAccs.TryGetValue(w, out var ls)) a.QExport += ls.MExp;   // 輸出の地代の月の積み（LandshareMonth が 0 へ戻す前）
     }
@@ -234,12 +235,12 @@ public static partial class Instruments
                 F(a.QClaimDelivered), F(a.QPaidCopy), F(a.QEngine), F(a.MaxOver), F(a.MaxRp1Rel),
                 F(share), F(a.QInclUnpaid), F(a.QInclNetRent), F(a.QBlockNoBuyer), F(a.QBlockNoPrice), a.Law ? "1" : "0", F(cover), I(a.QBuyerCount), I(a.QFallback),
                 F(a.QSellerRent), F(a.QExport),
-                F(a.QSaleActual), F(a.QSaleCopy), I(a.QSaleEvents), F(a.QSaleMaxRel), F(a.QSaleSlotDev), F(a.QSaleDrop), F(a.QSalePhi), F(a.QSaleShareNet), F(a.QSaleNet), I(a.QSaleBuyers), I(a.QSaleBuyersNonInv),
+                F(a.QSaleActual), F(a.QSaleCopy), I(a.QSaleEvents), F(a.QSaleMaxRel), F(a.QSaleSlotDev), F(a.QSaleDrop), F(a.QSalePhi), F(a.QSaleShareNet), F(a.QSaleNet), I(a.QSaleBuyers), I(a.QSaleBuyersNonInv), I(a.QEmpty),
             };
             sk.W.WriteLine(string.Join('\t', v));
             a.QUnpaid = a.QPaidCopy = a.QClaimDelivered = a.QEngine = a.QSellerRent = a.QInclUnpaid = a.QInclNetRent = a.QInclRate = a.QBlockNoBuyer = a.QBlockNoPrice = a.QCoverSavings = a.QExport = 0;
             System.Array.Clear(a.QUnpaidByClass);
-            a.QHolders = a.QPops = a.QBuyerCount = a.QFallback = 0; a.Months = a.ScanMonths = a.Rp1Months = a.LowRpMonths = 0; a.MaxOver = a.MaxRp1Rel = 0;
+            a.QHolders = a.QPops = a.QBuyerCount = a.QFallback = a.QEmpty = 0; a.Months = a.ScanMonths = a.Rp1Months = a.LowRpMonths = 0; a.MaxOver = a.MaxRp1Rel = 0;
             a.QSaleActual = a.QSaleCopy = a.QSaleMaxRel = a.QSaleSlotDev = a.QSaleDrop = a.QSalePhi = a.QSaleShareNet = a.QSaleNet = 0; a.QSaleEvents = a.QSaleBuyers = a.QSaleBuyersNonInv = 0;   // QSaleActual〔履歴 InstrumentsLandsale.cs#7〕
         }
     }

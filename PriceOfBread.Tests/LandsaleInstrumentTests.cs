@@ -45,12 +45,13 @@ public class LandsaleInstrumentTests
             if (p.LandRentPerMonth.Value > 0 && p.Savings.Value > 0 && !ReferenceEquals(p, sink)) World.Transfer((w, [p]), (w, [sink], [1.0]), p.Savings.Value);
     }
 
-    /// <summary>T1：見出しは 42 列（★(991) 末尾に実際の公売の 11 列を足した＝31→42・事前登録 m991 [4]）・重複なし・先頭 3 列は quarter・year・nation。</summary>
+    /// <summary>T1：見出しは 43 列（★(991) 末尾に実際の公売の 11 列を足した＝31→42・事前登録 m991 [4]・(2152) 末尾に emptyLandClaimPopMonths を足した＝42→43）・重複なし・先頭 3 列は quarter・year・nation。</summary>
     [Fact]
     public void T1_見出し()
     {
         var h = Instruments.LandsaleHeaderText.Split('\t');
-        Assert.Equal(42, h.Length);
+        Assert.Equal(43, h.Length);
+        Assert.Equal("emptyLandClaimPopMonths", h[^1]);
         Assert.Equal(["quarter", "year", "nation"], h[..3]);
         Assert.Equal(h.Length, h.Distinct().Count());
     }
@@ -133,8 +134,7 @@ public class LandsaleInstrumentTests
             Assert.True(D(row, "paidCopyRp1RelDiff") <= 1e-9, $"等式 {row["nation"]} q{row["quarter"]}: {row["paidCopyRp1RelDiff"]}");
             Assert.True(D(row, "scanMonths") > 0 && D(row, "popsScanned") > 0, $"件数の下限（受け口が働いた） {row["nation"]} q{row["quarter"]} scan={row["scanMonths"]} pops={row["popsScanned"]}");
         }
-        foreach (var nat in sale.Select(x => x["nation"]).Distinct())
-            Assert.True(sale.Where(x => x["nation"] == nat).Sum(x => D(x, "rp1NationMonths")) > 0, $"等式の門が一度は働く（土地税を払う POP の rp が全て 1 の月が{nat}にある）");
+        // (2152) 〈土地税を払う層の rp が全て 1 の月が国ごとに 1 か月以上ある〉の前提は軌道に依る当たりの前提（機構の性質ではない）＝外した。等式の門（paidCopyRp1RelDiff）と和の写し（下の 2 行）は手作りの盤面 T12 が受け持つ。実走では当たる月が 0 の時に空回りする。
         Assert.Contains(sale, row => D(row, "landClaimDeliveredPerQuarter") > 0 && D(row, "paidCopyPerQuarter") > 0);
         Assert.Contains(sale, row => D(row, "engineLandTaxPerQuarter") > 0);
         // 写しは取れた額と同じ（rp が全て 1 の四半期では四半期の和も一致）
@@ -174,6 +174,75 @@ public class LandsaleInstrumentTests
             double sum = new[] { "Noble", "Clergy", "Peasant", "Capitalist", "Other" }.Sum(c => D(r, $"unpaidLand{c}PerQuarter")), tot = D(r, "unpaidLandPerQuarter");
             Assert.True(Math.Abs(sum - tot) <= 1e-9 * Math.Max(1.0, tot), $"階級の和 {sum} 総量 {tot}");
         }
+    }
+
+    /// <summary>(2152) 手作りの盤面：英 1 国・全ての層の地代と課税の元を 0 に置き、1 州の層 a・b（と人数 0 の層 e）だけ地代を置く（a 100・b 50・e 70）。割引は既定 0.3・Rule [0.5,0.3,0.1,0.1]・AdminFill 0.5＝届け率 0.635。
+    /// Fiscal.Step を 1 回・LandsaleMonth を 1 回・Quarter で表を 1 行書いて読む（StepQuarter では回さない）。</summary>
+    private static (Dictionary<string, string> Row, double Mul, int OutsideClaimPops) HandBoard(double savB, bool withEmpty)
+    {
+        string dir = Begin();
+        var sim = new MultiNationSim([WorldData.ByName("イギリス")], seed: Seed) { DiplomacyFrozen = true };
+        try
+        {
+            sim.StartWarmup(quartersOverride: 1);
+            var w = sim.Nations[0].World;
+            w.LandTax = 0.3;
+            foreach (var rr in w.Regions) foreach (var p in rr.Pops) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); }
+            var r = w.Regions.First(x => x.Tier != RegionTier.Colonial && x.Pops.Count(p => !p.IsSoldier && !p.IsCriminal && p.Size > 1e-9) >= 3);
+            r.Rule = [0.5, 0.3, 0.1, 0.1]; r.AdminFill = 0.5;
+            var el = r.Pops.Where(p => !p.IsSoldier && !p.IsCriminal && p.Size > 1e-9).Take(3).ToArray();
+            var sink = r.Pops.First(p => !el.Contains(p) && p.Size > 1e-9);
+            void Put(Pop p, double rent, double sav)
+            {
+                p.LandRentPerMonth = new MoneyPerMonth(rent); p.LastEarnedPerMonth = new MoneyPerMonth(0);
+                double had = p.Savings.Value;
+                if (sav < had) World.Transfer((w, [p]), (w, [sink], [1.0]), had - sav); else if (sav > had) World.Transfer((w, [sink]), (w, [p], [1.0]), Math.Min(sav - had, sink.Savings.Value));
+            }
+            Put(el[0], 100, 1e12); Put(el[1], 50, savB);
+            if (withEmpty) { Put(el[2], 70, 1e12); el[2].Size = 0; }
+            int outside = 0;
+            foreach (var rr in w.Regions) foreach (var p in rr.Pops) if ((p.LandRentPerMonth.Value > 0 || p.LandTaxBasisAdjPerMonth.Value > 0) && !el.Contains(p)) outside++;
+            Fiscal.Step(w, w.Coef, 0);
+            Instruments.LandsaleMonth(w);
+            Instruments.Quarter(sim, Seed, 0);
+            double mul = Instruments.LdMul(r.Rule, r.AdminFill, w.Coef.PrivilegeTaxDiscount.Value);
+            End(sim);
+            var rows = Rows(dir, "landsale_s");
+            return (rows.Single(), mul, outside);
+        }
+        catch { End(sim); throw; }
+    }
+
+    /// <summary>T12（(2152)・場合 A・B）：A＝全ての層が払える：写し＝エンジンの取れた土地税（相対 1e-9）・和の写し＝取れた額・rp が全て 1 の月が 1。B＝1 層だけ貯蓄が 0 より多く請求より少ない：写し≦取れた額・写し＜届いた請求。
+    /// 前提の検査：盤面の外で請求の元が正の層 0・届け率＜1・A で全額を払えた月 1・B で未払いの層がちょうど 1。</summary>
+    [Fact]
+    public void T12_手作りの盤面の等式と向き()
+    {
+        var (a, mulA, outA) = HandBoard(1e12, false);
+        Assert.Equal(0, outA); Assert.True(mulA < 1.0, $"届け率 {mulA}");
+        Assert.Equal(1.0, D(a, "rp1NationMonths")); Assert.Equal(0.0, D(a, "lowRpNationMonths"));
+        double eng = D(a, "engineLandTaxPerQuarter"), copy = D(a, "paidCopyPerQuarter");
+        Assert.True(eng > 0 && D(a, "landClaimDeliveredPerQuarter") > 0, "前提：土地税が実際に取れている");
+        Assert.True(Math.Abs(copy - eng) <= 1e-9 * eng, $"和の写し {copy:R} 取れた額 {eng:R}");
+        Assert.True(D(a, "paidCopyRp1RelDiff") <= 1e-9, $"等式 {D(a, "paidCopyRp1RelDiff")}");
+        Assert.True(Math.Abs(D(a, "landClaimDeliveredPerQuarter") - 150 * 0.3 * mulA) <= 1e-9 * 150 * 0.3 * mulA, "届いた請求は手の値 150×0.3×届け率（Closed の層の免税は無い前提）");
+        var (b, mulB, outB) = HandBoard(5, false);
+        Assert.Equal(0, outB); Assert.True(mulB < 1.0);
+        Assert.Equal(1.0, D(b, "unpaidHolderCount"));
+        double engB = D(b, "engineLandTaxPerQuarter"), copyB = D(b, "paidCopyPerQuarter");
+        Assert.True(engB > 0);
+        Assert.True(copyB <= engB * (1 + 1e-9), $"向き 写し {copyB:R} 取れた額 {engB:R}");
+        Assert.True(copyB < D(b, "landClaimDeliveredPerQuarter"), "払えない層の分だけ写しは届いた請求より小さい");
+    }
+
+    /// <summary>T13（(2152)）：人数 0 の受け手の層（地代 70）を 1 つ置くと emptyLandClaimPopMonths が月あたり 1。生きた層だけなら 0。</summary>
+    [Fact]
+    public void T13_空の層の列()
+    {
+        var (e, _, _) = HandBoard(1e12, true);
+        Assert.Equal(1.0, D(e, "emptyLandClaimPopMonths"));
+        var (n, _, _) = HandBoard(1e12, false);
+        Assert.Equal(0.0, D(n, "emptyLandClaimPopMonths"));
     }
 
     /// <summary>★(995) 公売を直接回す盤面（LandSaleTests.Board と同じ型：英の 1 州・POP 0＝売り手・1 聖職・2 担い手・3 投資家・τ 0.1・金利 0.05・売り手の地代 100＝値段 21600・免税 0）。計器は On・未払いは窓で置く。</summary>

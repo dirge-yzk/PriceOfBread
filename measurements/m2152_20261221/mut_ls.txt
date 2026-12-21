@@ -1,0 +1,21 @@
+M1
+  rc
+  1
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.anal
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.anal
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.anal
+  D:\PoB_work\wt_c327ls\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.ana
+M2
+  rc
+  1
+  失敗 PriceOfBread.Tests.LandsaleInstrumentTests.T12_手作りの盤面の等式と向き [599 ms]
+  失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+M3
+  rc
+  1
+  失敗 PriceOfBread.Tests.LandsaleInstrumentTests.T13_空の層の列 [2 s]
+  Assert.Equal() Failure: Values differ
+  失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+restored
