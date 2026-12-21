@@ -1,0 +1,9 @@
+m2159 フルスイート（波329 線 rs・仮番号 (2159)・後半の担当）2026-12-21
+回した木：c329rs の頭 8084ac590（merge c33fb6dfa・軌道の写し 3de45e904・事前登録の追記 2 の後）。SKIPINS=1 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c329rs_work/suite
+起動 16:55:35・終わり 17:24:09（約 29 分）。同時に走っていた重い仕事：起動の直後に 818de2425 の使い捨ての木で試験 1 本（PolicyPoliticsTests の世界の盤・ビルド込みで数分）と、線 ub の担当の仕事（数は分からない）。
+list-tests：Tests(Category!=FullLength) 3984（H1 36・H2 94・I1 340・I2 441・R 3073）＋Tests.Ui 363＝4347（予言 4347 と一致）・FullLength 6（一致）。trx の和 4347・重複 0・欠け 0。
+結果：合格 4345・失敗 1・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS=1 の常のスキップ）。FullLength 6 緑。savetest OK（全 60 カ国一致・最大相対差 0）。leakhunt 完走（保存則違反なし）。㊴ 計器の束 rc=0。
+赤：ProdcapInstrumentTests.P5_労働が足りず材料は足りる行（期待 0.8・実際 0.6）＝試験のバグ〈母集合の取り違え〉（事前登録 追記 3）。
+直し：2a3671cf4（試験だけ・SimCore 0 行）。赤だったクラス ProdcapInstrumentTests だけを回し直した：線の木 6/6 緑・基線の木（818de2425 に同じ試験の写し）6/6 緑。直しを外した形の赤＝上のフルスイートの赤そのもの。
+フルスイートの後の SimCore の差：git diff --stat 8084ac590 HEAD -- PriceOfBread.SimCore は 0 行＝フルスイートは回し直さない（㉜ の改め）。
+税の鎖（PolicyPoliticsTests）・LandsaleInstrumentTests・tc・tg・ls の番人は緑。
