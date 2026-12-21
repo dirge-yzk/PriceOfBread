@@ -1,0 +1,54 @@
+突然変異	クラス	合格	不合格	赤か緑	赤の試験
+base	BuildingGoodBundleTests	3	0	緑	
+base	DiscoveryScoreTests	1	0	緑	
+base	FullChainTests	2	0	緑	
+base	IvfInitialValuesTests	2	0	緑	
+base	OpenRecipeTableTests	4	0	緑	
+base	RecipeOrderLine1Tests	2	0	緑	
+base	RefPriceOpenRecipeTests	10	0	緑	
+base	SulfuricAcidSodaAshTests	1	0	緑	
+M0	BuildingGoodBundleTests	3	0	緑	
+M0	DiscoveryScoreTests	1	0	緑	
+M0	FullChainTests	2	0	緑	
+M0	IvfInitialValuesTests	2	0	緑	
+M0	OpenRecipeTableTests	4	0	緑	
+M0	RecipeOrderLine1Tests	2	0	緑	
+M0	RefPriceOpenRecipeTests	1	9	赤	G3_名指しの値・G1_開いた財の参照は開いた作り方の費用の最小で・G3_名指しの値・G3_名指しの値・M4_閉じた作り方の量は参照を動かさず開いた作り・G3_名指しの値・G3_名指しの値・G3_名指しの値・G3_名指しの値
+M0	SulfuricAcidSodaAshTests	1	0	緑	
+M1	BuildingGoodBundleTests	3	0	緑	
+M1	DiscoveryScoreTests	1	0	緑	
+M1	FullChainTests	2	0	緑	
+M1	IvfInitialValuesTests	2	0	緑	
+M1	OpenRecipeTableTests	4	0	緑	
+M1	RecipeOrderLine1Tests	2	0	緑	
+M1	RefPriceOpenRecipeTests	5	5	赤	G3_名指しの値・G3_名指しの値・G1_開いた財の参照は開いた作り方の費用の最小で・G3_名指しの値・G3_名指しの値
+M1	SulfuricAcidSodaAshTests	1	0	緑	
+M2	BuildingGoodBundleTests	3	0	緑	
+M2	DiscoveryScoreTests	1	0	緑	
+M2	FullChainTests	2	0	緑	
+M2	IvfInitialValuesTests	2	0	緑	
+M2	OpenRecipeTableTests	4	0	緑	
+M2	RecipeOrderLine1Tests	2	0	緑	
+M2	RefPriceOpenRecipeTests	1	9	赤	G3_名指しの値・G3_名指しの値・G1_開いた財の参照は開いた作り方の費用の最小で・G3_名指しの値・G3_名指しの値・G3_名指しの値・G3_名指しの値・M4_閉じた作り方の量は参照を動かさず開いた作り・G3_名指しの値
+M2	SulfuricAcidSodaAshTests	1	0	緑	
+M3	BuildingGoodBundleTests	3	0	緑	
+M3	DiscoveryScoreTests	0	1	赤	一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼
+M3	FullChainTests	2	0	緑	
+M3	IvfInitialValuesTests	2	0	緑	
+M3	OpenRecipeTableTests	4	0	緑	
+M3	RecipeOrderLine1Tests	2	0	緑	
+M3	RefPriceOpenRecipeTests	8	2	赤	G1_開いた財の参照は開いた作り方の費用の最小で・G3_名指しの値
+M3	SulfuricAcidSodaAshTests	1	0	緑	
+M5	BuildingGoodBundleTests	1	2	赤	段の参照の単位費用の順序と手の値・建造物の組の参照価格の合計は鋼の組と揃い_Bun
+M5	DiscoveryScoreTests	0	1	赤	一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼
+M5	FullChainTests	0	2	赤	畳んだ中間財の下流は参照価格を保つ・単離の前は樹皮の粉末が橋になり単離の後は参照価格
+M5	IvfInitialValuesTests	1	1	赤	鋳鉄の機械の参照の費用は既定の機械の近傍
+M5	OpenRecipeTableTests	4	0	緑	
+M5	RecipeOrderLine1Tests	1	1	赤	O1_同じ財の作り方の参照の費用は手で書いた順
+M5	RefPriceOpenRecipeTests	10	0	緑	
+M5	SulfuricAcidSodaAshTests	0	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+# (2183) c335rf 突然変異の結果（木 b1f2bb32c・使い捨ての木 D:/PoB_work/c335rf_work/mut_tree・台本 scripts/instruments/c335rf/mut.sh）。予言（事前登録 4 節）との突き合わせ：
+# M0 予言 G3 7・G1・M4 が赤 → 見た 9 赤（G3 7・G1・M4）＝一致。M1 予言 G3（鋼・小銃）と G1 → 見た G3 4 件と G1＝予言の赤は全て赤（G3 の赤が 2 件多い）。
+# M2 予言 G3 と G1（M4 は緑の見込み）→ 見た G3 7・G1・M4（M4 の末尾の Assert.Equal(式の値, RefPrices) が RefPrices の宣言の突然変異を拾う）＝予言の赤は全て赤・赤が 1 件多い。
+# M3 予言 G1 と G3 の機械 → 見た G1・G3 1 件・DiscoveryScoreTests（機械の既定が選ばれ蒸気機関の既定の参照の費用が上がる）＝予言の赤は全て赤・赤が 1 件多い。
+# M5 予言 書き換えた 8 本が赤 → 見た 8 本が赤（BuildingGoodBundle 2・DiscoveryScore 1・FullChain 2・IvfInitialValues 1・RecipeOrderLine1 1・SulfuricAcidSodaAsh 1）＝一致。base は全て緑（25 本）。

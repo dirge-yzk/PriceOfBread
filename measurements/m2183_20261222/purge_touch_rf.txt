@@ -1,0 +1,70 @@
+# (2183) c335rf purge_touch.py D:/PoB_work/wt_c335rf origin/main HEAD の出力に 1 行ずつ答える（名簿の番号	名	答え）
+# この線の SimCore の差分は Catalog.cs の参照の値段の式・Simulation.cs:1147 の堆肥の 1 行・Coefficients.p08_audit_soldiers.cs:88 の 1 行の削除だけ。下の行は同じファイルにあるだけで差分に触れていない（p08 の :89 より下は行が 1 つ繰り上がる）。CompostLivestockInput の行は名簿に無い。
+4	Industrialization	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+28	Scale100	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+32	dead:Fiscal 切り下げの上限	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+41	器:PopDebtDriven	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+44	AnimalPower	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+45	LandRoomFertility	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+51	FiatInflationPressure	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+53	FoodRatioProductionSmoothed	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+55	Convertibility	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+59	WorkHoursValue	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+60	WomenWageRetention・WomenWageRetention	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+61	ChildLaborLegal・ChildLaborLegal	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+65	FiscalCapacityPerMonth	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+74	WagePremium	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+99	CapacityFromFoodOutput	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+112	ColonyShipOccupyPerDist	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+116	ConquestColonyMilitancy	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+118	ConscriptionEnemyRatioWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+119	ConscriptionExhaustionWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+120	ConscriptionFrontStep	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+132	DevaluationCapFracPerMonth	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+134	DoctorHealthcareSubstitute	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+151	FertilityFloor	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+152	FertilityLitOnset	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+153	FertilityLitSlope	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+155	FisherDeflationFloor	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+157	FoodCapacityWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+158	FoodOutputAnchorProduction	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+162	HealthFillCapacityBonus	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+163	HealthcareCapacityBonus	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+168	ImmigrationReceiveCapPerQuarter	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+186	LandAnchorCapacityWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+187	LandRoomFertilityCap	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+188	LandRoomFertilityWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+189	LandSeaCostRatio	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+200	ModernizationOldGuardResist	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+203	OverworkHealthSlope	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+207	PopGrowthRatePerMonth	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+213	RailCostFraction	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+221	SanitationCapacityWeight	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+227	SecessionCultureAdditive	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+241	TradeWeightBase	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+242	TradeWeightGdpSlope	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+247	UrbanCapacityPenalty	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+250	WageClampMax	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+251	WageClampMin	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+261	WarLivestockOutputDamage	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+282	Mobilized の機構の書きと軍の直の読み	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+309	MaxSoldierFraction	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+327	MilitarismClout	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+342	不信の閾値 0.02	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+355	RuleDelivery・RuleReach	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+356	Region.ProductivityBonus が公開の欄	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+385	装備の予算を要る量で頭打ち	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+386	食の錨の床 0.3	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+387	食の比の max（上方向専用）	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（784 の早い戻りは通	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+439	軍の封筒＝段×MilitaryEnvelopeShare 0.7×使える歳入	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0.5×兵の給料)×O	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
+486	扶養力 K の値そのものと錨	消さない＝この線の差分に触れていない（同じファイルにあるだけ）
