@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_c332we\scripts\instruments\c332we\gate_we.py", line 137, in <module>
+    main()
+  File "D:\PoB_work\wt_c332we\scripts\instruments\c332we\gate_we.py", line 87, in main
+    A = {s: per_seed(arm, s) for s in seeds}
+            ^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c332we\scripts\instruments\c332we\gate_we.py", line 36, in per_seed
+    for r in rows(os.path.join(d, f'warentry_s{s}.tsv')):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c332we\scripts\instruments\c332we\gate_we.py", line 12, in rows
+    with open(path, 'rb') as f:
+         ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:/PoB_work/keep_1711/n1\\warentry_s1.tsv'

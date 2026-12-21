@@ -1,0 +1,139 @@
+(2168) c332we 事前登録（実装の前に単独でコミット）— 戦争の入口を〈貯めない陸の余り〉の 1 本の門へ
+書いた担当: Claude Opus 5.5（波332・線 we・挙動・門の型〈世界〉・3 回の規則で 1 回目）
+設計: D:/PoB_work/spare_1205/root1221_warentry.md（版 2・反証済み・作者〈それでよい〉＝台帳 A134）。問い 1〜3 は作者のセッションが推奨で決めた。
+頭: fcf30c0ad（origin/main）・枝 c332we・worktree D:/PoB_work/wt_c332we・作業フォルダ D:/PoB_work/c332we_work
+基線: m2167（keep_2167/base_ins・計器つき 10 種・成績表 measurements/b10_20261221_m2167_ins）
+
+== 指示から外れる所（先頭） ==
+外れ A（旗）: 指示の型〈② 旗は既定 0 → ⑤ 既定 1 のコミット〉に対し、旗を作らない。設計 5 節〈旗は作らない（0 で入れて後で点けない）〉と
+  記憶 pob-no-zero-then-ignite-2026-12-14〈新しい道は最初から効かせ旧の道を同じ線で消す〉に従う。② と ⑤ は 1 つの実装のコミットの群になる。
+  よって合流の腕 Z に渡す宣言は無い（この線の木は恒等の木に入らない＝M と S11 だけが判定する）。
+外れ B（錠の止める線の定義）: 設計 4 節の〈開いた四半期の割合〉を、全ての門が通った四半期（r_ok>0）で数えると、
+  基線そのものが 3 国（デンマーク・マダガスカル・ハワイ王国）で 0 になり、何をしても赤になる（紙の台本 paper_base_vs_base.txt の記録の列）。
+  そこで割合は〈力の門〉＝基線では膨張の意欲と兵力の比 1.2（r_will・r_mil）、腕では陸の余り（r_surplus）が、少なくとも 1 標的で通った四半期とする
+  （力の門より前の門で落ちた数を評価から引く・台本 gate_we.py）。基線の値は 0.004〜0.696 で 0 か 1 の国は 0。全ての門の割合は記録の列に並べる。㉗ の〈それでも回す理由〉は不要（基線で通る）。
+外れ C（プレイヤーの侵略の釦を四半期の手番にそろえる〈ア〉）: 既にある手番の口が無い。AI の侵略は Diplomacy の四半期の末の AI の歩（TryAiSubjugate）で 1 回、
+  プレイヤーは画面から World.Invade を直に呼ぶ（GameViewModel.Popups.cs:388・PlayHarness.cs:689）。四半期に 1 回へそろえるには〈この四半期に侵略を出したか〉か
+  〈出す予定の侵略〉を持つ新しい状態が要る（盤面から導けない：屈服で終わった侵略は戦争も戦線も残さない）。指示〈新しい状態が要るなら作らずに報告で返す〉により、
+  この線では作らずに報告で返す。プレイヤーを止めるのは今の線どおり戦線の数（拒まれれば +1）・糧食の在庫・船の在庫だけ（設計の外れ 7 のまま）。
+外れ D（教訓 ①〈同じ盤面で旧と新の規則を両方数える計器〉）: 旧の規則の主は貯めた値（膨張の意欲）で、消した後は同じ盤面で数え直せない。
+  旧の兵力の比 1.2 は係数ごと消すので計器でも数えない。計器は新しい門の左辺と右辺を、エンジンの門の関数を呼ばずに計器の側で組み直して数える（下の計器の節）。
+
+== 形 ==
+1. 陸の余り（新しい欄 Power.LandSurplus・ArmyShape.Compute が四半期に 1 回・国ごとに書く・貯めない）:
+   LandSurplus_i = LandPower_i − Σ_j (a_ji + ax_ji) × LandPower_j − NeedInternal_i
+   a・ax は今の NeedLand・NeedSea の陸の項と同じ重み（hrLand・hrCross ÷ sumL）。NeedLand・NeedSea の足し算の順と値は変えない。
+   読み手 0 の NeedMen（宣言 Diplomacy.cs:38・書き ArmyShape.cs:86）を同じ線で消す＝欄の数は増えない（設計の外れ 3 を名乗る）。
+   セーブは反射で全欄を書く＝double の欄の入れ替えで SaveGame の分岐は要らない。
+2. 侵略と植民地化の門（World.CanInvade の :1763 膨張の意欲・:1765 兵力の比 1.2 の 2 行を 1 本に）:
+   左 = LandSurplus_i ÷ (戦線の数_i + 1) × Projection(i, 標的)
+   右 = 標的の LandPower × (1 − τ²)・τ = Tension(i, 標的) ÷ WarDeclareTension（140）。τ の上限は置かない（1 を越えると右は負＝開く・設計 2 節）。
+   否定形: if (!(左 >= 右)) 閉じる（理由〈陸の余りが不足〉）。NaN はどちらでも閉じる。割る数は 1 以上。
+   戦線の数 = Diplomacy.Wars のうち自国が A か B の戦争の数（Engagement の fronts と同じ数え・抽象の標的との戦争も入る）。門を評価する時の今の値。
+3. 大国の調停（Diplomacy.CanOfferPeace の :2087）:
+   LandSurplus_g ÷ (戦線の数_g + 1) × min(Projection(g, A), Projection(g, B)) >= max(LandPower_A, LandPower_B) が真でなければ閉じる（否定形）。
+4. 宥和の弱腰（Diplomacy.cs:1799）: 掛けごと消す（TensionPoliticsPreview の WeakAmp の欄と :1817 の言い分けも消す）。
+5. 使った分の引き算（World.cs:1785・Diplomacy.cs:2026）を消す。
+6. 消す物（設計 3 節）: World.ExpansionWill・TickExpansionWill と呼び（Simulation.cs:1537）・WarFever の 2 つ・InvadeWillCost・ExpansionCostFor・
+   Diplomacy.InterventionWillCost・ColonizeWillCost・PoliticalQuantities.WarFeverPublicSphere・MilitaryBudgetShare・Power.NeedMen。
+   係数 14 本: WarFeverMilitancy・WarFeverMilitancyGate・WarFeverMilitarism・WarFeverMilSpend・WarFeverNoble・WarFeverSoldier・WarFeverThreat・WarFeverThreshold・
+   WarFeverWeakness・ExpansionWillGrowth・ExpansionWillCap・ExpansionWillBourgeois・ColonizeWillSuperiorityDiscount・InvadeMilitaryFactor。p05:58 の注の名も直す。
+7. 新しい係数・上限・下限・倍率は作らない。EconomyStep.cs・Military.cs・SelfPlay.cs に触れない。Diplomacy.cs:2454 に触れない。
+
+== 式の端と単位（iii） ==
+- LandSurplus の単位は LandPower（Military×(1−海軍の割合)×陸の練度）。NeedInternal は兵の数の物差しで単位が少しずれる（設計 1 節・中央値で 0.002）。
+- 負の余り: そのまま負＝左は負（投射は 0 以上）。右は τ≤1 なら 0 以上なので閉じる。τ>1 なら右も負で、比べで開くことがある（設計 2 節の推測どおり・緊張 140 超が続けば緊張の開戦で〈交戦中〉で閉じる）。
+- 標的の LandPower が 0（兵 0 の抽象の標的など）: 右 0。左が 0 以上なら開く（今の 1.2 の門も 0≥0 で開いていた）。
+- 投射 0（届かない）: 左 0。右が正なら閉じる。
+- 分母 0: 無い（戦線の数＋1≥1）。NaN: 比べの否定形で閉じる側へ。
+- LandSurplus は ArmyShape.Compute の前（開幕から最初の四半期の末まで）は 0＝左 0＝右が正なら閉じる。今の意欲も開幕は 0（助走は TickExpansionWill を呼ばない）で、開幕の門は今も意欲で閉じている＝同じ向き。
+
+== 止める線（keep_2167/base_ins の 10 種で数え直した・年は 1914 年まで・紙の台本 scripts/instruments/c332we/gate_we.py） ==
+各行の〈10 種で見分けられる最小の変化〉（両側 5%・8 割・2.8×種の標準偏差×√(2/10)）を並べる。root1221_stats.md 1 節の m2146 の表（戦争の数 111 など）には侵略の行が無いので、
+keep_2167 の種ごとの値から同じ式で出した（表の値とはずれる）。
+L1 侵略の 1 種あたりの平均 > 基線の 10 種の最大 170 → 止める（基線の平均 157.2・標準偏差 9.8・見分けられる最小の変化 12.3）
+L2 1783〜1792 年の侵略の 1 種あたりの平均 > 基線の最大 20 → 止める（基線の平均 14.7・標準偏差 2.4・最小の変化 3.0）
+L3 錠: 基線の侵略の門の評価の多い順の上の 20 国のうち、力の門が開いた四半期の割合（外れ B）が 0 か 1 の国が 1 国でもある → 止める。
+   0.05 未満と 0.95 超の国の数は表で出す（基線: 0.05 未満 1〈ハワイ王国 0.004〉・0.95 超 0）。止まったら名簿 309（兵の定員）へ進む（問い 1 の答え）。
+L4 列強の順位（score_s の rankShare・1914 年の最後の四半期・10 種の中央）が基線から 2 つ以上動いた国が 3 国を越える → 反証へ戻す（基線と基線で 0）。
+L5 人口が開幕の半分を割る州（region_s の州の名で突き合わせ・1914 年の最後の四半期）の 1 種平均が基線より増える → 止める（基線 2.4・標準偏差 1.6・最小の変化 2.0）。
+   ⚠ L5 は基線の揺れ（最小の変化 2.0）より細かい線＝作者の止める線の写しなので数は変えずに置く。止まった時は種ごとの州の名を並べて記録の先頭に書く。
+L6 倒れ（例外・NaN・保存則の外れ・savetest・leakhunt）1 つでも → 止める。計算量の推定 > 280 秒 → 止める。
+記録（門にしない）: 調停の提案の 1 種平均（成績表の〈調停の提案 X回〉・基線 35.0・向きは不明）・全ての門が通った四半期の割合・侵略の種ごとの値。
+組は種 1〜10（M）。S11 は種 11〜20 を同じ台本で（止める線と記録・〈AI の推奨・確認待ち〉）。種ごとの値は台本の先頭の表に 1 行ずつ出る。
+
+紙の台本の出力（腕の前・今の盤面）:
+- measurements/m2168_20261222/paper_base_vs_base.txt: 基線を腕に入れた〈何もしない実装〉→ L1〜L5 全て通る（判定: 通る）。
+  〈何もしない実装〉は止める線を通る＝止める線は〈壊さない〉の門で、〈狙いどおり働いた〉は下の単体の機構の試験が示す（旗 0 で赤の確かめは単体の試験の突然変異で行う）。
+- (iv) 基線と N1（E:/PoB_work/keep_1711/n1）の組: N1 に warentry_s が無く台本が回らない（記録のみ・門の数はこれで決めない）。
+- 狙いの量の上界（iv）: 基線の力の門の割合は 0.004〜0.696。新しい門は貯めないので、上界は〈陸の余りが正の国×標的の数〉で、紙では出せない〈推測〉。
+
+呼び方（合流が M と S11 にそのまま掛ける）:
+  python -I -X utf8 scripts/instruments/c332we/gate_we.py D:/PoB_work/keep_2167/base_ins <腕の ins> 1 10 measurements/b10_20261221_m2167_ins <腕の成績表>
+  python -I -X utf8 scripts/instruments/c332we/gate_we.py D:/PoB_work/keep_2163/a11 <腕の s11 の ins> 11 10 measurements/b10s11_20261221_m2163_ins <腕の s11 の成績表>
+  ⚠ S11 の表の名簿（measurements/m2163_20261221/s11_tables.txt）に warentry_s と score_s が無い＝合流が S11 の腕の表に warentry_s・score_s を足す（(2125) の教訓）。
+     足せない時は S11 で L3・L4 を読まず L1・L2・L5 だけ読む（腕の前にここへ書いた）。
+
+== 予言（点の予言は門にしない） ==
+- 侵略の件数: 遠い標的（投射が小さい）と戦争中の国（戦線の数で割る）は減る。意欲の待ちが消えるので近い標的と戦争の無い国は増える。合わせた向きは不明〈推測〉。
+- 1783〜1792 年: 開幕は意欲 0 で閉じていた門が、最初の四半期の末から陸の余りで開く＝増える向き〈推測〉（L2 の線で止める）。
+- 調停: 向きは不明（設計 4 節）。
+- 錠: 設計の見積もり（日本・清・マラータ同盟がほぼ常に開き、イギリス・ロシアなどがほぼ常に閉じる）は、全ての門の割合での推測。L3 で数える。
+- 予言した赤・見た赤のまま合流へ出さない（i）: 線の中で予言した試験の赤（下の書き換える試験の一覧）は全て新しい規則の試験に書き換えて緑にしてから出す。一覧に無い赤は原因を読んで直すか止める。
+- (ii) 2 回目より後の線ではない（1 回目）。
+
+== 計算量 ==
+- 増える分: 門の評価ごとに戦線の数の数え（Wars を 1 回回す＝O(戦争の数)）と Tension の読み 1 回。侵略の門の評価は基線 10 種で約 1,083 万回（設計 2 節の m2157 の数）。
+  今の門で通った分は ColonizeWillCost→ColonizeForce→Projection を読んでいた＝投射の読みの数は増えない。〈評価の回数×戦争の数〉が増えの主。
+- 減る分: 戦争熱の毎四半期の積み（全ての Pop を 1 回回す・Blocs・公共圏）が全ての国から消える。ArmyShape の NeedMen の 1 行が消え、陸の余りの足し算（n² の内側に 1 つ）が増える。
+- 合わせた向きは不明〈推測〉。件数の幅は ±3.3 秒（計算量の宣言の件数の幅）。基線 263.6 秒・上限 280 秒・余り 約 16.4 秒。この線が使う量は +3.3 秒以内を見込む〈推測〉。
+
+== 空洞化の扱い（上書き 34 (e)・結果を見る前に写す） ==
+空洞化 1/10 未満の名簿の外（規則 A2・scripts/instruments/hol/an_h2.py <出力>/ins -v4）は止める線にせず、記録の先頭に件ごとの振り分け
+（線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満）を書き、線が原因の件は 00一覧へ根の側の直しとして起票して採る。
+主要国の州は例外にしない。L5（半分を割る州の数）は設計 4 節の止める線として別に置く。
+
+== 単体の機構の試験（新しいファイル PriceOfBread.Tests/WarEntryLandSurplusTests.cs・盤面を試験の中で置く） ==
+T1 戦線: 同じ盤面で、自国の戦争を 1 つ足すと、門が開→閉に変わる（LandSurplus を〈今の戦線＋1 で割ると右をちょうど越える〉値に置く）。
+T2 遠い標的: 投射が小さい標的ほど閉じる（投射の違う 2 標的で、近い方は開き、遠い方は閉じる）。
+T3 同盟国を攻めない: 陸の余りが十分でも、同盟の相手には閉じ理由は〈同盟国〉。
+T4 負と NaN: LandSurplus が負・NaN なら閉じる（理由〈陸の余りが不足〉）。
+T5 対等: プレイヤーの国と AI の国を同じ盤面に置き、同じ CanInvade の答え（可否と理由）を返す。
+T6 調停: 列強の陸の余りが両当事国の LandPower の大きい方を投射で越えると開き、越えないと閉じる（CanOfferPeace）。
+T7 陸の余りの式: ArmyShape.Compute の後、LandSurplus = LandPower − Σ(a+ax)×相手の LandPower − NeedInternal を試験の側で組み直して一致（2 国の盤面）。
+旗は無い＝〈旗 0 で赤〉の代わりに、旧の門（意欲と 1.2）の木では T1・T2・T4 が赤になる（旧の門は戦線も投射も読まない）を突然変異 M0 として記録する。
+
+== 突然変異（㉚・使い捨ての木 D:/PoB_work/c332we_work/mut_*・出力は measurements/m2168_20261222/mut_*.txt） ==
+| 突然変異 | 赤になる試験 | 緑のままの試験 |
+| M1 戦線の数で割るのを外す（÷(fronts+1) を消す） | T1 | T2〜T7 |
+| M2 投射を外す（×Projection を消す） | T2 | T1・T3〜T5・T7（T6 は調停の投射を別の行で読むので緑） |
+| M3 比べを肯定形にする（if (左 < 右) 閉じる＝NaN で開く） | T4（NaN の場合） | T1〜T3・T5〜T7 |
+| M4 陸の余りの式から要る陸の項を外す | T7 | T1〜T6 |
+| M5 調停の門を外す（常に開く） | T6 | T1〜T5・T7 |
+
+== 書き換える試験と足す試験（㉜ の grep・fcf30c0ad で名を grep した） ==
+旧の規則（膨張の意欲・戦争熱・兵力の比 1.2・弱腰・NeedMen・ColonizeWillCost）を固定する・前提に置く試験:
+Tests（15）: DiplomacyPendingTests・Dq1612FastPathTests・ExpeditionQuinineTests・ForeignShareTreatyTests・InvadeRationTests・InvadeSparesAllyTests・
+  MediationSparesAllyTests・MilitarismBonusRemovalTests・MilitaryTests・RandomOnlyClimateEpidemicTests・ReuseCacheGuardTests・WarInstrumentTests・DiplomacyParallelTests・
+  DormantIdentityTests（名が 1 か所）・RetiredNameRosterTests（行を足す）。
+Tests.Ui（2）: PlayHarnessTests・PlayHarnessTp1674Tests。UiShotRuleTests:146 は理由の文字列の整形だけの試験（エンジンを読まない）＝触らない。
+前提に大きい意欲を入れるだけの行は消し、要れば相手の軍を小さくするか自国の LandSurplus を置く。意欲の増減を確かめる物は T1〜T6 の型へ書き換える。
+足す: WarEntryLandSurplusTests（T1〜T7）。
+旧の番人が守っていた性質のうち新しい規則でも成り立つ物（同盟を攻めない・AI とプレイヤーが同じ門・糧食と船の門・NaN で閉じる）は残す。
+
+== ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+- 工業化度の読み手の許可表（RetiredNameRosterTests.Allowed の Industrialization の行）: この線は読み手を足さず消さない＝件数は変わらない（予言 0）。
+- new MoneyStock( の件数: 足さない（予言 0）。route_anchors.tsv の鍵の行: World.cs の Transfer の行に触れない（予言 0）。
+- WriterRatchetTests の宣言の表: InstrumentsWar・ArmyShape・World の侵略の行の宣言は無い（grep 0 件）＝変わらない。
+- 廃止の名簿（RetiredNameRosterTests.Roster）: 1 行足す（DeletedWe2168：名 10 と係数 14 本の正規表現）。SimCore・Runner・App・Display のコードの行で 0 件（注は数えない）。
+- ㉜ の grep（旧の規則を固定する番人）: 上の書き換える試験の一覧がその結果。
+
+== 計器（warentry_s の列の入れ替え） ==
+消す列: r_will・r_mil・sh_will・sh_mil・willNow・willPrev・willInflowWar・willInflowCommerce・willDerivedUse・feverNow・sumWill・sumFever・sumFMil・sumFMilSpend・sumFNoble・sumFSoldier・sumFThreat・sumFDiversion・crossWeakWill。
+足す列: r_surplus・sh_surplus（影の門 7 を陸の余りへ・8 を消す）・landSurplus（四半期の末の値）・lsLandPower・lsNeedInternal・lsNeedLand（=LandPower−NeedInternal−LandSurplus）・fronts（四半期の末の戦線の数）・
+  gateEvals（力の門まで来た評価の数）・gateOpen（そのうち開いた数）・sumGateLeft・sumGateRight（計器の側で LandSurplus・Wars・Projection・Tension・LandPower を読み直して組む＝門の関数を呼ばない）。
+開いた四半期の数は台本が行ごとに数える（gate_we.py の力の門の割合）。
+記録用の台本 12 本（c95wn・c96wn・c97ws・c220tp・c229ra・m1713・r1141・r1238 ほか）は過去の線の記録＝列が消えて止まるが、今の読み手（read_m2167.sh）が読まない限り直さない。
+
+== 合流の腕 Z に渡す宣言 ==
+無し（外れ A・この線は旗を持たず恒等の木に入らない）。
