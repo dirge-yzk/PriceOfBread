@@ -1,0 +1,22 @@
+D:/PoB_work/keep_2146/a11/region_s11.tsv	件の数	1
+ヤウンデ	q630	q649	20	マラータ同盟	445
+D:/PoB_work/keep_2146/a11/region_s12.tsv	件の数	4
+キト	q40	q66	27	スペイン	466
+ボゴタ	q39	q61	23	スペイン	459
+ラパス	q26	q51	26	スペイン	283
+レオン	q46	q66	21	スペイン	177
+D:/PoB_work/keep_2146/a11/region_s13.tsv	件の数	1
+カンパラ	q521	q571	51	マラータ同盟	667
+D:/PoB_work/keep_2146/a11/region_s14.tsv	件の数	0
+D:/PoB_work/keep_2146/a11/region_s15.tsv	件の数	0
+D:/PoB_work/keep_2146/a11/region_s16.tsv	件の数	0
+D:/PoB_work/keep_2146/a11/region_s17.tsv	件の数	2
+ヌエバ・エスパーニャ銀地帯	q32	q52	21	スペイン	1837
+ドンゴラ	q382	q405	24	マラータ同盟	82
+D:/PoB_work/keep_2146/a11/region_s18.tsv	件の数	0
+D:/PoB_work/keep_2146/a11/region_s19.tsv	件の数	0
+D:/PoB_work/keep_2146/a11/region_s20.tsv	件の数	3
+ヌエバ・エスパーニャ銀地帯	q29	q52	24	スペイン	1840
+アラスカ	q85	q109	25	ロシア	75
+セントマイケル	q91	q114	24	ロシア	50
+合計	11

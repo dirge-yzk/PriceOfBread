@@ -1,0 +1,33 @@
+D:/PoB_work/keep_2146/base_ins/region_s1.tsv	件の数	4
+キト	q31	q73	43	スペイン	476
+チリ	q29	q67	39	スペイン	588
+ペルー	q32	q56	25	スペイン	1513
+ゴイアス	q80	q106	27	ポルトガル	63
+D:/PoB_work/keep_2146/base_ins/region_s2.tsv	件の数	3
+イキトス	q115	q140	26	スペイン	31
+キト	q34	q53	20	スペイン	452
+ムルズク	q414	q437	24	マラータ同盟	53
+D:/PoB_work/keep_2146/base_ins/region_s3.tsv	件の数	1
+パナマ	q513	q558	46	マラータ同盟	54
+D:/PoB_work/keep_2146/base_ins/region_s4.tsv	件の数	2
+セントマイケル	q78	q99	22	アメリカ・ロシア	47
+ヌエバ・エスパーニャ銀地帯	q20	q48	29	スペイン	1794
+D:/PoB_work/keep_2146/base_ins/region_s5.tsv	件の数	2
+ペルー	q47	q68	22	スペイン	1499
+ドンゴラ	q372	q400	29	マラータ同盟	86
+D:/PoB_work/keep_2146/base_ins/region_s6.tsv	件の数	5
+カラカス	q36	q61	26	スペイン	750
+キト	q34	q79	46	スペイン	482
+ヌエバ・エスパーニャ銀地帯	q28	q58	31	スペイン	1838
+ボゴタ	q60	q96	37	スペイン	506
+ラパス	q42	q76	35	スペイン	295
+D:/PoB_work/keep_2146/base_ins/region_s7.tsv	件の数	2
+ペルー	q44	q63	20	スペイン	1511
+フォートユーコン	q105	q124	20	ロシア	21
+D:/PoB_work/keep_2146/base_ins/region_s8.tsv	件の数	0
+D:/PoB_work/keep_2146/base_ins/region_s9.tsv	件の数	0
+D:/PoB_work/keep_2146/base_ins/region_s10.tsv	件の数	3
+フォートユーコン	q113	q148	36	フランス	19
+フォートユーコン	q153	q197	45	フランス	20
+フォートユーコン	q231	q272	42	フランス	20
+合計	22
