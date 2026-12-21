@@ -1,0 +1,35 @@
+(2154) c328tg 事前登録（恒等・試験だけ・SimCore 0 行）  2026-12-21  枝 c328tg（出発 e85eb4ed1）
+
+[1] 恒等の線・予言 0
+  SimCore・Runner・App・Display の差は 0 行（IL は同じ＝合流は腕 Z を起こさない・上書き 3 の ①）。触るのは試験と台本だけ。
+
+[2] 消す物と残す物
+  消す物：なし（TaxChainCheck の Run が書く paidAvg の源 LastTaxPollPerMonth の読みだけを、国庫の税の台帳の差へ替える）。
+  残す物：Fiscal.TaxScan・AssessPop・CrownShareForPrivilege は呼び続ける（税の請求の期待の側）。
+  読み手の grep（TaxPaymentRing・TaxRingClaims・Ring1Verdict・TaxChainCheck・TaxBudgetRing）：PolicyPoliticsTests.cs・scripts/instruments/c136tc・c323tt・c327tc の台本・TaxChainMechanismTests.cs（注のみ）・docs。SimCore・Runner・App・Display は 0 件。
+  POB_COEF の名前・SaveGame の名前：触らない（0 件）。
+  他の線との重なり：al の持ち主（Catalog.cs・LaborPerOutputOfTests ほか）・sd の持ち主（EconomyStep.cs・MadeOutputClearingTests ほか）と PolicyPoliticsTests.cs・C136Mut.cs は重ならない。
+  ㉘ の点検：工業化度の読み手・new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の表は触れない（SimCore 0 行＝件数の予言は変化 0）。
+
+[3] 3 件の予言（今の木 → 直した後）と、赤にする突然変異
+  (0 192) 世界の盤 TaxChainCheck の前提の行 heavy.Paid＞light.Paid＋1.0
+    今：払いの Transfer を外す写し（MutNoPay＝Fiscal.cs の税の Transfer を 0 へ）でも緑（muttree.tsv の MutNoPay_world＝GREEN）。
+    直し：Paid を〈国庫の税の台帳 TreasuryLedger[Tax] の四半期ごとの増分〉（World.Transfer が実際に動かした額）の月平均で読む（旧は LastTaxPollPerMonth＝請求×率の見込み）。閾値 1.0 と文言は同じ。
+    後：MutNoPay で赤（前提の行の文言）・突然変異なしで緑。dSav の注は〈払いの鎖への感度は環 1 だけが持つ〉へ正す。
+  (0 193) 環 2 を消費の側で確かめる
+    突然変異 MutNoBuyCap（使い捨ての木・記帳は残し買いの上限だけを外す：EconomyStep.cs の affordable・StapleFill2 の q・StapleWant2 の afford の 3 か所）。
+    予言：環 2 は赤（予算の縛りが働かず軽重の NeedMet が同じ＝差の行で赤・縛った層の前提の行は予算の記帳が残るので通る）。
+    赤なら：表に足して終わる（足す試験 0）。緑なら：予算と値段を試験の中で置いた盤で〈NeedMet が予算に従う〉の機構の試験を 1 本足す（足す試験 +1）。
+    RemainingBudget を直に書く MutNoBudget は同語反復だと注で名乗る（C327MutTree.cs と Ring2Verdict の注）。
+  (0 194) 環 1 の査定の側
+    突然変異 MutNoTithe（使い捨ての木・Fiscal.TitheClaim の戻りを 0）。
+    予言：今は緑（期待の側 TaxRingClaims も同じ関数 TitheClaim を呼ぶ＝期待と実際が同じ出所）。
+    直し：期待の側の十分の一税を Fiscal の関数を呼ばず、請求の式（十分の一税率×その層の LastEarnedPerMonth・大衆の層だけ）を試験が自分で書く形へ替え、十分の一税の請求の和が 0 でない前提の行を Ring1Verdict に足す。
+    後：MutNoTithe で赤・突然変異なしで緑。（World.Transfer の記録は層ごとに分かれないため、層ごとの期待は上の式で独立に作る。）
+  足す試験の数（--tests-delta）：0（上の 0 193 が緑の場合だけ +1）。結果を見てから閾値を足さない。
+  突然変異（名指しの試験だけを --filter で回す）：MutNoPay（世界の盤・環 1）・MutNoTithe（環 1）・MutNoBuyCap（環 2）・既存の M1・M3・M4・MutNoBudget（回帰）。
+  期待の側を壊す行（(2153) の教訓②）：MutNoTithe がそれ（試験の期待を作る側と実装が同じ出所だった所を、実装側だけ壊して赤を見る）。
+
+[4] 合流の腕 Z の宣言：恒等・試験だけ＝腕 Z を起こさない。起こす場合は --grown-ok prodcap_s,landsale_s・--tests-delta 0 を渡す（素の 5 種・計器つき 10 種が m2146 と名乗り行を除いて全行一致の予言）。
+    浮動小数の順序が変わる箇所：なし（SimCore 0 行）。
+[5] 合流の腕 Z が〈判定: 恒等〉または SimCore 0 行なら採る。結果の表は measurements/m2154_*（木×突然変異×試験・LF）。

@@ -1221,15 +1221,17 @@ public class PolicyPoliticsTests
             sim.Run(warmup);   // 税は入れない（同じ軌道＝2 つの世界はここまで 1 ビットも違わない）
             w.PollTax = pollTax; w.Policy.PollTaxTarget = pollTax;
             double satAvg = 0, milAvg = 0, paidAvg = 0, savAvg = 0; int k = 0;
+            double taxLedger0 = w.TreasuryLedger[(int)TreasuryCat.Tax];   // ★(2154) 払いは実際に移った額（国庫の税の台帳＝World.Transfer が動かした額）で読む
             var milC = new double[64]; var sizeC = new double[64]; var discC = new double[64];   // ★(687) 階級ごとの闘争度×規模と規模（20 四半期の和）＝構成を固定して差を取る材料
             for (int q = 0; q < 20; q++)
             {
                 sim.Run(1);
                 double sat = 0, mil = 0, size = 0, sav = 0;
                 foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
-                satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); paidAvg += w.LastTaxPollPerMonth.Value; savAvg += sav; k++;
+                satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); savAvg += sav; k++;
             }
-            return (w.PollTax, satAvg / k, milAvg / k, paidAvg / k, savAvg / k, milC, sizeC, discC);
+            paidAvg = (w.TreasuryLedger[(int)TreasuryCat.Tax] - taxLedger0) / (3.0 * k);   // 税の台帳の増分（20 四半期）÷ 月数＝月平均（旧は LastTaxPollPerMonth＝請求×払いの率の見込み・払いの Transfer を外しても動いた）
+            return (w.PollTax, satAvg / k, milAvg / k, paidAvg, savAvg / k, milC, sizeC, discC);
         }
         // ★(687) 闘争度の差は〈軽税の世界の階級の規模〉で重みを固定して取る（階級ごとの平均の差の規模加重）。
         //   旧の差＝世界ごとの全体の平均の差は、階級の構成の違い（重税の世界で階級の人数が変わる）と、軽税の世界で既に闘争度が 1 近くに張り付く階級（都市の労働者）が混ざる。
@@ -1251,7 +1253,7 @@ public class PolicyPoliticsTests
             var light = Run(0.0, warmup);
             var heavy = Run(0.6, warmup);
             Assert.True(heavy.Tax > light.Tax + 0.1, $"前提が崩れた：税率が重くなっていない（{light.Tax:F3}→{heavy.Tax:F3}・助走 {warmup}）");
-            Assert.True(heavy.Paid > light.Paid + 1.0, $"前提が崩れた：人頭税が実際に取れていない（月の徴収 {light.Paid:F1}→{heavy.Paid:F1}・助走 {warmup}）");   // ★(524) 反証役 sb bv 中#2：heavy.Tax は税率＝実際の徴収（LastTaxPollPerMonth）を前提に足した
+            Assert.True(heavy.Paid > light.Paid + 1.0, $"前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均 {light.Paid:F1}→{heavy.Paid:F1}・助走 {warmup}）");   // ★(2154) 実際に移った額で読む（払いの Transfer を外す写しで赤）・★(524) 反証役 sb bv 中#2：heavy.Tax は税率＝実際の徴収（LastTaxPollPerMonth）を前提に足した
             dSat += heavy.Sat - light.Sat; dMil += FixedWeightMilDiff(light, heavy); dDisc += FixedWeightMilDiff(light, heavy, disc: true); diagSteps += $" [助走{warmup}: 充足{heavy.Sat - light.Sat:F4} 闘争度{FixedWeightMilDiff(light, heavy):F4}（全体の平均の差 {heavy.Mil - light.Mil:F4}） 貯蓄比{(heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav):F4}]";
             dSav += (heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav);
         }
@@ -1272,7 +1274,7 @@ public class PolicyPoliticsTests
         //   理由（root1221_reads2_191.md §1-2・§3）：充足の差（20 四半期の平均）は助走をずらすと符号が入れ替わる＝基線の木でも 11 窓のうち 3 窓で正（rs の木と独立の事実）。
         //   試験が見る 3 点（助走 20・60・100）の和は、世界の軌道の揺れ（物価水準の差と逆向きに連れ立つ・相関 −0.65〜−0.68）に載っていて、鎖が切れたことを示さない（(520) で緩め (533) で戻した形の 3 回目の赤の型）。
         //   充足の鎖そのものは、環 2（予算が縛った層の充足・TaxBudgetRing）と環 1（実税→可処分所得・TaxPaymentRing）が盤を置いて読み、環 3（TaxDiscontentRing）が充足の低下→不満度を読む。作者のセッションが推奨で決めた〈AI の推奨・確認待ち〉（root1221_reads2.md §2）。
-        // dSav<0：払いの前提の行（上の heavy.Paid）と組。dSav は払いの移しを外す突然変異でも負のまま（(524) の注・−0.34→−0.11）＝払いの鎖への感度は前提の行と環 1 が持ち、dSav は持たない。
+        // dSav<0：払いの前提の行（上の heavy.Paid）と組。dSav は払いの移しを外す突然変異でも負のまま（(524) の注・−0.34→−0.11）＝払いの鎖への感度は環 1 だけが持つ（★(2154) 前提の行も実際に移った額＝国庫の税の台帳の差へ替えた。払いの Transfer を外す写しでこの行が赤になる）。
         record?.Invoke($"3 つの助走の差の合計：貯蓄の相対 {dSav:F4}・充足 {dSat:F4}・不満度 {dDisc:E3}・闘争度 {dMil:F4}{diagSteps}");
         Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（3 つの助走の相対の差の合計 {dSav:F4}・充足の差の合計 {dSat:F4}＝記録）＝C3の鎖（実税→可処分所得）が切れている");
         // ★(2140) 鎖の終わりは不満度（闘争度の差 dMil は記録）。旧の比の閾値 0.25（(1310)＝AI の案・結果の後の閾値・確証なし）は外した：基線の木の比は 0.45 だが、環が全て基線より強い木（mf・sd）でも充足の低下が大きいと比が 0.21 に落ちて赤になる＝鎖が切れたことを示さない形だった。
@@ -1298,9 +1300,9 @@ public class PolicyPoliticsTests
     }
 
     // 環 1 の請求：Fiscal.Step の中で各層が払う請求（税＋領主の取り分＋十分の一税）を、Fiscal の部品（AssessPop・TaxScan・TitheClaim）から層ごとに数える。払いの移しそのものは数えない（それは貯蓄の動きで読む）。
-    private static double[] TaxRingClaims(World w)
+    private static (double[] Claims, double Tithe) TaxRingClaims(World w)
     {
-        var c = w.Coef; var scan = Fiscal.TaxScan.Of(w, c); var pops = scan.Pops; var claims = new double[pops.Count];
+        var c = w.Coef; double titheSum = 0; var scan = Fiscal.TaxScan.Of(w, c); var pops = scan.Pops; var claims = new double[pops.Count];
         double crown = Fiscal.CrownShareForPrivilege(w, c);
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
         bool clergy = false;
@@ -1311,14 +1313,17 @@ public class PolicyPoliticsTests
             var a = Fiscal.AssessPop(w, c, p, crown, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
             double tax = a.Total * scan.RuleMul[i], cut = 0;
             if (scan.RuleLord[i] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[i] > 1e-12) cut = a.Total * scan.RuleCut[i];
-            claims[i] = tax + cut + (clergy ? Fiscal.TitheClaim(p, titheRate) : 0);
+            // ★(2154) 十分の一税の請求は Fiscal.TitheClaim を呼ばず試験が自分で書く（期待と実際を同じ関数から作らない＝TitheClaim を 0 にする写しで赤にするため）：大衆の層の 前の月の所得×率。
+            double tithe = clergy && Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? titheRate * p.LastEarnedPerMonth.Value : 0;
+            titheSum += tithe;
+            claims[i] = tax + cut + tithe;
         }
-        return claims;
+        return (claims, titheSum);
     }
 
     /// <summary>環 1（実税→可処分所得）：同じ軌道の 2 つの世界で、徴税の 1 回（Fiscal.Step）の前後の貯蓄を比べる。大衆の各層で 貯蓄の減り＝min(請求, 持っていた貯蓄)。
     /// 払いの率が 1 未満の層（請求が貯蓄を超える）では土地の売りも貯蓄を動かすため、一致の形は採らない＝その層の数 Drained を返し、試験が 0 を前提に置く。</summary>
-    internal static (int Layers, int Drained, double PaidHeavy, double PaidLight, double WorstErr, int SocialSecurityFlags) TaxPaymentRing(System.Action<Coefficients>? tweak = null, System.Action? afterTax = null)
+    internal static (int Layers, int Drained, double PaidHeavy, double PaidLight, double WorstErr, int SocialSecurityFlags, double TitheClaimed) TaxPaymentRing(System.Action<Coefficients>? tweak = null, System.Action? afterTax = null)
     {
         var (_, wl) = TaxRingBoard(tweak); var (_, wh) = TaxRingBoard(tweak);
         var pl = wl.AllPops().ToList(); var ph = wh.AllPops().ToList();
@@ -1328,7 +1333,7 @@ public class PolicyPoliticsTests
         wh.PollTax = 0.6; wh.Policy.PollTaxTarget = 0.6; wl.PollTax = 0; wl.Policy.PollTaxTarget = 0;
         afterTax?.Invoke();   // 突然変異の台本だけが渡す（税を入れた直後に呼ぶ）
         var held = ph.Select(p => System.Math.Max(0, p.Savings.Value)).ToArray();
-        var claimH = TaxRingClaims(wh); var claimL = TaxRingClaims(wl);
+        var (claimH, titheH) = TaxRingClaims(wh); var (claimL, _) = TaxRingClaims(wl);
         Fiscal.Step(wh, wh.Coef); Fiscal.Step(wl, wl.Coef);
         int layers = 0, drained = 0; double paidH = 0, paidL = 0, worst = 0;
         for (int i = 0; i < ph.Count; i++)
@@ -1340,7 +1345,7 @@ public class PolicyPoliticsTests
             paidH += dh; paidL += dl;
             worst = System.Math.Max(worst, System.Math.Max(System.Math.Abs(dh - System.Math.Min(claimH[i], held[i])) / System.Math.Max(1, claimH[i]), System.Math.Abs(dl - System.Math.Min(claimL[i], held[i])) / System.Math.Max(1, claimL[i])));
         }
-        return (layers, drained, paidH, paidL, worst, ssFlags);
+        return (layers, drained, paidH, paidL, worst, ssFlags, titheH);
     }
 
     /// <summary>環 2（可処分所得→充足）の走り：助走の終わりで予算が縛った大衆の層（RemainingBudget≈0）の集合 S を、税を入れる前の同じ軌道で決める（結果で選ばない・両方の世界に同じ集合）。
@@ -1365,6 +1370,36 @@ public class PolicyPoliticsTests
         return (set.Count, metL, metH, boundH);
     }
 
+    /// <summary>★(2154) 環 2 の機構（買いは予算に従う）：予算の縛りを〈買いの上限〉で読む。助走の終わりで予算が縛った大衆の層の集合 S を決め、片方の世界だけ S の貯蓄を半分にし（World.Transfer で外へ出す＝試験が置く盤面）、
+    /// 1 か月（30 日）を回して、S の月の支払い PaidPerMonth の和と充足の量 NeedMet の和を読む。税は入れない（税の鎖の上流から切り離して、予算→買い→充足の 1 つの環だけを見る）。
+    /// 突然変異の台本（C328MutTree）の afterBoard は盤を置いた直後に呼ぶ＝助走と集合 S は旗なしの軌道のまま。
+    /// 注：EconomyStep の月初の予算 RemainingBudget を直に書く突然変異（MutNoBudget）は、環 2 の前提の行 BoundHeavy が読む量を直に書き換える同語反復の写しで、買いの上限を外す写し（MutNoBuyCap）とは別の物。</summary>
+    internal static (int S, double BudgetFull, double BudgetHalf, double PaidFull, double PaidHalf, double MetFull, double MetHalf) TaxBudgetFollow(System.Action? afterBoard = null)
+    {
+        var (sa, wa) = TaxRingBoard(null); var (sb, wb) = TaxRingBoard(null);
+        var pa = wa.AllPops().ToList(); var pb = wb.AllPops().ToList();
+        Assert.Equal(pa.Count, pb.Count);
+        var set = new List<int>();
+        for (int i = 0; i < pb.Count; i++) { var p = pb[i]; if (Politics.IsMassPop(p) && !p.Closed && !p.IsSoldier && p.Size > 1 && p.RemainingBudget <= 1e-9) set.Add(i); }
+        afterBoard?.Invoke();
+        double budgetA = 0;
+        foreach (int i in set) budgetA += pa[i].Savings.Value;
+        foreach (int i in set) World.Transfer((wb, [pb[i]]), (null, null, null), pb[i].Savings.Value * 0.5);
+        double budgetB = 0;
+        foreach (int i in set) budgetB += pb[i].Savings.Value;
+        for (int d = 0; d < Calendar.DaysPerQuarter / 3; d++) { sa.StepDay(); sb.StepDay(); }
+        double paidA = 0, paidB = 0, metA = 0, metB = 0;
+        foreach (int i in set) { paidA += pa[i].PaidPerMonth.Value; paidB += pb[i].PaidPerMonth.Value; metA += pa[i].NeedMet; metB += pb[i].NeedMet; }
+        return (set.Count, budgetA, budgetB, paidA, paidB, metA, metB);
+    }
+    internal static string? BudgetFollowVerdict((int S, double BudgetFull, double BudgetHalf, double PaidFull, double PaidHalf, double MetFull, double MetHalf) r)
+        => r.S < 1 ? "前提が崩れた：助走の終わりに予算が縛った大衆の層が無い"
+         : !(r.BudgetHalf < r.BudgetFull) ? $"前提が崩れた：貯蓄を半分にした側の予算が小さくない（{r.BudgetFull:F2}→{r.BudgetHalf:F2}）"
+         : !(r.PaidHalf <= r.BudgetHalf * (1 + 1e-9)) ? $"買いが予算を超えた（予算 {r.BudgetHalf:F2}・月の支払い {r.PaidHalf:F2}）＝買いの上限が外れている"
+         : !(r.PaidFull <= r.BudgetFull * (1 + 1e-9)) ? $"買いが予算を超えた（予算 {r.BudgetFull:F2}・月の支払い {r.PaidFull:F2}）＝買いの上限が外れている"
+         : !(r.MetHalf < r.MetFull) ? $"予算を半分にしても充足の量が下がらない（{r.MetFull:F3}→{r.MetHalf:F3}）＝充足が予算に従っていない"
+         : null;
+
     /// <summary>環 3（充足の低下→不満度）の走り：同じ軌道の 2 つの世界で、片方の大衆の各層の充足の量 NeedMet を半分にし（充足を下げる）、四半期の政治の更新（Politics.Step＝参照点が充足へ寄る）の後の不満度を、規模で重みを付けて比べる。
     /// 充足を下げるのは試験が直に置く（税の鎖の上流＝環 1・2 の出力は世界の揺れに載る〔重税の側で集合の充足が上がる木もある・合わせた木で観測〕ので、環 3 の入力は揺れから切り離す）。</summary>
     internal static (int Layers, double SizeS, double FillLight, double FillLow, double DiscLight, double DiscLow) TaxDiscontentRing(System.Action<Coefficients>? tweak = null)
@@ -1382,9 +1417,10 @@ public class PolicyPoliticsTests
     }
 
     // 門の本体（試験と突然変異の台本の両方が同じ関数を読む＝閾値を 2 か所に書かない）。null＝緑・文字列＝赤の理由。
-    internal static string? Ring1Verdict((int Layers, int Drained, double PaidHeavy, double PaidLight, double WorstErr, int SocialSecurityFlags) r)
+    internal static string? Ring1Verdict((int Layers, int Drained, double PaidHeavy, double PaidLight, double WorstErr, int SocialSecurityFlags, double TitheClaimed) r)
         => r.Layers < 10 ? $"調べた層の数が少ない（{r.Layers}）"
          : r.SocialSecurityFlags != 0 ? "前提が崩れた：福祉の移しが同じ締めに入っている"   // 前提の行：福祉の移し（Fiscal.cs の SocialSecurity）が同じ締めに入らない
+         : !(r.TitheClaimed > 1.0) ? $"前提が崩れた：十分の一税の請求が無い（{r.TitheClaimed:F2}）＝査定の側の十分の一税を読めない"   // ★(2154) 前提の行：十分の一税の請求の和>0（TitheClaim を 0 にする写しは期待の側が独立なのでこの行ではなく食い違いの行で赤）
          : !(r.PaidHeavy > r.PaidLight + 1.0) ? $"前提が崩れた：人頭税の払いが貯蓄の減りに出ていない（重 {r.PaidHeavy:F2}・軽 {r.PaidLight:F2}）＝実税→可処分所得が切れている"   // 前提の行：払いの和>0
          : r.Drained != 0 ? $"払いの率が 1 未満の層が {r.Drained} ある＝土地の売りも貯蓄を動かすため一致の形は採れない（形を読み直す）"
          : !(r.WorstErr <= 1e-9) ? $"貯蓄の減りが min(請求, 貯蓄) と合わない（最大の相対の食い違い {r.WorstErr:E2}）＝徴税の移しが請求どおりに貯蓄を動かしていない"
@@ -1418,6 +1454,14 @@ public class PolicyPoliticsTests
         var r = BudgetRingDefault.Value;
         _out.WriteLine($"環 2：集合 {r.S} 層（2 か月目も縛った {r.BoundHeavy}）・NeedMet の和（60 日）軽 {r.MetLight:F4}／重 {r.MetHeavy:F4}");
         var v = Ring2Verdict(r); Assert.True(v is null, v);
+    }
+
+    [Fact]
+    public void 環2b_買いは予算を超えず予算を半分にすると充足の量が下がる()   // ★(2154) 予算→買い→充足（盤面は試験が置く・税なし）
+    {
+        var r = TaxBudgetFollow();
+        _out.WriteLine($"環 2b：集合 {r.S} 層・予算 {r.BudgetFull:F2}→{r.BudgetHalf:F2}・月の支払い {r.PaidFull:F2}／{r.PaidHalf:F2}・NeedMet {r.MetFull:F3}→{r.MetHalf:F3}");
+        var v = BudgetFollowVerdict(r); Assert.True(v is null, v);
     }
 
     [Fact]

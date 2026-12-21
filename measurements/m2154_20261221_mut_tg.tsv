@@ -1,0 +1,37 @@
+# (2154) c328tg 木×突然変異×試験（木＝e85eb4ed1 の写し＋mkmut.py の旗）。出力：C328MutTree（post）・C327M/C136M（reg）。GREEN＝試験が通る・RED＝試験が落ちる
+# 今の木（直す前）の予言と結果は pre（None・MutNoPay_world GREEN・MutNoTithe GREEN・MutNoBuyCap ring2 GREEN）＝0 192 と 0 194 は予言どおり緑・0 193 の環 2 は予言（赤）と違って緑
+## pre（直す前の試験）
+None	ring1=GREEN	paid=3521.76/1488.29 err=3.09E-013
+None_ring2	ring2=GREEN	S=15 bound=15 met=761.6876/660.3315
+None_world	world=GREEN
+MutNoPay	ring1=RED	貯蓄の減りが min(請求, 貯蓄) と合わない（最大の相対の食い違い 6.81E-001）＝徴税の移しが請求どおりに貯蓄を動かしていない	paid=1590.50/1114.24 err=6.81E-001
+MutNoPay_world	world=GREEN
+MutNoTithe	ring1=GREEN	paid=2521.83/488.36 err=3.42E-013
+MutNoBuyCap	ring2=GREEN	S=15 bound=15 met=2373.2504/2372.7955
+MutNoBudget	ring2=RED	前提が崩れた：2 か月目の締めで集合の層の予算が縛っていない（集合 15 層・縛った層 0）＝予算が縛った層の充足の環を読めない	S=15 bound=0 met=2371.1543/2370.7291
+## post（直した後の試験）
+None_follow	follow=GREEN	S=15 budget=3306.07/1653.03 paid=3306.07/1653.03 met=901.958/277.078
+None	ring1=GREEN	paid=3521.76/1488.29 err=3.09E-013
+None_ring2	ring2=GREEN	S=15 bound=15 met=761.6876/660.3315
+None_world	world=GREEN
+MutNoPay	ring1=RED	貯蓄の減りが min(請求, 貯蓄) と合わない（最大の相対の食い違い 6.81E-001）＝徴税の移しが請求どおりに貯蓄を動かしていない	paid=1590.50/1114.24 err=6.81E-001
+MutNoPay_world	world=RED	TrueException 前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均 0.0→0.0・助走 20）
+MutNoTithe	ring1=RED	貯蓄の減りが min(請求, 貯蓄) と合わない（最大の相対の食い違い 1.00E+000）＝徴税の移しが請求どおりに貯蓄を動かしていない	paid=2521.83/488.36 err=1.00E+000
+MutNoBuyCap	ring2=GREEN	S=15 bound=15 met=2373.2504/2372.7955
+MutNoBuyCap_follow	follow=RED	買いが予算を超えた（予算 1653.03・月の支払い 8426.32）＝買いの上限が外れている	S=15 budget=3306.07/1653.03 paid=8614.74/8426.32 met=2369.129/2369.129
+MutNoBudget	ring2=RED	前提が崩れた：2 か月目の締めで集合の層の予算が縛っていない（集合 15 層・縛った層 0）＝予算が縛った層の充足の環を読めない	S=15 bound=0 met=2371.1543/2370.7291
+MutNoBudget_follow	follow=RED	買いが予算を超えた（予算 1653.03・月の支払い 9430.51）＝買いの上限が外れている	S=15 budget=3306.07/1653.03 paid=9430.51/9430.51 met=2369.129/2369.129
+## reg（既存の M0・M1・M3・M4・PollTaxRate0・直した後）
+M4_WantWeight_neg	0.3	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 0.0000・充足の差 -0.0066・闘争度の差 0.0849＝記録）＝C3の鎖（生活苦→不満�
+M4_WantWeight_neg	0	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 0.0000・充足の差 -0.0066・闘争度の差 0.0849＝記録）＝C3の鎖（生活苦→不満度
+M3_LivingRefSpeed1	0	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 -0.0000・充足の差 -0.0030・闘争度の差 -0.0087＝記録）＝C3の鎖（生活苦→不満
+M3_LivingRefSpeed1	0.3	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 -0.0000・充足の差 -0.0030・闘争度の差 -0.0087＝記録）＝C3の鎖（生活苦→不�
+M0	0.3	GREEN
+M1_WantWeight0	0	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 0.0000・充足の差 -0.0111・闘争度の差 0.0802＝記録）＝C3の鎖（生活苦→不満度）
+M0	0	GREEN
+M1_WantWeight0	0.3	RED	重税なのに不満度が上がらない（3 つの助走の差の合計 0.0000・充足の差 -0.0111・闘争度の差 0.0802＝記録）＝C3の鎖（生活苦→不満度�
+M1_WantWeight0	ring1=GREEN ring2=GREEN ring3=RED	layers=32 drained=0 paid=3492.96/1465.18 err=2.02E-013 S=15 bound=15 met=446.919/318.683 layers3=32 fill=10646.405/5323.202 disc/size=0.000E+000
+PollTaxRate0	ring1=RED ring2=RED ring3=GREEN	layers=32 drained=0 paid=1487.57/1487.57 err=3.24E-013 S=11 bound=11 met=90.607/90.607 layers3=32 fill=11697.388/5848.694 disc/size=1.276E-001
+M0	ring1=GREEN ring2=GREEN ring3=GREEN	layers=32 drained=0 paid=3521.76/1488.29 err=3.09E-013 S=15 bound=15 met=761.688/660.332 layers3=32 fill=11615.732/5807.866 disc/size=1.212E-001
+M4_WantWeight_neg	ring1=GREEN ring2=GREEN ring3=RED	layers=32 drained=0 paid=3539.81/1507.59 err=1.76E-013 S=15 bound=15 met=1257.000/1144.299 layers3=32 fill=11625.051/5812.525 disc/size=0.000E+000
+M3_LivingRefSpeed1	ring1=GREEN ring2=GREEN ring3=RED	layers=32 drained=0 paid=3490.74/1452.92 err=2.63E-013 S=15 bound=14 met=360.634/285.713 layers3=32 fill=10778.111/5389.055 disc/size=0.000E+000
