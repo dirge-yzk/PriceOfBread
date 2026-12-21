@@ -6,7 +6,8 @@ LABOR, FARM, ADV, MIL = 104, 107, 103, 117  # 下で goods.json の名から引�
 def service_ref(name):
     return {'労働力': 0.5, '軍事力': 0.5, '農業労働力': 0.5, '高度労働力': 0.8}.get(name, 0.6)
 ADVLAB = {'電力': 0.15}
-for n in ['機械','蒸気機関','家電','汽船','軍艦','機関車','送電網','機関銃','装甲艦','戦車','弩級艦','内燃機関']: ADVLAB[n] = 0.10
+# (2144) c324rs 今の口（Catalog.AdvLaborPerOutput）に合わせた：家電→電化製品・弩級艦→弩級戦艦・送電網（消えた財）を外した。
+for n in ['機械','蒸気機関','電化製品','汽船','軍艦','機関車','機関銃','装甲艦','戦車','弩級戦艦','内燃機関']: ADVLAB[n] = 0.10
 for n in ['鉄','鋼','銅','鉛','セメント','ガラス','硫酸','ソーダ灰','火薬']: ADVLAB[n] = 0.05
 CAND = {  # (粉ひきの労働, パン焼きの労働, 挽きの歩留まり〔麦/小麦粉〕, 米の農の労働)
     'now': (0.5, 0.5, 1.0, 0.4),
@@ -17,20 +18,23 @@ CAND = {  # (粉ひきの労働, パン焼きの労働, 挽きの歩留まり〔
     's2_rice_now': (0.05, 0.25, 1.3, 0.4),
     's2_rice_lo': (0.05, 0.25, 1.3, 0.59),
     's2_rice_hi': (0.05, 0.25, 1.3, 1.18),
+    'cur': (0.05, 0.25, None, 0.88),   # (2144) c324rs 今の口（Catalog.LaborPerOutputOf・FarmLaborPerOutputOf）＝歩留まりは goods.json のまま
 }
+# (2144) c324rs 今の口の加工肉 2.0・干物 1.3（Catalog.cs の LaborPerOutputOf と FarmLaborPerOutputOf・(1917) c269mt）。
+LABOR_FIXED = {'加工肉': 2.0, '干物': 1.3}
 def refprices(goods, cand):
     lm, lb, y, lr = CAND[cand]
     byname = {g['name']: g for g in goods}
     ids = {g['name']: g['id'] for g in goods}
     def labor(g):
-        return lm if g['name'] == '小麦粉' else lb if g['name'] == 'パン' else 0.5
+        return lm if g['name'] == '小麦粉' else lb if g['name'] == 'パン' else LABOR_FIXED.get(g['name'], 0.5)
     def farm(g):
-        return lr if g['name'] == '米' else 0.4
+        return lr if g['name'] == '米' else LABOR_FIXED.get(g['name'], 0.4)
     def inputs(g):
         out = []
         for i in g['inputs']:
             q = i['qtyPerOutput']
-            if g['name'] == '小麦粉' and i['goodId'] == ids['麦']: q = y
+            if y is not None and g['name'] == '小麦粉' and i['goodId'] == ids['麦']: q = y
             out.append((i['goodId'], q))
         return out
     n = max(g['id'] for g in goods) + 1
@@ -48,6 +52,10 @@ def refprices(goods, cand):
     return rp, ids
 def main():
     goods = json.load(open(sys.argv[1], encoding='utf-8-sig'))
+    if len(sys.argv) > 2 and sys.argv[2] == '--table':   # (2144) c324rs 全ての財の参照の値（小数 6 桁）＝試験の表と突き合わせる
+        rp, ids = refprices(goods, sys.argv[3] if len(sys.argv) > 3 else 'cur')
+        for g in goods: print(f"{g['name']}\t{rp[g['id']]:.6f}")
+        return
     cands = sys.argv[2:] or list(CAND)
     base, ids = refprices(goods, 'now')
     names = {g['id']: g['name'] for g in goods}
@@ -61,4 +69,4 @@ def main():
         print('\n# s2 で参照の値が動く財（今→s2・比）')
         for i in range(len(rp)):
             if abs(rp[i] - base[i]) > 1e-12: print(f"{names[i]}\t{base[i]:.4f}\t{rp[i]:.4f}\t{rp[i]/base[i]:.3f}")
-main()
+if __name__ == '__main__': main()

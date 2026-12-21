@@ -2376,3 +2376,13 @@
 
 ## (2104) c315ss 自給を先に（台帳 A114）
 - 農民の初期化子の SubsistenceBasis 0.7・MkPop の引数 subs・NationConfig.PeasantSubsistence の読み・植民地の現地住民の割合 0.5 と種類の写し（#137・#138 の行）を消した＝自給の量は月ごとに農家の層の畑の時間から（EconomyStep の自給の頭）。
+
+## (2144) c324rs 作り方の量を 0.25 刻みへ（線 1・台帳 A119・A120）
+- 代わりの作り方 51 投入（坩堝鋼・錬鉄レール・鋳鉄の機関と機械・建造物 4 本・黄鉄鉱法・ソーダ灰 3 本・発電 3 本〔簡易世界の写し :426・:429 も〕・ハーバーボッシュ・合成染料・グアノ肥料・木炭製の 3 本・ダイナマイト・無煙火薬・人絹・鉄筋コンクリート・合成ゴム）を 0.25 刻みへ。旧の値は事前登録 measurements/m2144_20261221_prereg_rs.txt の 2 節。
+- 原油の採油の機械（#89 の行）の旧の式（原油だけの枝）：
+````
+                                   : d.Id == Catalog.CrudeOilId
+                                       ? [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id)), new Input(Catalog.MachineryId, coef.OilMachineryInput)]
+                                       : [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id))],
+````
+  設計の問い 2 の推奨〈AI の推奨・確認待ち〉で外し、係数 OilMachineryInput（0.05・Coefficients.p04_trade.cs）ごと消した。

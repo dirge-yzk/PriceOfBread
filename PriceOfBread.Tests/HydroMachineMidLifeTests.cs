@@ -7,6 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1829) c247hy 水力発電の機械の係数を一生の中ほどへ（2 の 54・台帳 A072 ①・(1789) el の火力 3 本と同じ比 0.42÷0.9）と、器の道の η を 1 回に揃える門 G1〜G3。
 /// 事前登録 measurements/m1829_20261213_prereg_hy.txt。期待値は試験に手で書く（Catalog や式から作らない＝同語反復にしない）。
+/// (2144) c324rs 作り方の量の 0.25 刻み（組 E）：水力 0.302→0.375・石炭火力 機械 0.149→0.125・石炭 0.42→0.5（境 0.364→0.5・事前登録 measurements/m2144_20261221_prereg_rs.txt）。
 /// 突然変異：μ1 本の世界の 0.302 を 0.647 に戻す→G1・G2・μ2 小さい世界だけ 0.647 に戻す→G2・μ3 水力発電の頭数にも η を掛ける形に戻す→G3。</summary>
 public class HydroMachineMidLifeTests
 {
@@ -14,7 +15,7 @@ public class HydroMachineMidLifeTests
     private static double UnitCost(Producer p, Region r, World w) => EconomyStep.MineralSelfCost(p, r, w.Coef, w) + EconomyStep.InputCostPerUnit(p, r, r, w.Coef);
 
     /// <summary>G1：石炭の値段を紙の境の上と下に置くと、並存レシピの採算の比べ（ProfitFactor）が境の上で水力を、下で石炭火力を選ぶ。
-    /// 境（手で）：水力 0.302×Pm＝石炭火力 0.149×Pm＋0.42×Pc（自己費用と労働・技師の投入は 2 本で同じ）→ Pc*＝(0.302−0.149)÷0.42×Pm＝0.36429×Pm。</summary>
+    /// 境（手で）：水力 0.375×Pm＝石炭火力 0.125×Pm＋0.5×Pc（自己費用と労働・技師の投入は 2 本で同じ）→ Pc*＝(0.375−0.125)÷0.5×Pm＝0.5×Pm（(2144) c324rs・旧 0.36429）。</summary>
     [Fact]
     public void G1_石炭の値段が境の上なら水力を下なら石炭火力を選ぶ()
     {
@@ -23,7 +24,7 @@ public class HydroMachineMidLifeTests
         var hy = r.Producers.First(p => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電");
         var co = r.Producers.First(p => p.GoodId == Catalog.ElectricityId && p.RecipeName.Length == 0);
         Assert.True(EconomyStep.MineralSelfCost(hy, r, w.Coef, w) == EconomyStep.MineralSelfCost(co, r, w.Coef, w), "前提が崩れた（水力と石炭火力の自己費用が違う＝境の式に項が要る）");
-        const double pm = 1.0, border = (0.302 - 0.149) / 0.42 * pm;   // 手の算術＝0.364286
+        const double pm = 1.0, border = (0.375 - 0.125) / 0.5 * pm;   // 手の算術＝0.5（(2144) c324rs・旧 (0.302−0.149)÷0.42＝0.364286）
         r.Markets[Catalog.MachineryId].Price = pm;
         int seen = 0;
         foreach (double k in new[] { 1.1, 0.9 })
@@ -39,7 +40,7 @@ public class HydroMachineMidLifeTests
         Assert.Equal(2, seen);
     }
 
-    /// <summary>G2：本の世界と小さい世界の水力発電の機械の投入が同じ値（手で 0.302）。</summary>
+    /// <summary>G2：本の世界と小さい世界の水力発電の機械の投入が同じ値（手で 0.375・(2144) c324rs 旧 0.302）。</summary>
     [Fact]
     public void G2_本の世界と小さい世界の水力発電の機械は同じ値()
     {
@@ -47,8 +48,8 @@ public class HydroMachineMidLifeTests
             .First(p => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電").Inputs.Single(i => i.GoodId == Catalog.MachineryId).QtyPerOutput;
         double big = Machine(new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent()));
         double small = Machine(new Simulation(new Scenario { Seed = 5, Kind = ScenarioKind.FullChain }, new NullAgent()));
-        Assert.Equal(0.302, big);
-        Assert.Equal(0.302, small);
+        Assert.Equal(0.375, big);
+        Assert.Equal(0.375, small);
     }
 
     /// <summary>G3：席を置く前の月に書いた水力発電の頭数は η を含まない（席は設備＝能力にだけ η を 1 回掛ける）。

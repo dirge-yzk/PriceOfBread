@@ -1526,9 +1526,11 @@ public class FiscalTests
         foreach (var (w, r, m) in new[] { (a, ra, 1.0), (b, rb, mul) })
         {
             r.AdminBudget = 0.1 * est * m; r.InfraBudget = 0;
+            r.Markets[Catalog.PaperId].Stock += 1e4;   // (2144) c324rs ㊴ 軌道に依る前提：行政の作り手の紙が足りず供給が効いていた（英の 1 か月目の紙の配給 0.767→0.283）＝双子の両方に同じ紙の在庫を置き、予算が効く盤面にする（事前登録 m2144 追記 5）
             r.StateSpent[(int)TreasuryCat.Admin] = 0;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         }
+        Assert.True(ra.Markets[Catalog.AdminId].LastRation.Value > 0.05, $"対照が崩れた：行政の配給が立っていない（{ra.Markets[Catalog.AdminId].LastRation.Value}）");   // (2144) 対照
         Assert.True(ra.AdminFill > 0.02 && ra.AdminFill < 0.3, $"前提が崩れた：予算が効いていない（充足 {ra.AdminFill}）");
         Assert.True(Math.Abs(rb.AdminFill - ra.AdminFill) <= 1e-9, $"充足が割増で変わった（{ra.AdminFill} vs {rb.AdminFill}）＝見積もりと予算の割増が食い違う");
         double pa = ra.StateSpent[(int)TreasuryCat.Admin], pb = rb.StateSpent[(int)TreasuryCat.Admin];

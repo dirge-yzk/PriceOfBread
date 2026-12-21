@@ -113,7 +113,7 @@ public class RemovalGammaTests
         Assert.True(CanalGate.RequirementMet(w, "panama"));
     }
 
-    /// <summary>G4：火薬に製法〈ダイナマイト〉（硫酸 0.4＋硝石 0.1）があり、鉱物の増強材が〔鉄・火薬〕、財の表にクロムとダイナマイトが無く、製法〈クロムなめし〉が無い。</summary>
+    /// <summary>G4：火薬に製法〈ダイナマイト〉（硫酸 0.5＋硝石 0.125・(2144) c324rs 0.4・0.1 から作り方の量の 0.25 刻みへ＝事前登録 m2144 2 節）があり、鉱物の増強材が〔鉄・火薬〕、財の表にクロムとダイナマイトが無く、製法〈クロムなめし〉が無い。</summary>
     [Fact]
     public void G4_ダイナマイトは火薬の製法でクロムは無く鉱山の増強材は鉄と火薬()
     {
@@ -126,7 +126,7 @@ public class RemovalGammaTests
         var dyn = r0.Producers.Where(p => p.GoodId == Catalog.GunpowderId && p.RecipeName == "ダイナマイト").ToList();
         Assert.Single(dyn);
         var mats = dyn[0].Inputs.Where(i => !Catalog.IsLaborGood(i.GoodId)).Select(i => (i.GoodId, i.QtyPerOutput)).OrderBy(x => x.GoodId).ToArray();
-        Assert.Equal(new[] { (Catalog.SulfuricAcidId, 0.4), (Catalog.SaltpeterId, 0.1) }.OrderBy(x => x.Item1).ToArray(), mats);
+        Assert.Equal(new[] { (Catalog.SulfuricAcidId, 0.5), (Catalog.SaltpeterId, 0.125) }.OrderBy(x => x.Item1).ToArray(), mats);
         Assert.DoesNotContain(r0.Producers, p => p.RecipeName == "クロムなめし");
         Assert.Equal(new[] { "" }, r0.Producers.Where(p => p.GoodId == Catalog.LeatherId).Select(p => p.RecipeName).Distinct().ToArray());
         int minerals = 0;

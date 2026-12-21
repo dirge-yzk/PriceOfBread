@@ -161,18 +161,18 @@ public class ElecInfraRemovalHydroTests
     }
 
     [Fact]
-    public void G4_火力3本の燃料は同じ比0_467で縮め順は変えない()
+    public void G4_火力3本の燃料は組Eの刻みで順は変えない()
     {
         double coal = Catalog.Goods[Catalog.ElectricityId].Inputs.Single(i => i.GoodId == Catalog.CoalId).QtyPerOutput;
         double turbine = new Coefficients().SteamTurbineCoalInput;
         var w = new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent()).World;
         double oil = w.Regions.SelectMany(r => r.Producers).First(p => p.GoodId == Catalog.ElectricityId && p.RecipeName == "石油火力").Inputs.Single(i => i.GoodId == Catalog.CrudeOilId).QtyPerOutput;
-        Assert.Equal(0.42, coal);
-        Assert.Equal(0.28, turbine);
-        Assert.Equal(0.28, oil);
-        Assert.Equal(0.42 / 0.9, coal / 0.9, 9);
-        Assert.Equal(0.42 / 0.9, turbine / 0.6, 9);
-        Assert.Equal(0.42 / 0.9, oil / 0.6, 9);
+        // (2144) c324rs 作り方の量の 0.25 刻み・組 E（設計 root1221_recipestep.md 問い 4 の推奨）：石炭火力 0.42→0.5・タービン 0.28→0.25・石油火力 0.28→0.25＝燃料の比 1.5→2.0
+        //   （旧の〈同じ比 0.467 で縮めた〉3 行は費用中立の換算の形＝消した。石炭火力＞タービン＝石油の順は残す）
+        Assert.Equal(0.5, coal);
+        Assert.Equal(0.25, turbine);
+        Assert.Equal(0.25, oil);
+        Assert.Equal(2.0, coal / turbine, 9);
         Assert.True(coal > turbine && turbine == oil);
     }
 

@@ -752,21 +752,22 @@ public class EconomyTests
         Assert.True(pyrite == n && turbine == n && compost == n, $"代替レシピを持たない州がある（州 {n}・黄鉄鉱法 {pyrite}・蒸気タービン {turbine}・堆肥 {compost}）");
     }
 
-    /// <summary>★(1089) 突然変異 M3（原油の投入から機械を外す）が緑のまま残ったので足した機構の試験（★(790)）：
-    /// 原油の採掘（RGO）は掘削の機械の投入を常に持つ（OilMachineryInput）。</summary>
+    /// <summary>(2144) c324rs 旧の番人〈原油の採掘は掘削の機械の投入を常に持つ〉（★(1089) の M3）を新しい規則の試験へ書き換えた（㉜ の改め・作者 2026-11-19）：
+    /// 原油の採油の機械を外し係数ごと消した（設計 root1221_recipestep.md 問い 2 の推奨〈AI の推奨・確認待ち〉）＝原油の採掘（RGO）の投入は他の一次産品と同じく農業労働力だけ。
+    /// 旧の番人が守っていた〈原油の採掘の行が全ての州にある〉は残す（調べた数の下限）。⚠突然変異：機械の投入を戻す→赤。</summary>
     [Fact]
-    public void 原油の採掘は機械の投入を常に持つ()
+    public void 原油の採掘の投入は他の一次産品と同じく農業労働だけ()
     {
         var sim = new Simulation(WorldData.ByName("フランス").ToScenario(1789, sharedWorld: true), new NullAgent());
-        int oil = 0, withMachinery = 0;
+        int oil = 0, farmOnly = 0;
         foreach (var r in sim.World.Regions)
             foreach (var p in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId && p.IsRgo))
             {
                 oil++;
-                if (p.Inputs.Any(i => i.GoodId == Catalog.MachineryId && i.QtyPerOutput > 0)) withMachinery++;
+                if (p.Inputs.Count == 1 && p.Inputs[0].GoodId == Catalog.FarmLaborId && p.Inputs[0].QtyPerOutput > 0) farmOnly++;
             }
         Assert.True(oil >= 5, $"調べた原油の採掘が少ない（{oil}）");
-        Assert.Equal(oil, withMachinery);
+        Assert.Equal(oil, farmOnly);
     }
 
     /// <summary>★(1089) 突然変異 M7（開幕の中核の度合いを一律 1.0 のままにする）が緑のまま残ったので足した機構の試験（★(790)）：

@@ -175,7 +175,8 @@ public class SteelMarketAiTests
 
             new UtilityAgent().DecideQuarter(w);
 
-            Assert.Equal(1, up.StateTarget);     // 律速点から建てる（旧＝価格の高い下流を建てて詰まりを深くする）
+            // (2144) c324rs ちょうど 1 → 1 以上（㉜：旧の木は原油の採油の機械の投入〔この線で消した〕で〈原油→機械〉の組を選び、機械の工場の費用 110000 と予算から 1 だった・新しい木は〈鉄→鉄鉱石〉で 4・事前登録 m2144 追記 4）
+            Assert.True(up.StateTarget >= 1, $"律速の上流 {Catalog.Goods[up.GoodId].Name} を建てていない（下流 {Catalog.Goods[down.GoodId].Name}・上流 {up.StateTarget}）");     // 律速点から建てる（旧＝価格の高い下流を建てて詰まりを深くする）
             Assert.Equal(0, down.StateTarget);   // 詰まった下流は後回し
         }
     }
