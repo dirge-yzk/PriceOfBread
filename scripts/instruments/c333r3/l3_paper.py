@@ -165,8 +165,10 @@ def gate(tree, base, arm, arm_old=False):
         k = x1 / x0; dirp = (xp or x0) - x0; hit = ''
         # 統計の物差し 一：組の平均の差を組の中の揺れの誤差の幅（両側 5%）で読む＝差が幅の内なら当たりにしない（同じ番号の種を対にしない）
         sig = len(sb) >= 2 and len(sa) >= 2 and abs(statistics.mean(sa) - statistics.mean(sb)) > T975.get(len(sb) + len(sa) - 2, 2.1) * math.sqrt(statistics.variance(sb) / len(sb) + statistics.variance(sa) / len(sa))
-        if sig and ((k > 1.5 and dirp <= 0) or (k < 2 / 3 and dirp >= 0)): hit = 'S1（1.5 倍か 3 分の 2 を越え予言の向きと違う）'
-        if sig and x0 <= 1.1 and x1 > 1.25: hit += 'S2（基線 1.1 以下から 1.25 超）'
+        # 追記 2：平均の差の向きが中央値の倍率 k の向きと同じ時だけ当たり（反証役の低・腕の前）
+        md = (statistics.mean(sa) - statistics.mean(sb)) if sig else 0.0
+        if sig and ((k > 1.5 and dirp <= 0 and md > 0) or (k < 2 / 3 and dirp >= 0 and md < 0)): hit = 'S1（1.5 倍か 3 分の 2 を越え予言の向きと違う）'
+        if sig and md > 0 and x0 <= 1.1 and x1 > 1.25: hit += 'S2（基線 1.1 以下から 1.25 超）'
         stop += bool(hit)
         print(f'{n}\t{y}\t基 {x0:.3f}\t腕 {x1:.3f}\t腕÷基 {k:.3f}\t予言 {xp:.3f}\t最小の変化 {mdc:.3f}（基の {mdc/x0:.0%}）\t差が幅の外 {"はい" if sig else "いいえ"}\t{hit or "-"}')
         print(f'  種ごと 基 ' + ' '.join(f'{v:.3f}' for v in sb) + ' ｜ 腕 ' + ' '.join(f'{v:.3f}' for v in sa))
