@@ -1,0 +1,33 @@
+(2182) 合流（波334・上書き 37 の 4 波目）の予言＝merge の前に書いて main へ push する
+書いた担当: Claude Opus 5.5（合流）。基点 3a11d4a2d（基線 m2178・木 324832b85）。書いた時刻 12-22 06:50。
+
+== 入れる線と順 ==
+- 道具: c334zs (2181) 85332e119（docs/README.md:330・statkit.py・selftest・c334zs の台本・記録。C# の差 0）。
+- 恒等: c334p3 (2179) 112c477bf → c334rp (2180) db1e38056。
+- 挙動: 無し＝基線は m2178 のまま。M・S11 は回さない（⓪⁗″・挙動の線 0 本）。
+- 腕 Z の木＝予言＋zs＋p3＋rp（全ての線を合わせた木＝push する木と同じ SimCore）。
+- 消す名の確かめ（★(773)）: p3 が消す名（NavalFuel*・WarExitFromCapacity・KOf・WarEnds・WexNextScore・WexLoser・WarCapacity・ColonizeWillSuperiorityDiscount・DynMandateFoodWeight・FaminePushMaxFracBoost・UnificationV1Only）を rp・zs の枝の + 行で grep＝0 行。rp が WeaponSuccessorGoods から外す蒸気機関と新しい名 OpenRecipe* を p3 の + 行で grep＝0 行。
+
+== 衝突の予言（git merge-tree で試した） ==
+- 3 本の触るファイルの重なり 0・merge-tree で衝突 0。
+
+== [1] ⓪ 合わせた木のフルスイート（SKIPINS=1・SKIPFULL なし） ==
+- ⑩ の省く条件に当たらない（合わせた木の SimCore・Tests は p3 と rp のどちらの線のフルスイートの木とも違う）＝回す。挙動の線の無い回＝腕 Z と同時に起こす（赤なら腕 Z を捨てる）。
+- 試験の数: 4346 −14（p3）+4（rp）+0（zs）＝4336＋FullLength 6。緑の見込み（2 本は触るファイルが重ならず、どちらも線の木で緑）。
+- 計算量の宣言の表（WriterRatchetTests）: 恒等の線だけ＝軌道は動かない＝取り直し無しの見込み。ソースを走査する件数の番人は p3 の木で緑（rp の木と合わせても足し算の行は重ならない）。
+
+== [2] 腕 Z（木＝合わせた木・ARMB=5:6） ==
+- 段: 2 の見込み（p3 が SimCore/Instruments*.cs、zs が scripts/instruments/tools/ に触れる）。stage.py の答えを記録に写す。
+- 宣言: --tests-delta -10（p3 −14・rp +4・zs 0）--removed-cols opening:navalFuelFill。--removed-tables・--added-tables・--grown-ok・--cost-allow・--saveleak は無し。
+- 予言: 判定: 恒等（測った種で一致）＝素の 5 種が b5_20261222_m2178 と全行一致・計器つきの種 6〜10 の表がバイト一致＋既知の揺れ（burscan_s の秒・cearn_s の経路の行番号＝Diplomacy.cs・World.cs・Politics.cs・Simulation.cs の行のずれ）・opening の列 navalFuelFill は消えた列。.cost の推定一致（m2178 の素の 5 種 261.7 秒の物差し）。
+- 外れたら: 式を組み替えた恒等の線（p3＝×1.0 の焼き込みと旗 0 の道の書き直し・rp＝材料の表を静的な表へ）を全て外した木で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本で止める。
+
+== 止める線の段と記録の段 ==
+- 止める段: ⓪ の赤・腕 Z の不一致（恒等の線を外す）。
+- 記録の段: 名簿の残の数・反証役の低。挙動の線が無いので、空洞化・100 倍・NG・戦争の数は新しく読まない（基線 m2178 の値のまま）。
+- 空洞化 1/10 未満（上書き 34 (e)）: 挙動の線が無い＝振り分けの件は生じない見込み。
+
+== 採ったら ==
+- 基線は m2178 のまま。ident.cfg は TESTS_NONFULL 4346→4336 だけを直す（INSRAW・B5・B10INS・BASE_COMMIT は m2178 のまま＝腕 Z が全行一致なら基準の生を替える必要が無い）。STAGE_BASE は合わせた木へ。
+- 名簿の残の数: 400 −8（p3: 11・75・110・136・148・245・407・452）＝392 の見込み（402 は (2167) で済み＝名簿の状態の行の書き換えは作者のセッション・rp・zs は 0）。
+- 素の 5 種は腕 Z の種 1〜5 を使う（26 (d)）。
