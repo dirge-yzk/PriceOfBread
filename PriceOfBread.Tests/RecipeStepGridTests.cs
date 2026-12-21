@@ -11,7 +11,9 @@ namespace PriceOfBread.Tests;
 /// 0 は許さない（投入が黙って消えるのを止める）。2 つの世界（国の世界＝AddAdvancedProducers を通る・簡易世界＝FullChain の写し）と Catalog.Goods の表を歩く。
 /// 済んだ財の名簿は線 2・3 で足し、線 3 で名簿ごと消す（全ての財が対象になる）。
 /// ⚠突然変異（measurements/m2144_mut_rs.tsv）：μ0 データを今の木へ戻す→R1・R2 赤／μ1 鉄の石炭 0.824→R1・R2 赤／μ2 ガラスの珪砂 0.125→R1・R2 赤／
-///   μ5 簡易世界の水力の機械だけ 0.302→R1 赤／μ6 名簿からガスを抜く→R3 赤。</summary>
+///   μ5 簡易世界の水力の機械だけ 0.302→R1 赤／μ6 名簿からガスを抜く→R3 赤。
+/// (2161) c330r2 線 2 を足した（事前登録 measurements/m2161_20261221_prereg_r2.txt・突然変異 measurements/m2161_mut_r2.tsv：μ1 加工肉の肉 0.6→R1・R2 赤／
+///   μ2 ChilledMeatColdInput 0.15→R1 赤／μ3 簡易世界の魚の缶詰の錫鉱 0.05→R1 赤／μ5 名簿から新聞を抜く→R3 赤）。</summary>
 public class RecipeStepGridTests
 {
     /// <summary>線 1〈素材・燃料・化学・建材〉の財の集合（事前登録 1 節の写し＝23 財）。</summary>
@@ -21,11 +23,20 @@ public class RecipeStepGridTests
         "線路", "ソーダ灰", "染料", "絹織物", "原油",
     ];
 
+    /// <summary>(2161) c330r2 線 2〈食と日用品と贅沢品〉の財の集合（事前登録 measurements/m2161_20261221_prereg_r2.txt 1 節の写し＝28 財・医薬品は生薬の線で済み）。</summary>
+    internal static readonly string[] Line2 =
+    [
+        "小麦粉", "肉", "加工肉", "干物", "缶詰", "チーズ", "飼料", "馬", "ワイン", "灯油", "石鹸", "チョコレート", "防水布", "衣料", "高級衣料", "家具", "高級家具",
+        "陶磁器", "革", "革製品", "宝飾", "時計", "楽器", "キニーネ", "書籍", "新聞", "砂糖", "酒",
+    ];
+
     /// <summary>済んだ財の名簿（走査の対象）。線ごとに足す。</summary>
     internal static readonly string[] Done =
     [
         "鉄", "鋼", "銅", "鉛", "セメント", "ガラス", "硫酸", "火薬", "ゴム", "紙", "電力", "ガス", "機械", "蒸気機関", "内燃機関", "肥料", "建造物", "住居",
         "線路", "ソーダ灰", "染料", "絹織物", "原油",
+        "小麦粉", "肉", "加工肉", "干物", "缶詰", "チーズ", "飼料", "馬", "ワイン", "灯油", "石鹸", "チョコレート", "防水布", "衣料", "高級衣料", "家具", "高級家具",
+        "陶磁器", "革", "革製品", "宝飾", "時計", "楽器", "キニーネ", "書籍", "新聞", "砂糖", "酒",
     ];
 
     /// <summary>名指しの 0.125 刻みの値（財・作り方〔""＝財の表の既定〕・投入・値・必要性）。A120「あまりに世界を壊すなら、刻みを0.125にしてもよい。必要性があるなら」。</summary>
@@ -40,6 +51,8 @@ public class RecipeStepGridTests
         ("肥料", "ハーバーボッシュ", "硫酸", 0.125, "0.25 だとハーバーボッシュが最も高い（順の逆転）"),
         ("肥料", "グアノ肥料", "硫酸", 0.125, "0.25 だとグアノが既定と同点以上（順の逆転）"),
         ("火薬", "ダイナマイト", "硝石", 0.125, "0.25 だとダイナマイトが既定より高い（順の逆転）"),
+        ("加工肉", "", "塩", 0.125, "0.25 だと塩の使い÷作ったが 1.035→1.418（新しい使いすぎ）"),
+        ("干物", "", "塩", 0.125, "0.25 だと塩の使い÷作ったが 1.035→1.392（新しい使いすぎ）"),
     ];
 
     private static readonly HashSet<int> LaborInputs = [Catalog.LaborId, Catalog.AdvLaborId, Catalog.FarmLaborId];
@@ -113,11 +126,11 @@ public class RecipeStepGridTests
     }
 
     [Fact]
-    public void R3_済んだ財の名簿は線1の集合を含み_名指しの値は全て実在する()
+    public void R3_済んだ財の名簿は線1と線2の集合を含み_名指しの値は全て実在する()
     {
         var done = new HashSet<string>(Done);
-        var missing = Line1.Where(g => !done.Contains(g)).ToList();
-        Assert.True(missing.Count == 0, "済んだ財の名簿に線 1 の財が無い：" + string.Join("・", missing));
+        var missing = Line1.Concat(Line2).Where(g => !done.Contains(g)).ToList();
+        Assert.True(missing.Count == 0, "済んだ財の名簿に線 1 か線 2 の財が無い：" + string.Join("・", missing));
         foreach (var g in Done) Assert.Contains(Catalog.Goods, x => x.Name == g);
         var (_, _, foundN) = Walk(NationWorld(), "国");
         var (_, _, foundS) = Walk(SmallWorld(), "簡易");

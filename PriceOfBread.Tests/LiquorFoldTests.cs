@@ -25,7 +25,7 @@ public class LiquorFoldTests
         var brew = r.Producers.Single(p => p.GoodId == Catalog.LiquorId && p.RecipeName == "");
         var still = r.Producers.Single(p => p.GoodId == Catalog.LiquorId && p.RecipeName == "麦の蒸留");
         Assert.Equal(0.5, brew.Inputs.Single(i => i.GoodId == Catalog.WheatId).QtyPerOutput, 12);   // 醸造所＝麦 0.5（旧ビールの行）
-        Assert.Equal(0.6, still.Inputs.Single(i => i.GoodId == Catalog.WheatId).QtyPerOutput, 12);  // 麦の蒸留＝麦 0.6（旧蒸留酒の行）
+        Assert.Equal(0.5, still.Inputs.Single(i => i.GoodId == Catalog.WheatId).QtyPerOutput, 12);  // 麦の蒸留＝麦 0.5（(2161) c330r2 0.25 刻み・旧 0.6＝旧蒸留酒の行）
         Assert.Equal(1.8 / 1.9, still.Productivity / brew.Productivity, 12);
         Assert.Contains(still.Inputs, i => i.GoodId == Catalog.LaborId && i.QtyPerOutput > 0);   // 工場の作り手＝労働を買う
     }

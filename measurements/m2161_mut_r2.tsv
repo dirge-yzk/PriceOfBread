@@ -1,0 +1,70 @@
+突然変異	クラス	合格	不合格	赤か緑	赤の試験
+base	BreakDetectionTests	2	0	緑	
+base	FullChainTests	10	0	緑	
+base	HouseholdProductionTests	8	0	緑	
+base	LaborPerOutputOfTests	7	0	緑	
+base	LiquorFoldTests	3	0	緑	
+base	MeatPriceDataTests	4	0	緑	
+base	RecipeOrderLine1Tests	2	0	緑	
+base	RecipeOrderLine2Tests	1	0	緑	
+base	RecipeStepGridTests	3	0	緑	
+base	SecondRecipeContentsTests	2	0	緑	
+base	SulfuricAcidSodaAshTests	7	0	緑	
+μ0	BreakDetectionTests	2	0	緑	
+μ0	LaborPerOutputOfTests	5	2	赤	T2_参照の値は紙で組んだ手書きの値・T4_パンの単位費用は麦の値の歩留まり倍と食の鎖
+μ0	MeatPriceDataTests	2	2	赤	TD2_加工肉と干物の基本の値段はパンの2から3・TD1_肉の3財と缶詰の基本の値段は紙で組んだ手
+μ0	RecipeOrderLine1Tests	2	0	緑	
+μ0	RecipeOrderLine2Tests	0	1	赤	O3_線2の同じ財の作り方の参照の費用は手で書い
+μ0	RecipeStepGridTests	0	3	赤	R3_済んだ財の名簿は線1と線2の集合を含み_名・R1_国の世界と簡易世界の済んだ財の作り手の投入・R2_財の表の済んだ財の投入は0_25の倍か名指
+μ0	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ1	BreakDetectionTests	2	0	緑	
+μ1	LaborPerOutputOfTests	6	1	赤	T2_参照の値は紙で組んだ手書きの値
+μ1	MeatPriceDataTests	3	1	赤	TD1_肉の3財と缶詰の基本の値段は紙で組んだ手
+μ1	RecipeOrderLine1Tests	2	0	緑	
+μ1	RecipeOrderLine2Tests	1	0	緑	
+μ1	RecipeStepGridTests	1	2	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入・R2_財の表の済んだ財の投入は0_25の倍か名指
+μ1	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ2	BreakDetectionTests	2	0	緑	
+μ2	LaborPerOutputOfTests	7	0	緑	
+μ2	MeatPriceDataTests	4	0	緑	
+μ2	RecipeOrderLine1Tests	2	0	緑	
+μ2	RecipeOrderLine2Tests	1	0	緑	
+μ2	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ2	SulfuricAcidSodaAshTests	7	0	緑	
+μ3	BreakDetectionTests	2	0	緑	
+μ3	LaborPerOutputOfTests	7	0	緑	
+μ3	MeatPriceDataTests	4	0	緑	
+μ3	RecipeOrderLine1Tests	2	0	緑	
+μ3	RecipeOrderLine2Tests	1	0	緑	
+μ3	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ3	SulfuricAcidSodaAshTests	7	0	緑	
+μ4	BreakDetectionTests	1	1	赤	埋め込みgoodsJsonはBuiltinGoo
+μ4	LaborPerOutputOfTests	7	0	緑	
+μ4	MeatPriceDataTests	4	0	緑	
+μ4	RecipeOrderLine1Tests	2	0	緑	
+μ4	RecipeOrderLine2Tests	1	0	緑	
+μ4	RecipeStepGridTests	3	0	緑	
+μ4	SulfuricAcidSodaAshTests	7	0	緑	
+μ5	BreakDetectionTests	2	0	緑	
+μ5	LaborPerOutputOfTests	7	0	緑	
+μ5	MeatPriceDataTests	4	0	緑	
+μ5	RecipeOrderLine1Tests	2	0	緑	
+μ5	RecipeOrderLine2Tests	1	0	緑	
+μ5	RecipeStepGridTests	2	1	赤	R3_済んだ財の名簿は線1と線2の集合を含み_名
+μ5	SulfuricAcidSodaAshTests	7	0	緑	
+μ6	BreakDetectionTests	2	0	緑	
+μ6	LaborPerOutputOfTests	7	0	緑	
+μ6	MeatPriceDataTests	4	0	緑	
+μ6	RecipeOrderLine1Tests	2	0	緑	
+μ6	RecipeOrderLine2Tests	0	1	赤	O3_線2の同じ財の作り方の参照の費用は手で書い
+μ6	RecipeStepGridTests	3	0	緑	
+μ6	SulfuricAcidSodaAshTests	7	0	緑	
+μ7	BreakDetectionTests	2	0	緑	
+μ7	LaborPerOutputOfTests	7	0	緑	
+μ7	MeatPriceDataTests	4	0	緑	
+μ7	RecipeOrderLine1Tests	2	0	緑	
+μ7	RecipeOrderLine2Tests	0	1	赤	O3_線2の同じ財の作り方の参照の費用は手で書い
+μ7	RecipeStepGridTests	3	0	緑	
+μ7	SulfuricAcidSodaAshTests	7	0	緑	
+μ8a	SubsistenceFirstTests	19	0	緑	（Catalog.cs の小麦粉の麦だけ 1.3 へ戻した・エンジンは goods.json を読むので効かない＝Catalog と goods.json のずれは μ4 の BreakDetection が赤にする）
+μ8	SubsistenceFirstTests	10	9	赤	S1・S2・S3・S4・S5・S7・S8(h 0.5・1・1.3)（Catalog.cs と goods.json の小麦粉の麦を 1.3 へ戻した使い捨ての木 cf38ab4c8＋変更・追記 3 (c) の直しを外す突然変異）

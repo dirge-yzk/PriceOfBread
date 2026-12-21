@@ -2386,3 +2386,6 @@
                                        : [new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(d.Id))],
 ````
   設計の問い 2 の推奨〈AI の推奨・確認待ち〉で外し、係数 OilMachineryInput（0.05・Coefficients.p04_trade.cs）ごと消した。
+
+## (2161) c330r2 作り方の量を 0.25 刻みへ（線 2・台帳 A119・A120）
+- 代わりの作り方 18 投入（冷蔵の加工肉・魚の缶詰〔簡易世界の写し :431 も〕・甜菜糖・獣脂石鹸・毛織衣料・麦の蒸留・ジャガイモ蒸留酒・米の蒸留・トウモロコシ飼料・亜麻衣料）を 0.25 の倍へ。米の蒸留の米は 0.6→0.75（規則の 0.5 だとジャガイモ蒸留酒より安くなり順が逆＝設計 3-13）。旧の値は scripts/instruments/c330r2/l2_paper.py の PATCH。

@@ -1177,3 +1177,6 @@
 
 ## (1289) c133cl で削除
 - MilitaryWarMult 9.0（元3.0の3倍＝9.0・5倍は軍が溶けすぎたため3倍に決定）と WarMobilizationDepth 0.5（長期戦ほど総動員・WWI 型）。本体の読み手は (1281) c132kx で 0（旗 MilitaryWarMultFromContact の旧の枝）。計器 cwmult_s の規則の 5 列と、試験の前提の Assert だけが読んでいた。戦時の倍率は 1＋WarArmsDemandPerContact×接触の割合。
+
+## (2161) c330r2 作り方の量の 0.25 刻み（線 2）
+- ChilledMeatColdInput 0.15→0.25（冷蔵の加工肉の冷蔵庫の投入）。
