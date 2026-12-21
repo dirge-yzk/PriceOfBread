@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1565) S2a の器：労働の量を財ごとの口 LaborPerOutputOf・FarmLaborPerOutputOf へ、主食 5 財に Nutrition 1.0（腹の口）。
-/// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3）・米の農の労働 0.88（腹は 1.0 のまま）。
+/// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3）・米の農の労働 0.88（腹は 1.0 のまま）→(2155) c328al 作物 0.75・米 1.75・干物 1.5・鉱物 13 財 0.4（measurements/m2155_20261221_prereg_al.txt）。
 /// 期待値は手書き（measurements/m1569_20261203_prereg_s2.txt の表・紙の台本 scripts/instruments/c177s2/refprice_paper.py で goods.json から独立に組んだ値）＝Catalog の式を写さない。</summary>
 public class LaborPerOutputOfTests
 {
@@ -18,8 +18,8 @@ public class LaborPerOutputOfTests
         int named = 0;
         foreach (var g in Catalog.Goods)
         {
-            double labor = g.Name switch { "小麦粉" => 0.05, "パン" => 0.25, "加工肉" => 2.0, "干物" => 1.3, _ => 0.5 };   // (1917) c269mt 加工の労働（加工肉 2.0・干物 1.3）
-            double farm = g.Name switch { "米" => 0.88, "加工肉" => 2.0, "干物" => 1.3, _ => 0.4 };   // (1917) c269mt 家内工業の行が読む農の口も同じ値
+            double labor = g.Name switch { "小麦粉" => 0.05, "パン" => 0.25, "加工肉" => 2.0, "干物" => 1.5, _ => 0.5 };   // (1917) c269mt 加工の労働（加工肉 2.0・干物 1.3→(2155) c328al 1.5）
+            double farm = Mineral13.Contains(g.Name) ? 0.4 : g.Name switch { "米" => 1.75, "加工肉" => 2.0, "干物" => 1.5, _ => 0.75 };   // (1917) c269mt 家内工業の行が読む農の口も同じ値・(2155) c328al 作物 0.75・米 1.75・干物 1.5・鉱物 0.4
             if (g.Name is "小麦粉" or "パン" or "米" or "加工肉" or "干物") named++;
             Assert.Equal(labor, Catalog.LaborPerOutputOf(g.Id));
             Assert.Equal(farm, Catalog.FarmLaborPerOutputOf(g.Id));
@@ -27,17 +27,85 @@ public class LaborPerOutputOfTests
         Assert.Equal(5, named);
     }
 
+    /// <summary>(2155) c328al 鉱物の 13 財（手書き＝Catalog.IsMineral を写さない）。</summary>
+    static readonly System.Collections.Generic.HashSet<string> Mineral13 = ["鉄鉱石", "石炭", "銅鉱", "鉛鉱", "金", "硫黄", "石灰石", "珪砂", "粘土", "原油", "錫鉱", "硝石", "銀"];
+
+    [Fact]
+    public void T5_鉱物の財は0_4でそれ以外は0_75()
+    {
+        // (2155) c328al 事前登録 measurements/m2155_20261221_prereg_al.txt 5. ①：口の表（手書き）と、盤面（仏の州）の作り手が実際に買う農業労働の量
+        int minerals = 0, house7 = 0, rest = 0;
+        string[] home7 = ["衣料", "家具", "酒", "チーズ", "革製品", "製材", "紙"];
+        foreach (var g in Catalog.Goods)
+        {
+            double expect = Mineral13.Contains(g.Name) ? 0.4 : g.Name switch { "米" => 1.75, "加工肉" => 2.0, "干物" => 1.5, _ => 0.75 };
+            Assert.True(Catalog.FarmLaborPerOutputOf(g.Id) == expect, $"{g.Name}：農の口 {Catalog.FarmLaborPerOutputOf(g.Id)}（手書き {expect}）");
+            if (Mineral13.Contains(g.Name)) minerals++;
+            else if (System.Array.IndexOf(home7, g.Name) >= 0) { house7++; Assert.Equal(0.75, Catalog.FarmLaborPerOutputOf(g.Id)); }
+            else if (g.Inputs.Length == 0 && g.Tier != GoodTier.Service && g.Name != "米") { rest++; Assert.Equal(0.75, Catalog.FarmLaborPerOutputOf(g.Id)); }
+        }
+        Assert.Equal(13, minerals);
+        Assert.Equal(7, house7);
+        Assert.True(rest >= 20, $"投入の無い鉱物でない財が少ない：{rest}");
+        // 盤面：仏の州の作り手の農業労働の投入（麦の RGO・鉄鉱石の RGO・家内工業の衣料と干物）
+        var w = new Simulation(NationConfig.France().ToScenario(41, sharedWorld: true), new NullAgent()).World;
+        double Farm(Producer p) => p.Inputs.Where(i => i.GoodId == Catalog.FarmLaborId).Sum(i => i.QtyPerOutput);
+        int wheat = 0, ore = 0, cloth = 0, fish = 0;
+        foreach (var r in w.Regions)
+            foreach (var p in r.Producers)
+            {
+                if (p.IsRgo && p.GoodId == Catalog.WheatId) { Assert.Equal(0.75, Farm(p)); wheat++; }
+                if (p.IsRgo && p.GoodId == Catalog.IronOreId) { Assert.Equal(0.4, Farm(p)); ore++; }
+                if (p.RecipeName == "家内工業" && p.GoodId == Catalog.ClothingId) { Assert.Equal(0.75, Farm(p)); cloth++; }
+                if (p.RecipeName == "家内工業" && p.GoodId == Catalog.DriedFishId) { Assert.Equal(1.5, Farm(p)); fish++; }
+            }
+        Assert.True(wheat > 0 && ore > 0 && cloth > 0 && fish > 0, $"前提が崩れた：麦 {wheat}・鉄鉱石 {ore}・衣料 {cloth}・干物 {fish}");
+    }
+
+    [Fact]
+    public void T6_自給の要る労働はパン1_3x0_75と変換0_30xĥの式()
+    {
+        // (2155) c328al 事前登録 5. ②：開幕の州を試験の中で置き（収穫 0.8＝ĥ＜1・土地の逓減なし）、EconomyStep.Run を 1 回回して作業の欄の L*（SsL）を読む。
+        // 期待＝Σ N_j′×(q_j＋c_j×ĥ)・q は手書き（パン＝麦 1.3×0.75・米 1.75・野菜・ジャガイモ・トウモロコシ 0.75）・c はパン 0.25＋0.05×1.0＝0.30（他 0）＝Catalog の口を呼ばない。
+        var q = new System.Collections.Generic.Dictionary<int, double> { [Catalog.BreadId] = 1.3 * 0.75, [Catalog.RiceId] = 1.75, [Catalog.VegetableId] = 0.75, [Catalog.PotatoId] = 0.75, [Catalog.MaizeId] = 0.75 };
+        var cv = new System.Collections.Generic.Dictionary<int, double> { [Catalog.BreadId] = 0.25 + 0.05 * 1.0 };
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
+        int breadBoards = 0, riceBoards = 0;
+        foreach (var cfg in new[] { NationConfig.Britain(), NationConfig.Japan() })
+        {
+            var w = new Simulation(cfg.ToScenario(41), new NullAgent()).World;
+            var r = w.Region;
+            r.HarvestFactor = 0.8; r.WeatherBandFactor = 1.0;
+            r.ArableLand = 1e9;
+            foreach (var p in r.Pops) p.SetSavings(1e12);
+            foreach (var g in q.Keys) { r.Markets[g].Price = Catalog.RefPrices[g]; r.Markets[g].Stock = 1e9; }
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var sc = typeof(EconomyStep).GetField("_scratch", all)!.GetValue(null)!;
+            double F(string n) => (double)sc.GetType().GetField(n, all)!.GetValue(sc)!;
+            var np = (double[])sc.GetType().GetField("SsNp", all)!.GetValue(sc)!;
+            double hh = F("SsHh"), lStar = F("SsL");
+            Assert.True(hh > 0 && hh < 1.0, $"前提：ĥ が 1 未満でない（{hh}）");
+            double expect = 0;
+            foreach (var (g, qj) in q) expect += np[g] * (qj + (cv.TryGetValue(g, out var c) ? c : 0.0) * hh);
+            Assert.True(lStar > 0, "前提：要る労働が 0");
+            Assert.True(System.Math.Abs(lStar - expect) <= 1e-9 * lStar, $"{cfg.Name}：L* {lStar:R}（手の式 {expect:R}）");
+            if (np[Catalog.BreadId] > 0) breadBoards++;
+            if (np[Catalog.RiceId] > 0) riceBoards++;
+        }
+        Assert.True(breadBoards >= 1 && riceBoards >= 1, $"前提が崩れた：パンの盤 {breadBoards}・米の盤 {riceBoards}");
+    }
+
     [Fact]
     public void T2_参照の値は紙で組んだ手書きの値()
     {
         (string Name, double Ref)[] hand =
         [
-            ("小麦粉", 0.803000),   // 0.06＋0.05×0.5＋0.02×0.8＋1.3×0.54
-            ("パン", 1.004000),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×0.803
-            ("加工肉", 2.227246),   // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.514＋0.2688×0.803＋0.05×0.54（(1917) c269mt・紙の台本 c269mt/refprice_paper_mt.py）
-            ("米", 0.780000),       // 0.34＋0.88×0.5
-            ("麦", 0.540000),       // 対照（動かない）：0.34＋0.4×0.5
-            ("肉", 1.514000),       // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.54（(1917) c269mt 歩留まり 2.2）
+            ("小麦粉", 1.030500),   // 0.06＋0.05×0.5＋0.02×0.8＋1.3×0.715（(2155) c328al 麦 0.34＋0.75×0.5＝0.715）
+            ("パン", 1.231500),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×1.0305
+            ("加工肉", 2.528148),   // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.899＋0.2688×1.0305＋0.05×0.715（(1917) c269mt・(2155) c328al 紙の台本 c328al/refprice_paper_al.py）
+            ("米", 1.215000),       // 0.34＋1.75×0.5（(2155) c328al）
+            ("麦", 0.715000),       // 0.34＋0.75×0.5（(2155) c328al 作物の口）
+            ("肉", 1.899000),       // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.715（(1917) c269mt 歩留まり 2.2）
         ];
         foreach (var (name, rp) in hand)
         {

@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2087) c309wp 家内工業の紙（手漉き〈木 2.0＋農業労働力〉）の main の盤（事前登録 measurements/m2087_20261219_prereg_wp.txt の 5.）。
 /// 日本の 1789 年の開幕で、紙の作り手の在る州に家内工業の紙の行が入り、財の表の木材パルプ製紙（硫酸・ソーダ灰）でもぼろ布製紙（麻）でもない投入で、実際に紙を作ることを見る。
-/// 期待は手書きのリテラル（木 2.0・農業労働力 0.4）で書く（Simulation.HouseholdRows から作らない＝同語反復にしない）。
+/// 期待は手書きのリテラル（木 2.0・農業労働力 0.75＝(2155) c328al）で書く（Simulation.HouseholdRows から作らない＝同語反復にしない）。
 /// ⚠突然変異（measurements/m2087_20261219_mutation_wp.txt）：μ1 紙の行の投入を財の表のまま／μ2 HouseholdRows から紙を外す／μ3 紙の行の農業労働力を落とす／μ5 紙の行の生産性を 0（(2093)：Output 0 の置きで赤）。</summary>
 public class HouseholdPaperTests
 {
@@ -40,7 +40,7 @@ public class HouseholdPaperTests
             Assert.Equal(Catalog.TimberId, row.Inputs[0].GoodId);
             Assert.Equal(2.0, row.Inputs[0].QtyPerOutput);
             Assert.Equal(Catalog.FarmLaborId, row.Inputs[1].GoodId);
-            Assert.Equal(0.4, row.Inputs[1].QtyPerOutput);
+            Assert.Equal(0.75, row.Inputs[1].QtyPerOutput);   // (2155) c328al 0.4→0.75
             Assert.DoesNotContain(row.Inputs, i => i.GoodId == Catalog.SulfuricAcidId || i.GoodId == Catalog.SodaAshId || i.GoodId == Catalog.HempId);
             Assert.True(double.IsFinite(row.Output) && double.IsFinite(row.LastInputFill));
             made += row.Output * row.LastInputFill;

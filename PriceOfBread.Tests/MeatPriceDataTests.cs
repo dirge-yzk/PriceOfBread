@@ -16,10 +16,10 @@ public class MeatPriceDataTests
     {
         (string Name, double Ref)[] hand =
         [
-            ("肉", 1.514000),     // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.54（畜産の歩留まり 2.2）
-            ("加工肉", 2.227246), // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.514＋0.2688×0.803＋0.05×0.54（加工の労働 2.0）
-            ("干物", 2.022000),   // 0.06＋1.3×0.5＋0.02×0.8＋2.2×0.54＋0.2×0.54（漁獲の歩留まり 2.2・加工の労働 1.3）
-            ("缶詰", 1.736890),   // 肉 1.514 を通して（缶詰の作り方は範囲の外）
+            ("肉", 1.899000),     // 0.06＋0.5×0.5＋0.02×0.8＋2.2×0.715（畜産の歩留まり 2.2・(2155) c328al 畜産 0.34＋0.75×0.5）
+            ("加工肉", 2.528148), // 0.06＋2.0×0.5＋0.02×0.8＋0.6×1.899＋0.2688×1.0305＋0.05×0.715（加工の労働 2.0）
+            ("干物", 2.542000),   // 0.06＋1.5×0.5＋0.02×0.8＋2.2×0.715＋0.2×0.715（漁獲の歩留まり 2.2・加工の労働 (2155) c328al 1.3→1.5）
+            ("缶詰", 2.002890),   // 肉 1.899 を通して（缶詰の作り方は範囲の外・紙の台本 c328al/refprice_paper_al.py）
         ];
         foreach (var (name, rp) in hand)
         {
@@ -32,11 +32,11 @@ public class MeatPriceDataTests
     public void TD2_加工肉と干物の基本の値段はパンの2から3倍()
     {
         double bread = Ref("パン");
-        Assert.True(System.Math.Abs(bread - 1.004) <= 1e-6, $"前提が崩れた：パンの基本の値段 {bread:F6}");
+        Assert.True(System.Math.Abs(bread - 1.2315) <= 1e-6, $"前提が崩れた：パンの基本の値段 {bread:F6}");   // (2155) c328al 1.004→1.2315（作物の口 0.75）
         foreach (string name in new[] { "加工肉", "干物" })
         {
             double r = Ref(name) / bread;
-            Assert.True(r >= 2.0 && r <= 3.0, $"{name}÷パン＝{r:F4}（2〜3 の外・A095 ①・干物の加工の労働 1.3 は下の端 2.0 に合わせた値＝賃金や塩の値が少し下がるだけで外へ出る）");
+            Assert.True(r >= 2.0 && r <= 3.0, $"{name}÷パン＝{r:F4}（2〜3 の外・A095 ①・干物の加工の労働 1.5（(2155) c328al・作物の口 0.75 で 1.3 では 1.983）は下の端 2.0 に合わせた値＝賃金や塩の値が少し下がるだけで外へ出る）");
         }
     }
 
@@ -49,7 +49,7 @@ public class MeatPriceDataTests
         foreach (var r in w.Regions)
             foreach (var p in r.Producers.Where(p => p.RecipeName == "家内工業" && (p.GoodId == Catalog.PreservedMeatId || p.GoodId == Catalog.DriedFishId)))
             {
-                double farm = p.GoodId == Catalog.PreservedMeatId ? 2.0 : 1.3;   // 手書き（加工の手間＝工場の口と同じ）
+                double farm = p.GoodId == Catalog.PreservedMeatId ? 2.0 : 1.5;   // 手書き（加工の手間＝工場の口と同じ・(2155) c328al 干物 1.3→1.5）
                 Assert.Equal(Catalog.FarmLaborId, p.Inputs[^1].GoodId);
                 Assert.Equal(farm, p.Inputs[^1].QtyPerOutput);
                 double cost = p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
