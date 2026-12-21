@@ -3,3 +3,6 @@ M1 SalesShare のガードを外す：新しい試験 作った量の和が0の�
 M2 試験の期待の分けを頭数の比に壊す：新しい試験が赤（SbBargainTests 失敗 1・合格 12）
 M3 mut.py M6（直した字）：当たって赤 28 本（S6_余りの代金…）
 M6	RED	28	SubsistenceFirstTests.S6_余りの代金は作り手の行と農家の層で分けて和が売上_お金は湧かず消えない
+(2162) c330um 直し (2160) の後の行（前の行は消さない）
+M1' UnionBargaining.cs の中だけで SalesShare(madeOut[pi], madeSum[gi]) を madeOut[pi] / madeSum[gi] へ置き換え：新しい試験 作った量の和が0の財… が SbBargainTests.cs:196 の有限の Assert（平均が有限でない：Infinity）だけで赤・SbBargainTests 失敗 1・合格 12（前の M1＝EconomyStep 側のガードを外した形は Warm の不変条件の例外で 13 本全て赤だった）
+M2 試験の期待の分けを頭数の比（hd[k] / 6.0）へ壊す：赤の行は SbBargainTests.cs:197（期待の側の自己点検）・失敗 1・合格 12。:198（Prepare とのビット一致）ではない
