@@ -90,7 +90,7 @@ public sealed partial class Coefficients
     public double NoblePrivilegeWeight = 2.0;   // 特権身分の加算（伝統に＋これ・反動に＋これ/2）＝旧分岐の伝統4/反動2と地代依存度2×1+0.5 の差を埋める尺度（旧と同等の合計から出発）
 
     public double CompostProductivity = 0.5;        // 化学法（グアノ法と同じ2.0）比
-    public double CompostLivestockInput = 1.0;      // 肥料1単位あたりの畜産（厩肥）
+    public double CompostLivestockInput = 1.25;     // 肥料1単位あたりの畜産（厩肥）。(2144) c324rs 1.0→1.25＝肥料の作り方の順（グアノ＜ハーバーボッシュ＜既定＜堆肥）を 0.25 刻みで保つ（設計 root1221_recipestep.md の外れ 3）
     public double CoalitionClosenessFloor = 0.5;   // 床＝CapitalCreditFloor と同じ「ゲートでなくプレミアム」の書き方
     public double ElectoralDistortion = 0.3;   // 政9：得票→議席の制度歪み
     public double InterestGroupHeadcountWeight = 0.25;   // 政11：利益集団の力の頭数按分

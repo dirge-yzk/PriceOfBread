@@ -1,0 +1,49 @@
+突然変異	クラス	合格	不合格	赤か緑	赤の試験
+base	BreakDetectionTests	2	0	緑	
+base	BuildingGoodBundleTests	1	0	緑	
+base	DiscoveryScoreTests	1	0	緑	
+base	EconomyTests	1	0	緑	
+base	ElecInfraRemovalHydroTests	1	0	緑	
+base	FullChainTests	1	0	緑	
+base	HydroMachineMidLifeTests	3	0	緑	
+base	IvfInitialValuesTests	2	0	緑	
+base	MeatPriceDataTests	1	0	緑	
+base	RecipeOrderLine1Tests	2	0	緑	
+base	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+base	RetiredNameRosterTests	9	0	緑	
+base	SulfuricAcidSodaAshTests	7	0	緑	
+μ0	BreakDetectionTests	2	0	緑	
+μ0	HydroMachineMidLifeTests	1	2	赤	G2_本の世界と小さい世界の水力発電の機械は同じ・G1_石炭の値段が境の上なら水力を下なら石炭火力
+μ0	RecipeOrderLine1Tests	0	2	赤	O2_電力の3つの境と燃料の比は手の値・O1_同じ財の作り方の参照の費用は手で書いた順
+μ0	RecipeStepGridTests	0	3	赤	R2_財の表の済んだ財の投入は0_25の倍か名指・R1_国の世界と簡易世界の済んだ財の作り手の投入・R3_済んだ財の名簿は線1の集合を含み_名指しの
+μ0	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ1	BreakDetectionTests	2	0	緑	
+μ1	HydroMachineMidLifeTests	3	0	緑	
+μ1	RecipeOrderLine1Tests	1	1	赤	O1_同じ財の作り方の参照の費用は手で書いた順
+μ1	RecipeStepGridTests	1	2	赤	R2_財の表の済んだ財の投入は0_25の倍か名指・R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ1	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ2	BreakDetectionTests	2	0	緑	
+μ2	HydroMachineMidLifeTests	3	0	緑	
+μ2	RecipeOrderLine1Tests	2	0	緑	
+μ2	RecipeStepGridTests	1	2	赤	R2_財の表の済んだ財の投入は0_25の倍か名指・R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ2	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ3	BreakDetectionTests	1	1	赤	埋め込みgoodsJsonはBuiltinGoo
+μ3	HydroMachineMidLifeTests	3	0	緑	
+μ3	RecipeOrderLine1Tests	2	0	緑	
+μ3	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ3	SulfuricAcidSodaAshTests	7	0	緑	
+μ5	BreakDetectionTests	2	0	緑	
+μ5	HydroMachineMidLifeTests	2	1	赤	G2_本の世界と小さい世界の水力発電の機械は同じ
+μ5	RecipeOrderLine1Tests	2	0	緑	
+μ5	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ5	SulfuricAcidSodaAshTests	7	0	緑	
+μ6	BreakDetectionTests	2	0	緑	
+μ6	HydroMachineMidLifeTests	3	0	緑	
+μ6	RecipeOrderLine1Tests	2	0	緑	
+μ6	RecipeStepGridTests	1	2	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入・R3_済んだ財の名簿は線1の集合を含み_名指しの
+μ6	SulfuricAcidSodaAshTests	7	0	緑	
+μ7	BreakDetectionTests	2	0	緑	
+μ7	HydroMachineMidLifeTests	3	0	緑	
+μ7	RecipeOrderLine1Tests	1	1	赤	O1_同じ財の作り方の参照の費用は手で書いた順
+μ7	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の済んだ財の作り手の投入
+μ7	SulfuricAcidSodaAshTests	6	1	赤	順序_草木灰が最も高くルブラン法_電解_ソルベー

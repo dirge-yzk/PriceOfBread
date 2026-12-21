@@ -86,9 +86,8 @@ public sealed partial class Coefficients
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
     public double EndowmentCostFollowsAbundance = 0.0;   // 賦存倍率>1 の州：自己費用÷倍率^これ（0＝割らない＝厳密恒等／1＝完全に「同一費用あたりの産出能力」）
     public double EndowmentCostFollowsScarcity = 0.0;    // 賦存倍率<1（非産地 0.4）の州：自己費用÷倍率^これ＝費用が上がる（0＝上げない＝厳密恒等）
-    public double SteamTurbineCoalInput = 0.28;     // 石炭火力0.9に対し熱効率で0.6。(1789) c235el 火力 3 本を同じ比 0.467 で縮めた（石炭火力 0.42・これ 0.28・石油火力 0.28＝習熟のある世界の平均・台帳 A072）
+    public double SteamTurbineCoalInput = 0.25;     // 石炭火力0.9に対し熱効率で0.6。(1789) c235el 火力 3 本を同じ比 0.467 で縮めた（石炭火力 0.42・これ 0.28・石油火力 0.28＝習熟のある世界の平均・台帳 A072）。(2144) c324rs 0.28→0.25＝作り方の量の 0.25 刻み（台帳 A119・A120・組 E：石炭火力 0.5・これ 0.25・石油火力 0.25）
     public double SteamTurbineProductivity = 1.25;  // 石炭火力比
-    public double OilMachineryInput = 0.05;         // 原油1単位あたりの機械投入（RefPrice 4.39×0.05≈+0.22＝原油0.54→0.76）
     public RatePerMonth ArmsWearRatePerMonth = new(0.02);            // 平時の月次摩耗率（定常で 目標×これ ＝ 現行の平時フローに一致するよう逆算）
     public double ArmsWarWearScale = 1.0;         // 戦闘消耗＝摩耗に (warMult−1)×これ を上乗せ（1.0＝9倍戦時は摩耗9倍）
     public double TrenchDefenseWeight = 0.5;   // 塹壕の防御の重み（装備が戦場に残る ArmsStock と対で意味を持つ）

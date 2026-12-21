@@ -1075,3 +1075,6 @@
 
 ## (1493) c163pn で削除
 - RailProcureNational（旧 1.0）：(1407) c150rp の旗。旗の焼き込み＝Transport.BuyPaired は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。試験の口 Transport.ProcureNational も同じ線で消した（docs/history/Transport.cs.md）。番人は DormantIdentityTests の RetiredFields。
+
+## (2144) c324rs 作り方の量の 0.25 刻み（線 1）
+- SteamTurbineCoalInput 0.28→0.25（組 E）。OilMachineryInput を消した（旧の行：`public double OilMachineryInput = 0.05;         // 原油1単位あたりの機械投入（RefPrice 4.39×0.05≈+0.22＝原油0.54→0.76）`）。名簿 RetiredNameRosterTests の DeletedOm2144 が見張る。

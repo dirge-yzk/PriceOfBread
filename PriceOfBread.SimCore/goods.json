@@ -472,7 +472,7 @@
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.824
+        "qtyPerOutput": 0.75
       },
       {
         "goodId": 7,
@@ -502,7 +502,7 @@
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.659
+        "qtyPerOutput": 0.75
       }
     ],
     "isColonial": false,
@@ -528,7 +528,7 @@
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.659
+        "qtyPerOutput": 0.75
       }
     ],
     "isColonial": false,
@@ -554,7 +554,7 @@
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.659
+        "qtyPerOutput": 0.75
       }
     ],
     "isColonial": false,
@@ -576,15 +576,15 @@
     "inputs": [
       {
         "goodId": 7,
-        "qtyPerOutput": 0.8
+        "qtyPerOutput": 0.75
       },
       {
         "goodId": 9,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -606,15 +606,15 @@
     "inputs": [
       {
         "goodId": 8,
-        "qtyPerOutput": 0.7
+        "qtyPerOutput": 0.75
       },
       {
         "goodId": 7,
-        "qtyPerOutput": 0.2028
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 88,
-        "qtyPerOutput": 0.15
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -636,15 +636,15 @@
     "inputs": [
       {
         "goodId": 5,
-        "qtyPerOutput": 0.8
+        "qtyPerOutput": 0.75
       },
       {
         "goodId": 106,
-        "qtyPerOutput": 0.1
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -670,11 +670,11 @@
       },
       {
         "goodId": 5,
-        "qtyPerOutput": 0.1
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 11,
-        "qtyPerOutput": 0.15
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -924,7 +924,7 @@
       },
       {
         "goodId": 5,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -946,11 +946,11 @@
     "inputs": [
       {
         "goodId": 28,
-        "qtyPerOutput": 1.514
+        "qtyPerOutput": 1.5
       },
       {
         "goodId": 29,
-        "qtyPerOutput": 0.57
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -972,11 +972,11 @@
     "inputs": [
       {
         "goodId": 46,
-        "qtyPerOutput": 0.726
+        "qtyPerOutput": 0.75
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.4
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -1132,15 +1132,15 @@
     "inputs": [
       {
         "goodId": 11,
-        "qtyPerOutput": 1.404
+        "qtyPerOutput": 1.25
       },
       {
         "goodId": 33,
-        "qtyPerOutput": 0.05
+        "qtyPerOutput": 0.125
       },
       {
         "goodId": 88,
-        "qtyPerOutput": 0.0406
+        "qtyPerOutput": 0.125
       }
     ],
     "isColonial": false,
@@ -1772,11 +1772,11 @@
     "inputs": [
       {
         "goodId": 46,
-        "qtyPerOutput": 0.149
+        "qtyPerOutput": 0.125
       },
       {
         "goodId": 1,
-        "qtyPerOutput": 0.42
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2199,11 +2199,11 @@
     "inputs": [
       {
         "goodId": 33,
-        "qtyPerOutput": 0.2336
+        "qtyPerOutput": 0.25
       },
       {
         "goodId": 19,
-        "qtyPerOutput": 0.45
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2295,7 +2295,7 @@
     "inputs": [
       {
         "goodId": 1,
-        "qtyPerOutput": 0.6
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2321,7 +2321,7 @@
       },
       {
         "goodId": 7,
-        "qtyPerOutput": 0.15
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -2543,7 +2543,7 @@
       },
       {
         "goodId": 46,
-        "qtyPerOutput": 0.5616
+        "qtyPerOutput": 0.5
       }
     ],
     "isColonial": false,
@@ -2569,7 +2569,7 @@
       },
       {
         "goodId": 7,
-        "qtyPerOutput": 0.2
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
