@@ -11,4 +11,7 @@ python -I -X utf8 "$HERE/../c324rs/l1_paper.py" gate "$OUT/oldtree" "$BASEM" "$A
 python -I -X utf8 "$HERE/../c324rs/l1_paper.py" gate "$OUT/oldtree" "$BASES" "$ARMS" > "$OUT/gate_S11.txt" 2>&1; r2=$?
 python -I -X utf8 "$HERE/open_admin.py" "$BASEM" "$ARMM" 1 10 > "$OUT/open_admin_M.txt" 2>&1; r3=$?
 python -I -X utf8 "$HERE/open_admin.py" "$BASES" "$ARMS" 11 10 > "$OUT/open_admin_S11.txt" 2>&1; r4=$?
-echo "rc=$((r1+r2+r3+r4)) gate_M $r1 gate_S11 $r2 open_admin_M $r3 open_admin_S11 $r4"
+# 追記 2（腕の前の反証役 中 1）：開幕の上下水道の作った量・高度労働力の充足・工場の投入の充足（記録）
+python -I -X utf8 "$HERE/open_water.py" "$BASEM" "$ARMM" 1 10 > "$OUT/open_water_M.txt" 2>&1; r5=$?
+python -I -X utf8 "$HERE/open_water.py" "$BASES" "$ARMS" 11 10 > "$OUT/open_water_S11.txt" 2>&1; r6=$?
+echo "rc=$((r1+r2+r3+r4+r5+r6)) gate_M $r1 gate_S11 $r2 open_admin_M $r3 open_admin_S11 $r4 open_water_M $r5 open_water_S11 $r6"

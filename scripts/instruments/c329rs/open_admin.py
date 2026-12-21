@@ -35,3 +35,24 @@ rows.sort(key=lambda r: -r[4])
 for k, m, ba, aa, bt, at in rows[:25]:
     ra = aa / ba if ba else float('nan'); rt = at / bt if bt else float('nan')
     print(f'{k}\t{m}\t{ba:.4f}→{aa:.4f}（{ra:.3f}）\t{bt:.4g}→{at:.4g}（{rt:.3f}）')
+# (2159) 追記 2（反証役 低 3）：世界の人口加重の行（nation_s の populationK の 1783〜年の終わりの平均・基線の人口で重み）
+def popk(d, s):
+    p = os.path.join(d, f'nation_s{s}.tsv'); out = {}
+    if not os.path.exists(p): return out
+    with open(p, encoding='utf-8') as f:
+        r = csv.reader(f, delimiter='\t'); h = next(r); ix = {k: i for i, k in enumerate(h)}
+        for row in r:
+            if int(row[ix['year']]) > ye: continue
+            try: v = float(row[ix['populationK']])
+            except ValueError: continue
+            o = out.setdefault(row[ix['nation']], [0.0, 0]); o[0] += v; o[1] += 1
+    return {k: v[0] / v[1] for k, v in out.items() if v[1]}
+pw = {}
+for s in range(sb, sb + n):
+    for k, v in popk(base, s).items(): pw.setdefault(k, []).append(v)
+wb = wa = ws = 0.0
+for k, m, ba, aa, bt, at in rows:
+    w = sum(pw.get(k, [0.0])) / max(1, len(pw.get(k, [])))
+    if w <= 0: continue
+    wb += w * ba; wa += w * aa; ws += w
+if ws > 0: print(f'世界（人口加重・基線の人口）\t行政の充足 {wb/ws:.4f}→{wa/ws:.4f}（{wa/wb if wb else float("nan"):.3f}）')
