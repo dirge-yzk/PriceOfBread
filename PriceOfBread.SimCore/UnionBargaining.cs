@@ -35,7 +35,7 @@ internal static class UnionBargaining
     internal static bool IsEligible(Producer s, byte sleep, double va)
         => sleep != 1 && s.BuysLabor && !s.IsRgo && va > 0 && s.HeadsLastMonth > Eps;
 
-    internal static Ctx Prepare(World w, Region r, int np, byte[] sleep, double[] madeOut, double[] madeSum, int[] producerCount, double[] revenue, double[] inputCost, bool ins = false)
+    internal static Ctx Prepare(World w, Region r, int np, byte[] sleep, double[] madeOut, double[] madeSum, double[] revenue, double[] inputCost, bool ins = false)
     {
         var c = new Ctx { LastLp = -1, LastOp = -1, Strike = w.LaborUnion == LaborUnionLaw.Tolerated };
         c.Kappa = Kappa(w, r, ins, out c.MassN, out c.UrbanMass, out c.FacScan);
