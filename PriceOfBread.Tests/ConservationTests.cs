@@ -379,7 +379,7 @@ public class ConservationTests
             foreach (var r in w.Regions)
             {
                 double effFill = w.FoodFill + (r.FoodFill - w.FoodFill);
-                double maxFrac = c.EmigrationMaxPerQuarter.Value * (1.0 + c.FaminePushMaxFracBoost * System.Math.Max(0.0, 1.0 - effFill));
+                double maxFrac = c.EmigrationMaxPerQuarter.Value * (1.0 + System.Math.Max(0.0, 1.0 - effFill));
                 foreach (var p in r.Pops)
                     if (!p.IsSoldier && (p.ClassId == PopClass.Peasant || p.ClassId == PopClass.Worker) && p.Size > 1e-9)
                         bound.Add((p, p.Size, maxFrac * p.Size));

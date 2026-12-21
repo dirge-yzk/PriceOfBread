@@ -53,7 +53,7 @@ public class HarvestThemeTests
         var sim = new Simulation(NationConfig.France().ToScenario(21), new NullAgent());
         var c = sim.World.Coef;
         c.HarvestSkew = 0.6; c.HarvestPersistence = 0.4; c.WeatherBandPersistence = 0.3;
-        c.BlockadeStapleBias = 0.6; c.FaminePushMaxFracBoost = 8.0;   // FaminePushWeight＝旧経路専用の死係数を削除（02断線走査2026-07-28）
+        c.BlockadeStapleBias = 0.6;   // FaminePushWeight＝旧経路専用の死係数を削除（02断線走査2026-07-28）
         double p0 = sim.World.TotalPopulation;
         var ex = Record.Exception(() => sim.Run(240));
         Assert.Null(ex);   // 連続凶作・大凶作込みでも保存・境界が破れない

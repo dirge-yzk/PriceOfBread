@@ -25,11 +25,9 @@ MineralCostFollowsGrade	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:104 �
 EndowmentCostFollowsAbundance	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:105 ／ Simulation.cs:672・計器 2 ／ 賦存の多い州の費用を下げる
 EndowmentCostFollowsScarcity	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:106 ／ Simulation.cs:672 ／ 非産地の費用を上げる
 ArmsWarWearScale	1	重み	-	-	-			
-WarExitFromCapacity	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:126 ／ Diplomacy.cs 9 か所・Formations.cs:395・:404・MultiNationSim ほか ／ 戦争の出口を厭戦でなく体制の持ちこたえで ／／ 3-1. 器（本文で名指し）
 PortCapToThroughput	1	重み	-	-	-			
 ForcedPeaceBlankOverCollapse	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p05:20 ／ Diplomacy.cs:2335・InstrumentsWexit.cs:59 ／ 強制の講和を白紙に〈推測〉 ／／ 3-1. 器（本文で名指し）
 ColonyCaptureDistanceWeight	1	重み	-	-	-			
-ColonizeWillSuperiorityDiscount	1	重み	-	-	-			
 ColonizeValueGdpPer100k	1	重み	-	-	-			
 CessionSeaCrossingWeight	1	重み	-	-	-			
 CessionUnified	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p05:33 ／ Diplomacy.cs:2635・:2690・InstrumentsCess.cs:118 ／ 割譲の 4 経路を 1 本に ／／ 3-1. 器（本文で名指し）
@@ -44,15 +42,12 @@ IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-			
 LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			
-FaminePushMaxFracBoost	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
 ModernizationCostGdpShare	1	重み	-	-	-			
 FoodOutputAnchorProduction	1	重み	-	-	-			
 CoopPolicyGapWeight	1	重み	-	-	-			
 CoopConflictMemoryWeight	1	重み	-	-	-			
 RebelArmsMarketEnabled	0	器	-	-	-	点ける		12-11 棚卸し 3-1. 器：p09:36 ／ EconomyStep.cs:1196・Politics.cs:599・:722・Government.cs:70・Parliament.cs:294・PolicyPreferences.cs:278・SelfPlay.cs:257・:472・World.cs:646・LawCatalog.cs:106 ／ 反乱の側が国軍と同じ市場で武器を買う ／／ 3-1. 器（本文で名指し）
-UnificationV1Only	1	器	-	-	-			12-11 棚卸し 3-2. 器：p09:56 ／ Formations.cs:343 ／ 統一の名指し 3 件だけ（1＝旧）。名指しの表は〈台本の出来事を置かない〉に当たる＝推奨は〈0 にして名指しの表ごと消す〉（挙動が変わる＝恒等の束でなく挙動の線）
-DynMandateFoodWeight	1	重み	-	-	-			
 SeizureResistanceWeight	1	重み	-	-	-			
 SeizureInvestmentChill	1	重み	-	-	-			
 CapitalControlPrefScale	1	重み	-	-	-			
@@ -60,7 +55,6 @@ SilverParityDemandWeighted	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:41
 MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
 MintBuysAtCapital	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:43 ／ Simulation.cs:2343・InstrumentsMintcap.cs:4 ／ 造幣の買いを首都の州だけに ／／ 3-1. 器（本文で名指し）
 MintReserveTargetWeight	1	重み	-	-	-			
-NavalFuelPerGauge	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で名指し）
 ResearcherFrac	0	器	-	-	-	消す		12-11 棚卸し 3-1. 器：Coefficients.cs（行は未確認） ／ Simulation.cs:752・:1105 ／ 知識層のうち研究者の割合 ／／ 3-1. 器（本文で名指し）
 CurrencyReformForgiveShare	1	重み	-	-	-			
 AntiHegemonExtraAlliances	1	重み	-	-	-			

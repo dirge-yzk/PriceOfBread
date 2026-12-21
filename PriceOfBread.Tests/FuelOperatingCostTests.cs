@@ -11,14 +11,13 @@ namespace PriceOfBread.Tests;
 public class FuelOperatingCostTests
 {
     [Fact]
-    public void 海軍の燃料は休眠_鉄道空輜重と汽船は点火済み()
+    public void 汽船_空_輜重の燃料は点火済み()
     {
         // ★2026-08-29 夜間R18で RailCoalRate/AirFuelRate/MotorFuelRate を点火（帯中立・破綻0）。
-        //   NavalFuelPerGauge は実測逆算（fidelity/tradeprobe）が要るので休眠のまま＝この番人は残す。
+        //   海軍の運用燃料の器は (2179) で消した。
         // ★2026-09-27（回4-3 の再挑戦）：ShipFuelRate を点火（導出は Coefficients の注記＝汽船1隻の費用の構成）。
         //   汽船の割合（ShipSteamShare）は燃料の門の外で常に更新する形（2026-09-26）＝「割合0」の主張は外した（割合の正しさは下の番人）。
         var c = new Coefficients();
-        Assert.Equal(0.0, c.NavalFuelPerGauge);
         // (1803) c239sw 鉄道の運行の石炭（RailCoalRate）はインフラ保守の払いと一緒に消した（代わりの運転費は足さない）。
         Assert.Equal(0.0016, c.ShipFuelRate);
         Assert.Equal(0.045, c.AirFuelRate);
@@ -26,77 +25,24 @@ public class FuelOperatingCostTests
 
         var sim = new Simulation(new Scenario { Seed = 11, Kind = ScenarioKind.France }, new NullAgent());
         sim.Run(120);
-        Assert.Equal(1.0, sim.World.NavalFuelFillEma);                              // 書き手（NavalFuelStep）が一度も走っていない
         Assert.Equal(0.0, sim.World.TreasuryLedger[(int)TreasuryCat.Navy]);         // Navy枠の書き手は海軍燃料と艦の購入（(189) 海軍の調達）＝単一国の世界は SelfPower が無い＝艦を買わない・燃料は休眠でゼロ
-    }
-
-    [Fact]
-    public void 海軍燃料_係数0では直接呼んでも何も変わらない()
-    {
-        var coef = new Coefficients();
-        var sim = new Simulation(new Scenario { Seed = 13, Kind = ScenarioKind.France }, new NullAgent());
-        sim.Run(8);
-        var w = sim.World;
-        w.SelfPower = new Power { FleetGauge = 100.0 };
-        w.SetMilitaryUpkeep(new Share(0.2), new Share(0.4));
-        var m = w.Region.Markets[Catalog.CoalId];
-        double treasury0 = w.Treasury.Value, stock0 = m.Stock, demand0 = m.LastDemand;
-
-        Military.NavalFuelStep(w, coef);
-
-        Assert.Equal(treasury0, w.Treasury.Value);
-        Assert.Equal(stock0, m.Stock);
-        Assert.Equal(demand0, m.LastDemand);
-        Assert.Equal(1.0, w.NavalFuelFillEma);
-    }
-
-    [Fact]
-    public void 海軍燃料ON_艦隊が石炭を焚き国庫Navyに記帳される()
-    {
-        var coef = new Coefficients { NavalFuelPerGauge = 5.0 };
-        var sim = new Simulation(new Scenario { Seed = 12, Kind = ScenarioKind.France, Coef = coef }, new NullAgent());
-        sim.Run(8);
-        var w = sim.World;
-        w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = true;   // ★(150)：艦隊の燃料の門＝汽船の発見（旧＝蒸気の時計を負の onset で全開）＝序盤でも焚ける（テスト専用）
-        w.SelfPower = new Power { FleetGauge = 100.0 };   // 艦隊を注入（単一国世界はSelfPowerなし＝燃料需要ゼロのため）
-        w.SetMilitaryUpkeep(new Share(0.2), new Share(0.4));                    // NavyUpkeep=0.4＝哨戒稼働
-        var m = w.Region.Markets[Catalog.CoalId];
-        m.Stock = 1_000_000; m.Price = Catalog.RefPrices[Catalog.CoalId];   // 価格ゲートを中立化（相場＝参照価格）
-        World.Transfer((null, null), (w, null, null), 1_000_000, TreasuryCat.OtherIn);   // 国庫へ注入（移し方の1本・2026-09-30 段4g＝国庫の口は private）
-        double treasury0 = w.Treasury.Value, stock0 = m.Stock, demand0 = m.LastDemand;
-        double navy0 = w.TreasuryLedger[(int)TreasuryCat.Navy];
-
-        Military.NavalFuelStep(w, coef);   // 需要 = 5.0×100×0.4×蒸気1.0×Era1.0 = 200石炭
-
-        Assert.True(m.LastDemand > demand0, "石炭需要が立っていない");
-        Assert.True(m.Stock < stock0, "石炭在庫が減っていない（焚いていない）");
-        Assert.True(w.Treasury.Value < treasury0, "国庫が燃料代を払っていない");
-        Assert.True(w.TreasuryLedger[(int)TreasuryCat.Navy] < navy0, "TreasuryCat.Navy に記帳されていない");
-
-        // 燃料が払底すると充足EMAが下がる（＝出撃能力の入力が動く）
-        m.Stock = 1.0;
-        Military.NavalFuelStep(w, coef);
-        Assert.True(w.NavalFuelFillEma < 1.0, $"燃料不足なのに充足EMAが下がらない（{w.NavalFuelFillEma}）");
     }
 
     /// <summary>★(189) 海軍力＝艦の強さのゲージ×燃料×乗員の充足×海の熟練（作者の裁定 2026-08-01「海軍の強さが海兵の数から決まるのはナンセンス」）。
     /// 燃料は艦の強さに緩く噛む乗数（既定1.0＝×1.0 の IEEE 恒等）・軍の総合ゲージと海軍シェア（陸軍の即応度と質つきの兵の頭数×割合）は読まない。
     /// ⚠旧＝min(艦隊×燃料, 軍の総合ゲージ×海軍シェア)＝乗員の側で律速する盤面では燃料が効かなかった。⚠突然変異「旧の min へ戻す」で赤（3つ目と4つ目の Equal）。</summary>
     [Fact]
-    public void 海軍燃料_出撃能力は艦隊項に緩く噛む()
+    public void 海軍力は艦隊と乗員の充足で決まり陸軍の項を読まない()
     {
         var p = new Power { FleetGauge = 100.0, Military = 1000.0, NavalShare = new Share(0.5), _fleetDriven = true };
-        Assert.Equal(100.0, p.NavalPower);   // 既定 NavalFuelMul=1.0＝×1.0のIEEE恒等（従来と同値）
+        Assert.Equal(100.0, p.NavalPower);   // 艦の強さ×乗員の充足×海の熟練（燃料の乗数は消した＝(2179)）
 
-        p.NavalFuelMul = 0.5;
-        Assert.Equal(50.0, p.NavalPower);    // 燃料半減で艦隊項が半分
-
-        p.FleetGauge = 2000.0; p.NavalFuelMul = 0.9;
-        Assert.Equal(1800.0, p.NavalPower);  // 艦が軍の総合ゲージ×海軍シェア（500）より大きくても艦の強さ×燃料（旧＝min(1800, 500)＝500）
+        p.FleetGauge = 2000.0;
+        Assert.Equal(2000.0, p.NavalPower);  // 艦が軍の総合ゲージ×海軍シェア（500）より大きくても艦の強さ×燃料（旧＝min(1800, 500)＝500）
         p.Military = 1.0; p.NavalShare = new Share(0.01);
-        Assert.Equal(1800.0, p.NavalPower);  // 軍の総合ゲージ（陸軍の即応度と質つき）と海軍シェアを読まない
+        Assert.Equal(2000.0, p.NavalPower);  // 軍の総合ゲージ（陸軍の即応度と質つき）と海軍シェアを読まない
         p.CrewFill = 0.25;
-        Assert.Equal(450.0, p.NavalPower);   // 乗員が足りなければ動かない（乗員の充足が掛かる）
+        Assert.Equal(500.0, p.NavalPower);   // 乗員が足りなければ動かない（乗員の充足が掛かる）
     }
 
     // (1803) c239sw 旧の番人〈鉄道石炭ON_保守が石炭需要を立てる〉は保守の払いごと消した＝新しい規則（保守の払いが 0）の番人は SeatWearOnlyTests.G1。
