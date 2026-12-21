@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 時点：built＝構築の直後（Phase "open"）・opened＝StartWarmup が戻った直後（Phase "warm"）・m1〜m3＝遊びの 1〜3 か月目の月末・q0〜q7＝遊びの四半期の締め。
 // (2046) c299og d1（遊びの 1 日目の後）は消した＝国内の値段は月 1 回しか動かない（PriceOnlyStepDays 30）ので opened の写し（measurements/m2038_20261218/d1count.txt）。〈開いた日の値段の動き〉は m1 の logPriceDiffFromOpened で読む。
 // (2046) 国の表の末尾に欠けた列（地租・工場の席・飢えの死・予算の変わり）、市場の表に国×財の和の行（州の名の欄＝*SUM*）を足した。
-// (2049) 海軍の燃料の需要の列は外した（既定 NavalFuelPerGauge=0 で作りの上で常に 0）＝海軍の燃料は navalFuelFill（World.NavalFuelFillEma）で読む。
+// (2049) 海軍の燃料の需要の列は外した。(2179) 海軍の燃料の器ごと消した＝列 navalFuelFill も外した。
 // 構築の直後の人数は計器の側の配列（OpenW.Built）に控える（シミュの状態にしない・セーブに書かない）。量の残りは記帳の欄（LastProduced・LastImport・LastDemand・LastExport）から読む。
 public static partial class Instruments
 {
@@ -16,7 +16,7 @@ public static partial class Instruments
         for (int c = 0; c < PopClass.Count; c++) h.Append("\tclassK").Append(c);
         h.Append("\tclassBitDiffCount\tsoldierK\tpopK\trevenuePerMonth\tnominalGdpPerYear\trevenueOverGdpYear\tdebtOverGdpYear\ttreasuryOverRevenueMonth\trebaseRevenuePos\trebaseGdpPos"
             + "\tbankLoansOverGdpYear\tsavingsOverIncomeYear\tsilverGoldRatio\tshipCapacity\tportStates\tlaborPriceMean\tlaborPriceOverGdpPerCapita\tsubsistProductivityPopShare"
-            + "\tbankruptCount\tcapitalistLastEarnedPerMonth\tcapitalistEarnedPerMonth\ttaxRate\tnavalFuelFill"
+            + "\tbankruptCount\tcapitalistLastEarnedPerMonth\tcapitalistEarnedPerMonth\ttaxRate"
             + "\tlandTaxBaseShare\tfactoryRegionN\tfactoryFillMedian\tfactoryFillMin\tfactoryFillMax\tfamineDeathsMonth"
             + "\tdArmyUpkeepFromOpened\tdNavyUpkeepFromOpened\tdEducationSpendingFromOpened\tdAdminSpendingFromOpened\tdTaxRateFromOpened");
         return h.ToString();
@@ -114,7 +114,7 @@ public static partial class Instruments
         C(bitDiff); C(soldier); C(popK); C(rev); C(gdpYear); C(Calendar.PerMonthToPerYear(rev) / gdpYear); C(w.GovDebt.Value / gdpYear); C(w.Treasury.Value / rev);
         C(rev > 0 ? 1 : 0); C(gdpYear > 0 ? 1 : 0);
         C(loans / gdpYear); C(sav / Calendar.PerMonthToPerYear(earn)); C(w.SilverGoldRatio); C(w.ShipCapacity); C(ports); C(labMean); C(labMean / gdpPerCap);
-        C(npop > 0 ? (double)nprod / npop : double.NaN); C(bankrupt); C(capEarnL); C(capEarn); C(w.TaxRate.Value); C(w.NavalFuelFillEma);
+        C(npop > 0 ? (double)nprod / npop : double.NaN); C(bankrupt); C(capEarnL); C(capEarn); C(w.TaxRate.Value);
         C(npop > 0 ? (double)landPos / npop : double.NaN); C(facRegions); C(fMed); C(fMin); C(fMax); C(famMonth);
         for (int k = 0; k < 5; k++) C(ow.OpenedBudget is { } ob ? bud[k] - ob[k] : double.NaN);
         return sb.ToString();

@@ -50,7 +50,6 @@ public class DormantIdentityTests
         // ★CollapseEndsWar（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1667) c199ce 崩壊の側がいる戦争をその月に上書きした戦勝点で講和）は 2026-12-06 に 1 で腕の木へ＝この表から外した（旗 0 の経路の番人は CollapseEndsWarTests の E1z と CollapseReachTests・NoContactWarExitTests の旗 0 の行）。
         // ★UnificationWarOutlook（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1681) c202uw 統一の宣戦の門に緊張の道と同じ勝ち目の判定）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は UnificationWarOutlookTests の U4 と UI の旗 0 の行）。
         // ★CollapseLoserFullWeary（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1685) c203cl 崩壊の講和の負け手の厭戦を満額の崩壊 1.0 に置く）は 2026-12-07 に 1 で線の木へ＝この表から外した（旗 0 の経路の番人は CollapseLoserFullWearyTests の C1z と C2・C3・C4・C5 の旗 0 の対照）。
-        "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝旗 0 の番人（T1 の旗 0 の行）は消し、番人は RailBuyGateWorldTests の T1・T2。
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★NoContactCollapseBlank（(1910) c267bc で旗ごと削除済み・以下は削除前の経緯）（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
@@ -187,7 +186,6 @@ public class DormantIdentityTests
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
     private static readonly string[] DormantOneFields =
     [
-        "UnificationV1Only",               // ★2026-09-26（fis-27・dorm-52）：統一戦争の名指し（北ドイツ連邦・ドイツ・イタリアの3件）＝1が旧挙動。点火（0＝名指しの撤去）は回8-3（col-19）
     ];
 
     [Fact]
@@ -241,7 +239,6 @@ public class DormantIdentityTests
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
-        "NavalFuelPerGauge",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
     ];

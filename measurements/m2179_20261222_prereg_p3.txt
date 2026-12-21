@@ -1,0 +1,49 @@
+m2179 事前登録 c334p3（恒等・一掃の束 3・4・9）　2026-12-22　基線 m2178（origin/main 3a11d4a2d）
+書いたモデル：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+  予言：素の 5 種・計器つき 10 種が m2178 と、名乗り行を除いて、宣言した差を除き全行バイト一致する。
+  根拠：消す旗はどれも既定で旧の道（0 の枝）を通っている（NavalFuelPerGauge=0・WarExitFromCapacity=0）。
+        値 1 の係数 4 本は 1.0×x を x に焼く（IEEE で 1.0×x と x は同じビット・足す順と括弧は変えない）。
+  今回は〈注とコメントだけ〉ではない（エンジンの式と計器の列に触れる）。自前の ident は回さない（合流の腕 Z が判定する）。
+
+[2] 消す物と残す物
+  消す（名簿の行）
+   75  NavalFuelPerGauge（p10:46・既定 0）…… 海軍の燃料の旗。読み手：Military.cs 呼び :193 と NavalFuelStep 本体・Diplomacy.cs 同期 :714〜719・GameViewModel.Politics.cs:610〜625・FuelOperatingCostTests・DormantIdentityTests・flag_life.tsv。Runner・Display に読み手なし。POB_COEF の台本（ident.cfg・scripts）に名なし。
+  452 NavalFuelFillSmoothing（p10:47）・World.NavalFuelFillEma（World.cs:355）・Power.NavalFuelMul（Diplomacy.cs:24）…… 旗 0 では書かれず 1.0 のまま。NavalPower の `FleetGauge * NavalFuelMul * CrewFill * …` は `FleetGauge * CrewFill * …`（×1.0 の恒等）。計器 opening の列 navalFuelFill（InstrumentsOpening.cs:19・:117）は常に 1.0 だった＝列を消す。
+   11・407 WarExitFromCapacity（p04:106・既定 0）…… 読み手：Diplomacy.cs の 8 か所（開戦の門・宗主の防衛参戦・同盟の参戦と国難・調停の応諾・調停の門・崩壊の講和の前走査と歩）・Formations.cs:429・438・MultiNationSim.cs:411。枝だけが読む関数 KOf・WarEnds・WexNextScore・WexLoser（Diplomacy.cs）と Politics.WarCapacity（Politics.cs:1065）と前走査の集合 wexLosers・旗の変数 wexOn も消す。旗 0 の道（厭戦と国難 4 項）は式のまま残す。Power.WarExhaustion は旗 0 の読み手が残るので消さない。
+   110 ColonizeWillSuperiorityDiscount（p05:26・値 1）…… Diplomacy.cs:2039 `1.0 + 1.0*adv` → `1.0 + adv`
+   136 DynMandateFoodWeight（p09:53・値 1）…… Politics.cs:203 `1.0*Math.Min(…)` → `Math.Min(…)`（名簿の注：挙動の 330 より先）
+   148 FaminePushMaxFracBoost（p07:115・値 1）…… MultiNationSim.cs:1470・InstrumentsMigcap.cs:158・ConservationTests.cs:382（式の写し）・HarvestThemeTests.cs:56（8.0 を置く行）
+   245 UnificationV1Only（p09:51・値 1）…… Formations.cs:377 の `> 0 &&` を外す（表 UnificationV1 と名は残す）。p09 の阿片の古い注（係数の行ごと）も消える。
+  402 開幕の緊張の 0〜100 の切り：Diplomacy.SeedTension（:417）は (2167)（ceiling 段 0）で、切りでなく 0〜100 の外を断る検査へ置き換え済み＝Clamp は本体に無い。データの検査は CeilingStage0Tests T1・T2 が持つ。名簿には〈済み（(2167)）〉と書く（この線で新しく消す物なし）。
+  残す
+   - InstrumentsWexit.cs（表 wexit_s）は残す＝計器は自分の式で書かれエンジンの消す物を呼ばない・CollapseReachTests L4・NoContactWarExitTests T4・InstrumentHookClosureTests が表を読む。注だけ直す。表を外すのは次の波（--removed-tables は宣言しない）。
+   - 緊張の上 200（403）・統一の 3 名の表（23）・EmigrationMaxPerQuarter（142）・0 の 201・厭戦の値そのもの・EconomyStep.cs は触らない。
+  読み手の grep（git grep・origin/main）：SimCore・App・Tests の上の行のみ。Runner・Display は 0。scripts の POB_COEF の名は 0（flag_life.tsv の行と ident.cfg の注の言及のみ）。SaveGame は欄の反射＝World.NavalFuelFillEma の欄が消えるだけ（旧版の互換は要らない）。
+  他の線との重なり：c334rp の持ち主＝Catalog.cs・Simulation.cs の代わりの作り方の行・新しい試験。この線は EconomyStep.cs・Catalog.cs・Simulation.cs に触れない＝重ならない。c334zs＝docs/README.md・statkit・scripts/instruments/c334zs＝重ならない。Coefficients.cs 本体・Instruments.cs・WriterRatchetTests は触らない。
+
+[3] 足す試験と突然変異
+  足す：RetiredNameRosterTests の名簿に 1 行（DeletedP3_2179＝消した 11 個の名の正規表現・ソースを走査）。
+        突然変異 M1：消した名（NavalFuelMul）を Diplomacy.cs に 1 つ戻す → 名簿の番人が赤。
+        M2：world.json の開幕の緊張に 150 を置く → CeilingStage0Tests T2（データの検査）が赤。
+  書き換える試験（README ★(743) の区分で名乗る）
+   - FuelOperatingCostTests：旗を非 0 にして走らせる 2 本（係数 0 で何も変わらない・ON で石炭を焚く）は消す＝旗 1 の挙動の固定。海軍力の試験は NavalFuelMul の行を外し（燃料 0.5・0.9 の行）、艦×乗員×熟練だけを確かめる形へ。−2 本。
+   - WarExitFromCapacityTests：旗 1 を固定する 12 本（戦勝点が持ちこたえる力に届けば講和・両側の力 0 の白紙・押しの和 0・力 1 とする・同盟の参戦の旗 1 の 2 本・調停の門の旗 1・調停の応諾の旗 1・束ねの 2 本・蜂起の継承・宗主の防衛の旗 1 側）は消す。旗 0 の対と性質の番人は旗の引数を外して残す（クラス名は台本が名指すので残す）。24 行（Fact 22＋Theory の 2 行）→ 12 本＝−12。
+   - ConservationTests・HarvestThemeTests：係数の式を焼いた形に直す（HarvestThemeTests は非既定値 8.0 を置いていた行を外す＝区分②・③の外・焼き込みに伴う）。MediationSparesAllyTests：旗を 0 に置く行を外す。DormantIdentityTests：名の行 2 を消す（DormantOneFields は空になる）。
+   - FlagLifeTableTests：下限 67 → 61（旗の寿命の表の行 6 を消す：WarExitFromCapacity・ColonizeWillSuperiorityDiscount・FaminePushMaxFracBoost・UnificationV1Only・DynMandateFoodWeight・NavalFuelPerGauge）。
+   - 件数の予言（㉑）：RetiredNameRosterTests 他のソースを走査する件数の番人は動かない（名簿は行の追加のみ・下限・件数の Assert なし）。WriterRatchetTests（計算量の宣言の表）は触れない予定＝合流の ⓪ の前に 3 クラスを取り直す（(2178) 教訓①）。
+  ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は触れない（この線は式の消しだけで新しい読み手を足さない）。
+  紙の台本（浮動小数の順序が変わる箇所）：なし。足す順と括弧は変えない。1.0×x → x だけ（同じ盤面で旧≠新になる行の数は 0）。`!(0>0) && (A||B)` → `(A||B)` は論理の恒等。
+
+[4] 腕 Z への宣言（ident.sh の字のまま・合流がそのまま渡す）
+  --tests-delta -14
+  --removed-cols opening:navalFuelFill
+  （計器 wexit_s は残すので --removed-tables は無い・--added-tables 無し・--grown-ok 無し）
+  経路の鍵の揺れ：Diplomacy.cs（NavalFuelMul の同期 7 行・WarExitFromCapacity の前走査 約 40 行を消す）・MultiNationSim.cs・Instruments の行が動く＝[CallerLineNumber] を鍵に持つ口の行（cearn_s の経路の鍵）が揺れる＝腕 Z の既知の揺れとして宣言する。
+  計器の台帳（表示の台帳）には触らない。
+  一致しない行が出た時の扱い：その名を線から外し挙動の線へ移して理由を報告に書く（〈推測〉の付いた名簿の行と同じ）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。それ以外は外す。
+  計算量：恒等の整理は推定を変えない（.cost の推定が一致）。
+  門：全試験（SKIPINS=1）と Tests.Ui が緑・名簿の番人・値域の試験。

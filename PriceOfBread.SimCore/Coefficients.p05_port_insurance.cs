@@ -23,7 +23,6 @@ public sealed partial class Coefficients
     public int ColonyCaptureMax = 3;               // 1戦争で奪える植民地の上限（完全勝利でも3つほど）
     public double ColonyCaptureDistanceWeight = 1.0;   // 戦勝奪取の距離の重み＝奪取コスト×(1＋これ×海路距離万km×(1−制海権))
     public double ExpansionWillBourgeois = 0.4;
-    public double ColonizeWillSuperiorityDiscount = 1.0;   // 1.0＝ちょうど屈服させられる相手で上限の50%（弱小へは半分で行ける）
     public double ColonizeValueGdpPer100k = 1.0;   // AI標的の魅力に経済規模項＝GDP10万あたり+1（植民地化の目的＝市場・税基盤。旧＝植民地数のみで実国のインド諸邦より近場の抽象小勢力が常に勝った）
     public double TerritoryCessionScore = 1.2;     // |未クランプ戦勝点| がこれを超える圧勝（崩壊1.5寄り）で敗者の非首都州を1つ割譲（アルザス・ロレーヌ規模＝稀に・レジームチェンジ閾値1.0より厳しい）
     public double CessionSeaCrossingWeight = 1.0;   // 渡海の摩擦

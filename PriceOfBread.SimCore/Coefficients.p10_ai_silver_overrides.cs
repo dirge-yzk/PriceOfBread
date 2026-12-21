@@ -43,8 +43,6 @@ public sealed partial class Coefficients
     public double RumpReabsorbYears = 5.0;           // 親が交戦中/消滅なら持ち越し
 
     // ==== 運用コスト監査 2026-08-16（燃料系＝「金は払うが物資を消費しない運用」の物資化。#1海軍燃料のみ休眠・#2#4は点火済み・#3汽船燃料は2026-09-27 に点火）====
-    public double NavalFuelPerGauge = 0.0;      // 石炭→重油の二択と支払い経路は植民地補給線（Colonial.BuyUpkeepGood/ChooseFuelGood）と同一＝台帳は TreasuryCat.Navy（現在書き手ゼロの枠）
-    public double NavalFuelFillSmoothing = 0.25; // NavalFuelPerGauge>0のときのみ読み書き
     public double ShipFuelRate = 0.0016;        // 点火2026-09-27（回4-3 の再挑戦）
     public double AirFuelRate = 0.045;          // 充足は MilitaryAirFill に乗算合成（新フィールドなし）
     public double MotorFuelRate = 0.05;         // 車両は耐久財・燃料は毎月→機体比の論法で0.02×2〜3

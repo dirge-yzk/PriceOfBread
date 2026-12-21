@@ -408,7 +408,7 @@ public sealed class MultiNationSim
             GdpPerMonth = nw.GdpPerMonth, TradeWeight = DefaultTradeWeightBase,
             Culture = reg.Culture, Religion = reg.Religion,   // 次の毎月同期まで州ラベルで代用
             // 史実の独立戦争は年単位（ギリシア1821-29・スペイン領アメリカ1810-25・ハンガリー1848-49・合衆国1861-65）。〔履歴 MultiNationSim.cs#45〕
-            WarExhaustion = capitalRising && !(pw.Coef.WarExitFromCapacity > 0) ? parentPower.WarExhaustion : 0,
+            WarExhaustion = capitalRising ? parentPower.WarExhaustion : 0,
         };
         Instruments.CweBorn(power, capitalRising);   // (1359) 継いだ厭戦（読むだけ）
         nw.Diplomacy = Diplomacy; nw.SelfPower = power;
@@ -1467,7 +1467,7 @@ public sealed class MultiNationSim
                     // 危機時の上限緩和：故郷の飢饉(1-FoodFill)に比例して MaxFrac を引き上げ＝アイルランド型の大量脱出。〔履歴 MultiNationSim.cs#155〕
                     double effFill = src.FoodFill + (r.FoodFill - src.FoodFill);
                     double srcFamine = Math.Max(0.0, 1.0 - effFill);
-                    double maxFrac = _coef.EmigrationMaxPerQuarter.Value * (1.0 + _coef.FaminePushMaxFracBoost * srcFamine);
+                    double maxFrac = _coef.EmigrationMaxPerQuarter.Value * (1.0 + srcFamine);
                     double flow = Math.Min(_coef.EmigrationRate * gMax, maxFrac) * sp.Size;
                     if (!(flow > 1e-9)) continue;   // ★否定形＝NaN の流量を弾く
                     for (int x = 0; x < m; x++)

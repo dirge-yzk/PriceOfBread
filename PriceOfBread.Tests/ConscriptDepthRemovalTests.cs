@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// 戦時の州の目標＝max(席, min(器, 割合×母数))・割合＝ConscriptionFraction（総動員なら MobilizationConscriptFrac との大きい方）＝戦線の数・敵の陸軍の比・厭戦・法の段で変わらない。
 /// 盤面は試験の中で置く（仏英〔①は仏英普墺〕の MultiNationSim に戦争を足す）。期待は試験が自分で組む（EstablishmentOf と WarSeat を呼ばない）。
 /// 兵を州の母数に比例して置く（前＝0.01×母数）＝州の席との差が全ての州で同じ符号＝MoveToVacantSeats が兵を動かさない盤面。
-/// 突然変異の表＝事前登録 [10]（μ0 旧の形→①②③④・μ1 法の倍率→②③④・μ2 戦線の項→①・μ3 器の min を外す→③・μ4 厭戦の項→① と WarExitFromCapacityTests ⑬′）。</summary>
+/// 突然変異の表＝事前登録 [10]（μ0 旧の形→①②③④・μ1 法の倍率→②③④・μ2 戦線の項→①・μ3 器の min を外す→③・μ4 厭戦の項→① と WarExitFromCapacityTests の徴兵の深さの試験）。</summary>
 public class ConscriptDepthRemovalTests
 {
     private sealed record Board(MultiNationSim Sim, World W, Coefficients C);

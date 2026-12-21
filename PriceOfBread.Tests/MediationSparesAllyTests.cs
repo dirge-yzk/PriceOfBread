@@ -34,7 +34,7 @@ public class MediationSparesAllyTests
     {
         var sim = new MultiNationSim(Array.ConvertAll(new[] { "フランス", "スペイン", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
-        c.InterventionRivalTension = 22.0; c.WarExitFromCapacity = 0; c.WarPeaceExhaustion = 0.9;
+        c.InterventionRivalTension = 22.0; c.WarPeaceExhaustion = 0.9;
         var g = sim.Nations[0].World.SelfPower!; var a = sim.Nations[1].World.SelfPower!; var b = sim.Nations[2].World.SelfPower!;
         g.Military = 0; a.Military = 1000; b.Military = 1000;   // 調停者の軍 0＝味方の比 lean は 0
         a.WarExhaustion = refuseA ? 0 : 1; b.WarExhaustion = refuseB ? 0 : 1;   // 応じる側は厭戦が線を超える（weary 1）
