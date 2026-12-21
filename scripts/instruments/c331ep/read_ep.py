@@ -12,6 +12,7 @@
 import sys, os, csv
 
 csv.field_size_limit(1 << 30)
+sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
 
 
 def seeds_of(arg):
