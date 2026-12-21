@@ -207,10 +207,8 @@ public static class Meritocracy
                     if (r.ClergyPopIndex >= 0 && p == r.Pops[r.ClergyPopIndex] && p.Size <= c.ClergyFloorShare.Value * total) continue;
                     double pc = AssetPerCap(p);
                     double anchor = FallAnchor(p, fallAvg, c);
-                    bool debtRuined = c.PopDebtDriven > 0 && c.DebtRuinRatio > 0
-                                   && p.Debt.Value > c.DebtRuinRatio * Math.Max(Eps, Calendar.PerMonthToPerYear(p.EarnedPerMonth).Value);
-                    if (!debtRuined && pc >= c.UpperFallThreshold * anchor) continue;
-                    double depth = FallDepth(pc, c.UpperFallThreshold * anchor, debtRuined);
+                    if (pc >= c.UpperFallThreshold * anchor) continue;
+                    double depth = FallDepth(pc, c.UpperFallThreshold * anchor);
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
                     RouteViaPool(r, w, m, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 }
@@ -225,7 +223,7 @@ public static class Meritocracy
                     double thr5 = c.MiddleFallThreshold * FallAnchor(t, fallAvg, c);
                     if (pc5 < thr5)
                     {
-                        double depth5 = FallDepth(pc5, thr5, false);
+                        double depth5 = FallDepth(pc5, thr5);
                         if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
                         RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     }
@@ -239,7 +237,7 @@ public static class Meritocracy
                 if (ins) Instruments.MerchGate(r, mt, c);
                 if (mt.Size > Eps && pcM < thrM)
                 {
-                    double depthM = FallDepth(pcM, thrM, false);
+                    double depthM = FallDepth(pcM, thrM);
                     double szF0 = ins ? mt.Size : 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
                     RouteViaPool(r, w, m, avgPerCap, mt, 1, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
@@ -254,7 +252,7 @@ public static class Meritocracy
                 double anc6 = FallAnchor(artisan, fallAvg, c);
                 if (artisan.Size > Eps && pc < c.MiddleFallThreshold * anc6)
                 {
-                    double depth6 = FallDepth(pc, c.MiddleFallThreshold * anc6, false);
+                    double depth6 = FallDepth(pc, c.MiddleFallThreshold * anc6);
                     double szA0 = ins ? artisan.Size : 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
                     RouteViaPool(r, w, m, avgPerCap, artisan, 1, c.MiddleFallRatePerQuarter.Value * depth6 * artisan.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
@@ -517,8 +515,8 @@ public static class Meritocracy
 
     /// <summary>(1800) c238fc 転落の深さ＝(線−1 人あたりの持ち金)÷線（0〜1）。落ちる人数＝通常の率×深さ×人数で、線の所で 0 から連続に始まる
     /// （床 0.7 と破産の閾値での率の跳びは消した＝設計 skeleton_1209 乙）。借金の破綻（shock・休眠の道）は深さ 1。</summary>
-    private static double FallDepth(double pc, double threshold, bool shock)
-        => shock ? 1.0 : threshold > Eps ? PoliticalQuantities.Clamp01((threshold - pc) / threshold) : 1.0;
+    private static double FallDepth(double pc, double threshold)
+        => threshold > Eps ? PoliticalQuantities.Clamp01((threshold - pc) / threshold) : 1.0;
 
     private static double GenderAccess(World w, Region r, int targetIdx, Coefficients c)
     {

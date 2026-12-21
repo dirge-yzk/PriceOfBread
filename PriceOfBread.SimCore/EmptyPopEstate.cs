@@ -14,7 +14,7 @@ internal static class EmptyPopEstate
             foreach (var p in r.Pops)
             {
                 if (p.Size > 1e-12) { live += p.Size; continue; }
-                if (w.Coef.EmptyPopDebtFirst > 0 && p.Debt.Value > 0) { double back = Math.Min(p.Debt.Value, Math.Max(0, p.Savings.Value)); if (back > 0) { if (Instruments.On) Instruments.EstateRepay(true); Bank.Lend(w, p, -back); if (Instruments.On) Instruments.EstateRepay(false); } } double s = p.Savings.Value;
+                double s = p.Savings.Value;
                 if (s > 0) { (payers ??= new List<Pop>()).Add(p); (held ??= new List<double>()).Add(s); sum += s; }
             }
             if (payers is null || !(live > 1e-9)) continue;

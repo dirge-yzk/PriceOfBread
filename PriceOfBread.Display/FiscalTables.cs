@@ -265,8 +265,6 @@ public static class FiscalTables
 
     // ===== 金融 =====
 
-        /// <summary>家計債務を出すか＝個人債務の主フラグが 0 のあいだは残高が常に 0＝行ごと隠す。</summary>
-    private static bool HouseholdLoanVisible(World w) => w.Bank is not null && w.Coef.PopDebtDriven > 0;
     /// <summary>兌換カバー率を出すか＝金本位に関わるとき（加入中・志向あり・兌換停止中）だけ意味を持つ。</summary>
     private static bool CoverVisible(World w) => w.MonetaryEnabled && (w.OnGoldStandard || w.Policy.MonetaryTarget >= 2 || w.GoldStandardSuspendedInCrisis);
     /// <summary>政策金利を掴めるか＝兌換を維持しながら資本も自由なら金利は自分のものでない（エンジンの Government と同じ条件式）。</summary>
@@ -305,7 +303,6 @@ public static class FiscalTables
             rows.Add(new("tradeBalance", "貿易収支", $"{(bal >= 0 ? "＋" : "−")}{DisplayFormat.Money(Math.Abs(bal))}/月", StageCell.None, null));
         }
         rows.Add(new("lossFinanced", "損失の負債化の累計", DisplayFormat.Money(w.LossFinanced), StageCell.None, null));
-        if (HouseholdLoanVisible(w)) rows.Add(new("householdLoan", "家計債務", w.Bank is { } bank ? DisplayFormat.Money(bank.HouseholdLoans.Value) : "—", StageCell.None, null));
         if (CoverVisible(w))
             rows.Add(new("cover", "兌換カバー率", PlayText.CoverText(w), StageCell.None,
                 w.BroadMoney.Value <= 1e-9 ? null : $"基礎貨幣 {DisplayFormat.Money(w.BaseMoney.Value)}\n広義貨幣 {DisplayFormat.Money(w.BroadMoney.Value)}"));
