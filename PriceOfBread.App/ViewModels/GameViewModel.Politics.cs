@@ -607,26 +607,6 @@ public partial class GameViewModel
                 AddGroup(rows, "艦隊", fleetRows);
             }
 
-            // 艦隊の運用燃料（Military.NavalFuelStep・既定 NavalFuelPerGauge=0＝休眠＝行なし）。充足は炭庫のEMA
-            if (c.NavalFuelPerGauge > 0)
-            {
-                double gauge = _player.SelfPower?.FleetGauge ?? 0;
-                double steamGate = Discovery.GoodGate(_player.Region, c.ShipTier2GoodId);   // 汽船の門＝Military.NavalFuelStep と同じ1本（(150)）
-                double coalWant = c.NavalFuelPerGauge * gauge * Math.Clamp(_player.NavyUpkeep.Value, 0, 1) * steamGate;
-                if (coalWant > Eps)
-                {
-                    var (fg, want) = Colonial.ChooseFuelGood(r, c, coalWant);
-                    if (fg < ng && want > Eps && !Unavail(fg))
-                    {
-                        double fill = Math.Clamp(_player.NavalFuelFillEma, 0, 1);
-                        string nm = Catalog.Goods[fg].Name + "（艦隊）";
-                        string tip = $"単価 {Fmt.Money(Price(fg))}　必要額 {Fmt.Money(want * Price(fg))}/月"
-                                   + $"\n市場の配給 {Fmt.Share(Ration(fg))}　艦隊ゲージ {gauge:F1}　海軍維持費 {Fmt.Share(_player.NavyUpkeep)}";
-                        AddGroup(rows, "運用燃料", new List<ArmyNeedRow> { NeedRow("艦隊燃料", nm, want, want * fill, fill, tip, Fmt.MilQty, "/月") });
-                    }
-                }
-            }
-
             // 段2/3の1行（耐久＝目標在庫と保有／休眠時は消耗と同じ式）。ローカル関数＝上の afford 群を閉包で共有する
             List<ArmyNeedRow> TierRows(string tag, int[] goods, double[] rates, double tierAfford)
             {

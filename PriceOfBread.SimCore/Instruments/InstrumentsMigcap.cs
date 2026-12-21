@@ -155,7 +155,7 @@ public static partial class Instruments
                 }
                 if (!(wSum > 0)) continue;
                 double famine = 1.0 - rs.FoodFill; if (!(famine > 0)) famine = 0;
-                double maxFrac = sc.EmigrationMaxPerQuarter.Value * (1.0 + sc.FaminePushMaxFracBoost * famine);
+                double maxFrac = sc.EmigrationMaxPerQuarter.Value * (1.0 + famine);
                 foreach (int cl in cls2)
                 {
                     var sp = rs.PopOf(cl);

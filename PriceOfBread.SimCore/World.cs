@@ -351,8 +351,7 @@ public sealed class World
         Policy.CopyFrom(src.Policy);
         // LandTaxBasisPhi〔履歴 World.cs#70〕
     }
-    // 書き手＝Military.NavalFuelStep・読み手＝Diplomacy の同期（Power.NavalFuelMul）。〔履歴 World.cs#71〕
-    public double NavalFuelFillEma { get; internal set; } = 1.0;
+    // 〔履歴 World.cs#71〕
     // ⚠**約2世代で完全に減衰**＝訓練された世代が退役して失われる（半減期を係数で持つ）。〔履歴 World.cs#72〕
     public double ArmySkill { get; internal set; }   // 幹部の熟練（陸と海は同じ1本・幹部は兵士 POP の中＝艦の乗員も同じ兵士）。旧は陸と海の2本を同じ式で進めていて常に等しかった
     public double NavySkill => ArmySkill;            // 海の読み手の名前（Diplomacy の同期〔NavySkillMul〕と計器 mil2 の注入が読む・App には読み手が無い）＝陸と同じ値

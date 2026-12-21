@@ -112,6 +112,5 @@ public sealed partial class Coefficients
     public double HarvestPersistence = 0.35;                   // 収穫の年次自己相関ρ（harvest-iid-no-persistence）
     public double WeatherBandPersistence = 0.35;              // 緯度帯天候の年次自己相関（多国シム限定）
     public double BlockadeStapleBias = 0.5;                  // 海上封鎖の主食狙撃（blockade-no-famine-strangulation）∈[0,1]
-    public double FaminePushMaxFracBoost = 1.0;             // 飢饉時の移民上限緩和：(1-FoodFill)に比例してEmigrationMaxPerQuarterを引き上げ
     public double GoldRushEndowment = 5.0;                   // 開いた大鉱床の富鉱倍率（浅い高品位の鉱脈＝通常の賦存4.0に掛ける＝開いた財の生産者だけ・Discovery.OpenSite）
 }

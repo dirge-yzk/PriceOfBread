@@ -1,8 +1,8 @@
 namespace PriceOfBread.SimCore;
 
-// 目的＝段 2 の器（旗 WarExitFromCapacity）の旧と新の規則を、旗 0 の盤面で戦争×月に並べて数える（恒等の計器）。
+// 目的＝旧の崩壊の規則と、段 2 の器の旧の旗が読んでいた持ちこたえる力の式を、戦争×月に並べて数える計器（旗は (2179) で消した＝列は残す）。
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（行の一覧は計器の中だけ）。
-// 計器は自分で式を書く（エンジンの WarCapacity・WarEnds・RevolutionPressure・InCivilWar を呼ばない）。
+// 計器は自分で式を書く（エンジンの RevolutionPressure・InCivilWar を呼ばない）。
 public static partial class Instruments
 {
     internal const string WexitHeaderText = "seq\tmonth\tyear\tsideA\tsideB\tcivilFlag\tforcedFlag\tscoreIndex\tpushSumPositiveFlag\tkA\tkB\toldCollapseAFlag\toldCollapseBFlag\toldDecisiveFlag\toldWearyFlag\tnewEndsFlag\tcivilWarAFlag\tcivilWarBFlag\toldCrisisAFlag\toldCrisisBFlag\tpowerIdA\tpowerIdB\texhA\texhB\tcutA\tcutB\tcumPushA\tcumPushB\timposeScore";

@@ -189,8 +189,6 @@ public static class Military
         double moraleFill = PowerShares.SoldierWelfare(w);
         double equipFillEff = w.Region.MilitaryEquipFill;
         w.MilitaryReadiness = PoliticalQuantities.Clamp01(moraleFill * equipFillEff);
-
-        NavalFuelStep(w, c);
     }
 
     /// <summary>(1271) 同じ国の中で、兵が席を超える州の〈超過×SoldierMigrationRatePerMonth〉を、席の空いた州へ空席の比で移す。
@@ -243,26 +241,6 @@ public static class Military
                 give -= amt; need -= amt;
             }
         }
-    }
-
-    public static void NavalFuelStep(World w, Coefficients c)
-    {
-        if (!(c.NavalFuelPerGauge > 0)) return;
-        var r = w.Region;
-        double gauge = w.SelfPower?.FleetGauge ?? 0;
-        double steamGate = Discovery.GoodGate(r, c.ShipTier2GoodId);
-        double coalWant = c.NavalFuelPerGauge * gauge * PoliticalQuantities.Clamp01(w.NavyUpkeep.Value) * steamGate;
-        double fill = 1.0;
-        if (coalWant > 1e-9 && Catalog.CoalId < r.Markets.Length)
-        {
-            var (fuelG, want) = Colonial.ChooseFuelGood(r, c, coalWant);
-            double got = Colonial.BuyUpkeepGood(w, r, fuelG, want, TreasuryCat.Navy);
-            fill = want > 1e-9 ? got / want : 1.0;
-            if (!(fill >= 0 && fill <= 1)) fill = 1.0;
-        }
-        double a = PoliticalQuantities.Clamp01(c.NavalFuelFillSmoothing);
-        w.NavalFuelFillEma = (1.0 - a) * w.NavalFuelFillEma + a * fill;
-        if (!(w.NavalFuelFillEma >= 0 && w.NavalFuelFillEma <= 1)) w.NavalFuelFillEma = 1.0;
     }
 
     private static void DrawFromPool(Pop soldier, Pop? a, Pop? b, double amount, Coefficients c, bool conscription, double draftHi, World w, Region r)

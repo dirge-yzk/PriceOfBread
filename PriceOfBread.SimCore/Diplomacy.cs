@@ -20,10 +20,9 @@ public sealed class Power
     // 海軍力＝艦の強さのゲージ（FleetGauge）×燃料×乗員の充足×海の熟練＝陸軍の即応度と陸の質（Military の乗数）は掛けない。〔履歴 Diplomacy.cs#5〕
     public double FleetGauge;     // 艦の強さのゲージ（Diplomacy が毎月同期。Σ財ごとの隻数×建造費×段の乗数〔EconomyStep.FleetUnitPower〕÷換算分母）
     public double CrewFill = 1.0; // Diplomacy が毎月同期〔履歴 Diplomacy.cs#6〕
-    // Diplomacy の同期が NavalFuelPerGauge>0 のときだけ書く（World.NavalFuelFillEma をそのまま写す・(1664) で出撃の床を消した）＝既定は1.0のまま。〔履歴 Diplomacy.cs#7〕
-    public double NavalFuelMul = 1.0;
+    // 〔履歴 Diplomacy.cs#7〕
     public double NavalPower => _fleetDriven
-        ? FleetGauge * NavalFuelMul * CrewFill * NavySkillMul   // 艦×燃料×乗員の充足×海の熟練＝「戦艦ありき」かつ「乗員なしでは動かない」（陸軍の即応度と陸の質を掛けない）
+        ? FleetGauge * CrewFill * NavySkillMul   // 艦×燃料×乗員の充足×海の熟練＝「戦艦ありき」かつ「乗員なしでは動かない」（陸軍の即応度と陸の質を掛けない）
         : Military * NavalShare.Value * NavySkillMul;                 // 経済を持たない抽象標的（と換算分母の無い小さな盤面）＝静的な海軍
     internal bool _fleetDriven;   // 艦の在庫から海軍力を立てるか（経済を持ち換算分母がある国＝Diplomacy が毎月立てる）
     internal bool _fleetSeeded;   // 開幕の播種を済ませたか（1度だけ・国別ビット恒等の保証）。〔履歴 Diplomacy.cs#8〕
@@ -710,14 +709,7 @@ public sealed class Diplomacy
             p._fleetDriven = denom > 0;
             if (!p._fleetDriven) { p.FleetGauge = 0; p.CrewFill = 1.0; p.NavalShare = nw.NavalSpendShare; }   // ⚠否定形＝NaN の換算分母は退避。〔履歴 Diplomacy.cs#107〕
             else SyncFleet(p, nw, c, denom, soldiersNow);
-            // 係数0では書き込みすらしない（Power既定1.0のまま）＝厳密恒等。〔履歴 Diplomacy.cs#108〕
-            if (c.NavalFuelPerGauge > 0)
-            {
-                double ff = nw.NavalFuelFillEma;
-                if (!(ff >= 0 && ff <= 1)) ff = 1.0;   // 否定形＝NaNは中立へ（Clampは NaN を消さない）
-                // (1664) 出撃の床（NavalFuelSortieFloor＝0.4）は消した＝燃料の充足 ff がそのまま乗数（行数はここで保つ＝[CallerLineNumber] の鍵）
-                p.NavalFuelMul = ff;
-            }
+            // 〔履歴 Diplomacy.cs#108〕
             // 建艦（海軍の調達＝目標の艦隊と在庫の差を海軍の予算の中で買う）で年単位でしか戻らない＝トラファルガー後の制海権固定が出る。〔履歴 Diplomacy.cs#109〕
             if (c.NavalAttritionRatePerMonth.Value > 0 && p._fleetDriven && p.FleetGauge > 0)
             {
@@ -1290,7 +1282,7 @@ public sealed class Diplomacy
     /// </summary>
     internal bool WarGateOpen(Power a, Power b, Coefficients c, HashSet<long>? atWar = null)
     {
-        bool weary = !(c.WarExitFromCapacity > 0) && (a.WarExhaustion > c.WarWearyThreshold || b.WarExhaustion > c.WarWearyThreshold);   // 旗 1 の門は厭戦も国難も読まない
+        bool weary = a.WarExhaustion > c.WarWearyThreshold || b.WarExhaustion > c.WarWearyThreshold;
         return Tension(a, b) >= c.WarDeclareTension && (!_tensionWhy.TryGetValue(Key(a, b), out var gw) || gw.Length <= (int)TensionReason.Threat || Tension(a, b) - gw[(int)TensionReason.Threat] >= c.WarDeclareTension) && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
     }
 
@@ -1463,7 +1455,7 @@ public sealed class Diplomacy
         var suz = Suzerain(dependent);
         if (suz is null || suz == enemy || suz.Nation is null || AtWar(suz, enemy) || InDependency(suz, enemy)) return;
         // 届かない/疲弊した宗主は属国を見殺しにする（A1の離反へ繋がる）。〔履歴 Diplomacy.cs#168〕
-        if ((c.WarExitFromCapacity > 0 ? suz.Nation is { } swc && swc.InCivilWar : suz.WarExhaustion > c.WarWearyThreshold) || Projection(suz, enemy, c) < c.DefendProjectionMin) return;
+        if (suz.WarExhaustion > c.WarWearyThreshold || Projection(suz, enemy, c) < c.DefendProjectionMin) return;
         Log.On?.Add(EventForm.SuzerainJoined, _year, [EventRef.Actor(suz), EventRef.Target(enemy), EventRef.Third(dependent)]);
         if (Instruments.On) Instruments.WarTag(this, suz, enemy, 5); AddBelligerent(new War { A = suz, B = enemy }, c, depth: 1, visited: []);   // AddBelligerent〔履歴 Diplomacy.cs#169〕
     }
@@ -1524,11 +1516,10 @@ public sealed class Diplomacy
             if (ally == belligerent || ally == enemy || !HasAlliance(belligerent, ally)
                 || AtWar(ally, enemy)) continue;
             // 機能5-④-3：2段目以降は到達可能性ゲート（投射が届かない・疲弊した国は連鎖しない＝DefendDependent と同じ述語。depth=0では不適用＝現行恒等）
-            if (depth > 0 && (Projection(ally, enemy, c) < c.DefendProjectionMin || (c.WarExitFromCapacity > 0 ? ally.Nation is { } dwc && dwc.InCivilWar : ally.WarExhaustion > c.WarWearyThreshold))) continue;
+            if (depth > 0 && (Projection(ally, enemy, c) < c.DefendProjectionMin || ally.WarExhaustion > c.WarWearyThreshold)) continue;
             // 明らかに格上で勝ち目のない戦争や、国難時には参戦を控える＝プレイヤーが参戦拒否した際と同じ挙動」）。〔履歴 Diplomacy.cs#177〕
             bool hopeless = SideMilitary(enemy, ally, c) > SideMilitary(ally, enemy, c) * c.AppeaseMilitaryRatio;   // 陣営で見る（同盟込み）
-            bool crisis = c.WarExitFromCapacity > 0 ? ally.Nation is { } fcw && fcw.InCivilWar   // 旗 1：国難は内戦だけ（食・支払い率・正統性は長い因果の道で内戦に届く）
-                       : ally.WarExhaustion > c.WarWearyThreshold      // 前の戦争で疲れ切っている
+            bool crisis = ally.WarExhaustion > c.WarWearyThreshold      // 前の戦争で疲れ切っている
                        || (ally.Nation is { } aw && (aw.InCivilWar                        // 内戦の只中
                                                   || !(aw.FoodFill >= c.AllyJoinFoodMin)         // 飢饉（⚠否定形＝NaNは国難側へ倒す）
                                                   || !(aw.FiscalFundingRatio >= c.AllyJoinFundingMin)    // 財政が回らない
@@ -1955,7 +1946,7 @@ public sealed class Diplomacy
         {
             double mine = SideMilitary(side, greatPower, c), his = SideMilitary(greatPower, side, c);
             double lean = his / Math.Max(1e-9, mine + his);   // 調停者が敵側に回ったときの重み（0..1・対等なら0.5）
-            double weary = c.WarExitFromCapacity > 0 ? 1.0 - KOf(side) : PoliticalQuantities.Clamp01(side.WarExhaustion / Math.Max(1e-9, c.WarPeaceExhaustion));
+            double weary = PoliticalQuantities.Clamp01(side.WarExhaustion / Math.Max(1e-9, c.WarPeaceExhaustion));
             double winning = Math.Max(0, side == war.A ? war.Score : -war.Score);   // いま勝っている分（手放したくない）
             return lean + weary > winning + c.InterventionSubmitBar;
         }
@@ -2006,7 +1997,7 @@ public sealed class Diplomacy
         if (war.CivilWarParent is not null && !war.CivilWarSecession) { reason = "内戦"; return false; }
         if (RankOf(g) != PowerRank.Great) { reason = "列強でない"; return false; }   // ⚠植民地化(Colonize)と揃えて Great に限る＝中堅まで許すと発火頻度が桁で変わる
         if (AtWar(g, war.A) || AtWar(g, war.B)) { reason = "交戦中"; return false; }
-        if (c.WarExitFromCapacity > 0 ? g.Nation is { } gcw && gcw.InCivilWar : g.WarExhaustion > c.WarWearyThreshold) { reason = c.WarExitFromCapacity > 0 ? "国難" : "厭戦"; return false; }
+        if (g.WarExhaustion > c.WarWearyThreshold) { reason = "厭戦"; return false; }
         if (Projection(g, war.A, c) < c.DefendProjectionMin || Projection(g, war.B, c) < c.DefendProjectionMin) { reason = "投射が届かない"; return false; }
         if (war.Months < (int)c.InterventionWarMinMonths) { reason = "戦争が始まったばかり"; return false; }
         if (g.Nation is { } gw && gw.ExpansionWill < InterventionWillCost(g, war, c)) { reason = "膨張度が不足"; return false; }
@@ -2036,7 +2027,7 @@ public sealed class Diplomacy
     {
         double adv = ColonizeForce(great, target, c) / Math.Max(1e-9, SubmitLine(target, c));
         if (!(adv > 0)) adv = 0;   // 否定形ガード＝NaN も 0（届かない）へ落とす
-        return c.ExpansionWillCap / (1.0 + c.ColonizeWillSuperiorityDiscount * adv);
+        return c.ExpansionWillCap / (1.0 + adv);
     }
 
     // 植民地化が他の列強との緊張を高める（グレートゲーム）：他の全列強へ薄く一律に＝勢力圏拡大への警戒。
@@ -2185,25 +2176,9 @@ public sealed class Diplomacy
         // 革命圧力が講和意欲の閾値を下げる（崩壊閾値の判定の入力）。〔履歴 Diplomacy.cs#247〕
         double RevCut(Power q) => 1.0 - (q.Nation is { } qn ? c.RevolutionSurrenderWeight * Politics.RevolutionPressure(qn) : 0);
         // 崩壊の講和の取り分の準備（(1699) で旗 CollapsePeaceOneShare を焼き込み）。〔履歴 Diplomacy.cs#248〕
-        bool wexOn = c.WarExitFromCapacity > 0;   // 段 2 の器（既定 0＝下の旧の経路だけ通る）
         bool fpBlank = c.ForcedPeaceBlankOverCollapse > 0;   // fpBlank〔履歴 Diplomacy.cs#249〕
         Dictionary<Power, int>? cpCount = null; Dictionary<int, List<Power>>? cpFlushAt = null; Dictionary<Power, List<War>>? cpPending = null;
         List<Power>? fullWeary = null;   // (1685) 崩壊の講和の負け手の記帳（この月の局所・置くのは歩と安全網の後＝同じ月の他の戦争の崩壊と負け手決めは置く前の値で読む）
-        // 旗 1 の枝だけ：歩の本体が今月の更新の後に読む戦勝点を前走査が先に求め、敗者の集合を 1 つにして歩へ渡す（式は歩の本体の更新の写し）。
-        Dictionary<int, Power?>? wexLosers = wexOn ? new() : null;
-        double WexNextScore(War w, int wi)
-        {
-            double a = pushA[wi], b = pushB[wi];
-            TrenchAdjust(c, w, ref a, ref b);
-            double sh = a + b > 0 ? (a - b) / (a + b) : 0;
-            if (!(sh >= -1 && sh <= 1)) sh = 0;
-            return w.Score + c.WarPushSpeed.Close(sh);
-        }
-        Power? WexLoser(War w, int wi)
-        {
-            double sc = WexNextScore(w, wi);
-            return sc >= KOf(w.B) || -sc >= KOf(w.A) ? (sc > 0 ? w.B : sc < 0 ? w.A : null) : null;
-        }
         {
             cpCount = new(); cpFlushAt = new(); cpPending = new();
             var cpSeen = new HashSet<Power>();
@@ -2215,8 +2190,7 @@ public sealed class Diplomacy
                 bool ac = cw.A.WarExhaustion >= 1.0 * RevCut(cw.A), bc = cw.B.WarExhaustion >= 1.0 * RevCut(cw.B);
                 // 両者が崩壊の線にいる戦争は、歩の本体と同じ規則で敗者を決める（厭戦が高い方・同値なら塹壕の後の押しが小さい A 側が負ける）。厭戦は 1.0 で頭打ちなので、長い戦争では両者が 1.0 で並ぶことが多い。
                 double tA = pushA[wi], tB = pushB[wi]; if (ac && bc) TrenchAdjust(c, cw, ref tA, ref tB);   // 同値の厭戦の敗者決めは塹壕の後の押し（歩の本体と同じ関数）
-                Power? pl = wexOn ? WexLoser(cw, wi) : ac && bc ? (cw.A.WarExhaustion != cw.B.WarExhaustion ? (cw.A.WarExhaustion > cw.B.WarExhaustion ? cw.A : cw.B) : (tA < tB ? cw.A : cw.B)) : ac ? cw.A : bc ? cw.B : null;
-                if (wexLosers is not null) wexLosers[wi] = pl;
+                Power? pl = ac && bc ? (cw.A.WarExhaustion != cw.B.WarExhaustion ? (cw.A.WarExhaustion > cw.B.WarExhaustion ? cw.A : cw.B) : (tA < tB ? cw.A : cw.B)) : ac ? cw.A : bc ? cw.B : null;
                 if (pl is null) continue;
                 cpCount[pl] = cpCount.GetValueOrDefault(pl) + 1;
                 if (cpSeen.Add(pl)) { if (!cpFlushAt.TryGetValue(wi, out var fl)) cpFlushAt[wi] = fl = []; fl.Add(pl); }
@@ -2259,7 +2233,7 @@ public sealed class Diplomacy
             // 革命の圧力で線が下がる。〔履歴 Diplomacy.cs#256〕
             double aCut = RevCut(war.A), bCut = RevCut(war.B);
             // 厭戦100%（革命圧力で前倒し）＝無条件敗北（厭戦は上で Power単位に更新済み）。戦勝点を決定的敗北に上書き。
-            bool aCollapse = !wexOn && war.A.WarExhaustion >= 1.0 * aCut, bCollapse = !wexOn && war.B.WarExhaustion >= 1.0 * bCut;
+            bool aCollapse = war.A.WarExhaustion >= 1.0 * aCut, bCollapse = war.B.WarExhaustion >= 1.0 * bCut;
             double wxScoreBefore = war.Score;   // 計器 wexit_s が読む：旧の崩壊の書き換えの前の戦勝点
             Power? cpLoser = null, collapseLoser = null;   // cpLoser〔履歴 Diplomacy.cs#257〕・collapseLoser＝崩壊の書き換えの負け手（(1685)）
             if (Instruments.On) Instruments.CpIter(war, aCollapse || bCollapse);   // Instruments〔履歴 Diplomacy.cs#258〕
@@ -2277,7 +2251,6 @@ public sealed class Diplomacy
                 double impose = CollapseScore * (1.0 - (1.0 - reach));
                 war.Score = aLoses ? -impose : impose;
             }
-            if (wexLosers is not null && !(fpBlank && war.ForcedPeace) && WarEnds(war)) cpLoser = wexLosers.GetValueOrDefault(i);   // 旗 1：負け手は前走査が決めた集合から読む（歩の途中の講和で K が動いても集合はずれない）
             Instruments.WexitRow(this, c, war, wxScoreBefore);   // 計器（読むだけ・旗 0 でも同じ行を書く・On の判定は計器の中）
             bool decisive = Math.Abs(war.Score) >= 1.0;
             // 早期講和（革命圧力で前倒し）。〔履歴 Diplomacy.cs#261〕
@@ -2285,7 +2258,7 @@ public sealed class Diplomacy
             // (1429) 接触の無い戦争の出口：崩壊の側がいて累計の押しが両側 0＝上の書き換えは Score 0 を書くだけ＝その月に白紙で講和（矯正講和に数えない）。
             bool noContactBlank = (aCollapse || bCollapse) && war.PushA + war.PushB <= 1e-12;
             if (noContactBlank) cpLoser = null;
-            if (wexOn ? (WarEnds(war) || war.ForcedPeace) : (decisive || weary || war.ForcedPeace || noContactBlank || (aCollapse || bCollapse)))   // ForcedPeace＝列強の調停（Score は0に置かれている）・(1667) 旗 CollapseEndsWar＝崩壊の側がいればその月に上の書き換えの点で講和
+            if (decisive || weary || war.ForcedPeace || noContactBlank || (aCollapse || bCollapse))   // ForcedPeace＝列強の調停（Score は0に置かれている）・(1667) 旗 CollapseEndsWar＝崩壊の側がいればその月に上の書き換えの点で講和
             {
                 // それ以外は旧の経路。〔履歴 Diplomacy.cs#262〕
                 if (collapseLoser is not null && !noContactBlank && war.CivilWarParent is null) (fullWeary ??= []).Add(collapseLoser);   // (1685) 単独（ConcludeWar）と束（cpPending→FlushCollapseGroup）の両方が通る講和の口
@@ -2305,11 +2278,6 @@ public sealed class Diplomacy
         if (fullWeary is not null) foreach (var fw in fullWeary) fw.WarExhaustion = 1.0;   // (1685) 前倒しの崩壊の講和の結果＝負け手は満額の崩壊（尺度の端 1.0・削る形ではない）から月の減衰に入る
         _crownAtPeaceHead = null;   // _crownAtPeaceHead〔履歴 Diplomacy.cs#263〕
     }
-
-    /// <summary>旗 WarExitFromCapacity の枝だけが読む：その側が戦争を続ける力（国のない側は 1）。</summary>
-    private static double KOf(Power p) => p.Nation is { } n ? Politics.WarCapacity(n) : 1.0;
-    /// <summary>旗 WarExitFromCapacity の枝だけが読む：戦勝点（A 側が正）がどちらかの側の持ちこたえる力に届いたら戦争は終わる。</summary>
-    private static bool WarEnds(War war) => war.Score >= KOf(war.B) || -war.Score >= KOf(war.A);
 
     /// <summary>講和の 1 本＝ResolvePeace → EndWar → 復讐心の積み（月の走査の本体と FlushCollapseGroup が同じ 1 本を通る）。cg が null なら旧の単独の講和。</summary>
     private void ConcludeWar(Coefficients c, War war, int i, CollapseGroup? cg, double cgShare)

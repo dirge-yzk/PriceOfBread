@@ -374,7 +374,7 @@ public static class Formations
         FormationRule? best = null;
         foreach (var r in Enumerate())
         {
-            if (c.UnificationV1Only > 0 && System.Array.IndexOf(UnificationV1, r.NewName) < 0) continue;
+            if (System.Array.IndexOf(UnificationV1, r.NewName) < 0) continue;
             if (r.Tier <= p.FormationTier) continue;
             if (!IdentityEligible(p, r)) continue;
             if (FormedElsewhere(d, p, r)) continue;   // (1258) 同じ統一がもう成立した規則は候補にしない
@@ -426,7 +426,7 @@ public static class Formations
     public enum UnificationBlock { None, NotTarget, AtWar, Allied, Weary, Hopeless }
 
     /// <summary>(1195) この標的へ統一の宣戦ができるか（targets＝UnificationTargets の結果）。理由の文字列はプレイヤーの側だけが持つ。
-    /// 攻め手が戦えない状態なら Weary（WarExitFromCapacity が 0 なら厭戦が WarWearyThreshold を超えた時・0 超なら内戦中）。
+    /// 攻め手が戦えない状態（厭戦が WarWearyThreshold を超えた時）なら Weary。
     /// (1681) 残った標的に緊張の道（AI が緊張を上げる前の判定）と同じ勝ち目の判定
     /// （WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛け、外れたら Hopeless。勝ち目は歩の Projection の表を通さずに求める
     /// （ProjectionBypass＝表を埋めない・読まない）＝AI（外交の歩の中）とプレイヤー（歩の外）が同じ値を読み、門が他の読み手の値を変えない。</summary>
@@ -435,7 +435,7 @@ public static class Formations
         var b = !targets.Contains(t) ? UnificationBlock.NotTarget
               : d.IsAtWar(p, t) ? UnificationBlock.AtWar
               : d.HasAlliance(p, t) ? UnificationBlock.Allied
-              : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
+              : p.WarExhaustion > c.WarWearyThreshold ? UnificationBlock.Weary
               : UnificationBlock.None;
         double win = double.NaN; int worth = -1; bool ins = Instruments.On;   // 計器へ渡す値（求めなかった評価は NaN と -1）・計器の門は 1 回だけ読む（OnDoubleReadScanTests）
         if (b == UnificationBlock.None)
