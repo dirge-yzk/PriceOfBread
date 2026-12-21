@@ -1,0 +1,9 @@
+m2175 走査の番人の点検（㉘）tx  2026-12-22   署名: Claude Sonnet 5.5
+- route_anchors.tsv（scripts/instruments/flow262）の鍵（呼び出しの行のコードの文字列）: Fiscal.cs・Simulation.cs・EconomyStep.cs・Government.cs・World.cs・Instruments.cs の 21 行を実装の後に数え直した＝全て 1 本ずつ当たる（外れ 0）。鍵は行番号でなく文字列なので動かさない（件数の書き換えの予言 0 と一致）。
+- new MoneyStock( の件数: 増減 0（この線は MoneyStock を作らない）。
+- 工業化度の読み手の許可表・WriterRatchetTests の宣言の表: SimCore の項の増減が無い＝書き換え 0（フルスイートで確かめる）。
+- 廃止の名簿の許可表（RetiredNameRosterTests.Allowed）: 名簿 3 行（DeletedDv2175・DeletedLp2175・DeletedPl2175）は許可 0 の行＝SimCore・Runner・App・Display に名が無い（試験は緑・突然変異 M1 で赤）。
+- 宣言の確かめ: 基準 INSRAW（D:/PoB_work/keep_2167/base_ins）の devcap_s は devcap_s3.tsv の 1 本だけ（種 3）。ident_check.py の cmp_ins は消えた表を前方一致（pref）で --removed-tables と照らす＝--removed-tables devcap_s で通る。ident.cfg の devcap_s は記録の注だけ（表の一覧に無い）。
+- テストの数: --list-tests（Category!=FullLength）旧 3990・新 3977＝−13（予言どおり）。
+- 不履行の確かめ（FiscalTests.低税では緊縮…の兌換 1 への置き換え）: 旧 defaults=1 maxAusterity=0.7000000000000001 floorSeen=True／新 同じ（国庫の末は 85.419→85.451＝兌換 1 の国債の割引の分・設計 C の 1 が予告した差）。measurements/m2175_20261222_probe_fiscal_{old,new}.txt。
+- 他の線に渡す事: scripts と measurements/m2163_20261221/s11_tables.txt に devcap_s の名が 1 行ある（S11 の名簿＝合流が新しい S11 の名簿から外す）。docs/README.md:464 の RatePerMonth の一覧に DevaluationCapFracPerMonth がある（README は st の持ち物＝触れていない・合流で外す）。

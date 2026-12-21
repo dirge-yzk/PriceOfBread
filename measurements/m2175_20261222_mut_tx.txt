@@ -1,0 +1,22 @@
+m2175 突然変異 tx（使い捨て＝作業の木で変更→試験→git checkout で戻す）  署名: Claude Sonnet 5.5
+M1 名簿の名 PrivilegeTakeMonth を Privileges.cs に残す→廃止の名簿の番人:
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+  エラー メッセージ:
+   DeletedPl2175|SimCore|Privileges.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+  スタック トレース:
+--
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M2 切り下げの門を 貯蓄の和 >= 0 にする→DevaluationCapReliefTests:
+  失敗 PriceOfBread.Tests.DevaluationCapReliefTests.貯蓄の和が0の月は余地があっても切り下げず_貯蓄があれば切り下げる [78 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+--
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M3 旗の寿命の表へ消した旗 LandTaxPhiMove の行を戻す→FlagLifeTableTests:
+  失敗 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである [4 ms]
+  エラー メッセージ:
+   表の「LandTaxPhiMove」が Coefficients の public の double・int・bool・Share に無い（消した・改名したなら表の行も外す）
+--
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 48 ms - PriceOfBread.Tests.dll (net10.0)
+（M1・M2 の後は作業の木を git checkout で戻した＝本体は戻した形で試験は緑）
