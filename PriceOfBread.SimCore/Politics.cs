@@ -228,14 +228,13 @@ public static class Politics
         }
         double avgConsc = sizeSum > 1e-9 ? conscSum / sizeSum : 0;
         double institutionalGap = avgConsc * Math.Max(0, c.RepresentationThreshold - w.Freedom);
-        double erosion = (c.LegitimacyErosionRate * institutionalGap) * dynErodeMul + c.DefeatShockLegitWeight * w.DefeatShock;
+        double erosion = (c.LegitimacyErosionRate * institutionalGap) * dynErodeMul;   // (2174) 敗戦の侵食の項（係数×敗戦の衝撃）は戦勝の加算と組で消した＝名簿 129・249
         if (w.Explain != null)
         {
             w.Explain.Reset("Legitimacy");
             w.Explain.Add("Legitimacy", "前期からの正統性(履歴の累積)", w.Legitimacy);
             w.Explain.Add("Legitimacy", "自然回復(安定期の信任回復)", c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * dynRegenMul);
             w.Explain.Add("Legitimacy", "制度ギャップ侵食(意識と参政権・報道の乖離)", -c.LegitimacyErosionRate * institutionalGap * dynErodeMul);
-            w.Explain.Add("Legitimacy", "敗戦ショック", -c.DefeatShockLegitWeight * w.DefeatShock);
         }
         if (w.ParliamentEnabled)
         {
@@ -765,9 +764,7 @@ public static class Politics
             double dead = Math.Min(crowd * c.RevoltSuppressDeadFrac.Value, crowd);
             if (dead > 1e-9 && crowd > 1e-9)
                 dead = w.KillPops(worst.Pops.FindAll(p => p.IsCommoner), null, dead, violent: true);
-            double legBeforeRevolt = w.Legitimacy;
-            w.Legitimacy = Math.Max(0, w.Legitimacy - c.RevoltSuppressLegitCost);
-            w.Explain?.Add("Legitimacy", "一揆鎮圧の流血(ストック正統性への傷)", w.Legitimacy - legBeforeRevolt);
+            // (2174) 鎮圧の正統性への一回の加算は消した＝名簿 219（残るのは死者）
             w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
         }
         else

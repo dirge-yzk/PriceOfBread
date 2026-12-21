@@ -144,17 +144,20 @@ public class CurrencyMemoryFadeTests
             if (!fade) w.CumulativeDevaluation = 0.5 * gN;   // 薄れを戻した対照（置いた記憶のまま）
             w.RequestCurrencyReform(w.ExchangeRate);
             gN = w.NominalOf(w.GdpPerMonth.Value);
+            double legPre = w.Legitimacy;
             Fiscal.Step(w, w.Coef);
+            Assert.True(w.Legitimacy == legPre, $"改革の月の財政の一歩が正統性を動かした（{w.Legitimacy - legPre:R}）");   // (2174) 名簿 125：改革は正統性に書かない
             Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し（改革の掛け算は残る）
             Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform);   // 前提：改革が起きた（(1989) 待ちの欄を消した＝出来事の記録で見る）
             return w.Legitimacy;
         }
-        double l0 = Run(false, out double g0, out _, out var w0), l1 = Run(true, out double g1, out double r1, out _);
+        double l0 = Run(false, out double g0, out _, out _), l1 = Run(true, out double g1, out double r1, out _);
         Assert.Equal(g0, g1);
         double m0 = 0.5 * g0;   // 置いた記憶（旗 0 は薄れない）
-        double expect = w0.Coef.CurrencyReformLegitimacyHit * (Math.Min(1.0, m0 / g0) - Math.Min(1.0, m0 * (1.0 - r1) / g1));
-        Assert.True(expect > 1e-4, $"前提：正統性の差が見える（{expect}）");
-        Assert.True(Math.Abs((l1 - l0) - expect) <= 1e-9, $"正統性の差 {l1 - l0:R} ≠ 改革の打撃×赦しの比の差 {expect:R}");
+        double ratioGap = Math.Min(1.0, m0 / g0) - Math.Min(1.0, m0 * (1.0 - r1) / g1);   // 薄れた記憶と置いた記憶の赦しの比の差
+        Assert.True(ratioGap > 1e-4, $"前提：赦しの比の差が見える（{ratioGap}）");
+        // (2174) 名簿 125：改革は正統性に書かない＝赦しの比が違っても正統性は 1 ビットも違わない（旧＝係数×比の差だけ違った）
+        Assert.True(l1 == l0, $"正統性の差 {l1 - l0:R}（改革が正統性に書いた）");
     }
 
     [Fact]

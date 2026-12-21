@@ -1,0 +1,26 @@
+# (2174) c333lg 突然変異の出力（scripts/instruments/c333lg/mut_lg.sh・mut_apply.py・使い捨ての木 D:/PoB_work/c333lg_work/mut＝HEAD 57cea2996 の写し）
+# 列：変異・門（G1＝LegitimacyWriterSitesTests・G2＝RetiredNameRosterTests・TP＝TensionPoliticsTests・CM＝CurrencyMemoryFadeTests.T4）・赤か緑・試験の要約
+M1 applied <木>/PriceOfBread.SimCore/Fiscal.cs
+M1	G1	赤	失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 169 ms
+M2 applied <木>/PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs
+M2	G1	緑	成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 71 ms
+M2	G2	赤	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 2 s
+M3 applied <木>/PriceOfBread.SimCore/Diplomacy.cs
+M3	G1	赤	失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 81 ms
+M3	TP	赤	失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 7 s
+M4 applied <木>/PriceOfBread.SimCore/Fiscal.cs
+M4	G1	赤	失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 78 ms
+M4	CM	緑	成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 2 s
+M5 applied <木>/PriceOfBread.Tests/LegitimacyWriterSitesTests.cs
+M5	G1	赤	失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 148 ms
+M0	ALL	緑	成功!   -失敗:     0、合格:    20、スキップ:     0、合計:    20、期間: 15 s
+done
+
+# 追記（T4 を強めた後の M4 の回し直し・使い捨ての木に強めた試験を写して）
+M4b	CM	赤	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9（CurrencyMemoryFadeTests の全体）
+M0b	CM	緑	成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9（変異なしの対照）
+
+## M6（追記 2・12-22 04:01）：App に正統性の書き手を 1 行足す（GameViewModel.Popups.cs の末尾に `w.Legitimacy = 1;`）
+- 本体で正統性へ書くのは参照表の5か所だけ：赤（表に無い書き手 GameViewModel.Popups.cs）
+- 書き手の形と両向きの判定：緑
+- 失敗 1・合格 1・合計 2。変異は戻した。生：D:/PoB_work/c333lg_work/m6.log

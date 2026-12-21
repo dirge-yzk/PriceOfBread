@@ -36,7 +36,7 @@ public class PlayHarnessTests
     }
 
     [Fact]
-    public void 最後通牒_受諾は戦争にならず正統性を払う_開戦は戦争になり総動員は指定のときだけ動く()
+    public void 最後通牒_受諾は戦争にならず正統性を動かさない_開戦は戦争になり総動員は指定のときだけ動く()
     {
         var (sim, w, me, foe, _) = Board();
         me.PendingWar = foe;
@@ -44,7 +44,7 @@ public class PlayHarnessTests
         string r1 = PlayHarness.RunVerb(w, "!ultimatum 受諾");
         Assert.Null(me.PendingWar);
         Assert.False(sim.Diplomacy.IsAtWar(me, foe));
-        Assert.True(w.Legitimacy < leg0, $"受諾の屈辱で正統性が下がっていない（{leg0}→{w.Legitimacy}）");
+        Assert.Equal(leg0, w.Legitimacy);   // (2174) 名簿 86：受諾の正統性の代価は消した＝受諾は正統性を動かさない（旧＝下がることを見た）
         Assert.Contains("受け入れた", r1);
 
         foreach (var (arg, mob0, wantMob) in new[] { ("", true, true), ("総動員なし", true, false), ("総動員", false, true), ("", false, false) })
@@ -942,7 +942,7 @@ public class PlayHarnessTests
         string r = PlayHarness.RunVerb(w, "!answer 最後通牒=受諾 参戦要請=断る");
         Assert.Null(me.PendingWar); Assert.Null(me.PendingCallToArms);
         Assert.False(sim.Diplomacy.IsAtWar(me, foe)); Assert.False(sim.Diplomacy.IsAtWar(me, third));
-        Assert.True(w.Legitimacy < leg0);
+        Assert.Equal(leg0, w.Legitimacy);   // (2174) 名簿 86：受諾は正統性を動かさない（旧＝下がることを見た）
         Assert.Contains("受け入れた", r); Assert.Contains("断った", r);
         // 書かなかった種類には触れない・開戦の総動員は `:` で渡す
         var (sim2, w2, me2, foe2, third2) = Board();

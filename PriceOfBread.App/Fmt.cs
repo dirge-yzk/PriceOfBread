@@ -76,9 +76,6 @@ public static class Fmt
         return r > 0 ? "+" + body : r < 0 ? DisplayFormat.Minus + body : body;
     }
 
-    /// <summary>政治的帰結の符号つきの割合（小数 1 桁）。</summary>
-    public static string SignedPct1(double v) => DisplayFormat.SignedPercent(v, 1);
-
     // ===== 単位の型から書式（共通の表・線グラフ用）=====
 
     /// <summary>数でない値（NaN・無限）の表示。</summary>

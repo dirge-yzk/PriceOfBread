@@ -203,28 +203,7 @@ public enum TensionReason
     RouteDependence,    // 交易路の扼圧（閉鎖海盆の出口を他国が扼する）
 }
 
-/// <summary>
-/// 外交行動の政治的帰結の種別（挑発／宥和）。〔履歴 Diplomacy.cs#39〕
-/// </summary>
-public enum TensionPoliticsKind { Provoke, Appease }
-
-/// <summary>政治的帰結の見積もり（純関数 <see cref="Diplomacy.PreviewTensionPolitics"/> の戻り）。
-/// UI（ボタン脇の3行）と本体 <see cref="Diplomacy.TensionPolitics"/> は**この同じ値**を読む＝式の二実装を作らない。
-/// Cheer/Backlash は正の量。HawkDelta/DoveDelta は各派から受ける正統性の増減（符号つき＝表示用）。</summary>
-public readonly record struct TensionPoliticsPreview(
-    double HawkShare,          // 国粋・帝国派の国内シェア（反動1＋ナショ4＋帝国8＋ファシ9・参政権voice加重）
-    double DoveShare,          // 自由・共和派の国内シェア（自由2＋共和3・同）
-    double Cheer,              // 喝采の量（正）
-    double Backlash,           // 反発の量（正）
-    double WeakAmp,            // 弱腰増幅（宥和のみ・1.0＝増幅なし）
-    bool HawkCheers,           // 喝采するのがタカ派か（挑発/開戦＝true・宥和＝false）
-    double TargetLegitimacy,   // クランプ前の正統性
-    double AfterLegitimacy,    // クランプ後＝本体が代入する値
-    double LegitimacyDelta)    // 実効の変化量（クランプ後−前）
-{
-    public double HawkDelta => HawkCheers ? Cheer : -Backlash;
-    public double DoveDelta => HawkCheers ? -Backlash : Cheer;
-}
+// (2174) 挑発と宥和の種別と見積もりの型は、正統性への一回の加算と一緒に消した＝名簿 322。〔履歴 Diplomacy.cs#39〕
 
 /// <summary>
 ///  外交・戦争（§6.1 国際層）。〔履歴 Diplomacy.cs#40〕
@@ -1338,7 +1317,7 @@ public sealed class Diplomacy
                         }
                         else
                         {
-                            // 軍事が大きく劣る側は開戦寸前に引く＝ 緊張を宥和側へ・正統性に小さな傷（ファショダ1898・三国干渉＝力の差が見えた対立は戦わずに引く。〔履歴 Diplomacy.cs#154〕
+                            // 軍事が大きく劣る側は開戦寸前に引く＝ 緊張を宥和側へ（ファショダ1898・三国干渉＝力の差が見えた対立は戦わずに引く。〔履歴 Diplomacy.cs#154〕
                             double aSide = SideMilitary(a, b, c), bSide = SideMilitary(b, a, c);
                             var weak = aSide <= bSide ? a : b;
                             var strong = aSide <= bSide ? b : a;
@@ -1347,12 +1326,7 @@ public sealed class Diplomacy
                                 && submitYields)
                             {
                                 CoolTensionTo(k, System.Math.Min(_tension.GetValueOrDefault(k), c.ConcedeTensionTarget)); _tensionRamp.Remove(DirKey(a, b)); _tensionRamp.Remove(DirKey(b, a)); _warClock[k] = 0; if (ins) Instruments.WarPairEvent(this, a, b, 1);   // 屈服＝緊張を宥和側へ・両向きのならしを消す（ResolvePendingWar の受諾と同型）
-                                if (weak.Nation is { } wn)   // 屈辱（下関・三国干渉＝国内の怒り）。〔履歴 Diplomacy.cs#156〕
-                                {
-                                    double actualCost = System.Math.Min(c.AISubmitLegitCost, wn.Legitimacy);
-                                    wn.Explain?.Add("Legitimacy", "屈服の屈辱(国内の怒り)", -actualCost);
-                                    wn.Legitimacy -= actualCost;
-                                }
+                                // (2174) 屈服の正統性への一回の加算は消した＝名簿 86。〔履歴 Diplomacy.cs#156〕
                                 Log.On?.Add(EventForm.Submitted, _year, [EventRef.Actor(weak), EventRef.Target(strong)]);
                             }
                             else { if (ins) Instruments.WarTag(this, a, b, 1); StartWar(a, b, c); _warClock[k] = 0; atWar = WarKeySet(); }
@@ -1770,9 +1744,7 @@ public sealed class Diplomacy
             double d = PoliticalQuantities.ClampOr(remain, -perMonth, perMonth, 0.0);   // NaN は動かさない（0）
             // ランプの出所は挑発/緩和の2動詞だけ＝符号で判別できる。moved＝上限200・下限0で切った後に実際に動いた量
             double moved = AddTensionKeyed(Key(actor, target), d, d >= 0 ? TensionReason.Provocation : TensionReason.Appeasement);
-            // 政治的帰結＝実際に動いた緊張の割合（|moved|÷ActionTensionStep）＝押した総量が同じなら払う総額は押した瞬間の全額払いと同じ・上限で切れた分は払わない
-            if (moved != 0 && c.ActionTensionStep > 0)
-                TensionPolitics(actor, target, d >= 0 ? TensionPoliticsKind.Provoke : TensionPoliticsKind.Appease, c, Math.Abs(moved) / c.ActionTensionStep);
+            // (2174) 挑発と宥和の正統性への一回の加算（政治的帰結）は消した＝名簿 322。近隣への波及は実際に動いた分だけ
             // SpreadProvocationTension〔履歴 Diplomacy.cs#196〕
             if (moved > 0) SpreadProvocationTension(actor, target, moved, c);
             remain -= d;
@@ -1780,48 +1752,7 @@ public sealed class Diplomacy
         }
     }
 
-    /// <summary>
-    /// 政治的帰結の見積もり（純関数・副作用なし・RNGなし）。〔履歴 Diplomacy.cs#197〕
-    /// </summary>
-    public static TensionPoliticsPreview PreviewTensionPolitics(Power actor, Power target, TensionPoliticsKind kind, Coefficients c, double share = 1.0)
-    {
-        if (actor.Nation is not { } w) return default;
-        double scale = c.TensionPoliticsScale * share;   // scale〔履歴 Diplomacy.cs#198〕
-        var agg = Ideologies.National(w);
-        double hawk = agg[1] + agg[4] + agg[8] + agg[9];
-        double dove = agg[2] + agg[3];
-        bool hawkCheers = kind != TensionPoliticsKind.Appease;   // 挑発＝タカ派が喝采／宥和＝ハト派が喝采
-        double weak = 1.0, cheer, backlash;
-        if (hawkCheers) { cheer = scale * hawk; backlash = scale * dove; }
-        else
-        {
-            // 格下への宥和＝弱腰（好戦世論で増幅）。格上への宥和＝自衛＝増幅なし（基礎分のみ）。
-            weak = actor.Military >= target.Military ? 1.0 + c.WarFeverWeakness * PoliticalQuantities.Clamp01(w.WarFever()) : 1.0;
-            cheer = scale * dove; backlash = scale * hawk * weak;
-        }
-        double targetLeg = w.Legitimacy + cheer - backlash;   // ⚠加算の順序は旧実装のまま（結合則を変えると最下位ビットが動き較正が揺れる）
-        double afterLeg = PoliticalQuantities.Clamp01(targetLeg);
-        return new TensionPoliticsPreview(hawk, dove, cheer, backlash, weak, hawkCheers, targetLeg, afterLeg, afterLeg - w.Legitimacy);
-    }
-
-    /// <summary>
-    /// 作用先＝正統性（外交起因の前例＝AI屈服の屈辱・敗戦・戦勝と同流儀。〔履歴 Diplomacy.cs#199〕
-    /// </summary>
-    internal void TensionPolitics(Power actor, Power target, TensionPoliticsKind kind, Coefficients c, double share = 1.0)
-    {
-        if (!(c.TensionPoliticsScale > 0) || actor.Nation is not { } w) return;   // 否定形＝NaNも非発火側へ倒す
-        var pv = PreviewTensionPolitics(actor, target, kind, c, share);
-        (string cheerWho, string backlashWho) = kind switch
-        {
-            TensionPoliticsKind.Provoke => ("挑発の喝采(国粋・帝国派)", "攻撃的外交への反発(自由・共和派)"),
-            _ => ("融和の支持(自由・共和派)", pv.WeakAmp > 1.0 ? "弱腰への失望(国粋・帝国派×好戦世論)" : "融和への不満(国粋・帝国派)"),
-        };
-        w.Explain?.Add("Legitimacy", cheerWho, pv.Cheer);
-        w.Explain?.Add("Legitimacy", backlashWho, -pv.Backlash);
-        if (w.Explain != null && pv.AfterLegitimacy != pv.TargetLegitimacy)   // クランプで切った分も記帳＝内訳合計と最終値の恒等（ExplainTestsの会計検査・Politicsのクランプ記帳と同流儀）
-            w.Explain.Add("Legitimacy", pv.AfterLegitimacy > pv.TargetLegitimacy ? "下限クランプ(0未満を切上げ)" : "上限クランプ(1超を切下げ)", pv.AfterLegitimacy - pv.TargetLegitimacy);
-        w.Legitimacy = pv.AfterLegitimacy;
-    }
+    // (2174) 挑発と宥和の正統性への一回の加算（見積もりの純関数と本体）は消した＝名簿 322・260。〔履歴 Diplomacy.cs#197〕〔履歴 Diplomacy.cs#198〕〔履歴 Diplomacy.cs#199〕
 
     /// <summary>
     /// 地域の軍拡は既存経路（脅威下の大軍許容→軍事費→軍需財）から創発（直接の軍需ブーストは二重計上のため置かない）。〔履歴 Diplomacy.cs#200〕
@@ -1894,13 +1825,7 @@ public sealed class Diplomacy
         else
         {
             CoolTensionTo(k, System.Math.Min(_tension.GetValueOrDefault(k), c.ConcedeTensionTarget)); _tensionRamp.Remove(DirKey(player, foe)); _tensionRamp.Remove(DirKey(foe, player)); _warClock[k] = 0;   // 屈服＝緊張を宥和側へ・両向きのならしを消す・クロックを切る＝開戦を回避
-            // player〔履歴 Diplomacy.cs#208〕
-            if (player.Nation is { } pw)
-            {
-                double actual = System.Math.Min(c.AISubmitLegitCost, pw.Legitimacy);   // 0クランプで切れた分は記帳しない＝内訳合計と最終値の恒等
-                pw.Explain?.Add("Legitimacy", "要求受諾の屈辱(国内の怒り)", -actual);
-                pw.Legitimacy -= actual;
-            }
+            // player〔履歴 Diplomacy.cs#208〕 (2174) 受諾の正統性への一回の加算は消した＝名簿 86
         }
     }
 
@@ -2797,18 +2722,10 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// 決定的（|戦勝点|≧1）なら 勝者の国＝勝利の免責（正統性）と戦勝の衝撃／敗者の国＝敗戦の衝撃（DefeatShock を 1 へ上げるだけ・闘争度への直の足し込みは (1984) で消えた・名簿 323）。〔履歴 Diplomacy.cs#327〕
+    /// 決定的（|戦勝点|≧1）なら 勝者の国＝戦勝の衝撃（(2174) 勝利の免責＝正統性への一回の加算は敗戦の侵食と組で消した・名簿 249・129）／敗者の国＝敗戦の衝撃（DefeatShock を 1 へ上げるだけ・闘争度への直の足し込みは (1984) で消えた・名簿 323）。〔履歴 Diplomacy.cs#327〕
     /// </summary>
     private static void OutcomeShocks(Coefficients c, World? winW, World? loseW, double absScore)
     {
-        // 勝利の免責（DefeatShockの対称・普墺/普仏戦争のビスマルク免責）：決定的勝利は政権の正統性ストックを直接押し上げる
-        // ＝予算闘争や余白の押し切りで削った政治資本が戦勝で赦される。ストック正統性が減算を保持するのと対。
-        if (absScore >= 1.0 && c.VictoryLegitBoost > 0 && winW is { } vw)
-        {
-            double legBefore = vw.Legitimacy;
-            vw.Legitimacy = Math.Min(1.0, vw.Legitimacy + c.VictoryLegitBoost * Math.Min(absScore, CollapseScore));
-            vw.Explain?.Add("Legitimacy", "戦勝の免責(決定的勝利が政治資本を赦す)", vw.Legitimacy - legBefore);   // 説明API（#63）：正統性ストックへの実加算を記帳
-        }
         // Ideologyのr[4]/r[8]が読む（Politicsで四半期減衰）。〔履歴 Diplomacy.cs#328〕
         if (absScore >= 1.0 && winW is { } vws)
             vws.VictoryShock = Math.Max(vws.VictoryShock, 1.0);

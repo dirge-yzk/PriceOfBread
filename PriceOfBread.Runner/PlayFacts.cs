@@ -143,8 +143,8 @@ internal static class PlayFacts
         }
         issues = issues.Where(x => IssueValue(x.V) != "0").OrderByDescending(x => x.V).ToList();   // (1665) T10：整形後に 0 になる項（-0・0）は並べない
         var o = dip.WarOutlook(sp, foe, w.Coef);
-        double tNow = dip.Tension(sp, foe), legCost = Math.Min(w.Coef.AISubmitLegitCost, w.Legitimacy);
-        return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {IssueValue(x.V)}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／受諾で正統性 −{legCost:F2}／"
+        double tNow = dip.Tension(sp, foe);   // (2174) 受諾の正統性の代価は消した＝名簿 86
+        return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {IssueValue(x.V)}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／"
              + $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{foe.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {WinShareText(dip, sp, foe, w.Coef, o.WinShare)}";
     }
 
