@@ -1,0 +1,29 @@
+rows=1075005 nations=69
+ALL over/made=0.07543 under/made=0 short/got=0.08649 unused/got=0 negRet/got=0 retTie/got=0.08649 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=2.006e+07 retV=0 trickleV=9.393e+06 madeV=2.897e+10 inGotV=1.18e+10
+max prodBookDiffQ/prodBookQ (州×四半期)=0  max orderDiffQ (絶対)=0  max orderDiffQ/prodBookQ=0
+1780 over/made=0.247 under/made=0 short/got=0.1783 unused/got=0 negRet/got=0 retTie/got=0.1783 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=6.933e+05
+1790 over/made=0.2195 under/made=0 short/got=0.1336 unused/got=0 negRet/got=0 retTie/got=0.1336 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.089e+06
+1800 over/made=0.0707 under/made=0 short/got=0.1015 unused/got=0 negRet/got=0 retTie/got=0.1015 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.113e+06
+1810 over/made=0.05283 under/made=0 short/got=0.09198 unused/got=0 negRet/got=0 retTie/got=0.09198 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.124e+06
+1820 over/made=0.06837 under/made=0 short/got=0.09365 unused/got=0 negRet/got=0 retTie/got=0.09365 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.136e+06
+1830 over/made=0.06004 under/made=0 short/got=0.08231 unused/got=0 negRet/got=0 retTie/got=0.08231 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.153e+06
+1840 over/made=0.05137 under/made=0 short/got=0.07974 unused/got=0 negRet/got=0 retTie/got=0.07974 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.179e+06
+1850 over/made=0.05085 under/made=0 short/got=0.07516 unused/got=0 negRet/got=0 retTie/got=0.07516 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.207e+06
+1860 over/made=0.05061 under/made=0 short/got=0.06869 unused/got=0 negRet/got=0 retTie/got=0.06869 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.223e+06
+1870 over/made=0.05701 under/made=0 short/got=0.07506 unused/got=0 negRet/got=0 retTie/got=0.07506 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.231e+06
+1880 over/made=0.05938 under/made=0 short/got=0.07683 unused/got=0 negRet/got=0 retTie/got=0.07683 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.241e+06
+1890 over/made=0.05968 under/made=0 short/got=0.07592 unused/got=0 negRet/got=0 retTie/got=0.07592 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.253e+06
+1900 over/made=0.06241 under/made=0 short/got=0.07819 unused/got=0 negRet/got=0 retTie/got=0.07819 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.259e+06
+1910 over/made=0.06332 under/made=0 short/got=0.07482 unused/got=0 negRet/got=0 retTie/got=0.07482 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.274e+06
+1920 over/made=0.06617 under/made=0 short/got=0.07678 unused/got=0 negRet/got=0 retTie/got=0.07678 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.277e+06
+1930 over/made=0.06464 under/made=0 short/got=0.07869 unused/got=0 negRet/got=0 retTie/got=0.07869 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.282e+06
+1940 over/made=0.07132 under/made=0 short/got=0.09932 unused/got=0 negRet/got=0 retTie/got=0.09932 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=1.293e+06
+1950 over/made=0.07535 under/made=0 short/got=0.1116 unused/got=0 negRet/got=0 retTie/got=0.1116 bookDiff/bookQ=0 orderDiffQ=0 w1Sold/w1Prev=nan w1OverMonths=3.278e+04
+国の overV の割合の上位 7
+  清 30.9%  over/made=0.07093
+  マラータ同盟 17.1%  over/made=0.0892
+  フランス 5.4%  over/made=0.101
+  ロシア 4.5%  over/made=0.08165
+  イギリス 4.1%  over/made=0.07053
+  日本 3.3%  over/made=0.07124
+  オスマン 3.2%  over/made=0.08015

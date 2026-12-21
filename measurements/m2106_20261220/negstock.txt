@@ -1,0 +1,2 @@
+D:/PoB_work/m2106M_work/out_m2106M_10/ins rows 2262 neg<-1e-6 0 nonfinite 0 min 0.0
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins rows 1914 neg<-1e-6 0 nonfinite 0 min 0.0

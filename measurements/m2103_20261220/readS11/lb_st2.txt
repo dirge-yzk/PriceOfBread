@@ -1,0 +1,13 @@
+== 腕 E:/PoB_work/m2103S_work/out_m2103S_10_s11/ins
+seed 11 rows=213244 lagProdMonths=0 st2Months=639732 st2NegMonths=51582 st2MinusR1Sum=-238.4 r1DenZeroMonths=7869 st2OrdZeroMonths=7722 merchSalesV=434678 merchSalesN=322127 dustLoN=1409 dustLoV=1528.06 dustHiN=14946 dustHiV=1424.19
+seed 12 rows=209425 lagProdMonths=0 st2Months=628275 st2NegMonths=53880 st2MinusR1Sum=643.402 r1DenZeroMonths=6150 st2OrdZeroMonths=6060 merchSalesV=388580 merchSalesN=274697 dustLoN=1574 dustLoV=692.032 dustHiN=13405 dustHiV=1354.46
+seed 13 rows=214679 lagProdMonths=0 st2Months=644037 st2NegMonths=52912 st2MinusR1Sum=-900.606 r1DenZeroMonths=10306 st2OrdZeroMonths=10186 merchSalesV=436596 merchSalesN=292484 dustLoN=1895 dustLoV=1452.11 dustHiN=13773 dustHiV=1640.41
+seed 14 rows=215202 lagProdMonths=0 st2Months=645606 st2NegMonths=51643 st2MinusR1Sum=155.214 r1DenZeroMonths=6473 st2OrdZeroMonths=6361 merchSalesV=353923 merchSalesN=309947 dustLoN=3823 dustLoV=1312.8 dustHiN=24005 dustHiV=1367.16
+seed 15 rows=215860 lagProdMonths=0 st2Months=647580 st2NegMonths=54176 st2MinusR1Sum=-1537.4 r1DenZeroMonths=18603 st2OrdZeroMonths=18448 merchSalesV=408170 merchSalesN=315152 dustLoN=2837 dustLoV=1551.77 dustHiN=19490 dustHiV=1690.55
+seed 16 rows=214413 lagProdMonths=0 st2Months=643239 st2NegMonths=54992 st2MinusR1Sum=-599.746 r1DenZeroMonths=11026 st2OrdZeroMonths=10833 merchSalesV=471526 merchSalesN=316351 dustLoN=3383 dustLoV=1567.51 dustHiN=19921 dustHiV=2005.05
+seed 17 rows=213225 lagProdMonths=0 st2Months=639675 st2NegMonths=53190 st2MinusR1Sum=-2484.55 r1DenZeroMonths=12096 st2OrdZeroMonths=11892 merchSalesV=427538 merchSalesN=312701 dustLoN=1623 dustLoV=1301.5 dustHiN=14915 dustHiV=1437
+seed 18 rows=219162 lagProdMonths=0 st2Months=657486 st2NegMonths=56289 st2MinusR1Sum=482.124 r1DenZeroMonths=5733 st2OrdZeroMonths=5609 merchSalesV=340500 merchSalesN=314276 dustLoN=2864 dustLoV=1033.14 dustHiN=21728 dustHiV=1257.78
+seed 19 rows=206407 lagProdMonths=0 st2Months=619221 st2NegMonths=54505 st2MinusR1Sum=-1136.81 r1DenZeroMonths=6762 st2OrdZeroMonths=6674 merchSalesV=383493 merchSalesN=257032 dustLoN=1188 dustLoV=1012.24 dustHiN=10818 dustHiV=1216.97
+seed 20 rows=211771 lagProdMonths=0 st2Months=635313 st2NegMonths=56664 st2MinusR1Sum=-587.712 r1DenZeroMonths=8887 st2OrdZeroMonths=8780 merchSalesV=346724 merchSalesN=304481 dustLoN=2069 dustLoV=958.202 dustHiN=19032 dustHiV=1725.06
+和 lagProdMonths=0 st2Months=6.40016e+06 st2NegMonths=539833 st2MinusR1Sum=-6204.48 r1DenZeroMonths=93905 st2OrdZeroMonths=92565 merchSalesV=3.99173e+06 merchSalesN=3.01925e+06 dustLoN=22665 dustLoV=12409.4 dustHiN=172033 dustHiV=15118.6 数でない値=0
+LBST2 PASS

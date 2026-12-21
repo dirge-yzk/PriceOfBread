@@ -1,0 +1,40 @@
+(2106) 合流（波315・上書き 33 の 5 波目・検診の回）の予言＝merge の前・腕の前に書く
+書き手：Claude Opus 5.5（合流）・12-20 12:23・木 4ea239682（origin/main・基線 m2103＝c1400e4ab の軌道）
+作ったフォルダ：D:/PoB_work/m2106_work（印・読み手の出力・下書き）・D:/PoB_work/wt_m2106（枝 m2106＝push する木）。この後 D:/PoB_work/m2106M_work（M）・E:/PoB_work/m2106S_work（S11）・素の 5 種の作業フォルダ・keep_2106 を作る予定。
+
+== 1. 入れる線と順 ==
+予言（このコミット）→ c315zw（道具・頭 3040105eb）→ c315ss（挙動・門の型〈世界〉・頭 f2247b7e0）→ 台本（m2106/arm.sh・read_m2106.sh）→ 記録。
+消す名の確かめ（README ★(773)）：ss が消す名（SubsistenceBasis・SubsistenceBasisKind・PeasantSubsistence・peasantSubsistence・FarmUnemploymentStage2・UnsoldFarmCapacity・StapleEffTech・HumanFarmLabor・SubsistenceHead・SubsistenceStage2・SubsistenceTechShare）を origin/c315zw で grep した：
+  zw が足したファイル（measurements/m2105_*・scripts/instruments/c315zw/）では事前登録の文の 1 行（重なりの説明）だけ。コードの行は main の物のまま（zw は SimCore・Tests 0 行）＝merge で ss の側が残る。衝突の見込み 0。
+
+== 2. 省く段（ORDER 上書き 13 ⑩）==
+⓪：合わせた木の SimCore・Tests・Tests.Ui は ss のフルスイートの木 8800b19d7 から 0 行の見込み（ss の 8800b19d7..f2247b7e0 は measurements だけ・zw は 0 行）＝回さない（merge の後に git diff --stat で数えて記録に書く）。
+腕 Z：恒等の線が無い（zw は道具の線で SimCore・Tests とも 0 行）＝起こさない。--tests-delta +5（4306→4311）は ident.cfg の試験の数へ写す。
+素の 5 種：ss を採ると決めた後だけ回す。
+
+== 3. 回す腕 ==
+M（計器つき 10 種・全期間・D:/PoB_work/m2106M_work）と S11（種 11〜20・全期間・検診・E:/PoB_work/m2106S_work・表の名簿は measurements/m2103_20261220/s11_tables.txt の中身＝subst_s・prodguard_s・fd_s を含む）を同時に。木は ss を merge したコミット。
+読み手：scripts/instruments/m2106/read_m2106.sh（read_m2103.sh の写し・ss の段 ss_gate〈c315ss/gate_ss.py〉を門の組に足す・検診なので CHECKUP=1）。基準は M＝D:/PoB_work/keep_2103/base_ins・S11＝E:/PoB_work/keep_2103/a11（どちらも m2103 の軌道）・n1＝E:/PoB_work/keep_1711/n1。
+
+== 4. 予言（止める線の段）==
+- 破綻 0/10（M）・0/10（S11）・例外 0・非有限 0・1e10 倍 0・保存則の違反 0・負の在庫 0（goods_s の stockQty＜−1e-6・m2103/negstock.py）。
+- 線 B の門 lb_gate：M・S11 とも 10 種 PASS のまま（ss は prodguard_s の帳に豊作の余り F を入れた＝線の追記 1 の A1）。lb_st2 の lagProdMonths 0。
+- ss の世界の門（gate_ss.py・記帳の一致の番人）：G1a≒0.9999（≧0.90）・G1b≒1（≧0.99）・G1c≧0.99（母集合は ssLandInst＝1）・G2 0 ＝ M と S11 とも PASS。基線の生（旗 0 に当たる）では列なしで FAIL（線の §4 で確かめ済み）。
+- 計算量：M・S11 の推定 255〜268 秒（線の 524 四半期の 204.8 秒を長さの比 524÷668 で割ると 261.0 秒＝反証役 v2 の読み）。280.0 秒の止める線の内。248.5 秒は超える見込み。
+- 空洞化 1/10 未満（規則 A2 の外）：0 件の見込み（m2103 は M・S11 とも 0）。件が出たら、基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉、そうでなければ〈線が原因〉と分ける（この基準を結果の前に写す）。採否は作者 2026-12-03 のとおり、空洞化・1 四半期 100 倍・史実の桁の外れは記録の先頭に書いて採る（保留にするのはクラッシュ・非有限・保存則・発散・機構の試験の赤と、線の事前登録 §8 の止める線〈破綻の頻度の増え・負の在庫・lb_gate の FAIL・lagProdMonths≠0・計算量 280 秒〉）。
+
+== 5. 予言（記録の段・採否に使わない）==
+- 成績表：M・S11 とも m2103 と 100 行以上違う（軌道が変わる線）。どれもバイト一致しない。
+- 自給の食べた量÷必要（subst_s の和）：基線 0.678 → 0.90〜1.00（線の P1）。
+- 農業労働の売れ（farmSoldPerMonth の和）：±10% の内（線の P2）。
+- 農家の層の失業率（cpop_s の農民の unemploymentRate）：基線ほぼ 0 → 0.1〜0.45（反証役 v2 中 1 の推定 0.13〜0.43）。
+- 農村の移りの値打ち（自給の値）は上がる向き・農村から町への移り（migration_s・urxrt_s）は減る向き（反証役 v2 低 3）。
+- 2 四半期目の英の売り先は減る（線の探り 8〜10→1〜4）・3 四半期目から戻る。
+- 世界の人口と実質 GDP（stock_s・worldsum.py）：向きは書けない（主食の需要が農家の分だけ下がる・豊作の余りが市場へ出る）＝点の予言はしない。
+- 清の常勝・英国の人口の倍率（線の 5 種の探りで 0.46）：基線と並べて記録。
+- NG・戦争の 4 つの数・英の国債の不履行：記録（向きは書かない）。
+
+== 6. 段の先 ==
+ss を採ったら：素の 5 種（全期間）・keep_2106（base_ins＝M の生・a11＝S11 の生）・keepsum・ident.cfg（B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL 4311・NG_BASE）。
+採らなかったら：腕の生を keep_2106_rej へ・held_c315ss.txt・基線は m2103 のまま。
+古い keep：新しい keep の keepsum を確かめた後、E: が床に届かなければ E:/PoB_work/keep_2101（m2101 の古い INSRAW）を、まだ届かなければ E:/PoB_work/keep_2095（m2095 の古い a11）を消す（計画の文が名指した物だけ）。

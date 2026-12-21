@@ -13,7 +13,7 @@ public static class Discovery
 
     internal static double EngineerUse(Producer p)
     {
-        double o = p.Output;
+        double o = p.MadeOutput;   // (b1219 board2 L1) 使った量＝作った量×量
         if (!(o > 0)) return 0;
         foreach (var inp in p.Inputs)
             if (inp.GoodId == Catalog.AdvLaborId) return inp.QtyPerOutput > 0 ? o * inp.QtyPerOutput : 0;
@@ -59,25 +59,6 @@ public static class Discovery
         return PoliticalQuantities.Clamp01(f);
     }
 
-    internal static double WorldAdvLabor(IEnumerable<World> worlds, out long visited)
-    {
-        double total = 0; long n = 0;
-        foreach (var w in worlds)
-            foreach (var r in w.Regions)
-            {
-                if (r.State != RegionState.Active) continue;
-                foreach (var p in r.Producers)
-                {
-                    n++;
-                    double u = EngineerUse(p);
-                    if (!(u > 0) || p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || !(Gate(r, p) > 0)) continue;
-                    total += u;
-                }
-            }
-        visited = n;
-        return total;
-    }
-
     internal static double[] EngineersByGood(World w)
     {
         var eng = new double[Catalog.Goods.Length];
@@ -93,24 +74,14 @@ public static class Discovery
         return eng;
     }
 
-    internal static double ClockStage(int row, double w, Coefficients c)
-    {
-        double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
-        if (!(d > 0)) return 1.0;
-        double w0 = c.DiscoveryClockWorldPerMonth, width = c.DiscoveryClockRampWidth;
-        if (!(w > 0) || !(w0 > 0) || !(width > 0)) return 0.0;
-        double s = (w / (w0 * d) - 1.0) / width + 0.5;
-        return PoliticalQuantities.Clamp01(s);
-    }
-
-    /// <summary>(1762) 旗 DiscoveryClockStock 1 の時計が動くか（技師の項が点いていて・参照の比と幅が正）。</summary>
+    /// <summary>(1762) 在庫の時計が動くか（技師の項が点いていて・参照の比と幅が正）。</summary>
     internal static bool StockClockOn(Coefficients c)
-        => c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0 && c.DiscoveryClockRefShare > 0 && c.DiscoveryClockRampWidth > 0;
+        => c.DiscoveryEngineerHalfPerMonth > 0 && c.DiscoveryClockRefShare > 0 && c.DiscoveryClockRampWidth > 0;
 
     /// <summary>(1762) 生産者が使う労働の 3 財（平・農・高度）の月あたりの量。</summary>
     internal static double LaborUse(Producer p)
     {
-        double o = p.Output;
+        double o = p.MadeOutput;   // (b1219 board2 L1) 使った量＝作った量×量
         if (!(o > 0)) return 0;
         double u = 0;
         foreach (var inp in p.Inputs)
@@ -168,16 +139,6 @@ public static class Discovery
         double sh = a / aWorld;
         double am = half > 0 ? half : 0;
         return PoliticalQuantities.Clamp01(sh / (sh + am));
-    }
-
-    internal static double OwnCapacity(int row, double a, Coefficients c)
-    {
-        double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
-        if (!(d > 0)) return 1.0;
-        if (!(a > 0)) return 0.0;
-        double am = c.DiscoveryOwnHalfPerMonth > 0 ? c.DiscoveryOwnHalfPerMonth : 0;
-        double f = a / (a + am);
-        return PoliticalQuantities.Clamp01(f);
     }
 
     public static bool Known(bool[]? known, int row) => row >= 0 && known is not null && row < known.Length && known[row];
@@ -456,8 +417,7 @@ public static class Discovery
         var canMake = new bool[ng];
         var rep = new Producer?[nr];
         bool engOn = c.DiscoveryEngineerHalfPerMonth > 0;
-        bool poolOn = engOn && c.DiscoveryClockWorldPerMonth > 0 && c.DiscoveryClockRampWidth > 0;
-        bool stockOn = StockClockOn(c);   // (1762) 旗 1＝在庫の時計と自国の比の項（旧の poolOn の道より先に読む）
+        bool stockOn = StockClockOn(c);   // (1762) 在庫の時計と自国の比の項
         double labN = 0;
         double[]? eng = engOn || engineerOut is not null ? new double[ng] : null;
         if (engineerOut is not null) System.Array.Fill(engineerOut, double.NaN);
@@ -483,12 +443,6 @@ public static class Discovery
         if (nAct == 0) return res;
         double ownHalf = view?.NationCount is int nc && nc > 0 ? 1.0 / nc : 0.0;   // (1783) 自国の項の半分点＝1÷国の数（見え方に国の数が無い盤面＝比べる国が無い＝0）
         double[]? engW = view?.EngWorld ?? eng;   // (1776) 世界の財ごとの技師の和（見え方に無い盤面＝国 1 つ・試験の見え方は自国を世界とみなす）
-        double wClock = double.NaN;
-        if (poolOn)
-        {
-            if (view?.WorldAdvLabor is { } wv) wClock = wv;
-            else { wClock = 0; foreach (double e in eng!) wClock += e; }
-        }
         double kClock = stockOn && view?.KnowledgeMonths is { } kv ? kv : 0;   // (1762) 世界の在庫が無い盤面（国 1 つの Simulation）は 0＝d＞0 の行の技術の項は 0
         double[] real;
         if (realPrice is { } rpx && rpx.Length >= ng) real = rpx;
@@ -568,8 +522,7 @@ public static class Discovery
             double aWorldRow = engW is not null && (stockOn || worldOut is not null) ? ParentEngineers(row, rp!, engW) : double.NaN;   // (1776) 自国と同じ親の財の集合で数えた世界の和
             if (worldOut is not null && row < worldOut.Length) worldOut[row] = aWorldRow;
             double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnWorldShare(row, aRow, aWorldRow, ownHalf)
-                        : poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
-                                                                            : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
+                        : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
             double s = 0, half = 1;
             switch (d.Field)
             {

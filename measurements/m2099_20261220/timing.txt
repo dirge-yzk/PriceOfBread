@@ -1,0 +1,13 @@
+plan_start 01:42
+lines 01:42-03:12
+merge_start 03:16
+clean_start 03:17 (bg)
+prediction e9d3d8398 03:19
+merge da8316e1e 03:20
+suite0_start 03:19
+suite_nonFL_green 03:40 / M_start 03:40 (D:/PoB_work/m2099M_work・FullLength と同時)
+suite0_end 03:55 (36 分・FullLength・savetest・leakhunt は M と同時)
+M 03:40-04:04 (23 分・D:) cost 231.8 / readM_start 04:04
+readers gate stages done 04:08 / adopt decided 04:09 / b5_start
+b5 04:09-04:14 (E:・234.1) / keepsum 04:11-04:12 / records_start 04:15
+scan_start 04:17

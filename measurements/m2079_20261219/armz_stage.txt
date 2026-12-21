@@ -1,0 +1,4 @@
+段=2
+基準 d68e0cdb5 との差 144 本・段 2 の条件に当たった 1 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=d68e0cdb5
+  段 2 の理由：PriceOfBread.Display/FiscalTables.cs

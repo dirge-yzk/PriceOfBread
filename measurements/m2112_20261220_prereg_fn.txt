@@ -1,0 +1,9 @@
+(2112) c317fn 事前登録（恒等・試験の名と注だけ）  署名: Sonnet 5.5
+[1] 恒等の線。予言 0（SimCore 0 行・Assert・盤面・種・Run(400) は変えない）。書き換えの区分は〈名と注だけ〉。試験の数の変化 0。
+[2] 変える物: PriceOfBread.Tests/FranceTests.cs:106 の名 都市化は400か月の後も史実的な範囲に縛られる -> 都市化は400四半期の後も史実的な範囲に縛られる。:111 の注の〈追認した〉を〈(2065) c304lb2 が消し (2103) が採った〈AI の推奨・確認待ち〉〉へ。
+ Simulation.Run(int quarters)（Simulation.cs:1331）＝400 は四半期の数。
+ 旧名の読み手 grep（SimCore・Runner・App・Display・scripts・POB_COEF・SaveGame）: 0 件。docs/202609/00_未着手…一覧:1071 に旧名の言及あり（合流が書く文書・触らない）。measurements/m2107_*_prereg_ft.txt は過去の記録・直さない。docs/機能の台帳.md に旧名なし。
+ 他の線との重なり: c317hj は FranceTests.cs の :106・:111 を除く（持ち主の取り決め）。重ならない。
+[3] 足す試験なし＝突然変異なし。ソースを走査する番人（㉘）の点検: 試験の名の文字列を数える番人は 0 件（grep）。書き換える件数の予言: 2 行（名 1・注 1）。
+[4] 合流の腕 Z：SimCore 0 行なので回さない（git diff --stat を記録に書く）。
+[5] 恒等（試験だけ）として採る。門: ビルド緑・FranceTests 緑・走査の束（fixed28＋scan）緑。全試験は合流の ⓪。

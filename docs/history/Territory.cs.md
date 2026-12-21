@@ -311,6 +311,7 @@
 ///   Simulation の植民地資源の上書き（非 null の首都だけ）も効かず、植民地の代価を永久に払わない国になった。
 /// 状態も係数も増やさない（読むのは州の格・民族の割合と、呼び手が渡す主流文化の一致だけ）。</summary>
 ````
+- ★(2057) c302tx（2026-12-19）：上の〈市場の月次台帳のリセット〉の文（`if (how != Rehoming.Sovereign) { foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastSold = m.LastImport = m.LastExport = m.LastShortage = 0; m.PopBought = null; } }`）を消し、同じ 4 行を理由の注にした（行の数は同じ）。旧＝移した州は次の月まる 1 か月、値段の歩（MarketFlow の流れと在庫の側・輸出）で〈作った分 0・輸出 0〉と読まれ（盤 2 の家具 +519.65%）、次の Run の初めでも PrevImport の写しと SubsistenceHead の売れが 0 を読んだ。リセットの理由は〈財収支の恒等式を保つ〉だけだったが、帳は移す前に閉じている＝消しても恒等式は保たれる。月の帳を戻すのは次の EconomyStep.Run の初め（今どおり）。前の形 (2052) c301tr（作った分だけ残す）は輸出の 0 戻しで本番の世界の門が赤＝保留。事前登録 measurements/m2057_20261219_prereg_tx.txt。
 
 ## L267 T `r.ColonialResources = [];`
 ````

@@ -1,0 +1,50 @@
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+public class ZzProbeUf
+{
+    [Fact]
+    public void Probe()
+    {
+        var a = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        a.Run(8); b.Run(8);
+        var chain = new System.Collections.Generic.HashSet<int>();
+        var todo = new System.Collections.Generic.Stack<int>();
+        foreach (var g in Catalog.Goods) if (g.Nutrition > 0 && chain.Add(g.Id)) todo.Push(g.Id);
+        while (todo.Count > 0) foreach (var inp in Catalog.Goods[todo.Pop()].Inputs) if (!Catalog.IsMineral(inp.GoodId) && inp.GoodId != Catalog.IronId && chain.Add(inp.GoodId)) todo.Push(inp.GoodId);
+        foreach (var r in b.World.Regions)
+            foreach (var pr in r.Producers)
+            {
+                if (Catalog.IsLaborGood(pr.GoodId)) continue;
+                if (chain.Contains(pr.GoodId)) continue;
+                pr.Capacity = 0; pr.Scale = 0; pr.BuiltScale = 0; pr.Bankrupt = true;
+            }
+        for (int d = 0; d < 3 * Calendar.DaysPerMonth; d++) { a.StepDay(); b.StepDay(); }
+        var sb = new System.Text.StringBuilder();
+        foreach (var (s, tag) in new[] { (a, "A"), (b, "B") })
+        {
+            double dl = 0, wl = 0, dn = 0, wn = 0, fl = 0, fn = 0, nl = 0, nn = 0, ul = 0, un = 0, W = 0, dT = 0, food = 0, ushare = 0, push = 0, stay = 0;
+            foreach (var r in s.World.Regions)
+            {
+                double P = r.SumPopulation(); if (P < 1.0) continue;
+                var lab = new System.Collections.Generic.HashSet<int>();
+                foreach (var pr in r.Producers) if (Catalog.IsLaborGood(pr.GoodId) && pr.LaborPopIndex >= 0) lab.Add(pr.LaborPopIndex);
+                double dis = 0, size = 0, fsum = 0;
+                for (int i = 0; i < r.Pops.Count; i++)
+                {
+                    var p = r.Pops[i]; if (!p.IsCommoner) continue;
+                    double f = p.NeedFill, refv = p.LivingRef < 0 ? f : p.LivingRef, want = refv - f;
+                    double d = want > 0 ? System.Math.Min(1.0, s.World.Coef.WantWeight * want) : 0;
+                    dis += d * p.Size; size += p.Size; fsum += p.FoodFill * p.Size;
+                    if (lab.Contains(i)) { dl += d * p.Size; wl += p.Size; nl += f * p.Size; ul += p.UnemploymentRate.Value * p.Size; } else { dn += d * p.Size; wn += p.Size; nn += f * p.Size; }
+                }
+                double dd = size > 1e-9 ? dis / size : 0; dT += P * dd; food += P * (size > 1e-9 ? fsum / size : 1); W += P;
+                double u = 0; foreach (var p in r.Pops) if (!p.IsSoldier) u += p.Size * p.UnemploymentRate.Value; ushare += u;
+                stay += P * Territory.StayValue(r, s.World.Coef);
+            }
+            sb.AppendLine($"{tag} dis={dT / W:G8} food={food / W:G8} unemp={ushare / W:G8} stay={stay / W:G8} laborDisSum={dl:G8} laborPop={wl:G8} otherDisSum={dn:G8} otherPop={wn:G8} laborNeedFill={nl / wl:G8} otherNeedFill={nn / wn:G8} laborUnemp={ul / wl:G8}");
+        }
+        System.IO.File.WriteAllText("D:/PoB_work/c291uf_work/probe.txt", sb.ToString());
+    }
+}

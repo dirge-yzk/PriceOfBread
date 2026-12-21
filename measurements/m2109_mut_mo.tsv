@@ -1,0 +1,4 @@
+mutation	file	result	failed_tests
+M1_FillP_x0.5	PriceOfBread.SimCore/EconomyStep.cs	RED	失敗 PriceOfBread.Tests.MadeOutputClearingTests.A_MadeOutputは清算で作った量と合う_B_投入なしは1 [6 s];
+M2_LastRation_for_FillP	PriceOfBread.SimCore/EconomyStep.cs	RED	失敗 PriceOfBread.Tests.MadeOutputClearingTests.A_MadeOutputは清算で作った量と合う_B_投入なしは1 [7 s];
+M3_headsPath_flag_inverted	PriceOfBread.SimCore/Instruments/InstrumentsSalesplit.cs	RED	失敗 PriceOfBread.Tests.MadeOutputClearingTests.C_計器_頭数の道は作っていない作り手へ売上が行く_塵の道は1人が全てを受ける [13 ms];

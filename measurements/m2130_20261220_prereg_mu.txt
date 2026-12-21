@@ -1,0 +1,21 @@
+(2130) c321mu 事前登録（実装の前に単独でコミット）  開始 12-20 23:49・基線 8d77bb6ee
+[1] 恒等の線。予言 0（SimCore 0 行・Tests.Ui 0 行・計器の列 0・試験の数の増減 0）。試験と記録だけ。0 の 182 と 0 の 183 を別のコミットに。
+[2] 消す物と残す物
+  消す物：なし。変える：MadeOutputClearingTests.cs 試験 D の対照 Assert（:174）と注だけ。TaxChainMechanismTests は本体を変えない（変異で前提の Assert でしか赤にならない物が出た時だけ盤と注・34 (f) で名乗る）。
+  読み手の grep：両クラスの名は docs と measurements の台本に出るだけ。SimCore・Runner・App・Display・POB_COEF・SaveGame に読み手なし。抽象値の一掃の名簿の値は 0 件。
+  他の線との重なり：c321cf は EconomyStep.cs・MultiNationSim.cs・本線は Tests の 2 ファイルと scripts/instruments/c321mu と measurements だけ＝重ならない。
+[3] 変異（使い捨ての写しの木・SimCore を変える・コミットしない・差分は scripts/instruments/c321mu/mut.py・表は measurements/m2130_20261220_mut_mu.tsv）
+  τ1 Politics.cs:183〜184 の寄せの行を消す → 段3と4_参照点… の :125 の Assert（参照点が寄っていない）で赤
+  τ2 LivingRef を NeedFill へ一気に置く（速度を無視）→ 同 :125 で赤（前提 :115 では赤にならない）
+  τ3 EconomyStep.cs:724 の RemainingBudget を貯蓄に依らない値（Size×1e6）にする → 段2 の :106 で赤（:105 の前提は緑）
+  τ4 Fiscal.cs の徴収の World.Transfer を飛ばす（請求と LastTaxPoll は残る）→ 段1 の :53 で赤（:51 の徴収の Assert は緑）
+  μ1 EconomyStep.cs:2047 madeAtClearing を常に偽 → 試験 D の本体 bad==0（:175）で赤（基線の取り直し：bad/checkedN は m2127 の 141/6046 と合わなければ取り直したと名乗る）
+  μ2 :2051 の条件 !madeAtClearing を消す → 同 :175 で赤（m2127 は 125/6042）
+  ν（試験側の変異）本体の確かめ（rel・bad・checkedN++）を母集合（gap＞1e-6）の中だけに絞る → 新しい対照（母集合の外の件数 checkedN−lagBoards≥1）で赤。本体 bad==0 は緑のまま＝新しい対照だけが赤。
+  結果は前提の Assert でしか赤にならない変異が出たら盤を直す（結果の後の取り直しは 34 (f) で名乗る）。
+  M4 の理由の誤り：m2122 の表は M4 LivingRefSpeed=1 を〈期待 0.488 に対し 0.1〉と書いた。式は 0.5+速度×(0.1−0.5) で速度 1 なら期待も 0.1＝本体は緑のはず。赤は :115 の前提（速度＜1）の Assert の側と予言する＝実測で確かめて m2130_20261220_tc_addendum.txt に追記で直す（m2122 の本文は書き換えない）。
+  対照の新しい式（:174）：`Assert.True(checkedN - lagBoards >= 1, …)`＝母集合の外で本体が確かめた件数。旧 checkedN>=lagBoards は作りから常に真。
+  ㉘ 走査の番人の点検：試験の数 0・書き換える件数 0（WriterRatchet・route_anchors・MoneyStock 件数・工業化度の読み手の許可表に触れない）。
+[4] 腕 Z は回さない（SimCore 0 行）。合流が diff --stat を記録に書く。門：基線の木で両クラスが緑・変異の表・走査の束 fixed28＋scan が緑。全試験は合流の ⓪。
+[5] 合流が SimCore 0 行を確かめて採る。
+署名：Claude Sonnet 5.5

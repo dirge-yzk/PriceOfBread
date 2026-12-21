@@ -100,7 +100,7 @@ public static class Catalog
         new(TeaId, "茶",       GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
         new(CoffeeId, "コーヒー", GoodTier.Daily,        0.07, 0.8, 2.2, [], true, WearRatePerMonth: 0.03),
         new(WaterproofClothId, "防水布",   GoodTier.Daily,        0.05, 0.7, 1.6, [I(RubberId,0.5), I(CottonClothId,0.4)], WearRatePerMonth: 0.02, BaseRecipeName: "ゴム引き"),
-        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(SulfuricAcidId,0.25), I(SodaAshId,0.2028), I(FruitId,0.3)], WearRatePerMonth: 0.03, BaseRecipeName: "製薬"),
+        new(MedicineId, "医薬品",   GoodTier.Daily,        0.108, 0.6, 1.6, [I(FruitId,0.25)], WearRatePerMonth: 0.03, BaseRecipeName: "生薬"),   // (2119) c318md 生薬＝果実だけ・(2132) c322mf 果実の量は物の量 0.25（旧の作り方〈製薬〉の果実 0.3 を台帳 A120 の 0.25 刻みへ寄せた・化学の分の値打ちは受け継がない＝費用を変えない置き換え 1.3741 をやめた・MedicineHerbalRecipeTests.A2 が量と値段の式を番する）
         new(QuinineId, "キニーネ", GoodTier.Daily,        0.04, 0.7, 1.6, [I(CinchonaBarkId,0.5), I(SulfuricAcidId,0.3)], WearRatePerMonth: 0.03),
         new(ApplianceId, "電化製品", GoodTier.Luxury,       0.10, 0.9, 1.3, [I(ElectricityId,0.5), I(MachineryId,0.363), I(CopperId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held, BaseRecipeName: "電機組立"),
 
@@ -204,6 +204,8 @@ public static class Catalog
 
     public static string RgoFacilityName(int id) => id switch
     {
+        SaltId => "製塩場",
+        CrudeOilId => "油井",   // 原油は IsMineral に入る＝鉱物の腕より前に置く（(2022) c292rk・台帳 A109）
         _ when IsMineral(id) => "鉱山",
         GuanoId => "採掘場",
         LivestockId => "牧場",
@@ -534,7 +536,6 @@ public static class Catalog
         new("ヴィクトリアの金", "オーストラリア", GoldOreId, 1850, SiteKind.Deposit),
         new("ラントの金", "南アフリカ", GoldOreId, 1880, SiteKind.Deposit),
         new("クロンダイクの金", "フォートユーコン", GoldOreId, 1890, SiteKind.Deposit),
-        new("コムストックの銀", "西部", SilverId, 1850, SiteKind.Deposit),
         new("ルイジアナの硫黄", "西部", SulfurId, 1890, SiteKind.Deposit),
         new("九州の硫黄", "北九州", SulfurId, 1880, SiteKind.Deposit),
         new("ジャワのキナ", "バタヴィア", CinchonaBarkId, 1850, SiteKind.Plantation),

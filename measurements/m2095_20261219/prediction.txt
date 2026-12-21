@@ -1,0 +1,47 @@
+(2095) 合流（波310・上書き 32 の 5 波目・検診の回）の予言（merge の前にコミット）
+書き手 Opus 5.5（合流）。基点 35cb2b908（origin/main）。線の頭：c310bg bc05b3875・c310pq d8cf95a1f・c310zt 5fd411b1c。
+作ったフォルダ：D:/PoB_work/m2095_work（印・⓪・読み手の出力・下書き）・D:/PoB_work/wt_m2095（枝 m2095＝push する木）。この後に作る物（腕 Z の木・腕 Z の生・S11 の作業・keep）は記録に書く。
+消した物（予言の前）：無い。
+
+[0] 入れる線と外す線（merge の前に決める）
+- 挙動の線：0 本（席を空けた回）。
+- 入れる（恒等）：
+  c310zt (2094) 0 の 169〔注と記録だけ・篩の外〕＝git diff -w 35cb2b908..origin/c310zt（measurements を除く）からコメントの行と空の行を除いた残り 0 行（合流が数えた）・SimCore 0 行。
+  c310pq (2093) 0 の 170〔試験だけ：HouseholdPaperTests の盤 Q と 1 本目で家内工業の紙の行の Output を構築の直後に 0 へ・μ5 で赤〕＝SimCore 0 行・線のフルスイートの木 6e35e0b8b で 4265 緑（計器の束 858 も緑）。
+  c310bg (2092) A112 の旗 BuildingGoodBundle の焼き込み〔旗ごと消す・最小の世界の鋼の組は残す〕＝線のフルスイートの木 bc05b3875 で 4263 緑（試験 −2）。
+- 外す：無い。
+- 反証役の高：どの線にも無い。
+- 反証役の中（記録し〈次の波〉へ番号つきで運ぶ・merge は止めない）：
+  bg v 中＝BuildingGoodBundleTests〈工場建設の材料は建造物の組〉の Assert が作業の台本の中で着工の有無の比べ（b[0] > a[0]）から b[0] > 0 へ弱まった（旗を読まない比べなので報告の理由〈旗が無くなった〉は成り立たない・推測〈赤を見て弱めた〉）。
+    腕 Z の判定（エンジンの値）には効かない＝採否に入れない。試験だけの直し（比べへ戻し、赤なら工場建設の需要の道を調べる・工場建設の束だけを壊す突然変異）を次の波の 0 の 171 として運ぶ。合流は試験を直さない。
+- 反証役の低（記録だけ・運ばない）：bg 低 4・pq 低 3・zt 低 2。
+- 消す名の突き合わせ（README ★(773)）：bg が消す BuildingGoodBundle（Coefficients の欄）＝origin/c310pq・c310zt の差に新しい読み手 0（pq は measurements の文に名が 1 回・コードに 0）。pq・zt は名を消さない。
+- 計器の列：足した列 0。
+
+[1] merge：予言 → c310zt → c310pq → c310bg → 合流の台本（scripts/instruments/m2095/arm.sh・read_m2095.sh）＝木 T（⓪・腕 Z・S11 を全てこの木で）。
+    持ち物のファイルは重ならない（zt＝AbsRentInstrumentTests.cs の注／pq＝HouseholdPaperTests.cs・c310pq/／bg＝SimCore 4 本・Tests 9 本・App と Runner の注・flag_life.tsv・kappa.py）＝衝突 0 の予言。
+    段：bg は SimCore/Instruments に触れない・計器の表を変えない＝段 1 の予言（stage.py で確かめ、段 2 が出たら段 2 で回す）。
+
+[2] ⓪（木 T・split_suite.sh・SKIPINS=1・D:）：試験 4263（基線 4265−2〔bg が旗 0 の世界だけを見る 2 本を消した〕・pq と zt は 0）＝Category!=FullLength 3900＋Tests.Ui 363・
+    --list-tests と一致・失敗 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 違反なし。HouseholdPaperTests（pq の版）は bg と合わせた木でも緑。
+    挙動の線の無い回＝⓪ と腕 Z と S11 を同時に起こす（合流の中の 3 本）。⓪ が赤なら腕 Z と S11 を捨て、持ち主の線を外して回し直す。
+
+[3] 腕 Z（木 T・ARMB=5:6・段 1 の予言・D:）：
+    宣言 --added-tables prodguard_s,opening_s,openmk_s,popyear_s
+         --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py,trrail_s@scripts/instruments/c308gf/chk_trrail.py
+         --tests-delta -2
+    予言〈判定: 恒等（測った種で一致）〉＝素の 5 種は本文が m2091 と全行一致・.cost の件数の行 49 本と推定 234.1 秒が一致・計器つきの種 6〜10 は SMALL の表がバイト一致か既知の揺れ・宣言の無い違い 0・試験 4263・FullLength 6。
+    bg の BundleRef は項の並びをそのまま残した（浮動小数の順序は変わらない）＝軌道は m2091 と同じ。
+    不一致なら式や順を組み替えた恒等の線（bg）を外した木で腕 Z を 1 回だけ起こし直す（S11 も捨てて外した木で回し直す）。結果を見た後に台本を緩めない。
+
+[4] S11（木 T・種 11〜20・全期間・E:/PoB_work/m2095S_work・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身）：
+    恒等だけの木＝軌道は m2091（d2d404088）と同じ＝これを新しい a11（m2091 の軌道）とする。M と素の 5 種は回さない（上書き 26 (d)・腕 Z の素 1〜5 と計器つき 6〜10 が m2091 と一致すれば足りる）。
+    読み手 read_m2095.sh（read_m2091.sh の写し）を 種の起点 11・BASE＝E:/PoB_work/keep_2085/a11（m2085 の軌道＝wp の前）・BCARD＝b10s11_20261219_m2085_ins・RMD＝measurements/m2085_20261219（readS11）で回す。
+    止める線（検診）：クラッシュ 0・非有限 0・1 四半期 100 倍 0・1e10 倍 0・計算量 248.5 秒以下（予言 S11 の .cost の推定 231〜235 秒＝m2085 の S11 231.7 秒＋wp の割り当て・M 232.3 秒）。
+    記録の段：空洞化 1/10 未満（規則 A2 の外）＝予言 0 件（m2085 の S11 は 0 件・1/4 未満 0 件）・名目 GDP 0 の 4 四半期以上の続き 0・戦争の 4 つの数（m2085 の S11 と並べる）・英の国債の不履行の種の数・NG（記録）・
+    成績表の行の違いは m2085 の S11 と比べて多くの行（wp で軌道が変わった＝違うのが予言どおり）・wp の紙の台本 gate_wp.py の S11 の値（記録・M の P1〜P3 の外れと同じ向きの予言＝英へ寄る）。
+    空洞化 1/10 未満が出た時の段（結果の前に書く）：この回に挙動の線は無い＝〈線が原因〉の件は定義により 0・件ごとに a11（m2085）の同じ種で同じ州が 1/4 未満だったかを表に書き、wp（m2091）の帰属として記録の先頭へ（保留にはしない＝採否に使わない）。
+
+[5] 採った時：基線は m2091 のまま（挙動の線 0 本）。ident.cfg は TESTS_NONFULL 4263 と STAGE_BASE を木 T へ（(2079) と同じ形）。INSRAW は E:/PoB_work/keep_2091/base_ins のまま。
+    新しい a11＝S11 の生を E:/PoB_work/keep_2095/a11 へ（keepsum を確かめる）・成績表 measurements/b10s11_20261219_m2095_ins・readS11 は measurements/m2095_20261219/readS11。
+    keepsum の後に E:/PoB_work/keep_2085（a11 だけ）を消す（計画の文が消してよいと名指した）。keep_2091・keep_1711/n1・keep_1550_rej・keep_1897_rej は消さない。

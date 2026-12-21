@@ -1,0 +1,4 @@
+段=2
+基準 5bf49edc9 との差 35 本・段 2 の条件に当たった 1 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=5bf49edc9
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsOpening.cs

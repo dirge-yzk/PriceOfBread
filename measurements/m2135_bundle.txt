@@ -1,0 +1,1 @@
+(2135) c322cu 走査の束（fixed28＋scan・頭 db5c405a2）：Tests 307 緑・失敗 0・9 分 1 秒。出力 D:/PoB_work/c322cu_work/bundle.txt。

@@ -1,0 +1,9 @@
+== mu1
+  失敗 PriceOfBread.Tests.PopYearInstrumentTests.T7_国内の移りは入りと出が州の人数の前後の差に一致し_越境の列は0
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu2
+  失敗 PriceOfBread.Tests.PopYearInstrumentTests.T7_国内の移りは入りと出が州の人数の前後の差に一致し_越境の列は0
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu3
+  失敗 PriceOfBread.Tests.PopYearInstrumentTests.T7_国内の移りは入りと出が州の人数の前後の差に一致し_越境の列は0
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 4 s - PriceOfBread.Tests.dll (net10.0)

@@ -146,7 +146,7 @@ public sealed class MultiNationSim
                 // ⚠これは**初期条件**であってプレイ中の独立・吸収ではない＝保存検査（Validation「植民地の保存」）の出口には数えない（数えると二重計上で落ちる）。初期の総数はこの直後に Colonies から取り直される。
                 var reg = Simulation.PromoteColonyToRegion(w, _coef, col, RegionTier.Colonial);
                 // 途中の接収（Diplomacy.AcquireColony の全ての呼び手＝Subjugate〔無血併合を含む〕・講和の奪取・内戦の決着〔MultiNationSim の反乱国の植民地の移し〕）は 0 のまま＝実際に取った年から。〔履歴 MultiNationSim.cs#21〕
-                if (_coef.OpeningColonyDominanceFull > 0) reg.Dominance = 1.0;
+                reg.Dominance = 1.0;
             }
         }
     }
@@ -496,16 +496,15 @@ public sealed class MultiNationSim
             var market = AdvanceDiscoveryPrices();
             // 台帳 DiscoveryWorldScans は旗が正のときだけ数える（計器だけの巡回は軌道の外）。〔履歴 MultiNationSim.cs#56〕
             double? worldAdv = null;
-            bool clockOn = _coef.DiscoveryEngineerHalfPerMonth > 0 && _coef.DiscoveryClockWorldPerMonth > 0 && _coef.DiscoveryClockRampWidth > 0;
             bool stockOn = Discovery.StockClockOn(_coef);   // (1762) 旗 1＝知識の在庫の時計（同じ巡回で全ての労働の使用も数え、比を四半期の月数ぶん積む）
             double? know = null;
             double[]? engWorld = stockOn ? new double[Catalog.Goods.Length] : null;   // (1776) 財ごとの技師の世界の和（同じ巡回で積む・発見の自国の項 s＝自国の a÷世界の和の分母）
-            if (clockOn || stockOn || Instruments.On)
+            if (stockOn || Instruments.On)
             {
                 long ct0 = Instruments.On ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                 long scanned; double lab = double.NaN;
-                worldAdv = stockOn ? Discovery.WorldAdvAndLabor(Nations.Select(s => s.World), out scanned, out lab, engWorld) : Discovery.WorldAdvLabor(Nations.Select(s => s.World), out scanned);
-                if (clockOn || stockOn) Cost[CostLedger.DiscoveryWorldScans] += scanned;   // 計算量の台帳（診断）：世界の合計の巡回で訪れた生産者
+                worldAdv = Discovery.WorldAdvAndLabor(Nations.Select(s => s.World), out scanned, out lab, engWorld);
+                if (stockOn) Cost[CostLedger.DiscoveryWorldScans] += scanned;   // 計算量の台帳（診断）：世界の合計の巡回で訪れた生産者
                 if (stockOn)
                 {
                     _knowledgeMonths += Discovery.KnowledgeGainMonths(worldAdv.Value, lab);
@@ -981,6 +980,8 @@ public sealed class MultiNationSim
     internal void DissolveNation(Power parentP, Power rebelP, int pi, int ri, bool rebelWon, Polity rebelPolity, System.Collections.Generic.HashSet<Power>? peaceful, bool annex = false)
     {
         var pw = Nations[pi].World; var rw = Nations[ri].World;
+        double sumD = 0; foreach (var nn in Nations) sumD += nn.World.ForeignDebt.Value * nn.World.FxRate;   // (2018) 線 A：吸う前の外債の束（金建て）と吸う国・吸われる国の債権と外債（金建て）＝下の SelfClaimsGold が読む
+        double cR = rw.ForeignBondClaims.Value * rw.FxRate, cP = pw.ForeignBondClaims.Value * pw.FxRate, dR = rw.ForeignDebt.Value * rw.FxRate;
         // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・恐怖政治・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
         double T = rw.Treasury.Value;
         var moving = new System.Collections.Generic.List<Region>(rw.Regions);
@@ -994,7 +995,7 @@ public sealed class MultiNationSim
                 pp.BondHoldings = default;
             }
         // ★返還州の Id は親の中で最大＋1（Territory.Adopt）。〔履歴 MultiNationSim.cs#111〕
-        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore: annex && rebelP.Culture == parentP.Culture); if (!rebelWon && _coef.ReturnedDominanceFull > 0 && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
+        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore: annex && rebelP.Culture == parentP.Culture); if (!rebelWon && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
         if (pw.SecedingRegion is { } seat2 && (moving.Contains(seat2) || !Diplomacy.Wars.Exists(x => x.CivilWarParent == parentP))) pw.SecedingRegion = null;
@@ -1025,6 +1026,7 @@ public sealed class MultiNationSim
         var polityBefore = pw.Polity;
         if (pw.PoliticsEnabled && !(peaceful?.Contains(rebelP) ?? false))
             Politics.SettleRevolt(pw, _coef, rebelWon, rebelPolity, movement, moving.SelectMany(r => r.Pops));
+        double selfGold = SelfClaimsGold(sumD, cR, cP, dR, pw.ForeignDebt.Value * pw.FxRate, inherit is not null);   // (2018) D_p は政体の決着（急進の否認）の後の親の外債
         // 国内元本＝Σ保有＝rw.GovDebt−rw.ForeignDebt＝親の不変条件も閉じる。〔履歴 MultiNationSim.cs#115〕
         if (inherit is not null)
         {
@@ -1034,6 +1036,7 @@ public sealed class MultiNationSim
             pw.GovDebt += rwDebt; pw.ForeignDebt += World.CrossFx(rw, pw, rw.ForeignDebt, book: false);
             if (pw.GovDebt.Value > 1e-9) pw.GovAvgCouponPerYear = (debt0 * pw.GovAvgCouponPerYear + rwDebt.Value * rw.GovAvgCouponPerYear) / pw.GovDebt.Value;   // 既往債の利率は元本の加重（起債の R9 の混ぜ方と同じ）
         }
+        ReturnSelfClaims(pw, selfGold);   // (2018) 線 A：自分の外債に向いた債権を国内の保有へ（分離の振り替え :385 の逆の形）
         // IsPlayer〔履歴 MultiNationSim.cs#116〕
         if (rebelP.IsPlayer)
         {
@@ -1052,6 +1055,33 @@ public sealed class MultiNationSim
             : rebelPolity != polityBefore
             ? EventForm.ReunifiedUnderRegime
             : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
+    }
+
+    /// <summary>(2018) 線 A（名簿 340）：合併で吸う国の債権のうち自分の外債に向く分（金建て）を、吸う前の外債の束の比で数える。
+    /// 債権は束への持ち分（線 B の CapitalMarket.AlignClaims）＝吸われる国の債権 C_r のうち親の外債 D_p に向く分 x1＝C_r×D_p/ΣD、
+    /// 外債を引き継ぐ時（反乱の勝ち・統一の併合）は親の債権 C_p のうち吸われる国の外債 D_r に向く分 x2＝C_p×D_r/ΣD も。ΣD が 0 なら 0（分母の守り）。
+    /// 束の比で戻らない残り（吸われる国の債権がほぼ親の国債から来た時）は相手つきの帳簿（台帳 A063）の後。</summary>
+    internal static double SelfClaimsGold(double sumD, double cR, double cP, double dR, double dP, bool inherits)
+    {
+        if (!(sumD > 1e-9)) return 0;
+        double x1 = cR * dP / sumD, x2 = inherits ? cP * dR / sumD : 0;
+        return x1 + x2;
+    }
+
+    /// <summary>(2018) 線 A：自分の外債に向いた債権 selfGold（金建て）を、親の外債と債権から同じ額下げ、親の投資家の国債の保有へ貯蓄の比で戻す
+    /// （分離の振り替え Fiscal.BookForeignDebt の逆の形・お金は動かない・GovDebt は動かさない＝Σ保有＝GovDebt−ForeignDebt のまま）。
+    /// 投資家の貯蓄の和が 0 なら人数の比（Fiscal.SeedBondHoldings と同じ配り方）。配る先が無い時は戻さない（保存則を割らない）。</summary>
+    internal static void ReturnSelfClaims(World pw, double selfGold)
+    {
+        if (!(selfGold > 0)) return;
+        double invSav = 0, size = 0;
+        foreach (var (_, p) in pw.AllPopsWithRegion()) { size += p.Size; if (CapitalMarket.IsInvestor(p)) invSav += Math.Max(0, p.Savings.Value); }
+        if (!(invSav > 0) && !(size > 0)) return;
+        MoneyStock y = new MoneyStock(selfGold / pw.FxRate);
+        pw.ForeignDebt -= y; pw.ForeignBondClaims -= y;
+        foreach (var r in pw.Regions)
+            foreach (var p in r.Pops)
+                p.BondHoldings += y * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : p.Size / size);
     }
 
     // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
@@ -1283,12 +1313,11 @@ public sealed class MultiNationSim
             {
                 double assim = _coef.EthnicAssimilation + (w.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory ? _coef.AssimilationEducationBonus : 0);
                 // 識字は「自民族語の学校網・出版市場を持てたか」の代理変数）。〔履歴 MultiNationSim.cs#149〕
-                bool revive = _coef.AssimilationRevival > 0;
-                double rr = revive ? _coef.AssimilationRevival : _coef.AssimilationLiteracyResist;
+                double rr = _coef.AssimilationLiteracyResist;
                 foreach (var (_, p) in w.AllPopsWithRegion())
                 {
                     double resist = rr > 0 ? 1.0 - rr * p.Literacy : 1.0;
-                    if (!revive) resist = Math.Max(0.0, resist);   // revive〔履歴 MultiNationSim.cs#150〕
+                    resist = Math.Max(0.0, resist);   // 〔履歴 MultiNationSim.cs#150〕
                     // 逆流の核＝core×(1−core)：中核度1のPOPは1ビットも動かない（**持っていない民族は復興できない**＝
                     // 単一文化国の自国民が自分から離反する暴走を構造で閉じる）。同化側の核は従来どおり (1−core)＝core=0 から立ち上がる。
                     double kernel = resist > 0 ? 1.0 - p.CoreEthnicShare.Value : p.CoreEthnicShare.Value * (1.0 - p.CoreEthnicShare.Value);
@@ -1771,7 +1800,7 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryRatioPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, Count = 49;
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, Count = 54;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
@@ -1810,6 +1839,11 @@ public static class CostLedger
         "食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）",
         "器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）",
         "器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）",
+        "線 B：清算の順（州×月×家計の順の財・(2061)）",
+        "線 B：輪の集合（州×月×作り手〔索引の 1 周＋不動点の周〕・(2061)）",
+        "線 B：労働力の 2 段の比 r1（州×月×作り手・(2061)）",
+        "線 B：家計の取り置き（層×まだ清算していない財＋家計の順の前の財の走査・(2061)）",
+        "線 B：財ごとの作り（訪れた作り手・(2061)）",
     ];
 
     /// <summary>
@@ -1822,7 +1856,7 @@ public static class CostLedger
         0.01300,   // 建設：見た生産者＝48.618 秒÷（走査 25.45億＋工事のある州の生産者 530.9万州×166）
         2.58278,   // 信用：国×呼び出し＝11.040 秒÷391.7万
         0.02801,   // 必要の無い財は楔・価格弾力の冪を求めない〔恒等〕＝消費の段の時間の比。〔履歴 MultiNationSim.cs#171〕
-        0.48553,   // 作業配列3本を消さない (spf) の分は取り直していない＝推定は下げない。〔履歴 MultiNationSim.cs#172〕
+        0.42675,   // (2145) c324cu 払いと充足の周を投入の平らな配列で読む手（(2129) c321cf）の単価＝cf の前の単価 0.48553×新÷旧 0.87894（盤 6・1 試合・区間の時計・5 回の最小・旧は s.Inputs を直に読む式を同じ木に置いて交互に測る・測りの尺度 ProduceAtClearing 旧 118.792 ns÷単価 105.54 ns＝1.12556・正味の差 66.159 ns/件（配列を作る区間は nRun で割る＝(2147) c325cu で np から直した）・A/A の比 0.998〜0.999・事前登録 m2145_20261221_prereg_cu.txt・m2147_20261221_prereg_cu.txt・記録 m2145_20261221_probe/）。作業配列3本を消さない (spf) の分は取り直していない＝推定は下げない。〔履歴 MultiNationSim.cs#172〕
         0.03490,   // 請求：見た生産者＝4.129 秒÷1.084億
         1.73157,   // 注〔履歴 MultiNationSim.cs#173〕
         0.19264,   // 注〔履歴 MultiNationSim.cs#174〕
@@ -1857,6 +1891,11 @@ public static class CostLedger
         FoodMixUnitMicros,             // (1935) 食の混ざり：POP×籠の財
         NonSeatPoolAddUnitMicros,      // (1986) 器の外の作り手を組に足す（紙の見積もり・合流の木の .cost で取り直す）
         NonSeatPoolScanUnitMicros,     // (1986) 器の外の集めの周で作り手を見る（紙の見積もり）
+        ClearOrderGoodUnitMicros,      // (2061) c303lb 清算の順（盤 6 の 1 試合の時間の内訳の最小）
+        ClearCycleScanUnitMicros,      // (2061) 輪の集合（同上）
+        LaborTwoStageScanUnitMicros,   // (2061) 労働力の 2 段の比 r1（同上）
+        HouseholdReserveItemUnitMicros,   // (2061) 家計の取り置き（同上）
+        ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1901,6 +1940,9 @@ public static class CostLedger
     public const double NonSeatPoolAddUnitMicros = 0.15;
     /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
     public const double NonSeatPoolScanUnitMicros = 0.02;
+    /// <summary>(2061) c303lb 線 B の 5 行の単価（µs/件）＝D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（盤 6 の 1 試合の時間の内訳・5 回の最小）。
+    /// 清算の順＝州×月×家計の順の財・輪の集合＝州×月×作り手（索引の 1 周＋不動点の周）・r1＝州×月×作り手・取り置き＝層×まだ清算していない財＋家計の順の前の財の走査・財ごとの作り＝訪れた作り手。</summary>
+    public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.09225;   // (2129) c321cf ProduceAtClearingScan＝0.10554×（新 106.687÷旧 122.048 ns）。
     /// <summary>
     /// 件数の上限＝国×月×州×3 周（61 国で全長 約 8 千州×月 3 周でも 1 試合 0.1 秒未満）。〔履歴 MultiNationSim.cs#208〕
     /// </summary>
@@ -1933,7 +1975,7 @@ public static class CostLedger
     /// <summary>
     /// ★予算の上限（推定の計算量・1試合の秒）＝今の値（速くなるたびに下げるだけ＝目標に届くまで）。〔履歴 MultiNationSim.cs#215〕
     /// </summary>
-    public const double BudgetLimitEstSeconds = 248.5;
+    public const double BudgetLimitEstSeconds = 280.0;   // (2061) c303lb 一時・作者 12-18 A110 の決め（「一時的に2、その後に1、足りなければ3」）・計算量を下げる盤の後に 248.5 へ戻す
     /// <summary>
     /// 上限を置いたときの覆う割合（推定÷実測の CPU・バッチの条件）＝目標を推定の単位へ写す（目標の推定＝目標の CPU×これ）。〔履歴 MultiNationSim.cs#216〕
     /// </summary>

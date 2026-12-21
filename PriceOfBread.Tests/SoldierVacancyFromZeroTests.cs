@@ -29,7 +29,6 @@ public class SoldierVacancyFromZeroTests
     static Board Make(MultiNationSim sim, bool zeroSoldier)
     {
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
-        c.SerfGateCoversPool = 0;   // 農奴の移動の門を外す（送った人数＝流れ）
         Pop? s = null, farm = null, other = null;
         for (int i = 0; i < r.Pops.Count; i++)
         {
@@ -37,6 +36,7 @@ public class SoldierVacancyFromZeroTests
             if (p.IsSoldier) { s ??= p; continue; }
             if (Meritocracy.ClassOf(r, i) != 0 || p.Closed) continue;
             p.EarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0);
+            p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             if (p.ClassId == c.SoldierRecruitClassA && p.Size > 1) farm ??= p;
             else if (p.Size > 1 && i != r.InvestorPopIndex && i != r.MerchantPopIndex && i != r.CriminalPopIndex) other ??= p;
         }

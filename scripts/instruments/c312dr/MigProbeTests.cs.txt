@@ -1,0 +1,32 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+// (2098) c312dr 使い捨ての盤（後半）：InstrumentsTests の越境の対照の盤（仏・プロイセン・英〔独占の段 0〕・墺・UtilityAgent・助走の後 40 四半期）を種 1789〜1792 で回し、
+// 越境の計画の流入（上限で縮める前＝LastImmigrationDemand）と実際の流入（LastImmigration）の和を四半期ごとに足して書く（記録だけ）。基線の木と線の木で並べる。
+public class MigProbeTests
+{
+    private readonly ITestOutputHelper _o;
+    public MigProbeTests(ITestOutputHelper o) { _o = o; }
+    [Fact]
+    public void P()
+    {
+        ulong hi = ulong.Parse(System.Environment.GetEnvironmentVariable("MIGHI") ?? "1792");
+        for (ulong seed = 1789; seed <= hi; seed++)
+        {
+            var uk = NationConfig.Britain().ShallowClone(); uk.OpeningStateMonopolyTier = 0;
+            NationConfig[] cfgs = [NationConfig.France(), NationConfig.Prussia(), uk, NationConfig.Austria()];
+            var sim = new MultiNationSim(cfgs, seed, _ => new UtilityAgent());
+            sim.StartWarmup();
+            double dem = 0, imm = 0; int qd = -1;
+            for (int q = 0; q < 40; q++)
+            {
+                sim.StepQuarter();
+                double d = sim.Nations.Sum(n => n.World.LastImmigrationDemand), i = sim.Nations.Sum(n => n.World.LastImmigration);
+                dem += d; imm += i; if (d > 0 && qd < 0) qd = q;
+            }
+            _o.WriteLine($"MIG seed {seed} demand {dem:R} immigration {imm:R} firstDemandQ {qd} pop {sim.Nations.Sum(n => n.World.TotalPopulation):R}");
+        }
+    }
+}

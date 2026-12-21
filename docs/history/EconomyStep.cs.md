@@ -2456,3 +2456,16 @@
 
 ## (1507) c166fb（旗 DomesticServiceMarketRation の焼き込み）
 - 旗 DomesticServiceMarketRation（旧 1・(433) で点火・Coefficients.p08_audit_soldiers.cs）を焼き込んで消した：役務の優先配分の条件は `&& !(gi == Catalog.DomesticServiceId)`、満足度の重みは `foodTier || gi == Catalog.DomesticServiceId ? 0.0 : …`（どちらも旧の式の旗 1 の側・bool の項だけ）。§237 の注の〈旗が立つと〉は当時の字。番人 DomesticServiceRationTests。
+
+## (2102) c314lb 線 B（形 S・錠を残す・L0R）
+- 作る量＝計画×その月の届いた比の最小（ProduceAtClearing の act）。計画は前の月の届いた比を含むまま＝二重計上の例外〈作り手の見込み〉（台帳 A116）。注は SupplyTargetAt と act の行の両方。労働力の 2 段の注を式（M′＝min(mach, tot−cycOrd)・r1＝min(1, av0÷(tot−M′))・2 段目＝min(1, (av0＋made−r1×cycOrd)÷(tot−cycOrd))）と 3 つの向きへ書き直した。作った量の読み手（:95・:936・:952・:1404・:2725）は L0R のとおり。役務の失業の分母は計画の和を 1 周で財ごとに積む。
+
+## (2104) c315ss 自給を先に（台帳 A114）
+- 割合の基準の自給（頭 SubsistenceHead の割合・段 2 の生産性 ρ・HumanFarmLabor・StapleEffTech・UnsoldFarmCapacity・FarmUnemploymentStage2・StapleNeedPerCapita）を消し、#11〜#18・#75・#76・#356 の印はコメントに残した。
+- 新しい頭（土地の逓減の後）：要る労働 L*＝Σ N′×(q＋c×ĥ)・ĥ＝min(h,1)（名前つきの例外）・作れるかの印は眠りでない作物の行。作り手の周で農家の層の人の農業労働の能力から取る（頭数の控えも同じ比）。
+- 周の後：α＝取った量÷L*・豊作の余り F を作物の財の Made・ActSum・produced へ。売上の分けの後に農家の層の稼ぎ＝売上×F÷ActSum（SurplusShare）。
+- 消費の環：市場の必要＝必要×(1−α×ĥ)・自給＝必要×α×self・値の記帳の財ごとの切りを消した・自給で満ちた層も 1 回目は記帳を通す。食の 2 段の頭の M は層の和の 1 行（引数 fdSelf を消した）。失業の農業労働は (作った−売れた)÷(作った＋取った量)。
+- 事前登録 measurements/m2104_20261220_prereg_ss.txt（追記 1）。
+- (2109) c316mo：月の締めの LastInputFill を、清算で作った時の比 FillP（その財を清算の順で訪れた作り手だけ・訪れなかった作り手は旧の RecvRatio の最小）で書く＝MadeOutput が ActOut と同じ値になる（lag の月の v2 低 4 の直し・基線では lag の月 0 で恒等の見込み）。計器 salesplit_s（売上の分けの頭数の道と塵の道・州×月×財）を売上の分けの前に呼ぶ。事前登録 measurements/m2109_20261220_prereg_mo.txt。
+- (2129) c321cf：作り手ごとの投入を州×月の頭に平らな配列（Scratch の InStart・InGood・InEq・InNotSvc・BuildInputFlat）へ同じ順で写し、払いの周・充足の周・ProduceAtClearing がそれを読む（恒等・読む順と式は旧のまま）。測り m2129_20261221_cf_probe.txt（新÷旧 0.814・0.836）・事前登録 m2129_20261221_prereg_cf.txt。
+- (2139) c323uh（(2142) 合流で入れた）：組合の Prepare の前・月の締めの環の後に、席の道の工場の HeadsLastMonth を〈窓の時の席（作業の配列 SeatsAtPlan・Run の中だけ）×その月の稼働〉で書き直す。窓の行の書きは残した（窓から締めまでに読むエンジンの読み手は無い・計器 slotcmp_s と uh だけ）。事前登録 measurements/m2139_20261221_prereg_uh.txt。

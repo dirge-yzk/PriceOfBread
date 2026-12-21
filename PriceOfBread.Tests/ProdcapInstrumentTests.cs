@@ -29,6 +29,23 @@ public class ProdcapInstrumentTests
         return new Tab { H = lines[0].Split('\t'), R = lines.Skip(1).Select(l => l.Split('\t')).ToList() };
     }
 
+
+    // (2104) c315ss 自給を先に：主食の作物の LastProduced は作り手の作った量の和＋豊作の余り F（作り手の行でない農家の層の作物）。
+    //   nationgood_s を書く四半期（q%4==3・NationgoodOutputEventTests の歩きと同じ点）に、計器の読む口 SurplusOf で州の財ごとの F を (年,国,財) へ足して残す＝期待は〈計器の和＋F〉。
+    static readonly Dictionary<(string, string, string), double> Surplus = new();
+    static void SnapSurplus(MultiNationSim sim)
+    {
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World; string nm = Instruments.NameOf(w), y = w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (var r in w.Regions)
+                for (int g = 0; g < r.Markets.Length && g < Catalog.Goods.Length; g++)
+                {
+                    double f = Instruments.SurplusOf(r, g);
+                    if (f != 0) { var k = (y, nm, Catalog.Goods[g].Name); Surplus[k] = Surplus.GetValueOrDefault(k) + f; }
+                }
+        }
+    }
     private static (string dir, Action restore) Run(int quarters, int everyYears)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pc_" + Guid.NewGuid().ToString("N"));
@@ -40,7 +57,8 @@ public class ProdcapInstrumentTests
         Instruments.Phase(sim, Seed, "open");
         sim.StartWarmup();
         Instruments.Phase(sim, Seed, "warm");
-        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); } }
+        Surplus.Clear();
+        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); if (q % 4 == 3) SnapSurplus(sim); Instruments.Quarter(sim, Seed, q); } }
         finally { Instruments.Close(sim); }
         return (dir, () => { Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
@@ -56,16 +74,17 @@ public class ProdcapInstrumentTests
             var sum = new Dictionary<(string, string, string), double>();
             int iy = pc.I("year"), inat = pc.I("ownerNation"), ig = pc.I("good");
             foreach (var r in pc.R) { var k = (r[iy], r[inat], r[ig]); sum[k] = sum.GetValueOrDefault(k) + pc.D(r, "output"); }
-            int cmp = 0, pos = 0;
+            int cmp = 0, pos = 0, fpos = 0;
             foreach (var r in ng.R)
             {
                 double want = ng.D(r, "producedQty"); var k = (r[ng.I("year")], r[ng.I("nation")], r[ng.I("good")]);
-                double got = sum.GetValueOrDefault(k);
+                double got = sum.GetValueOrDefault(k) + Surplus.GetValueOrDefault(k);   // (2104) c315ss 計器の和＋豊作の余り F
                 Assert.True(Math.Abs(got - want) <= 1e-9 * Math.Max(Math.Abs(want), 1e-300) + 1e-12, $"{k}：計器 {got}・nationgood {want}");
-                cmp++; if (want > 1e-6) pos++;
+                cmp++; if (want > 1e-6) pos++; if (Surplus.GetValueOrDefault(k) > 1e-6) fpos++;
             }
             Assert.True(cmp >= 1000, $"調べた組が少ない {cmp}");
             Assert.True(pos >= 200, $"産出が正の組が少ない {pos}");
+            Assert.True(fpos >= 2, $"余り F が正の組が少ない {fpos}（対照の件数＝余りを足す道を通った組・下限 2 は結果を見た後に置いた＝実測 4・m2104 追記 3）");
             Assert.True(pc.R.Count >= 20000, $"行が少ない {pc.R.Count}");
         }
         finally { restore(); }
@@ -142,12 +161,71 @@ public class ProdcapInstrumentTests
         try
         {
             var pc = Read(dir, "prodcap");
-            Assert.Equal("year\tq\tregion\townerNation\tgood\trecipe\tisRgo\tclass\tproductivity\tendowFromProductivity\tcapacity\toutput\tmarginalCost\tsiteRow\tsiteFound" + "\tlaborPopIndex\tscale\tlastInputFill\tprofitFactor", string.Join('\t', pc.H));
+            Assert.Equal("year\tq\tregion\townerNation\tgood\trecipe\tisRgo\tclass\tproductivity\tendowFromProductivity\tcapacity\toutput\tmarginalCost\tsiteRow\tsiteFound" + "\tlaborPopIndex\tscale\tlastInputFill\tprofitFactor\tlastMaterialFill\tlaborRationMin", string.Join('\t', pc.H));
             Assert.True(pc.R.Count >= 10000, $"行が少ない {pc.R.Count}");
             var years = pc.R.Select(r => r[pc.I("year")]).Distinct().ToList();
             Assert.Single(years);
             Assert.All(pc.R, r => Assert.Equal("3", r[pc.I("q")]));
             Assert.Contains(pc.R, r => r[pc.I("isRgo")] == "1" && r[pc.I("siteFound")] == "0");
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>P5：(2149) c326cm 労働が足りず材料は足りる作り手の盤面を試験の中で置き、末尾 2 列を読む。</summary>
+    [Fact]
+    public void P5_労働が足りず材料は足りる行()
+    {
+        var sim = Make();
+        Producer? pick = null; Region? reg = null;
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                foreach (var p in r.Producers)
+                    if (pick is null && p.Inputs.Count(i => Catalog.IsLaborGood(i.GoodId)) >= 1 && p.Inputs.Any(i => !Catalog.IsLaborGood(i.GoodId))) { pick = p; reg = r; }
+        Assert.NotNull(pick); Assert.NotNull(reg);
+        foreach (var inp in pick!.Inputs) reg!.Markets[inp.GoodId].LastRation = new Share(Catalog.IsLaborGood(inp.GoodId) ? 0.6 : 1.0);
+        pick.LastMaterialFill = 1.0; pick.LastInputFill = 0.6;
+        var cells = Instruments.ProdcapTailCells(reg!, pick).Split('\t');
+        Assert.Equal(2, cells.Length);
+        Assert.Equal(1.0, double.Parse(cells[0], System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(0.6, double.Parse(cells[1], System.Globalization.CultureInfo.InvariantCulture), 12);
+        Assert.Equal(pick.LastInputFill, double.Parse(cells[1], System.Globalization.CultureInfo.InvariantCulture), 12);
+        // 労働の財が 2 つの盤面（試験の中で 2 つ目を足す）では最小を読む（最大を読む変異で赤）
+        int other = new[] { Catalog.LaborId, Catalog.AdvLaborId, Catalog.FarmLaborId }.First(g => !pick.Inputs.Any(i => i.GoodId == g));
+        int first = pick.Inputs.First(i => Catalog.IsLaborGood(i.GoodId)).GoodId;
+        pick.Inputs.Add(new Input(other, 0.1));
+        reg!.Markets[first].LastRation = new Share(0.3); reg.Markets[other].LastRation = new Share(0.8);
+        Assert.Equal(0.3, double.Parse(Instruments.ProdcapTailCells(reg, pick).Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture), 12);
+        reg.Markets[first].LastRation = new Share(0.9);
+        Assert.Equal(0.8, double.Parse(Instruments.ProdcapTailCells(reg, pick).Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture), 12);
+    }
+
+    /// <summary>P6：(2149) c326cm 労働の投入が無い作り手の laborRationMin は空（0 にしない）。実走の表でも空の行と空でない行が両方ある。</summary>
+    [Fact]
+    public void P6_労働の投入が無い作り手は空()
+    {
+        var sim = Make();
+        Producer? none = null; Region? reg = null;
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                foreach (var p in r.Producers)
+                    if (none is null && p.Inputs.Count > 0 && !p.Inputs.Any(i => Catalog.IsLaborGood(i.GoodId))) { none = p; reg = r; }
+        Assert.NotNull(none);
+        none!.LastMaterialFill = 0.25;
+        var cells = Instruments.ProdcapTailCells(reg!, none).Split('\t');
+        Assert.Equal(2, cells.Length);
+        Assert.Equal(0.25, double.Parse(cells[0], System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal("", cells[1]);
+        var (dir, restore) = Run(12, 1000);
+        try
+        {
+            var pc = Read(dir, "prodcap");
+            int iL = pc.I("laborRationMin"), iM = pc.I("lastMaterialFill");
+            Assert.All(pc.R, r => Assert.Equal(pc.H.Length, r.Length));
+            Assert.True(pc.R.Count(r => r[iL] == "") > 0, "空の行が無い");
+            var nonEmpty = pc.R.Where(r => r[iL] != "").ToList();
+            Assert.True(nonEmpty.Count > 0, "空でない行が無い");
+            Assert.All(nonEmpty, r => { double v = pc.D(r, "laborRationMin"); Assert.InRange(v, 0.0, 1.0); });
+            Assert.All(pc.R, r => Assert.InRange(pc.D(r, "lastMaterialFill"), 0.0, 1.0));
         }
         finally { restore(); }
     }

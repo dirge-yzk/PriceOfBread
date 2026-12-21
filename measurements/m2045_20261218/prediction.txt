@@ -1,0 +1,38 @@
+(2045) 合流（波298）の予言（merge の前にコミットする）
+書き手 Opus 5.5・12-18 18:40・基点 2b739a29a（m2025 の基線のまま）
+
+[0] 入れる線の決め（反証役の指摘を読んだ後・merge の前）：
+    - c298pg (2044・頭 2f494ebb0)：反証役 v の指摘は低 2 件だけ＝入れる（低は記録だけ）。
+    - c298pz (2043・頭 37dc9af4d・保留の c297pz 815b037e4 を含む)：反証役 v の指摘は低 3 件だけ＝入れる（低は記録だけ）。
+      (2042) の〈高〉（μ1 が緑のまま）は小さな盤 P2 で μ1 が赤になり晴れた。〈中〉3 件（C の定義を赤の後に狭めた・μ0 の数え・μ5 の生）は事前登録の追記 m2043_20261218_prereg_pz.txt の (c) と生のコミットで晴れた。
+
+[1] merge の順：予言 → c298pg → c298pz。挙動の線 0 本。
+    消す名前：pg 0（:10 の注の 1 行だけ）・pz 0（P1 の中の局所の変数の書き直しと注だけ＝型・メソッド・欄の名を消していない）。
+    重なり：pg は PriceOfBread.Tests/ProdGuardInstrumentTests.cs・scripts/instruments/c298pg・measurements/m2044_*、
+            pz は PriceOfBread.Tests/StateBuildSignalTests.cs・scripts/instruments/c297pz と c298pz・measurements/m2039_* と m2043_*
+            ＝ファイルの重なり 0＝予言：merge の衝突 0。
+    SimCore・App・Display・Runner の差：2 本とも 0 行。
+
+[2] ⓪（合わせた木のフルスイート）は回す予言（ORDER 上書き 13 の省く条件に当たらない）：
+    pg の全試験の木 d6e693fb6 には pz の StateBuildSignalTests.cs が無く、pz の全試験の木 fcebcbbb1 には pg の ProdGuardInstrumentTests.cs が無い
+    ＝合わせた木の PriceOfBread.Tests はどちらの線の木からも 0 行でない＝合わせた木で 1 回回す（SKIPINS=1・Tests.Ui 込み）。
+    予言：緑。--list-tests は Tests（Category!=FullLength）3887・Tests.Ui 362・和 4249（4247＋pg 1＋pz 1）・FullLength 6・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun＝前から）。
+    savetest・leakhunt は split_suite.sh の中で回る＝緑の予言。
+
+[3] 腕 Z・M・S11・素の 5 種は回さない（SimCore 0 行・挙動の線 0 本・検診の回でない）。基線は m2025 のまま。
+    ident.cfg は TESTS_NONFULL を 4247 → 4249 に直すだけ（BASE_COMMIT 979e89102・STAGE_BASE 8526974e0・INSRAW は変えない）。
+
+[4] 最後の頭で走査の番人の束（fixed28＋scan）を 1 回回す＝緑の予言（足した 2 本は束の外＝束の数は 301 のまま）。
+    後のフルスイートは、push する頭の SimCore・Tests・Tests.Ui が ⓪ の木から 0 行なら回さない（行数を記録に書く）。
+
+[5] 止める線の段：⓪ の赤（持ち主の線を外して外した木で回し直す）・走査の束の赤・merge の衝突でコードの解き直しが要る場合。
+    記録の段：pg の低 2 件（(c) の対照は M6 の形そのものでない・M1〜M5 の G8 の赤緑は腕の後の表）・
+              pz の低 3 件（P1 の注の〈Δf≠0〉と C の実装〈d＞0〉の字の食い違い・呼び手は自分を含め 12 クラス〔前は 4 クラス不足〕・μ5 の赤は P1 と呼び手 4 本の計 5 本）。
+    空洞化・NG・戦争の数・英の不履行：成績表を回さないので該当なし。
+
+[6] A102（崖を足さない）：入れる 2 線とも閾値・上限・分岐の新設なし（試験と注だけ）。A113：当てない（恒等）。
+
+[7] 合流の直し（中身の字は変えない）：c297pz から来る measurements/m2039_20261218_{mut,prereg,suite,trxsum}_pz.txt と
+    scripts/instruments/c297pz/{mutate.py,run_mut.sh} は CRLF＝LF にそろえる（measurements/ は LF の決まり・新しいファイルは LF）。
+
+[8] 空き（予言の時点）：D: 71.3GB・E: 61.8GB。古い keep は消さない。

@@ -35,12 +35,6 @@ public sealed partial class Coefficients
         if (!(ratio >= 0)) return 1.0;
         return 1.0 / (1.0 + DetMath.Pow(ratio / FactoryBuildPriceCeil, FactoryBuildAffordSteep));
     }
-    public double FactoryBuildPriceGateScale = 1.0;   // 工事の進捗と素材需要の採算ゲートを軍需の PriceAfford と同じ式で混合（1＝旧恒等・0＝価格を見ずに工事が進み素材を相場で買う＝需要が立つので生産と輸入が応える）
-    public double FactoryBuildProgress(double cpuNow, double cpuRef, double priceLevel)
-    {
-        double a = FactoryBuildAfford(cpuNow, cpuRef);
-        return FactoryBuildPriceGateScale < 1.0 ? 1.0 - System.Math.Max(0, FactoryBuildPriceGateScale) * (1.0 - a) : a;
-    }
     public double SoeSaleYears = 5.0;             // 国営工場の民間売却価格＝年間利益×これ（資本家の貯蓄が足りないと売れない＝レッセフェール移行のゲート）
     public double CreditRepayableYears = 5.0;     // 与信の上限の〈借り手の返せる額〉＝投資家の年間所得×これ（Credit.Step・A16）
     public double IndProductivityGain = 1.2;      // 低工業化度での生産性の伸び（飽和カーブの初期傾き）
@@ -57,7 +51,6 @@ public sealed partial class Coefficients
     public int MachineGoodId = Catalog.MachineryId;
     public int CementGoodId = Catalog.CementId;
     public int LumberGoodId = Catalog.LumberId;
-    public double BuildingGoodBundle = 1;   // 線 fb2 の採用で既定を 0→1 に倒した（旗 0 で従来の束へ戻せる）
     public double ConsBuilding = 2.3969;
     public int RailGoodId = Catalog.RailId;                   // 線路
     public int LocoGoodId = Catalog.LocomotiveId;                   // 機関車
@@ -90,7 +83,6 @@ public sealed partial class Coefficients
     public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(近代エリートの就学の充足, これ×本人の学校の充足)（0 で近代エリートの就学だけ）
     public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
-    public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
     public double EndowmentCostFollowsAbundance = 0.0;   // 賦存倍率>1 の州：自己費用÷倍率^これ（0＝割らない＝厳密恒等／1＝完全に「同一費用あたりの産出能力」）
     public double EndowmentCostFollowsScarcity = 0.0;    // 賦存倍率<1（非産地 0.4）の州：自己費用÷倍率^これ＝費用が上がる（0＝上げない＝厳密恒等）

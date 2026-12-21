@@ -1,0 +1,86 @@
+exec(open('D:/PoB_work/c310bg_work/ed.py').read().split("S='PriceOfBread.SimCore/'")[0])
+P='PriceOfBread.Tests/BuildingGoodBundleTests.cs'
+rw(P,[
+("/// 旗 <c>BuildingGoodBundle</c>（既定 1＝(555) 線 fb2 で 0 から倒した）：0 は今の鋼・機械・セメント・製材の束・建造物の作り手 0 本。正は 2 枠の束・作り手 5 本（既定の木造＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。",
+ "/// 束は 2 枠（建造物＋機械）・作り手は全ての州に 5 本（既定の木造＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。(2092) c310bg で旗 BuildingGoodBundle を旗ごと焼き込んだ（旗 0 の半分の試験は消し・旧の鋼の束は最小の世界の分岐と 4 枠の律速だけが残る）。",1),
+("旗は Scenario.Coef に差す（州の構築時に届く＝IvfInitialValuesTests の先例）。","係数は Scenario.Coef に差す（州の構築時に届く＝IvfInitialValuesTests の先例）。",1),
+("    public void 旗の既定は1_量は事前登録のとおり_鋼の束の量は動かしていない()","    public void 量は事前登録のとおり_鋼の束の量は動かしていない()",1),
+("        Assert.Equal(1.0, c.BuildingGoodBundle);   // (555) 線 fb2 の採用で既定を 0→1 へ倒した\n","",1),
+("    public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは旗で組を切り替える()","    public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは建造物の組()",1),
+("        Assert.Equal(steelSet, EconomyStep.BundleRef(new Coefficients { BuildingGoodBundle = 0 }), 9);\n","",1),
+("        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 既定（旗 1）は建造物の組\n        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients { BuildingGoodBundle = 1 }), 9);\n",
+ "        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 建造物の組\n",1),
+("    // ---------------------------------------------------------------- 作り手：旗 0 は 0 本・旗 1 は全ての州に 5 本","    // ---------------------------------------------------------------- 作り手：全ての州に 5 本",1),
+("    public void 作り手は旗0で0本_旗1で全ての州に5本_入力と門の印は手の値()","    public void 作り手は全ての州に5本_入力と門の印は手の値()",1),
+("        var off = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 0);\n        var on = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 1);\n        Assert.Equal(0, off.World.Regions.Sum(r => r.Producers.Count(p => p.GoodId == Catalog.BuildingId)));\n","        var on = Make(NationConfig.Britain(), c => { });\n",1),
+("            var offRegion = off.World.Regions.First(x => x.Id == r.Id);\n            Assert.Equal(offRegion.Producers.Count + 5, r.Producers.Count);   // 旗 0 に対しちょうど 5 本\n","",1),
+("c => c.BuildingGoodBundle = 1)","c => { })",5),
+("c => c.BuildingGoodBundle = flag)","c => { })",3),
+("    public void 旗0は鋼の組_旗1は建造物の組_費用は旧の式と2枠の手の値()","    public void 束は建造物の組_最小の世界は鋼の組_費用は2枠の手の値()",1),
+("""        var off = Make(NationConfig.Britain(), c => c.BuildingGoodBundle = 0);
+        var r0 = CapitalRegion(off.World); var c0 = off.World.Coef;
+        SetPrices(r0, 3.0, 8.0, 2.0, 1.5, 0.01);   // 建造物が極端に安くても旗 0 は鋼の組
+        var b0 = EconomyStep.BundleOf(r0, c0);
+        Assert.Equal(4, b0.Slots); Assert.False(b0.IsBuilding);
+""","""        var c0 = new Coefficients();
+        var b0 = EconomyStep.ConsBundle.Steel(c0);   // 鋼の組の形（最小の世界の分岐と 4 枠の律速が読む）
+        Assert.Equal(4, b0.Slots); Assert.False(b0.IsBuilding);
+""",1),
+("        Assert.Equal(1.0 * 3.0 + 0.15 * 8.0 + 0.4 * 2.0 + 0.5 * 1.5, EconomyStep.BundleCost(r0, c0), 12);\n\n        var on = Make(NationConfig.Britain(), c => { });\n","\n        var on = Make(NationConfig.Britain(), c => { });\n",1),
+("    public void 資本家の建設の月は建造物の組の需要を立てる_量の差は手の値()","    public void 資本家の建設の月は建造物の組の需要を立てる()",1),
+("""        double[] Month(double flag, out double paid)
+        {
+            var sim = Make(NationConfig.Britain(), c => { });""","""        double[] Month(out double paid)
+        {
+            var sim = Make(NationConfig.Britain(), c => { });""",1),
+("""        var d0 = Month(0.0, out double p0); var d1 = Month(1.0, out double p1);
+        double u = d0[1] - d1[1];   // 鋼の量 1.0×u
+        Assert.True(u > 0, $"鋼の需要が減らない（{d0[1]} → {d1[1]}）");
+        Assert.Equal(0.0, d0[0]);   // 旗 0 は建造物の買い手が居ない
+        Assert.Equal(2.3969, (d1[0] - d0[0]) / u, 2);
+        Assert.Equal(0.4, (d0[2] - d1[2]) / u, 2);
+        Assert.Equal(0.0, (d1[3] - d0[3]) / u, 2);   // 機械の量 0.15 は両方の組に残る
+        Assert.True(p1 > 0 && p0 > 0);""","""        var d1 = Month(out double p1);
+        Assert.True(d1[0] > 0, $"建造物の需要が立たない（{d1[0]}）");   // 建造物の買い手は建設の束だけ
+        Assert.True(p1 > 0);""",1),
+("/// <summary>需要が走る道：同じ州・同じ仕込みで資本家の建設の月を 1 回回し、旗 1 の需要の差が組の量どおり（建造物 +2.3969u・鋼 −1.0u・セメント −0.4u・機械 0）。u＝鋼の需要の減り（鋼の量 1.0 で割る）。</summary>","/// <summary>需要が走る道：資本家の建設の月を 1 回回し、建造物の需要が立つ（買い手は建設の束だけ）。</summary>",1),
+("""        double[] Month(double flag)
+        {
+            var sim = Make(NationConfig.Britain(), c => { });
+            var w = sim.World; var r = CapitalRegion(w);
+            r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+            foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; break; }""","""        double[] Month(bool underConstruction)
+        {
+            var sim = Make(NationConfig.Britain(), c => { });
+            var w = sim.World; var r = CapitalRegion(w);
+            r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+            if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; break; }""",1),
+("""            return new[] { Catalog.BuildingId, Catalog.SteelId }.Select(g => r.Markets[g].LastDemand).ToArray();
+        }
+        var a = Month(0.0); var b = Month(1.0);
+        Assert.True(b[0] > a[0], $"建造物の需要が増えない（{a[0]} → {b[0]}）");
+        Assert.True(b[1] < a[1], $"鋼の需要が減らない（{a[1]} → {b[1]}）");""","""            return new[] { Catalog.BuildingId }.Select(g => r.Markets[g].LastDemand).ToArray();
+        }
+        var a = Month(false); var b = Month(true);
+        Assert.True(b[0] > a[0], $"着工中の生産者があっても建造物の需要が増えない（{a[0]} → {b[0]}）");""",1),
+("""        double Weight(double flag, out double head)
+        {""","""        double Weight(out double head)
+        {""",1),
+("""        double w0 = Weight(0.0, out double h0), w1 = Weight(1.0, out double h1);
+        Assert.Equal(h0 * Math.Min(Math.Min(100 / 1.0, 100 / 0.15), Math.Min(100 / 0.4, 100 / 0.5)), w0, 9);   // 鋼の組の最小＝100（鋼 1.0 で割った）
+""","""        double w1 = Weight(out double h1);
+""",1),
+("    public void 国庫の投資の重みは選んだ組の在庫で決まる()","    public void 国庫の投資の重みは建造物の組の在庫で決まる()",1),
+("    public void 旗1の世界を走らせて保存則が通る()","    public void 世界を走らせて保存則が通る()",1),
+("/// <summary>旗 1 の世界を走らせて保存則","/// <summary>世界を走らせて保存則",1),
+])
+# 消す2本
+t=open(P,'rb').read().decode('utf-8')
+a=t.index("    /// <summary>旗 0 の世界では新しい行を誰も見つけない")
+b=t.index("    /// <summary>検証ハーネスの〈下流の無い財〉")
+t=t[:a]+t[b:]
+a=t.index("    /// <summary>旗 0 は建造物の欄・量を 1 度も読まない")
+t=t[:a].rstrip('\n')+"\n}\n"
+t=t.replace("旗 0 では建造物（作り手も買い手も居ない）を数えない（数えると旗 0 の標準出力の 1 行が基点の木と変わる＝selfplay の出力の cmp が非恒等になる）","建造物（作り手 5 本と買い手の建設の束が居る）を数えない")
+t=t.replace("既定でも旗0でも下流の無い財の検査に建造物を数えない","下流の無い財の検査に建造物を数えない")
+open(P,'wb').write(t.encode('utf-8'))

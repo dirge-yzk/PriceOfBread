@@ -1,0 +1,39 @@
+(2021) 合流（波291）の予言（腕の前にコミットする・書き手 Opus 5.5・12-18 07:10）
+基点 410c7c7a5（基線 m2011）。線：恒等 c291uf (2019・試験の注だけ)・恒等 c291ns (2020・計器 nsrate_s と試験)／挙動 c291fa (2018・門は単体の試験 SelfClaimReturnTests)・c291wk2 (2017・記録して返した＝試験 D6 を 1 本足すだけ・SimCore 0 行)。
+merge の順：予言（この文書と合流の台本）→ uf → ns（＝木 A・腕 Z の木）→ fa → wk2（＝木 B・⓪・M・素の 5 種の木）。
+- 指示から外れる所（先頭）：
+  ① S11 は回さない。fa の事前登録は〈門の型：単体〉の字を書いていないが、§10 (iv) に〈門は単体の試験で、この数は門にしない〉・§9 の止める線は M の 10 種と keep_2011 の数で固定＝種 11〜20 を名指していない。計画の指示〈S11 は回しません〉と作者のセッションの段 ⓪⁗″ の〈全て単体なら S11 なし〉に合わせ、〈単体〉と読む（記録に〈S11 なし（単体の門だけ）〉と書く）。
+  ② ns の腕 Z の宣言 --rewritten-tables nsrate_s は検算の台本が無い形（ident_check.py は〈表@台本〉の時だけ通す）＝合流が検算の台本 scripts/instruments/m2021/nsrate_rw.py を書いて渡す。台本は c291ns の反証役 v 低 1（変わるのは vB・vBar・oldRate・newRate の 4 列と書く行の集合）に合わせ、V1 に依らない 15 列は文字で一致を求める。台本の突然変異は measurements/m2021_20261218/nsrate_rw_mut.txt（世界の列を変える・fallback の行を消す・書く条件の外・見出しで赤／宣言どおりの 4 列の変化と行の出入りは緑＝8 本とも予言どおり）。
+
+[止める線の段]
+- 作者の止める線（採否）：クラッシュ・非有限・保存則（leakhunt）・savetest・発散 1e10 倍・機構の試験の赤（走査の番人を含む）・推定の計算量 248.5 秒超。
+- 採否（作者 2026-12-03「それでよい」）：保留はクラッシュ・非有限・保存則・発散・機構の試験の赤だけ。1 四半期 100 倍・空洞化・史実の桁の外れは記録の先頭に書いて採る。
+- 予言：M で作者の止める線 0 件。⓪ 緑。
+- fa の線の止める線（事前登録 §9・M の 10 種・keep_2011 の数で固定）：上の作者の止める線と同じ。債権と外債と国債の保有に当たったら fa へ帰属。挙動は fa だけ（wk2・uf・ns は軌道を変えない）＝帰属は全て fa。⓪⁗′ の測り直しは要らない（挙動 1 本）。
+- 空洞化 1/10 未満（規則 A2 の外・an_h2.py -v4）：件ごとに基線 D:/PoB_work/keep_2011/base_ins の同じ種で同じ州が 1/4 未満だったかを表に書く。〈元からの弱さ〉は線を止めない。〈線が原因〉の件は作者 12-03「それでよい」のとおり記録の先頭に書いて採る。予言：0〜1 件（fa は国の消滅の時の帳簿の振り替えだけ＝州の人口へ直に効く道が無い）。
+- 1 四半期 100 倍（建国の直後の型はヌル腕 E:/PoB_work/keep_1711/n1・measurements/m1487_20261201/readN1 と並べる）・名目 GDP 0 の 4 四半期以上の続きは記録の先頭。予言 0〜1。
+
+[⓪（木 B・SKIPINS=1・Tests.Ui を含む）]
+- 数の予言：Category!=FullLength＋Tests.Ui＝4241（4232＋uf 0＋ns 2＋fa 6＋wk2 1）・--list-tests と一致・FullLength 6・赤 0。
+- 衝突の見込み：無い（4 線の触るファイルは重ならない＝uf OpportunityUnempOnceTests.cs／ns InstrumentsNsrate.cs・StateBuildSignalTests.cs・NsrateV1FillTests.cs／fa MultiNationSim.cs・DissolveNationTests.cs・FiscalTests.cs・SelfClaimReturnTests.cs・UnitTypeTests.cs／wk2 ZeroDemandRationTests.cs）。
+- 消す名：4 線とも消す名は無い（報告と反証役の確かめ）。UnitTypeTests の new MoneyStock( の宣言 64 は fa の 1 件だけ＝他の線の SimCore の足した行に new MoneyStock( は 0。
+- 軌道の写しのクラス（WriterRatchetTests の宣言の表・NationalConsciousnessRemovedTests T2）：fa の枝のフルスイート（1ff1ca716）で緑・他の線は軌道を変えない＝合わせた木でも緑の見込み（取り直し 0）。
+
+[腕 Z（木 A＝予言＋uf＋ns・ident.sh・ARMB=5:6・E:/PoB_work/ident_m2021z）]
+- 段：2（ns が計器の表 nsrate_s に触れる）＝--stage2。PRUNE は既定（1）。
+- 渡す宣言：--stage2 --tests-delta 2（uf 0・ns 2）--rewritten-tables nsrate_s@scripts/instruments/m2021/nsrate_rw.py。
+- 予言：素の 5 種 b5 は b5_20261218_m2011 と名乗り行を除き全行一致・.cost の件数の行と推定 230.2 秒が一致・計器つきの種 6〜10 の全表が keep_2011/base_ins とバイト一致（KNOWN の揺れを除く）・nsrate_s×5 は検算の台本が 0（変わる行は種ごとに数百〜数千＝記録）・試験 4234 と FullLength 6＝札〈判定: 恒等〉。
+- 不一致なら：M を捨てる。SimCore に触れる恒等は ns だけ＝ns を外した木（予言＋uf）で腕 Z、それに fa と wk2 を足した木で M を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本・基線は m2011 のまま・止める。
+
+[M（木 B・計器つき 10 種・D:/PoB_work/m2021M_work・腕 Z と同時）]
+- 成績表は b10_20261218_m2011_ins と違う（fa が最初に〈自分向けの債権が正〉の国の消滅を踏む四半期から軌道が分かれる）。
+- 計算量の推定（M の .cost）：基線 229.8 秒に対し 229.3〜230.5 秒（fa の割り当て 0 秒）。外れたら素の 5 種で読み直す。
+- fa の紙の台本 gate_fa.py（記録）：〈下がった〉は予言の 13 件のうち 10 件以上・各種で最初の件は予言の ratio ±0.05 の内（線の予言）。〈他国の債権が 0 に切られた四半期〉は 0。
+- 外債が負の行（fa の反証役 v 低 1）：nation_s の foreignDebt＜0 の行の数を数える（記録・1 件でもあれば fa へ帰属して記録の先頭へ）。予言 0。
+
+[素の 5 種]
+- fa を採ると決めた後だけ回す（木 B・E:・新しい基線の B5 を作るため＝次の腕 Z の基準）。予言：推定 229.7〜230.7 秒。
+
+[記録の段（採否に使わない）]
+- 戦争の 4 つの数・英の国債の不履行の種の数（m2011 の M と並べる）・NG・価格水準・史実の桁は記録。
+- S11 は回さない＝a11 は E:/PoB_work/keep_2011/a11 のまま（種 11〜20 の基準は fa の前の軌道＝次の検診の回〔波295〕が新しく作る）。

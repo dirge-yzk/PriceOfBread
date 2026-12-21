@@ -229,9 +229,11 @@ public static partial class Instruments
         public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
         public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
-        public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader;                            // (2007) c289dz zdfill_s
-        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
+        public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
+        public System.IO.StreamWriter? Salesplit; public bool SalesplitHeader;              // (2109) c316mo salesplit_s
+        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
+        public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
         public System.IO.StreamWriter? Dcont; public bool DcontHeader;                       // Dcont〔履歴 Instruments.cs#112〕
@@ -394,7 +396,7 @@ public static partial class Instruments
     /// </summary>
     internal static void PreEconomy(World w, Region r)
     {
-        CapvanMonth(w, r); PaysaleMonth(w, r); if (Live(w) is not { } st || !IsPicked(w, st)) return;   // PaysaleMonth＝(1228) paysale_s の月の符号（挙げた国に限らない）
+        CapvanMonth(w, r); PaysaleMonth(w, r); OpeningPre(w, r); if (Live(w) is not { } st || !IsPicked(w, st)) return;   // PaysaleMonth＝(1228) paysale_s の月の符号（挙げた国に限らない）
         if (!st.CapSnap.TryGetValue(r, out var buf) || buf.Length != r.Pops.Count) st.CapSnap[r] = buf = new double[r.Pops.Count];
         for (int i = 0; i < buf.Length; i++) buf[i] = r.Pops[i].Savings.Value;
     }
@@ -509,6 +511,16 @@ public static partial class Instruments
         int k = (c * SpendW + slot) * SpendStride;
         buf[k] += pay; buf[k + 1] += qty; buf[k + 2] += receipt; buf[k + 3] += stateTake;
     }
+    /// <summary>(2072) c306sc・(2082) c308ce 不在地主の産地の再点火の請求：台帳は地代から引く＝持ち主の <c>PaidPerMonth</c> に載らず、<c>EarnedPerMonth</c> は正味（地代−請求）。内訳の行（<see cref="AddSpend"/>）には載るので、階級の行は支出（<c>ClsPaid</c>）と所得（<c>ClsEarn</c>）の両方へ同じ階級で請求を足す＝所得は総額・差引は台帳の正味のまま。読むだけ（エンジンの値は変えない）・月の末が <c>Live</c> の月だけ。</summary>
+    internal static void AddSpendClassBill(World w, int cls, double bill)
+    {
+        if (Live(w) is not { } st) return;
+        int c = (uint)cls < (uint)NC ? cls : NC - 1; st.ClsPaid[c] += bill; st.ClsEarn[c] += bill;
+    }
+    /// <summary>試験の読み口：階級 <paramref name="cls"/> の今の四半期の支出の積算（月末の <see cref="MonthClose"/> の後）。</summary>
+    internal static double ClsPaidAcc(World w, int cls) => S(w).ClsPaid[(uint)cls < (uint)NC ? cls : NC - 1];
+    // 試験の読み口：所得の積算（ClsPaidAcc の対）
+    internal static double ClsEarnAcc(World w, int cls) => S(w).ClsEarn[(uint)cls < (uint)NC ? cls : NC - 1];
     internal static int ExtraSlot(SpendExtra e) => Catalog.Goods.Length + (int)e;
 
     /// <summary>四半期の末：今の四半期の支払いの積算を窓の区切りの積算へ足す（<see cref="Quarter"/> が国ごとに呼ぶ・<c>st.Uid</c> が採番された後）。</summary>
@@ -915,7 +927,7 @@ public static partial class Instruments
     internal static void WarMonth(World w, bool atWar)
     {
         var st = S(w);
-        if (atWar) st.WarMonths++;
+        if (atWar) st.WarMonths++; OpeningMonth(w);
         st.WarNow = atWar;   // WarNow〔履歴 Instruments.cs#171〕
         if (w.InCivilWar) st.CivilWarMonths++;
     }
@@ -1290,7 +1302,8 @@ public static partial class Instruments
     {
         FslotClear(w);   // (1586) c180fm
         AbsRentClear(w);   // (2003) c288pi
-        ZdFillClear(w);   // (2007) c289dz
+        ZdFillClear(w); ProdGuardClear(w);   // (2036) c296pg・(2007) c289dz
+        SalesplitClear(w);   // (2109) c316mo
         SlotcmpClear(w);   // (1607) c184fc
         ConsDeparted.Remove(w);   // Remove〔履歴 Instruments.cs#200〕
         foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var a)) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
@@ -1393,6 +1406,7 @@ public static partial class Instruments
     /// <summary>月の決算の終わり：階級ごとの所得と支出を四半期の合計へ足し、挙げた国は財政の1行を溜める（台帳の差分は前の月の決算の終わりから）。</summary>
     internal static void MonthClose(World w)
     {
+        PyMonth(w);   // (2054) popyear_s
         DivhostMonth(w);   // DivhostMonth〔履歴 Instruments.cs#210〕
         CgMonthClose(w);   // CgMonthClose〔履歴 Instruments.cs#211〕
         LandsaleMonth(w);   // LandsaleMonth〔履歴 Instruments.cs#212〕
@@ -1670,7 +1684,7 @@ public static partial class Instruments
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); PxClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
-        PopClosePhase(sim, time);    // (1261) popclose_s
+        PopClosePhase(sim, time); PopYearPhase(sim, time); OpeningPhase(sim, seed, time);    // (1261) popclose_s
     }
 
     /// <summary>四半期の末：挙げた国は毎四半期・全ての国は年末（q%4==3）。財政の月次の行を書き出し、階級の所得と支出の四半期の合計をゼロへ戻す。</summary>
@@ -1725,9 +1739,11 @@ public static partial class Instruments
             NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
-            ZdFillFold(sk, seed, w, q);                     // (2007) c289dz zdfill_s
-            FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
+            ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
+            SalesplitFold(sk, seed, w, q);                  // (2109) c316mo salesplit_s
+            FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
+            SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
             DcontFold(sk, seed, w, q, picked, yearEnd);     // DcontFold〔履歴 Instruments.cs#294〕
             CeClear(st);   // 四半期の末の戻し（pop_s が籠を読んだ後）
@@ -1743,7 +1759,7 @@ public static partial class Instruments
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
         IdnTable(sim, seed);               // IdnTable〔履歴 Instruments.cs#306〕
-        PortchTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
+        PortchTable(sim, seed, q); OpeningTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
         DivhostTable(sim, seed, q); HdroomTable(sim, seed, q); ImcapTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
@@ -1785,6 +1801,7 @@ public static partial class Instruments
         SubstTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
         WarQuarter(sim, seed, q);   // BasisxTable〔履歴 Instruments.cs#328〕
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
+        PopYearTable(sim, seed);   // (2054) popyear_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1847,6 +1864,7 @@ public static partial class Instruments
         InheritIntentClose(sim);   // InheritIntentClose〔履歴 Instruments.cs#362〕
         Facfloor2Close(sim);   // (1435) facfloor2_s
         PopCloseClose(sim);   // (1261) popclose_s
+        PopYearClose(sim);   // (2054) popyear_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕
@@ -1882,9 +1900,11 @@ public static partial class Instruments
         sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
         sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
-        sk.ZdFill?.Dispose(); sk.ZdFill = null;   // (2007) c289dz
+        sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
+        sk.Salesplit?.Dispose(); sk.Salesplit = null;   // (2109) c316mo
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
+        sk.Slotw?.Dispose(); sk.Slotw = null;   // (2143) c324sw
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
         sk.Dcont?.Dispose(); sk.Dcont = null;   // Dispose〔履歴 Instruments.cs#411〕
         sk.Fiscal?.Dispose(); sk.Class?.Dispose(); sk.Stock?.Dispose(); sk.Nation?.Dispose(); sk.Region?.Dispose(); sk.Migration?.Dispose(); sk.Flow?.Dispose(); sk.Goods?.Dispose(); sk.PxGoods?.Dispose(); sk.PxMonth?.Dispose(); sk.Fiscal = sk.Class = sk.Stock = sk.Nation = sk.Region = sk.Migration = sk.Flow = sk.Goods = sk.PxGoods = sk.PxMonth = null;
@@ -1909,6 +1929,7 @@ public static partial class Instruments
         var to = f.MigrationTo ??= new();
         to[dst] = to.GetValueOrDefault(dst) + sizeK;
         PopMove(PopMoveKind.Migration, src, dst, sizeK);   // (1261) popclose_s
+        PyMove(src, dst, sizeK, false);   // (2054) popyear_s
     }
     /// <summary>
     /// 越境の移民（MultiNationSim.MoveMigrants の運搬の前・読むだけ）。〔履歴 Instruments.cs#418〕
@@ -1919,6 +1940,7 @@ public static partial class Instruments
         var to = f.CrossBorderTo ??= new();   // region_s の越境の列と同じ量を組に分けただけ〔履歴 Instruments.cs#419〕
         to[dst] = to.GetValueOrDefault(dst) + flowK;
         PopMove(PopMoveKind.CrossBorder, src, dst, flowK);   // (1261) popclose_s
+        PyMove(src, dst, flowK, true);   // (2054) popyear_s
     }
 
     /// <summary>州ごとの行（<c>region</c>＝全ての国の全ての州・四半期の末）と州の間の移民の組（<c>migration</c>＝出る州→入る州の量）。州の空洞化（F1 の線）の読み手 <c>scripts/instruments/hol/an_h2.py</c> が読む。

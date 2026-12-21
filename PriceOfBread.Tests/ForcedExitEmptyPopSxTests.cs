@@ -22,7 +22,6 @@ public class ForcedExitEmptyPopSxTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
-        c.SerfGateCoversPool = 0;   // 農奴の移動の門を外す（送った人数＝流れ）
         if (war) sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
         Pop? s = null, a = null, b = null;
         foreach (var p in r.Pops)

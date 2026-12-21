@@ -95,7 +95,7 @@ public static class ProductionFlow
                     double per = inp.GoodId == Catalog.LaborId ? perW : inp.GoodId == Catalog.FarmLaborId ? perF : inp.GoodId == Catalog.AdvLaborId ? perA : 0;
                     if (!(per > 0)) continue;
                     seats += p.Capacity * inp.QtyPerOutput * per;
-                    workers += p.Output * inp.QtyPerOutput * per;
+                    workers += p.MadeOutput * inp.QtyPerOutput * per;   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
                 }
             }
         }
@@ -147,7 +147,7 @@ public static class ProductionFlow
                 foreach (var inp in p.Inputs)
                 {
                     if (inp.GoodId != good) continue;
-                    double q = p.Bankrupt ? 0 : p.Output * inp.QtyPerOutput;
+                    double q = p.Bankrupt ? 0 : p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 下流が使う量＝作った量×投入の量（使わなかった投入は売り手へ戻る）
                     var u = use.GetValueOrDefault(p.GoodId);
                     use[p.GoodId] = (u.Q + q, u.QF + q * ration);
                 }

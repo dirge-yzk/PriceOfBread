@@ -1,0 +1,30 @@
+(2031) 合流（波294）の予言（腕の前にコミットする・書き手 Opus 5.5・12-18 12:19）
+基点 692b58f16（基線 m2025）。線：恒等 c294vc (2029・試験だけ・V5c)・恒等 c294cf (2030・AddServiceProducers の使われない引数 coef を外す・注を直す)。挙動の線は 0 本。
+merge の順：予言（この文書）→ vc → cf（＝合わせた木＝⓪ と腕 Z の木）。
+
+- 指示から外れる所：無い見込み。
+
+[止める線の段]
+- 作者の止める線（採否）：クラッシュ・非有限・保存則（leakhunt）・savetest・機構の試験の赤（走査の番人を含む）・腕 Z の不一致。
+- 挙動の線が無いので M・S11・素の 5 種は回さない（基線は m2025 のまま）。空洞化・1 四半期 100 倍・NG・戦争の 4 つの数は新しい生が無い＝読まない（記録に〈回していない〉と書く）。空洞化 1/10 未満の扱い（段 ④）：新しい生が無いので 0 件の見込み（出たら件ごとに基線の同じ種の 1/4 未満かを表にする）。
+
+[IL の比べ]
+- vc の PriceOfBread.SimCore の差は 0 行＝エンジンの IL は基点と同じ。
+- cf は Simulation.cs の宣言 1 行と呼び 2 行と注 1 行（+4/-4・行の数は変わらない）＝引数が 1 つ減る＝IL が変わる＝腕 Z が要る。
+- 行の数が変わらないので、Simulation.cs の行の番号は基点と同じ＝INSRAW の cearn と flow の行の番号の鍵はずれない（cf は Simulation.cs の中の行を足し引きしない）。段 1 では cearn と flow は比べない。
+
+[⓪（合わせた木・SKIPINS=1・Tests.Ui を含む・腕 Z と同時）]
+- 省く条件に当たらない：合わせた木の Tests は vc の木 51de65cce とも cf の木 5a5c25363 とも違う（互いの差を含む）＝⓪ を回す。
+- 数の予言：Category!=FullLength＋Tests.Ui＝4236（4235＋1〔vc〕±0〔cf〕）・--list-tests と一致・FullLength 6・赤 0（スキップ 1＝既存の InstrumentHookClosureTests）・savetest OK・leakhunt 保存則違反なし。
+- 衝突の見込み：無い（vc は BuildSeesVacancyTests.cs と measurements・scripts/instruments/c294vc だけ・cf は Simulation.cs・DormantIdentityTests.cs・RecipeCostTests.cs・docs 2 本・measurements だけ＝重なり 0）。
+- 消す名：cf は名を消さない（引数 coef だけ）。vc の足した行に AddServiceProducers と `coef: coef` は 0（grep 済み）。
+
+[腕 Z（合わせた木・ident.sh・ARMB=5:6・E:/PoB_work/ident_m2031z）]
+- 段：1（計器の表に触れない・stage.py が STAGE_BASE 8420623f3 からの差で決める＝段 1 の予言）。
+- 渡す宣言：--tests-delta 1（vc +1・cf 0）。--grown-ok・--added-tables・--cost-allow・--rewritten-tables は無い（どちらの事前登録も宣言なし）。
+- 予言：素の 5 種 b5 は b5_20261218_m2025 と名乗り行を除き全行一致・.cost の件数の行 49 本と推定 229.7 秒が一致・計器つきの種 6〜10 の SMALL の表が D:/PoB_work/keep_2025/base_ins とバイト一致（KNOWN の揺れを除く）・試験 4236（4235＋1）と FullLength 6＝札〈判定: 恒等（段 1）〉。
+- 不一致なら：式や順を組み替えた恒等の線は cf だけ＝cf を外した木（予言＋vc）で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本・基線は m2025 のまま・止める。
+
+[採った後]
+- 基線は m2025 のまま。ident.cfg は BASE_COMMIT と STAGE_BASE を合わせた木へ、TESTS_NONFULL を 4236 へ。INSRAW は keep_2025/base_ins のまま（keep_2031 は作らない）。
+- 計算量：推定は変わらない（M 230.1 秒・素 229.7 秒のまま）。

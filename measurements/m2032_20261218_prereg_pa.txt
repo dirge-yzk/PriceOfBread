@@ -1,0 +1,17 @@
+# (2032) c295pa 事前登録（2026-12-18・恒等・試験だけ・0 の 146′）
+[1] 恒等の線・予言 0：SimCore・App・Display・Runner・EventRecord.cs は 0 行。.cost 0 秒。A102：崖を足さない（試験だけ＝点数・閾値・確率を作らない・PivotTol 1e-6 は連立の特異の検出の相対の許容で、軌道に入る量ではない）。
+  選んだ形：(乙′)＝置けない行を連立から外して盤面のままにし残りを同時に置く。理由：探り（measurements/m2032_20261218_probe_pa.txt）で (甲)＝1 つずつ置くは前に置いた個体の信号が動き 1332/1416 が目標と合わず既存の呼び手が 3 本赤（Assert を変えないと通らない＝採れない）、(乙′) は置けた 1554 の全てで信号が目標と一致し 28 本緑・W5 の飛ばしが 5→0。
+  根の読み：連立 A の行の和が 0（POP の相手が全て組に入ると取り分の和 1 から特異）＝今の 1e15 は丸めの結果。乙′の外す規則は〈部分ピボットの消去で枢軸が対角の最大の 1e-6 倍以下になった列の個体〉＋〈Δf が有限でない行・生産性への換算の分母が正でない行〉＋〈解の v が正でない行（NonSeatValue は正の v だけ数える）〉。
+  −7.9e12 の出どころ：助けの関数（探りの節）。エンジンの式は直さない・新しい 0 の項目は不要。
+[2] 消す物：なし（助けの関数の置き方を直す）。残す物：W5 の飛ばす輪（空振りの診断は残す・飛ばした州は 0 になる見込み）。書き換える試験：呼び手の Assert 0 本・BuildFillOutsideTests.cs の注（:194〜196 の 1 か所）・StateBuildSignalTests.cs の ProfitAsPriceAll と SteerNonSeatSet の注。
+  読み手の grep（af4b6cd5f）：SteerNonSeatSet は Tests のみ（StateBuildSignalTests 5・BuildFillOutsideTests 2・InstrumentsViTests 1・NsrateV1FillTests 3）・SimCore・Runner・App・Display・scripts・measure.sh に 0（scripts/instruments/c290wm/mutate.py が名を 1 回言う＝使い捨ての台本）。POB_COEF・SaveGame の名前は新しく 0。
+  名簿：StateBuildSignalTests.cs が読む名簿の値（PriceLevel〔47〕・SmoothedMargin〔56〕・LaborWeight〔58〕・HeadsLastMonth と StateTarget〔85〕・ScaleFloor〔224〕・FiscalFundingRatio〔290〕）は、エンジンの値を盤面に置くために読むだけ＝試験だけの線では消せないので触れない。
+  他の線との重なり：c295u5 は OpportunityUnempOnceTests.cs だけ＝重ならない。`new MoneyStock(` の件数 760（af4b6cd5f の git grep・触れない）。route_anchors・WriterRatchetTests の宣言の表・工業化度の読み手の許可表は触れない（試験だけ・走査の束の対象の字を足さない）。
+[3] 足す試験 +1（StateBuildSignalTests）：P1_助けの関数の連立は特異な組を外し置けた全個体の信号が目標と一致する＝ロンドン（Nation(1) と同じ置き方を試験の中で組む・値段を財ごとに参照の 0.5〜0.9 倍へずらす）で ProfitAsPriceAll の後、
+  置けた（生産性が置き直された）器の外の個体の信号が目標 h×(k−1)（k は盤面の値段÷参照×物価水準から組む）と 1e-9 の内・1 人あたりの付加価値の最大が 1e12 未満で有限・置けない個体数と置けた個体数が前提の Assert で 1 以上（数を記録）。期待値にエンジンの点数の関数を使わない。
+  突然変異（使い捨ての木・台本 scripts/instruments/c295pa/mutate.py）：μ0 変更なし＝全て緑／μ1 助けの関数を今の連立（外さない）へ戻す＝P1 が赤（付加価値 1e15・信号が合わない）・W5 の飛ばし 5 に戻る／μ2 SteerNonSeatSet の置きを飛ばす＝P1 が赤（置けた 0 の前提）／μ3 PivotTol を 0 にする（特異の列を外さない）＝P1 が赤。
+  対象の束：StateBuildSignalTests・BuildFillOutsideTests・BuildSeesVacancyTests・InstrumentsViTests・SteelMarketAiTests・NsrateV1FillTests。件数の予言：書き換える試験 0・足す試験 +1（4236→4237）・走査の番人（㉘）の件数は変わらない。
+[4] 合流の腕 Z は回さない（SimCore 0 行）・--tests-delta +1。浮動小数の順序が変わる箇所：試験の助けの関数の中だけ（エンジンの軌道に入らない）＝紙の台本の食い違い 0。
+[5] 門：μ1・μ2・μ3 で P1 が赤・μ0 で全て緑・16 の呼び手が Assert を変えずに緑・最後の木でフルスイート（SKIPINS=1・Tests.Ui 込み）と走査の束が緑。
+
+[追記・腕の前（試験だけ）] 突然変異の追い試験：μ4＝〈解の v が正でない行を外す〉を無効にしても全て緑だった（M 行列：α≧0・B＞0 なら解は正＝この枝は通らない死んだ枝）。死んだ枝は足さない原則で枝ごと消した（外す規則は 4 つ→3 つ：Δf が 0 か有限でない行・分母が正でない行・枢軸が小さい列）。突然変異は μ1・μ2・μ3・μ4（旧 μ5＝分母の行を外さない）。

@@ -1,0 +1,20 @@
+(2121) c319mq 事前登録（実装の前・試験だけの恒等の線）
+[1] 種類：恒等の線（試験だけ）。予言：SimCore・Tests.Ui・Runner・App は 0 行。挙動 0。試験の数の増減 0（Fact の増減なし。Assert の追加・置き換えのみ）。
+[2] 消す物と残す物
+  ① 講和の計器の前提（InstrumentHookClosureTests.cs の q==3 疫病・q==5 講和の直呼びと前提の Assert 2 本）＝c318tc の 18b213183 のテスト部分を写す。種の選び直しの注（RunSeed の連なり）は消さない。
+     反証役 v の低（runmut 台本の二重の cd・c318tc_work の直書き）は、台本を写さず scripts/instruments/c319mq/ に書き直して直す。
+  ② StartWarmupTests.cs StartWarmupTests3 の `Assert.InRange(Direct(清), 0.005, 0.03)`（:242）＝史実の桁を固定した細い帯。
+     替え先：値を Assert に載せない記録（出力に値を書く）＋桁の線 `0 < x <= 0.3`（史実の桁の 10 倍）。
+     区分：帯→記録（README 2026-10-17・作者 11-16 ①）。注に〈結果の後の取り直し〉と名乗る（md の木で 0.0322 が帯の上を 7.4% 超えた後に取り直す）。
+     物差し（桁の線）の値 0.3 は、この腕の前に固定する（基線 0.02793 と md の木 0.0322 の両方の約 10 倍）。
+  読み手の grep：消す名前・係数・旗は 0（SimCore・Runner・App・Display・scripts・POB_COEF・SaveGame に触れない）。他の国の行と他の Assert は触らない。
+  抽象値の一掃の名簿で owns の値は 0 件。他の線との重なり：tc は PolicyPoliticsTests.cs・TaxChainMechanismTests.cs・md は Catalog.cs・goods.json ほか＝ファイルは重ならない（StartWarmupTests.cs は mq だけ）。
+[3] 足す試験なし（既存の置き換え）。突然変異（表は measurements/m2121_20261220_mut_mq.tsv）：
+  M1 講和の前提の Assert を外す→講和の前提を確かめる別の突然変異 M2 とは別に、M1＝前提の Assert 行を外して緑のまま（外すので赤にならない＝対照：M2 が赤になることで前提の Assert が働く証拠）
+  M2 ResolvePeace の呼びを外す→InstrumentHookClosureTests.FullRunWritesManyTables が赤
+  M3 清の線を 0.03 に戻す（md の木）→StartWarmupTests3 が赤
+  M4 桁の線を 0<x<=0.003 にする（基線）→StartWarmupTests3 が赤
+  ソースを走査する番人（㉘）：試験の中の文字列の件数に触れない＝件数の予言 0。束 fixed28＋scan が緑。
+[4] 腕 Z は SimCore 0 行なので回さない（git diff --stat を記録に書く）。
+[5] 門：基線と md を写した使い捨ての木の 2 本で InstrumentHookClosureTests 全部と StartWarmupTests3 が緑・講和は種 1796〜1798 で緑・上の突然変異で赤・束 fixed28＋scan 緑。全試験は回さない（合流の ⓪）。
+  形 ② の前に同じ盤で清の直接税（月の歳入−専売−関税）と年 GDP を別々に基線と md の木で書く（measurements/m2121_20261220_qing_split.txt）。

@@ -54,3 +54,7 @@
 `````text
 // (1061) SubstHeads の読み手は SubstS2Columns（subst_s の行）だけ
 `````
+
+## (2104) c315ss 自給を先に（台帳 A114）
+- 段 2 の焼きの列 s2*（SubstMonthHead・SubstHeads・S2FarmLabor・S2Tech）と段 3-0 の列 s3*（SubstS3Calc）を消した（割合の基準 ρ が消えた）。#7・#8 の印はコメントに残した。
+- 右端の λ の列の前に ss の列 12 本（ssFarmerSize〜ssFoodNeedEngine）を足した。計器は自分で農家の層・作物の行・眠りの述語・製法の鎖・需要の門・土地の逓減を組む。担い手の選びは SubsistenceShare＞0。

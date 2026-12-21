@@ -59,13 +59,14 @@ public class DepositInitFromCapacityTests
         var (sim, w, r, a, b) = Board();
         var c = w.Coef;
         double firstOut = a.Output;
+        double firstMade = a.MadeOutput;   // (2102) c314lb 鉱脈の減りは作った量（Simulation の鉱脈の読み手と同じ・事前登録 8.）
         Assert.True(firstOut > 0 && firstOut < DA, $"前提：最初の月の産出 {firstOut} は目標 {DA} より小さい正（寄せの途中）");
         Step(sim);
         double ya = Catalog.Goods[a.GoodId].DepositYears, yb = Catalog.Goods[b.GoodId].DepositYears;
         double want = 12.0 * DA * ya;
         Assert.True(Math.Abs(Ini(r, a) - want) <= 1e-9 * want,
             $"初めの量 {Ini(r, a)}・期待 12×DA×年数＝{want}（その月の産出なら {12.0 * firstOut * ya}・能力なら {12.0 * KA * ya}）");
-        Assert.True(Math.Abs(Dep(r, a) - (want - firstOut)) <= 1e-9 * want, $"残り {Dep(r, a)}・期待 初めの量−その月の産出＝{want - firstOut}");
+        Assert.True(Math.Abs(Dep(r, a) - (want - firstMade)) <= 1e-9 * want, $"残り {Dep(r, a)}・期待 初めの量−その月の産出＝{want - firstMade}");
         Assert.Equal(1.0, r.MineralGrade(a.GoodId, c));
         Assert.Equal(0.0, Ini(r, b));   // 産出の無い鉱物 B はまだ捕らえない
         // 2 か月目：A の初めの量は捕捉済みで動かない（目標を倍にしても足されない）・B は産出が出た月に捕らえる

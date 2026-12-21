@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。〔履歴 InstrumentsNationgood.cs#1〕
 public static partial class Instruments
 {
-    internal const string NationgoodHeaderText = "year\tnation\tgood\ttier\tproducedQty\tdemandQty\tshortageQty\tstockQty\tcrossImportValue\tcrossExportValue\tcrossImportQty\tcrossExportQty\tpriceMeanGold\tdutyTariffPaid\tdutyCornPaid\ttarEffAtPay\texRateAtPay\toutputSum\teventRegions";   // NationgoodHeaderText〔履歴 InstrumentsNationgood.cs#2〕
+    internal const string NationgoodHeaderText = "year\tnation\tgood\ttier\tproducedQty\tdemandQty\tshortageQty\tstockQty\tcrossImportValue\tcrossExportValue\tcrossImportQty\tcrossExportQty\tpriceMeanGold\tdutyTariffPaid\tdutyCornPaid\ttarEffAtPay\texRateAtPay\teventRegions";   // NationgoodHeaderText〔履歴 InstrumentsNationgood.cs#2〕
 
     /// <summary>越境の額と量を調べる年の間隔（年の数字がこの数の倍数と 1913）。既定 10＝trroute と同じ。番人だけが 1 にする。</summary>
     internal static int NgEveryYears = 10;
@@ -102,8 +102,6 @@ public static partial class Instruments
         foreach (var w in rowWorlds)
         {
             string nm = NameOf(w);
-            var outSum = new double[Catalog.Goods.Length];   // outSum〔履歴 InstrumentsNationgood.cs#6〕
-            foreach (var r in w.Regions) foreach (var p in r.Producers) { int pg = p.GoodId; if (pg >= 0 && pg < r.Markets.Length && pg < outSum.Length) outSum[pg] += p.Output; }
             string evr = I(NgEventCount(sim, w));
             for (int g = 0; g < Catalog.Goods.Length && g < a.Gc; g++)
             {
@@ -117,7 +115,7 @@ public static partial class Instruments
                 int ci = a.Idx.TryGetValue(w, out var ix0) ? ix0 : -1; bool had = ci >= 0; int k = ci * a.Gc + g;
                 sk.W.WriteLine(string.Join('\t', I(yearLabel), nm, Catalog.Goods[g].Name, Catalog.Goods[g].Tier.ToString(), F(prod), F(dem), F(sh), F(stock),
                     had ? F(a.ImpV[k]) : "0", had ? F(a.ExpV[k]) : "0", had ? F(a.ImpQ[k]) : "0", had ? F(a.ExpQ[k]) : "0", n > 0 ? F(price / n * w.FxRate) : "nan",
-                    had ? FR(a.DutyT[k]) : "0", had ? FR(a.DutyC[k]) : "0", had ? FR(a.Tar[ci]) : "nan", had ? FR(a.Ex[ci]) : "nan", FR(outSum[g]), evr));
+                    had ? FR(a.DutyT[k]) : "0", had ? FR(a.DutyC[k]) : "0", had ? FR(a.Tar[ci]) : "nan", had ? FR(a.Ex[ci]) : "nan", evr));
             }
         }
     }

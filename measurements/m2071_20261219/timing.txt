@@ -1,0 +1,10 @@
+plan_start 12-19 08:26 merge_start 12-19 09:26
+suite0 start 12-19 09:29 tree=55f89d6f2
+armz start 12-19 09:29 tree=55f89d6f2 free_E=62G
+readS11ck start 12-19 09:29
+readS11ck end 09:34
+armz end 09:53 判定: 恒等
+suite0 end 12-19 09:59（30 分・腕 Z と同時）
+lines: dc 08:30〜09:12・fp 約 45 分・rp 前半と後半（後半のフルスイート 08:50〜09:17）
+docs 09:55〜10:03
+scan 10:02〜10:08（301 緑）

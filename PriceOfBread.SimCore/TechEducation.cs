@@ -60,9 +60,9 @@ public static class TechEducation
             foreach (var p in r.Producers)
                 if (p.GoodId == Catalog.EducationId)
                 {
-                    total += p.Output;
+                    total += p.MadeOutput;   // (b1219 board2 L1) 作った量
                     if (p.LaborPopIndex >= 0 && p.LaborPopIndex == r.TeacherPopIndex)
-                        secular += p.Output;
+                        secular += p.MadeOutput;
                 }
         }
         if (total <= 1e-9) return null;

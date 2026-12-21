@@ -1,0 +1,55 @@
+(2036) c296pg 事前登録（恒等・計器だけ）：根の 1 の番人の計器 prodguard_s＝作り手が届いた投入で賄えない産出（作り過ぎ）・足りない投入・使わなかった投入・帳の合いを、州×四半期で数える
+署名：Claude Sonnet 5.5（実際に書いたモデル）  作成 12-18 14:5x  基線 m2025（dc87ef428）  元の文書 D:/PoB_work/spare_1205/root1218_t1_guard2.md（§2〜§6・上書き 30 (c)①）
+台帳 A110〈投入なしの産出〉の門の部品。直しの線（2 の 82″・線 B）は入れない。
+
+[1] 恒等の線・予言 0（計器だけ）
+  世界は変えない（値を書かない・乱数を引かない）。EconomyStep.cs の 3 行（:930・:1461・:1969）の行末の注の前に、insOn（Instruments.On かつ world あり）で包んだ呼びを足すだけ。新しい行は足さない。
+  素の腕（INS なし）は insOn が偽＝呼びは走らない＝バイト一致。新しい表 prodguard_s は計器つきの腕だけに出る（表を選ばない走りでは全表＝prodguard_s も出る）。
+  浮動小数の順序が変わる箇所：なし（エンジンの式・足す順・掛ける順に触らない。計器の中の式は計器の中だけで閉じる）。同じ盤面で旧と新の比較の食い違いの数：エンジンの計算に入る量は 0。
+  A102（崖を足さない）：計器だけ＝閾値も上限も下限も足さない。差の向きは作り過ぎ（overV）と作り足りない（underV）の 2 列に分けて両方を出す（片側を 0 で切って捨てない）。
+  A113 の振り分け：この回は挙動 0 本。出るのは記録だけ。止めるのは番人の書き違い（0 を期待する列が基線で 0 でない）と門 (4) の止める条件だけ。空洞化・飢え・開幕の跳ねは記録。
+  行番号を鍵に持たない：[CallerLineNumber] の口（Instruments.cs の 2 か所）の行は動かさない（新しい行を足さず行末へ足す）。route_anchors.tsv の鍵は EconomyStep.cs を持たない（grep 0 件）。
+
+[2] 触る物と読み手
+  新：PriceOfBread.SimCore/Instruments/InstrumentsProdGuard.cs（表 prodguard_s・22 列・ProdGuardMade／Market／Back／Close／Cells／Raw／Clear／Fold）。積みは ConditionalWeakTable<Region, …>（セーブに書かない・新しい欄・係数・旗は作らない）。
+  EconomyStep.cs：930 の produced[s.GoodId] += s.Output; の行末（ProdGuardMade）・1461 の double rationNow = の行末の注の前（ProdGuardMarket・p2 では呼ばない）・1969 の Instruments.ZdFill の行の if の中（ProdGuardClose）。
+  Instruments.cs：Sink の欄（:232）・Clear（:1293）・Fold（:1728）・Dispose（:1885）の 4 行の行末の注の前。og の登録の行・zdfill の列は触らない。
+  新：PriceOfBread.Tests/ProdGuardInstrumentTests.cs（G1〜G7）・scripts/instruments/c296pg/（読みの台本・突然変異の台本・門 (4) の台本）・measurements/m2036_*。
+  消す物：なし。使わなくなる値：なし。廃止した名前（工業化度・技術水準・条約港）の読み手は作らない。
+  ProdGuardBack はエンジンから呼ばない（試験 G7 だけが使う）＝§5 の〈AI の推奨・確認待ち〉のとおり置く。戻しの 3 列（retV・negRetV・retTieV）も置く。
+  名簿（EconomyStep.cs の 275 ProductiveIndustrialization・276 IndSaturation・299・305 RebelArmsSpent・311 PriceFactorMax・349・351・370・371 ほか）：触らない。理由＝行末に計器の呼びを足すだけの恒等の線で、消すと挙動が変わるため。
+  読み手の grep（ProdGuard・prodguard）：SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF・SaveGame のどこにも 0 件（新しい名前）。
+  他の線との重なり：c296zd＝docs の 2 ファイルだけ（重ならない）。c296og＝Instruments.cs の他の登録の行・SelfPlay.cs・Runner（重ならない・Instruments.cs は自分の 4 行だけ）。EconomyStep.cs に触るのはこの線だけ。
+  ㉘ 点検：new MoneyStock( は SimCore に 62 件（足さない）・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の宣言の表に触れない（書き手を増やさない）・工業化度の読み手を作らない。ソースを走査する番人の書き換え件数の予言＝0。
+
+[3] 足す試験（+7）と突然変異
+  ProdGuardInstrumentTests（全て [Collection("Instruments")]・盤は t1_probe2.diff の Board1・Board2 を写し new World([r], coef) で包んで EconomyStep.Run(r, w.Coef, 1.0, null, w)・値段は固定・期待値は公の欄から手で組む・探りの 0.5104 などは固定しない）
+    G1 Board1_SteadyShort_OverEqualsOneMinusSqrtR0／G2 Board1_MadeBookTiesLastProduced／G3 Board2_Wear1_SoldWithoutCarriedStock／G4 Guard_DoesNotChangeWorld／G5 Guard_OrderReadMatchesInputNeed／G6 Board1_StepFallAndRise／G7 Guard_SyntheticHigh2（5 場合）
+  突然変異（使い捨ての木・台本は scripts/instruments/c296pg/mut.sh）の予言：
+    M1 ProdGuardMade の呼びを外す                  → G1・G2 が赤
+    M2 番人の届いた量を LastInputFill から計算し直す  → G1 が赤（労働力の届いた量が減り inShortV が手の計算より大）
+    M3 エンジン :930 だけ s.Output×1.01（呼びには s.Output） → G2 が赤
+    M4 エンジン :930 を s.Output×s.LastInputFill にして同じ量を渡す（前の月の充足で作る） → G1・G6 が赤
+    M5 番人の届いた量を 作った×量 に置き換える        → G1 が赤（inShortV が 0 になる）
+    M6 ProdGuardMarket を p2 でも呼ぶ                → 捕まえない突然変異（盤 1・2 に食は無い＝G1〜G7 は緑のまま）と書く
+  〈在庫へ入れる量を Output のままにする〉＝今の基線そのもの：門 (4) の約 7.7% の赤が全期間で捕まえる確かめ。
+  テストの数の差：+7（ident.cfg の TESTS_NONFULL 4238 → 4245）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --added-tables prodguard_s --tests-delta 7
+  素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致（計器の表の差は prodguard_s の追加だけ）。ident.cfg と SMALL は変えない。
+
+[5] 予言（t1_guard2 §4 の写し・全て推測・測るのは門 (4) の走り＝種 1〜2・668 四半期・POB_INSTRUMENTS_TABLES=prodguard_s・助走の月は数えない）
+  全期間の overV÷madeV：約 7.7%（7.0〜8.5%）。1810 年以後の 10 年ごとは 5〜8%（1800 年代は 6〜7%）。1780 年代と 1790 年代は 20〜25%。
+  国の割合（世界の overV に占める）：清が約 3 割・マラータが 1 割台の後半で上位 2 国。
+  inShortV÷inGotV：正（大きさは予言しない）。
+  underV・inUnusedV・retV・negRetV・retTieV・w1PrevStock：ちょうど 0。prodBookDiffQ÷prodBookQ・orderDiffQ÷注文：丸めの桁（1e-12 以下の見込み）。w1OverMonths＝売れた（財×月）の数。
+  止める条件（合流へ返す・3 回の規則に数えない）：全期間の率が 3.8% 未満か 15% 超／上の 0 を期待する列が 0 でない。
+  門：(1) 腕 Z は合流で回す (2) 全試験が緑 (3) 61 国が埋まる (4) 別の計器つきの走り 1 本（heavy_pg.run）で予言と並べる・0 の列の実際の最大を書く (5) .cost：表を選ばない走りで +1% 未満。
+  採る条件：合流の腕 Z が〈判定: 恒等〉。
+
+[6] 予言の訂正（腕の前・式から・実装の最初の試験の赤で見つけた＝結果の後の変更ではなく紙の式の読み違いの訂正と名乗る）
+  t1_guard2 §2-1・§4 は retTieV を〈基線でちょうど 0〉と書いたが、§3 の式 retTieV＝Σ p_j×|届いた−使った−戻し| は、戻しの帳が空の基線では |届いた−使った|＝inShortV＋inUnusedV になる。
+  基線の予言を訂正：retTieV＝inShortV（inUnusedV は 0 なので）。基線でちょうど 0 の列は次の 5 列：underV・inUnusedV・retV・negRetV・w1PrevStock（retTieV は外す）。
+  retTieV は線 B の後に 0 になる列（戻し忘れの形 G7(5) と使った量のずれ G7(4) で正になることは試験で確かめる）。門 (4) の止める条件から retTieV を外し、代わりに〈retTieV÷inShortV が 1 から外れる〉を止める条件にする。
+  試験 G1 の期待もこれに合わせた（retTieV＝inShortV）。

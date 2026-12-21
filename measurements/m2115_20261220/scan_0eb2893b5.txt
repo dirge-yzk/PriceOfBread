@@ -1,0 +1,2 @@
+(2115) 走査の束（fixed28＋scan）・頭 0eb2893b5・dll の道（scan_art）・17:58〜18:02
+成功!   -失敗:     0、合格:   307、スキップ:     0、合計:   307、期間: 3 m 16 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,29 @@
+(2137) 合流（波322・上書き 35 の 2 波目）の予言。merge の前にコミットする。書き手 Opus 5.5（合流）。
+
+入れる線と順：予言 → c322zc（(2136) 道具・ident_check に .cost の単価の宣言の口）→ c322cu（(2135) 恒等・0 の 184 の単価 1 行と 0 の 183 の残りの記録）→ c322ua（(2134) 恒等・旗 UrbanFlowReal と 1 の道を消す段 A）。
+入れない線：c322mf（(2132) 挙動）と c322sd（(2133) 挙動）は、どちらも線のフルスイートで機構の試験の赤（PolicyPoliticsTests〈実税が重い世界ほど生活が苦しく不満度が高い〉2 本・sd はほかに土地の公売の計器の試験 T5）が残り、線の担当が〈採らない〉で止めた。合流は線の試験を直さない＝2 本とも保留（held_c322mf.txt・held_c322sd.txt）。枝は origin に残す。試験の赤で外した回なので 3 回の規則に数えない。
+＝挙動の線 0 本の回。M・S11・素の 5 種（別の腕）は回さない。基線（軌道）は m2125 のまま。
+
+合わせた木で動く物：
+- SimCore：MultiNationSim.cs の単価 1 行（ProducerMonths 0.44848→0.45349・cu）・PopDecision.cs の旗の枝を消す（ua・0 の道の式と足す順はそのまま）・InstrumentsUrx.cs の旗の三項を消す（ua）・Coefficients.p06 の欄 1 つを消す（ua）・Meritocracy.cs の注（ua）。Runner・App・Display・Tests.Ui は 0 行。
+- Tests：UrbanFlowRealTests（旗 1 の 6 本を消し 1 本足す）・FamineGateReturnsRuralTests・DormantIdentityTests（RetiredFields に 1 行）・FlagLifeTableTests（下限 80→79）＝ua だけ。
+- 軌道は m2125 と同じ（cu・ua は恒等の予言・zc は道具）。
+- 消す名（★(773)）：ua の UrbanFlowReal。他の 4 枝の差分に UrbanFlowReal を足す行は 0（git diff 867095fc8..origin/<枝> で数えた）。cu・zc は名前を消さない。
+
+⓪：合わせた木で 1 回（SKIPINS=1・腕 Z と同時＝挙動の線の無い回）。ua のフルスイートの木 841a87bc7 から SimCore が cu の 1 行だけ違う＝省く条件に当たらない。予言：Tests 3959＋Tests.Ui 363＝4322・--list-tests と一致・失敗 0・スキップ 1（前からの EveryTableAlone）・FullLength 6 緑・savetest と leakhunt 緑。
+
+腕 Z（合わせた木・段 2〔ua が計器 InstrumentsUrx.cs に触れる＝stage.py が段 1 を返したら --stage2 で上げる〕・ARMB=5:6・D:）：
+- 宣言：--tests-delta -5（ua の実測・事前登録の見込み −6 は数え違いと線が名乗った）と --cost-unit-allow '生産：生産者×月=0.44848'（zc の口・旧の単価は ident.cfg の B5〔b5_20261221_m2131〕の字＝反証役 v の中の指摘どおり zc の報告の例 0.48553 は使わない）。--cost-allow・--added-tables・--removed-tables・--grown-ok・--saveleak は渡さない（ua の計器 urx の表は変わらない予言・savetest と leakhunt は ⓪ が回す）。
+- 止める段（一致を確かめる）：素の 5 種の成績表の本文が b5_20261221_m2131 と全行一致・計器つきの種 6〜10 の全ての表が基準（INSRAW＝D:/PoB_work/keep_2125/base_ins の種 6〜10）とバイト一致（既知の揺れ burscan_s・clock_s・dep_s を除く・urx の表を含む）・.cost の件数の列が全ての行で一致・種ごとの忠実度の行が一致・試験の数 4322＋6。
+- 既知の差（宣言で一致に数える）：素の 5 種の .cost の〈生産：生産者×月〉の単価 0.44848→0.45349 と秒 40.15→40.60、末尾の推定 262.7→263.1 秒（差 +0.4486 秒＝件数 89535447×0.00501 µs）。他の行が 1 本でも違えば不一致。新の単価は zc の口では検査されない（cu の v の低・zc の v の低）＝合流が costcmp.py の出力で 0.45349 と 263.1 を目で確かめる。
+- 計器つきの .cost（cmp_cost_sub・名前の集合と忠実度だけ）：54 本と忠実度 5 行が一致の予言。
+- 一致すれば：3 本を採る。腕 Z の素の種 1〜5 を新しい素の 5 種にする（上書き 26 (d)）＝measurements/b5_20261221_m2137（推定 263.1 秒）。ident.cfg の B5 をそこへ・STAGE_BASE を合わせた木の頭へ・TESTS_NONFULL 4327→4322。BASE_COMMIT・B10INS・INSRAW・NG_BASE・MON は m2125 のまま（軌道は同じ）。
+- 一致しなければ（②）：式や順を組み替えた恒等の線＝ua を外した木（予言＋zc＋cu）で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本・基線は m2125 のまま・報告の先頭に書いて止める。
+
+止める線の段：破綻・非有限・保存則・決定論（腕 Z）・savetest・⓪ の赤・計算量（280 秒）。挙動の線が無い＝新しい止める線の件は 0 の予言。
+記録の段：.cost の推定の秒の差（+0.45 秒）・空洞化（挙動の線 0 本＝線が原因の件 0・軌道は m2125 のまま）・名目 GDP 0 の続き（新しい生なし）・戦争の 4 つの数と英の国債の不履行は m2125 のまま。
+空洞化の扱い（段 ④・上書き 34 (e)）：線が原因の 1/10 未満は止める線にせず件ごとに振り分けて起票する。この回は軌道が変わらない＝件は出ない予言。
+
+計算量：上限 280.0 秒（一時）。素の推定は 約 263.1 秒・余り約 16.9 秒（予言）。
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

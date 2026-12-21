@@ -1,0 +1,39 @@
+(2057) c302tx 前半の記録。署名：Claude Opus 5.5
+事前登録 88646aef8（measurements/m2057_20261219_prereg_tx.txt）・記録の LF b5c4ee5cd・実装 5ea044e9e・列の削除と書き換え ea8590903・門の試験と台本 821c9dd34。
+
+[1] 1 回目の確かめ（木 821c9dd34・隔離ビルド D:/PoB_work/c302tx_art・台本 scripts/instruments/c302tx/run1.sh・出力 D:/PoB_work/c302tx_work/run1）
+- 対象の試験（RehomeKeepProducedTests・NationgoodOutputEventTests・FiscalTests・TransportInstrumentTests・RevoltIgnitionTests・InstrumentsTests・InvariantTests・StateProcureLedgerTests の名を含むクラス）：合計 179・合格 179・失敗 0（22 分 43 秒・trx で確かめた）。
+  - 門 1（盤 2）：緑。門 2（本番の世界・北部サン=ドマング）：緑（財×月 0＝予言どおり）。書き換えた G1G2：緑。予言した呼び手 4 本と財収支の検査：緑。
+
+[2] 突然変異（使い捨ての木 D:/PoB_work/c302tx_work/mut＝821c9dd34・台本 scripts/instruments/c302tx/mut.sh・出力 measurements/m2057_20261219/mut_mu*.txt・生 D:/PoB_work/c302tx_work/mutout）
+| 突然変異 | 門 1a 値段 | 門 1b 帳 | 門 1c 対照 | 門 2 世界 | G1G2 の書き換え |
+| μ0 この形 | 緑 | 緑 | 緑 | 緑（0／492） | 緑 |
+| μ1 旧の 0 戻し | 赤（家具 48.987545 対 7.905682） | 緑 | 緑 | 赤（259／492・1〜4 か月目 50・57・63・89 財） | 赤（1785 プロイセン 鉄鉱石） |
+| μ2 前の在庫＝在庫 だけを書く | 緑 | 赤（帳の差 3.91095） | 緑 | 緑 | 緑 |
+| μ3 tr の形（作った分だけ残す） | 緑 | 緑 | 緑 | 赤（158／492・1〜4 か月目 7・18・44・89 財） | 緑 |
+| μ4 指示の形（作った分と輸出を残す） | 緑 | 緑 | 緑 | 赤（134／492・1〜4 か月目 0・5・40・89 財） | 緑 |
+- 事前登録 [7] の表と全ての升で一致。μ4 の 1 か月目 0 財・2 か月目から赤＝紙の [2]〈輸入と売れた量は次の Run の初めで読まれて 2 か月目から効く〉の読みどおり。
+- 1 回目の突然変異の回はビルドに落ちた（Git Bash が // で始まる引数を / に変えた＝置き換えの文字が壊れた）。台本に MSYS_NO_PATHCONV=1 を足して回し直した（門は変えていない）。
+
+[3] 門 2 の州で、輸出のあった財の 1 か月目の相対差（事前登録 [6] の予言と並べる）
+| 財 | μ0 | μ1 | μ3 | μ4 |
+| サトウキビ | 0 | 3.98% | −9.45% | 0.00% |
+| 硫酸 | 0 | 0.03% | −22.21% | 0.00% |
+| 火薬 | 0 | 4.98% | −25.27% | 0.00% |
+| 砂糖 | 0 | 0.02% | −18.41% | 0.00% |
+| 蒸気機関 | 0 | −6.65% | −33.42% | 0.00% |
+| コーヒー | 0 | 0.31% | −1.92% | 0.00% |
+| 米 | 0 | −0.00% | −1.86% | 0.00% |
+- 予言（μ0・μ3・μ4 の値、μ1 のサトウキビ 3.98%・硫酸 0.027%）と一致。
+
+[4] 走査の束（fixed28・同じ木・出力 D:/PoB_work/c302tx_work/run1/fixed28.trx）：合計 168・合格 165・失敗 3（12 分 20 秒）。3 件とも WriterRatchetTests.計算量の見た件数は宣言した表を超えない の〈10% を超えて下がった〉側＝事前登録 [4] の 2 で宣言した軌道の写し（★(749)）。
+  取り直した行（PriceOfBread.Tests/WriterRatchetTests.cs・試験だけの直し・SimCore 0 行）：
+  - :409 建設：見た生産者（旬）ConstructionSeen 6,477→5,712（−11.8%）
+  - :417 請求：見た生産者（月）ClaimProducers 2,208→1,940（−12.1%）
+  - :549 外交：覇権の判定の国×国 DiploHegemonScans 5,398,354→2,298,452（−57.4%）
+  tr（(2052)）の同じ 3 件（5,696・1,936・2,594,308）と同じ向き。ほかの行は許しの内。
+  赤だったクラス WriterRatchetTests だけを回し直した（㉜ の改め・出力 D:/PoB_work/c302tx_work/run2/wr.trx）：合計 62・合格 62・失敗 0。
+
+[5] 合流の腕 Z・M に渡す宣言（事前登録 [11] のまま）：--removed-cols nationgood_s:outputSum --tests-delta 2
+[6] 後半へ：フルスイート（Category!=FullLength と =FullLength を分け、合計を --list-tests と突き合わせる・trx で赤を見る）を、腕の前の反証役の指摘を直した後に 1 回。
+  この前半では回していない。SimCore の差分は Territory.cs（注 4 行）と InstrumentsNationgood.cs（outputSum の列）だけ。

@@ -1,0 +1,25 @@
+(2049) c300ov 事前登録（実装の前に単独でコミット）  開始 12-18 21:00  基線 m2025・出発 31739812e
+[1] 種類：恒等（計器と試験だけ）。予言 0＝世界は変えない。SimCore の変更は PriceOfBread.SimCore/Instruments/InstrumentsOpening.cs だけ（計器）。
+    シミュの欄・乱数・セーブに触れない。A102（崖を足さない）。A113 は当てない（恒等）。
+[2] 消す物と残す物
+  消す：opening_s の列 navalFuelWant（InstrumentsOpening.cs の見出し末尾・fuelWant の局所変数とその書き出し C(fuelWant)）。
+        理由：既定 NavalFuelPerGauge=0 で作りの上で常に 0。読み手の grep（31739812e）＝SimCore は同ファイルのみ・Tests は OpeningGaugeInstrumentTests.cs:124-125 のみ・
+        scripts/・Runner・App・Display・POB_COEF の名前・SaveGame の名前には 0（docs と measurements の過去の記録だけ）。
+  残す：navalFuelFill（World.NavalFuelFillEma）の列・NavalFuelPerGauge の旗（休眠の器・DormantIdentityTests が名指し）・Military.cs・Diplomacy.cs・App は触れない。
+  足す（試験 T3）：
+   ① m1〜m3 の famineDeathsMonth の和＝PopAccOf(w).DeathsFamine の（m3 の時点）−（opened の時点）。前提：飢えの死が正の国が 1 つ以上。
+   ② *SUM* 行の lastSold・stockOverLastDemand・demandZeroStockZero を、試験が州の行（同じ表の *SUM* でない行）から組んだ値と比べる。
+      定義（InstrumentsOpening.cs の和の行より）：lastSold＝州の和・demandZeroStockZero＝州の個数・stockOverLastDemand＝在庫の和÷需要の和（分子の和÷分母の和）。
+   ③ 見出しに navalFuelWant が無いことを T3 で確かめる。
+  他の線との重なり：c300cd は Coefficients.p08・MultiNationSim.cs 149・OpeningColonyDominanceTests ほか＝本線の持ち物（InstrumentsOpening.cs・OpeningGaugeInstrumentTests.cs）と重ならない。
+  記録だけ：反証役の低③（offeredOverProduced の分子と分母で拾う州が違う）は見えたら書くだけ・直さない。
+[3] 足す試験と突然変異（使い捨ての木・scripts/instruments/c300ov/・出力はファイルへ）
+   μ1：famMonth を 0 にする → T3 ① が赤（前提の正の国の Assert と和の等式）。
+   μ2：*SUM* の和の重みを取り違える（stockOverLastDemand を州の数で割る） → T3 ② が赤。
+   μ3：navalFuelWant の列を見出しへ戻す → T3 ③ が赤。
+   ソースを走査する番人：InstrumentsOpening.cs を走査する件数の番人は無い（git grep で 0）＝書き換える件数の予言（㉑）0。
+   試験の数：±0（T3 に Assert を足すだけ）。
+   点検（㉘）：工業化度の読み手 0 件の追加・new MoneyStock( は 62 件のまま（SimCore 全体）・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の表に触れない。
+   浮動小数の順序が変わる箇所：なし（列を 1 本消すだけ・他の列の計算に触れない）。紙の台本での新旧の食い違い 0。
+[4] 宣言（腕 Z）：追加の宣言なし。opening_s は既に --added-tables にある宣言の表。列を 1 本外すので行の列数が変わるが、opening_s は宣言の表で行の比べから外れる。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。名簿：InstrumentsOpening.cs に抽象値の一掃の名簿の値なし。

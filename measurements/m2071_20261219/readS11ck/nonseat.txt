@@ -1,0 +1,34 @@
+seed	base_nonSeatDoneRgo	base_nonSeatDonePre	base_startedCount	arm_nonSeatDoneRgo	arm_nonSeatDonePre	arm_startedCount
+11	0	0	240	0	0	273
+12	0	0	265	0	0	141
+13	0	0	212	0	0	181
+14	0	0	233	0	0	176
+15	0	0	223	0	0	253
+16	0	0	234	0	0	231
+17	0	0	286	0	0	298
+18	0	0	205	0	0	200
+19	0	0	260	0	0	222
+20	0	0	245	0	0	231
+sum	nonSeatDoneRgo	base=0	arm=0	arm/base=NA
+sum	nonSeatDonePre	base=0	arm=0	arm/base=NA
+sum	startedCount	base=2403	arm=2206	arm/base=0.918
+sum	nonSeatDone(Rgo+Pre)	base=0	arm=0	arm/base=NA
+decade	base_nonSeat	arm_nonSeat	base_started	arm_started
+1780	0	0	83	83
+1790	0	0	309	334
+1800	0	0	402	354
+1810	0	0	254	205
+1820	0	0	125	143
+1830	0	0	147	127
+1840	0	0	108	106
+1850	0	0	83	95
+1860	0	0	113	95
+1870	0	0	99	87
+1880	0	0	109	86
+1890	0	0	97	41
+1900	0	0	41	80
+1910	0	0	104	57
+1920	0	0	63	71
+1930	0	0	147	74
+1940	0	0	113	157
+1950	0	0	6	11

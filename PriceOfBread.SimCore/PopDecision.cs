@@ -30,7 +30,7 @@ public static class PopDecision
             double totalPop = region.SumPopulation();
             if (HousingGateOpen(coef, region.SumUrbanPopulation(), totalPop)) housing = coef.HousingNeedPerUrban * region.Markets[Catalog.HousingId].Price;
         }
-        double vr = (earnedR > 0 ? earnedR : 0.0) + (sub > 0 ? sub : 0.0);
+        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ式（読み手は飢えの月の戻りの枝・InstrumentsUrx・行の欄だけ。農村→町の主な流れは現金だけ＝一本化は 2 の 95）
         double vuRaw = (earnedU > 0 ? earnedU : 0.0) - housing;
         double vu = vuRaw > 0 ? vuRaw : 0.0;
         double sum = vr + vu;
@@ -51,24 +51,15 @@ public static class PopDecision
         double total = rural.Size + urban.Size;
         if (total <= Eps) return;
 
-        double flow;
-        if (coef.UrbanFlowReal > 0)
-        {
-            double g = MigrationValues(region, coef, rural, urban).Gsym;
-            flow = g > 0 ? coef.Mobility * g * rural.Size : coef.Mobility * g * urban.Size;
-        }
-        else
-        {
-            double incRural = rural.Size > Eps ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
-            double incUrban = urban.Size > Eps ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
+        double incRural = rural.Size > Eps ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
+        double incUrban = urban.Size > Eps ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
 
-            double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
-            double targetUrban = 1.0 / (1.0 + DetMath.Exp(-z));
-            double curUrban = urban.Size / total;
+        double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
+        double targetUrban = 1.0 / (1.0 + DetMath.Exp(-z));
+        double curUrban = urban.Size / total;
 
 
-            flow = coef.Mobility * (targetUrban - curUrban) * total;
-        }
+        double flow = coef.Mobility * (targetUrban - curUrban) * total;
 
         if (flow > 0)
             flow *= serfFree;
@@ -76,7 +67,7 @@ public static class PopDecision
         if (flow > 0 && urban.FoodFill < coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill)
         {
             flow = 0;
-            // (1283) 飢えの門が掛かった月に、移る値打ちの g が負なら都市→農村へ（UrbanFlowReal の負の枝と同じ式）
+            // (1283) 飢えの門が掛かった月に、移る値打ちの g が負なら都市→農村へ（移る値打ちの対称の相対差 g）
             double g = MigrationValues(region, coef, rural, urban).Gsym;
             if (g < 0) flow = coef.Mobility * g * urban.Size;
         }

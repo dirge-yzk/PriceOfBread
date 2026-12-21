@@ -171,4 +171,60 @@ public class ZeroDemandRationTests
         }
         Assert.Fail($"前提が崩れた：需要 0・在庫が正・採算が正の眠った作り手が見つからない（試した候補 {tried}）");
     }
+
+    /// <summary>D6（(2017) c291wk2・00一覧 2 の 82′・記録して返した線の恒等の試験）：起きる主な道＝〈採算が 0 から正へ変わる月に、需要 0 の月に書いた投入の充足が残る〉の時点の並び。
+    /// 盤面は D5 と同じ選び方（Q の投入の財 G を使う他の作り手と作る作り手は州の中で倒産・再点火の注文の割合はこの国だけ 0・G の在庫 1000）に、
+    /// 1 か月目は Q の財の値段を元の 1e-6 倍（採算 0＝作りたい量 0）、2 か月目の前に元の 100 倍（採算が正）を置く。
+    /// 1 か月目：G の需要 0・在庫が正 → 配り率が正 → Q は産出 0・作りたい量 0 のまま投入の充足が正（盤面で 0 に置いた充足が書き直される）。
+    /// 2 か月目：Q の産出の目標＝能力×（1 か月目の）充足×採算＞0 → 産出が正。期待は規則の式から手で決める（エンジンの作業配列を読まない）。
+    /// 需要 0 の枝を 0 へ戻す突然変異（M1）では 1 か月目の充足が 0 で赤・起きる道を塞ぐ突然変異（M2）では 2 か月目の産出が 0 で赤。</summary>
+    [Fact]
+    public void D6_ProfitTurnsPositive_AfterZeroDemandMonth_Wakes()
+    {
+        int tried = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            var sim = new MultiNationSim([NationConfig.Britain(), WorldData.ByName("スペイン")], seed: 83) { DiplomacyFrozen = true };
+            var w = sim.Nations[1].World;
+            w.Coef.ReignitionDemandFrac = new(0.0);   // 盤面の係数（この国だけ）＝止まった作り手の再開の注文を立てない
+            Region? r = null; Producer? q = null; int[] g = [];
+            int seen = 0;
+            foreach (var rr in w.Regions)
+            {
+                foreach (var c in rr.Producers)
+                {
+                    if (c.Inputs.Count == 0 || c.Bankrupt || Discovery.Gate(rr, c) <= 0) continue;
+                    if (!c.Inputs.All(i => PlainInput(i.GoodId, w.Coef))) continue;
+                    if (seen++ < k) continue;
+                    r = rr; q = c; g = c.Inputs.Select(i => i.GoodId).Distinct().ToArray();
+                    break;
+                }
+                if (q is not null) break;
+            }
+            if (q is null || r is null) break;
+            tried++;
+            foreach (var s in r.Producers)
+            {
+                if (ReferenceEquals(s, q)) continue;
+                if (!g.Contains(s.GoodId) && !s.Inputs.Any(i => g.Contains(i.GoodId))) continue;
+                s.Bankrupt = true; s.Output = 0; s.DesiredOutput = 0; s.LastInputFill = 0;
+            }
+            q.Output = 0; q.LastInputFill = 0;
+            foreach (int gi in g) r.Markets[gi].Stock = 1000.0;
+            double p0 = r.Markets[q.GoodId].Price;
+            r.Markets[q.GoodId].Price = p0 * 1e-6;   // 盤面：1 か月目は採算 0（値段≦限界費用）
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);   // 1 か月目
+            bool zd = g.All(gi => r.Markets[gi].LastDemand <= 1e-12 && r.Markets[gi].Stock > 1e-12);
+            if (!(zd && q.Output == 0 && q.DesiredOutput == 0 && !q.Bankrupt)) continue;   // 前提（需要 0・在庫が正・産出 0・採算 0）が立つ作り手を選ぶ
+            _out.WriteLine($"{r.Name} {Catalog.Goods[q.GoodId].Name}（候補 {k}）: 1 か月目 充足 {q.LastInputFill:G4} 作りたい量 {q.DesiredOutput:G4}");
+            Assert.True(q.LastInputFill > 0, $"需要 0・届く量が正の投入で充足が 0（{q.LastInputFill}）");
+            r.Markets[q.GoodId].Price = p0 * 100.0;   // 盤面：2 か月目の前に採算を正へ
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);   // 2 か月目
+            _out.WriteLine($"  2 か月目 作りたい量 {q.DesiredOutput:G4} 産出 {q.Output:G4}");
+            if (!(q.DesiredOutput > 0)) continue;   // 前提（2 か月目の採算が正）
+            Assert.True(q.Output > 0, $"採算が正へ変わった月に眠った作り手が起きない（産出 {q.Output}）");
+            return;
+        }
+        Assert.Fail($"前提が崩れた：需要 0・在庫が正・採算 0 から正へ変わる眠った作り手が見つからない（試した候補 {tried}）");
+    }
 }

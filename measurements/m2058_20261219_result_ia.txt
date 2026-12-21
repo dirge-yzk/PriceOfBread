@@ -1,0 +1,21 @@
+(2058) c302ia 結果  2026-12-19  署名 Claude Sonnet 5.5
+試験の木の頭 b538b9edd 相当（SimCore は 222b29671 から変化なし）。突然変異の出力は scripts/instruments/c302ia/mutate.sh の台本で再現（使い捨ての木）。
+mu1: 失敗!   -失敗:     6、合格:     0、スキップ:     0、合計:     6、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2: 失敗!   -失敗:     1、合格:    25、スキップ:     0、合計:    26、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
+mu3: 失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu4: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 72 ms - PriceOfBread.Tests.dll (net10.0)
+赤の持ち主：mu1＝A1〜A5・A7（6 本）・mu2＝A5・mu3＝RetiredNameRosterTests・mu4＝FlagLifeTableTests
+--- フルスイート（SKIPINS=1・分けた 5 本）
+# (1426) split suite 木=/d/PoB_work/wt_c302ia HEAD=1cea7523f 2026-12-19 02:28:16
+list-tests Tests(Category!=FullLength)=3888 分け: H1=36 H2=94 I1=345 I2=437 R=2976 分けの和=3888 Tests.Ui=362 和=4250 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 22 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 1383 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 9 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 573 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 13 m 27 s - PriceOfBread.Tests.dll (net10.0) 壁 813 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 15 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 908 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2976、スキップ:     0、合計:  2976、期間: 29 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 1805 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1806 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 2 m 58 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 4 m 48 s - PriceOfBread.Tests.dll (net10.0)
+合計 非 FullLength：3888+362=4250（4251−1）・FullLength 6
+台帳の引けない錨：dfd33d7d0 と HEAD で 1888 のまま（増えない）

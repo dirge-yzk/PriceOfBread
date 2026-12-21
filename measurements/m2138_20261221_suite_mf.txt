@@ -1,0 +1,16 @@
+(2138) c323mf フルスイートの結果（後半・2026-12-21）
+1 回目：木 d06f25e06（事前登録の追記 §R11 まで）。SKIPINS=1 SKIPSCAN=0 で split_suite.sh。起動 04:08:03・止まり 04:18:08（走査の束が赤で STOP＝分けた組は回っていない）。
+  走査の束 287 のうち赤 3＝WriterRatchetTests の軌道の写し 3 行（§R2 の名簿の内）。実測：建設 3480→3571・請求 1191→1223・外交 2646657→3020107＝§R11 の予言（(2132) の線の木の実測）と一致。
+  生の写し：D:/PoB_work/c323mf_work/suite1_scan_stop.txt・suite1_t_scan.txt。
+試験だけの直し：8b402afff（WriterRatchetTests.cs の 3 行・NationalConsciousnessRemovedTests.cs:120 の 1 行を写し直す・SimCore 0 行）。
+2 回目（最後の形）：木 8b402afff。SKIPINS=1 SKIPSCAN=0 で split_suite.sh。起動 04:18:48・終わり 04:58:17。同時に走っていた重い仕事：他の線のビルドと試験（起動の時の dotnet と testhost の数 25）。
+  走査の束（fixed28＋scan）：287 合格・失敗 0。
+  合計：Tests 3959＋Tests.Ui 363＝4322（--list-tests 4322・欠け 0・重複 0）・合格 4319・失敗 2・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・既知）。trx で読んだ。
+  FullLength 6＝6 緑（trx 6＝--list-tests 6）。savetest OK（12 四半期・全 61 か国・最大相対差 0）。leakhunt 完走・保存則違反なし（人口・基礎貨幣ともに説明できない増減 0 四半期）。
+  NationalConsciousnessRemovedTests.T2：緑＝実測が予言の値 212.4980645998473 と一致。
+赤 2 本（§R2 の名簿のとおり・これ以外の赤は 0）
+  PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い（外挿の重み0: False／True）
+  値：不満度の差 0.0045・充足の差 −0.0213・闘争度の差 0.0852＝(2132) の線の木の値と同じ（比 0.21・閾値 0.25）。
+  扱い：tt（0 の 186）の持ち物＝〈0 の 186 が入った木で緑になる見込みの赤〉。この線は PolicyPoliticsTests.cs に触れない。合流が tt を合わせた木の ⓪ で赤 0 を確かめ、赤が残れば mf を保留にする。
+SimCore の差：フルスイートを回した木 8b402afff が枝の頭＝その後の SimCore の変更 0 行＝回し直しは要らない。3deb0a603 からの SimCore の差は Catalog.cs 1 行・goods.json 1 行（799ef1d5a と同じ）。
+軌道の写しの予言（§R11 指摘 2）：4 つとも前の回の値と一致＝ua・cu・zc は試験の盤の軌道も動かしていない。

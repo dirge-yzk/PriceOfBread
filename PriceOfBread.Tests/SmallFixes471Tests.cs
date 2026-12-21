@@ -289,12 +289,12 @@ public class SmallFixes471Tests
 
     // ================================================================ ④ 経-20 予算の下限 ================================================================
 
-    private static (Region region, World w, Pop pop) BudgetBoard(double savings)
+    private static (Region region, World w, Pop pop) BudgetBoard(double savings, bool buyer = false)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
         sim.Run(6);
         var w = sim.World; var region = w.Region;
-        var pop = region.Pops.Where((p, i) => !p.IsSoldier && !p.Closed && p.Size > 100 && i != region.InvestorPopIndex).First();
+        var pop = region.Pops.Where((p, i) => !p.IsSoldier && !p.Closed && p.Size > 100 && i != region.InvestorPopIndex && !(buyer && p.SubsistenceShare > 0)).First();   // (2104) c315ss ㊴ buyer：主食を市場で買う層（自給の割合 0）
         pop.SetSavings(savings);
         return (region, w, pop);
     }
@@ -343,7 +343,7 @@ public class SmallFixes471Tests
         // 残りの予算 −5e4 の POP は、床が無いと shortfall = (desired − 負の予算/値段)×値段 に負の穴の分が乗る＝その分まで借りる。床があると月初に 0 へ止まるので、借りる額は貯蓄 0 の POP と同じ。
         long debtOf(double savings)
         {
-            var (r, w, p) = BudgetBoard(savings);
+            var (r, w, p) = BudgetBoard(savings, buyer: true);   // (2104) c315ss ㊴ 母集合：自給で主食の満ちた農家の層は買う穴が無く借りない＝主食を市場で買う層で見る
             w.Coef.PopDebtDriven = 1; w.Coef.HouseholdCreditMonths = 12;
             p.LastEarnedPerMonth = new MoneyPerMonth(1e9);   // 枠は大きい（借りる額は shortfall で決まる）
             double d0 = p.Debt.Value;

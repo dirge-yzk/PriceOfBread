@@ -56,8 +56,6 @@ public enum TreasuryCat
 
 public enum RegionTier { Core, Integrated, Colonial }
 
-public enum SubsistenceBasisKind : byte { OpeningShare, WarmupShare, Productivity }
-
 public enum Terrain { Plain, WaterMajor, WaterMinor, Hill, Forest, Mountain, Barren }
 
 public enum Basin { Atlantic, Mediterranean, BlackSea, IndianOcean, Pacific, Baltic, RedSea, Caspian }
@@ -98,8 +96,6 @@ public sealed class Pop
     public MoneyPerMonth LastEarnedPerMonth;
     public double[] IdeologyShares = new double[Ideologies.Count];
     public bool Closed;
-    public double SubsistenceBasis;
-    public SubsistenceBasisKind SubsistenceBasisKind;
     [System.NonSerialized] public double SubsistenceShare;
     public bool IsModernElite;
     public bool IsSoldier;
@@ -171,7 +167,7 @@ public sealed class Pop
         if (!double.IsNaN(totalKnown) && !PopWindow.Verify) total = totalKnown;   // (1575) S01-055 呼び手（World.Transfer）が同じ並び・同じ順で求めた和
         else if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
-        if (!(total > 1e-9)) return amount;
+        if (!(total > 0)) return amount;   // 割り算 cum÷total の 0 避け（和が 0 か数でない値なら配らずに返す・(2098) 旧の 1e-9 の崖を消した）
         // (1543) 取り分＝重みの累計の割合の差。累計は total と同じ順に足す＝最後は比 1 で upTo＝amount（配り切る）。
         // 累計は減らない＝取り分の符号は amount と同じ・重み 0 はちょうど 0（旧の〈最後だけ amount−done〉は端数で符号が反転した）。
         double cum = 0, prev = 0;
@@ -200,7 +196,7 @@ public sealed class Pop
                 if (!double.IsNaN(heldKnown)) PopWindow.Check("払い手の保有の合計", heldKnown, held);
             }
             double take = Math.Min(amount, held);
-            if (!(take > 0) || !(held > 1e-9)) return 0;
+            if (!(take > 0)) return 0;   // take＝min(額, 保有)＞0 なら保有≧take＞0（下の割り算は 0 割りにならない・数でない保有は Math.Min が数でない値でここ）・(2098) 旧の保有の床 1e-9 を消した
             if (PopWindow.Verify) PopWindow.GuardWrite("取り立て");
             foreach (var p in payers) { double s = take * (Math.Max(0, p._savings.Value) / held); p._savings -= new MoneyStock(s); moved += s; taken?.Add(s); if (Instruments.On) Instruments.Sav(p, Instruments.SavKind.Take, -s); }
             return moved;
@@ -509,6 +505,8 @@ public sealed class Producer
     public double[]? LandShares;
     public List<Input> Inputs = [];
     public double LastInputFill = 1.0;
+    /// <summary>(b1219 board2 L1) その月に作った量＝計画 Output×その月の届いた比の最小 LastInputFill（新しい状態ではない・2 つの欄の積）。月の締めの後から次の月の供給①の前までは前の月に作った量、供給①の後は計画×前の月の充足の見込み。</summary>
+    internal double MadeOutput => Output * LastInputFill;
     public double LastMaterialFill = 1.0;
     public double Scale = 1.0;
     public double SmoothedMargin;
@@ -709,8 +707,8 @@ public sealed class Region
         double dw = 0.0, e = 0.0;
         foreach (var p in Producers)
         {
-            if (p.GoodId == Catalog.LaborId && p.RecipeName == "水車") dw += p.Output;
-            else if (p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電") e += p.Output;
+            if (p.GoodId == Catalog.LaborId && p.RecipeName == "水車") dw += p.MadeOutput;   // (b1219 board2 L1) 前の月の実際の産出＝作った量
+            else if (p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電") e += p.MadeOutput;
         }
         return HydroEtaOf(h, e / HydroElecPerLabor / HydroSeatLabor, dw / HydroSeatLabor);
     }
@@ -812,7 +810,7 @@ public sealed class Region
     internal double OutputRefValue()
     {
         double g = 0;
-        foreach (var s in Producers) { var good = GoodOf(s.GoodId); if (good is null || good.Tier == GoodTier.Service) continue; g += s.Output * good.RefPrice; }
+        foreach (var s in Producers) { var good = GoodOf(s.GoodId); if (good is null || good.Tier == GoodTier.Service) continue; g += s.MadeOutput * good.RefPrice; }   // (b1219 board2 L1) 作った量
         return g;
     }
     internal void EnsureSites()

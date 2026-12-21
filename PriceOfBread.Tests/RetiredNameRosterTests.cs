@@ -42,6 +42,7 @@ public class RetiredNameRosterTests
         ("DeletedFl1694", new Regex(@"\b(NextCapitalHomeFirst|NextCapitalCoreFirst|DiscoveryCarrierDownstream|ColonyLabelsFromData|MajorityLabelTierOrder)\b", RegexOptions.Compiled), "2026-12-07", "(1694) c205fl 期限を過ぎた旗 5 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedDp1778", new Regex(@"\b(DepositYearsAtBirth|BonanzaDepositYears)\b", RegexOptions.Compiled), "2026-12-10", "(1778) c231dp 鉱物の埋蔵の年数を財のデータ GoodDef.DepositYears へ・鉱物ごとの鉱脈では大鉱床の足しが当たらないので消した（上書き 16 の列 ③・作者「全て推奨で」で推奨を採った）"),
         ("DeletedDh1783", new Regex(@"\bDiscoveryOwnHalfShare\b", RegexOptions.Compiled), "2026-12-11", "(1783) c233dh 2 の 51・発見の自国の項の半分点の係数を消し、1÷その月の国の数（盤面）から導く（作者「全て推奨で」で推奨を採った）"),
+        ("DeletedDc2070", new Regex(@"\b(DiscoveryClockStock|DiscoveryClockWorldPerMonth|DiscoveryOwnHalfPerMonth|ClockStage|OwnCapacity)\b", RegexOptions.Compiled), "2026-12-19", "(2070) c305dc A112 の旗 DiscoveryClockStock を焼き込み、旧の絶対量の時計の道（W0・Am・ClockStage・OwnCapacity）を同じ線で消した（台帳 A112・作者 2026-12-09 ④）"),
         ("DeletedMg1781", new Regex(@"\bMineralGradeFactor\b", RegexOptions.Compiled), "2026-12-11", "(1781) c232mg 0 の 77・鉱脈の品位の配列は残り÷初めの量と膝・床から導けるので消した（セーブに載る状態が 1 本減る・作者「全て推奨で」で推奨を採った）"),
         ("DeletedFk1699", new Regex(@"\b(CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare)\b", RegexOptions.Compiled), "2026-12-08", "(1699) c206fk 期限を過ぎた旗 4 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFm1702", new Regex(@"\b(SummonByInterestShare|RailByRegion|TreatyPortHomeOnly)\b", RegexOptions.Compiled), "2026-12-08", "(1702) c207fm 期限を過ぎた旗 3 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
@@ -85,9 +86,20 @@ public class RetiredNameRosterTests
         ("DeletedJs1931", new Regex(@"\b(JointStockInvestBonus|DiscoveryNeedHalfInstitution|JointStock|JointStockRow)\b|\bDiscoveryField\.Institution\b", RegexOptions.Compiled), "2026-12-12（台帳 A078〈特許〉〈株式会社〉の行を両方廃止）・2026-12-06（名簿 185「固定倍率は全て消す予定」）", "(1931) c272js 株式会社の行と倍率 JointStockInvestBonus（1.6）と制度の分野を消した（World.JointStock・Discovery.JointStockRow・半分点 DiscoveryNeedHalfInstitution ごと）"),
         ("DeletedCb1970", new Regex(@"\b(PrevForeignDebt|AdjustClaims)\b", RegexOptions.Compiled), "2026-12-17", "(1970) c282cb 線 B（名簿 338・339）：債権の差分の配り CapitalMarket.AdjustClaims と前の四半期の外債の写し World.PrevForeignDebt を消した＝債権は四半期の末の合わせ CapitalMarket.AlignClaims の 1 本（作者「全て推奨で」で推奨を採った）"),
         ("DeletedMc1982", new Regex(@"\b(MonthsPerClearing|ClearingsPerYear|_worldImpByGood)\b", RegexOptions.Compiled), "2026-12-17", "(1982) c284dn 上書き 27 (b) ⑤：いつも 1 の単位の助け 2 つと App の書くだけの欄を消した（清算 1 回＝1 か月・年換算は Calendar.MonthsPerYear）。LastTariffRevenuePerClearing は別の名＝単語の境で当たらない"),
+        ("DeletedHc2023", new Regex(@"\b(RevoltIgnitionIntensity|RevoltVoiceFloor|ReactionFromLoss|SerfGateCoversPool|AssimilationRevival)\b", RegexOptions.Compiled), "2026-12-18", "(2023) c292hc 名簿 40・302・上書き 29 (a)③：点火の予定が無く既定 0 の器 5 本（蜂起の点火の示強量・発言権の床・反動を地位の喪失から・農奴の門をプールへ・民族の復興）を旗ごと消した"),
+        ("DeletedEp2027", new Regex(@"\bEduProducersCoexist\b", RegexOptions.Compiled), "2026-12-18", "(2027) c293ep 洗い出し 1212 の 26 番の残り・教区学校と公立学校の並置の器（既定 0）を旗ごと消した（上書き 29 (a)③）"),
         ("DeletedMl1981", new Regex(@"\bSoeSaleMilitancyCeil\b", RegexOptions.Compiled), "2026-12-17", "(1981) c284ml 名簿 303・係数 0 で一度も評価されなかった国営工場の売却の門（資本家の闘争度が高いと売れない）を門ごと消した"),
         ("DeletedCr1989", new Regex(@"\bCurrencyReformCooldown(Months)?\b", RegexOptions.Compiled), "2026-12-17", "(1989) c286cr 名簿 46・278・台帳 S21-23・上書き 28 (d)①：通貨改革の 120 か月の待ち（欄 World.CurrencyReformCooldown と係数 CurrencyReformCooldownMonths）を消した（作者の決まり〈クールダウン禁止〉）"),
         ("DeletedM2_1984", new Regex(@"\b(PoliticalDistanceWeight|OpenBallotReality|PaperFranchiseReality|EffectiveVoice|PoliticalTerm|LawDistance|AxisDistance|CededColonyMilitancy|ColonialUnrestHomeWeight|PrivilegeStripMilitancy|ConscriptGrievanceRate|PushUnrestWeight|MilVoice|MilNation)\b", RegexOptions.Compiled), "2026-12-16（台帳 A103）・2026-12-17", "(1984) c285m2 闘争度の線 2（上書き 27 (c)・名簿 106・117・212・277・279）：法の隔たりの項と係数・関数・直の足し込みの係数・移りの押しの係数・欄 MilVoice と MilNation（MilLoss へ）を消した（作者 12-16「権力の喪失と飢えの 2 つだけ」）"),
+        ("DeletedSr2047", new Regex(@"\bSilverRushEnabled\b", RegexOptions.Compiled), "2026-12-18", "(2047) c299sr A112 旗の寿命の表の 1 件・既定 0 で銀の産地の行を置く道が死んでいた器を旗ごと消し、表のコムストックの銀の行も消した（上書き 30 (c)⑥）"),
+        ("DeletedCd2050", new Regex(@"\bOpeningColonyDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2050) c300cd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈開幕の植民地格の州の支配度を 0 から〉が死んでいた旗を旗ごと焼き込んだ（上書き 30 (c)⑥）"),
+        ("DeletedRd2055", new Regex(@"\bReturnedDominanceFull\b", RegexOptions.Compiled), "2026-12-18", "(2055) c301rd A112 旗の寿命の表の 1 件・既定 1 で旧の道〈内戦の鎮定で返った州の支配度に分離の時の値を持ち越す〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
+        ("DeletedIa2058", new Regex(@"\bInvadeSparesAlly\b", RegexOptions.Compiled), "2026-12-19", "(2058) c302ia A112 旗の寿命の表の 1 件・既定 1 で旧の道〈侵略の門が同盟の相手を見ない〉が死んでいた旗を旗ごと焼き込んだ（上書き 31 (c)②）"),
+        ("DeletedGs2062", new Regex(@"\bFactoryBuildPriceGateScale\b", RegexOptions.Compiled), "2026-12-19", "(2062) c303gs A112 旗の寿命の表の 1 件・既定 1 で本体に 0 の道を読む所が無かった工事の価格の門の混ぜを旗ごと焼き込んだ（上書き 31 (c)②）"),
+        ("DeletedFp2069", new Regex(@"\bFactoryBuildProgress\b", RegexOptions.Compiled), "2026-12-19", "(2069) c305fp 名簿 0 の 162・(2062) c303gs の申し送り：価格水準の引数を読まず FactoryBuildAfford をそのまま返すだけだった工事の進捗の採算の窓口を畳んだ（呼び手は FactoryBuildAfford を直に呼ぶ）"),
+        ("DeletedBg2092", new Regex(@"\bBuildingGoodBundle\b", RegexOptions.Compiled), "2026-12-19", "(2092) c310bg A112 旗の寿命の表の 1 件・既定 1 で旧の鋼の束を旗で選ぶ道が死んでいた建設の束の旗を旗ごと焼き込んだ（上書き 32 (c)③・最小の世界の鋼の組と ConsSteel ほかは残す）"),
+        ("DeletedSs2104", new Regex(@"\b(SubsistenceBasis|SubsistenceBasisKind|PeasantSubsistence|peasantSubsistence|FarmUnemploymentStage2|UnsoldFarmCapacity|StapleEffTech)\b", RegexOptions.Compiled), "2026-12-20", "(2104) c315ss 台帳 A114〈自給を先に〉：割合の基準（Pop の欄 SubsistenceBasis と種類・国の値 PeasantSubsistence と world.json の peasantSubsistence・植民の 0.5）と段 2 の道（失業の段 2・売れ残りの能力・技術の比）を同じ線で消した（A087・旗は足さない）"),
+        ("DeletedFk2078", new Regex(@"\bFactoryBankruptcyEnabled\b", RegexOptions.Compiled), "2026-12-19", "(2078) c307fk A112 旗の寿命の表の 1 件・既定 true で本体に旗 0 の道を読む所が無かった倒産の機構の旗を旗ごと焼き込んだ（上書き 32 (c)③・倒産の機構そのものは残す）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -288,5 +300,21 @@ public class RetiredNameRosterTests
         Assert.Empty(sc.GetMember("F2Lam", all));
         Assert.Empty(sc.GetMember("F2Mn", all));
         Assert.NotEmpty(sc.GetMember("F2Rj", all));   // 対照：反射が欄を見つけられる
+    }
+    /// <summary>(2104) c315ss S14：割合の基準の自給と段 2 の道の名が型と world.json に戻っていない（走査は .cs だけなので反射とデータの文字列で見る）。
+    /// 突然変異 M14＝Model.cs の Pop に SubsistenceBasis を戻す → 赤。対照＝同じ型に SubsistenceShare（作業の欄）が見つかる。</summary>
+    [Fact]
+    public void 自給の割合の基準と段2の名が型とデータに戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        Assert.Empty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceBasis", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceBasisKind", all));
+        Assert.Null(typeof(PriceOfBread.SimCore.Pop).Assembly.GetType("PriceOfBread.SimCore.SubsistenceBasisKind"));
+        Assert.Empty(typeof(PriceOfBread.SimCore.NationConfig).GetMember("PeasantSubsistence", all));
+        foreach (var n in new[] { "FarmUnemploymentStage2", "UnsoldFarmCapacity", "StapleEffTech", "HumanFarmLabor" })
+            Assert.Empty(typeof(PriceOfBread.SimCore.EconomyStep).GetMember(n, all));
+        string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
+        Assert.DoesNotContain("peasantSubsistence", json);
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceShare", all));   // 対照：反射が欄を見つけられる
     }
 }

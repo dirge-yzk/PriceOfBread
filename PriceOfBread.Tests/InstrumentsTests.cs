@@ -427,7 +427,10 @@ public class InstrumentsTests
         try
         {
             Instruments.Configure(dir, null);
-            try { RunMatch(Make(seed), 40, instr: true); }
+            // ★(2098) c312dr 試験だけの直し（㊴・区分＝軌道に依る前提・(1277)(1404)(1423) と同じ型）：越境の計画は既定の閾値 0.5 では稀な事象（基線 3825d9fdc で種 1789〜1830 のうち 1801 の 1 種・最後の四半期だけ）＝
+            //   塵の根の線の軌道では 42 種の全てで 0。盤面の閾値を 0 に置く（CrossBorderStageHeadTests の G3Coef と同じ置き方）＝規則の検査（①〜④と対照の Assert の文と閾値）は変えない。口の写しが漏れればどの種でも 0＝赤のまま。
+            var sim = Make(seed); sim.Coef.CrossBorderOppGapThreshold = 0.0;
+            try { RunMatch(sim, 40, instr: true); }
             finally { Instruments.Configure(null, null); }
 
             var (rh, rr) = Table(System.IO.Path.Combine(dir, "region_s1789.tsv"));

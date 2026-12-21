@@ -1,0 +1,130 @@
+# (2085) 合流（波308）の読み手（m2075/read_m2075.sh の写し）。変えた所：既定の NGB と RMD を m2085 へ直した（この回に採った後）・前の挙動の線の段 rp_paper を CHECKUP=1 の並びへ移し、この回の挙動の線の段 lm_gate（scripts/instruments/c308lm/gate_lm.py）を門の組へ置いた。M と S11 の基準の生は keep_2075（base_ins・a11）。
+# (2075) 合流（波306）の読み手：m2060/read_m2060.sh の写し。この回の M と S11 は既定（NGB＝ng2060_20261219:m2060M・RMD＝measurements/m2060_20261219〔readM・readS11〕・K は keep_1711〔n1〕）で回した。回した後に既定を基線 m2075 へ直した（NGB＝ng2075_20261219:m2075M・RMD＝measurements/m2075_20261219〔S11 の BASE は E:/PoB_work/keep_2075/a11〕）。前の挙動の線の台本 c302tx/paper_tx.py（段 tx_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c306rp の紙の台本 c305rp/paper_read.py（段 rp_paper・事前登録 m2074 の 2.・記録）を置いた。
+# (2064) 合流（波303）：既定の NGB と RMD を基線 m2060 へ直した（NGB＝ng2060_20261219:m2060M・RMD＝measurements/m2060_20261219〔S11 も同じ RMD＝readS11・BASE は E:/PoB_work/keep_2060/a11〕）。この回は挙動の線 0 本で回していない。
+# (2060) 合流（波302）の読み手：m2034/read_m2034.sh の写し。既定（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔S11 は RMD=measurements/m2034_20261218 を渡す＝readS11・BASE は E:/PoB_work/keep_2034/a11〕・K は keep_1711〔n1〕）はそのまま。前の挙動の線の台本 c292rk/paper_rk.py（段 rk_paper）を既定の並びから外して CHECKUP=1 の並びへ移し、この回の挙動の線 c302tx の紙の台本 c302tx/paper_tx.py（段 tx_paper・事前登録 [8]＝州の持ち主の変化の数・記録）を置いた。c302tx が nationgood_s の outputSum を消したので、それを読む c288sk/paper_sk.py（段 sk_paper）を CHECKUP=1 の並びから外した（case の行は残す＝列が無いと KeyError）。
+# (2034) 合流（波295・検診の回）の読み手：m2025/read_m2025.sh の写し。既定を基線 m2025 へ直した（NGB＝ng2025_20261218:m2025M・RMD＝measurements/m2025_20261218〔検診の S11 は RMD=measurements/m2011_20261218 を渡す＝readS11・BASE は前の検診の a11＝E:/PoB_work/keep_2011/a11〕・K は keep_1711〔n1〕のまま）。この回は挙動の線 0 本＝段は m2025 のまま。検診の回なので CHECKUP=1 で古い挙動の線の記録の段も回す。
+# (2025) 合流（波292）の読み手：m2021/read_m2021.sh の写し。既定を基線 m2021 へ直した（NGB＝ng2021_20261218:m2021M・RMD＝measurements/m2021_20261218・K は keep_1711〔n1〕のまま）。前の挙動の線の台本 c291fa/gate_fa.py（段 fa_gate・fa_gate_base）を既定の並び ST0 から外して CHECKUP=1 の並びへ移し、この回の挙動の線 c292rk の紙の台本 c292rk/paper_rk.py（段 rk_paper・事前登録 §10・§13＝G1 通る・R1 1.0・R2 不一致の行は記録）を置いた。
+# (2021) 合流（波291）の読み手：m2016/read_m2016.sh の写し。既定（NGB＝ng2011_20261218:m2011M・RMD＝measurements/m2011_20261218・K は keep_1711〔n1〕）はそのまま。この回の挙動の線 c291fa の紙の台本 c291fa/gate_fa.py（段 fa_gate〔腕〕・fa_gate_base〔基準〕・記録＝門は単体の試験 SelfClaimReturnTests）を足した。検診でない回なので、古い挙動の線の段（dz_gate・mu_gate・sk_paper・cq_gate・nt_paper・fi_paper・pb_read・cr_head・cr_head_base・pb_hollow・nonseat）は既定の並び ST0 から外した（case の行は残す＝検診の回は CHECKUP=1 で並びへ戻す）。
+# (2016) 合流（波290・検診の回）の読み手：m2011/read_m2011.sh の写し。既定を基線 m2011 へ直した（NGB＝ng2011_20261218:m2011M・RMD＝measurements/m2011_20261218〔検診の S11 は RMD=measurements/m1964_20261217 を渡す＝readS11・BASE は前の検診の a11＝E:/PoB_work/keep_1964/a11〕・K は keep_1711〔n1〕のまま）。この回は挙動の線が 0 本（sb・wk は記録して返した）＝前の挙動の線の台本 c289dz/gate_dz.py・c289mu/gate_mu.py は記録として残し、検診の回なので古い挙動の線の記録の段（c288sk/paper_sk.py〔sk_paper〕・c288cq/gate_cq.py〔cq_gate〕・c287nt/paper_nt.py〔nt_paper〕・c287fi/paper.py〔fi_paper〕・c286pb/read_pb.py〔pb_read〕・c286cr/head_cr.py〔cr_head・cr_head_base〕）も回す。環境 ST で段の並びを渡せる（渡した時は invreason を足さない）。
+# (2011) 合流（波289）の読み手：m2006/read_m2006.sh の写し。既定を基線 m2006 へ直した（NGB＝ng2006_20261217:m2006M・RMD＝measurements/m2006_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c288sk/paper_sk.py・c288cq/gate_cq.py）を外し、この回の挙動の線の台本（c289dz/gate_dz.py〔段 dz_gate〕・c289mu/gate_mu.py〔段 mu_gate〕）を置いた。
+# (2006) 合流（波288）の読み手：m2000/read_m2000.sh の写し。既定を基線 m2000 へ直した（NGB＝ng2000_20261217:m2000M・RMD＝measurements/m2000_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c287nt/paper_nt.py・c287fi/paper.py の 2 段）を外し、この回の挙動の線の台本（c288sk/paper_sk.py・c288cq/gate_cq.py）を置いた。
+# (2000) 合流（波287）の読み手：m1994/read_m1994.sh の写し。既定を基線 m1994 へ直した（NGB＝ng1994_20261217:m1994M・RMD＝measurements/m1994_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c286pb/read_pb.py・c286cr/head_cr.py の 2 段）を外し、この回の挙動の線の紙の台本 c287nt/paper_nt.py（段 nt_paper・門 G1）と c287fi/paper.py（段 fi_paper・記録）を置いた（c286pb/hollow_regions.py の段 pb_hollow は空洞の読み手として残す）。
+# (1994) 合流（波286）の読み手：m1988/read_m1988.sh の写し。既定を基線 m1988 へ直した（NGB＝ng1988_20261217:m1988M・RMD＝measurements/m1988_20261217〔readM・readS11 とも同じ所〕・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c285m2/gate_m2.py・c285fo/paper.py・paper2.py）を外し、この回の挙動の線の台本を置いた：pb の c286pb/read_pb.py（段 pb_read・その pair だけの判定＝M と S11 の和の判定は合流が別に回す）・c286pb/hollow_regions.py（段 pb_hollow）・cr の c286cr/head_cr.py（段 cr_head・cr_head_base）。
+# (1988) 合流（波285・検診の回）の読み手：m1983/read_m1983.sh の写し。既定を基線 m1983 へ直した（NGB＝ng1983_20261217:m1983M・RMD＝measurements/m1983_20261217〔S11 は RMD=measurements/m1964_20261217 を渡す＝readS11〕・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c283ns/paper.py・c284nv/nsrate.py）を外し、この回の挙動の線の台本を置いた：m2 の gate_m2.py（段 gate_m2・S11 は環境 MINS〔M の生〕で --pool D:/PoB_work/keep_1983/base_ins,$MINS,1 を渡す＝S1 を 20 種の和で判定）・fo の paper.py（段 fo_paper）・paper2.py（段 fo_paper2・種 1〜10 だけ）。
+# (1983) 合流（波284）の読み手：m1979/read_m1979.sh の写し。既定を基線 m1979 へ直した（NGB＝ng1979_20261217:m1979M・RMD＝measurements/m1979_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線 mg の台本（c283mg/paper_mg.py の 2 段）を外し、この回の挙動の線 nv の計器の読み c284nv/nsrate.py（段 nsrate）を入れた（c283ns/paper.py と m1969/nonseat.py は nv の申し送りどおり残す）。
+# (1979) 合流（波283）の読み手：m1974/read_m1974.sh の写し。既定を基線 m1974 へ直した（NGB＝ng1974_20261217:m1974M・RMD＝measurements/m1974_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c282cb/paper.py）を外し、この回の挙動の線の紙の台本 c283ns/paper.py（段 ns_paper）と c283mg/paper_mg.py（段 mg_paper・mg_paper_base）を入れた（m1969/nonseat.py は記録として残す）。
+# (1974) 合流（波282）の読み手：m1969/read_m1969.sh の写し。既定を基線 m1969 へ直した（NGB＝ng1969_20261217:m1969M・RMD＝measurements/m1969_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c281ep/epi_chain.py・c281ss/paper.py）を外し、この回の挙動の線 c282cb の紙の台本 c282cb/paper.py を入れた（m1969/nonseat.py は記録として残す）。
+# (1969) 合流（波281）の読み手：m1964/read_m1964.sh の写し。既定を基線 m1964 へ直した（NGB＝ng1964_20261217:m1964M・RMD＝measurements/m1964_20261217・K は keep_1711〔n1〕のまま）。前の挙動の線の台本（c280sz/seize_paper.py・c279fb/read_fb2.py・c275ff/gate_ff2.py・c273ff/gate_ff.py・c275fw/flows_gate.py）を外し、この回の挙動の線の台本 c281ep/epi_chain.py（段 epi）・c281ss/paper.py（段 ss_paper）と合流の m1969/nonseat.py（段 nonseat）を置いた（c240pf/floor_priced.py・m1738/discread.py・戦争の数の行は残す）。
+# (1964) 合流（波280・検診の回）の読み手：m1960/read_m1960.sh の写し。既定を基線 m1960 へ直した（NGB＝ng1960_20261216:m1960M・RMD＝measurements/m1960_20261216〔S11 は RMD=measurements/m1947_20261216 を渡す＝readS11〕・K は keep_1711〔n1〕のまま）。この回の挙動の線 c280sz の紙の台本 c280sz/seize_paper.py（段 seize）を足し、検診の回なので古い挙動の線の記録の段（c279fb/read_fb2.py・c275ff/gate_ff2.py・c273ff/gate_ff.py・種 1〜10 だけ c275fw/flows_gate.py）も回す。
+# (1960) 合流（波279）の読み手：m1949/read_m1949.sh の写し。変えたのは末の前の挙動の線の台本だけ＝c275ff/gate_ff2.py・c273ff/gate_ff.py・c275fw/flows_gate.py を外し、この回の挙動の線 c279fb の門の台本 c279fb/read_fb2.py（段 read_fb2）を置いた。既定（NGB・RMD・K）は基線 m1947 のまま。
+# (1949) 合流（波276）の読み手：m1947/read_m1947.sh と同じ段を、段ごとに同時に回す形（上書き 26 (f)・D:/PoB_work/spare_1205/speed2x_1216.md §4 の (a)(b)）。
+#   段の中身（命令と引数と出力のファイル）は read_m1947.sh と同じ。変えたのは回し方の 2 点だけ：
+#   (a) 段を P 本（既定 6）同時に回す（xargs -P）。門の組（止める線・NG・本国の破綻・跳び・空洞化・名目 GDP 0・前の挙動の線の門）を並びの先に置き、記録の組を後に置く。段は互いの出力を読まない（ng.sh の中は順のまま）。
+#   (b) stop906 を別に回さない。stoplines1330.sh は stoplines1002.sh→stoplines906.sh をそのまま呼び、頭の節はバイトで同じ＝stop1330.txt の〈== 記録（1002・〉の行の前までを stop906.txt に切り出す。
+#       違いは 1 行だけ：stop906 の中の fixgate の行は一時ファイルの名（…/stop1330.txt.fixrows.txt）を書く（旧は …/stop906.txt.fixrows.txt）。stop906.log は書かない。
+#   既定を基線 m1947 へ直した（NGB＝ng1947_20261216:m1947M・RM＝measurements/m1947_20261216〔readM・readS11〕・K は E:/PoB_work/keep_1711〔n1〕のまま）。
+#   末の前の挙動の線の台本（c275ff/gate_ff2.py・c273ff/gate_ff.py・c275fw/flows_gate.py）は (1947) の物のまま＝次の合流はこの回の挙動の線の台本へ替える（c240pf/floor_priced.py・m1738/discread.py・戦争の数の行は残す）。
+#   照合（(1949)）：keep_1947/base_ins を INS と BASE の両方に渡して read_m1947.sh と同じ引数で回し、出力を突き合わせた（measurements/m1949_20261216/fastread_check.txt）。
+#   使い方: bash read_m1949.sh <ins（D:/ か E:/ の形）> <成績表（D:/ の形・無ければ -）> <基準の成績表（measurements/ の名）> <基準の生（D:/ か E:/ の形）> <タグ> <出力フォルダ（D:/ の形）> <種の起点 1|11>
+#   環境：P（同時の本数・既定 6）・K・NGB・RMD（stop の基準を写す元・既定 measurements/m1947_20261216）・COPYBASE（既定 1）。
+#   頭で CARD と BCARD の在るかを確かめ、無ければ 4 で止まる（写す時もこの確かめを残す）。焼き込んだ旗を 0 にして回す行は無い。
+#   段ごとの rc と始めと終わりの時刻は <出力>/stages.txt（終わった順）。最後に READDONE。
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
+if [ "${1:-}" = __stage ]; then
+  N=$2; cd "$R"
+  T0=$(date '+%T')
+  case $N in
+    stop1330) bash "$S/c139sl/stoplines1330.sh" "$INS" "$OUT/stop1330.txt" "$SB" > "$OUT/stop1330.log" 2>&1 ;;
+    ng) bash "$S/ng.sh" "$INS" "$TAG" "$OUT/ng" rd:$R/measurements/$NGB > "$OUT/ng.txt" 2>&1 ;;
+    home) python -X utf8 -I "$S/brk693/home_break.py" arm=$INS base=$BASE n1=$K/n1 --test arm > "$OUT/home_break.txt" 2>&1 ;;
+    lm_gate) python -X utf8 -I "$S/c308lm/gate_lm.py" "$BASE" "$INS" $SB > "$OUT/lm_gate.txt" 2>&1 ;;
+    rp_paper) python -X utf8 -I "$S/c305rp/paper_read.py" "$OUT/rp_paper.txt" "$BASE" $SB 10 "$INS" > "$OUT/rp_paper.log" 2>&1 ;;
+    tx_paper) python -X utf8 -I "$S/c302tx/paper_tx.py" "$BASE" "$INS" $SB 10 > "$OUT/tx_paper.txt" 2>&1 ;;
+    rk_paper) python -X utf8 -I "$S/c292rk/paper_rk.py" "$BASE" "$INS" $SB 10 --tables prodcap,recipeout,sinkgood,slotcmp > "$OUT/rk_paper.txt" 2>&1 ;;
+    fa_gate) python -X utf8 -I "$S/c291fa/gate_fa.py" "$INS" $SB 10 > "$OUT/fa_gate.txt" 2>&1 ;;
+    fa_gate_base) python -X utf8 -I "$S/c291fa/gate_fa.py" "$BASE" $SB 10 > "$OUT/fa_gate_base.txt" 2>&1 ;;
+    dz_gate) python -X utf8 -I "$S/c289dz/gate_dz.py" "$BASE" "$INS" $SB 10 > "$OUT/dz_gate.txt" 2>&1 ;;
+    mu_gate) python -X utf8 -I "$S/c289mu/gate_mu.py" "$BASE" "$INS" $SB 10 > "$OUT/mu_gate.txt" 2>&1 ;;
+    sk_paper) python -X utf8 -I "$S/c288sk/paper_sk.py" "$BASE" "$INS" $SB 10 > "$OUT/sk_paper.txt" 2>&1 ;;
+    cq_gate) python -X utf8 -I "$S/c288cq/gate_cq.py" "$BASE" "$INS" $SB > "$OUT/cq_gate.txt" 2>&1 ;;
+    nt_paper) python -X utf8 -I "$S/c287nt/paper_nt.py" "$BASE" "$INS" $SB 10 > "$OUT/nt_paper.txt" 2>&1 ;;
+    fi_paper) python -X utf8 -I "$S/c287fi/paper.py" "$BASE" "$INS" $SB 10 > "$OUT/fi_paper.txt" 2>&1 ;;
+    pb_read) python -X utf8 -I "$S/c286pb/read_pb.py" --pair "$BASE" "$INS" $SB-$SE --out "$OUT/pb_read.txt" > "$OUT/pb_read.log" 2>&1 ;;
+    cr_head) python -X utf8 -I "$S/c286cr/head_cr.py" "$INS" $(seq $SB $SE) > "$OUT/cr_head.txt" 2>&1 ;;
+    cr_head_base) python -X utf8 -I "$S/c286cr/head_cr.py" "$BASE" $(seq $SB $SE) > "$OUT/cr_head_base.txt" 2>&1 ;;
+    pb_hollow) python -X utf8 -I "$S/c286pb/hollow_regions.py" $(for s in $(seq $SB $SE); do echo "$INS/region_s$s.tsv"; done) --min 20 --pop 1 --list > "$OUT/pb_hollow.txt" 2>&1 ;;
+    nonseat) python -X utf8 -I "$S/m1969/nonseat.py" "$BASE" "$INS" $SB 10 > "$OUT/nonseat.txt" 2>&1 ;;
+    holres) python -X utf8 "$S/hol/an_h2.py" "$INS" -v4 -res > "$OUT/hol_v4res.txt" 2>&1 ;;
+    holbase) python -X utf8 "$S/hol/an_h2.py" "$BASE" -v4 > "$OUT/hol_v4_base.txt" 2>&1 ;;
+    gdpz) python -X utf8 -I "$S/m808/gdp_zero10.py" arm=$INS base=$BASE > "$OUT/gdp_zero10.txt" 2>&1 ;;
+    hol) python -X utf8 "$S/hol/an_h2.py" "$INS" -v4 > "$OUT/hol_v4.txt" 2>&1 ;;
+    popjump) python -X utf8 -I $S/m1017/popjump1017.py B=$INS base=$BASE N1=$K/n1 > "$OUT/popjump.txt" 2>&1 ;;
+    pxjump) python -X utf8 -I $S/c11fl/pxjump.py arm=$INS base=$BASE n1=$K/n1 > "$OUT/pxjump.txt" 2>&1 ;;
+    plvl) python -X utf8 -I "$S/brk693/plvl_seeds.py" "$INS" > "$OUT/plvl.txt" 2>&1 ;;
+    paper_cr) python -X utf8 -I "$S/c240cr/paper_cr.py" "$BASE" $SB 10 "$INS" > "$OUT/paper_cr.txt" 2>&1 ;;
+    read_tt) python -X utf8 -I "$S/c260tt/read_tt.py" "$BASE" "$INS" --seed0 $SB > "$OUT/read_tt.txt" 2>&1 ;;
+    read_sr) python -X utf8 -I "$S/c261sr/read_sr.py" "$BASE" "$INS" --seed0 $SB > "$OUT/read_sr.txt" 2>&1 ;;
+    gtread) python -X utf8 -I "$S/c206gt/gtread.py" "$BASE" "$INS" $SB > "$OUT/gtread.txt" 2>&1 ;;
+    rec_merch) python -X utf8 -I "$S/m1825/rec_merch.py" base="$BASE" arm="$INS" sb=$SB > "$OUT/rec_merch.txt" 2>&1 ;;
+    rec_gdp) python -X utf8 -I "$S/m1799/rec_split.py" gdp base=$BASE arm=$INS > "$OUT/rec_gdp.txt" 2>&1 ;;
+    rec_pband) python -X utf8 -I "$S/m1799/rec_split.py" pband base=$BASE arm=$INS > "$OUT/rec_pband.txt" 2>&1 ;;
+    rec_fc) python -X utf8 -I "$S/m1802/rec_fc.py" "$INS" $SB $SE arm > "$OUT/rec_fc.txt" 2>&1 ;;
+    floor_priced) python -X utf8 -I "$S/c240pf/floor_priced.py" arm="$INS" base="$BASE" > "$OUT/floor_priced.txt" 2>&1 ;;
+    capabroad) python -X utf8 -I $S/m1585/cap_abroad.py "$BASE" "$INS" "$SB" 10 > "$OUT/capabroad.txt" 2>&1 ;;
+    trade186) python -X utf8 -I $S/m186/an_trade186.py t "$INS" > "$OUT/trade186.txt" 2>&1 ;;
+    ukdef) python -X utf8 -I "$S/m975/ukdef975.py" "$INS" "$SB" > "$OUT/ukdef.txt" 2>&1 ;;
+    wars) SB=$SB python -X utf8 -I "$S/m1425/lk_gate_r.py" "$INS" 10 --wars-only > "$OUT/wars.txt" 2>&1 ;;
+    warcount) python -X utf8 -I "$S/c202uw/warcount.py" "$BASE" "$INS" $SB > "$OUT/warcount.txt" 2>&1 ;;
+    rebirth) python -X utf8 -I "$S/m1680/rebirth.py" "$INS" $SB 10 > "$OUT/rebirth.txt" 2>&1 ;;
+    rebirth_base) python -X utf8 -I "$S/m1680/rebirth.py" "$BASE" $SB 10 > "$OUT/rebirth_base.txt" 2>&1 ;;
+    natcount) python -X utf8 -I "$S/m1680/natcount.py" "$BASE" "$INS" $SB 10 > "$OUT/natcount.txt" 2>&1 ;;
+    formcount) python -X utf8 -I "$S/m1684/formcount.py" "$BASE" "$INS" $SB 10 > "$OUT/formcount.txt" 2>&1 ;;
+    ally_runs) python -X utf8 -I "$S/m1703/ally_runs.py" "$INS" $SB 10 > "$OUT/ally_runs.txt" 2>&1 ;;
+    invreason) python -X utf8 -I "$S/m1713/invreason.py" "$BASE" "$INS" $SB 10 > "$OUT/invreason.txt" 2>&1 ;;
+    discread) python -X utf8 -I "$S/m1738/discread.py" "$BASE" "$INS" $SB 10 > "$OUT/discread.txt" 2>&1 ;;
+    *) echo "知らない段: $N"; exit 9 ;;
+  esac
+  RC=$?
+  echo "$N rc=$RC $T0 $(date '+%T')" >> "$OUT/stages.txt"; echo "$N rc=$RC"
+  exit 0
+fi
+D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
+INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
+K=${K:-E:/PoB_work/keep_1711}
+NGB=${NGB:-ng2085_20261219:m2085M}
+RMD=${RMD:-measurements/m2085_20261219}
+P=${P:-6}
+SE=$((SB+9))
+if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
+ls "$R/measurements/$BCARD" > /dev/null 2>&1 || { echo "基準の成績表が無い: measurements/$BCARD"; exit 4; }
+mkdir -p "$OUT"; rm -f "$OUT/stages.txt"
+echo "args INS=$INS CARD=$CARD BCARD=$BCARD BASE=$BASE TAG=$TAG OUT=$OUT SB=$SB K=$K NGB=$NGB $(date '+%F %T')" > "$OUT/args.txt"
+cat "$OUT/args.txt"
+[ -d "$K/n1" ] || { echo "K/n1 が無い: $K/n1"; exit 3; }
+cd "$R"
+if [ "${COPYBASE:-1}" = 1 ]; then RM=$R/$RMD; RN=$R/measurements/m1487_20261201/readN1; RD=$RM/$([ "$SB" = 11 ] && echo readS11 || echo readM)
+  for t in stop906 stop1330; do cp "$RD/$t.txt" "$OUT/${t}_base.txt"; cp "$RN/$t.txt" "$OUT/${t}_n1.txt"; done; echo "stop base copied from $RD・$RN"; fi
+if [ "$CARD" != "-" ]; then
+  [ -f "$CARD.cost" ] && grep -h "推定" "$CARD.cost" > "$OUT/cost.txt" 2>&1
+  python -X utf8 -I - "$CARD" "$R/measurements/$BCARD" > "$OUT/card_difflines.txt" <<'PY'
+import sys
+a=[l.rstrip(b'\r') for l in open(sys.argv[1],'rb').read().split(b'\n') if b'SOURCE-HASH' not in l]
+b=[l.rstrip(b'\r') for l in open(sys.argv[2],'rb').read().split(b'\n') if b'SOURCE-HASH' not in l]
+print(sum(1 for x,y in zip(a,b) if x!=y)+abs(len(a)-len(b)), len(a), len(b))
+PY
+fi
+export R S INS BASE TAG OUT SB SE K NGB
+# 門の組（長い順）→ 記録の組（長い順）。種 1〜10 だけの段は SB=1 の時だけ並べる。
+ST0="stop1330 ng home lm_gate holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
+[ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 rp_paper tx_paper rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
+if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; [ "$SB" = 1 ] && ST="$ST invreason"; fi
+printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
+[ -f "$OUT/stop1330.txt" ] && python -X utf8 -I - "$OUT/stop1330.txt" "$OUT/stop906.txt" <<'PY'
+import sys
+b=open(sys.argv[1],'rb').read()
+k=b.find('\n== 記録（1002・'.encode('utf-8'))
+if k<0: print('stop906 の切り出し: 印が無い'); sys.exit(5)
+open(sys.argv[2],'wb').write(b[:k+1])
+print('stop906 rc=0（stop1330.txt の頭から切り出した）')
+PY
+echo READDONE

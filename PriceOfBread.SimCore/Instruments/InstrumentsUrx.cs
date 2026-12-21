@@ -94,9 +94,9 @@ public static partial class Instruments
         double targetPre = 1.0 / (1.0 + DetMath.Exp(-z));
         double target = targetPre, cur = urban.Size / total, cap = 1.0;
         bool capBound = false;
-        // 流れは旗 UrbanFlowReal に従い Run と同じ式〔履歴 InstrumentsUrx.cs#11〕
+        // 流れは Run と同じ式〔履歴 InstrumentsUrx.cs#11〕
         var mv = PopDecision.MigrationValues(region, coef, rural, urban);
-        double flow = coef.UrbanFlowReal > 0 ? (mv.Gsym > 0 ? coef.Mobility * mv.Gsym * rural.Size : coef.Mobility * mv.Gsym * urban.Size) : coef.Mobility * (target - cur) * total;
+        double flow = coef.Mobility * (target - cur) * total;
         bool serf = false, famine = false;
         if (flow > 0)
         {

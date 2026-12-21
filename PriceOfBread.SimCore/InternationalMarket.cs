@@ -56,11 +56,12 @@ public sealed partial class InternationalMarket
         {
             var rr = r ?? w.Regions[ri];
             foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051 州×財の売り手の候補の一覧から引く（売る条件は毎回確かめる）
-                if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.Output);
+                if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.MadeOutput);   // (b1219 board2 L1) 売上は作った量の比で分ける
         }
+        bool insOn = Instruments.On; if (r is not null && insOn) Instruments.ProdGuardSales(w, r, totalOut, amount);   // (2102) c314lb 版 5 の 4-2：商人の道と塵の桁の作った量の和の数え（計器だけ）・計器の旗は関数で 1 回読む（下の割りの輪と同じ値＝走りの中で変わらない・OnDoubleReadScan の表の 4 回のまま）
         var to = new List<Pop>(); List<double>? wt = null;
         double stateCut = 0;
-        if (totalOut > 1e-9)
+        if (totalOut > 0)   // 割り算 Output÷totalOut の 0 避け（数でない値は商人の道へ）・(2098) 旧の 1e-9 の崖を消した
         {
             wt = [];
             for (int ri = 0; ri < nr; ri++)
@@ -69,9 +70,9 @@ public sealed partial class InternationalMarket
                     foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051
                 {
                     if (!Sells(pr, rr, goodId)) continue;
-                    double amt = amount * (Math.Max(0, pr.Output) / totalOut);
+                    double amt = amount * (Math.Max(0, pr.MadeOutput) / totalOut);
                     if (!(amt > 0)) continue;
-                    bool insOn = Instruments.On;
+                    // (2102) c314lb 計器の旗 insOn は上（売り手の和の後）で 1 回読む
                     if (insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);
                     double rent = EconomyStep.RentShareOf(pr, rr, coef) * amt;
                     double wages = amt - rent;
@@ -116,11 +117,11 @@ public sealed partial class InternationalMarket
     {
         var m = r.Markets[g];
         m.LastDemand += want;
-        if (m.Stock <= 1e-9 || m.Price <= 1e-9) return 0;
+        if (m.Price <= 0) return 0;
         double buy = Math.Min(m.Stock, want);
         double pay = buy * m.Price;
         if (buyer is not null && pay > buyer.Savings.Value) { pay = Math.Max(0, buyer.Savings.Value); buy = pay / m.Price; }
-        if (buy <= 1e-9) return 0;
+        if (buy <= 0) return 0;
         m.Stock -= buy;
         m.LastSold += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
         if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // stproc_s の受け口（中で Instruments.On を読む）

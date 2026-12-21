@@ -21,8 +21,6 @@ public static class Ideologies
 
         double royalPrivilege = PowerShares.PrivilegeIntact(w);
         double royalPatronage = PowerShares.StatePatronage(w);
-        double privLoss = w.Coef.ReactionFromLoss > 0 ? 1.0 - PowerShares.PrivilegeIntact(w) : 0;
-        if (!(privLoss >= 0 && privLoss <= 1)) privLoss = 0;
         int dSeen = 0;
         var split = CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;
@@ -35,13 +33,7 @@ public static class Ideologies
             double cons = p.Consciousness, mil = disc;   // 思想は D だけ（闘争度を読まない）
             double conserv = PoliticalQuantities.Clamp01(rich / 2.0);
             double prog = 1.0 - conserv;
-            if (w.Coef.ReactionFromLoss > 0)
-            {
-                double gate = (p.Closed || p.IsSoldier) ? 1.0 : PoliticalQuantities.Clamp01(1.0 - cons);
-                r[1] += 2.0 * mil * w.Coef.ReactionFromLoss * privLoss * gate;
-            }
-            else
-                r[1] += 2.0 * mil * conserv;
+            r[1] += 2.0 * mil * conserv;
             if (split is null) r[2] += 2.5 * cons * prog;
             else
             {

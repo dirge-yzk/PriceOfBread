@@ -1,0 +1,13 @@
+(2130) c321mu 突然変異の表（基線 c3fc7e216・使い捨ての写しの木・台本 scripts/instruments/c321mu/mut.py と runmut.sh と runm45.sh・生 D:/PoB_work/c321mu_work/out_*.txt）
+変異	内容	予言	結果（赤の Assert）
+基線	無し	緑	TaxChainMechanismTests 4 本＋MadeOutputClearingTests 3 本＝7 本合格
+τ1	Politics.cs 寄せの行を消す	段3と4_参照点… :125	:125 赤（参照点 0.5・期待 0.488）＝一致
+τ2	LivingRef を NeedFill へ一気に置く	:125	:125 赤（0.1・期待 0.488）＝一致（前提 :115 は緑）
+τ3	EconomyStep.cs RemainingBudget を Size×1e6	段2 :106	:106 赤（0.2601→0.2602）＝一致（前提 :105 は緑）
+τ4	Fiscal.cs 徴収の Transfer を飛ばす	段1 の貯蓄の Assert	:51 赤（差 1999・徴収 1832/月）＝一致。事前登録の :53 は誤記で、実際の行は :51（`drop >= 0.5*3*paid`）。:49 の徴収の Assert は緑
+M4	LivingRefSpeed=1.0（m2122 の再取り）	m2122 の理由＝本体	:115 の前提（速度が 0〜1 の内）で赤。本体 :125 には届かない（速度 1 なら期待も 0.1）
+M5	LivingRefSpeed=0.0	同上	:115 の前提で赤
+μ1	madeAtClearing を常に偽	試験 D 本体 :175	本体 bad==0 で赤（141/6046）。m2127 の 141/6046 と一致＝取り直しは無し
+μ2	:2051 の条件を消す	同上	本体で赤（125/6042）。m2127 と一致
+ν	試験側：本体の確かめ（rel・bad・checkedN++）を母集合の中だけに絞る	新しい対照	対照 :174 の新しい式で赤（母集合の外で確かめた件数＝0・調べた全件 116・母集合 116）。本体は緑のまま
+注：基線の試験 D の出力（lagBoards・checkedN・bad）は μ1・μ2 の失敗の文に bad/checkedN が出る形で残す（out_mu1.txt・out_mu2.txt）。基線の対照は checkedN−lagBoards≥1 で緑（7 本合格）。

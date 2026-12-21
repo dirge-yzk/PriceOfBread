@@ -55,8 +55,8 @@ public sealed class ProductionStats
                     ? p.BuysLabor && (p.Output > qtyEps || p.BuiltScale > 1e-9)
                     : p.Output > qtyEps;
                 if (counted) facCnt[gi]++;
-                cap[gi] += p.Capacity; outp[gi] += p.Output; inpFillW[gi] += p.Output * p.LastMaterialFill;
-                if (p.IsRgo) prodRgo[gi] += p.Output; else prodFac[gi] += p.Output;
+                cap[gi] += p.Capacity; outp[gi] += p.MadeOutput; inpFillW[gi] += p.MadeOutput * p.LastMaterialFill;   // (2102) c314lb 稼働率と素材の充足の重みは作った量（計画×その月の届いた比）
+                if (p.IsRgo) prodRgo[gi] += p.MadeOutput; else prodFac[gi] += p.MadeOutput;   // (2102) c314lb 生産量は作った量（:41 の m.LastProduced と和が合う）
             }
         }
         return new ProductionStats

@@ -1,0 +1,7 @@
+(2020) c291ns 突然変異（使い捨ての木・手で戻した）
+足した試験：NsrateV1FillTests.V1_（計器とエンジンの一致）・S_（助け手の率が充足 0.5 の盤面でエンジンの率に戻る・相手の v が正の作り手 10 以上の候補）
+M1 InstrumentsNsrate.NsrateV1 の LastInputFill を外す → V1_ 赤（絞った束 25 本中 1 本）
+M2 StateBuildSignalTests.SteerNonSeatSet の Val の LastInputFill を外す
+   足す前：既存の SteerNonSeatSet を使う試験（NonSeat 系・StateBuildSignalTests・InstrumentsViTests・BuildFillOutsideTests の束 25 本）は全て緑＝穴
+   S_ を足した後：S_ が赤・他は緑（V1_ は計器側なので緑）
+書き換えた既存の試験：0 本

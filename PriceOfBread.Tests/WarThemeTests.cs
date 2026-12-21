@@ -78,12 +78,15 @@ public class WarThemeTests
         var sim = new MultiNationSim(FourNations(), seed: 1789);
         var c = sim.Coef;
         sim.Run(120);
+        // ★(2098) c312dr 試験だけの直し（㊴・区分＝母集合の取り違え）：同期の月の中で講和した国は、同期の後は交戦していないが同期の後の戦死で兵士が動く＝同期の前に交戦中の国も外す（比べる式・許し・Assert の文は変えない）
+        var warBefore = new System.Collections.Generic.HashSet<Power>();
+        foreach (var x in sim.Diplomacy.Wars) { warBefore.Add(x.A); warBefore.Add(x.B); }
         sim.Diplomacy.Step(c, month: 1);   // 同期（四半期の境でない月）
         int withFleet = 0;
         foreach (var n in sim.Nations)
         {
             var w = n.World; var p = w.SelfPower!;
-            if (sim.Diplomacy.Wars.Exists(x => x.A == p || x.B == p)) continue;   // 交戦中＝同期の後の戦死で兵士が動く
+            if (warBefore.Contains(p) || sim.Diplomacy.Wars.Exists(x => x.A == p || x.B == p)) continue;   // 交戦中＝同期の後の戦死で兵士が動く
             double denom = EconomyStep.FleetGaugeDenominator(w.Regions[0], w.Coef);
             Assert.True(denom > 0, "前提が崩れた：換算分母が無い");
             double hulls = 0; foreach (var u in EconomyStep.FleetHeldUnits(w, w.Coef)) hulls += u;

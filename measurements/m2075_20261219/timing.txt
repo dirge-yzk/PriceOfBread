@@ -1,0 +1,14 @@
+plan_start 12-19 10:20 lines 10:24〜11:15 merge_start 12-19 11:17
+suite0 start 12-19 11:21 tree=d68e0cdb5
+suite0 end 12-19 11:43（4260・赤 0）
+armz start 12-19 11:43 tree=d246d9a86 free_E=62G
+M start 12-19 11:43 tree=d68e0cdb5 free_D=44G
+M end 12:12（推定 231.2 秒）
+readM start 12:14
+b5 start 12:14 E:
+armz end 12:15 判定: 恒等
+S11 start 12:16 E:
+b5 end 12:24
+S11 end 12:34
+readS11 start 12:34
+消した古い keep 12:39：D:/PoB_work/keep_2060/base_ins（32GB）・E:/PoB_work/keep_2060/a11（20GB）

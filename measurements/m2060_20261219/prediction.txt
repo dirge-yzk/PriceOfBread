@@ -1,0 +1,48 @@
+(2060) 合流（波302・上書き 31 の 2 波目）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-19 03:58・基点 dfd33d7d0（基線 m2025 のまま）
+
+[0] 指示から外れる所（先頭）
+- S11 を回す。計画の担当の頭は〈S11 は回しません（検診の波305）〉。だが作者のセッションの段 ⓪⁗″（計画の担当の頭より先に効く）は〈この波の挙動の線が全て〈門の型：単体〉なら S11 を回さない〉で、tx の事前登録は〈門の型：〈世界〉〉と名乗る＝S11 を回す側に当たる。
+  重い仕事 2 本の枠の内で、腕 Z が段 2 なので M の後に起こす（段 ③）。基準は b10s11_20261218_m2025_ins・a11 は E:/PoB_work/keep_2034/a11・readS11 の基準は measurements/m2034_20261218/readS11。
+
+[1] 入れる線と順：予言 → c302ia (2058・頭 97c6d126d) → c302fw (2059・頭 bff10b0b3)＝木 A（腕 Z の木）→ c302tx (2057・頭 db6b47772)＝木 B（⓪・M・S11・素の 5 種の木）。
+    外す線：無い（3 本とも反証役の〈高〉は 0。tx の腕の前の反証役の〈中〉1 件は線の記録 result_back.txt [A] に追記で入っている）。
+    挙動の線は tx の 1 本＝⓪⁗′ の測り直しは要らない。
+    消す名前：ia の InvadeSparesAlly は origin/c302tx の足した行に 1（事前登録の文 [13] の中だけ・コードは 0）・origin/c302fw に 0。tx の outputSum（nationgood_s の列）は origin/c302ia・origin/c302fw の足した行に 0。
+    持ち主のファイルの重なり 0（git diff --name-only）。merge の衝突 0（git merge-tree で確かめた）。
+
+[2] ⓪（木 B・SKIPINS=1・Tests.Ui を含む・split_suite.sh）
+    - 回す（合わせた木の SimCore と Tests は、どの線のフルスイートの木〔ia 1cea7523f・fw 0962420c2・tx 95629b292〕とも違う）。挙動の線があるので腕 Z と M の前に回す。
+    - 数の予言：4251 −1（ia）＋0（fw）＋2（tx）＝4252（Category!=FullLength 3890＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+    - 走査の番人：ia の FlagLifeTableTests（下限 84）・RetiredNameRosterTests（DeletedIa2058）・tx の WriterRatchetTests の 3 行（:409・:417・:549＝tx の木で取り直した軌道の写し）は緑の予言（ia は軌道を変えないので tx の取り直しの値のまま）。
+
+[3] 腕 Z（木 A＝予言＋ia＋fw・ident.sh・ARMB=5:6・E:/PoB_work/ident_m2060z）
+    - 段：2 の見込み（ia が PriceOfBread.SimCore/Instruments/InstrumentsWar.cs に触る）。
+    - 渡す宣言：--added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py --tests-delta -1
+      （ia の事前登録 [4]＝基本の宣言＋--tests-delta -1・fw は 0。tx の --removed-cols nationgood_s:outputSum --tests-delta 2 は木 A に tx が無いので渡さない）。
+    - 予言：〈判定: 恒等〉。素の 5 種は b5_20261218_m2025 と名乗り行を除き全行一致・.cost の件数の行と推定 229.7 秒が一致・計器つきの種 6〜10 は KNOWN と宣言の表の他は keep_2025/base_ins とバイト一致・試験 4250 と FullLength 6。
+      列 allyInvades・allySubmits は旗 0 の道が無いので常に 0 の予言だが、基線でも同盟を攻める侵攻は旗 1 の門で止まっていた＝基線でも 0＝バイト一致の予言。
+    - 不一致なら：M と S11 を捨てる。式や順を組み替えた恒等の線は無い（ia は常に真の比べを外すだけ・fw は試験だけ）＝ia を外した木（fw だけ）で腕 Z、fw＋tx の木で M を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本・基線は m2025 のまま・止める。
+
+[4] M（木 B・計器つき 10 種・D:/PoB_work/m2060M_work・腕 Z と同時）
+    - 軌道は変わる（州が移る時の市場の月の帳を 0 に戻さない＝最初の州の移りから後）。成績表 b10 は b10_20261218_m2025_ins と多くの行で違う予言。
+    - 止める線の段（採否）：クラッシュ 0・非有限 0・保存則（leakhunt は ⓪）・savetest（⓪）・発散 1e10 倍 0・機構の試験の赤 0（⓪）・推定の計算量 ≦248.5 秒。
+      計算量の予言：tx の割り当て 0 秒＝230.1 秒の近く（軌道が変わるので ±3 秒の内）。外れたら記録の先頭に書く。
+      止める線のうち〈直しの形そのものが作る不具合〉＝本当の Stock が負・財収支の赤は ⓪ の試験（InvariantTests・RehomeKeepProducedTests の門 1b・本当の在庫）で読む。
+    - 記録の段（A113・採否に使わない）：1 四半期 100 倍・空洞化（1/10 未満は件ごとに基線 D:/PoB_work/keep_2025/base_ins の同じ種で同じ州が 1/4 未満だったかを振り分ける・〈線が原因〉でも tx は不具合の直し＝A113 で戻さず記録の先頭）・飢え・開幕の跳ね・名目 GDP 0 の続き・NG（基準 ng2025_20261218:m2025M）・史実の桁・戦争の 4 つの数・英の国債の不履行の種の数。
+      予言：止める線 0。開幕（州の移りの前）は同じ＝開幕の跳ねは変わらない。NG と戦争の数は少し動く（向きは予言しない）。
+    - 機構が狙いどおり働いたか（記録・段 tx_paper＝scripts/instruments/c302tx/paper_tx.py 基線 腕 1 10）：基線の州の持ち主の変化 307 回（建国 46・戻り 46・割譲 215）。腕の回数は軌道が変わるので点で予言しない（同じ桁＝150〜600 回の予言）。
+      門は単体の試験（RehomeKeepProducedTests の門 1・門 2・NationgoodOutputEventTests の G1G2）＝⓪ で緑の予言。
+    - 計器の表：nationgood_s の列 outputSum が消える（腕にだけ無い列）。他の表の列は同じ。
+
+[5] S11（木 B・種 11〜20・E:/PoB_work/m2060S_work・M の後に起こす・ARM_TABLES は measurements/m1849_s11_tables.txt の中身）
+    - M と同じ止める線と記録の段。空洞化の振り分けの基準は E:/PoB_work/keep_2034/a11。予言：止める線 0。最終の採否は S11 で 1 回。
+
+[6] 素の 5 種（木 B・E:/PoB_work/m2060B_work）：tx を採ると決めた後だけ回す（新しい基線の B5＝次の腕 Z の基準）。予言：推定は M と同じ秒の近く。
+
+[7] 採ったら：新しい基線 m2060＝成績表 b10_20261219_m2060_ins・b10s11_20261219_m2060_ins・b5_20261219_m2060・NG ng2060_20261219（タグ m2060M）・INSRAW D:/PoB_work/keep_2060/base_ins・a11 E:/PoB_work/keep_2060/a11・ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL 4252・NG_BASE。
+    採らない時：腕の生は keep_2060_rej/ へ・基線は m2025 のまま・ident.cfg は TESTS_NONFULL 4250 と STAGE_BASE だけ。
+
+[8] 空き（03:52）：D: 57GB・E: 62GB。腕 Z（E:・段 2・約 16GB）・M（D:・約 32GB）・S11（E:・約 20GB）。古い keep は新しい keep の keepsum の後、次の合流の床（D: 68GB・E: 53GB）に届かない時だけ消す（作者のセッションの段 ②・n1 と keep_1550_rej は消さない）。
+
+[9] A102（崖を足さない）：tx は州の移りの月の崖を消す側・ia は常に真の比べを外すだけ・fw は試験だけ。A113 は tx に当てる。

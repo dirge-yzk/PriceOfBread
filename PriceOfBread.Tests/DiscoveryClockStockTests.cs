@@ -3,28 +3,21 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1762) c226ck 発見の時計を知識の在庫で読む旗 <see cref="Coefficients.DiscoveryClockStock"/> の単体の機構の試験（事前登録 measurements/m1762_20261210_prereg_ck.txt）。
+/// <summary>(1762) c226ck 発見の時計を知識の在庫で読む（旗は (2070) で焼き込んだ）の単体の機構の試験（事前登録 measurements/m1762_20261210_prereg_ck.txt）。
 /// 在庫＝世界の高度労働の使用÷全ての労働の使用を四半期ごとに 3 か月ぶん積んだ月数・段 S＝(在庫÷(120×w_ref)÷d−1)÷幅＋1/2・自国の項＝(a÷自国の労働の使用)÷(それ＋半分点)。
 /// T1 尺度（産出と労働を k 倍しても積む速さと技術の項が変わらない）・T2 順（d の大きい行ほど後に開き、隣の d が同じ四半期に開かない）・T3 経路（比の高い盤面ほど早く開く）・T4 2 国の保存と有限。
 /// 盤面は試験の中で置く。期待値は番人の側で生産者を直接たどって組む（本体の和を写さない）。</summary>
 [Collection("Instruments")]
 public class DiscoveryClockStockTests
 {
-    private static void SetFlag(MultiNationSim sim, double v)
-    {
-        sim.Coef.DiscoveryClockStock = v;
-        foreach (var n in sim.Nations) n.World.Coef.DiscoveryClockStock = v;
-    }
-
-    private static MultiNationSim Board(double flag)
+    private static MultiNationSim Board()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
-        SetFlag(sim, flag);
         sim.StepQuarter();
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board(1));
+    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board());
 
     private static World Nation(MultiNationSim sim, string name)
         => sim.Nations.Find(n => n.World.SelfPower?.BaseName == name)?.World ?? throw new Xunit.Sdk.XunitException($"{name} が居ない");
@@ -40,12 +33,12 @@ public class DiscoveryClockStockTests
             {
                 foreach (var p in r.Producers)
                 {
-                    if (!(p.Output > 0)) continue;
+                    if (!(p.MadeOutput > 0)) continue;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
                     foreach (var inp in p.Inputs)
                     {
                         if (!(inp.QtyPerOutput > 0)) continue;
-                        if (inp.GoodId == Catalog.AdvLaborId) w += p.Output * inp.QtyPerOutput;
-                        if (inp.GoodId == Catalog.AdvLaborId || inp.GoodId == Catalog.LaborId || inp.GoodId == Catalog.FarmLaborId) l += p.Output * inp.QtyPerOutput;
+                        if (inp.GoodId == Catalog.AdvLaborId) w += p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
+                        if (inp.GoodId == Catalog.AdvLaborId || inp.GoodId == Catalog.LaborId || inp.GoodId == Catalog.FarmLaborId) l += p.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
                     }
                 }
             }
@@ -94,7 +87,7 @@ public class DiscoveryClockStockTests
     [Fact]
     public void T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない()
     {
-        var sim = Board(1);
+        var sim = Board();
         var c = sim.Coef;
         var uk = Nation(sim, "イギリス");
         var (wh, lh) = Hand(sim);
@@ -169,7 +162,7 @@ public class DiscoveryClockStockTests
     [Fact]
     public void T3_高度労働の比が高い盤面ほど早く開く()
     {
-        var sim = Board(1);
+        var sim = Board();
         var c = sim.Coef;
         int row = ClockRows(Nation(sim, "イギリス")).First(r => D(r) >= 5);
         ScaleOutputs(sim, 2.0, advOnly: true);
@@ -188,8 +181,7 @@ public class DiscoveryClockStockTests
     [Fact]
     public void T4_2国で在庫と項が有限で_判定はお金と人口を動かさない()
     {
-        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients { DiscoveryClockStock = 1 });
-        foreach (var n in sim.Nations) n.World.Coef.DiscoveryClockStock = 1;
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients());
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         Assert.True(double.IsFinite(sim.KnowledgeMonths) && sim.KnowledgeMonths > 0, $"在庫 {sim.KnowledgeMonths}");
         foreach (var n in sim.Nations)
@@ -211,8 +203,7 @@ public class DiscoveryClockStockTests
     [Fact]
     public void T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む()
     {
-        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients { DiscoveryClockStock = 1 });
-        foreach (var n in sim.Nations) n.World.Coef.DiscoveryClockStock = 1;
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients());
         sim.WarmupEconomy(2);
         Assert.Equal(0.0, sim.KnowledgeMonths);   // 助走（評価しない四半期）には積まない
         double sum = 0, prev = 0, first = 0;
@@ -230,12 +221,14 @@ public class DiscoveryClockStockTests
         Assert.True(sum > 1.5 * first, $"前提：累計 {sum} が 1 回ぶん {first} の 1.5 倍を超える");
     }
 
-    /// <summary>旗の既定は 1（波226）。旧の道の係数は旗 0 のために残る。</summary>
+    /// <summary>既定の係数で在庫の時計が点き、技師の項・参照の比・幅のどれかが 0 なら消える（旗は焼き込んだ＝(2070)）。</summary>
     [Fact]
-    public void 旗の既定は1()
+    public void 在庫の時計は既定で点き_三つの係数のどれかが0なら消える()
     {
-        Assert.Equal(1.0, new Coefficients().DiscoveryClockStock);
         Assert.True(Discovery.StockClockOn(new Coefficients()), "既定の係数で在庫の時計が点かない");
+        Assert.False(Discovery.StockClockOn(new Coefficients { DiscoveryEngineerHalfPerMonth = 0 }));
+        Assert.False(Discovery.StockClockOn(new Coefficients { DiscoveryClockRefShare = 0 }));
+        Assert.False(Discovery.StockClockOn(new Coefficients { DiscoveryClockRampWidth = 0 }));
     }
 
     private static double Money(World w)

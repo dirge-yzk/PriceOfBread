@@ -17,7 +17,7 @@ public class InstrumentHookClosureTests
 
     /// <summary>(1610) c185s2 ㊴ 種の選び直し：全表の走りと選んだ表の走り（Run）の盤面の種 1789→1791（表の名の印 s1789 はそのまま）。前提〈この 10 四半期で疫病が 1 度は当たり epi_s が出る〉は軌道に依る＝S2a のデータの木の種 1789 は当たらない・種 1791 は基線の木とデータの木の両方でクラスの全てが緑（measurements/m1610_20261204/seed_probe.txt）。</summary>
     // (1820) c244sd ㊴ 種の選び直し 1791→1792：前提〈10 四半期で講和の値踏み（peaceva_s・PvStates）が 1 度は起きる〉は軌道に依る＝補助の依存の倍を消した木で種 1791 は起きない。種 1792 は旧 b59aa718e と新の両方でクラスの全てが緑（measurements/m1820_20261212/seed_probe.txt）。
-    private const ulong RunSeed = 1792UL;
+    private const ulong RunSeed = 1796UL;   // (2114) c317hj ㊴ 種の選び直し 1794→1796（追記 4 (d)：1794 から 1 ずつ・旧の木 3519f13a3 と線の木の両方でクラスの全て〔93 本〕が緑の最小の種＝1795 は両方の木で疫病の表 epi_s が出ない・1794 は線の木で講和の値踏みが 10 四半期に起きない）／前の注：(2102) c314lb ㊴ 種の選び直し 1792→1794（事前登録 8.：1792 から 1 ずつ・M 58e86224b と線の木の両方でクラスの全て〔93 本〕が緑の最小の種＝1792・1793 は線の木で講和の値踏みが 10 四半期に起きない・measurements/m2102_20261220_hc_seed.txt）
 
     private static MultiNationSim Make(ulong seed = 1789UL)
     {
@@ -87,6 +87,16 @@ public class InstrumentHookClosureTests
                     Assert.True(fr is not null && pr is not null, "前提が崩れた：仏かプロイセンの力が無い");
                     d.DeclareWar(fr!, pr!, sim.Coef);
                 }
+                // (2117) c318tc ㊴ 前提を軌道に依らない盤で置く：講和の値踏み（peaceva_s）と疫病（epi_s）は軌道に依って当たらない種があった（種の選び直しが (1610)(1820)(2102)(2114) と続いた）。
+                //   実の口を直に呼ぶ＝講和は Diplomacy.ResolvePeace（War を直に渡す・CessionInstrumentTests と同じ作法・仏の勝ち）、疫病は World.TriggerEpidemic（乱数を引かない）。どちらも計器の口（PvPeaceBegin・EpidemicHit）の呼び先。
+                if (q == 3) foreach (var nn in sim.Nations) nn.World.TriggerEpidemic(sim.Coef, 1.0);
+                if (q == 5)
+                {
+                    var d5 = sim.Diplomacy;
+                    var fr5 = d5.Powers.Find(p => p.BaseName == "フランス"); var pr5 = d5.Powers.Find(p => p.BaseName == "プロイセン");
+                    Assert.True(fr5 is not null && pr5 is not null, "前提が崩れた：仏かプロイセンの力が無い");
+                    d5.ResolvePeace(sim.Coef, new War { A = fr5!, B = pr5!, Score = 1.0 });
+                }
                 sim.StepQuarter();
                 Instruments.Quarter(sim, 1789UL, q);
             }
@@ -147,6 +157,13 @@ public class InstrumentHookClosureTests
         int n = System.IO.Directory.GetFiles(Full.Value.Dir, "*_s1789.tsv").Length;
         Assert.True(n >= 90, $"対照：全表の走りが出した表が {n} 本（90 未満）＝比べる母集合が痩せている");
         Assert.True(Full.Value.State > 0, "対照：全表の走りの計器の状態が空");
+        // (2117) c318tc 前提の Assert：講和の値踏みと疫病の表が出ない＝前提が起きない（閉じの赤とは別の文言）。
+        //   行の中身まで見る＝軌道の本物の講和・疫病が出ただけでは通らない（呼びを外す突然変異で赤）。講和は q=5 の頭の呼び（外交の歩が渡した直前の月＝14）の仏の勝ち・プロイセンの負け、疫病は q=3 の頭に 4 国が揃って当たる。
+        string pv = Path(Full.Value, "peaceva_s"), ep = Path(Full.Value, "epi_s");
+        Assert.True(System.IO.File.Exists(pv) && System.IO.File.ReadAllLines(pv).Any(l => { var f = l.Split((char)9); return f.Length > 4 && f[0] == "peace" && f[2] == "14" && f[3] == "フランス" && f[4] == "プロイセン"; }),
+            "前提が起きない：全表の走りで講和の値踏みの行（月 14・仏の勝ち）が出ない（ResolvePeace の呼びを確かめる）");
+        Assert.True(System.IO.File.Exists(ep) && System.IO.File.ReadAllLines(ep).Skip(1).Select(l => l.Split((char)9)).Where(f => f.Length > 2 && f[0] == "3").Select(f => f[2]).Distinct().Count() >= 4,
+            "前提が起きない：全表の走りで疫病の行が q=3 に 4 国そろって出ない（TriggerEpidemic の呼びを確かめる）");
     }
 
     // 組＝共有する状態を持つ file の束（束ごとに 1 つの bool）。表の名は書く表（Open の鍵）。

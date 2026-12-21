@@ -88,7 +88,7 @@ public class SulfuricAcidSodaAshTests
         ("茶", 0.540000),
         ("コーヒー", 0.540000),
         ("防水布", 1.159400),
-        ("医薬品", 1.068000),
+        ("医薬品", 0.461000),   // (2132) c322mf この線で医薬品の費用中立をわざと外す（生薬の果実を物の量 0.25 に・化学の分の値打ちは受け継がない）＝0.06＋0.25＋0.016＋0.25×0.54・旧 1.068000
         ("キニーネ", 0.944000),
         ("電化製品", 3.0147),   // (1789) c235el 火力の燃料を 0.47 倍にした（電力が安くなる）＝旧 3.144278
         ("火砲", 4.096962),
@@ -201,14 +201,15 @@ public class SulfuricAcidSodaAshTests
     {
         var r = Nation().Regions[0];
         // 精査 docs §5-1 の割り振りから手で書いた期待（札＝財〈レシピ〉）
-        string[] acid = ["火薬〈ダイナマイト〉", "キニーネ", "医薬品", "紙", "肥料", "肥料〈ハーバーボッシュ〉", "肥料〈グアノ肥料〉", "火薬〈無煙火薬〉", "絹織物〈人絹〉", "染料〈合成染料〉", "ソーダ灰〈ルブラン法〉"];
-        string[] alkali = ["石鹸", "石鹸〈獣脂石鹸〉", "ガラス", "医薬品", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
-        string[] both = ["医薬品", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
+        string[] acid = ["火薬〈ダイナマイト〉", "キニーネ", "紙", "肥料", "肥料〈ハーバーボッシュ〉", "肥料〈グアノ肥料〉", "火薬〈無煙火薬〉", "絹織物〈人絹〉", "染料〈合成染料〉", "ソーダ灰〈ルブラン法〉"];
+        string[] alkali = ["石鹸", "石鹸〈獣脂石鹸〉", "ガラス", "紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
+        string[] both = ["紙", "絹織物〈人絹〉", "染料〈合成染料〉"];
         Assert.Equal(acid.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SulfuricAcidId));
         Assert.Equal(alkali.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SodaAshId));
         Assert.Equal(both.OrderBy(x => x, StringComparer.Ordinal), UsersOf(r, Catalog.SulfuricAcidId, Catalog.SodaAshId));
         // 化学薬品の外へ出した行（酸でもアルカリでもない）：塩素・アンモニア・根菜の糖・カーバイドは硫酸もソーダ灰も使わない
-        foreach (var label in new[] { "化学兵器", "冷蔵庫", "砂糖〈甜菜糖〉", "ゴム〈合成ゴム〉", "セメント", "内燃機関", "加工肉", "缶詰〈魚の缶詰〉" })
+        // (2113) c317md 医薬品の既定の作り方〈生薬〉は果実だけ＝酸とアルカリの使い手の表から外した（旧の表は 3 つの集合に医薬品）
+        foreach (var label in new[] { "医薬品", "化学兵器", "冷蔵庫", "砂糖〈甜菜糖〉", "ゴム〈合成ゴム〉", "セメント", "内燃機関", "加工肉", "缶詰〈魚の缶詰〉" })
         {
             Assert.DoesNotContain(label, UsersOf(r, Catalog.SulfuricAcidId));
             Assert.DoesNotContain(label, UsersOf(r, Catalog.SodaAshId));

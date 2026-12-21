@@ -1,0 +1,45 @@
+using System;
+using System.IO;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(2087) c309wp 盤 P（使い捨ての木＝origin/main に origin/c304lb2 を merge した木にだけ写す・main には入れない）。
+/// 盤は D:/PoB_work/root1219/work/B1219ProbeTests.cs の Q4_JapanReform の写し（日本 1789・飢えの駆動 0・強制 0.7 倍・公教育）。
+/// 門：50 四半期目の紙の作った量÷需要（市場の LastProduced÷LastDemand の全州の和・Q4 と同じ数え方）が 0.5 以上。400 四半期の教育・識字・政体は記録。
+/// 出力は環境変数 POB_BOARDP_OUT のファイルへ（LF）。</summary>
+public class BoardPProbeTests
+{
+    [Fact]
+    public void P_日本の公教育の盤で50四半期目の紙が需要の半分以上()
+    {
+        var sim = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+        sim.World.Coef.FamineDriveGain = 0;
+        sim.World.Policy.CoercionTarget *= 0.7; sim.World.BaseCoercion *= 0.7;
+        sim.World.EducationLaw = EducationLaw.Public; sim.World.Policy.EducationLaw = EducationLaw.Public;
+        var w = sim.World;
+        var log = new System.Text.StringBuilder();
+        double q50 = double.NaN;
+        for (int q = 1; q <= 400; q++)
+        {
+            sim.Run(1);
+            if (q % 50 != 0) continue;
+            double made = 0, pop = 0, lit = 0, con = 0, paperM = 0, paperD = 0, hhMade = 0;
+            foreach (var rg in w.Regions)
+            {
+                made += rg.Markets[Catalog.EducationId].LastProduced;
+                paperM += rg.Markets[Catalog.PaperId].LastProduced; paperD += rg.Markets[Catalog.PaperId].LastDemand;
+                foreach (var p in rg.Producers) if (p.GoodId == Catalog.PaperId && p.RecipeName == "家内工業") hhMade += p.Output * p.LastInputFill;
+                foreach (var p in rg.Pops) { pop += p.Size; lit += p.Size * p.Literacy; con += p.Size * p.Consciousness; }
+            }
+            double cov = paperD > 0 ? paperM / paperD : double.NaN;
+            if (q == 50) q50 = cov;
+            log.Append($"q{q}\t政体 {w.Polity}\t教育 作った {made:G4}\t紙 作った {paperM:G4}\t需要 {paperD:G4}\t比 {cov:G4}\t家内工業の紙 Output×LastInputFill {hhMade:G4}\t識字 {lit / pop:G4}\t意識 {con / pop:G4}\n");
+        }
+        log.Append($"門 q50 の紙の作った量÷需要 {q50:G6}（0.5 以上で緑）\n");
+        string? path = Environment.GetEnvironmentVariable("POB_BOARDP_OUT");
+        if (!string.IsNullOrEmpty(path)) File.WriteAllBytes(path, System.Text.Encoding.UTF8.GetBytes(log.ToString()));
+        Assert.True(q50 >= 0.5, $"q50 の紙の作った量÷需要 {q50:G6} < 0.5");
+    }
+}

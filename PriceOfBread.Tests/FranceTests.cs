@@ -103,13 +103,13 @@ public class FranceTests
     }
 
     [Fact]
-    public void 工業化はゆるやかに進むが都市化は史実的な範囲に縛られる()
+    public void 都市化は400四半期の後も史実的な範囲に縛られる()
     {
         var sim = new Simulation(Fr(1789), new NullAgent());
         sim.Run(400);
         var r = sim.World.Regions[0];
         double urban = r.SumUrbanPopulation() / r.SumPopulation();
-        Assert.True(r.TotalIndustrialization > 0.3, "工業化が進んでいない");   // ヴィンテージ2026-07-10：新旧合計（旧単層と同一動学＝基準は据え置き）
+        // 工業化度は廃止済みの値（作者 12-09 ③）なので、その読み手（TotalIndustrialization の Assert）を消した。記録は置いていない。消したのは (2065) c304lb2 で、線 B の事前登録 8. の規則の外の書き換えを、(2065) c304lb2 が消し (2103) が採った〈AI の推奨・確認待ち〉。都市化の Assert だけを残す
         Assert.True(urban < 0.6, $"都市化が過剰（{urban:P0}）＝工業化に縛られていない（資本ゲートの破れ）");
     }
 

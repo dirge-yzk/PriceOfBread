@@ -243,7 +243,6 @@ public class DiscoveryScoreTests
             Assert.True(only.Transmit > 69.9 && only.Tech == 0 && only.Need == 0, $"前提が崩れた（{only}）");
             Discovery.Step(w, viewLow, w.Coef);
             Assert.False(w.Discovered[row], $"{w.SelfPower?.Name}：伝わりだけで解禁した");
-            DiscoveryPremise.FullOwn(w.Coef);   // 自国の項 C≈1（既定の Am では開幕の技師が少なく C≈1e-4）
             var both = Discovery.Evaluate(w, viewHigh, w.Coef)[row];
             if (!(both.Score >= Discovery.GateScore)) continue;
             reached++;
@@ -733,10 +732,10 @@ public class DiscoveryScoreTests
     }
 
     /// <summary>産地は表からだけ来る（州も植民地も同じ表・場所の名前で引く）：産地の生産者は表の場所の州にあり財が一致する・開始の盤面に場所がある行は
-    /// ちょうど1つの生産者を持つ・銀の行は SilverRushEnabled＝0 の間は置かない（検討 Q13 (d)）・抽象の標的（アルタ=カリフォルニア・南アフリカ）は入植するまで無い。
-    /// ⚠壊し方＝銀の旗を読まない → 西部の銀の生産者が産地になる＝赤。</summary>
+    /// ちょうど1つの生産者を持つ・表に銀の行は無い（旧の旗は (2047) で消した・検討 Q13 (d)）・抽象の標的（アルタ=カリフォルニア・南アフリカ）は入植するまで無い。
+    /// ⚠壊し方＝表に銀の行を足し戻す → 西部の銀の生産者が産地になる＝赤。</summary>
     [Fact]
-    public void 産地は表からだけ来る_銀は旗が0の間は置かない()
+    public void 産地は表からだけ来る_銀の行は表に無い()
     {
         var sim = Board();
         var count = new int[Catalog.Sites.Length];
@@ -755,11 +754,17 @@ public class DiscoveryScoreTests
                     count[p.SiteRow]++;
                 }
             }
-        Assert.Equal(0.0, new Coefficients().SilverRushEnabled);
+        Assert.DoesNotContain(Catalog.Sites, x => x.Good == Catalog.SilverId);
+        int silverProducers = 0;
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions)
+                foreach (var p in r.Producers)
+                    if (p.GoodId == Catalog.SilverId) { silverProducers++; Assert.True(p.SiteRow < 0, $"{r.Name} の銀が産地の行を持つ"); }
+        Assert.True(silverProducers > 0, "盤面に銀の生産者が無い＝対照が空");
         for (int i = 0; i < Catalog.Sites.Length; i++)
         {
             var st = Catalog.Sites[i];
-            int expect = st.Good == Catalog.SilverId || !places.Contains(st.Place) ? 0 : 1;
+            int expect = !places.Contains(st.Place) ? 0 : 1;
             Assert.True(count[i] == expect, $"{st.Name}（{st.Place}）：産地の生産者 {count[i]}（期待 {expect}）");
         }
         foreach (var name in new[] { "ジャワのキナ", "ニルギリのキナ", "セイロンのキナ", "ルイジアナの硫黄", "九州の硫黄", "ヴィクトリアの金", "クロンダイクの金" })
@@ -1183,6 +1188,7 @@ public class DiscoveryScoreTests
         // (1917) c269mt ㊴ の直し〈軌道に依る前提＝接触の数〉：種 7 の 2 四半期目に英が売った国の数は軌道で動く（e1bea9d69 で 6・肉の値段のデータの木で 4）。
         //   盤面の種を 2 へ取り直した（英が売った国 e1bea9d69 で 8・新しい木で 10）。Assert の文と閾値 5 は前のまま。前提の件数と〈届くのは売った国だけ〉を足した。
         var sim = Board(2);
+        sim.StepQuarter();   // (2104) c315ss ㊴〈軌道に依る前提＝接触の数〉：自給を先にの木では 2 四半期目の英の売り先が 3（種 1〜12 で 1〜4）・3 四半期目から 40 を超える＝盤面を 1 四半期進めてから測る（Assert の文と閾値 5 は前のまま）
         int js = Discovery.SocialismRow, slot = Discovery.SpreadSlot(js);   // (1931) c272js 株式会社の行→社会主義の行（変数の名はそのまま）
         foreach (var n in sim.Nations) { n.World.Discovered[js] = false; System.Array.Clear(n.World.SpreadReach); }
         var uk = Nation(sim, "イギリス");
@@ -1330,7 +1336,7 @@ public class DiscoveryScoreTests
         Assert.False(w.Discovered[row], "前提が崩れた（英が人絹を発見済み）");
         Assert.True(AliveIn(w, g), "前提が崩れた（英の絹織物の市場が死んでいる）");
         var view = DiscoveryPremise.OpenClock();   // ★(474) 旧は w.TechLevel＝難易度の2倍（旗0の盤面）
-        Assert.True(DiscoveryPremise.OwnShare(w, row, 0.8, view), "前提が崩れた（英の絹織物の産業に高度労働力の雇用が無い＝自国の項 C を立てられない）");
+        Assert.True(DiscoveryPremise.HasParentEngineers(w, row, view), "前提が崩れた（英の絹織物の産業に高度労働力の雇用が無い＝自国の項 C を立てられない）");
         double pl = w.NominalOf(1.0);
         w.DiscoveryPrice = Discovery.InstantRealPrices(w);   // 平滑化した値段＝瞬間の値段
         var ro = new (double Replaced, double Cost)[Catalog.Discoveries.Length];

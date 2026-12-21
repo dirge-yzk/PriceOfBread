@@ -1,0 +1,14 @@
+# (2074) c306rp 全試験の 1 回（後半の担当・SKIPINS=1・Tests.Ui 込み）
+木：c306rp 9e26d2787（d878bbac8 に R2 の注 1 行を足しただけ＝SimCore の差 0 行）
+台本：SKIPINS=1 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c306rp_work（起動 10:39:11・終わり 11:12:11・同時に走った自分の重い仕事は 1 本）
+--list-tests：Tests(Category!=FullLength) 3894＋Tests.Ui 362＝4256（ident.cfg の 4254＋R1・R2 の 2）・FullLength 6・分けの和と一致・欠け 0・重複 0
+trx の和：合計 4256・合格 4254・失敗 1・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝前からのスキップ）
+FullLength：6/6 緑・savetest OK（12 四半期・61 国・最大相対差 0）・leakhunt 完走（seed 1789・200 四半期・保存則違反なし）
+赤（1 本・事前登録 m2074 の 1. で名乗った許す赤）：
+  PriceOfBread.Tests.InstrumentsTests.富裕層のお金の行き先の表が階級の支出に閉じ家事奉仕と建設の門の列が揃う
+  文：イギリス 区切り0 階級3：支払いの種類の和 9763.964289885342 が階級の支出 9763.963043 に閉じない（支払いの位置の写し漏れ）
+  根：EconomyStep.cs:1689〜1691・:2045（不在地主の産地の請求を spend_s が階級の支出に入れない）＝線 sc（0 の 163）の持ち物。held_c305rp.txt の赤と同じ試験・同じ型。
+ほかの赤：0（試験だけの取り直しも 0）
+sc の木での確かめ（記録）：使い捨ての木 = c306rp 9e26d2787 に origin/c306sc（fc6a0e283）を merge（衝突 0・頭 79ac6acc7・コミットは push しない）
+  --filter で 5 本：InstrumentsTests の閉じの試験・AbsRentInstrumentTests.T1・T2・RagPaperRecipeTests.R1・R2＝5/5 緑
+  ＝許す赤は 0 の 163 が入った木で緑（予言どおり）。合流の ⓪ の本番の確かめはこれと別。

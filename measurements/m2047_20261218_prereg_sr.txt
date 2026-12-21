@@ -1,0 +1,61 @@
+(2047) c299sr 事前登録：A112 の旗の寿命の表から 1 件＝SilverRushEnabled を旗ごと消す（恒等の線・実装の前に単独でコミット）
+基点：origin/main 4398de349（波298 の合流 (2045)）。基線 m2025 のまま。署名：Claude Sonnet 5.5
+
+[1] 恒等の宣言
+- 軌道は変えない（予言 0）。既定 0 のとき銀の産地の行（西部）は置かれない。消した後も置かれない（行ごと消すので）。
+- 値を読む道は変わらない：Producer.SiteRow を値の計算で読む所は SiteRow>=0 の判定と Catalog.Sites[行] の引きだけ（Discovery.cs:239・:277・:916・:946・EconomyStep.cs:650）。番号の大小や並びは読まない。
+- 浮動小数の順序が変わる箇所：無い（算術に触れない）。紙の台本：旧と新で SiteRowFor の返す行が食い違う（州・財）の組の数＝0
+  （旧：銀×西部は -1・他は SiteRowOf。新：銀の行が無いので銀×西部は SiteRowOf が -1。他の 9 行は番号が 1 つ詰まるだけで同じ行を指す）。
+- A102：崖を足さない（新しい閾値・上限・下限を置かない）。A113 は当てない（恒等）。
+
+[2] 消す物と残す物
+消す：
+ (a) 旗 SilverRushEnabled（Coefficients.p04_trade.cs:93）
+ (b) SiteRowFor（Simulation.cs:677）と RoSiteRow（InstrumentsRecipeout.cs:15）の銀の特例（引数 Coefficients c は読み手が無くなるので外す＝呼び 4 か所 Simulation.cs:703・:716・:1228・:1234 と Recipeout.cs:36 を同じ線で直す）
+ (c) Catalog.Sites の 5 行目〈コムストックの銀・西部・SilverId・1850〉（Catalog.cs:539）
+ (d) DormantIdentityTests.cs:112 の名簿の欄・DiscoveryScoreTests.cs:758 の Assert・TradePhase0Tests.cs:90 の注の文言
+ (e) scripts/instruments/flags/flag_life.tsv:31 の行
+ (f) 台帳 docs/機能の台帳.md の S01-H007d・S28-26・S22-H053 の錨の欄、docs/ゲーム概要と実装機能.md:4492・:6654 の名指し
+残す：
+ - Catalog.SilverId・銀の財・銀の値段・RefPrices（銀そのものは財として生きている）
+ - 金の行・GoldRushEndowment・Discovery の産地の道・Display/DiscoveryTables.cs（番号で引くだけ・0 行）
+ - docs/history/ の節（〔履歴〕の印は消さない・動かさない）・measurements/ の古い記録（歴史）
+
+〔決め〕行を消すか残すか：消す（必須）。理由：旗の特例だけを消して行を残すと、西部の銀が産地になり軌道が変わる（旗 0 の道が死んでいることこそ行の不在で表す）。
+ 行を残して特例を別の形で残すのは〈使わなくなった値は同じ線で消す〉に反する。
+SiteRow の番号の読み手（SimCore・Runner・App・Display・Tests・scripts）を grep した結果：
+ - 値を変える読み：無い（上の [1]）。
+ - 表に番号を書く所：InstrumentsProdcap.cs:38 の prodcap_s の列 siteRow（I(p.SiteRow)）の 1 か所だけ。行 5 以降の 5 行（硫黄 2・キナ 3）は番号が 1 つ詰まる＝prodcap_s の siteRow の値が硫黄・キナの行で変わる（旧 5,6,7,8,9 → 新 4,5,6,7,8）。銀の行（旧 4）は旗 0 で置かれないので表に旧の 4 は出ない。
+ - 保存：SaveGame は欄の値を書くだけ（Producer.SiteRow は int・往復は同じ版の中）。
+ - Display/DiscoveryTables.cs:84〜90 は番号で引くだけ。InstrumentsSinkgood.cs:51・EconomyStep.cs:650 は >=0 の判定だけ。InstrumentsRecipeout.cs:36〜41 は行を引いて Kind を読むだけ。
+ - scripts：r1015/rh_*.py は Sites のソースを文字で読む（銀の行が消えると〈米 銀〉の行が出なくなる＝過去の記録の台本・本線の採否に使わない）。
+ - 他の計器の表は SiteRow の番号を書かない（grep 結果 1 か所）。
+
+[3] 試験
+書き換える（Assert の向きは同じ・銀の行が表に無いことを表の中身で守る形へ）：
+ T1 DiscoveryScoreTests.cs:742〜767 の 産地は表からだけ来る：Assert.Equal(0.0, new Coefficients().SilverRushEnabled)（:758）を消す。:742 の期待値の式から銀の特例（st.Good == SilverId ||）を外す。表に銀の行が無いこと（Sites に Good==SilverId が 0 行）と、盤面の銀の生産者が全て SiteRow<0 であることを足す（行を足し戻すと赤）。
+ T2 DormantIdentityTests.cs:112 の名簿の欄を消す（件数の表は欄の数に追随＝名簿の件数の番人があれば直す）。
+ T3 TradePhase0Tests.cs:90 の注から旗の名を外す（Assert は変えない。pOff is null の枝は残す＝他の行で入る可能性が無くても害は無い）。
+足す：
+ T4 RetiredNameRosterTests に DeletedSr2047（\bSilverRushEnabled\b）を 1 行。コムストックの名は文字列の表の行なので走査の対象にしない（行が無いことは T1 が盤面で守る）。
+ 件数の予言（㉑）：許可表（Allowed）の行は増減 0（SilverRushEnabled を読む非コメント行は SimCore に 0 行になる）。名簿の行は 1 増える。
+ ㉘ の点検：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表には触れない＝件数の予言 0。
+突然変異（使い捨ての木）：
+ μ1 名簿の番人に名を戻す（SimCore のどこかに SilverRushEnabled を 1 行書き戻す）→ RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり が赤。
+ μ2 flag_life.tsv に行を戻す → FlagLifeTableTests が赤。
+ μ3 Catalog.Sites に銀の行を戻す → DiscoveryScoreTests の T1（盤面の銀の生産者は SiteRow<0）が赤。
+ 呼び手の filter：DiscoveryScoreTests・DormantIdentityTests・TradePhase0Tests・FlagLifeTableTests・RetiredNameRosterTests・DepositInitFromCapacityTests・DepositYearsPerMineralTests・RecipeoutInstrumentTests・ResourceRowsTests・SaveGame の往復（savetest はフルスイートの中）。
+ 試験の数の差：+0（T4 は名簿の行で既存の 1 本が数える・T1 に Assert を足すだけ）。ident の --tests-delta は 0。
+
+[4] 合流の腕 Z の宣言
+ - 計器の表に番号が出る（prodcap_s の siteRow）ので、段 1 では足りない可能性がある＝prodcap_s は番号の読み替えを検算の台本で通す形（--rewritten-tables）：
+   --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py
+   台本の宣言：(a) 見出し・行の数・鍵の並びが同じ。(b) siteRow 以外の全ての列がバイトで同じ。(c) siteRow は基準が -1 または 0〜3 なら同じ・基準が 5〜9 なら腕は基準−1・基準が 4 の行は無い（あれば不一致）。
+ - 他の表は全行一致。5 種の素の出力は全行一致（SiteRow は素の出力に出ない）。
+ - 段の予言：段 2（計器の表に違いが出るため）。og の宣言（--added-tables prodguard_s,opening_s,openmk_s）と合わせて 1 回で渡す。
+ - 台本の自己点検：基準の生の 1 本と、腕の生を台本の通りに書き換えた物で 0・1 行だけ別の値にした物で 1 を返すことを使い捨てで確かめる。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[6] 他の線との重なり（grep）：og（InstrumentsOpening.cs・OpeningGaugeInstrumentTests.cs・MultiNationSim.cs:658・Instruments.cs の Opening の呼び）とファイルの重なり 0。Instruments.cs は触らない。共有の持ち主ファイル Coefficients.cs・WriterRatchetTests.cs・DormantIdentityTests.cs は DormantIdentityTests.cs:112 の 1 行だけ。
+[7] 名簿：抽象値の一掃の名簿に SilverRushEnabled の行は 0（grep 0）。消した名：SilverRushEnabled。
+[8] 〈それでも回す理由〉：紙の台本が門の破れを予言していない（旧と新の食い違い 0）。

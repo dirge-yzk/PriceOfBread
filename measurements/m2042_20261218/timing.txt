@@ -1,0 +1,8 @@
+計画の始め 12-18 16:38（波297 の開始）
+線 16:41〜17:39（zn 17:15・pz 17:35・u6 17:39）
+合流の始め 17:41
+予言と merge 17:41〜17:46（予言 792ff4bc6・zn f3b54dd0b・u6 6c40751fe）
+⓪ は省いた（git diff --stat cb5acb725 6c40751fe -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.Tests.Ui が 0 行・cb5acb725 は u6 が全試験 4247 緑を回した木）
+腕 Z・M・S11・素の 5 種は回していない（SimCore 0 行・挙動の線 0 本）
+ビルド（走査の束のため）17:42〜17:43・記録と docs 17:46〜
+走査の束 17:45〜17:51（6 分・301 緑）

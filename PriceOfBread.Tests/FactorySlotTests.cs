@@ -38,9 +38,7 @@ public class FactorySlotTests
     /// <summary>手計算の B＝κ×(月 7 ÷ 0.5 ×(0.06＋0.5×0.5)×12)÷(束の参照の費用×1.67)＝κ×52.08÷(束×1.67)。束の参照の費用は表（RefPrices）から別の道で数える。</summary>
     private static double ExpectedB(Coefficients c, double years)
     {
-        double bundle = c.BuildingGoodBundle > 0
-            ? c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId]
-            : c.ConsSteel * Catalog.RefPrices[c.SteelGoodId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId] + c.ConsCement * Catalog.RefPrices[c.CementGoodId] + c.ConsLumber * Catalog.RefPrices[c.LumberGoodId];
+        double bundle = c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId];
         return years * (7.0 / 0.5 * 0.31 * 12.0) / (bundle * 1.67);
     }
 
@@ -101,6 +99,7 @@ public class FactorySlotTests
         var (r, ps) = Four(w);
         ps[0].Scale = 0; ps[0].SmoothedMargin = 1.0;
         ps[1].Scale = 2.0; ps[1].SmoothedMargin = 3.0;
+        ps[1].Capacity = 2.0; ps[1].Output = 2.0;   // (2143) c324sw ㉜：席が正の工場の重みは儲け×埋まり（置きに依らない）＝埋まり 1 を盤に置く（旧は置いていない州で埋まりを掛けない枝を固定していた）
         ps[2].Scale = 1.0; ps[2].SmoothedMargin = -2.0;   // 赤字＝重み 0
         double sumBefore = ps.Sum(p => p.Scale);
         double b = ExpectedB(w.Coef, 2.0);
@@ -173,9 +172,7 @@ public class FactorySlotTests
         r.SlotsPlaced = true;
         var p = ps[0];
         Assert.True(FactoryEquipment.SeatUnits(p, w.Coef, true), "席の棟の道に入らない");
-        double bundle = w.Coef.BuildingGoodBundle > 0
-            ? w.Coef.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + w.Coef.ConsMachine * Catalog.RefPrices[w.Coef.MachineGoodId]
-            : w.Coef.ConsSteel * Catalog.RefPrices[w.Coef.SteelGoodId] + w.Coef.ConsMachine * Catalog.RefPrices[w.Coef.MachineGoodId] + w.Coef.ConsCement * Catalog.RefPrices[w.Coef.CementGoodId] + w.Coef.ConsLumber * Catalog.RefPrices[w.Coef.LumberGoodId];
+        double bundle = w.Coef.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + w.Coef.ConsMachine * Catalog.RefPrices[w.Coef.MachineGoodId];
         double bundles = 0.6 * Catalog.FactorySpec(p.GoodId).Cost / bundle;
         double given = FactoryEquipment.DistributeSlots(r, w.Coef, bundles, null);
         double unit = FactoryEquipment.UnitSeats(p, w.Coef, true);
@@ -439,9 +436,7 @@ public class FactorySlotLinkTests
 
     private static double ExpectedB(Coefficients c, double years)
     {
-        double bundle = c.BuildingGoodBundle > 0
-            ? c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId]
-            : c.ConsSteel * Catalog.RefPrices[c.SteelGoodId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId] + c.ConsCement * Catalog.RefPrices[c.CementGoodId] + c.ConsLumber * Catalog.RefPrices[c.LumberGoodId];
+        double bundle = c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId];
         return years * (7.0 / 0.5 * 0.31 * 12.0) / (bundle * 1.67);
     }
 

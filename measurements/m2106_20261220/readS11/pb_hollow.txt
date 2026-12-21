@@ -1,0 +1,25 @@
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s11.tsv	件の数	4
+イキトス	q142	q161	20	スペイン	31
+チロエ	q89	q108	20	スペイン	31
+ゴイアス	q74	q93	20	ポルトガル	62
+テテ	q71	q92	22	ポルトガル	54
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s12.tsv	件の数	0
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s13.tsv	件の数	0
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s14.tsv	件の数	2
+サンタフェ	q193	q212	20	スペイン	54
+サンタフェ	q256	q276	21	スペイン	58
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s15.tsv	件の数	4
+アスンシオン	q72	q92	21	スペイン	120
+トゥクマン	q42	q64	23	スペイン	166
+レオン	q43	q66	24	スペイン	168
+レオン	q68	q89	22	スペイン	178
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s16.tsv	件の数	0
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s17.tsv	件の数	3
+クイアバ	q96	q120	25	ポルトガル	30
+クイアバ	q122	q143	22	ポルトガル	30
+ヤウンデ	q500	q521	22	マラータ同盟	452
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s18.tsv	件の数	1
+サンタフェ	q117	q136	20	スペイン	46
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s19.tsv	件の数	0
+E:/PoB_work/m2106S_work/out_m2106S_10_s11/ins/region_s20.tsv	件の数	0
+合計	14

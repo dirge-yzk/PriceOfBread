@@ -1,0 +1,38 @@
+(2057) c302tx 後半の記録（腕の前の反証役の指摘の反映・フルスイート）
+書いた担当：Claude Opus 5.5（後半）。事前登録 measurements/m2057_20261219_prereg_tx.txt は書き換えず、ここに追記で直す。
+
+[A] 反証役 中 1 件の反映＝事前登録 [2] の〈時点〉の訂正（結論〈二重には数えない〉は変わらない）
+- 誤り：[2] は四半期末の読み手（MultiNationSim.cs:727 銀の比価・:799 世界の産出の和 RootSupply・:1561 技師の招聘・Discovery.cs:619）を〈移す前〉と書き、清算で読むのは BilateralMarket.cs:831・:834 の不足だけとした。
+- 正：割譲（州の移り 307 回のうち 215 回）は四半期末の外交（MultiNationSim.cs:683 Diplomacy.Step）の中で移す。その後に同じ四半期末で次が続き、全て〈移した後〉に読む。
+  | 順 | 読み手 | 読む欄 | 旧の形（0 戻し） | 新しい形 |
+  | :687 清算 Market.Step | BilateralMarket.cs:831・:834（不足）・:882・:1081（売り手の作った分・輸入・輸出） | LastShortage・LastProduced・LastImport・LastExport | 0 で読まれた＝移した州はその四半期の清算で売れない・不足が無い | 本当の値で読まれる（新しい持ち主の州として） |
+  | :692 越境移民 MigrateBetweenNations | Territory.cs:182 JobRoom | LastShortage | 0＝受け入れ口が 0 | 本当の値 |
+  | :695 技師の招聘 RecruitSpecialists | MultiNationSim.cs:1561 | LastShortage | 0 | 本当の値 |
+  | :698 発見 StepDiscoveries | Discovery.cs:619 | LastExport ほか | 0 | 本当の値 |
+  | :727 銀の比価 | 国の和 | LastProduced ほか | 0＝世界の和から抜ける | 本当の値 |
+  | :799 RootSupply（AI の根の判定） | 世界の和 | LastProduced | 0＝世界の産出の和から抜ける | 本当の値 |
+- 建国と再併合（:818 以降）は清算の後なので、[2] の記述（次の Run まで残る・四半期末の写しには入らない）のまま。
+- 二重に数えないこと：どの読み手も州を、その時点で州を持つ 1 つの国の Regions から 1 回だけ読む（州は同時に 2 つの国に入らない）＝結論は保たれる。
+- M を読む時の振り分け：割譲の四半期の清算の取引量・越境移民・技師の招聘・発見・銀の比価・AI の根の判定（RootSupply）が動いたら、この線の効き（移した州が 0 で読まれなくなった分）として振り分ける。
+
+[B] 反証役 低（本当に持ち主が変わる道の門が無い）：新しい試験は足さない。理由：
+- 割譲の道（Territory.TransferRegion → Rehome(Ceded)）を通る既存の試験が 28 ファイルある（grep PriceOfBread.Tests/*.cs）。うち ConservationTests.cs:229・:270・:998（割譲で輸送の容量・債務が移り保存が閉じる）・ConsDepartTests.cs:43（仏の州を全て普へ割譲し、払いの和が全ての区切りで閉じる）は、移した後に月を進めて保存を確かめる。これらはフルスイートに入る＝本当に持ち主が変わる道での保存の破れはフルスイートで赤になる。
+- 世界の和（作った分・輸出・輸入）が移す前後で変わらないことは、この形では作りの上で自明（Rehome は市場の欄に何も書かない＝門 1・門 2 が確かめる）。
+- 残る読み手の変化（[A] の表）は M の記録で読む。
+
+[C] 反証役 低（予言〈世界の数はほぼ動かない〉と、計算量の宣言の表の外交の覇権の判定 57% 減の食い違いの兆し）：門にも差し戻しの理由にもしない（作者 11-16 ①）。合流の M の記録で、国の数・建国・戦争の数を基線 b10_20261218_m2025_ins と並べて書くよう申し送る。
+
+[D] 反証役 低（門 1c の対照 +500% と見た値 +519.65% の余裕が約 4%）：閾値は変えない。理由：
+- 門 1c は合否の門でなく対照（盤が 0 戻しに敏感なことを示すだけ）。盤は試験の中で置く決定論の盤＝この線の外の変化で動くのは値段の式が変わった時だけで、その時は対照が赤になって知らせる方が良い。
+- 見た値の後で閾値を下げると〈結果の後の変更〉になる（波47 の決まり）。下げるなら別の線で旧の既定のまま。
+
+[E] フルスイート（形の⑤・㉜）：緑
+- 回した木：wt_c302tx の HEAD 95629b292（[A]〜[D] のコミット＝反証役の指摘を反映した後の最後の形）。
+- 呼び方：SKIPINS=1 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c302tx_work/suite（Tests.Ui 込み）。
+- 起動 2026-12-19 03:15:24・終わり 03:45:46（約 30 分）。同時に走っていた重い仕事：この線では 0 本（他の担当の分は数えていない）。
+- --list-tests：Tests(Category!=FullLength)=3891（分け H1 36・H2 94・I1 345・I2 437・R 2979＝和 3891）・Tests.Ui=362・和 4253・FullLength=6。
+- trx の和：合計 4253・合格 4252・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝SKIPINS=1 の既知の飛ばし）・重複 0・欠け 0＝--list-tests と一致。
+- 4253＝ident.cfg の TESTS_NONFULL 4251＋2（RehomeKeepProducedTests の門 1・門 2）＝腕 Z へ --tests-delta 2 の申告と一致。
+- FullLength 6 本 緑。savetest OK（12 四半期後も全 61 か国が継続系列と一致・最大相対差 0）。leakhunt 完走（seed 1789・200 四半期・保存則違反なし・説明できない増減 0）。
+- ⑤′：フルスイートの後の SimCore の差分（git diff --stat 95629b292 -- PriceOfBread.SimCore）は 0 行＝回し直しなし。
+- 生：D:/PoB_work/c302tx_work/suite（suite.txt・trx・savetest.txt・leakhunt.txt）。ビルドの出力と一時フォルダは消した。

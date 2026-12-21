@@ -1,0 +1,25 @@
+D:/PoB_work/keep_2125/base_ins/region_s1.tsv	件の数	6
+ラパス	q41	q71	31	スペイン	291
+ラパス	q181	q207	27	スペイン	372
+フォートユーコン	q151	q171	21	デンマーク	21
+フォートユーコン	q224	q245	22	デンマーク	20
+アラスカ	q99	q128	30	フランス・ロシア	77
+アラスカ	q69	q94	26	ロシア	70
+D:/PoB_work/keep_2125/base_ins/region_s2.tsv	件の数	1
+ヤウンデ	q560	q580	21	マラータ同盟・ヤウンデ王国	475
+D:/PoB_work/keep_2125/base_ins/region_s3.tsv	件の数	2
+チリ	q48	q71	24	スペイン	606
+ラパス	q50	q69	20	スペイン	302
+D:/PoB_work/keep_2125/base_ins/region_s4.tsv	件の数	0
+D:/PoB_work/keep_2125/base_ins/region_s5.tsv	件の数	1
+レオン	q58	q85	28	スペイン	174
+D:/PoB_work/keep_2125/base_ins/region_s6.tsv	件の数	0
+D:/PoB_work/keep_2125/base_ins/region_s7.tsv	件の数	1
+ペルー	q41	q62	22	スペイン	1489
+D:/PoB_work/keep_2125/base_ins/region_s8.tsv	件の数	2
+ラパス	q33	q61	29	スペイン	293
+ラパス	q110	q129	20	スペイン	347
+D:/PoB_work/keep_2125/base_ins/region_s9.tsv	件の数	1
+シンゲッティ	q504	q524	21	マラータ同盟	34
+D:/PoB_work/keep_2125/base_ins/region_s10.tsv	件の数	0
+合計	14

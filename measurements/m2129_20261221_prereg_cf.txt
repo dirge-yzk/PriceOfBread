@@ -1,0 +1,29 @@
+(2129) c321cf 事前登録（実装の前に単独でコミット・push）。書き手 Sonnet 5.5。恒等の線＝計算量を下げる線の 3 本目（A110〈その後に 1〉・設計 root1220_cost.md 3-10 の順 2）。
+測りの記録：measurements/m2129_20261221_cf_probe.txt（F1 の新÷旧 0.814・0.836＝0.9 以下＝入れる）。
+
+[1] 恒等の線・予言 0
+  - 入れる手：F1（州×月の頭に作り手ごとの投入を使い捨ての平らな配列 InStart・InGood・InEq・InNotSvc へ同じ順で写し、払いの周〔EconomyStep.cs:1757〜1775〕・充足の周〔:2043〜2056〕・ProduceAtClearing〔:2601〜〕がそれを読む）と F3（充足の周の Catalog.Goods[...].Tier の読みを印 InNotSvc に替える）。F2 は測っていない＝入れない。
+  - 結果のビットは変えない：読む順・Math.Min の順・got = s.Output * eq * RecvRatio(...) の積の順・act = s.Output * f は旧と同じ式のまま。浮動小数の順序が変わる箇所は 0（紙の台本で、旧と新の食い違いを数えた＝0 件。測りの突き合わせでも 31848＋1305768 回で 0）。
+  - 配列は使い捨て（月ごとに作り直す・Scratch の欄・セーブに載らない・新しい状態ではない＝州の作り手の投入の写しで、その月の中で Inputs は書かれない〈払いの周と充足の周の前で突き合わせて 0〉）。型は変えない（Model.cs の Input・Producer.Inputs は触らない）。箱の案・年齢の層は入れない。
+  - 予言：件数（ProduceAtClearingScans ほか .cost の全ての件数の行）は不変。.cost の単価と推定の秒の行は既知の差＝ProducerMonths 0.48553→0.44848・ProduceAtClearingScan 0.10554→0.09225（測りの記録 [5]）。推定の差は 約 −5.4 秒（−4〜−7 の内）。2 秒を超えるので合流の木の累計と並べて読む。試験の数の増減は 0。
+  - 取り直しの注意：ProducerMonths の行に払いと充足の周が入っているのは推測（行の中の割合は測っていない）。外れていても推定が下がる向きは変わらず、減りの大きさだけが違う＝単価は〈測りの 2 回目の正味の差〉で付けた（大きい側の比）と名乗る。
+
+[2] 消す物と残す物
+  - 消す物：なし（旧の周は置き換える＝旗の無い単純な置き換え。旧の道を残さない）。
+  - 足す物：Scratch の欄 InStart（int[]）・InGood（int[]）・InEq（double[]）・InNotSvc（bool[]）と、それを書く関数 BuildInputFlat（EconomyStep.cs・private static）。
+  - 読み手の grep（8d77bb6ee）：InStart・InGood・InEq・InNotSvc・BuildInputFlat は SimCore・Runner・App・Display・Tests・scripts・measurements に 0 件（新しい名）。POB_COEF の名・SaveGame の名に無し（Scratch はセーブに載らない）。
+  - 触れる関数の抽象値の名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：払いの周・充足の周・ProduceAtClearing・BuildClearOrder・MultiNationSim.cs:1945 に該当の値 0 件（grep の結果）。
+  - 他の線との重なり：mu（c321mu）は PriceOfBread.Tests/TaxChainMechanismTests.cs・MadeOutputClearingTests.cs と scripts/instruments/c321mu のみ＝重ならない（cf は SimCore の EconomyStep.cs・MultiNationSim.cs の単価の 2 行と注・docs/history の 2 ファイル・scripts/instruments/c321cf・measurements/m2129_*）。MadeOutputClearingTests.cs は cf の突然変異の検査で読むだけで書かない。
+  - 触る行：EconomyStep.cs の Scratch（:60 近く）・払いの周（:1757〜）・充足の周（:2043〜）・ProduceAtClearing（:2601〜）・BuildClearOrder の頭の呼び（:2533〜）。MultiNationSim.cs:1859（ProducerMonths の単価と注）・:1945（ProduceAtClearingScanUnitMicros と :1943 の注）。
+
+[3] 足す試験と突然変異
+  - 足す試験：0 本（試験の数の増減 0）。働きの確かめは既存の ProduceAtClearingTests・MadeOutputClearingTests と腕 Z の素の種の全行一致が受け持つ（測りの突き合わせは使い捨ての木で済み、合計 133 万回・食い違い 0）。
+  - 突然変異（使い捨ての写しの木・コミットしない・M1〜M2）：M1 平らな配列の写しで投入の順を 1 つずらす（InGood・InEq の最後の 2 つを入れ替える）→ 期待：ProduceAtClearingTests・MadeOutputClearingTests のどれかが赤、または素の 1 種の軌道がずれる。M2 作り直しを最初の月だけにする（InStart を 2 か月目以降は書き直さない）→ 同じ。緑のままなら穴として報告に書き、赤になるまで同じ線で機構の試験を足す（★(790)）。結果は measurements/m2129_mut_cf.tsv。
+  - ソースを走査する番人（㉘）：EconomyStep.cs は注・書き手の件数の番人（WriterRatchetTests）に触れる可能性があるので、全試験（SKIPINS=1）で確かめる。書き換える件数の予言：0。`new MoneyStock(` の件数：EconomyStep.cs で 0 件（不変）。route_anchors.tsv：EconomyStep.cs の行 0。
+
+[4] 合流の腕 Z の宣言（ident.sh の字のまま・合流がそのまま渡す）
+  - 素の 5 種・計器つき 10 種が m2125 と名乗り行を除いて全行一致（計器の表は足さない・列も足さない＝--added-tables・--grown-ok は渡さない）。--tests-delta 0。--cost-allow は渡さない（件数の行は一致）。.cost の単価と推定の秒の行だけ既知の差（[1] の予言）。
+  - 使い回しの配列の残り：InStart・InGood・InEq・InNotSvc は州ごとに全て書き直す（InStart は 0..np、InGood 以降は 0..InStart[np]）＝前の州の残りを読まない。作り手の多い州の後に少ない州を回す並びは既存の腕 Z の盤（61 国・種 1〜5）が含む。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。
+  - 門：全試験（SKIPINS=1・Tests.Ui 込み）を最後の形で 1 回・走査の束（fixed28＋scan）が緑。

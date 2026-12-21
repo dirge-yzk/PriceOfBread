@@ -113,3 +113,10 @@
 /// ⚠旧＝ここの写しは女性比を子供込みの規模で重み付けた（成人のうちの女性比＝成人数で重み付ける＝Military の G11#2 の直しが届いていなかった）。</summary>
 ````
 
+
+
+## (2114) 農村の側の値 vr を Meritocracy.LivingIncomePerHead へ一元化
+````
+// 2026-12-20 c317hj：vr＝(earnedR>0?earnedR:0)＋(sub>0?sub:0) を Meritocracy.LivingIncomePerHead(rural) へ（同じ式・同じ足す順・大きさの門と NaN の扱いも同じ＝職探しと同じ式。ただし今の世界で読むのは旗 UrbanFlowReal 1 の道・飢えの月の戻りの枝・InstrumentsUrx・行の欄だけで、既定 0 の主な流れは現金だけのまま＝一本化は 2 の 95・注の直し (2118) c318zp）。
+// earnedR と sub は MigrationValueRow と計器 InstrumentsUrx が読むので残した。
+````

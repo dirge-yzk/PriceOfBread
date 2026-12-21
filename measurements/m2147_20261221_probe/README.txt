@@ -1,0 +1,1 @@
+(2147) 記録（書き手 Sonnet 5.5）：既存の r1〜r5・aa・dup（D:/PoB_work/c324cu_work・測り直さない）を直した analyze.py で読み直した。analyze.txt＝直した形（単価 0.42675・走りごとの幅 0.4266〜0.4374）・analyze_np_mutation.txt＝--np（割る数を np に戻す突然変異）で 0.41962 が出直す・dup の充足の比 1.8704・A/A 0.998〜0.999。

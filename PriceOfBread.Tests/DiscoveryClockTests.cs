@@ -3,37 +3,26 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(461) 発見の時計の細い傾斜の番人。係数 <see cref="Coefficients.DiscoveryClockWorldPerMonth"/>（W0）・<see cref="Coefficients.DiscoveryClockRampWidth"/>（w）・<see cref="Coefficients.DiscoveryOwnHalfPerMonth"/>（Am）
-/// （事前登録 measurements/dk_20261020_prereg.txt）。W0＝0（既定）＝(415) の式。W0 が正（技師の形の上）＝d＞0 の行の技術力＝70×S×C・S＝clamp((W÷(W0×d)−1)÷w＋1/2, 0, 1)
-/// （W＝世界の高度労働力の雇用の合計〔全ての財の和〕・全ての行と国で共通）・C＝A÷(A＋Am)（A＝自国の親の産業の技師）・押しは掛けない。d≦0 の行は今の式。
+/// <summary>★(461) 発見の時計の番人（(2070) で旧の絶対量の傾斜〔W0・Am・旗〕は焼き込んで消した＝今は知識の在庫の時計だけ）。係数 <see cref="Coefficients.DiscoveryClockRampWidth"/>（w）・<see cref="Coefficients.DiscoveryClockRefShare"/>（w_ref）。
+/// 在庫の時計が点く盤（既定）＝d＞0 の行の技術力＝70×S×C・点かない盤（参照の比 0）＝(415) の式。d≦0 の行は今の式。
 /// 機構だけを検査する（W0・Am の値・解禁の年の並びは創発＝成績表が見る）。期待値は番人の側で手計算の数字か、生産者を直接たどって組む（本体の関数を使わない）。</summary>
 [Collection("Instruments")]
 public class DiscoveryClockTests
 {
     private static int Row(string name) => System.Array.FindIndex(Catalog.Discoveries, d => d.Name == name);
 
-    private const double TestOwn = 6.0;   // 検査用の Am（較正値ではない）
-    private const double TestWidth = 0.1;
 
-    /// <param name="stock">(1762) 旗 DiscoveryClockStock（既定 1）。時計を全て消した盤面（BoardOff）は旧の W0＝0 と在庫の旗 0 の両方で作る。</param>
-    private static MultiNationSim Board(double clock, double own, double stock = 1)
+    /// <param name="clockOff">真なら参照の比を 0 にして在庫の時計を消した盤面（BoardOff）＝技師の項は残る (415) の式。</param>
+    private static MultiNationSim Board(bool clockOff = false)
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
-        sim.Coef.DiscoveryClockWorldPerMonth = clock; sim.Coef.DiscoveryOwnHalfPerMonth = own; sim.Coef.DiscoveryClockStock = stock;   // 多国の判定が読む共有の係数
-        foreach (var n in sim.Nations) { n.World.Coef.DiscoveryClockWorldPerMonth = clock; n.World.Coef.DiscoveryOwnHalfPerMonth = own; n.World.Coef.DiscoveryClockStock = stock; }
+        if (clockOff) { sim.Coef.DiscoveryClockRefShare = 0; foreach (var n in sim.Nations) n.World.Coef.DiscoveryClockRefShare = 0; }   // 多国の判定が読む共有の係数
         sim.StepQuarter();
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> BoardOff = new(() => Board(0, TestOwn, stock: 0));   // W0＝0 かつ在庫の旗 0（(1762) 時計を全て消した盤面）なら Am があっても (415) の式
-    /// <summary>この盤面の 1 四半期目の世界の合計 W に対し、d＝7 の行が傾斜の真ん中（S＝1/2）に来る W0（＝W÷7）。検査用で較正値ではない。</summary>
-    private static readonly Lazy<double> TestClock = new(() => HandWorld(BoardOff.Value) / 7.0);
-    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board(TestClock.Value, TestOwn));
-    /// <summary>電動機（d＝10）が傾斜の真ん中（S＝1/2）に来る W0（＝W÷10）の盤面を、電動機の親の旗が 0 と正の 2 通り作る（d＝7 用の TestClock では電動機の S が 0 で検査が空回りする）。</summary>
-    private static readonly Lazy<double> TestClockMotor = new(() => HandWorld(BoardOff.Value) / 10.0);
-    private static readonly Lazy<MultiNationSim> BoardMotorOff = new(() => Board(TestClockMotor.Value, TestOwn));
-    /// <summary>(1762) 旧の W0＝0 で在庫の旗だけ 1 の盤面（在庫の時計の巡回が旧の旗に依らず走ることを見る）。</summary>
-    private static readonly Lazy<MultiNationSim> BoardStockOnly = new(() => Board(0, TestOwn));
+    private static readonly Lazy<MultiNationSim> BoardOff = new(() => Board(clockOff: true));   // 参照の比 0＝在庫の時計を消した盤面なら (415) の式
+    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board());
 
     /// <summary>(1762) 十年の単位で <paramref name="decades"/> の知識に当たる在庫（月）＝decades×12×10×w_ref（検査用・本体の関数を使わない）。</summary>
     private static double KnowAt(Coefficients c, double decades) => decades * 12.0 * 10.0 * c.DiscoveryClockRefShare;
@@ -77,7 +66,7 @@ public class DiscoveryClockTests
         {
             if (rg.State != RegionState.Active) continue;
             foreach (var p in rg.Producers)
-                if (goods.Contains(p.GoodId) && Discovery.Gate(rg, p) > 0 && p.Output > 0) a += p.Output * AdvQty(p);
+                if (goods.Contains(p.GoodId) && Discovery.Gate(rg, p) > 0 && p.MadeOutput > 0) a += p.MadeOutput * AdvQty(p);   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
         }
         return a;
     }
@@ -91,67 +80,9 @@ public class DiscoveryClockTests
             {
                 if (rg.State != RegionState.Active) continue;
                 foreach (var p in rg.Producers)
-                    if (Discovery.Gate(rg, p) > 0 && p.Output > 0) t += p.Output * AdvQty(p);
+                    if (Discovery.Gate(rg, p) > 0 && p.MadeOutput > 0) t += p.MadeOutput * AdvQty(p);   // (2102) c314lb 手の式の読み手を作った量へ（Discovery.EngineerUse・LaborUse と同じ・事前登録 8.）
             }
         return t;
-    }
-
-    /// <summary>S の形（純粋な式・手計算の数字）：W0＝40・w＝0.1・転炉鋼（d＝7）で W＝280 が S＝1/2・266（＝280×0.95）が 0・294（＝280×1.05）が 1・287（＝280×1.025）が 0.75・273（＝280×0.975）が 0.25。
-    /// 幅 w＝0.2 なら 0 と 1 の W は 252（＝280×0.9）と 308（＝280×1.1）。d≦0 の行は 1・W≦0 か NaN は 0・W に対して単調に増え 1 を超えない・同じ W で d が大きい行ほど小さい・W0 か w が正でなければ 0。
-    /// C＝d≦0 で1・A≦0 か NaN で0・A に対して単調で1を超えない・A＝Am で半分・C(2A)/C(A)＝2(A＋Am)÷(2A＋Am)。
-    /// ⚠壊し方＝区間の端を取り違える（0 と 1 の W が動く）・W＝0 で 1 を返す・d の向きを逆にする・分母から W0 を落とす・幅を無視する・C の分母から Am を落とす → 赤。</summary>
-    [Fact]
-    public void 時計Sは細ランプで_手計算の点で0_半分_1になり_Cは有界の飽和()
-    {
-        var c = new Coefficients { DiscoveryClockWorldPerMonth = 40.0, DiscoveryClockRampWidth = 0.1, DiscoveryOwnHalfPerMonth = TestOwn };
-        int steam = Row("蒸気機関"), bess = Row("転炉鋼"), loco = Row("機関車");
-        Assert.Equal(0, Catalog.Discoveries[steam].Decade - Catalog.DiscoveryBaseDecade);
-        Assert.Equal(7, (Catalog.Discoveries[bess].Decade - Catalog.DiscoveryBaseDecade) / 10);
-        Assert.Equal(1.0, Discovery.ClockStage(steam, 0, c));                    // d＝0 の行は W＝0 でも 1
-        Assert.Equal(1.0, Discovery.OwnCapacity(steam, 0, c));
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 0, c));                     // W＝0 の世界は 0
-        Assert.Equal(0.0, Discovery.ClockStage(bess, double.NaN, c));
-        Assert.Equal(0.0, Discovery.ClockStage(bess, -3, c));
-        Assert.Equal(0.0, Discovery.OwnCapacity(bess, 0, c));                   // A＝0 の国は 0
-        Assert.Equal(0.0, Discovery.OwnCapacity(bess, double.NaN, c));
-        Assert.Equal(0.0, Discovery.OwnCapacity(bess, -3, c));
-        // 手計算の点（d＝7・W0＝40 → 中心 280）
-        Assert.Equal(0.5, Discovery.ClockStage(bess, 280.0, c), 9);
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 266.0, c), 9);
-        Assert.Equal(1.0, Discovery.ClockStage(bess, 294.0, c), 9);
-        Assert.Equal(0.75, Discovery.ClockStage(bess, 287.0, c), 9);
-        Assert.Equal(0.25, Discovery.ClockStage(bess, 273.0, c), 9);
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 100.0, c));                 // 端の外は 0 と 1 に張り付く（上限・下限は区間の端であって天井ではない）
-        Assert.Equal(1.0, Discovery.ClockStage(bess, 1e9, c));
-        // 幅を倍にすると 0 と 1 の W が 252 と 308 へ動く
-        var c2 = new Coefficients { DiscoveryClockWorldPerMonth = 40.0, DiscoveryClockRampWidth = 0.2, DiscoveryOwnHalfPerMonth = TestOwn };
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 252.0, c2), 9);
-        Assert.Equal(1.0, Discovery.ClockStage(bess, 308.0, c2), 9);
-        Assert.Equal(0.5, Discovery.ClockStage(bess, 280.0, c2), 9);
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 280.0, new Coefficients { DiscoveryClockWorldPerMonth = 0, DiscoveryClockRampWidth = 0.1 }));   // W0 が正でなければ 0
-        Assert.Equal(0.0, Discovery.ClockStage(bess, 280.0, new Coefficients { DiscoveryClockWorldPerMonth = 40, DiscoveryClockRampWidth = 0 }));    // 幅が正でなければ 0
-        // 単調・同じ W で d が大きい行ほど小さい
-        double prevS = -1, prevC = 0;
-        foreach (double x in new[] { 100.0, 266.0, 272.0, 280.0, 288.0, 294.0, 1e4 })
-        {
-            double s = Discovery.ClockStage(bess, x, c);
-            Assert.True(s >= prevS && s <= 1.0, $"W={x}：S が単調に増えず 1 を超えた（{s}）");
-            prevS = s;
-        }
-        foreach (double x in new[] { 0.1, 1, 10, 100, 1e4, 1e8 })
-        {
-            double cc = Discovery.OwnCapacity(bess, x, c);
-            Assert.True(cc > prevC && cc <= 1.0, $"A={x}：C が単調に増えず 1 を超えた（{cc}）");
-            prevC = cc;
-        }
-        Assert.True(Catalog.Discoveries[bess].Decade > Catalog.Discoveries[loco].Decade);
-        Assert.True(Discovery.ClockStage(bess, 200, c) < Discovery.ClockStage(loco, 200, c));   // 同じ W で d が大きい行ほど小さい（機関車 d＝4・中心 160）
-        Assert.Equal(0.5, Discovery.OwnCapacity(bess, TestOwn, c), 12);         // A＝Am で半分
-        // 国の大きさに対して有界：A を 2 倍にしたときの C の増分は A が大きいほど小さい（同じなら +33%）
-        double Gain(double a) => Discovery.OwnCapacity(bess, 2 * a, c) / Discovery.OwnCapacity(bess, a, c) - 1;
-        Assert.Equal(1.0 / 3, Gain(TestOwn), 12);
-        Assert.Equal(2.0 * (8 + 1) / (2 * 8 + 1) - 1, Gain(8 * TestOwn), 12);
-        Assert.True(Gain(30 * TestOwn) < Gain(8 * TestOwn) && Gain(8 * TestOwn) < Gain(TestOwn));
     }
 
     /// <summary>世界の合計 W は、番人の側で全ての国の全ての生産者を直接たどった 高度労働力の雇用の和（全ての財）と一致する（実盤面の今の状態）。本体の巡回の関数と手計算が一致し、
@@ -163,11 +94,11 @@ public class DiscoveryClockTests
         var sim = BoardOn.Value;
         double want = HandWorld(sim);
         Assert.True(want > 0, "盤面に高度労働力の雇用が無い＝産出か投入の読みが死んでいる");
-        double scan = Discovery.WorldAdvLabor(sim.Nations.Select(n => n.World), out long visited);
+        double scan = Discovery.WorldAdvAndLabor(sim.Nations.Select(n => n.World), out long visited, out _);
         Assert.True(System.Math.Abs(scan - want) <= 1e-9 * want, $"本体の巡回 {scan} ≠ 手計算 {want}");
         Assert.True(visited > 1000, $"訪れた生産者が少なすぎる（{visited}）");
         // 国が 1 つ欠けると W は小さくなる（全ての国を数える）
-        double one = Discovery.WorldAdvLabor(sim.Nations.Skip(1).Select(n => n.World), out _);
+        double one = Discovery.WorldAdvAndLabor(sim.Nations.Skip(1).Select(n => n.World), out _, out _);
         Assert.True(one < scan, "最初の国を除いても W が変わらない＝その国を数えていない");
         // 判定が渡した欄：全ての国で同じ値・今の状態の W と同じ桁
         double? first = null;
@@ -354,8 +285,8 @@ public class DiscoveryClockTests
         Assert.Equal(2.0, Discovery.ParentEngineers(motor, rp!, eng));   // 蒸気機関の財（5.0）は足さない＝労働力の財を除いた投入（電力 2.0）だけ
         // 旗は W0 と幅の両方が正のときだけ：W0 が正でも幅が 0 なら新しい経路に入らない（巡回も走らない）
         var half = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
-        half.Coef.DiscoveryClockWorldPerMonth = 1000; half.Coef.DiscoveryClockRampWidth = 0;
-        foreach (var n in half.Nations) { n.World.Coef.DiscoveryClockWorldPerMonth = 1000; n.World.Coef.DiscoveryClockRampWidth = 0; }
+        half.Coef.DiscoveryClockRampWidth = 0;
+        foreach (var n in half.Nations) n.World.Coef.DiscoveryClockRampWidth = 0;
         half.StepQuarter();
         Assert.Null(Nation(half, "イギリス").LastDiscoveryView?.WorldAdvLabor);
         Assert.Equal(0, half.CostTotals()[CostLedger.DiscoveryWorldScans]);
@@ -370,10 +301,8 @@ public class DiscoveryClockTests
         Assert.Equal(0, BoardOff.Value.CostTotals()[CostLedger.DiscoveryWorldScans]);
         Assert.NotNull(Nation(BoardOn.Value, "イギリス").LastDiscoveryView?.WorldAdvLabor);
         Assert.True(BoardOn.Value.CostTotals()[CostLedger.DiscoveryWorldScans] > 1000);
-        // (1762) 在庫の旗だけが正（旧の W0＝0）でも巡回が走り、台帳に数え、全ての国へ正の在庫を渡す
-        var so = BoardStockOnly.Value;
-        Assert.True(so.CostTotals()[CostLedger.DiscoveryWorldScans] > 1000);
-        foreach (var n in so.Nations) Assert.True(n.World.LastDiscoveryView?.KnowledgeMonths > 0, $"{n.World.SelfPower?.BaseName}：在庫が渡っていない");
+        // (1762) 在庫の時計が点く盤は巡回が走り、台帳に数え、全ての国へ正の在庫を渡す
+        foreach (var n in BoardOn.Value.Nations) Assert.True(n.World.LastDiscoveryView?.KnowledgeMonths > 0, $"{n.World.SelfPower?.BaseName}：在庫が渡っていない");
     }
 
     [Fact]
@@ -395,10 +324,10 @@ public class DiscoveryClockTests
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
         var before = sim.Nations.Select(n => n.World.Discovered is { } k ? (bool[])k.Clone() : new bool[Catalog.Discoveries.Length]).ToList();   // 開幕に解禁済みの行（データの既知の集合）
         for (int q = 0; q < 4; q++) sim.StepQuarter();
-        double wTot = HandWorld(sim);
         var c = sim.Coef;
-        Assert.True(c.DiscoveryClockWorldPerMonth > 0 && c.DiscoveryOwnHalfPerMonth > 0, "新しい既定で時計の形が点いていない");
-        Assert.True(wTot < c.DiscoveryClockWorldPerMonth * 2.0 * (1.0 - c.DiscoveryClockRampWidth / 2.0), $"開幕の W {wTot} が d＝2 の傾斜の下端以上＝この検査の前提が崩れた");
+        Assert.True(Discovery.StockClockOn(c), "新しい既定で在庫の時計が点いていない");
+        double know = sim.Nations[0].World.LastDiscoveryView?.KnowledgeMonths ?? double.NaN;
+        Assert.True(know > 0 && know < KnowAt(c, 2.0 * (1.0 - c.DiscoveryClockRampWidth / 2.0)), $"開幕の在庫 {know} が d＝2 の傾斜の下端以上＝この検査の前提が崩れた");
         int checkedRows = 0, opened = 0;
         for (int i = 0; i < before.Count; i++)   // 分離・建国で増えた国は数えない（開幕の国だけ）
         {
@@ -424,7 +353,7 @@ public class DiscoveryClockTests
         int motor = Row("電動機");
         double dd = (Catalog.Discoveries[motor].Decade - 1780) / 10.0;
         int differ = 0, positive = 0, compared = 0;
-        foreach (var (sim, flag) in new[] { (BoardMotorOff.Value, false) })
+        foreach (var (sim, flag) in new[] { (BoardOn.Value, false) })
         {
             double k = KnowAt(sim.Coef, dd);   // (1762) 在庫の時計：電動機（d＝10）が S＝1/2 に来る在庫
             double sHand = SHandStock(sim.Coef, k, dd);
@@ -500,7 +429,7 @@ public class DiscoveryClockInstrumentTests
             finally { Instruments.Configure(null, null); }
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "clock_s1789.tsv"));
             var h = lines[0].Split('\t');
-            Assert.Equal(["kind", "quarter", "year", "row", "decade", "worldTotalPerMonth", "holders", "ownNation", "ownPerMonth", "top1Nation", "top1PerMonth", "britainPerMonth", "francePerMonth", "prussiaPerMonth", "chinaPerMonth", "worldLaborPerMonth", "knowledgeDecades", "stageOld", "stageNew"], h);
+            Assert.Equal(["kind", "quarter", "year", "row", "decade", "worldTotalPerMonth", "holders", "ownNation", "ownPerMonth", "top1Nation", "top1PerMonth", "britainPerMonth", "francePerMonth", "prussiaPerMonth", "chinaPerMonth", "worldLaborPerMonth", "knowledgeDecades", "stageNew"], h);
             var rows = lines.Skip(1).Select(l => l.Split('\t')).ToList();
             int iw = Array.IndexOf(h, "worldTotalPerMonth"), ib = Array.IndexOf(h, "britainPerMonth"), ifr = Array.IndexOf(h, "francePerMonth"), ipr = Array.IndexOf(h, "prussiaPerMonth"), icn = Array.IndexOf(h, "chinaPerMonth"), it1 = Array.IndexOf(h, "top1PerMonth"), ih = Array.IndexOf(h, "holders");
             double P(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);

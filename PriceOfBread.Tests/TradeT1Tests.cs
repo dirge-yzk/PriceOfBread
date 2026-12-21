@@ -52,7 +52,7 @@ public class TradeT1Tests
                     if (p.GoodId < 0 || p.GoodId >= r.Markets.Length) continue;
                     double price = r.Markets[p.GoodId].Price;
                     double hat = PHatOne(p, price, w.Coef);
-                    Assert.True(Near(hat, p.Output, 1e-12), $"P̂ {hat} ≠ 供給の産出 {p.Output}（{Catalog.Goods[p.GoodId].Name}・{r.Name}）");
+                    Assert.True(Near(hat, p.MadeOutput, 1e-12), $"P̂ {hat} ≠ 供給の産出 {p.MadeOutput}（{Catalog.Goods[p.GoodId].Name}・{r.Name}）");   // (2102) c314lb 手の式の読み手を作った量へ（事前登録 8.）
                     Assert.Equal(outPrev[p], p.T1OutPrev);
                     rows++;
                     if (p.T1Base < 0) uninv++;

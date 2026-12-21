@@ -38,6 +38,9 @@ public class DissolveNationTests
         double sil0 = Sum(all0, w => w.SilverReserveQty), gold0 = Sum(all0, w => w.GoldReserveQty);
         double pfd0 = pw.ForeignDebt.Value, pgd0 = pw.GovDebt.Value, pcl0 = pw.ForeignBondClaims.Value, psil0 = pw.SilverReserveQty, pgold0 = pw.GoldReserveQty;
         double rsil = rw.SilverReserveQty, rgold = rw.GoldReserveQty, rfd = rw.ForeignDebt.Value, rgd = rw.GovDebt.Value, rcl = rw.ForeignBondClaims.Value;
+        // (2018) c291fa 線 A：吸う前の束の比で、自分の外債に向く分 y＝(C_r×D_p＋C_p×D_r)÷ΣD÷親の為替（金建て・反乱の勝ち＝外債を引き継ぐ）は親の外債と債権から国内の保有へ戻る
+        double y = (rw.ForeignBondClaims.Value * rw.FxRate * pw.ForeignDebt.Value * pw.FxRate + pw.ForeignBondClaims.Value * pw.FxRate * rw.ForeignDebt.Value * rw.FxRate) / fdW0 / pw.FxRate;
+        double gapW0 = clW0 - fdW0;
 
         sim.DissolveNation(parentP, rebelP, pi, ri, rebelWon: true, Polity.Republic, null);
 
@@ -50,11 +53,12 @@ public class DissolveNationTests
         double fxMoved = sim.Diplomacy.CumulativeFxResidual - fx0;
         Assert.True(System.Math.Abs(WorldBase(all1) - world0 - fxMoved) <= tol, $"世界の基礎貨幣が換算の台帳の外で {WorldBase(all1) - world0 - fxMoved} 動いた");
         // 債務・請求は親の通貨へ換算して渡る
-        Assert.True(System.Math.Abs(pw.ForeignDebt.Value - pfd0 - rfd * rho) <= tol, $"親の対外債の増え {pw.ForeignDebt.Value - pfd0} ≠ {rfd * rho}");
+        Assert.True(System.Math.Abs(pw.ForeignDebt.Value - pfd0 - (rfd * rho - y)) <= tol, $"親の対外債の増え {pw.ForeignDebt.Value - pfd0} ≠ {rfd * rho}−戻した分 {y}");
         Assert.True(System.Math.Abs(pw.GovDebt.Value - pgd0 - rgd * rho) <= tol, $"親の政府債務の増え {pw.GovDebt.Value - pgd0} ≠ {rgd * rho}");
-        Assert.True(System.Math.Abs(pw.ForeignBondClaims.Value - pcl0 - rcl * rho) <= tol, $"親の債権の増え {pw.ForeignBondClaims.Value - pcl0} ≠ {rcl * rho}");
-        Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignDebt.Value * w.FxRate) - fdW0) <= tol, "対外債の金の値打ちの和が動いた");
-        Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignBondClaims.Value * w.FxRate) - clW0) <= tol, "債権の金の値打ちの和が動いた");
+        Assert.True(System.Math.Abs(pw.ForeignBondClaims.Value - pcl0 - (rcl * rho - y)) <= tol, $"親の債権の増え {pw.ForeignBondClaims.Value - pcl0} ≠ {rcl * rho}−戻した分 {y}");
+        Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignDebt.Value * w.FxRate) - (fdW0 - y * pw.FxRate)) <= tol, "対外債の金の値打ちの和が戻した分の外で動いた");
+        Assert.True(System.Math.Abs(Sum(all1, w => (w.ForeignBondClaims.Value - w.ForeignDebt.Value) * w.FxRate) - gapW0) <= tol, "債権の和−外債の和（金の値打ち）が前後で動いた");
+        Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignBondClaims.Value * w.FxRate) - (clW0 - y * pw.FxRate)) <= tol, "債権の金の値打ちの和が戻した分の外で動いた");
         // 準備金は現物＝換算せずそのまま親へ
         Assert.Equal(psil0 + rsil, pw.SilverReserveQty, 9);
         Assert.Equal(pgold0 + rgold, pw.GoldReserveQty, 9);

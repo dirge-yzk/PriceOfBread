@@ -1,0 +1,66 @@
+# (2087) c309wp 突然変異の結果（使い捨ての木 D:/PoB_work/c309wp_work/mainT＝origin/main eefedae1f＋線の差分 c1ba630fc 相当・盤 P は D:/PoB_work/c309wp_work/boardP＝4c93bd589＋エンジンの差分）
+# 台本：scripts/instruments/c309wp/mu_run.sh（mutate_wp.py で当て、t.sh で門の試験の束 69 本・bp.sh で盤 P）。生：D:/PoB_work/c309wp_work/t_mu*.log・t_mu*.trx・bp_mu*.txt
+== 線の木（突然変異なし）：t_line2 rc=0 19:43:22
+成功!   -失敗:     0、合格:    69、スキップ:     0、合計:    69、期間: 54 s - dll (net10.0)
+== mu1 rc=1 19:43:27
+  失敗 HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+  失敗 SulfuricAcidSodaAshTests.使い手の表_硫酸とソーダ灰とその両方
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+失敗!   -失敗:     4、合格:    65、スキップ:     0、合計:    69、期間: 54 s - dll (net10.0)
+== mu2 rc=1 19:45:49
+  失敗 FullChainTests.全50財がロードされ放置で破綻せず基礎貨幣を保存する
+  失敗 HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+失敗!   -失敗:     4、合格:    65、スキップ:     0、合計:    69、期間: 36 s - dll (net10.0)
+== mu3 rc=1 19:47:07
+  失敗 HouseholdProductionTests.本土の全ての州に8本の行が手書きの表どおりに入る
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ8本が入る
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+失敗!   -失敗:     3、合格:    66、スキップ:     0、合計:    69、期間: 22 s - dll (net10.0)
+== mu4 rc=1 19:47:52
+  失敗 BreakDetectionTests.並存レシピは既定レシピの解禁を迂回しない
+失敗!   -失敗:     1、合格:    68、スキップ:     0、合計:    69、期間: 24 s - dll (net10.0)
+== 盤 P before（rc=1 19:35:23）
+q50	政体 Shogunate	教育 作った 4.811	紙 作った 860.8	需要 1772	比 0.4859	家内工業の紙 Output×LastInputFill 0
+門 q50 の紙の作った量÷需要 0.485857（0.5 以上で緑）
+== 盤 P after（rc=0 19:40:49）
+q50	政体 Shogunate	教育 作った 56.62	紙 作った 3113	需要 3170	比 0.9822	家内工業の紙 Output×LastInputFill 2724
+門 q50 の紙の作った量÷需要 0.982152（0.5 以上で緑）
+== 盤 P mu1（rc=0 19:44:30）
+q50	政体 Shogunate	教育 作った 45.07	紙 作った 2856	需要 3254	比 0.8778	家内工業の紙 Output×LastInputFill 2413
+門 q50 の紙の作った量÷需要 0.877817（0.5 以上で緑）
+== 盤 P mu2（rc=1 19:46:19）
+q50	政体 Shogunate	教育 作った 4.811	紙 作った 860.8	需要 1772	比 0.4859	家内工業の紙 Output×LastInputFill 0
+門 q50 の紙の作った量÷需要 0.485857（0.5 以上で緑）
+== 盤 P′（線 B なし・記録）main_before と line_main（線の木）
+q50	政体 Shogunate	教育 作った 119.8	紙 作った 1772	需要 2582	比 0.6863	家内工業の紙 Output×LastInputFill 0
+q50	政体 Shogunate	教育 作った 222.8	紙 作った 3501	需要 3857	比 0.9077	家内工業の紙 Output×LastInputFill 2794
+
+# 追記2 の後（2026-12-19 20:05〜20:15・後半の担当）：使い捨ての木 D:/PoB_work/c309wp_work/mainT2＝c309wp e6580c95f を detached（終わりに消した）・台本 scripts/instruments/c309wp/mu_run2.sh（mutate_wp.py・t.sh）・生 D:/PoB_work/c309wp_work/t_m2mu*.log・.trx
+== 線の木（突然変異なし・盤 Q の作りを直した後の最後の回は dotnet test --filter HouseholdPaperTests で 2 本緑・門の束はフルスイートで回す）
+== m2mu1 rc=1 20:07:30
+  失敗 HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る
+  失敗 SulfuricAcidSodaAshTests.使い手の表_硫酸とソーダ灰とその両方
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+  失敗 HouseholdPaperTests.硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る
+失敗!   -失敗:     5、合格:    65、スキップ:     0、合計:    70、期間: 47 s - dll (net10.0)
+== m2mu2 rc=1 20:09:38
+  失敗 FullChainTests.全50財がロードされ放置で破綻せず基礎貨幣を保存する
+  失敗 HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+  失敗 HouseholdPaperTests.硫酸とソーダ灰の無い盤でも家内工業の紙は作り化学の投入を要る作り手は止まる
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る
+失敗!   -失敗:     5、合格:    65、スキップ:     0、合計:    70、期間: 58 s - dll (net10.0)
+== m2mu3 rc=1 20:12:09
+  失敗 HouseholdProductionTests.本土の全ての州に家内工業の行が手書きの表どおりに入る
+  失敗 HouseholdPaperTests.日本の開幕で家内工業の紙の行は木と農業労働力だけで紙を作る
+  失敗 HouseholdProductionTests.昇格した植民地の州にも同じ家内工業の行が入る
+失敗!   -失敗:     3、合格:    67、スキップ:     0、合計:    70、期間: 1 m 5 s - dll (net10.0)
+== m2mu4 rc=1 20:14:35
+  失敗 BreakDetectionTests.並存レシピは既定レシピの解禁を迂回しない
+失敗!   -失敗:     1、合格:    69、スキップ:     0、合計:    70、期間: 1 m 15 s - dll (net10.0)
+盤 Q の赤の文：m2mu1＝③〈家内工業の紙の実際に作った量が 0〉・m2mu2＝②〈家内工業の紙の行が在る州が 0〉・m2mu3 と m2mu4 は盤 Q 緑（予言どおり）。
+予言（追記2 (1)(2)）との突き合わせ：全て一致。

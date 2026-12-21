@@ -1,0 +1,12 @@
+suite0 start 12-19 23:23 tree=d732cd9a0 D:
+armz start 12-19 23:23 tree=d732cd9a0 D: 段1
+S11 start 12-19 23:23 tree=d732cd9a0 E:
+armz end 12-19 23:58 判定: 恒等（段 1）
+S11 end 12-20 00:01（.cost 229.0 秒）・a11 を E:/PoB_work/keep_2095/a11 へ移した 00:05
+readS11 start 12-20 00:05
+S11 end 12-20 00:01（.cost 229.0 秒）・a11 を E:/PoB_work/keep_2095/a11 へ移した 00:05
+readS11 start 12-20 00:05
+readS11 end 12-20 00:15
+suite0 end 12-20 00:21 OK 4263（壁 57 分・3 本同時）
+scan start 12-20 00:24 head=08554af1a
+scan end 12-20 00:33 301 緑

@@ -357,7 +357,7 @@ public static partial class Instruments
                 {
                     var good = r.GoodOf(pr.GoodId);
                     if (good is null || good.Tier == GoodTier.Service) continue;
-                    double o = pr.Output;
+                    double o = pr.MadeOutput;   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
                     if (pr.IsRgo) gat += o * good.RefPrice; else fac += o * good.RefPrice;
                     wt += o * Catalog.TransportWeight(pr.GoodId);
                 }
@@ -444,7 +444,7 @@ public static partial class Instruments
         foreach (var r in w.Regions)
         {
             double y = 0;
-            foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.Output * g.RefPrice; }
+            foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.MadeOutput * g.RefPrice; }   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
             v[r] = y; tot += y;
         }
         double even = w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0;
@@ -638,8 +638,8 @@ public static partial class Instruments
             if (!potOk) a.G1FormulaViol++;
             if (!outOk) a.G1FormulaOutViol++;
         }
-        // G3 の計器の線路の分：エンジンの倍率に合った方の式の φ で組む（潜在量の比が先・合わず産出の比が合えばそちら＝旗を読まない・(1137)）。旗 0 は旧と同じ式・同じ値
-        if (!potOk && outOk) { phi = phiOut; terr = terrOut; }
+        // G3 の計器の線路の分：エンジンは産出の比だけを使う（旗 RailNeedByOutput は (1682) で焼いた）ので、産出の比が倍率に合えばその φ で組む。合わない側だけ潜在量の比の φ のまま（潜在量の比の φ は g1FormulaViol も読む）
+        if (outOk) { phi = phiOut; terr = terrOut; }
         if (terr > 0 && phi > 0) a.InsRail += landFreight * (phi * rl / terr);
     }
 
@@ -746,7 +746,7 @@ public static partial class Instruments
     internal static double RegionOutputRef(Region r)
     {
         double y = 0;
-        foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.Output * g.RefPrice; }
+        foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.MadeOutput * g.RefPrice; }   // (2102) c314lb 計器の写しの産出を作った量へ（エンジンの州の産出の読み手と同じ）
         return y;
     }
 

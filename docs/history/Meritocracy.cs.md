@@ -711,3 +711,11 @@
 // 消した木で素の 5 種が基準と全行一致（ident c121uhz・段 1）。J4 の 2 本の試験は旧の規則を固定する型として墓標にした（★(743)）。
 // 2026-12-01 (1490) c162sx：RouteViaPool の forced の残りの枝から旗 ForcedExitToEmptyRecruitPop の条件を消した（既定 1 の道だけ・枝の中身は同じ）。
 ````
+
+
+## (2114) 職探しの所得の定義（現金だけ→現金＋自給の値）
+````
+// 2026-12-20 c317hj：出どころの所得 srcInc（旧 Math.Max(0, 稼ぎ)÷大きさ）と行き先の所得 JobIncome の inc（旧 同じ式）を LivingIncomePerHead（稼ぎ÷大きさと自給の値÷大きさをそれぞれ 0 以下・NaN を 0 にして足す）へ。
+// 兵の席の読み替えの分子（旧 Math.Max(0, 稼ぎ)）は（稼ぎ>0?稼ぎ:0）＋（自給の値>0?自給の値:0）÷働き盛り。JobIncome は private→internal。境（:46・:116-117・:460）は工場労働者・職人・上の層を読むので触れない。
+// 事前登録 measurements/m2114_20261220_prereg_hj.txt・門 PriceOfBread.Tests/LivingIncomeJobSearchTests.cs（G1〜G7）・突然変異 measurements/m2114_20261220_mut_hj.tsv。
+````

@@ -1,0 +1,53 @@
+(2055) c301rd 事前登録（波301・恒等の線・A112 旗の寿命の表の 1 件）  2026-12-18  署名 Claude Sonnet 5.5
+頭 9355f8c72。実装の前に単独でコミットする。
+
+[1] 恒等の線・予言 0
+- 旗 ReturnedDominanceFull（既定 1.0・読み手は MultiNationSim.cs:999 の 1 か所）を旗ごと焼く。既定 1 の道だけが残る＝軌道は変わらない。
+- 旗の既定 1.0 > 0 は常に真・旗を 0 にする口は試験の Coef 引数だけ。:999 は 1 行のまま `_coef.ReturnedDominanceFull > 0 &&` だけを外す（行の数を変えない）。
+- 浮動小数の順序が変わる箇所：なし（比較 1 つを外すだけ・数式なし）。紙の台本の食い違い数：0。
+- A102：崖を足さない（閾値・上限・新しい分岐を足さない）。A113 は当てない（恒等）。
+- 注とコメントだけではない（SimCore の 1 行を変える）＝全試験を最後の形で 1 回回す。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p08_audit_soldiers.cs:88 の旗の行（旗ごと）
+- MultiNationSim.cs:999 の条件の `_coef.ReturnedDominanceFull > 0 &&`（行末の注の旗の字は旗の名でなく〈旗〉の語にしない＝名を消す）
+- ReturnedDominanceFullTests.cs：Coef の引数 flag・T2（旧の道の番人）・T9（既定の値の番人）・T5 の旗の周回・T6 の旗 0 の対照・T8 の旗 0 の周回
+- scripts/instruments/flags/flag_life.tsv:85 の行
+残す：
+- InvadeSparesAlly・DiscoveryClockStock ほか他の旗（1 波 1 件）
+- 平和的な復帰と反乱の勝ちの扱い・支配度の作り直し（ver2.0 の後）
+- 古い台本 scripts/instruments/c204sl・c300cd・m1692（履歴＝書き換えない）・docs/history の〔履歴〕の印・Instruments/
+- 名簿の値（99 CapacityFromFoodOutput・112・116・118〜120・155・168 ほか）は MultiNationSim.cs・Coefficients.p08_audit_soldiers.cs にあってもこの 2 行の外＝触れない
+読み手の grep（9355f8c72・名 ReturnedDominanceFull）：
+- SimCore 2（旗の宣言・MultiNationSim.cs:999）・Runner 0・App 0・Display 0・Tests.Ui 0
+- Tests：ReturnedDominanceFullTests だけ（RetiredNameRosterTests は足す行）
+- scripts：flag_life.tsv・c204sl/mut.py・slread.py・c300cd/mutate.sh・m1692/identz.sh（古い台本＝書き換えない）
+- docs/機能の台帳.md・docs/README.md の名指し 0
+- POB_COEF の名前：Tests・measure.sh・batch.sh に渡す腕の宣言は 0
+- SaveGame：係数は保存しない。
+他の線との重なり：c301tr は Territory.cs・c301cw は EconomyStep.cs・c301py は Instruments/ だけ＝重ならない。共有の行は Coefficients.p08 の :88 と MultiNationSim.cs:999 だけ（この線の持ち物）。
+
+[3] 試験の増減と突然変異
+- 試験の数：T2・T9 を消して −2（TESTS_NONFULL 4248→4246）。
+- 書き換える試験（区分は README ★(743) ①〜④ に当てる＝旗の消去に伴う引数の除去は ①〈道の消去〉）：
+  ReturnedDominanceFullTests.cs Coef/Seceded/Uprising/OneCheckAfterCrush の引数 flag（除去）・T2 消す・T5 は旗の周回を外し 1 回（Assert 同じ）・
+  T6 は旗 0 の対照を、返った後に reg.Dominance=0 を置いて分離の予約に入ることを見る対照へ置き換える（盤面が分離を起こせることの対照は残す）・T8 は既定（1.0）の場合だけ・T9 消す。
+  T1・T3・T4・T7 は旗の盤を外すだけで Assert は変えない。
+  FlagLifeTableTests.cs:55 の下限 86→85（件数の予言：表の行 86→85）。
+  RetiredNameRosterTests に DeletedRd2055 を 1 行（\bReturnedDominanceFull\b）。
+- 番人は期待値を同じ出所から作らない：T1・T8 は尺度の端 1.0（独立の確定と同じ）と盤面に置いた 0.3・0.6 を字で書く。
+- ソースを走査する番人の点検（㉘）：RetiredNameRosterTests は名の走査で、足す 1 行は SimCore・App・Runner・Display・Tests に名が 0 であることを要求
+  （予言：書き換える件数 0・許可表の行の変化 0。ただし試験ファイル ReturnedDominanceFullTests.cs の説明文の旗の名は書き直して 0 にする）。
+  `new MoneyStock(` の件数・route_anchors.tsv・WriterRatchetTests の表・工業化度の読み手の許可表は触れない（grep の結果は実装後に記録）。
+- 突然変異（使い捨ての木・scripts/instruments/c301rd/・出力はファイル）：
+  μ1：MultiNationSim.cs:999 の `rr.Dominance = 1.0` の代入を消す → T1・T8 が赤
+  μ2：SimCore に名 ReturnedDominanceFull を戻す → RetiredNameRosterTests が赤
+  μ3：flag_life.tsv に行を戻す → FlagLifeTableTests が赤（Coefficients に欄が無い）
+- 紙の台本：旗 0 の盤面は消える。旧の道の番人（T2・T9）は消える物で、機構の番人（T1・T8・T6）は μ1 で赤になる。
+
+[4] 腕 Z の宣言（合流がそのまま渡す）
+- 素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致。計器の表に触れない＝宣言の追加なし（基本の --added-tables prodguard_s,opening_s,openmk_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py のまま）。
+- --tests-delta -2。計算量：推定は変えない（.cost の推定が一致）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。

@@ -1,0 +1,22 @@
+D:/PoB_work/keep_2125/a11/region_s11.tsv	件の数	1
+チリ	q40	q73	34	スペイン	602
+D:/PoB_work/keep_2125/a11/region_s12.tsv	件の数	1
+中央メキシコ	q36	q59	24	スペイン	3407
+D:/PoB_work/keep_2125/a11/region_s13.tsv	件の数	0
+D:/PoB_work/keep_2125/a11/region_s14.tsv	件の数	1
+チリ	q31	q74	44	スペイン	603
+D:/PoB_work/keep_2125/a11/region_s15.tsv	件の数	5
+アベシェ	q388	q409	22	マラータ同盟	81
+アベシェ	q413	q443	31	マラータ同盟	79
+アベシェ	q453	q477	25	マラータ同盟	77
+セントマイケル	q76	q111	36	ロシア	48
+マノクワリ	q192	q214	23	清	276
+D:/PoB_work/keep_2125/a11/region_s16.tsv	件の数	1
+サンタフェ	q123	q144	22	スペイン	48
+D:/PoB_work/keep_2125/a11/region_s17.tsv	件の数	0
+D:/PoB_work/keep_2125/a11/region_s18.tsv	件の数	1
+テテ	q82	q102	21	ポルトガル	59
+D:/PoB_work/keep_2125/a11/region_s19.tsv	件の数	0
+D:/PoB_work/keep_2125/a11/region_s20.tsv	件の数	1
+チリ	q27	q55	29	スペイン	567
+合計	11

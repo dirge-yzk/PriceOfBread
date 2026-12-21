@@ -1,0 +1,33 @@
+(2142) 合流（波323・上書き 35 の 3 波目）の予言。merge の前にコミットする。書き手 Opus 5.5（合流）。
+
+作ったフォルダ：D:/PoB_work/wt_m2142（枝 m2142＝push する木）・D:/PoB_work/m2142_work（印・ログ・⓪・下書き）・D:/PoB_work/m2142M_work（M）・D:/PoB_work/m2142S_work（S11）。
+
+1. 入れる線と順：予言 → c323tt（(2140) 恒等・試験だけ）→ c323uz（(2141) 恒等・試験だけ）→ c323mf（(2138) 挙動・生薬の果実 1.3741→0.25）→ c323uh（(2139) 挙動・組合の頭数を締めの後の実際の量へ）。
+   - 反証役の指摘は全ての線で高 0・中 0（uh の腕の前の中 1 件は線の中で G3・M5 として直った）。外す線の見込み：無し。
+   - 消す名（★(773)）：mf が scripts/instruments/c318md/ の 7 本を消す。他の 3 枝（tt・uz・uh）の差分に c318md/ の道を呼ぶ行は 0、origin/main の台本・.cs・.sh・.py にも 0（git grep 'c318md/'）。tt・uz・uh は名を消さない。
+   - 予想する衝突：WriterRatchetTests.cs:553（DiploHegemonScans・mf 3020107 と uh 2802175）。合流は合わせた木の実測で 1 回だけ取り直す（★(749)・★(764)）。
+
+2. 合わせた木で動く物：
+   - SimCore：Catalog.cs:103・goods.json:1537（mf・0.25）・EconomyStep.cs（uh・作業の配列 SeatsAtPlan と締めの後の書き直しの環・計器を呼ぶ 2 行）・InstrumentsSb.cs 2 行・InstrumentsUh.cs（新しい・sbu_s の右端に uh の 5 列）。Runner・App・Display・Tests.Ui は 0 行。
+   - 軌道は m2125 と違う（mf・uh とも挙動）。どの成績表も m2125・m2137 とバイト一致しない見込み。
+   - 試験の盤の軌道を写した番人：WriterRatchetTests の :409（建設 ConstructionSeen）・:417（請求 ClaimProducers）・:553（外交 DiploHegemonScans）と NationalConsciousnessRemovedTests.cs:120（T2SoldiersExpected）は、合わせた木では mf だけ・uh だけの値のどちらとも違いうる＝合わせた木の実測を写す（件数の点は予言しない・区分は ★(749)／★(764) の〈軌道を写しただけの番人〉）。写し直しは ⓪ の前に該当クラスだけを回して実測を取り、写した後の木で ⓪ を 1 回だけ回す（⓪ の後に Tests を変えない＝後のフルスイートを省ける形）。
+
+3. 腕 Z：回さない。tt と uz は SimCore 0 行（git diff --stat 3deb0a603 origin/c323tt・origin/c323uz -- PriceOfBread.SimCore が 0 行）＝IL が変わらない（上書き 3 ①・この回の指示）。mf と uh は旗を置かない挙動の線＝旗 0 の器が無い。uh の計器のコミット 68e4928ed は挙動のコミットと同じ木に入る＝M で読む。
+
+4. ⓪（合わせた木・SKIPINS=1・split_suite.sh・M と S11 の前）：
+   - 数の予言：Tests 3959＋uz 1＋uh 3＝3963・Tests.Ui 363＝4326（--list-tests と一致）・FullLength 6。
+   - 失敗 0・スキップ 1（前からの EveryTableAloneIsByteIdenticalToFullRun）・savetest と leakhunt 緑。
+   - mf の線で赤だった PolicyPoliticsTests〈実税が重い世界ほど生活が苦しく不満度が高い〉2 本は、tt の形（dDisc>1e-9）で緑の見込み（tt の 3 つの木の表で mf の木の dDisc 4.54e-3）。uh が入った木でも dDisc は 1e-9 を大きく上回る見込み。赤が残れば mf を保留（指示どおり）。
+
+5. M（種 1〜10・計器つき・全期間・D:）と S11（種 11〜20・名簿 measurements/m2125_20261220/s11_tables.txt の中身・D:）を同時に起こす。基準の生：M は D:/PoB_work/keep_2125/base_ins・S11 は D:/PoB_work/keep_2125/a11。
+   止める線の段（保留にするのはこれだけ）：クラッシュ・非有限・保存則・発散（1e10 倍）・負の在庫・savetest・計算量（M の .cost の推定が上限 280 秒×1.02 を超える）・機構の試験の赤。
+   予言：止める線 0。M の .cost の推定は 266.1 秒（m2125 の M）から −1〜+1.1 秒（mf −0.96〜+0.99・uh 0.1 未満）。外れたら素の 5 種を回す。外れなければ素の 5 種は回さない（段の終わりの波でない・検診は波325）。
+   門の段（両側・単体の試験は ⓪ が見る）：
+   - mf（§R6）：prodcap の果実の作った量の腕÷基線が 1850 年と 1913 年の両方で 0.6 以下（予言 0.29〜0.49）。呼び方は scripts/instruments/c322mf/gate_mf.py <基準の生> <腕の生> git:3deb0a603 git:<合わせた木> <起点> 10。最終の採否は S11 で 1 回。uh は果実の作った量の比を ±0.1 の内でしか動かさない見込み（mf §R11 指摘 1）。主の道が赤（0.6 を超える）の時だけ、mf までの木（uh を外した木）で M だけを測り直す（上書き 24 (b) ①）。
+   - uh：門は単体の G1〜G3（⓪）。世界の数は記録＝scripts/instruments/c323uh/paper_uh.py <基準の生> <腕の生> <起点> 10。予言（記録）：uhAbsDiff÷uhHeadsWin 0.06〜0.12（0 より大きい＝働いた）・uhHeadsAct÷uhHeadsWin 0.99〜1.01・uhHeadsScaleNow÷uhHeadsAct ＞1・fslot の headsSum の比 0.98〜1.02・組合の移転の和の桁は不変。
+   記録の段（採否に使わない・記録の先頭に書く）：
+   - 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：名簿の外の件は件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉を表に書く。〈線が原因〉の件は 00一覧へ根の側の直しとして起票して採る（上書き 34 (e)・A113・段 ④＝結果を見る前にここに写す）。
+   - 1 四半期 100 倍（ヌル腕 E:/PoB_work/keep_1711/n1 と並べる）・名目 GDP 0 の続き（gdp_zero10）・NG・史実の線・戦争の 4 つの数・英の国債の不履行の種の数・税の重さと充足と不満度の関係（mf §R11 指摘 4）。
+
+6. 採った時：新しい基線 m2142＝M の生を D:/PoB_work/keep_2142/base_ins・S11 の生を D:/PoB_work/keep_2142/a11 へ（keepsum を確かめた後に keep_2125/base_ins・a11 を消す＝この回の指示）。ident.cfg の B10INS・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（4326）・NG を新しい物へ。B5 は回さなければ m2137 のまま。
+   採らなかった腕の生は keep_2142_rej へ。

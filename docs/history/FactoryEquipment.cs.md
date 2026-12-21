@@ -88,3 +88,10 @@
 /// <summary>薄める集合＝適格で発見の門が開いた個体（倒産中も含む＝設備は残る）。</summary>
 ````
 
+
+## L103-141 T `private static double SlotWeight(Producer s, bool vac)`
+````
+/// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
+if (vac) w *= FillOf(s);   // (1614) 新しい席は埋まった工場へ
+````
+(2143) c324sw：重みを儲け×埋まり（席が正）／儲け×前の月の比（席 0）へ替え、vac の引数（本体の呼びで常に真）を消した。

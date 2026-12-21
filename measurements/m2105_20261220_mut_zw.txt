@@ -1,0 +1,5 @@
+M1_行を消す 終了コード 1 赤 | 赤： 表に無い塊：ProdGuardInstrumentTests.cs:136
+M2_鍵を書き換える 終了コード 1 赤 | 赤： diff に無い行：DiscoveryWorldShareTests.cs:52
+M3_区分を不正にする 終了コード 1 赤 | 赤： 区分が不明：DiscoveryClockStockTests.cs:40 区分でない
+M4_計算量の名を消す 終了コード 1 赤 | 赤： 計算量の宣言の表の名が表に無い：ClaimProducers
+全て赤

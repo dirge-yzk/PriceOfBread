@@ -1,0 +1,6 @@
+(2135) c322cu 試験 D（MadeOutputClearingTests.D_）の数。使い捨ての写しの木 D:/PoB_work/c322cu_work/mt_tree（867095fc8＋最後の Assert の前に数を書く 1 行・コミットしない）・変異は scripts/instruments/c321mu/mut.py の mu1・mu2・台本 D:/PoB_work/c322cu_work/runmt.sh（生は mt_counts.txt）
+変異	内容	lagBoards	checkedN	bad	minGap	予言との比べ
+base	無し（基線＝867095fc8）	116	6045	0	1.214E-006	bad=0（m2130 の ν の lagBoards=116 と一致）
+mu1	EconomyStep.cs madeAtClearing を常に偽（mut.py mu1）	113	6046	141	1.133E-006	141/6046＝m2127・m2130 と一致
+mu2	EconomyStep.cs の !madeAtClearing の条件を消す（mut.py mu2）	112	6042	125	1.133E-006	125/6042＝m2127・m2130 と一致
+注：m2127・m2130 の数と全て合った＝取り直しではなく再現。母集合の外の件数 checkedN−lagBoards は基線 5929・μ1 5933・μ2 5930（対照の Assert ≧1 を十分に超える）。

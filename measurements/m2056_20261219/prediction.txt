@@ -1,0 +1,30 @@
+(2056) 合流（波301・上書き 31 の 1 波目）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-19 01:16・基点 9355f8c72（m2025 の基線のまま）
+
+[1] 入れる線と順：予言 → c301rd (2055・頭 612edf1e8) → c301py (2054・頭 9d31960e2) → ⓪ と腕 Z を同時（挙動の線 0 本）。
+    外す線（合流の前に担当が止めた・報告どおり）：
+    - c301tr (2052・頭 cdf90393c)：門 2〈本番の世界〉の赤で前半が止めた（担当の判断・合流に出さない）。
+    - c301cw (2053・頭 0fbe5b9ad)：フルスイートで機構の試験 2 本（OpportunityUnempOnceTests.U5・RailNeedByOutputTests.G_F）の赤が残る＝止める線。
+    ＝挙動の線 0 本。M・S11・素の 5 種は回さない。基線は m2025 のまま。帰属の腕は無い。
+    消す名前：rd の ReturnedDominanceFull は origin/c301py で基点と同じ件数（15＝新しい読み手 0）。py は名前を消さない。
+    持ち主のファイルの重なり 0（rd＝Coefficients.p08_audit_soldiers.cs・MultiNationSim.cs・試験 3 本・flag_life.tsv、py＝Instruments/ の 4 ファイル・PopYearInstrumentTests.cs）。
+    予言：merge の衝突 0（git merge-tree で確かめた）。
+
+[2] 合わせた木（⓪ の木）：
+    - SimCore の差：rd は 2 行（旗の行を消す・MultiNationSim.cs:999 の条件の項を外す＝行数は変わらない）、py は Instruments/ の中だけ（新しいファイル 1 つ・足す行だけ）。App・Display・Runner は 0 行。
+    - 試験の数：4248 −2（rd：T2 と T9）＋5（py：PopYearInstrumentTests）＝4251（Category!=FullLength 3889＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（前から）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+    - ⓪ は回す（合わせた木の SimCore と Tests は、どちらの線のフルスイートの木〔rd 4a3e4ce5a・py 2f1c4ed73〕とも違う）。挙動の線 0 本＝腕 Z と同時に起こす。
+
+[3] 腕 Z（恒等の判定・測った種で一致）：合わせた木・段 2 の見込み（py が計器のファイルに触る）・宣言
+      --added-tables prodguard_s,opening_s,openmk_s,popyear_s --rewritten-tables prodcap_s@scripts/instruments/c299sr/prodcap_check.py --tests-delta 3
+    予言：〈判定: 恒等〉。素の 5 種は b5_20261218_m2025 と全行一致・.cost の推定 229.7 秒が一致（件数の行も一致＝rd は既定 1.0>0 の比べを外すだけ・py は計器が切れている時に件数を増やさない）。
+    計器つきの種 6〜10 は既知の揺れ（KNOWN の表）と宣言の表の他はバイト一致（popyear_s は腕にだけある宣言の表）。
+    不一致なら：式や順を組み替えた恒等の線は無い（rd は常に真の比べを外すだけ・py は計器の蓄えを足すだけ）＝両線を外した木で腕 Z を 1 回だけ起こし直す（指示の ② の形）。
+
+[4] 一致すれば：基線は m2025 のまま。ident.cfg は TESTS_NONFULL 4248→4251・STAGE_BASE→合わせた木・腕 Z の宣言に popyear_s を足す注だけ直す（BASE_COMMIT 979e89102・INSRAW keep_2025/base_ins は変えない）。
+    S11 の表の名簿（measurements/m1849_s11_tables.txt）は変えない（popyear_s は M だけで出す・(2051) の教訓①・py の推奨）。
+
+[5] 空き（01:15）：D: 61GB・E: 62GB。腕 Z（D:・段 2）と ⓪（D:）。古い keep は消さない（床に届く）。
+
+[6] A102（崖を足さない）：rd は常に真の比べ（旗 > 0）を 1 つ外すだけ・py は計器だけ＝エンジンに崖を足さない。A113 は当てない（挙動の線 0 本）。
+    止める線の段：挙動の線 0 本＝M の門は無い。記録の段も無い（腕 Z の判定だけ）。

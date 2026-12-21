@@ -1,0 +1,9 @@
+# mu1 名簿の行は残し、消した名 FactoryBuildProgress を Coefficients に戻す（行を外す形は番人自体が消えるので意味が無い）
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+  エラー メッセージ:
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+# mu2 EconomyStep の buildAfford に region.PriceLevel を掛ける
+成功!   -失敗:     0、合格:    44、スキップ:     0、合計:    44、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+done
+# 読み：mu1 は赤（名簿の番人）。mu2 は緑＝価格水準を掛ける誤りを見張る番人は無い（StateFractionalBuildTests の写しは試験の盤面の PriceLevel が 1）。恒等の線なので番人は足さず、報告に〈番人が無い〉と書く。
+# 最初の mu1（行を外す形）は緑＝番人自体が消えるため無意味だったので、行を残す形へ直して回した（同じ線の中）。

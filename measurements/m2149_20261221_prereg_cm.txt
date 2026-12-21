@@ -1,0 +1,43 @@
+(2149) c326cm 事前登録（恒等・実装の前に単独でコミット）  2026-12-21 11:15  書いたモデル：Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- 計器 prodcap_s の末尾に 2 列を足す。結果は変えない。EconomyStep.cs・Model.cs・Coefficients には触れない。新しい状態・欄・係数は足さない。
+- 既存の 19 列の順と中身は動かさない。足す列は lastMaterialFill・laborRationMin。
+- 作り手ごとの LastMaterialFill を書く既存の表が無いことの grep（a9a321238）：読み手は InstrumentsCapacity.cs:81（国の和 mfil）と ProductionDiag.cs:200（国の和 sOutMat）だけ。作り手の行の表は無い＝実装する。
+- 労働の財の Tier：goods の Catalog.cs:120・127・128 で 労働力・高度労働力・農業労働力 はどれも GoodTier.Service。EconomyStep.cs:2060 は InNotSvc（Tier != Service）の投入だけで mfill を取る
+  ＝lastMaterialFill は労働を含まない（役務でない投入の ration の最小）。投入が 0 件の作り手は 1。
+- 列の定義：
+  lastMaterialFill＝FR(p.LastMaterialFill)
+  laborRationMin＝p.Inputs のうち Catalog.IsLaborGood(GoodId) の投入について r.Markets[GoodId].LastRation.Value の最小を FR で書く（InstrumentsCapacity.cs の laborRation と同じ読み方）。労働の投入が無い作り手は空の欄（0 にしない）。市場の添字が範囲外の投入は読まない。
+- 書く行・年・四半期の規則は動かさない（NgYear の年と最初の年の年の末の四半期）。
+- 足す形：InstrumentsProdcap.cs に internal static string ProdcapTailCells(Region r, Producer p)（上の 2 列の文字列）を 1 つ足し、WriteLine の末尾へ付ける。
+
+[2] 消す物・残す物
+- 消す物：無し。残す物：既存 19 列・ProdcapHeaderText の先頭 19 列。
+- 名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv（386 行）で InstrumentsProdcap・ProdcapInstrumentTests・BuyShadowInstrumentTests の行：0 件。
+- 読み手の grep：ProdcapHeaderText の使用は InstrumentsProdcap.cs だけ（SimCore の外は 0）。LastMaterialFill の SimCore 外の読み手：0。scripts で prodcap を含むファイルは 64 本（列は名前で読む物が主・列の位置で読む台本は末尾に足すだけなので既存の添字は動かない）。POB_COEF・SaveGame に新しい名前は無い（計器の文字列だけ）。
+- `new MoneyStock(` の件数（SimCore）：62（動かさない）。工業化度の読み手の許可表・route_anchors の鍵・WriterRatchetTests の表：触れない（計器は Instruments.On の時だけ・エンジンの行は 0）。
+- 他の線との重なり：この波の線は 1 本。持ち主のファイル以外は触れない。
+
+[3] 足す試験・書き換える試験・突然変異
+- 足す試験 2 本（ProdcapInstrumentTests.cs）：
+  P5_労働が足りず材料は足りる行：盤面を試験の中で置く＝労働の投入を持つ作り手を 1 つ拾い、その州の労働の市場の LastRation を 0.6・他の投入の市場の LastRation を 1 に置き、p.LastMaterialFill＝1・p.LastInputFill＝0.6 にして ProdcapTailCells を読む。lastMaterialFill＝1・laborRationMin＝0.6。労働の財が複数あれば最小。
+  P6_労働の投入が無い作り手は空：労働の投入の無い作り手を拾い、laborRationMin の欄が空文字・lastMaterialFill の欄が FR(p.LastMaterialFill)。さらに実走（P4 と同じ Run）の表で、空の行と空でない行が両方あり、全行の列の数が見出しと一致し、空でない行の laborRationMin が 0 以上 1 以下。
+- 書き換える試験 2 本（区分：★(743) ①＝見出しの文字列を読む試験の列の追加）：
+  ProdcapInstrumentTests.cs:164 P4：Assert の文字列の末尾に "\tlastMaterialFill\tlaborRationMin" を足す（前：...lastInputFill\tprofitFactor・後：...lastInputFill\tprofitFactor\tlastMaterialFill\tlaborRationMin）。
+  BuyShadowInstrumentTests.cs:193 T5：末尾 4 列の Assert を、末尾 2 列が lastMaterialFill・laborRationMin で、その前 2 列が lastInputFill・profitFactor、に書き換える（Skip の取り方を変えるだけ・期待の列名は同じ出所の文字列でなく直書き）。
+- 突然変異（名指した試験 P5・P6 を --filter で回す）：
+  M1 新しい列に p.LastInputFill を書く → P5 で赤（材料の欄＝1 と違う）。
+  M2 laborRationMin の最小を最大に替える → P5 で赤（労働の財が複数の盤面）。
+  M3 空の欄を 0 にする → P6 で赤。
+- ソースを走査する番人（㉘）：エンジンの行は 0 なので件数の番人は動かない。予言：書き換える件数 0。
+- 試験の数の差：+2（P5・P6）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+- 段 2・--grown-ok prodcap_s・--tests-delta 2。新しい表も消える列も無い。基準は ident.cfg（m2146・B5 は m2148）。ARMB=5:6。
+- 予言：.cost の件数の列は全行一致（計器は Instruments.On の時だけ）・推定の秒は 254.3 秒のまま。prodcap_s 以外の表はバイト一致・素の 5 種は全行一致。
+- 浮動小数の順序が変わる箇所：無し（読むだけ・新しい計算は min の比較だけ）。同じ盤面の旧と新の食い違いの数：0。
+- ident.cfg に〈INSRAW が作り直されるまで --grown-ok prodcap_s を宣言する〉の行を足すのは合流。
+- 作る読み手 scripts/instruments/c326cm/r1read.py は記録だけ（門にしない）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。

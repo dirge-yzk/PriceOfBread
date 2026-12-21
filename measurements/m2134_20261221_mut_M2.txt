@@ -1,0 +1,4 @@
+  失敗 PriceOfBread.Tests.UrxInstrumentTests.駆動の写しは本物のPopDecisionの前後の差と一致する [1 ms]
+  失敗 PriceOfBread.Tests.UrbanFlowRealTests.計器の駆動の行は本物のMigrationValuesと手の算術に合い_流れは旗の無い本物のRunと一�
+  失敗 PriceOfBread.Tests.FamineGateReturnsRuralTests.計器の駆動の行は門の月に本物のRunと一致する [< 1 ms]
+失敗!   -失敗:     3、合格:    19、スキップ:     0、合計:    22、期間: 23 s - PriceOfBread.Tests.dll (net10.0)

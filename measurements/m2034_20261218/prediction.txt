@@ -1,0 +1,35 @@
+(2034) 合流（波295・検診の回）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-18 13:56・基点 af4b6cd5f（m2025 の基線のまま）
+
+[1] 入れる線と順：予言 → c295pa (2032・頭 9664afd94) → c295u5 (2033・頭 dca7209af) → 腕と読み手の台本 → ⓪。
+    どちらも恒等の線で試験だけ（SimCore・App・Display・Runner・EventRecord.cs は af4b6cd5f から 0 行）。
+    消す名前：両線とも 0（git diff の削られた行に宣言の名が無い）。持ち主のファイルの重なり 0（pa＝StateBuildSignalTests.cs・BuildFillOutsideTests.cs の注、u5＝OpportunityUnempOnceTests.cs）。
+    予言：merge の衝突 0。
+
+[2] 合わせた木（⓪ の木）：
+    - git diff --stat af4b6cd5f <木> -- PriceOfBread.SimCore PriceOfBread.App PriceOfBread.Display PriceOfBread.Runner ＝ 0 行。
+    - 試験の数 4236＋pa 1＋u5 1＝4238（Category!=FullLength＋Tests.Ui 362）＝--list-tests と一致・赤 0・スキップ 1（SKIPINS の EveryTableAloneIsByteIdenticalToFullRun）・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+    - ⓪ は回す（2 本を合わせた木は、どちらの線のフルスイートの木とも Tests が違う）。
+
+[3] 腕 Z：回さない（SimCore 0 行・恒等の 2 本は試験だけ・宣言の和は --tests-delta 2）。ident.cfg は TESTS_NONFULL 4236→4238 だけ直す（B5・B10INS・MON・NG_BASE・INSRAW・BASE_COMMIT・STAGE_BASE は m2025 のまま）。
+    M と素の 5 種は回さない（挙動の線 0 本・指示どおり）。
+
+[4] 検診の S11（種 11〜20・全期間・計器つき・表の名簿は measurements/m1717_20261208/s11_tables.txt の中身）：
+    - 木は合わせた木（SimCore は af4b6cd5f と同じ＝m2025 の軌道）。
+    - 止める線の段（予言）：クラッシュ 0・非有限 0・保存則違反 0・1e10 倍 0・1 四半期 100 倍 0（建国の直後の型はヌル腕と並べる）。
+    - 計算量の推定：230〜232 秒（m2025 の M 230.1 秒・m2011 の S11 230.5 秒と同じ桁）＝上限 248.5 秒の内。
+    - 成績表 b10s11 は m2011 の b10s11_20261218_m2011_ins と全行一致しない（m2011→m2025 で挙動の線 fa〔(2021)〕と rk〔(2025)〕が入った＝軌道が違う）。
+    記録の段（採否に使わない・予言は外れても止めない）：
+    - 空洞化 1/10 未満（規則 A2 の外）：0〜1 件（m2011 の S11 は 0 件）。件があれば前の検診の a11（E:/PoB_work/keep_2011/a11）の同じ種で同じ州が 1/4 未満かを表に書く（挙動の線 0 本＝〈線が原因〉は定義から 0）。
+    - 名目 GDP 0 の 4 四半期以上の続き：0（m2011 の S11 は 0）。
+    - 英の国債の不履行 0/10。
+    - 戦争の 4 つの数（ORDER 上書き 10）：m2011 の S11（戦争の行 2,956・内戦 42）から ±20% の内。
+    - NG：110〜125 件（基準 ng2025〔m2025M〕116 と比べた数）。
+    - 古い挙動の線の記録の段（CHECKUP=1）：rk_paper・fa_gate など＝記録。rk の紙の台本は S11 の表の名簿に prodcap_s などが無ければ空振り（記録）。
+
+[5] 新しい S11 の基準：成績表 measurements/b10s11_20261218_m2025_ins・readS11 は measurements/m2034_20261218/readS11・生 a11 は E:/PoB_work/keep_2034/a11（keepsum を measurements/m2034_20261218/keepsum_a11_2034.tsv）。
+    00一覧と CURRENT の S11 の基準をこれへ直す。
+
+[6] 空き：E: 62GB−S11 の生 約 20GB＝約 42GB で床 53GB を割る見込み。割れば、新しい a11 の keepsum を確かめた後に、作者のセッションの段 ② に当てて最も古い a11（E:/PoB_work/keep_1964/a11・19GB・前の前の検診の生）を消す（消した物は報告の先頭へ）。keep_1711/n1・keep_1550_rej は触らない。
+
+[7] A102（崖を足さない）：両線とも試験だけでエンジンに崖（閾値で切る枝）を足さない。台帳の崖を許す分野の行は動かない。

@@ -1,0 +1,4 @@
+mode0 build_s=3.760 np_sum=38510802 ns_per_np=97.627  prod_s=2.560 scans=30028802 ns_per_scan=85.261
+mode1 build_s=3.877 np_sum=38509030 ns_per_np=100.680  prod_s=2.490 scans=30026712 ns_per_scan=82.929
+mode2 build_s=3.587 np_sum=38507585 ns_per_np=93.142  prod_s=2.642 scans=30025486 ns_per_scan=87.985
+cmp=10585 mismatch=0

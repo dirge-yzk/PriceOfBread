@@ -426,93 +426,6 @@ public class RevoltIgnitionTests
         return (w, f);
     }
 
-    [Fact]
-    public void 段4_力の門に届かない運動でも両門を越えれば点火する()
-    {
-        // OFF腕＝現行（既定0）。ON腕＝同じ世界・同じ注入で係数1本だけ違う。
-        var (offW, offF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
-        offW.Coef.RevoltIgnitionIntensity = 0;   // ★OFF側を明示ピン（既定に寄りかかった対照は点火で空洞化する）
-        double coerce = PoliticalQuantities.EffectiveCoerce(offW, offW.Coef);
-        double strength = Politics.FactionStrength(offW, offW.Coef, offF);
-        double hold = Politics.LocalizedHold(offW, offW.Coef, offF.Region, coerce);
-        double militia = Politics.LoyalistMilitia(offW, offW.Coef, offF);
-        // ★この不等式こそが欠陥の実体＝旧経路では「勝てない運動は始まりもしない」
-        Assert.True(strength <= hold + militia, $"前提が崩れた：小さな運動が力の門を越えている（強度 {strength:F3} vs 保持力+郷勇 {hold + militia:F3}）");
-        Assert.True(Politics.RegionRevoltHeat(offF.Region, offW.Coef) > offW.Coef.RegionalRevoltThreshold, "前提が崩れた：州の絶望が門2に届いていない");
-        Politics.Step(offW, offW.Coef);
-        Assert.Null(offW.PendingFactionCrisis);   // 旧＝力の門で落ちる＝選定に入らない
-
-        var (onW, onF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
-        onW.Coef.RevoltIgnitionIntensity = 0.5;   // 門1＝示強量（この注入の意志は結束の1四半期減衰後も0.9）
-        double intensity = Politics.FactionStrength(onW, onW.Coef, onF) / onF.Size;
-        Assert.True(intensity > onW.Coef.RevoltIgnitionIntensity, $"前提が崩れた：注入した運動の意志が門1に届いていない（{intensity:F3}）");
-        Politics.Step(onW, onW.Coef);
-        Assert.Same(onF, onW.PendingFactionCrisis);   // 両門を越えた運動が点火した（通知の札）
-    }
-
-    [Fact]
-    public void 段4_戦う気の乏しい運動は同じ絶望でも点火しない()
-    {
-        // ★段2で書き直し：旧は「旗（変異）＝組織核 org」の有無で2腕を作っていたが、**org は作者裁定で削除**された
-        //   （組織の物差しは結束1本）。門1が実在することの対照は、いま強度に残っている因子＝**運動の闘争度**で取る。
-        //   ⚠結束は落とせない（結束<FactionCohesionFightThreshold=0.8 は候補の走査そのものから外れる＝門1でなく足切りを測る空洞の番人になる）。
-        var (yesW, yesF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
-        yesW.Coef.RevoltIgnitionIntensity = 0.5;
-        Politics.Step(yesW, yesW.Coef);
-        Assert.Same(yesF, yesW.PendingFactionCrisis);   // 対照＝戦う気のある運動は点火する
-
-        var (noW, noF) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 0.4);
-        noW.Coef.RevoltIgnitionIntensity = 0.5;
-        Assert.True(noF.Cohesion >= noW.Coef.FactionCohesionFightThreshold, "前提が崩れた：足切りで落ちる＝門1を測れていない");
-        Assert.True(Politics.FactionStrength(noW, noW.Coef, noF) / noF.Size <= noW.Coef.RevoltIgnitionIntensity,
-                    "前提が崩れた：闘争度を落とした腕でも門1を越えている");
-        Assert.True(Politics.RegionRevoltHeat(noF.Region, noW.Coef) > noW.Coef.RegionalRevoltThreshold, "前提が崩れた：この腕で州の絶望が落ちている＝2腕の違いが闘争度だけでない");
-        Politics.Step(noW, noW.Coef);
-        Assert.Null(noW.PendingFactionCrisis);   // 絶望だけでは組織運動の内乱にならない（F1の一揆の領分）
-    }
-
-    // ============================================================================================
-    // ★裁定1＝発言権の床（F3b蜂起doc §8(A)・作者裁定②・2026-09-08）。
-    //   (1−発言権) は旧支配層(bloc0)で恒久0、大衆(bloc2)も男子普選の到達後は恒久0＝**強度が恒久ゼロ**＝
-    //   点火式をどう直しても武装できない（実測：1888年の英仏の大衆運動は闘争度0.99・結束1.00でも intensity 0.0000）。
-    //   ⚠段4本体とは別の係数＝単独で測れる（参政権の意味は決着・UI・AIの択も読む）。
-    // ============================================================================================
-    [Fact]
-    public void 裁定1_発言権の床が旧支配層と普選後の大衆に強度を残す()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        sim.Run(20);
-        var w = sim.World; var c = w.Coef;
-        Assert.Equal(0.0, c.RevoltVoiceFloor);   // 既定＝休眠（この番人自身が既定値の宣言）
-        FactionState Make(int bloc) => new()
-        {
-            Region = w.Regions[1], Bloc = bloc, Ideo = (int)Ideology.Communism,
-            Size = 1000, FightHeads = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
-        };
-        var mass = Make(2); var oldRuling = Make(0);
-        const double floor = 0.2;
-        double full = 1000.0;   // 声なき大衆の強度＝Size×闘争1×結束1×(1−0)（★段2で org・年季は削除）
-
-        // (i) 声を持たない側＝床より上＝**1ビットも動かない**（床は上限を作らない）
-        Assert.True(w.Suffrage < Suffrage.AdultMale, "前提が崩れた：この時点で男子普選に達している");
-        Assert.Equal(full, Politics.FactionStrength(w, c, mass));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full, Politics.FactionStrength(w, c, mass));
-
-        // (ii) 旧支配層＝(1−発言権)≡0＝恒久ゼロ（ヴァンデ1793・カルリスタ1833・西南戦争1877・クリステロ1926が構造的に不可能だった）
-        c.RevoltVoiceFloor = 0;
-        Assert.Equal(0.0, Politics.FactionStrength(w, c, oldRuling));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full * floor, Politics.FactionStrength(w, c, oldRuling), 9);
-
-        // (iii) 男子普選の到達後の大衆も同じ穴（スパルタクス団1919・ルール1920・アストゥリアス1934）
-        w.Suffrage = Suffrage.AdultMale;
-        c.RevoltVoiceFloor = 0;
-        Assert.Equal(0.0, Politics.FactionStrength(w, c, mass));
-        c.RevoltVoiceFloor = floor;
-        Assert.Equal(full * floor, Politics.FactionStrength(w, c, mass), 9);
-    }
-
     // ============================================================================================
     // ★段5＝民兵と寝返り（F3b蜂起doc・作者裁定3・2026-09-08）。
     //   ①民兵は**POPの状態**（Pop.MilitiaShare＝そのPOPの何割が武器を取ったか）＝IsSoldier（常備軍）とは別概念。
@@ -1187,8 +1100,7 @@ public class RevoltIgnitionTests
     private static (World W, FactionState F) 法の経路_危機が立つ世界()
     {
         var (w, f) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0);
-        w.Coef.RevoltIgnitionIntensity = 0.5;   // 点火の門（09-08）＝示強量 1.0×結束1.0 が越える
-        w.Coef.RevoltVoiceFloor = 1.0;          // 発言権を門から外す（要求で参政権が動いても示強量が消えない＝門の評価を法の動きから独立させる）
+        f.FightHeads = 1e9;                     // 旧の道（力の門＝強度が保持力＋郷勇×圧倒の倍率を越える）で危機が立つ大きさの運動
         w.Coef.FactionCohesionDecay = 0;        // 不在減衰を凍結（複数四半期の評価で結束が門を割らない）
         w.Coef.RegionalRevoltThreshold = 0;     // F1 遮蔽（上の注記）
         return (w, f);

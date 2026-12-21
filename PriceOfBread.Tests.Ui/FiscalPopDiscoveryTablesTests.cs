@@ -93,6 +93,34 @@ public class FiscalPopDiscoveryTablesTests
     }
 
     [Fact]
+    public void 税の4行の実績は台帳の税を最後の月の比で分けた値_和が0なら4行は0で収支は台帳と一致する()
+    {
+        // (2077) c307ft：税の 4 行は最後の月の値・台帳は四半期の月平均＝単位の食い違いが「その他」に残っていた
+        var (sim, w) = Board(7);
+        var before = (double[])w.TreasuryLedger.Clone();
+        sim.StepQuarter();
+        var diff = w.TreasuryLedger.Select((x, i) => (x - before[i]) / 3.0).ToArray();
+        var flows = new FiscalFlows(0, 0, 0, 0, diff);
+        double taxLedger = diff[(int)TreasuryCat.Tax];
+        double[] last = [w.LastTaxIncomePerMonth.Value, w.LastTaxProgressivePerMonth.Value, w.LastTaxPollPerMonth.Value, w.LastTaxLandPerMonth.Value];
+        double sum = last.Sum();
+        Assert.True(taxLedger > 0 && sum > 0, $"対照：税が立っていない（台帳 {taxLedger}・最後の月 {sum}）");
+        Assert.True(Math.Abs(sum - taxLedger) > 1e-9 * taxLedger, "前提：最後の月の和と台帳の税が同じ盤＝按分を試せない");
+        string[] keys = ["incomeTax", "progressiveTax", "pollTax", "landTax"];
+        var b = FiscalTables.Budget(w, flows);
+        double[] act = keys.Select(k => b.Income.First(l => l.Key == k).Actual).ToArray();
+        Assert.True(Math.Abs(act.Sum() - taxLedger) <= 1e-12 * taxLedger, $"(a) 4 行の和 {act.Sum()} ≠ 台帳の税 {taxLedger}");
+        for (int i = 0; i < 4; i++)
+            Assert.True(Math.Abs(act[i] / taxLedger - last[i] / sum) <= 1e-12, $"(b) {keys[i]} の比 {act[i] / taxLedger} ≠ 最後の月の比 {last[i] / sum}");
+        // (c) 最後の月の 4 つが全て 0 の盤：4 行は 0・台帳の税は「その他」へ畳まれ、収支は台帳と一致する
+        w.LastTaxIncomePerMonth = default; w.LastTaxProgressivePerMonth = default; w.LastTaxPollPerMonth = default; w.LastTaxLandPerMonth = default;
+        var z = FiscalTables.Budget(w, flows);
+        Assert.All(keys, k => Assert.Equal(0, z.Income.First(l => l.Key == k).Actual));
+        Assert.All(z.Spend.Concat(z.Income), l => Assert.False(double.IsNaN(l.Actual), $"{l.Key} が NaN"));
+        Assert.Equal(FiscalTables.LedgerBalance(flows), z.BalanceActual, 4);
+    }
+
+    [Fact]
     public void 予算を読んでも盤面は動かない()
     {
         var (_, w) = Board(4);

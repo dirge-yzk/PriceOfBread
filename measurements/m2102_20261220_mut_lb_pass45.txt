@@ -1,0 +1,12 @@
+# (2102) c314lb 突然変異の 4 回目と 5 回目（後半・書き換えた試験の確かめ・木 d0d6ef2eb の写し D:/PoB_work/c314lb_mut・台本 D:/PoB_work/c314lb_work/mut4.sh・mut5.sh・絞り＝フルスイートの 2 回目で赤だったクラスの全て〔HookClosure を除く 19 クラス・185 本〕）
+## 4 回目 M2〈MadeOutput の中身を Output に戻す〉＝エンジンと試験の読み手が同じ口を通るので多くは緑（手の式が同じ口を読む＝この突然変異は区別しない）
+t.txt 失敗:     2、合格:   183
+t_ui.txt 失敗:     1、合格:     5
+赤：NationalConsciousnessRemovedTests.T2・TradeT1Tests.M1・Tests.Ui ProductionFlowTests（使用量）
+## 5 回目（エンジンの読み手を 1 つずつ計画へ戻す＝書き換えを外す突然変異）
+M13 | 失敗:     9、合格:   176 | 赤: DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない DiscoveryClockStockTests.T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む DiscoveryClockTests.W0がゼロなら世界の合計を読まず_415の式のまま DiscoveryClockTests.世界の合計Wは全ての国の全ての生産者の雇用の和と一致する DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 DiscoveryEngineerTests.行の技師の量は親の産業の生産者の雇用の和と一致する DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 DiscoveryWorldShareTests.世界の和は巡回の順に決定的で国の評価の順に依らない 
+M14 | 失敗:     3、合格:   182 | 赤: LaborCapacityAlignTests.T2_職の空きは頭数をPOPごとに1回_産出は全ての労働力の作り手で数える ReceiveCapRoomTests.T8_職の空きだけの行き先でも越境の上限に土地の項を掛けない ReceiveCapRoomTests.T9_同じ州で越境の1四半期の受け取りは国内の1か月の3倍 
+M15 | 失敗:     1、合格:   184 | 赤: DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する 
+M16 | 失敗:     4、合格:   181 | 赤: RailByRegionTests.G3_運賃の線路の分は払われ計器の分と合い_取り分の無い国へ行かない RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる TransportInstrumentTests.州の面積は陸地を分け合い平均の運び距離は幾何の式に合い_州の断面の産出が国のGDPに合う TransportInstrumentTests.線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る 
+M3 | 失敗:     2、合格:   183 | 赤: TradeT1Tests.M1_写しのPhatを供給の値段で読むと供給の産出に戻る TradeT1Tests.M4_旗1の成約は上界を越えず計器とエンジンが合う 
+# 読み：書き換えた手で写す試験は全て、対応する読み手を戻す突然変異で赤（DiscoveryEngineer・NationHalf・WorldShare・ClockStock・Clock は M13・LaborCapacityAlign と ReceiveCapRoom は M14・DepositInit は M15・Rail と Transport の 4 本は M16・TradeT1.M1 は M3）。

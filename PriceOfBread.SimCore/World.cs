@@ -546,7 +546,7 @@ public sealed class World
             double tw = 0;
             if (to.Weights is null) foreach (var p in tp) tw += p.Size;
             else foreach (var x in to.Weights) tw += x;
-            if (tp.Count == 0 || !(tw > 1e-9)) return 0;   // 受け手不在＝動かさない（払い手に残る）
+            if (tp.Count == 0 || !(tw > 0)) return 0;   // 受け手不在（重みの和が 0 か数でない値）＝動かさない（払い手に残る）・Pop.Distribute の割り算の 0 避けと同じ数に同じ述語（(2098) 旧の 1e-9 の崖を消した）
             toTotal = tw;
         }
         double moved;
@@ -560,8 +560,8 @@ public sealed class World
             moved = amount;
             from.W?.Pay(cat, -moved);   // 国庫（世界の外なら引く相手が無い）
         }
-        double got = CrossFx(from.W, to.W, moved);   // 受け手の通貨の額（国をまたげば換算＝換算の1本）
-        if (to.Pops is { } rp) Pop.Distribute(rp, got, to.Weights, income, toTotal);   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
+        double got = CrossFx(from.W, to.W, moved); if (!double.IsFinite(got)) throw new InvariantViolationException("移し方の1本：受け手の通貨の額が有限でない（換算の率が無限大か数でない値＝払い手から取った額が消える）");   // 受け手の通貨の額（国をまたげば換算＝換算の1本）・(2098) 国庫の受け手（下の Pay）も同じ確かめ
+        if (to.Pops is { } rp) { if (Pop.Distribute(rp, got, to.Weights, income, toTotal) != 0) throw new InvariantViolationException("移し方の1本：受け手へ配り切らなかった（払い手から取った額が消える）"); }   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
         else to.W?.Pay(toCat ?? cat, got);
         if (!ReferenceEquals(from.W, to.W))
         {
@@ -1134,7 +1134,7 @@ public sealed class World
                     s._siteRegion = r;   // 産出の書き込みの宛先（生産者は州をまたがない）
                     var good = r.GoodOf(s.GoodId);   // O(1) 直引き（旧 Goods.Find＝O(財数)の二重ループを解消）
                     if (good is null || good.Tier == GoodTier.Service) continue;
-                    double outRef = s.Output * good.RefPrice;   // (1392) 2 回の同じ積を 1 回に（和の順は変えない）
+                    double outRef = s.MadeOutput * good.RefPrice;   // (b1219 board2 L1) 作った量   // (1392) 2 回の同じ積を 1 回に（和の順は変えない）
                     g += outRef;
                     gr += outRef;
                 }
@@ -1471,7 +1471,7 @@ public sealed class World
         if (!(cpuNow >= 0)) return 0;
         var fs = Catalog.FactorySpec(p.GoodId);
         double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
-        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // AccumulateFactoryBuild の u と同じ式
+        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildAfford(cpuNow, cpuRef);   // AccumulateFactoryBuild の u と同じ式
         double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比
         return material;
     }
@@ -1499,7 +1499,7 @@ public sealed class World
             if (hasConsMarkets && Coef.SteelGoodId < r.Markets.Length && Coef.MachineGoodId < r.Markets.Length && Coef.CementGoodId < r.Markets.Length && Coef.LumberGoodId < r.Markets.Length)
             {
                 double cpuNow = EconomyStep.BundleCost(r, Coef);   // 建設の資材の束の1本（建てる州の価格）
-                buildAfford = Coef.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel);   // buildAfford〔履歴 World.cs#239〕
+                buildAfford = Coef.FactoryBuildAfford(cpuNow, cpuRef);   // buildAfford〔履歴 World.cs#239〕
             }
             if (buildAfford <= 1e-9) continue;
             foreach (var p in sites)   // 一覧は配列の写し＝完成で ConstructionLeft が0になると印が立ち次の呼び出しで作り直す（この呼び出しの中の順は旧と同じ）
@@ -1758,7 +1758,7 @@ public sealed class World
         if (Diplomacy.Suzerain(target) is not null) { reason = "既に従属"; return false; }
         if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
         if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝余剰戦力を捨てて「植民地+0」の空振りになる
-        if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Coef.InvadeSparesAlly > 0 && Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
+        if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
         if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）
         if (ExpansionWill < InvadeWillCost(target)) { reason = "余剰戦力が不足"; return false; }
         // InvadeMilitaryFactor〔履歴 World.cs#276〕

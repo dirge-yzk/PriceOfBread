@@ -1,0 +1,45 @@
+(2037) c296og 事前登録（最初のコミット・実装の前）  署名: Claude Sonnet 5.5
+線: 恒等（計器だけ）。開幕の物差しの計器＝国の表 opening_s・市場の表 openmk_s と、起動の秒数を 3 本の道で測る Runner の動詞 startup-times。
+指示文の正: D:/PoB_work/spare_1205/root1218_t2_plan2.md §6-5 席 1（列は §7・§4）。基線 origin/main dc87ef428。
+
+[1] 恒等の線・予言 0
+- シミュの値・係数・旗・乱数・欄を足さない。計器が読むだけ。表を選ばない走りは分岐 1 つ（Instruments.On）で戻る。
+- 新しい表の名: opening_s（国×時点）・openmk_s（州×財×時点）。出力ファイル opening_s<種>.tsv・openmk_s<種>.tsv。
+- 浮動小数の順序が変わる箇所: 0（シミュの式に触れない）。紙の台本で旧と新の食い違いの数: 0。
+- A102（崖を足さない）: 閾値・上限・分岐の新設なし。計器は値を並べるだけ。
+- A113 の振り分け: この線は挙動 0 なので採否に当たるのは〈止める線＝クラッシュ・非有限・保存則・計算量〉だけ。計器の不一致は恒等でないとして外す。
+
+[2] 消す物と残す物
+- 消す物: なし。残す物: 既存の計器と名簿の値は全て残す（触れる SimCore のファイルの名簿の値は行末に計器の呼びを足すだけなので消せない）。
+- 足す物: PriceOfBread.SimCore/Instruments/InstrumentsOpening.cs（新）・PriceOfBread.Tests/OpeningGaugeInstrumentTests.cs（新）・Runner Program.cs に動詞 1 つ・scripts/instruments/c296og/・既存 3 ファイルの行の途中または行末への呼びの追記（新しい行は足さない）:
+  * Instruments.cs Phase の PopClosePhase の行（:1673）の行末の注の前に OpeningPhase の呼び／Quarter の PortchTable の行（:1741 付近）の行末の注の前に OpeningTable の呼び／PreEconomy の最初の行（:397）の PaysaleMonth の直後に OpeningPre の呼び／WarMonth の本体（:917）の行末に OpeningMonth の呼び。zdfill の 4 行（:232・:1293・:1728・:1885）とその前後 3 行には触れない。
+  * MultiNationSim.cs StepDay の FlushLog の行（:662）の行末に Instruments.OpeningDay の呼び（Instruments.On の時だけ）。
+  * Simulation.cs には触れない（月の口は WarMonth の中・PreEconomy の中を使う）。EconomyStep.cs には触れない。
+- 読み手の grep（開幕の計器は新しい名前なので既存の読み手は 0）: opening_s・openmk_s・OpeningPhase・OpeningTable・startup-times を SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame で grep → 既存の一致 0 件（足す前に確認済み。open_s ほか類似名は無関係の台本 5 本のみ）。
+- 他の線との重なり: c296pg は Instruments.cs の zdfill 4 行・EconomyStep.cs の 3 行と InstrumentsProdGuard.cs・ProdGuardInstrumentTests.cs。c296zd は docs のみ。重なる持ち主のファイルは Instruments.cs（別の行）だけ＝git の隣の行の衝突を避けて zdfill の 4 行の前後 3 行は避ける。
+
+[3] 足す試験（+2）と突然変異
+- OpeningGaugeInstrumentTests.cs（[Collection("Instruments")]）
+  T1 2 表を点けて 1 種（1789）・8 四半期を回すと 61 国の行が全ての時点（構築の直後・開いた時点・遊び 1・2・3 か月目・q3）で opening_s に埋まり、openmk_s の州行が全ての時点（開いた時点・1 日目の後・1〜3 か月目・q0〜q7）で埋まる。
+  T2 表を選んだ時と選ばない時で 8 四半期後の盤面（全州の市場の Stock・Price・層の Savings）がビットで一致する。
+- 突然変異（使い捨ての木・台本 scripts/instruments/c296og/mut.sh）: μ1 開いた時点（warm）の書きを外す → T1 が赤。μ2 計器の中で市場の Price を 1 回書き換える → T2 が赤。
+- ソースを走査する番人の点検（㉘）: 触れる走査対象は Instruments.cs・MultiNationSim.cs。新しいコードは MoneyStock の new を足さない（件数 62 のまま）・工業化度の読み手を足さない・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の宣言の表の変わる件数の予言: 0。書き換える試験: 0 件。
+- Runner の動詞は門 (3)（この木で 1 回走らせ 3 つの秒数を報告）。試験は足さない。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+  --added-tables opening_s,openmk_s --tests-delta 2
+  素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致（計器の表の差は宣言だけ）。〔CallerLineNumber の鍵がずれるのは既知の揺れ〕
+  .cost: 表を選ばない走りで +1% 未満（毎日の呼びは Instruments.On の分岐 1 つだけ）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して報告に回す。
+
+列の表の下書き（読む欄 ファイル:行・書く時点は実装で確定し報告に載せる）
+opening_s（時点: built=構築の直後・open=StartWarmup 後・m1/m2/m3=遊びの月末・q3=遊び 4 四半期目の締め）
+  階級ごとの人数(Pop.Size・Model.cs:88)・構築直後とのビット差の有無・兵の数・月の歳入(World.LastRevenuePerMonth:754)・年の名目 GDP(World.NominalGdpPerMonth:1211)・歳入÷GDP・国債(GovDebt:793)÷GDP・国庫(Treasury:713)÷月の歳入・
+  RebaseOpeningFiscal の 2 つの印(歳入が正・名目 GDP が正・World.cs:2257〜2261)・銀行の企業への貸し(Bank.Loans)÷GDP・貯蓄総額(Pop.Savings)÷年の所得(Pop.LastEarnedPerMonth)・金銀の比(SilverGoldRatio:839)・
+  海運の容量(ShipCapacity:850)・海に面し港を持つ州の数(Region.IsPort Model.cs:626・地理は world.json 由来の港の旗＝Basin は全ての州が持つので使わない)・労働の財の値段÷1人あたり名目 GDP・自給の印が Productivity の州の割合(Pop.SubsistenceBasisKind Model.cs:102)・
+  倒産の数(Producer.Bankrupt Model.cs:515)・首都の投資家の LastEarnedPerMonth と EarnedPerMonth(Model.cs:98・:148)・税率(TaxRate:711)・海軍の燃料の充足(NavalFuelFillEma:358)。
+  含めない列（理由は報告）: 工場の席の国の中の中央・最小・最大／地租の基準の埋まり／飢えの死亡（月ごと）／遊び 1 年の階級の移り／予算の割り振りの変わり＝既存の表（nation_s・pop_s ほか）に同等の列がある物は読み手を作らず既存の表を読む。
+openmk_s: 州×財（労働の 3 財・麦・小麦粉・パン・米）で、時点 open・d1・m1・m2・m3・q0〜q7。
+  値段÷参照値段(Market.Price・Catalog.RefPrices)・値段の対数の差(open→d1)・量の残り=(LastProduced+LastImport−LastDemand−LastExport)÷LastDemand(Model.cs:576-592)・在庫÷先月の需要・需要 0 在庫 0 の印・月の初めの在庫÷その月の作った量・LastSold・留保賃金(ReservationWage:607)。
+  行が多すぎるため州×財は上の 7 財に絞る（理由: 全財は 61 国の州数×約 100 財×11 時点で行数が桁で増える）。

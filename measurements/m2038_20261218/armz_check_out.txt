@@ -1,0 +1,48 @@
+=== 恒等の判定（測った種で一致） m2038z（2026-12-18 16:13:44）===
+測った木：D:/PoB_work/wt_m2038（HEAD 8526974e0・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m2038/scripts/instruments/ident/ident.cfg
+宣言：added=['prodguard_s', 'opening_s', 'openmk_s'] tests_delta=9
+腕 a：rc=0 end=2026-12-18 16:08:26
+腕 b：rc=0 end=2026-12-18 16:13:44
+腕 t：rc=0 end=2026-12-18 15:58:49
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：5d071e6b1a8a893e
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 5d071e6b1a8a893e
+[素の 5 種] b5_ia_5.txt 対 b5_20261218_m2025
+  ○ 改行だけの不一致（違う行 164・CR は腕 164 個・基準 0 個・本文は全行一致・178 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261218_m2025.cost
+  ○ 件数の行 49 本・推定 229.7 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 5 種・種 6〜10）SOURCE-HASH: 5d071e6b1a8a893e
+[計器つき 5 種] b5_ib_5_s6.txt（種の数が基準と違う＝行ごとには比べない・基準の成績表と素の成績表に無い行の見出しを探す）
+  ○ 見出しの集合は基準と素の成績表の内（137 見出し）・新しい行 0
+[計器つき 5 種の .cost] b5_ib_5_s6.txt.cost（件数と推定は種の数が違うので比べない・件数の行の名前の集合と種 6〜10 の忠実度の行を比べる）
+  ○ 件数の行の名前 49 本が基準と同じ集合・種 6〜10 の忠実度の行 5 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m2038z/out_ib_5_s6/ins  対  基準 D:/PoB_work/keep_2025/base_ins
+  種 6〜10 だけ比べる（基準 759 本・腕 774 本）
+  基準 759 本・腕 774 本・バイト一致 734 本
+  腕にだけある 15 本（うち宣言 15）
+  既知の揺れの列だけが違う表 15 本：burscan_s:seconds×5・clock_s:worldTotalPerMonth@kind=C×5・flow_s:呼び出し位置だけ×5
+  ✗ 不一致：計器の表：宣言の無い違い 10 本
+      cearn_s10.tsv	['inTop1Route', 'outTop1Route', 'outTop2Route']
+      cearn_s6.tsv	['inTop1Route', 'outTop1Route', 'outTop2Route']
+      cearn_s7.tsv	['inTop1Route', 'outTop1Route', 'outTop2Route']
+      cearn_s8.tsv	['inTop1Route', 'outTop1Route', 'outTop2Route']
+      cearn_s9.tsv	['inTop1Route', 'outTop1Route', 'outTop2Route']
+      cpop_s10.tsv	['outOtherTop1Route']
+      cpop_s6.tsv	['outOtherTop1Route']
+      cpop_s7.tsv	['outOtherTop1Route']
+      cpop_s8.tsv	['outOtherTop1Route']
+      cpop_s9.tsv	['outOtherTop1Route']
+  内訳：共通の表 759 本＝バイト一致 734＋既知の揺れ 15＋列が増えた 0＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 0＋宣言の無い違い 10＋その他 0（和 759）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] 種を減らした形では比べない（基準の注視の表は 10 種から作る物＝計器の表が種 6〜10 でバイト一致なら読み手の入力は同じ）
+[テストの数] --list-tests
+  ○ Category!=FullLength 4247（基準 4238+9 を宣言）・FullLength 6（基準 6）
+  ○ 分けた形：H1 36＋H2 94＋I1 345＋I2 437＋R 2973＝3885（Tests の Category!=FullLength 3885・重なり 0）
+
+不一致の理由 1 件：
+  - 計器の表：宣言の無い違い 10 本
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 不一致
+刈らない：最後の判定の行が〈判定: 恒等〉でない
+刈り込みの結果：rc=0・刈らない：最後の判定の行が〈判定: 恒等〉でない

@@ -1,0 +1,7 @@
+段=2
+基準 a7017df51 との差 96 本・段 2 の条件に当たった 4 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=a7017df51
+  段 2 の理由：PriceOfBread.SimCore/Instruments/Instruments.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsPop.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsPopYear.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsTg.cs

@@ -1,0 +1,30 @@
+(2028) 合流（波293）の予言（腕の前にコミットする・書き手 Opus 5.5・12-18 11:05）
+基点 9dae79037（基線 m2025）。線：恒等 c293vg (2026・試験だけ・V5b)・恒等 c293ep (2027・EduProducersCoexist を旗ごと消す)。挙動の線は 0 本。
+merge の順：予言（この文書）→ vg → ep（＝合わせた木＝⓪ と腕 Z の木）。
+
+- 指示から外れる所：無い見込み。
+
+[止める線の段]
+- 作者の止める線（採否）：クラッシュ・非有限・保存則（leakhunt）・savetest・機構の試験の赤（走査の番人を含む）・腕 Z の不一致。
+- 挙動の線が無いので M・S11・素の 5 種は回さない（基線は m2025 のまま）。空洞化と 1 四半期 100 倍と NG は新しい生が無い＝読まない（記録に〈回していない〉と書く）。
+
+[IL の比べ]
+- vg の PriceOfBread.SimCore の差は 0 行＝エンジンの IL は基点と同じ。
+- ep は SimCore のコードの行を消す（係数 1 つ・並置の枝・引数 clergyIdx・Scale=0 の塊・EconomyStep の 1 行）＝IL が変わる＝腕 Z が要る（行番号の属性を外した IL の比べは〈変わる〉と分かっているので回さない）。
+
+[⓪（合わせた木・SKIPINS=1・Tests.Ui を含む・腕 Z と同時）]
+- 数の予言：Category!=FullLength＋Tests.Ui＝4235（4237＋1〔vg〕−3〔ep〕）・--list-tests と一致・FullLength 6・赤 0（スキップ 1＝既存の InstrumentHookClosureTests）・savetest OK・leakhunt 保存則違反なし。
+- 衝突の見込み：無い（vg と ep の触るファイルの重なり 0）。
+- 消す名：EduProducersCoexist は vg の差分の足した行に 0（grep 済み）。vg は名を消さない。
+- 走査の番人：ep の RetiredNameRosterTests（DeletedEp2027）・FlagLifeTableTests（行の下限 88）は ep の枝で緑・vg は表に触れない＝緑の見込み。
+
+[腕 Z（合わせた木・ident.sh・ARMB=5:6・E:/PoB_work/ident_m2028z）]
+- 段：1（ep は計器の表に触れない・stage.py が STAGE_BASE 979e89102 からの差で決める＝段 1 の予言）。
+- 渡す宣言：--tests-delta -2（vg +1・ep −3）。--grown-ok・--added-tables・--cost-allow・--rewritten-tables は無い。
+- ep の宣言〈cearn・flow の行番号の鍵の揺れ〉：段 1 の集合（SMALL 29 表）に cearn と flow は入らない＝比べない（宣言は要らない）。
+- 予言：素の 5 種 b5 は b5_20261218_m2025 と名乗り行を除き全行一致・.cost の件数の行 49 本と推定 229.7 秒が一致・計器つきの種 6〜10 の SMALL の表が D:/PoB_work/keep_2025/base_ins とバイト一致（KNOWN の揺れを除く）・試験 4235（4237−2）と FullLength 6＝札〈判定: 恒等（段 1）〉。
+- 不一致なら：式や順を組み替えた恒等の線は ep だけ＝ep を外した木（予言＋vg）で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本・基線は m2025 のまま・止める。
+
+[採った後]
+- 基線は m2025 のまま。ident.cfg は BASE_COMMIT と STAGE_BASE を合わせた木へ、TESTS_NONFULL を 4235 へ。INSRAW は keep_2025/base_ins のまま（keep_2028 は作らない）。
+- 計算量：推定は変わらない（M 230.1 秒・素 229.7 秒のまま）。

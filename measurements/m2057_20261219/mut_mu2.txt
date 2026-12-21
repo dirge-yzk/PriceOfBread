@@ -1,0 +1,4 @@
+== mu2（台本 scripts/instruments/c302tx/mut.sh・木 D:/PoB_work/c302tx_work/mut＝821c9dd34 に注の 1 行目を文 1 つへ差し替え）
+  失敗 PriceOfBread.Tests.RehomeKeepProducedTests.門1_盤で移した州の値段は移さない州と同じで帳は閉じる [554 ms]
+失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 53 s - PriceOfBread.Tests.dll (net10.0)
+門 1b：移した直後の財の帳の差 3.91095

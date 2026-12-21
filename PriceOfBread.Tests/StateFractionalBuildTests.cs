@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1953) c278fb 線 3〈1 棟の大きさと端数の席〉の機構の番人（事前登録 measurements/m1953_20261216_prereg_fb.txt の T1〜T5）。
 /// 1 棟＝満額の 1 回の席 u（追記 3 で N を u に替えた）・1 回の国営の建設は k＝min(不足, u)・工賃と材料は満額の ρ＝k÷u 倍・完成の席は k・半棟の閾値なし・
-/// SP の待ちは点数×max(0, 1−不足÷u)・+1 棟は今の目標か棟の大きい方から・払い下げは余り min(−g, u)・合わせ直しは (1957) で切り捨て（端数を建ても売りもしない・接収だけ下限 1）。盤面は試験の中で置き、期待は試験が自分の式（費用×素材の割合÷工期・席の比）で数える。
+/// SP の待ちは点数×max(0, 1−不足÷u)・+1 棟は今の目標か棟の大きい方から・払い下げは余り min(−g, u)・合わせ直しは (1957) で切り捨て（端数を建ても売りもしない・接収も同じ切り捨て＝下限 1 は (1961) で消えた）。盤面は試験の中で置き、期待は試験が自分の式（費用×素材の割合÷工期・席の比）で数える。
 /// 突然変異 μ1〜μ7 は measurements/m1953_20261216/mutation.txt。</summary>
 public class StateFractionalBuildTests
 {
@@ -44,7 +44,7 @@ public class StateFractionalBuildTests
     {
         var fs = Catalog.FactorySpec(p.GoodId);
         double cpuRef = EconomyStep.BundleRef(c), cpuNow = EconomyStep.BundleCost(r, c);
-        return c.FactoryMaterialFrac.Value * fs.Cost / Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter) / cpuRef * c.FactoryBuildProgress(cpuNow, cpuRef, r.PriceLevel) * cpuNow;
+        return c.FactoryMaterialFrac.Value * fs.Cost / Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter) / cpuRef * c.FactoryBuildAfford(cpuNow, cpuRef) * cpuNow;
     }
 
     private static void Finish(World w, Producer p)

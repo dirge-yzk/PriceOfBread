@@ -63,4 +63,98 @@ public class AbsRentInstrumentTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    [Fact]
+    public void T2_請求が立った月に_spendの首都の投資家の層の内訳の和が階級の行に閉じる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_absrent_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables(null);
+            var sim = new MultiNationSim([NationConfig.Britain(), WorldData.ByName("スペイン")], seed: 83) { DiplomacyFrozen = true };
+            var w = sim.Nations[1].World;
+            var col = w.Regions.First(r => r.Name == "ペルー");
+            Assert.Equal(RegionTier.Colonial, col.Tier);
+            var abs = col.Producers.Where(p => Colonial.AbsenteeRgo(col, p)).ToList();
+            Assert.True(abs.Count >= 1, "前提が崩れた：ペルー州に不在地主の産地が無い");
+            int oi = abs[0].OwnerPopIndex;
+            foreach (var p in abs)
+            {
+                p.Output = 0; p.DesiredOutput = 50.0; p.LastInputFill = 0;
+                double mc = EconomyStep.MineralSelfCost(p, col, w.Coef, w) + EconomyStep.InputCostPerUnit(p, col, col, w.Coef);
+                Assert.True(mc > 0);
+                col.Markets[p.GoodId].Price = Math.Max(col.Markets[p.GoodId].Price, 3 * mc);
+                foreach (var inp in p.Inputs) col.Markets[inp.GoodId].Stock = Math.Max(col.Markets[inp.GoodId].Stock, 1e6);
+            }
+            var local = col.Pops[oi]; local.SetSavings(0);
+            var inv = w.Region.Pops[w.Region.InvestorPopIndex]; inv.SetSavings(1e6);
+            local.ClassId = PopClass.Noble;   // 盤面：在地の持ち主を貴族の層に置く（首都の投資家は資本家＝層が違わないと付け直しは見えない）
+            Assert.NotEqual(local.ClassId, inv.ClassId);
+            w.WarmupFrozen = false;
+            Instruments.Begin(w);
+            foreach (var p in w.AllPops()) p.PaidPerMonth = default;   // 盤面：今月の支払いを 0 から数える
+            EconomyStep.Run(col, w.Coef, 1.0, w.Bank, w);
+            Instruments.MonthClose(w);
+            var c = Instruments.AbsRentCells(w, col);
+            double bill = double.Parse(c[1], System.Globalization.CultureInfo.InvariantCulture);
+            var buf = Instruments.SpendBuf(w);
+            double sum = 0; for (int k = 0; k < Instruments.SpendW; k++) sum += buf[(inv.ClassId * Instruments.SpendW + k) * 4];
+            double cls = Instruments.ClsPaidAcc(w, inv.ClassId);
+            _out.WriteLine($"請求(計器)={bill:G8}・内訳の和={sum:G10}・階級の行={cls:G10}");
+            Assert.True(bill > 1e-6, "前提が崩れた：請求が立たない");
+            Assert.True(Math.Abs(sum - cls) <= 1e-9 * Math.Max(1.0, Math.Abs(cls)), $"内訳の和 {sum} が階級の行 {cls} に閉じない（差 {sum - cls}・請求 {bill}）");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void T3_請求が立った月に_階級の所得と支出の差引が台帳の正味と貯蓄の増減に閉じる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_absrent_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables(null);
+            var sim = new MultiNationSim([NationConfig.Britain(), WorldData.ByName("スペイン")], seed: 83) { DiplomacyFrozen = true };
+            var w = sim.Nations[1].World;
+            var col = w.Regions.First(r => r.Name == "ペルー");
+            Assert.Equal(RegionTier.Colonial, col.Tier);
+            var abs = col.Producers.Where(p => Colonial.AbsenteeRgo(col, p)).ToList();
+            Assert.True(abs.Count >= 1, "前提が崩れた：ペルー州に不在地主の産地が無い");
+            int oi = abs[0].OwnerPopIndex;
+            foreach (var p in abs)
+            {
+                p.Output = 0; p.DesiredOutput = 50.0; p.LastInputFill = 0;
+                double mc = EconomyStep.MineralSelfCost(p, col, w.Coef, w) + EconomyStep.InputCostPerUnit(p, col, col, w.Coef);
+                Assert.True(mc > 0);
+                col.Markets[p.GoodId].Price = Math.Max(col.Markets[p.GoodId].Price, 3 * mc);
+                foreach (var inp in p.Inputs) col.Markets[inp.GoodId].Stock = Math.Max(col.Markets[inp.GoodId].Stock, 1e6);
+            }
+            var local = col.Pops[oi]; local.SetSavings(0);
+            var inv = w.Region.Pops[w.Region.InvestorPopIndex]; inv.SetSavings(1e6);
+            local.ClassId = PopClass.Noble;
+            Assert.NotEqual(local.ClassId, inv.ClassId);
+            w.WarmupFrozen = false;
+            Instruments.Begin(w);
+            foreach (var p in w.AllPops()) { p.PaidPerMonth = default; p.EarnedPerMonth = default; }   // 盤面：今月の所得と支払いを 0 から数える
+            var inClass = w.AllPops().Where(p => p.ClassId == inv.ClassId).ToList();
+            double sav0 = inClass.Sum(p => p.Savings.Value);
+            double e0 = Instruments.ClsEarnAcc(w, inv.ClassId);
+            EconomyStep.Run(col, w.Coef, 1.0, w.Bank, w);
+            Instruments.MonthClose(w);
+            var c = Instruments.AbsRentCells(w, col);
+            double bill = double.Parse(c[1], System.Globalization.CultureInfo.InvariantCulture);
+            double earn = Instruments.ClsEarnAcc(w, inv.ClassId) - e0, paid = Instruments.ClsPaidAcc(w, inv.ClassId);
+            double ledger = inClass.Sum(p => p.EarnedPerMonth.Value - p.PaidPerMonth.Value);   // 台帳の正味（請求は地代から引く＝載らない）
+            double dsav = inClass.Sum(p => p.Savings.Value) - sav0;
+            _out.WriteLine($"請求(計器)={bill:G8}・所得の積算={earn:G10}・支出の積算={paid:G10}・差引={earn - paid:G10}・台帳の正味={ledger:G10}・貯蓄の増減={dsav:G10}");
+            // 前提 1e-6 は T1・T2 と同じ形を 1 回目から引き継いだ物（0 より強い前提）。0 へ直したのではない。
+            Assert.True(bill > 1e-6, "前提が崩れた：請求が立たない");
+            Assert.True(Math.Abs((earn - paid) - ledger) <= 1e-9 * Math.Max(1.0, Math.Abs(ledger)), $"差引 {earn - paid} が台帳の正味 {ledger} に閉じない（差 {earn - paid - ledger}・請求 {bill}）");
+            Assert.True(Math.Abs((earn - paid) - dsav) <= 0.01 * bill + 1e-9 * Math.Max(1.0, Math.Abs(dsav)), $"差引 {earn - paid} が貯蓄の増減 {dsav} に閉じない（請求 {bill}）");
+            double earnLedger = inClass.Sum(p => p.EarnedPerMonth.Value);
+            // (iii) の実装の式：所得の積算の増え（総額）−台帳の所得の和（正味）＝請求。事前登録 (2088) の字〈ClsEarn の増え＝請求〉とは違う（measurements/m2094_20261219_addendum_ce.txt）。
+            Assert.True(Math.Abs((earn - earnLedger) - bill) <= 1e-6 * Math.Max(1.0, bill), $"所得の積算（総額）と台帳の所得（正味）の差 {earn - earnLedger} が請求 {bill} に一致しない");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
 }

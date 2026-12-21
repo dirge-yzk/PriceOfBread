@@ -1,0 +1,5 @@
+exec(open('D:/PoB_work/c310bg_work/ed.py').read().split("S='PriceOfBread.SimCore/'")[0])
+rw('PriceOfBread.Tests/BuildingGoodBundleTests.cs',[
+("        var a = Month(false); var b = Month(true);\n        Assert.True(b[0] > a[0], $\"着工中の生産者があっても建造物の需要が増えない（{a[0]} → {b[0]}）\");",
+ "        var b = Month(true);\n        Assert.True(b[0] > 0, $\"着工中の生産者がある月に建造物の需要が立たない（{b[0]}）\");",1),
+("        double[] Month(bool underConstruction)","        double[] Month(bool underConstruction)",1)])

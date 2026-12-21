@@ -1,0 +1,24 @@
+(2122) c319tc 事前登録（恒等・試験だけ・SimCore 0 行）。出し直し：税の鎖の単体の機構の試験を〈足す〉形で。
+注：段 2 の可否を知る使い捨ての探り（貯蓄を投資家の層へ移して充足を読む）を、この事前登録の前に 1 回回した＝探りの値は充足 0.2579→0.1530（これが 段 2 の下限 0.05 の根拠・観測の約半分より下）。探りのコードは最終の試験に取り込み済み。
+
+[1] 恒等の線。予言 0（SimCore・Tests.Ui の diff が 0 行）。腕 Z は合流が回す（線は回さない）。
+[2] 消す物＝無し（世界の試験 PolicyPoliticsTests.TaxChainCheck の Assert dSav<0・dDisc>0.25×(−dSat)・dSat<0 と閾値は残す・触るのは注だけ＝今回は注も変えない）。
+    直す物：0461dde45 版の TaxChainMechanismTests の 0.8 の直書き（Assert.Equal(0.8*0.3, …)）を外し WantWeight>0 の前提の Assert と c.WantWeight*0.3 だけにする。
+    読み手の grep（足す試験だけ・名の新設は TaxChainMechanismTests のみ）：SimCore・Runner・App・Display・scripts・measurements に TaxChainMechanismTests の読み手は無い。POB_COEF の名前・SaveGame の名前の追加は 0。
+    他の線との重なり：c319mq は InstrumentHookClosureTests.cs・StartWarmupTests.cs・scripts/c319mq・c318tc/runmut2〜4.sh、c319zs は suite/、c319md は Catalog.cs・goods.json ほか＝本線の持ち物 TaxChainMechanismTests.cs（新）・scripts/instruments/c319tc/・measurements/m2122_* と重ならない。PolicyPoliticsTests.cs は触らない。
+[3] 足す試験（PriceOfBread.Tests/TaxChainMechanismTests.cs・新・全て SimCore を呼ぶ実コードの読み）と Assert：
+    T1 段1_人頭税は大衆の貯蓄を削る：徴収>0.3×請求・徴収≦請求・貯蓄の差≧0.5×3×徴収。
+    T2 段2_大衆の貯蓄が無いと充足が下がる：同じ盤で大衆の貯蓄を同じ州の投資家の層へ移した盤との差。前提 rich>0.1・差>0.05（探りの 0.105 の約半分・AI の案＝確証なし）。
+       段 2 の扱い：事前登録（波318）は〈書けなければ書かない〉。探りで書けたので書く。書けた形は〈税を国庫へ移す〉でなく〈貯蓄の移し替え〉＝与信が挟まる税の形ではない差を名乗る。2 の 97 の材料＝税の形では充足が動かない（0.2579→0.2581・波318 の記録）が貯蓄の形では動く。
+    T3 段3と4_充足が参照点より低いほど生活苦が深く不満度が高い：NeedFill＝NeedMet÷NeedTotal（0.1・0.2）・LivingWant（0.4・0.3・−0.3）・必要なし層の充足 1・Discontent＝WantWeight×生活苦（係数から）・参照点より良ければ 0。
+    T4 段3と4_参照点は四半期の更新でゆっくり追い不満度が正で残る：Politics.Step 1 回の後、LivingRef＝0.5+LivingRefSpeed×(0.1−0.5)（手書き・相対 1e-12）・Discontent>0・調べた層≧10。
+    dDisc は項に分けない：項ごとの読みは measurements/m2117_20261220_tc_terms.tsv にあり、段ごとの単体の試験が各項を持つ＝世界の比の分解を試験に二重に持たない。
+    ㊴ の理由（0.8 の直書き）：係数 WantWeight が変わっても期待値が壊れないよう、期待値の係数を係数から読む（Assert の文と閾値は変えない）。
+    ソースを走査する番人の点検（㉘）：新しい試験はソースを走査しない・件数を書き換える番人は 0 件（予言）。試験の数の増え＝+4（Tests 3958→3962）。
+    突然変異の表（measurements/m2122_20261220_mut_tc.tsv・台本 scripts/instruments/c319tc/・使い捨ての木で SimCore を直し、戻す）の予言：
+      M1 税→貯蓄を切る（Fiscal.cs の人頭税の取り分 kPoll を 0）→T1 赤。M2 充足→生活苦を切る（Politics.LivingWant が 0 を返す）→T3・T4 赤。M3 生活苦→不満度を切る（LivingDiscontent が 0）→T3・T4 赤。
+      M4 LivingRefSpeed=1 →T4 赤（期待 0.488 に対し 0.1）。M5 LivingRefSpeed=0 →T4 赤。M6 可処分所得→充足を切る（EconomyStep の NeedMet の積み上げを外す）→T2 赤。
+      他の試験は緑のまま（T1〜T4 のうち予言の外の赤は〈試験のバグ〉か調べる）。
+    門：T1〜T4 が基線（f7985fb0d）と md の木（c318md の Catalog.cs・goods.json を写した木）の両方で緑・PolicyPoliticsTests・TaxChainMechanismTests・走査の束（fixed28＋scan）が緑・SimCore と Tests.Ui の diff が 0 行。全試験は回さない。
+[4] 合流の腕 Z の宣言：--tests-delta（試験 +4）。他の宣言は無し。素の 5 種・計器つき 10 種が m2115 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

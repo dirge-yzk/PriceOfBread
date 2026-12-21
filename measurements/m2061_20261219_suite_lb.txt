@@ -1,0 +1,58 @@
+# (1426) split suite 木=/d/PoB_work/wt_c303lb HEAD=616713451 2026-12-19 06:22:22
+list-tests Tests(Category!=FullLength)=3903 分け: H1=36 H2=94 I1=345 I2=442 R=2986 分けの和=3903 Tests.Ui=362 和=4265 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 388 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 309 秒
+Tests I1 rc=1 失敗!   -失敗:     1、合格:   344、スキップ:     0、合計:   345、期間: 5 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 362 秒
+Tests I2 rc=1 失敗!   -失敗:     8、合格:   434、スキップ:     0、合計:   442、期間: 6 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 395 秒
+Tests R rc=1 失敗!   -失敗:    23、合格:  2963、スキップ:     0、合計:  2986、期間: 15 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 911 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 911 秒
+  失敗 PriceOfBread.Tests.ProdcapInstrumentTests.P1_産出の和はnationgoodの産出と合う [5 s]
+  失敗 PriceOfBread.Tests.ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない [8 ms]
+  失敗 PriceOfBread.Tests.TradeBilateralInstrumentTests.T4_P_hatの値段の差し替えはエンジンの値段を書き換えた値と合う [5 s]
+  失敗 PriceOfBread.Tests.TradeBilateralInstrumentTests.T2_U1のEは成約の後の台帳のSで式と一致 [5 s]
+  失敗 PriceOfBread.Tests.TradeBilateralInstrumentTests.T7_倒産した生産者はOutputのまま足す [3 s]
+  失敗 PriceOfBread.Tests.SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う [< 1 ms]
+  失敗 PriceOfBread.Tests.RecipeoutInstrumentTests.T1_量の保存は国と財ごとにnationgoodの産出と合う [6 s]
+  失敗 PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う [4 s]
+  失敗 PriceOfBread.Tests.BuyShadowInstrumentTests.T1_P_hat_は供給の産出と合う [4 s]
+  失敗 PriceOfBread.Tests.FactoryTierTests.工場建設のフル走行で基礎貨幣を保存する [478 ms]
+  失敗 PriceOfBread.Tests.FactoryTierTests.建材が高すぎる間は着工できない [471 ms]
+  失敗 PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす [9 s]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [40 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [602 ms]
+  失敗 PriceOfBread.Tests.FranceTests.国営工場の建設と売却で基礎貨幣を保存し民営化される [356 ms]
+  失敗 PriceOfBread.Tests.FranceTests.工業化はゆるやかに進むが都市化は史実的な範囲に縛られる [2 s]
+  失敗 PriceOfBread.Tests.FiscalTests.遠い州の行政は同じ充足に距離の割増の金額を払う [205 ms]
+  失敗 PriceOfBread.Tests.StateFactoryTests.カウンターは意志であって実現ではない [260 ms]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ [416 ms]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U4_国全体の失業の衝撃は不満度の道で越境の送り元の値を下げる [529 ms]
+  失敗 PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False) [13 s]
+  失敗 PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True) [16 s]
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [29 s]
+  失敗 PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ [2 s]
+  失敗 PriceOfBread.Tests.OpeningTransportTests.TE2_船の財の在庫は保ちの買いで解かれ月の歩で容量が動かない [2 s]
+  失敗 PriceOfBread.Tests.NonSeatCostLedgerTests.C1c_新しい行は三つの表が揃い単価が正 [110 ms]
+  失敗 PriceOfBread.Tests.MobilityTests.聖職者は世俗化で没落するが消えない [14 s]
+  失敗 PriceOfBread.Tests.MobilityTests.食えない中層は労働者に転落し不満を持ち込む [11 s]
+  失敗 PriceOfBread.Tests.AdminServesRuleTests.G3_行政費を0にした国は国庫に届く割合が旧の式より下がる [582 ms]
+  失敗 PriceOfBread.Tests.StartWarmupTests4.助走の後も政治と外交の凍結は解けている [36 s]
+  失敗 PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T1_役務の作り手に門0を渡すと鏡もエンジンも0 [771 ms]
+  失敗 PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T2_労働財も門0なら0 [785 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 44 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 44 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全62カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 88・その月の額の和 1048 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 344・失敗 1・スキップ 0
+trx tests_I2.trx：合計 442・合格 434・失敗 8・スキップ 0
+trx tests_R.trx：合計 2986・合格 2963・失敗 23・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4265・合格 4232・失敗 32・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.AdminServesRuleTests.G3_行政費を0にした国は国庫に届く割合が旧の式より下がる;PriceOfBread.Tests.BuyShadowInstrumentTests.T1_P_hat_は供給の産出と合う;PriceOfBread.Tests.FactoryTierTests.工場建設のフル走行で基礎貨幣を保存する;PriceOfBread.Tests.FactoryTierTests.建材が高すぎる間は着工できない;PriceOfBread.Tests.FiscalTests.遠い州の行政は同じ充足に距離の割増の金額を払う;PriceOfBread.Tests.FranceTests.国営工場の建設と売却で基礎貨幣を保存し民営化される;PriceOfBread.Tests.FranceTests.工業化はゆるやかに進むが都市化は史実的な範囲に縛られる;PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす;PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない;PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T1_役務の作り手に門0を渡すと鏡もエンジンも0;PriceOfBread.Tests.InstrumentsBuyShadowGateTests.T2_労働財も門0なら0;PriceOfBread.Tests.MobilityTests.聖職者は世俗化で没落するが消えない;PriceOfBread.Tests.MobilityTests.食えない中層は労働者に転落し不満を持ち込む;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.NationgoodOutputEventTests.G1G2_producedQtyは移した州を含め州の産出の和と合う;PriceOfBread.Tests.NonSeatCostLedgerTests.C1c_新しい行は三つの表が揃い単価が正;PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ;PriceOfBread.Tests.OpeningTransportTests.TE2_船の財の在庫は保ちの買いで解かれ月の歩で容量が動かない;PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ;PriceOfBread.Tests.OpportunityUnempOnceTests.U4_国全体の失業の衝撃は不満度の道で越境の送り元の値を下げる;PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False);PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True);PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する;PriceOfBread.Tests.ProdcapInstrumentTests.P1_産出の和はnationgoodの産出と合う;PriceOfBread.Tests.RecipeoutInstrumentTests.T1_量の保存は国と財ごとにnationgoodの産出と合う;PriceOfBread.Tests.SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は表に揃い_件数は計器の走査の呼びの数に合う;PriceOfBread.Tests.StartWarmupTests4.助走の後も政治と外交の凍結は解けている;PriceOfBread.Tests.StateFactoryTests.カウンターは意志であって実現ではない;PriceOfBread.Tests.TradeBilateralInstrumentTests.T2_U1のEは成約の後の台帳のSで式と一致;PriceOfBread.Tests.TradeBilateralInstrumentTests.T4_P_hatの値段の差し替えはエンジンの値段を書き換えた値と合う;PriceOfBread.Tests.TradeBilateralInstrumentTests.T7_倒産した生産者はOutputのまま足す;PriceOfBread.Tests.ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい単価が0で推定を動かさない
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4265・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-19 06:46:31

@@ -224,17 +224,17 @@ public static class ProductionDiag
 
     public readonly record struct UtilParts(
         double Capacity, double Output, double Utilization,
-        double ProfitFactor, double InputFill, double MaterialFill, double InventoryAdjust, double Inertia,
+        double ProfitFactor, double InputFill, double MaterialFill, double InventoryAdjust, double Inertia, double MadeFill,
         int Producers, bool Valid,
         double Price = 0, double Cost = 0, double Stock = 0, double DesiredStock = 0)
     {
-        public double Rebuilt => ProfitFactor * InputFill * InventoryAdjust * Inertia;
+        public double Rebuilt => ProfitFactor * InputFill * InventoryAdjust * Inertia * MadeFill;   // (2102) c314lb 段〈その月の届いた比〉＝作った量÷計画
     }
 
     public static UtilParts ExplainUtilization(World w, int goodId)
     {
         var coef = w.Coef;
-        double sCap = 0, sCapP = 0, sCapPF = 0, sTarget = 0, sOut = 0, sOutMat = 0;
+        double sCap = 0, sCapP = 0, sCapPF = 0, sTarget = 0, sOut = 0, sOutMat = 0, sMade = 0;
         double sCapPrice = 0, sCapCost = 0, stock = 0, desired = 0;   // 採算と在庫調整の元（画面が因果を書く・能力で重みを付けた価格と費用／作り手の居る州の在庫と望ましい在庫）
         int nProd = 0;
         foreach (var region in w.Regions)
@@ -249,7 +249,7 @@ public static class ProductionDiag
                 double mc = RecipeCostAt(w, region, s);
                 double price = region.Markets[s.GoodId].Price;
                 double profit = EconomyStep.ProfitFactor(s, price, mc, coef);
-                double fill = s.LastInputFill;
+                double fill = s.LastInputFill;   // (2102) 時刻 C（月の締めの後）に読む＝その月の届いた比（計画が使ったのは前の月の比・ずれは慣性の段に吸われる）
                 double invAdj = EconomyStep.InventoryAdjust(region, s.GoodId, coef);
                 sCap += s.Capacity;
                 sCapP += s.Capacity * profit;
@@ -259,6 +259,7 @@ public static class ProductionDiag
                 sOutMat += s.Output * s.LastMaterialFill;
                 sCapPrice += s.Capacity * price;
                 sCapCost += s.Capacity * mc;
+                sMade += s.MadeOutput;   // (2102) c314lb 作った量（計画×その月の届いた比）
             }
             if (here)
             {
@@ -267,7 +268,7 @@ public static class ProductionDiag
                 desired += coef.DesiredInventoryCover * im.LastDemand;   // EconomyStep.InventoryAdjust の望ましい在庫と同じ形
             }
         }
-        double util = sCap > Eps ? sOut / sCap : 0.0;
+        double util = sCap > Eps ? sMade / sCap : 0.0;   // (2102) c314lb 稼働率＝作った量÷能力
         bool valid = sCap > Eps && sCapP > Eps && sCapPF > Eps && sTarget > Eps;
         return new UtilParts(
             Capacity: sCap,
@@ -278,6 +279,7 @@ public static class ProductionDiag
             MaterialFill: sOut > Eps ? sOutMat / sOut : 1.0,
             InventoryAdjust: sCapPF > Eps ? sTarget / sCapPF : 0.0,
             Inertia: sTarget > Eps ? sOut / sTarget : 0.0,
+            MadeFill: sOut > Eps ? sMade / sOut : 1.0,
             Producers: nProd,
             Valid: valid,
             Price: sCap > Eps ? sCapPrice / sCap : 0.0,

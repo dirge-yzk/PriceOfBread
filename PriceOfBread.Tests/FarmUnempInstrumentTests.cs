@@ -9,21 +9,7 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class FarmUnempInstrumentTests
 {
-    [Fact]
-    public void U1_削る前の自給の割合は1で削られず読み手の列がそろう()
-    {
-        // 1 財（必要量 0.25・f=1）・人数 8＝必要量×人数 2・ρ=1・U=3・T=1.0 → σraw＝3÷2＝1.5（手の式）
-        var st = new[] { new Instruments.S3Staple(0.25, 1.0, 0.4, 3.0, 1.0, false) };
-        var r = Instruments.SubstS3Calc(rho: 1.0, u: 3.0, t: 1.0, cap: 10.0, size: 8.0, st);
-        Assert.Equal(1.5, r.Sraw, 12);                 // 1 で削ると 1.0（突然変異で赤）
-        Assert.Equal(0.25 * 8.0, r.D, 12);             // 食べる量は必要量で頭打ち
-        Assert.True(r.E > 0 && r.UnempNew > 0);        // 10 割を超えた分だけ余りと失業が立つ
-        var h = Instruments.SubstHeaderText.Split('\t');
-        foreach (var k in new[] { "quarter", "year", "nation", "subPopK", "s2UnempEngine", "s3SrawInst", "s2LneedEnd", "s2CapEnd" })
-            Assert.Contains(k, h);
-        string py = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "scripts", "instruments", "c286fu", "farm_unemp.py"));
-        foreach (var k in new[] { "s2UnempEngine", "s3SrawInst", "s2LneedEnd", "s2CapEnd", "subPopK" }) Assert.Contains(k, py);
-    }
+    // (2104) c315ss U1（段 3-0 の列 s3SrawInst と段 2 の列 s2*）は列ごと消えた＝試験を消した（読み手 scripts/instruments/c286fu/farm_unemp.py は記録の台本）。
 
     [Fact]
     public void U2_計器のOnとOffで盤の状態の指紋が同じ()

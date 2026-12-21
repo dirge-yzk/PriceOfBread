@@ -1,0 +1,24 @@
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s1.tsv	件の数	2
+サンタフェ	q231	q256	26	スペイン	46
+フィリピン	q44	q66	23	スペイン	1721
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s2.tsv	件の数	1
+クイアバ	q90	q111	22	ポルトガル	28
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s3.tsv	件の数	0
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s4.tsv	件の数	2
+トゥクマン	q41	q64	24	スペイン	174
+ゴイアス	q75	q105	31	ポルトガル	62
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s5.tsv	件の数	0
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s6.tsv	件の数	1
+トゥクマン	q64	q83	20	スペイン	179
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s7.tsv	件の数	2
+ヤウンデ	q587	q611	25	マラータ同盟	407
+シンゲッティ	q456	q493	38	清	36
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s8.tsv	件の数	3
+キト	q40	q59	20	スペイン	467
+キト	q79	q99	21	スペイン	505
+センナール	q391	q413	23	マラータ同盟	382
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s9.tsv	件の数	0
+D:/PoB_work/m2106M_work/out_m2106M_10/ins/region_s10.tsv	件の数	2
+サンタフェ	q322	q361	40	スペイン	58
+サンタフェ	q363	q484	122	スペイン	59
+合計	13

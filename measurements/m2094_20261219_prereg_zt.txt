@@ -1,0 +1,11 @@
+(2094) c310zt 事前登録：0 の 169（道具・注と記録だけ・篩の外）
+[1] 恒等の線。予言 0（試験のコードの差は注だけ・SimCore 0 行）。
+[2] 変える行：PriceOfBread.Tests/AbsRentInstrumentTests.cs の :150 と :154 の上に注を 1〜2 行ずつ足す。
+    消す物なし。Assert の式と値は変えない。前提 1e-6 は T1(:56)・T2(:104) と同じ形で、0 より強い前提（試験の主張は弱まらない）。
+    読み手の grep：変えるのは注だけで名前を足さない・消さない＝読み手の表（SimCore・Runner・App・Display・scripts・POB_COEF・SaveGame）に影響なし。
+    他の線との重なり：bg は AbsRentInstrumentTests に触れない・pq は HouseholdPaperTests のみ＝重ならない。
+[3] 足す試験なし（突然変異なし）。ソース走査の番人の件数：書き換え 0 件の予言。
+    追記の名乗り（measurements/m2094_20261219_addendum_ce.txt）：(2088) の報告の〈1e-6 を 0 に直した〉は誤り。
+    事前登録 m2088_20261219_prereg_ce.txt [3] (iii) の字〈ClsEarn の増え＝請求〉は実装の式と違う。実装の式は〈所得の積算の増え−台帳の所得の和＝請求〉。
+[4] 宣言なし（腕 Z は合流が回す・注とコメントだけ）。
+[5] 門：git diff -w から注の行を除いて 0 行・AbsRentInstrumentTests 3 本が緑・㉘ の束が緑。全試験・ident は回さない。

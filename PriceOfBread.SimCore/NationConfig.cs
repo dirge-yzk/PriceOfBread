@@ -10,7 +10,6 @@ public sealed class NationConfig
     public double Artisan = 800;
     public double Literacy = 0.23;
     public double ClergyFrac = 0.40, IntelligentsiaFrac = 0.35;
-    public double PeasantSubsistence = 0.7;
     public Polity Polity = Polity.Absolutist;
     public EducationLaw Education = EducationLaw.Religious;
     public double Coercion = 400;

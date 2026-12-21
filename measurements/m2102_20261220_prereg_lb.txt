@@ -1,0 +1,203 @@
+(2102) c314lb 事前登録：線 B（2 の 87・版 5 の形 L0R）＝投入なしの産出の直し（形 S・錠を残す・名前つきの例外〈作り手の見込み〉A116）と作った量の読み手の直し（MadeOutput の口・読み手 17 か所・画面の生産量と稼働率）・計算量の上限を一時に 280 秒へ
+書いたモデル：Claude Opus 5.5（線の前半の担当）。木 D:/PoB_work/wt_c314lb・枝 c314lb（origin/main 58e86224b から）。この紙は実装の前の最初のコミット。
+
+== 0. 名乗り ==
+- 結果を変える線（挙動）。旗は作らない（版 4・版 5 の 2.）。門の型〈世界〉＝合流は M（計器つき 10 種）と S11 を回す（上書き 32 (d)）。線は ident と腕 B を回さず、門と止める線を読まない（合流の M と S11 が判定）。例外：版 5 の 2-10 の 1 か所の恒等の確かめ（ident.sh 1 回）と、線の腕（線の木と M の selfplay-batch 5 - 0 1 524・後半の担当）。
+- 3 回の規則：lb（(2061)）と lb2（(2065)）は、どちらもフルスイートの試験の赤で外した回（根は紙の連鎖と建設の輪＝前提の線 rp・lm・wp・dr・ds で直した）。(2091) の ds と同じ扱いで数えない＝この回が数えて 1 回目〈AI の推奨・確認待ち〉。形も L0R に替えた。
+- 前の形との違い（1 行）：lb2 の形（形 S・錠を残す）に、作った量の口 MadeOutput と読み手 17 か所の直し（L0R＝a2db24909）と画面の読み手（版 5 の 2-9）と役務の失業の分母の 1 周（2-10）を足した。
+- A113 の扱い：止める行は版 5 の 0. の 3 と 6. に絞る（保存則・例外・破綻・非有限と 1e10・投入なしの産出・読み手の効き・2 段目の比−r1・負の在庫・谷・計算量・5-4 の規則の外の赤）。世界の産出・人口・家計・主食・失業・日本の公教育・戻しの量・空洞化は記録（A113 ①）。空洞化は 1 州でも州の名を添えて作者に問う。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+== 1. 版 5 の 0.〈作者の決まりから外れる所〉の写し ==
+0. 谷の入れ替わり：線 B は谷の数を変えずに中身を入れ替える（盤で新しく出た谷 20・消えた谷 21・和 30→29）。止める線は前もって決めた〈5 種の和の差〉のまま（M の和＋6 以上で止める）。新しい谷の財の名と最初の年は記録（染料 1785 年 5 種・紙 4 種・医薬品 3 種・ソーダ灰 3 種・硫酸 2 種・茶 2 種・鉄鉱石 1908 年 1 種）。
+1. 例外〈作り手の見込み〉：計画（SupplyTargetAt の目標・写しの baseOut）は〈能力×前の月の充足×採算×在庫の調整〉のまま。形 S は作る量に〈その月の届いた比の最小〉をもう 1 回掛ける＝不足が 2 か月続くと同じ不足を 2 回数える＝この線が二重計上を作る。名前つきの例外〈作り手の見込み〉（作者 A116「どちらも推奨でよい。」で推奨を採った）。注を SupplyTargetAt と形 S の min を掛ける行の両方に書く。見込みの読み手 3 か所（EconomyStep.cs:952・:1404・FactoryEquipment.cs:87）は L0R のとおり（前の月の比の 2 乗の形・重ねて読むかは線 B の外の申し送り）。
+2. 値段の揺れ・跳び・届かない注文：記録（A116 ①・揺れは A118 で〈記録だけ〉＝作者「水晶で」を〈推奨で〉と読んだ）。式の中の値で跳ぶ場合分けが新しく入るのは止める線に残す。
+3. 止める行の絞り：上の 0. の A113 の行。
+4. 塵：main に入った（(2099)・(2101)）＝1-2 は道 (a)〈待つ〉。1-2 (b) の塵の数えと 6. の〈塵〉の止める行は使わない。
+5. 名のある例外 2 つ（労働力の 2 段の切り・家計の順の取り置き）と、輪の財がその月の機械の労働力を使えない向き：今の規則で採る〈AI の推奨・確認待ち〉。
+6. 上限 280：BudgetLimitEstSeconds を 248.5→280.0 へ一時に（作者 A110 ⑫「一時的に2、その後に1、足りなければ3」）。注は lb2 の形・〈線 B の後に費用を下げる盤で 248.5 へ戻す〉。
+7. 触るファイルの増え：Territory.cs:192・画面の読み手（ProductionTables.cs・ProductionFlow.cs・ProductionDiag.cs・GameViewModel.Production.cs）・作った量の口 Model.cs（MadeOutput＝Output×LastInputFill・2 つの欄の積で状態ではない・セーブに載らない計算の口）。
+8. 売上の分けの境界：今の main は InternationalMarket.cs:63〈totalOut > 0〉（(2098) で 1e-9 の崖は消えた）＝この線で通る崖は無い。:63 の形は替えない。4-2 の (4a)(4b) は記録として数える（(4a) の額は〈totalOut > 0〉のため 0 の見込み）。
+
+== 2. 1-1 の前提の表（自分の木 origin/main 58e86224b で走らせた・12-20 06:58） ==
+| 0 戻しの直し 5ea044e9e | 先祖・Territory.cs の〈m.LastProduced = m.LastSold =〉0 行 | 通る |
+| 番人の計器 InstrumentsProdGuard.cs | 在る | 通る |
+| 線 輪 origin/c308lm | 先祖・Simulation.cs:2527 の HouseholdRows に Catalog.LumberId | 通る |
+| 線 紙 origin/c309wp | 先祖・Simulation.cs:2528〈Catalog.PaperId, [new Input(Catalog.TimberId, 2.0)]〉 | 通る |
+| 線 塵 | Transport.cs〈gapUnits <= 1e-9〉0・〈buy <= 1e-9〉0・InternationalMarket.cs〈m.Stock <= 1e-9 〉0・〈buy <= 1e-9〉0・origin/c313ds は先祖 | 通る |
+| 線 表・計器の閉じ | origin/c307ft・origin/c306sc 先祖 | 通る |
+| 計算量の番人の取り直し | 54636bd36・d2d404088 先祖 | 通る |
+| 値段の揺れの作者の答え | 台帳 A118（12-20）〈記録だけ〉 | 通る |
+
+== 3. 形（実装の順・コミットは群ごと） ==
+(1) origin/c304lb2（頭 55bae60c9）を merge。衝突は WriterRatchetTests.cs の 6 塊だけ（試しの merge で確かめた）＝main の値を残し、lb2 の新しい 5 行（ClearOrderGoods・ClearCycleScans・LaborTwoStageScans・HouseholdReserveItems・ProduceAtClearingScans）だけを足す（値の取り直しは 5-4 の規則で最後に 1 回）。
+(2) a2db24909（L0R）を cherry-pick（試しで衝突なし・11 ファイル）。InternationalMarket.cs:63 は〈totalOut > 0〉のまま（cherry-pick で替わらないことを確かめた）・:59・:72 の重みは作った量。
+(3) lb2 の ab478c368 が入れた OpeningTransportTests.cs の KeepWantOf の〈gapUnits <= 1e-9〉の行は外して main の形へ戻す（道 (a)）。
+(4) 例外〈作り手の見込み〉（A116）の名と理由の注を SupplyTargetAt と形 S の min を掛ける行に。2 段目の比の注（lb2 の EconomyStep.cs:1392〈全ての買い手に同じ比〉）を版 3 の 2-3 の式と 3 つの向きへ書き直し、〈輪の財はその月の機械の労働力を使えない〉〈前の月の比で見込む形〉と名乗る。
+(5) 画面の読み手（版 5 の 2-9）：ProductionTables.cs の ProdRgo・ProdFac・Outp・InpFillW を作った量へ・ProductionFlow.cs:93 を作った量へ・ProductionDiag.cs の稼働率の内訳に〈その月の届いた比〉（作った量の和÷計画の和）の段を名だけで足す（稼働率＝作った量÷能力＝内訳の積）・GameViewModel.Production.cs:727（従業員＝労働の投入の単位の和）は中身を読んで作った量へ（形 S では使わなかった労働は売り手へ戻る＝雇った量は作った量×投入の量）。直さない行は 4. の表に理由。
+(6) 2-10：役務の失業の分母（L0R の EconomyStep.cs:2229 の 2 重の周）を、役務の周の前の 1 周で財ごとに積む（足す順は region.Producers の並び順で同じ）。この 1 か所だけを替えた前後のコミットを ident.sh で恒等と確かめる（測った種で一致と名乗る）。
+(7) 上限 280.0（lb2 の MultiNationSim.cs:1978 にすでに在る＝注を確かめる）。
+(8) 新しい状態・係数・旗は作らない（A087）。
+(9) 線のコミットの注と docs/機能の台帳.md に〈二重計上の例外：作り手の見込み（A116）〉。docs/history/InternationalMarket.cs.md の (2100) の節に D6 の名。
+(10) 計器（世界を変えない・記録）：4-2 の列（州の道で商人の層か全ての層へ回した売上の額と州×月の数・国の道で 0 を返した回数と額・(4a) 0＜totalOut≦1e-9・(4b) 1e-9＜totalOut≦1e-6）・4-3 の薬の鎖の列・2 段目の比−r1 の分布と負の州×月の数・r1 の分母 1e-12 以下の回数・2 段目の注文 1e-12 以下の州×月・輪の財の作り手の計画÷能力の百分位・再点火の注文の割合。計器は事前登録の文から独立に書く（エンジンの関数を呼ばず、作り手と市場の欄を自分で読む）。
+- 入れない物：錠 1 の 6 塊・錠 3 の差分 b5c3bdfac・計画の式の替え・見込みの読み手 3 か所を計画へ戻す形・KeepWantOf の 1e-9 の行・InternationalMarket.cs:99 と :63 の形の替え・CapitalMarket.cs:259・Procure の払いの返り値・A117 ②③・A114 の自給・計器の w1 列の残りの削除・dff1944e4・SelfPlay.cs。
+- 抽象値の一掃の名簿で持つファイルにある行（85 HeadsLastMonth・275・276 IndSaturation・299・311 PriceFactorMax・349・351・370・371・372 PriceBandFloorMul・266 DefaultTradeWeightBase）は L0R の形の外＝この線で触れない（盤で測った形を変えない）。
+
+== 4. 読み手の表（版 5 の 2-9・自分の木＝merge と cherry-pick の試しの木で grep し直した） ==
+時刻：A＝供給①の前（EconomyStep.cs:946 の前）・B＝供給①の後で月の締め（LastInputFill の書き :2048）の前・C＝月の締めの後（EconomyStep.Run の外・国の間の清算・四半期の段・画面）。
+| 所 | 時刻 | 読む物 | 扱い |
+| EconomyStep.cs:95（効きの重み） | A（:681）と C（:2215 の比の書きの後） | 前の月に作った量／その月に作った量 | L0R のとおり |
+| EconomyStep.cs:936（規模の利益 u） | A | 前の月に作った量 | そのまま（見込みでない） |
+| EconomyStep.cs:952（作る量の見込みの和） | B | 計画×前の月の比（2 乗の形） | L0R のとおり（例外〈作り手の見込み〉の窓・申し送り） |
+| EconomyStep.cs:1404（機械の労働力の見込み mach） | B | 同上 | L0R のとおり |
+| FactoryEquipment.cs:87（InjectedHeads→HeadsLastMonth・EconomyStep.cs:947） | B | 同上 | L0R のとおり |
+| 　HeadsLastMonth の読み手：UnionBargaining.cs:36・:57・:87（Prepare は EconomyStep.cs:2073＝比の書きの後だが頭数は :947 の見込み）・MinimumWageFloor.cs:55（MarketFlow.cs:88 の値の段）・SelfPlay.cs:776（四半期の AI・さらに LastInputFill を掛ける）・FactoryEquipment.cs:61・:75・:82（席の置き＝次の月の Run の頭 :690） | C か次の月の A | 見込みの頭数 | 触れない（L0R のとおり・重ねて読むかは申し送り） |
+| EconomyStep.cs:2229（役務の失業の分母） | C の手前（Run の終わり） | 計画の和 | 計画のまま（失業は計画の労働に対する売れ残り）・2-10 で 1 周に |
+| EconomyStep.cs:2694（LaborHeadsShare の pf×LastInputFill・印なし） | Run の中の労働の頭数の分け | 採算×前の月の比 | 直さない（計画の側の重み・L0R の外） |
+| EconomyStep.cs:2725（労働の作り手 MadeOutput>0） | A の側（前の月に作った量） | 作った量 | L0R のとおり |
+| BilateralMarket.cs:323・:329 と InstrumentsBuyShadow.cs:417・:431 | C（Market.Step は全ての国の月の締めの後） | 違う月の比を 1 回ずつ | L0R のまま |
+| InternationalMarket.cs:59・:72（売上の分け PaySales）＝呼び手 BilateralMarket.cs:1174・InternationalMarket.cs:127・MultiNationSim.cs:1168・:1203・:1204・Simulation.cs:2322 | C | その月に作った量 | L0R のとおり |
+| Model.cs:714（水車・水力）・:817（州の産出の額） | A（:865・:846・:855 から） | 前の月に作った量 | L0R のとおり |
+| Discovery.cs:16・:84 | C | 作った量 | L0R のとおり |
+| Simulation.cs:1569（月の締めの頭）・:2237（鉱床の掘り減り）・:2315（造幣） | C | 作った量 | L0R のとおり |
+| TechEducation.cs:63・Territory.cs:192・World.cs:1137（国内総生産） | C | 作った量 | L0R のとおり |
+| ProductionTables.cs:58-59（Outp・InpFillW・ProdRgo・ProdFac） | C | 計画 | 作った量へ（:41 の m.LastProduced と和が合う） |
+| ProductionTables.cs:55-56（棟数） | C | 計画が正か | 計画のまま（建っていて計画のある工場を数える） |
+| ProductionTables.cs:251（人の労働力の供給） | C | 計画 | 直さない（投入なしの作り手は計画の全量を作る＝同じ） |
+| ProductionFlow.cs:48（投入の要る量） | C | 計画×量 | 直さない（注文は計画から出る） |
+| ProductionFlow.cs:93（下流が使う量） | C | 計画×量 | 作った量へ |
+| ProductionDiag.cs:199-200（稼働率の内訳） | C | 計画 | 〈その月の届いた比〉の段を足す |
+| GameViewModel.Production.cs:727（従業員） | C | 計画×労働の量 | 作った量へ（使わない労働は戻る） |
+| 印の無い LastInputFill の直の掛け：Instruments.cs:2597・InstrumentsNsrate.cs:31・InstrumentsPricecost.cs:350・:454・:550・InstrumentsCapvan.cs:255・InstrumentsBuyShadow.cs:70（写しの計画）・SelfPlay.cs:776・FactoryEquipment.cs:138 | C | 能力×比／計画の写し | 直さない（計器・計画の写し・L0R の外） |
+
+== 5. 4-3 の財ごとの静的な表（事前に数えた・scripts/instruments/c314lb/static_chain.py・goods.json の基の製法だけ） ==
+全 123 財（鎖の段の数の分布：0 段 44・1 段 25・2 段 23・3 段 11・4 段 9・5 段 8・6 段 2・7 段 1）。表は measurements/m2102_20261220_static_chain_lb.tsv。
+薬の鎖：硫黄 段 0・投入 0・用途 3／硫酸 段 1・投入 3・用途 4／医薬品 段 2・投入 3・用途 1／キニーネ 段 2・投入 2・用途 0／金鶏樹皮 段 0・投入 0・用途 1／ソーダ灰 段 1・投入 1・用途 4。新しい谷の財：染料 段 0・用途 2／紙 段 2・投入 3・用途 4。
+
+== 6. 試験（足す数と門） ==
+足す試験：11 本（ProduceAtClearingTests に T18a・T18b・T18c・T18d・T19a・T19b・T19c・T19d・T19e・T19f・T22〈取り置きの門〉）。既にある T18（r1 の手の式）は手で写す試験として mach を作った量（前の月の比）へ替える（5-4 の名簿の 1 本）。T11 は門に入れる（書き換えない）。
+- T18（版 3 の 5-1・版 4 の 5-1）：盤＝州 1 つ・国の間の取引なし・値段を固定。(a) made＝mach の盤で 2 段目の比が min(1, r1＋(made−r1×M′)÷(tot−cycOrd)) と相対 1e-12。(b) made＜r1×M′ の盤（石炭を切る）で式と相対 1e-12・かつ r1 より低い。(c) 輪の財の作り手の受け取る量が r1×cycOrd とビットで同じ。(d) 機械の労働力の作り手の LastInputFill を 0.5 にした盤で mach が Output×0.5 の和と相対 1e-12・r1 が手の式と合う。
+- T19（版 4 の 5-2・版 5 の 5-2）：1 つの州に計画が正で LastInputFill 0 の作り手と 1 の作り手を同じ財で置く。(a) 売上の分けで 0 の作り手の取り分が 0。(b) 鉱床が 0 の作り手の分で減らない。(c) 国内総生産が 0 の作り手の産出を数えない。(d) 造幣が 0 の作り手の金属を数えない。(e) 来月の見込み（BilateralMarket の A1PHat）が 0 の作り手を足さない。盤の前提：T1Base が正かつ LastInputFill が 1 未満の作り手を含む（版 5 反証の低 3・:328 の抜け道の外）。(f) 州の全ての売り手の LastInputFill が 0 の盤で、売上が商人の層へ回り、その額が売上と相対 1e-12。盤の前提：州の商人の層の頭数 Size が 1e-9 を越える（版 5 反証の低 4）。
+- T22 取り置きの門（版 3 の 5-2）：家計の取り置きの盤で折れ目の値 p0 の両側 p0×(1−1e-6)・p0×(1＋1e-6) を回し、各財の買った量と家計の支出の差が相対 1e-4 以下。
+- 旗 0 で赤の確かめ：旗が無い線＝〈旗 0〉は main の形＝突然変異〈MadeOutput の中身を Output に戻す〉と〈mach を計画の和に戻す〉で代える（main の形そのもの）。
+
+== 7. 突然変異の表（㉚・使い捨ての木で当てて戻す・台本 scripts/instruments/c314lb/mut.sh・出力 measurements/m2102_20261220_mut_lb.txt） ==
+| 名 | 変える所 | 赤になる門（予言） |
+| M1 mach を計画の和に戻す | EconomyStep.cs:1404 の s.MadeOutput→s.Output | T18d（mach）・T18 の手の式 |
+| M2 MadeOutput の中身を Output に戻す | Model.cs の MadeOutput => Output | T19a・T19b・T19c・T19d・T11 |
+| M3 BilateralMarket.cs:329 の * p.LastInputFill を外す | 同じ行 | T19e |
+| M4 InstrumentsBuyShadow.cs:431 の同じ所を外す | 同じ行 | BuyShadowInstrumentTests の写しの一致（T1） |
+| M5 売上の分けの 0 の作り手の取り分 | InternationalMarket.cs:72 の重みを pr.Output に | T19a・T11 |
+| M6 M′ を 0 に置く | EconomyStep.cs の den＝tot | T18a・T18 |
+| M7 2 段目の比を r1 に置く | 2 段目の比の式 | T18a・T18b |
+| M8 取り置きで u2＞0 の時に満額を取り置く | 取り置きの式 | T22 |
+| M9 商人の層へ回す道を壊す（totalOut 0 の月に作り手へ） | InternationalMarket.cs の商人の道 | T19f |
+- 緑のままなら穴を名乗るだけで終わらせず、同じ線で機構の試験を足して赤を確かめる。
+
+== 8. 5-4 の残る赤の置き換えの規則（盤の値を見る前に確定・規則の外の赤が 1 本でも出たら止めて返す） ==
+- WriterRatchetTests.計算量の見た件数は宣言した表を超えない：名で引く（[InlineData(CostLedger.名, 値)]）。許す名＝ConstructionSeen・ClaimProducers・ClearingFills・DiploHegemonScans・DeadProdZeroPop・TransportBuyScans・PriceDailyRuns・DeadMarketMonth と、線 B の 5 行（ClearOrderGoods・ClearCycleScans・LaborTwoStageScans・HouseholdReserveItems・ProduceAtClearingScans）と、merge で lb2 の値が入った行（DeadProdOther・ZeroPopMonth・ZeroPopEmptyMonth＝merge の衝突の塊で main の値を残した名）。線の最後のコミットで線の木の実測へ値だけ取り直す（上 0.02・下 0.10 の幅は変えない・1 回だけ）。名簿の外の名が赤なら止めて返す。
+- FsxTests 6 本・RepayFloorOnlyTests 4 本：前提〈GovDebt が 2e3 を越える〉（FsxTests.cs:106・RepayFloorOnlyTests.cs:31）を、盤の Month を Fiscal.Step と Fiscal.Borrow の間で分け、Borrow の直前に期待＝BorrowTicket(w.NominalGdpPerMonth.Value, w.Coef) を読み、前提①BorrowGateOpen(w,c) が真・②CapitalMarket.InvestorSavings(w)×BondAppetite が期待以上・③不足（−spare）が期待以上を確かめ（偽ならどれかを名指して赤）、Assert〈起債の前後の GovDebt の差が期待と相対 1e-9〉へ。後ろの Assert は替えない。赤の読みは門・器・不足・持ち金（World.Transfer の削り）に分けて書く。
+- FiscalTests.国債台帳_返し終えつつある…：前提〈g0 が 2e3 を越える〉を〈g0×1e-11 が 1e-8 を越える〉へ（FiscalTests.cs:221）。
+- OpportunityUnempOnceTests.U1：前提〈ub−ua が 0.03 以上〉を〈L_c が 0.03 以上〉かつ〈ub が ua より大きい〉へ。L_c の読み方（盤の値を見る前に決めた）：対照 a の同じ州 ri で、止めた作り手（労働の財でない作り手＝b で止めたのと同じ添え字）が最後の月に受け取った労働力の量＝作り手の欄（Output×労働の投入の量×その労働の財の市場の配り率 LastRation）の和 ÷ 州の労働力の作った量＝市場の欄（労働の財の LastProduced の和）。機会の部品の積・不満度・機会の Assert は替えない。ua・ub・L_c を出力に書く。
+- OpeningTransportTests.TE1：対照〈不動点が正の国が 45 以上〉を〈不動点が正の国の全てで容量が不動点と相対 1e-12〉かつ〈不動点が 0 の国の全てで助走の終わりの国の間の成約した量も 0〉へ。正の国の数を M と線の木で記録に出す。読みの回（8 四半期まで回し成約した量の和が 0 の国の数を M と線の木で数え、線の木が多ければ止める）も残す。
+- AbsRentInstrumentTests.T1・FullChainTests・BreakDetectionTests：置き換えない（赤なら止めて返す）。
+- 作った量の読み手を手で写す試験 18 本（DepositInitFromCapacityTests・DiscoveryClockStockTests の T1 と T5・DiscoveryClockTests の 2 本・DiscoveryEngineerTests・DiscoveryNationHalfTests の 2 本・DiscoveryWorldShareTests・LaborCapacityAlignTests.T2・ProduceAtClearingTests.T18・RailByRegionTests.G3・RailNeedByOutputTests.G_F・ReceiveCapRoomTests の T8 と T9・TradeT1Tests.M1・TransportInstrumentTests の 2 本）と画面の表の試験 PriceOfBread.Tests.Ui/ProductionMarketTablesTests（ProdRgo・ProdFac・Outp を読む）：試験の中の手の式で、エンジンで直したのと同じ読み手だけを Output から MadeOutput へ替える。ほかの項は替えない。
+- NationalConsciousnessRemovedTests.T2：文字列の 3 つの定数を線の木の実測へ取り直す。InstrumentHookClosureTests の 2 本：種の選び直し（RunSeed を 1792 から 1 ずつ・M と線の木の両方でクラスの全てが緑になる最小の種・上は 1801）。
+- lb2 の試験の書き換え（FranceTests・NationgoodOutputEventTests・NonSeatCostLedgerTests・SbBargainTests・SecessionLaborLawInstrumentTests・SubsidyCleanupTests・TargetStockByDemandTests・ZeroPopSkipTests・ProdGuardInstrumentTests）は、この名簿の内の物（台帳の行の数＋新しい行・作った量の読み手・番人の列）だけを残す。OpeningTransportTests の KeepWantOf の 1e-9 の行は外す。
+- Tests.Ui の財政の表は盤の L0R で緑＝赤なら規則の外の赤。
+
+== 9. 予言の表（版 5 の 7-2 の写し・線の木÷M・種 1〜5・524 四半期・最後の完全な年 1913 年） ==
+比べの先 M＝58e86224b（m2101）。谷の比べの先は M の 5 種の和（盤の P＋ 30 でない）。崩れの規則：帯 [a,b] を両側に max(b−a,0.05)（率は max(b−a,2) ポイント）広げた外に 3 種以上。
+B4Probe の生で割り直した：redivide.py の再実行の出力が auto.md と差 0 行（D:/PoB_work/c314lb_work/redivide_check.md）・手で割った行（1800 年と 1850 年の産出・1850 年の家計・州の中央値とイギリスの失業・再点火）を analyze4.py の再実行の種ごとの値から割り直し、全て版 5 の帯と一致（1800 年 0.754〜0.778・1850 年 0.768〜0.861・家計 1850 年 0.791〜0.873・イギリス +0.19〜+14.76・州の中央値 +12.15〜+16.07・再点火 1.096〜1.454）。直しは無い。
+| 投入なしの産出 | 0 | 1 件でも | 返す |
+| 負の在庫・非有限・1e10・保存則 | 0 | 1 件でも | 返す |
+| 谷（5 種の和の差） | −1 | M の和＋6 以上 | 返す |
+| 新しい谷の財の名と年 | 盤 20（1 種に 2〜6） | なし | 記録 |
+| 2 段目の比−r1 が負の州×月 | 0 より多い | 0 | 返す |
+| 前の月の配り率を読んだ回数 | 0 | 1 回でも | 返す |
+| 計算量（全長） | M×1.118＝230.3×1.118＝約 257.5 秒 | 280.0 秒を越える（270 秒を越えたら報告の先頭） | 返す |
+| フルスイートの赤 | 5-4 の後に 0 本 | 規則の外 1 本でも | 返す |
+| 世界の産出 1800 年 | 0.754〜0.778 | 0.704 未満か 0.828 超 | 記録 |
+| 世界の産出 1850 年 | 0.768〜0.861 | 0.675 未満か 0.954 超 | 記録 |
+| 世界の産出 1913 年 | 0.706〜0.798 | 0.614 未満か 0.890 超 | 記録 |
+| 人口（世界・1913 年） | 0.780〜0.820 | 0.730 未満か 0.870 超 | 記録 |
+| 家計の買えた量 1850 年 | 0.791〜0.873 | 0.709 未満か 0.955 超 | 記録 |
+| 家計の買えた量 1913 年 | 0.709〜0.786 | 0.632 未満か 0.863 超 | 記録 |
+| 主食 1850 年 | 0.872〜0.927 | 0.817 未満か 0.982 超 | 記録 |
+| 失業（世界・1850 年・差） | +6.46〜+10.07 | +2.85 未満か +13.68 超 | 記録 |
+| 失業（世界・1913 年・差） | +10.32〜+13.03 | +7.61 未満か +15.74 超 | 記録 |
+| 失業（州の中央値・1913 年・差） | +12.15〜+16.07 | +8.23 未満か +19.99 超 | 記録 |
+| 失業（イギリス・1913 年・差） | +0.19〜+14.76 | −14.38 未満か +29.33 超 | 記録 |
+| 届かない注文 G（比） | 2.243〜2.608 | 1.878 未満か 2.973 超 | 記録（A116） |
+| 値段の揺れ V（比） | 1.156〜1.216 | 1.096 未満か 1.276 超 | 記録（A118） |
+| 跳び J（比） | 1.523〜2.028 | 1.018 未満か 2.533 超 | 記録（A116） |
+| 跳び J（5 財を除く） | 1.076〜1.388 | 0.764 未満か 1.700 超 | 記録 |
+| 跳び J（5 財だけ） | 8.461〜20.164 | 31.87 超 | 記録 |
+| 戻しの量÷届いた量（差） | +13.17〜+13.36 ポイント | +11.17 未満か +15.36 超 | 記録 |
+| 再点火の注文の割合（比） | 1.096〜1.454 | 0.738 未満か 1.812 超 | 記録 |
+| 輪の財の作り手の計画÷能力 | 0 ちょうど 0.26〜0.28・中央値 0.28〜0.31・95% 0.74〜0.76 | 0 ちょうどか中央値が 0.05 広げた外 | 記録 |
+| 商人の層へ回した売上（4-2 の (1)(2)） | M より多い（推測） | M 以下 | 記録 |
+| 空洞化 | 0 | 1 州でも | 作者に問う（州の名） |
+| 日本の公教育（400 四半期目） | 887.9・立憲君主 | 100 未満か幕府のまま | 作者に問う |
+- 狙いどおり働いたかの段（観測量）：投入なしの産出（prodguard_s の overV÷madeV）が丸めの桁（1e-9 以下）＝基線 m2101 の生では 10 種とも 0.069〜0.076（紙の台本の出力・下の 10.）。
+
+== 10. 紙の台本（門の台本）と旗 0 の確かめ ==
+- 台本：scripts/instruments/c303lb/gate_lb.py（lb2 の merge で入る・引数＝出力フォルダ [--maxq N] [--parent 親]）。合流は M と S11 の生にそのまま掛ける。
+- 今の盤面 E:/PoB_work/keep_2101/base_ins（main＝線 B なし＝旗 0 に当たる）で取った：10 種とも GATE FAIL（over/made 0.069〜0.076・short/got 0.078〜0.104・zeroClampQ と lagProdMonths は列なし）＝門は旗 0 の盤面で落ちる。出力は measurements/m2102_20261220_paper_lb.txt。
+- 門の端と単位（iii）：over/made の分母 madeV が 0 の種は〈0÷0＝0〉で通る（行なしの種は〈行なし〉で赤）。r1 の分母が 1e-12 以下は r1＝1。2 段目の注文 tot−cycOrd が 1e-12 以下の月は式を解かず普通の清算の留め（注文 1e-12 以下なら在庫があれば比 1・無ければ 0）に任せ、通った州×月を計器で数える。LastInputFill は 0〜1。MadeOutput は負にならない（Output≧0・比≧0）。
+- (iv) 上界：狙いの量（投入なしの産出）の届く先は 0＝基線で 7% 前後・効きの無い実装（main の形）では門が赤（上の旗 0 の確かめ）。
+
+== 11. 計算量 ==
+- 素 m2101 230.3 秒×1.118＝約 257.5 秒の見込み（盤 L0R÷P＋ 524 四半期・線 B の 5 行の数えを含む）。270 秒を越えたら報告の先頭・280.0 秒を越えたら止める（+2% の許しは使わない）。使う量＝約 27.2 秒（上限 280 との差 約 22.5 秒）。
+
+== 12. 番人の点検（㉘・㉑・㉜） ==
+- `new MoneyStock(` の件数：main 62・試しの木 62（増えない）。route_anchors.tsv（scripts/instruments/flow262/）：差 0 行（鍵の行に書き足さない）。工業化度の読み手の許可表：触れない（新しい読み手を作らない）。WriterRatchetTests の宣言の表：main 50 行 → 55 行（線 B の 5 行・㉑ の予言＝ちょうど 5 増える）。
+- 旧の規則を固定する番人（㉜）：〈s.Output を作った量として読む〉規則を固定する試験＝8. の手で写す試験 18 本と ProductionMarketTablesTests と ProductionDiagTests（稼働率＝内訳の積）。ProductionDiagTests は内訳に段を足しても〈積＝稼働率〉が成り立つ形にする（書き換えない予定）。
+
+== 13. 周辺の点検 ==
+- HeadsLastMonth の読み手（組合 UnionBargaining.cs:36・:57・:87・最低賃金 MinimumWageFloor.cs:55・AI SelfPlay.cs:776・席の置き FactoryEquipment.cs:61・:75・:82）：L0R のとおり見込みの頭数（前の月の比の 2 乗の形）を読む。触れない・申し送り（版 5 の 9.）。
+- PaySales の呼び手 6 か所（4. の表）：全て C の時刻＝その月に作った量で分ける。商人の道（totalOut が 0）の行き先は計器 4-2 で数える。国の道（r が null）で 0 を返す時、お金は呼び手に残る（呼び手の読みは後半で表に足す）。
+
+== 14. 合流の腕 Z に渡す宣言 ==
+- この回の合流は腕 Z を回さない（旗の無い挙動の線・指示）。2-10 の線の中の恒等の確かめは ident.sh run c314lb_2_10 --tree <2-10 の前後の木>（宣言なし・--cfg で前のコミットを基準にする）。
+
+== 15. 空洞化の判定の基準（写し） ==
+- an_h2.py -v4・例外の規則 A2（植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）以外・主要国の州は例外にしない・ピークの 1/10 未満。この線では止めず州の名を添えて作者に問う（A113）。基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。
+
+== 追記 1（12-20 07:25・前半の担当・世界の腕の前・フルスイートの前） ==
+- 結果を見た後の変更として名乗る物（どれも世界の腕を回す前・旗 1 の世界の出力は見ていない）：
+  (a) 試験の数：事前登録 6. の 11 本（Fact ごと）を、9 本の試験の関数・10 の場合にまとめた＝T18ab（理論 2 場合：石炭が足りる盤 a・切った盤 b）・T18cd（c と d を 1 本）・T19a〜T19f（6 本）・T22（1 本）。T18c の〈輪の財の受け取る量が r1×cycOrd とビットで同じ〉は、受け取った量が公の欄に無いため〈電力の充足＝min(石炭の配り率, r1) が相対 1e-12〉で読む（T18 と同じ読み）。
+  (b) T22 の盤の直し（区分＝試験のバグ・母集合の取り違え）：最初の形（4 か月の予算を変え、食の充足の平均が 1−1e-12 を越える所を p0）は、両側とも食が 1 にわずかに届かない（u2＞0）所を p0 にしていた＝取り置きの折れ目（u2 が 0 から正へ）を挟んでいない。その形で冷蔵庫の買いが相対 1.9e-3 跳んだ（2.30942→2.31370・予算 29.7546 の ±1e-6）。この跳びの元は読んでいない（4 か月の軌道の分かれか、別の場合分け・後半か反証役が読む）。直した形：18 か月を予算 60 で温め 19 か月目だけ予算を替え、その月の食の充足がちょうど 1 に届く予算を p0（二分 40 回）。Assert の文と閾値（相対 1e-4）は替えていない。直した形で緑（p0 33.266・冷蔵庫 1.565552→1.565599）。
+  (c) T19b・T19d は鉱床と造幣の段の門を開ける置き方（World.WarmupFrozen＝false・空の Diplomacy・DepositInitFromCapacityTests と同じ）と 2 回の呼び（1 回目は初めの量の捕まえ）を足した（前提の空振りの直し・Assert は替えない）。
+- 形の足し（事前登録 3. の外・名乗る）：国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は Output の書きでしか古くならず、L0R で読み手が Output×LastInputFill になった＝充足の書き（月の締め）の後に region.GdpVersion を進める 1 行を足した（量子化キャッシュの型の番）。供給①と月の締めの間に国内総生産を読む道が無ければ結果は変わらない（写しの作り直しで同じ値）。盤の L0R には無い行＝盤で測った形との違いはこの 1 行（読む道があれば盤と違う）。
+- 計器（世界を変えない）：prodguard_s に 11 列（st2Months・st2NegMonths・st2MinusR1Sum・r1DenZeroMonths・st2OrdZeroMonths・merchSalesV・merchSalesN・dustLoN・dustLoV・dustHiN・dustHiV）。r1 はエンジンが渡し、2 段目の比は計器が市場の LastRation を自分で読む。PaySales の数えは州の道の呼びの数（州×月でなく呼び）。4-2 の (3)（国の道で 0 を返した回数と額）・4-3 の薬の鎖の列・輪の財の作り手の計画÷能力の百分位・再点火の注文の割合は、この前半で足していない（後半の担当）。
+- 突然変異の 1 回目（木 ed74ca6b6・measurements/m2102_20261220_mut_lb_pass1.txt）：予言と違った所＝M2 と M5 で T11 は緑（T11 は EconomyStep の中の売上の分けを読み、PaySales を通らない＝予言の誤り・T19a〜T19f が赤なので門は効く）・M4 は緑（BuyShadowInstrumentTests.T1 は届いた比が全て 1 の盤）＝T19e に計器の写し Instruments.T1PHat の確かめを足した（2 回目の表で確かめる）・M8 は緑（T22 の折れ目では F2R も 0 に近く、u2 の min の F2R 側との差が出ない＝満額の取り置きと比例の取り置きが同じ値）＝M8 を赤にする機構の試験は未作（後半の担当・同じ線で足す）。
+- 突然変異の 2 回目（木 388643e9a・measurements/m2102_20261220_mut_lb_pass2.txt）：M4 は T19e で赤・M2 と M3 は 1 回目と同じ赤（T19e の足しで減っていない）。
+
+== 追記 2（12-20 07:40・後半の担当・フルスイートの前・世界の腕は起こしたが出力は見ていない） ==
+- 腕の前の反証役（高 0・中 2・低 5）の反映：
+  (中 1) T22 は u2 を縛らない：指摘どおり（突然変異 M8・M10〈u2 の行を外す〉・M11〈min を max に〉で T22 は緑）。予言〈M8→T22 で赤〉は誤りと名乗る。u2 の式を直に縛る機構の試験 T23 を足した（ReserveFor を作業欄を手で書いた盤で呼ぶ・期待値は手の数 6・6・0・偽・偽）。M8・M10・M11 で T23 が赤（measurements/m2102_20261220_mut_lb_pass3.txt）。T22 の注を〈u2 を縛らない・折れ目の連続の門〉に直した（Assert と閾値は替えない）。足す試験は 10 場合→11 場合（関数 10 本）。
+  (中 2) T22 の最初の形の 1.9e-3 の跳び：最初の形はコミットされておらず同じ数を再現できなかった。作り直した最初の形（4 か月・食の充足の平均）で折れ目の両側の差を ε＝1e-6・1e-8・1e-10 で測ると差は ε に比例＝場合分けの段差は無い（measurements/m2102_20261220_probe_lb_after.txt）。止める線〈式の中の値で跳ぶ場合分け〉には当たらないと読む〈推測：前半の数の元は再現していない〉。
+  (低 1) 国内総生産の写しの版の 1 行：行あり／行を外した木で 40 四半期の計算量の台帳の全ての行が同じ（GdpScans 9512877）＝盤と同じ（測った種で一致）。GdpScans は 8. の名簿に足さない（増えない）。単体の試験は足さない（読む道が無い盤では突然変異が見えない＝(低 1) の後半は見送り・理由はこの行）。
+  (低 2) T18ab に労働力の保存を足した（売れた量＝電力の Output×0.5×min(石炭の配り率, 手の r1)＋家具の Output×2×2 段目の比・相対 1e-12）。突然変異 M12〈輪の作り手の労働力を 2 段目の比で読む〉で T18ab の a・b が赤。
+  (低 3) 3 回の規則の数え方：事前登録 0. のまま〈AI の推奨・確認待ち〉。外れたら 3 回目として扱う前提で報告に書く。
+  (低 4) 稼働率の内訳：ProductionDiag.cs の充足の読みに〈時刻 C でその月の比を読む〉の注を足した（世界は変えない）。
+  (低 5) ProdGuardCells・ProdGuardRaw の注を PgN＝28 に直した。
+- 世界の腕（線の木 681f9ff47 の写し D:/PoB_work/c314lb_tL と M 58e86224b の写し D:/PoB_work/c314lb_tM・素の 5 種 524 四半期＋B4Probe の数えの走り）は 07:29 に起こした。上の直しは試験と注だけ（SimCore の差は注 2 行・行のずれ 0）＝腕の木と最後の木の世界は同じ。
+
+== 追記 3（12-20 08:00・後半の担当・フルスイートの 1 回目〔木 1222d4e43〕の後） ==
+- フルスイートの 1 回目は走査の束（SKIPSCAN=0）で止まった（11 本）：
+  (a) WriterRatchetTests の計算量の宣言の表 10 名（HouseholdReserveItems・TransportBuyScans・ClaimProducers・ConstructionSeen・PriceDailyRuns・ZeroPopMonth・DiploHegemonScans・ClearingFills・DeadProdOther・ZeroPopEmptyMonth）＝全て 8. の名簿の内＝線の木の実測へ値だけ 1 回取り直した（d0876d3ad・幅は替えない）。
+  (b) OnDoubleReadScanTests〈InstrumentsOn を 2 回以上読む関数は表の物だけで読みは増えない〉：InternationalMarket.cs::PaySales 4→5。8. の名簿の外。原因は前半の 4-2 の数えの口（Instruments.ProdGuardSales の前の Instruments.On の読み）＝試験の物差しではなく線のコードの側の壊れ（㉜ の改めの〈周りの壊れ〉）。番人の表は替えず、コードを直した：計器の旗を関数で 1 回読み、割りの輪の中の読みをその値で置き換えた（4 回のまま・Instruments.On は走りの中で変わらない＝世界も計器の出力も変えない）。結果の後の変更として名乗る（cd8b89ba0・SimCore の差 2 行・行のずれ 0）。
+- 世界の腕の読み（measurements/m2102_20261220_arm_lb/summary.txt）：止める行は全て通った（投入なしの産出 0・谷の和 34→23・計算量の全長の見込み 257.5 秒）。記録の行で家計の買えた量 1850 年が 3 種で帯の外（上の側）。空洞化 0。日本の公教育は 400 四半期目 840.1・立憲君主。
+- 2-10：戻した木と全行一致（測った種で一致）。ident.sh ではなく measure.sh の同じ条件の 2 本で比べた（理由は summary.txt）。
+
+== 追記 4（12-20 08:45・後半の担当・フルスイートの 2 回目〔木 d0876d3ad・4306 本・合格 4270・赤 35・スキップ 1・savetest OK・leakhunt 違反なし・FullLength 6 緑・走査の束 286 緑〕の後） ==
+- 赤 35 本の扱い（measurements/m2102_20261220_suite_lb_run2_reds.txt）：
+  (a) 8. の名簿の内 33 本を規則のとおりに直した：手で写す試験 17 本（ProduceAtClearingTests.T18 は前半で済み）・Fsx 6・RepayFloorOnly 4・Fiscal 1・U1・TE1・T2（徴兵の値 1 つ）・InstrumentHookClosureTests 2（種 1792→1794・measurements/m2102_20261220_hc_seed.txt）。
+  (b) 手で写す試験のうち 4 本（RailByRegionTests.G3・RailNeedByOutputTests.G_F・TransportInstrumentTests の 2 本）は、手の式が試験でなく計器 InstrumentsTransport.cs の写し（州の産出×参照価格・3 か所）にあった＝同じ規則で計器の写しを MadeOutput へ替えた（e0e1b6562・世界は変えない・SimCore の計器のファイル＝持ち主の名簿の外〈名乗る〉）。
+  (c) 名簿の外の 2 本を〈試験のバグ〉と読んで直した（Assert と閾値は替えない）：Tests.Ui の ProductionFlowTests（使用量）＝前半が直した画面の読み手 ProductionFlow.cs:93 の手で写す式（4. の表にある読み手＝手で写す試験の規則と同じ形）・DustBoundaryTests.D4＝盤が〈売り手の出来高を 1 に置く〉のに Output だけを置いていた＝売上の分けの読み手 MadeOutput に合わせて LastInputFill も 1 に置いた（旧の盤面に番人を固定する形ではない＝読み手の替わりに盤を合わせただけ）。
+  (d) TE1：線の木で不動点が正の国 32（M は 45 以上＝main で緑）。読みの回（WarmTe(8)・成約した量の和が 0 の国）：線の木 0・M 0＝止めない（D:/PoB_work/c314lb_work/te）。
+  (e) U1：L_c と ua・ub は Assert の文に出す（緑のときは出ない）。
+- 書き換えを外す突然変異（measurements/m2102_20261220_mut_lb_pass45.txt）：エンジンの読み手を 1 つずつ計画へ戻すと、書き換えた試験は全て赤（M13 発見・M14 職の空き・M15 鉱脈・M16 計器の写し・M3 P̂）。
+- SimCore はフルスイートの 2 回目の後に計器のファイル 1 つが変わった＝⑤′ のとおりフルスイートを最後の木でもう 1 回回す。

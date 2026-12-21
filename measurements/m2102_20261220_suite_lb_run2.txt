@@ -1,0 +1,63 @@
+# (1426) split suite 木=/d/PoB_work/wt_c314lb HEAD=d0876d3ad 2026-12-20 07:52:54
+list-tests Tests(Category!=FullLength)=3943 分け: H1=36 H2=94 I1=346 I2=441 R=3026 分けの和=3943 Tests.Ui=363 和=4306 FullLength=6
+走査の束 list-tests=286（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   286、スキップ:     0、合計:   286、期間: 3 m 13 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 346 秒
+Tests H2 rc=1 失敗!   -失敗:     2、合格:    91、スキップ:     1、合計:    94、期間: 4 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 266 秒
+Tests I1 rc=1 失敗!   -失敗:     2、合格:   344、スキップ:     0、合計:   346、期間: 5 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 323 秒
+Tests I2 rc=1 失敗!   -失敗:    11、合格:   430、スキップ:     0、合計:   441、期間: 5 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 356 秒
+Tests R rc=1 失敗!   -失敗:    19、合格:  3007、スキップ:     0、合計:  3026、期間: 16 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 997 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 997 秒
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [2 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing [3 s]
+  失敗 PriceOfBread.Tests.TradeT1Tests.M1_写しのPhatを供給の値段で読むと供給の産出に戻る [1 s]
+  失敗 PriceOfBread.Tests.RailByRegionTests.G3_運賃の線路の分は払われ計器の分と合い_取り分の無い国へ行かない [524 ms]
+  失敗 PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る [2 s]
+  失敗 PriceOfBread.Tests.TransportInstrumentTests.州の面積は陸地を分け合い平均の運び距離は幾何の式に合い_州の断面の産出が国のGDPに合う [6 s]
+  失敗 PriceOfBread.Tests.RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる [524 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: False) [6 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: True) [38 ms]
+  失敗 PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: True) [4 ms]
+  失敗 PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: False) [4 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が債務を大きく越えても返済は床だけで_残高は負にならない [44 ms]
+  失敗 PriceOfBread.Tests.FsxTests.余剰が国庫を下回る月は余剰で頭打ち_線の読みが非数でも年1パーセントに倒れる [5 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.世界の合計Wは全ての国の全ての生産者の雇用の和と一致する [14 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [14 ms]
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する [1 s]
+  失敗 PriceOfBread.Tests.LaborCapacityAlignTests.T2_職の空きは頭数をPOPごとに1回_産出は全ての労働力の作り手で数える [78 ms]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T9_同じ州で越境の1四半期の受け取りは国内の1か月の3倍 [1 s]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T8_職の空きだけの行き先でも越境の上限に土地の項を掛けない [898 ms]
+  失敗 PriceOfBread.Tests.FiscalTests.国債台帳_返し終えつつある国債に残る丸めのズレでは割れず運び忘れでは割れる [11 ms]
+  失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [3 s]
+  失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 [2 ms]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ [305 ms]
+  失敗 PriceOfBread.Tests.DustBoundaryTests.D4_買えた量が塵でも容量に足す [5 s]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.余剰が床より小さい月は余剰で頭打ち [6 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.床が国債を越える盤面でも国債は負にならず返した額は国債ちょうど [52 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: False) [5 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: True) [6 ms]
+  失敗 PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ [6 s]
+  失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.世界の和は巡回の順に決定的で国の評価の順に依らない [1 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [389 ms]
+  失敗 PriceOfBread.Tests.DiscoveryEngineerTests.行の技師の量は親の産業の生産者の雇用の和と一致する [3 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む [115 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [243 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   362、スキップ:     0、合計:   363、期間: 3 m 22 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.ProductionFlowTests.加工先は選んだ財を材料に持つ財で_使用量は作り手の産出と投入の係数の積の和に一致する [5 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 4 m 33 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 138・その月の額の和 4146 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 91・失敗 2・スキップ 1
+trx tests_I1.trx：合計 346・合格 344・失敗 2・スキップ 0
+trx tests_I2.trx：合計 441・合格 430・失敗 11・スキップ 0
+trx tests_R.trx：合計 3026・合格 3007・失敗 19・スキップ 0
+trx ui.trx：合計 363・合格 362・失敗 1・スキップ 0
+和：合計 4306・合格 4270・失敗 35・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する;PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない;PriceOfBread.Tests.DiscoveryClockStockTests.T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む;PriceOfBread.Tests.DiscoveryClockTests.世界の合計Wは全ての国の全ての生産者の雇用の和と一致する;PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0;PriceOfBread.Tests.DiscoveryEngineerTests.行の技師の量は親の産業の生産者の雇用の和と一致する;PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く;PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分;PriceOfBread.Tests.DiscoveryWorldShareTests.世界の和は巡回の順に決定的で国の評価の順に依らない;PriceOfBread.Tests.DustBoundaryTests.D4_買えた量が塵でも容量に足す;PriceOfBread.Tests.FiscalTests.国債台帳_返し終えつつある国債に残る丸めのズレでは割れず運び忘れでは割れる;PriceOfBread.Tests.FsxTests.余剰が国庫を下回る月は余剰で頭打ち_線の読みが非数でも年1パーセントに倒れる;PriceOfBread.Tests.FsxTests.国庫が債務を大きく越えても返済は床だけで_残高は負にならない;PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: False);PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: True);PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: False);PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: True);PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s");PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing;PriceOfBread.Tests.LaborCapacityAlignTests.T2_職の空きは頭数をPOPごとに1回_産出は全ての労働力の作り手で数える;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.OpeningTransportTests.TE1_助走の終わりの容量は不動点の式と同じ;PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ;PriceOfBread.Tests.ProductionFlowTests.加工先は選んだ財を材料に持つ財で_使用量は作り手の産出と投入の係数の積の和に一致する;PriceOfBread.Tests.RailByRegionTests.G3_運賃の線路の分は払われ計器の分と合い_取り分の無い国へ行かない;PriceOfBread.Tests.RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる;PriceOfBread.Tests.ReceiveCapRoomTests.T8_職の空きだけの行き先でも越境の上限に土地の項を掛けない;PriceOfBread.Tests.ReceiveCapRoomTests.T9_同じ州で越境の1四半期の受け取りは国内の1か月の3倍;PriceOfBread.Tests.RepayFloorOnlyTests.余剰が床より小さい月は余剰で頭打ち;PriceOfBread.Tests.RepayFloorOnlyTests.床が国債を越える盤面でも国債は負にならず返した額は国債ちょうど;PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: False);PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: True);PriceOfBread.Tests.TradeT1Tests.M1_写しのPhatを供給の値段で読むと供給の産出に戻る;PriceOfBread.Tests.TransportInstrumentTests.州の面積は陸地を分け合い平均の運び距離は幾何の式に合い_州の断面の産出が国のGDPに合う;PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4306・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-20 08:30:28

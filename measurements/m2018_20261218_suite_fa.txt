@@ -1,0 +1,31 @@
+# (2018) c291fa フルスイート（SKIPINS=1・Tests.Ui 込み・scripts/instruments/suite/split_suite.sh・木 1ff1ca716・06:28:11〜06:56:40・同時の重い仕事はこの 1 本）
+# suite.txt の sha256 前 16 字 1b976c85c564f966（生 D:/PoB_work/c291fa_work/suite/suite.txt・trx/）
+# (1426) split suite 木=/d/PoB_work/wt_c291fa HEAD=1ff1ca716 2026-12-18 06:28:11
+list-tests Tests(Category!=FullLength)=3876 分け: H1=36 H2=94 I1=345 I2=437 R=2964 分けの和=3876 Tests.Ui=362 和=4238 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 13 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 812 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 39 s - PriceOfBread.Tests.dll (net10.0) 壁 283 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 5 m 16 s - PriceOfBread.Tests.dll (net10.0) 壁 321 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   437、スキップ:     0、合計:   437、期間: 5 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 346 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2963、スキップ:     0、合計:  2964、期間: 18 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 1105 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1105 秒
+  失敗 PriceOfBread.Tests.FiscalTests.国債台帳_建国と割譲は対外債へ振替_再併合は反乱国の債務ごと消える [1 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   362、スキップ:     0、合計:   362、期間: 1 m 46 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 11 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 437・合格 437・失敗 0・スキップ 0
+trx tests_R.trx：合計 2964・合格 2963・失敗 1・スキップ 0
+trx ui.trx：合計 362・合格 362・失敗 0・スキップ 0
+和：合計 4238・合格 4236・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.FiscalTests.国債台帳_建国と割譲は対外債へ振替_再併合は反乱国の債務ごと消える
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4238・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-18 06:56:40
+
+# 赤 1 件の直し（追記 4・試験だけ 380ce9569・SimCore 0 行）の後、赤だったクラス FiscalTests だけを回し直した：合格 69・失敗 0・合計 69（生 D:/PoB_work/c291fa_work/t3.trx）

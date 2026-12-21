@@ -1,0 +1,31 @@
+(2027) c293ep 恒等の線：EduProducersCoexist（教区学校と公立学校の並置の器・既定 0・洗い出し 1212 の 26 番の残り）を旗ごと消す　事前登録（腕の前・最初のコミット）
+署名：Claude Sonnet 5.5　基点 9dae79037　門の型：恒等（腕 Z）
+先頭の名乗り：上書き 29 (a)③ を先に採った＝hc の旗の表 :4 は〈消す・作者の答えの後〉（A081・廃止寄り）、(1892) fl は〈史実で大きい＝消さず残す〉だった。どれも〈AI の推奨・確認待ち〉。作者「全て推奨で」で推奨を採った。
+A102：崖を足さない（消すだけ・新しい係数も状態も閾値も足さない）。
+
+[1] 恒等の線・予言 0
+- 世界の軌道と表は m2025 と変わらない（既定 0 で、0 の時に走る else の道＝教育の生産者 1 件だけを残す）。.cost 0 秒。
+- 宣言：消す名 1 つ（EduProducersCoexist）。--tests-delta は全試験の後に実数を書く（予言 −3＝ServiceEconomyTests の Theory の coexist=1.0 の 2 行と並置の Fact 1 本。器ゼロの Fact は並置の比べを外して残す＝数は変わらない）。
+- 浮動小数の順序が変わる箇所：なし（式は 1 文字も書き換えず、枝の外側と 0 の時に走らない塊を消すだけ）。旧と新の食い違い 0。
+- 行番号の揺れ：Simulation.cs と EconomyStep.cs の行がずれる＝[CallerLineNumber] の鍵の表（cearn・flow）は既知の揺れとして宣言する。
+
+[2] 消す物と残す物（9dae79037 で grep）
+読み手の grep の件数（EduProducersCoexist）：SimCore 5・Tests 5・scripts 5（過去の台本 r1084/flags50.py・r1182・r1189/mk_tsv_s11.py は触れない）・Runner 0・App 0・Display 0・Tests.Ui 0・measure.sh 0・measurements は過去の記録で触れない。POB_COEF の名前は係数の反射で自動（旗ごと消える）。SaveGame は係数を載せない。
+1 EduProducersCoexist（p02:27・既定 0）
+  消す：Simulation.cs:1087〜1093 の並置の枝（教区学校・公立学校）＝else の 1 件だけを無条件にする／AddServiceProducers の引数 clergyIdx と呼び 2 件（:780・:1309）／:1757〜:1765 の並置の if の塊（else if の頭へつなぐ）／EconomyStep.cs:849 の 1 行／p02:27／引数 coef が AddServiceProducers で他に読まれなければ残す（呼びの形は変えない）。
+  残す：:1766〜の法で担い手と生産性を差し替える旧の道・ClergyEduProductivity・TeacherEduProductivity（旧の道が読み続ける）。
+  〔履歴 Simulation.cs#110〕〔履歴 Simulation.cs#224〕〔履歴 EconomyStep.cs#118〕の印は消す行の注にあった＝印だけを残る行の注へ移す（動かさない・消さない）。
+試験が読む名：ServiceEconomyTests.cs:228〜（Theory の coexist=1.0 の 2 行を消し引数を外す・並置の Fact 1 本を消し・器ゼロの Fact は並置の比べを外して残す）・DormantIdentityTests.cs:135 の名の行を消す。
+表：flag_life.tsv:13 の行を消す・FlagLifeTableTests の行数の下限 89→88・flag_handling_1217.tsv:4 を〈消した〉へ・docs/機能の台帳.md S11-H005a を〈消した＋コミット〉へ（行は残す）・RetiredNameRosterTests に DeletedEp2027 を足す。
+名簿：EduProducersCoexist は抽象値の一掃_名簿に 0 件。p02 の名簿の値（108・122・128・134・151〜153・232 ほか）と Simulation.cs・EconomyStep.cs のほかの名簿の値は倍率の一掃（A058・ver2.0 の後）の物で、この線の行の外＝触れない。
+他の線との重なり：vg は BuildSeesVacancyTests.cs のみ＝重ならない。rk（(2025) で済み）とは Simulation.cs で重ならない。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は自分の行だけ。
+入れない物：ResearcherFrac（A081・作者の答えの後）・教育法と担い手の差し替えの旧の道・ClergyEduProductivity・TeacherEduProductivity・教育の財政（A096・ver2.0 の後）。
+
+[3] 足す試験と突然変異
+- 足す試験：RetiredNameRosterTests に名簿の行 DeletedEp2027（名 1 つ）。突然変異：使い捨ての木で名を 1 つ戻す（EduProducersCoexist を p02 に戻す）→ RetiredNameRosterTests が赤。結果は measurements/m2027_20261218_mut_ep.txt。
+- ソースを走査する番人の点検（㉘）：件数の番人は FlagLifeTableTests の行数の下限（89→88）だけが書き換わる（予言 1 件）。`new MoneyStock(` の件数 62 は変わらない予言・route_anchors.tsv の鍵の行と WriterRatchetTests の宣言の表は触れない予言。
+- 注：新しい試験は名簿だけ＝機構の試験は要らない（挙動の線ではない）。
+
+[4] 合流の宣言（ident.sh の字のまま）：腕 Z 段 1・素の 5 種・計器つき 10 種が m2025 と名乗り行を除いて全行一致。--tests-delta -3（実数は全試験の後に書く）。計器の表の鍵の行がずれる表（cearn・flow）は既知の揺れ。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。

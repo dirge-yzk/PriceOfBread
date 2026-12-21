@@ -1,0 +1,28 @@
+(2078) c307fk 事前登録（波307・恒等の線・A112 の旗 FactoryBankruptcyEnabled を焼き込む）  署名 Claude Sonnet 5.5
+基準 664e832e9（m2075）
+
+[1] 恒等の線・予言 0
+- 既定 true の道だけを残し、旗の欄と旗 0 の道（倒産の条件の項）を消す。倒産の機構そのもの（FactoryBankruptcyMargin・再開の門・Bankrupt）は残す。
+- EconomyStep.cs:2095 の `coef.FactoryBankruptcyEnabled && ` の項だけ外す。行の数は変えない（[CallerLineNumber] の鍵を動かさない）。評価の順と小数は旗 true の下で同じ。
+- 浮動小数の順序が変わる箇所：なし（bool の項を外すだけ・紙の台本で旧と新の食い違い 0）。
+- 腕 Z：段 1（宣言なし）。素の 5 種・計器つき 10 種が m2075 と名乗り行を除いて全行一致。SimCore の差は 2 ファイル（Coefficients.cs -1 行・EconomyStep.cs 1 行の中の項）。
+
+[2] 消す物と残す物
+- 消す：Coefficients.cs:31 `public bool FactoryBankruptcyEnabled = true;`（Coefficients*.cs で唯一の bool の欄）／EconomyStep.cs:2095 の旗の項／flag_life.tsv:77 の行／FlagLifeTableTests.cs:79 の型の見本の名。
+- 残す：FactoryBankruptcyMargin・FactoryReentryMargin・再開の門（:2092）・倒産の機構の挙動・docs/history の印（消さない・動かさない）・measurements の過去の記録。
+- 読み手の grep（git grep・docs と measurements を除く）：SimCore 2 行（欄と :2095）・Tests 1 行（FlagLifeTableTests:79）・scripts は flag_life.tsv の 1 行だけ・Runner・App・Display は 0 件。POB_COEF の台本で旗を渡す所は 0 件（scripts を grep して 0 件）。SaveGame は欄をリフレクションで触る＝欄が減るだけ（旧版との互換は要らない）。
+- 機能の台帳の錨：FactoryBankruptcyEnabled の名は台帳に無い（S05-H024 の錨は Margin の名）＝取り直し不要。
+- 名簿 抽象値の一掃_名簿.tsv の 224 ScaleFloor・225 ScaleMax には触れない。
+- 他の線との重なり：lm（Simulation.cs・HouseholdProductionTests ほか）・ds（Transport.cs・InternationalMarket.cs）・ft（Display/FiscalTables.cs）と持ち物は重ならない。Coefficients.cs・WriterRatchetTests は自分の行だけ。
+
+[3] 足す試験と突然変異
+- RetiredNameRosterTests に行 DeletedFk2078（`\bFactoryBankruptcyEnabled\b` を逐語の文字列で・足す行 1）。
+- FlagLifeTableTests：型の見本から bool を外し（int・Share・double の 3 型）、〈Coefficients の public の bool の欄が 0〉の Assert を足す（母集合を読む規則 InPopulation は bool を含んだまま残す）。試験の名と注も int_Share に直す。足す Assert 1・試験の数は変わらない（4260 のまま）。
+- μ1：EconomyStep.cs:2095 の倒産の条件を常に偽にする → 倒産の機構の既存の試験（grep で名指して結果を書く）が赤。
+- μ2：名簿の行を外した木に名を書き戻す → 名簿の番人が赤。
+- μ3：FlagLifeTableTests の新しい Assert の直後に bool の欄を 1 つ足す → 赤。
+- ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表は変わらない予言（計算量の宣言の表・EconomyStep の行数不変）。`new MoneyStock(` の件数・route_anchors の鍵の行は触らない。行の数を変えないので鍵の行の書き換え 0。flag_life.tsv の行は 1 行減る（他の番人は件数を読まない予言・赤なら直す）。
+
+[4] 合流の腕 Z への宣言：なし（段 1）。--grown-ok・--added-tables・--cost-allow・--tests-delta も不要（試験の数は同じ）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。恒等の判定は測った種で一致と名乗る。線は ident・腕 B を回さない。

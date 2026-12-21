@@ -1,0 +1,4 @@
+(2070) c305dc 結果（木 3592c11fa の SimCore と同じ・以後 SimCore 0 行）
+フルスイート（SKIPINS=1・split_suite.sh 5 本同時）：合計 4255（予言どおり 4256→4255）・合格 4254・失敗 0・スキップ 1（既存）。FullLength 6 緑。savetest OK・leakhunt 完走。Tests 壁 1297 秒。
+突然変異 μ1・μ2・μ3 全て赤（m2070_20261219_mut_dc.txt）。
+腕 Z の宣言：段 2・--removed-cols clock_s:stageOld・--tests-delta -1（自前の ident は回さない）。

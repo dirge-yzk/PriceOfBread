@@ -1533,16 +1533,8 @@
     "productivity": 1.6,
     "inputs": [
       {
-        "goodId": 33,
-        "qtyPerOutput": 0.25
-      },
-      {
-        "goodId": 88,
-        "qtyPerOutput": 0.2028
-      },
-      {
         "goodId": 16,
-        "qtyPerOutput": 0.3
+        "qtyPerOutput": 0.25
       }
     ],
     "isColonial": false,
@@ -1552,7 +1544,7 @@
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
     "depositYears": 0,
-    "baseRecipeName": "製薬"
+    "baseRecipeName": "生薬"
   },
   {
     "id": 70,

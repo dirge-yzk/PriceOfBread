@@ -1,0 +1,29 @@
+# (2061) c303lb 突然変異の表（2026-12-19 06:2x）
+# 使い捨ての木：D:/PoB_work/c303lb_work/mut_tree（74c7b3307 から・試験のファイル ProduceAtClearingTests.cs は T20 を強めた最終の版を写して回した＝この表のコミットの版と同じ）
+# 台本：scripts/instruments/c303lb/mut_lb.sh と mut_lb.py（名ごとの書き換えの文は mut_lb.py の MUT）。絞った試験 22 本（ProduceAtClearing・ProdGuard・TargetStock T3・SbBargain の前走査・SubsidyCleanup）
+# 予言した赤（事前登録の表）→ 見た赤
+# MB2 作る量を計画に戻す：予言 T2・T17・T21・G1 → 全て赤（ほかに G8・T11・T18）
+# MB1a 充足を前の月の充足に戻す：予言 T2 → 赤（ほかに G6・G8・T8・T11・T17・T18・T21）
+# MB3 戻しを外す：予言 T8・G1 → 全て赤（ほかに T17・T21）
+# MD 分母を全ての注文に戻す：予言 T18 → 赤
+# MU 組合の比を計画の比に戻す：予言 組合の試験 → 赤
+# MC 輪の切りを前の月の配り率に戻す：予言 T18・T17・T21 → 全て赤
+# MR 取り置きを外す：予言 T20 → 赤（1 回目の T20 は緑のままだった＝予算を絞った盤の主張を足して強めた・事前登録の追記 2）
+# MW 望む在庫の傷みを外す：予言 T13・TargetStock T3 → 全て赤
+# ML LastProduced を計画に戻す：予言 T2・G1・G2・T21 → G1・G2・T21 は赤・T2 は赤（ほかに多数）
+# MK 商人の国内の値を計画に戻す：予言 T11 → 赤
+# MS 売上の分けを計画の比に戻す（足した名）：T11 → 赤
+# MA 在庫＋計画の和で売る（足した名）：T8・T21・組合 → 赤
+# 12 名とも赤・緑のまま残った名は無い。門の台本（gate_lb.py）の列は全体の走りでなく単体の T17・T21（同じ列 lagProdMonths・zeroClampQ・over/made）で読んだ。
+MB2 赤=[ProdGuardInstrumentTests.G1_Board1_SteadyShort_MadeEqualsReceivedNoOverproduction ProdGuardInstrumentTests.G8_Board3_FoodInput_ShortUsesFirstPassRatio ProduceAtClearingTests.T11_MerchantAndRevenueShareUseMadeQuantity ProduceAtClearingTests.T17_GuardColumnsLagZeroClampTinyOverZeroOnCycleBoard ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T21_RealWorldGuardColumns ProduceAtClearingTests.T2_MadeEqualsPlanTimesThisMonthsReceivedRatio ] 合計=22
+MB1a 赤=[ProdGuardInstrumentTests.G6_Board1_StepFallAndRise ProdGuardInstrumentTests.G8_Board3_FoodInput_ShortUsesFirstPassRatio ProduceAtClearingTests.T11_MerchantAndRevenueShareUseMadeQuantity ProduceAtClearingTests.T17_GuardColumnsLagZeroClampTinyOverZeroOnCycleBoard ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T21_RealWorldGuardColumns ProduceAtClearingTests.T2_MadeEqualsPlanTimesThisMonthsReceivedRatio ProduceAtClearingTests.T8_UnusedInputsReturnToSellerAndLedgersClose ] 合計=22
+MB3 赤=[ProdGuardInstrumentTests.G1_Board1_SteadyShort_MadeEqualsReceivedNoOverproduction ProduceAtClearingTests.T17_GuardColumnsLagZeroClampTinyOverZeroOnCycleBoard ProduceAtClearingTests.T21_RealWorldGuardColumns ProduceAtClearingTests.T8_UnusedInputsReturnToSellerAndLedgersClose ] 合計=22
+MD 赤=[ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ] 合計=22
+MU 赤=[ProduceAtClearingTests.UnionShareUsesMadeRatio ] 合計=22
+MC 赤=[ProduceAtClearingTests.T17_GuardColumnsLagZeroClampTinyOverZeroOnCycleBoard ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T21_RealWorldGuardColumns ] 合計=22
+MR 赤=[ProduceAtClearingTests.T20_FamineReserveKeepsHouseholdOrder ] 合計=22
+MW 赤=[ProduceAtClearingTests.T13_DesiredInventoryReadsRegionWear TargetStockByDemandTests.T3_望ましい在庫は目標と同じ値 ] 合計=22
+ML 赤=[ProdGuardInstrumentTests.G1_Board1_SteadyShort_MadeEqualsReceivedNoOverproduction ProdGuardInstrumentTests.G2_Board1_MadeBookTiesLastProduced ProdGuardInstrumentTests.G6_Board1_StepFallAndRise ProdGuardInstrumentTests.G8_Board3_FoodInput_ShortUsesFirstPassRatio ProduceAtClearingTests.T11_MerchantAndRevenueShareUseMadeQuantity ProduceAtClearingTests.T18_LaborTwoStageR1MatchesHandFormula ProduceAtClearingTests.T21_RealWorldGuardColumns ProduceAtClearingTests.T2_MadeEqualsPlanTimesThisMonthsReceivedRatio ProduceAtClearingTests.T8_UnusedInputsReturnToSellerAndLedgersClose ProduceAtClearingTests.UnionShareUsesMadeRatio SbBargainTests.前走査の平均は頭数加重で眠った生産者と赤字の工場を除く SubsidyCleanupTests.G1_組合の州の平均は上乗せの後の売上で数え唯一の工場の超過は0 SubsidyCleanupTests.G2_混ざった工場の上乗せは民間の持分だけに乗り国の取り分は上乗せで動かない SubsidyCleanupTests.G3_赤字の混ざった工場でも上乗せは民間の側だけで国の損は上乗せで動かない SubsidyCleanupTests.G6_上乗せで黒字へ戻る中間の帯でも国の損は地代の割りに依らず上乗せで動かない ] 合計=22
+MK 赤=[ProduceAtClearingTests.T11_MerchantAndRevenueShareUseMadeQuantity ] 合計=22
+MS 赤=[ProduceAtClearingTests.T11_MerchantAndRevenueShareUseMadeQuantity ] 合計=22
+MA 赤=[ProduceAtClearingTests.T21_RealWorldGuardColumns ProduceAtClearingTests.T8_UnusedInputsReturnToSellerAndLedgersClose ProduceAtClearingTests.UnionShareUsesMadeRatio SbBargainTests.前走査の平均は頭数加重で眠った生産者と赤字の工場を除く SubsidyCleanupTests.G1_組合の州の平均は上乗せの後の売上で数え唯一の工場の超過は0 SubsidyCleanupTests.G2_混ざった工場の上乗せは民間の持分だけに乗り国の取り分は上乗せで動かない SubsidyCleanupTests.G3_赤字の混ざった工場でも上乗せは民間の側だけで国の損は上乗せで動かない SubsidyCleanupTests.G6_上乗せで黒字へ戻る中間の帯でも国の損は地代の割りに依らず上乗せで動かない ] 合計=22

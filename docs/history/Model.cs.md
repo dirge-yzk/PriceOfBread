@@ -2181,3 +2181,6 @@
 
 ## (1493) c163pn
 - 試験の口 `Pop.SetSavingsForTest`（旧の名 `ApplyBakedSavings`）を消した。呼び手は試験だけだった（10 ファイル 23 か所）＝試験の拡張 `Board.SetSavings`（PriceOfBread.Tests/ConservationTests.cs・反射で `_savings` に書く）へ寄せた。上の L137-138 の節と (1489) の節は旧の姿の記録。
+
+## (2104) c315ss 自給を先に（台帳 A114）
+- 列挙 SubsistenceBasisKind と Pop の欄 SubsistenceBasis・SubsistenceBasisKind を消した（割合の基準）。Pop.SubsistenceShare は [NonSerialized] の作業の欄として残る（頭が毎月 0 にし、周の後に農家の層へ α）。

@@ -1,0 +1,5 @@
+(2074) c306rp 突然変異（合わせた木 22e8a2d20・使い捨ての木 D:/PoB_work/c306rp_work/mut_tree・台本 scripts/instruments/c305rp/mut.sh・生 D:/PoB_work/c306rp_work/mut_*.trx）＝事前登録 m2074 の表のとおり（C2 を記録へ下げた後も同じ）
+base	rc=0	R1 outcome="Passed"	R2 outcome="Passed"	R2 の赤の条件 []	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.LaborId
+mu1	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	R2 の赤の条件 [[C0] [C1] ]	置き換え: Inputs = [new Input(Catalog.HempId, 1.0), new Input(Catalog.CottonClothId, 0.4), new Input(Catalog.LaborId
+mu2	rc=1	R1 outcome="Failed"	R2 outcome="Failed"	R2 の赤の条件 [[C3] ]	置き換え: Inputs = [new Input(Catalog.LaborId
+mu3	rc=1	R1 outcome="Failed"	R2 outcome="Passed"	R2 の赤の条件 []	置き換え: Inputs = [new Input(Catalog.HempId, 0.6), new Input(Catalog.LaborId

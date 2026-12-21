@@ -1,0 +1,3 @@
+# (2071) 走査の束（fixed28＋scan）・起こした頭 55f89d6f2＋索引の docs・ident.cfg・measurements（SimCore・Tests・Tests.Ui の差 0 行）・⓪ の成果物 D:/PoB_work/m2071_work/suite0/art を --no-build で使った
+成功!   -失敗:     0、合格:   301、スキップ:     0、合計:   301、期間: 6 m 2 s - PriceOfBread.Tests.dll (net10.0)
+start 12-19 10:02:31 end 12-19 10:08:36 rc=0

@@ -1,0 +1,182 @@
+(2104) c315ss 事前登録：自給を先に（台帳 A114）＝線 B の後の形（設計 root1218_t3_bread3.md §0・§1・§4-1 と添え書き 1〜6）
+書き手：Claude Opus 5.5（線の担当・前半）・木 4ea239682（origin/main・基線 m2103＝c1400e4ab の軌道）・波315・12-20 10:40
+門の型：〈世界〉（挙動の線・A113＝バランスの悪化は記録・止める線だけで止める）。3 回の規則：この形は 1 回目。
+作ったフォルダ：D:/PoB_work/wt_c315ss（worktree・枝 c315ss）・D:/PoB_work/c315ss_work（作業）
+
+== 0. 設計 §0 の 11 の名指しの写し（この線で採る形）==
+0-1 変換の労働（粉ひき・パン焼き）は食べるパンの分にだけ掛ける（畑の労働だけ平年の大きさ）〈AI の推奨・確認待ち〉。
+0-2 名前つきの例外は 1 つだけ：ĥ＝h と 1 の小さい方（必要より多くは食べない）。豊作の分は売る道で市場へ出る。売る道の外へは消えない（売れ残った麦は在庫で月 0.06 傷む＝添え書き 4）。パンの分の余りは麦で出るので、扶養力の錨には市場の粉ひきとパン焼きが焼いた時だけ入る（記録）。
+0-3 売る道は案 A（その月の産出に足し、売上の分けで余りの割合を農家の層へ払う）。新しい状態変数なし。
+0-4 輸出の代金 PaySales（InternationalMarket.cs）は直さない＝余りの財の輸出の代金は作り手の行へ行く（記録だけ）。
+0-5 土地の狭い州は毎月平年の畑の時間を使い、取れた分（N×h）だけ食べ、残りを市場で買う（作者の決めの帰結）。農家の畑が土地を使わない欠けは、売る道で市場の供給・輸出・錨へ広がる（添え書き 4・記録）。
+0-6 収穫係数は年に 1 回変わる（豊作の年は 12 か月続けて余りを売る）。
+0-7 割合の寄せ（第 2 版の例外）は入れない（§2）。重なりは州 1 つの単体の試験の等式にし、全長は記録だけ（添え書き 1）。
+0-8 変換の労働は工場の口 Catalog.LaborPerOutputOf を読む。Catalog.cs:371 は変えない。
+0-9 0÷0 の定義：L*＝0 なら α＝0・E_k＝0 なら要る労働 0・α 0・N＝0 なら市場の必要 0（GoodNeed が 0）・ActSum≦Eps の財では農家への払い 0（余りが Eps 以下の時だけ起きる）。
+0-10 新しい状態変数・係数・旗・クールダウン・台本・国の名の読みは無い。
+0-11 線の外：主食の籠は全州で同じ（米の州の農家もパンを食べる）・ヨーロッパの町の米の需要＝〈史実への反論の候補・確認待ち〉。この線では触らない。
+例外〈作り手の見込み〉（A116）：見込みの和 produced[]（:952 の MadeOutput の和）は残し、F を足すだけ（見込みを清算の値で書き換えない）＝壊さない。
+
+== 1. 形（L0R の木 4ea239682 の行へ写した物）==
+記号は設計 §1-1。農家の層 S＝州で人の農業労働を売る最初の行（倒産でない・IsHumanLaborSupply）の層（今の HumanFarmLabor と同じ選び）。
+(1) 頭（今の :681 の呼び SubsistenceHead）を土地の逓減（:837 の regionLandFactor）の直後へ移して書き直す：
+    全ての層の SubsistenceShare を 0。e_j＝BaseNeed×需要の門（demandGate＝消費のループの effBaseNeed と同じ式）。
+    k_j＝作物 g_j（パンは麦・他は主食そのもの）の行のうち、眠り（sleep[pi]＝1＝零の状態かつ発見の門 0）でない行があるか（添え書き 2）。
+    h＝StapleHarvestFactor（国の天候×帯の天候×土地の逓減・今のまま）。非有限は 1（今の self の守りのまま）・負は 0。ĥ＝min(h,1)。
+    N_j′＝e_j×k_j×(E÷E_k)×S（E_k＝0 なら 0）。L*＝Σ N_j′×(q_j＋c_j×ĥ)。
+    q_j・c_j・y_j は製法の表から静的に 1 回組む：主食から投入 1 つの鎖を作物までたどり、c＝Σ LaborPerOutputOf(段の財)×その段までの量・y＝投入の量の積・q＝FarmLaborPerOutputOf(作物)×y（パン：q 0.52・c 0.30・y 1.3／米 0.88・0・1／他 0.4・0・1）。
+    自給の配列 self_j＝k_j×ĥ×(E÷E_k)（E_k＝0 なら 0）を Scratch.StapleSelf に書く（今の StapleFoodPrepare の self の書き込みは消す）。
+(2) 作り手の周：人の農業労働の行（IsHumanLaborSupply・LaborPopIndex＝農家の層）で、能力の行（:946-948）と水の行の後・目標（SupplyTargetAt）の前に、take＝min(能力, 残りの L*) を能力から引き、頭数の控え HeadsLastMonth を同じ比（残り÷元）で減らす。能力 ≧ 残りなら take＝残り・残り＝0（α＝1 は定義で 1）。前の月の産出は直さない。
+(3) 周の後：α＝残り 0 なら 1・L*＞0 なら T÷L*・L*＝0 なら 0。農家の層の SubsistenceShare＝α。
+    余り F_g＝α×N_j′×(h−ĥ)×y_j（作物の財 g）。F を Scratch.Made[g]（市場に出る作った量）・Scratch.ActSum[g]（売上の分けの分母）・produced[g]（見込みの和）の 3 つへ足す。
+    produced へも足す理由：produced は清算の前の読み手（原油の門・主食の 2 段の頭の在庫の見込み :2906・安い食の単価）が〈この月に市場へ出る量〉の見込みとして読む。F はその月に確かに市場へ出る量で、見込みと実際が食い違わないため。
+(4) 売上の分けの周の後（:2189 の引退の後・生産者のいない財の周の前）：ActSum[g]＞Eps かつ producerCount[g]≠0 の財で、農家の層の EarnedPerMonth＋＝revenue[g]×F_g÷ActSum[g]。作り手の行は今どおり revenue×ActOut÷ActSum（和は revenue）。
+    ActSum≦Eps で F＞0 の月：F≦ActSum なので F＞Eps なら起きない。F≦Eps なら払い 0 で作り手の行は 2 の 90 の 1/producerCount の道のまま（和 1＝保存）。2 の 90 の道に F を乗せない。producerCount＝0 は k_j＝1 の時には起きない（眠りでない行を数える）。
+(5) 消費のループ：主食の市場の必要＝GoodNeed×(1−SubsistenceShare×ĥ)（＝GoodNeed×M÷N・農家以外は ×1）。sub＝GoodNeed×SubsistenceShare×self_j（subFactor を消す）。値の記帳 SubsistenceValuePerMonth＋＝sub×値段（財ごとの切りを消す）。LastSubsistenceOutput＋＝sub（今どおり・余りは入れない）。
+(6) 主食の 2 段の頭 :2835：mNeed＝nNeed×(1−SubsistenceShare×ĥ)（層の和の 1 行）。
+(7) 失業：農業労働の行は〈(作った−売れた)÷(作った＋取った量 T)〉の 1 本（T は農家の層の行だけ・他の層は T＝0）。段 2 の道と〈−割合〉の道を消す。
+(8) 消す（A087・旗は足さない）：HumanFarmLabor・StapleEffTech・UnsoldFarmCapacity・SubsistenceHead・FarmUnemploymentStage2・subFactor・財ごとの切り 2 か所・Model.cs の列挙 SubsistenceBasisKind と欄 SubsistenceBasis・SubsistenceBasisKind・Simulation.cs の :490 の初期化子の SubsistenceBasis・:739 の subs・MkPop の subs 引数・:1252-1256 の植民の 0.5 と種類の写し・NationConfig.PeasantSubsistence・world.json の peasantSubsistence 4 か所・Instruments.SubstMonthHead と段 2 の焼きの状態（計器）。
+(9) 残す：Pop.SubsistenceShare（作業の欄・[NonSerialized]）・LastSubsistenceOutput・SubsistenceValuePerMonth・StapleHarvestFactor。
+(10) 計器：subst_s（S11 の名簿にある表）から焼き込みの段 2 の列（s2*）を消し、右端に ss の列 11 本を足す（ssFarmerSize・ssNeedInst・ssLstarInst・ssHhat・ssH・ssAlpha・ssEatenEngine・ssEatenInst・ssSurplusInst・ssOverlap・ssFarmCapAfter）。
+     計器は自分で州と層と行を選び、製法の表と需要の門と眠りの述語を自分で組む（エンジンの自給の関数を呼ばない）。エンジンから読むのは結果の欄（SubsistenceShare・LastSubsistenceOutput・行の Output と Capacity）だけ。
+     subst_s の他の列は自給の担い手の選びを〈SubsistenceShare＞0〉に、割合を SubsistenceShare に直す。s3 の列の担い手の選びも同じ。InstrumentsCearn:695・InstrumentsIdn:31・InstrumentsOpening:86（持ち主の名簿の外・列挙が消えるので 1 行だけ直す＝割合 SubsistenceShare をそのまま読む・Opening は〈SubsistenceShare＞0〉の数に）・InstrumentsF2 の 3 行（1−割合×ĥ の形へ）・InstrumentsFd:33（欄は残る・直さない）。
+     新しい表は無い＝--added-tables は無し。subst_s の見出しが変わる（合流の S11 の名簿の表のまま）。
+
+== 2. 計算量（.cost の項ごと・今の素 259.1 秒）==
+- 足す：頭の行の 1 周（州×月×作り手の数・旧の頭の 2 周〔HumanFarmLabor と StapleEffTech〕を置き換える）・主食 5 財の和・売上の分けの後の財の周（ng）・失業の 1 行。
+- 消す：旧の頭の 2 周・月末の段 2 の 2 周（FarmUnemploymentStage2 が農業労働の行ごとに HumanFarmLabor と StapleEffTech を呼ぶ）。
+- 台帳の項（CostLedger）は足さない・消さない。推定の項の件数は挙動の変化（作り手の行の稼働）でしか動かない。見積もり：推定 259.1±3 秒（270 秒は越えない見込み・280 秒の線の内）。
+- 実測の確かめ：measure.sh で selfplay-batch 5 - 0 1 524 を 1 本（heavy_ss.run・門にしない）。
+
+== 3. 門 ==
+3-1 単体の機構の試験（新しいファイル PriceOfBread.Tests/SubsistenceFirstTests.cs・盤面は英国の開幕の単一の州を試験の中で置く・期待は製法の表を手のリテラル〔麦 1.3×0.4・粉 0.05・パン 0.25・米 0.88・他 0.4・必要 0.55・0.20・0.25・0.06・0.04〕で組む）。足す試験は 15 本：
+  S1 平年（h＝1・労働十分）：取った量 T（能力の後÷頭数の比から）＝L*（手の式）・α＝1・余り 0（麦の市場の作った量＝行の産出の和）・農家の市場の必要 0。
+  S2 米の行の無い州（米の行を外す）：食べた量の和（LastSubsistenceOutput）＝N（相対 1e-12）・農家の市場の必要 0。
+  S3 不作（h＝0.5）：T＝Σ N′×(q＋0.5c)・食べた量＝0.5N・農家の市場の必要＝0.5N・余り 0。
+  S4 土地の逓減だけ（天候 1・土地 0.6）：S3 と同じ形の値（0.6）。
+  S5 豊作（h＝1.3）：T は h＝1 と同じ・食べた量＝N・市場の必要 0・余り 麦＝1.3×0.3×N′_パン・他＝0.3×N′_j（作った量の増え）。
+  S6 代金：豊作の州で 1 か月（銀行なし）の前後で国のお金の和（国庫＋層の貯蓄）が相対 1e-9 で変わらない・払いの式 revenue×F÷(Q＋F) と行の和が revenue（純な式の口 SurplusShare）。眠りの麦の行しか無い州（添え書き 2）：パンは自給に入らず（self＝0）余りも出ない。
+  S7 豊作かつ労働不足（h＝1.3・能力＝L* の半分〔民兵の割合で置く〕）：α＝0.5・食べた量＝0.5N・市場の必要＝0.5N・余り＝0.5×0.3×N′×y。
+  S8 帳の一致（h＞0 の時だけ・添え書き 6）：取れた作物÷h から組んだ畑の労働＋食べたパンから組んだ変換の労働＝T。
+  S9 4 か所の一致：sub の和＝LastSubsistenceOutput＝N−M・SubsistenceValuePerMonth＝Σ X_j×値段。
+  S10 失業：農業労働の層の失業＝(作った−売れた)÷(作った＋T)（作った・売れたは市場の欄から）。
+  S11 数でない値が出ない：人数 0・能力 0・h＝0・E_k＝0（主食の作物の行を全て外す）・N＝0 の盤面で α・食べた量・失業・食の充足・能力・稼ぎが有限。
+  S12 同じ種で 2 回回してビット単位で同じ・セーブして読み直した次の月も同じ（SaveGame の往復）。
+  S13 重なりの等式（添え書き 1・州 1 つ）：民兵の割合を 1 段上げた月に、農業労働の行の産出が能力を超える量が、自給ありの州と自給なし（農家の層の主食の作物の行を外して L*＝0）で同じ 0.85×Δ（相対 1e-12）。
+  S14 消した名が型に無い（反射・RetiredNameRosterTests に足す）。
+  S15 失業の段 2 の道が無い・農家以外の層の割合が 0（農家以外の層の SubsistenceShare＝0）。
+3-2 突然変異（scripts/instruments/c315ss/mut/・使い捨ての木で当てて戻す・表は measurements/m2104_20261220_mut_ss.tsv）。㉚ 突然変異ごとに赤の門：
+  M1 変換の労働を 0 → S1・S8
+  M2 変換の労働を ĥ でなく h に掛ける → S5・S8
+  M3 変換の労働を平年の大きさのまま → S3・S8
+  M4 畑の労働に ĥ を掛ける → S3・S4
+  M5 F を Made と ActSum に足さない → S5
+  M6 農家への払いを落とす → S6（お金の和）
+  M7 払いを商人の取り分の形（revenue から引いて払う） → S6
+  M8 LastSubsistenceOutput に取れた量（余りを含む）を足す → S9（豊作の盤面）
+  M9 値の記帳の財ごとの切りを残す → S9（米の行の無い州＝sub＞必要の財）
+  M10 2 段の頭の mNeed を財ごとの 0 の切りに戻す → S2
+  M11 配り直し（E÷E_k）をやめる → S2
+  M12 取った量を能力から引かない → S1
+  M13 失業の分母から取った量を外す → S10
+  M14 消した名を 1 つ残す（SubsistenceBasis の欄を Model.cs に戻す）→ S14（名簿）
+  M15 k_j を眠りを見ない形に戻す（添え書き 2） → S6 の眠りの盤面
+3-3 世界の門（合流が M と S11 で読む・台本 scripts/instruments/c315ss/gate_ss.py <腕の生> [基線の生] [種の起点] [種の数]）：
+  G1a α＝1 の行の割合 ≧0.90・G1b α＝1 かつ ĥ＝1 の行で食べた量÷必要＝1（相対 1e-6）の割合 ≧0.99・G1c 計器とエンジンの食べた量の一致の割合 ≧0.99・G2 ss 列の非有限 0。
+  旗 0 の盤面（今の基線 D:/PoB_work/keep_2103/base_ins）で落ちることの確かめ＝下 §4 の出力（列なしで FAIL・旧の列の〈食べた量÷必要〉が 1 の行 0/2125662）。
+3-4 全試験は後半の担当が最後の形で 1 回（SKIPINS=1・Tests.Ui 込み）＝この前半では回さない。
+
+== 4. 紙の台本の出力（今の盤面・旗 0 に当たる）==
+$ python -I -X utf8 scripts/instruments/c315ss/gate_ss.py D:/PoB_work/keep_2103/base_ins - 1 10
+腕 D:/PoB_work/keep_2103/base_ins・種 1..10（読めた種 10）・行 2125662
+ss の列が無い盤面（旗 0 に当たる）：旧の列で〈食べた量÷必要〉が 1 の行の割合 0.0000（0/2125662）・和の比 0.6781
+判定: FAIL
+（ヌル腕 E:/PoB_work/keep_1711/n1：1/2203956・和の比 0.6553・FAIL）
+(iv) 基線の生で狙いの量が届く上界：L*≒0.77×S（米の行のある州・ĥ＝1）と農業労働の能力の比べ＝能力＜L* の行は 237/2125662（0.011%）＝α＜1 の上界。能力−L*＜売れた量になる行 271（0.013%）。Σ L*÷Σ 能力＝0.104。
+   予言：G1a≒0.9999・G1b≒1・食べた量の和÷必要の和は 0.68 から 0.9〜1.0 へ（不作の年と土地の狭い州だけ 1 未満）。効きが無ければ（旧の割合 0.7 のまま）G1b は 0 で赤。
+
+== 5. 予言（比べの先は M＝c1400e4ab・m2103。同じ数え方の 2 本）==
+P1 自給の食べた量÷必要（subst_s の州×四半期の和の比）：基線 0.678（旧の列）→ 腕 0.90〜1.00（ss の列）。
+P2 農業労働の売れ（subst_s の farmSoldPerMonth の和）：変わりは ±10% の内（取った量は能力の約 1 割・売れ残りは能力の約 8 割＝能力の残りが売れを縛る行は 0.013%）。
+向き（推測・記録）：主食の市場の需要は農家の分（約 3 割の N）だけ下がる→主食の値段が下がる向き・主食の作り手の売上が下がる向き・豊作の年は余りの分だけ供給が増える。農家の稼ぎは余りの代金の分だけ増える。徴募の代金・農村の移りの値打ちは符号を読めない。
+
+== 6. 書き換える試験（値を見る前・区分）==
+消す（機構ごと）：SubsistenceStage2Tests.cs・SubsistenceTechShareTests.cs。
+直す（㉜ の改め＝旧の規則〈割合の基準 SubsistenceBasis・段 2〉を固定する番人を新しい規則の試験へ）：FoodLedgerTests（農家の選びを SubsistenceShare＞0 へ・T4 の旧の式を新しい式 1−α×ĥ へ）・FoodMixTests（盤面の割合の置き方）・IdeaBoardLoadTests（基の保存→割合は毎月の作業の欄）・IdeaNeedBoardTests（労働者の基 0 の置きを消す）・StapleLambdaFlowTests・StapleSpreadTests・StapleTwoTierTests（農家以外の選びを SubsistenceShare＝0 へ・必要の式を 1−α×ĥ へ）・SubstInstrumentTests（s2 の列の試験を消し ss の列の試験へ）・UrbanFlowRealTests（自給の値の手の算術を新しい式へ・財ごとの切りを消す）。
+確かめる（走らせるだけ）：ClsflowInstrumentTests・EmptyUrbanValueTests・FamineGateReturnsRuralTests・LandTaxFixedBasisTests・MinimumWageAiFloorTests・LaborClosedTests・DormantIdentityTests・WriterRatchetTests。
+㉑ 件数の番人の予言：WriterRatchetTests〈お金への書き手は増やさない〉EarnedPerMonth は農家への払いの 1 行で +1（今の数え＝12 なら 13・宣言の表の行を取り直す＝★(749)）。他の件数の番人は変わらない（new MoneyStock( は EconomyStep 0・Simulation 31 のまま＝MkPop の行は subs だけ消す・工業化度の許可表の EconomyStep 5・Simulation 3 のまま・route_anchors.tsv に EconomyStep の鍵は 0）。
+㉜ 旗 1 の木で旧の規則を固定する番人の grep（SubsistenceBasis|SubsistenceBasisKind|PeasantSubsistence|FarmUnemploymentStage2|StapleEffTech|UnsoldFarmCapacity|HumanFarmLabor）：試験の側は上の 11 ファイルだけ（ClsflowInstrument・EmptyUrbanValue・FamineGateReturnsRural・LandTaxFixedBasis は SubsistenceValuePerMonth と LastSubsistenceOutput の欄を盤面に置くだけ＝欄は残る）。RouteKmTests:92 と DormantIdentityTests:45・:388 は注と退いた旗の名の表だけ。
+廃止の名簿（RetiredNameRosterTests.Roster）に足す名：SubsistenceBasis・SubsistenceBasisKind・PeasantSubsistence・peasantSubsistence・FarmUnemploymentStage2・UnsoldFarmCapacity・StapleEffTech（1 本の正規表現・許可の行 0）。
+
+== 7. 周辺の点検（読み手）==
+PopDecision.cs:24-33 農村の移りの値打ち＝1 人あたりの稼ぎ＋自給の値（SubsistenceValuePerMonth）。余りの代金は稼ぎに、食べた分は自給の値に 1 回ずつ（二重計上なし）。
+Military.cs の徴募の代金（:102-111）＝労働の財の売上を Output×売れ÷LastProduced で読む＝農業労働の能力が減る分だけ変わる（記録）。
+扶養力の錨 Simulation.cs:2034＝LastSubsistenceOutput（食べた量）＋主食の LastProduced（余りの米・野菜はここへ・麦は入らない）。
+MinimumWageFloor.cs の頭数：能力と HeadsLastMonth を同じ比で減らす＝床の数えが同じ集合のまま。
+抽象値の一掃の名簿の持つファイルの行（消さない・理由）：85 HeadsLastMonth（設計の形どおり同じ比で減らすだけ）・52 FoodFill・73 UnemploymentEma・77 ReservationWage（自給の値を読む読み手＝この線の形の外）・275・276・299・311・349・351・370・371（この線の形の外・触れない）。
+
+== 8. 止める線（合流が M と S11 で読む）==
+破綻の頻度が基線より増える（10 種の和）・非有限（α・X・F・M・失業・食の充足・農業労働の能力・農家の稼ぎ）・保存則・例外・savetest・FullLength・1e10 倍・負の在庫・線 B の門 lb_gate が FAIL に戻る・lb_st2 の lagProdMonths が 0 でない・計算量 280 秒・名簿の外の赤。
+空洞化の判定（この回の止める線の形の写し）：ピークの 1/10 未満・例外の規則 A2（an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）以外・主要国の州は例外にしない・その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）。A113 により空洞化・飢え・序盤の跳ねは記録（州の名を添える）。
+記録（止めない）：飢え（農家と農家以外）・空洞化・序盤の跳ね・人口の年ごとの列（popyear_s）・扶養力の錨・農村の移り・徴募の代金・全長の重なりの和（ssOverlap÷ssFarmCapAfter・同じ種の対）・余りの量と代金・輸出の代金の行き先・不作の年の農家の不満度と闘争度・土地の逓減が 1 未満の州の割合（添え書き 5）・史実への反論の候補（18 世紀末のフランスの農村の世帯の多くは穀物を買う側だった〈記憶：Labrousse 1933・Meuvret〉）。
+(i) 予言した赤・見た赤のまま合流へ出さない。(ii) 1 回目＝前の形なし。(iii) 式の端：§0-9 と S11 の盤面（0・負・分母 0）。
+
+== 9. 合流の腕 Z に渡す宣言 ==
+挙動の線＝腕 Z の恒等の判定の対象ではない（旗なし）。表の見出し：subst_s の列が変わる（--grown-ok subst_s に当たる）。--added-tables なし・--cost-allow なし・--tests-delta は後半の担当が全試験の後に書く（予定：新しい 15 本＋名簿の 1 本−消す 2 ファイルの本数）。
+
+== 10. 入れない物 ==
+§4-2 の 4 腕・割合の寄せ（§2）・Catalog.cs:371・籠を州で変える・PaySales の直し・2 の 90 と 2 の 91 の直し・MadeOutput を清算の値で書く形・土地税の算定の基準・A117 の薬の鎖・計算量を下げる盤・SelfPlay.cs・root1218/・root1219/ への書き込み。
+
+== 追記 1（12-20 11:10・実装の中・腕の前＝世界の腕はまだ 1 本も回していない）==
+A1 持ち主の名簿の外に触れたファイル（理由）：
+   - PriceOfBread.SimCore/Instruments/InstrumentsOpening.cs:86（1 行）＝列挙 SubsistenceBasisKind が消えるのでコンパイルが通らない。〈自給のある層の数〉を SubsistenceShare＞0 で数える。
+   - PriceOfBread.SimCore/Instruments/InstrumentsProdGuard.cs（口 ProdGuardSurplus を 1 つ足す）＝余り F を市場の作った量 Made に足すと、番人 prodguard_s の〈作った量の帳−LastProduced〉の列（prodBookDiffQ）に F が立ち、線 B の門 lb_gate が F の分で FAIL になる。帳に F を入れて列の意味を保つ（計器だけ・エンジンの値は変えない）。
+   - PriceOfBread.Tests/FarmUnempInstrumentTests.cs（U1 を消す）＝段 3-0 の列 s3* と段 2 の列 s2* が機構ごと消えた（U2 の計器の On と Off の指紋の試験は残す）。
+A2 計器の列：段 3-0 の列 s3*（13 本）も消した（割合の基準 ρ を読む＝基準が消えると全て nan）。ss の列に ssFoodNeedEngine（農家の層のその月の主食の必要 FoodNeed＝結果の欄）を足して 12 本。
+   ssEatenInst＝α×ĥ×ssFoodNeedEngine に直した（四半期の末の人数で組むと、月の後の人数の動きで 4% 前後ずれた＝実装の中の試験で見た・世界の腕の結果ではない）。
+   世界の門 G1b の分母を ssFoodNeedEngine にした（gate_ss.py の注に追記 1 と書いた）。G1a・G1c・G2 の閾値は変えない。
+A3 エンジンの形の直し（実装の中・単体の試験で見た・世界の腕の前）：消費の環の〈市場の必要＞0 か食の 2 段の M＞0〉の条件の中に自給の記帳（sub・FoodNeed・NeedMet・LastSubsistenceOutput・SubsistenceValuePerMonth）がある。
+   自給で満ちた農家の層（α×ĥ＝1）は市場の必要が 0 なので記帳ごと飛ばされる。1 回目（p2 でない）に限り〈主食かつ SubsistenceShare＞0〉の層も通す（農家以外の層はビットが変わらない）。旧の規則でも豊作の年（割合×h≧1）に同じ飛ばしがあった。
+A4 試験の数：SubsistenceFirstTests は 14 の手続き・19 本（S1・S2・S3・S4・S5・S6・S6b・S7・S8×3・S9・S10・S11×4・S12・S13）。名簿の反射の 1 本（S14）・subst_s の ss 列の 1 本（SubstInstrumentTests）。
+   S13 は〈自給なしの盤（作物の行を外す）〉と並べる形をやめ、同じ盤の 2 か月で〈取った量が民兵の割合を読まない〉と〈重なり＝0.85×Δ〉を見る形にした（作物の行を外すと子の労働の割合や女性の参加が盤ごと変わり、取る前の能力の落ちが別物になる＝等式の前提が崩れる）。
+   突然変異 M16（前の月の産出も同じ比で直す＝第 2 版の寄せ）を足した → S13 で赤の見込み。
+A5 ㉑ の予言の答え：EarnedPerMonth の書き手の番人は緑のまま（宣言の 12 を超えない）＝予言（+1）は外れ・表は取り直さない。
+   計算量の宣言の表（WriterRatchetTests〈計算量の見た件数〉）の 4 行が軌道の件数で動いた＝★(749) の軌道の件数の写しとして取り直した（1 種 40 四半期の線の木の実測）：
+   DeadProdZeroPop 147,577→159,738・ZeroPopMonth 107,884→111,680・ZeroPopEmptyMonth 88,008→92,065・DiploHegemonScans 2,182,783→1,712,021（10% を超えて下がった）。
+A6 書き換えた試験の追加：SubstInstrumentTests の S3〈開幕の比〉（旧の開幕の割合 0.7 の較正の番人＝D1÷名目 0.90〜1.15）を新しい規則の性質（開幕に α＝1 の州が 9 割以上・D2＜D1）へ、
+   S4〈Q2 の材料〉の閉鎖階級と兵士に基を置く盤面を消し〈担い手に閉鎖階級は入らない＝0〉へ、段 2 の列の試験と s3 の 6 本を ss の列の 1 本へ。UrbanFlowRealTests の豊作の試験は〈豊作でも自給の値は平年とビットで同じ（ĥ）〉へ。
+
+── 追記 2（12-20・後半の担当・腕の前の反証役の点検を受けて・世界の腕はまだ 1 本も回していない＝結果を見る前）──
+B1 反証役の高（G1c が計器のずれで赤になる見込み）への直し＝反証役の案 (b)：計器 subst_s の ss 列の右端に ssLandInst（計器が四半期の末の村の人数で組んだ土地の逓減・エンジンの関数でなく Territory.LandFactor を計器が自分で呼ぶ）を足し、
+   G1b と G1c の母集合を ssLandInst＝1 の行に限る（エンジンは Run の時の人数で逓減を組む＝逓減が 1 未満の行は人数の動きで ĥ がずれる）。外した行の数と、そのうち一致した行の数は記録（門にしない）。閾値（0.99）と相対 1e-6 は変えない。
+   案 (a)（エンジンの逓減を計器の欄へ写す）は採らない：計器がエンジンの局所変数を受け取るだけの形になる（教訓 ①）。境目の行（月の中で人が減り、末の逓減が 1・Run の時が 1 未満）は母集合に残り不一致に数える＝1% の遊びの内の見込み（反証役の数え：逓減 1 未満の行は 4.6〜4.8%）。
+   旗 0 に当たる基線の生 D:/PoB_work/keep_2103/base_ins（種 1〜2）で直した台本は FAIL のまま（列なし）を確かめた。合成の表（逓減 1 の 200 行と 0.9 の 30 行）で母集合と記録の行が狙いどおりに数えることを確かめた。
+   SubstInstrumentTests の ss 列の試験に〈ssLandInst が 0〜1〉の 1 行を足した（試験の本数は変わらない）。
+B2 反証役の中（G1 は作りの上でほぼ自明に通る）：受け入れる。G1a〜G1c は〈記帳の一致の番人〉と呼ぶ（台本の頭の注にも書いた）。〈狙いどおり働いた〉の根拠は単体の試験 S1〜S15 と突然変異の表に置く。
+   推奨の〈計器の余り ssSurplusInst とエンジンの余りの和を並べる行〉は入れない：エンジンの余りの州ごとの和は prodguard の帳（作った量の帳に混ざる）にしか無く、並べるにはエンジンか計器に新しい欄が要る（読み手が記録だけの欄＝⑯の〈読み手の無い欄を作らない〉に近い）。
+   代わりに記録の行〈要る労働の和÷取った後の能力の和〉を台本に足した（反証役の低 ⑤ の記録）。
+B3 反証役の中（計算量の予言 259.1±3 秒が 5 種 524 四半期の探索で 204.8 秒）：予言の外れとして名乗る（結果の後の変更ではなく記録）。合流への頼み：M で基線 c1400e4ab と腕の人口の年ごとの列（popyear_s）と .cost の項ごとの件数を並べ、
+   減った項（生産・POP×月・外交）と人口の差を結んで記録する。破綻・空洞化（止める線）はその比べで基線と並べて読む。
+B4 反証役の低（M7 は置き場所のため生き残った）：突然変異 M7b を足した＝農家の払いを作り手の分けの周より前に置き、売上から引いてから作り手へ分ける（商人の取り分の型）。S6（お金の和）で赤の見込み。M7 の行は記録として残す。
+B5 反証役の低（α はほぼ 1 に張り付く）：記録だけ（B2 の記録の行で合流が分布を添える）。農業労働の能力の単位を史実と比べるのは別の線の問い。
+
+── 追記 3（12-20・フルスイート〔木 de2c0438e〕の赤 7 本の区分・直す前に書く・世界の腕はまだ回していない）──
+フルスイート：Tests(Category!=FullLength) 3948＋Tests.Ui 363＝4311（--list-tests と一致）・走査の束 287 緑・FullLength 6 緑・赤 7（I1 1・I2 3・R 3）。
+C1 ㉜ 旧の規則の番人（〈作った量＝作り手の行の和〉）3 本：ProdcapInstrumentTests.P1・RecipeoutInstrumentTests.T1・NationgoodOutputEventTests.G1G2。
+   新しい規則では主食の作物の LastProduced＝作り手の作った量の和＋豊作の余り F（作り手の行でない農家の層の作物＝設計 §4-1）。量の保存の性質は残し、期待を〈計器の和＋F〉に書き換える。
+   F は計器の口 ProdGuardSurplus（追記 1 で足した口）が作り手ごとの作った量の口 MadeOut と同じ締めで州の財ごとに残し、読む口 SurplusOf で読む（計器だけ・セーブに書かない・ConditionalWeakTable）。
+   相対 1e-9 の Assert の文と閾値は変えない。対照の件数〈F を足した組の数〉の Assert を足す。突然変異：SurplusOf を足さない形（直しを外す）＝木 de2c0438e のフルスイートの赤そのもの。
+C2 ㊴ 母集合の取り違え：OpportunityUnempOnceTests.U5（労働の層に主食を自分で作る農家の層が入り、稼ぎ→買い→充足の道の外の層が差を薄める＝0.164→0.155）。
+   労働の層から〈自給の割合＞0〉の層を外す。閾値 0.02 と文は変えない。旧の盤面に番人を固定する形に当たらない理由：外すのは新しい規則で主食を市場で買わない層だけで、道そのものの検査は同じ。
+C3 ㊴ 母集合の取り違え：SmallFixes471Tests〈月初の床は家計の与信の分岐の前〉（盤面の POP が自給で主食の満ちた農家の層＝買う穴が無く借りない＝前提の赤）。
+   盤面の作り BudgetBoard に口 buyer を足し、この試験だけ〈自給の割合 0〉の層を選ぶ。Assert は同じ。旧の盤面に固定する形に当たらない理由：床と与信の順の検査は同じで、借りる層を選び直すだけ。
+C4 ㊴ 軌道に依る前提（接触の数）：DiscoveryScoreTests〈思想の到達は見つけた国から取引で届き〉（英の売り先 3＜6）。使い捨ての探り（種 1〜12）で 2 四半期目の売り先は 1〜4、3 四半期目から 41〜58。
+   種の選び直しでは前提が立たない＝盤面を 1 四半期進めてから測る。Assert の文と閾値 5 は変えない。記録：序盤の 2 四半期目の英の売り先が 8〜10→1〜4（世界の変化・A113 の記録・合流の M で序盤の貿易を基線と並べて読むことを頼む）。
+C5 ★(764) 軌道の値の写し：NationalConsciousnessRemovedTests.T2_戦時の徴兵 213.6907468215899→215.98630658260964（書き換えの名簿に無かった＝結果の後の取り直しと名乗る）。
+C6 結果を見た後に置いた下限：C1 の対照の件数〈F を足した組〉は 5 で書いて実測 4 で赤＝下限を 2 へ（新しく足した対照の Assert だけ・保存の Assert は同じ）。
+
+── 追記 4（12-20・全試験の結果）──
+D1 1 回目（木 de2c0438e・11:18〜11:46）：4311 本で赤 7（追記 3 の C1〜C5）・走査の束 287 緑・FullLength 6 緑・savetest と leakhunt は OK。
+D2 直しの後に SimCore（計器 InstrumentsProdGuard.cs だけ）が変わった＝⑤′ で全試験を回し直した（木 8800b19d7・11:46〜12:13）：4311 本で合格 4310・赤 0・飛ばし 1（前からの InstrumentHookClosureTests）・走査の束 287 緑・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。
+   --list-tests の数 4311（Tests 3948＋Tests.Ui 363）＝分けの和と一致。腕 Z に渡す --tests-delta は +5（ident.cfg の 4306→4311）。同時に走っていた重い仕事：1 回目は突然変異 M7b のビルドと試験（約 5 分）・2 回目は無し。
+D3 腕 Z に渡す宣言（ident.sh の旗の字のまま）：--grown-ok subst_s（ss 列 13 本・右端に ssLandInst）・--tests-delta 5・--added-tables なし・--cost-allow なし。挙動の線なので恒等の判定の対象ではない。
