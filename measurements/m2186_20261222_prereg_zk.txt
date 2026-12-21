@@ -1,0 +1,22 @@
+# (2186) c335zk 事前登録（道具の線・scripts だけ・C# に触れない）。書いたモデル：Sonnet 5.5。腕の前の単独コミット。
+[1] 恒等の線：SimCore・Tests・Runner・App・Display の差は 0 行。予言 0（浮動小数の順序が変わる箇所なし＝C# に触れない）。腕 Z は回さない（合流が段を決める）。
+[2] 足す物と変える物と残す物
+  足す：scripts/instruments/c335zk/checkup.py（検診の読み手）と自己点検（checkup.py --selftest）・measurements/m2186_20261222_checkup_M.txt と _S11.txt（m2178 の成績表と keep に当てた出力）
+  変える：scripts/instruments/tools/statkit.py の _selftest_reader の 1 つの盤（0 の 212）＝natcount の盤の文字列が逆斜線の t と n の 2 字（本物のタブと改行でない＝和の行が 1 行も無い盤）→本物のタブと改行へ。statkit_selftest.txt を取り直す。
+  足す（記録）：measurements/m2186_20261222_mut_zs.txt（statkit の突然変異 M1〜M8 の取り直し＋M4 で本物の盤が赤になる確かめ）
+  残す：statkit.py の本体の規則・c334zs/mut_statkit.py・成績表を書く C#（Runner）・画面（TradeTables.cs:23 の分母の件は画面の表＝成績表の中の食い違いと分けて報告に書く。直さない）
+  読み手の grep：checkup.py を呼ぶ物は無い（新規）。statkit.py の読み手＝c333st/gates_st.py・m2178/read_m2178.sh・c334zs/read_m2178.sh（selftest を呼ぶだけ・盤の文字列は読まない）。POB_COEF の名前・SaveGame・SimCore・Display・App・Tests に当たる名は無い。
+  他の線との重なり：rf・pb・tf は C# と docs の行・scripts/instruments/c335rf・c335pb・c335tf だけ。zk は scripts/instruments/c335zk と statkit.py の 1 つの盤だけ＝重ならない。
+[3] 足す試験と突然変異（checkup.py --selftest の中・埋め込みの小さい盤）
+  T1 割合の行の和：和が 100% を超える盤（排他の分布の行）で 1・超えない盤で 0・丸めの幅（1 項目あたり 0.5 点）の内の和は超過に数えない。
+  T2 重なりを許す行（恐慌の原因の型＝日本語の名の項目）は超過に数えず別の欄に出す。
+  T3 物差し 八：人口が開幕より減る盤で〈満たさない〉・増える盤で〈満たす〉・国が欠けた盤で〈欠〉（満たしに数えない）。
+  T4 物差し 七：過半（8 国中 5 国以上）の境の盤（4 国で止まる盤は満たさない・5 国は満たす）・範囲変化の国は別に数える。
+  T5 照合：同じ量を 2 か所に書く行（国×種の数＝政体の分布の総数と keep の国数・勝者の和＝種の数）が食い違う盤で差が出る。
+  突然変異（measurements/m2186_20261222_mut_zk.txt に記録）：和の比較の向きを逆にする／丸めの幅を外す／人口の比較の向きを逆にする／過半の閾値を 1 ずらす／欠けを満たしに数える。各々で selftest が赤になること。
+  0 の 212：_selftest_reader の盤を本物のタブと改行にし、元のコードで緑・M4（Traceback の扱いを外す）で、その盤の行が単独で赤になること（盤の差し替え前は和の行が無いので M4 で 1 件目の盤だけが赤・差し替え後は 2 件目の盤も赤）。
+  ソースを走査する番人の点検（㉘）：checkup.py に財の番号を数字で書かない（GoodIdGuardTests の Python 規則③＝g・id・gi の比較・good 系の代入に数字を書かない）・書き換える件数の予言＝C# 0 件・走査の対象に新しい .py が 1 本入る（許可表の追加 0 件・件数の番人の値は変わらない見込み）。〔履歴〕の印の数は前後 3591（git grep -o で数える）。
+[4] 腕 Z の宣言：無し（--grown-ok・--added-tables・--cost-allow・--tests-delta は全て無し）。key が z の線＝ident・フルスイートは回さない（scripts だけ）。回すのは statkit selftest・checkup selftest・Python 規則③を含む走査の番人の束。
+[5] 門：statkit selftest 緑・M4 で終了コード 1・checkup selftest 緑と突然変異で赤・m2178 の M と S11 に当てて 8 国×10 種の表が出る（国は表の見出しの名で引く）・走査の番人緑・〔履歴〕の印の数が前後で同じ。
+  読みの前提（結果を見る前に写す）：1913 年・1914 年は keep の year 列の値で引く・開幕は quarter 最小の行・1 人あたりの実質の産出＝realGdpPerYear÷populationK（列名は見出しから引く）・国の同定は nationIndex（名前は変名で変わるため）・範囲変化＝coreRegions が開幕と違う国か、その年の行が無い国。丸めの幅＝割合 1 項目あたり 0.5 点。過半＝8 国中 5 国以上。八は 4 国全てが 1 を超えるとき満たす。
+  門でなく記録：物差し 七・八の満たす／満たさない（バランスでなく向きの確認・作者 12-21〈向きだけ・史実の幅とは比べない〉）。
