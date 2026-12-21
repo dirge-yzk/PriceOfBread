@@ -35,7 +35,7 @@ public sealed class Power
     public double NeedLand;       // NeedLand〔履歴 Diplomacy.cs#12〕
     public double NeedSea;        // NeedSea〔履歴 Diplomacy.cs#13〕
     public double NeedInternal;   // 内的秩序の必要量（不穏度×統治人口・他国を参照しない外生アンカー＝不動点が0にならない土台）
-    public double NeedMen;        // 理想の兵員数（陸＋内的＋海×乗員率 を質で割る）
+    public double LandSurplus;    // (2168) 陸の余り＝LandPower − Σ(a+ax)×相手の LandPower − NeedInternal（ArmyShape.Compute が四半期に書く・貯めない）＝侵略と調停の門が読む
     public double AttentionColSumMax;   // 診断：注意配分の列和の最大（★1未満であることが縮小写像＝発散しないことの実証）
     public double AirPower;       // 空軍力（1934拡張E2）＝Military×空軍装備充足。制空＝押し合い/戦死/空襲厭戦に効く。1910s以前は0＝恒等
     public RealGdpPerMonth GdpPerMonth;
@@ -216,7 +216,6 @@ public readonly record struct TensionPoliticsPreview(
     double DoveShare,          // 自由・共和派の国内シェア（自由2＋共和3・同）
     double Cheer,              // 喝采の量（正）
     double Backlash,           // 反発の量（正）
-    double WeakAmp,            // 弱腰増幅（宥和のみ・1.0＝増幅なし）
     bool HawkCheers,           // 喝采するのがタカ派か（挑発/開戦＝true・宥和＝false）
     double TargetLegitimacy,   // クランプ前の正統性
     double AfterLegitimacy,    // クランプ後＝本体が代入する値
@@ -1791,17 +1790,12 @@ public sealed class Diplomacy
         double hawk = agg[1] + agg[4] + agg[8] + agg[9];
         double dove = agg[2] + agg[3];
         bool hawkCheers = kind != TensionPoliticsKind.Appease;   // 挑発＝タカ派が喝采／宥和＝ハト派が喝采
-        double weak = 1.0, cheer, backlash;
+        double cheer, backlash;
         if (hawkCheers) { cheer = scale * hawk; backlash = scale * dove; }
-        else
-        {
-            // 格下への宥和＝弱腰（好戦世論で増幅）。格上への宥和＝自衛＝増幅なし（基礎分のみ）。
-            weak = actor.Military >= target.Military ? 1.0 + c.WarFeverWeakness * PoliticalQuantities.Clamp01(w.WarFever()) : 1.0;
-            cheer = scale * dove; backlash = scale * hawk * weak;
-        }
+        else { cheer = scale * dove; backlash = scale * hawk; }   // (2168) 宥和の弱腰（戦争熱の掛け）を消した
         double targetLeg = w.Legitimacy + cheer - backlash;   // ⚠加算の順序は旧実装のまま（結合則を変えると最下位ビットが動き較正が揺れる）
         double afterLeg = PoliticalQuantities.Clamp01(targetLeg);
-        return new TensionPoliticsPreview(hawk, dove, cheer, backlash, weak, hawkCheers, targetLeg, afterLeg, afterLeg - w.Legitimacy);
+        return new TensionPoliticsPreview(hawk, dove, cheer, backlash, hawkCheers, targetLeg, afterLeg, afterLeg - w.Legitimacy);
     }
 
     /// <summary>
@@ -1814,7 +1808,7 @@ public sealed class Diplomacy
         (string cheerWho, string backlashWho) = kind switch
         {
             TensionPoliticsKind.Provoke => ("挑発の喝采(国粋・帝国派)", "攻撃的外交への反発(自由・共和派)"),
-            _ => ("融和の支持(自由・共和派)", pv.WeakAmp > 1.0 ? "弱腰への失望(国粋・帝国派×好戦世論)" : "融和への不満(国粋・帝国派)"),
+            _ => ("融和の支持(自由・共和派)", "融和への不満(国粋・帝国派)"),
         };
         w.Explain?.Add("Legitimacy", cheerWho, pv.Cheer);
         w.Explain?.Add("Legitimacy", backlashWho, -pv.Backlash);
@@ -2023,7 +2017,6 @@ public sealed class Diplomacy
     private void ExecuteMediation(Power greatPower, War war, Coefficients c)
     {
         PeaceOffersMade++;
-        if (greatPower.Nation is { } gn) gn.ExpansionWill -= InterventionWillCost(greatPower, war, c);
         RaiseColonizeTension(greatPower, war.A, c, war.B);   // 勢力圏へ手を突っ込む＝他の列強が警戒する（植民地化と同じ経路）。〔履歴 Diplomacy.cs#221〕
         // 列強が対等な列強に3倍差をつけることは無い。〔履歴 Diplomacy.cs#222〕
         bool AcceptsPeace(Power side)
@@ -2084,13 +2077,10 @@ public sealed class Diplomacy
         if (c.WarExitFromCapacity > 0 ? g.Nation is { } gcw && gcw.InCivilWar : g.WarExhaustion > c.WarWearyThreshold) { reason = c.WarExitFromCapacity > 0 ? "国難" : "厭戦"; return false; }
         if (Projection(g, war.A, c) < c.DefendProjectionMin || Projection(g, war.B, c) < c.DefendProjectionMin) { reason = "投射が届かない"; return false; }
         if (war.Months < (int)c.InterventionWarMinMonths) { reason = "戦争が始まったばかり"; return false; }
-        if (g.Nation is { } gw && gw.ExpansionWill < InterventionWillCost(g, war, c)) { reason = "膨張度が不足"; return false; }
+        // (2168) 意欲の値段の門を、貯めない陸の余りの門へ置き換えた：陸の余り÷(戦線の数＋1)×両当事国への投射の小さい方 ≧ 両当事国の LandPower の大きい方（否定形＝NaN は閉じる）
+        if (!(g.LandSurplus / (Fronts(g) + 1) * Math.Min(Projection(g, war.A, c), Projection(g, war.B, c)) >= Math.Max(war.A.LandPower, war.B.LandPower))) { reason = "陸の余りが不足"; return false; }
         return true;
     }
-
-    /// <summary>★和平提案の意志コスト＝植民地化の要求コストを**引数違いで呼ぶ**（両当事国の大きい方）。⚠新しい式を書かない。</summary>
-    public double InterventionWillCost(Power g, War war, Coefficients c)
-        => Math.Max(ColonizeWillCost(g, war.A, c), ColonizeWillCost(g, war.B, c));
 
     /// <summary>★介入の動機＝勝勢側の陣営戦力 ÷ 介入国の陣営戦力。これが InterventionMotiveRatio 以上なら「勝ちすぎを止めたい」。
     /// ⚠陣営戦力は現物の SideMilitary（同盟込み）をそのまま使う。</summary>
@@ -2104,14 +2094,24 @@ public sealed class Diplomacy
         return motive;
     }
 
-    /// <summary>
-    /// 国力比 adv＝実効戦力（陸軍力×投射×遠征技術）÷屈服線（標的の軍事ゲージ×Coefficients.ColonizeSubmitRatio）。〔履歴 Diplomacy.cs#230〕
-    /// </summary>
-    public double ColonizeWillCost(Power great, Power target, Coefficients c)
+    /// <summary>(2168) 自国が A か B の戦争の数＝今の戦線の数（Engagement の fronts と同じ数え・抽象の標的との戦争も入る）。門を評価する時の今の値を読む。</summary>
+    public int Fronts(Power p)
     {
-        double adv = ColonizeForce(great, target, c) / Math.Max(1e-9, SubmitLine(target, c));
-        if (!(adv > 0)) adv = 0;   // 否定形ガード＝NaN も 0（届かない）へ落とす
-        return c.ExpansionWillCap / (1.0 + c.ColonizeWillSuperiorityDiscount * adv);
+        int f = 0;
+        foreach (var w in Wars) if (w.A == p || w.B == p) f++;
+        return f;
+    }
+
+    /// <summary>
+    /// (2168) 侵略と植民地化の門（AI もプレイヤーも World.CanInvade からここ 1 本）：陸の余り÷(戦線の数＋1)×投射 ≧ 標的の LandPower×(1−τ²)・τ＝緊張÷WarDeclareTension。
+    /// 否定形＝どちらかが NaN なら閉じる。貯めない（使った分は戦線の数と糧食と船の在庫で減る）。旧の意欲の値段（国力比 adv）は消した。〔履歴 Diplomacy.cs#230〕
+    /// </summary>
+    public bool LandSurplusGate(Power self, Power target, Coefficients c)
+    {
+        double tau = Tension(self, target) / c.WarDeclareTension;
+        double need = target.LandPower * (1 - tau * tau);
+        double reach = self.LandSurplus / (Fronts(self) + 1) * Projection(self, target, c);
+        return reach >= need;
     }
 
     // 植民地化が他の列強との緊張を高める（グレートゲーム）：他の全列強へ薄く一律に＝勢力圏拡大への警戒。

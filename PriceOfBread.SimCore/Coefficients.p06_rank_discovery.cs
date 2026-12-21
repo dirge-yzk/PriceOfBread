@@ -18,7 +18,6 @@ public sealed partial class Coefficients
     public double ActionTensionStep = 25.0;        // 「挑発する/緊張を緩和する」1回の緊張増減量（合計。TensionActionRampMonthsかけて徐々に反映）
     public int TensionActionRampMonths = 6;        // 押した国ごとに1か月に動くのは Step/Ramp まで（何度押しても）
     public double TensionPoliticsScale = 0.03;     // 挑発＝タカ派(反動/ナショ/帝国/ファシ)の喝采−ハト派(自由/共和)の反発、宥和＝逆
-    public double WarFeverWeakness = 1.5;          // 格下への宥和の「弱腰」増幅＝タカ派の失望×(1+これ×好戦世論)
     public double ProvokeProximitySpread = 0.3;    // 挑発の近隣波及＝標的の近隣諸国(ProximityTensionRange内)も挑発者への緊張を＋動いた緊張×これ×(1−距離÷範囲)（2026-09-28 作者裁定 A7 の回＝隣接で最大・距離に比例して減衰）
     public double ColonizeSubmitRatio = 3.0;       // 侵略：実効戦力が屈服線（＝標的の軍事ゲージ×これ）以上なら標的は屈服→属国化/併合、未満なら拒否→戦争
     public double ColonizeSubmitFloorMilitary = 0.05;   // 屈服線の床＝無防備な標的にも最小限の遠征が要る（0で床なし＝軍を持たない国が無料で無血併合される）

@@ -100,27 +100,14 @@ public sealed partial class Coefficients
     public RatePerMonth WarExhaustionRatePerMonth = new(0.03);       // 総動員の上限（MobilizationConscriptFrac＝働き盛りの男の22%）まで動員した国の月の基礎
     public double WarExhaustionEcon = 0.10;       // ＋経済悪化（1人あたりの落ち込み GdpPcDrawdown・2026-09-29＝領土を失った総額の落ち込みは数えない）に比例して厭戦が増す（月）
     public double WarExhaustionCasualty = 0.6;    // ＋戦死（兵士に対する戦死率）に比例して厭戦が増す
-    public double WarFeverMilitancy = 0.6;     // 闘争度→戦争熱：大衆の闘争度が戦争熱を押し上げる（外征で内憂をそらす）
-    public double WarFeverMilitancyGate = 0.5; // その出口は好戦世論の公共圏に比例して開く加点（将校貴族 trad と合算しClampで上限1）
     public double WarWearyThreshold = 0.5;        // 疲弊がこれ超なら新たな戦争に入らない（講和後も数年は減衰中の厭戦が再戦を抑える＝休戦の仕組みの代わり・Q9）
     public double WarExitFromCapacity = 0.0;      // 段 2 の器（既定 0＝今の厭戦の規則）。1＝戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく体制の持ちこたえる力（強制力÷(強制力＋挑戦)）と国難＝内戦だけで読む
     public double WarPeaceExhaustion = 0.9;       // 双方がこれ超なら早期講和（疲れ果てて手打ち）
     public double PostWarTension = 38;            // 講和後の緊張の置き直し値
     public Share ReparationGdpFraction = new(0.2);    // 賠償金＝敗者GDP×戦勝点×これ
 
-    // --- 戦争熱／膨張意欲（植民地獲得を許容する国内世論） ---
-    public double WarFeverMilitarism = 0.4;   // ×好戦世論の公共圏（報道自由度×識字×都市化×対外屈辱∈[0,1]）
-    public double WarFeverMilSpend   = 0.5;   // ×軍事費(0..1)
-    public double WarFeverNoble      = 0.3;   // ×伝統支配層の力（将校貴族＝旧支配層ブロック）
-    public double WarFeverSoldier    = 4.0 / Military.WorkingMenStdShare;   // ×兵士人口比（兵役の母数を働き盛りの男 Military.WorkingMenStdShare で読む）
-    public double WarFeverThreat     = 0.3;   // ×外的脅威(MaxTension/100)＝脅威下では軍が発言力を得る
-    public double WarFeverThreshold  = 0.5;   // これを超えた分だけ膨張意欲が貯まる（中立＝0.5前後）
-    public double ExpansionWillGrowth   = 0.5;   // 四半期あたりの累積率 ×(戦争熱-閾値)
-    public double ExpansionWillCap      = 10.0;  // 膨張意欲の貯蓄上限（連続侵略の原資上限）
-
     // --- 能動侵略の要件 ---
     public double InvadeShipsBase         = 60.0;  // 遠征に要る船（帆船+汽船）の基礎在庫
-    public double InvadeMilitaryFactor    = 1.2;   // 自軍の実効戦力が標的軍事力×これ以上で挑める
     public double InvadeRationBase        = 20.0;  // 遠征軍の携行糧食の基礎の要る量（栄養の単位）＝全侵略で必須（兵站）。(1772) c229ra で糧食の名へ改めた（値は同じ）＝糧食は栄養を持つ取引できる食べ物を遠征の月数の劣化で数える（World.InvadeRations）
     public double InvadeRationPerMilitary = 20.0;  // ＋標的の軍事力に比例（大遠征ほど多く食う）。(1772) 糧食の名へ改めた（値は同じ）
     public double InvadeMarchKmPerMonth   = 450.0;  // (1772) 陸続きの遠征の行軍の速さ（km/月・物理の定数＝倍率でない）。出どころ：ナポレオン期〜19 世紀の歩兵の行軍は休みを含めて 1 日 15〜25 km＝下の側 15 km×30 日
