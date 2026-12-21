@@ -108,3 +108,14 @@
 - 表を比べる読み手（ident.sh・read_m2146.sh・keepsum）：基線の INSRAW keep_2146/base_ins に salesplit_s がある＝腕では 0 本。ident.sh の旗の字で `--removed-tables salesplit_s`。
 - 腕 Z：この線は挙動の線＝腕 Z の木（挙動を入れる前）には入らない＝この線から腕 Z への宣言は無い。M の木では `--removed-tables salesplit_s`・試験の数の差 `--tests-delta 3`。--grown-ok・--added-tables・--cost-allow は無い（表と列と .cost の行を足さない）。既存の `--grown-ok prodcap_s,landsale_s` は合流の側の宣言のまま。
 - 空き：計器つきの生が 1 種あたり約 0.55GB 減る。
+
+== 12. 追記 1（12-21 14:12・merge と突然変異と 0 の 195 の読みの後・腕と後半のフルスイートの前。門・予言・Assert・閾値は変えていない） ==
+- merge：aa01b201d（origin/c322sd ed6bc8463 を合わせた）。衝突は WriterRatchetTests.cs と NationalConsciousnessRemovedTests.cs の 2 つ（枝の古い木の軌道の写し）＝1 節のとおり 2 ファイルとも main の側を採った。SimCore の衝突は 0（1 節の読みのとおり）。
+- SimCore の差の確かめ：git diff origin/main..aa01b201d -- PriceOfBread.SimCore の +/- の行（86 行）が git diff 867095fc8..origin/c322sd -- PriceOfBread.SimCore の +/- の行とバイトで一致（cmp）＝形と SimCore は枝のまま。
+- ビルド：合わせた木で PriceOfBread.Tests のビルドが通った（隔離 D:/PoB_work/c328sd_art・0 エラー）。
+- 突然変異（使い捨ての木 D:/PoB_work/c328sd_mut・頭 37b3ca622・台本 scripts/instruments/c328sd/mut.sh・出力 measurements/m2156_mut_sd.tsv・ログ D:/PoB_work/c328sd_work/mut_*.log）：
+  M0 緑 25/25。M1a 赤：A・D・E・F・H・S6・S12。M1b 赤：A・D・G・H・S6・S12。M2 赤：A・D・E・F・H・S6・S12。M3a 赤：A・D・E・F・H・S6。M3b 赤：G だけ。M4 赤：G だけ。M5（期待の側）赤：F だけ（盤 1 作り手：10（期待 0））。
+  ＝6 節の予言の表と全て一致（E・F・G・H の赤と緑・ほかの赤）。M1a〜M3a の S12 の赤は表の〈ほか〉に名が無かった物（M3a は S12 緑）＝予言の外の赤の足し（緑の予言を外したのではない）。
+- 0 の 195 の読み（9 節・出力 measurements/m2156_20261221_read195.tsv）：sd の木の T5 の盤では英仏の 8 つの国×四半期の全てで rp1NationMonths＝0・空の層の月 emptyLandClaimPopMonths は 9〜13。同じ盤の基線の木 e85eb4ed19 では rp1 が英 7・仏 1 か月（空の層の月は 9〜15＝基線でも空の層は居るが rp は 1）。使い捨ての計器の写しで月ごとに土地税を払い rp＜1 の層を数えると、sd の木の 24 の国×月のうち 18（英 7・仏 11）は rp＜1 の層が空の層（人数 1e-12 以下）だけ、6（英 5・仏 1）は生きた層にも rp＜1 が居た。
+  ＝〈rp が全て 1 の月が 0〉は空の層だけのためではない（6/24 の月は生きた層も払い切れない）。ただし空の層を除けば英 7・仏 11 か月が rp1 の月になり、T5 の旧の前提〈国ごとに 1 か月以上〉は両国で立つ＝国の単位で前提が消えたのは空の層のため。m2146 の木の数（腕 Z の種 6〜10 で rp1 が 0 の国×四半期 9051 のうち空の層が居たのは 1316）と比べ、sd の木のこの盤では rp1 が 0 の国×四半期 8 の全てに空の層が居る。sd は空の層の貯蓄を細らせる向き（推測：作っていない作り手へ頭数で渡っていた売上が商人へ移った）。
+  扱い：T5・T12・T13 は書き換えない。空の層の分を、空の層の題（root1221_emptypop.md の (1)・公売の買い手の名簿に〈人数が 1e-12 を超える〉・波329 以降）へ渡す。生きた層の 6 か月は土地税の払いの軌道＝記録だけ。
