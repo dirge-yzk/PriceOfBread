@@ -47,7 +47,7 @@ public class DerivedValueRatchetTests
     //   ⚠**新しい事件スパイクではない**。内戦一元化（CivilWarAsWar=1.0）で内戦の主経路が War へ移ったのに、
     //   その再併合サイト（MultiNationSim.ApplyReintegrations）にだけ後始末が無く、旧経路（Politics.cs の
     //   ProcessCivilWar 決着）が既に書いている**同じ2つの規則**（返還州の闘争度×ReformMilitancyRelief／
-    //   正統性−RevoltSuppressLegitCost）が live 経路で抜け落ちていた＝規則を増やしたのではなく、
+    //   正統性−RevoltSuppressLegitCost〔(2174) で係数ごと消した〕）が live 経路で抜け落ちていた＝規則を増やしたのではなく、
     //   同じ規則の**二つ目の経路**に同じ1行を置いた（RevoltAftermathOnWarPath=0 で休眠）。
     //   ★この+2は旧経路（首都発の単国シム経路）を畳む段6で消える＝そのとき 39/15 へ戻すこと。
     // ★2026-09-11 基準値の更新（＝宣言・要求は法の経路の点火）：闘争度 40→**38**。書き手が2つ消えた＝
@@ -67,7 +67,7 @@ public class DerivedValueRatchetTests
     [Theory]
     [InlineData("Militancy@pop", false, 14, 7, 37)]        // 闘争度（Pop の側・力学 1・運搬 1・事件のスパイク・緩和）
     [InlineData("Militancy@colony", false, 2, 0, 3)]     // 闘争度（Colony の側）
-    [InlineData("Legitimacy", false, 12, 10, 47)]       // 正統性（ドットなし 1 を含む）
+    [InlineData("Legitimacy", false, 5, 5, 31)]         // 正統性（ドットなし 1 を含む）(2174) c333lg 12・10・47→5・5・31＝出来事の一回の加算 7 行を消した（事前登録 measurements/m2174_20261222_prereg_lg.txt 7 の 4 の予言）
     [InlineData("WarExhaustion", false, 4, 7, 31)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
     [InlineData("Consciousness", false, 2, 1, 14)]     // 政治意識（力学 1＋運搬 1）
     [InlineData("DynasticMandate", false, 2, 1, 4)]    // 天命（World.DynasticMandate・Politics の 2 行）
@@ -84,7 +84,7 @@ public class DerivedValueRatchetTests
     [Theory]
     [InlineData("Militancy@pop", "2:3a32a7a2a650")]   // (1984) c285m2 目標の局所変数が 3 つ（声・民族・飢え）から 2 つ（喪失・飢え）へ（旧 5:cfe02ac9d33b）＝入力は州の Rule[2] と州の兵の割合が喪失の中に足された（事前登録 m1984 [7]）
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
-    [InlineData("Legitimacy", "8:cfebefd1c6d4")]
+    [InlineData("Legitimacy", "4:2b0b46f87886")]   // (2174) c333lg 侵食 erosion から敗戦の項を消した（旧 8:cfebefd1c6d4・事前登録 7 の 4 の予言）
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
     [InlineData("Consciousness", "1:4528fbd19204")]
     [InlineData("DynasticMandate", "1:942ae7f06419")]   // (1746) 天命の目標の局所変数 dynPerf の満足の項を符号つきの不満度の項へ付け替えた（旧 1:c9254de8b673・前半 1:ab831a24e001）

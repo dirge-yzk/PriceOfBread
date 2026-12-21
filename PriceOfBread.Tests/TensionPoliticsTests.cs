@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>緊張の内訳台帳（作者FB①）・政治的帰結の見積もり純関数（同②）の番人（2026-08-10）。
 /// ① 台帳は「内訳の合計＝現在の緊張」という会計の恒等を、増分・クランプ・減衰・講和リセットの全経路で保つ。
-/// ② UIが読む <see cref="Diplomacy.PreviewTensionPolitics"/> は本体 TensionPolitics と**同じ値**を返す（式の二実装を作らない）。
+/// ② (2174) 挑発と宥和の政治的帰結（正統性への一回の加算・見積もりの純関数）は名簿 322 で消した＝緊張の操作は正統性を動かさない。
 /// 〔2026-10-11 (271)〕③開戦の政治的帰結（WarStartPoliticsScale・既定 0 の枝）は係数ごと削除した。</summary>
 public class TensionPoliticsTests(ITestOutputHelper output)
 {
@@ -99,29 +99,6 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         Assert.True(worst < 1e-6, $"内訳の合計と緊張が乖離（最大 {worst:E2}）");
     }
 
-    [Fact]
-    public void 見積もりの純関数は本体の適用結果と一致する()
-    {
-        foreach (var kind in new[] { TensionPoliticsKind.Provoke, TensionPoliticsKind.Appease })
-        {
-            var sim = WarmSim();
-            var c = sim.Coef;
-            var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!;
-            var w = sim.Nations[0].World;
-            var pv = Diplomacy.PreviewTensionPolitics(a, b, kind, c);
-            Assert.True(pv.HawkShare > 0 || pv.DoveShare > 0, "イデオロギー構成が全0＝検査が空洞");
-            double before = w.Legitimacy;
-            sim.Diplomacy.TensionPolitics(a, b, kind, c);
-            Assert.Equal(pv.AfterLegitimacy, w.Legitimacy);                  // ビット一致（見積もり＝適用値）
-            Assert.Equal(pv.LegitimacyDelta, w.Legitimacy - before, 12);
-            // 符号の向き：挑発＝タカ派が喝采／宥和＝ハト派が喝采
-            Assert.Equal(kind != TensionPoliticsKind.Appease, pv.HawkCheers);
-            Assert.True(pv.HawkDelta >= 0 == pv.HawkCheers || pv.HawkShare == 0);
-            Assert.True(pv.DoveDelta <= 0 == pv.HawkCheers || pv.DoveShare == 0);
-            output.WriteLine($"{kind}: タカ{pv.HawkShare:P1}→{pv.HawkDelta:+0.000%;-0.000%}　ハト{pv.DoveShare:P1}→{pv.DoveDelta:+0.000%;-0.000%}　正統性{pv.LegitimacyDelta:+0.000%;-0.000%}");
-        }
-    }
-
     // ===== 緊張の操作＝待ちなし・動いた分だけ払う・AI も同じ動詞（2026-09-28 回8-1・棚卸し dip-04・検討 20-A3）=====
     // ⚠機構だけを見る。①何度押しても1か月に動く緊張は ActionTensionStep÷TensionActionRampMonths まで（押した国ごと）。
     //   ②押した瞬間は禁輸だけ・政治的帰結と近隣への波及は毎月実際に動いた緊張に比例して払う＝総額は押した回数×1回分の見積もり
@@ -154,7 +131,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void 緊張の操作は待ちなしで積み1か月の動きは上限まで政治的帰結と波及は動いた分だけ払う()
+    public void 緊張の操作は待ちなしで積み1か月の動きは上限まで波及は動いた分だけ払い正統性は動かさない()
     {
         var sim = WarmSim(); var c = sim.Coef; var dip = sim.Diplomacy;
         var fr = sim.Nations[0].World.SelfPower!; var br = sim.Nations[1].World.SelfPower!; var pr = sim.Nations[2].World.SelfPower!;
@@ -162,9 +139,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         for (int i = 0; i < 2 * c.TensionActionRampMonths; i++) dip.StepTensionRamp(c);   // 助走の四半期に AI が押したならしを流し切る（AI の動詞は走らない）
         SetTension(dip, fr, br, 50); SetTension(dip, fr, pr, 10);
         double perMonth = c.ActionTensionStep / c.TensionActionRampMonths;
-        var pv = Diplomacy.PreviewTensionPolitics(fr, br, TensionPoliticsKind.Provoke, c);
-        double full = pv.TargetLegitimacy - w.Legitimacy;   // 1回分の全額（クランプ前）
-        Assert.True(Math.Abs(full) > 1e-9, "前提が崩れた：政治的帰結が0＝検査が空洞");
+        Assert.True(w.Legitimacy > 0 && w.Legitimacy < 1, "前提が崩れた：正統性が端にある（上下どちらの書き込みも見える盤面にする）");
         double prKm = Geo.DistanceKm(pr.Nation!.Latitude, pr.Nation.Longitude, br.Nation!.Latitude, br.Nation.Longitude);
         Assert.True(prKm < c.ProximityTensionRange && prKm > 0 && c.ProvokeProximitySpread > 0, "前提が崩れた：プロイセンが英の近隣でない（波及を測れない）");
         double spread = c.ProvokeProximitySpread * (1 - prKm / c.ProximityTensionRange);   // 隣接で最大・距離に比例して減衰（作者裁定 A7 の回）
@@ -172,7 +147,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         for (int k = 0; k < 3; k++) Assert.True(dip.RaiseTension(fr, br, c), "動詞が拒んだ（同じ束でないか、待ちが残っている）");
         Assert.Equal(3 * c.ActionTensionStep, dip.TensionRampRemaining(fr, br), 9);   // 待ちは無い＝3回とも積む
         Assert.True(dip.HasEmbargo(fr, br));                                            // 禁輸は押した瞬間
-        Assert.Equal(leg0, w.Legitimacy);                                              // 政治的帰結は押した瞬間には払わない
+        Assert.Equal(leg0, w.Legitimacy);                                              // 押した瞬間も正統性は動かない
         Assert.Equal(t0, dip.Tension(fr, br)); Assert.Equal(tp0, dip.Tension(fr, pr)); // 緊張も波及もまだ動かない
         int months = 3 * c.TensionActionRampMonths;
         for (int m = 0; m < months; m++)
@@ -183,16 +158,16 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         }
         Assert.Equal(0.0, dip.TensionRampRemaining(fr, br));
         Assert.True(Math.Abs(dip.Tension(fr, br) - (t0 + 3 * c.ActionTensionStep)) <= 1e-9);
-        Assert.True(Math.Abs((w.Legitimacy - leg0) - 3 * full) <= 1e-12, $"政治的帰結の総額 {w.Legitimacy - leg0:G17} が3回分 {3 * full:G17} でない");
+        Assert.Equal(leg0, w.Legitimacy);   // (2174) 名簿 322：緊張が動いても正統性は 1 ビットも動かない（旧＝3回分の政治的帰結を払った）
         Assert.True(Math.Abs((dip.Tension(fr, pr) - tp0) - 3 * c.ActionTensionStep * spread) <= 1e-9, $"近隣への波及の総額 {dip.Tension(fr, pr) - tp0:G17} が3回分×距離の減衰 {3 * c.ActionTensionStep * spread:G17} でない");
 
-        // ③ 上限200：残り5しか動けない＝政治的帰結も近隣への波及も5÷ActionTensionStep 回分だけ（作者裁定 A7 の回＝波及も実際に動いた分）
+        // ③ 上限200：残り5しか動けない＝近隣への波及も5÷ActionTensionStep 回分だけ（作者裁定 A7 の回＝波及も実際に動いた分）
         SetTension(dip, fr, br, 195);
         double leg1 = w.Legitimacy, tp1 = dip.Tension(fr, pr);
         Assert.True(dip.RaiseTension(fr, br, c));
         for (int m = 0; m < c.TensionActionRampMonths; m++) dip.StepTensionRamp(c);
         Assert.Equal(200, dip.Tension(fr, br), 9);
-        Assert.True(Math.Abs((w.Legitimacy - leg1) - full * 5 / c.ActionTensionStep) <= 1e-12, $"上限で切れた分まで払った（{w.Legitimacy - leg1:G17}・期待 {full * 5 / c.ActionTensionStep:G17}）");
+        Assert.Equal(leg1, w.Legitimacy);   // (2174) 上限の手前でも正統性は動かない
         Assert.True(Math.Abs((dip.Tension(fr, pr) - tp1) - 5 * spread) <= 1e-9, $"上限で切れた分まで波及した（{dip.Tension(fr, pr) - tp1:G17}・期待 {5 * spread:G17}）");
     }
 

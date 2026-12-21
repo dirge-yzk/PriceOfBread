@@ -104,6 +104,7 @@ public class RetiredNameRosterTests
         ("DeletedFk2078", new Regex(@"\bFactoryBankruptcyEnabled\b", RegexOptions.Compiled), "2026-12-19", "(2078) c307fk A112 旗の寿命の表の 1 件・既定 true で本体に旗 0 の道を読む所が無かった倒産の機構の旗を旗ごと焼き込んだ（上書き 32 (c)③・倒産の機構そのものは残す）"),
         ("DeletedP22169", new Regex(@"\b(PopDebtDriven|DebtRepayFrac|DebtRuinRatio|HouseholdCreditMonths|EmptyPopDebtFirst|RepayHouseholdDebt|HouseholdLoanVisible)\b", RegexOptions.Compiled), "2026-12-22", "(2169) c332p2 一掃の名簿の束 2・名簿 41・453・454・作者 12-14（A087）：既定 0 で死んでいた家計と空の層の借りの旗 5 本（PopDebtDriven・DebtRepayFrac・DebtRuinRatio・HouseholdCreditMonths・EmptyPopDebtFirst）と、その枝・返済の関数・画面の口（RepayHouseholdDebt・HouseholdLoanVisible）を旗ごと消した。Pop.Debt の欄は商人の手形と資本の与信が書くので残す"),
         ("DeletedOm2144", new Regex(@"\bOilMachineryInput\b", RegexOptions.Compiled), "2026-12-21", "(2144) c324rs 作り方の量の 0.25 刻みの線 1（台帳 A119・A120）・設計 root1221_recipestep.md 問い 2 の推奨〈AI の推奨・確認待ち〉：原油の採油の機械の投入 0.05 を外し係数ごと消した（原油は他の一次産品と同じく農業労働だけ）"),
+        ("DeletedLg2174", new Regex(@"\b(DefaultLegitimacyHit|CurrencyReformLegitimacyHit|DefeatShockLegitWeight|RevoltSuppressLegitCost|AISubmitLegitCost|VictoryLegitBoost|TensionPoliticsScale|WarFeverWeakness|TensionPolitics|PreviewTensionPolitics|TensionPoliticsPreview|TensionPoliticsKind)\b", RegexOptions.Compiled), "2026-12-22", "(2174) c333lg 一掃の名簿の束〈出来事の一回の加算（問1b）〉のうち正統性へ書く 7 行（名簿 86・125・128・129・219・249・322）を書き手・係数・画面の予告ごと組で消した。挑発と宥和の見積もりの関数だけが読んでいた弱腰の増幅（名簿 260）も同じ線で消えた"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

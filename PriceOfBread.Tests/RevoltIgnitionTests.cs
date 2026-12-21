@@ -1044,16 +1044,15 @@ public class RevoltIgnitionTests
     [Fact]
     public void 項目2b_鎮圧も譲歩の約束も闘争度を鎮めない()   // 作者裁定2026-09-09「弾圧は鎮めない・譲歩が鎮める」＝譲歩が鎮めるのは施行の時点（F1法の経路 (b) が検査）
     {
-        // 鎮圧枝（強度≤保持）：闘争度はそのまま（残るのは死者と正統性の傷）
+        // 鎮圧枝（強度≤保持）：闘争度はそのまま（残るのは死者・(2174) 正統性の傷は名簿 219 で消した＝書き手の番人 LegitimacyWriterSitesTests が見張る）
         var w = 項目3_盤面(microHeat: 0.0, bigHeat: 0.9);
-        var big = w.Regions[2]; var polity0 = w.Polity; double leg0 = w.Legitimacy, pop0 = Politics.RegionCrowd(big);
+        var big = w.Regions[2]; var polity0 = w.Polity; double pop0 = Politics.RegionCrowd(big);
         var mass = big.Pops.FindAll(p => !p.Closed && !p.IsSoldier);
         Assert.True(mass.Count > 0, "前提が崩れた：大州に大衆がいない");
         Politics.Step(w, w.Coef);
         Assert.Equal(polity0, w.Polity);   // 前提＝政体遷移（別サイトの緩和）が混ざっていない
         Assert.Contains(w.PendingLog, l => l.Contains(big.Name) && l.Contains("一揆を鎮圧"));   // 鎮圧枝に入った（対照が空洞でない）
         foreach (var p in big.Pops) Assert.Equal(0.9, p.Militancy, 12);   // 大衆も閉鎖階級も兵士も1ビットも鎮まらない
-        Assert.True(w.Legitimacy < leg0, "鎮圧の正統性の傷が消えている（緩和が無くても傷は残る）");
         Assert.True(Politics.RegionCrowd(big) < pop0, "鎮圧の死者が消えている（緩和が無くても死者は出る）");
         // 譲歩枝（強度≫保持＝勢い係数を巨大に）：目標を置いただけでは鎮まらない（施行の時点で鎮める＝F1法の経路 (b)）
         var wc = 項目3_盤面(microHeat: 0.0, bigHeat: 0.9, strengthScale: 1e9);
