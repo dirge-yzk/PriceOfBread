@@ -1,0 +1,1 @@
+M1 赤(T12 :226 和の写し/等式)・M2 赤(T12)・M3 赤(T13)。元の形は T1・T5・T12・T13 を含む LandsaleInstrumentTests 14 本が緑。
