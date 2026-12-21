@@ -101,7 +101,7 @@ public class LandTaxFixedBasisTests
         EconomyStep.PayOwnerRent(w, r, s, 0.0, w.Coef);
         var owner = r.Pops[s.OwnerPopIndex];
         Assert.Equal(0.0, owner.LandRentPerMonth.Value);
-        var a = Fiscal.AssessPop(w, w.Coef, owner, 0.0, null, 0.0, 0.0, 0.0, 0.1);
+        var a = Fiscal.AssessPop(w, w.Coef, owner, null, 0.0, 0.0, 0.0, 0.1);
         double share = ShareOf(r, s, s.OwnerPopIndex);
         Assert.True(share > 0, "試験の前提：持ち主の持ち分が 0");
         Assert.Equal(0.1 * 1000.0 * share * a.PrivBase, a.Land, 9);
@@ -229,31 +229,6 @@ public class LandTaxFixedBasisTests
         NoAdj(w);   // 旧の式（基数＝地代だけ）の盤面＝差分を手で 0 に置く（旗は (1526) で焼き込み）
         double off = Fiscal.ForecastTax(w, w.Coef, 0.0, 0.0, 0.0, 0.1).Land;
         Assert.True(on > off + 1e-9, $"予想の土地税 旗1 {on} ≦ 旗0 {off}");
-    }
-
-    /// <summary>T9（M10＝特権台帳を地代のまま）：同じ構築の 2 つの清（専制＝身分制免税あり）で、凍結 1000・地代 600 の RGO を置き、特権台帳の免税の記録は旗 1 の方が大きい。</summary>
-    [Fact]
-    public void T9_特権台帳も同じ基数を読む()
-    {
-        double Take(double flag)
-        {
-            var (w, r, s) = Rgo(Sim("清"), 0, nobleOwner: true);
-            Assert.True(w.LandTaxBasisFixed, "試験の前提：清は world.json で定額の国");
-            w.Coef.PrivilegeLedgerEnabled = 1.0;
-            Freeze(w, r, s, 1000.0);
-                Zero(r);
-            EconomyStep.PayOwnerRent(w, r, s, 600.0, w.Coef);
-            if (!(flag > 0)) NoAdj(w);   // 旧の式（基数＝地代だけ）の盤面＝差分を手で 0 に置く（旗は (1526) で焼き込み）
-            Assert.True(w.LandTax > 1e-9, "試験の前提：清の土地税の率が 0");
-            Assert.True(w.FiscalEnabled, "試験の前提：清の財政が無効");
-            Assert.True(Privileges.TaxAssessment(w, w.Coef, r.Pops[s.OwnerPopIndex], 0.0) < 1.0, $"試験の前提：清の貴族に身分制免税が無い（政体 {w.Polity}）");
-            System.Array.Clear(w.PrivilegeTakeMonth);
-            double y0 = w.PrivilegeTakeYear[Privileges.TaxExemption];
-            Fiscal.Step(w, w.Coef);   // 月の取り分は Fiscal.Step の末で年の指数平均へ畳まれる（Privileges.StepMonth）＝年の和の増分を読む
-            return w.PrivilegeTakeYear[Privileges.TaxExemption] - y0 * (1.0 - 1.0 / Calendar.MonthsPerYear);
-        }
-        double on = Take(1.0), off = Take(0.0);
-        Assert.True(on > off + 1e-9, $"免税の記録 旗1 {on} ≦ 旗0 {off}");
     }
 
     /// <summary>T10（M12＝選好を地代のまま）：選好の土台の土地税の基数の和は、地代の和より凍結の差（1000−600）だけ大きい。地代の和は変わらない。</summary>

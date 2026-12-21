@@ -37,19 +37,15 @@ public class PrivilegeDisplayTests
         {
             w.Polity = polity;
             foreach (double disc in new[] { 0.0, 0.3, 0.6 })
-                foreach (double fromCrown in new[] { 0.0, 0.8 })
-                    foreach (double share in new[] { 0.0, 0.4, 1.3 })
-                    {
-                        c.PrivilegeTaxDiscount = new Share(disc); c.PrivilegeFromCrownShare = new Share(fromCrown);
-                        // 旧式（2026-09-07の畳み込み前・Privileges.cs の原文）
-                        double old = disc > 0 && noble!.Closed && !noble.IsSoldier
-                            ? (fromCrown > 0
-                                ? 1.0 - disc * fromCrown * System.Math.Clamp(share, 0, 1)
-                                : (polity is Polity.Absolutist or Polity.Despotic or Polity.Shogunate ? 1.0 - disc : 1.0))
-                            : 1.0;
-                        AssertBitEqual(old, Privileges.TaxAssessment(w, c, noble!, share), $"免税の課税査定（{polity}/{disc}/{fromCrown}/{share}）");
-                        AssertBitEqual(1.0, Privileges.TaxAssessment(w, c, worker!, share), "非特権階級の課税査定は常に1.0");
-                    }
+            {
+                c.PrivilegeTaxDiscount = new Share(disc);
+                // 旧式（2026-09-07の畳み込み前・Privileges.cs の原文＝王の取り分の枝 PrivilegeFromCrownShare は (2175) で消した＝政体の段だけ）
+                double old = disc > 0 && noble!.Closed && !noble.IsSoldier
+                    ? (polity is Polity.Absolutist or Polity.Despotic or Polity.Shogunate ? 1.0 - disc : 1.0)
+                    : 1.0;
+                AssertBitEqual(old, Privileges.TaxAssessment(w, c, noble!), $"免税の課税査定（{polity}/{disc}）");
+                AssertBitEqual(1.0, Privileges.TaxAssessment(w, c, worker!), "非特権階級の課税査定は常に1.0");
+            }
         }
     }
 
@@ -145,47 +141,5 @@ public class PrivilegeDisplayTests
         Assert.True(System.Math.Abs(after - before) <= 1e-9 * System.Math.Max(1, before), $"貯蓄の総和が動いた＝移転でなく生成/消滅（{before:R}→{after:R}）");
         Assert.Equal(t0, w.Treasury.Value);   // 国庫を通さない
         Assert.True(System.Math.Abs((clergyAfter - clergyBefore) - expected) <= 1e-9 * System.Math.Max(1, expected), $"請求の額と聖職者の受取が一致しない（{expected:R}/{clergyAfter - clergyBefore:R}）");
-    }
-
-    // ==== 特権の剥離＝特権 段3 ====================================================
-    //   (1984) 線 c285m2：剥がれた月に受益層の闘争度へ直に足す形（係数 PrivilegeStripMilitancy・既定 0）は、闘争度の直の足し込み 6 か所と一緒に消した
-    //   （上書き 27 (c)・特権の項は帳簿の旗を点ける線で闘争度の目標の項として入れる）。旧の番人 2 本（落ちた月に 1 度だけ・貴族と聖職の両方）は、
-    //   新しい規則〈剥がれても闘争度は直に動かない〉の番人へ書き換えた（㉜ の改め）。受益層の判定が HeldBy の 1 本（身分制免税＝貴族と聖職）は残す。
-
-    /// <summary>特権 k を「1か月活きて、翌月に法令で消える」形で回し、各月の受益層/非受益層の闘争度を返す。</summary>
-    private static (double[] Held, double[] Other) 剥離を1回踏む(int kind)
-    {
-        var w = Warm(NationConfig.France());
-        var c = w.Coef;
-        c.PrivilegeLedgerEnabled = 1.0;
-        foreach (var p in w.AllPops()) p.Militancy = 0;
-        var held = new double[3]; var other = new double[3];
-        for (int m = 0; m < 3; m++)
-        {
-            if (m == 0) Privileges.Record(w, kind, 100.0);   // 1か月目だけ取り分が立つ＝2か月目が「落ちた月」
-            Privileges.StepMonth(w, c);
-            double hs = 0, hp = 0, os = 0, op = 0;
-            foreach (var p in w.AllPops())
-            {
-                if (p.IsSoldier || p.Size <= 1e-9) continue;
-                if (Privileges.HeldBy(kind, p.ClassId)) { hs += p.Militancy * p.Size; hp += p.Size; }
-                else { os += p.Militancy * p.Size; op += p.Size; }
-            }
-            Assert.True(hp > 0 && op > 0, $"受益層/非受益層のどちらかが空＝対照が取れない（特権{Privileges.Names[kind]}）");
-            held[m] = hs / hp; other[m] = os / op;
-        }
-        return (held, other);
-    }
-
-    [Theory]
-    [InlineData(Privileges.Tithe)]
-    [InlineData(Privileges.TaxExemption)]
-    public void 段3_特権の剥離は闘争度を直に変えない(int kind)
-    {
-        Assert.True(Privileges.HeldBy(Privileges.TaxExemption, PopClass.Noble));
-        Assert.True(Privileges.HeldBy(Privileges.TaxExemption, PopClass.Clergy));
-        var (held, other) = 剥離を1回踏む(kind);
-        foreach (double v in held) Assert.Equal(0.0, v);    // 剥がれた月も翌月も受益層は 1 ビットも動かない
-        foreach (double v in other) Assert.Equal(0.0, v);
     }
 }

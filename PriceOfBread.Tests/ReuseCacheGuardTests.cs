@@ -346,8 +346,8 @@ public class ReuseCacheGuardTests
         var body = BodyOf(SimCoreFile("Government.cs"), "public static void Step(World w, Coefficients c)");
         int make = FirstLine(body, "var prefShare = new PrefShare()");
         int use = FirstLine(body, "foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis, share: prefShare))");
-        int phi = FirstLine(body, "MoveLandTaxPhi(w, c, w.LandTaxBasisPhi, prefShare)");
-        Assert.True(make < use && use < phi, $"器を作る行 {make}・率の法の列 {use}・地租の Phi {phi} の順が崩れた");
+        int phi = FirstLine(body, "w.BaseCoercion      = Move(w.BaseCoercion,");
+        Assert.True(make < use && use < phi, $"器を作る行 {make}・率の法の列 {use}・器を使う次の Move（強制）{phi} の順が崩れた");
     }
 
     /// <summary>T13（μc）：CapitalMarket.Step が段の頭で InvestorStage を開いてから StepCore を呼ぶ（T3 は器の単位）。</summary>

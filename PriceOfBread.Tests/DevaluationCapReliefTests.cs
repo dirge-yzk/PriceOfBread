@@ -11,49 +11,45 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]   // Instruments の静的な状態（Configure）を立てる試験を含む
 public class DevaluationCapReliefTests(ITestOutputHelper output)
 {
-    // ---------------- 関数（Fiscal.DevaluationAllowed） ----------------
+    // ---------------- 貯蓄の和が 0 の月は閉じる（(2175) 月の上限の係数と Fiscal.DevaluationAllowed は消した＝貯蓄の和が正なら余地のまま・でなければ 0） ----------------
 
-    [Fact]
-    public void 余地が切り以下なら余地_切りを超えれば余地そのもの_それ以外は小さい方()
+    /// <summary>仏の不換（FranceFiat 型）・借りられない月・国庫 0・行政の予算が歳入を超える月を作り、締めの直前に全ての層の貯蓄を 0 にして（zero）締める。
+    /// 双子（zero＝偽）は貯蓄を置いたまま締める。返す＝その月の切り下げの台帳の増分と累計の増分。突然変異：門を〈貯蓄の和が 0 以上〉にする→zero の月に切り下げが立って赤。</summary>
+    private static (double LedgerDev, double CumDev, double SavAtClose) ClosedMonth(bool zero)
     {
-        // 旗 DevaluationCapReliefExp（指数 0＝旧の切り・指数 1＝切り無し）は c132kx で消した。残した道＝指数 1（切りを超える余地は全て切り下げられる）。
-        double[] rooms = [0, 1e-12, 0.5, 5, 7.3, 1e6, 1e300, double.PositiveInfinity, double.NaN, -3];
-        double[] caps = [0, 1e-9, 1, 5, 123.4, 1e9, double.NaN, -2];
-        foreach (double room in rooms)
-            foreach (double cap in caps)
-            {
-                double now = Fiscal.DevaluationAllowed(room, cap);
-                if (cap > 0 && room > cap) Assert.True(BitConverter.DoubleToInt64Bits(room) == BitConverter.DoubleToInt64Bits(now), $"余地 {room}・切り {cap}：切りを超える余地は余地そのものを返す（{now}）");
-                else if (!double.IsNaN(room) && !double.IsNaN(cap)) Assert.True(BitConverter.DoubleToInt64Bits(Math.Min(room, cap)) == BitConverter.DoubleToInt64Bits(now), $"余地 {room}・切り {cap}：旧の式 Math.Min(余地, 切り) と {now} が違う");
-                else Assert.True(double.IsNaN(now), $"余地 {room}・切り {cap}：非数が運ばれない（{now}）");
-            }
+        var cfg = OpeningFixture.Named("フランス");
+        cfg.InitialMonetaryLaw = MonetaryStandardLaw.Fiat;
+        var sim = new Simulation(cfg.ToScenario(19), new NullAgent());
+        sim.Run(4);
+        sim.StepDay();   // 四半期首を済ませる＝以後の 29 日で月次決算が 1 回だけ走る
+        var w = sim.World;
+        Assert.True(w.MonetaryEnabled && w.Convertibility == 0, "前提：不換の盤面");
+        Assert.NotEqual(MonetaryStandardLaw.Silver, w.MonetaryLaw);
+        World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), w.Treasury.Value, TreasuryCat.OtherOut);   // 国庫を 0 へ（現金は 1 つの層へ＝保存則を割らない）
+        w.AdminSpending = 3.0;          // 行政の予算が歳入を超える＝払えない月（余地が立つ）
+        w.BorrowCooldownMonths = 1;     // 借りられない月
+        for (int d = 0; d < 28; d++) sim.StepDay();
+        sim.StepDayOpen(); sim.StepDayDaily();   // 締めの直前
+        w.BorrowCooldownMonths = 99;
+        if (zero)
+            foreach (var dp in w.AllPops().ToList())
+                World.Transfer((w, [dp]), (null, null, null), Math.Max(0, dp.Savings.Value), outside: World.Outside.Mint);   // 層の貯蓄を市場の外へ捨てて 0 にする（試験の盤面だけ）
+        double sav = 0; foreach (var (_, dp) in w.AllPopsWithRegion()) sav += Math.Max(0, dp.Savings.Value);
+        double dv0 = w.TreasuryLedger[(int)TreasuryCat.Devalue], cum0 = w.CumulativeDevaluation;
+        sim.StepDayClose(); w.FlushLog();   // 月次決算（借入→切り下げ→r→…）
+        return (w.TreasuryLedger[(int)TreasuryCat.Devalue] - dv0, w.CumulativeDevaluation - cum0, sav);
     }
 
     [Fact]
-    public void 余地が切り以下の月は余地そのもの_切りの所で連続_余地について単調()
+    public void 貯蓄の和が0の月は余地があっても切り下げず_貯蓄があれば切り下げる()
     {
-        const double cap = 5.0;
-        foreach (double room in new[] { 0.0, 0.1, 4.999, 5.0 })
-            Assert.Equal(room, Fiscal.DevaluationAllowed(room, cap));   // 余地が切り以下の月は余地そのもの
-        Assert.True(Math.Abs(Fiscal.DevaluationAllowed(cap * (1 + 1e-9), cap) - cap) < 1e-6, "切りの所で連続でない");
-        double prev = cap;
-        for (double room = cap * 1.0001; room < 1e12; room *= 1.7)
-        {
-            double v = Fiscal.DevaluationAllowed(room, cap);
-            Assert.True(v >= cap && v <= room, $"余地 {room}：{v} が [切り, 余地] に無い");
-            Assert.True(v >= prev, $"余地 {room}：単調でない（{v} < {prev}）");
-            prev = v;
-        }
-        Assert.Equal(1e9, Fiscal.DevaluationAllowed(1e9, cap));   // 切り無し＝余地そのもの
-        double huge = Fiscal.DevaluationAllowed(1e200, cap);
-        Assert.True(double.IsFinite(huge) && huge > 1e90, $"上限がある（{huge}）");   // 天井が無い
-    }
-
-    [Fact]
-    public void 切りが正でない月は閉じたまま()
-    {
-        Assert.Equal(0.0, Fiscal.DevaluationAllowed(10, 0));     // 係数 0＝余地を閉じる試験の作法
-        Assert.True(double.IsNaN(Fiscal.DevaluationAllowed(10, double.NaN)));   // 非数はそのまま運ばれ呼び手の `> 1e-9` で落ちる
+        var open = ClosedMonth(false);
+        Assert.True(open.SavAtClose > 0, "前提：貯蓄が正");
+        Assert.True(open.CumDev > 0 && open.LedgerDev != 0, $"前提：貯蓄を置いた月に切り下げが立たない（累計 {open.CumDev}）＝この盤面では門を測れない");
+        var shut = ClosedMonth(true);
+        Assert.Equal(0.0, shut.SavAtClose);
+        Assert.Equal(0.0, shut.CumDev);      // 貯蓄の和が 0＝切り下げの原資が無い月は閉じたまま（余地は払えない額として残る）
+        Assert.Equal(0.0, shut.LedgerDev);
     }
 
     // ---------------- 物価の平滑は増発を打ち消さず閾値を作る（事前登録 §4 の確かめ・圧を直接書く） ----------------
@@ -128,10 +124,6 @@ public class DevaluationCapReliefTests(ITestOutputHelper output)
         const int months = 72;      // 24 四半期
         const double fMonth = 0.3;  // 月に広義の貨幣の 30%（閾値の月 18.5% の上・基線の最大 3.6% の約 8 倍）の赤字
         var on = RunDeficit(fMonth, months);
-        double capFrac = new Coefficients().DevaluationCapFracPerMonth.Value;
-        // H1 切りが外れた：後半 12 か月のうち 6 か月以上が貯蓄×上限割合の 1.5 倍を超える
-        int over = 0; for (int m = months - 12; m < months; m++) if (on.devPerMonth[m] > 1.5 * capFrac * on.savStart[m]) over++;
-        Assert.True(over >= 6, $"後半 12 か月のうち切りの 1.5 倍を超えた月が {over}");
         // H2 ハイパーインフレに届く：24 四半期後の P が 50 を超える
         double pOn = on.priceEndOfQuarter[^1];
         Assert.True(pOn > 50.0, $"P が桁で伸びない（{pOn}）");   // ★(687) 100→50（UrbanCapOff の点火で 24 四半期後の P が 96.97＝この盤面の軌道が動いた）
@@ -158,65 +150,4 @@ public class DevaluationCapReliefTests(ITestOutputHelper output)
     }
 
     private static double Median(double[] a) { var b = (double[])a.Clone(); Array.Sort(b); return b[b.Length / 2]; }
-
-    // ---------------- 読み手が1か所（切りを別の所で読んで素通りしない） ----------------
-
-    [Fact]
-    public void 切り下げの月の上限を読むのは_宣言のほかは切り下げの余地の1行だけ()
-    {
-        int reads = 0; string where = "";
-        foreach (var (f, rel) in GoodIdGuardTests.CsFiles())
-        {
-            if (!GoodIdGuardTests.IsEngineRel(rel)) continue;
-            if (Path.GetFileName(rel).StartsWith("Coefficients.")) continue;   // 宣言
-            string code = GoodIdGuardTests.StripCode(File.ReadAllText(f));
-            int n = System.Text.RegularExpressions.Regex.Matches(code, "DevaluationCapFracPerMonth").Count;
-            if (n > 0) { reads += n; where += rel + "×" + n + " "; }
-        }
-        Assert.True(reads == 1 && where.StartsWith("PriceOfBread.SimCore/Simulation.cs"), $"DevaluationCapFracPerMonth の読み手が1か所でない（{where}）");
-    }
-
-    // ---------------- 計器 devcap_s（全ての国・まばら） ----------------
-
-    [Fact]
-    public void 計器devcapは旧の切りに当たった月を全ての国から出し_切り下げは切りを超える()
-    {
-        {
-            string dir = Path.Combine(Path.GetTempPath(), "pob_devcap_" + Guid.NewGuid().ToString("N"));
-            try
-            {
-                var sim = new MultiNationSim([.. WorldData.Nations()], 1789UL, _ => new UtilityAgent());
-                string targetName = "";
-                Instruments.Configure(dir, "イギリス");
-                try
-                {
-                    Instruments.Phase(sim, 1789UL, "open");
-                    sim.StartWarmup(null, 4);
-                    Instruments.Phase(sim, 1789UL, "warm");
-                    // 挙げていない国（イギリスの外）の不換の1国を選び、その国庫を当座借越にして切り下げの余地を作る
-                    var target = sim.Nations.First(n => NameOf(n) != "イギリス" && n.World.MonetaryEnabled && n.World.FiscalEnabled);
-                    var tw = target.World;
-                    tw.OnGoldStandard = false; tw.Convertibility = 0;
-                    var pop = tw.Regions[0].Pops[0];
-                    World.Transfer((tw, null), (tw, [pop], [1.0]), 0.3 * tw.BroadMoney.Value, TreasuryCat.OtherOut);
-                    tw.BorrowCooldownMonths = 99;
-                    sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, 0);
-                    targetName = NameOf(target);
-                }
-                finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-                // 書き手を閉じた後に読む
-                var rows = File.ReadAllLines(Path.Combine(dir, "devcap_s1789.tsv")).Select(l => l.Split((char)9)).ToArray();
-                var h = rows[0]; int iN = Array.IndexOf(h, "nation"), iCap = Array.IndexOf(h, "capPerMonth"), iDev = Array.IndexOf(h, "devaluedPerMonth"), iRoom = Array.IndexOf(h, "roomPerMonth");
-                var mine = rows.Skip(1).Where(r => r[iN] == targetName).ToList();
-                Assert.True(mine.Count > 0, $"挙げていない国 {targetName} の行が devcap_s に無い");
-                double P(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
-                Assert.All(mine, r => Assert.True(P(r[iRoom]) > P(r[iCap]), "room が cap 以下の月が出た"));
-                var first = mine[0];
-                Assert.True(P(first[iDev]) > 1.5 * P(first[iCap]), "切り下げが切りを超えていない");
-            }
-            finally { try { Directory.Delete(dir, true); } catch { } }
-        }
-    }
-
-    private static string NameOf(Simulation n) => n.World.SelfPower is { } sp ? (sp.BaseName.Length > 0 ? sp.BaseName : sp.Name) : "(単国)";
 }

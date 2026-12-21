@@ -1,0 +1,61 @@
+m2175 事前登録 tx（波333・恒等の線・税の時の段 1 の前半＝消す名簿 C の 1・2・4）  2026-12-22
+署名: Claude Sonnet 5.5
+設計: D:/PoB_work/spare_1205/root1221_taxtiming.md（版 4）C の 1・2・4・D の段 1・反証への答え。元の表の関数（C の 3）は次の波。
+作ったフォルダ: D:/PoB_work/wt_c333tx（worktree）・D:/PoB_work/c333tx_work（作業の置き場）
+
+[1] 種類: 恒等の線。予言＝ビットが一致する（素の 5 種・計器つき 10 種が m2167 と名乗り行を除いて全行一致）。差は計器の表 devcap_s が消えることと、計器の経路の鍵（呼んだ行）が揺れることだけ。
+    浮動小数の順序が変わる箇所の列挙（同じ盤面で旧と新を比べる紙の台本の食い違い数つき）:
+    (a) 切り下げの門: 旧 Fiscal.DevaluationAllowed(room, totalSav×0.05)＝cap>0 かつ room>cap なら room・それ以外は Math.Min(room, cap)。新＝totalSav>0 ? room : 0。
+        紙の台本（room>1e-9 の月だけがここへ来る・cap＝totalSav×0.05。totalSav は Math.Max(0,…) の和で 0 以上か NaN）:
+        totalSav＞0（cap＞0）かつ room＞cap → 旧 room・新 room（一致）／room≦cap → 旧 min(room,cap)＝room・新 room（一致）／totalSav＝0 → 旧 min(room,0)＝0・新 0（一致）／NaN → 旧 NaN・新 0（旧の NaN は呼び手の devalue＞1e-9 で偽＝切り下げなし・新の 0 も同じ＝一致）。食い違い 0 件。
+        例外＝totalSav が非正規化数（5e-324 など）で totalSav×0.05 が 0 に丸まる時だけ旧は 0・新は room。実世界の貯蓄の和ではあり得ない（1e-300 未満）＝腕 Z で全種一致を見る。
+    (b) LandTaxBasisPhi の掛け算を外す: 旧 1.0×(…) → 新 (…)。1.0 を掛けるのはビットを変えない（NaN・-0 も同じ）。凍結が固定の国でだけ通り、その国の Phi は 1.0 だけ（Phi を 0・1 以外にする書き手は MoveLandTaxPhi だけで、LandTaxPhiMove＝0 で呼ばれない）。食い違い 0 件。
+    (c) 免税の度合いの旗 PrivilegeFromCrownShare＝0 の枝（政体の段）だけを残す: 旗 0 の時 旧＝TaxExemptionDegree は政体の段・新＝同じ式。crownShare を渡すのをやめるだけ（式の中の数は同じ）。食い違い 0 件。
+    他の浮動小数の式は書き換えない。
+
+[2] 消す物と残す物（行は 116fee857 で grep し直した。読み手＝SimCore・Display・App・Runner・Tests・Tests.Ui・scripts・measurements・POB_COEF の名・SaveGame の名）
+  消す（C の 1）切り下げの上限:
+    - 係数 DevaluationCapFracPerMonth（Coefficients.cs:105）・Fiscal.DevaluationAllowed（Fiscal.cs:343-344）。Simulation.cs:1842-1845 は〈devalue＝貯蓄の和が正なら余地・でなければ 0〉の 1 行へ（上限の計算と計器 DevCap の呼びを消す）。
+    - 計器 Instruments.DevCap（Instruments.cs:681-686）・DcRows（:141）・表を開く :1651-1657（表 devcap_s）・DevCapW（:192・:1821）。
+    - 読み手: SimCore は Simulation.cs だけ・Runner・App・Display は 0・POB_COEF の名前はテストと台本の係数名の写し（scripts は ident.cfg の記録の注と古い s11_tables の表の名だけ＝実行に使わない）。
+  消す（C の 2）凍結の度合い:
+    - 係数 LandTaxPhiMove（p02:88）・Government.cs:145 の呼びと :419-423 MoveLandTaxPhi・EconomyStep.cs:620 の枝（else if 行）と :634 の LandTaxBasisPhi の掛け算・World.cs:355（親から写す行）・World.cs:71 の LandTaxBasisPhi。
+    - World.cs:67 の LandTaxBasisFixed は自動の bool（get; internal set;）へ。
+    - 旗寿命の表 flag_life.tsv の行 LandTaxPhiMove。
+  消す（C の 4）特権の台帳の死んだ道:
+    - 旗 PrivilegeLedgerEnabled・PrivilegeMonopolyInLedger（p10:13-14）・PrivilegeFromCrownShare（p06:78）。旗寿命の表の 3 行。
+    - 記帳の呼び: Fiscal.cs:44-45・:63・:76-77、EconomyStep.cs:635-636・:1678。
+    - 記帳の器: Privileges.Record・StepMonth・Strength・World.PrivilegeTakeMonth・PrivilegeHeldYears。読み手は Privileges.cs の中と試験だけ。
+      同じ線で死ぬ物: World.PrivilegeTakeYear・PrivilegeLastActive（書き手は StepMonth だけ・読み手は試験だけ）＝同じ線で消す（使わなくなった値はその変更の中で消す）。World.cs:388 の〔履歴 World.cs#79〕の注の行は残す（注の行・名簿の番人は注を数えない）。
+    - 王の取り分の道: Fiscal.CrownShareForPrivilege（:452-453）と引数 crownShare（AssessPop・LandSale.Resolve・SellOne・Privileges.TaxExemptionDegree・TaxAssessment）・計器 InstrumentsLandsale.cs:114・画面 PopTables.cs:57（政体の名の枝だけを残す）。
+    - 〈束 1 の 304〉は作者に聞く 1 だったが、設計版 2 の問い 1 を推奨〈段 1 で消す〉で決めた＝報告にそう名乗る（AI の推奨・確認待ち）。
+  残す: Privileges.TaxExemptionDegree の政体の段・係数 0.3（PrivilegeTaxDiscount）の 3 役・茶の独占・画面の特権の表の Privileges.HeldBy・Enabled・Degree（生きた関数）。EconomyStep.PayOwnerRent の引数 coef は残す（呼び手 30 本超の試験の署名を動かさない・読まれなくなる引数＝報告に名乗る）。
+  入れない: C の 3（元の表の関数）・段 2・段 5・Fiscal.cs:126・:202（lg の持ち物）・束 5 の EconomyStep の行・0 の 206。
+  他の線との重なり（grep で確認）: Fiscal.cs は lg が :126・:202 だけ（tx は :15〜77・:343・:452〜485＝別の塊）。Simulation.cs は r3 が :941〜952 だけ（tx は :1842〜1845）。RetiredNameRosterTests は tx と lg が行を足す＝両方残して解く。st は scripts と README だけ・zm は measurements だけ。
+  束の名簿: 名簿 132（束 13）・束 1（78・304・428・455）・凍結の行＝purge_touch の出力を報告に 1 行ずつ書く。
+
+[3] 足す試験と突然変異
+  足す:
+    T1 DevaluationCapReliefTests に〈貯蓄の和が 0 の月は切り下げない（余地があっても閉じる）〉1 本。盤面＝仏の不換（FranceFiat）・借りられない月・国庫 0・行政の予算が歳入を超える・締めの直前に全ての層の貯蓄を 0 にして締める。比べる双子＝貯蓄を置いたまま締める（切り下げ＞0）。
+    T2 廃止の名簿の番人（RetiredNameRosterTests の Roster）へ 3 行（C の 1・2・4）: DevaluationCapFracPerMonth・DevaluationAllowed ／ LandTaxPhiMove・MoveLandTaxPhi・LandTaxBasisPhi ／ PrivilegeLedgerEnabled・PrivilegeMonopolyInLedger・PrivilegeFromCrownShare・CrownShareForPrivilege・PrivilegeTakeMonth・PrivilegeHeldYears（日 2026-12-21・出どころ A124 と線の番号 (2175)）。
+  書き直す（兌換 1 の置き換え・設計 C の 1）: FiscalTests.cs:34（兌換 1・OnGoldStandard 真）・TreasuryLedgerTests.cs:135・:370（兌換 1 を 28 日の後に）・:404〜460 の双子 G（G だけ兌換 1・③の金利は 3 つ目の双子 H＝兌換 0.5 で BondRateDistrustScale を 0 にして回す）・:493（G の setup の中で兌換 1）。事前に今の試験で不履行の回数 SovereignDefaultCount と緊縮の最大を記録しておき、置き換えた後に同じかを確かめる（違えば止めて報告）。
+  消す: LandTaxPhiTests（5 本・丸ごと）・DevaluationCapReliefTests の関数の 2 本と〈切りが正でない月〉・〈読み手は 1 か所〉・計器 devcap の 1 本（計 5 本）と H1（切りを超えた月の数）・LandShareTests.T3b・LandTaxFixedBasisTests.T9（特権の台帳を読む本）・PrivilegeDisplayTests の剥離の 2 ケース（Record・StepMonth を消すので）。
+  名を外す: DormantIdentityTests.cs:87・:100・:101・:159・ReuseCacheGuardTests.cs:349・UnitTypeTests.cs:253・:267・:647・:675・PolicyPoliticsTests.cs:1313（crown 引数）・LandSaleTests.cs:41・:87・LandsaleInstrumentTests.cs:267（Resolve の引数）・LandTaxFixedBasisTests.cs:104・:249（引数）・EventRecordTests.cs:541（注の読み）・PrivilegeDisplayTests.cs:43〜51（旧式の畳み込みの比べを旗 0 の分だけに）。
+  旗の寿命の表: scripts/instruments/flags/flag_life.tsv から 4 行（LandTaxPhiMove・PrivilegeLedgerEnabled・PrivilegeMonopolyInLedger・PrivilegeFromCrownShare）を消す＝表の行 71→67。FlagLifeTableTests.cs:55 の下限 71→67（(2172) p2 の予言漏れの再発防止＝予言に数で書く。DevaluationCapFracPerMonth は既定 0.05 で表に無い）。
+  突然変異（使い捨ての木で確かめ、出力は measurements/ にコミット）:
+    M1 名簿に足した名を 1 つ本体に残す → 廃止の名簿の番人が赤。
+    M2 切り下げの門を〈貯蓄の和が 0 以上〉にする → T1 が赤（貯蓄 0 の月に切り下げが立つ）。
+    M3 旗寿命の表に 1 行戻す（消した旗の名）→ 表の試験が赤（Coefficients に無い名）。
+  ソースを走査する番人の点検(㉘): 工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表を grep する（結果は実装の後に measurements/m2175_20261222_scan28.txt）。件数の書き換えの予言(㉑)＝Fiscal.cs・Simulation.cs・Government.cs・EconomyStep.cs の行が動くので route_anchors.tsv の鍵の行が当たれば直す（当たる件数は実装の後に数えて記録・当たらなければ 0）。new MoneyStock( の件数は変えない（0 件の増減）。WriterRatchetTests の宣言の表は SimCore の項の増減が無いので 0。
+  テストの数の予言: Category!=FullLength の差＝−13（LandTaxPhiTests −5・DevaluationCapReliefTests −5＋1・LandShareTests −1・LandTaxFixedBasisTests −1・PrivilegeDisplayTests −2）。違えば実装の後に理由つきで書き直す（結果の後の変更と名乗る）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流がそのまま腕 Z に渡す）
+    --removed-tables devcap_s --tests-delta -13
+    他の旗は無し（--grown-ok・--added-tables・--cost-allow は無し）。段は stage.py の答え（SimCore/Instruments/ と PriceOfBread.Display に触れるので段 2＝全表）。
+    揺れ: Fiscal.cs・Simulation.cs・EconomyStep.cs・Government.cs・World.cs の行が動く。World.Transfer 等の [CallerLineNumber] を鍵にする cearn_s・cpop_s の経路の鍵は ident_check.py が BASE_COMMIT の木の行から現在の行へ写す（既知の揺れ）。表 devcap_s は ident.cfg の表の一覧に無く記録の注だけ＝--removed-tables で通す（ident.sh が表の集合を生から取ることを実装の後に確かめて記録）。
+    計算量: 上限の計算と計器の呼びが 1 国 1 月 1 回減り死んだ旗の分岐が消えるだけ（.cost の推定は一致の見込み）。
+    合流の腕 Z で素の 5 種・計器つき 10 種が m2167 と名乗り行を除いて全行一致。計器の表の差は devcap_s の消滅だけ。計器 Instruments.cs・InstrumentsLandsale.cs・PopTables.cs に触れる（計器の台帳に触れる＝腕 Z を全部の表で回す）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その変更を外して報告に回す（旗ごとに外せる形で小さなコミットに分ける: C の 1 → C の 2 → C の 4 → 試験・名簿・表）。
+    門: 腕 Z の一致・全試験（SKIPINS=1）緑・廃止の名簿の番人（名を本体に残すと赤）。
+    自前の ident は回さない。フルスイートは最後の形で 1 回（split_suite.sh・合計を --list-tests と突き合わせる）。

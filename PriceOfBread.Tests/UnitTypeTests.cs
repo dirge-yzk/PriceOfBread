@@ -249,7 +249,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CapitalDividendRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalFlightRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "DevaluationCapFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "FiatIssueFrac", typeof(Share)),
         (typeof(Coefficients), "BondRateRepresentationDiscount", typeof(Share)),
         (typeof(Coefficients), "PreTightenHeatFrac", typeof(Share)),
@@ -263,7 +262,6 @@ public class UnitTypeTests
         // ★(325) 割合の型の残り その7＝財政の係数 3 本（Share）。資本規制下の開放度・身分制免税の割引率・免税を王権の取り分に結ぶ率。`GoldCoverMin` は `SelfPlay.cs` が比べる相手で、並行の流れF の触れる所なので移していない（実装ログ (325)）（→(330) で移した）。
         (typeof(Coefficients), "CapitalControlOpenness", typeof(Share)),
         (typeof(Coefficients), "PrivilegeTaxDiscount", typeof(Share)),
-        (typeof(Coefficients), "PrivilegeFromCrownShare", typeof(Share)),
         // ★(330) 割合の型の残り その8＝兌換の維持線 `GoldCoverMin`・景気後退の度合い `World.GdpDrawdown`（ピーク比の落ち込み・派生）と、その閾値 4 本（Share）。`GdpPcDrawdown`（1人あたり）は読み手が表示側と厭戦の項で別の家族＝次の回（★(343) で移した）。
         (typeof(Coefficients), "GoldCoverMin", typeof(Share)),
         (typeof(World), "GdpDrawdown", typeof(Share)),
@@ -643,7 +641,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで金融財政の係数の欄が残る()
     {
-        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("DevaluationCapFracPerMonth", typeof(RatePerMonth)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
+        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < fields.Length; k++)
@@ -671,7 +669,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで財政の係数の欄が残る()
     {
-        string[] names = ["CapitalControlOpenness", "PrivilegeTaxDiscount", "PrivilegeFromCrownShare"];
+        string[] names = ["CapitalControlOpenness", "PrivilegeTaxDiscount"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

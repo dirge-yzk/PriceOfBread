@@ -54,7 +54,7 @@ public static class PopTables
     {
         var c = w.Coef;
         if (kind == Privileges.TaxExemption)   // 身分制免税だけは法の表に行が無い＝政体が決める
-            return c.PrivilegeFromCrownShare.Value > 0 ? null : "政体：" + PlayText.PolityRegimeJa(w.Polity);
+            return "政体：" + PlayText.PolityRegimeJa(w.Polity);
         string? title = kind switch
         {
             Privileges.Tithe => "国教",

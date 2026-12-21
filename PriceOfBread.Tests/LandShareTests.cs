@@ -158,19 +158,6 @@ public class LandShareTests
         finally { r.ClergyPopIndex = clergy; }
     }
 
-    /// <summary>T3′：領主権の記録（旗 PrivilegeLedgerEnabled を試験の世界だけ 1）は貴族の受け手の分だけ＝rent×貴族の割合×度合。</summary>
-    [Fact]
-    public void T3b_領主権の記録は貴族の枠の分だけ()
-    {
-        var (w, r, s) = FranceRgo(Fr);
-        w.Coef.PrivilegeLedgerEnabled = 1.0;
-        System.Array.Clear(w.PrivilegeTakeMonth);
-        double deg = Privileges.SeigneurialDegree(w);
-        Assert.True(deg > 0, "試験の前提：1789 のフランスの未解放度が 0");
-        EconomyStep.PayOwnerRent(w, r, s, 1000.0, w.Coef);
-        Assert.Equal(1000.0 * 0.3 * deg, w.PrivilegeTakeMonth[Privileges.Seigneurial], 9);
-    }
-
     /// <summary>T4：赤字（負の rent）も割合で割る＝受け手の所得の増分の和＝rent（1e-12）・地代は立たない。</summary>
     [Fact]
     public void T4_赤字も持ち分で割り地代は立たない()

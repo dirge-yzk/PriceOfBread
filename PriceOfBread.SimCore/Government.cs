@@ -142,7 +142,6 @@ public static class Government
 
         var prefShare = new PrefShare();   // (1575) S06-098 率の法の Move の列で PolicyPreferences.Build を 1 回（:401 の shared の形・Step をまたいで持ち越さない）
         foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis, share: prefShare));
-        if (c.LandTaxPhiMove > 0) MoveLandTaxPhi(w, c, w.LandTaxBasisPhi, prefShare);
         if (w.CoercionFollowsForce)
             p.CoercionTarget = CoercionTargetFromForce(w.SoldierSizeK() * w.MilitaryReadiness * c.CoercionPerSoldier, c);
         w.BaseCoercion      = Move(w.BaseCoercion,      p.CoercionTarget,          c, w, PolicyAxis.Coercion, c.CoercionMax, mandate: !w.CoercionFollowsForce, share: prefShare);
@@ -414,12 +413,6 @@ public static class Government
         if (Instruments.On) Instruments.SpendApplied(w, amount, applied);
         w.MandateSpent += applied;
         w.MandateSpentNew += amount;
-    }
-
-    internal static void MoveLandTaxPhi(World w, Coefficients c, double target, PrefShare? share = null)
-    {
-        if (w.WarmupFrozen) return;
-        w.LandTaxBasisPhi = Move(w.LandTaxBasisPhi, target, c, w, PolicyAxis.LandTax, mandate: true, share: share);
     }
 
     /// <summary>(1575) S06-098 Government.Step の 1 回の Move の列が共有する PolicyPreferences の表（最初の Move で作る・列の中で法が動いても作り直さない・Step ごとに新しい器）。セーブに載らない。</summary>

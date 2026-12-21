@@ -138,7 +138,7 @@ public static partial class Instruments
         public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(); public string? PxMonthHdr;
         public readonly List<string> FsxRows = new();   // FsxRows〔履歴 Instruments.cs#42〕
         public int FsxDevMonths, FsxGateMonths, FsxOverMonths; public double FsxPForceSum, FsxPForceMax, FsxPMSum, FsxPSSum, FsxPSMax, FsxFloorSum, FsxDoneSum, FsxAboveFloorSum, FsxExcessWouldSum;   // FsxOverMonths〔履歴 Instruments.cs#43〕
-        public readonly List<string> DcRows = new();   // DcRows〔履歴 Instruments.cs#44〕
+        // DcRows〔履歴 Instruments.cs#44〕
         public int PcWarmN, PcGameN; public readonly List<string> PcRows = new();   // PcGameN〔履歴 Instruments.cs#45〕
         public readonly List<string> PinitRows = new();   // PinitRows〔履歴 Instruments.cs#46〕
         // LimitPrev＝前の月の「利払いが限界に届いたか」は四半期をまたぐ（助走の月は -1 へ戻す）〔履歴 Instruments.cs#47〕
@@ -189,7 +189,7 @@ public static partial class Instruments
         public readonly Dictionary<string, (int Quarter, int Year)> CanalOpened = new();   // CanalOpened〔履歴 Instruments.cs#56〕
         public readonly Dictionary<(int Uid, int Bucket), SpendAcc> Spend = new();         // Spend〔履歴 Instruments.cs#57〕
         public System.IO.StreamWriter? FsxW; public bool FsxHeader;   // FsxW〔履歴 Instruments.cs#58〕
-        public System.IO.StreamWriter? DevCapW; public bool DevCapHeader;   // DevCapW〔履歴 Instruments.cs#59〕
+        // DevCapW〔履歴 Instruments.cs#59〕
         public System.IO.StreamWriter? PClamp; public bool PClampHeader;   // PClamp〔履歴 Instruments.cs#60〕
         public System.IO.StreamWriter? Pinit; public bool PinitHeader;   // Pinit〔履歴 Instruments.cs#61〕
         public System.IO.StreamWriter? Eng; public bool EngHeader;                         // Eng〔履歴 Instruments.cs#63〕
@@ -675,15 +675,7 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Borrowed = borrowed;
     }
-    /// <summary>
-    /// 指数 0（旧の切り）では切り下げ額＝切りで止まった月、指数が正なら（既定 1＝切り無し）切りを超えて取れた月。〔履歴 Instruments.cs#144〕
-    /// </summary>
-    internal static void DevCap(World w, double room, double cap, double devalued)
-    {
-        if (!(cap > 0) || !(room > cap)) return;
-        var st = S(w);
-        st.DcRows.Add(string.Join('\t', (w.WarmupFrozen ? "w" + st.PcWarmN : "q" + st.PcGameN), NameOf(w), F(w.Year), F(room), F(cap), F(devalued), F(room / cap)));
-    }
+    // 計器 DevCap（表 devcap_s）は消した＝切り下げの月の上限が無い。〔履歴 Instruments.cs#144〕
     /// <summary>
     /// 〔履歴 Instruments.cs#145〕
     /// </summary>
@@ -1648,13 +1640,7 @@ public static partial class Instruments
             foreach (var row in st.FsxRows) sk.FsxW.WriteLine(row);
             st.FsxRows.Clear();
         }
-        if (st.DcRows.Count > 0)   // DcRows〔履歴 Instruments.cs#242〕
-        {
-            sk.DevCapW ??= Open("devcap", seed);
-            if (!sk.DevCapHeader) { sk.DevCapW.WriteLine("time\tnation\tyear\troomPerMonth\tcapPerMonth\tdevaluedPerMonth\troomOverCapRatio"); sk.DevCapHeader = true; }
-            foreach (var row in st.DcRows) sk.DevCapW.WriteLine(row);
-            st.DcRows.Clear();
-        }
+        // DcRows〔履歴 Instruments.cs#242〕
         if (st.PxMonthRows.Count > 0)
         {
             sk.PxMonth ??= Open("pxmonth", seed);
@@ -1818,7 +1804,7 @@ public static partial class Instruments
         BurScanTable(sk, sim);   // BurScanTable〔履歴 Instruments.cs#336〕
         TransportClose(sk, sim);   // TransportClose〔履歴 Instruments.cs#337〕
         MonClose(sim, sk.Seed);   // MonClose〔履歴 Instruments.cs#339〕
-        sk.PClamp?.Dispose(); sk.PClamp = null; sk.DevCapW?.Dispose(); sk.DevCapW = null; sk.FsxW?.Dispose(); sk.FsxW = null;   // Dispose〔履歴 Instruments.cs#340〕
+        sk.PClamp?.Dispose(); sk.PClamp = null; sk.FsxW?.Dispose(); sk.FsxW = null;   // Dispose〔履歴 Instruments.cs#340〕
         sk.Pinit?.Dispose(); sk.Pinit = null;   // Dispose〔履歴 Instruments.cs#341〕
         sk.Disc?.Dispose(); sk.Disc = null;   // Dispose〔履歴 Instruments.cs#342〕
         sk.Eng?.Dispose(); sk.Eng = null;     // Dispose〔履歴 Instruments.cs#343〕

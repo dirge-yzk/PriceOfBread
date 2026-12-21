@@ -75,7 +75,6 @@ public sealed partial class Coefficients
     public double LandRoomFertilityWeight = 0.3;   // 旧はcapacity乗数でLandAnchorと二重リフトだった→出生側へ移管
     public double FoodAnchorNetImport = 1.0;
     public double TaxConsentWeight = 0.35;   // 発言権(FranchiseVoice)のないpopからは所得税/累進を取りきれない＝tax×(1−これ×(1−voice))
-    public Share PrivilegeFromCrownShare = new(0.0);   // ＝「王が強いほど貴族の免税が通る」＝立憲化で自然に消える（ラベルでなく力の配分から創発）
     public Share PrivilegeTaxDiscount = new(0.3);
     public Share PublicEduFundingShare = new(0.2);
     public double ReformAnticipationWeight = 0.2;

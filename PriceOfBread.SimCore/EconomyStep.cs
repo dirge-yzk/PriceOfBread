@@ -617,8 +617,7 @@ public static class EconomyStep
         {
             if (world.WarmupFrozen && !Colonial.AbsenteeRgo(region, s))
                 s.FrozenLandRentPerMonth = rent > 0 ? new MoneyPerMonth(rent) : null;
-            else if (coef.LandTaxPhiMove > 0 && !world.WarmupFrozen && s.FrozenLandRentPerMonth is null && rent > 0 && !Colonial.AbsenteeRgo(region, s))
-                s.FrozenLandRentPerMonth = new MoneyPerMonth(rent);   // FrozenLandRentPerMonth〔履歴 EconomyStep.cs#68〕
+            // FrozenLandRentPerMonth〔履歴 EconomyStep.cs#68〕
             fz = s.FrozenLandRentPerMonth?.Value;
         }
         var ls = s.LandShares;
@@ -631,9 +630,7 @@ public static class EconomyStep
             double rk = ls is null ? rent : rent * wk;
             region.Pops[rp].EarnedPerMonth += new MoneyPerMonth(rk);
             if (s.IsRgo && rk > 0) region.Pops[rp].LandRentPerMonth += new MoneyPerMonth(rk);   // RGOの地代（封建貢租）＝土地税の課税ベース（Fiscal）
-            if (fz is { } f) region.Pops[rp].LandTaxBasisAdjPerMonth += new MoneyPerMonth(world!.LandTaxBasisPhi * ((ls is null ? f : f * wk) - Math.Max(0, rk)));   // LandTaxBasisAdjPerMonth〔履歴 EconomyStep.cs#70〕
-            if (s.IsRgo && rk > 0 && coef.PrivilegeLedgerEnabled > 0 && world is not null && region.Pops[rp].ClassId == PopClass.Noble)
-                Privileges.Record(world, Privileges.Seigneurial, rk * Privileges.SeigneurialDegree(world));   // ★特権台帳（段1・観測）：領主権の取り分＝貴族が受ける地代×未解放度
+            if (fz is { } f) region.Pops[rp].LandTaxBasisAdjPerMonth += new MoneyPerMonth((ls is null ? f : f * wk) - Math.Max(0, rk));   // LandTaxBasisAdjPerMonth〔履歴 EconomyStep.cs#70〕
         }
     }
 
@@ -1674,8 +1671,7 @@ public static class EconomyStep
                         if (gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count)
                         {
                             region.Pops[region.InvestorPopIndex].EarnedPerMonth += new MoneyPerMonth(monPay);
-                            // PrivilegeMonopolyInLedger=0 で記帳なし＝priv3/priv6 の計測（P1〜P4）を汚さない。〔履歴 EconomyStep.cs#264〕
-                            if (world is not null && coef.PrivilegeLedgerEnabled > 0 && coef.PrivilegeMonopolyInLedger > 0) Privileges.Record(world, Privileges.Monopoly, monPay);
+                            // 独占の記帳（特権の台帳）は消した。〔履歴 EconomyStep.cs#264〕
                         }
                         else region.StateSpent[(int)TreasuryCat.StateMonopoly] -= monPay;
                         // 注〔履歴 EconomyStep.cs#265〕

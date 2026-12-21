@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 
 internal static class LandSale
 {
-    internal static void Resolve(World w, Coefficients c, List<Pop> pops, List<(int Pi, double V)> owed, double crownShare)
+    internal static void Resolve(World w, Coefficients c, List<Pop> pops, List<(int Pi, double V)> owed)
     {
         if (w.SerfEmancipation == ReformLevel.None || owed.Count == 0) return;
         double tau = w.LandTax, rate = w.GovBondRatePerYear.Value;
@@ -17,7 +17,7 @@ internal static class LandSale
                 int i = owed[oi].Pi - baseIdx;
                 if (i < 0 || !ReferenceEquals(r.Pops[i], pops[owed[oi].Pi])) continue;
                 Instruments.LandsaleSaleBegin(w, r, i);
-                double moved = SellOne(w, c, r, i, owed[oi].V, tau, rate, crownShare, buyers, held);
+                double moved = SellOne(w, c, r, i, owed[oi].V, tau, rate, buyers, held);
                 Instruments.LandsaleSaleEnd(w, r, i, moved);
             }
             baseIdx = end;
@@ -30,7 +30,7 @@ internal static class LandSale
         return j >= 0 && j < r.Pops.Count ? j : -1;
     }
 
-    static double SellOne(World w, Coefficients c, Region r, int i, double v, double tau, double rate, double crownShare, List<int> buyers, List<Producer> held)
+    static double SellOne(World w, Coefficients c, Region r, int i, double v, double tau, double rate, List<int> buyers, List<Producer> held)
     {
         buyers.Clear(); held.Clear();
         foreach (var s in r.Producers)
@@ -46,7 +46,7 @@ internal static class LandSale
         }
         if (held.Count == 0 || buyers.Count == 0) return 0;
         double sumS = 0, sumSpb = 0;
-        foreach (int j in buyers) { var pj = r.Pops[j]; double sj = System.Math.Max(0, pj.Savings.Value); sumS += sj; sumSpb += sj * Privileges.TaxAssessment(w, c, pj, crownShare); }
+        foreach (int j in buyers) { var pj = r.Pops[j]; double sj = System.Math.Max(0, pj.Savings.Value); sumS += sj; sumSpb += sj * Privileges.TaxAssessment(w, c, pj); }
         if (!(sumS > 0)) return 0;
         var seller = r.Pops[i];
         double net = seller.LandRentPerMonth.Value - tau * Fiscal.LandTaxBase(seller).Value * (sumSpb / sumS);
