@@ -1734,7 +1734,7 @@ public sealed class Diplomacy
         Power? best = null; double bestScore = 0;
         foreach (var q in Powers)
         {
-            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・余剰戦力・兵力比・物資）
+            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             if (proj < AiColonizeMinProjection) continue;
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
@@ -1742,7 +1742,7 @@ public sealed class Diplomacy
             double value = (q.Colonies + 1 + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
             if (value > bestScore) { bestScore = value; best = q; }
         }
-        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝余剰戦力・船・糧食・キニーネの消費込み）
+        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
     // 〔履歴 Diplomacy.cs#195〕
@@ -2465,7 +2465,7 @@ public sealed class Diplomacy
         }
         // 兵士に規模按分で戦死＝死の記帳の1本（World.KillPops・段4e J＝人口の台帳と戦死の累計）
         w.KillPops(soldiers, null, cas, violent: true);
-        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝WarFeverを煽る貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
+        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝戦を担う貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
         double offCasTotal = 0;
         if (nobPop > 1e-9)
             offCasTotal = w.KillPops(officers, null, Math.Min(c.OfficerCasualtyShare.Value * cas, nobPop * OfficerCasualtyPopCap), violent: true, OfficerAgeWeights);   // offCasTotal〔履歴 Diplomacy.cs#275〕

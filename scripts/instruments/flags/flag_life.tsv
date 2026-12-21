@@ -34,7 +34,6 @@ WarExitFromCapacity	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:126 ／ D
 PortCapToThroughput	1	重み	-	-	-			
 ForcedPeaceBlankOverCollapse	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p05:20 ／ Diplomacy.cs:2335・InstrumentsWexit.cs:59 ／ 強制の講和を白紙に〈推測〉 ／／ 3-1. 器（本文で名指し）
 ColonyCaptureDistanceWeight	1	重み	-	-	-			
-ColonizeWillSuperiorityDiscount	1	重み	-	-	-			
 ColonizeValueGdpPer100k	1	重み	-	-	-			
 CessionSeaCrossingWeight	1	重み	-	-	-			
 CessionUnified	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p05:33 ／ Diplomacy.cs:2635・:2690・InstrumentsCess.cs:118 ／ 割譲の 4 経路を 1 本に ／／ 3-1. 器（本文で名指し）
