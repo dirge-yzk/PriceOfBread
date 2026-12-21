@@ -1,0 +1,136 @@
+(2156) c328sd 事前登録：売上の分けを作った量が 0 より大きい作り手だけに（00一覧 2 の 90）＝保留の枝 origin/c322sd（ed6bc8463）の回し直し
+担当：線 c328sd（波328・上書き 36 の 3 波目・前半）・枝 c328sd（e85eb4ed19 から）・worktree D:/PoB_work/wt_c328sd・作業フォルダ D:/PoB_work/c328sd_work・書き手 Opus 5.5
+設計：D:/PoB_work/spare_1205/root1221_salesplit.md 版 2（先頭〈反証済み・席へ出してよい〉）§3 の形。上書き 36 (b) ③。root1221_reads2.md の先頭〈sd を席へ出してよい（条件 2 の線の合流の後の波だけ）〉＝条件 2 の ls は (2153) で入った。作者「全て推奨で」で推奨を採った。答え待ちは無い。
+3 回の規則：前の保留 (2137)（measurements/m2137_20261221/held_c322sd.txt）は線のフルスイートの試験の赤で外した回＝数えない。今回も挙動の線として 1 回目。
+書いた時刻：12-21 14:02（merge の前・実装と merge の結果を見る前・このコミットを単独で最初に push する）
+基線：m2146（INSRAW D:/PoB_work/keep_2146/base_ins・S11 の基線 D:/PoB_work/keep_2146/a11・名簿 measurements/m2146_20261221/s11_tables.txt・素 b5_20261221_m2148 254.3 秒）
+
+== 0. 門の型 ==
+- 門の型〈世界〉（全ての国の全ての州の売上の分けが変わる）。合流は M（計器つき 10 種・全期間）と S11 を回す〈AI の推奨・確認待ち〉。
+- 紙の台本 scripts/instruments/c322sd/gate_sd.py（枝のまま・merge で入る）の基線：M は D:/PoB_work/keep_2146/base_ins（種 1〜10）、S11 は D:/PoB_work/keep_2146/a11（種 11〜20）。
+- salesplit_s は S11 の名簿 measurements/m2146_20261221/s11_tables.txt に無い（a11 の salesplit_s は 0 本）＝S11 では R2（国内総生産の比）だけを読む。G1 は S11 では自明に通る（記録の門）。
+- 表 salesplit_s を消す（計器ごと）＝合流の読み手（ident.sh・read_m2146.sh・keepsum）に〈salesplit_s が腕で 0 本になる〉と名乗る（11 節の宣言）。
+
+== 1. 形（枝 c322sd のまま・形と SimCore は変えない・旗は置かない） ==
+- 枝の作り方：git worktree add -b c328sd D:/PoB_work/wt_c328sd origin/main（e85eb4ed19）→ このコミット → git merge origin/c322sd（ed6bc8463・merge-base 867095fc8）。
+- 衝突は main の側の後の変更（(2149) prodcap_s の列・(2152) landsale_s の列・cu の単価・(2139) uh の計器の呼び・(2143) slotw_s）を残す形で解く。
+- 合わせた後の確かめ（追記に書く）：git diff origin/main..c328sd -- PriceOfBread.SimCore が、git diff 867095fc8..origin/c322sd -- PriceOfBread.SimCore と同じ中身（+/- の行の並びが一致・行番号だけ違う）。
+- merge の前の読み：main が merge-base から EconomyStep.cs と Instruments.cs で触った塊（EconomyStep +18 行〔:26・:216・:835・:936・:2040・:2060・:2080〕・Instruments +3 行〔slotw_s の欄・畳み・閉じ〕）は、枝の塊（EconomyStep :142・:2084〜2100・:2200〜2215・Instruments :230・:1302・:1739・:1899）と行が重ならない＝SimCore の衝突は 0 の見込み。UnionBargaining.cs と InstrumentsSalesplit.cs は main が触っていない。
+- 試験の軌道の写し（枝の WriterRatchetTests の 5 行・NationalConsciousnessRemovedTests の T2 の 1 行）は枝の古い木 42ef90ba2 の実測＝今の木の値ではない。この 2 ファイルは main の側を採る（衝突の有無に関わらず）。今の木の値は後半のフルスイートの実測で取り直す（★(749)・★(764)・5 節の予言）。
+- 形の中身（枝のとおり・root1221_salesplit.md §3）：
+  ・比の関数 EconomyStep.SalesShare(made, sum) => !(sum > 0) ? 0.0 : made / sum（旧 SurplusShare〈和＞Eps〉を畳む）。
+  ・商人へ回す判定 EconomyStep.SalesToMerchant(makers, sum) => makers == 0 || !(sum > 0)。
+  ・読む 4 か所：国内の分け share（1÷作り手の数の枝を消す）・UnionBargaining.Prepare の組合の州の平均 share＝EconomyStep.SalesShare（1 行）・余りの代金・作り手の居ない財の道の条件。
+  ・計器 salesplit_s を消す（InstrumentsSalesplit.cs ごと・Instruments.cs の欄・消し・畳み・閉じ・EconomyStep.cs の呼び・MadeOutputClearingTests の試験 C・scripts/instruments/c316mo/mut.sh の計器の行・scripts/instruments/m2110/salesplit_sum.py）。
+- 抽象値の一掃の名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）が持つ行：EconomyStep.cs の 275・276・299・305・311・349・351・370・371 と UnionBargaining.cs の 295・352 は、どれも売上の分けの行（SalesShare・SalesToMerchant・分けの 4 か所）と別の項（UnionBargaining の 295＝スト項・352＝結束は組合の法の効き〔台帳 A093・ver2.0 の後〕・EconomyStep の 9 行は分けの関数の外の項）＝この線は触れない。名簿の行を消す・動かす変更は無い。
+- 残る差（〈1 つの答えに揃えた〉とは名乗らない）：商人の居ない州の落とし先（国内＝州の層へ人口の比・PaySales＝条件で商人か全ての層）と売り手の数え方（国内＝眠りでない作り手・PaySales＝Sells）。
+- UnionBargaining.Prepare の引数 producerCount は使わなくなるが残す（持ち主の外の試験 3 本の呼びを直すことになる＝申し送り・枝の (2133) 1 節のまま）。
+
+== 2. 式の端と単位（iii） ==
+- SalesShare(made, sum)：sum＞0 なら made÷sum（0〜1・無次元＝量÷量）。sum＝0 → 0。sum が負（起きない：ActSum は 0 以上の量の和）→ 0。sum が NaN → 0。made が NaN で sum が正 → NaN（旧と同じ）。分母 0 で割らない。
+- SalesToMerchant：作り手 0 か、和が 0・負・NaN なら真。真のとき売上の全額が商人へ（商人が居なければ州の層へ人口の比＝旧の作り手の居ない財と同じ道）。
+- 和が 0 の月：作り手の比は全て 0（旧＝1÷作り手の数）・余りの比も 0・商人が全額＝和は売上（湧かない・消えない）。
+- 0＜和≦1e-9（旧の崖の下）：旧＝作り手へ 1÷数・余り 0。新＝作った量の比・余りは F÷和（崖が無い）。
+
+== 3. 予言（紙・腕の前・基線 m2146 で取り直した） ==
+- 記録 R1（基線 keep_2146/base_ins の salesplit_s の頭数の道〔band le1e-9〕で作っていない作り手へ渡った額＝新しい形で商人へ移る額の上界）：種あたり 3.09〜3.87e6・10 種の和 3.580e7・名目の国内総生産の 0.081〜0.100%（紙の台本の出力 measurements/m2156_20261221_paper_base.tsv）。
+- 記録 R2：名目の国内総生産の和の 腕÷基線＝種の揺れの中（推測・額は国内総生産の 0.1% 前後）。門にしない。S11 の基線の値は measurements/m2156_20261221_paper_s11.tsv。
+- 腕 Z の一致は予言しない（挙動の線）。
+- 計器つきの生が 1 種あたり約 0.55GB 減る（実装ログ (2110) の記録）。
+- 試験の数（枝のとおり）：MadeOutputClearingTests の試験 C の 1 本減・新しい門 4 本の増（E 比の関数・F 保存の盤・G 見張り・H 世界の 1 か月）＝Tests +3。m2146 の 4338＋FullLength 6 → 4341＋FullLength 6（Tests.Ui は変わらない）。
+- 書き換える試験（枝のとおり）：SubsistenceFirstTests の S6（:172〜175 の SurplusShare の名を SalesShare へ・〈和が Eps 以下は 0〉の Assert を新しい規則の 2 行〔SalesShare(1e-12,1e-12)＝1・SalesShare(0,0)＝0〕へ）・RetiredNameRosterTests の Roster に 1 行（DeletedSd2133＝salesplit_s|Salesplit\w*|SurplusShare）・MadeOutputClearingTests（C を消し E〜H を足す）。WriterRatchetTests と NationalConsciousnessRemovedTests は main の側を採り、後半のフルスイートで軌道の写しを取り直す。
+- 後半のフルスイートで出ると予言する赤（軌道の写し＝★(749)・★(764) で取り直す物）：WriterRatchetTests の ClearingFills・DeadProdZeroPop・ClearingSkipsLB・DiploHegemonScans・HouseholdReserveItems（枝の木では 5 本とも動いた）と NationalConsciousnessRemovedTests の T2 の兵の数（1 本）。これ以外の赤は予言しない。
+- 税の鎖（tc の新しい番人・(2151)）：sd の木で緑と予言する。読み：世界の盤の門は dSav＜0 と dDisc＞1e-9。枝の木（867095fc8＋sd）の同じ盤の測りで dSav＝−0.0907・dDisc＝0.0038（measurements/m2133_20261221_suite_reds.txt 3 節）＝どちらも門の内。3 つの環（環 1 請求の分だけ貯蓄が細る・環 2 予算が縛った層の充足・環 3 充足の低下→不満度）は試験の中で置いた盤面の機構の試験で、売上の分けの和 0 の月に依らない（推測）＝緑。赤なら止めて保留（PolicyPoliticsTests は書き換えない）。
+- 記録の文の直し（held の反証役 v 中）：(2133) の記録 3 節の〈鎖の環は全て基線より強い〉は過大だった。正しくは〈充足の差 −0.0037→−0.0177 と不満度の差 0.0017→0.0038 は大きくなったが、充足の低下あたりの不満度の比は 0.46→0.21 に弱まった・闘争度の差は助走 20 で 0.0022→−0.0011 と符号が逆〉。この線の記録はこの文で読む。
+- LandsaleInstrumentTests の T5：(2152) で〈rp が全て 1 の月が国ごとに 1 か月以上〉の前提を外した＝sd の木でも緑と予言する（残る Assert は件数の下限・向き・等式・輸出の地代）。赤なら止めて保留（T5・T12・T13 は書き換えない）。
+- 計算量（.cost）：単価の行は 1 本も変えない（数える口に触れない）。分けの式は関数を 1 段挟むだけ。件数は軌道の差だけで動く＝推定は素 254.3 秒の ±3 秒の内（最大 257.3 秒）＝上限 280 秒（A110・上書き 31 (a) ①）の中・余り 22 秒以上。使う量の割り当て：0〜3 秒。計器つきの時だけ州×月×財の行の組み立て（salesplit_s）が消える。
+
+== 4. 走査の番人の点検（㉘）と変わる件数の予言（㉑）・旧の規則の番人の grep（㉜） ==
+- 工業化度・技術水準・条約港の読み手：枝の SimCore の差に Industrializ|工業化度|TechLevel|TreatyPort は 0 件（許可表は変わらない）。
+- `new MoneyStock(` の件数：SimCore で 62・枝の差は足さない＝62 のまま。
+- route_anchors.tsv（scripts/instruments/flow262/）：EconomyStep・UnionBargaining の行は 0 本＝鍵は変わらない。
+- WriterRatchetTests の宣言の表：salesplit・Salesplit の行は 0 本＝宣言の表の行は足さない・消さない（軌道の写しの値だけ後半で取り直す）。
+- RetiredNameRosterTests：Roster が 1 行増える（名の数の Assert は Roster.Length と Distinct の一致・Roster.Length＞30＝件数の固定は無い）。今の木で salesplit・SurplusShare の字が残るのは注と台本（ident.cfg の注 2 行・scripts/instruments/c315ss/mut.py の M6・M7・M7b）＝枝の木で同じ番人が緑だった範囲と同じ（main が merge-base から足した当たりは 0）。
+- 旧の規則：和が Eps（1e-9）以下なら作り手へ 1÷作り手の数（国内の分けと UnionBargaining.Prepare）・余りの比は和が Eps 以下なら 0（SurplusShare）・作り手の居ない財だけを商人へ。
+- 旧の規則を固定する試験（grep：PriceOfBread.Tests で 頭数の道|1/producerCount|1÷作り手|SurplusShare|salesplit|Salesplit）：MadeOutputClearingTests の試験 C（消す）・SubsistenceFirstTests の S6（:172〜175・書き換える）。ほかの〈等分〉の当たりは別の機構（頭数・設備・港・税）。UnionBargaining.Prepare を呼ぶ試験 3 本（ProduceAtClearingTests・SbBargainTests・SubsidyCleanupTests）は和を正に置く＝変わらない見込み。
+
+== 5. 門（単体の機構の試験・盤面を試験の中で置く・旧の形で赤・突然変異で赤）＝枝の (2133) 5 節を写す ==
+置き場：PriceOfBread.Tests/MadeOutputClearingTests.cs
+- E 比の関数：SalesShare(2,5)＝0.4・(0,0)＝0・(1,NaN)＝0・(5e-7,5e-7)＝1・(3e-10,5e-10)＝0.6。SalesToMerchant(0,3)＝真・(2,0)＝真・(2,NaN)＝真・(2,5e-7)＝偽・(2,5e-10)＝偽。
+- F 保存の盤：盤 1（和 0・売上 10 → 作り手 0・余り 0・商人 10）・盤 2（和 5e-7 の塵の 1 人が 10）・盤 3（F 3・作り手 7 → 7・3・0）・盤 4（F 2e-10・作り手 3e-10 → 6・4・0）。どの盤も〈作り手＋余り＋商人＝売上〉（相対 1e-12）。期待値は盤の入力と手の算術＝関数から作らない。
+- G 見張り（ソースの走査）：`/ producerCount` 0 件・`ActSum[gi] > Eps` 0 件・`madeSum[gi] > Eps` 0 件・呼びの字が各 1 件。
+- H 世界の 1 か月：France・Prussia・Britain・Austria を助走の後 3 四半期・〈作った量が 0 より大でない作り手の LastRevenue は 0〉・対照の件数（作った量 0 以下 ≥50・正で受けた ≥50）。旧の形で赤（枝の (2133) 10 節：1846/20069）。
+- 保存の止める線（線の中）：門 F・World.Transfer の不変条件・SubsistenceFirstTests.S6 の TotalMoney・エンジンの貨幣保存の点検（基礎貨幣の想定と実際）。
+- 合わせた木の全試験（SKIPINS=1）が緑（tc と ls の新しい番人を含む）＝後半のフルスイートで見る。
+- 合流の M と S11 に gate_sd.py を掛ける（M：`python -I -X utf8 scripts/instruments/c322sd/gate_sd.py D:/PoB_work/keep_2146/base_ins <M の ins> 1 10`・S11：`python -I -X utf8 scripts/instruments/c322sd/gate_sd.py D:/PoB_work/keep_2146/a11 <S11 の ins> 11 10`）。G1 が PASS（M）。R1・R2 は記録。
+
+== 6. 突然変異（㉚・門ごとに赤か緑の予言・使い捨ての木で回し measurements/m2156_mut_sd.tsv へ） ==
+台本：scripts/instruments/c328sd/mut.sh（枝の c322sd/mut.sh を写し、作業の道を c328sd に替え、期待の側を壊す行 M5 を足した物・MadeOutputClearingTests と SubsistenceFirstTests を回す・隔離ビルド D:/PoB_work/c328sd_mutart）。
+| 突然変異 | 中身 | E | F | G | H | ほか（予言） |
+| M0 | 何も変えない（対照） | 緑 | 緑 | 緑 | 緑 | 全て緑 |
+| M1a | SalesShare の 0 の側を 1.0 へ | 赤 | 赤（盤 1） | 緑 | 赤 | A・D・S6 赤（エンジンの貨幣保存） |
+| M1b | 国内の分けの呼びを〈和が 0 より大でなければ 1÷作り手の数〉へ戻す | 緑 | 緑 | 赤 | 赤 | A・D・S6 赤 |
+| M2 | SalesToMerchant を makers==0 だけへ戻す | 赤 | 赤（盤 1） | 緑 | 赤 | A・D・S6 赤 |
+| M3a | SalesShare の判定を〈和＞1e-9〉へ戻す | 赤 | 赤（盤 4） | 緑 | 赤 | A・D・S6 赤 |
+| M3b | 余りの呼びを旧の式（和＞Eps）へ戻す | 緑 | 緑 | 赤 | 緑 | 無し |
+| M4 | UnionBargaining.Prepare の比を 1÷作り手の数の枝へ戻す | 緑 | 緑 | 赤 | 緑 | 無し |
+| M5（期待の側） | 試験 F の分けの写し（盤の受けを積む行）で、和が 0 の時も頭数で割る形に戻す（Rev×(sum＞0 ? act÷sum : 1÷cnt)） | 緑 | 赤（盤 1 の作り手・盤 1 の和） | 緑 | 緑 | 無し |
+- M1a〜M3a の H と A・D・S6 の赤は枝の (2133) 10 節の実測（エンジンの貨幣保存の点検が例外を投げる）を予言として写した。
+- M5 は〈期待の側を壊す行〉（(2153) の教訓②）：エンジンは変えず、試験の中の分けの写しだけを旧の規則へ戻す＝盤 1 で作り手へ 10 が積まれ、和が 20 になって F が赤。緑なら F の期待値が関数の出力の写しに縛られている（同語反復）＝穴として名乗り、同じ線で機構の試験を足す。
+- M3b・M4 は保存の門と世界の月では見えない（M4 はお金を動かさない組合の平均・M3b は 0＜和≦1e-9 かつ F＞0 の月だけ）＝見張り G だけが見張る（枝の 6 節の名乗りのまま）。
+
+== 7. 紙の台本（基線の生で取った物・旧の形で門が落ちる確かめ） ==
+- 台本：scripts/instruments/c322sd/gate_sd.py <基線の ins> <腕の ins> [種の起点] [種の数]（枝のまま・基線の道は引数で受ける）。
+- 出力（基線を腕に渡した物＝旧の形・measurements/m2156_20261221_paper_base.tsv・12-21 14:00）：GATE G1 FAIL（腕の salesplit_s の数 10）＝旧の形で落ちる。R1 は種あたり 3.09〜3.87e6・和 3.580e7・国内総生産の 0.081〜0.100%。
+- S11（a11 を腕に渡した物・measurements/m2156_20261221_paper_s11.tsv）：G1 PASS（salesplit_s 0 本）・R1 は全種 nan＝S11 では G1 は自明・R2 だけを読む。
+- (iv) 基線と N1 の組（1 組・1 点・記録）：N1（E:/PoB_work/keep_1711/n1）の salesplit_s は 0 本＝N1 を腕に渡すと G1 は通る＝効きが無くても通る門（計器を消したかだけを見る）。効きは単体の門 E・F・G・H が受け持つ。狙いの量の上界は R1 の全額が商人へ移ること。
+
+== 8. 止める線と空洞化の扱い（この回の止める線の形をそのまま写す） ==
+- 止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・非有限・1e10 倍・1 四半期に 100 倍（建国の直後の型はヌル腕の件数と並べる）・推定の計算量 280 秒（上書き 31 (a) ①・A110）・機構の試験の赤（ソースを走査する番人を含む・持ち主の線を外す）。PolicyPoliticsTests と LandsaleInstrumentTests は書き換えない＝赤なら止めて保留。
+- 空洞化：〈線が原因〉は止める線にしない。an_h2.py -v4（例外の規則 A2）の名簿の外の 1/10 未満は、記録の先頭に件ごとに振り分け（線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満）、線が原因の件は 00一覧へ根の側の直しとして起票して採る（上書き 34 (e)・A113・作者 12-03 の段 ④）。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。
+- 破綻の頻度が基線より種の揺れを超えて増えたら、A113 に照らし、崩れの元が分けの線か他の歪みかを読んでから決める（記録の先頭）。値段の揺れは記録（A118）。
+- LastRevenue を読む先 3 つ（枝の 11 節を写す・記録で読む）：AI の建設の信号（SelfPlay の q.LastRevenue − q.LastCost）↓・国営の持分の赤字の請求 ↑・国営工場を売れる判定 ↓。M で建設の数・国庫・国営の売却が動いたら、まずこの 3 つを疑う。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- (ii) 前の形との違い：形と SimCore は前の回（(2133)）と同じ。違いは土台（867095fc8→e85eb4ed19＝(2151) tc の税の鎖の番人と (2152) ls の T5 の前提の外しが入った木）と、突然変異 M5 の足しと、軌道の写しを main の側から取り直すことだけ。
+- 史実の確証：在庫の持ち主は帳に無い。この時代の卸の在庫は商人が持つものとして商人へ回す（推測・輸出の代金 PaySales と同じ答えに合わせた）＝〈確証なし〉。額は国内総生産の約 0.1%＝成績表を壊す桁ではない。
+
+== 9. 0 の 195 の読み（1 行・merge の後・腕の前に追記で書く＝門・予言・Assert を変えない） ==
+- 手順：sd の木で LandsaleInstrumentTests の Run の盤（英仏・助走 1 四半期・土地税 0.3・4 四半期）を回し（使い捨ての試験の写しから Run を呼ぶ・コミットしない）、国×四半期ごとに emptyLandClaimPopMonths と rp1NationMonths を並べる。〈rp が全て 1 の月が 0〉になる国×四半期で空の層（emptyLandClaimPopMonths＞0）が居るかを数え、m2146 の木の数（腕 Z の種 6〜10 で rp1 が 0 の国×四半期 9051 のうち空の層が居たのは 1316・measurements/m2153_20261221/ls_empty_s6_10.tsv）と並べる。
+- どちらの答えでも T5・T12・T13 は書き換えない。空の層だけのためなら、空の層の題（root1221_emptypop.md の (1)・波329 以降）へ渡すと書く。
+
+== 10. 持ち物と重なり（㉞） ==
+- 持ち物：PriceOfBread.SimCore/EconomyStep.cs・UnionBargaining.cs・Instruments/Instruments.cs（自分の行だけ）・Instruments/InstrumentsSalesplit.cs（消す）・PriceOfBread.Tests/MadeOutputClearingTests.cs・NationalConsciousnessRemovedTests.cs・RetiredNameRosterTests.cs・SubsistenceFirstTests.cs・WriterRatchetTests.cs（自分の行だけ）・docs/機能の台帳.md の該当行・docs/history/EconomyStep.cs.md の末尾・scripts/instruments/c322sd/・c328sd/・c316mo/mut.sh（枝の差の計器の行）・m2110/salesplit_sum.py（消す）・measurements/m2156_*。
+- 他の線：tg＝PolicyPoliticsTests.cs・C136Mut.cs（重ならない）。al＝Catalog.cs・Simulation.cs の注・LaborPerOutputOfTests ほか（重ならない）。WriterRatchetTests.cs は全ての線が自分の行だけ＝al が参照価格の軌道の写しで同じ行を取り直すことがある＝合流が合わせた木で写し直す。EconomyStep.cs:76 の注〈0.4×1.3〉は al の材料で、この線は触れない。
+- scripts/instruments/c316mo/mut.sh と m2110/salesplit_sum.py は今回の持ち物の一覧に名が無いが、枝の差（計器を消す塊の一部）として merge で入る＝報告で名乗る。
+
+== 11. 合流の読み手と腕 Z に渡す宣言 ==
+- 表を比べる読み手（ident.sh・read_m2146.sh・keepsum）：基線の INSRAW keep_2146/base_ins に salesplit_s がある＝腕では 0 本。ident.sh の旗の字で `--removed-tables salesplit_s`。
+- 腕 Z：この線は挙動の線＝腕 Z の木（挙動を入れる前）には入らない＝この線から腕 Z への宣言は無い。M の木では `--removed-tables salesplit_s`・試験の数の差 `--tests-delta 3`。--grown-ok・--added-tables・--cost-allow は無い（表と列と .cost の行を足さない）。既存の `--grown-ok prodcap_s,landsale_s` は合流の側の宣言のまま。
+- 空き：計器つきの生が 1 種あたり約 0.55GB 減る。
+
+== 12. 追記 1（12-21 14:12・merge と突然変異と 0 の 195 の読みの後・腕と後半のフルスイートの前。門・予言・Assert・閾値は変えていない） ==
+- merge：aa01b201d（origin/c322sd ed6bc8463 を合わせた）。衝突は WriterRatchetTests.cs と NationalConsciousnessRemovedTests.cs の 2 つ（枝の古い木の軌道の写し）＝1 節のとおり 2 ファイルとも main の側を採った。SimCore の衝突は 0（1 節の読みのとおり）。
+- SimCore の差の確かめ：git diff origin/main..aa01b201d -- PriceOfBread.SimCore の +/- の行（86 行）が git diff 867095fc8..origin/c322sd -- PriceOfBread.SimCore の +/- の行とバイトで一致（cmp）＝形と SimCore は枝のまま。
+- ビルド：合わせた木で PriceOfBread.Tests のビルドが通った（隔離 D:/PoB_work/c328sd_art・0 エラー）。
+- 突然変異（使い捨ての木 D:/PoB_work/c328sd_mut・頭 37b3ca622・台本 scripts/instruments/c328sd/mut.sh・出力 measurements/m2156_mut_sd.tsv・ログ D:/PoB_work/c328sd_work/mut_*.log）：
+  M0 緑 25/25。M1a 赤：A・D・E・F・H・S6・S12。M1b 赤：A・D・G・H・S6・S12。M2 赤：A・D・E・F・H・S6・S12。M3a 赤：A・D・E・F・H・S6。M3b 赤：G だけ。M4 赤：G だけ。M5（期待の側）赤：F だけ（盤 1 作り手：10（期待 0））。
+  ＝6 節の予言の表と全て一致（E・F・G・H の赤と緑・ほかの赤）。M1a〜M3a の S12 の赤は表の〈ほか〉に名が無かった物（M3a は S12 緑）＝予言の外の赤の足し（緑の予言を外したのではない）。
+- 0 の 195 の読み（9 節・出力 measurements/m2156_20261221_read195.tsv）：sd の木の T5 の盤では英仏の 8 つの国×四半期の全てで rp1NationMonths＝0・空の層の月 emptyLandClaimPopMonths は 9〜13。同じ盤の基線の木 e85eb4ed19 では rp1 が英 7・仏 1 か月（空の層の月は 9〜15＝基線でも空の層は居るが rp は 1）。使い捨ての計器の写しで月ごとに土地税を払い rp＜1 の層を数えると、sd の木の 24 の国×月のうち 18（英 7・仏 11）は rp＜1 の層が空の層（人数 1e-12 以下）だけ、6（英 5・仏 1）は生きた層にも rp＜1 が居た。
+  ＝〈rp が全て 1 の月が 0〉は空の層だけのためではない（6/24 の月は生きた層も払い切れない）。ただし空の層を除けば英 7・仏 11 か月が rp1 の月になり、T5 の旧の前提〈国ごとに 1 か月以上〉は両国で立つ＝国の単位で前提が消えたのは空の層のため。m2146 の木の数（腕 Z の種 6〜10 で rp1 が 0 の国×四半期 9051 のうち空の層が居たのは 1316）と比べ、sd の木のこの盤では rp1 が 0 の国×四半期 8 の全てに空の層が居る。sd は空の層の貯蓄を細らせる向き（推測：作っていない作り手へ頭数で渡っていた売上が商人へ移った）。
+  扱い：T5・T12・T13 は書き換えない。空の層の分を、空の層の題（root1221_emptypop.md の (1)・公売の買い手の名簿に〈人数が 1e-12 を超える〉・波329 以降）へ渡す。生きた層の 6 か月は土地税の払いの軌道＝記録だけ。
+
+## 追記 2（12-21 14:20 頃・後半の担当・フルスイートと M・S11 の前＝結果を見る前）
+- 腕の前の反証役の中（土台の差）：土台 867095fc8→e85eb4ed19 には (2151) tc・(2152) ls のほか、世界の挙動を変える線 c322mf（生薬の果実の量）・c323uh（組合の頭数を月の締めの後の量へ＝UnionBargaining.Prepare の入力）・c324sw（席の配りの重み）・c322ua も入っている。よって 3 節の税の鎖の数（dSav＝−0.0907・dDisc＝0.0038）と、8 節の WriterRatchet の 5 本の名・H の 1846/20069 は前の木の値で、この木の予言としては推測と名乗る。予言と門と Assert は変えない。
+- 反証役の低（台帳の錨）：docs/機能の台帳.md の S04-23 の錨 `EconomyStep.cs:SurplusShare` を `EconomyStep.cs:SalesShare` へ直す（docs だけのコミット）。1 節の台帳の直しの範囲に S04-23 を足す。
+- 反証役の低（G1）：門 G1（腕に salesplit_s が 0 本）は作りの上で自明なので、門ではなく〈測った木の確かめ〉として記録に書く。効きは単体の試験 E・F・G・H が持つ。組合の州の平均の分けを盤で見る試験（和が 0 の盤で UnionBargaining.Prepare を直に呼ぶ）は、producerCount の引数を消す恒等の線と一緒に申し送る（持ち主の外の試験 3 本を触るため）。
+- 反証役の低（手順）：フルスイートの前に PolicyPoliticsTests・LandsaleInstrumentTests・WriterRatchetTests・NationalConsciousnessRemovedTests・MadeOutputClearingTests・SubsistenceFirstTests を filter で先に回す（効率化）。PolicyPoliticsTests か LandsaleInstrumentTests が赤なら、フルスイートを回さず止めて保留にする。
+- WriterRatchet の扱い（回す前に決める）：予言の 5 本の外の行が動いたら、★(749)（軌道の件数を写しただけの番人）として実測で取り直し、〈予言の外れ〉として記録に名乗る。止めない。NationalConsciousness の T2 の兵の数も同じ（軌道の値の写し）。それ以外の機構の試験の赤は止める。
+- 反証役の低（時刻）：追記 1 の見出しの時刻〈14:12〉は誤り。コミット 23fe4eb75 の 14:10:01 が正。
+
+## 追記 3（12-21 14:54・後半の担当・結果の記録＝門と止める線は合流の M と S11 が読む）
+- 追記 2 の時刻：見出しの〈14:20 頃〉は誤り。コミット 252f7dc15 の時刻（14:16 頃）が正。
+- 先に回した 6 クラス（頭 e5d74bd4c・197 本）：PolicyPoliticsTests（税の鎖・tc の新しい番人を含む）・LandsaleInstrumentTests（T5・T12・T13）・MadeOutputClearingTests・SubsistenceFirstTests は緑。赤は 11 本で、全て軌道の写し（WriterRatchet の宣言の表 10 行・T2 の兵の数 1 本）。
+- 取り直し（試験だけのコミット 65501317f・台本 scripts/instruments/c328sd/retake.py）：予言の内＝ClearingFills 23,016,762→25,627,711・ClearingSkipsLB 30,617,566→32,033,703・DiploHegemonScans 2,241,443→1,805,827・HouseholdReserveItems 655,597→538,397・T2 の兵の数 212.4980645998473→212.49915687592986。予言の外（追記 2 の扱いのとおり ★(749) で取り直して名乗る）＝ConstructionSeen 2,995→4,262・ClaimProducers 1,025→1,533・ConsumeSkipZeroPop と ConsumeZeroPopIndep 4,085,294→4,217,140・ZeroPopMonth 114,592→117,140・ZeroPopEmptyMonth 92,065→96,211。予言した DeadProdZeroPop は許しの内で動かなかった＝予言の外れ。
+- フルスイート（頭 65501317f・SKIPINS=1・14:19:08〜14:53:46）：試験 4341（＝4338＋3・予言どおり）・合格 4340・失敗 0・スキップ 1（InstrumentHookClosureTests の既存のスキップ）・--list-tests 4341 と一致。FullLength 6/6。savetest OK（最大相対差 0）。leakhunt は保存則違反なし（説明できない増減 0）。生は D:/PoB_work/c328sd_work/suite（suite.txt と trx）。写しは measurements/m2156_20261221_suite.txt。
+- フルスイートの後に SimCore は変えていない（git diff 65501317f -- PriceOfBread.SimCore は 0 行）＝回し直しは無い。

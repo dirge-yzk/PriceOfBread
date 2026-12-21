@@ -143,8 +143,12 @@ public static class EconomyStep
         sc.SsFi = fi; sc.SsL = lStar; sc.SsRem = lStar; sc.SsT = 0; sc.SsH = hs; sc.SsHh = hh;
     }
 
-    /// <summary>(2104) c315ss 余り F の売上の分け：余りの割合＝F÷その月に作った量の和（売上の分けの分母 ActSum に F を含む）。和が Eps 以下なら 0（作り手の行は 1/producerCount の道のまま）。</summary>
-    internal static double SurplusShare(double f, double actSum) => actSum > Eps ? f / actSum : 0.0;
+    /// <summary>(2133) c322sd 2 の 90 売上の分けの比＝その月に作った量÷作った量の和（分母 ActSum は豊作の余り F を含む）。和が 0 より大でなければ 0（数でない値も 0 の側）＝その財の売上は商人へ（<see cref="SalesToMerchant"/>）。
+    /// 輸出の代金の分け PaySales（InternationalMarket の totalOut）と同じ判定。作り手の行・余り F の行・組合の州の平均（UnionBargaining.Prepare）が読む 1 本（旧 (2104) SurplusShare と、和が 1e-9 以下なら 1÷作り手の数の枝を畳んだ）。</summary>
+    internal static double SalesShare(double made, double sum) => !(sum > 0) ? 0.0 : made / sum;
+
+    /// <summary>(2133) c322sd その財の売上を商人（居なければ州の層へ人口の比）へ回すか＝作り手が居ない、またはその月に作った量の和が 0 より大でない（誰も作らなかった月の売上＝州の在庫が売れた代金）。</summary>
+    internal static bool SalesToMerchant(int makers, double sum) => makers == 0 || !(sum > 0);
 
     /// <summary>
     /// 主食の自給の収穫係数＝州の収穫係数×緯度帯天候×その主食の作物の健全度×土地係数（市場向けRGOの産出が受ける戦争の損害〔WarFarmOutputDamage〕は自給には掛からない・意図かは未確認）。〔履歴 EconomyStep.cs#19〕
@@ -2100,14 +2104,13 @@ public static class EconomyStep
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
-        if (insOn) Instruments.Salesplit(world!, region, np, sleep, scratch.ActOut, scratch.ActSum, producerCount, revenue, ubOn);   // (2109) c316mo 計器 salesplit_s（売上の分けの 2 つの道・計器だけ）
         List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
             var s = region.Producers[pi];
             int gi = s.GoodId;
-            double share = scratch.ActSum[gi] > Eps ? scratch.ActOut[pi] / scratch.ActSum[gi] : 1.0 / producerCount[gi];   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）
+            double share = SalesShare(scratch.ActOut[pi], scratch.ActSum[gi]);   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）・(2133) c322sd 和が 0 より大でない月は 0（売上は下の商人の道へ）
             double producerRevenue = revenue[gi] * share;
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
             double stateFrac = World.StateProfitShare(s);
@@ -2216,13 +2219,14 @@ public static class EconomyStep
             {
                 double f = scratch.SsF[gi];
                 if (!(f > 0) || producerCount[gi] == 0) continue;
-                region.Pops[scratch.SsFi].EarnedPerMonth += new MoneyPerMonth(revenue[gi] * SurplusShare(f, scratch.ActSum[gi]));
+                region.Pops[scratch.SsFi].EarnedPerMonth += new MoneyPerMonth(revenue[gi] * SalesShare(f, scratch.ActSum[gi]));
             }
 
         // 生産者のいない財の売上：#6（B-A2）と同型に商人（輸入の捌き手）へ＝国内移転で保存。〔履歴 EconomyStep.cs#352〕
+        // (2133) c322sd 作り手が居ても、その月に作った量の和が 0 より大でない財（誰も作らなかった月＝州の在庫が売れた代金）も同じ道（輸出の代金 PaySales と同じ答え）。
         for (int gi = 0; gi < ng; gi++)
         {
-            if (producerCount[gi] != 0 || revenue[gi] <= 0) continue;
+            if (!SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) || revenue[gi] <= 0) continue;
             var gd0 = region.GoodOf(gi);
             if (gd0 is null) continue;
             if (region.MerchantPopIndex >= 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(revenue[gi]);
