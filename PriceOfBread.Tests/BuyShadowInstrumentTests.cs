@@ -190,7 +190,7 @@ public class BuyShadowInstrumentTests
                 foreach (var r in t.R) Assert.Equal(t.H.Length, r.Length);
             }
             var p = Read(dir, "prodcap");
-            Assert.Equal(["laborPopIndex", "scale", "lastInputFill", "profitFactor"], p.H.Skip(p.H.Length - 4).ToArray());
+            Assert.Equal(["laborPopIndex", "scale", "lastInputFill", "profitFactor", "lastMaterialFill", "laborRationMin"], p.H.Skip(p.H.Length - 6).ToArray());
             Assert.Equal(Instruments.S4costHeaderText, string.Join('\t', Read(dir, "s4cost").H));
         }
         finally { restore(); }
