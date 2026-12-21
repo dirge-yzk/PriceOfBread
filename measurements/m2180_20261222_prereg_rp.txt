@@ -1,0 +1,54 @@
+(2180) c334rp 事前登録（実装の前・2026-12-22 06:2x・Claude Sonnet 5.5）
+注：コメントだけの線ではない（Simulation.cs の材料の読み先が変わる）。恒等の線。基線 m2178・出発 3a11d4a2d。
+
+[1] 恒等の線・予言
+- 予言：ビットが一致する。参照の値段（Catalog.RefPrices）の 123 財が全て同じ。式（ComputeRefPrices）は触れない。量の値は変えない。
+- 蒸気機関：OpenedByRowOf の呼び手は Simulation.cs:904（ToWeaponStrength）だけで、呼ぶ作り手は小銃（rifleDefault）と火砲（cannonDefault）だけ。蒸気機関の作り手に OpenedByRow は立っていない＝WeaponSuccessorGoods から消しても結果は変わらない。あれば消さずに報告する。
+- 浮動小数の順序：材料の並びの順（Inputs の順）と、末尾へ労働・高度労働を足す順は今のまま。足し算の形は変えない（量を表から読むだけ＝同じ double）。順序が変わる箇所は無い。同じ盤面の旧と新の比較の食い違いの数の予言：0（試験 G2 が全 21 本で材料の（財, 量）を型どおりに比べる）。
+- 堆肥：畜産の量は係数 CompostLivestockInput（今 1.25）を読むまま。表の堆肥の行は 1.25 を持つが、これは 2 本目で係数を消すまでの 2 か所目になる。番人（表の堆肥の畜産の量＝係数の既定）で食い違いを見張る。2 本目で係数を消して表だけにする。
+
+[2] 消す物と残す物（読み手の grep 結果）
+- 消す：WeaponSuccessorGoods の SteamEngineId（Catalog.cs:467）。読み手＝OpenedByRowOf（Catalog.cs:529）のみ。OpenedByRowOf の読み手：Simulation.cs:904・WeaponParallelTests.cs:132（小銃）・docs/history と docs の記述・measurements/wp_20261024_prereg.txt（過去の記録）。SimCore 以外の Runner・App・Display・scripts・POB_COEF・SaveGame に名は無い。
+- 足す：Catalog の静的な表〈1783 年に開いている代わりの作り方〉。Catalog.OpenRecipeMaterials ほか。Simulation.cs の 21 本は表から材料を読む。
+- 残す：CompostLivestockInput（Coefficients.p08:88）・坩堝鋼ほかの生産性・持ち主・席の欄・RefPrices の宣言と式・EconomyStep.cs。
+- 表へ移す 21 本の今の量（材料の財×量。労働・高度労働は持たない）
+  1 坩堝鋼：鉄 2.25・石炭 2.0
+  2 錬鉄レール：鉄 1.25
+  3 マスケット：鉄 1.0・製材 0.5
+  4 鋳鉄砲：鉄 1.25・製材 0.25
+  5 鋳鉄の機関：鉄 2.0・銅 0.5・石炭 0.5
+  6 鋳鉄の機械：鉄 2.5・銅 0.5
+  7 煉瓦造：粘土 0.75・石炭 0.5・製材 0.5
+  8 獣脂石鹸：畜産 1.0・ソーダ灰 0.25
+  9 毛織衣料：毛織物 0.75・染料 0.25
+  10 麦の蒸留：麦 0.5
+  11 ジャガイモ蒸留酒：ジャガイモ 0.75
+  12 トウモロコシ飼料：トウモロコシ 0.5
+  13 米の蒸留：米 0.75
+  14 グアノ肥料：グアノ 0.5・硫酸 0.125
+  15 堆肥：畜産 1.25（係数 CompostLivestockInput の既定・2 本目で消す）
+  16 ぼろ布製紙：麻 1.0
+  17 樹皮の粉末：キナ皮 1.5
+  18 木炭製鉄：鉄鉱石 1.0・木 0.75・石灰石 0.25
+  19 木炭製銅：銅鉱 1.0・木 0.75
+  20 木炭製鉛：鉛鉱 1.0・木 0.75
+  21 亜麻衣料：帆布 0.5・染料 0.25
+  （鋳鉄の骨組みは発見の表に 1790 年の行があり閉じているので表に入れない。鉄筋コンクリート造・鋼の骨組みも同じ。）
+- 他の線との重なり：p3（Military・Diplomacy・Politics・MultiNationSim・Formations・係数の部品・計器 2 か所・App）と zs（README・statkit）。c334rp の持ち主は Catalog.cs・Simulation.cs の 21 本の材料の行・新しい試験だけ。重ならない。RetiredNameRosterTests には触れない。
+
+[3] 足す試験と突然変異（ファイル：PriceOfBread.Tests/OpenRecipeTableTests.cs）
+- T1 G2：世界を組んだ後、門の行が無く（DiscoveryRow<0・OpenedByRow<0）名のある代わりの作り方の工場の作り手は、表の行と材料（財と量・順）が一致し、表の全 21 行に作り手がある。名簿に無い名は、材料が閉じた財を使う冷蔵の加工肉・防水布の既定など明示の許可名だけ。
+  突然変異：Simulation.cs の 1 行に表と違う量を直に書く → T1 赤。
+- T2 G2 の感度：表の坩堝鋼の量を変えた複製を渡すと G2 の確かめが赤になる／表に無い作り方を足した作り手の一覧を渡すと赤になる（確かめの関数を直に呼ぶ）。
+- T3 蒸気機関：OpenedByRowOf(蒸気機関)＝-1・全ての蒸気機関の作り手の OpenedByRow＝-1・小銃と火砲だけが門つき。突然変異：WeaponSuccessorGoods へ蒸気機関を戻す → T3 赤（その結果は参照の値段と作り手の他の欄を変えないことも別に記録する）。
+- T4 表の形：21 行・材料に労働と高度労働が無い・堆肥の畜産の量＝係数の既定。
+- ソースを走査する番人の点検（㉘）：Simulation.cs と Catalog.cs の文字列を走査する番人は、行番号や件数を固定する物が無いかを grep（fixed28 の束）で点検し、書き換えが要るなら件数を腕の前に予言する。予言：書き換え 0 件。
+- 表の坩堝鋼の量を変える突然変異 → 作り手の量が動く（T1 の「表→作り手」の方向が赤・刻みの走査は表を読んでいる証拠）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流が腕 Z へ渡す）
+  --tests-delta 4
+  （腕・計器の表の差は無い。Simulation.cs の行が動くので、cearn_s の経路の鍵と [CallerLineNumber] の鍵が揺れる＝既知の揺れとして合流が扱う。--grown-ok・--added-tables・--cost-allow は無し。）
+  段：stage.py の答えは段 1（計器・Display・measure.sh・scripts/instruments 直下に触れない）。
+
+[5] 採る条件：合流の腕 Z が〈判定: 恒等〉（素の 5 種・計器つき 10 種が m2178 と名乗り行を除いて全行一致）。G2・SulfuricAcidSodaAshTests（書き換えなし）・BreakDetectionTests・RecipeStepGridTests・全試験（SKIPINS=1）が緑。
+自前の ident は回さない。
