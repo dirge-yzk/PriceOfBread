@@ -175,47 +175,4 @@ public class StapleLambdaFlowTests
         Assert.True(Bread(r0) > 0, $"パンの需要が 0＝対照が無い {Bread(r0)}");
         Assert.Equal(Bread(r0), Bread(r5));
     }
-
-    [Fact]
-    public void G3_借りの入口は月の頭の蓄えで計る_安い食の費用との差だけ借りる()
-    {
-        void credit(Coefficients c) { c.PopDebtDriven = 1; c.HouseholdCreditMonths = 1e6; }
-        double[] before = [];
-        var r = MonthWithDebt(0.3, 0.1, credit, out before);
-        double size = 0; int n = 0; double got = 0;
-        for (int i = 0; i < r.Pops.Count; i++)
-        {
-            if (!Judged(r, i)) continue;
-            n++; size += r.Pops[i].Size; got += r.Pops[i].Debt.Value - before[i];
-        }
-        _out.WriteLine($"判定 {n}・借りの増え {got:G10}・期待 {(CMin - 0.3) * size:G10}");
-        Assert.True(n >= 3, $"判定した POP が少ない {n}");
-        Rel((CMin - 0.3) * size, got, 1e-9, "判定する POP の借りの増え（C_min−b）");
-    }
-
-    static Region MonthWithDebt(double bHead, double eHead, Action<Coefficients> coef, out double[] debtBefore)
-    {
-        bool saved = Instruments.On;
-        Instruments.On = false;
-        try
-        {
-            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            w.Coef.MerchantMargin = 0;
-            coef(w.Coef);
-            var r = w.Region;
-            r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
-            for (int i = 0; i < 5; i++) { r.Markets[Foods[i]].Price = Px[i]; r.Markets[Foods[i]].Stock = 1e9; }
-            debtBefore = new double[r.Pops.Count];
-            for (int i = 0; i < r.Pops.Count; i++)
-            {
-                var p = r.Pops[i];
-                if (Judged(r, i)) { p.SetSavings(bHead * p.Size); p.EarnedPerMonth = new MoneyPerMonth(eHead * p.Size); }
-                else p.SetSavings(1e12);
-                debtBefore[i] = p.Debt.Value;
-            }
-            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            return r;
-        }
-        finally { Instruments.On = saved; }
-    }
 }

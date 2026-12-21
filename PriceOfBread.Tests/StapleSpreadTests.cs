@@ -196,8 +196,7 @@ public class StapleSpreadTests
     [Fact]
     public void T4_予算0の層が混ざる州で2回目に売れた量の和は残りの在庫の和と縛られない層の残りの必要の小さい方()
     {
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
-        var t = Spread3(0.2, 0.4, 0.3, 0, noDebt);
+        var t = Spread3(0.2, 0.4, 0.3, 0, null);
         Assert.True(t.Unmet1 > 1e-3 * t.Rc0, $"対照：較正の月に縛られた層の不足が立たない {t.Unmet1}");
         double[] f = [0, 0, 0.2, 0.4, 0.3];
         for (int k = 2; k < 5; k++) Rel(f[k] * t.Rc0, t.Rest2[k], 1e-6, $"対照 2 回目の初めの残りの在庫（置いた {f[k]}×rc0・財 {k}）");
@@ -212,8 +211,7 @@ public class StapleSpreadTests
     [Fact]
     public void T4b_予算がごく小さい層が混ざる州でも2回目に売れた量の和は残りの在庫の和と残りの必要の小さい方()
     {
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
-        var t = Spread3(0.2, 0.4, 0.3, 1e-9, noDebt);
+        var t = Spread3(0.2, 0.4, 0.3, 1e-9, null);
         Assert.True(t.Unmet1 > 1e-3 * t.Rc0, $"対照：較正の月に縛られた層の不足が立たない {t.Unmet1}");
         double[] f = [0, 0, 0.2, 0.4, 0.3];
         for (int k = 2; k < 5; k++) Rel(f[k] * t.Rc0, t.Rest2[k], 1e-6, $"対照 2 回目の初めの残りの在庫（置いた {f[k]}×rc0・財 {k}）");
@@ -271,7 +269,7 @@ public class StapleSpreadTests
 
     // ---------------------------------------------------------------- (1769) c228fq (b′)
     // 事前登録 measurements/m1769_20261210_prereg_fq.txt（追記 1 で B1・B3 の盤面を改めた）。一部だけ縛られる層（2 回目の初めの予算が残りの必要×最も安い財の買い値には届くが、籠の値には届かない層）の盤面。
-    // 縛られる組＝判定しない POP（州の残りの必要の大半）に 1 人あたりの貯蓄 b を段に分けて置く・縛られない組＝判定する POP（1e12）。家計の借りは 0（PopDebtDriven＝0）。
+    // 縛られる組＝判定しない POP（州の残りの必要の大半）に 1 人あたりの貯蓄 b を段に分けて置く・縛られない組＝判定する POP（1e12）。家計の借りの入口は無い（(2169) で消した）。
 
     static readonly double[] Levels = Enumerable.Range(0, 121).Select(k => 0.2 + 0.01 * k).ToArray();   // 縛られる組の 1 人あたりの貯蓄の段（試験の盤面の値）
     static readonly double[] PxB = [0.45, 0.45, 0.5, 0.6, 0.7];   // パンと米（在庫 0）を野菜より安く置く＝好む食の費用≦安い食の費用＝λ＝1（1 回目は較正の月と本番の月で同じ）・2 回目の最初の財の買い値 bp0＝0.45
@@ -290,17 +288,16 @@ public class StapleSpreadTests
     /// 本番の 2 回目の初めの残りの在庫を f×rcb（rcb＝貯蓄 b の較正の月の 2 回目の野菜＝縛られない組の残りの必要＋縛られる組が野菜の値で買える量）に置く（1 回目に売れた量は較正の月と同じ）。</summary>
     static BindRun Bind(double[] f, double b, Func<World, Action>? guard = null, Action<Region>? inspect = null)
     {
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] big = [0, 0, 1e9, 1e9, 1e9];
-        var (w0, _) = Month(big, 1e12, noDebt, ins: true, px: PxB, otherBudget: 0);
+        var (w0, _) = Month(big, 1e12, null, ins: true, px: PxB, otherBudget: 0);
         double rc0u = Instruments.F2Of(w0)!.Got2Good[2];
-        var (wa, ra) = Month(big, 1e12, noDebt, ins: true, px: PxB, otherBudget: b, otherPerHead: true);
+        var (wa, ra) = Month(big, 1e12, null, ins: true, px: PxB, otherBudget: b, otherPerHead: true);
         var aa = Instruments.F2Of(wa)!;
         double rcb = aa.Got2Good[2];
         Assert.True(rc0u > 0 && rcb >= rc0u && aa.Got2Good[3] == 0 && aa.Got2Good[4] == 0, $"較正の月が立たない（rc0u {rc0u}・rcb {rcb}・ジャガイモ {aa.Got2Good[3]}・トウモロコシ {aa.Got2Good[4]}）");
         var st = new double[5];
         for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f[k] * rcb) / (1 - Wear(ra, g)); }
-        var (w, r) = Month(st, 1e12, noDebt, ins: true, px: PxB, otherBudget: b, otherPerHead: true, guard: guard);
+        var (w, r) = Month(st, 1e12, null, ins: true, px: PxB, otherBudget: b, otherPerHead: true, guard: guard);
         inspect?.Invoke(r);
         var a = Instruments.F2Of(w)!;
         var got = new double[5]; var rest = new double[5];
@@ -382,7 +379,7 @@ public class StapleSpreadTests
     {
         double[] px = [6.0, 1.5, 0.5, 0.6, 0.7];
         double cPref = 0; for (int i = 0; i < 5; i++) cPref += E[i] * px[i];
-        var (w, r) = Month([0, 0, 1e9, 1e9, 1e9], 1.1 * cPref, c => c.PopDebtDriven = 0, ins: true, px: px);
+        var (w, r) = Month([0, 0, 1e9, 1e9, 1e9], 1.1 * cPref, null, ins: true, px: px);
         var a = Instruments.F2Of(w)!;
         var (uj, _) = Unmet(r);
         int n = 0; double need = 0;
@@ -428,18 +425,17 @@ public class StapleSpreadTests
     {
         double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
         double[] f = [0, 0, 0.3, 0.3, 0.3];
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] big = [0, 0, 1e9, 1e9, 1e9];
         int lv = 0, n = 0;
         foreach (double b in new[] { 0.45, 0.55, 0.65, 0.75 })
         {
-            var (wa, ra) = Month(big, b, noDebt, ins: true, px: px);
+            var (wa, ra) = Month(big, b, null, ins: true, px: px);
             var aa = Instruments.F2Of(wa)!;
             double rcb = aa.Got2Good[2];
             Assert.True(rcb > 0 && aa.Got2Good[3] == 0 && aa.Got2Good[4] == 0, $"段 {b}：較正の月が立たない（rcb {rcb}）");
             var st = new double[5];
             for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f[k] * rcb) / (1 - Wear(ra, g)); }
-            var (w, r) = Month(st, b, noDebt, ins: true, px: px);
+            var (w, r) = Month(st, b, null, ins: true, px: px);
             var a = Instruments.F2Of(w)!;
             var (uj, uu) = Unmet(r);
             double restSum = 0, sold = 0;
@@ -473,7 +469,6 @@ public class StapleSpreadTests
     public void B6_縛られない層が混ざり在庫が足りない州で縛られる層は届く見込みの分を受け取る_配りを記帳のまま比で割る形は縛られる層を2度削る()
     {
         double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] big = [0, 0, 1e9, 1e9, 1e9];
         var scF = typeof(EconomyStep).GetField("_scratch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         double[] Arr(object sc, string n) => (double[])((double[])sc.GetType().GetField(n)!.GetValue(sc)!).Clone();
@@ -481,14 +476,14 @@ public class StapleSpreadTests
         int classes = 0, partGoods = 0, tight = 0; double takeN = 0, takeGain = 0, takeMove = 0;   // (1913) 計器 f2_s の swTake*（配りの旧と新）
         foreach (double b in new[] { 0.45, 0.55, 0.65, 0.75 })
         {
-            var (wa, ra) = Month(big, b, noDebt, ins: true, px: px);
+            var (wa, ra) = Month(big, b, null, ins: true, px: px);
             var aa = Instruments.F2Of(wa)!;
             double rcb = aa.Got2Good[2];
             Assert.True(rcb > 0, $"段 {b}：較正の月が立たない（rcb {rcb}）");
             double[] St(double f) { var st = new double[5]; for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f * rcb) / (1 - Wear(ra, g)); } return st; }
-            var (_, r0) = Month(St(0), b, noDebt, ins: true, px: px);
+            var (_, r0) = Month(St(0), b, null, ins: true, px: px);
             var bought0 = Bought(r0);
-            var (w, rr) = Month(St(0.3), b, noDebt, ins: true, px: px);
+            var (w, rr) = Month(St(0.3), b, null, ins: true, px: px);
             var sc = scF.GetValue(null)!;
             double[] q = Arr(sc, "F2Q"), wv = Arr(sc, "F2W"), tau = Arr(sc, "F2Tau");
             var order = (Good[])sc.GetType().GetField("F2Order")!.GetValue(sc)!;

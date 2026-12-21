@@ -279,18 +279,17 @@ public class StapleTwoSidedTests
         var month = T.GetMethod("Month", BindingFlags.NonPublic | BindingFlags.Static)!;
         var judged = T.GetMethod("Judged", BindingFlags.NonPublic | BindingFlags.Static)!;
         double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] big = [0, 0, 1e9, 1e9, 1e9];
         int lines = 0;
         foreach (double f in new[] { 0.02, 0.05, 0.1 })
             foreach (double b in new[] { 0.15, 0.3 })
             {
-                var (wa, ra) = ((World, Region))month.Invoke(null, [big, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                var (wa, ra) = ((World, Region))month.Invoke(null, [big, b, null, null, null, true, px, 1e12, null, false])!;
                 var aa = Instruments.F2Of(wa)!;
                 double rcb = aa.Got2Good[2];
                 var st = new double[5];
                 for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f * rcb) / (1 - ra.Goods.First(x => x.Id == g).WearRatePerMonth); }
-                var (w, r) = ((World, Region))month.Invoke(null, [st, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                var (w, r) = ((World, Region))month.Invoke(null, [st, b, null, null, null, true, px, 1e12, null, false])!;
                 for (int i = 0; i < r.Pops.Count; i++)
                 {
                     var p = r.Pops[i];

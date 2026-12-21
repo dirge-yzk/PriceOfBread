@@ -130,9 +130,6 @@ public class DormantIdentityTests
         // ★FiscalLawStages（税・支出・軍事費の段＝作者裁定2026-09-12 R1/R2）は 2026-09-20 に**点火**（旗と段の無い世界の枝ごと削除・AiMobilization も同時に削除）＝この表から外した。
         // ★CoupForceShare／CoupMassArmyDiscount（作者裁定2026-09-19 R3/R4＝クーデタ項の取り分化と職業軍の度合い π）は 2026-09-20 に既定化（腕 A4）＝旗と旧式の枝ごと削除＝この表から外した。
         // ★EquipNeedsDiscovery（装備の発見）は 2026-09-27 回2-1 で**点火**（旗ごと削除）＝この表から外した。
-        // ★下2本は D-35 の反射走査が拾った（**初期化子を書かない宣言**＝`public double X;` なので静的なテキスト検索では見つからない）。
-        //   ⇒ 反射で数え上げる形にした甲斐がそのまま出た1件目。
-        "PopDebtDriven",                // POP個人債務の主フラグ（0＝誰も読み書きしない厳密恒等）
         // ★（(1694) c205fl で DiscoveryCarrierDownstream は旗ごと焼いて消えた）DiscoveryPriceInitFromCost・DiscoveryCarrierDownstream（流れG）・DomesticServiceProductivity（既定 0.30）は 2026-10-17 (388) で**点火**＝この表から外した。
         // ★SilverParityFromRatio（世界銀価格を同一市場内の 銀/金鉱 比から作る・E→平均→E の自己参照を断つ）は 2026-11-02 (775) に 1 で**点火**（腕 B）＝この表から外した。(1168) で旗ごと焼き込んだ（RetiredFields）。
         // ★NonElectiveSeatsEmpty（(1099) c105gp 非選挙の政体で議席を空にする）は 2026-11-13 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は NonElectiveSeatsTests（旗を明示）。
@@ -177,7 +174,6 @@ public class DormantIdentityTests
         // ★SecessionTreasuryByMoney（(1318) c137ak 分離の国庫の分与を民間の貨幣の比へ）は 2026-11-23 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は SecessionTreasuryShareTests の T1・T2・T8）。
         // ★StateProcureAsSold（(1336) c140sp 国家の購入〔buyer null〕を LastExport でなく LastSold に積む）は 2026-11-25（(1357) c143sp）に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は StateProcureLedgerTests の T1〜T5）。
         // ★RandomOnlyClimateEpidemic（(1401) c149rn 乱数を気候と疫病だけにする旗）は 2026-11-27 に 1 で腕 B の木へ＝この表から外した。(1413) で旗の宣言ごと焼いた（旗の無い番人は RandomOnlyClimateEpidemicTests の T1・T3・T5・T6）。
-        "EmptyPopDebtFirst",            // (910) c78ep 案 B5 相続の前に人の居ない POP の債務を返す旗（0＝今の形・番人 EmptyPopDebtFirstTests）。点火時にこの表から外す
         // ★ColonyLabelsFromData（(1278) c131cr 植民地の州の文化と宗教の札を places.json から・国の主流の札は植民地格を数えない）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ColonyLabelsFromDataTests.T1c＝旗を明示）  (1694) c205fl で旗ごと焼いて消えた（旗 0 の番人は消し、旗の無い番人へ移した）。
         // ★LaborWeightsByPower（(1037) c98lw 労働力の重み）は 2026-11-11 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LaborWeightTests）。
         // ★UbiquitousMineralExempt（(1020) c95ub 遍在の財〔石灰石・珪砂・粘土〕を非産地の 0.4 の外へ出す旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 UbiquitousMineralTests）。
@@ -244,11 +240,6 @@ public class DormantIdentityTests
     /// ★2026-10-01 (151)：SeaEscortPerTradeValue を係数ごと削除（通商保護は割合の形＝ArmyShape.SeaTradeShare・2026-10-03 (183) に割合の形の項も関数ごと削除）＝外した。</summary>
     private static readonly string[] ZeroDefaultLedger =
     [
-        // ★D-35 の反射走査が拾った「初期化子なし」の宣言（`public double X;`）＝静的なテキスト検索では見えない4本。
-        //   いずれも休眠中の POP個人債務（主フラグ `PopDebtDriven`）の**下位パラメータ**＝主フラグを点火するときに値が入る。
-        //   ⚠主フラグではないので休眠表には置かない（休眠表は「これ1本で機構が入り切りする器」の一覧である）。
-        "DebtRepayFrac", "DebtRuinRatio",
-        "HouseholdCreditMonths",
         // AiDevelopmentalSubsidy は 2026-12-15 (1918) c269sb に発展の補助の枝ごと削除（補助は売上の上乗せへ）。AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
         // BondRateDebtQuad は 2026-09-29 に係数ごと削除（国債の金利を史実から出し直した＝債務の二次項は英の債務比2.5 の史実と合わない）
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
@@ -293,7 +284,7 @@ public class DormantIdentityTests
         "CapitalClaimCancelFromLedger",   // (1517) c168g6：dw (828) の焼き込み＝消えた請求権の額は外資の負債の台帳の差で書く（番人 CapitalCouponWriteDownTests）
         "OpiumAddictionLogistic",   // (1517) c168g6：op (820) の焼き込み＝依存の更新は常に形 H（HabitProfile.Logistic も消した・番人 HabitLogisticTests・HabitTests）
         "TakeFloorPositive",   // (1517) c168g6：dd (984) の焼き込み＝Pop.Take の額の床は〈正なら動かす〉（旧の床 1e-12 は消した・番人 TakeDustFloorTests・LandsaleInstrumentTests）
-        "EmptyPopEstate",   // (1517) c168g6：eh (848) の焼き込み＝人の居ない POP の在庫は常に相続へ回す。入れ子の EmptyPopDebtFirst は休眠のまま（番人 EmptyPopEstateTests・EmptyPopDebtFirstTests）
+        "EmptyPopEstate",   // (1517) c168g6：eh (848) の焼き込み＝人の居ない POP の在庫は常に相続へ回す。（番人 EmptyPopEstateTests）。入れ子の借りの旗は (2169) で消した
         "SerfMobilityGate",   // (1512) c167sm：農奴の門の混ぜの重み（2026-08-16 から 1.0）の焼き込み＝農村→都市の流れは常に農奴解放の梯子 serfFree を掛ける（PopDecision.Run・計器の写し InstrumentsUrx）。入れ子の旗は (2023) で消した（番人 UrxInstrumentTests・UrbanFlowRealTests・SerfGatePoolTests）
         "DomesticServiceMarketRation",   // (1507) c166fb：sb (433) の焼き込み＝家事奉仕は常に役務の優先配分の外（比例の配給）・満足度の重みは 0（EconomyStep.Run・番人 DomesticServiceRationTests）
         "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）

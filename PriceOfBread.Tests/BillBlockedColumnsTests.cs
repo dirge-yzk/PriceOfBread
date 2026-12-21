@@ -98,9 +98,8 @@ public class BillBlockedColumnsTests
         string dir = NewDir(); Instruments.Configure(dir, "*");
         try
         {
-            foreach (double debtFirst in new[] { 0.0, 1.0 })
             {
-                var sim = Two(); var w = sim.Nations[0].World; w.Coef.EmptyPopDebtFirst = debtFirst;   // World.Coef は国ごと別インスタンス
+                var sim = Two(); var w = sim.Nations[0].World; 
                  Instruments.Begin(w);
                 var r = ManyPopsRegion(w);
                 foreach (var p in r.Pops) if (!(p.Size > 1e-12)) p.Debt = new MoneyStock(0);
@@ -110,9 +109,8 @@ public class BillBlockedColumnsTests
                 e2.Size = 0; e2.Debt = new MoneyStock(1e-13); e2.SetSavings(0);
                 var a = Instruments.CearnAccOf(r)!; a.Clear();
                 EmptyPopEstate.Step(w);
-                if (debtFirst == 0.0) { Assert.Equal(2, a.EmptyDebtAfter); Assert.Equal(0.0, a.EstDebtSettled); }
-                else { Assert.Equal(1, a.EmptyDebtAfter); Assert.Equal(7.0, a.EstDebtSettled, 9); }   // 7 を貯蓄から返した（e1 は消え e2 だけ残る）
-                Assert.Equal(0.0, a.EstDebtMoved, 9);   // 返し以外に債務は動いていない（旗 0 も 1 も 0）
+                Assert.Equal(2, a.EmptyDebtAfter); Assert.Equal(0.0, a.EstDebtSettled);   // 人の居ない債務者 2 人は相続の段で債務に触れられず残る
+                Assert.Equal(0.0, a.EstDebtMoved, 9);   // 返し以外に債務は動いていない
             }
             // 返し以外で債務が減る（債務を相続人へ移す案が入ったときの形）：頭と直後の間に手で 7 → 4 にする
             {

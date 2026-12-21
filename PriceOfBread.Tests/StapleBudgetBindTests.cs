@@ -425,11 +425,10 @@ public class StapleBudgetBindTests
         var T = typeof(StapleSpreadTests);
         var month = T.GetMethod("Month", BindingFlags.NonPublic | BindingFlags.Static)!;
         double[] px = [0.45, 0.5, 0.9, 1.0, 1.1];
-        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] zero = [0, 0, 0, 0, 0];
         double[] Run(double b, out Instruments.F2Acc acc, bool a2 = false)
         {
-            var (w, r) = ((World, Region))month.Invoke(null, [zero, b, noDebt, null, null, true, px, b, null, true])!;
+            var (w, r) = ((World, Region))month.Invoke(null, [zero, b, null, null, null, true, px, b, null, true])!;
             acc = Instruments.F2Of(w)!;
             if (a2) A2LastDemand(r);
             return Staples.Select(g => r.Markets[g].LastDemand).ToArray();
