@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。〔履歴 InstrumentsProdcap.cs#1〕
 public static partial class Instruments
 {
-    internal const string ProdcapHeaderText = "year\tq\tregion\townerNation\tgood\trecipe\tisRgo\tclass\tproductivity\tendowFromProductivity\tcapacity\toutput\tmarginalCost\tsiteRow\tsiteFound\tlaborPopIndex\tscale\tlastInputFill\tprofitFactor";
+    internal const string ProdcapHeaderText = "year\tq\tregion\townerNation\tgood\trecipe\tisRgo\tclass\tproductivity\tendowFromProductivity\tcapacity\toutput\tmarginalCost\tsiteRow\tsiteFound\tlaborPopIndex\tscale\tlastInputFill\tprofitFactor\tlastMaterialFill\tlaborRationMin";
 
     sealed class PcSink { public System.IO.StreamWriter? W; public int FirstYear = int.MinValue; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, PcSink> PcSinks = new();
@@ -35,9 +35,21 @@ public static partial class Instruments
                     if (g < 0 || g >= r.Markets.Length || g >= goodLimit) continue;
                     var x = RoRead(w, r, p);
                     sk.W.WriteLine(string.Join('\t', I(yearLabel), I(q), r.Name, nm, Catalog.Goods[g].Name, p.RecipeName.Length == 0 ? "(既定)" : p.RecipeName,
-                        p.IsRgo ? "1" : "0", x.Class, FR(p.Productivity), FR(x.Endow), FR(p.Capacity), FR(MadeOf(r, p)), FR(p.MarginalCost), I(p.SiteRow), p.SiteFound ? "1" : "0", I(p.LaborPopIndex), FR(p.Scale), FR(p.LastInputFill), BsProfitFactorCell(p, r, w.Coef)));
+                        p.IsRgo ? "1" : "0", x.Class, FR(p.Productivity), FR(x.Endow), FR(p.Capacity), FR(MadeOf(r, p)), FR(p.MarginalCost), I(p.SiteRow), p.SiteFound ? "1" : "0", I(p.LaborPopIndex), FR(p.Scale), FR(p.LastInputFill), BsProfitFactorCell(p, r, w.Coef), ProdcapTailCells(r, p)));
                 }
         }
+    }
+
+    // (2149) c326cm 末尾の 2 列：lastMaterialFill（役務でない投入の ration の最小）と laborRationMin（労働の投入の市場の ration の最小・労働の投入が無ければ空）。読むだけ。
+    internal static string ProdcapTailCells(Region r, Producer p)
+    {
+        double lab = double.PositiveInfinity; bool has = false;
+        foreach (var inp in p.Inputs)
+        {
+            if (!Catalog.IsLaborGood(inp.GoodId) || inp.GoodId < 0 || inp.GoodId >= r.Markets.Length) continue;
+            has = true; double ra = r.Markets[inp.GoodId].LastRation.Value; if (ra < lab) lab = ra;
+        }
+        return FR(p.LastMaterialFill) + "\t" + (has ? FR(lab) : "");
     }
 
     static void ProdcapClose(MultiNationSim sim) { if (PcSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; } }
