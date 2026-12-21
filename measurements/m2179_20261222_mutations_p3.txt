@@ -1,0 +1,7 @@
+m2179 c334p3 突然変異の記録（2026-12-22・Claude Sonnet 5.5）
+M1 消した名 NavalFuelMul を Formations.cs に変数として 1 つ戻す（internal static int NavalFuelMul = 0;）
+   → RetiredNameRosterTests：失敗 1（DeletedP3_2179|SimCore|Formations.cs: 1 行（許可 0）＝増えた）。戻すと 9 本緑。
+   注：名簿の走査は // 以降を数えない＝コメントに戻した形は赤にならない（既存の作り）。
+M2 world.json の開幕の緊張（rivalries の最初の組 50）を 150 にして再ビルド
+   → CeilingStage0Tests：失敗 2（world_jsonの開幕の緊張は全組が0から100の内 ほか 1 本＝SeedTension の範囲外の検査）。戻して緑。
+緑の試験（変更後・Release）：WarExitFromCapacityTests・FuelOperatingCostTests・RetiredNameRosterTests・FlagLifeTableTests・CeilingStage0Tests・DormantIdentityTests・CollapseReachTests・NoContactWarExitTests・InstrumentHookClosureTests・ConservationTests・HarvestThemeTests・MediationSparesAllyTests・ConscriptDepthRemovalTests＝合格 199・失敗 0・スキップ 1（InstrumentHookClosureTests の既存のスキップ）。
