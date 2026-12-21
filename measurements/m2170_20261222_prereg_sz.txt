@@ -1,0 +1,35 @@
+(2170) c332sz 事前登録（仮番号・実装の前に単独でコミット）  作成 12-22 00:40
+基線：origin/main fcf30c0ad（m2167）。種類：恒等（腕 Z・合流が判定）。設計：D:/PoB_work/spare_1205/root1221_slotrecipe.md 版 4 の 3-1（段 Z）。
+段 Y・段 1・段 2・Meritocracy.cs:497・Renormalize・EconomyStep.cs・民間の建設の望みは入れない。
+
+[1] 恒等の線・予言 0
+- 予言：エンジンの表は全てビットで一致する（口は今の SlotBundleCount(c) の値をそのまま返す）。計器の呼んだ行の鍵（[CallerLineNumber]）のずれは既知の揺れとして宣言する。
+- 浮動小数の順序が変わる箇所：DistributeSlots の d＝(built÷B)×w。今は add＝built÷B を 1 回出して add×w。新しいのは作り手ごとに built÷口(作り手) を出して×w。口の値は全ての作り手で同じ B（同じ double）なので、演算の順も入力も同じ。
+  紙の台本の食い違いの数：同じ盤面（built・B・w が同じ）で旧と新を比べる＝(built÷B)×w と (built÷B)×w＝食い違い 0 行（式が同じで入力が同じ）。0 でなければその箇所を外す。
+- DistributeSlots の if (!(add>0)) return 0 は、口が作り手ごとになるので外す。built＞0 かつ有限で B＞0 なら add＞0 なので旧の早戻りは built の下溢れ（add＝0）だけで発火し、新の道でも Scale に 0 を足し given＝0 を返す＝同じ（built は !(built>0) の早戻りを先に通る）。
+
+[2] 消す物と残す物
+- 足す：FactoryEquipment.BundlesPerSlot(Producer p, Coefficients c)（FactoryEquipment.cs:27〜33 の隣）＝SlotBundleCount(c) を返す。
+- 変える：SeatsOfBundles(c, bundles)→SeatsOfBundles(Producer p, Coefficients c, double bundles)（:201）・UnitSeats :97・DistributeSlots :120・:127〜129。
+- 読み手を口へ替える：SelfPlay.cs:799（seatP）・:825（unitP）・InstrumentsCapvan.cs:152・:203・InstrumentsNsrate.cs:46・:49。掛ける順は今のまま。
+- 試験（SeatsOfBundles の引数が変わる）：NonSeatInputFillTests.cs:97（OldRate の unitP）・StateFractionalBuildTests.cs:202（T5・作り手は new Producer { GoodId = g.Id }）。
+- 残す：SlotBundleCount（読み手＝口・Meritocracy.cs:497・試験 BuildFillSignalTests・BuildSeesVacancyTests・CapitalistSeatWorthPlaceTests・CapvanInstrumentTests・MeritRiseRatioTests・NonSeatInputFillTests:87・SkeletonSignalTests・StateBuildMarginalTests・StateBuildSignalTests・StateFractionalBuildTests:27〔グレップの結果〕）。
+  読み手が 0 にならないので消さない（Meritocracy.cs:497 が呼ぶ形のまま残す＝段 Y へ）。
+- 読み手の grep（fcf30c0ad）：SimCore＝FactoryEquipment.cs・SelfPlay.cs・Meritocracy.cs・Instruments の 2 本／Runner・App・Display＝0／Tests＝上の 10 ファイル／scripts＝c183fs/paper_fs.py・c225cv/mut.py・c240cr/mutants_cr.py・paper_cr.py・c277eq/apply_src.py・c281ss/mutate.sh・c283ns/mut.py（過去の線の使い捨て台本・文字の写しで実行時の読み手ではない＝触れない）／measurements＝過去の事前登録の文だけ／POB_COEF の名前＝無し（口は係数ではない）／SaveGame＝無し（状態を足さない）。
+- 名簿 451（Dismantle・恒等）：purge_touch の結果を報告に書く。Dismantle はこの線が触る関数ではない（FactoryEquipment.cs の別の関数）。乗せる先はスロットの作り直し＝この線では消さず理由を書く。
+- 他の線との重なり：c332we・c332p2・c332zd と持ち主のファイルは重ならない（Simulation.cs・EconomyStep.cs・World.cs に触れない）。
+
+[3] 足す試験と突然変異
+- 足す 1 本：PriceOfBread.Tests/BundlesPerSlotTests.cs＝口が全ての財（Catalog.Goods）の作り手と、既定の世界の全ての州の作り手（小銃・火砲を含む）で SlotBundleCount(c) と同じ値（ビット）を返す。対照の件数の下限（調べた作り手 ≥ 数百）を Assert。SeatsOfBundles(p,c,x)＝x÷口 も確かめる。期待値は SlotBundleCount（別の関数）から取る。
+- 突然変異 M1：口が作り手の l（Catalog.LaborPerOutputOf(p.GoodId)）で B を出す形に替える → 足した試験が赤（使い捨ての木で試験だけ確かめて記録）。腕 Z も赤になる（合流で確かめる・線では回さない）。
+- 突然変異 M2：DistributeSlots の d を add×w に戻すだけの形は同値＝突然変異にならない（記録）。M2 は SeatsOfBundles が口でなく定数 1 を使う形 → T5 または足した試験が赤。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・new MoneyStock( の件数（SimCore で Bank 1・CapitalMarket 8・Credit 1 ほか＝変えない）・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表＝SlotBundleCount・SeatsOfBundles・BundlesPerSlot の名を含まない＝触れない（grep の結果）。書き換える件数の予言（㉑）：走査の番人の件数は 0 行の変更。
+- 書き換える試験 2 本の区分：README ★(743) ②（引数に作り手を足すだけ・比べる double は同じ）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- --added-tables なし・--grown-ok なし・--cost-allow なし・--tests-delta +（足す試験 1 本の分の件数・合流が数える）
+- 計器（Instruments/）に触れるので stage.py は段 2＝全表で回す。計器の表の差は、行の鍵（呼んだ行）のずれだけを宣言する。
+- 素の 5 種・計器つき 10 種が m2167 と名乗り行を除いて全行一致。.cost の推定も一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、この変更を外して報告に回す。
+- 線の門：ビルド・足した試験・書き換えた 2 本の緑・フルスイート（SKIPINS=1）の緑。ident・腕 B は線では回さない。
