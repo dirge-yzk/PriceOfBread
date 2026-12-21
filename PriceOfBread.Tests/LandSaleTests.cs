@@ -254,4 +254,44 @@ public class LandSaleTests
         double drop = on.Sum(r => D(r, "saleHeldDropSum")), phi = on.Sum(r => D(r, "salePhiSum"));
         Assert.InRange(drop / phi, 0.9, 1 + 1e-9);
     }
+
+    /// <summary>(2164) L1：人数 0 で貯蓄が正の投資家の層（枠 3）は公売の買い手でない（事前登録 measurements/m2164_20261221_prereg_ep.txt [4]）。
+    /// 買い手は担い手（貯蓄 1000）と聖職（3000）だけ＝値段 21600・φ 0.01・払い 216 を 1:3 で 54・162。売る持ち分 0.007 を同じ比で枠 2 へ 0.00175・枠 1 へ 0.00525（手で数えた値）。
+    /// 旧の規則（人数を見ない）では投資家も払い（貯蓄 1e6 が大きいので払いの大半）枠 3 が増えて赤。</summary>
+    [Fact]
+    public void L1_人数0の投資家は買い手でない()
+    {
+        var (w, r, s, pops) = Board([0.7, 0.1, 0.15, 0.05], 0, 1000, 3000, 1e6);
+        r.Pops[3].Size = 0;
+        Assert.True(r.Pops[1].Size > 1e-12 && r.Pops[2].Size > 1e-12, "前提：担い手と聖職は居る");
+        double led0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
+        Sell(w, r, pops, 216);
+        Assert.Equal(1e6, r.Pops[3].Savings.Value);
+        Assert.Equal(0.05, s.LandShares![3]);
+        Assert.Equal(1000 - 54.0, r.Pops[1].Savings.Value, 9);
+        Assert.Equal(3000 - 162.0, r.Pops[2].Savings.Value, 9);
+        Assert.Equal(216, w.TreasuryLedger[(int)TreasuryCat.OtherIn] - led0, 9);
+        Assert.Equal(0.693, s.LandShares[0], 12);
+        Assert.Equal(0.1 + 0.00525, s.LandShares[1], 12);
+        Assert.Equal(0.15 + 0.00175, s.LandShares[2], 12);
+    }
+
+    /// <summary>(2164) L2：パースの形。最初の産地の配列は null（持ち主＝売り手 0）・担い手の枠も売り手（枠 2 は外れる）・聖職（2）と投資家（3）は人数 0 で貯蓄は正。
+    /// 生きた買い手が居ない＝公売は起きない＝全ての層の貯蓄・全ての産地の配列・国庫の OtherIn が 1 ビットも変わらない。旧の規則では空の聖職と投資家が買って赤。</summary>
+    [Fact]
+    public void L2_パースの形では公売が起きない()
+    {
+        var (w, r, s, pops) = Board(null, 0, 1000, 3000, 6000);
+        s.LaborPopIndex = 0;
+        r.Pops[2].Size = 0; r.Pops[3].Size = 0;
+        Assert.Null(s.LandShares);
+        var sav0 = r.Pops.Select(p => p.Savings.Value).ToArray();
+        var ls0 = r.Producers.Select(p => p.LandShares is null ? null : (double[])p.LandShares.Clone()).ToArray();
+        double led0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
+        Sell(w, r, pops, 216);
+        Assert.Equal(sav0, r.Pops.Select(p => p.Savings.Value).ToArray());
+        for (int k = 0; k < r.Producers.Count; k++) Assert.Equal(ls0[k], r.Producers[k].LandShares);
+        Assert.Null(s.LandShares);
+        Assert.Equal(led0, w.TreasuryLedger[(int)TreasuryCat.OtherIn]);
+    }
 }
