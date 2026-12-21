@@ -1127,7 +1127,7 @@ public sealed class Simulation
         // 毛織衣料（衣料57の第2レシピ）：綿布(綿花)の代わりに毛織物(畜産)で仕立てる＝綿花が断たれた時の代替（米南北戦争の綿花飢饉でランカシャーが羊毛へ）。
         producers.Add(new Producer { GoodId = Catalog.ClothingId, RecipeName = "毛織衣料", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.WoolenClothId, 0.75), new Input(Catalog.DyeId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ClothingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ClothingId))] });
-        // (2001) c288sk 麦の蒸留：財〈蒸留酒〉を〈酒〉へ畳んだので、蒸留酒の基本の作り方（麦 0.6・生産性 1.8）を鍵つきの作り手として運んだ（基本の作り手は〈醸造所〉）。
+        // (2001) c288sk 麦の蒸留：財〈蒸留酒〉を〈酒〉へ畳んだので、蒸留酒の基本の作り方（麦 0.6〔(2161) c330r2 で 0.5〕・生産性 1.8）を鍵つきの作り手として運んだ（基本の作り手は〈醸造所〉）。
         producers.Add(new Producer { GoodId = Catalog.LiquorId, RecipeName = "麦の蒸留", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.WheatId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.LiquorId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.LiquorId))] });
         // ジャガイモが安い産地で起動。〔履歴 Simulation.cs#118〕

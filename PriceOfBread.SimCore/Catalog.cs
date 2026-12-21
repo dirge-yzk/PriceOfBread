@@ -72,7 +72,7 @@ public static class Catalog
         new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "絹織り"),
         new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.25)], WearRatePerMonth: 0.02, BaseRecipeName: "なめし"),
         new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.25)], GrainChain: true, WearRatePerMonth: 0.06, BaseRecipeName: "製粉"),
-        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.25)], NonTradeable: true, WearRatePerMonth: 0.15, BaseRecipeName: "屠畜"),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4〜4.5 割〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）
+        new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,2.25)], NonTradeable: true, WearRatePerMonth: 0.15, BaseRecipeName: "屠畜"),   // (1917) c269mt 歩留まり：生きた家畜から骨を除いた食べられる肉は 4〜4.5 割〈記憶：畜産の一般の値〉＝熱量の単位で 1÷0.45≒2.2（A095 ①②）・(2161) c330r2 0.25 刻みで 2.25
         new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02, BaseRecipeName: "甘蔗糖"),
         new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.25)], WearRatePerMonth: 0.02, BaseRecipeName: "加硫ゴム"),
 
@@ -87,7 +87,7 @@ public static class Catalog
         new(PaperId, "紙",       GoodTier.Daily,        0.10, 0.6, 1.8, [I(TimberId,1.25), I(SulfuricAcidId,0.125), I(SodaAshId,0.125)], WearRatePerMonth: 0.02),
         new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25, BaseRecipeName: "製パン"),
         new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.5), I(FlourId,0.25), I(SaltId,0.125)], Nutrition: 1.0, WearRatePerMonth: 0.06, BaseRecipeName: "塩漬け"),
-        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.25), I(SaltId,0.125)], Nutrition: 1.0, WearRatePerMonth: 0.03, BaseRecipeName: "塩干し"),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）
+        new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.25), I(SaltId,0.125)], Nutrition: 1.0, WearRatePerMonth: 0.03, BaseRecipeName: "塩干し"),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）・(2161) c330r2 0.25 刻みで 2.25
         new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.5), I(IronId,0.25), I(TinOreId,0.25), I(SaltId,0.25)], Nutrition: 1.0, WearRatePerMonth: 0.005, BaseRecipeName: "肉の缶詰"),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
         new(LiquorId, "酒",     GoodTier.Daily,        0.17, 0.67, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.044, BaseRecipeName: "醸造所"),   // (2001) c288sk ビールと蒸留酒を畳んだ（台帳 A108 ②）：必要 0.12＋0.05・弾力と傷みは必要の重みの平均（0.6706・0.0438）・麦の蒸留は鍵つきの作り手へ
         new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.25)], WearRatePerMonth: 0.005, BaseRecipeName: "ワイン醸造"),
