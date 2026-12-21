@@ -127,3 +127,10 @@
 - 反証役の低（手順）：フルスイートの前に PolicyPoliticsTests・LandsaleInstrumentTests・WriterRatchetTests・NationalConsciousnessRemovedTests・MadeOutputClearingTests・SubsistenceFirstTests を filter で先に回す（効率化）。PolicyPoliticsTests か LandsaleInstrumentTests が赤なら、フルスイートを回さず止めて保留にする。
 - WriterRatchet の扱い（回す前に決める）：予言の 5 本の外の行が動いたら、★(749)（軌道の件数を写しただけの番人）として実測で取り直し、〈予言の外れ〉として記録に名乗る。止めない。NationalConsciousness の T2 の兵の数も同じ（軌道の値の写し）。それ以外の機構の試験の赤は止める。
 - 反証役の低（時刻）：追記 1 の見出しの時刻〈14:12〉は誤り。コミット 23fe4eb75 の 14:10:01 が正。
+
+## 追記 3（12-21 14:54・後半の担当・結果の記録＝門と止める線は合流の M と S11 が読む）
+- 追記 2 の時刻：見出しの〈14:20 頃〉は誤り。コミット 252f7dc15 の時刻（14:16 頃）が正。
+- 先に回した 6 クラス（頭 e5d74bd4c・197 本）：PolicyPoliticsTests（税の鎖・tc の新しい番人を含む）・LandsaleInstrumentTests（T5・T12・T13）・MadeOutputClearingTests・SubsistenceFirstTests は緑。赤は 11 本で、全て軌道の写し（WriterRatchet の宣言の表 10 行・T2 の兵の数 1 本）。
+- 取り直し（試験だけのコミット 65501317f・台本 scripts/instruments/c328sd/retake.py）：予言の内＝ClearingFills 23,016,762→25,627,711・ClearingSkipsLB 30,617,566→32,033,703・DiploHegemonScans 2,241,443→1,805,827・HouseholdReserveItems 655,597→538,397・T2 の兵の数 212.4980645998473→212.49915687592986。予言の外（追記 2 の扱いのとおり ★(749) で取り直して名乗る）＝ConstructionSeen 2,995→4,262・ClaimProducers 1,025→1,533・ConsumeSkipZeroPop と ConsumeZeroPopIndep 4,085,294→4,217,140・ZeroPopMonth 114,592→117,140・ZeroPopEmptyMonth 92,065→96,211。予言した DeadProdZeroPop は許しの内で動かなかった＝予言の外れ。
+- フルスイート（頭 65501317f・SKIPINS=1・14:19:08〜14:53:46）：試験 4341（＝4338＋3・予言どおり）・合格 4340・失敗 0・スキップ 1（InstrumentHookClosureTests の既存のスキップ）・--list-tests 4341 と一致。FullLength 6/6。savetest OK（最大相対差 0）。leakhunt は保存則違反なし（説明できない増減 0）。生は D:/PoB_work/c328sd_work/suite（suite.txt と trx）。写しは measurements/m2156_20261221_suite.txt。
+- フルスイートの後に SimCore は変えていない（git diff 65501317f -- PriceOfBread.SimCore は 0 行）＝回し直しは無い。
