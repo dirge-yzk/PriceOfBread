@@ -966,7 +966,9 @@ public class PlayHarnessTests
             var applied = new System.Collections.Generic.List<string>();
             var answer = PlayHarness.SkipCallToArms(dir, applied, join: false);
             int arms = 0;
-            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
+            void Calm() { sim.Diplomacy.SeedTension(me, caller, 0); sim.Diplomacy.SeedTension(me, enemy, 0); sim.Diplomacy.SeedTension(caller, enemy, 0); }   // (2168) ㊴ 軌道に依る前提：4 四半期の間に緊張の開戦で me が交戦に入らない盤面を試験の中で置く（陸の余りの門で開幕から軌道が変わり、緊張の戦争で敵と交戦に入った）
+            Calm();
+            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; Calm(); }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
             Assert.Equal(4, stepped);
             Assert.Equal(4, arms);
             Assert.Equal(5, applied.Count);   // 最初の 1 件＋途中で立てた 3 件＋最後の 1 四半期の後に立てた 1 件
