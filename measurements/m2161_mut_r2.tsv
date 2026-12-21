@@ -66,3 +66,5 @@ base	SulfuricAcidSodaAshTests	7	0	緑
 μ7	RecipeOrderLine2Tests	0	1	赤	O3_線2の同じ財の作り方の参照の費用は手で書い
 μ7	RecipeStepGridTests	3	0	緑	
 μ7	SulfuricAcidSodaAshTests	7	0	緑	
+μ8a	SubsistenceFirstTests	19	0	緑	（Catalog.cs の小麦粉の麦だけ 1.3 へ戻した・エンジンは goods.json を読むので効かない＝Catalog と goods.json のずれは μ4 の BreakDetection が赤にする）
+μ8	SubsistenceFirstTests	10	9	赤	S1・S2・S3・S4・S5・S7・S8(h 0.5・1・1.3)（Catalog.cs と goods.json の小麦粉の麦を 1.3 へ戻した使い捨ての木 cf38ab4c8＋変更・追記 3 (c) の直しを外す突然変異）
