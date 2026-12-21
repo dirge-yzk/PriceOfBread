@@ -144,7 +144,9 @@ public class CurrencyMemoryFadeTests
             if (!fade) w.CumulativeDevaluation = 0.5 * gN;   // 薄れを戻した対照（置いた記憶のまま）
             w.RequestCurrencyReform(w.ExchangeRate);
             gN = w.NominalOf(w.GdpPerMonth.Value);
+            double legPre = w.Legitimacy;
             Fiscal.Step(w, w.Coef);
+            Assert.True(w.Legitimacy == legPre, $"改革の月の財政の一歩が正統性を動かした（{w.Legitimacy - legPre:R}）");   // (2174) 名簿 125：改革は正統性に書かない
             Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し（改革の掛け算は残る）
             Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform);   // 前提：改革が起きた（(1989) 待ちの欄を消した＝出来事の記録で見る）
             return w.Legitimacy;
