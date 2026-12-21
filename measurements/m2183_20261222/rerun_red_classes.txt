@@ -1,0 +1,15 @@
+rerun1.txt	失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ [931 ms]
+rerun1.txt	前提が崩れた：失業が上がらない（対照 0.2348・止めた 0.2251）
+rerun1.txt	失敗 PriceOfBread.Tests.DiscoveryClockTests.電動機の親の産業は蒸気機関の財を足さない今の規則 [3 s]
+rerun1.txt	蒸気機関の技師が電動機の A を変える国が少なすぎる（2）＝旗の検査が空回りしている
+rerun1.txt	失敗 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い [54 ms]
+rerun1.txt	前提：埋まり 高 1 低 1（ワイン 能力 0.2719816520989776/0.26976057751787097 産出 0.36125000000000007/0.36125000000000007 充足 1/1）
+rerun1.txt	失敗!   -失敗:     3、合格:   132、スキップ:     0、合計:   135、期間: 1 m 13 s - PriceOfBread.Tests.dll (net10.0)
+rerun2.txt	失敗 PriceOfBread.Tests.DiscoveryClockTests.電動機の親の産業は蒸気機関の財を足さない今の規則 [12 s]
+rerun2.txt	蒸気機関の技師が電動機の A を変える国が少なすぎる（2）＝旗の検査が空回りしている
+rerun2.txt	失敗 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い [154 ms]
+rerun2.txt	埋まりの低い工場の s が低くない（高 0.29316286188261914:0.0322427252184・低 0.17842653120629443:0.04405751764003843）
+rerun2.txt	失敗!   -失敗:     2、合格:    16、スキップ:     0、合計:    18、期間: 32 s - PriceOfBread.Tests.dll (net10.0)
+rerun3.txt	失敗 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い [176 ms]
+rerun3.txt	埋まりの低い工場の s が低くない（高 0.29633685936961623:0.05380143017782371・低 0.1794725613445984:0.06170153605579776）
+rerun3.txt	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 20 s - PriceOfBread.Tests.dll (net10.0)

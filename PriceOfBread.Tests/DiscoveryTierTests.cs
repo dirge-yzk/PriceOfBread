@@ -97,7 +97,7 @@ public class DiscoveryTierTests
     public void 前提がまだの行は判定せず前提が開いた次の判定で開く()
     {
         var sim = Board();
-        var w = Nation(sim, "清");
+        var w = Nation(sim, "イギリス");   // (2183) c335rf ㊴ 軌道に依る前提：参照の値段の 2 段目の後、1 四半期目に蒸気機関の親の産業に技師が居るのはイギリスだけ（清は内燃機関の技術力 0）＝国を替えた（判定の検査は同じ）
         int steam = Row("蒸気機関"), child = Row("内燃機関");
         w.Discovered[steam] = false; w.Discovered[child] = false;
         var contact = new double[Catalog.Discoveries.Length]; System.Array.Fill(contact, 1e6);   // 伝わりは最大（技術力70＋伝わり70≧100）
@@ -106,7 +106,7 @@ public class DiscoveryTierTests
         Assert.Equal(0.0, on[child].Score);
         Assert.True(on[steam].Score >= Discovery.GateScore, "前提の無い行（蒸気機関）が判定されない");
         // Step：蒸気機関だけが開き内燃機関は同じ判定では開かない（連鎖で同時に開かない）／蒸気機関が開いた次の判定で内燃機関が開く
-        var w1 = Nation(Board(), "清"); w1.Discovered[steam] = false; w1.Discovered[child] = false;
+        var w1 = Nation(Board(), "イギリス"); w1.Discovered[steam] = false; w1.Discovered[child] = false;
         Discovery.Step(w1, view, w1.Coef);
         Assert.True(w1.Discovered[steam] && !w1.Discovered[child], "蒸気機関だけが開き内燃機関は同じ判定では開かない（連鎖で同時に開かない）");
         Discovery.Step(w1, view, w1.Coef);

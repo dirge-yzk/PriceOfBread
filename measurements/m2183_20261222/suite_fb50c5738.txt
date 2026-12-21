@@ -1,0 +1,44 @@
+# (1426) split suite 木=/d/PoB_work/wt_c335rf HEAD=fb50c5738 2026-12-22 07:54:26
+list-tests Tests(Category!=FullLength)=3979 分け: H1=36 H2=94 I1=325 I2=434 R=3090 分けの和=3979 Tests.Ui=367 和=4346 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 355 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 312 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 5 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 352 秒
+Tests I2 rc=1 失敗!   -失敗:     7、合格:   427、スキップ:     0、合計:   434、期間: 6 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 372 秒
+Tests R rc=1 失敗!   -失敗:     9、合格:  3081、スキップ:     0、合計:  3090、期間: 19 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 1200 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1200 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 33, declared: 130886) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 104825) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 52, declared: 463688) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 35869) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 4323035) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 25627711) [< 1 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.電動機の親の産業は蒸気機関の財を足さない今の規則 [26 ms]
+  失敗 PriceOfBread.Tests.StateFactoryTests.係数0では接収が走らない [713 ms]
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G1_補助で支えられた工場の能力は補助の無い同じ工場と同じ [279 ms]
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額 [101 ms]
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G2_国営の赤字の肩代わりで支えられた工場の能力は落ちない [171 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [131 ms]
+  失敗 PriceOfBread.Tests.DiscoveryTierTests.前提がまだの行は判定せず前提が開いた次の判定で開く [6 s]
+  失敗 PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ [596 ms]
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から席の傷みを引いた量 [27 ms]
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い [76 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   367、スキップ:     0、合計:   367、期間: 6 m 51 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 7 m 34 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 137・その月の額の和 4251 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 325・合格 325・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 427・失敗 7・スキップ 0
+trx tests_R.trx：合計 3090・合格 3081・失敗 9・スキップ 0
+trx ui.trx：合計 367・合格 367・失敗 0・スキップ 0
+和：合計 4346・合格 4329・失敗 16・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い;PriceOfBread.Tests.DiscoveryClockTests.電動機の親の産業は蒸気機関の財を足さない今の規則;PriceOfBread.Tests.DiscoveryTierTests.前提がまだの行は判定せず前提が開いた次の判定で開く;PriceOfBread.Tests.FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から席の傷みを引いた量;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.OpportunityUnempOnceTests.U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ;PriceOfBread.Tests.StateFactoryTests.係数0では接収が走らない;PriceOfBread.Tests.SubsidyDependenceRemovedTests.G1_補助で支えられた工場の能力は補助の無い同じ工場と同じ;PriceOfBread.Tests.SubsidyDependenceRemovedTests.G2_国営の赤字の肩代わりで支えられた工場の能力は落ちない;PriceOfBread.Tests.SubsidyDependenceRemovedTests.G3_補助の払いは上乗せ前の売上に実効の率を掛けた額;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 4323035);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 33, declared: 130886);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 104825);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 35869);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 52, declared: 463688);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 25627711)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4346・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-22 08:45:13

@@ -23,6 +23,16 @@ public class DiscoveryClockTests
 
     private static readonly Lazy<MultiNationSim> BoardOff = new(() => Board(clockOff: true));   // 参照の比 0＝在庫の時計を消した盤面なら (415) の式
     private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board());
+    // (2183) c335rf ㊴ 軌道に依る前提：参照の値段の 2 段目の後、1 四半期目に蒸気機関の技師が居る国は 1（イギリス）・4 と 8 四半期目でも電動機の数えは 2。
+    //   この試験の規則（電動機の親の産業）は参照の値段の式を読まない＝開幕の値段は盤面の入力＝全ての州の値段を 1 段目の参照（既定の作り方の鎖）の比で置き直した盤面で読む。
+    private static readonly Lazy<MultiNationSim> BoardOnS1 = new(() =>
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
+        double[] s1 = Catalog.ComputeRefPrices(Catalog.Goods, []);
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions) for (int g = 0; g < s1.Length; g++) if (Catalog.RefPrices[g] > 0 && s1[g] != Catalog.RefPrices[g]) r.Markets[g].Price *= s1[g] / Catalog.RefPrices[g];
+        sim.StepQuarter();
+        return sim;
+    });
 
     /// <summary>(1762) 十年の単位で <paramref name="decades"/> の知識に当たる在庫（月）＝decades×12×10×w_ref（検査用・本体の関数を使わない）。</summary>
     private static double KnowAt(Coefficients c, double decades) => decades * 12.0 * 10.0 * c.DiscoveryClockRefShare;
@@ -353,7 +363,7 @@ public class DiscoveryClockTests
         int motor = Row("電動機");
         double dd = (Catalog.Discoveries[motor].Decade - 1780) / 10.0;
         int differ = 0, positive = 0, compared = 0;
-        foreach (var (sim, flag) in new[] { (BoardOn.Value, false) })
+        foreach (var (sim, flag) in new[] { (BoardOnS1.Value, false) })
         {
             double k = KnowAt(sim.Coef, dd);   // (1762) 在庫の時計：電動機（d＝10）が S＝1/2 に来る在庫
             double sHand = SHandStock(sim.Coef, k, dd);

@@ -16,14 +16,14 @@ public class SubsidyDependenceRemovedTests
         && s.Scale > 0 && !s.Bankrupt && s.BuiltScale <= 0 && s.LandShares is null;
 
     /// <summary>盤面：フランスの種を 1 か月回し、席の道と規模の経済を閉じる（能力÷(頭数×生産性)＝能力の倍を読むため）。選んだ工場の財の値段を毎月 1e-6 に置いて赤字にする（州の経済だけを回す盤面＝投入の在庫が細り、旧の木の実測で 13 か月目まで赤字・以後は産出 0＝対照は支えられた月 12 以上）。</summary>
-    private static (Simulation Sim, int P) Board(int seed)
+    private static (Simulation Sim, int P) Board(int seed, string? good = null)
     {
         var sim = new Simulation(NationConfig.France().ToScenario((ulong)seed), new NullAgent());
         sim.Run(1);
         var c = sim.World.Coef; c.ScaleEconomyGain = 0;
         var r = sim.World.Region;
         int p = -1;
-        for (int i = 0; i < r.Producers.Count; i++) if (LaborFactory(r.Producers[i])) { p = i; break; }
+        for (int i = 0; i < r.Producers.Count; i++) if (LaborFactory(r.Producers[i]) && (good is null || Catalog.Goods[r.Producers[i].GoodId].Name == good)) { p = i; break; }   // (2183) c335rf ㊴ 軌道に依る前提：最初の工場（鉄）は参照の値段の 2 段目の後 9 か月で止まる＝財を名指して選べるようにした（選ぶ規則の検査は同じ）
         Assert.True(p >= 0, "対照：労働を買う民間の工場が盤面に無い");
         foreach (var s in r.Producers) s.SubsidyRate = new Share(0.0);
         return (sim, p);
@@ -67,8 +67,8 @@ public class SubsidyDependenceRemovedTests
     [Fact]
     public void G1_補助で支えられた工場の能力は補助の無い同じ工場と同じ()
     {
-        var (a, p) = Board(1820);
-        var (b, pb) = Board(1820);
+        var (a, p) = Board(1820, "帆布");
+        var (b, pb) = Board(1820, "帆布");
         Assert.Equal(p, pb);
         a.World.Region.Producers[p].SubsidyRate = new Share(1.0);
         var ra = Run(a, p); var rb = Run(b, p);
@@ -81,8 +81,8 @@ public class SubsidyDependenceRemovedTests
     [Fact]
     public void G2_国営の赤字の肩代わりで支えられた工場の能力は落ちない()
     {
-        var (a, p) = Board(1821);
-        var (b, pb) = Board(1821);
+        var (a, p) = Board(1821, "帆布");
+        var (b, pb) = Board(1821, "帆布");
         Assert.Equal(p, pb);
         var pa = a.World.Region.Producers[p]; var c = a.World.Coef;
         pa.BuiltScale = FactoryEquipment.SeatUnits(pa, c, a.World.Region.SlotsPlaced) ? pa.Scale : c.ScaleMax;
@@ -98,7 +98,7 @@ public class SubsidyDependenceRemovedTests
     [Fact]
     public void G3_補助の払いは上乗せ前の売上に実効の率を掛けた額()
     {
-        var (a, p) = Board(1822);
+        var (a, p) = Board(1822, "帆布");
         a.World.Region.Producers[p].SubsidyRate = new Share(1.0);
         var ra = Run(a, p);
         int paid = 0;

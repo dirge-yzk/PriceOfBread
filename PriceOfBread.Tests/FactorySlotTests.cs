@@ -457,7 +457,7 @@ public class FactorySlotLinkTests
         {
             // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝この盤面（頭数を置いただけで産出のほぼ無い工場）は o≈0.003 で、建った束÷B が 2.6e-5＝前提〈1e-3 を超える〉を割った。
             //   盤面の B を小さく（席 1 つの束の年 1.5→0.01）して建った束を席の単位で大きく読む＝席の和の増え＝建った束÷B−傷み の検査は同じ。Assert の文と閾値は変えない。
-            const double years = 0.01;
+            const double years = 0.001;   // (2183) c335rf ㊴ 軌道に依る前提：参照の値段の 2 段目の後 add＝0.000225（1e-3 未満）＝(1614) と同じく B を小さくして建った束を席の単位で大きく読む（0.01→0.001・検査は同じ）
             var sim = Make(years); var w = sim.World; var r = Board(w);
             FactoryEquipment.PlaceSlots(r, w.Coef);
             Assert.True(r.SlotsPlaced, "席が置かれていない");

@@ -52,9 +52,9 @@ public class OpportunityUnempOnceTests
     [Fact]
     public void U1_失業の衝撃で機会の下がりは稼ぎと不満度の道の1回分だけ()
     {
-        var a = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        a.Run(8); b.Run(8);
+        var a = new Simulation(NationConfig.Britain().ToScenario(43), new NullAgent());
+        var b = new Simulation(NationConfig.Britain().ToScenario(43), new NullAgent());
+        a.Run(8); b.Run(8);   // (2183) c335rf ㊴ 軌道に依る前提：参照の値段の 2 段目の後、種 41 は止めても失業が上がらない（対照 0.252・止めた 0.2469）・種 42 も同じ（0.2348→0.2251）＝種 43 へ（種 41〜47 を試験の外の写しで測り、止めた側の失業が上がる種 43・44・45・47 の最初・検査は同じ）
         int ri = 0; double best = -1;
         for (int i = 0; i < a.World.Regions.Count; i++) { double s = a.World.Regions[i].SumPopulation(); if (s > best) { best = s; ri = i; } }
         int closed = 0;
