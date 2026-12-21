@@ -255,6 +255,7 @@ public static partial class Instruments
     /// <summary>(2168) 陸の余りの門の左辺と右辺を計器の側で組む（Diplomacy.LandSurplusGate を呼ばない＝戦線の数は計器が Wars を数え、τ は計器が緊張から出す）。</summary>
     internal static void GateSides(Diplomacy d, Coefficients c, Power self, Power t, out double left, out double right)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // 計器は外交の歩の Projection の表を通さない
         int fronts = 0;
         foreach (var war in d.Wars) if (war.A == self || war.B == self) fronts++;
         double tau = d.Tension(self, t) / c.WarDeclareTension;
