@@ -1,0 +1,44 @@
+m2166 事前登録 c331c0（(2166)・恒等・天井の段 0）。実装の前に単独でコミットする。基線 m2163（木 a566616b1）・出発 547bf64bc。
+設計：D:/PoB_work/spare_1205/root1221_ceilings.md 版 4 §4 の 1（台帳 A133）。
+
+[1] 恒等の線・予言 0
+- 結果を変えない。素の 5 種・計器つき 10 種は m2163 と名乗り行を除いて全行一致。
+- 計器の表の鍵（[CallerLineNumber] の呼んだ行）のずれは既知の揺れとして宣言する（定数の宣言行を消すので Territory.cs・CapitalMarket.cs・EconomyStep.cs の後ろの行が上へずれる）。
+- 食い違い（先頭）：名簿 403（Diplomacy.cs:564 緊張の上 200）は版 2 が〈今も張り付く〉と読んで挙動へ移した。keep_2163/base_ins の tensionwhy 1,196,019 行で 200 ちょうどは 0 件・最大 199.97 だが、この表は冷却や減衰の後の値で、AddTension の切りが当たった後に冷えた行を区別できない（199 以上が多数）。0 件と示せないので 564 は外さない＝名簿 403 は挙動のまま。12 行のうち 11 行を扱う。
+
+[2] 消す物と残す物（行は origin/main 547bf64bc を grep し直した）
+外す 11 行と届かない根拠：
+ a. Diplomacy.cs:2454 Math.Min(casForce, soldierPop*WarCasualtyCapPerMonth) の Min を外す。係数は :2458 の物差しとして残す（名簿 308）。根拠：casualty 表 8,503 行で 戦死÷兵士の月数 の最大 0.0085（上限 0.04・差 4.7 倍）。一度で上限に届くのは接触÷自軍 Military が約 4.7 を超える時だけ。
+ b. Diplomacy.cs:438 SeedTension の Clamp(t,0,100) を外し、範囲外を例外にするデータの検査（0〜100 と非有限を断る）に替える。world.json の rivalries 11 組は 5〜60（名簿 402）。呼び手は MultiNationSim.cs:231 と試験（0・100）だけ。
+ c. Diplomacy.cs:2275（WexNextScore・旗 WarExitFromCapacity 既定 0 では呼ばれない）と :2318（war.Score）の ±CollapseScore の挟みを外す（名簿 407）。根拠：peaceva 表で講和時の戦勝点の絶対値の最大 1.49999…（1.5 以上は 0）。月の増分は WarPushSpeed×押しの割合で 0.1 以下。CollapseScore は :2326・:2352・:2809 の物差しとして残す。
+ d. CrownParliament.cs:31 CoopParliamentCrown の Clamp(-1,1) を外す（名簿 394）。根拠：crownpc の coopParliamentCrownPrevIndex 406,287 行で最小 -0.585・最大 0.174。±0.9999999 に届いた行 0。
+ e. CrownParliament.cs:56 Math.Max(0, pc - 率×差×正統性) を pc×(1-率×差×正統性) に揃える。門（crown>rep）は crownpc の term2GateFlag が 405,633 行の和で 0＝基線で一度も開かない。1-率×差×正統性 は率 0.04・差 1 以下で 0.96 以上＝負にならない。
+ f. CapitalMarket.cs:57 bondConf の Clamp(.., BondConfMin 0.2, 1) を PoliticalQuantities.Clamp01 に替える（0 の下は残る）。定数 BondConfMin（:8）を消す。根拠：スプレッド≥0 なので上は 1 を超えない。下 0.2 に届くには BondYieldFlightWeight×スプレッドが 0.8 以上。
+ g. CapitalMarket.cs:58 fxCredit の Clamp(ExchangeRate, ExchangeRateFloor, 1) を Math.Min(1.0, ExchangeRate) に替える（床だけ外す）。ExchangeRateFloor は World.cs:820・1293・1300・1301 の読み手が残る（名簿 390 は触れない）。
+ h. Territory.cs:133 wagePull の Math.Max(OpportunityFactorFloor, ..) の床を外す。根拠：1+0.2×(割増-1) が 0.1 を割るには WagePremium が -3.5 以下で、割増の下 0.25 がある間は届かない。
+ i. Territory.cs:139 押しの Math.Max(Floor, pushPenalty) を Math.Max(0, pushPenalty) に替え、住居の摩擦の Math.Max(Floor, housingFriction) は 1-0.5×(1-HousingFill) ≥ 0.5 なので床を外す。OpportunityFactorFloor（Territory.cs:6）を消す。計器 Instruments.cs:1979〜1983 の写し（wage・push・hous）は同じ形へ同じ行数で直す（表の値は床が効かない限り同じ）。
+ j. EconomyStep.cs:586 Clamp(InsuranceCoverage, 0, InsuranceCoverageCap 0.95) を PoliticalQuantities.Clamp01 に替える（値域の守り・注に〔例外 ⑧ A133〕）。InsuranceCoverage＝InsuranceCoverageMax 0.6×SocialSecurity（Simulation.cs:1719）に支払率を掛けた値で 0.95 に届かない。定数 EconomyStep.cs:13 を消す（読み手は 586 だけ・ProductionDiag は grep で 0）。
+ （a〜j で 11 行：2454・438・2275・2318・CrownParliament 31・56・CapitalMarket 57・58・Territory 133・139・EconomyStep 586。）
+消さない：Diplomacy.cs:564（上記）・CrownParliament.cs:18・23・30・59・PoliticalQuantities.cs:47・D の挙動の行（膨張意欲・扶養力の床・州の賃金の割増・為替の偏り・軍の忠誠・作り手の規模・財政）・旗 WarExitFromCapacity（名簿 11・296）。
+読み手の grep（SimCore・Runner・App・Display・Tests・scripts・POB_COEF・SaveGame）：BondConfMin は CapitalMarket.cs だけ。OpportunityFactorFloor は Territory.cs と Instruments.cs:1979 と試験 OpportunityUnempOnceTests（0.1 を自分の定数で持つ＝名前を読まない）と scripts/instruments の過去の突然変異の台本（c289mu・c290u4・c291uf・c295u5 の mut_repl.py＝過去の線の使い捨て・実行しない）。InsuranceCoverageCap は EconomyStep.cs だけ。POB_COEF・SaveGame に出る名前は消さない（係数は消さない・const だけ消す）。ExchangeRateFloor・WarCasualtyCapPerMonth・CollapseScore は残す。
+他の線との重なり（㉞）：ep は LandSale.cs 系・pg は Coefficients.p08・GameViewModel.Politics.cs・RetiredNameRosterTests。EconomyStep.cs に触れるのは c0 だけ。重ならない。Instruments.cs は c0 が 1979〜1983 だけ。
+
+浮動小数の順序が変わる箇所（紙の台本）：
+ - CrownParliament.cs:56（pc - x → pc×(1-x)）。門が基線で 0 回開く＝旧と新の食い違いの数 0。門が開いた盤面（試験）では丸めが違う（試験は式の形で期待を書く）。
+ - Territory.cs:139 と :133 は Max を外すだけで掛ける順は同じ（wagePull*land*push*hous の順を保つ）。食い違い 0。
+ - 他は Clamp・Min・Max の下端・上端を外すだけで計算の順は変えない。範囲内の値は同じビット。
+ 非有限が入った時だけ旧と新が違う（Clamp は NaN を通し Clamp01 は 0 へ倒す）。基線に非有限は無い（保存則の止める線）。
+
+[3] 足す試験（PriceOfBread.Tests/CeilingStage0Tests.cs・新規）と突然変異
+ T1 SeedTension は 0〜100 の外と非有限を例外で断り、0・5・60・100 は通して初期の理由 1 本に置く。突然変異 M1：検査を外す → T1 赤。
+ T2 world.json の rivalries 全組が 0〜100（WorldData.Setup()）。件数の下限（11）も確かめる。突然変異 M2：検査を 0〜30 に狭めるのではなく、試験側で 61 の組を足した写しを渡す形は取らない＝T2 は T1 の検査と同じ範囲で独立に Assert。
+ T3 議会の統制力の押し戻し（CrownParliament.cs:56）：盤面を試験の中で置き（王権あり・crown>rep・正統性 0.5）、押し戻した後の統制力 = 前×(1-率×差×正統性) と、統制力 0 から負にならないこと、統制力が大きいほど下げ幅が大きい（掛け算の形）ことを確かめる。突然変異 M3：符号を反す（pc×(1+x)）→ T3 赤。
+ T4 緊張の上：AddTension が 200 で止まる番人は既存（名簿 403 は触れない）。
+ 試験の書き換え：OpportunityUnempOnceTests は名前を読まない（0.1 を自分の定数で持つ）＝書き換え 0 件の予言。ソースを走査する番人（㉘ の束）の点検：新しい MoneyStock( は増やさない（現在 Bank 1・Credit 1・CapitalMarket 8 ほか）・route_anchors.tsv の鍵の行は触れない・工業化度の読み手は増やさない・WriterRatchetTests の宣言の表は触れない（書き換え 0 件の予言）。T3 が盤面を置けない時は、同じ式を呼べる口を足さずに、その旨を報告して T3 を外す（旗や口を足して形を歪めない）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ --grown-ok なし（成績表の行は増えない）・--added-tables なし・--cost-allow なし（推定は変えない）・--tests-delta は +3〜4（CeilingStage0Tests.cs の本数）。計器の表の鍵のずれ（定数の宣言行の削除による呼んだ行の変化）は既知の揺れ＝腕 Z を全部の表で回す。素の 5 種と計器つき 10 種が m2163 と名乗り行を除いて全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。不一致なら段 2 でどの行が効いたかを読み、その行を挙動として名簿へ返して外す（この線は保留）。外すと決めた行も腕の前に決めた予言どおり：d・e・h・i・j は基線で届かない根拠が表で読めた行、a・c・f・g・b は物差しの範囲から読んだ行。
+ 突然変異は M1・M3 の 2 本（作者の指示）。T2 は M1 とは別に、world.json の値を壊す突然変異は取らない（データ側の検査のため）。
+ 自前の恒等の判定・フルスイートの回数：全試験（SKIPINS=1）を最後の形で 1 回。
