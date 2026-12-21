@@ -1,5 +1,6 @@
 # (2183) c335rf（(2144) c324rs の写し）trx を試験のクラスごとの合格と不合格の数へ。使い方: python -I -X utf8 trxsum.py <突然変異> <trx>  → 突然変異\tクラス\t合格\t不合格\t赤か緑
 import re, sys
+sys.stdout.reconfigure(newline='\n')   # measurements/ は LF
 from collections import defaultdict
 mu, path = sys.argv[1], sys.argv[2]
 t = open(path, encoding='utf-8-sig').read()
