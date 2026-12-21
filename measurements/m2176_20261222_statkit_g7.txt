@@ -1,0 +1,20 @@
+G7（読み手の段）：ST="wars warcount natcount"・INS=keep_2167/base_ins・成績表 b10_20261221_m2167_ins・出力 D:/PoB_work/c333st_work/g7（新）と g7old（m2167/read_m2167.sh・突然変異＝段を足さない写し）
+== 新（c333st/read_m2167.sh）stages.txt
+wars rc=0 03:41:25 03:41:25
+natcount rc=1 03:41:25 03:41:25
+warcount rc=3 03:41:25 03:41:25
+seedtab rc=0 03:41:25 03:41:25
+base rc=skip 03:41:25 03:41:25
+出力のファイル： args.txt card_difflines.txt cost.txt natcount.txt seedtab.tsv stages.txt stop1330_base.txt stop1330_n1.txt stop906_base.txt stop906_n1.txt warcount.txt wars.txt
+seedtab.tsv の頭：
+# statkit seedtab タグ=M 成績表=b10_20261221_m2167_ins 種=1..10
+# 欠け：warcount.txt の [腕] W1・stop906.txt・hol_v4.txt・popjump.txt・gdp_zero10.txt
+# 照合 6 戦争の数の和＝wars.txt の TOTAL：緑（3509 / 3509）
+# 照合 2 成績表の sha256 が args.txt の CARD と一致
+# 照合 1・3・4：緑（起点 1・ハーネス不合格 2/10・exact と near の平均は〈揺れ:〉と 0.1 以内で 10 種）
+== 旧（m2167/read_m2167.sh）stages.txt
+wars rc=0 03:41:40 03:41:41
+natcount rc=1 03:41:40 03:41:41
+warcount rc=3 03:41:40 03:41:41
+出力のファイル： args.txt card_difflines.txt cost.txt natcount.txt stages.txt stop1330_base.txt stop1330_n1.txt stop906_base.txt stop906_n1.txt warcount.txt wars.txt
+G7：新は seedtab.tsv が出て stages.txt に seedtab の rc の行がある＝緑／旧は seedtab.tsv が無い＝赤（突然変異で赤）

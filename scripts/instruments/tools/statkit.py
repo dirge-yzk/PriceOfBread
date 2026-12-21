@@ -1,0 +1,662 @@
+# (2176) 統計の道具：種ごとの値の表（seedtab）・基線の表（base）・2 組の比べ（cmp・記録）・稀な事の 1 行（rare）・自分の確かめ（selftest）。
+# 設計：D:/PoB_work/spare_1205/root1221_statkit.md（版 2）。作者 2026-11-16 の決まり①のとおり、cmp と rare は記録の道具で、比べの結果で終了コードを変えない。
+# 終了コード 1 は入力の整合（照合の不一致・事前登録の祖先の関係・タグと組の不一致）と selftest の不合格だけに使う。
+# 使い方（python -I -X utf8）:
+#   statkit.py seedtab <成績表> <読み手の出力のフォルダ か -> <種の起点> <タグ>     表を標準出力へ（A-4 の照合に 1 つでも合わなければ 1・表は出さない）
+#   statkit.py base -o <基線の表の出力> -s <最小の変化の表の出力> [-n <表の頭に書く注>…] <基線の名> <半分の表> [<半分の表>]   （半分の表のタグ M・S11 は基線の名＋組へ付け替える）
+#   statkit.py cmp [--repo <git の根>] <事前登録のコミット>:<道> <腕の成績表の道> <腕の半分の表…> -- <基線の半分の表…>
+#   statkit.py rare <事象の名> <腕の半分の表…> -- <前の基線の半分の表…>
+#   statkit.py selftest                                                           既知の盤の値を当てる（外のファイルを読まない）
+# 表（タブ区切り・UTF-8・LF）：タグ・種・値の名・値・出どころ。先頭が # の行は注。種が ALL の行は和だけの値（base の最小の変化の表には入れない）。
+import sys, os, re, math, itertools, random, hashlib, subprocess, tempfile, shutil
+
+ALPHA = 0.05      # 水準（統計の物差し）
+POWER = 0.80      # 8 割で拾う（統計の物差し）
+EPS_EQ = 1e-9
+
+
+# ---------------------------------------------------------------- t の分布
+def _betacf(a, b, x):
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    if abs(d) < tiny: d = tiny
+    d = 1.0 / d; h = d
+    for m in range(1, 400):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny: d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny: c = tiny
+        d = 1.0 / d; h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < tiny: d = tiny
+        c = 1.0 + aa / c
+        if abs(c) < tiny: c = tiny
+        d = 1.0 / d; dl = d * c; h *= dl
+        if abs(dl - 1.0) < 1e-15: break
+    return h
+
+
+def _ibeta(a, b, x):
+    if x <= 0.0: return 0.0
+    if x >= 1.0: return 1.0
+    lb = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log(1.0 - x)
+    if x < (a + 1.0) / (a + b + 2.0): return math.exp(lb) * _betacf(a, b, x) / a
+    return 1.0 - math.exp(lb) * _betacf(b, a, 1.0 - x) / b
+
+
+def t_cdf(t, df):
+    x = df / (df + t * t)
+    tail = 0.5 * _ibeta(df / 2.0, 0.5, x)      # 片側の裾
+    return 1.0 - tail if t > 0 else tail
+
+
+def t_upper(p, df):
+    """上側の確率 p の点（t の上側 p 点）。二分法。"""
+    lo, hi = 0.0, 1e4
+    if p > 0.5: return -t_upper(1.0 - p, df)
+    for _ in range(300):
+        mid = (lo + hi) / 2.0
+        if 1.0 - t_cdf(mid, df) > p: lo = mid
+        else: hi = mid
+    return (lo + hi) / 2.0
+
+
+def mde(sd, n1, n2, alpha=ALPHA, two_sided=True):
+    """見分けられる最小の変化＝(t の上側 α／2 点＋t の上側 20% 点)×標準偏差×√(1/n1＋1/n2)・自由度 n1＋n2−2。"""
+    df = n1 + n2 - 2
+    ta = t_upper(alpha / 2.0 if two_sided else alpha, df)
+    return (ta + t_upper(1.0 - POWER, df)) * sd * math.sqrt(1.0 / n1 + 1.0 / n2)
+
+
+def zero_upper(n):
+    """0 件のときの片側 95% の上限 1−0.05^(1/n)。"""
+    return 1.0 - ALPHA ** (1.0 / n)
+
+
+def rare_min(n_total=20, alpha=ALPHA):
+    """10 種対 10 種の並べ替えで、0 でない種が全て片方の組に寄った時の片側 p（m 個＝C(20−m,10−m)÷C(20,10)）が水準を下回る最小の m。"""
+    h = n_total // 2
+    for m in range(1, h + 1):
+        if math.comb(n_total - m, h - m) / math.comb(n_total, h) < alpha: return m
+    return h
+
+
+# ---------------------------------------------------------------- 並べ替えの比べ
+def perm_p(a, b, tail, rng_seed=1221, a_level=ALPHA):
+    """腕 a と基線 b の平均の差（a−b）の並べ替え p。tail＝'up'（a が大きい側）・'down'・'two'。
+    10 種対 10 種は全数の数え上げ（乱数を使わない）・それ以外は乱数の並べ替え（回数は水準から導く・種は固定）。"""
+    n1, n2 = len(a), len(b)
+    pool = list(a) + list(b); tot = sum(pool); n = n1 + n2
+    obs = sum(a) / n1 - sum(b) / n2
+    scale = max(1.0, max(abs(x) for x in pool))
+    tol = EPS_EQ * scale
+
+    def diff_of(sum_a):
+        return sum_a / n1 - (tot - sum_a) / n2
+
+    def hit(d):
+        if tail == 'up': return d >= obs - tol
+        if tail == 'down': return d <= obs + tol
+        return abs(d) >= abs(obs) - tol
+
+    cnt = 0
+    if n1 == 10 and n2 == 10 or (n <= 12 and n1 <= 6):
+        total = 0
+        for c in itertools.combinations(range(n), n1):
+            total += 1
+            if hit(diff_of(sum(pool[i] for i in c))): cnt += 1
+        return cnt / total, total, 'exact'
+    iters = int(100 * (1 - a_level) / a_level) + 1
+    rng = random.Random(rng_seed)
+    idx = list(range(n)); cnt = 0
+    for _ in range(iters):
+        rng.shuffle(idx)
+        if hit(diff_of(sum(pool[i] for i in idx[:n1]))): cnt += 1
+    return (cnt + 1) / (iters + 1), iters, 'random'
+
+
+def mean_sd(v):
+    n = len(v); m = sum(v) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in v) / (n - 1)) if n > 1 else 0.0
+    return m, sd
+
+
+def pooled_t(a, b):
+    n1, n2 = len(a), len(b)
+    m1, s1 = mean_sd(a); m2, s2 = mean_sd(b)
+    sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2)
+    sp = math.sqrt(sp2)
+    t = (m1 - m2) / (sp * math.sqrt(1.0 / n1 + 1.0 / n2)) if sp > 0 else 0.0
+    return t, sp
+
+
+# ---------------------------------------------------------------- 表の読み書き
+class CheckError(Exception):
+    pass
+
+
+def read_table(path):
+    rows = []
+    with open(path, 'rb') as f:
+        for ln in f.read().decode('utf-8').split('\n'):
+            ln = ln.rstrip('\r')
+            if not ln or ln.startswith('#'): continue
+            p = ln.split('\t')
+            if len(p) < 5: raise CheckError('表の列が 5 つに足りない: %s: %s' % (path, ln[:60]))
+            rows.append(p)
+    return rows
+
+
+def table_values(rows):
+    """{タグ: {値の名: {種(int): float}}}（種が ALL の行は {値の名: {'ALL': float}}）。"""
+    out = {}
+    for tag, seed, name, val, _src in rows:
+        out.setdefault(tag, {}).setdefault(name, {})[int(seed) if seed != 'ALL' else 'ALL'] = float(val)
+    return out
+
+
+# ---------------------------------------------------------------- seedtab
+def _read(path):
+    with open(path, 'rb') as f:
+        return f.read().decode('utf-8')
+
+
+def _kn(text, pat):
+    m = re.search(pat, text, re.M)
+    if not m: raise CheckError('成績表に行が無い: ' + pat)
+    return int(m.group(1)), int(m.group(2))
+
+
+def parse_card(card_text, cost_text):
+    """成績表と .cost から種ごとの値と和の値を読む。返り値：(seed0, seeds, vals{name:{seed:val}}, sums{name:val}, facts)"""
+    m = re.search(r'seeds (\d+)\.\.(\d+)', card_text.split('\n', 1)[0])
+    if not m: raise CheckError('成績表の先頭行に seeds a..b が無い')
+    s0, s1 = int(m.group(1)), int(m.group(2))
+    seeds = list(range(s0, s1 + 1))
+    brk_k, brk_n = _kn(card_text, r'^破綻（未完走）: (\d+)/(\d+)')
+    hk, hn = _kn(card_text, r'^ハーネス不合格を含む試合: (\d+)/(\d+)')
+    fail = set()
+    lines = card_text.split('\n')
+    i0 = next((i for i, l in enumerate(lines) if l.startswith('ハーネスの内訳')), None)
+    if i0 is not None:
+        for l in lines[i0 + 1:]:
+            if not l.strip(): break
+            if l.strip().startswith('× '):
+                for s in re.findall(r'seed(\d+)=', l): fail.add(int(s))
+    for l in lines:
+        mm = re.match(r'^\s*└ seed=(\d+):', l)
+        if mm: fail.add(int(mm.group(1)))
+    vals = {'harness_fail': {s: (1.0 if s in fail else 0.0) for s in seeds}}
+    # .cost：忠実度の種ごとの値・揺れ・推定
+    ex, ne = {}, {}
+    for mm in re.finditer(r'^\s*seed(\d+)\texact (\S+)\tnear (\S+)\s*$', cost_text, re.M):
+        s = int(mm.group(1))
+        ex[s] = float(mm.group(2)); ne[s] = float(mm.group(3))     # NaN は float('nan')
+    vals['exact'] = ex; vals['near'] = ne
+    mm = re.search(r'^揺れ: (\d+)種の平均 exact (\S+?)（.*?near (\S+?)（', cost_text, re.M)
+    if not mm: raise CheckError('.cost に〈揺れ:〉の行が無い')
+    sway = (int(mm.group(1)), float(mm.group(2)), float(mm.group(3)))
+    ce = re.search(r'^推定の計算量（1試合）: ([\d.]+) 秒', cost_text, re.M)
+    sums = {'breakdown_k': float(brk_k), 'breakdown_n': float(brk_n)}
+    if ce: sums['cost_est_seconds'] = float(ce.group(1))
+    facts = {'harness_k': hk, 'harness_n': hn, 's0': s0, 's1': s1, 'sway': sway, 'card_lines': len([l for l in card_text.encode('utf-8').split(b'\n') if b'SOURCE-HASH' not in l])}
+    return s0, seeds, vals, sums, facts
+
+
+def parse_reader(rd, seeds):
+    """読み手の出力のフォルダから種ごとの値を読む。欠けたファイルは missing に積む。返り値：(vals, sums, checks[(名, 合うか, 文)], missing)"""
+    vals, sums, checks, missing = {}, {}, [], []
+
+    def get(name):
+        p = os.path.join(rd, name)
+        if not os.path.isfile(p): missing.append(name); return None
+        return _read(p)
+
+    wt = get('wars.txt'); wc = get('warcount.txt')
+    if wt is not None:
+        w = {int(a): float(b) for a, b in re.findall(r'^seed (\d+) wars=(\d+)', wt, re.M)}
+        vals['wars'] = w
+        mm = re.search(r'^TOTAL .*?wars=(\d+)', wt, re.M)
+        if mm: checks.append(('6 戦争の数の和＝wars.txt の TOTAL', int(sum(w.values())) == int(mm.group(1)), '%d / %s' % (sum(w.values()), mm.group(1))))
+        if wc is not None:
+            mm = re.search(r'\[腕\].*?W1 戦争の行 (\d+)', wc, re.S)
+            if mm: checks.append(('5 戦争の数の和＝warcount の W1（腕）', int(sum(w.values())) == int(mm.group(1)), '%d / %s' % (sum(w.values()), mm.group(1))))
+            else: missing.append('warcount.txt の [腕] W1')
+    sx = get('stop906.txt')
+    if sx is not None:
+        mm = re.search(r'英の国債の不履行（累計の最大）種ごと \[(.*?)\]・不履行のあった種 (\d+)/(\d+)', sx)
+        if mm:
+            lst = [float(x) for x in mm.group(1).split(',')]
+            vals['uk_default'] = {s: lst[i] for i, s in enumerate(seeds[:len(lst)])}
+            checks.append(('8 英の国債の不履行が 0 でない種の数＝stop906 の〈不履行のあった種〉', sum(1 for x in lst if x != 0) == int(mm.group(2)) and len(lst) == int(mm.group(3)), '%d / %s' % (sum(1 for x in lst if x != 0), mm.group(2))))
+        else: missing.append('stop906.txt の不履行の行')
+    nt = get('natcount.txt')
+    if nt is not None:
+        d = {}; ssum = None
+        for l in nt.split('\n'):
+            p = l.split('\t')
+            if len(p) >= 5 and p[0].isdigit(): d[int(p[0])] = float(p[4])
+            elif len(p) >= 5 and p[0] == 'SUM': ssum = float(p[4])
+        vals['nation_default'] = d
+        if ssum is not None: checks.append(('7 国債の不履行の国の和＝natcount の SUM の defaults_arm', abs(sum(d.values()) - ssum) < 1e-9, '%g / %g' % (sum(d.values()), ssum)))
+    hl = get('hol_v4.txt')
+    if hl is not None:
+        cnt = {s: 0.0 for s in seeds}
+        for mm in re.finditer(r'^\s*\[[^\]\n]*・1/10\] s(\d+) ', hl, re.M):
+            s = int(mm.group(1))
+            if s in cnt: cnt[s] += 1
+        vals['hollow_1_10'] = cnt
+        mm = re.search(r'^## ピークの1/10 未満: (\d+) 件', hl, re.M)
+        if mm: checks.append(('9 空洞化の件の和＝hol_v4 の〈ピークの1/10 未満: n 件〉', int(sum(cnt.values())) == int(mm.group(1)), '%d / %s' % (sum(cnt.values()), mm.group(1))))
+    pj = get('popjump.txt')
+    if pj is not None:
+        cnt = {s: 0.0 for s in seeds}; inb = False; hdr = None
+        for l in pj.split('\n'):
+            if l.startswith('B\t'):
+                inb = True; mm = re.search(r'行 (\d+)', l); hdr = int(mm.group(1)) if mm else None; continue
+            if re.match(r'^\S', l): inb = False
+            if inb:
+                mm = re.match(r'^\s+行\t種 (\d+)\t', l)
+                if mm and int(mm.group(1)) in cnt: cnt[int(mm.group(1))] += 1
+        vals['pop_jump_rows'] = cnt
+        if hdr is not None: checks.append(('10 人口の跳びの行の和＝popjump の B の見出しの〈行 n〉', int(sum(cnt.values())) == hdr, '%d / %d' % (sum(cnt.values()), hdr)))
+    gz = get('gdp_zero10.txt')
+    if gz is not None:
+        mm = re.search(r'区間 (\d+)・国×四半期 (\d+)', gz)
+        if mm: sums['gdp_zero_spans'] = float(mm.group(1)); sums['gdp_zero_nation_quarters'] = float(mm.group(2))
+    return vals, sums, checks, missing
+
+
+def build_seedtab(card_path, reader_dir, seed0_arg, tag, card_text=None, cost_text=None):
+    """表の行（文字列のリスト）を返す。照合が 1 つでも合わなければ CheckError（緩めない）。"""
+    card_text = _read(card_path) if card_text is None else card_text
+    if cost_text is None:
+        cp = card_path + '.cost'
+        cost_text = _read(cp) if os.path.isfile(cp) else ''
+    s0, seeds, vals, sums, facts = parse_card(card_text, cost_text)
+    bad, notes, cards = [], [], os.path.basename(card_path)
+    # 成績表との照合 1〜4
+    if s0 != int(seed0_arg): bad.append('1 成績表の先頭行の seeds の起点 %d と引数の種の起点 %s が違う' % (s0, seed0_arg))
+    hset = sum(1 for s in seeds if vals['harness_fail'][s] > 0)
+    if hset != facts['harness_k']: bad.append('3 種ごとのハーネス不合格の和 %d と成績表の〈ハーネス不合格を含む試合〉の k %d が違う' % (hset, facts['harness_k']))
+    if facts['harness_n'] != len(seeds): bad.append('3 ハーネスの分母 %d と種の数 %d が違う' % (facts['harness_n'], len(seeds)))
+    n_sway, em, nm = facts['sway']
+    exv = [v for s, v in sorted(vals['exact'].items()) if not math.isnan(v)]
+    nev = [v for s, v in sorted(vals['near'].items()) if not math.isnan(v)]
+    if len(exv) != n_sway or len(nev) != n_sway: bad.append('4 NaN を外した種の数 exact %d・near %d が〈揺れ:〉の N %d と違う' % (len(exv), len(nev), n_sway))
+    elif n_sway > 0:
+        if abs(sum(exv) / n_sway - em) > 0.1 + 1e-9: bad.append('4 exact の平均 %.4f と〈揺れ:〉の %.1f の差が 0.1 を超える' % (sum(exv) / n_sway, em))
+        if abs(sum(nev) / n_sway - nm) > 0.1 + 1e-9: bad.append('4 near の平均 %.4f と〈揺れ:〉の %.1f の差が 0.1 を超える' % (sum(nev) / n_sway, nm))
+    if sorted(vals['exact']) != seeds: bad.append('4 .cost の種ごとの忠実度の種 %s が成績表の種と違う' % sorted(vals['exact']))
+    checks = []
+    missing = []
+    if reader_dir != '-':
+        r_vals, r_sums, checks, missing = parse_reader(reader_dir, seeds)
+        vals.update(r_vals); sums.update(r_sums)
+        ap = os.path.join(reader_dir, 'args.txt')
+        if os.path.isfile(ap):
+            mm = re.search(r'\bSB=(\d+)', _read(ap))
+            if mm and int(mm.group(1)) != s0: bad.append('1 読み手の args.txt の SB %s と成績表の起点 %d が違う' % (mm.group(1), s0))
+            mm = re.search(r'\bCARD=(\S+)', _read(ap))
+            if mm and os.path.isfile(mm.group(1)):
+                if hashlib.sha256(open(mm.group(1), 'rb').read()).hexdigest() != hashlib.sha256(card_text.encode('utf-8')).hexdigest():
+                    bad.append('2 読み手が当てた成績表（args.txt の CARD）と渡した成績表の sha256 が違う')
+                else: notes.append('2 成績表の sha256 が args.txt の CARD と一致')
+            else:
+                dp = os.path.join(reader_dir, 'card_difflines.txt')
+                if os.path.isfile(dp):
+                    parts = _read(dp).split()
+                    if len(parts) >= 2 and int(parts[1]) != facts['card_lines']: bad.append('2 card_difflines の成績表の行数 %s と渡した成績表の行数 %d が違う' % (parts[1], facts['card_lines']))
+                    else: notes.append('2 成績表の行数 %d が card_difflines と一致（CARD の道が無いので行数で照合）' % facts['card_lines'])
+                else: missing.append('card_difflines.txt（照合 2）')
+        else: missing.append('args.txt（照合 1 の SB と 2）')
+        for name, ok, txt in checks:
+            if not ok: bad.append('%s が合わない（%s）' % (name, txt))
+    if bad: raise CheckError('照合の不一致 %d 件：\n  ' % len(bad) + '\n  '.join(bad))
+    out = ['# statkit seedtab タグ=%s 成績表=%s 種=%d..%d' % (tag, cards, seeds[0], seeds[-1])]
+    if reader_dir == '-': out.append('# 欠け：読み手の出力が無い（成績表と .cost の値だけ）＝戦争・英の不履行・国債の不履行の国・空洞化・人口の跳び・GDP 0 の続きは入っていない')
+    elif missing: out.append('# 欠け：' + '・'.join(missing))
+    for n, okk, txt in checks: out.append('# 照合 %s：緑（%s）' % (n, txt))
+    for n in notes: out.append('# 照合 %s' % n)
+    out.append('# 照合 1・3・4：緑（起点 %d・ハーネス不合格 %d/%d・exact と near の平均は〈揺れ:〉と 0.1 以内で %d 種）' % (s0, facts['harness_k'], facts['harness_n'], n_sway))
+    srcs = {'harness_fail': '成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行', 'exact': '.cost の忠実度の種ごとの値', 'near': '.cost の忠実度の種ごとの値',
+            'wars': 'wars.txt', 'uk_default': 'stop906.txt', 'nation_default': 'natcount.txt の defaults_arm', 'hollow_1_10': 'hol_v4.txt の 1/10 の行（例外の名簿の行を除く）', 'pop_jump_rows': 'popjump.txt の B の行'}
+    for name in ['harness_fail', 'exact', 'near', 'wars', 'uk_default', 'nation_default', 'hollow_1_10', 'pop_jump_rows']:
+        if name not in vals: continue
+        for s in seeds:
+            v = vals[name].get(s)
+            if v is None or (isinstance(v, float) and math.isnan(v)): continue
+            out.append('\t'.join([tag, str(s), name, repr(float(v)) if name in ('exact', 'near') else '%d' % v if float(v).is_integer() else repr(float(v)), srcs[name]]))
+    for name, v in sums.items():
+        out.append('\t'.join([tag, 'ALL', name, '%g' % v, '成績表・.cost・読み手の和']))
+    return out
+
+
+# ---------------------------------------------------------------- base
+SKIP_VALUES = {'pop_jump_rows'}  # 0/1 や稀な値は自動で稀な事の行へ回る（ここは手で外す物だけ）
+
+
+def build_base(tab_rows, baseline):
+    """20 種の表の行と最小の変化の表の行を返す。"""
+    vals = {}
+    for tag, seed, name, val, _s in tab_rows:
+        if seed == 'ALL': continue
+        vals.setdefault(name, {})[int(seed)] = float(val)
+    seeds = sorted({s for v in vals.values() for s in v})
+    n_seeds = len(seeds)
+    m_rare = rare_min(n_seeds if n_seeds % 2 == 0 else n_seeds + 1) if n_seeds >= 4 else n_seeds
+    lines = ['# statkit base 基線=%s 種の数=%d（%s）' % (baseline, n_seeds, ','.join(str(s) for s in seeds)),
+             '# この表は 1 値で読む時の水準 5%。事前登録に k 個の値を書いた時は水準 5%÷k で、cmp がその水準の最小の変化を自分の頭に印字する',
+             '# 式：(t の上側 α／2 点＋t の上側 20%% 点)×標準偏差×√(1/n1＋1/n2)（自由度 n1＋n2−2・標準偏差はこの基線の種だけから・前の基線の値を読まない）。稀な事へ回す下限 m=%d（10 種対 10 種の並べ替えで 0 でない種が全て片方に寄った時の片側 p が水準を下回る最小の数）' % m_rare,
+             '値の名\t種の数\t平均\t標準偏差\t最小の変化（10 対 10）\tその割合\t最小の変化（20 対 20）\tその割合\t0 でない種の数']
+    for name in sorted(vals):
+        v = [vals[name][s] for s in seeds if s in vals[name]]
+        n = len(v); nz = sum(1 for x in v if x != 0)
+        m, sd = mean_sd(v)
+        if set(v) <= {0.0, 1.0} or nz < m_rare:
+            lines.append('%s\t%d\t%.6g\t-\t稀な事の行で読む\t-\t稀な事の行で読む\t-\t%d' % (name, n, m, nz)); continue
+        d10 = mde(sd, 10, 10); d20 = mde(sd, 20, 20)
+        r10 = ('%.4g' % (d10 / abs(m))) if m != 0 else '-'
+        r20 = ('%.4g' % (d20 / abs(m))) if m != 0 else '-'
+        lines.append('%s\t%d\t%.6g\t%.6g\t%.6g\t%s\t%.6g\t%s\t%d' % (name, n, m, sd, d10, r10, d20, r20, nz))
+    return lines
+
+
+# ---------------------------------------------------------------- cmp
+def _git(repo, *args):
+    p = subprocess.run(['git', '-C', repo] + list(args), capture_output=True)
+    return p.returncode, p.stdout.decode('utf-8', 'replace'), p.stderr.decode('utf-8', 'replace')
+
+
+def run_cmp(repo, prereg_ref, card_path, arm_tabs, base_tabs, out):
+    """入力の整合を確かめ、合えば値ごとの記録の行を out へ書く。合わなければ CheckError。"""
+    if ':' not in prereg_ref: raise CheckError('事前登録は <コミット>:<道> の形で渡す')
+    pc, pp = prereg_ref.split(':', 1)
+    rc, pfull, er = _git(repo, 'rev-parse', '--verify', pc + '^{commit}')
+    if rc != 0: raise CheckError('事前登録のコミットが git に無い: ' + pc)
+    pfull = pfull.strip()
+    rc, body_raw, er = _git(repo, 'show', '%s:%s' % (pfull, pp))
+    if rc != 0: raise CheckError('事前登録のファイルがコミットに無い: ' + prereg_ref)
+    sha = hashlib.sha256(body_raw.encode('utf-8')).hexdigest()
+    rc, logout, er = _git(repo, 'log', '--diff-filter=A', '--format=%H', '--', card_path)
+    adds = [x for x in logout.split() if x]
+    if not adds: raise CheckError('腕の成績表がまだコミットされていない＝成績表を先にコミットしてから: ' + card_path)
+    addc = adds[-1]
+    if addc == pfull: raise CheckError('事前登録のコミットと腕の成績表を足したコミットが同じ＝事前登録が先ではない')
+    rc, _o, _e = _git(repo, 'merge-base', '--is-ancestor', pfull, addc)
+    if rc != 0: raise CheckError('事前登録のコミット %s が腕の成績表を足したコミット %s の祖先でない' % (pfull[:9], addc[:9]))
+    rc, _o, _e = _git(repo, 'diff', '--quiet', pfull, addc, '--', pp)
+    if rc != 0: raise CheckError('事前登録のファイルが事前登録のコミットから成績表を足したコミットまでの間に変わった')
+    prow = []
+    for ln in body_raw.split('\n'):
+        ln = ln.rstrip('\r')
+        if not ln.strip() or ln.startswith('#'): continue
+        p = ln.split('\t')
+        if len(p) != 4 or p[1] not in ('上', '下', '両'): raise CheckError('事前登録の行は〈値の名・悪い向き（上／下／両）・組・基線の名〉の 4 列のタブ区切り: ' + ln[:60])
+        prow.append(p)
+    if not prow: raise CheckError('事前登録に行が無い')
+    arm, base = {}, {}
+    for t in arm_tabs:
+        for tag, d in table_values(read_table(t)).items():
+            for nm, sv in d.items(): arm.setdefault(tag, {}).setdefault(nm, {}).update(sv)
+    for t in base_tabs:
+        for tag, d in table_values(read_table(t)).items():
+            for nm, sv in d.items(): base.setdefault(tag, {}).setdefault(nm, {}).update(sv)
+    k = len(prow); a = ALPHA / k
+    out.append('# statkit cmp（記録の道具・採否の門にしない＝作者 2026-11-16 の決まり①）')
+    out.append('# 事前登録 %s（sha256 %s）・祖先の関係：緑（%s が %s の祖先）・腕の成績表を足したコミット %s' % (pc + ':' + pp, sha, pfull[:9], addc[:9], addc[:9]))
+    out.append('# 防げない穴：線が手元で腕を先に回して結果を見てから事前登録をコミットし、その後で成績表をコミットする形は祖先の関係では見分けられない＝今の決まり（README の⑥・★(685)）に任せる')
+    out.append('# k=%d・1 つの値の水準 a=%.5f（0.05÷k）・悪い向きが上か下の値は片側 p を a で・両の値は両側 p を a で読む・10 種対 10 種は全数の数え上げ・それ以外は乱数の並べ替え（種を固定）' % (k, a))
+    for nm, dr, grp, bn in prow:
+        groups = grp.split('+')
+        arm_vals, base_vals = [], []
+        for g in groups:
+            if g not in ('M', 'S11'): raise CheckError('事前登録の組は M・S11・M+S11 のどれか: ' + grp)
+            if g not in arm: raise CheckError('腕の半分の表のタグに組 %s が無い（タグ %s）' % (g, sorted(arm)))
+            bt = bn + g
+            if bt not in base: raise CheckError('基線の半分の表のタグに %s が無い（タグ %s）' % (bt, sorted(base)))
+            if nm not in arm[g]: raise CheckError('腕の表に値 %s が無い（組 %s）' % (nm, g))
+            if nm not in base[bt]: raise CheckError('基線の表に値 %s が無い（%s）' % (nm, bt))
+            arm_vals += [v for s, v in sorted(arm[g][nm].items()) if s != 'ALL']
+            base_vals += [v for s, v in sorted(base[bt][nm].items()) if s != 'ALL']
+    for tg in list(arm):
+        if tg not in ('M', 'S11'): raise CheckError('腕の半分の表のタグ %s が組（M・S11）でない' % tg)
+    for tg in list(base):
+        if not any(tg == r[3] + g for r in prow for g in r[2].split('+')): raise CheckError('基線の半分の表のタグ %s が事前登録の基線の名と組に合わない' % tg)
+    for nm, dr, grp, bn in prow:
+        arm_vals, base_vals = [], []
+        for g in grp.split('+'):
+            arm_vals += [v for s, v in sorted(arm[g][nm].items()) if s != 'ALL']
+            base_vals += [v for s, v in sorted(base[bn + g][nm].items()) if s != 'ALL']
+        n1, n2 = len(arm_vals), len(base_vals)
+        m1, _s1 = mean_sd(arm_vals); m0, _s0 = mean_sd(base_vals)
+        t, sp = pooled_t(arm_vals, base_vals)
+        two = (dr == '両')
+        tail = 'two' if two else ('up' if dr == '上' else 'down')
+        p, nperm, how = perm_p(arm_vals, base_vals, tail, a_level=a)
+        d = mde(sp, n1, n2, alpha=a, two_sided=two)
+        if p <= a:
+            lab = '記録：動いた（両側・%s）' % ('増' if m1 > m0 else '減') if two else '記録：動いた・悪い向き'
+        else:
+            p_good, _n, _h = perm_p(arm_vals, base_vals, 'down' if tail == 'up' else 'up', a_level=a) if not two else (1.0, 0, '')
+            lab = '記録：動いた・良い向き' if (not two and p_good <= a) else '記録：見分けられない'
+        form = '' if (n1, n2) == (10, 10) or (n1, n2) == (20, 20) else '・未試験の形（%d 対 %d）' % (n1, n2)
+        out.append('%s\t組=%s\t悪い向き=%s\t腕 %.6g・基線 %.6g・差 %.6g\tp=%.6g（%s %d 通り）\t束ねた t=%.4g\t水準 a=%.5f での最小の変化 %.6g\t%s%s' % (nm, grp, dr, m1, m0, m1 - m0, p, '全数' if how == 'exact' else '乱数', nperm, t, a, d, lab, form))
+    return out
+
+
+# ---------------------------------------------------------------- rare
+def run_rare(name, arm_tabs, prev_tabs):
+    def count(tabs):
+        k = n = 0
+        for t in tabs:
+            for _tag, d in table_values(read_table(t)).items():
+                if name in d:
+                    for s, v in d[name].items():
+                        if s == 'ALL': continue
+                        n += 1; k += 1 if v != 0 else 0
+        return k, n
+
+    k, n = count(arm_tabs); k0, n0 = count(prev_tabs)
+    if n == 0: raise CheckError('腕の表に値 %s が無い' % name)
+
+    def one(kk, nn):
+        if nn == 0: return '-'
+        return ('0/%d＝率は %.3f 未満' % (nn, zero_upper(nn))) if kk == 0 else '%d/%d' % (kk, nn)
+    return '%s：腕 %s・前の基線 %s' % (name, one(k, n), one(k0, n0))
+
+
+# ---------------------------------------------------------------- selftest
+CARD_OK = """=== バッチ自己対戦 seeds 1..3（各668四半期）===
+破綻（未完走）: 0/3
+ハーネス不合格を含む試合: 2/3
+ハーネスの内訳（合格しなかった検査）:
+  △ ある検査：3/3　seed1=実測1
+  × 検査甲：1/3　seed1=実測3　seed3=実測2
+  × 検査乙：1/3　seed1=実測4
+
+要注意フラグ（1件）:
+  ⚠ 破綻の写し：1/3
+  └ seed=2: 不明
+
+=== ゲート0 ===
+"""
+COST_OK = """推定の計算量（1試合）: 100.5 秒
+忠実度の種ごとの値（止める規則＝README §1-2）:
+  seed1\texact 40.0\tnear 80.0
+  seed2\texact 50.0\tnear 90.0
+  seed3\texact NaN\tnear NaN
+揺れ: 2種の平均 exact 45.0（標準誤差 5.0pt）・near 85.0（標準誤差 5.0pt）＝写し
+"""
+
+
+def _selftest_cases():
+    res = []
+
+    def chk(name, got, want, tol=0.5e-5):
+        ok = abs(got - want) <= tol + 1e-12
+        res.append((name, ok, '%.6f（既知 %.5f）' % (got, want)))
+
+    for df, want in ((9, 2.26216), (18, 2.10092), (19, 2.09302)): chk('t の上側 2.5%% 点 自由度 %d' % df, t_upper(0.025, df), want)
+    chk('t の上側 20% 点 自由度 18', t_upper(0.2, 18), 0.86205)
+    chk('0 件の上限 20 種', zero_upper(20), 0.13911); chk('0 件の上限 10 種', zero_upper(10), 0.25887)
+    chk('見分けられる最小の変化（標準偏差 1・10 対 10）', mde(1.0, 10, 10), 1.32508)
+    p, nn, how = perm_p([1, 2, 3], [4, 5, 6], 'two')
+    res.append(('並べ替えの比べ（小さい盤）両側 p＝2/20', abs(p - 0.1) < 1e-12 and nn == 20, 'p=%g・%d 通り' % (p, nn)))
+    p, nn, how = perm_p(list(range(1, 11)), list(range(11, 21)), 'two')
+    res.append(('並べ替えの全数の数え上げ 両側 p＝2/184756', nn == math.comb(20, 10) and abs(p - 2 / 184756) < 1e-15 and how == 'exact', 'p=%.6g・%d 通り' % (p, nn)))
+    p, nn, how = perm_p(list(range(1, 11)), list(range(11, 21)), 'down')
+    res.append(('並べ替えの全数の数え上げ 片側 p＝1/184756', abs(p - 1 / 184756) < 1e-15, 'p=%.6g' % p))
+    res.append(('稀な事へ回す種の数 m＝4（水準 5%）', rare_min(20) == 4, 'm=%d' % rare_min(20)))
+    # seedtab の読み：和集合 {1,2,3}（3 種）と成績表の k=2 の食い違いは照合が赤になるのが正しい
+    try:
+        build_seedtab('embedded_card.txt', '-', 1, 'T', card_text=CARD_OK, cost_text=COST_OK)
+        res.append(('seedtab の照合：不合格の和集合 3 種と成績表の k=2 の食い違いで 1', False, '照合が通ってしまった'))
+    except CheckError:
+        res.append(('seedtab の照合：不合格の和集合 3 種と成績表の k=2 の食い違いで 1', True, '照合が赤'))
+    card_ok = CARD_OK.replace('ハーネス不合格を含む試合: 2/3', 'ハーネス不合格を含む試合: 3/3')
+    try:
+        rows = build_seedtab('embedded_card.txt', '-', 1, 'T', card_text=card_ok, cost_text=COST_OK)
+        hf = sorted(int(l.split('\t')[1]) for l in rows if l.split('\t')[2:3] == ['harness_fail'] and l.split('\t')[3] == '1')
+        ex = [l.split('\t')[1] for l in rows if l.split('\t')[2:3] == ['exact']]
+        res.append(('seedtab の読み（不合格の和集合 [1,2,3]・NaN の種は表に入れない）', hf == [1, 2, 3] and ex == ['1', '2'], 'harness %s・exact の種 %s' % (hf, ex)))
+        # 突然変異：成績表は正しく、引数の種の起点だけが違う（照合 1 だけが赤になる盤）
+        try:
+            build_seedtab('embedded_card.txt', '-', 2, 'T', card_text=card_ok, cost_text=COST_OK)
+            res.append(('seedtab の突然変異：引数の種の起点だけを違えて 1', False, '照合が通ってしまった'))
+        except CheckError as e:
+            res.append(('seedtab の突然変異：引数の種の起点だけを違えて 1', '先頭行の seeds の起点' in str(e), '照合 1 が赤'))
+        # 突然変異：照合の数を 1 つ書き換えた写し
+        for nm, bad in (('ハーネス不合格の k を書き換えた写し', card_ok.replace('ハーネス不合格を含む試合: 3/3', 'ハーネス不合格を含む試合: 1/3')),
+                        ('seeds の起点を書き換えた写し', card_ok.replace('seeds 1..3', 'seeds 2..4')),
+                        ('〈揺れ:〉の平均を書き換えた .cost の写し', None)):
+            try:
+                if bad is None: build_seedtab('embedded_card.txt', '-', 1, 'T', card_text=card_ok, cost_text=COST_OK.replace('exact 45.0（', 'exact 47.0（'))
+                else: build_seedtab('embedded_card.txt', '-', 1, 'T', card_text=bad, cost_text=COST_OK)
+                res.append(('seedtab の突然変異：' + nm, False, '照合が通ってしまった'))
+            except CheckError:
+                res.append(('seedtab の突然変異：' + nm + 'で 1', True, '照合が赤'))
+    except CheckError as e:
+        res.append(('seedtab の読み（緑の盤）', False, str(e)[:80]))
+    res += _selftest_git()
+    return res
+
+
+def _rm(path):
+    def onerr(fn, p, _e):
+        os.chmod(p, 0o700); fn(p)
+    if os.path.isdir(path):
+        for nm in os.listdir(path):
+            full = os.path.join(path, nm)
+            if os.path.isdir(full): shutil.rmtree(full, onerror=onerr)
+            else:
+                os.chmod(full, 0o700); os.remove(full)
+
+
+def _selftest_git():
+    res = []
+    tmp = tempfile.mkdtemp(prefix='statkit_git_')
+    try:
+        def g(*a):
+            return subprocess.run(['git', '-C', tmp, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false'] + list(a), capture_output=True)
+
+        def board(variant):
+            _rm(tmp); os.makedirs(tmp, exist_ok=True)
+            g('init', '-q'); g('checkout', '-q', '-b', 'main')
+            open(os.path.join(tmp, 'base.txt'), 'w').write('x\n'); g('add', 'base.txt'); g('commit', '-q', '-m', 'base')
+            pre = os.path.join(tmp, 'prereg.tsv')
+            open(pre, 'w', newline='\n').write('exact\t上\tM\tmB\n'); g('add', 'prereg.tsv'); g('commit', '-q', '-m', 'prereg')
+            prc = g('rev-parse', 'HEAD').stdout.decode().strip()
+            if variant == 'notancestor':
+                g('checkout', '-q', '-b', 'other', 'HEAD~1')      # 事前登録と同じ中身の別のコミットを別の枝に置く＝祖先の関係だけが食い違う盤
+                open(pre, 'w', newline='\n').write('exact\t上\tM\tmB\n'); g('add', 'prereg.tsv'); g('commit', '-q', '-m', 'prereg copy')
+            if variant == 'changed':
+                open(pre, 'w', newline='\n').write('exact\t上\tM\tmB\n# 後から書き換えた\n'); g('add', 'prereg.tsv'); g('commit', '-q', '-m', 'edit')
+            open(os.path.join(tmp, 'card.txt'), 'w', newline='\n').write('card\n'); g('add', 'card.txt'); g('commit', '-q', '-m', 'card')
+            arm_t = os.path.join(tmp, 'arm.tsv'); base_t = os.path.join(tmp, 'base.tsv')
+            tg_arm = 'S11' if variant == 'tagmismatch' else 'M'
+            open(arm_t, 'w', newline='\n').write(''.join('%s\t%d\texact\t%g\tx\n' % (tg_arm, i, 40.0 + i) for i in range(1, 11)))
+            open(base_t, 'w', newline='\n').write(''.join('mBM\t%d\texact\t%g\tx\n' % (i, 45.0 + i) for i in range(1, 11)))
+            return prc, arm_t, base_t
+
+        def tryc(variant):
+            prc, arm_t, base_t = board(variant)
+            try:
+                lines = run_cmp(tmp, prc + ':prereg.tsv', 'card.txt', [arm_t], [base_t], [])
+                return 0, lines
+            except CheckError as e:
+                return 1, [str(e)]
+        rc, lines = tryc('good')
+        res.append(('cmp の git の盤：正しい盤（事前登録が先）で 0', rc == 0 and any('記録：動いた・良い向き' in l for l in lines), 'rc=%d' % rc))
+        for v, nm in (('notancestor', '(a) 事前登録が成績表を足したコミットの祖先でない'), ('changed', '(b) 事前登録のファイルが間に書き換わっている'), ('tagmismatch', '(c) 半分の表のタグが事前登録の基線の名と合わない')):
+            rc, _l = tryc(v)
+            res.append(('cmp の git の盤：' + nm + 'で 1', rc == 1, 'rc=%d' % rc))
+    finally:
+        _rm(tmp); shutil.rmtree(tmp, ignore_errors=True)
+    return res
+
+
+def selftest():
+    res = _selftest_cases()
+    bad = 0
+    for name, ok, txt in res:
+        print('%s %s：%s' % ('緑' if ok else '赤', name, txt))
+        if not ok: bad += 1
+    print('selftest %s（%d 件中 赤 %d）' % ('合格' if bad == 0 else '不合格', len(res), bad))
+    return 0 if bad == 0 else 1
+
+
+# ---------------------------------------------------------------- main
+def main(argv):
+    if not argv: print(__doc__ if False else 'usage: statkit.py seedtab|base|cmp|rare|selftest'); return 2
+    cmd, rest = argv[0], argv[1:]
+    try: sys.stdout.reconfigure(newline='\n')   # Windows で LF のまま書く（measurements は LF）
+    except Exception: pass
+    try:
+        if cmd == 'selftest': return selftest()
+        if cmd == 'seedtab':
+            if len(rest) != 4: print('seedtab <成績表> <読み手の出力のフォルダ か -> <種の起点> <タグ>'); return 2
+            lines = build_seedtab(rest[0], rest[1], rest[2], rest[3])
+            sys.stdout.buffer.write(('\n'.join(lines) + '\n').encode('utf-8')); return 0
+        if cmd == 'base':
+            o = s = None; pos = []; notes = []; i = 0
+            while i < len(rest):
+                if rest[i] == '-o': o = rest[i + 1]; i += 2
+                elif rest[i] == '-s': s = rest[i + 1]; i += 2
+                elif rest[i] == '-n': notes.append(rest[i + 1]); i += 2
+                else: pos.append(rest[i]); i += 1
+            if not o or not s or len(pos) < 2 or len(pos) > 3: print('base -o <表> -s <最小の変化の表> <基線の名> <半分の表> [<半分の表>]'); return 2
+            baseline = pos[0]; rows = []; heads = []
+            for t in pos[1:]:
+                for ln in _read(t).split('\n'):
+                    if ln.startswith('# 欠け') or ln.startswith('# statkit seedtab'): heads.append(ln)
+                rows += read_table(t)
+            rows = [([baseline + r[0]] + r[1:]) if r[0] in ('M', 'S11') else r for r in rows]   # 基線の側のタグは〈基線の名＋組〉
+            nl = ['# 注：' + x for x in notes]
+            tab = ['# statkit base 基線=%s の 20 種の表（半分の表をつないだ物・タグは基線の名＋組）' % baseline] + nl + heads + ['\t'.join(r) for r in rows]
+            stat = nl + heads + build_base(rows, baseline)
+            open(o, 'wb').write(('\n'.join(tab) + '\n').encode('utf-8')); open(s, 'wb').write(('\n'.join(stat) + '\n').encode('utf-8'))
+            return 0
+        if cmd == 'cmp':
+            repo = None
+            if rest and rest[0] == '--repo': repo = rest[1]; rest = rest[2:]
+            if repo is None: repo = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True).stdout.decode().strip() or '.'
+            if '--' not in rest or len(rest) < 5: print('cmp [--repo R] <コミット>:<道> <成績表の道> <腕の半分の表…> -- <基線の半分の表…>'); return 2
+            k = rest.index('--'); head, base_tabs = rest[:k], rest[k + 1:]
+            out = run_cmp(repo, head[0], head[1], head[2:], base_tabs, [])
+            sys.stdout.buffer.write(('\n'.join(out) + '\n').encode('utf-8')); return 0
+        if cmd == 'rare':
+            if '--' not in rest: print('rare <事象の名> <腕の半分の表…> -- <前の基線の半分の表…>'); return 2
+            k = rest.index('--')
+            print(run_rare(rest[0], rest[1:k], rest[k + 1:])); return 0
+        print('知らない動詞: ' + cmd); return 2
+    except CheckError as e:
+        print('statkit：入力の整合が合わない＝%s' % e, file=sys.stderr); return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
