@@ -37,7 +37,7 @@ public class LayoutTests
         var expected = new (Slot Slot, char Key, string Name)[]
         {
             (Slot.Market, 'Q', "価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "収支"), (Slot.Finance, 'R', "金融"),
-            (Slot.Population, 'A', "POP"), (Slot.ProvinceList, 'S', "州の一覧"), (Slot.PoliticsLaw, 'D', "法律"), (Slot.Rights, 'F', "政権"),
+            (Slot.Population, 'A', "POP"), (Slot.ProvinceList, 'S', "州一覧"), (Slot.PoliticsLaw, 'D', "法律"), (Slot.Rights, 'F', "政権"),
             (Slot.DiplomacyWar, 'Z', "外交"), (Slot.Discovery, 'X', "発見"),
         };
         Assert.Equal(13, SlotInfo.All.Count);
@@ -67,13 +67,12 @@ public class LayoutTests
     }
 
     [Fact]
-    public void 初めの配置は地図の背景_窓は無い_左の列は開く()
+    public void 初めの配置は地図の背景_窓は無い()
     {
         var m = new LayoutModel();
         Assert.Equal(Slot.Map, m.Background);
         Assert.Empty(m.OpenWindows);
         Assert.Null(m.Front);
-        Assert.True(m.LeftOpen);
         Assert.Equal([Slot.Map], m.Shown().ToArray());
         Assert.True(m.IsShown(Slot.Map));
         Assert.False(m.IsShown(Slot.Production));
@@ -264,26 +263,13 @@ public class LayoutTests
     }
 
     [Fact]
-    public void 左の列の開閉は変わったときだけ知らせる()
+    public void 配置の保存は往復する_窓の位置と年表の開閉は覚える_背景と開いた窓は覚えない_壊れた保存は初めの配置へ_廃止した分割の保存も読める()
     {
         var m = new LayoutModel();
-        int changed = 0; m.Changed += () => changed++;
-        m.SetLeftOpen(true);
-        Assert.Equal(0, changed);
-        m.SetLeftOpen(false);
-        Assert.False(m.LeftOpen);
-        Assert.Equal(1, changed);
-    }
-
-    [Fact]
-    public void 配置の保存は往復する_窓の位置と左の列は覚える_背景と開いた窓は覚えない_壊れた保存は初めの配置へ_廃止した分割の保存も読める()
-    {
-        var m = new LayoutModel();
-        m.Open(Slot.Production); m.Open(Slot.Market); m.SetLeftOpen(false); m.SetChronicleOpen(false);
+        m.Open(Slot.Production); m.Open(Slot.Market); m.SetChronicleOpen(false);
         m.SetRect(Slot.Market, new WindowRect(120, 60, 700, 500));
         var back = LayoutModel.FromJson(m.ToJson());
         Assert.Equal(m.ToJson(), back.ToJson());
-        Assert.False(back.LeftOpen);
         Assert.False(back.ChronicleOpen);   // 年表の開閉も覚える（作者指示 2026-11-23 閉じる釦）
         Assert.True(new LayoutModel().ChronicleOpen);
         Assert.Equal(new WindowRect(120, 60, 700, 500), back.RectOf(Slot.Market));
@@ -302,16 +288,14 @@ public class LayoutTests
         Assert.Null(junk.RectOf(Slot.Market));
         Assert.Null(junk.RectOf(Slot.Map));
         Assert.Null(junk.RectOf(Slot.Production));
-        // 分割を廃止する前の保存（形・席・割合を持つ）＝知らない項目は読み捨て・左の列の記録は生きる
+        // 分割を廃止する前の保存（形・席・割合を持つ）・左の列の開閉（廃止 2026-12-16）＝知らない項目は読み捨て
         var old = LayoutModel.FromJson("{\"Shape\":\"Four\",\"Seats\":[\"Production\",\"Market\",\"FiscalMoney\",\"Population\"],\"Selected\":2,\"MainRatio\":0.4,\"SubRatio\":0.5,\"LeftOpen\":false,\"RightOpen\":false,\"Sections\":{\"Market\":{\"Opened\":[\"a\"],\"Closed\":[]}}}");
-        Assert.False(old.LeftOpen);
         Assert.Equal(Slot.Map, old.Background);
         // 版 2（初めの大きさで全部が見える前の版）の窓の大きさも読み捨てる＝狭い旧の幅で左右に並べる頁が 1 列に落ちない（作者指示 2026-11-23 収支）
         Assert.Null(LayoutModel.FromJson("{\"Version\":2,\"Windows\":{\"FiscalMoney\":[671,0,840,1034]}}").RectOf(Slot.FiscalMoney));
         // 旧の版（版の項目が無い）の窓の大きさと位置は読み捨てる・窓以外の設定は残す
         var v1 = LayoutModel.FromJson("{\"LeftOpen\":false,\"Windows\":{\"Market\":[1,2,900,760]}}");
         Assert.Null(v1.RectOf(Slot.Market));
-        Assert.False(v1.LeftOpen);
     }
 
     [Fact]
@@ -323,7 +307,7 @@ public class LayoutTests
         {
             LayoutStore.PathOverride = Path.Combine(dir, "配置.json");
             Assert.Equal(new LayoutModel().ToJson(), LayoutStore.Load().ToJson());   // 無ければ初めの配置
-            var m = new LayoutModel(); m.SetLeftOpen(false);
+            var m = new LayoutModel(); m.SetChronicleOpen(false);
             LayoutStore.Save(m);
             Assert.Equal(m.ToJson(), LayoutStore.Load().ToJson());
         }

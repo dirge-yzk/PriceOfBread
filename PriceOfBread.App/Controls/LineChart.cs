@@ -21,7 +21,18 @@ public sealed class LineChart : Control
     public static readonly StyledProperty<IReadOnlyList<double>?> Values2Property = AvaloniaProperty.Register<LineChart, IReadOnlyList<double>?>(nameof(Values2));
     public static readonly StyledProperty<IBrush?> Stroke2Property = AvaloniaProperty.Register<LineChart, IBrush?>(nameof(Stroke2));
 
-    static LineChart() => AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty, Values2Property, Stroke2Property);
+    /// <summary>横÷縦の比（0＝枠いっぱい）。正なら高さは「幅÷比」と枠の高さの小さい方（上に寄せて置く）。</summary>
+    public static readonly StyledProperty<double> AspectProperty = AvaloniaProperty.Register<LineChart, double>(nameof(Aspect));
+    /// <summary>上の帯の指標のグラフ（GameView.axaml の 240×64 の枠）と同じ横縦比（作者 2026-12-16「高さを半分以下（ヘッダーのグラフと同じアスペクト比）に」）。</summary>
+    public const double HeaderAspect = 240.0 / 64.0;
+
+    static LineChart()
+    {
+        AffectsMeasure<LineChart>(AspectProperty);
+        AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty, Values2Property, Stroke2Property);
+    }
+
+    public double Aspect { get => GetValue(AspectProperty); set => SetValue(AspectProperty, value); }
 
     public IReadOnlyList<double>? Values2 { get => GetValue(Values2Property); set => SetValue(Values2Property, value); }
     public IBrush? Stroke2 { get => GetValue(Stroke2Property); set => SetValue(Stroke2Property, value); }
@@ -34,7 +45,19 @@ public sealed class LineChart : Control
     public bool ShowLabels { get => GetValue(ShowLabelsProperty); set => SetValue(ShowLabelsProperty, value); }
 
     protected override Size MeasureOverride(Size availableSize)
-        => new(double.IsInfinity(availableSize.Width) ? 120 : availableSize.Width, double.IsInfinity(availableSize.Height) ? 40 : availableSize.Height);
+    {
+        double w = double.IsInfinity(availableSize.Width) ? 120 : availableSize.Width;
+        double h = double.IsInfinity(availableSize.Height) ? 40 : availableSize.Height;
+        if (Aspect > 0) h = double.IsInfinity(availableSize.Height) ? w / Aspect : Math.Min(h, w / Aspect);
+        return new(w, h);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        // 比を持つ時は上に寄せる（伸ばすと測った高さを越えて枠いっぱいに描く）
+        if (change.Property == AspectProperty) VerticalAlignment = Aspect > 0 ? Avalonia.Layout.VerticalAlignment.Top : Avalonia.Layout.VerticalAlignment.Stretch;
+    }
 
     /// <summary>有限の点だけの最小と最大。有限の点が無ければ false。</summary>
     public static bool Range(IReadOnlyList<double> values, out double min, out double max)
@@ -83,11 +106,21 @@ public sealed class LineChart : Control
             }
         }
         double x0 = padL + 1, x1 = w - 1, y0 = h - 2, y1 = 2;   // y0=最小の高さ・y1=最大の高さ
-        if (values2 is not null) DrawSeries(context, values2, new Pen(Stroke2!, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1);   // 2 本目を先に＝1 本目（主）が上に乗る
-        DrawSeries(context, values, new Pen(stroke, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1);
+        // 横の目盛りは「最初に値のある点」から最後の点まで（前が空欄で埋まった系列＝途中から記録が始まった系列でも、点が右端に寄って見えなくならない・2026-12-16）
+        int first = FirstFinite(values), len = values.Count;
+        if (values2 is not null) { first = Math.Min(first, FirstFinite(values2)); len = Math.Max(len, values2.Count); }
+        if (values2 is not null) DrawSeries(context, values2, new Pen(Stroke2!, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1, first, len);   // 2 本目を先に＝1 本目（主）が上に乗る
+        DrawSeries(context, values, new Pen(stroke, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1, first, len);
     }
 
-    private static void DrawSeries(DrawingContext context, IReadOnlyList<double> values, Pen pen, bool flat, double min, double span, double x0, double x1, double y0, double y1)
+    /// <summary>最初の有限の点の位置（無ければ系列の長さ）。</summary>
+    private static int FirstFinite(IReadOnlyList<double> values)
+    {
+        for (int i = 0; i < values.Count; i++) if (values[i] > double.MinValue && values[i] < double.MaxValue) return i;
+        return values.Count;
+    }
+
+    private static void DrawSeries(DrawingContext context, IReadOnlyList<double> values, Pen pen, bool flat, double min, double span, double x0, double x1, double y0, double y1, int first, int len)
     {
         int n = values.Count;
         if (flat)
@@ -97,20 +130,24 @@ public sealed class LineChart : Control
             return;
         }
         var geo = new StreamGeometry();
+        var dots = new List<Point>();   // 前後が空の 1 点（線にならない）は丸で描く＝記録の始めの 1 点でも見える
         using (var g = geo.Open())
         {
-            bool open = false;
+            bool open = false; int pts = 0; Point last = default;
+            int span_ = Math.Max(1, len - 1 - first);
             for (int i = 0; i < n; i++)
             {
                 double v = values[i];
-                if (!(v > double.MinValue && v < double.MaxValue)) { if (open) { g.EndFigure(false); open = false; } continue; }
-                double x = n > 1 ? x0 + (x1 - x0) * i / (n - 1) : (x0 + x1) / 2;
+                if (!(v > double.MinValue && v < double.MaxValue)) { if (open) { g.EndFigure(false); open = false; if (pts == 1) dots.Add(last); } continue; }
+                double x = len - 1 > first ? x0 + (x1 - x0) * (i - first) / span_ : x1;
                 double y = span > 0 ? y0 - (y0 - y1) * (v - min) / span : (y0 + y1) / 2;
-                if (!open) { g.BeginFigure(new Point(x, y), false); open = true; }
-                else g.LineTo(new Point(x, y));
+                last = new Point(x, y);
+                if (!open) { g.BeginFigure(last, false); open = true; pts = 1; }
+                else { g.LineTo(last); pts++; }
             }
-            if (open) g.EndFigure(false);
+            if (open) { g.EndFigure(false); if (pts == 1) dots.Add(last); }
         }
         context.DrawGeometry(null, pen, geo);
+        foreach (var d in dots) context.DrawEllipse(pen.Brush, null, d, pen.Thickness + 1, pen.Thickness + 1);
     }
 }

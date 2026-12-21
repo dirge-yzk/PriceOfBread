@@ -33,7 +33,7 @@ public static class SimFactory
     public static bool CacheAllowedNow()
         => CacheAllowed(Environment.GetEnvironmentVariable("POB_COEF"), Environment.GetEnvironmentVariable("POB_AGE_BANDS"));
 
-    /// <summary>SimCore の MVID（ビルドごとに変わる＝コードと埋め込みデータの変更でキャッシュが自動失効する）。</summary>
+    /// <summary>SimCore の MVID（SimCore のコードと埋め込みデータが変わった時だけ変わる＝キャッシュが自動失効する。commit だけでは変わらない＝SimCore の csproj で git を読まない・2026-12-18）。</summary>
     public static string SimCoreMvid() => typeof(MultiNationSim).Assembly.ManifestModule.ModuleVersionId.ToString("N");
 
     /// <summary>頭の印（遊ぶ世界は POBWARM2）。互いのファイルを読み違えると印の照合で外れて組み直しへ倒れる。</summary>

@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using PriceOfBread.App.Layout;
 using PriceOfBread.App.ViewModels;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -426,6 +427,16 @@ public partial class MainWindow : Window
                     Capture(dir, $"03g_島_{nm}.png");
                     if (nm == "地中海") gv.BenchLayers("地中海×6");
                 }
+                // ★塗りの抜け（2026-12-15 作者「蝦夷地の上半分やシベリアの中ほどが塗られていない原因を調査」）：拡大して撮り、点ごとに格子の中身を書く。
+                foreach (var (nm, la, lo, z) in new[] { ("蝦夷地", 44.0, 142.5, 6.0), ("シベリア", 61.0, 108.0, 2.0) })
+                {
+                    gv.SetZoomFactor(z); gvm.CenterOnLatLon(la, lo);
+                    await Task.Delay(500);
+                    Capture(dir, $"03g_島_{nm}.png");
+                }
+                foreach (var (nm, la, lo) in new[] { ("札幌", 43.06, 141.35), ("旭川", 43.77, 142.36), ("名寄", 44.35, 142.46), ("稚内", 45.3, 141.8), ("網走", 44.0, 144.2), ("釧路", 43.0, 144.4), ("函館", 41.8, 140.7),
+                                                     ("トゥルハンスク", 65.8, 87.6), ("中央シベリア", 62.0, 105.0), ("ヴィリュイ", 63.7, 121.6), ("タイミル", 70.0, 100.0), ("イルクーツク", 52.29, 104.3) })
+                    BootLog.Write($"uishot: 塗りの点 {nm}（{la},{lo}） {gvm.ProbeFill(la, lo)}");
                 gv.ZoomToWorld();
                 await Task.Delay(300);
             }
@@ -451,18 +462,13 @@ public partial class MainWindow : Window
                 k++;
             }
             await Page3Shots(gameView, gvm, dir);   // (501) 段3：政治と法・外交と戦争の撮影と確かめ（Views/MainWindow.Page3Shots.cs）
-            // 配置の見本：既定（地図）・左の列を畳んだ図
+            // 配置の見本：既定（地図）
             lay.Reset();
             await Task.Delay(1200);
             Capture(dir, $"{k++:D2}_配置_既定.png");
             LogOuterFlow(gameView, "既定の配置");
-            lay.SetLeftOpen(false);
-            await Task.Delay(800);
-            Capture(dir, $"{k++:D2}_配置_左の列を畳む.png");
-            LogOuterFlow(gameView, "左の列を畳む");
-            lay.SetLeftOpen(true);
             var back = LayoutModel.FromJson(lay.ToJson());
-            BootLog.Write($"uishot: 配置の往復 {(back.ToJson() == lay.ToJson() ? "一致" : "不一致")}・左 {(back.LeftOpen ? "開" : "閉")}");
+            BootLog.Write($"uishot: 配置の往復 {(back.ToJson() == lay.ToJson() ? "一致" : "不一致")}");
             lay.Reset();
             await Task.Delay(300);
             await ShootPagesFiscalPopulationDiscovery(dir, gvm, gameView, lay);   // 段3：財政と貨幣・人口・発見の 3 ページを撮る（Views/MainWindow.UiShot.P2.cs）
@@ -522,8 +528,6 @@ public partial class MainWindow : Window
             Capture(dir, $"{k++:D2}_生産タブ_主食を選択.png");
             // ⚠ツールチップは別ウィンドウのポップアップ＝この RenderTargetBitmap には写らない（緊張モーダルと同じ）。
             //   「誰が買ったか」（階級別シェア）は**中身をログへ落として**無人で追う。
-            if (gvm.ProdFlowUses.Rows.Count > 0)
-                BootLog.Write($"uishot: 用途の先頭={string.Join(" ", gvm.ProdFlowUses.Rows[0].Cells.Select(c => c.Text))}");
             // 盤の右下（2026-08-10 項目1）＝国有化の欄は**キャンバスの中**に移した＝初期位置（左上）では写らず、
             // 右下まで送ると現れる。この欄が「スクロールに追従しない」ことの無人での証拠になる。
             var ps = this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll");
@@ -534,32 +538,70 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 盤 {ps.Extent.Width}×{ps.Extent.Height} 視野 {ps.Viewport.Width}×{ps.Viewport.Height} 送り {ps.Offset}");
                 Capture(dir, $"{k++:D2}_生産タブ_盤の右下.png");
             }
-            // 財の流れの形（作者の指示 2026-12-05・試作）：材料と加工先の幅と高さを、材料の多い財・加工先の多い財・素材・国民が買う財・技術不足の財で踏む。
-            //   最後に盤の形へ戻し、盤の視野が戻ったか（隠れていた間の幅 0 を引きずらないか）をログへ。
-            gvm.ShowProdFlowCommand.Execute(null);
-            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "加工先が多い"), ("麦", "素材"), ("パン", "国民が買う"), ("機関車", "技術不足") })
+            // 自国のレシピの本数の最大（選択財の欄は流れない＝レシピのグラフが欄の高さを分け合う。本数が多い財ほど 1 本が低い）
+            {
+                var (maxN, maxName) = gvm.MaxRecipeCount();
+                BootLog.Write($"uishot: 自国のレシピの本数の最大 {maxN}（{maxName}）");
+            }
+            // 選択財の欄（作者の指示 2026-12-15）：レシピごとの推移・販売価格の推移・稼働率と一番の足かせを、
+            //   レシピが 2 本の財・鉱山・農場・国民が買う財・技術不足の財で踏む。欄の中で流れない＝グラフの高さが残っているかをログへ。
+            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("衣料", "レシピが5本"), ("石炭", "鉱山"), ("麦", "農場"), ("パン", "国民が買う"), ("機関車", "技術不足") })
             {
                 int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
-                if (gid < 0) { BootLog.Write($"uishot: 財の流れ {gname} が目録に無い"); continue; }
+                if (gid < 0) { BootLog.Write($"uishot: 選択財 {gname} が目録に無い"); continue; }
                 gvm.SelectProdGoodIfNew(gid);
                 await Task.Delay(800);
-                BootLog.Write($"uishot: 財の流れ[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 加工先{gvm.ProdFlowUses.Rows.Count}行");
-                Capture(dir, $"{k++:D2}_生産_財の流れ_{tag}.png");
+                var charts = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.LineChart>().Where(c => c.IsEffectivelyVisible && c.FindAncestorOfType<PriceOfBread.App.Controls.Section>() is { Key: "detail" }).Select(c => $"{c.Bounds.Height:F0}");
+                var sec = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().FirstOrDefault(c => c.Key == "detail");
+                BootLog.Write($"uishot: 選択財[{gname}] 選び={gvm.ProdSelectedGood} 稼働率 {gvm.ProdUtilText} {gvm.ProdUtilLimit} 定員 {gvm.ProdSeats.Seats:F1}/{gvm.ProdSeats.Workers:F1} 販売価格 {gvm.ProdSalePriceNow} 世界 {gvm.ProdFlowWorldPriceNow} 欄の高さ {sec?.Bounds.Height:F0} グラフの高さ [{string.Join(",", charts)}]"
+                    + $" レシピ {string.Join(" ／ ", gvm.ProdRecipes.Select(r => $"{r.Name}［{r.Formula}］ {r.CostNow}{(r.Cheapest ? " 最安" : "")}{(r.Open ? "" : " 未解禁")} 点{r.Cost.Count}"))}");
+                string Pts(IReadOnlyList<double> l) => string.Join(" ", l.Skip(Math.Max(0, l.Count - 12)).Select(v => v.ToString("0.##")));
+                BootLog.Write($"uishot: 選択財[{gname}] 推移の終わり12点 販売 [{Pts(gvm.ProdSalePrice)}] 世界 [{Pts(gvm.ProdFlowPriceWorld)}] レシピ1 [{(gvm.ProdRecipes.Count > 0 ? Pts(gvm.ProdRecipes[0].Cost) : "")}]");
+                Capture(dir, $"{k++:D2}_生産_選択財_{tag}.png");
             }
-            // 流れの形のまま問題の一覧から財の表へ飛ぶ＝見えている方の表（左の財の表）に目印が着くか
+            // 札の ▲ を押す＝その財の財詳細と州別の工場が開く（作者 2026-12-17）。未配置の棟数・州の生産コスト（労働も入る）・欄を開いた時のグラフの高さをログへ。
+            //   撮ったら ▼ で戻して閉じる（後の段の状態を変えない）。レシピの多い財（衣料）で、州別を開いて財詳細が縮んだ時のグラフの高さも見る。
+            foreach (var (gname, tag) in new[] { ("石炭", "鉱山"), ("衣料", "レシピが5本"), ("鋼", "レシピが2本") })
+            {
+                int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
+                if (gid < 0) continue;
+                gvm.StepFactoryTargetAll(gid, +1);
+                await Task.Delay(900);
+                var regShown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().Any(c => c.Key == "regions" && c.IsEffectivelyVisible);
+                var charts = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.LineChart>().Where(c => c.IsEffectivelyVisible && c.FindAncestorOfType<PriceOfBread.App.Controls.Section>() is { Key: "detail" }).Select(c => $"{c.Bounds.Height:F0}");
+                BootLog.Write($"uishot: 札の▲ {gname} 選び={gvm.ProdSelectedGood} 州別の工場 {(regShown ? "見える" : "隠れた")} {gvm.ProdUnplaced} グラフの高さ [{string.Join(",", charts)}] 生産コスト [{string.Join(" ", gvm.ProdDetail?.Regions.Take(8).Select(r => $"{r.Name}:{r.UnitCost}") ?? [])}]");
+                Capture(dir, $"{k++:D2}_生産_矢印で州別の工場_{tag}.png");
+                gvm.StepFactoryTargetAll(gid, -1);
+                gvm.CloseProdRegionsCommand.Execute(null);
+                await Task.Delay(300);
+            }
+            // 押せない ▼ の上を押した時に当たる部品（無効のボタンは当たり判定から外れる＝札の押下〈財の選び直し〉へ抜けないよう透明な枠が受け止める）
+            {
+                Point? Seen(Button b)   // 盤の視野の中に見えている矢印の中心（窓の座標）
+                {
+                    var sv = b.FindAncestorOfType<ScrollViewer>();
+                    if (sv is null || b.TranslatePoint(new Point(b.Bounds.Width / 2, b.Bounds.Height / 2), this) is not { } c || sv.TranslatePoint(default, this) is not { } o) return null;
+                    return new Rect(o, sv.Bounds.Size).Contains(c) ? c : null;
+                }
+                var dis = this.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Classes.Contains("updown") && !b.IsEnabled && b.IsEffectivelyVisible && Seen(b) is not null);
+                if (dis is not null && Seen(dis) is { } pt)
+                {
+                    var hit = Avalonia.Input.InputExtensions.InputHitTest(this, pt) as Visual;
+                    bool caught = hit is Border { Background: Avalonia.Media.ISolidColorBrush { Color.A: 0 }, Child: Button };
+                    BootLog.Write($"uishot: 押せない矢印の上の当たり {hit?.GetType().Name ?? "なし"} 札へ抜けない={caught}");
+                }
+                else BootLog.Write("uishot: 押せない矢印が見つからない");
+            }
+            // 問題の一覧から財の表へ飛ぶ＝その財が選ばれ、選択財の欄に着く（財を選んでいる間は財の表を出さない・作者 12-15＝表の目印は隠れているのが正しい）
             {
                 int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
                 gvm.OpenAndFocus(PriceOfBread.SimCore.Display.Page.Production, "production.goods", coal.ToString(), "");
                 await Task.Delay(900);
                 var shown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.TableView>().Where(t => t.Snapshot?.Key == "production.goods").Select(t => $"{(t.IsEffectivelyVisible ? "見える" : "隠れた")}:{t.FocusedKey ?? "なし"}");
-                BootLog.Write($"uishot: 財の流れで飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
-                Capture(dir, $"{k++:D2}_生産_財の流れ_問題から飛んだ.png");
+                var detailShown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.Section>().Any(c => c.Key == "detail" && c.IsEffectivelyVisible);
+                BootLog.Write($"uishot: 問題から財の表へ飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 選択財の欄 {(detailShown ? "見える" : "隠れた")} 表の目印 {string.Join(" ", shown)}");
+                Capture(dir, $"{k++:D2}_生産_問題から飛んだ.png");
             }
-            gvm.ShowProdBoardCommand.Execute(null);
-            await Task.Delay(900);
-            if (this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll") is { } ps2)
-                BootLog.Write($"uishot: 財の流れから盤へ戻した 視野 {ps2.Viewport.Width:F0}×{ps2.Viewport.Height:F0}");
-            Capture(dir, $"{k++:D2}_生産_盤へ戻した.png");
             // 生産・財の価格・貿易ページの撮影の段と検査（(501) 段3・Views/UiShotPageP1.cs）
             try { await UiShotPageP1.Run(this, gvm, dir, n => Capture(dir, n), tag => LogOuterFlow(gameView, tag), () => k++); }
             catch (Exception ex) { BootLog.Write($"uishot: 生産と市場の段 失敗 {ex}"); }

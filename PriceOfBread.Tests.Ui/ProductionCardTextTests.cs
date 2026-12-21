@@ -3,7 +3,7 @@ using PriceOfBread.SimCore;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>生産タブの札の字と費用の塊の見出し（表示の層の静的な関数）の番人。</summary>
+/// <summary>生産タブの札の字とレシピの式（表示の層の静的な関数）の番人。</summary>
 public class ProductionCardTextTests
 {
     [Fact]
@@ -16,19 +16,12 @@ public class ProductionCardTextTests
     }
 
     [Fact]
-    public void レシピ名は材料の財名を全角のプラスでつなぎ_数と労働を含まない()
+    public void レシピの式は財名と量を掛けて半角のプラスでつなぎ_労働も書く()
     {
         int a = Catalog.Goods[0].Id, b = Catalog.Goods[1].Id;
-        var items = new[]
-        {
-            new ProductionDiag.CostItem(a, 2.2, 1, 2.2, false, 1),
-            new ProductionDiag.CostItem(Catalog.LaborId, 0.5, 1, 0.5, true, 1),
-            new ProductionDiag.CostItem(b, 1.978, 1, 1.978, false, 1),
-        };
-        string t = GameViewModel.RecipeTitle(items);
-        Assert.Equal(Catalog.Goods[a].Name + "＋" + Catalog.Goods[b].Name, t);
-        Assert.DoesNotContain("×", t);
-        Assert.DoesNotContain("2.2", t);
-        Assert.Equal("", GameViewModel.RecipeTitle([]));
+        var inputs = new[] { new Input(a, 2.2), new Input(Catalog.LaborId, 0.5), new Input(b, 1.9784) };
+        string t = GameViewModel.RecipeExpr(inputs);
+        Assert.Equal($"{Catalog.Goods[a].Name}×2.2 + {Catalog.Goods[Catalog.LaborId].Name}×0.5 + {Catalog.Goods[b].Name}×1.978", t);
+        Assert.Equal("", GameViewModel.RecipeExpr([]));
     }
 }

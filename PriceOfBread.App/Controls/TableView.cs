@@ -625,6 +625,9 @@ public sealed class TableView : UserControl
                 btn.IsEnabled = can;   // 選べない段は押せない＝灰で出す
                 ToolTip.SetTip((Border)wp.Children[i], why);   // 理由は指を乗せた時だけ。押せない釦はヒントを出せないので外枠（透明の地＝指を受ける）に載せる（画面の作法）
                 btn.Classes.Set("blocked", !can);
+                int kind = can ? 0 : StageGate.BlockKind(why);   // 押せない理由の色分け：政治資本の不足＝琥珀・賛成不足＝赤（作者 2026-12-16）
+                btn.Classes.Set("nocapital", kind == 1);
+                btn.Classes.Set("nosupport", kind == 2);
                 btn.Classes.Set("current", st.Current == level);
                 btn.Classes.Set("target", st.Target == level && st.Target != st.Current);
             }

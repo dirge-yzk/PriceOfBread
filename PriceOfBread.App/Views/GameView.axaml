@@ -125,11 +125,11 @@
                 </StackPanel>
             </Border>
             <Panel>
-                <Border IsVisible="{Binding LeftOpen}" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+                <!-- 問題の一覧は畳まない（作者 2026-12-16「問題の一覧の開閉機能を廃止」） -->
+                <Border Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,6,4,4">
+                            <Grid DockPanel.Dock="Top" Margin="10,6,4,4" MinHeight="22">
                                 <TextBlock Text="問題の一覧" Classes="section" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
-                                <Button Grid.Column="1" Classes="edge" Content="◀" Command="{Binding ToggleLeftColumnCommand}"/>
                             </Grid>
                             <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource LineBrush}"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -166,9 +166,6 @@
                             </ScrollViewer>
                         </DockPanel>
                 </Border>
-                <Border IsVisible="{Binding LeftClosed}" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
-                    <Button Classes="edge" Content="▶" Command="{Binding ToggleLeftColumnCommand}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,6,0,0"/>
-                </Border>
             </Panel>
             </DockPanel>
 
@@ -177,7 +174,7 @@
             <!-- 浮かぶ窓の層（作者の指示 2026-11-11）：背景の上に重ねる。窓の無い所の押下は下の背景へ通る -->
             <v:WindowLayer x:Name="Windows" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" ZIndex="3"/>
             <!-- 年表の帯（作者の指示 2026-11-22）：地図と窓の領域の下。左右と下に余白を取り（作者の指示 2026-11-23）画面の端へ貼り付かない・最大幅つき。1 行＝1 件（日付・国旗・本文）を折り返さず、5〜6 行の高さの中で流れる。切替は見出しに置く。窓の層は盤いっぱい（帯の上にも重なってよい・帯より手前・作者の指示 2026-11-23） -->
-            <Border Grid.Column="1" Grid.Row="1" Height="152" Margin="16,0,16,12" IsVisible="{Binding ChronicleOpen}" MaxWidth="1500" HorizontalAlignment="Stretch" ClipToBounds="True" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
+            <Border Grid.Column="1" Grid.Row="1" Height="{x:Static v:PageHost.ChronicleHeight}" Margin="16,0,16,12" IsVisible="{Binding ChronicleOpen}" MaxWidth="1500" HorizontalAlignment="Stretch" ClipToBounds="True" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="10,4,10,3">

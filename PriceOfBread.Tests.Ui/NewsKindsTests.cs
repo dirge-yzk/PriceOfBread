@@ -37,7 +37,7 @@ public class NewsKindsTests
     [Theory]
     [InlineData("英がプロイセンに陸戦と海戦で快勝（戦勝点+0.116）")]
     [InlineData("英が通貨改革（新平価1.00・焼却0）")]
-    [InlineData("ナーグプル：建造物の鋳鉄の骨組みが旧製法を上回った（旧設備の座礁）")]
+    [InlineData("ナーグプル：建造物の鋳鉄の骨組みが工房を上回った（旧設備の座礁）")]
     [InlineData("清で労働党が旗を掲げた")]
     [InlineData("清で一揆が起きた")]
     [InlineData("英の内戦は労働党の勝利に終わった（革命の成就）")]

@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.ViewModels;
 
@@ -216,16 +217,17 @@ public sealed partial class HeaderStat : ObservableObject
     public void CopyFrom(HeaderStat s) { Text = s.Text; HasGraph = s.HasGraph; Brush = s.Brush; Points = s.Points; RangeText = s.RangeText; }
 }
 
-/// <summary>ヘッダーの深刻度の色（2026-11-03）。通常＝墨・注意＝琥珀・危険＝赤。帯の境目は各項目の側（Refresh.cs）。</summary>
+/// <summary>割合の色の筆（2026-11-03）。通常＝墨・注意＝琥珀・危険＝赤・下へ離れた比＝青。色と段は本体の 1 つの定義（<see cref="ShareInk"/>）を読む（2026-12-16「全てのパーセントの着色は統一する」）。帯の境目は各項目の側（Refresh.cs）。</summary>
 public static class SeverityBrushes
 {
     public static readonly IBrush Normal = UiRes.Brush("InkBrush", Brushes.Black);
-    public static readonly IBrush Caution = new SolidColorBrush(Color.Parse("#B7791F"));
-    public static readonly IBrush Danger = new SolidColorBrush(Color.Parse("#B23A2E"));
-    /// <summary>悪いほど大きい量。<paramref name="caution"/> 以上で琥珀・<paramref name="danger"/> 以上で赤（NaN は通常）。</summary>
-    public static IBrush HighIsBad(double v, double caution, double danger) => v >= danger ? Danger : v >= caution ? Caution : Normal;
-    /// <summary>良いほど大きい量。<paramref name="caution"/> 未満で琥珀・<paramref name="danger"/> 未満で赤（NaN は通常）。</summary>
-    public static IBrush LowIsBad(double v, double caution, double danger) => v < danger ? Danger : v < caution ? Caution : Normal;
+    public static readonly IBrush Caution = new SolidColorBrush(Color.Parse(ShareInk.Caution));
+    public static readonly IBrush Danger = new SolidColorBrush(Color.Parse(ShareInk.Danger));
+    public static readonly IBrush Below = new SolidColorBrush(Color.Parse(ShareInk.Below));
+    /// <summary>本体の色の名（null＝通常）→ 筆。</summary>
+    public static IBrush Of(string? hex) => hex == ShareInk.Danger ? Danger : hex == ShareInk.Caution ? Caution : hex == ShareInk.Below ? Below : Normal;
+    public static IBrush HighIsBad(double v, double caution, double danger) => Of(ShareInk.HighIsBad(v, caution, danger));
+    public static IBrush LowIsBad(double v, double caution, double danger) => Of(ShareInk.LowIsBad(v, caution, danger));
 }
 
 // 説明API（#63）の内訳1行＝理由＋符号つき寄与量。正の寄与は緑・負は赤で色分け（データ表示＝UI規律に適合）。
@@ -270,9 +272,9 @@ public sealed record RuleForeignRow(IBrush Brush, string Name, string Share, IBr
 public sealed class MapHoverInfo
 {
     public string Title { get; init; } = "";
-    /// <summary>題の名前の部分と括弧の部分（「ロンドン」と「（イギリス王国・…の属国）」）。窓の題は 2 つの塊として並べ、折り返すときは括弧の前で切る（語の途中で切らない）。</summary>
+    /// <summary>題の州名の部分と国名の部分（「ロンドン」と「イギリス王国」）。窓の題は州名を左・国名を右に寄せる（作者 2026-12-16）＝国名は外側の括弧を外す（中の括弧「(…の属国)」は残す）。</summary>
     public string TitleHead => Title.IndexOf('（') is > 0 and var i ? Title[..i] : Title;
-    public string TitleNote => Title.IndexOf('（') is > 0 and var i ? Title[i..] : "";
+    public string TitleNote => Title.IndexOf('（') is > 0 and var i ? Title[(i + 1)..].TrimEnd('）') : "";
     public List<MapHoverLine> Lines { get; } = new();        // その他の情報（人口・文化・宗教・港・海峡など）
     public List<MapHoverLine> Problems { get; } = new();     // 問題の行（過密・疫病・主食不足・治安の悪化・港の詰まり）。窓「州」の最後の群
     public string ProducedGoods { get; set; } = "";   // 生産材（世界シェア上位）。窓「州」の左

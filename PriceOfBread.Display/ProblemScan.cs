@@ -15,6 +15,15 @@ public sealed record ProblemItem(ProblemKind Kind, string Key, string Target, do
 /// Runner の play の報告も同じ関数を読める。</summary>
 public static class ProblemScan
 {
+    /// <summary>種類の並び（一覧の上から）。人と国の存亡に近い物を上に置く（外部の画面レビュー 2026-12-16「州の飢えが財の不足と輸送力不足の下に並ぶ」）：
+    /// 飢え→赤字と支払い→戦況→反乱勢力→不満と闘争→失業→財の不足→輸送力不足→倒産と休止→動かせる法。種類の中は大きさの順のまま（閾値で選ばない）。
+    /// 列挙の宣言の順は動かさない（鍵と開け閉めの記憶が種類の値を持つ）。並びを変える時はこの表だけを直す。</summary>
+    public static readonly ProblemKind[] KindOrder =
+    [
+        ProblemKind.RegionHunger, ProblemKind.Deficit, ProblemKind.War, ProblemKind.Faction, ProblemKind.Discontent,
+        ProblemKind.Unemployment, ProblemKind.GoodShortage, ProblemKind.TransportShortage, ProblemKind.Bankruptcy, ProblemKind.MovableLaw,
+    ];
+
     /// <summary>種類の名前（画面の見出し）。漢字 1 字の名前・かっこの補足は置かない（番人が守る）。</summary>
     public static string KindName(ProblemKind k) => k switch
     {
@@ -88,7 +97,7 @@ public static class ProblemScan
         MovableLaws(w, all);
         return all
             .Where(p => p.Size > Floor(p.Unit))
-            .OrderBy(p => (int)p.Kind).ThenByDescending(p => p.Size).ThenBy(p => p.Key, StringComparer.Ordinal)
+            .OrderBy(p => System.Array.IndexOf(KindOrder, p.Kind)).ThenByDescending(p => p.Size).ThenBy(p => p.Key, StringComparer.Ordinal)
             .ToList();
     }
 

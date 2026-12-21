@@ -22,7 +22,7 @@ public partial class MainWindow
             // ---- Tab：地図（背景）⇄ 生産。Esc・同じページのキーで地図へ戻る ----
             lay.Reset();
             await Task.Delay(900);
-            string Now() => $"背景 {lay.Background}・窓 [{string.Join(",", lay.OpenWindows)}]・左{(lay.LeftOpen ? "開" : "閉")}";
+            string Now() => $"背景 {lay.Background}・窓 [{string.Join(",", lay.OpenWindows)}]";
             Capture(dir, $"{no():D2}_S6_起動_地図.png");
             BootLog.Write($"uishot: 起動 {Now()}（地図から始まる）");
             gvm.ToggleProductionMap();   // Tab
@@ -34,6 +34,12 @@ public partial class MainWindow
             gvm.SelectProdGood(Catalog.SteelId);
             await Task.Delay(1000);
             Capture(dir, $"{no():D2}_S6_生産_財を選んだ.png");
+            // 財を外して財の表が戻った時の題（2026-12-15：隠して戻した欄の題が白く抜けた＝題の枠の高さが 15 に縮み、字は残っていた）
+            foreach (var sec in gameView.GetVisualDescendants().OfType<Section>().Where(x => x.Key is "goods" or "detail" or "regions"))
+            {
+                var tb = sec.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Classes.Contains("section"));
+                BootLog.Write($"uishot: 題の確かめ[{sec.Key}] 見える={sec.IsEffectivelyVisible} 欄={sec.Bounds} 題=「{tb?.Text}」 inlines={tb?.Inlines?.Count}「{string.Concat(tb?.Inlines?.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text) ?? [])}」 題の枠={tb?.Bounds} 題が見える={tb?.IsEffectivelyVisible}");
+            }
             LogOuterFlow(gameView, "生産・財を選んだ");
             gvm.SelectProdGood(Catalog.SteelId);   // 同じ財をもう一度＝選び直しで外す
             await Task.Delay(300);

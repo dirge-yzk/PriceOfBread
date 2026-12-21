@@ -74,8 +74,8 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <para>開始前の助走（作者裁定2026-08-10）＝**自己対戦バッチと同じ1本**（<see cref="MultiNationSim.StartWarmup"/>）を通す。
     /// 長さは Coefficients.StartWarmupQuarters の1本で決まる。助走は暦を進めない（World.WarmupFrozen）＝エンジンの開始日も表示と同じ 1783/01/01。</para>
     /// </summary>
-    // ★A2'（2026-09-05・動作改善）：助走済みの世界の**キャッシュ**。起動の約31秒は StartWarmupQuarters=20 の助走（シム定義＝変えない）。
-    //   2回目以降は SaveGame（savetest でビット恒等）から読むだけ＝数秒。鍵＝SimCore の MVID（ビルドごとに変わる＝コード/埋め込みデータの変更で自動失効）
+    // ★A2'（2026-09-05・動作改善）：助走済みの世界の**キャッシュ**。組みと StartWarmupQuarters=20 の助走と保存の書きで 13〜16 秒（2026-12-18 の記録・シム定義＝変えない）。
+    //   2回目以降は SaveGame（savetest でビット恒等）から読むだけ＝1〜2 秒。鍵＝SimCore の MVID（SimCore の中身が変わった時だけ変わる＝SimCore の csproj で git を読まない・2026-12-18）
     //   ＋playerIndex（プレイヤー国だけ NullAgent＝国ごとに別）＋助走長。書けない/読めないときは従来どおり組む（致命的にしない）。
     private static string WarmCachePath(int playerIndex, bool spectate)
     {

@@ -10,7 +10,7 @@ public partial class PopulationPage : UserControl
 {
     public static PageTable Plan { get; } = new(
     [
-        new SectionSpec("classes", "階級", 16), new SectionSpec("age", "年齢の層", 11),
+        new SectionSpec("classes", "階級", 16), new SectionSpec("age", "人口ピラミッド", 11),
         new SectionSpec("religion", "宗教", 4), new SectionSpec("culture", "文化", 4),
     ],
     [["classes", "religion"], ["age", "culture"]],

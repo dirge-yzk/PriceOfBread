@@ -4,6 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- 2026-12-18：git を読まない＝SimCore の中身が同じなら commit が変わってもビット単位で同じ dll（版の印 MVID も同じ）。
+         読むと PDB に commit の場所（SourceLink）と版の文字に commit の番号が入り、毎 commit で MVID が変わって、画面の助走の保存（鍵＝MVID）が毎回外れていた。
+         確かめ：試しの枝 lag1218-try で空の commit の前後を建てて同じ dll。measure.sh の SOURCE-HASH はファイルの中身から取る＝影響なし。 -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 
   <ItemGroup>

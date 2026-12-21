@@ -23,7 +23,7 @@ public static class PageFactory
 {
     public static Control Create(Slot slot) => slot switch
     {
-        Slot.Production => new ProductionHost(),   // 盤の形と財の流れの形の切り替え（2026-12-05）
+        Slot.Production => new ProductionHost(),   // 上の 1 行（工場の定員・労働力）と生産のページ
         Slot.Market => new MarketPage(),
         Slot.Trade => new TradePage(),
         Slot.Finance => new FinancePage(),

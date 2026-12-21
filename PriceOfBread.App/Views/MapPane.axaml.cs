@@ -157,7 +157,8 @@ public partial class MapPane : UserControl
         _landLod = want;
         var src = lods[want].Bmp;
         foreach (var img in _landImgs) if (img is not null) img.Source = src;
-        (DataContext as ViewModels.GameViewModel)?.SetMapLod(lods[want].Ss <= 1.0);   // 政治塗りも同じ帯で1倍の写しへ        ApplyGroundLod(s);
+        (DataContext as ViewModels.GameViewModel)?.SetMapLod(lods[want].Ss <= 1.0);   // 政治塗りも同じ帯で1倍の写しへ
+        ApplyGroundLod(s);   // 2026-12-17：注釈の中に入っていて呼ばれていなかった（下地の段は今 1 つ＝見た目は変わらない）
     }
 
     /// <summary>陸の下地＝羊皮紙の紙の地（2026-11-28・画像担当 Codex の依頼 01・1024px の継ぎ目なしのタイル）。

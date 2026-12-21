@@ -7,7 +7,7 @@
     <!-- Views/Pages/ProvinceListPage.axaml ＝ 州の一覧の窓（人口のページから分けた州の表・2026-12-05 作者の指摘 15）。
          行と列は本体の目録（SimCore/Display/PopTables.Regions）が渡す。窓「州」（地図で指している州）とは別。 -->
     <ctl:PageGrid x:Name="PageBody" Margin="4">
-        <ctl:Section Key="regions" Title="州の表" Scrolls="False">
+        <ctl:Section Key="regions" Title="州詳細" Scrolls="False">
             <ctl:TableView Snapshot="{Binding RegionTable}" InnerScroll="True" ScrollX="True"/>
         </ctl:Section>
     </ctl:PageGrid>

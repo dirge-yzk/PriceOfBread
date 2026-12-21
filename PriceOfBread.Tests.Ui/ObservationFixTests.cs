@@ -71,11 +71,11 @@ public class ObservationFixTests
         w.Policy.InterestRateTarget = 0.5;
         w.InterestRate = 0.0;
         w.MonetaryLaw = MonetaryStandardLaw.Gold; w.OnGoldStandard = true; w.CapitalControlLaw = false;
-        var st = (StageCell)FiscalTables.Finance.Read(sim, w).Rows.First(r => r.Key == "policyRate").Cells[2]!;
+        var st = (StageCell)FiscalTables.FinancePolicy.Read(sim, w).Rows.First(r => r.Key == "policyRate").Cells[1]!;
         Assert.Equal(st.Current, st.Target);
         Assert.False(st.CanSelect(2));
         w.OnGoldStandard = false;   // 錠が外れれば目標をそのまま出す
-        var st2 = (StageCell)FiscalTables.Finance.Read(sim, w).Rows.First(r => r.Key == "policyRate").Cells[2]!;
+        var st2 = (StageCell)FiscalTables.FinancePolicy.Read(sim, w).Rows.First(r => r.Key == "policyRate").Cells[1]!;
         Assert.NotEqual(st2.Current, st2.Target);
     }
 

@@ -82,7 +82,7 @@ public sealed class BorderLines
     public int Points { get; private set; }
 
     /// <summary>境目の線を 2 種類作る。州の境目＝同じ国の州どうし（細い線）、国境＝別の国の州どうしと、国と未領有の陸の間（太い線・2026-11-28 作者「国単位で太い線で囲う」）。
-    /// 塗る種は painted 未満（当たりだけの種＝未領有の標的は塗りが無い）。seedNation＝塗る種ごとの国の番号。海岸（海から 2 格子以内）は国境にしない＝海岸線は海の絵が描く。
+    /// 塗る種は painted 未満。seedNation＝塗る種ごとの国の番号（未領有の標的は国の後ろに続く番号＝標的と国の間にも線を引く）。海岸（海から 2 格子以内）は国境にしない＝海岸線は海の絵が描く。
     /// 東西の端はつながない（地図は 2 枚並べて描く）。</summary>
     public static BorderLines Build(short[] hit, int painted, IReadOnlyList<int> seedNation)
     {

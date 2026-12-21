@@ -3,8 +3,8 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>生産の「財の流れ」の形（作者の指示 2026-12-05・試作）の番人：材料と加工先の表（SimCore/Display/ProductionFlow）。
-/// 機構と不変条件だけを見る（見た目は --uishot が見る）。行は呼ぶ側が選んだ財で作る＝TableCatalog に載せない表なので、名前の規則はここで当てる。</summary>
+/// <summary>生産のページの財詳細の欄の部品（SimCore/Display/ProductionFlow の工場の定員の棒・一番足りない投入・出力先の表・レシピの画面の名と、ProductionDiag のレシピごとの費用）の番人。
+/// 機構と不変条件だけを見る（見た目は --uishot が見る）。</summary>
 public class ProductionFlowTests
 {
     private static (MultiNationSim Sim, World W, IReadOnlyList<GoodLine> All) Board(int quarters)
@@ -18,59 +18,70 @@ public class ProductionFlowTests
 
     private static int Id(string name) => Array.FindIndex(Catalog.Goods, g => g.Name == name);
 
+    [Theory]
+    [InlineData("鉄")]
+    [InlineData("石炭")]
+    public void 全国の予定は州の手の置き直しで減り_外すと未配置へ戻り_月の決算で一番よい州へ置かれる(string good)
+    {
+        var (sim, w, _) = Board(4);
+        int g = Id(good);
+        int Unplaced() { var c = w.FactoryCounter(g); return c.Planned - c.State - c.Private - c.Pending; }
+        int Planned() => w.FactoryCounter(g).Planned;
+        var ok = Enumerable.Range(0, w.Regions.Count).Where(ri => World.FindFactory(w.Regions[ri], g) is { } p && !p.Bankrupt && p.ConstructionLeft <= 0
+            && Discovery.Gate(w.Regions[ri], p) > 0 && p.StateTarget <= w.StateUnitsOf(p)).ToList();
+        Assert.True(ok.Count >= 2, $"{good} の州が足りない");
+        int p0 = Planned();
+        Assert.Equal(0, Unplaced());
+        w.SetFactoryTarget(g, p0 + 1);                       // 札の ▲（GameViewModel.StepFactoryTargetAll と同じ）
+        Assert.Equal(1, Unplaced());
+        int b = ok[^1];
+        var pb = World.FindFactory(w.Regions[b], g)!;
+        int tb = pb.StateTarget;
+        w.SetStateTarget(b, g, tb + 1);                      // 州の ＋＝未配置の 1 棟をこの州へ（GameViewModel.StepStateTargetAt と同じ）
+        Assert.Equal(0, Unplaced());
+        Assert.Equal(p0 + 1, Planned());                     // 合計の予定は増えない（2 棟にならない）
+        if (pb.ConstructionLeft <= 0 && w.StateUnitsOf(pb) == tb)   // まだ着工していなければ、外すと未配置へ戻る
+        {
+            w.SetStateTarget(b, g, tb);
+            Assert.Equal(1, Unplaced());
+            Assert.Equal(p0 + 1, Planned());
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();   // 月の決算で本体が一番よい州へ置く
+            Assert.Equal(0, Unplaced());
+            Assert.Equal(p0 + 1, Planned());
+        }
+    }
+
     [Fact]
-    public void 列の鍵と名前は規則に合い_数の列は単位を持ち_行の鍵は表の中で重ならない()
+    public void 出力先の表は列の鍵と名前が規則に合い_数の列は単位を持ち_行の鍵は表の中で重ならない()
     {
         var (sim, w, all) = Board(4);
         foreach (int g in Enumerable.Range(0, Catalog.Goods.Length))
         {
-            var mats = ProductionFlow.Materials(w, g, all);
             var uses = ProductionFlow.Uses(w, g, all);
-            foreach (var t in new ITable[] { ProductionFlow.MaterialTable with { Rows = (_, _) => mats }, ProductionFlow.UseTable with { Rows = (_, _) => uses } })
+            ITable t = ProductionFlow.UseTable with { Rows = (_, _) => uses };
+            Assert.True(DisplayNames.IsValid(t.Name), $"表の名前が規則に合わない: {t.Key}");
+            Assert.Equal(t.ColumnInfos.Count, t.ColumnInfos.Select(c => c.Key).Distinct().Count());
+            foreach (var c in t.ColumnInfos)
             {
-                Assert.True(DisplayNames.IsValid(t.Name), $"表の名前が規則に合わない: {t.Key}");
-                Assert.Equal(t.ColumnInfos.Count, t.ColumnInfos.Select(c => c.Key).Distinct().Count());
-                foreach (var c in t.ColumnInfos)
-                {
-                    Assert.True(DisplayNames.IsValid(c.Name), $"{t.Key} の列の名前が規則に合わない: {c.Name}");
-                    if (c.Kind == ColumnKind.Number) Assert.NotNull(c.Unit);
-                }
-                var data = t.Read(sim, w);
-                Assert.Equal(data.Rows.Count, data.Rows.Select(r => r.Key).Distinct().Count());
+                Assert.True(DisplayNames.IsValid(c.Name), $"{t.Key} の列の名前が規則に合わない: {c.Name}");
+                if (c.Kind == ColumnKind.Number) Assert.NotNull(c.Unit);
             }
+            var data = t.Read(sim, w);
+            Assert.Equal(data.Rows.Count, data.Rows.Select(r => r.Key).Distinct().Count());
         }
     }
 
     [Fact]
-    public void 材料の必要量は_自国の作り手の産出と投入の係数の積の和に一致する()
-    {
-        var (_, w, all) = Board(4);
-        int steel = Id("鋼");
-        Assert.True(steel >= 0);
-        var mats = ProductionFlow.Materials(w, steel, all);
-        Assert.NotEmpty(mats);
-        foreach (int m in mats.Select(x => x.Good).Distinct())
-        {
-            double expect = 0;
-            foreach (var rg in w.Regions)
-                foreach (var p in rg.Producers)
-                    if (p.GoodId == steel && !p.Bankrupt)
-                        foreach (var inp in p.Inputs) if (inp.GoodId == m) expect += p.Output * inp.QtyPerOutput;
-            Assert.Equal(expect, mats.Where(x => x.Good == m).Sum(x => x.Need), 9);
-        }
-    }
-
-    [Fact]
-    public void 加工先は選んだ財を材料に持つ財で_使用量は作り手の産出と投入の係数の積の和に一致する()
+    public void 出力先は選んだ財を材料に持つ財で_使用量は作り手の産出と投入の係数の積の和に一致する()
     {
         var (_, w, all) = Board(4);
         int coal = Id("石炭");
         var uses = ProductionFlow.Uses(w, coal, all).Where(u => !u.IsPop).ToList();
-        Assert.Contains(uses, u => u.Good == Id("鋼"));
+        Assert.Contains(uses, u => u.Good == Id("鉄"));   // 例の財は鉄（2026-12-21：本線の〈作った量〉の後、1784 年の英国本土の鋼は計画も 0＝量として意味のない行は出さない決まりで消える）
         foreach (var u in uses)
         {
-            Assert.True(Catalog.Goods[u.Good].Inputs.Any(i => i.GoodId == coal)
-                        || w.Regions.Any(rg => rg.Producers.Any(p => p.GoodId == u.Good && p.Inputs.Any(i => i.GoodId == coal))), $"{u.Name} は石炭を使わない");
+            Assert.True(w.Regions.Any(rg => rg.Producers.Any(p => p.GoodId == u.Good && p.Inputs.Any(i => i.GoodId == coal))), $"{u.Name} は石炭を使わない");
+            Assert.True(u.Use >= w.Coef.TargetStockFloor, $"{u.Name} の使用量 {u.Use} は量として意味を持たない＝出さない（作者の指示 2026-12-15）");
             double expect = 0;
             foreach (var rg in w.Regions)
                 foreach (var p in rg.Producers)
@@ -78,17 +89,50 @@ public class ProductionFlowTests
                         foreach (var inp in p.Inputs) if (inp.GoodId == coal) expect += p.Output * p.LastInputFill * inp.QtyPerOutput;   // (2102) c314lb 下流が使う量は作った量（Output×LastInputFill）×投入の量（ProductionFlow の読み手と同じ・事前登録 8. の手で写す試験の規則）
             Assert.Equal(expect, u.Use, 9);
         }
+        var bread = ProductionFlow.Uses(w, Id("パン"), all);
+        Assert.True(bread.Count > 0 && bread[0].IsPop, "国民が買う財は出力先の先頭に国民の行を持つ");
     }
 
     [Fact]
-    public void 素材は材料を持たず_国民が買う財は加工先の先頭に国民の行を持つ()
+    public void 州の生産コストを能力で均すと_レシピごとの費用に一致する()
     {
-        var (_, w, all) = Board(2);
-        Assert.Empty(ProductionFlow.Materials(w, Id("麦"), all));
-        var bread = ProductionFlow.Uses(w, Id("パン"), all);
-        Assert.True(bread.Count > 0 && bread[0].IsPop);
-        Assert.Equal(-1, ProductionFlow.GoodOfKey("pop"));
-        Assert.Equal(12, ProductionFlow.GoodOfKey("12-1"));
+        var (_, w, _) = Board(4);
+        foreach (string name in new[] { "鋼", "石炭", "麦" })
+        {
+            int g = Id(name);
+            var rc = ProductionDiag.ExplainRecipeCosts(w, g);
+            double cap = 0, cm = 0;
+            foreach (var rg in w.Regions)
+                foreach (var p in rg.Producers)
+                    if (p.GoodId == g && !p.Bankrupt) { cap += p.Capacity; cm += p.Capacity * ProductionDiag.RecipeCostAt(w, rg, p); }
+            if (!(cap > 1e-9)) continue;
+            Assert.Equal(rc.Sum(r => r.Capacity * r.Mc) / rc.Sum(r => r.Capacity), cm / cap, 9);
+            Assert.True(cm / cap > 0, $"{name} の生産コストが 0（素材でも労働の費用が入る＝作者 2026-12-17）");
+        }
+    }
+
+    [Fact]
+    public void 一番足りない投入は労働を含む投入の1つで_その配給率は他のどの投入の配給率も上回らない()
+    {
+        var (_, w, _) = Board(4);
+        foreach (string name in new[] { "鋼", "パン", "衣料" })
+        {
+            int g = Id(name);
+            var (bn, fill) = ProductionFlow.Bottleneck(w, g);
+            var inputs = w.Regions.SelectMany(rg => rg.Producers.Where(p => p.GoodId == g && !p.Bankrupt).SelectMany(p => p.Inputs.Select(i => i.GoodId))).Distinct().ToList();
+            if (inputs.Count == 0) { Assert.Equal(-1, bn); continue; }
+            Assert.Contains(bn, inputs);
+            foreach (int m in inputs)
+            {
+                double wsum = 0, wf = 0;
+                foreach (var rg in w.Regions)
+                    foreach (var p in rg.Producers)
+                        if (p.GoodId == g && !p.Bankrupt)
+                            foreach (var inp in p.Inputs)
+                                if (inp.GoodId == m && p.Capacity * inp.QtyPerOutput > 0) { double wt = p.Capacity * inp.QtyPerOutput; wsum += wt; wf += wt * rg.Markets[m].LastRation.Value; }
+                if (wsum > 0) Assert.True(fill <= wf / wsum + 1e-12, $"{name}: {Catalog.Goods[m].Name} の配給率 {wf / wsum} が一番足りない投入 {Catalog.Goods[bn].Name} {fill} より低い");
+            }
+        }
     }
 
     [Fact]
@@ -111,6 +155,37 @@ public class ProductionFlowTests
         Assert.Equal(all.Seats, seats, 6);
         Assert.Equal(all.Workers, workers, 6);
         Assert.False(ProductionFlow.Seats(w, Id("麦")).Valid);   // 土地の財（RGO）に席は無い
+    }
+
+    [Fact]
+    public void 選択財の棒は_工場の財は工場の席そのもので_採取の財は能力いっぱいの人数を定員に持つ()
+    {
+        var (_, w, _) = Board(4);
+        int steel = Id("鋼");
+        Assert.Equal(ProductionFlow.Seats(w, steel), ProductionFlow.SeatsOfSelected(w, steel));
+        foreach (string name in new[] { "麦", "石炭" })
+        {
+            var l = ProductionFlow.SeatsOfSelected(w, Id(name));
+            Assert.True(l.Valid, $"{name} の棒が無い（作者の指示 2026-12-15「農場や鉱石にも出す」）");
+            Assert.True(l.Workers >= 0 && l.Machines == 0);
+        }
+    }
+
+    [Fact]
+    public void レシピごとの費用と価格を能力で均すと_稼働率の採算が読む全国の費用と価格に一致する()
+    {
+        var (_, w, _) = Board(4);
+        foreach (string name in new[] { "鋼", "衣料", "パン", "石炭" })
+        {
+            int g = Id(name);
+            var rc = ProductionDiag.ExplainRecipeCosts(w, g);
+            var u = ProductionDiag.ExplainUtilization(w, g);
+            double cap = rc.Sum(r => r.Capacity);
+            if (!(cap > 1e-9) || rc.Any(r => !(r.Capacity > 1e-9))) continue;
+            Assert.Equal(u.Cost, rc.Sum(r => r.Capacity * r.Mc) / cap, 9);
+            Assert.Equal(u.Price, rc.Sum(r => r.Capacity * r.Price) / cap, 9);
+            Assert.Equal(rc.Length, rc.Select(r => r.Key).Distinct().Count());
+        }
     }
 
     [Fact]
