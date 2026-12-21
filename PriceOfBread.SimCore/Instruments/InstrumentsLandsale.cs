@@ -67,7 +67,7 @@ public static partial class Instruments
             long f0 = fallback;
             int i = LsRecipient(r, s, k, ref fallback);
             if (fallback > f0) continue;   // 寄せの枠（受け手が実在しない）は買い手に入れない
-            if (i == seller) continue;
+            if (i == seller || !(r.Pops[i].Size > 1e-12)) continue;   // (2164) 人数 1e-12 以下の層は買い手でない（エンジンの LandSale.cs:45 と同じ規則の写し）
             slots++;
             if (!into.Contains(i)) into.Add(i);
         }

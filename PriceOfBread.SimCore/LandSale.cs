@@ -42,7 +42,7 @@ internal static class LandSale
             else for (int k = 0, nk = System.Math.Min(4, ls.Length); k < nk && !holds; k++) holds = ls[k] > 0 && EconomyStep.LandShareRecipient(r, s, k) == i;
             if (!holds) continue;
             held.Add(s);
-            for (int k = 0; k < 4; k++) { int j = SlotPop(r, s, k); if (j >= 0 && j != i && !buyers.Contains(j)) buyers.Add(j); }
+            for (int k = 0; k < 4; k++) { int j = SlotPop(r, s, k); if (j >= 0 && j != i && !buyers.Contains(j) && r.Pops[j].Size > 1e-12) buyers.Add(j); }   // (2164) 人数 1e-12 以下の層は買い手でない（EmptyPopEstate と人の移しの〈居ない〉の線）
         }
         if (held.Count == 0 || buyers.Count == 0) return 0;
         double sumS = 0, sumSpb = 0;
