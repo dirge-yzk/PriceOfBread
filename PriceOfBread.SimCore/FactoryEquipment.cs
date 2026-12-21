@@ -32,6 +32,9 @@ internal static class FactoryEquipment
         return b > 1e-9 ? b : 1e-9;
     }
 
+    /// <summary>(2170) 段 Z 席 1 つの束の数 B を読む 1 本の口（作り手を取る）。今は全ての作り手で <see cref="SlotBundleCount"/> と同じ値（作り方ごとの値は段 2 で入れる）。</summary>
+    internal static double BundlesPerSlot(Producer p, Coefficients c) => SlotBundleCount(c);
+
     /// <summary>席の置き（1 回）＝(1602) 頭数＞0 の工場は Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・倒産か門の閉じた工場は 0・
     /// 眠っている工場（門が開き倒産でなく頭数 0）は取り分×州の換算 k（頭数から置いた席の和÷その工場の取り分の和）を直に代入（Renormalize しない）。
     /// BuiltScale←置く前の国営の比×新しい Scale。国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す。頭数の立った工場が無い州は置かない（待つ）。</summary>
@@ -94,7 +97,7 @@ internal static class FactoryEquipment
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
         if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
-        return SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c));   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）・(1953) 全ての財で費用＞0＝u＞0（u≦0 の代わりの枝は消した）
+        return SeatsOfBundles(p, c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c));   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）・(1953) 全ての財で費用＞0＝u＞0（u≦0 の代わりの枝は消した）
     }
 
     /// <summary>(1602) ① 満額の 1 回の席を席の値段で解く道（置き済み・Eligible）。</summary>
@@ -117,15 +120,13 @@ internal static class FactoryEquipment
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
-        double add = SeatsOfBundles(c, built);
-        if (!(add > 0)) return 0;
         double given = 0;
         for (int i = 0; i < ps.Count; i++)
         {
             if (flags[i] != 2) continue;
             var s = ps[i];
             double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
-            double d = add * w;
+            double d = SeatsOfBundles(s, c, built) * w;
             s.Scale += d; given += d;
         }
         return given;
@@ -198,7 +199,7 @@ internal static class FactoryEquipment
         => a.Seats > 0 ? a.Profit - hMonth * (a.Seats * seatPrice) : double.NaN;
 
     /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>
-    internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
+    internal static double SeatsOfBundles(Producer p, Coefficients c, double bundles) => bundles / BundlesPerSlot(p, c);
 
     /// <summary>(1606) ① 席の傷み・(1625) 国営の席も同じ率：Scale と BuiltScale を両方 (1−dep) 倍（器は持ち主に依らず傷む＝国営持分 BuiltScale÷Scale は保つ・BuiltScale≦Scale も保つ）。
     /// 傷んで棟（(1630) 四捨五入＝半棟を割る）が目標を下回った国営の工場は、既存の World.StepStateTargets が建て直す（置き換えの投資）。Scale が正でない・NaN の個体は触らない側。</summary>

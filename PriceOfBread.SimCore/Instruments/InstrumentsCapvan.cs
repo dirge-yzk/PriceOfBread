@@ -149,7 +149,7 @@ public static partial class Instruments
             if (!FactoryEquipment.SignalCounts(p, c, r.SlotsPlaced)) continue;
             double pi = p.LastRevenue - p.LastCost;
             if (CvProds.TryGetValue(p, out var q0) && q0.Any) pi = (p.LastRevenue - q0.BkRev) - (p.LastCost - q0.BkCost) + q0.ShRev - q0.ShCost;
-            if (double.IsNaN(seatP)) seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+            if (double.IsNaN(seatP)) seatP = FactoryEquipment.BundlesPerSlot(p, c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
             if (cv.Cells[p.GoodId].N == 0) cv.Touched.Add(p.GoodId);
             FactoryEquipment.SignalAdd(ref cv.Cells[p.GoodId], p, pi);
         }
@@ -200,7 +200,7 @@ public static partial class Instruments
                 // (1757) 儲けの信号の候補 s＝(売上−費用)÷(席×席の値段)（席の道の工場だけ）と、平滑あり sm・ハードル h・前の月との振れ
                 if (kind == 0 && p.Scale > 0)
                 {
-                    if (double.IsNaN(seatP)) seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+                    if (double.IsNaN(seatP)) seatP = FactoryEquipment.BundlesPerSlot(p, c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
                     if (seatP > 0)
                     {
                         var z2 = CvProds.GetValue(p, _ => new CvProd());

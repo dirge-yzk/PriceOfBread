@@ -796,7 +796,7 @@ public sealed class UtilityAgent : INationAgent
     private static double BuildSignalRate(World w, Region rg, Producer pr, in FactoryEquipment.SignalAcc cell, in NonSeatPool pool)
     {
         var c = w.Coef;
-        double seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
+        double seatP = FactoryEquipment.BundlesPerSlot(pr, c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
         if (!(seatP > 0)) return double.NaN;
         double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
         if (!FactoryEquipment.SeatUnits(pr, c, rg.SlotsPlaced)) return NonSeatMarginalRate(w, rg, pr, seatP, hMonth, in pool);
@@ -822,7 +822,7 @@ public sealed class UtilityAgent : INationAgent
     private static double NonSeatMarginalRate(World w, Region rg, Producer pr, double seatP, double hMonth, in NonSeatPool pool)
     {
         var c = w.Coef;
-        double unitP = FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
+        double unitP = FactoryEquipment.SeatsOfBundles(pr, c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
         double dv = 0.0;
         if (NonSeatLaborWeighs(pr, c, rg))
         {

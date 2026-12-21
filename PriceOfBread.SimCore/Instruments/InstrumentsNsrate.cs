@@ -43,10 +43,10 @@ public static partial class Instruments
         bool Member(Producer q) => q.LaborPopIndex == lp && !Catalog.IsLaborGood(q.GoodId) && !FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) && !(q.Bankrupt && FactoryEquipment.Eligible(q));
         if (!Member(pr)) return;
         double V1(Producer q) => NsrateV1(w, rg, c, q);
-        double seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
+        double seatP = FactoryEquipment.BundlesPerSlot(pr, c) * EconomyStep.BundleCost(rg, c) * (1.0 + c.ConstructionLaborWageFrac);
         if (!(seatP > 0)) return;
         double h = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
-        double unitP = FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
+        double unitP = FactoryEquipment.SeatsOfBundles(pr, c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
         double u = FactoryEquipment.UnitSeats(pr, c, rg.SlotsPlaced);
         double ds = u, s0 = pr.Scale, rk = 1.0;
         bool elig = FactoryEquipment.Eligible(pr);

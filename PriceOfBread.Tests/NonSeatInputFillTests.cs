@@ -94,7 +94,7 @@ public class NonSeatInputFillTests
             double wq = q.LaborWeight * q.Scale, vq = OldV(w, rg, q);
             W += wq; WV += wq * vq; V += vq; N++;
         }
-        double unitP = FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
+        double unitP = FactoryEquipment.SeatsOfBundles(pr, c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(pr.GoodId).Cost / EconomyStep.BundleRef(c)) * seatP;
         double u = FactoryEquipment.UnitSeats(pr, c, rg.SlotsPlaced);
         double ds = u, s0 = pr.Scale, rk = 1.0;
         if (!FactoryEquipment.Eligible(pr))
