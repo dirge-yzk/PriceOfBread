@@ -1,0 +1,8 @@
+mutation	result	failed_tests	passed_of_total
+M0_none	GREEN		25/25
+M1a_zero_side_1	RED	SubsistenceFirstTests.S6 SubsistenceFirstTests.S12 MadeOutputClearingTests.A MadeOutputClearingTests.F MadeOutputClearingTests.D MadeOutputClearingTests.H MadeOutputClearingTests.E	18/25
+M1b_call_heads_branch	RED	SubsistenceFirstTests.S6 SubsistenceFirstTests.S12 MadeOutputClearingTests.A MadeOutputClearingTests.D MadeOutputClearingTests.H MadeOutputClearingTests.G	19/25
+M2_merchant_widen_undone	RED	SubsistenceFirstTests.S6 SubsistenceFirstTests.S12 MadeOutputClearingTests.A MadeOutputClearingTests.F MadeOutputClearingTests.D MadeOutputClearingTests.H MadeOutputClearingTests.E	18/25
+M3a_share_eps	RED	SubsistenceFirstTests.S6 MadeOutputClearingTests.A MadeOutputClearingTests.F MadeOutputClearingTests.D MadeOutputClearingTests.H MadeOutputClearingTests.E	19/25
+M3b_surplus_call_eps	RED	MadeOutputClearingTests.G	24/25
+M4_union_heads_branch	RED	MadeOutputClearingTests.G	24/25
