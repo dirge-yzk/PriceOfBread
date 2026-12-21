@@ -176,12 +176,16 @@ public class ProdcapInstrumentTests
     public void P5_労働が足りず材料は足りる行()
     {
         var sim = Make();
-        Producer? pick = null; Region? reg = null;
+        Producer? pick = null; Region? reg = null; int cand = 0;
+        // (2159) c329rs ㊴〈母集合の取り違え〉の直し：盤の前提（労働の財がちょうど 1 つ・材料が 1 つ以上）で選ぶ（:192 で 2 つ目を足す盤）。
+        //   旧の選び方〈労働の財が 1 つ以上〉は、労働の財を 2 つ持つ作り手を選ぶと 2 つ目が 0.6 のまま残り最小が変わる。
         foreach (var n in sim.Nations)
             foreach (var r in n.World.Regions)
                 foreach (var p in r.Producers)
-                    if (pick is null && p.Inputs.Count(i => Catalog.IsLaborGood(i.GoodId)) >= 1 && p.Inputs.Any(i => !Catalog.IsLaborGood(i.GoodId))) { pick = p; reg = r; }
+                    if (p.Inputs.Count(i => Catalog.IsLaborGood(i.GoodId)) == 1 && p.Inputs.Any(i => !Catalog.IsLaborGood(i.GoodId))) { cand++; if (pick is null) { pick = p; reg = r; } }
         Assert.NotNull(pick); Assert.NotNull(reg);
+        Assert.True(cand >= 1, $"前提に合う作り手の数 {cand}");   // 対照の件数
+        Assert.Equal(1, pick!.Inputs.Count(i => Catalog.IsLaborGood(i.GoodId)));   // 盤の前提
         foreach (var inp in pick!.Inputs) reg!.Markets[inp.GoodId].LastRation = new Share(Catalog.IsLaborGood(inp.GoodId) ? 0.6 : 1.0);
         pick.LastMaterialFill = 1.0; pick.LastInputFill = 0.6;
         var cells = Instruments.ProdcapTailCells(reg!, pick).Split('\t');
