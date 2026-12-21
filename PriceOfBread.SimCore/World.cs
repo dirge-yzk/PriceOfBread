@@ -64,11 +64,8 @@ public sealed class World
     /// <summary>
     /// 読むのは EconomyStep.PayOwnerRent だけ（旗 LandTaxFixedBasis は (1526) で焼き込み）。〔履歴 World.cs#11〕
     /// </summary>
-    public bool LandTaxBasisFixed { get => LandTaxBasisPhi > 0; internal set => LandTaxBasisPhi = value ? 1.0 : 0.0; }   // 書き込みは 1.0／0.0 に写す＝データ（Simulation）と既存の試験の書き方はそのまま〔履歴 World.cs#12〕
-    /// <summary>
-    /// 1＝基数は凍結した地代×持ち分（EconomyStep.PayOwnerRent の差分の係数）・0＝収穫比例。〔履歴 World.cs#13〕
-    /// </summary>
-    public double LandTaxBasisPhi { get; internal set; }
+    public bool LandTaxBasisFixed { get; internal set; }   // データ（Simulation）が書く・凍結の度合い（0〜1 の動く値）は消した＝定額の国かどうかだけ〔履歴 World.cs#12〕
+    // 〔履歴 World.cs#13〕
     // --- 国レベル（§A-1／§9-H・段2）。法整備の「現在値」は利益集団の力のゲートで目標へ漸進（§9-E）---
     public EducationLaw EducationLaw { get; internal set; }
     public Suffrage Suffrage { get; internal set; }   // 参政権（現在値）。利益集団の力のゲートで漸進＝ブルジョワが梯子を外す
@@ -352,7 +349,7 @@ public sealed class World
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
         SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
         Policy.CopyFrom(src.Policy);
-        if (Coef.LandTaxPhiMove > 0) LandTaxBasisPhi = src.LandTaxBasisPhi;   // LandTaxBasisPhi〔履歴 World.cs#70〕
+        // LandTaxBasisPhi〔履歴 World.cs#70〕
     }
     // 書き手＝Military.NavalFuelStep・読み手＝Diplomacy の同期（Power.NavalFuelMul）。〔履歴 World.cs#71〕
     public double NavalFuelFillEma { get; internal set; } = 1.0;
@@ -386,10 +383,6 @@ public sealed class World
     public List<PoliticalParty> Parties { get; } = [];      // F4：政党の実体（常設3党＋クラスタ由来の動的政党。Parliament.Stepが遅延初期化・較正=空）
     public string GoverningPartyName { get; internal set; } = "";   // F4：与党の実体名（族内最大得票。空=未初期化→UIは族名へフォールバック）
     // PrivilegeTakeMonth〔履歴 World.cs#79〕
-    public double[] PrivilegeTakeMonth { get; } = new double[Privileges.Count];
-    public double[] PrivilegeTakeYear { get; } = new double[Privileges.Count];
-    public double[] PrivilegeHeldYears { get; } = System.Linq.Enumerable.Repeat(-1.0, Privileges.Count).ToArray();   // 負値＝未初期化（最初の月に Privileges.StepMonth が世代長 or 0 で初期化）
-    public bool[] PrivilegeLastActive { get; } = new bool[Privileges.Count];   // 前月の活性（剥離＝活性→不活性の検出・段3）
     public double[] PartySeats { get; } = new double[3];    // 議席シェア（得票率・保守/自由/社会）＝F4後も常に族の集計値（互換射影）
     public double[] VoteShares { get; } = new double[3];    // 政7：毎期の得票率（世論・表示専用・保守/自由/社会）。確定議席 PartySeats と分離
     public int QuartersSinceElection { get; internal set; }

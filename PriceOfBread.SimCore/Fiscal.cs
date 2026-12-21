@@ -18,7 +18,6 @@ public static class Fiscal
         var scan = TaxScan.Of(w, c);
         var pops = scan.Pops;
         List<double>? scopeInc = scan.ScopeInc; List<double> ruleMul = scan.RuleMul, ruleCut = scan.RuleCut; List<Pop?> ruleLord = scan.RuleLord;
-        double crownShareForPrivilege = CrownShareForPrivilege(w, c);
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
         List<Pop>? clergy = null;
         if (titheRate > 1e-9)
@@ -37,12 +36,9 @@ public static class Fiscal
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
-            var asd = AssessPop(w, c, p, crownShareForPrivilege, scopeInc is null ? null : scopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
-            double privBase = asd.PrivBase, consent = asd.Consent;
+            var asd = AssessPop(w, c, p, scopeInc is null ? null : scopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
             double tax = asd.Total;
             double kInc = asd.Income, kProg = asd.Progressive, kPoll = asd.Poll, kLand = asd.Land;
-            if (c.PrivilegeLedgerEnabled > 0 && privBase < 1.0)
-                Privileges.Record(w, Privileges.TaxExemption, (w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value) * consent + w.LandTax * Math.Max(0, LandTaxBase(p).Value)) * (1.0 - privBase));
             double cut = 0; Pop? lord = null;
             {
                 double full = tax;
@@ -60,7 +56,6 @@ public static class Fiscal
             {
                 double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);
                 w.LastRuleCut += moved;
-                if (c.PrivilegeLedgerEnabled > 0) Privileges.Record(w, Privileges.Seigneurial, moved);
             }
             if (tax > 0) { taxPayers.Add(p); taxClaim.Add(tax); }
             if (tithe > 0) { tithePayers.Add(p); titheClaim.Add(tithe); }
@@ -72,9 +67,7 @@ public static class Fiscal
         w.LastTaxPollPerMonth = new MoneyPerMonth(paidPoll); w.LastTaxLandPerMonth = new MoneyPerMonth(paidLand);
 
         if (clergy is not null && titheCollected > 0) titheCollected = World.Transfer((w, tithePayers), (w, clergy, null), titheCollected, income: true, fromWeights: titheClaim);
-        if (landSales is not null) LandSale.Resolve(w, c, pops, landSales, crownShareForPrivilege);
-        if (c.PrivilegeLedgerEnabled > 0) Privileges.Record(w, Privileges.Tithe, titheCollected);
-        if (c.PrivilegeLedgerEnabled > 0) Privileges.StepMonth(w, c);
+        if (landSales is not null) LandSale.Resolve(w, c, pops, landSales);
 
 
         double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
@@ -340,9 +333,6 @@ public static class Fiscal
     internal static bool BorrowGateOpen(World w, Coefficients c)
         => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && InterestUnderLimit(w, c);
 
-    internal static double DevaluationAllowed(double room, double cap)
-        => !(cap > 0) || !(room > cap) ? Math.Min(room, cap) : room;
-
     internal static double FiatPressureOfLedger(double devalue, double savingsBefore, double issue)
     {
         double den = savingsBefore + issue;
@@ -423,9 +413,9 @@ public static class Fiscal
         }
     }
 
-    internal static TaxAssessed AssessPop(World w, Coefficients c, Pop p, double crownShare, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate)
+    internal static TaxAssessed AssessPop(World w, Coefficients c, Pop p, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate)
     {
-        double privBase = Privileges.TaxAssessment(w, c, p, crownShare);
+        double privBase = Privileges.TaxAssessment(w, c, p);
         double consent = 1.0;
         if (c.TaxConsentWeight > 0)
         {
@@ -449,9 +439,6 @@ public static class Fiscal
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 
-    internal static double CrownShareForPrivilege(World w, Coefficients c)
-        => c.PrivilegeFromCrownShare.Value > 0 && c.PrivilegeTaxDiscount.Value > 0 ? PowerAffinity.Shares(w)[0] : 0;
-
     internal static double TitheClaim(Pop p, double titheRate)
         => Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? (titheRate * p.LastEarnedPerMonth).Value : 0;
 
@@ -465,7 +452,6 @@ public static class Fiscal
     {
         var scan = TaxScan.Of(w, c);
         var pops = scan.Pops;
-        double crownShare = CrownShareForPrivilege(w, c);
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
         bool clergy = false;
         if (titheRate > 1e-9) foreach (var p in pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) { clergy = true; break; }
@@ -473,7 +459,7 @@ public static class Fiscal
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
-            var a = AssessPop(w, c, p, crownShare, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate);
+            var a = AssessPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate);
             double tax = a.Total * scan.RuleMul[pi], cut = 0;
             if (scan.RuleLord[pi] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[pi] > 1e-12) cut = a.Total * scan.RuleCut[pi];
             double claims = tax + cut + (clergy ? TitheClaim(p, titheRate) : 0);

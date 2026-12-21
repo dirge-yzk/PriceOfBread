@@ -1,0 +1,1 @@
+defaults=1 maxAusterity=0.7000000000000001 maxPoll=0.041874718625761434 floorSeen=True debt=0 treasury=85.41891977265196

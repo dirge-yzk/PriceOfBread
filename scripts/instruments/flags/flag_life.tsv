@@ -12,7 +12,6 @@ CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:19 ／ Simulation.cs:2548・:2552・Instruments.cs:1477・:1478 ／ 犯罪者の層を並べる ／／ 3-1. 器（本文で名指し）
 FertilityBase	1	重み	-	-	-			
 ReservationWageRisePerDay	1	重み	-	-	-			
-LandTaxPhiMove	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p02:91 ／ EconomyStep.cs:648・Government.cs:151・World.cs:376 ／ 土地税の基準を動かす ／／ 3-1. 器（本文で名指し）
 MilitaryCadrePayRatio	1	重み	-	-	-			
 PolicyRateCapitalDraw	1	重み	-	-	-			
 OverheatFragilityThreshold	1	重み	-	-	-			
@@ -56,8 +55,6 @@ UnificationV1Only	1	器	-	-	-			12-11 棚卸し 3-2. 器：p09:56 ／ Formations
 DynMandateFoodWeight	1	重み	-	-	-			
 SeizureResistanceWeight	1	重み	-	-	-			
 SeizureInvestmentChill	1	重み	-	-	-			
-PrivilegeLedgerEnabled	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:13 ／ EconomyStep.cs:663・:1747・:1751・:1760・Fiscal.cs:44・:63・:76・:77 ／ 特権の記帳 ／／ 3-1. 器（本文で名指し）
-PrivilegeMonopolyInLedger	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:15 ／ EconomyStep.cs:1759・:1760 ／ 独占を記帳する ／／ 3-1. 器（本文で名指し）
 CapitalControlPrefScale	1	重み	-	-	-			
 SilverParityDemandWeighted	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:41 ／ MultiNationSim.cs:736 ／ 銀の平価を需要で重みづけ ／／ 3-1. 器（本文で名指し）
 MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
@@ -67,6 +64,5 @@ NavalFuelPerGauge	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（本文で
 ResearcherFrac	0	器	-	-	-	消す		12-11 棚卸し 3-1. 器：Coefficients.cs（行は未確認） ／ Simulation.cs:752・:1105 ／ 知識層のうち研究者の割合 ／／ 3-1. 器（本文で名指し）
 CurrencyReformForgiveShare	1	重み	-	-	-			
 AntiHegemonExtraAlliances	1	重み	-	-	-			
-PrivilegeFromCrownShare	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p06（行は未確認） ／ Fiscal.cs:458・Privileges.cs:30・:31・PopTables.cs:57・InstrumentsLandsale.cs:114 ／ 王が強いほど貴族の免税が通る ／／ 3-1. 器（本文で名指し）
 SoldierRecruitClassA	1	重み	-	-	-			
 NationalizationStateShare	1	重み	-	-	-			

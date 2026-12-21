@@ -111,8 +111,7 @@ public static partial class Instruments
         a.Owed.Clear();   // Clear〔履歴 InstrumentsLandsale.cs#4〕
         var c = w.Coef;
         double discount = c.PrivilegeTaxDiscount.Value;
-        double crownShare = c.PrivilegeFromCrownShare.Value > 0 && c.PrivilegeTaxDiscount.Value > 0 ? PowerAffinity.Shares(w)[0] : 0;
-        double exemptDeg = Privileges.TaxExemptionDegree(w, c, crownShare);
+        double exemptDeg = Privileges.TaxExemptionDegree(w, c);
         a.ExemptDeg = exemptDeg;   // ExemptDeg〔履歴 InstrumentsLandsale.cs#5〕
         double PB(Pop p) => p.Closed && !p.IsSoldier ? 1.0 - exemptDeg : 1.0;
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);

@@ -85,7 +85,6 @@ public sealed partial class Coefficients
 
     // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）
-    public double LandTaxPhiMove = 0.0;   // 0＝φ* は world.json の landTaxBasis のまま（恒等）
     public double AdminNeedPerPop = 0.04;        // 人口1単位あたりの行政の必要量
     // --- 社会移動（昇格・転落）：閾値は地域の1人あたり平均貯蓄に対する倍率＝経済規模で自動スケール ---
     public RatePerQuarter CapitalRiseRatePerQuarter = new(0.01);        // 中流→資本家の四半期移動率

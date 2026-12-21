@@ -1839,10 +1839,8 @@ public sealed class Simulation
             if (devalueRoom > 1e-9)
             {
                 var allPops = new List<Pop>(); double totalSav = 0; foreach (var (_, dp) in World.AllPopsWithRegion()) { allPops.Add(dp); totalSav += Math.Max(0, dp.Savings.Value); }   // (1391) V-04：一覧を 1 回で作る（和は同じ順）
-                // DevaluationCapFracPerMonth は**月あたり**の上限（月次決算＝月に1回）。〔履歴 Simulation.cs#240〕
-                double devalueCap = totalSav * World.Coef.DevaluationCapFracPerMonth.Value;   // 貯蓄の月の上限（旧の式の第2項と同じ式）
-                double devalue = Fiscal.DevaluationAllowed(devalueRoom, devalueCap);   // 切りを超える余地は余地そのもの・それ以外は Math.Min(余地, 貯蓄×上限)〔履歴 Simulation.cs#241〕
-                if (Instruments.On) Instruments.DevCap(World, devalueRoom, devalueCap, devalue);   // 計器（読むだけ）：旧の切りに当たった月
+                // 月の上限（貯蓄の月の割合）は消した＝貯蓄の和が正なら余地そのまま・和が 0 か非数なら閉じる（切り下げの原資が無い月）。〔履歴 Simulation.cs#240〕
+                double devalue = totalSav > 0 ? devalueRoom : 0;   // 正の判定＝非数は 0 の側（旧は Math.Min(余地, 非数)＝非数で下の > 1e-9 が偽＝同じ）〔履歴 Simulation.cs#241〕
                 if (devalue > 1e-9)
                 {
                     // 不換シニョリッジ（fiat-expansion-as-haircut-not-issue）：切り下げのうち FiatIssueFrac は pop から取らず新規発行＝マネーストック膨張(M↑)。

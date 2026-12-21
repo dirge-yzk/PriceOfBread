@@ -38,7 +38,7 @@ public class LandSaleTests
     }
 
     private static void Sell(World w, Region r, List<Pop> pops, double v)
-        => LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[0]), v)], 0.0);
+        => LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[0]), v)]);
 
     /// <summary>T2：値段と払いと移し（手で数えた値）。純の地代 100−0.1×100＝90・値段 90×12÷0.05＝21600・V 216＝φ 0.01。
     /// 払い＝216×S_j÷ΣS（ΣS＝10000）＝21.6・64.8・129.6。売る持ち分＝0.7×0.01＝0.007 を a_j＝払い÷21600 の比で：担い手（枠 2）0.0007・聖職（枠 1）0.0021・投資家（枠 3）0.0042。</summary>
@@ -84,7 +84,7 @@ public class LandSaleTests
         r.InvestorPopIndex = -1;
         r.Pops[0].LandRentPerMonth = new MoneyPerMonth(0); r.Pops[2].LandRentPerMonth = new MoneyPerMonth(100);
         double s3 = r.Pops[3].Savings.Value;
-        LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[2]), 216)], 0.0);
+        LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[2]), 216)]);
         Assert.Equal(0.1, s.LandShares![3], 15);
         Assert.Equal(s3, r.Pops[3].Savings.Value, 9);   // 投資家の POP（添字 3）は枠を持たない＝払わない
         Assert.Equal(0.2 * (1 - 0.01), s.LandShares[1], 12);

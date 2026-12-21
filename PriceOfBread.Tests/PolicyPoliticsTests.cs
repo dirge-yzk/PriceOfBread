@@ -1303,14 +1303,13 @@ public class PolicyPoliticsTests
     private static (double[] Claims, double Tithe) TaxRingClaims(World w)
     {
         var c = w.Coef; double titheSum = 0; var scan = Fiscal.TaxScan.Of(w, c); var pops = scan.Pops; var claims = new double[pops.Count];
-        double crown = Fiscal.CrownShareForPrivilege(w, c);
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
         bool clergy = false;
         if (titheRate > 1e-9) foreach (var p in pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) { clergy = true; break; }
         for (int i = 0; i < pops.Count; i++)
         {
             var p = pops[i]; if (p.IsCriminal) continue;
-            var a = Fiscal.AssessPop(w, c, p, crown, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
+            var a = Fiscal.AssessPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
             double tax = a.Total * scan.RuleMul[i], cut = 0;
             if (scan.RuleLord[i] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[i] > 1e-12) cut = a.Total * scan.RuleCut[i];
             // ★(2154) 十分の一税の請求は Fiscal.TitheClaim を呼ばず試験が自分で書く（期待と実際を同じ関数から作らない＝TitheClaim を 0 にする写しで赤にするため）：大衆の層の 前の月の所得×率。

@@ -264,7 +264,7 @@ public class LandsaleInstrumentTests
             if (emptyInvestor) r.Pops[3].Size = 0;   // (2164) L3：投資家の層を人数 0 に
             var pops = Fiscal.TaxScan.Of(w, w.Coef).Pops;
             Instruments.LandsaleTestOwe(w, r.Pops[0], v, 0.0);
-            LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[0]), v)], 0.0);
+            LandSale.Resolve(w, w.Coef, pops, [(pops.IndexOf(r.Pops[0]), v)]);
             return Instruments.LandsaleTestRead(w);
         }
         finally { End(sim); }
