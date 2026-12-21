@@ -160,3 +160,10 @@ Tests.Ui（2）: PlayHarnessTests・PlayHarnessTp1674Tests。UiShotRuleTests:146
 低1 τ が 1 を越える端：緊張 140 超（τ>1）で右辺が負になる。陸の余りが負の国では、投射が小さい（遠い）標的ほど左辺が 0 に近く開きやすい＝T2〈遠いほど閉じる〉の向きが負の領域では逆になる（記録だけ・件数は小さい見込み〈推測〉）。
 低2 錠の線 L3：門の数は変えない。合流の報告の先頭に、力の門の開く割合が 0.05 未満と 0.95 超の国の名を必ず書く（紙の台本の出力の表にある）。
 低3 消した名の残り：flag_life.tsv の ColonizeWillSuperiorityDiscount の行・Diplomacy.cs:2468 の注の WarFever・〈余剰戦力〉の注 3 か所・マニュアル.html:149 を、この追記の次のコミットで直す（注と表だけ・エンジンの式は変えない）。
+
+== 追記 3（頭 8fefee4cd のフルスイートの赤 8 本の区分・直す前に書く・Assert の文と閾値は変えない＝FlagLife の行の数の下限だけは名簿の行を消した写し） ==
+- WriterRatchetTests 4 行（建設の見た生産者・請求の見た生産者・州×財の空の物・覇権の判定の国×国）：★(749) 軌道の件数の写し。覇権の判定は +325%（参戦の閾値が戦争ごとに覇権を判定する＝戦争が増えた向き）。世界の計算量は合流の M の .cost で読む。機構の向きと大きさを主張しない番人。
+- NationalConsciousnessRemovedTests.T2 の兵の数 212.5247→212.3088：★(764) 軌道の値の写し（盤面の軌道の値）。
+- FlagLifeTableTests の行の数の下限 76→75：この線が係数ごと消した ColonizeWillSuperiorityDiscount の行の写し（★(764) 静的な件数・予言どおり 1 行減）。
+- InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes（RationRows・SpWorlds）：★(764) の写し。2 つの入口は元から Instruments.On だけで閉じていない。旧の軌道ではこの短い走りで侵略と国家の購入が起きなかっただけ。名簿へ足す（エンジンは変えない）。
+- Tests.Ui PlayHarnessTests.callarms全て：㊴ 軌道に依る前提。4 四半期の間に英と普の緊張が 200 に届いて英普・英仏の戦争に入った（調べの出力で確かめた）＝参戦要請を断った結果ではない。盤面で 3 国の組の緊張を毎四半期 0 に置く（盤面を試験の中で置く・旧の盤面に番人を固定する形ではない＝確かめる性質は〈断れば参戦しない〉のまま）。対照の件数（arms=4・applied=5）の Assert は元からある。直しを外すと赤（直す前の走りで赤を見た）。
