@@ -1,0 +1,31 @@
+== M1 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T1_戦線が1つ増えると門が締まる [122 ms]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M2 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T2_遠い標的ほど閉じる [214 ms]
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T5_プレイヤーとAIが同じ盤面で同じ答えを返す [232 ms]
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T1_戦線が1つ増えると門が締まる [132 ms]
+失敗!   -失敗:     3、合格:     5、スキップ:     0、合計:     8、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== M3 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T4_陸の余りが負かNaNなら閉じる(ls: NaN) [164 ms]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M4 (PriceOfBread.SimCore/ArmyShape.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T7_陸の余りは相手の陸の力を敵意で配った分と内的秩序を引く [140 ms]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M5 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T6_調停は陸の余りが当事国の陸の力の大きい方を投射で越えると開く [26 ms]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+
+== 表（事前登録の予言との比べ） ==
+M1 戦線の数で割るのを外す → 赤 T1（予言どおり）
+M2 投射を外す → 赤 T2（予言どおり）＋T1・T5（予言は緑＝外れ。投射が 1 未満の盤面では、投射を外すと左辺が大きくなり、T1 の〈戦線 1 で閉じる〉と T5 の〈半分で閉じる〉も開く。門が投射を読む証拠が増えた向き）
+M3 比べを肯定形に（NaN で開く）→ 赤 T4(NaN)（予言どおり）
+M4 要る陸の項を外す → 赤 T7（予言どおり）
+M5 調停の門を外す → 赤 T6（予言どおり）
+M0 旧の門（意欲と 1.2）の木：新しい試験が新しい名（LandSurplus・Fronts）を読むので旧の木ではビルドが通らない＝当てていない（記録のみ）。
+生: D:/PoB_work/c332we_work/mutout/（ビルドと試験のログ）

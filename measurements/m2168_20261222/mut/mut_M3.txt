@@ -1,0 +1,4 @@
+== M3 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T4_陸の余りが負かNaNなら閉じる(ls: NaN) [164 ms]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)

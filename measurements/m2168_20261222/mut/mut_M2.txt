@@ -1,0 +1,6 @@
+== M2 (PriceOfBread.SimCore/Diplomacy.cs)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T2_遠い標的ほど閉じる [214 ms]
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T5_プレイヤーとAIが同じ盤面で同じ答えを返す [232 ms]
+失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T1_戦線が1つ増えると門が締まる [132 ms]
+失敗!   -失敗:     3、合格:     5、スキップ:     0、合計:     8、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
