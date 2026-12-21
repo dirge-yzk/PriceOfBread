@@ -1,0 +1,40 @@
+m2166 記録 c331c0（(2166)・恒等・天井の段 0）。木：547bf64bc + prereg(eb61d72de) + 実装。腕 Z は合流が回す（この線は回さない）。
+作ったフォルダ：D:/PoB_work/wt_c331c0・D:/PoB_work/c331c0_work（art・suite・ログ・purge_touch.txt）。消した物：なし。
+
+[外した行（11 行）]
+ Diplomacy.cs:2454 Min（戦死の月の上限・係数 WarCasualtyCapPerMonth は 2458 の物差しに残す・名簿 308）
+ Diplomacy.cs:438 SeedTension を 0〜100 と非有限を断る検査へ（名簿 402）
+ Diplomacy.cs:2275・2318 戦勝点の ±CollapseScore の挟み（名簿 407）
+ CrownParliament.cs:31 CoopParliamentCrown の Clamp（名簿 394）
+ CrownParliament.cs:56 統制力×(1−率×差×正統性) の形（計器の写し InstrumentsCrown.cs の同じ式も同じ形へ・同じ行数）
+ CapitalMarket.cs:57 Clamp01 へ（定数 BondConfMin を消した）・:58 床だけ外し Min(1, ·)
+ Territory.cs:133・139 床 OpportunityFactorFloor を外し押しは Max(0, ·)・住居の摩擦は床なし（定数を消した・計器 Instruments.cs:1979〜1983 の写しも同じ形）
+ EconomyStep.cs:586 Clamp01 へ（注に〔例外 ⑧ A133〕・定数 InsuranceCoverageCap を消した）
+[外さなかった行]
+ Diplomacy.cs:564（名簿 403）：keep_2163/base_ins の tensionwhy 1,196,019 行で 200 ちょうどは 0・最大 199.97 だが、冷却の後の値で切りの当たりを区別できない＝0 件と示せない。名簿 403 は挙動のまま。
+[事前登録からの差]
+ 触った所が owns の外：Instruments/InstrumentsCrown.cs（計器の写しの式 3 行）と CrownPcInstrumentTests.cs（その写しの手の数の期待 2 行）。理由：エンジンの 56 行を掛け算の形へ替えると、計器の写し（引き算の形）との残差の試験が門の開く盤面でビットずれする。基線では門が一度も開かない（term2GateFlag 405,633 行で 0）ので表は同じ。期待の値は手で再計算（Term2 −0.003・ArmyPower 0.2012・Term2p −0.01006・End 0.48694／0.003 始まりは Term2 −0.000018・Term2p −0.002982）。㉜の改め（旧の規則を固定する番人を新しい規則の式へ書き換える）に当たる。旧の盤面の閾値は変えていない。
+[試験]
+ 足した：PriceOfBread.Tests/CeilingStage0Tests.cs の 3 本（T1 開幕の緊張の検査・T2 world.json の rivalries 11 組が 0〜100・T3 押し戻しの掛け算の形と下げ幅が統制力に比例）。3/3 緑。
+ 突然変異（2 本を 1 つの木で同時に・出力 mut.log）：M1 SeedTension の検査を外す → T1 赤／M3 押し戻しの符号を反す（1−→1+）→ T3 赤／T2 は緑のまま（データの検査）。3 本中 2 本赤・1 本緑＝期待どおり。
+ CrownPcInstrumentTests は 9 本緑（書き換えの後）。
+[一掃の名簿 purge_touch（150 行・木 HEAD 対 origin/main）]
+ この差分の行に当たった行と扱い：
+  394 消した（CrownParliament.cs:31）・400 消した（EconomyStep.cs:13 の定数と 586）・402 消した（検査へ）・407 消した（2275・2318）
+  358 消した（OpportunityFactorFloor の定数と 133・139 と計器の写し）
+  343 一部消した（bondConf の下限 BondConfMin 0.2 の定数と 57 の床。残：上限・対外残高の 0 の切り・:131 など）
+  390 消さない（CapitalMarket.cs:58 は床だけ外した。ExchangeRateFloor は World.cs の読み手が残る＝名簿 390 は触れない）
+  308 消さない（Diplomacy.cs:2454 の Min は外したが係数 WarCasualtyCapPerMonth は 2458 の物差し＝名簿 308 の行は残）
+  365 消さない（CrownParliament.cs:56 の形だけ替えた。18・23・30・59 は入れない物）
+  268・269 消さない（2318 の挟みだけ外した。戦勝点・押しの累計の状態そのものは戦争の作り直しの束）
+  74 消さない（WagePremium：Territory.cs:133 の床を外しただけ・割増そのものは B-9 の線）
+  121 消さない（CrimePushWeight：139 の押しの読み手として残る）
+  127・202・55 消さない（CapitalMarket.cs:59〜60 は隣の行・触れていない）
+  上の 21 行以外の 129 行は、purge_touch の場所の行番号が origin/main の旧い行番号で、実際の変更行（438・564 の隣・2275・2318・2454・CrownParliament 31・56・CapitalMarket 57・58・Territory 133・139・EconomyStep 586・Instruments 1979〜1983・InstrumentsCrown 131〜134）に重ならない＝消さない（理由：この線の差分の外）。
+ 名簿の残の数は合流が合わせた木で数える（この線は上の消した 6 行：394・400・402・407・358・343 の一部）。
+[足した計器の列] なし。計器の表の鍵（呼んだ行）のずれ：定数の宣言行の削除で CapitalMarket.cs・Territory.cs・EconomyStep.cs の後ろの行が 1 行上へずれる（既知の揺れ）。
+[数] 増えた行：+87 −25（コミット全体・テストと計器を含む）。
+[全試験（SKIPINS=1・split_suite・木 03fa9e642）]
+ list-tests 3989（Category!=FullLength）＝H1 36・H2 94・I1 340・I2 441・R 3078 の和 3989・Tests.Ui 367・FullLength 6。赤は R の 2 本だけ：WarThemeTests の 2 本（戦死は…月次上限で頭打ちになる・戦死は損耗の強さを総力戦の上限を1として…）＝旧の規則（戦死の月次上限 Min）そのものを固定する番人。
+ 扱い：㉜の改め（作者 2026-11-19）で新しい規則（上限で頭打ちにしない）の式へ書き換えた（Assert は新しい式・上限の 2 倍の接触で戦死＝Rate×兵士×割合・陸＋空の強さ 2.0）。WarThemeTests.cs の (5) と戦死の強さの (1)。書き換えた後 WarThemeTests 42/42 緑。Min を戻すと書き換えた 2 本が赤になる（旧の番人が赤だった事実の裏返し）。保存則・符号・非有限の確認（(1)〜(4)）は残した。
+ 注意（合流・反証役へ）：強さ（戦死÷兵士÷上限）が 1 を超えうる＝Discovery.Step の損耗の入力（DiscoveryLossQ）は頭打ちされない。基線の casualty 表の最大は 0.0085÷0.04＝0.21。

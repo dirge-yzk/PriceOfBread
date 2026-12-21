@@ -129,9 +129,9 @@ public static partial class Instruments
             r.T2Gate = crownAtStep != CrownForm.None && x.CrownS > x.Rep;
             if (c.ParliamentPressureRate > 0 && r.T2Gate)
             {
-                double raw = pc - c.ParliamentPressureRate * (x.CrownS - x.Rep) * x.Legitimacy;
-                r.T2Zero = raw < 0;
-                pc = System.Math.Max(0, raw);
+                double keep = 1.0 - c.ParliamentPressureRate * (x.CrownS - x.Rep) * x.Legitimacy;   // (2166) 統制力×(1−率×差×正統性)＝エンジンと同じ形
+                r.T2Zero = keep < 0;
+                pc = pc * keep;
             }
             r.Term2 = pc - before; before = pc;
             r.ArmyPower = c.ArmyPoliticalWeight <= 0 ? 0 : c.ArmyPoliticalWeight * x.SoldierShare * (1.0 - RuleClamp01(pc));

@@ -435,7 +435,7 @@ public sealed class Diplomacy
     }
     public bool HasAlliance(Power a, Power b) => _alliance.Contains(Key(a, b));
     public bool HasEmbargo(Power a, Power b) => _embargo.Contains(Key(a, b));
-    public void SeedTension(Power a, Power b, double t) => ResetTensionTo(Key(a, b), Math.Clamp(t, 0, 100), TensionReason.Initial);
+    public void SeedTension(Power a, Power b, double t) => ResetTensionTo(Key(a, b), t >= 0 && t <= 100 ? t : throw new ArgumentOutOfRangeException(nameof(t), t, "開幕の緊張は 0〜100（world.json の rivalries のデータの検査）"), TensionReason.Initial);
 
     /// <summary>
     /// 分離独立の建国時に呼ぶ：旧宗主との間に講和相当の状態（残留緊張）を張る。〔履歴 Diplomacy.cs#78〕
@@ -2272,7 +2272,7 @@ public sealed class Diplomacy
             TrenchAdjust(c, w, ref a, ref b);
             double sh = a + b > 0 ? (a - b) / (a + b) : 0;
             if (!(sh >= -1 && sh <= 1)) sh = 0;
-            return Math.Clamp(w.Score + c.WarPushSpeed.Close(sh), -CollapseScore, CollapseScore);
+            return w.Score + c.WarPushSpeed.Close(sh);
         }
         Power? WexLoser(War w, int wi)
         {
@@ -2315,7 +2315,7 @@ public sealed class Diplomacy
             // 押しは割合で測る＝ゲージ（装備の充足・質・兵数で時代と規模により約1000倍動く）の規模に依らない。月の戦勝点の動きは押しの割合だけ。〔履歴 Diplomacy.cs#254〕
             double pushShare = aPush + bPush > 0 ? (aPush - bPush) / (aPush + bPush) : 0;
             if (!(pushShare >= -1 && pushShare <= 1)) pushShare = 0;
-            war.Score = Math.Clamp(war.Score + c.WarPushSpeed.Close(pushShare), -CollapseScore, CollapseScore);
+            war.Score = war.Score + c.WarPushSpeed.Close(pushShare);
             double delta = c.WarPushSpeed.Close(pushShare);   // 記帳用（この値は war.Score の計算に使わない）
             war.PushA += aPush; war.PushB += bPush;   // 崩壊講和の取り分の材料（純記帳・war.Score の式には一切入れない）
 
@@ -2451,7 +2451,7 @@ public sealed class Diplomacy
         double casForce = p.Military > 1e-9 ? c.WarCasualtyRatePerMonth.Value * soldierPop * (contactStrength / p.Military) : 0;
         double airMul = 1.0 + c.AirCasualtyWeight * Math.Max(0.0, 1.0 - 2.0 * airControl);   // 1934拡張E2：制空劣勢＝上空からの観測砲爆撃で出血増（中立0.5＝×1.0恒等・優勢側は増えない）
         casForce *= airMul;
-        double cas = Math.Min(casForce, soldierPop * c.WarCasualtyCapPerMonth.Value);   // cas〔履歴 Diplomacy.cs#273〕
+        double cas = casForce;   // cas〔履歴 Diplomacy.cs#273〕
         if (Instruments.On) Instruments.Casualty(this, _year, p, soldierPop, cas);   // 計器（読むだけ）
         CasualtyProbe?.Invoke(casForce, soldierPop);   // 観測だけ（既定 null＝引数ごと評価しない）
         // 空＝制空劣勢で増えた分（敵の空から受けた損耗＝cas×(1−1÷増し)）・陸＝残り。〔履歴 Diplomacy.cs#274〕

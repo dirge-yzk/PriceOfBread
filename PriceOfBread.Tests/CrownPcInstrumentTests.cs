@@ -52,10 +52,10 @@ public class CrownPcInstrumentTests
         Instruments.CrownRun Run(double start) => Instruments.CrownApply(x, c, start, Polity.Absolutist, CrownForm.Absolutist, SeizureForm.None, 0, 0, 0.6);
         var r = Run(0.5);
         Assert.True(r.T2Gate && r.T2pGate); Assert.False(r.T2Zero); Assert.False(r.T2pZero);
-        Assert.Equal(-0.006, r.Term2, 12); Assert.Equal(0.2024, r.ArmyPower, 12); Assert.Equal(-0.01012, r.Term2p, 12); Assert.Equal(0.48388, r.End, 12);
+        Assert.Equal(-0.003, r.Term2, 12); Assert.Equal(0.2012, r.ArmyPower, 12); Assert.Equal(-0.01006, r.Term2p, 12); Assert.Equal(0.48694, r.End, 12);   // (2166) ② は統制力×(1−0.04×0.3×0.5)＝0.5×0.994
         var z = Run(0.003);
-        Assert.True(z.T2Zero && z.T2pZero);
-        Assert.Equal(-0.003, z.Term2, 12); Assert.Equal(0.0, z.Term2p, 12); Assert.Equal(0.0, z.End, 12);
+        Assert.False(z.T2Zero); Assert.True(z.T2pZero);   // (2166) ② は掛け算の形＝負へ行かない・下限 0 が働くのは ②′ だけ
+        Assert.Equal(-0.000018, z.Term2, 12); Assert.Equal(-0.002982, z.Term2p, 12); Assert.Equal(0.0, z.End, 12);
     }
 
     /// <summary>T4：巻き返し。王冠あり・前の協力度 −0.8・正統性 0.9・前の軍の帰属 0.5 → rollbackTerm＝−0.02。王冠なし（共和）→ 0 と門の因子の列。</summary>
