@@ -189,13 +189,14 @@ public class ProdcapInstrumentTests
         Assert.Equal(1.0, double.Parse(cells[0], System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal(0.6, double.Parse(cells[1], System.Globalization.CultureInfo.InvariantCulture), 12);
         Assert.Equal(pick.LastInputFill, double.Parse(cells[1], System.Globalization.CultureInfo.InvariantCulture), 12);
-        // 労働の財が複数あるなら最小（最大を読む変異で赤）
-        var labs = pick.Inputs.Where(i => Catalog.IsLaborGood(i.GoodId)).Select(i => i.GoodId).Distinct().ToList();
-        if (labs.Count >= 2)
-        {
-            reg!.Markets[labs[0]].LastRation = new Share(0.3); reg.Markets[labs[1]].LastRation = new Share(0.8);
-            Assert.Equal(0.3, double.Parse(Instruments.ProdcapTailCells(reg, pick).Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture), 12);
-        }
+        // 労働の財が 2 つの盤面（試験の中で 2 つ目を足す）では最小を読む（最大を読む変異で赤）
+        int other = new[] { Catalog.LaborId, Catalog.AdvLaborId, Catalog.FarmLaborId }.First(g => !pick.Inputs.Any(i => i.GoodId == g));
+        int first = pick.Inputs.First(i => Catalog.IsLaborGood(i.GoodId)).GoodId;
+        pick.Inputs.Add(new Input(other, 0.1));
+        reg!.Markets[first].LastRation = new Share(0.3); reg.Markets[other].LastRation = new Share(0.8);
+        Assert.Equal(0.3, double.Parse(Instruments.ProdcapTailCells(reg, pick).Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture), 12);
+        reg.Markets[first].LastRation = new Share(0.9);
+        Assert.Equal(0.8, double.Parse(Instruments.ProdcapTailCells(reg, pick).Split('\t')[1], System.Globalization.CultureInfo.InvariantCulture), 12);
     }
 
     /// <summary>P6：(2149) c326cm 労働の投入が無い作り手の laborRationMin は空（0 にしない）。実走の表でも空の行と空でない行が両方ある。</summary>
