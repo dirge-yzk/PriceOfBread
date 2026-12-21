@@ -199,7 +199,7 @@ public class StateFractionalBuildTests
         {
             double cost = Catalog.FactorySpec(g.Id).Cost;
             Assert.True(cost > 0, g.Name + " の建設費が 0");
-            Assert.True(FactoryEquipment.SeatsOfBundles(c, c.FactoryMaterialFrac.Value * cost / EconomyStep.BundleRef(c)) > 1e-9, g.Name + " の満額の席が 0");
+            Assert.True(FactoryEquipment.SeatsOfBundles(new Producer { GoodId = g.Id }, c, c.FactoryMaterialFrac.Value * cost / EconomyStep.BundleRef(c)) > 1e-9, g.Name + " の満額の席が 0");
         }
     }
 
