@@ -1,0 +1,6 @@
+段=2
+基準 89c462331 との差 116 本・段 2 の条件に当たった 3 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=89c462331
+  段 2 の理由：PriceOfBread.Display/FiscalTables.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsCapvan.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsNsrate.cs

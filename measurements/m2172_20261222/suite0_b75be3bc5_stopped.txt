@@ -1,0 +1,10 @@
+# (1426) split suite 木=/d/PoB_work/wt_m2172s HEAD=b75be3bc5 2026-12-22 01:59:17
+list-tests Tests(Category!=FullLength)=3998 分け: H1=36 H2=94 I1=341 I2=435 R=3092 分けの和=3998 Tests.Ui=367 和=4365 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 22 m 42 s - PriceOfBread.Tests.dll (net10.0) 壁 1370 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 17 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 1040 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   341、スキップ:     0、合計:   341、期間: 22 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 1350 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   435、スキップ:     0、合計:   435、期間: 20 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 1255 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3092、スキップ:     0、合計:  3092、期間: 49 m 10 s - PriceOfBread.Tests.dll (net10.0) 壁 2959 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 2959 秒
+# (2172) 合流が 02:55 に止めた（we を保留にしたので push する木 d787cafe2 で回し直す）＝Tests 3,998 は緑・Tests.Ui と FullLength・savetest・leakhunt は止めた時点で終わっていない
