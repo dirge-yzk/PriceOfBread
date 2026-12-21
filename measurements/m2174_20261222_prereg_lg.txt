@@ -1,0 +1,84 @@
+# (2174) c333lg 事前登録（実装の前に単独でコミット）
+# 線：正統性へ書く出来事の一回の加算 7 行（屈服と受諾・通貨改革・不履行・敗戦の侵食・一揆の鎮圧・戦勝・挑発と宥和）を、書き手・係数・画面の予告ごと組で消す（旗なし）
+# 枝 c333lg（116fee857 から）・worktree D:/PoB_work/wt_c333lg・作業 D:/PoB_work/c333lg_work
+# 門の型〈世界〉＝採否は合流の M（計器つき 10 種）・S11 は止める線と記録〈AI の推奨・確認待ち〉。3 回の規則では 1 回目。書いたモデル：Claude Opus 5.5
+
+## 0. 出どころ
+- 設計 D:/PoB_work/spare_1205/root1221_legitimacy.md（版 2・反証済み）§1・§3-1・§5。上書き 37 (c) ④。問い 1〜4 は作者のセッションが推奨で決めた（在庫・秩序の床・天命は ver2.0 の後・戦勝と敗戦は組で今消す・画面の数字は在庫を消す時）。
+- 名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv の 86・125・128・129・219・249・322 を消す。
+- この線は 1 回目（前の形は無い＝(ii) は該当なし）。
+
+## 1. 形（消す物・116fee857 で grep した行）
+1. Fiscal.cs:123〜127 通貨改革の正統性の加算（CurrencyReformLegitimacyHit×帳消しの比）。帳消しの比 forgiveRatio は正統性だけが読んでいた＝局所変数ごと消す。記憶の帳消し（:124）は残す。
+2. Fiscal.cs:200〜203 不履行の正統性の加算（DefaultLegitimacyHit）。銀行の信認と過熱の 0 は残す。
+3. Politics.cs:231 侵食の項 DefeatShockLegitWeight×DefeatShock と :238 の記帳。DefeatShock の欄は他の読み手がある（Ideology.cs:17・:113、PoliticalQuantities.cs:51・:68、Politics.cs:270 の秩序の床、:277 の薄れ、計器 2）＝欄は残す。
+4. Politics.cs:767〜769 一揆の鎮圧の正統性の加算（RevoltSuppressLegitCost）。死者は残す。
+5. Diplomacy.cs:1350〜1355（AI の屈服）・:1898〜1903（プレイヤーの受諾）の AISubmitLegitCost。屈服の AI の判断（:1345 submitYields）は代価を読んでいない＝判断の式は変えない。
+6. Diplomacy.cs:1773〜1775 の TensionPolitics の呼び出しと :1783〜1824 の PreviewTensionPolitics・TensionPolitics、:205〜227 の enum TensionPoliticsKind と record TensionPoliticsPreview。思想の割合の計算（タカ派・ハト派）は正統性だけに使われていた（読み手は画面の予告と試験だけ）＝関数ごと消す。見積もりだけが読んでいた WarFeverWeakness（名簿 260・束は〈戦争熱と膨張意欲〉）も読み手 0 になるので同じ線で消す（使わなくなった値はその変更の中で消す）。近隣への波及（SpreadProvocationTension）は残す。
+7. Diplomacy.cs:2804〜2810 戦勝の加算（VictoryLegitBoost）。戦勝の衝撃 VictoryShock と敗戦の衝撃 DefeatShock を立てる行は残す。
+8. 係数 8 つ：p02:11 DefaultLegitimacyHit・p03:99 CurrencyReformLegitimacyHit・p05:33 DefeatShockLegitWeight・p06:20 TensionPoliticsScale・p06:21 WarFeverWeakness・p06:105 AISubmitLegitCost・p09:26 VictoryLegitBoost・p09:31 RevoltSuppressLegitCost。
+9. 画面と道具：Runner/PlayFacts.cs:146 の〈受諾で正統性 −…〉、App/ViewModels/GameViewModel.Popups.cs:155〜159 の〈王権の正統性 −…〉と :313〜330 の政治的帰結の 3 行（PoliticsLines）。axaml の結び TensionProvokeTip・TensionEaseTip は緊張の量の行が残るので結びは変えない。
+10. 〔履歴 Diplomacy.cs#39・#156・#197・#198・#199・#208・#327〕の印は注の行に残す（消さない・動かさない）。
+- 入れない物：正統性の在庫・秩序の床・天命・選挙の押しの代価（World.cs:492）・押し付けの政体（Diplomacy.cs:2736・名簿 310）・PowerAffinity.Legitimacy・植民地と徴兵の闘争度の 4 行（106・109・116・117）・0 の 201・名簿 403・束 3・4・9。EconomyStep.cs に触れない。
+- 新しい状態・新しい計器の列は作らない（旗なしの組の削除＝旧の規則の量は基線と腕の差で読む・作者の裁定の形〈消す〉なので旧と新を同じ盤面で数える恒等の計器は置かない＝理由：消す 7 つの係数は廃止の名簿に入り本体に名を残せない）。
+
+## 2. 式の端と単位（iii）
+- 消すだけ＝新しい式は無い。侵食 erosion は (侵食率×制度の隔たり)×天命の倍率 の 1 項になる（DefeatShock が 0・1・負でも侵食は動かない）。分母は増えない。
+- 正統性の値域は 0〜1 のまま（四半期の更新の切り・床は今のまま）。正統性へ書くのは 5 か所だけになる。
+
+## 3. 予言
+- 正統性の平均（scalars_s の legitimacy・種ごとの平均）が少し上がる。桁は +0.01 前後（上界の見積り：基線 keep_2167 の DefeatShock の平均 0.0249×0.075÷回復 0.1＝+0.019＝敗戦の項だけの一次の上界・切り 1 と床を無視）。基線の 10 種では不履行 0・通貨改革 0（nation_s の累計・fiscal_s の印）＝この 2 つの書き手は基線の世界で働いていない。働くのは屈服（warband の submits 計 883）・鎮圧・敗戦・戦勝・挑発と宥和。
+- 不履行・鎮圧・屈服・敗戦の後の政変は減る向き。戦勝の後の政変はわずかに増える向き。政変の総数の変化は止める理由にしない（A113）。
+- 統計の物差し 一・二：組は種 1〜10（基線 m2167 の組と腕の組・対にしない）。最小の変化の行＝正統性の平均の差の両側 5% の幅 ±0.0118（基線どうしの紙の台本の出力から）＝予言 +0.01 はほぼ幅の線上＝正統性の平均は記録だけ（門にしない）。政変（首都の蜂起＋政体の入れ替え）の種ごとの平均の差の幅 ±0.77。
+
+## 4. 止める線（keep_2167/base_ins の 10 種で数え直した・設計の keep_2157 の 21・10 は写さない）
+- L1 首都の蜂起（coupgate_s の route 3）の 10 種の和：基線 27（種ごと 3,3,2,4,2,2,2,2,3,4）。腕が 13.5 未満（13 以下）なら止める。
+- L2 政体の入れ替え（coupgate_s の route 5）の 10 種の和：基線 10（各種 1）。腕が 5 未満（4 以下）なら止める。
+- 不履行の後 8 四半期（q+1〜q+8・同じ国）の政変（route 3＋5）：基線 0（不履行そのものが 0）＝止める線に使わない（記録だけ）。
+- 作者の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・発散（1e10 倍）・1 四半期に 100 倍・計算量 280 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- 空洞化（上書き 34 (e) を写す）：州の空洞化（ピークの 1/10 未満・an_h2.py -v4 の既定の例外 A2 の外）は止める線にせず、記録の段の先頭に件ごとの振り分け（線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満）を書き、線が原因の件は 00一覧へ根の側の直しとして起票して採る。設計 §5-3 の〈空洞化が増えたら止める〉は 34 (e) が先（A113・作者 12-03 の段 ④）。
+- gdp_zero10 は記録の段の先頭。史実の線・exact・near・NG は記録。
+- 紙の台本：scripts/instruments/c333lg/lg_paper.py <基線の生> <腕の生> [種の起点] [種の数]＝合流は M（起点 1）と S11（起点 11）にそのまま掛ける。S11 の基準 b10s11_20261221_m2163_ins の生 D:/PoB_work/keep_2163/a11 と組む。読む表 coupgate_s・scalars_s・nation_s は s11_tables.txt に 3 つともある（crownpc_s は無い＝使わない）。
+- 紙の台本の出力（今の盤面）：measurements/m2174_20261222/paper_base_vs_base.txt（基線どうし＝L1 27/27・L2 10/10＝通る・差 0）と paper_base_vs_n1.txt（iv：基線 keep_2167 と N1 keep_1711/n1 の組＝L1 27→20・L2 10→27＝通る・正統性 +0.145〔N1 は古い世界〕）。〈旗 0〉に当たる腕（何もしない実装＝基線と同じ）では L1・L2 とも通る＝止める線は〈壊さない〉門で、何もしない実装を落とす門ではない。働きの門は下の単体の番人（何もしない実装＝書き手が残ると赤）。
+
+## 5. 単体の門（狙いどおり働いたか）
+- G1 新しい番人 PriceOfBread.Tests/LegitimacyWriterSitesTests.cs〈本体で正統性へ書くのは参照表の 5 か所だけ〉：SimCore・Runner・Display（Instruments/ を除く・App は SeriesStore.cs に同じ名の系列の名の定数があるので数えない）の代入と複合代入を数え、手で書いた表（Politics.cs の四半期の更新と秩序の床・World.cs:492 の選挙の押しの代価・Diplomacy.cs:2736 の押し付けの政体・GovernanceSnapshot.cs:48 の保存の戻し）と両向きで突き合わせる。今の main では 12 か所＝何もしない実装で赤。自己試験〈書き手の形と両向きの判定〉を足す（人工の行）。
+- G2 廃止の名簿の番人 RetiredNameRosterTests に DeletedLg2174（係数 8 つ＋TensionPolitics・PreviewTensionPolitics・TensionPoliticsPreview・TensionPoliticsKind）を足す。何もしない実装で赤。
+- G3 書き換える番人（㉜：旧の規則そのものを固定する番人）は新しい規則の機構の試験へ：下の 7。
+- 全試験（SKIPINS=1）と Tests.Ui が緑＝後半の担当が反証の後に 1 回回す（この前半では回さない）。
+
+## 6. 突然変異（㉚：腕の前・使い捨ての木で確かめ、出力を measurements/m2174_20261222/mut_*.txt へ）
+| 変異 | 中身 | 赤になる門 |
+| M1 | Fiscal.cs の不履行の行に w.Legitimacy = Math.Max(0, w.Legitimacy - 0.5); を戻す | G1（表に無い書き手）|
+| M2 | p09 に public double VictoryLegitBoost = 0.05; を残す | G2 |
+| M3 | Diplomacy.cs の緊張のならし（StepTensionRamp）に actor.Nation!.Legitimacy -= 0.01; を戻す | G1・TensionPoliticsTests〈…正統性は動かさない〉|
+| M4 | Fiscal.cs の通貨改革に w.Legitimacy = Math.Max(0, w.Legitimacy - 0.35 * 0.5); を戻す | G1・CurrencyMemoryFadeTests.T4 |
+| M5 | 番人の参照表から 1 行（GovernanceSnapshot.cs）を消す | G1（表の書き手が 0 件）|
+
+## 7. 書き換える試験（㉜ の grep：旧の規則を固定する番人・Tests.Ui は 0 件）
+- grep の範囲：PriceOfBread.Tests・PriceOfBread.Tests.Ui で 8 つの係数名・TensionPolitics*・PreviewTensionPolitics・〈受諾で正統性〉〈王権の正統性〉〈正統性：〉と、Assert の行の Legitimacy（40 行・16 ファイル）を読んだ。
+1. TensionPoliticsTests.cs：〈見積もりの純関数は本体の適用結果と一致する〉を消す（関数が無い）＝試験 −1。〈緊張の操作は…政治的帰結と波及は動いた分だけ払う〉→〈…波及は動いた分だけ払い正統性は動かさない〉：正統性の 3 つの Assert（3 回分・上限で切れた分）を〈正統性は 1 ビットも動かない〉へ。波及・月の上限・待ちなしの Assert は残す。前提の Assert〈政治的帰結が 0＝空洞〉を〈正統性が端に無い〉へ。頭の注 ② を直す。
+2. CurrencyMemoryFadeTests.cs:155〜157（T4）：〈正統性の差＝係数×赦しの比の差〉→〈赦しの比の差が見える（前提・残す）のに正統性は 1 ビットも違わない〉。焼き・赦し 1 の全消し・改革の記録の Assert は残す。
+3. RevoltIgnitionTests.cs:1056（項目2b）：〈鎮圧の正統性の傷が残る〉の Assert を消し、注で G1 が見張ると書く（闘争度は鎮まらない・死者は出るの Assert は残す）。
+4. DerivedValueRatchetTests.cs:70 の表 Legitimacy（書き手・入力・出力）12・10・47 → 5・5・31（減った＝表を下げる）・:87 の指紋 8:cfebefd1c6d4 → 4:2b0b46f87886（㉑ の予言：局所変数 erosion の定義の文が変わる・入力を通る局所変数が 8→4）。値は実装の木（未コミット）を ValueScan で静的に数えて取った（シミュレーションの結果ではない）。:50 の注は (2174) で消えたと書き足す。
+5. RetiredNameRosterTests.cs：行を 1 つ足す（DeletedLg2174）。
+- 試験の数：非 FullLength 4357 → 4358（−1＋新しい番人 2）。FullLength 6 は変わらない。
+
+## 8. ソースを走査する番人の点検（㉘）と変わる件数（㉑）
+- 工業化度の読み手の許可表（RetiredNameRosterTests.Allowed）：触れない（変わらない）。
+- new MoneyStock( の件数：SimCore で 62 → 62。
+- route_anchors.tsv（scripts/instruments/flow262/route_anchors.tsv）：鍵の行に書き足さない（触れない）。Fiscal.cs・Politics.cs・Diplomacy.cs の行がずれる＝[CallerLineNumber] の鍵は腕 Z の既知の揺れ（この線は挙動の線で腕 Z は回らない）。
+- WriterRatchetTests の宣言の表：触れない（正統性の行は DerivedValueRatchetTests にある＝上の 7 の 4）。
+- 正統性の書き手：12 → 5（G1 の表）。
+
+## 9. 計算量
+- 書き手を消すだけ＝ほぼ 0 秒（割り当て 0 秒・上限 280 秒・余り約 16.4 秒）。.cost は合流の M で読む。
+
+## 10. 合流の腕 Z に渡す宣言
+- この線は挙動の線＝腕 Z の恒等の木に入れない。合流は lg を腕 Z の後に入れる（合流の順）。--tests-delta +1（非 FullLength）。--added-tables なし・--grown-ok なし・--cost-allow なし。
+
+## 11. 約束
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- (ii) 1 回目＝前の形は無い。
+- 結果を見た後に採否の規則を変えない。結果を見た後のエンジンの変更は計器だけでも 1 回に数える。
+- 一掃の名簿：purge_touch.py を実装のコミットの後に回し、出た行ごとに 1 行ずつ書く（86・125・128・129・219・249・322＝消した・260＝消した〔読み手 0〕・他は理由）。
