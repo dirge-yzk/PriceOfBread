@@ -1,0 +1,59 @@
+突然変異	クラス	合格	不合格	赤か緑	赤の試験
+base	BreakDetectionTests	2	0	緑	
+base	FullChainTests	10	0	緑	
+base	MilitaryTests	67	0	緑	
+base	RecipeOrderLine1Tests	2	0	緑	
+base	RecipeOrderLine2Tests	1	0	緑	
+base	RecipeOrderLine3Tests	1	0	緑	
+base	RecipeStepGridTests	3	0	緑	
+base	SulfuricAcidSodaAshTests	7	0	緑	
+base	WeaponParallelTests	6	0	緑	
+μ0	BreakDetectionTests	2	0	緑	
+μ0	FullChainTests	9	1	赤	畳んだ中間財の下流は参照価格を保つ
+μ0	RecipeOrderLine1Tests	2	0	緑	
+μ0	RecipeOrderLine2Tests	1	0	緑	
+μ0	RecipeOrderLine3Tests	1	0	緑	
+μ0	RecipeStepGridTests	1	2	赤	R2_財の表の全ての財の投入は0_25の倍か名指・R1_国の世界と簡易世界の全ての財の作り手の投入
+μ0	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ1	BreakDetectionTests	2	0	緑	
+μ1	FullChainTests	9	1	赤	畳んだ中間財の下流は参照価格を保つ
+μ1	RecipeOrderLine1Tests	2	0	緑	
+μ1	RecipeOrderLine2Tests	1	0	緑	
+μ1	RecipeOrderLine3Tests	1	0	緑	
+μ1	RecipeStepGridTests	1	2	赤	R2_財の表の全ての財の投入は0_25の倍か名指・R1_国の世界と簡易世界の全ての財の作り手の投入
+μ1	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ2	BreakDetectionTests	1	1	赤	埋め込みgoodsJsonはBuiltinGoo
+μ2	FullChainTests	10	0	緑	
+μ2	RecipeOrderLine1Tests	2	0	緑	
+μ2	RecipeOrderLine2Tests	1	0	緑	
+μ2	RecipeOrderLine3Tests	1	0	緑	
+μ2	RecipeStepGridTests	3	0	緑	
+μ2	SulfuricAcidSodaAshTests	7	0	緑	
+μ3	BreakDetectionTests	2	0	緑	
+μ3	FullChainTests	10	0	緑	
+μ3	RecipeOrderLine1Tests	2	0	緑	
+μ3	RecipeOrderLine2Tests	1	0	緑	
+μ3	RecipeOrderLine3Tests	1	0	緑	
+μ3	RecipeStepGridTests	2	1	赤	R1_国の世界と簡易世界の全ての財の作り手の投入
+μ3	SulfuricAcidSodaAshTests	7	0	緑	
+μ4	BreakDetectionTests	2	0	緑	
+μ4	FullChainTests	10	0	緑	
+μ4	RecipeOrderLine1Tests	2	0	緑	
+μ4	RecipeOrderLine2Tests	1	0	緑	
+μ4	RecipeOrderLine3Tests	1	0	緑	
+μ4	RecipeStepGridTests	1	2	赤	R2_財の表の全ての財の投入は0_25の倍か名指・R1_国の世界と簡易世界の全ての財の作り手の投入
+μ4	SulfuricAcidSodaAshTests	6	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は草木
+μ5	BreakDetectionTests	2	0	緑	
+μ5	FullChainTests	10	0	緑	
+μ5	RecipeOrderLine1Tests	2	0	緑	
+μ5	RecipeOrderLine2Tests	1	0	緑	
+μ5	RecipeOrderLine3Tests	0	1	赤	O4_線3の小銃と火砲の作り方の参照の費用は手で
+μ5	RecipeStepGridTests	3	0	緑	
+μ5	SulfuricAcidSodaAshTests	7	0	緑	
+μ6	BreakDetectionTests	2	0	緑	
+μ6	FullChainTests	10	0	緑	
+μ6	RecipeOrderLine1Tests	2	0	緑	
+μ6	RecipeOrderLine2Tests	1	0	緑	
+μ6	RecipeOrderLine3Tests	0	1	赤	O4_線3の小銃と火砲の作り方の参照の費用は手で
+μ6	RecipeStepGridTests	3	0	緑	
+μ6	SulfuricAcidSodaAshTests	7	0	緑	

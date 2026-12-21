@@ -941,7 +941,7 @@ public sealed class Simulation
             producers.Add(new Producer { GoodId = Catalog.RifleId, RecipeName = "マスケット",
                 Productivity = rifleDefault.Productivity * coef.MusketProductivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                 LaborPopIndex = rifleDefault.LaborPopIndex, OwnerPopIndex = rifleDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                Inputs = [new Input(Catalog.IronId, 1.0), new Input(Catalog.LumberId, 0.4), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RifleId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RifleId))] });
+                Inputs = [new Input(Catalog.IronId, 1.0), new Input(Catalog.LumberId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RifleId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RifleId))] });
             ToWeaponStrength(rifleDefault, coef.WeaponStrengthRifle);
         }
         if (cannonDefault is not null)
@@ -949,7 +949,7 @@ public sealed class Simulation
             producers.Add(new Producer { GoodId = Catalog.ArtilleryId, RecipeName = "鋳鉄砲",
                 Productivity = cannonDefault.Productivity * coef.MusketProductivity, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa,
                 LaborPopIndex = cannonDefault.LaborPopIndex, OwnerPopIndex = cannonDefault.OwnerPopIndex, RentShare = new Share(1.0), BuysLabor = true,
-                Inputs = [new Input(Catalog.IronId, 1.3), new Input(Catalog.LumberId, 0.3), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ArtilleryId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ArtilleryId))] });
+                Inputs = [new Input(Catalog.IronId, 1.25), new Input(Catalog.LumberId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ArtilleryId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ArtilleryId))] });
             ToWeaponStrength(cannonDefault, coef.WeaponStrengthArtillery);
         }
         // 史実＝ワットの機関（1776〜1800）は鋳鉄のシリンダー（ウィルキンソンの中ぐり盤1774）・   鋳鉄の梁と弾み車・錬鉄と銅のボイラーで、鋼は使わなかった（Dickinson & Jenkins 1927・Hills 1989）。〔履歴 Simulation.cs#96〕
