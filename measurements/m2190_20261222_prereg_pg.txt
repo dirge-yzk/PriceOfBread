@@ -1,0 +1,45 @@
+(2190) c336pg 事前登録（波336・恒等の線・実装の前に単独でコミット）
+署名: Claude Sonnet 5.5
+
+[1] 恒等の線・予言＝ビットが一致する（腕 Z は合流が回す・線は ident もフルスイート以外の腕も回さない）。全試験（SKIPINS=1）は最後の形で 1 回。
+  出発 main c09e5df1f・枝 c336pg。5 項目・1 項目 1 コミット。
+
+[2] 消す物と残す物（c09e5df1f で git grep）
+  項1 消す 名簿184 IsolationExportWeight（既定 1.0・Coefficients.p06_rank_discovery.cs:96）
+      BilateralMarket.cs:31 の門 `if (c.IsolationExportWeight > 0)` と :36 の `c.IsolationExportWeight *` を外す。1.0−max(0,t)×max(0,t) の形と順は変えない（1.0*m*m ＝ m*m はビット同じ）。外側の Max(0, …) は残す。
+      行数を保つ（SellerReach・IsolationExportFactor の行を 1 行ずつ書き直すだけ）。IsolationExportFactor は係数 c を取らなくなる（呼び手は SellerReach の 1 か所）。
+      読み手：SimCore＝BilateralMarket.cs のみ／Tests＝InstrumentColumnTests.cs:168・170（手の式）・ClearingWedgeNonNegativeTests.cs:19（係数を 0 に置く盤）／Runner・App・Display・Tests.Ui・scripts・POB_COEF の台本 0 件／SaveGame の欄名の表 0 件（係数は SaveGame に載らない）／scripts/instruments/flags/flag_life.tsv:41。
+      注 p06:97 の〈IsolationExportWeight とセット〉は〈孤立の輸出の因子とセット〉へ。
+  項2 消す 名簿186 LandAnchorCapacityWeight（既定 1.0・Coefficients.p07_wiring_prewarm.cs:32）
+      Simulation.cs:2046 の門から係数の項を外し（arableSum > 1e-9 は残す）、:2051 の `c.LandAnchorCapacityWeight *` を外す。max の錨の形は変えない。行数を保つ。
+      読み手：SimCore＝Simulation.cs のみ／Tests＝CapacityAnchorTests.cs:110（注）／scripts/instruments/r1176/s10_v.py:4（注のみ・触れない＝古い計器の読み物）／flag_life.tsv:43。
+  項3 消す 名簿451 FactoryEquipment.Dismantle（FactoryEquipment.cs:219・本体の呼び手 0）
+      読み手＝試験だけ FactoryEquipmentTests.cs（〈国営の休止中の設備の廃棄は民間の持分を動かさない〉の 2 か所）。関数とその試験 1 本を消す。--tests-delta −1（項 1・2 の足す試験を除く）。
+  項4 消す 名簿35 Ideology.cs:33 の別名 mil（= disc）
+      r[1]・r[3]・r[5]・r[6]・r[7]・r[9] の式の mil を disc へ。掛ける順は変えない。
+  項5 注だけ 名簿347 World.cs:300 辺りの LastTax*PerMonth の注（〈診断（読むだけ）〉）
+      実の読み手（grep）：Display/FiscalTables.cs:105（予算表の実効）・SimCore/InstrumentsCenter.cs:121・InstrumentsLandsale.cs:193・scripts/instruments/c136tc/C136Paper.cs:39・試験。書き手 Fiscal.cs:57・58。注の字だけを直す（行数を保つ・〔履歴 World.cs#57〕の印は残す）。
+  同じ線で足す名簿の行：RetiredNameRosterTests に消した 2 名の 1 行（DeletedPg2190）・DormantIdentityTests.RetiredFields に 2 名・flag_life.tsv の :41・:43 を消す・文書 docs/ゲーム概要と実装機能.md:1454・:1674、docs/機能の台帳.md の S09-H004・S09-05・S10-H008。
+  残す（この線に入れない）：名簿 170・317・360・437・318・356・361・362・370・376・433・355・487・537・501・524・534・535・538（指示の〈入れない物〉のとおり）。
+  他の線との重なり：RetiredNameRosterTests.cs・機能の台帳・ゲーム概要は dr と別の行を触る（合流で両方残す）。Coefficients.cs・DormantIdentityTests.cs は自分の行だけ。BilateralMarket.cs・Simulation.cs・World.cs は他の線の持ち物と重ならない。
+
+[3] 足す試験と突然変異・件数の予言
+  試験の付け替え（係数 0 の盤）：ClearingWedgeNonNegativeTests.Make は `c.IsolationExportWeight = 0` の盤で自国の関税 1.0 でも売り手の届きを保っていた。焼き込むと W1（関税 1.0）は自国の売り手の届きが 0 になり赤になる見込み。
+      そこで W1 の関税を 0.8 へ置き直し（Make の係数の行は消す）、W1 の 3 つの前提の Assert が立つことと、突然変異 M1（lbMul の Min を外す）で W1 が赤のままなことを確かめる。前提か M1 が立たなければ項1 だけを外して報告する。W2 など同じ盤を使う試験も同じ線で確かめる（赤なら同じ付け替えの範囲で数を報告）。
+  足す試験：
+    InstrumentColumnTests：関税 0・0.25・0.8・1.0 で SellerReach の値が手の式 acc×max(0,1−t×t) とビットで同じ（旧の SellerReach_届きは二つの因子の積を書き直し・前提の係数 Assert を外す）。
+    CapacityAnchorTests：耕地の和が基準の上（州の耕地 ×100）と下（×0.01）の盤で、DiagCapacityBaseline が手の式 cb0＋max(0, 耕地の和−cb0)（cb0＝基準＋食料の混ぜ。Diag の値から手で組む）とビットで同じ。
+  突然変異（各 1 回・赤を確かめる）：
+    係数の宣言を戻す→RetiredNameRosterTests（新しい行）と DormantIdentityTests.RetiredFields が赤
+    届きの式の 2 乗を 1 乗へ→InstrumentColumnTests が赤
+    耕地の錨の行を消す→CapacityAnchorTests（新しい 1 本と既存）が赤
+    mil を 0 へ→思想の試験が赤（赤になる試験が無ければ 1 本足す）
+    突然変異の台本は measurements/m2190_20261222_mut_pg.txt に記録。
+  件数の予言：試験の本数 4338＋6 から −1（項3）＋足した本数（InstrumentColumnTests は書き直し 0 増・CapacityAnchorTests は +1・思想の試験は足す場合だけ）。ソースを数える番人の表は変えない。
+  変わる箇所：なし（値 1 の掛け算と門の外し・別名・呼び手 0 の関数・注）。旧と新の食い違いは紙の台本で 0（c.IsolationExportWeight は既定 1.0 でゲート true・LandAnchor も同じ。POB_COEF で外から 0 にした盤はこの線で消す＝試験の盤 1 か所だけ）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の字のまま）
+  基線に足す列：--removed-cols opening:navalFuelFill,wexit_s:kA,wexit_s:kB,wexit_s:newEndsFlag（前の波から累積・この線は計器の列を消さないので足さない）
+  --tests-delta は −1＋足した本数（実測は報告）。--removed-coefs IsolationExportWeight,LandAnchorCapacityWeight に当たる字があれば、ident.sh の宣言の字は合流が既存の書き方に合わせる。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
