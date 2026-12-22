@@ -165,4 +165,37 @@ public class ProductionMarketTablesTests
         Assert.Equal(ShareInk.Danger, ShareInk.Util(0.3));        // 30% は赤
         Assert.Null(ShareInk.HighIsBad(double.NaN, 0.25, 0.5));   // NaN は墨
     }
+
+    [Fact]
+    public void 労働の表の差は機械がまかなった分を引く_人数への換算は人力の産出のまま()
+    {
+        // 州ごとに 人力の産出 hs・機械などの産出 40・需要 hs+50 を置く（手の数）：差は 10（需要−作った量の全部）・旧の引き方（人力だけ）なら 50
+        var sim = new MultiNationSim([NationConfig.Britain()], seed: 1789);
+        for (int i = 0; i < 2; i++) sim.StepQuarter();
+        var w = sim.Nations[0].World;
+        int id = Catalog.LaborId;
+        double wantGap = 0, wantPeople = 0;
+        var active = new List<(Market M, double Hs)>();
+        foreach (var r in w.Regions)
+        {
+            var m = r.Markets[id];
+            MinimumWageFloor.LaborSupply(r, id, out int lp);
+            double hs = 0;
+            foreach (var sp in r.Producers)
+                if (sp.GoodId == id && EconomyStep.IsHumanLaborSupply(sp) && !sp.Bankrupt && sp.LaborPopIndex == lp) hs += sp.Output;
+            double size = 0;
+            foreach (var p in r.Pops) if (p.ClassId == ProductionFlow.LaborClass(id)) size += p.Size;
+            if (hs > w.Coef.TargetStockFloor) { m.LastProduced = hs + 40; m.LastDemand = hs + 50; wantGap += 10; wantPeople += 10 * size / hs; active.Add((m, hs)); }
+            else { m.LastProduced = 0; m.LastDemand = 0; }
+        }
+        Assert.True(wantGap > 0);
+        var line = ProductionTables.LaborLines(sim, w).Single(l => l.Good == id);
+        Assert.Equal(wantGap, line.Gap, 6);
+        Assert.Equal(wantPeople, line.GapPeople, 6);
+        var col = ProductionTables.Labor.Read(sim, w).Rows.Single(r => r.Key == id.ToString()).Cells[1];
+        Assert.Equal(wantGap, ((NumberCell)col!).Value, 6);   // 列「需要−供給」も同じ量
+        // 機械の無い州（作った量＝人力の産出）では前と同じ値：需要を hs+7 に置き直すと差は 7
+        foreach (var (m, hs) in active) { m.LastProduced = hs; m.LastDemand = hs + 7; }
+        Assert.Equal(7.0 * active.Count, ProductionTables.LaborLines(sim, w).Single(l => l.Good == id).Gap, 6);
+    }
 }
