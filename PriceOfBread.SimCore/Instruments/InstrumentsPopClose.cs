@@ -26,6 +26,8 @@ public static partial class Instruments
     }
     static readonly ConditionalWeakTable<Region, PopCloseAcc> PopCloseAccs = new();
     static PopCloseAcc PopCloseOf(Region r) => PopCloseAccs.GetValue(r, _ => new PopCloseAcc());
+    /// <summary>番人（テスト）が蓄えを読むための口。</summary>
+    internal static PopCloseAcc PopCloseAccOf(Region r) => PopCloseOf(r);
 
     /// <summary>州の人口の移し 1 件（読むだけ）：src の州から dst の州へ k（千人）。片方が州でない（器から入る・州の外へ出る）ときは null。</summary>
     internal static void PopMove(PopMoveKind kind, Region? src, Region? dst, double k)
@@ -40,7 +42,7 @@ public static partial class Instruments
     [ThreadStatic] static Region? PopCloseCurRegion;
 
     /// <summary>DemographicStep の州のループの頭と終わり（読むだけ）：出生と死の hook（<see cref="DemoPop"/>・<see cref="DemoFamine"/>）を足す州。</summary>
-    internal static void PopCloseRegion(Region? r) { if (Tg.PopClose) PopCloseCurRegion = r; }
+    internal static void PopCloseRegion(Region? r) { if (Tg.PopClose) PopCloseCurRegion = r; MarryinRegion(r); }
 
     static void PopCloseDemoHere(double births, double deathsNormal, double deathsFamine)
     {

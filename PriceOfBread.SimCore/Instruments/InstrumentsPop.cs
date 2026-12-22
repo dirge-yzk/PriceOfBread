@@ -42,6 +42,7 @@ public static partial class Instruments
     internal static void DemoMonth(World w, bool recovering, bool noMothers)
     {
         var a = PAcc(w); a.Months++; if (recovering) a.RecoveringMonths++; if (noMothers) a.NoMotherMonths++;
+        MarryinNatMonth(w, recovering);   // (2196) marryin_s
     }
 
     /// <summary>兵士以外の POP ごとに1回（<c>StepAges</c> の直前＝年齢の構成が月初のまま）：月初の規模 <paramref name="size0"/>・出生・実際に減った平常の死 <paramref name="deaths"/>。
@@ -53,6 +54,7 @@ public static partial class Instruments
         Span<double> n0 = stackalloc double[AgeLayout.MaxSlots]; n0 = n0[..nb];
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
         PyBirths(w, births);   // (2054) popyear_s
+        MarryinDemo(p, births, deaths);   // (2196) marryin_s
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
         PopCloseDemoHere(births, deaths, 0);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#3〕
         ClsDemo(w, p, births, deaths);   // (1496) clsflow_s

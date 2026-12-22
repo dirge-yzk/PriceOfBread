@@ -1,0 +1,31 @@
+(2196) c337pt 人口の芯の線 0：州×階級×年の表 marryin_s 1 枚（計器を足すだけ）。基線 m2192・出発 origin/main 6b0e3d25d。設計 D:/PoB_work/spare_1205/root1222_popcore.md §5。
+
+[1] 恒等・予言 0
+- エンジンは読まない・力学の値を 1 つも書かない・乱数を引かない・新しい状態を足さない（蓄えは Region と World を鍵にした弱い表＝セーブに載らない）。
+- 計器を切った時（marryin_s が選ばれていない）は Tg.Marryin が偽＝積算ごと飛ぶ。計算量の増え 0（入口は static bool 1 つの読みだけ）。
+- 既存の表のバイトは変わらない予言（他の表の列・行に触れない）。腕 Z の差は新しい表 marryin_s の足しだけ。
+- 計器つきの増えの秒：測っていない〈推測〉＝州の月ごとに主食の財の走査 1 回＋層ごとの足し込み。M の 10 種で 1 秒未満と読む（M の計算量の欄で確かめる）。
+- 出力の大きさ〈推測〉：popclose_s の基線 214,460 行（州×四半期）÷4＝約 5.4 万州年。cpop_s の基線 816,700 層×四半期÷668 四半期＝1 時点に約 1,222 層・州あたり約 3.8 層。行＝州×階級＝約 20 万行×約 200 バイト＝1 種 約 45MB・10 種 約 0.45GB（上限 2GB 以内）。人数 0 で出生も 0 の行は書かない。
+
+[2] 消す物と残す物（この線は消す物なし＝足すだけ）・重なり
+- 足す物：Instruments/InstrumentsMarryin.cs（新）・MarryinInstrumentTests.cs（新）。
+- 触る行（自分の行だけ）：InstrumentsPop.cs の DemoMonth と DemoPop に各 1 行・InstrumentsPopClose.cs の PopCloseRegion に呼び 1 つ＋試験のための口 PopCloseAccOf 1 行・InstrumentsTg.cs に旗と Refresh の各 1 行・Instruments.cs に MonthClose・Phase・Quarter・Close の各 1 行・InstrumentHookClosureTests.cs に InlineData 1 行。
+- 読み手の grep：消す名前が無いので該当なし。足す名 marryin_s・Marryin・MarryinStapleCost は SimCore の Instruments の中と試験だけが読む（Runner・App・Display・scripts・POB_COEF・SaveGame に無い）。ident の宣言 --added-tables marryin を渡す。
+- 他の線との重なり：Simulation.cs には 1 行も触れない（出生と死は既存の DemoPop・州の印は既存の PopCloseRegion・月の終わりは既存の MonthClose から）。Instruments.cs は自分の行だけ。InstrumentHookClosureTests.cs は表を足す自分の行だけ。線 we（Simulation.cs・OpenStores）とは行が重ならない。
+- 設計との違い（推奨で進めた・〈AI の推奨・確認待ち〉）：
+  (a) 〈農村の人・耕地・充足の和〉は層ごとの月の値を足す（同じ階級の層が州に 2 つ以上あると和になる）。農村の人は州の SumRuralPopulation を層ごとに足す＝階級の行ごとに同じ州の値が月の数の分だけ入る。
+  (b) 〈稼ぎの和・自給の値打ちの和〉は 1 人あたりでなく層の月の合計（EarnedPerMonth・SubsistenceValuePerMonth）。1 人あたりの I は列の和÷人数の和で出せる。〈I÷(I＋3c)×15〜50 歳の人数〉の列の I は Meritocracy.LivingIncomePerHead（層ごとの 1 人あたり）。
+  (c) 回復期の月の数は国×月の値を、その国の全ての行に同じ値で書く。
+  (d) 出生と平常の死の州は、PopClose の旗が切れても動くよう、自分の旗で MarryinRegion（PopCloseRegion の呼びの中）から取る。
+  (e) 格＝Region.Tier（Core・Integrated・Colonial）。階級＝Pop.ClassId（範囲外は最後へ＝clsflow_s と同じ ClsId）。
+
+[3] 足す試験と突然変異
+- MarryinInstrumentTests.cs の 4 本：T1 国の層ごとの出生の和＝popclose_s の出生（相対 1e-9・平常の死も）・T2 主食 2 財の盤で c が手計算（0.5×2＋0.4×1＝1.4・min(3.0÷2, 1.2÷1)＝1.2・1.68）と除き方・T3 手で置いた盤面で月の終わりの口を 12 回呼び、和が手の和に一致・T4 4 四半期回して年に 1 度だけ書く・行の欄の数。
+- InstrumentHookClosureTests.cs の InlineData("Marryin","marryin_s") 1 行（選ばない時に積算が溜まらない・選んだ時のバイトが全表の走りと一致）。
+- 試験の本数の予言：+4（Fact）＋1（InlineData）＝--tests-delta 5。
+- 突然変異（measurements/m2196_20261222_mutation_marryin.txt に出力）：最安を最高に→T2 赤・足し込みを上書きに→T3 赤（T4 も赤）・階級 0 の層を飛ばす→T1 赤。
+- ソースを走査する番人：足さない（走査の件数に触れない予言）。
+
+[4] 合流の腕 Z に渡す宣言：--added-tables marryin --tests-delta 5
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
