@@ -126,6 +126,9 @@ public class Dq1612FastPathTests
         SetTension(d, jp, fr, 100);
         Assert.True(fr.Military > jp.Military * c.AppeaseMilitaryRatio && d.Tension(jp, fr) > c.FriendlyTensionMax, "前提が崩れた：日は仏に勝てず緊張は友好の上限より高い");
         var ai = typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        // (2199) ㊴ 軌道に依る前提の直し：Run(8) の間に押した宥和と挑発のならしの残りを空にする（_alliance と同じく盤面で置く）。仏→日の宥和の残り −4.17 は開戦の前の物で、下の主張（交戦中の組へ押さない）に当たらない。
+        //   日→仏の挑発の残りがあると日は宥和を押せず（ならしが空の時だけ押す）、この試験は交戦を見落としても緑になる＝空にすると主張が効く。
+        ((Dictionary<long, double>)typeof(Diplomacy).GetField("_tensionRamp", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(d)!).Clear();
         ai.Invoke(d, [c]);
         Assert.True(d.IsAtWar(fr, am) && d.IsAtWar(jp, fr), "仏×米の開戦と日の参戦が DiplomacyAI の中で起きていない（盤面が機構に届いていない）");
         int atWarPairs = 0;
