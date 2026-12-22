@@ -54,6 +54,8 @@ for _c in $(_instr_classes); do
   case "$_known" in *" $_c "*) continue ;; esac
   if [ $((_k % 2)) = 0 ]; then SPLIT_T1="$SPLIT_T1 $_c"; else SPLIT_T2="$SPLIT_T2 $_c"; fi; _k=$((_k+1))
 done
+SPLIT_AUTO=$_k   # 台本が自分で拾った数（split_suite.sh が list-tests の行に出す）
+[ "$SPLIT_AUTO" != 0 ] || echo "注意：filters.sh の自動の拾いが 0 件（POB_ROOT=$_pob_root の PriceOfBread.Tests に組に無い記録用のクラスが無い、か読めない）＝T1・T2 は固定の 5 クラスだけ" >&2
 if [ "${POB_SPLIT:-7}" = 2 ]; then SPLIT_NAMES="H R"; else SPLIT_NAMES="H1 H2 I1 I2 T1 T2 R"; fi
 _split_or() { local c o=""; for c in $1; do o="${o:+$o|}FullyQualifiedName~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }
 _split_not() { local c o=""; for c in $1; do o="$o&FullyQualifiedName!~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }

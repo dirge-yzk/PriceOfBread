@@ -10,6 +10,7 @@ rm -f $WK/suite.done
 trap 'rc=$?; k=OK; if [ $rc != 0 ]; then k=RED; grep -q "^BUILDFAIL" $WK/suite.txt 2>/dev/null && k=BUILDFAIL; grep -q "^STOP" $WK/suite.txt 2>/dev/null && k=STOP; fi; echo "rc=$rc $(date "+%F %T") $k" > $WK/suite.done.tmp && mv -f $WK/suite.done.tmp $WK/suite.done' EXIT
 export AVALONIA_TELEMETRY_OPTOUT=1 TEMP=$WK/tmp TMP=$WK/tmp
 cd "$(dirname "$0")/../../.."; R=$(pwd); A=${ART:-$WK/art}; O=$WK/suite.txt
+export POB_ROOT=$R   # filters.sh の自動の拾いが木の外を見ない（FILTERS_SH で外の写しを渡した時も）
 . "${FILTERS_SH:-$R/scripts/instruments/suite/filters.sh}"   # FILTERS_SH＝突然変異の台本が差し替える口
 echo "# (1426) split suite 木=$R HEAD=$(git rev-parse --short HEAD) $(date '+%F %T')" > $O
 dotnet build PriceOfBread.Tests -c Release --artifacts-path $A -v q -nologo > $WK/build_t.txt 2>&1 || { echo "BUILDFAIL Tests" >> $O; exit 1; }
@@ -23,7 +24,7 @@ for n in $SPLIT_NAMES; do
 done
 LF=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "Category=FullLength" 2>/dev/null | grep -c "^    ")
 LU=$(dotnet test PriceOfBread.Tests.Ui -c Release --artifacts-path $A --no-build --list-tests 2>/dev/null | grep -c "^    ")
-echo "list-tests Tests(Category!=FullLength)=$LT 分け:$LSTR 分けの和=$LSUM Tests.Ui=$LU 和=$((LT+LU)) FullLength=$LF" >> $O
+echo "list-tests Tests(Category!=FullLength)=$LT 分け:$LSTR 分けの和=$LSUM 自動の拾い=${SPLIT_AUTO:-0} Tests.Ui=$LU 和=$((LT+LU)) FullLength=$LF" >> $O
 if [ $LSUM != $LT ] || [ -n "$LZERO" ]; then echo "STOP 分けの和が list-tests と合わない（重なりか欠け）か、空の組がある：$LZERO" >> $O; exit 1; fi
 # (2123) 0 件の走りを緑にしない：list-tests が 0 の組は赤（札 RED＝行の頭は RED で STOP ではない）
 ZS_RED=0; zs_red() { echo "RED $*" >> $O; ZS_RED=1; }
@@ -41,34 +42,40 @@ if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1�
 echo "㊴ 計器の束 rc=$RC $(grep -E '合計' $WK/t_ins.txt | tail -1)" >> $O
 if [ $RC != 0 ]; then grep -E "^\s+失敗 " $WK/t_ins.txt >> $O; echo "STOP 計器の束が赤" >> $O; exit 1; fi
 # 分けた名と、画面の試験（UI）・全長の試験（FULL）・savetest と leakhunt（SL）を 1 つの同時の枠で回す（(suite1222)）。
-#   同時のプロセスの数の上限は POB_PAR（既定＝分けた名の数）。上限より仕事が多い分は、先に終わった枠の後へ順につながる（長い組を先に・UI と SL は最後）。POB_PAR=1 なら全部 1 本ずつ。
+#   同時のプロセスの数の上限は POB_PAR（既定＝分けた名の数）。上限より仕事が多い分は、先に終わった枠の後へ順につながる（実測の長い順・UI は最後）。POB_PAR=1 なら全部 1 本ずつ。
 #   (spd1201) プロセスごとに TEMP を分ける・絞り方は $WK/filter_<名>.txt から読む。SKIPFULL=1 では FULL と SL を入れない。
 T0=$(date +%s); NP=$(echo $SPLIT_NAMES | wc -w); PAR=${POB_PAR:-$NP}
 case "$PAR" in ''|*[!0-9]*|0) echo "STOP POB_PAR は 1 以上の整数（$PAR）" >> $O; exit 1 ;; esac
-JOBS="R"; for n in $SPLIT_NAMES; do [ "$n" = R ] || JOBS="$JOBS $n"; done
-[ "$SPLIT_NAMES" != "H R" ] || JOBS="R H"
-[ "${SKIPFULL:-0}" = 1 ] || JOBS="R FULL ${JOBS#R }"
-JOBS="$JOBS UI"; [ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; JOBS="$JOBS SL"; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
-for n in $JOBS; do rm -f $WK/rc_$n.txt $WK/end_$n.txt; done
+# 並び（実測の長い順）：R・T1・T2・FULL・SL を先頭に、残りの組は名の逆順（I2 I1 H2 H1）、UI は最後。枠が足りない分は先に終わった枠の後へつながる。
+JOBS="R"; for n in T1 T2; do case " $SPLIT_NAMES " in *" $n "*) JOBS="$JOBS $n" ;; esac; done
+[ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; JOBS="$JOBS FULL SL"; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
+REST=""; for n in $SPLIT_NAMES; do case " $JOBS " in *" $n "*) ;; *) REST="$n $REST" ;; esac; done
+JOBS="$JOBS $REST UI"
+for n in $JOBS; do rm -f $WK/rc_$n.txt $WK/end_$n.txt $WK/start_$n.txt; done
+for n in $JOBS; do   # 前の回の出力を先に消す＝途中で死んだ仕事に前の合計が残らない
+  case "$n" in UI) rm -f $WK/t_ui.txt $WK/trx/ui.trx ;; FULL) rm -f $WK/t_full.txt $WK/trx/full.trx ;; SL) ;; *) rm -f $WK/t_$n.txt $WK/trx/tests_$n.trx ;; esac
+done
 printf '%s\n' $JOBS | xargs -P $PAR -I{} bash -c 'bash "$2/scripts/instruments/suite/split_one.sh" "$1" "$3" "$4" "$(cat "$3/filter_$1.txt" 2>/dev/null)"' _ {} "$R" "$WK" "$A"
 T1=$(date +%s)
-rcof() { cat $WK/rc_$1.txt 2>/dev/null || echo 99; }
-wall() { echo $(( $(cat $WK/end_$1.txt 2>/dev/null || echo $T1)-T0 )); }
+rcof() { if [ -s $WK/rc_$1.txt ]; then cat $WK/rc_$1.txt; else if [ -s $WK/start_$1.txt ]; then echo "RED $1 は途中で死んだ（始まりの印は有るが終了の値が無い）" >> $O; else echo "RED $1 は起きていない（xargs が止まった）" >> $O; fi; echo 99; fi; }
+wall() { if [ -s $WK/end_$1.txt ] && [ -s $WK/start_$1.txt ]; then echo $(( $(cat $WK/end_$1.txt)-$(cat $WK/start_$1.txt) )); else echo -; fi; }   # 仕事ごとの壁＝その仕事の始まりから終わりまで（起動の待ちを含まない）
+endmax() { local m=0 n e; for n in "$@"; do e=$(cat $WK/end_$n.txt 2>/dev/null || echo $T1); [ "$e" -le "$m" ] || m=$e; done; echo $((m-T0)); }
 R1=0; TRXS=""
 for n in $SPLIT_NAMES; do
   rc=$(rcof $n); R1=$((R1+rc)); TRXS="$TRXS $WK/trx/tests_$n.trx"
   echo "Tests $n rc=$rc $(grep -E '合計' $WK/t_$n.txt | tail -1) 壁 $(wall $n) 秒" >> $O
   zs_chk "Tests $n" $WK/t_$n.txt
 done
-echo "Tests(分けた $SPLIT_NAMES・同時 $PAR) 壁 $((T1-T0)) 秒" >> $O
+echo "Tests(分けた $SPLIT_NAMES・同時 $PAR) 壁 $(endmax $SPLIT_NAMES) 秒（台本の頭から分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 $((T1-T0)) 秒" >> $O
 for n in $SPLIT_NAMES; do grep -E "^\s+失敗 " $WK/t_$n.txt >> $O; done
 R2=$(rcof UI)
-echo "Tests.Ui rc=$R2 $(grep -E '合計' $WK/t_ui.txt | tail -1)" >> $O
+echo "Tests.Ui rc=$R2 $(grep -E '合計' $WK/t_ui.txt | tail -1) 壁 $(wall UI) 秒" >> $O
 zs_chk "Tests.Ui" $WK/t_ui.txt
 grep -E "^\s+失敗 " $WK/t_ui.txt >> $O
 if [ "${SKIPFULL:-0}" = 1 ]; then echo "SKIPFULL=1：同じ SimCore の木で先に回した" > $WK/t_full.txt; R3=0; echo "FullLength は数えない（SKIPFULL=1）" >> $O; else R3=$(rcof FULL); zs_chk "FullLength" $WK/t_full.txt; fi
-echo "FullLength rc=$R3 $(grep -E '合計' $WK/t_full.txt | tail -1)" >> $O
+echo "FullLength rc=$R3 $(grep -E '合計' $WK/t_full.txt | tail -1) 壁 $([ "${SKIPFULL:-0}" = 1 ] || wall FULL) 秒" >> $O
 grep -E "^\s+失敗 " $WK/t_full.txt >> $O
+echo "savetest・leakhunt 壁 $([ "${SKIPFULL:-0}" = 1 ] || wall SL) 秒" >> $O
 echo "savetest: $(grep -h 'savetest' $WK/savetest.txt 2>/dev/null | tail -1)" >> $O
 echo "leakhunt: $(tail -3 $WK/leakhunt.txt 2>/dev/null | tr '\n' ' ')" >> $O
 # (spd1201) savetest と leakhunt の結果で止める（前は表示だけで終了の値に入らず、(1362) は savetest の値の違い 303 を出したまま記録に OK と写して push した）。
