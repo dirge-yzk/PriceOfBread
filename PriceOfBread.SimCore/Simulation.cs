@@ -1502,12 +1502,16 @@ public sealed class Simulation
         }
     }
 
-    /// <summary>月初の国家の支払いの請求のうち生産者1件の分（工事の工賃の1か月分・国営持分の赤字の見込み）＝旧の州×生産者のループの本体そのもの
-    /// （2つの足し算を同じ順で＝和は1ビットも変わらない）。</summary>
-    private static void AddStateClaim(Producer pr, Region r, World w, ref double claims)
+    /// <summary>月初の国家の支払いの請求のうち生産者1件の分（工事の工賃の1か月分×採算率・国営持分の赤字の見込み）。
+    /// 工事の枠（UtilityAgent の月の出費）の工賃は満額のまま＝枠は〈値段が戻れば払う約束の大きさ〉、請求は〈今月払う額〉。</summary>
+    internal static void AddStateClaim(Producer pr, Region r, World w, ref double claims)
     {
-        if (pr.ConstructionLeft > 0) claims += Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay);   // 工事の工賃の1か月分（World.StepConstruction）
-        if (Instruments.On && pr.ConstructionLeft > 0) Instruments.Claim(w, Instruments.Item.StateConstruction, Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay));
+        if (pr.ConstructionLeft > 0)
+        {
+            double wages = Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay) * World.ConstructionAfford(r, w.Coef);   // 工事の工賃の1か月分×採算率＝今月の進みで払う額（払いは World.StepConstruction＝工賃×採算率×支払い率）
+            claims += wages;
+            if (Instruments.On) Instruments.Claim(w, Instruments.Item.StateConstruction, wages);
+        }
         double loss = pr.LastCost - pr.LastRevenue;
         if (loss > 0) claims += World.StateProfitShare(pr) * loss;   // 国営持分の赤字の見込み（先月の損益）
         if (Instruments.On && loss > 0) Instruments.Claim(w, Instruments.Item.StateLoss, World.StateProfitShare(pr) * loss);

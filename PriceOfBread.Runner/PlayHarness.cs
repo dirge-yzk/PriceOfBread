@@ -501,8 +501,8 @@ internal static class PlayHarness
         }
         double bundleRef = EconomyStep.BundleRef(coef);
         double bundleNow = bun.Cost(cap);
-        sb.AppendLine($"建設1単位の束： 参照 {bundleRef * cap.PriceLevel:F2} ／ いまの市価 {bundleNow:F2}　（比 {(bundleRef * cap.PriceLevel > 1e-9 ? bundleNow / (bundleRef * cap.PriceLevel) : 0):F2}）");
-        sb.AppendLine($"★建設可能率 {World.ConstructionAfford(w):F3}　（着工に要る床 {coef.FactoryStartAffordFloor:F2}／半減点は束の比 {coef.FactoryBuildPriceCeil:F1} 倍）");
+        sb.AppendLine($"建設1単位の束： 参照 {bundleRef:F2} ／ いまの市価 {bundleNow:F2}　（比 {(bundleRef > 1e-9 ? bundleNow / bundleRef : 0):F2}）");
+        sb.AppendLine($"★建設可能率 {World.ConstructionAfford(cap, coef):F3}　（半減点は束の比 {coef.FactoryBuildPriceCeil:F1} 倍）");
         sb.AppendLine("主要財の産地（州：規模・産出）：");
         foreach (int gi in new[] { bun.G0, bun.G1, Catalog.IronId }.Distinct())
         {

@@ -283,10 +283,10 @@ public class OpeningFiscalAlignTests
     [Fact]
     public void 着工を拒まれた意志の出費も上限に数える()
     {
-        // 英の Q0 で起きたこと：建材の採算などで着工を拒まれた意志は monthlyBuild に載らず、全州に意志が立ち、月次の再挑戦が上限の約 3 倍の工事を着工した（診断）。
-        // ここでは着工を常に拒む（FactoryStartAffordFloor を 1 より大きく）＝意志だけが立つ盤面で、立った意志の見積りの和が上限の内に収まるかを数える。
+        // 英の Q0 で起きたこと：建材の採算（当時は着工の門だった）などで着工を拒まれた意志は monthlyBuild に載らず、全州に意志が立ち、月次の再挑戦が上限の約 3 倍の工事を着工した（診断）。
+        // ここでは着工を常に拒む（助走の印 WarmupFrozen を立てる＝BuildFactory が拒む）＝意志だけが立つ盤面で、立った意志の見積りの和が上限の内に収まるかを数える。
         var w = FourNations().Nations[0].World;
-        w.Coef.FactoryStartAffordFloor = 2.0;   // ConstructionAfford ≦ 1 なので着工は必ず拒まれる
+        w.WarmupFrozen = true;   // 開始前の助走の間は着工が必ず拒まれる（BuildFactory の門）
         w.LastAdminClaimPerMonth = new MoneyPerMonth(6_200);   // バッファ≒31,000＝軽工業（費用 30,000）が身の丈ゲートを通る最小の大きさ・上限≒3,100/月
         w.SetTreasuryRaw(1.5 * UtilityAgent.FiscalBufferOf(w));
         var planted = new List<(Region Rg, Producer Pr)>();

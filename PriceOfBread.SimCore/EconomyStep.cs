@@ -2279,14 +2279,14 @@ public static class EconomyStep
     {
         // 工事は r の分だけ進む（World.StepConstruction）＝材料も r の分だけ＝同じ1本の率。〔履歴 EconomyStep.cs#360〕
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
-        double costPerUnit = bundle.Cost(region);   // 建設の資材の束の費用（K の1本・呼び手が決めた組）
         // プレイヤーの工場建設（特定財）：建設中の生産者は材料を建設期間で徐々に消費（工賃はStepConstructionで日次・国庫）。
         // 素材の必要「量」は参照価格で較正した固定量＝実支払い（下段）は現在の市場価格×量なので、鋼などが高い時期は建設費も上がる（真の素材価格依存）。
         double costPerUnitRef = BundleRef(coef);
-        double buildAfford = coef.FactoryBuildAfford(costPerUnit, costPerUnitRef);              // buildAfford〔履歴 EconomyStep.cs#361〕
+        double buildAfford = double.NaN;   // 国営の工事の採算率（工事中の作り手に初めて当たった時に 1 回だけ解く）〔履歴 EconomyStep.cs#361〕
         foreach (var cs in region.Producers)
             if (cs.ConstructionLeft > 0)
             {
+                if (double.IsNaN(buildAfford)) buildAfford = World.ConstructionAfford(region, coef);
                 var fs = Catalog.FactorySpec(cs.GoodId);
                 double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);                              // 建設の月数（四半期×3）
                 double u = coef.FactoryMaterialFrac.Value * fs.Cost / conMonths / Math.Max(Eps, costPerUnitRef) * buildAfford * payRate * World.ConstructionRatio(cs, coef);   // 素材の必要量×採算率×r×ρ（(1953) 1 回の建設の比＝工賃の欄から解く）＝支払いは量×現在価格＝真の価格依存

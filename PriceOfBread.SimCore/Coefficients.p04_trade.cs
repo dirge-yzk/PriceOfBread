@@ -24,7 +24,6 @@ public sealed partial class Coefficients
     public double ConstructionLaborWageFrac = 0.67; // 投資家/国家の建設：材料費×これを工賃として工員へ（材料6:工賃4の比＝投資にも工賃が乗る）
     public double FactoryBuildPriceCeil = 2.5;   // 建設率の半減点：素材束価格/参照 がこの倍率で建設可能率=0.5（崖でなく中心）
     public double FactoryBuildAffordSteep = 4;   // 採算の逓減の急さ（大きいほど崖に近い・4 なら束比 3 倍でも進捗が細く残る）
-    public double FactoryStartAffordFloor = 0.15; // 着工の採算の床（進捗側が同じ採算率で連続に絞るので低くてよい）
     public double FactoryMothballRate = 0.05;    // 建てた工場（倒産免除）の慢性赤字の垂れ流しを止める第4の動詞（施設は残る/倒産/休止/国有化）
     public double FactoryMothballMarginIn = 0.15; // 休止に入る慢性赤字の深さ（SmoothedMargin<−これ）
     public Share FactoryMothballCap = new(0.9);      // 休止できる床の上限割合（×民営持分。国営持分は休止しない＝国庫が支える既存設計の維持）
