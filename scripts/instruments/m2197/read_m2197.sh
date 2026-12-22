@@ -1,3 +1,4 @@
+# (2197) 採った後に既定を基線 m2197 へ直した（NGB＝ng2197_20261222:m2197M・RMD＝measurements/m2197_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2197/base_ins・段 canal の基準の側の行も 1176〔環境 CANLINE_BASE〕）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt。段 we_gate も読むなら warentry_s・score_s・warband_s・peaceva_s を足す）を渡す。
 # (2197) 合流（波337）の読み手（m2192/read_m2192.sh の写し・この回の M は m2192 の既定で回す）。変えた所：前の挙動の線の段 dr_head・lines2192 を CHECKUP=1 の並びへ移し、この回の挙動の線の段 we_gate（c332we/gate_we.py）と canal（c337cn/read_canal.py・運河の払いの行は基線 1168・腕 CANLINE 既定 1176）を記録の組に足した（どちらも門ではない・門は単体の試験）。段 invreason は warentry_s の消えた列を読むので並びから外した。基準の成績表の道を段へ渡すために CARD と BCARD を export に足した。
 # (2192) 採った後に既定を基線 m2192 へ直した（NGB＝ng2192_20261222:m2192M・RMD＝measurements/m2192_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2192/base_ins）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt）を渡す。
 # (2192) 合流（波336）の読み手（m2178/read_m2178.sh の写し・この回の M は m2178 の既定で回す）。変えた所：前の挙動の線の段 lg_gate を CHECKUP=1 の並びへ移し、この回の挙動の線の段 dr_head（c336dr/head_read.py）と lines2192（m2192/read_lines.py＝反証役の中への補い）を記録の組に足した（どちらも門ではない・門は単体の試験）。S11 は回さない＝BASE10=1。
@@ -90,7 +91,7 @@ if [ "${1:-}" = __stage ]; then
     dr_head) python -X utf8 -I "$S/c336dr/head_read.py" "$BASE" $SB-$SE "$INS" $SB-$SE > "$OUT/dr_head.txt" 2>&1 ;;
     lines2192) python -X utf8 -I "$S/m2192/read_lines.py" "$BASE" "$INS" $SB 10 > "$OUT/lines2192.txt" 2>&1 ;;
     we_gate) python -X utf8 -I "$S/c332we/gate_we.py" "$BASE" "$INS" $SB 10 "$R/measurements/$BCARD" "$CARD" > "$OUT/we_gate.txt" 2>&1 ;;
-    canal) python -X utf8 -I "$S/c337cn/read_canal.py" "$BASE" 1168 "$INS" ${CANLINE:-1176} > "$OUT/canal.txt" 2>&1 ;;
+    canal) python -X utf8 -I "$S/c337cn/read_canal.py" "$BASE" ${CANLINE_BASE:-1176} "$INS" ${CANLINE:-1176} > "$OUT/canal.txt" 2>&1 ;;
     ep_gate) python -X utf8 -I "$S/c331ep/read_ep.py" "$BASE" "$INS" --seeds $SB-$SE > "$OUT/ep_gate.txt" 2>&1 ;;
     rk_paper) python -X utf8 -I "$S/c292rk/paper_rk.py" "$BASE" "$INS" $SB 10 --tables prodcap,recipeout,sinkgood,slotcmp > "$OUT/rk_paper.txt" 2>&1 ;;
     fa_gate) python -X utf8 -I "$S/c291fa/gate_fa.py" "$INS" $SB 10 > "$OUT/fa_gate.txt" 2>&1 ;;
@@ -143,8 +144,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2192_20261222:m2192M}
-RMD=${RMD:-measurements/m2192_20261222}
+NGB=${NGB:-ng2197_20261222:m2197M}
+RMD=${RMD:-measurements/m2197_20261222}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

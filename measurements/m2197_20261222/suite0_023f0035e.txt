@@ -1,0 +1,36 @@
+(2197) ⓪ 合わせた木の全試験（木 023f0035e・SKIPINS=1・split_suite.sh・同時の枠 7〔既定〕）
+先に回した 3 クラス（WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests）：成功!   -失敗:     0、合格:    73、スキップ:     0、合計:    73、期間: 46 s - PriceOfBread.Tests.dll (net10.0)＝取り直し 0（合わせた木の値は線 we の木の値と同じ）
+メモリの空き（待ちの手番ごとの点の読み 7 点・本当の底ではない・標本を取る台本は時間待ちを含むので hook が止めた）：18:11 14.7GB・18:15 10.0・18:20 7.4・18:24 7.7・18:28 8.0・18:32 6.3（最小・割り当ての余り 3.5GB）・18:37 11.9
+# (1426) split suite 木=/d/PoB_work/wt_m2197 HEAD=023f0035e 2026-12-22 18:11:29
+list-tests Tests(Category!=FullLength)=4021 分け: H1=36 H2=95 I1=325 I2=434 T1=278 T2=190 R=2663 分けの和=4021 自動の拾い=80 Tests.Ui=368 和=4389 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 16 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 999 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 14 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 884 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 16 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 982 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   434、スキップ:     0、合計:   434、期間: 17 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 1057 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   278、スキップ:     0、合計:   278、期間: 21 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 1322 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   190、スキップ:     0、合計:   190、期間: 21 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 1291 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2663、スキップ:     0、合計:  2663、期間: 19 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 1210 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1325 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1985 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   368、スキップ:     0、合計:   368、期間: 7 m 48 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 483 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 13 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 822 秒
+savetest・leakhunt 壁 1098 秒
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 138・その月の額の和 4290 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 325・合格 325・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 434・失敗 0・スキップ 0
+trx tests_T1.trx：合計 278・合格 278・失敗 0・スキップ 0
+trx tests_T2.trx：合計 190・合格 190・失敗 0・スキップ 0
+trx tests_R.trx：合計 2663・合格 2663・失敗 0・スキップ 0
+trx ui.trx：合計 368・合格 368・失敗 0・スキップ 0
+和：合計 4389・合格 4388・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4389・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0
+SUITEDONE 2026-12-22 18:46:27
