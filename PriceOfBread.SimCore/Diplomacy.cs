@@ -66,7 +66,7 @@ public sealed class Power
     }
     // WarExhaustion〔履歴 Diplomacy.cs#16〕
     public double WarExhaustion;  // 戦争疲弊 0..1
-    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（禁輸で失われる交易シェア）
+    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（交戦の相手が失う交易の割合の重み）
     public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
     public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
@@ -268,7 +268,6 @@ public sealed class Diplomacy
     [System.NonSerialized] private Dictionary<World, CrownForm>? _crownAtPeaceHead;   // _crownAtPeaceHead〔履歴 Diplomacy.cs#56〕
     private (Power w, Power l)? _pendingRevanch;   // _pendingRevanch〔履歴 Diplomacy.cs#57〕
     private readonly HashSet<long> _alliance = [];
-    private readonly HashSet<long> _embargo = [];
     // PendingReintegrations〔履歴 Diplomacy.cs#58〕
     public readonly List<(Power Parent, Power Rebel, bool RebelWon, Polity RebelPolity)> PendingReintegrations = [];
     private Power? _hegemon;            // _hegemon〔履歴 Diplomacy.cs#59〕
@@ -322,7 +321,7 @@ public sealed class Diplomacy
 
     // === 従属関係のアクセサ（属国・一本化） ===
     /// <summary>
-    /// 戦争・同盟・従属・禁輸のうち**この国が当事者のもの**を掃除して Powers から外す。〔履歴 Diplomacy.cs#73〕
+    /// 戦争・同盟・従属のうち**この国が当事者のもの**を掃除して Powers から外す。〔履歴 Diplomacy.cs#73〕
     /// </summary>
     public void RemovePower(Power p, Coefficients c)
     {
@@ -332,7 +331,6 @@ public sealed class Diplomacy
         {
             if (q == p) continue;
             _alliance.Remove(Key(p, q));
-            _embargo.Remove(Key(p, q));
             RemoveDependency(p, q); RemoveDependency(q, p);
             // PendingWar〔履歴 Diplomacy.cs#74〕
             if (q.PendingWar == p) q.PendingWar = null;
@@ -413,7 +411,6 @@ public sealed class Diplomacy
         return m;
     }
     public bool HasAlliance(Power a, Power b) => _alliance.Contains(Key(a, b));
-    public bool HasEmbargo(Power a, Power b) => _embargo.Contains(Key(a, b));
     public void SeedTension(Power a, Power b, double t) => ResetTensionTo(Key(a, b), t >= 0 && t <= 100 ? t : throw new ArgumentOutOfRangeException(nameof(t), t, "開幕の緊張は 0〜100（world.json の rivalries のデータの検査）"), TensionReason.Initial);
 
     /// <summary>
@@ -639,7 +636,7 @@ public sealed class Diplomacy
     public bool AtWarAny(Power a) { foreach (var w in Wars) if (w.A == a || w.B == a) return true; return false; }
 
     /// <summary>
-    /// ある国の交易アクセス（禁輸・交戦中の相手の比重を失う）。〔履歴 Diplomacy.cs#93〕
+    /// ある国の交易アクセス（交戦中の相手の比重を失う）。〔履歴 Diplomacy.cs#93〕
     /// </summary>
     public double TradeAccess(Power fr)
     {
@@ -650,7 +647,7 @@ public sealed class Diplomacy
                 if (p != fr && p.Nation is not null)
                 {
                     sum += p.TradeWeight;
-                    if (HasEmbargo(fr, p) || AtWar(fr, p)) lost += p.TradeWeight;
+                    if (AtWar(fr, p)) lost += p.TradeWeight;
                 }
             lost = sum > 1e-9 ? lost / sum : 0;
         }
@@ -1207,8 +1204,6 @@ public sealed class Diplomacy
             if (s.Nation is null || d.Nation is null) { RemoveDependency(s, d); continue; }
             // 整列：従属-宗主間の緊張を下げる（属国は宗主に開戦しない）。AtWar中は無効化済みの各緊張項に追従。
             AddTension(s, d, -c.DependencyAlignmentRelief, TensionReason.Dependency);
-            // 貿易整列：陣営内は禁輸しない＝宗主市場への特恵アクセス（保存安全）。
-            _embargo.Remove(Key(s, d));
 
             // 貢納（属国→宗主・四半期）。通過港の通行料と同じ両建てで保存（運河の通行料は (1873) で消した）。
             if (month % Calendar.MonthsPerQuarter == 0)
@@ -1438,7 +1433,7 @@ public sealed class Diplomacy
         // 挙動には一切影響しない（書くだけ）。〔履歴 Diplomacy.cs#166〕
         _warCount[Key(a, b)] = _warCount.GetValueOrDefault(Key(a, b)) + 1;
         Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
-        // 交戦の入口の1本（開戦は禁輸を足さない＝AddBelligerent の注・同盟は「参加義務なし」＝敵への緊張が高い同盟国だけ参戦＝別の1v1戦争として・両陣営の同盟へ問う）
+        // 交戦の入口の1本（同盟は「参加義務なし」＝敵への緊張が高い同盟国だけ参戦＝別の1v1戦争として・両陣営の同盟へ問う）
         AddBelligerent(new War { A = a, B = b }, c, depth: 0);
         // 従属の防衛＝宗主のみ参戦義務（ユーザー指示）。攻守どちらでも従属の宗主は無条件で従属側に参戦。
         DefendDependent(a, b, c); DefendDependent(b, a, c);
@@ -1451,7 +1446,7 @@ public sealed class Diplomacy
     {
         Wars.Add(war);
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
-        // 開戦は禁輸を足さない＝交戦の交易の重みは AtWar が数える（TradeAccess）
+        // 交戦の交易の重みは AtWar が数える（TradeAccess）
         if (depth > (int)c.WarChainMaxDepth) return;
         JoinAllies(war.A, war.B, c, depth, visited);
         if (war.CivilWarParent is null) JoinAllies(war.B, war.A, c, depth, visited);
@@ -1477,7 +1472,7 @@ public sealed class Diplomacy
         WarsStarted++;
         _warCount[Key(parent, rebel)] = _warCount.GetValueOrDefault(Key(parent, rebel)) + 1;
         Log.Add(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, _year, [EventRef.Actor(rebel), EventRef.Target(parent)]);
-        // 交戦の入口の1本（内戦中は敵対州間の交易が禁輸/密輸の既存機構に乗る＝doc §3 の④が自動になる・同盟は親側だけに問う）
+        // 交戦の入口の1本（内戦中は両側の交易の率が交戦の分だけ下がる＝TradeAccess・同盟は親側だけに問う）
         if (Instruments.On) Instruments.WarTag(this, parent, rebel, secession ? 10 : 6); AddBelligerent(new War { A = parent, B = rebel, CivilWarParent = parent, CivilWarPolity = rebelPolity, CivilWarSecession = secession }, c, depth: 0);
         // parent〔履歴 Diplomacy.cs#171〕
         foreach (var side in (Power[])[parent, rebel])
@@ -1800,14 +1795,13 @@ public sealed class Diplomacy
     public string? TensionActionRefusal(Power actor, Power target, Coefficients c)
         => actor == target ? "自国は不可" : target.Nation is null ? "国家のない相手は不可" : Bracket(actor, c) != Bracket(target, c) ? "国力の格の違う相手は不可" : null;
 
-    /// <summary>挑発する（同ランク間）。ActionTensionStep を数ヶ月かけて反映（押すたびに積む・待ちは無い）。交易断絶は押した瞬間・近隣波及と国内の政治的帰結は毎月動いた分だけ。</summary>
+    /// <summary>挑発する（同ランク間）。ActionTensionStep を数ヶ月かけて反映（押すたびに積む・待ちは無い）。交易の率は動かさない（(2204)）・近隣への波及は毎月動いた分だけ。</summary>
     public bool RaiseTension(Power actor, Power target, Coefficients c)
     {
         if (TensionActionRefusal(actor, target, c) is not null) return false;   // TensionActionRefusal〔履歴 Diplomacy.cs#205〕
-        long k = Key(actor, target), dk = DirKey(actor, target);
+        long dk = DirKey(actor, target);
         _tensionRamp[dk] = _tensionRamp.GetValueOrDefault(dk) + c.ActionTensionStep;
         // 動詞の効果が主体で変わらない＝思想⑤。〔履歴 Diplomacy.cs#206〕
-        _embargo.Add(k);   // 禁輸は押した瞬間（何度書いても同じ結果）
         return true;
     }
     /// <summary>緊張を緩和する（同ランク間）。ActionTensionStep を数ヶ月かけて減らす（押すたびに積む・待ちは無い）。国内の政治的帰結は毎月動いた分だけ（格下への宥和＝弱腰）。</summary>
@@ -2851,14 +2845,13 @@ public sealed class Diplomacy
         Log.On?.Add(EventForm.RegionCeded, _year, [EventRef.Actor(winner), EventRef.Of(EventRole.Target, loser.SelfPower, loserName), EventRef.Place(cede)]);
     }
 
-    /// <summary>終戦の1本（講和 StepWars と国の除去 RemovePower が通る）＝記録・禁輸の解除・緊張の置き直し・戦争の削除。</summary>
+    /// <summary>終戦の1本（講和 StepWars と国の除去 RemovePower が通る）＝記録・緊張の置き直し・戦争の削除。</summary>
     private void EndWar(War war, int i, Coefficients c)
     {
         // リングは256件で頭打ち（決定論の丸め）。〔履歴 Diplomacy.cs#342〕
         EndedWars.Add(new EndedWarRecord { AId = war.A.Id, BId = war.B.Id, Score = war.Score, Months = war.Months, Verdict = EndedWarRecord.VerdictOf(war.Score, war.CivilWarParent is not null && !war.CivilWarSecession, c.WhitePeaceScore), EndYear = _year, DeadA = war.DeadA, DeadB = war.DeadB, CivDeadA = war.CivDeadA, CivDeadB = war.CivDeadB });
         if (EndedWars.Count > EndedWarRingCapacity) EndedWars.RemoveAt(0);
         long k = Key(war.A, war.B);
-        _embargo.Remove(k);                            // 挑発の禁輸も講和で消える（平時の出口と一緒に直す・00一覧 2 の 64）
         // 終えた戦争を指す待ちは下ろす。〔履歴 Diplomacy.cs#343〕
         foreach (var q in Powers)
             if (q.PendingCallToArms is { } call && ((call.Caller == war.A && call.Enemy == war.B) || (call.Caller == war.B && call.Enemy == war.A))) q.PendingCallToArms = null;

@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedEm2204", new Regex(@"\b(HasEmbargo|_embargo)\b", RegexOptions.Compiled), "2026-12-22", "台帳 A141 の 2・A142・(2204) c339em：禁輸の状態（挑発に付くだけの印）を消した＝交易の率は交戦と覇権の封じ込めだけで下がる"),
         ("DeletedDr2189", new Regex(@"\b(MiddleFallThreshold|MiddleFallRatePerQuarter|ArtisanDeclineRatePerQuarter|ClsRtArtisanDecline|ClsArtisanDeclineOut)\b", RegexOptions.Compiled), "2026-12-15", "台帳 A101・名簿 427・(2189) c336dr：中流の持ち金の転落の線と職人の衰えの道を消し、中流の出を 率×(1−稼ぎ÷点) の 1 本へ（率は MiddleExitRatePerQuarter へ名替え）"),
         ("PriceFactorMin", new Regex(@"\bPriceFactorMin\b", RegexOptions.Compiled), "2026-12-16", "(1939) c274pf 線ロ・名簿 210・台帳 A100：需要の値段の因子の下の留め 0.4 を係数ごと消した（11-11 問い 2〈作者「13 の問い→全て推奨でよい」〉）"),
         ("RebelArmsSpent", new Regex(@"\bRebelArmsSpent\b", RegexOptions.Compiled), "2026-12-17", "名簿 305・台帳（外部監査の確かめ）：反乱の側の武器の支出の累計＝(2184) c335pb で消した。民間の武器購入の法と旗は A079 で残す"),

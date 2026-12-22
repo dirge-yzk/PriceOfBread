@@ -1,0 +1,90 @@
+番号	名	消した／消さない理由
+4	Industrialization	消さない：挙動＝root1221_investsignal.md・root1221_slotre（この線は禁輸の状態だけ）
+10	WarExhaustion	消さない：挙動＝台帳 B014（戦争の作り直し・ver2.0 の後）・root1221_ceil（この線は禁輸の状態だけ）
+24	Cooldown	消さない：挙動＝台帳 A062（この線は禁輸の状態だけ）
+28	Scale100	消さない：挙動＝台帳 A062・root1221_ceilings.md（この線は禁輸の状態だけ）
+66	TradeValueSmoothed	消さない：挙動。この線は注の語だけ＝貿易が要る世界の線
+67	TradeWeight	消さない：挙動。この線は注の語だけ＝貿易が要る世界の線
+72	LostRegionsCumulative	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	消さない：挑発のならしは挙動。この線は緊張の量を変えない
+90	AntiHegemonExtraAlliances	消さない：挙動＝台帳 A133（同盟の数の上限 MaxAlliances）（この線は禁輸の状態だけ）
+91	AntiHegemonJoinFactor	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+92	AssimilationLiteracyResist	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+109	ColonizeAnnexMilitancy	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+111	ColonyCaptureMax	消さない：挙動＝root1221_ceilings.md・台帳 A133（裁定の台帳.md:32（この線は禁輸の状態だけ）
+113	ConcedeTensionTarget	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+114	ConcertReparationRestraint	消さない：挙動＝台帳 A133（裁定の台帳.md:323）（この線は禁輸の状態だけ）
+115	ConcertRestraintMax	消さない：挙動＝台帳 A133（裁定の台帳.md:323）（この線は禁輸の状態だけ）
+116	ConquestColonyMilitancy	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+133	DiscriminationLiteracy	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+142	EmigrationMaxPerQuarter	消さない：挙動＝台帳 A133（裁定の台帳.md:323）（この線は禁輸の状態だけ）
+143	EthnicDraw	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+164	HegemonContainmentMax	消さない：封じ込めの項は挙動＝A133 の線（この線に入れない物）
+165	HegemonContainmentTrade	消さない：封じ込めの項は挙動＝A133 の線（この線に入れない物）
+166	HighTensionBand	消さない：挙動＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133（この線は禁輸の状態だけ）
+191	MaxAlliances	消さない：挙動＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133（この線は禁輸の状態だけ）
+192	MaxDependents	消さない：挙動＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133（この線は禁輸の状態だけ）
+208	PortCongestionTarget	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+209	PostWarTension	消さない：終戦の緊張は挙動＝戦争の作り直し
+214	RecruitMaxFracOfSource	消さない：挙動＝台帳 A133（この線は禁輸の状態だけ）
+218	RevanchismTension	消さない：挙動＝戦争の作り直し（作者 12-14・ver2.0 の後）（この線は禁輸の状態だけ）
+238	TensionDecay	消さない：挙動＝root1221_ceilings.md（名の当たり 2・行は未確かめ）（この線は禁輸の状態だけ）
+240	TradeValueSmoothing	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+241	TradeWeightBase	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+242	TradeWeightGdpSlope	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+252	WarChainMaxDepth	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+266	DefaultTradeWeightBase	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+267	ThreatGdpWeight・ThreatColonyWeight・ThreatMilitaryW	消さない：挙動＝担当の線は未定（この線は禁輸の状態だけ）
+268	War.Score（戦勝点）	消さない：挙動＝war_1209/review.md 案甲（戦争の作り直し・ver2.0 の後）（この線は禁輸の状態だけ）
+269	押しの累計	消さない：挙動＝war_1209/review.md 案甲（この線は禁輸の状態だけ）
+281	CoercionFollowsForce の上書き	消さない：挙動＝戦争の作り直し（A093）・名簿 328 と組（この線は禁輸の状態だけ）
+285	疫病の飛び火の UrbanShare	消さない：挙動＝病の 1 本（A089）（この線は禁輸の状態だけ）
+288	招聘の送り手の枠の引き直し	消さない：挙動＝移民（A090）（この線は禁輸の状態だけ）
+291	VassalDefectionMilitancy（属国の離反の闘争度の門）	消さない：挙動＝戦争の作り直し（A093）（この線は禁輸の状態だけ）
+296	AllyJoinFoodMin・AllyJoinFundingMin・AllyJoinLegitim	消さない：挙動＝戦争の作り直し（A093）・名簿 10・11（この線は禁輸の状態だけ）
+306	GreatPowerCount・SecondPowerCount・MiddlePowerCount	消さない：挙動＝戦争の入口（A062）・A093（この線は禁輸の状態だけ）
+308	WarCasualtyCapPerMonth	消さない：挙動＝root1221_ceilings.md:138・A093（この線は禁輸の状態だけ）
+309	MaxSoldierFraction	消さない：挙動＝戦争の作り直し（A093）・root1221_ceilings.md:145（この線は禁輸の状態だけ）
+310	ImposedRegimeLegitimacy	消さない：挙動＝戦争の作り直し（A093）（この線は禁輸の状態だけ）
+313	_grudge・_pendingRevanch	消さない：挙動＝支配の持分（A063）・戦争の作り直し（A093）（この線は禁輸の状態だけ）
+314	_warClock・WarTriggerMonths	消さない：挙動＝戦争の入口（A062）（この線は禁輸の状態だけ）
+318	LastPairFlow	消さない：恒等だが MultiNationSim.cs の別の関数（この線は注 2 行だけ）＝⑨ 掃除の線
+319	緊張戦争の最後通牒の分かれ	消さない：挙動＝戦争の入口（A062）（この線は禁輸の状態だけ）
+320	参戦の受諾の段	消さない：挙動＝戦争の入口（A062）・A093（この線は禁輸の状態だけ）
+321	Colony.PlayerInterest	消さない：挙動＝戦争の作り直し（A093）（この線は禁輸の状態だけ）
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	消さない：挙動＝戦争の作り直し（A093）・root1221_ceilings.md:236・:（この線は禁輸の状態だけ）
+331	CultureGroup・EthnicTensionPerMonth・EthnicAffinityR	消さない：挙動＝戦争の入口（A062）・戦争の作り直し（A093）（この線は禁輸の状態だけ）
+332	ReligionFamily・FamilyCoord・ReligionHeresyBonus	消さない：挙動＝戦争の作り直し（A093）（この線は禁輸の状態だけ）
+333	GovCostVassalThreshold	消さない：挙動＝戦争の作り直し（A093）（この線は禁輸の状態だけ）
+337	運河の開通	消さない：挙動＝運び道（この線は禁輸の状態だけ）
+339	外債の消し込みと借入の貸し手を国の順に 1 国ずつ	消さない：挙動＝外債の消し込み（この線は禁輸の状態だけ）
+344	招聘で受け手が送り手を兼ねる時の持ち物の混ぜ・同点の比べ	消さない：挙動＝線 P（この線は禁輸の状態だけ）
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	消さない：挙動＝貿易が要る世界（66・67 の線・作者に聞く 5）（この線は禁輸の状態だけ）
+354	交易の開かれ具合の床 0.1	消さない：TradeAccess の床 0.1 は挙動＝覇権の歯止めの線（164・165）。この線は禁輸の条件だけを外す
+373	貢納と賠償を実質 GDP で測る	消さない：挙動＝挙動の候補（§1-9）（この線は禁輸の状態だけ）
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	消さない：挙動＝疫病の線（名簿 284）（この線は禁輸の状態だけ）
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	消さない：挙動＝発見・参照表〈名簿へ入る主な違反〉5 行目（この線は禁輸の状態だけ）
+391	金の引き TradeGoldPull＝bal×min(1, rel)	消さない：挙動＝束〈市場と財政の天井と床〉（この線は禁輸の状態だけ）
+403	緊張の上 TensionMax 200	消さない：挙動＝外交の作り直し（ver2.0 の後）（この線は禁輸の状態だけ）
+404	脅威の物差しの国の平均の床 1・0.5・0.1	消さない：挙動＝戦争の作り直し（ver2.0 の後）・名簿 267 の隣（この線は禁輸の状態だけ）
+408	講和の戦勝点を ClampOr で −1〜1 に切る	消さない：挙動＝戦争の作り直し（ver2.0 の後）・名簿 323 と同じ線（この線は禁輸の状態だけ）
+409	将校の戦死の上 OfficerCasualtyPopCap（貴族の 5%）・OfficerCasua	消さない：挙動＝戦争の作り直し（ver2.0 の後）（この線は禁輸の状態だけ）
+448	国の序列の並べ直しを RankUpdateIntervalQuarters 4 四半期に 1 回（点	消さない：挙動＝外交の作り直し（ver2.0 の後）（この線は禁輸の状態だけ）
+458	緊張の内訳（_tensionWhy）	消さない：挙動＝後：戦争の作り直し（この線は禁輸の状態だけ）
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	消さない：名簿の扱いが〈残す〉
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	消さない：率が成約ごとに掛かる形は挙動＝BilateralMarket.cs の線（この線に入れない物）。率を下げる物から禁輸だけを除いた
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	消さない：挙動＝名簿 337 と同じ線（この線は禁輸の状態だけ）
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.5	消さない：挙動＝国をまたぐ移民の作り直し（A090・段 E）（この線は禁輸の状態だけ）
+512	国の食の充足を足して引く	消さない：挙動＝国をまたぐ移民の作り直し（A090）に乗せる（この線は禁輸の状態だけ）
+517	議会の解散はプレイヤーだけ・間隔の門は画面だけ	消さない：挙動＝前の行と同じ線（この線は禁輸の状態だけ）
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	消さない：挙動＝台帳 B043（名乗りの条件の線）・宣戦の側は名簿 23 と A093（この線は禁輸の状態だけ）
+526	緊張の上げ下げの見張りが AI だけにある	消さない：挙動＝戦争の入口の線（A134）
+528	参戦の要請を機構がプレイヤーに聞かずに断る	消さない：挙動＝名簿 320 と同じ線（待ちの 2 件目が落ちる件と一緒）（この線は禁輸の状態だけ）
+529	調停・屈服・属国化の受け手の答えを式が決める	消さない：挙動＝戦争の作り直し（A093・ver2.0 の後）（この線は禁輸の状態だけ）
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	消さない：挙動＝戦争の作り直し（A093・ver2.0 の後）（この線は禁輸の状態だけ）
+531	開戦から 12 か月は調停を出せない InterventionWarMinMonths	消さない：挙動＝戦争の作り直し（A093・ver2.0 の後）（この線は禁輸の状態だけ）
+532	議会の握り 0.5 以上の国は属国化を必ず断る TreatyRatificationControlT	消さない：挙動＝戦争の作り直し（A093・ver2.0 の後）（この線は禁輸の状態だけ）
+533	制海の割合 0.65 に届かないと上陸も海の向こうの割譲も 0（SeaInvasionControl	消さない：挙動＝戦争の作り直し（A093・ver2.0 の後）・名簿 183 と並べて見る（この線は禁輸の状態だけ）
+535	旗 BattleLogEnabled（既定 1・切る人がいない）	消さない：恒等だが戦闘の記録の旗で、この線の関数（TradeAccess・RaiseTension・EndWar・RemovePower）の外＝束い
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	消さない：恒等だが読み手 0 の欄の線（root1222_dormant.md の線 2）
