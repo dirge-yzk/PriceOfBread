@@ -1,0 +1,25 @@
+(2211) c340pr 一掃の名簿の恒等の束（c339pr の載せ直し：376・14 の残りの名・FiscalCatalog の直書き 1・検診の読み手の比べ先 0 の 215）事前登録  出発 b1682ae19  key=pr（恒等・SimCore を動かす）
+
+[0] 前の形との違い（載せ直し）：元の枝 origin/c339pr（頭 584bf3aa7・(2205)）のうち 376（ac348255d）と 14（584bf3aa7）を cherry-pick する。356（Region.ProductivityBonus を init だけに・3d6ba6c74）は Model.cs が lb と重なるので外す（枝は残す）。足すのは項 2（Display の FiscalCatalog.cs の LevelBase の直書き 1）と項 4（checkup.py の比べ先）。試験の足す本数は 5 から 2 へ（MilitaryStageMinTests の 2 本だけ）。事前登録の番号は (2205) から (2211) へ。フルスイートは今の木で回し直す。
+
+[1] 恒等・予言 0。結果（軌道・計器の表と列・セーブの形）は変わらない。
+  項 1（名簿 376）軍事費の段の下限 1 を Government.MilitaryStageMin（internal const int = 1）へ。読み手＝Government.cs の MilitaryStage の Clamp・LawPrereq の〈軍事費に「なし」は無い〉の門・Parliament.cs:273 の Max(1, StepTo…)・SelfPlay.cs:283 の GateLaw の Max(1, v)・SelfPlay.cs:399 SecurityStageTarget の 1.0÷段の数（(double)MilitaryStageMin ÷ 段の数＝1÷4 は厳密に 0.25・割る順は同じ）。整数の比較と Max・Clamp の形は変えない。
+  項 2（同じ束）PriceOfBread.Display/FiscalCatalog.cs の軍事費の行の LevelBase の直書き 1 を Government.MilitaryStageMin へ（Display から internal が見える＝SimCore/AssemblyInfo.cs）。番人は Tests.Ui/FiscalPopDiscoveryTablesTests.cs の Assert.Equal(1, mil.Stage.LevelBase)＝期待は手の数のまま。
+  項 3（名簿 14 の残りの名）SelfPlay.cs の UnrestSatisfactionThreshold（宣言と読み 1 か所）を UnrestDiscontentGate へ（値 0.62 は同じ）。
+  項 4（名簿 0 の 215・道具）scripts/instruments/c335zk/checkup.py：成績表の〈人口: 成長倍率の一致〉の行は併合の持ち込みを引いた純の倍率（PopGrowthMean）で、keep の人口の比（植民地と併合を含む総人口÷開幕）とは定義が違う。成績表の〈人口次元の内訳〉の行に〈領土込み〉の値（PopGrowthGrossMean・Runner/Program.cs:787）が実際に在る（measurements/b10_20261223_m2207_ins の 171〜177 行を確かめた）ので、比べ先をそれにする。行が無い成績表では比べをやめ〈定義が違う量〉と注に書く。物差し 八の出力に〈英の数は植民地と併合を含む総人口〉を 1 行。selftest に盤 1 件・突然変異 1 本（MZ9）。Runner は触らない。
+  数えの作法（§7）：張り付きを根拠にする項は無い。376 は同じ定数の写し、14 は名だけ。
+
+[2] 消す物と残す物
+  消す名：UnrestSatisfactionThreshold（SelfPlay.cs の 2 行だけ。Runner・App・Display・Tests・scripts・POB_COEF・SaveGame に無い）。直書きの下限 1（SimCore 5 か所・Display 1 か所）。checkup.py の比べ先（純の倍率）。
+  残す物：MeanSatisfaction（読み手が他の線の持ち物＝入れない物）・Pop.Satisfaction の読み口・356・186・446 の挙動の直し（記憶の薄れの固定の係数・Parliament.cs:325 の StepManifesto は、この差分が :273 だけで触れていない＝固定の率を消すのは挙動の線＝root1221_timing_audit.md B-4）。
+  他の線との重なり：Government・Parliament・SelfPlay・FiscalCatalog は持ち主。RetiredNameRosterTests.cs に 1 行（sb・em の行を全て残して足す）。
+
+[3] 足す試験と突然変異
+  試験 B（MilitaryStageMinTests.cs）：MilitaryStage(0.0)=1・(0.25)=1・(1.0)=4・(0.1)=1、LawPrereq(Coercion, 1) は通し 0 は「なし」で拒む。2 本。
+  名簿の 1 項目 DeletedPr2205（既存の走査の番人が見る・本数に数えない）。
+  突然変異：M3 MilitaryStageMin を 0 に→MilitaryStageMinTests が赤。M4 旧の名 UnrestSatisfactionThreshold を戻す→名簿の番人が赤。M5 FiscalCatalog の LevelBase を 0 に→FiscalPopDiscoveryTablesTests が赤。M6 checkup.py の比べ先を純の倍率へ戻す→selftest が赤（mut_zk.py の MZ9）。赤になった試験の名と出力をコミットする。
+  件数の予言：試験を足す本数 2。総数は 4431＋FullLength 6 から +2。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 2。旗の宣言は無い。計器の表と列は変わらない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。ident・腕 B・成績表の腕・ヌル腕は回さない。
