@@ -51,5 +51,6 @@
 `````text
 // (1028)
 `````
-## (2168) c332we（warentry_s の列の入れ替え）
-- 意欲と戦争熱の列（r_will・r_mil・sh_will・sh_mil・willNow〜willDerivedUse・feverNow・sumWill〜sumFDiversion・crossWeakWill）を消し、r_surplus・sh_surplus と陸の余りの内訳（landSurplus・lsLandPower・lsNeedInternal・lsNeedLand・fronts・gateEvals・gateOpen・sumGateLeft・sumGateRight）を足した。影の門 8 を消して 9〜11 を 8〜10 へ詰めた。〔履歴 InstrumentsWar.cs#8〕の印は crossWeakWill を消した位置の注へ。
+## (2193) c337we（warentry_s の列の入れ替え）
+- 意欲と戦争熱の列（r_will・r_mil・sh_will・sh_mil・willNow〜willDerivedUse・feverNow・sumWill〜sumFDiversion・crossWeakWill）と sh_projFail・sh_projPass を消し、r_surplus・sh_surplus と陸の余りの内訳（landSurplus・lsLandPower・lsNeedInternal・lsNeedLand・lsFoePush・lsDepGarrison・fronts・gateEvals・gateOpen・sumGateLeft・sumGateRight）を足した。影の門 8 を消して 9〜11 を 8〜10 へ詰めた。〔履歴 InstrumentsWar.cs#8〕の印は crossWeakWill を消した位置の注へ。
+- invade_s の右端に landSurplus・projection・resistance・tension・tensionNoThreat を足した（侵略の直前の門の材料）。

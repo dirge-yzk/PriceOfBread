@@ -2153,6 +2153,6 @@
 
 ## (1507) c166fb（旗 ConvertibilityCoverageBand の焼き込み）
 - 旗 ConvertibilityCoverageBand（旧 1.0・2026-07-30 から・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の条件から `c.ConvertibilityCoverageBand > 0` の項を外し、兌換の目標は `1.0 + (full - 1.0)`（旧 `1.0 + (full - 1.0) * 旗`・x×1.0 は x そのもの＝ビットは同じ。full へは畳まない）。§215 の注の〈ConvertibilityCoverageBand = 0 で旧 bool に縮退〉は当時の字。番人 ConvertibilityCoverageTests。
-## (2168) c332we（戦争の入口を貯めない陸の余りの 1 本の門へ）
+## (2193) c337we（戦争の入口を貯めない陸の余りの 1 本の門へ）
 - 膨張意欲 ExpansionWill・TickExpansionWill・戦争熱 WarFever の 2 つの形・InvadeWillCost・ExpansionCostFor を消した。CanInvade の意欲の門と兵力の比 1.2 の門は Diplomacy.LandSurplusGate の 1 行に置き換えた。Invade の意欲の引き算を消した。
 - 〔履歴 World.cs#269〕〔#270〕〔#273〕〔#276〕〔#281〕の印は、消した行の位置に 1 行の注として残した。
