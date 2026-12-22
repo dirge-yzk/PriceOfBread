@@ -10,6 +10,7 @@ namespace PriceOfBread.Tests;
 /// （代金は A の商人へ＝A の投資家の貯蓄の減り＝払った額）・A の投資家の貯蓄 1e9・船の容量 1e18（船の枝は買わない）・燃料 0。本番の Transport.Step を通る。
 /// 期待は手で書いた式（x・値段・TransportCapPerUnit・地形の表）で作る（エンジンの BuyPaired・NationalSource を呼ばない）。
 /// 突然変異（使い捨ての木・measurements/m1473_20261130_mut/）：M0 旗を読まない・M1 min→max・M2 x＝0・M3 財ごと・M4 余りを消費・M5 門を自国の発見・M6 機関車を半分・M7 国の中を見ない・M8 需要を x・M9 計器の残り 0・M10 貯蓄を 2 倍に見る。
+/// (2188) c336dm 需要の記帳（門 1〜8・D1〜D8）：記す量は買い手の払える量まで・同じ買いを 2 つの市場に記さない・品切れの需要は残す。事前登録 measurements/m2188_20261222_prereg_dm.txt・突然変異 measurements/m2188_20261222_mut_dm.txt。
 /// </summary>
 public class RailPairedBuyTests
 {
@@ -181,7 +182,8 @@ public class RailPairedBuyTests
     public void 計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える()
     {
         var bd = Board(false); var w = bd.W; var c = bd.C;
-        Put(bd.A, c.RailGoodId, 1e7, 1.0); Put(bd.A, c.LocoGoodId, 1e7, 1.0);
+        // (2188) c336dm 貯蓄 0 の州と、他州から買い切った州には需要が立たない＝〈需要の立った州〉で巡回を数えるこの盤は、全ての投資家に貯蓄を置き、国の在庫は 0 のまま（盤の頭の値）にする（全ての州が品切れの需要を記す）
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count) r.Pops[r.InvestorPopIndex].SetSavings(1e9);
         var d0 = new double[w.Regions.Count];
         for (int i = 0; i < d0.Length; i++) d0[i] = w.Regions[i].Markets[c.LocoGoodId].LastDemand;
         long n0 = w.Cost[CostLedger.TransportBuyScans];
@@ -267,5 +269,186 @@ public class RailPairedBuyTests
         double paid = s0 - inv.Savings.Value, cost = 1.5 * dAr + u * (2 * qA - dAr);
         Assert.True(Math.Abs(paid - cost) <= 1e-9 * cost, $"払った額 {paid:R}・買った量×値段（運賃つき） {cost:R}");
         Assert.True(Math.Abs(inv.Savings.Value) <= 1e-9 * s0, $"貯蓄の残り {inv.Savings.Value:R}（貯蓄 {s0:R} の全部を使う）");
+    }
+
+    // ── (2188) c336dm 需要の記帳 ──
+    private const double W50 = 50.0;
+    private static bool Near(double a, double e) => Math.Abs(a - e) <= 1e-9 * Math.Max(1.0, Math.Abs(e));
+
+    /// <summary>A だけが投資家を持つ盤（他の州は買わない）。全ての貯蓄と国庫 0・線路の財と機関車の在庫 0。A の欲しい対の量を 50 に合わせる：在庫 1e7 の対照で A が敷いた線路から量を読み、敷く速さ（量に比例する係数）を 50÷その量 倍にする。</summary>
+    private static readonly System.Lazy<double> RailRate50 = new(() =>
+    {
+        var bd = Board(false); var c = bd.C;
+        Put(bd.A, c.RailGoodId, 1e7, 1.0); Put(bd.A, c.LocoGoodId, 1e7, 1.0);
+        Transport.Step(bd.W, c);
+        double want = bd.A.RailTrack * Terr(c, bd.A) / c.TransportCapPerUnit / 2;
+        Assert.True(want > 0, "前提：対照の A が線路を敷かない");
+        return c.TransportBuildRate * W50 / want;
+    });
+
+    private static Bd DemandBoard(double savings)
+    {
+        var bd = Board(false); var w = bd.W;
+        bd.C.TransportBuildRate = RailRate50.Value;
+        foreach (var r in w.Regions) { if (!ReferenceEquals(r, bd.A)) r.InvestorPopIndex = -1; foreach (var p in r.Pops) p.SetSavings(0); }
+        w.SetTreasuryRaw(0);
+        bd.A.Pops[bd.A.InvestorPopIndex].SetSavings(savings);
+        return bd;
+    }
+
+    private static double Money(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
+
+    /// <summary>月の歩を 1 回回し、州と財ごとの需要の増えを返す。番人：お金の和は動かない・在庫の減り＝販売の増え・需要は減らない。</summary>
+    private static System.Func<Region, int, double> StepDemand(World w, Coefficients c)
+    {
+        var d0 = w.Regions.ToDictionary(r => r, r => r.Markets.Select(m => (m.LastDemand, m.Stock, m.LastSold)).ToArray());
+        double money0 = Money(w);
+        Transport.Step(w, c);
+        Assert.True(Math.Abs(Money(w) - money0) <= 1e-9 * Math.Max(1.0, money0), $"お金の和 {money0:R}→{Money(w):R}");
+        foreach (var r in w.Regions)
+            for (int g = 0; g < r.Markets.Length; g++)
+            {
+                var m = r.Markets[g]; var (d, st, so) = d0[r][g];
+                Assert.True(m.LastDemand >= d, $"{r.Name} の財 {g} の需要が減った {d:R}→{m.LastDemand:R}");
+                Assert.True(Near(st - m.Stock, m.LastSold - so), $"{r.Name} の財 {g}：在庫の減り {st - m.Stock:R}・販売の増え {m.LastSold - so:R}");
+            }
+        return (r, g) => r.Markets[g].LastDemand - d0[r][g].LastDemand;
+    }
+
+    private static void Is(double expect, double actual, string what) => Assert.True(Near(actual, expect), $"{what}：{actual:R}（期待 {expect:R}）");
+
+    [Fact]
+    public void D1_貯蓄が欲しい量の半分なら需要も半分_買う量は貯蓄の分()
+    {
+        var bd = DemandBoard(25 * (1.5 + 2.5)); var c = bd.C; var a = bd.A;
+        Put(a, c.RailGoodId, 1000, 1.5); Put(a, c.LocoGoodId, 1000, 2.5);
+        var d = StepDemand(bd.W, c);
+        Is(25, d(a, c.RailGoodId), "線路の財の需要"); Is(25, d(a, c.LocoGoodId), "機関車の需要");
+        Is(975, a.Markets[c.RailGoodId].Stock, "線路の財の在庫"); Is(975, a.Markets[c.LocoGoodId].Stock, "機関車の在庫");
+        Is(1, a.RailTrack / (2 * 25 * c.TransportCapPerUnit / Terr(c, a)), "線路÷25 対の分");
+    }
+
+    [Fact]
+    public void D2_品切れの需要は残り_金の無い分だけ記さない()
+    {
+        foreach (var (sav, expect) in new[] { (1e9, 50.0), (25 * (1.5 + 2.5), 25.0) })
+        {
+            var bd = DemandBoard(sav); var c = bd.C; var a = bd.A;
+            Put(a, c.RailGoodId, 0, 1.5); Put(a, c.LocoGoodId, 0, 2.5);
+            var d = StepDemand(bd.W, c);
+            Is(expect, d(a, c.RailGoodId), $"貯蓄 {sav} の線路の財の需要"); Is(expect, d(a, c.LocoGoodId), $"貯蓄 {sav} の機関車の需要");
+            Assert.Equal(0.0, a.RailTrack);
+        }
+    }
+
+    /// <summary>運賃の率（道の距離と地形の表から試験が組む・線路 0 の盤）。</summary>
+    private static double FreightAB(Bd bd) => bd.C.FreightRatePer10Mm * (Km(bd.A, bd.B) * 0.5 * (HorseK(bd.C, bd.A) + HorseK(bd.C, bd.B))) / Diplomacy.DistanceNormKm;
+
+    [Fact]
+    public void D3_他州の着値が州の値段より安ければ買った対の量を売った市場だけが記す()
+    {
+        var bd = DemandBoard(12); var c = bd.C; var a = bd.A; var b = bd.B;
+        Put(a, c.RailGoodId, 100, 1); Put(a, c.LocoGoodId, 0, 10);
+        Put(b, c.LocoGoodId, 100, 2 / (1 + FreightAB(bd)));   // 着値 2
+        var d = StepDemand(bd.W, c);
+        Is(4, 100 - a.Markets[c.RailGoodId].Stock, "A の線路の財の減り"); Is(4, 100 - b.Markets[c.LocoGoodId].Stock, "B の機関車の減り");
+        Is(4, d(a, c.RailGoodId), "A の線路の財の需要"); Is(0, d(b, c.RailGoodId), "B の線路の財の需要");
+        Is(0, d(a, c.LocoGoodId), "A の機関車の需要"); Is(4, d(b, c.LocoGoodId), "B の機関車の需要");
+    }
+
+    [Fact]
+    public void D4_国の全州の需要の増えの和は記す対の量に等しい()
+    {
+        foreach (bool rich in new[] { true, false })
+        {
+            var bd = DemandBoard(1e9); var c = bd.C; var a = bd.A; var b = bd.B;
+            Put(a, c.RailGoodId, 10, 1);
+            Put(b, c.RailGoodId, 100, 1); Put(b, c.LocoGoodId, 100, 1);
+            double u = 1 + FreightAB(bd);
+            // 乏しい盤：20 対の代金＝州で 10（値段 1）＋他州で 10 と 20（着値 u）。記す対の量＝貯蓄÷州の値段の和 2（着値は州の値段より高い＝20 より多い）
+            double sav = 10 + 30 * u, w = rich ? 50 : sav / 2, x = rich ? 50 : 20;
+            Assert.True(u > 1 && sav / 2 > 20 && sav / 2 < 50, $"前提：着値 {u:R}・貯蓄 {sav:R}");
+            if (!rich) a.Pops[a.InvestorPopIndex].SetSavings(sav);
+            var d = StepDemand(bd.W, c);
+            foreach (int g in new[] { c.RailGoodId, c.LocoGoodId }) Is(w, bd.W.Regions.Sum(r => d(r, g)), $"国の需要の和（貯蓄が足りる {rich}・財 {g}）");
+            Is(x - 10, d(b, c.RailGoodId), "B の線路の財の需要"); Is(x, d(b, c.LocoGoodId), "B の機関車の需要");
+        }
+    }
+
+    [Fact]
+    public void D5_貯蓄が0なら需要は立たず_貯蓄が戻れば需要も戻る()
+    {
+        var bd = DemandBoard(0); var c = bd.C; var a = bd.A;
+        var d = StepDemand(bd.W, c);
+        Is(0, d(a, c.RailGoodId), "貯蓄 0 の線路の財の需要"); Is(0, d(a, c.LocoGoodId), "貯蓄 0 の機関車の需要");
+        a.Pops[a.InvestorPopIndex].SetSavings(1e9);
+        d = StepDemand(bd.W, c);
+        Is(50, d(a, c.RailGoodId), "貯蓄が戻った月の線路の財の需要"); Is(50, d(a, c.LocoGoodId), "貯蓄が戻った月の機関車の需要");
+    }
+
+    /// <summary>船の盤：線路は買わない（世界が機関車を未発見）・容量 0・帆船だけ（値段 4）・投資家の居る州は A だけ・買い手は A の商人。敷く速さを〈50×1 単位の容量÷目標（潜在量の和×(1＋負担)）〉に置く＝欲しい量 50。</summary>
+    private static (double Demand, double Bought) Ship(double savings, double stock)
+    {
+        var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
+        w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
+        foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
+        double target = 0; foreach (var r in w.Regions) target += r.LastTradePotential;
+        c.TransportBuildRate = 50 * c.TransportCapPerUnit / (target * (1 + w.ColonialShipBurden));
+        a.Markets[Catalog.SailingShipId].Stock = stock;
+        a.Pops[a.MerchantPopIndex].SetSavings(savings);
+        var d = StepDemand(w, c);
+        Is(1, 1 + d(a, Catalog.SteamshipId), "汽船の需要が立たない盤");
+        return (d(a, Catalog.SailingShipId), w.ShipCapacity / c.TransportCapPerUnit);
+    }
+
+    [Fact]
+    public void D6_船の需要は商人の払える量まで_品切れの需要は残る()
+    {
+        var poor = Ship(100, 1000); Is(25, poor.Demand, "貯蓄 100・在庫ありの船の需要"); Is(25, poor.Bought, "貯蓄 100・在庫ありの買い");
+        var empty = Ship(1e9, 0); Is(50, empty.Demand, "貯蓄 1e9・在庫 0 の船の需要"); Is(0, empty.Bought, "在庫 0 の買い");
+        Is(25, Ship(100, 0).Demand, "貯蓄 100・在庫 0 の船の需要");
+    }
+
+    /// <summary>燃料の盤：線路と船は買わない（容量が目標より大きい）・全て汽船・負担 0・燃料の率は〈買い手の居る州ごとに 40〉になる値。石炭の値段 5・原油は高くて選ばれない。</summary>
+    private static (double Demand, double Bought) Fuel(double savings, double stock)
+    {
+        var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
+        w.WorldDiscovered![LocoRow] = false; w.ColonialShipBurden = 0; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(1);
+        int buyers = 0;
+        foreach (var r in w.Regions)
+        {
+            if (r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0) buyers++;
+            r.Markets[Catalog.CoalId].Stock = 0; r.Markets[Catalog.CoalId].Price = 5; r.Markets[Catalog.CrudeOilId].Price = 1e6; r.Markets[Catalog.CrudeOilId].LastProduced = 0;
+        }
+        c.ShipFuelRate = 40.0 * buyers / (1e18 * (1 - c.TransportDecay));
+        a.Markets[Catalog.CoalId].Stock = stock;
+        a.Pops[a.MerchantPopIndex].SetSavings(savings);
+        var d = StepDemand(w, c);
+        return (d(a, Catalog.CoalId), stock - a.Markets[Catalog.CoalId].Stock);
+    }
+
+    [Fact]
+    public void D7_船の燃料の需要は商人の払える量まで_品切れの需要は残る()
+    {
+        var poor = Fuel(100, 1000); Is(20, poor.Demand, "貯蓄 100・在庫ありの石炭の需要"); Is(20, poor.Bought, "貯蓄 100・在庫ありの買い");
+        Is(40, Fuel(1e9, 0).Demand, "貯蓄 1e9・在庫 0 の石炭の需要");
+        Is(20, Fuel(100, 0).Demand, "貯蓄 100・在庫 0 の石炭の需要");
+    }
+
+    [Fact]
+    public void D8_調達の記帳は買い手の払える量まで_買い手なしは欲しい量のまま()
+    {
+        double Rec(double price, double? savings)
+        {
+            var bd = DemandBoard(0); var a = bd.A; var m = a.Markets[Catalog.CoalId];
+            m.Stock = 100; m.Price = price;
+            Pop? buyer = null;
+            if (savings is { } s) { buyer = a.Pops[a.InvestorPopIndex]; buyer.SetSavings(s); }
+            double d0 = m.LastDemand;
+            InternationalMarket.Procure(bd.W, a, Catalog.CoalId, 10, buyer);
+            return m.LastDemand - d0;
+        }
+        Is(5, Rec(2, 10), "値段 2・貯蓄 10"); Is(10, Rec(2, 1000), "値段 2・貯蓄 1000");
+        Is(0, Rec(2, 0), "貯蓄 0"); Is(0, Rec(2, -3), "貯蓄が負"); Is(10, Rec(0, 0), "値段 0"); Is(10, Rec(2, null), "買い手なし");
     }
 }

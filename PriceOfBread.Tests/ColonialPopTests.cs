@@ -201,7 +201,8 @@ public class ColonialPopTests
         Assert.Equal(w.ShipCapacity * b1 / (1 + b1), occ, 9);
         double want = c.ShipFuelRate * 1.0 * occ * EconomyStep.StatePriceAfford(r, c, Catalog.CoalId);
         Assert.Equal(want, r.Markets[Catalog.CoalId].LastDemand - coal0, 9);
-        // 商人の燃料（Transport の BuyShipFuel）＝交易に使える容量の分だけ
+        // 商人の燃料（Transport の BuyShipFuel）＝交易に使える容量の分だけ。(2188) 買い手の払える量まで記す規則になった＝この盤は量の分けを見るので、買い手の貯蓄が縛らない額を置く
+        foreach (var rg in w.Regions) { int bi = rg.MerchantPopIndex >= 0 ? rg.MerchantPopIndex : rg.InvestorPopIndex; if (bi >= 0) rg.Pops[bi].SetSavings(1e9); }
         double before = 0; foreach (var rg in w.Regions) before += rg.Markets[Catalog.CoalId].LastDemand;
         typeof(Transport).GetMethod("BuyShipFuel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [w, c]);
         double after = 0; foreach (var rg in w.Regions) after += rg.Markets[Catalog.CoalId].LastDemand;
