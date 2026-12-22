@@ -1,0 +1,53 @@
+名簿の行で、この差分が触った所にある物：52 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+22	ProcureNational	挙動	台帳 B037	名 ProcureNationalFrom・行 Transport.cs:263・行 Transport.cs:267・行 Transport.cs:314
+24	Cooldown	挙動	台帳 A062	行 Coefficients.p02_borrow_polity_epidemic.cs:12
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	root1221_taxtiming.md	行 Coefficients.p03_debt_money.cs:104・106・行 Coefficients.p03_debt_money.cs:110
+73	UnemploymentEma	挙動	root1221_reads.md（職探し）	行 Meritocracy.cs:132
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	HeadsLastMonth：root1221_reads.md・root122	名 Literacy・行 InternationalMarket.cs:5・行 InternationalMarket.cs:5-6・行 Internation
+100	CapitalContagion	挙動		行 Coefficients.p03_debt_money.cs:116
+101	CapitalCreditFloor	挙動	root1221_investsignal.md・台帳 A133	行 Coefficients.p03_debt_money.cs:117
+102	CapitalIndTarget	挙動	root1221_investsignal.md（102 は残す・読む値が近代化	行 Coefficients.p03_debt_money.cs:109
+108	ClergyFloorShare	挙動	台帳 A133	行 Coefficients.p02_borrow_polity_epidemic.cs:75・行 Coefficients.p02_borrow_polity
+122	CrimeUrbanWeight	挙動		行 Coefficients.p02_borrow_polity_epidemic.cs:17
+123	CurrencyReformBurnCap	挙動	root1221_taxtiming.md:243・台帳 A133	行 Coefficients.p03_debt_money.cs:104
+124	CurrencyReformBurnShare	挙動	root1221_taxtiming.md:243	行 Coefficients.p03_debt_money.cs:103・行 Coefficients.p03_debt_money.cs:121
+133	DiscriminationLiteracy	挙動		行 Coefficients.p03_debt_money.cs:82・行 Coefficients.p03_debt_money.cs:96
+134	DoctorHealthcareSubstitute	挙動	root1221_growthpop.md:175	行 Coefficients.p02_borrow_polity_epidemic.cs:48・行 Coefficients.p02_borrow_polity
+142	EmigrationMaxPerQuarter	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p03_debt_money.cs:18・行 Coefficients.p03_debt_money.cs:19
+143	EthnicDraw	挙動		行 Coefficients.p03_debt_money.cs:79・行 Coefficients.p03_debt_money.cs:93
+144	ExchangeRateCeil	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p03_debt_money.cs:108
+151	FertilityFloor	挙動	root1221_birth.md:161・root1221_ceilings.	行 Coefficients.p02_borrow_polity_epidemic.cs:44・行 Coefficients.p02_borrow_polity
+152	FertilityLitOnset	挙動	root1221_birth.md:161	行 Coefficients.p02_borrow_polity_epidemic.cs:45・行 Coefficients.p02_borrow_polity
+153	FertilityLitSlope	挙動	root1221_birth.md:161・root1221_growthpop	行 Coefficients.p02_borrow_polity_epidemic.cs:43・行 Coefficients.p02_borrow_polity
+162	HealthFillCapacityBonus	挙動	root1221_growthpop.md:175	行 Coefficients.p03_debt_money.cs:29・行 Coefficients.p03_debt_money.cs:30
+189	LandSeaCostRatio	挙動		行 Transport.cs:355
+194	MeritGroupWeight	挙動		行 Coefficients.p03_debt_money.cs:37・行 Coefficients.p03_debt_money.cs:38・行 Merito
+197	MinorityPenaltyModernBlend	挙動		行 Coefficients.p03_debt_money.cs:47・行 Coefficients.p03_debt_money.cs:49・行 Merito
+198	MinorityPromotionPenalty	挙動		行 Coefficients.p03_debt_money.cs:84・行 Coefficients.p03_debt_money.cs:98・行 Merito
+202	OffGoldCapitalPenalty	挙動		行 Coefficients.p03_debt_money.cs:110
+203	OverworkHealthSlope	挙動	root1221_growthpop.md（扶養力・推測）	行 Coefficients.p03_debt_money.cs:33・行 Coefficients.p03_debt_money.cs:34
+206	PolityModernity	挙動		行 Meritocracy.cs:33・544・行 Meritocracy.cs:532
+213	RailCostFraction	挙動		行 Transport.cs:348
+236	TariffFloor	挙動	root1221_ceilings.md:198	行 Coefficients.p03_debt_money.cs:118・行 InternationalMarket.cs:137
+244	TransportTargetPerPop	挙動		行 Transport.cs:60
+246	UnityMilitaryQuality	挙動		行 Coefficients.p03_debt_money.cs:83・行 Coefficients.p03_debt_money.cs:97
+263	WelfareRevenueShare	挙動	root1221_ceilings.md:111	行 Coefficients.p03_debt_money.cs:25・行 Coefficients.p03_debt_money.cs:26
+271	DefaultCooldownMonths	挙動	D:/PoB_work/spare_1205/fiscal_1211/desig	行 Coefficients.p02_borrow_polity_epidemic.cs:12
+273	BorrowFractionOfGdp	挙動	root1221_ceilings.md:112・fiscal_1211	行 Coefficients.p02_borrow_polity_epidemic.cs:8
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	挙動	fiscal_1211/design.md	行 Coefficients.p02_borrow_polity_epidemic.cs:9
+307	PriceLevelFloor	挙動	root1221_ceilings.md:92（§3-3）	行 Coefficients.p03_debt_money.cs:89
+372	世界の値段の硬い帯（PriceBandFloorMul・PriceBandCeilMul）	挙動	root1221_ceilings.md:101・root1221_priceb	行 InternationalMarket.cs:11-12
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	挙動	束〈市場と財政の天井と床〉・A133	行 Coefficients.p03_debt_money.cs:100
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	束〈市場と財政の天井と床〉	行 Coefficients.p03_debt_money.cs:69
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	挙動	束〈市場と財政の天井と床〉	行 Coefficients.p03_debt_money.cs:59-60
+425	昇格・小商人・職人の引き Math.Min(attract−1, 1)（稼ぎ 2 倍で飽和）	挙動	中流の入りと出（A101）	名 attract・行 Meritocracy.cs:85・102・121
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttractThreshold	挙動	中流の入りと出（A101）	名 attract・行 Coefficients.p03_debt_money.cs:13・行 Meritocracy.cs:149
+427	中流の転落の線＝MiddleFallThreshold 0.4×((1−FallAnchorRefo	挙動	中流の入りと出（A101・medical_line_spec_1215.md）	名 FallAnchor・行 Coefficients.p02_borrow_polity_epidemic.cs:94・行 Coefficients.p03_
+445	外資の配当が固定の率 CapitalDividendRatePerQuarter 0.02。地代から	挙動（旗の旧の道を消す段	root1221_timing_audit.md B-6 の後	行 Coefficients.p03_debt_money.cs:113-114
+449	町の飢えの門 FamineMigrationFillGate 0.8（閾値で流れを 0）	挙動	食と人口の段（9-2 の線 4）	行 Coefficients.p02_borrow_polity_epidemic.cs:52
+490	昇格と転落の門の度合い	挙動	後：A100	行 Meritocracy.cs:458〜528
+495	陸の荷を船の容量で縛る	挙動	新規の設計 1 本。台帳 A002 は道の探し方で別	行 Transport.cs:15・:24-38
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	挙動	通貨制度の束（ver2.0 の後）	行 Coefficients.p03_debt_money.cs:84-86
+507	最後の貸し手の崖（LolrHeatTrigger 0.9・LolrMinFunding 0.6・Lo	挙動	投資と信用の核（ver2.0 の後）。それまで残す	行 Coefficients.p03_debt_money.cs:56・:58・:62
+513	職を移る人の配りで失業を 2 回読む	挙動	POP の移動の一元化（A100・ver2.0 の後）	名 FillJobs・行 Meritocracy.cs:343・:353・:361-363・:375-381
+514	職人と商人の入り口が貯蓄の平均以上でだけ開く	挙動	POP の移動の一元化（A100・ver2.0 の後）。早めるなら名簿 425・	名 PettyEntryRatePerQuarter・行 Coefficients.p03_debt_money.cs:39・行 Meritocracy.cs:

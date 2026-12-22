@@ -1,0 +1,8 @@
+保留 c336pg（(2190)・恒等・一掃の束＝名簿 184・186・451・35・347）　枝 origin/c336pg の頭 c4aba6a7695708046302ccf23233b16f7e0c315e
+理由：名簿の行の欠け。当たった門・止める線・試験の赤は無い（線のフルスイート 4340＋6・失敗 0）。腕 Z は回していない。
+  purge_touch.py は 183 行。報告には行 536（AI の近代化の割合の先書き AutoModernizationFrac・恒等・Simulation.cs:1452）が無く、挙動の 165 行は番号なしの一括〈約 170 行・この線の外〉。README_線の担当 §1 は行ごとの〈消した〉か〈消さない理由〉を求め、欠けると合流は入れない。
+入れ直しに要る物（エンジンの直しは要らない見込み）：
+  1. 183 行を番号ごとに書いた表を measurements に足す。492 は行のずれでなく触った関数 SellerReach の名で直に当たっている＝1 行の理由を別に書く（挙動・別の線・交戦の側が先）。536 も同じ。
+  2. 突然変異の記録 measurements/m2190_20261222_mut_pg.txt をコミットする（事前登録 [3] の約束・材料 D:/PoB_work/c336pg_mut1.sh・c336pg_mut2.sh・c336pg_mut_{M1,SQ,LAND,DECL,MIL}.log）。
+  3. 新しい main（基線 m2192）へ merge し直し、RetiredNameRosterTests.cs・機能の台帳・ゲーム概要は dr の行と両方を残す。--tests-delta は +2。
+反証の中（採否は変えない）：SellerReach の引数 Coefficients c が焼き込みの後どこからも読まれない／孤立の輸出の因子は同じ国の州どうしにも掛かる（BilateralMarket.cs:794・:1056・名簿 492 に記載済み）。

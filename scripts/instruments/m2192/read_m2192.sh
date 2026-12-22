@@ -1,3 +1,4 @@
+# (2192) 採った後に既定を基線 m2192 へ直した（NGB＝ng2192_20261222:m2192M・RMD＝measurements/m2192_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2192/base_ins）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt）を渡す。
 # (2192) 合流（波336）の読み手（m2178/read_m2178.sh の写し・この回の M は m2178 の既定で回す）。変えた所：前の挙動の線の段 lg_gate を CHECKUP=1 の並びへ移し、この回の挙動の線の段 dr_head（c336dr/head_read.py）と lines2192（m2192/read_lines.py＝反証役の中への補い）を記録の組に足した（どちらも門ではない・門は単体の試験）。S11 は回さない＝BASE10=1。
 # (2178) 採った後に既定を基線 m2178 へ直した（NGB＝ng2178_20261222:m2178M・RMD＝measurements/m2178_20261222〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2178/base_ins・S11 の基準の生は D:/PoB_work/keep_2178/a11・S11 の表の名簿は measurements/m2178_20261222/s11_tables.txt〔devcap_s を除いた〕）。回した時は m2167 の既定で回した（S11 は RMD=measurements/m2163_20261221）。
 # (2178) 合流（波333）の読み手（c333st/read_m2167.sh の写し＝seedtab と base の段を引き継ぐ）。変えた所：前の挙動の線の段 ep_gate を並びから外し、この回の挙動の線 c333lg の門の台本 c333lg/lg_paper.py を段 lg_gate として門の組に足した（L1 首都の蜂起・L2 政体の入れ替え）。c333r3 の門 c333r3/gate.sh は M と S11 の生を同時に読むので読み手の外で回す。既定の NGB・RMD は回した時の基線 m2167 のまま。
@@ -139,8 +140,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2178_20261222:m2178M}
-RMD=${RMD:-measurements/m2178_20261222}
+NGB=${NGB:-ng2192_20261222:m2192M}
+RMD=${RMD:-measurements/m2192_20261222}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
