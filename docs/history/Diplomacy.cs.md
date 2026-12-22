@@ -2483,3 +2483,4 @@
 - ColonizeWillCost（国力比の意欲の値段）と InterventionWillCost を消し、LandSurplusGate（余り＞0 かつ 余り×投射 ≧ 抵抗×(1−τ²)）・Resistance（軍＋住民を抑える兵）・SettlementGarrison・TensionWithoutThreat・FrontCounts・EnemyPush を置いた（〔履歴 Diplomacy.cs#230〕の印は LandSurplusGate の注へ）。CanOfferPeace の意欲の行と ExecuteMediation の意欲の引き算を消した。
 - 屈服線の床 ColonizeSubmitFloorMilitary 0.05 と ColonizeForce の投射の床 0.05、AI だけの投射の線 AiColonizeMinProjection 0.2 を消した。
 - Power.NeedMen（読み手 0）を LandSurplus に置き換え、プレイヤーの予定の欄 PendingInvade を足した（四半期の外交の歩が 1 回だけ実行する）。
+- 読み手 0 の診断 Power.AttentionColSumMax（注意の列の和の最大・ArmyShape.Compute が書いていた）を消した。

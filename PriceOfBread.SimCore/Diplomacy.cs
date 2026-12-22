@@ -35,7 +35,6 @@ public sealed class Power
     public double NeedSea;        // NeedSea〔履歴 Diplomacy.cs#13〕
     public double NeedInternal;   // 内的秩序の必要量（不穏度×統治人口・他国を参照しない外生アンカー＝不動点が0にならない土台）
     public double LandSurplus;    // (2193) 陸の余り＝LandPower − NeedInternal − Σ要る陸（交戦していない相手）− Σ敵の押し（交戦中の相手）− Σ直の属国の住民を抑える兵。ArmyShape.Compute が四半期に書く導出値（貯めない・切らない）＝侵略の門が読む
-    public double AttentionColSumMax;   // 診断：注意配分の列和の最大（★1未満であることが縮小写像＝発散しないことの実証）
     public double AirPower;       // 空軍力（1934拡張E2）＝Military×空軍装備充足。制空＝押し合い/戦死/空襲厭戦に効く。1910s以前は0＝恒等
     public RealGdpPerMonth GdpPerMonth;
     public List<Colony> ColonyList = [];   // 保有する植民地（各々が固有資源を持つ。征服で本国間を移る・§6.1）
