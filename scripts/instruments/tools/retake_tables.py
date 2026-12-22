@@ -49,6 +49,23 @@ def parse_cost(failures, idx2name):
     return res
 
 
+def read_all(trx):
+    """trx の全ての結果 → [(名, outcome)]"""
+    return [(r.get('testName') or '', r.get('outcome')) for r in ET.parse(trx).getroot().iter(NS + 'UnitTestResult')]
+
+
+def check_coverage(allres, fails, costs, ncs):
+    """試験が動いた事と、赤が全て読めた事を確かめる。違えば ValueError（rc 4）・動いていなければ RuntimeError（rc 3）"""
+    if not any('WriterRatchetTests' in n for n, _ in allres):
+        raise RuntimeError('計算量の試験の結果が 0 件')
+    for k in NC_TESTS:
+        if not any(n.split('.')[-1].startswith(k) for n, _ in allres):
+            raise RuntimeError(f'徴兵などの値の写しの試験の結果が無い：{k}')
+    if len(fails) != len(costs) + len(ncs):
+        unread = [f'{n}：{m[:100]}' for n, m in fails][:5]
+        raise ValueError(f'赤 {len(fails)} 本に対し読めた行 {len(costs) + len(ncs)}（読めない赤がある＝値の違い以外の理由）：' + ' / '.join(unread))
+
+
 def parse_nc(failures):
     """赤の文 → [(定数の名, 旧の字, 新の字)]。旧の字は書き直しの時にファイルから読む（ここでは None）"""
     res = []
@@ -57,8 +74,9 @@ def parse_nc(failures):
         for k, c in NC_TESTS.items():
             if short.startswith(k):
                 mm = re.search(r'値 (\S+)', msg)
-                if mm:
-                    res.append((c, None, mm.group(1)))
+                if not mm:
+                    raise ValueError(f'値の写しの試験が値の違い以外で赤：{tn}：{msg[:160]}')
+                res.append((c, None, mm.group(1)))
     return res
 
 
@@ -80,18 +98,27 @@ def rewrite(wr, nc, costs, ncs, reasons, label):
         if rt > UP and name not in reasons:
             missing.append(name)
         lines.append(f'計算量 {name}：{old} → {new}（{rt:+.1%}）' + ('' if rt <= UP else '＝+2% 超・理由あり' if name in reasons else '＝+2% 超・理由なし'))
+    for c, _, new in ncs:
+        ms = re.findall(r'^\s*private const string ' + c + r' = "([^"]*)";', nc, re.M)
+        if len(ms) != 1:
+            raise ValueError(f'値の写しの行が 1 つに決まらない：{c}（{len(ms)} 件）')
+        if ms[0] != new:
+            r = ratio_nc(ms[0], new)
+            if (r is None or r > UP) and c not in reasons:   # 比が出せない（要素の数が違う）時も理由を求める
+                missing.append(c)
+                lines.append(f'値の写し {c}：{ms[0]} → {new}（最大の相対の変化 {"不明" if r is None else format(r, ".3%")}）＝+2% 超か比が出せない・理由なし')
     if missing:
         return wr, nc, lines, missing
     for name, old, new in costs:
-        pat = re.compile(r'^(\s*\[InlineData\(CostLedger\.' + re.escape(name) + r', )(\d+)L(\)\])[^\n]*$', re.M)
+        pat = re.compile(r'^(\s*\[InlineData\(CostLedger\.' + re.escape(name) + r', )(\d+)L(\)\])[^\r\n]*(\r?)$', re.M)
         ms = pat.findall(wr)
         if len(ms) != 1 or int(ms[0][1]) != old:
             raise ValueError(f'表の行が 1 つに決まらない／旧の値と違う：{name}（{len(ms)} 件）')
         why = reasons.get(name, '許しの下へ出た＝表を下げる（改善の宣言）')
         rt = new / old - 1 if old else 0
-        wr = pat.sub(lambda m: f'{m.group(1)}{new}L{m.group(3)}   // {label} {why}・{old:,}→{new:,}（{rt:+.1%}）', wr)
+        wr = pat.sub(lambda m: f'{m.group(1)}{new}L{m.group(3)}   // {label} {why}・{old:,}→{new:,}（{rt:+.1%}）' + m.group(4), wr)
     for c, _, new in ncs:
-        pat = re.compile(r'^(\s*private const string ' + c + r' = ")([^"]*)(";)([^\n]*)$', re.M)
+        pat = re.compile(r'^(\s*private const string ' + c + r' = ")([^"]*)(";)([^\r\n]*)(\r?)$', re.M)
         ms = pat.findall(nc)
         if len(ms) != 1:
             raise ValueError(f'値の写しの行が 1 つに決まらない：{c}（{len(ms)} 件）')
@@ -101,7 +128,7 @@ def rewrite(wr, nc, costs, ncs, reasons, label):
         r = ratio_nc(old, new)
         lines.append(f'値の写し {c}：{old} → {new}' + (f'（最大の相対の変化 {r:.3%}）' if r is not None else ''))
         why = reasons.get(c, '軌道の値の写し')
-        nc = pat.sub(lambda m: f'{m.group(1)}{new}{m.group(3)}   // {label} {why}・旧 {old}', nc)
+        nc = pat.sub(lambda m: f'{m.group(1)}{new}{m.group(3)}   // {label} {why}・旧 {old}' + m.group(5), nc)
     return wr, nc, lines, []
 
 
@@ -122,6 +149,22 @@ def selftest():
     chk(not miss and 'CostLedger.A, 1019L' in w2 and 'CostLedger.B, 1500L' in w2 and '古い注' not in w2, '+1.9% と −25% は理由なしで書ける')
     chk('// （合流で注へ）[InlineData(CostLedger.A, 900L)]' in w2, '注の行（// で始まる）は触らない')
     w2, n2, ls, miss = rewrite(wr, nc, [('A', 1000, 1030)], [('T2SoldiersExpected', None, '213.0')], {'A': '建設が増えた'}, '(t)')
+    w3, n3, ls3, miss3 = rewrite(wr, nc, [], [('T2SoldiersExpected', None, '300')], {}, '(t)')
+    chk(miss3 == ['T2SoldiersExpected'] and n3 == nc, '値の写しも +2% 超は理由が無いと書かない')
+    w3, n3, ls3, miss3 = rewrite(wr, nc, [], [('T2SoldiersExpected', None, '212.6')], {}, '(t)')
+    chk(not miss3 and '"212.6";' in n3, '値の写しの +0.05% は理由なしで書ける')
+    wcr = wr.replace('1000L)]   // 古い注\n', '1000L)]   // 古い注\r\n')
+    w4, _, _, _ = rewrite(wcr, nc, [('A', 1000, 1019)], [], {}, '(t)')
+    chk('1019L)]   // (t)' in w4 and '（+1.9%）\r\n' in w4, '行の終わりの CR を保つ')
+    fl = [('T2_戦時の徴兵は旧の重み0の値と同じ', '対照が崩れた：戦時の徴兵が立たない')]
+    try:
+        parse_nc(fl); chk(False, '値の無い赤の文は例外')
+    except ValueError:
+        chk(True, '値の無い赤の文は例外（前提の崩れを変化なしにしない）')
+    try:
+        check_coverage([], [], [], []); chk(False, '0 件は rc 3')
+    except RuntimeError:
+        chk(True, '試験の結果が 0 件は rc 3 の道')
     chk(not miss and 'CostLedger.A, 1030L)]   // (t) 建設が増えた・1,000→1,030（+3.0%）' in w2, '理由があれば +3% を書き、注に理由が入る')
     chk('"213.0";   // (t) 軌道の値の写し・旧 212.5' in n2 and '"0.1,0.2";' in n2, '値の写しは変わった物だけ書く')
     try:
@@ -141,8 +184,8 @@ def main():
     reasons = {}
     for r in a.reason:
         k, _, v = r.partition('=')
-        if not v:
-            print(f'--reason は 名=理由の文：{r}'); sys.exit(2)
+        if not v.strip():
+            print(f'--reason は 名=理由の文（空白だけは通らない）：{r}'); sys.exit(2)
         reasons[k] = v
     os.makedirs(a.work, exist_ok=True)
     for f in glob.glob(os.path.join(a.work, 'retake*.trx')):
@@ -160,7 +203,14 @@ def main():
         cost_src = open(os.path.join(a.tree, 'PriceOfBread.SimCore', 'MultiNationSim.cs'), encoding='utf-8').read()
         fails = read_failures(trx)
         costs = parse_cost(fails, ledger_names(cost_src)); ncs = parse_nc(fails)
+        check_coverage(read_all(trx), fails, costs, ncs)
+        used = {n for n, _, _ in costs} | {c for c, _, _ in ncs}
+        stray = sorted(set(reasons) - used)
+        if stray:
+            print('失敗：--reason の名が今回の赤に無い（綴りの違いか不要）：' + ' '.join(stray)); sys.exit(2)
         wr2, nc2, lines, missing = rewrite(wr, nc, costs, ncs, reasons, a.label)
+    except RuntimeError as e:
+        print('RED 試験が動かない：' + str(e)); sys.exit(3)
     except (ValueError, KeyError) as e:
         print('RED 読めない：' + str(e)); sys.exit(4)
     print('\n'.join(lines) if lines else '許しの外へ出た行も変わった値の写しも無い')
