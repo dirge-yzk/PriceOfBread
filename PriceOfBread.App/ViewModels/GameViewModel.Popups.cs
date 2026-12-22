@@ -335,20 +335,11 @@ public partial class GameViewModel
     [RelayCommand] private void FactionClose() { FactionCrisisOpen = false; }
     private FactionState? _crisisShown;   // 通知を出した運動（同じ札で二度出さない）
 
-    /// <summary>(2168) 侵略の確かめ：自国の陸の余りの分（÷(戦線の数＋1)×投射）と相手の陸の力を兵数に直して並べる（門の閾値と説明の文は出さない）。</summary>
+    /// <summary>(2193) 侵略の確かめ：自国の陸の余りの届く分（×投射）と相手の抵抗（軍＋住民を抑える兵）を兵数に直して並べる（門の閾値と説明の文は出さない）。</summary>
     private string InvadeLandLine(Power t)
     {
-        var c = _player.Coef; var me = Me;
-        double share = me.LandSurplus / (_sim.Diplomacy.Fronts(me) + 1) * _sim.Diplomacy.Projection(me, t, c);
-        return $"陸の余り {Fmt.Men(share * c.SoldiersPerMilitary)}／相手の陸の力 {Fmt.Men(t.LandPower * c.SoldiersPerMilitary)}";
-    }
-
-    /// <summary>(2168) 調停の行と確かめ：自国の陸の余りの分（両当事国への投射の小さい方）と両当事国の陸の力の大きい方。</summary>
-    private string MediationLandLine(Power me, War war)
-    {
         var c = _player.Coef;
-        double share = me.LandSurplus / (_sim.Diplomacy.Fronts(me) + 1) * System.Math.Min(_sim.Diplomacy.Projection(me, war.A, c), _sim.Diplomacy.Projection(me, war.B, c));
-        return $"陸の余り {Fmt.Men(share * c.SoldiersPerMilitary)}／当事国の陸の力 {Fmt.Men(System.Math.Max(war.A.LandPower, war.B.LandPower) * c.SoldiersPerMilitary)}";
+        return $"陸の余り {Fmt.Men(Me.LandSurplus * _sim.Diplomacy.Projection(Me, t, c) * c.SoldiersPerMilitary)}／相手の抵抗 {Fmt.Men(_sim.Diplomacy.Resistance(t, c) * c.SoldiersPerMilitary)}";
     }
 
     // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由
@@ -373,9 +364,10 @@ public partial class GameViewModel
     private void DiploInvade(string? name)
     {
         if (FindPower(name) is not { } t) return;
+        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
         bool can = _player.CanInvade(t, out string reason);
         double force = _sim.Diplomacy.ColonizeForce(Me, t, _player.Coef);
-        double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本（要求余剰戦力の分母と同一）
+        double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本
         string outlook = force >= need ? "屈服の見込み" : "拒否=開戦の見込み";
         ConfirmTitle = "宣戦布告";
         var aimCol = _interestColony is { } ic && t.ColonyList.Contains(ic) ? ic : null;   // 02断線走査2026-07-28：狙い先が標的国の植民地なら講和の優先割譲へ
@@ -384,7 +376,7 @@ public partial class GameViewModel
                       + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";
         ConfirmCan = can;
-        _confirmDo = () => _player.Invade(t, aimCol);
+        _confirmDo = () => _player.PlanInvade(t, aimCol);   // (2193) 四半期の外交の歩が AI と同じ 1 回だけ実行する
         ConfirmOpen = true;
     }
 }

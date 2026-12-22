@@ -682,16 +682,12 @@ internal static class PlayHarness
                         aim = t.ColonyList.FirstOrDefault(c2 => c2.Name == a[2]);
                         if (aim is null) return $"⚠{t.Name} に狙う植民地が無い: {a[2]}";
                     }
-                    if (!w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
-                    // ★(419) 屈服か開戦かは戻り値でなく**世界の状態**で読む：Diplomacy.Subjugate は屈服でも拒否〔開戦〕でも true を返す（拒否の枝も StartWar の後に return true）＝Invade の戻り値は〈実行した〉であって〈屈服した〉ではない。
-                    //   旧は (407) 反証役 bi〔v〕中の読み〈false＝拒否＝開戦〉を採ったが、false は CanInvade が落ちたときだけ＝開戦の枝は一度も出なかった（(410) の煙の試験で全標的が〈屈服〉に見えた理由）。開戦は交戦の有無で決める。
-                    int heldBefore = PlayFacts.HeldTerritory(w);   // (1674) T15 受け取った州と植民地は Invade の前後の世界の状態で読む
-                    if (!w.Invade(t, aim)) return $"⚠侵略 {t.Name} 不可（実行できなかった）";
-                    int gained = PlayFacts.HeldTerritory(w) - heldBefore;
-                    return w.Diplomacy!.IsAtWar(w.SelfPower!, t)
-                        ? $"侵略 {t.Name}: 拒否＝開戦（相手が屈服を拒んだ・余剰戦力と遠征の物資は払った）"
-                        : gained > 0 ? $"侵略 {t.Name}: 併合した（受け取った州・植民地 {gained}{(aim is not null ? $"・狙い先 {aim.Name}" : "")}）"
-                        : $"侵略 {t.Name}: 屈服させた{(aim is not null ? $"（狙い先 {aim.Name}）" : "")}";
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest == aim;
+                    if (!cancel && !w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
+                    // (2193) 画面の釦と同じ口＝予定を置くだけ。実行は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し・別の標的で置き換え。結果は歩の後の出来事の記録で見る
+                    return w.PlanInvade(t, aim)
+                        ? $"侵略 {t.Name}: 次の四半期の歩で実行{(aim is not null ? $"（狙い先 {aim.Name}）" : "")}"
+                        : $"侵略 {t.Name}: 予定を取り消した";
                 }
                 case "unify":
                 {

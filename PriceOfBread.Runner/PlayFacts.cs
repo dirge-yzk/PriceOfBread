@@ -328,8 +328,6 @@ internal static class PlayFacts
         return string.Join(" / ", parts);
     }
 
-    /// <summary>(1674) T15 自国が持つ州の数＋植民地の数（侵略の前後の差＝受け取った物）。</summary>
-    internal static int HeldTerritory(World w) => w.Regions.Count + (w.SelfPower?.ColonyList.Count ?? 0);
 
     /// <summary>(1674) T19・(1679) 平時の定員の器（経済の側の定員 econLimit）と、人口の側の上限（MaxSoldierFraction×国の人口の担い手）を別々の事実として出す。戦時の徴募の目標とは並べて比べない＝EstablishmentOf の econLimit は平時の定員の器。</summary>
     internal static string WarSeatNote(World w)

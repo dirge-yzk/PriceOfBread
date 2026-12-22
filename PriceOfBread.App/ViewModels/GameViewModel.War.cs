@@ -30,7 +30,7 @@ public partial class GameViewModel
         var c = _player.Coef;
         if (!_sim.Diplomacy.CanOfferPeace(me, war, c, out var reason)) { DeliverNews(Page.DiplomacyWar, $"調停できない：{Fmt.Zen(reason)}", NewsRed, _simDays); return; }
         ConfirmTitle = "調停の提案";
-        ConfirmBody = $"{war.A.Name} と {war.B.Name}\n{MediationLandLine(me, war)}\n拒まれれば面子＝緊張";
+        ConfirmBody = $"{war.A.Name} と {war.B.Name}\n拒まれれば面子＝緊張";
         ConfirmAcceptLabel = "提案する";
         ConfirmCan = true;
         _confirmDo = () =>
