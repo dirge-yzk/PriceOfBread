@@ -361,7 +361,7 @@ public class DiscoveryClockTests
                 rg.Discovered = w.Discovered;   // 州は国の配列を参照する（本体は月の頭に置く＝月を進めない盤では手で置く）
                 foreach (var p in rg.Producers) { p.Output = 0; p.LastInputFill = 1.0; }
             }
-            var r0 = w.Regions.First(rg => rg.State == RegionState.Active);
+            var r0 = w.Regions[0];
             void Put(int good, double engineers)
             {
                 var p = r0.Producers.First(q => q.GoodId == good && Discovery.Gate(r0, q) > 0 && AdvQty(q) > 0);
