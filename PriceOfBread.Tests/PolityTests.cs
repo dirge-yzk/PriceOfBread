@@ -39,6 +39,105 @@ public class PolityTests
             $"想定外の転換先（{reformed.World.Polity}）");
     }
 
+    // ==== (2206) c339ct 鎖〈公教育→識字→意識→政体〉を環ごとに見る試験（設計 spare_1205/root1222_capshare.md §3-4・今の主張は 1 つも外さない）====
+
+    private static double AvgConsciousness(World w)
+    {
+        double s = 0, z = 0;
+        foreach (var p in w.AllPops()) { s += p.Size * p.Consciousness; z += p.Size; }
+        return z > 0 ? s / z : 0;
+    }
+
+    [Fact]
+    public void 鎖の環ア_同じ識字なら公教育は宗教教育より意識が高く育つ()   // 識字→意識（Politics.ConsciousnessConversion 公教育 1.0・宗教教育 0.15）
+    {
+        double Run(EducationLaw law)
+        {
+            var w = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent()).World;
+            w.EducationLaw = law;
+            foreach (var p in w.AllPops()) { p.Literacy = 0.5; p.Consciousness = 0; p.SchoolingConvStock = -1; }   // 同じ識字・意識 0 から
+            for (int q = 0; q < 20; q++) Politics.Step(w, w.Coef);
+            return AvgConsciousness(w);
+        }
+        double pub = Run(EducationLaw.Public), rel = Run(EducationLaw.Religious);
+        Assert.True(rel > 0, $"前提：宗教教育でも意識は 0 でない（{rel:F4}）＝比を読める");
+        Assert.True(pub > 3.0 * rel, $"公教育の意識（{pub:F4}）が宗教教育（{rel:F4}）の 3 倍に届かない（変換 1.0 対 0.15＝約 6.7 倍の向き）");
+    }
+
+    private sealed record ShogunBoard(World W, double Support, double Inertia);
+
+    /// <summary>日本の盤。全員の意識 1・思想は共和寄りの 1 つに置き、正統性 0.5・治安は同じ。改革派の力だけを保持力の factor 倍に置く（急進派 0）。</summary>
+    private static World 幕府の盤(double factor)
+    {
+        var w = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent()).World;
+        foreach (var p in w.AllPops()) { p.Consciousness = 1.0; p.Militancy = 0; System.Array.Clear(p.IdeologyShares); p.IdeologyShares[(int)Ideology.Republicanism] = 1.0; }
+        w.Legitimacy = 0.5; w.Seizure = SeizureForm.None;
+        w.Coercion = w.BaseCoercion;   // 治安（保持力の元）は両方の盤で同じ・開幕の基礎の値
+        w.ParliamentControl = 0; w.RadicalPower = 0;
+        w.ReformistPower = factor * PoliticalQuantities.EffectiveCoerce(w, w.Coef);
+        return w;
+    }
+
+    [Fact]
+    public void 鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない()
+    {
+        // 前提の確かめ 4 つ（両方の盤で）。CrownParliament.Step を直に呼ぶ＝Politics.Transition は使わない
+        foreach (double f in new[] { 0.5, 1.5 })
+        {
+            var w = 幕府の盤(f); var c = w.Coef;
+            var agg = Ideologies.National(w);
+            double S(Polity p) => Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(p), c.IdeologyAffinitySlope);
+            double cur = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
+            double rep = System.Math.Max(S(Polity.ConstitutionalMonarchy), S(Polity.Republic));
+            double crown = System.Math.Max(S(Polity.Absolutist), System.Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
+            Assert.Equal(Polity.Shogunate, w.Polity); Assert.Equal(CrownForm.Shogunate, w.Crown);
+            Assert.True(PoliticalQuantities.EffectiveCoerce(w, c) > 1e-9, "前提：保持力が正");
+            Assert.True(rep - cur > c.PolityInertia * w.Legitimacy, $"前提 1：代議制の支持−今の支持（{rep - cur:F3}）＞ 保持力の慣性（{c.PolityInertia * w.Legitimacy:F3}）");
+            Assert.True(rep >= crown, $"前提 2：代議制の支持（{rep:F3}）≧ 王権の支持（{crown:F3}）＝押し戻しが出ない");
+            Assert.True(c.ParliamentPressureRate * (rep - cur) > c.ArmyPcPressure * System.Math.Max(0, CrownParliament.SoldierCrownLean(w)) * PolicyPreferences.ArmyPower(w),
+                "前提 3：1 四半期の積みが軍の押し戻しを上回る");
+            double tension = w.Diplomacy is { } d && w.SelfPower is { } sp ? d.MaxTension(sp) : 0;
+            Assert.True(tension <= c.ShogunateEndTension && Politics.AvgMassMilitancy(w) <= c.ShogunateEndMilitancy, "前提 4：幕府の終わりが別の道で起きない（緊張 40 以下・大衆の闘争度 0.5 以下）");
+        }
+        // 1 四半期目の積みから回す数を決める（軌道の値は使わない）
+        var probe = 幕府の盤(1.5); CrownParliament.Step(probe, probe.Coef);
+        double dq = probe.ParliamentControl;
+        Assert.True(dq > 0, $"前提：高い方は 1 四半期目に積む（{dq}）");
+        int n = 2 * (int)System.Math.Ceiling(probe.Coef.ConstitutionalControlFloor / dq);
+
+        var lo = 幕府の盤(0.5); var hi = 幕府の盤(1.5);
+        for (int q = 0; q < n; q++) { CrownParliament.Step(lo, lo.Coef); CrownParliament.Step(hi, hi.Coef); }
+        Assert.Equal(0.0, lo.ParliamentControl);                 // 保持力の 0.5 倍＝力の条件が立たず積まれない
+        Assert.Equal(Polity.Shogunate, lo.Polity);
+        Assert.True(hi.ParliamentControl > hi.Coef.ConstitutionalControlFloor, $"高い方の議会の支配（{hi.ParliamentControl:F3}）が床を越えない（{n} 四半期）");
+        Assert.NotEqual(Polity.Shogunate, hi.Polity);
+    }
+
+    [Fact(Skip = "既知の不具合（台帳 A145 の⑤・root1222_capshare.md §3-4 の 1 の (ウ)）：線の頭（c4228e5e8）で前半も赤＝公教育の農民の識字（240 四半期目 0.078）が宗教教育（0.528）より低い。直すのは教育の線＝この線は外さない・盤や閾値を替えて緑にしない")]
+    public void 鎖の環ウ前半_公教育の農民の識字は宗教教育より高い()   // 公教育→識字（前半）。線の頭で赤だったので後半と同じく飛ばす印で置く
+    {
+        var (pub, rel, start) = 識字の双子(240);
+        Assert.True(pub > rel, $"公教育の農民の識字（{pub:F4}）が宗教教育（{rel:F4}）より高くない（開幕 {start:F4}）");
+    }
+
+    [Fact(Skip = "既知の不具合（台帳 A145 の⑤・root1222_capshare.md §3-4 の 1 の (ウ)）：公教育の下でも農民の識字が開幕より下がる（旧の盤で 0.132→0.104・240 四半期目）。直すのは教育の線＝この線は外さない・赤の理由を残す")]
+    public void 鎖の環ウ後半_公教育の農民の識字は開幕より下がらない()
+    {
+        var (pub, _, start) = 識字の双子(240);
+        Assert.True(pub >= start, $"公教育の農民の識字（{pub:F4}）が開幕（{start:F4}）より下がった");
+    }
+
+    private static (double Pub, double Rel, double Start) 識字の双子(int quarters)
+    {
+        double Farmer(World w) { double s = 0, z = 0; foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Peasant && !p.IsSoldier) { s += p.Size * p.Literacy; z += p.Size; } return z > 0 ? s / z : 0; }
+        var a = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+        var b = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+        a.World.EducationLaw = EducationLaw.Public; a.World.Policy.EducationLaw = EducationLaw.Public;
+        double start = Farmer(a.World);
+        a.Run(quarters); b.Run(quarters);
+        return (Farmer(a.World), Farmer(b.World), start);
+    }
+
     [Fact]
     public void 史実準拠の初期政体()   // 仏=絶対君主・日=幕府・英=立憲君主・米=共和
     {
