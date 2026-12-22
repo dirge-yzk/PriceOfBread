@@ -41,9 +41,7 @@
                          見た目は変えず、要素数だけ 4,000→1 にする（v:MapEdgeLayer の Render が同じ点・色・太さで描く）。 -->
                     <v:MapEdgeLayer x:Name="MapEdges" Edges="{Binding MapEdges}" Width="2000" Height="780" ClipToBounds="False"/>
                     <!-- 文字（州名・国名・海盆名）＝最前面。★F7（2026-09-28）：州○の廃止で文字は州の座標を中心に置く（GameViewModel.Map.cs）。
-                         ⚠TextBlock は背景が無くても文字の箱で当たる＝押下とホバーを MapHost へ通すため、**ツールチップを持つラベルだけ**当たりを残す
-                           （IsHitTestVisible を Tooltip の有無に結ぶ）。州名/国名（Tooltip=null）＝当たり無し＝その下の州に当たる。
-                           海盆名（BuildMapLabels で Tooltip あり）＝海の上＝州の当たりを邪魔しない。 -->
+                         ⚠TextBlock は背景が無くても文字の箱で当たる＝押下とホバーを MapHost へ通すため、文字は全て当たり無し（その下の州に当たる）。 -->
                     <ItemsControl x:Name="MapLabelItems" ItemsSource="{Binding MapLabels}" ClipToBounds="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -59,7 +57,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Text}" FontSize="{Binding FontSize}" Foreground="{Binding Brush}" LetterSpacing="{Binding LetterSpacing}"
-                                           IsHitTestVisible="{Binding Tooltip, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                           IsHitTestVisible="False"
                                            FontWeight="Bold"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

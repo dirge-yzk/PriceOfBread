@@ -305,11 +305,10 @@ public sealed partial class MapLabel : ObservableObject
     [ObservableProperty] private string _text = "";
     [ObservableProperty] private double _fontSize = 14;
     [ObservableProperty] private IBrush _brush = Brushes.Gray;
-    [ObservableProperty] private string? _tooltip;   // null＝ツールチップなし（州名ラベル等。空文字だと空の吹き出し＝残骸が出る）
     [ObservableProperty] private double _letterSpacing;   // B3（2026-09-05）：国名を領土の広がりに沿わせる文字間隔（px・既定0）
 
     public void CopyFrom(MapLabel o)
     {
-        X = o.X; Y = o.Y; Text = o.Text; FontSize = o.FontSize; Brush = o.Brush; Tooltip = o.Tooltip; LetterSpacing = o.LetterSpacing;
+        X = o.X; Y = o.Y; Text = o.Text; FontSize = o.FontSize; Brush = o.Brush; LetterSpacing = o.LetterSpacing;
     }
 }

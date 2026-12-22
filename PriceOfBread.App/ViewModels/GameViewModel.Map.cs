@@ -578,15 +578,9 @@ public partial class GameViewModel
     private void BuildMapLabels(List<MapLabel> labels)
     {
         if (_mapZoom < LabelThreshold) return;   // ズームを引くと海盆名も消える（軽量化）
-        // 海盆：海の上に薄い英語ラベル。ツールチップ＝日本語名と母港とする国（4カ国/行）。
-        foreach (var (basin, ben, bja, blat, blon) in BasinLabels)
+        // 海盆：海の上に薄い英語ラベル（吹き出しは 2026-11-11〈ヘッダー以外のホバー表示を廃止〉で外した＝足し戻さない）。
+        foreach (var (_, ben, _, blat, blon) in BasinLabels)
         {
-            var members = new List<string>();
-            foreach (var sim in _sim.Nations)
-                if (sim.World.SelfPower is { } bp && sim.World.Regions.Exists(rg => rg.IsPort && rg.SeaBasin == basin)) members.Add(bp.Name);   // ★2026-09-06：国単位の海盆を撤去＝この海盆に港州を持つ国（州単位の SeaBasin）
-            string tipB = $"{bja}\n港を持つ国（{members.Count}）：";
-            for (int i = 0; i < members.Count; i += 4)
-                tipB += "\n" + string.Join("・", members.Skip(i).Take(4));
             double fs = 15.0 / _zd;
             var (bx, by) = MapData.Project(blat, blon);
             for (int k = 0; k <= 1; k++)   // 世界の複製は2枚（地名ラベルのループと同じ理由）
@@ -594,7 +588,7 @@ public partial class GameViewModel
                 {
                     X = bx + k * MapData.MapWidth - ben.Length * fs * 0.30, Y = by - fs * 0.6,
                     Text = ben, FontSize = fs,
-                    Brush = BasinBrush, Tooltip = tipB,
+                    Brush = BasinBrush,
                 });
         }
     }
