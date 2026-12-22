@@ -47,7 +47,7 @@
                     </WrapPanel>
                     <ScrollViewer Grid.Row="1" x:Name="ProdScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                         <Grid HorizontalAlignment="Center" Width="{Binding ProdCanvasW}" Height="{Binding ProdCanvasH}" Background="{StaticResource PaperBrush}"
-                              PointerPressed="OnProdPanPressed" PointerMoved="OnProdPanMoved" PointerReleased="OnProdPanReleased">
+                              PointerPressed="OnProdPanPressed" PointerMoved="OnProdPanMoved" PointerReleased="OnProdPanReleased" PointerCaptureLost="OnProdPanCaptureLost">
                     <!-- 盤の地色＝一段暗いベージュ（作者指摘2026-08-16「材カードが背景色と近く可読性が低い」＝明色のカードを浮かせる。ヒット判定は色付きでも有効） -->
                     <!-- tier区切り線（作者指示2026-08-15）＝層（加工の深さ）が変わる境目の水平1px・盤幅いっぱい。
                          色は区切りの既定 #C4B48A（詳細パネルの区切り線と同値）。同一層の分割行間には無い（VM が層の境目だけ生成）。
