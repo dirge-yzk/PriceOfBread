@@ -1,0 +1,36 @@
+番号	名	型	判定	理由（この線の持つ関数＝StepCanals・SalesOutput・PaySales の売り手の和）
+54	ExchangeRate	挙動	消さない	為替の欄は為替そのもの。この線は StepCanals で読む側に回っただけ（FxRate）・帯で削る所は World.UpdatePriceLevel・乗せる先 root1221_ceilings.md
+66	TradeValueSmoothed	挙動	消さない	書き手は UpdateTradeWeights（この線の外・挙動）・乗せる先 貿易が要る世界
+67	TradeWeight	挙動	消さない	書き手は UpdateTradeWeights（この線の外・挙動）・乗せる先 貿易が要る世界
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	消さない	4 つの名の場所は Diplomacy・Model・EconomyStep・関税の受け口（この線の外・挙動）。線 we の持ち物も含む
+92	AssimilationLiteracyResist	挙動	消さない	StepAssimilation（この線の外・挙動）
+133	DiscriminationLiteracy	挙動	消さない	PlanCrossBorder（この線の外・挙動）・乗せる先 国をまたぐ移民の作り直し（A090）
+142	EmigrationMaxPerQuarter	挙動	消さない	PlanCrossBorder（この線の外・挙動）・乗せる先 台帳 A133 と移民の作り直し（A090）
+143	EthnicDraw	挙動	消さない	PlanCrossBorder（この線の外・挙動）・乗せる先 移民の作り直し（A090）
+208	PortCongestionTarget	挙動	消さない	StepPorts と PortStateRequest。指示が〈StepPorts は 1 行も変えない〉・乗せる先 港の工賃の線（root1222_statepay.md の線 C・まだ出さない）
+214	RecruitMaxFracOfSource	挙動	消さない	RecruitSpecialists（この線の外・挙動）・乗せる先 台帳 A133
+236	TariffFloor	挙動	消さない	関税の率の関数（InternationalMarket.cs だが売り手の和の外・挙動）・乗せる先 root1221_ceilings.md:198
+240	TradeValueSmoothing	挙動	消さない	UpdateTradeWeights（この線の外・挙動）・乗せる先 貿易が要る世界
+241	TradeWeightBase	挙動	消さない	UpdateTradeWeights（この線の外・挙動）・乗せる先 貿易が要る世界
+242	TradeWeightGdpSlope	挙動	消さない	UpdateTradeWeights（この線の外・挙動）・乗せる先 貿易が要る世界
+266	DefaultTradeWeightBase	挙動	消さない	コンストラクタと SpawnNation（この線の外・挙動）
+281	CoercionFollowsForce の上書き	挙動	消さない	Government.Step とコンストラクタの上書き（この線の外・挙動）・乗せる先 戦争の作り直し（A093）
+285	疫病の飛び火の UrbanShare	挙動	消さない	StepEpidemicTransmission（この線の外・挙動）・乗せる先 病の 1 本（A089）
+288	招聘の送り手の枠の引き直し	挙動	消さない	RecruitSpecialists（この線の外・挙動）・乗せる先 移民（A090）
+309	MaxSoldierFraction	挙動	消さない	Military・Simulation と多国の国力（この線の外・挙動）・乗せる先 戦争の作り直し（A093）
+318	LastPairFlow	恒等	消さない	型は恒等だが LastPairFlow は StepDiffusion と清算の持ち物＝この線の持つ関数（StepCanals・PaySales の売り手の和）の中に無い・乗せる先 ⑨ 掃除
+336	発見の 0/1	挙動	消さない	発見の表の 0/1（World.Discovered）。この線は試験の盤で行を置くだけ・乗せる先 発見の連続化（A072・ver2.0 の後）
+337	運河の開通	挙動	消さない	残す：開通は今も 0/1。航路は通れるか通れないかの物で、連続にする代わりの形の設計が無く、崖の例外として足すかは作者への問い 7 のまま。この線が変えたのは〈開く四半期の決め方〉（足し算の丸めでなく、出せる額が残りに届いたか）だけ・乗せる先 運び道
+339	外債の消し込みと借入の貸し手を国の順に 1 国ずつ	挙動	消さない	SettleForeignBorrows（この線の外・挙動）・乗せる先 外債の消し込み
+344	招聘で受け手が送り手を兼ねる時の持ち物の混ぜ・同点の比べ	挙動	消さない	RecruitSpecialists（この線の外・挙動）・乗せる先 線 P
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	挙動	消さない	UpdateTradeWeights と本位の引力（この線の外・挙動）・乗せる先 貿易が要る世界（66・67 の線）
+356	Region.ProductivityBonus が公開の欄	恒等	消さない	型は恒等だが Region.ProductivityBonus は Model.cs の欄で、ConservationTests の別の試験が読むだけ＝この線の持つ関数の中に無い・乗せる先 地理（286 と同じ束）
+372	世界の値段の硬い帯（PriceBandFloorMul・PriceBandCeilMul）	挙動	消さない	世界の値段の帯の係数（InternationalMarket.cs の頭の宣言・売り手の和の外・挙動）・乗せる先 root1221_ceilings.md:101
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	消さない	疫病・天候・豊凶の年の印（この線の外・挙動）・乗せる先 疫病の線（名簿 284）
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	挙動	消さない	Discovery と自己対戦の点数の渡し（この線の外・挙動）・乗せる先 発見の線
+391	金の引き TradeGoldPull＝bal×min(1, rel)	挙動	消さない	金の引き（StepCanals の外・挙動）・乗せる先 束〈市場と財政の天井と床〉
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	残す	消さない	名簿が〈残す〉としている行。この線の外
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	挙動	一部消した	一部だけ直した：各国の通貨を為替なしで足す側は消した（出せる額も進みも金建て）・残りの費用を超える払いも消した。貯蓄の 3% という固定の割合は残す＝利益を読む代わりの形（next_launch_notes.md:177 の案 C＝輸出入×運賃×縮む距離に比例）は出資の額と開く年を変える別の挙動で、台帳 B027（費用を実物の量で持つ案）と一緒に決める物・乗せる先 運び道
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.5	挙動	消さない	PlanCrossBorder（この線の外・挙動）・乗せる先 国をまたぐ移民の作り直し（A090・段 E）
+512	国の食の充足を足して引く	挙動	消さない	PlanCrossBorder（この線の外・挙動）・乗せる先 国をまたぐ移民の作り直し（A090）
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	挙動	消さない	ReabsorbNations と RumpLowQuarters（この線の外・挙動）・乗せる先 戦争の作り直し（A093・ver2.0 の後）
