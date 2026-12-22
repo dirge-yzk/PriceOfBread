@@ -1,0 +1,233 @@
+番号	名	答え	理由
+4	Industrialization	消さない	Diplomacy.cs・Simulation.cs の近くの行がずれただけ（EconomyStep.Run（減価と書き）・Investm）。値も読み手も変えていない。先＝root1221_investsignal.md・root1221_slotrecipe.md
+10	WarExhaustion	消さない	触れたのは調停の門の隣の行だけ。厭戦は読むまま（戦争の作り直し B014）
+24	Cooldown	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs・World.cs の近くの行がずれただけ（Diplomacy.StepCore（格付けの年 1 回 R）。値も読み手も変えていない。先＝台帳 A062
+28	Scale100	消さない	MaxTension の読み手だった戦争熱の計器の 1 行が消えただけ。尺度 100 は残る（台帳 A062）
+38	dead:Privileges 政体の名の免税	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Privileges.TaxExemptionDegree）。値も読み手も変えていない。先＝root1221_taxtiming.md・政治の作り直し（王権）
+44	AnimalPower	消さない	Simulation.cs の近くの行がずれただけ（Simulation.AddServiceProducers）。値も読み手も変えていない。先＝台帳 A049・root1221_slotrecipe.md（機械化の形 (b)・A125）
+45	LandRoomFertility	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝k92・root1221_birth.md・root1221_ceilings.md
+47	PriceLevel・PriceLevel	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel）。値も読み手も変えていない。先＝root1221_reads2_190.md・root1221_reads2_191.md・root1221_taxtiming.md
+48	CostPriceLevel	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel（物価水準の遅い）。値も読み手も変えていない。先＝root1221_agrilabor.md
+49	_moTrend	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel）。値も読み手も変えていない。先＝4 値段と費用
+50	ExpectedInflationPerYear	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel・Fiscal.）。値も読み手も変えていない。先＝後：投資と信用の残り（銀行・通貨制度）
+51	FiatInflationPressure	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Simulation.MonthSettle（積む）・Wor）。値も読み手も変えていない。先＝4 値段と費用
+52	FoodFill・FoodFill	消さない	World.cs の近くの行がずれただけ（Simulation.DemographicStep ほか）。値も読み手も変えていない。先＝k92・root1221_urban.md
+53	FoodRatioProductionSmoothed	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝k92
+54	ExchangeRate	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel）。値も読み手も変えていない。先＝root1221_ceilings.md
+55	Convertibility	消さない	Simulation.cs・World.cs の近くの行がずれただけ（World.UpdatePriceLevel・Fiscal.）。値も読み手も変えていない。先＝root1221_taxtiming.md
+59	WorkHoursValue	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Simulation.MonthSettle（@1594））。値も読み手も変えていない。先＝none
+60	WomenWageRetention・WomenWageRetention	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Simulation.MonthSettle（@1594））。値も読み手も変えていない。先＝none
+61	ChildLaborLegal・ChildLaborLegal	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Simulation.MonthSettle（@1594））。値も読み手も変えていない。先＝root1221_birth.md（児童労働の割合の読みとして参照するだけ）
+62	Pension・SocialSecurity	消さない	World.cs の近くの行がずれただけ（Fiscal.Step（@9・:235-240）・Crown）。値も読み手も変えていない。先＝root1221_reads2_191.md・root1221_reads2.md
+64	DynasticMandate	消さない	World.cs の近くの行がずれただけ（Politics.Step（@129））。値も読み手も変えていない。先＝後：政治の作り直し
+65	FiscalCapacityPerMonth	消さない	Simulation.cs・World.cs の近くの行がずれただけ（Fiscal.Step（@9））。値も読み手も変えていない。先＝root1221_reads2_191.md（税収の還流）
+66	TradeValueSmoothed	消さない	ArmyShape.cs・World.cs の近くの行がずれただけ（MultiNationSim.UpdateTradeWeig）。値も読み手も変えていない。先＝5 貿易が要る世界
+67	TradeWeight	消さない	Diplomacy.cs の近くの行がずれただけ（MultiNationSim.UpdateTradeWeig）。値も読み手も変えていない。先＝5 貿易が要る世界
+69	GdpTrend・GdpPcTrend	消さない	World.cs の近くの行がずれただけ（World.UpdateGdpCycle（@1188））。値も読み手も変えていない。先＝none
+70	GdpPeak・GdpPcPeak	消さない	World.cs の近くの行がずれただけ（World.UpdateGdpCycle（@1188））。値も読み手も変えていない。先＝none
+71	ArmySkill	消さない	画面の Refresh の同じ行に軍の練度の表示があるだけ。練度の欄は触れない
+72	LostRegionsCumulative	消さない	読み手の 1 つ（戦争熱の公共圏）が消えた。残る読み手（意識）は王権と議会の側
+74	WagePremium	消さない	Simulation.cs の近くの行がずれただけ（Simulation.UpdateWagePremiums（）。値も読み手も変えていない。先＝root1221_timing_audit.md B-9・C-9
+76	DiscoveryPrice	消さない	World.cs の近くの行がずれただけ（Discovery.AdvancePrice（@594））。値も読み手も変えていない。先＝4 値段と費用
+79	CumulativeDevaluation	消さない	World.cs の近くの行がずれただけ（Fiscal.Step（@9）・Politics.Step（）。値も読み手も変えていない。先＝none
+80	FamineMemory	消さない	World.cs の近くの行がずれただけ（Politics.Step（@129））。値も読み手も変えていない。先＝root1221_timing_audit.md B-4・C-4（記憶の薄れを人の入れ替わりの率 1 本へ・FamineMemoryKeep
+83	ExpansionWill	消した	World.ExpansionWill と TickExpansionWill を消した（門は四半期ごとの陸の余り）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension・Cohesion・	消さない	欄の集まりの行。緊張 _tension は脅威を除く関数が読むだけで書かない
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRetaliationBi	消さない	Diplomacy.cs・World.cs の近くの行がずれただけ（Diplomacy.StepTensionRamp（@175）。値も読み手も変えていない。先＝HeadsLastMonth：root1221_reads.md・root1221_window.md／StateTarget：root12
+90	AntiHegemonExtraAlliances	消さない	DiplomacyAI の同盟の段で、この線が足したのは同じ関数の末の予定の枝だけ。A133 の同盟の数の線
+91	AntiHegemonJoinFactor	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.AllyJoinThreshold（@1）。値も読み手も変えていない。先＝覇権の歯止め
+92	AssimilationLiteracyResist	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（MultiNationSim.StepAssimilatio）。値も読み手も変えていない。先＝真の道の無い代用（問10・問11）
+93	AttentionHostilityFloor	消さない	ArmyShape.Hostility の床。設計の〈入れない物〉＝緊張と敵意の作り直しの側（A133・戦争の作り直し A093）
+94	AttentionTensionHalf	消さない	ArmyShape の敵意の半減。設計の〈入れない物〉（戦争の作り直し A093）
+99	CapacityFromFoodOutput	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep（@19）。値も読み手も変えていない。先＝root1221_growthpop.md・k92_1211（扶養力の 9-2）
+109	ColonizeAnnexMilitancy	消さない	Subjugate の併合の不満。屈服の後の側＝支配の持ち分の作り直し
+111	ColonyCaptureMax	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（Diplomacy.ResolvePeace）。値も読み手も変えていない。先＝root1221_ceilings.md・台帳 A133（裁定の台帳.md:323）
+113	ConcedeTensionTarget	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.TriggerWars・Diplomac）。値も読み手も変えていない。先＝緊張の冷め方と緊張→需要
+114	ConcertReparationRestraint	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（Diplomacy.ResolvePeace）。値も読み手も変えていない。先＝台帳 A133（裁定の台帳.md:323）
+115	ConcertRestraintMax	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（Diplomacy.ResolvePeace）。値も読み手も変えていない。先＝台帳 A133（裁定の台帳.md:323）
+116	ConquestColonyMilitancy	消さない	Diplomacy.cs の近くの行がずれただけ（Diplomacy.ResolvePeace）。値も読み手も変えていない。先＝出来事の一回の加算（問1b）
+121	CrimePushWeight	消さない	Instruments.cs の近くの行がずれただけ（Territory.Opportunity）。値も読み手も変えていない。先＝移民
+134	DoctorHealthcareSubstitute	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:175
+144	ExchangeRateCeil	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel）。値も読み手も変えていない。先＝台帳 A133（裁定の台帳.md:323）
+145	ExpansionWillBourgeois	消した	係数を消した
+146	ExpansionWillCap	消した	係数を消した
+147	FactoryMothballCap	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（EconomyStep.Run）。値も読み手も変えていない。先＝台帳 A133（裁定の台帳.md:323）
+149	FamineRepublicanism	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Ideologies.UpdateShares）。値も読み手も変えていない。先＝政治の在庫の内側（A の 5＋α）
+150	FamineSocialism	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Ideologies.UpdateShares）。値も読み手も変えていない。先＝政治の在庫の内側（A の 5＋α）
+151	FertilityFloor	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_birth.md:161・root1221_ceilings.md:27・台帳 A133
+152	FertilityLitOnset	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_birth.md:161
+153	FertilityLitSlope	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_birth.md:161・root1221_growthpop.md:182
+157	FoodCapacityWeight	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:176
+158	FoodOutputAnchorProduction	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝扶養力と出生
+162	HealthFillCapacityBonus	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:175
+163	HealthcareCapacityBonus	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:175
+164	HegemonContainmentMax	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.ApplyHegemonContainm）。値も読み手も変えていない。先＝台帳 A133（裁定の台帳.md:323）
+165	HegemonContainmentTrade	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.ApplyHegemonContainm）。値も読み手も変えていない。先＝覇権の歯止め
+166	HighTensionBand	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（DriftTension）。値も読み手も変えていない。先＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133
+169	IndCapitalCost	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（InvestmentReturn）。値も読み手も変えていない。先＝root1221_investsignal.md
+170	IndCapitalOutputYears	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（PrivateIndPerConstruction）。値も読み手も変えていない。先＝root1221_investsignal.md
+171	IndDepreciation	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（Run）。値も読み手も変えていない。先＝root1221_investsignal.md・root1221_slotrecipe.md・root1221_slotY_data.md
+172	IndInvestmentFrac	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（Run）。値も読み手も変えていない。先＝root1221_investsignal.md・root1221_growthpop.md
+173	IndInvestmentSpeed	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（Run）。値も読み手も変えていない。先＝root1221_investsignal.md・root1221_slotrecipe.md
+174	IndPerConstruction	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（Run・PrivateIndPerConstruction）。値も読み手も変えていない。先＝root1221_investsignal.md
+175	IndProductivityGain	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（InvestmentReturn）。値も読み手も変えていない。先＝root1221_investsignal.md・root1221_slotrecipe.md
+176	IndProductivityScale	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（IndSaturation）。値も読み手も変えていない。先＝root1221_investsignal.md
+182	InvadeMilitaryFactor	消した	係数と World.CanInvade の比 1.2 の行を消した
+183	InvadeSeaControlMin	消さない	海の支配の下限。設計で残すと決めた行（投射と道＝戦争の作り直し A093 の側）
+184	IsolationExportWeight	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（SellerReach・IsolationExportFac）。値も読み手も変えていない。先＝真の道の無い代用（問10・問11）
+186	LandAnchorCapacityWeight	消さない	Simulation.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md・k92（扶養力 K を 9-2 へ）
+187	LandRoomFertilityCap	消さない	Simulation.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝root1221_ceilings.md・root1221_birth.md・台帳 A133
+188	LandRoomFertilityWeight	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝root1221_birth.md・root1221_ceilings.md・台帳 B036
+191	MaxAlliances	消さない	DiplomacyAI の同盟の数の上限。この線は同盟の段に触れない（A133 の線）
+192	MaxDependents	消さない	残す＝設計の決め 4（例外の名簿 E004・印〔例外 ⑧ A133〕を 3 行に付けた）。消すのは属国の抑えを属国どうしで分ける線（A093）
+200	ModernizationOldGuardResist	消さない	World.cs の近くの行がずれただけ（ModernizationBudget）。値も読み手も変えていない。先＝国家・AI の規則（問7）
+203	OverworkHealthSlope	消さない	Simulation.cs の近くの行がずれただけ（WorkHoursCapacity）。値も読み手も変えていない。先＝root1221_growthpop.md（扶養力・推測）
+207	PopGrowthRatePerMonth	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop_gaps.md・k92（扶養力 K を 9-2 へ）
+208	PortCongestionTarget	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（StepPorts・PortStateRequest）。値も読み手も変えていない。先＝輸送（運賃と投資の目標）
+209	PostWarTension	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（RegisterIndependence・EndWar）。値も読み手も変えていない。先＝戦争の作り直し（作者 12-14・ver2.0 の後）
+218	RevanchismTension	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（ConcludeWar）。値も読み手も変えていない。先＝戦争の作り直し（作者 12-14・ver2.0 の後）
+221	SanitationCapacityWeight	消さない	Simulation.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:174
+222	ScaleEconomyGain	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（EconomyStep.Run（規模の経済の倍））。値も読み手も変えていない。先＝root1221_slotrecipe.md:457（A068・台帳 38 行）
+223	ScaleEconomyHalf	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（EconomyStep.Run）。値も読み手も変えていない。先＝root1221_slotrecipe.md:457（A068）
+238	TensionDecay	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.DriftTension）。値も読み手も変えていない。先＝root1221_ceilings.md（名の当たり 2・行は未確かめ）
+240	TradeValueSmoothing	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（MultiNationSim.UpdateTradeWeig）。値も読み手も変えていない。先＝真の道の無い代用（問10・問11）
+244	TransportTargetPerPop	消さない	国の質の因子（Cohesion）。陸の余りの LandPower と NeedInternal が今までどおり読むだけ
+246	UnityMilitaryQuality	消さない	ArmyShape.Cohesion の係数。この線は式を変えない（多民族の軍の質は政治と軍の側）
+247	UrbanCapacityPenalty	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Simulation.DemographicStep）。値も読み手も変えていない。先＝root1221_growthpop.md:174
+252	WarChainMaxDepth	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.AddBelligerent）。値も読み手も変えていない。先＝戦争の入口（同盟の数）
+253	WarFeverMilSpend	消した	係数を消した（World.WarFever ごと）
+254	WarFeverMilitancy	消した	係数を消した（World.WarFever ごと）
+255	WarFeverMilitarism	消した	係数を消した（World.WarFever ごと）
+256	WarFeverNoble	消した	係数を消した（World.WarFever ごと）
+257	WarFeverSoldier	消した	係数を消した（World.WarFever ごと）
+258	WarFeverThreat	消した	係数を消した（World.WarFever ごと）
+259	WarFeverThreshold	消した	係数を消した（World.WarFever ごと）
+267	ThreatGdpWeight・ThreatColonyWeight・ThreatMilitaryWeight	消さない	ThreatTension の定数。この線は脅威の作り方に触れない（A133・緊張の作り直し）
+268	War.Score（戦勝点）	消さない	Diplomacy.cs の近くの行がずれただけ（War.Score・Diplomacy.StepWars）。値も読み手も変えていない。先＝war_1209/review.md 案甲（戦争の作り直し・ver2.0 の後）
+269	押しの累計	消さない	Diplomacy.cs の近くの行がずれただけ（Diplomacy.StepWars・FlushCollap）。値も読み手も変えていない。先＝war_1209/review.md 案甲
+270	国営の工場の比例の目標の四捨五入	消さない	World.cs の近くの行がずれただけ（World.StateGap・StateStep・UnitC）。値も読み手も変えていない。先＝骨組み
+271	DefaultCooldownMonths	消さない	World.cs の近くの行がずれただけ（Fiscal.RepudiateDebt・Step・Borr）。値も読み手も変えていない。先＝D:/PoB_work/spare_1205/fiscal_1211/design.md
+279	ColonialUnrestHomeWeight・ColoniesForFullColonial	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（SelfPlay.ChooseStance（植民地の防衛の重）。値も読み手も変えていない。先＝root1221_ceilings.md §3-9（:189）・A093
+280	ConscriptionPreWar	消さない	PlayFacts.cs・World.cs の近くの行がずれただけ（Government.Step・SelfPlay.Decid）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+281	CoercionFollowsForce の上書き	消さない	World.cs の近くの行がずれただけ（Government.Step）。値も読み手も変えていない。先＝戦争の作り直し（A093）・名簿 328 と組
+282	Mobilized の機構の書きと軍の直の読み	消さない	Simulation.cs の近くの行がずれただけ（Simulation.QuarterStart・Milita）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+285	疫病の飛び火の UrbanShare	消さない	UrbanShare の名は消した戦争熱の行にあっただけ（病の 1 本 A089）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	消さない	FiscalFundingRatio の名は試験の盤にあるだけ（扶養力の線 9-2）
+291	VassalDefectionMilitancy（属国の離反の闘争度の門）	消さない	Coefficients.p05_port_insurance.cs の近くの行がずれただけ（Diplomacy.StepDependency）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRuleCut）	消さない	World.cs の近くの行がずれただけ（PolicyPreferences.Build・Interm）。値も読み手も変えていない。先＝支配度の作り直し（A093）
+296	AllyJoinFoodMin・AllyJoinFundingMin・AllyJoinLegitimacyMin	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.JoinAllies）。値も読み手も変えていない。先＝戦争の作り直し（A093）・名簿 10・11
+297	国内の疫病の起きやすさの都市の割合（EpidemicOnsetRisk）	消さない	World.cs の近くの行がずれただけ（World.EpidemicOnsetRisk・Epidem）。値も読み手も変えていない。先＝病の 1 本（A089）
+306	GreatPowerCount・SecondPowerCount・MiddlePowerCount	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.ComputeRanks）。値も読み手も変えていない。先＝戦争の入口（A062）・A093
+307	PriceLevelFloor	消さない	World.cs の近くの行がずれただけ（World.UpdatePriceLevel）。値も読み手も変えていない。先＝root1221_ceilings.md:92（§3-3）
+308	WarCasualtyCapPerMonth	消さない	Coefficients.p05_port_insurance.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.WarCasualties）。値も読み手も変えていない。先＝root1221_ceilings.md:138・A093
+309	MaxSoldierFraction	消さない	PoliticalQuantities.cs・Simulation.cs の近くの行がずれただけ（Military.EstablishmentOf・Peace）。値も読み手も変えていない。先＝戦争の作り直し（A093）・root1221_ceilings.md:145
+310	ImposedRegimeLegitimacy	消さない	Diplomacy.cs の近くの行がずれただけ（Diplomacy.ResolvePeace）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+313	_grudge・_pendingRevanch	消さない	Diplomacy.cs の近くの行がずれただけ（ExecuteMediation・ConcludeWar・R）。値も読み手も変えていない。先＝支配の持分（A063）・戦争の作り直し（A093）
+314	_warClock・WarTriggerMonths	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（Diplomacy.TriggerWars）。値も読み手も変えていない。先＝戦争の入口（A062）
+316	PublicOrder	消さない	World.cs の近くの行がずれただけ（Crime.Step・PowerShares.StatePa）。値も読み手も変えていない。先＝B009・⑧′ 抽象値の一掃
+319	緊張戦争の最後通牒の分かれ	消さない	Diplomacy.cs の近くの行がずれただけ（Diplomacy.TriggerWars）。値も読み手も変えていない。先＝戦争の入口（A062）
+320	参戦の受諾の段	消さない	Diplomacy.cs の近くの行がずれただけ（Diplomacy.JoinAllies・ResolveCa）。値も読み手も変えていない。先＝戦争の入口（A062）・A093
+321	Colony.PlayerInterest	消さない	植民地の狙いの印。予定の欄 PendingInvade が渡すだけで印の読み書きは同じ（戦争の作り直し A093）
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarter	消さない	敗戦の衝撃。読み手の 1 つ（戦争熱の公共圏）が消えた。残りは戦争の作り直し（A093）
+324	屈辱の和（敗戦と失地）と LostLandNationalism の使い回し	消さない	屈辱の和。戦争熱の側の使い回しは消え、意識の側（Ideology）の 1 か所だけが残る（A093）
+325	DefeatNationalism・VictoryNationalism・VictoryImperialism	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Ideology.UpdateShares）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+326	WarFeverMilitancyGate	消した	係数を消した（WarFever ごと）
+329	軍事政治比が敗戦を押しと弁の両方で読む	消さない	PoliticalQuantities.cs の近くの行がずれただけ（MilitaryPoliticalRatio・Militar）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+331	CultureGroup・EthnicTensionPerMonth・EthnicAffinityRelief	消さない	Coefficients.p05_port_insurance.cs・Diplomacy.cs の近くの行がずれただけ（CultureGroup・EthnicDistance・民族）。値も読み手も変えていない。先＝戦争の入口（A062）・戦争の作り直し（A093）
+332	ReligionFamily・FamilyCoord・ReligionHeresyBonus	消さない	Coefficients.p05_port_insurance.cs・Diplomacy.cs の近くの行がずれただけ（ReligionFamily・FamilyCoord・Rel）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+333	GovCostVassalThreshold	消さない	Coefficients.p05_port_insurance.cs・Diplomacy.cs の近くの行がずれただけ（講和の大勝の属国か併合か（GovCost と GovCost）。値も読み手も変えていない。先＝戦争の作り直し（A093）
+336	発見の 0/1	消さない	World.cs の近くの行がずれただけ（World.Discovered（bool[]））。値も読み手も変えていない。先＝発見の連続化・習熟（A072）・ver2.0 の後
+346	AI の関税の緩めとスタンスの決まった目標	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（ReactProtectiveTariff の緩め・Appl）。値も読み手も変えていない。先＝貿易が要る世界（345 と同じ線）
+347	財政の帳簿の欄の注〈診断〉	消さない	World.cs の近くの行がずれただけ（LastTax*PerMonth の注）。値も読み手も変えていない。先＝財政（線⑤の広げ）
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	消さない	World.cs の近くの行がずれただけ（UpdateTradeWeights）。値も読み手も変えていない。先＝貿易が要る世界（66・67 の線・作者に聞く 5）
+354	交易の開かれ具合の床 0.1	消さない	Diplomacy.cs の近くの行がずれただけ（TradeAccess）。値も読み手も変えていない。先＝覇権の歯止め（164・165 と同じ線）
+355	RuleDelivery・RuleReach	消さない	Simulation.cs の近くの行がずれただけ（Politics.RuleReach・RuleDeliver）。値も読み手も変えていない。先＝支配度（表の 65・84 行）
+356	Region.ProductivityBonus が公開の欄	消さない	Simulation.cs の近くの行がずれただけ（Region.ProductivityBonus）。値も読み手も変えていない。先＝地理（286 と同じ束）
+357	ArmyPoliticalWeight	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（PolicyPreferences.ArmyPower）。値も読み手も変えていない。先＝法の作り直し（A093・A058 に入るかは不明）
+361	画面の読み直しが総動員を書く	消さない	GameViewModel.Refresh.cs の近くの行がずれただけ（画面の読み直し（総動員を戻す））。値も読み手も変えていない。先＝画面の線 A・名簿 282 の兄弟
+362	建設の可否と理由の写し	消さない	World.cs の近くの行がずれただけ（画面の canBuild と buildReason・Wor）。値も読み手も変えていない。先＝画面の線 A・00 一覧 :2544
+370	CumEducationCost・CumStateMonopolyRevenue	消さない	GameViewModel.Refresh.cs の近くの行がずれただけ（Region.CumEducationCost・CumSta）。値も読み手も変えていない。先＝累計 2 本の線
+373	貢納と賠償を実質 GDP で測る	消さない	Diplomacy.cs の近くの行がずれただけ（貢納の請求・講和の賠償）。値も読み手も変えていない。先＝挙動の候補（§1-9）
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	消さない	Simulation.cs の近くの行がずれただけ（StepEpidemicTransmission・StepW）。値も読み手も変えていない。先＝疫病の線（名簿 284）
+383	DebtGrip の Clamp01	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。DebtGrip の Clamp01 の式は変えていない。先＝root1221_ceilings.md:114・王権と議会
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	消さない	World.cs の近くの行がずれただけ（Discovery.ScoreDecline・FasStre）。値も読み手も変えていない。先＝発見・参照表〈名簿へ入る主な違反〉5 行目
+385	装備の予算を要る量で頭打ち	消さない	Simulation.cs の近くの行がずれただけ（Simulation の月の軍需の配り（milCap））。値も読み手も変えていない。先＝軍の予算・参照表〈消す物〉
+386	食の錨の床 0.3	消さない	Simulation.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝9-2（k92・B066）
+387	食の比の max（上方向専用）	消さない	Simulation.cs の近くの行がずれただけ（DemographicStep）。値も読み手も変えていない。先＝9-2（k92・B066）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileShare	消さない	Simulation.cs の近くの行がずれただけ（BirthWeight・DemographicStep）。値も読み手も変えていない。先＝9-2 の線 2・A132
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	消さない	World.cs の近くの行がずれただけ（UpdatePriceLevel）。値も読み手も変えていない。先＝束〈市場と財政の天井と床〉・A133
+390	銀の比を ExchangeRateFloor 0.3〜ExchangeRateCeil 3.0 で切る	消さない	World.cs の近くの行がずれただけ（UpdatePriceLevel）。値も読み手も変えていない。先＝束〈市場と財政の天井と床〉・A133
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.5）	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。国債の評価損の重み Clamp01(債務÷年の  の式は変えていない。先＝束〈市場と財政の天井と床〉
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。議会の圧力で統制力に足して Clamp01（Pa の式は変えていない。先＝王権と議会・A103
+397	王権寄りの軍の押し戻し（ArmyPcPressure 0.02）の引き算を底 0 で止める	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（Step）。値も読み手も変えていない。先＝王権と議会・A103（名簿 365 の隣）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareFloor 0.15)	消さない	Simulation.cs の近くの行がずれただけ（BuildProvince）。値も読み手も変えていない。先＝天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）
+403	緊張の上 TensionMax 200	消さない	Diplomacy.cs の近くの行がずれただけ（AddTensionKeyed）。値も読み手も変えていない。先＝外交の作り直し（ver2.0 の後）
+404	脅威の物差しの国の平均の床 1・0.5・0.1	消さない	Diplomacy.cs の近くの行がずれただけ（ThreatAverages）。値も読み手も変えていない。先＝戦争の作り直し（ver2.0 の後）・名簿 267 の隣
+405	屈服線の床 ColonizeSubmitFloorMilitary 0.05	消した	係数を消した。屈服線は 3×抵抗（軍＋住民を抑える兵）
+406	投射の床 Math.Max(0.05, Projection)（係数ですらない）	消した	ColonizeForce の床を消した（計器 InstrumentsPeaceVa の写しも）
+408	講和の戦勝点を ClampOr で −1〜1 に切る	消さない	戦死の上限。戦争の作り直し
+409	将校の戦死の上 OfficerCasualtyPopCap（貴族の 5%）・OfficerCasualtyShare 0	消さない	将校の戦死の上。注の語を直しただけ（戦争の作り直し）
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（TariffExportOp	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。関税の好みの輸出の反対の項 Clamp01((輸 の式は変えていない。先＝法の好み（政治の作り直し）
+412	海外資本の割合 Clamp01(CapitalAbroad÷月の名目 GDP)＝在庫と月の流れの単位の取り違え	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。海外資本の割合 Clamp01(CapitalA の式は変えていない。先＝単独の不具合の直し（その場で）
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。挑戦の比 Clamp01(挑戦÷max(1, 強 の式は変えていない。先＝王権と議会・A103
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×粛清＋屈辱)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。軍の押しの重み Clamp01(兵の割合÷平時の の式は変えていない。先＝王権と議会・A103
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。不満度＝Clamp01(WantWeight 0 の式は変えていない。先＝A103（闘争度の 2 項）
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.45)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。便乗の勢い Clamp01((改革派＋急進派)÷ の式は変えていない。先＝王権と議会・A103
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。意識の目標 Clamp01((識字×転化×都市＋ の式は変えていない。先＝王権と議会・A103
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重の飽和	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。保守の重み Clamp01(rich÷2) と富 の式は変えていない。先＝政治の作り直し
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。恐慌の強さ Clamp01(落ち込み÷Fasci の式は変えていない。先＝政治の作り直し
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。左派の脅威 Clamp01(左派の割合÷Fasc の式は変えていない。先＝政治の作り直し
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。合流した勢力の結束 Clamp01(大＋Fact の式は変えていない。先＝王権と議会・A103
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（固定の倍率）	消さない	Simulation.cs の近くの行がずれただけ（GrowLiteracy・DemographicStep）。値も読み手も変えていない。先＝出生の作り直し（A132）
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。衛生 Clamp01(インフラ＋SoapSani の式は変えていない。先＝上下水道の錠（sanit_1209/design.md）
+433	国選びの重荷 Clamp01((州＋植民地＋3×c.Industrialization)÷25)	消さない	共通の関数の名 Clamp01 が消した行にあっただけ。国選びの重荷 Clamp01((州＋植民地＋3× の式は変えていない。先＝画面
+436	通貨改革の平価を ExchangeRateFloor 0.3〜1.0 で黙って削る（プレイヤーと AI が同じ口）。上の	消さない	World.cs の近くの行がずれただけ（RequestCurrencyReform）。値も読み手も変えていない。先＝束〈市場と財政の天井と床〉・名簿 144 の隣
+437	国営工場の目標 0〜StateTargetMax 99（作者仕様の数え器の幅）	消さない	World.cs の近くの行がずれただけ（SetFactoryTarget・SetStateTarge）。値も読み手も変えていない。先＝例外の印の候補（ceilings 5 の問い 3）
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（784 の早い戻りは通らず生きている）	消さない	World.cs の近くの行がずれただけ（SpendableRevenue）。値も読み手も変えていない。先＝国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growthpop_gaps.md 3-2 の 1）
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	消さない	Simulation.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝上下水道の錠（sanit_1209/design.md）
+446	記憶の薄れの固定の係数 FamineMemoryKeepPerQuarter 0.95・RegimeRecordDeca	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝root1221_timing_audit.md B-4・C-4
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDecay 0.1・Ski	消さない	World.cs の近くの行がずれただけ（Observe・StepStateTargets・NextS）。値も読み手も変えていない。先＝root1221_timing_audit.md B-4（熟練は ver2.0 の後）
+448	国の序列の並べ直しを RankUpdateIntervalQuarters 4 四半期に 1 回（点滅を抑える待ち）	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝外交の作り直し（ver2.0 の後）
+456	戦争熱の値そのもの（WarFever）	消した	World.WarFever の 2 つを消した
+457	軍事費の割合（MilitaryBudgetShare）	消した	PoliticalQuantities.MilitaryBudgetShare を消した（読み手は戦争熱だけだった）
+458	緊張の内訳（_tensionWhy）	消さない	緊張の内訳 _tensionWhy。門が脅威を除くために読む行を関数 TensionWithoutThreat へまとめた。緊張の出どころの作り直し（ver2.0 の後）
+459	安全保障の脅威（SecurityThreat ほか）	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝後：戦争の作り直し
+460	植民地の不満（Colony.Militancy）	消さない	植民地の不満。型 Colony の名が差分に出ただけ（支配の持ち分）
+461	協力度（議会と王権・世論と体制）	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝後：政治の作り直し／今（切りは名簿 394・395）
+462	軍の帰属（ArmyAllegiance）	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝名簿 365 と同じ束（切りは名簿 398）
+463	政体の実績と在任	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・挙動（乗数の床は名簿 418・薄れの係数は 446）
+464	直近の政変数	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝後：政治の作り直し
+465	公約の信用	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・挙動（薄れの係数は名簿 446）
+466	選挙の押し込みの効きと使った額	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今
+467	選挙の余白	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝正統性と同じ束
+468	強制（Coercion）	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝正統性と同じ束（名簿 281・328 と組）
+469	自由（Freedom）	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・挙動
+470	改革派と急進派の力	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・挙動
+471	政治の押しの予算	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝政治資本と同じ束（二重計上の片方・作者の選び）
+472	分離の保持の診断	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・恒等
+477	信用の格付けの欄	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・恒等
+478	金融の過熱度	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今
+481	払えない月の累計	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝後：投資と信用の核
+482	外国の国債の買い手の溜まり	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・挙動
+483	損の負債化の累計	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝今・恒等
+484	本位の引き	消さない	World.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝名簿 318 と同じ束（1 で切る所は 391）
+486	扶養力 K の値そのものと錨	消さない	Simulation.cs の近くの行がずれただけ（定義の行）。値も読み手も変えていない。先＝9-2
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・HegemonContai	消さない	Diplomacy.cs の近くの行がずれただけ（StepBilateral・SellerReach・Trad）。値も読み手も変えていない。先＝名簿 164・165・184・354 と同じ線。交戦の側を先に
+499	工事の進みと材料の採算率が物価を読まない	消さない	World.cs の近くの行がずれただけ（AccumulateFactoryBuild・Constru）。値も読み手も変えていない。先＝単独の線。EconomyStep.cs を触る線と重ねない
+500	着工の床 FactoryStartAffordFloor 0.15	消さない	Coefficients.p04_trade.cs・World.cs の近くの行がずれただけ（CanBuildFactory・BuildFactory）。値も読み手も変えていない。先＝前の行の次の線。名簿 362 の画面の文も一緒に消える
+501	全国の工場の目標はプレイヤーだけの入口（注は〈AI も同じ入口〉）	消さない	World.cs の近くの行がずれただけ（SetFactoryTarget）。値も読み手も変えていない。先＝注は結果を変えない束・入口は工場の器（A125）
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	消さない	Coefficients.p04_trade.cs の近くの行がずれただけ（StepCanals）。値も読み手も変えていない。先＝名簿 337 と同じ線
+515	医療の効きの頭打ち HealthcareRealGate 0.5	消さない	Simulation.cs の近くの行がずれただけ（DemographicStep・HealthcareReal）。値も読み手も変えていない。先＝9-2（名簿 134・163・290 と同じ束）
+516	選挙の間隔の門と得票 0.2 の門（EarlyElectionMinQuarters 4・NoConfidenceThr	消さない	Coefficients.p06_rank_discovery.cs の近くの行がずれただけ（EarlyElectionMinQuarters・NoCon）。値も読み手も変えていない。先＝法と政治の作り直し（A093）。次の行と同じ線
+517	議会の解散はプレイヤーだけ・間隔の門は画面だけ	消さない	GameViewModel.Popups.cs の近くの行がずれただけ（Dissolve）。値も読み手も変えていない。先＝前の行と同じ線
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	消さない	Diplomacy.cs・World.cs の近くの行がずれただけ（UnificationCandidate・IdentityE）。値も読み手も変えていない。先＝台帳 B043（名乗りの条件の線）・宣戦の側は名簿 23 と A093
+526	緊張の上げ下げの見張りが AI だけにある	消さない	Diplomacy.cs の近くの行がずれただけ（RaiseTension・EaseTension・Tensi）。値も読み手も変えていない。先＝戦争の入口の線（root1222_warentry3.md・枝 c332we の続き）
+527	AI だけが投射 0.2 未満の標的を飛ばす（AiColonizeMinProjection）	消した	行と定数と計器の 2 列を消した
+528	参戦の要請を機構がプレイヤーに聞かずに断る	消さない	Diplomacy.cs の近くの行がずれただけ（JoinAllies）。値も読み手も変えていない。先＝名簿 320 と同じ線（待ちの 2 件目が落ちる件と一緒）
+529	調停・屈服・属国化の受け手の答えを式が決める	消さない	屈服線と属国化の受け手の式。物差しを抵抗へそろえた（床を消した）が、式が決める形は残る（戦争の作り直し A093）
+531	開戦から 12 か月は調停を出せない InterventionWarMinMonths	消さない	調停の 12 か月。設計で残すと決めた門（戦争の作り直し A093）
+532	議会の握り 0.5 以上の国は属国化を必ず断る TreatyRatificationControlThreshold	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（ResolvePeace・TreatyRatificatio）。値も読み手も変えていない。先＝戦争の作り直し（A093・ver2.0 の後）
+533	制海の割合 0.65 に届かないと上陸も海の向こうの割譲も 0（SeaInvasionControlMin）	消さない	Coefficients.p04_trade.cs・Diplomacy.cs の近くの行がずれただけ（CedeTerritory・LandingGate・SeaI）。値も読み手も変えていない。先＝戦争の作り直し（A093・ver2.0 の後）・名簿 183 と並べて見る
+535	旗 BattleLogEnabled（既定 1・切る人がいない）	消さない	Coefficients.p06_rank_discovery.cs・Diplomacy.cs の近くの行がずれただけ（BattleLogEnabled）。値も読み手も変えていない。先＝結果を変えない束（violations_1222b.md 束い）
+536	AI の近代化の割合の先書き（AutoModernizationFrac）	消さない	Simulation.cs の近くの行がずれただけ（AutoModernizationFrac）。値も読み手も変えていない。先＝結果を変えない束（violations_1222b.md 束え）か、助走を消す線（A059）
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionColSumMax・Dia	消さない	束の行のうち、この線の持つ関数 ArmyShape.Compute の中の AttentionColSumMax（読み手 0）だけ消した。残り（TradeReachDiag・清算の数えほか）は休眠の束の線 2（root1222_dormant.md）

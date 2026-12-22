@@ -128,3 +128,17 @@ Tests.Ui: PlayHarnessTests・PlayHarnessTp1674Tests。
 無し（挙動の線＝恒等の木に入らない）。--tests-delta は後半の報告に数で書く。
 
 予言した赤・見た赤のまま合流へ出さない。
+
+== 追記 1（実装の後・反証役の前・世界の走りは無い。門の数と期待の値は変えていない） ==
+1. 盤面の置き方（試験だけ）: 首都を同じ点に置いても投射は 0.979（海路は最寄りの節点までの往復 211 km を数える）。期待の〈投射 1〉を保つため、試験の盤で距離の減衰 DistanceWarDecay を 0 に置いた（試験 3 の遠い標的・13 は 1 と 20）。区分＝盤面の作りの誤りの直し。
+2. 予言の外れ: M0 で試験 14 も赤（当て木の PlanInvade が直に侵略し、予定の欄が空のまま）。M0b（旧の門の意欲を満タンに置き、理由の字をそろえた木）でも 18 本全て赤＝赤は理由の字の違いからではない（閉じるはずの余りで開く・余りが書かれない・押した時に起きる）。
+3. 突然変異の外れ（赤が予言より多い・緑のままは無い）: 抵抗を替える M2a・M2b・M3b は試験 5・6・13 も赤（同じ抵抗の盤を使うため）。M7 は試験 8 も赤（敵意の重みの分が届かない敵からも引かれる）。
+4. 一覧に無かった赤と区分（Assert と閾値は変えていない）:
+ - InstrumentsPeaceVaTests: 屈服線の写し 3×max(0.05, 軍) → 3×抵抗（置き換えた規則の写し）。
+ - InvadeInstrumentTests: invade_s の列の数 21→26（門の材料 5 列＝形の計器の節の予言の内・★(743) ②）。新しい 5 列の値も盤面の数で確かめる行を足した。
+ - NationalConsciousnessRemovedTests.T2 の兵の数 213.0396157358444→212.82333151275765: ★(764) 軌道の値の写し（予言の一覧に無い＝結果の後の取り直し）。
+ - PlayHarnessTp1674Tests.T17: ㊴ 軌道に依る前提（AI の普が最初の四半期から侵略の戦争に入り〈平時〉でない）。全ての国の MaxDependents を 0 に置いて侵略の門を閉じ、平時を前提の Assert で確かめる。
+5. 足した消し: ArmyShape.Compute の中の読み手 0 の診断 AttentionColSumMax（名簿 537 の束の 1 つ・恒等）を消した。残りは休眠の束の線 2。PlayFacts.HeldTerritory（読み手は旧の !invade だけ）を消した。
+6. 計器の列: warentry_s に lsLandPower・lsNeedInternal・lsNeedLand・lsFoePush・lsDepGarrison（どれも最後に余りを求めた時の値＝和が余りに合う）・fronts・gateEvals・gateOpen・sumGateLeft・sumGateRight、invade_s の右端に landSurplus・projection・resistance・tension・tensionNoThreat。sh_projFail・sh_projPass は消えた。
+7. 直していない食い違い（報告に書く）: 属国の AI は侵略しないが、属国のプレイヤーは予定を置ける（着手前からの非対称・DiplomacyAI の〈宗主が無い国だけ〉の条件は AI の枝だけ）。
+8. 計算量の宣言の表（WriterRatchetTests）は後半のフルスイートの実測で取り直す（★(749)）。
