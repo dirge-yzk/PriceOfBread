@@ -14,6 +14,7 @@
 73	UnemploymentEma	挙動	消さない	給与の単価でなく職探しの失業の読み（この線の外・挙動）・乗せる先 root1221_reads.md
 74	WagePremium	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_timing_audit.md B-9・C-9
 77	ReservationWage	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRetaliation ほか	挙動	消さない	試験の直し（Dq1612FastPathTests の盤で、ならしの残りを空にする）が名 _tensionRamp を書いただけ。緊張のならしは外交の機構＝この線の持つ関数の外・乗せる先は名簿のこの行のまま（戦争と緊張の作り直しは ver2.0 の後）
 99	CapacityFromFoodOutput	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md・k92_1211（扶養力の 9-2）
 108	ClergyFloorShare	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 台帳 A133
 134	DoctorHealthcareSubstitute	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:175

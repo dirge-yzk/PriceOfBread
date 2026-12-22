@@ -155,4 +155,4 @@
   直し：盤を置く所で、ならしの残り（_tensionRamp）を空にする（同じ試験が _alliance と Wars を空にするのと同じ扱い）。Assert・閾値・種は変えていない。
   確かめ：線の木 緑・着手前の SimCore 緑・突然変異〈宥和が交戦の組を見ない〉で赤（日→仏 −25＝本物の当たり）。今の軌道では日→仏に挑発の残り 4.17 があり、空にしないと日は宥和を押せない＝直す前の形では主張が効かない盤だった。
 (d) 直した後は赤だった 2 クラス 9 本だけを回して全部緑（README §3-3）。フルスイートを回した木 93b38d244 の後の SimCore の差分は 0 行。
-(e) 名簿：purge_touch.py（origin/main と HEAD）は同じ 63 行＝measurements/m2199_20261222_purge.tsv のまま。
+(e) 名簿：purge_touch.py（origin/main と HEAD）は 64 行。前半の 63 行に、試験の直しが名 _tensionRamp を書いた 85 が増えた＝measurements/m2199_20261222_purge.tsv へ 1 行足した（消した行は 0）。
