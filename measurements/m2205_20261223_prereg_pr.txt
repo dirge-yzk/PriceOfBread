@@ -1,0 +1,24 @@
+(2205) c339pr 一掃の名簿の恒等の束（376・356・14 の残りの名）事前登録  出発 c4228e5e8  key=pr（恒等・SimCore を動かす）
+
+[1] 恒等・予言 0。結果（軌道・計器の表と列・セーブの欄の並びを除くセーブの形）は変わらない。
+  項 1（376）軍事費の段の下限 1 を Government.MilitaryStageMin（internal const int = 1）へ。読み手 5 か所＝Government.cs MilitaryStage の Clamp・LawPrereq の〈軍事費に「なし」は無い〉の門・Parliament.cs の Max(1, StepTo…)・SelfPlay.cs の GateLaw の Max(1, v)・SelfPlay.cs SecurityStageTarget の 1.0÷段の数（(double)MilitaryStageMin ÷ 段の数＝1÷4 は厳密に 0.25・割る順は同じ）。整数の比較と Max の形は変えない。
+  項 2（356）Region.ProductivityBonus を { get; init; } = 1.0 へ（Model.cs）。本体の書き手は Simulation.cs:268 の初期化子だけ（Simulation.cs は sb の持ち物なので触れない）。試験の書き手 17 か所（ConservationTests・DestFoodSymmetryTests・HungerFlightTests・ImmigrationPrefRoomCapTests・PopYearInstrumentTests・ReceiveCapRoomTests・RecruitVacancyTests・TerritoryTests）を試験の道具 RegionProductivityForTest.Set（裏の欄 <ProductivityBonus>k__BackingField へ書く）へ。盤の値と Assert は変えない。
+  項 3（14）SelfPlay.cs:172 と :1120 の定数 UnrestSatisfactionThreshold（0.62）を UnrestDiscontentGate へ（値は同じ）。MeanSatisfaction（NationalScore）は PlayHarness.cs（sb の持ち物）・Validation.cs・計器 InstrumentsSatNeeds.cs が読むので替えない。
+
+[2] 消す物と残す物
+  消す名：UnrestSatisfactionThreshold（SimCore SelfPlay.cs の 2 行だけ。Runner・App・Display・Tests・scripts・POB_COEF・SaveGame に無い。docs/history/SelfPlay.cs.md の〔履歴〕の字は残す）。直書きの下限 1 の 5 か所（上の項 1）。公開の書き口 ProductivityBonus（欄→init 属性）。
+  残す物：MeanSatisfaction（読み手が他の線の持ち物）・Pop.Satisfaction の読み口（名簿 14 の他の行は別の線）。
+  ProductivityBonus の読み手（SimCore）：EconomyStep.cs:873・Instruments/InstrumentsRecipeout.cs:106・Territory.cs:133,137・Simulation.cs:268（書き）。Display・App・Runner・scripts の読みは無い（scripts の 2 本は Territory.cs の式の文字列を置き換える突然変異で、欄の書き口ではない）。POB_COEF の名・SaveGame の名前に無い。
+  セーブ：SaveGame は欄を反射で名前（型名.欄名）の表つきで読み書きする。auto 化で裏の欄の名 <ProductivityBonus>k__BackingField になる＝古いセーブの欄は読み捨てられ値は既定 1.0 で埋まる（前例 (1977) Region.Terrain と同じ扱い・docs/README.md:144〈旧版のセーブとの互換は要らない〉）。新しい形の往復は試験で確かめる。
+  他の線との重なり：Model.cs は sb・em の持ち物ではない（確認済み）。Simulation.cs・World.cs・EconomyStep.cs・PlayHarness.cs には触れない。SelfPlay.cs の工事の枠（:799〜:1036）には触れない（項 1 と 3 は :172・:283・:399・:1120）。RetiredNameRosterTests.cs に 1 行（名簿の 1 項目）足す＝sb・em も足す共有の行（衝突したら 3 行とも残す）。
+
+[3] 足す試験と突然変異
+  試験 A（RegionProductivityInitTests.cs）：書き口が init だけ（IsExternalInit）・試験の道具で値が入る・セーブの往復で値（0.3 など）が保たれる。 3 本。
+  試験 B（MilitaryStageMinTests.cs）：段 1 を置けて段 0 を拒む。MilitaryStage(0.0)=1・(0.25)=1・(1.0)=4（手の数）、LawPrereq(Coercion, 0) は拒み 1 は通す。 2 本。
+  試験 C（RetiredNameRosterTests.cs の名簿へ 1 項目 DeletedPr2205）＝旧の定数の名が戻っていないことを走査の番人が見る（既存の走査の試験が見張る・新しい試験の本数には数えない）。
+  突然変異：M1 ProductivityBonus を公開の set へ戻す→A の init 試験が赤。M2 道具の本体を空にする→A の道具の試験が赤。M3 MilitaryStageMin を 0 にする→B が赤。M4 UnrestSatisfactionThreshold の名を戻す→名簿の番人が赤。
+  件数の予言：試験を足す本数 5（A 3・B 2）。試験の総数は 4422＋FullLength 6 から +5。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta +5（足した試験の数）。旗の宣言は無い。計器の表と列は変わらない見込み。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ項を外して残りだけ入れる。ident・腕 B・成績表の腕・ヌル腕は回さない。
