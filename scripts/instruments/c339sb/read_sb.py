@@ -12,6 +12,7 @@ def fl(x):
     except ValueError: return 0.0
     return v if v == v and abs(v) != float('inf') else 0.0
 def rows(t, s, cols, opt=()):
+    if not os.path.exists(os.path.join(D, f'{t}_s{s}.tsv')): print('表が無い', t, s); return   # 表を選んだ短い走り
     with open(os.path.join(D, f'{t}_s{s}.tsv'), encoding='utf-8-sig') as f:
         h = f.readline().rstrip('\r\n').split('\t'); ix = [h.index(c) for c in cols] + [h.index(c) if c in h else -1 for c in opt]
         for l in f:
