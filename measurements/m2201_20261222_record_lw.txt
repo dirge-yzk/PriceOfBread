@@ -1,0 +1,7 @@
+記録 (2201) c338lw 画面の束の線甲の載せ直し。枝 c338lw・出発 3df69aa19・元 origin/c336lw 74d0f6c63 を merge。作業フォルダ D:/PoB_work/c338lw_work。
+SimCore の差 0 行。画面は未確認（撮影・起動なし）。
+載せて直した物：WarBoard（膨張意欲 ExpansionWill の消えた後の形＝LandSurplus を置き !invade 予定→DiplomacyQuarter で開戦）・税の試験（土地税・前提 Assert BlockKind==1・政治資本が空いた後の進みを AI と比較）・一致の輪（StageCell.CanSelect と比較）・マニュアル.html と ゲーム概要 :130・:221 の文。
+発見：前の形の税の試験は所得税の盤で、2 段目が前提法（払えない請求）で止まるため〈政治資本の不足〉を一度も試していなかった（前提 Assert を足すと BlockKind 0 で赤）。
+フルスイート（SKIPINS=1・木 907a230ea）：合計 4408（基線 4389＋19）・合格 4407・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝基線から）・赤 0・--list-tests と一致・FullLength 6 緑。生 D:/PoB_work/c338lw_work/suite。
+突然変異 甲1〜甲10：全て赤（失敗の本数 5・4・2・2・2・1・3・4・1・1）。甲10＝税の門を旧の実装へ戻す→税の試験が赤。生 measurements/m2201_20261222_lw/甲*.log。
+purge：measurements/m2201_20261222_purge_lw.txt（29 行・全て消さない理由つき）。
