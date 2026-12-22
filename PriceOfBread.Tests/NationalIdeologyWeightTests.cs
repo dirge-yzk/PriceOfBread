@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>国の思想の集計の重みは〈人数×意識〉だけで、投票の資格は掛けない（票は得票と議席で 1 度だけ効く）。
+/// <summary>国の思想の集計の重みは〈人数×意識〉だけで、投票の資格は掛けない（得票と議席は Parliament が別に数える）。
 /// 盤面は貴族（人数 1・意識 0.8・伝統だけ）と農民（人数 4・意識 0.2・自由だけ）の 2 つの層だけ。期待は手計算の数。</summary>
 public class NationalIdeologyWeightTests
 {

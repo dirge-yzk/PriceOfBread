@@ -222,7 +222,7 @@ public static class Ideologies
         double total = 0;
         foreach (var p in pops)
         {
-            double weight = p.Size * p.Consciousness;   // 投票の資格は掛けない（票は得票と議席だけで効く）
+            double weight = p.Size * p.Consciousness;   // 投票の資格は掛けない（得票と議席は Parliament が別に数える）
             if (!(weight > 0)) continue;
             var s = p.IdeologyShares;
             for (int k = 0; k < Count; k++) agg[k] += s[k] * weight;

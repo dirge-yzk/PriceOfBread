@@ -53,7 +53,7 @@ def f3(x):
     return '' if x is None else f'{x:.3f}'
 
 with open(out, 'w', encoding='utf-8', newline='\n') as o:
-    o.write(f'# raw={raw} seeds={s0}..{s1}\n# 表1 国×年＝国民の民族主義の取り分（意識×声の重み）の種の中央 [最小〜最大]・素の人口平均の中央・意識×声の平均の中央（重みの和÷人口）\n')
+    o.write(f'# raw={raw} seeds={s0}..{s1}\n# 表1 国×年＝国民の民族主義の取り分（国の思想の集計の重み）の種の中央 [最小〜最大]・素の人口平均の中央・重みの和÷人口の中央（列 consVoiceMed。2026-12-23 の線 pv/ideovoice より前の生では意識×声の平均、後の生では意識の平均＝前と後を直に比べない）\n')
     o.write('nation\tyear\tnSeeds\tnatShareMed\tnatShareMin\tnatShareMax\tpopMeanMed\tconsVoiceMed\tdefeatShockMed\textPressMed\tmilitancyMed\n')
     for n in NATS:
         for y in YEARS:
