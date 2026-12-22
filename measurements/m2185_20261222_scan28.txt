@@ -1,0 +1,11 @@
+m2185 ㉘ 点検（結果は実装の後）  署名: Claude Sonnet 5.5
+new MoneyStock( Fiscal.cs 内: 7 件（変更前 7 件）
+route_anchors.tsv の Fiscal.cs の鍵（World.Transfer の行の文字列）: 変更前後で同じ文字列（Step の Transfer 3 行は無変更）
+  double moved = World.Transfer : 前 1 後 1
+  revenue = World.Transfer : 前 1 後 1
+  titheCollected = World.Transfer : 前 1 後 1
+WriterRatchetTests の宣言の表・工業化度の読み手の許可表: Fiscal.cs に Industrialization の読みは足さない（grep: 0 件）
+Instruments.On の数 Fiscal.cs::Step: 6 行（表は 4・Step 内で読みは増減なし）
+書き換える件数の予言(㉑)＝0 件。--tests-delta 2。
+
+purge_touch の出力（名簿 27 行）: 新しい関数 ClaimPop は名簿の名を足さず消さず。出た行の Fiscal.cs:99〜541 は変更の外の塊（切り下げ・国債・利払い・TaxScan＝線の外・段 2〜5 または挙動）。名簿 132・304・455 は (2175) tx で消し済みの行番号の残り。名簿 355（RuleDelivery・RuleReach・Fiscal.cs:411）は TaxScan の中＝触れていない。この線で消した名は 0。

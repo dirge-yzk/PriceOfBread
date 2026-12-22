@@ -36,19 +36,10 @@ public static class Fiscal
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
-            var asd = AssessPop(w, c, p, scopeInc is null ? null : scopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
-            double tax = asd.Total;
-            double kInc = asd.Income, kProg = asd.Progressive, kPoll = asd.Poll, kLand = asd.Land;
-            double cut = 0; Pop? lord = null;
-            {
-                double full = tax;
-                tax = full * ruleMul[pi];
-                if (ruleLord[pi] is { } lp && !ReferenceEquals(lp, p) && full * ruleCut[pi] > 1e-12) { cut = full * ruleCut[pi]; lord = lp; }
-            }
-            double tithe = clergy is not null ? TitheClaim(p, titheRate) : 0;
-            double claims = tax + cut + tithe;
-            if (!(claims > 0)) continue;
-            double rp = PayRate(p, claims);
+            var pc = ClaimPop(w, c, p, scopeInc is null ? null : scopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, ruleMul[pi], ruleCut[pi], ruleLord[pi], clergy is not null, titheRate);
+            if (!(pc.Claims > 0)) continue;
+            double tax = pc.Tax, cut = pc.Cut, tithe = pc.Tithe, rp = pc.Rp; Pop? lord = pc.Lord;
+            double kInc = pc.A.Income, kProg = pc.A.Progressive, kPoll = pc.A.Poll, kLand = pc.A.Land;
             if (rp < 1.0 && kLand > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
             tax *= rp; cut *= rp; tithe *= rp;
             { double f = ruleMul[pi] * rp; paidInc += kInc * f; paidProg += kProg * f; paidPoll += kPoll * f; paidLand += kLand * f; }
@@ -432,6 +423,20 @@ public static class Fiscal
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 
+    /// <summary>1 人ぶんの請求（税の満額×届き・領主の取り分・十分の一税）と払える率。徴税の環（Step）と予算表の見込み（ForecastTax）が同じ式を呼ぶ。足す順は〈所得→累進→人頭→土地〉のまま（満額）に届き m を掛ける。</summary>
+    internal static PopClaim ClaimPop(World w, Coefficients c, Pop p, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate, double m, double cutFrac, Pop? ruleLord, bool tithing, double titheRate)
+    {
+        var a = AssessPop(w, c, p, scopeInc, incomeRate, progressiveRate, pollRate, landRate);
+        double full = a.Total;
+        double tax = full * m, cut = 0; Pop? lord = null;
+        if (ruleLord is { } lp && !ReferenceEquals(lp, p) && full * cutFrac > 1e-12) { cut = full * cutFrac; lord = lp; }
+        double tithe = tithing ? TitheClaim(p, titheRate) : 0;
+        double claims = tax + cut + tithe;
+        return new PopClaim(a, tax, cut, tithe, claims, claims > 0 ? PayRate(p, claims) : 1.0, lord);
+    }
+
+    internal readonly record struct PopClaim(TaxAssessed A, double Tax, double Cut, double Tithe, double Claims, double Rp, Pop? Lord);
+
     internal static double TitheClaim(Pop p, double titheRate)
         => Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? (titheRate * p.LastEarnedPerMonth).Value : 0;
 
@@ -452,12 +457,10 @@ public static class Fiscal
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
-            var a = AssessPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate);
-            double tax = a.Total * scan.RuleMul[pi], cut = 0;
-            if (scan.RuleLord[pi] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[pi] > 1e-12) cut = a.Total * scan.RuleCut[pi];
-            double claims = tax + cut + (clergy ? TitheClaim(p, titheRate) : 0);
-            if (!(claims > 0)) continue;
-            double f = scan.RuleMul[pi] * PayRate(p, claims);
+            var pc = ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], clergy, titheRate);
+            if (!(pc.Claims > 0)) continue;
+            var a = pc.A;
+            double f = scan.RuleMul[pi] * pc.Rp;
             paidInc += a.Income * f; paidProg += a.Progressive * f; paidPoll += a.Poll * f; paidLand += a.Land * f;
         }
         return (paidInc, paidProg, paidPoll, paidLand);

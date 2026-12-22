@@ -1,0 +1,28 @@
+名簿の行で、この差分が触った所にある物：27 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+24	Cooldown	挙動	台帳 A062	行 Fiscal.cs:341・518
+32	dead:Fiscal 切り下げの上限	挙動	root1221_taxtiming.md	行 Fiscal.cs:343
+38	dead:Privileges 政体の名の免税	挙動	root1221_taxtiming.md・政治の作り直し（王権）	行 Fiscal.cs:453
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	root1221_taxtiming.md	行 Fiscal.cs:108
+50	ExpectedInflationPerYear	挙動		行 Fiscal.cs:210
+55	Convertibility	挙動	root1221_taxtiming.md	行 Fiscal.cs:211
+62	Pension・SocialSecurity	挙動	root1221_reads2_191.md・root1221_reads2.m	名 SocialSecurity
+65	FiscalCapacityPerMonth	挙動	root1221_reads2_191.md（税収の還流）	行 Fiscal.cs:99
+79	CumulativeDevaluation	挙動		行 Fiscal.cs:102-124
+98	BondRateRepresentationDiscount	挙動		行 Fiscal.cs:216
+123	CurrencyReformBurnCap	挙動	root1221_taxtiming.md:243・台帳 A133	行 Fiscal.cs:115
+124	CurrencyReformBurnShare	挙動	root1221_taxtiming.md:243	行 Fiscal.cs:112
+125	CurrencyReformLegitimacyHit	挙動		行 Fiscal.cs:126
+128	DefaultLegitimacyHit	挙動		行 Fiscal.cs:202
+132	DevaluationCapFracPerMonth	恒等	root1221_taxtiming.md（C 段 1）・台帳 A124	行 Fiscal.cs:343-344
+155	FisherDeflationFloor	挙動	台帳 A133（裁定の台帳.md:323）	行 Fiscal.cs:210
+263	WelfareRevenueShare	挙動	root1221_ceilings.md:111	行 Fiscal.cs:241・265
+271	DefaultCooldownMonths	挙動	D:/PoB_work/spare_1205/fiscal_1211/desig	行 Fiscal.cs:518・189・341
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	挙動	市場と財政の天井と床（A133）・fiscal_1211	行 Fiscal.cs:218・行 Fiscal.cs:5
+273	BorrowFractionOfGdp	挙動	root1221_ceilings.md:112・fiscal_1211	行 Fiscal.cs:357・365
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	挙動	fiscal_1211/design.md	行 Fiscal.cs:337-338・13・341
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	9-2 の線 4（扶養力 K）・k92_1211/design.md	名 SocialSecurity
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	挙動	支配度の作り直し（A093）	名 LastRuleCut・行 Fiscal.cs:32・:62
+304	PrivilegeHeldYears・PrivilegeLastActive・PrivilegeTa	恒等	法の作り直し（A093）・root1221_ceilings.md:174	行 Fiscal.cs:44-45・:63・:76-77・行 Fiscal.cs:77
+355	RuleDelivery・RuleReach	恒等	支配度（表の 65・84 行）	行 Fiscal.cs:256・:411
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	挙動	国庫の積みの線・A133	行 Fiscal.cs:164-165
+455	特権の台帳 PrivilegeLedgerEnabled（既定 0.0）と配下（Privileges	恒等	税の線の消す名簿	行 Fiscal.cs:44・63・76・77
