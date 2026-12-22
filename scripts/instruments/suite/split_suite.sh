@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # (1426) c153tp：フルスイートの Category!=FullLength を重い組 H と残り R の 2 本の dotnet test に分けて同時に流す（suite_m1425.sh と同じ順・同じ口）。
 #   bash scripts/instruments/suite/split_suite.sh <作業フォルダ（D:/…）>        結果は <作業フォルダ>/suite.txt・trx は <作業フォルダ>/trx（tests_<名>.trx・ui.trx＝名は filters.sh の SPLIT_NAMES）
-#   口：SKIPINS=1（㊴ の束を飛ばす）・SKIPSCAN=0（走査の束を先に回す）・SKIPFULL=1（FullLength と savetest・leakhunt を飛ばす）・FILTERS_SH=<filters.sh の代わり>・ART=<既にビルドした artifacts>（無ければ <作業フォルダ>/art）
+#   口：SKIPINS=0（㊴ の束を先に 1 本ずつ回す・既定 1＝飛ばす〔中身は組に入っている・2026-12-22 に 30 分の無駄を見て既定を替えた〕）・SKIPSCAN=0（走査の束を先に回す）・SKIPFULL=1（FullLength と savetest・leakhunt を飛ばす）・FILTERS_SH=<filters.sh の代わり>・ART=<既にビルドした artifacts>（無ければ <作業フォルダ>/art）
 # H と R は --no-build で artifacts を共有し、TEMP・TMP と --results-directory を分ける（Instruments の静的な状態はプロセスごと）。
 # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 T1 T2 R＝記録用の試験の組を 6 本に割り（T1・T2 は組に無いクラスを台本が拾う）、残りを R）。POB_SPLIT=2 で旧の H と R の 2 本。各名の絞り方は split_filter。
 # (1896) 待つ印は <作業フォルダ>/suite.done（どの終わり方でも 1 行 rc=<終了の値> <時刻> <札 OK|BUILDFAIL|STOP|RED> を 1 回だけ書く・走り始めに前の回の分を消す）。suite.txt が空でも在るだけでは完了ではない。
@@ -38,7 +38,7 @@ if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$F
 echo "㉘ 走査の番人＋T1・T2 rc=$RS $(grep -E '合計' $WK/t_scan.txt | tail -1)" >> $O
 if [ $RS != 0 ]; then grep -E "^\s+失敗 " $WK/t_scan.txt >> $O; echo "STOP 走査の番人が赤" >> $O; exit 1; fi
 fi
-if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else FI="$(pob_filter ins 2>/dev/null)"; [ -n "$FI" ] || { echo "STOP ㊴ の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; LI=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FI" 2>/dev/null | grep -c "^    "); echo "㊴ の束 list-tests=$LI（filters.sh の関数の束）" >> $O; [ "$LI" != 0 ] || { echo "STOP ㊴ の束の list-tests が 0（束の字がどの試験にも当たらない）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FI" > $WK/t_ins.txt 2>&1; RC=$?; fi
+if [ "${SKIPINS:-1}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else FI="$(pob_filter ins 2>/dev/null)"; [ -n "$FI" ] || { echo "STOP ㊴ の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; LI=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FI" 2>/dev/null | grep -c "^    "); echo "㊴ の束 list-tests=$LI（filters.sh の関数の束）" >> $O; [ "$LI" != 0 ] || { echo "STOP ㊴ の束の list-tests が 0（束の字がどの試験にも当たらない）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FI" > $WK/t_ins.txt 2>&1; RC=$?; fi
 echo "㊴ 計器の束 rc=$RC $(grep -E '合計' $WK/t_ins.txt | tail -1)" >> $O
 if [ $RC != 0 ]; then grep -E "^\s+失敗 " $WK/t_ins.txt >> $O; echo "STOP 計器の束が赤" >> $O; exit 1; fi
 # 分けた名と、画面の試験（UI）・全長の試験（FULL）・savetest と leakhunt（SL）を 1 つの同時の枠で回す（(suite1222)）。
