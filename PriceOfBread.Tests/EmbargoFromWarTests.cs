@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1968)(2204) 交易の率（TradeAccess）は交戦の相手の重みだけで下がり、終戦で戻る。挑発は率を動かさない（禁輸の状態は (2204) で消した・台帳 A141 の 2・A142）。
+/// <summary>(1968)(2204) 交易の率（TradeAccess）は交戦の相手の重みと覇権の封じ込めだけで下がり、交戦の分は終戦で戻る。挑発は率を動かさない（禁輸の状態は (2204) で消した・台帳 A141 の 2・A142）。
 /// 事前登録 measurements/m2204_20261223_prereg_em.txt（門 E2・E3・E4。E1 は TensionPoliticsTests・E5 は RetiredNameRosterTests）。</summary>
 public class EmbargoFromWarTests
 {
