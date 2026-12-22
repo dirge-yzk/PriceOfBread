@@ -169,7 +169,7 @@ public sealed class UtilityAgent : INationAgent
     private const double MilitaristBaseUtility = 2.5;
     private const double MilitaristEscapeThreshold = 0.5;
     private const double IndustrializationRoomTarget = 4.0;
-    private const double UnrestSatisfactionThreshold = 0.62;
+    private const double UnrestDiscontentGate = 0.62;
     private const double UModUnrestWeight = 0.3;
     private const double UIndRoomWeight = 1.2;
     private const double UModIndRoomWeight = 0.5;
@@ -1117,7 +1117,7 @@ public sealed class UtilityAgent : INationAgent
 
         {
             double unrestNow = UnrestOf(w);
-            double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestSatisfactionThreshold);
+            double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestDiscontentGate);
             if (ssFloor > p.SocialSecurityTarget) p.SocialSecurityTarget = ssFloor;
         }
 
