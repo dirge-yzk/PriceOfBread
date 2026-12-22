@@ -47,7 +47,7 @@ public sealed partial class Coefficients
     public double VassalDefectionMilitancy = 0.6;  // 離反の意志ゲート＝属国民の平均闘争度がこれを超え、かつ軍事条件（VassalHoldScale）を満たすと従属を脱する
     public double VassalizeWinScore = 1.4;        // この戦勝点(未クランプ)以上の壊滅的勝利なら、領土割譲(1.2)の代わりに敗者を属国化＝国ごと従属(金銭貢納)
     public double DependentThreatWeight = 0.3;    // 宗主の覇権脅威評価に従属国のGDP/植民地をこの率で合算（属国の帝国は大きく見える＝反覇権連合を呼ぶ）
-    public int MaxDependents = 8;                // 1宗主が抱えられる従属の上限（帝国の過剰拡張＝過伸を防ぐ）
+    public int MaxDependents = 8;                // 1宗主が抱えられる従属の上限（帝国の過剰拡張＝過伸を防ぐ）〔例外 ⑧ A133〕
     public double GovCostVassalThreshold = 0.4;   // 講和の圧勝後：敗者の統治コスト（民族距離0.5＋宗教距離0.5）がこれ以上＝異民族/異教で直接統治が高コスト→属国化（間接統治）／未満＝同族で安く併呑→追加割譲
     public double AllianceBreakTension = 50;      // 同盟国間の緊張がこれを超えると同盟が崩れる（強国は孤立へ）
     public RatePerMonth WarCasualtyRatePerMonth = new(0.002 / Military.WorkingMenStdShare);   // 戦死（上限前）＝兵士POP×（接触÷自軍の Military）×これ/月＝自軍のうち実際にぶつかった兵の、月の死亡率（無次元）

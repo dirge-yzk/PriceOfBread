@@ -18,8 +18,7 @@ public sealed partial class Coefficients
     public double ActionTensionStep = 25.0;        // 「挑発する/緊張を緩和する」1回の緊張増減量（合計。TensionActionRampMonthsかけて徐々に反映）
     public int TensionActionRampMonths = 6;        // 押した国ごとに1か月に動くのは Step/Ramp まで（何度押しても）
     public double ProvokeProximitySpread = 0.3;    // 挑発の近隣波及＝標的の近隣諸国(ProximityTensionRange内)も挑発者への緊張を＋動いた緊張×これ×(1−距離÷範囲)（2026-09-28 作者裁定 A7 の回＝隣接で最大・距離に比例して減衰）
-    public double ColonizeSubmitRatio = 3.0;       // 侵略：実効戦力が屈服線（＝標的の軍事ゲージ×これ）以上なら標的は屈服→属国化/併合、未満なら拒否→戦争
-    public double ColonizeSubmitFloorMilitary = 0.05;   // 屈服線の床＝無防備な標的にも最小限の遠征が要る（0で床なし＝軍を持たない国が無料で無血併合される）
+    public double ColonizeSubmitRatio = 3.0;       // 侵略：実効戦力が屈服線（＝標的の抵抗〔軍＋住民を抑える兵〕×これ）以上なら標的は屈服→属国化/併合、未満なら拒否→戦争
     public double ColonizeRivalTension = 22.0;     // 植民地化が他の列強との緊張を高める量（グレートゲーム＝勢力圏争い・他列強の警戒）
     public double SurvivalThreatRatio = 1.5;       // 最強他国の軍が自軍のこれ倍超＝存亡の脅威（生存軍拡が立つ閾値）
     public double SurvivalMilitaryWeight = 1.5;    // ×(脅威比−閾値)＝生存のための軍備効用（弱小が脅威下で軍拡）

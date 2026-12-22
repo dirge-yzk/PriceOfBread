@@ -2134,13 +2134,13 @@ public static partial class Instruments
         }
         using (var iv = Open("invade", sk.Seed))
         {
-            iv.WriteLine("year	invader	target	targetIsNation	submitted	proximityAdded	addedToTarget	q" + RationHeader());
+            iv.WriteLine("year	invader	target	targetIsNation	submitted	proximityAdded	addedToTarget	q" + RationHeader() + InvadeGateHeader);
             int ii = 0;
             RationRows.TryGetValue(dp, out var rrows);
             foreach (var (year, invader, target, targetIsNation, submitted, added, addedToTarget) in dip.Invades)
             {
                 string rcols = rrows is not null && ii < rrows.Count ? rrows[ii] : RationBlank();
-                iv.WriteLine(string.Join('	', year.ToString(System.Globalization.CultureInfo.InvariantCulture), invader, target, targetIsNation ? "1" : "0", submitted ? "1" : "0", F(added), F(addedToTarget), WarInvadeQ(dp, ii++)) + rcols);
+                iv.WriteLine(string.Join('	', year.ToString(System.Globalization.CultureInfo.InvariantCulture), invader, target, targetIsNation ? "1" : "0", submitted ? "1" : "0", F(added), F(addedToTarget), WarInvadeQ(dp, ii)) + rcols + InvadeGateCols(dp, ii)); ii++;
             }
         }
         using (var cs = Open("casualty", sk.Seed))

@@ -58,7 +58,7 @@ public sealed class World
     public int Year { get; internal set; }
     public int Quarter { get; internal set; }
     /// <summary>
-    ///  暦を止める以上、時間の経過そのものである量も一緒に止める＝人口動態（出生死亡・局地飢饉）・識字・技術の前進・ 移民・膨張意欲の累積・四半期スナップショット。〔履歴 World.cs#10〕
+    ///  暦を止める以上、時間の経過そのものである量も一緒に止める＝人口動態（出生死亡・局地飢饉）・識字・技術の前進・ 移民・四半期スナップショット。〔履歴 World.cs#10〕
     /// </summary>
     public bool WarmupFrozen { get; internal set; }
     /// <summary>
@@ -1632,9 +1632,9 @@ public sealed class World
 
     // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕
 
-    // (2168) 戦争熱と膨張の意欲（貯める値）を消した＝侵略の門は四半期ごとの陸の余り（Diplomacy.LandSurplusGate）を読む。〔履歴 World.cs#269〕〔履歴 World.cs#270〕
+    // (2193) 戦争熱と膨張の意欲（貯める値）を消した＝侵略の門は四半期ごとの陸の余り（Diplomacy.LandSurplusGate）を読む。〔履歴 World.cs#269〕〔履歴 World.cs#270〕
 
-    // --- 能動侵略（段C・案Y）：戦争熱＋物資（船・兵力）の要件を満たせば、緊張を飛ばして抽象小国へ宣戦。戦争は他国戦争と同一処理 ---
+    // --- 能動侵略（段C・案Y）：陸の余り＋物資（船・糧食）の要件を満たせば、緊張を飛ばして抽象小国へ宣戦。戦争は他国戦争と同一処理 ---
     private const int InvSailId = Catalog.SailingShipId, InvSteamId = Catalog.SteamshipId, InvQuinineId = Catalog.QuinineId;
 
     private double NearestColonyKm(Power t, bool sea = true)   // (1772) sea＝偽は大圏の枝（陸続きの遠征の月数）＝船の要る量は既定の真のまま
@@ -1697,7 +1697,7 @@ public sealed class World
             rest -= plan * per;
         }
     }
-    // (2168) 意欲の値段（InvadeWillCost）を消した＝AI とプレイヤーと画面は CanInvade の 1 本の門を読む。〔履歴 World.cs#273〕
+    // (2193) 意欲の値段（InvadeWillCost）を消した＝AI とプレイヤーと画面は CanInvade の 1 本の門を読む。〔履歴 World.cs#273〕
     internal double InvadeShipReq(Power t) => Coef.InvadeShipsBase * (1 + Coef.DistanceWarDecay * NearestColonyKm(t) / Diplomacy.DistanceNormKm);
 
     /// <summary>
@@ -1713,9 +1713,9 @@ public sealed class World
         if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
         if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝遠征の物資を捨てて「植民地+0」の空振りになる
         if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
-        if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）
-        // (2168) 兵力の比 1.2 の門は陸の余りの門に入れて消した。〔履歴 World.cs#276〕
-        if (!Diplomacy.LandSurplusGate(SelfPower, target, Coef)) { reason = "陸の余りが不足"; return false; }   // (2168) 貯めない陸の余りの 1 本の門（膨張の意欲と兵力の比 1.2 を置き換えた）
+        if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 〔例外 ⑧ A133〕過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）
+        // (2193) 兵力の比 1.2 の門は陸の余りの門に入れて消した。〔履歴 World.cs#276〕
+        if (!Diplomacy.LandSurplusGate(SelfPower, target, Coef)) { reason = "陸の余りが不足"; return false; }
         // 海越え標的のみ船と制海権を要する（B-1）。陸続き標的（南独・満州・朝鮮など近接陸軍国の陸路侵攻）は船・制海権を免除＝距離減衰のみで律速。
         bool seaCrossing = Diplomacy.IsSeaCrossing(SelfPower, target);
         if (seaCrossing)
@@ -1728,12 +1728,22 @@ public sealed class World
         return true;
     }
 
+    /// <summary>(2193) プレイヤーの侵略の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。
+    /// 別の標的か狙いなら置き換え、同じ物をもう一度なら取り消す。戻り値＝予定が残っているか。</summary>
+    public bool PlanInvade(Power target, Colony? interest = null)
+    {
+        if (SelfPower is not { } me) return false;
+        me.PendingInvade = me.PendingInvade is { } p && p.Target == target && p.Interest == interest ? null : (target, interest);
+        return me.PendingInvade is not null;
+    }
+
     /// <summary>
-    /// プレイヤー（UI）とAI（Diplomacy の標的選択）が同じここを通る。〔履歴 World.cs#278〕
+    /// プレイヤー（四半期の歩が予定から）とAI（Diplomacy の標的選択）が同じここを通る。〔履歴 World.cs#278〕
     /// </summary>
     public bool Invade(Power target, Colony? interest = null)
     {
         if (!CanInvade(target, out _)) return false;
+        if (Instruments.On) Instruments.InvadeGateBefore(Diplomacy!, Coef, SelfPower!, target);   // (2193) 門の材料を盤面が動く前に写す（読むだけ）
         if (interest != null) interest.PlayerInterest = true;   // 植民地単位の侵略：狙った州を講和で優先的に取る（複数植民地の勢力で有効）
         if (Diplomacy!.IsSeaCrossing(SelfPower!, target))   // 海越えのみ輸送船を消費（陸続きの陸路侵攻は船を使わない・B-1）
         {
@@ -1772,7 +1782,7 @@ public sealed class World
         return true;
     }
 
-    // 可否＝CanInvade・実行＝Invade の二者に集約した（(2168) 表示の値段 ExpansionCostFor は消した）。〔履歴 World.cs#281〕
+    // 可否＝CanInvade・実行＝Invade の二者に集約した（(2193) 表示の値段 ExpansionCostFor は消した）。〔履歴 World.cs#281〕
 
     // === P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償＝緊張/膨張度の前提なし）===
     /// <summary>P4：現在狙える統一の変体（適格×ナショシェア×必要州が欠け）。null=機運なし（UIボタンの表示ゲート）。</summary>

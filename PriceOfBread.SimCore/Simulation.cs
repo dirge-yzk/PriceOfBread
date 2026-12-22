@@ -1525,7 +1525,7 @@ public sealed class Simulation
     private void QuarterEnd()
     {
         World.Cost[CostLedger.QuarterEndPops] += ActivePopCount();   // 計算量の台帳（診断）：四半期末（技術・制度・政治・社会移動ほか）は POP×国に比例
-        // 止める＝技術の前進・膨張意欲の累積・四半期スナップショット・暦（Quarter/Year/_quarterIndex）。〔履歴 Simulation.cs#175〕
+        // 止める＝技術の前進・四半期スナップショット・暦（Quarter/Year/_quarterIndex）。〔履歴 Simulation.cs#175〕
         bool warm = World.WarmupFrozen;
         // 多国は MultiNationSim の四半期末の共有層が接触を求めてから判定する（同じ関数）。〔履歴 Simulation.cs#177〕
         if (!warm && World.StepsDiplomacy) { Discovery.AdvancePrice(World, World.Coef); Discovery.Step(World, null, World.Coef); }   // StepsDiplomacy〔履歴 Simulation.cs#178〕

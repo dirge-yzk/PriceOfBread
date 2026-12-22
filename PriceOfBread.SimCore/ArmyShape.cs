@@ -56,7 +56,8 @@ public static class ArmyShape
         double maxColSum = 0;
         var unrest = new double[n];
         var landPot = new double[n];
-        var needLp = new double[n];   // (2168) 要る陸を相手の LandPower で配った量（陸の余りの引く項）
+        var needLp = new double[n];   // (2193) 要る陸を相手の LandPower で配った量（陸の余りの引く項・交戦していない相手だけ）
+        var atWar = dip.WarKeySet(); var fronts = dip.FrontCounts();
         for (int j = 0; j < n; j++) landPot[j] = LandPotential(ps[j]);
         for (int j = 0; j < n; j++)
         {
@@ -72,7 +73,7 @@ public static class ArmyShape
                     ps[i].NeedLand += a * landPot[j];
                     ps[i].NeedSea += ax * landPot[j];
                     colL += a + ax;
-                    needLp[i] += (a + ax) * ps[j].LandPower;
+                    if (atWar.Count == 0 || !atWar.Contains(Diplomacy.Key(ps[i], ps[j]))) needLp[i] += (a + ax) * ps[j].LandPower;   // 交戦中の相手は下で戦いの式の押し（FrontPush）を引く＝代わりに置く
                 }
                 if (sumS > 1e-12) ps[i].NeedSea += hrSea[j * n + i] / sumS * ps[j].NavalPower;
             }
@@ -85,7 +86,10 @@ public static class ArmyShape
             double garrisonMen = c.InternalGarrisonPerPop * w.TotalPopulation * unrest[i];
             double q = Cohesion(w, c);
             p.NeedInternal = garrisonMen / System.Math.Max(1e-9, c.SoldiersPerMilitary) * q;
-            p.LandSurplus = p.LandPower - needLp[i] - p.NeedInternal;
+            double foePush = dip.EnemyPush(p, c, fronts), depGarrison = 0;
+            foreach (var d in dip.DependentsOf(p)) depGarrison += dip.SettlementGarrison(d, c);   // 併合した土地は自国の州として NeedInternal が数える・属国の住民はここだけが数える
+            p.LandSurplus = p.LandPower - p.NeedInternal - needLp[i] - foePush - depGarrison;
+            if (ins) Instruments.WarLandSplit(dip, p, needLp[i], foePush, depGarrison);
             p.AttentionColSumMax = maxColSum;
         }
         if (ins) Instruments.ArmyNeed(ps, c, border, fmHome!, fmH!, hrLand, hrCross, hrSea, landPot, unrest);
