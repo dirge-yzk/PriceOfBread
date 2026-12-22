@@ -113,4 +113,45 @@ public class RecruitVacancyTests
         Assert.True(System.Math.Abs(pop1 - pop0) <= 1e-9 * pop0, $"世界の人口が {pop1 - pop0} 動いた");
         Assert.True(System.Math.Abs(m1 - m0) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(m0)), $"世界の基礎貨幣が {m1 - m0} 動いた");
     }
+
+    /// <summary>(2198) c338md MD6（門 T6・台帳 A138）：空席の州の生産性を 0.01 倍にして送り出す州の値打ちが上回る（割増が立つ）盤で、送り出す州だけ・受け入れる州だけに
+    /// 不満度 0.24・闘争度 0.9・犯罪率 0.01 を置いても、動いた人数と支度金がビットで同じ。前提＝割増が正・支度金が正・人数が送り出しの上限より小さい（予算で決まる形）。支度金は予算を使い切る額で決まるので動かない＝見分けるのは人数の側。
+    /// ⚠突然変異〈不満度を戻す〉〈招聘の側だけに掛ける〉で赤。</summary>
+    [Fact]
+    public void MD6_招聘の人数と支度金は不満度と闘争度と犯罪に依らない()
+    {
+        (double Heads, double Paid, string Src) Run(string? unrestAt)
+        {
+            var sim = Board();
+            var (dst, _, a, _) = Setup(sim);
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            {
+                r.CrimeRate = 0; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; }
+                if (r.Name == unrestAt) { r.CrimeRate = 0.01; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill + 0.3; p.Militancy = 0.9; } }
+            }
+            a.ProductivityBonus *= 0.01;
+            a.Markets[Catalog.AdvLaborId].LastShortage = 5.0;
+            dst.RecruitBudget = 1.0;   // 小さい予算＝人数は予算÷1 人の費用で決まる
+            var before = sim.Nations.SelectMany(n => n.World.Regions).ToDictionary(r => r, Spec);
+            double t0 = dst.Treasury.Value;
+            Recruit(sim);
+            var gone = before.Where(kv => Spec(kv.Key) < kv.Value).Select(kv => kv.Key).ToList();
+            var src = Assert.Single(gone);   // 送り出すのは 1 州
+            double heads = before[src] - Spec(src), paid = t0 - dst.Treasury.Value;
+            var c = sim.Coef;
+            Assert.True(heads > 0 && paid > 0, $"前提が崩れた：招聘が起きない（人数 {heads}・支度金 {paid}）");
+            Assert.True(Territory.Opportunity(src, c) - Territory.Opportunity(a, c) > 0.1, "前提が崩れた：割増が立たない");
+            Assert.True(heads < 0.5 * before[src] * c.RecruitMaxFracOfSource.Value, $"前提が崩れた：人数 {heads} が送り出しの上限に近い");
+            return (Spec(a), paid, src.Name);
+        }
+        var calm = Run(null);
+        string recv; { var sim = Board(); recv = Setup(sim).A.Name; }
+        foreach (string at in new[] { calm.Src, recv })
+        {
+            var got = Run(at);
+            Assert.Equal(calm.Src, got.Src);
+            Assert.True(System.BitConverter.DoubleToInt64Bits(calm.Heads) == System.BitConverter.DoubleToInt64Bits(got.Heads) && System.BitConverter.DoubleToInt64Bits(calm.Paid) == System.BitConverter.DoubleToInt64Bits(got.Paid),
+                $"{at} に不満などを置くと招聘が変わる（着いた後の人数 {calm.Heads:R} → {got.Heads:R}・支度金 {calm.Paid:R} → {got.Paid:R}）");
+        }
+    }
 }

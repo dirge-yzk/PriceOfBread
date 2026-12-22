@@ -121,7 +121,7 @@ public static class Territory
     {
         double o = Opportunity(r, c);
         if (Simulation.ConservationProbe && !double.IsFinite(o))
-            Console.Error.WriteLine($"[非有限診断] Territory.Opportunity {r.Name}={o}　pop={r.SumPopulation()} 賃金P={r.WagePremium} 工業={r.TotalIndustrialization} 住居={r.HousingFill} 犯罪={r.CrimeRate} 耕地={r.ArableLand} 生産性={r.ProductivityBonus}");
+            Console.Error.WriteLine($"[非有限診断] Territory.Opportunity {r.Name}={o}　pop={r.SumPopulation()} 賃金P={r.WagePremium} 工業={r.TotalIndustrialization} 住居={r.HousingFill} 耕地={r.ArableLand} 生産性={r.ProductivityBonus}");
         return o;
     }
 
@@ -131,11 +131,10 @@ public static class Territory
         double land = LandFactor(r, r.SumRuralPopulation(), c);
         double wagePull = 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0);
         if (!(pop >= 1.0)) return r.ProductivityBonus * wagePull * land;
-        // (2008) c289mu：失業の率 (1−失業÷人口) を直に掛けない（思想⑨・2 の 80）＝失業の水準は稼ぎ wagePull（失業者の稼ぎ 0 を含む 1 人あたりの稼ぎ）・暮らしの落ち込みは不満度 unrest・行き先の職の空きは JobRoom が数える。
-        double unrest = Politics.AvgRegionDiscontent(r, c);   // (1984) 移りの押しは州の不満度（暮らしの落ち込み）を読む＝闘争度を読まない（上書き 27 (c)・A103・名簿 212 の係数 PushUnrestWeight は消した）
-        double pushPenalty = 1.0 - unrest - c.CrimePushWeight * r.CrimeRate;
+        // (2008) c289mu：失業の率 (1−失業÷人口) を直に掛けない（思想⑨・2 の 80）＝失業の水準は稼ぎ wagePull（失業者の稼ぎ 0 を含む 1 人あたりの稼ぎ）・行き先の職の空きは JobRoom が数える。
+        // (2198) c338md：不満度・闘争度・犯罪を読まない（台帳 A138・名簿 121）。値打ちの中で飢えを数えるのは StayValue・MoveValue の食の充足だけ（国をまたぐ側は流出の上限の緩めにも食の充足が入る＝国をまたぐ移民の作り直し A090）。
         double housingFriction = 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill);
-        return r.ProductivityBonus * wagePull * land * Math.Max(0, pushPenalty) * housingFriction;
+        return r.ProductivityBonus * wagePull * land * housingFriction;
     }
 
     internal static double LandFactor(Region r, double ruralLabor, Coefficients c)

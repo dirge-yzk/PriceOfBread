@@ -339,8 +339,9 @@ public class ConservationTests
         foreach (var n in sim.Nations) n.TelemetryEnabled = false;
         sim.Diplomacy.Log.Enabled = false;
         sim.StepQuarter();
-        // (2008) c289mu：越境の差を新の規則の道（不満度）で作る＝ロシアとスペインの平民の参照点を充足 +1.0 に置く（旧の盤面は直の項＝国ごとの失業の差が差を作っていた・事前登録 m2008 追記 15.）
-        foreach (var n in sim.Nations.Skip(4)) foreach (var p in n.World.AllPops()) if (p.IsCommoner) p.LivingRef = p.NeedFill + 1.0;
+        // (2198) c338md：越境の差を州の生産性で作る＝ロシアとスペインの全ての州を 0.2 倍（移住は不満度を読まない＝台帳 A138）。旧の盤面は (2008) から平民の参照点を充足 +1.0
+        //   （不満度 0.8＝値打ちに ×0.2）で作っていた＝値打ちの落とし方は同じ大きさ。
+        foreach (var n in sim.Nations.Skip(4)) foreach (var r in n.World.Regions) r.ProductivityBonus *= 0.2;
         return sim;
     }
 

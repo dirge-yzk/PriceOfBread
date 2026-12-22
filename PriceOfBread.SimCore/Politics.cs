@@ -86,14 +86,6 @@ public static class Politics
         return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
     }
 
-    /// <summary>(1984) 州の不満度の人口平均（庶民＝<see cref="AvgRegionMilitancy"/> と同じ母集合・式は <see cref="Discontent"/> と同じ）＝移りの押し（Territory.Opportunity）が読む（上書き 27 (c)・A103＝移りは闘争度を読まない）。</summary>
-    internal static double AvgRegionDiscontent(Region r, Coefficients c)
-    {
-        double dis = 0, size = 0;
-        foreach (var p in r.Pops) if (p.IsCommoner) { dis += LivingDiscontent(c, p) * p.Size; size += p.Size; }
-        return size > 1e-9 ? dis / size : 0;
-    }
-
     /// <summary>保持力 Coercion の式（Step が毎四半期 w.Coercion へ書く）。
     /// BaseCoercion × 正統性 × 支払い率（厭戦も戦時も読まない）。</summary>
     internal static double CoercionNow(World w, Coefficients c)

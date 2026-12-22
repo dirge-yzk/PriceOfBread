@@ -713,8 +713,8 @@ public partial class GameViewModel
         }
         if (ownerWorld.EpidemicActiveYears > 0) info.Problems.Add(new MapHoverLine { Text = "疫病 流行中", Brush = HoverWarn, Weight = FontWeight.Bold });
         if (rg.FoodFill < FillWarnThreshold) info.Problems.Add(new MapHoverLine { Text = $"主食不足 {Fmt.Share(1.0 - rg.FoodFill)}", Brush = HoverWarn, Weight = FontWeight.Bold });
-        // 治安（作者指示2026-08-15＝ヘッダーの国スカラーを廃し州ホバーへ）：州別の窃盗率 rg.CrimeRate（Crime.cs が
-        // 移民pushに使う州別値）をエンジン定数だけで治安率へ正規化＝1−率/(CrimeBase×(1+CrimeUrbanWeight))。
+        // 治安（作者指示2026-08-15＝ヘッダーの国スカラーを廃し州ホバーへ）：州別の犯罪率 rg.CrimeRate（Crime.cs が
+        // 毎月書く州別値・読むのは地図だけ＝(2198)）をエンジン定数だけで治安率へ正規化＝1−率/(CrimeBase×(1+CrimeUrbanWeight))。
         // 分母は「秩序0・全都市」の理論最悪率＝新しい魔法数を作らない。悪化した州のみ表示（窃盗n/月の表記は廃止）。
         {
             double crimeCap = ownerWorld.Coef.CrimeBase * (1.0 + ownerWorld.Coef.CrimeUrbanWeight);

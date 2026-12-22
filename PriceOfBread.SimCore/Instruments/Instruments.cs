@@ -1928,9 +1928,17 @@ public static partial class Instruments
         PyMove(src, dst, flowK, true);   // (2054) popyear_s
     }
 
+    /// <summary>(2198) 州の庶民の不満度の人口平均（region_s の列 regionDiscontentShare・庶民の居ない州は 0）。エンジンの不満度の関数を呼ばず、式（参照点−充足の比の正の分×WantWeight・割合の値域）から組む。</summary>
+    static double RegionDiscontentShare(World w, Region r)
+    {
+        double dis = 0, size = 0;
+        foreach (var p in r.Pops) if (p.IsCommoner) { dis += PoliticalQuantities.Clamp01(w.Coef.WantWeight * PoliticalQuantities.Pos(p.LivingRef < 0 ? 0 : p.LivingRef - p.NeedFill)) * p.Size; size += p.Size; }
+        return size > 1e-9 ? dis / size : 0;
+    }
+
     /// <summary>州ごとの行（<c>region</c>＝全ての国の全ての州・四半期の末）と州の間の移民の組（<c>migration</c>＝出る州→入る州の量）。州の空洞化（F1 の線）の読み手 <c>scripts/instruments/hol/an_h2.py</c> が読む。
-    /// 機会の因子（賃金・雇用・押し出し・住居）は旧の注入（<c>u4e/inj_ghost.py</c>）の定義のまま＝雇用は兵士を含む全 pop の失業・押し出しの不穏は全 pop の闘争度の人口加重で、
-    /// 実際の機会（<see cref="Territory.Opportunity"/>＝兵士を除く・<c>Politics.AvgRegionMilitancy</c>）とは違う＝因子の積は <c>opportunityIndex</c> と一致しない（機会そのものは本物）。</summary>
+    /// 機会（<see cref="Territory.Opportunity"/>）＝州の生産性×wageFactor×landFactor×housingFactor（(2198)・人口 1 以上の州＝<c>opportunityIndex</c> を 3 つの因子で割ると州ごとに一定）。
+    /// employmentShare（兵士を含む全 pop の失業から）と regionDiscontentShare（庶民の不満度の人口平均・(2198) で pushFactor から替えた）は機会に入らない＝州の様子を見る列。</summary>
     static void RegionRows(Sink sk, ulong seed, int q, MultiNationSim sim)
     {
         sk.Region ??= Open("region", seed);
@@ -1938,7 +1946,7 @@ public static partial class Instruments
         sk.Xmig ??= Open("xmig", seed);   // Open〔履歴 Instruments.cs#420〕
         if (!sk.RegionHeader)
         {
-            sk.Region.WriteLine("quarter\tyear\tnationIndex\tnation\tregion\ttier\tactiveFlag\tpopulationK\truralPopulationK\topportunityIndex\tholdingFactor\twageFactor\tlandFactor\temploymentShare\tpushFactor\thousingFactor\twagePremium\tarableLand\t"
+            sk.Region.WriteLine("quarter\tyear\tnationIndex\tnation\tregion\ttier\tactiveFlag\tpopulationK\truralPopulationK\topportunityIndex\tholdingFactor\twageFactor\tlandFactor\temploymentShare\tregionDiscontentShare\thousingFactor\twagePremium\tarableLand\t"
                 + "migrationOutKPerQuarter\tmigrationInKPerQuarter\tcrossBorderOutKPerQuarter\tcrossBorderInKPerQuarter\twarIntensity\tfoodFillShare\t"
                 + "earnedPerMonth\t" + RegionProdHeaderText + "\t" + RegionExtraHeaderText);   // 窃盗の受け手の列は (1849) で消した〔履歴 Instruments.cs#421〕
             sk.Migration.WriteLine("quarter\tfromRegion\ttoRegion\tmovedKPerQuarter\trouteKm");   // WriteLine〔履歴 Instruments.cs#422〕
@@ -1968,11 +1976,10 @@ public static partial class Instruments
                 // Territory.Opportunity の写し（(2166) 床は外した）
                 double wage = 1.0 + c.OpportunityWageWeight * (r.WagePremium - 1.0);
                 double emp = pop >= 1.0 ? 1.0 - unemp / pop : 1.0;
-                double push = pop >= 1.0 ? Math.Max(0, 1.0 - Politics.AvgRegionDiscontent(r, c) - c.CrimePushWeight * r.CrimeRate) : 1.0;   // (1984) Territory.Opportunity の押しと同じ（州の不満度）
                 double hous = pop >= 1.0 ? 1.0 - c.HousingMigrationFriction * (1.0 - r.HousingFill) : 1.0;
                 var f = FlowOf(r);
                 sk.Region.WriteLine(string.Join('\t', I(q), I(year), I(i), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(rural),
-                    F(Territory.Opportunity(r, c)), F(Territory.Holding(r, c)), F(wage), F(Territory.LandFactor(r, rural, c)), F(emp), F(push), F(hous), F(r.WagePremium), F(r.ArableLand),
+                    F(Territory.Opportunity(r, c)), F(Territory.Holding(r, c)), F(wage), F(Territory.LandFactor(r, rural, c)), F(emp), F(RegionDiscontentShare(w, r)), F(hous), F(r.WagePremium), F(r.ArableLand),
                     F(f.MigrationOutK), F(f.MigrationInK), F(f.CrossBorderOutK), F(f.CrossBorderInK), F(r.LastWarIntensity), F(foodNeed > 0 ? foodMet / foodNeed : 1),
                     F(earned)) + "\t" + string.Join('\t', RegionProdRow(r).Select(F)) + "\t" + extraRows[r]);   // F〔履歴 Instruments.cs#426〕
                 if (f.MigrationTo is { } to)
