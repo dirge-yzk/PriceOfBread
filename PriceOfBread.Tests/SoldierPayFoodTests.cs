@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2199) c338sp 兵の基本の給与の単価＝募集の 2 階級の〈代金の分〉（売れた労働の代金÷働き盛り・徴兵は÷頭数）＋〈食の分〉（買わずに食べた分の値の和÷頭数）。
 /// 幹部の給与は代金の分だけ（同じ食を 2 回払わない）。請求・定員・空席の所得・計器の 4 か所が同じ単価で揃う。
-/// 事前登録 measurements/m2199_20261222_prereg_sp.txt [3] の T1〜T9。期待は試験の手の式（エンジンの単価の関数を呼ばない）。自給の値（SubsistenceValuePerMonth）は試験が手で置く。
+/// 事前登録 measurements/m2199_20261222_prereg_sp.txt [3] の T1〜T9 と追記 2 の T10。期待は試験の手の式（エンジンの単価の関数を呼ばない）。自給の値（SubsistenceValuePerMonth）は試験が手で置く。
 /// 着手前の木（3df69aa19 の SimCore）でも同じファイルがビルドでき、全部赤（突然変異の表 measurements/m2199_20261222_mutants.txt の μold）。</summary>
 public class SoldierPayFoodTests
 {
@@ -46,10 +46,10 @@ public class SoldierPayFoodTests
     static void Near(double expect, double got, double rel, string what)
         => Assert.True(System.Math.Abs(got - expect) <= rel * System.Math.Abs(expect), $"{what}：{got:R} ≠ 手の式 {expect:R}");
 
-    sealed record Settled(double Claim, double Base, double Cash, double Full, double Train, double Rate, double[] Got, double[] BaseUnit, double[] CashUnit);
+    sealed record Settled(double Claim, double Base, double Cash, double Full, double Train, double Rate, double[] Got, double[] BaseUnit, double[] CashUnit, double Gear);
 
     /// <summary>月の決算 1 回：30 日目の日次の後に食の値を置き（scale 倍）、手の満額を数えてから締める。envelope＝(基本の満額, 代金の分の満額) から器を決める式（null＝器は十分に大きい）・cadre＝幹部の割合。</summary>
-    static Settled Settle(ConscriptionLaw law, double scale, double cadre, System.Func<double, double, double>? envelope = null)
+    static Settled Settle(ConscriptionLaw law, double scale, double cadre, System.Func<double, double, double>? envelope = null, bool equip = false)
     {
         var sim = France(); var w = sim.World; var c = w.Coef; bool keep = law >= ConscriptionLaw.Selective;
         Law(w, law);
@@ -68,7 +68,7 @@ public class SoldierPayFoodTests
         Assert.True(with >= 3 && b > 0 && g > 0, $"前提が崩れた：兵の居る州 {with}・基本の満額 {b}・代金の分の満額 {g}");
         if (envelope is not null)
         {
-            c.MilitaryUpkeepScale = 0;   // 装備の請求を立てない＝基本の残りが幹部へ行く
+            if (!equip) c.MilitaryUpkeepScale = 0;   // 装備の請求を立てない＝基本の残りが幹部へ行く
             c.MilitaryEnvelopeShare = new Share(1.0);
             double one = Military.EnvelopeOf(w, c); Assert.True(one > 0, "前提が崩れた：器が 0");
             c.MilitaryEnvelopeShare = new Share(envelope(b, g) / one);
@@ -77,7 +77,7 @@ public class SoldierPayFoodTests
         sim.StepDayClose(); w.FlushLog();
         var got = new double[n];
         for (int i = 0; i < n; i++) if (size[i] > 0) got[i] = w.Regions[i].Pops[w.Regions[i].SoldierPopIndex].EarnedPerMonth.Value / size[i];
-        return new Settled(w.LastSoldierPayPerMonth.Value, b, g, full, w.MilitaryTrainingFill, w.FiscalFundingRatio.Value, got, bu, cu);
+        return new Settled(w.LastSoldierPayPerMonth.Value, b, g, full, w.MilitaryTrainingFill, w.FiscalFundingRatio.Value, got, bu, cu, w.LastMilitaryClaimPerMonth.Value);
     }
 
     [Fact]
@@ -285,6 +285,20 @@ public class SoldierPayFoodTests
             Near(0.6 * s.Base, s.Claim, 1e-9, $"{law}：請求");
             for (int i = 0; i < s.Got.Length; i++)
                 if (s.Got[i] > 0) Near(s.Rate * 0.6 * s.BaseUnit[i], s.Got[i], 1e-9, $"{law}：州 {i} の兵 1 人の受け取り");
+        }
+    }
+
+    /// <summary>止める線 L2 の読み（fiscal_s の陸と艦の請求の和が兵の給与の請求の 1e-6 倍以下の月）が、器が基本の給与に足りない月に当たり、足りる月に当たらない。</summary>
+    [Fact]
+    public void T10_器が基本の給与に足りない月は装備の請求が0で足りる月は装備の請求が立つ()
+    {
+        foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
+        {
+            var s = Settle(law, 1.0, 1.0, (b, _) => 0.9 * b, equip: true);
+            Near(0.9 * s.Base, s.Claim, 1e-9, $"{law}：足りない月の給与の請求");
+            Assert.True(s.Gear <= 1e-6 * s.Claim, $"{law}：足りない月の装備の請求 {s.Gear}（給与 {s.Claim}）");
+            var t = Settle(law, 1.0, 1.0, (b, _) => 1.1 * b, equip: true);
+            Assert.True(t.Gear > 1e-6 * t.Claim, $"{law}：足りる月の装備の請求 {t.Gear}（給与 {t.Claim}）");
         }
     }
 }

@@ -1,10 +1,10 @@
 """(2199) c338sp 突然変異の台本。
-使い方：python -I -X utf8 mut_sp.py <使い捨ての木（この枝）> <着手前のコミット> <隔離ビルドの道> <出力の表>
+使い方：python -I -X utf8 mut_sp.py <使い捨ての木（この枝）> <着手前のコミット> <隔離ビルドの道> <出力の表> [回す名（mu0 mu10 muold など・無ければ全部）]
 使い捨ての木の SimCore へ突然変異を 1 つずつ入れ、SoldierPayFoodTests と F5（計器の受け取りの比）を回し、赤になった試験の名と文を表に書く。
 μold は使い捨ての木の SimCore だけを着手前のコミットへ戻し、新しい SoldierPayFoodTests を回す（何もしない実装）。
   着手前の SimCore に無い口（RecruitWages の引数・控えの幅）を読む SoldierPayPassThroughTests だけは、着手前の版へ戻す。"""
 import re, subprocess, sys
-T, OLD, ART, OUT = sys.argv[1:5]
+T, OLD, ART, OUT = sys.argv[1:5]; ONLY = set(sys.argv[5:])
 M, S, E, V, C = ('PriceOfBread.SimCore/' + x for x in ('Military.cs', 'Simulation.cs', 'Meritocracy.cs', 'Instruments/InstrumentsSoldierVac.cs', 'Instruments/InstrumentsConscriptTgt.cs'))
 OWN = 'double own = heads > 1e-9 ? food / heads : 0;'
 ADD = 'double v = p.SubsistenceValuePerMonth.Value; if (v > 0) food += v;'
@@ -24,6 +24,7 @@ MUT = [
     ('mu8b 計器 soldiervac_s だけ食の分を足さない', 'F5', [(V, ' + (heads > 1e-9 ? food / heads : 0)', '')]),
     ('mu8c 計器 soldiervac_s だけ幹部の分を足さない', 'F5', [(V, ' + cadre * cash;', ';')]),
     ('mu9 負と NaN の守りを外す', 'T5', [(M, 'if (v > 0) food += v;', 'food += v;')]),
+    ('mu10 給与の後に残る器を引かずに装備へ渡す（止める線 L2 の読みが当たらない形）', 'T10', [(S, 'double equipRoom = Math.Max(0, milEnvelope - payFull * soldierPayFill);', 'double equipRoom = milEnvelope;')]),
 ]
 def rd(p): return open(T + '/' + p, 'rb').read().decode('utf-8')
 def wr(p, s): open(T + '/' + p, 'wb').write(s.encode('utf-8'))
@@ -40,6 +41,7 @@ def run(art):
     return ' '.join(sorted(red)) or '無し', (tail or ['?' + o[-300:]])[-1], '\n'.join(f'{k}：{v}' for k, v in sorted(red.items()))
 rows = []
 for name, want, edits in MUT:
+    if ONLY and name.split()[0] not in ONLY: continue
     orig = {p: rd(p) for p, _, _ in edits}; cur = dict(orig); bad = []
     for p, o, n in edits:
         if cur[p].count(o) != 1: bad.append(o[:40])
@@ -53,7 +55,7 @@ for name, want, edits in MUT:
     rows.append((name, want) + r); print(name, '|', r[0], flush=True)
 try:
     git('checkout', OLD, '--', 'PriceOfBread.SimCore', 'PriceOfBread.Tests/SoldierPayPassThroughTests.cs')
-    rows.append(('muold 着手前の SimCore（何もしない実装）', 'T1〜T9') + run(ART)); print(rows[-1][0], '|', rows[-1][2])
+    rows.append(('muold 着手前の SimCore（何もしない実装）', 'T1〜T10') + run(ART)); print(rows[-1][0], '|', rows[-1][2])
 finally: git('checkout', 'HEAD', '--', 'PriceOfBread.SimCore', 'PriceOfBread.Tests/SoldierPayPassThroughTests.cs')
 with open(OUT, 'w', encoding='utf-8', newline='\n') as w:
     w.write('突然変異\t予言の赤\t見た赤\t件数\n')
