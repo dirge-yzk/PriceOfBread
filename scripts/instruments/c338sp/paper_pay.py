@@ -6,7 +6,8 @@
 # 給与の今の値＝兵の受け取り（基本＋幹部・支払い率の後）÷兵の人数の月の和。後の値＝今の値＋s（どちらの充足も 1 の時の式。充足は下で別に数える）。
 # 席＝conscripttgt_s の器÷(1 人の費用＋国の s) と人口の側の小さい方（国の s は年の平均・四半期ごとに当てる）。
 # 請求＝fiscal_s の claimSoldierPayPerMonth（基本＋幹部）。後の請求＝今の請求＋Σ兵×s。
-# 基本の充足＜1 の数え方：基本の満額≒請求の半分（幹部の割合 1 で両方満額の時）＋Σ兵×s ＞器 の国×四半期。
+# 基本の充足＜1 の数え方（腕の生 --arm）：訓練の充足 0（stock_s）で、四半期の最後の月の兵の給与の請求が器の 98% 以上の国×四半期（基本が器を使い切れば請求＝器・幹部 0。2% は請求と器の時刻のずれの幅＝多めに数える側）。
+# 基本の充足＜1 の数え方（基線の生）：基本の満額≒請求の半分（幹部の割合 1 で両方満額の時）＋Σ兵×s ＞器 の国×四半期。
 import sys, statistics as st
 ARM = '--arm' in sys.argv; A_ = [a for a in sys.argv[1:] if a != '--arm']
 D = A_[0].rstrip('/') + '/'; NS = int(A_[1]) if len(A_) > 1 else 10
@@ -64,6 +65,10 @@ for s in range(1, NS + 1):
             z[0] += 1; z[1] += pb < ct; z[2] += pb < ct + (0 if ARM else sf)
         q = (int(x[ix['monthIndex']]) - 1) // 3
         claim.setdefault((n, q), []).append(float(x[ix['claimSoldierPayPerMonth']])); tot.setdefault((n, q), []).append(float(x[ix['claimTotalPerMonth']]))
+    tf = {}
+    if ARM:
+        for ix, x in rd('stock', s):
+            if x[ix['nation']] in N5 and x[ix['time']][:1] == 'q' and x[ix['time']][1:].isdigit(): tf[x[ix['nation']], int(x[ix['time']][1:])] = float(x[ix['trainingFillShare']])
     for ix, x in rd('conscripttgt', s):
         n = x[ix['nation']]
         if n not in N5: continue
@@ -81,7 +86,7 @@ for s in range(1, NS + 1):
         if c and env > 0:
             c0 = sum(c) / len(c); add = 0.0 if ARM else SF[n, y]
             if y in YS: put('請求÷器 今 %', n, y, 100 * c0 / env); put('請求÷器 後 %', n, y, 100 * (c0 + add) / env); put('国の請求の増え %', n, y, 100 * add / (sum(tot[n, q]) / len(tot[n, q])))
-            bad = ((c0 - SF[n, y]) / 2 + SF[n, y] if ARM else c0 / 2 + add) > env
+            bad = (tf.get((n, q), 1.0) == 0 and c[-1] >= 0.98 * env) if ARM else c0 / 2 + add > env
             if y > 1801:
                 nq1801 += 1; low1801 += bad
                 if bad: low_by[n, s] = low_by.get((n, s), 0) + 1
