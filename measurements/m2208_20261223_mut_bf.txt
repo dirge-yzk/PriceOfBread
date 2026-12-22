@@ -1,0 +1,45 @@
+(2208) c340bf 突然変異と 2 つの木の記録（道具 scripts/instruments/c340bf/mut.sh・mutate.py・使い捨ての木 wt_c340bf_y＝origin/main b1682ae19 に書き換えた試験 2 ファイルを置いた物）
+
+[A] 2 つの木（BuildFillSignalTests と DiscoveryClockTests の 12 本）
+ 書き換える前の試験：今の参照の木 12 緑・新しい参照の木 2 赤
+   F2：前提の埋まり 高 0.0088575 低 0.0088606（宝飾 産出 0.36125/0.36125 充足 1/1）
+   電動機：蒸気機関の技師が A を変える国が少なすぎる（2）
+ 書き換えた後の試験：今の参照の木 12 緑・新しい参照の木（origin/c335rf の SimCore 3 ファイルの差分＋OpenRecipeTableTests の 1 行）12 緑
+
+[B] 突然変異（下が出力そのまま）
+ M1 信号の儲けを能力で数える → F2 赤（予言どおり）。赤にしたのは手の式の Assert（期待 0.015752・実際 0.163664）。
+    向きの Assert（sb＜sa）は、この変異では両方がほぼ同じ値になるので単独では赤にならない＝手の式の 2 行が要る。F1・F3 も赤。
+ M2 点数に埋まりの掛けを戻す → F1 赤・M2b 上流の口へ戻す → F3 赤（前からの番人は生きている）
+ M3 電動機の親に蒸気機関の財を足す → 電動機の試験 赤（日本 16.9444≠14.1391）
+
+== base  差分 
+テストの合計数: 12     成功: 12
+== M1  差分  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F2_埋まりの低い工場は月の駆動で信号の率も低い [4 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 12 decimal places
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F1_信号が同じなら埋まりが違っても点数は同じ [164 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 12 decimal places
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F3_上流の口の点数も埋まりを掛けない [135 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 9 decimal places
+テストの合計数: 12     成功: 9     失敗: 3
+== M2  差分  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F1_信号が同じなら埋まりが違っても点数は同じ [65 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 15 decimal places
+テストの合計数: 12     成功: 11     失敗: 1
+== M2b  差分  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.BuildFillSignalTests.F3_上流の口の点数も埋まりを掛けない [110 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+テストの合計数: 12     成功: 11     失敗: 1
+== M3  差分  1 file changed, 1 insertion(+)
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.W0がゼロなら世界の合計を読まず_415の式のまま [1 s]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.電動機の親の産業は蒸気機関の財を足さない今の規則 [376 ms]
+  エラー メッセージ:
+   日本 電動機：技術力 16.944444444444443 ≠ 14.139072847682119（A蒸気=6・A旧=1）
+テストの合計数: 12     成功: 10     失敗: 2
