@@ -142,3 +142,8 @@ Tests.Ui: PlayHarnessTests・PlayHarnessTp1674Tests。
 6. 計器の列: warentry_s に lsLandPower・lsNeedInternal・lsNeedLand・lsFoePush・lsDepGarrison（どれも最後に余りを求めた時の値＝和が余りに合う）・fronts・gateEvals・gateOpen・sumGateLeft・sumGateRight、invade_s の右端に landSurplus・projection・resistance・tension・tensionNoThreat。sh_projFail・sh_projPass は消えた。
 7. 直していない食い違い（報告に書く）: 属国の AI は侵略しないが、属国のプレイヤーは予定を置ける（着手前からの非対称・DiplomacyAI の〈宗主が無い国だけ〉の条件は AI の枝だけ）。
 8. 計算量の宣言の表（WriterRatchetTests）は後半のフルスイートの実測で取り直す（★(749)）。
+
+== 追記 2（走査の束と画面の試験 368 本の後・反証役の前） ==
+1. 走査の番人の赤 1（予言の外）: OnDoubleReadScanTests＝World.Invade が Instruments.On を 2 回読んだ。門の材料を写す口を既にある 1 回の読みの中へ移した（計器だけ・エンジンの式は同じ）。
+2. 計算量の宣言の表 5 行（★(749) 軌道の件数の写し・1 種 40 四半期の実測・合流が合わせた木で取り直す）: 建設の見た生産者 3,302→3,931／請求の見た生産者 1,124→1,361／中身の無い生産者 148,911→156,317／中身の無い市場 1,625,273→1,660,765／覇権の判定の国×国 2,215,372→15,859,894。
+3. 読み: 覇権の判定は開戦のたびに同盟の参戦の閾値が呼ぶ＝この 1 種の最初の 10 年で参戦の判定が約 7 倍。前の形は同じ試験で 2,306,331→9,798,806（約 4 倍）だった＝開幕 10 年の開戦は前の形より少なくならない恐れがある〈推測〉。予言〈127.4 回より減る〉は外れるかもしれない。件数は止める線でない（版 5・A042・A113）ので式も係数も動かさず、合流の M の記録の先頭で読む。時間の効きは 1 件 0.0047 µs＝1 種あたり 0.1 秒に届かない。

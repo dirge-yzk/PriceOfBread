@@ -1743,7 +1743,6 @@ public sealed class World
     public bool Invade(Power target, Colony? interest = null)
     {
         if (!CanInvade(target, out _)) return false;
-        if (Instruments.On) Instruments.InvadeGateBefore(Diplomacy!, Coef, SelfPower!, target);   // (2193) 門の材料を盤面が動く前に写す（読むだけ）
         if (interest != null) interest.PlayerInterest = true;   // 植民地単位の侵略：狙った州を講和で優先的に取る（複数植民地の勢力で有効）
         if (Diplomacy!.IsSeaCrossing(SelfPower!, target))   // 海越えのみ輸送船を消費（陸続きの陸路侵攻は船を使わない・B-1）
         {
@@ -1756,7 +1755,7 @@ public sealed class World
             }
         }
         var rations = InvadeRations(target); bool ins = Instruments.On;   // 遠征軍が携行糧食を食う（全侵略）＝(1772) 糧食の財を値段÷生き残りの安い順に買う
-        if (ins) Instruments.InvadeRationsBefore(Diplomacy!, this, rations.Months, rations.Req);
+        if (ins) { Instruments.InvadeGateBefore(Diplomacy!, Coef, SelfPower!, target); Instruments.InvadeRationsBefore(Diplomacy!, this, rations.Months, rations.Req); }   // (2193) 門の材料＝ここまでに動いたのは船の在庫だけ（余り・投射・抵抗・緊張は読まない）
         BuyRations(rations.Req, rations.Months);
         if (ins) Instruments.InvadeRationsAfter(Diplomacy!, this);
         if (target.RequiresQuinine)   // 熱帯（マラリア）標的：防護に要るキニーネは「養う遠征軍と同規模」＝糧食の要る量を流用（曝露＝物理）。未防護の兵が既存の疫病致死率で死ぬ＝マラリア専用倍率を置かない

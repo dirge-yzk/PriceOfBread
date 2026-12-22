@@ -124,7 +124,7 @@ public static partial class Instruments
     internal const string InvadeGateHeader = "\tlandSurplus\tprojection\tresistance\ttension\ttensionNoThreat";
     const string InvadeGateBlank = "\tnan\tnan\tnan\tnan\tnan";
     static string InvadeGateCols(Diplomacy d, int i) { var st = WarOf(d); return i < st.InvadeGate.Count ? st.InvadeGate[i] : InvadeGateBlank; }
-    /// <summary>(2193) World.Invade の頭（門を通った直後・盤面が動く前）：余り・投射・抵抗・緊張・脅威を除いた緊張を計器の側で組んで持つ。</summary>
+    /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張を計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)
     {
         if (!Tg.War) return;
