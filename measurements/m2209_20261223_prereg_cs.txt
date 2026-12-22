@@ -140,3 +140,4 @@
     直した試験は着手前の木と線の木のどちらでも緑。最後通牒の答えを抜く・待ちが立っていても進める、の 2 つの突然変異で赤（measurements/m2209_20261223_mutants_wait.txt・台本 mut_wait.py）。
 (c) 触ったファイルの足し（持ち物の外）：PriceOfBread.Tests.Ui/PlayHarnessTests.cs・PriceOfBread.Tests/WriterRatchetTests.cs・PriceOfBread.Tests/NationalConsciousnessRemovedTests.cs。
 (d) 追記 2 (c) の突然変異：対照は緑、2 つとも赤＝予言どおり（公教育 0.0445 対 宗教教育 0.0737、同じ法なら 0.0737 対 0.0737）。
+(e) 直した後、赤だった 3 クラスだけを木 35c9bb407 で回し直した：WriterRatchetTests と NationalConsciousnessRemovedTests 71/71 緑・PlayHarnessTests 51/51 緑。名簿は purge_touch.py の 47 行と purge.tsv の 47 行で欠け 0・余り 0。
