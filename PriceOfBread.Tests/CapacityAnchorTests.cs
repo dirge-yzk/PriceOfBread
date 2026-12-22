@@ -107,7 +107,7 @@ public class CapacityAnchorTests
     public void 本国を失った残りの国は人口の段が土地の扶養力で回る()
     {
         // 旧（錨 pop − PopulationDelta）は本国を失っても 1783 年の錨 3218.4 のまま＝下限 0.3×錨 の 965.52 以上の扶養力が残った。今は錨 0・扶養力は Σ耕地で決まる。
-        // 新：錨 0・扶養力は Σ耕地で決まる（LandAnchorCapacityWeight=1）。人口の段は飛ばない
+        // 新：錨 0・扶養力は Σ耕地で決まる（耕地の錨は常に効く＝(2190) で係数を焼き込んだ）。人口の段は飛ばない
         var on = PortugalRemainder(); var wn = Of(on, "ポルトガル");
         double arable = wn.Regions.Sum(r => r.ArableLand);
         Assert.True(arable > 1 && arable < 1e8, "前提：植民地の州の耕地は有限");
@@ -118,6 +118,27 @@ public class CapacityAnchorTests
         Assert.True(wn.DiagCapacity > 0 && wn.DiagCapacity < 0.3 * 3218.4, $"扶養力 {wn.DiagCapacity} が土地で決まらない");
         Assert.NotEqual(p0, wn.TotalPopulation);                                    // 凍っていない（出生と死が動いた）
         Assert.True(double.IsFinite(wn.TotalPopulation));
+    }
+
+    /// <summary>(2190) c336pg：耕地の錨 capacityBaseline += max(0, Σ耕地 − capacityBaseline)（係数 LandAnchorCapacityWeight 1.0 の焼き込み）を、耕地の和が基準の上・下の盤で手の式とビットで比べる。
+    /// 手の式の cb0 は Diag の値（錨の和・食料の比）と係数から組む＝cb0 ＋ max(0, 耕地の和 − cb0)。上の盤は州の耕地 ×100・下の盤は ×0.01。耕地の錨の行を消すと上の盤が赤。</summary>
+    [Theory]
+    [InlineData(100.0)]
+    [InlineData(0.01)]
+    public void 耕地の錨は基準の上では押し上げ下では動かさない_手の式とビットで同じ(double arableScale)
+    {
+        var sim = Two("イギリス", "フランス"); var w = Of(sim, "フランス");
+        foreach (var r in w.Regions) if (r.ArableLand < 1e8) r.ArableLand *= arableScale;
+        sim.Nations.First(n => n.World == w).DemographicStep();
+        double baseline = w.DiagAnchorBaseline, arable = w.DiagLandAnchor;
+        double foodAnchor = baseline * Math.Max(0.3, w.DiagFoodRatio);
+        double cb0 = baseline + sim.Coef.CapacityFromFoodOutput * (foodAnchor - baseline);
+        double want = cb0 + Math.Max(0, arable - cb0);
+        Assert.True(baseline > 0 && arable > 0, "前提：錨と耕地が有る国");
+        if (arableScale > 1) Assert.True(arable > cb0, $"前提：上の盤は耕地 {arable} が基準 {cb0} を上回る");
+        else Assert.True(arable < cb0, $"前提：下の盤は耕地 {arable} が基準 {cb0} を下回る");
+        Assert.Equal(BitConverter.DoubleToInt64Bits(want), BitConverter.DoubleToInt64Bits(w.DiagCapacityBaseline));
+        if (arableScale > 1) Assert.NotEqual(BitConverter.DoubleToInt64Bits(cb0), BitConverter.DoubleToInt64Bits(w.DiagCapacityBaseline));   // 押し上げが働いた
     }
 
     /// <summary>(1192) c119kf：扶養力の床（0.3×錨）を消した番人。扶養力は UrbanCapacityPenalty の一次式（扶養力＝基準×(…−penalty×都市の割合)×労働時間）なので、

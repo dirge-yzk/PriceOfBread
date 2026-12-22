@@ -39,7 +39,6 @@ InterventionMotiveRatio	1	重み	-	-	-
 FoodAnchorNetImport	1	重み	-	-	-			
 DiffusionWeight	1	重み	-	-	-			
 RentProtectionWeightCoef	1	重み	-	-	-			
-LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
 ModernizationCostGdpShare	1	重み	-	-	-			
