@@ -1928,11 +1928,11 @@ public static partial class Instruments
         PyMove(src, dst, flowK, true);   // (2054) popyear_s
     }
 
-    /// <summary>(2198) 州の庶民の不満度の人口平均（region_s の列 regionDiscontentShare・庶民の居ない州は 0）。</summary>
+    /// <summary>(2198) 州の庶民の不満度の人口平均（region_s の列 regionDiscontentShare・庶民の居ない州は 0）。エンジンの不満度の関数を呼ばず、式（参照点−充足の比の正の分×WantWeight・割合の値域）から組む。</summary>
     static double RegionDiscontentShare(World w, Region r)
     {
         double dis = 0, size = 0;
-        foreach (var p in r.Pops) if (p.IsCommoner) { dis += Politics.Discontent(w, w.Coef, p) * p.Size; size += p.Size; }
+        foreach (var p in r.Pops) if (p.IsCommoner) { dis += PoliticalQuantities.Clamp01(w.Coef.WantWeight * PoliticalQuantities.Pos(p.LivingRef < 0 ? 0 : p.LivingRef - p.NeedFill)) * p.Size; size += p.Size; }
         return size > 1e-9 ? dis / size : 0;
     }
 

@@ -120,3 +120,11 @@
 (f) 低〈列 regionDiscontentShare がエンジンの Politics.Discontent を呼ぶ〉→ 直さない。門 1 はこの列を読まず、読むのは記録だけ。手で組む形へは、次に計器を触る線で替える。
 (g) 低〈機能の台帳 S13-15 の錨〉→ Territory.cs:128 へ直した。〈s13_reread.py・overlap.py・overlap2.py が消えた列を名指す〉→ 今は呼ばれない台本なので直さない（記録だけ）。
 (h) 直しのコミット ce77497c2 の SimCore の差は注 1 行だけ＝追記 1 (h) の短い走りの SOURCE-HASH とは違うが、式は同じ。
+
+== 追記 3（後半・1 回目のフルスイートの赤と直し・M の前・2026-12-22）門・母集合・読み方は変えていない ==
+(a) 1 回目のフルスイート（木 c7579b6c7・D:/PoB_work/c338md_suite）：和 4,391 で赤 1 本＝DiscontentReaderTests〈Politics.Discontent の呼び手の本数がファイルごとに増えていない〉。FullLength 6・savetest・leakhunt は緑。
+    原因＝計器の新しい列 regionDiscontentShare がエンジンの Politics.Discontent を呼んでいた（Instruments.cs=1 が増えた）。[9] の予言〈書き手の数・二度読みの表・.Value の数は動かない〉がこの番人を挙げ落とした＝予言の外れ。
+(b) 直し：番人の表は取り直さない（予言に無いので README §4 で許されない）。追記 2 (f) で〈直さない〉とした列の中身を、エンジンの関数を呼ばず式（(参照点−充足の比) の正の分×WantWeight・割合の値域）から組む形へ替えた（README §2）。追記 2 (f) は取り消す。
+    挙動の式（Territory.Opportunity）は触っていない。変えたのは Instruments.cs の関数 1 つと注。行の数は同じ。
+(c) 確かめ：1 種 60 四半期の region_s・secession_s・dcont_s が、直す前の生（追記 1 (h)）とバイトで同じ（SOURCE-HASH b2c3c3280a67ed92）。固定の束と走査の束・DiscontentReaderTests・InstrumentsTests 317 本緑。
+(d) SimCore が変わったので、フルスイートを最後の形で回し直す。
