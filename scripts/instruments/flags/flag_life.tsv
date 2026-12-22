@@ -38,7 +38,6 @@ ElectionBribePovertyWeight	0	重み	-	-	-	残す		12-11 棚卸し 3-3. 重み（
 InterventionMotiveRatio	1	重み	-	-	-			
 FoodAnchorNetImport	1	重み	-	-	-			
 DiffusionWeight	1	重み	-	-	-			
-IsolationExportWeight	1	重み	-	-	-			
 RentProtectionWeightCoef	1	重み	-	-	-			
 LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			

@@ -28,12 +28,12 @@ public sealed partial class InternationalMarket
     internal static double SellerReach(double access, double tariff, Coefficients c)
     {
         double a = access;
-        if (c.IsolationExportWeight > 0) a *= IsolationExportFactor(tariff, c);
+        a *= IsolationExportFactor(tariff);
         return a;
     }
 
-    private static double IsolationExportFactor(double tariff, Coefficients c)
-        => System.Math.Max(0, 1.0 - c.IsolationExportWeight * System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
+    private static double IsolationExportFactor(double tariff)
+        => System.Math.Max(0, 1.0 - System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
     // (1845) c251ik 休眠の探しの順番の札の鍵＝名の FNV-1a 32（州の鍵と財の鍵が同じ式）。財の鍵は財の名から作る＝財の番号を詰めても各財の番の四半期は変わらない
     internal static uint IdleNameKey(string name) { uint h = 2166136261u; foreach (char ch in name) h = (h ^ ch) * 16777619u; return h; }

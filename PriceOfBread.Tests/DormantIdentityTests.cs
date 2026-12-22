@@ -252,6 +252,7 @@ public class DormantIdentityTests
     private static readonly string[] RetiredFields =
     [
         "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
+        "IsolationExportWeight",   // (2190) c336pg：値 1 の係数の焼き込み＝高関税は輸出も閉じる max(0, 1−t²) は常に効く（番人は InstrumentColumnTests・名簿 184）
         "UrbanFlowReal",   // (2134) c322ua：農村→町の移る値打ちの旗（既定 0・1 の道は 3 回採らず）の始末＝1 の道を消し現金のシグモイドが本体（腕 Z 恒等・名簿 42 行）
         "CapitalHeadroomFromReturn",   // (1588) c180hb：(1581) c179hr の焼き込み＝外資の余地は常に 目標×設備の収益の持ち分（旧の max(0, 目標−国の平均の工業化度) の枝は消えた・番人は CapitalHeadroomReturnTests）
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
