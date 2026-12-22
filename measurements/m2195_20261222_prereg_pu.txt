@@ -1,0 +1,18 @@
+事前登録 (2195) c337pu 恒等・一掃の名簿 451・35（載せ直し・一部＝保留 c336pg の 5 項のうち 2 項）
+基線 m2192・木 6b0e3d25d。材料は枝 origin/c336pg の f2ca49666（項 3）・98f370a45（項 4）。前の形との違いは末尾。
+
+[1] 恒等・予言 0（測った種で一致を合流の腕 Z で見る）。計器の列は動かない。
+[2] 消す物と残す物
+  消す 名簿 451：FactoryEquipment.cs:219 Dismantle(Producer, double)。読み手の grep（origin/main 6b0e3d25d）＝SimCore 0（定義のみ）・Runner 0・App 0・Display 0・Tests.Ui 0・scripts 0・Tests 2（FactoryEquipmentTests.cs:312・:319＝専用の試験 1 本の中だけ）・POB_COEF 0・SaveGame 0。measurements と docs は文章での言及のみ（コードの呼びではない・歴史の記録なので消さない）。
+  消す 試験 FactoryEquipmentTests 国営の休止中の設備の廃棄は民間の持分を動かさない（Dismantle だけを固定する旧の経路だけの試験・★(743) の削除）。
+  消す 名簿 35：Ideology.cs:33 の局所の別名 mil（= disc）。Ideology.cs の中だけ（読み手は 33・36・45〜48・56 の 7 行）。disc に畳む。掛ける順・足す順は変えない（名の置き換えだけ・値は同一の変数）。
+  残す：FactoryEquipment.cs:321 付近の InSet（違反の束う の持ち物）・名簿 475・376・473・487・488・534〜538・184・186・347（他の線・次の波）。
+  他の線との重なり：線 we（戦争・属国・領土・軍）・cn（運河）とファイルは重ならない（Ideology.cs・FactoryEquipment.cs・FactoryEquipmentTests.cs・RetiredNameRosterTests.cs の自分の行だけ）。
+[3] 足す試験と突然変異
+  足す：RetiredNameRosterTests.Roster に 1 行（DeletedDm2195＝FactoryEquipment.Dismantle の宣言と呼びの字・非コメント行だけを数える＝注・docs の言及に当たらない）。許可は 0 行（Allowed に行を足さない）。--tests-delta −1（消す試験 1 本・足す行は既存の番人の表の行）。
+  突然変異：(a) Dismantle の宣言を戻す→名簿の番人（RetiredNameRosterTests）が赤。(b) Ideology.cs の disc を 0 にする→思想の試験が赤（前の回は DiscontentSplitTests〈不満度が上がると闘争度が同じでも思想のシェアが動く〉）。今の木で取り直し measurements/m2195_20261222_mut_pu.txt へ。
+  件数の予言：Dismantle の字は SimCore・Tests で 0（宣言も呼びも）。mil の字は Ideology.cs で 0。
+[4] 合流の腕 Z に渡す宣言：--tests-delta -1
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+前の枝との違い：①名簿の番人の行を足す（前の枝には無かった）。②purge_touch の出力を番号ごとの表にして measurements へコミットする（前の保留の理由）。③突然変異の記録を今の木で取り直してコミットする。④フルスイートは今の木で回し直す。
