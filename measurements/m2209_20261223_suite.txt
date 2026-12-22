@@ -1,0 +1,39 @@
+# (1426) split suite 木=/d/PoB_work/wt_c340cs HEAD=3a9a49c1c 2026-12-23 05:33:31
+list-tests Tests(Category!=FullLength)=4050 分け: H1=36 H2=95 I1=325 I2=434 T1=278 T2=193 R=2689 分けの和=4050 自動の拾い=80 Tests.Ui=387 和=4437 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 11 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 712 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 9 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 580 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 11 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 701 秒
+Tests I2 rc=1 失敗!   -失敗:     4、合格:   430、スキップ:     0、合計:   434、期間: 11 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 714 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   278、スキップ:     0、合計:   278、期間: 15 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 935 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   193、スキップ:     0、合計:   193、期間: 15 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 944 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2685、スキップ:     3、合計:  2689、期間: 14 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 854 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 945 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1119 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 6147) [7 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 52, declared: 369676) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2054) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 17667658) [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [376 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   386、スキップ:     0、合計:   387、期間: 4 m 14 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 262 秒
+  失敗 PriceOfBread.Tests.PlayHarnessTests.時間を止める待ち_Runは待ちが立っていると進めず_答えの決定を適用してから進む [31 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 5 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 359 秒
+savetest・leakhunt 壁 538 秒
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 325・合格 325・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 430・失敗 4・スキップ 0
+trx tests_T1.trx：合計 278・合格 278・失敗 0・スキップ 0
+trx tests_T2.trx：合計 193・合格 193・失敗 0・スキップ 0
+trx tests_R.trx：合計 2689・合格 2685・失敗 1・スキップ 3
+trx ui.trx：合計 387・合格 386・失敗 1・スキップ 0
+和：合計 4437・合格 4427・失敗 6・スキップ 4
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.PlayHarnessTests.時間を止める待ち_Runは待ちが立っていると進めず_答えの決定を適用してから進む;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 17667658);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 6147);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 52, declared: 369676);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2054)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 4437・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-23 05:54:12

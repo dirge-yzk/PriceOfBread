@@ -679,7 +679,8 @@ public class PlayHarnessTests
             Assert.Contains("この呼び出しで進めた期間（", stopped); Assert.Contains(" から 0 四半期・", stopped);   // (450) 一歩も進めなくても期間の節は出る（0 四半期と名乗る）
             using (var fs = System.IO.File.OpenRead(state)) Assert.Equal(q0, QuarterIndex(SaveGame.Load(fs).Nations[pi].World));   // 保存した世界の暦も進んでいない
 
-            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "decision.txt"), "!ultimatum 受諾" + (char)10 + "MilitarySpendingTarget=0.5" + (char)10 + "ArmyUpkeepTarget=0.9" + (char)10, new System.Text.UTF8Encoding(false));
+            // (2209) c340cs 軌道に依る前提の直し：待ちは盤に置いた最後通牒の 1 つだけ＝同盟国の英が仏と始める戦争の参戦要請には置き答え（断る 全て）を渡す。着手前の木は英仏の開戦が 1 四半期あとで、要請が 2 四半期の内に届かなかっただけ
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "decision.txt"), "!ultimatum 受諾" + (char)10 + "!callarms 断る 全て" + (char)10 + "MilitarySpendingTarget=0.5" + (char)10 + "ArmyUpkeepTarget=0.9" + (char)10, new System.Text.UTF8Encoding(false));
             Assert.Equal(0, PlayHarness.Run(["play", dir, "日本", "2", "1789"]));
             string moved = System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "report.txt"));
             Assert.StartsWith("=====", moved);                                   // 答えれば止めの行は出ない
