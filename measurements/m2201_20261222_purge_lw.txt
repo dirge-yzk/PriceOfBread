@@ -1,0 +1,31 @@
+# (2201) c338lw purge_touch.py の全行（基準 3df69aa19・HEAD は報告の枝の頭）。番号	名	消した／消さない理由
+行数 29（purge_touch の見出し 29 行・うち 消した 0・消さない 29）
+4	Industrialization	消さない：試験が UtilityAgent.GateAllLawTargets を呼ぶ名の一致だけ（AI の側と比べるため）。名簿の値そのものは読まず触れない。乗せる先は名簿の線（挙動）で、この線の外
+14	Satisfaction	消さない：試験が UtilityAgent.GateAllLawTargets を呼ぶ名の一致だけ（AI の側と比べるため）。名簿の値そのものは読まず触れない。乗せる先は名簿の線（挙動）で、この線の外
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	消さない：試験が政治資本の盤（MandateSpent・PoliticalCapitalMax）を置いて読むだけ。式は触れず、挙動の線の持ち物なのでこの線の外
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	消さない：試験が政治資本の盤（MandateSpent・PoliticalCapitalMax）を置いて読むだけ。式は触れず、挙動の線の持ち物なのでこの線の外
+113	ConcedeTensionTarget	消さない：PlayFacts.cs の LeverTop→LeverRange の差分の近傍。ConcedeTensionTarget の欄・式は触れていない。挙動の線の外
+236	TariffFloor	消さない：画面なしの命令の関税の幅が TariffFloor を読むだけ（画面の幅と同じにする）。値・式は触れていない。名簿 236 の持ち主の線の外
+263	WelfareRevenueShare	消さない：FiscalTables.cs の差分は InterestLeverEnabled の private→internal 1 語（名の公開だけ）。WelfareRevenueShare の式・値に触れていない。挙動の線の外
+280	ConscriptionPreWar	消さない：PlayFacts.cs の差分の近傍の行で、ConscriptionPreWar には触れていない。戦争の作り直しの線の外
+282	Mobilized の機構の書きと軍の直の読み	消さない：試験の戦争の盤が Mobilized = true を置く既存の 1 行（読み書きは試験の前提づくり）。機構は触れていない。戦争の作り直しの線の外
+321	Colony.PlayerInterest	消さない：PlayHarness.cs の差分の近傍の行で、Colony.PlayerInterest には触れていない。戦争の作り直しの線の外
+360	TariffCeil・InterestCeil（つまみの上の端）	消さない：画面なしの命令の幅が TariffCeil・InterestCeil を読むだけ（つまみの端は作者の答え待ちで、この線の入れない物）。値は動かさない。つまみの幅の線の外
+363	行政費・社会保障・年金の式の写し	消さない：FiscalTables.cs の差分は名の公開 1 語だけで、行政費・社会保障・年金の式の写しには触れていない。財政の請求の写しの線の外
+383	DebtGrip の Clamp01	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+412	海外資本の割合 Clamp01(CapitalAbroad÷月の名目 GDP)＝在庫と月の流れの単位	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+433	国選びの重荷 Clamp01((州＋植民地＋3×c.Industrialization)÷25)	消さない：名 Clamp01 の一致は差分の周りの語（この線は Clamp01 を足しも消しもしない）。式・係数に触れていない。挙動の線なのでこの線の外
+505	資本の移動を縛る法を国際資本の段が読まない（CapitalControlLaw・CapitalCon	消さない：試験の盤が CapitalControlLaw = false を置く前提づくりと、InterestLeverEnabled の名の公開だけ。国際資本の段の読みは触れていない。名簿 100・101・127・202・343 の束の外
