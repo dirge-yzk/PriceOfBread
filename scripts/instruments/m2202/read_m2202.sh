@@ -1,3 +1,4 @@
+# (2202) 採った後に既定を基線 m2202 へ直した（NGB＝ng2202_20261222:m2202M・RMD＝measurements/m2202_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2202/base_ins）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt。a11 の region_s は旧の列 pushFactor・soldiervac_s は旧の意味の seatPayRate）を渡す。前の挙動の線の段は CHECKUP=1 の並びへ移して使う。
 # (2202) 合流（波338）の読み手（m2197/read_m2197.sh の写し・この回の M は m2197 の既定で回す）。変えた所：前の挙動の線の段 we_gate・canal を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mig_gate（c338md/read_md.py gate＝門 1）・mig_rec・mig_rec_base（同じ台本の rec）・sp_pay（c338sp/paper_pay.py --arm＝止める線 L2 と記録）・pay_other（m2202/pay_other.py＝5 か国の外の国の訓練と装備と艦・記録）を足した。
 # (2197) 採った後に既定を基線 m2197 へ直した（NGB＝ng2197_20261222:m2197M・RMD＝measurements/m2197_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2197/base_ins・段 canal の基準の側の行も 1176〔環境 CANLINE_BASE〕）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt。段 we_gate も読むなら warentry_s・score_s・warband_s・peaceva_s を足す）を渡す。
 # (2197) 合流（波337）の読み手（m2192/read_m2192.sh の写し・この回の M は m2192 の既定で回す）。変えた所：前の挙動の線の段 dr_head・lines2192 を CHECKUP=1 の並びへ移し、この回の挙動の線の段 we_gate（c332we/gate_we.py）と canal（c337cn/read_canal.py・運河の払いの行は基線 1168・腕 CANLINE 既定 1176）を記録の組に足した（どちらも門ではない・門は単体の試験）。段 invreason は warentry_s の消えた列を読むので並びから外した。基準の成績表の道を段へ渡すために CARD と BCARD を export に足した。
@@ -150,8 +151,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2197_20261222:m2197M}
-RMD=${RMD:-measurements/m2197_20261222}
+NGB=${NGB:-ng2202_20261222:m2202M}
+RMD=${RMD:-measurements/m2202_20261222}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

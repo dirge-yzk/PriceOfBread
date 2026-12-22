@@ -1,0 +1,94 @@
+# statkit seedtab タグ=M 成績表=b10_M_10.txt 種=1..10
+# 照合 6 戦争の数の和＝wars.txt の TOTAL：緑（7364 / 7364）
+# 照合 5 戦争の数の和＝warcount の W1（腕）：緑（7364 / 7364）
+# 照合 8 英の国債の不履行が 0 でない種の数＝stop906 の〈不履行のあった種〉：緑（0 / 0）
+# 照合 7 国債の不履行の国の和＝natcount の SUM の defaults_arm：緑（1 / 1）
+# 照合 9 空洞化の件の和＝hol_v4 の〈ピークの1/10 未満: n 件〉：緑（0 / 0）
+# 照合 10 人口の跳びの行の和＝popjump の B の見出しの〈行 n〉：緑（0 / 0）
+# 照合 2 成績表の sha256 が args.txt の CARD と一致
+# 照合 1・3・4：緑（起点 1・ハーネス不合格 3/10・exact と near の平均は〈揺れ:〉と 0.1 以内で 10 種）
+M	1	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	2	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	3	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	4	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	5	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	6	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	7	harness_fail	1	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	8	harness_fail	1	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	9	harness_fail	1	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	10	harness_fail	0	成績表の〈ハーネスの内訳〉の × の行と〈└ seed=〉の行
+M	1	exact	44.3	.cost の忠実度の種ごとの値
+M	2	exact	45.9	.cost の忠実度の種ごとの値
+M	3	exact	54.1	.cost の忠実度の種ごとの値
+M	4	exact	41.0	.cost の忠実度の種ごとの値
+M	5	exact	54.1	.cost の忠実度の種ごとの値
+M	6	exact	43.3	.cost の忠実度の種ごとの値
+M	7	exact	47.5	.cost の忠実度の種ごとの値
+M	8	exact	47.5	.cost の忠実度の種ごとの値
+M	9	exact	45.9	.cost の忠実度の種ごとの値
+M	10	exact	55.4	.cost の忠実度の種ごとの値
+M	1	near	83.6	.cost の忠実度の種ごとの値
+M	2	near	86.9	.cost の忠実度の種ごとの値
+M	3	near	86.9	.cost の忠実度の種ごとの値
+M	4	near	88.5	.cost の忠実度の種ごとの値
+M	5	near	88.5	.cost の忠実度の種ごとの値
+M	6	near	90.0	.cost の忠実度の種ごとの値
+M	7	near	86.9	.cost の忠実度の種ごとの値
+M	8	near	93.4	.cost の忠実度の種ごとの値
+M	9	near	90.2	.cost の忠実度の種ごとの値
+M	10	near	85.7	.cost の忠実度の種ごとの値
+M	1	wars	656	wars.txt
+M	2	wars	618	wars.txt
+M	3	wars	817	wars.txt
+M	4	wars	610	wars.txt
+M	5	wars	771	wars.txt
+M	6	wars	753	wars.txt
+M	7	wars	743	wars.txt
+M	8	wars	555	wars.txt
+M	9	wars	707	wars.txt
+M	10	wars	1134	wars.txt
+M	1	uk_default	0	stop906.txt
+M	2	uk_default	0	stop906.txt
+M	3	uk_default	0	stop906.txt
+M	4	uk_default	0	stop906.txt
+M	5	uk_default	0	stop906.txt
+M	6	uk_default	0	stop906.txt
+M	7	uk_default	0	stop906.txt
+M	8	uk_default	0	stop906.txt
+M	9	uk_default	0	stop906.txt
+M	10	uk_default	0	stop906.txt
+M	1	nation_default	0	natcount.txt の defaults_arm
+M	2	nation_default	0	natcount.txt の defaults_arm
+M	3	nation_default	0	natcount.txt の defaults_arm
+M	4	nation_default	0	natcount.txt の defaults_arm
+M	5	nation_default	0	natcount.txt の defaults_arm
+M	6	nation_default	0	natcount.txt の defaults_arm
+M	7	nation_default	1	natcount.txt の defaults_arm
+M	8	nation_default	0	natcount.txt の defaults_arm
+M	9	nation_default	0	natcount.txt の defaults_arm
+M	10	nation_default	0	natcount.txt の defaults_arm
+M	1	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	2	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	3	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	4	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	5	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	6	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	7	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	8	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	9	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	10	hollow_1_10	0	hol_v4.txt の 1/10 の行（例外の名簿の行を除く）
+M	1	pop_jump_rows	0	popjump.txt の B の行
+M	2	pop_jump_rows	0	popjump.txt の B の行
+M	3	pop_jump_rows	0	popjump.txt の B の行
+M	4	pop_jump_rows	0	popjump.txt の B の行
+M	5	pop_jump_rows	0	popjump.txt の B の行
+M	6	pop_jump_rows	0	popjump.txt の B の行
+M	7	pop_jump_rows	0	popjump.txt の B の行
+M	8	pop_jump_rows	0	popjump.txt の B の行
+M	9	pop_jump_rows	0	popjump.txt の B の行
+M	10	pop_jump_rows	0	popjump.txt の B の行
+M	ALL	breakdown_k	0	成績表・.cost・読み手の和
+M	ALL	breakdown_n	10	成績表・.cost・読み手の和
+M	ALL	cost_est_seconds	245.8	成績表・.cost・読み手の和
+M	ALL	gdp_zero_spans	0	成績表・.cost・読み手の和
+M	ALL	gdp_zero_nation_quarters	0	成績表・.cost・読み手の和

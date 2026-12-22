@@ -1,0 +1,41 @@
+# (2202) c338sp の Dq1612 の直しの当否の証拠の写し（反証の低・元は D:/PoB_work/c338sp_work/dq_diag.txt と red.done.log）
+== dq_diag.txt
+before
+0->1 0 war=False
+0->2 -4.166666666666662 war=False
+0->3 0 war=False
+1->0 0 war=False
+1->2 0 war=False
+1->3 0 war=False
+2->0 4.166666666666662 war=False
+2->1 0 war=False
+2->3 0 war=False
+3->0 0 war=False
+3->1 0 war=False
+3->2 0 war=False
+after
+0->1 0 war=False
+0->2 -4.166666666666662 war=True
+0->3 0 war=True
+1->0 0 war=False
+1->2 0 war=False
+1->3 0 war=False
+2->0 4.166666666666662 war=True
+2->1 0 war=False
+2->3 0 war=False
+3->0 0 war=True
+3->1 0 war=False
+3->2 0 war=False
+== red.done.log（緑と赤の行と赤の文）
+== 線の木（直した試験）
+成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+== 突然変異：宥和が交戦の組を見ない（直した試験）
+  失敗 PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない [853 ms]
+   交戦中の組へ宥和（負の積み）を押した：2→0 残り -25
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+== 同じ突然変異・直す前の Dq1612
+  失敗 PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない [820 ms]
+   交戦中の組へ宥和（負の積み）を押した：0→2 残り -4.166666666666662
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+== 着手前の SimCore（直した試験・兵の値の写しは旧の値と違うので赤のはず）
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
