@@ -1,0 +1,17 @@
+番号	名	型	結論	理由
+35	Ideology の別名 mil（= disc）	恒等	消した	Ideology.cs:33 の局所の別名を disc に畳んだ（項2・7 行・掛ける順と足す順は変えない）
+56	SmoothedMargin	挙動	消さない（挙動なのでこの線の外）	触れた行は FactoryEquipment.cs の Dismantle の隣・Ideology.cs の同じ関数の行の近く。名簿の行の読み手は SmoothedMargin の読みで、この線の変更に無関係（root1221_window.md の線）
+80	FamineMemory	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:20 は mil の宣言行の上の関数の頭。この線は mil の名だけ・飢えの記憶の薄れは別の線（root1221_timing_audit.md）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動	消さない（挙動なのでこの線の外）	差分の近くの名 Consciousness（cons の宣言行）に当たっただけ。cons の式は触らない・正統性の線（A134）の持ち物
+149	FamineRepublicanism	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:20 は宣言行の上の関数の頭。この線は触らない（飢えの記憶の線）
+150	FamineSocialism	挙動	消さない（挙動なのでこの線の外）	同上
+323	DefeatShock・VictoryShock ほか	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:17-19・:113 は差分の外の行。戦争の作り直し（A093）の線の持ち物
+324	屈辱の和と LostLandNationalism の使い回し	挙動	消さない（挙動なのでこの線の外）	同上（Ideology.cs:17）
+325	DefeatNationalism・VictoryNationalism ほか	挙動	消さない（挙動なのでこの線の外）	同上（Ideology.cs:17-19）
+421	保守の重み Clamp01(rich÷2) と WealthExcessCap	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:34 は mil の行の次の conserv の式で、この線は名を替えただけで式は触らない・政治の作り直しの線
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef)	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:114・政治の作り直しの線。この線は触らない
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef)	挙動	消さない（挙動なのでこの線の外）	同上（Ideology.cs:116）
+424	政体と思想の親和を AffMin〜AffMax で切る	挙動	消さない（挙動なのでこの線の外）	Ideology.cs:207・政治の作り直しの線
+451	設備の取り壊し Dismantle	恒等	消した	FactoryEquipment.cs の関数と専用の試験 1 本を消した（項1）。名簿の番人に字の行を足した（項3）
+537	読み手 0 の欄と関数（TradeReachDiag ほか）	恒等	消さない（他の線の持ち物）	Ideology.cs:272 は休眠の束 2（root1222_dormant.md の線 2）が消す行で、Ideology.cs の別の関数。この線の外
+538	試験だけが読む関数（UseOf・InSet ほか）	恒等	消さない（他の線の持ち物）	FactoryEquipment.cs:321 の InSet と Ideology.cs:100 は違反の束う（violations_1222b.md 束う）の持ち物。計画が指示で除外済み

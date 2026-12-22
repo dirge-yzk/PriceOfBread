@@ -301,26 +301,6 @@ public class FactoryEquipmentTests
     }
 
     [Fact]
-    public void 国営の休止中の設備の廃棄は民間の持分を動かさない()
-    {
-        var w = Make(16).World;
-        var (r, ps) = FourProducers(w);
-        ps[0].Scale = 2.0; ps[0].BuiltScale = 0.5;      // 民間 1.5・国営 0.5
-        var rgo = r.Producers.First(p => p.IsRgo); double rgoScale = rgo.Scale, rgoBuilt = rgo.BuiltScale;
-        double before = ps[0].BuiltScale;
-        ps[0].BuiltScale *= 0.8;                        // 恐慌の廃棄（Simulation が掛ける）を模した
-        FactoryEquipment.Dismantle(ps[0], before);
-        Assert.Equal(1.5, ps[0].Scale - ps[0].BuiltScale, 12);          // 廃棄でも民間の持分は動かない
-        Assert.Equal(0.4, ps[0].BuiltScale, 12);
-        Assert.Equal(1.9, ps[0].Scale, 12);                              // 廃棄された国営の分だけ Scale が減る
-        Assert.Equal(rgoScale, rgo.Scale); Assert.Equal(rgoBuilt, rgo.BuiltScale);   // 産地には触れない
-        // BuiltScale が増えた（国営の完成ではない異常）場合は Scale を引かない
-        double b2 = ps[1].BuiltScale; double s2 = ps[1].Scale;
-        FactoryEquipment.Dismantle(ps[1], b2 - 1.0);
-        Assert.Equal(s2, ps[1].Scale, 12);
-    }
-
-    [Fact]
     public void 旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない()
     {
         var sim = Make(21);

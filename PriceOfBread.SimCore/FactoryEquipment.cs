@@ -216,12 +216,6 @@ internal static class FactoryEquipment
         }
     }
 
-    internal static void Dismantle(Producer s, double builtBefore)
-    {
-        double drop = builtBefore - s.BuiltScale;
-        if (drop > 0) s.Scale -= drop;
-    }
-
     internal static double Distribute(Region r, Coefficients c, double points, double indBefore, long[]? cost)
     {
         if (!(points > 0)) return 0;

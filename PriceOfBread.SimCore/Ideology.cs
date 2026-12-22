@@ -30,10 +30,10 @@ public static class Ideologies
             dSeen++;
             double disc = FactionSnapshot.DiscontentOf(w, p);
             double rich = BaseWeights(p, r, meanWealth, w.Coef);
-            double cons = p.Consciousness, mil = disc;   // 思想は D だけ（闘争度を読まない）
+            double cons = p.Consciousness;   // 思想は D だけ（闘争度を読まない）
             double conserv = PoliticalQuantities.Clamp01(rich / 2.0);
             double prog = 1.0 - conserv;
-            r[1] += 2.0 * mil * conserv;
+            r[1] += 2.0 * disc * conserv;
             if (split is null) r[2] += 2.5 * cons * prog;
             else
             {
@@ -42,10 +42,10 @@ public static class Ideologies
                 r[2] += lib * (1.0 - fCult);
                 r[4] += lib * fCult;
             }
-            r[3] += (1.5 * cons + 1.0 * mil) * prog;
-            r[5] += (1.0 * cons + 1.5 * mil) * prog;
-            r[6] += 2.0 * mil * prog;
-            r[7] += 1.0 * mil * prog;
+            r[3] += (1.5 * cons + 1.0 * disc) * prog;
+            r[5] += (1.0 * cons + 1.5 * disc) * prog;
+            r[6] += 2.0 * disc * prog;
+            r[7] += 1.0 * disc * prog;
             r[4] += nationalismSurge;
             if (w.ManifestoIdeology >= 0 && w.ManifestoIdeology < r.Length && w.ManifestoCredit > 0)
                 r[w.ManifestoIdeology] += w.ManifestoCredit;
@@ -53,7 +53,7 @@ public static class Ideologies
             r[3] += famRep;
             r[5] += famSoc;
             r[5] *= eraSoc; r[6] *= eraComm; r[8] *= eraImp;
-            if (w.Coef.FascismGate > 0) r[9] += w.Coef.FascismGate * eraFasc * mil * (r[1] + r[4]);
+            if (w.Coef.FascismGate > 0) r[9] += w.Coef.FascismGate * eraFasc * disc * (r[1] + r[4]);
             {
                 double royalSupply = p.Closed ? royalPrivilege : (p.IsModernElite ? royalPatronage : 0);
                 if (royalSupply > 0) r[10] += cons * royalSupply;

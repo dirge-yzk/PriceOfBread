@@ -1,0 +1,10 @@
+突然変異の記録 (2195) c337pu　今の木（頭 6b0e3d25d の上）で取り直した
+== 突然変異(a) Dismantle の宣言を戻す
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [3 s]
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== 突然変異(b) disc を 0 にする
+[xUnit.net 00:00:37.82]     PriceOfBread.Tests.DiscontentSplitTests.不満度が上がると闘争度が同じでも思想のシェアが動く [FAIL]
+  失敗 PriceOfBread.Tests.DiscontentSplitTests.不満度が上がると闘争度が同じでも思想のシェアが動く [421 ms]
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 37 s - PriceOfBread.Tests.dll (net10.0)
+done
+結果：(a) 名簿の番人が赤・(b) 思想の試験が赤（前の回と同じ試験）。どちらも戻して木は元どおり。
