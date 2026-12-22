@@ -58,7 +58,7 @@ public class RemovalGammaTests
     private static void Invoke(MultiNationSim sim, string name) => typeof(MultiNationSim).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(sim, null);
 
     /// <summary>G2：扼者（スエズの host カイロを持つオスマン）と遠い使い手（英・日本）の盤面。スエズを開通にし、使い手の港の取扱高を正に置いて運河の段を 1 回回す
-    /// ＝全ての国の国庫と全ての POP の貯蓄が 1 ビットも動かない（通行料と配当が無い）。閉じた運河（パナマ・建設費 1e18・requires の行を既知）では拠出が進む（進捗＝投資家の払い）。</summary>
+    /// ＝全ての国の国庫と全ての POP の貯蓄が 1 ビットも動かない（通行料と配当が無い）。閉じた運河（パナマ・建設費 1e18・requires の行を既知）では拠出が進む（進捗＝投資家の払いの金建ての和）。</summary>
     [Fact]
     public void G2_開通した運河の通行料の移しが無く建設の拠出は進む()
     {
@@ -88,7 +88,8 @@ public class RemovalGammaTests
         foreach (var n in sim.Nations) n.World.Discovered[pr] = true;
         double inv0 = sim.Nations.Sum(n => CapitalMarket.InvestorSavings(n.World) * n.World.FxRate);
         Invoke(sim, "StepCanals");
-        Assert.True(pan.BuildProgress > p0, "建設の拠出が進まない");
+        double want = sim.Coef.CanalInvestFrac.Value * inv0;   // (2194) c337cn 残りに届かない間は、進み＝割合×投資家の貯蓄（金建て）の和
+        Assert.True(want > 0 && Math.Abs(pan.BuildProgress - p0 - want) <= 1e-9 * want, $"建設の進み {pan.BuildProgress - p0} ≠ 割合×貯蓄の金建ての和 {want}");
         Assert.False(pan.IsOpen);
         Assert.True(sim.Nations.Sum(n => CapitalMarket.InvestorSavings(n.World) * n.World.FxRate) < inv0, "投資家が払っていない");
     }

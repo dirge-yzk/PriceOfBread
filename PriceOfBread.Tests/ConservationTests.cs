@@ -799,7 +799,7 @@ public class ConservationTests
     // ── 支払いの一元化 段3-2 の番人（2026-09-30・C9）──
 
     /// <summary>★港と運河の建設の工賃は労働の④の持分（労働力の生産者の産出の比・賃金は労働者）へ＝旧は自国の全POP へ頭数（財を買わない）。
-    /// 港＝港の州の労働・払い手は地元の投資家（資本家ルート）と国庫（国家ルート×r）・進捗は動いた額。運河＝自国の全ての活きた州の労働・払い手は投資家（貯蓄の比）・進捗は動いた額。
+    /// 港＝港の州の労働・払い手は地元の投資家（資本家ルート）と国庫（国家ルート×r）・進捗は動いた額。運河＝自国の全ての活きた州の労働・払い手は投資家（貯蓄の比）・進捗は動いた額の金建て（(2194)）。
     /// 盤面＝英の1国の双子＝投資の割合だけが違う（港 PortInvestFrac・運河 CanalInvestFrac）＝双子の貯蓄の差が建設の流れそのもの（非公開の段を反射で1回だけ回す）。
     /// ⚠突然変異「全POP へ頭数で配る」で赤（労働者でない POP の貯蓄が動く）。</summary>
     [Fact]
@@ -870,7 +870,7 @@ public class ConservationTests
             else if (lab && !inv) gotC += d;
             else if (!inv && !lab) Assert.True(d == 0, $"運河：労働者でも投資家でもない POP（階級 {c1.pops[i].ClassId}）の貯蓄が {d} 動いた");
         }
-        double moved = c1.progress - c0.progress;
+        double moved = (c1.progress - c0.progress) / c1.w.FxRate;   // (2194) c337cn 進みは金建て＝自国の通貨へ戻して比べる
         Assert.True(moved > 0 && gotC > 0, "前提が崩れた：運河の建設が立っていない");
         Assert.True(Math.Abs(gotC - moved) <= 1e-9 * moved && Math.Abs(paidC - moved) <= 1e-9 * moved, $"運河：労働者の受け取り {gotC}・投資家の払い {paidC}・進捗 {moved} が一致しない");
     }

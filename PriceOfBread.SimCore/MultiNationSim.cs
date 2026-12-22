@@ -1143,7 +1143,8 @@ public sealed class MultiNationSim
         }
     }
 
-    // 海峡・運河（§B）：扼者を host 領土から解決し、運河は host 保有の経済国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
+    // 海峡・運河（§B）：扼者を host 領土から解決し、運河は各国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
+    // (2194) c337cn 払いは残りの費用まで：各国の出せる額（貯蓄の割合・金建て）の和が残りに届いた四半期は、出せる額の比で残りだけを分けて払い、その四半期に開く。進みと建設費は金建て。
     private void StepCanals()
     {
         foreach (var cp in Diplomacy.Chokepoints)
@@ -1151,8 +1152,9 @@ public sealed class MultiNationSim
             cp.Owner = ResolveOwner(cp.Host);   // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★扼者の解決は助走中も通す＝封鎖と海路の物理は開始盤面の一部
             if (!cp.IsCanal || cp.IsOpen) continue;
             if (_calendarFrozen) continue;   // ★助走：運河の建設は進めない（能力の凍結）。1783年は技術ゲート未達で拠出者ゼロだが、罠を残さない
-            double cost = cp.BuildCost;
-            int year = 0;
+            if (!(cp.BuildCost > 1e-9)) continue;   // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
+            int year = 0; double able = 0;   // able＝出す国の出せる額の和（金建て）
+            var payers = new List<(World W, List<Pop> Investors, double Amount)>();   // Amount＝出せる額（自国の通貨・この四半期）
             // 所有に関わらず、利益を見る各国の資本家が投資（スエズ＝欧州全体の利益。仏資本で建設の史実）。投資家→自国pop で保存。
             foreach (var sim in Nations)
             {
@@ -1163,14 +1165,17 @@ public sealed class MultiNationSim
                 // investors〔履歴 MultiNationSim.cs#122〕
                 var investors = CapitalMarket.Investors(w);
                 double pool = 0; foreach (var ip in investors) pool += Math.Max(0, ip.Savings.Value);
-                if (pool <= 1e-6) continue;
-                // 労働の担い手がいなければ動かない（進捗も持分も立たない）。〔履歴 MultiNationSim.cs#123〕
-                double inv = InternationalMarket.PaySales((w, investors), null, Catalog.LaborId, _coef.CanalInvestFrac.Value * pool, w);
-                if (!(inv > 0)) continue;
-                cp.BuildProgress += inv;
+                if (!(pool > 0)) continue;
+                if (!(InternationalMarket.SalesOutput(null, Catalog.LaborId, w) > 0)) continue;   // 労働の担い手がいなければ動かない（分担にも入らない）。〔履歴 MultiNationSim.cs#123〕
+                double amount = _coef.CanalInvestFrac.Value * pool;
+                payers.Add((w, investors, amount)); able += amount * w.FxRate;
             }
-            // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
-            if (cost > 1e-9 && cp.BuildProgress >= cost) { cp.IsOpen = true; Diplomacy.Log.On?.Add(cp.Owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, year, [EventRef.Actor(cp.Owner)], cp.Name); }
+            double remaining = cp.BuildCost - cp.BuildProgress;
+            bool opens = able >= remaining;   // 開通はここで決める（払いの足し算の丸めで判定しない）
+            foreach (var (w, investors, amount) in payers)
+                InternationalMarket.PaySales((w, investors), null, Catalog.LaborId, opens ? amount * remaining / able : amount, w);
+            cp.BuildProgress = opens ? cp.BuildCost : cp.BuildProgress + able;
+            if (opens) { cp.IsOpen = true; Diplomacy.Log.On?.Add(cp.Owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, year, [EventRef.Actor(cp.Owner)], cp.Name); }
         }
     }
 
