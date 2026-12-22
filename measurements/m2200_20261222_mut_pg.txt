@@ -1,0 +1,16 @@
+(2200) c338pg 突然変異（今の木 c338pg で回した・各 1 回・元の台本 D:/PoB_work/c338pg_mut.sh）
+署名: Claude Sonnet 5.5
+## M1_lbMulのMinを外す
+  失敗 PriceOfBread.Tests.ClearingWedgeNonNegativeTests.W1_正の関税でも自国の最安の売り手を飛ばさない [3 s]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+## SQ_2乗を1乗へ
+  失敗 PriceOfBread.Tests.InstrumentColumnTests.SellerReach_関税0_025_08_10_でも手の式とビットで同じ [13 ms]
+  失敗 PriceOfBread.Tests.InstrumentColumnTests.SellerReach_届きは二つの因子の積 [< 1 ms]
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+## DECL_係数の宣言を戻す
+  失敗 PriceOfBread.Tests.DormantIdentityTests.係数は全て本体のどこかで読まれる [581 ms]
+  失敗 PriceOfBread.Tests.DormantIdentityTests.削除した休眠の係数は戻っていない [< 1 ms]
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [3 s]
+失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+done
+読み：3 つとも赤になった（M1 は W1 が関税 0.8 の盤で赤のまま＝前提の Assert は立つ）。
