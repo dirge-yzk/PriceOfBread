@@ -1,0 +1,9 @@
+(2207) 保留：c339pr（(2205)・恒等・名簿 376・356・14 の残りの名）
+枝の頭：584bf3aa7f6ca760445376941577a425bb30d0aa（origin/c339pr を残す）
+当たった線：名簿の突き合わせ。purge_touch.py は 55 行、報告の番号は 54 個で、446（記憶の薄れの固定の係数 FamineMemoryKeepPerQuarter ほか・挙動・root1221_timing_audit.md B-4・C-4・当たった場所は Parliament.cs:325）が無い。決まり〈欠けた行のある線は入れない〉（README_線の担当 §1・前例は波336 の c336pg・c336lw）。
+止める線・試験：当たっていない（線のフルスイート 4,427＋6・赤 0。反証の高 0）。腕 Z は未測定。
+次に入れる時に足す物：
+ 1 446 の理由を 1 行（反証役の読み＝差分は Parliament.cs:273 だけで :325 の StepManifesto に触れていない。固定の率を消すのは挙動の線）。
+ 2 突然変異 M1〜M4 の赤の試験の名を記録に残す（反証の低）。
+ 3 できれば同じ恒等の項に Display/FiscalCatalog.cs:63 の LevelBase の直書き 1 を Government.MilitaryStageMin へ（反証の中）。
+ 4 main が進んだので載せ直し（RetiredNameRosterTests.cs の 1 行は sb・em の行と全て残す）。腕 Z の宣言は --tests-delta 5。腕 Z が不一致で statediff を使う時は、四半期 0 の ProductivityBonus の群のずれを偽の当たりとして除く。

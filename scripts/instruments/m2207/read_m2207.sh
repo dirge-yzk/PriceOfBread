@@ -1,3 +1,4 @@
+# (2207) 採った後に既定を基線 m2207 へ直した（NGB＝ng2207_20261223:m2207M・RMD＝measurements/m2207_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2207/base_ins）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt。a11 の aib_s は旧い列 pendAffordLowCount）を渡す。段 seat_read は基線が m2207 になると〈床で待つ数〉の列が無い＝次の回は検診の並びへ移す（群の表 seat_group.tsv は m2202 の物のまま読める）。
 # (2207) 合流（波339）の読み手（m2202/read_m2202.sh の写し・この回の M は m2202 の既定で回す）。変えた所：前の挙動の線の段 mig_gate・sp_pay・mig_rec・mig_rec_base・pay_other を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 sb_read（c339sb/read_sb.py）・seat_read（m2207/seat_read.py＝国営の席の種×時代と国の群・群の表は measurements/m2207_20261223/seat_group.tsv で腕の前に固定）・em_read（c339em/read_em.py）を足した（どれも門ではない・門は単体の試験）。
 # (2202) 採った後に既定を基線 m2202 へ直した（NGB＝ng2202_20261222:m2202M・RMD＝measurements/m2202_20261222〔readM〕・M の基準の生は D:/PoB_work/keep_2202/base_ins）。S11 を回す時は RMD=measurements/m2178_20261222（readS11）と BASE＝D:/PoB_work/keep_2178/a11（m2178 の軌道・表の名簿 measurements/m2178_20261222/s11_tables.txt。a11 の region_s は旧の列 pushFactor・soldiervac_s は旧の意味の seatPayRate）を渡す。前の挙動の線の段は CHECKUP=1 の並びへ移して使う。
 # (2202) 合流（波338）の読み手（m2197/read_m2197.sh の写し・この回の M は m2197 の既定で回す）。変えた所：前の挙動の線の段 we_gate・canal を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mig_gate（c338md/read_md.py gate＝門 1）・mig_rec・mig_rec_base（同じ台本の rec）・sp_pay（c338sp/paper_pay.py --arm＝止める線 L2 と記録）・pay_other（m2202/pay_other.py＝5 か国の外の国の訓練と装備と艦・記録）を足した。
@@ -155,8 +156,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2202_20261222:m2202M}
-RMD=${RMD:-measurements/m2202_20261222}
+NGB=${NGB:-ng2207_20261223:m2207M}
+RMD=${RMD:-measurements/m2207_20261223}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

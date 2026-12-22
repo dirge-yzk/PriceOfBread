@@ -1,0 +1,39 @@
+(2207) 線 c339ct の反証の中（突然変異の生の記録が無い）への答え：合わせた木 a1cfdb76e の写しで PolityTests を回し直した。赤の文は抜粋。M1・M5 は回し直していない（報告の文だけ）。
+== 対照
+[xUnit.net 00:00:13.63]     PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [SKIP]
+[xUnit.net 00:00:13.65]     PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [SKIP]
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [1 ms]
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [1 ms]
+成功!   -失敗:     0、合格:     4、スキップ:     2、合計:     6、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+M2 当てた
+== M2 力の条件を消す
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [6 s]
+   Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:11.13]     PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [SKIP]
+[xUnit.net 00:00:11.14]     PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない [FAIL]
+[xUnit.net 00:00:11.14]     PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [SKIP]
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [1 ms]
+  失敗 PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない [21 ms]
+   Assert.Equal() Failure: Values differ
+     at PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない() in D:\PoB_work\m2207_mut\t\PriceOfBread.Tests\PolityTests.cs:line 110
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [1 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     2、合計:     6、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M3 当てた
+== M3 積みの行を消す
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [8 s]
+   Assert.NotEqual() Failure: Values are equal
+[xUnit.net 00:00:12.79]     PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [SKIP]
+[xUnit.net 00:00:12.79]     PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない [FAIL]
+[xUnit.net 00:00:12.79]     PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [SKIP]
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い [1 ms]
+  失敗 PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない [8 ms]
+     at PriceOfBread.Tests.PolityTests.鎖の環イ_意識の力が保持力を越えると議会の支配が育ち幕府は替わる_越えなければ替わらない() in D:\PoB_work\m2207_mut\t\PriceOfBread.Tests\PolityTests.cs:line 105
+  スキップ PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない [1 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     2、合計:     6、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+T 当てた
+== 教師の値を印字（主張を必ず赤にした読み取り用・突然変異ではない）
+[xUnit.net 00:00:08.86]     PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い [FAIL]
+  失敗 PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い [7 s]
+   教師の人数が昇格なしの双子より多くない（あり 50.7 / なし 45.0）
+     at PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い() in D:\PoB_work\m2207_mut\t\PriceOfBread.Tests\MobilityTests.cs:line 156
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
