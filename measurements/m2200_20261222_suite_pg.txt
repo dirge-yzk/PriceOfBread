@@ -1,0 +1,5 @@
+(2200) c338pg フルスイート（SKIPINS=1 split_suite.sh・最後の木の 1 回・作業フォルダ D:/PoB_work/c338pg_suite）
+署名: Claude Sonnet 5.5
+SimCore の試験 36+95+325+434+2664+278+190+6(FullLength)=4028 本・失敗 0（スキップ 1 は前から）。--list-tests は 4028 で一致。Tests.Ui 368 本・失敗 0。合計 4396。
+基線は 4389＋6＝4395 → --tests-delta は +1（足した Fact は SellerReach_関税0_025_08_10_でも手の式とビットで同じ 1 本。事前登録の予言 0 は外れ＝旧の SellerReach_届きは二つの因子の積 を書き直しでなく残して 1 本足したため）。
+--removed-coefs IsolationExportWeight。
