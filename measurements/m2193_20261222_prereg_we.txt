@@ -1,0 +1,130 @@
+(2193) c337we 事前登録（実装の前に単独でコミット）— 戦争の入口を 1 本の門へ（戦争熱と膨張の意欲を消す・載せ直し 2 回目）
+書いた担当: Claude Opus（波337・線 we・挙動）。頭: 6b0e3d25d（origin/main）・枝 c337we・worktree D:/PoB_work/wt_c337we・作業フォルダ D:/PoB_work/c337we
+設計: D:/PoB_work/spare_1205/root1222_warentry3.md 版 5（先頭の〈作者のセッションの決め〉4 点が本文より先）。裁定: 台帳 A134・A133・A042・A113。
+基線: m2192（keep_2192/base_ins・計器つき 10 種・推定 258.6 秒）。
+門の型: 全て〈単体〉・全て〈狙いの量〉。世界の数の門は置かない（件数は記録だけ＝版 5）。
+
+== 前の形（(2168) 枝 c332we af2962747・保留）との違い ==
+1. 標的の側: LandPower（軍）→ 抵抗＝軍＋InternalGarrisonPerPop×人口÷SoldiersPerMilitary。門・屈服線（3×抵抗）・講和の属国化が同じ関数 1 本を読む。屈服線の床 0.05 と投射の床 0.05 を消す。
+2. 余り: ÷(戦線の数＋1) を消し、交戦中の組は敵意の重みの分の代わりに FrontPush(敵, 自国, 敵の戦線の数) を 1 回だけ引く。直の属国の住民を抑える兵も引く。切りは置かない。
+3. 門: 余り＞0 を足した（緊張が 140 を越えても余りが負の国では開かない）。τ は脅威を除いた緊張÷140・0 以下なら τ＝0。
+4. 調停: 前の形が足した余りの門を消し、意欲の行を消すだけ。
+5. プレイヤーの侵略: 欄〈予定の侵略〉へ置き、四半期の AI の歩で 1 回だけ World.Invade を呼ぶ（前の形は外れ C として見送った）。
+6. AI だけの投射 0.2 の線（AiColonizeMinProjection）を消す。
+7. 件数の止める線 L1・L2・L3・L4・L5 は置かない（版 5・A042・A113）。止める線は〈例外・NaN・保存則〉〈推定 280 秒超え〉〈機構の試験の赤〉だけ。
+2 回目の線＝3 回目は無い（A134）。倒れか試験の赤で止まったら〈採らない〉で返し ver2.0 の後へ送る。
+
+== 形 ==
+A. Diplomacy.cs
+ - 住民を抑える兵 SettlementGarrison(x) ＝ InternalGarrisonPerPop×人口(x)÷SoldiersPerMilitary。人口＝国なら World.TotalPopulation・国の無い標的なら ColonyList の PopSize の和（どちらも 1 単位 1,000 人）。
+ - 抵抗 Resistance(x) ＝ x.Military ＋ SettlementGarrison(x)。SubmitLine ＝ ColonizeSubmitRatio×Resistance。ColonizeForce ＝ LandPower×Projection。
+ - 脅威を除いた緊張 TensionWithoutThreat(a, b) ＝ 緊張 − 内訳の Threat（内訳が無ければ緊張）。WarGateOpen はこの関数を読む（緊張≧140 かつ 除いた緊張≧140 の形のまま＝答えは変わらない）。
+ - 門 LandSurplusGate: 余り＞0 かつ 余り×投射 ≧ 抵抗×(1−τ²)・τ＝除いた緊張≦0 なら 0・他は 除いた緊張÷WarDeclareTension（上限なし）。比べは否定形で使い NaN は閉じる。余り＞0 を先に見る（人口の足し上げは余りが正の国だけ）。
+ - 四半期の AI の歩: プレイヤーの PendingInvade を取り出して空にし、World.Invade を 1 回呼ぶ。RemovePower で片づける。
+B. ArmyShape.Compute: LandSurplus_i ＝ LandPower_i − NeedInternal_i − Σ_{交戦していない j}(a＋ax)×LandPower_j − Σ_{交戦中の敵 j}FrontPush(j, i, j の戦線の数) − Σ_{直の属国 d}SettlementGarrison(d)。NeedLand・NeedSea の足し算と順は変えない。NeedMen は消す。
+C. World.cs: CanInvade の意欲と兵力の比 1.2 の 2 行を門 1 行へ（理由〈陸の余りが不足〉）。Invade の引く行・TickExpansionWill・WarFever ほかを消す。予定の口 PlanInvade（押し直しで替え・同じ標的と狙いをもう一度で取り消し）。
+D. 上限 8（MaxDependents）は残す。読む 2 行に印〔例外 ⑧ A133〕（例外の名簿 E004）。
+E. 消す名: ExpansionWill・TickExpansionWill・WarFever・InvadeWillCost・ExpansionCostFor・InterventionWillCost・ColonizeWillCost・WarFeverPublicSphere・MilitaryBudgetShare・NeedMen・AiColonizeMinProjection、
+   係数 WarFeverMilitancy・WarFeverMilitancyGate・WarFeverMilitarism・WarFeverMilSpend・WarFeverNoble・WarFeverSoldier・WarFeverThreat・WarFeverThreshold・ExpansionWillGrowth・ExpansionWillCap・ExpansionWillBourgeois・InvadeMilitaryFactor・ColonizeSubmitFloorMilitary。
+   （WarFeverWeakness と緊張の政治の行は (2174)、WarExitFromCapacity は (2179)、ColonizeWillSuperiorityDiscount は main が既に消した＝戻さない。）
+新しい係数・上限・下限・倍率・旗は作らない。EconomyStep.cs・Military.cs・Fiscal.cs・Catalog.cs・MultiNationSim.cs・InternationalMarket.cs に触れない。
+
+== 新しい欄の理由（設計思想⑩） ==
+- LandSurplus: 四半期ごとに上書きする導出値（読み手の無い NeedMen と入れ替え＝欄の数は増えない）。門は四半期の歩の途中で読むので、国×国の表を門ごとに作り直さないために置く。
+- PendingInvade（標的・狙う植民地）: 屈服で終わった侵略は戦争も日付も残さず、今四半期にもう仕掛けたかを今の盤面から導けない。既にある PendingWar・PendingCallToArms と同じ型。セーブに載せる（反射で全欄を書く＝SaveGame の分岐は足さない・往復を試験 14 で確かめる）。
+
+== 式の端と単位 ==
+- 単位: LandSurplus・抵抗・FrontPush・NeedInternal は全て戦力ゲージ（兵÷SoldiersPerMilitary）。人口は 1,000 人。
+- 余り 0・負: 閉じる。余り NaN: 閉じる。投射 0: 左 0＝τ＜1 なら閉じる（抵抗が 0 の標的だけ開く）・AI は投射 0 の標的の魅力が 0 なので選ばない。
+- 抵抗 0（軍も住民も無い標的）: 余りが正なら開く（ColonyList が空の抽象の標的は前の門〈奪う領土なし〉で閉じる）。
+- 除いた緊張 負・0: τ＝0。NaN: 右が NaN＝閉じる。τ＞1: 右が負＝余りが正なら開く（作者の〈100% は自動の開戦〉と同じ意味・件数を記録する）。
+- 分母: WarDeclareTension 140・SoldiersPerMilitary は max(1e-9, ・) の既にある形（NeedInternal と同じ守り）。
+- 相手が 0 の盤から戻れるか: 余りは毎四半期作り直す値で在庫でない＝0 や負から次の四半期に正へ戻れる（試験 7・9 が Compute を 2 回走らせて確かめる）。
+
+== 門（単体の盤・狙いの量・期待は手の数）==
+新しい試験 PriceOfBread.Tests/WarEntryLandSurplusTests.cs。係数は試験の中で SoldiersPerMilitary 100・InternalGarrisonPerPop 0.002。人口 2,000 なら住民を抑える兵 0.04。首都を同じ点に置き投射 1。
+| 試験 | 盤面と期待（両側） |
+| 1 余りが負なら閉じる | 緊張 170・標的の軍 0.5：余り −0.01 で閉じ ＋0.001 で開く |
+| 2 抵抗 | 軍 0.01・人口 2,000：余り 0.04 で閉じ 0.06 で開く。人口 4,000 なら 0.06 で閉じる |
+| 3 門と屈服線 | 同じ標的の屈服線 0.15・人口 4,000 で 0.27。講和の属国化の受け入れは勝者の陸の力 0.149 で否 0.151 で可。投射の床が無い（遠い標的の ColonizeForce ＝ LandPower×投射・投射＜0.05） |
+| 4 国の無い標的 | 軍 0.1・PopSize の和 250 で抵抗 0.105：余り 0.104 で閉じ 0.106 で開く |
+| 5 緊張の形 | 緊張 70・抵抗 0.08：余り 0.059 で閉じ 0.061 で開く |
+| 6 脅威を除く | 緊張 70 が全部脅威：0.079 で閉じ 0.081 で開く。緊張 199・脅威 281・政体 −82：0.079 で閉じ 0.081 で開く。開戦の門は緊張 199・脅威 60 で閉じ、脅威 59 で開く |
+| 7 交戦中の敵は 1 回 | 3 国・1 組が交戦中・3 国目の軍 0：余り＝陸の力 5 − 内的秩序 0 − 敵の陸の力 2 ＝ 3。戦争の行が同じ組で 2 本なら敵の戦線 2 で割った 1 を 1 回だけ引く＝4。講和の後は敵意の重みの分へ戻る |
+| 8 届かない敵 | 海越しで両者とも制海権の無い敵は 0（引く前と同じ 5）。国の無い相手（軍 0.4・海の割合 0.1）は 0.45 を引く |
+| 9 属国 | 人口 2,000 の属国で 0.04・属国の軍は 3 割の敵意で引く（床 0.5・不穏度 0.25・陸の力 2：0.15÷0.40×2＝0.75）。属国の軍を 4 にすると余りは 0.75 減る（増えない） |
+| 10 国内の治安 | 人口 2,000・不穏度 0.25：0.01 だけ減る |
+| 11 調停 | 陸の余りが負の列強でも、動機と残る門が通る盤で提案が 1 件出る |
+| 12 手番 | プレイヤーが同じ四半期に 2 回（別の標的）押しても侵略は後の 1 件だけ。押した時は起きず四半期の歩で起き、次の歩では起きない。同じ標的をもう一度押すと取り消し。命令 !invade は〈次の四半期の歩で実行〉と返す。App と Runner の原稿に World.Invade の直の呼びが無い |
+| 13 残す物 | 遠いほど閉じる・同盟国は攻めない・NaN は閉じる・AI とプレイヤーが同じ答え・AI は投射 0.2 未満の標的も選ぶ |
+| 14 セーブ | PendingInvade（標的と狙う植民地）が往復で残り、同じ物を指す。国が消えると空になる |
+
+== 何もしない実装（着手前の木）で門が落ちることの確かめ ==
+新しい試験は新しい名（LandSurplus・PendingInvade・PlanInvade ほか）を読むので、着手前のコミット 6b0e3d25d の木に〈読まれない名だけの当て木〉（欄は書かれず・門は旧のまま・PlanInvade は旧の釦と同じ Invade を直に呼ぶ）を足して同じ試験を回す。
+予言: 試験 1〜13 は全て赤（1〜6・13 は旧の意欲の門で開く側が開かない・7〜10 は余りが書かれない・11 は意欲 0 で閉じる・12 は押した時に起きる）。14 は欄の往復だけなので当て木では緑（欄を足した事そのものの試験）。
+出力は measurements/m2193_20261222/mut/mut_M0.txt へ。
+
+== 突然変異（使い捨ての木 D:/PoB_work/c337we/mut_tree・出力 measurements/m2193_20261222/mut/） ==
+| 番号 | 変異 | 赤になる試験（予言） |
+| M1 | 余り＞0 を外す | 1 |
+| M2a | 住民を抑える兵を外す（抵抗＝軍） | 2・3・4 |
+| M2b | 抵抗を max(0.05, 軍) に戻す | 2・3・4 |
+| M3a | 屈服線だけ標的の軍を読む | 3 |
+| M3b | 門だけ標的の軍を読む | 2・4 |
+| M3c | 投射の床 0.05 を戻す | 3 |
+| M4 | 国の無い標的の人口を 0 と読む | 4 |
+| M5 | τ² を τ にする | 5 |
+| M6a | 緊張をそのまま読む（門） | 6 |
+| M6b | 負の差をそのまま二乗する | 6 |
+| M7 | 交戦中の組で敵意の重みの分も足す | 7 |
+| M8a | FrontPush から投射を外す | 8 |
+| M8b | FrontPush から陸戦の有無を外す | 8 |
+| M9a | 属国の項を消す | 9 |
+| M9b | 属国の敵意 3 割を 0 にする | 9 |
+| M9c | 属国の敵意 3 割を 1 にする | 9 |
+| M10 | 国内の治安の項を消す | 10 |
+| M11 | 調停に陸の余りの門を足す | 11 |
+| M12a | PlanInvade が World.Invade を直に呼ぶ | 12 |
+| M12b | 命令 !invade が World.Invade を直に呼ぶ | 12 |
+| M13a | 門の投射を外す | 13 |
+| M13b | 比べを肯定形にする（NaN で開く） | 13 |
+| M13c | 同盟の門を外す | 13 |
+| M13d | AI の 0.2 の線を戻す | 13 |
+| M14 | RemovePower の片づけを外す | 14 |
+
+== 置き換える旧の規則を固定する試験（6b0e3d25d で名を grep） ==
+Tests: DiplomacyParallelTests・DiplomacyPendingTests・Dq1612FastPathTests・ExpeditionQuinineTests・ForeignShareTreatyTests・InvadeRationTests・InvadeSparesAllyTests・MediationSparesAllyTests・MilitarismBonusRemovalTests・MilitaryTests・
+  RandomOnlyClimateEpidemicTests・ReuseCacheGuardTests・VassalAcceptByForceTests・ForceReadGuardTests（投射の床の写し）・WarInstrumentTests・InstrumentHookClosureTests（置き場の名簿）・RetiredNameRosterTests（行を足す）・FlagLifeTableTests（行の数）・DormantIdentityTests（注の名だけ）。
+Tests.Ui: PlayHarnessTests・PlayHarnessTp1674Tests。
+守っていた性質のうち今も成り立つ物（同盟・糧食・船・対等・屈服と開戦の分かれ）は残す。MilitaryTests の宗主と属国の敵意 3 割の番人は変えない。
+
+== ソースを走査する番人と変わる件数の予言 ==
+- 廃止の名簿: 1 行足す（DeletedWe2193）。SimCore・Runner・App・Display のコードの行で 0 件。(2174)・(2179) の行も緑のまま。
+- 計算量の宣言の表（WriterRatchetTests）: 軌道の件数の写し＝合わせた木で取り直す（線の木の値も実測で入れる）。
+- FlagLife の行: ColonizeWillSuperiorityDiscount は main で既に無い＝行の数は動かない見込み。
+- new MoneyStock( の件数・工業化度の読み手の許可表: 動かない（0）。
+
+== 一掃の名簿 ==
+消す: 83・145・146・182・253〜259・326・405・406・456・457・527。残す: 192（上限 8・E004）・183（海の支配の下限＝この線の外）・323・324（敗戦の衝撃と屈辱の和＝この線の外）。番号ごとの表は measurements/m2193_20261222/purge_rows.tsv。
+
+== 計算量 ==
+使う量の宣言: 3.3 秒以内（予言の幅 ±3.3 秒）。版 2 の実測は 264.7 秒（当時の基線 263.6）＝＋1.1。今の M 258.6 秒＋3.3＝261.9 秒＜280 秒。
+増える: 四半期に 1 回の戦争の表と属国の人口・門の人口の足し上げ（余りが正の国の弱小の標的だけ）。減る: 戦争熱の毎四半期の積みと意欲の値段の投射。
+
+== 空洞化・百倍・桁の扱い（結果を見る前に書く） ==
+州の空洞化（ピークの 1/10 未満・an_h2.py -v4）・1 四半期 100 倍・史実の桁の外れ・名目 GDP 0 の続き・ハーネス不合格・国債の不履行は記録の先頭に書いて採る。空洞化は件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉へ分け、線が原因の件は 00一覧へ起票する。
+
+== 記録（合流が M で読む・scripts/instruments/c332we/gate_we.py を新しい列へ直す） ==
+10 年ごとの侵略の件数（1 種平均・100 件超〈多すぎる〉・300 件超〈桁が違う〉・史実は大戦の無い 10 年で 6〜46 組、1783〜92 年は 21〜42 組）／門が一度も開かなかった列強の名／余りが正の割合が 0 か 1 の列強の名／上限 8 で落ちた国四半期の割合（年代と国ごと・基線と並べる）／
+緊張 140 以上で開いた侵略の件数（余りの符号ごと）／侵略・拒否・屈服・調停・講和の属国化の数（年代ごと）／開幕 8 四半期の組の名と 10 年後と 50 年後の従属の数／線が原因の空洞化。
+呼び方: python -I -X utf8 scripts/instruments/c332we/gate_we.py D:/PoB_work/keep_2192/base_ins <腕の ins> 1 10 measurements/b10_20261222_m2192_ins <腕の成績表>
+腕は tensionwhy も開く。S11 で読むなら表の名簿 measurements/m2178_20261222/s11_tables.txt へ warentry_s・score_s を足す（invade_s・dep_s・tensionwhy_s・region_s は在る・除く物は無い）。S11 の基準は m2178 の軌道＝(2188)(2189) の差が混じる。
+
+== 予言〈推測〉（門にしない） ==
+1783〜92 年の侵略は前の形の 127.4 回より減り、基線の約 15 回より多い。最初の 8 四半期の屈服は前の形の 20.2 回より減る。イギリスは開かないまま。清→マレー・フランス→ハノーファー・マラータ同盟→アラビアの岸は開幕に出る。調停は基線より増える向き。
+開幕の跳ねは残る見込み＝記録の先頭に書いて採る（A113・傾きや待ちで抑えない）。
+
+== 合流の腕 Z に渡す宣言 ==
+無し（挙動の線＝恒等の木に入らない）。--tests-delta は後半の報告に数で書く。
+
+予言した赤・見た赤のまま合流へ出さない。
