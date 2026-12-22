@@ -63,6 +63,7 @@ internal static class PlayHarness
             Console.WriteLine($"新規開始： {playerName}（index {playerIndex}）seed {seed}");
         }
 
+        playerIndex = ResolvePlayerIndex(sim, playerIndex);   // (2215) 読んだ後は IsPlayer の付いた国を引く（設定の中の位置は併合で消えた国の分だけずれる）
         var world = sim.Nations[playerIndex].World;
         world.Explain = new ExplainLedger();   // ★(435) 説明台帳（App の InitAfterSimReady と同じ＝プレイヤー国だけ常設・本計算はビット恒等〔ExplainTests〕・★(436) 訂正：World.Explain はセーブに載る〔[NonSerialized] でない〕ので保存の前に外し〔下の Save の直前〕、再開のたびにここで付け直す）。正統性・国民意識・行政力・厭戦の内訳を報告に出す。
 
@@ -98,6 +99,7 @@ internal static class PlayHarness
         //   答えは decision.txt に `!ultimatum`／`!callarms`／`!election` を書いて次の呼び出しで適用される（適用は上の 2) ＝進める前）。
         var period = new PlayPeriod();   // ★(450) 進めた期間の記録（景気の出来事・期間中の戦争＝報告が〈交戦なし〉〈GDP が名目だけ〉で出来事を見落とさないように）
         var (stepped, ledBefore) = StepUntilWait(sim, playerIndex, steps, period, null, standingCall is { } sc ? SkipCallToArms(dir, applied, sc) : null);
+        playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 進めている間に操作国が移ったら追い直す
 
         // ---- 4) 報告 ----
         var sb = new StringBuilder();
@@ -191,6 +193,7 @@ internal static class PlayHarness
         sim.Diplomacy.Powers[playerIndex].IsPlayer = true;
         foreach (var n in sim.Nations) n.TelemetryEnabled = false;
         sim.StartWarmup();
+        playerIndex = ResolvePlayerIndex(sim, playerIndex);   // (2215) 新規開始の口も同じ 1 つの引き方
         var world = sim.Nations[playerIndex].World;
         world.Explain = new ExplainLedger();   // ★(435) play と同じ（内訳の台帳・本計算はビット恒等）
         Console.WriteLine($"再生開始： {playerName} seed {seed}　スクリプト {script.Count}時点・最終 {lastY}Q{lastQ}");
@@ -198,6 +201,7 @@ internal static class PlayHarness
         int appliedN = 0, guard = 0;
         while ((world.Year < lastY || (world.Year == lastY && world.Quarter <= lastQ) || extraQ > 0) && guard++ < 2000)
         {
+            playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 操作国が移ったら追い直す
             if (script.TryGetValue((world.Year, world.Quarter), out var lines))
                 foreach (var line in lines)
                 {
@@ -210,6 +214,7 @@ internal static class PlayHarness
             sim.StepQuarter();
         }
         var sb = new StringBuilder();
+        playerIndex = ResolvePlayerIndex(sim, playerIndex);
         WriteReport(sb, sim, playerIndex, [$"（再生・適用 {appliedN} 手）"], 0, null);   // 再生は四半期ごとの収支を持たない（累計だけ）
         File.WriteAllText(Path.Combine(dir, "report.replay.txt"), sb.ToString(), Utf8NoBom);
         Console.Write(sb.ToString());
@@ -887,11 +892,23 @@ internal static class PlayHarness
     internal static List<(PlayWait Kind, string Text)> BlockingWaits(World w, Power sp, FactionState? crisisSeen)
         => PendingItems(w, sp).Where(p => p.Kind != PlayWait.Crisis || !ReferenceEquals(w.PendingFactionCrisis, crisisSeen)).ToList();
 
+    /// <summary>(2215) 操作国の Nations 上の位置。併合で国が消えると後ろの国の添字が 1 つずつ前へずれ、操作国が併合されると IsPlayer が移る＝設定の中の位置では引かず、
+    /// IsPlayer の付いた国（<see cref="Diplomacy.Player"/>）を毎回引く。付いた国が無い盤（試験の盤）は渡された位置のまま。</summary>
+    internal static int ResolvePlayerIndex(MultiNationSim sim, int hint)
+    {
+        if (sim.Diplomacy.Player is { } p)
+        {
+            int k = sim.Nations.FindIndex(n => ReferenceEquals(n.World.SelfPower, p));
+            if (k >= 0) return k;
+        }
+        return hint;
+    }
+
     /// <summary>★(442) 最大 <paramref name="steps"/> 四半期を進める。待ちが立っているなら**その四半期で止める**（立っているものは進める前に確かめる＝前の呼び出しで立って答えられていない待ちも止める）。
     /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めなければ null）。</summary>
     internal static (int Stepped, double[]? LedBefore) StepUntilWait(MultiNationSim sim, int playerIndex, int steps, PlayPeriod? period = null, Action<int>? afterStep = null, Func<World, string>? answerCallToArms = null)
     {
-        var world = sim.Nations[playerIndex].World;
+        var world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World;
         var sp = world.SelfPower!;
         FactionState? crisisSeen = world.PendingFactionCrisis;   // 最初に立っている危機の札は前の報告で見せた物＝止めない
         double[]? ledBefore = null;   // ★(435) 直近の 1 四半期の収支＝最後の 1 四半期の直前の累計の写し（台帳は累計＝そのままでは四半期の値が読めなかった）
@@ -899,6 +916,11 @@ internal static class PlayHarness
         period?.Begin(world);   // ★(450) 進める前の景気の判定と終戦の記録の写し
         for (int i = 0; i < steps; i++)
         {
+            if (!ReferenceEquals(sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World, world))   // (2215) 進めている間に操作国が移った（併合）＝移った先を追う
+            {
+                world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World; sp = world.SelfPower!;
+                crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
+            }
             if (world.PendingFactionCrisis is null) crisisSeen = null;   // 札が下りたら次の札は新しい
             if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
             if (BlockingWaits(world, sp, crisisSeen).Count > 0) break;
