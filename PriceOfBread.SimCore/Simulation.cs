@@ -751,11 +751,11 @@ public sealed class Simulation
         var researcher = MkPop(13, "研究者", true, intel * resFrac, lit[6], 800, modern: true);   // 技師・上位POPの母体
         var merchant   = MkPop(10, "商人", true, cfg.Merchant * share, lit[7], 1500, modern: true); // 流通マージン＋貿易の仲立ち。商船を買い海運を支える
         var artisan    = MkPop(11, "職人", true, cfg.Artisan * share, lit[8], 400);   // 手工業の自営（大衆ブロック＝ラッダイトの母体）
-        // #12 家事使用人：富裕層(貴族＋資本家)の世帯規模に比例して雇われる（家事奉仕を算出）。女性がなりやすい（高FemaleShare＝紡績/家事奉公）。低識字・低富。
+        // #12 家事使用人：富裕層(貴族＋資本家)の世帯規模に比例して雇われる（家事奉仕を算出）。低識字・低富。
         var servant    = MkPop(12, "使用人", true, (nobility.Size + bourgeois.Size) * 1.0, lit[9], 150);   // servant〔履歴 Simulation.cs#68〕
-        servant.SetAdultFemaleShare(0.75);   // 女性が多数（19世紀の家事使用人＝女性就労の主要な受け皿）
+        // 使用人と資本家は、貴族・農民・工場労働者と同じ家族ごとの層＝標準の年齢（男女半々）のまま置く（台帳 A145）。職業の女の割合を置くのは下の層だけ
         // SetAdultFemaleShare〔履歴 Simulation.cs#69〕
-        clergy.SetAdultFemaleShare(0.10); bourgeois.SetAdultFemaleShare(0.20); engineer.SetAdultFemaleShare(0.02);
+        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(0.02);
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05); researcher.SetAdultFemaleShare(0.02);   // 研究者＝技師と同じ（19世紀の大学は男性のみ）
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
 
@@ -1262,8 +1262,7 @@ public sealed class Simulation
         var merchant  = MkPop(10, "商人",      true,  0, 0.5, 0, modern: true);
         var artisan   = MkPop(11, "職人",      true,  0, 0.4, 0);
         var servant   = MkPop(12, "使用人",    true,  0, 0.3, 0);
-        servant.SetAdultFemaleShare(0.75);   // 職業POPの女性比（BuildProvince と同値・20歳以上の層＝段4e 後半）
-        clergy.SetAdultFemaleShare(0.10); bourgeois.SetAdultFemaleShare(0.20); engineer.SetAdultFemaleShare(0.02);
+        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(0.02);   // 職業POPの女性比（BuildProvince と同値・20歳以上の層＝段4e 後半）。資本家と使用人は家族ごとの層＝置かない
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05);
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
         // 農民pop＝現地住民（民族の実体＝CoreEthnicShare0・不満と識字を運搬）。蓄えは持ち込まない（上の注記）。

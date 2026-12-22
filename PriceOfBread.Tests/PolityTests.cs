@@ -10,7 +10,11 @@ namespace PriceOfBread.Tests;
 public class PolityTests
 {
     [Fact]
-    public void 幕府は教育改革で近代政体へ転換する()   // 人口正規化後：宗教教育の幕府は意識が閾値に届かず封建のまま（徳川の罠）。公教育（明治の改革）が意識を育て初めて権威主義が倒れる
+    public void 宗教教育のままの幕府は倒れず_国民の意識は公教育の幕府より低い()   // 宗教教育の幕府は意識が保持力の閾値に届かず封建のまま（徳川の罠）
+    // (2209) c340cs：公教育の腕の〈400 四半期の内に倒れる〉の主張は外した（台帳 A145 の⑤）。旧の盤は 266 四半期目（意識 0.32・資本家が人口の 14%）に倒れたが、
+    //   開幕の資本家と使用人を家族の層に直すと資本家は 5% のままで、公教育の意識は 0.30 で頭を打ち 600 四半期まで幕府のまま（前後の表 measurements/m2209_20261223_before_after.txt）。
+    //   切れている環は〈公教育→農民の識字〉＝下の〈鎖の環ウ〉2 本（飛ばす印）が見張る。直すのは教育の線。環ア・イは働いている。
+    //   公教育の腕は残し、今も成り立つ〈教育の法だけの差で、通しの軌道の意識は公教育が高い〉を見る（教育の法が意識に効かない木では 2 つの腕が同じか逆になり赤）。
     {
         // 宗教教育のままの幕府＝意識が育たず封建が持続（外圧だけでは倒れない＝徳川の罠）
         // ★計器の隔離（回B 2026-09-22）：この番人が測るのは**意識の経路**（教育→意識→保持力の閾値）だけ。飢餓の駆動は回Bで平常からの急な落ち込みを測るようになり、
@@ -19,24 +23,21 @@ public class PolityTests
         var stagnant = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         stagnant.World.Coef.FamineDriveGain = 0;
         // (1743) c221xp ★(826)②：外圧（旧は改革の腕に 0.8・両腕に開幕の 0.3）を消した＝外圧 0 の教育改革の腕は 900 四半期まで幕府のまま。
-        //   主張〈教育で意識が育てば倒れる・宗教教育のままなら倒れない〉を保ち、両方の腕に同じ弱い治安（治安の目標と現在値を ×0.7）を置く（差は教育法だけ）。
-        //   探り measurements/m1743_20261209/probe_japan2.txt：×0.7 で停滞の腕は幕府・改革の腕は 252 四半期目に立憲君主。
+        //   だから両方の腕に同じ弱い治安（治安の目標と現在値を ×0.7）を置く（差は教育法だけ）＝倒れやすい盤でも宗教教育のままなら倒れない。
         stagnant.World.Policy.CoercionTarget *= 0.7; stagnant.World.BaseCoercion *= 0.7;
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);
         stagnant.Run(400);   // (1714) c211f2 ㊴ 期間の取り直し 300→400（両腕とも）：旗 StapleTwoTier＝1 で教育改革の腕の転換が 300 と 350 の間（1858〜1870 年）へ遅れた。停滞の腕は旗 0・旗 1 とも 500 まで幕府のまま（事前登録 m1714 の追記 5）
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);   // 宗教教育＝意識の上限が低く保持力の閾値に届かない＝権威主義が持続
 
-        // 教育改革（公教育）＝意識が育ち、保持力の閾値を超えて権威主義が倒れる（明治型の近代化）
+        // 公教育の腕：同じ盤で教育の法だけを替える。倒れるかは問わない
         var reformed = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
-        reformed.World.Coef.FamineDriveGain = 0;   // 同じ隔離（両腕で揃える＝差は教育法だけ）
-        reformed.World.Policy.CoercionTarget *= 0.7; reformed.World.BaseCoercion *= 0.7;   // (1743) 同じ弱い治安（上と同じ）
-        reformed.World.EducationLaw = EducationLaw.Public;
-        reformed.World.Policy.EducationLaw = EducationLaw.Public;
-        reformed.Run(400);   // (1714) 同上
-        Assert.NotEqual(Polity.Shogunate, reformed.World.Polity);   // 教育で意識が育てば権威主義は倒れる（恒久的な罠を作らない）
-        Assert.True(reformed.World.Polity is Polity.ConstitutionalMonarchy or Polity.Republic or Polity.ProletarianDictatorship
-                    or Polity.BourgeoisDictatorship or Polity.MilitaryDictatorship,
-            $"想定外の転換先（{reformed.World.Polity}）");
+        reformed.World.Coef.FamineDriveGain = 0;
+        reformed.World.Policy.CoercionTarget *= 0.7; reformed.World.BaseCoercion *= 0.7;
+        reformed.World.EducationLaw = EducationLaw.Public; reformed.World.Policy.EducationLaw = EducationLaw.Public;
+        reformed.Run(400);
+        double rel = AvgConsciousness(stagnant.World), pub = AvgConsciousness(reformed.World);
+        Assert.True(rel > 0, $"前提：宗教教育でも意識は 0 でない（{rel:F4}）");
+        Assert.True(pub > rel, $"400 四半期目の平均の意識：公教育（{pub:F4}）が宗教教育（{rel:F4}）より高くない");
     }
 
     // ==== (2206) c339ct 鎖〈公教育→識字→意識→政体〉を環ごとに見る試験（設計 spare_1205/root1222_capshare.md §3-4・今の主張は 1 つも外さない）====

@@ -1,0 +1,6 @@
+試験 PlayHarnessTests.時間を止める待ち_Runは待ちが立っていると進めず_答えの決定を適用してから進む
+回し	予言	見た	一致	文と件数
+着手前の木・直した試験	緑	緑	はい	成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 42 s - PriceOfBread.Tests.Ui.dll (net10.0)
+線の木・直した試験	緑	緑	はい	成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 40 s - PriceOfBread.Tests.Ui.dll (net10.0)
+線の木・答えの決定から最後通牒の答えを抜く	赤	赤	はい	Assert.StartsWith() Failure: String start does not match String: "⏸ 時間を止めた：要求 2 四半期のうち 0 四半期だけ進めた（1783年 Q2）"··· Expected start: "=====" ｜ 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 34 s - PriceOfBread.Tests.Ui.dll (net10.0)
+線の木・待ちが立っていても進める（StepUntilWait の止めを外す）	赤	赤	はい	Assert.StartsWith() Failure: String start does not match String: "⏸ 次は答えるまで進めない：最後通牒（フランス・今の緊張 65.1／開戦の水準 1"··· Expected start: "⏸ 時間を止めた：要求 3 四半期のうち 0 四半期だけ進めた" ｜ 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 33 s - PriceOfBread.Tests.Ui.dll (net10.0)
