@@ -1,0 +1,30 @@
+名簿の行で、この差分が触った所にある物：29 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+45	LandRoomFertility	挙動	k92・root1221_birth.md・root1221_ceilings.	名 DemographicStep
+52	FoodFill・FoodFill	挙動	k92・root1221_urban.md	名 DemographicStep
+53	FoodRatioProductionSmoothed	挙動	k92	名 DemographicStep
+77	ReservationWage	挙動		名 StepDay
+99	CapacityFromFoodOutput	挙動	root1221_growthpop.md・k92_1211（扶養力の 9-2）	名 DemographicStep
+121	CrimePushWeight	挙動		行 Instruments.cs:1982
+134	DoctorHealthcareSubstitute	挙動	root1221_growthpop.md:175	名 DemographicStep
+151	FertilityFloor	挙動	root1221_birth.md:161・root1221_ceilings.	名 DemographicStep
+152	FertilityLitOnset	挙動	root1221_birth.md:161	名 DemographicStep
+153	FertilityLitSlope	挙動	root1221_birth.md:161・root1221_growthpop	名 DemographicStep
+157	FoodCapacityWeight	挙動	root1221_growthpop.md:176	名 DemographicStep
+158	FoodOutputAnchorProduction	挙動		名 DemographicStep
+162	HealthFillCapacityBonus	挙動	root1221_growthpop.md:175	名 DemographicStep
+163	HealthcareCapacityBonus	挙動	root1221_growthpop.md:175	名 DemographicStep
+186	LandAnchorCapacityWeight	恒等	root1221_growthpop.md・k92（扶養力 K を 9-2 へ）	名 DemographicStep
+187	LandRoomFertilityCap	挙動	root1221_ceilings.md・root1221_birth.md・台	名 DemographicStep
+188	LandRoomFertilityWeight	挙動	root1221_birth.md・root1221_ceilings.md・台	名 DemographicStep
+207	PopGrowthRatePerMonth	挙動	root1221_growthpop_gaps.md・k92（扶養力 K を 9	名 DemographicStep
+221	SanitationCapacityWeight	挙動	root1221_growthpop.md:174	名 DemographicStep
+247	UrbanCapacityPenalty	挙動	root1221_growthpop.md:174	名 DemographicStep
+250	WageClampMax	挙動	root1221_ceilings.md:54（柔らかい帯は仕分けの外）	名 StepDay
+251	WageClampMin	挙動	root1221_ceilings.md:54	名 StepDay
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	9-2 の線 4（扶養力 K）・k92_1211/design.md	名 DemographicStep
+386	食の錨の床 0.3	挙動	9-2（k92・B066）	名 DemographicStep
+387	食の比の max（上方向専用）	挙動	9-2（k92・B066）	名 DemographicStep
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	挙動	9-2 の線 2・A132	名 DemographicStep
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（	挙動	出生の作り直し（A132）	名 DemographicStep
+513	職を移る人の配りで失業を 2 回読む	挙動	POP の移動の一元化（A100・ver2.0 の後）	名 LivingIncomePerHead
+515	医療の効きの頭打ち HealthcareRealGate 0.5	挙動	9-2（名簿 134・163・290 と同じ束）	名 DemographicStep

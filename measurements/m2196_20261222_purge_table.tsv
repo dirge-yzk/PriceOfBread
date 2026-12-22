@@ -1,0 +1,30 @@
+番号	名	型	判定	理由
+45	LandRoomFertility	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+52	FoodFill・FoodFill	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+53	FoodRatioProductionSmoothed	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+77	ReservationWage	挙動	消さない	消さない：賃金の挙動（名 StepDay は試験 MarryinInstrumentTests が sim.StepDay を呼ぶ行で当たっただけ）。この線の外
+99	CapacityFromFoodOutput	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+121	CrimePushWeight	挙動	消さない	消さない：Instruments.cs の 1982 行は私の差分でない（足した 4 行で前の位置がずれただけ）。CrimePushWeight は挙動でこの線の外
+134	DoctorHealthcareSubstitute	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+151	FertilityFloor	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+152	FertilityLitOnset	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+153	FertilityLitSlope	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+157	FoodCapacityWeight	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+158	FoodOutputAnchorProduction	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+162	HealthFillCapacityBonus	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+163	HealthcareCapacityBonus	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+186	LandAnchorCapacityWeight	恒等	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）。型が恒等だがこの線の持つ関数の中ではない
+187	LandRoomFertilityCap	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+188	LandRoomFertilityWeight	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+207	PopGrowthRatePerMonth	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+221	SanitationCapacityWeight	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+247	UrbanCapacityPenalty	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+250	WageClampMax	挙動	消さない	消さない：賃金の挙動（名 StepDay は試験 MarryinInstrumentTests が sim.StepDay を呼ぶ行で当たっただけ）。この線の外
+251	WageClampMin	挙動	消さない	消さない：賃金の挙動（名 StepDay は試験 MarryinInstrumentTests が sim.StepDay を呼ぶ行で当たっただけ）。この線の外
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+386	食の錨の床 0.3	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+387	食の比の max（上方向専用）	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
+513	職を移る人の配りで失業を 2 回読む	挙動	消さない	消さない：職を移る配りの挙動。この線は Meritocracy.LivingIncomePerHead を計器から読むだけで式に触れない
+515	医療の効きの頭打ち HealthcareRealGate 0.5	挙動	消さない	消さない：名簿の物は DemographicStep の本体の挙動（この線は計器の足しだけで本体の式に触れない・DemoPop と DemoMonth のコメントと呼びの近くにある名で当たっただけ）。乗せる先は扶養力・出生・食の線（人口の芯の線 1〜4・保留 c336pg の残り）
