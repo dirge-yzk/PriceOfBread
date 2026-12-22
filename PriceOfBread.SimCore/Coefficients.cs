@@ -71,7 +71,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
     public double SuffrageConcession = 1.0;           // 革命脅威下でエリートが参政権拡大に譲歩する強さ（trad/modern の反対 −1 に threat×これを加算）
     public double ModernEliteSubCensusVoice = 0.3;    // 倍率排除②：制限選挙(Census)未満での近代エリート（ブルジョワ）の実効発言権
-    public double IdeologyVoiceFloor = 0.7;           // 倍率排除②：国民イデオロギー集計で参政権ゲート外の層が持つ最低寄与（公共圏の機運）
     public double IdeologyAffinitySlope = 2.3;        // 倍率排除⑧：政体×思想の制度座標の距離→親和の傾き（親和=clamp(2−slope×距離,−1,2)）
     public double PolityCoordDriftWeight = 0.4;       // 倍率排除⑧段階2：現政体の参加軸を実際の参政権へドリフトする割合（0=固定/段階1・1=完全に実参政権）
     // (1743) 外圧の追い風の係数は消した（外圧ごと・作者 12-09・行の数を保つ注）

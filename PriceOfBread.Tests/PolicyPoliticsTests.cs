@@ -1572,7 +1572,7 @@ public class PolicyPoliticsTests
     }
 
     [Fact]
-    public void 政治資本の最大量は正統性と支持で決まり発言権の集中した体制ほど大きい()
+    public void 政治資本の最大量は正統性と支持で決まり投票の資格の重みは掛からない()
     {
         var sim = CapitalBoard(); var w = sim.World;
         // ① 正統性（同じ支持なら高いほど大きい）
@@ -1586,8 +1586,8 @@ public class PolicyPoliticsTests
         AllTo(3); double far = PoliticalQuantities.PoliticalCapitalMax(w);    // 3＝共和（最も遠い）
         Assert.True(near > far, $"現政体への支持が高い方が b が小さい（伝統{near} ≦ 共和{far}）");
 
-        // ③ 発言権の重み付け＝**政体で分岐を1行も書かずに**出る（Ideologies.National の重み＝規模×意識×(floor+0.3×実効参政権)）。
-        //    ⚠参政権は政体座標の参加軸も動かす（DriftedPolityCoord）＝そちらを止めて**発言権の重みだけ**を見る。
+        // ③ 投票の資格は支持の集計の重みに入らない（Ideologies.National の重み＝人数×意識）＝参政権を替えても b は同じビット。
+        //    ⚠参政権は政体座標の参加軸も動かす（DriftedPolityCoord）＝そちらを止めて**集計の重みだけ**を見る。
         w.Coef.PolityCoordDriftWeight = 0;
         w.Legitimacy = 0.9;
         double B(Suffrage s) { w.Suffrage = s; return PoliticalQuantities.PoliticalCapitalMax(w); }
@@ -1599,16 +1599,13 @@ public class PolicyPoliticsTests
                 p.IdeologyShares[p.Closed ? closedK : openK] = 1.0;
             }
         }
-        // 旧支配層（貴族・聖職＝常に発言権1）が体制を支持し、大衆（票が無ければ発言権は床の0.7）が反対する盤面。
-        Split(0, 3);
-        double backedByClosed_NoVote = B(Suffrage.None), backedByClosed_Universal = B(Suffrage.Universal);
-        Assert.True(backedByClosed_NoVote > backedByClosed_Universal,
-            $"参政権を配ると旧支配層の重みが薄まるはず（専制{backedByClosed_NoVote} ≦ 普通選挙{backedByClosed_Universal}）");
-        // 鏡像＝大衆が支持し旧支配層が反対する盤面では符号が逆になる（定数の下駄ではなく**発言権の配分**が効いている証拠）。
-        Split(3, 0);
-        double backedByMass_NoVote = B(Suffrage.None), backedByMass_Universal = B(Suffrage.Universal);
-        Assert.True(backedByMass_Universal > backedByMass_NoVote,
-            $"大衆が支持する体制では参政権が b を押し上げるはず（専制{backedByMass_NoVote} ≧ 普通選挙{backedByMass_Universal}）");
+        Split(0, 3);   // 旧支配層（貴族・聖職）が体制を支持し、大衆が反対する
+        double backedByClosed = B(Suffrage.None);
+        Assert.Equal(backedByClosed, B(Suffrage.Universal));
+        Split(3, 0);   // 鏡像
+        double backedByMass = B(Suffrage.None);
+        Assert.Equal(backedByMass, B(Suffrage.Universal));
+        Assert.True(backedByMass > backedByClosed, $"人数の多い大衆が支持する方が b が大きいはず（大衆{backedByMass} ≦ 旧支配層{backedByClosed}）");
     }
 
     [Fact]

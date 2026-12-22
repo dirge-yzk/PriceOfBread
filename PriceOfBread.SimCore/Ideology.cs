@@ -207,25 +207,22 @@ public static class Ideologies
         return System.Math.Clamp(AffMax - slope * System.Math.Sqrt(d2), AffMin, AffMax);
     }
 
-    public static double[] National(World w) => Aggregate(w, w.AllPops());
+    public static double[] National(World w) => Aggregate(w.AllPops(), out _);
 
-    public static double[] Soldiers(World w, out double totalWeight) => Aggregate(w, SoldierPops(w), out totalWeight);
+    public static double[] Soldiers(World w, out double totalWeight) => Aggregate(SoldierPops(w), out totalWeight);
 
     private static IEnumerable<Pop> SoldierPops(World w)
     {
         foreach (var p in w.AllPops()) if (p.IsSoldier) yield return p;
     }
 
-    private static double[] Aggregate(World w, IEnumerable<Pop> pops) => Aggregate(w, pops, out _);
-
-    private static double[] Aggregate(World w, IEnumerable<Pop> pops, out double totalWeight)
+    private static double[] Aggregate(IEnumerable<Pop> pops, out double totalWeight)
     {
         var agg = new double[Count];
         double total = 0;
         foreach (var p in pops)
         {
-            double voice = w.Coef.IdeologyVoiceFloor + (1.0 - w.Coef.IdeologyVoiceFloor) * InterestGroups.FranchiseVoice(p, w.Suffrage, w.Coef);
-            double weight = p.Size * p.Consciousness * voice;
+            double weight = p.Size * p.Consciousness;   // 投票の資格は掛けない（票は得票と議席だけで効く）
             if (!(weight > 0)) continue;
             var s = p.IdeologyShares;
             for (int k = 0; k < Count; k++) agg[k] += s[k] * weight;

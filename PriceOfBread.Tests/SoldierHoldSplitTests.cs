@@ -59,7 +59,7 @@ public class SoldierHoldSplitTests
     public void 兵士の思想が読めないときは離反0でa1()
     {
         var w = Board(Nat, Nat);
-        foreach (var p in w.AllPops()) if (p.IsSoldier) p.Consciousness = 0;   // 重み＝規模×意識×発言権 が 0＝集計は全て 0
+        foreach (var p in w.AllPops()) if (p.IsSoldier) p.Consciousness = 0;   // 重み＝人数×意識 が 0＝集計は全て 0
         double a = Politics.SoldierHoldShare(w, w.Coef, Ideologies.BasePolityCoord(Polity.Absolutist), Polity.MilitaryDictatorship, out _, out _, out double wsum);
         Assert.Equal(0.0, wsum);
         Assert.Equal(1.0, a);

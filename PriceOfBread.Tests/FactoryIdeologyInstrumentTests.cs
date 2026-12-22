@@ -9,7 +9,7 @@ namespace PriceOfBread.Tests;
 ///   投入の律速の 4 分類の desired の和＝desired・失った量の 3 分類の和＝desired−filled（別の列の組み合わせから書き直す）。
 /// ②世界との突き合わせ：最後の四半期の行が、世界の Producer／Market を番人の側で数え直した値（能力・作りたい量・産出・配給率）に合う（写しと本体の取り違えはここで赤）。
 /// ③思想：列の数が Ideology 列挙の数に合う・National の和が 1・素の平均の和が 1・最後の四半期の行が Ideologies.National と POP の数え直しに合う・
-///   National と素の平均が違う国×四半期がある（意識と声の重みが効いている対照＝同じ列を 2 本出しているだけでないこと）。
+///   National と素の平均が違う国×四半期がある（意識の重みが効いている対照＝同じ列を 2 本出しているだけでないこと）。
 /// ④軌道が計器で変わらないことは既存の全ビット一致の番人（InstrumentsTests）と成績表が見る（この計器は EconomyStep に hook を持たず四半期の末の読みだけ＝切っている間に走る命令が無い）。
 /// </summary>
 [Collection("Instruments")]
@@ -170,7 +170,7 @@ public class FactoryIdeologyInstrumentTests
                 Assert.True(Math.Abs(sm - 1) <= 1e-6, $"素の平均の和 {sm}");
                 if (maxDiff > 1e-4) differ++;
             }
-            Assert.True(differ > rows.Count / 2, $"National と素の平均がほぼ同じ行が多い {differ}/{rows.Count}＝意識と声の重みが効いていない（同じ列を 2 本出しただけ？）");
+            Assert.True(differ > rows.Count / 2, $"National と素の平均がほぼ同じ行が多い {differ}/{rows.Count}＝意識の重みが効いていない（同じ列を 2 本出しただけ？）");
             // 最後の四半期：Ideologies.National と POP の数え直し（番人の側で別に書く）
             var last = rows.Where(r => Col(h, r, "quarter") == 19).ToDictionary(r => r[Array.IndexOf(h, "nation")]);
             Assert.Equal(4, last.Count);
@@ -183,7 +183,7 @@ public class FactoryIdeologyInstrumentTests
                 foreach (var rg in w.Regions) foreach (var p in rg.Pops) { tot += p.Size; for (int k = 0; k < mean.Length; k++) mean[k] += p.IdeologyShares[k] * p.Size; }
                 double wsum = 0;
                 foreach (var rg in w.Regions) foreach (var p in rg.Pops)
-                    wsum += p.Size * p.Consciousness * (w.Coef.IdeologyVoiceFloor + (1.0 - w.Coef.IdeologyVoiceFloor) * InterestGroups.FranchiseVoice(p, w.Suffrage, w.Coef));
+                    wsum += p.Size * p.Consciousness;
                 Near(wsum, Col(h, r, "nationalWeightSumIndex"), 1e-8, nm + " 重みの和");
                 Near(tot, Col(h, r, "popK"), 1e-8, nm + " 人口");
                 for (int k = 0; k < names.Length; k++)

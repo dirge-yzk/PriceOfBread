@@ -8,7 +8,7 @@ public static partial class Instruments
         + string.Join('\t', IdeoNames.Select(n => "ideoNational" + n + "Share")) + "\t"
         + string.Join('\t', IdeoNames.Select(n => "ideoPopMean" + n + "Share"));
 
-    /// <summary>国民の集計（意識×声の重み）と素の人口平均。戻り値＝（National の 11 本・素の平均の 11 本・重みの和）。</summary>
+    /// <summary>国民の集計（重み＝人数×意識）と素の人口平均。戻り値＝（National の 11 本・素の平均の 11 本・重みの和）。</summary>
     internal static (double[] National, double[] PopMean, double WeightSum) IdeologyShares(World w)
     {
         var national = Ideologies.National(w);
@@ -19,8 +19,7 @@ public static partial class Instruments
             var s = p.IdeologyShares;
             for (int k = 0; k < mean.Length; k++) mean[k] += s[k] * p.Size;
             tot += p.Size;
-            double voice = w.Coef.IdeologyVoiceFloor + (1.0 - w.Coef.IdeologyVoiceFloor) * InterestGroups.FranchiseVoice(p, w.Suffrage, w.Coef);
-            double weight = p.Size * p.Consciousness * voice;
+            double weight = p.Size * p.Consciousness;
             if (weight > 0) wsum += weight;
         }
         if (tot > 0) for (int k = 0; k < mean.Length; k++) mean[k] /= tot;
