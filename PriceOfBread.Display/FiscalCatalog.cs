@@ -60,7 +60,7 @@ public static class FiscalCatalog
         Staged(nameof(NationPolicy.LandTaxTarget), "土地税", PolicyAxis.LandTax, TreasuryCat.Tax, TaxLabels, w => w.LandTax, p => p.LandTaxTarget, (p, v) => p.LandTaxTarget = v),
         Staged(nameof(NationPolicy.EducationSpendingTarget), "教育費", PolicyAxis.EducationSpending, TreasuryCat.Education, SpendLabels, w => w.EducationSpending, p => p.EducationSpendingTarget, (p, v) => p.EducationSpendingTarget = v),
         // 軍事費＝合計だけが段（陸海を別々に段化すると平時の海軍が段 0 になる）。「なし」の段を作らない（最下段が 1）。
-        new(nameof(NationPolicy.MilitarySpendingTarget), "軍事費", PolicyAxis.Coercion, TreasuryCat.Army, ["少額", "中額", "多額", "戦時"], 1,
+        new(nameof(NationPolicy.MilitarySpendingTarget), "軍事費", PolicyAxis.Coercion, TreasuryCat.Army, ["少額", "中額", "多額", "戦時"], Government.MilitaryStageMin,
             w => Government.MilitaryStage(w.MilitarySpending.Value),
             w => (int)Math.Round(Government.MilitaryTotalTarget(w, w.Policy) * Government.MilitaryLawStages),
             (p, v) => p.MilitarySpendingTarget = v / (double)Government.MilitaryLawStages),

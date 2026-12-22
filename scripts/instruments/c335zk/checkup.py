@@ -111,6 +111,17 @@ def sheet_pop_ratios(text):
     return {}
 
 
+def sheet_pop_gross(text):
+    """成績表の〈人口次元の内訳〉の行〈名（実測の人口倍率 平均純・領土込み総）〉から {名: 領土込みの倍率}（Runner/Program.cs の PopGrowthGrossMean）。
+    keep の人口は植民地と併合の州を含む総人口なので、比べ先はこちら。〈成長倍率の一致〉の行の値は併合の持ち込みを引いた純の倍率で定義が違う。行が無ければ {}。"""
+    return {nm: float(g) for nm, g in re.findall(r'(\S+)（実測の人口倍率 平均\d+(?:\.\d+)?・領土込み(\d+(?:\.\d+)?)）', text)}
+
+
+def sheet_pop_target(text):
+    """検診が keep の人口の比と比べる成績表の値（領土込み）。"""
+    return sheet_pop_gross(text)
+
+
 def sheet_seeds(text):
     mm = re.search(r'seeds\s+(\d+)\.\.(\d+)', text)
     return (int(mm.group(2)) - int(mm.group(1)) + 1) if mm else None
@@ -256,9 +267,11 @@ def report(sheet_path, folder, label=''):
     for nm, a, b, d, ok in cross:
         L.append('  %s %s：%s と %s%s' % ('一致' if ok else '不一致', nm, a, b, '' if d is None else '（差 %+d）' % d))
         bad += 0 if ok else 1
-    sr = sheet_pop_ratios(text)
+    sr = sheet_pop_target(text)
     m8_all = measure(data, list(sr), YEAR_8) if sr else {}
-    L.append('  成績表の〈人口: 成長倍率〉の行と keep（%d 年の人口÷開幕の種の平均）の差：' % YEAR_8)
+    L.append('  成績表の〈人口次元の内訳〉の領土込みの倍率と keep（%d 年の人口÷開幕の種の平均）の差（どちらも植民地と併合の州を含む総人口。〈成長倍率の一致〉の行の純の倍率は併合の持ち込みを引いた別の定義＝比べない）：' % YEAR_8)
+    if not sr:
+        L.append('    領土込みの行が成績表に無い＝比べない（〈成長倍率の一致〉の行の純の倍率は定義が違う量）')
     for nm, r in sr.items():
         vals = [m8_all[nm][s]['ratio_pop'] for s in seeds if not m8_all[nm][s]['missing']]
         mean = sum(vals) / len(vals) if vals else float('nan')
@@ -281,6 +294,7 @@ def report(sheet_path, folder, label=''):
     m8 = measure(data, FOUR, YEAR_8)
     per8 = verdict8(m8, seeds)
     L.append('## ④ 物差し 八：%s の %d 年の人口が開幕より多い（比＝その年÷開幕・4 国全てが 1 を超えるとき満たす）' % ('・'.join(FOUR), YEAR_8))
+    L.append('  英の数＝植民地と併合の州を含む総人口（領土込み）の比。本国の州だけの比は下の〈本国の州だけ〉')
     L.append('  種\t上の国数\t欠\t範囲変化\t判定\t比（' + '・'.join(FOUR) + '）')
     for s in seeds:
         up, miss, chg, ok = per8[s]
@@ -386,6 +400,13 @@ def selftest():
         m, sd = run(pops7, pcs7(5), list(POWERS), YEAR_7, regions={('イギリス', 1913): '9'})
         pr = verdict7(m, sd)
         res.append(('T4 範囲変化の組は〈範囲変化を除く〉の数から外れる', pr[1] == (5, 8) and pr[2] == (4, 7), (pr[1], pr[2])))
+        # T6 成績表の人口の比べ先は〈領土込み〉（純の倍率の行ではない）
+        sheet6 = ('  人口: 成長倍率の一致 14 %（合格 1.0/7カ国）　フランス×0.84　日本×1.30\n'
+                  '    0 %  フランス（実測の人口倍率 平均0.84・領土込み0.90）\n'
+                  '    0 %  日本（実測の人口倍率 平均1.30・領土込み1.55）\n')
+        tg = sheet_pop_target(sheet6)
+        res.append(('T6 比べ先は領土込みの倍率（純の 0.84・1.30 ではなく 0.90・1.55）', tg == {'フランス': 0.90, '日本': 1.55}, tg))
+        res.append(('T6 領土込みの行が無い成績表では比べ先が空（比べをやめる）', sheet_pop_target('  人口: 成長倍率の一致 14 %　フランス×0.84\n') == {}, None))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     bad = [r for r in res if not r[1]]

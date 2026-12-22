@@ -169,7 +169,7 @@ public sealed class UtilityAgent : INationAgent
     private const double MilitaristBaseUtility = 2.5;
     private const double MilitaristEscapeThreshold = 0.5;
     private const double IndustrializationRoomTarget = 4.0;
-    private const double UnrestSatisfactionThreshold = 0.62;
+    private const double UnrestDiscontentGate = 0.62;
     private const double UModUnrestWeight = 0.3;
     private const double UIndRoomWeight = 1.2;
     private const double UModIndRoomWeight = 0.5;
@@ -280,7 +280,7 @@ public sealed class UtilityAgent : INationAgent
         GateTax(PolicyAxis.LandTax, w.LandTax, p.LandTaxTarget, v => p.LandTaxTarget = v);
         GateTax(PolicyAxis.EducationSpending, w.EducationSpending, p.EducationSpendingTarget, v => p.EducationSpendingTarget = v);
         GateLaw(ref shared, w, PolicyAxis.Coercion, Government.MilitaryStage(w.MilitarySpending.Value), Government.MilitaryStage(p.MilitarySpendingTarget),
-                Government.MilitaryLawStages, v => p.MilitarySpendingTarget = Math.Max(1, v) / (double)Government.MilitaryLawStages);
+                Government.MilitaryLawStages, v => p.MilitarySpendingTarget = Math.Max(Government.MilitaryStageMin, v) / (double)Government.MilitaryLawStages);
     }
 
     internal static void BureaucracyFollowsWants(World w, NationPolicy p, ref PolicyPreferences.Profile? shared)
@@ -396,7 +396,7 @@ public sealed class UtilityAgent : INationAgent
 
     internal static double SecurityStageTarget(World w)
     {
-        double lo = 1.0 / Government.MilitaryLawStages, hi = (Government.MilitaryLawStages - 1.0) / Government.MilitaryLawStages;
+        double lo = (double)Government.MilitaryStageMin / Government.MilitaryLawStages, hi = (Government.MilitaryLawStages - 1.0) / Government.MilitaryLawStages;
         return lo + (hi - lo) * SecurityShare(w);
     }
 
@@ -1117,7 +1117,7 @@ public sealed class UtilityAgent : INationAgent
 
         {
             double unrestNow = UnrestOf(w);
-            double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestSatisfactionThreshold);
+            double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestDiscontentGate);
             if (ssFloor > p.SocialSecurityTarget) p.SocialSecurityTarget = ssFloor;
         }
 
