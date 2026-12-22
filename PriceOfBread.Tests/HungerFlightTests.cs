@@ -131,7 +131,7 @@ public class HungerFlightTests
     private static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
 
     /// <summary>MD4（門 T4）：飢えた州と辺境の盤で、出る州だけ・入る州だけに不満などを置いても、国の中の移住の後の全ての層の人数がビットで同じ。前提＝流出が正。
-    /// ⚠突然変異〈不満度を戻す〉〈犯罪だけ戻す〉〈闘争度を引く〉で赤。</summary>
+    /// ⚠突然変異〈不満度を戻す〉〈犯罪だけ戻す〉〈闘争度を引く〉〈国の中の出る州だけ・入る州だけに掛ける〉で赤。</summary>
     [Fact]
     public void MD4_国の中で動く人は不満度と闘争度と犯罪に依らない()
     {
