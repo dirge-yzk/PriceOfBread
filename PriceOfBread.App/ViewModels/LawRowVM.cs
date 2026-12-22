@@ -18,7 +18,7 @@ public sealed partial class LawStageVM : ObservableObject
     public LawStageVM(LawRowVM row, int index, string label) { Row = row; Index = index; Label = label; }
     public bool IsCurrent => Row.CurrentLevel == Index;   // 現在施行中の段階（濃い塗り）
     public bool IsTarget => Row.TargetLevel == Index && Row.TargetLevel != Row.CurrentLevel;   // プレイヤーが置いた目標（枠強調）
-    public bool Enabled => Row.CanReachAndAfford(Index);  // 前提法が未達 or 政治資本が足りない段階はグレーアウト（押せない）
+    public bool Enabled => Row.CanPlace(Index);  // 前提法が未達・後退不能の段階はグレーアウト（押せない）。賛成不足と政治資本の不足は置ける
     /// <summary>必要な政治資本／不可の理由（吹き出しは廃止した＝画面への出し方は作者確認の待ち）。**空なら null**。
     /// 軸の無い行（財政のレバーの5段）は代価も賛否も無く null（<see cref="StageGate.Hint"/> が最初から null を返す＝ここで畳まない）。</summary>
     public string? Hint => Row.StageHint(Index);
@@ -69,8 +69,8 @@ public sealed partial class LawRowVM : ObservableObject
     public int TargetLevel => _target();
     public bool Visible => _visible();
 
-    /// <summary>制定できるか。前提法DAG＋純支持ゲート＋政治資本の在庫（★2026-09-21 裁定S1：純支持が負の段は残り a が代価に届くときだけ押せる＝GateInfo が施行と同じ1本を読む）。式は <see cref="StageGate"/> の 1 本。</summary>
-    public bool CanReachAndAfford(int level) => StageGate.CanReachAndAfford(_w, _axis, level, CurrentLevel);
+    /// <summary>目標に置けるか（前提法DAG・後退不能だけで止まる。賛成不足と政治資本の不足は置けて、施行の門が通るまで動かない）。式は <see cref="StageGate"/> の 1 本。</summary>
+    public bool CanPlace(int level) => StageGate.CanPlace(_w, _axis, level, CurrentLevel);
 
     /// <summary>段ボタンのホバー文。1行目=「法律名:段階名」、2行目=「現在の段階」／「制定:可能（政治資本消費:n）」／「制定:不可（…）」、以降=勢力の賛否。軸の無い行は null。本文は <see cref="StageGate.Hint"/> の 1 本。</summary>
     public string? StageHint(int level) => StageGate.Hint(_w, _axis, Title, _labels, _levelBase, level, CurrentLevel);

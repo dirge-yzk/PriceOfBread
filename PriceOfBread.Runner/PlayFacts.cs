@@ -311,10 +311,16 @@ internal static class PlayFacts
     /// <summary>(1674) T18 0〜1 に丸める（NaN は呼び手が先に弾く）。</summary>
     internal static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
-    /// <summary>(1679) T18 NationPolicy の double 欄の範囲の上端（下端は 0）。尺度が 0〜1 でない欄だけ表に持つ＝CoercionTarget は Government が 0〜CoercionMax で読む（CoercionTargetFromForce・Move の spendScale）。他の欄（税・社会保障・教育・行政・関税・利率）は Q4・Q5・Clamp01 で 0〜1。</summary>
-    internal static double LeverTop(World w, string key) => key == nameof(NationPolicy.CoercionTarget) ? w.Coef.CoercionMax : 1.0;
+    /// <summary>(1679) T18 NationPolicy の double 欄の幅（下の端と上の端）。段の無い欄だけ表に持つ＝CoercionTarget は 0〜CoercionMax（Government が読む）・関税は画面の幅 TariffFloor〜TariffCeil・政策金利は 0〜InterestCeil。他の欄（行政）は 0〜1。税・教育・軍事費・社会保障は段へ寄せる（<see cref="PlayHarness"/> の段の道）。</summary>
+    internal static (double Lo, double Hi) LeverRange(World w, string key) => key switch
+    {
+        nameof(NationPolicy.CoercionTarget) => (0.0, w.Coef.CoercionMax),
+        nameof(NationPolicy.TariffTarget) => (w.Coef.TariffFloor, PriceOfBread.SimCore.Display.FiscalTables.TariffCeil),
+        nameof(NationPolicy.InterestRateTarget) => (0.0, PriceOfBread.SimCore.Display.FiscalTables.InterestCeil),
+        _ => (0.0, 1.0),
+    };
 
-    internal static double ClampTo(double v, double top) => v < 0 ? 0 : v > top ? top : v;
+    internal static double ClampTo(double v, (double Lo, double Hi) r) => v < r.Lo ? r.Lo : v > r.Hi ? r.Hi : v;
 
     /// <summary>(1674) T13 小数 3 桁（負のゼロを出さない）。</summary>
     internal static string Fixed3(double v) => (Math.Round(v, 3) + 0.0).ToString("0.000;-0.000;0.000", CultureInfo.InvariantCulture);

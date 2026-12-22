@@ -1211,7 +1211,7 @@ public class RevoltIgnitionTests
         var w = sim.World; var p = w.Policy;
         Assert.True(w.Bureaucracy < BureaucracyLaw.MeritExam && w.Antitrust == AntitrustLaw.None, "前提が崩れた：独占禁止の前提（資格任用）が既に満ちている");
         var (ok, _, reason) = Government.GateInfo(w, PolicyAxis.Antitrust, true, (int)AntitrustLaw.CartelBan);
-        Assert.False(ok); Assert.Contains("官僚制度", reason);   // 法律タブならこの段は押せない（LawRowVM.CanReachAndAfford＝同じ関数）
+        Assert.False(ok); Assert.Contains("官僚制度", reason);   // 法律タブならこの段は押せない（LawRowVM.CanPlace＝前提の欠けた段は置けない・同じ関数）
         p.Antitrust = w.Antitrust;
         Parliament.TargetDemand(w, PolicyAxis.Antitrust, true);
         Assert.Equal(w.Antitrust, p.Antitrust);        // 置かれない＝拒否（幽霊戦線も開かない）
@@ -1338,7 +1338,7 @@ public class RevoltIgnitionTests
         Assert.Equal(F1Ladder[2], F1NextRung(w));
         w.PoliticalLockEnabled = false;
         var (ok, _, why) = Government.GateInfo(w, PolicyAxis.SocialSecurity, true, (int)SocialSecurityLaw.Unemployment);
-        Assert.False(ok); Assert.Contains("官僚制度", why);   // 法律タブならこの段は押せない（LawRowVM.CanReachAndAfford＝同じ関数）
+        Assert.False(ok); Assert.Contains("官僚制度", why);   // 法律タブならこの段は押せない（LawRowVM.CanPlace＝前提の欠けた段は置けない・同じ関数）
         int code = (int)PolicyAxis.SocialSecurity + 1;
         var pol0 = PolicyVector(w); var polity0 = w.Polity;
         Politics.Step(w, w.Coef);

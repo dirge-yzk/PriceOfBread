@@ -49,7 +49,7 @@ public class PoliticsTablesTests
             for (int i = 0; i < st.Labels.Count; i++)
             {
                 int lv = st.LevelBase + i;
-                Assert.Equal(vm.CanReachAndAfford(lv), st.CanSelect(lv));
+                Assert.Equal(vm.CanPlace(lv), st.CanSelect(lv));
                 Assert.Equal(vm.StageHint(lv), st.Hover(lv));   // 同じ 1 本（StageGate）・空は null＝空の吹き出しを出さない
                 Assert.NotEqual("", st.Hover(lv));
             }
@@ -66,7 +66,7 @@ public class PoliticsTablesTests
     }
 
     [Fact]
-    public void 法の表は条件の列を持たず_選べない段にだけ短い理由を持つ()
+    public void 法の表は条件の列を持たず_今は通らない段にだけ短い理由を持つ()
     {
         var (sim, w) = Board();
         var t = PoliticsTables.Laws.Read(sim, w);
@@ -80,8 +80,12 @@ public class PoliticsTablesTests
             {
                 int lv = st.LevelBase + i;
                 string? why = st.Why!(lv);
-                if (st.CanSelect(lv)) Assert.Null(why);
-                else if (why is not null) Assert.DoesNotMatch(@"\d", why);   // 閾値の数字を出さない
+                bool placeable = st.CanSelect(lv);
+                // 今通る段は理由が空・置けるが通らない段は政治資本の不足（1）か賛成不足（2）・置けない段は前提法など（0）
+                if (placeable && why is not null) Assert.Contains(StageGate.BlockKind(why), new[] { 1, 2 });
+                if (!placeable && why is not null) Assert.Equal(0, StageGate.BlockKind(why));
+                // 閾値の数字を出さない（政治資本の不足の量は作者 12-16 の決めで数字が出る＝その種類だけ除く）
+                if (why is not null && (!placeable || StageGate.BlockKind(why) != 1)) Assert.DoesNotMatch(@"\d", why);
                 if (why is not null)
                 {
                     Assert.DoesNotContain(':', why);   // 日本語の文中は全角のコロン（V11）
