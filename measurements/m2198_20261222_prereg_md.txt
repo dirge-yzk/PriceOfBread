@@ -128,3 +128,8 @@
     挙動の式（Territory.Opportunity）は触っていない。変えたのは Instruments.cs の関数 1 つと注。行の数は同じ。
 (c) 確かめ：1 種 60 四半期の region_s・secession_s・dcont_s が、直す前の生（追記 1 (h)）とバイトで同じ（SOURCE-HASH b2c3c3280a67ed92）。固定の束と走査の束・DiscontentReaderTests・InstrumentsTests 317 本緑。
 (d) SimCore が変わったので、フルスイートを最後の形で回し直す。
+
+== 追記 4（後半・最後の形のフルスイート・M の前・2026-12-22）==
+(a) 木 421a3f787（D:/PoB_work/c338md_suite2）：和 4,391＝合格 4,390・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝この線は触っていない）。--list-tests 4,391 と一致・重複 0。FullLength 6／6・savetest と leakhunt は緑。
+(b) この後のコミットは measurements の記録だけ＝SimCore と試験の差は 0 行。
+(c) 名簿の点検は 83→95 行。増えた 12 行は計器の列に Clamp01 の字が入ったため（表に 1 行ずつ足した）。
