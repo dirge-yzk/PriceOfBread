@@ -1,0 +1,32 @@
+突然変異	予言の赤	見た赤	件数
+mu0 対照（字を変えない）	無し	無し	成功!   -失敗:     0、合格:    20、スキップ:     0、合計:    20、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+M1 挑発で相手の比重を率から失わせる（終戦で消す＝着手前と同じ動き）	E1 E3	E1 E3	失敗!   -失敗:     2、合格:    18、スキップ:     0、合計:    20、期間: 28 s - PriceOfBread.Tests.dll (net10.0)
+M2 率の条件から交戦を外す	E2 E3 E4	E2 E3 E4	失敗!   -失敗:     3、合格:    17、スキップ:     0、合計:    20、期間: 44 s - PriceOfBread.Tests.dll (net10.0)
+M3 HasEmbargo の宣言を戻す	E5	E5	失敗!   -失敗:     1、合格:    19、スキップ:     0、合計:    20、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+M4 開戦で印を付け終戦で消さない（片方向の錠）	E3	E3 E4	失敗!   -失敗:     2、合格:    18、スキップ:     0、合計:    20、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+M5 失う割合を自国の比重で数える	E2 E3 E4	E2 E3 E4	失敗!   -失敗:     3、合格:    17、スキップ:     0、合計:    20、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
+mold 着手前のコミット（何もしない実装）	E1 E3 E5	E1 E3 E5	失敗!   -失敗:     3、合格:    17、スキップ:     0、合計:    20、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文（試験ごとに 1 件）
+## mu0 対照（字を変えない）
+
+## M1 挑発で相手の比重を率から失わせる（終戦で消す＝着手前と同じ動き）
+E1：E1 挑発が交易の率を動かした（挑発した国 1→0.5・された国 0.81358879273281015→0.31358879273281015）
+E3：挑発が交易の率を動かした（0.25000000000000011・0.33333333333333337）
+## M2 率の条件から交戦を外す
+E2：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual:   1 (rounded from 1)
+E3：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual:   1 (rounded from 1)
+E4：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.49225471520500003 (rounded from 0.49225471520459885) Actual:   1 (rounded from 1)
+## M3 HasEmbargo の宣言を戻す
+E5：DeletedEm2204|SimCore|Diplomacy.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+## M4 開戦で印を付け終戦で消さない（片方向の錠）
+E3：終戦の後に率が戻らない（0.25000000000000011・0.33333333333333337）
+E4：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1 (rounded from 1) Actual:   0.46541869353400001 (rounded from 0.46541869353435972)
+## M5 失う割合を自国の比重で数える
+E2：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual:   0.5 (rounded from 0.5)
+E3：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual:   0.5 (rounded from 0.5)
+E4：Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.455302200095 (rounded from 0.45530220009476474) Actual:   0.35066459287599999 (rounded from 0.35066459287606522)
+## mold 着手前のコミット（何もしない実装）
+E1：E1 挑発が交易の率を動かした（挑発した国 1→0.5・された国 0.81358879273281015→0.31358879273281015）
+E3：挑発が交易の率を動かした（0.25000000000000011・0.33333333333333337）
+E5：DeletedEm2204|App|ViewModels/GameViewModel.Diplomacy.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと DeletedEm2204|SimCore|Diplomacy.cs: 7 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
