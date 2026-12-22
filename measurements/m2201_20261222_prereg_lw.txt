@@ -1,0 +1,13 @@
+事前登録の追記 (2201) c338lw：画面の束の線甲の載せ直し（保留 c336lw＝(2191)）。出発 origin/main 3df69aa19・枝 c338lw・元の枝 origin/c336lw 74d0f6c63。
+前の事前登録 measurements/m2191_20261222_prereg_lw.txt の [1]〜[5] はそのまま（形・門・突然変異甲1〜甲9・SimCore 0 行・腕 Z の宣言なし）。この回との違いを足す。
+作業フォルダ D:/PoB_work/c338lw_work（作った物だけ消す）・worktree D:/PoB_work/wt_c338lw
+
+[1] 載せ方：origin/c336lw を merge（字の衝突 0）。意味の食い違いは試験 1 本：PlaceBlockedLawTests.WarBoard が消えた膨張意欲（World.ExpansionWill）で開戦させていた＝(2193) の形（陸の余り LandSurplus を置き !invade で予定→歩で実行）へ書き換える（盤の作り方だけ・Assert は同じ）。PlayHarness.cs・PlayFacts.cs は main 側の侵略の門の変更と字の衝突なし・ビルドで確認。
+[2] 前の形との違い（足す直し 4 つ）
+ 1. 名簿 263（WelfareRevenueShare・Display/FiscalTables.cs:94）：この線は FiscalTables.cs で名の公開（private→internal 1 語）だけで式に触れていない。purge_touch.py を新しい main で回し直し、全行を番号ごとの表にして measurements へ（元は 31 行）。
+ 2. 税の試験：前の形は〈2 段目の理由が政治資本の不足〉の前提の Assert が無く、所得税の盤では 2 段目が前提法（払えない請求）で止まるため旧の実装でも緑だった（実測：この前提を足すと所得税の盤は BlockKind 0 で赤）。土地税（イギリス・開幕 1 段目→2 段目・代価 0.16・政治資本を使い切ると理由が政治資本の不足）へ盤を替え、前提の Assert（BlockKind==1）と、政治資本が空いた後に AI と同じ率へ進む検査を足す。
+ 3. 一致の輪：CanPlace の直の呼び出しでなく画面の釦（StageGate.Of(...).CanSelect）と比べる。
+ 4. マニュアル.html と ゲーム概要の〈押せない段〉の文（ゲーム概要 :130・:221）を今の形（灰色は前提法の欠けと後退不能だけ・賛成不足と政治資本の不足は押せて目標に置ける）へ。
+[3] 突然変異：台本 m2191_20261222_mutations_lw.py に 甲10（税の門を旧の実装＝CanSelect を CanReachAndAfford へ戻す→税の試験が赤）を足し、載せた木で甲1〜甲10 を回し直す。
+[4] 門：SimCore 差 0 行・フルスイート 1 回（SKIPINS=1・合計を --list-tests と突き合わせ）・GoodIdGuardTests と PoliticsTablesTests 緑・--tests-delta は +19 の見込み（税の試験は書き換えで本数不変）。画面は未確認（撮影・起動しない）。
+[5] 腕 Z の宣言：なし。採る条件：門が緑・名簿の表が全行そろう。
