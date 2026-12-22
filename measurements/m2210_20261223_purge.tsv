@@ -1,0 +1,52 @@
+番号	名	消した／消さない理由
+4	Industrialization	消さない：挙動＝root1221_investsignal.md・root1221_slotre（この線は労働の基準だけ）
+14	Satisfaction	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（台帳 B018・この線は労働の基準だけ）
+44	AnimalPower	消さない：挙動＝台帳 A049・root1221_slotrecipe.md（機械化の形 (b)（この線は労働の基準だけ）
+48	CostPriceLevel	消さない：挙動＝root1221_agrilabor.md（この線は労働の基準だけ）
+52	FoodFill・FoodFill	消さない：挙動＝k92・root1221_urban.md（この線は労働の基準だけ）
+56	SmoothedMargin	消さない：挙動＝root1221_window.md・root1221_reads2_190.m（この線は労働の基準だけ）
+58	LaborWeight	消さない：挙動＝労働の割り当ての重み（工場の器の線）。この線は割り当てに触れない
+60	WomenWageRetention・WomenWageRetention	消さない：挙動＝州の女性の参加の式（設計の線 3・この線は女の参加の式に触れない）。試験の盤で 0 に置くだけ
+61	ChildLaborLegal・ChildLaborLegal	消さない：挙動＝児童労働の割合（設計の線 E・出生の設計）。試験の盤で 0 と 1 に置くだけ
+73	UnemploymentEma	消さない：挙動＝root1221_reads.md（職探し）（この線は労働の基準だけ）
+81	LivingRef・FoodRef	消さない：挙動＝root1221_timing_audit.md B-5・E-5・root122（この線は労働の基準だけ）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	消さない：挙動＝乗せる先は名簿に無い・別の挙動の線（この線は労働の基準だけ）
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	消さない：挙動＝HeadsLastMonth は設計 root1221_reads.md の線（この線は試験が読むだけ）
+101	CapitalCreditFloor	消さない：挙動＝root1221_investsignal.md・台帳 A133（この線は労働の基準だけ）
+107	CivilWarEconomyDisruption	消さない：挙動＝乗せる先は名簿に無い・別の挙動の線（この線は労働の基準だけ）
+141	EliteForFullTech	消さない：挙動＝乗せる先は名簿に無い・別の挙動の線（この線は労働の基準だけ）
+147	FactoryMothballCap	消さない：挙動＝台帳 A133（裁定の台帳.md:323）（この線は労働の基準だけ）
+161	HealthCrowdingBoost	消さない：挙動＝k92_1211/design.md:155（この線は労働の基準だけ）
+169	IndCapitalCost	消さない：挙動＝root1221_investsignal.md（この線は労働の基準だけ）
+170	IndCapitalOutputYears	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（root1221_investsignal.md・この線は労働の基準だけ）
+171	IndDepreciation	消さない：挙動＝root1221_investsignal.md・root1221_slotre（この線は労働の基準だけ）
+172	IndInvestmentFrac	消さない：挙動＝root1221_investsignal.md・root1221_growth（この線は労働の基準だけ）
+173	IndInvestmentSpeed	消さない：挙動＝root1221_investsignal.md・root1221_slotre（この線は労働の基準だけ）
+174	IndPerConstruction	消さない：挙動＝root1221_investsignal.md（この線は労働の基準だけ）
+175	IndProductivityGain	消さない：挙動＝root1221_investsignal.md・root1221_slotre（この線は労働の基準だけ）
+176	IndProductivityScale	消さない：挙動＝root1221_investsignal.md（この線は労働の基準だけ）
+193	MedicalWelfareBoost	消さない：挙動＝root1221_medfruit.md・台帳 A079（この線は労働の基準だけ）
+222	ScaleEconomyGain	消さない：挙動＝root1221_slotrecipe.md:457（A068・台帳 38 行）（この線は労働の基準だけ）
+223	ScaleEconomyHalf	消さない：挙動＝root1221_slotrecipe.md:457（A068）（この線は労働の基準だけ）
+224	ScaleFloor	消さない：挙動＝規模の床は root1221_ceilings.md:124・台帳 A125（スロットの作り直し）
+225	ScaleMax	消さない：挙動＝規模の上限は root1221_ceilings.md:123・台帳 A125（スロットの作り直し）
+261	WarLivestockOutputDamage	消さない：挙動＝戦争の減産は別の線（戦争の作り直し・ver2.0 の後）
+275	ProductiveIndustrialization（投資の収益の飽和 IndSaturation	消さない：挙動＝root1221_investsignal.md:36-45・selfuse_f（この線は労働の基準だけ）
+276	IndSaturation	消さない：挙動＝root1221_investsignal.md（表 :181）（この線は労働の基準だけ）
+298	国際資本の収益の技術吸収力（AbsorptionOf・Elite）	消さない：挙動＝root1221_investsignal.md（:40）（この線は労働の基準だけ）
+299	建設の資材の量に国の支払い率	消さない：挙動＝スロットの作り直し（A125・root1221_slotrecipe.md）（この線は労働の基準だけ）
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	消さない：挙動＝root1221_priceband.md（表 7）・root1221_ceil（この線は労働の基準だけ）
+349	母港の判定	消さない：挙動＝軍の予算（この線は労働の基準だけ）
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	消さない：挙動＝支配度の作り直し（A093）（この線は労働の基準だけ）
+370	CumEducationCost・CumStateMonopolyRevenue	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（累計 2 本の線・この線は労働の基準だけ）
+399	兵器の傷み Math.Min(0.9, warWear)	消さない：挙動＝戦争の作り直し（ver2.0 の後）（この線は労働の基準だけ）
+473	闘争度の内訳（MilLoss・MilFamine）	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（今・恒等・この線は労働の基準だけ）
+476	意識の教育の変換の在庫	消さない：挙動＝後：政治の作り直し（この線は労働の基準だけ）
+487	前の月の就学の写し	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（今・恒等・この線は労働の基準だけ）
+489	開幕の基準の凍結	一部消した：労働の側（Pop.InitialWork＝層ごとの最初の月の働き手）はこの線で消した。出生の側（InitialFertileShare）は消さない：挙動＝乗せる先 9-2・台帳 A059
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	消さない：名簿の裁定が〈残す〉（例外の名簿へ）
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	消さない：挙動＝陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉（この線は労働の基準だけ）
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	消さない：挙動＝前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）（この線は労働の基準だけ）
+499	工事の進みと材料の採算率が物価を読まない	消さない：挙動＝単独の線。EconomyStep.cs を触る線と重ねない（この線は労働の基準だけ）
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	消さない：挙動＝移民の作り直し（A090・線 P）（この線は労働の基準だけ）
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	消さない：恒等の型だが、この線の持つ関数（労働の供給の正規化・基準）の外＝恒等の線へ（結果を変えない束（violations_1222b.md 束い）・この線は労働の基準だけ）

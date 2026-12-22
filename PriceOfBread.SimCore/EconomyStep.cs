@@ -840,6 +840,7 @@ public static class EconomyStep
         var seatsAtPlan = scratch.SeatsAtPlan; System.Array.Fill(seatsAtPlan, -1.0, 0, np);   // (2139) c323uh 窓で頭数を書かない作り手（眠り・倒産・席の道でない）は −1＝締めの後に書き直さない
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
+        double handBase = LaborSupply.HandLaborBase(coef), engineerBase = LaborSupply.EngineerLaborBase(coef);   // (2210) c340lb 労働の基準（世界の定数）
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
@@ -881,33 +882,25 @@ public static class EconomyStep
             }
             // 〔履歴 EconomyStep.cs#124〕阿片の闇栽培の因子は (1849) で消した（台帳 A079）。
             // 労働財（労働力・農業/高度労働力）の供給＝働ける人口：成人（男性＋女性×参加率）＋児童労働（許可時・半人前）。
-            // 各人口の初回の労働供給 InitialWork を基準に正規化＝各人口の出発点に対する相対変化。徴兵・戦死で男が減ると締まり（失われた世代）、
-            // 女性財産権法で緩み（+2割）、**児童労働の禁止は実物の供給ショック**（−2割超）→賃金上昇＝成人労働者は禁止に賛成する政治。
+            // (2210) c340lb 標準の人口の働き手（LaborSupply の 2 つの基準）で割る＝同じ構成の層は、いつ生まれても同じ能力。徴兵・戦死で男が減ると締まり（失われた世代）、
+            // 児童労働の禁止は実物の供給ショック→賃金上昇＝成人労働者は禁止に賛成する政治。
             if (isLabor || s.GoodId == Catalog.AdvLaborId)
             {
                 var lpop = region.Pops[lp];
-                // 起点合わせは要らない＝下の InitialWork の正規化が t=0 を等倍にする（設計書 §4-1）。〔履歴 EconomyStep.cs#125〕
+                // 〔履歴 EconomyStep.cs#125〕
                 double part = LaborSupply.FemaleParticipation(region, coef, lastSupply[lp]);
                 // lwW の POP は下で WeightedWork で数える。〔履歴 EconomyStep.cs#126〕
                 bool lwW = (lwRole[lp] & 3) != 0;
-                double adults = 0.0;
-                if (!lwW)
-                {
-                    adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part
-                           + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part);
-                    // 〔履歴 EconomyStep.cs#127〕阿片の労働の削り（LaborFactor）は (1849) で消した（台帳 A079）。
-                }
+                // 〔履歴 EconomyStep.cs#127〕阿片の労働の削り（LaborFactor）は (1849) で消した（台帳 A079）。
                 // 倍率排除④：女性参加・児童労働を時間配分から創発（家計困窮×賃金保持×就学）。較正harness（学校なし・retention=0）では旧式に恒等一致。
                 lpop.ChildLaborRate = new Share(LaborSupply.ChildLaborRate(lpop, region, coef, lastSupply[lp]));   // 子供の労働時間割合（識字側＝TechEducationも同式を参照）
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
-                    : adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
-                // 倍率排除②：旧 work/0.64（標準構成を等倍化する正規化定数）を「各popの初期労働供給 work0」基準へ一般化。
-                // 初回（t=0）の work を基準に捕捉＝各popが自分の出発点に対する相対変化（女性財産権法・児童労働禁止・戦死）で効く。標準構成は work0=0.64 で旧挙動と一致＝較正中立。
-                if (lpop.InitialWork < 0) lpop.InitialWork = work;
-                if (insOn) Instruments.LwkWork(region, lp, part, work);   // Instruments〔履歴 EconomyStep.cs#128〕
+                    : LaborSupply.AdultWork(lpop.Ages, coef, part, 1.0) + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
+                double laborBase = lwW ? handBase : engineerBase;
+                if (insOn) Instruments.LwkWork(region, lp, part, work, laborBase);   // Instruments〔履歴 EconomyStep.cs#128〕
                 // ⚠**新しい経路を作らない**＝既存の労働供給（この work）に乗せるだけ＝産出減・賃金上昇・食料不足は既存の市場が創発させる。〔履歴 EconomyStep.cs#129〕
                 if (lpop.MilitiaShare.Value > 0) work *= System.Math.Max(0.0, 1.0 - lpop.MilitiaShare.Value);
-                boost *= work / System.Math.Max(1e-9, lpop.InitialWork);
+                boost *= work / laborBase;
             }
             // 土地作物RGO（採取/農業のうち鉱物・労働・役務を除く＝穀物/畜産/木/綿花等）に土地の収穫逓減を適用。鉱物は鉱床(mineralMul)が別に律速。
             bool landUsing = fieldLike && !Catalog.IsMineral(s.GoodId) && !isLabor && !baumol;
@@ -2755,7 +2748,7 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 階級の番号でなく売る財で切る （FullChain の簡易世界は ClassId が PopClass と食い違う・同じ POP に 1 つの InitialWork）。〔履歴 EconomyStep.cs#377〕
+    /// 階級の番号でなく売る財で切る （FullChain の簡易世界は ClassId が PopClass と食い違う・同じ POP に 1 つの基準）。〔履歴 EconomyStep.cs#377〕
     /// </summary>
     internal static void LaborRoles(Region region, byte[] role)
     {
@@ -2796,9 +2789,7 @@ public static class EconomyStep
     {
         double wF = coef.FemaleHandLaborWeight + (1.0 - coef.FemaleHandLaborWeight) * m;
         double wC = coef.ChildHandLaborWeight + (1.0 - coef.ChildHandLaborWeight) * m;
-        double adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part * wF
-                      + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part * wF);
-        return adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
+        return LaborSupply.AdultWork(lpop.Ages, coef, part, wF) + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
     // (1750) c223se 投入の有効係数（電化の省人）は関数ごと消した＝呼び手は名前どおりの量 QtyPerOutput を読む。〔履歴 EconomyStep.cs#380〕
