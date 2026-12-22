@@ -199,7 +199,8 @@ public static class Transport
     /// <summary>州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
     /// 全ての財に同じ量 x＝min(want, 財ごとの買える量, 貯蓄で買える量) を買う（片方だけで線路を足さない・余りは市場の在庫に残す）。
     /// 貯蓄で買える量：費用 C(x)＝Σ[州の値段×min(x, 州の在庫)＋運賃つきの値段×max(0, x−州の在庫)]（折れ目は州の在庫）が貯蓄に等しくなる x を区分の中で解く。
-    /// 州の市場の需要は財ごとに want のまま記帳する（足りない側の需要を消さない）。後の財は前の財の買えた量を超えて買わない（丸めの分）。線路は全ての財を買い終えてから財の順に足す。
+    /// (2188) c336dm 需要の記帳：記す対の量 noted＝max(x, min(want, 貯蓄÷Σ州の値段))。州で買う分は州の Procure が、他州で買う分は売り手の州の Procure が記し、買い手の州には残り noted−州の分−他州の分 だけを足す（同じ買いを 2 つの市場に記さない）。
+    /// 品切れの需要は残す（在庫では縛らない＝品不足の合図）。金の無い需要は市場に来ていないので記さない。他州の着値が州の値段より安いと x が min(…) を越える＝max(x, …) で買った量より少なく記さない。後の財は前の財の買えた量を超えて買わない（丸めの分）。線路は全ての財を買い終えてから財の順に足す。
     /// 戻り値＝(買えた単位の和, 足した容量の和)。</summary>
     private static (double Units, double Add) BuyPaired(World w, Coefficients c, Region r, int[] goods, double want, Pop investor, double target, (double Even, double TotalPot) basis, double terrLay, Instruments.RailMonth? rm)
     {
@@ -246,6 +247,9 @@ public static class Transport
             }
             x = xb;
         }
+        double sumP = 0;   // 対の財の州の値段の和
+        foreach (int gi in goods) if (gi >= 0 && gi < r.Markets.Length) sumP += r.Markets[gi].Price;
+        double noted = sumP <= 0 ? want : System.Math.Max(x, System.Math.Min(want, sav / sumP));   // (2188) 記す対の量（和が 0 以下は割れない＝want）
         double cap = x;
         for (int k = 0; k < n; k++)
         {
@@ -256,11 +260,12 @@ public static class Transport
             double req = System.Math.Min(q, loc[k]);
             double stk0 = 0, pr0 = 0;
             if (rm is not null) { stk0 = m.Stock; pr0 = m.Price; }
-            double buy = 0;
-            if (req > 1e-9) { m.LastDemand += want - req; buy = InternationalMarket.Procure(w, r, gi, req, investor); }
-            else m.LastDemand += want;
+            double buy = 0, natGot = 0;
+            if (req > 1e-9) buy = InternationalMarket.Procure(w, r, gi, req, investor);
+            else req = 0;   // 州の市場に出なかった分＝下の残りに入る
             rm?.Procured(r, want, buy, stk0, pr0);
-            if (q - buy > 1e-9) { rm?.NatPre(w, r, gi, q - buy, investor); double natGot = ProcureNationalFrom(w, gi, q - buy, investor, nat[k]); buy += natGot; rm?.NatPost(r, natGot); }
+            if (q - buy > 1e-9) { rm?.NatPre(w, r, gi, q - buy, investor); natGot = ProcureNationalFrom(w, gi, q - buy, investor, nat[k]); buy += natGot; rm?.NatPost(r, natGot); }
+            m.LastDemand += System.Math.Max(0, noted - req - natGot);   // (2188) 買えなかった残りだけ（noted≧x≧req＋natGot＝丸めの負だけを 0 で受ける）
             got[k] = buy;
             cap = System.Math.Min(cap, buy);
         }

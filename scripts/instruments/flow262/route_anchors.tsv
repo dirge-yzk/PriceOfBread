@@ -11,7 +11,7 @@ Simulation.cs	double paid = InternationalMarket.PaySales((null, null), r, metal,
 Transport.cs	InternationalMarket.Procure(w, r, fuelG, want, buyer);	汽船の燃料の買い付け(商人→生産者の持分・Procure)	
 Transport.cs	double buy = InternationalMarket.Procure(w, r, gi, want, investor);	船と線路の買い付け(投資家→生産者の持分・Procure)	(1489) ここへ届くのは船と RailByRegion 0 の線路だけ（州の線路は下の〈線路の対の買い付け〉の行）
 # ★(1477) c160tw：(1407) の国の中の買いと (1473) の対の買いの呼び（鍵が無かった＝flow_s の経路が名前なしで出ていた）
-Transport.cs	if (req > 1e-9) { m.LastDemand += want - req; buy = InternationalMarket.Procure(w, r, gi, req, investor); }	線路の対の買い付け・州の在庫(投資家→生産者の持分・Procure)	(1473) BuyPaired
+Transport.cs	if (req > 1e-9) buy = InternationalMarket.Procure(w, r, gi, req, investor);	線路の対の買い付け・州の在庫(投資家→生産者の持分・Procure)	(1473) BuyPaired
 Transport.cs	double got = InternationalMarket.Procure(w, src, gi, take, investor);	線路の国の中の買い付け・他の州の在庫(投資家→売り手の州の生産者の持分・Procure)	(1407) ProcureNationalFrom
 Transport.cs	World.Transfer((w, [investor]), (w, srcInv, null), toSrcRail, income: true);	線路の国の中の買い付けの運賃・売り手の州の鉄道の分(投資家→売り手の州の投資家)	(1407)
 Transport.cs	World.Transfer((w, [investor]), (w, carriers, null), rest, income: true);	線路の国の中の買い付けの運賃・残り(投資家→国の商人)	(1407)

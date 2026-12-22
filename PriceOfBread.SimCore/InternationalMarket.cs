@@ -116,7 +116,7 @@ public sealed partial class InternationalMarket
     internal static double Procure(World w, Region r, int g, double want, Pop? buyer, TreasuryCat cat = TreasuryCat.OtherIn, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
     {
         var m = r.Markets[g];
-        m.LastDemand += want;
+        m.LastDemand += buyer is null || m.Price <= 0 ? want : Math.Min(want, Math.Max(0, buyer.Savings.Value) / m.Price);   // (2188) c336dm 買い手の払える量まで＝品切れの需要は残し、金の無い需要は記さない（国庫の買いは呼び手が払える割合を掛け済み）
         if (m.Price <= 0) return 0;
         double buy = Math.Min(m.Stock, want);
         double pay = buy * m.Price;
