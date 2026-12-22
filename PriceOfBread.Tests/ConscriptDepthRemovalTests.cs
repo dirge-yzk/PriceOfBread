@@ -45,7 +45,7 @@ public class ConscriptDepthRemovalTests
     private static (double[] Man, double[] Econ, double NatMan, double EconNat) Shares(World w, Coefficients c)
     {
         int n = w.Regions.Count;
-        var man = new double[n]; double nat = 0, earn = 0, size = 0;
+        var man = new double[n]; double nat = 0, earn = 0, size = 0, heads = 0, food = 0;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         for (int i = 0; i < n; i++)
         {
@@ -54,12 +54,12 @@ public class ConscriptDepthRemovalTests
             man[i] = m > 0 ? m : 0; nat += man[i];
             if (!(m > 0)) continue;
             earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
-            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults;
+            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults; heads += pool.Heads; food += RecruitWageLaborPriceTests.HandFoodSum(r, c);   // (2199) 食の分
         }
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        double per = (size > 1e-9 ? earn / size : 0) + equip * w.CostPriceLevel;
+        double per = (size > 1e-9 ? earn / size : 0) + (heads > 1e-9 ? food / heads : 0) + equip * w.CostPriceLevel;
         double econNat = per > 1e-9 ? Military.EnvelopeOf(w, c) / per : 0;
         var econ = new double[n];
         for (int i = 0; i < n; i++) econ[i] = nat > 1e-9 ? econNat * man[i] / nat : 0;

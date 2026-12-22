@@ -12,7 +12,7 @@ public static partial class Instruments
         + "\tfillZeroK\tvacZeroK\toverfillZeroK\tfillPosK\toverfillPosK\teqN\teqSumLogLast\teqMaxAbsLogLast\teqSumLogNow\teqMaxAbsLogNow"
         + "\tseatPayRate\teqSumLogK\teqMaxAbsLogK"
         + "\tdrawWarHomeK\tdrawWarColonialK\tdrawWarMilPopHome\tdrawWarMilPopColonial\tdrawPeaceHomeK\tdrawPeaceColonialK"
-        + "\trecruitWageEarnedUnit\trecruitWageLaborPriceUnit\tlaborUnsoldShare";
+        + "\trecruitWageEarnedUnit\trecruitWageLaborPriceUnit\tlaborUnsoldShare\trecruitWageFoodUnit";
 
     sealed class SoldierVacAcc
     {
@@ -20,24 +20,27 @@ public static partial class Instruments
         public double FillZero, VacZero, OverZero, FillPos, OverPos, EqSumLast, EqMaxLast, K, EqSumK, EqMaxK;
         public double CurStart, CurVac; public bool CurOn;
         public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
-        public double RwEarnUnit, RwLaborUnit, RwUnsold;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）
+        public double RwEarnUnit, RwLaborUnit, RwUnsold, RwFoodUnit;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）・(2199) 食の分（自給の値÷頭数・代金の単価の外）
     }
     sealed class SoldierVacSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SoldierVacAcc> SoldierVacAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SoldierVacSink> SoldierVacSinks = new();
 
-    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和。
+    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和＋(2199) 同じ層の自給の値の和÷頭数。
+    /// <paramref name="cadre"/>＝幹部の給与の充足×割合＝代金÷働き盛り に掛けて足す（受け取りの満額）。
     /// 計器が自分で組む（Military.RecruitWage を呼ばない）。旧の所得の欄の前の月と今の月の 2 つの読みは 1 つになった（(1826) c246rw 列 eqSumLogNow・eqMaxAbsLogNow は eqSumLogLast・eqMaxAbsLogLast と同じ値を書く＝表の形と c115sv/gates_sv.py の読みを保つ）。</summary>
-    static double SoldierVacUnit(Region r, Coefficients c, bool keep)
+    static double SoldierVacUnit(Region r, Coefficients c, bool keep, double cadre)
     {
-        double pa = 0;
+        double wa = 0, heads = 0, food = 0;
         foreach (var p in r.Pops)
         {
             if (p.IsSoldier || (p.ClassId != c.SoldierRecruitClassA && p.ClassId != c.SoldierRecruitClassB)) continue;
-            pa += keep ? p.Size : p.Size * p.AgeShare(16, 60);
+            wa += p.Size * p.AgeShare(16, 60); heads += p.Size;
+            if (p.SubsistenceValuePerMonth.Value > 0) food += p.SubsistenceValuePerMonth.Value;
         }
         SoldierVacLaborBill(r, c, out double pe, out _, out _);
-        return pa > 1e-9 ? pe / pa : 0;
+        double cash = wa > 1e-9 ? pe / wa : 0, perHead = heads > 1e-9 ? pe / heads : 0;
+        return (keep ? perHead : cash) + (heads > 1e-9 ? food / heads : 0) + cadre * cash;
     }
 
     /// <summary>(1826) c246rw 州の募集の 2 階級（兵でない A・B）を LaborPopIndex に持つ人力の労働の作り手（労働力か農業労働力・レシピ名が空・投入なし・倒産でない）の
@@ -76,12 +79,12 @@ public static partial class Instruments
                 if (p.Size > 1e-9)
                 {
                     num += System.Math.Max(0, p.EarnedPerMonth.Value);
-                    den += p.Size * SoldierVacUnit(r, w.Coef, keep);
+                    den += p.Size * SoldierVacUnit(r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio);
                 }
                 break;
             }
         a.K = den > 1e-9 ? num / den : 0;
-        double eSum = 0, bSum = 0, pSum = 0, sSum = 0, oSum = 0;   // (1826) c246rw 国の旧と新の単価（同じ分母）と売れ残りの割合
+        double eSum = 0, bSum = 0, pSum = 0, sSum = 0, oSum = 0, fSum = 0, hSum = 0;   // (1826) c246rw 国の旧と新の単価（同じ分母）と売れ残りの割合
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
@@ -89,12 +92,14 @@ public static partial class Instruments
                 if (p.IsSoldier || (p.ClassId != w.Coef.SoldierRecruitClassA && p.ClassId != w.Coef.SoldierRecruitClassB)) continue;
                 eSum += System.Math.Max(0, p.EarnedPerMonth.Value);
                 pSum += keep ? p.Size : p.Size * p.AgeShare(16, 60);
+                hSum += p.Size; if (p.SubsistenceValuePerMonth.Value > 0) fSum += p.SubsistenceValuePerMonth.Value;
             }
             SoldierVacLaborBill(r, w.Coef, out double bl, out double sq, out double oq);
             bSum += bl; sSum += sq; oSum += oq;
         }
         a.RwEarnUnit = pSum > 1e-9 ? eSum / pSum : 0;
         a.RwLaborUnit = pSum > 1e-9 ? bSum / pSum : 0;
+        a.RwFoodUnit = hSum > 1e-9 ? fSum / hSum : 0;
         a.RwUnsold = oSum > 1e-12 ? 1.0 - sSum / oSum : 0;
     }
 
@@ -115,9 +120,9 @@ public static partial class Instruments
         if (!(actual > 0)) return;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double rate = System.Math.Max(0, 1.0 - soldier.UnemploymentRate.Value);
-        double fLast = SoldierVacUnit(r, w.Coef, keep) * rate;
+        double fLast = SoldierVacUnit(r, w.Coef, keep, 0) * rate;
         if (!(fLast > 0)) return;
-        double fK = SoldierVacUnit(r, w.Coef, keep) * a.K;
+        double fK = SoldierVacUnit(r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio) * a.K;
         if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
         double lL = DetMath.Log(fLast / actual);
         a.EqN++; a.EqSumLast += lL;
@@ -181,7 +186,7 @@ public static partial class Instruments
             foreach (double v in new[] { a.FillZero, a.VacZero, a.OverZero, a.FillPos, a.OverPos })
                 sb.Append('\t').Append(FR(v));
             sb.Append('\t').Append(I(a.EqN));
-            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumLast, a.EqMaxLast, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol, a.RwEarnUnit, a.RwLaborUnit, a.RwUnsold })
+            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumLast, a.EqMaxLast, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol, a.RwEarnUnit, a.RwLaborUnit, a.RwUnsold, a.RwFoodUnit })
                 sb.Append('\t').Append(FR(v));
             sk.W.WriteLine(sb.ToString());
             SoldierVacAccs.AddOrUpdate(w, new SoldierVacAcc());

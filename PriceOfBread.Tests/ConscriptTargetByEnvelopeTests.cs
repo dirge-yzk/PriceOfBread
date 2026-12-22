@@ -37,17 +37,17 @@ public class ConscriptTargetByEnvelopeTests
     private static double PerSoldier(World w, Coefficients c)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double earn = 0, size = 0;
+        double earn = 0, size = 0, heads = 0, food = 0;
         foreach (var r in w.Regions)
         {
             if (!(Military.RegionManpower(r, c) > 0)) continue;
             earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
-            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults;
+            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults; heads += pool.Heads; food += RecruitWageLaborPriceTests.HandFoodSum(r, c);   // (2199) 食の分
         }
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        return (size > 1e-9 ? earn / size : 0) + equip * w.CostPriceLevel;
+        return (size > 1e-9 ? earn / size : 0) + (heads > 1e-9 ? food / heads : 0) + equip * w.CostPriceLevel;
     }
 
     /// <summary>州ごとの母数と器（envelope÷1 人の費用を母数の比で按分）。</summary>

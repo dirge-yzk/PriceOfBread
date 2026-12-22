@@ -9,7 +9,7 @@ public static class Meritocracy
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[7];   // (2189) 州の処理の頭の x（targets の順・[tn]＝商人・[tn+1]＝職人）。昇格・小商い・中流の出が同じ値を読む
         bool fallReform = c.FallAnchorReform > 0;
-        var poolMemo = new double[3 * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の EmptySeatIncome には使わない＝移動の後は POP が変わる）
+        var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の EmptySeatIncome には使わない＝移動の後は POP が変わる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
@@ -354,12 +354,12 @@ public static class Meritocracy
     /// <summary>大きさ 0 の兵の席の所得（大きさ＞0 は <see cref="JobIncome"/>）。
     /// 兵 1 人の月の給与＝州の単価（<see cref="Military.RecruitWage"/>＝Simulation.MonthSettle の給与の請求と同じ関数・(1826) c246rw 人力の労働の売れた量×州の値段。
     /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す）
-    /// ×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
+    /// ×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。(2199) 単価＝受け取りの満額＝基本の単価（代金の分＋食の分）＋幹部の分（<see cref="SeatUnit"/>）。
     /// 徴兵の国は頭数あたり（keep）。送り手の世帯の 1 人あたりへ直す規則は JobIncome の兵の席と同じ（×働き盛り÷頭数）。</summary>
     private static double EmptySeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
-        double unit = Military.RecruitWage(r, c, keep: w.ConscriptionLaw >= ConscriptionLaw.Selective);
-        double perWorker = unit * (ReferenceEquals(_seatWorld, w) ? _seatPayRate : SeatPayRate(w, c));
+        Military.RecruitWages(r, c, out double regular, out double kept, out double cash);
+        double perWorker = SeatUnit(w, c, regular, kept, cash) * (ReferenceEquals(_seatWorld, w) ? _seatPayRate : SeatPayRate(w, c));
         double perHead = src.Size > Eps ? Military.WorkingAdults(src) / src.Size : 0;
         return perWorker * perHead;
     }
@@ -367,12 +367,16 @@ public static class Meritocracy
     [ThreadStatic] private static World? _seatWorld;   // Step の中だけ：SeatPayRate を州ごとに組み直さない（Step の頭で組み、終わりで外す＝持ち越さない）
     [ThreadStatic] private static double _seatPayRate;
 
-    /// <summary>国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth ÷ Σ（兵の大きさ×州の単価）。
+    /// <summary>(2199) 州の兵 1 人の受け取りの満額＝基本の単価＋t×代金の単価。t＝幹部の給与の充足×割合（Simulation の月の決算の trainShare と同じ値）。
+    /// 幹部の給与に食の分は入らない＝食の値が違う州の間でも、受け取り÷満額 が国で 1 つの比になる（基本の充足が 1 を割る月は器の残りが 0 で t も 0）。</summary>
+    private static double SeatUnit(World w, Coefficients c, double regular, double kept, double cash)
+        => (w.ConscriptionLaw >= ConscriptionLaw.Selective ? kept : regular) + w.MilitaryTrainingFill * c.MilitaryCadrePayRatio * cash;
+
+    /// <summary>国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth ÷ Σ（兵の大きさ×州の満額 <see cref="SeatUnit"/>）。
     /// 兵の給与（Simulation.cs の SoldierPayBudget＝満額×充足＋幹部の給与・×payRate）を、大きさ 0 の席の読みと同じ単価で割った物＝分子と分母を同じ規則で。
     /// 大きさ＞0 の兵がいなければ 0（誰も受け取っていない）。</summary>
     private static double SeatPayRate(World w, Coefficients c, double[]? poolMemo = null, bool[]? poolHave = null)
     {
-        bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double num = 0, den = 0;
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
@@ -381,8 +385,10 @@ public static class Meritocracy
             var s = r.Pops[r.SoldierPopIndex];
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            double wage = poolMemo is not null && poolHave is not null && poolHave[ri] ? Military.RecruitWageOf(poolMemo[3 * ri], poolMemo[3 * ri + 1], poolMemo[3 * ri + 2], keep) : Military.RecruitWage(r, c, keep: keep);
-            den += s.Size * wage;
+            double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
+            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], out regular, out kept, out cash);
+            else Military.RecruitWages(r, c, out regular, out kept, out cash);
+            den += s.Size * SeatUnit(w, c, regular, kept, cash);
         }
         return den > 1e-9 ? num / den : 0;
     }
