@@ -36,6 +36,7 @@ internal static class Tg
     internal static bool Pc = true;   // (1483) pband_s・pclear_s・pcost_s・ppower_s・pstaple_s
     internal static bool PopClose = true;
     internal static bool PopYear = true;   // (2054) popyear_s
+    internal static bool Marryin = true;   // (2196) marryin_s
     internal static bool Paysale = true;
     internal static bool Portch = true;
     internal static bool Facfloor2 = true;   // (1435)
@@ -99,6 +100,7 @@ internal static class Tg
         Mintcap = Instruments.Wants("mintcap_s") || Instruments.Wants("mintreg_s");
         PopClose = Instruments.Wants("popclose_s");
         PopYear = Instruments.Wants("popyear_s");   // (2054)
+        Marryin = Instruments.Wants("marryin_s");   // (2196)
         Paysale = Instruments.Wants("paysale2_s");
         Capvan = Instruments.Wants("capvan_s");   // (1736)
         Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
