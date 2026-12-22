@@ -90,27 +90,29 @@ public class MobilityTests
         // (2114) c317hj 盤面の前提（㊴・軌道に依る前提）：旧の形は 120 四半期の世界の走りの量（教師の入りと持ち金の減り）で転落を読んでいた。
         // 職探しの所得を〈現金＋自給の値〉で読む変更で、転落の効き（転落を止めた双子との比 旧 0.672・新 0.679）は同じまま、走りの量だけで 0.7 の線を越えた
         // （診断 measurements/m2114_20261220_mob_diag.txt）。盤面の中で教師を収入ゼロ・持ち金 0 の中層に置き、社会移動を 20 回呼ぶ（Assert の文と閾値は同じ）。
+        // (2189) c336dr 規則の置き換え：転落は〈持ち金が平均の 4 割の下〉でなく〈稼ぎが点＝労働者の稼ぎ×1.5 の下〉。労働者の稼ぎを毎回 1 人 1.0 に置く（世界を回さない盤なので、置かないと行き先の稼ぎも 0＝出ない）。
+        // 期待は 0.97 の 20 乗＝0.544（線 0.7 の下）。
         var sim = new Simulation(NationConfig.Russia().ToScenario(47), new NullAgent());   // 宗教法＝教師に職がない
         var c = sim.World.Coef; var r = sim.World.Region;
-        // 転落だけを残す（昇格・職探し・小商い・職人の衰え・聖職の出入り・資本家への昇りは 0）
+        // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・資本家への昇りは 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         Assert.True(r.TeacherPopIndex >= 0, "盤面に教師の席が無い");
         var teacher = r.Pops[r.TeacherPopIndex];
+        var worker = r.Pops[r.MeritFromIndex];
         double teacher0 = teacher.Size;
         const int steps = 20;
         int below = 0;
         for (int i = 0; i < steps; i++)
         {
             teacher.EarnedPerMonth = new MoneyPerMonth(0); teacher.LastEarnedPerMonth = new MoneyPerMonth(0); teacher.SetSavings(0);
-            double n = 0, s = 0;   // 試験の側の物差し：閉じた上流を除く 1 人あたりの持ち金×(1−f)×転落の線の比（所得 0 の層）
-            foreach (var p in r.Pops) if (!p.Closed) { n += p.Size; s += System.Math.Max(0, p.Savings.Value); }
-            if (n > 0 && (1 - c.FallAnchorReform) * s / n * c.MiddleFallThreshold > 0) below++;   // 教師の持ち金 0 が転落の線の下にある
+            worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
+            if (worker.Size > 1e-3 && teacher.EarnedPerMonth.Value / teacher.Size < worker.EarnedPerMonth.Value / worker.Size * 1.5) below++;   // 教師の稼ぎが点の下にある
             Meritocracy.Step(sim.World, c);
         }
-        Assert.True(below == steps, $"対照：転落の前提（教師の持ち金 0＜転落の線）が成り立った回 {below}／{steps}");
+        Assert.True(below == steps, $"対照：転落の前提（教師の稼ぎ＜点）が成り立った回 {below}／{steps}");
         Assert.True(r.Pops[r.TeacherPopIndex].Size < teacher0 * 0.7,
             $"職のない教師が転落していない（{teacher0:F0}→{r.Pops[r.TeacherPopIndex].Size:F0}）");
     }
@@ -276,8 +278,8 @@ public class MobilityTests
         w.WomenRights = WomenRightsLaw.None;   // 権利の梯子なし＝専門職（技師/官僚/医者）の access=0
         w.WomenWageRetention = 0.0;
         // ①昇格だけを残して隔離（他の移動機構は率0）
-        c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
-        c.MiddleFallRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
+        c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         var worker = r.Pops[r.MeritFromIndex];
         var eng = r.Pops[r.MeritToIndex];
         Assert.True(r.TeacherPopIndex >= 0, "教師popが無い");

@@ -7,7 +7,7 @@ public static partial class Instruments
     internal const string MerchHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\tmerchantK\tartisanK\tworkerK\tmerchantEmpty\tartisanEmpty\t"
         + "avgPerCap\tworkerSavPerCap\tmeritActive\tlockBOpen\tlockABlockedMerchant\tlockABlockedArtisan\t"
         + "merchEarnedPerCap\tworkerIncomePerCap\temptyMerchantEarnedPerMonth\tmerchantDebt\tpromotionPremium"
-        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
+        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader + MidHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
 
     /// <summary>空の判定の閾値（エンジンの Meritocracy.Eps と同じ値の写し・係数ではない）。</summary>
     internal const double MerchEps = 1e-9;
@@ -21,7 +21,9 @@ public static partial class Instruments
     {
         public readonly double[] Route = new double[5];
         public double SavPerCap = double.NaN, GateIn = double.NaN;
-        public void Reset() { System.Array.Clear(Route); SavPerCap = double.NaN; GateIn = double.NaN; }
+        public readonly double[] Mid = new double[MidLayers * MidCols];   // (2189) 本国の州の専門職と職人（層×列・見出し MidHeader の順・植民地格の州は nan）
+        public MerchStepAcc() { System.Array.Fill(Mid, double.NaN); }
+        public void Reset() { System.Array.Clear(Route); SavPerCap = double.NaN; GateIn = double.NaN; System.Array.Fill(Mid, double.NaN); }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MerchStepAcc> MerchSteps = new();
 
@@ -33,21 +35,67 @@ public static partial class Instruments
         MerchSteps.GetValue(r, _ => new MerchStepAcc()).Route[route] += moved;
     }
 
+    // ---------------------------------------------------------------- (2189) 中流の出の門と、本国の州の専門職と職人 ----------------------------------------------------------------
+    internal const int MidLayers = 5, MidCols = 7, MidK = 0, MidEarn = 1, MidX = 2, MidIn = 3, MidOut = 4, MidExit = 5, MidForced = 6;
+    /// <summary>(2189) merch_s の末尾の 35 列：技師 eng・教師 tea・官僚 bur・医者 doc・職人 art の順に、K＝人数・EarnPc＝1 人あたりの稼ぎ・X＝稼ぎ÷(労働者の稼ぎ×PromotionPremium)（点が 0 なら nan）
+    /// 〔ここまで社会移動の頭・人を動かす前〕・InK／OutK＝社会移動の入りと出の全部・ExitK＝中流の出（x＜1）・ForcedInK＝上流からの押し込みの入り。</summary>
+    internal const string MidHeader = "\tengK\tengEarnPc\tengX\tengInK\tengOutK\tengExitK\tengForcedInK\tteaK\tteaEarnPc\tteaX\tteaInK\tteaOutK\tteaExitK\tteaForcedInK"
+        + "\tburK\tburEarnPc\tburX\tburInK\tburOutK\tburExitK\tburForcedInK\tdocK\tdocEarnPc\tdocX\tdocInK\tdocOutK\tdocExitK\tdocForcedInK"
+        + "\tartK\tartEarnPc\tartX\tartInK\tartOutK\tartExitK\tartForcedInK";
+
+    [System.ThreadStatic] static Region? _midRegion;      // 社会移動の区間の今の州（本国格＝Core・Integrated の州だけ・ClsEnd で放す）
+    [System.ThreadStatic] static MerchStepAcc? _midAcc;
+
+    static int MidIndex(Region r, int layer) => layer switch { 0 => r.MeritToIndex, 1 => r.TeacherPopIndex, 2 => r.BureaucratPopIndex, 3 => r.DoctorPopIndex, _ => r.ArtisanPopIndex };
+
     /// <summary>
-    /// アンカー＝f≦0 なら州の平均資産（Σmax(0,貯蓄)÷Σ人数・門の時点で再計算）・f＞0 なら (1−f)×平均＋f×自分の年所得÷人数。〔履歴 InstrumentsMerch.cs#5〕
+    /// (2189) 州の処理の頭（人を動かす前）：商人の門＝1 人あたりの稼ぎが点（労働者の 1 人あたりの稼ぎ×PromotionPremium）より小さい、と本国の州の 5 層の人数・稼ぎ・x を、
+    /// 盤面の数から計器が自分で数える（エンジンの x を受け取らない）。〔履歴 InstrumentsMerch.cs#5〕
     /// </summary>
-    internal static void MerchGate(Region r, Pop mt, Coefficients c)
+    internal static void MidBegin(Region r, Coefficients c)
     {
+        _midRegion = null; _midAcc = null;
+        if (!Wants("merch_s")) return;
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
-        double total = 0, sav = 0;
-        foreach (var p in r.Pops) { total += p.Size; sav += System.Math.Max(0, p.Savings.Value); }
-        double avg = total > 0 ? sav / total : 0;
-        double f = c.FallAnchorReform, anchor = avg;
-        if (f > 0) anchor = (1.0 - f) * avg + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(mt.EarnedPerMonth.Value, mt.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, mt.Size));
-        double pc = mt.Savings.Value / System.Math.Max(MerchEps, mt.Size);
-        a.SavPerCap = mt.Size > MerchEps ? mt.Savings.Value / mt.Size : double.NaN;
-        a.GateIn = mt.Size > MerchEps && pc < c.MiddleFallThreshold * anchor ? 1 : 0;
+        var worker = r.Pops[r.MeritFromIndex];
+        double point = worker.Size > MerchEps ? System.Math.Max(0, worker.EarnedPerMonth.Value) / worker.Size * c.PromotionPremium : 0;
+        static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, p.EarnedPerMonth.Value) / p.Size : double.NaN;
+        if (r.MerchantPopIndex >= 0)
+        {
+            var mt = r.Pops[r.MerchantPopIndex];
+            a.SavPerCap = mt.Size > MerchEps ? mt.Savings.Value / mt.Size : double.NaN;
+            a.GateIn = point > MerchEps && Earn(mt) < point ? 1 : 0;
+        }
+        if (r.Tier == RegionTier.Colonial) return;
+        for (int k = 0; k < MidLayers; k++)
+        {
+            int idx = MidIndex(r, k), at = k * MidCols;
+            if (idx < 0) continue;
+            var p = r.Pops[idx];
+            double e = Earn(p);
+            a.Mid[at + MidK] = p.Size; a.Mid[at + MidEarn] = e; a.Mid[at + MidX] = point > MerchEps ? e / point : double.NaN;
+            for (int j = MidIn; j < MidCols; j++) a.Mid[at + j] = 0;
+        }
+        _midRegion = r; _midAcc = a;
     }
+
+    /// <summary>(2189) 1 本の移りの後（ClsMoveEnd から）：出し手と受け手が 5 層のどれかなら、実際に移った人数を足す。</summary>
+    static void MidMove(Pop from, Pop to, double outK, double inK)
+    {
+        var r = _midRegion; var a = _midAcc;
+        if (r is null || a is null) return;
+        for (int k = 0; k < MidLayers; k++)
+        {
+            int idx = MidIndex(r, k), at = k * MidCols;
+            if (idx < 0) continue;
+            var p = r.Pops[idx];
+            if (ReferenceEquals(p, from)) { a.Mid[at + MidOut] += outK; if (_clsRoute == ClsRtMidFall) a.Mid[at + MidExit] += outK; }
+            if (ReferenceEquals(p, to)) { a.Mid[at + MidIn] += inK; if (_clsRoute == ClsRtUpperFall && _clsStage == ClsStForced) a.Mid[at + MidForced] += inK; }
+        }
+    }
+
+    /// <summary>(2189) 試験の読み口：この州の 35 列の写し。</summary>
+    internal static double[]? MidGet(Region r) => MerchSteps.TryGetValue(r, out var a) ? (double[])a.Mid.Clone() : null;
 
     /// <summary>
     /// 〔履歴 InstrumentsMerch.cs#6〕
@@ -200,6 +248,7 @@ public static partial class Instruments
                 sk.W.Write('\t'); sk.W.Write(F(st.SavPerCap)); sk.W.Write('\t'); sk.W.Write(F(st.GateIn));
                 foreach (double v in st.Route) { sk.W.Write('\t'); sk.W.Write(F(v)); }
                 sk.W.Write('\t'); sk.W.Write(buf.Tails[i]);   // (1662) c198rm
+                foreach (double v in st.Mid) { sk.W.Write('\t'); sk.W.Write(F(v)); }   // (2189)
                 sk.W.WriteLine();
             }
             buf.Rows.Clear(); buf.Steps.Clear(); buf.Tails.Clear();

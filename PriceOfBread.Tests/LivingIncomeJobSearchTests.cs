@@ -22,9 +22,8 @@ public class LivingIncomeJobSearchTests
         c.JobSearchRatePerQuarter = new RatePerQuarter(Rate);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
-        c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0);
-        c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         foreach (var reg in sim.World.Regions)
             foreach (var p in reg.Pops) { p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0); }

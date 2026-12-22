@@ -137,8 +137,9 @@ public class ClearingFillInstrumentTests
             {
                 "entry" => MerchBoard(sim, 50, 70, 400),    // 商人・職人の 1 人あたり貯蓄 10＝平均並み（昇格も転落もしない）・労働者の元手は平均以上
                 "rise" => MerchBoard(sim, 1e6, 70, 400),    // 商人だけが桁違いに裕福＝資本家へ昇格
-                _ => MerchBoard(sim, 0, 70, 400),           // 商人の貯蓄 0＝資産の門が開き転落
+                _ => MerchBoard(sim, 50, 70, 400),          // 商人の稼ぎを下で点の半分に置く＝中流の出の門が開く
             };
+            if (kind == "fall") r.Pops[r.MerchantPopIndex].EarnedPerMonth = new MoneyPerMonth(0.75 * r.Pops[r.MerchantPopIndex].Size);   // (2189) 点＝労働者の頭数あたり 1×1.5 の半分（旧は商人の貯蓄 0）
             if (kind != "rise") w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // (1806) c240cr 昇格は持ち金の比で連続（閾値を消した）＝入口と転落の盤面でも持ち金が正の商人が少し昇る。
             // 入口と転落の盤面は昇格の率 0 で他の道から切り離す（旧＝閾値 8×錨の下なので昇らなかった）。昇格の道は rise の盤面が見る。
             var merchant = r.Pops[r.MerchantPopIndex];
@@ -152,8 +153,8 @@ public class ClearingFillInstrumentTests
             Assert.Equal(delta, viaRoutes, 9);
             if (kind == "entry") { Assert.True(d[0] > 0.01, $"入口が発火しない {d[0]}"); Assert.True(d[1] > 0.01, "職人への入口が発火しない"); Assert.Equal(0.0, d[2], 12); Assert.Equal(0.0, d[3], 12); Assert.Equal(0.0, gate); }
             if (kind == "rise") { Assert.True(d[2] > 0.0001, $"昇格が発火しない {d[2]}"); Assert.Equal(0.0, d[3], 12); Assert.Equal(0.0, gate); }
-            if (kind == "fall") { Assert.True(d[3] > 0.0001, $"転落が発火しない {d[3]}"); Assert.Equal(0.0, d[2], 12); Assert.Equal(1.0, gate); Assert.True(sav < 5.0, $"転落の盤面の商人の貯蓄÷人数 {sav}"); }
-            Assert.False(double.IsNaN(sav), "資産の門の位置を通らなかった（前提の破れ）");
+            if (kind == "fall") { Assert.True(d[3] > 0.0001, $"転落が発火しない {d[3]}"); Assert.Equal(0.0, d[2], 12); Assert.Equal(1.0, gate); Assert.Equal(10.0, sav, 12); }
+            Assert.False(double.IsNaN(sav), "門の位置を通らなかった（前提の破れ）");
         }
         finally { Instruments.Configure(null, null); }
     }
