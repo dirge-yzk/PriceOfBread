@@ -118,4 +118,82 @@ public class HungerFlightTests
         Assert.True(Math.Abs(total1 - total0) <= 1e-9 * total0, $"総人口が保存されない（{total0:R}→{total1:R}）");
         Assert.True(d.SumPopulation() > 10.0 + 1e-6, "前提が崩れた：12 か月で辺境へ人が移っていない");
     }
+
+    // ---- (2198) c338md：動く人は不満度・闘争度・犯罪に依らない（台帳 A138）。事前登録 measurements/m2198_20261222_prereg_md.txt の門 T4・T5 ----
+
+    /// <summary>州に不満度 0.24（参照点＝充足の比＋0.3）・全ての層の闘争度 0.9・犯罪率 0.01 を置く。</summary>
+    private static void Unrest(Region r)
+    {
+        foreach (var p in r.Pops) { p.LivingRef = p.NeedFill + 0.3; p.Militancy = 0.9; }
+        r.CrimeRate = 0.01;
+    }
+
+    private static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
+
+    /// <summary>MD4（門 T4）：飢えた州と辺境の盤で、出る州だけ・入る州だけに不満などを置いても、国の中の移住の後の全ての層の人数がビットで同じ。前提＝流出が正。
+    /// ⚠突然変異〈不満度を戻す〉〈犯罪だけ戻す〉〈闘争度を引く〉で赤。</summary>
+    [Fact]
+    public void MD4_国の中で動く人は不満度と闘争度と犯罪に依らない()
+    {
+        double[] Run(int unrestAt, out double outflow)
+        {
+            var (sim, s, d) = HungryBoard(0.3);
+            foreach (var r in new[] { s, d }) { r.CrimeRate = 0; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; } }
+            s.ProductivityBonus = d.ProductivityBonus = 1.0;   // 値打ちをエンジンの関数でそろえた後の盤の差を残さない
+            if (unrestAt == 1) Unrest(s);
+            if (unrestAt == 2) Unrest(d);
+            double s0 = s.SumPopulation();
+            Territory.Step(sim.World, sim.World.Coef);
+            outflow = s0 - s.SumPopulation();
+            return s.Pops.Concat(d.Pops).Select(p => p.Size).ToArray();
+        }
+        var calm = Run(0, out double o0);
+        Assert.True(o0 > 1e-6, $"前提が崩れた：流出が無い（{o0}）");
+        foreach (int at in new[] { 1, 2 })
+        {
+            var got = Run(at, out double o1);
+            Assert.Equal(calm.Length, got.Length);
+            for (int i = 0; i < calm.Length; i++)
+                Assert.True(Bits(calm[i]) == Bits(got[i]), $"{(at == 1 ? "出る州" : "入る州")}に不満などを置くと動く人が変わる（層 {i}：{calm[i]:R} → {got[i]:R}・流出 {o0:R} → {o1:R}）");
+        }
+    }
+
+    /// <summary>MD5（門 T5）：6 か国の盤で全ての州の値打ちを 1（行き先の 1 州だけ 1.2・出る 1 州だけ 0.3）に置く。出る州だけ・その行き先だけに不満などを置いても、
+    /// 国をまたぐ計画（元・先・階級・流量）が全てビットで同じ。前提＝行の数が正・出る人の率（移住率×差）が 1 期の上限より小さい。
+    /// ⚠突然変異〈不満度を戻す〉〈国をまたぐ側だけに掛ける〉で赤。</summary>
+    [Fact]
+    public void MD5_国をまたぐ計画は不満度と闘争度と犯罪に依らない()
+    {
+        List<(string Src, string Dst, int Cls, double Flow)> Run(int unrestAt)
+        {
+            var sim = CrossBoard(); var c = sim.Coef;
+            c.ImmigrationReceiveCapPerQuarter = new RatePerQuarter(1e9);   // 受け入れの上限を外す
+            var src = sim.Nations[0].World.Regions.First(r => r.PopOf(PopClass.Peasant) is not null);
+            var dst = sim.Nations[1].World.Regions.First(r => r.PopOf(PopClass.Peasant) is not null);
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            {
+                foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; }
+                r.CrimeRate = 0; r.FoodFill = 1.0; r.HousingFill = 1.0; r.WagePremium = 1.0;
+                r.ArableLand = Math.Max(1.0, r.SumRuralPopulation()) * (ReferenceEquals(r, src) ? 1.0 : 2.0);   // 土地の因子 1・出る州の持ち分 1・行き先には耕地の空きを置く（空き 0 だと受け入れの上限が 0）
+                r.ProductivityBonus = ReferenceEquals(r, src) ? 0.3 : ReferenceEquals(r, dst) ? 1.2 : 1.0;
+            }
+            Assert.True(c.EmigrationRate * (1.2 - 0.3 - c.CrossBorderOppGapThreshold) < c.EmigrationMaxPerQuarter.Value, "前提が崩れた：出る人の率が 1 期の上限に当たる");
+            if (unrestAt == 1) Unrest(src);
+            if (unrestAt == 2) Unrest(dst);
+            var plan = sim.PlanCrossBorder();
+            Assert.All(plan, e => Assert.Same(src, e.SrcR));   // 出るのは 1 州だけ
+            Assert.Contains(plan, e => ReferenceEquals(e.DstR, dst));
+            return plan.Select(e => (e.SrcR.Name, e.DstR.Name, e.Cls, e.Flow)).ToList();
+        }
+        var calm = Run(0);
+        Assert.True(calm.Count > 1 && calm.All(e => e.Flow > 0), $"前提が崩れた：計画の行 {calm.Count}");
+        foreach (int at in new[] { 1, 2 })
+        {
+            var got = Run(at);
+            Assert.True(calm.Count == got.Count, $"{(at == 1 ? "出る州" : "行き先")}に不満などを置くと計画の行の数が変わる（{calm.Count} → {got.Count}）");
+            for (int i = 0; i < calm.Count; i++)
+                Assert.True(calm[i].Src == got[i].Src && calm[i].Dst == got[i].Dst && calm[i].Cls == got[i].Cls && Bits(calm[i].Flow) == Bits(got[i].Flow),
+                    $"{(at == 1 ? "出る州" : "行き先")}に不満などを置くと計画が変わる（{calm[i]} → {got[i]}）");
+        }
+    }
 }

@@ -18,7 +18,6 @@ public sealed partial class Coefficients
     public double TariffStateRevenueWeight = 0.08;   // 国家の歳入要求を関税軸へ（旧・専売の腕と同型＝19世紀最大の歳入源）
     public double EpidemicOnsetSanitationWeight = 0.4;   // 疫病の発生率×(1−これ×最過密州の衛生整備度)＝衛生インフラが流行の発生自体を止める（従来は死亡率側のみ）
     public double HealthcareRealGate = 0.5;   // 0=第3項なし
-    public double CrimePushWeight = 6.0;   // 犯罪率への押しの重み（犯罪率の上限は CrimeBase 0.01×(1＋CrimeUrbanWeight 0.6)＝0.016 しかない）
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
     // (1743) 内陸の外圧の係数は消した（外圧ごと・行の数を保つ注）
     public double ChilledMeatProductivity = 1.4;  // 冷蔵レシピの生産性倍率（塩漬け比）

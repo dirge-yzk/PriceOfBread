@@ -13,7 +13,7 @@ def fl(x):
     except: return float('nan')
 # 標準の計器（SimCore/Instruments.cs・INS=1 または POB_INSTRUMENTS）の region_s<seed>.tsv の列名 → この読み手の短い名前
 COLS = {'quarter': 'q', 'year': 'yr', 'nationIndex': 'idx', 'nation': 'nation', 'region': 'region', 'tier': 'tier', 'activeFlag': 'state', 'populationK': 'pop', 'ruralPopulationK': 'rural',
-        'opportunityIndex': 'opp', 'holdingFactor': 'keep', 'wageFactor': 'wage', 'landFactor': 'land', 'employmentShare': 'emp', 'pushFactor': 'push', 'housingFactor': 'hous',
+        'opportunityIndex': 'opp', 'holdingFactor': 'keep', 'wageFactor': 'wage', 'landFactor': 'land', 'employmentShare': 'emp', 'housingFactor': 'hous',
         'wagePremium': 'wprem', 'arableLand': 'arable', 'migrationOutKPerQuarter': 'mOut', 'migrationInKPerQuarter': 'mIn', 'settlerOutKPerQuarter': 'cOut', 'settlerInKPerQuarter': 'cIn',
         'crossBorderOutKPerQuarter': 'xOut', 'crossBorderInKPerQuarter': 'xIn', 'warIntensity': 'war', 'foodFillShare': 'food'}
 TIER = {'Colonial': 'col', 'Core': 'core', 'Integrated': 'int'}
@@ -56,7 +56,7 @@ for d in dirs:
         seenQ = set()
         for row in table(os.path.join(d, gf)):
             r = {new: (row.get(col, '0') if col.startswith('settler') else row[col]) for col, new in COLS.items()}   # (1160) settler の 2 列は消えた（旧の生では常に 0）＝無ければ 0
-            for k in ('pop', 'opp', 'mOut', 'mIn', 'cOut', 'cIn', 'xOut', 'xIn', 'war', 'food', 'wprem', 'land', 'hous', 'emp', 'push', 'wage', 'prod', 'rural', 'arable', 'keep'): r[k] = fl(r.get(k, 'nan'))
+            for k in ('pop', 'opp', 'mOut', 'mIn', 'cOut', 'cIn', 'xOut', 'xIn', 'war', 'food', 'wprem', 'land', 'hous', 'emp', 'wage', 'prod', 'rural', 'arable', 'keep'): r[k] = fl(r.get(k, 'nan'))
             if RES: r['res'] = r['pop'] - fl(row.get('soldierK', 'nan'))   # (1480) 住民＝州の人口−兵（列が無い生では NaN＝数えない）
             r['q'] = int(r['q']); r['yr'] = int(r['yr'])
             r['tier'] = TIER.get(r['tier'], 'int'); r['state'] = 'a' if r['state'] == '1' else 'l'
@@ -146,7 +146,7 @@ print('## 1/10 の首都: ' + str(sum(1 for e in EV10 if e['cap'])) + ' ' + str(
 print('## 都市化率（世界）: ' + '  '.join(f'{y} {u / t:.3f}' for y, (u, t) in sorted(URB.items()) if y in (1790, 1820, 1850, 1880, 1910, 1940, 1950) and t > 0))
 print('## 国内移民（州の間の出÷州の人口・四半期あたり‰）: ' + '  '.join(f'{b} {1000 * m / max(p, 1e-9):.2f}' for b, (m, p) in sorted(MIG.items())))
 if V:
-    F = ['opp', 'keep', 'wage', 'land', 'emp', 'push', 'hous', 'wprem', 'food', 'war']
+    F = ['opp', 'keep', 'wage', 'land', 'emp', 'hous', 'wprem', 'food', 'war']
     print('## 1/10 の事象（種・州・国・格・ピーク(年)→落ちた年の人口・減りの内訳〔州の間・入植・越境・その他〕・行き先の上位(距離km)）')
     print('##   因子（始め→終わり）: ' + ' '.join(F))
     for e in sorted(EV, key=lambda e: (e['cause'] != '移民', e['sd'], e['yr'])):

@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1984) 線 c285m2 闘争度の線 2（上書き 27 (c)・台帳 A103・作者 12-16「権力の喪失と飢えの 2 つだけ」）の機構の番人。事前登録 measurements/m1984_20261217_prereg_m2.txt。
 /// L1＝喪失の項は州の外国の分 Rule[2] に比例する。L2＝徴兵の項は戦時だけ立ち、兵が庶民に戻ると消える。L3＝意識と識字が高く声の無い層でも目標＝喪失＋飢え（法の隔たりを読まない）。
-/// L4＝割譲・屈服・通貨改革・植民地・徴兵の引き・特権の 6 か所が闘争度を直に足さない（SimCore の走査）。L5＝移りの押しは州の不満度を読み、闘争度を読まない。
+/// L4＝割譲・屈服・通貨改革・植民地・徴兵の引き・特権の 6 か所が闘争度を直に足さない（SimCore の走査）。
 /// 期待値はテストの側で組む（係数のリテラル 0.5・4.0 と、州の兵と庶民の人数を自分で数える）。
 /// </summary>
 [Collection("Instruments")]
@@ -147,22 +147,5 @@ public class MilitancyLossFamineTests
         Assert.Matches(rx, "p.Militancy = System.Math.Min(1.0, p.Militancy + anger);");
         Assert.Matches(rx, "a.Militancy = Math.Min(1, a.Militancy + c.ConscriptGrievanceRate * (da / sa));");
         Assert.DoesNotMatch(rx, "col.Militancy = Math.Min(1.0, Math.Max(col.Militancy, x));");
-    }
-
-    [Fact]
-    public void L5_移りの押しは不満度を読み闘争度を読まない()
-    {
-        var (_, w) = Board(); var c = w.Coef;
-        var r = w.Regions.First(x => x.SumPopulation() >= 1.0);
-        foreach (var p in r.Pops) p.LivingRef = p.NeedFill;   // 不満度 0（暮らしの落ち込み 0）
-        foreach (var p in r.Pops) p.Militancy = 0;
-        double calm = Territory.Opportunity(r, c);
-        foreach (var p in r.Pops) p.Militancy = 0.9;          // 闘争度が高く不満度 0
-        Assert.Equal(calm, Territory.Opportunity(r, c));      // 押さない（ビット一致）
-        foreach (var p in r.Pops) p.LivingRef = p.NeedFill + 0.3;   // 不満度 0.8×0.3＝0.24
-        Assert.Equal(0.24, Politics.AvgRegionDiscontent(r, c), 9);
-        double pushed = Territory.Opportunity(r, c);
-        Assert.True(pushed < calm, $"不満度があるのに押さない（{pushed} ≧ {calm}）");
-        Assert.True(calm > 0, "前提：機会が 0 の州（比べが空振り）");
     }
 }

@@ -232,25 +232,63 @@ public class TerritoryTests
         Assert.Equal((nc.Lat, nc.Lon), (fr.Latitude, fr.Longitude));
     }
 
-    /// <summary>★州の不穏は平民の民間人の闘争度（2026-09-30 処理の一元化 段4e H＝州の闘争度の1本 Politics.RegionMilitancy）：移民の押し出し（機会の不穏）・
-    /// 植民地の維持費の不満・反帝世論が同じ集合を読む。旧＝3か所が全 POP（駐留の兵・在地の貴族と聖職）の和で手書きした。
-    /// 盤面＝仏の首都州の兵士だけ闘争度1＝機会は動かない／平民の民間人を闘争度1＝機会が下がる。⚠突然変異「全 POP で数える」で赤。</summary>
-    [Fact]
-    public void 州の押しは平民の民間人の不満度だけで兵と貴族を含まない()
+    // ---- (2198) c338md：移住の値打ちは不満度・闘争度・犯罪を読まない（台帳 A138・名簿 121）。事前登録 measurements/m2198_20261222_prereg_md.txt。期待は手の数 ----
+
+    /// <summary>仏の首都州を手で置く：生産性 1・稼ぎの割増 1.5・住居の充足 0.6・耕地＝農村の人数×<paramref name="landPerRural"/>・食の充足 0.75・不満度 0・闘争度 0・犯罪 0。</summary>
+    private static (Region R, Coefficients C) WorthBoard(double landPerRural)
     {
-        // (1984) 線 c285m2：移りの押しは闘争度でなく州の不満度を読む（上書き 27 (c)・A103）＝旧の番人〈平民の民間人の闘争度〉を同じ母集合の不満度へ書き換えた（㉜ の改め）。
-        //   闘争度の州の平均（Politics.AvgRegionMilitancy）は他の読み手が残るので、その母集合の確かめは残す。
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
+        Assert.True(r.SumPopulation() >= 1.0 && r.SumRuralPopulation() >= 1.0, "前提が崩れた：人の居ない州");
+        r.ProductivityBonus = 1.0; r.WagePremium = 1.5; r.HousingFill = 0.6; r.FoodFill = 0.75; r.CrimeRate = 0;
+        r.ArableLand = r.SumRuralPopulation() * landPerRural;
         foreach (var p in r.Pops) { p.Militancy = 0; p.LivingRef = p.NeedFill; }
-        double o0 = Territory.Opportunity(r, c);
-        foreach (var p in r.Pops) if (!p.IsCommoner) p.LivingRef = p.NeedFill + 0.5;
-        Assert.Equal(o0, Territory.Opportunity(r, c), 12);
-        foreach (var p in r.Pops) if (p.IsCommoner) p.Militancy = 1.0;
-        Assert.Equal(o0, Territory.Opportunity(r, c), 12);   // 闘争度では押さない
-        foreach (var p in r.Pops) if (p.IsCommoner) p.LivingRef = p.NeedFill + 0.5;
-        Assert.True(Territory.Opportunity(r, c) < o0, "平民の民間人の不満度で機会が下がらない＝押し出しが死んでいる");
-        Assert.Equal(0.8 * 0.5, Politics.AvgRegionDiscontent(r, c), 12);
-        Assert.Equal(1.0, Politics.AvgRegionMilitancy(r), 12);
+        return (r, c);
+    }
+
+    private static void Near(double want, double got, string what)
+        => Assert.True(System.Math.Abs(got - want) <= 1e-12 * want, $"{what}：{got:R} が手の数 {want:R} と違う");
+
+    /// <summary>T1：値打ち＝生産性 1×稼ぎ (1＋0.2×0.5)×土地 1×住居 (1−0.5×0.4)＝0.88。残る値打ち＝0.88×持ち分 2^0.7×食の充足 0.75・行き先の値打ち＝0.88×0.75。
+    /// ⚠突然変異〈食の充足を外す〉〈住居の摩擦を外す〉で赤。</summary>
+    [Fact]
+    public void MD1_州の値打ちは生産性と稼ぎと土地と住居の積で残る値打ちは持ち分と食の充足を掛ける()
+    {
+        var (r, c) = WorthBoard(2.0);
+        Near(1.1 * 0.8, Territory.Opportunity(r, c), "値打ち");
+        Near(0.88 * System.Math.Pow(2.0, 0.7) * 0.75, Territory.StayValue(r, c), "残る値打ち");
+        Near(0.66, Territory.MoveValue(r, Territory.Opportunity(r, c)), "行き先の値打ち");
+    }
+
+    /// <summary>T2：不満度 0.24・闘争度 0.9・犯罪率 0.01 を 1 つずつと全部で置いても、値打ちはビットで同じ（旧の式なら全部で 0.88×(1−0.24−6×0.01)＝0.616）。
+    /// 末尾は、分離の圧などが読む州の闘争度の平均（<see cref="Politics.AvgRegionMilitancy"/>）の母集合＝平民の民間人だけ（兵と貴族を含まない）。
+    /// ⚠突然変異〈不満度を戻す〉〈犯罪だけ戻す〉〈闘争度を引く〉で赤。</summary>
+    [Fact]
+    public void MD2_州の値打ちは不満度と闘争度と犯罪を読まない()
+    {
+        var (r0, c0) = WorthBoard(2.0);
+        long calm = System.BitConverter.DoubleToInt64Bits(Territory.Opportunity(r0, c0));
+        for (int mask = 1; mask <= 7; mask++)
+        {
+            if (mask is 3 or 5 or 6) continue;   // 1 つずつと全部
+            var (r, c) = WorthBoard(2.0);
+            if ((mask & 1) != 0) foreach (var p in r.Pops) p.LivingRef = p.NeedFill + 0.3;
+            if ((mask & 2) != 0) foreach (var p in r.Pops) p.Militancy = 0.9;
+            if ((mask & 4) != 0) r.CrimeRate = 0.01;
+            if ((mask & 1) != 0) foreach (var p in r.Pops) Assert.Equal(0.24, Politics.Discontent(null!, c, p), 9);   // 前提：不満度が本当に立っている（WantWeight 0.8×0.3）
+            double got = Territory.Opportunity(r, c);
+            Assert.True(System.BitConverter.DoubleToInt64Bits(got) == calm, $"値打ち {got:R} が、置かない盤と違う（置いた物の組 {mask}：1 不満度・2 闘争度・4 犯罪）");
+        }
+        foreach (var p in r0.Pops) p.Militancy = p.IsCommoner ? 1.0 : 0.0;
+        Assert.Equal(1.0, Politics.AvgRegionMilitancy(r0), 12);
+    }
+
+    /// <summary>T3：耕地が農村の人数の半分なら、土地の因子 0.5^0.7 が値打ちを下げ、持ち分は 1（土地の不足は今までどおり人を押す）。</summary>
+    [Fact]
+    public void MD3_耕地が足りない州の値打ちは土地の因子で下がる()
+    {
+        var (r, c) = WorthBoard(0.5);
+        Near(0.88 * System.Math.Pow(0.5, 0.7), Territory.Opportunity(r, c), "値打ち");
+        Assert.Equal(1.0, Territory.Holding(r, c));
     }
 }
