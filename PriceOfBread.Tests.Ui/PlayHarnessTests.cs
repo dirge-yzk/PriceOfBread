@@ -192,21 +192,31 @@ public class PlayHarnessTests
     {
         var (sim, w, me, foe, _) = Board();
         me.Military = myMilitary; foe.Military = targetMilitary;
-        me.LandSurplus = 1e12;   // (2168) 意欲を消した＝陸の余りの門を開く
+        me.LandSurplus = 1e12;   // (2193) 意欲を消した＝陸の余りの門を開く
         return (sim, w, me, foe);
+    }
+
+    /// <summary>(2193) 四半期の外交の歩を 1 回だけ通す（プレイヤーの予定の侵略が実行される）。他の国の侵略は余りを負にして止める。</summary>
+    internal static void DiplomacyQuarter(MultiNationSim sim, Power me)
+    {
+        me.IsPlayer = true;
+        foreach (var p in sim.Diplomacy.Powers) if (p != me) p.LandSurplus = -1;
+        typeof(Diplomacy).GetMethod("DiplomacyAI", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(sim.Diplomacy, [sim.Coef]);
     }
 
     [Fact]
     public void 侵略_屈服線の下の盤面では拒否され開戦する_線の上では屈服して属国になる()
     {
         var c = new Coefficients();
-        // 屈服線＝標的の軍事×ColonizeSubmitRatio(3.0)（(2168) 挑める線の 1.2 は陸の余りの門へ置き換えた）。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
+        // 屈服線＝標的の抵抗（軍＋住民を抑える兵）×ColonizeSubmitRatio(3.0)（(2193) 挑める線の 1.2 は陸の余りの門へ置き換えた）。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
         Assert.True(2.0 < c.ColonizeSubmitRatio, "前提が崩れた：2 倍が屈服線の下にない");
         var (sim, w, me, target) = InvadeBoard(myMilitary: 2.0, targetMilitary: 1.0);
         Assert.True(sim.Diplomacy.ColonizeForce(me, target, w.Coef) < sim.Diplomacy.SubmitLine(target, w.Coef), "前提が崩れた：実効戦力が屈服線の下にない");
         Assert.True(w.CanInvade(target, out string why0), $"前提が崩れた：挑める盤面でない（{why0}）");
         string r = PlayHarness.RunVerb(w, $"!invade {target.Name}");
-        Assert.Contains("拒否＝開戦", r);
+        Assert.Contains("次の四半期の歩で実行", r);
+        Assert.False(sim.Diplomacy.IsAtWar(me, target));   // 押した時は起きない
+        DiplomacyQuarter(sim, me);
         Assert.True(sim.Diplomacy.IsAtWar(me, target));
         Assert.False(sim.Diplomacy.IsDependentOf(me, target));
 
@@ -214,9 +224,24 @@ public class PlayHarnessTests
         Assert.True(sim2.Diplomacy.ColonizeForce(me2, target2, w2.Coef) >= sim2.Diplomacy.SubmitLine(target2, w2.Coef), "前提が崩れた：実効戦力が屈服線の上にない");
         Assert.True(w2.CanInvade(target2, out string why2), $"前提が崩れた：挑める盤面でない（{why2}）");
         string r2 = PlayHarness.RunVerb(w2, $"!invade {target2.Name}");
-        Assert.Contains("屈服させた", r2);
+        Assert.Contains("次の四半期の歩で実行", r2);
+        Assert.False(sim2.Diplomacy.IsDependentOf(me2, target2));
+        DiplomacyQuarter(sim2, me2);
         Assert.False(sim2.Diplomacy.IsAtWar(me2, target2));
         Assert.True(sim2.Diplomacy.IsDependentOf(me2, target2));
+    }
+
+    [Fact]
+    public void 侵略_同じ標的をもう一度で取り消し_別の標的で置き換え()
+    {
+        var (sim, w, me, target) = InvadeBoard(myMilitary: 100.0, targetMilitary: 1.0);
+        Assert.Contains("次の四半期の歩で実行", PlayHarness.RunVerb(w, $"!invade {target.Name}"));
+        me.LandSurplus = -1;   // 門が閉じても取り消しは通る
+        Assert.Contains("予定を取り消した", PlayHarness.RunVerb(w, $"!invade {target.Name}"));
+        Assert.Null(me.PendingInvade);
+        Assert.StartsWith("⚠侵略", PlayHarness.RunVerb(w, $"!invade {target.Name}"));   // 門が閉じていれば置けない
+        DiplomacyQuarter(sim, me);
+        Assert.False(sim.Diplomacy.IsAtWar(me, target) || sim.Diplomacy.IsDependentOf(me, target));
     }
 
     // ===== 待っている問いかけの 1 行 =====
@@ -966,7 +991,7 @@ public class PlayHarnessTests
             var applied = new System.Collections.Generic.List<string>();
             var answer = PlayHarness.SkipCallToArms(dir, applied, join: false);
             int arms = 0;
-            void Calm() { sim.Diplomacy.SeedTension(me, caller, 0); sim.Diplomacy.SeedTension(me, enemy, 0); sim.Diplomacy.SeedTension(caller, enemy, 0); }   // (2168) ㊴ 軌道に依る前提：4 四半期の間に緊張の開戦で me が交戦に入らない盤面を試験の中で置く（陸の余りの門で開幕から軌道が変わり、緊張の戦争で敵と交戦に入った）
+            void Calm() { sim.Diplomacy.SeedTension(me, caller, 0); sim.Diplomacy.SeedTension(me, enemy, 0); sim.Diplomacy.SeedTension(caller, enemy, 0); }   // (2193) ㊴ 軌道に依る前提：4 四半期の間に緊張の開戦で me が交戦に入らない盤面を試験の中で置く（陸の余りの門で開幕から軌道が変わり、緊張の戦争で敵と交戦に入った）
             Calm();
             var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; Calm(); }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
             Assert.Equal(4, stepped);

@@ -238,11 +238,12 @@ public class MilitaryTests
         var w = sim.Nations[0].World; var me = w.SelfPower!; var c = w.Coef;
         var target = InvasionTarget(sim);
         Assert.NotNull(target);
-        // (2168) 兵力の比 1.2 の門は陸の余りの門へ置き換えた＝門は LandSurplus（Military 由来＝即応度を含む）を読み、即応度を掛け直さない。
+        // (2193) 兵力の比 1.2 の門は陸の余りの門へ置き換えた＝門は LandSurplus（Military 由来＝即応度を含む）を読み、即応度を掛け直さない。
         w.MilitaryReadiness = 0.5;
         target.Military = 1.0;
-        double tau = sim.Diplomacy.Tension(me, target) / c.WarDeclareTension;
-        double need = target.LandPower * (1 - tau * tau) / sim.Diplomacy.Projection(me, target, c) * (sim.Diplomacy.Fronts(me) + 1);
+        sim.Diplomacy.SeedTension(me, target, 0);   // 割引なし＝要る余りは抵抗（軍＋住民を抑える兵）÷投射
+        double people = 0; foreach (var col in target.ColonyList) people += col.PopSize;
+        double need = (target.Military + c.InternalGarrisonPerPop * (target.Nation?.TotalPopulation ?? people) / c.SoldiersPerMilitary) / sim.Diplomacy.Projection(me, target, c);
         Assert.True(need > 0 && double.IsFinite(need), $"前提が崩れた：要る陸の余り {need}");
         me.LandSurplus = 1.01 * need;
         w.CanInvade(target, out string reason);
@@ -1064,7 +1065,7 @@ public class MilitaryTests
             var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
-            sim.Diplomacy.Wars.Clear();   // (2168) ㊴ 軌道に依る前提の直し：意欲の待ちが消えて最初の四半期に侵略の戦争が起き得る＝平時の腕は戦争なしで置く
+            sim.Diplomacy.Wars.Clear();   // (2193) ㊴ 軌道に依る前提の直し：意欲の待ちが消えて最初の四半期に侵略の戦争が起き得る＝平時の腕は戦争なしで置く
             if (war) sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
             c.MilitaryEnvelopeShare = new Share(1e-12);   // 席をほぼ0＝全ての州で超過
             double seatsNat = Military.EstablishmentOf(w, c, out double natMan);

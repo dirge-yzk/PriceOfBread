@@ -108,13 +108,18 @@ public class Dq1612FastPathTests
         Assert.True(others.Count >= 1, "対照が崩れた：米のほかに弱小の標的が無い＝門の手前に置く直しが空振り");
         double minOther = others.Min(q => q.Military);
         Assert.True(am.Military < 0.99 * minOther, $"前提が崩れた：米より弱い弱小の標的がある（米 {am.Military}・ほかの最小 {minOther}）");
-        // (2168) 兵力の比 1.2 と意欲の門は陸の余りの門へ置き換えた＝仏の陸の余りを〈米には開き、ほかの弱小の標的には閉じる〉間に置く（日は閉じる）。
-        double Need(Power q) { double tau = d.Tension(fr, q) / c.WarDeclareTension; return q.LandPower * (1 - tau * tau) / d.Projection(fr, q, c) * (d.Fronts(fr) + 1); }
+        // (2193) 兵力の比 1.2 と意欲の門は陸の余りの門（余り×投射 ≧ 抵抗×(1−τ²)）へ置き換えた＝仏の陸の余りを〈米には開き、ほかの弱小の標的には閉じる〉間に置く（日は閉じる）。
+        double Need(Power q)
+        {
+            double hostile = d.Tension(fr, q); foreach (var (why, v) in d.TensionBreakdown(fr, q)) if (why == TensionReason.Threat) hostile -= v;
+            double tau = Math.Max(0, hostile) / c.WarDeclareTension, people = q.Nation?.TotalPopulation ?? q.ColonyList.Sum(x => x.PopSize);
+            return (q.Military + c.InternalGarrisonPerPop * people / c.SoldiersPerMilitary) * (1 - tau * tau) / d.Projection(fr, q, c);
+        }
         double needAm = Need(am), needOther = others.Min(Need);
         Assert.True(needAm > 0 && needAm < needOther, $"前提が崩れた：米の要る陸の余り {needAm} がほかの最小 {needOther} より小さくない");
         fr.LandSurplus = System.Math.Sqrt(needAm * needOther); jp.LandSurplus = -1.0;
         fr.Nation!.Coef.ColonizeSubmitRatio = 1e9;   // 仏は挑める・米は屈服線が高く拒否＝開戦
-        // (2168) ㊴ 軌道に依る前提の直し：仏の船と糧食の在庫は Run(8) の軌道（意欲の待ちが消えて先に遠征した）で尽きる＝盤面で置く（門の他の条件を開く）。
+        // (2193) ㊴ 軌道に依る前提の直し：仏の船と糧食の在庫は Run(8) の軌道（意欲の待ちが消えて先に遠征した）で尽きる＝盤面で置く（門の他の条件を開く）。
         fr.Nation.FiscalFundingRatio = new Share(1.0);
         foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) fr.Nation.Region.Markets[g].Stock = 1e6;
         Assert.True(fr.Nation.CanInvade(am, out string whyAm), $"前提が崩れた：仏が米を侵略できない（{whyAm}）");

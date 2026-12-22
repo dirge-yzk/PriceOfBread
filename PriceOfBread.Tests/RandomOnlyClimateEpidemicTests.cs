@@ -57,7 +57,7 @@ public class RandomOnlyClimateEpidemicTests
             w.FiscalFundingRatio = new Share(1.0);
             foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
             Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
-            double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];   // (2168) 意欲を消した＝試行の印は戦費の台帳（遠征の糧食の買い）
+            double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];   // (2193) 意欲を消した＝試行の印は戦費の台帳（遠征の糧食の買い）
             typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [sim.Coef]);
             if (w.TreasuryLedger[(int)TreasuryCat.WarCost] < led0) attempted++;   // 侵略の動詞は糧食を戦費で買う（国庫の戦費の台帳が負へ動く＝試行が起きた印）
         }

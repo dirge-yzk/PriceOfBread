@@ -44,10 +44,12 @@ public class InstrumentsPeaceVaTests
     [InlineData(1e6, false)]
     public void 講和1件で1行が出て列が盤面と一致する(double loserMilitary, bool expectVassal)
     {
+        double people = 0, perPop = 0, spm = 1;
         var (rows, sim, regionsBefore, soldK, polityBefore) = WithTables("peaceva_s", () =>
         {
             var s = Board();
             var sp = P(s, "スペイン"); sp.Military = loserMilitary;
+            people = sp.Nation!.TotalPopulation; perPop = s.Coef.InternalGarrisonPerPop; spm = s.Coef.SoldiersPerMilitary;
             int rb = sp.Nation!.Regions.Count; double sk = SoldK(sp.Nation!); var pb = sp.Nation!.Polity;
             s.Diplomacy.ResolvePeace(s.Coef, new War { A = P(s, "フランス"), B = sp, Score = 1.5 });
             return (Instruments.PvRowsPending(s.Diplomacy), s, rb, sk, pb);
@@ -62,7 +64,9 @@ public class InstrumentsPeaceVaTests
         Assert.Equal(1000.0, D(r, "winMil"));
         Assert.Equal(loserMilitary, D(r, "loseMil"));
         Assert.Equal(900.0, D(r, "winLand"), 9);                       // 1000×(1−0.1)×1
-        Assert.Equal(3.0 * Math.Max(0.05, loserMilitary), D(r, "line"), 9);   // 屈服線＝3×max(床 0.05, 敗者の軍)
+        Assert.True(perPop * people / spm > 0.01, "前提：住民を抑える兵が効く盤面");
+        double line = 3.0 * (loserMilitary + perPop * people / spm);          // (2193) 屈服線＝3×抵抗（敗者の軍＋住民を抑える兵）
+        Assert.True(Math.Abs(D(r, "line") - line) <= 1e-9 * line, $"屈服線 {D(r, "line")}・期待 {line}");
         Assert.Equal(soldK, D(r, "loseSoldK"), 9);
         Assert.Equal(1.5, D(r, "absScore"));
         Assert.Equal("1", Col(r, "crushing"));

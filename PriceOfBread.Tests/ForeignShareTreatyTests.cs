@@ -156,7 +156,7 @@ public class ForeignShareTreatyTests
     }
 
     [Fact]
-    public void T5_港の外国の持分は持分に比例する()   // (2168) 戦争熱（公共圏の屈辱の項）は消した＝持分の読み口そのものを確かめる
+    public void T5_港の外国の持分は持分に比例する()   // (2193) 戦争熱（公共圏の屈辱の項）は消した＝持分の読み口そのものを確かめる
     {
         var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
         var w = sim.World;

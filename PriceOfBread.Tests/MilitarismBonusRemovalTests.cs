@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 期待値はエンジンの係数の倍率を読まずに書く：T1＝軍の質は結束の因子 1 つ（double）で練度に依らない。T2＝練度が違っても戦力・戦力の見込み・内的秩序の必要量・理想の兵員数が等しい。T3＝練度 0 と 1 の両方の盤面で、戦力の式（練度を読まない）を試験の中で組み直す。
 /// 突然変異（(1440)・木 babd50b0f の実測）：Diplomacy の積に ×(1+0.3×練度) を戻す（T2・T3 が赤）・積に ×練度 を掛ける（T2・T3 が赤）・ForcePotential の積に ×(1+0.3×練度) を戻す（T2 が赤）。
 /// 突然変異（(1456)・木 8898b6472 の実測＝measurements/m1456_20261129_mut.txt）：μ1＝ArmyShape の q に ×(1+0.3×練度) を戻す（T2 の NeedInternal の行が赤）・μ2＝Diplomacy の積に ×練度（T2・T3 が赤）・
-/// μ3＝NeedMen（(2168) で消した・今は陸の余りの行）の分母だけに ×(1+0.3×練度)（T2 の NeedMen の行が赤）・μ5＝Cohesion に技術水準の因子を戻す（T3 と TechLevelRemovalTests の段 3 が赤）。
+/// μ3＝NeedMen（(2193) で消した・今は陸の余りの行）の分母だけに ×(1+0.3×練度)（T2 の NeedMen の行が赤）・μ5＝Cohesion に技術水準の因子を戻す（T3 と TechLevelRemovalTests の段 3 が赤）。
 /// </summary>
 public class MilitarismBonusRemovalTests
 {
@@ -63,7 +63,7 @@ public class MilitarismBonusRemovalTests
         double m0 = p.Military, land0 = p.LandPower, f0 = ArmyShape.ForcePotential(p), men0 = p.LandSurplus, int0 = p.NeedInternal;
         Assert.True(m0 > 1e-6, $"盤面の前提：兵が居ない（戦力 {m0}）");
         Assert.True(int0 > 1e-9, $"盤面の前提：内的秩序の必要量が 0（{int0}）");
-        Assert.True(double.IsFinite(men0), $"盤面の前提：陸の余りが有限でない（{men0}）");   // (2168) 読み手 0 の NeedMen を消した＝陸の余りで同じ対照を取る
+        Assert.True(double.IsFinite(men0), $"盤面の前提：陸の余りが有限でない（{men0}）");   // (2193) 読み手 0 の NeedMen を消した＝陸の余りで同じ対照を取る
 
         SetProfessional(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
         double m1 = p.Military, land1 = p.LandPower, f1 = ArmyShape.ForcePotential(p), men1 = p.LandSurplus, int1 = p.NeedInternal;
@@ -78,7 +78,7 @@ public class MilitarismBonusRemovalTests
         Assert.Equal(land0, land1);
         Assert.Equal(f0, f1);   // (1440) 戦力の見込み（ArmyShape.ForcePotential）も練度で変わらない
         Assert.Equal(int0, int1);   // (1456) 内的秩序の必要量（守備の人数÷SoldiersPerMilitary×軍の質）は練度で変わらない
-        Assert.Equal(men0, men1);   // (2168) 陸の余り（LandPower−要る陸−内的秩序）は練度で変わらない（LandPower と NeedInternal が変わらないので）
+        Assert.Equal(men0, men1);   // (2193) 陸の余り（LandPower−要る陸−内的秩序）は練度で変わらない（LandPower と NeedInternal が変わらないので）
     }
 
     [Fact]

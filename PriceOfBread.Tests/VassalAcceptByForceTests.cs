@@ -89,10 +89,11 @@ public class VassalAcceptByForceTests
         // 勝者の陸軍力そのものは屈服線を越えるが、投射を掛けると越えない盤面（投射 p＜0.9 の組で、屈服線を 陸軍力×(1+p)/2 に置く）。
         var sim = Board();
         var fr = P(sim, "フランス"); var es = P(sim, "スペイン");
-        double p = Math.Max(0.05, sim.Diplomacy.Projection(fr, es, sim.Coef));
+        double p = sim.Diplomacy.Projection(fr, es, sim.Coef);
         Assert.True(p < 0.9, $"前提が崩れた：仏→西の投射 {p}");
-        es.Military = fr.LandPower * (1 + p) / 2 / sim.Coef.ColonizeSubmitRatio;   // 屈服線＝比×敵の軍＝陸軍力×(1+p)/2
-        Assert.True(es.Military > sim.Coef.ColonizeSubmitFloorMilitary);
+        double garrison = sim.Coef.InternalGarrisonPerPop * es.Nation!.TotalPopulation / sim.Coef.SoldiersPerMilitary;   // (2193) 屈服線＝比×抵抗（軍＋住民を抑える兵）＝陸軍力×(1+p)/2
+        es.Military = fr.LandPower * (1 + p) / 2 / sim.Coef.ColonizeSubmitRatio - garrison;
+        Assert.True(es.Military > 0, $"前提が崩れた：敵の軍 {es.Military}");
         Crush(sim, "フランス", "スペイン");
         Assert.Null(sim.Diplomacy.Suzerain(es));
     }
