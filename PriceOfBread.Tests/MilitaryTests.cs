@@ -1854,7 +1854,7 @@ public class MilitaryTests
     }
 
     /// <summary>★(161)（(157) の反証役の指摘 va#8）：移民の引力（<see cref="Territory.Opportunity"/>＝州の雇用の項 1−失業者÷人口）は**兵士の未払いを失業に数えない**
-    /// （兵士の〈失業〉＝給与の未払いの割合＝脱走と志願の空きだけが読む）。(2008) から民間の失業の率も直には読まない（稼ぎと不満度の道で数える）。
+    /// （兵士の〈失業〉＝給与の未払いの割合＝脱走と志願の空きだけが読む）。(2008) から民間の失業の率も直には読まない（稼ぎと食の充足で数える・不満度は読まない＝(2198) 台帳 A138）。
     /// ⚠突然変異「兵士の失業も足す（旧）」で赤。</summary>
     [Fact]
     public void 移民の引力は兵士の未払いを失業に数えない()
@@ -1870,7 +1870,7 @@ public class MilitaryTests
         Assert.Equal(o0, o1);
         Pop? farm = null; foreach (var p in r.Pops) if (!p.IsSoldier && p.ClassId == c.SoldierRecruitClassA) { farm = p; break; }
         farm!.UnemploymentRate = new Share(Math.Min(1, farm.UnemploymentRate.Value + 0.5));
-        // (2008) c289mu：機会は失業の率を直に掛けない（失業は稼ぎと不満度の道で 1 回だけ数える・OpportunityUnempOnceTests）＝旧の Assert〈民間の失業が引力を下げる〉を新しい規則へ書き換えた（㉜ の改め）。
+        // (2008) c289mu：機会は失業の率を直に掛けない（失業は稼ぎと食の充足で数える・OpportunityUnempOnceTests・不満度は (2198) から読まない）＝旧の Assert〈民間の失業が引力を下げる〉を新しい規則へ書き換えた（㉜ の改め）。
         Assert.Equal(o0, Territory.Opportunity(r, c));
     }
 
