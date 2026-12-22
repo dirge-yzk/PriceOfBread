@@ -1,0 +1,42 @@
+(2187) 合流（波335・上書き 37 の 5 波目・検診の回）の予言（merge の前にコミットして push する）
+書き手 Opus 5.5（合流）・12-22 09:0x・基点 295d292da（origin/main）
+
+[1] 入れる線と外す線（結果を見る前に決めた）
+- 入れる：c335zk（道具・頭 1347da58a）→ c335pb（恒等・頭 9b90ed01f）→ c335tf（恒等・頭 7c8bfd6d1）の順に merge。
+- 外す（保留）：c335rf（挙動・頭 0f82b236f）。理由＝線のフルスイート（木 fb50c5738）で機構の試験 BuildFillSignalTests.F2 が赤のまま返った
+  （止める線〈機構の試験の赤〉・線の担当の推奨も〈採らない〉）。加えて反証役 v の中＝電動機の試験 DiscoveryClockTests の直しは
+  値段を 1 段目の参照の比へ戻す盤面で、㊴ の〈旧の盤面に固定する形に当たらない理由〉が名乗れない＝直っていない赤に数える。
+  measurements/m2187_20261222/held_rf.txt に書く。挙動の線が全て返った＝基線は m2178 のまま。
+- 触るファイルの重なり：zk・pb・tf の間で 0（git diff --name-only の和の重複 0）。消す名の確かめ（★(773)）：pb が消す名
+  RebelArmsSpent・CumPrivateIndustrialization・WxK・newEndsFlag を zk・tf・rf の + 行で grep＝0 行。tf・zk は名を消さない。
+
+[2] 合わせた木（予言＋zk＋pb＋tf）で動く物
+- 軌道は動かない（恒等 2 本・道具 1 本）。計器の表 wexit_s の 3 列 kA・kB・newEndsFlag が消える。
+- [CallerLineNumber] の鍵の揺れ（cearn_s の経路の行番号ほか・既知）は EconomyStep.cs・World.cs・Model.cs・Fiscal.cs の行のずれで出る。
+- 試験の数：Category!=FullLength 4336＋0（pb）＋2（tf）＋0（zk）＝4338・FullLength 6。
+
+[3] 腕 Z（ただ 1 つの恒等の判定）
+- 宣言：--removed-cols wexit_s:kA,wexit_s:kB,wexit_s:newEndsFlag --tests-delta 2
+  （pb の事前登録 [4] の字 `wexit_s:kA,kB,newEndsFlag` は ident_check.py が kB と newEndsFlag を捨てる形＝反証役 v 中の指摘のとおり
+   項ごとに表名を付けて渡す。中身は同じ 3 列）。
+- 段：stage.py の答え（計器 InstrumentsWexit.cs・InstrumentsReform.cs と statkit.py に触れる＝段 2 の見込み）。ARMB=5:6。
+- 予言：判定: 恒等。素の 5 種は b5_20261222_m2178 と本文の全行一致（改行の CR だけの違いは今までと同じ扱い）・.cost の推定 261.7 秒・
+  件数の行 54 本。計器つきの種 6〜10 の表は、バイト一致＋既知の揺れ（burscan_s の秒・cearn_s の経路の行番号）＋宣言した列の消え
+  （wexit_s 5 本）・宣言の無い違い 0。
+
+[4] ⓪（合わせた木のフルスイート・SKIPINS=1・挙動の線の無い回の形で腕 Z と同時）
+- 予言：4338（Tests 3971＋Tests.Ui 367）＝--list-tests と一致・失敗 0・スキップ 1（前からの EveryTableAlone）・FullLength 6 緑・
+  savetest OK・leakhunt 保存則違反なし。理由：pb（ec52011b1）と tf（8583e90d5）はそれぞれの木で緑・触るファイルの重なり 0。
+
+[5] 止める線の段（採否）と記録の段
+- 止める線（恒等の線）：腕 Z の宣言の無い違い・⓪ の赤・クラッシュ・非有限・保存則・savetest。当たれば当たった線を外す。
+- M・S11 の腕は起こさない（挙動の線 0 本）。検診の S11 は上書き 29 (a) ② の形＝基線の生（keep_2178/base_ins・keep_2178/a11）に当てる。
+- 空洞化の件ごとの振り分け（段 ④）：挙動の線が無い＝振り分ける件は無い（先に書く・結果の後に段を当てない）。
+- 記録の段：検診の数（下の [6]）・素の 5 種＝腕 Z の種 1〜5（26 (d)）の推定の秒。
+
+[6] 検診（37 (g)・記録だけ）
+- savetest の長い版：measure.sh 経由で `savetest 1 590 4`（種 1・590 四半期の後に保存・4 四半期進めて比べる）を 1 回。予言：最後の行が〈savetest OK〉。
+- 成績表の食い違いと物差し 七・八：zk の台本 checkup.py を合わせた木から基線の M（b10_20261222_m2178_ins＋keep_2178/base_ins）と
+  S11（b10s11_20261222_m2178_ins＋keep_2178/a11）に当てる。予言：m2186_20261222_checkup_M.txt・_S11.txt とバイト一致
+  （同じ台本・同じ生）＝①の超過 0・②の不一致 0・七 M 8/10・S11 7/10・八 M 0/10・S11 0/10。
+- 一掃の名簿の残：392 → 390（pb が 305・371 を消した・370 は線が外した・tf・zk は 0）。
