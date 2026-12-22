@@ -526,11 +526,11 @@
             <Setter Property="BorderBrush" Value="{StaticResource Gray30Brush}"/>
             <Setter Property="Foreground" Value="{StaticResource InkFaintBrush}"/>
         </Style>
-        <!-- 押せない理由の色分け（作者 2026-12-16）：政治資本の不足＝琥珀・賛成不足＝赤（割合の色の 1 つの定義 ShareInk と同じ色）。地と枠は灰のまま＝字の色だけ（枠の色は目標の段のだいだいの枠と紛れる） -->
-        <Style Selector="Button.lawstage.nocapital:disabled:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
+        <!-- 今は通らない理由の色分け（作者 2026-12-16）：政治資本の不足＝琥珀・賛成不足＝赤（割合の色の 1 つの定義 ShareInk と同じ色）。地と枠は変えない＝字の色だけ（枠の色は目標の段のだいだいの枠と紛れる） -->
+        <Style Selector="Button.lawstage.nocapital:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="#B7791F"/>
         </Style>
-        <Style Selector="Button.lawstage.nosupport:disabled:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.lawstage.nosupport:not(.current) /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Foreground" Value="#B23A2E"/>
         </Style>
         <Style Selector="Button.lawstage.current:disabled /template/ ContentPresenter#PART_ContentPresenter">

@@ -43,13 +43,13 @@ public static class StageGate
     {
         int cur = current(), tgt = target();
         return new StageCell(labels, levelBase, cur, tgt,
-            level => CanReachAndAfford(w, axis, level, cur),
+            level => CanPlace(w, axis, level, cur),
             level => Hint(w, axis, title, labels, levelBase, level, cur),
             setTarget,
             level => Why(w, axis, level, cur));
     }
 
-    /// <summary>選べない段の押せない理由（短い語・確かめの窓に出す）。選べる段は null。前提法は「前提法：◯◯：△△」・政治の門は賛成不足など（<see cref="Government"/> の理由の語）。</summary>
+    /// <summary>今は通らない理由（短い語・確かめの窓に出す）。今通る段は null（置ける段でも通らない間は理由が出る）。前提法は「前提法：◯◯：△△」・政治の門は賛成不足など（<see cref="Government"/> の理由の語）。</summary>
     public static string? Why(World w, PolicyAxis? axis, int level, int cur)
     {
         return WhyRaw(w, axis, level, cur);   // 確かめの窓へ出すので、遠い段の同じ理由も落とさない
@@ -125,7 +125,17 @@ public static class StageGate
         return Government.GateInfo(w, a, inc, next);
     }
 
-    /// <summary>制定できるか。前提法の連なり＋純支持の門＋政治資本の在庫＝AI と同一条件。</summary>
+    /// <summary>目標に置けるか（作者 A138「通らない法もプレイヤーが目標に置ける」）。今の段は真・上げる向きで前提法の連なりが欠ければ偽・残りは次の 1 段が前提か後退不能で止まる時だけ偽。
+    /// 賛成不足と政治資本の不足では置ける（施行は <see cref="Government"/> の門が毎四半期見る＝AI の GateLaw と同じ道）。軸の無い行は真。</summary>
+    public static bool CanPlace(World w, PolicyAxis? axis, int level, int cur)
+    {
+        if (level == cur || axis is null) return true;
+        if (level > cur && !CanReach(w, axis, level, cur)) return false;
+        var (ok, _, reason) = NextStep(w, axis, level, cur);
+        return !PlayText.IsPrereqStop(ok, reason);
+    }
+
+    /// <summary>今すぐ通るか（前提法の連なり＋純支持の門＋政治資本の在庫＝AI と同一条件）。置けるか（<see cref="CanPlace"/>）とは別＝理由（<see cref="Why"/>）の有無を決める。</summary>
     public static bool CanReachAndAfford(World w, PolicyAxis? axis, int level, int cur)
     {
         if (level == cur) return true;   // 現行段は常に選べる

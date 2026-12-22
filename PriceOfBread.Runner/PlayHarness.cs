@@ -248,20 +248,20 @@ internal static class PlayHarness
                 return $"⚠{key} は置けない：画面が操作させるのは軍事費の合計の 1 本 `MilitarySpendingTarget=0〜1`（段ボタンは 0.25／0.5／0.75／1）。陸海の比は毎四半期の頭に AI と同じ関数が置き直す（作者 2026-09-23）";
             if (key == "MilitarySpendingTarget")
             {
-                double oldTotal = world.Policy.MilitarySpendingTarget, askedTotal = double.Parse(val, CultureInfo.InvariantCulture);
-                if (!double.IsFinite(askedTotal)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";   // (1883) N4：NaN が黙って 0 を置いた（他のキーと同じ文で断る）
-                world.Policy.MilitarySpendingTarget = askedTotal;
-                double gotTotal = world.Policy.MilitarySpendingTarget;
-                return $"{key}: {oldTotal} → {gotTotal}{(Math.Abs(gotTotal - askedTotal) > 1e-9 ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（軍事費の合計・陸海の比は次の四半期の頭に AI と同じ関数が置き直す）";
+                // (1883) N4：NaN が黙って 0 を置いた（他のキーと同じ文で断る）。(2191) 画面の段（少額・中額・多額・戦時）へ寄せ、画面と同じ門（平時の戦時は置けない）を通す
+                var ms = FiscalCatalog.Stages.First(s => s.Key == key);
+                return PlaceStagedDouble(world, ms.Axis, ms.LevelBase, ms.Stages.Length, ms.Current(world), ms.SetTarget, key, val, double.Parse(val, CultureInfo.InvariantCulture),
+                    "　（軍事費の合計・陸海の比は次の四半期の頭に AI と同じ関数が置き直す）");
             }
             // ★(501) 段0：報告の法の行と同じ画面の名前と段の名前でも置ける（例 `労働組合=容認`・`阿片=全面禁止`）。本体の法の表（LawCatalog）の 1 本＝画面の段ボタンと同じ書き込み先。NationPolicy の欄名（下の反射）も今までどおり受ける。
             if (LawCatalog.All.FirstOrDefault(l => l.Name == key) is { } law)
             {
                 int stage = Array.IndexOf(law.Stages, val);
                 if (stage < 0) return $"⚠段が読めない: {val}（{key} の段：{string.Join("／", law.Stages)}）";
+                if (RefusePlace(world, law.Axis, law.LevelBase + stage, law.Current(world), key, val, out string pendingL) is { } noL) return noL;
                 string before = law.StageName(law.Target(world));
                 law.SetTarget(world.Policy, law.LevelBase + stage);
-                return $"{key}: {before} → {law.StageName(law.Target(world))}";
+                return $"{key}: {before} → {law.StageName(law.Target(world))}{pendingL}";
             }
             // (1656) T7：法の表の 2 欄の法（社会保障）の enum の欄 SocialSecurityLaw は、反射で enum を書いても目標（SocialSecurityTarget）が動かず効かない＝画面の段ボタンと同じ書き込み先（SetTarget）へ段で置く。
             if (LawCatalog.All.FirstOrDefault(l => l.EnumType is not null && l.Fields.Length > 1 && Array.IndexOf(l.Fields, key) >= 0 && typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance)?.FieldType == l.EnumType) is { } fl)
@@ -269,9 +269,10 @@ internal static class PlayHarness
                 if (!Enum.TryParse(fl.EnumType!, val, ignoreCase: true, out object? ev) || !Enum.IsDefined(fl.EnumType!, ev!)) return $"⚠段が読めない: {val}（{key}）";
                 int level = (int)ev!, st = level - fl.LevelBase;
                 if (st < 0 || st >= fl.Stages.Length) return $"⚠段が読めない: {val}（{key} の段：{string.Join("／", fl.Stages)}）";
+                if (RefusePlace(world, fl.Axis, level, fl.Current(world), key, val, out string pendingS) is { } noS) return noS;
                 string was = fl.StageName(fl.Target(world));
                 fl.SetTarget(world.Policy, level);
-                return $"{key}: {was} → {fl.StageName(fl.Target(world))}";
+                return $"{key}: {was} → {fl.StageName(fl.Target(world))}{pendingS}";
             }
             var f = typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance);
             if (f is null) return $"⚠不明なレバー: {key}";
@@ -297,20 +298,75 @@ internal static class PlayHarness
                 v = pv!;
             }
             else return $"⚠扱えない型: {key}（{f.FieldType.Name}）";
+            // (2191) 画面に段のある欄（法・税・教育費・社会保障）は、要求の値から段を作り、画面と同じ門 StageGate.CanPlace を通してから置く（置いて読み戻すことはしない・断る時は何も書かない）
+            var rowLaw = LawCatalog.All.FirstOrDefault(l => Array.IndexOf(l.Fields, key) >= 0);
+            var rowFis = FiscalCatalog.Stages.FirstOrDefault(s => s.Key == key);
+            if (v is double ask && (rowLaw is not null || rowFis is not null))
+                return rowFis is not null
+                    ? PlaceStagedDouble(world, rowFis.Axis, rowFis.LevelBase, rowFis.Stages.Length, rowFis.Current(world), rowFis.SetTarget, key, val, ask, "")
+                    : PlaceStagedDouble(world, rowLaw!.Axis, rowLaw.LevelBase, rowLaw.Stages.Length, rowLaw.Current(world), rowLaw.SetTarget, key, val, ask, "");
             object old = f.GetValue(world.Policy)!;
-            string rounded = "";
-            if (v is double dv)   // (1674) T18 目標の欄は Government・SelfPlay が読む範囲で丸める＝NaN・Infinity は置かず・外は丸める（(1679) 欄ごとの範囲は PlayFacts.LeverTop＝CoercionTarget だけが 0〜CoercionMax・他の欄は 0〜1）
+            if (rowLaw is not null)
             {
-                double top = PlayFacts.LeverTop(world, key);
-                if (!double.IsFinite(dv)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜{top}）";
-                double cl = PlayFacts.ClampTo(dv, top);
-                if (cl != dv) rounded = $"（要求 {val} は 0〜{top} に丸めた）";
+                int lv = -1;
+                for (int i = 0; i < rowLaw.Stages.Length && lv < 0; i++)
+                {
+                    var probe = world.Policy.Clone();
+                    rowLaw.SetTarget(probe, rowLaw.LevelBase + i);
+                    if (Equals(f.GetValue(probe), v)) lv = rowLaw.LevelBase + i;
+                }
+                if (lv < 0) return $"⚠段が読めない: {val}（{key} の段：{string.Join("／", rowLaw.Stages)}）";
+                if (RefusePlace(world, rowLaw.Axis, lv, rowLaw.Current(world), key, val, out string pendingR) is { } noR) return noR;
+                rowLaw.SetTarget(world.Policy, lv);
+                return $"{key}: {old} → {v}{pendingR}";
+            }
+            string rounded = "";
+            if (v is double dv)   // (1674) T18 目標の欄は Government・SelfPlay が読む範囲で丸める＝NaN・Infinity は置かず・外は丸める（(2191) 段の無い欄の幅は PlayFacts.LeverRange＝関税は画面の幅・政策金利は 0〜InterestCeil と兌換維持中の錠・CoercionTarget は 0〜CoercionMax・行政は 0〜1）
+            {
+                var range = PlayFacts.LeverRange(world, key);
+                if (!double.IsFinite(dv)) return $"⚠{key}={val} は有限の数でない＝置かない（{range.Lo}〜{range.Hi}）";
+                if (key == nameof(NationPolicy.InterestRateTarget) && !FiscalTables.InterestLeverEnabled(world)) return $"⚠{key}={val} は置けない：兌換維持中";
+                double cl = PlayFacts.ClampTo(dv, range);
+                if (cl != dv) rounded = $"（要求 {val} は {range.Lo}〜{range.Hi} に丸めた）";
                 v = cl;
             }
             f.SetValue(world.Policy, v);
             return $"{key}: {old} → {v}{rounded}";
         }
         catch (Exception ex) { return $"⚠適用失敗 {key}={val}（{ex.GetType().Name}）"; }
+    }
+
+    /// <summary>(2191) 置く前の門＝画面の段の釦と同じ <see cref="StageGate.CanPlace"/>。置けない段（前提法の欠け・後退不能・平時の戦時軍事費）は文を返す（呼び手は何も書かない）。置ける段は null と、今は通らない時の添え（<paramref name="pending"/>）。</summary>
+    private static string? RefusePlace(World w, PolicyAxis axis, int level, int cur, string key, string val, out string pending)
+    {
+        pending = "";
+        string? why = StageGate.Why(w, axis, level, cur);
+        if (!StageGate.CanPlace(w, axis, level, cur)) return $"⚠{key}={val} は置けない：{why ?? "前提が足りない"}";
+        if (why is { Length: > 0 }) pending = $"（今は通らない：{why}）";
+        return null;
+    }
+
+    private static double ReadDouble(NationPolicy p, string key)
+        => (double)(typeof(NationPolicy).GetField(key)?.GetValue(p) ?? typeof(NationPolicy).GetProperty(key)!.GetValue(p)!);
+
+    /// <summary>(2191) 実数の欄（税・教育費・社会保障・軍事費の合計）：要求の値に一番近い段（同じ近さなら上の段＝エンジンの丸めと同じ向き）を作り、門を通してから段の釦と同じ SetTarget で置く。</summary>
+    private static string PlaceStagedDouble(World world, PolicyAxis axis, int levelBase, int count, int cur, Action<NationPolicy, int> set, string key, string val, double asked, string tail)
+    {
+        if (!double.IsFinite(asked)) return $"⚠{key}={val} は有限の数でない＝置かない（画面の段に寄せる）";
+        int level = levelBase; double stageValue = 0, bestDist = double.MaxValue;
+        for (int i = 0; i < count; i++)
+        {
+            var probe = world.Policy.Clone();
+            set(probe, levelBase + i);
+            double sv = ReadDouble(probe, key), d = Math.Abs(sv - asked);
+            if (d <= bestDist) { bestDist = d; level = levelBase + i; stageValue = sv; }
+        }
+        if (RefusePlace(world, axis, level, cur, key, val, out string pending) is { } no) return no;
+        double old = ReadDouble(world.Policy, key);
+        set(world.Policy, level);
+        double got = ReadDouble(world.Policy, key);
+        string rounded = Math.Abs(stageValue - asked) > 1e-6 ? $"（要求 {val} は画面の段 {stageValue} に丸めた）" : "";
+        return $"{key}: {old} → {got}{rounded}{pending}{tail}";
     }
 
     internal static void WriteReport(StringBuilder sb, MultiNationSim sim, int pi, List<string> applied, int logStart, double[]? ledBefore, PlayPeriod? period = null)

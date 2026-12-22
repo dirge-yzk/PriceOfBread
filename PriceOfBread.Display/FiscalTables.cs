@@ -268,7 +268,7 @@ public static class FiscalTables
     /// <summary>兌換カバー率を出すか＝金本位に関わるとき（加入中・志向あり・兌換停止中）だけ意味を持つ。</summary>
     private static bool CoverVisible(World w) => w.MonetaryEnabled && (w.OnGoldStandard || w.Policy.MonetaryTarget >= 2 || w.GoldStandardSuspendedInCrisis);
     /// <summary>政策金利を掴めるか＝兌換を維持しながら資本も自由なら金利は自分のものでない（エンジンの Government と同じ条件式）。</summary>
-    private static bool InterestLeverEnabled(World w) => !(w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw);
+    internal static bool InterestLeverEnabled(World w) => !(w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw);
     /// <summary>通貨改革を出すか＝発動条件を満たしたときだけ（押せない釦を置かない）。</summary>
     private static bool CurrencyReformVisible(World w)
     {

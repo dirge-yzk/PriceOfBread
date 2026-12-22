@@ -385,6 +385,8 @@ public class PlayHarnessTests
     public void 決定行_画面の名前と段の名前でも置け_NationPolicyの欄名も今までどおり受ける()
     {
         var (_, w, _, _, _) = Board();
+        // (2191) 置く前に画面と同じ門を通る＝1 つ手前の段と官僚制度（国有化の前提）を置き、政治の門を開けた盤で見る（門が閉じた盤では〈今は通らない〉が付く）
+        w.PoliticalLockEnabled = false; w.LaborUnion = LaborUnionLaw.Controlled; w.Bureaucracy = BureaucracyLaw.MeritExam;
         // 画面と同じ名前（報告の法の行と同じ語）
         var union = PriceOfBread.SimCore.Display.LawCatalog.ByField(nameof(NationPolicy.LaborUnion))!;
         string before = union.StageName(union.Target(w));
@@ -397,11 +399,12 @@ public class PlayHarnessTests
         Assert.Equal(LaborUnionLaw.Illegal, w.Policy.LaborUnion);
         Assert.StartsWith("NationalizeOil: ", PlayHarness.ApplyKeyValue(w, "NationalizeOil=true"));
         Assert.True(w.Policy.NationalizeOil);
-        // 報告の書き込みの口は表の全ての法を受ける（画面の名前と最上段の名前で置いて読み戻す）
+        // 報告の書き込みの口は表の全ての法を受ける（画面の名前と最上段の名前）。断るのは画面で押せない段（置けない段）だけ＝一致の輪の全体は PlaceBlockedLawTests
         foreach (var l in PriceOfBread.SimCore.Display.LawCatalog.All)
         {
             string top = l.Stages[^1];
-            Assert.DoesNotContain("⚠", PlayHarness.ApplyKeyValue(w, $"{l.Name}={top}"));
+            bool placeable = PriceOfBread.SimCore.Display.StageGate.CanPlace(w, l.Axis, l.LevelBase + l.Stages.Length - 1, l.Current(w));
+            Assert.Equal(!placeable, PlayHarness.ApplyKeyValue(w, $"{l.Name}={top}").StartsWith("⚠"));
         }
     }
 
@@ -411,9 +414,11 @@ public class PlayHarnessTests
     public void 決定行_SocialSecurityLawは目標へ読み替える_不正な段は拒む()
     {
         var (_, w, _, _, _) = Board();
+        w.PoliticalLockEnabled = false; w.Bureaucracy = BureaucracyLaw.MeritExam;   // (2191) 年金（段 3）の前提＝1 つ手前の段（失業保険）と官僚制度（資格任用）
         w.Policy.SocialSecurityTarget = 0.0;
         Assert.StartsWith("SocialSecurityLaw: ", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=WorkersComp"));
         Assert.Equal(1.0 / 3.0, w.Policy.SocialSecurityTarget, 12);
+        w.SocialSecurityLaw = SocialSecurityLaw.Unemployment;
         Assert.StartsWith("SocialSecurityLaw: ", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=pension"));
         Assert.Equal(1.0, w.Policy.SocialSecurityTarget, 12);
         Assert.StartsWith("⚠段が読めない", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=Nothing"));
@@ -807,8 +812,9 @@ public class PlayHarnessTests
         string ok = PlayHarness.ApplyKeyValue(w, "MilitarySpendingTarget=0.5");
         Assert.DoesNotContain("⚠", ok);
         Assert.Equal(0.45, pol.ArmyUpkeepTarget, 9); Assert.Equal(0.05, pol.NavyUpkeepTarget, 9);   // 合計 0.5・比（9:1）を保つ（期待は手計算）
+        // (2191) 平時の最上段（戦時）は画面で押せない＝断って目標は 0.5 のまま（理由の字は盤の今の段で変わるので見ない・置ける側は PlaceBlockedLawTests）
         string capped = PlayHarness.ApplyKeyValue(w, "MilitarySpendingTarget=3");
-        Assert.Contains("0〜1 に丸めた", capped); Assert.Equal(1.0, pol.MilitarySpendingTarget, 9);
+        Assert.StartsWith("⚠", capped); Assert.Equal(0.5, pol.MilitarySpendingTarget, 9);
         pol.ArmyUpkeepTarget = 0.45; pol.NavyUpkeepTarget = 0.05;
         foreach (string key in new[] { "ArmyUpkeepTarget", "NavyUpkeepTarget" })
         {
