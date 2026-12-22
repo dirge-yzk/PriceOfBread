@@ -67,20 +67,18 @@ public class MiddleExitTests
         return Drop(sim, r.DoctorPopIndex);
     }
 
-    /// <summary>官僚を x に置き、1 回の社会移動で官僚へ入った人数（出は止める）。</summary>
-    private static double Entry(double x, double speed = 1)
+    /// <summary>官僚を x に置き、1 回の社会移動の前と後の官僚の人数（昇格は速さ×<paramref name="speed"/>）。</summary>
+    private static (double N0, double N1) Bureaucrats(double x, bool entry, bool exit, double speed = 1)
     {
-        var sim = Board(entry: true, exit: false); var r = sim.World.Region; var c = sim.World.Coef;
+        var sim = Board(entry, exit); var r = sim.World.Region; var c = sim.World.Coef;
         c.PromotionSpeedPerQuarter = new RatePerQuarter(speed * c.PromotionSpeedPerQuarter.Value);
-        return -Drop(sim, SetBureaucrat(r, x)) * _n0;
-    }
-    [ThreadStatic] private static double _n0;
-    private static int SetBureaucrat(Region r, double x)
-    {
         var b = r.Pops[r.BureaucratPopIndex];
-        SetIncome(b, x * Premium); _n0 = b.Size;
-        return r.BureaucratPopIndex;
+        SetIncome(b, x * Premium);
+        double n0 = b.Size;
+        Meritocracy.Step(sim.World, c);
+        return (n0, b.Size);
     }
+    private static double Entry(double x) { var (a, b) = Bureaucrats(x, entry: true, exit: false); return b - a; }
 
     [Fact]
     public void T1_稼ぎが点の上なら持ち金が0でも医者は出ない()
@@ -107,7 +105,7 @@ public class MiddleExitTests
     public void T3_点のすぐ上と下で出も入りも跳ばない()
     {
         const double h = 1e-6;
-        double Out(double x) { var sim = Board(); return Drop(sim, SetBureaucrat(sim.World.Region, x)); }
+        static double Out(double x) { var (a, b) = Bureaucrats(x, entry: false, exit: true); return (a - b) / a; }
         double below = Out(1 - h), above = Out(1 + h);
         Assert.True(System.Math.Abs(below - 3e-8) <= 1e-10, $"点のすぐ下の出 {below:E4} ≠ 0.03×1e-6");
         Assert.True(System.Math.Abs(above) <= 1e-12, $"点のすぐ上で出た（{above:E4}）");
@@ -177,13 +175,9 @@ public class MiddleExitTests
     public void T7_点をわずかに越える層は同じ四半期に入った人を出さない()
     {
         const double x = 1.001;
-        double After(bool exit)
-        {
-            var sim = Board(entry: true, exit: exit); var r = sim.World.Region; var c = sim.World.Coef;
-            c.PromotionSpeedPerQuarter = new RatePerQuarter(200 * c.PromotionSpeedPerQuarter.Value);   // 入った分が 1 人あたりの稼ぎを点の下へ薄める量にする
-            return _n0 - Drop(sim, SetBureaucrat(r, x)) * _n0;
-        }
-        double onlyIn = After(false), both = After(true), n0 = _n0;
+        const double fast = 200;                                           // 入った分が 1 人あたりの稼ぎを点の下へ薄める量にする
+        var (n0, onlyIn) = Bureaucrats(x, entry: true, exit: false, fast);
+        double both = Bureaucrats(x, entry: true, exit: true, fast).N1;
         Assert.True(x * n0 / onlyIn < 1.0, $"前提：入り {onlyIn - n0:E3} が官僚 {n0:E3} の x を 1 の下へ薄めない");
         Assert.True(System.Math.Abs(both - onlyIn) <= 1e-9 * onlyIn, $"入りと出を両方効かせると官僚が {onlyIn - both:E3} 減った＝入った人を同じ四半期に出した");
     }

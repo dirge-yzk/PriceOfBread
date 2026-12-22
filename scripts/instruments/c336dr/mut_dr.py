@@ -26,9 +26,9 @@ def run(tree, art, name, flt):
     if b.returncode: return 'ビルド失敗', '', b.stdout.decode('utf-8', 'replace')
     t = subprocess.run(['dotnet', 'test', tree + '/PriceOfBread.Tests', '-c', 'Release', '--no-build', '--artifacts-path', art, '--filter', flt], capture_output=True)
     o = t.stdout.decode('utf-8', 'replace')
-    red = sorted(set(re.findall(r'MiddleExit(?:Instrument)?Tests\.(T\d+b?)_\S* \[FAIL\]', o)), key=lambda s: (int(re.sub(r'\D', '', s)), s))
+    red = sorted(set(re.findall(r'失敗 PriceOfBread\.Tests\.MiddleExit(?:Instrument)?Tests\.(T\d+b?)_', o)), key=lambda s: (int(re.sub(r'\D', '', s)), s))
     tail = [l.strip() for l in o.splitlines() if '合計:' in l or 'Total:' in l]
-    msg = [l.strip()[:170] for l in o.splitlines() if re.search(r'≠|出た|出した|跳んだ|動いた|違う|混ざった|数の和|Assert\.', l)]
+    msg = [l.strip()[:170] for l in o.splitlines() if re.search(r'≠|出た|出した|跳んだ|動いた|違う|混ざった|数の和|Failure', l)]
     return ' '.join(red) or '無し', (tail or ['?'])[-1], '\n'.join(dict.fromkeys(msg[:6]))
 rows = []
 for name, want, f, o, n in MUT:
