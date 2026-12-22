@@ -42,15 +42,15 @@ if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1�
 echo "㊴ 計器の束 rc=$RC $(grep -E '合計' $WK/t_ins.txt | tail -1)" >> $O
 if [ $RC != 0 ]; then grep -E "^\s+失敗 " $WK/t_ins.txt >> $O; echo "STOP 計器の束が赤" >> $O; exit 1; fi
 # 分けた名と、画面の試験（UI）・全長の試験（FULL）・savetest と leakhunt（SL）を 1 つの同時の枠で回す（(suite1222)）。
-#   同時のプロセスの数の上限は POB_PAR（既定＝分けた名の数）。上限より仕事が多い分は、先に終わった枠の後へ順につながる（実測の長い順・UI は最後）。POB_PAR=1 なら全部 1 本ずつ。
+#   同時のプロセスの数の上限は POB_PAR（既定＝分けた名の数）。上限より仕事が多い分は、先に終わった枠の後へ順につながる（組を実測の長い順に先に・SL FULL UI は後）。POB_PAR=1 なら全部 1 本ずつ。
 #   (spd1201) プロセスごとに TEMP を分ける・絞り方は $WK/filter_<名>.txt から読む。SKIPFULL=1 では FULL と SL を入れない。
 T0=$(date +%s); NP=$(echo $SPLIT_NAMES | wc -w); PAR=${POB_PAR:-$NP}
 case "$PAR" in ''|*[!0-9]*|0) echo "STOP POB_PAR は 1 以上の整数（$PAR）" >> $O; exit 1 ;; esac
-# 並び（実測の長い順）：R・T1・T2・FULL・SL を先頭に、残りの組は名の逆順（I2 I1 H2 H1）、UI は最後。枠が足りない分は先に終わった枠の後へつながる。
-JOBS="R"; for n in T1 T2; do case " $SPLIT_NAMES " in *" $n "*) JOBS="$JOBS $n" ;; esac; done
-[ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; JOBS="$JOBS FULL SL"; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
-REST=""; for n in $SPLIT_NAMES; do case " $JOBS " in *" $n "*) ;; *) REST="$n $REST" ;; esac; done
-JOBS="$JOBS $REST UI"
+# 並び：組を先に全部（実測の長い順 R T1 T2 I2 H1 I1 H2・POB_SPLIT=2 なら R H）、その後に SL FULL UI。枠が足りない分は先に終わった枠の後へつながる。
+JOBS=""; for n in R T1 T2 I2 H1 I1 H2; do case " $SPLIT_NAMES " in *" $n "*) JOBS="$JOBS $n" ;; esac; done
+for n in $SPLIT_NAMES; do case " $JOBS " in *" $n "*) ;; *) JOBS="$JOBS $n" ;; esac; done
+[ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; JOBS="$JOBS SL FULL"; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
+JOBS="${JOBS# } UI"
 for n in $JOBS; do rm -f $WK/rc_$n.txt $WK/end_$n.txt $WK/start_$n.txt; done
 for n in $JOBS; do   # 前の回の出力を先に消す＝途中で死んだ仕事に前の合計が残らない
   case "$n" in UI) rm -f $WK/t_ui.txt $WK/trx/ui.trx ;; FULL) rm -f $WK/t_full.txt $WK/trx/full.trx ;; SL) ;; *) rm -f $WK/t_$n.txt $WK/trx/tests_$n.trx ;; esac
@@ -66,7 +66,7 @@ for n in $SPLIT_NAMES; do
   echo "Tests $n rc=$rc $(grep -E '合計' $WK/t_$n.txt | tail -1) 壁 $(wall $n) 秒" >> $O
   zs_chk "Tests $n" $WK/t_$n.txt
 done
-echo "Tests(分けた $SPLIT_NAMES・同時 $PAR) 壁 $(endmax $SPLIT_NAMES) 秒（台本の頭から分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 $((T1-T0)) 秒" >> $O
+echo "Tests(分けた $SPLIT_NAMES・同時 $PAR) 壁 $(endmax $SPLIT_NAMES) 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 $((T1-T0)) 秒" >> $O
 for n in $SPLIT_NAMES; do grep -E "^\s+失敗 " $WK/t_$n.txt >> $O; done
 R2=$(rcof UI)
 echo "Tests.Ui rc=$R2 $(grep -E '合計' $WK/t_ui.txt | tail -1) 壁 $(wall UI) 秒" >> $O

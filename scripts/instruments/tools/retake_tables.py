@@ -5,8 +5,8 @@
 #   +2% を超えて増えた計算量の行は、--reason 名=理由の文（名＝CostLedger の定数の名）が無ければ失敗（rc 2・何も書かない）。理由の文は行の注に入る。
 #   書き直す物＝許しの外へ出た行だけ（試験が赤にした行＝増えて +2% 超・下がって −10% 超）。許しの内の行は試験が緑のまま＝表は触らない（今までの取り直しと同じ）。
 #   徴兵などの値の写し（T2SecExpected・T2SoldiersExpected・T2RevExpected）は値が変わった物だけ書き直す（一覧には旧→新と最大の相対の変化）。
-#   rc：0＝書いた（か変化なし）・2＝理由が足りない・3＝試験が動かない・4＝文が読めない。--selftest で字だけの確かめ（dotnet は使わない）。
-import sys, re, os, argparse, subprocess, glob
+#   rc：0＝書いた（か変化なし）・2＝理由が足りない・3＝試験が動かない（dotnet の終了の値が 0・1 以外・計算量の行の数が表の行の数に足りない）・4＝文が読めない（新しい値に有限でない数が 1 つでもあれば理由の有無に関わらずここ・何も書かない）。--selftest で字だけの確かめ（dotnet は使わない）。
+import sys, re, os, argparse, subprocess, glob, math
 import xml.etree.ElementTree as ET
 
 NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
@@ -54,10 +54,14 @@ def read_all(trx):
     return [(r.get('testName') or '', r.get('outcome')) for r in ET.parse(trx).getroot().iter(NS + 'UnitTestResult')]
 
 
-def check_coverage(allres, fails, costs, ncs):
+def check_coverage(allres, fails, costs, ncs, expect_cost=None):
     """試験が動いた事と、赤が全て読めた事を確かめる。違えば ValueError（rc 4）・動いていなければ RuntimeError（rc 3）"""
     if not any('WriterRatchetTests' in n for n, _ in allres):
         raise RuntimeError('計算量の試験の結果が 0 件')
+    if expect_cost is not None:
+        got = sum(1 for n, _ in allres if '計算量の見た件数は宣言した表を超えない' in n)
+        if got < expect_cost:
+            raise RuntimeError(f'計算量の行の結果が足りない：{got} 件（表の行 {expect_cost}）')
     for k in NC_TESTS:
         if not any(n.split('.')[-1].startswith(k) for n, _ in allres):
             raise RuntimeError(f'徴兵などの値の写しの試験の結果が無い：{k}')
@@ -90,12 +94,22 @@ def ratio_nc(old, new):
         return None
 
 
+def finite_all(text):
+    try:
+        return all(math.isfinite(float(x)) for x in text.split(','))
+    except ValueError:
+        return False
+
+
 def rewrite(wr, nc, costs, ncs, reasons, label):
-    """文字列の書き直し。返り値＝(wr, nc, 一覧の行, 足りない理由の名)"""
+    """文字列の書き直し。返り値＝(wr, nc, 一覧の行, 足りない理由の名)。新しい値に有限でない数があれば ValueError（理由の有無に関わらず・何も書かない）"""
+    for c, _, new in ncs:
+        if not finite_all(new):
+            raise ValueError(f'新しい値に有限でない数（NaN・無限・読めない字）：{c} = {new}')
     lines = []; missing = []
     for name, old, new in costs:
         rt = new / old - 1 if old else float('inf')
-        if rt > UP and name not in reasons:
+        if not (rt <= UP) and name not in reasons:
             missing.append(name)
         lines.append(f'計算量 {name}：{old} → {new}（{rt:+.1%}）' + ('' if rt <= UP else '＝+2% 超・理由あり' if name in reasons else '＝+2% 超・理由なし'))
     for c, _, new in ncs:
@@ -104,7 +118,7 @@ def rewrite(wr, nc, costs, ncs, reasons, label):
             raise ValueError(f'値の写しの行が 1 つに決まらない：{c}（{len(ms)} 件）')
         if ms[0] != new:
             r = ratio_nc(ms[0], new)
-            if (r is None or r > UP) and c not in reasons:   # 比が出せない（要素の数が違う）時も理由を求める
+            if (r is None or not (r <= UP)) and c not in reasons:   # 比が出せない（要素の数が違う）時も理由を求める
                 missing.append(c)
                 lines.append(f'値の写し {c}：{ms[0]} → {new}（最大の相対の変化 {"不明" if r is None else format(r, ".3%")}）＝+2% 超か比が出せない・理由なし')
     if missing:
@@ -157,6 +171,16 @@ def selftest():
     w4, _, _, _ = rewrite(wcr, nc, [('A', 1000, 1019)], [], {}, '(t)')
     chk('1019L)]   // (t)' in w4 and '（+1.9%）\r\n' in w4, '行の終わりの CR を保つ')
     fl = [('T2_戦時の徴兵は旧の重み0の値と同じ', '対照が崩れた：戦時の徴兵が立たない')]
+    for bad_new in ('nan', '0.1,0.2,nan', 'inf,1'):
+        try:
+            rewrite(wr, nc, [], [('T2SecExpected', None, bad_new)], {'T2SecExpected': '理由あり'}, '(t)'); chk(False, f'有限でない数 {bad_new} は理由があっても例外')
+        except ValueError:
+            chk(True, f'有限でない数 {bad_new} は理由があっても例外（rc 4・何も書かない）')
+    try:
+        check_coverage([('WriterRatchetTests.計算量の見た件数は宣言した表を超えない(x: 1)', 'Passed')] + [('NationalConsciousnessRemovedTests.' + k, 'Passed') for k in NC_TESTS], [], [], [], 2)
+        chk(False, '計算量の行の数が足りなければ rc 3')
+    except RuntimeError:
+        chk(True, '計算量の行の数が足りなければ rc 3 の道')
     try:
         parse_nc(fl); chk(False, '値の無い赤の文は例外')
     except ValueError:
@@ -195,15 +219,15 @@ def main():
                         '--logger', 'trx;LogFileName=retake.trx', '--results-directory', a.work, '-v:q', '-nologo', '-clp:ErrorsOnly;Summary'],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     trx = os.path.join(a.work, 'retake.trx')
-    if not os.path.exists(trx):
-        print('RED 試験が動かない（trx が無い）\n' + (p.stdout or '')[-1500:]); sys.exit(3)
+    if p.returncode not in (0, 1) or not os.path.exists(trx):
+        print(f'RED 試験が動かない（終了の値 {p.returncode}・または trx が無い）\n' + (p.stdout or '')[-1500:]); sys.exit(3)
     wrp, ncp = os.path.join(a.tree, WR), os.path.join(a.tree, NC)
     wr = open(wrp, encoding='utf-8', newline='').read(); nc = open(ncp, encoding='utf-8', newline='').read()
     try:
         cost_src = open(os.path.join(a.tree, 'PriceOfBread.SimCore', 'MultiNationSim.cs'), encoding='utf-8').read()
         fails = read_failures(trx)
         costs = parse_cost(fails, ledger_names(cost_src)); ncs = parse_nc(fails)
-        check_coverage(read_all(trx), fails, costs, ncs)
+        check_coverage(read_all(trx), fails, costs, ncs, len(re.findall(r'^\s*\[InlineData\(CostLedger\.', wr, re.M)))
         used = {n for n, _, _ in costs} | {c for c, _, _ in ncs}
         stray = sorted(set(reasons) - used)
         if stray:

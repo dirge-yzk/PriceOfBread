@@ -371,8 +371,7 @@ public class GoodIdGuardTests
 
     private static IEnumerable<Hit> ScanCode(string file, string stripped)
     {
-        var lnTable = LineStarts(stripped);   // (suite1222) 当たりごとに頭から数え直さず、改行の位置を 1 回だけ数える
-        int Ln(int idx) => LineOf(lnTable, idx);
+        int Ln(int idx) { int l = 1; for (int k = 0; k < idx; k++) if (stripped[k] == '\n') l++; return l; }
         foreach (var (rule, rx) in Rules)
             foreach (Match m in rx.Matches(stripped))
                 yield return new Hit(file, Ln(m.Index), rule, Norm(m.Value), m.Index);
@@ -532,28 +531,12 @@ public class GoodIdGuardTests
         ("財の表の直書き（GOODS = …）", new Regex(@"\bGOODS?\w*\s*=\s*[\{\[\(]")),
     ];
 
-    /// <summary>改行の位置の昇順の表（行の数え直しを避ける）。</summary>
-    private static int[] LineStarts(string text)
-    {
-        var l = new List<int>();
-        for (int k = 0; k < text.Length; k++) if (text[k] == '\n') l.Add(k);
-        return l.ToArray();
-    }
-
-    /// <summary>idx より前にある改行の数＋1＝1 始まりの行。</summary>
-    private static int LineOf(int[] nl, int idx)
-    {
-        int i = Array.BinarySearch(nl, idx);   // idx 自身が改行なら i＝その位置（idx より前は i 個）・無ければ ~i＝挿入位置（idx より前は ~i 個）
-        return 1 + (i >= 0 ? i : ~i);
-    }
-
     private static IEnumerable<Hit> ScanPython(string file, string text)
     {
-        var nl = LineStarts(text);   // (suite1222) 改行の位置を 1 回だけ数える（当たりごとに頭から数え直さない・行の値は同じ）
         foreach (var (rule, rx) in PyRules)
             foreach (Match m in rx.Matches(text))
             {
-                int ln = LineOf(nl, m.Index);
+                int ln = 1; for (int k = 0; k < m.Index; k++) if (text[k] == '\n') ln++;
                 yield return new Hit(file, ln, rule, Norm(m.Value), m.Index);
             }
     }
