@@ -146,6 +146,43 @@ public class MobilityTests
         Assert.True(r.Pops[r.TeacherPopIndex].Size > 8, $"教師が枯渇した（{r.Pops[r.TeacherPopIndex].Size:F0}人）＝給与シグナルが教師に志望者を呼べていない");
     }
 
+    // (2206) c339ct 教育の双子：昇格の流れ（PromotionSpeedPerQuarter）を 0 にした双子より、教師の人数と〈就学の需要に届いた割合〉が高い。
+    //   届いた割合＝Σ 人数×5〜14 歳の割合×EducationFill ÷ Σ 人数×5〜14 歳の割合（InstrumentsPop.cs の school・eduFillW と同じ量・兵は除く）。上の試験の主張（産出 50 超・教師 8 超・子 0.2 超）は残す。
+    [Fact]
+    public void 教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い()
+    {
+        var (on, off) = 昇格の双子();
+        Assert.True(on.teachers > 0 && off.teachers >= 0, $"前提：数が読める（あり {on.teachers:F1} / なし {off.teachers:F1}）");
+        Assert.True(on.teachers > off.teachers, $"教師の人数が昇格なしの双子より多くない（あり {on.teachers:F1} / なし {off.teachers:F1}）");
+    }
+
+    [Fact(Skip = "既知の不具合（台帳 A145 の⑤の読み・root1222_capshare.md §3-4 の 2）：線の頭（c4228e5e8）で赤＝就学の需要に届いた割合は昇格あり 0.4408・なし 0.4451 で、昇格ありの方が低い。教師の人数の試験は緑。直すのは教育の線＝この線は盤や閾値を替えて緑にしない")]
+    public void 教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い()
+    {
+        var (on, off) = 昇格の双子();
+        Assert.True(on.reach > 0 && off.reach >= 0, $"前提：数が読める（あり {on.reach:F3} / なし {off.reach:F3}）");
+        Assert.True(on.reach > off.reach, $"就学の需要に届いた割合が昇格なしの双子より高くない（あり {on.reach:F4} / なし {off.reach:F4}）");
+    }
+
+    private static ((double teachers, double reach) on, (double teachers, double reach) off) 昇格の双子()
+    {
+        (double teachers, double reach) Run(bool promotion)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(59), new NullAgent());   // 上の試験と同じ盤（英・最初から公教育）
+            var r = sim.World.Region;
+            if (!promotion) sim.World.Coef.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+            int bookId = Catalog.Goods.First(g => g.Name == "書籍").Id;
+            r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[bookId].Stock = 1e6;
+            int warm = sim.World.Coef.StartWarmupQuarters;
+            sim.Run(warm);
+            for (int q = warm; q < 240; q++) { r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[bookId].Stock = 1e6; sim.Run(1); }   // 上の試験と同じ外生供給の置き直し
+            double num = 0, den = 0;
+            foreach (var p in sim.World.AllPops()) { if (p.IsSoldier) continue; double kids = p.Size * p.AgeShare(5, 15); num += kids * p.EducationFill; den += kids; }
+            return (sim.World.Region.Pops[sim.World.Region.TeacherPopIndex].Size, den > 0 ? num / den : 0);
+        }
+        return (Run(true), Run(false));
+    }
+
     [Fact]
     public void 失業プールは失業者を同階級の稼げる職へ流し資格が無ければ降格する()   // ①''（2026-08-15作者指示・休眠JobSearchRatePerQuarter）の点火経路
     {
