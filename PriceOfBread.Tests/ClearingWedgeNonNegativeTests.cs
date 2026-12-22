@@ -16,7 +16,7 @@ public class ClearingWedgeNonNegativeTests
     /// <summary>buyerNation 側の買い手 1 州・同じ国の売り手 Own（価格 ownF×世界の値段）・もう一方の国の売り手 Foreign（価格 forF×世界の値段）。他は売らず買わない。</summary>
     private static Bd Make(bool staple, int buyerNation, double ownF, double forF, double buyF, Action<Coefficients>? coef = null)
     {
-        var (sim, g, _, _) = ClearingScopeTests.Board(2, c => { c.IsolationExportWeight = 0; coef?.Invoke(c); }, staple: staple);
+        var (sim, g, _, _) = ClearingScopeTests.Board(2, c => { coef?.Invoke(c); }, staple: staple);
         ClearingScopeTests.SetCalendar(sim, 1800, 1);
         double wp = sim.Market.Price[g];
         var own = sim.Nations[buyerNation].World; var oth = sim.Nations[1 - buyerNation].World;
@@ -45,7 +45,7 @@ public class ClearingWedgeNonNegativeTests
     public void W1_正の関税でも自国の最安の売り手を飛ばさない()
     {
         var b = Make(false, buyerNation: 1, ownF: 0.6, forF: 0.9, buyF: 1.0);
-        var w = b.Sim.Nations[1].World; w.Tariff = 1.0;
+        var w = b.Sim.Nations[1].World; w.Tariff = 0.8;   // (2190) 孤立の輸出の因子の係数を焼き込んだので、旧の係数 0 の盤（関税 1.0）は自国の売り手の届きが 0 になる＝関税を 1 未満へ置き直した
         double tar = InternationalMarket.TariffRate(w, b.Sim.Coef);
         double bm = 1 + b.Sim.Coef.TransportMargin;
         double lp = b.Buyer.Markets[b.G].Price;
