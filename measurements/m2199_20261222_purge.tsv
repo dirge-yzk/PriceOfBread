@@ -1,0 +1,64 @@
+番号	名	型	判定	理由（この線の持つ関数＝Military の RecruitPool・RecruitWages・EstablishmentOf の 1 人の費用、月の決算の給与の請求、Meritocracy の空席の所得、計器 2 本）
+4	Industrialization	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_investsignal.md・root1221_slotre
+44	AnimalPower	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 台帳 A049・root1221_slotrecipe.md（機械化の形 (b)
+45	LandRoomFertility	挙動	消さない	出生の式（この線の外・挙動）・乗せる先 出生の作り直し（A132）
+48	CostPriceLevel	挙動	消さない	定員の 1 人の費用の装備の側（この線は給与の側に食の分を足しただけ）・乗せる先 root1221_agrilabor.md
+51	FiatInflationPressure	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+53	FoodRatioProductionSmoothed	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 k92
+55	Convertibility	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_taxtiming.md
+59	WorkHoursValue	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+60	WomenWageRetention・WomenWageRetention	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+61	ChildLaborLegal・ChildLaborLegal	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_birth.md（児童労働の割合の読みとして参照するだけ）
+65	FiscalCapacityPerMonth	挙動	消さない	行の近く（上下水道の予算）に出ただけ・乗せる先 root1221_reads2_191.md
+71	ArmySkill	挙動	消さない	兵の熟練の書き手 StepSkill（この線の外・挙動）・熟練は ver2.0 の後
+73	UnemploymentEma	挙動	消さない	給与の単価でなく職探しの失業の読み（この線の外・挙動）・乗せる先 root1221_reads.md
+74	WagePremium	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_timing_audit.md B-9・C-9
+77	ReservationWage	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+99	CapacityFromFoodOutput	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md・k92_1211（扶養力の 9-2）
+108	ClergyFloorShare	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 台帳 A133
+134	DoctorHealthcareSubstitute	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:175
+151	FertilityFloor	挙動	消さない	出生の式（この線の外・挙動）・乗せる先 出生の作り直し（A132）
+152	FertilityLitOnset	挙動	消さない	出生の式（この線の外・挙動）・乗せる先 出生の作り直し（A132）
+153	FertilityLitSlope	挙動	消さない	出生の式（この線の外・挙動）・乗せる先 出生の作り直し（A132）
+157	FoodCapacityWeight	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:176
+158	FoodOutputAnchorProduction	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 扶養力の線 9-2
+162	HealthFillCapacityBonus	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:175
+163	HealthcareCapacityBonus	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:175
+186	LandAnchorCapacityWeight	恒等	消さない	枝 c336pg のコミット 15dbd5cd4 に実装済み・次の波で載せる（指示のとおり消さない）
+187	LandRoomFertilityCap	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_ceilings.md・root1221_birth.md・台
+188	LandRoomFertilityWeight	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_birth.md・root1221_ceilings.md・台
+194	MeritGroupWeight	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+197	MinorityPenaltyModernBlend	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+198	MinorityPromotionPenalty	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+203	OverworkHealthSlope	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md（扶養力・推測）
+206	PolityModernity	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 名簿の行に書いて無い（未定）
+207	PopGrowthRatePerMonth	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop_gaps.md・k92（扶養力 K を 9
+221	SanitationCapacityWeight	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:174
+247	UrbanCapacityPenalty	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 root1221_growthpop.md:174
+250	WageClampMax	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_ceilings.md:54（柔らかい帯は仕分けの外）
+251	WageClampMin	挙動	消さない	この線の持つ関数の外（挙動）。同じファイルの行の番号か名の近さで出ただけ・乗せる先 root1221_ceilings.md:54
+273	BorrowFractionOfGdp	挙動	消さない	器（EnvelopeAt）の戦時の借入の分。この線は器を変えない・乗せる先 root1221_ceilings.md
+282	Mobilized の機構の書きと軍の直の読み	挙動	消さない	総動員の機構（徴兵の割合）・乗せる先 戦争の作り直し（A093）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 9-2 の線 4（扶養力 K）・k92_1211/design.md
+309	MaxSoldierFraction	挙動	消さない	定員の人口の側の割合。この線は経済の側の 1 人の費用だけ・乗せる先 戦争の作り直し（A093）
+355	RuleDelivery・RuleReach	恒等	消さない	持ち主を表で名指すだけでコードは動かさない行・この線の持つ関数は読むだけ（RegionManpower）・乗せる先 支配度
+356	Region.ProductivityBonus が公開の欄	恒等	消さない	開幕の地理の欄。この線の持つ関数の外・乗せる先 地理（286 と同じ束）
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	消さない	疫病と天気の年の欄・乗せる先 疫病の線（名簿 284）
+385	装備の予算を要る量で頭打ち	挙動	消さない	装備の側の頭打ち（給与の後の配り）。A145 で軍事費と給与の関係は今のまま・乗せる先 軍の予算の線
+386	食の錨の床 0.3	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 9-2（k92・B066）
+387	食の比の max（上方向専用）	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 9-2（k92・B066）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	挙動	消さない	出生の式（この線の外・挙動）・乗せる先 出生の作り直し（A132）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	挙動	消さない	開幕の地主の取り分・乗せる先 天井と床の一掃
+410	徴兵を層の半分 pool×0.5 で切る（係数ですらない）	挙動	消さない	徴兵の引き（DrawFromPool）・乗せる先 戦争の作り直し（ver2.0 の後）
+425	昇格・小商人・職人の引き Math.Min(attract−1, 1)（稼ぎ 2 倍で飽和）	挙動	消さない	昇格と小商いの引きの飽和・乗せる先 中流の入りと出（A101）
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttractThreshold	挙動	消さない	聖職者への流れの飽和・乗せる先 中流の入りと出（A101）
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（	挙動	消さない	出生の識字・乗せる先 出生の作り直し（A132）
+439	軍の封筒＝段×MilitaryEnvelopeShare 0.7×使える歳入	挙動	消さない	器の割合 0.7。この線は器を変えない（A145）・乗せる先 国庫の積みの線
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	挙動	消さない	上下水道の予算・乗せる先 上下水道の線（sanit_1209）
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDec	挙動	消さない	熟練と派閥の薄れの係数・熟練は ver2.0 の後
+486	扶養力 K の値そのものと錨	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 9-2
+490	昇格と転落の門の度合い	挙動	消さない	昇格の門の度合い・乗せる先 A100
+513	職を移る人の配りで失業を 2 回読む	挙動	消さない	職の配りの失業の 2 回読み（FillJobs・この線は空席の所得の単価だけ）・乗せる先 POP の移動の一元化（A100）
+514	職人と商人の入り口が貯蓄の平均以上でだけ開く	挙動	消さない	職人と商人の入り口・乗せる先 POP の移動の一元化（A100）
+515	医療の効きの頭打ち HealthcareRealGate 0.5	挙動	消さない	扶養力・死亡・食の側（DemographicStep・この線の外・挙動）。行の番号の近さで出ただけ・乗せる先 9-2（名簿 134・163・290 と同じ束）
+536	AI の近代化の割合の先書き（AutoModernizationFrac）	恒等（画面の国選びだけ〈	消さない	開幕の近代化の先書き。この線の持つ関数の外・乗せる先 結果を変えない束か助走を消す線（A059）

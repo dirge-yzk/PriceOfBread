@@ -48,7 +48,7 @@ public class SoldierPayFoodTests
 
     sealed record Settled(double Claim, double Base, double Cash, double Full, double Train, double Rate, double[] Got, double[] BaseUnit, double[] CashUnit);
 
-    /// <summary>月の決算 1 回：30 日目の日次の後に食の値を置き（scale 倍）、手の満額を数えてから締める。envOverBase＝器÷基本の満額（null＝器は十分に大きい）・cadre＝幹部の割合。</summary>
+    /// <summary>月の決算 1 回：30 日目の日次の後に食の値を置き（scale 倍）、手の満額を数えてから締める。envelope＝(基本の満額, 代金の分の満額) から器を決める式（null＝器は十分に大きい）・cadre＝幹部の割合。</summary>
     static Settled Settle(ConscriptionLaw law, double scale, double cadre, System.Func<double, double, double>? envelope = null)
     {
         var sim = France(); var w = sim.World; var c = w.Coef; bool keep = law >= ConscriptionLaw.Selective;
@@ -145,7 +145,7 @@ public class SoldierPayFoodTests
             var plain = Settle(law, 1.0, 0.0);
             Near(plain.Base, plain.Full, 1e-9, $"{law}：SoldierPayFull");
             Near(plain.Base, plain.Claim, 1e-9, $"{law}：幹部なしの請求");
-            var half = Settle(law, 1.0, 0.7, (b, g) => b + 0.35 * g); var full = Settle(law, 1.0, 0.7);
+            var half = Settle(law, 1.0, 0.7, (b, g) => b + 0.6 * g); var full = Settle(law, 1.0, 0.7);
             Assert.True(half.Train > 0.05 && half.Train < 0.95, $"前提が崩れた：幹部の充足 {half.Train}（途中でない）");
             Assert.Equal(1.0, full.Train);
             foreach (var s in new[] { half, full })
