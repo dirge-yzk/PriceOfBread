@@ -45,12 +45,14 @@ public sealed partial class InternationalMarket
     }
     private static readonly List<Producer> NoProducers = [];
 
-    internal static double PaySales((World? W, List<Pop>? Pops) from, Region? r, int goodId, double amount, World w, TreasuryCat cat = TreasuryCat.OtherIn, bool minted = false, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
+    /// <summary>売る条件：作り手がその財を作り、持ち主と働き手の層が州に居る。</summary>
+    private static bool Sells(Producer pr, Region rr, int g) => pr.GoodId == g && pr.OwnerPopIndex >= 0 && pr.OwnerPopIndex < rr.Pops.Count && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rr.Pops.Count;
+
+    /// <summary>(2194) c337cn 売り手の作った量の和（州 r・null なら国の全ての州）。0 なら売り手が居ない＝国の全体への <see cref="PaySales"/> は 1 円も動かさない。
+    /// PaySales の代金の分けの分母と、運河へ出す国の選び（MultiNationSim.StepCanals）が同じ和を読む。</summary>
+    internal static double SalesOutput(Region? r, int goodId, World w)
     {
-        if (!(amount > 0)) return 0;
-        var coef = w.Coef;
         int nr = r is null ? w.Regions.Count : 1;
-        static bool Sells(Producer pr, Region rr, int g) => pr.GoodId == g && pr.OwnerPopIndex >= 0 && pr.OwnerPopIndex < rr.Pops.Count && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < rr.Pops.Count;
         double totalOut = 0;
         for (int ri = 0; ri < nr; ri++)
         {
@@ -58,6 +60,15 @@ public sealed partial class InternationalMarket
             foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051 州×財の売り手の候補の一覧から引く（売る条件は毎回確かめる）
                 if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.MadeOutput);   // (b1219 board2 L1) 売上は作った量の比で分ける
         }
+        return totalOut;
+    }
+
+    internal static double PaySales((World? W, List<Pop>? Pops) from, Region? r, int goodId, double amount, World w, TreasuryCat cat = TreasuryCat.OtherIn, bool minted = false, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
+    {
+        if (!(amount > 0)) return 0;
+        var coef = w.Coef;
+        int nr = r is null ? w.Regions.Count : 1;
+        double totalOut = SalesOutput(r, goodId, w);
         bool insOn = Instruments.On; if (r is not null && insOn) Instruments.ProdGuardSales(w, r, totalOut, amount);   // (2102) c314lb 版 5 の 4-2：商人の道と塵の桁の作った量の和の数え（計器だけ）・計器の旗は関数で 1 回読む（下の割りの輪と同じ値＝走りの中で変わらない・OnDoubleReadScan の表の 4 回のまま）
         var to = new List<Pop>(); List<double>? wt = null;
         double stateCut = 0;
