@@ -51,7 +51,7 @@ public class ReceiveCapRoomTests
             r.FoodFill = 1.0;
             double o = Territory.Opportunity(r, c);
             Assert.True(o > 0 && double.IsFinite(o), $"前提が崩れた：{r.Name} の機会 {o}");
-            r.ProductivityBonus *= (ReferenceEquals(r, S) ? Stay / Territory.Holding(r, c) : O) / o;
+            RegionProductivityForTest.Set(r, r.ProductivityBonus * ((ReferenceEquals(r, S) ? Stay / Territory.Holding(r, c) : O) / o));
         }
         Assert.True(Math.Abs(Territory.Opportunity(A!, c) - O) < 1e-9 && Math.Abs(Territory.Opportunity(B!, c) - O) < 1e-9, "前提が崩れた：A・B の機会");
         return (w, S, A!, B!);
@@ -223,7 +223,7 @@ public class ReceiveCapRoomTests
         double oMax = 0;
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { double o = Territory.Opportunity(r, c); if (double.IsFinite(o)) oMax = Math.Max(oMax, o); }
         double target = 3 * oMax + 1;
-        foreach (var r in new[] { A!, B! }) r.ProductivityBonus *= target / Territory.Opportunity(r, c);
+        foreach (var r in new[] { A!, B! }) RegionProductivityForTest.Set(r, r.ProductivityBonus * (target / Territory.Opportunity(r, c)));
         Assert.Equal(ImmigrationLaw.Open, us.ImmigrationRestriction);
         return (sim, A!, B!);
     }

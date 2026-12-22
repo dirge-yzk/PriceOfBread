@@ -341,7 +341,7 @@ public class ConservationTests
         sim.StepQuarter();
         // (2198) c338md：越境の差を州の生産性で作る＝ロシアとスペインの全ての州を 0.2 倍（移住は不満度を読まない＝台帳 A138）。旧の盤面は (2008) から平民の参照点を充足 +1.0
         //   （不満度 0.8＝値打ちに ×0.2）で作っていた＝値打ちの落とし方は同じ大きさ。
-        foreach (var n in sim.Nations.Skip(4)) foreach (var r in n.World.Regions) r.ProductivityBonus *= 0.2;
+        foreach (var n in sim.Nations.Skip(4)) foreach (var r in n.World.Regions) RegionProductivityForTest.Set(r, r.ProductivityBonus * (0.2));
         return sim;
     }
 
@@ -463,7 +463,7 @@ public class ConservationTests
         {
             double o = Territory.Opportunity(r, c);
             Assert.True(o > 0, $"前提が崩れた：{r.Name} の機会が0");
-            r.ProductivityBonus *= target / o;
+            RegionProductivityForTest.Set(r, r.ProductivityBonus * (target / o));
             Assert.True(r.FoodFill >= 0.5, $"前提が崩れた：{r.Name} の食料充足 {r.FoodFill}（米の州が出ない条件）");
             before[r] = (Mass(r), c.ImmigrationReceiveCapPerQuarter.Value * Territory.ReceiveRoom(r, c) * Territory.AbsorbFoodHousing(r, c));   // 開放＝法の率1・(1443) 旗 CrossBorderCapByRoom 1＝州の上限は率×行き先の空き×(食×住居)^指数（旧＝率×人口×AbsorbCap）
         }

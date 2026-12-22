@@ -108,7 +108,7 @@ public class ImmigrationPrefRoomCapTests
         A.FoodFill = 1.0;
         double oMax = 0;
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { double o = Territory.Opportunity(r, c); if (double.IsFinite(o)) oMax = Math.Max(oMax, o); }
-        A.ProductivityBonus *= (3 * oMax + 1) / Territory.Opportunity(A, c);
+        RegionProductivityForTest.Set(A, A.ProductivityBonus * ((3 * oMax + 1) / Territory.Opportunity(A, c)));
         Assert.Equal(ImmigrationLaw.Open, us.ImmigrationRestriction);
         us.PoliticsEnabled = true;
         us.Legitimacy = 1.0;

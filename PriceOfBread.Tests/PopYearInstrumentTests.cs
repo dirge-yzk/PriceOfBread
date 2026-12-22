@@ -161,8 +161,8 @@ public class PopYearInstrumentTests
     {
         var sim = One(); var w = sim.Nations[0].World; var c = w.Coef;
         // 盤：州 0 の機会を低く・州 1 の機会を高くして、同じ国の州の間に機会の差を作る（他の州は 1.0 のまま）
-        foreach (var r in w.Regions) r.ProductivityBonus = 1.0;
-        w.Regions[0].ProductivityBonus = 0.3; w.Regions[1].ProductivityBonus = 3.0;
+        foreach (var r in w.Regions) RegionProductivityForTest.Set(r, 1.0);
+        RegionProductivityForTest.Set(w.Regions[0], 0.3); RegionProductivityForTest.Set(w.Regions[1], 3.0);
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_py_" + Guid.NewGuid().ToString("N"));
         Instruments.SelectTables("popyear_s"); Instruments.Configure(dir, "*");
         try

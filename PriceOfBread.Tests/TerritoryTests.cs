@@ -56,7 +56,7 @@ public class TerritoryTests
         var sim = new Simulation(Frontier(1), new NullAgent());
         var w = sim.World; var c = w.Coef;
         Region core = w.Regions[0], fr = w.Regions[1];
-        fr.ProductivityBonus = core.ProductivityBonus;   // 差は賃金だけ
+        RegionProductivityForTest.Set(fr, core.ProductivityBonus);   // 差は賃金だけ
         core.WagePremium = 0.25; fr.WagePremium = 4.0;
         fr.Industrialization = 10.0;   // 賃金の高い州には工業も積もっている（工業化度の総量は機会に入らない＝二重計上しない）
         core.ArableLand = core.SumPopulation() * 1.8;   // 入植の時の持ち分（本土州と同じ規則＝初期農民×余裕 1.8）
@@ -117,7 +117,7 @@ public class TerritoryTests
         {
             double o = Territory.Opportunity(r, c);
             Assert.True(o > 0, $"前提が崩れた：{r.Name} の機会が0");
-            r.ProductivityBonus *= (ReferenceEquals(r, S) ? (O - c.TransportFriction - delta) / Territory.Holding(r, c) : O) / o;   // S の残る値打ち＝O−摩擦−δ・他の州の機会＝O
+            RegionProductivityForTest.Set(r, r.ProductivityBonus * ((ReferenceEquals(r, S) ? (O - c.TransportFriction - delta) / Territory.Holding(r, c) : O) / o));   // S の残る値打ち＝O−摩擦−δ・他の州の機会＝O
         }
         Assert.True(Math.Abs(Territory.Opportunity(a, c) - O) < 1e-9 && Math.Abs(Territory.Opportunity(S, c) * Territory.Holding(S, c) - (O - c.TransportFriction - delta)) < 1e-9, "前提が崩れた：機会が揃わない");
         var cs = Places.Coord(S.Name); var pa = Places.Coord(a.Name); var pb = Places.Coord(b.Name);
@@ -240,7 +240,7 @@ public class TerritoryTests
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
         Assert.True(r.SumPopulation() >= 1.0 && r.SumRuralPopulation() >= 1.0, "前提が崩れた：人の居ない州");
-        r.ProductivityBonus = 1.0; r.WagePremium = 1.5; r.HousingFill = 0.6; r.FoodFill = 0.75; r.CrimeRate = 0;
+        RegionProductivityForTest.Set(r, 1.0); r.WagePremium = 1.5; r.HousingFill = 0.6; r.FoodFill = 0.75; r.CrimeRate = 0;
         r.ArableLand = r.SumRuralPopulation() * landPerRural;
         foreach (var p in r.Pops) { p.Militancy = 0; p.LivingRef = p.NeedFill; }
         return (r, c);

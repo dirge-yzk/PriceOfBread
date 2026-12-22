@@ -21,7 +21,7 @@ public class HungerFlightTests
         d.ArableLand = 1e7;                            // 入る側は混まない
         s.FoodFill = foodFill; d.FoodFill = 1.0;
         const double O = 1.0;
-        foreach (var r in new[] { s, d }) r.ProductivityBonus *= O / Territory.Opportunity(r, c);
+        foreach (var r in new[] { s, d }) RegionProductivityForTest.Set(r, r.ProductivityBonus * (O / Territory.Opportunity(r, c)));
         return (sim, s, d);
     }
 
@@ -76,7 +76,7 @@ public class HungerFlightTests
             oMin = Math.Min(oMin, o);
             if (!ReferenceEquals(n.World, sw)) best = Math.Max(best, o);
         }
-        src.ProductivityBonus *= 0.5 * oMin / Territory.Opportunity(src, c);
+        RegionProductivityForTest.Set(src, src.ProductivityBonus * (0.5 * oMin / Territory.Opportunity(src, c)));
         double o1 = Territory.Opportunity(src, c);
         Assert.True(Math.Abs(o1 - 0.5 * oMin) < 1e-9 * oMin, "前提が崩れた：src の機会");
         double g = best - c.CrossBorderOppGapThreshold;
@@ -139,7 +139,7 @@ public class HungerFlightTests
         {
             var (sim, s, d) = HungryBoard(0.3);
             foreach (var r in new[] { s, d }) { r.CrimeRate = 0; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; } }
-            s.ProductivityBonus = d.ProductivityBonus = 1.0;   // 値打ちをエンジンの関数でそろえた後の盤の差を残さない
+            RegionProductivityForTest.Set(s, 1.0); RegionProductivityForTest.Set(d, 1.0);   // 値打ちをエンジンの関数でそろえた後の盤の差を残さない
             if (unrestAt == 1) Unrest(s);
             if (unrestAt == 2) Unrest(d);
             double s0 = s.SumPopulation();
@@ -175,7 +175,7 @@ public class HungerFlightTests
                 foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; }
                 r.CrimeRate = 0; r.FoodFill = 1.0; r.HousingFill = 1.0; r.WagePremium = 1.0;
                 r.ArableLand = Math.Max(1.0, r.SumRuralPopulation()) * (ReferenceEquals(r, src) ? 1.0 : 2.0);   // 土地の因子 1・出る州の持ち分 1・行き先には耕地の空きを置く（空き 0 だと受け入れの上限が 0）
-                r.ProductivityBonus = ReferenceEquals(r, src) ? 0.3 : ReferenceEquals(r, dst) ? 1.2 : 1.0;
+                RegionProductivityForTest.Set(r, ReferenceEquals(r, src) ? 0.3 : ReferenceEquals(r, dst) ? 1.2 : 1.0);
             }
             Assert.True(c.EmigrationRate * (1.2 - 0.3 - c.CrossBorderOppGapThreshold) < c.EmigrationMaxPerQuarter.Value, "前提が崩れた：出る人の率が 1 期の上限に当たる");
             if (unrestAt == 1) Unrest(src);

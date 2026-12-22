@@ -39,7 +39,7 @@ public class DestFoodSymmetryTests
             r.FoodFill = 1.0;
             double o = Territory.Opportunity(r, c);
             Assert.True(o > 0 && double.IsFinite(o), $"前提が崩れた：{r.Name} の機会 {o}");
-            r.ProductivityBonus *= (ReferenceEquals(r, S) ? Stay / Territory.Holding(r, c) : O) / o;
+            RegionProductivityForTest.Set(r, r.ProductivityBonus * ((ReferenceEquals(r, S) ? Stay / Territory.Holding(r, c) : O) / o));
         }
         B.FoodFill = foodB;
         Assert.True(O - O * Territory.Holding(B, c) * foodB - c.TransportFriction < 0, "前提が崩れた：B から A へ差が正");
@@ -92,7 +92,7 @@ public class DestFoodSymmetryTests
             oMin = Math.Min(oMin, o);
             if (!ReferenceEquals(n.World, sw) && r.PopOf(PopClass.Peasant) is not null && o > best) { best = o; x = r; }
         }
-        src.ProductivityBonus *= 0.5 * oMin / Territory.Opportunity(src, c);
+        RegionProductivityForTest.Set(src, src.ProductivityBonus * (0.5 * oMin / Territory.Opportunity(src, c)));
         double push = Territory.StayValue(src, c);
         double thr = c.CrossBorderOppGapThreshold;
         Assert.True(x is not null && best - push - thr > 0, "前提が崩れた：最良の行き先へ差が正でない");

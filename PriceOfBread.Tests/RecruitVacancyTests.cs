@@ -129,7 +129,7 @@ public class RecruitVacancyTests
                 r.CrimeRate = 0; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill; p.Militancy = 0; }
                 if (r.Name == unrestAt) { r.CrimeRate = 0.01; foreach (var p in r.Pops) { p.LivingRef = p.NeedFill + 0.3; p.Militancy = 0.9; } }
             }
-            a.ProductivityBonus *= 0.01;
+            RegionProductivityForTest.Set(a, a.ProductivityBonus * (0.01));
             a.Markets[Catalog.AdvLaborId].LastShortage = 5.0;
             dst.RecruitBudget = 1.0;   // 小さい予算＝人数は予算÷1 人の費用で決まる
             var before = sim.Nations.SelectMany(n => n.World.Regions).ToDictionary(r => r, Spec);
