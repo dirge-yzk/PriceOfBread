@@ -1,0 +1,2 @@
+(2197) 走査の束（pob_filter fixed28 scan・頭 3f2a5cd8f・2026-12-22 20:27）
+成功!   -失敗:     0、合格:   307、スキップ:     0、合計:   307、期間: 7 m 36 s - PriceOfBread.Tests.dll (net10.0)
