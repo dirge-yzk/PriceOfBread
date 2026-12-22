@@ -1,0 +1,42 @@
+# (2212) ⓪ 合わせた木の全試験。頭の行の HEAD=f33cdcbfe は走り始めの頭＝作業ツリーには次のコミット 31269cc87 と同じ字の試験 2 ファイルの差が載っていた（31269cc87 との差 0 行）
+# (1426) split suite 木=/d/PoB_work/wt_m2212 HEAD=f33cdcbfe 2026-12-23 06:37:02
+list-tests Tests(Category!=FullLength)=4058 分け: H1=36 H2=95 I1=325 I2=434 T1=278 T2=193 R=2697 分けの和=4058 自動の拾い=80 Tests.Ui=387 和=4445 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 8 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 541 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 7 m 22 s - PriceOfBread.Tests.dll (net10.0) 壁 447 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 9 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 565 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   434、スキップ:     0、合計:   434、期間: 9 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 596 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   278、スキップ:     0、合計:   278、期間: 12 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 784 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   193、スキップ:     0、合計:   193、期間: 13 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 788 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2694、スキップ:     3、合計:  2697、期間: 12 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 756 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 789 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 971 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   387、スキップ:     0、合計:   387、期間: 4 m 36 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 282 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 6 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 388 秒
+savetest・leakhunt 壁 523 秒
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 136・その月の額の和 1294 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 325・合格 325・失敗 0・スキップ 0
+trx tests_I2.trx：合計 434・合格 434・失敗 0・スキップ 0
+trx tests_T1.trx：合計 278・合格 278・失敗 0・スキップ 0
+trx tests_T2.trx：合計 193・合格 193・失敗 0・スキップ 0
+trx tests_R.trx：合計 2697・合格 2694・失敗 0・スキップ 3
+trx ui.trx：合計 387・合格 387・失敗 0・スキップ 0
+和：合計 4445・合格 4441・失敗 0・スキップ 4
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 4445・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0
+SUITEDONE 2026-12-23 06:54:49
+# メモリ（作者のゲームが約 8.7GB を使っていた・手番ごとの読み）
+06:37:12 空き物理 12.8/31.9 GB・コミットの余り 7.7 GB
+06:40:34 空き物理 8.1/31.9 GB・コミットの余り 2.8 GB
+06:43:14 空き物理 6.5/31.9 GB・コミットの余り 1.3 GB
+06:47:17 空き物理 5.6/31.9 GB・コミットの余り 1.8 GB
+06:51:14 空き物理 8.1/31.9 GB・コミットの余り 5.0 GB
+06:54:51 空き物理 13.1/31.9 GB・コミットの余り 8.6 GB
+06:54:52 空き物理 13.1/31.9 GB・コミットの余り 8.5 GB
