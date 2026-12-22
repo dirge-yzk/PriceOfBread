@@ -142,6 +142,8 @@ public class WarInstrumentTests
             Instruments.Phase(sim, seed, "warm");
             var d = sim.Diplomacy; var c = sim.Coef;
             var fr = P(sim, "フランス"); var pr = P(sim, "プロイセン");
+            // (2193) ㊴ 軌道に依る前提の直し：意欲の待ちが消えて AI の侵略が q=3 より前に起きる＝最初の戦争が押した宣戦である盤面にするため、侵略の標的選びを止める（全ての国をプレイヤーに）。
+            foreach (var p in d.Powers) p.IsPlayer = true;
             for (int q = 0; q < 6; q++)
             {
                 if (q == 3) Assert.True(d.DeclareWar(fr, pr, c));
@@ -177,11 +179,11 @@ public class WarInstrumentTests
         var seen = new HashSet<string>(); int checkedN = 0;
         var warTargets = d.Powers.Where(p => p.Nation is null && p.ColonyList.Count > 0 && d.Suzerain(p) is null).Take(2).ToList();
         Assert.True(d.DeclareWar(sim.Nations[0].World.SelfPower!, warTargets[0], c));   // 交戦中の標的を 1 つ作る
-        foreach (double will in new[] { 0.0, c.ExpansionWillCap })
+        foreach (double ls in new[] { -1.0, 1e12 })   // (2193) 陸の余りの閉じと開き（旧は意欲 0 と上限）
             foreach (var n in sim.Nations)
             {
                 var gw = n.World; var self = gw.SelfPower!;
-                gw.ExpansionWill = will;
+                self.LandSurplus = ls;
                 foreach (var t in d.Powers)
                 {
                     bool ok = gw.CanInvade(t, out var reason);
@@ -205,8 +207,9 @@ public class WarInstrumentTests
         var d = sim.Diplomacy; var c = sim.Coef;
         var gw = sim.Nations[0].World; var self = gw.SelfPower!;
         var t = d.Powers.First(p => p.Nation is null && p.ColonyList.Count > 0 && d.Suzerain(p) is null);
-        Assert.True(gw.ExpansionWill < gw.InvadeWillCost(t), "前提：余剰戦力は足りない（開幕の意欲 0）");
-        Assert.Equal(7, Instruments.WarShadowGate(gw, d, c, self, t));   // 余剰戦力が不足（(1701) 同盟の門〔5〕を足して 6→7＝番号の写し）
+        self.LandSurplus = -1.0;   // (2193) 陸の余りが負
+        Assert.False(d.LandSurplusGate(self, t, c), "前提：陸の余りは足りない");
+        Assert.Equal(7, Instruments.WarShadowGate(gw, d, c, self, t));   // 陸の余りが不足（(1701) 同盟の門〔5〕を足して 6→7＝番号の写し）
         Assert.True(d.DeclareWar(self, t, c));
         Assert.Equal(4, Instruments.WarShadowGate(gw, d, c, self, t));   // 交戦中が先
         Assert.False(gw.CanInvade(t, out var reason));
@@ -235,14 +238,14 @@ public class WarInstrumentTests
                 }
             }
             Assert.Equal(b.Nations[0].Rng.NextDouble(), a.Nations[0].Rng.NextDouble());   // (1492) 外交用の系列 MultiNationSim.Rng は消した＝残る系列（国の主系列）で〈計器は乱数を引かない〉を見る
-            Assert.Equal(b.Nations[0].World.ExpansionWill, a.Nations[0].World.ExpansionWill);
+            Assert.Equal(b.Diplomacy.Powers[0].LandSurplus, a.Diplomacy.Powers[0].LandSurplus);
             Assert.Equal(b.Diplomacy.Wars.Count, a.Diplomacy.Wars.Count);
             Assert.Equal(b.Nations[0].World.InvShipStock(), a.Nations[0].World.InvShipStock());
         }
         finally { Instruments.On = saved; }
     }
 
-    /// <summary>T8：G-W2。四半期の行の理由の件数の和＝評価の数、影の通過数（sh_projPass）≦影で落ちた数（sh の合計）＋…、標的の Id が _rank に無い件数は整数で評価の数以下。
+    /// <summary>T8：G-W2。四半期の行の理由の件数の和＝評価の数、影の通過の呼び（sh_calls）≦影で落ちた数（sh の合計）＋…、標的の Id が _rank に無い件数は整数で評価の数以下。
     /// 評価の hook を実際に通す（Diplomacy.TryAiSubjugate の hook を直接呼ぶ形で同じ経路の列を出す）。</summary>
     [Fact]
     public void 理由の件数の和は評価の数と一致する()
@@ -274,7 +277,7 @@ public class WarInstrumentTests
         var h = lines[0].Split('\t');
         int Col(string n) => Array.IndexOf(h, n);
         int rFirst = Col("r_ok"), rLast = Col("r_other");
-        Assert.True(rFirst > 0 && rLast == rFirst + 15);   // (1701) 理由の列に r_ally を足して 14→15（列の数の写し）
+        Assert.True(rFirst > 0 && rLast == rFirst + 14);   // (1701) 理由の列に r_ally を足して 14→15・(2193) r_will と r_mil を r_surplus 1 本にして 15→14（列の数の写し）
         long evalSum = 0, rSum = 0, weak = 0, shSum = 0;
         for (int i = 1; i < lines.Length; i++)
         {
@@ -285,7 +288,7 @@ public class WarInstrumentTests
             long w = long.Parse(f[Col("r_weak")]);
             long sh = 0; for (int k = Col("sh_pass"); k <= Col("sh_canned"); k++) sh += long.Parse(f[k]);
             Assert.Equal(w, sh);   // 影の評価は〈標的が弱小国でない〉で落ちた全てに行われる
-            Assert.True(long.Parse(f[Col("sh_projPass")]) + long.Parse(f[Col("sh_projFail")]) <= long.Parse(f[Col("sh_pass")]));
+            Assert.True(long.Parse(f[Col("sh_calls")]) <= long.Parse(f[Col("sh_pass")]));   // (2193) AI だけの投射の線と sh_projFail・sh_projPass の列を消した
             Assert.InRange(long.Parse(f[Col("tgtRankMissing")]), 0, ev);
             Assert.InRange(long.Parse(f[Col("tauPos")]), 0, ev);
             Assert.InRange(long.Parse(f[Col("tauPosWeak")]), 0, w);
@@ -295,6 +298,8 @@ public class WarInstrumentTests
             Assert.True(nOk >= oOk, "新しい要求は今の要求より小さい＝足りる件数は減らない");
             Assert.Equal(nOk - oOk, nOnly);
             Assert.True(double.Parse(f[Col("sumNewNeed")], System.Globalization.CultureInfo.InvariantCulture) >= 0);
+            double V(string n) => double.Parse(f[Col(n)], System.Globalization.CultureInfo.InvariantCulture);
+            Assert.True(V("lsLandPower") > 0 && Math.Abs(V("lsLandPower") - V("lsNeedInternal") - V("lsNeedLand") - V("lsFoePush") - V("lsDepGarrison") - V("landSurplus")) <= 1e-6 * V("lsLandPower"), "陸の余りの内訳の和が余りと合わない");   // (2193)
             evalSum += ev; rSum += rs; weak += w; shSum += sh;
         }
         Assert.True(evalSum >= 100, $"対照：評価の数が少なすぎる（{evalSum}）");
@@ -396,7 +401,7 @@ public class WarInstrumentTests
             need = land * (1 + 0.5 * (1 / (1 - tau2) - 1));   // land＜need かつ need×(1−τ²)＜land
             self.NeedInternal = 0; self.NeedLand = need;
             Assert.True(land - need < 0 && land - need * (1 - tau2) >= 0, "前提：今の要求では足りず新しい要求なら足りる");
-            Instruments.WarEval(d, c, self, t, "余剰戦力が不足");
+            Instruments.WarEval(d, c, self, t, "陸の余りが不足");
         });
         Assert.Equal("1", r["evals"]);
         Assert.Equal("1", r["newOnly"]); Assert.Equal("1", r["newOk"]); Assert.Equal("0", r["oldOk"]);
@@ -404,24 +409,24 @@ public class WarInstrumentTests
         Assert.True(Math.Abs(sumNew - need * (1 - tau2)) <= 1e-6 * need, $"新しい要求の和 {sumNew}・期待 {need * (1 - tau2)}");
     }
 
-    /// <summary>(1028) T12：交差の列 crossWeakWill＝理由が〈標的が弱小国でない〉で、かつ膨張意欲が要求に足りない評価の件数。同じ国の 3 件：①弱小国・意欲 0（足りない）→数える ②弱小国・意欲が十分→数えない ③弱小国でない理由・意欲 0→数えない。
+    /// <summary>(1028) T12（(2193) 力の門の列へ書き換えた）：旧は交差の列 crossWeakWill＝理由が〈標的が弱小国でない〉で、かつ膨張意欲が要求に足りない評価の件数。同じ国の 3 件：①弱小国・意欲 0（足りない）→数える ②弱小国・意欲が十分→数えない ③弱小国でない理由・意欲 0→数えない。
     /// 期待は 1・r_weak は 2・evals は 3（手で置く）。r_will の条件を落とす変異で 2・弱小国の条件を落とす変異で 2 になり赤。</summary>
     [Fact]
-    public void 交差の列は弱小国の標的かつ意欲が足りない評価だけを数える()
+    public void 力の門の列は陸の余りの門まで来た評価だけを数える()
     {
+        // (2193) 交差の列 crossWeakWill は意欲ごと消した＝力の門の列 gateEvals・gateOpen を同じ型で確かめる。
+        // 4 件：通った・陸の余りが不足・船が不足（力の門は通った後）・外交なし（力の門の前）。期待は gateEvals 3・gateOpen 2（手で置く）。
         var r = EvalRowOwn("t12", 0, (sim, d, c, gw) =>
         {
             var self = gw.SelfPower!;
-            var t = d.Powers.First(p => p != self && gw.InvadeWillCost(p) > 1e-9);
-            gw.ExpansionWill = 0;
-            Instruments.WarEval(d, c, self, t, "標的が弱小国でない");
-            gw.ExpansionWill = 1e9;
-            Instruments.WarEval(d, c, self, t, "標的が弱小国でない");
-            gw.ExpansionWill = 0;
+            var t = d.Powers.First(p => p != self);
+            Instruments.WarEval(d, c, self, t, "");
+            Instruments.WarEval(d, c, self, t, "陸の余りが不足");
+            Instruments.WarEval(d, c, self, t, "船が不足");
             Instruments.WarEval(d, c, self, t, "外交なし");
         });
-        Assert.Equal("3", r["evals"]); Assert.Equal("2", r["r_weak"]);
-        Assert.Equal("1", r["crossWeakWill"]);
-        Assert.True(long.Parse(r["sh_will"]) <= long.Parse(r["crossWeakWill"]), "cross ≧ sh_will（前の門で落ちた評価を含む分だけ大きい）");
+        Assert.Equal("4", r["evals"]); Assert.Equal("1", r["r_surplus"]); Assert.Equal("1", r["r_ok"]);
+        Assert.Equal("3", r["gateEvals"]);
+        Assert.Equal("2", r["gateOpen"]);
     }
 }

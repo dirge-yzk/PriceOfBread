@@ -108,9 +108,11 @@ public partial class GameViewModel
             double tensionShare = isMe ? double.NaN : TensionPct(_sim.Diplomacy.Tension(me, pow));
             // 関係（優先順）：戦争中＞属国/宗主（自国）＞他国の属国＞同盟＞領土なし（帰属の明記・2026-07-19）
             var powSuz = _sim.Diplomacy.Suzerain(pow);
+            bool planned = me.PendingInvade is { } plan && plan.Target == pow;   // (2193) 侵略の予定（四半期の外交の歩で実行）
             string badge = ""; string? badgeFill = null;
             if (isMe) { }
             else if (war) { badge = "戦争中"; badgeFill = NationInk.War; }
+            else if (planned) { badge = "宣戦の予定"; badgeFill = NationInk.War; }
             else if (powSuz == me) { badge = "自国の属国"; badgeFill = NationInk.OwnVassal; }
             else if (_sim.Diplomacy.Suzerain(me) == pow) { badge = "自国の宗主"; badgeFill = NationInk.OwnSuzerain; }
             else if (powSuz is not null) { badge = $"{PowerLabel.Of(powSuz, _sim.Diplomacy.Wars)}の属国"; badgeFill = NationInk.OtherVassal; }   // 国名の列と同じ表（国号）から＝「マラーター帝国」と「マラーター王国」が食い違わない（B45）   // 宗主名だけ（長い「○○の属国」は末尾が落ちて別の語になる）。属国であることは色が担い、全文は行のホバーの「関係:」
@@ -130,7 +132,6 @@ public partial class GameViewModel
             string? ReasonTip(string reason) => reason switch
             {
                 "" => null,
-                "余剰戦力が不足" => "戦力余剰が不足",   // 語を「戦力余剰」へ統一（2026-09-23）
                 _ => Fmt.Zen(reason),   // 括弧とコロンは全角（V11）
             };
 
@@ -184,7 +185,7 @@ public partial class GameViewModel
             string powName = pow.Name;
             // 宣戦布告は 1 本（2026-11-11 作者指示）：統一戦争ができる相手は同じ押し釦の地の色を変え、押すと統一戦争の確かめの窓へ
             object? declare = showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
-                            : showInvade ? new VerbCell("宣戦布告", canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
+                            : showInvade ? new VerbCell(planned ? "取り消す" : "宣戦布告", planned || canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
                             : showUnif ? new VerbCell("宣戦布告", false, () => DiploUnifWarCommand.Execute(powName), null, ReasonTip(unifReason), TipOnHover: true)
                             : null;
             rows.Add(new RowData(pow.Name, name, rank,
@@ -233,7 +234,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _confirmAcceptLabel = "";
     [ObservableProperty] private bool _confirmCan;
     [ObservableProperty] private string _armySkillText = "";
-    [ObservableProperty] private string _expansionText = "";   // 遠征余力・主戦論（上部バーに常時表示）
+    [ObservableProperty] private string _expansionText = "";   // (2193) 陸の余り（兵数・外交と戦争のページ）
     // ジニ係数のヘッダー枠（_giniHeaderText）は削除（2026-08-10）＝2026-08-02にヘッダー2行目（HeaderStats）へ移設して以来、
     // どこからもバインドされないまま毎 Refresh に空文字を書き込むだけの死コードだった。
     private int _diploLogSeen;                                  // 外交ログの既読数（新規分だけ事件ログへ）

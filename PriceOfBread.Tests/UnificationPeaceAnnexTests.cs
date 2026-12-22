@@ -22,7 +22,7 @@ public class UnificationPeaceAnnexTests
         foreach (var n in sim.Nations) { var p = n.World.SelfPower!; p.Religion = "カトリック"; }
         foreach (var nm in new[] { "プロイセン", "ハノーファー", "バイエルン", "ザクセン" }) P(sim, nm).Culture = "ドイツ";
         P(sim, "フランス").Culture = "フランス"; P(sim, "ジェノヴァ").Culture = "イタリア";
-        P(sim, "ザクセン").Military = 0.001;   // 力の比で必ず届く（保護国の枝の受け入れ）・統一の AI の最弱の標的
+        P(sim, "ザクセン").Military = 0.001;   // 統一の AI の最弱の標的（(2193) 屈服線は 3×（軍＋住民を抑える兵）＝軍だけ小さくしても 0.192 あり、開幕のプロイセンの 0.179 では届かない＝保護国の枝を見る試験は勝ち手の兵も置く）
         return sim;
     }
 
@@ -208,6 +208,8 @@ public class UnificationPeaceAnnexTests
             foreach (var n in sim.Nations) n.World.Coef.CessionMaxDistanceKm = 1;
             var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
             Assert.NotEqual(RegionTier.Colonial, W(sim, "ザクセン").Regions[0].Tier);
+            pr.Military = 1000;   // (2193) 置き換えた規則の盤面：保護国の線が 3×max(0.05, 軍)＝0.15 → 3×（軍＋住民を抑える兵）＝0.192 になり、開幕のプロイセンの 0.179 では届かない＝前提〈力の比で届く〉を兵で置く（T2 と同じ）
+            Assert.True(sim.Diplomacy.VassalAcceptByForce(pr, hv, sim.Coef), "前提が崩れた：プロイセンの力が保護国の線に届かない");
             Peace(sim, pr, hv, score);
             Assert.Empty(sim.Diplomacy.PendingAnnexations);
             sim.ReabsorbNations();

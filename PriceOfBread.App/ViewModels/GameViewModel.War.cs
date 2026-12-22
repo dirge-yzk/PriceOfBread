@@ -29,9 +29,8 @@ public partial class GameViewModel
         if (war is null) return;
         var c = _player.Coef;
         if (!_sim.Diplomacy.CanOfferPeace(me, war, c, out var reason)) { DeliverNews(Page.DiplomacyWar, $"調停できない：{Fmt.Zen(reason)}", NewsRed, _simDays); return; }
-        double cost = _sim.Diplomacy.InterventionWillCost(me, war, c);
         ConfirmTitle = "調停の提案";
-        ConfirmBody = $"{war.A.Name} と {war.B.Name}\n余剰戦力 {WillPct(cost)} を消費　現在 {WillPct(_player.ExpansionWill)}\n拒まれれば面子＝緊張";
+        ConfirmBody = $"{war.A.Name} と {war.B.Name}\n拒まれれば面子＝緊張";
         ConfirmAcceptLabel = "提案する";
         ConfirmCan = true;
         _confirmDo = () =>

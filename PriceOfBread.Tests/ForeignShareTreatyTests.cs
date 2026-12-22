@@ -156,7 +156,7 @@ public class ForeignShareTreatyTests
     }
 
     [Fact]
-    public void T5_戦争熱の屈辱の項は港の外国の持分に比例する()
+    public void T5_港の外国の持分は持分に比例する()   // (2193) 戦争熱（公共圏の屈辱の項）は消した＝持分の読み口そのものを確かめる
     {
         var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
         var w = sim.World;
@@ -167,7 +167,7 @@ public class ForeignShareTreatyTests
         double Fever(double s)
         {
             foreach (var r in ports) { r.ForeignRulers = ["テスト国"]; r.ForeignShares = [s]; }
-            return PoliticalQuantities.WarFeverPublicSphere(w);
+            return Politics.ForeignPortShare(w);
         }
         double f0 = Fever(0.0), f1 = Fever(0.1), f2 = Fever(0.2);
         Assert.Equal(0.0, f0);                        // 陽性の対照：持分 0 なら 0

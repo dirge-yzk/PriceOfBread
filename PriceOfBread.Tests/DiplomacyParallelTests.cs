@@ -33,7 +33,7 @@ public class DiplomacyParallelTests
         foreach (var p in dip.Powers)
         {
             digest.Add(BitConverter.DoubleToInt64Bits(p.NeedLand)); digest.Add(BitConverter.DoubleToInt64Bits(p.NeedSea));
-            digest.Add(BitConverter.DoubleToInt64Bits(p.NeedMen)); digest.Add(BitConverter.DoubleToInt64Bits(p.NeedInternal));
+            digest.Add(BitConverter.DoubleToInt64Bits(p.LandSurplus)); digest.Add(BitConverter.DoubleToInt64Bits(p.NeedInternal));
         }
     }
 

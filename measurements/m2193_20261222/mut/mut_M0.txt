@@ -1,0 +1,59 @@
+== M0 着手前の木（6b0e3d25d）＋読まれない名だけの当て木（Power.LandSurplus・PendingInvade・World.PlanInvade＝旧の釦と同じ Invade の直の呼び）==
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T08_陸戦の起きない敵は引かず国の無い敵は地の利つきで引く [5 s]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T05_緊張が線の半分なら要求は4分の3になる [439 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13b_同盟国は攻めず_NaNは閉じ_プレイヤーとAIは同じ答え [319 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T10_国内の治安の分を引く [501 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T09_直の属国の住民を抑える兵と3割の敵意を引き属国の余りは足さない [387 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T14_予定はセーブの往復で残り国が消えると片づく [996 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12b_同じ標的をもう一度押すと取り消し_門が閉じれば歩で何も起きず予定は消える [258 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T06_脅威から出た緊張は要求を下げず開戦の門と同じ量を読む [195 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12a_プレイヤーの侵略は四半期の歩で後の1件だけ起きる [252 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T03_屈服線と講和の属国化は門と同じ抵抗の3倍を読み投射の床は無い [259 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T01_余りが負なら緊張が線を越えていても閉じ正なら開く [260 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13c_AIも投射の小さい標的を同じ門だけで選ぶ [137 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12c_画面と命令の原稿は侵略を直に呼ばず予定を置く [1 s]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T04_国の無い標的は植民地の住民の和を読む [249 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13a_遠いほど閉じる [161 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T11_調停は陸の余りを読まない [36 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T07_交戦中の敵は戦いの式の押しを1回だけ引く [369 ms]
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T02_抵抗は軍と住民を抑える兵の和 [240 ms]
+失敗!   -失敗:    18、合格:     0、スキップ:     0、合計:    18、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+
+== M0b 同じ当て木で、旧の門の意欲を満タン（1e12）に置き、旧の理由の字を新しい字へそろえた木（理由の字の違いだけで赤にならないことの確かめ）==
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T08_陸戦の起きない敵は引かず国の無い敵は地の利つきで引く [8 s]
+   Assert.Equal() Failure: Values are not within 9 decimal places
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T05_緊張が線の半分なら要求は4分の3になる [563 ms]
+   余り 0.079 で開いた
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13b_同盟国は攻めず_NaNは閉じ_プレイヤーとAIは同じ答え [563 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T10_国内の治安の分を引く [783 ms]
+   Assert.Equal() Failure: Values are not within 9 decimal places
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T09_直の属国の住民を抑える兵と3割の敵意を引き属国の余りは足さない [635 ms]
+   Assert.Equal() Failure: Values are not within 9 decimal places
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T14_予定はセーブの往復で残り国が消えると片づく [1 s]
+   予定がセーブに載っていない
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12b_同じ標的をもう一度押すと取り消し_門が閉じれば歩で何も起きず予定は消える [493 ms]
+   Assert.True() Failure
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T06_脅威から出た緊張は要求を下げず開戦の門と同じ量を読む [353 ms]
+   余り 0.079 で開いた
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12a_プレイヤーの侵略は四半期の歩で後の1件だけ起きる [497 ms]
+   押した時に侵略が起きた
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T03_屈服線と講和の属国化は門と同じ抵抗の3倍を読み投射の床は無い [390 ms]
+   Assert.Equal() Failure: Values are not within 9 decimal places
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T01_余りが負なら緊張が線を越えていても閉じ正なら開く [333 ms]
+   余り -0.01 で開いた
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13c_AIも投射の小さい標的を同じ門だけで選ぶ [222 ms]
+   AI が投射の小さい標的を飛ばした
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T12c_画面と命令の原稿は侵略を直に呼ばず予定を置く [36 ms]
+   D:\PoB_work\c337we\old_tree\PriceOfBread.App\ViewModels\GameViewModel.Popups.cs が World.Invade を直に呼ぶ
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T04_国の無い標的は植民地の住民の和を読む [459 ms]
+   余り 0.104 で開いた
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T13a_遠いほど閉じる [242 ms]
+   Assert.False() Failure
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T11_調停は陸の余りを読まない [24 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T07_交戦中の敵は戦いの式の押しを1回だけ引く [342 ms]
+   前提：交戦していなければ敵意の重みの分だけ引く（0）
+  失敗 PriceOfBread.Tests.WarEntryLandSurplusTests.T02_抵抗は軍と住民を抑える兵の和 [316 ms]
+   余り 0.04 で開いた
+失敗!   -失敗:    18、合格:     0、スキップ:     0、合計:    18、期間: 16 s - PriceOfBread.Tests.dll (net10.0)

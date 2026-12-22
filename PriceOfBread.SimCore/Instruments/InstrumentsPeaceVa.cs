@@ -56,13 +56,12 @@ public static partial class Instruments
         double proj;
         using (new Diplomacy.ProjectionBypass(d)) proj = d.Projection(winner, loser, c);
         r.Proj = proj;
-        double reach = System.Math.Max(0.05, proj);
-        r.Force = winner.LandPower * reach;
-        r.Line = c.ColonizeSubmitRatio * System.Math.Max(c.ColonizeSubmitFloorMilitary, loser.Military);
+        r.Force = winner.LandPower * proj;   // (2193) 投射の床 0.05 と屈服線の床 0.05 を消した＝屈服線は 3×抵抗（軍＋住民を抑える兵）
+        r.Line = c.ColonizeSubmitRatio * ResistanceOf(loser, c);
         r.Ratio = r.Line > 0 ? r.Force / r.Line : double.NaN;
         double spm = c.SoldiersPerMilitary;
-        double forceS = r.WinSoldK / spm * (1 - winner.NavalShare.Value) * winner.ArmySkillMul * reach;
-        double lineS = c.ColonizeSubmitRatio * System.Math.Max(c.ColonizeSubmitFloorMilitary, r.LoseSoldK / spm);
+        double forceS = r.WinSoldK / spm * (1 - winner.NavalShare.Value) * winner.ArmySkillMul * proj;
+        double lineS = c.ColonizeSubmitRatio * (r.LoseSoldK / spm + ResistanceOf(loser, c) - loser.Military);
         r.RatioS = lineS > 0 ? forceS / lineS : double.NaN;
         int y = 0;
         foreach (var p in d.Powers) if (p.Nation is { } pw) { y = pw.Year; break; }

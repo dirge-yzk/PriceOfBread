@@ -335,11 +335,12 @@ public partial class GameViewModel
     [RelayCommand] private void FactionClose() { FactionCrisisOpen = false; }
     private FactionState? _crisisShown;   // 通知を出した運動（同じ札で二度出さない）
 
-    private string WillPct(double v) => Fmt.Share((v / _player.Coef.ExpansionWillCap));   // 膨張度の％表示（上限比）
-
-    /// <summary>確かめの窓の兵力の比べ＝エンジンの開戦の可否（World.CanInvade の兵力の条件）が読む Power.Military を、兵数に直して並べる。</summary>
-    private string MilitaryCompareLine(Power t)
-        => $"兵力 自国 {Fmt.Men(_player.SelfPower!.Military * _player.Coef.SoldiersPerMilitary)}／相手 {Fmt.Men(t.Military * _player.Coef.SoldiersPerMilitary)}";
+    /// <summary>(2193) 侵略の確かめ：自国の陸の余りの届く分（×投射）と相手の抵抗（軍＋住民を抑える兵）を兵数に直して並べる（門の閾値と説明の文は出さない）。</summary>
+    private string InvadeLandLine(Power t)
+    {
+        var c = _player.Coef;
+        return $"陸の余り {Fmt.Men(Me.LandSurplus * _sim.Diplomacy.Projection(Me, t, c) * c.SoldiersPerMilitary)}／相手の抵抗 {Fmt.Men(_sim.Diplomacy.Resistance(t, c) * c.SoldiersPerMilitary)}";
+    }
 
     // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由
     [RelayCommand]
@@ -363,19 +364,19 @@ public partial class GameViewModel
     private void DiploInvade(string? name)
     {
         if (FindPower(name) is not { } t) return;
+        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
         bool can = _player.CanInvade(t, out string reason);
-        double cost = _player.ExpansionCostFor(t);
         double force = _sim.Diplomacy.ColonizeForce(Me, t, _player.Coef);
-        double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本（要求余剰戦力の分母と同一）
+        double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本
         string outlook = force >= need ? "屈服の見込み" : "拒否=開戦の見込み";
         ConfirmTitle = "宣戦布告";
         var aimCol = _interestColony is { } ic && t.ColonyList.Contains(ic) ? ic : null;   // 02断線走査2026-07-28：狙い先が標的国の植民地なら講和の優先割譲へ
-        ConfirmBody = $"{Lbl(t)}\n余剰戦力 {WillPct(cost)} を消費　現在 {WillPct(_player.ExpansionWill)}\n実効戦力 {Fmt.Men(force * _player.Coef.SoldiersPerMilitary)}/必要 {Fmt.Men(need * _player.Coef.SoldiersPerMilitary)}　→ {outlook}"
+        ConfirmBody = $"{Lbl(t)}\n{InvadeLandLine(t)}\n実効戦力 {Fmt.Men(force * _player.Coef.SoldiersPerMilitary)}/必要 {Fmt.Men(need * _player.Coef.SoldiersPerMilitary)}　→ {outlook}"
                       + (aimCol is not null ? $"\n狙い先 {aimCol.Name}" : "")
                       + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";
         ConfirmCan = can;
-        _confirmDo = () => _player.Invade(t, aimCol);
+        _confirmDo = () => _player.PlanInvade(t, aimCol);   // (2193) 四半期の外交の歩が AI と同じ 1 回だけ実行する
         ConfirmOpen = true;
     }
 }

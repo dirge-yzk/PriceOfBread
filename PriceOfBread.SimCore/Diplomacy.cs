@@ -34,8 +34,7 @@ public sealed class Power
     public double NeedLand;       // NeedLand〔履歴 Diplomacy.cs#12〕
     public double NeedSea;        // NeedSea〔履歴 Diplomacy.cs#13〕
     public double NeedInternal;   // 内的秩序の必要量（不穏度×統治人口・他国を参照しない外生アンカー＝不動点が0にならない土台）
-    public double NeedMen;        // 理想の兵員数（陸＋内的＋海×乗員率 を質で割る）
-    public double AttentionColSumMax;   // 診断：注意配分の列和の最大（★1未満であることが縮小写像＝発散しないことの実証）
+    public double LandSurplus;    // (2193) 陸の余り＝LandPower − NeedInternal − Σ要る陸（交戦していない相手）− Σ敵の押し（交戦中の相手）− Σ直の属国の住民を抑える兵。ArmyShape.Compute が四半期に書く導出値（貯めない・切らない）＝侵略の門が読む
     public double AirPower;       // 空軍力（1934拡張E2）＝Military×空軍装備充足。制空＝押し合い/戦死/空襲厭戦に効く。1910s以前は0＝恒等
     public RealGdpPerMonth GdpPerMonth;
     public List<Colony> ColonyList = [];   // 保有する植民地（各々が固有資源を持つ。征服で本国間を移る・§6.1）
@@ -75,6 +74,8 @@ public sealed class Power
     // === 1934拡張 #106（外交・戦争UI）===
     public Power? PendingWar;     // プレイヤー最後通牒の待ち（#106）：プレイヤーが絡む開戦が成立寸前のとき、即開戦せずここに相手を積む＝UIが「要求を受け入れる／開戦」を出す。null＝待ちなし。プレイヤー経路のみ＝自己対戦/較正に無影響
     public (Power Caller, Power Enemy)? PendingCallToArms;   // UIが「受ける／断る」を出す。〔履歴 Diplomacy.cs#17〕
+    // (2193) 新しい状態の理由：屈服で終わった侵略は戦争も日付も残さず、今四半期にもう仕掛けたかを盤面から導けない＝四半期に 1 回へそろえる命令の置き場（書き手 World.PlanInvade・読み手 DiplomacyAI）。セーブに載る
+    public (Power Target, Colony? Interest)? PendingInvade;
 }
 
 /// <summary>植民地（§6.1）。固有資源（史実）＋人口規模を持つ領土。征服で本国（Power）間を移る。Value＝争奪の優先順（資源＋人口）。</summary>
@@ -296,7 +297,6 @@ public sealed class Diplomacy
     internal const double TensionMax = 200.0;                 // 緊張の尺度＝AddTension のクランプ上限（CrownParliament が外圧を0..1へ正規化して内圧〔闘争度〕と比べるときも同じ尺度で割る）。〔履歴 Diplomacy.cs#67〕
     internal const double DistanceNormKm = 10_000.0;          // DistanceNormKm〔履歴 Diplomacy.cs#68〕
     private const double ColonizeGdpNormalizer = 100_000.0;   // 植民地化価値のGDP正規化（per 100k）
-    internal const double AiColonizeMinProjection = 0.2;       // AI植民地化で標的として考慮する最小投射
     private const double OfficerCasualtyPopCap = 0.05;        // 将校戦死の貴族人口上限（5%/月）
     private const int EndedWarRingCapacity = 256;             // 終戦記録リングの容量
 
@@ -305,7 +305,7 @@ public sealed class Diplomacy
     /// </summary>
     private static readonly double[] OfficerAgeWeights = Pop.MaleAgeWeights(Pop.Layout, 20, 50);   // OfficerAgeWeights〔履歴 Diplomacy.cs#70〕
 
-    private static long Key(Power a, Power b) => a.Id < b.Id ? ((long)a.Id << 32) | (uint)b.Id : ((long)b.Id << 32) | (uint)a.Id;
+    internal static long Key(Power a, Power b) => a.Id < b.Id ? ((long)a.Id << 32) | (uint)b.Id : ((long)b.Id << 32) | (uint)a.Id;
     private static long DirKey(Power suzerain, Power dependent) => ((long)suzerain.Id << 32) | (uint)dependent.Id;   // 有向（非対称関係用）
 
     // 外10：脅威評価・海軍シェアの植民地「規模」。〔履歴 Diplomacy.cs#71〕
@@ -337,6 +337,7 @@ public sealed class Diplomacy
             // PendingWar〔履歴 Diplomacy.cs#74〕
             if (q.PendingWar == p) q.PendingWar = null;
             if (q.PendingCallToArms is { } call && (call.Caller == p || call.Enemy == p)) q.PendingCallToArms = null;
+            if (q.PendingInvade is { } plan && plan.Target == p) q.PendingInvade = null;   // (2193)
         }
         Powers.Remove(p);
     }
@@ -625,7 +626,7 @@ public sealed class Diplomacy
     /// <summary>★(spdip) 交戦中の組の鍵の集合（その場で戦争の一覧から作る・状態を持たない）。組を総当たりする段（民族・法・保護・政体・脅威・宣戦の判定）が関数の頭で1回作り、
     /// 組ごとの <see cref="AtWar"/>（戦争の一覧の線形の探索）の代わりに引く。国の Id は単調なカウンタ（重ならない）＝<see cref="Key"/> の一致は国の一致と同じ＝返す真偽は AtWar と同じ。
     /// ⚠一覧が変わる所（開戦＝AddBelligerent・講和＝EndWar）を同じ関数の中で通るとき（宣戦の判定の開戦）は作り直す。</summary>
-    private HashSet<long> WarKeySet()
+    internal HashSet<long> WarKeySet()
     {
         var s = new HashSet<long>();
         foreach (var w in Wars) s.Add(Key(w.A, w.B));
@@ -1277,13 +1278,20 @@ public sealed class Diplomacy
 
     // 〔履歴 Diplomacy.cs#145〕〔履歴 Diplomacy.cs#146〕〔履歴 Diplomacy.cs#147〕阿片の禁令の緊張（OpiumTension）は (1849) で消した（台帳 A079）。
 
+    /// <summary>(2193) 脅威（大国の軍と経済から出る分）を除いた緊張＝開戦の門 <see cref="WarGateOpen"/> と侵略の門 <see cref="LandSurplusGate"/> が読む 1 本。内訳が無い組は緊張そのもの。負にもなる（仲の良い分が残る）。</summary>
+    internal double TensionWithoutThreat(Power a, Power b)
+    {
+        double t = Tension(a, b);
+        return _tensionWhy.TryGetValue(Key(a, b), out var gw) && gw.Length > (int)TensionReason.Threat ? t - gw[(int)TensionReason.Threat] : t;
+    }
+
     /// <summary>
     /// TriggerWars の判定と、 プレイヤーの最後通牒の待ちの根拠が残っているかの判定が同じ 1 本を読む（純関数＝評価の順と短絡は旧のインラインと同じ）。〔履歴 Diplomacy.cs#149〕
     /// </summary>
     internal bool WarGateOpen(Power a, Power b, Coefficients c, HashSet<long>? atWar = null)
     {
         bool weary = a.WarExhaustion > c.WarWearyThreshold || b.WarExhaustion > c.WarWearyThreshold;
-        return Tension(a, b) >= c.WarDeclareTension && (!_tensionWhy.TryGetValue(Key(a, b), out var gw) || gw.Length <= (int)TensionReason.Threat || Tension(a, b) - gw[(int)TensionReason.Threat] >= c.WarDeclareTension) && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
+        return Tension(a, b) >= c.WarDeclareTension && TensionWithoutThreat(a, b) >= c.WarDeclareTension && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
     }
 
     private void TriggerWars(Coefficients c)
@@ -1683,11 +1691,17 @@ public sealed class Diplomacy
                 }
             }
 
-            // 侵略の標的選択はAIのみ（プレイヤーはUIで能動的に）。〔履歴 Diplomacy.cs#188〕
+            // 侵略の標的選択はAIのみ。プレイヤーは置いた予定（PendingInvade）を同じ歩で 1 回だけ同じ動詞へ渡す（(2193) 門が閉じていれば何も起きない・予定は使い切り）。〔履歴 Diplomacy.cs#188〕
             if (!p.IsPlayer)
             {
                 if (p.Nation is not null && Suzerain(p) is null)   // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）
                     { TryAiSubjugate(p, c); atWar = WarKeySet(); }
+            }
+            else if (p.PendingInvade is { } plan)
+            {
+                p.PendingInvade = null;
+                p.Nation?.Invade(plan.Target, plan.Interest is { } aim && plan.Target.ColonyList.Contains(aim) ? aim : null);
+                atWar = WarKeySet();
             }
         }
     }
@@ -1700,15 +1714,14 @@ public sealed class Diplomacy
         Power? best = null; double bestScore = 0;
         foreach (var q in Powers)
         {
-            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・余剰戦力・兵力比・物資）
+            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
-            if (proj < AiColonizeMinProjection) continue;
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
             double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth.Value) / ColonizeGdpNormalizer;
             double value = (q.Colonies + 1 + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
             if (value > bestScore) { bestScore = value; best = q; }
         }
-        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝余剰戦力・船・糧食・キニーネの消費込み）
+        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
     // 〔履歴 Diplomacy.cs#195〕
@@ -1837,8 +1850,7 @@ public sealed class Diplomacy
     public double Engagement(Power p, Coefficients c)
     {
         if (!(p.Military > 1e-9)) return 0;
-        var fronts = new Dictionary<Power, int>();
-        foreach (var w in Wars) { fronts[w.A] = fronts.GetValueOrDefault(w.A) + 1; fronts[w.B] = fronts.GetValueOrDefault(w.B) + 1; }
+        var fronts = FrontCounts();
         double contact = 0;
         foreach (var w in Wars)
             if (w.A == p || w.B == p) contact += Math.Min(FrontPush(w.A, w.B, c, fronts[w.A]), FrontPush(w.B, w.A, c, fronts[w.B]));
@@ -1851,6 +1863,29 @@ public sealed class Diplomacy
     /// </summary>
     public double FrontPush(Power x, Power y, Coefficients c, int fronts = 1)
         => x.LandPower / Math.Max(1, fronts) * Projection(x, y, c) * (LandBattleHappens(x, y, c) ? 1.0 : 0.0) * (1.0 + c.AirControlPushWeight * (AirCtl(x, y) - 0.5));
+
+    /// <summary>国ごとの戦線の数（自国が A か B の戦争の数・国の無い標的との戦争も入る）。</summary>
+    internal Dictionary<Power, int> FrontCounts()
+    {
+        var fronts = new Dictionary<Power, int>();
+        foreach (var w in Wars) { fronts[w.A] = fronts.GetValueOrDefault(w.A) + 1; fronts[w.B] = fronts.GetValueOrDefault(w.B) + 1; }
+        return fronts;
+    }
+
+    /// <summary>(2193) 交戦中の敵が自国へ押す力の和（敵ごとに 1 回＝同じ組の戦争が 2 本でも 1 回）。戦いの式 <see cref="FrontPush"/> そのもの＝届かない敵と陸戦の起きない敵は 0。</summary>
+    internal double EnemyPush(Power p, Coefficients c, Dictionary<Power, int> fronts)
+    {
+        double s = 0;
+        List<Power>? seen = null;
+        foreach (var w in Wars)
+        {
+            Power? foe = w.A == p ? w.B : w.B == p ? w.A : null;
+            if (foe is null || (seen ??= []).Contains(foe)) continue;
+            seen.Add(foe);
+            s += FrontPush(foe, p, c, fronts[foe]);
+        }
+        return s;
+    }
 
     // 〔履歴 Diplomacy.cs#212〕
     /// <summary>
@@ -1898,14 +1933,26 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// 屈服線＝標的を屈服させるのに要る実効戦力（軍事ゲージ×Coefficients.ColonizeSubmitRatio・無防備な標的の床つき）。〔履歴 Diplomacy.cs#217〕
+    /// 屈服線＝標的を屈服させるのに要る実効戦力（<see cref="Resistance"/>×Coefficients.ColonizeSubmitRatio）。〔履歴 Diplomacy.cs#217〕
     /// </summary>
     public double SubmitLine(Power target, Coefficients c)
-        => c.ColonizeSubmitRatio * Math.Max(c.ColonizeSubmitFloorMilitary, target.Military);
+        => c.ColonizeSubmitRatio * Resistance(target, c);
 
-    /// <summary>侵略の実効戦力（ゲート・AI標的選好・UI表示・実行の共通式）：陸軍力×投射（距離減衰・制海権）×遠征技術ゲート。<see cref="SubmitLine"/> 以上で屈服。</summary>
+    /// <summary>(2193) 住民を抑える兵（戦力ゲージの単位）＝国内の治安と同じ係数 InternalGarrisonPerPop×人口÷SoldiersPerMilitary（不穏度 1＝よその国に取られた住民は全員が不穏）。人口＝国なら総人口・国の無い標的なら植民地の住民の和（どちらも 1,000 人）。</summary>
+    public double SettlementGarrison(Power x, Coefficients c)
+    {
+        double people = 0;
+        if (x.Nation is { } w) people = w.TotalPopulation;
+        else foreach (var col in x.ColonyList) people += col.PopSize;
+        return c.InternalGarrisonPerPop * people / Math.Max(1e-9, c.SoldiersPerMilitary);
+    }
+
+    /// <summary>(2193) 標的の抵抗＝軍＋住民を抑える兵。侵略の門・屈服線・講和の属国化が読む 1 本（1 倍で攻められ、ColonizeSubmitRatio 倍で屈する）。</summary>
+    public double Resistance(Power target, Coefficients c) => target.Military + SettlementGarrison(target, c);
+
+    /// <summary>侵略の実効戦力（ゲート・AI標的選好・UI表示・実行の共通式）：陸軍力×投射（距離減衰・制海権）。<see cref="SubmitLine"/> 以上で屈服。</summary>
     public double ColonizeForce(Power great, Power target, Coefficients c)
-        => great.LandPower * Math.Max(0.05, Projection(great, target, c));
+        => great.LandPower * Projection(great, target, c);
 
     /// <summary>
     /// 戦争ごとに動機の最も高い列強 1 国が調停する。〔履歴 Diplomacy.cs#218〕
@@ -1939,7 +1986,6 @@ public sealed class Diplomacy
     private void ExecuteMediation(Power greatPower, War war, Coefficients c)
     {
         PeaceOffersMade++;
-        if (greatPower.Nation is { } gn) gn.ExpansionWill -= InterventionWillCost(greatPower, war, c);
         RaiseColonizeTension(greatPower, war.A, c, war.B);   // 勢力圏へ手を突っ込む＝他の列強が警戒する（植民地化と同じ経路）。〔履歴 Diplomacy.cs#221〕
         // 列強が対等な列強に3倍差をつけることは無い。〔履歴 Diplomacy.cs#222〕
         bool AcceptsPeace(Power side)
@@ -2000,13 +2046,8 @@ public sealed class Diplomacy
         if (g.WarExhaustion > c.WarWearyThreshold) { reason = "厭戦"; return false; }
         if (Projection(g, war.A, c) < c.DefendProjectionMin || Projection(g, war.B, c) < c.DefendProjectionMin) { reason = "投射が届かない"; return false; }
         if (war.Months < (int)c.InterventionWarMinMonths) { reason = "戦争が始まったばかり"; return false; }
-        if (g.Nation is { } gw && gw.ExpansionWill < InterventionWillCost(g, war, c)) { reason = "膨張度が不足"; return false; }
         return true;
     }
-
-    /// <summary>★和平提案の意志コスト＝植民地化の要求コストを**引数違いで呼ぶ**（両当事国の大きい方）。⚠新しい式を書かない。</summary>
-    public double InterventionWillCost(Power g, War war, Coefficients c)
-        => Math.Max(ColonizeWillCost(g, war.A, c), ColonizeWillCost(g, war.B, c));
 
     /// <summary>★介入の動機＝勝勢側の陣営戦力 ÷ 介入国の陣営戦力。これが InterventionMotiveRatio 以上なら「勝ちすぎを止めたい」。
     /// ⚠陣営戦力は現物の SideMilitary（同盟込み）をそのまま使う。</summary>
@@ -2021,13 +2062,15 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// 国力比 adv＝実効戦力（陸軍力×投射×遠征技術）÷屈服線（標的の軍事ゲージ×Coefficients.ColonizeSubmitRatio）。〔履歴 Diplomacy.cs#230〕
+    /// (2193) 侵略と植民地化の門（AI もプレイヤーも World.CanInvade からここ 1 本）：陸の余り＞0 かつ 陸の余り×投射 ≧ 抵抗×(1−τ²)・τ＝脅威を除いた緊張÷WarDeclareTension（0 以下なら τ＝0＝敵意が無ければ割引も無い）。
+    /// 脅威は大国の軍から出る＝左辺の余りと同じ力を 2 回数えないために除く。緊張が線を越えると右辺は負＝余りが正なら開く。NaN は閉じる。〔履歴 Diplomacy.cs#230〕
     /// </summary>
-    public double ColonizeWillCost(Power great, Power target, Coefficients c)
+    public bool LandSurplusGate(Power self, Power target, Coefficients c)
     {
-        double adv = ColonizeForce(great, target, c) / Math.Max(1e-9, SubmitLine(target, c));
-        if (!(adv > 0)) adv = 0;   // 否定形ガード＝NaN も 0（届かない）へ落とす
-        return c.ExpansionWillCap / (1.0 + adv);
+        if (!(self.LandSurplus > 0)) return false;
+        double hostile = TensionWithoutThreat(self, target);
+        double tau = hostile <= 0 ? 0 : hostile / c.WarDeclareTension;
+        return self.LandSurplus * Projection(self, target, c) >= Resistance(target, c) * (1 - tau * tau);
     }
 
     // 植民地化が他の列強との緊張を高める（グレートゲーム）：他の全列強へ薄く一律に＝勢力圏拡大への警戒。
@@ -2358,7 +2401,7 @@ public sealed class Diplomacy
         }
         // 兵士に規模按分で戦死＝死の記帳の1本（World.KillPops・段4e J＝人口の台帳と戦死の累計）
         w.KillPops(soldiers, null, cas, violent: true);
-        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝WarFeverを煽る貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
+        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝戦を担う貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
         double offCasTotal = 0;
         if (nobPop > 1e-9)
             offCasTotal = w.KillPops(officers, null, Math.Min(c.OfficerCasualtyShare.Value * cas, nobPop * OfficerCasualtyPopCap), violent: true, OfficerAgeWeights);   // offCasTotal〔履歴 Diplomacy.cs#275〕
@@ -2634,7 +2677,7 @@ public sealed class Diplomacy
                     }
                 }
                 // 1戦争1件＝漸進。〔履歴 Diplomacy.cs#323〕
-                if (crushing && DependentCount(winner) < c.MaxDependents)
+                if (crushing && DependentCount(winner) < c.MaxDependents)   // 〔例外 ⑧ A133〕
                 {
                     Power? take = null; double bestReach = 0;
                     foreach (var d in DependentsOf(loser))

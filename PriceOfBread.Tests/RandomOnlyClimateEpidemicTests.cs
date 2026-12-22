@@ -53,13 +53,13 @@ public class RandomOnlyClimateEpidemicTests
             sim.StepQuarter();
             var d = sim.Diplomacy; var w = sim.Nations[0].World; var me = w.SelfPower!;
             var target = d.Powers.Find(p => p.Nation is null && p.ColonyList.Count > 0 && d.RankOf(p) == PowerRank.Minor && d.Suzerain(p) is null)!;
-            w.ExpansionWill = 50.0 * w.InvadeWillCost(target); me.Military = 1e9 + k * 977.0; target.Military = 1.0;
+            me.LandSurplus = 1e12; me.Military = 1e9 + k * 977.0; target.Military = 1.0;
             w.FiscalFundingRatio = new Share(1.0);
             foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
             Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
-            double will0 = w.ExpansionWill;
+            double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];   // (2193) 意欲を消した＝試行の印は戦費の台帳（遠征の糧食の買い）
             typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [sim.Coef]);
-            if (w.ExpansionWill < will0) attempted++;   // 侵略の動詞は余剰戦力を使う（試行が起きた印）
+            if (w.TreasuryLedger[(int)TreasuryCat.WarCost] < led0) attempted++;   // 侵略の動詞は糧食を戦費で買う（国庫の戦費の台帳が負へ動く＝試行が起きた印）
         }
         Assert.Equal(8, attempted);
     }

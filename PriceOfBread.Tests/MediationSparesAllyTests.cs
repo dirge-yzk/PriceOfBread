@@ -85,7 +85,6 @@ public class MediationSparesAllyTests
         {
             var (sim, g, a, _, war) = Board(refuseA: true, refuseB: false);
             g.IsPlayer = true;
-            g.Nation!.ExpansionWill = 1e12;
             Ally(sim.Diplomacy, g, a);
             Assert.True(sim.Diplomacy.CanOfferPeace(g, war, sim.Coef, out string why), $"前提が崩れた：プレイヤーが調停できない（{why}）");
             int l0 = sim.Diplomacy.Log.Count;

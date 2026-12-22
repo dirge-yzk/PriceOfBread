@@ -21,6 +21,7 @@ public class WarLuckZeroTests
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;   // 押しを月の生の値のまま読む・どちらも上陸できる
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!;
         fr.WarExhaustion = 0; uk.WarExhaustion = 0;
+        foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = true;   // (2193) ㊴ 軌道に依る前提の直し：DiplomacyFrozen は直に呼ぶ Diplomacy.Step の四半期の AI を止めない＝陸の余りの門で最初の四半期に仏→琉球の戦争が増えた（旧は意欲 0 で起きなかった）。〈外交の AI は止める〉を盤面で置く
         var war = new War { A = fr, B = uk, Score = 0 };
         sim.Diplomacy.Wars.Add(war);
         return (sim, war, fr, uk);

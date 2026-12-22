@@ -13,7 +13,11 @@ public class DiscoveryClockStockTests
     private static MultiNationSim Board()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
+        // (2193) ㊴ 軌道に依る前提の直し：陸の余りの門で最初の四半期に日本が琉球を植民地にし、まだ開いていない製法の生産者（作った量の初期値 0.5）が手の式だけに入った（エンジンは Discovery.Gate で外す）。属国の数の上限 0＝侵略の門を閉じ、旧と同じ〈侵略の無い開幕の 1 四半期〉を盤面で置く
+        foreach (var n in sim.Nations) n.World.Coef.MaxDependents = 0;
+        int owned = sim.Nations.Sum(n => n.World.Regions.Count);
         sim.StepQuarter();
+        Assert.True(sim.Nations.Sum(n => n.World.Regions.Count) == owned, "前提が崩れた：開幕の 1 四半期に州が増えた");
         return sim;
     }
 
