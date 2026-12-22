@@ -1295,7 +1295,7 @@ public sealed class MultiNationSim
             if (p.Nation is { } nw)
             {
                 double v = Math.Max(0, nw.LastExportValue) + Math.Max(0, nw.LastImportValue);
-                nw.TradeValueSmoothed = PoliticalQuantities.Toward(nw.TradeValueSmoothed, v, _coef.TradeValueSmoothing);   // 数期平滑＝単四半期の禁輸/封鎖スパイクで比重が跳ねない
+                nw.TradeValueSmoothed = PoliticalQuantities.Toward(nw.TradeValueSmoothed, v, _coef.TradeValueSmoothing);   // 数期平滑＝単四半期の交戦/封鎖スパイクで比重が跳ねない
                 total += nw.TradeValueSmoothed; count++;
             }
         if (total <= 1e-9 || count == 0) return;
@@ -1303,7 +1303,7 @@ public sealed class MultiNationSim
         {
             if (p.Nation is not { } nw) continue;   // 抽象標的＝TradeWeight=0 のまま
             double relative = (nw.TradeValueSmoothed / total) * count;   // 世界平均を1に正規化した相対取扱高シェア
-            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（禁輸の痛み・国際価格形成の重み）
+            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（交戦で相手が失う割合・国際価格形成の重み）
         }
     }
 

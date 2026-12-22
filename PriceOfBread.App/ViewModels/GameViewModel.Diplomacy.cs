@@ -163,10 +163,9 @@ public partial class GameViewModel
                             detail += $"\n・{f.Name} +{Fmt.Share(TensionPct(f.Value))}";
                     }
                 }
-                // 自国との関係（同盟・禁輸・属国/宗主）＝意思決定情報
+                // 自国との関係（同盟・属国/宗主）＝意思決定情報
                 var rel = new List<string>();
                 if (_sim.Diplomacy.HasAlliance(me, pow)) rel.Add("防衛同盟");
-                if (_sim.Diplomacy.HasEmbargo(me, pow)) rel.Add("禁輸中");
                 if (powSuz == me) rel.Add("自国の属国");
                 else if (powSuz is not null) rel.Add($"{PowerLabel.Of(powSuz, _sim.Diplomacy.Wars)}の属国");   // 帰属の明記（2026-07-19）：他国の勢力圏もホバーで判る
                 if (_sim.Diplomacy.Suzerain(me) == pow) rel.Add("自国の宗主");
@@ -222,8 +221,8 @@ public partial class GameViewModel
     // 死コード掃除（2026-08-10）：DiploAlly（防衛同盟の確認モーダル）を削除＝2026-08-01の同盟自動化で廃止済みの残骸。
     // XAML に同盟ボタンは無く、行に埋めていた AllyCmd／可否 CanAlly／文言 AllyLabel も**どこからもバインドされていなかった**（一式を撤去）。
     // 同盟の締結は Diplomacy が自動で行い、UI は状態（国カードのバッジ「同盟」）だけを映す。
-    // 禁輸ボタン（DiploEmbargo）は廃止（禁制品doc C1・2026-07-30）。禁輸は挑発に同梱され（AI も同じ動詞を押す）、開戦は禁輸を足さない（(1969) で戦時の強制を消した）・講和で解除。
-    // 状態としての表示（国カードの「禁輸中」・緊張要因の内訳）は残す＝データの表示であって操作ではない。
+    // 禁輸ボタン（DiploEmbargo）は廃止（禁制品doc C1・2026-07-30）。禁輸の状態も国カードの表示ごと (2204) で消した＝挑発は緊張だけを上げ、交易の率は交戦だけで下がる。
+    // 緊張要因の内訳は残す＝データの表示であって操作ではない。
 
     // 確認モーダル（侵略・統一戦争・調停・ロード・タイトル復帰）
     [ObservableProperty] private bool _confirmOpen;

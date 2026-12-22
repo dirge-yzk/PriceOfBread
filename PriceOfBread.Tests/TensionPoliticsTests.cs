@@ -101,7 +101,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
 
     // ===== 緊張の操作＝待ちなし・動いた分だけ払う・AI も同じ動詞（2026-09-28 回8-1・棚卸し dip-04・検討 20-A3）=====
     // ⚠機構だけを見る。①何度押しても1か月に動く緊張は ActionTensionStep÷TensionActionRampMonths まで（押した国ごと）。
-    //   ②押した瞬間は禁輸だけ・近隣への波及は毎月実際に動いた緊張に比例して払う（(2174) 政治的帰結＝正統性の加算は消した・正統性は動かない）
+    //   ②押した瞬間は何も動かない（(2204) 禁輸の状態は消した＝交易の率も動かない）・近隣への波及は毎月実際に動いた緊張に比例して払う（(2174) 政治的帰結＝正統性の加算は消した・正統性は動かない）
     //   （波及は隣接で最大・距離に比例して減衰＝作者裁定 A7 の回）。
     //   ③上限200で切れた分は払わない。④AI は相手へ向けた自分のならしが空のときだけ同じ動詞を押す（乱数なし）。⑤屈服は両向きのならしを消す。
     private static void SetTension(Diplomacy dip, Power a, Power b, double v) => dip.AddTension(a, b, v - dip.Tension(a, b), TensionReason.Initial);
@@ -144,9 +144,11 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         Assert.True(prKm < c.ProximityTensionRange && prKm > 0 && c.ProvokeProximitySpread > 0, "前提が崩れた：プロイセンが英の近隣でない（波及を測れない）");
         double spread = c.ProvokeProximitySpread * (1 - prKm / c.ProximityTensionRange);   // 隣接で最大・距離に比例して減衰（作者裁定 A7 の回）
         double leg0 = w.Legitimacy, t0 = dip.Tension(fr, br), tp0 = dip.Tension(fr, pr);
+        Assert.True(!dip.IsAtWar(fr, br) && fr.TradeWeight > 0 && br.TradeWeight > 0, "前提が崩れた：交戦中か、比重が 0（交易の率の動きを測れない）");
+        double accFr0 = dip.TradeAccess(fr), accBr0 = dip.TradeAccess(br);
         for (int k = 0; k < 3; k++) Assert.True(dip.RaiseTension(fr, br, c), "動詞が拒んだ（同じ束でないか、待ちが残っている）");
         Assert.Equal(3 * c.ActionTensionStep, dip.TensionRampRemaining(fr, br), 9);   // 待ちは無い＝3回とも積む
-        Assert.True(dip.HasEmbargo(fr, br));                                            // 禁輸は押した瞬間
+        Assert.True(accFr0 == dip.TradeAccess(fr) && accBr0 == dip.TradeAccess(br), $"E1 挑発が交易の率を動かした（挑発した国 {accFr0:G17}→{dip.TradeAccess(fr):G17}・された国 {accBr0:G17}→{dip.TradeAccess(br):G17}）");   // (2204) ビットで同じ
         Assert.Equal(leg0, w.Legitimacy);                                              // 押した瞬間も正統性は動かない
         Assert.Equal(t0, dip.Tension(fr, br)); Assert.Equal(tp0, dip.Tension(fr, pr)); // 緊張も波及もまだ動かない
         int months = 3 * c.TensionActionRampMonths;
@@ -158,6 +160,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         }
         Assert.Equal(0.0, dip.TensionRampRemaining(fr, br));
         Assert.True(Math.Abs(dip.Tension(fr, br) - (t0 + 3 * c.ActionTensionStep)) <= 1e-9);
+        Assert.True(accFr0 == dip.TradeAccess(fr) && accBr0 == dip.TradeAccess(br), "E1 緊張が動いた後に交易の率が動いた");
         Assert.Equal(leg0, w.Legitimacy);   // (2174) 名簿 322：緊張が動いても正統性は 1 ビットも動かない（旧＝3回分の政治的帰結を払った）
         Assert.True(Math.Abs((dip.Tension(fr, pr) - tp0) - 3 * c.ActionTensionStep * spread) <= 1e-9, $"近隣への波及の総額 {dip.Tension(fr, pr) - tp0:G17} が3回分×距離の減衰 {3 * c.ActionTensionStep * spread:G17} でない");
 
