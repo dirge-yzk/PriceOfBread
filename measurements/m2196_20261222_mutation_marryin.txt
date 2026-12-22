@@ -1,0 +1,10 @@
+M1 最安を最高に替える
+  失敗 PriceOfBread.Tests.MarryinInstrumentTests.T2_主食2財の盤でcは手計算に一致する [3 ms]
+  失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+M2 月の足し込みを上書きに替える
+  失敗 PriceOfBread.Tests.MarryinInstrumentTests.T4_行は年が明けた時だけ書かれ12か月の和は4四半期で閉じる [3 s]
+  失敗 PriceOfBread.Tests.MarryinInstrumentTests.T3_12か月の和は月ごとに手で置いた盤面の和に一致する [24 ms]
+  失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+M3 1 つの層（階級 0）を飛ばす
+  失敗 PriceOfBread.Tests.MarryinInstrumentTests.T1_層ごとの出生の和はpopclose_sの出生に一致する [10 s]
+  失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
