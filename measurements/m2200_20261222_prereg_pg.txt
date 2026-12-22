@@ -1,0 +1,28 @@
+(2200) c338pg 事前登録（波338・恒等の線・載せ直し・実装の前に単独でコミット）
+署名: Claude Sonnet 5.5
+作業フォルダ: D:/PoB_work/wt_c338pg（枝 c338pg・出発 origin/main 3df69aa19）。材料は枝 origin/c336pg（保留・頭 c4aba6a76）。元の事前登録は同枝の measurements/m2190_20261222_prereg_pg.txt。
+
+前の形との違い（載せ直しの追記）
+  ・載せる項は 2 つだけ：fdee151e0（項1・名簿184）と c4aba6a76（項5・名簿347）を cherry-pick。
+  ・項2（名簿186 LandAnchorCapacityWeight）は載せない＝Simulation.cs が sp と重なる。実装は origin/c336pg の 15dbd5cd4（次の波・それまで枝を消さない）。flag_life.tsv の 186 の行は残す。
+  ・項3（名簿451）と項4（名簿35）は c337pu で済み。
+  ・追加：SellerReach の引数 Coefficients c は焼き込みの後どこからも読まれない（反証役の指摘）＝同じ線で消す（呼び手 BilateralMarket.cs:794・:1056 と試験 InstrumentColumnTests.cs:171 の 3 か所）。
+  ・追加：purge_touch.py の全行の表と、突然変異の台本と結果（measurements/m2200_20261222_mut_pg.txt・今の木で回し直す）。
+  ・フルスイートは今の木で回し直す（前の 4340＋6 は使わない）。
+
+[1] 恒等・予言 0（測った種で一致の確認は合流の腕 Z）。線は ident・腕 B・成績表の腕・ヌル腕を回さない。フルスイート（SKIPINS=1）は最後の木で 1 回。
+[2] 消す物と残す物（3df69aa19 で git grep 済み）
+  消す  名簿184 IsolationExportWeight（既定 1.0・Coefficients.p06_rank_discovery.cs:95）。BilateralMarket.cs:31 の門 `if (c.IsolationExportWeight > 0)` と :36 の `c.IsolationExportWeight *` を外す。1.0−max(0,t)×max(0,t) の形と順・外側の Max(0, …) は残す（1.0*m*m と m*m はビットで同じ）。行数を保つ。
+        読み手：SimCore＝BilateralMarket.cs のみ／Tests＝InstrumentColumnTests.cs:168・170・ClearingWedgeNonNegativeTests.cs:19／Runner・App・Display・Tests.Ui・POB_COEF の台本・SaveGame の欄名は 0 件／scripts/instruments/flags/flag_life.tsv:41（行を消す）。docs/history/ の写しは歴史＝触らない。
+  消す  SellerReach の引数 c（読み手 0 になるため）。呼び手 :794・:1056・試験 :171 を直す。
+  注だけ 名簿347 World.cs の LastTax*PerMonth の注（書き手 Fiscal.Step・読み手 FiscalTables・InstrumentsCenter・InstrumentsLandsale）。〔履歴 World.cs#57〕は残す。
+  残す  名簿186（上のとおり）・170・317・318・355・356・360〜363・370・376・433・437・違反の行 492〜539・関税 1 以上の Max(0,…) の扱い（挙動）・Simulation.cs。492 は SellerReach の名で直に当たる＝〈挙動・別の線・交戦の側が先〉。
+  他の線との重なり：RetiredNameRosterTests.cs・DormantIdentityTests.cs・機能の台帳・ゲーム概要は自分の行だけ。BilateralMarket.cs・World.cs は他の線の持ち物と重ならない。
+[3] 足す試験と突然変異・件数の予言
+  InstrumentColumnTests：関税 0・0.25・0.8・1.0 で SellerReach が手の式 acc×max(0,1−t×t) とビットで同じ（旧の試験の書き直し・前提の係数 Assert を外す）。
+  ClearingWedgeNonNegativeTests：W1 の盤を係数 0 から関税 0.8 へ置き直し。前提の Assert が立ち、M1（lbMul の Min を外す）で赤のままなことを確かめる。立たなければ項1 だけ外して報告。
+  突然変異（各 1 回・今の木）：係数の宣言を戻す→DormantIdentityTests・RetiredNameRosterTests が赤／2 乗を 1 乗へ→InstrumentColumnTests が赤／M1→W1 が赤。結果は measurements/m2200_20261222_mut_pg.txt。
+  件数の予言：--tests-delta 0（試験は書き直しで増減なし）。--removed-coefs IsolationExportWeight。
+  変わる箇所：なし（値 1 の掛け算・門の外し・使わない引数・注）。旧と新の食い違いは紙の台本で 0（既定 1.0 で門は常に真。POB_COEF で 0 に置いた盤は試験の 1 か所だけでこの線で直す）。
+[4] 合流の腕 Z の宣言：--removed-coefs IsolationExportWeight（--tests-delta は実測を報告）。基線の cfg の既存の宣言は前の波の物のまま。
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）。
