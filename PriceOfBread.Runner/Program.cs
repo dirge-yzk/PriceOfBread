@@ -297,13 +297,13 @@ if (args.Length > 0 && args[0] == "politics-ablation")
                 fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));
             }
         }
+        var paRoster = new NationRoster(sim.Nations);   // (2215) 国は個体で引く（併合で消えた国より後ろの添字がずれて偽の政変を数えた）
         var prevP = sim.Nations.Select(n0 => n0.World.Polity).ToArray();
         int coups = 0;
         for (int q = 0; q < Coefficients.GameQuarters; q++)
         {
             sim.StepQuarter();
-            for (int i = 0; i < prevP.Length; i++)
-                if (sim.Nations[i].World.Polity != prevP[i]) { coups++; prevP[i] = sim.Nations[i].World.Polity; }
+            coups += paRoster.CountPolityChanges(sim.Nations, prevP);
         }
         if (fi is not null) foreach (var (co, v) in saved) fi.SetValue(co, v);   // 復元（共有キャッシュ対策）
         return coups;   // 建国スポーンの新国家は開始時集合の外＝数えない（全走行で同一規約＝比較は公平）
@@ -348,13 +348,14 @@ if (args.Length > 0 && args[0] == "chronicle")
     string SufJa(Suffrage x) => x switch { Suffrage.None => "参政権なし", Suffrage.Census => "制限選挙", Suffrage.AdultMale => "男子普通選挙", Suffrage.Universal => "普通選挙", _ => x.ToString() };
     string CensJa(CensorshipLaw x) => x switch { CensorshipLaw.StatePressOnly => "国家統制報道", CensorshipLaw.Censorship => "検閲", CensorshipLaw.FreePress => "自由報道", _ => x.ToString() };
     string EduJa(EducationLaw x) => x switch { EducationLaw.Religious => "宗教教育", EducationLaw.Public => "公教育", EducationLaw.Compulsory => "義務教育", _ => x.ToString() };
-    string UnionJa(LaborUnionLaw x) => x switch { LaborUnionLaw.Illegal => "組合非合法", LaborUnionLaw.Tolerated => "組合容認", _ => x.ToString() };
+    string UnionJa(LaborUnionLaw x) => x switch { LaborUnionLaw.Illegal => "組合非合法", LaborUnionLaw.Controlled => "組合官許", LaborUnionLaw.Tolerated => "組合容認", _ => x.ToString() };
     string WhJa(WorkHours x) => x switch { WorkHours.Eight => "8時間労働", WorkHours.Ten => "10時間労働", WorkHours.Twelve => "12時間労働", WorkHours.Unlimited => "労働時間無制限", _ => x.ToString() };
     string RefJa(ReformLevel x) => x switch { ReformLevel.None => "なし", ReformLevel.Limited => "限定", ReformLevel.Full => "全面", _ => x.ToString() };
     string WomenJa(WomenRightsLaw x) => x switch { WomenRightsLaw.None => "なし", WomenRightsLaw.Property => "財産権", WomenRightsLaw.Education => "教育権", WomenRightsLaw.Suffrage => "選挙権", _ => x.ToString() };   // ★統合法（2026-08-10）
     // 四半期c（1..Q）完了時点のUI日付：t=90c日 → 1783+t/360年, 月=01/04/07/10。c=0は開始(1783/01/01)。
     string Date(int c) { int year = 1783 + c / 4; int mm = c % 4; int month = mm == 0 ? 1 : mm == 1 ? 4 : mm == 2 ? 7 : 10; return $"{year:D4}{month:D2}01"; }
-    string Name(int i) => m.Nations[i].World.SelfPower?.Name ?? m.Nations[i].World.Region.Name;
+    var roster = new NationRoster(m.Nations);   // (2215) 開始時の国を個体で持つ＝併合で消えた国より後ろの添字がずれても隣と比べない
+    string Name(int i) => roster.Name(i);
 
     var events = new List<(int c, string date, string nation, string cat, string text)>();
     void Ev(int c, int i, string cat, string text) => events.Add((c, Date(c), i >= 0 ? Name(i) : "—", cat, text));
@@ -390,7 +391,7 @@ if (args.Length > 0 && args[0] == "chronicle")
 
     // 順位スナップショット：表示時に最終値を読まないよう、各時点のスコア・政体・工業化を退避する
     var snaps = new List<(int year, List<(int idx, double score, Polity pol, double ind)> rows)>();
-    void Snap(int c) { var rows = Enumerable.Range(0, N).Select(i => { var w = m.Nations[i].World; return (idx: i, score: NationalScore.Of(w), pol: w.Polity, ind: w.Region.TotalIndustrialization); }).OrderByDescending(r => r.score).ToList(); snaps.Add((1783 + c / 4, rows)); }
+    void Snap(int c) { var rows = Enumerable.Range(0, N).Where(i => roster.Alive(i, m.Nations)).Select(i => { var w = roster.At(i).World; return (idx: i, score: NationalScore.Of(w), pol: w.Polity, ind: w.Region.TotalIndustrialization); }).OrderByDescending(r => r.score).ToList(); snaps.Add((1783 + c / 4, rows)); }
     Snap(0);
 
     void CloseDep(int i, int c, bool ongoing)
@@ -416,7 +417,7 @@ if (args.Length > 0 && args[0] == "chronicle")
             foreach (var nn in m.Nations)
                 if (aliveNations.Add(nn))
                 {
-                    birthCount++;
+                    birthCount++; roster.AddBorn(nn);
                     foundingRegionCounts.Add(nn.World.Regions.Count);   // ★段7の受け入れ基準＝建国時の州数
                     if (nn.World.SelfPower is { } np)
                         foreach (var war in m.Diplomacy.Wars)
@@ -444,7 +445,7 @@ if (args.Length > 0 && args[0] == "chronicle")
         {
             if (war.CivilWarParent is null || !seenCivilWars.Add(war)) continue;
             var rebelP = war.A == war.CivilWarParent ? war.B : war.A;
-            int pIdx = m.Nations.FindIndex(nn => nn.World.SelfPower == war.CivilWarParent);
+            int pIdx = Enumerable.Range(0, roster.Count).FirstOrDefault(k => roster.Alive(k, m.Nations) && roster.At(k).World.SelfPower == war.CivilWarParent, -1);
             if (war.CivilWarSecession) { secWarCount++; Ev(c, pIdx, "内戦", $"分離独立戦争が勃発（{rebelP.Name}）"); }
             else { civilWarCount++; Ev(c, pIdx, "内戦", $"内戦が勃発（{rebelP.Name}が立った・{war.CivilWarPolity}）"); }
         }
@@ -465,7 +466,8 @@ if (args.Length > 0 && args[0] == "chronicle")
 
         for (int i = 0; i < N; i++)
         {
-            var w = m.Nations[i].World;
+            if (!roster.Alive(i, m.Nations)) continue;   // (2215) 消えた国は比べをやめる
+            var w = roster.At(i).World;
             if (w.Polity != pPol[i]) { Ev(c, i, "政変", $"{PolJa(pPol[i])} → {PolJa(w.Polity)}"); pPol[i] = w.Polity; polChanges[i]++; }
             // （旧経路の内戦〔CivilWarYears＝首都の政変〕の行は 2026-09-28 処理の一元化 段2 束3 で削除＝首都の蜂起も戦争の形＝上の戦争走査が1本で拾う）
             if (w.HadSovereignDefault && !pDef[i]) Ev(c, i, "財政", "国家デフォルト（債務不履行）"); pDef[i] = w.HadSovereignDefault;
@@ -552,10 +554,10 @@ if (args.Length > 0 && args[0] == "chronicle")
     // 5) 最終順位と1783→終局の順位変動
     Console.WriteLine($"\n## 5. 最終順位（{1783 + Q / 4}）と建国（1783）からの順位変動");
     var start = snaps[0].rows; var startRank = new Dictionary<int, int>(); for (int r = 0; r < start.Count; r++) startRank[start[r].idx] = r;
-    var final = Enumerable.Range(0, N).OrderByDescending(i => NationalScore.Of(m.Nations[i].World)).ToList();
+    var final = Enumerable.Range(0, N).Where(i => roster.Alive(i, m.Nations)).OrderByDescending(i => NationalScore.Of(roster.At(i).World)).ToList();
     for (int r = 0; r < final.Count; r++)
     {
-        int i = final[r]; var w = m.Nations[i].World; int sr = startRank[i];
+        int i = final[r]; var w = roster.At(i).World; int sr = startRank[i];
         string mv = sr == r ? "→" : sr > r ? $"↑{sr - r}" : $"↓{r - sr}";
         Console.WriteLine($"  {r + 1,2}. {Name(i),-8} スコア{NationalScore.Of(w),5:F0}　{PolJa(w.Polity),-10}　工業化{w.Region.TotalIndustrialization,4:F2}　人口{w.TotalPopulation / 1000.0,5:F1}M　植民地{w.SelfPower?.Colonies ?? 0,2}　（1783は{sr + 1}位 {mv}）");
     }
