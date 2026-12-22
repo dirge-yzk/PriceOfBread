@@ -82,7 +82,7 @@ public class PoliticsTablesTests
                 string? why = st.Why!(lv);
                 bool placeable = st.CanSelect(lv);
                 // 今通る段は理由が空・置けるが通らない段は政治資本の不足（1）か賛成不足（2）・置けない段は前提法など（0）
-                if (placeable && why is not null) Assert.Contains(StageGate.BlockKind(why), new[] { 1, 2 });
+                if (placeable && why is not null) Assert.True(StageGate.BlockKind(why) is 1 or 2, why);
                 if (!placeable && why is not null) Assert.Equal(0, StageGate.BlockKind(why));
                 // 閾値の数字を出さない（政治資本の不足の量は作者 12-16 の決めで数字が出る＝その種類だけ除く）
                 if (why is not null && (!placeable || StageGate.BlockKind(why) != 1)) Assert.DoesNotMatch(@"\d", why);
