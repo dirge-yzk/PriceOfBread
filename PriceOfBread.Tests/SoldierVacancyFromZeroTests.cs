@@ -73,7 +73,14 @@ public class SoldierVacancyFromZeroTests
         Assert.True(Math.Abs(x.PopDiff) <= 1e-9 * flow, "州の人口が保存されない");
     }
 
-    /// <summary>試験の手の和（(1826) c246rw 州の単価は RecruitWageLaborPriceTests.HandUnit＝人力の労働の売れた量×州の値段÷働き盛り・keep は頭数）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の母数の単価）。単価は試験が州の POP を自分で回して組む。</summary>
+    /// <summary>(2199) 幹部の給与の分：充足×割合×代金÷働き盛り（食の分は入らない）。</summary>
+    static double HandCadre(World w, Region r, Coefficients c)
+    {
+        double a = RecruitWageLaborPriceTests.HandPool(r, c).Adults;
+        return a > 1e-9 ? w.MilitaryTrainingFill * c.MilitaryCadrePayRatio * RecruitWageLaborPriceTests.HandBill(r, c) / a : 0;
+    }
+
+    /// <summary>試験の手の和（(1826) c246rw 州の単価は RecruitWageLaborPriceTests.HandUnit＝人力の労働の売れた量×州の値段÷働き盛り・keep は頭数）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の受け取りの満額＝(2199) 基本の単価＋幹部の分）。単価は試験が州の POP を自分で回して組む。</summary>
     static double HandRate(World w, Coefficients c, bool keep)
     {
         double num = 0, den = 0;
@@ -83,7 +90,7 @@ public class SoldierVacancyFromZeroTests
             foreach (var p in r.Pops) if (p.IsSoldier) { s ??= p; }
             if (s is null || !(s.Size > 1e-9)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            den += s.Size * RecruitWageLaborPriceTests.HandUnit(r, c, keep);
+            den += s.Size * (RecruitWageLaborPriceTests.HandUnit(r, c, keep) + HandCadre(w, r, c));
         }
         return den > 1e-9 ? num / den : 0;
     }
@@ -98,13 +105,14 @@ public class SoldierVacancyFromZeroTests
         double k = HandRate(b.W, b.C, keep: false);
         Assert.True(k > 0 && Math.Abs(k - 1) > 1e-3, $"前提：受け取りの比が 0 か 1（{k:R}）＝比を外す突然変異が見えない盤面");
         double got = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;
-        Assert.Equal(Unit * k * perHead, got, 12);
+        double cadre = b.W.MilitaryTrainingFill * b.C.MilitaryCadrePayRatio;   // (2199) 首都の食の値は 0（Make）＝基本の単価 3.0・幹部の分 3.0×充足×割合
+        Assert.Equal(Unit * (1 + cadre) * k * perHead, got, 12);
         // 徴兵の国は頭数あたり（keep＝Simulation.cs:1754 と同じ）＝母数の人力の労働の賃金の和÷頭数の和（試験の手の和）・比も頭数あたりの単価で割る
         double pe = RecruitWageLaborPriceTests.HandBill(b.R, b.C), pa = RecruitWageLaborPriceTests.HandPool(b.R, b.C).Heads;   // (1826) c246rw 母数の人力の労働の賃金の和÷頭数の和
         b.W.ConscriptionLaw = ConscriptionLaw.Selective;
         double kK = HandRate(b.W, b.C, keep: true);
         double gotK = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;
-        Assert.Equal(pe / pa * kK * perHead, gotK, 12);
+        Assert.Equal((pe / pa + cadre * Unit) * kK * perHead, gotK, 12);
     }
 
     [Fact]
@@ -130,7 +138,7 @@ public class SoldierVacancyFromZeroTests
             foreach (var p in r.Pops) if (p.IsSoldier && !ReferenceEquals(p, b.Soldier)) p.EarnedPerMonth = new MoneyPerMonth(0);   // 他の州の兵の今の所得 0
         b.Soldier.EarnedPerMonth = new MoneyPerMonth(1000.0 * b.Soldier.Size);   // 首都の兵 1 人の給与 1000
         double perHead = b.Farm.AgeShare(16, 60);
-        double seatRead = Unit * HandRate(b.W, b.C, keep: false);   // 大きさ 0 の読みで読んだときの首都の兵 1 人の給与（国の比で薄まる）
+        double seatRead = (Unit + HandCadre(b.W, b.R, b.C)) * HandRate(b.W, b.C, keep: false);   // 大きさ 0 の読みで読んだときの首都の兵 1 人の給与（国の比で薄まる）
         Assert.True(seatRead < 900.0, $"前提：国の比で読むと首都の兵の給与が 900 を下回る盤面（{seatRead:R}）");
         b.Other!.EarnedPerMonth = new MoneyPerMonth(900.0 * perHead * b.Other.Size);   // 競う職＝兵の今の読みの 0.9 倍（新しい読みより上）
         double flow = 0.01 * b.Farm.Size;
@@ -146,7 +154,7 @@ public class SoldierVacancyFromZeroTests
         Instruments.Configure(dir, "*");
         Instruments.SelectTables("soldiervac_s");
         var sim = NewSim();
-        string uk; int zero = 0; double after = 0;
+        string uk; int zero = 0, fed = 0; double after = 0, rate = 0;
         try
         {
             Instruments.Phase(sim, Seed, "open");
@@ -162,6 +170,8 @@ public class SoldierVacancyFromZeroTests
                 if (s.Size <= 1e-9) zeroRegions.Add(s);
             }
             zero = zeroRegions.Count;
+            rate = HandRate(b.W, b.C, b.W.ConscriptionLaw >= ConscriptionLaw.Selective);   // (2199) 社会移動の頭の受け取りの比（手の式）
+            foreach (var r in b.W.Regions) if (RecruitWageLaborPriceTests.HandFood(r, b.C) > 0) fed++;
             Meritocracy.Step(b.W, b.C);
             foreach (var s in zeroRegions) after += s.Size;
             Instruments.Quarter(sim, Seed, 1);
@@ -184,6 +194,8 @@ public class SoldierVacancyFromZeroTests
             double Col(string n) { int i = Array.IndexOf(head, n); Assert.True(i >= 0, n); return double.Parse(row![i], System.Globalization.CultureInfo.InvariantCulture); }
             Assert.True(zero >= 1, "前提：大きさ 0 の兵の州が 1 つ以上");
             Assert.Equal(zero, (int)Col("zeroStart"));
+            Assert.True(rate > 0 && fed >= 1, $"前提：受け取りの比 {rate}・自給の値のある州 {fed}");
+            Assert.Equal(rate, Col("seatPayRate"), 9);
             Assert.Equal(after, Col("fillZeroK"), 9);
             Assert.True(Col("overfillZeroK") <= 1e-9, "空きを超えた埋まり");
             Assert.True(Col("eqN") >= 1, "前提：大きさが正の兵の州が 1 つ以上（英の他の州）");

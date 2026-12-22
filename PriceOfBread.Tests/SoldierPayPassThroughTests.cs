@@ -31,7 +31,7 @@ public class SoldierPayPassThroughTests
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            Military.RecruitWages(r, c, out double reg, out double kept);
+            Military.RecruitWages(r, c, out double reg, out double kept, out _);
             pay += r.Pops[r.SoldierPopIndex].Size * (keep ? kept : reg);
         }
         return pay;
@@ -83,18 +83,21 @@ public class SoldierPayPassThroughTests
     public void 共有した州の賃金の和から出る単価は直に呼んだ値とビットで同じ(ConscriptionLaw law)
     {
         var (w, c, _) = Board(law);
-        var memo = new double[3 * w.Regions.Count]; var have = new bool[w.Regions.Count];
+        var memo = new double[Military.PoolMemoWidth * w.Regions.Count]; var have = new bool[w.Regions.Count];
         double e0 = Military.EstablishmentOf(w, c, out double m0);
         double e1 = Military.EstablishmentOf(w, c, out double m1, null, out _, memo, have);
         Assert.Equal(Bits(e0), Bits(e1)); Assert.Equal(Bits(m0), Bits(m1));
-        int n = 0;
+        int n = 0, food = 0;
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             if (!have[ri]) continue;
-            n++;
-            foreach (bool keep in new[] { false, true })
-                Assert.Equal(Bits(Military.RecruitWage(w.Regions[ri], c, keep)), Bits(Military.RecruitWageOf(memo[3 * ri], memo[3 * ri + 1], memo[3 * ri + 2], keep)));
+            n++; int at = Military.PoolMemoWidth * ri;
+            if (memo[at + 3] > 0) food++;
+            Military.RecruitWages(w.Regions[ri], c, out double reg, out double kept, out double cash);
+            Military.RecruitWagesOf(memo[at], memo[at + 1], memo[at + 2], memo[at + 3], out double mReg, out double mKept, out double mCash);
+            Assert.Equal((Bits(reg), Bits(kept), Bits(cash)), (Bits(mReg), Bits(mKept), Bits(mCash)));
         }
         Assert.True(n >= 3, $"前提が崩れた：共有した州が {n}");
+        Assert.True(food >= 1, "前提が崩れた：自給の値のある州が無い（食の分の控えが見えない盤面）");
     }
 }

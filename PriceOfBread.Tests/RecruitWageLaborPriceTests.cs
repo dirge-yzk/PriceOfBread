@@ -38,12 +38,21 @@ public class RecruitWageLaborPriceTests
         return (a, h);
     }
 
-    /// <summary>試験の手の単価（規定の給与＝働き盛り 1 人あたり・keep＝頭数あたり）。</summary>
+    /// <summary>(2199) 試験の手の和：州の兵でない募集の 2 階級の POP が買わずに食べた分の値の和÷頭数（正の値だけ）。</summary>
+    internal static double HandFoodSum(Region r, Coefficients c)
+    {
+        double f = 0;
+        foreach (var p in r.Pops) if (Recruit(p, c) && p.SubsistenceValuePerMonth.Value > 0) f += p.SubsistenceValuePerMonth.Value;
+        return f;
+    }
+    internal static double HandFood(Region r, Coefficients c) { double h = HandPool(r, c).Heads; return h > 1e-9 ? HandFoodSum(r, c) / h : 0; }
+
+    /// <summary>試験の手の単価（規定の給与＝働き盛り 1 人あたり・keep＝頭数あたり）＋(2199) 食の分（頭数あたり）。</summary>
     internal static double HandUnit(Region r, Coefficients c, bool keep)
     {
         var (a, h) = HandPool(r, c);
         double d = keep ? h : a;
-        return d > 1e-9 ? HandBill(r, c) / d : 0;
+        return (d > 1e-9 ? HandBill(r, c) / d : 0) + HandFood(r, c);
     }
 
     static double RecruitEarned(Region r, Coefficients c)
@@ -68,7 +77,7 @@ public class RecruitWageLaborPriceTests
     }
 
     [Fact]
-    public void G2_州の労働の値段が2倍なら兵の給与の単価が2倍()
+    public void G2_州の労働の値段が2倍なら兵の給与の単価の代金の分が2倍()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
         double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
@@ -76,6 +85,7 @@ public class RecruitWageLaborPriceTests
         r.Markets[Catalog.LaborId].Price *= 2.0;
         r.Markets[Catalog.FarmLaborId].Price *= 2.0;
         double u1 = Military.RecruitWage(r, c), k1 = Military.RecruitWage(r, c, keep: true);
+        double s = HandFood(r, c); u0 -= s; k0 -= s; u1 -= s; k1 -= s;   // (2199) 食の分は労働の値段で動かない＝引いた残りが代金の分
         Assert.True(System.Math.Abs(u1 / u0 - 2.0) <= 1e-12, $"値段を 2 倍にして単価の比 {u1 / u0:R}（2 でない）");
         Assert.True(System.Math.Abs(k1 / k0 - 2.0) <= 1e-12, $"値段を 2 倍にして手当の比 {k1 / k0:R}（2 でない）");
     }

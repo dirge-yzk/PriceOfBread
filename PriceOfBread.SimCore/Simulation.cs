@@ -1642,22 +1642,22 @@ public sealed class Simulation
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
         World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
-        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数（Military.RecruitWage＝競り上がらない）。〔履歴 Simulation.cs#200〕
+        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。(2199) どちらにも募集の2階級の自給の値÷頭数を足す（Military.RecruitWages＝競り上がらない）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
         var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
-        var soldierRegularPay = new double[World.Regions.Count];   // soldierRegularPay〔履歴 Simulation.cs#201〕
-        double payFull = 0, regularFull = 0;
+        var soldierCashPay = new double[World.Regions.Count];   // 幹部の給与（質）の物差し＝(2199) 規定の給与のうち代金の分だけ（食の分は基本の給与が払う）。〔履歴 Simulation.cs#201〕
+        double payFull = 0, cashFull = 0;
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             var r = World.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
             double size = r.Pops[r.SoldierPopIndex].Size;
-            Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit);   // (1826) c246rw 単価＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）
-            soldierRegularPay[ri] = size * regularUnit;
-            soldierBasePay[ri] = keepPay ? size * keepUnit : soldierRegularPay[ri];
+            Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit, out double cashUnit);   // (1826) c246rw 単価＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）＋(2199) 自給の値÷頭数
+            soldierCashPay[ri] = size * cashUnit;
+            soldierBasePay[ri] = size * (keepPay ? keepUnit : regularUnit);
             payFull += soldierBasePay[ri];
-            regularFull += soldierRegularPay[ri];
+            cashFull += soldierCashPay[ri];
         }
         double soldierPayFill = payFull > 1e-9 ? milEnvelope / payFull : 1.0;
         if (!(soldierPayFill >= 0)) soldierPayFill = 0; else if (soldierPayFill > 1) soldierPayFill = 1;   // 否定形＝NaN は払わない側
@@ -1762,17 +1762,17 @@ public sealed class Simulation
                 if (Instruments.On) Instruments.AdminBase(World, r, nationPop);   // 計器（読むだけ）：行政の予算の基数（SpendableRevenue・官僚の居る州の人口の比と距離の割増）
                 // 注〔履歴 Simulation.cs#227〕
             }
-        // 幹部の給与（質）の物差しは規定の単価。〔履歴 Simulation.cs#228〕
-        double trainNeed = regularFull * World.Coef.MilitaryCadrePayRatio;
+        // 幹部の給与（質）の物差しは規定の単価の代金の分。〔履歴 Simulation.cs#228〕
+        double trainNeed = cashFull * World.Coef.MilitaryCadrePayRatio;
         double trainClaim = Math.Min(Math.Max(0, equipRoom - equipClaimNat), trainNeed);
-        double trainShare = regularFull > 1e-9 ? trainClaim / regularFull : 0;   // 規定の給与の満額1あたりの幹部の給与
+        double trainShare = cashFull > 1e-9 ? trainClaim / cashFull : 0;   // 代金の分の満額 1 あたりの幹部の給与（＝MilitaryTrainingFill×MilitaryCadrePayRatio）
         if (!(trainShare >= 0)) trainShare = 0;
         World.MilitaryTrainingFill = trainNeed > 1e-9 && trainClaim >= 0 ? trainClaim / trainNeed : 0;
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             var r = World.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
-            r.SoldierPayBudget = soldierBasePay[ri] * soldierPayFill + soldierRegularPay[ri] * trainShare;   // 請求（r を掛ける前）。〔履歴 Simulation.cs#229〕
+            r.SoldierPayBudget = soldierBasePay[ri] * soldierPayFill + soldierCashPay[ri] * trainShare;   // 請求（r を掛ける前）。〔履歴 Simulation.cs#229〕
             World.LastSoldierPayPerMonth += new MoneyPerMonth(r.SoldierPayBudget);   // 請求書（形が先・金が後 段0）
         }
         World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕

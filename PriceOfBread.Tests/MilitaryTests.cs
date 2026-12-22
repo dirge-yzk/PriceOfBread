@@ -367,7 +367,7 @@ public class MilitaryTests
                             var a = (double[])p.Ages.Clone();
                             for (int k = 0; k < a.Length; k++) a[k] *= 0.5;
                             a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
-                            p.Ages = a; p.Size *= 2;
+                            p.Ages = a; p.Size *= 2; p.SubsistenceValuePerMonth = new MoneyPerMonth(2 * p.SubsistenceValuePerMonth.Value);   // (2199) 食べる口が増えれば自給の値も同じ比で増える＝食の分は頭数あたりで同じ
                         }
             return (Military.RecruitWage(cap, c), Military.EstablishmentOf(w, c, out _));
         }
@@ -1172,25 +1172,31 @@ public class MilitaryTests
     }
 
     /// <summary>★(155) 軍事費の吸い込みの順＝給与・糧食 → 装備（全4段の必要額まで）→ 質（幹部の給与＝規定の給与の満額×MilitaryCadrePayRatio まで）→ 使い切れない分は請求しない。
-    /// 盤面＝仏の双子（1四半期の後に係数だけ替えて1か月）：(i) 器が大きい・幹部 1＝訓練の充足 1・兵士の給与の請求＝(ii) の2倍／(ii) 幹部 0＝訓練 0／(iii) 器がほぼ0＝装備も訓練も0／
+    /// 盤面＝仏の双子（1四半期の後に係数だけ替えて1か月）：(i) 器が大きい・幹部 1＝訓練の充足 1・兵士の給与の請求＝(ii)＋兵数×代金の分の単価（(2199) 食の分は幹部に付かない・旧＝ちょうど2倍）／(ii) 幹部 0＝訓練 0／(iii) 器がほぼ0＝装備も訓練も0／
     /// (iv) 器が大きい・幹部 1e15（質の必要額が器を超える）＝装備は (ii) と同じ（質は装備の後）。⚠突然変異「質を装備より先に」「幹部の給与を兵士の給与へ足さない」で赤。
-    /// ★(161)：盤面は志願制（兵卒の給与＝規定の給与＝幹部の給与の物差し＝(i) が (ii) の2倍）。</summary>
+    /// ★(161)：盤面は志願制（兵卒の給与＝規定の給与・幹部の給与の物差しはその代金の分）。</summary>
     [Fact]
     public void 軍事費の器は給与から装備から質の順に吸われ使い切れない分は請求しない()
     {
-        (double pay, double equip, double train, double env) Arm(double envShare, double cadre)
+        (double pay, double equip, double train, double env, double cash) Arm(double envShare, double cadre)
         {
             var sim = France155(); var w = sim.World; var c = w.Coef;
-            w.ConscriptionLaw = ConscriptionLaw.Volunteer; w.Policy.ConscriptionLaw = ConscriptionLaw.Volunteer;   // ★(161) 志願制＝兵卒と幹部の単価が同じ規定の給与（徴兵制の手当は「徴兵制の兵卒の給与は…」の番人）・施行の目標も同じ法（月の施行が戻さない）
+            w.ConscriptionLaw = ConscriptionLaw.Volunteer; w.Policy.ConscriptionLaw = ConscriptionLaw.Volunteer;   // ★(161) 志願制＝兵卒と幹部の代金の分が同じ単価（徴兵制の手当は「徴兵制の兵卒の給与は…」の番人）・施行の目標も同じ法（月の施行が戻さない）
             c.MilitaryEnvelopeShare = new Share(envShare); c.MilitaryCadrePayRatio = cadre;
-            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
-            return (w.LastSoldierPayPerMonth.Value, w.LastMilitaryClaimPerMonth.Value, w.MilitaryTrainingFill, Military.EnvelopeOf(w, c));
+            for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
+            sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次まで＝請求が読む作り手と市場
+            double cash = 0;   // (2199) 幹部の給与の満額の手の和＝兵数×(規定の給与−食の分)
+            foreach (var r in w.Regions)
+                if (r.SoldierPopIndex >= 0) cash += r.Pops[r.SoldierPopIndex].Size * (RecruitWageLaborPriceTests.HandUnit(r, c, keep: false) - RecruitWageLaborPriceTests.HandFood(r, c));
+            sim.StepDayClose(); w.FlushLog();
+            return (w.LastSoldierPayPerMonth.Value, w.LastMilitaryClaimPerMonth.Value, w.MilitaryTrainingFill, Military.EnvelopeOf(w, c), cash);
         }
         var i = Arm(1e9, 1.0); var ii = Arm(1e9, 0.0); var iii = Arm(1e-12, 1.0); var iv = Arm(1e9, 1e15);   // (iv) 質の必要額が器より大きい
         Assert.True(ii.pay > 0 && ii.equip > 0, $"前提が崩れた：給与 {ii.pay}・装備 {ii.equip}");
         Assert.Equal(1.0, i.train);
         Assert.Equal(0.0, ii.train);
-        Assert.True(Math.Abs(i.pay - 2 * ii.pay) <= 1e-9 * i.pay, $"幹部の給与が兵士の給与の請求に入らない（{i.pay} vs 2×{ii.pay}）");
+        Assert.True(i.cash > 0 && i.cash < ii.pay, $"前提が崩れた：代金の分の満額 {i.cash}（基本の給与 {ii.pay} は食の分だけ大きい）");
+        Assert.True(Math.Abs(i.pay - (ii.pay + i.cash)) <= 1e-9 * i.pay, $"幹部の給与が兵士の給与の請求に入らない（{i.pay} vs {ii.pay}＋{i.cash}）");
         Assert.True(Math.Abs(i.equip - ii.equip) <= 1e-9 * ii.equip, "幹部の給与で装備が変わった（装備は質より先）");
         Assert.True(Math.Abs(iv.equip - ii.equip) <= 1e-9 * ii.equip, $"質の必要額が大きいと装備が削られた（{ii.equip} → {iv.equip}）＝質が装備より先");
         Assert.True(iii.equip <= 1e-9 * ii.equip && iii.train <= 1e-9, $"器がほぼ0 なのに装備 {iii.equip}・訓練 {iii.train} を請求した（給与が先）");
@@ -1891,8 +1897,9 @@ public class MilitaryTests
                 if (r.SoldierPopIndex < 0) continue;
                 double n = r.Pops[r.SoldierPopIndex].Size;
                 double kw = Military.RecruitWage(r, c, keep: true), rw = Military.RecruitWage(r, c);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
+                double cash = rw - RecruitWageLaborPriceTests.HandFood(r, c);   // (2199) 幹部の給与は規定の給与のうち代金の分だけ（食の分は基本の給与が払う）
                 k += n * kw; g += n * rw;
-                e += n * ((conscript ? kw : rw) + cadre * rw);
+                e += n * ((conscript ? kw : rw) + cadre * cash);
             }
             sim.StepDayClose(); w.FlushLog();   // 30日目の締め＝月の決算（予算が立つ）
             return (w.LastSoldierPayPerMonth.Value, e, k, g, w.MilitaryTrainingFill);
@@ -1917,12 +1924,12 @@ public class MilitaryTests
     {
         var w = France155().World; var c = w.Coef;
         c.MaxSoldierFraction = new Share(1e9);   // 人口の側を外す
-        double earn = 0, heads = 0, wa = 0;
+        double earn = 0, heads = 0, wa = 0, food = 0;   // (2199) food＝自給の値の和（どちらの法でも÷頭数で足す）
         foreach (var r in w.Regions)
         {
             if (!(Military.RegionManpower(r, c) > 0)) continue;
             earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
-            var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); heads += h; wa += a;
+            var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); heads += h; wa += a; food += RecruitWageLaborPriceTests.HandFoodSum(r, c);
         }
         double env = Military.EnvelopeOf(w, c);
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
@@ -1930,19 +1937,19 @@ public class MilitaryTests
         w.ConscriptionLaw = ConscriptionLaw.Selective;
         double estS = Military.EstablishmentOf(w, c, out _);
         Assert.True(estV > 0 && env > 0 && heads > wa, $"前提が崩れた：定員 {estV}・器 {env}・頭数 {heads}・働き盛り {wa}");
-        double equip = env / estV - earn / wa;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
-        double expectS = env / (earn / heads + equip);
+        double equip = env / estV - earn / wa - food / heads;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
+        double expectS = env / (earn / heads + food / heads + equip);
         Assert.True(estS > estV, $"徴兵制の定員 {estS} が志願制 {estV} より大きくない");
         Assert.True(Math.Abs(estS - expectS) <= 1e-9 * expectS, $"徴兵制の定員 {estS} ≠ 器÷(手当＋装備) {expectS}");
     }
 
     /// <summary>★(163) 合流（(161) の反証役の指摘 va#3）：徴兵制の兵卒の手当（<see cref="Military.RecruitWage"/> の keep）は徴募の母数の**頭数あたり**＝世帯の子供の数で動く
     /// （(140) が外した依存を徴兵制の兵卒にだけ戻した＝AI の推奨・作者への確認）。規定の給与（働き盛り1人あたり）は動かない。盤面＝(140) の番人と同じ（仏の首都の農民と都市労働者の頭数を倍にし、
-    /// 増えた分を全て0〜9歳に置く＝働き盛りの人数と所得は同じ）＝手当はちょうど半分・規定の給与は同じ。⚠突然変異「手当も働き盛りで割る」で赤。</summary>
+    /// 増えた分を全て0〜9歳に置く＝働き盛りの人数と所得は同じ）＝手当の代金の分はちょうど半分・(2199) 食の分（自給の値も倍）と規定の給与は同じ。⚠突然変異「手当も働き盛りで割る」で赤。</summary>
     [Fact]
     public void 徴兵制の兵卒の手当は徴募の母数の頭数あたりで子供が増えると下がり規定の給与は動かない()
     {
-        (double keep, double regular) Arm(bool children)
+        (double keep, double regular, double food) Arm(bool children)
         {
             var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
             sim.Run(1);
@@ -1955,15 +1962,16 @@ public class MilitaryTests
                         var a = (double[])p.Ages.Clone();
                         for (int k = 0; k < a.Length; k++) a[k] *= 0.5;
                         a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
-                        p.Ages = a; p.Size *= 2;
+                        p.Ages = a; p.Size *= 2; p.SubsistenceValuePerMonth = new MoneyPerMonth(2 * p.SubsistenceValuePerMonth.Value);   // (2199) 食べる口が増えれば自給の値も同じ比で増える
                     }
-            return (Military.RecruitWage(cap, c, keep: true), Military.RecruitWage(cap, c));
+            return (Military.RecruitWage(cap, c, keep: true), Military.RecruitWage(cap, c), RecruitWageLaborPriceTests.HandFood(cap, c));
         }
         var a0 = Arm(false); var a1 = Arm(true);
         Assert.True(a0.keep > 0 && a0.regular > 0, $"前提が崩れた：手当 {a0.keep}・規定の給与 {a0.regular}");
         Assert.True(a0.keep < a0.regular, $"前提が崩れた：頭数あたりの手当 {a0.keep} が働き盛り1人あたりの規定の給与 {a0.regular} 以上");
         Assert.True(Math.Abs(a1.regular - a0.regular) <= 1e-9 * a0.regular, $"子供が増えると規定の給与が動いた（{a0.regular} → {a1.regular}）");
-        Assert.True(Math.Abs(a1.keep - 0.5 * a0.keep) <= 1e-9 * a0.keep, $"頭数が倍になっても手当が半分にならない（{a0.keep} → {a1.keep}）");
+        Assert.True(a0.food > 0, "前提が崩れた：食の分が 0");
+        Assert.True(Math.Abs((a1.keep - a0.food) - 0.5 * (a0.keep - a0.food)) <= 1e-9 * a0.keep, $"頭数が倍になっても手当の代金の分が半分にならない（{a0.keep} → {a1.keep}・食の分 {a0.food}）");   // (2199) 食の分は同じ
     }
 
     /// <summary>★(163) 合流（(162) の反証役の指摘 vb#1＝戦時の装備の追随を差し戻した）：交戦中の月の予算で、装備の上限（給与の後に残る器＝MilitaryBudgetCeiling）は
