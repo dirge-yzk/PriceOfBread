@@ -1,0 +1,11 @@
+== M3 MilitaryStageMin を 0 にする
+  失敗 PriceOfBread.Tests.MilitaryStageMinTests.段1は置けて段0は軍事費になしは無いで拒まれる [2 s]
+  失敗 PriceOfBread.Tests.MilitaryStageMinTests.軍事費の段は1から4で_0は1へ寄る [7 ms]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M4 旧の名 UnrestSatisfactionThreshold を戻す
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [2 s]
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M5 FiscalCatalog の LevelBase を 0 に
+  失敗 PriceOfBread.Tests.FiscalPopDiscoveryTablesTests.段の押し釦_レバーは5段で最上段が最大_書き込みは目標の欄へ届き_軸の無い行は吹き出しを出さない [904 ms]
+失敗!   -失敗:     1、合格:    18、スキップ:     0、合計:    19、期間: 12 s - PriceOfBread.Tests.Ui.dll (net10.0)
+done
