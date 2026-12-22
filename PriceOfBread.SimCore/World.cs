@@ -296,7 +296,7 @@ public sealed class World
     public bool WomenSuffrage => WomenRights >= WomenRightsLaw.Suffrage;
     public double LastRuleCut { get; internal set; }          // 月の値（Fiscal.Step が書き、読み手は Fiscal.cs・PolicyPreferences.cs と計器 rule_s）〔履歴 World.cs#56〕
     /// <summary>
-    /// 診断（読むだけ）＝予算表の実効が読む （旧は画面が税率×課税ベース×漏れを自前で計算し、課税への同意・身分の免税・払える割合を落としていた）。〔履歴 World.cs#57〕
+    /// 月の税収の内訳（書き手 Fiscal.Step・読み手は画面の予算表の実効 FiscalTables と計器 InstrumentsCenter・InstrumentsLandsale）（旧は画面が税率×課税ベース×漏れを自前で計算し、課税への同意・身分の免税・払える割合を落としていた）。〔履歴 World.cs#57〕
     /// </summary>
     public MoneyPerMonth LastTaxIncomePerMonth { get; internal set; }
     public MoneyPerMonth LastTaxProgressivePerMonth { get; internal set; }
