@@ -54,10 +54,10 @@ public class FranceTests
         sim.World.Coef.InfraBudgetScale = 0;   // 建設＋保存の機構を検証＝上下水道(#4)の素材競合（鋼/セメントを奪う）とは直交なので隔離
         double base0 = sim.World.BaseMoney.Value;
         sim.Run(40);                                   // 助走（経済が回り資本家に貯蓄が貯まる）
-        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅い＝州 0 の着工の採算が床の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存と民営化の検査は同じ
+        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅い＝州 0 の建材の採算率が 0.15 の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存と民営化の検査は同じ
         int extra = 0;
-        while (World.ConstructionAfford(sim.World, sim.World.Regions[0]) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
-        Assert.True(World.ConstructionAfford(sim.World, sim.World.Regions[0]) >= sim.World.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
+        while (World.ConstructionAfford(sim.World.Regions[0], sim.World.Coef) < 0.15 && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(sim.World.Regions[0], sim.World.Coef) >= 0.15, $"前提：建材の採算率が 0.15 の上に戻らない（{extra} 四半期）");
         Assert.True(sim.World.BuildFactory(0, Catalog.SteelId), "国営工場（鋼）を着工できない");
         var p = World.FindFactory(sim.World.Regions[0], Catalog.SteelId)!;   // エンジンの着工が掴むのと同じ1本（鋼は坩堝鋼/ベッセマーの2本立て＝World.FindFactory）
         Assert.True(p.ConstructionLeft > 0, "着工後に建設中（ConstructionLeft>0）にならない");

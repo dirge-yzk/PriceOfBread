@@ -31,45 +31,15 @@ public class FactoryTierTests
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         double base0 = sim.World.BaseMoney.Value;
         sim.Run(40);
-        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、40 四半期では州 0 の着工の採算が床の下＝床の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存の検査は同じ
+        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、40 四半期では州 0 の建材の採算率が 0.15 の下＝0.15 の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存の検査は同じ
         int extra = 0;
-        while (World.ConstructionAfford(sim.World, sim.World.Regions[0]) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
-        Assert.True(World.ConstructionAfford(sim.World, sim.World.Regions[0]) >= sim.World.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
+        while (World.ConstructionAfford(sim.World.Regions[0], sim.World.Coef) < 0.15 && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(sim.World.Regions[0], sim.World.Coef) >= 0.15, $"前提：建材の採算率が 0.15 の上に戻らない（{extra} 四半期）");
         Assert.True(sim.World.BuildFactory(0, Catalog.SteelId), "着工できない＝テスト前提の破れ");
         var ex = Record.Exception(() => sim.Run(60));   // §11.6（保存・非負・財収支）が全ティックで保持
         Assert.Null(ex);
         Assert.True(Math.Abs(sim.World.BaseMoney.Value - base0 - sim.World.CumulativeTradeFlow.Value - sim.World.CumulativeGoldMinted.Value - sim.World.CumulativeFiatIssued.Value) < 1e-6 * base0,
             "工場建設の材料の決済で基礎貨幣保存が破れた");
-    }
-    /// <summary>着工の採算ゲート（<see cref="Coefficients.FactoryStartAffordFloor"/>・2026-08-04）の番人。
-    /// ★生産タブの着工ボタンは2026-08-09からこの判定を**同じ関数・同じ定数**で写す（GameViewModel.Production の canBuild）。
-    ///   写す前は「押せる・押した・何も起きない」＝建材が高い期間だけ再現する無言の空クリックだった。
-    ///   ここで固定するのは「価格だけで決まる／拒否は副作用を残さない／相場が戻れば着工できる」の3点＝UI が第二の基準を持てない形。</summary>
-    [Fact]
-    public void 建材が高すぎる間は着工できない()
-    {
-        var sim = new Simulation(Fr(2025, 1.0, 1_000_000), new NullAgent());   // 重工業の建設費は素材相場依存＝厚い国庫（既存の国営工場テストと同じ前提）
-        sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
-        sim.Run(40);
-        // (1606) ㊴ 盤面の前提（軌道に依る）：〈平常の相場〉の時点まで進める（最大 20・旗 SlotWear 0 では 0 回）。判定の 3 点（価格だけで決まる・拒否は副作用を残さない・相場が戻れば着工できる）は同じ
-        int extra = 0;
-        while (World.ConstructionAfford(sim.World) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
-        var w = sim.World;
-        var r = w.Region;
-        var c = w.Coef;
-        var bn = EconomyStep.BundleOf(r, c);   // ★(555) 今の建設の束の財（既定は建造物＋機械の 2 枠・旗 0 なら鋼・機械・セメント・製材）。枠の重なりは Distinct で 1 回だけ動かす
-        int[] mats = new[] { bn.G0, bn.G1, bn.G2, bn.G3 }.Distinct().ToArray();
-        Assert.True(World.ConstructionAfford(w) >= new Coefficients().FactoryStartAffordFloor, "平常の相場で採算が半減点を割っている＝テスト前提の破れ");
-        Assert.True(w.BuildFactory(0, Catalog.SteelId), "平常の相場で着工できない＝テスト前提の破れ");
-        var p = World.FindFactory(r, Catalog.SteelId);   // 同上＝着工した生産者そのものを掴む（別の生産者の ConstructionLeft を0にしても枝は外れない）
-        Assert.NotNull(p);
-        p!.ConstructionLeft = 0;                                   // 「建設中」の枝を外し、採算ゲートだけを単離する
-        foreach (int id in mats) r.Markets[id].Price *= 10.0;       // 建材束を参照の半減点（FactoryBuildPriceCeil=2.5）の遥か上へ
-        Assert.True(World.ConstructionAfford(w) < new Coefficients().FactoryStartAffordFloor);
-        Assert.False(w.BuildFactory(0, Catalog.SteelId), "建材が高騰しても着工できる＝ゲートが死んでいる");
-        Assert.Equal(0.0, p.ConstructionLeft);                      // 拒否は副作用を残さない（UI が false を受けても世界は不変）
-        foreach (int id in mats) r.Markets[id].Price /= 10.0;       // 相場が戻れば着工できる＝判定は価格だけに依存する
-        Assert.True(w.BuildFactory(0, Catalog.SteelId));
     }
 
     [Fact]
@@ -229,19 +199,17 @@ public class FactoryTierTests
         Assert.True(Array.IndexOf(rA.StateSites!, q) >= 0, "BuiltScale の書き込みで印が立っていない（国営持分の請求の一覧が古い）");
     }
 
-    /// <summary>★着工の門は建てる州の建材の価格を読む（2026-09-30 処理の一元化 段4e K）＝旧は首都州の価格を読んで別の州に建てた
-    /// （工事の進捗・材料・巨大建造物の見積りは建てる州を読んでいた＝門だけ首都）。盤面＝仏（多州の世界）・首都と首都でない州 k の両方で着工できる財 g。
-    /// k の建材だけを10倍＝k は「建材が高すぎる」で着工できず首都はできる／首都の建材だけを10倍＝k はできる。⚠突然変異「首都州の価格を読む」で赤。</summary>
+    /// <summary>★工事の進みは建てる州の建材の価格を読む（2026-09-30 処理の一元化 段4e K の番人・(2203) c339sb で着工の門が消えたので進みで見る）。盤面＝仏（多州の世界）・首都と首都でない州 k の両方で同じ財 g を着工し、
+    /// 建材を参照の値段に置いて 1 日進める。k の建材だけを 10 倍＝k の進みだけが遅くなる／首都の建材だけを 10 倍＝k の進みは変わらない。期待は手の式 1÷(1＋(倍率÷2.5)の 4 乗)。⚠突然変異「進みが首都州の価格を読む」で赤。</summary>
     [Fact]
-    public void 着工の門は建てる州の建材の価格を読む()
+    public void 工事の進みは建てる州の建材の価格を読む()
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
         var bn = EconomyStep.BundleOf(w.Regions[0], c);   // ★(555) 今の建設の束の財（既定は建造物＋機械）
         int[] mats = new[] { bn.G0, bn.G1, bn.G2, bn.G3 }.Distinct().ToArray();
-        // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：開幕の在庫の山（州ごとに 180 前後）は在庫の差 1−√(在庫÷目標) の木では 1 四半期で建材の値段を参照の 1 割前後へ下げる
-        // ＝10 倍にしても参照の近く＝〈建材が高すぎる〉の前提が崩れる。全ての州の建材の値段を参照の値段に置いてから組を探す（Assert と閾値は同じ）。
+        // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：開幕の在庫の山は 1 四半期で建材の値段を参照の 1 割前後へ下げる＝全ての州の建材の値段を参照の値段に置いてから組を探す
         int placed = 0;
         foreach (var rg in w.Regions) foreach (int id in mats) { rg.Markets[id].Price = Catalog.RefPrices[id]; placed++; }
         Assert.True(placed >= w.Regions.Count && w.Regions.Count >= 2, $"対照：建材の値段を置いた州×財 {placed}");
@@ -250,14 +218,20 @@ public class FactoryTierTests
             for (int gi = 0; gi < Catalog.Goods.Length; gi++)
                 if (w.CanBuildFactory(0, gi).Ok && w.CanBuildFactory(i, gi).Ok) { k = i; g = gi; break; }
         Assert.True(k > 0, "前提が崩れた：首都と別の州で同じ財を着工できる組が無い");
-        var rk = w.Regions[k]; var r0 = w.Regions[0];
-        foreach (int id in mats) rk.Markets[id].Price *= 10.0;
-        var (okK, why) = w.CanBuildFactory(k, g);
-        Assert.False(okK, "建てる州の建材が高騰しても着工できる＝門が首都を読んでいる");
-        Assert.Contains("建材", why);
-        Assert.True(w.CanBuildFactory(0, g).Ok, "首都の建材は平常なのに首都で着工できない");
-        foreach (int id in mats) { rk.Markets[id].Price /= 10.0; r0.Markets[id].Price *= 10.0; }
-        Assert.True(w.CanBuildFactory(k, g).Ok, "首都の建材の高騰で別の州の着工が止まる＝門が首都を読んでいる");
-        Assert.False(w.CanBuildFactory(0, g).Ok);
+        Assert.True(w.BuildFactory(k, g) && w.BuildFactory(0, g), "前提が崩れた：2 つの州で着工できない");
+        w.FiscalFundingRatio = new Share(1.0);
+        var pk = World.FindFactory(w.Regions[k], g)!; var p0 = World.FindFactory(w.Regions[0], g)!;
+        (double K, double Cap) Day(double mulK, double mulCap)   // 建材の値段を参照の何倍かに置いて 1 日進めた時の、2 つの工事の残りの減り
+        {
+            foreach (int id in mats) { w.Regions[k].Markets[id].Price = mulK * Catalog.RefPrices[id]; w.Regions[0].Markets[id].Price = mulCap * Catalog.RefPrices[id]; }
+            double a = pk.ConstructionLeft, b = p0.ConstructionLeft;
+            w.StepConstruction(1);
+            return (a - pk.ConstructionLeft, b - p0.ConstructionLeft);
+        }
+        const double at1 = 0.975039, at10 = 0.00389105;   // 手の式：1÷(1＋0.4^4)＝1÷1.0256・1÷(1＋4^4)＝1÷257
+        void Near(double want, double got, string what) => Assert.True(Math.Abs(got - want) < 1e-6, $"{what}：進み {got} は {want} のはず");
+        var d = Day(1, 1); Near(at1, d.K, "平常の州 k"); Near(at1, d.Cap, "平常の首都");
+        d = Day(10, 1); Near(at10, d.K, "k の建材が 10 倍の時の k"); Near(at1, d.Cap, "k の建材が 10 倍の時の首都");
+        d = Day(1, 10); Near(at1, d.K, "首都の建材が 10 倍の時の k"); Near(at10, d.Cap, "首都の建材が 10 倍の時の首都");
     }
 }

@@ -465,8 +465,8 @@ public class PlayHarnessTests
         var (sim, w, _, _, _) = Board();
         var (ri, gi) = FactorySite(w, wantFactory: true);
         string rn = w.Regions[ri].Name, gn = w.Region.Goods.First(g => g.Id == gi).Name;
-        // 着工の門を閉じる（床を極端に上げる）＝state は目標を置くが今月は動けない
-        w.Coef.FactoryStartAffordFloor = 1e9;
+        // 着工の門を閉じる（国庫を 0 にする＝初日の工賃が払えない）＝state は目標を置くが今月は動けない
+        w.SetTreasuryRaw(0);
         var why = w.CanBuildFactory(ri, gi);
         Assert.False(why.Ok);
         string s = PlayHarness.RunVerb(w, $"!state {rn} {gn} 1");

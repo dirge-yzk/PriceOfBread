@@ -77,7 +77,7 @@ public class StateSlotWearTests
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
         {
             int ri = w.Regions.IndexOf(r);
-            if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) continue;
+            if (World.ConstructionAfford(r, w.Coef) < 0.15) continue;
             foreach (var p in r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && p.ConstructionLeft <= 0 && Discovery.Gate(r, p) > 0).ToList())
             {
                 if (!ReferenceEquals(World.FindFactory(r, p.GoodId), p)) continue;

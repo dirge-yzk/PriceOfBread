@@ -1383,8 +1383,6 @@ public sealed class World
         if (p0.ConstructionLeft > 0) return (false, "既に建設中");
         if (!(Discovery.Gate(r0, p0) > 0)) return (false, "発見の門が閉じている");   // Discovery〔履歴 World.cs#231〕
         if (WarmupFrozen) return (false, "開始前");
-        double afford = ConstructionAfford(this, r0);   // 建てる州の建材の価格（段4e K）
-        if (afford < Coef.FactoryStartAffordFloor) return (false, $"建材が高すぎる(採算率{afford:P0}<床{Coef.FactoryStartAffordFloor:P0})");
         double pay0 = FactoryPayPerDay(goodId, Coef, out _) * BuildRatio(p0, Coef, r0.SlotsPlaced);   // (1953) 1 回の建設の比 ρ＝k÷u
         if (Treasury.Value < pay0) return (false, $"国庫不足(初日の労務費{pay0:F0})");
         return (true, "");
@@ -1436,7 +1434,6 @@ public sealed class World
         if (!(Discovery.Gate(r, p) > 0)) return false;                    // AI・プレイヤー・月次の再挑戦が通る唯一の着工の口〔履歴 World.cs#233〕
         // 新しい定数を1本も置かない。〔履歴 World.cs#234〕
         if (WarmupFrozen) return false;
-        if (ConstructionAfford(this, r) < Coef.FactoryStartAffordFloor) return false;   // 建てる州の建材の価格（段4e K）
         double payPerDay = FactoryPayPerDay(goodId, Coef, out double days) * BuildRatio(p, Coef, r.SlotsPlaced);   // 工賃ぶん×ρ（残りの材料は建設中にEconomyStepが同じ ρ で市場から買う）
         if (Treasury.Value < payPerDay) return false;                         // 初日の労務費すら払えない
         p.ConstructionLeft = days;                                        // 着工（即時には立たない・日数で数える）
@@ -1461,7 +1458,7 @@ public sealed class World
         if (!(cpuNow >= 0)) return 0;
         var fs = Catalog.FactorySpec(p.GoodId);
         double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
-        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * c.FactoryBuildAfford(cpuNow, cpuRef);   // AccumulateFactoryBuild の u と同じ式
+        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * ConstructionAfford(r, c);   // AccumulateFactoryBuild の u と同じ式
         double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比
         return material;
     }
@@ -1469,9 +1466,6 @@ public sealed class World
     public void StepConstruction(int days = 1)
     {
         if (WarmupFrozen) return;   // ★助走は暦が進まない＝工事も進まない（着工も BuildFactory 側で止めてあるので、通常は工事中の棟が無い＝空回り防止と、ロード済み盤面で助走した場合の保険）
-        int ng = Catalog.Goods.Length;
-        bool hasConsMarkets = Coef.SteelGoodId < ng && Coef.MachineGoodId < ng && Coef.CementGoodId < ng && Coef.LumberGoodId < ng;
-        double cpuRef = hasConsMarkets ? EconomyStep.BundleRef(Coef) : 0;   // 参照束価格＝係数×参照価格のみ＝州ループ不変
         var cost = Cost;   // 計算量の台帳（診断・この国の台帳＝並列の日次相でも国ごと）
         List<Pop>? labor = null; List<double>? unit = null;   // 労務費の受け手1人の並び（使い回す＝棟ごとに確保しない）
         foreach (var r in Regions)
@@ -1484,13 +1478,7 @@ public sealed class World
             if (!building) continue;   // 工事中の棟が無い州は採算率（Math.Pow）を評価しない
             // 素材束（鋼・機械・セメント・製材）の高騰では建設を**崖でなく連続に絞る**（採算の連続判断）。進捗は採算率に比例した日数で進む
             // ＝材料が半減点を超えるほど工事がゆっくりになり、需要減→価格低下で自然に律速（停止/再開のオン・オフ振動を排除）。
-            // 建設材の市場を持つ完全連鎖の世界のみ（最小テスト世界＝財が少なく該当 id が無い場合は満額で進む）。
-            double buildAfford = 1.0;
-            if (hasConsMarkets && Coef.SteelGoodId < r.Markets.Length && Coef.MachineGoodId < r.Markets.Length && Coef.CementGoodId < r.Markets.Length && Coef.LumberGoodId < r.Markets.Length)
-            {
-                double cpuNow = EconomyStep.BundleCost(r, Coef);   // 建設の資材の束の1本（建てる州の価格）
-                buildAfford = Coef.FactoryBuildAfford(cpuNow, cpuRef);   // buildAfford〔履歴 World.cs#239〕
-            }
+            double buildAfford = ConstructionAfford(r, Coef);   // buildAfford〔履歴 World.cs#239〕
             if (buildAfford <= 1e-9) continue;
             foreach (var p in sites)   // 一覧は配列の写し＝完成で ConstructionLeft が0になると印が立ち次の呼び出しで作り直す（この呼び出しの中の順は旧と同じ）
             {
@@ -1526,18 +1514,14 @@ public sealed class World
     // UI は Policy.InterestRateTarget を Display の FiscalTables の Lever から直に書く（上限は FiscalTables の InterestCeil）＝経路は1本で足りる。〔履歴 World.cs#244〕
 
     /// <summary>
-    /// ★私的な工場建設が既に使っている判断と**同じ関数**＝国家だけが相場を無視して買い漁る非対称を消す。〔履歴 World.cs#245〕
+    /// 国営の工事の採算率（0〜1）＝建てる州の資材の束の今の費用÷参照の費用から決まる 1 本。工事の進みと工賃の払い（<see cref="StepConstruction"/>）・材料の月の費用の見込み（<see cref="ConstructionMaterialPerMonth(Region, Producer, Coefficients)"/>）・
+    /// 材料の月の買い（EconomyStep.AccumulateFactoryBuild）・国の請求の工賃（Simulation.AddStateClaim）が同じ値を読む。物価水準は掛けない。資材の市場が州に無い最小の世界は 1（満額で進む）。0 は 0 のまま返す（工事が止まる）。例外＝1e-9 以下で 0 でない間（束が参照の約 445 倍を超えた時）は、進みと工賃だけ 0 で、材料と請求は満額の 10 億分の 1 以下が残る。〔履歴 World.cs#245〕〔履歴 World.cs#246〕
     /// </summary>
-    public static double ConstructionAfford(World w, Region? region = null)
+    public static double ConstructionAfford(Region r, Coefficients c)
     {
-        var r = region ?? w.Region;
-        var c = w.Coef;
         int sg = c.SteelGoodId, mg = c.MachineGoodId, cg = c.CementGoodId, lg = c.LumberGoodId;
         if (sg >= r.Markets.Length || mg >= r.Markets.Length || cg >= r.Markets.Length || lg >= r.Markets.Length) return 1.0;
-        double now = EconomyStep.BundleCost(r, c);   // 建設の資材の束の1本
-        double refp = EconomyStep.BundleRef(c) * Math.Max(r.PriceLevel, 1e-9);   // refp〔履歴 World.cs#246〕
-        double a = c.FactoryBuildAfford(now, refp);
-        return a > 0 && a <= 1 ? a : 1.0;   // ⚠否定形＝NaN は絞らない（fail-open。ここで0にすると投資が静かに死ぬ）
+        return c.FactoryBuildAfford(EconomyStep.BundleCost(r, c), EconomyStep.BundleRef(c));
     }
 
     /// <summary>
@@ -2052,7 +2036,7 @@ public sealed class World
 
     /// <summary>国営工場カウンターの設定（0..<see cref="Coefficients.StateTargetMax"/>）。
     /// ★これは「意志」であって「実現」ではない＝目標を上げただけで無から工場は湧かない
-    ///   （速度は既存のゲート＝国庫の日次工賃・建材の採算 <see cref="ConstructionAfford"/>・技術ゲートが決める）。
+    ///   （着工は国庫の初日の工賃と発見の門、速さは建材の採算 <see cref="ConstructionAfford"/> と国の支払い率が決める）。
     /// 設定した瞬間に1歩だけ試す＝押した手応えが同じ日に返る。以後の再挑戦は <see cref="StepStateTargets"/> が月次で行う。
     /// ★AIも同じこの動詞を呼ぶ（UtilityAgent）＝プレイヤー専用の経路もAI専用の経路も作らない。</summary>
     public bool SetStateTarget(int regionIndex, int goodId, int target)

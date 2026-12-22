@@ -87,7 +87,6 @@ public class StatePendingBuildTests
     {
         var bd = Board(0.5, 4.0);
         Assert.False(bd.w.WarmupFrozen, "前提：助走の凍結の外");
-        Assert.True(World.ConstructionAfford(bd.w, bd.rg) >= bd.w.Coef.FactoryStartAffordFloor, "前提：建材の門が開く");
         bd.w.StepStateTargets();
         Assert.True(bd.A.ConstructionLeft > 0, "待ちの A が着工しない");
     }

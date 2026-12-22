@@ -27,7 +27,7 @@ public class StateBuildOrderTests
             {
                 var p = World.FindFactory(r, g);
                 if (p is null || p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;
-                if (!r.SlotsPlaced || !FactoryEquipment.Eligible(p) || World.ConstructionAfford(w, r) < c.FactoryStartAffordFloor || !(p.Scale > 0)) { ok = false; break; }
+                if (!r.SlotsPlaced || !FactoryEquipment.Eligible(p) || World.ConstructionAfford(r, c) < 0.15 || !(p.Scale > 0)) { ok = false; break; }
                 cs.Add((r, p));
             }
             if (ok && cs.Count > 0) { cands = cs; good = g; }
@@ -83,7 +83,7 @@ public class StateBuildOrderTests
         Region? rg = null; Producer? a = null, b = null;
         foreach (var r in w.Regions)
         {
-            if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) continue;
+            if (World.ConstructionAfford(r, w.Coef) < 0.15) continue;
             var ok = r.Producers.Where(p => p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p) && !p.Bankrupt
                 && Discovery.Gate(r, p) > 0 && ReferenceEquals(World.FindFactory(r, p.GoodId), p)).ToList();
             if (ok.Count < 2) continue;
@@ -164,7 +164,6 @@ public class StateBuildOrderTests
         }
         Producer? Pick(Region r, int g)
         {
-            if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) return null;
             var p = World.FindFactory(r, g);
             return p is not null && p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p) && !p.Bankrupt && Discovery.Gate(r, p) > 0 ? p : null;
         }
@@ -227,7 +226,6 @@ public class StateBuildOrderTests
         open = open.Where(p => p.BuiltScale >= FactoryEquipment.UnitSeats(p, c, true)).ToList();
         Assert.True(open.Count >= 1, "前提：置いた後に 1 棟以上の国営の持分（対照の件数）" + open.Count);
         w.SetTreasuryRaw(1e12);
-        Assert.True(World.ConstructionAfford(w, r) >= c.FactoryStartAffordFloor, "前提：建材の採算");
         int frac = 0;
         var built0 = open.Select(p => p.BuiltScale).ToArray();
         foreach (var p in open)
@@ -321,7 +319,7 @@ public class StateBuildOrderTests
         sim.Run(1);
         foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
         {
-            if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) continue;
+            if (World.ConstructionAfford(r, w.Coef) < 0.15) continue;
             foreach (var p in r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && p.ConstructionLeft <= 0 && Discovery.Gate(r, p) > 0 && Nationalization.IsNationalized(p.GoodId, -1) && r.Producers.Count(q => q.GoodId == p.GoodId) == 1).ToList())   // 同じ財の作り手が 1 つ（他の作り手の接収の建て足しが同じ個体に載らない）
             {
                 if (!ReferenceEquals(World.FindFactory(r, p.GoodId), p)) continue;
