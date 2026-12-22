@@ -592,7 +592,7 @@ public sealed class TableView : UserControl
                 DispatchVerb(vb, (btn.FindAncestorOfType<TableView>()?.ConfirmVerb) ?? DefaultConfirm);
         }
 
-        // 選べる段は目標を置く。選べない段は押せない（理由は指を乗せた時に出す・作者の指示 2026-11-23「ポップアップではなくホバーで」）。
+        // 置ける段は目標を置く（今は通らない段も置ける＝施行の門が通るまで動かない）。置けない段（前提法・後退不能）は押せない（理由は指を乗せた時に出す・作者の指示 2026-11-23「ポップアップではなくホバーで」）。
         private static void OnStageClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
             if (sender is Button { Tag: (StageCell cell, int level) } && cell.CanSelect(level)) cell.Select(level);
@@ -621,11 +621,11 @@ public sealed class TableView : UserControl
                 btn.Content = st.Labels[i];
                 btn.Tag = (st, level);   // 最新の段の中身を持たせる
                 bool can = st.CanSelect(level);
-                string? why = can ? null : st.Why?.Invoke(level) is { Length: > 0 } w ? w : null;
-                btn.IsEnabled = can;   // 選べない段は押せない＝灰で出す
+                string? why = st.Why?.Invoke(level) is { Length: > 0 } w ? w : null;   // 今は通らない理由（置けるかに依らず読む）
+                btn.IsEnabled = can;   // 置けない段は押せない＝灰で出す（置けるが今は通らない段は普通の地で字の色だけ）
                 ToolTip.SetTip((Border)wp.Children[i], why);   // 理由は指を乗せた時だけ。押せない釦はヒントを出せないので外枠（透明の地＝指を受ける）に載せる（画面の作法）
                 btn.Classes.Set("blocked", !can);
-                int kind = can ? 0 : StageGate.BlockKind(why);   // 押せない理由の色分け：政治資本の不足＝琥珀・賛成不足＝赤（作者 2026-12-16）
+                int kind = StageGate.BlockKind(why);   // 今は通らない理由の色分け：政治資本の不足＝琥珀・賛成不足＝赤（作者 2026-12-16）
                 btn.Classes.Set("nocapital", kind == 1);
                 btn.Classes.Set("nosupport", kind == 2);
                 btn.Classes.Set("current", st.Current == level);

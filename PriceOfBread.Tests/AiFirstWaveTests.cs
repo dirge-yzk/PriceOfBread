@@ -426,7 +426,7 @@ public class AiFirstWaveTests
         int Cur() => axis == PolicyAxis.EducationLaw ? (int)w.EducationLaw : (int)w.WomenRights;
         int Target() => axis == PolicyAxis.EducationLaw ? (int)w.Policy.EducationLaw : (int)w.Policy.WomenRights;
         int cur = Cur();
-        bool tab = Government.GateInfo(w, axis, increasing: true, cur + 1).Ok;   // プレイヤーの法律タブ（LawRowVM.CanReachAndAfford）と同じ関数
+        bool tab = Government.GateInfo(w, axis, increasing: true, cur + 1).Ok;   // プレイヤーの法律タブ（StageGate.CanReachAndAfford＝今通るか）と同じ関数
         UtilityAgent.Apply(w, (UtilityAgent.Stance)stance);
         Assert.Equal(tab ? cur + 1 : cur, Target());   // AIだけが止まる門は無い（止まるのは法律タブでも押せない段だけ）
     }

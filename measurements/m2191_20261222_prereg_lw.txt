@@ -1,0 +1,25 @@
+事前登録 (2191) c336lw 画面の束の線甲：今は通らない法も目標に置ける・画面なしの命令の門を画面とそろえる
+出発 main c09e5df1f・枝 c336lw・設計 D:/PoB_work/spare_1205/root1222_uibundle.md 版 2 の線甲（§3）・作者の決め 台帳 A138 の 3〈通らない法もプレイヤーが目標に置ける〉。形の細部（段に寄せてから置く・幅の端）は〈AI の推奨・確認待ち〉。
+作業フォルダ D:/PoB_work/c336lw_work（作った物だけ消す）・worktree D:/PoB_work/wt_c336lw
+
+[1] 形（挙動の線ではない＝SimCore 0 行・世界の数は動かない）
+ - StageGate.CanPlace(w, axis, level, cur) を足す：今の段は真・軸なしは真・上げる向きで前提法の連なり（CanReach）が欠ければ偽・残りは次の 1 段が PlayText.IsPrereqStop（前提か後退不能）で止まる時だけ偽。賛成不足と政治資本の不足では置ける。
+ - StageGate.Make の CanSelect を CanPlace へ。Why と CanReachAndAfford は変えない（Why は〈今は通らない理由〉）。LawRowVM の Enabled と公開の関数を CanPlace へ。
+ - TableView：理由は置けるかに依らず Why を読み、色分けは BlockKind(why)。App.axaml の 2 つの選択子から :disabled を外す（色の値は同じ）。画面に文は足さない。
+ - 画面なしの命令（PlayHarness.ApplyKeyValue）：法・税・教育費・社会保障・軍事費は、要求の値から段を作り（実数は最寄りの段・同じ近さなら上）、画面と同じ CanPlace を通してから SetTarget で置く。断る時は何も書かない。置けるが今は通らない時は〈（今は通らない：理由）〉を添える。置いて読み戻すことはしない。
+ - 段の無い欄の幅：関税 TariffFloor〜FiscalTables.TariffCeil・政策金利 0〜InterestCeil と兌換維持中の錠（FiscalTables.InterestLeverEnabled を internal へ）・CoercionTarget 0〜CoercionMax・行政 0〜1（PlayFacts.LeverTop/ClampTo を LeverRange/ClampTo へ）。
+
+[2] 置き換える旧の規則と、それを固定する試験（grep）
+ - 旧：釦は CanReachAndAfford で止める（賛成不足・政治資本の不足の段も灰）。読み手の grep：LawRowVM.cs:21・:73・StageGate.cs:46・:60・TableView.cs:623〜630・App.axaml:530〜533・PoliticsTablesTests.cs:52・:83・AiFirstWaveTests.cs:429（注）・RevoltIgnitionTests.cs:1214・:1341（注）。
+ - 旧：画面なしの命令は門なしで置き、0〜1 に丸める。固定する試験：PlayHarnessTests.cs（決定行・SocialSecurityLaw・軍事費）・PlayHarnessTp1674Tests.cs（T18 の 2 本）。旧の読み手 LeverTop/ClampTo は PlayHarness.cs と PlayFacts.cs だけ（消す＝置き換えた）。
+ - 試験の書き換えは README §4 の〈規則を置き換える挙動の線〉の範囲：盤に 1 つ手前の段・官僚制度・政治の門を開けた盤を置く／平時の戦時軍事費は断る／所得税と関税を 0〜1 の輪から外し行政費を入れる（税は段へ寄せ・関税は画面の幅）。
+ - 他の線との重なり：Display の FiscalTables.cs は 1 語（private→internal）だけ。PlayHarness.cs は ApplyKeyValue だけ（近代化投資の行 :230〜:245 は触らない）。線乙（皆兵の 2.5 倍・窓の文）・近代化投資・§0 の残る非対称 1〜4・関税と政策金利の段の刻みは入れない。
+
+[3] 門（狙いの量）と足す試験・突然変異
+ - 新 PriceOfBread.Tests.Ui/PlaceBlockedLawTests.cs：1 政治資本の不足で置いた目標が AI（GateAllLawTargets）と同じ道で進み使った政治資本が一致・代価＝正味の支持の絶対値×0.5／2 賛成不足は置けて動かず門が開けば 1 段／3 前提の欠けた段・後退不能・平時の戦時軍事費は置けない／4 取り消し／5 税 2 段目の施行後の率が AI と同じ／6 画面なしの命令の前提不足は断って全欄元のまま・一致の輪（平時と交戦＋総動員）・軍事費の段寄せ・教育 None／7 関税と政策金利の端と兌換維持中の錠。
+ - 0 本なら赤の対照：CapitalBlockedLaws が空・賛成不足の盤が無い・断りが 1 つも無い輪。
+ - 突然変異（全て赤）：甲1 CanSelect を CanReachAndAfford へ戻す／甲2 CanPlace を常に真／甲3 StepLevel の政治の門を素通し／甲4 GateLaw の barred を ok の否定（AI だけ目標を消す）／甲5 軍事費だけ門を通さない／甲6 教育だけ段の照合を外す／甲7 断る前に SetTarget を呼ぶ／甲8 関税の端を 0〜1 へ／甲9 政策金利の錠を外す。台本は measurements/m2191_20261222_mutations_lw.py。
+ - 止める線：本体に 1 行でも差・試験 1 の段か使った政治資本が不一致・設計の表に無い既存の試験が 5 本超で赤・法の頁の作り直しが目に見えて遅い・画面の文が増える。
+
+[4] 腕 Z に渡す宣言：なし（SimCore 0 行）。--tests-delta は足した本数（試験の一覧で数える）。腕 Z は合流でまとめて 1 回。
+[5] 予言：開幕の英仏で押せる段は減らず、増えた段は全て BlockKind 1 か 2。置けるが今は通らない段の一覧と数は記録に書く。古い decision の控えを新しい木で再生すると、前提の足りない段・負の関税・0.75 超の関税・兌換維持中の政策金利で結果が変わる（再生は控えを作った版で・実装ログの素案に 1 行）。
