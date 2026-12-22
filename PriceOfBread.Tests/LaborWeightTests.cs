@@ -185,7 +185,7 @@ public class LaborWeightTests
         Assert.True(System.Math.Abs(expFm / expF - 1.0) > 0.02, "農民に m を掛けた形と見分けられない");
         Assert.InRange(gotF / expF, 0.99, 1.01);
         // 技師：重みと動力を読まない式のまま＝能力は対照の世界と同じ。(2210) c340lb 2 つの世界は最初の月から手作業の能力が違う（割る数が世界の重みで決まる）ので、
-        // 技師の人数が 1e-10 の桁で割れる＝丁度の一致は人数を通さない LaborBaseTests.B2 の技師の行（1e-12）が受け持ち、ここは 1e-6 で見る。
+        // 技師の人数（1.7e-10）と年齢の構成（4e-11）が割れる＝丁度の一致は世界を分けない LaborBaseTests.B2 の技師の行（1e-12）が受け持ち、ここは 1e-6 で見る。
         double gotE = Cap(rbb, Catalog.AdvLaborId) / Cap(ra, Catalog.AdvLaborId);
         Assert.InRange(gotE, 1.0 - 1e-6, 1.0 + 1e-6);
     }
