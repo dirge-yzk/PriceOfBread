@@ -1515,7 +1515,7 @@ public sealed class World
 
     /// <summary>
     /// 国営の工事の採算率（0〜1）＝建てる州の資材の束の今の費用÷参照の費用から決まる 1 本。工事の進みと工賃の払い（<see cref="StepConstruction"/>）・材料の月の費用の見込み（<see cref="ConstructionMaterialPerMonth(Region, Producer, Coefficients)"/>）・
-    /// 材料の月の買い（EconomyStep.AccumulateFactoryBuild）・国の請求の工賃（Simulation.AddStateClaim）が同じ値を読む。物価水準は掛けない。資材の市場が州に無い最小の世界は 1（満額で進む）。0 は 0 のまま返す（工事が止まる）。〔履歴 World.cs#245〕〔履歴 World.cs#246〕
+    /// 材料の月の買い（EconomyStep.AccumulateFactoryBuild）・国の請求の工賃（Simulation.AddStateClaim）が同じ値を読む。物価水準は掛けない。資材の市場が州に無い最小の世界は 1（満額で進む）。0 は 0 のまま返す（工事が止まる）。例外＝1e-9 以下で 0 でない間（束が参照の約 445 倍を超えた時）は、進みと工賃だけ 0 で、材料と請求は満額の 10 億分の 1 以下が残る。〔履歴 World.cs#245〕〔履歴 World.cs#246〕
     /// </summary>
     public static double ConstructionAfford(Region r, Coefficients c)
     {
