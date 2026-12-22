@@ -162,22 +162,31 @@ public class PlaceBlockedLawTests
     [Fact]
     public void 税_政治資本が足りない盤で2段目を置け_施行の後の率がAIの側と同じ()
     {
-        var st = FiscalCatalog.Stages.First(s => s.Key == nameof(NationPolicy.IncomeTaxTarget));
-        double one = Government.TaxValue(PolicyAxis.IncomeTax, 1), two = Government.TaxValue(PolicyAxis.IncomeTax, 2);
-        Assert.Equal(0.35 / 3.0, one, 9);   // 11.7%＝所得税の最上 35% の 3 分の 1（手の値）
-        World Make() { var w = NewWorld(NationConfig.Britain); w.TaxRate = new Share(one); w.Policy.IncomeTaxTarget = one; Capital(w, 1000); return w; }
+        // 土地税（イギリス・開幕の 1 段目）の 2 段目：正味の支持が負で代価がかかり、政治資本が使い切られた盤では理由が〈政治資本の不足〉になる
+        // （所得税・累進税は開幕のイギリスでは前提法で止まり、人頭税は代価 0＝どちらも政治資本の不足を試せない）
+        var st = FiscalCatalog.Stages.First(s => s.Key == nameof(NationPolicy.LandTaxTarget));
+        double one = Government.TaxValue(PolicyAxis.LandTax, 1), two = Government.TaxValue(PolicyAxis.LandTax, 2);
+        Assert.Equal(0.4 / 3.0, one, 9);   // 13.3%＝土地税の最上 40% の 3 分の 1（手の値）
+        World Make() { var w = NewWorld(NationConfig.Britain); w.LandTax = one; w.Policy.LandTaxTarget = one; Capital(w, 1000); return w; }
         var a = Make(); var b = Make();
         var cell = StageGate.Of(a, st);
+        Assert.Equal(1, st.Current(a));
         Assert.True(cell.CanSelect(2));
+        Assert.Equal(1, StageGate.BlockKind(cell.Why!(2)));   // 2 段目が今は通らない理由は政治資本の不足（旧の実装＝CanReachAndAfford のままでは CanSelect が偽になり赤）
         cell.Select(2);
         var saved = b.Policy.Clone();
-        b.Policy.IncomeTaxTarget = two;
+        b.Policy.LandTaxTarget = two;
         UtilityAgent.GateAllLawTargets(b, b.Policy);
-        double aiTarget = b.Policy.IncomeTaxTarget;
-        b.Policy.CopyFrom(saved); b.Policy.IncomeTaxTarget = aiTarget;
-        Assert.Equal(two, aiTarget, 12); Assert.Equal(two, a.Policy.IncomeTaxTarget, 12);
+        double aiTarget = b.Policy.LandTaxTarget;
+        b.Policy.CopyFrom(saved); b.Policy.LandTaxTarget = aiTarget;
+        Assert.Equal(two, aiTarget, 12); Assert.Equal(two, a.Policy.LandTaxTarget, 12);
         for (int i = 0; i < 4; i++) { Government.Step(a, a.Coef); Government.Step(b, b.Coef); }
-        Assert.Equal(b.TaxRate.Value, a.TaxRate.Value, 12);
+        Assert.Equal(one, a.LandTax, 12);   // 政治資本が足りない間は動かない
+        Assert.Equal(b.LandTax, a.LandTax, 12);
+        Capital(a, 0); Capital(b, 0);        // 政治資本が空けば、置いた目標へ AI と同じ道で進む
+        for (int i = 0; i < 4; i++) { Government.Step(a, a.Coef); Government.Step(b, b.Coef); }
+        Assert.True(a.LandTax > one, "政治資本が空いても土地税が動かない");
+        Assert.Equal(b.LandTax, a.LandTax, 12);
         Assert.Equal(b.MandateSpent, a.MandateSpent, 12);
     }
 
@@ -212,7 +221,7 @@ public class PlaceBlockedLawTests
             for (int i = 0; i < l.Stages.Length; i++)
             {
                 int lv = l.LevelBase + i;
-                bool can = StageGate.CanPlace(w, l.Axis, lv, l.Current(w));
+                bool can = StageGate.Of(w, l).CanSelect(lv);
                 var saved = w.Policy.Clone(); string before = Dump(saved);
                 string r = PlayHarness.ApplyKeyValue(w, $"{l.Name}={l.Stages[i]}");
                 Assert.True(!can == r.StartsWith("⚠"), $"{l.Name}={l.Stages[i]} → {r}");
@@ -223,7 +232,7 @@ public class PlaceBlockedLawTests
             for (int i = 0; i < s.Stages.Length; i++)
             {
                 int lv = s.LevelBase + i;
-                bool can = StageGate.CanPlace(w, s.Axis, lv, s.Current(w));
+                bool can = StageGate.Of(w, s).CanSelect(lv);
                 var saved = w.Policy.Clone(); string before = Dump(saved);
                 var probe = w.Policy.Clone(); s.SetTarget(probe, lv);
                 double val = Convert.ToDouble((typeof(NationPolicy).GetField(s.Key)?.GetValue(probe)) ?? typeof(NationPolicy).GetProperty(s.Key)!.GetValue(probe), CultureInfo.InvariantCulture);
@@ -244,8 +253,9 @@ public class PlaceBlockedLawTests
         var cfgs = new[] { NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France() };
         var sim = new MultiNationSim(cfgs, seed: 1789, cfg => ReferenceEquals(cfg, cfgs[0]) ? new NullAgent() : (INationAgent)new UtilityAgent());
         var w = sim.Nations[0].World; var me = w.SelfPower!; var foe = sim.Nations[1].World.SelfPower!;
-        me.Military = 2.0; foe.Military = 1.0; w.ExpansionWill = w.Coef.ExpansionWillCap;
-        Assert.Contains("開戦", PlayHarness.RunVerb(w, $"!invade {foe.Name}"));
+        me.Military = 2.0; foe.Military = 1.0; me.LandSurplus = 1e12;   // (2193) 膨張意欲は消え、侵略は陸の余りの門で予定され次の四半期の歩で実行される
+        Assert.Contains("次の四半期の歩で実行", PlayHarness.RunVerb(w, $"!invade {foe.Name}"));
+        PlayHarnessTests.DiplomacyQuarter(sim, me);
         w.Mobilized = true;
         Assert.True(w.AtWarNow && w.Mobilized, "前提が崩れた：交戦＋総動員の盤でない");
         return (sim, w);
