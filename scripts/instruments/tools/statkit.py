@@ -660,7 +660,7 @@ def _selftest_reader():
     # 0 の 209：落ちた段・和の行の無いファイルは値を使わず〈欠け〉に名を出す（照合の不一致にはしない）
     tb = 'Traceback (most recent call last):\n  File "x.py", line 1\nValueError: x\n'
     cases = (('natcount が Traceback だけ（和の行なし）', {'natcount.txt': tb}, 'natcount.txt', 'nation_default'),
-             ('natcount が和の行まで出た後に Traceback（段の rc の記録なし）', {'natcount.txt': '1\\t60\\t60\\t0\\t1\\n2\\t60\\t60\\t0\\t0\\n3\\t60\\t60\\t0\\t1\\nSUM\\t180\\t180\\t0\\t2\\n' + tb}, '（Traceback）', 'nation_default'),
+             ('natcount が和の行まで出た後に Traceback（段の rc の記録なし）', {'natcount.txt': '1\t60\t60\t0\t1\n2\t60\t60\t0\t0\n3\t60\t60\t0\t1\nSUM\t180\t180\t0\t2\n' + tb}, '（Traceback）', 'nation_default'),
              ('natcount の SUM の行だけ無い（段は rc=0）', {'natcount.txt': '1\t60\t60\t0\t1\n2\t60\t60\t0\t0\n3\t60\t60\t0\t1\n'}, 'SUM の行', 'nation_default'),
              ('stages.txt で natcount の rc が 0 でない', {'stages.txt': 'wars rc=0 a b\nnatcount rc=1 a b\n'}, '段 natcount の rc=1', 'nation_default'),
              ('stages.txt で stop1330 の rc が 0 でない（stop906 を読まない）', {'stages.txt': 'stop1330 rc=2 a b\n'}, '段 stop1330 の rc=2', 'uk_default'),
