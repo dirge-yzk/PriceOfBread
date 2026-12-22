@@ -3,11 +3,12 @@
 #         python -I -X utf8 scripts/instruments/c335zk/checkup.py --selftest
 # 読むもの：①成績表の割合の行の和（100% を超えた行と量）②同じ量を 2 か所に書く行どうしの差 ③物差し 七 ④物差し 八。
 # 画面の表（TradeTables.cs の輸出の世界シェアの分母など）は画面の側の件＝ここでは読まない（成績表の中の件と分けて報告に書く）。
-# 列の名は表の見出しから引く（無ければ止める）。国は開幕の行の名で引き、同定は nationIndex（変名で名が変わるため）。
+# 列の名は表の見出しから引く（無ければ止める）。国は開幕の行の名で引き、同定は pop_s の nationUid（(2215) 国の個体の通し番号）。
+# nation_s・region_s の nationIndex は Nations 上の今の位置で、国が消えると詰まって別の国を指す＝鍵に使わない。pop_s の（四半期・国の名）から nationUid を引く。
 import csv, glob, os, re, sys
 from collections import defaultdict
 
-OPEN_COLS = ('quarter', 'year', 'nationIndex', 'nation', 'populationK', 'realGdpPerYear', 'coreRegions', 'integratedRegions')
+OPEN_COLS = ('quarter', 'year', 'nation', 'populationK', 'realGdpPerYear', 'coreRegions', 'integratedRegions')
 POWERS = ('イギリス', 'フランス', 'プロイセン', 'オーストリア', 'ロシア', 'アメリカ', '日本', '清')   # 物差し 七（大国 8）
 FOUR = ('イギリス', 'フランス', 'オーストリア', 'プロイセン')                                     # 物差し 八
 YEAR_7, YEAR_8 = 1913, 1914
@@ -103,23 +104,10 @@ def sheet_cross(text, final_nations, seeds):
     return res
 
 
-def sheet_pop_ratios(text):
-    """成績表の〈人口: 成長倍率の一致 …　名×r　名×r〉の行から {名: r}。"""
-    for ln in text.split('\n'):
-        if '成長倍率の一致' in ln:
-            return {nm: float(v) for nm, v in re.findall(r'([^\s×]+)×(\d+(?:\.\d+)?)', ln)}
-    return {}
-
-
 def sheet_pop_gross(text):
     """成績表の〈人口次元の内訳〉の行〈名（実測の人口倍率 平均純・領土込み総）〉から {名: 領土込みの倍率}（Runner/Program.cs の PopGrowthGrossMean）。
     keep の人口は植民地と併合の州を含む総人口なので、比べ先はこちら。〈成長倍率の一致〉の行の値は併合の持ち込みを引いた純の倍率で定義が違う。行が無ければ {}。"""
     return {nm: float(g) for nm, g in re.findall(r'(\S+)（実測の人口倍率 平均\d+(?:\.\d+)?・領土込み(\d+(?:\.\d+)?)）', text)}
-
-
-def sheet_pop_target(text):
-    """検診が keep の人口の比と比べる成績表の値（領土込み）。"""
-    return sheet_pop_gross(text)
 
 
 def sheet_seeds(text):
@@ -128,8 +116,25 @@ def sheet_seeds(text):
 
 
 # ---------- keep の表 ----------
+def load_uids(folder, seed):
+    """(2215) {(四半期, 国の名): nationUid}。pop_s の scope C の行から（国の個体の通し番号は pop_s にだけある）。"""
+    f = os.path.join(folder, 'pop_s%d.tsv' % seed)
+    if not os.path.exists(f): raise SystemExit('pop_s%d.tsv が無い（国の通し番号 nationUid を引く表）：%s' % (seed, folder))
+    out = {}
+    with open(f, encoding='utf-8', newline='') as fh:
+        rd = csv.reader(fh, delimiter='\t'); head = next(rd)
+        for c in ('scope', 'quarter', 'nationUid', 'nation'):
+            if c not in head: raise SystemExit('列が無い：%s（%s）' % (c, f))
+        isc, iq, iu, inn = (head.index(c) for c in ('scope', 'quarter', 'nationUid', 'nation'))
+        for r in rd:
+            if len(r) <= max(isc, iq, iu, inn) or r[isc] != 'C': continue
+            try: out[(int(r[iq]), r[inn])] = int(r[iu])
+            except ValueError: continue
+    return out
+
+
 def load_keep(folder):
-    """{種: {nationIndex: {'rows': [(quarter, year, pop, real, core, integ, name)], 'open_name': 名}}} と最終四半期の国数の和。"""
+    """{種: {nationUid: {'rows': [(quarter, year, pop, real, core, integ, name)], 'open_name': 名}}} と最終四半期の国数の和。"""
     files = sorted(glob.glob(os.path.join(folder, 'nation_s*.tsv')), key=lambda p: int(re.search(r'nation_s(\d+)\.tsv$', p).group(1)))
     if not files: raise SystemExit('nation_s*.tsv が無い：' + folder)
     data = {}; final = 0
@@ -138,6 +143,7 @@ def load_keep(folder):
         with open(f, encoding='utf-8', newline='') as fh:
             rd = csv.reader(fh, delimiter='\t')
             head = next(rd)
+            uids = load_uids(folder, seed)
             ix = {}
             for c in OPEN_COLS:
                 if c not in head: raise SystemExit('列が無い：%s（%s）' % (c, f))
@@ -146,7 +152,9 @@ def load_keep(folder):
             for r in rd:
                 if len(r) <= max(ix.values()): continue
                 try:
-                    nat[int(r[ix['nationIndex']])].append((int(r[ix['quarter']]), int(r[ix['year']]), float(r[ix['populationK']]), float(r[ix['realGdpPerYear']]),
+                    uid = uids.get((int(r[ix['quarter']]), r[ix['nation']]))
+                    if uid is None: continue   # pop_s に無い（四半期・名）の行は鍵が引けない＝読まない
+                    nat[uid].append((int(r[ix['quarter']]), int(r[ix['year']]), float(r[ix['populationK']]), float(r[ix['realGdpPerYear']]),
                                                           r[ix['coreRegions']], r[ix['integratedRegions']], r[ix['nation']]))
                 except ValueError:
                     continue
@@ -161,19 +169,21 @@ def load_keep(folder):
 
 
 def load_core_pop(folder):
-    """{種: {nationIndex: {年: 本国（tier が Core）の州の人口和の四半期平均, 'open': 開幕}}}。region_s*.tsv が無ければ {}。"""
+    """{種: {nationUid: {年: 本国（tier が Core）の州の人口和の四半期平均, 'open': 開幕}}}。region_s*.tsv が無ければ {}。"""
     out = {}
     for f in sorted(glob.glob(os.path.join(folder, 'region_s*.tsv'))):
         seed = int(re.search(r'region_s(\d+)\.tsv$', f).group(1))
         with open(f, encoding='utf-8', newline='') as fh:
             rd = csv.reader(fh, delimiter='\t'); head = next(rd)
-            for c in ('quarter', 'year', 'nationIndex', 'tier', 'populationK'):
+            for c in ('quarter', 'year', 'nation', 'tier', 'populationK'):
                 if c not in head: raise SystemExit('列が無い：%s（%s）' % (c, f))
-            iq, iy, inn, it, ip = (head.index(c) for c in ('quarter', 'year', 'nationIndex', 'tier', 'populationK'))
+            iq, iy, inn, it, ip = (head.index(c) for c in ('quarter', 'year', 'nation', 'tier', 'populationK'))
+            uids = load_uids(folder, seed)
             acc = defaultdict(float); yq = defaultdict(set); minq = None
             for r in rd:
                 if r[it] != 'Core': continue
-                q = int(r[iq]); k = int(r[inn])
+                q = int(r[iq]); k = uids.get((q, r[inn]))
+                if k is None: continue
                 acc[(k, q)] += float(r[ip]); yq[(k, int(r[iy]))].add(q)
                 if minq is None or q < minq: minq = q
         d = defaultdict(dict)
@@ -267,7 +277,7 @@ def report(sheet_path, folder, label=''):
     for nm, a, b, d, ok in cross:
         L.append('  %s %s：%s と %s%s' % ('一致' if ok else '不一致', nm, a, b, '' if d is None else '（差 %+d）' % d))
         bad += 0 if ok else 1
-    sr = sheet_pop_target(text)
+    sr = sheet_pop_gross(text)
     m8_all = measure(data, list(sr), YEAR_8) if sr else {}
     L.append('  成績表の〈人口次元の内訳〉の領土込みの倍率と keep（%d 年の人口÷開幕の種の平均）の差（どちらも植民地と併合の州を含む総人口。〈成長倍率の一致〉の行の純の倍率は併合の持ち込みを引いた別の定義＝比べない）：' % YEAR_8)
     if not sr:
@@ -326,19 +336,25 @@ def report(sheet_path, folder, label=''):
 
 
 # ---------- 自己点検 ----------
-def _synth_keep(tmp, pops, pcs, regions=None, drop=None):
-    """小さい keep の盤：国×1 種・開幕（四半期 0）と 1913・1914 の行。pops[国]＝(開幕, 1913, 1914)・pcs[国]＝1 人あたりの実質（同じ並び）。"""
-    cols = list(OPEN_COLS) + ['other']
+def _synth_keep(tmp, pops, pcs, regions=None, drop=None, gone=()):
+    """小さい keep の盤：国×1 種・開幕（四半期 0）と 1913・1914 の行。pops[国]＝(開幕, 1913, 1914)・pcs[国]＝1 人あたりの実質（同じ並び）。
+    nation_s の nationIndex は〈その四半期に居る国の中の位置〉（国が消えると詰まる）・pop_s の nationUid は個体の番号（開幕の並びの 100 番台＝位置と別の値）。
+    gone＝開幕の後の行が無い国（併合で消えた国）。"""
+    cols = list(OPEN_COLS[:2]) + ['nationIndex'] + list(OPEN_COLS[2:]) + ['other']
     nm_list = list(pops)
     path = os.path.join(tmp, 'nation_s1.tsv')
-    with open(path, 'w', encoding='utf-8', newline='') as fh:
+    pop_path = os.path.join(tmp, 'pop_s1.tsv')
+    with open(path, 'w', encoding='utf-8', newline='') as fh, open(pop_path, 'w', encoding='utf-8', newline='') as fp:
         fh.write('\t'.join(cols) + '\n')
-        for idx, nm in enumerate(nm_list):
-            for (q, y, k) in ((0, 1783, 0), (520, 1913, 1), (524, 1914, 2)):
+        fp.write('\t'.join(['scope', 'quarter', 'year', 'nationUid', 'nation', 'popK']) + '\n')
+        for (q, y, k) in ((0, 1783, 0), (520, 1913, 1), (524, 1914, 2)):
+            alive = [nm for nm in nm_list if not (q > 0 and nm in gone)]
+            for pos, nm in enumerate(alive):
                 if drop and (nm, y) in drop: continue
                 p = pops[nm][k]; pc = pcs[nm][k]
                 core = (regions or {}).get((nm, y), '5')
-                fh.write('\t'.join([str(q), str(y), str(idx), nm, repr(p), repr(p * pc), core, '0', 'x']) + '\n')
+                fh.write('\t'.join([str(q), str(y), str(pos), nm, repr(p), repr(p * pc), core, '0', 'x']) + '\n')
+                fp.write('\t'.join(['C', str(q), str(y), str(100 + nm_list.index(nm)), nm, repr(p)]) + '\n')
     return path
 
 
@@ -404,9 +420,19 @@ def selftest():
         sheet6 = ('  人口: 成長倍率の一致 14 %（合格 1.0/7カ国）　フランス×0.84　日本×1.30\n'
                   '    0 %  フランス（実測の人口倍率 平均0.84・領土込み0.90）\n'
                   '    0 %  日本（実測の人口倍率 平均1.30・領土込み1.55）\n')
-        tg = sheet_pop_target(sheet6)
+        tg = sheet_pop_gross(sheet6)
         res.append(('T6 比べ先は領土込みの倍率（純の 0.84・1.30 ではなく 0.90・1.55）', tg == {'フランス': 0.90, '日本': 1.55}, tg))
-        res.append(('T6 領土込みの行が無い成績表では比べ先が空（比べをやめる）', sheet_pop_target('  人口: 成長倍率の一致 14 %　フランス×0.84\n') == {}, None))
+        res.append(('T6 領土込みの行が無い成績表では比べ先が空（比べをやめる）', sheet_pop_gross('  人口: 成長倍率の一致 14 %　フランス×0.84\n') == {}, None))
+        # T7 (2215) 国が 1 つ消える盤：国は nationUid で引く（nationIndex は詰まって別の国を指す）
+        pops_g = {nm: (100.0, 110.0, 120.0) for nm in names8}; pops_g['プロイセン'] = (100.0, 90.0, 80.0)
+        m, sd = run(pops_g, pcs, names8, YEAR_8, gone=('フランス',))
+        res.append(('T7 消えた国は欠・後ろの国は隣の値を読まない（オーストリア 1.2・プロイセン 0.8）',
+                    m['フランス'][1]['missing'] and abs(m['オーストリア'][1]['ratio_pop'] - 1.2) < 1e-9 and abs(m['プロイセン'][1]['ratio_pop'] - 0.8) < 1e-9
+                    and not m['オーストリア'][1]['changed'],
+                    {nm: (m[nm][1].get('ratio_pop'), m[nm][1].get('missing')) for nm in names8}))
+        m, sd = run(pops_g, pcs, names8, YEAR_8, gone=('フランス',))
+        v = verdict8(m, sd)[1]
+        res.append(('T7 消えた国があれば八は満たさない（欠 1・上 2）', v[1] == 1 and v[0] == 2 and v[3] is False, v))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     bad = [r for r in res if not r[1]]

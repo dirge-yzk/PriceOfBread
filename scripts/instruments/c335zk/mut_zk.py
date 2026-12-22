@@ -13,7 +13,8 @@ MUTS = [
     ('MZ6 範囲変化の判定を外す', "if yv['core'] != op[4] or yv['integ'] != op[5]: why.append", "if False: why.append"),
     ('MZ7 勝ちの和の照合を常に一致にする', "w - seeds, w == seeds))", "w - seeds, True))"),
     ('MZ8 割合の括弧の中の空白を読まない', "\\(\\s*(\\d+(?:\\.\\d+)?)%\\)", "\\((\\d+(?:\\.\\d+)?)%\\)"),
-    ('MZ9 人口の比べ先を領土込みから純の倍率へ戻す（成長倍率の一致の行）', "    return sheet_pop_gross(text)\n", "    return sheet_pop_ratios(text)\n"),
+    ('MZ9 人口の比べ先を領土込みから純の行へ戻す（領土込みの語を外す）', "平均\\d+(?:\\.\\d+)?・領土込み(", "平均\\d+(?:\\.\\d+)?・純(" ),
+    ('MZ10 (2215) 国の鍵を nationUid から nationIndex（位置）へ戻す（nation_s）', "uid = uids.get((int(r[ix['quarter']]), r[ix['nation']]))", "uid = int(r[2])"),
 ]
 bad = 0
 for nm, a, c in MUTS:
