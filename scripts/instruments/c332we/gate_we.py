@@ -2,7 +2,7 @@
 呼び方: python -I -X utf8 gate_we.py <基線の生> <腕の生> <種の起点> <種の数> [基線の成績表] [腕の成績表]
   例（M）: gate_we.py D:/PoB_work/keep_2192/base_ins <腕の ins> 1 10 measurements/b10_20261222_m2192_ins <腕の成績表>
   例（S11）: 種の起点 11。表の名簿に warentry_s と score_s を足して腕を回す（基準の生は m2178 の軌道）。
-読む表: invade_s（侵略・右端の 5 列＝余り・投射・抵抗・緊張・脅威を除いた緊張）・warentry_s（国×四半期の門の理由と陸の余り）・peaceva_s（講和の属国化）・dep_s（従属の出来事）・score_s・region_s。
+読む表: invade_s（侵略・右端の 5 列＝余り・投射・抵抗・緊張・脅威を除いた緊張）・warentry_s（国×四半期の門の理由と陸の余り）・peaceva_s（講和の属国化）・dep_s（従属の出来事）・warband_s（開戦の種別）・score_s・region_s。
 基線の生には新しい列が無い＝その欄は - と書く。エンジンの関数は呼ばない。
 """
 import sys, os, statistics as st
@@ -33,8 +33,10 @@ def period(y):
 
 PRE = ('r_noDip', 'r_self', 'r_weak', 'r_dependent', 'r_suzerainOf', 'r_noLand', 'r_atWar', 'r_ally', 'r_maxDep')
 
+STARTS = ('start_subjugate', 'start_ally', 'start_mediation')
+
 def per_seed(d, s):
-    R = dict(dec={}, inv=[], pv={}, war={}, dep=[], rank={}, great=set(), half=0)
+    R = dict(dec={}, inv=[], pv={}, war={}, dep=[], rank={}, great=set(), half=0, fr={}, st={})
     for r in rows(os.path.join(d, f'invade_s{s}.tsv')):
         y = int(num(r['year'])); q = int(num(r['q']))
         R['dec'][(y - 1783) // 10] = R['dec'].get((y - 1783) // 10, 0) + 1
@@ -48,6 +50,8 @@ def per_seed(d, s):
         a = R['pv'].setdefault(p, [0, 0])
         a[0] += num(r['vassalMade']) > 0; a[1] += r['swapTaken'] not in ('', '0', 'NaN', 'nan', '-1')
     for r in rows(os.path.join(d, f'warentry_s{s}.tsv')):
+        if 'fronts' in r:   # 四半期の末の戦線の数（全ての国・列強だけに絞らない）
+            R['fr'][(int(num(r['quarter'])), r['nation'])] = int(num(r['fronts']))
         if r['rank'] != 'Great':
             continue
         n, p = r['nation'], period(int(num(r['year'])))
@@ -60,6 +64,12 @@ def per_seed(d, s):
         a[2] += num(r['evals']) - pre - pw > 0
         if 'landSurplus' in r:
             a[4] += 1; a[3] += num(r['landSurplus']) > 0
+    for r in rows(os.path.join(d, f'warband_s{s}.tsv')):   # 開戦の種別（四半期ごとの件数）
+        p = period(1783 + int(num(r['quarter'])) // 4)
+        if p is None:
+            continue
+        for k in STARTS:
+            R['st'][(p, k)] = R['st'].get((p, k), 0) + num(r[k])
     links = set()
     marks = {120: None, 600: None}
     ev = sorted(((int(num(r['month'])), i, r['kindCode'], r['suzerain'], r['dependent']) for i, r in enumerate(rows(os.path.join(d, f'dep_s{s}.tsv'))) if r['kindCode'] in ('1', '3')))
@@ -146,6 +156,25 @@ def main():
             return f'{len(inv) / ns:.1f}・{(len(inv) - sub) / ns:.1f}・{sub / ns:.1f}・{sum(v[0] for v in pv) / ns:.1f}・{sum(v[1] for v in pv) / ns:.1f}'
         print(f'{a}〜{b}\t基線 {h(B)}\t腕 {h(A)}')
     print('調停 基線', mediation(rb)); print('調停 腕  ', mediation(ra))
+    print('== 5b 開戦の種別（1 種平均・warband_s）：start_subjugate（侵略の拒否ほか）・start_ally（同盟の参戦）・start_mediation（調停の拒否）')
+    for p, (a, b) in enumerate(PERIODS):
+        def w(X):
+            return '・'.join(f"{sum(X[s]['st'].get((p, k), 0) for s in seeds) / ns:.1f}" for k in STARTS) if any(X[s]['st'] for s in seeds) else '-'
+        print(f'{a}〜{b}\t基線 {w(B)}\t腕 {w(A)}')
+    print('== 5c 侵略した国の、前の四半期の末の戦線の数ごとの侵略（全種の件数：侵略/うち拒否。基線の生に列が無ければ -）')
+    for lab, lo, hi in (('最初の 40 四半期', 0, 39), ('全部の年', 0, 10 ** 9)):
+        def z(X):
+            if not any(X[s]['fr'] for s in seeds):
+                return '-'
+            c = {k: [0, 0] for k in ('0', '1〜2', '3 以上', '前の行なし')}
+            for s in seeds:
+                for x in X[s]['inv']:
+                    if lo <= x[1] <= hi:
+                        f = X[s]['fr'].get((x[1] - 1, x[2]))
+                        e = c['前の行なし' if f is None else '0' if f == 0 else '1〜2' if f <= 2 else '3 以上']
+                        e[0] += 1; e[1] += not x[4]
+            return '・'.join(f'{k}＝{v[0]}/{v[1]}' for k, v in c.items())
+        print(f'{lab}\t基線 {z(B)}\t腕 {z(A)}')
     print('== 6 開幕 8 四半期の組（出た種の数・うち屈服）と従属の数')
     for tag, X in (('基線', B), ('腕', A)):
         c = {}
