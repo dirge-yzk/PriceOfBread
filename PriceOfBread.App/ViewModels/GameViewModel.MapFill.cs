@@ -175,6 +175,8 @@ public partial class GameViewModel
             {
                 if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; MapTerrain = terr; MapBorders = borders; }
                 _fillBusy = false;
+                // 焼いている最中に来た頼み（型紙つきの焼き直し・領土の変化）は :135 で捨てられ指紋だけが残る＝終わりの後に拾う（指紋が同じなら :134 で帰る・閉じた後は呼ばない）
+                if (!_timerStopped) RefreshPoliticalFill(reshape: _fillSignature == 0);
             });
         });
     }
