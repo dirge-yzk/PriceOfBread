@@ -1,0 +1,48 @@
+番号	名	型	答え	理由	乗せる先
+4	Industrialization	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_investsignal.md・root1221_slotre
+44	AnimalPower	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	台帳 A049・root1221_slotrecipe.md（機械化の形 (b)
+45	LandRoomFertility	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+51	FiatInflationPressure	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	名簿の乗せる先の欄は空＝一掃の残りの列
+52	FoodFill・FoodFill	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+53	FoodRatioProductionSmoothed	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+55	Convertibility	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_taxtiming.md
+59	WorkHoursValue	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	名簿の乗せる先の欄は空＝一掃の残りの列
+60	WomenWageRetention・WomenWageRetention	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	名簿の乗せる先の欄は空＝一掃の残りの列
+61	ChildLaborLegal・ChildLaborLegal	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_birth.md（児童労働の割合の読みとして参照するだけ）
+65	FiscalCapacityPerMonth	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_reads2_191.md（税収の還流）
+74	WagePremium	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_timing_audit.md B-9・C-9
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	消さない	同じ関数 PromoteColonyToRegion の中の別の値（挙動）。この線は女の割合の 2 行だけ	HeadsLastMonth：root1221_reads.md・root122
+99	CapacityFromFoodOutput	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+134	DoctorHealthcareSubstitute	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+151	FertilityFloor	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+152	FertilityLitOnset	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+153	FertilityLitSlope	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+157	FoodCapacityWeight	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+158	FoodOutputAnchorProduction	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+162	HealthFillCapacityBonus	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+163	HealthcareCapacityBonus	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+186	LandAnchorCapacityWeight	恒等	消さない	型は恒等だが DemographicStep の行＝この線の持つ関数の外（計画の担当も次の波へ送ると書いた）	出生と扶養力の作り直し（9-2）
+187	LandRoomFertilityCap	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+188	LandRoomFertilityWeight	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+203	OverworkHealthSlope	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	root1221_growthpop.md（扶養力・推測）
+207	PopGrowthRatePerMonth	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+221	SanitationCapacityWeight	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+247	UrbanCapacityPenalty	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+282	Mobilized の機構の書きと軍の直の読み	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	戦争の作り直し（A093）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+309	MaxSoldierFraction	挙動	消さない	同じ関数 BuildProvince の兵の行（挙動）。この線は女の割合の 2 行だけ	戦争の作り直し（A093）・root1221_ceilings.md:145
+321	Colony.PlayerInterest	挙動	消さない	Colony の型の欄。差分は Colony を引数に取る関数に触れただけ	戦争の作り直し（A093）
+355	RuleDelivery・RuleReach	恒等	消さない	型は恒等だがこの線の持つ関数の外（支配度）	支配度（表の 65・84 行）
+356	Region.ProductivityBonus が公開の欄	恒等	消さない	型は恒等だが恒等の線 pr から外して次の波へ送ると計画が決めた行	地理（286 と同じ束）
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	疫病の線（名簿 284）
+385	装備の予算を要る量で頭打ち	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	軍の予算・参照表〈消す物〉
+386	食の錨の床 0.3	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+387	食の比の max（上方向専用）	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	挙動	消さない	凍った分母はこの線の相手の式だが、台帳 A145 と設計 §3-10 の 4 で残すと決めた繋ぎ。床だけ先に消すと重みが桁違いに膨らむ	夫婦の数の線（9-2 の線 2・A132）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	挙動	消さない	同じ関数 BuildProvince の地主の取り分の行（挙動）。この線は女の割合の 2 行だけ	天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）
+430	女性の教育の法で母の識字×(1＋WomenEduLitBonus 0.25) を 1 か平均で切る（	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	上下水道の錠（sanit_1209/design.md）
+460	植民地の不満（Colony.Militancy）	挙動	消さない	Colony の型の欄。差分は Colony を引数に取る関数に触れただけ	後：支配の持ち分（正統性の設計は 109・116 と書く＝重ならないか確かめる）
+486	扶養力 K の値そのものと錨	挙動	消さない	Simulation.cs の別の関数の行（道具は型の全体を拾う）。値も読み手も変えていない（挙動）	9-2
+515	医療の効きの頭打ち HealthcareRealGate 0.5	挙動	消さない	出生と扶養力の式（DemographicStep）の行＝この線は開幕の置き方だけで、式に触れない（挙動）	出生と扶養力の作り直し（9-2）
+536	AI の近代化の割合の先書き（AutoModernizationFrac）	恒等（画面の国選びだけ〈	消さない	型は恒等だが AI の先書きの行＝この線の持つ関数の外	結果を変えない束（violations_1222b.md 束え）か、助走を消す線
