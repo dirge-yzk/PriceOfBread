@@ -345,37 +345,67 @@ public class DiscoveryClockTests
         Assert.Equal(0, opened);
     }
 
+    /// <summary>(2208) c340bf 電動機の試験の盤：国と作り手の表だけを開幕から借り、産出は全て 0 に置いてから、電力（石炭火力の行を既知に置いて門を開ける）と蒸気機関の工場 1 つずつの産出を、技師の人数の手の数から置く（月を進めない＝値段も軌道も読まない）。
+    /// 技師の人数（i＝国の番号）：電力＝i を 4 で割った余り・蒸気機関＝5×(i を 3 で割った余り)。</summary>
+    private static (MultiNationSim Sim, double[] Power, double[] Steam) MotorBoard()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
+        int coal = Row("石炭火力"), n = sim.Nations.Count;
+        var power = new double[n]; var steam = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            var w = sim.Nations[i].World;
+            w.Discovered[coal] = true;
+            foreach (var rg in w.Regions)
+            {
+                rg.Discovered = w.Discovered;   // 州は国の配列を参照する（本体は月の頭に置く＝月を進めない盤では手で置く）
+                foreach (var p in rg.Producers) { p.Output = 0; p.LastInputFill = 1.0; }
+            }
+            var r0 = w.Regions[0];
+            void Put(int good, double engineers)
+            {
+                var p = r0.Producers.First(q => q.GoodId == good && Discovery.Gate(r0, q) > 0 && AdvQty(q) > 0);
+                p.Output = engineers / AdvQty(p);
+            }
+            power[i] = i % 4; steam[i] = 5.0 * (i % 3);
+            Put(Catalog.ElectricityId, power[i]); Put(Catalog.SteamEngineId, steam[i]);
+        }
+        return (sim, power, steam);
+    }
+
     /// <summary>電動機の親の産業は今の規則（行の財か置き換える先の財の技師＋電力の投入）で、蒸気機関の財は足さない（旗 DiscoveryClockMotorParent は c132kx で消した）。
-    /// 電動機の技術力は 70×S×C で、A は番人の側で生産者をたどって組む。⚠壊し方＝蒸気機関の財を常に足す → 本検査で赤（A蒸気≠A旧の国で技術力が合わない）。</summary>
+    /// 電動機の技術力は 70×S×C で、A は番人の側で生産者をたどって組む（盤は手で置いた技師の人数＝<see cref="MotorBoard"/>・たどった A が手の人数と合うことも見る）。⚠壊し方＝蒸気機関の財を常に足す → 本検査で赤（A蒸気≠A旧の国で技術力が合わない）。</summary>
     [Fact]
     public void 電動機の親の産業は蒸気機関の財を足さない今の規則()
     {
         int motor = Row("電動機");
         double dd = (Catalog.Discoveries[motor].Decade - 1780) / 10.0;
         int differ = 0, positive = 0, compared = 0;
-        foreach (var (sim, flag) in new[] { (BoardOn.Value, false) })
+        var (sim, power, steam) = MotorBoard();
+        double k = KnowAt(sim.Coef, dd);   // (1762) 在庫の時計：電動機（d＝10）が S＝1/2 に来る在庫
+        double sHand = SHandStock(sim.Coef, k, dd);
+        Assert.True(sHand > 0.2 && sHand < 0.8, $"電動機の S が傾斜の途中でない（{sHand}）＝検査が空回りする");
+        var ew = DiscoveryWorldShareTests.HandEngWorld(sim);   // (1776) 試験の側で数えた財ごとの技師の世界の和
+        Assert.Equal(power.Sum(), ew[Catalog.ElectricityId], 9);
+        Assert.Equal(steam.Sum(), ew[Catalog.SteamEngineId], 9);
+        for (int i = 0; i < sim.Nations.Count; i++)
         {
-            double k = KnowAt(sim.Coef, dd);   // (1762) 在庫の時計：電動機（d＝10）が S＝1/2 に来る在庫
-            double sHand = SHandStock(sim.Coef, k, dd);
-            Assert.True(sHand > 0.2 && sHand < 0.8, $"電動機の S が傾斜の途中でない（{sHand}）＝検査が空回りする");
-            var ew = DiscoveryWorldShareTests.HandEngWorld(sim);   // (1776) 試験の側で数えた財ごとの技師の世界の和
-            foreach (var n in sim.Nations)
-            {
-                var w = n.World;
-                var rp = RepOf(w, motor);
-                if (rp is null) continue;
-                if (Catalog.DiscoveryAfter[motor] >= 0 && !Discovery.Known(w.Discovered, Catalog.DiscoveryAfter[motor])) continue;
-                var terms = Discovery.Evaluate(w, w.LastDiscoveryView! with { KnowledgeMonths = k, EngWorld = ew }, w.Coef, includeKnown: true);
-                double aSteam = HandA(w, ParentGoods(motor, rp, extraParent: Catalog.SteamEngineId)), aOld = HandA(w, ParentGoods(motor, rp));
-                double a = aOld;
-                double want = Discovery.TermMax * sHand * CHandWorld(a, SumOver(ew, ParentGoods(motor, rp)), 1.0 / sim.Nations.Count);   // (1783) 半分点＝1÷国の数
-                Assert.True(System.Math.Abs(terms[motor].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} 電動機（旗 {flag}）：技術力 {terms[motor].Tech} ≠ {want}（A蒸気={aSteam}・A旧={aOld}）");
-                compared++; if (want > 0) positive++;
-                if (aSteam != aOld) differ++;   // 蒸気機関の財を足すと A が変わる国（検査が空回りしていない印）
-            }
+            var w = sim.Nations[i].World;
+            var rp = RepOf(w, motor);
+            if (rp is null) continue;
+            if (Catalog.DiscoveryAfter[motor] >= 0 && !Discovery.Known(w.Discovered, Catalog.DiscoveryAfter[motor])) continue;
+            var terms = Discovery.Evaluate(w, new Discovery.WorldView(null, KnowledgeMonths: k, EngWorld: ew, NationCount: sim.Nations.Count), w.Coef, includeKnown: true);
+            double aSteam = HandA(w, ParentGoods(motor, rp, extraParent: Catalog.SteamEngineId)), aOld = HandA(w, ParentGoods(motor, rp));
+            Assert.Equal(power[i], aOld, 9);
+            Assert.Equal(power[i] + steam[i], aSteam, 9);
+            double a = aOld;
+            double want = Discovery.TermMax * sHand * CHandWorld(a, SumOver(ew, ParentGoods(motor, rp)), 1.0 / sim.Nations.Count);   // (1783) 半分点＝1÷国の数
+            Assert.True(System.Math.Abs(terms[motor].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{w.SelfPower?.BaseName} 電動機：技術力 {terms[motor].Tech} ≠ {want}（A蒸気={aSteam}・A旧={aOld}）");
+            compared++; if (want > 0) positive++;
+            if (aSteam != aOld) differ++;   // 蒸気機関の財を足すと A が変わる国（検査が空回りしていない印）
         }
         Assert.True(compared >= 10, $"比べた国×旗が少なすぎる（{compared}）");
-        // （旗 DiscoveryClockMotorParent の道が消え、電動機の A は電力の投入の技師だけ＝技術力が正の国は盤面に無いことがある。正の件数は門にしない）
+        Assert.True(positive >= 3, $"電動機の技術力が正の国が少なすぎる（{positive}）＝検査が空回りしている");
         Assert.True(differ >= 3, $"蒸気機関の技師が電動機の A を変える国が少なすぎる（{differ}）＝旗の検査が空回りしている");
     }
 }

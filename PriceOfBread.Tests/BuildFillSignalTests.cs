@@ -84,44 +84,67 @@ public class BuildFillSignalTests
         Assert.Equal(1, boards);
     }
 
-    /// <summary>F2（月の駆動・二重でない証拠）：同じ種の 2 つの世界で同じ州の投入のある席の工場 T に、両方の州を EconomyStep.Run で 1 か月回した後、儲けのある工場のうち埋まりの最も高い物を選び（埋まりを掛けていたのは正の点数だけ＝儲けの側。損の工場は産出が減ると損も減る）、片方だけ月の初めの投入の充足を 0.2 倍に置いてもう 1 か月。
-    /// 埋まり（試験の式）の低い側は s（エンジンの帳の π から）も低い＝s が埋まりを既に読む。前提の試験（s の式はこの線で変えない）。</summary>
+    /// <summary>F2 の盤（(2208) c340bf・試験の中で全て手で置く＝開幕の世界も Catalog.RefPrices も読まない）：州 1 つ・衣料の工場 1 つ（席 10・1 単位に綿布 0.5 と労働 0.5・地代の割り 0.4）・買い手の層 1 つ。
+    /// 値段：衣料 2・綿布 0.4・労働 0.5・ほか 1。月の初めの産出 10・充足 0.5（投入に詰まっている）・綿布の在庫 8（満額の計画 19 に要る 9.5 に足りない）・衣料の在庫 0（買い手の必要は数百＝作った分は全て売れる）。</summary>
+    private static (World W, Region R, Producer T) HandBoard()
+    {
+        const int cloth = Catalog.CottonClothId, wear = Catalog.ClothingId, labor = Catalog.LaborId;
+        var mk = new Market[Catalog.Goods.Length];
+        for (int g = 0; g < mk.Length; g++) mk[g] = new Market { Price = 1.0 };
+        mk[wear].Price = 2.0; mk[cloth].Price = 0.4; mk[labor].Price = 0.5;
+        mk[cloth].Stock = 8.0; mk[labor].Stock = 1000.0;
+        var t = new Producer
+        {
+            GoodId = wear, RecipeName = "手置き", BuysLabor = true, LaborPopIndex = 0, OwnerPopIndex = 1, RentShare = new Share(0.4),
+            Productivity = 1.0, MarginalCost = 0.0, Scale = 10.0, Output = 10.0, LastInputFill = 0.5,
+            Inputs = [new Input(cloth, 0.5), new Input(labor, 0.5)],
+        };
+        var r = new Region
+        {
+            Name = "盤", Markets = mk, SlotsPlaced = true, Producers = [t],
+            Goods =
+            [
+                new Good { Id = cloth, Name = "綿布", Tier = GoodTier.Intermediate, RefPrice = 0.4 },
+                new Good { Id = wear, Name = "衣料", Tier = GoodTier.Daily, BaseNeed = 0.3, RefPrice = 2.0, Elasticity = 0.6 },
+                new Good { Id = labor, Name = "労働力", Tier = GoodTier.Service, RefPrice = 0.5, NonTradeable = true },
+            ],
+            Pops =
+            [
+                new Pop { ClassId = PopClass.Worker, ClassName = "労働者", IsUrban = true, Size = 1000, Savings = new MoneyStock(1e6) },
+                new Pop { ClassId = PopClass.Capitalist, ClassName = "資本家", IsUrban = true, Size = 10, Savings = new MoneyStock(1e6) },
+            ],
+        };
+        return (new World([r], new Coefficients { ScaleEconomyGain = 0 }), r, t);   // 規模の経済を切る＝2 つの盤の能力を同じに置く（比べるのは埋まりだけ）
+    }
+
+    /// <summary>F2（月の駆動・二重でない証拠）：同じ手置きの盤 2 つ（<see cref="HandBoard"/>）の片方だけ月の初めの投入の充足を 0.2 倍に置いて EconomyStep.Run で 1 か月。
+    /// 埋まり（試験の式）の低い側は s（エンジンの帳の π から）も低い＝s が埋まりを既に読む（s の式はこの線で変えない）。
+    /// 主張の定義域＝余分に作った 1 単位が利を出す工場（1 単位の儲けが正・作った分が売れる）＝前提の Assert で名指す。売れ残る財では余分の 1 単位は費用だけを足し、少なく作る方が s は高い＝定義域の外
+    /// （(2183) c335rf で開幕の世界から選んだ紙の工場がこれに当たった＝measurements/m2208_20261223_f2_split.txt）。</summary>
     [Fact]
     public void F2_埋まりの低い工場は月の駆動で信号の率も低い()
     {
-        World Make()   // 値段は開幕のまま（参照の半分へ下げない＝採算のある工場が月に産出する）
-        {
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
-            var w = sim.Nations[2].World;
-            foreach (var r in w.Regions) EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);   // 1 か月目（能力と産出をエンジンで作る）
-            return w;
-        }
-        var wa = Make(); var wb = Make();
-        int ri = -1, pi = -1; double best = 0;   // 儲け（π＞0）のある工場のうち埋まり（試験の式）の最も高い物（同じ埋まりなら先の州・先の個体）＝点数が正の側（埋まりを掛けていたのは正の点数だけ）
-        for (int i = 0; i < wa.Regions.Count; i++)
-        {
-            var r = wa.Regions[i];
-            for (int j = 0; j < r.Producers.Count; j++)
-            {
-                var p = r.Producers[j];
-                if (!Buildable(r, p) || p.Inputs.Count == 0 || !ReferenceEquals(World.FindFactory(r, p.GoodId), p) || !(p.Scale > 0) || !(p.Capacity > 0) || !(p.LastRevenue - p.LastCost > 0)) continue;
-                double f = OwnFill(p);
-                if (f > best) { best = f; ri = i; pi = j; }
-            }
-        }
-        Assert.True(ri >= 0, "投入のある席の工場で儲けと産出のある物が無い");
-        var ra = wa.Regions[ri]; var rb = wb.Regions[ri];
-        var ta = ra.Producers[pi]; var tb = rb.Producers[pi];
-        Assert.Equal(ta.GoodId, tb.GoodId);
+        const double unitProfit = 2.0 - (0.5 * 0.4 + 0.5 * 0.5);   // 手の数：衣料の値段−投入の単価（綿布と労働）
+        Assert.True(unitProfit > 0, "前提：1 単位の儲けが正");
+        var (wa, ra, ta) = HandBoard(); var (wb, rb, tb) = HandBoard();
         tb.LastInputFill = 0.2 * tb.LastInputFill;
         EconomyStep.Run(ra, wa.Coef, 1.0, wa.Bank, wa);
         EconomyStep.Run(rb, wb.Coef, 1.0, wb.Bank, wb);
         double fa = OwnFill(ta), fb = OwnFill(tb);
         Assert.True(double.IsFinite(fa) && double.IsFinite(fb) && fb < fa, $"前提：埋まり 高 {fa} 低 {fb}（{Catalog.Goods[ta.GoodId].Name} 能力 {ta.Capacity}/{tb.Capacity} 産出 {ta.Output}/{tb.Output} 充足 {ta.LastInputFill}/{tb.LastInputFill}）");
-        ra.SlotsPlaced = true; rb.SlotsPlaced = true;   // 席の道で s を読む（π はこの月のエンジンの帳）
+        double qa = ta.Output * ta.LastInputFill, qb = tb.Output * tb.LastInputFill;   // 作った量（試験の式）
+        Assert.True(ta.LastInputFill < 1.0 && qb > 0 && qb < qa, $"前提：高い側は投入に詰まる 充足 {ta.LastInputFill}・作った量 高 {qa} 低 {qb}");
+        foreach (var (r, q) in new[] { (ra, qa), (rb, qb) })
+        {
+            var m = r.Markets[Catalog.ClothingId];
+            Assert.True(m.LastShortage > 0 && m.Stock == 0 && Math.Abs(m.LastSold - q) < 1e-9 * q, $"前提：作った分が全て売れる 足りない量 {m.LastShortage} 在庫 {m.Stock} 売れた {m.LastSold} 作った {q}");
+        }
         double sa = UtilityAgent.FacilityBuildScore(wa, ra, ta).Signal, sb = UtilityAgent.FacilityBuildScore(wb, rb, tb).Signal;
         Assert.True(double.IsFinite(sa) && double.IsFinite(sb), $"s が測れない {sa} {sb}");
         Assert.True(sb < sa, $"埋まりの低い工場の s が低くない（高 {fa}:{sa}・低 {fb}:{sb}）");
+        // 手の式：s＝地代の割り 0.4×1 単位の儲け×作った量÷(席×席の値段)−h
+        Assert.Equal(0.4 * unitProfit * qa / (ta.Scale * SeatPrice(wa, ra)) - HMonth(wa), sa, 12);
+        Assert.Equal(0.4 * unitProfit * qb / (tb.Scale * SeatPrice(wb, rb)) - HMonth(wb), sb, 12);
     }
 
     /// <summary>F3：上流の口（DecideQuarter を通る）。下流 T（値段は参照の 2 倍・埋まり 1・s＝h）・投入 U の配給 0。上流 U（値段は参照の 0.9 倍＝本線の 0.05 の門の下・s＝2h）。
