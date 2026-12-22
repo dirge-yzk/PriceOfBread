@@ -19,6 +19,7 @@ public static class Government
         _ => EducationSpendingTop,
     };
     internal const int MilitaryLawStages = 4;
+    internal const int MilitaryStageMin = 1;
     internal const int SocialSecurityMaxLevel = 3;
 
     internal static double CoercionTargetFromForce(double force, Coefficients c)
@@ -186,7 +187,7 @@ public static class Government
         return s == TaxLawStages ? TaxLawTop(a) : s * TaxLawTop(a) / TaxLawStages;
     }
 
-    internal static int MilitaryStage(double x) => Math.Clamp((int)Math.Round(x * MilitaryLawStages, MidpointRounding.AwayFromZero), 1, MilitaryLawStages);
+    internal static int MilitaryStage(double x) => Math.Clamp((int)Math.Round(x * MilitaryLawStages, MidpointRounding.AwayFromZero), MilitaryStageMin, MilitaryLawStages);
 
     internal static double Q4(PolicyAxis a, double x) => TaxValue(a, TaxStage(a, x));
 
@@ -308,7 +309,7 @@ public static class Government
                 break;
             case PolicyAxis.Coercion:
                 if (targetLevel >= MilitaryLawStages && !WarStageOpen(w)) return (false, "総動員が前提");
-                if (targetLevel < 1) return (false, "軍事費に「なし」は無い");
+                if (targetLevel < MilitaryStageMin) return (false, "軍事費に「なし」は無い");
                 if (w.AtWarNow && c.WartimeUpkeepFloor.Value > 0 && targetLevel < MilitaryStage(w.MilitarySpending.Value * c.WartimeUpkeepFloor.Value))
                     return (false, "戦争中は軍を解散できない");
                 break;

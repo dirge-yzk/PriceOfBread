@@ -270,7 +270,7 @@ public static class Parliament
             case PolicyAxis.EducationSpending: p.EducationSpendingTarget = Slide(w.EducationSpending, staged: true); break;
             case PolicyAxis.LandTax: p.LandTaxTarget = Slide(w.LandTax, staged: true); break;
             case PolicyAxis.Coercion:
-                p.MilitarySpendingTarget = System.Math.Max(1, StepTo(Government.MilitaryStage(w.MilitarySpending.Value), Government.MilitaryLawStages))
+                p.MilitarySpendingTarget = System.Math.Max(Government.MilitaryStageMin, StepTo(Government.MilitaryStage(w.MilitarySpending.Value), Government.MilitaryLawStages))
                                          / (double)Government.MilitaryLawStages;
                 break;
             case PolicyAxis.ConscriptionLaw: p.ConscriptionLaw = (ConscriptionLaw)StepTo((int)w.ConscriptionLaw, 2); break;
