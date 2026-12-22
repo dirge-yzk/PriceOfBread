@@ -51,23 +51,23 @@ public class InstrumentsLaborCapTests
         Assert.True(double.IsNaN(Num(row["uP50Head"])) && double.IsNaN(Num(row["capFillHumanSum"])));
     }
 
-    private static double WorkerCap(double work, double initialWork)
+    private static double WorkerCap(double work, double laborBase)
     {
         var r = Reg(Lab("", 10));
         var c = new Coefficients();
-        var pop = r.Pops[0]; pop.InitialWork = initialWork;
+        var pop = r.Pops[0];
         Instruments.LwkRegion(r, c);
-        Instruments.LwkWork(r, 0, 0.4, work);
+        Instruments.LwkWork(r, 0, 0.4, work, laborBase);
         return Instruments.LwkWorkerCap(pop, 7.0);
     }
 
     [Fact]
-    public void T2_働き手の割合を半分にすると働き手の能力が半分になり初回の働き手には依らない()
+    public void T2_働き手の割合を半分にすると働き手の能力が半分になり割る基準には依らない()
     {
         double full = WorkerCap(0.40, 0.35), half = WorkerCap(0.20, 0.35);
         Assert.Equal(100 * 7.0 * 0.40, full, 9);
         Assert.Equal(full / 2.0, half, 9);
-        Assert.Equal(half, WorkerCap(0.20, 0.99), 9);   // InitialWork を読まない
+        Assert.Equal(half, WorkerCap(0.20, 0.99), 9);   // 能力の計器は割る基準を読まない
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class InstrumentsLaborCapTests
         var farm = Lab("", farmCap); farm.GoodId = Catalog.FarmLaborId; farm.Productivity = 5;
         var r = new Region { Name = "a", Markets = m, Pops = [new Pop { Size = size, MilitiaShare = new Share(militia) }], Producers = [Lab("", plainCap), farm] };
         Instruments.LwkRegion(r, new Coefficients());
-        Instruments.LwkWork(r, 0, 0.4, work);
+        Instruments.LwkWork(r, 0, 0.4, work, 0.35);
         return r;
     }
     private static Dictionary<string, string> LwRowOf(params Region[] rs)

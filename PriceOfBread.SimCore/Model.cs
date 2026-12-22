@@ -113,7 +113,6 @@ public sealed class Pop
     public double RadioFill;
     public Share UnemploymentRate;
     public Share UnemploymentEma = new Share(-1.0);
-    public double InitialWork = -1.0;
     public Share InitialFertileShare = new Share(-1.0);
     public double[] Ages = StdAges();
     public Share ChildLaborRate;

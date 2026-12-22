@@ -46,8 +46,8 @@ public static partial class Instruments
         reg.M = m >= 0 ? m : 0.0;
     }
 
-    /// <summary>hook B（EconomyStep の労働の塊・InitialWork の捕捉の直後・民兵の前）：エンジンが使った <paramref name="workEngine"/> と参加率 <paramref name="part"/> を受け取り、旧と新の式は計器が書く。</summary>
-    internal static void LwkWork(Region r, int lp, double part, double workEngine)
+    /// <summary>hook B（EconomyStep の労働の塊・民兵の前）：エンジンが使った <paramref name="workEngine"/> と参加率 <paramref name="part"/> と割る基準 <paramref name="laborBase"/> を受け取り、旧と新の式は計器が書く。</summary>
+    internal static void LwkWork(Region r, int lp, double part, double workEngine, double laborBase)
     {
         if (!Tg.LwkRec) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ・(1771) labor_s も控えを読む
         if (!LwkRegs.TryGetValue(r, out var reg) || reg.Coef is not { } c || lp < 0 || lp >= r.Pops.Count || lp >= reg.Role.Length) return;
@@ -67,7 +67,7 @@ public static partial class Instruments
         if (!rec.HasInit) { rec.HasInit = true; rec.InitOld = wOld; rec.InitNew = wNew; rec.M0 = reg.M; rec.Part0 = part; rec.Clr0 = clr; }
         rec.PopIndex = lp; rec.Role = role; rec.M = reg.M; rec.Part = part; rec.Clr = clr; rec.WF = wf; rec.WC = wc;
         rec.Men = men; rec.FemOld = femOld; rec.FemNew = femNew; rec.ChildOld = chOld; rec.ChildNew = chNew; rec.WorkOld = wOld; rec.WorkNew = wNew;
-        rec.WorkEng = workEngine; rec.InitEng = p.InitialWork; rec.Militia = p.MilitiaShare.Value; rec.Fresh = true;
+        rec.WorkEng = workEngine; rec.InitEng = laborBase; rec.Militia = p.MilitiaShare.Value; rec.Fresh = true;
     }
 
     /// <summary>(1771)(1774) 働き手の能力＝人数×生産性×働き手の割合（hook B の控え WorkEng＝エンジンが使った働き手の割合を読む・式を写さない）に、民兵を引いた後の割合（控えの Militia が 0 より大きい時だけ max(0,1−民兵) を掛ける＝エンジン EconomyStep.cs の民兵を引く行と同じ形）。控えが無ければ非数。</summary>
