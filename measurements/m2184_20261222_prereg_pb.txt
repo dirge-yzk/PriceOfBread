@@ -1,0 +1,39 @@
+(2184) c335pb 事前登録（波335・恒等の線・実装の前に単独でコミット）
+署名: Claude Sonnet 5.5
+
+[1] 恒等の線・予言＝ビットが一致する（素の 5 種・計器つき 10 種）。注とコメントだけではない（エンジンと計器に触る）ので腕 Z は合流が回す。
+  線は ident.sh・フルスイートの腕を回さない。全試験（SKIPINS=1）は最後の形で 1 回。
+
+[2] 消す物と残す物（295d292da で grep）
+  消す  305 RebelArmsSpent       World.cs:614（欄）・EconomyStep.cs:2005（書く 1 行）
+        読み手＝試験だけ RevoltIgnitionTests.cs:823・847・852・886・890・903（SimCore 他・Runner・App・Display・scripts・measurements の台本・POB_COEF・SaveGame の名の表は 0 件。units_20261010.tsv の行は古い記録）
+  消す  371 CumPrivateIndustrialization  Model.cs:675・EconomyStep.cs:1831（履歴 EconomyStep.cs#294 の印は注の行で残す）
+        読み手＝試験だけ InstrumentsTests.cs:2233〜2274・RailInfraTransportTests.cs:39〜46
+  消す  0 の 211 wexit_s の消した旗 1 の規則の写し：列 kA・kB・newEndsFlag と WxK と局所の kA・kB・ends（InstrumentsWexit.cs:8・23・52〜56・68）
+        旗 1 の国難だけの列は 295d292da に無い（oldCrisisA/B は旧の側の写しで残す）。
+        読み手＝scripts/instruments/c150wz/wexit_rewrite_check.py・c152wr/wexit_check3.py（列を名指す＝頭に〈wexit_s の kA・kB・newEndsFlag は (2184) で消えた〉の注。r1424/q1_running.py は oldCollapse 等だけ＝触れない）
+        試験 CollapseReachTests・NoContactWarExitTests・WarExitFromCapacityTests は旧の側の列（oldCollapse*・oldDecisiveFlag・pushSumPositiveFlag）だけ読む＝残す。
+  外す  370 CumEducationCost・CumStateMonopolyRevenue：外す理由＝国庫の科目別の帳簿 StateSpent は月の頭（EconomyStep.cs:1055）で Array.Clear される月の値で累計ではない。
+        さらに専売の科目 StateMonopoly には別の書き手がある（EconomyStep.cs:1676 の monPay）ので値が変わる。画面と計器 InstrumentsReform の累計の値を保つには別の累計が要る＝挙動でなく計器と画面の値の問題として次の波へ。
+  残す  束 8（名簿 170・PrivateIndPerConstruction）・RebelArmsMarketEnabled の旗と法（A079）・Simulation.cs・Catalog.cs・Fiscal.cs。
+  他の線との重なり：rf は Catalog.cs・Simulation.cs の堆肥の行・p08 ＝重ならない。tf は Fiscal.cs。zk は scripts/instruments/c335zk。RetiredNameRosterTests は pb が Roster の先頭の行の直後に 2 行（名が 2 つ）を足し、rf は末尾。
+
+[3] 足す・書き換える試験と突然変異
+  305 の移し先＝武器庫の合計（FactionState.ArmsStock の和）で買った量を読む（支払いは州の貯蓄の保存の式が既に主張している）。RevoltIgnitionTests の (a)(b)(c) の書き換え：
+      (a) RebelArmsSpent==0 → 武器庫が無い（残す）。(b) PaidPerMonth>=RebelArmsSpent → 同じ種で旗 0 の盤面の参加者の PaidPerMonth より大きい（支払いに載る）。
+      (b) の 1 年の loop は四半期ごとに武器庫の合計が増えることで読む。(c) の Spent は武器庫の合計（旗 0 は 0）。
+      突然変異：武器庫の合計を 0 に置き換える→(b)(c) が赤。
+  371 の移し先＝RailInfraTransportTests は州の Industrialization の増え（月の減価 IndDepreciation の後の値との差）で〈建設が結実した〉を読む＝EconomyStep.cs:803 と :1830 だけが書く。
+      InstrumentsTests.cs:2274 は Industrialization の四半期の増えから減価を戻した量で読む（括り 0.5〜2 倍の中）。
+      突然変異：読む量を 0 に置き換える→両方が赤。
+  廃止の名簿の番人：Roster に RebelArmsSpent・CumPrivateIndustrialization を足す（Allowed の行は 0＝SimCore・App・Runner・Display に 1 行も残らない）。
+      突然変異：消した名を本体（EconomyStep の注でない行）に 1 つ残す→番人が赤。
+  ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は、書く行を消すだけで足さない＝書き換えは 0 件の予言。EconomyStep.cs の行が動くので cearn_s の経路の鍵と [CallerLineNumber] の鍵は揺れる（既知）。
+  浮動小数の順序が変わる箇所：無い（足し算の欄を消すだけ・他の式に使われない）。同じ盤面で旧と新の比較の食い違いの数＝0 の予言。
+
+[4] 宣言（合流が腕 Z にそのまま渡す）
+  --removed-cols wexit_s:kA,kB,newEndsFlag --tests-delta 0
+  段は stage.py の答え（計器に触れるので段 2 の見込み）。成績表の差は wexit_s の 3 列の消えだけ。
+  素の 5 種・計器つき 10 種は m2178 と名乗り行を除いて全行バイト一致（wexit_s の 3 列を除く）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない行が出た時は、その名を線から外して報告に書く。

@@ -672,7 +672,6 @@ public sealed class Region
     public double LastTradePotential;
     public double LastTransportCap;
     public bool CivilWarActive;
-    public double CumPrivateIndustrialization;
     public double AdminBudget;
     public double InfraFill = 1.0;
     public double InfraBudget;

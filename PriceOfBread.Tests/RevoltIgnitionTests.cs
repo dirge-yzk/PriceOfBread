@@ -814,13 +814,16 @@ public class RevoltIgnitionTests
         return (sim, f, payer);
     }
 
+    /// <summary>(2184) 運動が買った量＝武器庫の合計（武器庫が開いていなければ 0）。</summary>
+    static double Held(FactionState f) { double t = 0; if (f.ArmsStock is { } h) foreach (var v in h.Values) t += v; return t; }
+
     [Fact]
     public void 武器購入_係数0では1回も買わず法も第5因子も動かない()   // (a) 恒等
     {
         var (sim, f, _) = 武装する運動(enabled: 0);
         var w = sim.World; var c = w.Coef;
         EconomyStep.Run(w.Region, c, 1.0, null, w);
-        Assert.Equal(0.0, w.RebelArmsSpent);   // 市場取引が1回も起きない
+        Assert.Equal(0.0, Held(f));            // 市場取引が1回も起きない（買った量＝武器庫の合計。(2184) 累計の欄を消したので武器庫で読む）
         Assert.Null(f.ArmsStock);              // 武器庫は1件も作られない
         Assert.Equal(1.0, f.EquipFill);        // 書き手が走らない
         // 第5因子は掛からない＝EquipFill をどう振っても4因子の積そのもの（ビット恒等）。大衆は男子普選前＝発言権0＝(1−0)=1.0
@@ -844,12 +847,15 @@ public class RevoltIgnitionTests
         double s0 = r.SumSavings().Value;
         EconomyStep.Run(r, c, 1.0, null, w);
         double s1 = r.SumSavings().Value;
-        Assert.True(w.RebelArmsSpent > 0, "武器が1単位も買えていない");
+        Assert.True(Held(f) > 0, "武器が1単位も買えていない");
         // 州の帳簿：Σ貯蓄の増減 ＝ 国家の支払い（国庫→売り手＝外からの流入）− 専売（月末に国庫へ）。
         // 反乱勢力の支払いは参加者→売り手＝州の**内側**で閉じる＝この恒等式に新しい項を足さない（足したら金が湧いたか消えたかのどちらか）。
         double external = r.StateSpent.Sum() + r.StateSpent[(int)TreasuryCat.StateMonopoly];   // 旧 StateSpent−LastStateMonopolyRevenue と同じ量（専売益は区分 StateMonopoly に負で積まれる・2026-09-28）
         Assert.True(Math.Abs((s1 - s0) - external) <= 1e-6 * Math.Max(1.0, Math.Abs(s0)), $"貨幣が湧いたか消えた：Δ貯蓄 {s1 - s0:F6} ≠ 外部 {external:F6}");
-        Assert.True(payer.PaidPerMonth.Value >= w.RebelArmsSpent * (1 - 1e-9), $"参加者の支払い {payer.PaidPerMonth:F3} に武器代 {w.RebelArmsSpent:F3} が載っていない");
+        // (2184) 旧は欄の累計と比べた。今は同じ種・同じ盤面で旗 0 の世界の参加者の今月の支払いより多い（武器代が参加者の支払いに載る）で読む。
+        var (simZ, _, payerZ) = 武装する運動(enabled: 0);
+        EconomyStep.Run(simZ.World.Region, simZ.World.Coef, 1.0, null, simZ.World);
+        Assert.True(payer.PaidPerMonth.Value > payerZ.PaidPerMonth.Value, $"参加者の支払い {payer.PaidPerMonth:F3} に武器代が載っていない（旗 0 の盤面 {payerZ.PaidPerMonth:F3}）");
         Assert.True(r.Markets[rifle].LastSold > 0, "小銃が売れていない（売り手に届いていない）");
         Assert.NotNull(f.ArmsStock);
         Assert.True(f.ArmsStock![rifle] > 0, "武器庫に小銃が積まれていない");
@@ -883,11 +889,11 @@ public class RevoltIgnitionTests
         double stock1 = f2.ArmsStock![rifle];
         Assert.True(stock1 > 0);
         int boughtQ = 0;
-        for (int q = 0; q < 4; q++) { double sp = sim2.World.RebelArmsSpent; HoldMembership(); sim2.Run(1); if (sim2.World.RebelArmsSpent > sp) boughtQ++; }
+        for (int q = 0; q < 4; q++) { double sp = Held(f2); HoldMembership(); sim2.Run(1); if (Held(f2) > sp) boughtQ++; }
         Assert.True(boughtQ >= 4, $"買い続けた前提が崩れた：買い付けが増えた四半期 {boughtQ}／4");
         Assert.True(heldQ >= 5, $"売り物を保った四半期 {heldQ}／5（対照の件数）");
         Assert.True(f2.ArmsStock[rifle] > stock1, $"1年買い続けても武器庫が増えない（{stock1:F3} → {f2.ArmsStock[rifle]:F3}）");
-        Assert.True(sim2.World.RebelArmsSpent > 0);
+        Assert.True(Held(f2) > 0);
     }
 
     [Fact]
@@ -895,12 +901,12 @@ public class RevoltIgnitionTests
     {
         double Spent(bool ban, double adminFill, double smugglingMax)
         {
-            var (sim, _, _) = 武装する運動(enabled: 1, tune: c => c.SmugglingMax = new(smugglingMax));
+            var (sim, f, _) = 武装する運動(enabled: 1, tune: c => c.SmugglingMax = new(smugglingMax));
             var w = sim.World; var r = w.Region;
             w.CivilianArmsBan = ban;
             r.AdminFill = adminFill;   // 漏れは前月の行政充足を読む（Run の末尾で上書きされる前）。⚠専売の徴収漏れも同じ値を読むので比べる腕どうしは揃える
             EconomyStep.Run(r, w.Coef, 1.0, null, w);
-            return w.RebelArmsSpent;
+            return Held(f);
         }
         double allowed = Spent(ban: false, adminFill: 0.0, smugglingMax: 0.5);
         Assert.True(allowed > 0, "前提が崩れた：許可でも買えていない");

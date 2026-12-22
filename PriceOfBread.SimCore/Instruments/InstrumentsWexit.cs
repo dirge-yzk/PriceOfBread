@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 // 計器は自分で式を書く（エンジンの RevolutionPressure・InCivilWar を呼ばない）。
 public static partial class Instruments
 {
-    internal const string WexitHeaderText = "seq\tmonth\tyear\tsideA\tsideB\tcivilFlag\tforcedFlag\tscoreIndex\tpushSumPositiveFlag\tkA\tkB\toldCollapseAFlag\toldCollapseBFlag\toldDecisiveFlag\toldWearyFlag\tnewEndsFlag\tcivilWarAFlag\tcivilWarBFlag\toldCrisisAFlag\toldCrisisBFlag\tpowerIdA\tpowerIdB\texhA\texhB\tcutA\tcutB\tcumPushA\tcumPushB\timposeScore";
+    internal const string WexitHeaderText = "seq\tmonth\tyear\tsideA\tsideB\tcivilFlag\tforcedFlag\tscoreIndex\tpushSumPositiveFlag\toldCollapseAFlag\toldCollapseBFlag\toldDecisiveFlag\toldWearyFlag\tcivilWarAFlag\tcivilWarBFlag\toldCrisisAFlag\toldCrisisBFlag\tpowerIdA\tpowerIdB\texhA\texhB\tcutA\tcutB\tcumPushA\tcumPushB\timposeScore";
 
     sealed class WxState { public int Seq; public readonly System.Collections.Generic.List<string> Rows = new(); }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, WxState> WxStates = new();
@@ -18,14 +18,6 @@ public static partial class Instruments
         if (p.Nation is null) return false;
         foreach (var w in d.Wars) if (w.CivilWarParent is not null && (w.A == p || w.B == p)) return true;
         return false;
-    }
-    /// <summary>強制力 ÷(強制力＋挑戦)（計器の自前の式・国のない側と分母 0 は 1）。</summary>
-    static double WxK(Power p, Coefficients c)
-    {
-        if (p.Nation is not { } n) return 1.0;
-        double cc = n.Coercion * (n.TotalPopulation / System.Math.Max(1.0, c.PoliticalReferencePop)), xx = n.ReformistPower + n.RadicalPower;
-        double den = cc + xx;
-        return !(den > 0) ? 1.0 : cc / den;
     }
     /// <summary>旧の崩壊の線の下げ幅 1−RevolutionSurrenderWeight×革命圧力（計器の自前の式）。</summary>
     static double WxCut(Power p, Coefficients c)
@@ -49,11 +41,10 @@ public static partial class Instruments
         var prevPush = WxPrevPush.GetValue(war, _ => new double[2]);
         double monthA = war.PushA - prevPush[0], monthB = war.PushB - prevPush[1];   // 旧の同点の決め手＝その月の押し（計器は累計の差で数える）
         prevPush[0] = war.PushA; prevPush[1] = war.PushB;
-        double kA = WxK(war.A, c), kB = WxK(war.B, c), s = scoreBeforeCollapse;   // 旧の崩壊が war.Score を書き換える前の値（oldDecisiveFlag だけは書き換えた後の値 sOld で数える）
+        double s = scoreBeforeCollapse;   // 旧の崩壊が war.Score を書き換える前の値（oldDecisiveFlag だけは書き換えた後の値 sOld で数える）
         double cutA = WxCut(war.A, c), cutB = WxCut(war.B, c);
         bool colA = war.A.WarExhaustion >= 1.0 * cutA, colB = war.B.WarExhaustion >= 1.0 * cutB;
         bool weary = !(war.A.WarExhaustion <= c.WarPeaceExhaustion * cutA) && !(war.B.WarExhaustion <= c.WarPeaceExhaustion * cutB);
-        bool ends = s >= kB || -s >= kA;
         // 旧の崩壊が書き換えた後の戦勝点（計器の自前の式）：崩壊の側がある（かつ列強の調停の空白でない）なら ±1.5×取り分、無ければ s。
         double sOld = s;
         if ((colA || colB) && !(c.ForcedPeaceBlankOverCollapse > 0 && war.ForcedPeace))
@@ -65,7 +56,7 @@ public static partial class Instruments
             sOld = aLoses ? -impose : impose;
         }
         st.Rows.Add(string.Join('\t', I(++st.Seq), I(cps.Month), I(cps.Year), NameOf(war.A), NameOf(war.B), I(war.CivilWarParent is not null ? 1 : 0), I(war.ForcedPeace ? 1 : 0), F(s),
-            I(war.PushA + war.PushB > 0 ? 1 : 0), F(kA), F(kB), I(colA ? 1 : 0), I(colB ? 1 : 0), I(System.Math.Abs(sOld) >= 1.0 ? 1 : 0), I(weary ? 1 : 0), I(ends ? 1 : 0),
+            I(war.PushA + war.PushB > 0 ? 1 : 0), I(colA ? 1 : 0), I(colB ? 1 : 0), I(System.Math.Abs(sOld) >= 1.0 ? 1 : 0), I(weary ? 1 : 0),
             I(WxInCivil(d, war.A) ? 1 : 0), I(WxInCivil(d, war.B) ? 1 : 0), I(WxOldCrisis(d, war.A, c) ? 1 : 0), I(WxOldCrisis(d, war.B, c) ? 1 : 0), I(war.A.Id), I(war.B.Id),   // 2 列＝戦争の両側の Power.Id（読むだけ）
             F(war.A.WarExhaustion), F(war.B.WarExhaustion), F(cutA), F(cutB), F(war.PushA), F(war.PushB), F(war.Score)));   // (1429) 末尾の 7 列＝厭戦・計器の切り目・累計の押し・崩壊の書き換えの後の戦勝点（読むだけ）
     }

@@ -1,0 +1,7 @@
+  失敗 PriceOfBread.Tests.RailInfraTransportTests.T1a_建設のある盤面でEconomyStepは線路と機関車の需要を立てない [20 ms]
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [4 s]
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.武器購入_禁止法は行政充足の分だけ止め_取り締まれなければ漏れる [115 ms]
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.武器購入_点火すると資金が参加者の貯蓄から減り売り手に届く [113 ms]
+  失敗 PriceOfBread.Tests.InstrumentsTests.私的な建設の工業化度の累積は建った束と1束の工業化度の積に閉じる [8 s]
+失敗!   -失敗:     5、合格:    46、スキップ:     0、合計:    51、期間: 32 s - PriceOfBread.Tests.dll (net10.0)
+対象試験の緑（変異なし）: 成功!   -失敗:     0、合格:   173、スキップ:     1、合計:   174、期間: 5 m 24 s - PriceOfBread.Tests.dll (net10.0)

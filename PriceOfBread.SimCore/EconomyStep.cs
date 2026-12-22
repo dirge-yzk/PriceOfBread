@@ -1828,7 +1828,7 @@ public static class EconomyStep
                 if (eqOn && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.DistributeSlots(region, coef, built, costL);   // (1587) 旗 FactorySlots：席の増え＝建った束÷B（Renormalize しない）
                 else if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
                 region.Industrialization += privateIndGain;
-                region.CumPrivateIndustrialization += privateIndGain;   // privateIndGain〔履歴 EconomyStep.cs#294〕
+                // privateIndGain〔履歴 EconomyStep.cs#294〕
             }
             // 経17：律速で使い残した非律速資材（eff − built×Cons ≥0）を来月へ繰り越す。〔履歴 EconomyStep.cs#295〕
             if (region.ConstructionCarryover is { } carry)
@@ -2002,7 +2002,6 @@ public static class EconomyStep
                     if (insSpend is not null) Instruments.AddSpend(insSpend, payers[i].P.ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.RebelArms), x, 0, x);   // Instruments〔履歴 EconomyStep.cs#316〕
                     charged += x;
                 }
-                world.RebelArmsSpent += pay;
             }
         }
 
