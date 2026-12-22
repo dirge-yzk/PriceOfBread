@@ -149,7 +149,7 @@ public class HungerFlightTests
         }
         var calm = Run(0, out double o0);
         Assert.True(o0 > 1e-6, $"前提が崩れた：流出が無い（{o0}）");
-        foreach (int at in new[] { 1, 2 })
+        for (int at = 1; at <= 2; at++)
         {
             var got = Run(at, out double o1);
             Assert.Equal(calm.Length, got.Length);
@@ -187,7 +187,7 @@ public class HungerFlightTests
         }
         var calm = Run(0);
         Assert.True(calm.Count > 1 && calm.All(e => e.Flow > 0), $"前提が崩れた：計画の行 {calm.Count}");
-        foreach (int at in new[] { 1, 2 })
+        for (int at = 1; at <= 2; at++)
         {
             var got = Run(at);
             Assert.True(calm.Count == got.Count, $"{(at == 1 ? "出る州" : "行き先")}に不満などを置くと計画の行の数が変わる（{calm.Count} → {got.Count}）");
