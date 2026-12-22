@@ -1,0 +1,37 @@
+(2215) c341bt 道具が消えた国の後ろの国を取り違える件（年代記・政治アブレーション・play・検診の読み手）と失敗の理由の欄・労働組合の訳  事前登録  出発 15ec2b6d7  key=bt（恒等・SimCore は失敗の時の字だけ）  設計は全て〈AI の推奨・確認待ち〉
+
+[0] 指示との食い違い（先に読む）
+  指示は〈nation_s と region_s には通し番号の列が無い〉と書くが、keep_2212/base_ins の nation_s1.tsv・region_s1.tsv の見出しには nationIndex がある（2 列目の後）。ただしこの列は Nations 上の今の位置で、国が消えると詰まる＝個体の番号ではない。個体の番号は pop_s の nationUid だけ。よって直し方は指示のとおり（四半期・国の名）で pop_s から nationUid を引く。nationIndex は使わない。
+  「帯」は書かず〈成績表〉と書く。
+
+[1] 恒等・予言 0（軌道・計器の表と列・セーブの形は変わらない）。変わるのは次の 4 つの道具の出力と、失敗の時の字だけ。
+  項 1（M7・L14）Runner/Program.cs の年代記：前回の値の配列（pPol・pSuf・…・pDeval・lastDevalC・inDep ほか）を〈開始時の国の個体の並び〉（Simulation の参照）で引く。消えた国は比べない（aliveNations に無い国は行を出さない）。建国した国は今の規約のとおり数えない（添字が N の外）。名前 Name(i) も同じ個体の並びで引く（建国の国は並びの末尾へ足す）。最終の順位と Snap は生きている開始時の国だけ。UnionJa に Controlled → 官許（LawCatalog.cs:61 の画面の呼び名と同じ語）。
+  項 2（M8）politics-ablation の prevP を個体で持つ。開始時の集合の外は数えない規約はそのまま。消えた国は比べない。
+  項 3（M9）PlayHarness.cs：state.bin を読んだ後と新規開始の後・再生の口で、IsPlayer の付いた国（Diplomacy.Player）の Nations 上の位置を 1 つの口 ResolvePlayerIndex で引く。StepUntilWait は 1 四半期ごとに引き直す（操作国が移ったら追う）。
+  項 4（L20）SelfPlay.cs の BoundedList：最後の 1 行を別に持ち、件数−1 を引かれたらそれを返す。
+  項 5（検診）checkup.py：load_keep と load_core_pop の鍵を nationIndex から pop_s の nationUid へ（四半期・国の名で引く）。使わない sheet_pop_target と sheet_pop_ratios は消し、呼び手（selftest T6）は sheet_pop_gross へ。C# の表の列は足さない。
+
+[2] 消す物と残す物
+  消す：checkup.py の sheet_pop_target・sheet_pop_ratios（読み手の grep：checkup.py の自己点検 T6 と mut_zk.py の MZ9 だけ・他に無い）・nationIndex を鍵にする読み（OPEN_COLS の nationIndex）。Program.cs の添字の配列の取り方（個体の並びへ）。
+  残す：L15・P1（直さないと決めた物）・画面とセーブの線（H1・H2 ほか）・計器の列・M1〜M3。App・Display は触らない（LawCatalog の語を読むだけ）。SimCore は BoundedList だけ。
+  読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：BoundedList は SelfPlay.cs の 3 か所だけ（宣言 1・使用 2）。UnionJa は Program.cs の 2 か所。StepUntilWait と WriteReport の呼び手は PlayHarness.cs と Tests.Ui（引数の形は変えない＝試験は書き換えない）。PlayHarnessTests.cs:702 は `StepUntilWait(sim, playerIndex, steps, period` の字を読む＝その形を残す。
+  他の線との重なり：sb・lt とは持ち物が重ならない（Program.cs・PlayHarness.cs は Runner・SelfPlay.cs は BoundedList だけ）。共用の名簿は触らない。
+
+[3] 足す試験と突然変異（先に書いて着手前の木で赤を確かめる）
+  試験（PriceOfBread.Tests.Ui/PlayHarnessBtTests.cs・新規 1 ファイル）：
+    T1 国が 1 つ消える盤（3 国の並びの先頭から 2 番目を RemoveAt）で、個体で引く PlayerIndex 解決が自国（後ろの国）の位置を返す・M9。
+    T2 自国より前の国が併合された盤で、decision が自国の World に書かれ隣へ書かれない・M9。
+    T3 操作国の旗が別の国へ移った盤で、StepUntilWait が移った先を追う・M9。
+    T4 年代記の前回値の取り方（個体の並びを作る小さな関数）が、国が 1 つ消えても後ろの国の前回値を隣と取り違えない・M7・M8（Program.cs の関数を Runner の internal static へ出して試す）。
+    T5 BoundedList に 65 件入れた後の末尾が 65 件目・Count は 65・先頭 64 件は残る・L20。
+    T6 UnionJa 相当の語が 3 段の全てに日本語を持つ（官許を含む）・L14。
+  checkup.py --selftest：国が 1 つ消える盤（pop_s に nationUid を持つ・nation_s の nationIndex は詰まる）で、消えた国の後ろの国の物差しが隣を読まない。
+  突然変異：M7・M8 を添字で引く形へ戻す→T4 が赤／M9 を設定の中の位置で引く形へ戻す→T2・T3 が赤／BoundedList が最後の 1 行を返さない→T5 が赤／checkup.py の鍵を nationIndex へ戻す→自己点検が赤（mut_zk.py に MZ10 を足す）。MZ9 は sheet_pop_gross の正規表現を壊す形へ書き直す（元の置き換え先が消えるため）。
+  ソースを走査する番人の点検：checkup.py に財の番号を数字で書かない（GoodIdGuardTests の規則）。Program.cs と PlayHarness.cs に新しい直書きの年・国名を足さない。
+  件数の予言：足す試験 6 本（Tests.Ui）。総数は 4445＋FullLength 6 から +6。突然変異 4 本が赤。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 6（試験の本数が確定したら追記）。旗の宣言は無い。計器の表と列は変わらない。SimCore は BoundedList の最後の 1 行だけ（失敗の時の字）。
+  検診の確かめ：keep_2212 の M と S11 に直した checkup.py を当て、std78.py の値（物差し 七は M 0/10・S11 0/10、八は M 2/10・S11 0/10）と合うか見る。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。ident・腕 B・成績表の腕・ヌル腕は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。
+  産出・資本家の貯蓄・支出の向きの予言：道具の線＝0（シミュの軌道に触れない）。1900 年の産出 −28% は説明に使わない。
