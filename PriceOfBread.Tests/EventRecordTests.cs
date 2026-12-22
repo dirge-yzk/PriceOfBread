@@ -186,10 +186,14 @@ public class EventRecordTests
                 maxRegions = Math.Max(maxRegions, sim.Nations.Max(n => n.World.Regions.Count));
                 var nameNow = sim.Diplomacy.Powers.ToDictionary(p => p.Id, p => p.Name);
                 Assert.Equal(log.Count, log.Records.Count);
+                // (2193) ㊴ 軌道に依る前提の直し：四半期の途中で改名した国（種 1 の 1783 年＝オスマン→カリフ国）は、改名の記録より前の行が旧の名・後の行が新しい名を持つ＝四半期の末の名でなく〈その行の時点の名〉と比べる（末の名から改名の記録を後ろ向きにほどき、前から読み直す）
+                for (int i = log.Count - 1; i >= prev; i--)
+                    if (log.Records[i].Form == EventForm.Renamed) { var old = log.Records[i].Refs.First(e => e.Role == EventRole.Actor); if (nameNow.ContainsKey(old.Id)) nameNow[old.Id] = old.Name!; }
                 for (int i = prev; i < log.Count; i++)
                 {
                     var r = log.Records[i];
                     Assert.Equal(log[i], r.Text);
+                    if (r.Form == EventForm.Renamed) { var neu = r.Refs.First(e => e.Role == EventRole.Target); if (nameNow.ContainsKey(neu.Id)) nameNow[neu.Id] = neu.Name!; }
                     if (r.Form == EventForm.Plain) continue;
                     Assert.Equal(EventForms.KindOf(r.Form), r.Kind);
                     records++;
