@@ -54,10 +54,15 @@ def read_all(trx):
     return [(r.get('testName') or '', r.get('outcome')) for r in ET.parse(trx).getroot().iter(NS + 'UnitTestResult')]
 
 
-def check_coverage(allres, fails, costs, ncs, expect_cost=None):
+def check_coverage(allres, fails, costs, ncs, expect_cost=None, rc=None):
     """試験が動いた事と、赤が全て読めた事を確かめる。違えば ValueError（rc 4）・動いていなければ RuntimeError（rc 3）"""
     if not any('WriterRatchetTests' in n for n, _ in allres):
         raise RuntimeError('計算量の試験の結果が 0 件')
+    odd = [(n, o) for n, o in allres if o not in ('Passed', 'Failed')]
+    if odd:
+        raise RuntimeError(f'Passed でも Failed でもない結果がある（途中で落ちた・走らなかった）：{odd[0][0]}＝{odd[0][1]}（{len(odd)} 件）')
+    if rc is not None and (rc == 1) != (len(fails) > 0):
+        raise RuntimeError(f'dotnet の終了の値 {rc} と trx の Failed {len(fails)} 本が合わない（後片づけの失敗か結果の出た後の落ち）')
     if expect_cost is not None:
         got = sum(1 for n, _ in allres if '計算量の見た件数は宣言した表を超えない' in n)
         if got < expect_cost:
@@ -109,9 +114,9 @@ def rewrite(wr, nc, costs, ncs, reasons, label):
     lines = []; missing = []
     for name, old, new in costs:
         rt = new / old - 1 if old else float('inf')
-        if not (rt <= UP) and name not in reasons:
+        if (not (rt <= UP) or new == 0) and name not in reasons:   # 0 件へ落ちた行（数える所が呼ばれなくなった・機構が止まった）は下がる向きでも理由を求める
             missing.append(name)
-        lines.append(f'計算量 {name}：{old} → {new}（{rt:+.1%}）' + ('' if rt <= UP else '＝+2% 超・理由あり' if name in reasons else '＝+2% 超・理由なし'))
+        lines.append(f'計算量 {name}：{old} → {new}（{rt:+.1%}）' + ('' if rt <= UP and new != 0 else ('＝0 件・' if new == 0 else '＝+2% 超・') + ('理由あり' if name in reasons else '理由なし')))
     for c, _, new in ncs:
         ms = re.findall(r'^\s*private const string ' + c + r' = "([^"]*)";', nc, re.M)
         if len(ms) != 1:
@@ -189,6 +194,18 @@ def selftest():
         check_coverage([], [], [], []); chk(False, '0 件は rc 3')
     except RuntimeError:
         chk(True, '試験の結果が 0 件は rc 3 の道')
+    w5, _, ls5, miss5 = rewrite(wr, nc, [('A', 1000, 0)], [], {}, '(t)')
+    chk(miss5 == ['A'] and w5 == wr, '0 件へ落ちた計算量の行は下がる向きでも理由が無いと書かない')
+    w5, _, _, miss5 = rewrite(wr, nc, [('A', 1000, 0)], [], {'A': '数える所を消した'}, '(t)')
+    chk(not miss5 and 'CostLedger.A, 0L)]' in w5, '0 件へ落ちた行も理由があれば書ける')
+    ok1 = [('WriterRatchetTests.計算量の見た件数は宣言した表を超えない(x: 1)', 'Passed')] + [('NationalConsciousnessRemovedTests.' + k, 'Passed') for k in NC_TESTS]
+    for nm, res_, f_, rc_ in (('Aborted が混じる', ok1 + [('X', 'Aborted')], [], 0), ('NotExecuted が混じる', ok1 + [('X', 'NotExecuted')], [], 0), ('終了の値 1 なのに Failed が 0 本', ok1, [], 1), ('終了の値 0 なのに Failed がある', ok1, [('X', 'm')], 0)):
+        try:
+            check_coverage(res_, f_, [], [], None, rc_); chk(False, nm + 'は rc 3')
+        except RuntimeError:
+            chk(True, nm + 'は rc 3 の道')
+        except ValueError:
+            chk(True, nm + 'は例外の道')
     chk(not miss and 'CostLedger.A, 1030L)]   // (t) 建設が増えた・1,000→1,030（+3.0%）' in w2, '理由があれば +3% を書き、注に理由が入る')
     chk('"213.0";   // (t) 軌道の値の写し・旧 212.5' in n2 and '"0.1,0.2";' in n2, '値の写しは変わった物だけ書く')
     try:
@@ -227,7 +244,7 @@ def main():
         cost_src = open(os.path.join(a.tree, 'PriceOfBread.SimCore', 'MultiNationSim.cs'), encoding='utf-8').read()
         fails = read_failures(trx)
         costs = parse_cost(fails, ledger_names(cost_src)); ncs = parse_nc(fails)
-        check_coverage(read_all(trx), fails, costs, ncs, len(re.findall(r'^\s*\[InlineData\(CostLedger\.', wr, re.M)))
+        check_coverage(read_all(trx), fails, costs, ncs, len(re.findall(r'^\s*\[InlineData\(CostLedger\.', wr, re.M)), p.returncode)
         used = {n for n, _, _ in costs} | {c for c, _, _ in ncs}
         stray = sorted(set(reasons) - used)
         if stray:

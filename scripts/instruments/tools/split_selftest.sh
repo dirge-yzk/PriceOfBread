@@ -116,6 +116,14 @@ grep -q 'rm -f $WK/savetest.txt $WK/leakhunt.txt;' "$SS" || { echo "赤：段 D3
 sed 's/rm -f $WK\/savetest.txt $WK\/leakhunt.txt; //' "$SS" > "$T/ss_mut.sh"
 dryS "$T/ss_mut.sh" d3 none 1; if grep -q '^STOP savetest' "$T/s_d3/wk/suite.txt"; then echo "赤：段 D3 消す行を外しても STOP が出た（D2 が消す行を見ていない）"; rc=1; else echo "通る：段 D3 消す行を外すと D2 の型が通ってしまう＝消す行が効いている"; fi
 
+# 段 E：終わりの trap（suite.done）が、最後まで走っていない終わり（SUITEDONE の行が無いのに rc 0＝合図で止められた形）を OK にしない。
+trapE() {   # $1＝名 $2＝suite.txt に書く行（空なら何も書かない）。suite.done の 1 行を返す
+  local D="$T/s_$1"; mkdir -p "$D"; [ -z "$2" ] || echo "$2" > "$D/suite.txt"
+  ( WK="$D"; eval "$(grep '^trap ' "$SS")"; exit 0 ) 2>/dev/null; cat "$D/suite.done"
+}
+e1="$(trapE e1 "")"; case "$e1" in *"rc=143"*RED*) echo "通る：段 E1 最後まで走っていない終わりは RED" ;; *) echo "赤：段 E1 最後まで走っていない終わりが OK になる（$e1）"; rc=1 ;; esac
+e2="$(trapE e2 "SUITEDONE 2026-12-22 00:00:00")"; case "$e2" in *"rc=0"*OK*) echo "通る：段 E2 最後まで走った終わりは OK" ;; *) echo "赤：段 E2 最後まで走った終わりが OK でない（$e2）"; rc=1 ;; esac
+
 if [ -n "$ART" ]; then
   for m in "" 2; do
     d="$(stage2 "$F" "$m")"

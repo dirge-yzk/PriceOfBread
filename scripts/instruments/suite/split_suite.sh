@@ -7,7 +7,7 @@
 # (1896) 待つ印は <作業フォルダ>/suite.done（どの終わり方でも 1 行 rc=<終了の値> <時刻> <札 OK|BUILDFAIL|STOP|RED> を 1 回だけ書く・走り始めに前の回の分を消す）。suite.txt が空でも在るだけでは完了ではない。
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp $WK/trx
 rm -f $WK/suite.done
-trap 'rc=$?; k=OK; if [ $rc != 0 ]; then k=RED; grep -q "^BUILDFAIL" $WK/suite.txt 2>/dev/null && k=BUILDFAIL; grep -q "^STOP" $WK/suite.txt 2>/dev/null && k=STOP; fi; echo "rc=$rc $(date "+%F %T") $k" > $WK/suite.done.tmp && mv -f $WK/suite.done.tmp $WK/suite.done' EXIT
+trap 'rc=$?; [ $rc = 0 ] && ! grep -q "^SUITEDONE" $WK/suite.txt 2>/dev/null && rc=143; k=OK; if [ $rc != 0 ]; then k=RED; grep -q "^BUILDFAIL" $WK/suite.txt 2>/dev/null && k=BUILDFAIL; grep -q "^STOP" $WK/suite.txt 2>/dev/null && k=STOP; fi; echo "rc=$rc $(date "+%F %T") $k" > $WK/suite.done.tmp && mv -f $WK/suite.done.tmp $WK/suite.done' EXIT
 export AVALONIA_TELEMETRY_OPTOUT=1 TEMP=$WK/tmp TMP=$WK/tmp
 cd "$(dirname "$0")/../../.."; R=$(pwd); A=${ART:-$WK/art}; O=$WK/suite.txt
 export POB_ROOT=$R   # filters.sh の自動の拾いが木の外を見ない（FILTERS_SH で外の写しを渡した時も）
