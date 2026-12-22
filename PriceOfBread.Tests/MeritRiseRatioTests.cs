@@ -19,9 +19,9 @@ public class MeritRiseRatioTests
         var w = sim.Nations[0].World;
         var c = w.Coef;
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
-        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
         Region? pick = null; double best = 0;
         foreach (var r in w.Regions)
         {

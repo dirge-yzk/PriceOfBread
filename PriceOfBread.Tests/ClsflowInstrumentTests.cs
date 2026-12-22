@@ -265,25 +265,30 @@ public class ClsflowInstrumentTests
         var c = w.Coef; var d = new Coefficients();
         Assert.True(c.JobSearchRatePerQuarter.Value > 0 && c.JobSearchUsesEma > 0, "前提：職探しは失業の移動平均を読む");
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
-        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         keep(c, d);
         foreach (var r in w.Regions) foreach (var p in r.Pops) { p.UnemploymentEma = new Share(0); p.UnemploymentRate = new Share(unemployment); }
         return w;
     }
 
-    /// <summary>中流（ClassOf＝1・資本家と兵を除く）の貯蓄を 0 にする＝転落の線の下。</summary>
+    /// <summary>中流（ClassOf＝1・資本家と兵を除く）の 1 人あたりの稼ぎを点の半分（労働者 1.0×1.5×0.5）にする＝中流の出の条件（(2189) 旧は持ち金 0）。医者だけは 0.3＝同じ中流に 1.5 倍より多く稼ぐ席がある（FillJobs の同じ階級の段が動く）。</summary>
     private static void RuinMiddle(World w)
     {
         foreach (var r in w.Regions)
+        {
+            if (r.MeritFromIndex < 0) continue;
+            var worker = r.Pops[r.MeritFromIndex];
+            worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
             for (int i = 0; i < r.Pops.Count; i++)
-                if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].SetSavings(0);
+                if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = new MoneyPerMonth((i == r.DoctorPopIndex ? 0.3 : 0.75) * r.Pops[i].Size);
+        }
     }
 
     private static readonly int[] OtherRouteCols =
     [
-        Instruments.ClsDischargeOut, Instruments.ClsPromoOut, Instruments.ClsPettyOut, Instruments.ClsArtisanDeclineOut, Instruments.ClsJobSearchOut, Instruments.ClsClergyJoinOut, Instruments.ClsClergyExitOut,
+        Instruments.ClsDischargeOut, Instruments.ClsPromoOut, Instruments.ClsPettyOut, Instruments.ClsJobSearchOut, Instruments.ClsClergyJoinOut, Instruments.ClsClergyExitOut,
         Instruments.ClsMigIn, Instruments.ClsMigOut, Instruments.ClsDeathsFamine, Instruments.ClsDraftIn, Instruments.ClsDraftOut, Instruments.ClsSoldierRedist, Instruments.ClsBirths, Instruments.ClsDeaths,
     ];
 
@@ -298,7 +303,7 @@ public class ClsflowInstrumentTests
     [Fact]
     public void 中流の転落の押し込みの行き先は受け手の階級の増えと合う()
     {
-        var w = OneRouteBoard(1.0, (c, d) => c.MiddleFallRatePerQuarter = d.MiddleFallRatePerQuarter);
+        var w = OneRouteBoard(1.0, (c, d) => c.MiddleExitRatePerQuarter = d.MiddleExitRatePerQuarter);
         RuinMiddle(w);
         var ch0 = Children(w);
         var (s0, s1, snap) = WithIns(() => StepMerit(w));
@@ -331,7 +336,7 @@ public class ClsflowInstrumentTests
     [Fact]
     public void 中流の転落のFillJobsの段は受け手の層の増えと合う()
     {
-        var w = OneRouteBoard(0.0, (c, d) => c.MiddleFallRatePerQuarter = d.MiddleFallRatePerQuarter);
+        var w = OneRouteBoard(0.0, (c, d) => c.MiddleExitRatePerQuarter = d.MiddleExitRatePerQuarter);
         RuinMiddle(w);
         var lower = new HashSet<Pop>();
         foreach (var r in w.Regions) for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i].IsSoldier || Meritocracy.ClassOf(r, i) == 0) lower.Add(r.Pops[i]);
