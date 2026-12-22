@@ -80,6 +80,7 @@ public static class CapitalMarket
 
         double flightTotal = 0;
         var taken = new double[n];
+        var domGot = new double[n]; var domCredSum = new double[n];
         ProbeSnap();
         for (int i = 0; i < n; i++)
         {
@@ -97,14 +98,7 @@ public static class CapitalMarket
                     double got = TakeGold(w[i], want);
                     w[i].CapitalAbroad += new MoneyStock(got);
                     fx -= got;
-                    for (int h = 0; h < n; h++)
-                    {
-                        if (h == i) continue;
-                        double k = got * e[i] * (cred[h] * System.Math.Max(0, ngdp[h]) * e[h] / credSum) / e[h];
-                        GiveGold(w[h], k);
-                        w[h].ForeignCapitalIn += new MoneyStock(k);
-                        fx += k;
-                    }
+                    domGot[i] = got; domCredSum[i] = credSum;
                 }
             }
             if (Instruments.On) Instruments.InvfinMark(nations, i, 1);
@@ -117,6 +111,19 @@ public static class CapitalMarket
             double divPaid0 = 0; if (div > 1e-9) { divPaid0 = TakeGold(w[i], div); taken[i] += divPaid0; } if (Instruments.On) Instruments.DivhostRecord(nations, i, e[i], divFci0, divSav0, div, divPaid0);
             { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (fciPreWo - w[i].ForeignCapitalIn.Value) * e[i]; } }
             if (Instruments.On) Instruments.InvfinMark(nations, i, 3);
+        }
+        // 逃げた金は全ての国の番が済んでから配る＝逃避・引き揚げ・配当は自分の四半期の頭の値だけで決まり、国の並びに依らない
+        for (int i = 0; i < n; i++)
+        {
+            if (!(domGot[i] > 0)) continue;
+            for (int h = 0; h < n; h++)
+            {
+                if (h == i) continue;
+                double k = domGot[i] * e[i] * (cred[h] * System.Math.Max(0, ngdp[h]) * e[h] / domCredSum[i]) / e[h];
+                GiveGold(w[h], k);
+                w[h].ForeignCapitalIn += new MoneyStock(k);
+                fx += k;
+            }
         }
         ProbeDiff("逃避配当");
         if (Instruments.On) Instruments.InvfinStage(nations, 0);
