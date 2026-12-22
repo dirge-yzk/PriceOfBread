@@ -34,7 +34,7 @@ public sealed class Power
     public double NeedLand;       // NeedLand〔履歴 Diplomacy.cs#12〕
     public double NeedSea;        // NeedSea〔履歴 Diplomacy.cs#13〕
     public double NeedInternal;   // 内的秩序の必要量（不穏度×統治人口・他国を参照しない外生アンカー＝不動点が0にならない土台）
-    public double NeedMen;        // 理想の兵員数（陸＋内的＋海×乗員率 を質で割る）
+    public double LandSurplus;    // (2168) 陸の余り＝LandPower − Σ(a+ax)×相手の LandPower − NeedInternal（ArmyShape.Compute が四半期に書く・貯めない）＝侵略と調停の門が読む
     public double AttentionColSumMax;   // 診断：注意配分の列和の最大（★1未満であることが縮小写像＝発散しないことの実証）
     public double AirPower;       // 空軍力（1934拡張E2）＝Military×空軍装備充足。制空＝押し合い/戦死/空襲厭戦に効く。1910s以前は0＝恒等
     public RealGdpPerMonth GdpPerMonth;
@@ -1700,7 +1700,7 @@ public sealed class Diplomacy
         Power? best = null; double bestScore = 0;
         foreach (var q in Powers)
         {
-            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・余剰戦力・兵力比・物資）
+            { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             if (proj < AiColonizeMinProjection) continue;
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
@@ -1708,7 +1708,7 @@ public sealed class Diplomacy
             double value = (q.Colonies + 1 + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
             if (value > bestScore) { bestScore = value; best = q; }
         }
-        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝余剰戦力・船・糧食・キニーネの消費込み）
+        if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
     // 〔履歴 Diplomacy.cs#195〕
@@ -1939,7 +1939,6 @@ public sealed class Diplomacy
     private void ExecuteMediation(Power greatPower, War war, Coefficients c)
     {
         PeaceOffersMade++;
-        if (greatPower.Nation is { } gn) gn.ExpansionWill -= InterventionWillCost(greatPower, war, c);
         RaiseColonizeTension(greatPower, war.A, c, war.B);   // 勢力圏へ手を突っ込む＝他の列強が警戒する（植民地化と同じ経路）。〔履歴 Diplomacy.cs#221〕
         // 列強が対等な列強に3倍差をつけることは無い。〔履歴 Diplomacy.cs#222〕
         bool AcceptsPeace(Power side)
@@ -2000,13 +1999,10 @@ public sealed class Diplomacy
         if (g.WarExhaustion > c.WarWearyThreshold) { reason = "厭戦"; return false; }
         if (Projection(g, war.A, c) < c.DefendProjectionMin || Projection(g, war.B, c) < c.DefendProjectionMin) { reason = "投射が届かない"; return false; }
         if (war.Months < (int)c.InterventionWarMinMonths) { reason = "戦争が始まったばかり"; return false; }
-        if (g.Nation is { } gw && gw.ExpansionWill < InterventionWillCost(g, war, c)) { reason = "膨張度が不足"; return false; }
+        // (2168) 意欲の値段の門を、貯めない陸の余りの門へ置き換えた：陸の余り÷(戦線の数＋1)×両当事国への投射の小さい方 ≧ 両当事国の LandPower の大きい方（否定形＝NaN は閉じる）
+        if (!(g.LandSurplus / (Fronts(g) + 1) * Math.Min(Projection(g, war.A, c), Projection(g, war.B, c)) >= Math.Max(war.A.LandPower, war.B.LandPower))) { reason = "陸の余りが不足"; return false; }
         return true;
     }
-
-    /// <summary>★和平提案の意志コスト＝植民地化の要求コストを**引数違いで呼ぶ**（両当事国の大きい方）。⚠新しい式を書かない。</summary>
-    public double InterventionWillCost(Power g, War war, Coefficients c)
-        => Math.Max(ColonizeWillCost(g, war.A, c), ColonizeWillCost(g, war.B, c));
 
     /// <summary>★介入の動機＝勝勢側の陣営戦力 ÷ 介入国の陣営戦力。これが InterventionMotiveRatio 以上なら「勝ちすぎを止めたい」。
     /// ⚠陣営戦力は現物の SideMilitary（同盟込み）をそのまま使う。</summary>
@@ -2020,14 +2016,24 @@ public sealed class Diplomacy
         return motive;
     }
 
-    /// <summary>
-    /// 国力比 adv＝実効戦力（陸軍力×投射×遠征技術）÷屈服線（標的の軍事ゲージ×Coefficients.ColonizeSubmitRatio）。〔履歴 Diplomacy.cs#230〕
-    /// </summary>
-    public double ColonizeWillCost(Power great, Power target, Coefficients c)
+    /// <summary>(2168) 自国が A か B の戦争の数＝今の戦線の数（Engagement の fronts と同じ数え・抽象の標的との戦争も入る）。門を評価する時の今の値を読む。</summary>
+    public int Fronts(Power p)
     {
-        double adv = ColonizeForce(great, target, c) / Math.Max(1e-9, SubmitLine(target, c));
-        if (!(adv > 0)) adv = 0;   // 否定形ガード＝NaN も 0（届かない）へ落とす
-        return c.ExpansionWillCap / (1.0 + adv);
+        int f = 0;
+        foreach (var w in Wars) if (w.A == p || w.B == p) f++;
+        return f;
+    }
+
+    /// <summary>
+    /// (2168) 侵略と植民地化の門（AI もプレイヤーも World.CanInvade からここ 1 本）：陸の余り÷(戦線の数＋1)×投射 ≧ 標的の LandPower×(1−τ²)・τ＝緊張÷WarDeclareTension。
+    /// 否定形＝どちらかが NaN なら閉じる。貯めない（使った分は戦線の数と糧食と船の在庫で減る）。旧の意欲の値段（国力比 adv）は消した。〔履歴 Diplomacy.cs#230〕
+    /// </summary>
+    public bool LandSurplusGate(Power self, Power target, Coefficients c)
+    {
+        double tau = Tension(self, target) / c.WarDeclareTension;
+        double need = target.LandPower * (1 - tau * tau);
+        double reach = self.LandSurplus / (Fronts(self) + 1) * Projection(self, target, c);
+        return reach >= need;
     }
 
     // 植民地化が他の列強との緊張を高める（グレートゲーム）：他の全列強へ薄く一律に＝勢力圏拡大への警戒。
@@ -2358,7 +2364,7 @@ public sealed class Diplomacy
         }
         // 兵士に規模按分で戦死＝死の記帳の1本（World.KillPops・段4e J＝人口の台帳と戦死の累計）
         w.KillPops(soldiers, null, cas, violent: true);
-        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝WarFeverを煽る貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
+        // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝戦を担う貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
         double offCasTotal = 0;
         if (nobPop > 1e-9)
             offCasTotal = w.KillPops(officers, null, Math.Min(c.OfficerCasualtyShare.Value * cas, nobPop * OfficerCasualtyPopCap), violent: true, OfficerAgeWeights);   // offCasTotal〔履歴 Diplomacy.cs#275〕

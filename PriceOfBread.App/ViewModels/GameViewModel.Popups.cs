@@ -335,11 +335,21 @@ public partial class GameViewModel
     [RelayCommand] private void FactionClose() { FactionCrisisOpen = false; }
     private FactionState? _crisisShown;   // 通知を出した運動（同じ札で二度出さない）
 
-    private string WillPct(double v) => Fmt.Share((v / _player.Coef.ExpansionWillCap));   // 膨張度の％表示（上限比）
+    /// <summary>(2168) 侵略の確かめ：自国の陸の余りの分（÷(戦線の数＋1)×投射）と相手の陸の力を兵数に直して並べる（門の閾値と説明の文は出さない）。</summary>
+    private string InvadeLandLine(Power t)
+    {
+        var c = _player.Coef; var me = Me;
+        double share = me.LandSurplus / (_sim.Diplomacy.Fronts(me) + 1) * _sim.Diplomacy.Projection(me, t, c);
+        return $"陸の余り {Fmt.Men(share * c.SoldiersPerMilitary)}／相手の陸の力 {Fmt.Men(t.LandPower * c.SoldiersPerMilitary)}";
+    }
 
-    /// <summary>確かめの窓の兵力の比べ＝エンジンの開戦の可否（World.CanInvade の兵力の条件）が読む Power.Military を、兵数に直して並べる。</summary>
-    private string MilitaryCompareLine(Power t)
-        => $"兵力 自国 {Fmt.Men(_player.SelfPower!.Military * _player.Coef.SoldiersPerMilitary)}／相手 {Fmt.Men(t.Military * _player.Coef.SoldiersPerMilitary)}";
+    /// <summary>(2168) 調停の行と確かめ：自国の陸の余りの分（両当事国への投射の小さい方）と両当事国の陸の力の大きい方。</summary>
+    private string MediationLandLine(Power me, War war)
+    {
+        var c = _player.Coef;
+        double share = me.LandSurplus / (_sim.Diplomacy.Fronts(me) + 1) * System.Math.Min(_sim.Diplomacy.Projection(me, war.A, c), _sim.Diplomacy.Projection(me, war.B, c));
+        return $"陸の余り {Fmt.Men(share * c.SoldiersPerMilitary)}／当事国の陸の力 {Fmt.Men(System.Math.Max(war.A.LandPower, war.B.LandPower) * c.SoldiersPerMilitary)}";
+    }
 
     // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由
     [RelayCommand]
@@ -364,13 +374,12 @@ public partial class GameViewModel
     {
         if (FindPower(name) is not { } t) return;
         bool can = _player.CanInvade(t, out string reason);
-        double cost = _player.ExpansionCostFor(t);
         double force = _sim.Diplomacy.ColonizeForce(Me, t, _player.Coef);
         double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本（要求余剰戦力の分母と同一）
         string outlook = force >= need ? "屈服の見込み" : "拒否=開戦の見込み";
         ConfirmTitle = "宣戦布告";
         var aimCol = _interestColony is { } ic && t.ColonyList.Contains(ic) ? ic : null;   // 02断線走査2026-07-28：狙い先が標的国の植民地なら講和の優先割譲へ
-        ConfirmBody = $"{Lbl(t)}\n余剰戦力 {WillPct(cost)} を消費　現在 {WillPct(_player.ExpansionWill)}\n実効戦力 {Fmt.Men(force * _player.Coef.SoldiersPerMilitary)}/必要 {Fmt.Men(need * _player.Coef.SoldiersPerMilitary)}　→ {outlook}"
+        ConfirmBody = $"{Lbl(t)}\n{InvadeLandLine(t)}\n実効戦力 {Fmt.Men(force * _player.Coef.SoldiersPerMilitary)}/必要 {Fmt.Men(need * _player.Coef.SoldiersPerMilitary)}　→ {outlook}"
                       + (aimCol is not null ? $"\n狙い先 {aimCol.Name}" : "")
                       + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";

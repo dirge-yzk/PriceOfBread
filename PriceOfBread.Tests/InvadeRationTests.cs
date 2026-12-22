@@ -26,7 +26,7 @@ public class InvadeRationTests
         var target = sim.Diplomacy.Powers.Find(p => p.Nation is null && p.ColonyList.Count > 0 && sim.Diplomacy.RankOf(p) == PowerRank.Minor
                                                    && sim.Diplomacy.Suzerain(p) is null && (!quinine || p.RequiresQuinine));
         Assert.NotNull(target);
-        w.ExpansionWill = 1e12; me.Military = 1e9; target!.Military = 1.0;
+        me.LandSurplus = 1e12; me.Military = 1e9; target!.Military = 1.0;
         w.FiscalFundingRatio = new Share(1.0);
         var m = w.Region.Markets;
         foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.QuinineId }) { m[g].Stock = 1e6; m[g].Price = 1e-3; }
@@ -105,7 +105,7 @@ public class InvadeRationTests
         m[Catalog.BreadId].Stock = Req / keep * 0.99;
         Assert.False(w.CanInvade(target, out string why));
         Assert.Equal("糧食が不足", why);
-        Assert.Equal(11, Instruments.WarShadowGate(w, sim.Diplomacy, w.Coef, w.SelfPower!, target));
+        Assert.Equal(10, Instruments.WarShadowGate(w, sim.Diplomacy, w.Coef, w.SelfPower!, target));
         m[Catalog.BreadId].Stock = Req / keep * 1.5;
         Assert.True(w.CanInvade(target, out why), $"前提が崩れた：侵攻できない（{why}）");
         Assert.Equal(0, Instruments.WarShadowGate(w, sim.Diplomacy, w.Coef, w.SelfPower!, target));

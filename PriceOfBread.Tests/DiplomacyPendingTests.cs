@@ -148,9 +148,9 @@ public class DiplomacyPendingTests
         var target = InvasionTarget(sim);
         Assert.NotNull(target);
         c.ProximityTensionRange = range;   // フランスが標的の勢力圏に入る距離にする（増分が正になる盤面）
-        w.ExpansionWill = 1e12; w.FiscalFundingRatio = new Share(1.0);
+        me.LandSurplus = 1e12; w.FiscalFundingRatio = new Share(1.0);
         target.Military = 100;
-        me.Military = submit ? 1e9 : c.InvadeMilitaryFactor * target.Military * 1.001;   // 拒否＝挑める最小の戦力（屈服線 3×標的 に届かない）
+        me.Military = submit ? 1e9 : 1.2 * target.Military * 1.001;   // 拒否＝挑める最小の戦力（屈服線 3×標的 に届かない）
         int[] goods = [Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId];
         foreach (int g in goods) w.Region.Markets[g].Stock = 1e6;
         Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵略できない（{why}）");
@@ -187,7 +187,7 @@ public class DiplomacyPendingTests
             var w = sim.Nations[0].World; var me = w.SelfPower!; var c = w.Coef;
             var target = InvasionTarget(sim);
             target.Military = 100;
-            me.Military = submit ? 1e9 : c.InvadeMilitaryFactor * target.Military * 1.001;
+            me.Military = submit ? 1e9 : 1.2 * target.Military * 1.001;
             Assert.Equal(submit, sim.Diplomacy.ColonizeForce(me, target, c) >= sim.Diplomacy.SubmitLine(target, c));   // 前提
             bool ret = sim.Diplomacy.Subjugate(me, target, c);
             Assert.Equal(submit, ret);
@@ -229,8 +229,8 @@ public class InvadeInstrumentTests
                 Instruments.Phase(sim, 1789UL, "open");
                 var target = sim.Diplomacy.Powers.Find(p => p.Nation is null && p.ColonyList.Count > 0 && sim.Diplomacy.RankOf(p) == PowerRank.Minor && sim.Diplomacy.Suzerain(p) is null)!;
                 c.ProximityTensionRange = 1_000_000;
-                w.ExpansionWill = 1e12; w.FiscalFundingRatio = new Share(1.0);
-                target.Military = 100; me.Military = submit ? 1e9 : c.InvadeMilitaryFactor * target.Military * 1.001;
+                me.LandSurplus = 1e12; w.FiscalFundingRatio = new Share(1.0);
+                target.Military = 100; me.Military = submit ? 1e9 : 1.2 * target.Military * 1.001;
                 foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
                 Assert.True(w.CanInvade(target, out string why), why);
                 w.Invade(target);
@@ -272,8 +272,8 @@ public class InvadeInstrumentTests
                 var target = sim.Diplomacy.Powers.Find(p => p.Name == "スウェーデン")!;
                 Assert.True(target.Nation is not null && sim.Diplomacy.RankOf(target) == PowerRank.Minor, "前提が崩れた：標的が実在の弱小国でない");
                 c.ProximityTensionRange = 25_000;   // 地球上のどの組も範囲に入る
-                w.ExpansionWill = 1e12; w.FiscalFundingRatio = new Share(1.0);
-                target.Military = 100; me.Military = submit ? 1e9 : c.InvadeMilitaryFactor * target.Military * 1.001;
+                me.LandSurplus = 1e12; w.FiscalFundingRatio = new Share(1.0);
+                target.Military = 100; me.Military = submit ? 1e9 : 1.2 * target.Military * 1.001;
                 foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
                 Assert.True(w.CanInvade(target, out string why), why);
                 Assert.Equal(submit, sim.Diplomacy.ColonizeForce(me, target, c) >= sim.Diplomacy.SubmitLine(target, c));   // 前提＝枝が狙いどおり

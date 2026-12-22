@@ -1009,7 +1009,6 @@ public sealed class World
 
     // --- 植民地（§6.1 拡張：固有資源＋人口プール＋開発度）---
     public double ModernizationFrac { get; set; }       // 近代化投資レバー（0..1・UI/AI 共通の動詞・既定0＝無効）。四半期予算は ModernizationBudget()（GDP比の凸コスト）、配分は ApplyModernizationInvestment（招聘）
-    public double ExpansionWill { get; internal set; }   // 膨張意欲（累積）：戦争熱が閾値超で四半期ごとに貯まり、小国侵略で消費（段C）。標的が大きいほど多く要る
 
     // --- 軍事（§6.1／§A-8 武力解錠・段4e）---
 
@@ -1633,40 +1632,7 @@ public sealed class World
 
     // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕
 
-    /// <summary>戦争熱（案Y）：好戦世論の公共圏（報道×識字×都市化×屈辱）・軍事費・伝統支配層（将校貴族）・兵士規模・外的脅威の合成。
-    /// 0.5前後が中立。植民地獲得を許容する国内世論の基礎値。標的別のブルジョワ加点（不足資源を産む標的）は侵略評価時に上乗せ（段C）。</summary>
-    public double WarFever() => WarFever(InterestGroups.Blocs(this).Traditional);
-
-    private double WarFever(double trad)   // (1589) S01-060 TickExpansionWill が Blocs を 1 回だけ取って渡す
-    {
-        double soldiers = 0, total = 0;
-        foreach (var p in AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }
-        double soldierShare = total > 1e-9 ? soldiers / total : 0;
-        double threat = Diplomacy is { } dip && SelfPower is { } sp ? dip.MaxTension(sp) / 100.0 : 0;
-        // 闘争度→戦争熱（外征で内憂をそらす）：大衆の闘争度が戦争熱を押し上げる。〔履歴 World.cs#269〕
-        double mil = PoliticalQuantities.WarFeverPublicSphere(this);
-        double outlet = PoliticalQuantities.Clamp01(trad + Coef.WarFeverMilitancyGate * mil);
-        double diversion = Coef.WarFeverMilitancy * Politics.AvgMassMilitancy(this) * outlet;
-        return Coef.WarFeverMilitarism * mil
-             + Coef.WarFeverMilSpend * PoliticalQuantities.MilitaryBudgetShare(this)   // ★B-03：軍国主義は水準でなく中央歳出シェアで測る
-             + Coef.WarFeverNoble * trad
-             + Coef.WarFeverSoldier * soldierShare
-             + Coef.WarFeverThreat * threat
-             + diversion;
-    }
-
-    /// <summary>膨張意欲の累積（四半期・QuarterEnd で呼ぶ）：戦争熱が閾値を超えた分だけ意欲が貯まる（上限あり）。
-    /// 侵略で消費（段C）。Invade が引く。</summary>
-    public void TickExpansionWill()
-    {
-        var blocs = InterestGroups.Blocs(this);
-        double adv = WarFever(blocs.Traditional);
-        if (adv > Coef.WarFeverThreshold)
-            ExpansionWill = Math.Min(Coef.ExpansionWillCap, ExpansionWill + Coef.ExpansionWillGrowth * (adv - Coef.WarFeverThreshold));
-        // 従来は戦争熱>0.5の超過分のみが原資＝自由主義的な英仏（熱≈0.45-0.6）はほぼ永久にゼロ→史実最大の植民者が植民地化できない構造だった。〔履歴 World.cs#270〕
-        if (Coef.ExpansionWillBourgeois > 0)
-            ExpansionWill = Math.Min(Coef.ExpansionWillCap, ExpansionWill + Coef.ExpansionWillBourgeois * blocs.Modern);
-    }
+    // (2168) 戦争熱と膨張の意欲（貯める値）を消した＝侵略の門は四半期ごとの陸の余り（Diplomacy.LandSurplusGate）を読む。〔履歴 World.cs#269〕〔履歴 World.cs#270〕
 
     // --- 能動侵略（段C・案Y）：戦争熱＋物資（船・兵力）の要件を満たせば、緊張を飛ばして抽象小国へ宣戦。戦争は他国戦争と同一処理 ---
     private const int InvSailId = Catalog.SailingShipId, InvSteamId = Catalog.SteamshipId, InvQuinineId = Catalog.QuinineId;
@@ -1731,10 +1697,7 @@ public sealed class World
             rest -= plan * per;
         }
     }
-    // ⚠ここが AI とプレイヤーの合流点（CanInvade・Invade の実消費・UI の ExpansionCostFor の三者が読む唯一の式）＝対称は自動的に保たれる。〔履歴 World.cs#273〕
-    internal double InvadeWillCost(Power t) => Diplomacy is not null && SelfPower is not null
-        ? Diplomacy.ColonizeWillCost(SelfPower, t, Coef)
-        : Coef.ExpansionWillCap;
+    // (2168) 意欲の値段（InvadeWillCost）を消した＝AI とプレイヤーと画面は CanInvade の 1 本の門を読む。〔履歴 World.cs#273〕
     internal double InvadeShipReq(Power t) => Coef.InvadeShipsBase * (1 + Coef.DistanceWarDecay * NearestColonyKm(t) / Diplomacy.DistanceNormKm);
 
     /// <summary>
@@ -1748,12 +1711,11 @@ public sealed class World
         if (Diplomacy.RankOf(target) != PowerRank.Minor) { reason = "標的が弱小国でない"; return false; }
         if (Diplomacy.Suzerain(target) is not null) { reason = "既に従属"; return false; }
         if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
-        if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝余剰戦力を捨てて「植民地+0」の空振りになる
+        if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝遠征の物資を捨てて「植民地+0」の空振りになる
         if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
         if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）
-        if (ExpansionWill < InvadeWillCost(target)) { reason = "余剰戦力が不足"; return false; }
-        // InvadeMilitaryFactor〔履歴 World.cs#276〕
-        if (SelfPower.Military < Coef.InvadeMilitaryFactor * target.Military) { reason = "兵力が不足"; return false; }
+        // (2168) 兵力の比 1.2 の門は陸の余りの門に入れて消した。〔履歴 World.cs#276〕
+        if (!Diplomacy.LandSurplusGate(SelfPower, target, Coef)) { reason = "陸の余りが不足"; return false; }   // (2168) 貯めない陸の余りの 1 本の門（膨張の意欲と兵力の比 1.2 を置き換えた）
         // 海越え標的のみ船と制海権を要する（B-1）。陸続き標的（南独・満州・朝鮮など近接陸軍国の陸路侵攻）は船・制海権を免除＝距離減衰のみで律速。
         bool seaCrossing = Diplomacy.IsSeaCrossing(SelfPower, target);
         if (seaCrossing)
@@ -1773,7 +1735,6 @@ public sealed class World
     {
         if (!CanInvade(target, out _)) return false;
         if (interest != null) interest.PlayerInterest = true;   // 植民地単位の侵略：狙った州を講和で優先的に取る（複数植民地の勢力で有効）
-        ExpansionWill -= InvadeWillCost(target);
         if (Diplomacy!.IsSeaCrossing(SelfPower!, target))   // 海越えのみ輸送船を消費（陸続きの陸路侵攻は船を使わない・B-1）
         {
             double need = InvadeShipReq(target), have = InvShipStock();   // 船は遠征で使い減り（在庫比で按分して need ぶん買う）
@@ -1811,10 +1772,7 @@ public sealed class World
         return true;
     }
 
-    // 可否＝CanInvade・実行＝Invade・表示コスト＝ExpansionCostFor の三者に集約した（同じ動詞に2組のAPIを置かない）。〔履歴 World.cs#281〕
-
-    /// <summary>標的への要求余剰戦力（UIの表示用）＝ゲート・実消費と同一の式（国力比）。</summary>
-    public double ExpansionCostFor(Power target) => InvadeWillCost(target);
+    // 可否＝CanInvade・実行＝Invade の二者に集約した（(2168) 表示の値段 ExpansionCostFor は消した）。〔履歴 World.cs#281〕
 
     // === P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償＝緊張/膨張度の前提なし）===
     /// <summary>P4：現在狙える統一の変体（適格×ナショシェア×必要州が欠け）。null=機運なし（UIボタンの表示ゲート）。</summary>

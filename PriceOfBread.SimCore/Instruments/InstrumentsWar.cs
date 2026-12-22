@@ -10,12 +10,12 @@ public static partial class Instruments
     internal static bool WarIsJoin(int code) => code is 4 or 5 or 8;
 
     /// <summary>CanInvade の理由の文字列（World.cs の文字列そのまま）。添字＝件数の列。末尾の other は未知の文字列。</summary>
-    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食が不足"];
-    internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "will", "mil", "ship", "sea", "canned", "other"];
+    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
+    internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned", "other"];
 
     /// <summary>影の評価の門の番号（0＝全て通った）。World.CanInvade の門の順。</summary>
-    internal static readonly string[] WarShadowGates = ["pass", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "will", "mil", "ship", "sea", "canned"];
-    internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食が不足"];
+    internal static readonly string[] WarShadowGates = ["pass", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned"];
+    internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
 
     sealed class WarEntryAcc
     {
@@ -27,18 +27,16 @@ public static partial class Instruments
         public bool CallShadowPass;
         // 呼び 1 回の最初の評価で読んだ状態の和
         public int FiniteCalls;
-        public double Will, Fever, FMil, FMilSpend, FNoble, FSoldier, FThreat, FDiv;
         public double Land, Force, NeedLand, NeedInternal, NeedSea, PowerMil, LandPower, Own, Reach, Ratio, SA, SC, RA, RC;
         public int RCalls, SCLess;
         public int TauPos, TauPosWeak;   // 評価の組の緊張が正の件数（弱小国の門で落ちた評価だけの件数も）
         public double CurLand, CurNeed, CurB;   // CurB〔履歴 InstrumentsWar.cs#2〕
         public double SumNewNeed;        // SumNewNeed〔履歴 InstrumentsWar.cs#3〕
-        public int CrossWeakWill;        // sh_will（影の評価で最初に落ちた門が〈余剰戦力〉）は前の門で落ちた評価を含まない＝cross ≧ sh_will〔履歴 InstrumentsWar.cs#4〕
         public int AllyInvades, AllySubmits, AllyOldOk;   // (1701) c207ca 同盟を結んでいる標的への侵略と屈服（侵略の直後の HasAlliance）・同盟を結ぶ弱小国の標的で同盟の門の他を全て通った評価（旧の規則なら通った数）
         public int NewOk, OldOk, NewOnly;   // NewOnly〔履歴 InstrumentsWar.cs#5〕
         public double SumTau2;           // Σ min(1, 緊張÷140)²（要求×(1−τ²) の τ² の和・F4 の材料）
-        public double PrevWill;
-        public bool HavePrev;
+        public int GateEvals, GateOpen;   // (2168) 力の門（陸の余り）まで来た評価の数とそのうち開いた数
+        public double SumGateLeft, SumGateRight;   // (2168) 計器の側で組み直した門の左辺（余り÷(戦線＋1)×投射）と右辺（標的の LandPower×(1−τ²)）の和
     }
 
     sealed class WarEndBox { public int Verdict; public double RebelTreasury; }
@@ -244,15 +242,25 @@ public static partial class Instruments
         if (d.IsAtWar(self, t)) return 4;
         if (!skipAlly && d.HasAlliance(self, t)) return 5;
         if (d.DependentCount(self) >= c.MaxDependents) return 6;
-        if (gw.ExpansionWill < gw.InvadeWillCost(t)) return 7;
-        if (self.Military < c.InvadeMilitaryFactor * t.Military) return 8;
+        { GateSides(d, c, self, t, out double l, out double r); if (!(l >= r)) return 7; }   // (2168) 陸の余りの門（計器の側で組み直す）
         if (d.IsSeaCrossing(self, t))
         {
-            if (gw.InvShipStock() < gw.InvadeShipReq(t)) return 9;
-            if (d.SeaControl(self, t) < c.InvadeSeaControlMin) return 10;
+            if (gw.InvShipStock() < gw.InvadeShipReq(t)) return 8;
+            if (d.SeaControl(self, t) < c.InvadeSeaControlMin) return 9;
         }
-        { var rr = gw.InvadeRations(t); if (!(rr.Holdable >= rr.Req)) return 11; }   // (1772) c229ra 糧食の読み口（CanInvade と同じ 1 本）＝列の鍵 canned は読み手の台本のために残す（意味は糧食）
+        { var rr = gw.InvadeRations(t); if (!(rr.Holdable >= rr.Req)) return 10; }   // (1772) c229ra 糧食の読み口（CanInvade と同じ 1 本）＝列の鍵 canned は読み手の台本のために残す（意味は糧食）
         return 0;
+    }
+
+    /// <summary>(2168) 陸の余りの門の左辺と右辺を計器の側で組む（Diplomacy.LandSurplusGate を呼ばない＝戦線の数は計器が Wars を数え、τ は計器が緊張から出す）。</summary>
+    internal static void GateSides(Diplomacy d, Coefficients c, Power self, Power t, out double left, out double right)
+    {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // 計器は外交の歩の Projection の表を通さない
+        int fronts = 0;
+        foreach (var war in d.Wars) if (war.A == self || war.B == self) fronts++;
+        double tau = d.Tension(self, t) / c.WarDeclareTension;
+        left = self.LandSurplus / (1 + fronts) * d.Projection(self, t, c);
+        right = t.LandPower * (1 - tau * tau);
     }
 
     static int WarReasonIndex(string reason)
@@ -280,7 +288,14 @@ public static partial class Instruments
             WarCallSnapshot(acc, d, c, gw, great);
         }
         acc.Evals++;
-        acc.Reason[WarReasonIndex(reason)]++;
+        int ri = WarReasonIndex(reason);
+        acc.Reason[ri]++;
+        if (ri == 0 || ri >= 10 && ri <= 13)   // (2168) 力の門まで来た評価（通った・陸の余り・船・制海権・糧食）
+        {
+            GateSides(d, c, great, target, out double gl, out double gr);
+            acc.GateEvals++; if (ri != 10) acc.GateOpen++;
+            acc.SumGateLeft += gl; acc.SumGateRight += gr;
+        }
         if (target != great && d.RankOf(target) == PowerRank.Minor && d.HasAlliance(great, target) && WarShadowGate(gw, d, c, great, target, skipAlly: true) == 0) acc.AllyOldOk++;   // (1701) 旗に依らない同じ定義
         if (!d._rank.ContainsKey(target.Id)) acc.TgtRankMissing++;
         double tens = d.Tension(great, target);
@@ -294,7 +309,7 @@ public static partial class Instruments
         if (d.RankOf(target) != PowerRank.Minor) acc.TgtNonMinor++;
         if (reason == "標的が弱小国でない")
         {
-            if (gw.ExpansionWill < gw.InvadeWillCost(target)) acc.CrossWeakWill++;   // InvadeWillCost〔履歴 InstrumentsWar.cs#8〕
+            // (2168) 意欲の門を消したので crossWeakWill の列も消した。InvadeWillCost〔履歴 InstrumentsWar.cs#8〕
             int gate = WarShadowGate(gw, d, c, great, target);
             acc.Shadow[gate]++;
             if (gate == 0)
@@ -308,23 +323,12 @@ public static partial class Instruments
     static void WarCallSnapshot(WarEntryAcc acc, Diplomacy d, Coefficients c, World gw, Power great)
     {
         using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない
-        double trad = InterestGroups.Blocs(gw).Traditional;
-        double soldiers = 0, total = 0;
-        foreach (var p in gw.AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }
-        double soldierShare = total > 1e-9 ? soldiers / total : 0;
-        double threat = d.MaxTension(great) / 100.0;
-        double mil = PoliticalQuantities.WarFeverPublicSphere(gw);
-        double outlet = PoliticalQuantities.Clamp01(trad + c.WarFeverMilitancyGate * mil);
-        double diversion = c.WarFeverMilitancy * Politics.AvgMassMilitancy(gw) * outlet;
-        double milSpend = PoliticalQuantities.MilitaryBudgetShare(gw);
         double land = ArmyShape.LandPotential(great), force = ArmyShape.ForcePotential(great);
         double ratio = d.WarScale(great, c, out _);
         double own = WarOwnLand(d, great);
         double reach = own > 0 && !double.IsInfinity(ratio) ? ratio * own : double.NaN;
         WarSurplus(land, great.NeedLand, great.NeedInternal, ratio, out double sA, out double sC);
         acc.FiniteCalls++; acc.CurLand = land; acc.CurNeed = great.NeedLand + great.NeedInternal; acc.CurB = WarRatioClamp(ratio);
-        acc.Will += gw.ExpansionWill; acc.Fever += gw.WarFever();
-        acc.FMil += mil; acc.FMilSpend += milSpend; acc.FNoble += trad; acc.FSoldier += soldierShare; acc.FThreat += threat; acc.FDiv += diversion;
         acc.Land += land; acc.Force += force; acc.NeedLand += great.NeedLand; acc.NeedInternal += great.NeedInternal; acc.NeedSea += great.NeedSea;
         acc.PowerMil += great.Military; acc.LandPower += great.LandPower; acc.Own += own;
         if (!double.IsNaN(reach)) acc.Reach += reach;
@@ -336,11 +340,10 @@ public static partial class Instruments
 
     // ---------------------------------------------------------------- 四半期の末 ----------------------------------------------------------------
     internal const string WarEntryHeader = "quarter\tyear\tnation\trank\tcalls\tevals\ttgtNonMinor\ttgtRankMissing\t"
-        + "r_ok\tr_noDip\tr_self\tr_weak\tr_dependent\tr_suzerainOf\tr_noLand\tr_atWar\tr_ally\tr_maxDep\tr_will\tr_mil\tr_ship\tr_sea\tr_canned\tr_other\t"
-        + "sh_pass\tsh_dependent\tsh_suzerainOf\tsh_noLand\tsh_atWar\tsh_ally\tsh_maxDep\tsh_will\tsh_mil\tsh_ship\tsh_sea\tsh_canned\tsh_projFail\tsh_projPass\tsh_calls\t"
-        + "willNow\twillPrev\twillInflowWar\twillInflowCommerce\twillDerivedUse\t"
-        + "feverNow\tsumWill\tsumFever\tsumFMil\tsumFMilSpend\tsumFNoble\tsumFSoldier\tsumFThreat\tsumFDiversion\t"
-        + "sumLand\tsumForce\tsumNeedLand\tsumNeedInternal\tsumNeedSea\tsumPowerMil\tsumLandPower\tsumOwn\tsumReach\tsumRatio\tsumSA\tsumSC\tsumRA\tsumRC\trCalls\tscLessCalls\ttauPos\ttauPosWeak\tsumTau2\tsumNewNeed\tnewOk\toldOk\tnewOnly\tcrossWeakWill\tallyInvades\tallySubmits\tallyOldOk";
+        + "r_ok\tr_noDip\tr_self\tr_weak\tr_dependent\tr_suzerainOf\tr_noLand\tr_atWar\tr_ally\tr_maxDep\tr_surplus\tr_ship\tr_sea\tr_canned\tr_other\t"
+        + "sh_pass\tsh_dependent\tsh_suzerainOf\tsh_noLand\tsh_atWar\tsh_ally\tsh_maxDep\tsh_surplus\tsh_ship\tsh_sea\tsh_canned\tsh_projFail\tsh_projPass\tsh_calls\t"
+        + "landSurplus\tlsLandPower\tlsNeedInternal\tlsNeedLand\tfronts\tgateEvals\tgateOpen\tsumGateLeft\tsumGateRight\t"
+        + "sumLand\tsumForce\tsumNeedLand\tsumNeedInternal\tsumNeedSea\tsumPowerMil\tsumLandPower\tsumOwn\tsumReach\tsumRatio\tsumSA\tsumSC\tsumRA\tsumRC\trCalls\tscLessCalls\ttauPos\ttauPosWeak\tsumTau2\tsumNewNeed\tnewOk\toldOk\tnewOnly\tallyInvades\tallySubmits\tallyOldOk";
 
     internal const string WarPairHeader = "quarter\tnationA\tnationB\ttensionEnd\ttensionMax\tmonthsGe140\tmonthsGt100\twarClock\tgateOpenMonths\tstarts\tsubmits\tpeaceResets\tsecessionResets\tgrudge\thostility\tmonthsGe140NoThreat";
     internal const string WarBandHeader = "quarter\tpairs\tpairsWritten\tpairsSkipped\tb0\tb0_20\tb20_70\tb70_100\tb100_140\tb140\tsubmits\tpeaceResets\tsecessionResets\tstart_unknown\tstart_main\tstart_subjugate\tstart_declare\tstart_ally\tstart_suzerain\tstart_civil\tstart_ultimatum\tstart_calltoarms\tstart_mediation\tstart_secession";
@@ -370,11 +373,9 @@ public static partial class Instruments
             st.Entry.TryGetValue(pid, out var acc);
             acc ??= new WarEntryAcc();
             if (acc.CallShadowPass) { acc.ShadowCalls++; acc.CallShadowPass = false; }
-            double will = w.ExpansionWill;
-            double adv = w.WarFever();
-            double inflowWar = adv > c.WarFeverThreshold ? c.ExpansionWillGrowth * (adv - c.WarFeverThreshold) : 0;
-            double inflowCom = c.ExpansionWillBourgeois > 0 ? c.ExpansionWillBourgeois * InterestGroups.Blocs(w).Modern : 0;
-            double prev = acc.HavePrev ? acc.PrevWill : double.NaN;
+            double ls = sp?.LandSurplus ?? double.NaN, lp = sp?.LandPower ?? double.NaN, ni = sp?.NeedInternal ?? double.NaN;
+            int fr = 0;
+            if (sp is not null) foreach (var war in d.Wars) if (war.A == sp || war.B == sp) fr++;
             var sb = new System.Text.StringBuilder();
             void Add(string s) { sb.Append('\t').Append(s); }
             sb.Append(qs); Add(WI(w.Year)); Add(NameOf(w)); Add(sp is null ? "none" : d.RankOf(sp).ToString());
@@ -382,15 +383,12 @@ public static partial class Instruments
             foreach (var v in acc.Reason) Add(WI(v));
             foreach (var v in acc.Shadow) Add(WI(v));
             Add(WI(acc.ShadowProjFail)); Add(WI(acc.ShadowProjPass)); Add(WI(acc.ShadowCalls));
-            Add(F(will)); Add(F(prev)); Add(F(inflowWar)); Add(F(inflowCom)); Add(F(prev + inflowWar + inflowCom - will));
-            Add(F(adv));
-            Add(F(acc.Will)); Add(F(acc.Fever)); Add(F(acc.FMil)); Add(F(acc.FMilSpend)); Add(F(acc.FNoble)); Add(F(acc.FSoldier)); Add(F(acc.FThreat)); Add(F(acc.FDiv));
+            Add(F(ls)); Add(F(lp)); Add(F(ni)); Add(F(lp - ni - ls)); Add(WI(fr)); Add(WI(acc.GateEvals)); Add(WI(acc.GateOpen)); Add(F(acc.SumGateLeft)); Add(F(acc.SumGateRight));
             Add(F(acc.Land)); Add(F(acc.Force)); Add(F(acc.NeedLand)); Add(F(acc.NeedInternal)); Add(F(acc.NeedSea)); Add(F(acc.PowerMil)); Add(F(acc.LandPower)); Add(F(acc.Own)); Add(F(acc.Reach)); Add(F(acc.Ratio));
-            Add(F(acc.SA)); Add(F(acc.SC)); Add(F(acc.RA)); Add(F(acc.RC)); Add(WI(acc.RCalls)); Add(WI(acc.SCLess)); Add(WI(acc.TauPos)); Add(WI(acc.TauPosWeak)); Add(F(acc.SumTau2)); Add(F(acc.SumNewNeed)); Add(WI(acc.NewOk)); Add(WI(acc.OldOk)); Add(WI(acc.NewOnly)); Add(WI(acc.CrossWeakWill)); Add(WI(acc.AllyInvades)); Add(WI(acc.AllySubmits)); Add(WI(acc.AllyOldOk));
+            Add(F(acc.SA)); Add(F(acc.SC)); Add(F(acc.RA)); Add(F(acc.RC)); Add(WI(acc.RCalls)); Add(WI(acc.SCLess)); Add(WI(acc.TauPos)); Add(WI(acc.TauPosWeak)); Add(F(acc.SumTau2)); Add(F(acc.SumNewNeed)); Add(WI(acc.NewOk)); Add(WI(acc.OldOk)); Add(WI(acc.NewOnly)); Add(WI(acc.AllyInvades)); Add(WI(acc.AllySubmits)); Add(WI(acc.AllyOldOk));
             st.We!.WriteLine(sb.ToString());
             // 次の四半期へ
-            double pw = will;
-            st.Entry[pid] = new WarEntryAcc { PrevWill = pw, HavePrev = true, LastStamp = acc.LastStamp };
+            st.Entry[pid] = new WarEntryAcc { LastStamp = acc.LastStamp };
         }
         // warpair_s：月の最大が 100 以上か出来事のあった組だけ
         int written = 0;

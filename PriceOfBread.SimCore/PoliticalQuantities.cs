@@ -60,29 +60,11 @@ public static class PoliticalQuantities
     public static double AppointmentAtCourt(World w)
         => w.Crown != CrownForm.None ? 1.0 - Clamp01(w.ParliamentControl) : 0.0;
 
-    public static double WarFeverPublicSphere(World w)
-    {
-        double press = Politics.PressFreedom(w.Censorship);
-        double lit = Clamp01(AvgLiteracy(w));
-        double urban = Clamp01(w.UrbanShare);
-        double humiliation = Clamp01(w.DefeatShock + w.Coef.LostLandNationalism * w.LostRegionsCumulative
-                                   + Politics.ForeignPortShare(w));   // (1740) c220tp 港の外国の持分（連続・真偽の ＋1 を消した）
-        return press * lit * urban * humiliation;
-    }
-
     public static double OfficerAppointmentCrownward(World w)
     {
         return AppointmentAtCourt(w) - Clamp01(w.ParliamentControl);
     }
 
-
-    public static double MilitaryBudgetShare(World w)
-    {
-        double mil = Math.Max(0, w.LastMilitaryClaimPerMonth.Value) + Math.Max(0, w.LastSoldierPayPerMonth.Value);
-        double other = Math.Max(0, w.LastAdminClaimPerMonth.Value) + Math.Max(0, w.LastInterestPerMonth.Value);
-        double tot = mil + other;
-        return tot > 1e-9 ? Clamp01(mil / tot) : 0;
-    }
 
     internal static double Clamp01(double x) => !(x > 0) ? 0 : x > 1 ? 1 : x;
     internal static double Pos(double x) => !(x > 0) ? 0 : x;

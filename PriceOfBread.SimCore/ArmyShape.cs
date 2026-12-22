@@ -56,6 +56,7 @@ public static class ArmyShape
         double maxColSum = 0;
         var unrest = new double[n];
         var landPot = new double[n];
+        var needLp = new double[n];   // (2168) 要る陸を相手の LandPower で配った量（陸の余りの引く項）
         for (int j = 0; j < n; j++) landPot[j] = LandPotential(ps[j]);
         for (int j = 0; j < n; j++)
         {
@@ -71,6 +72,7 @@ public static class ArmyShape
                     ps[i].NeedLand += a * landPot[j];
                     ps[i].NeedSea += ax * landPot[j];
                     colL += a + ax;
+                    needLp[i] += (a + ax) * ps[j].LandPower;
                 }
                 if (sumS > 1e-12) ps[i].NeedSea += hrSea[j * n + i] / sumS * ps[j].NavalPower;
             }
@@ -83,7 +85,7 @@ public static class ArmyShape
             double garrisonMen = c.InternalGarrisonPerPop * w.TotalPopulation * unrest[i];
             double q = Cohesion(w, c);
             p.NeedInternal = garrisonMen / System.Math.Max(1e-9, c.SoldiersPerMilitary) * q;
-            p.NeedMen = c.SoldiersPerMilitary * ((p.NeedLand + p.NeedInternal) + c.NavalCrewPerGauge * p.NeedSea) / System.Math.Max(0.05, q);
+            p.LandSurplus = p.LandPower - needLp[i] - p.NeedInternal;
             p.AttentionColSumMax = maxColSum;
         }
         if (ins) Instruments.ArmyNeed(ps, c, border, fmHome!, fmH!, hrLand, hrCross, hrSea, landPot, unrest);

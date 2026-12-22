@@ -130,7 +130,6 @@ public partial class GameViewModel
             string? ReasonTip(string reason) => reason switch
             {
                 "" => null,
-                "余剰戦力が不足" => "戦力余剰が不足",   // 語を「戦力余剰」へ統一（2026-09-23）
                 _ => Fmt.Zen(reason),   // 括弧とコロンは全角（V11）
             };
 

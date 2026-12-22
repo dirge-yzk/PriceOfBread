@@ -192,7 +192,7 @@ public class PlayHarnessTests
     {
         var (sim, w, me, foe, _) = Board();
         me.Military = myMilitary; foe.Military = targetMilitary;
-        w.ExpansionWill = w.Coef.ExpansionWillCap;
+        me.LandSurplus = 1e12;   // (2168) 意欲を消した＝陸の余りの門を開く
         return (sim, w, me, foe);
     }
 
@@ -200,8 +200,8 @@ public class PlayHarnessTests
     public void 侵略_屈服線の下の盤面では拒否され開戦する_線の上では屈服して属国になる()
     {
         var c = new Coefficients();
-        // 屈服線＝標的の軍事×ColonizeSubmitRatio(3.0)・挑める線＝標的の軍事×InvadeMilitaryFactor(1.2)。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
-        Assert.True(c.InvadeMilitaryFactor < 2.0 && 2.0 < c.ColonizeSubmitRatio, "前提が崩れた：2 倍が〈挑めるが屈服線の下〉の帯にない");
+        // 屈服線＝標的の軍事×ColonizeSubmitRatio(3.0)（(2168) 挑める線の 1.2 は陸の余りの門へ置き換えた）。その間（自軍＝標的×2）は挑めるが屈服させられない＝開戦の枝
+        Assert.True(2.0 < c.ColonizeSubmitRatio, "前提が崩れた：2 倍が屈服線の下にない");
         var (sim, w, me, target) = InvadeBoard(myMilitary: 2.0, targetMilitary: 1.0);
         Assert.True(sim.Diplomacy.ColonizeForce(me, target, w.Coef) < sim.Diplomacy.SubmitLine(target, w.Coef), "前提が崩れた：実効戦力が屈服線の下にない");
         Assert.True(w.CanInvade(target, out string why0), $"前提が崩れた：挑める盤面でない（{why0}）");
@@ -966,7 +966,9 @@ public class PlayHarnessTests
             var applied = new System.Collections.Generic.List<string>();
             var answer = PlayHarness.SkipCallToArms(dir, applied, join: false);
             int arms = 0;
-            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
+            void Calm() { sim.Diplomacy.SeedTension(me, caller, 0); sim.Diplomacy.SeedTension(me, enemy, 0); sim.Diplomacy.SeedTension(caller, enemy, 0); }   // (2168) ㊴ 軌道に依る前提：4 四半期の間に緊張の開戦で me が交戦に入らない盤面を試験の中で置く（陸の余りの門で開幕から軌道が変わり、緊張の戦争で敵と交戦に入った）
+            Calm();
+            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; Calm(); }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
             Assert.Equal(4, stepped);
             Assert.Equal(4, arms);
             Assert.Equal(5, applied.Count);   // 最初の 1 件＋途中で立てた 3 件＋最後の 1 四半期の後に立てた 1 件
