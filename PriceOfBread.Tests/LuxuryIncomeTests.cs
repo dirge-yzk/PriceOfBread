@@ -9,7 +9,9 @@ namespace PriceOfBread.Tests;
 /// 期待値は手の算術（コードの式を呼ばない・同じ出所から作らない）。事前登録＝measurements/de_20261014_prereg.txt（取り込み元 measurements/s2_20261013_prereg.txt）。
 /// 突然変異（実装を一時的に壊して赤を確かめる・結果は実装ログ (329)）：①人口加重を単純平均に ②為替を掛ける（(299) の二重の割り算の形）③物価で割らない ④二重に割る
 /// ⑤国単位の r（全 POP が同じ r）に ⑥家事奉仕を対象から外す ⑦切り替えを無視して家事奉仕に常に掛ける ⑧（(1849) 阿片は普通の奢侈品＝除く条件は消した） ⑨否定形の守りを外す ⑩計器の奢侈品の輸出額にアヘンを含める
-/// ⑪分子を上書きの後の欄にする（分子と分母が別の月）。</summary>
+/// ⑪分子を上書きの後の欄にする（分子と分母が別の月）。
+/// 所得が 0 以下の人の倍率を 0 にした線（設計 root1223_merchnet.md の線 0a-1）：⑫r が 0 以下を 1 に戻す ⑬比べる物が無い時も 0 にする ⑭小さい正の r を 0 にする。
+/// 荷の代金の借りを引いて読む線（root1223_merchdebt_import.md §3 の 3 か所）：⑮買う側で借りを引かない ⑯世界の平均の側だけ引かない。</summary>
 public class LuxuryIncomeTests
 {
     private static Pop FirstActivePop(World w) => w.Regions.First().Pops[0];
@@ -41,6 +43,37 @@ public class LuxuryIncomeTests
         b.PriceLevel = 4.0;
         sim.DistributeWorldRealIncome();
         Assert.Equal(2.5, a.WorldRealIncomePerCapitaPerMonth, 12);
+    }
+
+    /// <summary>返す荷の代金（借り）は世界の平均にも入れない：国A 売り上げ 200・借り 100・人口 10・物価 1、国B 所得 100・人口 40・物価 2 ⇒（100＋50）÷50＝3。引かない変異は 5。</summary>
+    [Fact]
+    public void 世界の1人あたり実質所得は_返す借りを引いて数える_手の算術()
+    {
+        var sim = ToyWorld(out var a, out var b, 200, 10, 100, 40);
+        foreach (var n in sim.Nations) foreach (var p in n.World.AllPops()) p.Debt = default;
+        a.PriceLevel = 1.0; b.PriceLevel = 2.0; FirstActivePop(a).Debt = new MoneyStock(100);
+        sim.DistributeWorldRealIncome();
+        Assert.Equal(3.0, a.WorldRealIncomePerCapitaPerMonth, 12);
+    }
+
+    /// <summary>売り上げ（r＋d）と借り d の人は、売り上げ r・借り 0 の人と同じ量の奢侈品と使用人を欲しがる。借りが売り上げより大きい人は 0。</summary>
+    [Fact]
+    public void 荷の借りがある人の奢侈は_借りを引いた残りで決まる_売り上げの大きさでは増えない()
+    {
+        double R(Pop p) => p.ClassId == PopClass.Peasant ? 0.2 : 1.0;
+        var (plain, _) = OneMonth(0.5, 2.0, rOf: R);
+        var (billed, _) = OneMonth(0.5, 2.0, rOf: R, debtOf: p => p.ClassId == PopClass.Peasant ? 1.0 : 0.0);
+        var (loss, _) = OneMonth(0.5, 2.0, rOf: p => p.ClassId == PopClass.Peasant ? -0.1 : 1.0, debtOf: p => p.ClassId == PopClass.Peasant ? 1.0 : 0.0);
+        var goods = PureLuxuryGoods(plain);
+        Assert.True(goods.Length >= 2);
+        double s = 0, peasants = 0; foreach (var p in plain.Pops) { s += p.Size; if (p.ClassId == PopClass.Peasant) peasants += p.Size; }
+        Assert.True(peasants / s > 0.01, "前提が崩れた：農民が少なく、倍率の違いが需要に出ない（主張が空洞）");
+        foreach (int gi in goods.Append(Catalog.DomesticServiceId))
+        {
+            Assert.Equal(1.0, billed.Markets[gi].LastDemand / plain.Markets[gi].LastDemand, 9);
+            double f = gi == Catalog.DomesticServiceId ? 0.2 : Math.Sqrt(0.2);
+            Assert.Equal((s - peasants) / (s - peasants + f * peasants), loss.Markets[gi].LastDemand / plain.Markets[gi].LastDemand, 9);
+        }
     }
 
     [Fact]
@@ -80,7 +113,7 @@ public class LuxuryIncomeTests
 
     /// <summary>1か国の盤面で EconomyStep.Run を1回。世界の値 Y（既定 10）・物価 2。各 POP の前の月の所得を <c>r×Y×人数×物価</c> にして、その POP の r を手で決める
     /// （既定は貴族 0.25・農民 4・他は 1）。予算が拘束しないよう全ての POP の貯蓄を大きくする。</summary>
-    private static (Region Region, World World) OneMonth(double epsilon, double serviceSwitch, double worldY = 10.0, Func<Pop, double>? rOf = null, bool bigCurrentEarned = false)
+    private static (Region Region, World World) OneMonth(double epsilon, double serviceSwitch, double worldY = 10.0, Func<Pop, double>? rOf = null, bool bigCurrentEarned = false, Func<Pop, double>? debtOf = null)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World;
@@ -93,6 +126,7 @@ public class LuxuryIncomeTests
         {
             p.SetSavings(1e12);
             p.LastEarnedPerMonth = new MoneyPerMonth(rOf(p) * 10.0 * p.Size * 2.0);   // r＝(所得÷物価÷人数)÷Y ⇒ 所得＝r×Y×人数×物価（Y＝10・物価 2 の呼び出しで）
+            if (debtOf is not null) { double d = debtOf(p) * 10.0 * p.Size * 2.0; p.LastEarnedPerMonth += new MoneyPerMonth(d); p.Debt = new MoneyStock(d); }   // 返す荷の代金 d だけ売り上げを膨らませ、同じ額の借りを持たせる
             if (bigCurrentEarned) p.EarnedPerMonth = new MoneyPerMonth(1e9 * p.Size);   // 今の月の Earned（Run の冒頭で LastEarned へ写されゼロ化される）＝分子に使えば結果が変わる
         }
         EconomyStep.Run(w.Region, w.Coef, 1.0, w.Bank, w);
@@ -163,7 +197,7 @@ public class LuxuryIncomeTests
     }
 
     [Fact]
-    public void 世界の値が正でないとき_所得が正でない人は中立()
+    public void 世界の値が正でないときは比べる物が無いので全ての人が中立()
     {
         var (a, _) = OneMonth(0.0, 0.0);
         var lux = PureLuxuryGoods(a);
@@ -174,14 +208,33 @@ public class LuxuryIncomeTests
             var (r, _) = OneMonth(0.5, 1.0, worldY: badY);
             foreach (int gi in lux) Assert.Equal(a.Markets[gi].LastDemand, r.Markets[gi].LastDemand);
         }
-        // POP の所得が 0・負（資本家の Earned は粗利潤）なら、その POP だけ中立。農民の r を 0 と −5 にしても貴族 0.25 の係数 0.5 だけが残る。
-        foreach (double badR in new[] { 0.0, -5.0 })
+    }
+
+    /// <summary>農民の r だけを替える（貴族 0.25・他 1）。奢侈品の倍率＝√r・家事奉仕の倍率＝(√r)^2＝r。期待は手の数：農民の倍率 <paramref name="lux"/>・<paramref name="service"/>。
+    /// r が 0 以下（赤字の月・粗利潤が負）は 0＝小さい正の r の先とつながる（1 へ跳ばない）。1 万分の 1 は 0.01 のまま＝0 に潰さない。</summary>
+    [Theory]
+    [InlineData(-5.0, 0.0, 0.0)]
+    [InlineData(0.0, 0.0, 0.0)]
+    [InlineData(0.0001, 0.01, 0.0001)]
+    public void 所得が0以下の人は奢侈品も使用人も欲しがらない_小さい正の所得の先とつながる(double peasantR, double lux, double service)
+    {
+        var (a, _) = OneMonth(0.0, 0.0);
+        var goods = PureLuxuryGoods(a);
+        Assert.True(goods.Length >= 2);
+        int svc = Catalog.DomesticServiceId;
+        Assert.True(a.Markets[svc].LastDemand > 0, "前提が崩れた：家事奉仕の需要が立っていない（主張が空洞）");
+        var (r, _) = OneMonth(0.5, 2.0, rOf: p => p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? peasantR : 1.0);
+        double s = 0, sLux = 0, sSvc = 0, peasants = 0;
+        foreach (var p in r.Pops)
         {
-            var (r, _) = OneMonth(0.5, 0.0, rOf: p => p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? badR : 1.0);
-            double s = 0, sf = 0;
-            foreach (var p in r.Pops) { s += p.Size; sf += p.Size * (p.ClassId == PopClass.Noble ? 0.5 : 1.0); }
-            foreach (int gi in lux) Assert.Equal(sf / s * a.Markets[gi].LastDemand, r.Markets[gi].LastDemand, 9);
+            s += p.Size;
+            sLux += p.Size * (p.ClassId == PopClass.Noble ? 0.5 : p.ClassId == PopClass.Peasant ? lux : 1.0);
+            sSvc += p.Size * (p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? service : 1.0);
+            if (p.ClassId == PopClass.Peasant) peasants += p.Size;
         }
+        Assert.True(peasants / s > 0.01, "前提が崩れた：農民が少なく、倍率の違いが需要に出ない（主張が空洞）");
+        foreach (int gi in goods) Assert.Equal(sLux / s, r.Markets[gi].LastDemand / a.Markets[gi].LastDemand, 9);
+        Assert.Equal(sSvc / s, r.Markets[svc].LastDemand / a.Markets[svc].LastDemand, 9);
     }
 
     [Fact]

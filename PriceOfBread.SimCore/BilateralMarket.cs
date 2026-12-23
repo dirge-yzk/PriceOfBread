@@ -698,7 +698,7 @@ public sealed partial class InternationalMarket
             var r2 = tr[t2].r; bool ins2 = Instruments.On; var merchPay = r2.MerchantPop; double merchBack = 0;   // (2222) 商人がこの清算の頭で返した額
             var w2 = nations[tr[t2].nation].World;
             foreach (var p2 in r2.Pops)
-                if (p2.Debt.Value > 0) { double back = Math.Min(p2.Debt.Value, Math.Max(0, p2.Savings.Value)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } }
+                if (p2.Debt.Value > 0) { double back = Math.Min(p2.Debt.Value, Math.Max(0, p2.Savings.Value)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } if (ins2) Instruments.LuxRepay(w2, p2, back > 0 ? back : 0, p2.Debt.Value); }
             // (2222) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば今返した額まで（借りは増えない）。商人の添字が無い州は州の人の貯蓄で払う
             if (merchPay is not null) { payerOf[t2] = [merchPay]; budget[t2] = merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity; }
             else { if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops; foreach (var p2 in r2.Pops) budget[t2] += Math.Max(0, p2.Savings.Value); }

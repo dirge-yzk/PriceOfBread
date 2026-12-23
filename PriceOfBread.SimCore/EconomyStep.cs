@@ -720,7 +720,7 @@ public static class EconomyStep
         if (coef.LuxuryIncomeElasticity > 0 && world is not null)
         {
             earnedBeforeThisMonth = new double[region.Pops.Count];
-            for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value;
+            for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value - region.Pops[pe].Debt.Value;   // 荷の代金の手形（翌月の清算の頭で返すお金）は自分の稼ぎでない
         }
         foreach (var p in region.Pops)
         {
@@ -1346,7 +1346,7 @@ public static class EconomyStep
         if (!NearSort.TryReorder(consumeOrder.AsSpan(0, ngoods), consumePrev.Keys, consumePrev.N, x => x.Id, consumeCmp, x => double.IsNaN(region.Markets[x.Id].Price), scratch.SortSlot, scratch.SortBuf))
             System.Array.Sort(consumeOrder, 0, ngoods, System.Collections.Generic.Comparer<Good>.Create(consumeCmp));
         NearSort.Remember<Good>(consumeOrder.AsSpan(0, ngoods), x => x.Id, ref consumePrev.Keys, ref consumePrev.N);
-        // 否定形で Size・世界の値・物価が正でない／r が非有限・非正は中立（1）へ倒す（資本家の Earned は粗利潤で負になりうる）。〔履歴 EconomyStep.cs#195〕
+        // 比べる物が無い（Size・世界の値・物価が正でない／r が非有限）時だけ中立（1）。r が 0 以下（赤字の月・粗利潤が負の資本家）は 0＝Pow(r, ε) の r→0 の先とつながる。〔履歴 EconomyStep.cs#195〕
         double[]? incomeFactorOfPop = null;
         if (earnedBeforeThisMonth is not null)
         {
@@ -1357,7 +1357,7 @@ public static class EconomyStep
             {
                 var ipop = region.Pops[ip];
                 double r = earnedBeforeThisMonth[ip] / priceLevel / ipop.Size / worldY;
-                incomeFactorOfPop[ip] = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && r > 0 && double.IsFinite(r) ? DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;
+                incomeFactorOfPop[ip] = !(ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r)) ? 1.0 : r > 0 ? DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 0.0;
                 if (Instruments.On)
                 {
                     bool valid = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r);
