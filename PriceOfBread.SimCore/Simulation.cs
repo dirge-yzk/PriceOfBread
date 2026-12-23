@@ -771,6 +771,8 @@ public sealed class Simulation
             Military.MoveCohort(worker,  soldier, draft * worker.Size  / pw, coef);
         }
 
+        // 下見の腕 clergysave：開幕の聖職者の貯金を 1 人 3000→300。減らした総額は同じ州の貴族へ移す（お金の総量は変えない・切り分け用で採る形ではない）。徴兵の後＝兵士が連れて行った貯えは触らない
+        MoveOpeningSavings(clergy, nobility, 300);
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, soldier, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant };
         // 研究者POPは resFrac>0 の時だけ足す。〔履歴 Simulation.cs#73〕
         if (resFrac > 0) pops.Add(researcher);
@@ -1207,6 +1209,15 @@ public sealed class Simulation
     }
 
     // 階級（代表スケール 1単位＝1000人）。貯蓄＝サイズ×階級別の一人当たり富。識字・自給は設定から。
+    /// <summary>下見の腕：<paramref name="from"/> の貯金を 1 人 <paramref name="keepPerHead"/> まで減らし、減らした額を <paramref name="to"/> へ移す（総量は同じ）。
+    /// 受け手が居ない（人数 0）州は何も動かさない＝元の貯金のまま（今の world.json の本土の州には無い）。開幕の植民地の州はこの口を通らない（農民の蓄えは初めから 0・貴族も 0 人）。</summary>
+    private static void MoveOpeningSavings(Pop from, Pop to, double keepPerHead)
+    {
+        double move = from.Savings.Value - from.Size * keepPerHead;
+        if (!(to.Size > 0) || !(move > 0)) return;
+        Pop.Carry(from, to, new MoneyStock(move), default, default);   // 同じ額を引いて足す（借りと国債は動かさない）
+    }
+
     private static Pop MkPop(int id, string name, bool urban, double size, double lit, double wealthPer, bool closed = false, bool modern = false)
         => new() { ClassId = id, ClassName = name, IsUrban = urban, Size = size, Savings = new MoneyStock(size * wealthPer), Literacy = lit, Closed = closed, IsModernElite = modern };
 
