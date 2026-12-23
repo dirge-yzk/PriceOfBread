@@ -195,7 +195,7 @@ public class AbsorptionLiteracyOnlyTests
         {
             var sim = Two(NationConfig.Britain(), NationConfig.France());
             foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) p.Literacy = 0.25;
-            foreach (var n in sim.Nations) n.World.Censorship = CensorshipLaw.StatePressOnly;
+            foreach (var n in sim.Nations) { n.World.Censorship = CensorshipLaw.StatePressOnly; n.World.Policy.Censorship = CensorshipLaw.StatePressOnly; }   // 目標も置く＝四半期の頭の法の段が元へ 1 段戻さない
             try { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, 0); } finally { Instruments.Close(sim); }
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "cons_s1789.tsv"));
             var h = lines[0].Split('\t'); int iA = Array.IndexOf(h, "absorbFactorMean"), iN = Array.IndexOf(h, "termMonthsCount");

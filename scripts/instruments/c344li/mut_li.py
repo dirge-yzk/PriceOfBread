@@ -3,7 +3,7 @@
 使い捨ての木の SimCore へ突然変異を 1 つずつ入れ、門の試験（AbsorptionLiteracyOnlyTests の 12 本と廃止の名簿の 2 本）だけを回し、赤になった試験の組を予言と突き合わせる。
 muold は着手前の木に同じ試験を置く（引数 avgLiteracy は旧の木に無いので、渡す字だけを外す）。"""
 import os, re, subprocess, sys
-T, OLD, ART, OUT = sys.argv[1:5]
+T, OLD, ART, OUT = sys.argv[1:5]; ONLY = sys.argv[5].split(",") if len(sys.argv) > 5 else None   # 例 mu0,mu1（muold は回さない）
 S = 'PriceOfBread.SimCore/'
 TE, ES, CM, SI, WO = (S + x + '.cs' for x in ('TechEducation', 'EconomyStep', 'CapitalMarket', 'Simulation', 'World'))
 X = 'PriceOfBread.Tests/AbsorptionLiteracyOnlyTests.cs'; R = 'PriceOfBread.Tests/RetiredNameRosterTests.cs'
@@ -53,6 +53,7 @@ def add(name, want, r):
     if r[0] is None: print(name, r[1]); sys.exit(1)
     rows.append((name, order(want), order(r[0]), 'はい' if set(want) == set(r[0]) else 'いいえ', r[1], r[2])); print('\t'.join(rows[-1]), flush=True)
 for name, eds, want in MUT:
+    if ONLY and name.split()[0] not in ONLY: continue
     keep = {p: rd(T + '/' + p) for p, _, _ in eds}
     try:
         for p, a, b in eds:
@@ -61,11 +62,12 @@ for name, eds, want in MUT:
     finally:
         for p, s in keep.items(): open(T + '/' + p, 'wb').write(s)
     add(name, want, r)
-x = rd(T + '/' + X).replace(', avgLiteracy: passed'.encode(), b''); keep = rd(OLD + '/' + R)
-try:
-    open(OLD + '/' + X, 'wb').write(x); open(OLD + '/' + R, 'wb').write(rd(T + '/' + R)); r = run(OLD, ART + '/o')
-finally: os.remove(OLD + '/' + X); open(OLD + '/' + R, 'wb').write(keep)
-add('muold 着手前のコミットの木（何もしない実装）', ALL, r)
+if not ONLY:
+    x = rd(T + '/' + X).replace(', avgLiteracy: passed'.encode(), b''); keep = rd(OLD + '/' + R)
+    try:
+        open(OLD + '/' + X, 'wb').write(x); open(OLD + '/' + R, 'wb').write(rd(T + '/' + R)); r = run(OLD, ART + '/o')
+    finally: os.remove(OLD + '/' + X); open(OLD + '/' + R, 'wb').write(keep)
+    add('muold 着手前のコミットの木（何もしない実装）', ALL, r)
 with open(OUT, 'w', encoding='utf-8', newline='\n') as w:
     w.write('突然変異\t予言の赤\t見た赤\t一致\t件数\t赤の文（初めの 2 つ）\n')
     for r in rows: w.write('\t'.join(r) + '\n')
