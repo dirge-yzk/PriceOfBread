@@ -24,8 +24,8 @@ public static class Meritocracy
             double total = 0, modern = 0, totalSav = 0, totalAsset = 0;
             foreach (var p in r.Pops)
             {
-                total += p.Size; totalSav += Math.Max(0, p.Savings.Value); if (p.IsModernElite) modern += p.Size;
-                if (fallReform) totalAsset += Math.Max(0, p.Savings.Value); if (!p.Closed) { openPop += p.Size; openAsset += Math.Max(0, p.Savings.Value); }
+                total += p.Size; totalSav += Math.Max(0, NetAsset(p)); if (p.IsModernElite) modern += p.Size;
+                if (fallReform) totalAsset += Math.Max(0, NetAsset(p)); if (!p.Closed) { openPop += p.Size; openAsset += Math.Max(0, NetAsset(p)); }
             }
             if (total <= Eps) continue;
             double avgPerCap = totalSav / total;
@@ -97,7 +97,7 @@ public static class Meritocracy
             }
 
             if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
-                && from.Savings.Value / from.Size >= avgPerCap)
+                && AssetPerCap(from) >= avgPerCap)
             {
                 for (int pi = 0; pi < 2; pi++)
                 {
@@ -134,7 +134,7 @@ public static class Meritocracy
             if (w.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
             {
                 var clergy = r.Pops[r.ClergyPopIndex];
-                double clergyPerCap = clergy.Size > Eps ? clergy.Savings.Value / clergy.Size : 0;
+                double clergyPerCap = clergy.Size > Eps ? AssetPerCap(clergy) : 0;
                 double attract = clergyPerCap / avgPerCap;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtClergyJoin);
                 if (attract > c.ClergyAttractThreshold)
@@ -146,7 +146,7 @@ public static class Meritocracy
                 var clergyOut = r.Pops[r.ClergyPopIndex];
                 if (clergyOut.Size > Eps)
                 {
-                    double poverty = 1.0 - (clergyOut.Savings.Value / clergyOut.Size) / avgPerCap;
+                    double poverty = 1.0 - Math.Max(0, AssetPerCap(clergyOut)) / avgPerCap;   // 貧しさは 0〜1（借りが貯蓄を超えた人は持ち金 0 と同じ＝平均の側と同じ）
                     if (poverty > 0)
                     {
                         Pop? dest = r.TeacherPopIndex >= 0 ? r.Pops[r.TeacherPopIndex] : null;
@@ -168,7 +168,7 @@ public static class Meritocracy
                     var t = r.Pops[targets[i]];
                     if (t.Size <= Eps) continue;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtRiseMiddle);
-                    Move(t, capitalist, RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, capitalist.Savings.Value + seatWorth), c);
+                    Move(t, capitalist, RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, NetAsset(capitalist) + seatWorth), c);
                 }
                 {
                     for (int pi = 0; pi < 2; pi++)
@@ -177,7 +177,7 @@ public static class Meritocracy
                         if (idx < 0) continue;
                         var t = r.Pops[idx];
                         if (t.Size <= Eps) continue;
-                        double riseFlow = RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, capitalist.Savings.Value + seatWorth);
+                        double riseFlow = RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, NetAsset(capitalist) + seatWorth);
                         if (riseFlow > 0)
                         {
                             double szC0 = ins ? t.Size : 0;
@@ -411,7 +411,7 @@ public static class Meritocracy
     {
         if (jobClass != 1) return 1.0;
         if (target == r.ArtisanPopIndex)
-            return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && src.Savings.Value / src.Size < avgPerCap ? 0.0 : 1.0;
+            return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && AssetPerCap(src) < avgPerCap ? 0.0 : 1.0;
         double minorityF = MinorityFactor(w, c, m, src);
         if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill * minorityF);
         double gateEdu = ProGateEdu(c, eliteEducationFill, src.EducationFill);
@@ -441,8 +441,10 @@ public static class Meritocracy
         return own / Math.Max(Eps, point);
     }
 
-    private static double AssetPerCap(Pop p)
-        => p.Savings.Value / Math.Max(Eps, p.Size);
+    /// <summary>(2222) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手（と計器 merch_s）は全てこれを読む。</summary>
+    internal static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
+
+    private static double AssetPerCap(Pop p) => NetAsset(p) / Math.Max(Eps, p.Size);
 
     /// <summary>(1806) c240cr 戊（設計 skeleton_1209 design_v3 §1-2）：資本家の席の値打ち＝州の席の道の作り手（Eligible）のうち持ち主が資本家の層の
     /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery の席の値打ちと同じ形）。
