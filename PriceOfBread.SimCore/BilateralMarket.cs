@@ -214,6 +214,49 @@ public sealed partial class InternationalMarket
         public long[] Sig = [], SigNext = [], RSig = [], RSigNext = [];
         public double[] LbKm = [];
         public int[] NatOff = [], NatSt = [], NatCur = [];
+        // (2229) 距離の読み口：清算の中の KmOf・LbKmOf と外の読み手が同じ 1 本（Pair）を読む。参照は清算ごとに Bind で差し替える（ThreadStatic・保存しない）
+        public TrEntry[] Tr = [];
+        public int[] SeaNodeOf = [], LandNode = [];
+        public double[] SeaHalf = [], LandGraft = [];
+        public bool[] SuezOkN = [], PanOkN = [];
+        public long NRaw, NComp;
+        public void Alloc(int tc, double riskLambda)
+        {
+            Tc = tc; RiskLambda = riskLambda;
+            Km = new double[tc * tc]; System.Array.Fill(Km, -1.0); Land = new bool[tc * tc]; Gen = new int[tc * tc];
+            Sea = new double[tc * tc]; LandHalf = new double[tc * tc]; St = new byte[tc * tc];
+            Risk = new double[tc * tc]; System.Array.Fill(Risk, -1.0);
+        }
+        public void Bind(TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, double[] terrCost, double[] landRatio)
+        {
+            Tr = tr; SeaNodeOf = seaNodeOf; SeaHalf = seaHalf; SuezOkN = suezOkN; PanOkN = panOkN; LandNode = landNode; LandGraft = landGraft;
+            if (E.Length < tc) { E = new double[tc]; K = new double[tc]; }
+            for (int t0 = 0; t0 < tc; t0++) { E[t0] = tr[t0].landKm * terrCost[t0] * landRatio[t0]; K[t0] = terrCost[t0] * landRatio[t0]; }
+        }
+        public double Pair(int a, int b, int ix, out bool landOut)
+        {
+            byte st = St[ix]; double sea, lh;
+            if (st == 0) { st = PairKmParts(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, LandNode, LandGraft, a, b, out sea, out lh); St[ix] = st; Sea[ix] = sea; LandHalf[ix] = lh; NRaw++; }
+            else { sea = Sea[ix]; lh = LandHalf[ix]; NComp++; }
+            double km = ComposeKm(st, sea, lh, E[a], E[b], K[a], K[b], out bool land);
+            landOut = land;
+            return km;
+        }
+        // 外の読み手：表・世代の印・数えのどれにも書かない（次の清算の結果と件数を変えない）。直前の清算の Bind の盤面を読む
+        public double Read(int a, int b, out bool landOut)
+        {
+            int ix = b * Tc + a; byte st = St[ix]; double sea, lh;
+            if (st == 0) st = PairKmParts(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, LandNode, LandGraft, a, b, out sea, out lh);
+            else { sea = Sea[ix]; lh = LandHalf[ix]; }
+            return ComposeKm(st, sea, lh, E[a], E[b], K[a], K[b], out landOut);
+        }
+    }
+    /// <summary>(2229) 直前の清算の盤面での距離（PairKmCore と全ビット一致）。清算がまだ無ければ NaN。</summary>
+    internal static double RouteKm(int a, int b, out bool land)
+    {
+        land = false; var ks = _kmScratch;
+        if (ks is null || ks.Tc <= 0 || (uint)a >= (uint)ks.Tc || (uint)b >= (uint)ks.Tc) return double.NaN;
+        return ks.Read(a, b, out land);
     }
     [System.ThreadStatic] internal static bool LbOffForTest;
     internal delegate void LbAuditFn(double delLB, double del2, double lp, int buyer, int seller);
@@ -528,10 +571,7 @@ public sealed partial class InternationalMarket
             }
             if (ks.Tc != tc)
             {
-                ks.Tc = tc; ks.RiskLambda = c.RiskLambda;
-                ks.Km = new double[tc * tc]; System.Array.Fill(ks.Km, -1.0); ks.Land = new bool[tc * tc]; ks.Gen = new int[tc * tc];
-                ks.Sea = new double[tc * tc]; ks.LandHalf = new double[tc * tc]; ks.St = new byte[tc * tc];
-                ks.Risk = new double[tc * tc]; System.Array.Fill(ks.Risk, -1.0);
+                ks.Alloc(tc, c.RiskLambda);
             }
             else
             {
@@ -544,11 +584,9 @@ public sealed partial class InternationalMarket
             (ks.RSig, ks.RSigNext) = (rg, ks.RSig);
         }
         var kmTab = ks.Km;
-        var kSt = ks.St; var kSea = ks.Sea; var kLh = ks.LandHalf;
-        if (ks.E.Length < tc) { ks.E = new double[tc]; ks.K = new double[tc]; }
+        ks.Bind(tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, terrCost, landRatio);
         var kE = ks.E; var kK = ks.K;
-        for (int t0 = 0; t0 < tc; t0++) { kE[t0] = tr[t0].landKm * terrCost[t0] * landRatio[t0]; kK[t0] = terrCost[t0] * landRatio[t0]; }
-        long nKmRaw = 0, nKmComp = 0;
+        ks.NRaw = 0; ks.NComp = 0;
         var kmLand = ks.Land;
         var kmGen = ks.Gen; int kmG = ++ks.G;
         double KmOf(int a, int b)
@@ -590,15 +628,7 @@ public sealed partial class InternationalMarket
             return mn;
         }
         bool LandNow(int ix) => kmGen[ix] == kmG && kmLand[ix];
-        double PairKm(int a, int b, int ix, out bool landOut)
-        {
-            byte st = kSt[ix]; double sea, lh;
-            if (st == 0) { st = PairKmParts(tr, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, a, b, out sea, out lh); kSt[ix] = st; kSea[ix] = sea; kLh[ix] = lh; nKmRaw++; }
-            else { sea = kSea[ix]; lh = kLh[ix]; nKmComp++; }
-            double km = ComposeKm(st, sea, lh, kE[a], kE[b], kK[a], kK[b], out bool land);
-            landOut = land;
-            return km;
-        }
+        double PairKm(int a, int b, int ix, out bool landOut) => ks.Pair(a, b, ix, out landOut);
         Instruments.TrRoute RouteParts(int a, int b, bool sea, double eqBook)
         {
             var rt = new Instruments.TrRoute { Sea = sea, EqBook = eqBook, TerrSeller = terrCost[a], TerrBuyer = terrCost[b], RatioSeller = landRatio[a], RatioBuyer = landRatio[b] };
@@ -1211,7 +1241,7 @@ public sealed partial class InternationalMarket
             if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
             if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
         }
-        Cost[CostLedger.ClearingKmCompose] += nKmComp; Cost[CostLedger.ClearingKmRaw] += nKmRaw;
+        Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
         Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
