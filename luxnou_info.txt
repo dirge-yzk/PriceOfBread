@@ -1,0 +1,28 @@
+rc=1 sec=1457 head=0bef29b260314b98b9cc9cf6b2753aad1785ce8d coef=
+190
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+19273	res/luxnou_b.txt
+193954	res/luxnou_bldg.tsv
+3778057	res/luxnou_build.tsv
+231422	res/luxnou_class.tsv
+5588708	res/luxnou_classn.tsv
+15243	res/luxnou_factory.tsv
+679026	res/luxnou_flow.tsv
+2649261	res/luxnou_flown.tsv
+834568	res/luxnou_goods.tsv
+335	res/luxnou_info.txt
+11983	res/luxnou_labor.tsv
+1142897	res/luxnou_land.tsv
+4202677	res/luxnou_lux.tsv
+400801	res/luxnou_make.tsv
+70707	res/luxnou_move.tsv
+573531	res/luxnou_natgood.tsv
+557171	res/luxnou_nation.tsv
+150559	res/luxnou_open.tsv
+618539	res/luxnou_peasant.tsv
+579337	res/luxnou_price.tsv
+3609	res/luxnou_ref.tsv

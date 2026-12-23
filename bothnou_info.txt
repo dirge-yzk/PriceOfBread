@@ -1,0 +1,28 @@
+rc=1 sec=1400 head=d95abc22f233839038626c3a43e3ab5143214919 coef=
+190
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+18998	res/bothnou_b.txt
+198010	res/bothnou_bldg.tsv
+4154769	res/bothnou_build.tsv
+233055	res/bothnou_class.tsv
+5497398	res/bothnou_classn.tsv
+16995	res/bothnou_factory.tsv
+696004	res/bothnou_flow.tsv
+2663463	res/bothnou_flown.tsv
+838675	res/bothnou_goods.tsv
+335	res/bothnou_info.txt
+13290	res/bothnou_labor.tsv
+1118428	res/bothnou_land.tsv
+4263932	res/bothnou_lux.tsv
+400081	res/bothnou_make.tsv
+72381	res/bothnou_move.tsv
+556702	res/bothnou_natgood.tsv
+567509	res/bothnou_nation.tsv
+150644	res/bothnou_open.tsv
+608275	res/bothnou_peasant.tsv
+569951	res/bothnou_price.tsv
+3609	res/bothnou_ref.tsv
