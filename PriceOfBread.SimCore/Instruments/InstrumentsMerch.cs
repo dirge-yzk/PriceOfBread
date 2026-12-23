@@ -59,7 +59,7 @@ public static partial class Instruments
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
         var worker = r.Pops[r.MeritFromIndex];
         double point = worker.Size > MerchEps ? System.Math.Max(0, Net(worker)) / worker.Size * c.PromotionPremium : 0;
-        static double Net(Pop p) => p.EarnedPerMonth.Value - System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value));   // 手取り＝この後の清算の頭で返す荷の代金を引く（エンジンの BillDue を呼ばずに数える）
+        static double Net(Pop p) => p.LastEarnedPerMonth.Value;   // 清算まで済んだ先月の手取り（エンジンの職の選びと同じ欄）
         static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, Net(p)) / p.Size : double.NaN;
         if (r.MerchantPopIndex >= 0)
         {

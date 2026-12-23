@@ -280,9 +280,9 @@ public class ClsflowInstrumentTests
         {
             if (r.MeritFromIndex < 0) continue;
             var worker = r.Pops[r.MeritFromIndex];
-            worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
+            worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
             for (int i = 0; i < r.Pops.Count; i++)
-                if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = new MoneyPerMonth((i == r.DoctorPopIndex ? 0.3 : 0.75) * r.Pops[i].Size);
+                if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth((i == r.DoctorPopIndex ? 0.3 : 0.75) * r.Pops[i].Size);
         }
     }
 
@@ -550,8 +550,8 @@ public class ClsflowInstrumentTests
         Assert.True(rural!.ClassId != urban!.ClassId, "前提：対の 2 つの POP の階級が同じ");
         c.HousingNeedPerUrban = 0;
         Assert.Equal(0.8, c.FamineMigrationFillGate);
-        rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
-        urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
+        rural.EarnedPerMonth = rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
+        urban.EarnedPerMonth = urban.LastEarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
         rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.95 * rural.FoodNeed;
         urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = urbanFill * urban.FoodNeed;
         double u0 = urban.Size;

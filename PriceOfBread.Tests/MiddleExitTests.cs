@@ -230,11 +230,11 @@ public class MiddleExitInstrumentTests
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
             c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
             var worker = r.Pops[r.MeritFromIndex];
-            worker.EarnedPerMonth = new MoneyPerMonth(worker.Size); worker.Literacy = 0.5; worker.EducationFill = 1.0;
+            worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(worker.Size); worker.Literacy = 0.5; worker.EducationFill = 1.0;
             var ids = Layers(r);
             // 技師 x＝1.4（昇格で入る・一番の稼ぎ＝押し込みの行き先）・教師 1.2・官僚 0.8・医者 0.5・職人 0.2
             double[] x = [1.4, 1.2, 0.8, 0.5, 0.2];
-            for (int k = 0; k < 5; k++) { Assert.True(ids[k] >= 0 && r.Pops[ids[k]].Size > 1e-3); r.Pops[ids[k]].EarnedPerMonth = new MoneyPerMonth(1.5 * x[k] * r.Pops[ids[k]].Size); }
+            for (int k = 0; k < 5; k++) { Assert.True(ids[k] >= 0 && r.Pops[ids[k]].Size > 1e-3); r.Pops[ids[k]].EarnedPerMonth = r.Pops[ids[k]].LastEarnedPerMonth = new MoneyPerMonth(1.5 * x[k] * r.Pops[ids[k]].Size); }
             foreach (var p in r.Pops) { if (p.IsModernElite) p.EducationFill = 1.0; p.UnemploymentRate = new Share(1.0); }   // 空き 0＝全て押し込み
             r.Pops[r.InvestorPopIndex].SetSavings(0);                      // 資本家は落ちる（線の下）
             var n0 = ids.Select(i => r.Pops[i].Size).ToArray();

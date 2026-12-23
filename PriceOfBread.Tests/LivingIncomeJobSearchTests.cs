@@ -35,7 +35,7 @@ public class LivingIncomeJobSearchTests
         {
             if (i == farmer || i == worker) continue;
             var p = r.Pops[i];
-            if (p.IsSoldier || Meritocracy.ClassOf(r, i) == 0) { p.EarnedPerMonth = new MoneyPerMonth(0); p.SubsistenceValuePerMonth = new MoneyPerMonth(0); }
+            if (p.IsSoldier || Meritocracy.ClassOf(r, i) == 0) { p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SubsistenceValuePerMonth = new MoneyPerMonth(0); }
         }
         r.Pops[worker].SubsistenceValuePerMonth = new MoneyPerMonth(0);
         return new Board(sim, r, farmer, worker);
@@ -43,7 +43,7 @@ public class LivingIncomeJobSearchTests
 
     private static void Set(Pop p, double earnedPerHead, double subPerHead)
     {
-        p.EarnedPerMonth = new MoneyPerMonth(earnedPerHead * p.Size);
+        p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(earnedPerHead * p.Size);
         p.SubsistenceValuePerMonth = new MoneyPerMonth(subPerHead * p.Size);
     }
 
@@ -112,7 +112,7 @@ public class LivingIncomeJobSearchTests
         AssertRel(0.5 + 20, PopDecision.MigrationValues(b.R, b.Sim.World.Coef, rural!, urban!).VRural, "農村と町の移りの農村の値");
         Set(f, -5, 20);
         AssertRel(20, Meritocracy.LivingIncomePerHead(f), "稼ぎ −5・自給の値 20");
-        f.EarnedPerMonth = new MoneyPerMonth(double.NaN);
+        f.EarnedPerMonth = f.LastEarnedPerMonth = new MoneyPerMonth(double.NaN);
         AssertRel(20, Meritocracy.LivingIncomePerHead(f), "稼ぎ NaN・自給の値 20");
         Set(f, 0.5, 0); f.SubsistenceValuePerMonth = new MoneyPerMonth(-0.0);
         AssertRel(0.5, Meritocracy.LivingIncomePerHead(f), "稼ぎ 0.5・自給の値 −0");

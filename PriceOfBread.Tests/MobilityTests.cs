@@ -197,11 +197,11 @@ public class MobilityTests
             var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
             // 農民の半分が失業・労働者の1人あたり所得が農民を大きく上回る世界（工場が生産性で勝つ）を直接セット＝決定論
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // JobSearchUsesEma点火（2026-08-16）＝プールは慢性失業（EMA）を読む
-            farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.EarnedPerMonth = farmer.LastEarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
             farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             // 職人は識字0（資格なし）＋半分失業：同階級に入れる職が無い→下層の最良職（労働者）へ降格
             var artisan = r.Pops[r.ArtisanPopIndex];
-            artisan.UnemploymentRate = new Share(0.5); artisan.UnemploymentEma = new Share(0.5); artisan.Literacy = 0.0; artisan.EarnedPerMonth = new MoneyPerMonth(0);
+            artisan.UnemploymentRate = new Share(0.5); artisan.UnemploymentEma = new Share(0.5); artisan.Literacy = 0.0; artisan.EarnedPerMonth = artisan.LastEarnedPerMonth = new MoneyPerMonth(0);
             double pop0 = 0; foreach (var p in r.Pops) pop0 += p.Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
             double pop1 = 0; foreach (var p in r.Pops) pop1 += p.Size;
@@ -231,7 +231,7 @@ public class MobilityTests
             var r = sim.World.Region;
             var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
             farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);   // EMA点火に追随
-            farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+            farmer.EarnedPerMonth = farmer.LastEarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
             farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             before = farmer.Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
@@ -294,7 +294,7 @@ public class MobilityTests
                 noble.SetSavings(0.5 * (totalSav / total) * noble.Size);
             }
             double avgF; { double totalSav = 0, total = 0; foreach (var p in r.Pops) { totalSav += System.Math.Max(0, p.Savings.Value); total += p.Size; } avgF = totalSav / total; }
-            noble.EarnedPerMonth = new MoneyPerMonth(Calendar.PerYearToPerMonth(0.5 * avgF * noble.Size));   // 年所得/人 ＝ 平均貯蓄/人の半分（アンカーの言語）
+            noble.EarnedPerMonth = noble.LastEarnedPerMonth = new MoneyPerMonth(Calendar.PerYearToPerMonth(0.5 * avgF * noble.Size));   // 年所得/人 ＝ 平均貯蓄/人の半分（アンカーの言語）
             noble.LastEarnedPerMonth = noble.EarnedPerMonth;
             Assert.True(noble.Savings.Value / noble.Size < sim.World.Coef.UpperFallThreshold * avgF, "セットアップ不足：旧物差しの転落圏に居ない");
             size0[si] = noble.Size;
@@ -321,11 +321,11 @@ public class MobilityTests
         var eng = r.Pops[r.MeritToIndex];
         Assert.True(r.TeacherPopIndex >= 0, "教師popが無い");
         var teacher = r.Pops[r.TeacherPopIndex];
-        worker.Literacy = 1.0; worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.SetAdultFemaleShare(0.6);
+        worker.Literacy = 1.0; worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.SetAdultFemaleShare(0.6);
         eng.SetAdultFemaleShare(0.02); teacher.SetAdultFemaleShare(0.25);   // 初期符号化と同じ性別分離（技師0.02・教師0.25＝20歳以上の層）
         static double Fem(Pop p) => p.AgeShare(Pop.Layout.AdultAge, double.PositiveInfinity, 1) / p.AgeShare(Pop.Layout.AdultAge, double.PositiveInfinity);   // 大人の境（8層は20歳・11層は21歳＝性別の門 SetAdultFemaleShare と同じ層の境）
         foreach (var p in r.Pops) if (p.IsModernElite) { p.EducationFill = 1.0; }
-        eng.EarnedPerMonth = new MoneyPerMonth(10.0 * eng.Size); teacher.EarnedPerMonth = new MoneyPerMonth(10.0 * teacher.Size);
+        eng.EarnedPerMonth = eng.LastEarnedPerMonth = new MoneyPerMonth(10.0 * eng.Size); teacher.EarnedPerMonth = teacher.LastEarnedPerMonth = new MoneyPerMonth(10.0 * teacher.Size);
         double engSize0 = eng.Size, teaSize0 = teacher.Size;
         // 保存されるのは女性の人数（年齢の層の女の層×規模・2026-09-30 段4e 後半＝移し方は層×性ごとの人数を足す）
         double femMass0 = 0; foreach (var p in r.Pops) femMass0 += p.AgeShare(0, double.PositiveInfinity, 1) * p.Size;

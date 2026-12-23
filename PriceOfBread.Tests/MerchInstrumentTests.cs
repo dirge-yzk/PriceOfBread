@@ -160,8 +160,8 @@ public class MerchInstrumentTests
             sim.StepQuarter();
             var w = sim.Nations[0].World;
             var r = Craft(sim, 5, workerSav);
-            r.Pops[r.MeritFromIndex].EarnedPerMonth = new MoneyPerMonth(10);        // 労働者の所得＝頭数あたり 1
-            r.Pops[r.MerchantPopIndex].EarnedPerMonth = new MoneyPerMonth(100);     // 商人＝頭数あたり 20＝魅力が 1 を大きく超える
+            r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);        // 労働者の所得＝頭数あたり 1
+            r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);     // 商人＝頭数あたり 20＝魅力が 1 を大きく超える
             w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(rate);
             Meritocracy.Step(w, w.Coef);
             return r.Pops[r.MerchantPopIndex].Size;

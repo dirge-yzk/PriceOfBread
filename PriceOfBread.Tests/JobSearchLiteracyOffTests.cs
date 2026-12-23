@@ -19,7 +19,7 @@ public class JobSearchLiteracyOffTests
         var farmer = r.Pops[1]; var worker = r.Pops[r.MeritFromIndex];
         Assert.Equal(0, Meritocracy.ClassOf(r, 1));
         farmer.UnemploymentRate = new Share(0.5); farmer.UnemploymentEma = new Share(0.5);
-        farmer.EarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
+        farmer.EarnedPerMonth = farmer.LastEarnedPerMonth = new MoneyPerMonth(0.5 * farmer.Size); worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(10.0 * worker.Size);
         farmer.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
         farmer.Literacy = literacy;
         double before = farmer.Size;
