@@ -1676,7 +1676,7 @@ public sealed class MultiNationSim
     }
 
     /// <summary>
-    /// 値＝Σ(全国の活きている州の全 POP の（LastEarnedPerMonth−Debt）÷その国の PriceLevel)÷Σ(同じ POP の Size)（人口加重・閾値なし）。〔履歴 MultiNationSim.cs#166〕
+    /// 値＝Σ(全国の活きている州の全 POP の LastEarnedPerMonth÷その国の PriceLevel)÷Σ(同じ POP の Size)（人口加重・閾値なし）。〔履歴 MultiNationSim.cs#166〕
     /// </summary>
     internal void DistributeWorldRealIncome()
     {
@@ -1691,7 +1691,7 @@ public sealed class MultiNationSim
             {
                 // (1575) S02-051 所得は州ごとの和を足す（州の和の和＝足す順が変わる）。月をまたぐ控えは持たない＝ロードの後も同じビット
                 double regionEarned = 0;
-                foreach (var p in r.Pops) regionEarned += p.LastEarnedPerMonth.Value - p.Debt.Value;
+                foreach (var p in r.Pops) regionEarned += p.LastEarnedPerMonth.Value;
                 earned += regionEarned;
                 pops += r.Pops.Count;
             }

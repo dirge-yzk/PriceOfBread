@@ -720,7 +720,7 @@ public static class EconomyStep
         if (coef.LuxuryIncomeElasticity > 0 && world is not null)
         {
             earnedBeforeThisMonth = new double[region.Pops.Count];
-            for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value - region.Pops[pe].Debt.Value;   // 荷の代金の手形（翌月の清算の頭で返すお金）は自分の稼ぎでない
+            for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value;   // 稼ぎは荷の代金を返した後の手取り（清算の頭で引いてある）
         }
         foreach (var p in region.Pops)
         {

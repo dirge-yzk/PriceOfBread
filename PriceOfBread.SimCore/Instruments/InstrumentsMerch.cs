@@ -58,8 +58,9 @@ public static partial class Instruments
         if (!Wants("merch_s")) return;
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
         var worker = r.Pops[r.MeritFromIndex];
-        double point = worker.Size > MerchEps ? System.Math.Max(0, worker.EarnedPerMonth.Value) / worker.Size * c.PromotionPremium : 0;
-        static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, p.EarnedPerMonth.Value) / p.Size : double.NaN;
+        double point = worker.Size > MerchEps ? System.Math.Max(0, Net(worker)) / worker.Size * c.PromotionPremium : 0;
+        static double Net(Pop p) => p.EarnedPerMonth.Value - System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value));   // 手取り＝この後の清算の頭で返す荷の代金を引く（エンジンの BillDue を呼ばずに数える）
+        static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, Net(p)) / p.Size : double.NaN;
         if (r.MerchantPopIndex >= 0)
         {
             var mt = r.Pops[r.MerchantPopIndex];
@@ -162,7 +163,7 @@ public static partial class Instruments
         double open = oK > MerchEps ? oSav / oK : avg;
         double f = c.FallAnchorReform;
         double Anchor(double mean, Pop p) => f <= 0 ? mean
-            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value, p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
+            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value - System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value)), p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
         Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
         double capK = cap?.Size ?? 0;
         bool hasCap = cap is not null && capK > MerchEps;
