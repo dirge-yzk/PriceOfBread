@@ -4,8 +4,8 @@ namespace PriceOfBread.SimCore;
 /// X＝max(0, E−T−H−M−B−C＋U)・λ＝X÷Σw・財 i の欲しい量＝λ×必要ᵢ×(参照÷買い値)^弾力ᵢ。お金の単位は自国の通貨・月。</summary>
 public static class LuxuryResidual
 {
-    /// <summary>腕 luxnou だけ偽（使い残し U を足さない。ほかの項は同じ）。</summary>
-    public static readonly bool AddUnfilled = true;
+    /// <summary>腕 luxnou と bothnou だけ偽（使い残し U を足さない。ほかの項は同じ）。</summary>
+    public static readonly bool AddUnfilled = false;
 
     /// <summary>1 つの層の、贅沢の財を足し込む器。w＝λ＝1 の時の費用（今月の買い値）・wPrev＝同じ物を先月の買い値で。r＝先月の届いた割合。W のほかは全て先月の買い値で数える。</summary>
     public struct Basket
