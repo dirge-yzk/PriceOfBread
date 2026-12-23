@@ -59,36 +59,23 @@ public static class StageGate
     {
         if (CanReachAndAfford(w, axis, level, cur) || axis is not { } a) return null;
         if (level > cur && !CanReach(w, axis, level, cur)) return Plain(PlayText.FormatPrereq(Government.LawPrereq(w, a, level, w.Coef).Reason));
-        var (_, cost, reason) = NextStep(w, axis, level, cur);
-        // 政治資本の不足は足りない量を添える（作者 2026-12-16「政治資本が足りない場合、どれだけ足りないかを表示する」）。物差しは法の表の上の政治資本と同じ（×100）
-        //   代価が上限そのものを超える段は待っても貯まらない＝「上限を n 超える」と分ける（残りの不足と読ませない）
-        if (reason == Government.ReasonNoCapitalStock)
-            return cost > w.PoliticalCapitalMax ? $"{CapitalShortPrefix}上限を {Hundredths(cost - w.PoliticalCapitalMax)} 超える"
-                 : $"{CapitalShortPrefix}{CapitalShort(w, cost)} 不足";
-        return reason.Length == 0 ? null : Plain(Government.IsPoliticalGateReason(reason) ? reason : PlayText.FormatPrereq(reason));
+        var q = NextStep(w, axis, level, cur);
+        // 政治資本・正統性の不足は足りない量を添える（作者 2026-12-16「政治資本が足りない場合、どれだけ足りないかを表示する」）。物差しは法の表の上の政治資本と同じ（×100）。
+        //   不足の量は門に掛ける額から出す（段の法は代価・率の軸は 1 四半期の払い）＝満タンまで待てば開く段に〈上限を超える〉と言わない（2234）
+        if (q.Reason == Government.ReasonNoCapitalStock || q.Reason == Government.ReasonNoLegitimacy) return PlayText.ShortText(w, q.Gate, q.Reason);
+        return q.Reason.Length == 0 ? null : Plain(Government.IsPoliticalGateReason(q.Reason) ? q.Reason : PlayText.FormatPrereq(q.Reason));
     }
 
     /// <summary>政治資本の不足の理由の頭（画面が色分けに使う＝賛成不足と分ける）。</summary>
     public const string CapitalShortPrefix = "政治資本が ";
 
+    /// <summary>正統性の不足の理由の頭（政治資本の不足と同じ色＝1）。</summary>
+    public const string LegitimacyShortPrefix = "正統性が ";
+
     /// <summary>押せない理由の種類（色分け・作者 2026-12-16「政治資本が足りないものと、賛成が不足しているものは色分け」）。0＝その他（前提法など）・1＝政治資本（正統性を含む）の不足・2＝賛成不足。</summary>
     public static int BlockKind(string? why) => why is null ? 0
-        : why.StartsWith(CapitalShortPrefix, StringComparison.Ordinal) || why == Government.ReasonNoLegitimacy ? 1
+        : why.StartsWith(CapitalShortPrefix, StringComparison.Ordinal) || why.StartsWith(LegitimacyShortPrefix, StringComparison.Ordinal) ? 1
         : why == Government.ReasonNoMandate ? 2 : 0;
-
-    /// <summary>足りない政治資本（残り＝最大−使った量 に対する代価の超過）。</summary>
-    private static string CapitalShort(World w, double cost)
-    {
-        double left = w.PoliticalCapitalMax - w.MandateSpent;
-        return Hundredths(cost - (left > 0 ? left : 0));
-    }
-
-    /// <summary>政治資本の量を法の表の上と同じ物差し（×100・切り上げ・最小 1）で。</summary>
-    private static string Hundredths(double v)
-    {
-        double s = v * 100;
-        return (s > 0 ? Math.Ceiling(s) : 1).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
-    }
 
     /// <summary>エンジンの理由の語を、遊ぶ人に通じる短い語へ（エンジンの文字列は変えない・括弧の中の説明は消す）。</summary>
     private static string Plain(string reason) => (reason switch
@@ -115,14 +102,13 @@ public static class StageGate
         return CanReach(w, def.Axis, cur + 1, cur);
     }
 
-    /// <summary>その段へ動く「次の一歩」（cur→cur±1）の情報。副作用なし。</summary>
-    private static (bool Ok, double Cost, string Reason) NextStep(World w, PolicyAxis? axis, int level, int cur)
+    /// <summary>その段へ動く「次の一歩」の情報（可否・門に掛ける額・計・理由）。副作用なし。段の法は cur→cur±1 の 1 段・率の軸（税・教育費・軍事費）は押した段まで（<see cref="Government.StepInfo"/>）。</summary>
+    private static Government.StepQuote NextStep(World w, PolicyAxis? axis, int level, int cur)
     {
-        if (level == cur) return (true, 0, "");
-        if (axis is not { } a) return (true, 0, "");
+        if (level == cur || axis is not { } a) return new Government.StepQuote(true, 0, 0, "", false);
         bool inc = level > cur;
-        int next = cur + (inc ? 1 : -1);
-        return Government.GateInfo(w, a, inc, next);
+        int dest = Government.IsRateAxis(a) ? level : cur + (inc ? 1 : -1);
+        return Government.StepInfo(w, a, inc, dest);
     }
 
     /// <summary>目標に置けるか（作者 A138「通らない法もプレイヤーが目標に置ける」）。今の段は真・上げる向きで前提法の連なりが欠ければ偽・残りは次の 1 段が前提か後退不能で止まる時だけ偽。
@@ -131,8 +117,8 @@ public static class StageGate
     {
         if (level == cur || axis is null) return true;
         if (level > cur && !CanReach(w, axis, level, cur)) return false;
-        var (ok, _, reason) = NextStep(w, axis, level, cur);
-        return !PlayText.IsPrereqStop(ok, reason);
+        var q = NextStep(w, axis, level, cur);
+        return !PlayText.IsPrereqStop(q.Ok, q.Reason);
     }
 
     /// <summary>今すぐ通るか（前提法の連なり＋純支持の門＋政治資本の在庫＝AI と同一条件）。置けるか（<see cref="CanPlace"/>）とは別＝理由（<see cref="Why"/>）の有無を決める。</summary>
@@ -152,12 +138,12 @@ public static class StageGate
         if (level == cur) return head + "\n現在の段階";
         if (level > cur && !CanReach(w, axis, level, cur))
             return head + "\n制定：不可\n" + PlayText.FormatPrereq(Government.LawPrereq(w, a, level, w.Coef).Reason);
-        var (ok, cost, reason) = NextStep(w, axis, level, cur);
+        var q = NextStep(w, axis, level, cur);
         // 下げる側の床（緊縮の下限・戦争中は軍を解散できない）も前提で止まる＝政治資本の問題と偽らず、理由そのものを出す
-        if (PlayText.IsPrereqStop(ok, reason))
-            return head + "\n制定：不可\n" + PlayText.FormatPrereq(reason);
+        if (PlayText.IsPrereqStop(q.Ok, q.Reason))
+            return head + "\n制定：不可\n" + PlayText.FormatPrereq(q.Reason);
         var body = new System.Text.StringBuilder(head);
-        body.Append('\n').Append(PlayText.GateLine(ok, cost, reason));
+        body.Append('\n').Append(PlayText.GateLine(w, q));
         foreach (var (who, wgt) in PolicyPreferences.SupportBreakdown(w, a, level > cur))
         {
             if (System.Math.Abs(wgt) < 0.005) continue;   // 誤差同然の項は出さない

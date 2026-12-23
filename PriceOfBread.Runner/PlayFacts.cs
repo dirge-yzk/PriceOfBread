@@ -274,8 +274,7 @@ internal static class PlayFacts
         {
             int next = Government.NextStage(w, ax, false);
             if (next < 0) return "最下段";
-            var (ok, cost, reason) = Government.GateInfo(w, ax, false, next);
-            return PlayText.NextStepLine(ok, cost, reason);
+            return PlayText.NextStepLine(w, Government.StepInfo(w, ax, false, next));   // (2234)
         }
         catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
     }

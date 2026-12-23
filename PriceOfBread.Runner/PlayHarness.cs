@@ -1036,8 +1036,7 @@ internal static class PlayHarness
         try
         {
             if (Government.AtTopStage(w, ax)) return "最上段";   // ★(419) 上げる向きの次の段が無い軸は門を照会せず〈最上段〉（存在しない段への照会が出した嘘の理由を出さない）
-            var (ok, cost, reason) = Government.GateInfo(w, ax, true, Government.NextStage(w, ax, true));
-            return PlayText.NextStepLine(ok, cost, reason);
+            return PlayText.NextStepLine(w, Government.StepInfo(w, ax, true, Government.NextStage(w, ax, true)));   // (2234) 画面の吹き出しと同じ StepInfo（可否・不足・計は門に掛ける額から）
         }
         catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
     }
