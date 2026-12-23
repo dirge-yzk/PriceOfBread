@@ -1,7 +1,7 @@
 """(2237) c346mn 突然変異の台本（事前登録 [5]）。
 使い方：python -I -X utf8 mut_mn.py <出力の表> <着手前のコミットの木> <使い捨ての木>...  [--only 名の頭,名の頭]
 使い捨ての木（この枝の写し・1 本に 1 つずつ配って同時に回す）の SimCore を 1 か所ずつ壊してビルドし、関係する試験を回して、赤になった門と文を表に書く。着手前の木には試験のファイルだけを置く（何もしない実装）。木は毎回元へ戻す。
-予言の赤＝必ず含む門（ほかの試験も赤になってよい）。緑のままの変異が在れば〈★緑〉と書く。"""
+予言の赤＝必ず含む門（ほかの試験も赤になってよい）。N5 と h の予言は 1 回目の外れを受けて書き直した物（事前登録の追記 1）。緑のままの変異が在れば〈★緑〉と書く。"""
 import re, subprocess, sys, queue, threading
 A = sys.argv[1:]; ONLY = None
 if '--only' in A: i = A.index('--only'); ONLY = set(A[i + 1].split(',')); del A[i:i + 2]
@@ -17,7 +17,7 @@ MU = [
  ('N2 新しい荷も引く', G('G8_'), [(B, LEND, LEND.replace('Bank.Lend(w0, mer, due);', '{ Bank.Lend(w0, mer, due); mer.EarnedPerMonth -= new MoneyPerMonth(due); }'))]),
  ('N3 商人の返しだけ引く', G('G8_荷の借りを継いだ'), [(B, SUB, ' if (ReferenceEquals(p2, merchPay))' + SUB)]),
  ('N4 返し残しも引く', G('G8_'), [(B, SUB, SUB.replace('(back)', '(debt0)'))]),
- ('N5 BillDue を貯蓄で切らない', G('G2_', 'G8_'), [(P, DUE, 'Debt.Value')]),
+ ('N5 BillDue を貯蓄で切らない', G('G8_この後返す額'), [(P, DUE, 'Debt.Value')]),
  ('N6 入りと出の x を今月の額面で読む（指示の①）', G('G9_', 'G11_増えて'), [(M, X, 'Math.Max(0, t.EarnedPerMonth.Value) / Math.Max')]),
  ('N7 出し手の稼ぎを今月の額面で読む', G('G9_'), [(M, F, 'Math.Max(0, from.EarnedPerMonth.Value)')]),
  ('N8 転職の比べ（元の職）を今月の額面で読む', G('G9_'), [(M, SRC, 'LivingIncomePerHead(src, src.EarnedPerMonth.Value)')]),
@@ -32,7 +32,7 @@ MU = [
  ('c1 転職の比べ（行き先）を今月の手取りで読む', G('G9_'), [(M, DST, 'LivingIncomePerHead(t, NetEarned(t))')]),
  ('d 入りと出の x を今月の手取りで読む', G('G9_', 'G11_増えて'), [(M, X, 'Math.Max(0, NetEarned(t)) / Math.Max')]),
  ('e 先月の欄から借りをもう 1 度引く', G('G9_'), [(M, '=> p.LastEarnedPerMonth.Value;', '=> p.LastEarnedPerMonth.Value - p.BillDue;')]),
- ('h 計器 merch_s だけ今月の欄を読む', ['MerchInstrumentTests.'], [(I, 'static double Net(Pop p) => p.LastEarnedPerMonth.Value;', 'static double Net(Pop p) => p.EarnedPerMonth.Value;')]),
+ ('h 計器 merch_s だけ今月の欄を読む', ['ClearingFillInstrumentTests.T4b_'], [(I, 'static double Net(Pop p) => p.LastEarnedPerMonth.Value;', 'static double Net(Pop p) => p.EarnedPerMonth.Value;')]),
  ('i 農村と都市の比べで農村だけ先月を読む', ['FamineGateReturnsRuralTests.'], [(M, 'LivingIncomePerHead(p, p.EarnedPerMonth.Value);', 'LivingIncomePerHead(p, SettledEarned(p));')]),
  ('mu1 貯蓄を先に払う形へ戻す', G('G1_', 'G2_', 'G3_', 'G7_', 'G11_食'), [(B, LEND, 'if (tr[t].r.MerchantPop is { } mer && due > Math.Max(0, mer.Savings.Value)) Bank.Lend(w0, mer, due - Math.Max(0, mer.Savings.Value));')]),
  ('mu2 枠をいつも上限なし（指示の③）', G('G2_', 'G3_', 'G6_', 'G11_食'), [(B, FRAME, 'double.PositiveInfinity')]),

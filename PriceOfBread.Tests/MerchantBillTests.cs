@@ -338,6 +338,18 @@ public class MerchantBillTests
         b.Clear(0); Is(6, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 3 を返した労働者"); Is(0, w.Debt.Value / b.Unit, "借り");
     }
 
+    /// <summary>次の清算の頭で返す額＝min(借り, 貯蓄)。清算の頭は貯蓄を超えて引けないので、切りを外す変異は清算の盤では見えない＝値そのものを手の数で見張る。</summary>
+    [Theory]
+    [InlineData(80, 60, 60)]
+    [InlineData(20, 60, 20)]
+    [InlineData(-5, 60, 0)]
+    [InlineData(20, 0, 0)]
+    public void G8_この後返す額は借りと貯蓄の小さい方(double savings, double debt, double due)
+    {
+        var p = new Pop { Size = 10, Savings = new MoneyStock(savings), Debt = new MoneyStock(debt) };
+        Assert.Equal(due, p.BillDue);
+    }
+
     [Fact]
     public void G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り()
     {
