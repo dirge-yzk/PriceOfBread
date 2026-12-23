@@ -1,12 +1,14 @@
-# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。6 回目の腕（贅沢と家事奉仕を稼ぎの残りで買う線＋民間の建設の望みを工場の儲けから＋技師の仕事の切り分け）。
-# 先に枝 arms6/base・lux・luxnet・luxneteng を push してから pv/arms6 を push する（sha を直に取り出すため）。
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。6 回目の腕（贅沢と家事奉仕を稼ぎの残りで買う線＋民間の建設の望みを工場の儲けから＋手形と奢侈の 3 か所）。
+# 先に枝 arms6/base・debt3・lux・luxnet を push してから pv/arms6 を push する（sha を直に取り出すため）。
 # 読み方は D:/PoB_work/preview_1223/arms6_read.py に、結果を見る前に固定した。設計は root1223_luxdemand.md 版 5・root1223_openprofit.md 版 2・root1223_privinvest.md。
 #   base＝m2226b の頭 ff4675af1／lux＝base＋荷の代金を全額手形にする線（c343mb）＋家事奉仕の値段の広い帯（pv/servantprice）＋買い方の直し 版 5（荷の代金の項＝今の借り）／
-#   luxnet＝lux＋投資の形 netone（採る形の候補は lux と luxnet の 2 本）／luxneteng＝luxnet＋技師 1 人の仕事の産出 4→16（切り分け・1800 年までだけ読む）。
+#   luxnet＝lux＋投資の形 netone。投資の旧の線に短い 1 種で 4 つ掛かっているので、10 種は採否でなく 1810 年より後を読むため。
+#   debt3＝base＋荷の代金を全額手形にする線（c343mb）＋奢侈を〈稼ぎ−荷の借り〉で読む 3 か所（root1223_merchdebt_import.md §3。買う側・世界の平均・0 以下は 0）。lux と luxnet はこの 3 か所の代わりに買い方の直しを入れた木＝買い方の設計 版 5 の〈土台〉に当たるのは debt3。
+# 技師 1 人の仕事の産出 4→16 の腕（luxneteng）は、短い 1 種で予言を 5 つとも外したので外し、枠を debt3 へ替えた。
 # 開幕の貯えを式から解く腕（luxnetsave・luxnetboth）は無い：先に固定した 2 つの条件を手元で満たさなかった（1784 年の国ごとの差が 5% を超える・プロイセンとオスマンの貸しが盤の 2 倍を超える）。
 # どの腕でも、ビルドの前に 3 か所だけ同じように書き換える（pxgoods の表に建造物を足す・期間を 1794 年末から 1800 年へ延ばす・帯の報告の頭に〈異常の行 seedN …〉を全部書く。どれも書き出しだけで、世界は変わらない）。
 # 国をまたいで数える物（政変・恐慌・兌換停止）は国の通し番号 nationUid か国の名で数え直す。帯の報告の〈大国〉・政変・順位・恐慌の行は、国が消えると隣の国と比べるので読まない（root1223_nationindex.md）。
-# 表 pbuild は luxnet と luxneteng だけ、表 lux は base のほかの 3 本だけが書く（無い表が出ないのが正しい）。
+# 表 pbuild は luxnet だけ、表 lux は base のほかの 3 本だけが書く（debt3 は返した額と返し残しの 2 列だけ）（無い表が出ないのが正しい）。
 # 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に小さい文だけを置く。
 name: preview
 on:
@@ -27,9 +29,9 @@ jobs:
       matrix:
         include:
           - {name: base, sha: ff4675af1adbda15b888bb455f551835b7a9622c, coef: "", q: 524}
+          - {name: debt3, sha: 0c7064ed2d58866ba7612aa49a104fcda318bc6e, coef: "", q: 524}
           - {name: lux, sha: 45619d1da5976a1a13111f023ebb381a51ecef9c, coef: "", q: 524}
           - {name: luxnet, sha: 0941ff8ba911e4ef8f1c3207c7738edcf27231c4, coef: "", q: 524}
-          - {name: luxneteng, sha: 15e431dbaad7ed6d285c11db3a5e64509cce4d9b, coef: "", q: 524}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,7 +68,7 @@ jobs:
           dotnet fsi ref/ref.fsx > res/${NAME}_ref.tsv 2> ref/err.txt || cp ref/err.txt res/${NAME}_ref_error.txt
           rc=0; t0=$(date +%s)
           if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
-          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=lux_s,pop_s,pbuild_s,mintcap_s,nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=cearn_s,marryin_s,lux_s,pop_s,pbuild_s,mintcap_s,nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
           (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
           { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
           cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
@@ -78,14 +80,14 @@ jobs:
           #   nation は 1783〜1914 年の毎年・class は 4 年ごとと Y の年。ほかの表の年は Y。
           #   build＝国ごとの建設（s・y・nation。YB の年・四半期の和なので quarters で割ると平均・お金は金建ての月額、GDP だけ年額）。con…＝民間（nation_s）・paidGold＝民間が払った額（consf_s・9 か国だけ）・stateBuildGold＝国庫が工場の建設に払った額（材料＋工賃・treasledger_s）・
           #     unitGoldW＝建設の束 1 つの値段（工賃込み・州の人口の重み）・slots／stateSlots／heads・factoryLayerK＝スロットの和・国の分・埋まった分・工場労働者の層の人数（fslot_s）・short／demandGold＝足りない注文と注文の値打ち（nationgood_s・1790 年からの 10 年ごとの年だけ）。
-          #     estGold・fullGold・dGold・nofullGold は投資の腕だけ（luxnet と luxneteng だけ。gainGold＝率×儲かった工場だけの和）：望みのうち 1 スロットに足りない分の見積もり・埋まり 9 割以上の工場だけで数えた望み・全部の工場で数えた望み・埋まり 9 割以上の工場が無い州の望み。
+          #     estGold・fullGold・dGold・nofullGold は投資の腕だけ（luxnet だけ。gainGold＝率×儲かった工場だけの和）：望みのうち 1 スロットに足りない分の見積もり・埋まり 9 割以上の工場だけで数えた望み・全部の工場で数えた望み・埋まり 9 割以上の工場が無い州の望み。
           #   bldg＝1783〜1800 年の建造物と住居（9 か国・四半期の末の月の値の和＝quarters で割ると平均・pxgoods_s）。open＝開幕の貯金（全階級・貴族・聖職者・農民・資本家。open＝組み立ての直後・warm＝助走の直後・自国の通貨）と、treasledger_s の民間のお金の総額（q0＝最初の四半期の末・y1784＝1784 年の末）。
           #   classn＝国ごとの階級の貯金・稼ぎ・使い・人数（class と同じ四半期・金建て・allPaid＝全階級の使い）。貯金の尽きる年と崖を国ごとに突き合わせるため。
           #   flow＝9 か国の和の、階級ごとの貯金の出入りを道（種類・書いた行・相手の側）ごとに（flow_s は 9 か国だけ・年の平均の月額・金建て・Y の年）。flown＝同じ物を国ごとにまとめた物：
           #     settle＝月の決算、market＝市場（B）、state＝国庫（T）、pops＝人どうし（P）、people＝階級や州を移る人が持って出入りした分（carry・州の付け替え）、other＝ほか。In が受け取り・Out が払い（負）。
           #     flown は class と同じ年（4 年ごとと Y の年）。paid＝その年の払いの月の平均（class_s の 4 つの四半期）・sav＝その年の最後の四半期の末の貯金。
           #     使い残し÷稼ぎ＝(settle＋market＋state＋pops＋other の In と Out の和)÷(settle の和＋paid＋marketIn＋stateIn＋popsIn＋otherIn)。people（人の移り）は入れない。稼ぎの記録（earnedPerMonth）は月の締めの後の国際清算と港の収入を落とすので分母に使わない。
-          #   pbuild＝民間の建設の望みの中身（luxnet と luxneteng だけ・全ての国・YB の年・金建て・四半期の月の平均の和）：gains／losses＝民間の取り分を掛けた儲けの和と損の和（損は正の数・率を掛ける前）・ownWant＝望みのうち儲けの項・estWant＝新しい所の見積もり・want＝和・budget＝貯金の予算・
+          #   pbuild＝民間の建設の望みの中身（luxnet だけ・全ての国・YB の年・金建て・四半期の月の平均の和）：gains／losses＝民間の取り分を掛けた儲けの和と損の和（損は正の数・率を掛ける前）・ownWant＝望みのうち儲けの項・estWant＝新しい所の見積もり・want＝和・budget＝貯金の予算・
           #     planned＝予算で切った後・plannedEst＝そのうち見積もりの分・paid＝実の払い（全ての国）・rawEst＝投入の届きを掛けずに選んだ時の見積もり・rawEstFillZero＝そのうち届き 0 の工場が選ばれた分・gainsWhereNetLoss＝損が勝つ州の儲けの和・cutByOcc＝埋まりで削れた額。
           #     …Months＝州×月の数：budgetBound＝予算が縛る・noWant＝望み 0（Running＝うち儲けか損のある工場がある・Gain＝うち儲かった工場がある）・netLoss＝損が勝つ（Gain＝うち儲かった工場がある）・phi0／10／50／90／100＝見積もりの割合が 0・1 割未満・5 割未満・9 割未満・それ以上。popKPhi50＝見積もりが 5 割以上の州の人口・noWantBudget＝望みが 0 なのに貯金の予算がある州（州×月の数・予算の額・人口 popKNoWantBudget。popKNoWant は予算の有無を問わない）。
           #   natgood＝国ごと（10 年ごとと 1913 年）：importRefQty＝国境を越えた輸入の量×この腕の参照の値段・outRefQty＝作った量×同（役務を除く・中間の財も数える）・luxDemandGold／luxShortGold＝贅沢の財の注文と足りない分・dsDemandGold／dsShortGold＝家事奉仕・house…／bldg…＝住居と建造物の注文・足りない分・作った量・値段（全ての国）。
@@ -94,6 +96,9 @@ jobs:
           #   crisis＝恐慌（s・nation＝開幕の名・major＝帯の報告の〈大国 8〉なら 1・episodesPc／ddPc＝1 人あたりの実質 GDP の回数と最大の落ち込み・episodes／dd＝GDP そのもの）。式は SelfPlay と同じ（傾向は四半期 0.18 で寄せる・最初の 12 四半期は値そのもの・20% 超で入り 8% 未満で出る・世界の平均の 0.1% 以下の国は 0）で、国の通し番号で引く。
           #   gold＝兌換停止（s・q・y・nation・law）：mintcap_s の onGold が 1→0 で、その四半期の貨幣の法がまだ金か銀（0 でない）＝国が法を変えずに止まった時。自分から離れた国は入らない。
           #   lux＝贅沢の割り当ての中身（base のほかの 3 本・9 か国・class と同じ年・金建て・月の平均）：割り当ての側＝earned・tax・port・needPaid・construction・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り）・allot・cutNegative。別の口＝billRepaid・billLeft（清算の頭で返した額と返し残し）・portPaid・luxOrdered・luxPaid。…Months は州×月の数。
+          #   mbill＝商人の荷の代金（4 本とも同じ式・計器 lux_s は使わない。毎年・挙げた 9 か国と〈ほか〉・金建て・年の和）：clears＝商人が荷を払う州×清算の数・blocked＝うち返し残した清算（cearn_s の billBlockedClearings）・impGold＝荷の払い・impGold0〜3＝うち 1 四半期に返し残した回数ごと・
+          #     earnGold＝商人の稼ぎ・popK＝商人の人数（年の平均）・hungryPopK＝うち食の届きの年の平均が 0.6 未満の州の分（marryin_s）。粗利＝earnGold−impGold（輸入のほかの稼ぎも少し入る）。
+          #   mbin＝同じ物を州×年で分けた表（1 年ずっと商人が荷を払った州だけ。from＝1784 は 1784〜1850 年・1851 は 1851〜1913 年。blockedClearings＝その年に返し残した清算の回数 0・1-5・6-11・12）：regionYears・impGold・earnGold。
           #   edu＝階級ごとの就学（s・y・nation・class：fillW＝学校の年の子のうち学べた割合・人数の重み。全ての国の年末の行と、挙げた 9 か国の四半期の行）。
           #   move＝階級ごとの人の出入り（世界・全ての国・年の和・千人・clsflow_s の本番の行）。
           #   land＝国ごとの土地の売りと地代（YB の年・年の和・金建て・landsale_s と landshare_s・全ての国）：unpaid…＝払えなかった地税・salePaid＝売れた額・rent…＝階級が受け取った地代・lawOpen＝農奴の解放があり売りが起きうる四半期の数。
@@ -133,11 +138,28 @@ jobs:
                               s, w = d.get(c, [0.0, 0.0]); o.append('' if w == 0 else f'{s if w is None else s / w:.6g}')
                           f.write('\t'.join([*key, *o]) + '\n')
           B, H, O = Acc(), Acc(), []; V, X, XN, D, T = Acc(), Acc(), Acc(), Acc(), Acc(); CN = {'聖職者': 'clergy', '農民': 'peasant', '貴族': 'noble', '資本家': 'capitalist', '商人': 'merchant', '工場労働者': 'worker', '職人': 'artisan'}; SIDE = {'B': 'market', 'T': 'state', 'P': 'pops'}
-          PROFIT = False; NEW = n in ('luxnet', 'luxneteng'); LUX = n != 'base'; LX, ED, GS, CR = Acc(), Acc(), [], []; MAJ8 = {'フランス', '日本', 'イギリス', 'アメリカ', 'ロシア', 'プロイセン', 'オーストリア', 'サルデーニャ＝ピエモンテ'}; PB = Acc(); NINE = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(',')); U, NG = Acc(), Acc()
+          PROFIT = False; NEW = n == 'luxnet'; LUX = n != 'base'; LX, ED, GS, CR = Acc(), Acc(), [], []; MAJ8 = {'フランス', '日本', 'イギリス', 'アメリカ', 'ロシア', 'プロイセン', 'オーストリア', 'サルデーニャ＝ピエモンテ'}; PB = Acc(); NINE = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(',')); U, NG = Acc(), Acc()
           REF = {l.split('\t')[0]: float(l.split('\t')[2]) for l in open(f'res/{n}_ref.tsv', encoding='utf-8-sig') if l.count('\t') == 2}
           G, C, L, F, P, M = Acc(), Acc(), Acc(), Acc(), Acc(), Acc(); miss = 0; tier = {}; buy = {}
           seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
           NAT = ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'earnedTotalPerMonth')
+          MB, BN = Acc(), Acc(); MBN = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(','))
+          def bills(s, fx):
+              fy, fc, ry = dd(), dd(), {}   # 年の平均の為替・州×年〔州×清算の数・返し残した数・荷の払い〕
+              for g in rows('cearn', s, YN):
+                  y, na = g('year'), g('nation')
+                  if g('importPayerKind') != '1': continue
+                  b, v = num(g('billBlockedClearings')), num(g('importPaidPerQuarter')) * fx.get((g('quarter'), na), math.nan); z = na if na in MBN else 'ほか'
+                  MB.add((s, y, z), clears=3, blocked=b, impGold=v, **{f'impGold{int(b)}': v}); r = ry.setdefault((y, na, g('region')), [0, 0.0, 0.0]); r[0] += 1; r[1] += b; r[2] += v if v == v else 0
+              for g in rows('nation', s, YN):
+                  e = num(g('fxRate')); k = g('year'), g('nation')
+                  if e == e: fy[k] += e; fc[k] += 1
+              for g in rows('marryin', s, YN):
+                  if g('class') != '10' or g('tier') == 'ALL': continue
+                  y, na = g('year'), g('nation'); e = num(g('earnedSum')) * (fy[y, na] / fc[y, na] if fc[y, na] else math.nan); w, m = num(g('popSumK')) / 12, num(g('months'))
+                  MB.add((s, y, na if na in MBN else 'ほか'), earnGold=e, popK=w, hungryPopK=w if m > 0 and num(g('foodFillSum')) / m < .6 else 0.0)
+                  r = ry.get((y, na, g('province')))
+                  if r and r[0] == 4 and r[2] > 0 and e == e: BN.add((s, '1784' if y <= '1850' else '1851', '0' if r[1] == 0 else '1-5' if r[1] <= 5 else '6-11' if r[1] < 12 else '12'), regionYears=1, impGold=r[2], earnGold=e)   # 1 年ずっと荷を買った州だけ
           with open(f'res/{n}_nation.tsv', 'w', encoding='utf-8') as fo:
               for s in seeds:
                   q0n, first, cr = 0, {}, {}
@@ -212,6 +234,7 @@ jobs:
                           e = fx.get((g('quarter'), g('nation')), math.nan) / 12; w = lambda c, g=g: num(g(c))
                           if g('className') in CN or g('className') == '使用人': LX.add((s, g('year'), g('nation'), g('className')), **{c: w(c) * e for c in ('earned', 'tax', 'port', 'needPaid', 'construction', 'conGap', 'debtRead', 'allot', 'cutNegative', 'billRepaid', 'billLeft', 'portPaid', 'luxOrdered', 'luxPaid')}, savings=w('savingsStockSum') * e,
                                  **{c: w(c) for c in ('popMonths', 'popXZero', 'popDup', 'nonFinite')})
+                  bills(s, fx)
                   for g in rows('consf', s, YB): B.add((s, g('year'), g('nation')), paidGold=num(g('paidMoneySum')) / 3 * fx.get((g('quarter'), g('nation')), math.nan))
                   tot = {}
                   for g in rows('treasledger', s, YB | {'1783'}):
@@ -283,7 +306,7 @@ jobs:
                             'farmLaborMarketDemandUnitsPerMonth', 'farmLaborMarketProducedUnitsPerMonth')}, laborRationW=(num(g('laborRationMeanShare')), num(g('laborMarketDemandUnitsPerMonth'))))
           G.write('goods', ('s', 'y', 'good')); C.write('class', ('s', 'y', 'class')); L.write('labor', ('s', 'y')); F.write('factory', ('s', 'y')); P.write('peasant', ('s', 'y', 'nation')); M.write('make', ('s', 'y', 'good', 'maker'))
           V.write('classn', ('s', 'y', 'nation')); X.write('flow', ('s', 'y', 'class', 'kind', 'route', 'side')); XN.write('flown', ('s', 'y', 'nation', 'class')); D.write('move', ('s', 'y', 'class')); T.write('land', ('s', 'y', 'nation'))
-          B.write('build', ('s', 'y', 'nation')); NG.write('natgood', ('s', 'y', 'nation')); PB.write('pbuild', ('s', 'y', 'nation')) if NEW else None; LX.write('lux', ('s', 'y', 'nation', 'class')) if LUX else None; ED.write('edu', ('s', 'y', 'nation', 'class')); H.write('bldg', ('s', 'y', 'nation', 'good'))
+          B.write('build', ('s', 'y', 'nation')); NG.write('natgood', ('s', 'y', 'nation')); PB.write('pbuild', ('s', 'y', 'nation')) if NEW else None; LX.write('lux', ('s', 'y', 'nation', 'class')) if LUX else None; ED.write('edu', ('s', 'y', 'nation', 'class')); MB.write('mbill', ('s', 'y', 'nation')); BN.write('mbin', ('s', 'from', 'blockedClearings')); H.write('bldg', ('s', 'y', 'nation', 'good'))
           with open(f'res/{n}_polity.tsv', 'w', encoding='utf-8') as f:
               f.write('\t'.join(('s', 'q', 'nationUid', 'nation', 'from', 'to', 'opening')) + '\n')
               for r in PO: f.write('\t'.join(map(str, r)) + '\n')
