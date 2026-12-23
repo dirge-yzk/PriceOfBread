@@ -53,7 +53,6 @@ public sealed partial class Coefficients
     public double DynMandateEmaRate = 0.08;     // EMA率/四半期（時定数≈3年）
     public double ClergyMediationPerCapita = 0.005;   // 媒介飽和の基準＝文盲人口の0.5%の聖職者で容量1.0（仏1789実測≈1%＝開始時は各国飽和・世俗化/無神論で痩せて初めて効く）
     public double DynMandateAmplify = 0.8;      // 効果幅：侵食×(1−0.8e)・自然回復×(1+0.8e)（e∈[−1,1]）
-    public double WomenEduLitBonus = 0.25;             // 女性の権利が教育権の段以上で femaleLit ×(1+これ)（上限=全体識字）＝女子就学が出生転換を早める
     public double InnerFreedomTithe = 0.6;             // 内心の自由での十分の一税倍率（教会の税権が制限される）
     public double ReligiousFreedomTithe = 0.3;         // 信仰の自由での十分の一税倍率（さらに制限＝政教分離）
     public double CartelBanRent = 0.6;                 // 談合禁止での独占レント倍率（私的談合を禁じるが国家の独占は残る＝中間）
