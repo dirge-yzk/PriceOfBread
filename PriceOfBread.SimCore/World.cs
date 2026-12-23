@@ -1552,13 +1552,13 @@ public sealed class World
     /// </summary>
     public void ApplyEngineerInvite()
     {
-        double budget = EngineerInviteBudget();
+        double recPart = EngineerInvitePlanned();   // 予算 × 招聘へ回す割合（掛ける順は旧と同じ）
         // frac=1.0（＝convex が +∞）の国で NominalGdpPerMonth=0 だと   0×∞＝NaN が出て、配ると州の予約が恒久的に毒される。〔履歴 World.cs#254〕
-        if (!(budget > 0)) return;
         // 銅やセメントは国営工場の建設で賄えるため」）：予算を**人材**（招聘）へ割る。〔履歴 World.cs#255〕
-        double recPart = budget * PoliticalQuantities.Clamp01(Coef.EngineerInviteToRecruit.Value);
-        if (recPart > 0) RecruitBudget += recPart;
+        if (recPart > 0) RecruitBudget += recPart;   // NaN と 0 は偽＝積まない
     }
+    /// <summary>技師の招聘の四半期の額＝予算のうち招聘の支度へ回る分（画面の予測と配分が同じ 1 本を読む・来る技師が少なければ実際に出る額はこれより小さい＝上の端）。</summary>
+    public double EngineerInvitePlanned() => EngineerInviteBudget() * PoliticalQuantities.Clamp01(Coef.EngineerInviteToRecruit.Value);
 
     /// <summary>
     /// 〔履歴 World.cs#258〕

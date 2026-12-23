@@ -66,10 +66,10 @@ public class PlayHarnessTp1674Tests
     public void T18_範囲の外は0から1に丸めて丸めたと返す(string raw, double expect)
     {
         var (_, w, _, _) = Board();
-        foreach (string key in new[] { "EngineerInviteFrac", "AdminSpendingTarget" })   // (2191) 税と関税は段・画面の幅へ寄せる＝門の無い 0〜1 の欄だけここで見る（税は PlaceBlockedLawTests・関税は幅の端の試験）
+        foreach (string key in new[] { "AdminSpendingTarget" })   // (2225) 技師の招聘は段へ丸める＝EngineerInviteLeverTests。(2191) 税と関税は段・画面の幅へ寄せる＝門の無い 0〜1 の欄だけここで見る（税は PlaceBlockedLawTests・関税は幅の端の試験）
         {
             string r = PlayHarness.ApplyKeyValue(w, $"{key}={raw}");
-            double got = key == "EngineerInviteFrac" ? w.EngineerInviteFrac : w.Policy.AdminSpendingTarget;
+            double got = w.Policy.AdminSpendingTarget;
             Assert.Equal(expect, got, 12);
             Assert.DoesNotContain("⚠", r);
             Assert.Equal(expect != double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture), r.Contains("丸めた"));

@@ -239,10 +239,12 @@ internal static class PlayHarness
                 object nv = wf.PropertyType == typeof(bool) ? bool.Parse(val) : double.Parse(val, CultureInfo.InvariantCulture);
                 if (nv is double nd)   // (1674) T18 NaN・Infinity は置かず・0〜1 の外は丸める（MilitarySpendingTarget と同じ形）
                 {
-                    if (!double.IsFinite(nd)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";
-                    double cl = PlayFacts.Clamp01(nd); nv = cl;
+                    if (!double.IsFinite(nd)) return $"⚠{key}={val} は有限の数でない＝置かない（{(key == "EngineerInviteFrac" ? "画面の段 0〜0.20" : "0〜1")}）";
+                    // 技師の招聘は画面の段（0・5・10・15・20%）の最寄りへ丸める（上は 0.20＝置ける段の並びの端・AI の値を切る上限ではない）。ほかは 0〜1 へ丸める
+                    bool stg = key == "EngineerInviteFrac";
+                    double cl = stg ? FiscalTables.EngineerInviteNearestStage(nd) : PlayFacts.Clamp01(nd); nv = cl;
                     wf.SetValue(world, nv);
-                    return $"{key}: {oldv} → {nv}{(cl != nd ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（★World直下のレバー）";
+                    return $"{key}: {oldv} → {nv}{(cl != nd ? $"（要求 {val} は {(stg ? "画面の段" : "0〜1")} に丸めた）" : "")}　（★World直下のレバー）";
                 }
                 wf.SetValue(world, nv);
                 return $"{key}: {oldv} → {nv}　（★World直下のレバー）";
@@ -438,7 +440,7 @@ internal static class PlayHarness
         }
         double modTotal = -w.TreasuryLedger[(int)TreasuryCat.EngineerInvite];   // (1683) tp8 項 2：台帳は支出が負＝実際に国庫から出た額（枠は配分前）
         double? modQ = ledBefore is null ? null : modTotal + ledBefore[(int)TreasuryCat.EngineerInvite];
-        sb.AppendLine(PlayText.EngineerInviteText(w.EngineerInviteFrac, w.EngineerInviteBudget(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
+        sb.AppendLine(PlayText.EngineerInviteText(w.EngineerInviteFrac, w.EngineerInvitePlanned(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
         if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
@@ -565,7 +567,7 @@ internal static class PlayHarness
         foreach (var n in sim.Nations.OrderByDescending(x => x.World.ScoreStanding).Take(10))
         {
             var xw = n.World;
-            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 近代化の信号{xw.EquipmentReturnShare(),5:F2} 人口{TotalPop(xw),12:N0}");
+            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 設備の収益の信号{xw.EquipmentReturnShare(),5:F2} 人口{TotalPop(xw),12:N0}");
         }
 
         sb.AppendLine();
