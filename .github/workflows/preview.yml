@@ -1,4 +1,9 @@
-# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。2 回目の腕（切り分け・採る形ではない）。
+# 先に枝 arms2/fill・laborseat・laboronly・both・selfcost・factoryhalf を push してから pv/arms2 を push する（sha を直に取り出すため）。
+# 読み方は D:/PoB_work/preview_1223/arms2_read.py に、結果を見る前に固定した。産出は〈作った量×base_ref.tsv の値段〉で読む。
+#   参照の値段を変えた腕（laborseat・laboronly・both・selfcost・factoryhalf）では realGdpPerYear と factory の …RefValue… の列を腕どうしの比べに使わない。
+# laborseat＝手間の線の席の形（加工肉・干物・合成ゴムの電力も動く＝引き算で分解しない）。laboronly＝手間だけ（2×2 の分解は base・laboronly・selfcost・both の 4 本で閉じる）。
+# 設計 root1223_growth.md §3 から外した事：全試験（設計は〈両方〉の腕だけで回す）はこの設定に無い。線 1 を席へ出す前に別に回す。
 # 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。
 # 結果は同じ名の pv-out/ の枝に小さい文だけを置く。手元の時間が減らなければこの設定ごと消す。
 name: preview
@@ -12,117 +17,153 @@ env:
   DOTNET_NOLOGO: 1
   AVALONIA_TELEMETRY_OPTOUT: 1
 jobs:
-  tests:
+  batch:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        part: [H1, H2, I1, I2, T1, T2, R, UI]
+        include:
+          - {name: base, sha: 0e90f15d10e4e94fb8aa3bbc8f72bb4104291a13, coef: "", q: 524}
+          - {name: wiggle, sha: 0e90f15d10e4e94fb8aa3bbc8f72bb4104291a13, coef: "IndInvestmentSpeed=0.012000012", q: 524}
+          - {name: inv7lux1, sha: 0e90f15d10e4e94fb8aa3bbc8f72bb4104291a13, coef: "IndInvestmentSpeed=0.084;LuxuryIncomeElasticity=1", q: 524}
+          - {name: fill, sha: ef357b34b306bd9fe1b652a33c44335385b12c70, coef: "", q: 524}
+          - {name: laborseat, sha: c8f05c534d6fb8860040ca2f6161d41706425d7c, coef: "", q: 524}
+          - {name: laboronly, sha: 40e4d80702d1533b7f1f778aea997ec513707b46, coef: "", q: 524}
+          - {name: both, sha: 06b58eb5ebd9a90f941bb50643c3d34e216144e6, coef: "", q: 524}
+          - {name: selfcost, sha: 8d8260724f561b322748c6f50fb5f926e485af7b, coef: "", q: 524}
+          - {name: factoryhalf, sha: 7661f2562bfdc8c4668881526c09a0e844920944, coef: "", q: 524}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-      - name: test
-        shell: bash
-        run: |
-          mkdir -p out
-          P=PriceOfBread.Tests
-          F=""
-          if [ "${{ matrix.part }}" = UI ]; then
-            P=PriceOfBread.Tests.Ui
-          else
-            . scripts/instruments/suite/filters.sh
-            F="$(split_filter ${{ matrix.part }})"
-          fi
-          t0=$(date +%s)
-          rc=0
-          if [ -n "$F" ]; then
-            dotnet test $P -c Release --filter "$F" --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
-          else
-            dotnet test $P -c Release --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
-          fi
-          t1=$(date +%s)
-          mkdir -p res
-          PART=${{ matrix.part }} RC=$rc SEC=$((t1-t0)) python3 - <<'PY'
-          import os, glob, collections
-          import xml.etree.ElementTree as ET
-          ns = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
-          part = os.environ['PART']
-          c = collections.Counter(); bad = []
-          for p in glob.glob('out/trx/**/*.trx', recursive=True):
-              for r in ET.parse(p).getroot().iter(ns + 'UnitTestResult'):
-                  c[r.get('outcome')] += 1
-                  if r.get('outcome') == 'Failed':
-                      m = r.find('.//' + ns + 'Message')
-                      bad.append(r.get('testName') + '\t' + ((m.text or '') if m is not None else '').replace('\n', ' ')[:300])
-          with open(f'res/tests_{part}.txt', 'w', encoding='utf-8') as f:
-              f.write(f"part={part} rc={os.environ['RC']} sec={os.environ['SEC']} {dict(c)}\n")
-              f.write('\n'.join(sorted(bad)) + '\n')
-              if not c:
-                  f.write(open('out/log.txt', encoding='utf-8', errors='replace').read()[-4000:])
-          PY
-          head -1 res/tests_${{ matrix.part }}.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: res-${{ matrix.part }}
-          path: res/
-          retention-days: 7
-  batch:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
+          ref: ${{ matrix.sha }}
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       - name: 10 seeds
         shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          COEF: ${{ matrix.coef }}
+          Q: ${{ matrix.q }}
         run: |
-          mkdir -p res
-          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -50 build.txt > res/batch_error.txt; exit 0; }
-          t0=$(date +%s)
-          rc=0
-          export POB_COST_OUT=$PWD/res/b10.cost
-          mkdir -p ins
-          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_TABLES=nation_s,class_s
-          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4) > res/b10.txt 2> err.txt || rc=$?
+          mkdir -p res ins
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          # 参照の値段（財・段・値段）＝この腕の木の表をそのまま書く。腕どうしの産出は base_ref.tsv の値段で比べる
+          mkdir -p ref
+          cat > ref/ref.fsx <<'FS'
+          #r "../PriceOfBread.Runner/bin/Release/net10.0/PriceOfBread.SimCore.dll"
+          open PriceOfBread.SimCore
+          for g in Catalog.Goods do printfn "%s\t%s\t%s" g.Name (string g.Tier) (Catalog.RefPrices.[g.Id].ToString("R"))
+          FS
+          dotnet fsi ref/ref.fsx > res/${NAME}_ref.tsv 2> ref/err.txt || cp ref/err.txt res/${NAME}_ref_error.txt
+          rc=0; t0=$(date +%s)
+          if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_TABLES=nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
           python3 - <<'PY'
-          import csv, glob, re, collections
-          Y = ('1784', '1800', '1816', '1830', '1850', '1880', '1900', '1913', '1949')
-          C = ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'fxRate')
-          a = collections.defaultdict(list)
-          for p in glob.glob('ins/nation_s*.tsv'):
-              s = re.search(r'nation_s(\d+)', p).group(1)
-              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
-                  if r['year'] in Y:
-                      for c in C:
-                          try: a[(s, r['year'], r['nation'], c)].append(float(r[c]))
-                          except (ValueError, KeyError, TypeError): pass
-          for p in glob.glob('ins/class_s*.tsv'):
-              s = re.search(r'class_s(\d+)', p).group(1)
-              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
-                  if r['year'] in Y and r['time'] != 'open':
-                      for c in ('sizeK', 'savingsStock', 'earnedPerMonth', 'paidPerMonth'):
-                          try: a[(s, r['year'], r['nation'], r['className'] + '.' + c)].append(float(r[c]))
-                          except (ValueError, KeyError, TypeError): pass
-          with open('res/world.tsv', 'w', encoding='utf-8') as f:
-              f.write('seed\tyear\tnation\tcol\tmean\n')
-              for k, v in sorted(a.items()): f.write('\t'.join(k) + f'\t{sum(v) / len(v)!r}\n')
+          # 表：nation＝腕・種・年・列・値（p.py と同じ形・全ての国の和の四半期の平均）。ほかは見出しつきの横長（s＝種・y＝年）。
+          #   ...Gold＝国の値×為替（金建て）。W で終わる列＝重みつきの平均（重みは下の表に書いた列）。
+          #   class・labor・factory は 9 か国だけ毎四半期、全ての国は番号÷4 の余り 3 の四半期だけ書かれる＝その四半期（年の札では年の頭の 1 点）だけを足す。
+          #   factory の …RefValue… の列は腕ごとの参照の値段で数える＝同じ腕の中の比だけに使う。工場・家内工業・工房の産出は make（作った量）で比べる。
+          #   price＝農民が買う財の国ごとの値段（自国の通貨・需要の重み・税の前）。農民の所得の実質を国ごとに出すため。
+          import csv, glob, collections, math, os, re
+          n = os.environ['NAME']; Y = ('1784', '1790', '1800', '1816', '1830', '1840', '1850', '1880', '1900', '1913')
+          YP = ('1830', '1850', '1900', '1913')   # price の表の年
+          BUY = '酒 ワイン 衣料 医薬品 家具 チーズ 灯油 陶磁器 紙 高級家具 宝飾 高級衣料 煙草 香辛料 革製品 時計 ガス 茶 パン 野菜 書籍 石鹸 教育 米 ジャガイモ 加工肉 コーヒー 干物 楽器 トウモロコシ 家事奉仕 新聞 アヘン 医療 チョコレート キニーネ'.split()   # 農民の払いの全部の財（基線 m2217 の spend_s・1840〜1850 年）
+          RAW = '農場 牧場 漁場 猟場 伐採場 採掘場 製塩場 養蚕場 鉱山 油井'.split()   # 一次産品の施設の名（Catalog.RgoFacilityName）
+          dd = lambda: collections.defaultdict(float)
+          def num(x):
+              try: v = float(x)
+              except (TypeError, ValueError): return math.nan
+              return v if math.isfinite(v) else math.nan
+          def rows(t, s):
+              with open(f'ins/{t}_s{s}.tsv', encoding='utf-8-sig', newline='') as f:
+                  r = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE); h = next(r); k = {c: i for i, c in enumerate(h)}
+                  for x in r:
+                      if x[k['year']] in Y: yield lambda c, x=x: x[k[c]]
+          class Acc:   # 和と重みつきの平均（NaN の行は、その列の和と重みの両方から外す）
+              def __init__(self): self.a = {}; self.cols = []
+              def add(self, key, **v):
+                  d = self.a.setdefault(key, {})
+                  for c, x in v.items():
+                      if c not in self.cols: self.cols.append(c)
+                      p = d.setdefault(c, [0.0, 0.0]); x, w = x if isinstance(x, tuple) else (x, None)
+                      if w is None:
+                          if x == x: p[0] += x; p[1] = None
+                      elif x == x and w == w and w > 0: p[0] += x * w; p[1] += w
+              def write(self, name, heads):
+                  with open(f'res/{n}_{name}.tsv', 'w', encoding='utf-8') as f:
+                      f.write('\t'.join([*heads, *self.cols]) + '\n')
+                      for key, d in sorted(self.a.items()):
+                          o = []
+                          for c in self.cols:
+                              s, w = d.get(c, [0.0, 0.0]); o.append('' if w == 0 else f'{s if w is None else s / w:.6g}')
+                          f.write('\t'.join([*key, *o]) + '\n')
+          G, C, L, F, P, M = Acc(), Acc(), Acc(), Acc(), Acc(), Acc(); miss = 0; tier = {}; buy = {}
+          seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
+          NAT = ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'earnedTotalPerMonth')
+          with open(f'res/{n}_nation.tsv', 'w', encoding='utf-8') as fo:
+              for s in seeds:
+                  a, q, fx, info = dd(), collections.defaultdict(set), {}, {}
+                  for g in rows('nation', s):
+                      y, e = g('year'), num(g('fxRate')); q[y].add(g('quarter'))
+                      fx[g('quarter'), g('nation')] = e; info[g('quarter'), g('nation')] = g
+                      for c in NAT:
+                          v = num(g(c)); a[y, c] += v if v == v else 0
+                      for c, z in (('nominalGdpPerYear', 'nominalGdpGoldPerYear'), ('earnedTotalPerMonth', 'earnedGoldPerMonth'), ('constructionPlannedMoneyPerMonth', 'privateConstructionGoldPerMonth')):
+                          v = num(g(c)) * e; a[y, z] += v if v == v else 0
+                      v = num(g('constructionBuiltUnitsPerMonth')); a[y, 'constructionBuiltUnitsPerMonth'] += v if v == v else 0
+                  for (y, c), v in sorted(a.items()): fo.write(f'{n}\tnation_s{s}\t{y}\t{c}\t{v / max(1, len(q[y])):.8g}\n')
+                  for g in rows('nationgood', s):
+                      dq = num(g('demandQty')); tier[g('good')] = g('tier')
+                      G.add((s, g('year'), g('good')), producedQty=num(g('producedQty')), demandQty=dq, stockQty=num(g('stockQty')), priceGoldW=(num(g('priceMeanGold')), dq))   # 重み＝需要
+                  for g in rows('recipeout', s):   # 誰が作ったか：一次産品・家内工業・工房（職人）・役務・工場
+                      m = g('recipe'); m = '一次' if m in RAW else '家内' if m == '家内工業' else '工房' if m == '工房' else '役務' if tier.get(g('good')) == 'Service' else '工場'
+                      M.add((s, g('year'), g('good'), m), outputQty=num(g('outputSum')), capacityQty=num(g('capacitySum')))
+                  crop = {}
+                  for g in rows('pcost', s):
+                      w, u, ug = num(g('capFillSum')), num(g('unitCostCapW')), num(g('unitCostCapWGold')); e = ug / u if u > 0 else math.nan
+                      G.add((s, g('year'), g('good')), capFillSum=w, unitCostGoldW=(ug, w), selfGoldW=(num(g('selfPartCapW')) * e, w), laborGoldW=(num(g('laborPartCapW')) * e, w), inputGoldW=(num(g('inputPartCapW')) * e, w))   # 重み＝能力×投入の充足
+                      if g('year') in YP and g('good') in BUY: buy.setdefault((s, g('year'), g('nation')), {})[g('good')] = num(g('priceDemW'))
+                      if g('good') in ('麦', '米'): crop[g('year'), g('nation'), g('good')] = (num(g('selfPartCapW')), num(g('priceDemW')))
+                  for g in rows('class', s):
+                      t = g('time')
+                      if t[0] != 'q' or int(t[1:]) % 4 != 3: continue
+                      k = (t[1:], g('nation')); e = fx.get(k, math.nan); miss += k not in fx
+                      er = num(g('earnedPerMonth')) * e
+                      C.add((s, g('year'), g('className')), sizeK=num(g('sizeK')), savingsGold=num(g('savingsStock')) * e, earnedGoldPerMonth=er, paidGoldPerMonth=num(g('paidPerMonth')) * e)
+                      if g('className') == '農民' and k in info and num(g('sizeK')) > 0:   # 農奴・小作・自作の国に分けて読むための国別の農民（自国の通貨）
+                          i = info[k]; w = lambda z: crop.get((g('year'), g('nation'), z), (math.nan, math.nan))
+                          P.add((s, g('year'), g('nation')), serf=num(i('serfEmancipation')), peasantK=num(g('sizeK')), peasantEarnedPerMonth=num(g('earnedPerMonth')), fxRate=e, priceLevel=num(i('priceLevel')), foodMet=num(i('foodMetShare')),
+                                popK=num(i('populationK')), realGdpPerYear=num(i('realGdpPerYear')), wheatSelf=w('麦')[0], wheatPrice=w('麦')[1], riceSelf=w('米')[0], ricePrice=w('米')[1])
+                  for g in rows('labor', s):
+                      if int(g('quarter')) % 4 != 3: continue
+                      e = fx.get((g('quarter'), g('nation')), math.nan); ps, fs = num(g('plainSoldPerMonth')), num(g('farmSoldPerMonth'))
+                      L.add((s, g('year')), **{c: num(g(c)) for c in ('plainCapPerMonth', 'plainWorkerCapPerMonth', 'plainDemandPerMonth', 'plainSoldPerMonth', 'farmCapPerMonth', 'farmDemandPerMonth', 'farmSoldPerMonth')},
+                            plainWageGold=num(g('plainWageBillPerMonth')) * e, farmWageGold=num(g('farmWageBillPerMonth')) * e, plainRealPriceW=(num(g('plainRealPriceIndex')), ps), farmRealPriceW=(num(g('farmRealPriceIndex')), fs),
+                            plainPriceOverMcW=(num(g('plainPriceOverMcIndex')), ps), farmPriceOverMcW=(num(g('farmPriceOverMcIndex')), fs))   # 重み＝売れた労働
+                  for g in rows('factory', s):
+                      if int(g('quarter')) % 4 != 3: continue
+                      F.add((s, g('year')), **{c: num(g(c)) for c in ('factoryCount', 'factoryIdleCount', 'factoryBankruptCount', 'factoryLaborPopK', 'capacityRefValuePerMonth', 'desiredRefValuePerMonth', 'filledRefValuePerMonth', 'outputRefValuePerMonth',
+                            'builtScaleSum', 'operatingScaleSum', 'plainLaborNeedAtCapacityUnitsPerMonth', 'plainLaborNeedAtDesiredUnitsPerMonth', 'plainLaborMarketDemandUnitsPerMonth', 'plainLaborMarketProducedUnitsPerMonth',
+                            'farmLaborMarketDemandUnitsPerMonth', 'farmLaborMarketProducedUnitsPerMonth')}, laborRationW=(num(g('laborRationMeanShare')), num(g('laborMarketDemandUnitsPerMonth'))))
+          G.write('goods', ('s', 'y', 'good')); C.write('class', ('s', 'y', 'class')); L.write('labor', ('s', 'y')); F.write('factory', ('s', 'y')); P.write('peasant', ('s', 'y', 'nation')); M.write('make', ('s', 'y', 'good', 'maker'))
+          with open(f'res/{n}_price.tsv', 'w', encoding='utf-8') as f:
+              f.write('\t'.join(['s', 'y', 'nation', *BUY]) + '\n')
+              for k, d in sorted(buy.items()): f.write('\t'.join([*k, *(f'{d[b]:.4g}' if d.get(b, math.nan) == d.get(b) else '' for b in BUY)]) + '\n')
+          with open(f'res/{n}_info.txt', 'a') as f: f.write(f'seeds={len(seeds)} fxMissing={miss}\n')
           PY
-          t1=$(date +%s)
-          { echo "rc=$rc sec=$((t1-t0)) cores=$(nproc) mem=$(free -g | awk 'NR==2{print $2}')GB"; tail -20 err.txt; } > res/batch_info.txt
-          cat res/batch_info.txt
+          du -b res/* >> res/${NAME}_info.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: res-batch
+          name: res-${{ matrix.name }}
           path: res/
           retention-days: 7
   gather:
-    needs: [tests, batch]
+    needs: [batch]
     if: always()
     runs-on: ubuntu-latest
     permissions:
