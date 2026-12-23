@@ -1,0 +1,29 @@
+rc=1 sec=1400 head=e2f0c77eae4af562b48218e325c4020b8ab0a53e coef=
+190
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+18772	res/netone_b.txt
+197732	res/netone_bldg.tsv
+4446785	res/netone_build.tsv
+232318	res/netone_class.tsv
+5600441	res/netone_classn.tsv
+16566	res/netone_factory.tsv
+705624	res/netone_flow.tsv
+2666760	res/netone_flown.tsv
+835720	res/netone_goods.tsv
+335	res/netone_info.txt
+12744	res/netone_labor.tsv
+1132506	res/netone_land.tsv
+400275	res/netone_make.tsv
+72173	res/netone_move.tsv
+1054735	res/netone_natgood.tsv
+557075	res/netone_nation.tsv
+150508	res/netone_open.tsv
+2975464	res/netone_pbuild.tsv
+619160	res/netone_peasant.tsv
+56266	res/netone_polity.tsv
+586235	res/netone_price.tsv
+3609	res/netone_ref.tsv

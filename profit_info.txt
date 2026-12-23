@@ -1,0 +1,28 @@
+rc=1 sec=1074 head=7af31ea71451c8ea9a8a5a1d9cfead18b2f9bd5a coef=
+180
+異常の行 seed5 損失financing率が高い：ピーク69.9 %（ハワイ王国・Q423・その四半期の名目産出3156）
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+seeds=10 fxMissing=0
+19244	res/profit_b.txt
+198014	res/profit_bldg.tsv
+4361608	res/profit_build.tsv
+232184	res/profit_class.tsv
+5621043	res/profit_classn.tsv
+16802	res/profit_factory.tsv
+698088	res/profit_flow.tsv
+2676042	res/profit_flown.tsv
+835301	res/profit_goods.tsv
+369	res/profit_info.txt
+12889	res/profit_labor.tsv
+1135351	res/profit_land.tsv
+400068	res/profit_make.tsv
+71881	res/profit_move.tsv
+1059629	res/profit_natgood.tsv
+557106	res/profit_nation.tsv
+150497	res/profit_open.tsv
+621628	res/profit_peasant.tsv
+60038	res/profit_polity.tsv
+584728	res/profit_price.tsv
+3609	res/profit_ref.tsv
