@@ -1381,9 +1381,9 @@ public static class SelfPlayMatch
             {
                 var w = n.World;
                 string bn = w.SelfPower?.BaseName ?? w.Region.Name;
-                double baggage = 0; foreach (var rb in w.Regions) baggage += rb.AnnexBaggage;
-                double growthGross = initPop.TryGetValue(bn, out var p0) && p0 > 1e-9 ? w.TotalPopulation / p0 : 0;
-                double growth = growthGross > 0 ? System.Math.Max(0, w.TotalPopulation - baggage) / p0 : 0;
+                double p0 = initPop.TryGetValue(bn, out var p0v) ? p0v : 0;
+                double growthGross = p0 > 1e-9 ? w.TotalPopulation / p0 : 0;
+                double growth = PopGrowthOf(w, p0);
                 return new NationStanding(w.Region.Name, NationalScore.Standing(w),
                     w.MeanIndustrialization, NationalScore.MeanSatisfaction(w), w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
                     w.TotalPopulation, w.SelfPower?.Military ?? 0, w.Polity, w.WarDeadCumulative, w.Tariff,
@@ -1633,6 +1633,17 @@ public static class SelfPlayMatch
     }
 
     private const int JumpRankSteps = 10;
+    /// <summary>〔(2230) c344sc〕成績表の人口の倍率＝総人口÷(開幕の人口＋併合の時の人口)。併合した州の人口は分母にも入れる
+    /// （旧は分子だけから引き、併合後に増えた分が残った）。開幕の人口が無い国（途中で生まれた国）は 0。</summary>
+    internal static double PopGrowthRatio(double totalPopulation, double initPopulation, double annexBaggage)
+        => initPopulation > 1e-9 ? totalPopulation / (initPopulation + annexBaggage) : 0;
+
+    internal static double PopGrowthOf(World w, double initPopulation)
+    {
+        double baggage = 0; foreach (var rb in w.Regions) baggage += rb.AnnexBaggage;
+        return PopGrowthRatio(w.TotalPopulation, initPopulation, baggage);
+    }
+
     private const double JumpPopGrowthMax = 0.10;
     private const int AnomalySampleCap = 64;
 
