@@ -89,6 +89,15 @@ public sealed partial class InternationalMarket
         return Math.Min(viaSea, viaLand);
     }
 
+    /// <summary>(2229) 着値の割増＝口銭×(1＋距離÷基準)＋重さ×(距離÷基準)＋危険（左から足す）。清算の 3 か所（最良の再走査・下界・本走査）と外の読み手が同じ式を読む。</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal static double Surcharge(double margin, double weightAdd, double km, double risk)
+        => margin * (1.0 + km / Diplomacy.DistanceNormKm) + weightAdd * (km / Diplomacy.DistanceNormKm) + risk;
+
+    /// <summary>(2229) 着値の倍＝1＋割増＋関税の側＋封鎖（左から足す）。着値＝売り値×倍。</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal static double FareFactor(double surcharge, double wedge, double block) => 1 + surcharge + wedge + block;
+
     internal const byte KmStDone = 1, KmStSea = 2, KmStLand = 4;
 
     internal static byte PairKmParts(TrEntry[] tr, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, int a, int b, out double sea, out double landHalf)
@@ -191,7 +200,7 @@ public sealed partial class InternationalMarket
         top[g] = value; slot[g] = name;
     }
 
-    private sealed class KmScratch
+    internal sealed class KmScratch
     {
         public int Tc = -1, G;
         public double RiskLambda = double.NaN;
@@ -950,9 +959,7 @@ public sealed partial class InternationalMarket
                                 double prisk = 0;
                                 if (hostileRow) { double rc = riskTabL[pix]; prisk = rc >= 0 ? rc : PairRisk(psn, t); }
                                 double pbb = stapleTier ? blockStaple * prisk : 0.0;
-                                double pmar = tMargin * (1.0 + pkm / Diplomacy.DistanceNormKm)
-                                            + weightAdd * (pkm / Diplomacy.DistanceNormKm) + prisk;
-                                double pfac = 1 + pmar + pw2 + pbb;
+                                double pfac = FareFactor(Surcharge(tMargin, weightAdd, pkm, prisk), pw2, pbb);
                                 double pdel = pselP * pfac;
                                 if (pdel < double.MaxValue)
                                 {
@@ -1010,9 +1017,7 @@ public sealed partial class InternationalMarket
                             {   nEvalLB++;
                                 double kmL = lbTabL[lbRow + sNat];   // 当たり＝LbKmOf の頭と同じ表・同じ添字・同じ判定（0 以上）
                                 if (!(kmL >= 0)) kmL = LbKmOf(t, sNat);   // 外れ（−1・非数）＝元の関数が同じ値を計算して表へ書く
-                                double marL = tMargin * (1.0 + kmL / Diplomacy.DistanceNormKm)
-                                            + weightAdd * (kmL / Diplomacy.DistanceNormKm) + 0.0;
-                                double facL = 1 + marL + wS2 + 0.0;
+                                double facL = FareFactor(Surcharge(tMargin, weightAdd, kmL, 0.0), wS2, 0.0);
                                 if (lbAuditOn) lbAud = selP * facL;
                                 else if (LbSkip(selP * facL, lp)) { prevS = s2; s2 = nextS![s2]; continue; }
                                 else if (lazyOn)
@@ -1034,9 +1039,7 @@ public sealed partial class InternationalMarket
                             double risk2 = 0;
                             if (hostileRow) { double rc = riskTabL[ix]; risk2 = rc >= 0 ? rc : PairRisk(sn, t); }
                             double bb2 = stapleTier ? blockStaple * risk2 : 0.0;
-                            double mar2 = tMargin * (1.0 + km2 / Diplomacy.DistanceNormKm)
-                                        + weightAdd * (km2 / Diplomacy.DistanceNormKm) + risk2;
-                            double fac2 = 1 + mar2 + wS2 + bb2;
+                            double fac2 = FareFactor(Surcharge(tMargin, weightAdd, km2, risk2), wS2, bb2);
                             double del2 = selP * fac2;
                             if (lbAuditOn && !double.IsNaN(lbAud)) LbAudit(lbAud, del2, lp, t, sn);
                             if (del2 < double.MaxValue)
