@@ -128,11 +128,11 @@ public class MatchTallyTests
     {
         var (sim, w) = Board();
         var t = Opened(w);
-        Assert.Equal("日本", w[1].SelfPower!.BaseName);       // 前提：大国の前の国は大国でない
-        Assert.Equal("イギリス", w[2].SelfPower!.BaseName);
-        var uk = w[2];
-        Feed(t, w, 0, 20, at: q => { if (q == 13) { w.RemoveAt(1); ScaleGdp(uk, 0.5); } });
-        Assert.Equal("イギリス", w[1].SelfPower!.BaseName);
+        Assert.Equal("オスマン", w[6].SelfPower!.BaseName);     // 前提：大国の前の国は大国でない（オスマンは大国 8 に入らない）
+        Assert.Equal("オーストリア", w[7].SelfPower!.BaseName);
+        var au = w[7];
+        Feed(t, w, 0, 20, at: q => { if (q == 13) { w.RemoveAt(6); ScaleGdp(au, 0.5); } });
+        Assert.Equal("オーストリア", w[6].SelfPower!.BaseName);
         Assert.Equal(1, t.MajorDepressionEpisodes);
         Assert.Equal(1, t.DepressionEpisodes);
         GC.KeepAlive(sim);
