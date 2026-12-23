@@ -1,0 +1,334 @@
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。6 回目の腕（贅沢と家事奉仕を稼ぎの残りで買う線＋民間の建設の望みを工場の儲けから＋技師の仕事の切り分け）。
+# 先に枝 arms6/base・lux・luxnet・luxneteng を push してから pv/arms6 を push する（sha を直に取り出すため）。
+# 読み方は D:/PoB_work/preview_1223/arms6_read.py に、結果を見る前に固定した。設計は root1223_luxdemand.md 版 5・root1223_openprofit.md 版 2・root1223_privinvest.md。
+#   base＝m2226b の頭 ff4675af1／lux＝base＋荷の代金を全額手形にする線（c343mb）＋家事奉仕の値段の広い帯（pv/servantprice）＋買い方の直し 版 5（荷の代金の項＝今の借り）／
+#   luxnet＝lux＋投資の形 netone（採る形の候補は lux と luxnet の 2 本）／luxneteng＝luxnet＋技師 1 人の仕事の産出 4→16（切り分け・1800 年までだけ読む）。
+# 開幕の貯えを式から解く腕（luxnetsave・luxnetboth）は無い：先に固定した 2 つの条件を手元で満たさなかった（1784 年の国ごとの差が 5% を超える・プロイセンとオスマンの貸しが盤の 2 倍を超える）。
+# どの腕でも、ビルドの前に 3 か所だけ同じように書き換える（pxgoods の表に建造物を足す・期間を 1794 年末から 1800 年へ延ばす・帯の報告の頭に〈異常の行 seedN …〉を全部書く。どれも書き出しだけで、世界は変わらない）。
+# 国をまたいで数える物（政変・恐慌・兌換停止）は国の通し番号 nationUid か国の名で数え直す。帯の報告の〈大国〉・政変・順位・恐慌の行は、国が消えると隣の国と比べるので読まない（root1223_nationindex.md）。
+# 表 pbuild は luxnet と luxneteng だけ、表 lux は base のほかの 3 本だけが書く（無い表が出ないのが正しい）。
+# 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に小さい文だけを置く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base, sha: ff4675af1adbda15b888bb455f551835b7a9622c, coef: "", q: 524}
+          - {name: lux, sha: 45619d1da5976a1a13111f023ebb381a51ecef9c, coef: "", q: 524}
+          - {name: luxnet, sha: 0941ff8ba911e4ef8f1c3207c7738edcf27231c4, coef: "", q: 524}
+          - {name: luxneteng, sha: 15e431dbaad7ed6d285c11db3a5e64509cce4d9b, coef: "", q: 524}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          COEF: ${{ matrix.coef }}
+          Q: ${{ matrix.q }}
+        run: |
+          mkdir -p res ins
+          # 計器と報告の文だけの書き換え（全ての腕で同じ・行の数は変えない）：1 か所ずつ当たらなければ止める
+          python3 - <<'PATCH' || { echo "計器の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/Instruments/Instruments.cs'; b = open(p, 'rb').read().decode('utf-8')
+          for x, y in (('PxGoodsGameMax = 48;', 'PxGoodsGameMax = 72;'), ('static bool PxGoodPicked(int g) => Catalog', 'static bool PxGoodPicked(int g) => g == Catalog.BuildingId || Catalog')):
+              assert b.count(x) == 1; b = b.replace(x, y)
+          open(p, 'wb').write(b.encode('utf-8'))
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          # 参照の値段（財・段・値段）＝この腕の木の表をそのまま書く。腕どうしの産出は base_ref.tsv の値段で比べる
+          mkdir -p ref
+          cat > ref/ref.fsx <<'FS'
+          #r "../PriceOfBread.Runner/bin/Release/net10.0/PriceOfBread.SimCore.dll"
+          open PriceOfBread.SimCore
+          for g in Catalog.Goods do printfn "%s\t%s\t%s" g.Name (string g.Tier) (Catalog.RefPrices.[g.Id].ToString("R"))
+          FS
+          dotnet fsi ref/ref.fsx > res/${NAME}_ref.tsv 2> ref/err.txt || cp ref/err.txt res/${NAME}_ref_error.txt
+          rc=0; t0=$(date +%s)
+          if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=lux_s,pop_s,pbuild_s,mintcap_s,nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
+          cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
+          python3 - <<'PY'
+          # 表：nation＝腕・種・年・列・値（p.py と同じ形・全ての国の和の四半期の平均）。ほかは見出しつきの横長（s＝種・y＝年）。
+          #   ...Gold＝国の値×為替（金建て）。W で終わる列＝重みつきの平均（重みは下の表に書いた列）。
+          #   class・labor・factory は 9 か国だけ毎四半期、全ての国は番号÷4 の余り 3 の四半期だけ書かれる＝その四半期（年の札では年の頭の 1 点）だけを足す。
+          #   factory の …RefValue… の列は腕ごとの参照の値段で数える＝同じ腕の中の比だけに使う。工場・家内工業・工房の産出は make（作った量）で比べる。
+          #   nation は 1783〜1914 年の毎年・class は 4 年ごとと Y の年。ほかの表の年は Y。
+          #   build＝国ごとの建設（s・y・nation。YB の年・四半期の和なので quarters で割ると平均・お金は金建ての月額、GDP だけ年額）。con…＝民間（nation_s）・paidGold＝民間が払った額（consf_s・9 か国だけ）・stateBuildGold＝国庫が工場の建設に払った額（材料＋工賃・treasledger_s）・
+          #     unitGoldW＝建設の束 1 つの値段（工賃込み・州の人口の重み）・slots／stateSlots／heads・factoryLayerK＝スロットの和・国の分・埋まった分・工場労働者の層の人数（fslot_s）・short／demandGold＝足りない注文と注文の値打ち（nationgood_s・1790 年からの 10 年ごとの年だけ）。
+          #     estGold・fullGold・dGold・nofullGold は投資の腕だけ（luxnet と luxneteng だけ。gainGold＝率×儲かった工場だけの和）：望みのうち 1 スロットに足りない分の見積もり・埋まり 9 割以上の工場だけで数えた望み・全部の工場で数えた望み・埋まり 9 割以上の工場が無い州の望み。
+          #   bldg＝1783〜1800 年の建造物と住居（9 か国・四半期の末の月の値の和＝quarters で割ると平均・pxgoods_s）。open＝開幕の貯金（全階級・貴族・聖職者・農民・資本家。open＝組み立ての直後・warm＝助走の直後・自国の通貨）と、treasledger_s の民間のお金の総額（q0＝最初の四半期の末・y1784＝1784 年の末）。
+          #   classn＝国ごとの階級の貯金・稼ぎ・使い・人数（class と同じ四半期・金建て・allPaid＝全階級の使い）。貯金の尽きる年と崖を国ごとに突き合わせるため。
+          #   flow＝9 か国の和の、階級ごとの貯金の出入りを道（種類・書いた行・相手の側）ごとに（flow_s は 9 か国だけ・年の平均の月額・金建て・Y の年）。flown＝同じ物を国ごとにまとめた物：
+          #     settle＝月の決算、market＝市場（B）、state＝国庫（T）、pops＝人どうし（P）、people＝階級や州を移る人が持って出入りした分（carry・州の付け替え）、other＝ほか。In が受け取り・Out が払い（負）。
+          #     flown は class と同じ年（4 年ごとと Y の年）。paid＝その年の払いの月の平均（class_s の 4 つの四半期）・sav＝その年の最後の四半期の末の貯金。
+          #     使い残し÷稼ぎ＝(settle＋market＋state＋pops＋other の In と Out の和)÷(settle の和＋paid＋marketIn＋stateIn＋popsIn＋otherIn)。people（人の移り）は入れない。稼ぎの記録（earnedPerMonth）は月の締めの後の国際清算と港の収入を落とすので分母に使わない。
+          #   pbuild＝民間の建設の望みの中身（luxnet と luxneteng だけ・全ての国・YB の年・金建て・四半期の月の平均の和）：gains／losses＝民間の取り分を掛けた儲けの和と損の和（損は正の数・率を掛ける前）・ownWant＝望みのうち儲けの項・estWant＝新しい所の見積もり・want＝和・budget＝貯金の予算・
+          #     planned＝予算で切った後・plannedEst＝そのうち見積もりの分・paid＝実の払い（全ての国）・rawEst＝投入の届きを掛けずに選んだ時の見積もり・rawEstFillZero＝そのうち届き 0 の工場が選ばれた分・gainsWhereNetLoss＝損が勝つ州の儲けの和・cutByOcc＝埋まりで削れた額。
+          #     …Months＝州×月の数：budgetBound＝予算が縛る・noWant＝望み 0（Running＝うち儲けか損のある工場がある・Gain＝うち儲かった工場がある）・netLoss＝損が勝つ（Gain＝うち儲かった工場がある）・phi0／10／50／90／100＝見積もりの割合が 0・1 割未満・5 割未満・9 割未満・それ以上。popKPhi50＝見積もりが 5 割以上の州の人口・noWantBudget＝望みが 0 なのに貯金の予算がある州（州×月の数・予算の額・人口 popKNoWantBudget。popKNoWant は予算の有無を問わない）。
+          #   natgood＝国ごと（10 年ごとと 1913 年）：importRefQty＝国境を越えた輸入の量×この腕の参照の値段・outRefQty＝作った量×同（役務を除く・中間の財も数える）・luxDemandGold／luxShortGold＝贅沢の財の注文と足りない分・dsDemandGold／dsShortGold＝家事奉仕・house…／bldg…＝住居と建造物の注文・足りない分・作った量・値段（全ての国）。
+          #   build に足した列：exportGold・importGold＝1 か月の清算の額（金建て・四半期の平均の元）・clearings＝年の清算の回数・industryW＝州の工業化度（人口で重み・工業化度の読み手が見る値）・loansGold＝家計（と商人）の借り・foodMetW＝食の届き（人口の重み）。
+          #   polity＝政体が変わった国（s・q＝1 始まりの四半期・nationUid・nation・from・to＝政体の番号・opening＝開幕の国なら 1）。国の通し番号で引く＝国が消えて並びがずれても隣の国と比べない。
+          #   crisis＝恐慌（s・nation＝開幕の名・major＝帯の報告の〈大国 8〉なら 1・episodesPc／ddPc＝1 人あたりの実質 GDP の回数と最大の落ち込み・episodes／dd＝GDP そのもの）。式は SelfPlay と同じ（傾向は四半期 0.18 で寄せる・最初の 12 四半期は値そのもの・20% 超で入り 8% 未満で出る・世界の平均の 0.1% 以下の国は 0）で、国の通し番号で引く。
+          #   gold＝兌換停止（s・q・y・nation・law）：mintcap_s の onGold が 1→0 で、その四半期の貨幣の法がまだ金か銀（0 でない）＝国が法を変えずに止まった時。自分から離れた国は入らない。
+          #   lux＝贅沢の割り当ての中身（base のほかの 3 本・9 か国・class と同じ年・金建て・月の平均）：割り当ての側＝earned・tax・port・needPaid・construction・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り）・allot・cutNegative。別の口＝billRepaid・billLeft（清算の頭で返した額と返し残し）・portPaid・luxOrdered・luxPaid。…Months は州×月の数。
+          #   edu＝階級ごとの就学（s・y・nation・class：fillW＝学校の年の子のうち学べた割合・人数の重み。全ての国の年末の行と、挙げた 9 か国の四半期の行）。
+          #   move＝階級ごとの人の出入り（世界・全ての国・年の和・千人・clsflow_s の本番の行）。
+          #   land＝国ごとの土地の売りと地代（YB の年・年の和・金建て・landsale_s と landshare_s・全ての国）：unpaid…＝払えなかった地税・salePaid＝売れた額・rent…＝階級が受け取った地代・lawOpen＝農奴の解放があり売りが起きうる四半期の数。
+          #   price＝農民が買う財の国ごとの値段（自国の通貨・需要の重み・税の前）。農民の所得の実質を国ごとに出すため。
+          import csv, glob, collections, math, os, re
+          n = os.environ['NAME']; Y = ('1784', '1790', '1800', '1816', '1830', '1840', '1850', '1880', '1900', '1913')
+          YP = ('1830', '1850', '1900', '1913')   # price の表の年
+          BUY = '酒 ワイン 衣料 医薬品 家具 チーズ 灯油 陶磁器 紙 高級家具 宝飾 高級衣料 煙草 香辛料 革製品 時計 ガス 茶 パン 野菜 書籍 石鹸 教育 米 ジャガイモ 加工肉 コーヒー 干物 楽器 トウモロコシ 家事奉仕 新聞 アヘン 医療 チョコレート キニーネ'.split()   # 農民の払いの全部の財（基線 m2217 の spend_s・1840〜1850 年）
+          RAW = '農場 牧場 漁場 猟場 伐採場 採掘場 製塩場 養蚕場 鉱山 油井'.split()   # 一次産品の施設の名（Catalog.RgoFacilityName）
+          dd = lambda: collections.defaultdict(float)
+          def num(x):
+              try: v = float(x)
+              except (TypeError, ValueError): return math.nan
+              return v if math.isfinite(v) else math.nan
+          PO = []; YN = {str(y) for y in range(1783, 1915)}; YC = {str(y) for y in range(1784, 1915, 4)} | set(Y); YB = {str(y) for y in (*range(1784, 1801), 1810, 1820, 1830, 1838, 1840, 1850, 1860, 1870, 1880, 1890, 1900, 1910, 1913)}
+          def rows(t, s, ys=Y):
+              with open(f'ins/{t}_s{s}.tsv', encoding='utf-8-sig', newline='') as f:
+                  r = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE); h = next(r); k = {c: i for i, c in enumerate(h)}
+                  for x in r:
+                      if ys is None or x[k['year']] in ys: yield lambda c, x=x: x[k[c]]
+          class Acc:   # 和と重みつきの平均（NaN の行は、その列の和と重みの両方から外す）
+              def __init__(self): self.a = {}; self.cols = []
+              def add(self, key, **v):
+                  d = self.a.setdefault(key, {})
+                  for c, x in v.items():
+                      if c not in self.cols: self.cols.append(c)
+                      p = d.setdefault(c, [0.0, 0.0]); x, w = x if isinstance(x, tuple) else (x, None)
+                      if w is None:
+                          if x == x: p[0] += x; p[1] = None
+                      elif x == x and w == w and w > 0: p[0] += x * w; p[1] += w
+              def write(self, name, heads):
+                  with open(f'res/{n}_{name}.tsv', 'w', encoding='utf-8') as f:
+                      f.write('\t'.join([*heads, *self.cols]) + '\n')
+                      for key, d in sorted(self.a.items()):
+                          o = []
+                          for c in self.cols:
+                              s, w = d.get(c, [0.0, 0.0]); o.append('' if w == 0 else f'{s if w is None else s / w:.6g}')
+                          f.write('\t'.join([*key, *o]) + '\n')
+          B, H, O = Acc(), Acc(), []; V, X, XN, D, T = Acc(), Acc(), Acc(), Acc(), Acc(); CN = {'聖職者': 'clergy', '農民': 'peasant', '貴族': 'noble', '資本家': 'capitalist', '商人': 'merchant', '工場労働者': 'worker', '職人': 'artisan'}; SIDE = {'B': 'market', 'T': 'state', 'P': 'pops'}
+          PROFIT = False; NEW = n in ('luxnet', 'luxneteng'); LUX = n != 'base'; LX, ED, GS, CR = Acc(), Acc(), [], []; MAJ8 = {'フランス', '日本', 'イギリス', 'アメリカ', 'ロシア', 'プロイセン', 'オーストリア', 'サルデーニャ＝ピエモンテ'}; PB = Acc(); NINE = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(',')); U, NG = Acc(), Acc()
+          REF = {l.split('\t')[0]: float(l.split('\t')[2]) for l in open(f'res/{n}_ref.tsv', encoding='utf-8-sig') if l.count('\t') == 2}
+          G, C, L, F, P, M = Acc(), Acc(), Acc(), Acc(), Acc(), Acc(); miss = 0; tier = {}; buy = {}
+          seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
+          NAT = ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'earnedTotalPerMonth')
+          with open(f'res/{n}_nation.tsv', 'w', encoding='utf-8') as fo:
+              for s in seeds:
+                  q0n, first, cr = 0, {}, {}
+                  a, q, fx, info, yr, po = dd(), collections.defaultdict(set), {}, {}, {}, {}
+                  for g in rows('nation', s, YN):
+                      y, e = g('year'), num(g('fxRate')); q[y].add(g('quarter'))
+                      fx[g('quarter'), g('nation')] = e; yr[g('quarter'), g('nation')] = y; k, v = g('nationUid'), g('polityCode'); qn = int(g('quarter'))
+                      if qn == q0n: first[k] = g('nation')
+                      cr.setdefault(qn, []).append((k, num(g('realGdpPerYear')), num(g('totalPopulationK')), g('nation')))
+                      if po.get(k, v) != v: PO.append((s, int(g('quarter')) + 1, k, g('nation'), po[k], v, int(k in first)))
+                      po[k] = v
+                      if y in Y: info[g('quarter'), g('nation')] = g
+                      if g('year') in YB:
+                          w = lambda c, g=g: num(g(c)); u = w('constructionPlannedUnitsPerMonth'); j = w('constructionJudgedRegionMonthsCount') / 3
+                          B.add((s, y, g('nation')), quarters=1, nominalGdpGold=w('nominalGdpPerYear') * e, realGdp=w('realGdpPerYear'), popK=w('populationK'), conDesiredGold=w('constructionDesiredMoneyPerMonth') * e, conPlannedGold=w('constructionPlannedMoneyPerMonth') * e,
+                                conBudgetGold=w('constructionBudgetMoneyPerMonth') * e, conPlannedUnits=u, conBuiltUnits=w('constructionBuiltUnitsPerMonth'), rationBuildingW=(w('constructionRationSteelMean'), u), rationMachineW=(w('constructionRationMachineMean'), u), rationLaborW=(w('constructionRationLaborMean'), u),
+                                foreignCapitalIn=w('foreignCapitalIn'), exportGold=w('exportsPerClearing'), importGold=w('importsPerClearing'), clearings=w('clearingsPerYear'), **(dict(estGold=w('constructionMarginalGainMean') * j * e, **{'fullGold' if PROFIT else 'gainGold': w('constructionHurdleMean') * j * e}) if PROFIT or NEW else {}), foodMetW=(w('foodMetShare'), w('populationK')), priceLevel=(w('priceLevel'), 1.0))
+                      for c in NAT:
+                          v = num(g(c)); a[y, c] += v if v == v else 0
+                      for c, z in (('nominalGdpPerYear', 'nominalGdpGoldPerYear'), ('earnedTotalPerMonth', 'earnedGoldPerMonth'), ('constructionPlannedMoneyPerMonth', 'privateConstructionGoldPerMonth')):
+                          v = num(g(c)) * e; a[y, z] += v if v == v else 0
+                      v = num(g('constructionBuiltUnitsPerMonth')); a[y, 'constructionBuiltUnitsPerMonth'] += v if v == v else 0
+                      v = num(g('importsPerClearing')) * 12; v = v if v == v else 0; a[y, 'importGoldPerYear'] += v; a[y, 'importGoldPerYearExQing'] += 0 if g('nation') == '清' else v   # 国境を越えた輸入の額（金建ての帳簿・手形の線の止める線ウと同じ列）
+                  T1, PK, T2, P2, IN, I2, OUT, prevSum = {}, {}, {}, {}, set(), set(), {}, 0.0   # 恐慌：傾向と山を国の通し番号で持つ
+                  for qn in sorted(cr):
+                      L0 = cr[qn]; floor = prevSum / len(L0) * 0.001 if prevSum > 0 else 12.0; now = 0.0
+                      for k, v, pk, na in L0:
+                          v = v if v == v else 0.0; pc = v / max(1e-3, pk)
+                          if qn < 12 or k not in T1: T1[k] = PK[k] = v; T2[k] = P2[k] = pc
+                          else: T1[k] += (v - T1[k]) * 0.18; T2[k] += (pc - T2[k]) * 0.18; PK[k] = max(PK[k], T1[k]); P2[k] = max(P2[k], T2[k])
+                          now += T1[k]
+                          if qn < 12: continue
+                          ok = PK[k] > floor; r = OUT.setdefault(k, [first.get(k, na), 0, 0.0, 0, 0.0])
+                          for S0, d, i in ((I2, 1 - T2[k] / P2[k] if ok and P2[k] > 0 else 0.0, 1), (IN, 1 - T1[k] / PK[k] if ok else 0.0, 3)):
+                              r[i + 1] = max(r[i + 1], d)
+                              if k not in S0 and d > .2: S0.add(k); r[i] += 1
+                              elif k in S0 and d < .08: S0.discard(k)
+                      prevSum = now
+                  CR += [(s, r[0], int(k in first and r[0] in MAJ8), r[1], f'{r[2]:.4f}', r[3], f'{r[4]:.4f}') for k, r in OUT.items()]
+                  for (y, c), v in sorted(a.items()): fo.write(f'{n}\tnation_s{s}\t{y}\t{c}\t{v / max(1, len(q[y])):.8g}\n')
+                  for g in rows('nationgood', s, YB):
+                      v = num(g('priceMeanGold')); B.add((s, g('year'), g('nation')), shortGold=num(g('shortageQty')) * v, demandGold=num(g('demandQty')) * v)
+                      if g('good') in ('住居', '建造物'): z = 'house' if g('good') == '住居' else 'bldg'; NG.add((s, g('year'), g('nation')), **{z + 'DemandQty': num(g('demandQty')), z + 'ShortQty': num(g('shortageQty')), z + 'MadeQty': num(g('producedQty')), z + 'PriceGoldW': (v, num(g('demandQty')))})
+                      z = 'ds' if g('good') == '家事奉仕' else 'lux' if g('tier') == 'Luxury' else None
+                      NG.add((s, g('year'), g('nation')), importRefQty=num(g('crossImportQty')) * REF.get(g('good'), 0.0), outRefQty=num(g('producedQty')) * (0.0 if g('tier') == 'Service' else REF.get(g('good'), 0.0)), **({z + 'DemandGold': num(g('demandQty')) * v, z + 'ShortGold': num(g('shortageQty')) * v} if z else {}))
+                      if g('year') not in Y: continue
+                      dq = num(g('demandQty')); tier[g('good')] = g('tier')
+                      G.add((s, g('year'), g('good')), producedQty=num(g('producedQty')), demandQty=dq, stockQty=num(g('stockQty')), importQty=num(g('crossImportQty')), priceGoldW=(num(g('priceMeanGold')), dq))   # 重み＝需要
+                  for g in rows('recipeout', s):   # 誰が作ったか：一次産品・家内工業・工房（職人）・役務・工場
+                      m = g('recipe'); m = '一次' if m in RAW else '家内' if m == '家内工業' else '工房' if m == '工房' else '役務' if tier.get(g('good')) == 'Service' else '工場'
+                      M.add((s, g('year'), g('good'), m), outputQty=num(g('outputSum')), capacityQty=num(g('capacitySum')))
+                  crop = {}
+                  for g in rows('pcost', s):
+                      w, u, ug = num(g('capFillSum')), num(g('unitCostCapW')), num(g('unitCostCapWGold')); e = ug / u if u > 0 else math.nan
+                      G.add((s, g('year'), g('good')), capFillSum=w, unitCostGoldW=(ug, w), selfGoldW=(num(g('selfPartCapW')) * e, w), laborGoldW=(num(g('laborPartCapW')) * e, w), inputGoldW=(num(g('inputPartCapW')) * e, w))   # 重み＝能力×投入の充足
+                      if g('year') in YP and g('good') in BUY: buy.setdefault((s, g('year'), g('nation')), {})[g('good')] = num(g('priceDemW'))
+                      if g('good') in ('麦', '米'): crop[g('year'), g('nation'), g('good')] = (num(g('selfPartCapW')), num(g('priceDemW')))
+                  for g in rows('fslot', s, YB):
+                      e = fx.get((g('quarter'), g('nation')), math.nan); mo = num(g('months')) / 3; d = {}
+                      if PROFIT or NEW: d = {'dGold': num(g('grossMean')) * mo * e, 'nofullGold' if PROFIT else 'lossGold': num(g('hurdleMean')) * mo * e}
+                      B.add((s, g('year'), g('nation')), slots=num(g('scaleSum')), stateSlots=num(g('builtScaleSum')), heads=num(g('headsSum')), factoryLayerK=num(g('factoryLayerSize')), unitGoldW=(num(g('bundleCostMean')) * e, num(g('regionPopK'))), industryW=(num(g('industrialization')), num(g('regionPopK'))), **d)
+                  gp = {}
+                  for g in rows('mintcap', s, None):
+                      if g('year') in YB: B.add((s, g('year'), g('nation')), loansGold=num(g('loansHousehold')) * fx.get((g('q'), g('nation')), math.nan))
+                      k, v = g('nation'), g('onGold')
+                      if gp.get(k) == '1' and v == '0' and g('law') != '0': GS.append((s, int(g('q')) + 1, g('year'), k, g('law')))
+                      gp[k] = v
+                  for g in rows('pop', s, Y):
+                      if g('scope') == 'C' and g('className') in ('農民', '工場労働者', '職人', '商人'): ED.add((s, g('year'), g('nation'), g('className')), fillW=(num(g('nEduFillShare')), num(g('popK'))), popK=num(g('popK')) * num(g('monthsCount')) / 12)
+                  if LUX:
+                      for g in rows('lux', s, YC):
+                          e = fx.get((g('quarter'), g('nation')), math.nan) / 12; w = lambda c, g=g: num(g(c))
+                          if g('className') in CN or g('className') == '使用人': LX.add((s, g('year'), g('nation'), g('className')), **{c: w(c) * e for c in ('earned', 'tax', 'port', 'needPaid', 'construction', 'conGap', 'debtRead', 'allot', 'cutNegative', 'billRepaid', 'billLeft', 'portPaid', 'luxOrdered', 'luxPaid')}, savings=w('savingsStockSum') * e,
+                                 **{c: w(c) for c in ('popMonths', 'popXZero', 'popDup', 'nonFinite')})
+                  for g in rows('consf', s, YB): B.add((s, g('year'), g('nation')), paidGold=num(g('paidMoneySum')) / 3 * fx.get((g('quarter'), g('nation')), math.nan))
+                  tot = {}
+                  for g in rows('treasledger', s, YB | {'1783'}):
+                      i, v = g('item'), num(g('value')); e = fx.get((g('quarter'), g('nation')), math.nan)
+                      if i in ('FactoryBuild', 'Modernization') and g('year') in YB: B.add((s, g('year'), g('nation')), **{'stateBuildGold' if i == 'FactoryBuild' else 'modernizeGold': -v / 3 * e})
+                      if i == '_privateMoney' and g('year') in ('1783', '1784'):
+                          if g('quarter') == '0': tot['q0', g('nation')] = v
+                          if g('year') == '1784': tot['y1784', g('nation')] = v   # 後の四半期で上書き＝年の末
+                  O += [(s, t, na, repr(v), '', '', '', '') for (t, na), v in sorted(tot.items())]
+                  fy = dd(); fc = dd()
+                  for (q0, na), e in fx.items():
+                      y = yr[q0, na]
+                      if e == e: fy[y, na] += e; fc[y, na] += 1
+                  for g in rows('pxgoods', s, {str(y) for y in range(1783, 1801)}):
+                      if g('time')[0] != 'q' or g('goodName') not in ('建造物', '住居'): continue
+                      k = g('year'), g('nation'); dq = num(g('lastDemandQty')); e = fy[k] / fc[k] if fc[k] else math.nan
+                      H.add((s, *k, g('goodName')), quarters=1, demandQty=dq, shortageQty=num(g('lastShortageQty')), producedQty=num(g('lastProducedQty')), priceGold=num(g('priceMean')) * e)
+                  op = {}
+                  for g in rows('class', s, None):   # 開幕の行（year は 1783）
+                      if g('time') not in ('open', 'warm'):
+                          if g('time')[0] == 'q': break
+                          continue
+                      v = op.setdefault((g('time'), g('nation')), [0.0] * 5); x = num(g('savingsStock')); v[0] += x; c = g('className')
+                      if c in ('貴族', '聖職者', '農民', '資本家'): v[('貴族', '聖職者', '農民', '資本家').index(c) + 1] += x
+                  O += [(s, t, na, *map(repr, v)) for (t, na), v in sorted(op.items())]
+                  cid = {}
+                  for g in rows('class', s, YC):
+                      t = g('time'); cid[g('classId')] = g('className')
+                      if t[0] == 'q' and g('nation') in NINE and g('className') in CN:
+                          ey = fx.get((t[1:], g('nation')), math.nan); XN.add((s, g('year'), g('nation'), g('className')), paid=num(g('paidPerMonth')) * ey / 4, **({'sav': num(g('savingsStock')) * ey} if int(t[1:]) % 4 == 3 else {}))
+                      if t[0] != 'q' or int(t[1:]) % 4 != 3: continue
+                      k = (t[1:], g('nation')); e = fx.get(k, math.nan); miss += k not in fx
+                      er = num(g('earnedPerMonth')) * e
+                      C.add((s, g('year'), g('className')), sizeK=num(g('sizeK')), savingsGold=num(g('savingsStock')) * e, earnedGoldPerMonth=er, paidGoldPerMonth=num(g('paidPerMonth')) * e)
+                      z = CN.get(g('className')); V.add((s, g('year'), g('nation')), allPaid=num(g('paidPerMonth')) * e, **({z + 'Sav': num(g('savingsStock')) * e, z + 'Earn': er, z + 'Paid': num(g('paidPerMonth')) * e, z + 'K': num(g('sizeK'))} if z else {}))
+                      if g('className') == '農民' and k in info and num(g('sizeK')) > 0:   # 農奴・小作・自作の国に分けて読むための国別の農民（自国の通貨）
+                          i = info[k]; w = lambda z: crop.get((g('year'), g('nation'), z), (math.nan, math.nan))
+                          P.add((s, g('year'), g('nation')), serf=num(i('serfEmancipation')), peasantK=num(g('sizeK')), peasantEarnedPerMonth=num(g('earnedPerMonth')), fxRate=e, priceLevel=num(i('priceLevel')), foodMet=num(i('foodMetShare')),
+                                popK=num(i('populationK')), realGdpPerYear=num(i('realGdpPerYear')), wheatSelf=w('麦')[0], wheatPrice=w('麦')[1], riceSelf=w('米')[0], ricePrice=w('米')[1])
+                  for g in rows('flow', s, YC):
+                      c, i = cid.get(g('classId')), g('kind')
+                      if c not in CN: continue
+                      v = num(g('amountPerMonth')) * fx.get((g('quarter'), g('nation')), math.nan) / 4; h = g('counterpartySide')
+                      if g('year') in Y: X.add((s, g('year'), c, i, g('sourceFile') + ':' + g('sourceLine'), h), goldPerMonth=v)
+                      z = 'settle' if i == 'settle' else 'people' if i in ('carryIn', 'carryOut', 'regionIn', 'regionOut') else SIDE.get(h, 'other')
+                      XN.add((s, g('year'), g('nation'), c), **{z + ('In' if v > 0 else 'Out'): v})
+                  if NEW:   # 望みの中身（全ての国・四半期の月の平均の和＝quarters で割ると年の平均。…Months は州×月の数）
+                      for g in rows('pbuild', s, YB):
+                          e = fx.get((g('quarter'), g('nation')), math.nan) / 3; w = lambda c, g=g: num(g(c))
+                          PB.add((s, g('year'), g('nation')), quarters=1, **{c + 'Gold': w(c) * e for c in ('gains', 'losses', 'ownWant', 'estWant', 'want', 'budget', 'planned', 'plannedEst', 'paid', 'rawEst', 'rawEstFillZero', 'gainsWhereNetLoss', 'cutByOcc', 'noWantBudget')},
+                                 **{c: w(c) for c in ('regionMonths', 'budgetBoundMonths', 'noWantMonths', 'noWantRunningMonths', 'noWantGainMonths', 'netLossMonths', 'netLossGainMonths', 'phi0Months', 'phi10Months', 'phi50Months', 'phi90Months', 'phi100Months', 'popK', 'popKPhi50', 'occMonths', 'noWantBudgetMonths', 'popKNoWant', 'popKNoWantBudget')})
+                  for g in rows('clsflow', s):
+                      if g('phase') == '0': D.add((s, g('year'), g('className')), **{c: num(g(c)) for c in ('birthsK', 'deathsK', 'moveInK', 'moveOutK', 'clergyJoinOutK', 'clergyExitOutK', 'xferInK', 'xferOutK')})
+                  for g in rows('landsale', s, YB):
+                      w = lambda c, g=g: num(g(c)) * fx.get((g('quarter'), g('nation')), math.nan)
+                      T.add((s, g('year'), g('nation')), quarters=1, lawOpen=num(g('saleLawOpenFlag')), dueGold=w('landClaimDeliveredPerQuarter'), unpaidGold=w('unpaidLandPerQuarter'), unpaidPeasantGold=w('unpaidLandPeasantPerQuarter'), salePaidGold=w('saleActualPaidPerQuarter'), saleEvents=num(g('saleEventCount')), noBuyerGold=w('saleBlockedNoBuyerPerQuarter'))
+                  for g in rows('landshare', s, YB):
+                      e = fx.get((g('quarter'), g('nation')), math.nan); T.add((s, g('year'), g('nation')), **{f'rent{c}Gold': num(g(f'landRentActual{c}PerQuarter')) * e for c in ('Noble', 'Clergy', 'Peasant', 'Capitalist', 'Other')})
+                  for g in rows('labor', s):
+                      if int(g('quarter')) % 4 != 3: continue
+                      e = fx.get((g('quarter'), g('nation')), math.nan); ps, fs = num(g('plainSoldPerMonth')), num(g('farmSoldPerMonth'))
+                      L.add((s, g('year')), **{c: num(g(c)) for c in ('plainCapPerMonth', 'plainWorkerCapPerMonth', 'plainDemandPerMonth', 'plainSoldPerMonth', 'farmCapPerMonth', 'farmDemandPerMonth', 'farmSoldPerMonth')},
+                            plainWageGold=num(g('plainWageBillPerMonth')) * e, farmWageGold=num(g('farmWageBillPerMonth')) * e, plainRealPriceW=(num(g('plainRealPriceIndex')), ps), farmRealPriceW=(num(g('farmRealPriceIndex')), fs),
+                            plainPriceOverMcW=(num(g('plainPriceOverMcIndex')), ps), farmPriceOverMcW=(num(g('farmPriceOverMcIndex')), fs))   # 重み＝売れた労働
+                  for g in rows('factory', s):
+                      if int(g('quarter')) % 4 != 3: continue
+                      F.add((s, g('year')), **{c: num(g(c)) for c in ('factoryCount', 'factoryIdleCount', 'factoryBankruptCount', 'factoryLaborPopK', 'capacityRefValuePerMonth', 'desiredRefValuePerMonth', 'filledRefValuePerMonth', 'outputRefValuePerMonth',
+                            'builtScaleSum', 'operatingScaleSum', 'plainLaborNeedAtCapacityUnitsPerMonth', 'plainLaborNeedAtDesiredUnitsPerMonth', 'plainLaborMarketDemandUnitsPerMonth', 'plainLaborMarketProducedUnitsPerMonth',
+                            'farmLaborMarketDemandUnitsPerMonth', 'farmLaborMarketProducedUnitsPerMonth')}, laborRationW=(num(g('laborRationMeanShare')), num(g('laborMarketDemandUnitsPerMonth'))))
+          G.write('goods', ('s', 'y', 'good')); C.write('class', ('s', 'y', 'class')); L.write('labor', ('s', 'y')); F.write('factory', ('s', 'y')); P.write('peasant', ('s', 'y', 'nation')); M.write('make', ('s', 'y', 'good', 'maker'))
+          V.write('classn', ('s', 'y', 'nation')); X.write('flow', ('s', 'y', 'class', 'kind', 'route', 'side')); XN.write('flown', ('s', 'y', 'nation', 'class')); D.write('move', ('s', 'y', 'class')); T.write('land', ('s', 'y', 'nation'))
+          B.write('build', ('s', 'y', 'nation')); NG.write('natgood', ('s', 'y', 'nation')); PB.write('pbuild', ('s', 'y', 'nation')) if NEW else None; LX.write('lux', ('s', 'y', 'nation', 'class')) if LUX else None; ED.write('edu', ('s', 'y', 'nation', 'class')); H.write('bldg', ('s', 'y', 'nation', 'good'))
+          with open(f'res/{n}_polity.tsv', 'w', encoding='utf-8') as f:
+              f.write('\t'.join(('s', 'q', 'nationUid', 'nation', 'from', 'to', 'opening')) + '\n')
+              for r in PO: f.write('\t'.join(map(str, r)) + '\n')
+          for t0, hd, R0 in (('gold', ('s', 'q', 'y', 'nation', 'law'), GS), ('crisis', ('s', 'nation', 'major', 'episodesPc', 'ddPc', 'episodes', 'dd'), CR)):
+              with open(f'res/{n}_{t0}.tsv', 'w', encoding='utf-8') as f:
+                  f.write('\t'.join(hd) + '\n')
+                  for r in R0: f.write('\t'.join(map(str, r)) + '\n')
+          with open(f'res/{n}_open.tsv', 'w', encoding='utf-8') as f:
+              f.write('\t'.join(('s', 'time', 'nation', 'total', 'noble', 'clergy', 'peasant', 'capitalist')) + '\n')
+              for r in O: f.write('\t'.join(map(str, r)) + '\n')
+          with open(f'res/{n}_price.tsv', 'w', encoding='utf-8') as f:
+              f.write('\t'.join(['s', 'y', 'nation', *BUY]) + '\n')
+              for k, d in sorted(buy.items()): f.write('\t'.join([*k, *(f'{d[b]:.4g}' if d.get(b, math.nan) == d.get(b) else '' for b in BUY)]) + '\n')
+          with open(f'res/{n}_info.txt', 'a') as f: f.write(f'seeds={len(seeds)} fxMissing={miss}\n')
+          PY
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
