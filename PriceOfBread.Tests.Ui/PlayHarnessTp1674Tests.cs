@@ -114,17 +114,19 @@ public class PlayHarnessTp1674Tests
 
     // ---- T19 ----
     [Fact]
-    public void T19_報告の器の行は平時の定員の器と一致し_戦時の徴募の目標と比べない()
+    public void T19_報告の器の行は平時の定員の返り値と一致し_兵の数と同じ単位で_戦時の徴募の目標と比べない()
     {
         var (sim, w, _, _) = Board();
         sim.StepQuarter();
-        Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);      // 本体の out（5 引数）から別に読む
+        double est = Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);      // 本体の out（5 引数）から別に読む
         Assert.Equal(econ, Military.EconLimitOf(w, w.Coef));
         string line = PlayFacts.WarSeatNote(w);
-        Assert.Contains($"{econ:N0} 人", line);
-        Assert.StartsWith("平時の定員の器", line);                       // (1679) 戦時の徴募の器と言わず・器と人口の上限を比べる印も付けない
-        Assert.DoesNotContain("徴募", line); Assert.DoesNotContain("器で止まっている", line);
-        Assert.Contains($"{w.Coef.MaxSoldierFraction.Value * nat:N0} 人", line);
+        Assert.StartsWith("兵士", line);                                 // (2234) 兵の数と定員を同じ単位（千人）で並べる
+        Assert.Contains($"平時の定員 {est:N0} 千人", line);
+        Assert.Contains($"軍事費の側 {econ:N0}", line);
+        Assert.Contains($"人口の側 {w.Coef.MaxSoldierFraction.Value * nat:N0}", line);
+        Assert.DoesNotContain("徴募", line); Assert.DoesNotContain("器で止まっている", line);   // (1679) 戦時の徴募の器と言わず・器と人口の上限を比べる印も付けない
+        Assert.DoesNotContain(" 人", line);                              // 千人で書く＝〈人〉と書かない（1 億 3 千万人と読ませない）
     }
 
     // ---- (1679) T18 欄ごとの範囲 ----

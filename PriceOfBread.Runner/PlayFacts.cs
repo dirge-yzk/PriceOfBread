@@ -317,13 +317,35 @@ internal static class PlayFacts
     }
 
 
-    /// <summary>(1674) T19・(1679) 平時の定員の器（経済の側の定員 econLimit）と、人口の側の上限（MaxSoldierFraction×国の人口の担い手）を別々の事実として出す。戦時の徴募の目標とは並べて比べない＝EstablishmentOf の econLimit は平時の定員の器。</summary>
+    /// <summary>(1674) T19・(1679) (2234) 兵の数と平時の定員を同じ単位（千人）で並べ、定員がどちらの側で決まるかを添える。平時の定員は 2 つの側（経済の側＝軍事費の器・人口の側＝兵役の上限）の小さい方（<see cref="Military.EstablishmentOf"/> の返り値）。戦時の徴募の目標とは並べて比べない。</summary>
     internal static string WarSeatNote(World w)
     {
-        double econ = Military.EconLimitOf(w, w.Coef);
-        Military.EstablishmentOf(w, w.Coef, out double natMan);
-        double man = w.Coef.MaxSoldierFraction.Value * natMan;
-        return $"平時の定員の器（経済の側）： {econ:N0} 人　人口の側の上限 {man:N0} 人";
+        double est = Military.EstablishmentOf(w, w.Coef, out double natMan, null, out double econ);
+        return WarSeatLine(w.SoldierSizeK(), est, w.Coef.MaxSoldierFraction.Value * natMan, econ);
+    }
+
+    internal static string WarSeatLine(double soldiersK, double establishmentK, double manK, double econK)
+        => $"兵士 {soldiersK:N0} 千人　平時の定員 {establishmentK:N0} 千人（人口の側 {manK:N0}・軍事費の側 {econK:N0}）";
+
+    /// <summary>(2234) 軍事費の額の行（月）：枠・給与（兵 千人あたり）・装備。給与と装備の請求に払える率を掛けた額（幹部の給与は給与の側）。</summary>
+    internal static string MilitaryAmountLine(double envelope, double soldierClaim, double payRate, double soldiersK, double equipClaim)
+    {
+        double pay = soldierClaim * payRate, equip = equipClaim * payRate;
+        string per = soldiersK > 1e-9 ? (pay / soldiersK).ToString("F2", CultureInfo.InvariantCulture) : "—";
+        return $"軍事費の額（月）： 枠 {envelope:N0}　給与 {pay:N0}（兵 千人あたり {per}）　装備 {equip:N0}";
+    }
+
+    /// <summary>(2234) 議会の行（画面の議会の節と同じ World の値）：選挙のある政体で議席がある時だけ。与党・議席と得票（保守・自由・社会）・前の総選挙からの四半期と次までの四半期・公約。</summary>
+    internal static string ParliamentLine(World w)
+    {
+        if (!w.ParliamentEnabled || !(w.Polity == Polity.ConstitutionalMonarchy || w.Polity == Polity.Republic)) return "";
+        if (!(w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] > 0.005)) return "";
+        string[] fam = ["保守", "自由", "社会"];
+        string Shares(double[] v) => string.Join(" ", Enumerable.Range(0, 3).Select(i => $"{fam[i]} {v[i] * 100:F0} %"));
+        string gov = w.GoverningPartyName.Length > 0 ? w.GoverningPartyName : fam[Math.Clamp(w.GoverningParty, 0, 2)] + "党";
+        int left = Math.Max(0, w.Coef.ElectionIntervalQuarters - w.QuartersSinceElection);
+        string manifesto = w.ManifestoIdeology < 0 ? "" : $"　公約 {FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease)} {(w.ManifestoDone ? "達成" : "未達成")}";
+        return $"議会： 与党 {gov}　議席 {Shares(w.PartySeats)}　得票 {Shares(w.VoteShares)}　前の総選挙から {w.QuartersSinceElection} 四半期・次まで {left} 四半期{manifesto}";
     }
 
     internal static string MobilizeNote(World w)
