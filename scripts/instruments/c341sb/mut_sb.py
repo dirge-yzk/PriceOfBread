@@ -3,6 +3,7 @@
 使い捨ての木へ突然変異を 1 つずつ入れ、SchoolBothTeachTests を回し、赤になった試験の頭の字と文を表に書く。muold は着手前の木に同じ試験を置く（何もしない実装）。"""
 import re, subprocess, sys
 T, OLD, ART, OUT = sys.argv[1:5]
+ONLY = sys.argv[5].split(',') if len(sys.argv) > 5 else None   # 名の頭（mu0,mu10）だけを回す（着手前の木は回さない）
 S = 'PriceOfBread.SimCore/Simulation.cs'; M = 'PriceOfBread.SimCore/Meritocracy.cs'; E = 'PriceOfBread.SimCore/TechEducation.cs'; C = 'PriceOfBread.Tests/SchoolBothTeachTests.cs'
 def rep(*ab):
     def f(s):
@@ -28,6 +29,7 @@ MUT = [
     ('mu7 昇格した植民地の州に聖職者の行を足さない', 'ア', [(S, rep((COL, COL.split('\n')[0] + '\n')))]),
     ('mu8 入りの法の門を外す', 'ク', [(M, rep(('if (w.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex', 'if (r.ClergyPopIndex')))]),
     ('mu9 費用を月ごとに割り直す（÷＝の形）', 'イ', [(S, rep(('            p.MarginalCost = church ? ChurchSchoolCost(c) : SchoolCostPerUnit;', '            if (church) p.MarginalCost /= p.Productivity / c.TeacherEduProductivity;')))]),
+    ('mu10 2 行を残し、宗教教育で教師・公教育と義務教育で聖職者の生産性を 0 に', 'カ', [(S, rep((CALL, CALL + ' foreach (var ep in r.Producers) if (ep.GoodId == Catalog.EducationId && World.EducationLaw != EducationLaw.None && (ep.LaborPopIndex == r.ClergyPopIndex) != (World.EducationLaw == EducationLaw.Religious)) ep.Productivity = 0;')))]),
     ('ct1 対照：識字の速さを法で同じにし (カ) の幅を 0 に', '無し', [(E, rep(('LiteracyRate(w.EducationLaw)', 'LiteracyRate(EducationLaw.Public)'))), (C, rep(TOL))]),
     ('ct2 対照：(カ) の幅だけ 0 に', 'カ', [(C, rep(TOL))]),
 ]
@@ -45,6 +47,7 @@ def run(tree, art):
     return ' '.join(sorted({k[0] for k in red})) or '無し', (tail or ['?' + o[-300:]])[-1], '\n'.join(f'{k}：{v}' for k, v in sorted(red.items()))
 rows = []
 for name, want, fs in MUT:
+    if ONLY and name.split()[0] not in ONLY: continue
     src = {f: rd(T + '/' + f) for f, _ in fs}
     try:
         for f, g in fs: wr(T + '/' + f, g(src[f]))
@@ -52,8 +55,9 @@ for name, want, fs in MUT:
     finally:
         for f in src: wr(T + '/' + f, src[f])
     rows.append((name, want) + r); print(name, '｜予言', want, '｜見た', r[0], r[2] if 'ビルド' in r[0] else '', flush=True)
-wr(OLD + '/' + C, rd(T + '/' + C)); r = run(OLD, ART + '/o')
-rows.append(('muold 着手前のコミット（何もしない実装）', 'ア ウ エ カ キ ク') + r); print(rows[-1][:3], flush=True)
+if not ONLY:
+    wr(OLD + '/' + C, rd(T + '/' + C)); r = run(OLD, ART + '/o')
+    rows.append(('muold 着手前のコミット（何もしない実装）', 'ア ウ エ カ キ ク') + r); print(rows[-1][:3], flush=True)
 with open(OUT, 'w', encoding='utf-8', newline='\n') as w:
     w.write('突然変異\t予言の赤\t見た赤\t予言の赤が全部あるか\t件数\n')
     for r in rows: w.write('\t'.join([r[0], r[1], r[2], 'はい' if (r[1] == r[2] if r[1] == '無し' else set(r[1].split()) <= set(r[2].split())) else 'いいえ', r[3]]) + '\n')

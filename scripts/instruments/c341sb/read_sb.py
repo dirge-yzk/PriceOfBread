@@ -1,15 +1,16 @@
 # (2213) c341sb の読み手：聖職者と教師の作り手を並べた後の世界の数。
 # 使い方：python -I -X utf8 read_sb.py <腕の生> <基準の生> <種の頭（1 か 11）>
-#  W1（狙いの量）＝1790 年の〈聖職者の教える割合〉＝recipeout_s の教育の行〈教会の学校〉の outputSum÷capacitySum。10 種の平均が 仏 0.10〜0.30・日 0.20〜0.45・清 0.10〜0.35 の中。
+#  W1＝1790 年の〈聖職者の教える割合〉＝recipeout_s の教育の行〈教会の学校〉の outputSum÷capacitySum の 10 種の平均。狙いの量＝日 0.20〜0.45・清 0.10〜0.35／世界の数＝仏 0.10〜0.30（追記 3：教師の人数で決まる・破れても記録して採る）。
 #  W2（世界の数）＝1830〜50 年（四半期 188〜271）の教師の人数の平均。基準の 0.8 倍を下回る国（8 か国の内）を数える。
 #  W3（世界の数）＝1790・1800・1820・1850 年の末の聖職者の人数。基準の同じ年の 1.3 倍を超える国を数える。
-#  記録（門でない）＝識字・就学・教師の稼ぎ・聖職者の稼ぎと貯え・資本家の貯蓄・世界の実質 GDP・共和政へ替わった種と国（聖職者の人数は (2214) の線でも動く）。
+#  記録（門でない）＝1790・1800・1820・1850 年の末の教師の人数（追記 3 の予言）・識字・就学・教師の稼ぎ・聖職者の稼ぎと貯え・資本家の貯蓄・世界の実質 GDP・共和政へ替わった種と国（聖職者の人数は (2214) の線でも動く）。
 # 種は対にしない。差÷幅（両側 5%・自由度 18・t＝2.101）を並べる。
 import sys, math, collections
 A, B, S0 = sys.argv[1], sys.argv[2], int(sys.argv[3])
 SD = range(S0, S0 + 10)
 N = ['イギリス', 'フランス', 'オーストリア', 'プロイセン', 'ロシア', 'オスマン', '日本', '清']
 W1 = {'フランス': (.10, .30), '日本': (.20, .45), '清': (.10, .35)}
+AIM = ('日本', '清')   # 狙いの量の門（追記 3）。仏は世界の数
 Y4 = [1790, 1800, 1820, 1850]
 def fl(x):
     try: return float(x)
@@ -34,7 +35,9 @@ def load(d):
             if t[0] != 'q' or int(t[1:]) % 4 != 3 or n not in N or int(y) not in Y4 + [1900]: continue
             y = int(y); z = fl(z)
             if c == '聖職者': R['clergy', n, y][s] = z; R['clergySav', n, y][s] = fl(sv) / z if z > 0 else float('nan')
-            if c == '教師' and z > 0: R['teachPay', n, y][s] = fl(e) / z
+            if c == '教師':
+                R['teachN', n, y][s] = z
+                if z > 0: R['teachPay', n, y][s] = fl(e) / z
             if c == '資本家': R['capSav', n, y][s] = fl(sv)
         for sc, q, n, f, li in rows(d, 'pop', s, ['scope', 'quarter', 'nation', 'nEduFillShare', 'nEduLitShare']):
             y = 1783 + int(q) // 4
@@ -59,9 +62,9 @@ def line(k):
 print(f'腕 {A} 基準 {B} 種 {S0}〜{S0+9}')
 bad = 0
 for n, (lo, hi) in W1.items():
-    v = a.get(('share', n, 1790), {}); m = sum(v.values()) / 10; ok = lo <= m <= hi; bad += not ok
-    print(f'W1 狙いの量 {n} 1790 教える割合 {m:.3f}（幅 {lo}〜{hi}・行のある種 {len(v)}・種ごと ' + ' '.join(f'{v.get(s, 0):.2f}' for s in SD) + f'）{"通る" if ok else "破れ"}')
-print('W1 判定', '通る' if not bad else f'破れ {bad}')
+    v = a.get(('share', n, 1790), {}); m = sum(v.values()) / 10; ok = lo <= m <= hi; bad += n in AIM and not ok
+    print(f'W1 {"狙いの量" if n in AIM else "世界の数"} {n} 1790 教える割合 {m:.3f}（幅 {lo}〜{hi}・行のある種 {len(v)}・種ごと ' + ' '.join(f'{v.get(s, 0):.2f}' for s in SD) + f'）{"通る" if ok else "破れ"}')
+print('W1 判定（狙いの量＝日と清）', '通る' if not bad else f'破れ {bad}')
 c = 0
 for n in N:
     ma, mb, w = line(('teach', n, 1840)); r = ma / mb if mb else float('nan'); f = r < 0.8; c += f
@@ -75,7 +78,7 @@ for n in N:
         o.append(f'{y} {ma:.0f}/{mb:.0f}={r:.2f}（幅 {w/mb if mb else float("nan"):.2f}）')
     print(f'W3 世界の数 {n} 聖職者 ' + ' '.join(o))
 print('W3 1.3 倍を超える国の数', len(c), ' '.join(c))
-for k, t in (('share', '聖職者の教える割合'), ('lit', '識字'), ('school', '就学'), ('teachPay', '教師 1 人の月の稼ぎ'), ('clergySav', '聖職者 1 人の貯え'), ('capSav', '資本家の貯蓄'), ('world', '世界の実質 GDP')):
+for k, t in (('teachN', '教師の人数（千人）'), ('share', '聖職者の教える割合'), ('lit', '識字'), ('school', '就学'), ('teachPay', '教師 1 人の月の稼ぎ'), ('clergySav', '聖職者 1 人の貯え'), ('capSav', '資本家の貯蓄'), ('world', '世界の実質 GDP')):
     for n in (['世界'] if k == 'world' else N):
         o = []
         for y in Y4 + [1900]:

@@ -27,6 +27,15 @@ def solve(P0,Q0,wrp,rows):   # rows=(能力,費用,届き)。月ごとに供給�
         if mo>=480: ps.append(P); os.append([o*f for o,(c,m,f) in zip(out,rows)])
     n=len(ps); return sum(ps)/n,[sum(o[i] for o in os)/n for i in range(len(rows))],(max(ps)-min(ps))/(sum(ps)/n)
 R=collections.defaultdict(list)
+# 追記 3：助走 20 四半期の教師の減り（組立−開幕・千人・種の平均）。表 opening は種 1〜10 の生だけにある＝引数 4 にその道を渡す（種 11〜20 も同じ減りを使う）
+OP=collections.defaultdict(lambda:collections.defaultdict(list))
+if len(sys.argv)>4:
+    for s in range(1,11):
+        for ix,x in rd(f'{sys.argv[4]}/opening_s{s}.tsv'):
+            if x[2] in N: OP[x[2]][x[0]].append(fl(x[ix['classK7']]))
+GAP={n:0.0 for n in N}
+for n in OP: 
+    t=list(OP[n]); a,b=(sum(OP[n][k])/len(OP[n][k]) for k in (t[0],t[-1])); GAP[n]=max(0.0,a-b); print(n,'教師 千人',' '.join(f'{k} {sum(v)/len(v):.1f}' for k,v in OP[n].items()))
 for s in SEEDS:
     pc={};cl={};fi=collections.defaultdict(lambda:[0,0]); law={}
     for ix,x in rd(f'{D}/pcost_s{s}.tsv'):
@@ -48,7 +57,8 @@ for s in SEEDS:
             r=dict(P=e[2],PL=lvl,ratio=e[2]/cc,rt=e[2]/tc,T=T,C=C,Q=e[1],D=e[0],ft=ft,paper=p[2])
             if e[2]==e[2] and cc>0:
                 P1,o1,w1=solve(e[2],e[0],e[3],[(5*T,tc,ft)]); r['mP']=P1/e[2]; r['mQ']=o1[0]
-                for tag,k in(('a',1.0),('h',0.5)):
+                r['kn']=1+GAP[n]/T if T>0 else 1.0
+                for tag,k in(('a',1.0),('h',0.5),('b',1.5),('c',2.0),('d',3.0),('n',r['kn'])):
                     P2,o2,w2=solve(e[2],e[0],e[3],[(5*T*k,tc,ft),(2*C,cc,.95)])
                     r['P2'+tag]=P2/e[2]; r['Qt'+tag]=o2[0]; r['Qc'+tag]=o2[1]; r['sh'+tag]=o2[1]/max(1e-9,2*C*.95*.95); r['w'+tag]=w2
             R[n,y].append(r)
@@ -64,3 +74,13 @@ for n in N:
         if not L: continue
         g=lambda k:m([r.get(k,float('nan')) for r in L]); q=lambda k:rng([r.get(k,float('nan')) for r in L])
         print(f"{n} {y} {len(L)} | {g('P'):.2f} {g('ratio'):.2f}({q('ratio')}) {g('rt'):.2f} | {g('T'):.0f} {g('C'):.0f} | {g('Q'):.0f} {g('D'):.0f} {g('ft'):.2f} | {g('mP'):.2f} {g('mQ'):.0f} | {g('P2a'):.2f} {g('Qta'):.0f} {g('Qca'):.0f} {g('sha'):.2f}({q('sha')}) | {g('P2h'):.2f} {g('Qth'):.0f} {g('Qch'):.0f} {g('shh'):.2f}({q('shh')}) | {max(g('wa'),g('wh')):.3f}")
+if len(sys.argv)>4:
+    print('追記 3：助走の減りが無い時（教師の倍率 n＝1+減り÷1790 年の教師）と 1.5・2・3 倍。割合は計器の読み（届きを 1 回含む＝×0.95）。稼ぎ＝値×教師の量÷教師の人数の、今の模型に対する比')
+    for n in N:
+        for y in (1790,1800):
+            L=R.get((n,y))
+            if not L: continue
+            o=[]
+            for t,k in (('a','1'),('b','1.5'),('c','2'),('d','3'),('n',f"n={m([r['kn'] for r in L]):.2f}")):
+                o.append(f"×{k}: 割合 {m([r['sh'+t]*.95 for r in L]):.3f}({rng([r['sh'+t]*.95 for r in L])}) 量 {m([r['Qt'+t]+r['Qc'+t] for r in L]):.0f} 値の比 {m([r['P2'+t] for r in L]):.2f} 稼ぎ {m([r['P2'+t]*r['Qt'+t]/{'a':1,'b':1.5,'c':2,'d':3,'n':r['kn']}[t]/(r['mP']*r['mQ']) for r in L]):.2f}")
+            print(n,y,'今の量',f"{m([r['mQ'] for r in L]):.0f}",' | '.join(o))

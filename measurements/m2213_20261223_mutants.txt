@@ -73,3 +73,21 @@ muold 着手前のコミット（何もしない実装）	ア ウ エ カ キ �
 キ_教育なしの法でも教育の産：System.InvalidOperationException : Sequence contains no matching element
 キ_聖職者の生産性が0でも数：System.InvalidOperationException : Sequence contains no matching element
 ク_貧しい聖職者はどの法でも：Assert.Equal() Failure: Values are not within 9 decimal places Expected: -0.0040000000000000001 (rounded from -0.0040000000000000001) Actual:   0 (rounded from 0)
+
+【追加（後半・反証役の点検の後・木 c7afc71a4 の写し）】
+突然変異	予言の赤	見た赤	予言の赤が全部あるか	件数
+mu0 対照（字を変えない）	無し	無し	はい	成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+mu10 2 行を残し、宗教教育で教師・公教育と義務教育で聖職者の生産性を 0 に	カ	ア イ ウ オ カ	はい	失敗!   -失敗:     8、合格:     6、スキップ:     0、合計:    14、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文（試験ごとに 1 件）
+## mu0 対照（字を変えない）
+
+## mu10 2 行を残し、宗教教育で教師・公教育と義務教育で聖職者の生産性を 0 に
+ア_教育の法のどの段でも全て：Assert.Equal() Failure: Values differ Expected: 5 Actual:   0
+イ_二つの行の1人あたりの費：Assert.Equal() Failure: Values differ Expected: Tuple (5, 2) Actual:   Tuple (0, 2)
+ウ_値段が聖職者の費用を下回：Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.5 (rounded from 0.5) Actual:   NaN (rounded from NaN)
+オ_二つの行の売上の和は売れ：前提：片方が作っていない
+カ_法を替えた月に二つの行の(from: None, to: Public)：江戸 聖職者の能力：替えない盤 376.031287471032・替えた盤 0
+カ_法を替えた月に二つの行の(from: Public, to: None)：江戸 聖職者の能力：替えない盤 0・替えた盤 375.8371178018837
+カ_法を替えた月に二つの行の(from: Public, to: Religious)：江戸 教師の能力：替えない盤 45.85421049804193・替えた盤 0
+カ_法を替えた月に二つの行の(from: Religious, to: Public)：江戸 教師の能力：替えない盤 0・替えた盤 37.78843475510618
