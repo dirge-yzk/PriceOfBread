@@ -226,6 +226,7 @@ public class InstrumentHookClosureTests
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
         [InlineData("Hdroom", "hdroom_s")]   // (1581)
         [InlineData("Marryin", "marryin_s")]   // (2196) 束（Tg.Marryin）
+        [InlineData("Farmslot", "farmslot_s")]   // (2224) 束（Tg.Farmslot）
         [InlineData("Rk", "nation_s,rponset_s,rulepeace_s,rulepower_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
         [InlineData("Sb", "sbu_s")]

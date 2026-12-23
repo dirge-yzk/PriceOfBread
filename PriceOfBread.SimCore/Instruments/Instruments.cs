@@ -1398,6 +1398,7 @@ public static partial class Instruments
     {
         PyMonth(w);   // (2054) popyear_s
         MarryinMonth(w);   // (2196) marryin_s
+        FarmslotMonth(w);   // (2224) farmslot_s
         DivhostMonth(w);   // DivhostMonth〔履歴 Instruments.cs#210〕
         CgMonthClose(w);   // CgMonthClose〔履歴 Instruments.cs#211〕
         LandsaleMonth(w);   // LandsaleMonth〔履歴 Instruments.cs#212〕
@@ -1669,7 +1670,7 @@ public static partial class Instruments
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); PxClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
-        PopClosePhase(sim, time); PopYearPhase(sim, time); MarryinPhase(sim, time); OpeningPhase(sim, seed, time);    // (1261) popclose_s
+        PopClosePhase(sim, time); PopYearPhase(sim, time); MarryinPhase(sim, time); FarmslotPhase(sim, time); OpeningPhase(sim, seed, time);    // (1261) popclose_s
     }
 
     /// <summary>四半期の末：挙げた国は毎四半期・全ての国は年末（q%4==3）。財政の月次の行を書き出し、階級の所得と支出の四半期の合計をゼロへ戻す。</summary>
@@ -1787,6 +1788,7 @@ public static partial class Instruments
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
         MarryinTable(sim, seed);   // (2196) marryin_s
+        FarmslotTable(sim, seed);   // (2224) farmslot_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1851,6 +1853,7 @@ public static partial class Instruments
         PopCloseClose(sim);   // (1261) popclose_s
         PopYearClose(sim);   // (2054) popyear_s
         MarryinClose(sim);   // (2196) marryin_s
+        FarmslotClose(sim);   // (2224) farmslot_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕
