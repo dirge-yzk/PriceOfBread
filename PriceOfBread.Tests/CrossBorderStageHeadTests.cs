@@ -87,9 +87,9 @@ public class CrossBorderStageHeadTests
         foreach (var n in sim.Nations)
         {
             Assert.True(n.World.RecruitBudget == 0, $"助走の後に {n.World.Region.Name} の予約が {n.World.RecruitBudget}（0 でない＝助走の間に溜まった）");
-            if (n.World.ModernizationBudget() > 0) budgeted++;
+            if (n.World.EngineerInviteBudget() > 0) budgeted++;
         }
-        Assert.True(sim.Coef.ModernizationToRecruit.Value > 0 && budgeted >= 1, $"対照：近代化の予算が正の国が {budgeted}・招聘の割合 {sim.Coef.ModernizationToRecruit.Value}");
+        Assert.True(sim.Coef.EngineerInviteToRecruit.Value > 0 && budgeted >= 1, $"対照：近代化の予算が正の国が {budgeted}・招聘の割合 {sim.Coef.EngineerInviteToRecruit.Value}");
         for (int d = 0; d < Calendar.DaysPerQuarter - 1; d++) sim.StepDay();
         int held = 0;
         foreach (var n in sim.Nations) if (n.World.RecruitBudget > 0) held++;

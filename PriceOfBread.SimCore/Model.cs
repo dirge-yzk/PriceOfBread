@@ -49,7 +49,7 @@ public enum RegionState { Active, Locked }
 public enum TreasuryCat
 {
     Tax, Tariff, StateMonopoly, Borrow, Devalue, StateFactory, TributeIn, OtherIn,
-    Army, Navy, Admin, Education, Welfare, Pension, Modernization,
+    Army, Navy, Admin, Education, Welfare, Pension, EngineerInvite,
     Interest, DebtRepay, FactoryBuild, Subsidy, ColonialUpkeep, TributeOut, WarCost, OtherOut,
     Count,
 }

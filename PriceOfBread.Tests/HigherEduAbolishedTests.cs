@@ -22,7 +22,7 @@ public class HigherEduAbolishedTests
         foreach (string n in popNames) Assert.Null(typeof(Pop).GetField(n, all));
         foreach (string n in regionNames) Assert.Null(typeof(Region).GetField(n, all));
         foreach (string n in coefNames) Assert.Null(typeof(Coefficients).GetField(n, all));
-        Assert.True(typeof(Coefficients).GetField("ModernizationToRecruit", all) is not null, "対照：近代化の予算の招聘は残す");
+        Assert.True(typeof(Coefficients).GetField("EngineerInviteToRecruit", all) is not null, "対照：近代化の予算の招聘は残す");
     }
 
     [Fact]

@@ -178,7 +178,7 @@ public class FiscalPopDiscoveryTablesTests
         diff[(int)TreasuryCat.Tariff] = 120;
         diff[(int)TreasuryCat.Army] = -300.25;
         diff[(int)TreasuryCat.Education] = -77;
-        diff[(int)TreasuryCat.Modernization] = -132;
+        diff[(int)TreasuryCat.EngineerInvite] = -132;
         diff[(int)TreasuryCat.Navy] = -10;
         diff[(int)TreasuryCat.FactoryBuild] = -400;   // 上の行に属さない区分＝行を足す
         diff[(int)TreasuryCat.Subsidy] = -20;         // 50 未満＝行にしない
@@ -187,7 +187,7 @@ public class FiscalPopDiscoveryTablesTests
         var b = FiscalTables.Budget(w, flows);
         Assert.Equal(300.25 + 10, b.Spend.First(l => l.Key == "military").Actual, 9);   // 陸と海の払った額は軍事費の 1 行に合わさる
         Assert.Equal(77, b.Spend.First(l => l.Key == "education").Actual, 9);
-        Assert.Equal(132, b.Spend.First(l => l.Key == "modernization").Actual, 9);   // 予算の要求でなく払った額
+        Assert.Equal(132, b.Spend.First(l => l.Key == "engineerInvite").Actual, 9);   // 予算の要求でなく払った額
         Assert.Equal(120, b.Income.First(l => l.Key == "tariff").Actual, 9);
         Assert.Equal(400, b.Spend.First(l => l.Key == $"cat.{TreasuryCat.FactoryBuild}").Actual, 9);
         Assert.DoesNotContain(b.Spend, l => l.Key == $"cat.{TreasuryCat.Subsidy}");
@@ -197,15 +197,15 @@ public class FiscalPopDiscoveryTablesTests
     }
 
     [Fact]
-    public void 開幕の近代化投資は格子に乗らない_どの段も光らせず_ホバーに本当の値を出す()
+    public void 開幕の技師の招聘は格子に乗らない_どの段も光らせず_ホバーに本当の値を出す()
     {
         var (_, w) = Board(0);
-        w.ModernizationFrac = 0.08;
-        var row = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "modernization");
+        w.EngineerInviteFrac = 0.08;
+        var row = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "engineerInvite");
         Assert.Equal(-1, row.Stage.Current);
         Assert.Contains("8%", row.Tip!);
-        w.ModernizationFrac = 0.5;
-        Assert.Equal(2, FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "modernization").Stage.Current);
+        w.EngineerInviteFrac = 0.10;   // (2225) 段は 0・5・10・15・20%＝10% は段 2（旧の 0.5＝段 2 は格子の外へ）
+        Assert.Equal(2, FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "engineerInvite").Stage.Current);
     }
 
     [Fact]

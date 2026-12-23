@@ -1470,7 +1470,7 @@ public sealed class Simulation
         {
             double fs = UtilityAgent.FiscalStressOf(World);
             // AI国は直後の DecideQuarter が自分の値で上書きするので無害。NullAgent のプレイヤー国には上書きが来ない。〔履歴 Simulation.cs#166〕
-            if (!self.IsPlayer) World.ModernizationFrac = UtilityAgent.AutoModernizationFrac(World, fs);
+            if (!self.IsPlayer) World.EngineerInviteFrac = UtilityAgent.AutoEngineerInviteFrac(World, fs);
             // AI は DecideQuarter の中で同じ関数を通る＝ここは同じ関数を同じ引数で呼ぶだけ（割り振りの式はどこにも書き写さない）。〔履歴 Simulation.cs#167〕
             else UtilityAgent.SetNavalUpkeepShare(World);
         }
@@ -1481,7 +1481,7 @@ public sealed class Simulation
         World.PopSums = new PopWindow();
         try
         {
-            World.ApplyModernizationInvestment();      // 近代化投資（UI・AI 共通の動詞）
+            World.ApplyEngineerInvite();      // 近代化投資（UI・AI 共通の動詞）
             Government.Step(World, World.Coef);   // 政策を反映（法整備＝即時／スライダー＝利益集団の力で律速して漸進）
         }
         finally { World.PopSums = null; }

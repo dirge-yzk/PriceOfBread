@@ -232,17 +232,19 @@ internal static class PlayHarness
         try
         {
             // ⚠World 直下のプレイヤーレバー（NationPolicy に無い。UIはスライダー/ボタンで持つ）
-            if (key is "ModernizationFrac" or "Mobilized")
+            if (key is "EngineerInviteFrac" or "Mobilized")
             {
                 var wf = typeof(World).GetProperty(key, BindingFlags.Public | BindingFlags.Instance)!;
                 object oldv = wf.GetValue(world)!;
                 object nv = wf.PropertyType == typeof(bool) ? bool.Parse(val) : double.Parse(val, CultureInfo.InvariantCulture);
                 if (nv is double nd)   // (1674) T18 NaN・Infinity は置かず・0〜1 の外は丸める（MilitarySpendingTarget と同じ形）
                 {
-                    if (!double.IsFinite(nd)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";
-                    double cl = PlayFacts.Clamp01(nd); nv = cl;
+                    if (!double.IsFinite(nd)) return $"⚠{key}={val} は有限の数でない＝置かない（{(key == "EngineerInviteFrac" ? "画面の段 0〜0.20" : "0〜1")}）";
+                    // 技師の招聘は画面の段（0・5・10・15・20%）の最寄りへ丸める（上は 0.20＝置ける段の並びの端・AI の値を切る上限ではない）。ほかは 0〜1 へ丸める
+                    bool stg = key == "EngineerInviteFrac";
+                    double cl = stg ? FiscalTables.EngineerInviteNearestStage(nd) : PlayFacts.Clamp01(nd); nv = cl;
                     wf.SetValue(world, nv);
-                    return $"{key}: {oldv} → {nv}{(cl != nd ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（★World直下のレバー）";
+                    return $"{key}: {oldv} → {nv}{(cl != nd ? $"（要求 {val} は {(stg ? "画面の段" : "0〜1")} に丸めた）" : "")}　（★World直下のレバー）";
                 }
                 wf.SetValue(world, nv);
                 return $"{key}: {oldv} → {nv}　（★World直下のレバー）";
@@ -436,9 +438,9 @@ internal static class PlayHarness
             double effNation = effPop > 1e-9 ? effNum / effPop : 0;
             sb.AppendLine($"実効の教育費（国庫が教育を買う率・法と支配度と払い率を通した後）： 国（人口加重） {effNation:P1}　首都州 {w.Region.CompulsoryEduFunding:P1}　目標 {w.Policy.EducationSpendingTarget:P0}　教育法 {w.EducationLaw}" + PlayFacts.EducationNote(w, effNation));
         }
-        double modTotal = -w.TreasuryLedger[(int)TreasuryCat.Modernization];   // (1683) tp8 項 2：台帳は支出が負＝実際に国庫から出た額（枠は配分前）
-        double? modQ = ledBefore is null ? null : modTotal + ledBefore[(int)TreasuryCat.Modernization];
-        sb.AppendLine(PlayText.ModernizationText(w.ModernizationFrac, w.ModernizationBudget(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
+        double modTotal = -w.TreasuryLedger[(int)TreasuryCat.EngineerInvite];   // (1683) tp8 項 2：台帳は支出が負＝実際に国庫から出た額（枠は配分前）
+        double? modQ = ledBefore is null ? null : modTotal + ledBefore[(int)TreasuryCat.EngineerInvite];
+        sb.AppendLine(PlayText.EngineerInviteText(w.EngineerInviteFrac, w.EngineerInvitePlanned(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
         if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
@@ -446,7 +448,7 @@ internal static class PlayHarness
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}（目標は 25% 刻みの段に丸まる＝置いた目標 {w.Policy.MilitarySpendingTarget:P0} は {Government.MilitaryTotalTarget(w, w.Policy):P0} の段・平時は 25% より下へ置けない・100% は総動員の戦時だけ）　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
-            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.ModernizationFrac:P0}");
+            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
         }
 
         // ★(435) 収支の台帳は**開始からの累計**（区分ごと・収入が正・支出が負）。名乗りを付け、直近の 1 四半期の値を並べる（旧は累計を名乗らず、四半期の値は引き算で出すしかなかった）。
@@ -565,7 +567,7 @@ internal static class PlayHarness
         foreach (var n in sim.Nations.OrderByDescending(x => x.World.ScoreStanding).Take(10))
         {
             var xw = n.World;
-            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 近代化の信号{xw.ModernizeReturnShare(),5:F2} 人口{TotalPop(xw),12:N0}");
+            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 設備の収益の信号{xw.EquipmentReturnShare(),5:F2} 人口{TotalPop(xw),12:N0}");
         }
 
         sb.AppendLine();

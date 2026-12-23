@@ -106,7 +106,7 @@ public class IndustrializationReaderTests
         var w = Britain().World; var c = w.Coef; var r = w.Region;
         r.Industrialization = 1.5; r.OldVintageCapital = 0.5;   // 総量 2.0（州が 1 つの世界で平均＝2.0）
         double mean = w.MeanIndustrialization;
-        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 別の関数 ModernizeReturnShare の直読み
+        Assert.Equal(c.CapitalIndTarget * w.EquipmentReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 別の関数 EquipmentReturnShare の直読み
         Assert.NotEqual(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 6);   // 消した旧の式（手計算：目標 4.0−国の平均）とは別物
         // 向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
         r.Industrialization = 0.0; r.OldVintageCapital = 0;

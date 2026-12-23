@@ -92,18 +92,18 @@ public class ModernizeReturnAndScoreTests
         // 適格の州が無い（投資家の層を外す）なら 0
         var inv = act.Select(x => x.InvestorPopIndex).ToList();
         foreach (var r in act) r.InvestorPopIndex = -1;
-        Assert.Equal(0.0, w.ModernizeReturnShare());
+        Assert.Equal(0.0, w.EquipmentReturnShare());
         for (int i = 0; i < n; i++) act[i].InvestorPopIndex = inv[i];
         foreach (var r in act) EqualStock(w, r);
         act[0].Industrialization = 0.0;   // 信号 0.41666…（techProd＝1）
         // 残りの州（act[1] を含む）は旧の上限 5.0（信号 0）でも適格で、同じ手当 u の重みで分母に入る → 0.41666…÷n（旧の規則なら act[0] だけ＝0.41666…）
-        Assert.Equal(0.41666666666666663 / n, w.ModernizeReturnShare(), 12);
+        Assert.Equal(0.41666666666666663 / n, w.EquipmentReturnShare(), 12);
         // 5.0 の州 act[1] の手当を 0 にすると重みは 0（その州には注がない）→ 0.41666…÷(n−1)
         foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) act[1].Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663 / (n - 1), w.ModernizeReturnShare(), 12);
+        Assert.Equal(0.41666666666666663 / (n - 1), w.EquipmentReturnShare(), 12);
         // どの州も手当が 0（重みが全て 0）なら均等平均（等分の枝と同じ規則）→ 0.41666…÷n
         foreach (var r in act) foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) r.Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663 / n, w.ModernizeReturnShare(), 12);
+        Assert.Equal(0.41666666666666663 / n, w.EquipmentReturnShare(), 12);
     }
 
     // ================= M2 AI とプレイヤーの対称 =================
@@ -116,14 +116,14 @@ public class ModernizeReturnAndScoreTests
     [Fact]
     public void AIの近代化投資と自動化は同じ信号を読む()
     {
-        // Apply（AI）と AutoModernizationFrac（NullAgent の既定式）が同じ盤面で同じ率を置く（片方だけ換えると新しい非対称ができる）。
+        // Apply（AI）と AutoEngineerInviteFrac（NullAgent の既定式）が同じ盤面で同じ率を置く（片方だけ換えると新しい非対称ができる）。
         var sim = Four();
         var w = Neutral(sim, 0, 0.5);
         w.SetTreasuryRaw(1e12);   // 財政逼迫 0
         double fs = UtilityAgent.FiscalStressOf(w);
         UtilityAgent.Apply(w, UtilityAgent.Stance.Modernize);
-        Assert.Equal(UtilityAgent.AutoModernizationFrac(w, fs), w.ModernizationFrac, 12);
-        Assert.True(w.ModernizationFrac > 0, "前提が崩れた：率が 0 では対称を見ていない");
+        Assert.Equal(UtilityAgent.AutoEngineerInviteFrac(w, fs), w.EngineerInviteFrac, 12);
+        Assert.True(w.EngineerInviteFrac > 0, "前提が崩れた：率が 0 では対称を見ていない");
     }
 
     [Fact]

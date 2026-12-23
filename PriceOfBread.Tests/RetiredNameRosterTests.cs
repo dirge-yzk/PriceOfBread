@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedRc2225", new Regex(@"\b(ModernizationFrac|ModernizationBudget|ApplyModernizationInvestment|ModernizeReturnShare|ModernizationToRecruit|ModernizationCostGdpShare|ModernizationOldGuardResist|OpeningModernizationFrac|AutoModernizationFrac|ModernizeInvestFrac|ModernizationText)\b|\bTreasuryCat\.Modernization\b", RegexOptions.Compiled), "2026-12-22", "台帳 A140（作者 12-22〈推奨でよい〉）・名簿 200・536・(2225) c343rc：近代化投資の残り物を技師の招聘の名へ（レバー・予算・費目・係数・設備の収益の信号）"),
         ("DeletedLf2220", new Regex(@"\b(SeizureChill|SeizureInvestmentChill|SeizureChillDecay|WomenEduLitBonus|WomenEducationLaw)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A134・A150・名簿 485・447 の一部・(2220) c342lf：無補償で工場を取られた資本家の次の投資の予算を ×(1−恐れ) で減らす掛け算（状態・係数 2 つ）を消した。(2220) 続きの項 2：女性の教育権の段で母と女性の識字を 1.25 倍にする上乗せ（係数 WomenEduLitBonus と口 WomenEducationLaw）も消した"),
         ("DeletedLt2214", new Regex(@"\b(RevolutionTerror|TerrorPurgeCumulative|_prevTerror|ResolveRevolt)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150・名簿 220・(2214) c341lt：革命で失脚した層の人口・貯蓄・国債の 0.25 を奪う手置きの倍率を、関数・累計・知らせごと消した"),
         ("DeletedEm2204", new Regex(@"\b(HasEmbargo|_embargo)\b", RegexOptions.Compiled), "2026-12-22", "台帳 A141 の 2・A142・(2204) c339em：禁輸の状態（挑発に付くだけの印）を消した＝交易の率は交戦と覇権の封じ込めだけで下がる"),

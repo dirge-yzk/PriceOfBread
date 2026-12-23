@@ -85,7 +85,7 @@ public sealed class MultiNationSim
             sim.World.Diplomacy = Diplomacy;     // 読み取り用（植民地アクセス・交易）
             sim.World.SelfPower = power;
             // ⚠既定0のままだと、AIだけが毎ステップ自分で設定し、NullAgent のプレイヤー国は**永久に0**＝   国家による工業化が一度も起きない。〔履歴 MultiNationSim.cs#11〕
-            sim.World.ModernizationFrac = UtilityAgent.OpeningModernizationFrac;
+            sim.World.EngineerInviteFrac = UtilityAgent.OpeningEngineerInviteFrac;
             sim.World.StepsDiplomacy = false;    // 共有外交は本クラスが進める
             sim.World.CoercionFollowsForce = true;   // 較正/単体は単一 Simulation＝既定 false で旧挙動〔履歴 MultiNationSim.cs#12〕
             Diplomacy.Powers.Add(power);
@@ -1649,7 +1649,7 @@ public sealed class MultiNationSim
         if (!(moved > 0)) return;
         // ★支度金＝国庫→呼ばれた本人（⚠受入国の内側で保存する。〔履歴 MultiNationSim.cs#161〕
         double cost = System.Math.Min(perHead * moved, dst.RecruitBudget);   // cost〔履歴 MultiNationSim.cs#162〕（(1976) 支払い率は人数に掛けた＝支度金は満額）
-        dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);
+        dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.EngineerInvite);
         src.LastEmigration += moved; dst.LastImmigration += moved;           // 越境の流出と流入の四半期の累計（画面と政策の読み）
         (_recruitLog ??= new()).Add((src, dst, moved));                      // ★段2A：発見の伝わりの技師の移動（同じ四半期末の発見の段が読んで空にする）
     }

@@ -1,0 +1,34 @@
+事前登録 (2225) c343rc 近代化投資の残り物を〈技師の招聘〉へ名と枠を直す（恒等）  基線 m2221（b0d470945）
+設計：D:/PoB_work/spare_1205/root1222_uibundle.md §3 の終わり〈A140 の線へ渡す物〉・台帳 A140（作者 12-22〈推奨でよい〉）・A138 の 4。前提の画面の束（線甲）は main に入っている。細部の名は全て〈AI の推奨・確認待ち〉。
+（前の判定の行が指す root1222_reform.md は別の題＝使わない。この線は挙動でなく恒等。）
+
+[1] 恒等・予言 0（腕 Z でビットまで同じ・宣言した名の替わりのほか）
+  世界の数・お金・人口は 1 ビットも動かない。支払いの式の掛ける順は変えない（予算×0.05 の順は World.ApplyModernizationInvestment の recPart = budget * Clamp01(係数) のまま・名だけ替える）。AI の割合（0.08 など）は同じ。
+  動くのは次の 3 つだけ（世界の外）：
+   ①名：計器の列名 ledger<費目>PerMonth の費目名（fiscal_s の 1 列）・treasledger_s の費目の値の字。②画面と遊ぶ道具：段 0・5・10・15・20%・予測の額＝枠×0.05・命令 ModernizationFrac の丸め（0〜1 のまま通っていた→段へ最寄りで丸め・上は 0.20）。③セーブ：欄の名が変わる＝古いセーブの当該欄（レバーの値）は読み捨てられ既定 0 になる（SaveVersionTests の決まり＝保存側だけの名は読み捨て・現行側だけの名は既定値）。AI は毎四半期自分で置き直す・プレイヤーの古いセーブはレバーが 0 から。
+  ①②③は腕 Z の判定の外（腕 Z は計器の表と成績表で見る＝①だけ宣言）。違いが出たら前提が誤り＝止めて読む。
+
+[2] 消す物（名を替える物）と残す物
+  新しい名（推奨）：ModernizationFrac→EngineerInviteFrac・ModernizationBudget→EngineerInviteBudget・ApplyModernizationInvestment→ApplyEngineerInvite・
+   TreasuryCat.Modernization→EngineerInvite・ModernizationToRecruit→EngineerInviteToRecruit・ModernizationCostGdpShare→EngineerInviteCostGdpShare・ModernizationOldGuardResist→EngineerInviteOldGuardResist（名簿 200＝移民の作り直しの時に消すので残し名だけ）・
+   ModernizeReturnShare→EquipmentReturnShare（設備の収益の信号）・OpeningModernizationFrac→OpeningEngineerInviteFrac・AutoModernizationFrac→AutoEngineerInviteFrac（名簿 536＝消すと国の説明の下見の値が動くので名だけ）・ModernizeInvestFrac→EngineerInviteBaseFrac・
+   PlayText.ModernizationText→EngineerInviteText・画面の費目名「近代化投資」→「技師の招聘」・行の鍵 "modernization"→"engineerInvite"・遊ぶ道具の鍵 ModernizationFrac→EngineerInviteFrac・報告の「近代化の信号」→「設備の収益の信号」。
+  場所（origin/main で git grep -i moderniz）：World.cs:1008・1525-1560・1585／Coefficients.cs:47・Coefficients.p03_debt_money.cs:101（注）・Coefficients.p08_audit_soldiers.cs:94-95／Model.cs:52／MultiNationSim.cs:88・1652／Simulation.cs:1473・1484／SelfPlay.cs:203-204・311-315・413・1204-1210／CapitalMarket.cs:10／EconomyStep.cs:2300（注）／PlayText.cs:183-185／InstrumentsHdroom.cs:8（注）／
+   Display：FiscalTables.cs・FiscalCatalog.cs:31・StageGate.cs:4-5（注）／Runner：PlayHarness.cs:235・439-449・568／App：GameViewModel.Fiscal.cs:3・LawRowVM.cs:33 の注とマニュアル.html 3 行（名のみ・画面の起動なし＝画面は未確認）／scripts：play/操作カード.md:22・instruments/flags/flag_life.tsv:45・instruments/c175sc/paper_sc.py:5・28・instruments/flow262/route_anchors.tsv:52／
+   試験（名の付け替えだけ）：Tests＝CrossBorderStageHeadTests・FranceTests・HigherEduAbolishedTests・IndustrializationReaderTests・ModernizationAbolishedTests・ModernizeReturnAndScoreTests・MultiNationTests・PlayTextTests・RevoltIgnitionTests・TechBracketRemovalTests・TreasuryLedgerTests・UnitTypeTests・（注）DormantIdentityTests ほか／Tests.Ui＝FiscalPopDiscoveryTablesTests・PlayHarnessTp1674Tests。
+  読み手の grep の結果：SimCore 上記・Display 3 ファイル・Runner 1 ファイル・App は注と html だけ・POB_COEF の名は scripts の flag_life.tsv だけ（別の台本に POB_COEF=…Moderniz は無い）・SaveGame は欄の反射で名を書く（上の③）・docs は名と錨の付け替えだけ（機能の台帳 S13-45 の錨）。measurements の過去の成績表・事前登録・m1572/mut.sh は過去の記録＝触らない。
+  残す名と訳（〈近代化〉の名でも別の物）：Doctrine.Modernizer・Stance.Modernize・UtilityAgent.Apply の構え・Meritocracy.cs の MinorityPenaltyModernBlend・SelfPlay の ModernizerModBias・ModernizerWelBias・ModernizationLawsGated（構えと法の話）・試験のクラス名 ModernizationAbolishedTests・ModernizeReturnAndScoreTests（廃止の記録を名乗るクラス名・試験の中の名は替える）・DormantIdentityTests/RetiredNameRosterTests/ScalarDeletionTests が旧の廃止名を名指す行（廃止の名簿そのもの）・〔履歴 …〕の印。
+  名簿 288・344 は触らない。他の線との重なり：EconomyStep.cs は注 1 行だけ（rc）。World.cs・Coefficients.* は自分の名の行だけ。専用の予算を消す事（移民の作り直し）・i-tpfix・他のレバーの段は入れない。
+
+[3] 足す試験と突然変異（コミット 2 本目の後ろ・名を替えない項目は別のコミット）
+  門（狙いの量）：①段の名が 0%・5%・10%・15%・20%＝FiscalTables のレバーの 5 点（手の数で並べた文字）。②押した後の率が 0・0.05・0.10・0.15・0.20（段のボタンを押して World の欄を読む）。③率 0.08 と 0.5 はどの段も光らない（Current = −1）・0.10 は段 2。④命令 EngineerInviteFrac=0.08→0.10・0.13→0.15・1e30→0.20・−1→0・NaN・文字は置かない（⚠）。⑤予測の額＝枠×0.05（手の数・着手前は 20 倍の額で赤）。⑥予測と、払い切れる盤で国庫から出た額が同じ（World.ApplyEngineerInvite 後の RecruitBudget 増分・台帳の費目と予測の行 Actual）。⑦AI の置く値（0.08・0.15 など）は削られない（AI 値は段の外でも欄に残る＝上限を足さない）。
+  突然変異（各 1 回・赤を見る）：最上の段を 1 へ／予測を枠の全額へ／OffGrid を 25% 刻みのまま／命令の丸めを消す。
+  試験の書き換え（★(743)・規則を置き換える側ではない・名の付け替えと段の値）：FiscalPopDiscoveryTablesTests:200-209（0.08 が段に乗らない・0.5→段 2 を、新しい段の値＝0.10 が段 2・0.5 は光らない、へ）・PlayHarnessTp1674Tests:52-73（0〜1 へ丸める→段へ丸める）。
+  ソースを走査する番人：RetiredNameRosterTests に行を 1 つ足す（上の旧名の群・SimCore・Runner の許可は 0＝件数の予言 0）。DormantIdentityTests.DormantZeroFields と 00一覧の休眠の器は消さない。
+  数の写し：試験は +新しい試験の数（Tests.Ui に足す）。計器の表の列数・件数は変わらない。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  列の名が変わる：fiscal_s の 1 列 ledgerModernizationPerMonth→ledgerEngineerInvitePerMonth（値は同じ）・treasledger_s の費目の字 Modernization→EngineerInvite（行の値は同じ）。--grown-ok と --removed-tables では通らない（列の改名）＝基準の読み手側の名の読み替え（rd の列名の対応）を合流が渡す。[CallerLineNumber] の鍵：EconomyStep.cs の行数は変えない（注 1 行の書き換え）・World.cs の行の増減なし（名の書き換えは同じ行）。
+  --tests-delta ＝ +足した試験の数（名の替えだけの試験は数が同じ）。
+
+[5] 腕 Z が〈判定: 恒等〉（宣言した名の替わりのほか全ての表がビットで一致）なら採る。

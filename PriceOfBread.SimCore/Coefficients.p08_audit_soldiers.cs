@@ -91,8 +91,8 @@ public sealed partial class Coefficients
     public double PensionOldWeight = 2.5;               // 年金の受益者項：SocialSecurity Pref にブロックの高齢比率×これを加算＝高齢化した国だけ年金が通る（ビスマルク1889型分岐）
     public double LaborMilitancyConcession = 4.0;       // 労働軸（労組容認・時短）への闘争譲歩：資本/旧支配層の反対が大衆闘争度で緩む（参政権SuffrageConcessionと同型）
     public double BourgeoisCoupWeight = 1.5;
-    public double ModernizationOldGuardResist = 0.5;  // 旧支配層の政治力シェア1.0あたり近代化投資が止まる割合（免許・検地・認可を握るのが旧支配層）
-    public double ModernizationCostGdpShare = 1.0;   // frac/(1-frac) に掛かる係数
+    public double EngineerInviteOldGuardResist = 0.5;  // 旧支配層の政治力シェア1.0あたり近代化投資が止まる割合（免許・検地・認可を握るのが旧支配層）
+    public double EngineerInviteCostGdpShare = 1.0;   // frac/(1-frac) に掛かる係数
     public Share SpreadLiteracyFull = new(0.5);       // 0.5＝読み書きできる者が人口の過半（AI の置き・確証なし）
     public double FascismCrisisSlumpRef = 0.20;   // 恐慌の物差し＝GDPドローダウンがこれで満額（0.20＝−20%＝史実の大恐慌級）＝ファシズムの発見の必要性（危機）
     public Share FascismCrisisLeftRef = new(0.30);    // 左派の脅威の物差し＝社会主義＋共産主義のシェアがこれで満額＝同上
