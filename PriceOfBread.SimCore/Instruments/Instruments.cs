@@ -230,7 +230,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
         public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
-        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
+        public System.IO.StreamWriter? Lux; public bool LuxHeader; public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -1725,7 +1725,7 @@ public static partial class Instruments
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
-            FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
+            FslotFold(sk, seed, w, q); LuxFold(sk, seed, w, q, picked);                     // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1887,7 +1887,7 @@ public static partial class Instruments
         sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
-        sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
+        sk.Lux?.Dispose(); sk.Lux = null; sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Slotw?.Dispose(); sk.Slotw = null;   // (2143) c324sw
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
