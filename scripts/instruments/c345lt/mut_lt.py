@@ -1,12 +1,12 @@
 """(2233) c345lt 突然変異と、関税 0・負・正の指紋の比べ。
 使い方：python -I -X utf8 mut_lt.py <使い捨ての木（この枝）> <着手前のコミット> <隔離ビルドの道> <突然変異の表> <指紋の試験 .cs> <指紋の表>
-使い捨ての木の SimCore へ 1 つずつ入れ、SellerTariffReachTests（13 件）と廃止の名簿の走査（1 件）を回し、赤の組を予言と突き合わせる。muold は SimCore だけを着手前のコミットへ戻す。"""
+使い捨ての木の SimCore へ 1 つずつ入れ、SellerTariffReachTests（16 件）と廃止の名簿の走査（1 件）を回し、赤の組を予言と突き合わせる。muold は SimCore だけを着手前のコミットへ戻す。"""
 import os, re, subprocess, sys
 T, OLD, ART, OUT, BITS, BOUT = sys.argv[1:7]; ONLYBITS = len(sys.argv) > 7   # 7 つ目に何か渡すと指紋の比べだけ
 B = 'PriceOfBread.SimCore/BilateralMarket.cs'
 F = ' * Math.Max(0, 1.0 - Math.Max(0, tar[{n}]) * Math.Max(0, tar[{n}]))'
 L = 'if (tr[t].access <= 1e-12) continue;'; D = 'sellAccB = tr[snA].access;'; G = '    private const int RolloverGuardMax = 400;'
-OLDSET = ['G1(1)', 'G2(0.95)', 'G2(1)', 'G3(1)']
+OLDSET = ['G1(1)', 'G2(0.95)', 'G2(1)', 'G3(1)', 'G8(0.5)', 'G8(0.8)']
 MUT = [('mu0 対照（字を変えない）', None, []),
        ('mu1 因子を成約だけに戻す', (D, 'sellAccB = tr[snA].access' + F.format(n='siA') + ';'), OLDSET),
        ('mu2 因子を売り手の一覧だけに戻す', (L, 'if (tr[t].access' + F.format(n='tr[t].nation') + ' <= 1e-12) continue;'), ['G1(1)', 'G2(1)', 'G3(1)']),
@@ -27,7 +27,7 @@ def run():
         n += 1; a = re.search(r'own: ([-0-9.]+)', m[2])
         k = 'G6' if m[2].startswith('廃止') else m[2][:2] + (f'({float(a[1]):g})' if a else '')
         if m[1] == '失敗': red.append(k)
-    assert n == 14, (n, o[-900:])
+    assert n == 17, (n, o[-900:])
     msg = [' '.join(x.split())[:110] for x in re.findall(r'エラー メッセージ:\s*\n((?:(?!\s*スタック トレース).*\n){1,3})', o)]
     return sorted(red), n, ' ／ '.join(msg[:4])
 rows = []

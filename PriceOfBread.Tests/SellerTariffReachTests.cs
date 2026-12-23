@@ -15,8 +15,8 @@ public class SellerTariffReachTests
     static bool OrdinaryGood(Good g) => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
         && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0;
 
-    /// <summary>2 国の盤：<paramref name="sells"/> が真の州だけが安く在庫が厚い・<paramref name="buys"/> が真の州だけが在庫 0 で需要が深い・ほかの州は需要も在庫も 0。清算を 1 回だけ回す。</summary>
-    static (MultiNationSim Sim, int Good) Clear(double tariffGenoa, double tariffTuscany, double buyerPrice, Func<Region, bool> sells, Func<Region, bool> buys)
+    /// <summary>2 国の盤：<paramref name="sells"/> が真の州だけが安く在庫が厚い・<paramref name="buys"/> が真の州だけが在庫 0 で需要が深い・ほかの州は需要も在庫も 0。清算を 1 回だけ回す。<paramref name="capGenoaQty"/> が正なら、ジェノヴァの運べる量をその個数に絞り、ほかの財の在庫を 0 にして潜在量をこの財だけにする。</summary>
+    static (MultiNationSim Sim, int Good) Clear(double tariffGenoa, double tariffTuscany, double buyerPrice, Func<Region, bool> sells, Func<Region, bool> buys, double capGenoaQty = 0)
     {
         var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
         sim.Coef.ClearingIdleSearchQuarters = 1;
@@ -38,6 +38,13 @@ public class SellerTariffReachTests
                 else if (buys(r)) { m.Price = buyerPrice * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 5000; m.LastProduced = 0; }
                 else { m.Price = 0.5 * wp; m.Stock = 0; m.TargetStock = 0; m.LastDemand = 0; m.LastProduced = 0; }
             }
+        }
+        if (capGenoaQty > 0)
+        {
+            var w = sim.Nations[0].World; w.ShipCapacity = capGenoaQty * Catalog.TransportWeight(g);
+            foreach (var r in w.Regions) r.PortCapacity = 0;
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var o in r.Markets)
+                if (!ReferenceEquals(o, r.Markets[g])) { o.Stock = o.TargetStock = o.LastDemand = o.LastProduced = o.LastExport = o.LastImport = o.PrevExport = o.PrevImport = o.LastShortage = 0; }
         }
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         return (sim, g);
@@ -97,5 +104,19 @@ public class SellerTariffReachTests
         }
         Assert.Equal(Surplus, Import(0.0), 6);
         Assert.Equal(0.0, Import(1.0));
+    }
+
+    /// <summary>G8：運べる量が 50 個しか無い売り手の州でも、運びたい量（潜在量）は余りの全部 400 個。旧の因子は関税 0.5 で 300 個・0.8 で 144 個に小さく書き、港の拡張と商船の目標が混雑を見落としていた。</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(0.5)]
+    [InlineData(0.8)]
+    public void G8_運べない量も自国の関税に依らず余りの全部を数える(double own)
+    {
+        var (sim, g) = Clear(own, 0, 2.0, r => r.Name == "ジェノヴァ", r => r.Name == "リヴォルノ", capGenoaQty: 50);
+        var s = sim.Nations[0].World.Regions[0];
+        Assert.Equal(50.0, s.Markets[g].LastExport, 6);   // 前提：容量が縛っている（量は関税に依らず 50）
+        Assert.Equal(Surplus, s.LastTradePotential / Catalog.TransportWeight(g), 6);
+        Assert.Equal(50.0 / Surplus, s.LastTradeThrottle, 9);
     }
 }
