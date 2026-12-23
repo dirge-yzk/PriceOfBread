@@ -53,3 +53,26 @@
   ① 受諾の文・関税の注・通貨の字  ② 門の額と不足（LegitimacyCovers・StockReason・MoveSpeed・StepInfo・ShortText・StageGate・LawView の削除・報告の GateText・PoliticalCapitalText）
   ③ 軍事費の割り当て 2 本と予測（Military.cs・Simulation.cs・FiscalTables.cs）  ④ 兵と器と議会の行（PlayHarness.cs・PlayFacts.cs）
   「型の見直し」＝本体の足す順と括弧は変えない（Move の式・Simulation の州の輪）。
+
+[7] 突然変異の結果（項目ごとのコミットの後・全て赤）
+  甲1：RED　GateCostTextTests.段の法の予告の2つの数は施行の後の使った量と今期の請求の増分と同じ ／ GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない ／ PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける
+  甲2：RED　PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける
+  甲3：RED　PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける ／ ReformPathTests.D3_壁の一歩が正統性で止まると理由は正統性が不足_在庫の不足と別の文言_可否は不変
+  甲4：RED　GateCostTextTests.教育費を3段から0段へ下げる計は1段の3倍 ／ GateCostTextTests.率の軸の可否は_Moveが動くかと一致し_不足の量を足すと動き_その9割では動かない ／ GateCostTextTests.率の軸の額は手で書いた式と一致する_協力度が負で議会の統制がある盤 ／ GateCostTextTests.総動員の軍事費は押す予算を掛けない_戦時の盤
+  甲5：RED　GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない
+  甲6：RED　GateCostTextTests.率の軸の可否は_Moveが動くかと一致し_不足の量を足すと動き_その9割では動かない
+  甲7：RED　GateCostTextTests.率の軸の額は手で書いた式と一致する_協力度が負で議会の統制がある盤
+  甲8：RED　GateCostTextTests.総動員の軍事費は押す予算を掛けない_戦時の盤
+  甲9：RED　GateCostTextTests.教育費を3段から0段へ下げる計は1段の3倍
+  甲13：RED　GateCostTextTests.政治資本の文は小数1桁_残り18点6を19と丸めない
+  甲14：RED　GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない
+  甲12：RED　GateCostTextTests.軍事費の予測は給与_陸_海_幹部の和(envelope: ／ GateCostTextTests.陸の余りは海へ回らない_陸と海を足してから切らない
+  甲11：RED　PlayHarnessTp25Tests.軍事費の額の行は払える率を掛けた給与と兵千人あたりと装備を言う
+  甲10：RED　PlayHarnessTp25Tests.関税の注は丸めて0になる偏りで出さない(bias:
+
+[8] 設計から外れた所（実装で決めた物）
+  - 率の軸の〈計〉と〈正統性 −〉は整数（×100 の F0）。四半期の額と不足の量だけ、1 未満は小数 2 桁の切り上げ（設計の〈関税 計 1〉の例＝0.975 が 1 になる形に合わせた）。
+  - 段の法の可否は GateInfo のまま（G＝N）。理由の字だけ StockReason に替えた。GateInfo は GatePrefix（前提・後退不能・賛成）＋在庫の門に割った（式と順は同じ）。
+  - 関税の 1 段の幅は Government.TariffScreenStep＝0.25（設計の〈AI の推奨・確認待ち〉）。
+  - 軍事費の予測の幹部の必要額は Military.SoldierCashPayFull（本体の cashFull と同じ和）×MilitaryCadrePayRatio。
+  - 画面は起動していない＝〈画面は未確認〉。
