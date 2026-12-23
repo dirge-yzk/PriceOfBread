@@ -54,6 +54,19 @@ public class NationModelTests
         }
     }
 
+    /// <summary>清の開幕の聖職者は約 100 万人（助走の前・全ての州の和）。旧データは貴族の欄の既定の 4 割＝560 万人で、人口の 1.6%（史実は約 0.2〜0.4%＝元の文献は未確認）だった。助走の後は約 166 万人になる（種 1・助走の間に約 60 万人が入る）。
+    /// 減らした分は農民に置く＝貴族・使用人（貴族と資本家の人数から出る）・総人口は前と同じ。期待は手で書いた数（千人・差 1 千人まで）。</summary>
+    [Fact]
+    public void 清の開幕の聖職者は約100万人_貴族と使用人と総人口は前と同じ()
+    {
+        var pops = new Simulation(WorldData.ByName("清").ToScenario(1), new NullAgent()).World.Regions.SelectMany(r => r.Pops).ToArray();
+        double Of(int classId) => pops.Where(p => p.ClassId == classId).Sum(p => p.Size);
+        Assert.InRange(Of(PopClass.Clergy), 999, 1001);
+        Assert.InRange(Of(PopClass.Noble), 8399, 8401);
+        Assert.InRange(Of(12), 10399, 10401);   // 使用人
+        Assert.InRange(pops.Sum(p => p.Size), 343199, 343201);
+    }
+
     /// <summary>★作者裁定 2026-09-27 E9：同じ土地を州と抽象標的の植民地に二重に登録しない（旧＝日本の州「蝦夷地」と抽象標的「蝦夷地」の住民50万人）。
     /// 蝦夷地は日本の州1つで全体を表す。</summary>
     [Fact]

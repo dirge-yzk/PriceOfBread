@@ -1,0 +1,26 @@
+// (2223) c343cg の一度きりの書き出し（常設の試験ではない・mut_cg.py が使い捨ての木の PriceOfBread.Tests/ へ置く）：
+// 全ての国の開幕（助走の前・種 1）の、州ごと層ごとの人数をビットで書き出す。書き先は環境変数 POB_CG_DUMP。
+using System;
+using System.IO;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+public class OpeningDumpTests
+{
+    [Fact]
+    public void 開幕の人数を書き出す()
+    {
+        using var f = new StreamWriter(Environment.GetEnvironmentVariable("POB_CG_DUMP")!);
+        foreach (var n in WorldData.Nations())
+        {
+            var w = new Simulation(WorldData.ByName(n.Name).ToScenario(1), new NullAgent()).World;
+            for (int r = 0; r < w.Regions.Count; r++)
+                for (int i = 0; i < w.Regions[r].Pops.Count; i++)
+                {
+                    var p = w.Regions[r].Pops[i];
+                    f.Write($"{n.Name}\t{r}\t{i}\t{p.ClassId}\t{BitConverter.DoubleToInt64Bits(p.Size):x16}\t{p.Size:R}\t{w.Regions[r].ArableLand:R}\t{p.Savings.Value:R}\n");
+                }
+        }
+    }
+}
