@@ -27,12 +27,12 @@ public class ForcedExitEmptyPopSxTests
         foreach (var p in r.Pops)
         {
             if (p.IsSoldier) { s ??= p; continue; }
-            p.Size = 0; p.EarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
+            p.Size = 0; p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
             if (p.ClassId == c.SoldierRecruitClassA) a ??= p;
             else if (p.ClassId == c.SoldierRecruitClassB) b ??= p;
         }
         Assert.True(s is not null && a is not null && b is not null, "前提：首都に兵・徴募の階級 A・B の POP");
-        s!.Size = soldierSize; s.EarnedPerMonth = new MoneyPerMonth(0);
+        s!.Size = soldierSize; s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0);
         s.UnemploymentRate = new Share(u); s.UnemploymentEma = new Share(u);
         Assert.Equal(war, w.AtWarNow);
         return new Board(sim, w, r, c, s, a!, b!);
@@ -88,7 +88,7 @@ public class ForcedExitEmptyPopSxTests
         var b = Make(100, 1, war: true);
         b.B.Size = 50;                                          // 大きさ＞0 の候補（所得 0・失業 0）
         Assert.True(SizedCandidates(b) >= 1, "前提：大きさ＞0 の候補がある州");   // (1490)
-        b.A.EarnedPerMonth = new MoneyPerMonth(1.0);            // 効かない仕掛け（反証の低 1）：源が兵なので JobIncome は perWorker 枝＝大きさ 0 の A は inc 0。大きさ 0 を輪で競わせる形（μ10）が赤になるのは、inc がどれも 0 の時に添字の順で A が先に選ばれるため
+        b.A.EarnedPerMonth = b.A.LastEarnedPerMonth = new MoneyPerMonth(1.0);            // 効かない仕掛け（反証の低 1）：源が兵なので JobIncome は perWorker 枝＝大きさ 0 の A は inc 0。大きさ 0 を輪で競わせる形（μ10）が赤になるのは、inc がどれも 0 の時に添字の順で A が先に選ばれるため
         var x = Step(b);
         Assert.True(Math.Abs(x.Lost - Flow) <= 1e-9, $"兵の減り {x.Lost:R} が手の流れ {Flow} と違う");
         Assert.True(b.A.Size <= 1e-12, $"候補がある州で大きさ 0 の A へ流れた（{b.A.Size:R}）");

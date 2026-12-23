@@ -6,9 +6,9 @@ using Xunit.Abstractions;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(868) c72tc 輸入の払い手の試験の盤面（TradeClearingTests.月の清算は…）と cearn_s の末尾 2 列（importOldRuleBudgetStartPerQuarter・importBudgetExcessMaxPerClearing）の番人。
+/// <summary>(868) c72tc 輸入の払い手の試験の盤面（TradeClearingTests.月の清算は…）と cearn_s の列 importBudgetExcessMaxPerClearing（(2237) importOldRuleBudgetStartPerQuarter は消した）の番人。
 /// 事前登録 measurements/m868_20261106_prereg_tc.txt [3][4][6]。期待は計器と別の出所（試験が自分で置いた額から手で計算）から作る。
-/// ⚠突然変異（measurements/m868_20261106/mutation_868.txt）：M2 旧の規則の手形の枝（債務 0 の商人は +∞）を外す→「旧の規則の予算」が赤／M3 清算ごとの超過を四半期の和に戻す（清算の頭で清算内の払いを 0 に戻さない）→「超過は清算ごとの最大」が赤。</summary>
+/// ⚠突然変異（measurements/m868_20261106/mutation_868.txt）：M3 清算ごとの超過を四半期の和に戻す（清算の頭で清算内の払いを 0 に戻さない）→「超過は清算ごとの最大」が赤。</summary>
 [Collection("Instruments")]
 public class TradeClearingBoardTests(ITestOutputHelper output)
 {
@@ -34,24 +34,19 @@ public class TradeClearingBoardTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void 旧の規則の予算は手形の州で無限大_債務のある商人は貯蓄_旗に依らない()
+    public void 枠の列は渡した枠をそのまま足し_返し残しの清算だけを数える()   // (2237) 旧＝〈旧の規則の予算〉の写し（列ごと消した）。計器は本体の枠を引数で受け取る
     {
         var sim = Two();
         var (r, m) = MerchantRegion(sim);
-        {
-            m.Debt = new MoneyStock(0); m.SetSavings(250);
-            var a0 = new Instruments.CearnAcc();
-            Instruments.CearnImportHeadInto(a0, r);
-            Assert.True(double.IsPositiveInfinity(a0.ImpOldBudget), "債務 0 の商人は手形を振り出せる＝旧の規則の予算は +∞");
-            m.Debt = new MoneyStock(5); m.SetSavings(250);
-            var a1 = new Instruments.CearnAcc();
-            Instruments.CearnImportHeadInto(a1, r);
-            Assert.Equal(250.0, a1.ImpOldBudget);
-            m.SetSavings(-3);
-            var a2 = new Instruments.CearnAcc();
-            Instruments.CearnImportHeadInto(a2, r);
-            Assert.Equal(0.0, a2.ImpOldBudget);   // max(0, 貯蓄)
-        }
+        m.Debt = new MoneyStock(0); m.SetSavings(250);
+        var a0 = new Instruments.CearnAcc();
+        Instruments.CearnImportHeadInto(a0, r, double.PositiveInfinity);
+        Assert.True(double.IsPositiveInfinity(a0.ImpBudget)); Assert.Equal(0, a0.BillBlocked);
+        m.Debt = new MoneyStock(5); m.SetSavings(250);   // 貯蓄 250 は枠でない＝渡した 40 だけを足す
+        var a1 = new Instruments.CearnAcc();
+        Instruments.CearnImportHeadInto(a1, r, 40);
+        Instruments.CearnImportHeadInto(a1, r, 2);
+        Assert.Equal(42.0, a1.ImpBudget); Assert.Equal(2, a1.BillBlocked); Assert.Equal(0, a1.BillBlockedDust);
     }
 
     [Fact]
@@ -59,14 +54,14 @@ public class TradeClearingBoardTests(ITestOutputHelper output)
     {
         var sim = Two();
         var (r, m) = MerchantRegion(sim);
-        m.Debt = new MoneyStock(5); m.SetSavings(100);   // 手形でない（債務 ＞0）・人数 ＞1e-12 ＝ 清算の頭の在庫 100（新旧の規則で同じ）
+        m.Debt = new MoneyStock(5); m.SetSavings(100);   // 手形でない（債務 ＞0）・枠 100 を渡す
         var a = new Instruments.CearnAcc();
         Assert.True(double.IsNegativeInfinity(a.ImpExMax), "清算が無ければ未定義（行では nan）");
-        Instruments.CearnImportHeadInto(a, r);   // 清算 1：在庫 100
+        Instruments.CearnImportHeadInto(a, r, 100);   // 清算 1：在庫 100
         Instruments.CearnImportPaidInto(a, 130);   // 払い 130 → 超過 +30
-        Instruments.CearnImportHeadInto(a, r);   // 清算 2：頭で清算 1 を畳む
+        Instruments.CearnImportHeadInto(a, r, 100);   // 清算 2：頭で清算 1 を畳む
         Instruments.CearnImportPaidInto(a, 40);   // 払い 40 → 超過 −60
-        Instruments.CearnImportHeadInto(a, r);   // 清算 3：頭で清算 2 を畳む
+        Instruments.CearnImportHeadInto(a, r, 100);   // 清算 3：頭で清算 2 を畳む
         Instruments.CearnImportFoldInto(a);   // 行を書く前に最後の清算（払い 0 → −100）を畳む
         Assert.Equal(30.0, a.ImpExMax);   // 清算ごとの最大（四半期の和なら 170−100＝70）
     }
@@ -78,14 +73,14 @@ public class TradeClearingBoardTests(ITestOutputHelper output)
         var (r, m) = MerchantRegion(sim);
         m.Debt = new MoneyStock(5); m.SetSavings(100);
         var a = new Instruments.CearnAcc();
-        Instruments.CearnImportHeadInto(a, r);
+        Instruments.CearnImportHeadInto(a, r, 100);
         Instruments.CearnImportSubsidyInto(a, 25);   // 清算の頭の後に国庫の補助が払い手へ入る
         Instruments.CearnImportPaidInto(a, 120);   // 払い 120 ＝ 100＋25 以内
         Instruments.CearnImportFoldInto(a);
         Assert.Equal(-5.0, a.ImpExMax);
         m.Debt = new MoneyStock(0);   // 手形の清算（予算 ∞）は畳まない
         var b = new Instruments.CearnAcc();
-        Instruments.CearnImportHeadInto(b, r);
+        Instruments.CearnImportHeadInto(b, r, double.PositiveInfinity);
         Instruments.CearnImportPaidInto(b, 1e6);
         Instruments.CearnImportFoldInto(b);
         Assert.True(double.IsNegativeInfinity(b.ImpExMax));

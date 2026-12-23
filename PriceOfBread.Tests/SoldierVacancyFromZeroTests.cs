@@ -35,14 +35,14 @@ public class SoldierVacancyFromZeroTests
             var p = r.Pops[i];
             if (p.IsSoldier) { s ??= p; continue; }
             if (Meritocracy.ClassOf(r, i) != 0 || p.Closed) continue;
-            p.EarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0);
+            p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0);
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
             if (p.ClassId == c.SoldierRecruitClassA && p.Size > 1) farm ??= p;
             else if (p.Size > 1 && i != r.InvestorPopIndex && i != r.MerchantPopIndex && i != r.CriminalPopIndex) other ??= p;
         }
         Assert.True(s is not null && farm is not null, "前提：首都に兵士と農民");
         s!.UnemploymentRate = new Share(0);
-        if (zeroSoldier) { s.Size = 0; s.EarnedPerMonth = new MoneyPerMonth(0); }
+        if (zeroSoldier) { s.Size = 0; s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0); }
         // (1826) c246rw 母数の単価＝人力の労働の売れた量×州の値段÷働き盛り＝首都の労働力と農業労働力の値段を同じ比で置き直して〈働き盛り 1 人あたり 3.0〉にする
         double bill = RecruitWageLaborPriceTests.HandBill(r, c), wa = RecruitWageLaborPriceTests.HandPool(r, c).Adults;
         Assert.True(bill > 0 && wa > 0, $"前提：首都の母数の人力の労働の賃金 {bill:R}・働き盛り {wa:R}");
@@ -135,12 +135,12 @@ public class SoldierVacancyFromZeroTests
         Assert.True(b.Soldier.Size > 1 && b.Other is not null, "前提：兵の大きさが正・級 0 の競う職");
         b.W.ConscriptionLaw = ConscriptionLaw.Volunteer;
         foreach (var r in b.W.Regions)
-            foreach (var p in r.Pops) if (p.IsSoldier && !ReferenceEquals(p, b.Soldier)) p.EarnedPerMonth = new MoneyPerMonth(0);   // 他の州の兵の今の所得 0
-        b.Soldier.EarnedPerMonth = new MoneyPerMonth(1000.0 * b.Soldier.Size);   // 首都の兵 1 人の給与 1000
+            foreach (var p in r.Pops) if (p.IsSoldier && !ReferenceEquals(p, b.Soldier)) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0);   // 他の州の兵の今の所得 0
+        b.Soldier.EarnedPerMonth = b.Soldier.LastEarnedPerMonth = new MoneyPerMonth(1000.0 * b.Soldier.Size);   // 首都の兵 1 人の給与 1000
         double perHead = b.Farm.AgeShare(16, 60);
         double seatRead = (Unit + HandCadre(b.W, b.R, b.C)) * HandRate(b.W, b.C, keep: false);   // 大きさ 0 の読みで読んだときの首都の兵 1 人の給与（国の比で薄まる）
         Assert.True(seatRead < 900.0, $"前提：国の比で読むと首都の兵の給与が 900 を下回る盤面（{seatRead:R}）");
-        b.Other!.EarnedPerMonth = new MoneyPerMonth(900.0 * perHead * b.Other.Size);   // 競う職＝兵の今の読みの 0.9 倍（新しい読みより上）
+        b.Other!.EarnedPerMonth = b.Other.LastEarnedPerMonth = new MoneyPerMonth(900.0 * perHead * b.Other.Size);   // 競う職＝兵の今の読みの 0.9 倍（新しい読みより上）
         double flow = 0.01 * b.Farm.Size;
         var x = Route(b, flow, 1e9);
         Assert.True(x.Gain > 0.5 * (x.Gain + x.OtherGain) && x.Gain > 1e-6 * flow,

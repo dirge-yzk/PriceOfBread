@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedMn2237", new Regex(@"\bsc\.Bill\b|\bbool\[\]\??\s+Bill\b|\bImpOldBudget\b|importOldRuleBudgetStartPerQuarter", RegexOptions.Compiled), "2026-12-24", "(2237) c346mn（〈AI の推奨・確認待ち〉）：手形を切れる州の表 ClearScratch.Bill（〈商人の居る州〉と同じ意味になった）と、消えた旗の〈旧の規則の予算〉の写し（計器の欄と cearn_s の列）を消した"),
         ("DeletedRc2225", new Regex(@"\b(ModernizationFrac|ModernizationBudget|ApplyModernizationInvestment|ModernizeReturnShare|ModernizationToRecruit|ModernizationCostGdpShare|ModernizationOldGuardResist|OpeningModernizationFrac|AutoModernizationFrac|ModernizeInvestFrac|ModernizationText)\b|\bTreasuryCat\.Modernization\b", RegexOptions.Compiled), "2026-12-22", "台帳 A140（作者 12-22〈推奨でよい〉）・名簿 200・536・(2225) c343rc：近代化投資の残り物を技師の招聘の名へ（レバー・予算・費目・係数・設備の収益の信号）"),
         ("DeletedLd2232", new Regex(@"\b(GoldStandardRateDiscount|BondRateRepresentationDiscount|PolityBondDiscountText|BondConvMul|BondReprMul|BondRepr|BondGold|convDiscount|reprDiscount)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 98・(2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引を、係数・計器の列・画面の読まれない欄ごと消し、水準を割引の後へ置き直した"),
         ("DeletedLi2228", new Regex(@"\b(PressFactor|CensorshipPressFactor|EliteMultiplier|EmergentElite|EliteBreakdownLine|Elite)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 265・(2228) c344li：報道の法と教育の法が投資の吸収に掛かる倍率と、平均の識字の写しだった World の欄（書き手・建国の写し・報告の 2 行）を消した"),
@@ -350,5 +351,19 @@ public class RetiredNameRosterTests
         string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
         Assert.DoesNotContain("peasantSubsistence", json);
         Assert.NotEmpty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceShare", all));   // 対照：反射が欄を見つけられる
+    }
+    /// <summary>(2237) c346mn G12：手形を切れる州の表 Bill・旧の規則の予算 ImpOldBudget・cearn_s の列 importOldRuleBudgetStartPerQuarter が型と見出しに戻っていない。
+    /// 突然変異＝作業欄 Bill を戻す・計器の欄と列を戻す → 赤。対照＝同じ型と見出しに今の枠（Budget・ImpBudget・importBudgetStartPerQuarter）が見つかる。</summary>
+    [Fact]
+    public void 手形の州の表と旧の規則の予算の欄と列が戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        var sc = typeof(PriceOfBread.SimCore.InternationalMarket).GetNestedType("ClearScratch", all)!;
+        Assert.NotNull(sc);
+        var acc = typeof(PriceOfBread.SimCore.Instruments).GetNestedType("CearnAcc", all)!;
+        Assert.NotNull(acc);
+        string[] h = PriceOfBread.SimCore.Instruments.CearnHeaderText.Split('\t');
+        Assert.Empty(sc.GetMember("Bill", all)); Assert.Empty(acc.GetMember("ImpOldBudget", all)); Assert.DoesNotContain("importOldRuleBudgetStartPerQuarter", h);
+        Assert.NotEmpty(sc.GetMember("Budget", all)); Assert.NotEmpty(acc.GetMember("ImpBudget", all)); Assert.Contains("importBudgetStartPerQuarter", h);   // 対照
     }
 }
