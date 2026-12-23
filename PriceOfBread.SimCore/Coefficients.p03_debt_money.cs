@@ -30,7 +30,7 @@ public sealed partial class Coefficients
     // --- メリトクラシー・昇格（教育2段階の社会的上昇）---
     public double MeritGroupWeight = 0.8;        // 近代的利益団体の勢力割合がメリトクラシー値に効く重み
     public RatePerQuarter PromotionSpeedPerQuarter = new(0.04);         // 教育済みPOPが上の階級へ昇る速さ（M×識字×これ）
-    public Share ReligiousProfessionShare = new(0.05); // 宗教教育下の技師・教師・医者への昇格係数（神学校は技師をほぼ再生産できない＝世俗水路。官僚は例外）
+    public Share ReligiousProfessionShare = new(0.05); // 宗教教育下の技師・医者・研究者への昇格係数（教師は読まない・神学校は技師をほぼ再生産できない＝世俗水路。官僚は例外）
     public double PromotionPremium = 1.5;        // 〔例外 ② A101〕入りと出の点の倍率。転職に要る給与倍率（機会費用＋資格取得の壁＝現状維持バイアス。雇用枠は廃止＝職の需給は給与が表現する）
     public RatePerQuarter JobSearchRatePerQuarter = new(0.025);         // 同階級のもっともマシな職へ資格（識字×近代エリートの就学）の按分で転職し、駄目なら1段下の最良職へ降格
     public double JobPoolTemperature = 0.15;   // MigrationTemperature と同じ値

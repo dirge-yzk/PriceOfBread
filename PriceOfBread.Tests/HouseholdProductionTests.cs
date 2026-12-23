@@ -87,8 +87,9 @@ public class HouseholdProductionTests
                 regions++;
                 int first = r.Producers.FindIndex(p => p.RecipeName == "家内工業");
                 Assert.True(first > 0, "手仕事の行が無い／先頭にある");
-                // 手仕事の行は既存の行の後ろ（先頭の個体〔FindProducer の規約〕は変わらない）＝最初の手仕事の行より後ろは全て手仕事の行
-                Assert.All(r.Producers.Skip(first), p => Assert.Equal("家内工業", p.RecipeName));
+                // 手仕事の行は既存の行の後ろ（先頭の個体〔FindProducer の規約〕は変わらない）＝最初の手仕事の行より後ろは、末尾の〈教会の学校〉1 行（(2213) 台帳 A148）を除いて全て手仕事の行
+                Assert.Equal("教会の学校", r.Producers[^1].RecipeName);
+                Assert.All(r.Producers.Skip(first).SkipLast(1), p => Assert.Equal("家内工業", p.RecipeName));
             }
         Assert.True(regions > 10, "前提が崩れた：州が少ない");
     }

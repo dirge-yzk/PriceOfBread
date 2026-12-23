@@ -1,0 +1,93 @@
+突然変異	予言の赤	見た赤	予言の赤が全部あるか	件数
+mu0 対照（字を変えない）	無し	無し	はい	成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu1 月次の差し替えを戻す（1 行を法で替える）	ア カ	ア イ ウ オ カ キ	はい	失敗!   -失敗:    11、合格:     3、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2 聖職者の費用を 0.4 に	イ ウ	イ ウ	はい	失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu3 昇格の門だけ教師に法の水路を戻す	エ	エ	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu4 職探しの門だけ教師に法の水路を戻す	エ	エ	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu5 〈教育なし〉で生産性 0 を戻す	カ キ	ア カ キ	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu6 出の法の条件を戻す	ク	ク	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu7 昇格した植民地の州に聖職者の行を足さない	ア	ア	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu8 入りの法の門を外す	ク	ク	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu9 費用を月ごとに割り直す（÷＝の形）	イ	イ ウ オ キ	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+ct1 対照：識字の速さを法で同じにし (カ) の幅を 0 に	無し	無し	はい	成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+ct2 対照：(カ) の幅だけ 0 に	カ	カ	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前のコミット（何もしない実装）	ア ウ エ カ キ ク	ア イ ウ エ オ カ キ ク	はい	失敗!   -失敗:    14、合格:     0、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文（試験ごとに 1 件）
+## mu0 対照（字を変えない）
+
+## mu1 月次の差し替えを戻す（1 行を法で替える）
+ア_教育の法のどの段でも全て：None 1 か月の後 パリ：教育の行が 1 件
+ア_昇格した植民地の州にも2：System.InvalidOperationException : Sequence contains no matching element
+イ_二つの行の1人あたりの費：System.InvalidOperationException : Sequence contains no matching element
+ウ_値段が聖職者の費用を下回：System.InvalidOperationException : Sequence contains no matching element
+オ_二つの行の売上の和は売れ：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: None, to: Public)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Public, to: None)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Public, to: Religious)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Religious, to: Public)：System.InvalidOperationException : Sequence contains no matching element
+キ_教育なしの法でも教育の産：System.InvalidOperationException : Sequence contains no matching element
+キ_聖職者の生産性が0でも数：System.InvalidOperationException : Sequence contains no matching element
+## mu2 聖職者の費用を 0.4 に
+イ_二つの行の1人あたりの費：Assert.Equal() Failure: Values differ Expected: 1 Actual:   0.40000000000000002
+ウ_値段が聖職者の費用を下回：Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.5 (rounded from 0.5) Actual:   1 (rounded from 1)
+## mu3 昇格の門だけ教師に法の水路を戻す
+エ_教師の入りはどの法でも公(promotion: True)：昇格の道：Religious の教師の入り 0.3026410185917996・公教育 6.052820371836162
+## mu4 職探しの門だけ教師に法の水路を戻す
+エ_教師の入りはどの法でも公(promotion: False)：職探しの道：Religious の教師の入り 0.4108373563061605・公教育 8.216747126123494
+## mu5 〈教育なし〉で生産性 0 を戻す
+ア_教育の法のどの段でも全て：Assert.Equal() Failure: Values differ Expected: 5 Actual:   0
+カ_法を替えた月に二つの行の(from: None, to: Public)：江戸 教師の能力：替えない盤 0・替えた盤 37.926376499376715
+カ_法を替えた月に二つの行の(from: Public, to: None)：江戸 教師の能力：替えない盤 47.58742153957108・替えた盤 0
+キ_教育なしの法でも教育の産：教育の産出 0・教師 0
+## mu6 出の法の条件を戻す
+ク_貧しい聖職者はどの法でも：Assert.Equal() Failure: Values are not within 9 decimal places Expected: -0.0040000000000000001 (rounded from -0.0040000000000000001) Actual:   0 (rounded from 0)
+## mu7 昇格した植民地の州に聖職者の行を足さない
+ア_昇格した植民地の州にも2：2 か国 ジャマイカ：教育の行が 1 件
+## mu8 入りの法の門を外す
+ク_貧しい聖職者はどの法でも：None の豊かな聖職者の入り 0.036115990241481155
+## mu9 費用を月ごとに割り直す（÷＝の形）
+イ_二つの行の1人あたりの費：Assert.Equal() Failure: Values differ Expected: 1 Actual:   15.625
+ウ_値段が聖職者の費用を下回：Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.5 (rounded from 0.5) Actual:   0 (rounded from 0)
+オ_二つの行の売上の和は売れ：前提：片方が作っていない
+キ_聖職者の生産性が0でも数：Assert.Equal() Failure: Values differ Expected: 0.40000000000000002 Actual:   Infinity
+## ct1 対照：識字の速さを法で同じにし (カ) の幅を 0 に
+
+## ct2 対照：(カ) の幅だけ 0 に
+カ_法を替えた月に二つの行の(from: None, to: Public)：江戸 教師の人数：替えない盤 9.58548937882718・替えた盤 9.58548909471363
+カ_法を替えた月に二つの行の(from: Public, to: None)：江戸 教師の人数：替えない盤 9.53037147330693・替えた盤 9.53037170867921
+カ_法を替えた月に二つの行の(from: Public, to: Religious)：江戸 教師の人数：替えない盤 9.53037147330693・替えた盤 9.53037152134209
+カ_法を替えた月に二つの行の(from: Religious, to: Public)：江戸 教師の人数：替えない盤 9.583660170401824・替えた盤 9.583660116703719
+## muold 着手前のコミット（何もしない実装）
+ア_教育の法のどの段でも全て：None 開幕 パリ：教育の行が 1 件
+ア_昇格した植民地の州にも2：2 か国 ロンドン：教育の行が 1 件
+イ_二つの行の1人あたりの費：System.InvalidOperationException : Sequence contains no matching element
+ウ_値段が聖職者の費用を下回：System.InvalidOperationException : Sequence contains no matching element
+エ_教師の入りはどの法でも公(promotion: False)：職探しの道：Religious の教師の入り 0.39285891198812806・公教育 7.857178239762817
+エ_教師の入りはどの法でも公(promotion: True)：昇格の道：Religious の教師の入り 0.2889531689950502・公教育 5.779063379900691
+オ_二つの行の売上の和は売れ：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: None, to: Public)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Public, to: None)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Public, to: Religious)：System.InvalidOperationException : Sequence contains no matching element
+カ_法を替えた月に二つの行の(from: Religious, to: Public)：System.InvalidOperationException : Sequence contains no matching element
+キ_教育なしの法でも教育の産：System.InvalidOperationException : Sequence contains no matching element
+キ_聖職者の生産性が0でも数：System.InvalidOperationException : Sequence contains no matching element
+ク_貧しい聖職者はどの法でも：Assert.Equal() Failure: Values are not within 9 decimal places Expected: -0.0040000000000000001 (rounded from -0.0040000000000000001) Actual:   0 (rounded from 0)
+
+【追加（後半・反証役の点検の後・木 c7afc71a4 の写し）】
+突然変異	予言の赤	見た赤	予言の赤が全部あるか	件数
+mu0 対照（字を変えない）	無し	無し	はい	成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+mu10 2 行を残し、宗教教育で教師・公教育と義務教育で聖職者の生産性を 0 に	カ	ア イ ウ オ カ	はい	失敗!   -失敗:     8、合格:     6、スキップ:     0、合計:    14、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文（試験ごとに 1 件）
+## mu0 対照（字を変えない）
+
+## mu10 2 行を残し、宗教教育で教師・公教育と義務教育で聖職者の生産性を 0 に
+ア_教育の法のどの段でも全て：Assert.Equal() Failure: Values differ Expected: 5 Actual:   0
+イ_二つの行の1人あたりの費：Assert.Equal() Failure: Values differ Expected: Tuple (5, 2) Actual:   Tuple (0, 2)
+ウ_値段が聖職者の費用を下回：Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.5 (rounded from 0.5) Actual:   NaN (rounded from NaN)
+オ_二つの行の売上の和は売れ：前提：片方が作っていない
+カ_法を替えた月に二つの行の(from: None, to: Public)：江戸 聖職者の能力：替えない盤 376.031287471032・替えた盤 0
+カ_法を替えた月に二つの行の(from: Public, to: None)：江戸 聖職者の能力：替えない盤 0・替えた盤 375.8371178018837
+カ_法を替えた月に二つの行の(from: Public, to: Religious)：江戸 教師の能力：替えない盤 45.85421049804193・替えた盤 0
+カ_法を替えた月に二つの行の(from: Religious, to: Public)：江戸 教師の能力：替えない盤 0・替えた盤 37.78843475510618

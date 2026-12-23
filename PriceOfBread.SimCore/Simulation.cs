@@ -486,22 +486,23 @@ public sealed class Simulation
 
         // 身分・階級（代表スケール 1単位＝1000人・計≈28,000＝人口2800万）。識字は階級で大差。
         var nobility     = new Pop { ClassId = 0, ClassName = "貴族",       IsUrban = false, Size = 300,   Savings = new MoneyStock(900_000),   Literacy = 0.95, Closed = true };       // 世襲＝移民しない
-        var clergy       = new Pop { ClassId = 6, ClassName = "聖職者",     IsUrban = false, Size = 200,   Savings = new MoneyStock(600_000),   Literacy = 0.92, Closed = true };       // 宗教学校の教育を算出（世俗化で没落）
+        var clergy       = new Pop { ClassId = 6, ClassName = "聖職者",     IsUrban = false, Size = 200,   Savings = new MoneyStock(600_000),   Literacy = 0.92, Closed = true };       // 教会の学校の教育を算出
         var peasant      = new Pop { ClassId = 1, ClassName = "農民",       IsUrban = false, Size = 20000, Savings = new MoneyStock(4_000_000), Literacy = 0.15 };   // 食料の多くを自給（(2104) c315ss 自給の量は月ごとに畑の時間から＝割合の基準は消した）
         var worker       = new Pop { ClassId = 2, ClassName = "工場労働者", IsUrban = true,  Size = 4200,  Savings = new MoneyStock(1_260_000), Literacy = 0.40 };   // 労働力を算出し工場に売る
         var bourgeois    = new Pop { ClassId = 3, ClassName = "資本家",     IsUrban = true,  Size = 2500,  Savings = new MoneyStock(8_000_000), Literacy = 0.80, IsModernElite = true };   // 深い連鎖の投資元手（§8較正までのバッファ）
         var engineer     = new Pop { ClassId = 4, ClassName = "技師",       IsUrban = true,  Size = 520,   Savings = new MoneyStock(416_000),   Literacy = 0.85, IsModernElite = true };  // 工場の生産性（近代エリート）
-        var teacher      = new Pop { ClassId = 7, ClassName = "教師",       IsUrban = true,  Size = 112,   Savings = new MoneyStock(89_600),    Literacy = 0.92, IsModernElite = true };  // 公教育の教育を算出
+        var teacher      = new Pop { ClassId = 7, ClassName = "教師",       IsUrban = true,  Size = 112,   Savings = new MoneyStock(89_600),    Literacy = 0.92, IsModernElite = true };  // 教育を算出
         var bureaucrat   = new Pop { ClassId = 8, ClassName = "官僚",       IsUrban = true,  Size = 98,    Savings = new MoneyStock(78_400),    Literacy = 0.92, IsModernElite = true };  // 行政を算出
         var doctor       = new Pop { ClassId = 9, ClassName = "医者",       IsUrban = true,  Size = 70,    Savings = new MoneyStock(56_000),    Literacy = 0.92, IsModernElite = true };  // 医療を算出
         var merchant     = new Pop { ClassId = 10, ClassName = "商人",      IsUrban = true,  Size = 500,   Savings = new MoneyStock(750_000),   Literacy = 0.70, IsModernElite = true };  // 流通マージン＋貿易の仲立ち
         var artisan      = new Pop { ClassId = 11, ClassName = "職人", IsUrban = true,  Size = 1500,  Savings = new MoneyStock(1_050_000), Literacy = 0.45 };  // 手工業の自営（ギルド）。※この試験世界は銀行なし＋工場が成熟済＝初日から競争に負けるため、世紀を生き延びる蓄え（700/人）を持たせる
 
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, clergy, teacher, bureaucrat, doctor, merchant, artisan };
-        int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8);
+        AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8);
         AddAdvancedProducers(producers, pops, engineerIdx: 4, workerIdx: 2, ownerIdx: 3, new Coefficients());   // 高度労働力（技師）＋石油火力
         AddArtisanProducers(producers, artisanIdx: pops.Count - 1);   // 職人の工房（工場との並存レシピ）
         AddAlternateRecipes(producers, new Coefficients());   // AddAlternateRecipes〔履歴 Simulation.cs#35〕
+        AddChurchSchool(producers, clergyIdx: 5, new Coefficients());
         return [new Region
         {
             Id = 0, Name = "フランス本土",
@@ -511,7 +512,6 @@ public sealed class Simulation
             MeritFromIndex = 2,           // メリトクラシー昇格：都市労働者 →
             MeritToIndex = 4,             //   専門職・技師（識字が高いほど・M が高いほど昇る）
             ClergyPopIndex = 5, TeacherPopIndex = 6, BureaucratPopIndex = 7, DoctorPopIndex = 8, MerchantPopIndex = 9, ArtisanPopIndex = 10,
-            EducationProducerIndex = eduIdx,
             Goods = goodsList,
             Pops = pops,
             Producers = producers,
@@ -735,7 +735,7 @@ public sealed class Simulation
         // 貴族は頭数が少ない（英108K vs 資本家2,100K）。〔履歴 Simulation.cs#65〕
         var lit = ClassLiteracy(cfg, coef);   // lit〔履歴 Simulation.cs#66〕
         var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000, closed: true);
-        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
+        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000, closed: true);   // 教会の学校の教育を算出。教会領も土地＝貴族と同じ倍率
         var peasant      = MkPop(1, "農民",       false, cfg.Peasant * share,      lit[2], 200);
         var worker       = MkPop(2, "工場労働者", true,  cfg.Worker * share,       lit[3], 300);
         var bourgeois    = MkPop(3, "資本家",     true,  cfg.Bourgeois * share,    lit[4], 3200, modern: true);
@@ -774,13 +774,14 @@ public sealed class Simulation
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, soldier, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant };
         // 研究者POPは resFrac>0 の時だけ足す。〔履歴 Simulation.cs#73〕
         if (resFrac > 0) pops.Add(researcher);
-        int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9);
+        AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9);
         // #12 家事奉仕の生産者：家事使用人(index12)が算出し富裕層が雇う（兵力と同型＝pop自身が役務を売り収入を得る）。
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = servant.Size * 0.5, MarginalCost = 0.3, LaborPopIndex = 12, OwnerPopIndex = 12, RentShare = default });
         AddAdvancedProducers(producers, pops, engineerIdx: 4, workerIdx: 2, ownerIdx: 3, coef);   // 高度労働力（技師）＋石油火力
         AddArtisanProducers(producers, artisanIdx: 11);   // 職人の工房（工場との並存レシピ）。家事使用人を末尾(12)に足したので pops.Count-1 でなく職人の明示index
         // AddAlternateRecipes〔履歴 Simulation.cs#74〕
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#75〕
+        AddChurchSchool(producers, clergyIdx: 6, coef);
         var region = new Region
         {
             Id = id, Name = city, IsPort = p.Coastal, Resources = resources, Culture = culture, Religion = religion,   // TariffInterest は CheckSecession で実利から毎期算出〔履歴 Simulation.cs#76〕
@@ -800,7 +801,6 @@ public sealed class Simulation
             InvestorPopIndex = 3, MeritFromIndex = 2, MeritToIndex = 4,
             ClergyPopIndex = 6, TeacherPopIndex = 7, BureaucratPopIndex = 8, DoctorPopIndex = 9, SoldierPopIndex = 5, MerchantPopIndex = 10, ArtisanPopIndex = 11, ServantPopIndex = 12,
             CriminalPopIndex = AddCriminalPop(pops, coef, worker.Literacy), ResearcherPopIndex = resFrac > 0 ? 13 : -1,   // ★段②：研究者は休眠時 -1＝Meritocracy の昇格先に数えない（POP自体も並んでいない）
-            EducationProducerIndex = eduIdx,
             Goods = goods,
             Pops = pops,
             Producers = producers,
@@ -1061,9 +1061,9 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// 役務の生産者（労働力・教育・医療・行政）を追加し、教育の生産者の添字を返す。〔履歴 Simulation.cs#107〕
+    /// 役務の生産者（労働力・教師の教育・医療・行政）を追加する。〔履歴 Simulation.cs#107〕
     /// </summary>
-    private static int AddServiceProducers(List<Producer> producers, List<Pop> pops, int workerIdx, int peasantIdx, int teacherIdx, int bureaucratIdx, int doctorIdx)
+    private static void AddServiceProducers(List<Producer> producers, List<Pop> pops, int workerIdx, int peasantIdx, int teacherIdx, int bureaucratIdx, int doctorIdx)
     {
         // 労働力：工場労働者が算出。生産性は工場と同じスケール（×FullChainProductivityScale）＝労働供給が工場群の需要と釣り合う。
         producers.Add(new Producer { GoodId = Catalog.LaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[workerIdx].Size * 0.3, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default });
@@ -1078,15 +1078,37 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.LaborId, RecipeName = "水車", Productivity = LaborProductivity * FullChainProductivityScale * 1.1, Output = 0.5, Scale = 0.05, MarginalCost = 0.40, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default });
         // 農業労働力：農民が算出し自家農家（RGO）が買う＝農業も「労働を売る」同一ロジック。農村の留保賃金は都市より安い（都市化の誘因）。
         producers.Add(new Producer { GoodId = Catalog.FarmLaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[peasantIdx].Size * 0.3, MarginalCost = 0.3, LaborPopIndex = peasantIdx, OwnerPopIndex = peasantIdx, RentShare = default });
-        int eduIndex = producers.Count;
-        // 教育：既定＝教師（公教育の生産性）。宗教学校では聖職者に切替（生産性が低い＝少人数しか教えられない＝供給希少）。紙を消費（教材）。〔履歴 Simulation.cs#110〕
-        producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 5.0, Output = 1, MarginalCost = 0.4, LaborPopIndex = teacherIdx, OwnerPopIndex = teacherIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.EducationId].Inputs] });
+        // 教育：教師の学校（書籍を使う）。聖職者の学校は AddChurchSchool の別の行。〔履歴 Simulation.cs#110〕
+        producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 5.0, Output = 1, MarginalCost = SchoolCostPerUnit, LaborPopIndex = teacherIdx, OwnerPopIndex = teacherIdx, RentShare = default, Inputs = [new Input(Catalog.BookId, SchoolMaterialPerUnit)] });
         // 医療：医者が算出（医薬品を消費）。POPが買い、消費が人口扶養力に効く。供給は希少（1789＝富裕層しか医者にかかれない）。
         producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
         // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
         // 生産性は教育5.0/医療4.0/行政3.0＝希少で高価。〔履歴 Simulation.cs#111〕
-        return eduIndex;
+    }
+
+    internal const string ChurchSchoolRecipeName = "教会の学校";
+    private const double SchoolCostPerUnit = 0.4;        // 教師の教育 1 単位の自己費用（参照価格の単位）
+    private const double SchoolMaterialPerUnit = 0.05;   // 教育 1 単位の教材（教師＝書籍・聖職者＝紙）
+
+    /// <summary>(2213) 聖職者の教育 1 単位の自己費用＝1 人の手間が教師と同じになる値（0.4×教師の生産性÷聖職者の生産性・既定 1.0）。係数だけから求める。聖職者の生産性が 0 以下なら教師の値（能力 0＝産出 0）。</summary>
+    private static double ChurchSchoolCost(Coefficients c)
+        => c.ClergyEduProductivity > 0 ? SchoolCostPerUnit * c.TeacherEduProductivity / c.ClergyEduProductivity : SchoolCostPerUnit;
+
+    /// <summary>(2213) 聖職者の学校の行を並びの末尾に足す（どの教育法でも教師の行と並ぶ・台帳 A148）。始まりの産出は 0＝聖職者のいない州で湧かない。</summary>
+    private static void AddChurchSchool(List<Producer> producers, int clergyIdx, Coefficients c)
+        => producers.Add(new Producer { GoodId = Catalog.EducationId, RecipeName = ChurchSchoolRecipeName, Productivity = c.ClergyEduProductivity, Output = 0, MarginalCost = ChurchSchoolCost(c), LaborPopIndex = clergyIdx, OwnerPopIndex = clergyIdx, RentShare = default, Inputs = [new Input(Catalog.PaperId, SchoolMaterialPerUnit)] });
+
+    /// <summary>(2213) 教育の 2 行の生産性と費用を毎月係数から置く（シムを作った後の係数の書き換えが届く）。教育法は読まない＝誰が教えるかは値段と人数で決まる。</summary>
+    private static void SetSchoolRows(Region r, Coefficients c)
+    {
+        foreach (var p in r.Producers)
+        {
+            if (p.GoodId != Catalog.EducationId) continue;
+            bool church = p.LaborPopIndex == r.ClergyPopIndex;
+            p.Productivity = church ? c.ClergyEduProductivity : c.TeacherEduProductivity;
+            p.MarginalCost = church ? ChurchSchoolCost(c) : SchoolCostPerUnit;
+        }
     }
 
     /// <summary>技師の役務と並存のレシピ約 30 本（水力・蒸気タービン・甜菜糖・人絹ほか）。
@@ -1288,12 +1310,13 @@ public sealed class Simulation
         }
         var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, IsSoldier = true, Ages = Pop.SoldierAges(), Literacy = peasant.Literacy };   // Size0の器（辺境と同じ作法）＝軍事費が平時均衡で徴募
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant, soldier };
-        // 教育の生産者は州に 1 件＝eduIdx の次は医療（[eduIdx+1] を教育と読まない）。〔履歴 Simulation.cs#142〕
-        int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8);
+        // 教育の生産者は州に 2 件（教師＝AddServiceProducers・聖職者＝末尾の AddChurchSchool）。〔履歴 Simulation.cs#142〕
+        AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8);
         AddAdvancedProducers(producers, pops, engineerIdx: 4, workerIdx: 2, ownerIdx: 3, coef);   // AddAdvancedProducers〔履歴 Simulation.cs#143〕
         AddArtisanProducers(producers, artisanIdx: 10);
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = 0, MarginalCost = 0.3, LaborPopIndex = 11, OwnerPopIndex = 11, RentShare = default });
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#144〕
+        AddChurchSchool(producers, clergyIdx: 5, coef);
         var region = new Region
         {
             // 沿岸かどうかは landmass.json の coastal（一次データ）から引く。〔履歴 Simulation.cs#145〕
@@ -1311,7 +1334,6 @@ public sealed class Simulation
             CapitalEnabled = true, Industrialization = 0.0,
             InvestorPopIndex = 3, MeritFromIndex = 2, MeritToIndex = 4,
             ClergyPopIndex = 5, TeacherPopIndex = 6, BureaucratPopIndex = 7, DoctorPopIndex = 8, MerchantPopIndex = 9, ArtisanPopIndex = 10, ServantPopIndex = 11, SoldierPopIndex = 12, CriminalPopIndex = AddCriminalPop(pops, coef, peasant.Literacy),
-            EducationProducerIndex = eduIdx,
             Goods = goods, Pops = pops, Producers = producers, Markets = markets,
         };
         region.SeaBasin = SeaGraph.BasinAt(clat, clon);   // 港州＝海盆を積出港座標から（WirePortDistances の港側と同じ規則）
@@ -1731,31 +1753,12 @@ public sealed class Simulation
                 r.HarvestFactor = World.HarvestFactor;                   // 今年の豊作/不作（主食RGO産出と自給に乗算）
                 r.WeatherBandFactor = World.WeatherBandFactor;           // 緯度帯（気候帯）の天候。HarvestFactorと積算＝同じ気候帯の国が一緒に不作（欧州一帯の凶作）
                 r.Discovered = World.Discovered;                         // ★発見の表の解禁（段2A）＝国の配列への参照（写しではない＝判定の四半期から同じ値を読む）
-                // 役務（サービス財）の月次設定：教育の担い手と生産性を教育法で切替＋義務教育の財源率＋行政・兵力の予算。〔履歴 Simulation.cs#220〕
+                // 役務（サービス財）の月次設定：教育の 2 行の生産性と費用（法を読まない）＋教育の財源率＋行政・兵力の予算。〔履歴 Simulation.cs#220〕
                 r.CompulsoryEduFunding = (World.EducationLaw == EducationLaw.Compulsory ? World.EducationSpending
                     : World.EducationLaw == EducationLaw.Public || World.EducationLaw == EducationLaw.Religious ? World.Coef.PublicEduFundingShare.Value * World.EducationSpending : 0)   // PublicEduFundingShare〔履歴 Simulation.cs#221〕
                     * Politics.RuleReach(r);   // RuleReach〔履歴 Simulation.cs#222〕
                 r.EducationSpending = World.EducationSpending;   // EducationSpending〔履歴 Simulation.cs#223〕
-                if (r.EducationProducerIndex >= 0)
-                {
-                    var ep = r.Producers[r.EducationProducerIndex];
-                    // 教育法は担い手と生産性を差し替える〔履歴 Simulation.cs#224〕
-                    if (World.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex >= 0)
-                    {
-                        // 宗教学校：聖職者が教える。少人数しか教えられない（供給希少）＝下層に行き渡らず識字が低位で頭打ち。紙を消費（写本・教義書）。
-                        ep.LaborPopIndex = r.ClergyPopIndex; ep.OwnerPopIndex = r.ClergyPopIndex;
-                        ep.Productivity = World.Coef.ClergyEduProductivity;
-                        if (ep.Inputs.Count > 0) ep.Inputs[0] = new Input(Catalog.PaperId, 0.05);   // 紙（教材）
-                    }
-                    else if (World.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory && r.TeacherPopIndex >= 0)
-                    {
-                        // 公教育・義務教育：教師が教える。大量に教えられる＝大衆識字が可能（聖職者は収入源を失い没落）。**書籍**を消費（近代の教科書＝紙の一段上）。
-                        ep.LaborPopIndex = r.TeacherPopIndex; ep.OwnerPopIndex = r.TeacherPopIndex;
-                        ep.Productivity = World.Coef.TeacherEduProductivity;
-                        if (ep.Inputs.Count > 0) ep.Inputs[0] = new Input(Catalog.BookId, 0.05);   // 書籍（教科書）＝紙の上位投入
-                    }
-                    else ep.Productivity = 0;   // 学校なし＝教育の供給なし（識字は停滞）
-                }
+                SetSchoolRows(r, World.Coef);   // (2213) 教育の 2 行（教師・聖職者）の生産性と費用。教育法は担い手を差し替えない〔履歴 Simulation.cs#224〕
                 // funding修正：上下水道は**税収フロー(FiscalCapacityPerMonth)から支弁**（国庫ストックは基礎義務に食われ常時0で餓死していた）。〔履歴 Simulation.cs#226〕
                 double popShare = nationPop > 1e-9 ? r.SumPopulation() / nationPop : 0;   // (1391) V-02：同じ割合を 3 回取っていた（括弧の中の式のまま 1 回）
                 r.AdminBudget = r.BureaucratPopIndex >= 0 && nationPop > 1e-9
