@@ -1,7 +1,7 @@
 """[計測の写しだけ] (201) 線E 後半＝財政の正のフィードバックの鎖の計器（読むだけ）。環境変数 POB_C201_DIR の下に c<seed>.txt。未設定なら1命令も走らない。
   C 行＝国×四半期（四半期の終わり＝MultiNationSim.StepQuarter の後）：国庫・国庫の台帳の区分の四半期の増分
     （切り下げ Devalue・借入 Borrow・利払い Interest・その他の支出 OtherOut〔港の国家の上乗せほか＝月初の予算の外〕・税 Tax・歳入の合計）・
-    累積の切り下げ÷年の名目GDP・切り下げの記憶 broken（Fiscal と同じ式＝累積÷月の名目GDP＞CapitalFlightDistrustThreshold）・
+    累積の切り下げ÷年の名目GDP・切り下げの記憶 broken（Fiscal と同じ式＝累積÷月の名目GDP＞CurrencyMemoryLineOfMonthlyGdp）・
     金本位・兌換・国債・年の名目GDP・張り付きの計数 InsolvencyQuarters（四半期末の値）・不履行の回数（累計）・兌換停止の回数（累計）・
     国債の金利・平均クーポン・利払い÷歳入（LastInterest÷LastRevenue）・支払い率 r（四半期末の月）・交戦
 力学は読まない（台帳と状態を読むだけ）。使い方：python inj_c201.py <木の根>（inj_g186 の後に当てる）"""
@@ -42,7 +42,7 @@ public static class C201
             double[] d = new double[(int)TreasuryCat.Count];
             for (int k = 0; k < d.Length; k++) { d[k] = w.TreasuryLedger[k] - p.L[k]; p.L[k] = w.TreasuryLedger[k]; }
             double ng = w.NominalGdpPerMonth, ag = ng * 12;
-            bool broken = ng > 1e-9 && w.CumulativeDevaluation / ng > w.Coef.CapitalFlightDistrustThreshold;
+            bool broken = ng > 1e-9 && w.CumulativeDevaluation / ng > w.Coef.CurrencyMemoryLineOfMonthlyGdp;
             double rev = 0; for (int k = 0; k <= (int)TreasuryCat.OtherIn; k++) if (k != (int)TreasuryCat.Borrow && k != (int)TreasuryCat.Devalue) rev += d[k];
             string nm = w.SelfPower is { } sp ? (sp.BaseName.Length > 0 ? sp.BaseName : sp.Name) : "?";
             sb.Append("C|").Append(q).Append('|').Append(w.Year).Append('|').Append(i).Append('|').Append(nm);

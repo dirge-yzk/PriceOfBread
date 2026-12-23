@@ -48,7 +48,7 @@ public class CurrencyMemoryFadeTests
         return w;
     }
 
-    private static double Line(World w) => w.Coef.CapitalFlightDistrustThreshold * w.NominalOf(w.GdpPerMonth.Value);
+    private static double Line(World w) => w.Coef.CurrencyMemoryLineOfMonthlyGdp * w.NominalOf(w.GdpPerMonth.Value);
 
     [Fact]
     public void T1_記憶は四半期ごとに国の置き換わり率で薄れる()

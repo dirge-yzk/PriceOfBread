@@ -83,30 +83,6 @@ public static class CapitalMarket
         ProbeSnap();
         for (int i = 0; i < n; i++)
         {
-            if (c.CapitalDomesticFlightRatePerQuarter.Value > 0 && ngdp[i] > 1e-9)
-            {
-                double distrust = PoliticalQuantities.Clamp01(w[i].CumulativeDevaluation / ngdp[i] - c.CapitalFlightDistrustThreshold);
-                if (Instruments.On) Instruments.InvfinDistrust(nations, i, distrust);
-                double credSum = 0;
-                if (distrust > 0)
-                    for (int h = 0; h < n; h++) if (h != i) credSum += cred[h] * System.Math.Max(0, ngdp[h]) * e[h];
-                if (credSum > 1e-9)
-                {
-                    double want = c.CapitalDomesticFlightRatePerQuarter.Value * distrust * InvestorSavings(w[i]);
-                    if (Instruments.On) Instruments.InvfinWant(nations, i, want);
-                    double got = TakeGold(w[i], want);
-                    w[i].CapitalAbroad += new MoneyStock(got);
-                    fx -= got;
-                    for (int h = 0; h < n; h++)
-                    {
-                        if (h == i) continue;
-                        double k = got * e[i] * (cred[h] * System.Math.Max(0, ngdp[h]) * e[h] / credSum) / e[h];
-                        GiveGold(w[h], k);
-                        w[h].ForeignCapitalIn += new MoneyStock(k);
-                        fx += k;
-                    }
-                }
-            }
             if (Instruments.On) Instruments.InvfinMark(nations, i, 1);
             double flight = System.Math.Min(w[i].ForeignCapitalIn.Value, (w[i].ForeignCapitalIn * c.CapitalFlightRatePerQuarter.Value * (1.0 - cred[i])).Value);
             double fciPreFlight = w[i].ForeignCapitalIn.Value, ftPreFlight = flightTotal;

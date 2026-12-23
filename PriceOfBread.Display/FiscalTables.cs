@@ -274,7 +274,7 @@ public static class FiscalTables
     {
         var c0 = w.Coef;
         return !w.OnGoldStandard
-            && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, c0.CapitalFlightDistrustThreshold)
+            && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, c0.CurrencyMemoryLineOfMonthlyGdp)
             && w.NoDevaluationMonths >= c0.CurrencyReformCalmMonths
             && w.FiscalFundingRatio >= c0.GoldStandardMinFunding;
     }

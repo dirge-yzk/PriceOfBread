@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>★(815) 線 c14fl：払えない利札で請求権を落とす規則（旗 CapitalCouponUnpaidWriteDown と CapitalClaimCancelFromLedger は (1517) で焼き込み）の番人＝機構と不変条件（保存）。
-/// 盤面＝英仏の 2 国・仏が受け皿（外資の負債 F）・英が持ち主（対外資産 A＝F）・為替 1・逃避と新規の流れと国内の逃避は 0（利札だけ）。
+/// 盤面＝英仏の 2 国・仏が受け皿（外資の負債 F）・英が持ち主（対外資産 A＝F）・為替 1・引き揚げと新規の流れは 0（利札だけ）。
 /// 期待は試験が置いた盤面の数から作る：請求＝率×F（率は試験が置く）・払い＝仏の投資家の貯蓄の減り（エンジンの局所の値を読まない別の経路）・未払い＝請求−払い。
 /// AI とプレイヤーの区別は無い（CapitalMarket.Step は World だけを読む）。
 /// 突然変異（使い捨ての木・measurements/m815_20261104/mutation_unit.txt）：落とさない（資産だけ）・2 倍・負債だけ・÷10。</summary>
@@ -13,8 +13,7 @@ public class CapitalCouponWriteDownTests
     private static Coefficients Quiet(double rate) => new()
     {
         CapitalDividendRatePerQuarter = new RatePerQuarter(rate),
-        CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,
-        CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0),   // 利札だけ
+        CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,   // 利札だけ
     };
 
     private static (MultiNationSim Sim, World Uk, World Fr) Setup(Coefficients coef)

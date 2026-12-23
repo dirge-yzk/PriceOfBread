@@ -83,7 +83,7 @@ public static class Fiscal
         w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
-        bool broken = CurrencyMemoryBroken(w.CumulativeDevaluation, nominalGdp, c.CapitalFlightDistrustThreshold);
+        bool broken = CurrencyMemoryBroken(w.CumulativeDevaluation, nominalGdp, c.CurrencyMemoryLineOfMonthlyGdp);
         if (w.PendingCurrencyReform > 0)
         {
             double parity = w.PendingCurrencyReform;
@@ -323,10 +323,10 @@ public static class Fiscal
         return den > 0 ? devalue / den : 0.0;
     }
 
-    internal static bool CurrencyMemoryBroken(double cumulativeDevaluation, double nominalGdpPerMonth, double distrustThresholdPerMonthGdp)
+    internal static bool CurrencyMemoryBroken(double cumulativeDevaluation, double nominalGdpPerMonth, double lineOfMonthlyGdp)
         => nominalGdpPerMonth > 1e-9
            && Calendar.ToGdpYear(new MoneyStock(cumulativeDevaluation), Calendar.PerMonthToPerYear(new MoneyPerMonth(nominalGdpPerMonth))).Value
-              > Calendar.PerYearToPerMonth(distrustThresholdPerMonthGdp);
+              > Calendar.PerYearToPerMonth(lineOfMonthlyGdp);
 
     internal static double BorrowTicket(double nominalGdp, Coefficients c) => Math.Max(0, nominalGdp) * c.BorrowFractionOfGdp.Value;
 
