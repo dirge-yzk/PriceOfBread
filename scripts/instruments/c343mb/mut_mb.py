@@ -10,7 +10,7 @@ LEND = 'if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);'
 CAP = 'NetAsset(capitalist) + seatWorth'
 MU = [
     ('mu0 対照（字を変えない）', '無し', []),
-    ('mu1 貯金を先に払う形へ戻す', 'G1 G3', [(B, LEND, 'if (tr[t].r.MerchantPop is { } mer && due > Math.Max(0, mer.Savings.Value)) Bank.Lend(w0, mer, due - Math.Max(0, mer.Savings.Value));')]),
+    ('mu1 貯金を先に払う形へ戻す', 'G1 G2 G3 G7', [(B, LEND, 'if (tr[t].r.MerchantPop is { } mer && due > Math.Max(0, mer.Savings.Value)) Bank.Lend(w0, mer, due - Math.Max(0, mer.Savings.Value));')]),
     ('mu2 返し残しでも枠を上限なし', 'G2 G3 G6', [(B, FRAME, 'double.PositiveInfinity')]),
     ('mu3 返し残しなら枠 0', 'G2 G3 G6', [(B, FRAME, FRAME.replace('merchBack', '0'))]),
     ('mu4 貸す額を荷の 0.99 倍', 'G1 G2 G3 G4 G6', [(B, LEND, LEND.replace('mer, due)', 'mer, 0.99 * due)'))]),
@@ -18,7 +18,8 @@ MU = [
     ('mu6 平均の側だけ貯金の総額で読む', 'G5', [(M, 'Math.Max(0, NetAsset(p))', 'Math.Max(0, p.Savings.Value)')]),
     ('mu7 計器の枠を貯金のままにする', 'G6', [(C, '        a.ImpBudget += frame;\n', '        if (m is not null) frame = m.Debt.Value > 0 ? System.Math.Max(0, m.Savings.Value) : double.PositiveInfinity;\n        a.ImpBudget += frame;\n')]),
     ('mu8 昇りの相手（資本家）だけ貯金で読む', 'G5', [(M, CAP, 'capitalist.Savings.Value + seatWorth')]),
-    ('mu9 計器 merch_s の平均を貯金で読む', 'G6', [(I, 'totalSav += System.Math.Max(0, Meritocracy.NetAsset(p));', 'totalSav += System.Math.Max(0, p.Savings.Value);')]),
+    ('mu9 計器 merch_s の平均を貯金で読む', 'G6', [(I, 'totalSav += System.Math.Max(0, NetOf(p));', 'totalSav += System.Math.Max(0, p.Savings.Value);')]),
+    ('mu11 計器 merch_s の末尾の列を貯金で読む（事前登録の後に足した）', 'G6', [(I, 'NetOf(t) / t.Size', 't.Savings.Value / t.Size')]),
     ('mu10 聖職者の貧しさの 0 の守りを外す（事前登録の後に足した）', 'G5', [(M, 'Math.Max(0, AssetPerCap(clergyOut))', 'AssetPerCap(clergyOut)')]),
 ]
 MANY = {'Math.Max(0, NetAsset(p))': 3, CAP: 2}
@@ -46,5 +47,5 @@ for name, want, subs in MU:
         note(name, want, *run(T))
     finally:
         for f, b in keep.items(): wr(T, f, b)
-if not ONLY: wr(OLD, X, rd(T, X)); note('muold 着手前のコミット（何もしない実装）', 'G1 G2 G3 G5 G6', *run(OLD))
+if not ONLY: wr(OLD, X, rd(T, X)); note('muold 着手前のコミット（何もしない実装）', 'G1 G2 G3 G5 G6 G7', *run(OLD))
 open(OUT, 'w', encoding='utf-8', newline='\n').write('突然変異\t予言の赤\t見た赤\t一致\t件数\n' + '\n'.join(rows) + '\n\n赤の文\n' + '\n'.join(notes))

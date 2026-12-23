@@ -110,18 +110,20 @@ public static partial class Instruments
     internal readonly record struct MerchLocksRow(double PopK, double MerchantK, double ArtisanK, double WorkerK, bool MerchantEmpty, bool ArtisanEmpty,
         double AvgPerCap, double WorkerSavPerCap, bool MeritActive, bool LockBOpen, double MerchEarnedPerCap, double WorkerIncomePerCap, double EmptyMerchantEarned, double MerchantDebt);
 
-    /// <summary>州の POP から錠 A・B を再計算する（読むだけ・エンジンの関数は純資産の読み口 Meritocracy.NetAsset だけを呼ぶ＝定義を 1 つにする・(2222)）。<paramref name="pettyEntryRate"/>＝小営業の入口の四半期率（係数の値）。</summary>
+    static double NetOf(Pop p) => (p.Savings - p.Debt).Value;   // (2222) 貯蓄−借り。エンジンの Meritocracy.NetAsset を呼ばずにここで数える（同じ向きに壊れない）
+
+    /// <summary>州の POP から錠 A・B を再計算する（読むだけ・エンジンの関数は呼ばない）。<paramref name="pettyEntryRate"/>＝小営業の入口の四半期率（係数の値）。</summary>
     internal static MerchLocksRow MerchLocks(Region r, double pettyEntryRate)
     {
         double total = 0, totalSav = 0;
-        foreach (var p in r.Pops) { total += p.Size; totalSav += System.Math.Max(0, Meritocracy.NetAsset(p)); }
+        foreach (var p in r.Pops) { total += p.Size; totalSav += System.Math.Max(0, NetOf(p)); }
         double avgPerCap = total > 0 ? totalSav / total : 0;
         Pop? merchant = r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? r.Pops[r.MerchantPopIndex] : null;
         Pop? artisan = r.ArtisanPopIndex >= 0 && r.ArtisanPopIndex < r.Pops.Count ? r.Pops[r.ArtisanPopIndex] : null;
         Pop? worker = r.MeritFromIndex >= 0 && r.MeritFromIndex < r.Pops.Count ? r.Pops[r.MeritFromIndex] : null;
         double mk = merchant?.Size ?? 0, ak = artisan?.Size ?? 0, wk = worker?.Size ?? 0;
         bool mEmpty = !(mk > MerchEps), aEmpty = !(ak > MerchEps);
-        double wSavPc = wk > MerchEps ? Meritocracy.NetAsset(worker!) / wk : double.NaN;
+        double wSavPc = wk > MerchEps ? NetOf(worker!) / wk : double.NaN;
         bool meritActive = total > MerchEps && r.MeritFromIndex >= 0 && r.MeritToIndex >= 0;
         bool lockB = meritActive && pettyEntryRate > 0 && avgPerCap > MerchEps && wk > MerchEps && wSavPc >= avgPerCap;
         double mEarn = merchant is null ? 0 : merchant.EarnedPerMonth.Value;
@@ -152,7 +154,7 @@ public static partial class Instruments
         double total = 0, sav = 0, cK = 0, cSav = 0, oK = 0, oSav = 0;
         foreach (var p in r.Pops)
         {
-            double s = System.Math.Max(0, Meritocracy.NetAsset(p));
+            double s = System.Math.Max(0, NetOf(p));
             total += p.Size; sav += s;
             if (p.Closed) { cK += p.Size; cSav += s; } else { oK += p.Size; oSav += s; }
         }
@@ -164,12 +166,12 @@ public static partial class Instruments
         Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
         double capK = cap?.Size ?? 0;
         bool hasCap = cap is not null && capK > MerchEps;
-        double capPc = hasCap ? Meritocracy.NetAsset(cap!) / capK : double.NaN;
+        double capPc = hasCap ? NetOf(cap!) / capK : double.NaN;
         double aOld = hasCap ? Anchor(avg, cap!) : double.NaN, aNew = hasCap ? Anchor(open, cap!) : double.NaN;
         double riseOld = 0, riseNew = 0;
         if (cap is not null && avg > MerchEps)
         {
-            double capWorth = Meritocracy.NetAsset(cap) + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
+            double capWorth = NetOf(cap) + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
             double rate = c.CapitalRiseRatePerQuarter.Value;
             System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
             foreach (int i in seats)
@@ -177,7 +179,7 @@ public static partial class Instruments
                 if (i < 0 || i >= r.Pops.Count) continue;
                 var t = r.Pops[i];
                 if (!(t.Size > MerchEps)) continue;
-                double pc = Meritocracy.NetAsset(t) / t.Size;
+                double pc = NetOf(t) / t.Size;
                 if (pc > OldRiseMultiple * Anchor(open, t)) riseOld += rate * t.Size;
                 if (pc > 0)
                 {

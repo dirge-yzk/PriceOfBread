@@ -441,8 +441,8 @@ public static class Meritocracy
         return own / Math.Max(Eps, point);
     }
 
-    /// <summary>(2222) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手（と計器 merch_s）は全てこれを読む。</summary>
-    internal static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
+    /// <summary>(2222) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
+    private static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
 
     private static double AssetPerCap(Pop p) => NetAsset(p) / Math.Max(Eps, p.Size);
 

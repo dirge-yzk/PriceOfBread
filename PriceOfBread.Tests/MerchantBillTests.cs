@@ -6,9 +6,9 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2222) c343mb 商人の輸入の荷の代金は全額を手形で払い、次の清算の頭で返す（事前登録 measurements/m2222_20261223_prereg_mb.txt の門 G1〜G6）。
+/// <summary>(2222) c343mb 商人の輸入の荷の代金は全額を手形で払い、次の清算の頭で返す（事前登録 measurements/m2222_20261223_prereg_mb.txt の門 G1〜G6・追記 2 の G7）。
 /// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈最初の荷の代金＝10〉。期待は手の数（紙の台本 scripts/instruments/c343mb/paper_mb.py と同じ式）で、エンジンの関数から作らない。
-/// 清算は Market.Step・社会移動は Meritocracy.Step を通す。食べる・荷を売るは試験が貯蓄を動かす。</summary>
+/// 清算は Market.Step・社会移動は Meritocracy.Step を通す。食べる・荷を売るは試験が貯蓄を動かす（G7 だけは食の買いも EconomyStep.Run を通す）。</summary>
 [Collection("Instruments")]
 public class MerchantBillTests
 {
@@ -141,6 +141,25 @@ public class MerchantBillTests
         Is(10, r.DebtMax, "借りの山", 1e-4); Is(0.0509, r.Fill, "食の充足", 1e-3); Is(66.9, r.Load, "荷の計", 0.1);
     }
 
+    // ---------------- G7
+    [Fact]
+    public void G7_荷が倍になった翌月に商人は本体の市場で食を買える()
+    {
+        double Fill(double s, double d, double load)
+        {
+            var b = new Board();
+            b.Mer.Size = 1e-3;   // 必要の額を手元の 17 単位より小さく置く＝お金が有れば必要の全部を買える
+            b.Set(s, d);
+            if (load > 0) Is(load, b.Clear(load), "荷の代金"); else b.Clear(0);
+            foreach (var g in b.Buyer.Goods) if (g.Nutrition > 0) { var m = b.Buyer.Markets[g.Id]; m.Stock = 1e9; m.TargetStock = 1e9; }   // 食の在庫は足りる
+            EconomyStep.Run(b.Buyer, b.BuyerWorld.Coef, 1.0, b.BuyerWorld.Bank, b.BuyerWorld);
+            Assert.True(b.Mer.FoodNeed > 0, "前提が崩れた：商人の食の必要が 0");
+            return b.Mer.FoodFill;
+        }
+        Is(0, Fill(0, 0, 0), "対照：貯蓄 0 の商人の食の充足", 1e-9);
+        Is(1, Fill(27, 10, 20), "倍の荷を買った翌月の食の充足", 1e-6);
+    }
+
     // ---------------- G4
     private static (double Net, double Others, double[] Treasury) Ledger(double start)
     {
@@ -268,5 +287,11 @@ public class MerchantBillTests
     {
         var (_, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(830); });
         Is(17, Instruments.MerchLocks(r, 0.1).AvgPerCap, "州の平均（商人の純資産 17・ほかも 17）", 1e-9);
+        // 末尾の 14 列（資本家と昇りの写し）：借りと貯蓄が同じだけ乗っても、乗せない盤と同じ数
+        var (w0, r0) = Society(_ => { });
+        var (w1, r1) = Society(x => { for (int i = 0; i < x.Pops.Count; i++) { x.Pops[i].SetSavings(170 + 100 * (i + 1)); x.Pops[i].Debt = new MoneyStock(100 * (i + 1)); } });
+        string[] a = Instruments.RmAnchorTail(r0, w0.Coef).Split('\t'), z = Instruments.RmAnchorTail(r1, w1.Coef).Split('\t');
+        Assert.Equal(14, a.Length); Assert.Equal(a, z);
+        Is(17, double.Parse(z[3], System.Globalization.CultureInfo.InvariantCulture), "平民の平均", 1e-9); Is(17, double.Parse(z[5], System.Globalization.CultureInfo.InvariantCulture), "資本家の 1 人の純資産", 1e-9);
     }
 }
