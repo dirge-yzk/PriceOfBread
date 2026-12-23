@@ -104,7 +104,8 @@ internal static class FactoryEquipment
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && Eligible(p);
 
     /// <summary>席の増え＝建った束 built÷B を重み <see cref="SlotWeight"/>（州の中の和で割る）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
-    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
+    /// <remarks>下見の腕：建った束のうち <paramref name="phi"/> は番号 <paramref name="pick"/> の工場 1 つへ、残りを重みで配る（番号の工場が候補でなくなっていれば全部を重みで）。</remarks>
+    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost, double phi = 0.0, int pick = -1)
     {
         if (!(built > 0)) return 0;
         var ps = r.Producers;
@@ -120,53 +121,57 @@ internal static class FactoryEquipment
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
+        if (!(phi > 0 && (uint)pick < (uint)ps.Count && flags[pick] == 2)) phi = 0.0;
         double given = 0;
         for (int i = 0; i < ps.Count; i++)
         {
             if (flags[i] != 2) continue;
             var s = ps[i];
             double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
+            if (phi > 0) w = i == pick ? (1.0 - phi) * w + phi : (1.0 - phi) * w;
             double d = SeatsOfBundles(s, c, built) * w;
             s.Scale += d; given += d;
         }
         return given;
     }
 
-    /// <summary>下見の腕：埋まりがこれ以上の工場を〈満席〉と読む境（切り分け用＝採る形では使わない）。</summary>
-    private const double FullSeatFill = 0.9;
+    // 下見の腕 arms5 の切り替え（腕ごとにこの 2 行だけが違う・切り分け用で採る形ではない）
+    /// <summary>真＝州の中で損も足す（持ち主が本当に受け取った額）・偽＝儲かった工場だけを足す。</summary>
+    internal static readonly bool ArmCountLosses = true;
+    /// <summary>真＝儲けの項に州の埋まり <see cref="Occupancy"/> を掛ける（置く前の州は掛けない）。</summary>
+    internal static readonly bool ArmReadOccupancy = false;
 
-    /// <summary>民間の建設の望み（月のお金）。All＝全部の工場・Full＝埋まり <see cref="FullSeatFill"/> 以上の工場だけ・…Estimate＝そのうち 1 スロットに足りない分の見積もり。</summary>
-    internal readonly record struct BuildMoney(double All, double AllEstimate, double Full, double FullEstimate);
+    /// <summary>民間の建設の望み（月のお金）。Want＝D・Est＝そのうち新しい所の分 k×E・Pick＝E の工場の番号（無ければ −1）・Gains／Losses＝民間の取り分を掛けた儲けの和と損の和（k も埋まりも掛けない・損は正の数）・
+    /// Occ＝掛けた埋まり・RawEst＝投入の届きを掛けずに選んだ時の k×E・RawPickFill＝その時に選ばれた工場の届き（計器だけが読む）。</summary>
+    internal readonly record struct BuildMoney(double Want, double Est, int Pick, double Gains, double Losses, double Occ, double RawEst, double RawPickFill, double K)
+    {
+        /// <summary>建った束のうち新しい所の工場へ行く割合 φ＝E÷(儲けの項＋E)。</summary>
+        internal double Phi => Want > 0 ? Est / Want : 0.0;
+    }
 
-    /// <summary>民間の建設の望み D＝δ÷(h＋δ)×Σ(民間の取り分×max(0, 前の月の売上−費用)＋(1−スロット)×1 スロット建てた時の儲け)。設計 root1223_privinvest.md §2-1（丙）。
-    /// 数える工場＝席の配りの候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。1 以上なら見積もりは足さない。
-    /// 1 スロット建てた時の儲け＝(値段−mc)×<paramref name="oneSeat"/>（能力×採算・採算は値段が mc 以下なら 0）。どの比べも否定形＝NaN は足さない側。
-    /// <paramref name="pick"/> には〈埋まり 9 割以上で、望みを出した〉工場の印を書く（スロット 0 の工場は <see cref="FillOf"/> が 1＝空きの席が無い側）。</summary>
-    internal static BuildMoney PrivateBuildMoney(Region r, double hMonth, double dep, double[] gate, double[] oneSeat, double[] mc, bool[] pick)
+    /// <summary>民間の建設の望み D＝k×(儲けの項＋E)・k＝δ÷(h＋δ)。設計 root1223_privinvest.md 版 4 §2。
+    /// 儲けの項＝Σ 民間の取り分×(前の月の売上−費用)（<see cref="ArmCountLosses"/> なら損も足して和が負なら 0・でなければ儲かった工場だけ）×<paramref name="occ"/>。
+    /// E＝州の工場の中の最大［(1−スロット)×(値段−mc)×<paramref name="oneSeat"/>（1 スロットの能力×採算）×前の月の投入の届き LastInputFill］。届きは配りの重み <see cref="SlotWeight"/> のスロット 0 の枝と同じ 1 回の読み。
+    /// 数える工場＝席の配りの候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。どの比べも否定形＝NaN は足さない側。</summary>
+    internal static BuildMoney PrivateBuildMoney(Region r, double hMonth, double dep, double[] gate, double[] oneSeat, double[] mc, double occ)
     {
         var ps = r.Producers;
-        double all = 0, allEst = 0, full = 0, fullEst = 0;
+        double gains = 0, losses = 0, best = 0, raw = 0, rawFill = 0; int pick = -1;
         for (int i = 0; i < ps.Count; i++)
         {
             var s = ps[i];
-            pick[i] = false;
             if (!Eligible(s) || s.Bankrupt || !(gate[i] > 0)) continue;
-            double profit = s.LastRevenue - s.LastCost;
-            double got = profit > 0 ? (1.0 - World.StateProfitShare(s)) * profit : 0.0;
+            double own = (1.0 - World.StateProfitShare(s)) * (s.LastRevenue - s.LastCost);
+            if (own > 0) gains += own; else if (own < 0) losses -= own;
             double seats = r.SlotsPlaced ? s.Scale : s.HeadsLastMonth > 0 ? HeadSeats(s) : 0.0;
-            double est = 0.0;
-            if (seats < 1.0)
-            {
-                double one = (r.Markets[s.GoodId].Price - mc[i]) * oneSeat[i];
-                if (one > 0) est = (1.0 - seats) * one;
-            }
-            if (!(got + est > 0)) continue;
-            all += got; allEst += est;
-            if (!(FillOf(s) >= FullSeatFill)) continue;
-            pick[i] = true; full += got; fullEst += est;
+            if (!(seats < 1.0)) continue;
+            double e0 = (1.0 - seats) * ((r.Markets[s.GoodId].Price - mc[i]) * oneSeat[i]), e = e0 * s.LastInputFill;
+            if (e0 > raw) { raw = e0; rawFill = s.LastInputFill; }
+            if (e > best) { best = e; pick = i; }
         }
+        double net = ArmCountLosses ? gains - losses : gains;
         double k = hMonth + dep > 0 ? dep / (hMonth + dep) : 0.0;
-        return new BuildMoney(k * (all + allEst), k * allEst, k * (full + fullEst), k * fullEst);
+        return new BuildMoney(k * ((net > 0 ? net : 0.0) * occ + best), k * best, pick, gains, losses, occ, k * raw, rawFill, k);
     }
 
     /// <summary>(2143) c324sw 席の配りの重み＝儲け SmoothedMargin×届いた比の多くて 1 回の読み（稼働 1 以上で FillOf＝1 の端は比を読まない）。席が正の工場は埋まり <see cref="FillOf"/>（産出×前の月の比÷能力＝比を既に含む）、
