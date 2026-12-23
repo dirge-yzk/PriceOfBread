@@ -215,7 +215,7 @@ public partial class GameViewModel : ViewModelBase
 
     // ロード用：復元済みシム＋エンベロープ（UI側の経過日数・年次グラフ・戦争UI状態）から再開。
     private GameViewModel(MultiNationSim sim, int playerIndex, double simDays, int dayInQuarterUI, int lastSampledYear,
-                          SeriesStore series, Action? onExit, Action? onLoad, WarUiSave? warUi = null)
+                          SeriesStore series, Action? onExit, Action? onLoad, UiSaveBlock? ui = null)
     {
         _series = series;   // セーブから読んだ名前つきの系列をそのまま持つ（足された系列は旧セーブに無い＝空で始まる）
         _playerIndex = playerIndex;
@@ -228,21 +228,8 @@ public partial class GameViewModel : ViewModelBase
         _lastSampledYear = lastSampledYear;
         // 年次系列は名前と値の組で復元済み（_series）。旧の位置で並べる配列の注意書き（先頭に挿すと全系列がずれる）は、名前で引く形にした今は不要。
         _endingShown = PlayText.IsEnded(Calendar.StartYear + (int)_simDays / Calendar.DaysPerYear);   // 終局後のセーブでランキングを再表示しない。表示暦基準（★2026-08-10に助走が暦を進めなくなり、エンジン暦＝表示暦で一致した。旧＝助走4四半期ぶんエンジンが1年先行＝監査2026-07-11 他9）。★1950延長2026-09-22＝終局は表示暦が EndYear（1950年1月1日）に入った時＝GameQuarters 経過＝自己対戦と同じ四半期（旧＝EndYear+1で自己対戦より4四半期長かった）
-        // 戦争UIの追跡状態を復元（レビュー2026-07-19）：戦費按分・勝敗基準・終わった戦争の残置＝ロードで途切れない。
-        // InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
-        if (warUi is not null)
-        {
-            _warCostStamp = warUi.CostStamp;
-            foreach (var t in warUi.Tracks)
-                _warTracks[t.Id] = new WarTrack
-                {
-                    Won0 = t.Won0, Lost0 = t.Lost0, LastScore = t.LastScore, LastMonths = t.LastMonths,
-                    LastDeadSelf = t.DeadSelf, LastDeadEnemy = t.DeadEnemy,
-                    LastCivDeadSelf = t.CivSelf, LastCivDeadEnemy = t.CivEnemy, CostShare = t.Cost,
-                };
-            foreach (var p in warUi.Pasts)
-                PastWarRows.Add(new PastWarRow { Key = p.Key, EndDay = p.EndDay, Title = p.Title, Detail = p.Detail });
-        }
+        // 画面の状態を復元（(2219)：戦争の追跡・終わった戦争・年代記・報せ）。InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
+        if (ui is not null) RestoreUiBlock(ui);
         InitAfterSimReady();
     }
 

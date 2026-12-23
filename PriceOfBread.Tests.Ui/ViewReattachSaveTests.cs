@@ -1,6 +1,7 @@
 using System.Reflection;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore;
+using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.Tests;
 
@@ -24,7 +25,7 @@ public class ViewReattachSaveTests
 
     private static T Field<T>(object o, string name) => (T)o.GetType().GetField(name, NP)!.GetValue(o)!;
     private static void SetField(object o, string name, object? v) => o.GetType().GetField(name, NP)!.SetValue(o, v);
-    private static object Call(object o, string name, params object[] args) => o.GetType().GetMethod(name, NP)!.Invoke(o, args)!;
+    private static object Call(object o, string name, params object[] args) => o.GetType().GetMethod(name, NP | BindingFlags.Static)!.Invoke(o, args)!;
 
     private static Power MeOf(GameViewModel vm) => (Power)typeof(GameViewModel).GetProperty("Me", NP)!.GetValue(vm)!;
 
@@ -130,5 +131,128 @@ public class ViewReattachSaveTests
             Assert.Equal(new byte[] { 5 }, System.IO.File.ReadAllBytes(fresh));
         }
         finally { System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T5 M5・L3・L4：追記ブロックの書き読み ----
+    private static PriceOfBread.App.UiSaveBlock SampleBlock()
+    {
+        var b = new PriceOfBread.App.UiSaveBlock { CostStamp = 41, HistStartYear = 1850 };
+        b.Tracks.Add(new(7, 3, 4, 1234.5, -0.25, 9, 10.5, 20.5, 30.5, 40.5, 50.5));
+        b.Tracks.Add(new(8, 0, 1, 999.0, 0.5, 2, 1, 2, 3, 4, 5));
+        b.Pasts.Add(new("7@500", 500.0, "フランス　勝利", "1790/01/01〜1791/02/03　13か月"));
+        b.Annals.Add(new("1800/05/06", 5, "プロイセンが独立して建国"));
+        b.Annals.Add(new("1801/01/01", -1, "ページの無い年表の行"));
+        b.Alerts.Add(new(1, "1800/05/06 報せの本文", 0xFFA0432Du, true, false));
+        b.Alerts.Add(new(-1, "1800/05/07 ページ無し", 0xFF4A6A8Cu, false, true));
+        b.PendingNews.Add(new(2000.5, 1990.25, 7, "届く前の報せ", 0xFF8A6A20u, false));
+        return b;
+    }
+
+    private static PriceOfBread.App.UiSaveBlock? RoundTrip(PriceOfBread.App.UiSaveBlock b)
+    {
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) b.Write(bw);
+        ms.Position = 0;
+        using var br = new System.IO.BinaryReader(ms, System.Text.Encoding.UTF8);
+        return PriceOfBread.App.UiSaveBlock.Read(br);
+    }
+
+    [Fact]
+    public void M5_UiSaveBlock_RoundTrip_AllFields()
+    {
+        var b = SampleBlock();
+        var r = RoundTrip(b);
+        Assert.NotNull(r);
+        Assert.True(b.SameAs(r!));
+        Assert.Equal(2, r!.Annals.Count);
+        Assert.Equal(1234.5, r.Tracks[0].StartDay);      // L4：開戦の日
+        Assert.Equal(2, r.Alerts.Count);                  // L3：届いた報せ
+        Assert.Single(r.PendingNews);                     // L3：届く前の報せ
+        Assert.Equal(1990.25, r.PendingNews[0].EventDay);
+        Assert.Equal(1850, r.HistStartYear);
+    }
+
+    [Fact]
+    public void M5_UiSaveBlock_OldMagicOrTruncated_ReadsNull()
+    {
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) { bw.Write("POBWAR2"); bw.Write(5); }
+        ms.Position = 0;
+        using (var br = new System.IO.BinaryReader(ms, System.Text.Encoding.UTF8, leaveOpen: true)) Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br));
+        using var ms2 = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms2, System.Text.Encoding.UTF8, leaveOpen: true)) bw.Write(PriceOfBread.App.UiSaveBlock.Magic);
+        ms2.Position = 0;
+        using var br2 = new System.IO.BinaryReader(ms2, System.Text.Encoding.UTF8);
+        Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br2));   // 印の後で切れている
+        using var br3 = new System.IO.BinaryReader(new System.IO.MemoryStream());
+        Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br3));   // 追記が無い（旧いセーブ）
+    }
+
+    private static readonly System.Reflection.FieldInfo SaveDirField = typeof(GameViewModel).GetField("SaveDirOverride", BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static Avalonia.Media.IBrush Brush(string hex) => new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex));
+
+    private static GameViewModel SaveAndLoad(GameViewModel vm, string dir)
+    {
+        SaveDirField.SetValue(null, dir);
+        Call(vm, "SaveToSlot", 0);
+        var loaded = GameViewModel.TryLoad(0, null, null);
+        Assert.NotNull(loaded);
+        return loaded!;
+    }
+
+    // ---- T5b：実際の VM でセーブして読み戻す（年表・報せ・届く前の報せ・開戦の日・終わった戦争） ----
+    [Fact]
+    public void M5_L3_L4_Vm_SaveLoad_KeepsAnnalsAlertsPendingStartDayAndPastWars()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            SetField(vm, "_simDays", 20000.0);
+            Call(vm, "Annal", Page.DiplomacyWar, "年表の試験の行");
+            Call(vm, "DeliverNews", Page.Market, "届いた報せの試験", Brush("#A0432D"), 19990.0, false);
+            var pt = typeof(GameViewModel).GetNestedType("PendingNews", BindingFlags.NonPublic)!;
+            Field<System.Collections.IList>(vm, "_pending").Add(Activator.CreateInstance(pt, 20100.0, 20050.0, (Page?)Page.Trade, "届く前の報せの試験", Brush("#8A6A20"), true)!);
+            // 開戦の日：自国が交戦していない相手の追跡を置く＝最初の Refresh が終わった戦争へ移し、欄の頭に開戦の日が出る
+            var wt = typeof(GameViewModel).GetNestedType("WarTrack", BindingFlags.NonPublic)!;
+            var track = Activator.CreateInstance(wt)!;
+            wt.GetField("StartDay")!.SetValue(track, 1000.0);
+            Field<System.Collections.IDictionary>(vm, "_warTracks")[123456L] = track;
+            var annalsBefore = Field<List<AnnalRow>>(vm, "_annals").Select(a => (a.Date, a.Page, a.Text)).ToList();
+            var alertsBefore = Field<List<AlertRow>>(vm, "_allAlerts").Select(a => a.Text).ToList();
+            Assert.Contains(alertsBefore, t => t.Contains("届いた報せの試験"));
+
+            loaded = SaveAndLoad(vm, dir);
+
+            var annals = Field<List<AnnalRow>>(loaded, "_annals").Select(a => (a.Date, a.Page, a.Text)).ToList();
+            foreach (var a in annalsBefore) Assert.Contains(a, annals);                                         // M5：年表
+            Assert.Contains(annals, a => a.Text == "年表の試験の行" && a.Page == Page.DiplomacyWar);
+            var alerts = Field<List<AlertRow>>(loaded, "_allAlerts");
+            foreach (var t in alertsBefore) Assert.Contains(alerts, a => a.Text == t);                          // L3：届いた報せ
+            var row = alerts.First(a => a.Text.Contains("届いた報せの試験"));
+            Assert.Equal(Page.Market, row.Page); Assert.False(row.Mine);
+            Assert.Equal(Avalonia.Media.Color.Parse("#A0432D"), ((Avalonia.Media.ISolidColorBrush)row.Color).Color);
+            Assert.Contains(loaded.Alerts, a => a.Text.Contains("届いた報せの試験"));                            // 表示の一覧も組み直す
+            var pend = Field<System.Collections.IList>(loaded, "_pending");                                      // L3：届く前の報せ
+            Assert.Single(pend);
+            Assert.Equal(20100.0, (double)pt.GetProperty("DeliveryDay")!.GetValue(pend[0])!);
+            Assert.Equal(20050.0, (double)pt.GetProperty("EventDay")!.GetValue(pend[0])!);
+            Assert.Equal("届く前の報せの試験", (string)pt.GetProperty("Body")!.GetValue(pend[0])!);
+            Assert.True((bool)pt.GetProperty("Mine")!.GetValue(pend[0])!);
+            Assert.Equal(20000.0, Field<double>(loaded, "_simDays"));
+            // L4：ロードの最初の Refresh が追跡を終わった戦争へ移す時、欄の頭は置いた開戦の日（0 で読むと 1783/01/01 になる）
+            string startText = (string)Call(loaded, "DateAt", 1000.0);
+            Assert.NotEqual((string)Call(loaded, "DateAt", 0.0), startText);
+            Assert.Single(loaded.PastWarRows);
+            Assert.StartsWith(startText + "〜", loaded.PastWarRows[0].Detail);
+        }
+        finally
+        {
+            SaveDirField.SetValue(null, null);
+            vm.Shutdown(); loaded?.Shutdown();
+            System.IO.Directory.Delete(dir, true);
+        }
     }
 }
