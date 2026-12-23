@@ -38,7 +38,7 @@ def ok(s):
 
 
 def parse_args(argv):
-    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'cost_unit_allow': [], 'rewritten': [],
+    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'cost_unit_allow': [], 'rewritten': [], 'report_rows_ok': [],
          'tests_delta': 0, 'saveleak': False, 'ng': False, 'save': None, 'work': None, 'cfg': None, 'tree': None, 'root': None}
     i = 1
     while i < len(argv):
@@ -60,6 +60,7 @@ def parse_args(argv):
         elif k == '--known-extra': a['known_extra'] = [x for x in v.split(',') if x]
         elif k == '--cost-allow': a['cost_allow'] = [x for x in v.split(',') if x]
         elif k == '--cost-unit-allow': a['cost_unit_allow'] = [tuple(x.rsplit('=', 1)) for x in v.split(',') if '=' in x]   # (2136) 行の名の頭=旧の単価（件数が同じで単価だけ違う行の宣言）
+        elif k == '--report-rows-ok': a['report_rows_ok'] = [x for x in v.split(',') if x]   # (2240) 成績表の宣言した見出しの行（見出し＝row_label と同じ作り方・完全一致／見出し@塊＝次の空行の前まで）だけ違ってよい
         elif k == '--tests-delta': a['tests_delta'] = int(v)
         else:
             print('不明な引数', k); sys.exit(2)
@@ -94,13 +95,15 @@ def report_lines(p):
     return [l for l in open(p, 'rb').read().split(b'\n') if not l.startswith(SKIP_PREFIX)]
 
 
-def cmp_report(title, new, base):
+def cmp_report(title, new, base, rows_ok=()):
     say(f'[{title}] {os.path.basename(new)} 対 {os.path.basename(base)}')
     if not os.path.exists(new):
         miss(f'{title}：出力が無い {new}'); return
     if not os.path.exists(base):
         miss(f'{title}：基準が無い {base}'); return
     a, b = report_lines(new), report_lines(base)
+    if rows_ok:   # (2240) 宣言があるときだけ別の道（宣言が空なら下の今までの判定と印字がそのまま）
+        return cmp_report_rows(title, a, b, rows_ok)
     diff = [(i, x, y) for i, (x, y) in enumerate(zip(a, b)) if x != y]
     if not diff and len(a) == len(b):
         ok(f'全行バイト一致（{len(a)} 行・名乗り行を除く）')
@@ -113,6 +116,67 @@ def cmp_report(title, new, base):
     fail(f'{title}：行数 {len(a)} 対 {len(b)}・違う行 {len(diff)}')
     for i, x, y in diff[:6]:
         say(f'      {i + 1}: 新 {x.decode("utf-8", "replace")[:140]}\n         基 {y.decode("utf-8", "replace")[:140]}')
+
+
+# ---------- 1a (2240) --report-rows-ok：成績表の宣言した見出しの行だけ違ってよい ----------
+def parse_rows_ok(items):   # ['見出し', '見出し@塊'] → [(row_label と同じ作り方の見出し, 塊か)]（宣言の字も row_label を通す＝数字は # に伏せる）
+    out = []
+    for it in items:
+        blk = it.endswith('@塊')
+        out.append((row_label((it[:-2] if blk else it).encode('utf-8')), blk))
+    return out
+
+
+def extract_rows(lines, decls):   # 宣言の行と塊を抜く。返す物＝（残りの行・{見出し: 抜いた行}）。塊＝見出しの行から次の空行の前まで（空行は残す）
+    blocks = {d for d, b in decls if b}
+    singles = {d for d, b in decls if not b}
+    taken = {d: [] for d, _ in decls}
+    rest, i = [], 0
+    while i < len(lines):
+        l = lines[i]
+        lab = row_label(l) if l.strip() else None
+        if lab in blocks:
+            j = i
+            while j < len(lines) and lines[j].strip():
+                j += 1
+            taken[lab].extend(lines[i:j]); i = j; continue
+        if lab in singles:
+            taken[lab].append(l); i += 1; continue
+        rest.append(l); i += 1
+    return rest, taken
+
+
+def _t(x): return x.decode('utf-8', 'replace')[:140]
+
+
+def cmp_report_rows(title, a, b, rows_ok):
+    decls = parse_rows_ok(rows_ok)
+    ra, ta = extract_rows(a, decls)
+    rb, tb = extract_rows(b, decls)
+    bad = False
+    for d, blk in decls:
+        if not ta[d] and not tb[d]:
+            miss(f'{title}：宣言した見出し〈{d}〉が両側に無い（宣言の字の誤りか）'); bad = True
+    diffs = [d for d, _ in decls if ta[d] != tb[d]]
+    same = [d for d, _ in decls if ta[d] == tb[d] and (ta[d] or tb[d])]
+    rest_diff = [(i, x, y) for i, (x, y) in enumerate(zip(ra, rb)) if x != y]
+    if rest_diff or len(ra) != len(rb):
+        fail(f'{title}：宣言の外の行数 {len(ra)} 対 {len(rb)}・違う行 {len(rest_diff)}')
+        for i, x, y in rest_diff[:6]:
+            say(f'      {i + 1}: 新 {_t(x)}\n         基 {_t(y)}')
+    if diffs:
+        say(f'  △ 宣言された例外（--report-rows-ok）{len(diffs)} 見出し：' + '・'.join(diffs))
+        for d in diffs:
+            say(f'    〈{d}〉新 {len(ta[d])} 行・基 {len(tb[d])} 行')
+            for x in ta[d]: say('      新 ' + _t(x))
+            for y in tb[d]: say('      基 ' + _t(y))
+    if same:
+        say(f'  宣言したが違いが無かった見出し {len(same)}：' + '・'.join(same))
+    if not (rest_diff or len(ra) != len(rb)) and not bad:
+        if diffs:
+            ok(f'宣言された例外の行だけ違う（宣言の外 {len(ra)} 行は全行バイト一致・名乗り行を除く）')
+        else:
+            ok(f'全行バイト一致（{len(a)} 行・名乗り行を除く・宣言した見出しに違いは無かった）')
 
 
 # ---------- 2 .cost（件数の行・推定・種ごとの忠実度） ----------
@@ -180,13 +244,20 @@ def row_label(l):   # 行の見出し：先頭の空白を除き数字を # に�
     return (t[:m.start()] if m and m.start() <= 60 else t.split(' ')[0]).strip()   # 区切りの無い行（表の行）は先頭の語だけ＝国名など
 
 
-def cmp_report_sub(title, new, plain, base):
+def cmp_report_sub(title, new, plain, base, rows_ok=()):
     say(f'[{title}] {os.path.basename(new)}（種の数が基準と違う＝行ごとには比べない・基準の成績表と素の成績表に無い行の見出しを探す）')
     if not os.path.exists(new): miss(f'{title}：出力が無い {new}'); return
     if not os.path.exists(base): miss(f'{title}：基準が無い {base}'); return
     known = {row_label(l) for l in report_lines(base) if l.strip()}
     if os.path.exists(plain): known |= {row_label(l) for l in report_lines(plain) if l.strip()}
-    extra = [l for l in report_lines(new) if l.strip() and row_label(l) not in known]
+    newl = report_lines(new)
+    if rows_ok:   # (2240) 宣言の見出しの行と塊は新しい行として許す（基準にも素にも新にも無い宣言は未了）
+        decls = parse_rows_ok(rows_ok)
+        newl, tk = extract_rows(newl, decls)
+        for d, _ in decls:
+            if not tk[d] and d not in known: miss(f'{title}：宣言した見出し〈{d}〉が新しい成績表にも基準にも無い（宣言の字の誤りか）')
+        say(f'  △ 宣言された例外（--report-rows-ok）新しい成績表の宣言の行 {sum(len(v) for v in tk.values())} 本を許す')
+    extra = [l for l in newl if l.strip() and row_label(l) not in known]
     if extra:
         fail(f'{title}：基準の成績表にも素の成績表にも無い見出しの行 {len(extra)} 本')
         for x in extra[:6]: say('      ' + x.decode('utf-8', 'replace')[:140])
@@ -953,7 +1024,7 @@ def main():
     CEARN.update(root=root, base=cfg.get('BASE_COMMIT') or None, tree=tree)   # (835) cearn_s の経路の列の規則（BASE_COMMIT が無ければ使わない）
     say(f'測った木：{tree}（HEAD {sh_out(["git", "-C", tree, "rev-parse", "--short", "HEAD"])}・未コミット {len(sh_out(["git", "-C", tree, "status", "--porcelain"]).splitlines())} 本）')
     say(f'基準の設定：{cfgp}')
-    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow', 'cost_unit_allow', 'rewritten') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
+    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow', 'cost_unit_allow', 'rewritten', 'report_rows_ok') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
     for ar in ('a', 'b', 't', 's'):
         if ar in arms:
             dp = J(W, 'marks', ar + '.done')
@@ -989,17 +1060,17 @@ def main():
     say()
     if 'a' in arms:
         say('SOURCE-HASH（素の 5 種）' + first_line(pa + '.manifest', 'SOURCE-HASH'))
-        cmp_report('素の 5 種', pa, base('B5'))
+        cmp_report('素の 5 種', pa, base('B5'), a['report_rows_ok'])
         cmp_cost('素の 5 種の .cost', pa + '.cost', base('B5') + '.cost', a['cost_allow'], a['cost_unit_allow'])
     if STAGE == 2 and 'b' not in arms:   # (1434) 腕 b が無い＝計器の表を見ていない（--no-ins の走りが〈恒等〉と出さない）
         miss('段 2 で腕 b〔計器つき 10 種〕の出力が無い＝計器の表を見ていない')
     if 'b' in arms:
         say(f'SOURCE-HASH（計器つき {BN} 種・種 {BS}〜{int(BS) + int(BN) - 1}）' + first_line(pb + '.manifest', 'SOURCE-HASH'))
         if SUBSEEDS is None:
-            cmp_report('計器つき 10 種', pb, base('B10INS'))
+            cmp_report('計器つき 10 種', pb, base('B10INS'), a['report_rows_ok'])
             cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'], a['cost_unit_allow'])
         else:
-            cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'))
+            cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'), a['report_rows_ok'])
             cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS, a['cost_allow'])
         cmp_ins(J(W, f'out_{BTAG}', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
                 only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x),
