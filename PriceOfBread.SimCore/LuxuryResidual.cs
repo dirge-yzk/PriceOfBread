@@ -7,16 +7,16 @@ public static class LuxuryResidual
     /// <summary>腕 luxnou だけ偽（使い残し U を足さない。ほかの項は同じ）。</summary>
     public static readonly bool AddUnfilled = true;
 
-    /// <summary>1 つの層の、贅沢の財を足し込む器。w＝λ＝1 の時の費用。r＝先月の届いた割合。</summary>
+    /// <summary>1 つの層の、贅沢の財を足し込む器。w＝λ＝1 の時の費用（今月の買い値）・wPrev＝同じ物を先月の買い値で。r＝先月の届いた割合。W のほかは全て先月の買い値で数える。</summary>
     public struct Basket
     {
-        /// <summary>Σ(r>0) 先月買った額÷r（先月の注文）・Σ(r>0) 買った額×(1−r)÷r・Σ(r>0) w・Σ(r＝0 で先月の注文があった財) w・Σ w。</summary>
+        /// <summary>Σ(r>0) 先月買った額÷r（先月の注文）・Σ(r>0) 買った額×(1−r)÷r・Σ(r>0) wPrev・Σ(r＝0 で先月の注文があった財) wPrev・Σ w。</summary>
         public double Ordered, Short, WSeen, WZero, W;
-        public void Add(double boughtMoney, double r, double w, bool orderedLastMonth)
+        public void Add(double boughtMoney, double r, double w, double wPrev, bool orderedLastMonth)
         {
             W += w;
-            if (r > 0) { Ordered += boughtMoney / r; Short += boughtMoney * (1.0 - r) / r; WSeen += w; }
-            else if (orderedLastMonth) WZero += w;
+            if (r > 0) { Ordered += boughtMoney / r; Short += boughtMoney * (1.0 - r) / r; WSeen += wPrev; }
+            else if (orderedLastMonth) WZero += wPrev;
         }
         /// <summary>まったく届かなかった財（r＝0）の分＝先月と同じ λ で注文したと見た額。届いた財が 1 つも無ければ 0。</summary>
         public readonly double UnfilledZero => WSeen > 0 ? Ordered / WSeen * WZero : 0.0;

@@ -2645,7 +2645,7 @@ public static class EconomyStep
         }
     }
 
-    /// <summary>下見の腕（版 3）：層ごとの λ。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝先月の税の請求・H＝港の月割・M＝先月の荷の代金・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）・U＝先月注文して届かなかった贅沢。</summary>
+    /// <summary>下見の腕（版 3）：層ごとの λ。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝先月の税の請求・H＝港の月割・M＝先月の荷の代金・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）・U＝先月注文して届かなかった贅沢（先月注文した時の買い値で数える＝値上がりの分を使い残しに足さない）。</summary>
     private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, bool warmFrozen, int ng)
     {
         int npop = region.Pops.Count;
@@ -2674,12 +2674,18 @@ public static class EconomyStep
             double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
             double r = region.Markets[id].LastRation.Value, w1 = unit > 0 ? unit * DetMath.Pow(g.RefPrice / bp, g.Elasticity) * bp : 0;
             bool ordered = region.Markets[id].LastDemand > 0;
+            double bpPrev = bp, w1Prev = w1;   // 先月の買い値と、その値段での λ＝1 の費用（まだ注文していない財は今月の値段）
+            if (lux)
+            {
+                if (region.Markets[id].LuxBuyPrevForArm > 0) { bpPrev = region.Markets[id].LuxBuyPrevForArm; w1Prev = unit > 0 ? unit * DetMath.Pow(g.RefPrice / bpPrev, g.Elasticity) * bpPrev : 0; }
+                region.Markets[id].LuxBuyPrevForArm = bp;
+            }
             for (int ip = 0; ip < npop; ip++)
             {
                 var p = region.Pops[ip];
-                double money = bought is not null && (uint)p.ClassId < (uint)bought.Length ? bought[p.ClassId] * bp : 0;
-                if (lux) basket[ip].Add(money, r, w1 * p.Size, ordered);
-                else need[ip] += money;
+                double qty = bought is not null && (uint)p.ClassId < (uint)bought.Length ? bought[p.ClassId] : 0;
+                if (lux) basket[ip].Add(qty * bpPrev, r, w1 * p.Size, w1Prev * p.Size, ordered);
+                else need[ip] += qty * bp;
             }
         }
         // 港の月割：港を払う四半期の末と同じ門と額（多国の世界だけが港を払う）
