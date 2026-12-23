@@ -1,0 +1,84 @@
+(2227) c344iv 事前登録：国の思想の集計から、投票の資格による声の重みを外す（コードを当てる前・2026-12-23・Claude Code）
+基線 m2226（木 ff4675af1）・着手前のコミット＝比べる相手 6f4b18090。裁定 台帳 A149。設計 D:/PoB_work/spare_1205/root1223_lawtarget1.md の線 3 と〈反証 2〉の条件 5〈AI の推奨・確認待ち〉。挙動の線・旗なし・1 回目。
+作業フォルダ：D:/PoB_work/wt_c344iv（木）・D:/PoB_work/c344iv_work（出力）・D:/PoB_work/wt_c344iv_mut（使い捨ての木）。
+
+[0] 出どころと、前の形との違い
+ 書き終えた枝 origin/pv/ideovoice から 4ccdcdafe（コード・試験・文書）と aefa5ad73（申し送り measurements/pv_ideovoice_20261223_prereg.txt・注）だけを cherry-pick する。下見の設定 e01f34bd4 は入れない。
+ 申し送りの中の 4422e3254 と 60b3918bb は載せ替え前の番号で、今の枝では 4ccdcdafe と e01f34bd4。申し送りの比べる相手・止めて読む線・計算量の数（m2212）は古い。この紙が正。
+ 前の形との違い：①比べる相手を m2212 から m2226 へ ②止めて読む線を m2226 で数え直した ③試験を 2 本足す（兵の集計の重み・計器 2 つの重みの写し）④計算量の表 3 行は枝の値を写さず、この木で測り直す。エンジンの式は枝のまま。
+ 下見（origin/pv-out/ideovoice）の成績表は、この紙を書く時に開いていない。
+
+[1] 形
+ 国の思想の集計の重み： 人数×意識×(0.7＋0.3×票の声) → 人数×意識（Ideology.cs:227。National と Soldiers が同じ関数）。
+ 画面と記録の権力の割合の重み（PowerAffinity.PopWeight :20-28）： 人数×(0.7＋0.3×票の声) → 人数。
+ 同じ重みを写す計器 2 つ（InstrumentsIdeology.cs:22・InstrumentsUnif.cs:198）も同じ形へ。係数 IdeologyVoiceFloor（Coefficients.cs:74）を消し、廃止の名簿へ 1 行。旗なし・新しい状態 0・新しい係数 0・セーブの欄の増減 0。
+ 一掃の名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）に IdeologyVoiceFloor の行は無い＝〈名簿に無い固定倍率を 1 つ消した〉。
+ 票の効きは残る：得票と議席（Parliament.cs:133〜）・3 ブロックの力・現政体の座標のずれ・派閥の蜂起の力・課税の同意・労使の取り分・権力の割合の中の franchise（PowerAffinity.cs:70）。
+ 式の端：人数 0・意識 0 の層は飛ばす（今と同じ）。全ての層が 0 なら割合は全て 0（今と同じ・割り算の守り total>1e-9）。旧の声は 0.7〜1 で 0 にならないので、0 になる層の集まりは変わらない。負と非有限の人数は PopWeight が 0 を返す（正の無限大だけは旧と同じくそのまま）。
+
+[2] 読み手（全て同じ集計を読む・閾値の点検つき）
+ 政変の行き先 Politics.cs:318／兵の忠誠 Politics.cs:1030／政治資本の上限 PoliticalQuantities.cs:87／王権と議会 CrownParliament.cs:43／思想の伝播 MultiNationSim.cs:906／統一の名乗り Formations.cs:385／ファシズムの危機の度合い Ideology.cs:115→Discovery.cs:183。
+ どれも〈割合〉を読む。割合の値域は変わらないので、閾値（統一の民族主義の割合 0.25・左の割合の基準 FascismCrisisLeftRef・親和の傾き 2.3）は当て直さない。重みの合計を力学で読む所は無い（兵の totalWeight は計器だけ）。
+ 画面：GameViewModel.Header.cs:144・162・GameViewModel.Politics.cs:313・PlayText.cs:140。権力の割合と政体の名（力学は読まない）：GameViewModel.Politics.cs:218-235・Header.cs:32・166・Diplomacy.cs:101・PowerLabel.cs:8・PlayText.cs:68・PlayHarness.cs:413・SelfPlay.cs:1401・InstrumentsCenter.cs:143・InstrumentsArmyCmd.cs:14。App・Display・Runner の字は変えない。
+ 計器：InstrumentsCenter.cs:65・109・InstrumentsCrown.cs:69・InstrumentsReform.cs:72・InstrumentsIdn.cs:58・InstrumentsIdeology.cs:14。
+
+[3] 置き換える旧の規則と、それを固定する試験（git grep IdeologyVoiceFloor・発言権・Ideologies.National・PowerAffinity）
+ PolicyPoliticsTests.cs:1575 の ③〈参政権を配ると旧支配層の重みが薄まる〉→〈参政権を替えても政治資本の上限は同じビット〉へ書き換える（①②は残す）。
+ FactoryIdeologyInstrumentTests.cs:186 の式の写し。注だけ：SoldierHoldSplitTests.cs:62・WarThemeTests.cs:854。
+ 赤の恐れ（字は変えない見込み）：NationalismUnificationTests・DiscoveryScoreTests・IdeaNeedBoardTests・PolityTests・Stage2Tests・CeilingStage0Tests・ArmyCmdInstrumentTests・PlayHarnessTests・WriterRatchetTests。
+ 読むだけの古い台本 scripts/instruments/r1094 の 3 本は、昔の係数の一覧として名を持つ＝直さない。
+
+[4] 門（全て〈単体〉・全て〈狙いの量〉。期待は手の数）
+ NationalIdeologyWeightTests。盤面：貴族 人数 1・意識 0.8・伝統だけ／農民 人数 4・意識 0.2・自由だけ。
+ G1 参政権なしで 伝統 0.5・自由 0.5（1×0.8 と 4×0.2。旧の式なら 0.68÷1.24＝0.548）
+ G2 参政権を 4 段とも替えても、国の集計は全ビット一致
+ G3 PowerAffinity.PopWeight は 1.0 と 4.0、重みの和は 4 段とも 5.0
+ G4 反対の側＝参政権を なし→男子普通 と替えると、得票の自由の割合は 0→0.8
+ G5（足す）兵の集計の重みの合計は 人数×意識（兵 人数 5・意識 0.4 → 2.0。旧の式なら 1.4）で、4 段とも同じ
+ G6（足す）計器の写し 2 つ：ideology_s の nationalWeightSumIndex と formation2_s の weightAll は 1.6（1×0.8＋4×0.2）、natAll は 0.5
+ 何もしない実装（着手前の木）：G1・G2・G3・G5・G6 が赤の見込み。G4 は着手前の木でも緑＝働きの証しではなく、票の効きまで消していない事の守りとして名乗る（働きは G1〜G3 が示す）。
+ 世界の数の門は置かない。
+
+[5] 突然変異と、赤になる門
+ mu0 対照（字を変えない）               赤 無し
+ mu1 国の集計に声の倍（0.7＋0.3×票の声）を戻す   G1・G2・G5・（PolicyPoliticsTests の ③）
+ mu2 PopWeight に声の倍を戻す             G3
+ mu3 得票の声を 1 に固定（FranchiseVoice でなく Parliament の SeatVoice の所） G4
+ mu4 ideology_s の写しだけ声の倍を戻す        G6・FactoryIdeologyInstrumentTests
+ mu5 formation2_s の写しだけ声の倍を戻す       G6
+ mu6 重みから意識を落とす（人数だけ）         G1・G5
+ muold 着手前の木（式も係数も旧のまま・試験だけ足す） G1・G2・G3・G5・G6
+
+[6] 紙の台本
+ 門は全て単体で、基線の生から狙いの量は読めない（意識の値と層ごとの重みは表に無い）。muold が〈何もしない実装で落ちる〉の確かめ。
+ 世界の割合の動きの上の端〈手計算〉：声の比は最大でも 1÷0.7＝1.43 倍。票の無い庶民と貴族（男だけの票で声 約 0.85）の比は 1.21 倍。貴族と聖職者が重みの 8% を持つ国なら、その取り分は 8.0%→6.7%（−1.3 ポイント）が動く量の上の端。
+
+[7] 世界の数の予言（どれも〈世界の数〉・破れても記録の先頭に書いて採る側）。読み手 scripts/instruments/c344iv/read_iv.py・基線の値 measurements/m2227_20261223_read_base_M.txt
+ ・国の思想の族の割合：保守 −0.3〜−0.45 ポイント・自由 −0.3〜＋0.2・社会 ＋0.1〜＋0.8（設計 §3-4）。種の間の標準偏差は 0.15〜0.6 ポイントなので、種 10 対 10 で見分けられる差（両側 5%）は約 0.15〜0.55 ポイント＝見えない期がある。
+   男子普通の行は国と年が少なく、標準偏差が 3 ポイントを超える期がある＝読まない。男子普通選挙の国では、この線の直の効きはほぼ 0。
+ ・政体の入れ替え：数え方は〈表 scalars の行を国ごとに並べ、隣り合う行で polityCode が違う回数を 10 種で足す〉。年末どうしの差ではない。
+   基線 m2226 は 1,270 回（種ごと 128・136・124・132・118・114・120・133・134・131・標準偏差 7.6）。【止めて読む線】1.3 倍＝1,651 回を超えたら止めて読む。
+   予言は 1,150〜1,450 回・向きは少し増える〈推測〉。種ごとの平均で見分けられる差は約 7 回（両側 5%）。参考：年末の行だけなら 1,198 回・a11（m2217・種 11〜20）は 1,565 回＝種の組が違うので M と並べない。
+   同じ波の li（民間の建設の計画）もこの数を動かしうる。ivの向きは〈票の無い庶民の声が重くなり、専制の支持がわずかに下がる〉。破れて切り分けが要る時は、制限選挙と参政権なしの国だけで増えたかを見る。
+ ・ファシズムの割合が正になった種：基線 0/10（率 26% 未満）。危機の度合いは制限選挙の国で約 3% 上がる向き。予言 0〜2/10。
+ ・統一の名乗り（北ドイツ連邦・ドイツ・イタリア）：基線 0/10。民族主義の割合の 0.25 の門をまたぐ国が増減しうる。予言 0〜2/10・向きは決めない。
+ ・兵の重みの平均 soldierW：基線 約 140 → 1.3〜1.45 倍（意味が変わるため）。国民の重みの和÷人口も 1.1〜1.4 倍。
+ ・政体の名の表示：境目の国で替わりうる（記録だけ）。
+ 意味が変わるので前後で直に比べない列：ideology_s の nationalWeightSumIndex・formation2_s の weightAll と weightCulture・coupgate_s の soldierW。
+
+[8] 計算量
+ 予言 推定 242.4±4 秒（基線 M 242.4・素 241.0・上限 280）。新しい計数の処理は無い。集計から票の声の計算が消えるので、実の時間は減る側（数えていない処理）。割り当て 4 秒。
+ 〈覇権の判定の国×国〉：基線 M 72,715,268 件（0.34 秒）・素 71,276,796 件。枝の 40 四半期の盤で +27.8% 動いたので、合流は全期間の値を基線と並べて書く。+50% でも 0.17 秒。
+ WriterRatchetTests の件数の表：建設 7,222・請求 2,419・覇権の判定 20,218,157 の 3 行が赤になりうる（★(749)・この木の実測で取り直す・結果の後の取り直しと名乗る）。
+
+[9] 番人の件数と名簿
+ 試験 +6 本（4527→4533。FullLength 6 のまま）。計器の列と表の増減 0。ソースを走査する番人の件数の変わりは予言 0（廃止の名簿の 1 行だけ増える）。
+ InterestGroups.FranchiseVoice の呼び手が 4 つ減る（Ideology・PowerAffinity・計器 2 つ）。
+
+[10] 空洞化の扱い
+ 州の空洞化は採って記録する。合流が件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉へ分け、線が原因の件は 00一覧へ起票する。
+
+[11] 合流へ渡す物
+ 腕 Z の宣言：挙動の線なので腕 Z は使わない（li と合わせた M で読む）。恒等 2 本の腕 Z へ渡す旗は無い。試験の本数だけ --tests-delta 6。
+ S11 の門の台本が読む表：門が単体だけなので足す物・除く物は無い。世界の数の読み手が読む表は scalars_s・ideology_s・coupgate_s・formation2_s（前の基線の s11_tables に全て在る）。
+ この線は ident・腕 B・成績表の腕・ヌル腕を回さない。予言した赤・見た赤のまま合流へ出さない。
