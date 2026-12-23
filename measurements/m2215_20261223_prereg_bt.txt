@@ -35,3 +35,10 @@
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。ident・腕 B・成績表の腕・ヌル腕は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。
   産出・資本家の貯蓄・支出の向きの予言：道具の線＝0（シミュの軌道に触れない）。1900 年の産出 −28% は説明に使わない。
+
+[6] 結果の後の追記（2026-12-23）
+  試験 6 本・総数 4451（Tests 4445 の和＋Tests.Ui）＋FullLength 6・スキップ 4＝予言どおり +6。→ --tests-delta 6。
+  突然変異：M9（ResolvePlayerIndex が IsPlayer を読まない）→3 本赤・M7・M8（CountPolityChanges が添字で引く）→1 本赤・L20（最後の行を返さない）→1 本赤。checkup は MZ10 が赤（measurements/m2215_20261223_mut_zk.txt・10 本中取り逃し 0）。
+  Tests.Ui.csproj に NationRoster.cs のリンクを 1 行足した（Runner は Exe で参照できない＝PlayHarness.cs・PlayFacts.cs と同じ）。
+  フルスイートの初回は savetest・leakhunt の隔離ビルドが落ちた（Program.cs は最上位の文で、名前空間つきでないと NationRoster を引けない）→直して SL だけ回し直し、saveleak_ok 合格。他の組は初回の木で全て緑（Program.cs は試験のビルドに入らない）。
+  検診：M は 七 0/10・八 2/10、S11 は 七 0/10・八 0/10＝std78 と合う。①超過 0・②不一致 0。
