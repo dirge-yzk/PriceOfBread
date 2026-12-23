@@ -1,7 +1,7 @@
 # 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。9 回目の腕（計器だけ）。設計は D:/PoB_work/spare_1205/root1224_merchreceipt.md の〈次の順〉の 1。
 # 先に枝 arms9/gauge を push してから pv/arms9 を push する（sha を直に取り出すため）。.github は腕の枝に置かず、枝 pv/arms9 にだけ置く。
 # 腕 gauge＝arms7/debtnet（c79d090ca）＋計器 mx_s（前の腕と同じ物）＋計器 mr_s・mrk_s。世界は debtnet と 1 ビットも違わないはず。比べる腕は要らない（同じ世界の中で 3 つの分け方を並べる）。
-# 読み方は D:/PoB_work/preview_1223/arms9_read.py に、結果を見る前に固定した（線は root1224_merchreceipt_work/prereg.md・読みの細目は prereg_arms9.md）。採否は種 1 で読み、残り 9 種は同じ線を独立に当てて並べる。
+# 読み方は D:/PoB_work/preview_1223/arms9_read.py に、結果を見る前に固定した（線は root1224_merchreceipt_work/prereg.md・読みの細目は prereg_arms9.md）。採否は種 1 で読み、残り 9 種は同じ線を独立に当てて並べる。札は財×月の誤りで決めるが、線の答えは数え方の細かさで変わるので、州×月・州×年の数（gauge_mr の末尾 M と Y の列）を必ず並べて読む。
 # 世界が同じ事の見方：前の腕と同じ 20 余りの表を同じ集計で作り、sha256 を gauge_sha.txt に書く。読む台本が手元の arms7r/debtnet_* の sha256 と 1 本ずつ比べる（表そのものは b と mx と nation だけ残す）。
 # 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない。結果は同じ名の pv-out/ の枝に小さい文だけを置く。
 # ビルドの前に、前の腕と同じ書き換えを当てる（pxgoods の表に建造物を足す・期間を延ばす・帯の報告の頭に〈異常の行〉を全部書く。どれも書き出しだけ）。
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: debtnet, sha: 915cf2c18a307fd4a729d4673640d5afbf57a7da, coef: "", q: 524}
+          - {name: debtnet, sha: 97c3d5fdc84bf808570b4a552b59cbaf7a737ff8, coef: "", q: 524}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -341,10 +341,12 @@ jobs:
           (cd res && mkdir keep && mv debtnet_b.txt debtnet_mx.tsv debtnet_nation.tsv debtnet_info.txt keep/ && rm -f debtnet_*.tsv && mv keep/* . && rmdir keep)
           python3 - <<'PYG' 2>> res/debtnet_info.txt || echo "計器の集計が落ちた" > res/gauge_error.txt
           # 計器 mr_s の集計。gauge_mr＝種×年×国の組（清・残り8国・ほか）×返し残しを持って始めた月の数（0・1-5・6-11・12。x＝線の行でない＝荷が無い・代金が無い。n＝計器 mx の行が無い＝1 年そろわない州）の和（金建て）
+          #   末尾が Y の列＝州×年の受け取り（全ての財と 12 か月を足した物）の差を、足し込む前の行ごとに取った物（超え・不足 × 今・甲 × 始まり 2 通り）。足した後では戻せないのでここで作る。末尾が M の列＝同じ事を州×月で（計器の側で作る）。
           #   gauge_mrk＝種×期（1784〜1850・1851〜82・1883〜）×組×〈荷の割りの段 band・財 good〉の和（線の行に絞らない）。gauge_chk＝種ごとの番人（mx と合わない行・一番の違い）。
           import csv, glob, re, collections, os
           NINE = set('ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ'.split(',')); rd = lambda t, s: csv.DictReader(open(f'ins/{t}_s{s}.tsv', encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE)
           seeds = sorted((re.search(r'mr_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/mr_s*.tsv')), key=int); A, K, CH, cols, kcols = {}, {}, [], None, None
+          ED = lambda r, z: [max(0.0, float(r[a]) - float(r['otsu' + z])) if o else max(0.0, float(r['otsu' + z]) - float(r[a])) for a in ('now', 'kou') for o in (1, 0)]; YC = [a + o + 'Y' + z for z in ('', 'All') for a in ('now', 'kou') for o in ('Over', 'Short')]
           def add(T, key, v):
               d = T.setdefault(key, [0.0] * len(v))
               for i, x in enumerate(v): d[i] += x
@@ -356,7 +358,7 @@ jobs:
                   else:
                       w = max(w, abs(float(r['cargo']) - m[3]) / max(1, m[3]), abs(float(r['now']) - m[4]) / max(1, m[4]))
                       if m[0] >= 12 and m[3] > 0 and m[1] > 0: a = '0' if m[2] == 0 else '1-5' if m[2] <= 5 else '6-11' if m[2] < 12 else '12'
-                  na = r['nation']; add(A, (s, r['year'], '清' if na == '清' else '残り8国' if na in NINE else 'ほか', a), [1.0, *v])
+                  na = r['nation']; add(A, (s, r['year'], '清' if na == '清' else '残り8国' if na in NINE else 'ほか', a), [1.0, *v, *ED(r, ''), *ED(r, 'All')])
               CH.append((s, n, len(mx), miss, f'{w:.3e}'))
               for r in rd('mrk', s):
                   if r['year'] < '1784': continue
@@ -364,7 +366,7 @@ jobs:
           def out(name, hd, rows):
               with open(f'res/gauge_{name}.tsv', 'w', encoding='utf-8', newline='\n') as f:
                   f.write('\t'.join(hd) + '\n'); [f.write('\t'.join(x if isinstance(x, str) else f'{x:.9g}' for x in r) + '\n') for r in rows]
-          out('mr', ['s', 'y', 'grp', 'arr', 'regionYears', *(cols or [])], [[*k, *v] for k, v in sorted(A.items())])
+          out('mr', ['s', 'y', 'grp', 'arr', 'regionYears', *(cols or []), *(YC if cols else [])], [[*k, *v] for k, v in sorted(A.items())])
           out('mrk', ['s', 'from', 'grp', 'kind', 'key', *(kcols or [])], [[*k, *v] for k, v in sorted(K.items())])
           out('chk', ['s', 'rows', 'mxRows', 'noMx', 'worst'], CH)
           PYG
