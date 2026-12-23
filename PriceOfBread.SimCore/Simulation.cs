@@ -1874,8 +1874,10 @@ public sealed class Simulation
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
+        var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 下見の腕：先月の税の請求（州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         foreach (var r in World.Regions)
             {
+                taxRi++;
                 // 全ての予算と予約に同じ r（予算は量の上限＝買えた分だけ払う＝払えない分は量が減る）
                 r.MilitaryBudget *= payRate; r.MilitaryBudgetCeiling *= payRate; r.NavalBudget *= payRate;   // payRate〔履歴 Simulation.cs#247〕
                 r.AdminBudget *= payRate; r.InfraBudget *= payRate; r.SoldierPayBudget *= payRate;
@@ -1885,7 +1887,7 @@ public sealed class Simulation
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World);   // §9-A/B/C（active 地域ごと）
+                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
