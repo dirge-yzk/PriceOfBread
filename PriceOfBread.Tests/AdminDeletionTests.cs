@@ -78,7 +78,7 @@ public class AdminDeletionTests
     public void 吸収能力は行政の充足に依らない()
     {
         var w = France().World;
-        w.Elite = w.Coef.EliteForFullTech;                                  // 広さの項を満額にして行政の脚があれば動くようにする
+        foreach (var r in w.Regions) foreach (var p in r.Pops) p.Literacy = w.Coef.EliteForFullTech;   // 吸収の項を満額にして行政の脚があれば動くようにする
         SetFill(w, 0.0);
         double weak = TechEducation.AbsorptionOf(w, w.Coef);
         SetFill(w, 1.0);

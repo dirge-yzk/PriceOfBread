@@ -8,14 +8,11 @@ public static class TechEducation
     private const double LiteracyRateReligious = 0.004;
     private const double LiteracyRatePublic = 0.005;
     private const double LiteracyRateCompulsory = 0.007;
-    private const double CensorshipPressFactor = 0.75;
 
-    internal static double AbsorptionOf(World w, Coefficients c)
-    {
-        double pressAbs = PressFactor(w.Censorship);
-        double breadth = PoliticalQuantities.Clamp01(w.Elite / c.EliteForFullTech);
-        return breadth * pressAbs;
-    }
+    /// <summary>投資の吸収＝平均の識字÷満額の識字（0〜1）。読める人の割合だけで決まり、報道と教育の法は読まない（台帳 A150・(2228)）。
+    /// <paramref name="avgLiteracy"/>＝呼び手が月の頭に数えた国の平均の識字（州ごとの数え直しを避ける）。渡さなければここで数える。</summary>
+    internal static double AbsorptionOf(World w, Coefficients c, double? avgLiteracy = null)
+        => PoliticalQuantities.Clamp01((avgLiteracy ?? PoliticalQuantities.AvgLiteracy(w)) / c.EliteForFullTech);
 
     public static void GrowLiteracy(World w, Coefficients c)
     {
@@ -36,8 +33,6 @@ public static class TechEducation
                         p.Literacy = p.GenerationalMix(p.Literacy, Math.Max(p.EducationFill, motherLit * p.Literacy), 1);
                 }
             }
-
-        w.Elite = EmergentElite(w) ?? PoliticalQuantities.AvgLiteracy(w) * EliteMultiplier(w.EducationLaw);
     }
 
     private static double LiteracyRate(EducationLaw law) => law switch
@@ -48,34 +43,4 @@ public static class TechEducation
         EducationLaw.Compulsory => LiteracyRateCompulsory,
         _ => 0.0,
     };
-
-    private static double PressFactor(CensorshipLaw law) => law switch { CensorshipLaw.FreePress => 1.0, CensorshipLaw.Censorship => CensorshipPressFactor, _ => 0.5 };
-
-    private static double? EmergentElite(World w)
-    {
-        double secular = 0, total = 0;
-        foreach (var r in w.Regions)
-        {
-            foreach (var p in r.Producers)
-                if (p.GoodId == Catalog.EducationId)
-                {
-                    total += p.MadeOutput;   // (b1219 board2 L1) 作った量
-                    if (p.LaborPopIndex >= 0 && p.LaborPopIndex == r.TeacherPopIndex)
-                        secular += p.MadeOutput;
-                }
-        }
-        if (total <= 1e-9) return null;
-        double channel = (secular + (total - secular) * Math.Min(1.0, EliteMultiplier(w.EducationLaw))) / total;
-        return PoliticalQuantities.AvgLiteracy(w) * channel;
-    }
-
-    private static double EliteMultiplier(EducationLaw law) => law switch
-    {
-        EducationLaw.None => 0.0,
-        EducationLaw.Religious => 0.1,
-        EducationLaw.Public => 1.0,
-        EducationLaw.Compulsory => 1.2,
-        _ => 0.0,
-    };
-
 }

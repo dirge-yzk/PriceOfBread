@@ -1130,34 +1130,4 @@ public class PlayHarnessTests
         }
         Assert.Contains($"建設中 2 件・残りの費用 {expect:N0}", PlayFacts.ConstructionNote(w));
     }
-
-    /// <summary>エリートの内訳：識字平均×経路の比＝ w.Elite。置いた Elite から比が導かれ、両方の因子が文に出る。</summary>
-    [Fact]
-    public void エリートの内訳は識字平均と経路の比の積が値と一致する()
-    {
-        var (_, w, _, _, _) = Board();
-        double lit = PoliticalQuantities.AvgLiteracy(w);
-        Assert.True(lit > 1e-6);
-        w.Elite = 0.5 * lit;   // 経路の比を 0.5 に置く
-        string s = PlayFacts.EliteBreakdownLine(w);
-        Assert.Contains($"識字平均 {lit:F3}", s);
-        Assert.Contains("経路の比 0.500", s);
-        Assert.Contains($"＝ {w.Elite:F3}", s);
-    }
-
-    /// <summary>(1710) エリートの内訳：教育の産出のうち世俗の教師の取り分を盤面で置き（教師の人口の工場 30・他 70）、行の％が値の関数（30%）と一致。取り分を動かすと行が変わる。</summary>
-    [Fact]
-    public void エリートの内訳の世俗の教師の取り分は置いた産出から手で数えた割合と一致する()
-    {
-        var (_, w, _, _, _) = Board();
-        var edu = w.Regions.SelectMany(r => r.Producers.Where(p => p.GoodId == Catalog.EducationId).Select(p => (r, p))).Take(2).ToList();
-        Assert.Equal(2, edu.Count);
-        foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.GoodId == Catalog.EducationId) p.Output = 0;
-        var (r0, p0) = edu[0]; var (r1, p1) = edu[1];
-        r0.TeacherPopIndex = 0; p0.LaborPopIndex = 0; p0.Output = 30;   // 世俗の教師の産出
-        r1.TeacherPopIndex = 0; p1.LaborPopIndex = 1; p1.Output = 70;   // 教師でない人口の産出
-        Assert.Contains($"世俗の教師 {0.3:P0}", PlayFacts.EliteBreakdownLine(w));
-        p0.Output = 60; p1.Output = 40;
-        Assert.Contains($"世俗の教師 {0.6:P0}", PlayFacts.EliteBreakdownLine(w));
-    }
 }

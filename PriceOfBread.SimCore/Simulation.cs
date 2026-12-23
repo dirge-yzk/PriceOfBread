@@ -1874,6 +1874,7 @@ public sealed class Simulation
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
+        double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         foreach (var r in World.Regions)
             {
                 // 全ての予算と予約に同じ r（予算は量の上限＝買えた分だけ払う＝払えない分は量が減る）
@@ -1885,7 +1886,7 @@ public sealed class Simulation
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World);   // §9-A/B/C（active 地域ごと）
+                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World, avgLiteracy);   // §9-A/B/C（active 地域ごと）
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
@@ -1931,7 +1932,7 @@ public sealed class Simulation
         ProbeCheck("月次政治");
         if (!World.WarmupFrozen) Territory.Step(World, World.Coef);      // §5.2/§A-8（解錠＋地域間移民）。助走中は止める＝州の解錠も国内移住も「時間が経って起きる」こと
         ProbeCheck("月次領土移民");
-        TechEducation.GrowLiteracy(World, World.Coef);                   // §A-1（助走中は識字の伸びだけ止まり Elite の導出は通る＝分岐は GrowLiteracy 内）
+        TechEducation.GrowLiteracy(World, World.Coef);                   // §A-1（助走中は識字が動かない＝分岐は GrowLiteracy 内）
 
         // 暦を止めたまま回すと「10年ぶんの人口成長が時間経過なしに起きる」＝1783年の開始盤面でなくなる。〔履歴 Simulation.cs#266〕
         if (!World.WarmupFrozen)

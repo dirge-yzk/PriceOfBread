@@ -75,23 +75,6 @@ internal static class PlayFacts
         return $"国営工場の建設中 {n} 件・残りの費用 {left:N0}（建設費〈参照価格〉×残りの日数÷工期の日数）";
     }
 
-    /// <summary>(1705) tp14-3：エリート＝識字平均×経路の比（教育の産出のうち世俗の教師の取り分と教育法の倍率の混ぜ）。経路の比は <c>w.Elite</c>÷識字平均（導きは TechEducation.cs の EmergentElite か 識字×法の倍率）。</summary>
-    internal static string EliteBreakdownLine(World w)
-    {
-        double lit = PoliticalQuantities.AvgLiteracy(w);
-        double secular = 0, total = 0;
-        foreach (var r in w.Regions)
-            foreach (var p in r.Producers)
-                if (p.GoodId == Catalog.EducationId)
-                {
-                    total += p.Output;
-                    if (p.LaborPopIndex >= 0 && p.LaborPopIndex == r.TeacherPopIndex) secular += p.Output;
-                }
-        double channel = lit > 1e-9 ? w.Elite / lit : 0;
-        string src = total > 1e-9 ? $"教育の産出のうち世俗の教師 {secular / total:P0}・教育法 {w.EducationLaw}" : $"教育の産出なし＝教育法 {w.EducationLaw} の倍率";
-        return $"エリートの内訳： 識字平均 {lit:F3} × 経路の比 {channel:F3}（{src}）＝ {w.Elite:F3}";
-    }
-
     private static string Pct(double v) => double.IsNaN(v) ? "－" : v.ToString("+0%;-0%;0%", CultureInfo.InvariantCulture);
 
     /// <summary>民営の工場（財ごとに 1 行・州の棟数と利益の率）。棟数の合計は <see cref="World.FactoryCounter"/> の民営・国営と一致する。</summary>

@@ -70,7 +70,7 @@ public sealed class World
     public EducationLaw EducationLaw { get; internal set; }
     public Suffrage Suffrage { get; internal set; }   // 参政権（現在値）。利益集団の力のゲートで漸進＝ブルジョワが梯子を外す
     // Censorship〔履歴 World.cs#15〕
-    public CensorshipLaw Censorship { get; internal set; }  // 報道法（現在値）。自由ほど革新↑・政治意識↑（自由の代償＝不安定）
+    public CensorshipLaw Censorship { get; internal set; }  // 報道法（現在値）。自由ほど政治意識↑（自由の代償＝不安定）
     public LaborUnionLaw LaborUnion { get; internal set; }  // 労働組合（現在値）。容認ほど労働者の不満が緩む
     public ReformLevel CornLaws { get; internal set; }       // 穀物法（現在値・なし/限定的/全面）：主食穀物の輸入を阻む＝高いパン（地主保護）。議会で段階的に可決/撤廃
     public ReformLevel LandReform { get; internal set; }     // 土地改革（現在値・なし/限定的/全面）：地代取り分を縮小し農民へ再分配
@@ -152,7 +152,6 @@ public sealed class World
     // TradeContactShare〔履歴 World.cs#42〕
     // 〔(1652) TradeContactShare の欄は読み手が無いので消した〕
     // IndustrialFrontier〔履歴 World.cs#43〕
-    public double Elite { get; internal set; }        // エリート水準（識字×世俗度）。技術を駆動（教育2段階の到達点）
     // 〔(1890) 植民地格の州を除いた同じ式の欄は読み手が無いので消した〕〔履歴 World.cs#44〕
     // 列強の地位は一夜で得るものでも   一度の敗戦で失うものでもない（オスマンは「瀕死の病人」と呼ばれながら地位に留まり、清の没落は一世紀かかった）。〔履歴 World.cs#45〕
     public double ScoreStanding { get; internal set; } = double.NaN;

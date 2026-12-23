@@ -661,7 +661,7 @@ public static class EconomyStep
         return Discovery.Gate(region, s) > 0 ? (byte)2 : (byte)1;
     }
 
-    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null)
+    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double? avgLiteracy = null)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -1003,11 +1003,11 @@ public static class EconomyStep
             double netReturn = grossReturn - hurdle;
             // (1931) c272js 株式会社の 1.6 倍を消した（行と制度の分野ごと・台帳 A078）〔履歴 EconomyStep.cs#149〕
             double desiredGrowth = coef.IndInvestmentSpeed * Math.Max(0, netReturn);
-            // 金と機械は輸入で手に入るが、据えて動かすには読める技師と自由な情報流通が要る（洋務運動＝輸入した最新機械が   動かなかった）。〔履歴 EconomyStep.cs#150〕
+            // 金と機械は輸入で手に入るが、据えて動かすには読める人が要る（洋務運動＝輸入した最新機械が動かなかった）。〔履歴 EconomyStep.cs#150〕
             double privateAbsorb = 1.0;   // 計器（Instruments.ConsTerms）へ渡す吸収の因子＝本体が掛けた値そのもの（計器の中で計算し直さない・world=null なら 1.0＝掛けない）
             if (world is not null)
             {
-                double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef);
+                double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef, avgLiteracy);
                 privateAbsorb = 1.0 + (pabs - 1.0);
                 desiredGrowth *= privateAbsorb;
             }
