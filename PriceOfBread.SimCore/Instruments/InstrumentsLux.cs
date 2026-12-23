@@ -18,7 +18,7 @@ public static partial class Instruments
     }
 
     /// <summary>清算の頭：借りのあった層が実際に返した額と、返した後に残った借り。</summary>
-    internal static void LuxRepay(World w, Pop p, double back, double left) { if (LuxOf(w, p, out int i) is { } a) { a.V[i, 10] += back; a.V[i, 11] += left; } }
+    internal static void LuxRepay(World w, Pop p, double back, double left) { if (!w.WarmupFrozen) MxRepay(p, back, left); if (LuxOf(w, p, out int i) is { } a) { a.V[i, 10] += back; a.V[i, 11] += left; } }
 
     static void LuxFold(Sink sk, ulong seed, World w, int q, bool picked)
     {
