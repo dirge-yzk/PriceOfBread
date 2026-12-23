@@ -1114,7 +1114,7 @@ public sealed partial class InternationalMarket
                     if (TradeReachDiag.On) { TradeReachDiag.Deal(siA, ni, vA, bestKmA); TradeReachDiag.DealRef(siA, ni, qA * gd.RefPrice); }
                     left[bestA] -= qA;
                     msA.Stock -= qA; msA.LastExport += qA;
-                    m.Stock += qA; m.LastImport += qA;
+                    m.Stock += qA; m.LastImport += qA; if (insOnC) Instruments.MrDeal(nations[siA].World, tr[snA].r, nations[ni].World, tr[t].r, g, qA);
                     if (c.DiffusionWeight > 0 && crossA) AccumulatePairFlow(siA, ni, vA, nn);
                     if (crossA) AccumulateDiscovery(nations, c, siA, ni, g, vA);
                     double payA = (vA + frG) / exRate[ni];
@@ -1202,7 +1202,7 @@ public sealed partial class InternationalMarket
         {
             var w0 = nations[tr[t].nation].World; if (Instruments.On) Instruments.CearnImportPayRegion(tr[t].r);
             double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
-            if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);
+            if (due > 0 && tr[t].r.MerchantPop is { } mer) { Bank.Lend(w0, mer, due); if (Instruments.On) Instruments.MxDue(w0, tr[t].r, due); }
             if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
             if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
         }

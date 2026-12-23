@@ -1729,7 +1729,7 @@ public static partial class Instruments
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
-            FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
+            FslotFold(sk, seed, w, q); MxFold(sk, seed, w); MrFold(sk, seed, w);                     // (1586) c180fm fslot_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s

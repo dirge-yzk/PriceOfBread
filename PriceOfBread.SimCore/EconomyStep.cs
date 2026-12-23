@@ -697,7 +697,7 @@ public static class EconomyStep
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
         var inputNeed = scratch.InputNeed;
-        var inputTrickle = scratch.InputTrickle;   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
+        var inputTrickle = scratch.InputTrickle; if (Instruments.On && world is not null) Instruments.MxHead(world, region);   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
         var trickleFill = scratch.TrickleFill;     // 再点火の発注の充足率（生産者ごと・A3＝持ち主の予算を通す）
         var trickleOwner = scratch.TrickleOwner;   // 同上の作業配列（持ち主POPごと）
         var investDemand = scratch.InvestDemand;   // 投資による機械・セメントの需要（資本建設）
@@ -749,7 +749,7 @@ public static class EconomyStep
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
-        double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
+        if (insOn) Instruments.MrHead(world!, region); double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
             ? 1.0 : 0;   // 0〔履歴 EconomyStep.cs#98〕
         foreach (var good in region.Goods)
             if (good.WearRatePerMonth > 0)
@@ -771,7 +771,7 @@ public static class EconomyStep
         }
 
         // 労働配分の重み＝前期総需要。工業化度の減価償却（維持に投資が要る）。
-        int npops = region.Pops.Count;
+        if (insOn) Instruments.MrSpoil(world!, region); int npops = region.Pops.Count;
         var laborTotalW = scratch.LaborTotalW;
         var laborCount = scratch.LaborCount;
         var prodW = scratch.ProdW;
@@ -1497,7 +1497,7 @@ public static class EconomyStep
                     // 〔履歴 EconomyStep.cs#225〕（主食が買えないときの借りの入口は消した）
                     double affordable = (resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget) / buyerPrice;   // 税込みの実効価格で買える量（(2061) 家計の順で前にあってまだ清算していない財の取り置きを除く）
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
-                    demand = Math.Min(desired, affordable);
+                    demand = Math.Min(desired, affordable); if (insOn && pIdx == region.MerchantPopIndex && (good.Tier == GoodTier.Luxury || gi == Catalog.DomesticServiceId)) Instruments.MxLux(region, desired * buyerPrice, demand * buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
@@ -2052,7 +2052,7 @@ public static class EconomyStep
                 s.HeadsLastMonth = s.Scale > 0 ? FactoryEquipment.InjectedHeads(s) * (s0 / s.Scale) : 0.0;
             }
         region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
-        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
+        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MxSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MrSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
         if (region.MerchantPopIndex >= 0)
