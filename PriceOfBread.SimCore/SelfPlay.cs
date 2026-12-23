@@ -1792,6 +1792,8 @@ public static class SelfPlayMatch
             for (int i = 0; i < n; i++)
             {
                 var w = worlds[i]; var t = tracks[i];
+                double gdp = w.GdpPerMonth.Value;
+                double PerHead() => (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value;
                 double dLoss = System.Math.Max(0, w.LossFinanced - t.PrevLoss);
                 t.PrevLoss = w.LossFinanced;
                 double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
@@ -1816,12 +1818,12 @@ public static class SelfPlayMatch
                     if (fresh[i])
                     {
                         // 途中で生まれた国は生まれた四半期の値から始める（0 から寄せない）
-                        t.GdpTrend = w.GdpPerMonth.Value; t.GdpPeak = w.GdpPerMonth.Value;
-                        double pcb = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; t.PcTrend = pcb; t.PcPeak = pcb;
+                        t.GdpTrend = gdp; t.GdpPeak = gdp;
+                        double pcb = PerHead(); t.PcTrend = pcb; t.PcPeak = pcb;
                     }
                     else
                     {
-                        t.GdpTrend = PoliticalQuantities.Toward(t.GdpTrend, w.GdpPerMonth.Value, w.Coef.GdpTrendSmoothing);
+                        t.GdpTrend = PoliticalQuantities.Toward(t.GdpTrend, gdp, w.Coef.GdpTrendSmoothing);
                         if (t.GdpTrend > t.GdpPeak) t.GdpPeak = t.GdpTrend;
                     }
                     _worldTrendThis += t.GdpTrend;
@@ -1830,7 +1832,7 @@ public static class SelfPlayMatch
                     if (dd > WorstDrawdown) WorstDrawdown = dd;
                     if (t.IsMajor)
                     {
-                        double pc = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value;
+                        double pc = PerHead();
                         t.PcTrend = PoliticalQuantities.Toward(t.PcTrend, pc, w.Coef.GdpTrendSmoothing);
                         if (t.PcTrend > t.PcPeak) t.PcPeak = t.PcTrend;
                         double ddPc = t.PcPeak > 0 && t.GdpPeak > ddFloor ? 1.0 - t.PcTrend / t.PcPeak : 0;
@@ -1852,7 +1854,7 @@ public static class SelfPlayMatch
                     }
                     else if (t.InDepression && dd < DepressionExitDrawdown) t.InDepression = false;
                 }
-                else { t.GdpTrend = w.GdpPerMonth.Value; t.GdpPeak = w.GdpPerMonth.Value; double pc0 = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; t.PcTrend = pc0; t.PcPeak = pc0; }
+                else { t.GdpTrend = gdp; t.GdpPeak = gdp; double pc0 = PerHead(); t.PcTrend = pc0; t.PcPeak = pc0; }
             }
             for (int i = 0; i < n; i++)
             {
