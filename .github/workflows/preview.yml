@@ -1,0 +1,104 @@
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。
+# 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。
+# 結果は同じ名の pv-out/ の枝に小さい文だけを置く。手元の時間が減らなければこの設定ごと消す。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: a_mg, sha: f36b48d879ff28db496e4d31596bf5af8d96d543}
+          - {name: b_dv, sha: c0c822b721417d622c074ff440f012ce801964a5}
+          - {name: c_so, sha: fa28437a1e1029fbebbded981f40ad895c9e78a3}
+          - {name: d_tl, sha: 48f26040948a68b94626633d79cd661eead2f9f3}
+          - {name: e_tp, sha: 8f4bc71b3c7d10c4e433772338f6f7875e499032}
+          - {name: f_wp, sha: b97cc751dbed392f0245d75db15066fa0c2aa99f}
+          - {name: g_dr, sha: da8316e1e7f90b6f945b62d71021b6108f352dfe}
+          - {name: h_ds, sha: d6a13f37e70739e082cf04e3ce0c528dc56a3629}
+          - {name: i_lb, sha: c1400e4ab085b6b7f26ba9218c36ed7f46280451}
+          - {name: j_ss, sha: fdcf2d31fee145684ab6b5bd92b3d18623604936}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 4 seeds to 1850
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          mkdir -p res ins
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_TABLES=nation_s,nationgood_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 4 - 4 1 272) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0))"; ls ins | wc -l; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 - <<'PY'
+          import csv, glob, collections, os
+          n = os.environ['NAME']; Y = ('1784', '1800', '1816', '1830', '1840', '1850')
+          a = collections.defaultdict(float); q = collections.defaultdict(set)
+          for p in glob.glob('ins/nation_s*.tsv'):
+              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
+                  if r['year'] not in Y: continue
+                  q[(p, r['year'])].add(r['quarter'])
+                  for c in ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'earnedTotalPerMonth'):
+                      try: a[(p, r['year'], c)] += float(r.get(c) or 0)
+                      except ValueError: pass
+          with open(f'res/{n}_nation.tsv', 'w') as f:
+              for (p, y, c), v in sorted(a.items()): f.write(f"{n}\t{p[4:-4]}\t{y}\t{c}\t{v / max(1, len(q[(p, y)]))!r}\n")
+          b = collections.defaultdict(float)
+          for p in glob.glob('ins/nationgood_s*.tsv'):
+              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
+                  if r['year'] in Y:
+                      for c in ('producedQty', 'demandQty'):
+                          try: b[(p, r['year'], r['good'], r['tier'], c)] += float(r.get(c) or 0)
+                          except ValueError: pass
+          with open(f'res/{n}_goods.tsv', 'w', encoding='utf-8') as f:
+              for (p, y, g, t, c), v in sorted(b.items()): f.write(f"{n}\t{p[4:-4]}\t{y}\t{g}\t{t}\t{c}\t{v!r}\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
