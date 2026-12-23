@@ -57,6 +57,7 @@ public class StapleLambdaFlowTests
             w.Coef.MerchantMargin = 0;
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
+            StapleTwoTierTests.NoChurchSchool(r);   // (2213) 判定する POP を作り手を持たない 3 つの層に保つ
             for (int i = 0; i < Foods.Length; i++) { r.Markets[Foods[i]].Price = (px ?? Px)[i]; r.Markets[Foods[i]].Stock = 1e9; }
             for (int i = 0; i < r.Pops.Count; i++)
             {

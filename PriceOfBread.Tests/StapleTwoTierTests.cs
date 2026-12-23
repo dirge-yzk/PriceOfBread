@@ -54,6 +54,7 @@ public class StapleTwoTierTests
                 r.Markets[g].Stock = stock[i];
                 if (stock[i] == 0) r.Producers.RemoveAll(s => s.GoodId == g);   // 在庫 0 の財は産出も 0（作り手を外す）
             }
+            NoChurchSchool(r);
             if (!meat) NoMeat(r);   // (1935) 既定は肉 3 財を籠に入れない盤面（U6 だけが肉を入れる）
             board?.Invoke(r);
             var b = new double[r.Pops.Count];
@@ -73,6 +74,10 @@ public class StapleTwoTierTests
         foreach (var g in r.Goods)
             if (g.Id == Catalog.PreservedMeatId || g.Id == Catalog.DriedFishId || g.Id == Catalog.CannedFoodId) g.BaseNeed = 0;
     }
+
+    /// <summary>(2213) c341sb 盤の前提の直し（結果の後）：聖職者は〈教会の学校〉の行の持ち主になり、判定する POP（作り手を持たない層）が 3 つから 2 つへ減った。
+    /// 食の籠の機構は学校に依らないので、この盤では行を外して判定の層を元の 3 つに置く。Assert と閾値は同じ。</summary>
+    internal static void NoChurchSchool(Region r) => r.Producers.RemoveAll(s => s.RecipeName == "教会の学校");
 
     static readonly double[] Plenty = [1e9, 1e9, 1e9, 1e9, 1e9];
     static readonly double[] NoBread = [0, 1e9, 1e9, 1e9, 1e9];

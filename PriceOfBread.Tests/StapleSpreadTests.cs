@@ -33,6 +33,7 @@ public class StapleSpreadTests
         coef?.Invoke(w.Coef);
         var r = w.Region;
         r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
+        StapleTwoTierTests.NoChurchSchool(r);   // (2213) 判定する POP を作り手を持たない 3 つの層に保つ
         NoStapleMaker(r);   // 主食 5 財の作り手を外す＝1 回目に買える量は試験が置いた在庫だけ
     }
 
