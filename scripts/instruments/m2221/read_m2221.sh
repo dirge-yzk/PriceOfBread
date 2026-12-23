@@ -1,3 +1,4 @@
+# (2221) 採った後に既定を基線 m2221 へ直した（NGB＝ng2221_20261223:m2221M・RMD＝measurements/m2221_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2221/base_ins）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb・表の名簿 measurements/m2217_20261223/s11_tables.txt。a11 には invfin_s と capvan_s が無いので列の減りは当たらない）を渡す。
 # (2221) 合流（波342）の読み手（m2217/read_m2217.sh の写し・この回の M は m2217 の既定で回す）。変えた所：前の挙動の線の段 sb_gate・lt_rec・lt_rec_base を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 gf_read・gf_base（c342gf/read_gf.py）と gf_extra（m2221/gf_extra.py＝外資の引き揚げの累計・開幕 10 年の戦争の数）を並びの頭に足した（どれも門ではない・門は単体の試験）。
 # (2217) 採った後に既定を基線 m2217 へ直した（NGB＝ng2217_20261223:m2217M・RMD＝measurements/m2217_20261223〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2217/base_ins・S11 の基準の生は D:/PoB_work/keep_2217/a11・S11 の表の名簿は measurements/m2217_20261223/s11_tables.txt）。どちらも同じ木 9e6b20eeb＝次の回は RMD を渡さなくてよい。
 # (2217) 合流（波341）の読み手（m2212/read_m2212.sh の写し・この回の M と S11 は m2212 の既定で回す＝RMD は渡さない）。変えた所：前の挙動の線の段 cs_read・cs_base・cs_extra・lb_read を CHECKUP=1 の並びへ移し、この回の挙動の線の段 sb_gate（c341sb/read_sb.py＝門 W1〜W3 と記録）・lt_rec・lt_rec_base（c341lt/read_lt.py＝記録・終わりの〈粛清が在った見込み〉の行は使わない）を足した。
@@ -171,8 +172,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2217_20261223:m2217M}
-RMD=${RMD:-measurements/m2217_20261223}
+NGB=${NGB:-ng2221_20261223:m2221M}
+RMD=${RMD:-measurements/m2221_20261223}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
