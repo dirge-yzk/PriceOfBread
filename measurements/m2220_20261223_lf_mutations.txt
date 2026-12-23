@@ -1,0 +1,9 @@
+(2220) c342lf 突然変異の記録（木 e615a0ab2 の上に手で 1 か所だけ足し、該当の試験だけを回し、戻した。各回の出力の要点）
+1. 投資の予算の行に  budget *= 1.0 - 0.5;  を戻す（EconomyStep.cs・〈履歴 #146〕の注の直前）
+   → SeizureNoChillTests.門1_無補償で工場を取られても…  赤：「予算 25000000000000.004 は 貯蓄×割合 50000000000000 と一致するはず」（門 1 の逆側は緑・双子の同値は両方が減るので緑のまま＝手の数との比較が赤を作る）
+2. TechEducation.GrowLiteracy に  if (w.WomenRights >= WomenRightsLaw.Education) motherLit = Math.Min(1.0, motherLit * 1.25);  を戻す（母の識字の側だけ）
+   → WomenEduNoBonusTests.門2_識字の伸びは教育権の段と1つ下の段で同じ…  赤（出生の側の門は緑）
+3. Simulation.DemographicStep に  if (World.WomenRights >= WomenRightsLaw.Education) femaleLit = Math.Min(litSum / pop, femaleLit * 1.25);  を戻す（出生の側だけ）
+   → WomenEduNoBonusTests.門2_出生の率は教育権の段と1つ下の段で同じ…  赤（識字の側の門は緑）
+全て戻した（コミットの木には入っていない）。
+測った種での前提（基線 m2217 の生・種 1〜10）：capvan_s の cnChillN の和＝0・cnLostChill の和＝0（cnMonths の和は種ごと約 62 万〜66 万）／femp_s の womenRightsCode>=2＝0 行（種 4 だけ財産権の 10 行）・lawdir_s の WomenRights の levelShare は全て 0。

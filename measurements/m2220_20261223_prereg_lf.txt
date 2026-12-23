@@ -45,3 +45,7 @@
   計器の鍵（[CallerLineNumber]）：この線は計器の口の行を動かす（InstrumentsCapvan.cs・InstrumentsU4.cs・EconomyStep.cs・World.cs の行ずれ）。腕 Z が既知の揺れとして扱う表があればそれに従う。
 
 [5] 腕 Z が〈判定: 恒等〉なら採る。違いが出たら①と②のどちらかを外して腕 Z を取り直す（①②は別のコミット）。
+
+[追記・フルスイートの後] 数の写しの予言の外れ：[3] の〈capvan_s の列数は試験が CapvanColNames.Length で読む＝写しなし〉は誤り。
+  SkeletonSignalTests.Tsk6（:168）が列数 98 を固定していた＝赤 1 本（フルスイート T1 の 1 本のみ・ほかは全て緑）。★(749) の数の写しとして 98→95 へ取り直し（予言どおりの数）、
+  消えた列 3 本（cnLostChill・cnLostAll・cnChillN）を〈見出しに無い列〉の表へ足した。閾値や盤面は変えていない。

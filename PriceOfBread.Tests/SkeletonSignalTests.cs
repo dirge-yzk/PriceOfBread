@@ -162,10 +162,10 @@ public class SkeletonSignalTests
     public void Tsk6_消した列は見出しに無く足した列は右端に順どおりにある()
     {
         var names = Instruments.CapvanColNames;
-        foreach (var gone in new[] { "sSum", "sSqSum", "sSmSum", "sSmSqSum", "sSwing", "sSwingSm", "cnLostJoint" }) Assert.DoesNotContain(gone, names);
+        foreach (var gone in new[] { "sSum", "sSqSum", "sSmSum", "sSmSqSum", "sSwing", "sSwingSm", "cnLostJoint", "cnLostChill", "cnLostAll", "cnChillN" }) Assert.DoesNotContain(gone, names);
         string[] added = ["sigCellN", "sigSeats", "sigFillSeats", "sigProfit", "sigWant", "sigNet", "sigBelowN", "stateNewN"];
         Assert.Equal(added, names.Skip(43).Take(added.Length).ToArray());   // (1920) c269cv：信号の 8 列は 43〜50 に順どおり（右端の 48 列は (1920) の列＝CapvanInstrumentTests T10 が末尾の名を見る）
-        Assert.Equal(98, names.Length);   // (1789) c235el で 52→51・(1920) c269cv で右端に 48 列を足して 99・(1931) c272js で株式会社の列 cnLostJoint を消して 98
+        Assert.Equal(95, names.Length);   // (1789) c235el で 52→51・(1920) c269cv で右端に 48 列を足して 99・(1931) c272js で株式会社の列 cnLostJoint を消して 98・(2220) c342lf で没収の恐れの列 3 本（cnLostChill・cnLostAll・cnChillN）を消して 95
         Assert.Equal(names.Length, names.Distinct().Count());
     }
 }
