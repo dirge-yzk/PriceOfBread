@@ -1,14 +1,16 @@
 # 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。7 回目の腕（商人の稼ぎを手取りにする）。
-# 先に枝 arms7/debtnet・luxnm・luxnetnm・luxns を push してから pv/arms7 を push する（sha を直に取り出すため）。設計は root1224_merchnet2.md。
-# base は回し直さない：腕 6 回目（arms6r）の base＝同じ木 ff4675af1・同じ表の式を相手にする。前の腕 debt3・lux・luxnet も arms6r の物を並べる。
+# 先に枝 arms7/debtnet・debtnetm3・luxnm・luxnetnm・luxns を push してから pv/arms7 を push する（sha を直に取り出すため）。設計は root1224_merchnet2.md。
+# base と前の腕 debt3・lux・luxnet も同じ木（6 回目と同じ sha）で回し直す：足した表 mx・fam・rev・jump が 6 回目に無いため。世界は同じはず＝読む台本の節 0 が 6 回目の nation の表と突き合わせる（違えば★）。
 # 読み方は D:/PoB_work/preview_1223/arms7_read.py に、10 種の結果を見る前に固定した。
-#   debtnet＝arms6/debt3＋手取り（清算の頭で返した荷の代金をその月の稼ぎから引く・社会移動はこの後返す額を引いて読む）。奢侈の 3 か所のうち〈−借り〉の 2 か所は二重なので消した（0 以下は 0 は残す）／
+#   debtnet＝arms6/debt3＋手取り（清算の頭で返した荷の代金をその月の稼ぎから引く・社会移動は清算まで済んだ先月の手取りを読む）。奢侈の 3 か所のうち〈−借り〉の 2 か所は二重なので消した（0 以下は 0 は残す）／
 #   luxnm＝arms6/lux＋手取り（割り当ての〈今の借り〉の項は二重なので消した）／luxnetnm＝arms6/luxnet＋手取り（同じ）／
 #   luxns＝arms6/lux から家事奉仕の値段の広い帯だけを外した物（手取りは入れない。lux÷luxns が家事奉仕の値段の効き）。
 # どの腕でも、ビルドの前に 3 か所だけ同じように書き換える（pxgoods の表に建造物を足す・期間を 1794 年末から 1800 年へ延ばす・帯の報告の頭に〈異常の行 seedN …〉を全部書く。どれも書き出しだけで、世界は変わらない）。
 # 国をまたいで数える物（政変・恐慌・兌換停止）は国の通し番号 nationUid か国の名で数え直す。帯の報告の〈大国〉・政変・順位・恐慌の行は、国が消えると隣の国と比べるので読まない（root1223_nationindex.md）。
 # 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に小さい文だけを置く。
-# 表 pbuild は luxnetnm だけが書く。表 lux の earned は、手取りの 3 本では荷の代金を返した後の額（読む台本が式を分ける）。class・classn・mbill の商人の稼ぎは清算より前に読むので、どの腕も売り上げのまま。表 mflow（商人の人の出入り・毎年）だけが 6 回目に無い。
+# 表 pbuild は luxnet と luxnetnm だけが書く。表 lux の earned は、手取りの 3 本では荷の代金を返した後の額（読む台本が式を分ける）。class・classn・mbill の商人の稼ぎは清算より前に読むので、どの腕も売り上げのまま。
+# 腕 debtnetm3＝debtnet の前の形（職の選びが四半期の最後の月の〈稼ぎ−この後返す額〉を読む）＝読む月を先月へ替えた効きの切り分け用。先に push する枝は debtnet・debtnetm3・luxnm・luxnetnm・luxns の 5 本。
+# 計器 mx_s（商人の州×年の行）は mx_patch.py が同じ書き換えとして 8 本の全部へ足す：書き出しだけで、世界は変わらない（種 1 で報告の文が足す前と同じ事を手元で見た）。
 name: preview
 on:
   push:
@@ -27,9 +29,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: debtnet, sha: 28e66bd35f1f639ba3f0fde0b8a85fcce691d771, coef: "", q: 524}
-          - {name: luxnm, sha: a289f6d80bc3e02db3b09dcdcad57f8ad2dbc212, coef: "", q: 524}
-          - {name: luxnetnm, sha: 58c6825bd602e7614347644be9c936af8f687082, coef: "", q: 524}
+          - {name: debtnet, sha: b6f7ed336eacc446348b4c33cf6f679019bdb4f4, coef: "", q: 524}
+          - {name: luxnm, sha: e66bf45d308560cdbffb702914cf65336b9ab78e, coef: "", q: 524}
+          - {name: luxnetnm, sha: 0e831990d8eb99544828e1e5e7c6b045d0703fbe, coef: "", q: 524}
+          - {name: base, sha: ff4675af1adbda15b888bb455f551835b7a9622c, coef: "", q: 524}
+          - {name: debt3, sha: 0c7064ed2d58866ba7612aa49a104fcda318bc6e, coef: "", q: 524}
+          - {name: lux, sha: 45619d1da5976a1a13111f023ebb381a51ecef9c, coef: "", q: 524}
+          - {name: luxnet, sha: 0941ff8ba911e4ef8f1c3207c7738edcf27231c4, coef: "", q: 524}
+          - {name: debtnetm3, sha: 28e66bd35f1f639ba3f0fde0b8a85fcce691d771, coef: "", q: 524}
           - {name: luxns, sha: b8c6ee0bf07ca540749cd08abdaf7ce1f5d91adc, coef: "", q: 524}
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +63,120 @@ jobs:
           assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
           open(p, 'wb').write(b.encode('utf-8'))
           PATCH
+          python3 - <<'MXPATCH' || { echo "計器 mx_s が当たらない" > res/${NAME}_error.txt; exit 0; }
+          # 計器 mx_s（商人の州×年の行）を木に足す。書き出しだけ・力学の値を書かない・行の数を変えない（呼んだ行を鍵に持つ計器のため）。8 本の枝で同じ
+          import os
+          S = 'PriceOfBread.SimCore/'
+          def rd(p): return open(S + p, 'rb').read().decode('utf-8')
+          def sub(p, x, y, n=1):
+              b = rd(p); assert b.count(x) == n, (p, b.count(x), x[:60])
+              if n: open(S + p, 'wb').write(b.replace(x, y).encode('utf-8'))
+          BILL = 'Bank.Lend(w0, mer, due);' in rd('BilateralMarket.cs'); NET = 'p2.EarnedPerMonth -= new MoneyPerMonth(back);' in rd('BilateralMarket.cs')
+          CS = r'''
+          namespace PriceOfBread.SimCore;
+          public static partial class Instruments
+          {
+              const bool MxNet = @NET@, MxBill = @BILL@;   // 稼ぎの欄が手取りの木か・荷の代金が手形の木か
+              internal const string MxHeader = "year\tnation\tregion\tmonths\tpopSumK\tarrMonths\tarrPopSumK\tarrLeft\trepaid\tdue\tearnGross\tcargo\tgot\tleak\tarrHeadSav\tarrPaid\tarrNetPosMonths\tarrNetPos\tarrNetNeg\tarrLuxWant\tarrLuxAfford\tluxWant\tluxAfford\tfoodPopK\thungryPopK\tarrFoodPopK\tarrHungryPopK\tq\tx1Q\tx1WorkerK\tx1GateQ\tgateQ\tentryK\texitK\texitCalcLast\texitCalcAvg\tsizeQ\texitCalcM2\texitCalcM23";
+              const int MxN = 34;
+              sealed class MxAcc { public int Year = -1; public readonly double[] V = new double[MxN]; public double Back, Left, Arr, Fx = 1, WantM, AffM; public bool Has; public double M1 = double.NaN, M2 = double.NaN, W1 = double.NaN, W2 = double.NaN; public readonly System.Collections.Generic.List<string> Rows = new(); }
+              static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MxAcc> MxAccs = new();
+              sealed class MxPopAcc { public double Back, Left; }
+              static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, MxPopAcc> MxPops = new();
+              sealed class MxOut { public System.IO.StreamWriter? W; }
+              static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Sink, MxOut> MxOuts = new();
+              static readonly bool MxOn = Wants("mx_s");
+              internal static void MxRepay(Pop p, double back, double left) { if (!MxOn) return; var a = MxPops.GetValue(p, _ => new MxPopAcc()); a.Back = back; a.Left = left; }
+              /// <summary>月の頭（稼ぎと食の欄を消す前）：前の月の行を締め、前の清算の後の姿を写す。</summary>
+              internal static void MxHead(World w, Region r)
+              {
+                  if (!MxOn || w.WarmupFrozen || r.MerchantPop is not { } m) return;
+                  var a = MxAccs.GetValue(r, _ => new MxAcc()); var v = a.V; double fx = w.FxRate, back = 0, left = 0;
+                  if (MxPops.TryGetValue(m, out var pa)) { back = pa.Back; left = pa.Left; pa.Back = pa.Left = 0; }
+                  double e = m.EarnedPerMonth.Value, net = MxNet ? e : e - back, gross = MxNet ? e + back : e;
+                  if (a.Has)
+                  {   // 前の月の中の事（食・払い・奢侈）は、前の月の頭に返し残しが在ったかで分ける
+                      bool arr = a.Arr > 0, hungry = m.FoodNeed > 1e-12 && m.FoodMet / m.FoodNeed < .6;
+                      v[19] += a.WantM * fx; v[20] += a.AffM * fx; v[21] += m.Size; if (hungry) v[22] += m.Size;
+                      if (arr) { v[13] += m.PaidPerMonth.Value * fx; v[17] += a.WantM * fx; v[18] += a.AffM * fx; v[23] += m.Size; if (hungry) v[24] += m.Size; }
+                      v[7] += gross * fx; v[5] += back * fx;
+                  }
+                  a.WantM = a.AffM = 0;
+                  if (a.Year != w.Year)
+                  {
+                      if (a.Year >= 0 && v[0] >= 11.5) { var s = new string[MxN]; for (int i = 0; i < MxN; i++) s[i] = v[i].ToString("G7", System.Globalization.CultureInfo.InvariantCulture); a.Rows.Add(a.Year.ToString() + "\t" + NameOf(w) + "\t" + r.Name + "\t" + string.Join('\t', s)); }
+                      System.Array.Clear(v); a.Year = w.Year;
+                  }
+                  a.Has = true; a.Arr = left; v[0] += 1; v[1] += m.Size;
+                  if (left > 0)
+                  {
+                      v[2] += 1; v[3] += m.Size; v[4] += left * fx; v[12] += m.Savings.Value * fx;
+                      if (net > 0) { v[14] += 1; v[15] += net * fx; } else v[16] += net * fx;
+                  }
+                  var wk = r.MeritFromIndex >= 0 ? r.Pops[r.MeritFromIndex] : null;
+                  a.M1 = a.M2; a.W1 = a.W2; a.M2 = m.Size > 1e-9 ? net / m.Size : double.NaN; a.W2 = wk is not null && wk.Size > 1e-9 ? wk.EarnedPerMonth.Value / wk.Size : double.NaN;
+              }
+              internal static void MxDue(World w, Region r, double due) { if (MxOn && !w.WarmupFrozen && MxAccs.TryGetValue(r, out var a)) a.V[6] += due * w.FxRate; }
+              internal static void MxLux(Region r, double want, double afford) { if (MxOn && MxAccs.TryGetValue(r, out var a)) { a.WantM += want; a.AffM += afford; } }
+              /// <summary>売り上げの分け：cargo＝先月の荷を今月の値段で数えた額・got＝商人が受け取った額・leak＝作った量と先月の荷の額を超える売り上げ（前の月までの売れ残りが売れた分＝作り手へ入る）。</summary>
+              internal static void MxSales(World w, Region r, double[] revenue, double[] made, double[] price, int[] makers, double[] act)
+              {
+                  if (!MxOn || w.WarmupFrozen || r.MerchantPop is null || !MxAccs.TryGetValue(r, out var a)) return;
+                  double cargo = 0, got = 0, leak = 0;
+                  foreach (var g in r.Goods)
+                  {
+                      int i = g.Id; if (g.Tier == GoodTier.Service || g.NonTradeable) continue;
+                      double iv = (r.Markets[i].PrevImport + r.Markets[i].LastImport) * price[i]; cargo += iv;
+                      if (makers[i] == 0 || !(act[i] > 0)) { got += revenue[i]; continue; }
+                      double over = System.Math.Max(0, revenue[i] - made[i] * price[i]); got += System.Math.Min(over, iv); leak += System.Math.Max(0, over - iv);
+                  }
+                  a.V[8] += cargo * w.FxRate; a.V[9] += got * w.FxRate; a.V[10] += leak * w.FxRate;
+              }
+              /// <summary>社会移動（人を動かす前の x）：入りの口・出の口と、出の率を最後の月の手取りと 3 か月の平均の手取りの両方で数えた物。</summary>
+              internal static void MxQuarter(World w, Region r, Coefficients c, double x, bool gate)
+              {
+                  if (!MxOn || w.WarmupFrozen || r.MerchantPop is not { } m || !MxAccs.TryGetValue(r, out var a) || !(m.Size > 1e-9)) return;
+                  var v = a.V; var wk = r.Pops[r.MeritFromIndex]; v[25] += 1; v[33] += m.Size; if (gate) v[29] += 1;
+                  if (x > 1) { v[26] += 1; v[27] += wk.Size; if (gate) v[28] += 1; }
+                  double N(Pop p) => (p.EarnedPerMonth.Value - (MxBill ? System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value)) : 0)) / System.Math.Max(1e-9, p.Size);
+                  double k = c.PromotionPremium, rate = c.MiddleExitRatePerQuarter.Value, m3 = N(m), w3 = N(wk);
+                  double Ex(double own, double pt) => pt > 1e-9 ? rate * System.Math.Max(0, 1 - System.Math.Max(0, own) / (System.Math.Max(0, pt) * k)) * m.Size : 0;
+                  v[32 - 0] += double.IsNaN(a.M1 + a.M2 + a.W1 + a.W2) ? Ex(m3, w3) : Ex((a.M1 + a.M2 + m3) / 3, (a.W1 + a.W2 + w3) / 3); v[34] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex(a.M2, a.W2); v[35] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex((a.M2 + m3) / 2, (a.W2 + w3) / 2); MxLast(r, Ex(m3, w3));
+              }
+              static void MxLast(Region r, double e) { if (MxAccs.TryGetValue(r, out var a)) a.ExL += e; }
+              internal static void MxRoute(Region r, int route, double moved) { if (MxOn && MxAccs.TryGetValue(r, out var a)) { if (route == 0) a.V[30] += moved; else if (route == 3) a.V[31] += moved; } }
+              static void MxFold(Sink sk, ulong seed, World w)
+              {
+                  if (!MxOn) return; var o = MxOuts.GetValue(sk, _ => new MxOut());
+                  foreach (var r in w.Regions)
+                  {
+                      if (!MxAccs.TryGetValue(r, out var a) || a.Rows.Count == 0) continue;
+                      if (o.W is null) { o.W = Open("mx", seed); o.W.WriteLine(MxHeader); }
+                      foreach (var l in a.Rows) o.W.WriteLine(l); a.Rows.Clear();
+                  }
+                  o.W?.Flush();
+              }
+          }
+          '''
+          # 列の番号を名で振り直す（手で数えない）
+          cols = CS.split('MxHeader = "')[1].split('"')[0].split('\\t')[3:]
+          name = {0:'months',1:'popSumK',2:'arrMonths',3:'arrPopSumK',4:'arrLeft',5:'repaid',6:'due',7:'earnGross',8:'cargo',9:'got',10:'leak',12:'arrHeadSav',13:'arrPaid',14:'arrNetPosMonths',15:'arrNetPos',16:'arrNetNeg',17:'arrLuxWant',18:'arrLuxAfford',19:'luxWant',20:'luxAfford',21:'foodPopK',22:'hungryPopK',23:'arrFoodPopK',24:'arrHungryPopK',25:'q',26:'x1Q',27:'x1WorkerK',28:'x1GateQ',29:'gateQ',30:'entryK',31:'exitK',32:'exitCalcAvg',33:'sizeQ',34:'exitCalcM2',35:'exitCalcM23'}
+          import re
+          CS = CS.replace('v[32 - 0]', 'v[32]').replace(' MxLast(r, Ex(m3, w3));', ' v[@L] += Ex(m3, w3);'); CS = re.sub(r'    static void MxLast.*\n', '', CS)
+          CS = re.sub(r'\b(a\.V|v)\[(\d+)\]', lambda m: f'{m[1]}[{cols.index(name[int(m[2])])}]', CS).replace('@L', str(cols.index('exitCalcLast'))).replace('MxN = 34', f'MxN = {len(cols)}')
+          CS = CS.replace('@NET@', str(NET).lower()).replace('@BILL@', str(BILL).lower())
+          open(S + 'Instruments/InstrumentsMx.cs', 'w', encoding='utf-8', newline='\n').write(CS)
+          x = 'var inputTrickle = scratch.InputTrickle;'; sub('EconomyStep.cs', x, x + ' if (Instruments.On && world is not null) Instruments.MxHead(world, region);')
+          x = 'demand = Math.Min(desired, affordable);'; sub('EconomyStep.cs', x, x + ' if (insOn && pIdx == region.MerchantPopIndex && (good.Tier == GoodTier.Luxury || gi == Catalog.DomesticServiceId)) Instruments.MxLux(region, desired * buyerPrice, demand * buyerPrice);')
+          x = 'Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region);'; sub('EconomyStep.cs', x, x + ' Instruments.MxSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum);')
+          x = 'if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps'; sub('Meritocracy.cs', x, 'if (ins) Instruments.MxQuarter(w, r, c, xs[tn], avgPerCap > Eps && from.Size > Eps && AssetPerCap(from) >= avgPerCap); ' + x)
+          x = 'MerchSteps.GetValue(r, _ => new MerchStepAcc()).Route[route] += moved;'; sub('Instruments/InstrumentsMerch.cs', x, x + ' MxRoute(r, route, moved);')
+          x = 'FslotFold(sk, seed, w, q);'; sub('Instruments/Instruments.cs', x, x + ' MxFold(sk, seed, w);')
+          if BILL:
+              x = 'Bank.Lend(w0, mer, due);'; sub('BilateralMarket.cs', x, '{ ' + x + ' if (Instruments.On) Instruments.MxDue(w0, tr[t].r, due); }')
+              x = 'internal static void LuxRepay(World w, Pop p, double back, double left) {'; sub('Instruments/InstrumentsLux.cs', x, x + ' if (!w.WarmupFrozen) MxRepay(p, back, left);')
+          print('mx_s を足した（手取り', NET, '・手形', BILL, '・列', len(cols), '）')
+          MXPATCH
           dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
           # 参照の値段（財・段・値段）＝この腕の木の表をそのまま書く。腕どうしの産出は base_ref.tsv の値段で比べる
           mkdir -p ref
@@ -67,7 +188,7 @@ jobs:
           dotnet fsi ref/ref.fsx > res/${NAME}_ref.tsv 2> ref/err.txt || cp ref/err.txt res/${NAME}_ref_error.txt
           rc=0; t0=$(date +%s)
           if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
-          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=cearn_s,marryin_s,lux_s,pop_s,pbuild_s,mintcap_s,nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=cearn_s,marryin_s,lux_s,pop_s,pbuild_s,mintcap_s,nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s,mx_s
           (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
           { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
           cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
@@ -100,6 +221,11 @@ jobs:
           #   mbin＝同じ物を州×年で分けた表（1 年ずっと商人が荷を払った州だけ。from＝1784 は 1784〜1850 年・1851 は 1851〜1913 年。blockedClearings＝その年に返し残した清算の回数 0・1-5・6-11・12）：regionYears・impGold・earnGold。
           #   edu＝階級ごとの就学（s・y・nation・class：fillW＝学校の年の子のうち学べた割合・人数の重み。全ての国の年末の行と、挙げた 9 か国の四半期の行）。
           #   mflow＝商人の人の出入り（世界・毎年・年の和・千人・clsflow_s）：sizeK は四半期の和・deathsFamineK＝飢えの死・midFallOutK＝手取りが労働者の 1.5 倍に届かず職を出た人。
+          #   fam＝全ての階級の人数・生まれ・死・飢えの死（世界・毎年・年の和・千人・sizeK は四半期の和）。飢えが商人から行き先の層へ移っただけかを見る。
+          #   rev＝国庫の科目ごとの出入り（全ての国の和・金建て・YB の年の和。Tax＝税・_treasuryEnd＝四半期の末の国庫の和）。jump＝1 年で人口が 1 割を超えて動いた国（国の通し番号で比べる・併合も入る）。
+          #   mx＝商人の州×年（1 年そろった州だけ・世界）を、返し残しを持って始めた月の数 arr（0・1-5・6-11・12）で分けた和（金建て）：arrMonths・arrPopSumK・arrLeft＝返し残しを持つ月の数・人数・額／repaid・due＝返した額・買った荷の代金／earnGross＝返す前の稼ぎ／
+          #     cargo＝先月の荷を売る月の値段で数えた額・got＝そのうち商人が受け取った額・leak＝先月の荷の額を超えて作り手へ入った売り上げ（もっと前の荷の売れ残り）／arrHeadSav・arrPaid＝返し残しを持つ月の頭の貯蓄と、その月の払い／arrNetPos…・arrNetNeg＝返し残した清算の後の手取りの正の和と負の和／
+          #     luxWant・luxAfford＝贅沢と家事奉仕の注文（予算で切る前・切った後。arr… は返し残しを持つ月だけ）／…PopK・hungry…＝食の数を見た人数と、その月の食の届き 0.6 未満の人数／q・x1Q・x1WorkerK・x1GateQ・gateQ＝四半期の数・入りの口（x>1）が開く数・その州の労働者・元手の門も開く数・門が開く数／entryK・exitK＝商人の入りと中流の出／exitCalcLast・exitCalcAvg＝出を最後の月の手取り・3 か月の平均の手取りで数えた物。
           #   move＝階級ごとの人の出入り（世界・全ての国・年の和・千人・clsflow_s の本番の行）。
           #   land＝国ごとの土地の売りと地代（YB の年・年の和・金建て・landsale_s と landshare_s・全ての国）：unpaid…＝払えなかった地税・salePaid＝売れた額・rent…＝階級が受け取った地代・lawOpen＝農奴の解放があり売りが起きうる四半期の数。
           #   price＝農民が買う財の国ごとの値段（自国の通貨・需要の重み・税の前）。農民の所得の実質を国ごとに出すため。
@@ -138,8 +264,10 @@ jobs:
                               s, w = d.get(c, [0.0, 0.0]); o.append('' if w == 0 else f'{s if w is None else s / w:.6g}')
                           f.write('\t'.join([*key, *o]) + '\n')
           B, H, O = Acc(), Acc(), []; V, X, XN, D, T = Acc(), Acc(), Acc(), Acc(), Acc(); CN = {'聖職者': 'clergy', '農民': 'peasant', '貴族': 'noble', '資本家': 'capitalist', '商人': 'merchant', '工場労働者': 'worker', '職人': 'artisan'}; SIDE = {'B': 'market', 'T': 'state', 'P': 'pops'}
-          PROFIT = False; NEW = n == 'luxnetnm'; LUX = n != 'base'; LX, ED, GS, CR = Acc(), Acc(), [], []; MAJ8 = {'フランス', '日本', 'イギリス', 'アメリカ', 'ロシア', 'プロイセン', 'オーストリア', 'サルデーニャ＝ピエモンテ'}; PB = Acc(); NINE = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(',')); U, NG = Acc(), Acc()
+          PROFIT = False; NEW = n in ('luxnet', 'luxnetnm'); LUX = n != 'base'; LX, ED, GS, CR = Acc(), Acc(), [], []; MAJ8 = {'フランス', '日本', 'イギリス', 'アメリカ', 'ロシア', 'プロイセン', 'オーストリア', 'サルデーニャ＝ピエモンテ'}; PB = Acc(); NINE = set(os.environ['POB_INSTRUMENTS_NATIONS'].split(',')); U, NG = Acc(), Acc()
           REF = {l.split('\t')[0]: float(l.split('\t')[2]) for l in open(f'res/{n}_ref.tsv', encoding='utf-8-sig') if l.count('\t') == 2}
+          MX, FA, RV, JP = Acc(), Acc(), Acc(), []   # 商人の州×年を返し残した月の数で分けた和・全ての階級の飢え・国庫の入り・人口の跳び
+          MXC = None
           MF = Acc()   # 商人の人の出入り（世界・毎年・年の和・千人。sizeK は 4 四半期の和）
           G, C, L, F, P, M = Acc(), Acc(), Acc(), Acc(), Acc(), Acc(); miss = 0; tier = {}; buy = {}
           seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
@@ -236,10 +364,21 @@ jobs:
                           if g('className') in CN or g('className') == '使用人': LX.add((s, g('year'), g('nation'), g('className')), **{c: w(c) * e for c in ('earned', 'tax', 'port', 'needPaid', 'construction', 'conGap', 'debtRead', 'allot', 'cutNegative', 'billRepaid', 'billLeft', 'portPaid', 'luxOrdered', 'luxPaid')}, savings=w('savingsStockSum') * e,
                                  **{c: w(c) for c in ('popMonths', 'popXZero', 'popDup', 'nonFinite')})
                   bills(s, fx)
+                  with open(f'ins/mx_s{s}.tsv', encoding='utf-8') as f:
+                      hx = f.readline().rstrip('\n').split('\t'); MXC = hx[3:]; ia = hx.index('arrMonths')
+                      for l in f:
+                          x = l.rstrip('\n').split('\t'); a0 = float(x[ia])
+                          MX.add((s, x[0], '0' if a0 == 0 else '1-5' if a0 <= 5 else '6-11' if a0 < 12 else '12'), regionYears=1, **{c: num(v) for c, v in zip(MXC, x[3:])})
+                  hp = {}   # 人口の跳び：国の通し番号で 1 年前と比べる（帯の報告の同じ行は、国が消えると隣の国と比べる）
+                  for qn in sorted(cr):
+                      for k, _, pk, na in cr[qn]:
+                          h = hp.setdefault(k, {}); h[qn] = pk; p0 = h.get(qn - 4)
+                          if qn % 4 == 3 and p0 and p0 > 0 and pk == pk and abs(pk / p0 - 1) > .1: JP.append((s, qn + 1, na, f'{pk / p0:.3f}'))
                   for g in rows('consf', s, YB): B.add((s, g('year'), g('nation')), paidGold=num(g('paidMoneySum')) / 3 * fx.get((g('quarter'), g('nation')), math.nan))
                   tot = {}
                   for g in rows('treasledger', s, YB | {'1783'}):
                       i, v = g('item'), num(g('value')); e = fx.get((g('quarter'), g('nation')), math.nan)
+                      if g('year') in YB and (i[0] != '_' or i == '_treasuryEnd'): RV.add((s, g('year'), i), gold=v * e)
                       if i in ('FactoryBuild', 'Modernization') and g('year') in YB: B.add((s, g('year'), g('nation')), **{'stateBuildGold' if i == 'FactoryBuild' else 'modernizeGold': -v / 3 * e})
                       if i == '_privateMoney' and g('year') in ('1783', '1784'):
                           if g('quarter') == '0': tot['q0', g('nation')] = v
@@ -288,6 +427,7 @@ jobs:
                           PB.add((s, g('year'), g('nation')), quarters=1, **{c + 'Gold': w(c) * e for c in ('gains', 'losses', 'ownWant', 'estWant', 'want', 'budget', 'planned', 'plannedEst', 'paid', 'rawEst', 'rawEstFillZero', 'gainsWhereNetLoss', 'cutByOcc', 'noWantBudget')},
                                  **{c: w(c) for c in ('regionMonths', 'budgetBoundMonths', 'noWantMonths', 'noWantRunningMonths', 'noWantGainMonths', 'netLossMonths', 'netLossGainMonths', 'phi0Months', 'phi10Months', 'phi50Months', 'phi90Months', 'phi100Months', 'popK', 'popKPhi50', 'occMonths', 'noWantBudgetMonths', 'popKNoWant', 'popKNoWantBudget')})
                   for g in rows('clsflow', s, YN):
+                      if g('phase') == '0' and int(g('quarter')) >= 0: FA.add((s, g('year'), g('className')), **{c: num(g(c)) for c in ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK')})
                       if g('phase') == '0' and g('className') == '商人' and int(g('quarter')) >= 0: MF.add((s, g('year')), **{c: num(g(c)) for c in ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK', 'moveInK', 'moveOutK', 'riseOutK', 'midFallOutK', 'jobSearchOutK')})
                       if g('phase') == '0' and g('year') in Y: D.add((s, g('year'), g('className')), **{c: num(g(c)) for c in ('birthsK', 'deathsK', 'moveInK', 'moveOutK', 'clergyJoinOutK', 'clergyExitOutK', 'xferInK', 'xferOutK')})
                   for g in rows('landsale', s, YB):
@@ -308,11 +448,11 @@ jobs:
                             'farmLaborMarketDemandUnitsPerMonth', 'farmLaborMarketProducedUnitsPerMonth')}, laborRationW=(num(g('laborRationMeanShare')), num(g('laborMarketDemandUnitsPerMonth'))))
           G.write('goods', ('s', 'y', 'good')); C.write('class', ('s', 'y', 'class')); L.write('labor', ('s', 'y')); F.write('factory', ('s', 'y')); P.write('peasant', ('s', 'y', 'nation')); M.write('make', ('s', 'y', 'good', 'maker'))
           V.write('classn', ('s', 'y', 'nation')); X.write('flow', ('s', 'y', 'class', 'kind', 'route', 'side')); XN.write('flown', ('s', 'y', 'nation', 'class')); D.write('move', ('s', 'y', 'class')); T.write('land', ('s', 'y', 'nation'))
-          B.write('build', ('s', 'y', 'nation')); NG.write('natgood', ('s', 'y', 'nation')); PB.write('pbuild', ('s', 'y', 'nation')) if NEW else None; LX.write('lux', ('s', 'y', 'nation', 'class')) if LUX else None; ED.write('edu', ('s', 'y', 'nation', 'class')); MB.write('mbill', ('s', 'y', 'nation')); MF.write('mflow', ('s', 'y')); BN.write('mbin', ('s', 'from', 'blockedClearings')); H.write('bldg', ('s', 'y', 'nation', 'good'))
+          B.write('build', ('s', 'y', 'nation')); NG.write('natgood', ('s', 'y', 'nation')); PB.write('pbuild', ('s', 'y', 'nation')) if NEW else None; LX.write('lux', ('s', 'y', 'nation', 'class')) if LUX else None; ED.write('edu', ('s', 'y', 'nation', 'class')); MB.write('mbill', ('s', 'y', 'nation')); MF.write('mflow', ('s', 'y')); MX.write('mx', ('s', 'y', 'arr')); FA.write('fam', ('s', 'y', 'class')); RV.write('rev', ('s', 'y', 'item')); BN.write('mbin', ('s', 'from', 'blockedClearings')); H.write('bldg', ('s', 'y', 'nation', 'good'))
           with open(f'res/{n}_polity.tsv', 'w', encoding='utf-8') as f:
               f.write('\t'.join(('s', 'q', 'nationUid', 'nation', 'from', 'to', 'opening')) + '\n')
               for r in PO: f.write('\t'.join(map(str, r)) + '\n')
-          for t0, hd, R0 in (('gold', ('s', 'q', 'y', 'nation', 'law'), GS), ('crisis', ('s', 'nation', 'major', 'episodesPc', 'ddPc', 'episodes', 'dd'), CR)):
+          for t0, hd, R0 in (('gold', ('s', 'q', 'y', 'nation', 'law'), GS), ('crisis', ('s', 'nation', 'major', 'episodesPc', 'ddPc', 'episodes', 'dd'), CR), ('jump', ('s', 'q', 'nation', 'ratio'), JP)):
               with open(f'res/{n}_{t0}.tsv', 'w', encoding='utf-8') as f:
                   f.write('\t'.join(hd) + '\n')
                   for r in R0: f.write('\t'.join(map(str, r)) + '\n')
