@@ -238,7 +238,7 @@ public static class FactionSnapshot
         PolicyAxis.CivilianArms => increase ? "民間の武器購入の禁止" : "民間の武器購入の許可",
         PolicyAxis.NavyUpkeep => increase ? "海軍の増強" : "海軍の縮小",
         PolicyAxis.ImmigrationRestriction => increase ? "移民の制限" : "移民の受け入れ",
-        PolicyAxis.MonetaryStandard => increase ? "兌換の維持" : "兌換の停止",
+        PolicyAxis.MonetaryStandard => increase ? "通貨制度の引き締め" : "通貨制度の緩和",
         PolicyAxis.CapitalMobility => increase ? "資本移動の規制" : "資本移動の自由",
         PolicyAxis.Nationalization => increase ? "国有化" : "民営化",
         PolicyAxis.NationalizationAll => increase ? "全産業の国有化" : "民営化",

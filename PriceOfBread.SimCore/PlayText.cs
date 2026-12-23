@@ -201,6 +201,7 @@ public static class PlayText
     }
 
     /// <summary>(1683) (f) 関税の報復の偏りが 0 でない時の理由（目標＝置いた目標＋偏りを床〜100% で丸めた値）。</summary>
+    // (2234) 丸めて 0 になる偏り（-0.004 → -0%）の注を出さない＝表示の P0 と同じ幅（RoundNoteGap）
     public static string TariffNote(World w)
-        => w.TariffRetaliationBias == 0 ? "" : $"（★報復の偏り {w.TariffRetaliationBias:+0%;-0%} が置いた目標に足される・床 {w.Coef.TariffFloor:P0}）";
+        => System.Math.Abs(w.TariffRetaliationBias) < RoundNoteGap ? "" : $"（★報復の偏り {w.TariffRetaliationBias:+0%;-0%} が置いた目標に足される・床 {w.Coef.TariffFloor:P0}）";
 }

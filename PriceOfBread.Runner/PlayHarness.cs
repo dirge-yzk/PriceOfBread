@@ -780,8 +780,9 @@ internal static class PlayHarness
                         if (!fight) return "⚠総動員の指定は開戦のときだけ（受諾では総動員に触れない）";
                         if (a[2] == "総動員") w.Mobilized = true; else if (a[2] == "総動員なし") w.Mobilized = false; else return $"⚠総動員の指定が読めない: {a[2]}（総動員|総動員なし）";
                     }
+                    double tensionBefore = w.Diplomacy.Tension(me, foe);   // (2234) 受諾の前後の緊張＝受諾は緊張を下げるだけで正統性は払わない（Diplomacy.ResolvePendingWar）
                     w.Diplomacy.ResolvePendingWar(me, fight, w.Coef);
-                    return fight ? $"最後通牒 {foe.Name}: 開戦（総動員 {(w.Mobilized ? "入" : "切")}・結果は出来事の記録）" : $"最後通牒 {foe.Name}: 要求を受け入れた（緊張を下げ正統性を払う・結果は出来事の記録）";
+                    return fight ? $"最後通牒 {foe.Name}: 開戦（総動員 {(w.Mobilized ? "入" : "切")}・結果は出来事の記録）" : $"最後通牒 {foe.Name}: 要求を受け入れた（緊張 {tensionBefore:F0}→{w.Diplomacy.Tension(me, foe):F0}・結果は出来事の記録）";
                 }
                 case "callarms":   // App: CallToArmsAccept／CallToArmsRefuse
                 {

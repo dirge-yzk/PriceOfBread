@@ -112,7 +112,7 @@ internal static class PlayFacts
         sb.AppendLine("州別（失業者の多い順 上位 5・率の分母は州の全人口）： " + (topR.Count == 0 ? "なし" : string.Join("　", topR.Select(x => $"{x.Name} {x.Unemployed:N0}（{x.Unemployed / x.Population:P1}）"))));
     }
 
-    /// <summary>最後通牒の中身（App のポップアップが出す数と同じ関数）：争点（緊張の内訳を表示名で束ねて大きい順）・緊張の今と受諾後・受諾で払う正統性・開戦したときの戦力と勝勢。数と名前だけ。</summary>
+    /// <summary>最後通牒の中身（App のポップアップが出す数と同じ関数）：争点（緊張の内訳を表示名で束ねて大きい順）・緊張の今と受諾後・開戦したときの戦力と勝勢。数と名前だけ。</summary>
     internal static string UltimatumFacts(World w, Power sp, Power foe)
     {
         if (w.Diplomacy is not { } dip) return "";
