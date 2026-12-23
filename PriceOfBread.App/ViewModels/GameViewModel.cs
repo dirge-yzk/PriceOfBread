@@ -201,7 +201,8 @@ public partial class GameViewModel : ViewModelBase
     public bool Spectating => SimFactory.IsSpectating(_sim);
     private Region? _watchHome;   // 観戦中だけ四半期ごとに控える映す国の首都州（国が消えた後に、その州を受け取った国＝吸収した国を引く手掛かり）
 
-    public GameViewModel(MultiNationSim sim, int playerIndex, Action? onExit = null, Action? onLoad = null)
+    /// <param name="previous">付け直しの時の前の画面（暦・年表・報せ・同じ国なら戦争の追跡と系列を引き継ぐ・<see cref="InheritFrom"/>）。新規の開始は null。</param>
+    public GameViewModel(MultiNationSim sim, int playerIndex, Action? onExit = null, Action? onLoad = null, GameViewModel? previous = null)
     {
         _playerIndex = playerIndex;
         _onExit = onExit;
@@ -209,13 +210,14 @@ public partial class GameViewModel : ViewModelBase
         _sim = sim;
         _player = _sim.Nations[playerIndex].World;
         _lastSampledYear = _player.Year;
-        SampleYearStats();   // 開始時点（1783）を年次グラフの起点に
+        bool continued = previous is not null && InheritFrom(previous);   // 同じ国の付け直しは年次系列の続き（採り直さない）
+        if (!continued) SampleYearStats();   // 開始時点（1783）または付け直した国の起点を年次グラフの起点に
         InitAfterSimReady();
     }
 
     // ロード用：復元済みシム＋エンベロープ（UI側の経過日数・年次グラフ・戦争UI状態）から再開。
     private GameViewModel(MultiNationSim sim, int playerIndex, double simDays, int dayInQuarterUI, int lastSampledYear,
-                          SeriesStore series, Action? onExit, Action? onLoad, WarUiSave? warUi = null)
+                          SeriesStore series, Action? onExit, Action? onLoad, UiSaveBlock? ui = null)
     {
         _series = series;   // セーブから読んだ名前つきの系列をそのまま持つ（足された系列は旧セーブに無い＝空で始まる）
         _playerIndex = playerIndex;
@@ -228,21 +230,8 @@ public partial class GameViewModel : ViewModelBase
         _lastSampledYear = lastSampledYear;
         // 年次系列は名前と値の組で復元済み（_series）。旧の位置で並べる配列の注意書き（先頭に挿すと全系列がずれる）は、名前で引く形にした今は不要。
         _endingShown = PlayText.IsEnded(Calendar.StartYear + (int)_simDays / Calendar.DaysPerYear);   // 終局後のセーブでランキングを再表示しない。表示暦基準（★2026-08-10に助走が暦を進めなくなり、エンジン暦＝表示暦で一致した。旧＝助走4四半期ぶんエンジンが1年先行＝監査2026-07-11 他9）。★1950延長2026-09-22＝終局は表示暦が EndYear（1950年1月1日）に入った時＝GameQuarters 経過＝自己対戦と同じ四半期（旧＝EndYear+1で自己対戦より4四半期長かった）
-        // 戦争UIの追跡状態を復元（レビュー2026-07-19）：戦費按分・勝敗基準・終わった戦争の残置＝ロードで途切れない。
-        // InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
-        if (warUi is not null)
-        {
-            _warCostStamp = warUi.CostStamp;
-            foreach (var t in warUi.Tracks)
-                _warTracks[t.Id] = new WarTrack
-                {
-                    Won0 = t.Won0, Lost0 = t.Lost0, LastScore = t.LastScore, LastMonths = t.LastMonths,
-                    LastDeadSelf = t.DeadSelf, LastDeadEnemy = t.DeadEnemy,
-                    LastCivDeadSelf = t.CivSelf, LastCivDeadEnemy = t.CivEnemy, CostShare = t.Cost,
-                };
-            foreach (var p in warUi.Pasts)
-                PastWarRows.Add(new PastWarRow { Key = p.Key, EndDay = p.EndDay, Title = p.Title, Detail = p.Detail });
-        }
+        // 画面の状態を復元（(2219)：戦争の追跡・終わった戦争・年代記・報せ）。InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
+        if (ui is not null) RestoreUiBlock(ui);
         InitAfterSimReady();
     }
 
@@ -251,7 +240,8 @@ public partial class GameViewModel : ViewModelBase
     {
         InitLayout();   // 画面の配置（見えているページの導出・ヘッダーの押し釦）＝最初の Refresh より前
         foreach (var n in _sim.Nations) n.TelemetryEnabled = false;   // UIはTelemetryを読まない＝四半期スナップショットの割当/保持（セーブ肥大の一因）を止める
-        _player.Explain = new ExplainLedger();   // 説明API（#63）：プレイヤー国だけに台帳を常設装着＝毎四半期のPolitics.Stepが正統性の内訳を記帳（本計算はビット恒等・ゼロコスト・SaveGameは非直列化なのでロード後もここで再装着）
+        _player.Explain ??= new ExplainLedger();   // 説明API（#63）：プレイヤー国だけに台帳を常設装着＝毎四半期のPolitics.Stepが正統性の内訳を記帳（本計算はビット恒等・ゼロコスト）。World.Explain はセーブに載る（載せない印は無い）＝ロードで読み戻した中身を捨てない・付け直しでも残す（(2219) L5・旧は無条件に作り直して正統性と厭戦の内訳が次の四半期まで空だった）
+        _ledgerPrev = (double[])_player.TreasuryLedger.Clone();   // 台帳の前月値の基準＝今の累計（(2219) M6・0 で始めるとロード直後の最初の月の差が開始からの累積になり、戦費と財政の表が膨らんだ）
         _treasuryMStart = _player.Treasury.Value;      // 月次収支の基準（新規/ロード共通）
         _watchHome = _player.Regions.Count > 0 ? _player.Regions[0] : null;   // 観戦で国が消えた時の付け直しの手掛かり（SimFactory.SuccessorIndex）
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;   // 国名（首都州名ではなく国名）
@@ -316,7 +306,7 @@ public partial class GameViewModel : ViewModelBase
     private double TensionPctUncapped(double tension) => tension / _player.Coef.WarDeclareTension;
 
 
-    private double[] _ledgerPrev = new double[(int)TreasuryCat.Count];   // 台帳の前月値（月次差分の基準）
+    private double[] _ledgerPrev = [];   // 台帳の前月値（月次差分の基準・InitAfterSimReady が今の国の台帳の写しにする）
     private double _monthWarCost;      // 今月ぶんの戦費の実払い額（TreasuryLedger の陸軍・海軍・戦費の月次差分の和・符号反転）＝戦争タブが読む（GameViewModel.Refresh.cs）。SampleTreasuryLedgerが_ledgerPrevを上書きする前にOnTickで1回だけ取る
     private double _treasuryMStart;    // 月初の国庫（月次収支の基準・InitAfterSimReady で初期化）
     private int _dayInQuarterUI;        // 0..89（月/四半期境界の検出）

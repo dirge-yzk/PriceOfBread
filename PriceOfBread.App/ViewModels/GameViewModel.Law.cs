@@ -148,5 +148,5 @@ public partial class GameViewModel
     // === 外交アクション（同ランク間＝緊張上下/同盟・列強→弱小＝侵略・抽象標的＝統一戦争。実国家間の開戦＝緊張の創発のみ）===
     // 緊張の増減は即時。侵略（弱小へ）・統一戦争は確認モーダルを経る。
     private Power? FindPower(string? name) => name is null ? null : _sim.Diplomacy.Powers.Find(p => p.Name == name || p.BaseName == name);   // 両受け＝変名の四半期のCommandParameter（旧名）も引ける
-    private Power Me => _sim.Diplomacy.Powers[_playerIndex];
+    private Power Me => _player.SelfPower!;   // Powers の添字は Nations の添字と同じでない（開幕の国の後ろに抽象の標的が挟まり、建国した国は両方の末尾へ足される）＝国の世界が持つ自分の Power を引く
 }

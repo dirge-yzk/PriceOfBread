@@ -125,7 +125,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var sim = old.Sim;
         if (newIndex < 0 || newIndex >= sim.Nations.Count) return;
         old.Shutdown();
-        var vm = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick));
+        var vm = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick, old));
         if (notice.Length > 0) vm.ShowNotice(notice);
         CurrentPage = vm;
     }
@@ -135,13 +135,13 @@ public partial class MainWindowViewModel : ViewModelBase
         if (CurrentPage is not GameViewModel old) return;
         var sim = old.Sim;
         if (newIndex < 0 || newIndex >= sim.Nations.Count) return;
-        if (old.Spectating) { old.Shutdown(); CurrentPage = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick)); return; }   // 観戦は操作者も IsPlayer も触らず画面だけ付け替える
+        if (old.Spectating) { old.Shutdown(); CurrentPage = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick, old)); return; }   // 観戦は操作者も IsPlayer も触らず画面だけ付け替える
         int oldIndex = old.PlayerIndex;
         sim.Nations[oldIndex].SetAgent(new UtilityAgent());
         sim.Nations[newIndex].SetAgent(new NullAgent());
         foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = false;
         sim.Nations[newIndex].World.SelfPower!.IsPlayer = true;
         old.Shutdown();
-        CurrentPage = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick));
+        CurrentPage = Wire(new GameViewModel(sim, newIndex, GoToTitle, LoadQuick, old));
     }
 }

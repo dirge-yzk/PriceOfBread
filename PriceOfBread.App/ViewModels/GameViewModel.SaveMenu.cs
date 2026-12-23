@@ -57,27 +57,20 @@ public partial class GameViewModel
         try
         {
             System.IO.Directory.CreateDirectory(SaveDir);
-            using var fs = System.IO.File.Create(SlotPath(slot));
-            using var bw = new System.IO.BinaryWriter(fs, System.Text.Encoding.UTF8, leaveOpen: true);
-            bw.Write(SaveMagic);
-            bw.Write(_playerIndex); bw.Write(_simDays); bw.Write(_dayInQuarterUI); bw.Write(_lastSampledYear);
-            _series.Write(bw);   // 年次系列は名前と値の組（位置で並べない）
-            bw.Flush();
-            SaveGame.Save(_sim, fs);
-            // 戦争UIの追跡状態（追記ブロック・レビュー2026-07-19）：戦費按分・勝敗基準・終わった戦争の残置。
-            // 旧セーブには無い＝読み側が EOF を許容して null（新規追跡で再開）。
-            bw.Write("POBWAR2");   // ★2026-09-23：民間人の死の2列を追記（POBWAR1＝その2列が無い版も同じ読み手で読める）
-            bw.Write(_warCostStamp);
-            bw.Write(_warTracks.Count);
-            foreach (var (id, tr) in _warTracks)
+            // ★(2219) M4：一時の名へ書き終えてから置き換える（途中で落ちても元のスロットは残る）。2 つの書き手（bw・fs）は中で閉じてから移る。
+            AtomicFile.Write(SlotPath(slot), fs =>
             {
-                bw.Write(id); bw.Write(tr.Won0); bw.Write(tr.Lost0); bw.Write(tr.LastScore);
-                bw.Write(tr.LastMonths); bw.Write(tr.LastDeadSelf); bw.Write(tr.LastDeadEnemy);
-                bw.Write(tr.LastCivDeadSelf); bw.Write(tr.LastCivDeadEnemy); bw.Write(tr.CostShare);
-            }
-            bw.Write(PastWarRows.Count);
-            foreach (var pw in PastWarRows) { bw.Write(pw.Key); bw.Write(pw.EndDay); bw.Write(pw.Title); bw.Write(pw.Detail); }
-            bw.Flush();
+                using var bw = new System.IO.BinaryWriter(fs, System.Text.Encoding.UTF8, leaveOpen: true);
+                bw.Write(SaveMagic);
+                bw.Write(_playerIndex); bw.Write(_simDays); bw.Write(_dayInQuarterUI); bw.Write(_lastSampledYear);
+                _series.Write(bw);   // 年次系列は名前と値の組（位置で並べない）
+                bw.Flush();
+                SaveGame.Save(_sim, fs);
+                // 画面の状態の追記ブロック（(2219) M5・L3・L4・1 回で替えた）：戦費の月の印・戦争の追跡（開戦の日つき）・終わった戦争・年代記・届いた報せ・届く前の報せ・年次系列の起点の年。
+                // 印が違う旧い形は読まない＝新規の追跡で再開（UiSaveBlock.Read が null）。
+                CaptureUiBlock().Write(bw);
+                bw.Flush();
+            });
             DeliverNews(null, slot == 0 ? "セーブした" : $"スロット{slot}にセーブした", NewsBlue, _simDays);
             NotifySlots();   // 初セーブでEscメニューの「ロード」が活性化
         }
@@ -100,34 +93,9 @@ public partial class GameViewModel
             var series = new SeriesStore();
             series.ReadFrom(br);
             var sim = SaveGame.Load(fs);
-            // 戦争UIの追跡状態（追記ブロック・レビュー2026-07-19）。旧セーブは EOF → null＝新規追跡で再開（自動オープンもしない）。
-            WarUiSave? warUi = null;
-            try
-            {
-                string warMagic = br.ReadString();
-                bool war1 = warMagic == "POBWAR1";   // ★旧版＝民間人の死の2列が無い（0で始まり、次のRefreshでエンジンから入る）
-                if (war1 || warMagic == "POBWAR2")
-                {
-                    int stamp = br.ReadInt32();
-                    int nT = br.ReadInt32();
-                    var tracks = new List<(long, int, int, double, int, double, double, double, double, double)>(nT);
-                    for (int i = 0; i < nT; i++)
-                    {
-                        long id = br.ReadInt64(); int won0 = br.ReadInt32(), lost0 = br.ReadInt32();
-                        double sc = br.ReadDouble(); int mo = br.ReadInt32();
-                        double ds = br.ReadDouble(), de = br.ReadDouble();
-                        double cs = war1 ? 0 : br.ReadDouble(), ce = war1 ? 0 : br.ReadDouble();
-                        tracks.Add((id, won0, lost0, sc, mo, ds, de, cs, ce, br.ReadDouble()));
-                    }
-                    int nP = br.ReadInt32();
-                    var pasts = new List<(string, double, string, string)>(nP);
-                    for (int i = 0; i < nP; i++)
-                        pasts.Add((br.ReadString(), br.ReadDouble(), br.ReadString(), br.ReadString()));
-                    warUi = new WarUiSave(stamp, tracks, pasts);
-                }
-            }
-            catch { warUi = null; }
-            return new GameViewModel(sim, pi, simDays, dq, lsy, series, onExit, onLoad, warUi);   // 旧セーブの末尾にあるピン留めのブロック（廃止）は読まずに捨てる
+            // 画面の状態の追記ブロック（印が違う・切れている＝null＝新規の追跡で再開・自動オープンもしない）。
+            var ui = UiSaveBlock.Read(br);
+            return new GameViewModel(sim, pi, simDays, dq, lsy, series, onExit, onLoad, ui);
         }
         catch
         {

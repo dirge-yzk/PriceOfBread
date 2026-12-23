@@ -119,8 +119,4 @@ public partial class GameViewModel
 
     private int _warCostStamp = -1;   // 戦費按分の月スタンプ（Refreshは月次以外にも呼ばれる＝二重加算の防止）
     private bool _warSeeded;          // 初回Refresh（新規開始/ロード直後）は戦争タブを自動オープンしない
-    // ロード時に復元する戦争UI状態（セーブ末尾の追記ブロック POBWAR2）。旧セーブには無い＝null（新規追跡で再開）。
-    // ★POBWAR2（2026-09-23）＝民間人の死の2列を追記。POBWAR1 のセーブは同じ読み手が8項目で読み、民間は0で始まる（次のRefreshでエンジンから入る）。
-    internal sealed record WarUiSave(int CostStamp, List<(long Id, int Won0, int Lost0, double LastScore, int LastMonths, double DeadSelf, double DeadEnemy, double CivSelf, double CivEnemy, double Cost)> Tracks,
-                                     List<(string Key, double EndDay, string Title, string Detail)> Pasts);
 }

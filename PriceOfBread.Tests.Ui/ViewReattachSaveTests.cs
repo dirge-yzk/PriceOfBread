@@ -1,0 +1,394 @@
+using System.Reflection;
+using PriceOfBread.App;
+using PriceOfBread.App.ViewModels;
+using PriceOfBread.SimCore;
+using PriceOfBread.SimCore.Display;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(2219) 画面の操作国の取り違えと付け直し・セーブの番人。実際の GameViewModel を作って確かめる（タイマーは動かさず Shutdown で止める・画面は出さない）。
+/// 盤：イギリスとフランスの世界に SpawnNation で末尾に 1 国を足す＝Powers は開幕の国の後ろに抽象の標的が挟まるので、Nations の添字と Powers の添字が食い違う。</summary>
+public class ViewReattachSaveTests
+{
+    private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance;
+
+    private sealed record Board(MultiNationSim Sim, int Appended);
+
+    private static Board MakeBoard()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 2219UL, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var uk = sim.Nations.First(n => Instruments.NameOf(n.World) == "イギリス");
+        var regs = new List<Region> { uk.World.Regions[^1] };
+        typeof(MultiNationSim).GetMethod("SpawnNation", NP)!.Invoke(sim, [uk, regs, null]);
+        Assert.Equal(3, sim.Nations.Count);
+        return new(sim, sim.Nations.Count - 1);
+    }
+
+    private static T Field<T>(object o, string name) => (T)o.GetType().GetField(name, NP)!.GetValue(o)!;
+    private static void SetField(object o, string name, object? v) => o.GetType().GetField(name, NP)!.SetValue(o, v);
+    private static object Call(object o, string name, params object[] args) => o.GetType().GetMethod(name, NP | BindingFlags.Static)!.Invoke(o, args)!;
+
+    private static Power MeOf(GameViewModel vm) => (Power)typeof(GameViewModel).GetProperty("Me", NP)!.GetValue(vm)!;
+
+    // ---- T1 H1：操作国の引き方 ----
+    [Fact]
+    public void H1_AppendedNation_MeIsOwnPower_NotPowersByNationIndex()
+    {
+        var b = MakeBoard();
+        var powers = b.Sim.Diplomacy.Powers;
+        Assert.NotSame(b.Sim.Nations[b.Appended].World.SelfPower, powers[b.Appended]);   // 前提：添字で引くと別の物を指す盤になっている
+        var vm = new GameViewModel(b.Sim, b.Appended);
+        try { Assert.Same(b.Sim.Nations[b.Appended].World.SelfPower, MeOf(vm)); }
+        finally { vm.Shutdown(); }
+        var vm0 = new GameViewModel(b.Sim, 0);   // 逆側：開幕の国は添字が同じ＝今と同じ
+        try { Assert.Same(powers[0], MeOf(vm0)); Assert.Same(b.Sim.Nations[0].World.SelfPower, MeOf(vm0)); }
+        finally { vm0.Shutdown(); }
+    }
+
+    // ---- T1b H1：走査の番人（Powers を Nations の添字で引く口が App に無い） ----
+    [Fact]
+    public void H1_Scan_NoPowersIndexedByPlayerIndexInApp()
+    {
+        string dir = System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App");
+        var hits = new List<string>();
+        foreach (var f in System.IO.Directory.EnumerateFiles(dir, "*.cs", System.IO.SearchOption.AllDirectories))
+        {
+            if (f.Contains($"{System.IO.Path.DirectorySeparatorChar}obj{System.IO.Path.DirectorySeparatorChar}") || f.Contains($"{System.IO.Path.DirectorySeparatorChar}bin{System.IO.Path.DirectorySeparatorChar}")) continue;
+            var lines = System.IO.File.ReadAllLines(f);
+            for (int i = 0; i < lines.Length; i++)
+                if (System.Text.RegularExpressions.Regex.IsMatch(lines[i], @"Powers\[_playerIndex\]")) hits.Add($"{System.IO.Path.GetFileName(f)}:{i + 1}");
+        }
+        Assert.Empty(hits);   // 件数の予言＝0
+    }
+
+    // ---- T8 P3：総動員 ----
+    [Fact]
+    public void P3_PeaceRefresh_DoesNotWriteMobilized()
+    {
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            var w = b.Sim.Nations[0].World;
+            Assert.False(w.AtWarNow);
+            w.Mobilized = true;
+            Call(vm, "Refresh", true);
+            Assert.True(w.Mobilized);   // 平時に戻すのは本体（四半期の頭）＝画面は書かない
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]   // 平時の窓：旗が残っていても印を付けない
+    [InlineData(true, true, true)]     // 別の戦争で交戦中に総動員：付いたまま
+    [InlineData(false, true, false)]
+    public void P3_WarPopupMobilizeInitial(bool mobilized, bool atWar, bool expected)
+        => Assert.Equal(expected, GameViewModel.WarPopupMobilizeInitial(mobilized, atWar));
+
+    // ---- T4 M4：書き終えてから置き換える ----
+    private static string TempDir()
+    {
+        string d = System.IO.Path.Combine(AppContext.BaseDirectory, "ui_save_" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(d);
+        return d;
+    }
+
+    [Fact]
+    public void M4_AtomicWrite_FailureMidway_KeepsOldBytes_AndLeavesNoTemp()
+    {
+        string dir = TempDir();
+        try
+        {
+            string path = System.IO.Path.Combine(dir, "slot1.pob");
+            byte[] old = [1, 2, 3, 4, 5, 6, 7];
+            System.IO.File.WriteAllBytes(path, old);
+            var ex = Assert.Throws<InvalidOperationException>(() => PriceOfBread.App.AtomicFile.Write(path, fs =>
+            {
+                fs.Write([9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 0, 10);
+                fs.Flush();
+                throw new InvalidOperationException("途中で落ちた");
+            }));
+            Assert.Equal("途中で落ちた", ex.Message);
+            Assert.Equal(old, System.IO.File.ReadAllBytes(path));
+            Assert.False(System.IO.File.Exists(PriceOfBread.App.AtomicFile.TempPath(path)));
+        }
+        finally { System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void M4_AtomicWrite_Success_ReplacesWithNewBytes_AndLeavesNoTemp()
+    {
+        string dir = TempDir();
+        try
+        {
+            string path = System.IO.Path.Combine(dir, "slot1.pob");
+            System.IO.File.WriteAllBytes(path, [1, 2, 3]);
+            PriceOfBread.App.AtomicFile.Write(path, fs => fs.Write([7, 8, 9, 10], 0, 4));
+            Assert.Equal(new byte[] { 7, 8, 9, 10 }, System.IO.File.ReadAllBytes(path));
+            Assert.False(System.IO.File.Exists(PriceOfBread.App.AtomicFile.TempPath(path)));
+            string fresh = System.IO.Path.Combine(dir, "slot2.pob");   // 元が無いスロットも書ける
+            PriceOfBread.App.AtomicFile.Write(fresh, fs => fs.WriteByte(5));
+            Assert.Equal(new byte[] { 5 }, System.IO.File.ReadAllBytes(fresh));
+        }
+        finally { System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T5 M5・L3・L4：追記ブロックの書き読み ----
+    private static PriceOfBread.App.UiSaveBlock SampleBlock()
+    {
+        var b = new PriceOfBread.App.UiSaveBlock { CostStamp = 41, HistStartYear = 1850 };
+        b.Tracks.Add(new(7, 3, 4, 1234.5, -0.25, 9, 10.5, 20.5, 30.5, 40.5, 50.5));
+        b.Tracks.Add(new(8, 0, 1, 999.0, 0.5, 2, 1, 2, 3, 4, 5));
+        b.Pasts.Add(new("7@500", 500.0, "フランス　勝利", "1790/01/01〜1791/02/03　13か月"));
+        b.Annals.Add(new("1800/05/06", 5, "プロイセンが独立して建国"));
+        b.Annals.Add(new("1801/01/01", -1, "ページの無い年表の行"));
+        b.Alerts.Add(new(1, "1800/05/06 報せの本文", 0xFFA0432Du, true, false));
+        b.Alerts.Add(new(-1, "1800/05/07 ページ無し", 0xFF4A6A8Cu, false, true));
+        b.PendingNews.Add(new(2000.5, 1990.25, 7, "届く前の報せ", 0xFF8A6A20u, false));
+        return b;
+    }
+
+    private static PriceOfBread.App.UiSaveBlock? RoundTrip(PriceOfBread.App.UiSaveBlock b)
+    {
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) b.Write(bw);
+        ms.Position = 0;
+        using var br = new System.IO.BinaryReader(ms, System.Text.Encoding.UTF8);
+        return PriceOfBread.App.UiSaveBlock.Read(br);
+    }
+
+    [Fact]
+    public void M5_UiSaveBlock_RoundTrip_AllFields()
+    {
+        var b = SampleBlock();
+        var r = RoundTrip(b);
+        Assert.NotNull(r);
+        Assert.True(b.SameAs(r!));
+        Assert.Equal(2, r!.Annals.Count);
+        Assert.Equal(1234.5, r.Tracks[0].StartDay);      // L4：開戦の日
+        Assert.Equal(2, r.Alerts.Count);                  // L3：届いた報せ
+        Assert.Single(r.PendingNews);                     // L3：届く前の報せ
+        Assert.Equal(1990.25, r.PendingNews[0].EventDay);
+        Assert.Equal(1850, r.HistStartYear);
+    }
+
+    [Fact]
+    public void M5_UiSaveBlock_OldMagicOrTruncated_ReadsNull()
+    {
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) { bw.Write("POBWAR2"); bw.Write(5); }
+        ms.Position = 0;
+        using (var br = new System.IO.BinaryReader(ms, System.Text.Encoding.UTF8, leaveOpen: true)) Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br));
+        using var ms2 = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms2, System.Text.Encoding.UTF8, leaveOpen: true)) bw.Write(PriceOfBread.App.UiSaveBlock.Magic);
+        ms2.Position = 0;
+        using var br2 = new System.IO.BinaryReader(ms2, System.Text.Encoding.UTF8);
+        Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br2));   // 印の後で切れている
+        using var br3 = new System.IO.BinaryReader(new System.IO.MemoryStream());
+        Assert.Null(PriceOfBread.App.UiSaveBlock.Read(br3));   // 追記が無い（旧いセーブ）
+    }
+
+    private static readonly System.Reflection.FieldInfo SaveDirField = typeof(GameViewModel).GetField("SaveDirOverride", BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static Avalonia.Media.IBrush Brush(string hex) => new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex));
+
+    private static GameViewModel SaveAndLoad(GameViewModel vm, string dir)
+    {
+        SaveDirField.SetValue(null, dir);
+        Call(vm, "SaveToSlot", 0);
+        var loaded = GameViewModel.TryLoad(0, null, null);
+        Assert.NotNull(loaded);
+        return loaded!;
+    }
+
+    // ---- T5b：実際の VM でセーブして読み戻す（年表・報せ・届く前の報せ・開戦の日・終わった戦争） ----
+    [Fact]
+    public void M5_L3_L4_Vm_SaveLoad_KeepsAnnalsAlertsPendingStartDayAndPastWars()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            SetField(vm, "_simDays", 20000.0);
+            Call(vm, "Annal", Page.DiplomacyWar, "年表の試験の行");
+            Call(vm, "DeliverNews", Page.Market, "届いた報せの試験", Brush("#A0432D"), 19990.0, false);
+            var pt = typeof(GameViewModel).GetNestedType("PendingNews", BindingFlags.NonPublic)!;
+            Field<System.Collections.IList>(vm, "_pending").Add(Activator.CreateInstance(pt, 20100.0, 20050.0, (Page?)Page.Trade, "届く前の報せの試験", Brush("#8A6A20"), true)!);
+            // 開戦の日：自国が交戦していない相手の追跡を置く＝最初の Refresh が終わった戦争へ移し、欄の頭に開戦の日が出る
+            var wt = typeof(GameViewModel).GetNestedType("WarTrack", BindingFlags.NonPublic)!;
+            var track = Activator.CreateInstance(wt)!;
+            wt.GetField("StartDay")!.SetValue(track, 1000.0);
+            Field<System.Collections.IDictionary>(vm, "_warTracks")[123456L] = track;
+            var annalsBefore = Field<List<AnnalRow>>(vm, "_annals").Select(a => (a.Date, a.Page, a.Text)).ToList();
+            var alertsBefore = Field<List<AlertRow>>(vm, "_allAlerts").Select(a => a.Text).ToList();
+            Assert.Contains(alertsBefore, t => t.Contains("届いた報せの試験"));
+
+            loaded = SaveAndLoad(vm, dir);
+
+            var annals = Field<List<AnnalRow>>(loaded, "_annals").Select(a => (a.Date, a.Page, a.Text)).ToList();
+            foreach (var a in annalsBefore) Assert.Contains(a, annals);                                         // M5：年表
+            Assert.Contains(annals, a => a.Text == "年表の試験の行" && a.Page == Page.DiplomacyWar);
+            var alerts = Field<List<AlertRow>>(loaded, "_allAlerts");
+            foreach (var t in alertsBefore) Assert.Contains(alerts, a => a.Text == t);                          // L3：届いた報せ
+            var row = alerts.First(a => a.Text.Contains("届いた報せの試験"));
+            Assert.Equal(Page.Market, row.Page); Assert.False(row.Mine);
+            Assert.Equal(Avalonia.Media.Color.Parse("#A0432D"), ((Avalonia.Media.ISolidColorBrush)row.Color).Color);
+            Assert.Contains(loaded.Alerts, a => a.Text.Contains("届いた報せの試験"));                            // 表示の一覧も組み直す
+            var pend = Field<System.Collections.IList>(loaded, "_pending");                                      // L3：届く前の報せ
+            Assert.Single(pend);
+            Assert.Equal(20100.0, (double)pt.GetProperty("DeliveryDay")!.GetValue(pend[0])!);
+            Assert.Equal(20050.0, (double)pt.GetProperty("EventDay")!.GetValue(pend[0])!);
+            Assert.Equal("届く前の報せの試験", (string)pt.GetProperty("Body")!.GetValue(pend[0])!);
+            Assert.True((bool)pt.GetProperty("Mine")!.GetValue(pend[0])!);
+            Assert.Equal(20000.0, Field<double>(loaded, "_simDays"));
+            // L4：ロードの最初の Refresh が追跡を終わった戦争へ移す時、欄の頭は置いた開戦の日（0 で読むと 1783/01/01 になる）
+            string startText = (string)Call(loaded, "DateAt", 1000.0);
+            Assert.NotEqual((string)Call(loaded, "DateAt", 0.0), startText);
+            Assert.Single(loaded.PastWarRows);
+            Assert.StartsWith(startText + "〜", loaded.PastWarRows[0].Detail);
+        }
+        finally
+        {
+            SaveDirField.SetValue(null, null);
+            vm.Shutdown(); loaded?.Shutdown();
+            System.IO.Directory.Delete(dir, true);
+        }
+    }
+
+    // ---- T6 M6：ロード直後の月の差が 0 ----
+    [Fact]
+    public void M6_Load_LedgerBaseIsNow_AndFirstMonthDiffIsZero()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            var w = b.Sim.Nations[0].World;
+            w.TreasuryLedger[(int)TreasuryCat.Army] = -5000.0;
+            w.TreasuryLedger[(int)TreasuryCat.Navy] = -3000.0;
+            w.TreasuryLedger[(int)TreasuryCat.WarCost] = -700.0;
+            loaded = SaveAndLoad(vm, dir);
+            var lw = loaded.Sim.Nations[loaded.PlayerIndex].World;
+            Assert.Equal(-5000.0, lw.TreasuryLedger[(int)TreasuryCat.Army]);   // 前提：台帳の累計はセーブに載る
+            var prev = Field<double[]>(loaded, "_ledgerPrev");
+            Assert.Equal(lw.TreasuryLedger, prev);
+            Call(loaded, "SampleTreasuryLedger");
+            Assert.All(Field<double[]>(loaded, "_ledgerDiff"), d => Assert.Equal(0.0, d));
+            Assert.Equal(lw.TreasuryLedger, Field<double[]>(loaded, "_ledgerPrev"));
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T7 L5：内訳の台帳 ----
+    [Fact]
+    public void L5_Load_KeepsExplainLedger_NewGameStartsEmpty()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            var w = b.Sim.Nations[0].World;
+            Assert.NotNull(w.Explain);                                      // 新規：台帳が付く
+            Assert.Empty(w.Explain!.Get("Legitimacy"));                     // 新規は空で始まる
+            w.Explain.Add("Legitimacy", "試験の項", 0.25);
+            loaded = SaveAndLoad(vm, dir);
+            var lw = loaded.Sim.Nations[loaded.PlayerIndex].World;
+            Assert.NotNull(lw.Explain);
+            Assert.Contains(lw.Explain!.Get("Legitimacy"), t => t.Reason == "試験の項" && t.Delta == 0.25);   // ロードで中身が残る
+            var again = new GameViewModel(b.Sim, 0, null, null);            // 付け直しでも同じ台帳を残す
+            try { Assert.Contains(w.Explain.Get("Legitimacy"), t => t.Reason == "試験の項"); } finally { again.Shutdown(); }
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T2・T3 H2：付け直しで引き継ぐ ----
+    private static GameViewModel PrepareOld(Board b, int index)
+    {
+        var vm = new GameViewModel(b.Sim, index);
+        SetField(vm, "_simDays", 30000.5);
+        SetField(vm, "_dayInQuarterUI", 33);
+        SetField(vm, "_endingShown", true);
+        SetField(vm, "_warCostStamp", 7);
+        Call(vm, "Annal", Page.DiplomacyWar, "付け直しの試験の年表");
+        Call(vm, "DeliverNews", Page.Market, "付け直しの試験の報せ", Brush("#A0432D"), 29990.0, false);
+        var pt = typeof(GameViewModel).GetNestedType("PendingNews", BindingFlags.NonPublic)!;
+        Field<System.Collections.IList>(vm, "_pending").Add(Activator.CreateInstance(pt, 30100.0, 30050.0, (Page?)Page.Trade, "付け直しの試験の届く前", Brush("#8A6A20"), true)!);
+        vm.PastWarRows.Add(new PastWarRow { Key = "1@100", EndDay = 29000.0, Title = "試験　勝利", Detail = "詳細" });
+        return vm;
+    }
+
+    private static void AssertCountryFreeCarried(GameViewModel nw)
+    {
+        Assert.Equal(30000.5, Field<double>(nw, "_simDays"));            // 暦が 1783 年へ戻らない
+        Assert.Equal(33, Field<int>(nw, "_dayInQuarterUI"));
+        Assert.True(Field<bool>(nw, "_endingShown"));
+        Assert.Contains(Field<List<AnnalRow>>(nw, "_annals"), a => a.Text == "付け直しの試験の年表");
+        Assert.Contains(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("付け直しの試験の報せ"));
+        Assert.Contains(nw.Alerts, a => a.Text.Contains("付け直しの試験の報せ"));
+        var pend = Field<System.Collections.IList>(nw, "_pending");
+        Assert.Single(pend);
+        Assert.Equal("付け直しの試験の届く前", (string)pend[0]!.GetType().GetProperty("Body")!.GetValue(pend[0])!);
+    }
+
+    [Fact]
+    public void H2_SameNation_Reattach_CarriesCalendarRecordsWarsAndSeries()
+    {
+        var b = MakeBoard();
+        var old = PrepareOld(b, 0);
+        old.Shutdown();
+        var oldSeries = Field<SeriesStore>(old, "_series");
+        oldSeries.Of("test.marker").Add(2.5);
+        int pop0 = oldSeries.Of(SeriesKeys.Population).Count;
+        var nw = new GameViewModel(b.Sim, 0, null, null, old);
+        try
+        {
+            AssertCountryFreeCarried(nw);
+            Assert.Equal(7, Field<int>(nw, "_warCostStamp"));             // 戦費の月の印
+            Assert.Single(nw.PastWarRows, r => r.Key == "1@100");        // 終わった戦争
+            var ser = Field<SeriesStore>(nw, "_series");
+            Assert.Equal(new[] { 2.5 }, ser.Of("test.marker"));           // 系列がそのまま続く
+            Assert.Equal(pop0, ser.Of(SeriesKeys.Population).Count);      // 構築子が年次の点を足さない
+            Assert.Equal(Field<int>(old, "_lastSampledYear"), Field<int>(nw, "_lastSampledYear"));
+        }
+        finally { nw.Shutdown(); }
+    }
+
+    [Fact]
+    public void H2_OtherNation_Reattach_CarriesCalendarButNotTheOldNationsWarsOrSeries()
+    {
+        var b = MakeBoard();
+        var old = PrepareOld(b, 0);
+        old.Shutdown();
+        Field<SeriesStore>(old, "_series").Of("test.marker").Add(2.5);
+        var nw = new GameViewModel(b.Sim, b.Appended, null, null, old);   // 反乱側の新国家へ
+        try
+        {
+            AssertCountryFreeCarried(nw);
+            Assert.Equal(-1, Field<int>(nw, "_warCostStamp"));            // 前の国の戦争の追跡は残らない
+            Assert.Empty(Field<System.Collections.IDictionary>(nw, "_warTracks"));
+            Assert.DoesNotContain(nw.PastWarRows, r => r.Key == "1@100");
+            var ser = Field<SeriesStore>(nw, "_series");
+            Assert.False(ser.Contains("test.marker"));                    // 前の国の年次の系列は混ざらない
+            int year = b.Sim.Nations[b.Appended].World.Year;
+            Assert.Single(ser.Of(SeriesKeys.Population));                  // 新しい国の起点の 1 点
+            Assert.Equal(year, Field<int>(nw, "_histStartYear"));          // グラフの年ラベルが今の年から
+            Assert.Equal(year, Field<int>(nw, "_lastSampledYear"));
+        }
+        finally { nw.Shutdown(); }
+    }
+
+    // 付け直しの 3 か所（陣営選択・再併合の追従・観戦の付け替え）が前の画面を渡す（走査＝3 件の予言）。
+    [Fact]
+    public void H2_Scan_MainWindowReattachSitesPassThePreviousView()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "MainWindowViewModel.cs"));
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"new GameViewModel\(sim, newIndex, GoToTitle, LoadQuick, old\)").Count);
+        Assert.DoesNotContain("new GameViewModel(sim, newIndex, GoToTitle, LoadQuick)", src);
+    }
+}
