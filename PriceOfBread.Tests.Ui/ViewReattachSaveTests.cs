@@ -83,4 +83,52 @@ public class ViewReattachSaveTests
     [InlineData(false, true, false)]
     public void P3_WarPopupMobilizeInitial(bool mobilized, bool atWar, bool expected)
         => Assert.Equal(expected, GameViewModel.WarPopupMobilizeInitial(mobilized, atWar));
+
+    // ---- T4 M4：書き終えてから置き換える ----
+    private static string TempDir()
+    {
+        string d = System.IO.Path.Combine(AppContext.BaseDirectory, "ui_save_" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(d);
+        return d;
+    }
+
+    [Fact]
+    public void M4_AtomicWrite_FailureMidway_KeepsOldBytes_AndLeavesNoTemp()
+    {
+        string dir = TempDir();
+        try
+        {
+            string path = System.IO.Path.Combine(dir, "slot1.pob");
+            byte[] old = [1, 2, 3, 4, 5, 6, 7];
+            System.IO.File.WriteAllBytes(path, old);
+            var ex = Assert.Throws<InvalidOperationException>(() => PriceOfBread.App.AtomicFile.Write(path, fs =>
+            {
+                fs.Write([9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 0, 10);
+                fs.Flush();
+                throw new InvalidOperationException("途中で落ちた");
+            }));
+            Assert.Equal("途中で落ちた", ex.Message);
+            Assert.Equal(old, System.IO.File.ReadAllBytes(path));
+            Assert.False(System.IO.File.Exists(PriceOfBread.App.AtomicFile.TempPath(path)));
+        }
+        finally { System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void M4_AtomicWrite_Success_ReplacesWithNewBytes_AndLeavesNoTemp()
+    {
+        string dir = TempDir();
+        try
+        {
+            string path = System.IO.Path.Combine(dir, "slot1.pob");
+            System.IO.File.WriteAllBytes(path, [1, 2, 3]);
+            PriceOfBread.App.AtomicFile.Write(path, fs => fs.Write([7, 8, 9, 10], 0, 4));
+            Assert.Equal(new byte[] { 7, 8, 9, 10 }, System.IO.File.ReadAllBytes(path));
+            Assert.False(System.IO.File.Exists(PriceOfBread.App.AtomicFile.TempPath(path)));
+            string fresh = System.IO.Path.Combine(dir, "slot2.pob");   // 元が無いスロットも書ける
+            PriceOfBread.App.AtomicFile.Write(fresh, fs => fs.WriteByte(5));
+            Assert.Equal(new byte[] { 5 }, System.IO.File.ReadAllBytes(fresh));
+        }
+        finally { System.IO.Directory.Delete(dir, true); }
+    }
 }
