@@ -85,7 +85,7 @@ public static partial class Instruments
                 {
                     Add(sn, g, TsCol.SLive);
                     if (listedMark[s]) continue;
-                    // 計器は鎖国とアヘンの係数を再導出しない（エンジンの関数を呼ばない）＝その 2 つで落ちた州は、在庫−目標≦1e-12 でもあれば OgStock、無ければ OgOther に数える（宣言した限界）。〔履歴 InstrumentsTradeskip.cs#9〕
+                    // 一覧に載る門は access と 在庫−目標 の 2 つだけ（アヘンの係数と自国の関税の因子は消えた・(2233)）＝OgOther は 0 のはずの対照。〔履歴 InstrumentsTradeskip.cs#9〕
                     if (tr[s].access <= 1e-12) Add(sn, g, TsCol.OgAcc0);
                     else if (!(mktOf[s].Stock - mktOf[s].TargetStock > 1e-12)) Add(sn, g, TsCol.OgStock);
                     else Add(sn, g, TsCol.OgOther);
