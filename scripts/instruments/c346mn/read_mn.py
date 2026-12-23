@@ -1,6 +1,6 @@
 """(2237) c346mn 世界の数の読み手（読むだけ・事前登録 measurements/m2237_20261224_prereg_mn.txt の [6][7]）。
 使い方：python -I -X utf8 read_mn.py <生のフォルダ> <種の並び 例 1-10> [--base <基線の出力>] > 出力
- --base を渡すと、止める線 止2〜止6・止めて読む線 読1〜読3 の判定と、予言の幅の当たり外れを最後に書く（止1 と 読4 は合流の共通の表で読む）。
+ --base を渡すと、止4（狙いの量＝外れたら採らない）・止2 止3 止5 止6（世界の数＝外れたら記録の先頭に書いて採る。事前登録の追記 2）・読1〜読3 の判定と、予言の幅の当たり外れを最後に書く（止1 と 読4 は合流の共通の表で読む）。
 読む表：clsflow・cearn・marryin・nation・nationgood。量の定義
  商人 y        ：その年の四半期の平均の人数（百万人・clsflow の sizeK）
  飢え <層> 期   ：4×Σ飢えの死÷Σ四半期の人数（年・％・clsflow）。〈全〉＝全ての層・〈ほか〉＝商人のほか
@@ -11,7 +11,11 @@
  毎月返残 期    ：1 年の返し残した清算が 12 回で、その年の四半期が全部 importPayerKind＝1 の州の数（1 種 1 年）
  輸入額 期      ：Σ importsPerClearing×3（nation・金建ての帳簿の額・期の和・百万）
  輸入量 年の組  ：Σ crossImportQty×（その年と財の値段＝基線の 10 種の平均・需要の重み・金建て）（nationgood）。--base の時は基線の出力の値段の行を読む
- 産出・人口 y   ：Σ realGdpPerYear・Σ populationK（その年の四半期の平均・nation）"""
+ 産出・人口 y   ：Σ realGdpPerYear・Σ populationK（その年の四半期の平均・nation）
+〔記録だけ・追記 2〕
+ 奢侈0 人数 期・奢侈0 層 期：所得が 0 以下で奢侈の倍率が 0 になる人の割り（÷3×人口）と層×月の割り（％・nation の累計の列の四半期ごとの差・国の最初の行は差が取れないので捨てる）
+ 商人の入り÷出 期：Σ moveInK÷Σ midFallOutK（clsflow）・商人の入り 期：4×Σ moveInK÷Σ人数（年・％）
+ 商人0の借り 期 ：importPayerKind＝2 で merchantDebt か emptyDebtAfterEstate が 1e-9 を超える州×四半期÷4÷年（1 種 1 年の州の数・cearn）"""
 import sys, os, math, collections
 from concurrent.futures import ProcessPoolExecutor
 B = sys.argv[1].rstrip('/\\') + '/'; _a, _, _b = sys.argv[2].partition('-'); SEEDS = list(range(int(_a), int(_b or _a) + 1))
@@ -30,19 +34,20 @@ def rows(t, s, cols):
             v = l.rstrip('\n').split('\t'); yield [v[i] for i in I]
 def one(s):
     z = collections.defaultdict(float); nq = collections.defaultdict(set)
-    for t, y, c, sz, d, m in rows('clsflow', s, ('quarter', 'year', 'className', 'sizeK', 'deathsFamineK', 'midFallOutK')):
+    for t, y, c, sz, d, m, mv in rows('clsflow', s, ('quarter', 'year', 'className', 'sizeK', 'deathsFamineK', 'midFallOutK', 'moveInK')):
         y = int(y); sz, d, m = q(sz), q(d), q(m)
         if y in YS and c == '商人': z['人', y] += sz
         if y in YS: nq[y].add(t)
         for p in PY[y]:
             for k in ('全', *((c,) if c in CL else ()), *(('ほか',) if c != '商人' else ())): z['S', p, k] += sz; z['D', p, k] += d
-            if c == '商人': z['M', p] += m
+            if c == '商人': z['M', p] += m; z['I', p] += q(mv)
     by = {}
-    for y, n, r, k, db, im, kd in rows('cearn', s, ('year', 'nation', 'region', 'billBlockedClearings', 'heirDebtAfterSettleSum', 'importPaidPerQuarter', 'importPayerKind')):
+    for y, n, r, k, db, im, kd, md, ed in rows('cearn', s, ('year', 'nation', 'region', 'billBlockedClearings', 'heirDebtAfterSettleSum', 'importPaidPerQuarter', 'importPayerKind', 'merchantDebt', 'emptyDebtAfterEstate')):
         y = int(y); k, db, im = q(k), q(db), q(im); t = by.setdefault((y, n, r), [0.0, set()]); t[0] += k; t[1].add(kd)
         for p in PY[y]:
             z['hd', p] += db; z['im', p] += im
             if kd == '1': z['hd1', p] += db; z['im1', p] += im; z['bb', p] += k; z['bn', p] += 3
+            elif kd == '2' and max(q(md), q(ed)) > 1e-9: z['k2', p] += .25
     for (y, _, _), t in by.items():
         if t[0] >= 11.5 and t[1] == {'1'}:
             for p in PY[y]: z['c12', p] += 1
@@ -50,8 +55,11 @@ def one(s):
         w = q(w)
         if c != '10' or not w > 1e-5: continue
         for p in PY[int(y)]: z['fn', p] += w; z['fl', p] += w * (q(ff) / q(m) < .6)
-    for t, y, im, g, pk in rows('nation', s, ('quarter', 'year', 'importsPerClearing', 'realGdpPerYear', 'populationK')):
-        y = int(y)
+    was = {}
+    for t, y, im, g, pk, ni, *lx in rows('nation', s, ('quarter', 'year', 'importsPerClearing', 'realGdpPerYear', 'populationK', 'nationIndex', 'luxuryRatioNonPositiveSizeSum', 'luxuryRatioNonPositivePopMonths', 'luxuryRatioPopMonths')):
+        y = int(y); lx = [q(v) for v in lx]; o0 = was.get(ni); was[ni] = lx
+        if o0 and lx[2] >= o0[2]:
+            for p in PY[y]: z['l0', p] += lx[0] - o0[0]; z['l1', p] += lx[1] - o0[1]; z['l2', p] += lx[2] - o0[2]; z['lp', p] += 3 * q(pk)
         for p in PY[y]: z['imp', p] += 3 * q(im) / 1e6
         if y in YS: z['gdp', y] += q(g); z['pop', y] += q(pk)
     vol = collections.defaultdict(float); pr = collections.defaultdict(lambda: [0.0, 0.0])
@@ -66,6 +74,7 @@ def one(s):
         o[f'中流の出 {p}'] = 400 * d(z['M', p], z['S', p, '商人']); o[f'食0.6未満 {p}'] = 100 * d(z['fl', p], z['fn', p])
         o[f'返残÷荷 {p}'] = d(z['hd', p], z['im', p]); o[f'返残÷荷（商人の居る州） {p}'] = d(z['hd1', p], z['im1', p])
         o[f'返残清算 {p}'] = 100 * d(z['bb', p], z['bn', p]); o[f'毎月返残 {p}'] = z['c12', p] / (PER[p][1] - PER[p][0] + 1); o[f'輸入額 {p}'] = z['imp', p]
+        o[f'奢侈0 人数 {p}'] = 100 * d(z['l0', p], z['lp', p]); o[f'奢侈0 層 {p}'] = 100 * d(z['l1', p], z['l2', p]); o[f'商人の入り÷出 {p}'] = d(z['I', p], z['M', p]); o[f'商人の入り {p}'] = 400 * d(z['I', p], z['S', p, '商人']); o[f'商人0の借り {p}'] = z['k2', p] / (PER[p][1] - PER[p][0] + 1)
     return o, dict(vol), {k: d(*v) for k, v in pr.items()}
 mean = lambda v: sum(v) / len(v)
 if __name__ == '__main__':
@@ -95,8 +104,8 @@ if __name__ == '__main__':
     from statkit import perm_p
     r = lambda k: mean(arm[k]) / mean(base[k]); P = lambda k: perm_p(arm[k], base[k], 'two')[0]
     A = lambda k: mean(arm[k])
-    print('\n== 止める線（事前登録 [7]・止1 は合流の共通の表）')
-    def say(nm, hit, txt): print(f"{nm}：{txt} → {'★止める' if hit else '通る'}")
+    print('\n== 止1〜止6（事前登録 [7] と追記 2：止4＝狙いの量で外れたら採らない・ほか＝世界の数で外れたら記録の先頭に書いて採る・止1 は合流の共通の表）')
+    def say(nm, hit, txt): print(f"{nm}：{txt} → {('★採らない（狙いの量）' if nm == '止4' else '★記録の先頭（世界の数）') if hit else '通る'}")
     for p in ('1851-1913', '1914-50'): k = f'輸入額 {p}'; say(f'止2 {p}', r(k) < .95 and P(k) < .05, f'輸入の額 {r(k):.3f} 倍・p={P(k):.4f}（0.95 倍未満かつ p<0.05）')
     k = '飢え 全 1851-1913'; say('止3', r(k) > 1 and P(k) < .05, f'全ての層の飢えの死 {A(k):.4f}%（基線 {mean(base[k]):.4f}）・p={P(k):.4f}')
     u, w = A('返残÷荷 1940-49'), A('返残÷荷 1904-13'); say('止4', u > 1.5 * w, f'返し残し÷荷 1940〜49 年 {u:.3f}・1904〜13 年 {w:.3f}＝{u / w:.2f} 倍（線 1.5）')
