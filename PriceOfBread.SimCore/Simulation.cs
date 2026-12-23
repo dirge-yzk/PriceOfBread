@@ -1176,7 +1176,7 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.HousingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.HousingId))] });
         // ラジオ(1.60)の後へ。〔履歴 Simulation.cs#128〕
         producers.Add(new Producer { GoodId = Catalog.RubberId, RecipeName = "合成ゴム", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.CoalId, 0.25), new Input(Catalog.LimestoneId, 0.5), new Input(Catalog.ElectricityId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RubberId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RubberId))] });
+            Inputs = [new Input(Catalog.CoalId, 0.25), new Input(Catalog.LimestoneId, 0.5), new Input(Catalog.ElectricityId, 0.5), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.RubberId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.RubberId))] });
     }
 
     /// <summary>
