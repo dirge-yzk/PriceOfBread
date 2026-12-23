@@ -2362,7 +2362,7 @@ public sealed class Simulation
         if (b < 0) return 0;
         double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
         if (!(sold > 1e-12)) return 0;
-        m.Stock += sold; m.LastImport += sold; if (Instruments.On) Instruments.MrArrive(World, r, gid, sold);
+        m.Stock += sold; m.LastImport += sold; if (Instruments.On) Instruments.MrArrive(World, r, gid, sold, true);
         return sold;
     }
 

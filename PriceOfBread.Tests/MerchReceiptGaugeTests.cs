@@ -46,6 +46,16 @@ public class MerchReceiptGaugeTests
         }
     }
 
+    /// <summary>細かさ：2 つの財の超え 3 と不足 3 は、財×月では誤り 6、州×月（足してから差）では 0。</summary>
+    [Fact]
+    public void Grain_GoodsCancelOnlyAfterSumming()
+    {
+        var fine = new double[8]; Instruments.MrDiff(fine, 0, 10, 8, 7, 7); Instruments.MrDiff(fine, 0, 4, 8, 7, 7);
+        Assert.Equal([3, 3, 2, 0, 3, 3, 2, 0], fine);
+        var month = new double[8]; Instruments.MrDiff(month, 0, 14, 16, 14, 15);
+        Assert.Equal([0, 0, 2, 0, 0, 1, 1, 0], month);
+    }
+
     [Fact]
     public void Bands() => Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8], new[] { (0.0, 1.0), (1, 9), (2, 8), (4, 6), (6, 4), (8, 2), (9, 1), (1, 0), (0, 0) }.Select(x => Instruments.MrBand(x.Item1, x.Item2)));
 }
