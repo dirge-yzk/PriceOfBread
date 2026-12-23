@@ -31,7 +31,7 @@ public sealed record DebtLine(string Key, string Group, string Name, string Valu
 
 /// <summary>財政と貨幣のページの表（設計 §3-3）。支出・収入・国庫の台帳・金融・国債と外資信用。
 /// 予測と実効の額は旧 App の予算予想（<c>UpdateForecast</c>）を本体の目録へ移した物＝式は同じ（税の予想は <see cref="Fiscal.ForecastTax"/>・軍事費の器は <see cref="Military.EnvelopeAt"/> ほか全てエンジンの 1 本を読む）。
-/// 盤面は読むだけ（書き込みは段の押し釦を押した時だけ。行き先は <see cref="NationPolicy"/> の目標の欄・近代化投資の段だけは <see cref="World.ModernizationFrac"/>）・状態を持たない。</summary>
+/// 盤面は読むだけ（書き込みは段の押し釦を押した時だけ。行き先は <see cref="NationPolicy"/> の目標の欄・近代化投資の段だけは <see cref="World.EngineerInviteFrac"/>）・状態を持たない。</summary>
 public static class FiscalTables
 {
     /// <summary>関税の上限（下限は <see cref="Coefficients.TariffFloor"/>・負＝ダンピング）。</summary>
@@ -97,7 +97,7 @@ public static class FiscalTables
         double wel = Math.Min(c.WelfareCostRatePerMonth * w.Policy.SocialSecurityTarget * massSize, welCap);
         double penLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         double pen = Math.Min(c.PensionCostRatePerMonth * penLevel * oldSize, welCap);
-        double ind = Calendar.PerQuarterToPerMonth(w.ModernizationBudget());
+        double ind = Calendar.PerQuarterToPerMonth(w.EngineerInviteBudget());
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）
         // 相続税の実績は台帳の「その他の収入」の中にある＝台帳が立っている間はその月の差分を超えない（月のずれで負の行を作らない）
@@ -124,7 +124,7 @@ public static class FiscalTables
         {
             var (trad, modern, mass) = InterestGroups.Blocs(w);
             double tot = trad + modern + mass; double tradShare = tot > 1e-9 ? trad / tot : 0;
-            indTip = $"旧体制の反対 -{DisplayFormat.Share(Math.Min(1.0, c.ModernizationOldGuardResist * tradShare))}　旧支配層の政治力 {DisplayFormat.Share(tradShare)}";
+            indTip = $"旧体制の反対 -{DisplayFormat.Share(Math.Min(1.0, c.EngineerInviteOldGuardResist * tradShare))}　旧支配層の政治力 {DisplayFormat.Share(tradShare)}";
         }
         string adminTip = $"行政力　{DisplayFormat.Share(w.AdminEfficiency)}\n行政費　目標 {DisplayFormat.Share(w.Policy.AdminSpendingTarget)}　実効 {DisplayFormat.Share(w.AdminSpending)}"
             + string.Concat(PlayText.ExplainTerms(w, "AdminEfficiency").Select(t => "\n" + PlayText.SignedLine(t.Delta, t.Reason, v => DisplayFormat.Share(v))));
@@ -141,7 +141,7 @@ public static class FiscalTables
             Line("education", "教育費", f.EduMonthly, Paid(TreasuryCat.Education), FiscalStageOf(w, nameof(NationPolicy.EducationSpendingTarget)), PlayText.EducationSpendingText(w)),
             Line("welfare", "社会保障", wel, Paid(TreasuryCat.Welfare), StageGate.Of(w, LawCatalog.In(LawSlot.Welfare).First()), Pair(w.Policy.SocialSecurityTarget, w.SocialSecurity)),
             // 開幕の 8% は段の格子（0・25・50・75・最大）に乗らない＝どの段も光らせず、ホバーに目標と実効の本当の値を出す
-            Line("modernization", OffGrid(w.ModernizationFrac) ? $"近代化投資 {DisplayFormat.Share(w.ModernizationFrac)}" : "近代化投資", ind, Paid(TreasuryCat.Modernization), Lever(w, "近代化投資", 0, 1, () => w.ModernizationFrac, () => w.ModernizationFrac, v => w.ModernizationFrac = v, offGridDark: true), indTip + "\n" + Pair(w.ModernizationFrac, w.ModernizationFrac)),
+            Line("modernization", OffGrid(w.EngineerInviteFrac) ? $"近代化投資 {DisplayFormat.Share(w.EngineerInviteFrac)}" : "近代化投資", ind, Paid(TreasuryCat.EngineerInvite), Lever(w, "近代化投資", 0, 1, () => w.EngineerInviteFrac, () => w.EngineerInviteFrac, v => w.EngineerInviteFrac = v, offGridDark: true), indTip + "\n" + Pair(w.EngineerInviteFrac, w.EngineerInviteFrac)),
             Line("interest", "国債の利払い", interest, Paid(TreasuryCat.Interest)),
             Line("pension", "年金の給付", pen, Paid(TreasuryCat.Pension)),
         };
@@ -172,7 +172,7 @@ public static class FiscalTables
         income.Add(Line("debtBorrow", "国債の起債", 0, Math.Max(0, borrow), noFc: true));   // 償還と対で常に出す・外資の流入（民間）とは別の量（B30）
 
         // 台帳の区分のうち上の行に属さない物（工場の建設・補助金・戦費など）は、0 でない時だけ行を足す＝実績の合計が台帳と同じ物を数える
-        var covered = new HashSet<TreasuryCat> { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.Admin, TreasuryCat.Education, TreasuryCat.Welfare, TreasuryCat.Modernization, TreasuryCat.Interest,
+        var covered = new HashSet<TreasuryCat> { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.Admin, TreasuryCat.Education, TreasuryCat.Welfare, TreasuryCat.EngineerInvite, TreasuryCat.Interest,
             TreasuryCat.Pension, TreasuryCat.ColonialUpkeep, TreasuryCat.TributeOut, TreasuryCat.DebtRepay, TreasuryCat.Tax, TreasuryCat.StateMonopoly, TreasuryCat.Tariff, TreasuryCat.TributeIn, TreasuryCat.Borrow };
         foreach (var item in FiscalCatalog.Items)
         {

@@ -2297,7 +2297,7 @@ public static class EconomyStep
     internal static double IndSaturation(double productiveInd, Coefficients coef) => 1.0 + productiveInd / coef.IndProductivityScale;
 
     /// <summary>
-    /// EconomyStep.Run の私的投資と World.ModernizeReturnShare（AI の近代化投資の信号）が同じ関数を通る。〔履歴 EconomyStep.cs#363〕
+    /// EconomyStep.Run の私的投資と World.EquipmentReturnShare（AI の近代化投資の信号）が同じ関数を通る。〔履歴 EconomyStep.cs#363〕
     /// (1737) 技術の梃子（倍−1 に IndTechLeverage を掛けて粗の収益を押し上げる項）は技術水準の括弧と一緒に消した（台帳 A016）。
     /// </summary>
     internal static (double Sat, double Gross, double Hurdle) InvestmentReturn(Region region, Coefficients coef)

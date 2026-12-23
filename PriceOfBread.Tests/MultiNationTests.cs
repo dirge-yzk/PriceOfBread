@@ -443,7 +443,7 @@ public class MultiNationTests4
     }
 
     // ===== 近代化投資の裁量（2026-08-10 是正の番人）=====
-    // 背景：Simulation.QuarterStart が**プレイヤー国を含む全国**へ毎四半期 AutoModernizationFrac を代入していた。
+    // 背景：Simulation.QuarterStart が**プレイヤー国を含む全国**へ毎四半期 AutoEngineerInviteFrac を代入していた。
     //       AI国は直後の DecideQuarter が自分の値で上書きするので無害だったが、NullAgent のプレイヤー国には上書きが来ない＝
     //       財政タブのスライダーで動かしても次の四半期に必ず自動値へ戻る＝レバーが構造的に効かなかった。
     // 判定は Power.IsPlayer（UI と Runner の warmtest だけが立てる）＝自己対戦・較正・テストは一度も立てない＝AI挙動はビット不変。
@@ -458,31 +458,31 @@ public class MultiNationTests4
         var player = sim.Nations[0].World;
         var ai = sim.Nations[1].World;
         const double Lever = 0.4242;   // UIのスライダーで置いた値。AIが取りうる範囲（≤0.15）と衝突しない目印
-        player.ModernizationFrac = Lever;
-        ai.ModernizationFrac = Lever;
+        player.EngineerInviteFrac = Lever;
+        ai.EngineerInviteFrac = Lever;
 
         sim.Run(8);   // QuarterStart を8回通る
 
-        Assert.Equal(Lever, player.ModernizationFrac, 9);    // プレイヤーの裁量が残る（是正の本体）
-        Assert.NotEqual(Lever, ai.ModernizationFrac, 9);     // AI国は従来どおり毎期自分の値で上書きされる
-        Assert.InRange(ai.ModernizationFrac, 0.0, 0.15);     // 上書き先はAIのスタンス別の率（0.08/0.15）の範囲＝自動設定が生きている
+        Assert.Equal(Lever, player.EngineerInviteFrac, 9);    // プレイヤーの裁量が残る（是正の本体）
+        Assert.NotEqual(Lever, ai.EngineerInviteFrac, 9);     // AI国は従来どおり毎期自分の値で上書きされる
+        Assert.InRange(ai.EngineerInviteFrac, 0.0, 0.15);     // 上書き先はAIのスタンス別の率（0.08/0.15）の範囲＝自動設定が生きている
     }
 
     [Fact]
     public void プレイヤー印の無い世界では近代化投資が全国自動のまま()
     {
         // AI挙動不変の直接確認：IsPlayer を**一度も立てない**（＝自己対戦・較正と同じ条件）なら、
-        // NullAgent の国も含めて従来どおり毎期 AutoModernizationFrac に上書きされる。
+        // NullAgent の国も含めて従来どおり毎期 AutoEngineerInviteFrac に上書きされる。
         var cfgs = FourNations();
         var nullCfg = cfgs[0];
         var sim = new MultiNationSim(cfgs, 1789UL, cfg => ReferenceEquals(cfg, nullCfg) ? new NullAgent() : new UtilityAgent());
 
         var nullAgentNation = sim.Nations[0].World;
         const double Lever = 0.4242;
-        nullAgentNation.ModernizationFrac = Lever;
+        nullAgentNation.EngineerInviteFrac = Lever;
 
         sim.Run(8);
 
-        Assert.NotEqual(Lever, nullAgentNation.ModernizationFrac, 9);   // 印が無い＝除外されない＝旧挙動のまま
+        Assert.NotEqual(Lever, nullAgentNation.EngineerInviteFrac, 9);   // 印が無い＝除外されない＝旧挙動のまま
     }
 }

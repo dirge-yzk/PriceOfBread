@@ -2,7 +2,7 @@
 # (1559) c175sc 紙の台本（記録の読み手・門ではない）：国営の投資の州の上限と余地を消す（旗 StateInvestCapOff）。
 # 使い方：python scripts/instruments/c175sc/paper_sc.py <基線の ins> <腕の ins> <種の起点> <種の数>
 #   合流が M（種 1〜10）と S11（種 11〜20）にそのまま掛ける。基線と腕に同じフォルダを渡すと全ての比が 1（旗 0 の盤面での確かめ）。
-# R1 国営の近代化の支出（fiscal_s の ledgerModernizationPerMonth＝9 国・毎月）の和：種ごとと合計の 腕÷基線。
+# R1 国営の近代化の支出（fiscal_s の ledgerEngineerInvitePerMonth＝9 国・毎月）の和：種ごとと合計の 腕÷基線。
 # R2 国ごとの 腕÷基線（9 国・期間 1783-1849／1850-1899／1900-1950）。
 # R3 国の平均の工業化度（factory_s の industrializationMean・国×四半期）の最大と、5 以上・2.6 以上の国×四半期の数（州の最大の下界）。
 import sys, csv, os
@@ -25,7 +25,7 @@ def fiscal(d, s):
     if r is None: return None
     tot = 0.0; by = defaultdict(float); npos = 0
     for x in r:
-        v = float(x['ledgerModernizationPerMonth'])
+        v = float(x['ledgerEngineerInvitePerMonth'])
         tot += v; by[(x['nation'], era(x['year']))] += v
         if v != 0: npos += 1
     return tot, by, npos

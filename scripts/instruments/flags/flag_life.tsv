@@ -42,7 +42,7 @@ RentProtectionWeightCoef	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-			
 DistanceWarDecay	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
-ModernizationCostGdpShare	1	重み	-	-	-			
+EngineerInviteCostGdpShare	1	重み	-	-	-			
 FoodOutputAnchorProduction	1	重み	-	-	-			
 CoopPolicyGapWeight	1	重み	-	-	-			
 CoopConflictMemoryWeight	1	重み	-	-	-			

@@ -1005,7 +1005,7 @@ public sealed class World
     }
 
     // --- 植民地（§6.1 拡張：固有資源＋人口プール＋開発度）---
-    public double ModernizationFrac { get; set; }       // 近代化投資レバー（0..1・UI/AI 共通の動詞・既定0＝無効）。四半期予算は ModernizationBudget()（GDP比の凸コスト）、配分は ApplyModernizationInvestment（招聘）
+    public double EngineerInviteFrac { get; set; }       // 近代化投資レバー（0..1・UI/AI 共通の動詞・既定0＝無効）。四半期予算は EngineerInviteBudget()（GDP比の凸コスト）、配分は ApplyEngineerInvite（招聘）
 
     // --- 軍事（§6.1／§A-8 武力解錠・段4e）---
 
@@ -1524,25 +1524,25 @@ public sealed class World
     /// <summary>
     /// 近代化投資の四半期予算＝この四半期に国庫から出ていく額（配分前の総額）。〔履歴 World.cs#247〕
     /// </summary>
-    public double ModernizationBudget()
+    public double EngineerInviteBudget()
     {
-        if (ModernizationFrac <= 1e-4 || Treasury.Value <= 0) return 0;
+        if (EngineerInviteFrac <= 1e-4 || Treasury.Value <= 0) return 0;
         // そこで **GDP比の絶対額**に置き換える（払えるかは国庫が決める）。〔履歴 World.cs#248〕
         double costMul = 1.0;   // costMul〔履歴 World.cs#249〕
         // frac→1 で**発散**＝「100%はほとんどの国で不可能」が   閾値でなく形として成立する（線形にして係数を大きくすると、通常域まで一緒に潰れて覇権が消える＝実測でテスト赤）。〔履歴 World.cs#250〕
-        double convex = ModernizationFrac >= 1.0 ? double.PositiveInfinity
-                      : ModernizationFrac / Math.Max(1e-9, 1.0 - ModernizationFrac);
-        double demand = Coef.ModernizationCostGdpShare * Math.Max(0, NominalGdpPerMonth.Value) * costMul * convex;   // 要求額（frac→1で発散）
+        double convex = EngineerInviteFrac >= 1.0 ? double.PositiveInfinity
+                      : EngineerInviteFrac / Math.Max(1e-9, 1.0 - EngineerInviteFrac);
+        double demand = Coef.EngineerInviteCostGdpShare * Math.Max(0, NominalGdpPerMonth.Value) * costMul * convex;   // 要求額（frac→1で発散）
         double half = Math.Max(0, Treasury.Value) * 0.5;                 // 国庫の半分/四半期は依然として上限（暴走防止）
         // ソフト形＝demand/(1+demand/half)  （SelfPlay.Score.Military と同じ既存の逓減形）＝fracの序が全帯で保存され、frac=1.0 の漸近値は旧の壁と同額（上限は保存）。〔履歴 World.cs#251〕
         double budget = half / (1.0 + half / demand);
         // 近代化投資は鉄道の免許・検地・工場の認可を要する＝**それを握っているのが旧支配層**なので、   彼らの政治力が強いほど話が進まない。〔履歴 World.cs#252〕
-        if (Coef.ModernizationOldGuardResist > 0)
+        if (Coef.EngineerInviteOldGuardResist > 0)
         {
             var (trad, modern, mass) = InterestGroups.Blocs(this);
             double tot = trad + modern + mass;
             double tradShare = tot > 1e-9 ? trad / tot : 0;
-            budget *= Math.Max(0, 1.0 - Coef.ModernizationOldGuardResist * tradShare);
+            budget *= Math.Max(0, 1.0 - Coef.EngineerInviteOldGuardResist * tradShare);
         }
         return budget;
     }
@@ -1550,13 +1550,13 @@ public sealed class World
     /// <summary>
     /// UI・AI 共通の動詞。〔履歴 World.cs#253〕
     /// </summary>
-    public void ApplyModernizationInvestment()
+    public void ApplyEngineerInvite()
     {
-        double budget = ModernizationBudget();
+        double budget = EngineerInviteBudget();
         // frac=1.0（＝convex が +∞）の国で NominalGdpPerMonth=0 だと   0×∞＝NaN が出て、配ると州の予約が恒久的に毒される。〔履歴 World.cs#254〕
         if (!(budget > 0)) return;
         // 銅やセメントは国営工場の建設で賄えるため」）：予算を**人材**（招聘）へ割る。〔履歴 World.cs#255〕
-        double recPart = budget * PoliticalQuantities.Clamp01(Coef.ModernizationToRecruit.Value);
+        double recPart = budget * PoliticalQuantities.Clamp01(Coef.EngineerInviteToRecruit.Value);
         if (recPart > 0) RecruitBudget += recPart;
     }
 
@@ -1582,7 +1582,7 @@ public sealed class World
     /// <summary>
     /// (1737) 技術の入口（techProd＝TechProductivity を梃子へ渡す）は消した＝収益は工業化の飽和とハードルだけ。〔履歴 World.cs#261〕
     /// </summary>
-    public double ModernizeReturnShare()
+    public double EquipmentReturnShare()
     {
         double num = 0, wsum = 0, eqSum = 0; int n = 0;
         foreach (var r in Regions)

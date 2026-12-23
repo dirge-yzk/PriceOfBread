@@ -180,8 +180,8 @@ public static class PlayText
     public static string GoldRateNote(World w)
         => w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw ? "　★金本位で資本移動が自由な間は目標は使われない（実効は兌換カバー率から決まる）" : "";
 
-    /// <summary>(1683) (c) 近代化投資の〈枠〉（配分前・ModernizationBudget）と〈実際の支出〉（国庫から出た額）を別の数で出す。四半期の値が無い呼び出しは累計だけ。</summary>
-    public static string ModernizationText(double frac, double budget, double? spentQuarter, double spentTotal)
+    /// <summary>(1683) (c) 近代化投資の〈枠〉（配分前・EngineerInviteBudget）と〈実際の支出〉（国庫から出た額）を別の数で出す。四半期の値が無い呼び出しは累計だけ。</summary>
+    public static string EngineerInviteText(double frac, double budget, double? spentQuarter, double spentTotal)
         => $"★近代化投資 {frac:P0}（枠 {budget:N0}・実際の支出 " + (spentQuarter is { } q ? $"{q:N0}（直近の四半期）・累計 {spentTotal:N0}）" : $"累計 {spentTotal:N0}）");
 
     /// <summary>(1683) (d) 銀行と信用の 1 行（貸しの残高と金融過熱度）。</summary>

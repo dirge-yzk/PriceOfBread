@@ -53,10 +53,10 @@ public class PlayHarnessTp1674Tests
     public void T18_有限でない値は置かず警告する(string raw)
     {
         var (_, w, _, _) = Board();
-        double mod = w.ModernizationFrac, tax = w.Policy.IncomeTaxTarget;
-        Assert.StartsWith("⚠", PlayHarness.ApplyKeyValue(w, $"ModernizationFrac={raw}"));
+        double mod = w.EngineerInviteFrac, tax = w.Policy.IncomeTaxTarget;
+        Assert.StartsWith("⚠", PlayHarness.ApplyKeyValue(w, $"EngineerInviteFrac={raw}"));
         Assert.StartsWith("⚠", PlayHarness.ApplyKeyValue(w, $"IncomeTaxTarget={raw}"));
-        Assert.Equal(mod, w.ModernizationFrac); Assert.Equal(tax, w.Policy.IncomeTaxTarget);
+        Assert.Equal(mod, w.EngineerInviteFrac); Assert.Equal(tax, w.Policy.IncomeTaxTarget);
     }
 
     [Theory]
@@ -66,10 +66,10 @@ public class PlayHarnessTp1674Tests
     public void T18_範囲の外は0から1に丸めて丸めたと返す(string raw, double expect)
     {
         var (_, w, _, _) = Board();
-        foreach (string key in new[] { "ModernizationFrac", "AdminSpendingTarget" })   // (2191) 税と関税は段・画面の幅へ寄せる＝門の無い 0〜1 の欄だけここで見る（税は PlaceBlockedLawTests・関税は幅の端の試験）
+        foreach (string key in new[] { "EngineerInviteFrac", "AdminSpendingTarget" })   // (2191) 税と関税は段・画面の幅へ寄せる＝門の無い 0〜1 の欄だけここで見る（税は PlaceBlockedLawTests・関税は幅の端の試験）
         {
             string r = PlayHarness.ApplyKeyValue(w, $"{key}={raw}");
-            double got = key == "ModernizationFrac" ? w.ModernizationFrac : w.Policy.AdminSpendingTarget;
+            double got = key == "EngineerInviteFrac" ? w.EngineerInviteFrac : w.Policy.AdminSpendingTarget;
             Assert.Equal(expect, got, 12);
             Assert.DoesNotContain("⚠", r);
             Assert.Equal(expect != double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture), r.Contains("丸めた"));

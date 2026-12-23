@@ -178,7 +178,7 @@ public class FiscalPopDiscoveryTablesTests
         diff[(int)TreasuryCat.Tariff] = 120;
         diff[(int)TreasuryCat.Army] = -300.25;
         diff[(int)TreasuryCat.Education] = -77;
-        diff[(int)TreasuryCat.Modernization] = -132;
+        diff[(int)TreasuryCat.EngineerInvite] = -132;
         diff[(int)TreasuryCat.Navy] = -10;
         diff[(int)TreasuryCat.FactoryBuild] = -400;   // 上の行に属さない区分＝行を足す
         diff[(int)TreasuryCat.Subsidy] = -20;         // 50 未満＝行にしない
@@ -200,11 +200,11 @@ public class FiscalPopDiscoveryTablesTests
     public void 開幕の近代化投資は格子に乗らない_どの段も光らせず_ホバーに本当の値を出す()
     {
         var (_, w) = Board(0);
-        w.ModernizationFrac = 0.08;
+        w.EngineerInviteFrac = 0.08;
         var row = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "modernization");
         Assert.Equal(-1, row.Stage.Current);
         Assert.Contains("8%", row.Tip!);
-        w.ModernizationFrac = 0.5;
+        w.EngineerInviteFrac = 0.5;
         Assert.Equal(2, FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "modernization").Stage.Current);
     }
 

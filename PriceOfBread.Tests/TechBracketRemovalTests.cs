@@ -45,7 +45,7 @@ public class TechBracketRemovalTests
             int i = 0;
             foreach (var r in w.Regions) { r.Industrialization = 0.3 * (i++ % 4); r.OldVintageCapital = 0; r.StrandedVintage = 0; }
             var h = Instruments.HdroomCount(w, c);
-            double engine = w.ModernizeReturnShare();
+            double engine = w.EquipmentReturnShare();
             Assert.True(h.Eligible >= 1, $"前提：適格の州がある（{h.Eligible}）");
             Assert.True(Math.Abs(h.ShareW - engine) <= 1e-12, $"計器 {h.ShareW} と本体 {engine} が違う");
             if (engine > 0) positive++;

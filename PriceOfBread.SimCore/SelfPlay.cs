@@ -200,8 +200,8 @@ public sealed class UtilityAgent : INationAgent
     internal const double MinimumWageBindRaiseMax = 1.0 / 3.0;
     private const double CompulsoryEduBufferMult = 3.0;
     private const double IndustrializeInvestFrac = 0.15;
-    private const double ModernizeInvestFrac = 0.08;
-    public const double OpeningModernizationFrac = ModernizeInvestFrac;
+    private const double EngineerInviteBaseFrac = 0.08;
+    public const double OpeningEngineerInviteFrac = EngineerInviteBaseFrac;
     private const double CornUrbanRepeal = 0.35;
     private const double CornAgrarianKeep = 0.15;
     private const double EmancipationRentRoom = 0.05;
@@ -308,11 +308,11 @@ public sealed class UtilityAgent : INationAgent
     }
 
 
-    public static double AutoModernizationFrac(World w, double fiscalStress)
+    public static double AutoEngineerInviteFrac(World w, double fiscalStress)
     {
         double easeInd = 1 - fiscalStress;
-        double indGap = w.ModernizeReturnShare();
-        return System.Math.Max(0, indGap * easeInd * ModernizeInvestFrac);
+        double indGap = w.EquipmentReturnShare();
+        return System.Math.Max(0, indGap * easeInd * EngineerInviteBaseFrac);
     }
 
     private const double DumpingExportRatio = 1.3;
@@ -410,7 +410,7 @@ public sealed class UtilityAgent : INationAgent
     internal static Stance ChooseStance(World w, out StanceBreakdown bd)
     {
         var doctrine = DoctrineFrom(w);
-        double indRoom = IndustrializationRoomTarget * w.ModernizeReturnShare();
+        double indRoom = IndustrializationRoomTarget * w.EquipmentReturnShare();
         double unrest = UnrestOf(w);
         double fiscalNeed = FiscalStressOf(w);
 
@@ -1201,13 +1201,13 @@ public sealed class UtilityAgent : INationAgent
         if (w.SelfPower is { } spv && w.Diplomacy is { } dipv)
         {
             double easeInd = 1 - fiscalStress;
-            double retShare = w.ModernizeReturnShare();
+            double retShare = w.EquipmentReturnShare();
             double indGap = retShare;
-            w.ModernizationFrac = indGap * easeInd * s switch
+            w.EngineerInviteFrac = indGap * easeInd * s switch
             {
                 Stance.Industrialize => IndustrializeInvestFrac,
-                Stance.Modernize => ModernizeInvestFrac,
-                Stance.Militarize => ModernizeInvestFrac,
+                Stance.Modernize => EngineerInviteBaseFrac,
+                Stance.Militarize => EngineerInviteBaseFrac,
                 _ => 0,
             };
             if (s == Stance.Industrialize && fiscalStress <= 1e-9 && w.LastExportValue > w.LastImportValue * DumpingExportRatio

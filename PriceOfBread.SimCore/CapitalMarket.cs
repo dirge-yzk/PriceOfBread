@@ -7,7 +7,7 @@ public static class CapitalMarket
     private static readonly RatioToGdpYear NoGdpDistressDebtRatio = new(9);
 
     internal static double Headroom(Coefficients c, World w)
-        => c.CapitalIndTarget * w.ModernizeReturnShare();
+        => c.CapitalIndTarget * w.EquipmentReturnShare();
 
     public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)
     {
