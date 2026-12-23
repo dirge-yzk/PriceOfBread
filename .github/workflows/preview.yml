@@ -1,10 +1,10 @@
-# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。10 回目の腕（国営の工場は借りてまで建てない）。設計は D:/PoB_work/spare_1205/root1224_treasurydrain.md 版 2。
-# 先に枝 arms10/base・arms10/drain を push してから pv/arms10 を push する（sha を直に取り出すため）。.github は腕の枝に置かず、枝 pv/arms10 にだけ置く。
-# 腕：base＝m2236 の頭（.cs は c5af39611 と同じ）／drain＝着工に使える余り〈国庫−緩衝−着工済みの工事の残りの払い〉・足りない月は全部の着工を同じ割合で減らす〈AI の推奨・確認待ち〉。
-# 予言と止める線 A〜K は設計の文書に固定済み（2026-12-24 06:15 と 06:29）。読みは D:/PoB_work/preview_1223/arms10_read.py（中で root1224_treasurydrain_work/read_arms.py をそのまま呼ぶ）。
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。10 回目の腕（国営の着工に使えるお金）。設計は D:/PoB_work/spare_1205/root1224_treasurydrain.md 版 2 と §9。
+# 先に枝 arms10/base・arms10/drain・arms10/nobuf を push してから pv/arms10 を push する（sha を直に取り出すため）。.github は腕の枝に置かず、枝 pv/arms10 にだけ置く。
+# 腕：base＝m2236 の頭（.cs は c5af39611 と同じ）／drain＝着工に使える余り〈国庫−緩衝−着工済みの工事の残りの払い〉・足りない月は全部の着工を同じ割合で減らす／nobuf＝drain から緩衝の 1 項だけを外した形〈どれも AI の推奨・確認待ち〉。種 1〜10 の 3 本と、種 11〜20 の 3 本（名の末尾 _11）。
+# 予言と止める線 A〜K は設計の文書に固定済み（2026-12-24 06:15 と 06:29）・足す予言⑩〜⑮と線 L・M は §9（08:22）。読みは D:/PoB_work/preview_1223/arms10_read.py（中で root1224_treasurydrain_work/read_arms.py をそのまま呼ぶ）。
 # 帯の報告の〈政変〉〈順位の跳躍〉〈人口の上限超〉〈恐慌〉は、国が消えると隣の国と比べるので読まない（root1223_nationindex.md）。
 # 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に置く。
-# どの腕でも、ビルドの前に 2 つだけ同じように書き換える（帯の報告の頭に〈異常の行 seedN …〉を全部書く・計器 aib_s の最後に〈建て直し／新しい棟〉×〈黒字／赤字〉の 8 列を足す。書き出しだけで、世界は変わらない）。
+# どの腕でも、ビルドの前に 2 つだけ同じように書き換える（帯の報告の頭に〈異常の行 seedN …〉を全部書く・計器 aib_s の最後に 14 列（着工の割合・建て直しと新しい棟の額・借りた月の着工・薄い工事と錠・目標の和）を足す。書き出しだけで、世界は変わらない）。
 name: preview
 on:
   push:
@@ -23,8 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: base, sha: 3a4c562c9c4dbef527535e71b09cec2981c6b8db, coef: "", q: 524}
-          - {name: drain, sha: ef45fc03929f96b5f6d9b8fcffde598b4d638bf7, coef: "", q: 524}
+          - {name: base, sha: 3a4c562c9c4dbef527535e71b09cec2981c6b8db, coef: "", q: 524, s0: 1}
+          - {name: drain, sha: ef45fc03929f96b5f6d9b8fcffde598b4d638bf7, coef: "", q: 524, s0: 1}
+          - {name: nobuf, sha: e828478db7b591056c24cdb007b8282319f16fe0, coef: "", q: 524, s0: 1}
+          - {name: base_11, sha: 3a4c562c9c4dbef527535e71b09cec2981c6b8db, coef: "", q: 524, s0: 11}
+          - {name: drain_11, sha: ef45fc03929f96b5f6d9b8fcffde598b4d638bf7, coef: "", q: 524, s0: 11}
+          - {name: nobuf_11, sha: e828478db7b591056c24cdb007b8282319f16fe0, coef: "", q: 524, s0: 11}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,6 +42,7 @@ jobs:
           NAME: ${{ matrix.name }}
           COEF: ${{ matrix.coef }}
           Q: ${{ matrix.q }}
+          S0: ${{ matrix.s0 }}
         run: |
           mkdir -p res ins
           python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
@@ -46,8 +51,9 @@ jobs:
           open(p, 'wb').write(b.encode('utf-8'))
           PATCH
           python3 - <<'RBPATCH' || { echo "計器 rb が当たらない" > res/${NAME}_error.txt; exit 0; }
-          # 計器だけの書き換え（両方の腕で同じ・行の数を変えない・力学の値を書かない）：国営の着工を〈建て直し／新しい棟〉×〈黒字／赤字の作り手〉で数え、aib_s の行の最後に 8 列を足す。
-          # 建て直し＝着工の時の不足が 1 棟に満たない（傷みの埋め）。新しい棟＝1 棟以上。黒字＝先月の売上＞費用。額＝着工した席の建設費（参照の値段）。python3 rb_patch.py（木の根で）
+          # 計器だけの書き換え（どの腕も同じ・行の数を変えない・力学の値を書かない・覚え書きは計器の側の表）。python3 rb_patch.py（木の根で）。aib_s の行の最後に 14 列を足す。
+          # 着工ごと：f＝着工した比÷〈不足と 1 棟の小さい方〉の比（base はいつも 1）。額＝着工した席の建設費（参照の値段）。その作り手が前に届いた席までの分＝建て直し、超える分＝新しい棟（薄く始まった新しい棟の続きも新しい棟に数える）。黒字＝先月の売上＞費用。借りた月＝直近の月初の決算で借りた。
+          # 四半期の末：目標の和・工事中の数・うち薄い数（f＜0.5）・薄くした分の費用・国庫・緩衝。
           S = 'PriceOfBread.SimCore/Instruments/'
           def ed(f, prs):
               b = open(S + f, 'rb').read().decode('utf-8'); n0 = b.count('\n')
@@ -56,18 +62,24 @@ jobs:
               assert b.count('\n') == n0; open(S + f, 'wb').write(b.encode('utf-8'))
           ed('Instruments.cs', [('st.FacStarted++; if (closed) st.FacStartedClosed++;', 'st.FacStarted++; if (closed) st.FacStartedClosed++; AibRebuild(w, r, p);', 1)])
           ed('InstrumentsAiBuild.cs', [
-              (r'\tstateProdCount\tstateProdBuildingCount";', r'\tstateProdCount\tstateProdBuildingCount\trebuildProfitCount\trebuildLossCount\tnewProfitCount\tnewLossCount\trebuildProfitRefCost\trebuildLossRefCost\tnewProfitRefCost\tnewLossRefCost";'
-               + ' static void AibRebuild(World w, Region r, Producer p) { if (!Tg.AiBuild) return; var a = AibAccs.GetOrCreateValue(w); double u = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced), g = p.StateTarget * u - p.BuiltScale;'
-               + ' int k = (g > 0 && g < u * (1 - 1e-9) ? 0 : 2) + (p.LastRevenue > p.LastCost ? 0 : 1); a.RbN[k]++; a.RbCost[k] += p.ConstructionLeft * p.ConstructionPayPerDay / (1.0 - w.Coef.FactoryMaterialFrac.Value); }', 1),
-              ('public int RaiseInBuild, StateProd, StateProdBuilding;', 'public readonly int[] RbN = new int[4]; public readonly double[] RbCost = new double[4]; public int RaiseInBuild, StateProd, StateProdBuilding;', 1),
-              ('a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0;', 'a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0; Array.Clear(a.RbN); Array.Clear(a.RbCost);', 2),
-              ('I(a.StateProd), I(a.StateProdBuilding)));', "I(a.StateProd), I(a.StateProdBuilding), I(a.RbN[0]), I(a.RbN[1]), I(a.RbN[2]), I(a.RbN[3]), F(a.RbCost[0]), F(a.RbCost[1]), F(a.RbCost[2]), F(a.RbCost[3])));", 1)])
+              (r'\tstateProdCount\tstateProdBuildingCount";', r'\tstateProdCount\tstateProdBuildingCount\trebuildProfitRefCost\trebuildLossRefCost\tnewProfitRefCost\tnewLossRefCost\tstartWantRefCost\tthinStartCount\tborrowStartRefCost\ttargetFoldSum\tbuildingFoldCount\tthinFoldCount\tthinMissingFoldRefCost\ttreasuryFoldStock\tbufferFoldStock\tlockedFoldCount";'
+               + ' sealed class RbMem { public double Share = 1, Peak = double.NaN; } static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Producer, RbMem> RbMems = new();'
+               + ' static void AibRebuild(World w, Region r, Producer p) { if (!Tg.AiBuild) return; var a = AibAccs.GetOrCreateValue(w); var m = RbMems.GetOrCreateValue(p); double u = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced), g = p.StateTarget * u - p.BuiltScale;'
+               + ' double ratio = World.ConstructionRatio(p, w.Coef), k = ratio * u, cost = p.ConstructionLeft * p.ConstructionPayPerDay / (1.0 - w.Coef.FactoryMaterialFrac.Value); m.Share = ratio / World.BuildRatio(p, w.Coef, r.SlotsPlaced);'
+               + ' if (double.IsNaN(m.Peak)) m.Peak = g > 0 ? p.StateTarget * u - Math.Floor(g / u + 1e-9) * u : p.BuiltScale;'
+               + ' double re = k > 0 ? Math.Min(k, Math.Max(0, m.Peak - p.BuiltScale)) / k : 0; if (re > 1 - 1e-6) re = 1; m.Peak = Math.Max(m.Peak, p.BuiltScale + k); int loss = p.LastRevenue > p.LastCost ? 0 : 1;'
+               + ' a.RbCost[loss] += re * cost; a.RbCost[2 + loss] += (1 - re) * cost; a.RbCost[4] += cost / m.Share; if (m.Share < 0.5) a.RbThin++; if (S(w).Borrowed > 0) a.RbCost[5] += cost; }', 1),
+              ('public int RaiseInBuild, StateProd, StateProdBuilding;', 'public readonly double[] RbCost = new double[6]; public int RbThin; public int RaiseInBuild, StateProd, StateProdBuilding;', 1),
+              ('a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0;', 'a.RaiseInBuild = a.StateProd = a.StateProdBuilding = 0; a.RbThin = 0; Array.Clear(a.RbCost);', 2),
+              ('var stUnits = new int[Catalog.Goods.Length];', 'long rbTarget = 0; int rbBuild = 0, rbThin = 0; double rbMiss = 0; var stUnits = new int[Catalog.Goods.Length];', 1),
+              ('if (g >= 0 && g < stUnits.Length && p.BuiltScale > 0) stUnits[g] +=', 'rbTarget += p.StateTarget; if (p.ConstructionLeft > 0) { rbBuild++; if (RbMems.TryGetValue(p, out var rm) && rm.Share < 0.5) { rbThin++; rbMiss += (1 / rm.Share - 1) * World.ConstructionRatio(p, w.Coef) * Catalog.FactorySpec(p.GoodId).Cost; } } if (g >= 0 && g < stUnits.Length && p.BuiltScale > 0) stUnits[g] +=', 1),
+              ('I(a.StateProd), I(a.StateProdBuilding)));', "I(a.StateProd), I(a.StateProdBuilding), F(a.RbCost[0]), F(a.RbCost[1]), F(a.RbCost[2]), F(a.RbCost[3]), F(a.RbCost[4]), I(a.RbThin), F(a.RbCost[5]), I((int)rbTarget), I(rbBuild), I(rbThin), F(rbMiss), F(w.Treasury.Value), F(UtilityAgent.FiscalBufferOf(w)), I(rbThin > 0 && w.Treasury.Value - UtilityAgent.FiscalBufferOf(w) > rbMiss ? rbThin : 0)));", 1)])
           RBPATCH
           dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
           rc=0; t0=$(date +%s)
           if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
           export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=fiscal_s,nation_s,scalars_s,class_s,clsflow_s,factory_s,mintcap_s,aib_s
-          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 $S0 $Q) > b.txt 2> err.txt || rc=$?
           { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
           cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
           python3 - <<'PY'
@@ -167,7 +179,7 @@ jobs:
           import glob, os, sys
           A, B = sys.argv[1:3]; os.makedirs(B, exist_ok=True)
           C = {'fiscal': 'year nation treasuryEndStock revenueBasePerMonth borrowedPerMonth ledgerFactoryBuildPerMonth ledgerStateFactoryPerMonth ledgerWelfarePerMonth ledgerPensionPerMonth',
-               'aib': 'year nation quarter treasuryEntryStock bufferEntryMean buildingOutlayPerMonth stateProdCount stateProdBuildingCount pendTreasuryLowCount startedCount returnFundingCount rebuildProfitCount rebuildLossCount newProfitCount newLossCount rebuildProfitRefCost rebuildLossRefCost newProfitRefCost newLossRefCost',
+               'aib': 'year nation quarter treasuryEntryStock bufferEntryMean buildingOutlayPerMonth stateProdCount stateProdBuildingCount pendTreasuryLowCount startedCount calls returnFundingCount roomEntryPerMonthMean rebuildProfitRefCost rebuildLossRefCost newProfitRefCost newLossRefCost startWantRefCost thinStartCount borrowStartRefCost targetFoldSum buildingFoldCount thinFoldCount thinMissingFoldRefCost treasuryFoldStock bufferFoldStock lockedFoldCount',
                'nation': 'year nation realGdpPerYear foodMetShare sovereignDefaultCumulativeCount stateFacilityStartedCount'}
           for t, c in C.items():
               c = c.split()
