@@ -1,0 +1,102 @@
+using System;
+using System.Linq;
+using PriceOfBread.Runner;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(2215) c341bt 道具が消えた国の後ろの国を取り違える件（年代記・政治アブレーション・play）と、失敗の理由の欄・労働組合の訳。盤面は試験の中で置く。期待は手の数から作る。</summary>
+public class PlayHarnessBtTests
+{
+    private static MultiNationSim Board3() => new([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789);
+
+    private static void SetPlayer(MultiNationSim sim, int nationIdx)
+    {
+        foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = false;
+        sim.Nations[nationIdx].World.SelfPower!.IsPlayer = true;
+    }
+
+    [Fact]
+    public void M9_自国より前の国が併合された盤で操作国は個体で引かれる()
+    {
+        var sim = Board3();
+        SetPlayer(sim, 1);                                   // プロイセン（設定の中の位置 1）
+        var prussia = sim.Nations[1].World;
+        sim.Nations.RemoveAt(0);                             // 英が併合で消える＝プロイセンは位置 0 へ・位置 1 は仏
+        int k = PlayHarness.ResolvePlayerIndex(sim, 1);
+        Assert.Equal(0, k);
+        Assert.Same(prussia, sim.Nations[k].World);
+        Assert.NotSame(sim.Nations[1].World, sim.Nations[k].World);   // 古い位置のまま引くと隣の仏を操作国と取り違える
+    }
+
+    [Fact]
+    public void M9_自国より後ろの国が消えても位置は変わらず_操作国が併合されて旗が移れば移った先を引く()
+    {
+        var sim = Board3();
+        SetPlayer(sim, 0);
+        Assert.Equal(0, PlayHarness.ResolvePlayerIndex(sim, 0));
+        var france = sim.Nations[2].World;
+        SetPlayer(sim, 2);                                   // 旗が仏へ移った（エンジンが IsPlayer を移した形）
+        sim.Nations.RemoveAt(0);
+        int k = PlayHarness.ResolvePlayerIndex(sim, 0);
+        Assert.Same(france, sim.Nations[k].World);
+    }
+
+    [Fact]
+    public void M9_進めている間に操作国が移ったら追い直す()
+    {
+        var sim = Board3(); sim.StartWarmup();
+        SetPlayer(sim, 0);
+        var france = sim.Nations[2].World;
+        var g = new FactionState { Region = france.Regions[0], Bloc = 2, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
+        france.Factions.Add(g);
+        var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, afterStep: n => { if (n == 1) { SetPlayer(sim, 2); france.PendingFactionCrisis = g; } });
+        Assert.Equal(1, stepped);                            // 移った先（仏）に立った札で止まる（追い直さなければ英を見続けて 4 まで進む）
+    }
+
+    [Fact]
+    public void M7_M8_国が1つ消える盤で後ろの国の前回値を隣と取り違えない()
+    {
+        var sim = Board3();
+        var pol = new[] { Polity.Absolutist, Polity.Republic, Polity.ConstitutionalMonarchy };
+        for (int i = 0; i < 3; i++) sim.Nations[i].World.Polity = pol[i];
+        var roster = new NationRoster(sim.Nations);
+        var prev = sim.Nations.Select(n => n.World.Polity).ToArray();
+        var third = sim.Nations[2];
+        sim.Nations.RemoveAt(0);                             // 先頭が消える＝残りの添字が 1 つずつ前へずれる
+        Assert.Equal(0, roster.CountPolityChanges(sim.Nations, prev));   // 添字で引くと位置 0（旧 2 番目）が旧 1 番目の政体と違うので偽の政変 2 件
+        Assert.False(roster.Alive(0, sim.Nations)); Assert.True(roster.Alive(2, sim.Nations));
+        Assert.Same(third, roster.At(2));
+        third.World.Polity = Polity.Absolutist;               // 本当の政変は 1 件
+        Assert.Equal(1, roster.CountPolityChanges(sim.Nations, prev));
+        Assert.Equal(0, roster.CountPolityChanges(sim.Nations, prev));    // 前回値は更新済み
+        Assert.Equal(3, roster.StartCount);
+        var born = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        roster.AddBorn(born);
+        Assert.Equal(3, roster.StartCount); Assert.Equal(4, roster.Count);   // 建国の国は比べの対象に入らない（今の規約）
+    }
+
+    [Fact]
+    public void L20_失敗の理由の欄は65件目以降も最後の行を返す()
+    {
+        var l = new SelfPlayMatch.BoundedList(64);
+        for (int i = 1; i <= 65; i++) l.Add("異常" + i);
+        l.Add("中断：理由");
+        Assert.Equal(66, l.Count);
+        Assert.Equal("中断：理由", l[^1]);
+        Assert.Equal("異常1", l[0]); Assert.Equal("異常64", l[63]);
+        Assert.Equal(64, l.Count(_ => true));
+        var one = new SelfPlayMatch.BoundedList(64); Assert.Equal(0, one.Count); one.Add("a"); Assert.Equal("a", one[^1]);
+    }
+
+    [Fact]
+    public void L14_年代記の労働組合の訳は3段全てに日本語を持つ()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
+        string line = src.Split('\n').Single(l => l.Contains("string UnionJa("));
+        foreach (var v in Enum.GetValues<LaborUnionLaw>())
+            Assert.Contains($"LaborUnionLaw.{v} =>", line);
+        Assert.Contains("官許", line);
+    }
+}

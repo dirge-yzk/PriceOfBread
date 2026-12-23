@@ -36,6 +36,7 @@
     <!-- Runner は Exe で参照できない＝PlayHarness.cs・PlayFacts.cs だけをソースごとリンクする（旧 Tests からの移し）。 -->
     <Compile Include="..\PriceOfBread.Runner\PlayHarness.cs" Link="Linked\PlayHarness.cs" />
     <Compile Include="..\PriceOfBread.Runner\PlayFacts.cs" Link="Linked\PlayFacts.cs" />
+    <Compile Include="..\PriceOfBread.Runner\NationRoster.cs" Link="Linked\NationRoster.cs" />
   </ItemGroup>
 
 </Project>

@@ -1636,13 +1636,14 @@ public static class SelfPlayMatch
     private const double JumpPopGrowthMax = 0.10;
     private const int AnomalySampleCap = 64;
 
-    private sealed class BoundedList(int cap) : IReadOnlyList<string>
+    internal sealed class BoundedList(int cap) : IReadOnlyList<string>
     {
         private readonly List<string> _kept = [];
         private int _total;
-        public void Add(string line) { _total++; if (_kept.Count < cap) _kept.Add(line); }
+        private string _last = "";   // (2215) 最後の 1 行は別に持つ＝Anomalies[^1]（中断の理由は最後に足される）が 65 件目以降でも最後の行を返す
+        public void Add(string line) { _total++; _last = line; if (_kept.Count < cap) _kept.Add(line); }
         public int Count => _total;
-        public string this[int i] => _kept.Count == 0 ? "" : _kept[System.Math.Clamp(i, 0, _kept.Count - 1)];
+        public string this[int i] => _total > 0 && i == _total - 1 ? _last : _kept.Count == 0 ? "" : _kept[System.Math.Clamp(i, 0, _kept.Count - 1)];
         public IEnumerator<string> GetEnumerator() => _kept.GetEnumerator();
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => _kept.GetEnumerator();
     }
