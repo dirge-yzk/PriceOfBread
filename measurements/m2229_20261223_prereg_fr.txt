@@ -1,0 +1,40 @@
+(2229) c344fr 運び賃の読み口（距離と着値の倍）を 1 本の関数へくくり出す・線 ろ0（設計 root1222_natfactory.md :148）
+枝 c344fr・切る所 origin/main 6f4b18090・作業フォルダ D:/PoB_work/wt_c344fr（この線の作った物はこれだけ）
+key は fr（恒等）。ident・腕 B・成績表の腕・ヌル腕は回さない。
+
+[1] 恒等・予言 0
+  結果は変わらない。足す順・a*b/c の形・1−(1−x) の形・ソートの比べ・テレメトリの = と += を変えない。
+  行番号を鍵に持つ計器の表（BilateralMarket.cs の呼びの行）だけは、関数をくくり出す分で行がずれる＝既知の揺れ（腕 Z の宣言なし）。
+
+[2] 消す物と残す物
+  (A) 距離
+    消す：清算の局所関数 PairKm（BilateralMarket.cs:593-601）と、局所の kSt・kSea・kLh、局所の数え nKmRaw・nKmComp（:551・:1214 が読む）。
+    作る：KmScratch（:204）の欄に Tr・SeaNodeOf・SeaHalf・SuezOkN・PanOkN・LandNode・LandGraft と数え NRaw・NComp を足し、
+          Alloc（今 if (ks.Tc != tc) の中の表の確保をそのまま移す）・Bind（E・K を今の :548-550 と同じ式で作る）・Pair（今の PairKm の中身そのまま）・
+          Read（外の読み手＝表に書かず・世代の印も数えも触らない）を持つ。清算の KmOf・LbKmOf は ks.Pair を呼ぶ。
+    残す：PairKmCore（計器 InstrumentsRulePower.cs:67-80・:245 と試験が直に呼ぶ）・PairKmParts・ComposeKm（KmComponentTests が呼ぶ）・RouteParts・PairRisk・KmOf・LbKmOf（局所関数のまま・中で ks を呼ぶ）。
+    kE・kK は :1135-1136 が読むので残す（Bind の後に ks.E・ks.K を受ける）。
+  (B) 着値の倍
+    作る：小さい静的関数 Surcharge(margin, weightAdd, km, risk)＝margin*(1.0+km/Norm)+weightAdd*(km/Norm)+risk と Fac(mar, wedge, bb)＝1+mar+wedge+bb（AggressiveInlining・閉じ込めなし）。
+    置き換える 3 か所：:937-939（pmar・pfac）・:997-999（marL・facL・危険 0.0・封鎖 0.0 を引数で渡す＝今の式の + 0.0 と同じ演算）・:1021-1024（mar2・fac2）。足す順は同じ（左から）。
+    km/Norm を 2 度書いていた所は 1 度の割り算の値を使う（同じ値＝IEEE の割り算は純関数）。
+  読み手の grep（origin/main 6f4b18090）：PairKmCore＝SimCore（BilateralMarket.cs・InstrumentsRulePower.cs・Instruments.cs の注）・Tests（KmComponentTests・RulePowerTests・RouteKmTests）。
+    Runner・App・Display・scripts・POB_COEF・SaveGame に PairKm の読み手なし（KmScratch は ThreadStatic で保存しない）。
+  廃止の名簿への影響なし。purge_touch.py の結果は報告に書く。
+  他の線との重なり：BilateralMarket.cs に触れる挙動の線は無い（iv は Coefficients 側・li は民間の建設の側で EconomyStep 等・sc は SelfPlay.cs）。
+  Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は触らない（計算量の件数の表は変えない予定＝下の [3]）。
+
+[3] 足す試験と突然変異（PriceOfBread.Tests/FreightReadTests.cs・新規）
+  T1-3 距離：小さい盤（5 州）で (a) 陸続き（陸の道が海より短い＝land 真）(b) 海だけ（land 偽）(c) 道の無い組（無限大）。ks.Read が PairKmCore と全ビット一致・land も一致。
+  T4 着値の倍：口銭 0.1・距離 2×基準・重さ 0.05・危険 0.2・関税の側 0.1・封鎖 0 → 割増 0.6・倍 1.7（許し 1e-12）。期待値は手の数。
+  T5 着値の倍：格子（口銭・距離・重さ・危険・関税・封鎖）で Surcharge・Fac が旧の逐語の式とビット一致（試験が旧の式を逐語で持つ）。
+  T6 外の読み：Read の前後で ks の表（Km・St・Gen）と数え（NRaw・NComp）が変わらず、続けて Pair を呼ぶと数えが旧と同じだけ増える。
+  T7 走査の番人：BilateralMarket.cs に tMargin * (1.0 + の逐語の割増の式が残っていない・Fac の呼びが 3 か所。
+  件数の予言：新しい試験 +7（腕 Z の --tests-delta 7）。計算量の件数の表（WriterRatchetTests）・名簿は変えない（距離の素の計算の件数が 1 件でも増えたら止めて訳を読む）。
+  突然変異：M1 陸の片側の地形を落とす（Read／Pair の viaLand の ka+kb を ka だけへ）→ T1 赤。M2 重さの項を落とす（Surcharge の weightAdd 項）→ T4 赤。
+            M3 Read が kSt へ書く（外の読みで印を書く）→ T6 赤。使い捨ての木で回し、赤の試験名を記録に書く。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なし（--added-tables などなし）。--tests-delta 7。既知の揺れ＝行番号を鍵に持つ計器の表だけ。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。計算量：素の 5 種の秒（M の素 241.0 秒）と並べる。距離の素の計算の件数（ClearingKmRaw）が増えたら止めて訳を読む。
