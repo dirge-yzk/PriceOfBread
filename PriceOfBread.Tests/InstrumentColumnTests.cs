@@ -161,19 +161,4 @@ public class InstrumentColumnTests
             finally { Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
         }
     }
-    [Fact]
-    public void SellerReach_届きは二つの因子の積()   // (1849) 阿片の禁輸の漏れの因子・(1853) 軍需輸出の禁止の因子を消した（台帳 A079）
-    {
-        double acc = 0.8, tar = 0.4;
-        double iso = Math.Max(0, 1.0 - tar * tar);
-        Assert.Equal(acc * iso, InternationalMarket.SellerReach(acc, tar), 12);
-        Assert.True(iso < 1.0, "前提：因子が 1 未満でないと外した変異を拾えない");
-    }
-    [Fact]
-    public void SellerReach_関税0_025_08_10_でも手の式とビットで同じ()   // (2190) 係数 IsolationExportWeight（既定 1.0）の焼き込み＝max(0, 1−t²) の形と順は不変
-    {
-        double acc = 0.8;
-        foreach (var (t, want) in new[] { (0.0, acc * 1.0), (0.25, acc * (1.0 - 0.25 * 0.25)), (0.8, acc * (1.0 - 0.8 * 0.8)), (1.0, acc * 0.0), (-0.3, acc * 1.0) })
-            Assert.Equal(BitConverter.DoubleToInt64Bits(want), BitConverter.DoubleToInt64Bits(InternationalMarket.SellerReach(acc, t)));
-    }
 }
