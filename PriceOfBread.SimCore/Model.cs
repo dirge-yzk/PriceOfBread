@@ -86,7 +86,7 @@ public sealed class Pop
     public double Size;
     public MoneyStock Savings { get => _savings; init => _savings = value; }
     private MoneyStock _savings;
-    public MoneyStock Debt;
+    public MoneyStock Debt; internal double BillDue => Debt.Value > 0 ? Math.Min(Debt.Value, Math.Max(0, _savings.Value)) : 0.0;   // 次の清算の頭で返す荷の代金（清算と社会移動が同じ式を読む）
     public MoneyStock BondHoldings;
     public double NeedFill => NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0;   // (1746) 充足の比（不満度の材料だけが読む・旧の欄 Satisfaction の書き手 EconomyStep と同じ式）
     public double Satisfaction => NeedFill;   // (1746) 画面と Runner の読み口だけ（SimCore の判断は読まない・台帳 B018）
