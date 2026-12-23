@@ -1,0 +1,39 @@
+rc=1 sec=1241 head=c79d090ca0796bfc2e2ad7834b60d8fc7175ea7e coef=
+230
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+19217	res/debtnet_b.txt
+194335	res/debtnet_bldg.tsv
+4063554	res/debtnet_build.tsv
+229754	res/debtnet_class.tsv
+5702122	res/debtnet_classn.tsv
+24115	res/debtnet_crisis.tsv
+1142066	res/debtnet_edu.tsv
+14504	res/debtnet_factory.tsv
+789562	res/debtnet_fam.tsv
+692378	res/debtnet_flow.tsv
+2760831	res/debtnet_flown.tsv
+449	res/debtnet_gold.tsv
+834411	res/debtnet_goods.tsv
+335	res/debtnet_info.txt
+6095	res/debtnet_jump.tsv
+11757	res/debtnet_labor.tsv
+1156753	res/debtnet_land.tsv
+1376525	res/debtnet_lux.tsv
+401201	res/debtnet_make.tsv
+988337	res/debtnet_mbill.tsv
+2961	res/debtnet_mbin.tsv
+96463	res/debtnet_mflow.tsv
+71545	res/debtnet_move.tsv
+1293900	res/debtnet_mx.tsv
+1076223	res/debtnet_natgood.tsv
+710193	res/debtnet_nation.tsv
+150606	res/debtnet_open.tsv
+633620	res/debtnet_peasant.tsv
+55637	res/debtnet_polity.tsv
+594951	res/debtnet_price.tsv
+3609	res/debtnet_ref.tsv
+149355	res/debtnet_rev.tsv

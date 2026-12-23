@@ -1,0 +1,40 @@
+rc=1 sec=1304 head=4df5317dcfcb38fdfcc57f7de95fac7b5a828af3 coef=
+240
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+18847	res/luxnetnm_b.txt
+197886	res/luxnetnm_bldg.tsv
+4544946	res/luxnetnm_build.tsv
+232512	res/luxnetnm_class.tsv
+5559641	res/luxnetnm_classn.tsv
+22788	res/luxnetnm_crisis.tsv
+1088346	res/luxnetnm_edu.tsv
+16854	res/luxnetnm_factory.tsv
+798198	res/luxnetnm_fam.tsv
+698051	res/luxnetnm_flow.tsv
+2751703	res/luxnetnm_flown.tsv
+293	res/luxnetnm_gold.tsv
+834189	res/luxnetnm_goods.tsv
+335	res/luxnetnm_info.txt
+7655	res/luxnetnm_jump.tsv
+13231	res/luxnetnm_labor.tsv
+1129983	res/luxnetnm_land.tsv
+3330115	res/luxnetnm_lux.tsv
+399480	res/luxnetnm_make.tsv
+994028	res/luxnetnm_mbill.tsv
+3105	res/luxnetnm_mbin.tsv
+96168	res/luxnetnm_mflow.tsv
+71637	res/luxnetnm_move.tsv
+1293490	res/luxnetnm_mx.tsv
+1048565	res/luxnetnm_natgood.tsv
+723431	res/luxnetnm_nation.tsv
+150599	res/luxnetnm_open.tsv
+2953908	res/luxnetnm_pbuild.tsv
+600255	res/luxnetnm_peasant.tsv
+65048	res/luxnetnm_polity.tsv
+578415	res/luxnetnm_price.tsv
+3609	res/luxnetnm_ref.tsv
+151216	res/luxnetnm_rev.tsv
