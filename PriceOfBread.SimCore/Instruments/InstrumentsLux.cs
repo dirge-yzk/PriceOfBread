@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 // 下見の腕 arms6/lux の計器 lux_s（読むだけ・四半期×国×階級。挙げた国だけ。同じ階級の層が州に 2 つあったか非有限が出た国は挙げていなくても出す）。
 // お金の列は 3 か月×州の和（自国の通貨）＝3 で割ると月の額。pop…の列は州×月の数。助走の月は数えない。
-//   割り当ての側（EconomyStep.ResidualLambda）：earned・tax・port・needPaid・construction（発注の見込み）・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り）・allot・cutNegative。
+//   割り当ての側（EconomyStep.ResidualLambda）：earned・tax・port・needPaid・construction（発注の見込み）・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り＝並べるだけ・割り当ては読まない。earned が手取り）・allot・cutNegative。
 //   別の口：billRepaid・billLeft＝清算の頭で実際に返した額と返し残し（BilateralMarket）・portPaid＝港へ実際に払った額（MultiNationSim）・luxOrdered・luxPaid＝消費の周で実際に注文した額と払った額。
 public static partial class Instruments
 {
@@ -19,12 +19,12 @@ public static partial class Instruments
         return a;
     }
 
-    internal static void LuxPop(World w, Pop p, double e, double t, double h, double b, double c, double gap, double d, double sumW, double before, bool dup)
+    internal static void LuxPop(World w, Pop p, double e, double t, double h, double b, double c, double gap, double sumW, double before, bool dup)
     {
         if (LuxOf(w, p, out int i) is not { } a) return;
         double x = LuxuryResidual.Allot(before);
         void S(int col, double v) => a.V[i, col] += v;
-        S(0, 1); S(1, e); S(2, t); S(3, h); S(4, b); S(5, c); S(6, gap); S(7, d); S(8, x); S(9, before < 0 ? -before : 0); S(15, p.Savings.Value);
+        S(0, 1); S(1, e); S(2, t); S(3, h); S(4, b); S(5, c); S(6, gap); S(7, p.Debt.Value); S(8, x); S(9, before < 0 ? -before : 0); S(15, p.Savings.Value);
         S(16, p.Size > 0 && !(x > 0) ? 1 : 0); S(17, dup ? 1 : 0); S(18, double.IsFinite(before) && double.IsFinite(sumW) ? 0 : 1);
     }
     /// <summary>清算の頭：借りのあった層が実際に返した額と、返した後に残った借り。</summary>
