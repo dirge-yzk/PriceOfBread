@@ -1,0 +1,34 @@
+rc=1 sec=1178 head=0c7064ed2d58866ba7612aa49a104fcda318bc6e coef=
+220
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+19444	res/debt3_b.txt
+193743	res/debt3_bldg.tsv
+4055230	res/debt3_build.tsv
+229488	res/debt3_class.tsv
+5677640	res/debt3_classn.tsv
+24208	res/debt3_crisis.tsv
+1143969	res/debt3_edu.tsv
+14581	res/debt3_factory.tsv
+688227	res/debt3_flow.tsv
+2694747	res/debt3_flown.tsv
+678	res/debt3_gold.tsv
+834201	res/debt3_goods.tsv
+335	res/debt3_info.txt
+11765	res/debt3_labor.tsv
+1152699	res/debt3_land.tsv
+616912	res/debt3_lux.tsv
+401059	res/debt3_make.tsv
+1008647	res/debt3_mbill.tsv
+3078	res/debt3_mbin.tsv
+71311	res/debt3_move.tsv
+1071254	res/debt3_natgood.tsv
+683754	res/debt3_nation.tsv
+150588	res/debt3_open.tsv
+631351	res/debt3_peasant.tsv
+54238	res/debt3_polity.tsv
+589544	res/debt3_price.tsv
+3609	res/debt3_ref.tsv
