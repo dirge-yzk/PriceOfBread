@@ -57,6 +57,7 @@ public static partial class Instruments
 
     sealed class WState
     {
+        public string? AgendaRow;   // (2238) c346ag agenda_s の書く前の行（計器の状態＝セーブに載らない）
         public bool ReformedNow;   // (1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
         public double MemUnfaded; public bool MemSeen;   // (1729) c217dv fiscal_s の currencyMemoryUnfadedStock＝薄れの無い旧の規則の写し（計器が自分で足す・セーブに載らない）
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
@@ -226,6 +227,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Osolve; public bool OsolveHeader;   // (1712) c210os osolve_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
+        public System.IO.StreamWriter? Agenda;                                             // (2238) c346ag agenda_s
         public System.IO.StreamWriter? Nsrate; public bool NsrateHeader;                    // (1980) c284nv nsrate_s
         public System.IO.StreamWriter? Nsfill; public bool NsfillHeader;                    // (1996) c287fi nsfill_s
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
@@ -1722,6 +1724,7 @@ public static partial class Instruments
             SbFold(sk, seed, w, q);                 // SbFold〔履歴 Instruments.cs#283〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
+            AgendaFold(sk, seed, w, st, q);                 // (2238) c346ag agenda_s
             NsrateFold(sk, seed, w, q);                     // (1980) c284nv nsrate_s
             NsfillFold(sk, seed, w, q);                     // (1996) c287fi nsfill_s
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
@@ -1886,6 +1889,7 @@ public static partial class Instruments
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
+        sk.Agenda?.Dispose(); sk.Agenda = null;   // (2238) c346ag
         sk.Nsrate?.Dispose(); sk.Nsrate = null;   // (1980) c284nv
         sk.Nsfill?.Dispose(); sk.Nsfill = null;   // (1996) c287fi
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi

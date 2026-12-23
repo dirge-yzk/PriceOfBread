@@ -354,21 +354,57 @@ public static class Parliament
                 { for (int m = 2; m > k; m--) top[m] = top[m - 1]; top[k] = i; break; }
         }
         int nTop = top[2] >= 0 ? 3 : top[1] >= 0 ? 2 : top[0] >= 0 ? 1 : 0;
-        var ideos = new int[nTop]; var axes = new PolicyAxis[nTop]; var inc = new bool[nTop]; var labels = new string[nTop];
-        List<FactionSnapshot.Demand>?[] demandByFam = new List<FactionSnapshot.Demand>?[3];
-        for (int k = 0; k < nTop; k++)
+        int[] ideos = top[..nTop].ToArray();
+        var demandByFam = new List<FactionSnapshot.Demand>?[3];
+        foreach (int ideo in ideos)
         {
-            ideos[k] = top[k];
-            int fam = PoliticalQuantities.FamilyOf(top[k]);
-            var ds = demandByFam[fam] ??= FactionSnapshot.ComputeDemands(w, fam);
-            if (ds.Count > 0)
-            {
-                axes[k] = ds[0].Axis; inc[k] = ds[0].Increase;
-                labels[k] = $"{FactionSnapshot.IdeologyJa((Ideology)top[k])}：{FactionSnapshot.DemandJa(ds[0].Axis, ds[0].Increase)}";
-            }
-            else { axes[k] = default; inc[k] = true; labels[k] = FactionSnapshot.IdeologyJa((Ideology)top[k]); }
+            int fam = PoliticalQuantities.FamilyOf(ideo);
+            demandByFam[fam] ??= FactionSnapshot.ComputeDemands(w, fam);
+        }
+        var ev = ComposeAgenda(ideos, demandByFam);
+        if (Instruments.On) Instruments.AgendaCall(w, ideos, demandByFam, ev);
+        return ev;
+    }
+
+    /// <summary>票の多い順の思想と族ごとの要求から公示を組む。</summary>
+    internal static ElectionEvent ComposeAgenda(int[] ideos, List<FactionSnapshot.Demand>?[] demandsByFamily)
+    {
+        int n = ideos.Length;
+        var fams = new int[n];
+        for (int k = 0; k < n; k++) fams[k] = PoliticalQuantities.FamilyOf(ideos[k]);
+        int[] pick = PickAgenda(demandsByFamily, fams);
+        var axes = new PolicyAxis[n]; var inc = new bool[n]; var labels = new string[n];
+        for (int k = 0; k < n; k++)
+        {
+            string name = FactionSnapshot.IdeologyJa((Ideology)ideos[k]);
+            if (pick[k] < 0) { axes[k] = default; inc[k] = true; labels[k] = name; continue; }
+            var d = demandsByFamily[fams[k]]![pick[k]];
+            axes[k] = d.Axis; inc[k] = d.Increase; labels[k] = $"{name}：{FactionSnapshot.DemandJa(d.Axis, d.Increase)}";
         }
         return new ElectionEvent { AgendaIdeologies = ideos, AgendaAxes = axes, AgendaIncrease = inc, AgendaLabels = labels };
+    }
+
+    /// <summary>
+    /// (2238) 思想ごとに、族の要求のうち先の思想がまだ取っていない（軸と向きの組）最初の物の番号。全て取られていれば 0・要求が無ければ −1。
+    /// 同じ族の思想（自由と共和など）は要求の並びが同じなので、1 番目だけを読むと議題が必ず重なる。
+    /// </summary>
+    internal static int[] PickAgenda(IReadOnlyList<List<FactionSnapshot.Demand>?> demandsByFamily, ReadOnlySpan<int> families)
+    {
+        var pick = new int[families.Length];
+        for (int k = 0; k < pick.Length; k++)
+        {
+            var ds = demandsByFamily[families[k]];
+            if (ds is null || ds.Count == 0) { pick[k] = -1; continue; }
+            pick[k] = 0;
+            for (int i = 0; i < ds.Count; i++)
+            {
+                bool taken = false;
+                for (int j = 0; j < k && !taken; j++)
+                    taken = pick[j] >= 0 && demandsByFamily[families[j]]![pick[j]] is var t && t.Axis == ds[i].Axis && t.Increase == ds[i].Increase;
+                if (!taken) { pick[k] = i; break; }
+            }
+        }
+        return pick;
     }
 }
 

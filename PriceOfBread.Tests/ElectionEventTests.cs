@@ -41,4 +41,25 @@ public class ElectionEventTests
         Assert.Equal(-1, w.ElectionPushIdeology);
         Assert.Equal(0.0, w.ElectionPushStrength, 12);
     }
+
+    /// <summary>(2238) A6：本物の公示で、同じ族の自由と共和が違う議題を掲げる。思想の割合は試験が置き、要求の並びは盤の物を読む。</summary>
+    [Fact]
+    public void A6_公示の3つの議題は重ならず共和は自由の次の要求を掲げる()
+    {
+        var w = new Simulation(WorldData.ByName("イギリス").ToScenario(1789), new NullAgent()).World;
+        foreach (var p in w.AllPops())
+        {
+            System.Array.Clear(p.IdeologyShares);
+            p.IdeologyShares[(int)Ideology.Liberalism] = 0.5; p.IdeologyShares[(int)Ideology.Republicanism] = 0.3; p.IdeologyShares[(int)Ideology.Traditionalism] = 0.2;
+        }
+        var lib = FactionSnapshot.ComputeDemands(w, 1); var con = FactionSnapshot.ComputeDemands(w, 0);
+        Assert.True(lib.Count >= 2 && con.Count == 3, $"前提が崩れた：要求の数 自由 {lib.Count}・保守 {con.Count}");
+        var ev = Parliament.BuildElectionEvent(w, w.Coef);
+        Assert.Equal([(int)Ideology.Liberalism, (int)Ideology.Republicanism, (int)Ideology.Traditionalism], ev.AgendaIdeologies);
+        (PolicyAxis, bool) At(int k) => (ev.AgendaAxes[k], ev.AgendaIncrease[k]);
+        Assert.Equal((lib[0].Axis, lib[0].Increase), At(0));
+        Assert.Equal((lib[1].Axis, lib[1].Increase), At(1));
+        Assert.Equal(con.Select(d => (d.Axis, d.Increase)).First(d => d != At(0) && d != At(1)), At(2));
+        Assert.Equal(3, ev.AgendaLabels.Select(l => l[(l.IndexOf('：') + 1)..]).Distinct().Count());
+    }
 }
