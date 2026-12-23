@@ -603,7 +603,9 @@ if (args.Length > 0 && args[0] == "selfplay-batch")
     Console.WriteLine($"恐慌統計（大国8・1人あたり実質GDP・史実比較用）: エピソード {b.AvgMajorDepressionEpisodes:F1}/試合（史実参照 5〜7）　最大DD {b.MaxMajorDrawdown * 100:F1}%（史実参照 ≤40%・平時≤15%）{(b.MaxMajorDdNote.Length > 0 ? $"　出所 {b.MaxMajorDdNote}" : "")}");
     Console.WriteLine($"恐慌の原因: 信用過熱先行 {b.OverheatShare * 100:F0}%　不作先行 {b.HarvestShare * 100:F0}%（残りは複合/その他）");
     Console.WriteLine($"金本位の強制離脱（兌換停止）: 総{b.GoldSuspensions}回（うちカバー率割れ {b.GoldCoverSuspensions}回）・発生試合 {b.GoldSuspensionMatches}/{b.N}");   // GoldCoverMin有効化2026-07-10
-    Console.WriteLine($"国家の出入り: 分離独立の建国 {b.Independences}回　変名（統一/formable） {b.Formations}回　内戦分裂 {b.CivilWarSplits}回");
+    Console.WriteLine($"国家の出入り: 生まれた国 {b.BornNations}　消えた国 {b.RemovedNations}　変名（統一/formable） {b.Formations}回　内戦分裂 {b.CivilWarSplits}回");
+    if (b.WorldOutputMeans is { Count: > 0 } wom)   // (2239) 世界の実質の産出＝その年末に居る全ての国の和（参照価格換算の年額）・届いた種の平均
+        Console.WriteLine($"世界の実質の産出（参照価格換算の年額・全ての国の和・種の平均）: " + string.Join("　", wom.Select(o => $"{o.Year}年末 {o.Output:F0}（{o.Seeds}種）")));
     Console.WriteLine($"選挙（E0計器）: 1試合あたり総選挙 {b.AvgElections:F0}回（全61カ国計）　平均間隔 {b.AvgElectionIntervalQ:F1}四半期（史実英1832-1914＝約15.6Q）");
     // ★(186) 計器の分母（申し送り vb#10）＝史実の側も同じ6国の平均（HistoricalReference.TradeOpenness1913＝1913 年・旧＝英1国の約40% と比べていた）。⚠ シミュの値は終局（1950年）の断面の種の平均＝桁の判定は計器（(245) から標準の計器の nation 表＝`ng.sh` の `an_trade186`・旧の注入 inj_t186 は消した）の10年の窓×種の中央で読む（実装ログ (186)(245)）。
     double tradeRef = SelfPlayMatch.MajorsTradeGdpRef1913();

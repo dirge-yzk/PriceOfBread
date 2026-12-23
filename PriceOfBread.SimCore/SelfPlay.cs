@@ -1285,7 +1285,7 @@ public sealed record MatchResult(
     double MaxDrawdown, int DepressionEpisodes, int OverheatDepressions, int HarvestDepressions,
     int LeadChanges = 0,
     int GoldSuspensions = 0, int GoldCoverSuspensions = 0,
-    int SpawnedNations = 0, int Formations = 0,
+    int BornNations = 0, int RemovedNations = 0, int Formations = 0,
     int CivilWarSplits = 0,
     IReadOnlyList<NationStanding>? StandingsAt1914 = null,
     bool Deadlocked = false,
@@ -1296,7 +1296,8 @@ public sealed record MatchResult(
     int ElectionsHeld = 0, int ElectionQuarters = 0,
     double TradeGdpMajors = 0,
     int MajorDepressionEpisodes = 0, double MajorMaxDrawdown = 0, string MajorDdNote = "",
-    IReadOnlyList<string>? Jumps = null,
+    IReadOnlyList<string>? JumpsRank = null, IReadOnlyList<string>? JumpsPolity = null, IReadOnlyList<string>? JumpsPop = null,
+    IReadOnlyList<(int Year, double Output)>? WorldOutputs = null,
     IReadOnlyList<NationStanding>? StandingsAt1820 = null, IReadOnlyList<NationStanding>? StandingsAt1870 = null,
     IReadOnlyList<NationStanding>? StandingsAt1920 = null,
     IReadOnlyList<NationStanding>? StandingsAt1950 = null,
@@ -1313,9 +1314,10 @@ public sealed record BatchSummary(
     IReadOnlyList<(string Axis, double MaxShare, string Dist)>? LawDiversity = null,
     IReadOnlyList<NationFidelity>? Fidelity = null,
     int GoldSuspensions = 0, int GoldCoverSuspensions = 0, int GoldSuspensionMatches = 0,
-    int Independences = 0, int Formations = 0,
+    int BornNations = 0, int RemovedNations = 0, int Formations = 0,
     int CivilWarSplits = 0,
     IReadOnlyList<string>? JumpLines = null,
+    IReadOnlyList<(int Year, double Output, int Seeds)>? WorldOutputMeans = null,
     IReadOnlyList<string>? HarnessIssueLines = null,
     double AvgWarMaxRepeat = 0, double AvgWarPairsGe3 = 0, double AvgWarPairs = 0, string WarWorstPair = "",
     double AvgInterveneChances = 0, double AvgPeaceOffers = 0, double AvgPeaceBlank = 0, double AvgPeaceRefused = 0,
@@ -1353,15 +1355,10 @@ public static class SelfPlayMatch
         sim.StartWarmup();
         if (Instruments.On) Instruments.Phase(sim, seed, "warm");
         var anomalies = new BoundedList(AnomalySampleCap);
-        var prevScores = new double[configs.Length];
         string lastLeader = "";
-        int decisionQ = 0, frozen = 0, leadChanges = 0;
-        var jumps = new BoundedList(AnomalySampleCap);
-        var jumpRankPrev = new int[configs.Length];
-        var jumpPopPrev = new double[configs.Length];
-        var jumpPolityPrev = new Polity[configs.Length];
-        var jumpFlipQ = new List<int>[configs.Length];
-        for (int i0 = 0; i0 < configs.Length; i0++) { jumpRankPrev[i0] = -1; jumpFlipQ[i0] = new List<int>(); jumpPolityPrev[i0] = sim.Nations[i0].World.Polity; }
+        int decisionQ = 0, leadChanges = 0;
+        var tally = new MatchTally();
+        tally.Open(sim.Nations.ConvertAll(sn => sn.World));
         List<NationStanding>? standings1914 = null;
         List<NationStanding>? standings1820 = null, standings1870 = null, standings1920 = null, standings1950 = null;
         var opening = CaptureOpeningPopulation(sim);
@@ -1397,51 +1394,18 @@ public static class SelfPlayMatch
                     (w.SelfPower?.ColonyMassUnits() ?? 0));
             })
             .OrderByDescending(s => s.Score).ToList();
-        var gdpPeak = new double[configs.Length];
-        var gdpTrend = new double[configs.Length];
-        var inDepression = new bool[configs.Length];
-        var heatPeak = new double[configs.Length];
-        var harvestBad = new double[configs.Length];
-        var prevLoss = new double[configs.Length];
-        var lossRate = new double[configs.Length];
-        double worstLossRate = 0;
-        string worstLossNation = ""; double worstLossGdpQ = 0; int worstLossQuarter = -1;
-        double worldOutPrev = 0, worldOutThis = 0;
-        int lossRateSkipped = 0; string lossRateSkipWorst = "";
-        double worstDrawdown = 0; int depressionEpisodes = 0, overheatDepressions = 0, harvestDepressions = 0;
-        double majorMaxDrawdown = 0; int majorDepressionEpisodes = 0; string majorDdNote = "";
-        var gdpPcTrend = new double[sim.Nations.Count]; var gdpPcPeak = new double[sim.Nations.Count]; var inMajorDep = new bool[sim.Nations.Count];
-        double worldTrendPrev = 0, worldTrendThis = 0;
-        var majorSet = new System.Collections.Generic.HashSet<string>();
-        foreach (var he in HistoricalReference.Table) if (he.GdpRank1913 is not null) majorSet.Add(he.Nation);
-        var isMajor = new bool[sim.Nations.Count];
-        for (int i = 0; i < sim.Nations.Count; i++)
-            isMajor[i] = sim.Nations[i].World.SelfPower is { } mp && majorSet.Contains(mp.BaseName.Length > 0 ? mp.BaseName : mp.Name);
-        const double warmupQ = 12, overheatMark = 0.55, harvestMark = 0.12;
-        const double lossRateSmooth = 0.18;
-
         try
         {
             for (int q = 0; q < quarters; q++)
             {
                 sim.StepQuarter();
                 if (Instruments.On) Instruments.Quarter(sim, seed, q);
-                if (sim.Nations.Count > gdpPeak.Length)
+                var worlds = sim.Nations.ConvertAll(sn => sn.World);
+                var scores = new double[worlds.Count];
+                var scoresNow = NationalScore.Scores(worlds);
+                for (int i = 0; i < worlds.Count; i++)
                 {
-                    int nn = sim.Nations.Count;
-                    System.Array.Resize(ref prevScores, nn); System.Array.Resize(ref gdpPeak, nn); System.Array.Resize(ref gdpTrend, nn);
-                    System.Array.Resize(ref inDepression, nn); System.Array.Resize(ref heatPeak, nn); System.Array.Resize(ref harvestBad, nn);
-                    System.Array.Resize(ref prevLoss, nn); System.Array.Resize(ref lossRate, nn);
-                    System.Array.Resize(ref isMajor, nn);
-                    System.Array.Resize(ref gdpPcTrend, nn); System.Array.Resize(ref gdpPcPeak, nn); System.Array.Resize(ref inMajorDep, nn);
-                }
-                var scores = new double[sim.Nations.Count];
-                var scoresNow = NationalScore.Scores(sim.Nations.ConvertAll(sn => sn.World));
-                worldOutPrev = worldOutThis; worldOutThis = 0;
-                worldTrendPrev = worldTrendThis; worldTrendThis = 0;
-                for (int i = 0; i < sim.Nations.Count; i++)
-                {
-                    var w = sim.Nations[i].World;
+                    var w = worlds[i];
                     double sc = scoresNow[i];
                     scores[i] = NationalScore.Standing(w);
                     if (double.IsNaN(sc) || double.IsInfinity(sc) || double.IsNaN(scores[i]) || double.IsInfinity(scores[i]))
@@ -1449,59 +1413,8 @@ public static class SelfPlayMatch
                     if (!(w.Region.TotalIndustrialization is >= 0 and <= 10))
                         anomalies.Add($"Q{q + 1} {w.Region.Name}: 工業化度が異常（{w.Region.TotalIndustrialization:F2}）");
                     if (Validation.LawOutOfRange(w) is { } bad) anomalies.Add($"Q{q + 1} {w.Region.Name}: 法の値が定義域外（{bad}）");
-                    double dLoss = System.Math.Max(0, w.LossFinanced - prevLoss[i]);
-                    prevLoss[i] = w.LossFinanced;
-                    double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
-                    worldOutThis += outQ;
-                    if (q >= warmupQ)
-                    {
-                        double floorOut = worldOutPrev > 0 ? worldOutPrev / System.Math.Max(1, sim.Nations.Count) * LossRateMinOutputShare : 1.0;
-                        if (outQ <= floorOut) { if (dLoss > 0) { lossRateSkipped++; if (lossRateSkipWorst.Length == 0) lossRateSkipWorst = $"{w.SelfPower?.Name}(Q{q + 1}・産出{outQ:F0})"; } }
-                        else
-                        {
-                            lossRate[i] = PoliticalQuantities.Toward(lossRate[i], dLoss / outQ, lossRateSmooth);
-                            if (lossRate[i] > worstLossRate)
-                            {
-                                worstLossRate = lossRate[i];
-                                worstLossNation = w.SelfPower?.Name ?? w.Region.Name;
-                                worstLossGdpQ = outQ; worstLossQuarter = q + 1;
-                            }
-                        }
-                    }
-                    if (q >= warmupQ)
-                    {
-                        gdpTrend[i] = PoliticalQuantities.Toward(gdpTrend[i], w.GdpPerMonth.Value, w.Coef.GdpTrendSmoothing);
-                        if (gdpTrend[i] > gdpPeak[i]) gdpPeak[i] = gdpTrend[i];
-                        worldTrendThis += gdpTrend[i];
-                        double ddFloor = worldTrendPrev > 0 ? worldTrendPrev / System.Math.Max(1, sim.Nations.Count) * LossRateMinOutputShare : 1.0;
-                        double dd = gdpPeak[i] > ddFloor ? 1.0 - gdpTrend[i] / gdpPeak[i] : 0;
-                        if (dd > worstDrawdown) worstDrawdown = dd;
-                        if (isMajor[i])
-                        {
-                            double pc = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value;
-                            gdpPcTrend[i] = PoliticalQuantities.Toward(gdpPcTrend[i], pc, w.Coef.GdpTrendSmoothing);
-                            if (gdpPcTrend[i] > gdpPcPeak[i]) gdpPcPeak[i] = gdpPcTrend[i];
-                            double ddPc = gdpPcPeak[i] > 0 && gdpPeak[i] > ddFloor ? 1.0 - gdpPcTrend[i] / gdpPcPeak[i] : 0;
-                            if (ddPc > majorMaxDrawdown)
-                            {
-                                majorMaxDrawdown = ddPc;
-                                majorDdNote = $"{w.SelfPower?.Name ?? w.Region.Name}・Q{q + 1}{(w.AtWarNow ? "・戦時" : "")}";
-                            }
-                            if (!inMajorDep[i] && ddPc > DepressionEnterDrawdown) { inMajorDep[i] = true; majorDepressionEpisodes++; }
-                            else if (inMajorDep[i] && ddPc < DepressionExitDrawdown) inMajorDep[i] = false;
-                        }
-                        heatPeak[i] = Math.Max(w.FinancialHeat, heatPeak[i] * HeatPeakDecay);
-                        harvestBad[i] = Math.Max(1.0 - w.HarvestFactor, harvestBad[i] * HarvestBadDecay);
-                        if (!inDepression[i] && dd > DepressionEnterDrawdown)
-                        {
-                            inDepression[i] = true; depressionEpisodes++;
-                            if (heatPeak[i] > overheatMark) overheatDepressions++;
-                            if (harvestBad[i] > harvestMark) harvestDepressions++;
-                        }
-                        else if (inDepression[i] && dd < DepressionExitDrawdown) inDepression[i] = false;
-                    }
-                    else { gdpTrend[i] = w.GdpPerMonth.Value; gdpPeak[i] = w.GdpPerMonth.Value; double pc0 = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; gdpPcTrend[i] = pc0; gdpPcPeak[i] = pc0; }
                 }
+                tally.Quarter(worlds, q, scores);   // 国ごとの控えは World の個体が鍵（国が消えても後ろの国の前の値がずれない）
                 if (q + 1 == Coefficients.FidelityQuarters && quarters > Coefficients.FidelityQuarters)
                     standings1914 = BuildStandings();
                 if (q + 1 == Coefficients.FidelityQuarters1820 && quarters > Coefficients.FidelityQuarters1820) standings1820 = BuildStandings();
@@ -1512,54 +1425,18 @@ public static class SelfPlayMatch
                 for (int i = 1; i < scores.Length; i++) if (scores[i] > scores[lead]) lead = i;
                 string leader = sim.Nations[lead].World.SelfPower?.BaseName ?? sim.Nations[lead].World.Region.Name;
                 if (leader != lastLeader) { decisionQ = q + 1; if (lastLeader.Length > 0) leadChanges++; lastLeader = leader; }
-                for (int ji = 0; ji < configs.Length && ji < sim.Nations.Count; ji++)
-                {
-                    var jw = sim.Nations[ji].World;
-                    if (jw.Polity != jumpPolityPrev[ji])
-                    {
-                        jumpPolityPrev[ji] = jw.Polity;
-                        var fl = jumpFlipQ[ji]; fl.Add(q);
-                        int within = 0; foreach (var fq in fl) if (q - fq <= Calendar.QuartersPerYear * 10) within++;
-                        if (within == 3)
-                            jumps.Add($"Q{q + 1} {jw.SelfPower?.BaseName ?? jw.Region.Name}：10年内に政変3回");
-                    }
-                }
-                if ((q + 1) % Calendar.QuartersPerYear == 0)
-                {
-                    for (int ji = 0; ji < configs.Length && ji < sim.Nations.Count; ji++)
-                    {
-                        int rank = 1;
-                        for (int jj = 0; jj < scores.Length; jj++) if (scores[jj] > scores[ji]) rank++;
-                        var jw = sim.Nations[ji].World;
-                        string jn = jw.SelfPower?.BaseName ?? jw.Region.Name;
-                        if (jumpRankPrev[ji] > 0 && System.Math.Abs(rank - jumpRankPrev[ji]) >= JumpRankSteps)
-                            jumps.Add($"Q{q + 1} {jn}：順位{jumpRankPrev[ji]}位→{rank}位（1年で{System.Math.Abs(rank - jumpRankPrev[ji])}ランク）");
-                        jumpRankPrev[ji] = rank;
-                        double popNow = jw.TotalPopulation;
-                        if (jumpPopPrev[ji] > 1e-9 && popNow > jumpPopPrev[ji] * (1.0 + JumpPopGrowthMax))
-                            jumps.Add($"Q{q + 1} {jn}：人口が1年で{(popNow / jumpPopPrev[ji] - 1.0):P0}増（併合を含む・物理上限{JumpPopGrowthMax:P0}超）");
-                        jumpPopPrev[ji] = popNow;
-                    }
-                }
-                if (q > 0)
-                {
-                    bool same = true;
-                    for (int i = 0; i < scores.Length; i++) if (Math.Abs(scores[i] - prevScores[i]) > 1e-6) { same = false; break; }
-                    frozen = same ? frozen + 1 : 0;
-                }
-                scores.CopyTo(prevScores, 0);
             }
         }
         catch (OutOfMemoryException) { throw; }
         catch (Exception ex)
         {
             anomalies.Add($"例外/保存則違反: {ex.GetType().Name}: {ex.Message}");
-            return new MatchResult(seed, quarters, "(中断)", 0, -1, [], [.. sim.Diplomacy.Log], anomalies, false, 0, 0, 0, 0, [], worstDrawdown, depressionEpisodes, overheatDepressions, harvestDepressions, Cost: sim.CostTotals());
+            return new MatchResult(seed, quarters, "(中断)", 0, -1, [], [.. sim.Diplomacy.Log], anomalies, false, 0, 0, 0, 0, [], tally.WorstDrawdown, tally.DepressionEpisodes, tally.OverheatDepressions, tally.HarvestDepressions, Cost: sim.CostTotals());
         }
         finally { if (Instruments.On) Instruments.Close(sim); }
 
-        bool deadlocked = frozen > DeadlockFrozenQuarters;
-        if (deadlocked) anomalies.Add($"デッドロックの疑い：スコアが{frozen}四半期不変");
+        bool deadlocked = tally.Frozen > DeadlockFrozenQuarters;
+        if (deadlocked) anomalies.Add($"デッドロックの疑い：スコアが{tally.Frozen}四半期不変");
 
         var standings = BuildStandings();
 
@@ -1571,28 +1448,28 @@ public static class SelfPlayMatch
             .Select(ch => $"{(ch.Verdict == Verdict.Fail ? "×" : "△")} {ch.Name}：実測{ch.Value}（目標{ch.Target}）").ToList();
 
         double maxLoss = sim.Nations.Max(n => n.World.LossFinanced);
-        if (worstLossRate > LossFinancedRateThreshold)
-            anomalies.Add($"損失financing率が高い：ピーク{worstLossRate:P1}（{worstLossNation}・Q{worstLossQuarter}・その四半期の名目産出{worstLossGdpQ:F0}）");
-        if (lossRateSkipped > 0)
-            harnessIssues.Add($"（参考）損失financingの計上外：{lossRateSkipped}件が産出の床未満＝残骸国家（例 {lossRateSkipWorst}）");
+        if (tally.WorstLossRate > LossFinancedRateThreshold)
+            anomalies.Add($"損失financing率が高い：ピーク{tally.WorstLossRate:P1}（{tally.WorstLossNation}・Q{tally.WorstLossQuarter}・その四半期の名目産出{tally.WorstLossGdpQ:F0}）");
+        if (tally.LossRateSkipped > 0)
+            harnessIssues.Add($"（参考）損失financingの計上外：{tally.LossRateSkipped}件が産出の床未満＝残骸国家（例 {tally.LossRateSkipWorst}）");
 
         var wrs = sim.Diplomacy.WarRepeatStats();
         return new MatchResult(seed, quarters, standings[0].Nation, standings[0].Score, decisionQ,
-            standings, [.. sim.Diplomacy.Log], anomalies, true, hp, hw, hf, maxLoss, harnessIssues, worstDrawdown, depressionEpisodes, overheatDepressions, harvestDepressions, leadChanges,
+            standings, [.. sim.Diplomacy.Log], anomalies, true, hp, hw, hf, maxLoss, harnessIssues, tally.WorstDrawdown, tally.DepressionEpisodes, tally.OverheatDepressions, tally.HarvestDepressions, leadChanges,
             sim.Nations.Sum(n => n.World.GoldSuspensions), sim.Nations.Sum(n => n.World.GoldCoverSuspensions),
-            sim.Nations.Count - configs.Length, sim.Diplomacy.Powers.Count(p => p.FormationTier > 0),
+            tally.Born, tally.RemovedAt(sim.Nations.Count), sim.Diplomacy.Powers.Count(p => p.FormationTier > 0),
             sim.Nations.Sum(n => n.World.CivilWarSplitCount),
             standings1914,
             deadlocked,
-            worstLossRate,
-            worstLossNation, worstLossGdpQ, worstLossQuarter,
+            tally.WorstLossRate,
+            tally.WorstLossNation, tally.WorstLossGdpQ, tally.WorstLossQuarter,
             wrs.MaxRepeat, wrs.PairsGe3, wrs.Pairs, wrs.Worst,
             sim.Diplomacy.InterventionChances, sim.Diplomacy.PeaceOffersMade,
             sim.Diplomacy.PeaceOffersBlank, sim.Diplomacy.PeaceOffersRefused,
             sim.Nations.Sum(n => n.World.ElectionsHeld), sim.Nations.Sum(n => n.World.QuartersWithElections),
             MajorsTradeGdp(sim),
-            MajorDepressionEpisodes: majorDepressionEpisodes, MajorMaxDrawdown: majorMaxDrawdown, MajorDdNote: majorDdNote,
-            Jumps: [.. jumps], StandingsAt1820: standings1820, StandingsAt1870: standings1870, StandingsAt1920: standings1920, StandingsAt1950: standings1950,
+            MajorDepressionEpisodes: tally.MajorDepressionEpisodes, MajorMaxDrawdown: tally.MajorMaxDrawdown, MajorDdNote: tally.MajorDdNote,
+            JumpsRank: tally.JumpsRank, JumpsPolity: tally.JumpsPolity, JumpsPop: tally.JumpsPop, WorldOutputs: tally.WorldOutputs, StandingsAt1820: standings1820, StandingsAt1870: standings1870, StandingsAt1920: standings1920, StandingsAt1950: standings1950,
             Cost: sim.CostTotals());
     }
 
@@ -1733,11 +1610,22 @@ public static class SelfPlayMatch
             .Select(g => $"{g.Key}：{g.Count()}/{n}　" + string.Join("　", g.Select(x => $"seed{x.Seed}={x.Issue[(x.Issue.IndexOf('：') + 1)..]}")))
             .ToList();
 
-        var jumpLines = results.SelectMany(r => (r.Jumps ?? []).Select(j => (r.Seed, Jump: j)))
-            .GroupBy(x => x.Jump.Contains("順位") ? "順位の跳躍" : x.Jump.Contains("政変") ? "10年内に政変3回" : "人口の物理上限超")
-            .OrderByDescending(g => g.Count())
-            .Select(g => $"{g.Key}：{g.Count()}件　" + string.Join("　", g.Take(6).Select(x => $"seed{x.Seed} {x.Jump}")))
+        // 〔(2239) c346ni〕型は控えの型で分ける（文の中の語で分けない）。件数は控えの Count＝切る前の総数（残る行は 64 まで）。0 件の型も出す。同数の順は 順位・政変・人口。
+        var jumpKinds = new (string Label, Func<MatchResult, IReadOnlyList<string>?> Pick)[]
+        {
+            ("順位の跳躍", r => r.JumpsRank), ("10年内に政変3回", r => r.JumpsPolity), ("人口の物理上限超", r => r.JumpsPop),
+        };
+        var jumpLines = jumpKinds
+            .Select(k => (k.Label, Total: results.Sum(r => k.Pick(r)?.Count ?? 0), Rows: results.SelectMany(r => (k.Pick(r) ?? []).Select(j => (r.Seed, Jump: j))).Take(6).ToList()))
+            .OrderByDescending(k => k.Total)
+            .Select(k => $"{k.Label}：{k.Total}件　" + string.Join("　", k.Rows.Select(x => $"seed{x.Seed} {x.Jump}")))
             .ToList();
+        var outputMeans = new List<(int Year, double Output, int Seeds)>();
+        foreach (int oy in MatchTally.OutputYears)
+        {
+            var got = completed.Select(r => r.WorldOutputs?.Where(o => o.Year == oy).Select(o => (double?)o.Output).FirstOrDefault()).Where(v => v.HasValue).Select(v => v!.Value).ToList();
+            if (got.Count > 0) outputMeans.Add((oy, got.Average(), got.Count));
+        }
 
         double avgDrawdown = completed.Count > 0 ? completed.Average(r => r.MaxDrawdown) : 0;
         int greatDep = completed.Count(r => r.MaxDrawdown > GreatDepressionDrawdown);
@@ -1790,13 +1678,13 @@ public static class SelfPlayMatch
         int goldCoverSusp = completed.Sum(r => r.GoldCoverSuspensions);
         int goldSuspMatches = completed.Count(r => r.GoldSuspensions > 0);
 
-        int independences = completed.Sum(r => r.SpawnedNations);
+        int bornNations = completed.Sum(r => r.BornNations), removedNations = completed.Sum(r => r.RemovedNations);
         int formations = completed.Sum(r => r.Formations);
         int civilSplits = completed.Sum(r => r.CivilWarSplits);
 
         return new BatchSummary(n, breakdowns, avgDec, winCounts, deadlocks, late, totalAnom, harnessFail, flags, polityDist, polityPlays,
             avgDrawdown, greatDep, avgDepEp, overheatShare, harvestShare, avgLeadChanges, lawDiv, fidelity, goldSusp, goldCoverSusp, goldSuspMatches,
-            independences, formations, civilSplits, JumpLines: jumpLines, HarnessIssueLines: harnessLines,
+            bornNations, removedNations, formations, civilSplits, JumpLines: jumpLines, WorldOutputMeans: outputMeans, HarnessIssueLines: harnessLines,
             completed.Count > 0 ? completed.Average(r => r.WarMaxRepeat) : 0,
             completed.Count > 0 ? completed.Average(r => r.WarPairsGe3) : 0,
             completed.Count > 0 ? completed.Average(r => r.WarPairs) : 0,
@@ -1824,5 +1712,192 @@ public static class SelfPlayMatch
         var t = new long[CostLedger.Count];
         foreach (var r in results) CostLedger.AddInto(t, r.Cost);
         return t;
+    }
+
+    /// <summary>〔(2239) c346ni〕国ごとの成績表の控え。鍵は World の個体（番号でも名でも nationUid でもない）＝国が消えても後ろの国が前の国の値と比べられない。
+    /// 開幕の国だけ政変・順位・人口の跳躍を数える（途中で生まれた国は数えない）。</summary>
+    internal sealed class NationTrack
+    {
+        public bool IsOpening, IsMajor;
+        public double PrevScore, PrevLoss, LossRate;
+        public double GdpTrend, GdpPeak, PcTrend, PcPeak, HeatPeak, HarvestBad;
+        public bool InDepression, InMajorDepression;
+        public Polity PolityPrev;
+        public readonly List<int> FlipQuarters = [];
+        public int RankPrev = -1;
+        public double PopPrev;
+    }
+
+    /// <summary>〔(2239) c346ni〕1 試合の成績表の数え（損失・傾向と山・恐慌・跳躍・世界の産出）。四半期ごとに <see cref="Quarter"/> へ、その時に居る国の並びと国ごとの順位の点を渡す。</summary>
+    internal sealed class MatchTally
+    {
+        private const double WarmupQuarters = 12, OverheatMark = 0.55, HarvestMark = 0.12, LossRateSmooth = 0.18;
+        /// <summary>世界の実質の産出を測る年末（通しの四半期 272・392・524 番目＝1850・1880・1913 年末）。</summary>
+        internal static readonly int[] OutputYears = [1850, 1880, 1913];
+        private static readonly int[] OutputQuarters = [272, 392, Coefficients.FidelityQuarters];
+
+        private readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, NationTrack> _tracks = new();
+        private readonly HashSet<string> _majorSet = [];
+        private double _worldOutPrev, _worldOutThis, _worldTrendPrev, _worldTrendThis;
+        private readonly List<(int Year, double Output)> _outputs = [];
+
+        public int OpeningCount { get; private set; }
+        public int Born { get; private set; }
+        public int Frozen { get; private set; }
+        /// <summary>消えた国の数＝開幕＋生まれた−終わりに居る数。同じ四半期の内に生まれて消えた国は、どちらにも数えない（四半期の終わりに居なかった国は控えを持たない）。</summary>
+        public int RemovedAt(int endCount) => OpeningCount + Born - endCount;
+        public double WorstLossRate; public string WorstLossNation = ""; public double WorstLossGdpQ; public int WorstLossQuarter = -1;
+        public int LossRateSkipped; public string LossRateSkipWorst = "";
+        public double WorstDrawdown; public int DepressionEpisodes, OverheatDepressions, HarvestDepressions;
+        public double MajorMaxDrawdown; public int MajorDepressionEpisodes; public string MajorDdNote = "";
+        public readonly BoundedList JumpsRank = new(AnomalySampleCap), JumpsPolity = new(AnomalySampleCap), JumpsPop = new(AnomalySampleCap);
+        public IReadOnlyList<(int Year, double Output)> WorldOutputs => _outputs;
+
+        public MatchTally()
+        {
+            foreach (var he in HistoricalReference.Table) if (he.GdpRank1913 is not null) _majorSet.Add(he.Nation);
+        }
+
+        /// <summary>開幕の国の控えを作る（助走の後・最初の四半期の前）。</summary>
+        public void Open(IReadOnlyList<World> worlds)
+        {
+            OpeningCount = worlds.Count;
+            foreach (var w in worlds)
+            {
+                var t = Track(w, out _);
+                t.IsOpening = true;
+                t.IsMajor = w.SelfPower is { } mp && _majorSet.Contains(mp.BaseName.Length > 0 ? mp.BaseName : mp.Name);
+            }
+            Born = 0;
+        }
+
+        private NationTrack Track(World w, out bool born)
+        {
+            if (_tracks.TryGetValue(w, out var t)) { born = false; return t; }
+            t = new NationTrack { PolityPrev = w.Polity };
+            _tracks.Add(w, t);
+            Born++;
+            born = true;
+            return t;
+        }
+
+        /// <summary>1 四半期の数え。scores[i] は worlds[i] の順位の点（呼び手が異常の検査と共有して 1 回だけ出す）。</summary>
+        public void Quarter(IReadOnlyList<World> worlds, int q, double[] scores)
+        {
+            int n = worlds.Count;
+            var tracks = new NationTrack[n]; var fresh = new bool[n];
+            for (int i = 0; i < n; i++) tracks[i] = Track(worlds[i], out fresh[i]);
+            _worldOutPrev = _worldOutThis; _worldOutThis = 0;
+            _worldTrendPrev = _worldTrendThis; _worldTrendThis = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var w = worlds[i]; var t = tracks[i];
+                double gdp = w.GdpPerMonth.Value;
+                double PerHead() => (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value;
+                double dLoss = System.Math.Max(0, w.LossFinanced - t.PrevLoss);
+                t.PrevLoss = w.LossFinanced;
+                double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
+                _worldOutThis += outQ;
+                if (q >= WarmupQuarters)
+                {
+                    double floorOut = _worldOutPrev > 0 ? _worldOutPrev / System.Math.Max(1, n) * LossRateMinOutputShare : 1.0;
+                    if (outQ <= floorOut) { if (dLoss > 0) { LossRateSkipped++; if (LossRateSkipWorst.Length == 0) LossRateSkipWorst = $"{w.SelfPower?.Name}(Q{q + 1}・産出{outQ:F0})"; } }
+                    else
+                    {
+                        t.LossRate = PoliticalQuantities.Toward(t.LossRate, dLoss / outQ, LossRateSmooth);
+                        if (t.LossRate > WorstLossRate)
+                        {
+                            WorstLossRate = t.LossRate;
+                            WorstLossNation = w.SelfPower?.Name ?? w.Region.Name;
+                            WorstLossGdpQ = outQ; WorstLossQuarter = q + 1;
+                        }
+                    }
+                }
+                if (q >= WarmupQuarters)
+                {
+                    if (fresh[i])
+                    {
+                        // 途中で生まれた国は生まれた四半期の値から始める（0 から寄せない）
+                        t.GdpTrend = gdp; t.GdpPeak = gdp;
+                        double pcb = PerHead(); t.PcTrend = pcb; t.PcPeak = pcb;
+                    }
+                    else
+                    {
+                        t.GdpTrend = PoliticalQuantities.Toward(t.GdpTrend, gdp, w.Coef.GdpTrendSmoothing);
+                        if (t.GdpTrend > t.GdpPeak) t.GdpPeak = t.GdpTrend;
+                    }
+                    _worldTrendThis += t.GdpTrend;
+                    double ddFloor = _worldTrendPrev > 0 ? _worldTrendPrev / System.Math.Max(1, n) * LossRateMinOutputShare : 1.0;
+                    double dd = t.GdpPeak > ddFloor ? 1.0 - t.GdpTrend / t.GdpPeak : 0;
+                    if (dd > WorstDrawdown) WorstDrawdown = dd;
+                    if (t.IsMajor)
+                    {
+                        double pc = PerHead();
+                        t.PcTrend = PoliticalQuantities.Toward(t.PcTrend, pc, w.Coef.GdpTrendSmoothing);
+                        if (t.PcTrend > t.PcPeak) t.PcPeak = t.PcTrend;
+                        double ddPc = t.PcPeak > 0 && t.GdpPeak > ddFloor ? 1.0 - t.PcTrend / t.PcPeak : 0;
+                        if (ddPc > MajorMaxDrawdown)
+                        {
+                            MajorMaxDrawdown = ddPc;
+                            MajorDdNote = $"{w.SelfPower?.Name ?? w.Region.Name}・Q{q + 1}{(w.AtWarNow ? "・戦時" : "")}";
+                        }
+                        if (!t.InMajorDepression && ddPc > DepressionEnterDrawdown) { t.InMajorDepression = true; MajorDepressionEpisodes++; }
+                        else if (t.InMajorDepression && ddPc < DepressionExitDrawdown) t.InMajorDepression = false;
+                    }
+                    t.HeatPeak = Math.Max(w.FinancialHeat, t.HeatPeak * HeatPeakDecay);
+                    t.HarvestBad = Math.Max(1.0 - w.HarvestFactor, t.HarvestBad * HarvestBadDecay);
+                    if (!t.InDepression && dd > DepressionEnterDrawdown)
+                    {
+                        t.InDepression = true; DepressionEpisodes++;
+                        if (t.HeatPeak > OverheatMark) OverheatDepressions++;
+                        if (t.HarvestBad > HarvestMark) HarvestDepressions++;
+                    }
+                    else if (t.InDepression && dd < DepressionExitDrawdown) t.InDepression = false;
+                }
+                else { t.GdpTrend = gdp; t.GdpPeak = gdp; double pc0 = PerHead(); t.PcTrend = pc0; t.PcPeak = pc0; }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var jw = worlds[i]; var t = tracks[i];
+                if (!t.IsOpening || jw.Polity == t.PolityPrev) continue;
+                t.PolityPrev = jw.Polity;
+                t.FlipQuarters.Add(q);
+                int within = 0; foreach (var fq in t.FlipQuarters) if (q - fq <= Calendar.QuartersPerYear * 10) within++;
+                if (within == 3)
+                    JumpsPolity.Add($"Q{q + 1} {jw.SelfPower?.BaseName ?? jw.Region.Name}：10年内に政変3回");
+            }
+            if ((q + 1) % Calendar.QuartersPerYear == 0)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    var t = tracks[i];
+                    if (!t.IsOpening) continue;
+                    int rank = 1;
+                    for (int jj = 0; jj < scores.Length; jj++) if (scores[jj] > scores[i]) rank++;
+                    var jw = worlds[i];
+                    string jn = jw.SelfPower?.BaseName ?? jw.Region.Name;
+                    if (t.RankPrev > 0 && System.Math.Abs(rank - t.RankPrev) >= JumpRankSteps)
+                        JumpsRank.Add($"Q{q + 1} {jn}：順位{t.RankPrev}位→{rank}位（1年で{System.Math.Abs(rank - t.RankPrev)}ランク）");
+                    t.RankPrev = rank;
+                    double popNow = jw.TotalPopulation;
+                    if (t.PopPrev > 1e-9 && popNow > t.PopPrev * (1.0 + JumpPopGrowthMax))
+                        JumpsPop.Add($"Q{q + 1} {jn}：人口が1年で{(popNow / t.PopPrev - 1.0):P0}増（併合を含む・物理上限{JumpPopGrowthMax:P0}超）");
+                    t.PopPrev = popNow;
+                }
+            }
+            if (System.Array.IndexOf(OutputQuarters, q + 1) is var oi and >= 0)
+            {
+                double sum = 0;
+                foreach (var w in worlds) sum += Calendar.PerMonthToPerYear(w.GdpPerMonth.Value);
+                _outputs.Add((OutputYears[oi], sum));
+            }
+            if (q > 0)
+            {
+                bool same = true;
+                for (int i = 0; i < n; i++) if (Math.Abs(scores[i] - tracks[i].PrevScore) > 1e-6) { same = false; break; }
+                Frozen = same ? Frozen + 1 : 0;
+            }
+            for (int i = 0; i < n; i++) tracks[i].PrevScore = scores[i];
+        }
     }
 }
