@@ -411,26 +411,24 @@ public class CapvanInstrumentTests
     }
 
     [Fact]
-    public void T14_冷えと吸収の掛け算が削る建設の量は手計算と一致する()
+    public void T14_吸収の掛け算が削る建設の量は手計算と一致する()
     {
         WithTables(() =>
         {
             var r = new Region { Name = "盤", Markets = Markets(), Pops = [Own(1)], InvestorPopIndex = 0, Producers = [] };
             var w = new World([r], new Coefficients());
-            // 1 月目：単価 2・望み 10・予算（冷え後）4 単位・冷えの前の予算 16 円（＝8 単位）・吸収 0.5 → 建った 4。冷えを外すと min(10, 8)＝8・両方を外すと min(20, 8)＝8（(1931) c272js 株式会社の因子を消した）
-            r.SeizureChill = 0.5;
-            Instruments.CapvanBudget(w, r, 16); Instruments.CapvanConsRegion(w, r, 10, 4, 2, 4); Instruments.CapvanConsTerms(w, r, 0.5);
-            // 2 月目：望み 3・予算 10 単位・冷えの前 40 円（＝20 単位）・建った 3。吸収を外すと min(6, 10)＝6・両方を外すと min(6, 20)＝6
-            r.SeizureChill = 0;
-            Instruments.CapvanBudget(w, r, 40); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.5);
+            // 1 月目：単価 2・望み 10・予算 4 単位（投資の予算の行の値 8 円）・吸収 0.5 → 建った 4。吸収を外すと min(10÷0.5, 4)＝4（(2220) c342lf 冷えの列を消した）
+            Instruments.CapvanBudget(w, r, 8); Instruments.CapvanConsRegion(w, r, 10, 4, 2, 4); Instruments.CapvanConsTerms(w, r, 0.5);
+            // 2 月目：望み 3・予算 10 単位（20 円）・建った 3。吸収を外すと min(3÷0.5, 10)＝6
+            Instruments.CapvanBudget(w, r, 20); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.5);
             var a = Instruments.CapvanAcc(w, 0);
             void Eq(string c, double e) => Assert.True(Math.Abs(a[Col(c)] - e) < 1e-9, $"{c}：期待 {e}・実際 {a[Col(c)]}");
-            Eq("cnMonths", 2); Eq("cnDesired", 26); Eq("cnBuilt", 14); Eq("cnChillN", 1); Eq("cnSkipN", 0);
-            Eq("cnLostChill", 8); Eq("cnLostAbsorb", 6); Eq("cnLostAll", 14);   // 冷えと吸収を外す＝(8−4)×2＋(6−3)×2
+            Eq("cnMonths", 2); Eq("cnDesired", 26); Eq("cnBuilt", 14); Eq("cnSkipN", 0);
+            Eq("cnLostAbsorb", 6);   // 吸収を外す＝(4−4)×2＋(6−3)×2
             // 吸収が 0（解けない）月：数えるのは月と量だけ・掛け算の列は動かさず skip に入る
-            Instruments.CapvanBudget(w, r, 40); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.0);
+            Instruments.CapvanBudget(w, r, 20); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.0);
             a = Instruments.CapvanAcc(w, 0);
-            Eq("cnMonths", 3); Eq("cnSkipN", 1); Eq("cnLostAbsorb", 6); Eq("cnLostAll", 14);
+            Eq("cnMonths", 3); Eq("cnSkipN", 1); Eq("cnLostAbsorb", 6);
         });
     }
 }

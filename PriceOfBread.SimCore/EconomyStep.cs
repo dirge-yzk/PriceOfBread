@@ -996,8 +996,7 @@ public static class EconomyStep
             // 〔履歴 EconomyStep.cs#145〕
             double budget = coef.IndInvestmentFrac.Close(Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value));   // (1408) 項 5：型のまま読む（旧 .Value*）
             if (Instruments.On && world is not null) Instruments.InvfinBudget(world, region, budget);   // (1472) invfinr_s
-            // 無補償で工場を取られた資本家は次の投資を控える。〔履歴 EconomyStep.cs#146〕
-            if (region.SeizureChill > 0) budget *= Math.Max(0, 1.0 - region.SeizureChill);
+            // 〔履歴 EconomyStep.cs#146〕＝無補償で工場を取られた資本家が次の投資を控える掛け算は消した（(2220) c342lf・取られた分は貯蓄の減りとして予算に出る）。
             // 収益駆動の投資：工業化の限界収益（飽和カーブの傾き＝逓減）が資本コストを上回る限り投資する。〔履歴 EconomyStep.cs#147〕
             var (sat, grossReturn, hurdle) = InvestmentReturn(region, coef);
             // クラウディングアウト（金利チャネル）：政府の借入で上がった国債金利プレミアムが民間投資のハードルを上げる ＝高債務国ほど民間投資が締め出され工業化が鈍る（資本希少国で強く・金本位の信用国は弱い＝条件付き）。〔履歴 EconomyStep.cs#148〕

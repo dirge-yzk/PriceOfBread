@@ -72,8 +72,6 @@ public static partial class Instruments
         {
             double earned = r.Pops[ip].LastEarnedPerMonth.Value;
             double flow = earned - a.LastCons; if (!(flow > 0)) flow = 0;
-            double keep = 1.0 - r.SeizureChill; if (!(keep > 0)) keep = 0;
-            if (r.SeizureChill > 0) flow *= keep;   // 本体の budget と同じ作法（萎縮が正の州だけ掛ける）
             a.FlowAvail++; a.FlowBudget += flow; a.FlowEarned += earned; a.FlowCons += a.LastCons;
             if (desiring)
             {

@@ -288,10 +288,7 @@ public sealed class World
     public WomenRightsLaw WomenRights { get; internal set; } = WomenRightsLaw.None;
     /// <summary>女性財産権が成立しているか（＝梯子が財産権の段以上）。女性の労働参加・女性識字・法的主体。</summary>
     public bool WomenPropertyLaw => WomenRights >= WomenRightsLaw.Property;
-    /// <summary>
-    /// 女性教育権が成立しているか（＝梯子が教育権の段以上）。〔履歴 World.cs#55〕
-    /// </summary>
-    public bool WomenEducationLaw => WomenRights >= WomenRightsLaw.Education;
+    // 〔履歴 World.cs#55〕＝女性教育権が成立しているかの口は、読み手が無くなったので消した（(2220) c342lf）。
     /// <summary>女性参政権が成立しているか（＝梯子が最上段）。男女普通選挙(Universal)の前提。</summary>
     public bool WomenSuffrage => WomenRights >= WomenRightsLaw.Suffrage;
     public double LastRuleCut { get; internal set; }          // 月の値（Fiscal.Step が書き、読み手は Fiscal.cs・PolicyPreferences.cs と計器 rule_s）〔履歴 World.cs#56〕
@@ -2080,7 +2077,6 @@ public sealed class World
         for (int ri = 0; ri < Regions.Count; ri++)
         {
             var r = Regions[ri];
-            if (r.SeizureChill > 0) r.SeizureChill = Math.Max(0, r.SeizureChill * (1.0 - Coef.SeizureChillDecay));
             bool anyNat = seize && r.NationalizedMask != 0;
             foreach (var p in r.Producers)
             {
@@ -2140,8 +2136,6 @@ public sealed class World
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
         p.StateTarget = Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced));   // 接収した持分をカウンターが売り戻さず端数も建てない（(1961) 合わせ直しと同じ切り捨ての棟＝1 棟に満たない接収は目標 0 のまま＝国有化法の対象は CanSellFactory が売りを拒む＝同じ月の建て足しも払い下げの輪も起きない）
-        double share = take / p.Scale;
-        r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }
 
     /// <summary>

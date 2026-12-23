@@ -1,0 +1,51 @@
+事前登録 (2220) c342lf 国有化の没収の恐れ（Region.SeizureChill）と女性の教育権の 1.25 倍（WomenEduLitBonus）を消す（恒等）  基線 m2217（b8d04f5fb）
+設計：D:/PoB_work/spare_1205/root1223_lawshortcuts.md §2 の線 2。作者の決め A134・A150。細部は全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等・予言 0（腕 Z でビットまで同じ）
+  前提の確かめ（基線 m2217 の生 D:/PoB_work/keep_2217/base_ins の種 1〜10・この線の担当が数えた）：
+   ・capvan_s の cnChillN（没収の恐れが正だった州の月）の和＝全 10 種で 0（cnMonths の和は種ごとに約 62 万〜66 万・計 約 641 万の州の月）。cnLostChill の和も全 10 種で 0。
+   ・女性の権利が教育権以上（womenRightsCode>=2）の国×四半期：femp_s の全 10 種（1 種あたり約 4 万行）で 0 行。財産権（1）まで上がったのは種 4 の 10 行だけ＝教育権の段には届かない。lawdir_s の WomenRights 行の levelShare は 10 種とも全て 0（約 1,503 行）。
+   ・よって没収の恐れの掛け算（予算×(1−恐れ)）は全て ×1、女子教育の 1.25 倍の枝は一度も通らない＝測った種で一致（〈証明〉ではない）。
+  消えるのは capvan_s の 3 列（cnLostChill・cnLostAll・cnChillN）だけ。ほかの表・列は同じ。セーブは欄が 1 つ（Region.SeizureChill）減る＝往復の試験が緑。
+  違いが出たら前提が誤り＝止めて読む。
+
+[2] 消す物と残す物（コミットは 2 つ：①没収の恐れ・②女子教育。②だけを後で外せる）
+  ① 没収の恐れ
+   消す：Region.SeizureChill（Model.cs:680）・書き手 World.Seize の積み（World.cs:2144）と局所 share（他に読み手なし）・薄れ（World.cs:2083）・読み手 EconomyStep.cs:1000（予算の行の掛け算 1 行と注。前後の式の順は変えない）・
+        係数 SeizureInvestmentChill・SeizureChillDecay（Coefficients.p09_kingship_tax.cs:64-65）・scripts/instruments/flags/flag_life.tsv:51 の行（POB_COEF の名）。
+        計器：InstrumentsU4.cs:75-76（流れの影の〈萎縮〉の掛け算）・InstrumentsCapvan.cs の列 cnLostChill・cnLostAll・cnChillN と CapvanConsTerms の対応する 3 行（列の添字は後ろを詰める）。
+        試験：StateFactoryTests.cs:131（恐れが積まれる Assert を削除）・:168（0 の Assert を削除）・CapvanInstrumentTests.cs:415-434（T14 は吸収だけの手計算へ）・U4InstrumentTests.cs:22・:43・:53（恐れを置く前提を外し、流れの影の期待を恐れなしの手の数へ）。
+   残す：CapvanBudget の口の名・引数の数（InstrumentsInvfin.cs:209＝gf の持ち物）・引数名 budgetPreChill・列 budgetPreChillSum（次の恒等の束へ起票）。
+        CapvanConsTerms の〈PreChill が有限でない時は cnSkipN に数えて帰る〉は、残る列 cnSkipN・cnLostAbsorb の値に効くので同じ形で残す（pre の変数と CvCn.PreChill の欄も残る）。
+        接収そのもの（持分の移り・目標・抵抗の門 SeizureResistanceWeight）は触らない。
+   読み手の grep（git grep -n SeizureChill|SeizureInvestmentChill|SeizureChillDecay）：SimCore は上の 6 か所と計器 2 か所、Runner・App・Display・Tests.Ui は 0、Tests は上の 3 ファイル、scripts は flag_life.tsv だけ、SaveGame は名の直書き 0（欄名の反射）、POB_COEF は flag_life.tsv だけ。
+  ② 女子教育
+   消す：Coefficients.p09_kingship_tax.cs:56 の WomenEduLitBonus・TechEducation.cs:24（GrowLiteracy の motherLit の 1 行）・Simulation.cs:2076-2078（出生の femaleLit の if の塊）・
+        World.WomenEducationLaw（World.cs:294）＝消した後の SimCore の読み手が 0 になるので同じコミットで消す。
+        試験：GenderTests.cs:138（消す法の段の値を名指す Assert の削除）・:373（式の写しから 1 行を削除）。
+   残す：WomenRights の段そのもの（Property・Education・Suffrage）と専門職へ移る女の割合（Meritocracy.cs:496）・MotherLiteracyRatio（式は触らない）・TechEducation.cs の 141・266・298（線 1＝b-lawinvest の持ち物）。
+   読み手の grep（WomenEduLitBonus|WomenEducationLaw）：SimCore は 上の 3 か所、Runner・App・Display・Tests.Ui は 0、Tests は GenderTests の 2 か所、scripts は paper.py の注（コメント）だけ。
+  他の線との重なり：World.cs は lf が持ち主（gf の :805 の注 1 行とは離れている）。InstrumentsInvfin.cs・Instruments.cs は触らない。Coefficients.cs 以外の係数ファイルは自分の 3 行だけ。docs/機能の台帳.md は S10・S11 の行だけ。
+
+[3] 足す試験と突然変異
+  ① 没収の恐れ（新しい試験ファイル PriceOfBread.Tests/SeizureNoChillTests.cs）
+   門 1：本物の接収（World.StepStateTargets・無補償）の後、投資家の貯蓄を S に置いて EconomyStep.Run を計器つきで 1 回回し、投資の予算（U4 の予算の列）が S×IndInvestmentFrac の手の数に一致（恐れで減らない）。
+        逆側：貯蓄を S の半分に置くと予算も半分（取られて減った貯蓄の分は減る）。
+   門 3：接収そのもの（持分が増える・目標・抵抗の門）は今と同じ＝StateFactoryTests の残りの Assert を保つ。
+   突然変異：予算の行に ×(1−0.5) を戻す→門 1 が赤。
+  ② 女子教育
+   門 2：賃金保持を同じに置いて、女性の権利が教育権の段と 1 つ下の段（財産権）で、GrowLiteracy 後の識字と 出生の率（DemographicStep の femaleLit を通る率）が同じ。逆側＝賃金保持を変えると動く。期待は MotherLiteracyRatio の式を手で書いた数。
+   突然変異：1.25 倍を母の識字の側だけ／出生の側だけに戻す→門 2 が赤（各 1 回）。
+  ソースを走査する番人：RetiredNameRosterTests に行を足す（SeizureChill・SeizureInvestmentChill・SeizureChillDecay・WomenEduLitBonus）。SimCore・Runner への名の再出現が 0＝件数の予言 0。
+  廃止の名簿（DormantIdentityTests 系の名簿・DormantZeroFields）：上の 4 名。DormantZeroFields と 00一覧の休眠の器は消さない。
+  数の写し：試験の本数は +新しい試験の数（SeizureNoChillTests と GenderTests の足し分）・計器の表の列数は capvan_s が 98→95（CapvanColNames.Length で試験が読む＝写しなし）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  lf 単独の宣言：capvan_s の列 cnLostChill・cnLostAll・cnChillN の消えを〈既知の列の削除〉として渡す（テーブル capvan_s の 3 列。ほかの値は一致を要する）。
+  計器の鍵（[CallerLineNumber]）：この線は計器の口の行を動かす（InstrumentsCapvan.cs・InstrumentsU4.cs・EconomyStep.cs・World.cs の行ずれ）。腕 Z が既知の揺れとして扱う表があればそれに従う。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。違いが出たら①と②のどちらかを外して腕 Z を取り直す（①②は別のコミット）。
+
+[追記・フルスイートの後] 数の写しの予言の外れ：[3] の〈capvan_s の列数は試験が CapvanColNames.Length で読む＝写しなし〉は誤り。
+  SkeletonSignalTests.Tsk6（:168）が列数 98 を固定していた＝赤 1 本（フルスイート T1 の 1 本のみ・ほかは全て緑）。★(749) の数の写しとして 98→95 へ取り直し（予言どおりの数）、
+  消えた列 3 本（cnLostChill・cnLostAll・cnChillN）を〈見出しに無い列〉の表へ足した。閾値や盤面は変えていない。

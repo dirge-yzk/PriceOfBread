@@ -27,11 +27,11 @@ public static partial class Instruments
         "hSum", "sAboveH", "sSmAboveH", "sSwingN", "lockOwnerBudgetGateN",
         // (1787) c234sk：(1757) の工場ごとの比の 6 列（sSum・sSqSum・sSmSum・sSmSqSum・sSwing・sSwingSm）を消し、州×財で集めた信号（FactoryEquipment.SignalAdd・SignalExcess）の列と、国営の新しく建った棟の数を右端に足す
         "sigCellN", "sigSeats", "sigFillSeats", "sigProfit", "sigWant", "sigNet", "sigBelowN", "stateNewN",
-        // (1920) c269cv：(a) 産出の値打ち・投入のある作り手の産出の値打ち・湧いた量の値打ち　(b) 錠の内訳（全ての作り手・上下水道は別の列）と持ち主の貯蓄の負の深さ　(c) 冷え・吸収・株式会社の掛け算が削る建設の量（金額）
+        // (1920) c269cv：(a) 産出の値打ち・投入のある作り手の産出の値打ち・湧いた量の値打ち　(b) 錠の内訳（全ての作り手・上下水道は別の列）と持ち主の貯蓄の負の深さ　(c) 吸収の掛け算が削る建設の量（金額）・(2220) c342lf 冷えの列 3 本（cnLostChill・cnLostAll・cnChillN）は没収の恐れごと消した
         "outVal", "outValInp", "spawnVal",
         .. CvLockSet, .. CvLockSet.Select(n => n + "Sw"),
         "ownNegCandN", "ownNegCandSum", "capNegN", "capNegSum",
-        "cnMonths", "cnDesired", "cnBuilt", "cnLostChill", "cnLostAbsorb", "cnLostAll", "cnChillN", "cnSkipN",
+        "cnMonths", "cnDesired", "cnBuilt", "cnLostAbsorb", "cnSkipN",
     ];
     internal static readonly string CapvanHeaderText = "quarter\tyear\tnationUid\tnation\ttier\t" + string.Join('\t', CapvanColNames);
 
@@ -44,13 +44,13 @@ public static partial class Instruments
               CvHSum = 38, CvSAboveH = 39, CvSSmAboveH = 40, CvSwingN = 41, CvLockBudgetGate = 42,
               CvSigCellN = 43, CvSigSeats = 44, CvSigFill = 45, CvSigProfit = 46, CvSigWant = 47, CvSigNet = 48, CvSigBelowN = 49, CvStateNewN = 50,
               CvOut = 51, CvOutInp = 52, CvSpawn = 53, CvLk0 = 54, CvLkSw0 = 70, CvNegCandN = 86, CvNegCandSum = 87, CvCapNegN = 88, CvCapNegSum = 89,
-              CvCnMonths = 90, CvCnDesired = 91, CvCnBuilt = 92, CvCnLostChill = 93, CvCnLostAbsorb = 94, CvCnLostAll = 95, CvCnChillN = 96, CvCnSkipN = 97;
+              CvCnMonths = 90, CvCnDesired = 91, CvCnBuilt = 92, CvCnLostAbsorb = 93, CvCnSkipN = 94;
     static int CvLen => CapvanColNames.Length;
 
     sealed class CvWorld { public double[][] Acc = [new double[CapvanColNames.Length], new double[CapvanColNames.Length]]; public FactoryEquipment.SignalAcc[] Cells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length]; public readonly List<int> Touched = new(); }   // [0]＝本国格・[1]＝植民地格
     sealed class CvProd { public double ShRev, ShCost, BkRev, BkCost; public bool Any; public double SmPrev; public bool SInit, BuiltPrev, BuiltInit; public int StkRun; }   // SPrev・SmPrev・SInit＝(1757) 信号の前の月の控え（月の頭の読みで消さない）
     sealed class CvPend { public double Built, Cost; }
-    sealed class CvCn { public double PreChill = double.NaN, Desired, BudgetU, UnitMoney, Planned; public bool Ready; }   // (1920) c269cv：州×月の建設の望み・予算・冷えの前の予算（計器の中の控え＝シミュの状態ではない）
+    sealed class CvCn { public double PreChill = double.NaN, Desired, BudgetU, UnitMoney, Planned; public bool Ready; }   // (1920) c269cv：州×月の建設の望み・予算・投資の予算の行の値（PreChill＝今は予算と同じ値・有限かの確かめだけが読む。計器の中の控え＝シミュの状態ではない）
     sealed class CvSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, CvWorld> CvWorlds = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Producer, CvProd> CvProds = new();
@@ -80,7 +80,7 @@ public static partial class Instruments
         p.Built += builtUnits; p.Cost += cost;
     }
 
-    // (1920) c269cv (c)：投資の予算の行（冷えを掛ける前）→望みと予算（ConsRegion）→吸収の因子（ConsTerms・(1931) c272js 株式会社の因子を消した）の順に同じ州×月の値を受け、掛け算を 1 つずつ外した時の建った量（min(望み, 予算)）と比べる。
+    // (1920) c269cv (c)：投資の予算の行→望みと予算（ConsRegion）→吸収の因子（ConsTerms・(1931) c272js 株式会社の因子を消した）の順に同じ州×月の値を受け、吸収の掛け算を外した時の建った量（min(望み, 予算)）と比べる。
     internal static void CapvanBudget(World w, Region r, double budgetPreChill)
     {
         if (!Tg.Capvan || w.WarmupFrozen) return;
@@ -104,11 +104,8 @@ public static partial class Instruments
         double u = s.UnitMoney, d = s.Desired, bu = s.BudgetU, built = s.Planned, pre = s.PreChill / u;
         if (!(u > 0) || !double.IsFinite(d) || !double.IsFinite(bu) || !double.IsFinite(built)) { a[CvCnSkipN] += 1; return; }
         a[CvCnMonths] += 1; a[CvCnDesired] += d * u; a[CvCnBuilt] += built * u;
-        if (r.SeizureChill > 0) a[CvCnChillN] += 1;
         if (!double.IsFinite(pre) || !(absorb > 0) || !double.IsFinite(absorb)) { a[CvCnSkipN] += 1; return; }
-        a[CvCnLostChill] += (Math.Min(d, pre) - built) * u;
         a[CvCnLostAbsorb] += (Math.Min(d / absorb, bu) - built) * u;
-        a[CvCnLostAll] += (Math.Min(d / absorb, pre) - built) * u;   // (1931) c272js 株式会社の因子（列 cnLostJoint）を消した＝冷えと吸収の 2 つを外した時
     }
 
     /// <summary>(1920) c269cv 〈在庫あり〉＝投入のどれかが配り率 0 かつ州の在庫が正（既存の lockInputBlockedN と同じ式）。</summary>

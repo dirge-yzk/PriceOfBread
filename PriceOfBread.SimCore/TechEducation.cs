@@ -21,7 +21,6 @@ public static class TechEducation
     {
         double baseSpeed = w.WarmupFrozen ? 0 : LiteracyRate(w.EducationLaw);
         double motherLit = MotherLiteracyRatio(c, w.WomenWageRetention);
-        if (w.WomenEducationLaw) motherLit = Math.Min(1.0, motherLit * (1.0 + c.WomenEduLitBonus));
         if (baseSpeed > 0)
             foreach (var r in w.Regions)
             {
