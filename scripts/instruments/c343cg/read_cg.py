@@ -55,6 +55,10 @@ def load(d):
                 for k, x in zip(('貴族', '兵士', '聖職者', '教師', '使用人', '総人口', '年の名目 GDP', '国庫÷歳入（月）'), v): R[f'開幕 {k}', t][s] = fl(x)
     for y in YS:
         for s, v in R['十分の一税の受け取り（月）', y].items(): R['十分の一税の 1 人あたり（千人あたり・月）', y][s] = v / R['聖職者（千人）', y][s]
+    for y in YS:
+        for s, v in R['総人口（百万人）', y].items(): R['聖職者÷総人口（%）', y][s] = R['聖職者（千人）', y].get(s, float('nan')) / (v * 1e3) * 100
+    for t in ('built', 'opened'):
+        for s, v in R['開幕 総人口', t].items(): R['開幕 聖職者÷総人口（%）', t][s] = R['開幕 聖職者', t].get(s, float('nan')) / v * 100
     return R
 def st(d):
     v = [x for x in d.values() if x == x]
