@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 public static class LuxuryResidual
 {
     /// <summary>腕 luxnou だけ偽（使い残し U を足さない。ほかの項は同じ）。</summary>
-    public static readonly bool AddUnfilled = true;
+    public static readonly bool AddUnfilled = false;
 
     /// <summary>1 つの層の、贅沢の財を足し込む器。w＝λ＝1 の時の費用。r＝先月の届いた割合。</summary>
     public struct Basket
