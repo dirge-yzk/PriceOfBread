@@ -25,6 +25,7 @@ public static class EconomyStep
         public double[] InputCost = [], ProdW = [], EffNeed = [];
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[] SeatZero = [];   // (1842) c250rs 席 0 の再開の注文の元（1 席の能力×採算・生産者ごと・①の前に −1 へ戻す＝−1 は今の DesiredOutput を読む・月をまたいで持たない）
+        public double[] OneSeat = []; public bool[] BuildPick = [];   // 下見の腕：1 スロットの能力×採算（作り手ごと・①の前に 0 で全要素を書く）・埋まり 9 割以上で望みを出した工場の印（民間の望みの段が全要素を書く）
         public double[] SeatsAtPlan = [];   // (2139) c323uh 窓（①）で頭数を書いた席の道の工場の、その時の席の数（他は −1・月をまたいで持たない）＝締めの後の頭数の書き直しが読む
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
@@ -220,6 +221,7 @@ public static class EconomyStep
             s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.McOf = new double[np];   // (1575) S08-047
             s.SeatZero = new double[np];   // (1842) c250rs ①の前に −1 で全要素を書く＝消さない
+            s.OneSeat = new double[np]; s.BuildPick = new bool[np];   // 下見の腕（使う前に全要素を書く＝消さない）
             s.SeatsAtPlan = new double[np];   // (2139) c323uh 同上（①の前に −1）
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
@@ -837,6 +839,7 @@ public static class EconomyStep
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
+        var oneSeat = scratch.OneSeat; System.Array.Clear(oneSeat, 0, np);   // 下見の腕：①を通らない作り手（眠り・倒産）は 0
         var seatsAtPlan = scratch.SeatsAtPlan; System.Array.Fill(seatsAtPlan, -1.0, 0, np);   // (2139) c323uh 窓で頭数を書かない作り手（眠り・倒産・席の道でない）は −1＝締めの後に書き直さない
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
@@ -936,6 +939,7 @@ public static class EconomyStep
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
+            if (FactoryEquipment.Eligible(s)) oneSeat[pi] = OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // 下見の腕：1 スロット建てた時の作る量（置く前の州も）
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
             produced[s.GoodId] += s.MadeOutput;   // (b1219 board2 L1) 作る量の見込み（計画×前の月の充足）の和・旧＝計画の和（清算の前の読み手＝原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む・(2061) c303lb 線 B は計画のまま残す）
             if (s.Inputs.Count == 0)
@@ -997,26 +1001,22 @@ public static class EconomyStep
             double budget = coef.IndInvestmentFrac.Close(Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value));   // (1408) 項 5：型のまま読む（旧 .Value*）
             if (Instruments.On && world is not null) Instruments.InvfinBudget(world, region, budget);   // (1472) invfinr_s
             // 〔履歴 EconomyStep.cs#146〕＝無補償で工場を取られた資本家が次の投資を控える掛け算は消した（(2220) c342lf・取られた分は貯蓄の減りとして予算に出る）。
-            // 収益駆動の投資：工業化の限界収益（飽和カーブの傾き＝逓減）が資本コストを上回る限り投資する。〔履歴 EconomyStep.cs#147〕
-            var (sat, grossReturn, hurdle) = InvestmentReturn(region, coef);
-            // クラウディングアウト（金利チャネル）：政府の借入で上がった国債金利プレミアムが民間投資のハードルを上げる ＝高債務国ほど民間投資が締め出され工業化が鈍る（資本希少国で強く・金本位の信用国は弱い＝条件付き）。〔履歴 EconomyStep.cs#148〕
-            double netReturn = grossReturn - hurdle;
-            // (1931) c272js 株式会社の 1.6 倍を消した（行と制度の分野ごと・台帳 A078）〔履歴 EconomyStep.cs#149〕
-            double desiredGrowth = coef.IndInvestmentSpeed * Math.Max(0, netReturn);
-            // 金と機械は輸入で手に入るが、据えて動かすには読める技師と自由な情報流通が要る（洋務運動＝輸入した最新機械が   動かなかった）。〔履歴 EconomyStep.cs#150〕
-            double privateAbsorb = 1.0;   // 計器（Instruments.ConsTerms）へ渡す吸収の因子＝本体が掛けた値そのもの（計器の中で計算し直さない・world=null なら 1.0＝掛けない）
-            if (world is not null)
-            {
-                double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef);
-                privateAbsorb = 1.0 + (pabs - 1.0);
-                desiredGrowth *= privateAbsorb;
+            // 下見の腕 profit（丙）：望み＝D。行き先は今の重みのまま（切り分け用で採る形ではない）
+            //   D＝δ÷(h＋δ)×Σ(民間の取り分×max(0, 前の月の儲け)＋1 スロットに足りない分×1 スロット建てた時の儲け)。h＝国債の利回りの月の率・δ＝スロットの傷みの率。設計 root1223_privinvest.md §2-1。
+            double hMonth = Calendar.PerYearToPerMonth((world?.GovBondRatePerYear ?? coef.BondBaseRatePerYear).Value);
+            var bm = FactoryEquipment.PrivateBuildMoney(region, hMonth, coef.IndDepreciation, gateOf, oneSeat, mcOf, scratch.BuildPick);
+            if (costL is not null) costL[CostLedger.RecipeEquipmentScans] += np;
+            double desiredMoney = bm.All;
+            privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // 工業化度の書き手（決済の privateIndGain）だけが読む〔履歴 EconomyStep.cs#151〕
+            double unitMoney = buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
+            construction = Math.Min(desiredMoney, budget) / unitMoney;   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
+            if (Instruments.On && world is not null)
+            {   // 計器の列の中身（この腕だけ）：nation_s の constructionMarginalGainMean＝望みのうち見積もりの額・constructionHurdleMean＝埋まり 9 割以上の工場だけで数えた望み／
+                //   fslot_s の grossMean＝全部の工場で数えた望み D・hurdleMean＝埋まり 9 割以上の工場が無い州の D。どれも州×月の平均（お金・月）。
+                Instruments.Construction(world, desiredMoney / unitMoney, budget / unitMoney, bm.AllEstimate, bm.Full, unitMoney, construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
+                Instruments.ConsRegion(world, region, desiredMoney / unitMoney, budget / unitMoney, unitMoney, construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
+                Instruments.ConsTerms(world, region, bm.All, 1.0, bm.Full > 0 ? 0.0 : bm.All, desiredMoney, 1.0, desiredMoney / unitMoney, unitMoney);   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             }
-            if (FactoryEquipment.SeesVacancy(coef, region)) desiredGrowth *= FactoryEquipment.Occupancy(region, costL);   // (1614) 旗 BuildSeesVacancy：望みを州の埋まり o（Σ注入された人数÷Σ席・o≦1 は式から）で縮める
-            privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // privateIndPerConstruction〔履歴 EconomyStep.cs#151〕
-            construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
-            if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
-            if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -2469,6 +2469,12 @@ public static class EconomyStep
     internal static double SeatZeroOrderBase(Producer s, bool slotsOn, double gate, double boost, double profitFactor)
     {
         if (!slotsOn || s.Scale != 0 || !FactoryEquipment.Eligible(s) || !(gate > 0) || s.Bankrupt || SeatZeroOrderOffForTest) return -1.0;   // 安い判定を先に・試験の口は末尾（腕の前の反証役の低）
+        return OneSeatOutput(s, boost, profitFactor);
+    }
+
+    /// <summary>1 スロットの能力（λ0÷素の l×その月の倍率）×採算＝再開の注文と、民間の望みの〈1 スロット建てた時の儲け〉が読む 1 本の式。倍率か採算が NaN・非正・無限なら 0。</summary>
+    internal static double OneSeatOutput(Producer s, double boost, double profitFactor)
+    {
         double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }

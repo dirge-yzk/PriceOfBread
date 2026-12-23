@@ -132,6 +132,43 @@ internal static class FactoryEquipment
         return given;
     }
 
+    /// <summary>下見の腕：埋まりがこれ以上の工場を〈満席〉と読む境（切り分け用＝採る形では使わない）。</summary>
+    private const double FullSeatFill = 0.9;
+
+    /// <summary>民間の建設の望み（月のお金）。All＝全部の工場・Full＝埋まり <see cref="FullSeatFill"/> 以上の工場だけ・…Estimate＝そのうち 1 スロットに足りない分の見積もり。</summary>
+    internal readonly record struct BuildMoney(double All, double AllEstimate, double Full, double FullEstimate);
+
+    /// <summary>民間の建設の望み D＝δ÷(h＋δ)×Σ(民間の取り分×max(0, 前の月の売上−費用)＋(1−スロット)×1 スロット建てた時の儲け)。設計 root1223_privinvest.md §2-1（丙）。
+    /// 数える工場＝席の配りの候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。1 以上なら見積もりは足さない。
+    /// 1 スロット建てた時の儲け＝(値段−mc)×<paramref name="oneSeat"/>（能力×採算・採算は値段が mc 以下なら 0）。どの比べも否定形＝NaN は足さない側。
+    /// <paramref name="pick"/> には〈埋まり 9 割以上で、望みを出した〉工場の印を書く（スロット 0 の工場は <see cref="FillOf"/> が 1＝空きの席が無い側）。</summary>
+    internal static BuildMoney PrivateBuildMoney(Region r, double hMonth, double dep, double[] gate, double[] oneSeat, double[] mc, bool[] pick)
+    {
+        var ps = r.Producers;
+        double all = 0, allEst = 0, full = 0, fullEst = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            pick[i] = false;
+            if (!Eligible(s) || s.Bankrupt || !(gate[i] > 0)) continue;
+            double profit = s.LastRevenue - s.LastCost;
+            double got = profit > 0 ? (1.0 - World.StateProfitShare(s)) * profit : 0.0;
+            double seats = r.SlotsPlaced ? s.Scale : s.HeadsLastMonth > 0 ? HeadSeats(s) : 0.0;
+            double est = 0.0;
+            if (seats < 1.0)
+            {
+                double one = (r.Markets[s.GoodId].Price - mc[i]) * oneSeat[i];
+                if (one > 0) est = (1.0 - seats) * one;
+            }
+            if (!(got + est > 0)) continue;
+            all += got; allEst += est;
+            if (!(FillOf(s) >= FullSeatFill)) continue;
+            pick[i] = true; full += got; fullEst += est;
+        }
+        double k = hMonth + dep > 0 ? dep / (hMonth + dep) : 0.0;
+        return new BuildMoney(k * (all + allEst), k * allEst, k * (full + fullEst), k * fullEst);
+    }
+
     /// <summary>(2143) c324sw 席の配りの重み＝儲け SmoothedMargin×届いた比の多くて 1 回の読み（稼働 1 以上で FillOf＝1 の端は比を読まない）。席が正の工場は埋まり <see cref="FillOf"/>（産出×前の月の比÷能力＝比を既に含む）、
     /// 席 0 の工場（FillOf が 1 を返す側）は前の月の比 LastInputFill。旧の形は席が正の工場にも LastInputFill を掛け直していた（同じ比の 3 回目の読み＝二重計上・root1221_window.md 問い 2）。
     /// 旧の vac の引数（置いていない州では埋まりを掛けない枝）は本体の呼びで常に真だった（呼びは EconomyStep の SlotsActive の時だけ）＝枝ごと消した。</summary>
