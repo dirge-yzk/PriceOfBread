@@ -1,0 +1,1 @@
+rc=1 sec=1132 cores=4 mem=15GB
