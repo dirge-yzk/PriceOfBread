@@ -381,6 +381,23 @@ public class MerchantBillTests
     }
 
     [Fact]
+    public void G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない()
+    {
+        double Stay(double e, double sav, double debt)
+        {
+            var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
+            var c = w.Coef; var off = new RatePerQuarter(0);
+            c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
+            c.PettyEntryRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            Meritocracy.Step(w, c);
+            return r.Pops[r.InvestorPopIndex].Size;
+        }
+        double plain = Stay(100, 20, 0), billed = Stay(160, 80, 60), gross = Stay(160, 20, 0);
+        Assert.True(plain < 10 && Math.Abs(plain - gross) > 1e-6, $"前提が崩れた：資本家の転落が稼ぎで変わらない（{plain}・{gross}）");
+        Is(plain, billed, "資本家の残り（手取り 100・純資産 20 は同じ）", 1e-9);
+    }
+
+    [Fact]
     public void G10_次の月に税と主食が読む稼ぎは手取りで赤字の月の所得税は0()
     {
         double Tax(double sell, double owe, out double last)
