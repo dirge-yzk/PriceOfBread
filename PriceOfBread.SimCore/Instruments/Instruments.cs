@@ -104,7 +104,7 @@ public static partial class Instruments
         public readonly List<string> WheelGoods = new(), FacStartedGoods = new();   // 食い違いの財の名前（「投げ売り:」「補助:」を前置）・着工した財の名前
         // BondMonths〔履歴 Instruments.cs#27〕
         public int BondMonths;
-        public double BondBase, BondDebt, BondFisher, BondDistrust, BondPolicy, BondGold, BondRepr, BondClamp, BondRate, BondDebtRatio, BondConvMul, BondReprMul;
+        public double BondBase, BondDebt, BondFisher, BondDistrust, BondPolicy, BondClamp, BondRate, BondDebtRatio;
         // AdminClaims〔履歴 Instruments.cs#28〕
         public readonly Dictionary<Region, double> AdminClaims = new();
         public double BudClaim, BudNeedB, BudMinB, BudNeedP, BudMinP; public int BudOverRegions;
@@ -382,12 +382,12 @@ public static partial class Instruments
     /// <summary>
     /// 項は w.Explain の "BondRate" の各項と同じ式（Explain は立てない＝全域の Explain 経路を動かさない）。〔履歴 Instruments.cs#124〕
     /// </summary>
-    internal static void BondRate(World w, double baseTerm, double debtTerm, double fisherTerm, double distrustTerm, double policyTerm, double goldMemo, double reprTerm, double clampTerm, double debtRatio, double convMul, double reprMul)
+    internal static void BondRate(World w, double baseTerm, double debtTerm, double fisherTerm, double distrustTerm, double policyTerm, double clampTerm, double debtRatio)
     {
         if (w.WarmupFrozen) return;
         var st = S(w);
         st.BondMonths++; st.BondBase += baseTerm; st.BondDebt += debtTerm; st.BondFisher += fisherTerm; st.BondDistrust += distrustTerm; st.BondPolicy += policyTerm;
-        st.BondGold += goldMemo; st.BondRepr += reprTerm; st.BondClamp += clampTerm; st.BondRate += w.GovBondRatePerYear.Value; st.BondDebtRatio += debtRatio; st.BondConvMul += convMul; st.BondReprMul += reprMul;
+        st.BondClamp += clampTerm; st.BondRate += w.GovBondRatePerYear.Value; st.BondDebtRatio += debtRatio;
     }
 
     /// <summary>
@@ -870,7 +870,7 @@ public static partial class Instruments
         st.DecAtWar = st.DecMobilized = st.DecOpen = st.DecTarget = st.DecEnforced = -1; st.DecPicked = 0;
         st.FsRun = st.FsSeenMismatch = st.FsFired = st.FsFiredMismatch = st.FsFiredOver = 0; st.WheelGoods.Clear(); st.FacStartedGoods.Clear();   // FsRun〔履歴 Instruments.cs#164〕
         // BondMonths〔履歴 Instruments.cs#165〕
-        st.BondMonths = 0; st.BondBase = st.BondDebt = st.BondFisher = st.BondDistrust = st.BondPolicy = st.BondGold = st.BondRepr = st.BondClamp = st.BondRate = st.BondDebtRatio = st.BondConvMul = st.BondReprMul = 0;
+        st.BondMonths = 0; st.BondBase = st.BondDebt = st.BondFisher = st.BondDistrust = st.BondPolicy = st.BondClamp = st.BondRate = st.BondDebtRatio = 0;
         st.QAdmClaim = st.QAdmNeedB = st.QAdmMinB = st.QAdmNeedP = st.QAdmMinP = st.QCfBorrowed = 0; st.QAdmOverRegionMonths = st.QCfShortMonths = st.QCfRBelow1Months = st.QCfObs = 0;
         st.QCapPaid = st.QCapPopK = 0; Array.Clear(st.QCapBoundPaid); Array.Clear(st.QCapCut); Array.Clear(st.QCapBoundPopK);
         st.FactorySold = 0; st.MonoBefore = st.MonoTarget = -1; st.FiscalStressAtDecision = double.NaN; st.PushBurden = st.PushP = st.PushU = double.NaN; st.PushHit = 0;
@@ -2305,9 +2305,9 @@ public static partial class Instruments
         double bm = st.BondMonths > 0 ? st.BondMonths : double.NaN, m = st.AdmMonths > 0 ? st.AdmMonths : double.NaN;
         N("bondMonthsCount", st.BondMonths);
         C("bondRateMeanPerYear", st.BondRate / bm); C("bondBaseTermPerYear", st.BondBase / bm); C("bondDebtTermPerYear", st.BondDebt / bm); C("bondInflationExpectationTermPerYear", st.BondFisher / bm);
-        C("bondDistrustTermPerYear", st.BondDistrust / bm); C("bondPolicyRateTermPerYear", st.BondPolicy / bm); C("bondGoldDiscountMemoPerYear", st.BondGold / bm);
-        C("bondRepresentationTermPerYear", st.BondRepr / bm); C("bondClampTermPerYear", st.BondClamp / bm);
-        C("bondDebtToGdpYearMeanRatio", st.BondDebtRatio / bm); C("bondConvertibilityDiscountMeanFactor", st.BondConvMul / bm); C("bondRepresentationDiscountMeanFactor", st.BondReprMul / bm);
+        C("bondDistrustTermPerYear", st.BondDistrust / bm); C("bondPolicyRateTermPerYear", st.BondPolicy / bm);
+        C("bondClampTermPerYear", st.BondClamp / bm);
+        C("bondDebtToGdpYearMeanRatio", st.BondDebtRatio / bm);
         C("adminNeedAtBudgetPerMonth", st.QAdmNeedB / m); C("adminClaimCappedAtBudgetPerMonth", st.QAdmMinB / m); C("adminNeedAtPurchasePerMonth", st.QAdmNeedP / m); C("adminClaimCappedAtPurchasePerMonth", st.QAdmMinP / m);
         N("adminOverNeedRegionMonthsCount", st.QAdmOverRegionMonths);
         N("adminCfObservedMonths", st.QCfObs); N("adminCfShortMonthsCount", st.QCfShortMonths); C("adminCfBorrowedMeanPerMonth", st.QCfBorrowed / m); N("adminCfRBelow1MonthsCount", st.QCfRBelow1Months);

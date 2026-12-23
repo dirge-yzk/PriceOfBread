@@ -12,6 +12,7 @@ public sealed class World
     {
         Regions = regions;
         Coef = coef;
+        GovBondRatePerYear = GovAvgCouponPerYear = coef.BondBaseRatePerYear;   // 開幕の国債の金利と既往債のクーポン＝基礎金利
     }
 
     // SaveGame の欠落フィールド既定値ドナー専用（無引数・宣言初期値だけを得るためのフィールド初期化子を走らせる。
@@ -787,8 +788,8 @@ public sealed class World
 
     // P8 天命（0..1・0.5=中立・−1=未捕捉センチネル）：民の統治パフォーマンス評価EMA。旗は無く、Politics.cs の天命の段が毎回 −1 を 0.5 へ置く（−1 のまま残らない）
     public double DynasticMandate { get; internal set; } = -1;
-    public RatePerYear GovBondRatePerYear { get; internal set; } = new(0.04);   // 国債金利（債務/GDP＋買い手希少で上昇）＝毎月再計算の「市場利回り」
-    public RatePerYear GovAvgCouponPerYear { get; internal set; } = new(0.04);   // R9：既往債の残高加重平均クーポン（発行時金利で固定）。利払いはこれで計算。BondRolloverFracPerMonth=1で毎月GovBondRatePerYearへ乗換＝浮動永久債（現行と厳密一致）・<1で満期ラグ＝金利変動が既存ストックへ即時波及しない（英1815高債務→1821金本位復帰の史実）。貨幣に触れない名目ヴェール＝保存則非算入
+    public RatePerYear GovBondRatePerYear { get; internal set; }   // 国債金利（債務/GDP＋買い手希少で上昇）＝毎月再計算の「市場利回り」
+    public RatePerYear GovAvgCouponPerYear { get; internal set; }   // R9：既往債の残高加重平均クーポン（発行時金利で固定）。利払いはこれで計算。BondRolloverFracPerMonth=1で毎月GovBondRatePerYearへ乗換＝浮動永久債（現行と厳密一致）・<1で満期ラグ＝金利変動が既存ストックへ即時波及しない（英1815高債務→1821金本位復帰の史実）。貨幣に触れない名目ヴェール＝保存則非算入
     /// <summary>
     /// クーポン固定の永久債は価格∝1/利回り＝**利回り上昇で価格暴落**＝信認シグナル。〔履歴 World.cs#160〕
     /// </summary>

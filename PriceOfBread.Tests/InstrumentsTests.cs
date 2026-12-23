@@ -621,9 +621,9 @@ public class InstrumentsTests
 
     private static double SumCols(string[] h, string[] r, params string[] names) => names.Sum(n => Col(h, r, n));
 
-    /// <summary>国債金利の内訳：基礎＋債務比＋期待インフレ＋信認の喪失＋政策金利（各々兌換割引ずみ）＋議会の信認割引＋上限クランプ＝金利。
+    /// <summary>国債金利の内訳：基礎＋債務比＋期待インフレ＋信認の喪失＋政策金利＋上限クランプ＝金利。
     /// 期待値は独立の経路（fiscal_s の月ごとの <c>govBondRatePerYear</c>＝MonthClose が読む国の金利そのもの）から作る＝内訳の和が金利に閉じることと、四半期平均が月の平均に合うこと。
-    /// 対照＝債務比の項と議会の割引（負）が1度は立つ。</summary>
+    /// 対照＝債務比の項と期待インフレの項が1度は立つ。(2232) 消した割引の 4 列は表に無い。</summary>
     [Fact]
     public void 国債金利の内訳が閉じて月の金利の平均に合う()
     {
@@ -636,19 +636,19 @@ public class InstrumentsTests
             var (nh, nr) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
             var (fh, fr) = Table(System.IO.Path.Combine(dir, "fiscal_s1789.tsv"));
             Assert.All(nr, r => Assert.Equal(nh.Length, r.Length));
-            string[] terms = ["bondBaseTermPerYear", "bondDebtTermPerYear", "bondInflationExpectationTermPerYear", "bondDistrustTermPerYear", "bondPolicyRateTermPerYear", "bondRepresentationTermPerYear", "bondClampTermPerYear"];
-            int rows = 0, debtSeen = 0, reprSeen = 0; var ff = FirstFourNames(dir);   // (989) B12
+            string[] terms = ["bondBaseTermPerYear", "bondDebtTermPerYear", "bondInflationExpectationTermPerYear", "bondDistrustTermPerYear", "bondPolicyRateTermPerYear", "bondClampTermPerYear"];
+            foreach (var gone in new[] { "bondGoldDiscountMemoPerYear", "bondRepresentationTermPerYear", "bondConvertibilityDiscountMeanFactor", "bondRepresentationDiscountMeanFactor" }) Assert.DoesNotContain(gone, nh);
+            int rows = 0, debtSeen = 0, fisherSeen = 0; var ff = FirstFourNames(dir);   // (989) B12
             foreach (var r in nr)
             {
                 if (Col(nh, r, "bondMonthsCount") == 0) continue;
                 double rate = Col(nh, r, "bondRateMeanPerYear"), sum = SumCols(nh, r, terms);
                 Assert.True(Math.Abs(rate - sum) <= 1e-12 + 1e-9 * Math.Abs(rate), $"内訳の和 {sum:G10} が金利 {rate:G10} に閉じない（{r[Array.IndexOf(nh, "nation")]} q{r[0]}）");
-                Assert.InRange(Col(nh, r, "bondConvertibilityDiscountMeanFactor"), 0.0, 1.0 + 1e-12);
                 if (ff.Contains(r[Array.IndexOf(nh, "nation")])) rows++;   // (989) B12
-                if (Col(nh, r, "bondDebtTermPerYear") > 0) debtSeen++; if (Col(nh, r, "bondRepresentationTermPerYear") < 0) reprSeen++;
+                if (Col(nh, r, "bondDebtTermPerYear") > 0) debtSeen++; if (Col(nh, r, "bondInflationExpectationTermPerYear") != 0) fisherSeen++;
             }
             Assert.True(rows >= 4 * (Quarters - 1), $"内訳の行が少ない（{rows}）");
-            Assert.True(debtSeen > 0 && reprSeen > 0, "対照：債務比の項と議会の割引が1度も立たない＝この盤面では内訳を測れていない");
+            Assert.True(debtSeen > 0 && fisherSeen > 0, "対照：債務比の項と期待インフレの項が1度も立たない＝この盤面では内訳を測れていない");
             // 月の金利の平均（fiscal_s）：国ごとに最初の行の月番号から3行ずつ＝四半期（1四半期目は最初の月の行が無い）→ q≥1 を突き合わせる
             int mi = Array.IndexOf(fh, "monthIndex"), ni = Array.IndexOf(fh, "nation");
             int checkedQ = 0;

@@ -248,7 +248,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CapitalDividendRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalFlightRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "FiatIssueFrac", typeof(Share)),
-        (typeof(Coefficients), "BondRateRepresentationDiscount", typeof(Share)),
         (typeof(Coefficients), "PreTightenHeatFrac", typeof(Share)),
         (typeof(Coefficients), "CurrencyHoldingRatio", typeof(Share)),
         (typeof(Coefficients), "PublicEduFundingShare", typeof(Share)),
@@ -640,7 +639,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで金融財政の係数の欄が残る()
     {
-        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
+        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("FiatIssueFrac", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < fields.Length; k++)

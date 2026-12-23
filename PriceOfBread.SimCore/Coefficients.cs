@@ -94,8 +94,8 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public Share BondAppetite = new(0.15);           // 資本家の余剰貯蓄のうち国債購入に回る割合（工場投資と食い合う＝クラウディングアウト）
     public Share ForeignBondCapacity = new(0.05);    // 海外債は対外資本流入（保存＝BaseMoney+CumulativeTradeFlow同時）
     public RatePerMonth BondRolloverFracPerMonth = new(0.01);       // 旧1.0=永久/浮動（金利変動が全ストックへ即時波及＝英3%コンソルの固定クーポンが再現不能）
-    public RatePerYear BondBaseRatePerYear = new(0.04);           // 国債の基礎金利
-    public double BondRateDebtScale = 0.018;     // 金利上昇＝×(債務/年名目GDP)
+    public RatePerYear BondBaseRatePerYear = new(0.024);          // 国債の基礎金利（兌換の割引 0.6 を掛けていた 0.04 を、割引の無い式へ解き直した (2232)）
+    public double BondRateDebtScale = 0.0108;    // 金利上昇＝×(債務/年名目GDP)。英のコンソル：債務が年 GDP の 2.5 倍で 0.024＋0.027＝約 5%
     public RatePerMonth BondRepayFracPerMonth = Calendar.PerYearToPerMonth(new RatePerYear(0.01));   // 月に国庫の余剰から返す国債の割合（減債基金）
     public RatioToGdpYear AusterityStartDebt = new(0.3);      // 債務÷年名目GDP がこれ超で緊縮開始（借金がかさむほど弱者救済を削り逆進課税を上げる＝赤字を貸し手に響かない形で閉じる負のフィードバック）
     public RatioToGdpYear AusterityRange = new(0.7);          // ここ幅で緊縮が0→満額（債務÷年名目GDP = Start+Range＝1.0 で弱者救済ゼロ・逆進課税が最大上乗せ）

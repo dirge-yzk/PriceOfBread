@@ -5,7 +5,6 @@ namespace PriceOfBread.SimCore;
 public sealed partial class Coefficients
 {
     // ===== 補助・金本位・政体の押し付け・輸送・疫病・軍需・海軍・清算 =====
-    public Share BondRateRepresentationDiscount = new(0.1);   // 議会統制力の連続量へ改修して再点火（旧・政体ラベル二値0.2は2026-07-25差し戻し＝DebtGdp年換算フリップで再挑戦解禁の記録どおり）
     public double GoldRejoinCoverMargin = 1.3;      // 再加盟のカバー率の余裕（シュミットトリガー＝境界チャタリング防止）
     public double GoldCoverCreditRestraint = 0.5;   // 金本位国のカバー率防衛＝coverageが床(GoldCoverMin×(1+これ))未満で与信上限を比例縮小（1890年代バンクレート防衛の与信面＝兌換を守るため信用を絞る・与信↓→BroadMoney↓→coverage回復の負帰還）
     public double CivilWarEconomyDisruption = 0.2;  // 内戦中の実効生産性×(1−これ)（流通麻痺・徴発・戦場化・労働の逃散）

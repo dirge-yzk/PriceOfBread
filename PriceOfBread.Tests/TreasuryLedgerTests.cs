@@ -454,14 +454,13 @@ public class TreasuryLedgerTests
         Assert.True(System.Math.Abs(rF - expect) <= 1e-9, $"r {rF:F6} ≠ (払える額＋切り下げ)÷請求 {expect:F6}（G の r {rG:F6}）");
         Assert.True(rF > rG, "切り下げた金がその月の支払いに使われていない");
         // ③ その月の国債の金利に、この月の切り下げの速さ（×12÷年名目GDP）が信認の喪失として乗る（2026-09-29＝月次決算が月末の Fiscal.Step へこの月の切り下げを渡す）。
-        //   H との差＝BondRateDistrustScale×速さ×兌換の割引×議会の割引（(2175) 比べる相手は G から H へ＝G は兌換 1 で割引が違うため。旧の注：G は同じ月に未払いの利子が元本へ入った分だけ債務比が大きい＝その差は桁違いに小さい）。
+        //   H との差＝BondRateDistrustScale×速さ（(2232) 兌換と議会の割引は消した。(2175) 比べる相手は H。旧の注：G は同じ月に未払いの利子が元本へ入った分だけ債務比が大きい＝その差は桁違いに小さい）。
         //   突然変異：月次決算が切り下げを渡さない（0）→赤。
         double speed = Calendar.PerMonthToPerYear(dev) / Calendar.PerMonthToPerYear(wf.NominalGdpPerMonth).Value;
-        double disc = (1.0 - conv * (1.0 - wf.Coef.GoldStandardRateDiscount)) * (1.0 - wf.Coef.BondRateRepresentationDiscount.Value * PoliticalQuantities.Clamp01(wf.ParliamentControl));
-        double want = wf.Coef.BondRateDistrustScale * speed * disc;
-        double got = (wf.GovBondRatePerYear - wh.GovBondRatePerYear).Value;   // F−H＝切り下げの額も債務も割引も同じ・差は信認の喪失の項だけ（G は兌換 1 の割引が混じるので使わない）
+        double want = wf.Coef.BondRateDistrustScale * speed;
+        double got = (wf.GovBondRatePerYear - wh.GovBondRatePerYear).Value;   // F−H＝切り下げの額も債務も同じ・差は信認の喪失の項だけ
         Assert.True(want > 1e-4 && wf.GovBondRatePerYear < wf.Coef.BondRateMaxPerYear, $"前提：信認の喪失の上乗せ {want:E3} が立たないか上限に張り付いた（{wf.GovBondRatePerYear:F4}）");
-        Assert.True(System.Math.Abs(got - want) <= 0.02 * want, $"切り下げた月の金利の上乗せ {got:E4} ≠ 0.5×速さ×割引 {want:E4}（月次決算が切り下げの額を渡していない）");
+        Assert.True(System.Math.Abs(got - want) <= 0.02 * want, $"切り下げた月の金利の上乗せ {got:E4} ≠ 0.5×速さ {want:E4}（月次決算が切り下げの額を渡していない）");
     }
 
     /// <summary>★借りられる月は切り下げない＝払える額の中身の順は 税・歳入→借入→それでも足りない分だけ切り下げ（作者裁定 2026-09-28 (b)「切り下げは借りられないとき（上限・冷却中）だけ」）。
