@@ -37,8 +37,8 @@ public sealed partial class Coefficients
     public double DomesticServiceIncomeFactorExponent = 2;
     public Share CurrencyHoldingRatio = new(0.1);   // 経6（流通現金）：家計・企業の手元現金退蔵比率
     public double HoardPanicWeight = 1.0;       // 信用崩壊時の退蔵増幅（Confidence=0で退蔵率が2倍＝準備がさらに1割減る）
-    public double WageClampMin = 0.3;   // 経12：賃金/役務の床＝WageClampMin×(参照価格×物価水準)
-    public double WageClampMax = 3.0;   // 経12：賃金/役務の天井＝WageClampMax×(参照価格×物価水準)
+    public double WageClampMin = 0.3;   // 経12：賃金/役務の床＝WageClampMin×(参照価格×物価水準)・家事奉仕は財の側の PriceFloorFactor を読む
+    public double WageClampMax = 3.0;   // 経12：賃金/役務の天井＝WageClampMax×(参照価格×物価水準)・家事奉仕は財の側の PriceCeilFactor を読む
     public double WarFarmOutputDamage = 0.3;      // 戦争→飢饉→政変の連鎖
     public double WarLivestockRequisition = 0.03; // 回復は既存のRGO供給弾力（年単位）から自然に出る＝回復コードなし（鉱脈在庫と同じ思想）
     public double WarLivestockOutputDamage = 0.5; // 05-A：畜産(19)は重め＝役畜・軍馬の徴発が市場価格経由で農業を締める

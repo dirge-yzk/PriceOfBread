@@ -41,7 +41,6 @@ public static class MarketFlow
         double lnCeilWage = DetMath.Log(effWageMax);
         double lnFloorWage = -DetMath.Log(coef.WageClampMin);
         bool closedGoods = h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps;
-        bool closedWage = h > 1 && lnFloorWage > Eps && lnCeilWage > Eps;
         long nSteps = 0, nClosedL = 0, nClosedG = 0, nClosedS = 0, nClosedP = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
         long kLabor = 0, kSvcD = 0, kGoodsD = 0, kRunL = 0, kRunS = 0, kRunG = 0;
         bool insOn = Instruments.On;
@@ -123,14 +122,18 @@ public static class MarketFlow
                 }
                 else
                 {
+                    // 〔例外 ⑧ A133〕家事奉仕だけは財の側の広い帯（止まる所は供給 0 で参照の約 21.8 倍）。買い手が全て家計で、値段が上がれば欲しい量が減る。供給 0 の役務の値段を決める形ができたら消す〈AI の推奨・確認待ち〉
+                    bool wide = gi == Catalog.DomesticServiceId;
+                    double lnFloorSvc = wide ? lnFloorGoods : lnFloorWage, lnCeilSvc = wide ? lnCeilGoods : lnCeilWage;
+                    bool closedSvc = h > 1 && lnFloorSvc > Eps && lnCeilSvc > Eps;
                     double P0 = m.Price;
-                    if (closedWage)
+                    if (closedSvc)
                     {
-                        double t0 = BandT(P0, wrp, lnFloorWage, lnCeilWage, out _, out _);
+                        double t0 = BandT(P0, wrp, lnFloorSvc, lnCeilSvc, out _, out _);
                         if (System.Math.Abs(t0) < InnerT)
                         {
                             double g1 = 1 + adj;
-                            double tp = BandT(P0 * DetMath.Pow(g1, h), wrp, lnFloorWage, lnCeilWage, out double lp, out _);
+                            double tp = BandT(P0 * DetMath.Pow(g1, h), wrp, lnFloorSvc, lnCeilSvc, out double lp, out _);
                             if (g1 > 0 && System.Math.Abs(tp) < InnerT)
                             {
                                 m.Price = wrp * DetMath.Exp(lp * SoftT(tp, k, h));
@@ -144,7 +147,7 @@ public static class MarketFlow
                     }
                     else if (h == 1) nStep1++;
                     else nHard++;
-                    if (closedWage && ServiceClosed(P0, wrp, adj, lnFloorWage, lnCeilWage, k, h, out double psc, coef.ServiceClosedMaxCurv))
+                    if (closedSvc && ServiceClosed(P0, wrp, adj, lnFloorSvc, lnCeilSvc, k, h, out double psc, coef.ServiceClosedMaxCurv))
                     {
                         m.Price = psc;
                         nClosedS++;
@@ -155,7 +158,7 @@ public static class MarketFlow
                     while (run < h)
                     {
                         run++;
-                        double p1 = SoftBandLn(P * (1 + adj), wrp, lnFloorWage, lnCeilWage, k);
+                        double p1 = SoftBandLn(P * (1 + adj), wrp, lnFloorSvc, lnCeilSvc, k);
                         bool still = Same(p1, P);
                         P = p1;
                         if (still) break;
