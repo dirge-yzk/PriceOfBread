@@ -2080,7 +2080,6 @@ public sealed class World
         for (int ri = 0; ri < Regions.Count; ri++)
         {
             var r = Regions[ri];
-            if (r.SeizureChill > 0) r.SeizureChill = Math.Max(0, r.SeizureChill * (1.0 - Coef.SeizureChillDecay));
             bool anyNat = seize && r.NationalizedMask != 0;
             foreach (var p in r.Producers)
             {
@@ -2140,8 +2139,6 @@ public sealed class World
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
         p.StateTarget = Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced));   // 接収した持分をカウンターが売り戻さず端数も建てない（(1961) 合わせ直しと同じ切り捨ての棟＝1 棟に満たない接収は目標 0 のまま＝国有化法の対象は CanSellFactory が売りを拒む＝同じ月の建て足しも払い下げの輪も起きない）
-        double share = take / p.Scale;
-        r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }
 
     /// <summary>

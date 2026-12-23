@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// ★(707) 線 u4z：資本の U4 の段0 の表（<c>consf_s</c>・読むだけの計器・恒等）の番人。
 /// ①手で確かめる：<see cref="Instruments.U4Decide"/>・<see cref="Instruments.U4Paid"/>・<see cref="Instruments.U4ConsStash"/> を選んだ入力で呼び、
-///   今の規則の切り・流れの影〈max(0, 前月の所得−前月の消費の支払い)×(1−接収の萎縮)〉・投資家 POP の添字が替わった月・振動の和を、テストの中で手で書いた数（リテラル）と比べる（計器の式を再利用しない）。
+///   今の規則の切り・流れの影〈max(0, 前月の所得−前月の消費の支払い)〉・投資家 POP の添字が替わった月・振動の和を、テストの中で手で書いた数（リテラル）と比べる（計器の式を再利用しない）。
 /// ②走らせて確かめる：4 国 20 四半期を計器つきで回し、consf_s の今の規則の列（判定の数・希望・予算・計画・支払い・建った束）を、別の積み（(289) の cons_s の州の行）の和と G10 の丸めの上限で突き合わせる。
 ///   対照＝流れの影が立った州×月・振動の州×月・消費の支払いの写しが 0 でない。数の並び（影の切り≦影の希望≦影の判定≦判定）も見る。
 /// ③軌道が計器で変わらないことは InstrumentsTests の全ビット一致の番人が見る（挙げる国は *＝この表の書き手も走る）。
@@ -19,7 +19,7 @@ public class U4InstrumentTests
         var sim = new Simulation(new Scenario { Seed = 1, Kind = ScenarioKind.RegionalFamine, Coef = new Coefficients() }, new NullAgent());
         var r = sim.World.Regions[0];
         Assert.True(r.Pops.Count >= 2, "盤面の前提：POP が 2 つ以上");
-        ip = 1; r.InvestorPopIndex = ip; r.SeizureChill = 0;
+        ip = 1; r.InvestorPopIndex = ip;
         return r;
     }
 
@@ -38,22 +38,21 @@ public class U4InstrumentTests
         Assert.Equal(20.0, a.Desired); Assert.Equal(8.0, a.Budget); Assert.Equal(8.0, a.Planned); Assert.Equal(12.0, a.BoundCut);
         Assert.Equal(0, a.FlowAvail); Assert.Equal(0, a.FlowBound); Assert.Equal(0.0, a.FlowBudget);
 
-        // 月 2：前月の所得 100・前月の消費の支払い 30・萎縮 0.25 → 影の予算 (100−30)×0.75＝52.5。希望 40 束×2＝80 → 影で切る・影の計画 52.5。
+        // 月 2：前月の所得 100・前月の消費の支払い 30→ 影の予算 100−30＝70（(2220) c342lf 没収の恐れを消した＝掛け算なし）。希望 40 束×2＝80 → 影で切る・影の計画 70。
         //       今の規則：予算 50 束×2＝100 ≧ 80 → 切らない
-        r.Pops[ip].LastEarnedPerMonth = new MoneyPerMonth(100.0); r.SeizureChill = 0.25;
+        r.Pops[ip].LastEarnedPerMonth = new MoneyPerMonth(100.0);
         Instruments.U4Decide(r, 40, 50, 2, 40);
         Instruments.U4Paid(r, 1, 1.0);
         Instruments.U4ConsStash(r, ip, 120.0);
         Assert.Equal(2, a.Judged); Assert.Equal(1, a.Bound);
         Assert.Equal(1, a.FlowAvail); Assert.Equal(1, a.FlowDesiring); Assert.Equal(1, a.FlowBound);
-        Assert.Equal(52.5, a.FlowBudget); Assert.Equal(80.0, a.FlowDesired); Assert.Equal(52.5, a.FlowPlanned); Assert.Equal(80.0, a.FlowCurPlanned);   // 今の計画 40 束×2
+        Assert.Equal(70.0, a.FlowBudget); Assert.Equal(80.0, a.FlowDesired); Assert.Equal(70.0, a.FlowPlanned); Assert.Equal(80.0, a.FlowCurPlanned);   // 今の計画 40 束×2
         Assert.Equal(100.0, a.FlowEarned); Assert.Equal(30.0, a.FlowCons);
 
-        // 月 3：前月の消費の支払い 120 ＞ 所得 100 → 影の予算 0（負にしない）・萎縮 0。希望 5 束×2＝10 → 影で切る
-        r.SeizureChill = 0;
+        // 月 3：前月の消費の支払い 120 ＞ 所得 100 → 影の予算 0（負にしない）。希望 5 束×2＝10 → 影で切る
         Instruments.U4Decide(r, 5, 50, 2, 5);
         Assert.Equal(2, a.FlowAvail); Assert.Equal(2, a.FlowBound);
-        Assert.Equal(52.5, a.FlowBudget); Assert.Equal(52.5, a.FlowPlanned);
+        Assert.Equal(70.0, a.FlowBudget); Assert.Equal(70.0, a.FlowPlanned);
         Assert.Equal(200.0, a.FlowEarned); Assert.Equal(150.0, a.FlowCons);   // 月 3 の前月の所得は 100 のまま
         // 振動：月ごとの支払い x＝0（月 1 の判定の時点）・7（月 1 の決済）・1（月 2 の決済）。月 3 の判定で初めて d と前の d が揃う：
         //   d＝1−7＝−6・前の d＝7−0＝7 → |d|＝6・|1−2×7+0|＝13・d×前の d＝−42・d²＝36・前の d²＝49・x＝1

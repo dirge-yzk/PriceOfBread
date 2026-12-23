@@ -128,7 +128,6 @@ public class StateFactoryTests
         Assert.Equal(treasury0, w.Treasury.Value);                    // 補償を払わない＝金は動かない
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
         Assert.Equal(mil0, r.Pops[r.InvestorPopIndex].Militancy);     // (384) 接収が資本家の闘争度に直に足す項（SeizureMilitancyCost）は削除した＝押し切っても闘争度は動かない（復活の番人）
-        Assert.True(r.SeizureChill > 0, "押し切った代償（資本逃避）が積まれない");
         // (1957) c279fb 接収した持分をカウンターが売り戻さず、端数を建て足しもしない（(1953) の〈覆う棟〉で消えた元の性質に戻した）：目標＝持分の切り捨ての棟。
         // (1961) c280sz 下限 1 を外した＝1 棟に満たない接収も目標は切り捨て（0）＝建て足さず、国有化法の間は売りも拒まれる（1 棟未満の枝も同じ Assert で見る）。
         double uS = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
@@ -165,7 +164,6 @@ public class StateFactoryTests
         w.StepStateTargets();
         Assert.Equal(0, p.StateTarget);                          // Seize が走ると持分の数へ引き上げられる
         Assert.Equal(built0, p.BuiltScale);
-        Assert.Equal(0.0, r.SeizureChill);                       // 接収の代償も積まれない
     }
 
     [Fact]
