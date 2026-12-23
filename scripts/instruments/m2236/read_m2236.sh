@@ -1,4 +1,4 @@
-# (2236) 合流（波345・検診の回）の読み手（m2231/read_m2231.sh の写し・この回の M は m2231 の既定で回す＝RMD は渡さない・S11 は RMD=measurements/m2217_20261223 と BASE＝D:/PoB_work/keep_2217/a11）。変えた所：前の挙動の線の段 iv_read・iv_base・li_read・li_sat を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 ldlt（m2236/world_ldlt.py＝国債の金利の線と関税の因子の線の世界の数を基準と腕で並べる）・lt_read と lt_port（c345lt の読み手 2 本・tradeskip_s は M だけ）を置いた。焼き込んだ旗を 0 にして回す行は無い。
+# (2236) 合流（波345・検診の回）の読み手（m2231/read_m2231.sh の写し・この回の M は m2231 の既定で回す＝RMD は渡さない・S11 は RMD=measurements/m2217_20261223 と BASE＝D:/PoB_work/keep_2217/a11）。変えた所：前の挙動の線の段 iv_read・iv_base・li_read・li_sat を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 ldlt（m2236/world_ldlt.py＝国債の金利の線と関税の因子の線の世界の数を基準と腕で並べる）を置いた（c345lt は全試験の赤で外したので、その読み手 2 本は並べない）。焼き込んだ旗を 0 にして回す行は無い。
 # (2231) 採った後に既定を基線 m2231 へ直した（NGB＝ng2231_20261224:m2231M・RMD＝measurements/m2231_20261224〔readM〕・M の基準の生は D:/PoB_work/keep_2231/base_ins）。段 li_sat は〈new〉（線を入れた後の生＝報道の倍で割り戻さない）を渡す形にした（この回は初めの 1 回が割り戻していて誤りだったので、手で回し直した物を置いた）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb）を渡す。
 # (2231) 合流（波344）の読み手（m2226/read_m2226.sh の写し・この回の M は m2226 の既定で回す＝RMD は渡さない）。変えた所：前の挙動の線の段 cg_read を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 iv_read・iv_base（c344iv/read_iv.py）・li_read（c344li/read_li.py・基準と腕の 2 つを渡す）・li_sat（c344li/sat_li.py）を並びの頭へ足した。
 # (2226) 採った後に既定を基線 m2226 へ直した（NGB＝ng2226_20261223:m2226M・RMD＝measurements/m2226_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2226/base_ins）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb）を渡す。挙動の線 c343mb は保留なので、段 mb_read・mb_extra は並びから外した（台本 c343mb/read_mb.py は枝 origin/c343mb だけに在る・載せる時に環境 ST で足す）。
@@ -127,8 +127,6 @@ if [ "${1:-}" = __stage ]; then
     iv_base) python -X utf8 -I "$S/c344iv/read_iv.py" "$BASE" $SB $SE > "$OUT/iv_base.txt" 2>&1 ;;
     li_read) python -X utf8 -I "$S/c344li/read_li.py" "$BASE" "$INS" > "$OUT/li_read.txt" 2>&1 ;;
     ldlt) python -X utf8 -I "$S/m2236/world_ldlt.py" "$BASE" "$INS" $SB > "$OUT/ldlt.txt" 2>&1 ;;
-    lt_read) python -X utf8 -I "$S/c345lt/read_lt.py" "$INS" $SB $SE > "$OUT/lt_read.txt" 2>&1 ;;
-    lt_port) python -X utf8 -I "$S/c345lt/read_port.py" "$INS" $SB $SE > "$OUT/lt_port.txt" 2>&1 ;;
     li_sat) python -X utf8 -I "$S/c344li/sat_li.py" "$INS" new > "$OUT/li_sat.txt" 2>&1 ;;
     cg_read) python -X utf8 -I "$S/c343cg/read_cg.py" "$INS" "$BASE" > "$OUT/cg_read.txt" 2>&1 ;;
     gf_read) python -X utf8 -I "$S/c342gf/read_gf.py" "$INS" $SB > "$OUT/gf_read.txt" 2>&1 ;;
@@ -212,7 +210,6 @@ fi
 export R S INS BASE TAG OUT SB SE K NGB ALTB ARMTREE CARD BCARD CANLINE
 # 門の組（長い順）→ 記録の組（長い順）。種 1〜10 だけの段は SB=1 の時だけ並べる。
 ST0="ldlt stop1330 ng home dr_gate dr_gate_l6 holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
-[ "$SB" = 1 ] && ST0="lt_read lt_port $ST0"   # tradeskip_s と trnation_s を読む＝M だけ
 [ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 iv_read iv_base li_read li_sat cg_read gf_read gf_base gf_extra sb_gate lt_rec lt_rec_base cs_read lb_read cs_base cs_extra sb_read seat_read em_read mig_gate sp_pay mig_rec mig_rec_base pay_other we_gate canal dr_head lines2192 lg_gate sd_gate mf_gate uh_paper md_gate hj_read lb_gate lb_gate_base lb_st2 ss_gate ss_gate_base wp_gate lm_gate rp_paper tx_paper rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
 if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; fi
 printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
