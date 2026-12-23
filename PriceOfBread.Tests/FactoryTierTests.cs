@@ -213,6 +213,7 @@ public class FactoryTierTests
         int placed = 0;
         foreach (var rg in w.Regions) foreach (int id in mats) { rg.Markets[id].Price = Catalog.RefPrices[id]; placed++; }
         Assert.True(placed >= w.Regions.Count && w.Regions.Count >= 2, $"対照：建材の値段を置いた州×財 {placed}");
+        w.SetTreasuryRaw(1e12);   // 盤面：着工は使える余り（国庫−緩衝−着工済みの残りの払い・枝 arms10/drain）を読む＝この試験は建材の値段だけを見るので国庫は満たす
         int k = -1, g = -1;
         for (int i = 1; i < w.Regions.Count && k < 0; i++)
             for (int gi = 0; gi < Catalog.Goods.Length; gi++)

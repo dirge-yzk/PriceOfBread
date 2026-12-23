@@ -187,13 +187,16 @@ public class OpeningFiscalAlignTests
         Assert.Equal(expectedPay, World.FactoryPayPerDay(gi, w.Coef, out double gotDays));
         Assert.Equal(days, gotDays);
 
-        // 可否の理由：国庫が初日の労務費に 1 足りないと不可〔国庫不足〕・足りれば可（CanBuildFactory が同じ1本を読む）
-        w.SetTreasuryRaw(expectedPay - 1.0);
+        // 可否の理由：旧は〈国庫が初日の労務費に 1 足りないと不可〉。枝 arms10/drain で、着工に使えるのは国庫−緩衝−着工済みの工事の残りの払い＝その余りが正でないと不可〔国庫不足〕・正なら可（CanBuildFactory と BuildFactory が同じ1本を読む）
+        foreach (var r0 in w.Regions) foreach (var p0 in r0.Producers) p0.ConstructionLeft = 0;   // 盤面：着工済みの工事なし＝線は緩衝だけ
+        double buffer = Math.Max(1.0, 5.0 * (w.LastInterestPerMonth.Value + w.LastAdminClaimPerMonth.Value + w.LastMilitaryClaimPerMonth.Value));   // 緩衝（試験の式＝5 か月×請求）
+        w.SetTreasuryRaw(buffer - 1e-3);
         var (okLow, reasonLow) = w.CanBuildFactory(ri, gi);
         Assert.False(okLow);
         Assert.Contains("国庫不足", reasonLow);
-        w.SetTreasuryRaw(expectedPay + 1.0);
+        w.SetTreasuryRaw(buffer + 1e-3);
         Assert.True(w.CanBuildFactory(ri, gi).Ok);
+        w.SetTreasuryRaw(buffer + 1e9);   // 1 棟の払いが丸ごと余りに収まる＝満額
 
         // 着工の記帳：BuildFactory が ConstructionPayPerDay と ConstructionLeft に同じ値を置く
         Assert.True(w.BuildFactory(ri, gi));

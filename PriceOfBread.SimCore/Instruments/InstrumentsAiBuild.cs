@@ -28,7 +28,8 @@ public static partial class Instruments
         var a = AibAccs.GetOrCreateValue(w);
         a.Calls++; a.RoomSum += room; a.BufferSum += buffer; a.TreasuryEntry = w.Treasury.Value;
         // (1634) c191fd 入口の国営の待ちを世界から自分で数える（エンジンの局所変数を受け取らない）。待ち＝StateTarget＞棟（州の置き済みで数える）。
-        // 工事中でない待ちは着工できない理由を BuildFactory の門の順（Discovery.Gate・初日の工賃）で 1 つに分ける。読むだけ。
+        // 工事中でない待ちは着工できない理由を BuildFactory の門の順（Discovery.Gate・使える余り）で 1 つに分ける。読むだけ。
+        bool funds = StateBuild.Surplus(w) > 0;
         foreach (var r in w.Regions)
         {
             bool any = false, slow = BuildRateBelow(r, w.Coef, 0.15);
@@ -43,7 +44,7 @@ public static partial class Instruments
                 double e0 = UtilityAgent.NewFacilityOutlayPerMonth(w, r, p);
                 if (e0 > 0) a.PendIdleOutlay += e0;
                 if (!(Discovery.Gate(r, p) > 0)) a.PendGate++;
-                else if (p.GoodId >= 0 && w.Treasury.Value < World.FactoryPayPerDay(p.GoodId, w.Coef, out _) * (Math.Min(gap, n) / n)) a.PendTreasury++;   // (1953) 初日の工賃×ρ（ρ＝min(不足, N)÷u）
+                else if (!funds) a.PendTreasury++;
                 else a.PendOther++;
             }
             if (any) a.PendRegions++;
