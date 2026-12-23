@@ -188,7 +188,7 @@ public static class Fiscal
         double devalSpeed = devalued > 0 ? (gdpDenom > 1e-9 ? Calendar.PerMonthToPerYear(devalued) / gdpDenom : DebtRatioUnbounded) : 0;
         if (!(devalSpeed <= DebtRatioUnbounded)) devalSpeed = DebtRatioUnbounded;
         double distrust = c.BondRateDistrustScale * devalSpeed;
-        double bondPre = c.BondBaseRatePerYear.Value + c.BondRateDebtScale * dGdp.Value + fisher + distrust + c.PolicyRateBondWeight * w.InterestRate;
+        double bondPre = BondRateUncapped(c, dGdp, fisher, distrust, w.InterestRate);
         w.GovBondRatePerYear = new RatePerYear(Math.Min(c.BondRateMaxPerYear.Value, bondPre));
         if (w.Explain is { } bl)
         {
@@ -304,6 +304,10 @@ public static class Fiscal
         if (!(b >= 1.0 && b < double.PositiveInfinity)) b = 1.0;
         return b;
     }
+
+    /// <summary>国債の金利の式（上限の前）＝基礎＋債務÷年名目GDP＋期待インフレの上乗せ＋切り下げの不信＋政策金利。月次の決算と、開幕の国債の置き（World.RebaseOpeningFiscal）が同じこの 1 本を読む。</summary>
+    internal static double BondRateUncapped(Coefficients c, RatioToGdpYear debt, double fisher, double distrust, double policyRate)
+        => c.BondBaseRatePerYear.Value + c.BondRateDebtScale * debt.Value + fisher + distrust + c.PolicyRateBondWeight * policyRate;
 
     private static bool InterestUnderLimit(World w, Coefficients c)
         => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;

@@ -793,7 +793,7 @@ public class FiscalTests
         Assert.Equal(0.30 - (0.024 + 0.0162 + 0.5), top.Explain!.Get("BondRate")[^1].Delta, 12);
     }
 
-    /// <summary>★(2232) 開幕の国債の金利と既往債の平均クーポンは基礎金利の係数から取る（門 G6）＝開幕の国債の価格は 1（銀行の評価損も投資の障壁の足し分も 0）。突然変異：字の 0.04 へ戻す→赤。</summary>
+    /// <summary>★(2232) 開幕の国債の金利と既往債の平均クーポンは基礎金利の係数から取る（門 G6・国債を置かない国の値）＝構築の直後の国債の価格は 1。突然変異：字の 0.04 へ戻す→赤。</summary>
     [Fact]
     public void 国債の金利_開幕の金利とクーポンは基礎金利の係数から取る()
     {
@@ -801,6 +801,26 @@ public class FiscalTests
         Assert.Equal(0.03, w.GovBondRatePerYear.Value);
         Assert.Equal(0.03, w.GovAvgCouponPerYear.Value);
         Assert.Equal(1.0, w.BondPrice);
+    }
+
+    /// <summary>★(2232) 助走の後（本編の始まり）の既往債の平均クーポン（門 G8）＝置いた残高の、物価が動かず切り下げも無い時の市場の金利
+    /// ＝0.024＋0.0108×（国債÷年名目GDP）＋0.012×政策金利（手の数）。助走の長さ（1・6 四半期）に依らず、構築の値（基礎 0.024）も助走の間の期待インフレも残らない。
+    /// 突然変異：RebaseOpeningFiscal のクーポンの行を外す→赤／その月の市場の金利を写す→赤（期待インフレが混じる）。</summary>
+    [Theory]
+    [InlineData("イギリス", 1.34, 1)]
+    [InlineData("イギリス", 1.34, 6)]
+    [InlineData("フランス", 0.56, 6)]
+    public void 国債の金利_本編の始まりのクーポンは置いた残高の式の金利で助走の長さに依らない(string name, double debtYears, int quarters)
+    {
+        var cfg = WorldData.ByName(name).ShallowClone();
+        cfg.TreasuryMonths = 2.5; cfg.GovDebtToGdpYear = debtYears;
+        var sim = new MultiNationSim([cfg], 1789UL, _ => new UtilityAgent());
+        sim.StartWarmup(quartersOverride: quarters);
+        var w = sim.Nations[0].World;
+        double debtRatio = w.GovDebt.Value / (12.0 * w.NominalGdpPerMonth.Value);
+        Assert.Equal(debtYears, debtRatio, 9);
+        if (quarters > 1) Assert.True(Math.Abs(w.ExpectedInflationPerYear.Value) > 1e-4, "前提が崩れた：助走の後の期待インフレが 0 で、市場の金利の写しと見分けられない");
+        Assert.Equal(0.024 + 0.0108 * debtYears + 0.012 * w.InterestRate, w.GovAvgCouponPerYear.Value, 9);
     }
 
     /// <summary>★信認の喪失＝**直近の切り下げの速さ**（この月の切り下げ×12÷年名目GDP×BondRateDistrustScale）＝累積でない（旧＝累積の切り下げ÷月次名目GDP×0.06＝

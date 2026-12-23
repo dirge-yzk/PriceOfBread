@@ -12,7 +12,7 @@ public sealed class World
     {
         Regions = regions;
         Coef = coef;
-        GovBondRatePerYear = GovAvgCouponPerYear = coef.BondBaseRatePerYear;   // 開幕の国債の金利と既往債のクーポン＝基礎金利
+        GovBondRatePerYear = GovAvgCouponPerYear = coef.BondBaseRatePerYear;   // 国債の無い国の金利とクーポン＝基礎金利（開幕に国債を置く国のクーポンは RebaseOpeningFiscal が残高から出す）
     }
 
     // SaveGame の欠落フィールド既定値ドナー専用（無引数・宣言初期値だけを得るためのフィールド初期化子を走らせる。
@@ -2198,6 +2198,7 @@ public sealed class World
         MoneyStock placed = OpeningGovDebtToGdpYear * Calendar.OneYearOf(gdpYear);
         foreach (var r in Regions) foreach (var p in r.Pops) p.BondHoldings = default;
         GovDebt = placed.Value > ForeignDebt.Value ? placed : ForeignDebt;
+        GovAvgCouponPerYear = new RatePerYear(Fiscal.BondRateUncapped(Coef, Calendar.ToGdpYear(GovDebt, gdpYear), 0, 0, InterestRate));   // 開幕の既往債の利率＝置いた残高の、物価が動かず切り下げも無い時の市場の金利（助走の間の乗り換えの跡を残さない）
         Fiscal.SeedBondHoldings(this);
     }
 }
