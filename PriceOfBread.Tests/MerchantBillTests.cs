@@ -199,7 +199,7 @@ public class MerchantBillTests
         var w = sim.Nations[0].World; w.EducationLaw = law;
         var r = w.Regions.First(x => x.MeritFromIndex >= 0 && x.MeritToIndex >= 0 && x.MerchantPopIndex >= 0 && x.ArtisanPopIndex >= 0 && x.InvestorPopIndex >= 0 && x.ClergyPopIndex >= 0);
         foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(170); p.Debt = default; p.EarnedPerMonth = new MoneyPerMonth(100); p.LastEarnedPerMonth = new MoneyPerMonth(100); p.UnemploymentRate = new Share(0.1); }
-        r.Pops[r.MeritFromIndex].EarnedPerMonth = new MoneyPerMonth(10);
+        r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
         set(r);
         return (w, r);
     }
@@ -302,7 +302,7 @@ public class MerchantBillTests
         Is(17, double.Parse(z[3], System.Globalization.CultureInfo.InvariantCulture), "平民の平均", 1e-9); Is(17, double.Parse(z[5], System.Globalization.CultureInfo.InvariantCulture), "資本家の 1 人の純資産", 1e-9);
     }
 
-    // ---------------- G8〜G10（手取り＝返した荷の代金をその月の稼ぎから引く）
+    // ---------------- G8〜G10（手取り＝返した荷の代金をその月の稼ぎから引く。職の選びは清算まで済んだ先月の手取りを読む）
     [Fact]
     public void G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない()
     {
@@ -338,46 +338,45 @@ public class MerchantBillTests
     }
 
     [Fact]
-    public void G9_転職の比べが読む1人の所得は荷の売り上げと同じ額の返しが乗っても同じ()
+    public void G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り()
     {
         var (_, r) = Society(_ => { });
         Pop m = r.Pops[r.MerchantPopIndex], w = r.Pops[r.MeritFromIndex], s = r.Pops.First(p => p.IsSoldier);
-        double Living(double e, double sav, double debt) { m.EarnedPerMonth = new MoneyPerMonth(e); m.SetSavings(sav); m.Debt = new MoneyStock(debt); return Meritocracy.LivingIncomePerHead(m); }
-        Is(4, Living(40, 170, 0), "稼ぎ 40・10 人"); Is(4, Living(100, 170, 60), "売り上げ 100・返し 60"); Is(7, Living(100, 30, 60), "売り上げ 100・返せるのは 30"); Is(0, Living(40, 170, 60), "赤字の月は 0");
-        double Job(double e, double debt) { w.EarnedPerMonth = new MoneyPerMonth(e); w.SetSavings(170); w.Debt = new MoneyStock(debt); return Meritocracy.JobIncome(w, s); }
-        double plain = Job(40, 0); Assert.True(plain > 0, "前提が崩れた：行き先の所得が 0"); Is(plain, Job(100, 60), "兵から見た行き先の所得", 1e-9);
+        void Set(Pop p, double last, double now, double debt) { p.LastEarnedPerMonth = new MoneyPerMonth(last); p.EarnedPerMonth = new MoneyPerMonth(now); p.SetSavings(170); p.Debt = new MoneyStock(debt); }
+        double Living(double last, double now, double debt) { Set(m, last, now, debt); return Meritocracy.LivingIncomePerHead(m); }
+        Is(4, Living(40, 40, 0), "先月の手取り 40・10 人"); Is(4, Living(40, 100, 60), "今月の売り上げ 100・借り 60 は読まない"); Is(4, Living(40, 700, 0), "今月の額面だけ大きい"); Is(0, Living(-60, 100, 0), "先月が赤字");
+        double Job(double last, double now, double debt) { Set(w, last, now, debt); return Meritocracy.JobIncome(w, s); }
+        double plain = Job(40, 40, 0); Assert.True(plain > 0, "前提が崩れた：行き先の所得が 0"); Is(plain, Job(40, 100, 60), "兵から見た行き先の所得", 1e-9); Is(plain / 2, Job(20, 40, 0), "先月が半分なら半分", 1e-9);
     }
 
-    /// <summary>労働者 10 人の稼ぎ 10＝点 1.5。商人 10 人の稼ぎ 40・返す額で手取りを変える。出＝率 0.03×(1−x)×10。</summary>
-    [Theory]
-    [InlineData(0, 170, 0.0)]        // 手取り 40＝x 2.67：出ない（額面で読む変異は下の 3 行でもここと同じ 0）
-    [InlineData(30, 170, 0.1)]       // 手取り 10＝1 人 1・x 2/3
-    [InlineData(39.999999, 170, 0.3)]   // 手取り 0 の手前＝出の率の全部（0 で跳ばない）
-    [InlineData(100, 170, 0.3)]      // 赤字の月：x 0
-    [InlineData(100, 30, 0.1)]       // 返せるのは貯蓄 30 だけ＝手取り 10
-    public void G9_手取りが労働者に届かない商人は職を出る(double debt, double savings, double exit)
+    private static double MerchantExit(double last, double now, double debt, double workerLast = 10, double workerNow = 10)
     {
-        var (w, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.EarnedPerMonth = new MoneyPerMonth(40); m.SetSavings(savings); m.Debt = new MoneyStock(debt); });
+        var (w, r) = Society(r =>
+        {
+            var m = r.Pops[r.MerchantPopIndex]; m.LastEarnedPerMonth = new MoneyPerMonth(last); m.EarnedPerMonth = new MoneyPerMonth(now); m.Debt = new MoneyStock(debt);
+            var f = r.Pops[r.MeritFromIndex]; f.LastEarnedPerMonth = new MoneyPerMonth(workerLast); f.EarnedPerMonth = new MoneyPerMonth(workerNow);
+        });
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
         c.UpperFallRatePerQuarter = off; c.PettyEntryRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
         Meritocracy.Step(w, c);
-        Is(exit, 10 - r.Pops[r.MerchantPopIndex].Size, "商人の出", 1e-6);
+        return 10 - r.Pops[r.MerchantPopIndex].Size;
     }
 
+    /// <summary>労働者 10 人の稼ぎ 10＝点 1.5。商人 10 人の先月の手取りを変え、今月の売り上げはいつも 400。出＝率 0.03×(1−x)×10。</summary>
+    [Theory]
+    [InlineData(40, 0.0)]        // x 2.67：出ない
+    [InlineData(10, 0.1)]        // 1 人 1・x 2/3（今月の額面で読む変異は 0）
+    [InlineData(1e-6, 0.3)]      // 0 の手前＝出の率の全部（0 で跳ばない）
+    [InlineData(-60, 0.3)]       // 赤字の月：x 0
+    public void G9_先月の手取りが労働者に届かない商人は職を出る(double last, double exit) => Is(exit, MerchantExit(last, 400, 30), "商人の出", 1e-6);
+
     [Fact]
-    public void G9_比べる相手の労働者の稼ぎも手取りで読む()
+    public void G9_比べる相手の労働者の稼ぎも清算まで済んだ先月の物で読む()
     {
-        double Exit(double e, double debt)
-        {
-            var (w, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.EarnedPerMonth = new MoneyPerMonth(10); var f = r.Pops[r.MeritFromIndex]; f.EarnedPerMonth = new MoneyPerMonth(e); f.Debt = new MoneyStock(debt); });
-            var c = w.Coef; var off = new RatePerQuarter(0);
-            c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-            c.UpperFallRatePerQuarter = off; c.PettyEntryRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
-            Meritocracy.Step(w, c);
-            return 10 - r.Pops[r.MerchantPopIndex].Size;
-        }
-        Is(0.1, Exit(10, 0), "労働者の稼ぎ 10・商人 10 の出", 1e-6); Is(0.1, Exit(40, 30), "労働者の売り上げ 40・返し 30（額面で読む変異は 0.25）", 1e-6);
+        Is(0.1, MerchantExit(10, 10, 0), "労働者の先月 10・商人 10 の出", 1e-6);
+        Is(0.1, MerchantExit(10, 10, 0, workerLast: 10, workerNow: 40), "労働者の今月だけ 40（今月で読む変異は 0.25）", 1e-6);
+        Is(0.25, MerchantExit(10, 10, 0, workerLast: 40, workerNow: 10), "労働者の先月 40", 1e-6);
     }
 
     [Fact]
