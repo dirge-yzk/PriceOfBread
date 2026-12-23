@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: debtnet, sha: 97c3d5fdc84bf808570b4a552b59cbaf7a737ff8, coef: "", q: 524}
+          - {name: debtnet, sha: 95204c1b956d42d7742b234e0fc952972525c279, coef: "", q: 524}
     steps:
       - uses: actions/checkout@v4
         with:
