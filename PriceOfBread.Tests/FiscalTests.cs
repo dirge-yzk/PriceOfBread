@@ -513,11 +513,11 @@ public class FiscalTests
     //   受け取る国が無くても割れない。ここは**世界の和**と**受け手ごとの額**を直接叩く。
     // =====================================================================================================
 
-    /// <summary>英・仏・普で、国際金融の外債以外の流れ（外資の逃避・配当・新規の資本移動・国内資本の逃避）を止めた盤面。
+    /// <summary>英・仏・普で、国際金融の外債以外の流れ（外資の引き揚げ・配当・新規の資本移動）を止めた盤面。
     /// 開始盤面の合わせを1回済ませる（債権＝外債の束の持ち分・元利の管は空）。</summary>
     private static (MultiNationSim sim, Coefficients coef) QuietBondWorld()
     {
-        var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };
+        var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0 };
         var sim = new MultiNationSim([OpeningFixture.Named("イギリス"), OpeningFixture.Named("フランス"), OpeningFixture.Named("プロイセン")], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };   // ★(332) 国庫・国債は絶対額（助走なしの器）
         CapitalMarket.Step(sim.Nations, coef);
         return (sim, coef);
@@ -571,51 +571,9 @@ public class FiscalTests
         new BondLedger().Check(fr);
     }
 
-    [Fact]
-    public void 国内資本の逃避_逃げた金は受け皿の国へ届き受け皿に同額の負債が立つ()
-    {
-        // 対外元本と同じ形の片側記帳だった（CapitalMarket の国内資本の逃避＝流出を記帳するだけで受け手が無い）。
-        // 請求権も片側だった（逃げた側の CapitalAbroad だけが増え、受け皿の負債が立たない＝旗 DomesticFlightHasHost の既定0・2026-09-22 に旗ごと点火）。
-        // 国際金融の逃避以外の流れを止め、仏だけを切り下げ常習（不信0.5）にする。
-        var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0 };   // 外債の元利は構築直後で空（新規の起債も利払いも無い）
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia()], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };
-        var br = sim.Nations[0].World; var fr = sim.Nations[1].World; var pr = sim.Nations[2].World;
-        var all = new[] { br, fr, pr };
-        foreach (var w in all) Assert.True(w.NominalGdpPerMonth.Value > 0, $"前提が崩れた：{w.Region.Name} の名目GDPが立っていない");
-        fr.CumulativeDevaluation = (fr.NominalGdpPerMonth * (coef.CapitalFlightDistrustThreshold + 0.5)).Value;
-        var guards = Array.ConvertAll(all, w => new MoneyConservation(w));
-        var base0 = Array.ConvertAll(all, w => w.BaseMoney);
-        var fci0 = Array.ConvertAll(all, w => w.ForeignCapitalIn.Value);
-        var ca0 = Array.ConvertAll(all, w => w.CapitalAbroad.Value);
-        double world0 = WorldBase(all), mint0 = MintedAndFiat(all), abroad0 = fr.CapitalAbroad.Value;
-
-        CapitalMarket.Step(sim.Nations, coef);
-
-        double fled = fr.CapitalAbroad.Value - abroad0;
-        Assert.True(fled > 0, "前提が崩れた：仏の資本が逃げていない");
-        double tol = 1e-9 * Math.Max(1.0, fled);
-        double gotBr = (br.BaseMoney - base0[0]).Value, gotPr = (pr.BaseMoney - base0[2]).Value;
-        Assert.True(Math.Abs(fr.BaseMoney.Value - base0[1].Value + fled) <= tol, $"仏の基礎貨幣の減り {base0[1].Value - fr.BaseMoney.Value} ≠ 逃げた額 {fled}");
-        Assert.True(Math.Abs(gotBr + gotPr - fled) <= tol, $"受け皿の国に届いた額 {gotBr + gotPr} ≠ 逃げた額 {fled}（届かない分が世界から消えている）");
-        double worldDrift = (WorldBase(all) - world0) - (MintedAndFiat(all) - mint0);
-        Assert.True(Math.Abs(worldDrift) <= 1e-9 * Math.Max(1.0, world0), $"世界の基礎貨幣が台帳の外で {worldDrift} 動いた");
-        // 受け皿の按分＝自国以外の信用×名目GDP（CreditRating は同じ Step の信用の写し）
-        double wBr = (br.CreditRating * br.NominalGdpPerMonth).Value, wPr = (pr.CreditRating * pr.NominalGdpPerMonth).Value;
-        Assert.True(Math.Abs(gotBr - fled * wBr / (wBr + wPr)) <= tol, $"英の受け取り {gotBr} が信用×名目GDPの比 {fled * wBr / (wBr + wPr)} でない");
-        // 請求権の両建て：受け皿の外資負債の増え＝届いた金（逃げた国の負債は動かない）
-        Assert.Equal(fci0[1], fr.ForeignCapitalIn.Value);
-        Assert.True(Math.Abs(br.ForeignCapitalIn.Value - fci0[0] - gotBr) <= tol, $"英の外資負債の増え {br.ForeignCapitalIn.Value - fci0[0]} ≠ 受け取り {gotBr}（相手のいない請求権が残る）");
-        Assert.True(Math.Abs(pr.ForeignCapitalIn.Value - fci0[2] - gotPr) <= tol, $"普の外資負債の増え {pr.ForeignCapitalIn.Value - fci0[2]} ≠ 受け取り {gotPr}（相手のいない請求権が残る）");
-        // 世界の請求権の和が釣り合う＝Σ対外資産の増え＝Σ外資負債の増え（逃げた側の資産に、受け皿の負債が同額立つ）
-        double dAbroad = 0, dFci = 0;
-        for (int i = 0; i < all.Length; i++) { dAbroad += all[i].CapitalAbroad.Value - ca0[i]; dFci += all[i].ForeignCapitalIn.Value - fci0[i]; }
-        Assert.True(Math.Abs(dAbroad - dFci) <= tol, $"Σ対外資産の増え {dAbroad} ≠ Σ外資負債の増え {dFci}");
-        for (int i = 0; i < all.Length; i++) guards[i].Check(all[i]);
-    }
-
     // =====================================================================================================
     // ★金利生活者のポンプ（2026-09-27）の番人。世界規模の補給崩壊の根は貨幣の崩壊だった：
-    //   ①切下げの記憶が壊れたまま兌換へ戻れた（改革は兌換停止中にしかできない＝記憶が1世紀凍結し国内資本の逃避が止まらない）
+    //   ①切下げの記憶が壊れたまま兌換へ戻れた（改革は兌換停止中にしかできない＝記憶が1世紀凍結する）
     //   ②配当と逃避の払いが投資家で足りないと全POPから取った（流入は投資家へだけ入る＝分子と分母の非対称）＝受け皿の大衆の貨幣が国外へ抜けた。
     // =====================================================================================================
 
@@ -627,8 +585,8 @@ public class FiscalTests
         // 投資家が尽きても農民・労働者の貯蓄は国外へ出ない。
         // ★2026-09-27（C）：払えない逃避は不履行＝債権ごと消える（受入国の負債と持ち主の対外資産が同じ額だけ減る・貨幣は払えた額しか動かない）。
         //   旧＝負債は払えた額しか減らず、払えなかった元本が毎四半期もう一度の逃避と配当を請求され続けた。払えない配当は積まない（同じ規則）。
-        // 国際金融の外資以外の流れ（新規の資本移動・国内資本の逃避・外債の元利）を止め、仏の外資の負債を投資家の貯蓄の千倍にする（持ち主は英）。
-        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };   // ★(801) 旗 0 を明示（この試験は旧の形の払い＝率×外資の負債を確かめる）。外債の元利は構築直後で空（新規の起債も利払いも無い）
+        // 国際金融の外資以外の流れ（新規の資本移動・外債の元利）を止め、仏の外資の負債を投資家の貯蓄の千倍にする（持ち主は英）。
+        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalDemandScale = 0 };   // ★(801) 旗 0 を明示（この試験は旧の形の払い＝率×外資の負債を確かめる）。外債の元利は構築直後で空（新規の起債も利払いも無い）
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia()], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };
         var br = sim.Nations[0].World; var fr = sim.Nations[1].World; var pr = sim.Nations[2].World;
         var all = new[] { br, fr, pr };
@@ -680,7 +638,7 @@ public class FiscalTests
     public void 兌換への復帰は通貨改革を通る_切下げの記憶が壊れたままでは戻れない()
     {
         // 改革は兌換停止中にしかできない（Fiscal の改革の条件 !OnGoldStandard）。再加入が記憶（累積切下げ÷名目GDP）を見ないと、
-        // 改革より先に戻った国は記憶が1世紀凍結し、CapitalMarket の国内資本の逃避が止まらなかった（露1804〜11年の先着争い）。
+        // 改革より先に戻った国は記憶が1世紀凍結した（露1804〜11年の先着争い）。
         // 同じ盤面を2つ作り、記憶だけを違える。再加入の他の条件（財政・カバー率）と改革の静穏の月数はこの盤面の係数で外す
         // ＝対照が同じ月に戻れることで確かめる。
         World Board(bool broken)
@@ -691,7 +649,7 @@ public class FiscalTests
             w.Coef.CurrencyReformCalmMonths = 0;
             w.MonetaryLaw = MonetaryStandardLaw.Silver;   // 金属本位の法は立てたまま（露の銀本位）＝兌換停止中
             w.OnGoldStandard = false;
-            if (broken) w.CumulativeDevaluation = (w.NominalGdpPerMonth * (w.Coef.CapitalFlightDistrustThreshold + 0.5)).Value;
+            if (broken) w.CumulativeDevaluation = (w.NominalGdpPerMonth * (w.Coef.CurrencyMemoryLineOfMonthlyGdp + 0.5)).Value;
             return w;
         }
         var ctl = Board(false); var brk = Board(true);
@@ -1267,7 +1225,7 @@ public class FiscalTests
     [Fact]
     public void 外資の配当は金の値打ちで換算して持ち主の国の投資家へ届く()
     {
-        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };   // 配当だけ（★(801) 旗 0 を明示＝旧の形の払い）
+        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0 };   // 配当だけ（★(801) 旗 0 を明示＝旧の形の払い）
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };
         CapitalMarket.Step(sim.Nations, coef);   // 開始盤面の繰上げを1回
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;

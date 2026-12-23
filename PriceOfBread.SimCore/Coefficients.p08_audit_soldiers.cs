@@ -25,8 +25,7 @@ public sealed partial class Coefficients
     public double ColonyShipOccupyPerDist = 0.12;    // 植民地の質量1個数単位・距離1万kmあたり海運に課す混雑（ShipCapacity/(1+Σ)＝補給航路が交易船を占有・スケールフリー・2026-09-28 R2＝行の数でなく質量）
 
     // === リアリティ監査 2026-07-02 Wave1（致命バグ・保存則・ガード）===
-    public RatePerQuarter CapitalDomesticFlightRatePerQuarter = new(0.05);      // 不信1.0あたり四半期に逃げる投資家貯蓄の割合
-    public double CapitalFlightDistrustThreshold = 0.02; // 逃避が始まる不信（累積切り下げ／名目GDP）＝切り下げ常習国だけが対象
+    public double CurrencyMemoryLineOfMonthlyGdp = 0.02; // 切り下げの記憶の線（切り下げの累計÷ひと月の名目 GDP）＝超えている間は通貨改革を通るまで兌換へ戻れない（Fiscal.CurrencyMemoryBroken）
     public double FisherDeflationFloor = -0.02;   // 財4：Fisher期待インフレ項の下限
     public Share FertileShareFloor = new(0.05);   // 人6：出産可能女性プールの相対基準の下限フロア
 

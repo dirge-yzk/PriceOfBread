@@ -3,22 +3,22 @@ namespace PriceOfBread.SimCore;
 
 // (1472) 計器 invfin_s（国×CapitalMarket.Step の呼び）・invfinr_s（州×四半期）：投資家の貯蓄の吸い口と投資の予算。
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（積算は ConditionalWeakTable と ThreadStatic の計器の欄・試合の終わりに捨てる）。
-// 額は計器が World の欄（投資家の貯蓄・外資の残高・対外資産・与信残高）を段の前後で自分で読んだ差。エンジンの局所を受けるのは distrust・want・利息・予算だけ（式を写さないため）。
+// 額は計器が World の欄（投資家の貯蓄・外資の残高・対外資産・与信残高）を段の前後で自分で読んだ差。エンジンの局所を受けるのは予算だけ（式を写さないため）。
 // 呼びは全てエンジンの側の Instruments.On の if の中（この中では On を読まない＝外へ出した呼びは InvfinInstrumentTests が赤にする）。
 public static partial class Instruments
 {
-    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tdistrust\tdomFlightWant\tcapDomFlightGotInCall\tothDomFlightGotInCall\tabroadDomFlightStockDelta\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapInFlightInCall\tothInFlightInCall\tfciInFlightStockDelta\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall";
+    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall";
     internal const string InvfinrHeaderText = "quarter\tyear\tnation\tregion\tbudgetCalls\tcapSavNonPositiveCalls\tbudgetZeroCalls\tbudgetPreChillSum\tcapSavAtBudgetMin";
 
     /// <summary>1 回の CapitalMarket.Step の中の欄（国の番号で引く）。C＝資本家・O＝IsInvestor の他の階級・どちらも符号つきの貯蓄の和。</summary>
     sealed class InvfinStep
     {
         public int N; public bool Live; public int PreI = -1;
-        public double[] Pre0C = [], Pre0O = [], Pre0P = [], Fci0 = [], Distrust = [], Want = [];
-        public double[] AC = [], AO = [], AbroadA = [], BC = [], BO = [], CC = [], CO = [], FciM = [];
-        public double[] DomC = [], DomO = [], AbroadDom = [], FlC = [], FlO = [], DvC = [], DvO = [], FciDrop = [];
+        public double[] Pre0C = [], Pre0O = [], Pre0P = [];
+        public double[] BC = [], BO = [], CC = [], CO = [];
+        public double[] FlC = [], FlO = [], DvC = [], DvO = [];
         public double[] EC = [], EO = [], FciE = [], GC = [], GO = [], AbroadG = [], HC = [], HO = [];
-        public double[] InC = [], InO = [], FciIn = [], BackC = [], BackO = [], NewC = [], NewO = [], FciNew = [], AbroadNew = [];
+        public double[] BackC = [], BackO = [], NewC = [], NewO = [], FciNew = [], AbroadNew = [];
         public void Size(int n)
         {
             N = n;
@@ -70,7 +70,7 @@ public static partial class Instruments
         }
     }
 
-    /// <summary>呼びの頭（最初の国の最初の受け口）：全ての国の Step の前の値を読む。国 <paramref name="i"/> の自分の番の前の値も読む。</summary>
+    /// <summary>呼びの頭（最初の国の最初の受け口）：全ての国の Step の前の値を読む。</summary>
     static InvfinStep? InvfinOpen(IReadOnlyList<Simulation> nations, int i)
     {
         var st = _invfinStep;
@@ -81,40 +81,14 @@ public static partial class Instruments
             _invfinCall++;
             st = _invfinStep ??= new InvfinStep();
             st.Size(nations.Count); st.Live = true; st.PreI = -1;
-            for (int h = 0; h < st.N; h++)
-            {
-                var wh = nations[h].World;
-                InvfinScan(wh, out st.Pre0C[h], out st.Pre0O[h], out st.Pre0P[h]);
-                st.Fci0[h] = InvfinFci(wh); st.Distrust[h] = double.NaN; st.Want[h] = double.NaN;
-            }
+            for (int h = 0; h < st.N; h++) InvfinScan(nations[h].World, out st.Pre0C[h], out st.Pre0O[h], out st.Pre0P[h]);
         }
         if (st is null || !st.Live || st.N != nations.Count || i >= st.N) return null;
-        if (st.PreI != i)
-        {
-            st.PreI = i;
-            InvfinScan(nations[i].World, out st.AC[i], out st.AO[i], out _);
-            st.AbroadA[i] = InvfinAbroad(nations[i].World);
-        }
+        st.PreI = i;
         return st;
     }
 
-    /// <summary>CapitalMarket.Step の distrust の行の直後：エンジンの局所の不信を受ける（国内の逃避の前＝自分の番の前の値もここで読む）。</summary>
-    internal static void InvfinDistrust(IReadOnlyList<Simulation> nations, int i, double distrust)
-    {
-        _invfinEntries++;
-        if (!InvfinWanted()) return;
-        if (InvfinOpen(nations, i) is { } st) st.Distrust[i] = distrust;
-    }
-
-    /// <summary>CapitalMarket.Step の want の行の直後（TakeGold の前）：エンジンの局所の請求を受ける。</summary>
-    internal static void InvfinWant(IReadOnlyList<Simulation> nations, int i, double want)
-    {
-        _invfinEntries++;
-        if (!InvfinWanted()) return;
-        if (InvfinOpen(nations, i) is { } st) st.Want[i] = want;
-    }
-
-    /// <summary>国 <paramref name="i"/> の番の中の印：slot 1＝国内の逃避の後・2＝外資の逃避の後・3＝配当と落としの後。前の印からの貯蓄の減りを取られた額として読む。</summary>
+    /// <summary>国 <paramref name="i"/> の番の中の印：slot 1＝番の頭・2＝外資の引き揚げの後・3＝配当と落としの後。前の印からの貯蓄の減りを取られた額として読む。</summary>
     internal static void InvfinMark(IReadOnlyList<Simulation> nations, int i, int slot)
     {
         _invfinEntries++;
@@ -122,16 +96,12 @@ public static partial class Instruments
         if (InvfinOpen(nations, i) is not { } st) return;
         var w = nations[i].World;
         InvfinScan(w, out double c, out double o, out _);
-        if (slot == 1)
-        {
-            st.BC[i] = c; st.BO[i] = o; st.DomC[i] = st.AC[i] - c; st.DomO[i] = st.AO[i] - o;
-            st.AbroadDom[i] = InvfinAbroad(w) - st.AbroadA[i]; st.FciM[i] = InvfinFci(w);
-        }
+        if (slot == 1) { st.BC[i] = c; st.BO[i] = o; }
         else if (slot == 2) { st.CC[i] = c; st.CO[i] = o; st.FlC[i] = st.BC[i] - c; st.FlO[i] = st.BO[i] - o; }
-        else { st.DvC[i] = st.CC[i] - c; st.DvO[i] = st.CO[i] - o; st.FciDrop[i] = st.FciM[i] - InvfinFci(w); }
+        else { st.DvC[i] = st.CC[i] - c; st.DvO[i] = st.CO[i] - o; }
     }
 
-    /// <summary>国のループの外の段：phase 0＝ループの後（他国の逃避の受け）・1＝還流の後・2＝新規の流れの後・3＝Step の末（外債の利子の後・行を溜める）。</summary>
+    /// <summary>国のループの外の段：phase 0＝ループの後・1＝還流の後・2＝新規の流れの後・3＝Step の末（外債の利子の後・行を溜める）。</summary>
     internal static void InvfinStage(IReadOnlyList<Simulation> nations, int phase)
     {
         _invfinEntries++;
@@ -142,15 +112,7 @@ public static partial class Instruments
         {
             var w = nations[i].World;
             InvfinScan(w, out double c, out double o, out double p);
-            if (phase == 0)
-            {
-                st.EC[i] = c; st.EO[i] = o; st.FciE[i] = InvfinFci(w);
-                // InFlight の 2 列（cap・oth）は残りで取った列＝国のループの前後の投資家の貯蓄の差に、自国の 3 つの取り（国内の逃避・外資の逃避・配当）を足し戻した額。
-                // 投資家の居ない国では受けが国庫へ入る（CapitalMarket.GiveGold）＝この 2 列は 0 のままで、外資の残高の側（fciInFlightStockDelta）だけが増える。
-                st.InC[i] = c - st.Pre0C[i] + st.DomC[i] + st.FlC[i] + st.DvC[i];
-                st.InO[i] = o - st.Pre0O[i] + st.DomO[i] + st.FlO[i] + st.DvO[i];
-                st.FciIn[i] = st.FciE[i] - st.Fci0[i] + st.FciDrop[i];
-            }
+            if (phase == 0) { st.EC[i] = c; st.EO[i] = o; st.FciE[i] = InvfinFci(w); }
             else if (phase == 1) { st.GC[i] = c; st.GO[i] = o; st.AbroadG[i] = InvfinAbroad(w); st.BackC[i] = c - st.EC[i]; st.BackO[i] = o - st.EO[i]; }
             else if (phase == 2)
             {
@@ -168,9 +130,9 @@ public static partial class Instruments
         var b = _invfinBuf ??= new();
         b.Append(InvfinI(_invfinCall)).Append('\t').Append(InvfinI(w.Year)).Append('\t').Append(NameOf(w)).Append('\t').Append(InvfinR(w.FxRate));
         void A(double v) => b.Append('\t').Append(InvfinR(v));
-        A(st.Pre0C[i]); A(st.Pre0O[i]); A(st.Pre0P[i]); A(st.Distrust[i]); A(st.Want[i]);
-        A(st.DomC[i]); A(st.DomO[i]); A(st.AbroadDom[i]); A(st.FlC[i]); A(st.FlO[i]); A(st.DvC[i]); A(st.DvO[i]);
-        A(st.InC[i]); A(st.InO[i]); A(st.FciIn[i]); A(st.BackC[i]); A(st.BackO[i]);
+        A(st.Pre0C[i]); A(st.Pre0O[i]); A(st.Pre0P[i]);
+        A(st.FlC[i]); A(st.FlO[i]); A(st.DvC[i]); A(st.DvO[i]);
+        A(st.BackC[i]); A(st.BackO[i]);
         A(st.NewC[i]); A(st.NewO[i]); A(st.FciNew[i]); A(st.AbroadNew[i]);
         A(endC - st.HC[i]); A(endO - st.HO[i]); A(endC); A(endO); A(endP);
         A(a.Lent); A(a.Repaid); A(a.BsCap); A(a.BsNon);

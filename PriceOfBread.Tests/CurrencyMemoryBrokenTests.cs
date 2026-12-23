@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(799) 通貨の切下げの記憶が壊れている述語（<see cref="Fiscal.CurrencyMemoryBroken"/>）の機構の試験。
-/// 係数 <see cref="Coefficients.CapitalFlightDistrustThreshold"/> は月の名目GDP 比（0.02）で宣言され、述語は累積の切下げを**年**の名目GDP で割って閾値の年換算（÷12）と比べる。
+/// 係数 <see cref="Coefficients.CurrencyMemoryLineOfMonthlyGdp"/> は月の名目GDP 比（0.02）で宣言され、述語は累積の切下げを**年**の名目GDP で割って閾値の年換算（÷12）と比べる。
 /// 期待値は手で書いた盤面と真偽の字面から作る（述語の式から作らない）。単位を取り違える突然変異（閾値の ÷12 を外す・月と年の換算を逆にする）で赤になる。</summary>
 public class CurrencyMemoryBrokenTests
 {
@@ -13,7 +13,7 @@ public class CurrencyMemoryBrokenTests
     [Fact]
     public void 閾値の既定は月のGDP比の0_02()
     {
-        Assert.Equal(0.02, new Coefficients().CapitalFlightDistrustThreshold);
+        Assert.Equal(0.02, new Coefficients().CurrencyMemoryLineOfMonthlyGdp);
     }
 
     /// <summary>閾値ちょうど（累積の切下げ＝閾値×月のGDP）は壊れていない（厳密に超えたときだけ）。1 ulp 上は壊れている・1 ulp 下とちょうどは壊れていない。
@@ -58,7 +58,7 @@ public class CurrencyMemoryBrokenTests
         Assert.True(Fiscal.CurrencyMemoryBroken(1.0, 2e-9, T));          // 番兵の直上の GDP でも比で判定する
     }
 
-    /// <summary>2 つの呼び手（Fiscal の改革の門・SelfPlay の AI の意思）が述語を通る＝係数 CapitalFlightDistrustThreshold の読みは、どちらのファイルでも述語の呼び出しの引数としてだけ現れる（月の GDP で割る旧の直書きが残っていない）。</summary>
+    /// <summary>2 つの呼び手（Fiscal の改革の門・SelfPlay の AI の意思）が述語を通る＝係数 CurrencyMemoryLineOfMonthlyGdp の読みは、どちらのファイルでも述語の呼び出しの引数としてだけ現れる（月の GDP で割る旧の直書きが残っていない）。</summary>
     [Fact]
     public void 呼び手は述語を通り旧の直書きは残らない()
     {
@@ -66,8 +66,8 @@ public class CurrencyMemoryBrokenTests
         foreach (var f in new[] { "Fiscal.cs", "SelfPlay.cs" })
         {
             string src = GoodIdGuardTests.StripCode(System.IO.File.ReadAllText(System.IO.Path.Combine(dir, f)));
-            int reads = System.Text.RegularExpressions.Regex.Matches(src, @"CapitalFlightDistrustThreshold").Count;
-            int viaPredicate = System.Text.RegularExpressions.Regex.Matches(src, @"CurrencyMemoryBroken\([^;]*?CapitalFlightDistrustThreshold").Count;
+            int reads = System.Text.RegularExpressions.Regex.Matches(src, @"CurrencyMemoryLineOfMonthlyGdp").Count;
+            int viaPredicate = System.Text.RegularExpressions.Regex.Matches(src, @"CurrencyMemoryBroken\([^;]*?CurrencyMemoryLineOfMonthlyGdp").Count;
             Assert.True(reads >= 1, f);
             Assert.Equal(reads, viaPredicate);
         }

@@ -802,7 +802,7 @@ public sealed class World
     public MoneyStock CumulativeFiatIssued { get; internal set; }    // 累積の不換新規発行（fiat-expansion-as-haircut-not-issue）。基礎貨幣の正当な増加源＝貨幣保存の基準に算入（鋳造CumulativeGoldMintedと同型）。FiatIssueFrac=0で常に0＝較正中立
     // 借入額＝min(1件の額, 月初の払えない額)。〔履歴 World.cs#162〕
 
-    // 不信 = 累積切下げ / 名目GDP なので、切下げを止めても資本逃避でGDPが縮めば不信は上がり続ける＝吸収状態。〔履歴 World.cs#163〕
+    // 切下げの記憶 = 累積切下げ / 名目GDP なので、切下げを止めても名目GDPが縮めば記憶は上がる。〔履歴 World.cs#163〕
     public double GoldParity { get; internal set; } = 1.0;        // 金本位に戻る時の平価（1.0＝旧平価）。Convertibility>0 でしか効かない
     public int NoDevaluationMonths { get; internal set; }         // 切下げを1度もしていない連続月数（発動ゲート＝赤字を閉じた実績）
     public double PendingCurrencyReform { get; internal set; }    // 予約された新平価（0＝予約なし）

@@ -1466,7 +1466,7 @@ public static partial class Instruments
         C("unpaidBeforeDevaluationShare", unpaid); C("devaluedToClaimShare", double.IsNaN(unpaid) ? double.NaN : (st.Devalued > 0 ? st.Devalued : 0) / st.ClaimsTotal);
         // (1729) c217dv：記憶（エンジン）・薄れの無い記憶（計器の写し）・線（閾値×月の名目GDP）・この月の通貨改革。四半期の末の月の行は薄れの前（QuarterEnd は MonthClose の後）。
         C("currencyMemoryStock", w.CumulativeDevaluation); C("currencyMemoryUnfadedStock", st.MemUnfaded);
-        C("currencyMemoryLineStock", w.Coef.CapitalFlightDistrustThreshold * w.NominalOf(w.GdpPerMonth.Value)); C("currencyReformFlag", ReformedThisMonth(w) ? 1 : 0);
+        C("currencyMemoryLineStock", w.Coef.CurrencyMemoryLineOfMonthlyGdp * w.NominalOf(w.GdpPerMonth.Value)); C("currencyReformFlag", ReformedThisMonth(w) ? 1 : 0);
         if (sb.Length > 0) sb.Length--;   // 末尾のタブ
     }
 

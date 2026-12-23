@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1472) c159fin 計器 invfin_s・invfinr_s の番人（事前登録 measurements/m1472_20261130_prereg_fin.txt [3]）。
 /// 盤面は試験の中で置く。期待値は盤面に置いた数と、試験が World から自分で読んだ Step の前後の差から作る（計器の関数を呼ばない・計器の足し算を写さない）。
 /// 計器の静的な切り替え（<see cref="Instruments.On"/>）を触るので Instruments の収集で直列に回す。
-/// 突然変異（measurements/m1472_20261130/mutation.txt）：μ1 配当の列を 0・μ2 逃避の受けの符号・μ3 呼びを On の外へ・μ4 予算の呼びに 0・μ5 貸しと縮めの取り違え。</summary>
+/// 突然変異（measurements/m1472_20261130/mutation.txt）：μ1 配当の列を 0・μ3 呼びを On の外へ・μ4 予算の呼びに 0・μ5 貸しと縮めの取り違え。</summary>
 [Collection("Instruments")]
 public class InvfinInstrumentTests
 {
@@ -51,7 +51,7 @@ public class InvfinInstrumentTests
             Assert.True(Sav(w).Pos > 0, "前提が崩れた：投資家の貯蓄が 0");
         }
         var br = all[0]; var fr = all[1]; var pr = all[2];
-        fr.CumulativeDevaluation = fr.NominalGdpPerMonth.Value * 10.0;   // 不信＝clamp01(10−閾値)＝1
+        fr.CumulativeDevaluation = fr.NominalGdpPerMonth.Value * 10.0;   // 切り下げの累計が大きい国＝この段の貯蓄の動きには効かない（(b) の釣り合いに切り下げの項が無い）
         double fFr = 0.5 * Sav(fr).Pos, fPr = 0.3 * Sav(pr).Pos;
         fr.ForeignCapitalIn = new MoneyStock(fFr); pr.ForeignCapitalIn = new MoneyStock(fPr); br.CapitalAbroad = new MoneyStock(fFr + fPr);
         if (bondInterest) { pr.ForeignIntPaidThisQuarter = 0.01 * Sav(pr).Pos; br.ForeignBondClaims = new MoneyStock(1000.0); }   // 外債の利子の受け（英だけが債権国）。通しの走りでは置かない（払い手の無い利子は貨幣保存の番人が止める）
@@ -76,7 +76,7 @@ public class InvfinInstrumentTests
             var end = all.Select(Sav).ToArray();
             var rows = Names.Select(PeekRow).ToArray();
             double scale = pre.Sum(p => p.Pos);
-            double domSum = 0, inSum = 0, takeSum = 0, backSum = 0, divSum = 0;
+            double takeSum = 0, backSum = 0, divSum = 0;
             for (int i = 0; i < 3; i++)
             {
                 var r = rows[i];
@@ -88,30 +88,17 @@ public class InvfinInstrumentTests
                 // (b) 末−前＝−取り＋受け（資本家と他を別々に）
                 foreach (var k in new[] { "cap", "oth" })
                 {
-                    double net = -r[k + "DomFlightGotInCall"] - r[k + "FlightGotInCall"] - r[k + "DivPaidInCall"] + r[k + "InFlightInCall"] + r[k + "BackInCall"] + r[k + "NewFlowNetInCall"] + r[k + "BondIntInCall"];
+                    double net = -r[k + "FlightGotInCall"] - r[k + "DivPaidInCall"] + r[k + "BackInCall"] + r[k + "NewFlowNetInCall"] + r[k + "BondIntInCall"];
                     double d = k == "cap" ? end[i].Cap - pre[i].Cap : end[i].Oth - pre[i].Oth;
                     Near(d, net, scale, $"{Names[i]} {k} 末−前");
                 }
-                double dom = r["capDomFlightGotInCall"] + r["othDomFlightGotInCall"], inn = r["capInFlightInCall"] + r["othInFlightInCall"];
                 double fl = r["capFlightGotInCall"] + r["othFlightGotInCall"], dv = r["capDivPaidInCall"] + r["othDivPaidInCall"], bk = r["capBackInCall"] + r["othBackInCall"];
-                Assert.True(dom >= 0 && fl >= 0 && dv >= 0 && inn >= -1e-9 * scale && bk >= -1e-9 * scale, $"{Names[i]}：取りと受けの符号（国内 {dom}・外資 {fl}・配当 {dv}・受け {inn}・戻り {bk}）");
-                domSum += dom; inSum += inn; takeSum += fl + dv; backSum += bk; divSum += dv;
+                Assert.True(fl >= 0 && dv >= 0 && bk >= -1e-9 * scale, $"{Names[i]}：取りと受けの符号（外資 {fl}・配当 {dv}・戻り {bk}）");
+                takeSum += fl + dv; backSum += bk; divSum += dv;
             }
-            // (c) 不信の国（仏）：distrust＝1・請求＝率×max(0, 貯蓄) の和・取られた額＝対外資産の増え。他の 2 国は不信 0
-            var f = rows[1];
-            Assert.Equal(1.0, f["distrust"]);
-            double want = coef.CapitalDomesticFlightRatePerQuarter.Value * pre[1].Pos;
-            Near(want, f["domFlightWant"], scale, "仏 domFlightWant");
-            Assert.True(want > 0, "前提が崩れた：仏の請求が 0");
-            Near(want, f["capDomFlightGotInCall"] + f["othDomFlightGotInCall"], scale, "仏：貯蓄が足りる盤面では請求の全額が取れる");
-            Near(want, f["abroadDomFlightStockDelta"], scale, "仏 abroadDomFlightStockDelta＝取れた額");
-            Assert.Equal(0.0, rows[0]["distrust"]); Assert.Equal(0.0, rows[2]["distrust"]);
-            Assert.True(double.IsNaN(rows[0]["domFlightWant"]), "英は不信 0＝請求の行に入らない（na）");
-            // (d) 国をまたぐ保存（為替 1）：国内の逃避の和＝受けの和・（外資の逃避＋配当）の和＝戻りの和
-            Near(domSum, inSum, scale, "国内の逃避の和＝逃避の受けの和");
-            Near(takeSum, backSum, scale, "外資の逃避＋配当の和＝戻りの和");
-            Near(want, rows[0]["fciInFlightStockDelta"] + rows[2]["fciInFlightStockDelta"], scale, "受け皿の外資の残高の増えの和＝逃げた額");
-            Assert.Equal(0.0, f["fciInFlightStockDelta"]);   // 逃げた国の外資の残高は逃避の受けで増えない
+            // (c) 国をまたぐ保存（為替 1）：（外資の引き揚げ＋配当）の和＝戻りの和
+            Assert.True(takeSum > 0, "対照：引き揚げも配当も 1 つも払われていない");
+            Near(takeSum, backSum, scale, "外資の引き揚げ＋配当の和＝戻りの和");
             if (hostRentFlag == 0) Assert.True(divSum > 0, "対照：旗 0 の盤面で配当が 1 つも払われていない");
             Assert.True(rows[0]["capBondIntInCall"] + rows[0]["othBondIntInCall"] > 0, "対照：英が外債の利子を受けていない");
         }
@@ -205,15 +192,16 @@ public class InvfinInstrumentTests
     [Fact]
     public void 貸出の利払いの枝の名は型に無く計器のヘッダーの列も戻っていない()
     {
-        string[] gone = ["LoanSpreadPerYear", "PolicyRateLoanWeight", "LoanRatePerYear", "InvfinLoanRate", "InterestCapitalization", "InvfinInterest"];
+        string[] gone = ["LoanSpreadPerYear", "PolicyRateLoanWeight", "LoanRatePerYear", "InvfinLoanRate", "InterestCapitalization", "InvfinInterest", "InvfinDistrust", "InvfinWant"];   // 終わりの 2 つ＝国内の資本の逃避の受け口（仕組みごと消した）
         var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         foreach (var t in new[] { typeof(World), typeof(Coefficients), typeof(Instruments) })
             foreach (var n in gone)
                 Assert.True(t.GetMember(n, flags).Length == 0, $"{t.Name}.{n} が戻っている");
-        string[] cols = ["creditInterestPaidSincePrevCall", "creditInterestCapitalizedSincePrevCall", "loanRatePerYearAtCall"];
+        string[] cols = ["creditInterestPaidSincePrevCall", "creditInterestCapitalizedSincePrevCall", "loanRatePerYearAtCall",
+            "distrust", "domFlightWant", "capDomFlightGotInCall", "othDomFlightGotInCall", "abroadDomFlightStockDelta", "capInFlightInCall", "othInFlightInCall", "fciInFlightStockDelta"];
         var hs = Instruments.InvfinHeaderText.Split('\t');
         foreach (var c in cols) Assert.DoesNotContain(c, hs);
-        Assert.Equal(37, hs.Length);
+        Assert.Equal(29, hs.Length);
     }
 
     private static (string[] Header, List<string[]> Rows) Table(string path)
@@ -246,7 +234,7 @@ public class InvfinInstrumentTests
 
             var (h, rows) = Table(System.IO.Path.Combine(dir, "invfin_s1789.tsv"));
             Assert.Equal(Instruments.InvfinHeaderText, string.Join('\t', h));
-            Assert.Equal(37, h.Length);
+            Assert.Equal(29, h.Length);
             Assert.All(rows, r => Assert.Equal(h.Length, r.Length));   // 行を書く A() の欄の数＝ヘッダーの列の数
             Assert.Equal(3 * Quarters, rows.Count);   // 3 国×四半期に 1 回の呼び
             int C(string n) { int i = Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return i; }
@@ -304,6 +292,6 @@ public class InvfinInstrumentTests
                 int guard = line.IndexOf("if (Instruments.On", StringComparison.Ordinal);
                 Assert.True(guard >= 0 && guard < at, $"{f}：Instruments.On の if の外の呼び：{line.Trim()}");
             }
-        Assert.Equal(13, calls);   // CapitalMarket 9・Credit 2・EconomyStep 1・Simulation 1
+        Assert.Equal(11, calls);   // CapitalMarket 7・Credit 2・EconomyStep 1・Simulation 1
     }
 }

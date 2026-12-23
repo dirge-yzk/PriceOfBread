@@ -11,8 +11,8 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class CurrencyReformNoWaitTests
 {
-    /// <summary>記憶の線＝CapitalFlightDistrustThreshold×月の名目 GDP（Fiscal.CurrencyMemoryBroken と同じ不等号の右辺を試験が自分で組む）。</summary>
-    private static double Line(World w) => w.Coef.CapitalFlightDistrustThreshold * w.NominalOf(w.GdpPerMonth.Value);
+    /// <summary>記憶の線＝CurrencyMemoryLineOfMonthlyGdp×月の名目 GDP（Fiscal.CurrencyMemoryBroken と同じ不等号の右辺を試験が自分で組む）。</summary>
+    private static double Line(World w) => w.Coef.CurrencyMemoryLineOfMonthlyGdp * w.NominalOf(w.GdpPerMonth.Value);
 
     /// <summary>兌換の外の英（金属本位の法は立てたまま）。財源の門は試験が置く（比 1・下限 0.85 の既定のまま）。切下げゼロの月数は既定の門（24）。</summary>
     private static World Board(MultiNationSim? simOut = null)
@@ -43,7 +43,7 @@ public class CurrencyReformNoWaitTests
         Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し
         // 翌月：記憶が再び線を越え、切下げゼロと財源の条件は揃ったまま
         Break(w);
-        Assert.True(Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold), "前提：記憶が壊れた");
+        Assert.True(Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp), "前提：記憶が壊れた");
         w.RequestCurrencyReform(w.ExchangeRate);
         Fiscal.Step(w, w.Coef);
         Assert.Equal(2, Reforms(w));   // 待ちが無い＝翌月にも発動

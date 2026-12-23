@@ -244,10 +244,9 @@ public class UnitTypeTests
         (typeof(Coefficients), "ReligiousProfessionShare", typeof(Share)),
         (typeof(Coefficients), "ImmigrationSelectiveFrac", typeof(Share)),
         (typeof(Coefficients), "ImmigrationClosedFrac", typeof(Share)),
-        // ★(321) 割合の型の残り その6＝金融・財政の係数 18 本（RatePerQuarter 3・RatePerMonth 1・Share 14）。四半期末 1 回の国際金融（CapitalMarket.Step）の配当・逃避は RatePerQuarter、月 1 回の切り下げの上限は RatePerMonth、その他の割合は Share。移さなかった物の理由は実装ログ (321)。
+        // ★(321) 割合の型の残り その6＝金融・財政の係数 17 本（RatePerQuarter 2・RatePerMonth 1・Share 14）。四半期末 1 回の国際金融（CapitalMarket.Step）の配当・逃避は RatePerQuarter、月 1 回の切り下げの上限は RatePerMonth、その他の割合は Share。移さなかった物の理由は実装ログ (321)。
         (typeof(Coefficients), "CapitalDividendRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalFlightRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "FiatIssueFrac", typeof(Share)),
         (typeof(Coefficients), "BondRateRepresentationDiscount", typeof(Share)),
         (typeof(Coefficients), "PreTightenHeatFrac", typeof(Share)),
@@ -636,12 +635,12 @@ public class UnitTypeTests
             Assert.Null(typeof(Coefficients).GetField(old));   // 改名前の欄が残っていない（POB_COEF の旧名は〈存在しない係数名〉で止まる）
     }
 
-    /// <summary>★(321) 割合の型の残り その6＝金融・財政の係数 18 本（RatePerQuarter 3・RatePerMonth 1・Share 14）が、セーブの往復と係数の名前引き（反射の橋）で欄ごとに別の値のままビットが残ること・欄の型が表のとおりであること・改名前の欄が残っていないこと。
+    /// <summary>★(321) 割合の型の残り その6＝金融・財政の係数 17 本（RatePerQuarter 2・RatePerMonth 1・Share 14）が、セーブの往復と係数の名前引き（反射の橋）で欄ごとに別の値のままビットが残ること・欄の型が表のとおりであること・改名前の欄が残っていないこと。
     /// 期待値は k から直に書く（セーブの出力・Coefficients の既定から作らない）。</summary>
     [Fact]
     public void セーブの往復と名前引きで金融財政の係数の欄が残る()
     {
-        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
+        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < fields.Length; k++)
@@ -902,7 +901,8 @@ public class UnitTypeTests
     [Fact]
     public void 在庫のお金をdoubleから作る所の数は宣言のとおり()
     {
-        const int Declared = 64;   // (2018) c291fa：63→64＝MultiNationSim.ReturnSelfClaims が束の比の金建ての額を親の通貨の在庫の型へ入れる 1 件（合併で自分の外債に向く債権を国内の保有へ戻す額・月の流れの決算ではない・事前登録 m2018 §7 の予言どおり）
+        const int Declared = 62;   // 国内の資本の逃避の仕組みを消した：64→62＝CapitalMarket.cs の〈逃げた金を対外資産へ〉と〈受け皿の外資の負債〉の 2 件が仕組みごと消えた
+        //   (2018) c291fa：63→64＝MultiNationSim.ReturnSelfClaims が束の比の金建ての額を親の通貨の在庫の型へ入れる 1 件（合併で自分の外債に向く債権を国内の保有へ戻す額・月の流れの決算ではない・事前登録 m2018 §7 の予言どおり）
         //   (1970) c282cb：64→63＝CapitalMarket.cs の債権の差分の配り（旧の 1 本）の 2 件を消し、合わせの配り（債権の和が 0 の時だけ）の 1 件を足した（事前登録 §10 の予言どおり）。(1664) c198mx：65→64＝Simulation.cs の損失の負債化で個人債務へ足す行（休眠の分担率 PopDebtLossShare の枝）を消した 1 件（事前登録 [3] の予言どおり）。(1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
         //   増えた理由（(252) の+6＝どれも double の流れ・取引の額・換算の結果を在庫の型へ入れる継ぎ目で、月の流れの決算ではない）：
         //   Bank 1＝家計の貸しと返しの動いた額を個人債務へ（Bank.Lend）／Diplomacy 2＝払えなかった貢納と賠償を対外債へ記帳する額（Fiscal.BookForeignDebt の引数が在庫の型になり呼び手が包む）／
