@@ -74,7 +74,7 @@ public partial class GameViewModel
         var powers = _sim.Diplomacy.Powers
             .OrderByDescending(p => (int)_sim.Diplomacy.RankOf(p))
             .ThenByDescending(p => p.Nation != null ? scoreByPower[p.Id] : -1).ToList();
-        var me = _sim.Diplomacy.Powers[_playerIndex];
+        var me = _player.SelfPower!;
         var warEnemyIds = new HashSet<long>();
         foreach (var war0 in _sim.Diplomacy.Wars) if (war0.A == me || war0.B == me) warEnemyIds.Add((war0.A == me ? war0.B : war0.A).Id);
         var unifRule = _player.UnificationRule;

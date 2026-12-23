@@ -39,7 +39,7 @@ public partial class GameViewModel
         var powers = _sim.Diplomacy.Powers
             .OrderByDescending(p => (int)_sim.Diplomacy.RankOf(p))
             .ThenByDescending(p => p.Nation != null ? scoreByPower[p.Id] : -1).ToList();
-        var me = _sim.Diplomacy.Powers[_playerIndex];
+        var me = _player.SelfPower!;
         var myRank = _sim.Diplomacy.RankOf(me);
         // 自国が交戦中の戦争と、その相手国の集合（カード表示・後段の戦争タブ集計の両方が読む＝二重走査をやめる）
         var myWars = new List<War>();
@@ -205,7 +205,7 @@ public partial class GameViewModel
         for (int pi2 = PastWarRows.Count - 1; pi2 >= 0; pi2--)
             if (_simDays - PastWarRows[pi2].EndDay > Calendar.DaysPerYear * PastWarKeepYears) PastWarRows.RemoveAt(pi2);
         PlayerAtWar = WarRows.Count > 0;
-        if (WarRows.Count == 0 && _player.Mobilized) { _player.Mobilized = false; OnPropertyChanged(nameof(PlayerMobilized)); }   // #106：講和で自動的に動員解除（総動員は戦時のみ）
+        if (WarRows.Count == 0 && _player.Mobilized) OnPropertyChanged(nameof(PlayerMobilized));   // #106：講和で自動的に動員解除（総動員は戦時のみ）＝戻すのは本体（Simulation の四半期の頭・平和なら World.Mobilized を戻す）。画面は書かない（別の国を映している時に自国の戦中の総動員を外さない）
         NoActiveWars = WarRows.Count == 0;
         HasPastWars = PastWarRows.Count > 0;
         // ★他国の戦争への調停（2026-09-06）：自国が当事国でない戦争を列挙し、AIと同じ述語で可否と理由（データのみ）を出す。

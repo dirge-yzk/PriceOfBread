@@ -251,7 +251,8 @@ public partial class GameViewModel
     }
     private Dictionary<int, PNode>? _pLayout;
     // 材名の並び替えは全て50音順（作者指示2026-07-21）＝図の層内ソートと一覧表の「材名」列で同じ比較子を使う。
-    private static readonly StringComparer JaNameComparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("ja-JP"), ignoreCase: true);
+    private static StringComparer? _jaNameComparer;
+    private static StringComparer JaNameComparer => _jaNameComparer ??= StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("ja-JP"), ignoreCase: true);   // 初めて並べる時に作る（型の初期化で作ると、地域なしで走る試験が画面の型を作れない）
 
     private void EnsureProdLayout()
     {

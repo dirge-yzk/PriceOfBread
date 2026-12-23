@@ -162,7 +162,7 @@ public partial class GameViewModel
                 + $"{Lbl(foe)}　陸軍 {Fmt.Men(enU * (1 - foe.NavalShare.Value))}/海軍 {Fmt.Men(enU * foe.NavalShare.Value)}/空軍 {Fmt.Men(enU * enAirFill)}\n\n"
                 + $"戦況予測：勝勢 {Fmt.Share(o.WinShare)}　{win}\n"
                 + $"要求を受け入れる：緊張 {tNow:F0}→{tTo:F0}";
-            WarPopupMobilize = _player.Mobilized;
+            WarPopupMobilize = WarPopupMobilizeInitial(_player.Mobilized, _player.AtWarNow);
             WarPopupOpen = true;
             return;   // 最後通牒が最優先
         }
@@ -324,6 +324,8 @@ public partial class GameViewModel
 
     // 要求を受け入れる＝屈服（緊張を下げて開戦を回避）。総動員には触れない（新たな戦争は始まらない＝進行中の別戦争の動員を巻き込まない・レビュー2026-07-20）。講和時は WarRows.Count==0 で自動解除。
     [RelayCommand] private void WarAccept() { _sim.Diplomacy.ResolvePendingWar(Me, false, _player.Coef); WarPopupOpen = false; Refresh(); }
+    /// <summary>開戦の窓の総動員の印の初めの値。平時の窓では付けない（講和の後に旗が四半期の末まで残っても、新しい開戦が初めから総動員にならない）。別の戦争で交戦中に総動員している時だけ付いたまま（開戦を押すと <see cref="WarDeclareGo"/> が窓の印を書き戻す＝付けずに開くと今の戦争の総動員が外れる）。</summary>
+    public static bool WarPopupMobilizeInitial(bool mobilized, bool atWar) => mobilized && atWar;
     // 開戦＝チェックしていれば総動員して開戦。
     [RelayCommand] private void WarDeclareGo() { _player.Mobilized = WarPopupMobilize; _sim.Diplomacy.ResolvePendingWar(Me, true, _player.Coef); WarPopupOpen = false; OnPropertyChanged(nameof(PlayerMobilized)); Refresh(); }
 

@@ -48,7 +48,7 @@ public partial class GameViewModel
     private bool InvolvesGreatPower(string body, bool mine)
     {
         var dip = _sim.Diplomacy;
-        if (mine && dip.IsGreatPower(dip.Powers[_playerIndex])) return true;
+        if (mine && dip.IsGreatPower(_player.SelfPower!)) return true;
         foreach (var p in dip.Powers)
             if (dip.IsGreatPower(p) && (MentionsName(body, p.Name) || (p.BaseName != p.Name && MentionsName(body, p.BaseName)))) return true;
         return false;
@@ -92,7 +92,7 @@ public partial class GameViewModel
         _pfGold = _player.OnGoldStandard;
         _pfDefault = _player.HadSovereignDefault; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
-        _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
+        _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_player.SelfPower!);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
         _lawGatePrev = LawOpenings.Snapshot(_player);
         LawOpenings.Opened([], _lawGatePrev, _lawSeen);
@@ -259,7 +259,7 @@ public partial class GameViewModel
         // ⚠★指標名は**UIと通知で完全に一致させる**（2026-08-02・作者指示「治安と秩序など」）。
         //   同じ量を2つの名前で呼ぶと、プレイヤーは別々の量だと思う。ヘッダーの指標名（治安）が正。
         if (orderLow != _pfOrderLow) CountNews("自国の治安", false);
-        var rankNow = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
+        var rankNow = _sim.Diplomacy.RankOf(_player.SelfPower!);
         if (rankNow != _pfRank) Notice(Page.DiplomacyWar, $"国家ランクが{RankJa(rankNow)}になった", NewsGold);
         DetectLawOpenings((_, _, _) => CountNews("法の段の開放", false));   // 基準を取り直す前に差分を取る
         SnapshotTurningPoints();
