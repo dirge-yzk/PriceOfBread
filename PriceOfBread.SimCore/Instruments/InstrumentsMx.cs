@@ -11,7 +11,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, MxPopAcc> MxPops = new();
     sealed class MxOut { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Sink, MxOut> MxOuts = new();
-    static readonly bool MxOn = Wants("mx_s");
+    static bool MxOn => Wants("mx_s");
     internal static void MxRepay(Pop p, double back, double left) { if (!MxOn) return; var a = MxPops.GetValue(p, _ => new MxPopAcc()); a.Back = back; a.Left = left; }
     /// <summary>月の頭（稼ぎと食の欄を消す前）：前の月の行を締め、前の清算の後の姿を写す。</summary>
     internal static void MxHead(World w, Region r)
