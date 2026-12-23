@@ -45,7 +45,7 @@ public class ClearingWedgeNonNegativeTests
     public void W1_正の関税でも自国の最安の売り手を飛ばさない()
     {
         var b = Make(false, buyerNation: 1, ownF: 0.6, forF: 0.9, buyF: 1.0);
-        var w = b.Sim.Nations[1].World; w.Tariff = 0.8;   // (2190) 孤立の輸出の因子の係数を焼き込んだので、旧の係数 0 の盤（関税 1.0）は自国の売り手の届きが 0 になる＝関税を 1 未満へ置き直した
+        var w = b.Sim.Nations[1].World; w.Tariff = 0.8;   // (2190) で関税 1.0 から置き直した値。理由だった自国の売り手の届きの因子は (2233) で消えた＝0.8 のままでよい
         double tar = InternationalMarket.TariffRate(w, b.Sim.Coef);
         double bm = 1 + b.Sim.Coef.TransportMargin;
         double lp = b.Buyer.Markets[b.G].Price;
