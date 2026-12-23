@@ -1,0 +1,29 @@
+(2224) c343hy 事前登録：州ごとの耕地のデータと読むだけの計器（席 i-cropland）。出発 origin/main b0d470945。設計 D:/PoB_work/spare_1205/root1222_farmslot.md 版 4 §4（線 1）。
+key は恒等（z でも t でもない＝ident とフルスイートを回す側）。
+
+[1] 恒等・予言 0
+- 結果を変える物は無い。places.json の新しい欄 arable は計器 farmslot_s と試験しか読まない。腕 Z で既存の全ての表がビットで一致し、増えるのは farmslot_s の 1 表だけ。
+- 計器を切れば（farmslot_s を選ばない）計算量 0（Tg.Farmslot の門で月・年の口が戻る）。推定の計算量の表を取り直す必要は無い（出たら宣言で通さず理由を読む）。
+- 計器の月の口は r.Producers を舐める（読むだけ・状態を書かない・乱数を引かない）。
+
+[2] 足す物・消す物
+足す物：
+- PriceOfBread.SimCore/places.json：337 行に arable（千 ha・小数 1 桁・ysmax1950）。欄なしは アシャンティ・コンゴ・コーカンド・サマルカンド・ハーグ・ユトレヒト・ボストン の 7 行。
+- Places.cs：Row.Arable（double?）・Place.Arable・ArableHaOf(名)（千 ha→ha・名が places.json に無い盤は 1e9・名があって欄なしは例外・書かれた 0 は 0）。
+- Catalog.cs：IsCrop(id)＝投入なし・RgoFacilityName が〈農場〉・Tier が Service でない＝19 財。
+- Instruments/InstrumentsFarmslot.cs（新）・InstrumentsTg.cs の Tg.Farmslot・Instruments.cs の 4 口（FarmslotMonth・Phase・Table・Close）。表 farmslot_s（年に 1 行・州×作物・産出が正の行だけ）。
+- PriceOfBread.Tests/Data/hyde_province_cropland.tsv（337 行・csproj で出力へ写す）・FarmArableTests.cs・FarmslotInstrumentTests.cs・InstrumentHookClosureTests.cs の名簿に 1 行。
+- scripts/hyde/（台本 6 本＋README）・THIRD_PARTY_NOTICES.md に 1 行。
+消す物：なし（廃止名・旗・係数は触れない）。読み手の grep：arable・ArableHaOf・IsCrop は SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame のどこにも既に無い（新しい名）。
+他の線との重なり：EconomyStep.cs には触れない（rc の注 1 行とは別）。world.json に触れない（cg の持ち物）。Instruments.cs・InstrumentsTg.cs・InstrumentHookClosureTests.cs は全ての線が自分の行だけ。
+計器の鍵：Places.cs と InstrumentsFarmslot.cs に [CallerLineNumber] は無い。Instruments.cs の行が 4 行ずれる＝CallerLineNumber を鍵にした口は腕 Z の既知の揺れ。
+
+[3] 足す試験と突然変異（FarmArableTests 6 本・FarmslotInstrumentTests 2 本）
+T1 欄なしは名指しの 7 行だけ（337 行に欄・344 行・7 行は引いた時だけ例外）／T2 places と TSV の ysmax1950 が 0.05 千 ha 以内・和 1,300.4 百万 ha（±0.1%）・max1970 の和 1,558.6・max1950 の和 1,357.7・ysmax1970 の和 1,486.0／T3 州の値の固定（内陸ベンガル 12.0 百万 ha 以上・カトマンズ 2.3 以下・ラサ 0.2 以下・ジブラルタル 0・ポンディシェリ 0.03 以下・ザンジバル 0.1 以下・チロエ 0.1 以下・ケープタウン＋南アフリカ 2.7〜3.1）／T4 19 財の名指しと役務 4 つ・木・生糸が入らない／T5 麦 100 千単位/月・取れ高 40→30 千 ha（手計算）／T6 名の無い盤 1e9・0 は 0・欄なしは例外。計器 T1 月の和（手置きの盤・鉄鉱石は入らない）・T2 4 四半期で年が閉じ面積＝産出×12÷取れ高。
+突然変異（赤になる試験）：窓を 1970 年の列へ替える→T2／km² と ha の取り違い→T2／12 か月を掛け忘れる→T5・計器 T2／木を作物に入れる→T4／役務を入れる→T4／places.json の 1 行を消す→T1／欄の無い時に 0 を返す→T6／places.json の点を港の座標で割り付けた値に戻す→T3／月の足し込みを = に→計器 T1／作物でない財を足す→計器 T1。
+ソースを走査する番人（pob_filter fixed28 scan）は件数の予言＝増減なし〈推測：新しい Tg は InstrumentHookClosureTests の名簿に 1 行足すので閉じの番人は +1 件（Theory の行）〉。
+試験の数の予言：+8（FarmArable 6・Farmslot 2）＋閉じの Theory 1 行。
+
+[4] 合流の腕 Z に渡す宣言：腕 Z の宣言は〈表が 1 つ増える（farmslot_s）〉。ident.sh の旗の字は既存の新規の表の宣言の型（腕 Z 側の既定の扱い）に従う＝合流が決める。既存の全ての表はビット一致の予言。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
