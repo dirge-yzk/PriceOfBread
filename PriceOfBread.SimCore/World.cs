@@ -1380,7 +1380,7 @@ public sealed class World
         if (p0.ConstructionLeft > 0) return (false, "既に建設中");
         if (!(Discovery.Gate(r0, p0) > 0)) return (false, "発見の門が閉じている");   // Discovery〔履歴 World.cs#231〕
         if (WarmupFrozen) return (false, "開始前");
-        // 国庫−緩衝−着工済みの工事の残りの払いが正でない＝着工しない（着工・画面・計器と同じ 1 本＝StateBuild.Surplus）
+        // 国庫−着工済みの工事の残りの払いが正でない＝着工しない（着工・画面・計器と同じ 1 本＝StateBuild.Surplus）
         if (!(StateBuild.Surplus(this) > 0)) return (false, "国庫不足");
         return (true, "");
     }

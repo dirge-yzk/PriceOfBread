@@ -1,8 +1,8 @@
 namespace PriceOfBread.SimCore;
 
 /// <summary>国営の工場の着工に使えるお金の読み口（着工・着工の可否・画面・計器が同じ 1 本を読む）。
-/// 余り＝国庫−緩衝（<see cref="UtilityAgent.FiscalBufferOf"/>）−工事中の全ての工事の残りの払い。1 回の工事の席は〈不足と 1 棟の小さい方〉×割合 f＝余り÷着工したい工事の払いの和（1 まで・余りが無ければ 0）。
-/// ＝国営の工場は借りてまで建てない（AI もプレイヤーも同じ）。毎回導く＝状態を持たない。枝 arms10/drain〈AI の推奨・確認待ち〉。</summary>
+/// 余り＝国庫−工事中の全ての工事の残りの払い（緩衝は引かない）。1 回の工事の席は〈不足と 1 棟の小さい方〉×割合 f＝余り÷着工したい工事の払いの和（1 まで・余りが無ければ 0）。
+/// ＝国営の工場は借りてまで建てない（AI もプレイヤーも同じ）。毎回導く＝状態を持たない。枝 arms10/nobuf〈AI の推奨・確認待ち〉。</summary>
 internal static class StateBuild
 {
     /// <summary>満額（比 1）の工事が採算率 1 で 1 か月に買う資材の束の数と、束の今の値段（建てる州）。資材の市場が州に無い最小の世界は 0。</summary>
@@ -37,7 +37,7 @@ internal static class StateBuild
     }
 
     /// <summary>着工に使える余り。正でなければ、この月は 1 件も着工しない。</summary>
-    internal static double Surplus(World w) => w.Treasury.Value - UtilityAgent.FiscalBufferOf(w) - Committed(w);
+    internal static double Surplus(World w) => w.Treasury.Value - Committed(w);
 
     /// <summary>次の 1 回の工事（不足と 1 棟の小さい方）の払いの総額。</summary>
     private static double Want(World w, Region r, Producer p)

@@ -3,11 +3,11 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>枝 arms10/drain：国営の工場は借りてまで建てない（設計 root1224_treasurydrain.md 版 2 §4）。着工に使える余り＝国庫−緩衝−工事中の全ての工事の残りの払い・足りない月は全部の着工を同じ割合 f で減らす。
-/// 盤面は試験の中で置き、期待は試験が自分の式で数える：緩衝＝5 か月×行政の請求 100＝500・1 棟の払い＝(1−素材の割合)×費用＋素材の割合×費用×束の今の値段÷参照。</summary>
+/// <summary>枝 arms10/nobuf：国営の工場は借りてまで建てない（設計 root1224_treasurydrain.md 版 2 §4）。着工に使える余り＝国庫−工事中の全ての工事の残りの払い（緩衝は引かない）・足りない月は全部の着工を同じ割合 f で減らす。
+/// 盤面は試験の中で置き、期待は試験が自分の式で数える：緩衝は 500 に置くが余りは読まない・1 棟の払い＝(1−素材の割合)×費用＋素材の割合×費用×束の今の値段÷参照。</summary>
 public class StateBuildFundsTests
 {
-    private const double Buffer = 500.0;
+    private const double Buffer = 0.0;   // 余りから引く緩衝（この枝は引かない）
 
     /// <summary>1 棟（満額）の払いの総額（試験の式）。</summary>
     private static double Full(World w, Region r, Producer p)
@@ -26,7 +26,7 @@ public class StateBuildFundsTests
     {
         var sim = FactorySlotLinkTests.Make(); sim.Run(1); var w = sim.World;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(100); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
-        Assert.Equal(Buffer, UtilityAgent.FiscalBufferOf(w));   // 緩衝の手の数
+        Assert.Equal(500.0, UtilityAgent.FiscalBufferOf(w));   // 前提：緩衝は 0 でない（引けば赤くなる）
         foreach (var r in w.Regions) foreach (var p in r.Producers) { p.ConstructionLeft = 0; p.ConstructionPayPerDay = 0; p.BuiltScale = 0; p.StateTarget = 0; }
         for (int g = 0; g < w.GoodFactoryTarget.Length; g++) w.GoodFactoryTarget[g] = 0;
         var ok = w.Regions.SelectMany((r, i) => r.Producers.Where(p => r.SlotsPlaced && FactoryEquipment.Eligible(p) && !p.Bankrupt && Discovery.Gate(r, p) > 0 && ReferenceEquals(World.FindFactory(r, p.GoodId), p)).Select(p => (i, r, p))).ToList();
