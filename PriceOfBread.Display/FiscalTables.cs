@@ -102,7 +102,7 @@ public static class FiscalTables
         double tariffGross = TariffRev(w.Policy.TariffTarget);
         double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovBondRatePerYear.Value);
         // 軍事費の器（段×器の割合×使える歳入＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
-        double mil = Math.Max(0, Military.EnvelopeAt(w, c, Government.MilitaryTotalTarget(w, w.Policy)) - w.LastSoldierPayPerMonth.Value);
+        double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）
         double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * net * Fiscal.AdminDistanceMean(w);
         double welCap = (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
         double wel = Math.Min(c.WelfareCostRatePerMonth * w.Policy.SocialSecurityTarget * massSize, welCap);
@@ -126,7 +126,6 @@ public static class FiscalTables
         double Paid(TreasuryCat cat) => -LedgerOf(f, cat);   // 支出側の払った額（出る＝負なので反転）
         double In(TreasuryCat cat) => LedgerOf(f, cat);      // 収入側の入った額
 
-        double pSoldier = w.LastSoldierPayPerMonth.Value;
         double colonialUp = (w.LastColonialUpkeepPerMonth * w.FiscalFundingRatio).Value;
         double tribOut = Calendar.PerQuarterToPerMonth(w.LastTributeOutPerQuarter * w.FiscalFundingRatio.Value);
         double tribIn = Calendar.PerQuarterToPerMonth(w.LastTributeInPerQuarter);
@@ -147,7 +146,7 @@ public static class FiscalTables
         var spend = new List<BudgetLine>
         {
             // 軍事費の段は合計だけに掛かる＝段と合計の額を 1 行に置く（陸海の内訳の行は作者指示 2026-11-23 で消した）
-            Line("military", "軍事費", mil + pSoldier, Paid(TreasuryCat.Army) + Paid(TreasuryCat.Navy), FiscalStageOf(w, nameof(NationPolicy.MilitarySpendingTarget))),
+            Line("military", "軍事費", mil, Paid(TreasuryCat.Army) + Paid(TreasuryCat.Navy), FiscalStageOf(w, nameof(NationPolicy.MilitarySpendingTarget))),
             Line("admin", "行政費", admin, Paid(TreasuryCat.Admin), Lever(w, "行政費", 0, 1, () => w.AdminSpending, () => w.Policy.AdminSpendingTarget, v => w.Policy.AdminSpendingTarget = v), adminTip),
             Line("education", "教育費", f.EduMonthly, Paid(TreasuryCat.Education), FiscalStageOf(w, nameof(NationPolicy.EducationSpendingTarget)), PlayText.EducationSpendingText(w)),
             Line("welfare", "社会保障", wel, Paid(TreasuryCat.Welfare), StageGate.Of(w, LawCatalog.In(LawSlot.Welfare).First()), Pair(w.Policy.SocialSecurityTarget, w.SocialSecurity)),

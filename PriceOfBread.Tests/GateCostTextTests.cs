@@ -224,4 +224,38 @@ public class GateCostTextTests
     [InlineData("前提法：教育法：公教育以上", 0)]
     public void BlockKindは資本と正統性を1_賛成不足を2(string why, int kind)
         => Assert.Equal(kind, PriceOfBread.SimCore.Display.StageGate.BlockKind(why));
+
+    // ---- 試験 8：軍事費の予測 ----
+    [Theory]
+    [InlineData(200, 0.2, 0, 170)]      // 給与 100・陸 min(80, 50)＝50・海 min(20, 30)＝20
+    [InlineData(200, 0.1, 0, 160)]      // 陸 min(90, 50)＝50・海 min(10, 30)＝10
+    [InlineData(1000, 0.2, 0, 180)]     // 余りは陸の必要 50・海の必要 30 で切る
+    [InlineData(1000, 0.2, 40, 220)]    // 余りから幹部の給与（必要 40）
+    [InlineData(120, 0.2, 0, 120)]      // 枠が小さい＝給与 100・陸 16・海 4
+    [InlineData(60, 0.2, 40, 60)]       // 枠が給与に届かない＝給与だけ
+    public void 軍事費の予測は給与_陸_海_幹部の和(double envelope, double sea, double cadre, double expected)
+        => Assert.Equal(expected, Military.MonthlyClaimForecast(envelope, 100, sea, 50, 30, cadre), 9);
+
+    [Fact]
+    public void 陸の余りは海へ回らない_陸と海を足してから切らない()
+    {
+        // 枠 200・給与 100・残り 100・海の割合 0.2：陸 min(80, 50)＝50・海 min(20, 30)＝20＝70。足してから切ると min(100, 80)＝80 になる
+        Assert.Equal(50, Military.LandAllocation(100, 0.2, 50), 12);
+        Assert.Equal(20, Military.NavalAllocation(100, 0.2, 30), 12);
+        Assert.Equal(170, Military.MonthlyClaimForecast(200, 100, 0.2, 50, 30, 0), 12);
+    }
+
+    [Fact]
+    public void 軍事費の予測は本体が1か月で請求した給与と装備の和と同じ盤で比べられる()
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
+        sim.Run(8);
+        var w = sim.World;
+        double predicted = Military.MonthlyClaimForecast(w, w.Coef, w.MilitarySpending.Value);
+        sim.Run(1);
+        double billed = (w.LastSoldierPayPerMonth + w.LastMilitaryClaimPerMonth).Value;
+        Assert.True(billed > 0, "テスト前提が崩れた：請求が 0");
+        Assert.True(predicted > 0);
+        Assert.InRange(predicted / billed, 0.8, 1.25);           // 月をまたぐ値段の動きの幅（同じ割り当ての式を通した値なので桁も形も同じ）
+    }
 }
