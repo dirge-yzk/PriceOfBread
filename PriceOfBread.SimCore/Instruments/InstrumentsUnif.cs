@@ -195,8 +195,7 @@ public static partial class Instruments
                     bool inCul = r.Culture == cul;
                     foreach (var pp in r.Pops)
                     {
-                        double voice = c.IdeologyVoiceFloor + (1.0 - c.IdeologyVoiceFloor) * InterestGroups.FranchiseVoice(pp, w.Suffrage, c);
-                        double wt = pp.Size * pp.Consciousness * voice;
+                        double wt = pp.Size * pp.Consciousness;
                         if (!(wt > 0)) continue;
                         double s4 = pp.IdeologyShares[(int)Ideology.Nationalism];
                         wa += wt; na += s4 * wt;

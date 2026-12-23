@@ -17,15 +17,7 @@ public static class PowerAffinity
 
     public static double RevolutionAffinity(double best) => (Ideologies.AffMax + Ideologies.AffMin) - best;
 
-    public static double PopWeight(Pop p, World w)
-    {
-        if (!(p.Size > 0)) return 0;
-        double voice = w.Coef.IdeologyVoiceFloor
-                     + (1.0 - w.Coef.IdeologyVoiceFloor) * InterestGroups.FranchiseVoice(p, w.Suffrage, w.Coef);
-        if (!(voice >= 0)) voice = 0;
-        double v = p.Size * voice;
-        return !(v >= 0) ? 0 : v;
-    }
+    public static double PopWeight(Pop p) => p.Size > 0 ? p.Size : 0;
 
 
     public static double[] Shares(World w) => Detail(w).Shares;
@@ -51,7 +43,7 @@ public static class PowerAffinity
 
         foreach (var p in w.AllPops())
         {
-            double wt = PopWeight(p, w);
+            double wt = PopWeight(p);
             if (!(wt > 0)) continue;
             double m = p.Militancy;
             if (!(m >= 0 && m <= 1)) m = 0;
