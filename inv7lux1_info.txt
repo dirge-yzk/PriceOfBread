@@ -1,0 +1,17 @@
+rc=1 sec=837 head=0e90f15d10e4e94fb8aa3bbc8f72bb4104291a13 coef=IndInvestmentSpeed=0.084;LuxuryIncomeElasticity=1
+90
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+★係数の上書き（POB_COEF）: IndInvestmentSpeed=0.084 LuxuryIncomeElasticity=1
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+seeds=10 fxMissing=0
+62735	res/inv7lux1_class.tsv
+15562	res/inv7lux1_factory.tsv
+774176	res/inv7lux1_goods.tsv
+373	res/inv7lux1_info.txt
+11852	res/inv7lux1_labor.tsv
+400600	res/inv7lux1_make.tsv
+43802	res/inv7lux1_nation.tsv
+636937	res/inv7lux1_peasant.tsv
+591561	res/inv7lux1_price.tsv
+3609	res/inv7lux1_ref.tsv

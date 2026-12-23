@@ -1,0 +1,17 @@
+rc=1 sec=1035 head=0e90f15d10e4e94fb8aa3bbc8f72bb4104291a13 coef=IndInvestmentSpeed=0.012000012
+90
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+★係数の上書き（POB_COEF）: IndInvestmentSpeed=0.012000012
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+seeds=10 fxMissing=0
+62327	res/wiggle_class.tsv
+14375	res/wiggle_factory.tsv
+772438	res/wiggle_goods.tsv
+336	res/wiggle_info.txt
+11703	res/wiggle_labor.tsv
+400800	res/wiggle_make.tsv
+42215	res/wiggle_nation.tsv
+638902	res/wiggle_peasant.tsv
+594072	res/wiggle_price.tsv
+3609	res/wiggle_ref.tsv

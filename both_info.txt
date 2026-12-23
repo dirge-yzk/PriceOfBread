@@ -1,0 +1,17 @@
+rc=1 sec=1230 head=06b58eb5ebd9a90f941bb50643c3d34e216144e6 coef=
+90
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+62469	res/both_class.tsv
+15580	res/both_factory.tsv
+763800	res/both_goods.tsv
+334	res/both_info.txt
+12532	res/both_labor.tsv
+400010	res/both_make.tsv
+40618	res/both_nation.tsv
+638837	res/both_peasant.tsv
+592897	res/both_price.tsv
+3420	res/both_ref.tsv
