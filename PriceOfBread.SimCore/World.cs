@@ -913,7 +913,7 @@ public sealed class World
         if (weights is null) foreach (var p in pops) sw += p.Size;
         else foreach (var x in weights) sw += x;
         if (!(sw > 1e-9)) return 0;
-        if (PopWindow.Verify) PopWindow.GuardWrite("戦死・粛清");
+        if (PopWindow.Verify) PopWindow.GuardWrite("戦死・鎮圧");
         double dead = 0;
         for (int i = 0; i < pops.Count; i++)
         {

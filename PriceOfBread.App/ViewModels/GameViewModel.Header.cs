@@ -344,7 +344,7 @@ public partial class GameViewModel
         Func<double, string> pf = v => Fmt.PopFmt(v);
         if (Math.Abs(baseP) >= 5e-4) rows.Add(Signed(baseP, "初期人口", pf));
         if (Math.Abs(other) >= 5e-4) rows.Add(Signed(other, "自然増減と移民と領土（累積）", pf));
-        if (Math.Abs(war) >= 5e-4) rows.Add(Signed(-war, "戦没と粛清（累積）", pf));
+        if (Math.Abs(war) >= 5e-4) rows.Add(Signed(-war, "戦没と鎮圧（累積）", pf));
         // 今四半期の移民（要素ごと）：流入＝越境（他国から）／流出＝越境（他国へ）。★回1-2（2026-09-27）で国際移民（世界プール）の内訳は削除。
         double crossIn = _player.LastImmigration, crossOut = _player.LastEmigration;
         if (crossIn >= 5e-4)

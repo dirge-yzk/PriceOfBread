@@ -4,22 +4,22 @@
 import re, subprocess, sys
 T, OLD, ART, OUT = sys.argv[1:5]
 P = 'PriceOfBread.SimCore/Politics.cs'; C = 'PriceOfBread.SimCore/Coefficients.cs'; X = 'PriceOfBread.Tests/ConservationTests.cs'
-AT = '        if (OldGuardDispossessed(target))\n'
+AT = '        var floor = target == Polity.ProletarianDictatorship ? ReformLevel.Full\n'
 HEAD = ('        if (target is Polity.Republic or Polity.ProletarianDictatorship or Polity.Anarchy)\n        {\n'
         '            var o = new List<Pop>(); var m = new List<Pop>(); var amt = new List<double>(); double ms = 0, sum = 0;\n'
         '            foreach (var p in w.AllPops()) { if (p.Closed && !p.IsSoldier && p.Size > 0) o.Add(p); if (IsMassPop(p)) { m.Add(p); ms += p.Size; } }\n')
 def add(body): return lambda s: sub(s, AT, HEAD + body + '        }\n' + AT)
 def sub(s, a, b):
     assert s.count(a) == 1, (s.count(a), a[:60]); return s.replace(a, b)
-FLOOR = '            if (floor is { } fl && (int)w.LandReform < (int)fl)'
+FLOOR = '        if (floor is { } fl && (int)w.LandReform < (int)fl)'
 MUT = [
     ('mu0 対照（字を変えない）', P, '無し', lambda s: s),
     ('mu1 人口の側だけ戻す（失脚した層の 0.25 を殺す）', P, 'L1 L2', add('            foreach (var p in o) sum += p.Size * 0.25;\n            w.KillPops(o, null, sum, violent: true);\n')),
     ('mu2 貯蓄の側だけ戻す（0.25 を大衆へ）', P, 'L1 L2', add('            foreach (var p in o) { double z = Math.Max(0, p.Savings.Value) * 0.25; amt.Add(z); sum += z; }\n            World.Transfer((w, o), (w, m, null), sum, TreasuryCat.OtherIn, fromWeights: amt);\n')),
     ('mu3 国債の側だけ戻す（保有の 0.25 を大衆へ）', P, 'L1', add('            MoneyStock bonds = default;\n            foreach (var p in o) { var z = p.BondHoldings * 0.25; p.BondHoldings -= z; bonds += z; }\n            foreach (var p in m) p.BondHoldings += bonds * (p.Size / ms);\n')),
-    ('mu4 土地改革の床を消す', P, 'L3', lambda s: sub(s, FLOOR, '            if (false && floor is { } fl && (int)w.LandReform < (int)fl)')),
+    ('mu4 土地改革の床を消す', P, 'L3', lambda s: sub(s, FLOOR, '        if (false && floor is { } fl && (int)w.LandReform < (int)fl)')),
     ('mu5 国債の帳消しを消す', P, 'L2', lambda s: sub(s, '        if (target is Polity.ProletarianDictatorship or Polity.Anarchy) Fiscal.RepudiateDebt(w, c);\n', '')),
-    ('mu6 失脚の判定から共和を外す', P, 'L3', lambda s: sub(s, 'target is Polity.ConstitutionalMonarchy or Polity.Republic\n        or ', 'target is Polity.ConstitutionalMonarchy\n        or ')),
+    ('mu6 床の表から共和を外す', P, 'L3', lambda s: sub(s, '                  : target == Polity.Republic ? ReformLevel.Limited\n', '')),
     ('mu7 係数 RevolutionTerror を戻す', C, 'L4', lambda s: sub(s, '    public double CivilWarLandslideRatio', '    public double RevolutionTerror = 0.25;\n    public double CivilWarLandslideRatio')),
 ]
 def rd(p): return open(p, 'rb').read()

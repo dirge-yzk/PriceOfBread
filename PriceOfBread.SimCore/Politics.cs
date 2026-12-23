@@ -378,16 +378,13 @@ public static class Politics
         if (Instruments.On) Instruments.CrownSource(w, 1);
         RaiseFoundingInstitutions(w, allowRevoke: true);
         if (target is Polity.ProletarianDictatorship or Polity.Anarchy) Fiscal.RepudiateDebt(w, c);
-        if (OldGuardDispossessed(target))
+        var floor = target == Polity.ProletarianDictatorship ? ReformLevel.Full
+                  : target == Polity.Republic ? ReformLevel.Limited
+                  : (ReformLevel?)null;
+        if (floor is { } fl && (int)w.LandReform < (int)fl)
         {
-            var floor = target == Polity.ProletarianDictatorship ? ReformLevel.Full
-                      : target == Polity.Republic ? ReformLevel.Limited
-                      : (ReformLevel?)null;
-            if (floor is { } fl && (int)w.LandReform < (int)fl)
-            {
-                w.LandReform = fl;
-                w.Policy.LandReform = (ReformLevel)Math.Max((int)w.Policy.LandReform, (int)fl);
-            }
+            w.LandReform = fl;
+            w.Policy.LandReform = (ReformLevel)Math.Max((int)w.Policy.LandReform, (int)fl);
         }
     }
 
@@ -421,10 +418,6 @@ public static class Politics
     }
 
     private static bool IsReactionaryPolity(Polity p) => !PolicyPreferences.HasLegislature(p);
-
-    /// <summary>この政体への政変で旧支配層（貴族・聖職者）が失脚するか。人口・貯蓄・国債には触れない（手置きの没収の倍率は (2214) で消した＝台帳 A150）。</summary>
-    private static bool OldGuardDispossessed(Polity target) => target is Polity.ConstitutionalMonarchy or Polity.Republic
-        or Polity.ProletarianDictatorship or Polity.MilitaryDictatorship or Polity.Anarchy;
 
     private static bool RaiseRevolt(World w, Region seat, Polity polity)
     {

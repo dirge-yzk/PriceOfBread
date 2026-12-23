@@ -732,7 +732,7 @@ public class ConservationTests
     }
 
     /// <summary>L3 政変の後の土地改革の床は残る：共和＝制限・プロレタリア独裁＝全部・立憲王政＝動かない・すでに全部なら共和でも下がらない（法の目標も同じ）。
-    /// ⚠突然変異「土地改革の床を消す」「失脚の判定から共和を外す」で赤。</summary>
+    /// ⚠突然変異「土地改革の床を消す」「床の表から共和を外す」で赤。</summary>
     [Theory]
     [InlineData(Polity.Republic, ReformLevel.None, ReformLevel.Limited)]
     [InlineData(Polity.ProletarianDictatorship, ReformLevel.None, ReformLevel.Full)]
