@@ -29,9 +29,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: debtnet, sha: 5528b2e3cb5c5b0736a3337b332b52574cf265ca, coef: "", q: 524}
-          - {name: luxnm, sha: 2e63252c282c6a08f2a0affc0c6d6c90b18965e6, coef: "", q: 524}
-          - {name: luxnetnm, sha: 7ab7f26547dcc00a238f124266b3b8d0dd6dab51, coef: "", q: 524}
+          - {name: debtnet, sha: c79d090ca0796bfc2e2ad7834b60d8fc7175ea7e, coef: "", q: 524}
+          - {name: luxnm, sha: d9b7a03ac38830b6c849fd29ed8e479392bdaf67, coef: "", q: 524}
+          - {name: luxnetnm, sha: 4df5317dcfcb38fdfcc57f7de95fac7b5a828af3, coef: "", q: 524}
           - {name: base, sha: ff4675af1adbda15b888bb455f551835b7a9622c, coef: "", q: 524}
           - {name: debt3, sha: 0c7064ed2d58866ba7612aa49a104fcda318bc6e, coef: "", q: 524}
           - {name: lux, sha: 45619d1da5976a1a13111f023ebb381a51ecef9c, coef: "", q: 524}
