@@ -387,7 +387,6 @@ public sealed class MultiNationSim
         // --- 3) Scenario に載らない現在値の継承（技術・法・行政の到達＝独立は文明を巻き戻さない。正統性は既定＝新政権の蜜月）---
         var nw = sim.World;
         // ここに +S+T を足すと二重計上でプローブが即例外（検証済み）。〔履歴 MultiNationSim.cs#41〕
-        nw.Elite = pw.Elite;
         // ★発見は親から（段2A・独立は文明を巻き戻さない＝技術水準と同じ）。移った州は新しい国の配列を読む（月次の写しを待たない）。
         System.Array.Copy(pw.Discovered, nw.Discovered, System.Math.Min(pw.Discovered.Length, nw.Discovered.Length));
         nw.WorldDiscovered = pw.WorldDiscovered;   // 世界の解禁の和は全ての国で同じ配列

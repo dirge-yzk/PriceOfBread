@@ -13,6 +13,7 @@ public class RetiredNameRosterTests
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
         ("DeletedRc2225", new Regex(@"\b(ModernizationFrac|ModernizationBudget|ApplyModernizationInvestment|ModernizeReturnShare|ModernizationToRecruit|ModernizationCostGdpShare|ModernizationOldGuardResist|OpeningModernizationFrac|AutoModernizationFrac|ModernizeInvestFrac|ModernizationText)\b|\bTreasuryCat\.Modernization\b", RegexOptions.Compiled), "2026-12-22", "台帳 A140（作者 12-22〈推奨でよい〉）・名簿 200・536・(2225) c343rc：近代化投資の残り物を技師の招聘の名へ（レバー・予算・費目・係数・設備の収益の信号）"),
+        ("DeletedLi2228", new Regex(@"\b(PressFactor|CensorshipPressFactor|EliteMultiplier|EmergentElite|EliteBreakdownLine|Elite)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 265・(2228) c344li：報道の法と教育の法が投資の吸収に掛かる倍率と、平均の識字の写しだった World の欄（書き手・建国の写し・報告の 2 行）を消した"),
         ("DeletedLf2220", new Regex(@"\b(SeizureChill|SeizureInvestmentChill|SeizureChillDecay|WomenEduLitBonus|WomenEducationLaw)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A134・A150・名簿 485・447 の一部・(2220) c342lf：無補償で工場を取られた資本家の次の投資の予算を ×(1−恐れ) で減らす掛け算（状態・係数 2 つ）を消した。(2220) 続きの項 2：女性の教育権の段で母と女性の識字を 1.25 倍にする上乗せ（係数 WomenEduLitBonus と口 WomenEducationLaw）も消した"),
         ("DeletedLt2214", new Regex(@"\b(RevolutionTerror|TerrorPurgeCumulative|_prevTerror|ResolveRevolt)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150・名簿 220・(2214) c341lt：革命で失脚した層の人口・貯蓄・国債の 0.25 を奪う手置きの倍率を、関数・累計・知らせごと消した"),
         ("DeletedEm2204", new Regex(@"\b(HasEmbargo|_embargo)\b", RegexOptions.Compiled), "2026-12-22", "台帳 A141 の 2・A142・(2204) c339em：禁輸の状態（挑発に付くだけの印）を消した＝交易の率は交戦と覇権の封じ込めだけで下がる"),
@@ -310,6 +311,15 @@ public class RetiredNameRosterTests
         Assert.Empty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DiscoveryNeedHalfInstitution", all));
         Assert.Empty(typeof(PriceOfBread.SimCore.Discovery).GetMember("JointStockRow", all));
         Assert.NotEmpty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DiscoveryNeedHalfIdea", all));   // 対照：反射が欄を見つけられる
+    }
+    /// <summary>(2228) c344li 門 G5：投資の吸収から外した報道と教育の法の表と、平均の識字の写しだった World の欄が型に戻っていない。突然変異 mu9＝World に Elite を戻す → 赤。</summary>
+    [Fact]
+    public void 投資の吸収の法の表とエリートの欄が型に戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("Elite", all));
+        foreach (var n in new[] { "PressFactor", "CensorshipPressFactor", "EliteMultiplier", "EmergentElite" }) Assert.Empty(typeof(PriceOfBread.SimCore.TechEducation).GetMember(n, all));
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.TechEducation).GetMember("AbsorptionOf", all));   // 対照：反射が名を見つけられる
     }
     /// <summary>(1935) c273ff：食の混ざりで消した λ の作業欄 F2Lam と市場の必要の和の重み F2Mn が EconomyStep の作業欄（Scratch）に戻っていない。
     /// 突然変異＝Scratch に F2Lam を戻す → 赤。対照＝同じ型に F2Rj（新しい重み）が見つかる。</summary>
