@@ -34,6 +34,6 @@ public class PolicyPoliticsUiTests
         w.PoliticalCapitalMax = cost * 0.5; w.MandateSpent = 0;
         string stock = Line2(a2, l2);
         Assert.StartsWith("制定:不可（政治資本消費:", stock);
-        Assert.EndsWith("　不足）", stock);
+        Assert.EndsWith(" 不足）", stock);
     }
 }

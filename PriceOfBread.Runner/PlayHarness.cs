@@ -411,6 +411,7 @@ internal static class PlayHarness
         // ★(435) 終局（暦が EndYear に入った＝1949 年 12 月が終わった）の最終の順位と自国の内訳＝画面の終局の表と同じ関数。画面と同じく止めはしない（以後も進められる）。
         if (PlayText.IsEnded(w)) AppendEnding(sb, sim, w);
         sb.AppendLine($"政体 {PlayText.PolityRegimeJa(PowerAffinity.PolityFromShares(w))}（画面の政体＝権力の取り分からの導出・内部の政体 {w.Polity}）　正統性 {w.Legitimacy:P0}　自由度 {w.Freedom:F2}　交戦 {(w.AtWarNow ? "★あり" : "なし")}");
+        if (PlayFacts.ParliamentLine(w) is { Length: > 0 } parl) sb.AppendLine(parl);   // (2234) 総選挙の結果と次の選挙（画面の議会の節と同じ World の値）
         sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　生活水準 {NationalScore.MeanSatisfaction(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：生活水準と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
         // ★(410) 00-HARN の残り：闘争度は 4 本の目標の和（クランプ前）へ速さ σ で追う在庫＝ヘッダーの闘争度と和は一致しない。画面の階級のホバーと同じ名前・同じ 0.5% 未満の省略。
         sb.AppendLine($"闘争度の目標の内訳（大衆・人口加重・和は在庫が追う先）： {MilParts(milMass, massSize)}");
@@ -445,6 +446,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}（目標は 25% 刻みの段に丸まる＝置いた目標 {w.Policy.MilitarySpendingTarget:P0} は {Government.MilitaryTotalTarget(w, w.Policy):P0} の段・平時は 25% より下へ置けない・100% は総動員の戦時だけ）　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
+        sb.AppendLine(PlayFacts.MilitaryAmountLine(Military.EnvelopeOf(w, coef), w.LastSoldierPayPerMonth.Value, w.FiscalFundingRatio.Value, w.SoldierSizeK(), w.LastMilitaryClaimPerMonth.Value));   // (2234) 枠・給与（兵 千人あたり）・装備の額
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
             sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
@@ -523,7 +525,7 @@ internal static class PlayHarness
         }
 
         sb.AppendLine();
-        sb.AppendLine("---- 階級（人数／識字／生活水準／闘争度）----");
+        sb.AppendLine("---- 階級（人数〔千人〕／識字／生活水準／闘争度）----");
         sb.AppendLine("  階級の名前表： " + string.Join(" ／ ", classNames.Select(kv => $"{kv.Key}={kv.Value}")));
         foreach (var kv in byClass.Where(x => x.Value.size > 0).OrderByDescending(x => x.Value.size).Take(14))   // (1731) tp19 N4：人数 0 の階級は出さない
         {
@@ -780,8 +782,9 @@ internal static class PlayHarness
                         if (!fight) return "⚠総動員の指定は開戦のときだけ（受諾では総動員に触れない）";
                         if (a[2] == "総動員") w.Mobilized = true; else if (a[2] == "総動員なし") w.Mobilized = false; else return $"⚠総動員の指定が読めない: {a[2]}（総動員|総動員なし）";
                     }
+                    double tensionBefore = w.Diplomacy.Tension(me, foe);   // (2234) 受諾の前後の緊張＝受諾は緊張を下げるだけで正統性は払わない（Diplomacy.ResolvePendingWar）
                     w.Diplomacy.ResolvePendingWar(me, fight, w.Coef);
-                    return fight ? $"最後通牒 {foe.Name}: 開戦（総動員 {(w.Mobilized ? "入" : "切")}・結果は出来事の記録）" : $"最後通牒 {foe.Name}: 要求を受け入れた（緊張を下げ正統性を払う・結果は出来事の記録）";
+                    return fight ? $"最後通牒 {foe.Name}: 開戦（総動員 {(w.Mobilized ? "入" : "切")}・結果は出来事の記録）" : $"最後通牒 {foe.Name}: 要求を受け入れた（緊張 {tensionBefore:F0}→{w.Diplomacy.Tension(me, foe):F0}・結果は出来事の記録）";
                 }
                 case "callarms":   // App: CallToArmsAccept／CallToArmsRefuse
                 {
@@ -1035,8 +1038,7 @@ internal static class PlayHarness
         try
         {
             if (Government.AtTopStage(w, ax)) return "最上段";   // ★(419) 上げる向きの次の段が無い軸は門を照会せず〈最上段〉（存在しない段への照会が出した嘘の理由を出さない）
-            var (ok, cost, reason) = Government.GateInfo(w, ax, true, Government.NextStage(w, ax, true));
-            return PlayText.NextStepLine(ok, cost, reason);
+            return PlayText.NextStepLine(w, Government.StepInfo(w, ax, true, Government.NextStage(w, ax, true)));   // (2234) 画面の吹き出しと同じ StepInfo（可否・不足・計は門に掛ける額から）
         }
         catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
     }

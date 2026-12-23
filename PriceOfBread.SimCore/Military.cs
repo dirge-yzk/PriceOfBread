@@ -143,6 +143,53 @@ public static class Military
         keep = (heads > 1e-9 ? bill / heads : 0) + own;
     }
 
+    /// <summary>(2234) 兵の給与の満額のうち代金の分（幹部の給与＝質の物差し・本体 Simulation の cashFull と同じ和）。</summary>
+    internal static double SoldierCashPayFull(World w, Coefficients c)
+    {
+        double pay = 0;
+        foreach (var r in w.Regions)
+        {
+            if (r.SoldierPopIndex < 0) continue;
+            RecruitWages(r, c, out _, out _, out double cashUnit);
+            pay += r.Pops[r.SoldierPopIndex].Size * cashUnit;
+        }
+        return pay;
+    }
+
+    /// <summary>(2234) 給与の後に残る器のうち陸の側（残り×（1−海の割合））。本体の割り当てと軍事費の予測が同じ 1 本を呼ぶ。</summary>
+    internal static double LandRoom(double room, double seaShare) => room * (1.0 - seaShare);
+
+    /// <summary>(2234) 陸の割り当て＝陸の側を陸の必要額で切る。</summary>
+    internal static double LandAllocation(double room, double seaShare, double need) => Math.Min(LandRoom(room, seaShare), need);
+
+    /// <summary>(2234) 海の割り当て＝海の側（残り×海の割合）を海の必要額で切る。陸の余りは海へ回らない。</summary>
+    internal static double NavalAllocation(double room, double seaShare, double need) => Math.Min(room * seaShare, need);
+
+    /// <summary>(2234) 1 か月の軍事費の請求の予測（給与＋陸＋海＋幹部）。枠 <paramref name="envelope"/>→給与（満額と枠の小さい方）→残りを海の割合で陸と海に分けて別々に必要額で切る→余りから幹部の給与（満額×払う比まで）。
+    /// 本体（Simulation の兵の給与の請求と装備の予算の割り当て）と同じ順・同じ関数。</summary>
+    internal static double MonthlyClaimForecast(double envelope, double payFull, double seaShare, double landNeed, double navalNeed, double cadreNeed)
+    {
+        double pay = Math.Min(envelope, payFull);
+        double room = Math.Max(0, envelope - pay);
+        double land = LandAllocation(room, seaShare, landNeed);
+        double sea = NavalAllocation(room, seaShare, navalNeed);
+        double cadre = Math.Min(Math.Max(0, room - land - sea), cadreNeed);
+        return pay + land + sea + cadre;
+    }
+
+    /// <summary>(2234) 目標の段 <paramref name="level"/> の軍事費の予測（月・世界の今の値から必要額を読む）。</summary>
+    internal static double MonthlyClaimForecast(World w, Coefficients c, double level)
+    {
+        double seaShare = w.NavalSpendShare.Value;
+        if (!(seaShare >= 0)) seaShare = 0; else if (seaShare > 1) seaShare = 1;   // 本体と同じ守り（否定形＝NaN は陸へ）
+        var cap = w.Regions.Find(r => r.Id == 0);
+        double landNeed = cap is null ? 0 : EconomyStep.MilitaryProcurementNeed(cap, c);
+        var share = new double[w.Regions.Count]; var budShare = new double[w.Regions.Count];
+        double payFull = SoldierPayFull(w, c);
+        EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull);
+        return MonthlyClaimForecast(EnvelopeAt(w, c, level), payFull, seaShare, landNeed, navalNeed, SoldierCashPayFull(w, c) * c.MilitaryCadrePayRatio);
+    }
+
     internal static double SoldierPayFull(World w, Coefficients c)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;

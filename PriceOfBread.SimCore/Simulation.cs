@@ -1716,18 +1716,17 @@ public sealed class Simulation
                 // 粗歳入から確実に（裁量余剰でなく）＝**軍国（余剰0でも）が装備できる**＝武器を買えた軍だけが治安維持力＋対外武力を持つ（買えねば即応度0→治安維持力0→革命）。〔履歴 Simulation.cs#209〕
                 double seaShare = navalSpendNat;
                 if (!(seaShare >= 0)) seaShare = 0; else if (seaShare > 1) seaShare = 1;   // 否定形＝NaN は陸へ
-                double milCap = equipRoom * (1.0 - seaShare);   // 陸の装備の請求（r を掛ける前）。支出反射（OpulenceSpendRatePerYear>0で国庫超過分も使える歳入へ＝戦争準備金）は器の側で効く
+                double milCap = Military.LandRoom(equipRoom, seaShare);   // 陸の装備の請求（r を掛ける前）。支出反射（OpulenceSpendRatePerYear>0で国庫超過分も使える歳入へ＝戦争準備金）は器の側で効く
                 r.MilitaryBudgetCeiling = (r.Id == 0 ? milCap : 0);   // MilitaryBudgetCeiling〔履歴 Simulation.cs#210〕
                 // ★S3a：必要額を超えて割り当てない（上限の意味どおり）。〔履歴 Simulation.cs#211〕
                 if (r.Id == 0)
                 {
-                    milCap = Math.Min(milCap, EconomyStep.MilitaryProcurementNeed(r, World.Coef));
+                    milCap = Military.LandAllocation(equipRoom, seaShare, EconomyStep.MilitaryProcurementNeed(r, World.Coef));   // (2234) 陸の割り当ての 1 本（予測と同じ関数）
                 }
                 r.MilitaryBudget = (r.Id == 0 ? milCap : 0);   // 予算も首都州だけに配分（r は下で全ての予算に同じく掛ける）
                 {
                     // 割合 0 の州は予算も発注も無し（null）＝EconomyStep は艦を買わない。〔履歴 Simulation.cs#212〕
-                    double navalNat = equipRoom * seaShare;
-                    navalNat = Math.Min(navalNat, navNeedNat);
+                    double navalNat = Military.NavalAllocation(equipRoom, seaShare, navNeedNat);   // (2234) 海の割り当ての 1 本（予測と同じ関数）
                     double sh = navShare[navIdx];
                     r.NavalBudget = EconomyStep.NavalPortBudget(navalNat, sh, navBudShare[navIdx]);   // 追記 1：予算の割合は発注額の比（各州が自分の値段で買う額）・発注は取扱高の比
                     double[]? nq = null;

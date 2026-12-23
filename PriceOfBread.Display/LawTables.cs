@@ -1,25 +1,5 @@
 namespace PriceOfBread.SimCore.Display;
 
-/// <summary>行の右の条件の文（法の表と画面のどちらも同じ 1 本を読む＝設計 §6-2）。段の押し釦の可否とホバーの文は <see cref="StageGate"/> の 1 本
-/// （旧はここにも同じ式の写しがあった＝2026-10-23 に消した）。盤面は読むだけ（書かない・状態を持たない）。
-/// 軸が無い行（財政のレバーの段）は議会を通らないので門も代価も賛否も無い（<paramref name="axis"/> が null）。</summary>
-public static class LawView
-{
-    /// <summary>行の右の条件の文（改正できるか・必要な政治資本・押せない理由）。変更なし・軸の無い行は空。</summary>
-    public static (bool Amendable, string Detail) Detail(World w, PolicyAxis? axis, int current, int target)
-    {
-        if (current == target || axis is not { } ax) return (false, "");
-        bool inc = target > current;
-        int next = current + (inc ? 1 : -1);
-        var (ok, cost, reason) = Government.GateInfo(w, ax, inc, next);
-        // 押せることは目標段の枠とボタンの有効・無効が示す。残すのは数字（必要な政治資本）と、押せない理由だけ。
-        // 政治の門の否決の定型句は行に出さない（必要な政治資本はホバーの数字・残り a/b は政治の欄が出す）。他の理由（前提法・政体の制約など）はそのまま出す。
-        string text = ok ? (cost > 0.001 ? $"政治資本 {cost * 100:F0}" : "")
-                         : (Government.IsPoliticalGateReason(reason) ? "" : reason);
-        return (ok, text);
-    }
-}
-
 /// <summary>法の表の 1 行（法 1 本と、読み書きする世界）。群は画面の見出し。</summary>
 public sealed record LawLine(LawDef Def, World W, string Group);
 

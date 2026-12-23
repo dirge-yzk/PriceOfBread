@@ -7,19 +7,38 @@ namespace PriceOfBread.Tests;
 /// 期待値は文字列のリテラル（実装の式から作らない）。画面側の文言（<c>LawRowVM.StageHint</c> の 2 行目）は PolicyPoliticsTests が同じ文字列を見ている。</summary>
 public class PlayTextTests
 {
+    private static World Board(double max, double used, double legit, double usedNew = 0)
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.Coef.MandateOverStockLegitPower = 2;
+        w.PoliticalCapitalMax = max; w.MandateSpent = used; w.MandateSpentNew = usedNew; w.Legitimacy = legit;
+        return w;
+    }
+
+    /// <summary>可否は在庫の門の返り値（PoliticalCapitalAffords）・理由は StockReason で作った答えの 1 行。</summary>
+    private static string Line(World w, double n) => PlayText.GateLine(w, Quote(w, n));
+
+    private static Government.StepQuote Quote(World w, double n)
+    {
+        bool ok = Government.PoliticalCapitalAffords(w, n);
+        return new Government.StepQuote(ok, n, n, ok ? "" : Government.StockReason(w, n), false);
+    }
+
     [Fact]
     public void 門の1行は通る_在庫不足_その他の理由を言い分ける()
     {
-        Assert.Equal("制定:可能（政治資本消費:24）", PlayText.GateLine(true, 0.24, ""));
-        Assert.Equal("制定:可能（政治資本消費:0）", PlayText.GateLine(true, 0, ""));
-        Assert.Equal("制定:不可（政治資本消費:107　不足）", PlayText.GateLine(false, 1.07, Government.ReasonNoCapitalStock));
-        Assert.Equal("制定:不可（賛成不足）", PlayText.GateLine(false, 0, Government.ReasonNoMandate));
-        // ★(419) 壁の一歩が正統性で止まったときは必要量の数字に〈正統性が不足〉を添える（在庫の不足の〈不足〉と別の文言）
-        Assert.Equal("制定:不可（政治資本消費:49　正統性が不足）", PlayText.GateLine(false, 0.49, Government.ReasonNoLegitimacy));
+        Assert.Equal("制定:可能（政治資本消費:0）", PlayText.GateLine(Board(0.5, 0, 0.9), new Government.StepQuote(true, 0, 0, "", false)));
+        Assert.Equal("制定:不可（賛成不足）", PlayText.GateLine(Board(0.5, 0, 0.9), new Government.StepQuote(false, 0, 0, Government.ReasonNoMandate, false)));
         // 文言の出所は Government の const（生成側と比較側で散らさない）＝const の値そのものを固定する
         Assert.Equal("政治資本の残りが不足", Government.ReasonNoCapitalStock);
         Assert.Equal("賛成不足", Government.ReasonNoMandate);
         Assert.Equal("正統性が不足", Government.ReasonNoLegitimacy);
+        // (2234) 通る・資本で止まる・正統性で止まる・使いかけの 4 通り（上限・使った量・正統性・計 → 文）。数は ×100・不足は切り上げ
+        Assert.Equal("制定:可能（政治資本消費:19　正統性 −25）", Line(Board(0.1875, 0, 0.75), 0.25));
+        Assert.Equal("制定:不可（政治資本消費:19　政治資本が 7 不足）", Line(Board(0.25, 0.125, 0.75), 0.1875));
+        Assert.Equal("制定:不可（政治資本消費:25　政治資本が 7 不足）", Line(Board(0.1875, 0.0625, 0.75), 0.25));
+        Assert.Equal("制定:不可（政治資本消費:25　正統性が 7・政治資本が 7 不足）", Line(Board(0.1875, 0.0625, 0.4375), 0.25));
+        Assert.Equal("制定:不可（政治資本消費:39　正統性が 13 不足）", Line(Board(0.25, 0, 0.5), 0.39));
     }
 
     [Fact]
@@ -46,7 +65,8 @@ public class PlayTextTests
             Assert.False(PlayText.IsPrereqStop(true, r));   // 通るなら前提で止まっていない
         }
         Assert.False(PlayText.IsPrereqStop(false, ""));
-        Assert.Equal("制定:不可（政治資本消費:12　正統性が不足）", PlayText.NextStepLine(false, 0.12, Government.ReasonNoLegitimacy));   // 前提の整形へ分かれない
+        var w = Board(0.25, 0, 0.5);
+        Assert.Equal("制定:不可（政治資本消費:39　正統性が 13 不足）", PlayText.NextStepLine(w, Quote(w, 0.39)));   // 前提の整形へ分かれない
     }
 
     [Fact]
@@ -61,11 +81,11 @@ public class PlayTextTests
     [Fact]
     public void 次の一歩の1行は前提で止まったときだけ前提の整形へ分かれる()
     {
-        Assert.Equal("制定:可能（政治資本消費:31）", PlayText.NextStepLine(true, 0.31, ""));
-        Assert.Equal("制定:不可（賛成不足）", PlayText.NextStepLine(false, 0, Government.ReasonNoMandate));
-        Assert.Equal("制定:不可（政治資本消費:53　不足）", PlayText.NextStepLine(false, 0.53, Government.ReasonNoCapitalStock));
-        Assert.Equal("制定:不可　前提 教育法:公教育以上", PlayText.NextStepLine(false, 0, "教育法（公教育以上）が前提"));
-        Assert.Equal("制定:不可　後退不能（支持層が確立済み）", PlayText.NextStepLine(false, 0, "後退不能（支持層が確立済み）"));
+        var w = Board(0.5, 0, 0.9);
+        Assert.Equal("制定:可能（政治資本消費:31　正統性 −31）", PlayText.NextStepLine(w, new Government.StepQuote(true, 0.31, 0.31, "", false)));
+        Assert.Equal("制定:不可（賛成不足）", PlayText.NextStepLine(w, new Government.StepQuote(false, 0, 0, Government.ReasonNoMandate, false)));
+        Assert.Equal("制定:不可　前提 教育法:公教育以上", PlayText.NextStepLine(w, new Government.StepQuote(false, 0, 0, "教育法（公教育以上）が前提", false)));
+        Assert.Equal("制定:不可　後退不能（支持層が確立済み）", PlayText.NextStepLine(w, new Government.StepQuote(false, 0, 0, "後退不能（支持層が確立済み）", false)));
     }
 
     [Fact]

@@ -4,11 +4,40 @@ public static class PlayText
 {
     public static readonly string[] MilitancyPartNames = ["権力の喪失", "飢餓"];
 
-    public static string GateLine(bool ok, double cost, string reason)
-        => ok ? $"制定:可能（政治資本消費:{cost * 100:F0}）"
-        : reason == Government.ReasonNoCapitalStock ? $"制定:不可（政治資本消費:{cost * 100:F0}　不足）"
-        : reason == Government.ReasonNoLegitimacy ? $"制定:不可（政治資本消費:{cost * 100:F0}　{reason}）"
-        : $"制定:不可（{reason}）";
+    /// <summary>(2234) 次の一歩の 1 行（画面の吹き出しと報告が同じ 1 本）。段の法＝〈政治資本消費:min(計, 残り)　正統性 −計〉・率の軸＝〈政治資本消費:四半期に 門の額・計 計　正統性 −計〉。
+    /// 止まる時は不足の量を <see cref="ShortText"/> で添える。数は×100。</summary>
+    public static string GateLine(World w, Government.StepQuote q)
+    {
+        bool stock = !q.Ok && (q.Reason == Government.ReasonNoCapitalStock || q.Reason == Government.ReasonNoLegitimacy);
+        if (!q.Ok && !stock) return $"制定:不可（{q.Reason}）";
+        if (q.Ok && !(q.Total > 0)) return "制定:可能（政治資本消費:0）";
+        string cost = q.PerQuarter ? $"四半期に {Hundredths(q.Gate)}・計 {q.Total * 100:F0}" : (q.Ok ? $"{System.Math.Min(q.Total, System.Math.Max(0, w.PoliticalCapitalMax - w.MandateSpent)) * 100:F0}" : $"{q.Total * 100:F0}");
+        if (q.Ok) return $"制定:可能（政治資本消費:{cost}　正統性 −{q.Total * 100:F0}）";
+        return $"制定:不可（政治資本消費:{cost}　{ShortText(w, q.Gate, q.Reason)}）";
+    }
+
+    /// <summary>(2234) 止まる時の不足の量（×100）。資本で止まる＝〈政治資本が m 不足〉（額が上限を超え満タンで開く段は、満タンまでの使った量）。正統性で止まる＝〈正統性が n 不足〉（使いかけなら〈正統性が n・政治資本が m 不足〉）。
+    /// n＝額の（1/指数）乗＋今期の請求−正統性。1 以上は切り上げの整数・1 未満は小数 2 桁の切り上げ。</summary>
+    public static string ShortText(World w, double gate, string reason)
+    {
+        double max = w.PoliticalCapitalMax, used = w.MandateSpent;
+        if (reason == Government.ReasonNoLegitimacy)
+        {
+            double n = Government.LegitimacyShortfall(w, gate);
+            return used > 0 ? $"正統性が {Hundredths(n)}・政治資本が {Hundredths(used)} 不足" : $"正統性が {Hundredths(n)} 不足";
+        }
+        double m = gate > max && Government.LegitimacyCovers(w, gate) ? used : gate - (max - used);
+        return $"政治資本が {Hundredths(m)} 不足";
+    }
+
+    /// <summary>政治資本の量を×100 で（1 以上は切り上げの整数・1 未満は小数 2 桁の切り上げ・0 以下は 0）。9 桁で丸めてから切り上げる＝0.07×100 が 7.000000000000001 でも 8 にしない。</summary>
+    internal static string Hundredths(double v)
+    {
+        double s = System.Math.Round(v * 100, 9);
+        if (!(s > 0)) return "0";
+        if (s >= 1) return System.Math.Ceiling(s).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
+        return (System.Math.Ceiling(System.Math.Round(s * 100, 9)) / 100).ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+    }
 
     public static bool IsPrereqStop(bool ok, string reason) => !ok && reason.Length > 0 && !Government.IsPoliticalGateReason(reason);
 
@@ -25,10 +54,10 @@ public static class PlayText
         return reason;
     }
 
-    public static string NextStepLine(bool ok, double cost, string reason)
-        => IsPrereqStop(ok, reason)
-            ? "制定:不可　" + FormatPrereq(reason)
-            : GateLine(ok, cost, reason);
+    public static string NextStepLine(World w, Government.StepQuote q)
+        => IsPrereqStop(q.Ok, q.Reason)
+            ? "制定:不可　" + FormatPrereq(q.Reason)
+            : GateLine(w, q);
 
 
     public static string PolityRegimeJa(Polity? p) => p switch
@@ -121,7 +150,7 @@ public static class PlayText
     public static string PoliticalCapitalText(World w)
     {
         double bMax = w.PoliticalCapitalMax, aNow = System.Math.Max(0, bMax - w.MandateSpent);
-        return w.MandateSpent > bMax ? $"{aNow * 100:F0} / {bMax * 100:F0}（超過 {(w.MandateSpent - bMax) * 100:F0}）" : $"{aNow * 100:F0} / {bMax * 100:F0}";
+        return w.MandateSpent > bMax ? $"{aNow * 100:F1} / {bMax * 100:F1}（超過 {(w.MandateSpent - bMax) * 100:F1}）" : $"{aNow * 100:F1} / {bMax * 100:F1}";   // (2234) 小数 1 桁＝残り 18.6 を 19／19 と丸めて満タンに見せない
     }
 
     /// <summary>政治資本の在庫と回復の 1 行（法の画面・作者 2026-12-04「現在量と月ごとの取得量を法タブに表示」）：「残り / 最大　＋回復/月」。
@@ -201,6 +230,7 @@ public static class PlayText
     }
 
     /// <summary>(1683) (f) 関税の報復の偏りが 0 でない時の理由（目標＝置いた目標＋偏りを床〜100% で丸めた値）。</summary>
+    // (2234) 丸めて 0 になる偏り（-0.004 → -0%）の注を出さない＝表示の P0 と同じ幅（RoundNoteGap）
     public static string TariffNote(World w)
-        => w.TariffRetaliationBias == 0 ? "" : $"（★報復の偏り {w.TariffRetaliationBias:+0%;-0%} が置いた目標に足される・床 {w.Coef.TariffFloor:P0}）";
+        => System.Math.Abs(w.TariffRetaliationBias) < RoundNoteGap ? "" : $"（★報復の偏り {w.TariffRetaliationBias:+0%;-0%} が置いた目標に足される・床 {w.Coef.TariffFloor:P0}）";
 }

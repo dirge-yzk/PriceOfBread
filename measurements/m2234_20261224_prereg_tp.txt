@@ -1,0 +1,86 @@
+# (2234) 線 tp 事前登録：テストプレイで見つけた報告と表示の誤りの直し（線甲＝試合の結果を変えない・恒等）
+# 書いた時点：2026-12-24。腕は 1 本も回していない。この文書が枝 c345tp の最初のコミット（コードを 1 行も含まない）。書いたモデル Claude Sonnet 5.5。
+# 木：基点 4ff83734c（main・基線 m2231）。枝 c345tp・worktree D:/PoB_work/wt_c345tp・作業フォルダ D:/PoB_work/c345tp_work。仮番号 (2234)（波345）。
+# 設計：D:/PoB_work/spare_1205/root1222_tpfix.md の線甲（§3・§5・§6）。線乙（総選挙の議題）は入れない。〈AI の推奨・確認待ち〉。
+# 引用の決まり：「」は作者の原文だけ。報告では「帯」を「成績表」と言う。
+
+[1] 恒等・予言 0
+  試合の結果（成績表と全ての計器の表）は 1 ビットも変えない。変わるのは、報告（Runner）・画面の文と色・理由の文字列だけ。
+  変わらない根：可否と代価（GateInfo の Ok と Cost）・政治資本の使い方（Spend）・Move の払いと速さは同じ式・同じ順。
+  新しい関数 4 本（LegitimacyCovers・StockReason・MoveSpeed・StepInfo）と、陸と海の割り当て 2 本（Military.LandAllocation・NavalAllocation）は、本体が呼ぶ側を同じ式のまま出すだけ。
+  変わる物（結果ではない）：GateInfo の Reason の文字列（使いかけ＋道二でも開かない段は〈政治資本の残りが不足〉→〈正統性が不足〉）。Reason を読む本体の経路は無い
+  （読み手の grep：SimCore は Government.cs と PlayText.cs だけ・本体の分岐に使う行は 0。試験と画面の表示だけ）。
+  通貨の要求の字（FactionSnapshot.cs:241 の 兌換の維持／兌換の停止 → 通貨制度の引き締め／通貨制度の緩和）は、総選挙の公示の札と公約の達成の出来事の文に出る。
+  計器の表がこの文を書く列は無い見込み〈推測〉（Instruments/ に EventForm・LogAdd の文を写す口は 0＝grep）。有れば腕 Z の前に宣言する。
+
+[2] 消す物と残す物（名前・場所・読み手の grep）
+  消す：
+   - LawView.Detail（Display/LawTables.cs:6-21）と LawRowVM.Amendable・Detail（App/ViewModels/LawRowVM.cs:82-105）。読み手＝LawRowVM.Refresh だけ。
+     axaml の Binding は Amendable・Detail を LawRowVM に結んでいない（DiplomacyWarPage.axaml:66 の Detail は別の VM）。試験・Runner・scripts・POB_COEF・SaveGame は 0 件。
+   - StageGate.CapitalShort・Hundredths（Display/StageGate.cs:80-87）と〈上限を n 超える〉の枝。読み手＝StageGate.WhyRaw だけ。
+   - PlayText.GateLine(ok,cost,reason)・NextStepLine(ok,cost,reason) の 3 引数の形：World と StepQuote を受ける形へ置き換える（読み手＝StageGate.Hint・PlayHarness.GateText・PlayFacts.GateTextDown・PlayTextTests）。
+   - PlayHarness.cs:784 の〈正統性を払う〉の字と、PlayFacts.UltimatumFacts の注の〈受諾で払う正統性〉。
+   - PlayFacts.WarSeatNote の〈人〉の単位（千人へ）。
+  残す：
+   - Government.ReasonNoMandate・ReasonNoCapitalStock・ReasonNoLegitimacy・IsPoliticalGateReason（Instruments の試験・画面の分岐が読む）。
+   - GateInfo の可否と代価（要求の処理 TargetDemand＝Parliament.cs と政変 EnactingStage が読む＝結果が動くので幅を掛けない）。
+   - FiscalTables.cs の〈兌換評点〉（13ア）・通貨の好みの式・線乙（総選挙の議題）。
+  他の線との重なり：ld（GameViewModel.Header.cs・Refresh.cs・UnitTypeTests.cs）・lt（BilateralMarket.cs・BundleBetaRemovalTests.cs）・sc（MultiNationSim.cs）とファイルは重ならない。
+  Simulation.cs は割り当ての切り出しの数行だけ。共有の名簿の試験（RetiredNameRosterTests.cs）には足す行が無い（廃止した名は無い）。
+
+[3] 足す試験と突然変異
+  足す：PriceOfBread.Tests/GateCostTextTests.cs（設計 §3 の試験 1・2・3・8・9・10 の元の盤。段の法の表 6 行・予告と施行の一致・率の軸の可否と不足・軍事費の予測）と
+        PriceOfBread.Tests.Ui/PlayHarnessTp25Tests.cs（4・5・6・7）。手計算の期待値で、エンジンの関数で期待値を作らない。
+  突然変異（設計の甲1〜甲14）：全て赤になる試験の名を、各項のコミットの時に下の表へ書く（実装ログは書かない）。
+    甲1 段の法の正統性の数を min(N, 残り) にする／甲2 不足を常に G−残り／甲3 理由に〈使った量 0〉の条件を戻す／甲4 率の幅を掛けない／甲5 率の軸の不足を N から出す／甲6 可否を N で見る／
+    甲7 予算闘争の加算を落とす／甲8 全速を渡さない／甲9 幅を常に 1 段にする／甲10 RoundNoteGap の条件を消す／甲11 給与に払える率を掛けない／甲12 海の割合を外して陸と海を足してから切る／
+    甲13 政治資本を整数へ／甲14 率の軸に min を掛ける。
+  ソースを走査する番人：足さない（新しい走査の番人は無い）。件数の予言＝既存の走査の番人は無変更で緑。
+  数の予言：試験の本数は GateCostTextTests＋PlayHarnessTp25Tests の分だけ増える（4544＋6 から +20〜40 の見込み〈推測〉）。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なしで全ての表と一致する見込み。--tests-delta は足した試験の本数（実測で書く）。通貨の要求の字を写す表が見つかった時だけ、その列を --known-extra で前もって宣言する。
+  腕 Z は AI だけの試合なので画面の判定は見えない＝画面は未確認。
+
+[5] 採る条件
+  腕 Z が〈判定: 恒等〉（測った種で一致）。止める線：設計 §6 の 1〜3。
+   1 腕 Z が文の表のほかで食い違う → MoveSpeed と割り当ての切り出しを 1 つずつ戻し、食い違う方を外す（MoveSpeed を外す時は率の軸の行も外す）。
+   2 予告と施行の一致の試験が合わない → 原因を書いて止まる。
+   3 表に無い既存の試験が 5 本を超えて赤 → 止まる。
+  既に当たると分かっている既存の試験（設計 §3）：ReformPathTests.cs の D3（使いかけ 1e-6 の理由）・PolicyPoliticsUiTests.cs:37・PlayHarnessTp1674Tests.cs の T19・PlayTextTests.cs の GateLine と NextStepLine の引数。
+
+[6] 項目（1 項目 1 コミット）
+  ① 受諾の文・関税の注・通貨の字  ② 門の額と不足（LegitimacyCovers・StockReason・MoveSpeed・StepInfo・ShortText・StageGate・LawView の削除・報告の GateText・PoliticalCapitalText）
+  ③ 軍事費の割り当て 2 本と予測（Military.cs・Simulation.cs・FiscalTables.cs）  ④ 兵と器と議会の行（PlayHarness.cs・PlayFacts.cs）
+  「型の見直し」＝本体の足す順と括弧は変えない（Move の式・Simulation の州の輪）。
+
+[7] 突然変異の結果（項目ごとのコミットの後・全て赤）
+  甲1：RED　GateCostTextTests.段の法の予告の2つの数は施行の後の使った量と今期の請求の増分と同じ ／ GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない ／ PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける
+  甲2：RED　PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける
+  甲3：RED　PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける ／ ReformPathTests.D3_壁の一歩が正統性で止まると理由は正統性が不足_在庫の不足と別の文言_可否は不変
+  甲4：RED　GateCostTextTests.教育費を3段から0段へ下げる計は1段の3倍 ／ GateCostTextTests.率の軸の可否は_Moveが動くかと一致し_不足の量を足すと動き_その9割では動かない ／ GateCostTextTests.率の軸の額は手で書いた式と一致する_協力度が負で議会の統制がある盤 ／ GateCostTextTests.総動員の軍事費は押す予算を掛けない_戦時の盤
+  甲5：RED　GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない
+  甲6：RED　GateCostTextTests.率の軸の可否は_Moveが動くかと一致し_不足の量を足すと動き_その9割では動かない
+  甲7：RED　GateCostTextTests.率の軸の額は手で書いた式と一致する_協力度が負で議会の統制がある盤
+  甲8：RED　GateCostTextTests.総動員の軍事費は押す予算を掛けない_戦時の盤
+  甲9：RED　GateCostTextTests.教育費を3段から0段へ下げる計は1段の3倍
+  甲13：RED　GateCostTextTests.政治資本の文は小数1桁_残り18点6を19と丸めない
+  甲14：RED　GateCostTextTests.率の軸の文は四半期の額と計を言い_残りがあれば可能で計は変わらない
+  甲12：RED　GateCostTextTests.軍事費の予測は給与_陸_海_幹部の和(envelope: ／ GateCostTextTests.陸の余りは海へ回らない_陸と海を足してから切らない
+  甲11：RED　PlayHarnessTp25Tests.軍事費の額の行は払える率を掛けた給与と兵千人あたりと装備を言う
+  甲10：RED　PlayHarnessTp25Tests.関税の注は丸めて0になる偏りで出さない(bias:
+
+[8] 設計から外れた所（実装で決めた物）
+  - 率の軸の〈計〉と〈正統性 −〉は整数（×100 の F0）。四半期の額と不足の量だけ、1 未満は小数 2 桁の切り上げ（設計の〈関税 計 1〉の例＝0.975 が 1 になる形に合わせた）。
+  - 段の法の可否は GateInfo のまま（G＝N）。理由の字だけ StockReason に替えた。GateInfo は GatePrefix（前提・後退不能・賛成）＋在庫の門に割った（式と順は同じ）。
+  - 関税の 1 段の幅は Government.TariffScreenStep＝0.25（設計の〈AI の推奨・確認待ち〉）。
+  - 軍事費の予測の幹部の必要額は Military.SoldierCashPayFull（本体の cashFull と同じ和）×MilitaryCadrePayRatio。
+  - 画面は起動していない＝〈画面は未確認〉。
+
+[9] 結果の記録（試験の後・予言の外れ）
+  - 1 回目のフルスイート（頭 2afa4c05c）：4569 緑・赤 2（DerivedValueRatchetTests の Legitimacy の出力 32/31・ValueCountRatchetTests の SimCore の .Value 652/651）。
+    直し：正統性の読み口を Government.LegitimacyAvail の 1 本へ寄せ（LegitimacyShortfall も同じ元を読む）・StepInfo の nullable の .Value を ?? へ。表は変えない。SimCore が変わったのでフルスイートを回し直した。
+  - 英仏の開幕（1784Q1）と 1950 年（668 四半期・待ちには最後通牒＝受諾・参戦要請＝断る・総選挙＝棄権で答える・2 つの木で同じ答え）の報告の前後：違う行は全て予言した行だけ
+    （議会の行が増える・政治資本 20→20.1／20.1・器の行・軍事費の額の行・次の一歩の文）。国力・人口・財政の行は 1 行も違わない（開幕 英 16 行・仏 24 行・1950 英 18 行・仏 26 行が違う）。
+  - 税・教育費・軍事費の段（今の段を除く 18 本）のうち今は通らない段の数（旧の判定→新の判定）：英の開幕 15→14（土地税の 0 段だけ通る側）・仏の開幕 13→13・英 1950 年 13→13・仏 1950 年 11→11。
+    予言（設計の〈ほとんどが通るになる〉）は外れた＝前提法（官僚制度など）と賛成不足で止まる段が多く、正統性の 2 乗の線で止まる段が少ない盤だった。

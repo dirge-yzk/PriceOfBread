@@ -210,8 +210,11 @@ public class ReformPathTests
         var g = Government.GateInfo(w, axis, inc, level);
         Assert.False(g.Ok);
         Assert.Equal(Government.ReasonNoLegitimacy, g.Reason);                    // 満タン・壁が開いている・正統性が足りない
-        w.MandateSpent = 1e-6;                                                    // 在庫の使いかけ＝待てば満タンに戻る
+        w.MandateSpent = 1e-6;                                                    // 在庫の使いかけでも、満タンに戻っても開かない段（道二が届かない）は〈正統性が不足〉（2234：使った量を見ない）
+        Assert.Equal(Government.ReasonNoLegitimacy, Government.GateInfo(w, axis, inc, level).Reason);
+        w.Legitimacy = 0.99;                                                      // 道二が届く（満タンまで待てば開く）使いかけは〈政治資本の残りが不足〉
         Assert.Equal(Government.ReasonNoCapitalStock, Government.GateInfo(w, axis, inc, level).Reason);
+        w.Legitimacy = 0.5 * (cost + Math.Sqrt(cost));
         w.MandateSpent = 0; w.Coef.MandateOverStockLegitPower = 0;                 // 壁を閉じた世界＝正統性がいくらあっても通らない
         var closed = Government.GateInfo(w, axis, inc, level);
         Assert.False(closed.Ok); Assert.Equal(Government.ReasonNoCapitalStock, closed.Reason);

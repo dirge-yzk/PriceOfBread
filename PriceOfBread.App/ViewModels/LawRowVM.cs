@@ -79,31 +79,11 @@ public sealed partial class LawRowVM : ObservableObject
     [RelayCommand]
     private void Select(int index) { _setTarget(index); Refresh(); }
 
-    public bool Amendable { get; private set; }   // 改正可能（次の一歩が通る）＝行を発光させる
-    public string Detail { get; private set; } = "";   // 現行／改正可能／政治資本 xx%／不可の理由
-
-    /// <summary>現行・目標・GateInfo を再評価して表示を更新（毎tick＋クリック時に呼ぶ）。副作用なし。</summary>
+    /// <summary>現行・目標を再評価して表示を更新（毎tick＋クリック時に呼ぶ）。副作用なし。行の右の条件の文（旧 Detail・Amendable）は画面のどこも結んでいなかったので消した（2234）。</summary>
     public void Refresh()
     {
-        int cur = CurrentLevel, tgt = TargetLevel;
-        if (cur == tgt)
-        {
-            Amendable = false; Detail = "";   // 変更なし＝現行段階のボタンが濃塗りで示す（重複表示しない）
-        }
-        else if (_axis is null)
-        {
-            // ★軸の無い行（レバーの段・2026-09-23）＝議会を通らないので代価も否決も無い。目標段の金枠だけが「置いた値と施行値の差」を語る
-            //   （行政費・関税・政策金利はエンジンが PolicyBaseSpeed で目標へ寄る＝数四半期は現行段と目標段が別になる）。
-            Amendable = false; Detail = "";
-        }
-        else
-        {
-            (Amendable, Detail) = LawView.Detail(_w, _axis, cur, tgt);   // 式と注は本体の目録（LawView.Detail）
-        }
         OnPropertyChanged(nameof(CurrentLevel));
         OnPropertyChanged(nameof(TargetLevel));
-        OnPropertyChanged(nameof(Amendable));
-        OnPropertyChanged(nameof(Detail));
         OnPropertyChanged(nameof(Visible));
         foreach (var s in Stages) s.Notify();
     }

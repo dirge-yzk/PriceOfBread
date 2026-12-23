@@ -280,11 +280,27 @@ public static class Government
     internal static bool PoliticalCapitalAffords(World w, double cost)
     {
         if (w.MandateSpent + cost <= w.PoliticalCapitalMax) return true;
+        return w.MandateSpent <= 0 && LegitimacyCovers(w, cost);
+    }
+
+    /// <summary>(2234) 道二＝正統性が額を払える（（正統性−今期の請求）の指数乗が額以上）。使った量は見ない（満タンまで待てば開くかを判じる側が使う）。指数が 0 以下なら偽（壁を閉じた世界）。</summary>
+    internal static bool LegitimacyCovers(World w, double cost)
+    {
         double power = w.Coef.MandateOverStockLegitPower;
         if (!(power > 0)) return false;
-        double avail = w.Legitimacy - w.MandateSpentNew;
-        return w.MandateSpent <= 0 && avail > 0 && cost <= DetMath.Pow(avail, power);
+        double avail = LegitimacyAvail(w);
+        return avail > 0 && cost <= DetMath.Pow(avail, power);
     }
+
+    /// <summary>(2234) 正統性のうち今期まだ請求されていない分（道二が払える量の元）。読み口は 1 か所（導く元を寄せる＝設計思想⑪）。</summary>
+    private static double LegitimacyAvail(World w) => w.Legitimacy - w.MandateSpentNew;
+
+    /// <summary>(2234) 道二に足りない正統性（額の（1/指数）乗−今の払える量）。指数が 0 以下（壁を閉じた世界）では意味が無い＝呼び手は <see cref="StockReason"/> が正統性を返した時だけ呼ぶ。</summary>
+    internal static double LegitimacyShortfall(World w, double cost) => DetMath.Pow(cost, 1.0 / w.Coef.MandateOverStockLegitPower) - LegitimacyAvail(w);
+
+    /// <summary>(2234) 額が止まる理由。額が上限を超え・道二も届かないなら〈正統性が不足〉（使った量が 0 でなくても、満タンまで待っても開かない）。ほかは〈政治資本の残りが不足〉。</summary>
+    internal static string StockReason(World w, double cost)
+        => w.Coef.MandateOverStockLegitPower > 0 && cost > w.PoliticalCapitalMax && !LegitimacyCovers(w, cost) ? ReasonNoLegitimacy : ReasonNoCapitalStock;
 
 
     public static bool CanStep(World w, PolicyAxis a, bool increasing)
@@ -386,6 +402,15 @@ public static class Government
 
     internal static (bool Ok, double Cost, string Reason) GateInfo(World w, PolicyAxis a, bool increasing, int targetLevel, ref PolicyPreferences.Profile? shared, BureaucracyLaw? bur = null)
     {
+        var g = GatePrefix(w, a, increasing, targetLevel, ref shared, bur, out bool priced);
+        if (g.Ok && priced && !PoliticalCapitalAffords(w, g.Cost)) return (false, g.Cost, StockReason(w, g.Cost));
+        return g;
+    }
+
+    /// <summary>(2234) 門の前半（前提・後退不能・賛成。政治資本の在庫は見ない）。<paramref name="priced"/>＝通る見込みで代価を払う（純支持が負）。</summary>
+    private static (bool Ok, double Cost, string Reason) GatePrefix(World w, PolicyAxis a, bool increasing, int targetLevel, ref PolicyPreferences.Profile? shared, BureaucracyLaw? bur, out bool priced)
+    {
+        priced = false;
         if (increasing || FiscalStagedAxis(a))
         {
             var (pok, preq) = LawPrereq(w, a, targetLevel, w.Coef, bur);
@@ -396,8 +421,48 @@ public static class Government
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, shared ??= PolicyPreferences.Build(w)) : 1.0;
         double cost = net < 0 ? -net * w.Coef.MandateSpendRate : 0;
         bool ok = net > -MandateMargin(w, a, targetLevel);
-        if (ok && net < 0 && !PoliticalCapitalAffords(w, cost)) return (false, cost, w.Coef.MandateOverStockLegitPower > 0 && w.MandateSpent <= 0 && cost > w.PoliticalCapitalMax ? ReasonNoLegitimacy : ReasonNoCapitalStock);
+        priced = ok && net < 0;
         return (ok, cost, ok ? "" : ReasonNoMandate);
+    }
+
+    /// <summary>(2234) 1 つの一歩の問い合わせの答え。<paramref name="Gate"/>＝門に掛ける額（可否・理由・不足の量はここから）・<paramref name="Total"/>＝計（消費する正統性と画面の〈計〉はここから）。
+    /// 段の法は Gate＝Total。率の軸（税 4 本・教育費・軍事費・関税）は Gate＝Total×1 四半期の速さ（<paramref name="PerQuarter"/>＝真）。</summary>
+    public readonly record struct StepQuote(bool Ok, double Gate, double Total, string Reason, bool PerQuarter);
+
+    /// <summary>(2234) 画面の 1 段の幅（関税。下端 −0.25〜上端 0.75 の 5 段）。関税は議会の段を持たないので、今の率からこの幅を動かす一歩で見る。</summary>
+    internal const double TariffScreenStep = 0.25;
+
+    internal static bool IsRateAxis(PolicyAxis a) => RateLawByAxis.ContainsKey(a) || a is PolicyAxis.Coercion or PolicyAxis.Tariff;
+
+    /// <summary>(2234) 次の一歩の可否・額・理由（読むだけ・副作用なし）。段の法は次の 1 段の <see cref="GateInfo"/> のまま（Gate＝Total）。
+    /// 率の軸は前提・後退不能・賛成不足を行き先の段の門から写し、Total＝門の代価×（行き先の率−今の率）の絶対値・Gate＝Total×<see cref="MoveSpeed"/>・可否＝<see cref="PoliticalCapitalAffords"/>(Gate)・理由＝<see cref="StockReason"/>(Gate)。
+    /// <paramref name="destStage"/>＝行き先の段（関税は見ない）。</summary>
+    public static StepQuote StepInfo(World w, PolicyAxis a, bool increasing, int destStage)
+    {
+        PolicyPreferences.Profile? shared = null;
+        if (!IsRateAxis(a))
+        {
+            var (ok, cost, reason) = GateInfo(w, a, increasing, destStage, ref shared);
+            return new StepQuote(ok, cost, cost, reason, false);
+        }
+        int level = a == PolicyAxis.Tariff ? (increasing ? 1 : 0) : destStage;
+        var g = GatePrefix(w, a, increasing, level, ref shared, null, out bool priced);
+        if (!g.Ok) return new StepQuote(false, 0, 0, g.Reason, true);
+        if (!priced) return new StepQuote(true, 0, 0, "", true);
+        double from, to;
+        if (a == PolicyAxis.Tariff) { from = w.Tariff; to = from + (increasing ? TariffScreenStep : -TariffScreenStep); }
+        else if (a == PolicyAxis.Coercion)
+        {
+            double milHigh = (MilitaryLawStages - 1) / (double)MilitaryLawStages;
+            from = w.MilitarySpending.Value;
+            if (!WarStageOpen(w) && !(from <= milHigh)) from = milHigh;   // Step の milFrom と同じ形
+            to = destStage / (double)MilitaryLawStages;
+        }
+        else { from = RateLawByAxis[a].Get(w); to = TaxValue(a, destStage); }
+        double total = g.Cost * Math.Min(1.0, Math.Abs(to - from));
+        double gate = total * MoveSpeed(w, w.Coef, a, increasing, shared ?? PolicyPreferences.Build(w), true, a == PolicyAxis.Coercion && WarStageOpen(w), out _);
+        bool affordable = PoliticalCapitalAffords(w, gate);
+        return new StepQuote(affordable, gate, total, affordable ? "" : StockReason(w, gate), true);
     }
 
     public const string ReasonNoMandate = "賛成不足";
@@ -420,6 +485,16 @@ public static class Government
     internal sealed class PrefShare { internal PolicyPreferences.Profile? Profile; }
     internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);
 
+    /// <summary>(2234) Move の 1 四半期の速さ（反対の力＋予算闘争の加算＋押す予算まで）。Move と StepInfo が同じ 1 本を呼ぶ。<paramref name="resist"/>＝反対の力（予算闘争の加算を含む）。</summary>
+    internal static double MoveSpeed(World w, Coefficients c, PolicyAxis a, bool increasing, PolicyPreferences.Profile e, bool mandate, bool fullPush, out double resist)
+    {
+        resist = PolicyPreferences.OpposingPower(w, a, increasing, e);
+        if (w.Coef.ParliamentBudgetVeto > 0 && (a == PolicyAxis.IncomeTax
+            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない。門は World.SetStateMonopolyOn 側の GateInfo）
+            resist += w.Coef.ParliamentBudgetVeto * Math.Max(0, w.ParliamentControl) * Math.Max(0, -w.CoopParliamentCrown);
+        return c.PolicyBaseSpeed / (1.0 + c.PolicyResistanceWeight * resist) * (mandate && !fullPush ? w.PoliticalPushBudget : 1.0);
+    }
+
     private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false, PrefShare? share = null)
     {
         bool milProbe = Instruments.On && a == PolicyAxis.Coercion && spendScale == 1.0;
@@ -428,11 +503,7 @@ public static class Government
         var e = PrefFor(w, share);   // (1575) S06-098
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, e) : 1.0;
         if (!(net > -(mandate ? MandateMargin(w, a, -1) : 0))) { if (milProbe) Instruments.MilitaryMove(w, cur, target, net, double.NaN, double.NaN, 1, e, increasing); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 1, cur, target, cur, net, double.NaN); return cur; }
-        double resist = PolicyPreferences.OpposingPower(w, a, increasing, e);
-        if (w.Coef.ParliamentBudgetVeto > 0 && (a == PolicyAxis.IncomeTax
-            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない。門は World.SetStateMonopolyOn 側の GateInfo）
-            resist += w.Coef.ParliamentBudgetVeto * Math.Max(0, w.ParliamentControl) * Math.Max(0, -w.CoopParliamentCrown);
-        double speed = c.PolicyBaseSpeed / (1.0 + c.PolicyResistanceWeight * resist) * (mandate && !fullPush ? w.PoliticalPushBudget : 1.0);
+        double speed = MoveSpeed(w, c, a, increasing, e, mandate, fullPush, out double resist);
         double next = cur + speed * (target - cur);
         if (mandate && net < 0)
         {
