@@ -1,0 +1,49 @@
+# (2219) 線 bs 事前登録：画面の操作国の取り違えとセーブの不具合の直し（H1・H2・M4・M5・M6・L3・L4・L5・P3）
+# 書いた時点：2026-12-23。腕・計測は回さない。この文書が枝 c342bs の最初のコミット（コードを含まない）。書いたモデル Claude Sonnet 5.5。
+# 木：基点 b8d04f5fb（origin/main・基線 m2217）・worktree D:/PoB_work/wt_c342bs・作業フォルダ D:/PoB_work/c342bs_work。波342・仮番号 (2219)。key＝bs（恒等・SimCore 0 行）。
+# 設計の出所：D:/PoB_work/spare_1205/root1223_bugs_ui.md〈画面とセーブの線〉＋bugreport_7eeb84087.md の H1・H2・M4・M5・M6。直し方はすべて〈AI の推奨・確認待ち〉。
+# 画面は未確認（アプリを起動していない・撮影していない）。
+
+[1] 恒等・予言 0
+- 変わる物：画面（PriceOfBread.App）だけ。SimCore・Display・Runner は 0 行＝腕 Z（ident.sh）の結果は変わらない見込み（測った種で一致を見る）。
+- 変わる挙動（画面の中だけ）：建国した国の操作で法・外交・戦争の主語が正しい国になる／付け直しで暦と記録が続く／セーブが途中で落ちても元のスロットが残る／ロードで年表・報せ・開戦の日・内訳の台帳が残る／ロード直後の月の財政の差が 0 から始まる／平時に画面が総動員を書き換えない。
+- 軌道に触れうる唯一の口：P3（画面が World.Mobilized を書く）。画面を起動しない腕 Z と成績表の腕では動かない。本体の Simulation.cs:1477 が平時に戻すので、書き込みを消しても平時の軌道は同じ。
+- 新しい係数・閾値・旗は 0。新しい状態変数は 0（_histStartYear は既にある欄をセーブに載せるだけ）。
+- 範囲外（入れない）：L10（World.cs に触れ lf と重なる・次の波の恒等の起票材料：World.LastDiscoveryView の NonSerialized を外す・新規開始の最初の四半期は残る）・表示の線・道具の線・SimCore と Display と Runner のファイル・見た目。
+
+[2] 消す物と残す物
+消す（読み手の grep 済み＝git grep は App・Tests.Ui・Tests・scripts で行った）：
+- WarUiSave（GameViewModel.War.cs:124 の record）・ロード用構築子の引数 warUi・SaveMenu.cs の POBWAR1/POBWAR2 の読み分け（war1）。読み手は GameViewModel.cs:218-245 と SaveMenu.cs:104-126 だけ。Tests・scripts・measurements に POBWAR の名は無い（SimFactory の POBWARM2 は別物＝残す）。新しい 1 本のブロック UiSaveBlock（印 POBUI3）に替える。旧い形を読む枝は足さない（§5）＝旧いセーブの追記は読まれず、戦争の追跡は新規で始まる（今も旧版は同じ扱い）。
+- GameViewModel.cs:254 の `_player.Explain = new ExplainLedger()` → `??=`（注〈非直列化〉は誤り＝World.Explain に載せない印は無い）。
+- GameViewModel.Refresh.cs:208 の `_player.Mobilized = false`（本体 Simulation.cs:1477 と重複）。通知 OnPropertyChanged(PlayerMobilized) は残す。
+- Powers[_playerIndex] の 6 か所（Law.cs:151・Refresh.cs:42・Diplomacy.cs:77・News.cs:51・:95・:262）→ _player.SelfPower!。
+- GameViewModel.cs:319 の `_ledgerPrev` の初期値 new double[Count]（InitAfterSimReady が必ず上書きする＝死んだ初期値）→ 空。
+- GameViewModel.Production.cs:254 の static readonly JaNameComparer（型の初期化で GetCultureInfo("ja-JP") を呼ぶ）→ 初めて並べる時に作る形（結果は同じ）。理由：Tests.Ui は InvariantGlobalization で走り、今のままだと GameViewModel を試験で作れない（実測：TypeInitializationException）。読み手は :301 の 1 か所。
+残す：POBSAVE2 の印（SaveMagic）・SaveToSlot の外側の形・DeliverNews の「セーブした」・_ledgerDiff・_warSeeded・WarTrack の Civil などの欄（毎回の Refresh で入る＝載せない）・SimFactory.cs:22 の Powers[playerIndex]（開幕の国の添字は Powers と同じ＝正しい）。
+他の線との重なり：gf（PlayFacts.cs・FiscalTables.cs・InstrumentsInvfin.cs・World.cs:805・docs 機能の台帳 S22）・lf（World.cs:2083・:2144・機能の台帳 S10・S11）とファイルが重ならない。bs の触るのは App/ViewModels の GameViewModel*.cs・MainWindowViewModel.cs・新規 UiSaveBlock.cs・AtomicFile.cs と Tests.Ui の新規 1 本。
+
+[2b] 付け直しの受け渡し（H2・読み手を grep して 1 つずつ決める）
+口：GameViewModel の公開の構築子の末尾に `GameViewModel? previous = null`。MainWindowViewModel の FollowPlayer・観戦の付け替え・SwitchPlayer の 3 か所が previous に旧 VM を渡す（タイトルと新規開始は渡さない）。
+常に渡す（国に依らない）：_simDays（読み手：日付・終局判定・報せの日・価格の系列の点数）・_dayInQuarterUI（月と四半期の境）・_endingShown・_annals（年表）・_allAlerts と Alerts の表示・_pending（届く前の報せ）。
+同じ国（旧と新の World が同じ参照＝添字だけずれた付け直し）なら渡す：_warTracks・PastWarRows・_warCostStamp（戦争の追跡と戦費の按分の月の印）・_series（年次の系列と価格の系列）・_histStartYear・_lastSampledYear（年次の採点は続き＝構築子で採り直さない）。
+国が替わる時は渡さない（理由）：_warTracks と PastWarRows と _warCostStamp は自国の戦争の勝敗・戦費＝別の国の数が混ざる。_series の年次系列（人口・GDP・国庫ほか）と価格の系列（自国通貨の販売価格・費用）も別の国の数。渡さないと系列は空から始まるが、価格の系列は点数が足りない分を非有限で埋める作り（PriceSeries.cs:24-50）で長さのずれは出ない。年次系列は新しい国の起点（その年）から採り、起点の年 _histStartYear と _lastSampledYear を今の年に置く（旧は 1783 のまま＝グラフの年ラベルがずれる）。
+渡さない：_ledgerPrev（M6 で InitAfterSimReady が今の国の台帳の写しにする＝付け直しは月の境の直後なので渡しても同じ）・_ledgerDiff・_prev* の転機の基準（新しい VM が取り直す＝今と同じ）・_warSeeded。
+セーブ（UiSaveBlock・印 POBUI3・1 回で替える）：戦費の月の印・戦争の追跡（開戦の日 StartDay を追加）・終わった戦争・年代記・届いた報せ（150 行まで）・届く前の報せ・起点の年。色は ARGB の整数・ページは整数（無しは −1）。国旗は本文から作り直す（FirstNationFlag）。
+
+[3] 足す試験（PriceOfBread.Tests.Ui/ViewReattachSaveTests.cs・先に再現を書く）と突然変異
+画面の型は地域なしの試験でも作れるようにした（[2] の JaNameComparer）＝実際の GameViewModel を作って確かめる（タイマーは動かさない・Shutdown で止める）。盤：イギリスとフランスの世界に SpawnNation で末尾に 1 国を足す（Powers は開幕の国の後ろに抽象の標的が挟まる）。
+ T1 H1：足した国（Nations の添字 2）の Me と SelfPower が同じ・Powers[2] とは別（逆側＝添字 0 の開幕の国は今と同じ）。T1b：App のソースに Powers[_playerIndex] が 0 件（走査）。
+ T2 H2 同じ国：_simDays・_dayInQuarterUI・_endingShown・年表・報せ・届く前の報せ・PastWarRows・_warCostStamp・_series の点数が旧と同じ。
+ T3 H2 別の国：暦・年表・報せは同じ・PastWarRows 空・_warCostStamp＝−1・年次系列は 1 点・起点の年＝今の年。
+ T4 M4 AtomicFile：途中で例外→元のバイトが同じで一時のファイルが残らない／成功→新しい中身。
+ T5 M5・L3・L4 UiSaveBlock の書き読みが全欄で同じ（純粋な型）。T5b：実際の VM でセーブ→TryLoad して年表・報せ・届く前の報せ・開戦の日・終わった戦争が同じ。
+ T6 M6：ロード直後の _ledgerPrev が TreasuryLedger と同じ・月の差（SampleTreasuryLedger の後の _ledgerDiff）が全て 0。
+ T7 L5：内訳の台帳がロードで残る（項が同じ）・新規で台帳が空。
+ T8 P3：平時（交戦なし）に Mobilized を真にして Refresh しても真のまま／WarPopupMobilizeInitial（平時＝偽・交戦中で総動員＝真）。
+突然変異（どれも赤になることを実測して報告に書く）：引き方を添字へ戻す（T1・T1b）／暦を渡さない（T2・T3）／AtomicFile を直接書きへ戻す（T4）／追記から年代記を落とす（T5・T5b）／開戦の日を 0 で読む（T5・T5b）／_ledgerPrev を 0 で始める（T6）／台帳を無条件に作り直す（T7）／窓の印を総動員のまま写す（T8）／同じ国でも戦争の追跡を渡さない・別の国にも渡す（T2・T3）。
+ソースを走査する番人：T1b 1 本（件数の予言＝0 件）。数える表は足さない。
+試験の数の予言：Tests.Ui に +12 前後（Fact）。Tests・書き換えた試験は 0 本の見込み（POBWAR を読む試験は無い）。
+
+[4] 合流の腕 Z に渡す宣言：なし（消す列・欄は SimCore に無い）。SimCore 0 行＝腕 Z は変わらない見込み。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。フルスイートは最後の木で 1 回（SKIPINS=1 bash scripts/instruments/suite/split_suite.sh D:/PoB_work/c342bs_work/suite）。画面は未確認と書く。
