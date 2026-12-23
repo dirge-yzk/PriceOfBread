@@ -1,0 +1,26 @@
+rc=1 sec=1014 head=da98e5ad388349191e4ba95c418a9d8789abc72c coef=
+170
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 1
+seeds=10 fxMissing=0
+19796	res/clergysave_b.txt
+194213	res/clergysave_bldg.tsv
+3240350	res/clergysave_build.tsv
+229652	res/clergysave_class.tsv
+4292152	res/clergysave_classn.tsv
+14364	res/clergysave_factory.tsv
+489235	res/clergysave_flow.tsv
+434783	res/clergysave_flown.tsv
+774054	res/clergysave_goods.tsv
+335	res/clergysave_info.txt
+11812	res/clergysave_labor.tsv
+1155308	res/clergysave_land.tsv
+400939	res/clergysave_make.tsv
+71087	res/clergysave_move.tsv
+599315	res/clergysave_nation.tsv
+150625	res/clergysave_open.tsv
+636065	res/clergysave_peasant.tsv
+599060	res/clergysave_price.tsv
+3609	res/clergysave_ref.tsv

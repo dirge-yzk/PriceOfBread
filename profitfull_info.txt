@@ -1,0 +1,26 @@
+rc=1 sec=952 head=1dca091957467def6510a036d88fa423c7cfd85c coef=
+170
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+18883	res/profitfull_b.txt
+197982	res/profitfull_bldg.tsv
+3657586	res/profitfull_build.tsv
+232357	res/profitfull_class.tsv
+4219109	res/profitfull_classn.tsv
+16587	res/profitfull_factory.tsv
+497417	res/profitfull_flow.tsv
+426667	res/profitfull_flown.tsv
+772943	res/profitfull_goods.tsv
+334	res/profitfull_info.txt
+12833	res/profitfull_labor.tsv
+1139759	res/profitfull_land.tsv
+400119	res/profitfull_make.tsv
+72307	res/profitfull_move.tsv
+599298	res/profitfull_nation.tsv
+150569	res/profitfull_open.tsv
+632142	res/profitfull_peasant.tsv
+591006	res/profitfull_price.tsv
+3609	res/profitfull_ref.tsv

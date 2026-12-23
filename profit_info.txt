@@ -1,0 +1,26 @@
+rc=1 sec=1000 head=f6b5a4f0b87967d9a5808747b311a3e80d9d91ba coef=
+170
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+18762	res/profit_b.txt
+197951	res/profit_bldg.tsv
+3637559	res/profit_build.tsv
+232674	res/profit_class.tsv
+4182123	res/profit_classn.tsv
+16596	res/profit_factory.tsv
+497978	res/profit_flow.tsv
+428440	res/profit_flown.tsv
+772116	res/profit_goods.tsv
+335	res/profit_info.txt
+12845	res/profit_labor.tsv
+1131535	res/profit_land.tsv
+400143	res/profit_make.tsv
+72016	res/profit_move.tsv
+557041	res/profit_nation.tsv
+150654	res/profit_open.tsv
+627983	res/profit_peasant.tsv
+584119	res/profit_price.tsv
+3609	res/profit_ref.tsv

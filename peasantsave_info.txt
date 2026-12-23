@@ -1,0 +1,26 @@
+rc=1 sec=1524 head=4b5e8ff0686b36dc4140e5fc5a4dda94b00660c3 coef=
+170
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+19101	res/peasantsave_b.txt
+195250	res/peasantsave_bldg.tsv
+3212398	res/peasantsave_build.tsv
+227702	res/peasantsave_class.tsv
+4290426	res/peasantsave_classn.tsv
+14128	res/peasantsave_factory.tsv
+486836	res/peasantsave_flow.tsv
+438445	res/peasantsave_flown.tsv
+775278	res/peasantsave_goods.tsv
+335	res/peasantsave_info.txt
+11840	res/peasantsave_labor.tsv
+1166183	res/peasantsave_land.tsv
+401596	res/peasantsave_make.tsv
+70656	res/peasantsave_move.tsv
+609987	res/peasantsave_nation.tsv
+154501	res/peasantsave_open.tsv
+641145	res/peasantsave_peasant.tsv
+600733	res/peasantsave_price.tsv
+3609	res/peasantsave_ref.tsv
