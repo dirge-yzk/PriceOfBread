@@ -1364,12 +1364,7 @@ public static class SelfPlayMatch
         for (int i0 = 0; i0 < configs.Length; i0++) { jumpRankPrev[i0] = -1; jumpFlipQ[i0] = new List<int>(); jumpPolityPrev[i0] = sim.Nations[i0].World.Polity; }
         List<NationStanding>? standings1914 = null;
         List<NationStanding>? standings1820 = null, standings1870 = null, standings1920 = null, standings1950 = null;
-        var initPop = new Dictionary<string, double>();
-        foreach (var n0 in sim.Nations)
-        {
-            string key0 = n0.World.SelfPower?.BaseName ?? n0.World.Region.Name;
-            if (!initPop.ContainsKey(key0)) initPop[key0] = n0.World.TotalPopulation;
-        }
+        var opening = CaptureOpeningPopulation(sim);
         static int HomeProvinceCount(World w)
         {
             int n = 0;
@@ -1381,9 +1376,8 @@ public static class SelfPlayMatch
             {
                 var w = n.World;
                 string bn = w.SelfPower?.BaseName ?? w.Region.Name;
-                double baggage = 0; foreach (var rb in w.Regions) baggage += rb.AnnexBaggage;
-                double growthGross = initPop.TryGetValue(bn, out var p0) && p0 > 1e-9 ? w.TotalPopulation / p0 : 0;
-                double growth = growthGross > 0 ? System.Math.Max(0, w.TotalPopulation - baggage) / p0 : 0;
+                double growthGross = opening.Pop.TryGetValue(bn, out var p0g) && p0g > 1e-9 ? w.TotalPopulation / p0g : 0;
+                double growth = PopGrowthOf(w, opening);
                 return new NationStanding(w.Region.Name, NationalScore.Standing(w),
                     w.MeanIndustrialization, NationalScore.MeanSatisfaction(w), w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
                     w.TotalPopulation, w.SelfPower?.Military ?? 0, w.Polity, w.WarDeadCumulative, w.Tariff,
@@ -1633,6 +1627,50 @@ public static class SelfPlayMatch
     }
 
     private const int JumpRankSteps = 10;
+    /// <summary>〔(2235) c345sc〕成績表の人口の伸び＝総人口÷(開幕の人口−開幕の持ち込み＋今の持ち込み)。開幕の植民地の人口は
+    /// 開幕の人口にも持ち込みにも入る（二重計上の逆）ので引いて、今の持ち込み（併合・割譲で増減）を足す。開幕の人口が無い国（途中で生まれた国）か
+    /// 分母が 1e-9 以下は 0。</summary>
+    internal static double PopGrowthRatio(double totalPopulation, double initPopulation, double initBaggage, double nowBaggage)
+    {
+        if (!(initPopulation > 1e-9)) return 0;
+        double denom = initPopulation - initBaggage + nowBaggage;
+        return denom > 1e-9 ? totalPopulation / denom : 0;
+    }
+
+    /// <summary>開幕の控え（国の BaseName が鍵・先に出た国を採る）。成績表の組み立てと試験が同じ口で読む。</summary>
+    internal sealed class OpeningPopulation
+    {
+        public readonly Dictionary<string, double> Pop = new();
+        public readonly Dictionary<string, double> Baggage = new();
+    }
+
+    internal static OpeningPopulation CaptureOpeningPopulation(MultiNationSim sim)
+    {
+        var o = new OpeningPopulation();
+        foreach (var n0 in sim.Nations)
+        {
+            string key0 = n0.World.SelfPower?.BaseName ?? n0.World.Region.Name;
+            if (o.Pop.ContainsKey(key0)) continue;
+            o.Pop[key0] = n0.World.TotalPopulation;
+            o.Baggage[key0] = SumBaggage(n0.World);
+        }
+        return o;
+    }
+
+    internal static double SumBaggage(World w)
+    {
+        double baggage = 0; foreach (var rb in w.Regions) baggage += rb.AnnexBaggage;
+        return baggage;
+    }
+
+    internal static double PopGrowthOf(World w, OpeningPopulation o)
+    {
+        string bn = w.SelfPower?.BaseName ?? w.Region.Name;
+        double p0 = o.Pop.TryGetValue(bn, out var pv) ? pv : 0;
+        double b0 = o.Baggage.TryGetValue(bn, out var bv) ? bv : 0;
+        return PopGrowthRatio(w.TotalPopulation, p0, b0, SumBaggage(w));
+    }
+
     private const double JumpPopGrowthMax = 0.10;
     private const int AnomalySampleCap = 64;
 

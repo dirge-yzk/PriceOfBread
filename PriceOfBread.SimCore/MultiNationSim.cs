@@ -90,7 +90,7 @@ public sealed class MultiNationSim
             sim.World.CoercionFollowsForce = true;   // 較正/単体は単一 Simulation＝既定 false で旧挙動〔履歴 MultiNationSim.cs#12〕
             Diplomacy.Powers.Add(power);
             Nations.Add(sim);
-            // 征服割譲で他国州を得ると持ち込み人口（AnnexBaggage）が記帳され PopGrowth の分子から除かれるが、 故地への復帰（OriginPowerId 一致＝再征服・回復）は記帳0＝清の太平天国回復型が帯へ戻れる。〔履歴 MultiNationSim.cs#13〕
+            // 征服割譲で他国州を得ると持ち込み人口（AnnexBaggage）が記帳され、成績表の PopGrowth の分母は〈開幕の人口−開幕の持ち込み＋今の持ち込み〉になるが、 故地への復帰（OriginPowerId 一致＝再征服・回復）は記帳0＝清の太平天国回復型が帯へ戻れる。〔履歴 MultiNationSim.cs#13〕
             foreach (var r0 in sim.World.Regions) r0.OriginPowerId = power.Id;
         }
         WireTransitPorts();   // WireTransitPorts〔履歴 MultiNationSim.cs#14〕
