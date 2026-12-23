@@ -1008,7 +1008,7 @@ public static class EconomyStep
             privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // 工業化度の書き手（決済の privateIndGain）だけが読む〔履歴 EconomyStep.cs#151〕
             double unitMoney = buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
             construction = Math.Min(desiredMoney, budget) / unitMoney;   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
-            conGapMoney = Math.Max(0, desiredMoney - budget);
+            conGapMoney = ConGap(desiredMoney, bm.AllEstimate, budget);
             if (Instruments.On && world is not null)
             {   // 計器の列の中身（この腕だけ）：nation_s の constructionMarginalGainMean＝望みのうち見積もりの額・constructionHurdleMean＝埋まり 9 割以上の工場だけで数えた望み／
                 //   fslot_s の grossMean＝全部の工場で数えた望み D・hurdleMean＝埋まり 9 割以上の工場が無い州の D。どれも州×月の平均（お金・月）。
@@ -2644,6 +2644,9 @@ public static class EconomyStep
             if (insOn) { Instruments.ProdGuardMade(world!, region, s, act); Instruments.MadeOut(world!, region, s, act); }   // (2036) prodguard_s：在庫へ入れた量・(2065) 作り手ごとの作った量の口（計器だけ）
         }
     }
+
+    /// <summary>下見の腕：建てたいのに予算で切られた額のうち、稼ぎから取り置く分。望みの中の〈1 スロットに足りない分の見積もり〉は稼ぎに入っていないお金なので外す（実際に出した注文の払いは別に全額を引く）。</summary>
+    internal static double ConGap(double desired, double estimate, double budget) => Math.Max(0, desired - estimate - budget);
 
     /// <summary>下見の腕（版 3）：層ごとの λ。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝先月の税の請求・H＝港の月割・M＝先月の荷の代金・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）・U＝先月注文して届かなかった贅沢（先月注文した時の買い値で数える＝値上がりの分を使い残しに足さない）。</summary>
     private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, bool warmFrozen, int ng)
