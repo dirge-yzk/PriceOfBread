@@ -343,7 +343,7 @@ public class MerchantBillTests
         var (_, r) = Society(_ => { });
         Pop m = r.Pops[r.MerchantPopIndex], w = r.Pops[r.MeritFromIndex], s = r.Pops.First(p => p.IsSoldier);
         void Set(Pop p, double last, double now, double debt) { p.LastEarnedPerMonth = new MoneyPerMonth(last); p.EarnedPerMonth = new MoneyPerMonth(now); p.SetSavings(170); p.Debt = new MoneyStock(debt); }
-        double Living(double last, double now, double debt) { Set(m, last, now, debt); return Meritocracy.LivingIncomePerHead(m); }
+        double Living(double last, double now, double debt) { Set(m, last, now, debt); return Meritocracy.JobIncome(m, w); }   // 民間どうし＝1 人あたりの暮らしの所得
         Is(4, Living(40, 40, 0), "先月の手取り 40・10 人"); Is(4, Living(40, 100, 60), "今月の売り上げ 100・借り 60 は読まない"); Is(4, Living(40, 700, 0), "今月の額面だけ大きい"); Is(0, Living(-60, 100, 0), "先月が赤字");
         double Job(double last, double now, double debt) { Set(w, last, now, debt); return Meritocracy.JobIncome(w, s); }
         double plain = Job(40, 40, 0); Assert.True(plain > 0, "前提が崩れた：行き先の所得が 0"); Is(plain, Job(40, 100, 60), "兵から見た行き先の所得", 1e-9); Is(plain / 2, Job(20, 40, 0), "先月が半分なら半分", 1e-9);
