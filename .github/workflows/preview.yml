@@ -62,7 +62,7 @@ jobs:
           dotnet fsi ref/ref.fsx > res/${NAME}_ref.tsv 2> ref/err.txt || cp ref/err.txt res/${NAME}_ref_error.txt
           rc=0; t0=$(date +%s)
           if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
-          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_TABLES=nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=nation_s,nationgood_s,class_s,labor_s,pcost_s,factory_s,recipeout_s,fslot_s,treasledger_s,consf_s,pxgoods_s,flow_s,clsflow_s,landsale_s,landshare_s
           (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 1 $Q) > b.txt 2> err.txt || rc=$?
           { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
           cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
