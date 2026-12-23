@@ -1,3 +1,4 @@
+# (2226) 採った後に既定を基線 m2226 へ直した（NGB＝ng2226_20261223:m2226M・RMD＝measurements/m2226_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2226/base_ins）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb）を渡す。挙動の線 c343mb は保留なので、段 mb_read・mb_extra は並びから外した（台本 c343mb/read_mb.py は枝 origin/c343mb だけに在る・載せる時に環境 ST で足す）。
 # (2226) 合流（波343）の読み手（m2221/read_m2221.sh の写し・この回の M は m2221 の既定で回す）。変えた所：前の挙動の線の段 gf_read・gf_base・gf_extra を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mb_read（c343mb/read_mb.py・環境 MBSRC＝腕の木の SimCore・MBBASE＝基線の出力）・mb_extra（m2226/mb_extra.py＝船と燃料の払い÷荷の払い・反証役の中への答え）・cg_read（c343cg/read_cg.py）を置いた。
 # (2221) 採った後に既定を基線 m2221 へ直した（NGB＝ng2221_20261223:m2221M・RMD＝measurements/m2221_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2221/base_ins）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb・表の名簿 measurements/m2217_20261223/s11_tables.txt。a11 には invfin_s と capvan_s が無いので列の減りは当たらない）を渡す。
 # (2221) 合流（波342）の読み手（m2217/read_m2217.sh の写し・この回の M は m2217 の既定で回す）。変えた所：前の挙動の線の段 sb_gate・lt_rec・lt_rec_base を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 gf_read・gf_base（c342gf/read_gf.py）と gf_extra（m2221/gf_extra.py＝外資の引き揚げの累計・開幕 10 年の戦争の数）を並びの頭に足した（どれも門ではない・門は単体の試験）。
@@ -176,8 +177,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2221_20261223:m2221M}
-RMD=${RMD:-measurements/m2221_20261223}
+NGB=${NGB:-ng2226_20261223:m2226M}
+RMD=${RMD:-measurements/m2226_20261223}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
@@ -200,7 +201,7 @@ PY
 fi
 export R S INS BASE TAG OUT SB SE K NGB ALTB ARMTREE CARD BCARD CANLINE
 # 門の組（長い順）→ 記録の組（長い順）。種 1〜10 だけの段は SB=1 の時だけ並べる。
-ST0="mb_read mb_extra cg_read stop1330 ng home dr_gate dr_gate_l6 holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
+ST0="cg_read stop1330 ng home dr_gate dr_gate_l6 holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread"
 [ "${CHECKUP:-0}" = 1 ] && ST0="$ST0 gf_read gf_base gf_extra sb_gate lt_rec lt_rec_base cs_read lb_read cs_base cs_extra sb_read seat_read em_read mig_gate sp_pay mig_rec mig_rec_base pay_other we_gate canal dr_head lines2192 lg_gate sd_gate mf_gate uh_paper md_gate hj_read lb_gate lb_gate_base lb_st2 ss_gate ss_gate_base wp_gate lm_gate rp_paper tx_paper rk_paper fa_gate fa_gate_base dz_gate mu_gate cq_gate nt_paper fi_paper pb_read cr_head cr_head_base pb_hollow nonseat"
 if [ -n "${ST:-}" ]; then echo "段の並び（環境 ST）: $ST" >> "$OUT/args.txt"; else ST="$ST0"; fi
 printf '%s\n' $ST | xargs -P "$P" -n 1 bash "$D0/$(basename "$0")" __stage
