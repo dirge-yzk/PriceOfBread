@@ -364,7 +364,9 @@ public static class Catalog
     ///   量は史料の値でなく、肉の熱量あたりの値段をパンの 2〜3 倍に届かせる差から決めた〈推〉。熱量あたりの値段の比（肉÷パン 2〜4・塩干しの魚÷パン 1.5〜3）の出典〈記憶〉：
     ///   R. C. Allen 2001・Allen／Bassino／Ma／Moll-Murata／van Zanden 2011・J. Burnett 1966・C.-E. Labrousse 1933。
     ///   食の財の 1 単位＝熱量の等しい量（A095 ②）。家内工業の行も同じ手間を農の口で買う（下の口と同じ値）。
-    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.5 };
+    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.25 };
+    /// 下見の探りの形：スロットの能力とスロットの値段だけが読む旧の労働の量（既定 0.5 のまま）＝労働を半分にしても 1 スロットの産出は増えない。
+    public static double SlotLaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.5 };
 
     /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口）。米 0.88＝籾から精米の歩留まりと水田の手間（(1569) S2a）・他は 0.4。
     /// (1917) c269mt 加工肉 2.0・干物 1.3＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
@@ -372,7 +374,9 @@ public static class Catalog
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
-    public static readonly double[] RefPrices = ComputeRefPrices();
+    public static readonly double[] RefPrices = ComputeRefPrices(LaborPerOutputOf);
+    /// 下見の探りの形：旧の労働の量で組んだ参照の値段（スロット 1 つの束の量 EconomyStep.BundleRef だけが読む＝1 スロットの材料の量を変えない）。
+    internal static readonly double[] SlotRefPrices = ComputeRefPrices(SlotLaborPerOutputOf);
 
     private const int ChainRelaxIterations = 24;
 
@@ -586,7 +590,7 @@ public static class Catalog
         return -1;
     }
 
-    private static double[] ComputeRefPrices()
+    private static double[] ComputeRefPrices(System.Func<int, double> laborPerOutput)
     {
         var rp = new double[Goods.Length];
         foreach (var g in Goods)
@@ -597,7 +601,7 @@ public static class Catalog
             foreach (var g in Goods)
             {
                 if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = FactoryVa + LaborPerOutputOf(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
+                double c = FactoryVa + laborPerOutput(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
                 foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
                 rp[g.Id] = c;
             }

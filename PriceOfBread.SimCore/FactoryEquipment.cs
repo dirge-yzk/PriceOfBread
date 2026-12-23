@@ -16,8 +16,9 @@ internal static class FactoryEquipment
     /// <summary>労働の投入の素の量 l（電化で減る前）。電化は倍率と労働の買いの側で既に効くので、能力は素の l で割る（3 重にしない）。無ければ表の値。</summary>
     internal static double RawLabor(Producer s)
     {
-        foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) return inp.QtyPerOutput;
-        return Catalog.LaborPerOutputOf(s.GoodId);
+        double old = Catalog.SlotLaborPerOutputOf(s.GoodId);   // 下見の探りの形：投入の労働は新しい量・スロットの能力は旧の量
+        foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) return inp.QtyPerOutput * (old / Catalog.LaborPerOutputOf(s.GoodId));
+        return old;
     }
 
     /// <summary>席の能力＝Scale×λ0÷l×boost（boost＝今の工場の倍率）。</summary>
@@ -26,7 +27,7 @@ internal static class FactoryEquipment
     /// <summary>席 1 つの束の数 B＝SlotCapitalYears×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))。席 1 つ＝月の労働 λ0→産出 λ0÷l→付加価値＝産出×(FactoryVa＋l×労働の参照価格)。</summary>
     internal static double SlotBundleCount(Coefficients c)
     {
-        double l = Catalog.LaborPerOutputOf(Catalog.LaborId);
+        double l = Catalog.SlotLaborPerOutputOf(Catalog.LaborId);
         double vaPerMonth = Simulation.SlotLaborPerHead / l * (Catalog.FactoryVa + l * Catalog.ServiceRefPrice(Catalog.LaborId));
         double b = c.SlotCapitalYears * Calendar.PerMonthToPerYear(vaPerMonth) / (EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
         return b > 1e-9 ? b : 1e-9;
