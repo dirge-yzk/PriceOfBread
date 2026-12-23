@@ -395,7 +395,7 @@ public sealed class Simulation
                 GoodId = d.Id,
                 Productivity = d.Productivity * FullChainProductivityScale,   // 工業化の表現（§8較正・労働配分後の規模合わせ）
                 Output = 50,
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVaOf(d.Id),   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
                 LaborPopIndex = isFactory ? 1 : 0,
                 OwnerPopIndex = isFactory ? 2 : 0,
                 RentShare = new Share(isFactory ? 1.0 : 0.3),    // 自作農の自己地代（土地税の課税ベース。所有者＝労働者なので同じ懐）
@@ -468,7 +468,7 @@ public sealed class Simulation
                 GoodId = d.Id,
                 Productivity = d.Productivity * FullChainProductivityScale,
                 Output = 50,
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVaOf(d.Id),   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
                 LaborPopIndex = isFactory ? 2 : 1,     // 能力の按分基準：自家農家＝農民／工場＝都市労働者
                 OwnerPopIndex = isFactory ? 3 : 0,     // 工場＝ブルジョワ／農地＝貴族（封建地代を抜く）
                 RentShare = new Share(isFactory ? 1.0 : 0.5),     // 農地の残余の半分＝封建貢租・残り半分は耕す農民へ
@@ -870,7 +870,7 @@ public sealed class Simulation
                 Productivity = d.Productivity * FullChainProductivityScale,   // 生産性差は資源(辺境/鉄道)から創発〔履歴 Simulation.cs#88〕
                 Output = isFactory ? 0.5 : 50,         // 工場は表示閾値(Output>1)未満で開始＝初期はリストに出ず、育って初めて現れる（1789は前工業＝農村中心・工場はブルジョワ/プレイヤーが育てる）
                 Scale = isFactory ? 0.05 : 1.0,        // 工場は操業規模を低く開始（全財がScale1.0で立たない＝初期は工場がほぼ無い）
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）。賃金分は投入費（労働購入）へ移った＝残りは管理・資本/土地の付加価値
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVaOf(d.Id),   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）。賃金分は投入費（労働購入）へ移った＝残りは管理・資本/土地の付加価値
                 LaborPopIndex = isFactory ? 2 : 1,     // 能力の按分基準：自家農家＝農民／工場＝都市労働者（実際の雇用は労働市場）
                 OwnerPopIndex = isFactory ? 3 : (farmLordShare > 0 ? 0 : 1),   // 農地の所有：地主制＝貴族／自作農＝農民自身
                 RentShare = new Share(isFactory ? 1.0 : Math.Max(0.3, farmLordShare)),    // 残余の地代率（自作農でも0.3＝自分の土地の地代＝土地税の課税ベース）

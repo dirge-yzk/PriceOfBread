@@ -371,6 +371,8 @@ public static class Catalog
     public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.4 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
+    /// 下見の探りの値（採る値ではない）：作物の自己費用 0.2・鉱物 13 財は 0.34 のまま（鉱床の品位で割る式が自己費用だけに掛かるため）。
+    public static double RgoVaOf(int id) => IsMineral(id) ? RgoVa : 0.2;
 
     public static readonly double[] RefPrices = ComputeRefPrices();
 
@@ -591,7 +593,7 @@ public static class Catalog
         var rp = new double[Goods.Length];
         foreach (var g in Goods)
             rp[g.Id] = g.Tier == GoodTier.Service ? ServiceRefPrice(g.Id)
-                     : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
+                     : g.Inputs.Length == 0 ? RgoVaOf(g.Id) + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
                      : FactoryVa;
         for (int iter = 0; iter < ChainRelaxIterations; iter++)
             foreach (var g in Goods)
