@@ -14,13 +14,15 @@ def fl(x):
     try: v = float(x)
     except ValueError: return 0.0
     return v if v == v else 0.0
+def last(t, s):   # (2231) 四半期 0 の助走の行を除く＝四半期×国の最後の 1 行だけ
+    return {(r['quarter'], r['nation']): r for r in rows(t, s)}.values()
 T = collections.defaultdict(lambda: [0.0, 0.0, 0.0]); G = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
 for s in range(1, 11):
     law = {(r['quarter'], r['nation']): int(float(r['Censorship'])) for r in rows('monlaw', s)}
     gdp = {(r['quarter'], r['nation']): fl(r['nominalGdpPerYear']) / 12 for r in rows('nation', s)}
     inv = {(r['quarter'], r['nation']): (fl(r['invSavPosEndStock']), fl(r['fxRate']), fl(r['fciNewFlowStockDelta'])) for r in rows('invfin', s)}
     Q = collections.defaultdict(list)
-    for r in rows('hdroom', s):
+    for r in last('hdroom', s):
         k = (r['quarter'], r['nation'])
         if k not in law or k not in gdp or k not in inv: continue
         f0 = float(r['absorb']); f1 = 0.5 + 0.5 * min(1.0, (f0 - 0.5) / 0.5 / PRESS[law[k]])

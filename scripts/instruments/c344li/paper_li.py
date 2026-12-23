@@ -12,6 +12,8 @@ def rows(t, s):
     with open(f"{B}/{t}_s{s}.tsv", encoding="utf-8") as f:
         yield from csv.DictReader(f, delimiter="\t")
 edu = collections.Counter(); press = collections.Counter()
+def last(t, s):   # (2231) 四半期 0 の助走の行を除く＝四半期×国の最後の 1 行だけ
+    return {(r['quarter'], r['nation']): r for r in rows(t, s)}.values()
 ret = collections.defaultdict(list)
 D = collections.defaultdict(lambda: [0.0, 0.0]); P = collections.defaultdict(lambda: [0.0, 0.0]); miss = 0
 perseed = collections.defaultdict(lambda: [0.0, 0.0])
@@ -21,7 +23,7 @@ for s in range(1, 11):
         k = (r["quarter"], r["nation"]); law[k] = int(float(r["Censorship"]))
         y = int(r["year"]); edu[(bk(y), r["EducationLaw"])] += 1; press[(bk(y), r["Censorship"])] += 1
     fac = {}
-    for r in rows("hdroom", s):
+    for r in last('hdroom', s):
         k = (r["quarter"], r["nation"])
         if k not in law: miss += 1; continue
         f0 = float(r["absorb"]); a0 = (f0 - 0.5) / 0.5; a1 = min(1.0, a0 / PRESS[law[k]]); f1 = 0.5 + 0.5 * a1

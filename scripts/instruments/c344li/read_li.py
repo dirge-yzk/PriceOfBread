@@ -3,7 +3,7 @@
 計器つきの種 1〜10 の生を読む。1 つなら種ごとの値・平均・標準偏差・最小の変化（10 対 10・両側 5%・力 80%＝1.325×標準偏差）。2 つなら平均の比と並べ替えの両側 p も出す（種は対にしない）。
 量の定義：
  計画・建設＝nation_s の constructionPlannedUnitsPerMonth・constructionBuiltUnitsPerMonth の期間の平均（束／月）。〈計〉は全ての国の和
- 外資＝invfin_s の fciNewFlowStockDelta（この四半期に新しく入った外資）×fxRate の期間の和。割り＝全ての国の和に占める％。〈印〉はインドの国（マラータ同盟・マイソール・ハイデラバード・シク連邦・デリー・アワド）
+ 外資＝invfin_s の fciNewFlowStockDelta（この四半期に新しく入った外資）×fxRate の期間の和（四半期×国の最後の 1 行だけ・助走の行は〈助走〉へ分ける）。割り＝全ての国の和に占める％。〈印〉はインドの国（マラータ同盟・マイソール・ハイデラバード・シク連邦・デリー・アワド）
  値段＝nationgood_s の priceMeanGold を産出で重みづけた世界の平均（表の年の平均）
  輸入＝nation_s の importsPerClearing の全ての国・1851〜1913 年の和（四半期ごとの値の和）
  政体＝nation_s の polityCode が前の四半期と違う国×四半期の数
@@ -37,12 +37,18 @@ def load(d, s):
         for k in ('計画', '建設'):
             for g in ['計'] + (BIG if k == '計画' else []): z[f'{k} {g} {a}-{b}'] = A[k, g, p] / max(1, len(Q[p]))
     F = collections.defaultdict(float)
-    for y, n, e, d1 in rd(f'{d}/invfin_s{s}.tsv', ['year', 'nation', 'fxRate', 'fciNewFlowStockDelta']):
-        p = per(int(y))
+    # (2231) 四半期 0 には助走の 20 行と本番の 1 行が同じ鍵で入る＝四半期×国の最後の 1 行だけを足し、助走の分は別の行（期 9）で出す
+    last = {}; lead = []
+    for q, y, n, e, d1 in rd(f'{d}/invfin_s{s}.tsv', ['quarter', 'year', 'nation', 'fxRate', 'fciNewFlowStockDelta']):
+        if (q, n) in last: lead.append((9, n, last[q, n][2]))
+        last[q, n] = (per(int(y)), n, fl(d1) * fl(e))
+    for p, n, v in itertools.chain(last.values(), lead):
         if p is None: continue
-        v = fl(d1) * fl(e); F['計', p] += v
+        F['計', p] += v
         g = '清' if n == '清' else '印' if n in IND else '仏普墺' if n in ('フランス', 'プロイセン', 'オーストリア') else None
         if g: F[g, p] += v
+    z['外資 計 助走'] = F['計', 9]
+    for g in ('清', '印', '仏普墺'): z[f'外資の割り％ {g} 助走'] = 100 * F[g, 9] / F['計', 9] if F['計', 9] else 0.0
     for p, (a, b) in enumerate(PER):
         z[f'外資 計 {a}-{b}'] = F['計', p]
         for g in ('清', '印', '仏普墺'): z[f'外資の割り％ {g} {a}-{b}'] = 100 * F[g, p] / F['計', p] if F['計', p] else 0.0

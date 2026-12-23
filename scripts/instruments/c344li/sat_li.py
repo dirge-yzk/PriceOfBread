@@ -5,11 +5,13 @@ B = sys.argv[1]; PRESS = {0: 0.5, 1: 0.75, 2: 1.0}
 PER = [(1783, 1787), (1788, 1799), (1800, 1849), (1850, 1899), (1900, 1950)]
 def rows(t, s):
     with open(f"{B}/{t}_s{s}.tsv", encoding="utf-8") as f: yield from csv.DictReader(f, delimiter="\t")
+def last(t, s):   # (2231) 四半期 0 の助走の行を除く＝四半期×国の最後の 1 行だけ
+    return {(r['quarter'], r['nation']): r for r in rows(t, s)}.values()
 C = collections.defaultdict(lambda: [0, 0, 0.0, 0.0]); N = collections.defaultdict(lambda: [0, 0])
 for s in range(1, 11):
     law = {(r["quarter"], r["nation"]): int(float(r["Censorship"])) for r in rows("monlaw", s)}
     want = {(r["quarter"], r["nation"]): float(r["constructionDesiredMoneyPerMonth"] or 0) for r in rows("nation", s)}
-    for r in rows("hdroom", s):
+    for r in last("hdroom", s):
         k = (r["quarter"], r["nation"])
         if k not in law: continue
         i = next(j for j, (a, z) in enumerate(PER) if a <= int(r["year"]) <= z)
