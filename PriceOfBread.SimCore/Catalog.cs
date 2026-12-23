@@ -368,7 +368,7 @@ public static class Catalog
 
     /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口）。米 0.88＝籾から精米の歩留まりと水田の手間（(1569) S2a）・他は 0.4。
     /// (1917) c269mt 加工肉 2.0・干物 1.3＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
-    public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.4 };
+    public static double FarmLaborPerOutputOf(int id) => IsMineral(id) ? 0.4 : id switch { RiceId => 1.75, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.75 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
