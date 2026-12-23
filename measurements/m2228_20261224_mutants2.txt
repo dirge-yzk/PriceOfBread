@@ -1,0 +1,7 @@
+# G4 の 1 か月の試験の盤に法の目標も置いた後（木 4c5d60fbe）に、その試験が関わる 5 本を回し直した表。ほかの突然変異は m2228_20261223_mutants.txt
+突然変異	予言の赤	見た赤	一致	件数	赤の文（初めの 2 つ）
+mu0 対照（字を変えない）	無し	無し	はい	赤 0・緑 14	
+mu1 吸収に報道の表を掛け戻す	G1吸収無 G1吸収有 G1望み無 G1望み有 G1余地無 G1余地有 G1双子 G2吸収 G2望み G2余地 G4引数 G4月	G1吸収無 G1吸収有 G1望み無 G1望み有 G1余地無 G1余地有 G1双子 G2吸収 G2望み G2余地 G4引数 G4月	はい	赤 12・緑 2	Assert.All() Failure: 46 out of 46 items in the collection did not pass. [0]: Item: 0.62486704520000003 Error: Assert.InRange() Failure: Value not in  ／ Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.5 (rounded from 0.5) Actual: 0.25 (rounded from 0.25)
+mu3 教師の取り分の水路を戻す（識字の段が書く状態・産出の有る盤だけ）	G1吸収有 G1望み有 G1余地有 G1双子 G2望み G2余地 G4引数 G4月	G1吸収有 G1望み有 G1余地有 G1双子 G2望み G2余地 G4引数	いいえ	赤 7・緑 7	Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.5 (rounded from 0.5) Actual: 0.14999999999999999 (rounded from 0.149999999 ／ 報道 StatePressOnly・教育 Religious で余地が動いた（0.6933733833366004 → 0.7144760515251056）
+mu4 報道の表を国内の建設の側だけに戻す	G1望み無 G1望み有 G2望み G4引数 G4月	G1望み無 G1望み有 G2望み G4引数 G4月	はい	赤 5・緑 9	Assert.All() Failure: 46 out of 46 items in the collection did not pass. [0]: Item: 0.62486704520000003 Error: Assert.InRange() Failure: Value not in  ／ 報道 Censorship・教育 None で望みが動いた（2.111447059892525 2.3405698764423404 2.186260926815932 → 2.3225917658817776 2.5746268640865737 2.404887019497525）
+mu8 Simulation が識字 0 を渡す	G4月	G4月	はい	赤 1・緑 13	Assert.All() Failure: 46 out of 46 items in the collection did not pass. [0]: Item: 0.5 Error: Assert.InRange() Failure: Value not in range
