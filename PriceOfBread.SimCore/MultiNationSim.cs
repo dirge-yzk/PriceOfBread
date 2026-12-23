@@ -982,7 +982,7 @@ public sealed class MultiNationSim
         var pw = Nations[pi].World; var rw = Nations[ri].World;
         double sumD = 0; foreach (var nn in Nations) sumD += nn.World.ForeignDebt.Value * nn.World.FxRate;   // (2018) 線 A：吸う前の外債の束（金建て）と吸う国・吸われる国の債権と外債（金建て）＝下の SelfClaimsGold が読む
         double cR = rw.ForeignBondClaims.Value * rw.FxRate, cP = pw.ForeignBondClaims.Value * pw.FxRate, dR = rw.ForeignDebt.Value * rw.FxRate;
-        // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・恐怖政治・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
+        // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
         double T = rw.Treasury.Value;
         var moving = new System.Collections.Generic.List<Region>(rw.Regions);
         // rw.GovDebt も同額下げる＝消える直前まで反乱国側の不変条件も厳密。〔履歴 MultiNationSim.cs#110〕
@@ -1019,7 +1019,7 @@ public sealed class MultiNationSim
         // 反乱国の植民地（戦中に得た場合の防御）＝親へ移す（無主化して消さない）
         foreach (var col in rebelP.ColonyList) Diplomacy.AcquireColony(parentP, col, _coef);   // 植民地の受け取りの1本（講和の奪取・無血併合と同じ＝国を持つ受け手は植民地格の州へ）
         rebelP.ColonyList.Clear();
-        // 反乱の勝ち＝政体変更の実行部（急進革命だけ国債の否認・失脚・土地改革・覚醒・断裂の窓＝即時の政変と同じ規則）／同じ政体の要求戦は要求をのむ（ConcedeToFaction）。〔履歴 MultiNationSim.cs#114〕
+        // 反乱の勝ち＝政体変更の実行部（急進革命だけ国債の否認・土地改革・覚醒・断裂の窓＝即時の政変と同じ規則）／同じ政体の要求戦は要求をのむ（ConcedeToFaction）。〔履歴 MultiNationSim.cs#114〕
         var movement = pw.RevoltingFaction is { } mv && moving.Contains(mv.Region) ? mv : null;
         // ★計器（F3b蜂起doc §5 段1・純記帳）：鎮圧の実体は「親が内戦に勝って再併合する」この経路＝決着した運動の名をここで出す（力学は読まない）。
         string spentName = movement is not null && !rebelWon ? $"（{Factions.DisplayName(movement)}の蜂起を鎮圧）" : "";

@@ -677,32 +677,73 @@ public class ConservationTests
         Assert.True(System.Math.Abs(uk.CumulativeGoldMinted.Value - g0 - 5) <= tol && System.Math.Abs(D(uk) - d0) <= tol, "鋳造の台帳が閉じない");
     }
 
-    /// <summary>★恐怖政治の没収（段4g＝移し方の1本・払い手の重み＝自分の没収の額）：急進革命（共和制）の勝利で失脚した旧支配層（閉鎖階級）は正の貯蓄の
-    /// RevolutionTerror の割合を失い、同じ額が大衆へ頭数で渡る（国庫は動かない・保存量 D も動かない）。旧＝粛清の走査の中で貯蓄を手で引き、按分の本体の戻りを国庫へ入れた。
-    /// ⚠突然変異「没収を大衆へ渡さない」「受け手を失脚した層に」で赤。</summary>
-    [Fact]
-    public void 恐怖政治の没収は失脚した層から大衆へ同じ額で移る()
+    // ★(2214) c341lt：革命の後の手置きの没収（失脚した層の人口・貯蓄・国債の 0.25）を消した（台帳 A150・名簿 220）。旧の番人〈失脚した層から大衆へ同じ額で移る〉の代わり＝下の 3 本。
+    /// <summary>盤＝フランス 1 国。閉鎖階級の全員と農民 1 層に国債の保有を手で正に置き、国の国債も同じ額だけ足す（帳は閉じたまま）。前提（人数・貯蓄・保有が正）が崩れたら赤。</summary>
+    private static World RevolutionBoard()
     {
-        var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
-        var w = sim.Nations[0].World; var c = w.Coef;
-        Assert.True(c.RevolutionTerror > 0, "前提：恐怖政治が休眠");
-        var deposed = new List<(Pop P, double S0)>(); var masses = new List<(Pop P, double S0)>();
-        foreach (var p in w.AllPops())
+        var w = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }.Nations[0].World;
+        var old = w.AllPops().Where(p => p.Closed && !p.IsSoldier && p.Size > 0).ToList();
+        Assert.True(old.Count > 0 && old.All(p => p.Savings.Value > 0), "前提：失脚する層の人数か貯蓄が正でない");
+        var peasant = w.Regions[0].Pops.Find(x => x.ClassId == PopClass.Peasant && !x.IsSoldier)!;
+        foreach (var p in old.Append(peasant)) { p.BondHoldings += new MoneyStock(1000); w.GovDebt += new MoneyStock(1000); }
+        Assert.True(old.All(p => p.BondHoldings.Value >= 1000), "前提：失脚する層の国債の保有が正でない");
+        return w;
+    }
+
+    /// <summary>政変の実行部の前後で、層ごとの人数・貯蓄・国債の保有のうちビットで違う物の名（失脚した層か大衆か）と、国の帳の違う物の名を返す。</summary>
+    private static string RevolutionMoved(World w, Polity target)
+    {
+        var pops = w.AllPops().ToList();
+        var before = pops.Select(p => (p.Size, Sav: p.Savings.Value, Bond: p.BondHoldings.Value)).ToList();
+        (string Name, double V)[] Books() => [("国庫", w.Treasury.Value), ("保存量D", D(w)), ("人口の台帳", w.PopulationDelta), ("戦死の累計", w.WarDeadCumulative), ("国債の残高", w.GovDebt.Value)];
+        var b0 = Books();
+        Politics.ExecuteRegimeChange(w, w.Coef, target);
+        Assert.Equal(target, w.Polity);
+        Assert.Equal(pops.Count, w.AllPops().Count());
+        var moved = new SortedSet<string>(System.StringComparer.Ordinal);
+        for (int i = 0; i < pops.Count; i++)
         {
-            if (p.Closed && !p.IsSoldier && p.Size > 0) deposed.Add((p, p.Savings.Value));
-            else if (Politics.IsMassPop(p)) masses.Add((p, p.Savings.Value));
+            string who = pops[i].Closed ? "旧支配層の" : "ほかの層の";
+            if (pops[i].Size != before[i].Size) moved.Add(who + "人数");
+            if (pops[i].Savings.Value != before[i].Sav) moved.Add(who + "貯蓄");
+            if (pops[i].BondHoldings.Value != before[i].Bond) moved.Add(who + "保有");
         }
-        double expect = 0; foreach (var (_, s0) in deposed) expect += System.Math.Max(0, s0) * c.RevolutionTerror;
-        Assert.True(expect > 0, "前提：失脚する層に貯蓄が無い");
-        double t0 = w.Treasury.Value, d0 = D(w);
-        Politics.ExecuteRegimeChange(w, c, Polity.Republic);
-        double tol = 1e-9 * System.Math.Max(1.0, expect + System.Math.Abs(d0));
-        foreach (var (p, s0) in deposed)
-            Assert.True(System.Math.Abs(p.Savings.Value - (s0 - System.Math.Max(0, s0) * c.RevolutionTerror)) <= tol, $"失脚した {p.ClassName} の貯蓄 {s0}→{p.Savings}（没収の割合 {c.RevolutionTerror} と違う）");
-        double gained = 0; foreach (var (p, s0) in masses) gained += p.Savings.Value - s0;
-        Assert.True(System.Math.Abs(gained - expect) <= tol, $"大衆の受け取り {gained} ≠ 没収 {expect}");
-        Assert.Equal(t0, w.Treasury.Value);
-        Assert.True(System.Math.Abs(D(w) - d0) <= tol, "没収で保存量 D が動いた");
+        foreach (var (x, y) in b0.Zip(Books())) if (x.V != y.V) moved.Add(x.Name);
+        return string.Join(" ", moved);
+    }
+
+    /// <summary>L1 共和への政変は、全ての層の人数・貯蓄・国債の保有と、国庫・保存量 D・人口の台帳・国債の残高をビットで動かさない（替わるのは政体と法だけ）。
+    /// ⚠突然変異「人口だけ・貯蓄だけ・国債だけの没収を戻す」でそれぞれ赤。着手前のコミットでも赤。</summary>
+    [Fact]
+    public void L1_共和への政変は全ての層の人数と貯蓄と国債を動かさない()
+        => Assert.Equal("", RevolutionMoved(RevolutionBoard(), Polity.Republic));
+
+    /// <summary>L2 プロレタリア独裁と無政府への政変は、人数と貯蓄と国庫を動かさず、国債だけを帳消しにする（保有も残高も 0＝残す規則）。
+    /// ⚠突然変異「国債の帳消しを消す」「人口だけ・貯蓄だけの没収を戻す」で赤。</summary>
+    [Theory]
+    [InlineData(Polity.ProletarianDictatorship)]
+    [InlineData(Polity.Anarchy)]
+    public void L2_急進の独裁と無政府への政変は国債だけを帳消しにする(Polity target)
+    {
+        var w = RevolutionBoard();
+        Assert.Equal(string.Join(" ", new[] { "ほかの層の保有", "国債の残高", "旧支配層の保有" }.OrderBy(x => x, System.StringComparer.Ordinal)), RevolutionMoved(w, target));
+        Assert.Equal(0.0, w.GovDebt.Value);
+        Assert.All(w.AllPops(), p => Assert.Equal(0.0, p.BondHoldings.Value));
+    }
+
+    /// <summary>L3 政変の後の土地改革の床は残る：共和＝制限・プロレタリア独裁＝全部・立憲王政＝動かない・すでに全部なら共和でも下がらない（法の目標も同じ）。
+    /// ⚠突然変異「土地改革の床を消す」「床の表から共和を外す」で赤。</summary>
+    [Theory]
+    [InlineData(Polity.Republic, ReformLevel.None, ReformLevel.Limited)]
+    [InlineData(Polity.ProletarianDictatorship, ReformLevel.None, ReformLevel.Full)]
+    [InlineData(Polity.ConstitutionalMonarchy, ReformLevel.None, ReformLevel.None)]
+    [InlineData(Polity.Republic, ReformLevel.Full, ReformLevel.Full)]
+    public void L3_政変の後の土地改革の床は残る(Polity target, ReformLevel start, ReformLevel want)
+    {
+        var w = RevolutionBoard();
+        w.LandReform = start; w.Policy.LandReform = start;
+        Politics.ExecuteRegimeChange(w, w.Coef, target);
+        Assert.Equal((target, want, want), (w.Polity, w.LandReform, w.Policy.LandReform));
     }
 
     /// <summary>★POP の側は国を名乗る（段4g・(126) の申し送り）：(国 null・POP の集合) の側は台帳に載らない（世界の外でも国の中でもない）＝例外で止める。

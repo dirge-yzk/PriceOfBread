@@ -142,9 +142,8 @@ public partial class GameViewModel
         if (_prevPolities == null)
         {
             _prevPolities = new System.Collections.Generic.Dictionary<long, Polity>();
-            _prevTerror = new System.Collections.Generic.Dictionary<long, double>();
             foreach (var p in powers)
-                if (p.Nation is { } tw) { _prevPolities[p.Id] = tw.Polity; _prevTerror[p.Id] = tw.TerrorPurgeCumulative; }
+                if (p.Nation is { } tw) _prevPolities[p.Id] = tw.Polity;
             _prevAusterity = _player.AusterityIntensity > AusterityActive;
             _prevDeval = _player.CumulativeDevaluation;
             _prevDepression = SelfPlayMatch.InDepression(false, _player.GdpPcDrawdown.Value);   // ★E2：1人あたり（割譲で総額が落ちただけの国を恐慌と呼ばない）
@@ -181,7 +180,7 @@ public partial class GameViewModel
                 }
             _prevCivilWarKeys = curKeys;
         }
-        // 全国の政変・内戦・恐怖政治（列強すべて＝ワールドニュース）。遠い国ほど遅れて届く（QueueNews が距離でラグを付与）。
+        // 全国の政変・内戦（列強すべて＝ワールドニュース）。遠い国ほど遅れて届く（QueueNews が距離でラグを付与）。
         for (int i = 0; i < powers.Count; i++)
         {
             var w = powers[i].Nation;
@@ -190,11 +189,6 @@ public partial class GameViewModel
             long id = powers[i].Id;
             if (_prevPolities.TryGetValue(id, out var prev) && w.Polity != prev)
             { QueueNews("ev_revolution", powers[i].Name, w.Latitude, w.Longitude, mine, powers[i].Name, PolityRegimeJa(w.Polity)); Annal(Page.Rights, $"{powers[i].Name}：{PolityRegimeJa(prev)} → {PolityRegimeJa(w.Polity)}"); }
-            // 恐怖政治（タスクB）：粛清累計が増えた＝急進革命で旧支配層が粛清・亡命した。Id基準で前回値と比較。
-            double prevPurge = _prevTerror != null && _prevTerror.TryGetValue(id, out var pv) ? pv : w.TerrorPurgeCumulative;
-            if (w.TerrorPurgeCumulative > prevPurge + 1e-6)
-                QueueNewsText(Page.Rights, $"{powers[i].Name}で恐怖政治：旧支配層が粛清された（{Fmt.PopFmt(w.TerrorPurgeCumulative - prevPurge)}）", NewsRed, w.Latitude, w.Longitude, mine);
-            if (_prevTerror != null) _prevTerror[id] = w.TerrorPurgeCumulative;
             // 外国経済イベント（外国経済の可視化doc §3-2・2026-07-24）：恐慌入り/回復・金本位の離脱/復帰・デフォルト・大凶作を既存の距離遅延網へ。
             // 自国分は既存の自国エッジ（恐慌/金本位/デフォルト＝即時）が流すため他国のみ＝二重にしない。Id基準＝建国/消滅の国数変動に強い。
             if (!mine)

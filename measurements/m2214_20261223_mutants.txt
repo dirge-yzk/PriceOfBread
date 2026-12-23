@@ -1,0 +1,38 @@
+突然変異	予言の赤	見た赤	一致	件数
+mu0 対照（字を変えない）	無し	無し	はい	成功!   -失敗:     0、合格:    16、スキップ:     0、合計:    16、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+mu1 人口の側だけ戻す（失脚した層の 0.25 を殺す）	L1 L2	L1 L2	はい	失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu2 貯蓄の側だけ戻す（0.25 を大衆へ）	L1 L2	L1 L2	はい	失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+mu3 国債の側だけ戻す（保有の 0.25 を大衆へ）	L1	L1	はい	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu4 土地改革の床を消す	L3	L3	はい	失敗!   -失敗:     2、合格:    14、スキップ:     0、合計:    16、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+mu5 国債の帳消しを消す	L2	L2	はい	失敗!   -失敗:     2、合格:    14、スキップ:     0、合計:    16、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+mu6 床の表から共和を外す	L3	L3	はい	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+mu7 係数 RevolutionTerror を戻す	L4	L4	はい	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前のコミット（何もしない実装）	L1 L2	L1 L2	はい	失敗!   -失敗:     3、合格:     4、スキップ:     0、合計:     7、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 人口の側だけ戻す（失脚した層の 0.25 を殺す）
+L1｜L1_共和への政変は全ての層の人数と貯蓄と国債を動かさない：Assert.Equal() Failure: Strings differ Expected: "" Actual:   "人口の台帳 戦死の累計 旧支配層の人数" ↑ (pos 0)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: ProletarianDictatorship)：Assert.Equal() Failure: Strings differ ↓ (pos 8) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の保有 人口の台帳 国債の残高 戦死の累計 旧支配層の人数 旧支配層の保有" ↑ (pos 8)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: Anarchy)：Assert.Equal() Failure: Strings differ ↓ (pos 8) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の保有 人口の台帳 国債の残高 戦死の累計 旧支配層の人数 旧支配層の保有" ↑ (pos 8)
+## mu2 貯蓄の側だけ戻す（0.25 を大衆へ）
+L1｜L1_共和への政変は全ての層の人数と貯蓄と国債を動かさない：Assert.Equal() Failure: Strings differ Expected: "" Actual:   "ほかの層の貯蓄 保存量D 旧支配層の貯蓄" ↑ (pos 0)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: ProletarianDictatorship)：Assert.Equal() Failure: Strings differ ↓ (pos 8) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の保有 ほかの層の貯蓄 保存量D 国債の残高 旧支配層の保有 旧支配層の貯"··· ↑ (pos 8)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: Anarchy)：Assert.Equal() Failure: Strings differ ↓ (pos 8) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の保有 ほかの層の貯蓄 保存量D 国債の残高 旧支配層の保有 旧支配層の貯"··· ↑ (pos 8)
+## mu3 国債の側だけ戻す（保有の 0.25 を大衆へ）
+L1｜L1_共和への政変は全ての層の人数と貯蓄と国債を動かさない：Assert.Equal() Failure: Strings differ Expected: "" Actual:   "ほかの層の保有 旧支配層の保有" ↑ (pos 0)
+## mu4 土地改革の床を消す
+L3｜L3_政変の後の土地改革の床は残る(target: ProletarianDictatorship, start: None, want: Full)：Assert.Equal() Failure: Values differ Expected: Tuple (ProletarianDictatorship, Full, Full) Actual:   Tuple (ProletarianDictatorship, None, None)
+L3｜L3_政変の後の土地改革の床は残る(target: Republic, start: None, want: Limited)：Assert.Equal() Failure: Values differ Expected: Tuple (Republic, Limited, Limited) Actual:   Tuple (Republic, None, None)
+## mu5 国債の帳消しを消す
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: ProletarianDictatorship)：Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   ""
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: Anarchy)：Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   ""
+## mu6 床の表から共和を外す
+L3｜L3_政変の後の土地改革の床は残る(target: Republic, start: None, want: Limited)：Assert.Equal() Failure: Values differ Expected: Tuple (Republic, Limited, Limited) Actual:   Tuple (Republic, None, None)
+## mu7 係数 RevolutionTerror を戻す
+L4｜廃止した名を読む行の数は名簿の許可表のとおり：DeletedLt2214|SimCore|Coefficients.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+## muold 着手前のコミット（何もしない実装）
+L1｜L1_共和への政変は全ての層の人数と貯蓄と国債を動かさない：Assert.Equal() Failure: Strings differ Expected: "" Actual:   "ほかの層の保有 ほかの層の貯蓄 人口の台帳 保存量D 戦死の累計 旧支配層の人数 "··· ↑ (pos 0)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: ProletarianDictatorship)：Assert.Equal() Failure: Strings differ ↓ (pos 5) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の人数 ほかの層の保有 ほかの層の貯蓄 人口の台帳 保存量D 国債の残高 "··· ↑ (pos 5)
+L2｜L2_急進の独裁と無政府への政変は国債だけを帳消しにする(target: Anarchy)：Assert.Equal() Failure: Strings differ ↓ (pos 5) Expected: "ほかの層の保有 国債の残高 旧支配層の保有" Actual:   "ほかの層の人数 ほかの層の保有 ほかの層の貯蓄 人口の台帳 保存量D 国債の残高 "··· ↑ (pos 5)

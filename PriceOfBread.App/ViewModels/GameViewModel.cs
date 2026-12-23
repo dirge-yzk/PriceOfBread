@@ -42,7 +42,6 @@ public partial class GameViewModel : ViewModelBase
     //   国の数が変わった四半期（建国・再併合）に配列ごと作り直して比べなかった＝戦争の形の革命（再併合と同じ四半期に親の政体が変わる）の政変の報せが出なかった。
     private System.Collections.Generic.Dictionary<long, Polity>? _prevPolities;
     private System.Collections.Generic.HashSet<long>? _prevCivilWarKeys;   // ★内戦一元化：タグ付き戦争のペアIdキー（新経路の内戦検出）
-    private System.Collections.Generic.Dictionary<long, double>? _prevTerror;   // 国ごとの粛清累計の前回値（恐怖政治ニュース・Id基準＝count変動に強い）
     private System.Collections.Generic.HashSet<long>? _prevPowerIds;   // 前四半期に存在した実国のId集合（分離独立の建国ニュース＝新Id出現）
     private System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, bool Def, bool Fam)>? _prevEconState;   // 外国経済イベントの前回値（恐慌/金本位/デフォルト/大凶作・Id基準＝2026-07-24 §3-2）
     // 終局年代記（#129・2026-07-25）：政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国・遅延なし）。終局画面で年表表示

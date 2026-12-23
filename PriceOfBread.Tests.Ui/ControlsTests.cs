@@ -216,7 +216,7 @@ public class ControlsTests
     {
         Assert.True(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("清が日本に宣戦した", "清"));
         Assert.True(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("日本と清で、恐慌", "清"));
-        Assert.False(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("イギリスで恐怖政治:旧支配層が粛清された", "清"));
+        Assert.False(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("イギリスで反乱の指導者が粛清された", "清"));
         Assert.False(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("清算の線", "清"));
         Assert.True(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("イギリスとフランスが開戦", "フランス"));   // 仮名の国名は前後を問わない
         Assert.True(PriceOfBread.App.ViewModels.GameViewModel.MentionsName("粛清のあと清が", "清"));   // 当たらない所があっても別の所に当たれば真

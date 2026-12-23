@@ -13,7 +13,7 @@ public static partial class Instruments
     internal const string PopCloseHeaderText = "quarter\tyear\tnation\tregion\ttier\tfresh\tprevPopulationK\tpopulationK\tdeltaPopulationK"
         + "\tmigrationInK\tmigrationOutK\tcrossBorderInK\tcrossBorderOutK\tspecialistInK\tspecialistOutK\tgarrisonInK\tgarrisonOutK\tcolonyMergeInK"
         + "\tbirthsK\tdeathsNormalK\tdeathsFamineK\tresidualK\tresidualPerPrev"
-        + "\tkilledViolentK\tkilledOtherK\tresidualClosedK"   // (1316) 末尾の 3 列：死の記帳 KillPops（戦死・粛清＝暴力／疫病ほか）の量と、それも引いた残差
+        + "\tkilledViolentK\tkilledOtherK\tresidualClosedK"   // (1316) 末尾の 3 列：死の記帳 KillPops（戦死・鎮圧＝暴力／疫病ほか）の量と、それも引いた残差
         + "\tshBaseDeathK\tshFamineDeathK\tshCouplesK\tshBirthsK\tshL";   // (1790) 末尾の 5 列：9-2 の影（K を残したまま、線 4 の死と線 2 の出生を盤面から計算して書くだけ）
 
     internal sealed class PopCloseAcc
@@ -55,7 +55,7 @@ public static partial class Instruments
         var a = PopCloseOf(r); a.Births += births; a.DeathsNormal += deathsNormal; a.DeathsFamine += deathsFamine;
     }
 
-    /// <summary>(1316) 死の記帳 <see cref="World.KillPops"/> の 1 件（読むだけ）：POP ごとに積む（州は四半期の末に州の POP の和で読む）。[0]＝暴力（戦死・粛清）・[1]＝それ以外（疫病ほか）。</summary>
+    /// <summary>(1316) 死の記帳 <see cref="World.KillPops"/> の 1 件（読むだけ）：POP ごとに積む（州は四半期の末に州の POP の和で読む）。[0]＝暴力（戦死・鎮圧）・[1]＝それ以外（疫病ほか）。</summary>
     static readonly ConditionalWeakTable<Pop, double[]> PopKills = new();
     internal static void PopKilled(Pop p, double d, bool violent)
     {
