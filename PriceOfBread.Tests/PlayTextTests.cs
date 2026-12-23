@@ -150,10 +150,10 @@ public class PlayTextTests
     }
 
     [Fact]
-    public void 近代化投資は枠と実際の支出を別の数で出す()
+    public void 技師の招聘は枠と実際の支出を別の数で出す()
     {
-        Assert.Equal($"★近代化投資 {0.5:P0}（枠 1,000・実際の支出 250（直近の四半期）・累計 900）", PlayText.EngineerInviteText(0.5, 1000, 250, 900));
-        Assert.Equal($"★近代化投資 {0.5:P0}（枠 1,000・実際の支出 累計 900）", PlayText.EngineerInviteText(0.5, 1000, null, 900));
+        Assert.Equal($"★技師の招聘 {0.5:P0}（枠 1,000・実際の支出 250（直近の四半期）・累計 900）", PlayText.EngineerInviteText(0.5, 1000, 250, 900));
+        Assert.Equal($"★技師の招聘 {0.5:P0}（枠 1,000・実際の支出 累計 900）", PlayText.EngineerInviteText(0.5, 1000, null, 900));
     }
 
     [Fact]
