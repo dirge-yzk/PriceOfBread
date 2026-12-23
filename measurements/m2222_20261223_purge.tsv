@@ -1,4 +1,5 @@
 番号	名	型	答え
+52	消さない＝名の字の一致だけ（FoodFill を読むのは後から足した試験 G7 の Assert。式は触っていない・挙動）
 73	UnemploymentEma	挙動	消さない：職探しの線（読むだけ・式は触っていない）
 85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	消さない：字の一致だけ（_tensionRamp ほかは触っていない）
 97	BlockadeStapleBias	挙動	消さない：覇権の歯止めと封鎖の線（挙動）
