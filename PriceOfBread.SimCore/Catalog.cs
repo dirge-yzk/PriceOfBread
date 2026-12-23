@@ -217,6 +217,9 @@ public static class Catalog
     };
 
 
+    /// <summary>(2224) 作物＝投入の無い財で、施設の名が〈農場〉で、役務（Service）でない財（19 財）。木・生糸・牧畜・漁・猟は施設の名が別＝入らない。読み手は計器 farmslot_s と試験だけ。</summary>
+    public static bool IsCrop(int id) => Goods[id].Inputs.Length == 0 && RgoFacilityName(id) == "農場" && Goods[id].Tier != GoodTier.Service;
+
     public static bool IsColonial(int id) => id is RawRubberId or PalmOilId or IvoryId or SugarCaneId or CocoaId or SpiceId or OpiumId or GuanoId or TeaId or CoffeeId or CinchonaBarkId;
 
     public const int LaborId = 84;

@@ -6,7 +6,7 @@ namespace PriceOfBread.SimCore;
 
 public static class Places
 {
-    public sealed record Place(string Name, double Lat, double Lon, string Kind, string Terrain, double[]? Rule = null, string? Culture = null, string? Religion = null, double Hydro = 0);
+    public sealed record Place(string Name, double Lat, double Lon, string Kind, string Terrain, double[]? Rule = null, string? Culture = null, string? Religion = null, double Hydro = 0, double? Arable = null);
 
     public const double MaxSpacingKm = 850.0;
 
@@ -24,7 +24,7 @@ public static class Places
                    ?? throw new InvalidOperationException("places.json の読込に失敗");
         var d = new Dictionary<string, Place>(rows.Length);
         foreach (var r in rows)
-            if (!d.TryAdd(r.Name, new Place(r.Name, r.Lat, r.Lon, r.Kind, r.Terrain, r.Rule, r.Culture, r.Religion, r.Hydro)))
+            if (!d.TryAdd(r.Name, new Place(r.Name, r.Lat, r.Lon, r.Kind, r.Terrain, r.Rule, r.Culture, r.Religion, r.Hydro, r.Arable)))
                 throw new InvalidOperationException($"places.json の重複: {r.Name}");
         return d;
     }
@@ -40,6 +40,7 @@ public static class Places
         public string? Culture { get; set; }
         public string? Religion { get; set; }
         public double Hydro { get; set; }   // (1789) c235el 州の水力の素の量（MW）。無い行は 0
+        public double? Arable { get; set; }   // (2224) 州の耕地（千 ha・HYDE 3.3・窓 1950 年・州ごとの年の和の最大）。欄なしは 7 行だけ（州と重なる標的の行）。書かれた 0 は 0
     }
 
     public static Terrain TerrainOf(string name)
@@ -69,6 +70,14 @@ public static class Places
     /// <summary>(1789) c235el 州の水力の素の量（メガワット・places.json の hydro・有効数字 1 桁）。無い名・無い欄は 0（H＝0＝水車と水力発電の能力 0）。</summary>
     public static double HydroOf(string name)
         => ByName.TryGetValue(name, out var p) && p.Hydro > 0 ? p.Hydro : 0.0;
+
+    /// <summary>(2224) 州の耕地（ha・places.json の arable は千 ha）。places.json に名が無い（試験の盤の）時だけ 1e9＝土地の限り無し。名があって欄が無い時は例外（空を 0 にしない）。書かれた 0 は 0。読み手は計器 farmslot_s と試験だけ。</summary>
+    public static double ArableHaOf(string name)
+    {
+        if (!ByName.TryGetValue(name, out var p)) return 1e9;
+        if (p.Arable is not { } a) throw new InvalidOperationException($"places.json の {name} に arable が無い（州と重なる標的の行は欄なし）");
+        return a * 1000.0;
+    }
 
     public static (double Lat, double Lon) Coord(string name)
         => ByName.TryGetValue(name, out var p) ? (p.Lat, p.Lon) : (0, 0);

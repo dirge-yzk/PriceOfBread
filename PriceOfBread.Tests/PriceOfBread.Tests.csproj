@@ -29,6 +29,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Data\hyde_province_cropland.tsv" CopyToOutputDirectory="PreserveNewest" />   <!-- (2224) 州ごとの耕地の表（HYDE 3.3・places.json の arable の写し元） -->
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj" />
     <ProjectReference Include="..\PriceOfBread.Display\PriceOfBread.Display.csproj" />
   </ItemGroup>
