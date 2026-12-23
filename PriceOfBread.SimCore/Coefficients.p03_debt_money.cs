@@ -45,7 +45,7 @@ public sealed partial class Coefficients
     public double CreditMultiplier = 3.0;     // 信用乗数（1/準備率）
     public double CreditAdjustSpeed = 0.05;   // 与信が目標へ寄る速さ（緩やか＝循環を滑らかに＝過剰変動の抑制）
     public double InterestRateEffect = 1.5;   // 金利が貸出意欲を抑える強さ＝貸出 ×clamp(1−これ×金利)
-    public double PolicyRateBondWeight = 0.02;   // 政策金利→国債金利の上乗せ（高金利＝政府の借入も高くつく）
+    public double PolicyRateBondWeight = 0.012;  // 政策金利→国債金利の上乗せ（高金利＝政府の借入も高くつく）
     public double PolicyRateCapitalDraw = 1.0;   // 政策金利→外資の引き付け（高金利が資本を呼ぶ＝carry/正貨還流。uniform分は ret−worldRate で相殺＝相対金利差が効く）
     public double ConfidenceSpeed = 0.02;     // 信頼が育つ速さ（月次・遅い＝過信は平穏の年月が育てる。ミンスキー）
     public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
@@ -83,11 +83,10 @@ public sealed partial class Coefficients
     public Share GoldCoverMin = new(0.25);            // 兌換維持に要る正貨準備カバー率（convertibility-not-reserve-backed＋fx-peg防衛）＝BaseMoney/BroadMoney
     public double GoldSuspendMinFundingRatio = 0.7;   // 金本位維持の最低funding比（下回ると強制離脱）※加入閾値 GoldStandardMinFunding とは別（ヒステリシス）
     public Share GoldStandardMinFunding = new(0.85);    // 加入の信用要件：連合維持を払えている（funding ratio がこれ以上）
-    public double GoldStandardRateDiscount = 0.6;   // 完全兌換時の国債金利の倍率（信用＝低金利。0.6＝4割引）
     public FractionPerQuarter ConvertibilityRiseSpeed = FractionPerQuarter.FromQuarter(0.05);   // 加入後に兌換が確立する速さ（準備・信認の積み上げ＝遅い）
     public double ArrearsOnePredicate = 0;          // (1284) c132df 旗：>0＝本位の停止の門を不履行の導火線と同じ述語（払えない月・国債あり・利払いが上限の外・助走でない）にし、累計と判定の前に置く（法と正貨カバーの項は残す・GoldSuspendMinFundingRatio を読まない）。0＝旧（r＜GoldSuspendMinFundingRatio・判定の後）
     public FractionPerQuarter ConvertibilityDropSpeed = FractionPerQuarter.FromQuarter(0.34);   // 危機で兌換が崩れる速さ（兌換停止は一夜＝速い・非対称）
-    public double FisherInflationWeight = 0.5;       // 名目国債金利＝実質＋これ×期待インフレ（高インフレ→高名目金利／デフレ→低名目金利だが実質債務は重い）
+    public double FisherInflationWeight = 0.3;       // 名目国債金利＝実質＋これ×期待インフレ（高インフレ→高名目金利／デフレ→低名目金利だが実質債務は重い）
     public double FiatInflationWeight = 0.6;         // 通貨切下げ（紙幣増発）が物価を押し上げる強さ：P ×= 1+これ×(切下げ額/広義マネー)＝印刷→インフレ→実質債務減
     public FractionPerQuarter ExchangeRateSpeed = FractionPerQuarter.FromQuarter(0.2);           // レートが目標へ寄る速度（四半期）
     public double ExchangeTradeAdjust = 3.0;         // 貿易収支によるオーバーシュート強度（赤字→余分に減価＝輸出競争力／黒字→増価）

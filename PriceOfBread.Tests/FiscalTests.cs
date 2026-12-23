@@ -713,22 +713,114 @@ public class FiscalTests
         return w;
     }
 
-    /// <summary>★債務比の上乗せは史実から（BondRateDebtScale＝英のコンソル）：国債÷年名目GDP が2.5 の信認のある国（完全兌換・議会が予算を握る・切り下げなし）の金利は
-    /// 約4〜5%（英1815〜20 のコンソル約4.5%）。不換・議会の弱い周縁国は国債÷年GDP 1.5 で6〜10%（西・葡・希・オスマン・ラテンアメリカ）。
-    /// 突然変異：旧の係数 1.44 へ戻す→信認のある国が上限 0.30 に張り付いて赤／分母を月次の名目GDP へ戻す（旧の DebtGdpAnnualized=0 の枝）→赤。</summary>
-    [Fact]
-    public void 国債の金利_債務が年GDPの2倍半でも信認のある国は4から5パーセントで不換の周縁国は6から10パーセント()
+    /// <summary>BondBoard に期待インフレと政策金利を足し、その月の切り下げの速さ（年名目GDP 比）を渡して 1 か月の財政を回した国。</summary>
+    private static World BondMonth(double conv, double parliament, double debtYears, double inflation = 0, double policy = 0, double devalPerGdpYear = 0, bool explain = false)
     {
-        var credible = BondBoard(conv: 1.0, parliament: 1.0, debtYears: 2.5);
-        Assert.True(credible.NominalGdpPerMonth.Value > 0, "前提が崩れた：英に名目GDPが無い");
-        Fiscal.Step(credible, credible.Coef);
-        Assert.True(credible.GovDebt.Value >= (Calendar.PerMonthToPerYear(2.5 * credible.NominalGdpPerMonth) * (1 - 1e-12)).Value, "前提が崩れた：国債が動いた");
-        Assert.InRange(credible.GovBondRatePerYear.Value, 0.04, 0.05);
+        var w = BondBoard(conv, parliament, debtYears);
+        w.ExpectedInflationPerYear = new RatePerYear(inflation); w.InterestRate = policy;
+        if (explain) w.Explain = new ExplainLedger();
+        double gdp = w.NominalGdpPerMonth.Value, debt = w.GovDebt.Value;
+        Assert.True(gdp > 0, "前提が崩れた：英に名目GDPが無い");
+        Fiscal.Step(w, w.Coef, 0, devalPerGdpYear * gdp);   // 月の額＝月次GDP×速さ（×12÷年GDP＝速さ）
+        Assert.True(Math.Abs(w.GovDebt.Value - debt) <= 1e-9 * Math.Max(1, debt) && w.Convertibility == conv && w.ParliamentControl == parliament, "前提が崩れた：国債か兌換か議会の握りが動いた");
+        return w;
+    }
 
-        var periphery = BondBoard(conv: 0.0, parliament: 0.0, debtYears: 1.5);
-        Fiscal.Step(periphery, periphery.Coef);
-        Assert.InRange(periphery.GovBondRatePerYear.Value, 0.06, 0.10);
-        Assert.True(periphery.GovBondRatePerYear > credible.GovBondRatePerYear, "債務の軽い不換の国が債務の重い信認のある国より安く借りている");
+    /// <summary>★(2232) 兌換の度合いと議会の握りは国債の金利を動かさない（門 G1・台帳 A150）：同じ盤（債務 1.5 倍・期待インフレ 4%・政策金利 5%・切り下げ年GDP の 1%）で
+    /// 兌換 0・0.5・1 × 議会の握り 0・1 の 6 通りが全ビット同じ。突然変異：どちらかの割引を式へ戻す→赤。</summary>
+    [Fact]
+    public void 国債の金利_兌換と議会の握りのどの値でも全ビット同じ()
+    {
+        var bits = new HashSet<long>();
+        foreach (double conv in new[] { 0.0, 0.5, 1.0 })
+            foreach (double grip in new[] { 0.0, 1.0 })
+                bits.Add(BitConverter.DoubleToInt64Bits(BondMonth(conv, grip, 1.5, inflation: 0.04, policy: 0.05, devalPerGdpYear: 0.01).GovBondRatePerYear.Value));
+        Assert.Single(bits);
+    }
+
+    /// <summary>★(2232) 金利の水準は基礎 2.4%＋債務÷年名目GDP×1.08%（門 G2・英のコンソル：債務が年GDP の 2.5 倍で約 5%）。期待値は手の数。
+    /// 逆側＝債務比が 1 増えると金利が 0.0108 上がる。突然変異：基礎を 0.04 か傾きを 0.018 へ戻す→赤／分母を月次の名目GDP へ→赤。</summary>
+    [Theory]
+    [InlineData(1.0, 1.0)]
+    [InlineData(0.0, 0.0)]
+    public void 国債の金利_基礎と債務の傾きだけの盤は手の数のとおり(double conv, double grip)
+    {
+        double Rate(double debtYears) => BondMonth(conv, grip, debtYears).GovBondRatePerYear.Value;
+        Assert.Equal(0.024, Rate(0.0), 12);
+        Assert.Equal(0.0402, Rate(1.5), 12);
+        Assert.Equal(0.051, Rate(2.5), 12);
+        Assert.Equal(0.0108, Rate(2.5) - Rate(1.5), 12);
+    }
+
+    /// <summary>★(2232) 水準の置き直し（門 G3）：完全な兌換・議会 0・切り下げ 0 の国の金利は、割引を消す前の式
+    /// （0.04＋0.018×債務比＋0.5×期待インフレ〔床 −2%〕＋0.02×政策金利）×0.6 と同じ。期待値は旧の式を字で書いた物（係数を読まない）。
+    /// 突然変異：基礎・傾き・期待インフレ・政策金利のどれか 1 つを旧の係数へ戻す→赤。</summary>
+    [Theory]
+    [InlineData(0.0, 0.0, 0.0)]
+    [InlineData(2.5, 0.0, 0.0)]
+    [InlineData(1.0, 0.04, 0.0)]
+    [InlineData(1.0, 0.0, 0.05)]
+    [InlineData(0.5, 0.03, 0.08)]
+    [InlineData(0.5, -0.05, 0.02)]
+    public void 国債の金利_完全な兌換の国の水準は割引を消す前と同じ(double debtYears, double inflation, double policy)
+    {
+        double old = (0.04 + 0.018 * debtYears + 0.5 * Math.Max(-0.02, inflation) + 0.02 * policy) * 0.6;
+        double got = BondMonth(1.0, 0.0, debtYears, inflation, policy).GovBondRatePerYear.Value;
+        Assert.True(Math.Abs(got - old) <= 1e-12 * old, $"金利 {got:R} が割引を消す前の {old:R} と違う");
+    }
+
+    /// <summary>★(2232) 切り下げの月の上乗せは、兌換と議会のどの値でも 0.5×切り下げの速さ（門 G4）＝年GDP の 5% の速さで 0.025。突然変異：不信の項に割引を掛ける→赤。</summary>
+    [Theory]
+    [InlineData(0.0, 0.0)]
+    [InlineData(1.0, 0.0)]
+    [InlineData(0.0, 1.0)]
+    [InlineData(1.0, 1.0)]
+    public void 国債の金利_切り下げの上乗せは兌換と議会で割り引かれない(double conv, double grip)
+        => Assert.Equal(0.025, BondMonth(conv, grip, 0.5, devalPerGdpYear: 0.05).GovBondRatePerYear.Value - BondMonth(conv, grip, 0.5).GovBondRatePerYear.Value, 12);
+
+    /// <summary>★(2232) 金利の内訳は 6 本で、和が金利に閉じる（門 G5）。期待値は手の数。上限 30% に当たる盤では上限の行が負になる。突然変異：内訳の行を落とす・式だけに割引を戻す→赤。</summary>
+    [Fact]
+    public void 国債の金利_内訳は6本で和が金利に閉じる()
+    {
+        var w = BondMonth(0.5, 1.0, 1.5, inflation: 0.04, policy: 0.05, devalPerGdpYear: 0.01, explain: true);
+        var terms = w.Explain!.Get("BondRate");
+        Assert.Equal(new[] { "基礎金利", "債務比プレミアム", "インフレ期待", "信認喪失（直近の切り下げ）", "政策金利", "上限クランプ" }, terms.Select(t => t.Reason).ToArray());
+        double[] hand = [0.024, 0.0162, 0.012, 0.005, 0.0006, 0.0];
+        for (int k = 0; k < hand.Length; k++) Assert.Equal(hand[k], terms[k].Delta, 12);
+        Assert.Equal(w.GovBondRatePerYear.Value, terms.Sum(t => t.Delta), 12);
+        var top = BondMonth(0.5, 1.0, 1.5, devalPerGdpYear: 1.0, explain: true);
+        Assert.Equal(top.Coef.BondRateMaxPerYear, top.GovBondRatePerYear);
+        Assert.Equal(0.30 - (0.024 + 0.0162 + 0.5), top.Explain!.Get("BondRate")[^1].Delta, 12);
+    }
+
+    /// <summary>★(2232) 開幕の国債の金利と既往債の平均クーポンは基礎金利の係数から取る（門 G6・国債を置かない国の値）＝構築の直後の国債の価格は 1。突然変異：字の 0.04 へ戻す→赤。</summary>
+    [Fact]
+    public void 国債の金利_開幕の金利とクーポンは基礎金利の係数から取る()
+    {
+        var w = new World([], new Coefficients { BondBaseRatePerYear = new RatePerYear(0.03) });
+        Assert.Equal(0.03, w.GovBondRatePerYear.Value);
+        Assert.Equal(0.03, w.GovAvgCouponPerYear.Value);
+        Assert.Equal(1.0, w.BondPrice);
+    }
+
+    /// <summary>★(2232) 助走の後（本編の始まり）の既往債の平均クーポン（門 G8）＝置いた残高の、物価が動かず切り下げも無い時の市場の金利
+    /// ＝0.024＋0.0108×（国債÷年名目GDP）＋0.012×政策金利（手の数）。助走の長さ（1・6 四半期）に依らず、構築の値（基礎 0.024）も助走の間の期待インフレも残らない。
+    /// 突然変異：RebaseOpeningFiscal のクーポンの行を外す→赤／その月の市場の金利を写す→赤（期待インフレが混じる）。</summary>
+    [Theory]
+    [InlineData("イギリス", 1.34, 1)]
+    [InlineData("イギリス", 1.34, 6)]
+    [InlineData("フランス", 0.56, 6)]
+    public void 国債の金利_本編の始まりのクーポンは置いた残高の式の金利で助走の長さに依らない(string name, double debtYears, int quarters)
+    {
+        var cfg = WorldData.ByName(name).ShallowClone();
+        cfg.TreasuryMonths = 2.5; cfg.GovDebtToGdpYear = debtYears;
+        var sim = new MultiNationSim([cfg], 1789UL, _ => new UtilityAgent());
+        sim.StartWarmup(quartersOverride: quarters);
+        var w = sim.Nations[0].World;
+        double debtRatio = w.GovDebt.Value / (12.0 * w.NominalGdpPerMonth.Value);
+        Assert.Equal(debtYears, debtRatio, 9);
+        if (quarters > 1) Assert.True(Math.Abs(w.ExpectedInflationPerYear.Value) > 1e-4, "前提が崩れた：助走の後の期待インフレが 0 で、市場の金利の写しと見分けられない");
+        Assert.Equal(0.024 + 0.0108 * debtYears + 0.012 * w.InterestRate, w.GovAvgCouponPerYear.Value, 9);
     }
 
     /// <summary>★信認の喪失＝**直近の切り下げの速さ**（この月の切り下げ×12÷年名目GDP×BondRateDistrustScale）＝累積でない（旧＝累積の切り下げ÷月次名目GDP×0.06＝

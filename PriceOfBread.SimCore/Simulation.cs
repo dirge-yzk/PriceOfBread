@@ -93,7 +93,7 @@ public sealed class Simulation
             PollTax = scenario.InitialPollTax,   // 人頭税＝近世国家の主財源（行政不要）。序盤の国庫を支える（所得税は19世紀までロック）
             LandTax = scenario.InitialLandTax,   // 土地税の開始値（確立国家は開始から徴収）
             // GovDebt〔履歴 Simulation.cs#3〕
-            GovDebt = new MoneyStock(scenario.InitialGovDebt),   // P5：初期国債（仏＝米独立戦争債務）。純負債＝貨幣非移動・保存中立。GovAvgCouponPerYearはrollover=1で初回Fiscalが市場金利へ上書き
+            GovDebt = new MoneyStock(scenario.InitialGovDebt),   // P5：初期国債（仏＝米独立戦争債務）。純負債＝貨幣非移動・保存中立。既往債の利率は開幕の置き（RebaseOpeningFiscal）が残高から出し、月に BondRolloverFracPerMonth ずつ市場の金利へ乗り換わる
             // ★以後は法が一次量として独立に動く＝政体を読み直すことは無い。〔履歴 Simulation.cs#4〕
             BudgetLaw = scenario.InitialPolity switch
             {
@@ -1404,7 +1404,7 @@ public sealed class Simulation
             {
                 r.PriceLevel = World.PriceLevel;   // (1668) 州の物価＝国の物価（州の乗数を消した・州の値段の差は州の需給 MarketFlow が作る）
                 r.FarmRentCap = farmRentCap;   // 元の地代がこれ未満なら効かない
-                r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。金本位の信用国は GovBondRatePerYear が低く弱い＝条件付き）
+                r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。どの国も債務・期待インフレ・切り下げが基礎を上回る分だけ効く）
                 r.FinancialHeat = World.FinancialHeat;   // FinancialHeat〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
                 r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕

@@ -47,7 +47,7 @@ public class MoneyThemeTests
     {
         var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(13), new NullAgent());   // ★(332) 開幕の国庫・国債を絶対額で持つ盤面
         sim.World.Policy.MonetaryTarget = 0;   // 不換に固定＝赤字を切り下げで埋める→シニョリッジが発火
-        sim.World.BaseCoercion = 20000;                // 高治安維持力＝維持費が歳入を食う＝慢性赤字を強制（赤字なしでは devalue が発火しない）
+        sim.World.GovAvgCouponPerYear = new RatePerYear(0.08);   // 昔の高い金利で借りた国債を抱える＝利払いが歳入を超える慢性赤字を盤で置く（赤字なしでは devalue が発火しない）。(2232) 盤の前提の直し：旧の〈治安維持力 20000〉は歳出を動かしておらず（0・20000・40000 で軍の請求が同じ）、赤字は旧の金利の水準から出ていた
         sim.World.Coef.FiatIssueFrac = new Share(0.6);
         var ex = Record.Exception(() => sim.Run(240));
         Assert.Null(ex);   // 新発行ぶんをexpectedに算入できているか（破れれば MoneyConservation 例外）

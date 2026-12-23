@@ -185,28 +185,22 @@ public static class Fiscal
         if (!(dGdp <= DebtToGdpYearUnbounded)) dGdp = DebtToGdpYearUnbounded;
         if (!onePredicate) MetallicStandardGate(w, c, w.FiscalFundingRatio.Value < c.GoldSuspendMinFundingRatio, broken);
         double fisher = Math.Max(c.FisherDeflationFloor, w.ExpectedInflationPerYear.Value) * c.FisherInflationWeight;
-        double convDiscount = 1.0 - w.Convertibility * (1.0 - c.GoldStandardRateDiscount);
         double devalSpeed = devalued > 0 ? (gdpDenom > 1e-9 ? Calendar.PerMonthToPerYear(devalued) / gdpDenom : DebtRatioUnbounded) : 0;
         if (!(devalSpeed <= DebtRatioUnbounded)) devalSpeed = DebtRatioUnbounded;
         double distrust = c.BondRateDistrustScale * devalSpeed;
-        double bondInside = c.BondBaseRatePerYear.Value + c.BondRateDebtScale * dGdp.Value + fisher + distrust + c.PolicyRateBondWeight * w.InterestRate;
-        double reprDiscount = 1.0 - c.BondRateRepresentationDiscount.Value * PoliticalQuantities.Clamp01(w.ParliamentControl);
-        double bondPre = bondInside * convDiscount * reprDiscount;
+        double bondPre = BondRateUncapped(c, dGdp, fisher, distrust, w.InterestRate);
         w.GovBondRatePerYear = new RatePerYear(Math.Min(c.BondRateMaxPerYear.Value, bondPre));
         if (w.Explain is { } bl)
         {
             bl.Reset("BondRate");
-            bl.Add("BondRate", "基礎金利", (c.BondBaseRatePerYear * convDiscount).Value);
-            bl.Add("BondRate", "債務比プレミアム", c.BondRateDebtScale * dGdp.Value * convDiscount);
-            bl.Add("BondRate", "インフレ期待", fisher * convDiscount);
-            bl.Add("BondRate", "信認喪失（直近の切り下げ）", distrust * convDiscount);
-            bl.Add("BondRate", "政策金利", c.PolicyRateBondWeight * w.InterestRate * convDiscount);
-            bl.Add("BondRate", "金本位の信認割引", bondInside * (convDiscount - 1.0));
-            bl.Add("BondRate", "議会の信認割引", bondInside * convDiscount * (reprDiscount - 1.0));
+            bl.Add("BondRate", "基礎金利", c.BondBaseRatePerYear.Value);
+            bl.Add("BondRate", "債務比プレミアム", c.BondRateDebtScale * dGdp.Value);
+            bl.Add("BondRate", "インフレ期待", fisher);
+            bl.Add("BondRate", "信認喪失（直近の切り下げ）", distrust);
+            bl.Add("BondRate", "政策金利", c.PolicyRateBondWeight * w.InterestRate);
             bl.Add("BondRate", "上限クランプ", w.GovBondRatePerYear.Value - bondPre);
         }
-        if (Instruments.On) Instruments.BondRate(w, (c.BondBaseRatePerYear * convDiscount).Value, c.BondRateDebtScale * dGdp.Value * convDiscount, fisher * convDiscount, distrust * convDiscount, c.PolicyRateBondWeight * w.InterestRate * convDiscount,
-            bondInside * (convDiscount - 1.0), bondInside * convDiscount * (reprDiscount - 1.0), w.GovBondRatePerYear.Value - bondPre, dGdp.Value, convDiscount, reprDiscount);
+        if (Instruments.On) Instruments.BondRate(w, c.BondBaseRatePerYear.Value, c.BondRateDebtScale * dGdp.Value, fisher, distrust, c.PolicyRateBondWeight * w.InterestRate, w.GovBondRatePerYear.Value - bondPre, dGdp.Value);
 
 
         if (w.SocialSecurity > 1e-9)
@@ -310,6 +304,10 @@ public static class Fiscal
         if (!(b >= 1.0 && b < double.PositiveInfinity)) b = 1.0;
         return b;
     }
+
+    /// <summary>国債の金利の式（上限の前）＝基礎＋債務÷年名目GDP＋期待インフレの上乗せ＋切り下げの不信＋政策金利。月次の決算と、開幕の国債の置き（World.RebaseOpeningFiscal）が同じこの 1 本を読む。</summary>
+    internal static double BondRateUncapped(Coefficients c, RatioToGdpYear debt, double fisher, double distrust, double policyRate)
+        => c.BondBaseRatePerYear.Value + c.BondRateDebtScale * debt.Value + fisher + distrust + c.PolicyRateBondWeight * policyRate;
 
     private static bool InterestUnderLimit(World w, Coefficients c)
         => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
