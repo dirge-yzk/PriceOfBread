@@ -11,7 +11,8 @@ public static partial class Instruments
     internal const int MrN = 18;
     const string MrExtra = "zeroNoMaker\tzeroIdle\tkouBelow\tholdExcess\tholdNeg\tunseen\tstock\thold\tholdAll\tevents\tinflow\tinflowMiss\treserve\tnowOverM\tnowShortM\tkouOverM\tkouShortM\tnowOverMAll\tnowShortMAll\tkouOverMAll\tkouShortMAll";
     const int MrX = 21;
-    static readonly bool MrOn = Wants("mr_s"), MrTraceOn = TablesSel is not null && TablesSel.Contains("mrraw_s");
+    static bool MrOn => Wants("mr_s");   // 起動時に固めない＝試験の中で表の選びを替えても入口が閉じる（OpenStoresAreExactlyTheNamedOnes）
+    static bool MrTraceOn => TablesSel is not null && TablesSel.Contains("mrraw_s");
     static readonly string[] MrBands = ["荷なし", "0-0.1", "0.1-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1未満", "作らず", "荷も産も0"];
     static readonly System.Collections.Generic.HashSet<string> MrNine = ["清", "ロシア", "オスマン", "フランス", "イギリス", "プロイセン", "オーストリア", "日本", "アメリカ"];
 
