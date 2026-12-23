@@ -1,0 +1,15 @@
+rc=1 sec=1360 head=95204c1b956d42d7742b234e0fc952972525c279 coef=
+250
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10 fxMissing=0
+19217 debtnet_b.txt
+355 debtnet_info.txt
+1293900 debtnet_mx.tsv
+710193 debtnet_nation.tsv
+295 gauge_chk.tsv
+8015662 gauge_mr.tsv
+2083536 gauge_mrk.tsv
+2588 gauge_sha.txt
