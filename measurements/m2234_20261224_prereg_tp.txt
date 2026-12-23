@@ -1,0 +1,55 @@
+# (2234) 線 tp 事前登録：テストプレイで見つけた報告と表示の誤りの直し（線甲＝試合の結果を変えない・恒等）
+# 書いた時点：2026-12-24。腕は 1 本も回していない。この文書が枝 c345tp の最初のコミット（コードを 1 行も含まない）。書いたモデル Claude Sonnet 5.5。
+# 木：基点 4ff83734c（main・基線 m2231）。枝 c345tp・worktree D:/PoB_work/wt_c345tp・作業フォルダ D:/PoB_work/c345tp_work。仮番号 (2234)（波345）。
+# 設計：D:/PoB_work/spare_1205/root1222_tpfix.md の線甲（§3・§5・§6）。線乙（総選挙の議題）は入れない。〈AI の推奨・確認待ち〉。
+# 引用の決まり：「」は作者の原文だけ。報告では「帯」を「成績表」と言う。
+
+[1] 恒等・予言 0
+  試合の結果（成績表と全ての計器の表）は 1 ビットも変えない。変わるのは、報告（Runner）・画面の文と色・理由の文字列だけ。
+  変わらない根：可否と代価（GateInfo の Ok と Cost）・政治資本の使い方（Spend）・Move の払いと速さは同じ式・同じ順。
+  新しい関数 4 本（LegitimacyCovers・StockReason・MoveSpeed・StepInfo）と、陸と海の割り当て 2 本（Military.LandAllocation・NavalAllocation）は、本体が呼ぶ側を同じ式のまま出すだけ。
+  変わる物（結果ではない）：GateInfo の Reason の文字列（使いかけ＋道二でも開かない段は〈政治資本の残りが不足〉→〈正統性が不足〉）。Reason を読む本体の経路は無い
+  （読み手の grep：SimCore は Government.cs と PlayText.cs だけ・本体の分岐に使う行は 0。試験と画面の表示だけ）。
+  通貨の要求の字（FactionSnapshot.cs:241 の 兌換の維持／兌換の停止 → 通貨制度の引き締め／通貨制度の緩和）は、総選挙の公示の札と公約の達成の出来事の文に出る。
+  計器の表がこの文を書く列は無い見込み〈推測〉（Instruments/ に EventForm・LogAdd の文を写す口は 0＝grep）。有れば腕 Z の前に宣言する。
+
+[2] 消す物と残す物（名前・場所・読み手の grep）
+  消す：
+   - LawView.Detail（Display/LawTables.cs:6-21）と LawRowVM.Amendable・Detail（App/ViewModels/LawRowVM.cs:82-105）。読み手＝LawRowVM.Refresh だけ。
+     axaml の Binding は Amendable・Detail を LawRowVM に結んでいない（DiplomacyWarPage.axaml:66 の Detail は別の VM）。試験・Runner・scripts・POB_COEF・SaveGame は 0 件。
+   - StageGate.CapitalShort・Hundredths（Display/StageGate.cs:80-87）と〈上限を n 超える〉の枝。読み手＝StageGate.WhyRaw だけ。
+   - PlayText.GateLine(ok,cost,reason)・NextStepLine(ok,cost,reason) の 3 引数の形：World と StepQuote を受ける形へ置き換える（読み手＝StageGate.Hint・PlayHarness.GateText・PlayFacts.GateTextDown・PlayTextTests）。
+   - PlayHarness.cs:784 の〈正統性を払う〉の字と、PlayFacts.UltimatumFacts の注の〈受諾で払う正統性〉。
+   - PlayFacts.WarSeatNote の〈人〉の単位（千人へ）。
+  残す：
+   - Government.ReasonNoMandate・ReasonNoCapitalStock・ReasonNoLegitimacy・IsPoliticalGateReason（Instruments の試験・画面の分岐が読む）。
+   - GateInfo の可否と代価（要求の処理 TargetDemand＝Parliament.cs と政変 EnactingStage が読む＝結果が動くので幅を掛けない）。
+   - FiscalTables.cs の〈兌換評点〉（13ア）・通貨の好みの式・線乙（総選挙の議題）。
+  他の線との重なり：ld（GameViewModel.Header.cs・Refresh.cs・UnitTypeTests.cs）・lt（BilateralMarket.cs・BundleBetaRemovalTests.cs）・sc（MultiNationSim.cs）とファイルは重ならない。
+  Simulation.cs は割り当ての切り出しの数行だけ。共有の名簿の試験（RetiredNameRosterTests.cs）には足す行が無い（廃止した名は無い）。
+
+[3] 足す試験と突然変異
+  足す：PriceOfBread.Tests/GateCostTextTests.cs（設計 §3 の試験 1・2・3・8・9・10 の元の盤。段の法の表 6 行・予告と施行の一致・率の軸の可否と不足・軍事費の予測）と
+        PriceOfBread.Tests.Ui/PlayHarnessTp25Tests.cs（4・5・6・7）。手計算の期待値で、エンジンの関数で期待値を作らない。
+  突然変異（設計の甲1〜甲14）：全て赤になる試験の名を、各項のコミットの時に下の表へ書く（実装ログは書かない）。
+    甲1 段の法の正統性の数を min(N, 残り) にする／甲2 不足を常に G−残り／甲3 理由に〈使った量 0〉の条件を戻す／甲4 率の幅を掛けない／甲5 率の軸の不足を N から出す／甲6 可否を N で見る／
+    甲7 予算闘争の加算を落とす／甲8 全速を渡さない／甲9 幅を常に 1 段にする／甲10 RoundNoteGap の条件を消す／甲11 給与に払える率を掛けない／甲12 海の割合を外して陸と海を足してから切る／
+    甲13 政治資本を整数へ／甲14 率の軸に min を掛ける。
+  ソースを走査する番人：足さない（新しい走査の番人は無い）。件数の予言＝既存の走査の番人は無変更で緑。
+  数の予言：試験の本数は GateCostTextTests＋PlayHarnessTp25Tests の分だけ増える（4544＋6 から +20〜40 の見込み〈推測〉）。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なしで全ての表と一致する見込み。--tests-delta は足した試験の本数（実測で書く）。通貨の要求の字を写す表が見つかった時だけ、その列を --known-extra で前もって宣言する。
+  腕 Z は AI だけの試合なので画面の判定は見えない＝画面は未確認。
+
+[5] 採る条件
+  腕 Z が〈判定: 恒等〉（測った種で一致）。止める線：設計 §6 の 1〜3。
+   1 腕 Z が文の表のほかで食い違う → MoveSpeed と割り当ての切り出しを 1 つずつ戻し、食い違う方を外す（MoveSpeed を外す時は率の軸の行も外す）。
+   2 予告と施行の一致の試験が合わない → 原因を書いて止まる。
+   3 表に無い既存の試験が 5 本を超えて赤 → 止まる。
+  既に当たると分かっている既存の試験（設計 §3）：ReformPathTests.cs の D3（使いかけ 1e-6 の理由）・PolicyPoliticsUiTests.cs:37・PlayHarnessTp1674Tests.cs の T19・PlayTextTests.cs の GateLine と NextStepLine の引数。
+
+[6] 項目（1 項目 1 コミット）
+  ① 受諾の文・関税の注・通貨の字  ② 門の額と不足（LegitimacyCovers・StockReason・MoveSpeed・StepInfo・ShortText・StageGate・LawView の削除・報告の GateText・PoliticalCapitalText）
+  ③ 軍事費の割り当て 2 本と予測（Military.cs・Simulation.cs・FiscalTables.cs）  ④ 兵と器と議会の行（PlayHarness.cs・PlayFacts.cs）
+  「型の見直し」＝本体の足す順と括弧は変えない（Move の式・Simulation の州の輪）。
