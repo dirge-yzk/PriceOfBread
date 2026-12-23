@@ -226,7 +226,7 @@ public class ServiceEconomyTests
     };
 
     // === ★教育の三層化 （2026-09-12）の跡の番人 ===
-    //   (2027) c293ep 器 EduProducersCoexist を旗ごと消した＝教育の生産者は州に 1 件（月次差し替え）。国家世界（BuildProvince＝聖職者6・教師7）を密閉で組む。
+    //   (2213) c341sb 教育の生産者は州に 2 件（教師と聖職者・どの法でも）。国家世界（BuildProvince＝聖職者6・教師7）を密閉で組む。
     private static Simulation NationWorld(Coefficients c, EducationLaw law, ulong seed = 7) =>
         new(new Scenario { Kind = ScenarioKind.Nation, NationConfig = WorldData.ByName("イギリス"), Seed = seed, Coef = c, EducationLaw = law }, new NullAgent());
 
@@ -251,20 +251,16 @@ public class ServiceEconomyTests
     }
 
     [Fact]
-    public void 教育の生産者は州に1件で添字の次は医療のまま()
+    public void 教育の生産者は州に2件で宗教教育でも教師の行は医療の前のまま()
     {
         var off = NationWorld(new Coefficients(), EducationLaw.Religious);
+        off.Run(8);
         foreach (var a in off.World.Regions)
         {
-            Assert.True(a.EducationProducerIndex >= 0, $"{a.Name}：教育の生産者の添字が無い");
-            Assert.Equal(1, a.Producers.Count(p => p.GoodId == Catalog.EducationId));   // 旧＝教育の生産者は州に**1件**（月次差し替え）＝器0では2件目を add しない
-            Assert.Equal(Catalog.EducationId, a.Producers[a.EducationProducerIndex].GoodId);
-            Assert.Equal(Catalog.HealthcareId, a.Producers[a.EducationProducerIndex + 1].GoodId);   // 添字+1 は医療のまま（並びが不変）
+            var edu = a.Producers.FindAll(p => p.GoodId == Catalog.EducationId);
+            Assert.Equal([a.TeacherPopIndex, a.ClergyPopIndex], edu.Select(p => p.LaborPopIndex));   // (2213) 旧＝1 件を法が差し替えた。今＝教師が先（元の位置）・聖職者が末尾
+            Assert.Equal([off.World.Coef.TeacherEduProductivity, off.World.Coef.ClergyEduProductivity], edu.Select(p => p.Productivity));
+            Assert.Equal(Catalog.HealthcareId, a.Producers[a.Producers.IndexOf(edu[0]) + 1].GoodId);   // 教師の行の次は医療のまま（並びが不変）
         }
-        off.Run(8);
-        var r0 = off.World.Regions[0];
-        var ep = r0.Producers[r0.EducationProducerIndex];
-        Assert.Equal(r0.ClergyPopIndex, ep.LaborPopIndex);   // 宗教学校＝現行の月次差し替えが聖職者を担い手に置いている（器0の世界はこの崖のまま）
-        Assert.Equal(off.World.Coef.ClergyEduProductivity, ep.Productivity);
     }
 }

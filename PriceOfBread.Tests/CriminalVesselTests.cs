@@ -71,7 +71,7 @@ public class CriminalVesselTests
                 Assert.True(c.IsCommoner && c.IsCriminal);
                 // 既存の添字と POP は 1 つも動かない
                 Assert.Equal(r0.InvestorPopIndex, r1.InvestorPopIndex); Assert.Equal(r0.MeritFromIndex, r1.MeritFromIndex); Assert.Equal(r0.MeritToIndex, r1.MeritToIndex);
-                Assert.Equal(r0.SoldierPopIndex, r1.SoldierPopIndex); Assert.Equal(r0.ResearcherPopIndex, r1.ResearcherPopIndex); Assert.Equal(r0.EducationProducerIndex, r1.EducationProducerIndex);
+                Assert.Equal(r0.SoldierPopIndex, r1.SoldierPopIndex); Assert.Equal(r0.ResearcherPopIndex, r1.ResearcherPopIndex);
                 for (int j = 0; j < 13; j++) { Assert.Equal(r0.Pops[j].ClassId, r1.Pops[j].ClassId); Assert.Equal(r0.Pops[j].Size, r1.Pops[j].Size); }
             }
         }

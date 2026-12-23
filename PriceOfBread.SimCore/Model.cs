@@ -664,7 +664,6 @@ public sealed class Region
     internal Pop? MerchantPop => MerchantPopIndex >= 0 && MerchantPopIndex < Pops.Count ? Pops[MerchantPopIndex] : null;
     public int ArtisanPopIndex = -1;
     public int ServantPopIndex = -1;
-    public int EducationProducerIndex = -1;
     public double AdminFill = 1.0;
     public bool LastPortFrozen;
     public double LastTradeThrottle = 1.0;

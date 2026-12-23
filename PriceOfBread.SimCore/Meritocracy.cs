@@ -84,7 +84,7 @@ public static class Meritocracy
             {
                 var t = r.Pops[targets[i]];
                 if (t.Size <= Eps) continue;
-                double gate = targets[i] == r.BureaucratPopIndex ? 1.0 : secular;
+                double gate = targets[i] == r.BureaucratPopIndex || targets[i] == r.TeacherPopIndex ? 1.0 : secular;   // (2213) 教師の入りは教育法を読まない（台帳 A148）
                 if (gate <= Eps) continue;
                 double attract = xs[i];
                 if (attract <= 1.0) continue;
@@ -141,7 +141,7 @@ public static class Meritocracy
                     Move(from, clergy, c.ClergyJoinRatePerQuarter.Value * from.Literacy * from.Size * Math.Min(1.0, attract / c.ClergyAttractThreshold - 1.0), c, selectLiteracy: true);
             }
 
-            if (c.ClergyExitRatePerQuarter.Value > 0 && w.EducationLaw != EducationLaw.Religious && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
+            if (c.ClergyExitRatePerQuarter.Value > 0 && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
             {
                 var clergyOut = r.Pops[r.ClergyPopIndex];
                 if (clergyOut.Size > Eps)
@@ -415,7 +415,7 @@ public static class Meritocracy
         double minorityF = MinorityFactor(w, c, m, src);
         if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill * minorityF);
         double gateEdu = ProGateEdu(c, eliteEducationFill, src.EducationFill);
-        return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * secular * minorityF);
+        return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * (target == r.TeacherPopIndex ? 1.0 : secular) * minorityF);   // (2213) 昇格の門と同じ：教師は教育法を読まない
     }
 
     // (1578) c178dl S08-037：2 か所ずつ書いていた式を各 1 本へ（掛ける順・足す順は元の行のまま）

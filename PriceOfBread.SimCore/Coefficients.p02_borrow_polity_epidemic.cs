@@ -21,8 +21,8 @@ public sealed partial class Coefficients
     public double PolicyBaseSpeed = 0.12;        // スライダーが目標へ寄る基本速さ（四半期）
     public double PolicyResistanceWeight = 4.0;  // 力ある集団の抵抗の強さ（速さ ÷ (1+これ×力)）
     // --- 役務（サービス財）の経済：教育者の生産性は法で切替（聖職者の宗教学校＝少人数しか教えられない＝供給希少）---
-    public double ClergyEduProductivity = 2.0;   // 聖職者1人あたりの教育算出（宗教学校）
-    public double TeacherEduProductivity = 5.0;  // 教師1人あたりの教育算出（公教育・義務教育）
+    public double ClergyEduProductivity = 2.0;   // 聖職者1人あたりの教育算出（どの教育法でも・費用は Simulation.ChurchSchoolCost）
+    public double TeacherEduProductivity = 5.0;  // 教師1人あたりの教育算出（どの教育法でも）
     // --- RGO の効率化材。(1750) c223se 工場の電化と蒸気動力の倍・省人・送電網の係数（ElecPerOutput・ElecBoost・ElecLaborSave・GridBuildRate・EnergyPerOutput・SteamBoost）は消した＝動力は労働力の並存レシピだけ ---
     public double EffPerOutput = 0.08;            // RGO産出1単位あたりの効率化材消費（profit-gateで割に合う時だけ買う）
     public double EffBoost     = 0.3;             // 完全充足時のRGO産出の上乗せ（肥料/飼料/漁船/工具が満たされた時）
