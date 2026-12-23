@@ -1,0 +1,12 @@
+seed	nations_base	nations_arm	defaults_base	defaults_arm
+1	63	63	0	0
+2	63	62	0	0
+3	63	63	0	0
+4	64	63	0	0
+5	64	63	0	0
+6	64	64	0	0
+7	64	63	0	0
+8	64	63	0	0
+9	64	67	0	0
+10	63	64	1	0
+SUM	636	635	1	0

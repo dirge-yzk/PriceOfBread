@@ -1,3 +1,4 @@
+# (2231) 採った後に既定を基線 m2231 へ直した（NGB＝ng2231_20261224:m2231M・RMD＝measurements/m2231_20261224〔readM〕・M の基準の生は D:/PoB_work/keep_2231/base_ins）。段 li_sat は〈new〉（線を入れた後の生＝報道の倍で割り戻さない）を渡す形にした（この回は初めの 1 回が割り戻していて誤りだったので、手で回し直した物を置いた）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb）を渡す。
 # (2231) 合流（波344）の読み手（m2226/read_m2226.sh の写し・この回の M は m2226 の既定で回す＝RMD は渡さない）。変えた所：前の挙動の線の段 cg_read を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 iv_read・iv_base（c344iv/read_iv.py）・li_read（c344li/read_li.py・基準と腕の 2 つを渡す）・li_sat（c344li/sat_li.py）を並びの頭へ足した。
 # (2226) 採った後に既定を基線 m2226 へ直した（NGB＝ng2226_20261223:m2226M・RMD＝measurements/m2226_20261223〔readM〕・M の基準の生は D:/PoB_work/keep_2226/base_ins）。S11 を回す時は RMD=measurements/m2217_20261223（readS11）と BASE＝D:/PoB_work/keep_2217/a11（m2217 の軌道・木 9e6b20eeb）を渡す。挙動の線 c343mb は保留なので、段 mb_read・mb_extra は並びから外した（台本 c343mb/read_mb.py は枝 origin/c343mb だけに在る・載せる時に環境 ST で足す）。
 # (2226) 合流（波343）の読み手（m2221/read_m2221.sh の写し・この回の M は m2221 の既定で回す）。変えた所：前の挙動の線の段 gf_read・gf_base・gf_extra を CHECKUP=1 の並びへ移し、この回の挙動の線の段 mb_read（c343mb/read_mb.py・環境 MBSRC＝腕の木の SimCore・MBBASE＝基線の出力）・mb_extra（m2226/mb_extra.py＝船と燃料の払い÷荷の払い・反証役の中への答え）・cg_read（c343cg/read_cg.py）を置いた。
@@ -124,7 +125,7 @@ if [ "${1:-}" = __stage ]; then
     iv_read) python -X utf8 -I "$S/c344iv/read_iv.py" "$INS" $SB $SE > "$OUT/iv_read.txt" 2>&1 ;;
     iv_base) python -X utf8 -I "$S/c344iv/read_iv.py" "$BASE" $SB $SE > "$OUT/iv_base.txt" 2>&1 ;;
     li_read) python -X utf8 -I "$S/c344li/read_li.py" "$BASE" "$INS" > "$OUT/li_read.txt" 2>&1 ;;
-    li_sat) python -X utf8 -I "$S/c344li/sat_li.py" "$INS" > "$OUT/li_sat.txt" 2>&1 ;;
+    li_sat) python -X utf8 -I "$S/c344li/sat_li.py" "$INS" new > "$OUT/li_sat.txt" 2>&1 ;;
     cg_read) python -X utf8 -I "$S/c343cg/read_cg.py" "$INS" "$BASE" > "$OUT/cg_read.txt" 2>&1 ;;
     gf_read) python -X utf8 -I "$S/c342gf/read_gf.py" "$INS" $SB > "$OUT/gf_read.txt" 2>&1 ;;
     gf_base) python -X utf8 -I "$S/c342gf/read_gf.py" "$BASE" $SB > "$OUT/gf_base.txt" 2>&1 ;;
@@ -182,8 +183,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2226_20261223:m2226M}
-RMD=${RMD:-measurements/m2226_20261223}
+NGB=${NGB:-ng2231_20261224:m2231M}
+RMD=${RMD:-measurements/m2231_20261224}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

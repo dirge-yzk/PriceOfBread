@@ -1,7 +1,7 @@
 # (2228) c344li：吸収＝識字÷0.5 が 1 に張り付く割合（基線 M の生・読むだけ・1 段目）。使い方：python -I -X utf8 sat_li.py <base_ins>
 # 新しい吸収＝min(1, 旧の吸収÷報道の倍)。望みの重み＝民間の建設の望みの額（constructionDesiredMoneyPerMonth）。
 import csv, sys, collections
-B = sys.argv[1]; PRESS = {0: 0.5, 1: 0.75, 2: 1.0}
+B = sys.argv[1]; PRESS = {0: 1.0, 1: 1.0, 2: 1.0} if sys.argv[2:] == ["new"] else {0: 0.5, 1: 0.75, 2: 1.0}   # (2231) new＝線を入れた後の生（吸収に報道の倍が掛かっていない）
 PER = [(1783, 1787), (1788, 1799), (1800, 1849), (1850, 1899), (1900, 1950)]
 def rows(t, s):
     with open(f"{B}/{t}_s{s}.tsv", encoding="utf-8") as f: yield from csv.DictReader(f, delimiter="\t")
