@@ -686,7 +686,10 @@ public partial class MapPane : UserControl
             _fitted = true;
         }
         else if (_scale.ScaleX < MinScale())   // ウィンドウ拡大で最小倍率を割ったら引き上げ
+        {
             _scale.ScaleX = _scale.ScaleY = MinScale();
+            (DataContext as ViewModels.GameViewModel)?.SetMapZoom(_scale.ScaleX, immediate: true);   // 文字の補正も同じ倍率へ（ほかの口と同じ）
+        }
         ClampAndWrap();
     }
 

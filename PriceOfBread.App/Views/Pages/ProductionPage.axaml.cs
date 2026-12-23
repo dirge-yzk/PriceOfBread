@@ -180,11 +180,13 @@ public partial class ProductionPage : UserControl
     }
     private void OnProdPanMoved(object? sender, PointerEventArgs e)
     {
+        if (_prodPanning && !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _prodPanning = false;   // 押していないのにパン中＝離しを取り逃した（地図の OnMoved と同じ守り）
         if (!_prodPanning || _prodScroll is null) return;
         var d = e.GetPosition(this) - _prodPanStart;
         if (System.Math.Abs(d.X) > ProdClickSlopPx || System.Math.Abs(d.Y) > ProdClickSlopPx) _prodPanMoved = true;
         _prodScroll.Offset = new Vector(_prodPanOffset0.X - d.X, _prodPanOffset0.Y - d.Y);
     }
+    private void OnProdPanCaptureLost(object? sender, PointerCaptureLostEventArgs e) => _prodPanning = false;   // 窓の外で離した・別のアプリへ移った＝離した知らせが来ない（地図の PointerCaptureLost と同じ）
     private void OnProdPanReleased(object? sender, PointerReleasedEventArgs e)
     {
         // 動かさずに離した＝背景クリック＝財の選択を解除して一覧へ戻す（✕ボタン/TAB2段閉じと同じ既存経路）。

@@ -138,8 +138,9 @@ public sealed record GoodLine(int Good, string Name, bool IsFactory, bool None, 
                               int State, int Private, int Pending, int Planned, ProductionFlow.SeatLine Seats = default);
 
 /// <summary>労働の表の 1 行（労働の財ごと）。<paramref name="Floor"/>＝最低賃金法の床（法が無い・効かない財は NaN）／<paramref name="BoundShare"/>＝能力のうち値段が床の近く以下の割合（床が立たなければ NaN）。</summary>
-/// <paramref name="GapPeople"/>＝需要−供給を人数（千人）に直した物（州ごとに担い手の階級の人数÷その労働の供給を掛けて足す・供給の無い州は国の平均の比）。</summary>
-public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare, double GapPeople = double.NaN);
+/// <paramref name="Gap"/>＝需要−作った量の全部（機械・畜力・水車が埋めた分も供給に数える＝人力の産出だけを引くと機械がまかなった需要が不足に見える）。
+/// <paramref name="GapPeople"/>＝同じ差を人数（千人）に直した物（州ごとに担い手の階級の人数÷その労働の供給を掛けて足す・供給の無い州は国の平均の比）。</summary>
+public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare, double GapPeople = double.NaN, double Gap = double.NaN);
 
 /// <summary>生産ページの表（財の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
 public static class ProductionTables
@@ -238,7 +239,7 @@ public static class ProductionTables
         {
             double demand = 0, supply = 0, humanSupply = 0, cap = 0, priceW = 0, priceSimple = 0; int nr = 0;
             double floorW = 0, capForFloor = 0, bound = 0;
-            var gaps = new List<(double Gap, double Heads)>();   // 州ごとの需要−供給（労働の量）と 1 単位あたりの人数（千人）
+            var gaps = new List<(double Gap, double Heads)>();   // 州ごとの需要−作った量の全部（労働の量）と 1 単位あたりの人数（千人）
             double sizeAll = 0, lpAll = 0;
             int cls = ProductionFlow.LaborClass(id);
             bool floorOn = MinimumWageFloor.Applies(law, id);
@@ -256,11 +257,11 @@ public static class ProductionTables
                     foreach (var sp in r.Producers)
                         if (sp.GoodId == id && EconomyStep.IsHumanLaborSupply(sp) && !sp.Bankrupt && sp.LaborPopIndex == lp) hs += sp.Output;
                 humanSupply += hs;
-                // 人数への換算の分母は差の供給と同じ量（人力の産出・技師は州の市場の産出）＝機械の産出で 1 単位あたりの人数を薄めない
+                // 人数への換算の分母は人力の産出（技師は州の市場の産出）＝機械の産出で 1 単位あたりの人数を薄めない。差は州の市場の需要−作った量の全部（機械が埋めた分は不足でない）
                 double sup = id == Catalog.AdvLaborId ? m.LastProduced : hs, size = 0;
                 foreach (var p in r.Pops) if (p.ClassId == cls) size += p.Size;
                 double heads = sup > w.Coef.TargetStockFloor ? size / sup : 0;
-                gaps.Add((m.LastDemand - sup, heads));
+                gaps.Add((m.LastDemand - m.LastProduced, heads));
                 if (heads > 0) { sizeAll += size; lpAll += sup; }
                 if (floorOn && c > 1e-9 && lp >= 0)
                 {
@@ -273,7 +274,7 @@ public static class ProductionTables
             double floor = floorOn && capForFloor > 1e-9 ? floorW / capForFloor : double.NaN;
             double boundShare = floorOn && capForFloor > 1e-9 && floorW > 0 ? bound / capForFloor : double.NaN;
             result.Add(new LaborLine(id, LaborName(id), wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
-                 floor, boundShare, GapPeople(gaps, lpAll > 0 ? sizeAll / lpAll : 0)));
+                 floor, boundShare, GapPeople(gaps, lpAll > 0 ? sizeAll / lpAll : 0), demand - supply));
         }
         return result;
     }
@@ -293,7 +294,7 @@ public static class ProductionTables
     public static Table<LaborLine> Labor { get; } = new("production.labor", "労働の表", Page.Production, LaborLines, l => l.Good.ToString(), l => l.Name,
     [
         Col.Text<LaborLine>("name", "名前", l => l.Name),
-        Col.Number<LaborLine>("gap", "需要−供給", Unit.Quantity, l => l.Demand - l.Supply),
+        Col.Number<LaborLine>("gap", "需要−供給", Unit.Quantity, l => l.Gap),
         // 需要−供給の人数（作者 2026-12-16「数字は〇人にして、小数点以下は四捨五入」＝生産のページの上の行が読む）
         Col.Number<LaborLine>("gapPeople", "需要−供給の人数", Unit.People, l => l.GapPeople),
     ]);

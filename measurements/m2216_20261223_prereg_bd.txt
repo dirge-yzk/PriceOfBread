@@ -1,0 +1,32 @@
+事前登録 (2216) c341bd 表示の誤りの直し（恒等・SimCore 0 行）  基線 m2212（15ec2b6d7）
+設計：D:/PoB_work/spare_1205/root1223_bugs_ui.md §3 と末尾〈反証〉。細部は全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等・予言 0
+  SimCore は 0 行（git diff --stat origin/main で示す）＝軌道は同じ。変わるのは画面に出す表の数と画面の動きだけ。
+  産出・資本家の貯蓄・支出の向きの予言：なし（世界に触れない）。−28%（0 の 241）の説明には使わない。
+
+[2] 直す物と残す物（項目ごとに 1 コミット）
+  L13 PriceOfBread.Display/ProductionTables.cs  労働の表の差を 需要−作った量の全部（m.LastDemand − m.LastProduced）へ。
+      人数への換算（1 単位あたりの人数）は人力の産出のまま。供給の列（humanSupply）は残す（番人 ProductionMarketTablesTests 〈供給は上限を超えない〉）。
+      LaborLine に Gap 欄（既定 NaN）を足し、列 gap が読む。注〈差の供給と同じ量〉は直した。
+      読み手：LaborLine を作るのは LaborLines のみ・Gap の読み手は列 gap のみ（grep 済み：App/MarketTables/CearnInstrumentTests は GapPeople・Supply を読まない）。
+  P2  PriceOfBread.App/ViewModels/GameViewModel.MapFill.cs  焼きの終わりで _fillBusy を下ろした後、閉じていなければ RefreshPoliticalFill(reshape: _fillSignature == 0)。指紋が同じなら :134 で帰る。
+  L7  PriceOfBread.App/Views/MapPane.axaml.cs  倍率を引き上げる枝でも SetMapZoom（ほかの口と同じ）。
+  L8  PriceOfBread.App/Views/Pages/ProductionPage.axaml(.cs)  捕まえを失ったら旗を下ろす・動きの頭で左ボタンを確かめる（地図と同じ 2 つ）。
+  L9  PriceOfBread.App/Views/WindowLayer.cs  Math.Clamp(h, 最小, 盤) → Math.Max(h, 最小)（盤への収めは次の AutoPlace）。
+  L6  吹き出しの後片付け：GameViewModel.Map.cs の吹き出しの文を作る処理・GameViewModel.Rows.cs の MapLabel.Tooltip 欄と CopyFrom の写し・MapPane.axaml の注と当たりの条件（IsHitTestVisible=False）。
+      読み手 0：grep Tooltip（App・Tests・Tests.Ui・Runner・scripts）で MapLabel.Tooltip の読み手は MapPane.axaml の当たりの条件だけ。吹き出しは足し戻さない。
+  外した題：L2・L1（App/Program.cs が線 bt と重なる）・画面とセーブの線の題・新しい表示・説明文。
+  他の線との重なり：GameViewModel.cs・News.cs・Program.cs・Fmt.cs は触らない。共用の名簿（廃止の名簿の番人・台帳類）は触らない。
+
+[3] 足す試験と突然変異
+  ProductionMarketTablesTests.労働の表の差は機械がまかなった分を引く_人数への換算は人力の産出のまま：州ごとに人力の産出 hs・機械などの産出 40・需要 hs+50 を置き、
+    差＝10×州数・人数＝Σ10×階級の人数÷hs・列 gap も同じ・機械の無い状態（作った量＝hs）では差＝需要−人力の産出（7×州数）。期待は手の数。
+  突然変異：差を人力の産出へ戻す→赤／人数への換算を産出の全部で割る→赤／列 gap を 需要−供給 へ戻す→赤（結果は記録に書く）。
+  L9：盤の高さを持つ部品を試験に置けない（Avalonia を起動しない・Bounds は配置の後にしか入らない）＝単体の試験は足さず〈画面は未確認〉。突然変異（Clamp へ戻す）は試験が無いので赤にならない旨を報告に書く。
+  P2・L7・L8・L6：画面を起動しないと見られない＝〈画面は未確認〉。
+  ソースを走査する番人の件数：変えない（予言）。
+
+[4] 合流の腕 Z に渡す宣言：なし（SimCore 0 行・軌道は同じ。腕 Z は結果のビット一致だけ見る）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。フルスイート 1 回（SKIPINS=1 split_suite.sh）。
