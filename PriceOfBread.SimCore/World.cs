@@ -845,7 +845,7 @@ public sealed class World
     public double LossFinanced { get; internal set; }          // 累積：損失で貯蓄が負になり信用で埋めた額（有限責任の負債化）。慢性赤字の可視化＝隠蔽しない
     public double PopulationDelta { get; internal set; }       // 人口の規定値からの累積変化（＝累計 出生−死亡−戦死。符号付き）。人口保存則の基準に算入＝動的人口（人口転換）
     public double WarDeadCumulative { get; internal set; }     // 累計戦死（戦争で消耗した人口の総量＝総コスト指標。回復とは別に積算）
-    public double TerrorPurgeCumulative { get; internal set; }  // **書くだけ＝どの計算路も読まない＝挙動非依存**。〔履歴 World.cs#174〕
+    // 〔履歴 World.cs#174〕革命の粛清の累計は (2214) で規則ごと消した（台帳 A150）。
     public int EpidemicActiveYears { get; internal set; }      // 疫病の感染窓（>0＝現在流行中＝他国への感染源。年次で減衰。0＝平時）。B-4 疫病の伝播
 
     /// <summary>

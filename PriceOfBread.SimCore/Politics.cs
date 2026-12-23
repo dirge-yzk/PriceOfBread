@@ -378,9 +378,7 @@ public static class Politics
         if (Instruments.On) Instruments.CrownSource(w, 1);
         RaiseFoundingInstitutions(w, allowRevoke: true);
         if (target is Polity.ProletarianDictatorship or Polity.Anarchy) Fiscal.RepudiateDebt(w, c);
-        var (dt, dm, dmass) = Dispossessed(target);
-        ResolveRevolt(w, c, dt, dm, dmass);
-        if (dt)
+        if (OldGuardDispossessed(target))
         {
             var floor = target == Polity.ProletarianDictatorship ? ReformLevel.Full
                       : target == Polity.Republic ? ReformLevel.Limited
@@ -424,16 +422,9 @@ public static class Politics
 
     private static bool IsReactionaryPolity(Polity p) => !PolicyPreferences.HasLegislature(p);
 
-    private static (bool trad, bool modern, bool mass) Dispossessed(Polity target) => target switch
-    {
-        Polity.Absolutist or Polity.Despotic or Polity.Shogunate => (false, true, true),
-        Polity.ConstitutionalMonarchy or Polity.Republic         => (true, false, false),
-        Polity.BourgeoisDictatorship                             => (false, false, true),
-        Polity.ProletarianDictatorship                           => (true, true, false),
-        Polity.MilitaryDictatorship                              => (true, false, true),
-        Polity.Anarchy                                           => (true, true, true),
-        _                                                        => (false, false, false),
-    };
+    /// <summary>この政体への政変で旧支配層（貴族・聖職者）が失脚するか。人口・貯蓄・国債には触れない（手置きの没収の倍率は (2214) で消した＝台帳 A150）。</summary>
+    private static bool OldGuardDispossessed(Polity target) => target is Polity.ConstitutionalMonarchy or Polity.Republic
+        or Polity.ProletarianDictatorship or Polity.MilitaryDictatorship or Polity.Anarchy;
 
     private static bool RaiseRevolt(World w, Region seat, Polity polity)
     {
@@ -1103,40 +1094,5 @@ public static class Politics
         foreach (var p in w.AllPops())
             if (IsMassPop(p)) { dis += Discontent(w, c, p) * p.Size; size += p.Size; }
         return !(size > 1e-9) ? 0 : dis / size;
-    }
-
-    private static void ResolveRevolt(World w, Coefficients c, bool depTrad, bool depModern, bool depMass)
-    {
-        bool terror = c.RevolutionTerror > 0
-                   && w.Polity is Polity.Republic or Polity.ProletarianDictatorship or Polity.Anarchy;
-        double confiscated = 0; MoneyStock confiscatedBonds = default;
-        List<Pop>? seizedPops = null; List<double>? seizedAmt = null;
-        List<Pop>? purgedPops = null; double purgeTotal = 0;
-        foreach (var p in w.AllPops())
-        {
-            bool deposed = (depTrad && p.Closed)
-                        || (depModern && p.IsModernElite)
-                        || (depMass && IsMassPop(p));
-            if (deposed)
-            {
-                if (terror && !p.IsSoldier && p.Size > 0)
-                {
-                    (purgedPops ??= []).Add(p); purgeTotal += p.Size * c.RevolutionTerror;
-                    double seized = Math.Max(0, p.Savings.Value) * c.RevolutionTerror;
-                    if (seized > 0) { (seizedPops ??= []).Add(p); (seizedAmt ??= []).Add(seized); confiscated += seized; }
-                    MoneyStock seizedBonds = p.BondHoldings * c.RevolutionTerror;
-                    p.BondHoldings -= seizedBonds; confiscatedBonds += seizedBonds;
-                }
-            }
-        }
-        if (purgedPops is not null) w.TerrorPurgeCumulative += w.KillPops(purgedPops, null, purgeTotal, violent: true);
-        if (confiscated > 0 || confiscatedBonds.Value > 0)
-        {
-            var masses = new List<Pop>(); double ms = 0;
-            foreach (var p in w.AllPops()) if (IsMassPop(p)) { masses.Add(p); ms += p.Size; }
-            if (!(ms > 1e-9)) { masses = new List<Pop>(w.AllPops()); ms = 0; foreach (var p in masses) ms += p.Size; }
-            if (seizedPops is not null) World.Transfer((w, seizedPops), (w, masses, null), confiscated, TreasuryCat.OtherIn, fromWeights: seizedAmt);
-            if (ms > 1e-9) foreach (var p in masses) p.BondHoldings += confiscatedBonds * (p.Size / ms);
-        }
     }
 }

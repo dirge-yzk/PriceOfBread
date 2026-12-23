@@ -81,7 +81,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     // --- 革命ダイナミクス（便乗・失脚・軍事クーデター。仏革命の再現＋専制の不安定化＋政体の多様化）---
     public double BandwagonSensitivity = 0.45;        // 便乗の勢い＝(改革派+急進派)/保持力×これ（0..1）
     public double BandwagonWeight = 0.32;             // 勢いある運動が無学な民の政治意識を引き上げる強さ（教育に依らず＝専制の安定を崩す）
-    public double RevolutionTerror = 0.25;             // 革命で失脚した旧支配層（Closed＝貴族聖職／ProletarianDictatorshipではModernEliteも）のPOPから、人口・貯蓄・国債保有のこの割合を奪う
     public double CivilWarLandslideRatio = 1.8;       // 動員が治安維持力×これ未満＝拮抗→首都の蜂起（首都の分離独立＝戦争の形の内戦）／超＝圧勝で即フリップ
     public double SecessionPressureScale = 1.0;       // 分離圧力＝関税乖離(0..2)×州平均闘争度×これ
     public double CultureSecessionWeight = 1.0;       // 同一/未設定で0＝較正中立＝多民族帝国(墺洪/オスマン)の分裂を文化ラベルから創発

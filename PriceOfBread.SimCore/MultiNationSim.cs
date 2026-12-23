@@ -982,7 +982,7 @@ public sealed class MultiNationSim
         var pw = Nations[pi].World; var rw = Nations[ri].World;
         double sumD = 0; foreach (var nn in Nations) sumD += nn.World.ForeignDebt.Value * nn.World.FxRate;   // (2018) 線 A：吸う前の外債の束（金建て）と吸う国・吸われる国の債権と外債（金建て）＝下の SelfClaimsGold が読む
         double cR = rw.ForeignBondClaims.Value * rw.FxRate, cP = pw.ForeignBondClaims.Value * pw.FxRate, dR = rw.ForeignDebt.Value * rw.FxRate;
-        // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・恐怖政治・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
+        // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
         double T = rw.Treasury.Value;
         var moving = new System.Collections.Generic.List<Region>(rw.Regions);
         // rw.GovDebt も同額下げる＝消える直前まで反乱国側の不変条件も厳密。〔履歴 MultiNationSim.cs#110〕
