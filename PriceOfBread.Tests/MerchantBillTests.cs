@@ -349,7 +349,9 @@ public class MerchantBillTests
         double plain = Job(40, 40, 0); Assert.True(plain > 0, "前提が崩れた：行き先の所得が 0"); Is(plain, Job(40, 100, 60), "兵から見た行き先の所得", 1e-9); Is(plain / 2, Job(20, 40, 0), "先月が半分なら半分", 1e-9);
     }
 
-    private static double MerchantExit(double last, double now, double debt, double workerLast = 10, double workerNow = 10)
+    private static double MerchantExit(double last, double now, double debt, double workerLast = 10, double workerNow = 10) => MerchantExitTo(last, now, debt, workerLast, workerNow).Out;
+
+    private static (double Out, double ToMiddle) MerchantExitTo(double last, double now, double debt, double workerLast = 10, double workerNow = 10)
     {
         var (w, r) = Society(r =>
         {
@@ -359,8 +361,18 @@ public class MerchantBillTests
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
         c.UpperFallRatePerQuarter = off; c.PettyEntryRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
-        Meritocracy.Step(w, c);
-        return 10 - r.Pops[r.MerchantPopIndex].Size;
+        double Middle() { double s = 0; for (int i = 0; i < r.Pops.Count; i++) if (i != r.MerchantPopIndex && Meritocracy.ClassOf(r, i) == 1) s += r.Pops[i].Size; return s; }
+        double m0 = Middle(); Meritocracy.Step(w, c);
+        return (10 - r.Pops[r.MerchantPopIndex].Size, Middle() - m0);
+    }
+
+    /// <summary>職を出た商人は、元の稼ぎの 1.5 倍を超える同じ段の職（盤では 1 人 10）が在ればそこへ入る。元の稼ぎは先月の手取り 1＝線 1.5。今月の売り上げ 37 で読む変異は線 55.5＝同じ段へ入る人は 0（全員が下の段へ落ちる）。</summary>
+    [Fact]
+    public void G9_職を出た商人の元の稼ぎも先月の手取りで読む()
+    {
+        var (o, mid) = MerchantExitTo(10, 400, 30);
+        Is(0.1, o, "商人の出", 1e-6);
+        Assert.True(mid > 0.01, $"同じ段の職へ入れない（{mid}）＝元の稼ぎを今月の売り上げで読んでいる");   // 入る人数は席の門（識字・学び・教育法）で出の一部だけになる
     }
 
     /// <summary>労働者 10 人の稼ぎ 10＝点 1.5。商人 10 人の先月の手取りを変え、今月の売り上げはいつも 400。出＝率 0.03×(1−x)×10。</summary>
