@@ -237,7 +237,6 @@ public sealed partial class InternationalMarket
             Rev = [], RevX = [], ExpReg = [], PotNew = [], CapLeft = [], LpOf = [], Left = [], CandD = [], CandK = [], CandF = [], PendLB = [];
         public List<Pop>?[] PayerOf = [];
         public List<Pop>?[] ShipOwners = [];
-        public bool[] Bill = [];
         public Pop?[] PortOwner = [];
         public Market[] MktOf = [];
         public double[] RailFrac = [], RailRecv = [], RailTgtN = [], RailEvenN = [], RailPotN = [];
@@ -694,17 +693,16 @@ public sealed partial class InternationalMarket
         int[] pendS = sc.PendS; double[] pendLB = sc.PendLB;
         var payerOf = ClearScratch.FitZero(ref sc.PayerOf, tc);
         var budget = ClearScratch.FitZero(ref sc.Budget, tc);
-        var bill = ClearScratch.FitZero(ref sc.Bill, tc);
         PrepNations(nations, BudgetOf); void BudgetOf(int i) { for (int t2 = rowOff[i]; t2 < rowOff[i + 1]; t2++)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
         {
-            var r2 = tr[t2].r; bool ins2 = Instruments.On;
+            var r2 = tr[t2].r; bool ins2 = Instruments.On; var merchPay = r2.MerchantPop; double merchBack = 0;   // (2237) 商人がこの清算の頭で返した額。返した荷の代金はその月の稼ぎから引く（借りの出どころは荷の代金だけ＝誰が返しても仕入れ値・売り上げと同じ月）
             var w2 = nations[tr[t2].nation].World;
             foreach (var p2 in r2.Pops)
-                if (p2.Debt.Value > 0) { double back = Math.Min(p2.Debt.Value, Math.Max(0, p2.Savings.Value)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); if (ins2) Instruments.CearnBillSettle(r2, p2, debt0 - p2.Debt.Value); } }
-            if (r2.MerchantPop is { } merchPay) { payerOf[t2] = [merchPay]; bill[t2] = !(merchPay.Debt.Value > 0); }
-            else if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops;
-            if (payerOf[t2] is { } pl) foreach (var p2 in pl) budget[t2] += Math.Max(0, p2.Savings.Value);
-            if (bill[t2]) budget[t2] = double.PositiveInfinity; if (ins2) Instruments.CearnImportHead(r2);
+                if (p2.Debt.Value > 0) { double back = p2.BillDue; if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } }
+            // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば今返した額まで（借りは増えない）。商人の添字が無い州は州の人の貯蓄で払う
+            if (merchPay is not null) { payerOf[t2] = [merchPay]; budget[t2] = merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity; }
+            else { if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops; foreach (var p2 in r2.Pops) budget[t2] += Math.Max(0, p2.Savings.Value); }
+            if (ins2) Instruments.CearnImportHead(r2, budget[t2]);
         } }
         var payHouse = ClearScratch.FitZero(ref sc.PayHouse, tc);
         var portOwner = ClearScratch.FitZero(ref sc.PortOwner, tc);
@@ -1203,11 +1201,8 @@ public sealed partial class InternationalMarket
         for (int t = 0; t < tc; t++)
         {
             var w0 = nations[tr[t].nation].World; if (Instruments.On) Instruments.CearnImportPayRegion(tr[t].r);
-            if (bill[t] && payerOf[t] is [var mer])
-            {
-                double due = payTariff[t] + payHouse[t], have = Math.Max(0, mer.Savings.Value);
-                if (due > have) Bank.Lend(w0, mer, due - have);
-            }
+            double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
+            if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);
             if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
             if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
         }

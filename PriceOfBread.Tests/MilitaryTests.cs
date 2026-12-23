@@ -1780,18 +1780,18 @@ public class MilitaryTests
         Assert.NotNull(src);
         var f = typeof(Meritocracy).GetMethod("JobIncome", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         double got = (double)f.Invoke(null, [s, src])!;
-        double expect = Math.Max(0, s.EarnedPerMonth.Value) / s.Size * (Military.WorkingAdults(src!) / src!.Size);
+        double expect = Math.Max(0, s.LastEarnedPerMonth.Value) / s.Size * (Military.WorkingAdults(src!) / src!.Size);
         Assert.True(expect > 0, "前提が崩れた：兵士の所得が0");
         Assert.Equal(expect, got, 12);
         // ★(161)：送り手が兵士のとき民間の職は働き手1人あたり（世帯の所得÷働き盛り）を送り手の世帯の1人あたりへ直す（兵士 POP の働き盛り÷頭数）＝同じ規則（旧＝頭数あたりのまま＝片向き）
         // (2114) c317hj ㉜ の改め：民間の職の所得は〈現金＋自給の値〉（Meritocracy.LivingIncomePerHead と同じ定義・それぞれ 0 以下を 0）。自給の値を盤面に置いて新しい規則の式で期待する。
         src.SubsistenceValuePerMonth = new MoneyPerMonth(0.7 * src.Size);
-        double srcE = src.EarnedPerMonth.Value, srcS = src.SubsistenceValuePerMonth.Value;
+        double srcE = src.LastEarnedPerMonth.Value, srcS = src.SubsistenceValuePerMonth.Value;
         Assert.True(srcS > 0, "前提が崩れた：送り手でない農民の自給の値が 0");
         Assert.Equal(((srcE > 0 ? srcE : 0.0) + (srcS > 0 ? srcS : 0.0)) / Military.WorkingAdults(src) * (Military.WorkingAdults(s) / s.Size), (double)f.Invoke(null, [src, s])!, 12);
         Pop? other = null; foreach (var p in r.Pops) if (!p.IsSoldier && p.ClassId == w.Coef.SoldierRecruitClassB) { other = p; break; }
         Assert.NotNull(other);
-        Assert.Equal(Math.Max(0, other!.EarnedPerMonth.Value) / other.Size, (double)f.Invoke(null, [other, src])!, 12);   // 民間どうしは頭数あたりのまま
+        Assert.Equal(Math.Max(0, other!.LastEarnedPerMonth.Value) / other.Size, (double)f.Invoke(null, [other, src])!, 12);   // 民間どうしは頭数あたりのまま
     }
 
     private static readonly System.Reflection.MethodInfo RouteViaPoolM =
@@ -1827,12 +1827,12 @@ public class MilitaryTests
             {
                 var p = r.Pops[i];
                 p.UnemploymentRate = new Share(0);   // 空き（1−失業）を1に
-                if (!p.IsSoldier && Meritocracy.ClassOf(r, i) == 0 && !ReferenceEquals(p, farm) && !ReferenceEquals(p, work)) p.EarnedPerMonth = new MoneyPerMonth(0);   // 他の下流の職は候補にならない
+                if (!p.IsSoldier && Meritocracy.ClassOf(r, i) == 0 && !ReferenceEquals(p, farm) && !ReferenceEquals(p, work)) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0);   // 他の下流の職は候補にならない
             }
-            farm.EarnedPerMonth = new MoneyPerMonth(1.2 * Military.WorkingAdults(farm));   // 働き手1人あたり 1.2
+            farm.EarnedPerMonth = farm.LastEarnedPerMonth = new MoneyPerMonth(1.2 * Military.WorkingAdults(farm));   // 働き手1人あたり 1.2
             farm.SubsistenceValuePerMonth = new MoneyPerMonth(0); work!.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // (2114) c317hj 前提の置き換え：自給の値も 0（所得＝現金＋自給の値の下でも文の所得の数のまま）
-            work!.EarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));  // 働き手1人あたり 1.0
-            s.EarnedPerMonth = new MoneyPerMonth(soldierEarnedPerHead * s.Size);
+            work!.EarnedPerMonth = work.LastEarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));  // 働き手1人あたり 1.0
+            s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(soldierEarnedPerHead * s.Size);
             Assert.True(work.EarnedPerMonth / work.Size > farm.EarnedPerMonth / farm.Size, "前提が崩れた：頭数あたりでは都市労働者が上（順位が逆になる盤面）");
             double flow = 0.1 * s.Size, f0 = farm.Size, w0 = work.Size, pop0 = r.SumPopulation(), vac = 0;
             object[] args = [r, w, 0.5, 1.0, s, 0, flow, 1.0, 1.0, c, vac, true];

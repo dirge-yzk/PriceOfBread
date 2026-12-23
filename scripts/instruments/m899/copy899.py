@@ -16,7 +16,7 @@ for p in sorted(glob.glob(f'{W}/r893_work/selftest/*.txt')):
     add(p, f'measurements/m893_20261106/selftest/{os.path.basename(p)}')
 add(f'{W}/r893_work/plan.txt', 'measurements/m893_20261106/plan.txt')
 add(f'{W}/r893_work/README.txt', 'measurements/m893_20261106/README_r893.txt')
-for f in ['debt897.py', 'debt897b.py', 'debt897c.py', 'debt897d.py']:
+for f in ['debt897.py', 'debt897b.py', 'debt897d.py']:
     add(f'{W}/r897_work/{f}', f'scripts/instruments/r897/{f}')
 for f in ['debt897.txt', 'out_M.txt', 'out_N.txt', 'out_b.txt', 'out_c.txt', 'out_d.txt', 'plan.txt']:
     add(f'{W}/r897_work/{f}', f'measurements/m897_20261106/{f}')

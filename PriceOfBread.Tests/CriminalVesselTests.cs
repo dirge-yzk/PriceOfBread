@@ -228,10 +228,10 @@ public class CriminalVesselTests
             w.Coef.JobPoolTemperature = temperature;   // 0 以下は Eps へ置き換わる（(1200) の後は softmax の 1 本・ほぼ最良の 1 つへ寄る）・正＝softmax（行き先の除外はどちらにも要る）
             var r = w.Regions[0];
             var crim = Plant(r, 14, size: 1000);
-            crim.EarnedPerMonth = new MoneyPerMonth(1e9);
+            crim.EarnedPerMonth = crim.LastEarnedPerMonth = new MoneyPerMonth(1e9);   // 転職の比べは先月の手取りを読む〔(2237)〕＝盤は先月も同じ値に置く
             r.CriminalPopIndex = criminalIndexMode >= 0 ? r.Pops.Count - 1 : -1;
             var src = r.Pops[r.Pops.FindIndex(x => x.ClassId == PopClass.Peasant)];
-            src.EarnedPerMonth = new MoneyPerMonth(1.0);
+            src.EarnedPerMonth = src.LastEarnedPerMonth = new MoneyPerMonth(1.0);
             double s0 = crim.Size;
             double vac = 0;
             object?[] args = [r, w, 1.0, 1.0, src, 0, 50.0, 1.0, 0.0, w.Coef, vac, forced];

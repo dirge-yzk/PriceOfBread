@@ -1,0 +1,252 @@
+(2237) c346mn 突然変異。1 回目＝木 992c4bfed（35 変異と対照＋着手前の木 3a4c562c9）。N5 が緑・h は予言と別の試験が赤（追記 1 (b)）→ 試験を足し予言を書き直して、木 8912476ad で mu0・N5・h を回し直した（2 回目・下）。ほかの変異の本体の字は 2 つの木で同じ。
+
+== 1 回目
+突然変異	予言の赤（必ず含む）	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	緑（対照）	0	成功!   -失敗:     0、合格:   160、スキップ:     0、合計:   160、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
+N1 清算で稼ぎから引かない	MerchantBillTests.G8_ MerchantBillTests.G10_	はい	4	失敗!   -失敗:     4、合格:   156、スキップ:     0、合計:   160、期間: 33 s - PriceOfBread.Tests.dll (net10.0)
+N2 新しい荷も引く	MerchantBillTests.G8_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
+N3 商人の返しだけ引く	MerchantBillTests.G8_荷の借りを継いだ	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 41 s - PriceOfBread.Tests.dll (net10.0)
+N4 返し残しも引く	MerchantBillTests.G8_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 44 s - PriceOfBread.Tests.dll (net10.0)
+N5 BillDue を貯蓄で切らない	MerchantBillTests.G2_ MerchantBillTests.G8_	★緑	0	成功!   -失敗:     0、合格:   160、スキップ:     0、合計:   160、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+N6 入りと出の x を今月の額面で読む（指示の①）	MerchantBillTests.G9_ MerchantBillTests.G11_増えて	はい	5	失敗!   -失敗:     5、合格:   155、スキップ:     0、合計:   160、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+N7 出し手の稼ぎを今月の額面で読む	MerchantBillTests.G9_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
+N8 転職の比べ（元の職）を今月の額面で読む	MerchantBillTests.G9_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
+N9 転職の比べ（兵から見た行き先）を今月の額面で読む	MerchantBillTests.G9_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+N10 奢侈の買う側で借りをもう 1 度引く	LuxuryIncomeTests.	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 37 s - PriceOfBread.Tests.dll (net10.0)
+N11 世界の平均で借りをもう 1 度引く	LuxuryIncomeTests.	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 43 s - PriceOfBread.Tests.dll (net10.0)
+N12 BillDue を逆に足す	MerchantBillTests.G9_上の層	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+N13（＝g）上の層の物差しを額面で読む	MerchantBillTests.G9_上の層	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
+a 出し手の稼ぎを今月の手取りで読む	MerchantBillTests.G9_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+b 転職の比べ（元の職）を今月の手取りで読む	MerchantBillTests.G9_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+c 転職の比べ（兵から見た行き先）を今月の手取りで読む	MerchantBillTests.G9_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+c1 転職の比べ（行き先）を今月の手取りで読む	MerchantBillTests.G9_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+d 入りと出の x を今月の手取りで読む	MerchantBillTests.G9_ MerchantBillTests.G11_増えて	はい	6	失敗!   -失敗:     6、合格:   154、スキップ:     0、合計:   160、期間: 35 s - PriceOfBread.Tests.dll (net10.0)
+e 先月の欄から借りをもう 1 度引く	MerchantBillTests.G9_	はい	7	失敗!   -失敗:     7、合格:   153、スキップ:     0、合計:   160、期間: 36 s - PriceOfBread.Tests.dll (net10.0)
+h 計器 merch_s だけ今月の欄を読む	MerchInstrumentTests.	いいえ：足りない MerchInstrumentTests.	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+i 農村と都市の比べで農村だけ先月を読む	FamineGateReturnsRuralTests.	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 51 s - PriceOfBread.Tests.dll (net10.0)
+mu1 貯蓄を先に払う形へ戻す	MerchantBillTests.G1_ MerchantBillTests.G2_ MerchantBillTests.G3_ MerchantBillTests.G7_ MerchantBillTests.G11_食	はい	8	失敗!   -失敗:     8、合格:   152、スキップ:     0、合計:   160、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+mu2 枠をいつも上限なし（指示の③）	MerchantBillTests.G2_ MerchantBillTests.G3_ MerchantBillTests.G6_ MerchantBillTests.G11_食	はい	4	失敗!   -失敗:     4、合格:   156、スキップ:     0、合計:   160、期間: 54 s - PriceOfBread.Tests.dll (net10.0)
+mu3 枠を〈返し残せば 0〉（指示の②）	MerchantBillTests.G2_ MerchantBillTests.G3_ MerchantBillTests.G6_ MerchantBillTests.G11_食	はい	5	失敗!   -失敗:     5、合格:   155、スキップ:     0、合計:   160、期間: 41 s - PriceOfBread.Tests.dll (net10.0)
+mu4 貸す額を荷の 0.99 倍	MerchantBillTests.G1_ MerchantBillTests.G2_ MerchantBillTests.G3_ MerchantBillTests.G4_ MerchantBillTests.G6_ MerchantBillTests.G7_ MerchantBillTests.G8_ MerchantBillTests.G11_食	はい	10	失敗!   -失敗:    10、合格:   150、スキップ:     0、合計:   160、期間: 44 s - PriceOfBread.Tests.dll (net10.0)
+mu5 1 人の資産を貯蓄だけで読む	MerchantBillTests.G5_	はい	4	失敗!   -失敗:     4、合格:   156、スキップ:     0、合計:   160、期間: 41 s - PriceOfBread.Tests.dll (net10.0)
+mu6 平均の側だけ貯蓄の総額で読む	MerchantBillTests.G5_	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 43 s - PriceOfBread.Tests.dll (net10.0)
+mu7 計器の枠を貯蓄のままにする	MerchantBillTests.G6_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 41 s - PriceOfBread.Tests.dll (net10.0)
+mu8 昇りの相手（資本家）だけ貯蓄で読む	MerchantBillTests.G5_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+mu9 計器 merch_s の平均を貯蓄で読む	MerchantBillTests.G6_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+mu10 聖職者の貧しさの 0 の守りを外す	MerchantBillTests.G5_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 43 s - PriceOfBread.Tests.dll (net10.0)
+mu11 計器 merch_s の末尾の列を貯蓄で読む	MerchantBillTests.G6_	はい	1	失敗!   -失敗:     1、合格:   159、スキップ:     0、合計:   160、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+R1 作業欄 Bill を戻す（指示の④）	RetiredNameRosterTests.	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+R2 旧の規則の予算の欄と列を戻す	RetiredNameRosterTests.	はい	3	失敗!   -失敗:     3、合格:   157、スキップ:     0、合計:   160、期間: 33 s - PriceOfBread.Tests.dll (net10.0)
+L1 所得 0 以下の奢侈の倍率を 1 へ戻す	LuxuryIncomeTests.	はい	2	失敗!   -失敗:     2、合格:   158、スキップ:     0、合計:   160、期間: 36 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前のコミット（何もしない実装）	MerchantBillTests.G1_ MerchantBillTests.G2_ MerchantBillTests.G3_ MerchantBillTests.G5_ MerchantBillTests.G6_ MerchantBillTests.G7_ MerchantBillTests.G8_ MerchantBillTests.G9_ MerchantBillTests.G10_ MerchantBillTests.G11_増えて MerchantBillTests.G11_食 LuxuryIncomeTests. RetiredNameRosterTests.	はい	29	失敗!   -失敗:    29、合格:    25、スキップ:     0、合計:    54、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## N1 清算で稼ぎから引かない
+MerchantBillTests.G10_次の月に税と主食が読む稼ぎは手取りで赤字の月の所得税は0｜翌月に読む稼ぎ：手の数 4・実際 14
+MerchantBillTests.G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない｜2 月目の手取り：手の数 4・実際 14
+MerchantBillTests.G8_荷の借りを継いだ人が返しても同じだけ引く｜9 を稼ぎ 3 を返した労働者：手の数 6・実際 9
+MerchantBillTests.G8_返し残した分は返した月に引く_赤字の月は負になる｜2 を稼ぎ 4 を返した月（残った 6 も引く変異は −8）：手の数 -2・実際 2
+
+## N2 新しい荷も引く
+MerchantBillTests.G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない｜1 月目（返す物が無い）：手の数 0・実際 -10
+
+## N3 商人の返しだけ引く
+MerchantBillTests.G8_荷の借りを継いだ人が返しても同じだけ引く｜9 を稼ぎ 3 を返した労働者：手の数 6・実際 9
+
+## N4 返し残しも引く
+MerchantBillTests.G8_返し残した分は返した月に引く_赤字の月は負になる｜2 を稼ぎ 4 を返した月（残った 6 も引く変異は −8）：手の数 -2・実際 -8
+
+## N5 BillDue を貯蓄で切らない
+
+## N6 入りと出の x を今月の額面で読む（指示の①）
+MerchantBillTests.G11_増えて1人の稼ぎが薄まった商人は職を出る(merchants: 20, exit: 0.20000000000000001)｜商人の出：手の数 0.2・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: -60, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 10, exit: 0.10000000000000001)｜商人の出：手の数 0.1・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 9.9999999999999995E-07, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜商人の出：手の数 0.1・実際 0
+
+## N7 出し手の稼ぎを今月の額面で読む
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G9_比べる相手の労働者の稼ぎも清算まで済んだ先月の物で読む｜労働者の今月だけ 40（今月で読む変異は 0.25）：手の数 0.1・実際 0.25
+
+## N8 転職の比べ（元の職）を今月の額面で読む
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜同じ段の職へ入れない（0）＝元の稼ぎを今月の売り上げで読んでいる
+
+## N9 転職の比べ（兵から見た行き先）を今月の額面で読む
+MerchantBillTests.G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り｜兵から見た行き先の所得：手の数 7.338196085536367・実際 18.345490213840918
+MilitaryTests.兵士の席の所得は送り手の世帯の1人あたりへ直して比べる｜Assert.Equal() Failure: Values are not within 12 decimal places
+
+## N10 奢侈の買う側で借りをもう 1 度引く
+LuxuryIncomeTests.荷の借りがある人の奢侈は_手取りだけで決まる_借りをもう1度引かない｜Assert.Equal() Failure: Values are not within 9 decimal places
+
+## N11 世界の平均で借りをもう 1 度引く
+LuxuryIncomeTests.世界の1人あたり実質所得は_手取りをそのまま足し借りをもう1度引かない_手の算術｜Assert.Equal() Failure: Values are not within 12 decimal places
+
+## N12 BillDue を逆に足す
+MerchantBillTests.G5_借りと貯蓄が同じだけ増えても資産で決まる出入りは変わらない｜層 0 の人数（純資産は同じ）：手の数 9.80003470118244・実際 9.80003466653691
+MerchantBillTests.G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない｜資本家の残り（手取り 100・純資産 20 は同じ）：手の数 9.804166666666667・実際 9.80189393939394
+
+## N13（＝g）上の層の物差しを額面で読む
+MerchantBillTests.G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない｜資本家の残り（手取り 100・純資産 20 は同じ）：手の数 9.804166666666667・実際 9.802604166666667
+
+## a 出し手の稼ぎを今月の手取りで読む
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G9_比べる相手の労働者の稼ぎも清算まで済んだ先月の物で読む｜労働者の今月だけ 40（今月で読む変異は 0.25）：手の数 0.1・実際 0.25
+
+## b 転職の比べ（元の職）を今月の手取りで読む
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜同じ段の職へ入れない（0）＝元の稼ぎを今月の売り上げで読んでいる
+
+## c 転職の比べ（兵から見た行き先）を今月の手取りで読む
+MerchantBillTests.G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り｜先月が半分なら半分：手の数 3.6690980427681836・実際 7.338196085536367
+MilitaryTests.兵士の席の所得は送り手の世帯の1人あたりへ直して比べる｜Assert.Equal() Failure: Values are not within 12 decimal places
+
+## c1 転職の比べ（行き先）を今月の手取りで読む
+MerchantBillTests.G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り｜今月の額面だけ大きい：手の数 4・実際 70
+MilitaryTests.兵士の席の所得は送り手の世帯の1人あたりへ直して比べる｜Assert.Equal() Failure: Values are not within 12 decimal places
+
+## d 入りと出の x を今月の手取りで読む
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G11_増えて1人の稼ぎが薄まった商人は職を出る(merchants: 20, exit: 0.20000000000000001)｜商人の出：手の数 0.2・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: -60, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 10, exit: 0.10000000000000001)｜商人の出：手の数 0.1・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 9.9999999999999995E-07, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜商人の出：手の数 0.1・実際 0
+
+## e 先月の欄から借りをもう 1 度引く
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G11_増えて1人の稼ぎが薄まった商人は職を出る(merchants: 10, exit: 0)｜商人の出：手の数 0・実際 0.29999999999999893
+MerchantBillTests.G11_増えて1人の稼ぎが薄まった商人は職を出る(merchants: 20, exit: 0.20000000000000001)｜商人の出：手の数 0.2・実際 0.5999999999999979
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 10, exit: 0.10000000000000001)｜商人の出：手の数 0.1・実際 0.29999999999999893
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 40, exit: 0)｜商人の出：手の数 0・実際 0.10000000000000142
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜商人の出：手の数 0.1・実際 0.29999999999999893
+MerchantBillTests.G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り｜今月の売り上げ 100・借り 60 は読まない：手の数 4・実際 0
+
+## h 計器 merch_s だけ今月の欄を読む
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+
+## i 農村と都市の比べで農村だけ先月を読む
+FamineGateReturnsRuralTests.飢えの門が掛かりgが負なら都市から農村へ_Mobility掛けるg掛ける都市の規模｜Assert.Equal() Failure: Values are not within 9 decimal places
+
+## mu1 貯蓄を先に払う形へ戻す
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 3, fill: 0.83799999999999997, load: 360, left: 0)｜36 か月の食の充足：手の数 0.838・実際 0.7453703703703703
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 6, fill: 0.36059999999999998, load: 335, left: 17)｜36 か月の食の充足：手の数 0.3606・実際 0.37962962962962954
+MerchantBillTests.G1_荷が倍になった翌月も商人の食費が残る｜1 回目の決済の後の貯蓄：手の数 16・実際 5.999999999999999
+MerchantBillTests.G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない｜返した残りの貯蓄：手の数 2・実際 0
+MerchantBillTests.G3_ずっと損をする商人の借りは最初の荷を超えて膨らまない｜借りの山：手の数 10・実際 7.500000000000001
+MerchantBillTests.G3_荷が4倍の月に大損しても輸入は止まらず食が戻る｜36 か月の食の充足：手の数 0.83796・実際 0.7453703703703703
+MerchantBillTests.G7_荷が倍になった翌月に商人は本体の市場で食を買える｜倍の荷を買った翌月の食の充足：手の数 1・実際 0
+MerchantBillTests.G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない｜2 月目の手取り：手の数 4・実際 14
+
+## mu2 枠をいつも上限なし（指示の③）
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 6, fill: 0.36059999999999998, load: 335, left: 17)｜36 か月の食の充足：手の数 0.3606・実際 0.42592592592592593
+MerchantBillTests.G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない｜4 を返して 6 が残る月の荷：手の数 4・実際 100
+MerchantBillTests.G3_ずっと損をする商人の借りは最初の荷を超えて膨らまない｜借りの山：手の数 10・実際 132.49999999999991
+MerchantBillTests.G6_計器の枠は本体の枠と同じで超過は0｜枠の列：手の数 4・実際 Infinity
+
+## mu3 枠を〈返し残せば 0〉（指示の②）
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 6, fill: 0.36059999999999998, load: 335, left: 17)｜36 か月の食の充足：手の数 0.3606・実際 0.15046296296296297
+MerchantBillTests.G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない｜4 を返して 6 が残る月の荷：手の数 4・実際 0
+MerchantBillTests.G3_ずっと損をする商人の借りは最初の荷を超えて膨らまない｜荷の計：手の数 66.9・実際 50
+MerchantBillTests.G3_荷が4倍の月に大損しても輸入は止まらず食が戻る｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G6_計器の枠は本体の枠と同じで超過は0｜枠の列：手の数 4・実際 0
+
+## mu4 貸す額を荷の 0.99 倍
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 3, fill: 0.83799999999999997, load: 360, left: 0)｜36 か月の食の充足：手の数 0.838・実際 0.8433875794986908
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 6, fill: 0.36059999999999998, load: 335, left: 17)｜36 か月の食の充足：手の数 0.3606・実際 0.3588952020202022
+MerchantBillTests.G1_荷が倍になった翌月も商人の食費が残る｜1 回目の荷の代金：手の数 10・実際 10.1010101010101
+MerchantBillTests.G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない｜4 を返して 6 が残る月の荷：手の数 4・実際 3.9599999999999995
+MerchantBillTests.G3_ずっと損をする商人の借りは最初の荷を超えて膨らまない｜荷の計：手の数 66.9・実際 65.76797589790921
+MerchantBillTests.G3_荷が4倍の月に大損しても輸入は止まらず食が戻る｜36 か月の食の充足：手の数 0.83796・実際 0.8359053497942387
+MerchantBillTests.G4_売り手と関税と運賃と港は元手に依らず全額を受け取り与信は借りの和と同じ｜貯蓄−借り の減り（元手 0 と 100）：手の数 10.092599153934113・実際 10
+MerchantBillTests.G6_計器の枠は本体の枠と同じで超過は0｜清算ごとの超過の最大：手の数 0・実際 -0.04000000000000007
+MerchantBillTests.G7_荷が倍になった翌月に商人は本体の市場で食を買える｜荷の代金：手の数 20・実際 20.2020202020202
+MerchantBillTests.G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない｜2 月目の貯蓄（16＋14−10）：手の数 20・実際 19.696969696969695
+
+## mu5 1 人の資産を貯蓄だけで読む
+MerchantBillTests.G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ｜貯蓄 2・借り 50 の聖職者 10 の残り：手の数 9・実際 9.127450980392156
+MerchantBillTests.G5_借りと貯蓄が同じだけ増えても資産で決まる出入りは変わらない｜層 0 の人数（純資産は同じ）：手の数 9.80003470118244・実際 9.80010410354732
+MerchantBillTests.G5_労働者の借りた分は元手に数えない｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない｜資本家の残り（手取り 100・純資産 20 は同じ）：手の数 9.804166666666667・実際 9.816666666666666
+
+## mu6 平均の側だけ貯蓄の総額で読む
+MerchantBillTests.G5_借りと貯蓄が同じだけ増えても資産で決まる出入りは変わらない｜層 0 の人数（純資産は同じ）：手の数 9.80003470118244・実際 9.800034663582995
+MerchantBillTests.G5_州の平均は商人の次の返しの分を数えない｜1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている
+
+## mu7 計器の枠を貯蓄のままにする
+MerchantBillTests.G6_計器の枠は本体の枠と同じで超過は0｜枠の列：手の数 4・実際 0
+
+## mu8 昇りの相手（資本家）だけ貯蓄で読む
+MerchantBillTests.G5_借りと貯蓄が同じだけ増えても資産で決まる出入りは変わらない｜層 1 の人数（純資産は同じ）：手の数 10.003086385502737・実際 9.977469649607128
+
+## mu9 計器 merch_s の平均を貯蓄で読む
+MerchantBillTests.G6_計器の州の平均は純資産を読む｜州の平均（商人の純資産 17・ほかも 17）：手の数 17・実際 23.384615384615383
+
+## mu10 聖職者の貧しさの 0 の守りを外す
+MerchantBillTests.G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ｜貯蓄 2・借り 50 の聖職者 10 の残り：手の数 9・実際 5.9411764705882355
+
+## mu11 計器 merch_s の末尾の列を貯蓄で読む
+MerchantBillTests.G6_計器の州の平均は純資産を読む｜Assert.Equal() Failure: Collections differ
+
+## R1 作業欄 Bill を戻す（指示の④）
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり｜DeletedMn2237|SimCore|BilateralMarket.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+RetiredNameRosterTests.手形の州の表と旧の規則の予算の欄と列が戻っていない｜Assert.Empty() Failure: Collection was not empty
+
+## R2 旧の規則の予算の欄と列を戻す
+MerchInstrumentTests.実走の行は全ての州であり格が複数ある｜Assert.Equal() Failure: Values differ
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり｜DeletedMn2237|SimCore|Instruments/InstrumentsCearn.cs: 2 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+RetiredNameRosterTests.手形の州の表と旧の規則の予算の欄と列が戻っていない｜Assert.Empty() Failure: Collection was not empty
+
+## L1 所得 0 以下の奢侈の倍率を 1 へ戻す
+LuxuryIncomeTests.所得が0以下の人は奢侈品も使用人も欲しがらない_小さい正の所得の先とつながる(peasantR: -5, lux: 0, service: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LuxuryIncomeTests.所得が0以下の人は奢侈品も使用人も欲しがらない_小さい正の所得の先とつながる(peasantR: 0, lux: 0, service: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places
+
+## muold 着手前のコミット（何もしない実装）
+LuxuryIncomeTests.所得が0以下の人は奢侈品も使用人も欲しがらない_小さい正の所得の先とつながる(peasantR: -5, lux: 0, service: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LuxuryIncomeTests.所得が0以下の人は奢侈品も使用人も欲しがらない_小さい正の所得の先とつながる(peasantR: 0, lux: 0, service: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places
+MerchantBillTests.G10_次の月に税と主食が読む稼ぎは手取りで赤字の月の所得税は0｜翌月に読む稼ぎ：手の数 4・実際 14
+MerchantBillTests.G11_増えて1人の稼ぎが薄まった商人は職を出る(merchants: 20, exit: 0.20000000000000001)｜商人の出：手の数 0.2・実際 0
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 3, fill: 0.83799999999999997, load: 360, left: 0)｜36 か月の食の充足：手の数 0.838・実際 0.7453703703703703
+MerchantBillTests.G11_食の必要が2倍の商人は返し残しの月に返した額だけ荷を買う(need: 6, fill: 0.36059999999999998, load: 335, left: 17)｜36 か月の食の充足：手の数 0.3606・実際 0.37962962962962954
+MerchantBillTests.G1_荷が倍になった翌月も商人の食費が残る｜1 回目の決済の後の貯蓄：手の数 16・実際 5.999999999999999
+MerchantBillTests.G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない｜4 を返して 6 が残る月の荷：手の数 4・実際 0
+MerchantBillTests.G3_ずっと損をする商人の借りは最初の荷を超えて膨らまない｜借りの山：手の数 10・実際 9.500000000000002
+MerchantBillTests.G3_荷が4倍の月に大損しても輸入は止まらず食が戻る｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ｜貯蓄 2・借り 50 の聖職者 10 の残り：手の数 9・実際 9.12621359223301
+MerchantBillTests.G5_借りと貯蓄が同じだけ増えても資産で決まる出入りは変わらない｜層 0 の人数（純資産は同じ）：手の数 9.80003470118244・実際 9.800103990748983
+MerchantBillTests.G5_労働者の借りた分は元手に数えない｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G5_州の平均は商人の次の返しの分を数えない｜1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている
+MerchantBillTests.G6_計器の州の平均は純資産を読む｜州の平均（商人の純資産 17・ほかも 17）：手の数 17・実際 23.384615384615383
+MerchantBillTests.G6_計器の枠は本体の枠と同じで超過は0｜枠の列：手の数 4・実際 0
+MerchantBillTests.G7_荷が倍になった翌月に商人は本体の市場で食を買える｜倍の荷を買った翌月の食の充足：手の数 1・実際 0
+MerchantBillTests.G8_商人の稼ぎは返した荷の代金を引いた手取りになり貯蓄からは2度引かない｜2 月目の手取り：手の数 4・実際 14
+MerchantBillTests.G8_荷の借りを継いだ人が返しても同じだけ引く｜9 を稼ぎ 3 を返した労働者：手の数 6・実際 9
+MerchantBillTests.G8_返し残した分は返した月に引く_赤字の月は負になる｜2 を稼ぎ 4 を返した月（残った 6 も引く変異は −8）：手の数 -2・実際 2
+MerchantBillTests.G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない｜資本家の残り（手取り 100・純資産 20 は同じ）：手の数 9.804166666666667・実際 9.810416666666667
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: -60, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 10, exit: 0.10000000000000001)｜商人の出：手の数 0.1・実際 0
+MerchantBillTests.G9_先月の手取りが労働者に届かない商人は職を出る(last: 9.9999999999999995E-07, exit: 0.29999999999999999)｜商人の出：手の数 0.3・実際 0
+MerchantBillTests.G9_比べる相手の労働者の稼ぎも清算まで済んだ先月の物で読む｜労働者の今月だけ 40（今月で読む変異は 0.25）：手の数 0.1・実際 0.25
+MerchantBillTests.G9_職を出た商人の元の稼ぎも先月の手取りで読む｜商人の出：手の数 0.1・実際 0
+MerchantBillTests.G9_転職の比べが読む1人の所得は清算まで済んだ先月の手取り｜今月の売り上げ 100・借り 60 は読まない：手の数 4・実際 10
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり｜DeletedMn2237|SimCore|BilateralMarket.cs: 2 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+RetiredNameRosterTests.手形の州の表と旧の規則の予算の欄と列が戻っていない｜Assert.Empty() Failure: Collection was not empty
+
+
+== 2 回目
+突然変異	予言の赤（必ず含む）	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	緑（対照）	0	成功!   -失敗:     0、合格:   164、スキップ:     0、合計:   164、期間: 41 s - PriceOfBread.Tests.dll (net10.0)
+N5 BillDue を貯蓄で切らない	MerchantBillTests.G8_この後返す額	はい	2	失敗!   -失敗:     2、合格:   162、スキップ:     0、合計:   164、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+h 計器 merch_s だけ今月の欄を読む	ClearingFillInstrumentTests.T4b_	はい	1	失敗!   -失敗:     1、合格:   163、スキップ:     0、合計:   164、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## N5 BillDue を貯蓄で切らない
+MerchantBillTests.G8_この後返す額は借りと貯蓄の小さい方(savings: -5, debt: 60, due: 0)｜Assert.Equal() Failure: Values differ
+MerchantBillTests.G8_この後返す額は借りと貯蓄の小さい方(savings: 20, debt: 60, due: 20)｜Assert.Equal() Failure: Values differ
+
+## h 計器 merch_s だけ今月の欄を読む
+ClearingFillInstrumentTests.T4b_実走のmerch_sの末尾の列は整合する｜Assert.Equal() Failure: Values differ
+

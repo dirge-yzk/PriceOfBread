@@ -31,10 +31,10 @@ public class ColonyPettyEntryTests
         r.Pops[r.MerchantPopIndex].Size = merchantSize;
         r.Pops[r.ArtisanPopIndex].Size = artisanSize;
         r.Pops[r.MeritToIndex].Size = meritToSize;
-        r.Pops[r.MeritFromIndex].EarnedPerMonth = new MoneyPerMonth(10);
-        r.Pops[r.MerchantPopIndex].EarnedPerMonth = new MoneyPerMonth(100);
-        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = new MoneyPerMonth(100);
-        r.Pops[r.MeritToIndex].EarnedPerMonth = new MoneyPerMonth(1000);
+        r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
+        r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
+        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
+        r.Pops[r.MeritToIndex].EarnedPerMonth = r.Pops[r.MeritToIndex].LastEarnedPerMonth = new MoneyPerMonth(1000);
         w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate);
         return (w, r);
     }

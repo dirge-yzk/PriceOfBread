@@ -14,7 +14,7 @@ public static partial class Instruments
         + "belowSelfCostShare\tfactoryOutputRefValuePerMonth\textractionOutputRefValuePerMonth\tfrozenFlag\tpollClaimPerMonth\tearnedGrossPerMonth\ttaxRate\tpollTaxLevel\t"
         + "emptyPopSavings\testateDuePerQuarter\testateNoHeirPerQuarter\testateMovedPerQuarter\testateInPerQuarter\testateOutFromLivePerQuarter\testateInToEmptyPerQuarter\testateRecvPerCapitaSpread"   // testateOutFromLivePerQuarter〔履歴 InstrumentsCearn.cs#2〕
         + "\timportPayerKind\timportBudgetStartPerQuarter\timportPaidPerQuarter\timportCrossRegionPerQuarter"   // timportBudgetStartPerQuarter〔履歴 InstrumentsCearn.cs#3〕
-        + "\timportOldRuleBudgetStartPerQuarter\timportBudgetExcessMaxPerClearing"   // timportOldRuleBudgetStartPerQuarter〔履歴 InstrumentsCearn.cs#4〕
+        + "\timportBudgetExcessMaxPerClearing"   // timportOldRuleBudgetStartPerQuarter は (2237) で消した〔履歴 InstrumentsCearn.cs#4〕
         + "\timportBudgetExcessMaxPerClearingSub\timportPaidPayerSizeLe1e12PerQuarter\timportPaidPayerSizeMidPerQuarter\timportPaidPayerSizeGt1e9PerQuarter"   // timportBudgetExcessMaxPerClearingSub〔履歴 InstrumentsCearn.cs#5〕
         + "\timportBudgetExcessMaxPerClearingSubLive"   // timportBudgetExcessMaxPerClearingSubLive〔履歴 InstrumentsCearn.cs#6〕
         + "\tmerchantDebt\testateDebtSettledPerQuarter"   // testateDebtSettledPerQuarter〔履歴 InstrumentsCearn.cs#7〕
@@ -38,7 +38,7 @@ public static partial class Instruments
         public double StateSpend, StateTake;
         public double EstDue, EstNoHeir, EstMoved, EstIn, EstOutLive, EstInEmpty, EstSpread, EstMin = double.PositiveInfinity, EstMax = double.NegativeInfinity;   // EstMin〔履歴 InstrumentsCearn.cs#10〕
         public int ImpKind; public double ImpBudget, ImpPaid, ImpCross;   // ImpKind〔履歴 InstrumentsCearn.cs#11〕
-        public double ImpOldBudget, ImpExMax = double.NegativeInfinity, ImpHeadStock = double.NaN, ImpPaidClr; public bool ImpHeadOn;   // ImpExMax〔履歴 InstrumentsCearn.cs#12〕
+        public double ImpExMax = double.NegativeInfinity, ImpHeadStock = double.NaN, ImpPaidClr; public bool ImpHeadOn;   // ImpExMax〔履歴 InstrumentsCearn.cs#12〕
         public double ImpHeadStockSub = double.NaN, ImpExMaxSub = double.NegativeInfinity; public readonly double[] ImpPaidBand = new double[3];   // ImpHeadStockSub〔履歴 InstrumentsCearn.cs#13〕
         public int BillBlocked, BillBlockedDust, EmptyDebtAfter;   // EmptyDebtAfter〔履歴 InstrumentsCearn.cs#14〕
         public double EstDebtMoved, HeirDebtSettled, EstDebtBeforeSnap, EstSettledSnap;   // EstSettledSnap〔履歴 InstrumentsCearn.cs#15〕
@@ -47,7 +47,7 @@ public static partial class Instruments
         public double ImpExMaxSubLive = double.NegativeInfinity; public bool ImpClrDead;   // ImpExMaxSubLive〔履歴 InstrumentsCearn.cs#18〕
         public readonly Dictionary<(string File, int Line, SavKind Kind, char Cp), double> Out = new(), In = new();
         public readonly CgAcc[] G = [new(), new(), new(), new()];   // G〔履歴 InstrumentsCearn.cs#19〕
-        public void Clear() { System.Array.Clear(Flow); Late = 0; StateSpend = 0; StateTake = 0; Out.Clear(); In.Clear(); EstDue = EstNoHeir = EstMoved = EstIn = EstOutLive = EstInEmpty = EstSpread = 0; EstMin = double.PositiveInfinity; EstMax = double.NegativeInfinity; ImpKind = 0; ImpBudget = ImpPaid = ImpCross = 0; ImpOldBudget = 0; ImpExMax = double.NegativeInfinity; ImpHeadStock = double.NaN; ImpPaidClr = 0; ImpHeadOn = false; ImpHeadStockSub = double.NaN; ImpExMaxSub = double.NegativeInfinity; System.Array.Clear(ImpPaidBand); ImpExMaxSubLive = double.NegativeInfinity; ImpClrDead = false; EstDebtSettled = 0; BillBlocked = BillBlockedDust = EmptyDebtAfter = 0; EstDebtMoved = HeirDebtSettled = 0; HeirDebtAfterSettleSum = 0; BillWithHeirDebtClearings = 0; }
+        public void Clear() { System.Array.Clear(Flow); Late = 0; StateSpend = 0; StateTake = 0; Out.Clear(); In.Clear(); EstDue = EstNoHeir = EstMoved = EstIn = EstOutLive = EstInEmpty = EstSpread = 0; EstMin = double.PositiveInfinity; EstMax = double.NegativeInfinity; ImpKind = 0; ImpBudget = ImpPaid = ImpCross = 0; ImpExMax = double.NegativeInfinity; ImpHeadStock = double.NaN; ImpPaidClr = 0; ImpHeadOn = false; ImpHeadStockSub = double.NaN; ImpExMaxSub = double.NegativeInfinity; System.Array.Clear(ImpPaidBand); ImpExMaxSubLive = double.NegativeInfinity; ImpClrDead = false; EstDebtSettled = 0; BillBlocked = BillBlockedDust = EmptyDebtAfter = 0; EstDebtMoved = HeirDebtSettled = 0; HeirDebtAfterSettleSum = 0; BillWithHeirDebtClearings = 0; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, CearnAcc> CearnAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, CearnAcc> CearnPopAcc = new();
@@ -187,29 +187,27 @@ public static partial class Instruments
 
     // importPayerKind＝四半期の最後の清算の頭の州の状態（0 清算の頭なし・1 商人の POP が人数 ＞1e-12・2 商人の POP の人数 ≦1e-12・3 商人の添字なし）。〔履歴 InstrumentsCearn.cs#35〕
     [System.ThreadStatic] static Region? _impRegion;
-    internal static void CearnImportHead(Region r)
+    internal static void CearnImportHead(Region r, double frame)
     {
         if (!CearnOn) return;
-        CearnImportHeadInto(CearnAccs.GetValue(r, _ => new CearnAcc()), r);
+        CearnImportHeadInto(CearnAccs.GetValue(r, _ => new CearnAcc()), r, frame);
     }
     /// <summary>
-    /// 清算ごとの超過：頭で前の清算の〈払った額−頭の在庫〉を畳んでから今の清算を始める（手形〔在庫 ∞〕の清算は畳まない）。〔履歴 InstrumentsCearn.cs#36〕
+    /// 清算ごとの超過：頭で前の清算の〈払った額−枠〉を畳んでから今の清算を始める（枠が上限なし〔∞〕の清算は畳まない）。〔履歴 InstrumentsCearn.cs#36〕
+    /// (2237) <paramref name="frame"/>＝本体が決めた枠（BilateralMarket の budget）。式をここに写さない。billBlockedClearings＝枠が〈頭で返した額〉で縛られた清算（前の手形を返し残した商人）の数・Dust＝その残りが塵（1e-12 以下）の数。
     /// </summary>
-    internal static void CearnImportHeadInto(CearnAcc a, Region r)
+    internal static void CearnImportHeadInto(CearnAcc a, Region r, double frame)
     {
         int mi = r.MerchantPopIndex; Pop? m = mi >= 0 && mi < r.Pops.Count ? r.Pops[mi] : null;
-        double b = 0, ob = 0;
-        if (m is not null && m.Size > 1e-12) { a.ImpKind = 1; b = m.Debt.Value > 0 ? System.Math.Max(0, m.Savings.Value) : double.PositiveInfinity; }
-        else { a.ImpKind = m is null ? 3 : 2; foreach (var p in r.Pops) if (p.Size > 1e-12) b += System.Math.Max(0, p.Savings.Value); }
-        if (m is not null) ob = m.Debt.Value > 0 ? System.Math.Max(0, m.Savings.Value) : double.PositiveInfinity;
-        else foreach (var p in r.Pops) ob += System.Math.Max(0, p.Savings.Value);
-        a.ImpBudget += b; a.ImpOldBudget += ob;
+        a.ImpKind = m is null ? 3 : m.Size > 1e-12 ? 1 : 2;
+        a.ImpBudget += frame;
         double heirDebt = 0; foreach (var p in r.Pops) if (p.Size > 1e-12) heirDebt += p.Debt.Value;   // heirDebt〔履歴 InstrumentsCearn.cs#37〕
         a.HeirDebtAfterSettleSum += heirDebt;
-        if (m is not null && !(m.Debt.Value > 0) && heirDebt > 1e-9) a.BillWithHeirDebtClearings++;   // BillWithHeirDebtClearings〔履歴 InstrumentsCearn.cs#38〕
-        if (m is not null && m.Debt.Value > 0) { a.BillBlocked++; if (!(m.Debt.Value > 1e-12)) a.BillBlockedDust++; }   // BillBlockedDust〔履歴 InstrumentsCearn.cs#39〕
+        bool bound = m is not null && !double.IsPositiveInfinity(frame);   // 返し残し
+        if (m is not null && !bound && heirDebt > 1e-9) a.BillWithHeirDebtClearings++;   // BillWithHeirDebtClearings〔履歴 InstrumentsCearn.cs#38〕
+        if (bound) { a.BillBlocked++; if (!(m!.Debt.Value > 1e-12)) a.BillBlockedDust++; }   // BillBlockedDust〔履歴 InstrumentsCearn.cs#39〕
         CearnImportFoldInto(a);
-        a.ImpHeadOn = true; a.ImpHeadStock = a.ImpHeadStockSub = double.IsPositiveInfinity(b) ? double.NaN : b; a.ImpPaidClr = 0;
+        a.ImpHeadOn = true; a.ImpHeadStock = a.ImpHeadStockSub = double.IsPositiveInfinity(frame) ? double.NaN : frame; a.ImpPaidClr = 0;
         a.ImpClrDead = false;   // ImpClrDead〔履歴 InstrumentsCearn.cs#40〕
     }
     /// <summary>
@@ -390,7 +388,7 @@ public static partial class Instruments
                 cols.Add(F(EstateEmptySavings(r))); cols.Add(F(a.EstDue)); cols.Add(F(a.EstNoHeir)); cols.Add(F(a.EstMoved)); cols.Add(F(a.EstIn)); cols.Add(F(a.EstOutLive)); cols.Add(F(a.EstInEmpty)); cols.Add(F(a.EstSpread));
                 CearnImportFoldInto(a);   // CearnImportFoldInto〔履歴 InstrumentsCearn.cs#53〕
                 cols.Add(I(a.ImpKind)); cols.Add(F(a.ImpBudget)); cols.Add(F(a.ImpPaid)); cols.Add(F(a.ImpCross));   // Add〔履歴 InstrumentsCearn.cs#54〕
-                cols.Add(F(a.ImpOldBudget)); cols.Add(F(double.IsNegativeInfinity(a.ImpExMax) ? double.NaN : a.ImpExMax));   // Add〔履歴 InstrumentsCearn.cs#55〕
+                cols.Add(F(double.IsNegativeInfinity(a.ImpExMax) ? double.NaN : a.ImpExMax));   // Add〔履歴 InstrumentsCearn.cs#55〕
                 cols.Add(F(double.IsNegativeInfinity(a.ImpExMaxSub) ? double.NaN : a.ImpExMaxSub)); cols.Add(F(a.ImpPaidBand[0])); cols.Add(F(a.ImpPaidBand[1])); cols.Add(F(a.ImpPaidBand[2]));   // Add〔履歴 InstrumentsCearn.cs#56〕
                 cols.Add(F(double.IsNegativeInfinity(a.ImpExMaxSubLive) ? double.NaN : a.ImpExMaxSubLive));   // Add〔履歴 InstrumentsCearn.cs#57〕
                 cols.Add(F(r.MerchantPop is { } mpd ? mpd.Debt.Value : double.NaN)); cols.Add(F(a.EstDebtSettled));   // Add〔履歴 InstrumentsCearn.cs#58〕

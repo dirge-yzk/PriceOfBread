@@ -58,8 +58,9 @@ public static partial class Instruments
         if (!Wants("merch_s")) return;
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
         var worker = r.Pops[r.MeritFromIndex];
-        double point = worker.Size > MerchEps ? System.Math.Max(0, worker.EarnedPerMonth.Value) / worker.Size * c.PromotionPremium : 0;
-        static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, p.EarnedPerMonth.Value) / p.Size : double.NaN;
+        double point = worker.Size > MerchEps ? System.Math.Max(0, Net(worker)) / worker.Size * c.PromotionPremium : 0;
+        static double Net(Pop p) => p.LastEarnedPerMonth.Value;   // 清算まで済んだ先月の手取り（エンジンの職の選びと同じ欄）
+        static double Earn(Pop p) => p.Size > MerchEps ? System.Math.Max(0, Net(p)) / p.Size : double.NaN;
         if (r.MerchantPopIndex >= 0)
         {
             var mt = r.Pops[r.MerchantPopIndex];
@@ -110,18 +111,20 @@ public static partial class Instruments
     internal readonly record struct MerchLocksRow(double PopK, double MerchantK, double ArtisanK, double WorkerK, bool MerchantEmpty, bool ArtisanEmpty,
         double AvgPerCap, double WorkerSavPerCap, bool MeritActive, bool LockBOpen, double MerchEarnedPerCap, double WorkerIncomePerCap, double EmptyMerchantEarned, double MerchantDebt);
 
+    static double NetOf(Pop p) => (p.Savings - p.Debt).Value;   // (2237) 貯蓄−借り。エンジンの Meritocracy.NetAsset を呼ばずにここで数える（同じ向きに壊れない）
+
     /// <summary>州の POP から錠 A・B を再計算する（読むだけ・エンジンの関数は呼ばない）。<paramref name="pettyEntryRate"/>＝小営業の入口の四半期率（係数の値）。</summary>
     internal static MerchLocksRow MerchLocks(Region r, double pettyEntryRate)
     {
         double total = 0, totalSav = 0;
-        foreach (var p in r.Pops) { total += p.Size; totalSav += System.Math.Max(0, p.Savings.Value); }
+        foreach (var p in r.Pops) { total += p.Size; totalSav += System.Math.Max(0, NetOf(p)); }
         double avgPerCap = total > 0 ? totalSav / total : 0;
         Pop? merchant = r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? r.Pops[r.MerchantPopIndex] : null;
         Pop? artisan = r.ArtisanPopIndex >= 0 && r.ArtisanPopIndex < r.Pops.Count ? r.Pops[r.ArtisanPopIndex] : null;
         Pop? worker = r.MeritFromIndex >= 0 && r.MeritFromIndex < r.Pops.Count ? r.Pops[r.MeritFromIndex] : null;
         double mk = merchant?.Size ?? 0, ak = artisan?.Size ?? 0, wk = worker?.Size ?? 0;
         bool mEmpty = !(mk > MerchEps), aEmpty = !(ak > MerchEps);
-        double wSavPc = wk > MerchEps ? worker!.Savings.Value / wk : double.NaN;
+        double wSavPc = wk > MerchEps ? NetOf(worker!) / wk : double.NaN;
         bool meritActive = total > MerchEps && r.MeritFromIndex >= 0 && r.MeritToIndex >= 0;
         bool lockB = meritActive && pettyEntryRate > 0 && avgPerCap > MerchEps && wk > MerchEps && wSavPc >= avgPerCap;
         double mEarn = merchant is null ? 0 : merchant.EarnedPerMonth.Value;
@@ -152,7 +155,7 @@ public static partial class Instruments
         double total = 0, sav = 0, cK = 0, cSav = 0, oK = 0, oSav = 0;
         foreach (var p in r.Pops)
         {
-            double s = System.Math.Max(0, p.Savings.Value);
+            double s = System.Math.Max(0, NetOf(p));
             total += p.Size; sav += s;
             if (p.Closed) { cK += p.Size; cSav += s; } else { oK += p.Size; oSav += s; }
         }
@@ -160,16 +163,16 @@ public static partial class Instruments
         double open = oK > MerchEps ? oSav / oK : avg;
         double f = c.FallAnchorReform;
         double Anchor(double mean, Pop p) => f <= 0 ? mean
-            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value, p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
+            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value - System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value)), p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
         Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
         double capK = cap?.Size ?? 0;
         bool hasCap = cap is not null && capK > MerchEps;
-        double capPc = hasCap ? cap!.Savings.Value / capK : double.NaN;
+        double capPc = hasCap ? NetOf(cap!) / capK : double.NaN;
         double aOld = hasCap ? Anchor(avg, cap!) : double.NaN, aNew = hasCap ? Anchor(open, cap!) : double.NaN;
         double riseOld = 0, riseNew = 0;
         if (cap is not null && avg > MerchEps)
         {
-            double capWorth = cap.Savings.Value + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
+            double capWorth = NetOf(cap) + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
             double rate = c.CapitalRiseRatePerQuarter.Value;
             System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
             foreach (int i in seats)
@@ -177,7 +180,7 @@ public static partial class Instruments
                 if (i < 0 || i >= r.Pops.Count) continue;
                 var t = r.Pops[i];
                 if (!(t.Size > MerchEps)) continue;
-                double pc = t.Savings.Value / t.Size;
+                double pc = NetOf(t) / t.Size;
                 if (pc > OldRiseMultiple * Anchor(open, t)) riseOld += rate * t.Size;
                 if (pc > 0)
                 {
