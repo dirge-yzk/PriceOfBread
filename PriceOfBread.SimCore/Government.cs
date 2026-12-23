@@ -288,9 +288,15 @@ public static class Government
     {
         double power = w.Coef.MandateOverStockLegitPower;
         if (!(power > 0)) return false;
-        double avail = w.Legitimacy - w.MandateSpentNew;
+        double avail = LegitimacyAvail(w);
         return avail > 0 && cost <= DetMath.Pow(avail, power);
     }
+
+    /// <summary>(2234) 正統性のうち今期まだ請求されていない分（道二が払える量の元）。読み口は 1 か所（導く元を寄せる＝設計思想⑪）。</summary>
+    private static double LegitimacyAvail(World w) => w.Legitimacy - w.MandateSpentNew;
+
+    /// <summary>(2234) 道二に足りない正統性（額の（1/指数）乗−今の払える量）。指数が 0 以下（壁を閉じた世界）では意味が無い＝呼び手は <see cref="StockReason"/> が正統性を返した時だけ呼ぶ。</summary>
+    internal static double LegitimacyShortfall(World w, double cost) => DetMath.Pow(cost, 1.0 / w.Coef.MandateOverStockLegitPower) - LegitimacyAvail(w);
 
     /// <summary>(2234) 額が止まる理由。額が上限を超え・道二も届かないなら〈正統性が不足〉（使った量が 0 でなくても、満タンまで待っても開かない）。ほかは〈政治資本の残りが不足〉。</summary>
     internal static string StockReason(World w, double cost)
@@ -454,7 +460,7 @@ public static class Government
         }
         else { from = RateLawByAxis[a].Get(w); to = TaxValue(a, destStage); }
         double total = g.Cost * Math.Min(1.0, Math.Abs(to - from));
-        double gate = total * MoveSpeed(w, w.Coef, a, increasing, shared.Value, true, a == PolicyAxis.Coercion && WarStageOpen(w), out _);
+        double gate = total * MoveSpeed(w, w.Coef, a, increasing, shared ?? PolicyPreferences.Build(w), true, a == PolicyAxis.Coercion && WarStageOpen(w), out _);
         bool affordable = PoliticalCapitalAffords(w, gate);
         return new StepQuote(affordable, gate, total, affordable ? "" : StockReason(w, gate), true);
     }

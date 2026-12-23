@@ -23,7 +23,7 @@ public static class PlayText
         double max = w.PoliticalCapitalMax, used = w.MandateSpent;
         if (reason == Government.ReasonNoLegitimacy)
         {
-            double n = DetMath.Pow(gate, 1.0 / w.Coef.MandateOverStockLegitPower) + w.MandateSpentNew - w.Legitimacy;
+            double n = Government.LegitimacyShortfall(w, gate);
             return used > 0 ? $"正統性が {Hundredths(n)}・政治資本が {Hundredths(used)} 不足" : $"正統性が {Hundredths(n)} 不足";
         }
         double m = gate > max && Government.LegitimacyCovers(w, gate) ? used : gate - (max - used);
