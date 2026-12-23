@@ -159,7 +159,7 @@ public class SchoolBothTeachTests
             {
                 var p = r.Pops[i];
                 double e = i == r.MeritFromIndex || i == r.ArtisanPopIndex ? 1.0 : i == r.TeacherPopIndex || i == r.DoctorPopIndex ? 10.0 : 0.0;
-                p.EarnedPerMonth = new MoneyPerMonth(e * p.Size); p.SubsistenceValuePerMonth = new MoneyPerMonth(0);
+                p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(e * p.Size); p.SubsistenceValuePerMonth = new MoneyPerMonth(0);
                 p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
             }
             var a = r.Pops[r.ArtisanPopIndex]; a.UnemploymentRate = new Share(0.5); a.UnemploymentEma = new Share(0.5); a.Literacy = 0.8;

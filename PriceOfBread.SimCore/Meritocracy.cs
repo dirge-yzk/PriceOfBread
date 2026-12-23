@@ -44,7 +44,7 @@ public static class Meritocracy
             if (r.DoctorPopIndex >= 0) targets[tn++] = r.DoctorPopIndex;
             if (r.ResearcherPopIndex >= 0) targets[tn++] = r.ResearcherPopIndex;
 
-            double fromIncome = from.Size > Eps ? Math.Max(0, NetEarned(from)) / from.Size : 0;
+            double fromIncome = from.Size > Eps ? Math.Max(0, SettledEarned(from)) / from.Size : 0;
             // (2189) x は人を動かす前に 1 度だけ数える：Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った人で薄まり、入れた人を同じ四半期に出してしまう
             for (int i = 0; i < tn + 2; i++)
             {
@@ -335,7 +335,7 @@ public static class Meritocracy
     internal static double LivingIncomePerHead(Pop p)
     {
         if (!(p.Size > Eps)) return 0.0;
-        double e = NetEarned(p) / p.Size;
+        double e = SettledEarned(p) / p.Size;
         double s = p.SubsistenceValuePerMonth.Value / p.Size;
         return (e > 0 ? e : 0.0) + (s > 0 ? s : 0.0);
     }
@@ -345,7 +345,7 @@ public static class Meritocracy
         double inc = LivingIncomePerHead(t);
         if (t.IsSoldier == src.IsSoldier) return inc;
         double wa = t.IsSoldier ? t.Size : Military.WorkingAdults(t);
-        double earned = NetEarned(t), sub = t.SubsistenceValuePerMonth.Value;
+        double earned = SettledEarned(t), sub = t.SubsistenceValuePerMonth.Value;
         double perWorker = wa > Eps ? ((earned > 0 ? earned : 0.0) + (sub > 0 ? sub : 0.0)) / wa : 0;
         double perHead = src.Size > Eps ? Military.WorkingAdults(src) / src.Size : 0;
         return perWorker * perHead;
@@ -436,7 +436,7 @@ public static class Meritocracy
     /// P が 0 なら行き先がより良いと言えない＝出は 0：y も 0 なら 1（どちらへも動かない）・y が正なら大きな値。</summary>
     private static double AttractRatio(Pop t, double fromIncome, Coefficients c)
     {
-        double own = Math.Max(0, NetEarned(t)) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
+        double own = Math.Max(0, SettledEarned(t)) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
         if (own <= Eps && point <= Eps) return 1.0;
         return own / Math.Max(Eps, point);
     }
@@ -444,8 +444,11 @@ public static class Meritocracy
     /// <summary>(2222) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
     private static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
 
-    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillDue"/>）。社会移動は四半期の末の清算より前に走る＝稼ぎの欄にはまだ荷の売り上げが丸ごと入っている。
-    /// 職の選び（入りと出の x・転職の比べ）は全てこれを読む。清算が返した後は稼ぎの欄そのものが手取り＝どの読み手も 1 度しか引かない。</summary>
+    /// <summary>職の選び（入りと出の x・転職の比べ）が読む稼ぎ＝国際市場の清算まで済んだ先月の手取り。社会移動は四半期の末の清算より前に走る＝今月の欄には荷の売り上げが丸ごと入り、
+    /// 清算の中で入る輸出の代金・口銭・運賃はまだ入っていない。先月の欄は返した荷の代金が引かれ、清算の受け取りも入った 1 か月分（税と主食の読み手と同じ欄）。</summary>
+    private static double SettledEarned(Pop p) => p.LastEarnedPerMonth.Value;
+
+    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillDue"/>）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
     private static double NetEarned(Pop p) => p.EarnedPerMonth.Value - p.BillDue;
 
     private static double AssetPerCap(Pop p) => NetAsset(p) / Math.Max(Eps, p.Size);
