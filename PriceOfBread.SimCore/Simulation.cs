@@ -193,7 +193,7 @@ public sealed class Simulation
         World.SetMilitarySpending(new Share(PoliticalQuantities.Clamp01(World.Policy.ArmyUpkeepTarget + World.Policy.NavyUpkeepTarget)),
                                   new Share(World.Policy.ArmyUpkeepTarget + World.Policy.NavyUpkeepTarget > 1e-9
                                       ? World.Policy.NavyUpkeepTarget / (World.Policy.ArmyUpkeepTarget + World.Policy.NavyUpkeepTarget) : 0.5));
-        World.Tariff = scenario.InitialTariff;                          // 関税の現在値＝初期値（輸入の着値だけに効く・自国の売りは閉じない）
+        World.Tariff = scenario.InitialTariff;                          // 関税の現在値＝初期値（日本＝鎖国。開国まで世界市場から孤立）
         World.InterestRate = scenario.InitialInterestRate;
         // 既定0=不走行＝恒等〔履歴 Simulation.cs#23〕
         if (scenario.InitialMassMilitancy > 0)

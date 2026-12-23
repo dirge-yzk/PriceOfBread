@@ -1,0 +1,35 @@
+using System; using System.Linq; using PriceOfBread.SimCore; using Xunit;
+namespace PriceOfBread.Tests;
+public class BitsOnceTests
+{
+    [Fact]
+    public void 関税ごとの世界の指紋を書く()
+    {
+        using var o = new System.IO.StreamWriter(Environment.GetEnvironmentVariable("LT_BITS")!);
+        foreach (double t in new[] { 0.0, -0.1, 0.5 })
+        {
+            var sim = new MultiNationSim(new[] { "イギリス", "フランス", "プロイセン", "ロシア", "スペイン", "ジェノヴァ" }.Select(WorldData.ByName).ToArray(), seed: 1789) { DiplomacyFrozen = true };
+            int k0 = 0;
+            foreach (var n in sim.Nations)
+            {
+                n.World.Tariff = t; n.World.ShipCapacity = 1e9;
+                foreach (var r in n.World.Regions)
+                {
+                    k0++; r.RailTrack = 1e9; r.LastTradePotential = 0; foreach (var p in r.Pops) if (p.Size > 0) p.SetSavings(1e9);
+                    foreach (var gd in n.World.Region.Goods)
+                    {
+                        if (gd.NonTradeable) continue;
+                        var m = r.Markets[gd.Id]; double wp = sim.Market.Price[gd.Id];
+                        if ((k0 + gd.Id) % 3 == 0) { m.Price = 0.5 * wp; m.Stock = 500 + 7 * k0; m.TargetStock = 100; m.LastDemand = 100; m.LastProduced = 1e5; }
+                        else { m.Price = (1.6 + 0.01 * k0) * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 300; m.LastProduced = 0; }
+                    }
+                }
+            }
+            double ex = 0;
+            for (int k = 0; k < 3; k++) { sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: k == 0); ex += sim.Nations.Sum(n => n.World.LastExportValue); }
+            ulong h = 1469598103934665603UL; int c = 0;
+            foreach (var kv in StateDigest.Digest(sim, 3)) { h = (h ^ kv.Value) * 1099511628211UL; c++; }
+            o.WriteLine($"関税 {t}\t指紋 {h:x16}\t群 {c}\t輸出の和 {BitConverter.DoubleToInt64Bits(ex):x16}\t{ex:R}");
+        }
+    }
+}
