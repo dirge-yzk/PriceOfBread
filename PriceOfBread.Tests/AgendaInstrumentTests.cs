@@ -55,6 +55,37 @@ public class AgendaInstrumentTests
         Assert.Equal("0", V("pickNo0")); Assert.Equal("1", V("pickNo1"));
     }
 
+    /// <summary>加担と公約の 3 つの列。1 行目＝達成済みの社会主義の公約を持つ国が共和へ加担・2 行目＝次の公示で、前の公約は共和・未達・加担は無し。</summary>
+    [Fact]
+    public void A9_加担した四半期は加担の思想が載り次の公示で前の公約になる()
+    {
+        string dir = TempDir();
+        Instruments.Configure(dir, null);
+        var sim = Board();
+        var uk = sim.Nations[0].World;
+        try
+        {
+            uk.ManifestoIdeology = (int)Ideology.Socialism; uk.ManifestoDone = true;
+            uk.Legitimacy = 1.0; uk.Coef.MandateWeight = 1000;                                        // 余白を開く（どの議題も門を通る）
+            if (!(uk.FiscalCapacityPerMonth.Value > 0)) uk.FiscalCapacityPerMonth = new MoneyPerMonth(1.0);   // 注ぐ原資
+            uk.PendingElection = Parliament.BuildElectionEvent(uk, uk.Coef);
+            uk.ResolveElection((int)Ideology.Republicanism, 0.5);
+            Assert.Equal(1, uk.ElectionsBacked);   // 前提：加担が成立した
+            Instruments.Quarter(sim, 1789UL, 3);
+            uk.ElectionPushIdeology = -1; uk.ElectionPushStrength = 0;   // 開票が消す分
+            Parliament.BuildElectionEvent(uk, uk.Coef);
+            Instruments.Quarter(sim, 1789UL, 19);
+        }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+        var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "agenda_s1789.tsv"));
+        try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
+        var h = lines[0].Split('\t');
+        string[] Row(int i) => [.. new[] { "quarter", "prevManifestoIdeo", "prevManifestoDone", "backedIdeo" }.Select(c => lines[i].Split('\t')[System.Array.IndexOf(h, c)])];
+        Assert.Equal(3, lines.Length);
+        Assert.Equal(["3", ((int)Ideology.Socialism).ToString(), "1", ((int)Ideology.Republicanism).ToString()], Row(1));
+        Assert.Equal(["19", ((int)Ideology.Republicanism).ToString(), "0", "-1"], Row(2));
+    }
+
     [Fact]
     public void A8_表を選ばなければ行もファイルも組まない()
     {

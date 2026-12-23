@@ -1,4 +1,4 @@
-# (2238) c346ag 突然変異：使い捨ての木（git worktree・HEAD）で 1 つずつ当てて議題の試験 8 本を走らせ、赤の名を予言と並べる。
+# (2238) c346ag 突然変異：使い捨ての木（git worktree・HEAD）で 1 つずつ当てて議題の試験 9 本を走らせ、赤の名を予言と並べる。
 # 呼び方：python -I -X utf8 scripts/instruments/c346ag/mut_ag.py <使い捨ての木> <作業フォルダ> <出力>   （木は先に git worktree add --detach で作る）
 import os, re, subprocess, sys
 import xml.etree.ElementTree as ET
@@ -8,13 +8,15 @@ P, I = 'PriceOfBread.SimCore/Parliament.cs', 'PriceOfBread.SimCore/Instruments/I
 BASE = '3a4c562c9'
 MUT = [
  ('mu0', '対照（字を変えない）', None, '', '', ''),
- ('乙1', '先に取った組を見ない（常に 1 番目＝旧の規則）', P, 'if (!taken) { pick[k] = i; break; }', 'break;', 'A1 A2 A4 A6 A7'),
+ ('乙1', '先に取った組を見ない（常に 1 番目＝旧の規則）', P, 'if (!taken) { pick[k] = i; break; }', 'break;', 'A1 A2 A3 A4 A6 A7'),
  ('乙2', '軸だけで比べる', P, ' && t.Increase == ds[i].Increase;', ';', 'A3'),
  ('乙3', '直前の思想の組だけを見る', P, 'for (int j = 0; j < k && !taken; j++)', 'for (int j = Math.Max(0, k - 1); j < k && !taken; j++)', 'A1 A2 (A6 A7)'),
  ('乙4', '足りない時に最後の要求を取る', P, 'pick[k] = 0;', 'pick[k] = ds.Count - 1;', 'A4'),
  ('乙5', '公示の組み立てが番号を読まず 1 番目を取る', P, 'demandsByFamily[fams[k]]![pick[k]];', 'demandsByFamily[fams[k]]![0];', 'A1 A6 A7'),
  ('乙6', '計器の 1 番目の列へ取った要求を書く', I, 'ds[0].Axis.ToString(), ds[0].Increase ? "1" : "0"', 'axis.ToString(), inc ? "1" : "0"', 'A7'),
  ('乙7', '要求 0 の族の向きの既定を下げへ', P, 'axes[k] = default; inc[k] = true;', 'axes[k] = default; inc[k] = false;', 'A5'),
+ ('乙9', '計器が加担の思想を常に −1 と書く', I, 'cells[2] = I(w.ElectionPushIdeology);', 'cells[2] = I(-1);', 'A9'),
+ ('乙10', '計器が達成の印を常に 0 と書く', I, 'w.ManifestoDone ? "1" : "0"', 'w.ManifestoDone ? "0" : "0"', 'A9'),
  ('乙8', '計器が表の選びを見ない', I, 'if (!Wants("agenda_s")) return;', '', 'A8'),
 ]
 FILT = 'FullyQualifiedName~ElectionAgendaTests|FullyQualifiedName~AgendaInstrumentTests|FullyQualifiedName~ElectionEventTests.A6'
