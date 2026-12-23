@@ -12,8 +12,7 @@ public class CapitalDividendHostRentTests
     private static Coefficients Quiet(double flag) => new()
     {
         CapitalDividendFromHostRent = flag,
-        CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,
-        CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0),   // 配当だけ
+        CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,   // 配当だけ
     };
 
     private static (MultiNationSim Sim, World Uk, World Fr) Setup(Coefficients coef)

@@ -251,6 +251,8 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "CapitalDomesticFlightRatePerQuarter",   // 国内の資本の逃避の仕組みを消した＝切り下げの累計は投資家の貯蓄を国の外へ動かさない（番人は DevaluationKeepsSavingsHomeTests）
+        "CapitalFlightDistrustThreshold",   // 同じ変更で改名：逃避の読みが消え、通貨改革の線だけが残った＝CurrencyMemoryLineOfMonthlyGdp
         "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
         "IsolationExportWeight",   // (2190) c336pg：値 1 の係数の焼き込み＝高関税は輸出も閉じる max(0, 1−t²) は常に効く（番人は InstrumentColumnTests・名簿 184）
         "UrbanFlowReal",   // (2134) c322ua：農村→町の移る値打ちの旗（既定 0・1 の道は 3 回採らず）の始末＝1 の道を消し現金のシグモイドが本体（腕 Z 恒等・名簿 42 行）

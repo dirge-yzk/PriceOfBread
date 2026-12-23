@@ -12,7 +12,7 @@ public class ForeignClaimsAlignTests
 
     private static MultiNationSim Board(string[] order)
     {
-        var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };
+        var coef = new Coefficients { CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDividendRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0 };
         var cfg = new NationConfig[order.Length];
         for (int i = 0; i < order.Length; i++) cfg[i] = OpeningFixture.Named(order[i]);
         return new MultiNationSim(cfg, 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };

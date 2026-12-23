@@ -229,7 +229,7 @@ internal static class PlayFacts
     internal static string GoldReasonNote(World w)
     {
         if (w.OnGoldStandard || !w.MonetaryEnabled) return "";
-        bool broken = Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold);
+        bool broken = Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp);
         return broken ? $"　戻れない理由： 切り下げの記憶 {MoneyN0(w.CumulativeDevaluation)} が線を超えている"
                       : $"　切り下げの記憶 {MoneyN0(w.CumulativeDevaluation)} は線の下（戻れない理由は記憶ではない）";
     }

@@ -12,7 +12,6 @@ public class CapitalIntPoolReturnTests
     private static Coefficients Quiet() => new()
     {
         CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,
-        CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0),
     };
 
     private static (MultiNationSim Sim, World Uk, World Fr) Setup(Coefficients coef)
