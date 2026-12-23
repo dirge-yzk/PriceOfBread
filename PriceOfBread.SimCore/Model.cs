@@ -600,6 +600,7 @@ public sealed class Market
     [System.NonSerialized] internal Region? _liveRegion;
     internal bool FlowAsleep;
     internal double ClearFailLp;
+    internal double LuxBuyPrevForArm;   // 下見の腕だけの仮の欄：先月の頭に贅沢を注文した時の買い値（書き手と読み手は EconomyStep.ResidualLambda だけ・0 は〈まだ注文していない〉）。採る時は新しい状態の例外として名指すか、別の形に替える
     internal Region[]? ClearPartners;
     public double ReservationWage;
     public Share LastRation = new Share(1.0);

@@ -4,8 +4,8 @@ namespace PriceOfBread.SimCore;
 // お金の列は 3 か月×州の和（自国の通貨）＝3 で割ると月の額。pop…の列は州×月の数。助走の月は数えない。
 public static partial class Instruments
 {
-    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\timportBill\tneedPaid\tconstruction\tunfilled\tallot\tcutNegative\tunfilledZero\tluxOrderedPrev\tluxShortPrev\tsavingsStockSum\tpopXZero\tpopXZeroPort\tpopAllZero\tpopDup\tnonFinite";
-    const int LuxCols = 19;
+    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\timportBill\tneedPaid\tconstruction\tunfilled\tallot\tcutNegative\tunfilledZero\tluxOrderedPrev\tluxShortPrev\tsavingsStockSum\tpopXZero\tpopXZeroPort\tpopAllZero\tpopDup\tnonFinite\tluxZeroPrev";
+    const int LuxCols = 20;
     sealed class LuxAcc { public readonly double[,] V = new double[NC, LuxCols]; public readonly string[] Name = new string[NC]; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, LuxAcc> LuxAccs = new();
 
@@ -21,7 +21,7 @@ public static partial class Instruments
         S(11, k.Ordered); S(12, k.Short); S(13, p.Savings.Value);
         bool zero = p.Size > 0 && !(x > 0);
         S(14, zero ? 1 : 0); S(15, zero && h > 0 && before + h > 0 ? 1 : 0); S(16, p.Size > 0 && k.WZero > 0 && !(k.WSeen > 0) ? 1 : 0); S(17, dup ? 1 : 0);
-        S(18, double.IsFinite(before) && double.IsFinite(k.W) ? 0 : 1);
+        S(18, double.IsFinite(before) && double.IsFinite(k.W) ? 0 : 1); S(19, k.UnfilledZero);   // 19＝まったく届かなかった財の注文の見積もり（U を足さない腕でも書く＝届いた割合の分母へ足す）
     }
 
     static void LuxFold(Sink sk, ulong seed, World w, int q, bool picked)
