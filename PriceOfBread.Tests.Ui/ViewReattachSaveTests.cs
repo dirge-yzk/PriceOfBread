@@ -255,4 +255,54 @@ public class ViewReattachSaveTests
             System.IO.Directory.Delete(dir, true);
         }
     }
+
+    // ---- T6 M6：ロード直後の月の差が 0 ----
+    [Fact]
+    public void M6_Load_LedgerBaseIsNow_AndFirstMonthDiffIsZero()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            var w = b.Sim.Nations[0].World;
+            w.TreasuryLedger[(int)TreasuryCat.Army] = -5000.0;
+            w.TreasuryLedger[(int)TreasuryCat.Navy] = -3000.0;
+            w.TreasuryLedger[(int)TreasuryCat.WarCost] = -700.0;
+            loaded = SaveAndLoad(vm, dir);
+            var lw = loaded.Sim.Nations[loaded.PlayerIndex].World;
+            Assert.Equal(-5000.0, lw.TreasuryLedger[(int)TreasuryCat.Army]);   // 前提：台帳の累計はセーブに載る
+            var prev = Field<double[]>(loaded, "_ledgerPrev");
+            Assert.Equal(lw.TreasuryLedger, prev);
+            Call(loaded, "SampleTreasuryLedger");
+            Assert.All(Field<double[]>(loaded, "_ledgerDiff"), d => Assert.Equal(0.0, d));
+            Assert.Equal(lw.TreasuryLedger, Field<double[]>(loaded, "_ledgerPrev"));
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T7 L5：内訳の台帳 ----
+    [Fact]
+    public void L5_Load_KeepsExplainLedger_NewGameStartsEmpty()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var b = MakeBoard();
+        var vm = new GameViewModel(b.Sim, 0);
+        try
+        {
+            var w = b.Sim.Nations[0].World;
+            Assert.NotNull(w.Explain);                                      // 新規：台帳が付く
+            Assert.Empty(w.Explain!.Get("Legitimacy"));                     // 新規は空で始まる
+            w.Explain.Add("Legitimacy", "試験の項", 0.25);
+            loaded = SaveAndLoad(vm, dir);
+            var lw = loaded.Sim.Nations[loaded.PlayerIndex].World;
+            Assert.NotNull(lw.Explain);
+            Assert.Contains(lw.Explain!.Get("Legitimacy"), t => t.Reason == "試験の項" && t.Delta == 0.25);   // ロードで中身が残る
+            var again = new GameViewModel(b.Sim, 0, null, null);            // 付け直しでも同じ台帳を残す
+            try { Assert.Contains(w.Explain.Get("Legitimacy"), t => t.Reason == "試験の項"); } finally { again.Shutdown(); }
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
 }
