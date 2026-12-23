@@ -201,7 +201,8 @@ public partial class GameViewModel : ViewModelBase
     public bool Spectating => SimFactory.IsSpectating(_sim);
     private Region? _watchHome;   // 観戦中だけ四半期ごとに控える映す国の首都州（国が消えた後に、その州を受け取った国＝吸収した国を引く手掛かり）
 
-    public GameViewModel(MultiNationSim sim, int playerIndex, Action? onExit = null, Action? onLoad = null)
+    /// <param name="previous">付け直しの時の前の画面（暦・年表・報せ・同じ国なら戦争の追跡と系列を引き継ぐ・<see cref="InheritFrom"/>）。新規の開始は null。</param>
+    public GameViewModel(MultiNationSim sim, int playerIndex, Action? onExit = null, Action? onLoad = null, GameViewModel? previous = null)
     {
         _playerIndex = playerIndex;
         _onExit = onExit;
@@ -209,7 +210,8 @@ public partial class GameViewModel : ViewModelBase
         _sim = sim;
         _player = _sim.Nations[playerIndex].World;
         _lastSampledYear = _player.Year;
-        SampleYearStats();   // 開始時点（1783）を年次グラフの起点に
+        bool continued = previous is not null && InheritFrom(previous);   // 同じ国の付け直しは年次系列の続き（採り直さない）
+        if (!continued) SampleYearStats();   // 開始時点（1783）または付け直した国の起点を年次グラフの起点に
         InitAfterSimReady();
     }
 

@@ -1,4 +1,5 @@
 using System.Reflection;
+using PriceOfBread.App;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore;
 using PriceOfBread.SimCore.Display;
@@ -304,5 +305,90 @@ public class ViewReattachSaveTests
             try { Assert.Contains(w.Explain.Get("Legitimacy"), t => t.Reason == "試験の項"); } finally { again.Shutdown(); }
         }
         finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    // ---- T2・T3 H2：付け直しで引き継ぐ ----
+    private static GameViewModel PrepareOld(Board b, int index)
+    {
+        var vm = new GameViewModel(b.Sim, index);
+        SetField(vm, "_simDays", 30000.5);
+        SetField(vm, "_dayInQuarterUI", 33);
+        SetField(vm, "_endingShown", true);
+        SetField(vm, "_warCostStamp", 7);
+        Call(vm, "Annal", Page.DiplomacyWar, "付け直しの試験の年表");
+        Call(vm, "DeliverNews", Page.Market, "付け直しの試験の報せ", Brush("#A0432D"), 29990.0, false);
+        var pt = typeof(GameViewModel).GetNestedType("PendingNews", BindingFlags.NonPublic)!;
+        Field<System.Collections.IList>(vm, "_pending").Add(Activator.CreateInstance(pt, 30100.0, 30050.0, (Page?)Page.Trade, "付け直しの試験の届く前", Brush("#8A6A20"), true)!);
+        vm.PastWarRows.Add(new PastWarRow { Key = "1@100", EndDay = 29000.0, Title = "試験　勝利", Detail = "詳細" });
+        return vm;
+    }
+
+    private static void AssertCountryFreeCarried(GameViewModel nw)
+    {
+        Assert.Equal(30000.5, Field<double>(nw, "_simDays"));            // 暦が 1783 年へ戻らない
+        Assert.Equal(33, Field<int>(nw, "_dayInQuarterUI"));
+        Assert.True(Field<bool>(nw, "_endingShown"));
+        Assert.Contains(Field<List<AnnalRow>>(nw, "_annals"), a => a.Text == "付け直しの試験の年表");
+        Assert.Contains(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("付け直しの試験の報せ"));
+        Assert.Contains(nw.Alerts, a => a.Text.Contains("付け直しの試験の報せ"));
+        var pend = Field<System.Collections.IList>(nw, "_pending");
+        Assert.Single(pend);
+        Assert.Equal("付け直しの試験の届く前", (string)pend[0]!.GetType().GetProperty("Body")!.GetValue(pend[0])!);
+    }
+
+    [Fact]
+    public void H2_SameNation_Reattach_CarriesCalendarRecordsWarsAndSeries()
+    {
+        var b = MakeBoard();
+        var old = PrepareOld(b, 0);
+        old.Shutdown();
+        var oldSeries = Field<SeriesStore>(old, "_series");
+        oldSeries.Of("test.marker").Add(2.5);
+        int pop0 = oldSeries.Of(SeriesKeys.Population).Count;
+        var nw = new GameViewModel(b.Sim, 0, null, null, old);
+        try
+        {
+            AssertCountryFreeCarried(nw);
+            Assert.Equal(7, Field<int>(nw, "_warCostStamp"));             // 戦費の月の印
+            Assert.Single(nw.PastWarRows, r => r.Key == "1@100");        // 終わった戦争
+            var ser = Field<SeriesStore>(nw, "_series");
+            Assert.Equal(new[] { 2.5 }, ser.Of("test.marker"));           // 系列がそのまま続く
+            Assert.Equal(pop0, ser.Of(SeriesKeys.Population).Count);      // 構築子が年次の点を足さない
+            Assert.Equal(Field<int>(old, "_lastSampledYear"), Field<int>(nw, "_lastSampledYear"));
+        }
+        finally { nw.Shutdown(); }
+    }
+
+    [Fact]
+    public void H2_OtherNation_Reattach_CarriesCalendarButNotTheOldNationsWarsOrSeries()
+    {
+        var b = MakeBoard();
+        var old = PrepareOld(b, 0);
+        old.Shutdown();
+        Field<SeriesStore>(old, "_series").Of("test.marker").Add(2.5);
+        var nw = new GameViewModel(b.Sim, b.Appended, null, null, old);   // 反乱側の新国家へ
+        try
+        {
+            AssertCountryFreeCarried(nw);
+            Assert.Equal(-1, Field<int>(nw, "_warCostStamp"));            // 前の国の戦争の追跡は残らない
+            Assert.Empty(Field<System.Collections.IDictionary>(nw, "_warTracks"));
+            Assert.DoesNotContain(nw.PastWarRows, r => r.Key == "1@100");
+            var ser = Field<SeriesStore>(nw, "_series");
+            Assert.False(ser.Contains("test.marker"));                    // 前の国の年次の系列は混ざらない
+            int year = b.Sim.Nations[b.Appended].World.Year;
+            Assert.Single(ser.Of(SeriesKeys.Population));                  // 新しい国の起点の 1 点
+            Assert.Equal(year, Field<int>(nw, "_histStartYear"));          // グラフの年ラベルが今の年から
+            Assert.Equal(year, Field<int>(nw, "_lastSampledYear"));
+        }
+        finally { nw.Shutdown(); }
+    }
+
+    // 付け直しの 3 か所（陣営選択・再併合の追従・観戦の付け替え）が前の画面を渡す（走査＝3 件の予言）。
+    [Fact]
+    public void H2_Scan_MainWindowReattachSitesPassThePreviousView()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "MainWindowViewModel.cs"));
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"new GameViewModel\(sim, newIndex, GoToTitle, LoadQuick, old\)").Count);
+        Assert.DoesNotContain("new GameViewModel(sim, newIndex, GoToTitle, LoadQuick)", src);
     }
 }

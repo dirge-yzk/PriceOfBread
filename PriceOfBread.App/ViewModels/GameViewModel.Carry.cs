@@ -1,0 +1,34 @@
+// GameViewModel.Carry.cs ＝ 操作国の付け直しで前の画面の状態を引き継ぐ（(2219) H2）。
+//   付け直し（内戦の陣営選択・再併合で親へ・観戦で映す国を替える）は、同じ世界のまま新しい GameViewModel を作る。旧は何も渡さず、日付が 1783/01/01 に戻り、年表と報せが消え、終局の判定が遅れ、この状態でセーブすると狂った日が書かれた。
+namespace PriceOfBread.App.ViewModels;
+
+public partial class GameViewModel
+{
+    /// <summary>前の画面の状態を引き継ぐ。真＝同じ国（旧と新の World が同じ参照＝添字だけずれた付け直し）で、国ごとの物も渡した（年次の採点は続きなので構築子は採り直さない）。偽＝別の国で、国に依らない物だけ渡した。
+    /// 国に依らない物（常に渡す）：暦（_simDays・_dayInQuarterUI）・終局を出した印・年表・届いた報せと届く前の報せ。
+    /// 国ごとの物（同じ国だけ渡す）：戦争の追跡・終わった戦争・戦費の月の印・年次と価格の系列。別の国へ渡すと自国の勝敗と戦費・人口と GDP と販売価格が別の国の数と混ざる。
+    /// 渡さない物：_ledgerPrev（InitAfterSimReady が今の国の台帳の写しにする）・転機の基準（_prev*・新しい VM が取り直す）。</summary>
+    private bool InheritFrom(GameViewModel prev)
+    {
+        _simDays = prev._simDays;
+        _dayInQuarterUI = prev._dayInQuarterUI;
+        _endingShown = prev._endingShown;
+        _annals.AddRange(prev._annals);
+        _allAlerts.AddRange(prev._allAlerts);
+        _pending.AddRange(prev._pending);
+        RebuildAlerts();
+        if (!ReferenceEquals(prev._player, _player))
+        {
+            // 別の国：年次系列は新しい国の起点（今の年）から採る。起点の年を替えないと、1 点目が 1783 年のラベルで出る。価格の系列は点数の足りない分を非有限で埋める作り＝長さはずれない。
+            _histStartYear = _lastSampledYear = _player.Year;
+            return false;
+        }
+        _series = prev._series;
+        _histStartYear = prev._histStartYear;
+        _lastSampledYear = prev._lastSampledYear;
+        _warCostStamp = prev._warCostStamp;
+        foreach (var kv in prev._warTracks) _warTracks[kv.Key] = kv.Value;
+        foreach (var r in prev.PastWarRows) PastWarRows.Add(r);
+        return true;
+    }
+}
