@@ -297,7 +297,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
                 fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));
             }
         }
-        var paRoster = new NationRoster(sim.Nations);   // (2215) 国は個体で引く（併合で消えた国より後ろの添字がずれて偽の政変を数えた）
+        var paRoster = new PriceOfBread.Runner.NationRoster(sim.Nations);   // (2215) 国は個体で引く（併合で消えた国より後ろの添字がずれて偽の政変を数えた）
         var prevP = sim.Nations.Select(n0 => n0.World.Polity).ToArray();
         int coups = 0;
         for (int q = 0; q < Coefficients.GameQuarters; q++)
@@ -354,7 +354,7 @@ if (args.Length > 0 && args[0] == "chronicle")
     string WomenJa(WomenRightsLaw x) => x switch { WomenRightsLaw.None => "なし", WomenRightsLaw.Property => "財産権", WomenRightsLaw.Education => "教育権", WomenRightsLaw.Suffrage => "選挙権", _ => x.ToString() };   // ★統合法（2026-08-10）
     // 四半期c（1..Q）完了時点のUI日付：t=90c日 → 1783+t/360年, 月=01/04/07/10。c=0は開始(1783/01/01)。
     string Date(int c) { int year = 1783 + c / 4; int mm = c % 4; int month = mm == 0 ? 1 : mm == 1 ? 4 : mm == 2 ? 7 : 10; return $"{year:D4}{month:D2}01"; }
-    var roster = new NationRoster(m.Nations);   // (2215) 開始時の国を個体で持つ＝併合で消えた国より後ろの添字がずれても隣と比べない
+    var roster = new PriceOfBread.Runner.NationRoster(m.Nations);   // (2215) 開始時の国を個体で持つ＝併合で消えた国より後ろの添字がずれても隣と比べない
     string Name(int i) => roster.Name(i);
 
     var events = new List<(int c, string date, string nation, string cat, string text)>();
