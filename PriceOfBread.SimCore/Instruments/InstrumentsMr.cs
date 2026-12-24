@@ -9,8 +9,8 @@ public static partial class Instruments
     /// <summary>財×月の 1 件の数（額）。列の順は MrSplit の o と同じ。</summary>
     internal const string MrCols = "cargo\tnow\tkou\totsu\totsuAll\tnowOver\tnowShort\tkouOver\tkouShort\tnowOverAll\tnowShortAll\tkouOverAll\tkouShortAll\tnowXCargo\tkouXCargo\totsuXCargo\tsales\tleak";
     internal const int MrN = 18;
-    const string MrExtra = "zeroNoMaker\tzeroIdle\tkouBelow\tholdExcess\tholdNeg\tunseen\tstock\thold\tholdAll\tevents\tinflow\tinflowMiss\treserve\tnowOverM\tnowShortM\tkouOverM\tkouShortM\tnowOverMAll\tnowShortMAll\tkouOverMAll\tkouShortMAll\tpaid\texpSales\texpOwn\tprocSales\tprocOwn\tmintSales\tmintOwn\texitPaid\tnoMerchant\tholdGap";
-    const int MrX = 31;
+    const string MrExtra = "zeroNoMaker\tzeroIdle\tkouBelow\tholdExcess\tholdNeg\tunseen\tstock\thold\tholdAll\tevents\tinflow\tinflowMiss\treserve\tnowOverM\tnowShortM\tkouOverM\tkouShortM\tnowOverMAll\tnowShortMAll\tkouOverMAll\tkouShortMAll\tpaid\texpSales\texpOwn\tprocSales\tprocOwn\tmintSales\tmintOwn\texitPaid\tnoMerchant\tholdGap\tspoilOwn\tleftNoMaker\tleftIdle";
+    const int MrX = 34;
     static bool MrOn => Wants("mr_s");   // 起動時に固めない＝試験の中で表の選びを替えても入口が閉じる（OpenStoresAreExactlyTheNamedOnes）
     static bool MrTraceOn => TablesSel is not null && TablesSel.Contains("mrraw_s");
     static readonly string[] MrBands = ["荷なし", "0-0.1", "0.1-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1未満", "作らず", "荷も産も0"];
@@ -92,11 +92,11 @@ public static partial class Instruments
         if (e > 0) { if (s < e) { double f = s / e; a.H0[g] *= f; a.H1[g] *= f; } } else { a.H0[g] = 0; a.H1[g] = 0; }
         a.S[g] = s;
     }
-    /// <summary>傷んだ後。</summary>
+    /// <summary>傷んだ後。spoilOwn＝傷んだ商人の荷の額。</summary>
     internal static void MrSpoil(World w, Region r)
     {
         if (!MrOn || w.WarmupFrozen || !MrAccs.TryGetValue(r, out var a)) return;
-        foreach (var gd in r.Goods) if (!MrSkip(gd)) { double e = a.S[gd.Id]; MrDown(a, gd.Id, r.Markets[gd.Id].Stock); MrTr(a, w, r, "spoil", gd.Id, e, a.S[gd.Id], 0); }
+        foreach (var gd in r.Goods) if (!MrSkip(gd)) { double e = a.S[gd.Id], own = a.H0[gd.Id]; MrDown(a, gd.Id, r.Markets[gd.Id].Stock); if (r.MerchantPop is not null) a.V[MrN + 31] += (own - a.H0[gd.Id]) * r.Markets[gd.Id].Price * w.FxRate; MrTr(a, w, r, "spoil", gd.Id, e, a.S[gd.Id], 0); }
     }
     /// <summary>売り上げの分けの直前（清算と投入の戻しが済み、商人へ渡す前の revenue）。</summary>
     internal static void MrSales(World w, Region r, double[] revenue, double[] made, double[] price, int[] makers, double[] act)
@@ -114,6 +114,7 @@ public static partial class Instruments
                 MrSplit(o, revenue[g], iq, act[g], made[g], p, makers[g], h0, h1);
                 int b = MrBand(iq, act[g]); var kb = a.Band[b] ??= new double[MrN]; var kg = a.Good[g] ??= new double[MrN];
                 for (int i = 0; i < MrN; i++) { double x = o[i] * fx; v[i] += x; kb[i] += x; kg[i] += x; }
+                if (makers[g] == 0 || !(act[g] > 0)) v[MrN + (makers[g] == 0 ? 32 : 33)] += (o[1] - o[3]) * fx;   // 誰も作らなかった月に売れた作り手の物の代金：作り手が 1 人も居ない財／居るが作らなかった財
                 if (b == 8) v[MrN + (makers[g] == 0 ? 0 : 1)] += o[16] * fx;
                 v[MrN + 2] += System.Math.Max(0, o[1] - o[2]) * fx; mNow += o[1] * fx; mKou += o[2] * fx; mA += o[3] * fx; mB += o[4] * fx;
                 v[MrN + 10] += a.In[g] * p * fx; v[MrN + 11] += System.Math.Abs(a.In[g] - iq) * p * fx;   // 持ち分へ入った荷と、売り上げを分ける荷（iq）の突き合わせ
