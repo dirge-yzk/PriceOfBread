@@ -707,30 +707,42 @@ public sealed class Diplomacy
             p._fleetDriven = denom > 0;
             if (!p._fleetDriven) { p.FleetGauge = 0; p.CrewFill = 1.0; p.NavalShare = nw.NavalSpendShare; }   // ⚠否定形＝NaN の換算分母は退避。〔履歴 Diplomacy.cs#107〕
             else SyncFleet(p, nw, c, denom, soldiersNow);
-            // 〔履歴 Diplomacy.cs#108〕
-            // 建艦（海軍の調達＝目標の艦隊と在庫の差を海軍の予算の中で買う）で年単位でしか戻らない＝トラファルガー後の制海権固定が出る。〔履歴 Diplomacy.cs#109〕
-            if (c.NavalAttritionRatePerMonth.Value > 0 && p._fleetDriven && p.FleetGauge > 0)
-            {
-                double hostile = 0; var hos = BasinHostility(p);
-                for (int b = 0; b < hos.Length; b++) hostile += hos[b] * p.BasinPresence[b];   // 自分が居る海盆での敵支配度＝接触の濃さ
-                if (hostile > 1e-9)
-                {
-                    double frac = c.NavalAttritionRatePerMonth.Value * hostile;   // その月に沈む艦の割合
-                    if (frac > 1) frac = 1;
-                    foreach (var rr in nw.Regions)
-                        if (rr.FleetUnits is { } fu)
-                            for (int k = 0; k < fu.Length; k++) fu[k] *= 1.0 - frac;
-                    // 記帳だけ（摩耗の量は変えない）。〔履歴 Diplomacy.cs#110〕
-                    double seaLoss = frac / c.NavalAttritionRatePerMonth.Value;
-                    if (seaLoss > 0) (nw.DiscoveryLossQ ??= new double[Discovery.LossDomains])[(int)WarDomain.Sea] += seaLoss;   // 否定形＝NaN と0は積まない
-                    SyncFleet(p, nw, c, denom, soldiersNow);   // SyncFleet〔履歴 Diplomacy.cs#111〕
-                }
-            }
             (p.Culture, p.Religion) = MajorityCultureReligion(nw, RegionPopsThisStep(nw));   // (1575) S05-070 州の人口の和は歩の中で 1 回（保護の和と同じ表）。 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
             SyncBasinPresence(p, nw, c);   // 03手順6：海盆別プレゼンス（D1＝レバーなし・交易シェアで自動）
             p.ArmySkillMul = Military.SkillCombatMultiplier(nw.ArmySkill, c);   // ArmySkillMul〔履歴 Diplomacy.cs#112〕
             p.NavySkillMul = Military.SkillCombatMultiplier(nw.NavySkill, c);
             _year = nw.Year;
+        }
+        NavalAttrition(c);
+    }
+
+    /// <summary>
+    /// 交戦中の艦の摩耗。上の輪で全ての国の艦・海の熟練・居場所を写し終えてから、全ての国の割合を同じ盤面で出し、まとめて沈める（国の並びを因果にしない）。
+    /// 〔履歴 Diplomacy.cs#108〕
+    /// 建艦（海軍の調達＝目標の艦隊と在庫の差を海軍の予算の中で買う）で年単位でしか戻らない＝トラファルガー後の制海権固定が出る。〔履歴 Diplomacy.cs#109〕
+    /// </summary>
+    private void NavalAttrition(Coefficients c)
+    {
+        if (!(c.NavalAttritionRatePerMonth.Value > 0) || Wars.Count == 0) return;
+        var sunk = new double[Powers.Count];   // その月に沈む艦の割合
+        for (int i = 0; i < sunk.Length; i++)
+        {
+            var p = Powers[i];
+            if (p.Nation is null || !p._fleetDriven || !(p.FleetGauge > 0)) continue;
+            double hostile = 0; var hos = BasinHostility(p);
+            for (int b = 0; b < hos.Length; b++) hostile += hos[b] * p.BasinPresence[b];   // 自分が居る海盆での敵支配度＝接触の濃さ
+            if (hostile > 1e-9) sunk[i] = Math.Min(1, c.NavalAttritionRatePerMonth.Value * hostile);
+        }
+        for (int i = 0; i < sunk.Length; i++)
+        {
+            double frac = sunk[i];
+            if (!(frac > 0) || Powers[i].Nation is not { } nw) continue;
+            foreach (var rr in nw.Regions)
+                if (rr.FleetUnits is { } fu)
+                    for (int k = 0; k < fu.Length; k++) fu[k] *= 1.0 - frac;
+            // 記帳だけ（摩耗の量は変えない）。〔履歴 Diplomacy.cs#110〕
+            (nw.DiscoveryLossQ ??= new double[Discovery.LossDomains])[(int)WarDomain.Sea] += frac / c.NavalAttritionRatePerMonth.Value;
+            SyncFleet(Powers[i], nw, c, EconomyStep.FleetGaugeDenominator(nw.Regions[0], c), nw.SoldierSizeK());   // SyncFleet〔履歴 Diplomacy.cs#111〕
         }
     }
 
