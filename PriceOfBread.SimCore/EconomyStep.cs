@@ -874,9 +874,9 @@ public static class EconomyStep
             // 飢饉・食料充足・扶養力の丁寧な機構に 戦争が一切影響しなかった欠落を閉じる（戦争→飢饉→闘争度→政変の連鎖）。〔履歴 EconomyStep.cs#123〕
             if (s.IsRgo && region.LastWarIntensity > 1e-12)
             {
-                var gdw = Catalog.Goods[s.GoodId];
-                if (gdw.Tier == GoodTier.Staple || s.GoodId == Catalog.LivestockId)
-                    boost *= System.Math.Max(0.0, 1.0 - (s.GoodId == Catalog.LivestockId ? coef.WarLivestockOutputDamage : coef.WarFarmOutputDamage) * region.LastWarIntensity);
+                // 主食の畑だけ。家畜の害は群れの徴発（WarLivestockRequisition）が受け持つ＝産出にも掛けると二重。
+                if (Catalog.Goods[s.GoodId].Tier == GoodTier.Staple)
+                    boost *= System.Math.Max(0.0, 1.0 - coef.WarFarmOutputDamage * region.LastWarIntensity);
             }
             // 〔履歴 EconomyStep.cs#124〕阿片の闇栽培の因子は (1849) で消した（台帳 A079）。
             // 労働財（労働力・農業/高度労働力）の供給＝働ける人口：成人（男性＋女性×参加率）＋児童労働（許可時・半人前）。
