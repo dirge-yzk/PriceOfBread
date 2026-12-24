@@ -64,8 +64,7 @@ public static class Fiscal
         if (landSales is not null) LandSale.Resolve(w, c, pops, landSales);
 
 
-        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
-        w.GovAvgCouponPerYear = (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
+        w.GovAvgCouponPerYear = CouponAfterRollover(w, c);
         double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovAvgCouponPerYear.Value);
         double goldDebtBurden = 1.0;
         if (w.MonetaryLaw == MonetaryStandardLaw.Silver && w.WorldSilverPrice > 1e-9)
@@ -288,6 +287,13 @@ public static class Fiscal
 
     internal static double AdminDistanceMulOfKm(double km, double decay)
         => km > 0 && double.IsFinite(km) ? 1.0 + decay * km / Diplomacy.DistanceNormKm : 1.0;
+
+    /// <summary>今月の借り換えの後の国債の平均の利率＝今の平均を、借り換えの割合だけ市場金利へ寄せた率。本体の利払いと予算表の予測が同じ 1 本を読む。</summary>
+    internal static RatePerYear CouponAfterRollover(World w, Coefficients c)
+    {
+        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
+        return (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
+    }
 
     public static double AdminDistanceMean(World w)
     {

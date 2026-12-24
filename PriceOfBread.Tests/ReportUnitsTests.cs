@@ -72,5 +72,21 @@ public class ReportUnitsTests
         Near(w.LastAdminClaimPerMonth.Value, forecast, 1e-6);
     }
 
+    [Fact]
+    public void 国債の利払いの予測は翌月に本体が請求する額と一致する()
+    {
+        var w = Alone(NationConfig.Britain());
+        w.GovDebt = new MoneyStock(12.0 * w.NominalGdpPerMonth.Value); w.ForeignDebt = new MoneyStock(0);
+        w.GovAvgCouponPerYear = new RatePerYear(0.03); w.GovBondRatePerYear = new RatePerYear(0.06);
+        double roll = w.Coef.BondRolloverFracPerMonth.Value;
+        Assert.True(roll > 0 && roll < 0.5, "前提が崩れた：借り換えの割合が半分以上か 0");
+        double want = w.GovDebt.Value * ((1 - roll) * 0.03 + roll * 0.06) / 12.0;
+        double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "interest").Forecast;
+        Near(want, forecast, 1e-12);
+        w.FiscalFundingRatio = new Share(1.0);
+        Fiscal.Step(w, w.Coef);
+        Near(w.LastInterestPerMonth.Value, forecast, 1e-12);
+    }
+
     // ここから下に足す
 }
