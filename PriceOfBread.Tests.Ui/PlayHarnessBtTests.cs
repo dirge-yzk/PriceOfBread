@@ -86,7 +86,11 @@ public class PlayHarnessBtTests
         Assert.Equal(66, l.Count);
         Assert.Equal("中断：理由", l[^1]);
         Assert.Equal("異常1", l[0]); Assert.Equal("異常64", l[63]);
-        Assert.Equal(64, l.Count(_ => true));
+        var shown = new System.Collections.Generic.List<string>(); foreach (var s in l) shown.Add(s);
+        Assert.Equal(65, shown.Count); Assert.Equal("異常64", shown[63]); Assert.Equal("中断：理由", shown[^1]);   // 列挙も最後の行を返す（控えの 64 行＋最後の 1 行）
+        var full = new SelfPlayMatch.BoundedList(64); for (int i = 1; i <= 64; i++) full.Add("異常" + i);
+        int fullShown = 0; foreach (var _ in full) fullShown++;
+        Assert.Equal(64, fullShown);   // ちょうど 64 件は 2 度返さない
         var one = new SelfPlayMatch.BoundedList(64); Assert.Equal(0, one.Count); one.Add("a"); Assert.Equal("a", one[^1]);
     }
 

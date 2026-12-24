@@ -1560,8 +1560,12 @@ public static class SelfPlayMatch
         public void Add(string line) { _total++; _last = line; if (_kept.Count < cap) _kept.Add(line); }
         public int Count => _total;
         public string this[int i] => _total > 0 && i == _total - 1 ? _last : _kept.Count == 0 ? "" : _kept[System.Math.Clamp(i, 0, _kept.Count - 1)];
-        public IEnumerator<string> GetEnumerator() => _kept.GetEnumerator();
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => _kept.GetEnumerator();
+        public IEnumerator<string> GetEnumerator()   // 控えの行の後に、控えに入らなかった最後の 1 行（中断の理由）も返す
+        {
+            foreach (var line in _kept) yield return line;
+            if (_total > _kept.Count) yield return _last;
+        }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     public static BatchSummary RunBatch(int n, int quarters = Coefficients.GameQuarters, double? interestRate = null, int? parallel = null, ulong seedBase = 1)
