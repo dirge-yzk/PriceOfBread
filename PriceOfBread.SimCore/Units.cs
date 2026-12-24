@@ -19,7 +19,15 @@ public static class UnitValues
             default: d = 0; return false;
         }
     }
-    public static object FromDouble(Type t, double d) => t == typeof(double) ? d : Activator.CreateInstance(t, d)!;
+    /// <summary>係数の型の値を double から作る 1 本（double・int〔切り捨て〕・bool〔0.5 より大きければ真〕・専用の値型）。POB_COEF と Runner の 0 の口が同じ物を呼ぶ。</summary>
+    public static object FromDouble(Type t, double d)
+    {
+        if (t == typeof(double)) return d;
+        if (t == typeof(int)) return (int)d;
+        if (t == typeof(bool)) return d > 0.5;
+        if (IsUnit(t)) return Activator.CreateInstance(t, d)!;
+        throw new ArgumentException($"数から作れない型: {t.Name}");
+    }
 }
 
 public readonly record struct RatePerYear(double Value) : IUnitValue, IFormattable, IComparable<RatePerYear>

@@ -90,11 +90,7 @@ public sealed partial class Coefficients
         foreach (var (name, value) in Overrides)
         {
             var f = typeof(Coefficients).GetField(name)!;
-            if (f.FieldType == typeof(double)) f.SetValue(this, value);
-            else if (UnitValues.IsUnit(f.FieldType)) f.SetValue(this, UnitValues.FromDouble(f.FieldType, value));   // 専用の値型
-            else if (f.FieldType == typeof(int)) f.SetValue(this, (int)value);
-            else if (f.FieldType == typeof(bool)) f.SetValue(this, value > 0.5);
-            else throw new ArgumentException($"POB_COEF が扱えない型の係数: 「{name}」（{f.FieldType.Name}）");
+            f.SetValue(this, UnitValues.FromDouble(f.FieldType, value));   // 扱えない型は ParseOverrides が先に断る
         }
     }
 

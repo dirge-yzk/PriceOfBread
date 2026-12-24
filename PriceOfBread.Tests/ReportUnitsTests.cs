@@ -163,5 +163,21 @@ public class ReportUnitsTests
         finally { Instruments.NgEveryYears = every0; Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }
 
+    [Fact]
+    public void 整数と真偽の係数も数から作れる_道具の0の口で落ちない()
+    {
+        var fs = typeof(Coefficients).GetFields().Where(f => !f.IsStatic && !f.IsInitOnly && (f.FieldType == typeof(int) || f.FieldType == typeof(bool))).ToArray();
+        Assert.True(fs.Count(f => f.FieldType == typeof(int)) > 10, "前提が崩れた：整数の係数が少ない");
+        var c = new Coefficients();
+        foreach (var f in fs)
+        {
+            f.SetValue(c, UnitValues.FromDouble(f.FieldType, 0.0));
+            Assert.Equal(f.FieldType == typeof(int) ? 0 : (object)false, f.GetValue(c));
+        }
+        Assert.Equal(7, UnitValues.FromDouble(typeof(int), 7.9));      // POB_COEF と同じ切り捨て
+        Assert.Equal(true, UnitValues.FromDouble(typeof(bool), 1.0)); Assert.Equal(false, UnitValues.FromDouble(typeof(bool), 0.5));
+        Assert.Throws<ArgumentException>(() => UnitValues.FromDouble(typeof(string), 0.0));
+    }
+
     // ここから下に足す
 }
