@@ -292,9 +292,10 @@ public static class FiscalTables
     /// <summary>名目 GDP の世界順位（国の一覧と同じ国の集合＝国力の並びに出る実国家で、自国より大きい国の数＋1）。ヘッダーの GDP の線の題が読む。</summary>
     public static int GdpRank(MultiNationSim sim, World w)
     {
-        var gdp = w.NominalGdpPerMonth;   // 名目の 1 本（型のまま比べる）（国の一覧の詳細・対年 GDP 比と同じ値）
+        static double Gold(World x) => x.NominalGdpPerMonth.Value * x.FxRate;   // 各国の通貨の名目 GDP に為替を掛け、同じ物差し（金建て）で比べる
+        double gdp = Gold(w);
         int rank = 1;
-        foreach (var p in sim.Diplomacy.Powers) if (p.Nation is { } nw && nw != w && nw.NominalGdpPerMonth > gdp) rank++;
+        foreach (var p in sim.Diplomacy.Powers) if (p.Nation is { } nw && nw != w && Gold(nw) > gdp) rank++;
         return rank;
     }
 

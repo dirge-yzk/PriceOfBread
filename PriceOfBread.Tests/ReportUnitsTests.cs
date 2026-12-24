@@ -88,5 +88,19 @@ public class ReportUnitsTests
         Near(w.LastInterestPerMonth.Value, forecast, 1e-12);
     }
 
+    [Fact]
+    public void 名目GDPの世界順位は為替を掛けてそろえて比べる()
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var a = sim.Nations[0].World; var b = sim.Nations[1].World;
+        var (big, small) = a.NominalGdpPerMonth.Value > b.NominalGdpPerMonth.Value ? (a, b) : (b, a);
+        double ratio = big.NominalGdpPerMonth.Value / small.NominalGdpPerMonth.Value;
+        big.ExchangeRate = small.ExchangeRate = 1.0;
+        Assert.Equal(1, FiscalTables.GdpRank(sim, big)); Assert.Equal(2, FiscalTables.GdpRank(sim, small));
+        small.ExchangeRate = 2.0 * ratio;   // 小さい国の通貨が 2×比 だけ高い＝そろえると 2 倍の大きさ
+        Assert.Equal(2, FiscalTables.GdpRank(sim, big)); Assert.Equal(1, FiscalTables.GdpRank(sim, small));
+    }
+
     // ここから下に足す
 }
