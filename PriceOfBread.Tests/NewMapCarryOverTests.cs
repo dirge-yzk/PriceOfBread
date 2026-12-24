@@ -80,4 +80,36 @@ public class NewMapCarryOverTests
         fr.SetStateMonopolyTier(0);
         Assert.Equal(byTier ? 2 : 0, w.StateMonopolyMargins.Any(v => v > 0) ? 2 : 0);   // 親を変えても子は動かない（1 財の形は子が自分で外した後＝空）
     }
+
+    [Fact]
+    public void 四半期の末に移った州は_その末の清算から新しい国の港の配線で取引する()
+    {
+        var sim = World2("フランス", "スイス"); sim.DiplomacyFrozen = false;
+        var fr = sim.Nations[0].World; var ch = sim.Nations[1].World;
+        Assert.DoesNotContain(ch.Regions, r => r.IsPort);   // 前提：受け手に港が無い
+        var lyon = fr.Regions.Find(r => r.Name == "リヨン")!;
+        for (int d = 0; d < Calendar.DaysPerQuarter - 1; d++) sim.StepDay();
+        Assert.NotEqual("", lyon.NearestPortName);          // 前提：移る前はフランスの港を使う
+        Assert.Equal("", lyon.LastTransitPortName);
+        Territory.TransferRegion(fr, ch, lyon, Territory.Rehoming.Ceded);
+        Assert.True(sim.StepDay());
+        Assert.Contains(lyon, ch.Regions);
+        Assert.NotEqual("", lyon.LastTransitPortName);
+    }
+
+    [Fact]
+    public void 海峡の州が独立したら_その四半期の内に押さえる国が替わる()
+    {
+        var sim = World2("オスマン", "フランス"); var ot = sim.Nations[0].World;
+        sim.StepQuarter();
+        var cp = sim.Diplomacy.Chokepoints.Find(x => x.Host == "カイロ")!;
+        Assert.Same(ot.SelfPower, cp.Owner);
+        var cairo = ot.Regions.Find(r => r.Name == "カイロ")!;
+        for (int d = 0; d < Calendar.DaysPerQuarter - 1; d++) sim.StepDay();
+        ot.PendingSecessionWars = [cairo];
+        Assert.True(sim.StepDay());
+        var holder = sim.Nations.Find(n => n.World.Regions.Contains(cairo))!.World.SelfPower;
+        Assert.NotSame(ot.SelfPower, holder);   // 前提：カイロは別の国になった
+        Assert.Same(holder, cp.Owner);
+    }
 }

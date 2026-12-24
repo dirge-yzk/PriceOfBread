@@ -157,7 +157,8 @@ public sealed class MultiNationSim
     // 触発の仕方＝**呼び出し忘れが起きない形**にする。〔履歴 MultiNationSim.cs#23〕
 
     /// <summary>
-    /// 港の配線を盤面から張り直す（四半期末に1回・無状態＝doc 20260816 案1）。〔履歴 MultiNationSim.cs#24〕
+    /// 地図が動いた後の配線を盤面から張り直す＝最寄りの港・通り抜けの港・海峡と運河を押さえる国（無状態＝doc 20260816 案1）。
+    /// 呼ぶのは四半期末に 2 回＝外交の歩の直後（割譲の後の清算が読む）と、再併合と建国の後（次の四半期が読む）。〔履歴 MultiNationSim.cs#24〕
     /// </summary>
     private void RewirePorts()
     {
@@ -165,6 +166,7 @@ public sealed class MultiNationSim
         foreach (var n in Nations)
             foreach (var r in n.World.Regions) { r.TransitPortName = ""; r.TransitPort2Name = ""; r.TransitLandKm = 0; r.TransitLand2Km = 0; }
         WireTransitPorts();
+        foreach (var cp in Diplomacy.Chokepoints) cp.Owner = ResolveOwner(cp.Host);   // 押さえる国＝host の州か植民地の持ち主（封鎖を握る。持ち主が無ければ封鎖者なし）。助走中も通る＝封鎖と海路の物理は開始盤面の一部
     }
 
     private void WireTransitPorts()
@@ -680,8 +682,9 @@ public sealed class MultiNationSim
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
                 for (int m = 0; m < Calendar.MonthsPerQuarter; m++) { long tDip = StageTimer.Begin(); Diplomacy.Step(_coef, _quarter * Calendar.MonthsPerQuarter + m); StageTimer.End(StageTimer.DiploStep, tDip); ProbeDiff($"外交m{m}"); }   // 共有外交を月次3回（戦争の月次カデンス）。凍結中＝経済助走で戦争・緊張を進めない
                 Diplomacy.EndQuarterSyncWindow();
+                RewirePorts();   // 講和の割譲の直後＝この下の運河と清算が、動いた後の地図を読む（外交を止めた助走では地図は動かない）
             }
-            long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
+            long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 運河：各国の資本家が建設（§B）
             { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
@@ -815,7 +818,7 @@ public sealed class MultiNationSim
             SettleForeignBorrows();   // (1970) 貸し手の口（名簿 339）
             ReabsorbNations();       // ★内戦一元化：内戦決着の再統合（州の返還・国家除去）。SpawnSecededNations の前＝同四半期の建国と衝突しない
             SpawnSecededNations();   // 建国キューの回収（分離戦勝利の州→新国家）。Nations走査の外＝リスト追記が安全・新国家は次の四半期から鼓動
-            // 配線を読むのは国際市場の清算（BilateralMarket）だけ   ＝旧の位置からここまでの間（港湾・海上保険・移民・国際金融・疫病・天候・伝播）に読み手は無い＝動いたのは再併合と建国の四半期だけ。〔履歴 MultiNationSim.cs#102〕
+            // 配線の読み手は国際市場の清算（月末ごと）・運河の建設・外交の歩（海峡）。ここの呼びは再併合と建国の分＝次の四半期の読み手が今の地図を読む。〔履歴 MultiNationSim.cs#102〕
             RewirePorts();
             StepDiffusion();         // ★発見・段7：思想の伝播（貿易路×メディア・前四半期読み＝閉路なし）。DiffusionWeight=0で即return＝恒等
             // 助走では DiplomacyFrozen＝Diplomacy.Step を1度も呼ばないので、止めても飛ばした索引は存在しない。〔履歴 MultiNationSim.cs#103〕
@@ -1142,13 +1145,12 @@ public sealed class MultiNationSim
         }
     }
 
-    // 海峡・運河（§B）：扼者を host 領土から解決し、運河は各国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
+    // 運河（§B）：各国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
     // (2194) c337cn 払いは残りの費用まで：各国の出せる額（貯蓄の割合・金建て）の和が残りに届いた四半期は、出せる額の比で残りだけを分けて払い、その四半期に開く。進みと建設費は金建て。
     private void StepCanals()
     {
         foreach (var cp in Diplomacy.Chokepoints)
         {
-            cp.Owner = ResolveOwner(cp.Host);   // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★扼者の解決は助走中も通す＝封鎖と海路の物理は開始盤面の一部
             if (!cp.IsCanal || cp.IsOpen) continue;
             if (_calendarFrozen) continue;   // ★助走：運河の建設は進めない（能力の凍結）。1783年は技術ゲート未達で拠出者ゼロだが、罠を残さない
             if (!(cp.BuildCost > 1e-9)) continue;   // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
