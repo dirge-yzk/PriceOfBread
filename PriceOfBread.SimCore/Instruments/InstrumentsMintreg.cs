@@ -96,11 +96,15 @@ public static partial class Instruments
                 var a = MintregAccs.GetValue(r, _ => new MintregAcc());
                 double stockAg = ga is null ? 0 : r.Markets[ag].Stock, stockAu = gu is null ? 0 : r.Markets[au].Stock;
                 double prodAg = 0, prodAu = 0, wAg = 0, wLp = 0; int nLp = 0;
+                double wGrade = 0, wProd = 0, iniAuAg = 0, leftAuAg = 0;
                 bool hasProd = false;
                 foreach (var p in r.Producers)
                 {
                     if (p.GoodId == ag) { prodAg += p.Output; hasProd = true; }
                     else if (p.GoodId == au) { prodAu += p.Output; hasProd = true; }
+                    else continue;
+                    if (p.Output > 0) { wGrade += p.Output * r.MineralGrade(p, w.Coef); wProd += p.Output; }
+                    double ini = Region.DepositInitial(p); iniAuAg += ini; leftAuAg += System.Math.Max(0, ini - (r.MineralMined is { } mm ? mm[Region.MineralSlot(p.GoodId)] : 0));
                 }
                 if (!hasProd && a.WouldBuy == 0 && a.Bought == 0 && !(stockAg > 1e-12) && !(stockAu > 1e-12)) { MintregAccs.AddOrUpdate(r, new MintregAcc()); continue; }
                 double emp = 0; int empN = 0;
@@ -133,13 +137,10 @@ public static partial class Instruments
                     ga is null ? 0 : r.Markets[ag].LastDemand, gu is null ? 0 : r.Markets[au].LastDemand,
                     wAg, wLp, wLp > 0 ? wAg / wLp : double.NaN })
                     sb.Append('\t').Append(FR(v));
-                // (1778) 鉱脈は鉱物ごと：grade＝金と銀の席の品位を今の産出（prodAu・prodAg）で重みづけた値（産出が無い行は nan）・depositFrac＝金と銀の席の Σ残り÷Σ初めの量
-                double wgAg = prodAg > 0 ? prodAg : 0, wgAu = prodAu > 0 ? prodAu : 0;
-                int kAg = Region.MineralSlot(ag), kAu = Region.MineralSlot(au);
-                double iniAuAg = r.MineralDepositInitial is { } mi ? mi[kAg] + mi[kAu] : 0;
+                // grade＝金と銀の作り手の品位を今の産出で重みづけた値（産出が無い行は nan）・depositFrac＝Σ残り÷Σ初めの量
                 sb.Append('\t').Append(I(nLp)).Append('\t').Append(empN > 0 ? FR(emp / empN) : "nan")
-                  .Append('\t').Append(wgAg + wgAu > 0 ? FR((wgAg * r.MineralGrade(ag, w.Coef) + wgAu * r.MineralGrade(au, w.Coef)) / (wgAg + wgAu)) : "nan")
-                  .Append('\t').Append(iniAuAg > 1e-9 ? FR((r.MineralDeposit![kAg] + r.MineralDeposit[kAu]) / iniAuAg) : "nan");
+                  .Append('\t').Append(wProd > 0 ? FR(wGrade / wProd) : "nan")
+                  .Append('\t').Append(iniAuAg > 1e-9 ? FR(leftAuAg / iniAuAg) : "nan");
                 sk.W.WriteLine(sb.ToString());
                 MintregAccs.AddOrUpdate(r, new MintregAcc());
             }

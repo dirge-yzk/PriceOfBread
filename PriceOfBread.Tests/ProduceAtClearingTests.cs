@@ -621,13 +621,13 @@ public class ProduceAtClearingTests
     {
         static bool Pick(Region r, Producer p) => Region.MineralSlot(p.GoodId) >= 0 && p.Output > 1e-3 && p.DesiredOutput > 1e-3 && r.Producers.Count(q => Region.MineralSlot(q.GoodId) == Region.MineralSlot(p.GoodId)) == 1;
         var (sa, ra, pa) = SimPick(Pick); var (sb, rb, pb) = SimPick(Pick); var (sc, rc, pc) = SimPick(Pick);
-        foreach (var sm in new[] { sa, sb, sc }) { sm.World.WarmupFrozen = false; sm.World.Diplomacy = new Diplomacy(); }   // 掘り減りの段の門を開ける（DepositInitFromCapacityTests と同じ置き方）
+        foreach (var sm in new[] { sa, sb, sc }) { sm.World.WarmupFrozen = false; sm.World.Diplomacy = new Diplomacy(); }   // 掘り減りの段の門を開ける（MineralDepositTests と同じ置き方）
         pb.LastInputFill = 0; pc.Output = 0;
         var step = typeof(Simulation).GetMethod("StepMineralDeposits", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        foreach (var s in new[] { sa, sb, sc }) { step.Invoke(s, null); step.Invoke(s, null); }   // 1 回目は初めの量の捕まえ・2 回目で掘り減る
+        foreach (var s in new[] { sa, sb, sc }) { step.Invoke(s, null); }
         int k = Region.MineralSlot(pa.GoodId);
-        static double Dep(Region r, int k) => r.MineralDeposit is { } d ? d[k] : -1.0;   // 鉱床の欄が無い州は −1（掘っていない）
-        Assert.True(ra.MineralDeposit is not null, "前提が崩れた：計画のままの盤でも鉱床が無い（掘り減りの段が回っていない）");
+        static double Dep(Region r, int k) => r.MineralMined is { } d ? d[k] : 0.0;   // 欄が無い州は 0（掘っていない）
+        Assert.True(ra.MineralMined is not null, "前提が崩れた：計画のままの盤でも鉱床が無い（掘り減りの段が回っていない）");
         Assert.Equal(BitConverter.DoubleToInt64Bits(Dep(rc, k)), BitConverter.DoubleToInt64Bits(Dep(rb, k)));
         Assert.NotEqual(BitConverter.DoubleToInt64Bits(Dep(ra, k)), BitConverter.DoubleToInt64Bits(Dep(rb, k)));
     }

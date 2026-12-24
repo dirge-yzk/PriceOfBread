@@ -13,7 +13,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 10000,
+    "depositLaborMonths": 1000000,
     "baseRecipeName": ""
   },
   {
@@ -30,7 +30,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 8000,
+    "depositLaborMonths": 1000000,
     "baseRecipeName": ""
   },
   {
@@ -47,7 +47,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 50000,
     "baseRecipeName": ""
   },
   {
@@ -64,7 +64,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 5000,
     "baseRecipeName": ""
   },
   {
@@ -81,7 +81,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 5000,
     "baseRecipeName": ""
   },
   {
@@ -98,7 +98,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 5000,
     "baseRecipeName": ""
   },
   {
@@ -115,7 +115,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -132,7 +132,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -149,7 +149,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -166,7 +166,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -183,7 +183,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 50000,
     "baseRecipeName": ""
   },
   {
@@ -200,7 +200,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -217,7 +217,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -234,7 +234,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -251,7 +251,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -268,7 +268,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -285,7 +285,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -302,7 +302,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -319,7 +319,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -336,7 +336,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.15,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -353,7 +353,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -370,7 +370,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -387,7 +387,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -404,7 +404,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -421,7 +421,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -438,7 +438,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -455,7 +455,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -485,7 +485,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "コークス製鉄"
   },
   {
@@ -511,7 +511,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -537,7 +537,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "石炭製銅"
   },
   {
@@ -563,7 +563,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "石炭製鉛"
   },
   {
@@ -593,7 +593,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "セメント窯"
   },
   {
@@ -623,7 +623,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "ソーダガラス"
   },
   {
@@ -653,7 +653,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "鉛室法"
   },
   {
@@ -683,7 +683,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "黒色火薬"
   },
   {
@@ -705,7 +705,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "製材所"
   },
   {
@@ -727,7 +727,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "綿紡織"
   },
   {
@@ -749,7 +749,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "麻紡織"
   },
   {
@@ -771,7 +771,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "剪毛"
   },
   {
@@ -793,7 +793,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "毛紡織"
   },
   {
@@ -815,7 +815,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "絹織り"
   },
   {
@@ -841,7 +841,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "なめし"
   },
   {
@@ -863,7 +863,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "製粉"
   },
   {
@@ -885,7 +885,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.15,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "屠畜"
   },
   {
@@ -907,7 +907,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "甘蔗糖"
   },
   {
@@ -933,7 +933,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "加硫ゴム"
   },
   {
@@ -959,7 +959,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "鋼の機械"
   },
   {
@@ -985,7 +985,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "機械製の機関"
   },
   {
@@ -1007,7 +1007,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "鋼レール"
   },
   {
@@ -1033,7 +1033,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "綿衣料"
   },
   {
@@ -1063,7 +1063,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "仕立て"
   },
   {
@@ -1089,7 +1089,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "機械木工"
   },
   {
@@ -1119,7 +1119,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "布張り家具"
   },
   {
@@ -1149,7 +1149,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1171,7 +1171,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.25,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "製パン"
   },
   {
@@ -1201,7 +1201,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "塩漬け"
   },
   {
@@ -1227,7 +1227,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "塩干し"
   },
   {
@@ -1257,7 +1257,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "肉の缶詰"
   },
   {
@@ -1279,7 +1279,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.044,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "醸造所"
   },
   {
@@ -1305,7 +1305,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "ワイン醸造"
   },
   {
@@ -1327,7 +1327,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "鯨油"
   },
   {
@@ -1349,7 +1349,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "刻み煙草"
   },
   {
@@ -1379,7 +1379,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "革細工"
   },
   {
@@ -1405,7 +1405,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "窯業"
   },
   {
@@ -1431,7 +1431,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "パーム油石鹸"
   },
   {
@@ -1457,7 +1457,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "製菓"
   },
   {
@@ -1474,7 +1474,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1491,7 +1491,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1517,7 +1517,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "ゴム引き"
   },
   {
@@ -1539,7 +1539,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "生薬"
   },
   {
@@ -1565,7 +1565,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1595,7 +1595,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "電機組立"
   },
   {
@@ -1621,7 +1621,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "鋼の砲"
   },
   {
@@ -1647,7 +1647,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "後装銃"
   },
   {
@@ -1677,7 +1677,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "薬莢詰め"
   },
   {
@@ -1703,7 +1703,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "木造船"
   },
   {
@@ -1729,7 +1729,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "蒸気造船"
   },
   {
@@ -1755,7 +1755,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "帆走軍艦"
   },
   {
@@ -1781,7 +1781,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "石炭火力"
   },
   {
@@ -1807,7 +1807,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "蒸気機関車"
   },
   {
@@ -1837,7 +1837,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "金銀細工"
   },
   {
@@ -1867,7 +1867,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "時計製造"
   },
   {
@@ -1893,7 +1893,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "楽器製作"
   },
   {
@@ -1910,7 +1910,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1927,7 +1927,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "人力"
   },
   {
@@ -1949,7 +1949,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1975,7 +1975,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -1997,7 +1997,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2019,7 +2019,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "草木灰"
   },
   {
@@ -2036,7 +2036,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2053,7 +2053,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2070,7 +2070,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2087,7 +2087,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2113,7 +2113,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "機関銃製造"
   },
   {
@@ -2143,7 +2143,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "装甲艦建造"
   },
   {
@@ -2165,7 +2165,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "チーズ作り"
   },
   {
@@ -2182,7 +2182,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2208,7 +2208,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2230,7 +2230,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "麦の飼料"
   },
   {
@@ -2256,7 +2256,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2278,7 +2278,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "活版印刷"
   },
   {
@@ -2300,7 +2300,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "石炭ガス"
   },
   {
@@ -2326,7 +2326,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.00168,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "木造"
   },
   {
@@ -2343,7 +2343,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2360,7 +2360,7 @@
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2377,7 +2377,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 5000,
     "baseRecipeName": ""
   },
   {
@@ -2394,7 +2394,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2411,7 +2411,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositLaborMonths": 5000,
     "baseRecipeName": ""
   },
   {
@@ -2428,7 +2428,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2458,7 +2458,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "戦車製造"
   },
   {
@@ -2488,7 +2488,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "弩級艦建造"
   },
   {
@@ -2505,7 +2505,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 1,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": ""
   },
   {
@@ -2531,7 +2531,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "エンジン製造"
   },
   {
@@ -2557,7 +2557,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "木造家屋"
   },
   {
@@ -2583,7 +2583,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.04,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "繁殖"
   },
   {
@@ -2613,7 +2613,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "自転車製造"
   },
   {
@@ -2647,7 +2647,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "航空機製造"
   },
   {
@@ -2677,7 +2677,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "自動車組立"
   },
   {
@@ -2707,7 +2707,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "塩の電解"
   },
   {
@@ -2733,7 +2733,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "新聞印刷"
   },
   {
@@ -2759,7 +2759,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "ラジオ組立"
   },
   {
@@ -2785,7 +2785,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Held",
-    "depositYears": 0,
+    "depositLaborMonths": 0,
     "baseRecipeName": "冷凍機"
   }
 ]

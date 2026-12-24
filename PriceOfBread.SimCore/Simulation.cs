@@ -2222,38 +2222,19 @@ public sealed class Simulation
         - c.OverworkMortalityWeight * Math.Max(0.0, hours - WorkHours.Twelve.Hours());
 
     /// <summary>
-    /// 鉱脈＝有限の在庫：毎月、州の鉱物産出の合計だけ減る（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
-    /// 読む＝Region.Producers の Output・DesiredOutput（EconomyStep が今月書いた目標の月率）。書く＝MineralDepositInitial・MineralDeposit（品位は Region.GradeOf で読む所が導く）。
+    /// 鉱脈＝有限の在庫：毎月、作った量を州の掘った累計へ鉱物ごとに足す（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
+    /// 読む＝Region.Producers の作った量。書く＝Region.MineralMined（初めの量と品位は Region.DepositInitial・GradeOf で読む所が導く）。
     /// </summary>
     private void StepMineralDeposits()
     {
         // 排水と発見は対の機構＝同じゲートに置く。〔履歴 Simulation.cs#317〕
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
-        int nSlot = Region.MineralSlotCount;
-        System.Span<double> outS = stackalloc double[nSlot], desS = stackalloc double[nSlot];   // 鉱物の席ごとの今月の産出と目標（州ごとに使い回す＝進めた席は 0 に戻す）
         foreach (var r in World.Regions)
-        {
-            // 1 周目：鉱物の席ごとに産出と DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）を足す（(1530) c171vd・(1778) 鉱物ごと）
-            foreach (var p in r.Producers) { int k = Region.MineralSlot(p.GoodId); if (k >= 0) { outS[k] += p.MadeOutput;   /* (b1219 board2 L1) 掘った量＝作った量 */ if (p.DesiredOutput > 0) desS[k] += p.DesiredOutput; } }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
-            // 2 周目：州にある鉱物を席ごとに 1 回だけ進める（鉱脈は鉱物ごと＝ある鉱物の掘りが別の鉱物の品位を下げない）
             foreach (var p in r.Producers)
             {
                 int k = Region.MineralSlot(p.GoodId);
-                if (k < 0) continue;
-                double outSum = outS[k], desSum = desS[k];
-                outS[k] = 0; desS[k] = 0;   // 進めた席を戻す（同じ財の 2 本目の生産者は 0 を見て飛ばす）
-                if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
-                r.EnsureMineralDeposits();
-                var ini = r.MineralDepositInitial!; var dep = r.MineralDeposit!;
-                if (ini[k] <= 0)
-                {
-                    // 初回捕捉：この鉱物の初期鉱脈＝DesiredOutput の和の年率×その財の埋蔵の年数（財のデータ・(1778)）
-                    ini[k] = Calendar.PerMonthToPerYear(desSum) * Catalog.Goods[p.GoodId].DepositYears;
-                    dep[k] = ini[k];
-                }
-                dep[k] = System.Math.Max(0, dep[k] - outSum);   // 掘った分だけ減る
+                if (k >= 0 && p.MadeOutput > 0) (r.MineralMined ??= new double[Region.MineralSlotCount])[k] += p.MadeOutput;   // 正のときだけ足す＝NaN・負は足さない
             }
-        }
     }
 
     /// <summary>

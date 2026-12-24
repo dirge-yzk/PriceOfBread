@@ -5,7 +5,7 @@ public readonly record struct GoodDef(
     double Nutrition = -1,
     double WearRatePerMonth = double.NaN,
     GoodUse Use = GoodUse.Consumed,
-    double DepositYears = 0,   // 埋蔵の年数（鉱物だけ・(1778)）：鉱脈の初めの量＝捕らえた月の目標の年率×これ。0＝尽きない（石灰石・珪砂・粘土）。鉱物でない財も 0（JSON に NaN を書けない）
+    double DepositLaborMonths = 0,   // 1 つの州の鉱脈を技術 1・品位 1 で掘り尽くすのに要る延べ人手（千人月・鉱物だけ）：初めの量＝これ×作り手の生産性（Region.DepositInitial）。0＝尽きない（石灰石・珪砂・粘土）。鉱物でない財も 0（JSON に NaN を書けないので 0 で表す）
     string BaseRecipeName = "");   // 基本の作り方（鍵が空の作り手）の名＝表示の名の持ち主（(1991)）。製法の発見の行がある財（鋼・紙・キニーネ・肥料）は空＝口が行の名を返す
 
 public enum GoodUse { Consumed, Held }
@@ -27,17 +27,17 @@ public static class Catalog
 
     private static readonly GoodDef[] BuiltinGoods =
     [
-        new(IronOreId, "鉄鉱石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 10000),
-        new(CoalId, "石炭",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 8000),
-        new(CopperOreId, "銅鉱",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
-        new(LeadOreId, "鉛鉱",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
-        new(GoldOreId, "金",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
-        new(SulfurId, "硫黄",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
+        new(IronOreId, "鉄鉱石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 1000000),
+        new(CoalId, "石炭",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 1000000),
+        new(CopperOreId, "銅鉱",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 50000),
+        new(LeadOreId, "鉛鉱",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 5000),
+        new(GoldOreId, "金",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 5000),
+        new(SulfurId, "硫黄",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 5000),
         new(SaltId, "塩",       GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005),
-        new(LimestoneId, "石灰石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
-        new(SilicaSandId, "珪砂",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
-        new(ClayId, "粘土",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
-        new(CrudeOilId, "原油",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
+        new(LimestoneId, "石灰石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 0),
+        new(SilicaSandId, "珪砂",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 0),
+        new(ClayId, "粘土",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 0),
+        new(CrudeOilId, "原油",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 50000),
         new(TimberId, "木",       GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.03),
         new(CottonId, "綿花",     GoodTier.Intermediate, 0.0, 0.5, 2.6, [], WearRatePerMonth: 0.02),
         new(HempId, "麻",       GoodTier.Intermediate, 0.0, 0.5, 2.6, [], WearRatePerMonth: 0.02),
@@ -145,9 +145,9 @@ public static class Catalog
 
         new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
         new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(SaltpeterId, "硝石",     GoodTier.Intermediate, 0.0, 0.5, 2.8, [], WearRatePerMonth: 0.005, DepositYears: 100),
+        new(SaltpeterId, "硝石",     GoodTier.Intermediate, 0.0, 0.5, 2.8, [], WearRatePerMonth: 0.005, DepositLaborMonths: 5000),
         new(FurId, "毛皮",     GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.02),
-        new(SilverId, "銀",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
+        new(SilverId, "銀",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositLaborMonths: 5000),
         new(GuanoId, "グアノ",   GoodTier.Intermediate, 0.0, 0.6, 2.2, [], true, WearRatePerMonth: 0.03),
         new(TankId, "戦車",     GoodTier.Producer, 0.0, 0.4, 1.1, [I(SteelId,1.0), I(CombustionEngineId,0.5), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "戦車製造"),
         new(DreadnoughtId, "弩級戦艦", GoodTier.Producer, 0.0, 0.4, 1.0, [I(IroncladId,1.0), I(SteelId,1.0), I(MachineryId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "弩級艦建造"),
