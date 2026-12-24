@@ -556,4 +556,29 @@ public class ViewReattachSaveTests
         }
         finally { vm.Shutdown(); }
     }
+
+    [Fact]
+    public void Reattach_SamplesTheYear_ShowsTheEnding_AndDeliversTheQuartersDiplomacyLines()
+    {
+        var (b, vm, w, me, _, _) = PlayerBoard();
+        GameViewModel? nw = null, nw2 = null;
+        try
+        {
+            SetField(vm, "_lastSampledYear", w.Year - 1);            // 年が進んだ四半期に付け直した
+            int n0 = Field<SeriesStore>(vm, "_series").Of(SeriesKeys.Population).Count;
+            b.Sim.Diplomacy.Log.Add($"{w.Year} {me.Name}の付け直しの試験の記録");   // 前の画面がまだ配っていない行
+            vm.Shutdown();
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);
+            Assert.Equal(n0 + 1, Field<SeriesStore>(nw, "_series").Of(SeriesKeys.Population).Count);
+            Assert.False(nw.EndingOpen);
+            Assert.Single(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("付け直しの試験の記録"));
+            SetField(nw, "_simDays", (double)((Calendar.EndYear - Calendar.StartYear) * Calendar.DaysPerYear));
+            nw.Shutdown();
+            nw2 = new GameViewModel(b.Sim, 0, null, null, nw);
+            Assert.True(nw2.EndingOpen);
+            Assert.Equal(n0 + 1, Field<SeriesStore>(nw2, "_series").Of(SeriesKeys.Population).Count);   // 同じ年を 2 度採らない
+            Assert.Single(Field<List<AlertRow>>(nw2, "_allAlerts"), a => a.Text.Contains("付け直しの試験の記録"));   // 配った行は二度配らない
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
+    }
 }

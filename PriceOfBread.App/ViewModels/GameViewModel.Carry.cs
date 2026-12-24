@@ -5,7 +5,7 @@ namespace PriceOfBread.App.ViewModels;
 public partial class GameViewModel
 {
     /// <summary>前の画面の状態を引き継ぐ。真＝同じ国（旧と新の World が同じ参照＝添字だけずれた付け直し）で、国ごとの物も渡した（年次の採点は続きなので構築子は採り直さない）。偽＝別の国で、国に依らない物だけ渡した。
-    /// 国に依らない物（常に渡す）：暦（_simDays・_dayInQuarterUI）・終局を出した印・年表・届いた報せと届く前の報せ。
+    /// 国に依らない物（常に渡す）：暦（_simDays・_dayInQuarterUI）・終局を出した印・外交の記録をどこまで配ったか・年表・届いた報せと届く前の報せ。
     /// 国ごとの物（同じ国だけ渡す）：戦争の追跡・終わった戦争・戦費の月の印・年次と価格の系列・窓の〈もう出した〉の印と待ち。別の国へ渡すと自国の勝敗と戦費・人口と GDP と販売価格が別の国の数と混ざる。
     /// 渡さない物：_ledgerPrev（InitAfterSimReady が今の国の台帳の写しにする）・転機の基準（_prev*・新しい VM が取り直す）。</summary>
     private bool InheritFrom(GameViewModel prev)
@@ -13,6 +13,7 @@ public partial class GameViewModel
         _simDays = prev._simDays;
         _dayInQuarterUI = prev._dayInQuarterUI;
         _endingShown = prev._endingShown;
+        _diploLogSeen = prev._diploLogSeen;
         _annals.AddRange(prev._annals);
         _allAlerts.AddRange(prev._allAlerts);
         _pending.AddRange(prev._pending);
