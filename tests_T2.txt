@@ -1,0 +1,2 @@
+part=T2 rc=0 sec=248 {'Passed': 255}
+
