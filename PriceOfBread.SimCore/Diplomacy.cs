@@ -2857,7 +2857,7 @@ public sealed class Diplomacy
             DropCalls(q, x => (x.Caller == war.A && x.Enemy == war.B) || (x.Caller == war.B && x.Enemy == war.A));
         ResetTensionTo(k, c.PostWarTension, TensionReason.WarResidue); if (Instruments.On) { Instruments.WarPairEvent(this, war.A, war.B, 2); Instruments.WarEndPush(this, war); Instruments.WarNoteEnd(this, war); }   // 講和で緊張がリセット（やがて再び煽られて再燃＝周期的）。内訳も戦争の遺恨1本へ＝開戦前の理由は戦争で清算された
         // 再戦の抑えは厭戦（WarWearyThreshold・減衰）と講和後の緊張が担う。〔履歴 Diplomacy.cs#344〕
-        Wars.RemoveAt(i);
+        Wars.RemoveAt(i); if (war.CivilWarParent is { } seatParent) ReleaseSecedingSeat(seatParent);
     }
 
     // 〔履歴 Diplomacy.cs#345〕
@@ -3295,6 +3295,14 @@ public sealed class Diplomacy
         if (PendingAnnexations.Exists(x => x.Loser == lp)) return false;
         var rule = Formations.UnificationCandidate(this, winner, ww, c);
         return rule is not null && Formations.UnificationTargets(this, winner, rule).Contains(lp);
+    }
+
+    /// <summary>〈首都が反乱国の手にある〉印を外す判定の 1 本（終戦 EndWar と、再併合の予約を飛ばした時が呼ぶ）。その国を親とする内戦が残らず、まだ在る反乱国の再併合の予約も無ければ、首都を返してくる相手が居ない＝印を外す。</summary>
+    internal void ReleaseSecedingSeat(Power parent)
+    {
+        if (parent.Nation is not { SecedingRegion: not null } w) return;
+        if (Wars.Exists(x => x.CivilWarParent == parent) || PendingReintegrations.Exists(x => x.Parent == parent && Powers.Contains(x.Rebel))) return;
+        w.SecedingRegion = null;
     }
 
     /// <summary>参戦要請の待ちから条件に合う要素だけを除く（空になれば null＝待ちなし）。</summary>

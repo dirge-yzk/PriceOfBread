@@ -133,4 +133,35 @@ public class WarAftermathTests
     private static void EndWar(MultiNationSim sim, War war)
         => typeof(Diplomacy).GetMethod("EndWar", NP)!.Invoke(sim.Diplomacy, [war, sim.Diplomacy.Wars.IndexOf(war), sim.Coef]);
 
+    [Theory]
+    [InlineData(false)]   // 内戦の途中で反乱国が第三国に併合された
+    [InlineData(true)]    // 決着の後（再併合の予約あり・戦争は閉じた）に第三国が先に併合した＝予約を飛ばす所
+    public void 首都が第三国へ渡れば親の首都の印が外れる(bool reserved)
+    {
+        var (sim, fr, rebel, war) = CivilWarBoard(0);
+        var capital = fr.SecedingRegion!; var gb = P(sim, 1);
+        if (reserved)
+        {
+            sim.Diplomacy.PendingReintegrations.Add((fr.SelfPower!, rebel, false, fr.Polity));
+            EndWar(sim, war);
+            Assert.Same(capital, fr.SecedingRegion);   // 予約が残る間は外さない（再併合が首都を返す時に読む）
+        }
+        sim.Diplomacy.PendingAnnexations.Add((gb, rebel));
+        sim.ReabsorbNations();
+        Assert.True(gb.Nation!.Regions.Contains(capital), "前提が崩れた：首都が第三国へ渡っていない");
+        Assert.True(fr.SecedingRegion is null, "首都を返す相手が居ないのに印が残っている");
+    }
+
+    [Fact]
+    public void 別の内戦が続く間は首都の印を外さない()
+    {
+        var (sim, fr, rebel, war) = CivilWarBoard(0);
+        var other = new War { A = fr.SelfPower!, B = P(sim, 1), CivilWarParent = fr.SelfPower };
+        sim.Diplomacy.Wars.Add(other);
+        EndWar(sim, war);
+        Assert.True(fr.SecedingRegion is not null);
+        EndWar(sim, other);
+        Assert.True(fr.SecedingRegion is null);
+    }
+
     // ---- 発見の見え方のセーブ ----}
