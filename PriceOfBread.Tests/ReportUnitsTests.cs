@@ -178,6 +178,4 @@ public class ReportUnitsTests
         Assert.Equal(true, UnitValues.FromDouble(typeof(bool), 1.0)); Assert.Equal(false, UnitValues.FromDouble(typeof(bool), 0.5));
         Assert.Throws<ArgumentException>(() => UnitValues.FromDouble(typeof(string), 0.0));
     }
-
-    // ここから下に足す
 }
