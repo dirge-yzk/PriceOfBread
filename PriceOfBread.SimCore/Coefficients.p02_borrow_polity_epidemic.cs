@@ -58,7 +58,7 @@ public sealed partial class Coefficients
     public int EpidemicContagiousYears = 3;      // 発生後に感染源であり続ける年数（この間は他国へ伝染しうる）
     public double EpidemicTransmitChance = 0.35; // 完全接触（隣接の感染国）から1年で伝染する基礎確率
     public double EpidemicTransmitRange = 6000;  // 近接伝播が効く首都間距離（kmこれ以内で陸路接触・遠いほど弱い）
-    public double EpidemicTradeTransmit = 0.6;   // 交易/港の接触経路の重み（両国の交易開放度の積＝海路のコレラ。陸の近接と最大を取る）
+    public double EpidemicTradeTransmit = 0.6;   // 交易/港の接触経路の重み（海路のコレラ。陸の近接・交戦と最大を取る）
     public double EpidemicWarTransmit = 0.85;    // 戦争＝距離に依らない強制的な濃厚接触（軍営・前線・補給線・復員兵）＝最強の伝播経路（スペイン風邪1918型）
 
     // --- 需要の階層（エンゲルの法則）と固執資材（§C 恐慌の社会的増幅）---
