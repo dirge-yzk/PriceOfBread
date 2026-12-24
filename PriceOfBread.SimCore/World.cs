@@ -1852,6 +1852,9 @@ public sealed class World
     /// <summary>mc＝MineralSelfCost＋InputCostPerUnit（計器 capvan と同じ呼び）。mc≦1e-12・NaN・値段が負か NaN なら 0（否定形）。上乗せは値段にも mc にも入らない＝上乗せで率は動かない。</summary>
     internal static double SubsidyGapRate(Producer p, Region r, Coefficients c, World w) { double mc = EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c), price = r.Markets[p.GoodId].Price; return mc > 1e-12 && price >= 0 ? Math.Max(0.0, 1.0 - price / mc) : 0.0; }
 
+    /// <summary>四半期の頭（<see cref="Simulation"/> の QuarterStart・全ての国）：入っている補助の率をその作り手の今の値段と mc で置き直す＝式は <see cref="SetSubsidy"/> と同じ。赤字が消えれば 0 になって終わる（入れた意思は覚えない）。
+    /// 同じ財の別の作り手には率を書かない（SetSubsidy は財で工場を引くので、率の入った作り手そのものへ書く）。</summary>
+    internal void RefreshSubsidies() { foreach (var r in Regions) foreach (var p in r.Producers) if (p.SubsidyRate.Value > 0) p.SubsidyRate = new Share(StateProfitShare(p) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(SubsidyGapRate(p, r, Coef, this))); }
     /// <summary>率は売上に足す上乗せの割合（EconomyStep の補助）。〔履歴 World.cs#285〕</summary>
     public void SetSubsidyRate(int regionIndex, int goodId, double rate)
     {

@@ -180,4 +180,31 @@ public class SubsidyMarkupTests
         Assert.True(rEdu > 0 && rEdu < 1, $"前提：r＜1（{rEdu:R}）");
         Assert.True(System.Math.Abs(rSub - rEdu) <= 1e-12 * rEdu, $"補助の欄の r {rSub:R}・義務教育の欄の r {rEdu:R}（補助だけ r 済みで請求している）");
     }
+
+    /// <summary>四半期の頭：入っている補助の率は今の値段と mc で置き直され、赤字が消えれば 0 で終わる（旧はプレイヤーが押した時の率のまま残った）。率 0 の作り手には入れない。</summary>
+    [Fact]
+    public void T8_入っている補助の率は四半期の頭に置き直され赤字が消えると0()
+    {
+        var (sim, p) = Board(19188);
+        var w = sim.World; var r = w.Region; var pr = r.Producers[p];
+        void Quarter() => typeof(Simulation).GetMethod("QuarterStart", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(sim, null);
+        double mc = Mc(pr, r, w);
+        Assert.True(mc > 0 && World.StateProfitShare(pr) < 1.0, $"前提：mc {mc:R}・民間の持分");
+        var other = r.Producers.First(s => LaborFactory(s) && s != pr && Mc(s, r, w) > 0 && s.GoodId != pr.GoodId);
+        r.Markets[other.GoodId].Price = 0.5 * Mc(other, r, w);   // 赤字だが補助を入れていない作り手
+        mc = Mc(pr, r, w);
+        pr.SubsidyRate = new Share(0.05);   // 押した時の低い率
+        r.Markets[pr.GoodId].Price = 0.25 * mc;
+        double mcNow = Mc(pr, r, w);
+        Quarter();
+        Assert.Equal(1.0 - 0.25 * mc / mcNow, pr.SubsidyRate.Value, 9);
+        Assert.True(pr.SubsidyRate.Value > 0.05);
+        Assert.Equal(0.0, other.SubsidyRate.Value);
+        r.Markets[pr.GoodId].Price = 2.0 * Mc(pr, r, w);   // 黒字
+        Quarter();
+        Assert.Equal(0.0, pr.SubsidyRate.Value);
+        r.Markets[pr.GoodId].Price = 0.25 * mc;            // 赤字へ戻っても自分では入らない
+        Quarter();
+        Assert.Equal(0.0, pr.SubsidyRate.Value);
+    }
 }
