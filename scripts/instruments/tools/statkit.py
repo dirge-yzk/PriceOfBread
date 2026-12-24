@@ -6,7 +6,14 @@
 #   statkit.py base -o <基線の表の出力> -s <最小の変化の表の出力> [-n <表の頭に書く注>…] <基線の名> <半分の表> [<半分の表>]   （半分の表のタグ M・S11 は基線の名＋組へ付け替える）
 #   statkit.py cmp [--repo <git の根>] <事前登録のコミット>:<道> <腕の成績表の道> <腕の半分の表…> -- <基線の半分の表…>
 #   statkit.py rare <事象の名> <腕の半分の表…> -- <前の基線の半分の表…>
-#   statkit.py selftest                                                           既知の盤の値を当てる（外のファイルを読まない）
+#   statkit.py pre <事前登録の道> <基線の生のフォルダ>                              腕の前の下見：止める線を基線に当てる
+#   statkit.py pre [--repo <git の根>] <事前登録のコミット>:<道> <基線の生のフォルダ> -- <腕の成績表の道> <腕の生のフォルダ>   腕の後の判定（記録・破れても終了コードは 0）
+#   statkit.py selftest                                                           既知の盤の値を当てる（外のファイルは measure.sh の入口だけ）
+# pre が読む事前登録の行（タブ区切り・ほかの行は読まない）：止める線・量の名・表と列・母集団・悪い向き・線の値［・空でよい］
+#   表と列＝<表> <集め方>(<列>)[/<集め方>(<列>)] [<条件>;<条件>…]　集め方＝和・平均・中央・最大・最小・件数()　条件＝列=値・!=・>=・<=・>・<・〈列 在り〉（数の無い行を捨てる）
+#   母集団＝9 国 か 全ての国（国の列が nation でない表は〈9 国:ownerNation〉の形）　悪い向き＝上（線より上なら破れ）・下・両（絶対値が線より上）　線の値＝数 か 0.9倍（基線の種の平均の倍）
+#   例：止める線\t1850 年の産出\tnation 和(nominalGdpPerYear) year=1850\t全ての国\t下\t0.9倍
+# 生の表を読む台本は read_raw を通す：from statkit import read_raw
 # 表（タブ区切り・UTF-8・LF）：タグ・種・値の名・値・出どころ。先頭が # の行は注。種が ALL の行は和だけの値（base の最小の変化の表には入れない）。
 import sys, os, re, math, itertools, random, hashlib, subprocess, tempfile, shutil
 
@@ -157,6 +164,210 @@ def table_values(rows):
     for tag, seed, name, val, _src in rows:
         out.setdefault(tag, {}).setdefault(name, {})[int(seed) if seed != 'ALL' else 'ALL'] = float(val)
     return out
+
+
+# ---------------------------------------------------------------- 生の表の読み口
+def to_num(x):
+    """有限の数だけを返す。空・文字・nan・inf は None。"""
+    try: v = float(x)
+    except ValueError: return None
+    return v if math.isfinite(v) else None
+
+
+OPS = {'>=': lambda a, b: a >= b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '<': lambda a, b: a < b}
+
+
+def read_raw(path, num=(), text=(), key=(), where=(), need=None, empty_ok=False, log=None):
+    """計器の生の表（1 行目が列の名・タブ区切り）を読み、行の辞書のリストを返す（num の列は有限の float・text と key の列は文字）。
+    where＝(列, 演算子, 値) の並び（=・!=・>=・<=・>・<・in〔値は集合〕・在り〔数の無い行を捨てる〕）。上から順に当て、捨てた行の数を条件ごとに log へ書く（既定は標準エラー）。
+    key＝行を 1 つに決める列。need＝引けなければならない鍵（組）の集まり。
+    次は数と例を出して CheckError：無い列・見出しの重なり・列の数の合わない行・同じ鍵の重なり・引けない鍵・非数・対象 0 件（empty_ok の時だけ通す）。"""
+    base = os.path.basename(path)
+
+    def stop(what, n, ex): raise CheckError('%s：%s %d 件（例 %s）' % (base, what, n, '・'.join(str(x) for x in ex[:3])))
+    if not os.path.isfile(path): raise CheckError('%s：ファイルが無い（%s）' % (base, path))
+    num, text, key = list(num), list(text), list(key)
+    n_all = 0; drop = [0] * len(where); out = []; seen = set(); ragged, dups, nans = [], [], []
+    with open(path, encoding='utf-8-sig', newline='\n') as f:
+        head = f.readline().rstrip('\r\n').split('\t')
+        if head == ['']: raise CheckError('%s：見出しの行が無い（空のファイル）' % base)
+        twice = sorted({h for h in head if head.count(h) > 1})
+        if twice: stop('見出しの名の重なり', len(twice), twice)
+        at = {h: i for i, h in enumerate(head)}
+        gone = [c for c in dict.fromkeys(num + text + key + [w[0] for w in where]) if c not in at]
+        if gone: stop('無い列', len(gone), gone)
+        conds = []
+        for c, op, v in where:
+            if op in OPS:
+                w = to_num(v)
+                if w is None: raise CheckError('%s：条件 %s%s%s の値が数でない' % (base, c, op, v))
+                conds.append((at[c], op, w))
+            elif op in ('=', '!='): conds.append((at[c], op, (str(v), to_num(v))))
+            elif op in ('in', '在り'): conds.append((at[c], op, v))
+            else: raise CheckError('%s：知らない条件 %s' % (base, op))
+        keep_num = [(c, at[c]) for c in num]; keep_text = [(c, at[c]) for c in dict.fromkeys(text + key) if c not in num]; kat = [at[c] for c in key]
+        for ln_no, ln in enumerate(f, 2):
+            p = ln.rstrip('\r\n').split('\t'); n_all += 1
+            if len(p) != len(head): ragged.append('%d 行目は %d 列・見出しは %d 列' % (ln_no, len(p), len(head))); continue
+            ok = True
+            for i, (j, op, v) in enumerate(conds):
+                x = p[j]
+                if op == '=' or op == '!=':
+                    same = x == v[0] or (v[1] is not None and to_num(x) == v[1])
+                    ok = same if op == '=' else not same
+                elif op == 'in': ok = x in v
+                elif op == '在り': ok = to_num(x) is not None
+                else:
+                    n = to_num(x)
+                    if n is None: nans.append('%d 行目の %s=%s（条件の列）' % (ln_no, head[j], x or '空')); ok = False; break
+                    ok = OPS[op](n, v)
+                if not ok: drop[i] += 1; break
+            if not ok: continue
+            k = tuple(p[j] for j in kat)
+            if key:
+                if k in seen: dups.append(k)
+                seen.add(k)
+            r = {c: p[j] for c, j in keep_text}
+            for c, j in keep_num:
+                r[c] = to_num(p[j])
+                if r[c] is None: nans.append('%d 行目の %s=%s' % (ln_no, c, p[j] or '空'))
+            out.append(r)
+    line = '%s：行 %d・使う %d・捨てた %d' % (base, n_all, len(out), sum(drop))
+    if where: line += '（' + '・'.join('%s %s %s で %d' % (w[0], w[1], ('%d 個の名' % len(w[2])) if w[1] == 'in' else w[2], d) for w, d in zip(where, drop)) + '）'
+    if log is None: print(line, file=sys.stderr)
+    else: log.append((line, n_all, len(out), drop))
+    if ragged: stop('列の数の合わない行', len(ragged), ragged)
+    if dups: stop('同じ鍵 %s の重なり' % '×'.join(key), len(dups), dups)
+    if nans: stop('非数', len(nans), nans)
+    if need is not None:
+        if not key: raise CheckError('%s：need には key が要る' % base)
+        lost = sorted(k for k in {n if isinstance(n, tuple) else (n,) for n in need} if k not in seen)
+        if lost: stop('引けない鍵 %s' % '×'.join(key), len(lost), lost)
+    if not out and not empty_ok: raise CheckError('%s：対象 0 件（表の行 %d・捨てた %d）' % (base, n_all, sum(drop)))
+    return out
+
+
+# ---------------------------------------------------------------- pre（止める線の下見と判定）
+NINE = ('清', 'ロシア', 'オスマン', 'フランス', 'イギリス', 'プロイセン', 'オーストリア', '日本', 'アメリカ')   # batch.sh の計器の国の既定と同じ
+AGG = {'和': sum, '平均': lambda v: sum(v) / len(v), '最大': max, '最小': min,
+       '中央': lambda v: (sorted(v)[(len(v) - 1) // 2] + sorted(v)[len(v) // 2]) / 2.0}
+
+
+def parse_stops(body):
+    """事前登録の文から止める線の行を読む。返り値：[(名, 表, [(集め方, 列)…], 条件, 9 国か, 国の列, 向き, 線の値の字, 空でよいか)], 誤り[文]"""
+    stops, bad = [], []
+    for ln in body.split('\n'):
+        ln = ln.rstrip('\r')
+        if not ln.startswith('止める線\t'): continue
+        p = [x.strip() for x in ln.split('\t')]
+        nm = p[1] if len(p) > 1 else ''
+        if len(p) not in (6, 7) or (len(p) == 7 and p[6] not in ('', '空でよい')):
+            bad.append('%s：行は〈止める線・量の名・表と列・母集団・悪い向き・線の値［・空でよい］〉のタブ区切り（今 %d 列）＝線の値が無い時も読まない' % (nm or ln[:40], len(p))); continue
+        m = re.match(r'^(\S+?)(?:_s)?\s+(\S+?)\(([^()]*)\)(?:/(\S+?)\(([^()]*)\))?(?:\s+(\S.*))?$', p[2])
+        if not m: bad.append('%s：表と列の形が読めない「%s」' % (nm, p[2])); continue
+        parts = [(m.group(2), m.group(3).strip())] + ([(m.group(4), m.group(5).strip())] if m.group(4) else [])
+        odd = [a for a, c in parts if (a not in AGG and a != '件数') or (a == '件数') != (c == '')]
+        where = []
+        for c in [x.strip() for x in (m.group(6) or '').split(';') if x.strip()]:
+            mm = re.match(r'^([^=!<>]+?)\s*(>=|<=|!=|=|>|<)\s*(.+)$', c)
+            if mm: where.append(mm.groups())
+            elif c.endswith(' 在り'): where.append((c[:-3].strip(), '在り', ''))
+            else: odd.append(c)
+        if odd: bad.append('%s：読めない集め方か条件 %s' % (nm, '・'.join(odd))); continue
+        mp = re.match(r'^(9 ?国|全ての国)(?::(\S+))?$', p[3])
+        if not mp: bad.append('%s：母集団は〈9 国〉か〈全ての国〉（今「%s」）' % (nm, p[3])); continue
+        if p[4] not in ('上', '下', '両'): bad.append('%s：悪い向きは 上・下・両（今「%s」）' % (nm, p[4])); continue
+        if to_num(p[5][:-1] if p[5].endswith('倍') else p[5]) is None: bad.append('%s：判定できない＝線の値が数でない「%s」' % (nm, p[5])); continue
+        stops.append((nm, m.group(1), parts, where, mp.group(1) != '全ての国', mp.group(2) or 'nation', p[4], p[5], len(p) == 7 and p[6] == '空でよい'))
+    if not stops and not bad: bad.append('止める線の行が 0 本（行頭は〈止める線〉とタブ）')
+    return stops, bad
+
+
+def raw_seeds(folder, table):
+    """フォルダの全ての表の種の和と、この表の種を比べる（種の欠けた表を黙って読まない）。"""
+    every, mine = set(), set()
+    for f in (os.listdir(folder) if os.path.isdir(folder) else []):
+        m = re.match(r'^(.+)_s(\d+)\.tsv$', f)
+        if m:
+            every.add(int(m.group(2)))
+            if m.group(1) == table: mine.add(int(m.group(2)))
+    if not mine: raise CheckError('表 %s_s<種>.tsv が 1 つも無い（%s）' % (table, folder))
+    if mine != every: raise CheckError('表 %s の無い種 %d 件（例 %s）' % (table, len(every - mine), sorted(every - mine)[:3]))
+    return sorted(mine)
+
+
+def stop_values(folder, st):
+    """止める線 1 本の種ごとの値。返り値：({種: 値}, 行の内訳の文, [印])。"""
+    nm, table, parts, where, nine, ncol, _d, _l, empty_ok = st
+    seeds = raw_seeds(folder, table)
+    cols = [c for a, c in parts if c]
+    with open(os.path.join(folder, '%s_s%d.tsv' % (table, seeds[0])), encoding='utf-8-sig') as f: head = f.readline().rstrip('\r\n').split('\t')
+    has = ncol in head; hasq = 'quarter' in head
+    log, vals, undef, inn, outn, nats, q = [], {}, [], 0, 0, [set(), set()], [0, 0]
+    for s in seeds:
+        rows = read_raw(os.path.join(folder, '%s_s%d.tsv' % (table, s)), num=cols, text=([ncol] if has or nine or ncol != 'nation' else []) + (['quarter'] if hasq and 'quarter' not in cols else []),
+                        where=where + ([(ncol, 'in', NINE)] if nine else []), empty_ok=True, log=log)
+        for r in rows if has else ():
+            i = 0 if r[ncol] in NINE else 1
+            nats[i].add(r[ncol]); inn += 1 - i; outn += i
+        for r in rows if hasq else ():
+            if float(r['quarter']) in (0, 1): q[int(float(r['quarter']))] += 1
+        got = []
+        for a, c in parts:
+            v = [r[c] for r in rows] if c else rows
+            got.append(float(len(v)) if a == '件数' else AGG[a](v) if v or a == '和' else None)
+        v = got[0] if len(got) == 1 else (got[0] / got[1] if None not in got and got[1] != 0 else None)
+        if v is None or not math.isfinite(v): undef.append(s)
+        else: vals[s] = float(v)
+    n_all, used = (sum(x[i] for x in log) for i in (1, 2)); dropped = sum(sum(x[3]) for x in log)
+    note = '表の行 %d・使う %d・捨てた %d' % (n_all, used, dropped)
+    if has: note += '（9 国の内 %d 国 %d 行・外 %d 国 %d 行）' % (len(nats[0]), inn, len(nats[1]), outn)
+    if used == 0 and not empty_ok: raise CheckError('対象 0 件（表の行 %d・母集団 %s）' % (n_all, '9 国＝条件に合う行は 9 国の外に %d 行' % sum(x[3][-1] for x in log) if nine else '全ての国'))
+    if undef: raise CheckError('値が非数の種 %d/%d（例 種 %s・%s）' % (len(undef), len(seeds), undef[:3], note))
+    marks = ['全ての国と書いたが 9 国の外の行が 0'] if has and not nine and outn == 0 else []
+    if q[0] > 1.5 * q[1] > 0: marks.append('四半期 0 の行 %d が四半期 1 の %d より多い＝助走の行を重ねて数えていないか' % (q[0], q[1]))
+    return vals, note, marks
+
+
+def run_pre(body, base_dir, arm_dir=None):
+    """返り値：(行, 誤りの数)。誤り＝止める線が当てられない物（線の値が無い・対象 0 件・非数）。破れは誤りに数えない。"""
+    stops, bad = parse_stops(body)
+    out = ['# 判定できない：' + b for b in bad]; n_bad = len(bad)
+    a = ALPHA / max(1, len(stops))
+    if stops: out.append('# 止める線 %d 本・1 本の水準 %.5f（0.05÷本数）・最小の変化は基線と同じ数の種どうしを比べる時・線と比べるのは種の平均（記録の道具＝採否を決めない）' % (len(stops), a))
+
+    def broke(d, m, line): return m > line if d == '上' else m < line if d == '下' else abs(m) > line
+    for st in stops:
+        nm, d, ltxt = st[0], st[6], st[7]
+        try:
+            base, note, mark = stop_values(base_dir, st)
+            v = [base[s] for s in sorted(base)]; m, sd = mean_sd(v); n = len(v)
+            if ltxt.endswith('倍'):
+                if m == 0: raise CheckError('線の値が無い（基線の平均が 0 なので〈%s〉を作れない）' % ltxt)
+                line = float(ltxt[:-1]) * m
+            else: line = float(ltxt)
+            arm = None
+            if arm_dir is not None: arm, anote, _o = stop_values(arm_dir, st)
+        except CheckError as e:
+            out.append('%s\t判定できない：%s' % (nm, e)); n_bad += 1; continue
+        nz = sum(1 for x in v if x != 0)
+        if broke(d, m, line): mark.insert(0, '基線で既に破れている')
+        if nz == 0: mark.append('常に 0')
+        elif max(v) == min(v): mark.append('一定')
+        rare = n >= 4 and 0 < nz < rare_min(n + n % 2)
+        if rare: mark.append('稀な事（0 でない種 %d/%d）＝rare で読む' % (nz, n))
+        dm = mde(sd, n, n, alpha=a, two_sided=d == '両') if n >= 2 and max(v) != min(v) and not rare else None
+        if dm is not None:
+            gap = min(abs(line - m), abs(-line - m)) if d == '両' else abs(line - m)
+            if gap < dm: mark.append('線までの隔たり %.4g が最小の変化より小さい＝揺れと区別できない' % gap)
+        if n < 2: mark.append('種が 1 本＝最小の変化が出せない')
+        out.append('%s\t悪い向き=%s\t線 %.6g（%s）\t基線の平均 %.6g・標準偏差 %.4g\t最小の変化 %s\t印：%s' % (nm, d, line, ltxt, m, sd, '-' if dm is None else '%.4g（平均の %s）' % (dm, '%.3g 倍' % (dm / abs(m)) if m else '-'), '・'.join(mark) or 'なし'))
+        out.append('  基線の種ごと\t' + ' '.join('%d:%.6g' % (s, base[s]) for s in sorted(base)) + '\t' + note)
+        if arm is not None:
+            w = [arm[s] for s in sorted(arm)]; ma = sum(w) / len(w)
+            out.append('  腕の種ごと\t' + ' '.join('%d:%.6g' % (s, arm[s]) for s in sorted(arm)) + '\t' + anote)
+            out.append('  判定\t腕の平均 %.6g・基線との差 %.6g\t線を越えた種 %d/%d\t%s' % (ma, ma - m, sum(1 for x in w if broke(d, x, line)), len(w), '破れ' if broke(d, ma, line) else '線の内'))
+    return out, n_bad
 
 
 # ---------------------------------------------------------------- seedtab
@@ -401,8 +612,8 @@ def _git(repo, *args):
     return p.returncode, p.stdout.decode('utf-8', 'replace'), p.stderr.decode('utf-8', 'replace')
 
 
-def run_cmp(repo, prereg_ref, card_path, arm_tabs, base_tabs, out):
-    """入力の整合を確かめ、合えば値ごとの記録の行を out へ書く。合わなければ CheckError。"""
+def checked_prereg(repo, prereg_ref, card_path):
+    """事前登録が腕の成績表より先にコミットされ、その後に書き換わっていない事を確かめる（cmp と pre が使う）。返り値：(文, 頭の 1 行)。"""
     if ':' not in prereg_ref: raise CheckError('事前登録は <コミット>:<道> の形で渡す')
     pc, pp = prereg_ref.split(':', 1)
     rc, pfull, er = _git(repo, 'rev-parse', '--verify', pc + '^{commit}')
@@ -420,6 +631,12 @@ def run_cmp(repo, prereg_ref, card_path, arm_tabs, base_tabs, out):
     if rc != 0: raise CheckError('事前登録のコミット %s が腕の成績表を足したコミット %s の祖先でない' % (pfull[:9], addc[:9]))
     rc, _o, _e = _git(repo, 'diff', '--quiet', pfull, addc, '--', pp)
     if rc != 0: raise CheckError('事前登録のファイルが事前登録のコミットから成績表を足したコミットまでの間に変わった')
+    return body_raw, '# 事前登録 %s（sha256 %s）・祖先の関係：緑（%s が %s の祖先）・腕の成績表を足したコミット %s' % (pc + ':' + pp, sha, pfull[:9], addc[:9], addc[:9])
+
+
+def run_cmp(repo, prereg_ref, card_path, arm_tabs, base_tabs, out):
+    """入力の整合を確かめ、合えば値ごとの記録の行を out へ書く。合わなければ CheckError。"""
+    body_raw, prereg_line = checked_prereg(repo, prereg_ref, card_path)
     prow = []
     for ln in body_raw.split('\n'):
         ln = ln.rstrip('\r')
@@ -437,7 +654,7 @@ def run_cmp(repo, prereg_ref, card_path, arm_tabs, base_tabs, out):
             for nm, sv in d.items(): base.setdefault(tag, {}).setdefault(nm, {}).update(sv)
     k = len(prow); a = ALPHA / k
     out.append('# statkit cmp（記録の道具・採否の門にしない＝作者 2026-11-16 の決まり①）')
-    out.append('# 事前登録 %s（sha256 %s）・祖先の関係：緑（%s が %s の祖先）・腕の成績表を足したコミット %s' % (pc + ':' + pp, sha, pfull[:9], addc[:9], addc[:9]))
+    out.append(prereg_line)
     out.append('# 防げない穴：線が手元で腕を先に回して結果を見てから事前登録をコミットし、その後で成績表をコミットする形は祖先の関係では見分けられない＝今の決まり（README の⑥・★(685)）に任せる')
     out.append('# k=%d・1 つの値の水準 a=%.5f（0.05÷k）・悪い向きが上か下の値は片側 p を a で・両の値は両側 p を a で読む・10 種対 10 種は全数の数え上げ・それ以外は乱数の並べ替え（種を固定）' % (k, a))
     for nm, dr, grp, bn in prow:
@@ -573,6 +790,8 @@ def _selftest_cases():
         res.append(('seedtab の読み（緑の盤）', False, str(e)[:80]))
     res += _selftest_reader()
     res += _selftest_git()
+    res += _selftest_raw()
+    res += _selftest_gate()
     return res
 
 
@@ -719,6 +938,92 @@ def _selftest_git():
     return res
 
 
+def _selftest_raw():
+    """生の表の読み口（read_raw）と下見（pre）。盤＝種 1〜4・四半期 0〜3 の 3 国（日本・清・スペイン〔9 国の外〕）。"""
+    import contextlib, io
+    res = []
+    tmp = tempfile.mkdtemp(prefix='statkit_raw_')
+
+    def put(name, lines): open(os.path.join(tmp, name), 'wb').write(('\n'.join('\t'.join(str(x) for x in r) for r in lines) + '\n').encode('utf-8'))
+
+    def red(name, want, fn):
+        try: got = fn(); res.append((name + 'で 1', False, '通ってしまった（%s）' % str(got)[:60]))
+        except CheckError as e: res.append((name + 'で 1', all(w in str(e) for w in want), str(e)[:110]))
+
+    def pre(rows, arm=False):
+        pr = os.path.join(tmp, 'prereg.txt'); open(pr, 'wb').write(('前書き\n' + '\n'.join('\t'.join(['止める線'] + list(r)) for r in rows) + '\n').encode('utf-8'))
+        if arm: out, n = run_pre(_read(pr), tmp, arm); return (1 if n else 0), '\n'.join(out)
+        o = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
+        with contextlib.redirect_stdout(o), contextlib.redirect_stderr(io.StringIO()): rc = main(['pre', pr, tmp])
+        return rc, o.buffer.getvalue().decode('utf-8')
+    try:
+        names = ('日本', '清', 'スペイン')
+        for s in range(1, 5):
+            put('nat_s%d.tsv' % s, [('quarter', 'nation', 'gdp', 'flat', 'zero')] + [(q, n, 100 * (i + 1) + s, 7, 0) for q in range(4) for i, n in enumerate(names)])
+            put('ev_s%d.tsv' % s, [('year', 'nation', 'dead')] + [(1790 + s, 'スペイン', 5)])
+            put('none_s%d.tsv' % s, [('year', 'nation')])
+        f = os.path.join(tmp, 'nat_s1.tsv'); log = []
+        want = [(r['quarter'], r['nation'], r['gdp']) for r in read_raw(f, num=['gdp'], key=['quarter', 'nation'], log=log)]
+        res.append(('読み口：緑の盤（12 行・捨てた 0 の 1 行が出る）', len(want) == 12 and '捨てた 0' in log[0][0], log[0][0]))
+        # 1 列が増えた表：途中に列が入っても名で同じ値を引く。見出しだけ増えて行が古い（列の数が合わない）なら止まる
+        rows = [l.split('\t') for l in _read(f).rstrip('\n').split('\n')]
+        put('wide.tsv', [r[:2] + (['new'] if i == 0 else ['9']) + r[2:] for i, r in enumerate(rows)])
+        got = [(r['quarter'], r['nation'], r['gdp']) for r in read_raw(os.path.join(tmp, 'wide.tsv'), num=['gdp'], key=['quarter', 'nation'], log=[])]
+        res.append(('読み口：列が増えた表でも同じ値（位置で読むと 9 になる盤）', got == want, '%d 行' % len(got)))
+        put('ragged.tsv', [rows[0] + ['new']] + rows[1:])
+        red('読み口：見出しだけ列が増えた表', ['列の数の合わない行 12 件'], lambda: read_raw(os.path.join(tmp, 'ragged.tsv'), num=['gdp'], log=[]))
+        red('読み口：無い列', ['無い列 1 件', 'gone'], lambda: read_raw(f, num=['gone'], log=[]))
+        # 2 小国の行が引けない表：四半期ごとの行が 9 国にしか無い表を、全ての国の鍵で引く（(2215) の形）
+        put('uid.tsv', [('quarter', 'nation', 'uid')] + [(q, n, i) for q in range(4) for i, n in enumerate(names) if n != 'スペイン' or q == 0])
+        red('読み口：小国の行が引けない表', ['引けない鍵', '3 件', 'スペイン'], lambda: read_raw(os.path.join(tmp, 'uid.tsv'), num=['uid'], key=['quarter', 'nation'], need=[w[:2] for w in want], log=[]))
+        # 同じ鍵の重なり（四半期 0 の助走の行・(2231) の形）・非数・正しく空の表
+        put('lead.tsv', rows[:4] + rows[1:]); red('読み口：助走の行が同じ鍵で重なる表', ['同じ鍵', '3 件'], lambda: read_raw(os.path.join(tmp, 'lead.tsv'), num=['gdp'], key=['quarter', 'nation'], log=[]))
+        put('nan.tsv', rows[:2] + [['1', '清', 'nan', '7', '0'], ['1', '日本', '', '7', '0']])
+        red('読み口：非数と空の値', ['非数 2 件'], lambda: read_raw(os.path.join(tmp, 'nan.tsv'), num=['gdp'], log=[]))
+        log = []; n = len(read_raw(os.path.join(tmp, 'nan.tsv'), num=['gdp'], where=[('gdp', '在り', '')], log=log))
+        res.append(('読み口：〈在り〉と名乗れば数の無い行を捨て、数を印字する', n == 1 and '捨てた 2' in log[0][0], log[0][0]))
+        e = os.path.join(tmp, 'none_s1.tsv')
+        red('読み口：行の無い表（空でよいと渡さない）', ['対象 0 件'], lambda: read_raw(e, text=['nation'], log=[]))
+        res.append(('読み口：行の無い表（空でよいと渡す）は通る', read_raw(e, text=['nation'], empty_ok=True, log=[]) == [], '0 行'))
+        # 下見
+        good = ('産出', 'nat 和(gdp) quarter=3', '全ての国', '下', '0.9倍')
+        rc, out = pre([good])
+        res.append(('下見：緑の線（種ごとの値と最小の変化が出て 0）', rc == 0 and '1:603 2:606 3:609 4:612' in out and '最小の変化 -' not in out and '印：なし' in out, 'rc=%d' % rc))
+        for nm, row, key in (('非数の線', ('産出', 'nat 和(gdp)', '全ての国', '下', 'nan'), '線の値が数でない'), ('線の値が無い', ('産出', 'nat 和(gdp)', '全ての国', '下', ''), '線の値が数でない'),
+                             ('9 国の外でだけ起きる出来事を 9 国で数える線', ('戦死', 'ev 和(dead)', '9 国', '上', '30'), '対象 0 件（表の行 4・母集団 9 国＝条件に合う行は 9 国の外に 4 行'), ('行の無い表の線', ('件', 'none 件数()', '全ての国', '上', '3'), '対象 0 件')):
+            rc, out = pre([good, row]); res.append(('下見：' + nm + 'で 1（ほかの線の値は出る）', rc == 1 and key in out and '1:603' in out, 'rc=%d' % rc))
+        rc, out = pre([('戦死', 'ev 和(dead)', '全ての国', '上', '30')]); res.append(('下見：同じ出来事を全ての国で数えれば通る', rc == 0 and '1:5 2:5' in out, 'rc=%d' % rc))
+        rc, out = pre([('0 から動かす', 'nat 和(zero)', '全ての国', '下', '1'), ('一定の量', 'nat 最大(flat)', '9 国', '上', '9'), ('空の件', 'none 件数()', '全ての国', '上', '3', '空でよい')])
+        res.append(('下見：既に破れ・常に 0・一定は印だけで 0', rc == 0 and '基線で既に破れている・常に 0' in out and '印：一定' in out, 'rc=%d' % rc))
+        arm = os.path.join(tmp, 'arm'); os.makedirs(arm)
+        for s in range(1, 5): put('arm/nat_s%d.tsv' % s, [('quarter', 'nation', 'gdp')] + [(3, n, 100 if s < 4 else 'nan') for n in names[:2 if s < 4 else 3]])
+        rc, out = pre([good], arm=arm); res.append(('判定：腕の値が非数なら〈判定できない〉で 1', rc == 1 and '判定できない' in out, 'rc=%d' % rc))
+        put('arm/nat_s4.tsv', [('quarter', 'nation', 'gdp'), (3, '日本', 100)])
+        rc, out = pre([good], arm=arm); res.append(('判定：破れは記録だけで 0', rc == 0 and out.rstrip().endswith('破れ') and '線を越えた種 4/4' in out, 'rc=%d' % rc))
+    finally:
+        _rm(tmp); shutil.rmtree(tmp, ignore_errors=True)
+    return res
+
+
+def _selftest_gate():
+    """measure.sh の入口：計器を出すのに国の指定が空なら、ビルドの前に 2。通る側は、入口のすぐ後ろの〈種の数が食い違う〉の 1 で見る（ビルドしない）。"""
+    ms = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'measure.sh')
+    sh = next((b for b in (shutil.which('bash'), 'C:/Program Files/Git/bin/bash.exe') if b and 'system32' not in b.lower() and 'windowsapps' not in b.lower() and os.path.isfile(b)), None)
+    if sh is None or not os.path.isfile(ms): return [('measure.sh の入口', False, 'bash か measure.sh が無い')]
+    res = []
+    tmp = tempfile.mkdtemp(prefix='statkit_gate_')
+    try:
+        for nm, env, want in (('計器あり・国の指定なし', {'POB_INSTRUMENTS': tmp}, 2), ('計器あり・国の指定が空', {'POB_INSTRUMENTS': tmp, 'POB_INSTRUMENTS_NATIONS': ' , '}, 2),
+                              ('計器あり・国を挙げた', {'POB_INSTRUMENTS': tmp, 'POB_INSTRUMENTS_NATIONS': '日本'}, 1), ('計器あり・INS_NO_NATIONS=1', {'POB_INSTRUMENTS': tmp, 'INS_NO_NATIONS': '1'}, 1), ('計器なし', {}, 1)):
+            e = {k: v for k, v in os.environ.items() if k not in ('POB_INSTRUMENTS', 'POB_INSTRUMENTS_NATIONS', 'INS_NO_NATIONS')}
+            e.update(env); e['SEEDS'] = '5'
+            p = subprocess.run([sh, ms.replace('\\', '/'), tmp.replace('\\', '/') + '/o.txt', 'selfplay-batch', '10'], capture_output=True, env=e)
+            res.append(('measure.sh の入口：%sで %s' % (nm, '止まる（2）' if want == 2 else '通る'), p.returncode == want, 'rc=%d' % p.returncode))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return res
+
+
 def selftest():
     res = _selftest_cases()
     bad = 0
@@ -731,7 +1036,7 @@ def selftest():
 
 # ---------------------------------------------------------------- main
 def main(argv):
-    if not argv: print(__doc__ if False else 'usage: statkit.py seedtab|base|cmp|rare|selftest'); return 2
+    if not argv: print(__doc__ if False else 'usage: statkit.py seedtab|base|cmp|pre|rare|selftest'); return 2
     cmd, rest = argv[0], argv[1:]
     try: sys.stdout.reconfigure(newline='\n')   # Windows で LF のまま書く（measurements は LF）
     except Exception: pass
@@ -768,6 +1073,20 @@ def main(argv):
             k = rest.index('--'); head, base_tabs = rest[:k], rest[k + 1:]
             out = run_cmp(repo, head[0], head[1], head[2:], base_tabs, [])
             sys.stdout.buffer.write(('\n'.join(out) + '\n').encode('utf-8')); return 0
+        if cmd == 'pre':
+            repo = None
+            if rest and rest[0] == '--repo': repo = rest[1]; rest = rest[2:]
+            arm = None
+            if len(rest) == 2: body = _read(rest[0]); lines = ['# statkit pre（腕の前の下見）事前登録=%s 基線=%s' % (rest[0], rest[1])]
+            elif len(rest) == 5 and rest[2] == '--':
+                if repo is None: repo = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True).stdout.decode().strip() or '.'
+                body, head = checked_prereg(repo, rest[0], rest[3]); arm = rest[4]
+                lines = ['# statkit pre（腕の後の判定）基線=%s 腕=%s' % (rest[1], arm), head]
+            else: print('pre <事前登録の道> <基線の生>　か　pre [--repo R] <コミット>:<道> <基線の生> -- <腕の成績表の道> <腕の生>'); return 2
+            more, n_bad = run_pre(body, rest[1], arm)
+            sys.stdout.buffer.write(('\n'.join(lines + more) + '\n').encode('utf-8')); sys.stdout.buffer.flush()
+            if n_bad: print('statkit pre：判定できない止める線 %d 本' % n_bad, file=sys.stderr)
+            return 1 if n_bad else 0
         if cmd == 'rare':
             if '--' not in rest: print('rare <事象の名> <腕の半分の表…> -- <前の基線の半分の表…>'); return 2
             k = rest.index('--')
