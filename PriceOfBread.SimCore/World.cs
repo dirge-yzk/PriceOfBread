@@ -1206,7 +1206,7 @@ public sealed class World
     public double ExchangeRate { get; internal set; } = 1.0;
     /// <summary>国境をまたぐ払いの換算に使う為替（金建て÷自国の通貨）。清算と同じ守り＝1e-9 以下と NaN は平価1（否定形）。
     /// 読み手＝貿易の清算（BilateralMarket）・移し方の1本（<see cref="Transfer"/>）・国際金融（CapitalMarket）・財政の請求の見込み（Simulation）。</summary>
-    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0;
+    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0; internal MoneyPerMonth NominalGdpGoldPerMonth => NominalGdpPerMonth * FxRate;   // 金建ての名目 GDP＝金建ての貿易額や他国の GDP と比べる時の分母
     private MoneyStock _prevTradeFlow;
     // 国際金融（第3b段・民間外資＝A案）。資本は材の清算型で高収益国へ流れ、工業化を支え、配当を本国へ送り、信用崩壊で逃避する。
     // ForeignCapitalIn＝この国にある外資（負債・配当を払う）／CapitalAbroad＝この国が他国に持つ資本（資産・配当を受ける）。世界で Σ流入＝Σ対外保有＝保存。

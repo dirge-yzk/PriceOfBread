@@ -299,7 +299,7 @@ public static class PolicyPreferences
                     if (w.ImportsByGood is { } impC)
                         for (int gC = 0; gC < impC.Length && gC < Catalog.Goods.Length; gC++)
                             if (Catalog.Goods[gC].Tier is GoodTier.Producer or GoodTier.Intermediate) tradeBase += impC[gC];
-                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / e.NominalGdp);
+                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / (e.NominalGdp * w.FxRate));   // 貿易額は金建て＝GDP も金建てへ
                 }
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (mass ? 1.0 : 0) + tariffExtra;
             }
