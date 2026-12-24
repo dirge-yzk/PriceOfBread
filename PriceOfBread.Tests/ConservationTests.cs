@@ -162,19 +162,15 @@ public class ConservationTests
                             now.Add(p);
                             if (!(live > 1e-9)) continue;
                             EmptyPopSeen++;
-                            Look("貯蓄", p.Savings.Value); Look("借り", p.Debt.Value); Look("国債の保有", p.BondHoldings.Value);
-                            if (!before.Contains(p)) continue;   // 月の途中で空いた層は先月の稼ぎを正しく持つ＝1 回目の空では月の欄を見ない
-                            Look("先月の稼ぎ", p.LastEarnedPerMonth.Value); Look("稼ぎ", p.EarnedPerMonth.Value); Look("払い", p.PaidPerMonth.Value);
-                            Look("地代", p.LandRentPerMonth.Value); Look("地租の元", p.LandTaxBasisAdjPerMonth.Value);
-                            Look("産業の地代", p.IndustrialRentPerMonth.Value); Look("自給の値打ち", p.SubsistenceValuePerMonth.Value);
-
-                            void Look(string field, double v)
+                            foreach (var (f, name, flow) in PopMoney)
                             {
-                                if (v == 0) return;   // 数でない値は 0 と等しくない＝当たる
-                                string key = $"{field}／{p.ClassName}";
+                                if (flow && !before.Contains(p)) continue;   // 月の途中で空いた層は先月の稼ぎを正しく持つ＝1 回目の空では月の欄を見ない
+                                UnitValues.TryToDouble(f.GetValue(p), out double v);
+                                if (System.Math.Abs(v) <= 1e-9) continue;   // 按分の引き算の端数（1e-15 の桁）は残りと数えない。数でない値は当たる
+                                string key = $"{name}／{p.ClassName}";
                                 EmptyPopLeft[key] = EmptyPopLeft.TryGetValue(key, out var e)
                                     ? (e.Count + 1, e.First)
-                                    : (1, $"Q{q + 1}（{sim.Year}年）：{n.World.SelfPower?.Name}・{r.Name}・{p.ClassName}：{field} {v:G6}");
+                                    : (1, $"Q{q + 1}（{sim.Year}年）：{n.World.SelfPower?.Name}・{r.Name}・{p.ClassName}：{name} {v:G6}");
                             }
                         }
                     }
@@ -233,20 +229,37 @@ public class ConservationTests
         Assert.True(run.DebtBreaks.Count == 0, $"{run.DebtBreaks.Count} 件：\n" + string.Join("\n", run.DebtBreaks.Take(8)));
     }
 
-    /// <summary>人の居ない層に物が残る、今ある違反の名簿（欄と階級の組→起票）。直す線が行を消す。行を足して緑にしない。</summary>
+    /// <summary>人の層（<see cref="Pop"/>）が持つ、お金の型の欄の全て。反射でたどる＝新しい欄は登録しなくても見る。Flow＝月の欄。</summary>
+    private static readonly (System.Reflection.FieldInfo F, string Name, bool Flow)[] PopMoney = MoneyFieldsOfPop();
+    private static (System.Reflection.FieldInfo, string, bool)[] MoneyFieldsOfPop()
+    {
+        System.Type[] money = [typeof(MoneyStock), typeof(MoneyPerMonth), typeof(MoneyPerYear)];
+        var rows = new List<(System.Reflection.FieldInfo, string, bool)>();
+        foreach (var f in typeof(Pop).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+        {
+            var t = System.Nullable.GetUnderlyingType(f.FieldType) ?? f.FieldType;
+            if (money.Contains(t)) rows.Add((f, f.Name == "_savings" ? nameof(Pop.Savings) : f.Name, t != typeof(MoneyStock)));
+            else Assert.False(money.Contains(t.GetElementType()) || t.GetGenericArguments().Any(money.Contains), $"Pop.{f.Name}：お金の型の入れ物をこの番人が読めない（読み方を足す）");
+        }
+        return [.. rows];
+    }
+
+    /// <summary>人の居ない層に物が残る、今ある違反の名簿（欄と階級の組→起票）。直す線が行を消す（残すと赤）。
+    /// 名簿に在る種類は、件数や額が増えても、別の道から起きても見えない＝その種類を守るのは行を消した後。</summary>
     private static readonly Dictionary<string, string> EmptyPopKnown = new()
     {
-        ["借り／商人"] = "0 の 264",   // 相続（EmptyPopEstate）が貯蓄だけを移す
-        // 相続が貯蓄だけを移すのは国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
-        ["国債の保有／商人"] = "起票待ち（国債）",
-        ["国債の保有／資本家"] = "起票待ち（国債）",
+        // 相続（EmptyPopEstate）が貯蓄だけを移す。貯蓄 0 の空の層は払い手に並ばず素通りする＝移す物を足す時は入口の条件も広げる
+        ["Debt／商人"] = "0 の 264",
+        // 国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
+        ["BondHoldings／商人"] = "起票待ち（国債）",
+        ["BondHoldings／資本家"] = "起票待ち（国債）",
         // 流通のマージン・輸入品と作り手の居ない財の売上（EconomyStep）を、人が居るかを見ずに商人の口座へ入れる
-        ["稼ぎ／商人"] = "起票待ち（商人の稼ぎ）",
-        ["先月の稼ぎ／商人"] = "起票待ち（商人の稼ぎ）",
-        // 産地の地代などを、持ち主の資本家が居るかを見ずに口座へ入れる（EconomyStep）
-        ["稼ぎ／資本家"] = "起票待ち（資本家の稼ぎ）",
-        ["先月の稼ぎ／資本家"] = "起票待ち（資本家の稼ぎ）",
-        ["地代／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["EarnedPerMonth／商人"] = "起票待ち（商人の稼ぎ）",
+        ["LastEarnedPerMonth／商人"] = "起票待ち（商人の稼ぎ）",
+        // 産地の地代などを、受け手（持ち主・聖職者・働き手・投資家）が居るかを見ずに口座へ入れる（EconomyStep）
+        ["EarnedPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["LastEarnedPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["LandRentPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
     };
 
     /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>
@@ -255,10 +268,11 @@ public class ConservationTests
     {
         var run = WorldRun.Value;
         Assert.True(run.EmptyPopSeen > 0, "人の居ない層が一度も現れていない＝番人が何も検査していない");
-        var fresh = run.EmptyPopLeft.Where(e => !EmptyPopKnown.ContainsKey(e.Key)).ToList();
-        Assert.True(fresh.Count == 0,
-            $"人の居ない層に物が残る種類が名簿の外に {fresh.Count} 種（人の居ない層はのべ {run.EmptyPopSeen} 回）：\n"
-            + string.Join("\n", fresh.Select(e => $"［{e.Key}］{e.Value.Count} 件・最初＝{e.Value.First}")));
+        var bad = run.EmptyPopLeft.Where(e => !EmptyPopKnown.ContainsKey(e.Key)).Select(e => $"  名簿に無い種類［{e.Key}］{e.Value.Count} 件・最初＝{e.Value.First}")
+            .Concat(EmptyPopKnown.Where(e => !run.EmptyPopLeft.ContainsKey(e.Key)).Select(e => $"  もう当たらない行（名簿から消す）［{e.Key}］{e.Value}")).ToList();
+        Assert.True(bad.Count == 0,
+            $"人の居ない層（のべ {run.EmptyPopSeen} 回見た）に残る物が名簿と違う：\n" + string.Join("\n", bad)
+            + "\n稼ぎ・地代の新しい種類は、名簿に在る原因（人の居ない受け手へ払う EconomyStep の段）が別の階級で現れた物かもしれない＝触った覚えが無ければ、まず名簿の同じ欄の起票を見る。");
     }
 
     [Fact]
