@@ -10,8 +10,8 @@ namespace PriceOfBread.Tests;
 /// <summary>(2185) c335tf 税の時の段 1 の後半。1 人ぶんの請求（税の満額×届き・領主の取り分・十分の一税・払える率）を Fiscal.ClaimPop の 1 本にした＝徴税の環（Step）と予算表の見込み（ForecastTax）が同じ式を呼ぶ。
 /// T1＝ソースの走査（SimCore で PayRate・TitheClaim を呼ぶ所は 1 か所ずつ）。T2＝同じ払い手の全ての請求が同じ払える率で縮む（保つ物の番人・期待値は試験が自分で書く）。
 /// ⚠突然変異：ForecastTax に PayRate の呼びを足す→T1 赤。所得だけ別の払える率→T2 赤。
-/// 支出の側（利払い・福祉・年金の請求）も同じ形：T3＝福祉と年金の費用の係数を読む所は本体・画面・Runner・App の全体で 1 か所ずつ。T4＝画面の予測の 3 行＝本体がその月に書いた請求。
-/// ⚠突然変異：画面へ福祉の式を書き写す→T3 赤。画面の福祉に係数を掛け足す・画面の利払いを新しい国債の金利で組む・銀の割増を落とす・画面の年金が今の法を読む→T4 赤。</summary>
+/// 支出の側（利払い・福祉・年金の請求）も同じ形：T3＝福祉と年金の費用の係数を読む所は本体・画面・Runner・App の全体で 1 か所ずつ。T4＝予算表の社会保障と年金は、今の法でなく目標の段に従う（利払いは ReportUnitsTests・物価は RealPayTests が見る）。
+/// ⚠突然変異：画面へ福祉の式を書き写す→T3 赤。画面の年金が今の法を読む・画面の福祉が丸める前の目標を読む・先月の請求を今の段で割って目標の段を掛ける・本体の福祉の受け手の条件を変える→T4 赤。</summary>
 public class FiscalClaimSingleSourceTests
 {
     [Fact]
@@ -108,47 +108,43 @@ public class FiscalClaimSingleSourceTests
                 if (!names.Any(text.Contains)) continue;
                 var lines = ValueScan.Strip(text).Split('\n');
                 for (int i = 0; i < lines.Length; i++)
-                    foreach (var n in names)
-                        foreach (Match _ in Regex.Matches(lines[i], @"\.\s*" + n + @"\b")) hits[n].Add($"{Path.GetFileName(f)}:{i + 1}");
+                    foreach (var n in names)   // 値を入れるだけの行（後ろが代入）は数えない
+                        foreach (Match _ in Regex.Matches(lines[i], @"\.\s*" + n + @"\b(?!\s*=(?!=))")) hits[n].Add($"{Path.GetFileName(f)}:{i + 1}");
             }
         Assert.True(files > 150, $"前提が崩れた：走査したファイルが少ない（{files}）");
         foreach (var n in names)
             Assert.True(hits[n].Count == 1, $"{n} を読む所が {hits[n].Count} か所（{string.Join("・", hits[n])}）。請求の式は Fiscal の WelfareClaim か PensionClaim の 1 本を呼ぶ");
     }
 
+    /// <summary>今の法と目標が違う盤で、予算表の社会保障と年金は目標の段で決まる。期待＝手で書いた段と、係数×物価×段÷3×人数。その段が立った国で本体が書く請求とも同じ。</summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]   // 銀本位＝対外の分に銀の値下がりの割増が付く
-    [InlineData(false, true)]   // 福祉に回せる歳入が狭く、福祉と年金の請求が上の端で止まる
-    public void 今の段を渡した画面の予測は本体がその月に書いた利払いと福祉と年金の請求に等しい(bool silver, bool tight)
+    [InlineData(0.1, 0)]         // 段の間の目標は、本体と同じ丸めで段に落ちる
+    [InlineData(1.0 / 3.0, 1)]
+    [InlineData(0.48, 2)]        // 5% の刻みへ丸めてから段にする＝1 度に丸めると 1
+    [InlineData(0.9, 3)]
+    [InlineData(1.0, 3)]
+    public void 予算表の社会保障と年金は今の法でなく目標の段に従う(double target, int stage)
     {
-        var w = Board(); var c = w.Coef;
-        w.GovDebt = new MoneyStock(1e6); w.ForeignDebt = new MoneyStock(4e5);
-        w.GovAvgCouponPerYear = new RatePerYear(0.09); c.BondRolloverFracPerMonth = new RatePerMonth(0);   // 昔の高い金利で借りた国債＝新しい国債の金利と違う（月ごとの借り換えは止める＝今月と来月の利率が同じ盤）
-        w.MonetaryLaw = silver ? MonetaryStandardLaw.Silver : MonetaryStandardLaw.Gold;
-        w.WorldSilverPrice = Catalog.RefPrices[Catalog.SilverId] / 2;   // 銀が参照の半値＝金建ての負担は 2 倍
-        w.SocialSecurityLaw = SocialSecurityLaw.Pension; w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0;   // 目標の段＝今の段
-        if (!tight) { c.WelfareCostRatePerMonth = 1e-6; c.PensionCostRatePerMonth = 2e-6; }   // 上の端に届かない小ささ＝費用の係数が請求を決める
-        w.FiscalCapacityPerMonth = new MoneyPerMonth(1e3);
-        Fiscal.Step(w, c);
-
-        double room = (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
-        double interest = w.LastInterestPerMonth.Value, welfare = w.LastWelfareCostPerMonth.Value, pension = w.LastPensionCostPerMonth.Value;
-        Assert.True(interest > 0 && welfare > 0 && pension > 0, $"前提が崩れた：請求が 0（利払い {interest}・福祉 {welfare}・年金 {pension}）");
-        Assert.True(System.Math.Abs(w.GovAvgCouponPerYear.Value / w.GovBondRatePerYear.Value - 1) > 0.05, "前提が崩れた：平均の利率と新しい国債の金利が同じ");
-        Assert.True(tight ? welfare == room && pension == room : welfare < 0.9 * room && pension < 0.9 * room, $"前提が崩れた：上の端 {room}・福祉 {welfare}・年金 {pension}");
-        double plain = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovAvgCouponPerYear.Value);
-        Assert.True(silver ? interest > 1.05 * plain : System.Math.Abs(interest / plain - 1) < 1e-9, $"前提が崩れた：銀の割増（利払い {interest}・割増の前 {plain}）");
-
-        double Row(string key) => FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Single(l => l.Key == key).Forecast;
-        foreach (var (key, claim) in new[] { ("interest", interest), ("welfare", welfare), ("pension", pension) })
+        const double Price = 2.0, WelfareRate = 1e-6, PensionRate = 2e-6;   // 歳入の割合の枠に届かない小ささ
+        foreach (var now in new[] { SocialSecurityLaw.PoorLaw, SocialSecurityLaw.Pension })
         {
-            double shown = Row(key);
-            Assert.True(System.Math.Abs(shown - claim) <= 1e-9 * claim, $"{key}：画面の予測 {shown}・本体の請求 {claim}");
-        }
+            var w = Board(); var c = w.Coef;
+            c.WelfareCostRatePerMonth = WelfareRate; c.PensionCostRatePerMonth = PensionRate;
+            w.CostPriceLevel = Price; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
+            w.SocialSecurityLaw = now; w.SocialSecurity = (int)now / 3.0; w.Policy.SocialSecurityTarget = target;
+            double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size), old = w.AllPops().Sum(p => p.Size * p.AgeShare(60, double.PositiveInfinity));
+            Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
+            var spend = FiscalTables.Budget(w, FiscalFlows.Zero).Spend;
+            double Row(string key) => spend.Single(l => l.Key == key).Forecast;
+            void Near(double want, double got, string what) => Assert.True(System.Math.Abs(got - want) <= 1e-9 * want, $"{what}：{got:R}（期待 {want:R}・今の法 {now}・目標 {target}）");
+            Near(WelfareRate * Price * stage / 3.0 * mass, Row("welfare"), "予算表の社会保障");
+            Near(stage == 3 ? PensionRate * Price * old : 0, Row("pension"), "予算表の年金");
+            Assert.Equal(stage, LawCatalog.In(LawSlot.Welfare).First().Target(w));
 
-        w.Policy.SocialSecurityTarget = 1.0 / 3.0;   // 目標を労災の段へ下げる＝画面の福祉も年金も目標に従う（今の法は年金のまま）
-        Assert.Equal(0.0, Row("pension"));
-        if (!tight) Assert.InRange(Row("welfare") * 3.0 / welfare, 1 - 1e-9, 1 + 1e-9);
+            w.SocialSecurityLaw = (SocialSecurityLaw)stage; w.SocialSecurity = stage / 3.0;
+            Fiscal.Step(w, c);
+            Near(w.LastWelfareCostPerMonth.Value, Row("welfare"), "本体の社会保障の請求と予算表");
+            Near(w.LastPensionCostPerMonth.Value, Row("pension"), "本体の年金の請求と予算表");
+        }
     }
 }
