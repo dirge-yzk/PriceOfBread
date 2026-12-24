@@ -1,0 +1,97 @@
+# 17 回目：内戦の能力 0.8 倍と家畜の戦災の二重を消す枝の、種 11〜20 の世界の表（清の実質 GDP の減りが揺れの端か本物か）。採否の門ではない。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_11, sha: 73908562f56843b88ca2904fd4d393e97ed1c07c, s0: 11}
+          - {name: wardouble_11, sha: c175a39175c9fc82e50f05cfb18dd35cd586ca79, s0: 11}
+          - {name: openmind_11, sha: bbbb9f1ca70c9f795a071168dbae04f3ef8ba6a3, s0: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+        run: |
+          mkdir -p res ins
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_TABLES=nation_s,class_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 $S0 672) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; head -6 b.txt; } > res/${NAME}_info.txt
+          cp b.txt res/${NAME}_b.txt
+          python3 - <<'PY'
+          import csv, glob, re, collections, os
+          Y = ('1784', '1800', '1816', '1830', '1850', '1880', '1900', '1913', '1949')
+          C = ('realGdpPerYear', 'nominalGdpPerYear', 'populationK', 'fxRate')
+          a = collections.defaultdict(list)
+          for p in glob.glob('ins/nation_s*.tsv'):
+              s = re.search(r'nation_s(\d+)', p).group(1)
+              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
+                  if r['year'] in Y:
+                      for c in C:
+                          try: a[(s, r['year'], r['nation'], c)].append(float(r[c]))
+                          except (ValueError, KeyError, TypeError): pass
+          for p in glob.glob('ins/class_s*.tsv'):
+              s = re.search(r'class_s(\d+)', p).group(1)
+              for r in csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t'):
+                  if r['year'] in Y and r['time'] != 'open':
+                      for c in ('sizeK', 'savingsStock', 'earnedPerMonth', 'paidPerMonth'):
+                          try: a[(s, r['year'], r['nation'], r['className'] + '.' + c)].append(float(r[c]))
+                          except (ValueError, KeyError, TypeError): pass
+          with open(f"res/{os.environ['NAME']}_world.tsv", 'w', encoding='utf-8') as f:
+              f.write('seed\tyear\tnation\tcol\tmean\n')
+              for k, v in sorted(a.items()): f.write('\t'.join(k) + f'\t{sum(v) / len(v)!r}\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
