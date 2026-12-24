@@ -82,7 +82,7 @@ public class MineralDepositTests
     }
 
     [Fact]
-    public void 開いた大鉱床の量は開く前の5倍で_掘った累計は動かない()
+    public void 開いた大鉱床の量は開く前の5倍()
     {
         var sim = Sim(); var w = sim.World; var c = w.Coef;
         Assert.Equal(5.0, c.GoldRushEndowment);
