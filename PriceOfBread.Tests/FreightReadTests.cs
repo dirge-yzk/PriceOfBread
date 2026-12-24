@@ -47,7 +47,7 @@ public class FreightReadTests
     {
         int n = b.Tr.Length; var ks = new InternationalMarket.KmScratch();
         ks.Alloc(n, 0.0);
-        ks.Bind(b.Tr, n, b.SeaNode, b.SeaHalf, b.Suez, b.Pan, b.LandNode, b.Graft, b.Terr, b.Ratio);
+        ks.Bind(new InternationalMarket(1), 1, b.Tr, n, b.SeaNode, b.SeaHalf, b.Suez, b.Pan, b.LandNode, b.Graft, b.Terr, b.Ratio);
         return ks;
     }
 
@@ -148,7 +148,7 @@ public class FreightReadTests
             foreach (var nn in sim.Nations) nn.World.Coef.CivilWarLandslideRatio = 0;
             sim.DiplomacyFrozen = true; sim.StartWarmup();
             sim.StepQuarter();
-            if (read) { for (int a = 0; a < 40; a++) for (int c = 0; c < 40; c++) _ = InternationalMarket.RouteKm(a, c, out _); }
+            if (read) { for (int a = 0; a < 40; a++) for (int c = 0; c < 40; c++) _ = InternationalMarket.RouteKm(sim.Market, a, c, out _); }
             sim.StepQuarter();
             var m = sim.Market; long raw = m.Cost[CostLedger.ClearingKmRaw], comp = m.Cost[CostLedger.ClearingKmCompose];
             double sum = 0; foreach (var nn in sim.Nations) sum += nn.World.GdpPerMonth.Value;
@@ -159,6 +159,66 @@ public class FreightReadTests
         Assert.True(x.raw > 0);
         Assert.Equal(x.raw, y.raw); Assert.Equal(x.comp, y.comp);
         Assert.Equal(BitConverter.DoubleToInt64Bits(x.sum), BitConverter.DoubleToInt64Bits(y.sum));
+    }
+
+    private static (MultiNationSim sim, InternationalMarket.KmBindProbeFn probe, List<(TrEntry[] tr, int[] sn, double[] sh, bool[] su, bool[] pa, double[] te, double[] lr, int[] ln, double[] lg)> snap) WorldWithProbe()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], 1789UL, _ => new UtilityAgent(), null);
+        foreach (var nn in sim.Nations) nn.World.Coef.CivilWarLandslideRatio = 0;
+        sim.DiplomacyFrozen = true; sim.StartWarmup();
+        var snap = new List<(TrEntry[], int[], double[], bool[], bool[], double[], double[], int[], double[])>();
+        InternationalMarket.KmBindProbeFn probe = (tr, tc, sn, sh, su, pa, te, lr, ln, lg) =>
+            snap.Add(((TrEntry[])tr.Clone(), (int[])sn.Clone(), (double[])sh.Clone(), (bool[])su.Clone(), (bool[])pa.Clone(), (double[])te.Clone(), (double[])lr.Clone(), (int[])ln.Clone(), (double[])lg.Clone()));
+        return (sim, probe, snap);
+    }
+
+    [Fact]
+    public void 実際の世界で清算の後の全ての組の外の読みは清算の前に控えた盤面の口と全ビット一致()
+    {
+        var (sim, probe, snap) = WorldWithProbe();
+        InternationalMarket.KmBindProbe = probe;
+        try { sim.StepQuarter(); } finally { InternationalMarket.KmBindProbe = null; }
+        Assert.NotEmpty(snap);
+        var s = snap[^1]; var ks = InternationalMarket.DebugKmScratch!;
+        int tc = ks.Tc; Assert.True(tc > 10);
+        long unfilled = 0, pairs = 0, land = 0;
+        for (int a = 0; a < tc; a++) for (int c = 0; c < tc; c++)
+        {
+            if (ks.St[c * tc + a] == 0) unfilled++;   // 清算が引かなかった組（外の読みが自分で計算する側）
+            double want = InternationalMarket.PairKmCore(s.tr, s.sn, s.sh, s.su, s.pa, s.te, s.lr, s.ln, s.lg, a, c, out bool wl);
+            double got = InternationalMarket.RouteKm(sim.Market, a, c, out bool gl);
+            Assert.Equal(BitConverter.DoubleToInt64Bits(want), BitConverter.DoubleToInt64Bits(got));
+            Assert.Equal(wl, gl);
+            pairs++; if (wl) land++;
+        }
+        Assert.True(unfilled >= 1, "St＝0 の組が無い＝この試験は Bind の写しを見ていない");
+        Assert.Equal((long)tc * tc, pairs); Assert.True(land > 0);
+    }
+
+    [Fact]
+    public void 古い清算や別の試合の値を読むと例外_同じ清算の内なら読める()
+    {
+        var (sim, probe, _) = WorldWithProbe();
+        sim.StepQuarter();
+        var m = sim.Market;
+        _ = InternationalMarket.RouteKm(m, 0, 1, out _);   // 同じ清算の内：読める
+        var other = new InternationalMarket(Catalog.Goods.Length);
+        Assert.Throws<InvalidOperationException>(() => InternationalMarket.RouteKm(other, 0, 1, out _));   // 別の試合
+        m.ClearingSerial++;   // 次の清算が始まった（まだ Bind していない）扱い
+        try { Assert.Throws<InvalidOperationException>(() => InternationalMarket.RouteKm(m, 0, 1, out _)); }
+        finally { m.ClearingSerial--; }
+        _ = InternationalMarket.RouteKm(m, 0, 1, out _);
+    }
+
+    [Fact]
+    public void Bindは自前の写し_元の配列を壊しても読みは変わらない()
+    {
+        var b = Make(true, true, 6000); int n = b.Tr.Length; var ks = Bind(b);
+        var before = new double[n * n];
+        for (int a = 0; a < n; a++) for (int c = 0; c < n; c++) before[a * n + c] = ks.Read(a, c, out _);
+        Array.Clear(b.Tr); Array.Clear(b.SeaNode); Array.Clear(b.SeaHalf); Array.Clear(b.LandNode); Array.Clear(b.Graft); Array.Fill(b.Suez, false); Array.Fill(b.Pan, false);
+        for (int a = 0; a < n; a++) for (int c = 0; c < n; c++)
+            Assert.Equal(BitConverter.DoubleToInt64Bits(before[a * n + c]), BitConverter.DoubleToInt64Bits(ks.Read(a, c, out _)));
     }
 
     [Fact]
