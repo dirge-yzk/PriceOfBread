@@ -131,6 +131,29 @@ public class CoreEthnicLabelTests
         Assert.Equal(mine, Diplomacy.MajorityCultureReligion(pw).culture);
     }
 
+    /// <summary>同化が半ばを越えた異文化の州だけが親に残り、親の札が替わった盤（オーストリアのウィーンの蜂起）：残った札の人が親の中核の側に寄っていても、戻った首都の住民は中核のまま。</summary>
+    [Theory]
+    [InlineData(0.45)]
+    [InlineData(0.51)]
+    [InlineData(0.6)]
+    public void C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(double assimilated)
+    {
+        var sim = new MultiNationSim([WorldData.ByName("オーストリア"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var pw = sim.Nations[0].World;
+        var cap = pw.Regions[0]; string mine = cap.Culture;
+        var rest = pw.Regions.Where(x => x.Id != 0 && x.Tier != RegionTier.Colonial && x.Culture != mine).ToList();
+        foreach (var r in rest) Set(r, r.Culture, assimilated);
+        Set(cap, mine, 1.0);
+        Assert.Equal(mine, Diplomacy.MajorityCultureReligion(pw).culture);
+        var rw = Rebel(sim, pw, cap);
+        Assert.NotEqual(mine, Diplomacy.MajorityCultureReligion(pw).culture);   // 前提：親の札が替わった
+        AllCore(cap, 1.0);
+        Return(sim, pw, rw);
+        AllCore(cap, 1.0);
+        foreach (var r in rest) AllCore(r, assimilated);
+        Assert.Equal(mine, Diplomacy.MajorityCultureReligion(pw).culture);
+    }
+
     /// <summary>札は親の主流と同じでも、割譲で中核でない扱いに置かれた本国格の州（イギリスからプロイセンへ移ったハノーファーの形）は、独立で新しい国の中核になる。</summary>
     [Fact]
     public void C6_札が同じでも中核でない扱いの本国格の州は独立で新しい国の中核になる()
