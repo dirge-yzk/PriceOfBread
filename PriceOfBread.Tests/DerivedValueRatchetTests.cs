@@ -86,7 +86,7 @@ public class DerivedValueRatchetTests
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
     [InlineData("Legitimacy", "4:2b0b46f87886")]   // (2174) c333lg 侵食 erosion から敗戦の項を消した（旧 8:cfebefd1c6d4・事前登録 7 の 4 の予言）
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
-    [InlineData("Consciousness", "1:4528fbd19204")]
+    [InlineData("Consciousness", "1:401d361c79c3")]   // arms13/eduin：目標が受けた教育の中身を、局所変数 convert を通さず欄 SchoolingConvStock から直に読む（旧 1:4528fbd19204・目標の入力は〈識字・中身・便乗・報道〉のまま増えていない）
     [InlineData("DynasticMandate", "1:942ae7f06419")]   // (1746) 天命の目標の局所変数 dynPerf の満足の項を符号つきの不満度の項へ付け替えた（旧 1:c9254de8b673・前半 1:ab831a24e001）
     public void 局所変数を通る入力は文の指紋で守る(string spec, string fingerprint)
     {

@@ -120,6 +120,7 @@ public sealed class Simulation
         World.SetTreasuryRaw(scenario.InitialTreasury);   // 初期国庫＝フローでない（台帳に載せない）
         // (1746) 建国時の州の数の書きは欄ごと消した〔履歴 Simulation.cs#9〕
         if (scenario.PrebuiltRegions is null) foreach (var r1 in regions) { r1.AnchorPopulation = r1.SumPopulation(); if (Catalog.AdminId < r1.Markets.Length) r1.AdminFill = 0.0; }   // 建国の子の州〔PrebuiltRegions〕は親の値のまま・植民地の州昇格は 0）。〔履歴 Simulation.cs#10〕
+        if (scenario.PrebuiltRegions is null) foreach (var (_, p) in World.AllPopsWithRegion()) p.SchoolingConvStock = Politics.ConsciousnessConversion(World.EducationLaw);   // 受けた教育の中身＝開幕の法の値（建国の子の州は親の値のまま）
         // 倍率排除⑧：各popの中核民族割合を国の初期統一度で初期化（以後 移民[core=0で希釈]/同化/征服で per-pop に変動＝EthnicUnity が加重平均から創発）。〔履歴 Simulation.cs#11〕
         if (World.EthnicEnabled && scenario.PrebuiltRegions is null)
         {
@@ -1291,6 +1292,7 @@ public sealed class Simulation
         if (peasantSize > 1e-9)
         {
             peasant.Literacy = col.Literacy * natives / peasantSize;
+            peasant.SchoolingConvStock = Politics.ConsciousnessConversion(EducationLaw.None);   // 現地住民が受けた教育＝教育の法なし
             peasant.Militancy = col.Militancy * (natives / peasantSize);
             peasant.CoreEthnicShare = new Share(0.0);   // 現地住民＝宗主の中核民族ではない
         }

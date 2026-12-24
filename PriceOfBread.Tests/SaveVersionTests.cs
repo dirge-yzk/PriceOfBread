@@ -9,6 +9,18 @@ namespace PriceOfBread.Tests;
 /// v2はフィールド名テーブルで突き合わせ＝保存側だけの名前は読み捨て・現行側だけの名前は既定値（無引数ctorドナー）。</summary>
 public class SaveVersionTests
 {
+    /// <summary>印が 1 つ前（POBSIM2）のセーブは断る＝受けた教育の中身に旧の印 −1 と旧の値が入っている（arms13/eduin・旧版のセーブは読まない）。</summary>
+    [Fact]
+    public void 印が一つ前のセーブは読まない()
+    {
+        using var ms = new MemoryStream();
+        SaveGame.Save(new MultiNationSim([NationConfig.France(), NationConfig.Britain()], 7, _ => new NullAgent()), ms);
+        byte[] b = ms.ToArray(), old = System.Text.Encoding.UTF8.GetBytes("POBSIM2");
+        Assert.NotEqual(old, b[1..(1 + old.Length)]);
+        old.CopyTo(b, 1);
+        Assert.Throws<InvalidDataException>(() => SaveGame.Load(new MemoryStream(b)));
+    }
+
     private static MultiNationSim SmallSim(ulong seed)
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed, _ => new UtilityAgent());
