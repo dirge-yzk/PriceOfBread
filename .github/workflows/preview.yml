@@ -1,0 +1,204 @@
+# 12 回目の腕（3 本×種 2 組）。base＝main の頭 e1b273336（基線 m2241）＋計器だけ／build＝国営の工場は、払いの総額が国庫の使える額に収まる時だけ満額で始める（AI の +1 棟・全国の目標・ボタン・月の駆動の 4 つの口が同じ 1 つの並び）／tight＝build の上に、福祉が読む残りから、福祉より先に決まる払い（兵の給与・教育・健康保険・補助・植民地・貢納−国営の差し引き）のうち、国庫の余りから月に使える額で足りない分も引く。どれも〈AI の推奨・確認待ち〉。
+# 設計・予言・線：build÷base は D:/PoB_work/spare_1205/root1224_treasurydrain.md §11 と §12、tight÷build は root1224_fiscaltight.md（10:00・10:20・追補 2・追補 4・追補 5）。読みは D:/PoB_work/preview_1223/arms12_read.py。
+# 先に枝 arms12/base・arms12/build・arms12/tight を push してから pv/arms12 を push する（sha を直に取り出すため）。.github は枝 pv/arms12 にだけ置く。計器の列は枝に入っている（設定では当てない）。
+# 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に置く。種 1〜10 だけで判じ、種 11〜20 は数を並べる。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base, sha: 0656fa36320ce6690238d75fe6acd9de8ba12fa0, coef: "", q: 524, s0: 1}
+          - {name: build, sha: 1a0ca1ec124d41673a44d92881f0fdd2060b5ccd, coef: "", q: 524, s0: 1}
+          - {name: tight, sha: 79b4950078ad293b399d0c05be4ee94a050b2217, coef: "", q: 524, s0: 1}
+          - {name: base_11, sha: 0656fa36320ce6690238d75fe6acd9de8ba12fa0, coef: "", q: 524, s0: 11}
+          - {name: build_11, sha: 1a0ca1ec124d41673a44d92881f0fdd2060b5ccd, coef: "", q: 524, s0: 11}
+          - {name: tight_11, sha: 79b4950078ad293b399d0c05be4ee94a050b2217, coef: "", q: 524, s0: 11}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          COEF: ${{ matrix.coef }}
+          Q: ${{ matrix.q }}
+          S0: ${{ matrix.s0 }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=fiscal_s,nation_s,scalars_s,class_s,clsflow_s,factory_s,mintcap_s,aib_s,reform_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 $S0 $Q) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
+          cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
+          python3 - <<'PY'
+          # 表：どれも s＝種・y＝年つきの横長。集計だけで世界は変わらない。
+          #  fis＝9 か国×年の国庫（fiscal_s・月の値の平均・自国の通貨。…Gold は金建て）：rev＝税＋関税＋専売・tax・tariff・mono・out＝支出の和（借金の返しと戦費と一回きりの受け渡しは別）・war＝戦費と〈ほか〉の差し引き・mil・adm・edu・welf（福祉＋年金）・int・repay・build＝国営の工場の建設・sf＝国営の損益（正＝黒字）・col＝植民地・trib＝貢納の差し引き・borrow・dev＝切り下げ・
+          #     月ごとに数えた列：emptyM＝国庫が歳入 1 か月分より少ない月・welfCash＝現金の福祉の請求・ins＝健康保険・infra＝水道・stLoss＝国営の損の請求・stNet＝国営の差し引き・committed＝福祉より先に決まる払い（符号つき）・lawM＝社会保障の法が在る月・lowM＝福祉が歳入の 1% 未満の月・lowRunEnd＝年末でのその続き・remNegM＝引いた残りが負の月、
+          #     claim＝請求・tre＝年末の国庫・debt＝年末の国債・fill＝行政の充足・belowOne＝支払い率が 1 未満の月・shortYear＝入りが支出の 8 割未満の月・negTre＝国庫が負の月・goldM＝兌換の月・def＝不履行の累計・months・adminNeed＝行政の必要の費用
+          #  nat＝国×年（nation_s・四半期の平均。9 か国は毎年・ほかの国は決まった年だけ、残りの年は〈ほか〉に和で足す）：nominalGdpGold・realGdp・popK・soldierK・foodMetW…・tier＝専売の段・started／completed＝国営の工場の着工と完成（年の和）・warM・civilM・capSpent・poll・land＝税の率・levelBuilt…
+          #  law＝国×年末（scalars_s・全ての国）：educationLaw・bureaucracy・workHours・progressive・tariffTarget・tradeToGdp・militancy・legitimacy・polity
+          #  cls＝階級×年（全ての国の和・各年の最後の四半期・金建て）：sizeK・sav・earn・paid ／ clsn＝9 か国×階級×年（官僚・農民・労働者・資本家・貴族・商人）
+          #  fam＝階級×年（世界・clsflow_s）：sizeK・birthsK・deathsK・deathsFamineK・jobSearchOutK・moveInK・moveOutK ／ bur＝9 か国×年の官僚の出入り
+          #  fac＝年（世界の和・年の最後の四半期・factory_s）：工場の数・能力・産出（参照の値段）
+          #  gold＝兌換停止（mintcap_s の onGold が 1→0 で法がまだ金か銀） ／ polity＝政体が変わった国（通し番号で引く） ／ gone＝消えた国
+          import csv, glob, collections, math, os, re, sys
+          n = os.environ['NAME']; NINE = set('清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ'.split(',')); dd = collections.defaultdict
+          def num(x):
+              try: v = float(x)
+              except (TypeError, ValueError): return math.nan
+              return v if math.isfinite(v) else math.nan
+          def rows(t, s):
+              with open(f'ins/{t}_s{s}.tsv', encoding='utf-8-sig', newline='') as f:
+                  r = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE); h = next(r, None)
+                  if h is None: return
+                  k = {c: i for i, c in enumerate(h)}
+                  for x in r: yield lambda c, x=x: x[k[c]]
+          class Acc:
+              def __init__(self): self.a = {}; self.cols = []
+              def add(self, key, **v):
+                  d = self.a.setdefault(key, {})
+                  for c, x in v.items():
+                      if c not in self.cols: self.cols.append(c)
+                      if isinstance(x, tuple):      # ('set', v)＝後の行で上書き・(v, w)＝重みつき
+                          if x[0] == 'set': d[c] = x[1]
+                          elif x[0] == x[0] and x[1] == x[1] and x[1] > 0: p = d.setdefault(c, [0.0, 0.0]); p[0] += x[0] * x[1]; p[1] += x[1]
+                      elif x == x: d[c] = d.get(c, 0.0) + x
+              def write(self, name, heads, mean=None):
+                  with open(f'res/{n}_{name}.tsv', 'w', encoding='utf-8') as f:
+                      f.write('\t'.join([*heads, *self.cols]) + '\n')
+                      for key, d in sorted(self.a.items()):
+                          o = []; m = d.get(mean[0], 1) if mean else 1
+                          for c in self.cols:
+                              v = d.get(c); v = (v[0] / v[1] if v[1] else None) if isinstance(v, list) else v
+                              if v is not None and mean and c in mean[1]: v = v / m
+                              o.append('' if v is None else v if isinstance(v, str) else f'{v:.6g}')
+                          f.write('\t'.join([*map(str, key), *o]) + '\n')
+          FIS, NAT, LAW, CLS, CLSN, FAM, BUR, FAC = (Acc() for _ in range(8)); GS, PO, GONE = [], [], []
+          YF = {str(y) for y in (1784, 1790, 1800, 1815, 1830, 1850, 1880, 1900, 1913, *range(1783, 1915, 5))}   # 国ごとの行を残す年（9 か国は毎年。ほかの国は、残さない年は〈ほか〉1 行に足す）
+          seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
+          FM = ('rev tax tariff mono out war mil adm edu welf int repay build sf col trib borrow dev claim fill adminNeed revGold outGold monoGold buildGold milGold admGold welfCash ins infra stLoss stNet committed').split(); NM = 'nominalGdpGold nominalGdp realGdp popK soldierK tier poll land'.split()
+          for s in seeds:
+              fx, po, last, lastq, seen = {}, {}, {}, 0, set()
+              for g in rows('nation', s):
+                  q, na, y, e = g('quarter'), g('nation'), g('year'), num(g('fxRate')); fx[q, na] = e; w = lambda c, g=g: num(g(c)); pk = w('populationK')
+                  own = na in NINE or y in YF; first = own or q not in seen; seen |= set() if own else {q}
+                  NAT.add((s, y, g('nationUid') if own else '-1', na if own else 'ほか'), q=float(first), nominalGdpGold=w('nominalGdpPerYear') * e, nominalGdp=w('nominalGdpPerYear'), realGdp=w('realGdpPerYear'), popK=pk, soldierK=w('soldierK'), foodMetW=(w('foodMetShare'), pk), tier=w('monopolyTierEndStage'),
+                          started=w('stateFacilityStartedCount'), completed=w('stateFacilityCompletedCount'), warM=w('atWarMonths'), civilM=w('civilWarMonths'), capSpent=w('ratePaidInQuarter'), poll=w('pollTaxEndShare'), land=w('landTaxEndShare'), defaults=('set', w('sovereignDefaultCumulativeCount')), milStage=('set', w('militaryStageEnforcedEndStage')))
+                  k, v = g('nationUid'), g('polityCode')
+                  if po.get(k, v) != v: PO.append((s, int(q) + 1, y, k, na, po[k], v))
+                  po[k] = v; last[k] = (int(q), y, na); lastq = max(lastq, int(q))
+              GONE += [(s, q + 1, y, k, na) for k, (q, y, na) in last.items() if q < lastq]
+              for g in rows('fiscal', s):
+                  na = g('nation')
+                  if na not in NINE: continue
+                  w = lambda c, g=g: num(g(c)); L = lambda c, g=g: num(g(f'ledger{c}PerMonth')); e = fx.get((str(int(g('monthIndex')) // 3), na), math.nan)
+                  rev = w('revenueBasePerMonth'); mil = -L('Army') - L('Navy'); adm = -L('Admin'); edu = -L('Education'); we = -L('Welfare') - L('Pension'); it = -L('Interest'); bu = -L('FactoryBuild'); col = -L('ColonialUpkeep'); tr = -L('TributeOut') - L('TributeIn'); sf = L('StateFactory'); oth = -L('EngineerInvite') - L('Subsidy'); rp = -L('DebtRepay')
+                  out = mil + adm + edu + we + it + bu + col + tr - sf + oth + rp; mo = L('StateMonopoly')
+                  FIS.add((s, g('year'), na), months=1, rev=rev, tax=L('Tax'), tariff=L('Tariff'), mono=mo, out=out, war=-L('WarCost') - L('OtherOut') - L('OtherIn'), mil=mil, adm=adm, edu=edu, welf=we, int=it, repay=rp, build=bu, sf=sf, col=col, trib=tr, borrow=L('Borrow'), dev=L('Devalue'), claim=w('claimTotalPerMonth'), fill=w('adminFillShare'), adminNeed=w('adminNeedAtBudgetPerMonth'),
+                          revGold=rev * e, outGold=out * e, monoGold=mo * e, buildGold=bu * e, milGold=mil * e, admGold=adm * e, tre=('set', w('treasuryEndStock')), debt=('set', w('govDebtStock')), belowOne=float(w('payRateShare') < 1), shortM=float(rev < .8 * out), negTre=float(w('treasuryEndStock') < 0), goldM=w('onGold'), defCum=('set', w('defaultCount')),
+                          emptyM=w('treasuryBelowMonthFlag'), welfCash=w('claimWelfarePerMonth'), ins=w('claimLastMonthWelfareSubsidyPerMonth'), infra=w('claimInfraPerMonth'), stLoss=w('claimStateLossPerMonth'), stNet=w('stateNetAtClaimPerMonth'), committed=w('committedNetAtClaimPerMonth'), lawM=w('welfareLawFlag'), lowM=w('welfareBelow1PctFlag'), lowRunEnd=('set', w('welfareBelow1PctRunMonths')), remNegM=float(w('remainderAfterCommittedPerMonth') < 0))
+              for g in rows('scalars', s):
+                  if g('year') not in YF: continue
+                  LAW.add((s, g('year'), g('nation')), **{c: ('set', num(g(c))) for c in ('educationLaw', 'bureaucracy', 'workHoursValue', 'progressiveTaxShare', 'tariffTargetIndex', 'tradeToGdpRatio', 'militancyMean', 'legitimacy', 'polityCode', 'childLaborLegal', 'suffrage')})
+              for g in rows('class', s):
+                  t = g('time')
+                  if t[0] != 'q' or int(t[1:]) % 4 != 3: continue
+                  e = fx.get((t[1:], g('nation')), math.nan); w = lambda c, g=g: num(g(c)); d = dict(sizeK=w('sizeK'), sav=w('savingsStock') * e, earn=w('earnedPerMonth') * e, paid=w('paidPerMonth') * e)
+                  CLS.add((s, g('year'), g('className')), **d)
+                  if g('nation') in NINE and g('year') in YF and g('className') in ('官僚', '農民', '工場労働者', '資本家', '貴族', '商人'): CLSN.add((s, g('year'), g('nation'), g('className')), **d)
+              for g in rows('clsflow', s):
+                  if g('phase') != '0' or int(g('quarter')) < 0: continue
+                  w = lambda c, g=g: num(g(c)); d = {c: w(c) for c in ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK', 'jobSearchOutK', 'moveInK', 'moveOutK')}
+                  FAM.add((s, g('year'), g('className')), **d)
+                  if g('className') == '官僚' and g('nation') in NINE: BUR.add((s, g('year'), g('nation')), **d)
+              for g in rows('factory', s):
+                  if int(g('quarter')) % 4 == 3: FAC.add((s, g('year')), **{c: num(g(c)) for c in ('factoryCount', 'factoryBankruptCount', 'factoryLaborPopK', 'capacityRefValuePerMonth', 'outputRefValuePerMonth')})
+              gp = {}
+              for g in rows('mintcap', s):
+                  k, v = g('nation'), g('onGold')
+                  if gp.get(k) == '1' and v == '0' and g('law') != '0': GS.append((s, int(g('q')) + 1, g('year'), k, g('law')))
+                  gp[k] = v
+          FIS.write('fis', ('s', 'y', 'nation'), ('months', FM)); NAT.write('nat', ('s', 'y', 'uid', 'nation'), ('q', NM)); LAW.write('law', ('s', 'y', 'nation')); CLS.write('cls', ('s', 'y', 'class')); CLSN.write('clsn', ('s', 'y', 'nation', 'class')); FAM.write('fam', ('s', 'y', 'class')); BUR.write('bur', ('s', 'y', 'nation')); FAC.write('fac', ('s', 'y'))
+          for t, hd, R in (('gold', 's q y nation law', GS), ('polity', 's q y uid nation from to', PO), ('gone', 's q y uid nation', GONE)):
+              with open(f'res/{n}_{t}.tsv', 'w', encoding='utf-8') as f:
+                  f.write(hd.replace(' ', '\t') + '\n'); [f.write('\t'.join(map(str, r)) + '\n') for r in R]
+          with open(f'res/{n}_info.txt', 'a') as f: f.write(f'seeds={len(seeds)}\n')
+          PY
+          python3 - ins rd <<'TRIM' || echo "細い表が書けない" > res/${NAME}_error.txt
+          # 計器の表から read_arms.py と arms10_read.py が読む列だけを、名も値もそのまま写す（1800〜1913 年）。aib と fiscal は 1784〜1799 年を別のファイル <表>_e<種>.tsv にも写す（待ちの錠と着工の額と借りを、開幕から 1800 年までも読む）。python3 trim.py 元の場所 先の場所
+          import glob, os, sys
+          A, B = sys.argv[1:3]; os.makedirs(B, exist_ok=True)
+          C = {'fiscal': 'year nation treasuryEndStock revenueBasePerMonth borrowedPerMonth ledgerFactoryBuildPerMonth ledgerStateFactoryPerMonth ledgerWelfarePerMonth ledgerPensionPerMonth monthIndex payRateShare claimWelfarePerMonth claimLastMonthWelfareSubsidyPerMonth claimInfraPerMonth claimStateLossPerMonth treasuryBelowMonthFlag welfareLawFlag welfareRequestPerMonth welfareBelow1PctFlag welfareBelow1PctRunMonths stateNetAtClaimPerMonth committedNetAtClaimPerMonth committedCutPerMonth remainderAfterCommittedPerMonth fiscalCapacityPerMonth',
+               'aib': 'year nation quarter treasuryEntryStock bufferEntryMean buildingOutlayPerMonth stateProdCount stateProdBuildingCount pendTreasuryLowCount startedCount calls returnFundingCount roomEntryPerMonthMean rebuildProfitRefCost rebuildLossRefCost newProfitRefCost newLossRefCost startWantRefCost thinStartCount borrowStartRefCost targetFoldSum buildingFoldCount thinFoldCount thinMissingFoldRefCost treasuryFoldStock bufferFoldStock lockedFoldCount',
+               'nation': 'year nation realGdpPerYear foodMetShare sovereignDefaultCumulativeCount stateFacilityStartedCount populationK socialSecurityEndShare',
+               'reform': 'year quarter nation literacyShare'}
+          for t, c in C.items():
+              c = c.split()
+              for p in glob.glob(f'{A}/{t}_s*.tsv'):
+                  q = os.path.basename(p); e = open(f"{B}/{q.replace('_s', '_e')}", 'w', encoding='utf-8', newline='\n') if t in ('aib', 'fiscal') else None
+                  with open(p, encoding='utf-8-sig') as f, open(f'{B}/{q}', 'w', encoding='utf-8', newline='\n') as o:
+                      h = f.readline().rstrip('\n').split('\t'); miss = [x for x in c if x not in h]; assert not miss, (t, miss); k = [h.index(x) for x in c]; y = h.index('year'); o.write('\t'.join(h[i] for i in k) + '\n'); e and e.write('\t'.join(h[i] for i in k) + '\n')
+                      for l in f:
+                          x = l.rstrip('\n').split('\t')
+                          if len(x) >= len(h) and '1800' <= x[y] <= '1913': o.write('\t'.join(x[i] for i in k) + '\n')
+                          elif e and len(x) >= len(h) and '1784' <= x[y] < '1800': e.write('\t'.join(x[i] for i in k) + '\n')
+                  e and e.close()
+          TRIM
+          tar czf res/${NAME}_rd.tgz -C rd . && rm -rf rd   # read_arms.py が読む列だけの表（1800〜1913 年・値は 1 桁も丸めない）
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
