@@ -94,6 +94,9 @@ public class ConservationTests
     {
         public readonly List<string> PopBreaks = [], MoneyBreaks = [], DebtBreaks = [];
         public double PopMoved, MoneyMoved, PopUnexplained, MoneyUnexplained, DebtMax;
+        /// <summary>人の居ない層に残った物。鍵＝欄と階級の組、値＝件数と最初の現場。</summary>
+        public readonly SortedDictionary<string, (int Count, string First)> EmptyPopLeft = new(System.StringComparer.Ordinal);
+        public int EmptyPopSeen;   // 人の居る州の、人の居ない層をのべ何回見たか（0＝番人が何も検査していない）
         public const int ShortQuarters = 40;   // 常設の長さ（約40秒）。全長（668四半期・約7分）は下の番人＝保存則に触る回でだけ回す（Category=FullLength）
         public readonly int Quarters;
 
@@ -108,6 +111,7 @@ public class ConservationTests
             var seenSet = new HashSet<Simulation>(sim.Nations);
             var t0 = Totals();
             double gPop = t0.Pop - t0.Created, gMoney = t0.Money - t0.Minted;
+            HashSet<Pop> emptyBefore = [];   // 前の四半期の末に空だった層
             for (int q = 0; q < Quarters; q++)
             {
                 var before = new Dictionary<Simulation, (double Pop, double Created, double Money, double Minted)>();
@@ -140,6 +144,41 @@ public class ConservationTests
                     if (System.Math.Abs(hh - debt) > 1e-6 * System.Math.Max(1.0, System.Math.Abs(hh) + debt))
                         DebtBreaks.Add($"Q{q + 1}（{sim.Year}年）：{w.SelfPower?.Name}：家計の与信 {hh:F3} ≠ POP の債務の和 {debt:F3}");
                 }
+                emptyBefore = LookAtEmptyPops(q, emptyBefore);
+            }
+
+            // 空の線（1e-12）と州に人が居る線（1e-9）は EmptyPopEstate と同じ
+            HashSet<Pop> LookAtEmptyPops(int q, HashSet<Pop> before)
+            {
+                HashSet<Pop> now = [];
+                foreach (var n in sim.Nations)
+                    foreach (var r in n.World.Regions)
+                    {
+                        double live = 0;
+                        foreach (var p in r.Pops) if (p.Size > 1e-12) live += p.Size;
+                        foreach (var p in r.Pops)
+                        {
+                            if (p.Size > 1e-12) continue;
+                            now.Add(p);
+                            if (!(live > 1e-9)) continue;
+                            EmptyPopSeen++;
+                            Look("貯蓄", p.Savings.Value); Look("借り", p.Debt.Value); Look("国債の保有", p.BondHoldings.Value);
+                            if (!before.Contains(p)) continue;   // 月の途中で空いた層は先月の稼ぎを正しく持つ＝1 回目の空では月の欄を見ない
+                            Look("先月の稼ぎ", p.LastEarnedPerMonth.Value); Look("稼ぎ", p.EarnedPerMonth.Value); Look("払い", p.PaidPerMonth.Value);
+                            Look("地代", p.LandRentPerMonth.Value); Look("地租の元", p.LandTaxBasisAdjPerMonth.Value);
+                            Look("産業の地代", p.IndustrialRentPerMonth.Value); Look("自給の値打ち", p.SubsistenceValuePerMonth.Value);
+
+                            void Look(string field, double v)
+                            {
+                                if (v == 0) return;   // 数でない値は 0 と等しくない＝当たる
+                                string key = $"{field}／{p.ClassName}";
+                                EmptyPopLeft[key] = EmptyPopLeft.TryGetValue(key, out var e)
+                                    ? (e.Count + 1, e.First)
+                                    : (1, $"Q{q + 1}（{sim.Year}年）：{n.World.SelfPower?.Name}・{r.Name}・{p.ClassName}：{field} {v:G6}");
+                            }
+                        }
+                    }
+                return now;
             }
 
             (double Pop, double Created, double Money, double Minted) Totals()
@@ -192,6 +231,34 @@ public class ConservationTests
         var run = WorldRun.Value;
         Assert.True(run.DebtMax > 0, "手形が一度も振り出されていない＝番人が何も検査していない");
         Assert.True(run.DebtBreaks.Count == 0, $"{run.DebtBreaks.Count} 件：\n" + string.Join("\n", run.DebtBreaks.Take(8)));
+    }
+
+    /// <summary>人の居ない層に物が残る、今ある違反の名簿（欄と階級の組→起票）。直す線が行を消す。行を足して緑にしない。</summary>
+    private static readonly Dictionary<string, string> EmptyPopKnown = new()
+    {
+        ["借り／商人"] = "0 の 264",   // 相続（EmptyPopEstate）が貯蓄だけを移す
+        // 相続が貯蓄だけを移すのは国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
+        ["国債の保有／商人"] = "起票待ち（国債）",
+        ["国債の保有／資本家"] = "起票待ち（国債）",
+        // 流通のマージン・輸入品と作り手の居ない財の売上（EconomyStep）を、人が居るかを見ずに商人の口座へ入れる
+        ["稼ぎ／商人"] = "起票待ち（商人の稼ぎ）",
+        ["先月の稼ぎ／商人"] = "起票待ち（商人の稼ぎ）",
+        // 産地の地代などを、持ち主の資本家が居るかを見ずに口座へ入れる（EconomyStep）
+        ["稼ぎ／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["先月の稼ぎ／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["地代／資本家"] = "起票待ち（資本家の稼ぎ）",
+    };
+
+    /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>
+    [Fact]
+    public void 人の居ない層にお金と借りが残らない()
+    {
+        var run = WorldRun.Value;
+        Assert.True(run.EmptyPopSeen > 0, "人の居ない層が一度も現れていない＝番人が何も検査していない");
+        var fresh = run.EmptyPopLeft.Where(e => !EmptyPopKnown.ContainsKey(e.Key)).ToList();
+        Assert.True(fresh.Count == 0,
+            $"人の居ない層に物が残る種類が名簿の外に {fresh.Count} 種（人の居ない層はのべ {run.EmptyPopSeen} 回）：\n"
+            + string.Join("\n", fresh.Select(e => $"［{e.Key}］{e.Value.Count} 件・最初＝{e.Value.First}")));
     }
 
     [Fact]
