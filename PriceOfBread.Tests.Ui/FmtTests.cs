@@ -214,4 +214,35 @@ public class FmtTests
         foreach (Unit u in Enum.GetValues<Unit>())
             Assert.NotEqual(Fmt.NoValue, Fmt.Of(u, 1.0));
     }
+
+    /// <summary>小数点が「,」・負号が「−」・百分率の前に空きのある地域の書式でも、起動の時に揃えた書式（Fmt.NumberCulture）なら表示は変わらない。
+    /// 試験は地域のデータを持たない（InvariantGlobalization）ので、書式は手で作る。</summary>
+    [Fact]
+    public void 小数点がコンマの地域でも表示と戦闘の行の読み取りは変わらない()
+    {
+        var region = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.InvariantCulture.Clone();
+        var nf = region.NumberFormat;
+        nf.NumberDecimalSeparator = nf.PercentDecimalSeparator = nf.CurrencyDecimalSeparator = ",";
+        nf.NumberGroupSeparator = nf.PercentGroupSeparator = nf.CurrencyGroupSeparator = ".";
+        nf.NegativeSign = "\u2212"; nf.PercentPositivePattern = 0; nf.PercentNegativePattern = 0;
+        string Show(System.Globalization.CultureInfo c)
+        {
+            var saved = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = c;
+                double x = 1234.5, y = -0.125;
+                string line = $"1800 英がプロイセンに陸戦で快勝（戦勝点+{0.104:F3}）";   // 戦闘の行は今の書式で書かれる
+                return string.Join("|", $"{x:F1}", $"{y}", $"{y:P1}", $"{0.05:P0}", $"{x:N1}", Fmt.Money(x), Fmt.Money(-12.34), Fmt.Qty(0.1234), Fmt.Share(0.004), Fmt.Of(Unit.PricePerUnit, 1.5), Fmt.Of(Unit.Multiple, 0.34),
+                    string.Join("/", Tidy([line, "1800 英がプロイセンに海戦で辛勝（戦勝点+0.0120）"])));
+            }
+            finally { System.Globalization.CultureInfo.CurrentCulture = saved; }
+        }
+        string want = Show(Fmt.NumberCulture(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.StartsWith("1234.5|-0.125|-12.5%|5%|1234.5|", want);
+        Assert.EndsWith("英がプロイセンに陸戦と海戦で快勝（戦勝点+0.116）", want);
+        Assert.NotEqual(want, Show(region));   // 対照：揃えない書式では変わる
+        Assert.Equal(want, Show(Fmt.NumberCulture(region)));
+        Assert.Equal(",", region.NumberFormat.NumberDecimalSeparator);   // 元の書式は書き換えない
+    }
 }

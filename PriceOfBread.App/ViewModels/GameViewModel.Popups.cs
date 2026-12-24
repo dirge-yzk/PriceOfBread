@@ -365,7 +365,7 @@ public partial class GameViewModel
         return $"陸の余り {Fmt.Men(Me.LandSurplus * _sim.Diplomacy.Projection(Me, t, c) * c.SoldiersPerMilitary)}／相手の抵抗 {Fmt.Men(_sim.Diplomacy.Resistance(t, c) * c.SoldiersPerMilitary)}";
     }
 
-    // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由
+    // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由。宣戦は四半期の外交の歩（AI と同じ 1 回）・取り消しは侵略の予定と同じ口（DiploInvade）
     [RelayCommand]
     private void DiploUnifWar(string? name)
     {
@@ -375,7 +375,7 @@ public partial class GameViewModel
         ConfirmBody = $"{Lbl(t)}\n目標 {_player.UnificationRule?.NewName ?? ""}　必要州の保有国" + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";
         ConfirmCan = can;
-        _confirmDo = () => _player.DeclareUnificationWarOn(t);
+        _confirmDo = () => _player.PlanInvade(t, unify: true);
         ConfirmOpen = true;
     }
 
@@ -387,7 +387,7 @@ public partial class GameViewModel
     private void DiploInvade(string? name)
     {
         if (FindPower(name) is not { } t) return;
-        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
+        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest, plan.Unify); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
         bool can = _player.CanInvade(t, out string reason);
         double force = _sim.Diplomacy.ColonizeForce(Me, t, _player.Coef);
         double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本

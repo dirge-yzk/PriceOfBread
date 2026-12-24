@@ -75,7 +75,7 @@ public sealed class Power
     public Power? PendingWar;     // プレイヤー最後通牒の待ち（#106）：プレイヤーが絡む開戦が成立寸前のとき、即開戦せずここに相手を積む＝UIが「要求を受け入れる／開戦」を出す。null＝待ちなし。プレイヤー経路のみ＝自己対戦/較正に無影響
     public List<(Power Caller, Power Enemy, int Depth)>? PendingCallsToArms;   // 参戦要請の待ち（来た順・空なら null）。UIが先頭から「受ける／断る」を出す。Depth＝呼ばれた時の連鎖の段数〔例外 新しい状態変数を作らない AI の推奨・確認待ち〕。〔履歴 Diplomacy.cs#17〕
     // (2193) 新しい状態の理由：屈服で終わった侵略は戦争も日付も残さず、今四半期にもう仕掛けたかを盤面から導けない＝四半期に 1 回へそろえる命令の置き場（書き手 World.PlanInvade・読み手 DiplomacyAI）。セーブに載る
-    public (Power Target, Colony? Interest)? PendingInvade;
+    public (Power Target, Colony? Interest, bool Unify)? PendingInvade;   // Unify＝統一の宣戦の予定（偽＝侵略）
 }
 
 /// <summary>植民地（§6.1）。固有資源（史実）＋人口規模を持つ領土。征服で本国（Power）間を移る。Value＝争奪の優先順（資源＋人口）。</summary>
@@ -1596,21 +1596,21 @@ public sealed class Diplomacy
         }
     }
 
-    // プレイヤーはUIボタン（同条件・RNGなし）。〔履歴 Diplomacy.cs#180〕
-    // 候補と標的が立った四半期に必ず使う。
-    // 標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
+    // プレイヤーは釦で置いた予定（PendingInvade）の相手だけへ、AI と同じ歩で 1 回（予定は使い切り）。〔履歴 Diplomacy.cs#180〕
+    // 候補と標的が立った四半期に必ず使う。標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
     internal void TryUnificationWars(Coefficients c)   // internal＝単体の機構の試験が呼ぶ
     {
         foreach (var p in Powers)
         {
-            if (p.Nation is not { } pw || p.IsPlayer) continue;
+            if (p.Nation is not { } pw) continue;
+            Power? planned = p.IsPlayer && p.PendingInvade is { Unify: true } plan ? plan.Target : null; if (p.IsPlayer) { p.PendingInvade = null; if (planned is null) continue; }
             var rule = Formations.UnificationCandidate(this, p, pw, c);
             if (rule is null) continue;
             var targets = Formations.UnificationTargets(this, p, rule);
             if (targets.Count == 0) continue;
             targets.Sort((x, y) => x.Military != y.Military ? x.Military.CompareTo(y.Military) : x.Id.CompareTo(y.Id));   // 最弱から・同値はId＝決定論の全順序
             foreach (var t in targets)
-                if (Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.On?.Add(EventForm.UnificationWar, _year, [EventRef.Actor(p), EventRef.Target(t)], rule.NewName); break; }
+                if ((planned is null || t == planned) && Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.On?.Add(EventForm.UnificationWar, _year, [EventRef.Actor(p), EventRef.Target(t)], rule.NewName); break; }
         }
     }
 
@@ -1689,10 +1689,10 @@ public sealed class Diplomacy
             // 侵略の標的選択はAIのみ。プレイヤーは置いた予定（PendingInvade）を同じ歩で 1 回だけ同じ動詞へ渡す（(2193) 門が閉じていれば何も起きない・予定は使い切り）。〔履歴 Diplomacy.cs#188〕
             if (!p.IsPlayer)
             {
-                if (p.Nation is not null && Suzerain(p) is null)   // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）
-                    { TryAiSubjugate(p, c); atWar = WarKeySet(); }
+                // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）。従属国は World.CanInvade の門〈従属中〉で止まる
+                TryAiSubjugate(p, c); atWar = WarKeySet();
             }
-            else if (p.PendingInvade is { } plan)
+            else if (p.PendingInvade is { Unify: false } plan)   // 統一の宣戦の予定は、直後の TryUnificationWars が使う
             {
                 p.PendingInvade = null;
                 p.Nation?.Invade(plan.Target, plan.Interest is { } aim && plan.Target.ColonyList.Contains(aim) ? aim : null);
@@ -2034,7 +2034,7 @@ public sealed class Diplomacy
         reason = "";
         if (g == war.A || g == war.B || g.Nation is null) { reason = "当事国"; return false; }
         // 政体と要求をめぐる内戦は国内の戦い＝列強は割って入らない。〔履歴 Diplomacy.cs#228〕
-        if (war.CivilWarParent is not null && !war.CivilWarSecession) { reason = "内戦"; return false; }
+        if (war.CivilWarParent is not null && !war.CivilWarSecession) { reason = "内戦"; return false; }   if (war.ForcedPeace) { reason = "調停が成立"; return false; }   // 成立した調停は次の StepWars が講和にする＝押し直せない（同じ行に置く＝後の行の計器の鍵を動かさない）
         if (RankOf(g) != PowerRank.Great) { reason = "列強でない"; return false; }   // ⚠植民地化(Colonize)と揃えて Great に限る＝中堅まで許すと発火頻度が桁で変わる
         if (AtWar(g, war.A) || AtWar(g, war.B)) { reason = "交戦中"; return false; }
         if (g.WarExhaustion > c.WarWearyThreshold) { reason = "厭戦"; return false; }

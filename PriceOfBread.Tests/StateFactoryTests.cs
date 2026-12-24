@@ -704,4 +704,57 @@ public class StateFactoryTests
         Assert.True(checkedGoods >= 1, "対照：州 0 に役務の生産者が無い＝ハーネスが空回りしている");
         Assert.True(w.SetStateTarget(0, Catalog.SteelId, 1) || Steel(r).StateTarget == 1, "役務でない財（鋼）まで弾いている");
     }
+
+    /// <summary>全産業の国有化でも、農家の手仕事（家内工業）の行は接収しない（工場の選びと同じ述語）。旧は接収し、カウンターが指さない行なので売り戻せなかった。</summary>
+    [Fact]
+    public void 全産業の国有化は家内工業を接収しない()
+    {
+        var sim = Warm(2027);
+        var w = sim.World;
+        w.Coef.NationalizationSeizureRate = 0.25; w.Coef.SeizureResistanceWeight = 0.0;
+        w.NationalizeAll = true;
+        int homes = 0, seized = 0;
+        foreach (var r in w.Regions) r.NationalizedMask = w.NationalizedMask();
+        var home = w.Regions.SelectMany(r => r.Producers).Where(p => p.RecipeName == Simulation.HouseholdRecipeName).ToList();
+        foreach (var p in home) if (p.Scale > 1e-6) homes++;
+        Assert.True(homes > 0, "前提：操業している家内工業が無い");
+        w.StepStateTargets();
+        foreach (var p in home) { Assert.Equal(0.0, p.BuiltScale); Assert.Equal(0, p.StateTarget); }
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.RecipeName != Simulation.HouseholdRecipeName && p.BuiltScale > 0) seized++;
+        Assert.True(seized > 0, "対照：工場の接収が走っていない");
+    }
+
+    /// <summary>州の上限（StateTargetMax）に達した州は、全国の目標の置き先に選ばない（旧は点の高い州が上限でも選び続け、ほかの州へ進まなかった）。</summary>
+    [Fact]
+    public void 全国工場目標は上限に達した州を飛ばす()
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789);
+        for (int q = 0; q < 4; q++) sim.StepQuarter();   // 州ごとに値段と人が分かれ、点に差が付く
+        var w = sim.Nations[0].World;
+        w.Coef.StateTargetMax = 2;
+        void Fill(Region r, Producer p) { p.ConstructionLeft = 0; p.StateTarget = 2; p.BuiltScale = 2 * FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced); }
+        double Score((Region R, Producer P) s) => UtilityAgent.FacilityBuildScore(w, s.R, s.P).Score;
+        foreach (var good in Catalog.Goods)
+        {
+            int g = good.Id;
+            if (good.Tier == GoodTier.Service) continue;
+            var sites = new List<(Region R, Producer P)>();
+            foreach (var r in w.Regions) if (World.FindFactory(r, g) is { Bankrupt: false } p && Discovery.Gate(r, p) > 0) sites.Add((r, p));
+            if (sites.Count < 2) continue;
+            foreach (var s in sites) Fill(s.R, s.P);
+            if (sites.Any(s => !double.IsFinite(Score(s)))) continue;
+            var open = sites.OrderBy(Score).First();   // 上限に達していないのは点の一番低い州だけ
+            open.P.StateTarget = 0; open.P.BuiltScale = 0;
+            if (!sites.Any(s => s.P != open.P && Score(s) > Score(open))) continue;   // 盤の前提：上限の州の方が点が高い
+            w.SetFactoryTarget(g, 1); w.GoodFactoryTarget[g] = 1000;
+            w.StepStateTargets();
+            Assert.Equal(1, open.P.StateTarget);
+            foreach (var s in sites) if (s.P != open.P) Assert.Equal(2, s.P.StateTarget);
+            Fill(open.R, open.P);   // 全ての州が上限＝何もしない
+            w.StepStateTargets();
+            foreach (var s in sites) Assert.Equal(2, s.P.StateTarget);
+            return;
+        }
+        Assert.Fail("前提：上限の州の方が点の高い盤を作れる財が無い");
+    }
 }

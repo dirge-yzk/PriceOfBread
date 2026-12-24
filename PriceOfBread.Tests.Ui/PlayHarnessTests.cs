@@ -1163,4 +1163,20 @@ public class PlayHarnessTests
         }
         Assert.Contains($"建設中 2 件・残りの費用 {expect:N0}", PlayFacts.ConstructionNote(w));
     }
+
+    [Fact]
+    public void 統一戦争_予定を置き歩で宣戦する_もう一度で取り消し()
+    {
+        var (sim, rhine, c, sorted) = UnificationWarOutlookTests.Board(100.0, 1.0);
+        var w = rhine.Nation!; var t = sorted[0];
+        rhine.IsPlayer = true;
+        Assert.Contains("次の四半期の歩で宣戦", PlayHarness.RunVerb(w, $"!unify {t.Name}"));
+        Assert.False(sim.Diplomacy.IsAtWar(rhine, t));
+        Assert.Contains("予定を取り消した", PlayHarness.RunVerb(w, $"!unify {t.Name}"));
+        Assert.Null(rhine.PendingInvade);
+        PlayHarness.RunVerb(w, $"!unify {t.Name}");
+        sim.Diplomacy.TryUnificationWars(c);
+        Assert.True(sim.Diplomacy.IsAtWar(rhine, t));
+        Assert.StartsWith("⚠統一戦争", PlayHarness.RunVerb(w, $"!unify {t.Name}"));   // 交戦中は置けない
+    }
 }

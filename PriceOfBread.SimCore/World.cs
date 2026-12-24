@@ -1689,9 +1689,9 @@ public sealed class World
         reason = "";
         if (SelfPower is null || Diplomacy is null) { reason = "外交なし"; return false; }
         if (target == SelfPower) { reason = "自国"; return false; }
+        if (Diplomacy.Suzerain(SelfPower) is not null) { reason = "従属中"; return false; }   // 宗主の居る国は侵略を仕掛けない（宗主を攻める場合も含む・AI とプレイヤーで同じ）〔履歴 World.cs#275〕
         if (Diplomacy.RankOf(target) != PowerRank.Minor) { reason = "標的が弱小国でない"; return false; }
         if (Diplomacy.Suzerain(target) is not null) { reason = "既に従属"; return false; }
-        if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
         if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝遠征の物資を捨てて「植民地+0」の空振りになる
         if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
         if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 〔例外 ⑧ A133〕過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）
@@ -1709,12 +1709,12 @@ public sealed class World
         return true;
     }
 
-    /// <summary>(2193) プレイヤーの侵略の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。
+    /// <summary>(2193) プレイヤーの宣戦の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ、<paramref name="unify"/> なら統一の宣戦（<see cref="Diplomacy.TryUnificationWars"/>）、違えば <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。その時に押した動詞の門が閉じていれば何も起きない（別の動詞へ替えない）。
     /// 別の標的か狙いなら置き換え、同じ物をもう一度なら取り消す。戻り値＝予定が残っているか。</summary>
-    public bool PlanInvade(Power target, Colony? interest = null)
+    public bool PlanInvade(Power target, Colony? interest = null, bool unify = false)
     {
         if (SelfPower is not { } me) return false;
-        me.PendingInvade = me.PendingInvade is { } p && p.Target == target && p.Interest == interest ? null : (target, interest);
+        me.PendingInvade = me.PendingInvade is { } p && p == (target, interest, unify) ? null : (target, interest, unify);
         return me.PendingInvade is not null;
     }
 
@@ -1787,9 +1787,6 @@ public sealed class World
         return reason.Length == 0;
     }
 
-    /// <summary>P4：統一戦争の実行（同盟・宗主の参戦連鎖は既存の StartWar に乗る）。</summary>
-    public bool DeclareUnificationWarOn(Power target) => CanUnificationWar(target, out _) && Diplomacy!.DeclareWar(SelfPower!, target, Coef);
-
     /// <summary>標的の座標集合＝ColonyList（抽象植民地）＋実在国なら首都＋州化済みの植民地州（Tier==Colonial）。
     /// 型統合後の旧読み手の是正（G05#7）：旧はColonyListのみ＝開幕の昇格（旧の旗 ColoniesAreRegions）で州化した植民地標的が近接緊張ゼロだった。</summary>
     private static List<(double Lat, double Lon)> ProximityTargetPoints(Power target)
@@ -1854,7 +1851,10 @@ public sealed class World
     public void SetSubsidy(int regionIndex, int goodId, bool on) => SetSubsidyRate(regionIndex, goodId, on && regionIndex >= 0 && regionIndex < Regions.Count && FindFactory(Regions[regionIndex], goodId) is { } f ? SubsidyGapRate(f, Regions[regionIndex], Coef, this) : 0.0);
     /// <summary>mc＝MineralSelfCost＋InputCostPerUnit（計器 capvan と同じ呼び）。mc≦1e-12・NaN・値段が負か NaN なら 0（否定形）。上乗せは値段にも mc にも入らない＝上乗せで率は動かない。</summary>
     internal static double SubsidyGapRate(Producer p, Region r, Coefficients c, World w) { double mc = EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c), price = r.Markets[p.GoodId].Price; return mc > 1e-12 && price >= 0 ? Math.Max(0.0, 1.0 - price / mc) : 0.0; }
-
+    /// <summary>補助の入切は〈国×財〉＝全ての州の工場へ <see cref="SetSubsidy"/>（画面の釦・遊ぶ道具の命令・四半期の頭の置き直し）。</summary>
+    public void SetSubsidyNation(int goodId, bool on) { for (int ri = 0; ri < Regions.Count; ri++) SetSubsidy(ri, goodId, on); }
+    /// <summary>四半期の頭（<see cref="Simulation"/> の QuarterStart・全ての国）：入っている補助を今の値段と mc で置き直す＝<see cref="SetSubsidy"/>。単位は画面の釦と AI の決めと同じ〈国×財〉＝元から自国の州（OriginPowerId）のどれかの工場に率があれば、全ての州の工場へ入れる（黒字で 0 になった州も赤字へ戻れば入る）。全ての州が 0 になれば終わる。取った州だけに率がある財は、その州だけを置き直す（前の国が入れた補助を国中へ広げない）。</summary>
+    internal void RefreshSubsidies() { SortedDictionary<int, bool> on = []; foreach (var r in Regions) foreach (var p in r.Producers) if (p.SubsidyRate.Value > 0 && FindFactory(r, p.GoodId) == p) on[p.GoodId] = on.GetValueOrDefault(p.GoodId) || r.OriginPowerId == (SelfPower?.Id ?? -1); foreach (var (g, nation) in on) if (nation) SetSubsidyNation(g, true); else for (int ri = 0; ri < Regions.Count; ri++) if (FindFactory(Regions[ri], g) is { SubsidyRate.Value: > 0 }) SetSubsidy(ri, g, true); }
     /// <summary>率は売上に足す上乗せの割合（EconomyStep の補助）。〔履歴 World.cs#285〕</summary>
     public void SetSubsidyRate(int regionIndex, int goodId, double rate)
     {
@@ -2080,7 +2080,7 @@ public sealed class World
             bool anyNat = seize && r.NationalizedMask != 0;
             foreach (var p in r.Producers)
             {
-                if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
+                if (anyNat && p.RecipeName != Simulation.HouseholdRecipeName && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
                 if (StateStep(p, r) != 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
@@ -2110,7 +2110,7 @@ public sealed class World
                 var p = FindFactory(r, g);
                 if (p is null) continue;
                 if (p.StateTarget > StateUnitsOf(p, r)) { pendingWill = true; break; }   // 前に立てた意志がまだ実現していない
-                if (p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;   // ConstructionLeft〔履歴 World.cs#301〕・(1957) 工事中の作り手も候補（選ばれたら目標だけ上がり、次の工事は今の工事の完成の後に StateStep が起こす）
+                if (p.Bankrupt || !(Discovery.Gate(r, p) > 0) || Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced)) >= Coef.StateTargetMax) continue;   // 州の上限に達した州へは積まない（下の +1 棟と同じ起点）・ConstructionLeft〔履歴 World.cs#301〕・(1957) 工事中の作り手も候補（選ばれたら目標だけ上がり、次の工事は今の工事の完成の後に StateStep が起こす）
                 if (firstRi < 0) firstRi = ri;
                 double sc = UtilityAgent.FacilityBuildScore(this, r, p, rootSupply ??= new RootSupply(this)).Score;   // sc〔履歴 World.cs#302〕
                 if (sc > bestScore) { bestScore = sc; bestRi = ri; }   // NaNは両比較とも偽＝勝てない（fail-closed）

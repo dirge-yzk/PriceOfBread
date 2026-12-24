@@ -684,7 +684,7 @@ internal static class PlayHarness
                     if (a[3] is "1" or "on" or "true" or "入") on = true;
                     else if (a[3] is "0" or "off" or "false" or "切") on = false;
                     else return $"⚠補助金の指定が読めない: {a[3]}（入|切|on|off|1|0|true|false・率は値段と限界費用から本体が決める）";
-                    w.SetSubsidy(ri, gi, on);
+                    w.SetSubsidyNation(gi, on);   // 画面の釦と同じく全ての州へ（報告は言った州の率）
                     double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（入でも黒字なら 0）
                     return $"補助金 {a[1]}/{a[2]} = {(on ? "入" : "切")}・率 {got:P0}{(on && !(got > 0) ? "（値段が限界費用を割っていない＝0）" : "")}（民営持分 {priv:P0}）";
                 }
@@ -696,7 +696,7 @@ internal static class PlayHarness
                     if (!int.TryParse(a[3], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int t)) return $"⚠段が読めない: {a[3]}（整数）";
                     var pf = World.FindFactory(w.Regions[ri], gi);
                     if (pf is null) return $"⚠国有化目標 {a[1]}/{a[2]} 不可（この州に産地なし）";
-                    int units = World.StateUnits(pf, w.Coef);
+                    int units = w.StateUnitsOf(pf);
                     bool moved = w.SetStateTarget(ri, gi, t);
                     int placed = pf.StateTarget;   // ★(436) 本体が置いた目標を読み戻す（丸めの写しを Runner に持たない＝反証役 hw〔v〕中#1）
                     string round = placed != t ? $"（要求 {t} は 0〜{w.Coef.StateTargetMax} に丸めた）" : "";
@@ -746,7 +746,7 @@ internal static class PlayHarness
                         aim = t.ColonyList.FirstOrDefault(c2 => c2.Name == a[2]);
                         if (aim is null) return $"⚠{t.Name} に狙う植民地が無い: {a[2]}";
                     }
-                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest == aim;
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, aim, false);
                     if (!cancel && !w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
                     // (2193) 画面の釦と同じ口＝予定を置くだけ。実行は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し・別の標的で置き換え。結果は歩の後の出来事の記録で見る
                     return w.PlanInvade(t, aim)
@@ -757,8 +757,10 @@ internal static class PlayHarness
                 {
                     if (a.Length < 2) return "⚠`!unify 国名`";
                     if (PowerOf(a[1]) is not { } t) return $"⚠国が無い: {a[1]}";
-                    if (!w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
-                    return w.DeclareUnificationWarOn(t) ? $"統一戦争 {t.Name}: 宣戦" : $"⚠統一戦争 {t.Name} 不可";
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, null, true);
+                    if (!cancel && !w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
+                    // 画面の釦と同じ口＝予定を置くだけ。宣戦は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し
+                    return w.PlanInvade(t, unify: true) ? $"統一戦争 {t.Name}: 次の四半期の歩で宣戦" : $"統一戦争 {t.Name}: 予定を取り消した";
                 }
                 case "mediate":
                 {
