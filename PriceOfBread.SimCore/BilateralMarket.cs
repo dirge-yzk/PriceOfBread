@@ -24,16 +24,6 @@ public sealed partial class InternationalMarket
     /// 目標−在庫＋需要×pow−domQ（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）。</summary>
     internal static double BuyPriceQty(Market m, double pow, double domQ) => m.TargetStock + m.LastDemand * pow - domQ - m.Stock;
 
-    /// <summary>(1392) 売り手の届き＝access×孤立の輸出の因子（掛ける順はこのまま・(1853) 軍需の輸出の届きを消した）。</summary>
-    internal static double SellerReach(double access, double tariff)
-    {
-        double a = access;
-        a *= IsolationExportFactor(tariff);
-        return a;
-    }
-
-    private static double IsolationExportFactor(double tariff)
-        => System.Math.Max(0, 1.0 - System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
     // (1845) c251ik 休眠の探しの順番の札の鍵＝名の FNV-1a 32（州の鍵と財の鍵が同じ式）。財の鍵は財の名から作る＝財の番号を詰めても各財の番の四半期は変わらない
     internal static uint IdleNameKey(string name) { uint h = 2166136261u; foreach (char ch in name) h = (h ^ ch) * 16777619u; return h; }
@@ -788,9 +778,7 @@ public sealed partial class InternationalMarket
                 var m = mktOf[t];
                 double lp = lpOf[t];
                 if (lp <= 1e-9 || m.Stock <= 1e-9) continue;
-                int ni = tr[t].nation;
-                double sellAcc = SellerReach(tr[t].access, tar[ni]);   // (1392) 売り手の届き＝売り手の一覧と成約で 1 本
-                if (sellAcc <= 1e-12) continue;
+                if (tr[t].access <= 1e-12) continue;   // (2233) 売り手の届き＝州の access だけ（成約の sellAccB も同じ）。自国の関税は自国の売りを減らさない
                 double availS = m.Stock - m.TargetStock;
                 if (!(availS > 1e-12)) continue;
                 sellers.Add(new Seller(t, lp, availS));
@@ -1051,7 +1039,7 @@ public sealed partial class InternationalMarket
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
                         if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
-                        sellAccB = SellerReach(tr[snA].access, tar[siA]);
+                        sellAccB = tr[snA].access;
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;

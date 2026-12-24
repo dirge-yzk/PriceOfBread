@@ -128,6 +128,7 @@ public class RetiredNameRosterTests
         ("DeletedSb2203", new Regex(@"\bFactoryStartAffordFloor\b", RegexOptions.Compiled), "2026-12-23", "(2203) c339sb 国営の着工の床（建材の採算率 0.15 未満は着工 0）を門ごと消した（台帳 A141 の 1・A138 の 2・名簿 500）。建材が高い時は工事の進みが採算率（World.ConstructionAfford の 1 本）で遅くなるだけ"),
         ("DeletedPr2205", new Regex(@"\bUnrestSatisfactionThreshold\b", RegexOptions.Compiled), "2026-11-25", "名簿 14 の残りの名・台帳 B018（満足度の廃止）・(2205) c339pr：不満度の門 0.62 の定数の名から廃止した満足度の字を消した（UnrestDiscontentGate・値は同じ）"),
         ("DeletedIdeoVoice", new Regex(@"\bIdeologyVoiceFloor\b", RegexOptions.Compiled), "2026-12-23", "(2227) c344iv 国の思想の集計と権力の割合の重みから、投票の資格による声の倍（0.7＋0.3×票の声）を消した（台帳 A149・設計 root1223_lawtarget1.md の線 3）。得票と議席は Parliament が別に数える"),
+        ("DeletedLt2233", new Regex(@"\b(SellerReach|IsolationExportFactor)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150（作者 12-23「似たようなものが他にもあれば消す。」）・名簿 492 の一部と 184・(2233) c345lt：自国の関税の 2 乗が自国の売りの届きを成約ごとに減らす因子を消した。輸入の着値・税収・報復は残る"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
