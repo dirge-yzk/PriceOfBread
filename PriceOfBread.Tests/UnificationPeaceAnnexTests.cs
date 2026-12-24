@@ -237,6 +237,40 @@ public class UnificationPeaceAnnexTests
         foreach (var p in region.Pops) Assert.Equal(0.1, p.Militancy, 9);
     }
 
+
+    [Fact]
+    public void T12_併合の予約が鎖になっても積んだ順で帰結が変わらない()
+    {
+        // プロイセンがハノーファーを、ハノーファーがザクセンを併合する予約＝どちらを先に積んでもプロイセンが全ての州を持つ
+        foreach (bool topFirst in new[] { true, false })
+        {
+            var sim = Board();
+            var pr = P(sim, "プロイセン"); var hv = P(sim, "ハノーファー"); var sx = P(sim, "ザクセン");
+            var all = pr.Nation!.Regions.Concat(hv.Nation!.Regions).Concat(sx.Nation!.Regions).ToHashSet();
+            var q = sim.Diplomacy.PendingAnnexations;
+            if (topFirst) { q.Add((pr, hv)); q.Add((hv, sx)); } else { q.Add((hv, sx)); q.Add((pr, hv)); }
+            sim.ReabsorbNations();
+            Assert.Empty(q);
+            Assert.False(Alive(sim, hv), $"甲乙が先 {topFirst}：ハノーファーが残った");
+            Assert.False(Alive(sim, sx), $"甲乙が先 {topFirst}：ザクセンの併合が消えた");
+            Assert.True(all.SetEquals(pr.Nation!.Regions));
+        }
+    }
+
+    [Fact]
+    public void T13_併合の予約が輪になっても止まり1国だけ残る()
+    {
+        var sim = Board();
+        var pr = P(sim, "プロイセン"); var hv = P(sim, "ハノーファー"); var sx = P(sim, "ザクセン");
+        var all = pr.Nation!.Regions.Concat(hv.Nation!.Regions).Concat(sx.Nation!.Regions).ToHashSet();
+        var q = sim.Diplomacy.PendingAnnexations;
+        q.Add((pr, hv)); q.Add((hv, sx)); q.Add((sx, pr));
+        sim.ReabsorbNations();
+        Assert.Empty(q);
+        Assert.True(Alive(sim, pr)); Assert.False(Alive(sim, hv)); Assert.False(Alive(sim, sx));   // 最初に結んだ講和の勝ち手が残る
+        Assert.True(all.SetEquals(pr.Nation!.Regions));
+    }
+
     [Fact]
     public void T7_予約はセーブの往復で保たれる()
     {

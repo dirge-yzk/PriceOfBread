@@ -1753,19 +1753,22 @@ public sealed class MultiNationSim
 
     /// <summary>(1693) c205ud 統一の講和の併合：講和（Diplomacy.CedeRegion）が置いた予約を四半期の末に溶かす。
     /// 国を消す道は DissolveNation の 1 本（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
-    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。</summary>
+    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。
+    /// 負け手が勝ち手でもある予約は、その負け手が吸う分を先に溶かす＝積んだ順で帰結が変わらない。輪になった時は、最初に結んだ講和の勝ち手を負け手とする予約を外して解く。</summary>
     private void AnnexPendingNations()
     {
         var queue = Diplomacy.PendingAnnexations;
-        if (queue.Count == 0) return;
-        foreach (var (winner, loser) in queue)
+        while (queue.Count > 0)
         {
+            int k = queue.FindIndex(x => !queue.Exists(y => y.Winner == x.Loser));
+            if (k < 0) { queue.RemoveAt(Math.Max(0, queue.FindIndex(x => x.Loser == queue[0].Winner))); continue; }
+            var (winner, loser) = queue[k];
+            queue.RemoveAt(k);
             int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
             int ri = Nations.FindIndex(n => n.World.SelfPower == loser);
             if (pi < 0 || ri < 0 || pi == ri) continue;
             DissolveNation(winner, loser, pi, ri, rebelWon: true, Nations[pi].World.Polity, peaceful: null, annex: true);
         }
-        queue.Clear();
     }
 
 }
