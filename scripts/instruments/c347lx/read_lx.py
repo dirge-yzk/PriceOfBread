@@ -54,9 +54,9 @@ def one(s):
         if tier == 'Luxury': z['lo', y] += dq * px
         if g == '家事奉仕': z['so', y] += dq * px; z['sq', y] += dq
     gp, stop = {}, []
-    for y, t, n, law, g in rows('mintcap', s, ('year', 'q', 'nation', 'law', 'onGold')):
-        if gp.get(n) == '1' and g == '0' and law != '0': stop.append((int(y), n))
-        gp[n] = g
+    for y, t, n, law, onGold in rows('mintcap', s, ('year', 'q', 'nation', 'law', 'onGold')):
+        if gp.get(n) == '1' and onGold == '0' and law != '0': stop.append((int(y), n))
+        gp[n] = onGold
     for y in YS:
         k = max(1, len(nq[y])); o[f'産出 {y}'] = z['gdp', y] / k; o[f'人口 {y}'] = z['pop', y] / k / 1e3
         for c in ('使用人', '商人'): o[f'{c} {y}'] = z['人', y, c] / k / 1e3
@@ -156,7 +156,7 @@ if __name__ == '__main__':
     print('\n== 予言の幅（世界の数・外れは記録の先頭）')
     for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pred_lx.tsv'), encoding='utf-8'):
         if l[0] == '#': continue
-        k, kind, lo, mid, hi = l.rstrip('\n').split('\t')[:5]; v = r(k) if kind == '倍' else sum(arm[k]) if kind == '計' else A(k); print(f"{k}\t{kind}\t{v:.4g}\t予言 {mid}（{lo}〜{hi}）\t基線 {Z(k):.4g}\t幅 ±{width(k) if Z(k) else float('nan'):.3f}\t{'○' if float(lo) <= v <= float(hi) else '×'}")
+        k, kind, lo, mid, hi = l.rstrip('\n').split('\t')[:5]; v = r(k) if kind == '倍' else sum(arm[k]) if kind == '計' else A(k); print(f"{k}\t{kind}\t{v:.4g}\t予言 {mid}（{lo}〜{hi}）\t基線 {(sum(base[k]) if kind == '計' else Z(k)):.4g}\t幅 ±{width(k) if Z(k) else float('nan'):.3f}\t{'○' if float(lo) <= v <= float(hi) else '×'}")
     if 1 in SEEDS:
         for c, n in {(a, b) for a, b in rows('class', 1, ('classId', 'className'))}: CLS[c] = n
         print('\n== 種 1 の使用人の州の表（読1・幅の内でも必ず読む）'); servants(1)

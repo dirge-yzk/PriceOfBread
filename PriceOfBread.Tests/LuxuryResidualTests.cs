@@ -27,7 +27,8 @@ public class LuxuryResidualTests
         for (int i = 0; i < mk.Length; i++) mk[i] = new Market { Price = 1.0, Stock = 1e9, TargetStock = 1 };
         var p = who ?? new Pop { ClassId = PopClass.Noble, ClassName = "貴族", IsUrban = false, Size = size, Savings = new MoneyStock(savings), EarnedPerMonth = new MoneyPerMonth(earned) };
         var bought = new double[p.ClassId + 1]; bought[p.ClassId] = needPaid; mk[N].PopBought = bought;
-        var r = new Region { Id = 0, Name = "盤", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = [G(N, 40 / p.Size), G(L, luxCost), G(S, svcCost, 0.7)], Pops = [p], Producers = [], Markets = mk };
+        Good need = G(N, 40 / p.Size), lux = G(L, luxCost), svc = G(S, svcCost, 0.7);
+        var r = new Region { Id = 0, Name = "盤", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = [need, lux, svc], Pops = [p], Producers = [], Markets = mk };
         return (r, p);
     }
 
@@ -45,7 +46,8 @@ public class LuxuryResidualTests
     private static Region InvestorBoard(double earned, double needPaid, double savings, double lux = 5, double svc = 1)
     {
         var (r, p) = Board(earned, needPaid, savings, luxCost: lux, svcCost: svc, who: new Pop { ClassId = PopClass.Capitalist, ClassName = "資本家", IsUrban = true, Size = 1, Savings = new MoneyStock(savings), EarnedPerMonth = new MoneyPerMonth(earned) });
-        r.Goods = [.. r.Goods, G(Catalog.BuildingId, 0), G(new Coefficients().MachineGoodId, 0), G(Lab, 0)];
+        Good building = G(Catalog.BuildingId, 0), machine = G(new Coefficients().MachineGoodId, 0), labor = G(Lab, 0);
+        r.Goods = [.. r.Goods, building, machine, labor];
         r.Pops = [p, new Pop { ClassId = PopClass.Worker, ClassName = "労働者", IsUrban = true, Size = 1, Savings = new MoneyStock(1e6) }];
         r.Producers = [new Producer { GoodId = Lab, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, Output = 1 }];
         r.InvestorPopIndex = 0; r.CapitalEnabled = true;
@@ -135,7 +137,7 @@ public class LuxuryResidualTests
     public void 盤21_家事奉仕の取り置きも同じ倍率()
     {
         var (r, _) = Board(80, 40, 34); r.Goods.First(g => g.Id == N).BaseNeed = 0;
-        r.Goods = [.. r.Goods, G(Catalog.HealthcareId, 20)]; r.Markets[Catalog.HealthcareId].Price = 2; First(r, Catalog.HealthcareId, S); Month(r, 10);
+        var health = G(Catalog.HealthcareId, 20); r.Goods = [.. r.Goods, health]; r.Markets[Catalog.HealthcareId].Price = 2; First(r, Catalog.HealthcareId, S); Month(r, 10);
         Is(25, r.Markets[L].PopBought![PopClass.Noble], "贅沢の量", 1e-6); Is(2, r.Markets[Catalog.HealthcareId].PopBought![PopClass.Noble], "医療の量", 1e-5); Is(5, r.Markets[S].PopBought![PopClass.Noble], "家事奉仕の量", 1e-5);
     }
 
@@ -242,7 +244,7 @@ public class LuxuryResidualTests
         Region Make(double lux, double svc, double needBought, double needBase)
         {
             var (r, p) = Board(100, needBought, 1e6, luxCost: lux, svcCost: svc);
-            r.Goods = [G(N, needBase), r.Goods[1], r.Goods[2], G(In, 0), G(Out, 0)];
+            r.Goods.First(g => g.Id == N).BaseNeed = needBase; Good input = G(In, 0), output = G(Out, 0); r.Goods = [.. r.Goods, input, output];
             r.Pops = [p, new Pop { ClassId = PopClass.Worker, ClassName = "労働者", IsUrban = true, Size = 1000, Savings = new MoneyStock(0) }];
             r.Markets[Out].Price = 50; r.Markets[In].Price = 1;
             r.Producers = [new Producer { GoodId = Out, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 0, RentShare = default, Output = 0.001, Scale = 1, Inputs = [new Input(In, 0.01)] }];

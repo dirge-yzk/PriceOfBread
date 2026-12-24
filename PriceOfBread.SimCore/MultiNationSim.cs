@@ -1205,8 +1205,7 @@ public sealed class MultiNationSim
                 double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);
                 invest = paidCap + paidState;
                 r.PortCapacity += invest / _coef.PortBuildCostPerUnit;
-                if (Instruments.On) Instruments.LuxPortPaid(r, ip, paidCap);
-                if (Instruments.On) Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit);   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
+                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
             }
         }
     }

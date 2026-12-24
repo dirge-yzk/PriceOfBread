@@ -58,7 +58,7 @@ def one(s):
         for p in PY[int(y)]: z['fn', p] += w; z['fl', p] += w * (q(ff) / q(m) < .6)
     was = {}
     for t, y, im, g, pk, ni, *lx in rows('nation', s, ('quarter', 'year', 'importsPerClearing', 'realGdpPerYear', 'populationK', 'nationIndex', 'luxuryRatioNonPositiveSizeSum', 'luxuryRatioNonPositivePopMonths', 'luxuryRatioPopMonths'), LX):
-        y = int(y); lx = [q(v) for v in lx]; o0 = was.get(ni); was[ni] = lx
+        y = int(y); none = '' in lx; lx = [q(v) for v in lx]; o0 = None if none else was.get(ni); was[ni] = lx
         if o0 and lx[2] >= o0[2]:
             for p in PY[y]: z['l0', p] += lx[0] - o0[0]; z['l1', p] += lx[1] - o0[1]; z['l2', p] += lx[2] - o0[2]; z['lp', p] += 3 * q(pk)
         for p in PY[y]: z['imp', p] += 3 * q(im) / 1e6

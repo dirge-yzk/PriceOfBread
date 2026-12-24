@@ -2646,7 +2646,8 @@ public static class EconomyStep
         int npop = region.Pops.Count;
         double[] lam = sc.LuxLam, sumW = sc.LuxW, need = sc.LuxNeed;
         System.Array.Clear(lam); System.Array.Clear(sumW); System.Array.Clear(need);
-        if (Instruments.On && world is not null) Instruments.LuxMonth(world, region);
+        bool gauge = Instruments.On && world is not null;
+        if (gauge) Instruments.LuxMonth(world!, region);
         // 財の周を 1 回：必需は先月の払い B、贅沢は λ＝1 の費用 Σw
         foreach (var g in region.Goods)
         {
@@ -2675,7 +2676,7 @@ public static class EconomyStep
             double e = p.LastEarnedPerMonth.Value, t = taxClaims is not null && ip < taxClaims.Length ? taxClaims[ip] : 0, h = inv ? portMonth : 0, gap = inv && conGap > 0 ? conGap : 0;
             double before = LuxuryResidual.Before(e, t, h, need[ip], sc.LuxCon[ip] + gap), x = LuxuryResidual.Allot(before);
             lam[ip] = LuxuryResidual.Lambda(x, sumW[ip]);
-            if (Instruments.On && world is not null)
+            if (gauge)
             {
                 bool dup = false; for (int k = 0; k < ip; k++) if (region.Pops[k].ClassId == p.ClassId && region.Pops[k].Size > 0 && p.Size > 0) { dup = true; break; }   // 同じ階級の層が州に 2 つあれば PopBought の分け方が要る＝数える
                 Instruments.LuxPop(region, p, e, t, h, need[ip], sc.LuxCon[ip], gap, sumW[ip], before, dup);
