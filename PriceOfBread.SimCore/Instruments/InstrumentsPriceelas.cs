@@ -10,10 +10,10 @@ public static partial class Instruments
 {
     internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs";
     internal const string PebHeaderText = "year\tnation\tpopMonths\tsumB0\tsumBring\tcntLe05\tcnt05to1\tcnt1to15\tcnt15to2\tcntGt2\tbw0Le05\tbw05to1\tbw1to15\tbw15to2\tbwGt2";
-    const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeLen = 14;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
-    const int PeWin = 24;   // 往復を見る窓＝24 か月（2 年）
-    const int PeBudLen = 13;   // [0]＝層の月数 [1]＝月初の予算の和 [2]＝持ち寄りの和 [3..7]＝比の区分ごとの数 [8..12]＝比の区分ごとの月初の予算の和
-    const int PcL = 5;         // 清算の数え：行・売り手の居る行・品不足の行・手取りのある行・組
+    internal const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeLen = 14;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
+    internal const int PeWin = 24;   // 往復を見る窓＝24 か月（2 年）
+    internal const int PeBudLen = 13;   // [0]＝層の月数 [1]＝月初の予算の和 [2]＝持ち寄りの和 [3..7]＝比の区分ごとの数 [8..12]＝比の区分ごとの月初の予算の和
+    internal const int PcL = 5;         // 清算の数え：行・売り手の居る行・品不足の行・手取りのある行・組
 
     sealed class PeReg
     {
@@ -161,6 +161,7 @@ public static partial class Instruments
 
     /// <summary>試験の口：州の積算（財ごとに PeLen 本）と予算の欄。</summary>
     internal static (double[] A, double[] Bud, double[] W)? PeRegPeek(Region r) => PeRegs.TryGetValue(r, out var a) ? (a.A, a.Bud, a.W) : null;
+    internal static double[]? PeFoodEpsPeek(Region r) => PeRegs.TryGetValue(r, out var a) ? a.FoodEps : null;
     internal static double[]? PeClearPeek(World w) => PeClears.TryGetValue(w, out var a) ? a : null;
 
     // ───────── 書く ─────────

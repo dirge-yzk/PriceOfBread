@@ -2948,8 +2948,8 @@ public static class EconomyStep
                 }
                 if (mNeed * c > b) qty = b / c;   // 残りの浮動小数の差＝κ＝b÷籠の費用で縮める（予算の恒等式）
             }
+            if (Instruments.On && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed);   // (2254) priceelas_s：食の混ざりの微分（買い占めの倍を掛ける前の割合から・読むだけ）
             for (int j = 0; j < n; j++) { double q = qty * sc.F2Q1[off + j]; sc.F2Q1[off + j] = q * pan[j]; mTot += q * pan[j] - q; }
-            if (Instruments.On && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed);   // (2254) priceelas_s：食の混ざりの微分（読むだけ）
             mTot += mNeed;
         }
         sc.F2MTot = mTot; sc.F2HhRec = 0;
