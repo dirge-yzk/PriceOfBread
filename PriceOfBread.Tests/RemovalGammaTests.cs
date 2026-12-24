@@ -118,7 +118,7 @@ public class RemovalGammaTests
     [Fact]
     public void G4_ダイナマイトは火薬の製法でクロムは無く鉱山の増強材は鉄と火薬()
     {
-        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123
+        Assert.Equal(122, Catalog.Goods.Length);   // fx/tin 錫鉱を消して 122・(2001) c288sk ビールと蒸留酒を酒へ畳んで 123
         for (int i = 0; i < Catalog.Goods.Length; i++) Assert.Equal(i, Catalog.Goods[i].Id);
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "クロム" || g.Name == "ダイナマイト");
         Assert.DoesNotContain(Catalog.Discoveries, x => x.Name == "クロムなめし");
@@ -137,6 +137,6 @@ public class RemovalGammaTests
             Assert.Equal(new[] { Catalog.IronId, Catalog.GunpowderId }, Catalog.RgoBoosterGoods(id));
             minerals++;
         }
-        Assert.Equal(13, minerals);   // 鉄鉱石・石炭・銅鉱・鉛鉱・金・硫黄・石灰石・珪砂・粘土・原油・錫鉱・硝石・銀（クロムを消して 14→13）
+        Assert.Equal(12, minerals);   // 鉄鉱石・石炭・銅鉱・鉛鉱・金・硫黄・石灰石・珪砂・粘土・原油・硝石・銀（クロムを消して 14→13・fx/tin 錫鉱を消して 13→12）
     }
 }

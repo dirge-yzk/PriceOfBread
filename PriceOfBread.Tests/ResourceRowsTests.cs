@@ -18,7 +18,7 @@ public class ResourceRowsTests
     /// <summary>足す前（旗 0）の 9 行の州の配列＝00f50935 の world.json から手で写した。</summary>
     private static readonly (string City, int[] Res)[] Old =
     [
-        ("バーミンガム", [Catalog.IronOreId, Catalog.IronId, Catalog.CoalId, Catalog.TinOreId]),
+        ("バーミンガム", [Catalog.IronOreId, Catalog.IronId, Catalog.CoalId]),
         ("マンチェスター", [Catalog.CottonClothId, Catalog.CoalId]),
         ("グラスゴー", [Catalog.CoalId, Catalog.SailingShipId]),
         ("ブレスラウ", [Catalog.CoalId, Catalog.LeadOreId, Catalog.PotatoId]),
@@ -32,7 +32,7 @@ public class ResourceRowsTests
     /// <summary>足した後（旗 1）の州の配列＝事前登録 §1 の表（末尾に足す）。</summary>
     private static readonly (string City, int[] Res)[] New =
     [
-        ("バーミンガム", [Catalog.IronOreId, Catalog.IronId, Catalog.CoalId, Catalog.TinOreId, Catalog.CopperOreId]),
+        ("バーミンガム", [Catalog.IronOreId, Catalog.IronId, Catalog.CoalId, Catalog.CopperOreId]),
         ("マンチェスター", [Catalog.CottonClothId, Catalog.CoalId, Catalog.SaltId]),
         ("グラスゴー", [Catalog.CoalId, Catalog.SailingShipId, Catalog.FishId]),
         ("ブレスラウ", [Catalog.CoalId, Catalog.LeadOreId, Catalog.PotatoId, Catalog.IronOreId]),
@@ -124,12 +124,12 @@ public class ResourceRowsTests
         foreach (var (_, g) in AddedRows()) Assert.False(Catalog.IsScarceMineral(g), $"{Catalog.Goods[g].Name} が希少鉱物");
     }
 
-    /// <summary>(1915) 旗 ScarceMineralOnlySulfur の焼き込み：希少鉱物は硫黄だけ（旧の 5 財の道〔金・錫・硝石・銀〕と値 2〜4 の段は消えた）。</summary>
+    /// <summary>(1915) 旗 ScarceMineralOnlySulfur の焼き込み：希少鉱物は硫黄だけ（旧の道〔金・硝石・銀〕と値 2〜4 の段は消えた）。</summary>
     [Fact]
     public void T5b_希少鉱物は硫黄だけ()
     {
         Assert.True(Catalog.IsScarceMineral(Catalog.SulfurId), "硫黄が希少鉱物でない");
-        foreach (int g in new[] { Catalog.GoldOreId, Catalog.TinOreId, Catalog.SaltpeterId, Catalog.SilverId })
+        foreach (int g in new[] { Catalog.GoldOreId, Catalog.SaltpeterId, Catalog.SilverId })
             Assert.False(Catalog.IsScarceMineral(g), $"{Catalog.Goods[g].Name} が希少鉱物");
     }
 

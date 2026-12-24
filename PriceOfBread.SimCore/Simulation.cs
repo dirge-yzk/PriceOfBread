@@ -429,7 +429,7 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.MachineryId, 0.375), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
         // 魚の缶詰（缶詰の第2レシピ）：漁獲を缶詰める＝漁獲に第2の消費先（従来は干物のみ）。市場が安い方を選ぶ。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.TinOreId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
+            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
 
         AddAlternateRecipes(producers, new Coefficients());   // AddAlternateRecipes〔履歴 Simulation.cs#32〕
         return [new Region
@@ -611,7 +611,7 @@ public sealed class Simulation
     private const double ResourceScarcity = 0.4;   // 非列挙RGOの産出（賦存に乏しい＝最低限の自給はあるが輸入依存。ゼロにしない＝封鎖即飢饉を回避）
     internal static double ResourceEndowment(int good) => Catalog.IsMineral(good) ? 4.0 : 3.5;
 
-    // 史実の希少鉱物（硫黄・硝石・クロム・錫・金・銀）は 産地を押さえた国が世界を人質に取れる財で、それが本作では起きない。〔履歴 Simulation.cs#45〕（クロムは (1873) で財ごと消した）
+    // 史実の希少鉱物（硫黄・硝石・金・銀）は 産地を押さえた国が世界を人質に取れる財で、それが本作では起きない。〔履歴 Simulation.cs#45〕
     private static int[]? _scarceCountsWithColonies;   // 財ID→産地の数（world.json から1回だけ数える・決定論）。〔履歴 Simulation.cs#46〕
     private static int _scarceTotalWithColonies;
 
@@ -1130,7 +1130,7 @@ public sealed class Simulation
                 Inputs = [new Input(Catalog.MachineryId, 0.25), new Input(Catalog.CoalId, coef.SteamTurbineCoalInput), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
         // 魚の缶詰（缶詰の第2レシピ）：肉(畜産)の代わりに漁獲を缶詰める＝缶詰の軍需増を漁業からも賄える。漁獲に第2の消費先を与える（従来は干物のみ）。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.TinOreId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
+            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
         // 下位インフラ＝水道局（#4 施設化）：建設会社(資本家所有)が労働力+技師+資材(セメント/鋼)で衛生インフラ(上下水道)を敷設＝流通不可の役務。国家が行政費で調達。投入は財の行（セメント・鋼）を読み、労働力と高度労働力を足す。役務の行の生産性（行 2.5・作り手 1.4）は読まれない（医療・教育と同じ型）。
         producers.Add(new Producer { GoodId = Catalog.InfrastructureId, RecipeName = "水道局", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [.. Catalog.Goods[Catalog.InfrastructureId].Inputs, new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });

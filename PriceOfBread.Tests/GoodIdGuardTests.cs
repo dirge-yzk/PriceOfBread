@@ -140,7 +140,6 @@ public class GoodIdGuardTests
             (Catalog.GasId, "ガス"),
             (Catalog.PotatoId, "ジャガイモ"),
             (Catalog.MaizeId, "トウモロコシ"),
-            (Catalog.TinOreId, "錫鉱"),
             (Catalog.SaltpeterId, "硝石"),
             (Catalog.FurId, "毛皮"),
             (Catalog.SilverId, "銀"),
@@ -243,7 +242,7 @@ public class GoodIdGuardTests
     /// <summary>この規則はこのファイルでだけ許す（定義の表そのもの）。</summary>
     private static readonly (string Rule, string File)[] RuleFiles =
     [
-        ("const int …Id = n", "PriceOfBread.SimCore/Catalog.cs"),   // 財の番号の定義（128 本・①の表と goods.json が検査する）
+        ("const int …Id = n", "PriceOfBread.SimCore/Catalog.cs"),   // 財の番号の定義（122 本・①の表と goods.json が検査する）
     ];
 
     /// <summary>当たり1件。Pos＝走査した文字列の中の位置（同じ位置の同じ文字列に2つの規則が当たったら1件に数える）。</summary>
@@ -631,7 +630,6 @@ public class GoodIdGuardTests
         ("銀", 6),
         ("銅鉱", 8),   // ★(1025) c96rd：6→8（バーミンガム・セビーリャ）
         ("鋼", 4),
-        ("錫鉱", 4),
         ("陶磁器", 3),
         ("香辛料", 13),
         ("麦", 57),
@@ -639,13 +637,13 @@ public class GoodIdGuardTests
     ];
 
     /// <summary>能動侵略の標的の植民地（賦存のある物だけ・world.json の順）の財の名前の並び。**手で書いた表**（(251) に今の world.json から書き起こし、産地が史実に合うか目で確かめた：
-    /// 琉球の砂糖・カリフォルニアの金・ボルネオの石油・マレーの錫とゴム・南アフリカの金と銅）。賦存の無い標的（大盆地・スーダンほか 15）は並べない。</summary>
+    /// 琉球の砂糖・カリフォルニアの金・ボルネオの石油・マレーのゴム・南アフリカの金と銅）。賦存の無い標的（大盆地・スーダンほか 15）は並べない。</summary>
     private static readonly (string Colony, string Goods)[] ExpectedTargetResources =
     [
         ("琉球", "サトウキビ・染料・漁獲"),
         ("アルタ=カリフォルニア", "金・麦・畜産・木"),
         ("ボルネオ", "生ゴム・原油・香辛料・木"),
-        ("マレー", "香辛料・生ゴム・錫鉱"),
+        ("マレー", "香辛料・生ゴム"),
         ("南アフリカ", "金・銅鉱・畜産"),
         ("パナマ", "木"),
     ];

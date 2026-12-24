@@ -152,7 +152,7 @@ public class DepositYearsPerMineralTests
     }
 
     [Fact]
-    public void T5_鉱物14財の年数は有限で正で鉱物でない財は0()
+    public void T5_鉱物の財の年数は有限で正で鉱物でない財は0()
     {
         int n = 0;
         foreach (var g in Catalog.Goods)
@@ -160,8 +160,8 @@ public class DepositYearsPerMineralTests
             if (Catalog.IsMineral(g.Id)) { n++; Assert.True(double.IsFinite(g.DepositYears) && g.DepositYears > 0, $"{g.Name} の年数 {g.DepositYears}"); }
             else Assert.True(g.DepositYears == 0.0, $"鉱物でない {g.Name} の年数 {g.DepositYears}");
         }
-        Assert.Equal(13, n);   // (1873) c258dg 14→13＝クロムを消した
-        Assert.Equal(13, Region.MineralSlotCount);
+        Assert.Equal(12, n);   // fx/tin 錫鉱を消して 13→12・(1873) c258dg 14→13＝クロムを消した
+        Assert.Equal(12, Region.MineralSlotCount);
         Assert.Equal(YCoal, Catalog.Goods[Catalog.CoalId].DepositYears);
         Assert.Equal(YIron, Catalog.Goods[Catalog.IronOreId].DepositYears);
         Assert.Equal(YGold, Catalog.Goods[Catalog.GoldOreId].DepositYears);

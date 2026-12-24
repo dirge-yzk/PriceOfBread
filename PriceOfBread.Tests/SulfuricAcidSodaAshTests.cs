@@ -121,7 +121,6 @@ public class SulfuricAcidSodaAshTests
         ("ガス", 0.596000),   // (2144) c324rs 作り方の量の 0.25 刻み（線 1）＝旧 0.650000
         ("ジャガイモ", 0.540000),
         ("トウモロコシ", 0.540000),
-        ("錫鉱", 0.540000),
         ("硝石", 0.540000),
         ("毛皮", 0.540000),
         ("銀", 0.540000),
@@ -166,7 +165,7 @@ public class SulfuricAcidSodaAshTests
     [Fact]
     public void 費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格()
     {
-        Assert.Equal(121, OldRefPrices.Length);   // (2001) c288sk 蒸留酒の 1 行を消した（→121）・(1873) c258dg クロムとダイナマイトの 2 行を消した（→122）・(1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）・(1850) c252mp 兵力の 1 行を消した（→124）
+        Assert.Equal(120, OldRefPrices.Length);   // fx/tin 錫鉱の 1 行を消した（→120）・(2001) c288sk 蒸留酒の 1 行を消した（→121）・(1873) c258dg クロムとダイナマイトの 2 行を消した（→122）・(1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）・(1850) c252mp 兵力の 1 行を消した（→124）
         var bad = new List<string>();
         for (int i = 0; i < OldRefPrices.Length; i++)
         {
@@ -248,7 +247,7 @@ public class SulfuricAcidSodaAshTests
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "化学薬品");
         Assert.Equal("硫酸", NameOf(33));
         Assert.Equal("ソーダ灰", NameOf(88));   // (1789) c235el 送電網を消して 128→90 へ詰めた
-        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124・(1850) c252mp 兵力を消して 126・(1843) c250he 高等教育を消して 127・★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
+        Assert.Equal(122, Catalog.Goods.Length);   // fx/tin 錫鉱を消して 122・(2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124・(1850) c252mp 兵力を消して 126・(1843) c250he 高等教育を消して 127・★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
         // ソース全域に旧の定数の読み手が 0（この文字列はここで組み立てる＝自分に当たらない）
         string token = "Chemicals" + "Id";
         string root = GoodIdGuardTests.RepoRoot();
