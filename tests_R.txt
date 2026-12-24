@@ -1,0 +1,2 @@
+part=R rc=1 sec=539 {'Passed': 2838, 'NotExecuted': 3, 'Failed': 1}
+PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない	財の番号を数字で書いた箇所が 1 件＝Catalog の定数（…Id）で書くこと（財を畳む・振り直すと数値は黙って別の財を読む）：PriceOfBread.Tests/UnificationPeaceAnnexTests.cs:278［無名の整数の配列］new[] { 0, 1, 4, 6, 9 }（1 件・許可 0）
