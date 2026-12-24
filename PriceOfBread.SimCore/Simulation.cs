@@ -1875,6 +1875,7 @@ public sealed class Simulation
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
+        World.StepStateSales();   // 払い下げ＝先月の損益に輸出の代金が載っているうちに（下の環が国内の売上だけで書き直す）
         foreach (var r in World.Regions)
             {
                 taxRi++;
@@ -1910,7 +1911,7 @@ public sealed class Simulation
         ProbeCheck("月次鋳造");
         Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
         ProbeCheck("月次財政");
-        // ★財政の**後**に置く＝払い下げ代金と国庫の残高が同じ月の中で前後しない （売却は資本家→国庫の移転＝Fiscal の課税ベースを後から動かさない）。〔履歴 Simulation.cs#261〕
+        // ★財政の**後**に置く＝接収と着工（払い下げは州の環の前＝World.StepStateSales）。〔履歴 Simulation.cs#261〕
         World.StepStateTargets();
         ProbeCheck("月次国営工場");
         Crime.Step(World, World.Coef);                                   // 犯罪と抑止：秩序（治安維持力の人口カバレッジ）が崩れると窃盗＝闇の再分配（純移転）

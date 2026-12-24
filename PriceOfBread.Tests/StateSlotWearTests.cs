@@ -93,7 +93,7 @@ public class StateSlotWearTests
                 Assert.Equal(2, w.StateUnitsOf(p, r));
                 double b135 = p.BuiltScale;
                 Assert.True(Math.Abs(b135 / u - 2.49762) < 1e-4, "61 か月の国営の席（棟の単位）" + b135 / u);
-                w.StepStateTargets();
+                w.StepStateSales(); w.StepStateTargets();
                 Assert.True(p.ConstructionLeft > 0, "棟が目標を下回ったのに建て直しが着工しない");
                 p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
                 w.StepConstruction(1);
