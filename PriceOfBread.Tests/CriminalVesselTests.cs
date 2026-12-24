@@ -192,7 +192,7 @@ public class CriminalVesselTests
             var coef = new Coefficients();
             var rural = new Pop { ClassId = ruralClass, ClassName = "農", IsUrban = false, Size = 100, Savings = new MoneyStock(1000) };
             var urban = new Pop { ClassId = PopClass.Worker, ClassName = "工", IsUrban = true, Size = 100, Savings = new MoneyStock(1000) };
-            rural.EarnedPerMonth = new MoneyPerMonth(100); urban.EarnedPerMonth = new MoneyPerMonth(100_000);   // 都市の賃金が圧倒的＝農村から流れる
+            rural.LastEarnedPerMonth = new MoneyPerMonth(100); urban.LastEarnedPerMonth = new MoneyPerMonth(100_000);   // 都市の賃金が圧倒的＝農村から流れる
             var region = new Region { Pops = [rural, urban], CapitalEnabled = false };
             PopDecision.Run(region, coef);
             return 100 - rural.Size;

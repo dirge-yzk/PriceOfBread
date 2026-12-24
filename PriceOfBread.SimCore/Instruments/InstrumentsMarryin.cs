@@ -66,7 +66,7 @@ public static partial class Instruments
     /// <summary>国×月（<see cref="DemoMonth"/> の中から）：回復期の月。</summary>
     static void MarryinNatMonth(World w, bool recovering) { if (Tg.Marryin && recovering) MyNatOf(w).RecoveringMonths++; }
 
-    /// <summary>月の決算の終わり（<see cref="MonthClose"/> の頭）：層ごとに人数・15〜50 歳の男女・稼ぎ・自給の値打ち・c・m の足場・農村の人・耕地・充足を足す。</summary>
+    /// <summary>月の決算の終わり（<see cref="MonthClose"/> の頭）：層ごとに人数・15〜50 歳の男女・締めた先月の稼ぎ（m の足場が読む LivingIncomePerHead と同じ欄）・自給の値打ち・c・m の足場・農村の人・耕地・充足を足す。</summary>
     internal static void MarryinMonth(World w)
     {
         if (!Tg.Marryin) return;
@@ -80,7 +80,7 @@ public static partial class Instruments
                 double men = p.Size > 0 ? p.Size * p.AgeShare(15, 50, 0) : 0, women = p.Size > 0 ? p.Size * p.AgeShare(15, 50, 1) : 0;
                 double inc = Meritocracy.LivingIncomePerHead(p), den = inc + MarryinFootingB * c;
                 cell.Months++; cell.PopSum += p.Size; cell.Men += men; cell.Women += women;
-                cell.Earned += p.EarnedPerMonth.Value; cell.Subsistence += p.SubsistenceValuePerMonth.Value;
+                cell.Earned += Meritocracy.SettledEarned(p); cell.Subsistence += p.SubsistenceValuePerMonth.Value;
                 cell.C += c; cell.MFertile += den > 0 ? inc / den * (men + women) : 0.0;
                 cell.Rural += rural; cell.Arable += r.ArableLand; cell.Fill += p.FoodFill;
             }

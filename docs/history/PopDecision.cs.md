@@ -120,3 +120,11 @@
 // 2026-12-20 c317hj：vr＝(earnedR>0?earnedR:0)＋(sub>0?sub:0) を Meritocracy.LivingIncomePerHead(rural) へ（同じ式・同じ足す順・大きさの門と NaN の扱いも同じ＝職探しと同じ式。ただし今の世界で読むのは旗 UrbanFlowReal 1 の道・飢えの月の戻りの枝・InstrumentsUrx・行の欄だけで、既定 0 の主な流れは現金だけのまま＝一本化は 2 の 95・注の直し (2118) c318zp）。
 // earnedR と sub は MigrationValueRow と計器 InstrumentsUrx が読むので残した。
 ````
+
+## 移りの稼ぎを、今月の途中の欄から締めた先月の手取りへ（arms14/ruralwage）
+````
+// 2026-12-24 線 7：旧の主な流れは double incRural = rural.Size > Eps ? (rural.EarnedPerMonth / rural.Size).Value : 0.0（町も同じ）、旧の飢えの月の戻りの枝（MigrationValues）は earnedR・earnedU＝EarnedPerMonth÷大きさ（earnedR はどこも読んでいなかった）。
+// この段は月の清算の前＝今月の欄には州の外（国内のほかの州と国外）へ売った分が無く、翌月の経済の頭で先月の欄へ写って 0 に戻る＝農民の売りの一部を一度も見なかった。社会移動は (2237) で先に直してあった。
+// 4 つの読み手（主な流れ・戻りの枝の町・戻りの枝の農村＝Meritocracy.LivingIncomePerHead・計器の写し InstrumentsUrx.UrxPdDrive）を CashPerHead／SettledEarned の 1 つの欄へそろえた。
+// 自給の値は今月の欄のまま（先月の欄を足すと新しい状態になる・社会移動も同じ組み合わせ）。
+````

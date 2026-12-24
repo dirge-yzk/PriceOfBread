@@ -719,3 +719,10 @@
 // 兵の席の読み替えの分子（旧 Math.Max(0, 稼ぎ)）は（稼ぎ>0?稼ぎ:0）＋（自給の値>0?自給の値:0）÷働き盛り。JobIncome は private→internal。境（:46・:116-117・:460）は工場労働者・職人・上の層を読むので触れない。
 // 事前登録 measurements/m2114_20261220_prereg_hj.txt・門 PriceOfBread.Tests/LivingIncomeJobSearchTests.cs（G1〜G7）・突然変異 measurements/m2114_20261220_mut_hj.tsv。
 ````
+
+## LivingIncomePerHead を 1 本にした（arms14/ruralwage）
+````
+// 2026-12-24 線 7：旧 internal static double LivingIncomePerHead(Pop p) => LivingIncomePerHead(p, p.EarnedPerMonth.Value);   // 農村と都市の流れは月の決算の直後に両側とも今月の稼ぎで比べる
+// 旧の意図は〈両側を同じ月で比べる〉。両側とも清算の前なので月はそろうが、州の外へ売る側（ほぼ農民だけ）の代金が欠ける＝締めた先月へ替えた。月を選ぶ引数の形（private・稼ぎを渡す）は、全ての読み手が同じ欄になったので消した。
+// 計器 marryin_s の earnedSum と m の足場も同じ欄（締めた先月）になる。
+````

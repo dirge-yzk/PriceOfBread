@@ -241,7 +241,7 @@ public static class Meritocracy
                                      double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
-        double srcInc = LivingIncomePerHead(src, SettledEarned(src));
+        double srcInc = LivingIncomePerHead(src);
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
@@ -331,21 +331,19 @@ public static class Meritocracy
 
     /// <summary>(2114) c317hj 1 人あたりの暮らしの所得＝現金の稼ぎ÷大きさ＋自給の値÷大きさ（それぞれ 0 以下と NaN を 0）。
     /// 職探しの比べ（出どころ <see cref="RouteViaPool"/>・行き先 <see cref="JobIncome"/>）が読む定義。<see cref="PopDecision.MigrationValues"/> も同じ式を読むが、農村→町の流れの本体は現金だけで比べる（一本化は 2 の 95）。
-    /// 自給の値は自分の畑で食べた量の値（EconomyStep の自給の段）＝現金の外の所得。三項の形は NaN を 0 にする（Math.Max は NaN を通す）。</summary>
-    internal static double LivingIncomePerHead(Pop p) => LivingIncomePerHead(p, p.EarnedPerMonth.Value);   // 農村と都市の流れは月の決算の直後に両側とも今月の稼ぎで比べる
-
-    /// <summary>同じ式で、稼ぎの月を読み手が決める形（社会移動＝<see cref="SettledEarned"/>）。</summary>
-    private static double LivingIncomePerHead(Pop p, double earned)
+    /// 自給の値は自分の畑で食べた量の値（EconomyStep の自給の段）＝現金の外の所得。三項の形は NaN を 0 にする（Math.Max は NaN を通す）。
+    /// 稼ぎは読み手によらず締めた先月の手取り（<see cref="SettledEarned"/>）。旧は農村と町の移りだけ〈両側とも今月の稼ぎで比べる〉だったが、清算の前の今月の欄は州の外へ売った代金を欠く＝両側の月はそろっても、作物を外へ売る農村だけが貧しく見えていた。</summary>
+    internal static double LivingIncomePerHead(Pop p)
     {
         if (!(p.Size > Eps)) return 0.0;
-        double e = earned / p.Size;
+        double e = SettledEarned(p) / p.Size;
         double s = p.SubsistenceValuePerMonth.Value / p.Size;
         return (e > 0 ? e : 0.0) + (s > 0 ? s : 0.0);
     }
 
     internal static double JobIncome(Pop t, Pop src)
     {
-        double inc = LivingIncomePerHead(t, SettledEarned(t));
+        double inc = LivingIncomePerHead(t);
         if (t.IsSoldier == src.IsSoldier) return inc;
         double wa = t.IsSoldier ? t.Size : Military.WorkingAdults(t);
         double earned = SettledEarned(t), sub = t.SubsistenceValuePerMonth.Value;
@@ -447,9 +445,9 @@ public static class Meritocracy
     /// <summary>(2237) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
     private static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
 
-    /// <summary>職の選び（入りと出の x・転職の比べ）が読む稼ぎ＝国際市場の清算まで済んだ先月の手取り。社会移動は四半期の末の清算より前に走る＝今月の欄には荷の売り上げが丸ごと入り、
+    /// <summary>職の選び（入りと出の x・転職の比べ）と、毎月の農村と町の移り（<see cref="PopDecision.CashPerHead"/>）が読む稼ぎ＝国際市場の清算まで済んだ先月の手取り。どちらもその月の清算より前に走る＝今月の欄には荷の売り上げが丸ごと入り、
     /// 清算の中で入る輸出の代金・口銭・運賃はまだ入っていない。先月の欄は返した荷の代金が引かれ、清算の受け取りも入った 1 か月分（税と主食の読み手と同じ欄）。</summary>
-    private static double SettledEarned(Pop p) => p.LastEarnedPerMonth.Value;
+    internal static double SettledEarned(Pop p) => p.LastEarnedPerMonth.Value;
 
     /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillDue"/>）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
     private static double NetEarned(Pop p) => p.EarnedPerMonth.Value - p.BillDue;

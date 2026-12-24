@@ -26,8 +26,8 @@ public class UrxInstrumentTests
         var w = sim.World; var r = w.Regions[0];
         Pop Of(int cls) { foreach (var p in r.Pops) if (p.ClassId == cls) return p; throw new System.InvalidOperationException(); }
         var rural = Of(0); var urban = Of(1);
-        rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = fillRural * rural.FoodNeed; rural.EarnedPerMonth = new MoneyPerMonth(incRural * rural.Size);
-        urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = fillUrban * urban.FoodNeed; urban.EarnedPerMonth = new MoneyPerMonth(incUrban * urban.Size);
+        rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = fillRural * rural.FoodNeed; rural.LastEarnedPerMonth = new MoneyPerMonth(incRural * rural.Size);
+        urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = fillUrban * urban.FoodNeed; urban.LastEarnedPerMonth = new MoneyPerMonth(incUrban * urban.Size);
         r.CapitalEnabled = capital;
         return (w, r, rural, urban, w.Coef);
     }
