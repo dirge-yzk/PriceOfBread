@@ -1,3 +1,4 @@
+# (2251) 採った後に既定を基線 m2251 へ直した（NGB＝ng2251_20261224:m2251M・RMD＝measurements/m2251_20261224〔readM〕・M の基準の生は D:/PoB_work/keep_2251/base_ins・木 5e8401b5f）。S11 を回す時は RMD=measurements/m2246_20261224（readS11）と BASE＝D:/PoB_work/keep_2246/a11（m2246 の軌道・木 93cf75608。artfam_s は無い）を渡し、表の名簿は measurements/m2251_20261224/s11_tables.txt（120）を使う。段 sc_read・sc_first はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2251) 合流（波348）の読み手（m2246/read_m2246.sh の写し・この回の M は m2246 の既定で回す＝RMD は渡さない・S11 は回さない＝BASE10=1）。変えた所：前の挙動の線の段 lx_read・lx_pool・lt_read・lt_port・ldlt を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 sc_read（c348sc/read_sc.py＝腕の側。清算の払いの行番号は腕の木の BilateralMarket.cs から引く＝基準の側は measurements/m2248_20261224_read_base_M.txt）と sc_first（m2251/sc_first.py＝種ごとに基準と最初に違う所・全表の一致の数・途中で建った国の 2 回目の締めの為替の前後）を並びの頭へ足した。どちらも門ではない（門は単体の試験）。焼き込んだ旗を 0 にして回す行は無い。
 # (2246) 採った後に既定を基線 m2246 へ直した（NGB＝ng2246_20261224:m2246M・RMD＝measurements/m2246_20261224〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2246/base_ins・S11 の基準の生は D:/PoB_work/keep_2246/a11・S11 の表の名簿は measurements/m2246_20261224/s11_tables.txt）。どちらも同じ木 93cf75608＝次の回は RMD を渡さなくてよい。段 lx_read・lx_pool・lt_read・lt_port・ldlt はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（lx_read の --base は m2241 の出力のまま）。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2246) 合流（波347）の読み手（m2241/read_m2241.sh の写し・この回の M と S11 は m2241 の既定で回す＝RMD は渡さない）。変えた所：前の挙動の線の段 mn_read・mn_stop4・ag_gate を CHECKUP=1 の並びへ移し、この回の段を並びの頭へ足した＝lx_read（c347lx/read_lx.py・M と S11）・lx_pool（m2246/lx_pool.py＝止2 を登録した〈1 つに集めた中央〉で出す・注文÷割り当て・輸入の量）・lt_read と lt_port（c345lt/read_lt.py・read_port.py＝M だけ・tradeskip_s は S11 の名簿に無い）・ldlt（m2236/world_ldlt.py＝開幕の国内の側 W10・CHECKUP から戻した）。焼き込んだ旗を 0 にして回す行は無い。
@@ -200,8 +201,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2246_20261224:m2246M}
-RMD=${RMD:-measurements/m2246_20261224}
+NGB=${NGB:-ng2251_20261224:m2251M}
+RMD=${RMD:-measurements/m2251_20261224}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
