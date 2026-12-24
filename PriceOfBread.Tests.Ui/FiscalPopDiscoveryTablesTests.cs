@@ -246,6 +246,12 @@ public class FiscalPopDiscoveryTablesTests
         foreach (var r in w.Regions) foreach (var p in r.Pops) popActive += p.Size;
         Assert.Equal(popActive, lines.Sum(l => l.Size), 6);
         Assert.All(lines, l => Assert.Equal(1.0, l.LeanNone + l.LeanConservative + l.LeanLiberal + l.LeanSocialist, 6));
+        // 吹き出しの所得・貯蓄・借金はどれも階級の合計
+        Assert.All(lines, l =>
+        {
+            var ps = w.Regions.SelectMany(r => r.Pops).Where(p => p.ClassId == l.ClassId).ToList();
+            Assert.Contains($"所得：{DisplayFormat.Money(ps.Sum(p => p.EarnedPerMonth.Value))}　貯蓄：{DisplayFormat.Money(ps.Sum(p => p.Savings.Value))}　借金：{DisplayFormat.Money(ps.Sum(p => p.Debt.Value))}", l.Tip);
+        });
         // 群（上流・中流・下流）は表の中で連続している（間に別の群が挟まらない）
         var seen = new HashSet<int>(); int prev = -1;
         foreach (var l in lines) { if (l.Layer != prev && !seen.Add(l.Layer)) Assert.Fail("層が分断されている"); prev = l.Layer; }
