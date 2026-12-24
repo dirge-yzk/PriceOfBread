@@ -1,0 +1,10 @@
+part=I2 rc=1 sec=206 {'Passed': 425, 'Failed': 9}
+PriceOfBread.Tests.BillBlockedColumnsTests.運搬で受けた債務は受け手の欄に出て_outOtherの上位の経路は額の大きい順	Assert.Equal() Failure: Strings differ            ↓ (pos 0) Expected: "Bar.cs:7:take:H" Actual:   "C:\\x\\Bar.cs:7:take:H"            ↑ (pos 0)
+PriceOfBread.Tests.CearnTradeColumnsTests.人の居ない払い手の払いがあった清算は新しい列に畳まない_次の頭で印が戻る	Assert.Equal() Failure: Values differ Expected: 50 Actual:   -100
+PriceOfBread.Tests.CearnTradeColumnsTests.帯は払いの時点の払い手の人数で決まり四半期の末の人数ではない	Assert.Equal() Failure: Values differ Expected: 11 Actual:   0
+PriceOfBread.Tests.CearnTradeColumnsTests.補助はSubsidyだけを足し輸出の関税の戻しは足さない	Assert.Equal() Failure: Values differ Expected: -15 Actual:   -100
+PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 17993424)	計算量「外交：覇権の判定の国×国」が 14806248 件（宣言 17993424）＝10 % を超えて**下がった**＝表を 14806248 へ下げて理由を書く（＝改善の宣言）。
+PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 5827)	計算量「建設：見た生産者（旬）」が 6222 件（宣言 5827・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 32033703)	計算量「清算：着値の下界を評価した売り手（飛ばした＋通した・距離と危険料を引かず下界の比較だけ・(1029)(1036)）」が 27069869 件（宣言 32033703）＝10 % を超えて**下がった**＝表を 27069869 へ下げて理由を書く（＝改善の宣言）。
+PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1949)	計算量「請求：見た生産者（月）」が 2080 件（宣言 1949・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 23792821)	計算量「清算：着値の充填」が 20901749 件（宣言 23792821）＝10 % を超えて**下がった**＝表を 20901749 へ下げて理由を書く（＝改善の宣言）。
