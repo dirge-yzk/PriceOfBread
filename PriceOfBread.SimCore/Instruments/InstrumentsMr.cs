@@ -56,7 +56,7 @@ public static partial class Instruments
     static void MrTr(MrAcc a, World w, Region r, string kind, int g, double before, double after, double q, double extra = 0, double price = 0)
     {
         if (!MrTraceOn || !MrNine.Contains(NameOf(w)) || !ReferenceEquals(w.Regions[0], r)) return;
-        string F(double x) => x.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string F(double x) => x.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
         a.Trace.Add($"{NameOf(w)}\t{r.Name}\t{w.Year}\t{kind}\t{g}\t{F(before)}\t{F(after)}\t{F(q)}\t{F(extra)}\t{F(price)}\t{F(a.H0[g])}\t{F(a.H1[g])}\t{F(w.FxRate)}");
     }
 
