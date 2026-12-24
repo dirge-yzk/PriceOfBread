@@ -79,6 +79,26 @@ public class PlayHarnessBtTests
     }
 
     [Fact]
+    public void 操作国が移ったら説明の台帳は移った先へ付け_前の国からは外す()
+    {
+        var sim = Board3(); sim.StartWarmup();
+        SetPlayer(sim, 0);
+        var uk = sim.Nations[0].World; var fr = sim.Nations[2].World;
+        uk.Explain = new ExplainLedger();
+        PlayHarness.StepUntilWait(sim, 0, 3, null, afterStep: n => { if (n == 1) SetPlayer(sim, 2); });
+        Assert.NotNull(fr.Explain); Assert.Null(uk.Explain);
+        Assert.NotEmpty(fr.Explain!.Get("Legitimacy"));      // 移った後の四半期の正統性の内訳が入っている
+    }
+
+    [Fact]
+    public void playとreplayの追い直しは台帳を付け替える1つの口だけを通る()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "PlayHarness.cs"));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(src, @"playerIndex = ResolvePlayerIndex\(").Count);   // 開始の 2 か所だけ（世界を初めて引く所）
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"playerIndex = FollowPlayer\(").Count);          // play・replay の輪・replay の終わり
+    }
+
+    [Fact]
     public void M7_M8_国が1つ消える盤で後ろの国の前回値を隣と取り違えない()
     {
         var sim = Board3();

@@ -99,7 +99,7 @@ internal static class PlayHarness
         //   答えは decision.txt に `!ultimatum`／`!callarms`／`!election` を書いて次の呼び出しで適用される（適用は上の 2) ＝進める前）。
         var period = new PlayPeriod();   // ★(450) 進めた期間の記録（景気の出来事・期間中の戦争＝報告が〈交戦なし〉〈GDP が名目だけ〉で出来事を見落とさないように）
         var (stepped, ledBefore) = StepUntilWait(sim, playerIndex, steps, period, null, standingCall is { } sc ? SkipCallToArms(dir, applied, sc) : null);
-        playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 進めている間に操作国が移ったら追い直す
+        playerIndex = FollowPlayer(sim, playerIndex, ref world);   // (2215) 進めている間に操作国が移ったら追い直す
 
         // ---- 4) 報告 ----
         var sb = new StringBuilder();
@@ -201,7 +201,7 @@ internal static class PlayHarness
         int appliedN = 0, guard = 0;
         while ((world.Year < lastY || (world.Year == lastY && world.Quarter <= lastQ) || extraQ > 0) && guard++ < 2000)
         {
-            playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 操作国が移ったら追い直す
+            playerIndex = FollowPlayer(sim, playerIndex, ref world);   // (2215) 操作国が移ったら追い直す
             if (script.TryGetValue((world.Year, world.Quarter), out var lines))
                 foreach (var line in lines)
                 {
@@ -214,7 +214,7 @@ internal static class PlayHarness
             sim.StepQuarter();
         }
         var sb = new StringBuilder();
-        playerIndex = ResolvePlayerIndex(sim, playerIndex);
+        playerIndex = FollowPlayer(sim, playerIndex, ref world);
         WriteReport(sb, sim, playerIndex, [$"（再生・適用 {appliedN} 手）"], 0, null);   // 再生は四半期ごとの収支を持たない（累計だけ）
         File.WriteAllText(Path.Combine(dir, "report.replay.txt"), sb.ToString(), Utf8NoBom);
         Console.Write(sb.ToString());
@@ -908,6 +908,18 @@ internal static class PlayHarness
         return hint;
     }
 
+    /// <summary>操作国を引き直し、前と違う国へ移っていたら <paramref name="world"/> を移った先へ替え、説明の台帳も付け替える（前の国からは外す＝保存に載せない）。返すのは今の位置。</summary>
+    internal static int FollowPlayer(MultiNationSim sim, int hint, ref World world)
+    {
+        int k = ResolvePlayerIndex(sim, hint);
+        var now = sim.Nations[k].World;
+        if (ReferenceEquals(now, world)) return k;
+        world.Explain = null;
+        now.Explain ??= new ExplainLedger();
+        world = now;
+        return k;
+    }
+
     /// <summary>★(442) 最大 <paramref name="steps"/> 四半期を進める。待ちが立っているなら**その四半期で止める**（立っているものは進める前に確かめる＝前の呼び出しで立って答えられていない待ちも止める）。
     /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めないか、その四半期に操作国が移れば null）。</summary>
     internal static (int Stepped, double[]? LedBefore) StepUntilWait(MultiNationSim sim, int playerIndex, int steps, PlayPeriod? period = null, Action<int>? afterStep = null, Func<World, string>? answerCallToArms = null)
@@ -920,9 +932,10 @@ internal static class PlayHarness
         period?.Begin(world);   // ★(450) 進める前の景気の判定と終戦の記録の写し
         for (int i = 0; i < steps; i++)
         {
-            if (!ReferenceEquals(sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World, world))   // (2215) 進めている間に操作国が移った（併合）＝移った先を追う
+            var before = world; FollowPlayer(sim, playerIndex, ref world);
+            if (!ReferenceEquals(before, world))   // (2215) 進めている間に操作国が移った（併合）＝移った先を追う
             {
-                world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World; sp = world.SelfPower!;
+                sp = world.SelfPower!;
                 crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
                 ledBefore = null;    // 前の国の台帳の写しは移った先の台帳と引き合わせない（ここで待ちに止まれば写しなし）
             }
@@ -935,8 +948,8 @@ internal static class PlayHarness
             period?.AfterStep(world);
             afterStep?.Invoke(stepped);   // ★(450) 番人の差し込み口（四半期の途中で新しい危機の札が立つ盤面を再現する・本番の呼び手は渡さない）
         }
-        var last = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World;
-        if (!ReferenceEquals(last, world)) { world = last; sp = world.SelfPower!; ledBefore = null; }   // 最後の 1 四半期で操作国が移った＝写しなし（報告は累計のみ）
+        var last = world; FollowPlayer(sim, playerIndex, ref world);
+        if (!ReferenceEquals(last, world)) { sp = world.SelfPower!; ledBefore = null; }   // 最後の 1 四半期で操作国が移った＝写しなし（報告は累計のみ）
         if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
         return (stepped, ledBefore);
     }
