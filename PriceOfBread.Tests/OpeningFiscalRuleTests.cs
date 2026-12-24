@@ -132,4 +132,17 @@ internal static class OpeningFixture
         }
         return c;
     }
+
+    /// <summary>
+    /// (2245) 助走なしの盤の国債のクーポンを、本編（<see cref="World.RebaseOpeningFiscal"/>）と同じ残高の式で置く口。
+    /// 組んだ World の国債の残高÷年の名目 GDP から <see cref="Fiscal.BondRateUncapped"/>（物価が動かず切り下げも無い時の市場の金利）を読んで GovAvgCouponPerYear に置く。
+    /// 年の名目 GDP が 0 以下なら本編と同じく置かず false（構築の直後が 0 の盤では 1 か月進めてから呼ぶ）。クーポンか利払いを読む盤だけが使う（全ての盤の開幕の値は替えない）。
+    /// </summary>
+    public static bool SeedCouponFromDebt(World w)
+    {
+        MoneyPerYear gdpYear = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth);
+        if (!(gdpYear.Value > 0)) return false;
+        w.GovAvgCouponPerYear = new RatePerYear(Fiscal.BondRateUncapped(w.Coef, Calendar.ToGdpYear(w.GovDebt, gdpYear), 0, 0, w.InterestRate));
+        return true;
+    }
 }
