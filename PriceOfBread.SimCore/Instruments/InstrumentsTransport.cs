@@ -409,7 +409,7 @@ public static partial class Instruments
         public long NatNoSellerStock, NatSavZeroLow; public double NatSavSumLow;
         public double ProcWant, ProcGot; public long ProcStockZero, ProcSavBind;   // (1386) 敷きの調達の want・買えた量・在庫 0 で 0 の財×月・貯蓄で削った財×月（Clear で 0）
         public double NeedUsedShare = double.NaN;   // (1137) その年の最後の敷きの月にエンジンが使った need÷計器の目標（Clear で nan）
-        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州×月の買いの頭と終わりの間に国の全ての州で減った線路の財と機関車の在庫（計器が自分で数える）・その小さい方（対）と残り（Clear で 0）
+        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州が国の中で買えた線路の財と機関車・その小さい方（対）と残り（Clear で 0）
         public long GnOutViol, G1FormulaOutViol;    // (1137) 計器が自分で組んだ〈産出の比〉の need・φ の混ぜの式と、エンジンの need・倍率が合わない月・側の数
         public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; ProcWant = ProcGot = 0; ProcStockZero = ProcSavBind = 0; System.Array.Clear(NatCalls); System.Array.Clear(NatWant); System.Array.Clear(NatGot); NatNoSellerStock = NatSavZeroLow = 0; NatSavSumLow = 0; NatBucket = -1; GotRail = GotLoco = Paired = UnpRail = UnpLoco = 0; }
     }
@@ -483,7 +483,6 @@ public static partial class Instruments
     internal sealed class RailMonth
     {
         readonly World W; readonly Coefficients C; readonly double Target;
-        readonly double[] SnapRail, SnapLoco;   // (1473) Pre で読んだ国の全ての州の線路の財と機関車の在庫（Post で差を取る）
         readonly Dictionary<Region, double> OutShare;   // (1137) 月の頭（生産の後・敷きの前）に計器が自分で組んだ産出の比
         internal RailMonth(World w, Coefficients c)
         {
@@ -491,10 +490,7 @@ public static partial class Instruments
             bool gate = Transport.RailBuyGate(w);   // (1477) 門の bool だけはエンジンの関数を読む
             Target = gate ? RailInsTarget(w) : 0.0;
             OutShare = RailInsOutShares(w);
-            SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
         }
-        /// <summary>(1473) 州 b の財 g の在庫（市場の無い州は 0）。</summary>
-        static double StockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
         /// <summary>敷きの前（減耗の後・買う前）：州の線路と、エンジンが使った need を読む（G7 の〈実際の側〉＝エンジンの need・(1137)。旗 0 では旧の計器の need とビットで同じ）。
         /// gnOutViol：エンジンの need が〈計器の目標×計器の産出の比〉と相対 1e-9 で合わない月（計器は旗を見ない）。</summary>
         internal void Pre(Region r, double need)
@@ -505,16 +501,15 @@ public static partial class Instruments
             double want = Target * (OutShare.TryGetValue(r, out double so) ? so : double.NaN);
             if (!(Math.Abs(need - want) <= 1e-9 * Math.Abs(want))) a.GnOutViol++;
             a.DecayLoss += a.PreDecay - a.TPre; a.Months++;
-            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; SnapRail[i] = StockOf(b, C.RailGoodId); SnapLoco[i] = StockOf(b, C.LocoGoodId); }   // (1473)
         }
-        /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・呼ぶ前の在庫と値段と買い手の貯蓄を、BuyToward が持つ値のまま受け取る（計器は Procure を呼び直さない）。
-        /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄で削った）財×月を、計器の定義で数える。</summary>
+        /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・月の買いの頭の自州の在庫と値段を、BuyRail が持つ値のまま受け取る（計器は Procure を呼び直さない）。
+        /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄か、対の相手の財の不足か、ほかの州の買いで削れた）財×月を、計器の定義で数える。</summary>
         internal void Procured(Region r, double want, double bought, double stockBefore, double priceBefore)
         {
             var a = RailOf(r);
             a.ProcWant += want; a.ProcGot += bought;
             if (stockBefore <= 1e-9 || priceBefore <= 1e-9) a.ProcStockZero++;
-            else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない＝貯蓄で削った月（Procure が削るのは貯蓄だけ）
+            else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない月
         }
         /// <summary>(1414) 国の中の買いの前（州×財）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
         /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
@@ -541,18 +536,17 @@ public static partial class Instruments
             if (a.NatBucket >= 0) a.NatGot[a.NatBucket] += got;
             a.NatBucket = -1;
         }
-        /// <summary>敷きの後：G2（ΔT×地形＝買えた単位×CapPerUnit）・G7（need を超える州の月の積み）。</summary>
-        internal void Post(Region r, double boughtUnits)
+        /// <summary>敷きの後：G2（ΔT×地形＝買えた単位×CapPerUnit）・G7（need を超える州の月の積み）・買えた線路の財 gR と機関車 gL とその対と残り。
+        /// 国の州は同じ回で同時に買う＝在庫の減りからは州ごとの量が読めないので、買えた量はエンジンから受け取る（国の在庫の減りとの一致は試験 RailBuyShareTests が見る）。</summary>
+        internal void Post(Region r, double gR, double gL)
         {
             var a = RailOf(r);
-            double gR = 0, gL = 0;   // (1473) Pre からの在庫の減り（州ごとの差の和）＝この州の買いが国の中で買えた量
-            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; gR += SnapRail[i] - StockOf(b, C.RailGoodId); gL += SnapLoco[i] - StockOf(b, C.LocoGoodId); }
             double pq = Math.Min(gR, gL);
             a.GotRail += gR; a.GotLoco += gL; a.Paired += pq; a.UnpRail += gR - pq; a.UnpLoco += gL - pq;
             double tPost = r.RailTrack, dT = tPost - a.TPre;
             double terr = 1.0;
             { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
-            double capBought = boughtUnits * C.TransportCapPerUnit;
+            double capBought = (gR + gL) * C.TransportCapPerUnit;
             a.Bought += capBought; a.LaidTerr += dT * terr;
             double ulpT = 1e-15 * Math.Max(Math.Abs(a.TPre), Math.Abs(tPost));   // ΔT を大きな在庫の差で読む丸め（倍精度の分解能）
             if (capBought > 0) { a.G2Rows++; if (!(Math.Abs(dT * terr - capBought) <= 1e-9 * Math.Max(1.0, capBought) + 4 * ulpT * terr)) a.G2Viol++; }
