@@ -42,15 +42,18 @@ public class FlagBake1282Tests
     }
 
     [Fact]
-    public void 識字から政治意識への変換は就学履歴のストックそのものを返す()   // ConsciousnessFromSchoolingStock＝g 1 の畳み
+    public void 政治の段は受けた教育の中身を読むだけで動かすのは識字の段()   // ConsciousnessFromSchoolingStock＝g 1 の畳み
     {
         var w = new Simulation(NationConfig.France().ToScenario(7), new NullAgent()).World;
         Pop? pop = null;
         foreach (var p in w.AllPops()) { pop = p; break; }
         Assert.NotNull(pop);
-        pop!.SchoolingConvStock = 0.30;   // 履歴は 0.30・今の法の変換係数は 1.0＝世代の入れ替わりの分だけ今へ寄る
-        double r = Politics.SchoolingConversion(pop, 1.0);
-        Assert.Equal(pop.SchoolingConvStock, r);              // 返すのはストックそのもの（今の係数と混ぜない）
+        w.EducationLaw = EducationLaw.Public;
+        pop!.SchoolingConvStock = 0.30; pop.Literacy = pop.EducationFill = 0.5;   // 履歴は 0.30・今の法の値は 1.0
+        Politics.Step(w, w.Coef);
+        Assert.Equal(0.30, pop.SchoolingConvStock);           // 政治の段は書かない
+        TechEducation.GrowLiteracy(w, w.Coef);
+        double r = pop.SchoolingConvStock;
         Assert.True(r > 0.30 && r < 1.0, $"ストック {r} が履歴 0.30 と今 1.0 の間にない（世代の入れ替わりで寄っていない）");
     }
 

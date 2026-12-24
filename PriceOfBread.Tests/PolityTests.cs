@@ -56,7 +56,7 @@ public class PolityTests
         {
             var w = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent()).World;
             w.EducationLaw = law;
-            foreach (var p in w.AllPops()) { p.Literacy = 0.5; p.Consciousness = 0; p.SchoolingConvStock = -1; }   // 同じ識字・意識 0 から
+            foreach (var p in w.AllPops()) { p.Literacy = 0.5; p.Consciousness = 0; p.SchoolingConvStock = Politics.ConsciousnessConversion(law); }   // 同じ識字・意識 0 から
             for (int q = 0; q < 20; q++) Politics.Step(w, w.Coef);
             return AvgConsciousness(w);
         }

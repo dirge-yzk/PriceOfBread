@@ -17,13 +17,14 @@ public static class TechEducation
     public static void GrowLiteracy(World w, Coefficients c)
     {
         double baseSpeed = w.WarmupFrozen ? 0 : LiteracyRate(w.EducationLaw);
-        double motherLit = MotherLiteracyRatio(c, w.WomenWageRetention);
+        double motherLit = MotherLiteracyRatio(c, w.WomenWageRetention), schoolNow = Politics.ConsciousnessConversion(w.EducationLaw);
         if (baseSpeed > 0)
             foreach (var r in w.Regions)
             {
                 foreach (var p in r.Pops)
                 {
                     if (p.IsCriminal) continue;
+                    double lit0 = p.Literacy;
                     if (p.Literacy < p.EducationFill)
                     {
                         double litFactor = 1.0 + c.ChildLaborLiteracyPenalty * (1.0 - LaborSupply.ChildLaborRate(p, r, c, p.SupplyFill));
@@ -31,6 +32,8 @@ public static class TechEducation
                     }
                     else if (p.Literacy > p.EducationFill)
                         p.Literacy = p.GenerationalMix(p.Literacy, Math.Max(p.EducationFill, motherLit * p.Literacy), 1);
+                    // 残った読み手＝(1−大人へ入れ替わった割合)×前の識字は前の中身のまま、残りの読み手は今の法の下で字を覚えた人
+                    if (p.Literacy > 0) p.SchoolingConvStock = schoolNow + (p.SchoolingConvStock - schoolNow) * (1.0 - p.GenerationalMix(0, 1, 1)) * lit0 / p.Literacy;
                 }
             }
     }
