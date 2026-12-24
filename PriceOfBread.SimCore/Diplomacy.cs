@@ -66,7 +66,7 @@ public sealed class Power
     }
     // WarExhaustion〔履歴 Diplomacy.cs#16〕
     public double WarExhaustion;  // 戦争疲弊 0..1
-    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（交戦の相手が失う交易の割合の重み）
+    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（関税の報復が相手の関税を平均する重み）
     public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
     public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
@@ -270,8 +270,7 @@ public sealed class Diplomacy
     private readonly HashSet<long> _alliance = [];
     // PendingReintegrations〔履歴 Diplomacy.cs#58〕
     public readonly List<(Power Parent, Power Rebel, bool RebelWon, Polity RebelPolity)> PendingReintegrations = [];
-    private Power? _hegemon;            // _hegemon〔履歴 Diplomacy.cs#59〕
-    private double _hegemonContainLost; // その覇権国が封じ込めで追加で失う交易アクセス（0..HegemonContainmentMax）
+    // 覇権の封じ込めの欄は消した（覇権国の交易の率を直に削る近道）〔履歴 Diplomacy.cs#59〕
     // 従属関係（非対称＝宗主→従属の有向）。**「属国」一本化**（ユーザー指示・旧 衛星/属国/傀儡を統合）：金銭貢納＋外交整列、宗主のみ参戦義務・従属は宗主の戦争に従わない。
     private readonly HashSet<long> _dependency = [];   // DirKey(宗主,従属) の有無＝属国関係（種別なし）
     // 国家ランク（Power.Id→ランク）：年に 1 回（RankUpdateIntervalQuarters）・国力の順位の定員で決める。外交の相手の束・介入が読む。
@@ -635,38 +634,39 @@ public sealed class Diplomacy
     /// </summary>
     public bool AtWarAny(Power a) { foreach (var w in Wars) if (w.A == a || w.B == a) return true; return false; }
 
-    /// <summary>
-    /// ある国の交易アクセス（交戦中の相手の比重を失う）。〔履歴 Diplomacy.cs#93〕
-    /// </summary>
-    public double TradeAccess(Power fr)
+    /// <summary>味方の側 S(P)＝P と、P から宗主を上へたどれるだけたどった国。すでにたどった国の誰かと交戦中の宗主に着いたら、そこで止める（1 つの側が戦争の両側を含まない）。</summary>
+    private List<Power> WarSide(Power p)
     {
-        double lost = 0;
+        var side = new List<Power> { p };
+        for (var u = Suzerain(p); u is not null && !side.Contains(u); u = Suzerain(u))
         {
-            double sum = 0;
-            foreach (var p in Powers)
-                if (p != fr && p.Nation is not null)
-                {
-                    sum += p.TradeWeight;
-                    if (AtWar(fr, p)) lost += p.TradeWeight;
-                }
-            lost = sum > 1e-9 ? lost / sum : 0;
+            foreach (var q in side) if (AtWar(u, q)) return side;
+            side.Add(u);
         }
-        if (fr == _hegemon) lost += _hegemonContainLost;   // 反覇権の経済封じ込め（覇権国だけが市場アクセスを失う＝大陸封鎖型）
-        return PoliticalQuantities.ClampOr(1.0 - lost, 0.1, 1.0, 0.1);   // NaN は最も狭いアクセス（床）へ
+        return side;
     }
 
-    // 〔履歴 Diplomacy.cs#94〕（(1853) 束 β で消した）
-    // 覇権が縮めば封じ込めも緩む自己抑制的レバー＝暴走しない。〔履歴 Diplomacy.cs#95〕
-    private void ApplyHegemonContainment(Coefficients c)
+    /// <summary>戦時の法：敵と敵の従属国とは売り買いしない（台帳 A146）。敵の組＝S(甲) の誰かと S(乙) の誰かが交戦している 2 国。
+    /// tab（国×国・0 で埋めた物）へ両方の向きで書き、1 組でもあれば true。戦争の一覧と宗主だけから毎回組む＝状態を持たず、国の並びに依らない。
+    /// 通り道（運河・内陸の州が借りる隣国の港）はこの表を読まず、直の交戦だけで止まる（機能の台帳 S09-28）。</summary>
+    internal bool FillEnemyPairs(IReadOnlyList<Simulation> nations, bool[] tab)
     {
-        _hegemon = null; _hegemonContainLost = 0;
-        if (c.HegemonContainmentTrade <= 0) return;
-        var h = Hegemon(c);
-        if (h is null) return;
-        double excess = Math.Max(0, ThreatScore(h, c));        // 覇権度＝平均超過分（GDP/植民地/軍）
-        _hegemon = h;
-        _hegemonContainLost = Math.Min(c.HegemonContainmentMax, c.HegemonContainmentTrade * excess);
+        int nn = nations.Count; bool any = false;
+        var under = new Dictionary<Power, List<int>>();   // 国→その国を味方の側に含む国の番号
+        for (int i = 0; i < nn; i++)
+            if (nations[i].World.SelfPower is { } sp)
+                foreach (var q in WarSide(sp)) { if (!under.TryGetValue(q, out var l)) under[q] = l = []; l.Add(i); }
+        foreach (var w in Wars)
+        {
+            if (!under.TryGetValue(w.A, out var la) || !under.TryGetValue(w.B, out var lb)) continue;
+            foreach (int i in la) foreach (int j in lb) { tab[i * nn + j] = tab[j * nn + i] = true; any = true; }
+        }
+        return any;
     }
+
+    // 国の交易の率は消した（国境を越えるかを見ずに国内の州どうしの荷まで削り、成約のくり返しで打ち消されていた）。戦時の売り買いは上の敵の組が決める〔履歴 Diplomacy.cs#93〕
+    // 〔履歴 Diplomacy.cs#94〕（(1853) 束 β で消した）
+    // 覇権の封じ込めの関数は消した〔履歴 Diplomacy.cs#95〕
 
     // 窓の外（単独の Step 呼び）は毎回求める＝旧と同じ。〔履歴 Diplomacy.cs#101〕
     [System.NonSerialized] private int _syncWindow, _syncWindowSeq;
@@ -791,7 +791,6 @@ public sealed class Diplomacy
         StepDependency(c, month);   // 従属の整列(緊張抑制)・貢納(属国→宗主)・離反独立
         ForeignShareFade(c, month);    // (1740) 外国の持分の風化〔履歴 Diplomacy.cs#122〕
         BreakStrainedAlliances(c);     // 緊張が高まった同盟は崩れる→強国は孤立へ
-        ApplyHegemonContainment(c);    // 反覇権の経済封じ込め（B2）：明白な覇権国の交易アクセスを覇権度に比例して締める（包囲網の経済的な歯）
         StageTimer.Lap(ref lapD, StageTimer.DipRelations);
         if (month % Calendar.MonthsPerQuarter == 0) DiplomacyAI(c);
         if (month % Calendar.MonthsPerQuarter == 0) TryUnificationWars(c);   // P4 統一戦争のAI（候補が立たなければ不発）
@@ -1446,7 +1445,7 @@ public sealed class Diplomacy
     {
         Wars.Add(war);
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
-        // 交戦の交易の重みは AtWar が数える（TradeAccess）
+        // 敵との売り買いは次の清算から止まる（FillEnemyPairs が戦争の一覧を読む）
         if (depth > (int)c.WarChainMaxDepth) return;
         JoinAllies(war.A, war.B, c, depth, visited);
         if (war.CivilWarParent is null) JoinAllies(war.B, war.A, c, depth, visited);
@@ -1472,7 +1471,7 @@ public sealed class Diplomacy
         WarsStarted++;
         _warCount[Key(parent, rebel)] = _warCount.GetValueOrDefault(Key(parent, rebel)) + 1;
         Log.Add(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, _year, [EventRef.Actor(rebel), EventRef.Target(parent)]);
-        // 交戦の入口の1本（内戦中は両側の交易の率が交戦の分だけ下がる＝TradeAccess・同盟は親側だけに問う）
+        // 交戦の入口の1本（内戦中は両側の売り買いが止まる＝FillEnemyPairs・同盟は親側だけに問う）
         if (Instruments.On) Instruments.WarTag(this, parent, rebel, secession ? 10 : 6); AddBelligerent(new War { A = parent, B = rebel, CivilWarParent = parent, CivilWarPolity = rebelPolity, CivilWarSecession = secession }, c, depth: 0);
         // parent〔履歴 Diplomacy.cs#171〕
         foreach (var side in (Power[])[parent, rebel])

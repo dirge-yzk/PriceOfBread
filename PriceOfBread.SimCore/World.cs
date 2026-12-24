@@ -1077,14 +1077,6 @@ public sealed class World
         return list;
     }
 
-    /// <summary>対外交易アクセス（禁輸・交戦で縮む）。単独＝Player、多国＝SelfPower で判定。</summary>
-    public double ExternalTradeAccess()
-    {
-        if (Diplomacy is null) return 1.0;
-        var p = SelfPower ?? Diplomacy.Player;
-        return p is null ? 1.0 : Diplomacy.TradeAccess(p);
-    }
-
     // 〔履歴 World.cs#204〕（(1853) 束 β で消した）
     /// <summary>
     /// GDP（産出×参照価格の総和）。〔履歴 World.cs#205〕

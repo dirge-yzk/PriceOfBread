@@ -1082,7 +1082,7 @@ public sealed class MultiNationSim
                 p.BondHoldings += y * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : p.Size / size);
     }
 
-    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
+    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と海路（港の接触・国の組に依らない重み）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
     private int _lastEpiYear = int.MinValue;
     private void StepEpidemicTransmission()
@@ -1103,7 +1103,7 @@ public sealed class MultiNationSim
                 if (!src[j]) continue;   // 年の頭の感染源でない
                 double km = Geo.DistanceKm(w.Latitude, w.Longitude, m.Latitude, m.Longitude);
                 double proximity = PoliticalQuantities.Clamp01(1.0 - km / _coef.EpidemicTransmitRange);   // 陸路＝近いほど強い〔履歴 MultiNationSim.cs#118〕
-                double trade = _coef.EpidemicTradeTransmit * w.ExternalTradeAccess() * m.ExternalTradeAccess();   // 海路＝両国が交易に開かれているほど（港経由のコレラ）
+                double trade = _coef.EpidemicTradeTransmit;   // 海路＝港を経たコレラの型。第三国との戦争では変わらない（直の交戦は下の war で別に読む＝docs/分野の参照表.md の自然←戦争）
                 // 戦争＝距離に依らない強制的な濃厚接触（軍営・前線・補給線・復員兵）＝最強の伝播経路（スペイン風邪1918型）。
                 double war = w.SelfPower is { } sp && m.SelfPower is { } mp && Diplomacy.IsAtWar(sp, mp) ? _coef.EpidemicWarTransmit : 0;
                 exposure = Math.Max(exposure, Math.Max(Math.Max(proximity, trade), war));   // 最も近い/繋がった/交戦中の感染国からの曝露
@@ -1304,7 +1304,7 @@ public sealed class MultiNationSim
         {
             if (p.Nation is not { } nw) continue;   // 抽象標的＝TradeWeight=0 のまま
             double relative = (nw.TradeValueSmoothed / total) * count;   // 世界平均を1に正規化した相対取扱高シェア
-            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（交戦で相手が失う割合・国際価格形成の重み）
+            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（関税の報復の重み）
         }
     }
 

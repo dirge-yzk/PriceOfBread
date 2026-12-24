@@ -29,9 +29,9 @@ public class TsregInstrumentTests
         int gc = Catalog.Goods.Length, bread = Catalog.BreadId;
         Assert.True(IsStaple(Catalog.Goods[bread].Name));
         var inland = new Region { Name = "内陸", IsPort = false }; var port = new Region { Name = "港", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, inland, 0, 0, 0, 1, 1, true, 0, 0, true), (0, port, 0, 0, 0, 1, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, 1, true, 0, 0, true),
+            (0, inland, 0, 0, 0, 1, true, 0, 0, true), (0, port, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true),
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
@@ -59,9 +59,9 @@ public class TsregInstrumentTests
     {
         int gc = Catalog.Goods.Length, bread = Catalog.BreadId;
         var buyer = new Region { Name = "買い手", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, buyer, 0, 0, 0, 1, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, 1, true, 0, 0, true),
+            (0, buyer, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true),
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];

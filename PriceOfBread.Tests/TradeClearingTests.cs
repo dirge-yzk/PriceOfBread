@@ -433,13 +433,12 @@ public class TradeClearingTests
             }
         Assert.True(need.Count >= 2, "調べた内陸の買い手の州が少ない " + need.Count);   // (1172) 対照の件数
         Assert.True(need.Count > 0, "英に内陸の買い手の州が無い（テスト前提の破れ）");
-        double acc = w.ExternalTradeAccess();   // 買い手の量 X＝入手率×min(価格の量, 不足)＝行の潜在量の上限
         sim.Market.Step(sim.Nations, sim.Coef);
         double pot = 0, got = 0, maxRatio = 0;
         foreach (var (r, x) in need)
         {
-            Assert.True(r.LastTradePotential <= acc * x * wg * (1 + 1e-9), $"{r.Name}：潜在量 {r.LastTradePotential} が入手率×min(価格の量, 不足)×重量 {acc * x * wg} を超えた＝同じ不足を売り手ごとに数え直した");
-            pot += r.LastTradePotential; got += r.Markets[g].LastImport; maxRatio = Math.Max(maxRatio, r.LastTradePotential / (acc * x * wg));
+            Assert.True(r.LastTradePotential <= x * wg * (1 + 1e-9), $"{r.Name}：潜在量 {r.LastTradePotential} が min(価格の量, 不足)×重量 {x * wg} を超えた＝同じ不足を売り手ごとに数え直した");
+            pot += r.LastTradePotential; got += r.Markets[g].LastImport; maxRatio = Math.Max(maxRatio, r.LastTradePotential / (x * wg));
         }
         Assert.True(maxRatio >= 0.99, $"(1181) 対照：どの行の潜在量も上界の 99% に届かない（最大 {maxRatio:F3}）＝上界が緩く、数え直しの誤りを拾えない");
         Assert.True(pot > 1e-9, "運べない買い手の潜在量が0（行を飛ばしている＝翌月の容量の配分に不足が届かない）");

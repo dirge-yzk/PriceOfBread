@@ -14,8 +14,8 @@ public class TradeSkipC4dTests
     private const ulong Seed = 1789UL;
     private const double Eps = 0.5;
     private static Instruments.TsAcc Acc(int nn = 1) => new() { Nn = nn, Gc = 1, Names = new string[nn], C = new int[nn * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[nn * Instruments.TsAcc.DStride] };
-    private static (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[] NoTr()
-        => new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[0];
+    private static (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[] NoTr()
+        => new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[0];
     private static Market Mk(double ts, double d, double p, double i, double s) => new Market { TargetStock = ts, LastDemand = d, LastProduced = p, LastImport = i, Stock = s };
     private static int At(Instruments.TsAcc a, Instruments.TsCol c) => a.At(0, 0, c);
 
@@ -41,42 +41,25 @@ public class TradeSkipC4dTests
         var a = Acc();
         a.GoodBegin(0);   // Repick は売り手の表を読まない（Scan が売り手の表を引くので表は空）
         a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
-        // r＝4（rpT＝4・unitA＝1）：xPrice＝10＋100·4−20−15＝375（(1577) 旗 TradeBuyFillsStockGap の焼き込みで TS−S の項が入った）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175（access 1）
-        a.Repick(Mk(10, 100, 20, 0, 15), 1.0, 2.0, 2.0, 1.0, 1.0, Eps);
+        // r＝4（rpT＝4・unitA＝1）：xPrice＝10＋100·4−20−15＝375（(1577) 旗 TradeBuyFillsStockGap の焼き込みで TS−S の項が入った）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175
+        a.Repick(Mk(10, 100, 20, 0, 15), 2.0, 2.0, 1.0, 1.0, Eps);
         Assert.Equal(1, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(75.0, a.D[4]); Assert.Equal(175.0, a.D[5]);
         // r＝0.5（unitA＝8）・S＝5：xPrice＝10＋100·0.5−20−5＝35・xNeed＝85・xNeedB＝10＋70.71−25＝55.7 → どちらも 35（統制の行・差 0）
-        a.Repick(Mk(10, 100, 20, 0, 5), 1.0, 2.0, 2.0, 1.0, 8.0, Eps);
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 8.0, Eps);
         Assert.Equal(2, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
         Assert.Equal(75.0 + 35.0, a.D[4], 9); Assert.Equal(175.0 + 35.0, a.D[5], 9);
         // r＝4 で S−I＜TS（S＝5）：xNeed＝85・xNeedB＝185 → 差あり。r＞1 なので統制の行に数えない（M5＝r≦1 の判定を外す突然変異を T2 で赤にする）
-        a.Repick(Mk(10, 100, 20, 0, 5), 1.0, 2.0, 2.0, 1.0, 1.0, Eps);
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 1.0, Eps);
         Assert.Equal(3, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(2, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
-    }
-
-    /// <summary>C4a の順はエンジンの門の順（出し手の係数〔access → 軍需〕→ 在庫−目標）。access 0 で在庫≦目標の州は access 0 に数える（旧の順なら在庫≦目標に数える）。</summary>
-    [Fact]
-    public void C4a_順はエンジンの門の順で出し手の係数が在庫より先()
-    {
-        var a = Acc(2);
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[3];
-        // 州 0：載る（国 0）・州 1：access 0 かつ 在庫≦目標・州 2：軍需の係数 0（国 1）かつ 在庫≦目標
-        for (int i = 0; i < 3; i++) tr[i] = (i == 2 ? 1 : 0, null!, 0, 0, 0, i == 1 ? 0.0 : 1.0, 1, true, 0, 0, true);
-        var mk = new Market[3]; var lp = new double[3];
-        for (int i = 0; i < 3; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 0 ? 2 : 10 }; lp[i] = 1.0; }
-        a.GoodBegin(1); a.AddSeller(0, 1.0);
-        a.SellerSide(tr, 3, lp, mk, 0);   // (1853) 軍需の門を消した＝州 2（国 1・在庫≦目標）は在庫の区分へ
-        Assert.Equal(1, a.At(0, 0, Instruments.TsCol.OgAcc0));
-        Assert.Equal(0, a.At(0, 0, Instruments.TsCol.OgStock));
-                Assert.Equal(1, a.At(1, 0, Instruments.TsCol.OgStock));
     }
 
     /// <summary>ガード終わりの行の反復の内訳：縛った項の分類（最小の項・同値は左）と、ガードで終わった行だけが gd 列へ足される（他の理由の行は足さない）。</summary>

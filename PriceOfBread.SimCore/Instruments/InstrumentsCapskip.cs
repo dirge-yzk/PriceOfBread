@@ -23,8 +23,8 @@ public static partial class Instruments
     static double[,] CkOf(World w) { var s = CkWorlds.GetValue(w, _ => new CkWorld()); return s.Q ??= new double[Catalog.Goods.Length, CkLen]; }
 
     /// <summary>受け口（capSkipOn && priced の分岐・Instruments.On かつ四半期の最初の清算）：<paramref name="sellerWorld"/> は売り手の国・<paramref name="ms"/> は売り手の市場・<paramref name="mb"/> は買い手の市場・
-    /// <paramref name="buyer"/> は買い手の州・<paramref name="access"/> は買い手の行の入手率・<paramref name="priced"/> はエンジンの値段の門・<paramref name="addedW"/> はエンジンが実際に足した重さ（旗 0 は 0）。</summary>
-    internal static void CapSkip(World sellerWorld, int g, Market ms, Market mb, Region buyer, double access, double wg, bool priced, double addedW)
+    /// <paramref name="buyer"/> は買い手の州・<paramref name="priced"/> はエンジンの値段の門・<paramref name="addedW"/> はエンジンが実際に足した重さ（旗 0 は 0）。</summary>
+    internal static void CapSkip(World sellerWorld, int g, Market ms, Market mb, Region buyer, double wg, bool priced, double addedW)
     {
         if (!Tg.Capskip) return;   // (1329) 書く表が選ばれていなければ置き場（CkWorlds）を作らない＝入口を閉じる
         if (sellerWorld.WarmupFrozen || g < 0 || g >= Catalog.Goods.Length) return;
@@ -39,7 +39,7 @@ public static partial class Instruments
         double d = mb.LastDemand, prod = mb.LastProduced;
         double xp = mb.TargetStock + d * DetMath.Pow(rp / p, 2.0 * eps) - prod - mb.Stock;   // (1544) エンジンの X_lp の写し
         double xn = mb.TargetStock + d * DetMath.Pow(rp / p, eps) - prod - mb.Stock;
-        double x = access * System.Math.Max(0, System.Math.Min(xp, xn));
+        double x = System.Math.Max(0, System.Math.Min(xp, xn));
         double sh = System.Math.Min(offer, x);
         if (!(sh > 0)) return;
         q[g, CkShadowAll] += sh * wg;
