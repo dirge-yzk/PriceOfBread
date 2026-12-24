@@ -139,4 +139,26 @@ public class RealPayTests
         Near(one.Built, two.Built, "物価 2 倍の建つ量");
         Near(one.Built, half.Built, "物価半分の建つ量");
     }
+
+    // ===== 軍の熟練 =====
+
+    /// <summary>熟練は払われた訓練で育つ：充足 1×支払い率 0.5 の歩は、充足 0.5×支払い率 1 と同じ。支払い率 0 なら衰える。訓練の充足の値そのものは動かない（兵の受け取りの満額が読む）。⚠突然変異「支払い率を掛けない」で赤。</summary>
+    [Fact]
+    public void 熟練の歩は訓練の充足と国庫の支払い率の積で決まる()
+    {
+        double Step(double fill, double pay)
+        {
+            var w = France(1.0); var c = w.Coef;
+            c.SkillUpkeepThreshold = 0.25;   // 積 0.5 が育つ側に入る閾値
+            w.ArmySkill = 0.4; w.MilitaryTrainingFill = fill; w.FiscalFundingRatio = new Share(pay);
+            Military.StepSkill(w, c, atWar: false);
+            Assert.Equal(fill, w.MilitaryTrainingFill);
+            return w.ArmySkill;
+        }
+        double full = Step(1.0, 1.0);
+        Assert.True(full > 0.4, "前提が崩れた：満額の訓練で育たない");
+        Assert.Equal(Step(0.5, 1.0), Step(1.0, 0.5), 15);
+        Assert.True(Step(1.0, 0.5) < full, "払われない訓練で満額と同じだけ育った");
+        Assert.True(Step(1.0, 0.0) < 0.4, "国庫が何も払わないのに熟練が保たれた");
+    }
 }

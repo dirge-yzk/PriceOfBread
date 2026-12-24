@@ -5,7 +5,7 @@ public static class Military
     public static void StepSkill(World w, Coefficients c, bool atWar)
     {
         bool fighting = atWar || w.InCivilWar;
-        double train = w.MilitaryTrainingFill;
+        double train = w.MilitaryTrainingFill * w.FiscalFundingRatio.Value;   // 払われた訓練＝請求の充足×国庫の支払い率（同じ月の月初の決算）
         w.ArmySkill = NextSkill(w.ArmySkill, train, fighting, c);
     }
 
