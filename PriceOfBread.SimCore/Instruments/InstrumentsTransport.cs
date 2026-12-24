@@ -766,11 +766,11 @@ public static partial class Instruments
     }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。</summary>
-    internal static double PortCapitalNeed(Region r, Coefficients c, double lostCapacity)
+    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。unitCost＝容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
+    internal static double PortCapitalNeed(Region r, Coefficients c, double unitCost, double lostCapacity)
     {
         if (!(c.PortCapToThroughput > 0)) return 0;
         double units = (c.PortCongestionTarget - r.LastTradeThrottle) * r.LastTradePotential / c.PortCapToThroughput + lostCapacity;
-        return units > 0 ? units * c.PortBuildCostPerUnit : 0;   // 否定形＝NaN は払わない
+        return units > 0 ? units * unitCost : 0;   // 否定形＝NaN は払わない
     }
 }

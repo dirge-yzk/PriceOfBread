@@ -140,7 +140,7 @@ public static partial class Instruments
                 double earned = System.Math.Max(0, p.LastEarnedPerMonth.Value);
                 double kInc = w.TaxRate.Value * earned * pb * consent, kProg = 0, kPoll = 0, kLand = 0;
                 if (w.ProgressiveTax > 1e-9 && (p.IsModernElite || p.Closed) && !p.IsSoldier) kProg = w.ProgressiveTax * earned * consent;
-                if (w.PollTax > 1e-9 && p.IsCommoner) kPoll = c.PollTaxRate * w.PollTax * p.Size;
+                if (w.PollTax > 1e-9 && p.IsCommoner) kPoll = Fiscal.PollTaxPerHead(w, c) * w.PollTax * p.Size;
                 double landBase = p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value;
                 if (w.LandTax > 1e-9 && landBase > 0) kLand = w.LandTax * landBase * pb;
                 if (w.LandTax > 1e-9 && landBase > 0 && p.Size <= 1e-12) a.MEmpty++;   // 人数 1e-12 以下（EmptyPopEstate の空の層）で土地の請求の元が正の層×月＝記録だけ

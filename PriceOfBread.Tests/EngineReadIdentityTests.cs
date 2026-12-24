@@ -42,7 +42,7 @@ public class EngineReadIdentityTests
         var w = FiscalBoard();
         w.PollTax = Government.PollTaxTop;
         double heads = w.AllPops().Where(p => p.IsCommoner && !p.IsCriminal).Sum(p => p.Size);
-        double expected = w.Coef.PollTaxRate * Government.PollTaxTop * heads;
+        double expected = w.Coef.PollTaxRate * w.CostPriceLevel * Government.PollTaxTop * heads;
         Assert.True(expected > 0, "前提が崩れた：払う頭数が 0");
         double ledger = Run(w);
         Assert.InRange(w.LastTaxPollPerMonth.Value, expected - Near(expected), expected + Near(expected));
@@ -135,7 +135,7 @@ public class EngineReadIdentityTests
         Assert.Equal((0.0, 0.0, 0.0, 0.0), (zero.Income, zero.Progressive, zero.Poll, zero.Land));
         double heads = w.AllPops().Where(p => p.IsCommoner && !p.IsCriminal).Sum(p => p.Size);
         var half = Fiscal.ForecastTax(w, w.Coef, 0, 0, 0.5 * Government.PollTaxTop, 0);
-        double expected = w.Coef.PollTaxRate * 0.5 * Government.PollTaxTop * heads;
+        double expected = w.Coef.PollTaxRate * w.CostPriceLevel * 0.5 * Government.PollTaxTop * heads;
         Assert.True(expected > 0, "前提が崩れた：払う頭数が 0");
         Assert.InRange(half.Poll, expected - Near(expected), expected + Near(expected));
         Assert.Equal(0.0, half.Income + half.Progressive + half.Land);
