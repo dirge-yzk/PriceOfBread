@@ -1,0 +1,26 @@
+事前登録 (2245) c347of 助走なしの試験の盤の国債のクーポンを、本編と同じ残高の式で置く口（恒等・試験だけ＝SimCore の字は変えない）
+基線 m2241（頭 d17782f71）
+
+[1] 恒等・予言 0
+  SimCore・Runner・App・Display は 1 字も変えない（変えるのは Tests だけ）。腕 Z は影響なし。
+
+[2] 足す物・変える物・読み手
+  足す: OpeningFixture.SeedCouponFromDebt(World)（OpeningFiscalRuleTests.cs）＝年の名目 GDP が正なら Fiscal.BondRateUncapped(Coef, 債務÷年名目GDP, 0, 0, InterestRate) を GovAvgCouponPerYear へ置く。0 以下なら置かず false。
+  変える: MoneyThemeTests.cs の盤 不換シニョリッジ_…（GovAvgCouponPerYear = 0.08 の手置き → 口）。Assert・閾値は同じ。
+  GovAvgCouponPerYear を読むか置く試験（grep の表）:
+    ArrearsOpenedRoomTests・CurrencyMemoryFadeTests・DevaluationCapReliefTests・PriceLevelPressureTests・FsxTests・InstrumentHookClosureTests＝自分で式の外の値を置く（口は使わない・触れない）
+    FiscalTests＝本編の式の期待（823）と手置き（548・802・839）・UnitTypeTests＝型とセーブの往復・InstrumentsTests・PriceLevelCeilFreeTests＝有限性の読み（触れない）
+    MoneyThemeTests＝唯一の〈昔の金利の代わりの手置き〉＝口へ替える
+  利払いを読む盤は上に同じ（開幕の値を替えない）。
+  構築の直後の年の名目 GDP は正（フランス 9957/月・国債 470000・手で確かめた）＝1 か月進めずに置ける。0 の盤は口が置かない。
+  他の線との重なり: 無し（Simulation.cs:96 の注と BilateralMarket.cs には触れない）。
+
+[3] 試験と突然変異
+  OpeningCouponFixtureTests.cs 4 本（Theory 2 行＋Fact 2）：①英・仏で手の式 0.024＋0.0108×債務の年＋0.012×金利 と 9 桁一致 ②プロイセン（国債 0）は債務の項が 0 ③名目 GDP 0（PriceLevel=0）は置かず false・値は不変・有限。
+  突然変異: 基礎金利だけ置く→①が赤／債務の年を月の GDP で割る→①が赤。
+  ソースを走査する番人は足さない。試験の件数の予言: Tests 4228 → 4232。
+
+[4] 合流の腕 Z に渡す宣言: 無し（SimCore 不変）
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（本線は試験だけ）。
+  MoneyThemeTests の 0.08 は式の値（債務の年約 3.9 → 約 0.07）へ替わる。慢性の赤字は残り前提は崩れない見込み（実測で確かめる）。
