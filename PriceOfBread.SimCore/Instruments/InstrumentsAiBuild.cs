@@ -122,6 +122,8 @@ public static partial class Instruments
         if (newGid >= 0 && Out(newGid)) a.NewOutside++;
     }
     /// <summary>(1634) 試験用：今積まれている国営の待ちの断面（pendRegionSum・pendRegionPickCount・pendRegionStartedCount・pendIdleOutlayPerMonth）。</summary>
+    /// <summary>試験の読み口：始めた国営の工事の額 4 つ（建て直しの黒字・赤字、新しい棟の黒字・赤字）の写し。</summary>
+    internal static double[] AibStartedOf(World w) => (double[])AibAccs.GetOrCreateValue(w).RbCost.Clone();
     internal static (int Regions, int Pick, int Started, double IdleOutlay) AibPendOf(World w)
     {
         var a = AibAccs.GetOrCreateValue(w);

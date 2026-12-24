@@ -1420,8 +1420,11 @@ public sealed class World
 
     /// <summary>工場の着工（Vic2型・時間制）：建設は一瞬でなく数年かかり、日ごとの工賃（国庫→工員）を払って進む。
     /// カテゴリ別に費用・期間が異なる（高度な工場ほど高額・長期）。(1953) 1 回は不足の席と 1 棟の席 N の小さい方 k を建てる＝工賃は満額×ρ（ρ＝k÷u）・完成で BuiltScale が k 増える。
-    /// 発見の門を通らない・この工事の払いの総額（<see cref="StateBuild.Want"/>）が使える余り（<see cref="StateBuild.Surplus"/>）に収まらない・既に建設中、は着工不可（借りてまで建てない）。left＝使える余り（月の駆動は 1 回だけ出して、始めた分を引いて渡す）。</summary>
-    public bool BuildFactory(int regionIndex, int goodId) { double left = StateBuild.Surplus(this); return StartFactory(regionIndex, goodId, ref left); } internal bool StartFactory(int regionIndex, int goodId, ref double left)
+    /// 発見の門を通らない・この工事の払いの総額（<see cref="StateBuild.Want"/>）が使える余り（<see cref="StateBuild.Surplus"/>）に収まらない・既に建設中、は着工不可。</summary>
+    public bool BuildFactory(int regionIndex, int goodId) { double left = StateBuild.Surplus(this); return StartFactory(regionIndex, goodId, ref left); }
+
+    /// <summary>着工の本体（着工の口の全てがここを通る）。left＝使える余り（着工の並びは 1 回だけ出して、始めた分を引きながら渡す）。</summary>
+    internal bool StartFactory(int regionIndex, int goodId, ref double left)
     {
         if (regionIndex < 0 || regionIndex >= Regions.Count) return false;
         if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;   // 役務（学校・病院・役所・労働）は工場として建てられない
@@ -1449,11 +1452,6 @@ public sealed class World
     {
         // 束の数と値段は着工の余り（StateBuild）と同じ 1 本を読む。
         // 掛ける順は旧と同じ（満額の束の数×採算率×束の値段×ρ）＝ビットは動かない。
-        //
-        // この関数の行の数は変えない（下の Transfer の行を鍵にする計器の表のため）。
-        //
-        //
-        //
         var (units, cpuNow) = StateBuild.MaterialPerMonth(r, p.GoodId, c);
         double u = units * ConstructionAfford(r, c);   // AccumulateFactoryBuild の u と同じ式
         double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比

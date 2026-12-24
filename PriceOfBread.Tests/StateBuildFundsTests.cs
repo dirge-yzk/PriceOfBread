@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>国営の工場は借りてまで建てない（設計 D:/PoB_work/spare_1205/root1224_treasurydrain.md §11）。使える余り＝国庫−工事中の全ての工事の残りの払い。1 回の工事は払いの総額が余りに収まる時だけ満額で始める・足りない月は点数の高い順。
+/// <summary>国営の工場は、着工の月に払いの総額が在る工事だけを始める（設計 D:/PoB_work/spare_1205/root1224_treasurydrain.md §11）。使える余り＝国庫−工事中の全ての工事の残りの払い。1 回の工事は払いの総額が余りに収まる時だけ満額で始める・足りない月は点数の高い順。
 /// 盤面は試験の中で置き、期待は試験が自分の式で数える：1 棟の払い＝(1−素材の割合)×費用＋素材の割合×費用×束の今の値段÷参照。</summary>
 public class StateBuildFundsTests
 {
@@ -20,7 +20,7 @@ public class StateBuildFundsTests
     private static void Near(double want, double got, string what) => Assert.True(Math.Abs(got - want) <= 1e-9 * Math.Max(1.0, Math.Abs(want)), $"{what}：{got} は {want} のはず");
 
     /// <summary>着工できる工場 3 つ（a＝1 棟不足・b＝半棟不足・c＝残り 100 日の満額の工事中）だけに国営の意志がある世界。a と b は別の州で、費用も違う。</summary>
-    private static (World w, int ra, Producer a, int rb, Producer b, int rc, Producer c) Board(int swap = 0)
+    internal static (World w, int ra, Producer a, int rb, Producer b, int rc, Producer c) Board(int swap = 0)
     {
         var sim = FactorySlotLinkTests.Make(); sim.Run(1); var w = sim.World;
         w.LastAdminClaimPerMonth = new MoneyPerMonth(100); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
