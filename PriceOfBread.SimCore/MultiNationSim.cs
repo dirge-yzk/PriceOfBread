@@ -1185,6 +1185,7 @@ public sealed class MultiNationSim
             var w = sim.World;
             double natPop = 0; foreach (var (_, p) in w.AllPopsWithRegion()) natPop += p.Size;
             if (natPop <= 1e-9) continue;
+            double unitCost = _coef.PortBuildCostPerUnit * w.CostPriceLevel;   // 容量 1 単位の建設費（名目）＝物価 1 の時の額×自己費用の物価水準
             double natThr = w.PortThroughputTotal();   // natThr〔履歴 MultiNationSim.cs#133〕
             foreach (var r in w.Regions)
             {
@@ -1194,7 +1195,7 @@ public sealed class MultiNationSim
                 // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
                 if (!PortInvestorGate(w, r, _coef, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
+                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, unitCost, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
                 double cCap = PortInvestorQuarter(ip, _coef);          // 資本家ルート
                 double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
                 double invest = cCap + cState;
@@ -1204,8 +1205,8 @@ public sealed class MultiNationSim
                 double paidCap = InternationalMarket.PaySales((w, [ip]), r, Catalog.LaborId, cCap, w);
                 double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);
                 invest = paidCap + paidState;
-                r.PortCapacity += invest / _coef.PortBuildCostPerUnit;
-                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
+                r.PortCapacity += invest / unitCost;
+                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / unitCost); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
             }
         }
     }
@@ -1600,7 +1601,7 @@ public sealed class MultiNationSim
                 // ⚠1人あたり実費＝基礎費 ×（相手が豊かなほどの割増）×（遠いほどの割増）
                 double premium = 1.0 + System.Math.Max(0, srcO - dstO) / System.Math.Max(1e-9, _coef.RecruitPremiumScale);
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
-                double perHead = _coef.RecruitCostPerHead * premium;
+                double perHead = _coef.RecruitCostPerHead * dst.CostPriceLevel * premium;   // 基礎費は物価 1 の時の額＝受け入れる国の自己費用の物価水準で名目へ
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
                 double heads = System.Math.Min(paidBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;
