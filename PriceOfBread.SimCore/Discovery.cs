@@ -460,7 +460,9 @@ public static class Discovery
         if (w.SelfPower is { } sp)
         {
             landPress = ThreatRatio(sp.NeedLand, ArmyShape.LandPotential(sp));
-            seaPress = ThreatRatio(sp.NeedSea, sp.NavalPower);
+            bool port = false;
+            foreach (var r in w.Regions) if (r.IsPort) { port = true; break; }
+            seaPress = port ? ThreatRatio(sp.NeedSea, sp.NavalPower) : 0;   // 港の無い国は艦を発注できない（EconomyStep.FleetOrder と同じ門）＝海の兵器を要らない
         }
         double popSum = 0, workerMilSum = 0, colonialPop = 0, milSum = 0;
         foreach (var r in w.Regions)

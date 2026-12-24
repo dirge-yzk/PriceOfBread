@@ -75,6 +75,25 @@ public class WeaponNeedRatioTests
         foreach (var name in Land.Concat(Sea)) Assert.Equal(0.0, none[Row(name)].Need);
     }
 
+    /// <summary>港が 1 つも無い国は艦を発注できない＝海の必要量が正で海軍力が 0 でも、海の 2 行の必要性は 0（陸と空の 4 行は動かない）。
+    /// 港を 1 つ戻すと飽和の端の 70。港を見ない式では 70 で赤。</summary>
+    [Fact]
+    public void 港の無い国は海の兵器の必要性が立たない()
+    {
+        var (_, w, p) = Uk();
+        p.FleetGauge = 0;
+        Assert.True(p.NavalPower == 0 && ArmyShape.LandPotential(p) > 0, "前提が崩れた：海軍力が 0 でないか、陸の力が無い");
+        p.NeedSea = 2.0; p.NeedLand = ArmyShape.LandPotential(p);
+        var port = w.Regions.Find(r => r.IsPort) ?? throw new Xunit.Sdk.XunitException("前提が崩れた：港の州が無い");
+        foreach (var r in w.Regions) r.IsPort = false;
+        var none = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
+        foreach (var name in Sea) Assert.Equal(0.0, none[Row(name)].Need);
+        foreach (var name in Land) Assert.Equal(40.0, none[Row(name)].Need, 9);
+        port.IsPort = true;
+        var one = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
+        foreach (var name in Sea) Assert.Equal(Discovery.TermMax, one[Row(name)].Need);
+    }
+
     /// <summary>時計の段が 0 の年代は、自国の力が 0（必要性が端の 70）でも、伝わりが無ければ 1 行も開かない＝前に比の形を退けた訳（弱い国が 1830 年代に開く）が戻らない。
     /// 対照：同じ盤で時計だけを開けると機関銃が開く。</summary>
     [Fact]
