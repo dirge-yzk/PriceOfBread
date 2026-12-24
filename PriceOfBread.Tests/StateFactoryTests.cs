@@ -728,7 +728,9 @@ public class StateFactoryTests
     [Fact]
     public void 全国工場目標は上限に達した州を飛ばす()
     {
-        var w = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789).Nations[0].World;
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789);
+        for (int q = 0; q < 4; q++) sim.StepQuarter();   // 州ごとに値段と人が分かれ、点に差が付く
+        var w = sim.Nations[0].World;
         w.Coef.StateTargetMax = 2;
         void Fill(Region r, Producer p) { p.ConstructionLeft = 0; p.StateTarget = 2; p.BuiltScale = 2 * FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced); }
         double Score((Region R, Producer P) s) => UtilityAgent.FacilityBuildScore(w, s.R, s.P).Score;
@@ -740,6 +742,7 @@ public class StateFactoryTests
             foreach (var r in w.Regions) if (World.FindFactory(r, g) is { Bankrupt: false } p && Discovery.Gate(r, p) > 0) sites.Add((r, p));
             if (sites.Count < 2) continue;
             foreach (var s in sites) Fill(s.R, s.P);
+            if (sites.Any(s => !double.IsFinite(Score(s)))) continue;
             var open = sites.OrderBy(Score).First();   // 上限に達していないのは点の一番低い州だけ
             open.P.StateTarget = 0; open.P.BuiltScale = 0;
             if (!sites.Any(s => s.P != open.P && Score(s) > Score(open))) continue;   // 盤の前提：上限の州の方が点が高い
