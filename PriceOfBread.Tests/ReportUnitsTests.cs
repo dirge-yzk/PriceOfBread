@@ -102,5 +102,17 @@ public class ReportUnitsTests
         Assert.Equal(2, FiscalTables.GdpRank(sim, big)); Assert.Equal(1, FiscalTables.GdpRank(sim, small));
     }
 
+    [Fact]
+    public void 成績表の貿易の比は為替で割って自国の通貨のGDPと比べる()
+    {
+        var w = Alone(NationConfig.Britain());
+        double gdp = w.NominalGdpPerMonth.Value;
+        Assert.True(gdp > 1.0, "前提が崩れた：名目 GDP が 1 以下");
+        w.ExportsByGood = new double[Catalog.Goods.Length]; w.ImportsByGood = new double[Catalog.Goods.Length];
+        w.ExportsByGood[0] = 0.03 * gdp; w.ImportsByGood[1] = 0.05 * gdp;   // 金建てで 0.08×GDP
+        w.ExchangeRate = 1.0; Near(0.08, SelfPlayMatch.TradeOverGdp(w));
+        w.ExchangeRate = 0.8; Near(0.10, SelfPlayMatch.TradeOverGdp(w));
+    }
+
     // ここから下に足す
 }
