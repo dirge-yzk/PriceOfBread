@@ -234,7 +234,7 @@ public class CriminalVesselTests
             src.EarnedPerMonth = src.LastEarnedPerMonth = new MoneyPerMonth(1.0);
             double s0 = crim.Size;
             double vac = 0;
-            object?[] args = [r, w, 1.0, 1.0, src, 0, 50.0, 1.0, 0.0, w.Coef, vac, forced];
+            object?[] args = [r, w, 1.0, src, 0, 50.0, 1.0, 0.0, w.Coef, vac, forced];
             typeof(Meritocracy).GetMethod("RouteViaPool", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, args);
             return crim.Size - s0;
         }

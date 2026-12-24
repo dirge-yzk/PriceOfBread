@@ -55,9 +55,9 @@ public class SoldierVacancyFromZeroTests
     static (double Gain, double VacUsed, double PopDiff, double OtherGain) Route(Board b, double flow, double vac)
     {
         double s0 = b.Soldier.Size, o0 = b.Other?.Size ?? 0, pop0 = b.R.SumPopulation();
-        object[] args = [b.R, b.W, 0.5, 1.0, b.Farm, 0, flow, 1.0, 1.0, b.C, vac, false];
+        object[] args = [b.R, b.W, 1.0, b.Farm, 0, flow, 1.0, 1.0, b.C, vac, false];
         RouteViaPoolM.Invoke(null, args);
-        return (b.Soldier.Size - s0, vac - (double)args[10], b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
+        return (b.Soldier.Size - s0, vac - (double)args[9], b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
     }
 
     [Fact]
