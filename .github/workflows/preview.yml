@@ -1,0 +1,182 @@
+# 15 回目の腕（2 本×種 2 組・計測だけ＝コードは変えない）。base＝main の 313ecfa3c（基線 m2246）／panic0＝同じ 313ecfa3c を POB_COEF の PanicBuyWeight=0 で走らせる（棚が目標の 1/4 を切ると主食を最大 1.5 倍欲しがる〈買い占めの倍〉を外す）。〈AI の推奨・確認待ち〉。
+# 設計＝D:/PoB_work/spare_1205/root1224_staple2.md §7。予言と止める線は走りの前に固定した D:/PoB_work/spare_1205/root1224_arms15_panic0.md。読みは D:/PoB_work/preview_1223/arms15_read.py。
+# 313ecfa3c は origin/main の中に在る＝腕の枝の push は要らない（sha を直に取り出す）。pv/arms15 だけを push する（pushpv.sh arms15 313ecfa3c arms15.yml）。.github は枝 pv/arms15 にだけ置く。
+# 走る長さ＝全長 668 四半期（1783〜1950 年）。§7 は 1860 年からの値段・1900〜50 年の足りない食・1900 年のパンを読むので、524 四半期（1913 年まで）では読めない。
+# panic0 の腕は、種 1 だけをもう 1 回走らせ、選んだ表を 1 バイトずつ比べる（決定論の線）。
+# 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に置く。種 1〜10 だけで判じ、種 11〜20 は数を並べる。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, coef: "", q: 668, s0: 1, n: 10, twice: 0}
+          - {name: panic0, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, coef: "PanicBuyWeight=0", q: 668, s0: 1, n: 10, twice: 1}
+          - {name: base_11, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, coef: "", q: 668, s0: 11, n: 10, twice: 0}
+          - {name: panic0_11, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, coef: "PanicBuyWeight=0", q: 668, s0: 11, n: 10, twice: 0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          COEF: ${{ matrix.coef }}
+          Q: ${{ matrix.q }}
+          S0: ${{ matrix.s0 }}
+          N: ${{ matrix.n }}
+          TWICE: ${{ matrix.twice }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=f2_s,f2c_s,fd_s,pstaple_s,satneeds_s,clsflow_s,nation_s,nationgood_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch $N - 4 $S0 $Q) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF q=$Q"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
+          cp b.txt res/${NAME}_b.txt   # 成績表の全文（破綻・異常・行き詰まり・係数の名乗りの行を読む）
+          python3 - ins rd > trim.txt 2>&1 <<'TRIM' || { echo "細い表が書けないか、行が欠けた"; tail -5 trim.txt; } > res/${NAME}_error.txt
+          # 計器の表から arms15_read.py が読む行と列だけを写す（値は 1 桁も丸めない。cls・fdx・good・world だけは和）。python3 trim.py 元の場所 先の場所
+          #  国は開幕の 9 か国を通し番号（nationUid）で追い、開幕の名で書く（改名しても同じ国として読む。消えた国は行が無くなる）
+          #  f2＝9 か国×四半期（食の必要・買った量・2 回目の量・足りない量・安い 3 財の値段の動き・記した量の超え） ／ sat＝9 か国×四半期の日用品の充足 ／ pst＝9 か国の州×10 年ごとの主食 5 財の値段と棚 ／ f2c＝9 か国×階級×10 年ごとの食の量
+          #  cls＝9 か国×階級×年の人数の和（4 四半期）と飢えの死の和 ／ fdx＝9 か国×年の、1 回目に欲しがった主食の量が市場の必要を超えた州の数と量（四半期の最後の月。買い占めの倍が在れば正・外せば 0）
+          #  world＝四半期ごとの全ての国の実質 GDP の和と国の数 ／ self＝種ごとの全ての国の dblSelfN・dblSelfExcess の和 ／ bad＝種×表×列ごとの、全ての国の行の数・数でない値の数・そのうち計器の割り算の相手が 0 で出た物の数（写す列と和に使う列の全部） ／ good＝9 か国とほか×10 年ごとのパンの輸入と輸入の額
+          import collections, csv, glob, math, os, re, sys
+          A, B = sys.argv[1:3]; os.makedirs(B, exist_ok=True); NINE = '清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ'.split(',')
+          def rows(t, s):
+              with open(f'{A}/{t}_s{s}.tsv', encoding='utf-8-sig', newline='') as f:
+                  r = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE); h = next(r); k = {c: i for i, c in enumerate(h)}
+                  for x in r:
+                      if len(x) != len(h): raise SystemExit(f'{t}_s{s} の行の列の数が違う')
+                      yield lambda c, x=x: x[k[c]]
+          fin = math.isfinite
+          def F(x):
+              try: return float(x)
+              except ValueError: return math.nan
+          S = lambda v: math.fsum(v) if all(map(fin, v)) else math.nan   # 1 つでも数でなければ、和も数でない値にする（黙って抜かない）
+          W = {t: open(f'{B}/{t}.tsv', 'w', encoding='utf-8', newline='\n') for t in 'f2 sat pst f2c cls fdx world self bad good'.split()}
+          def put(t, *v): W[t].write('\t'.join(x if isinstance(x, str) else repr(x) for x in v) + '\n')
+          C = {'f2': 'marketNeedQty popBoughtQty got2Qty unmetFoodQty regionMonthN cheapSwitchN absDlnPxVegPotMaize allPopK belowCheapPopK dblSelfN dblSelfExcess'.split(), 'sat': ['popK', 'dailyFill'],
+               'pst': ['popK'] + [g + x for g in ('bread', 'rice', 'vegetable', 'potato', 'maize') for x in ('Price', 'StockOverTarget')], 'f2c': ['popK'] + ['qty_' + g for g in 'パン 米 野菜 ジャガイモ トウモロコシ 加工肉 干物 缶詰'.split()],
+               'nation': ['realGdpPerYear'], 'cls': ['sizeK', 'deathsFamineK'], 'fd': ['marketNeedPerMonth', 'desiredPerMonth'], 'good': ['crossImportQty', 'demandQty', 'crossImportValue', 'crossExportValue']}
+          put('f2', 's', 'q', 'y', 'nation', *C['f2']); put('sat', 's', 'q', 'y', 'nation', *C['sat']); put('pst', 's', 'y', 'nation', 'region', *C['pst']); put('f2c', 's', 'y', 'nation', 'className', *C['f2c'])
+          put('cls', 's', 'y', 'nation', 'className', 'sizeK', 'deathsFamineK'); put('fdx', 's', 'y', 'nation', 'rows', 'overN', 'overQty', 'needQty', 'wantQty'); put('world', 's', 'q', 'y', 'nations', 'realGdp')
+          put('self', 's', 'rows', 'selfN', 'selfExcess'); put('bad', 's', 'table', 'col', 'rows', 'badN', 'zeroN'); put('good', 's', 'y', 'nation', 'breadImport', 'breadDemand', 'breadImportValue', 'importValue', 'tradeValue')
+          lost = []
+          for s in sorted((re.search(r'_s(\d+)\.tsv$', p).group(1) for p in glob.glob(f'{A}/nation_s*.tsv')), key=int):
+              uid, at, wq, last, bad, raw, got = {}, {}, {}, {}, collections.Counter(), collections.defaultdict(set), collections.defaultdict(set)
+              def see(t, g):   # 写す列の値を数える（全ての国の行）
+                  bad[t, ''] += 1
+                  for c in C[t]:
+                      if fin(F(g(c))): continue
+                      # 計器の決まりで nan になる 2 つ：棚÷目標は目標が 0 の州（値段は在る）・日用品の充足は欲しがる量が 0 の国。どちらも壊れではない
+                      z = g(c) == 'nan' and (c.endswith('StockOverTarget') and fin(F(g(c.replace('StockOverTarget', 'Price')))) or c == 'dailyFill' and F(g('dailyTotal')) == 0)
+                      bad[t, c, 'zero' if z else 'bad'] += 1
+              for g in rows('nation', s):
+                  q = int(g('quarter')); see('nation', g)
+                  if q == 0 and g('nation') in NINE: uid[g('nationUid')] = g('nation')
+                  if g('nationUid') in uid:
+                      at[q, g('nation')] = uid[g('nationUid')]
+                      if q % 4 == 3: last[g('year'), g('nation')] = uid[g('nationUid')]   # 10 年ごとの表は、年の札が進む四半期（3・7・…・667）に書かれる。札は計算せず表の year を使う
+                  w = wq.setdefault(q, [g('year'), 0, []]); w[1] += 1; w[2].append(F(g('realGdpPerYear')))
+              assert len(uid) == 9, uid
+              for q, (y, n, v) in sorted(wq.items()): put('world', s, str(q), y, n, S(v))
+              nr, sn, se = 0, [], []
+              for g in rows('f2', s):
+                  nr += 1; see('f2', g); sn.append(F(g('dblSelfN'))); se.append(F(g('dblSelfExcess'))); o = at.get((int(g('q')), g('nation')))
+                  if o: put('f2', s, g('q'), g('year'), o, *(g(c) for c in C['f2']))
+              for g in rows('satneeds', s):
+                  see('sat', g); o = at.get((int(g('q')), g('nation')))
+                  if o: put('sat', s, g('q'), g('year'), o, *(g(c) for c in C['sat']))
+              for g in rows('pstaple', s):
+                  see('pst', g); raw['pst'].add(g('year')); o = last.get((g('year'), g('nation')))
+                  if o: got['pst'].add(g('year')); put('pst', s, g('year'), o, g('region'), *(g(c) for c in C['pst']))
+              for g in rows('f2c', s):
+                  see('f2c', g); raw['f2c'].add(g('year')); o = last.get((g('year'), g('nation')))
+                  if o: got['f2c'].add(g('year')); put('f2c', s, g('year'), o, g('className'), *(g(c) for c in C['f2c']))
+              K = collections.defaultdict(lambda: ([], []))
+              for g in rows('clsflow', s):
+                  if g('phase') != '0' or int(g('quarter')) < 0: continue
+                  see('cls', g); a, b = F(g('sizeK')), F(g('deathsFamineK')); o = at.get((int(g('quarter')), g('nation')))
+                  if o: v = K[g('year'), o, g('className')]; v[0].append(a); v[1].append(b)
+              for k, (a, b) in sorted(K.items()): put('cls', s, *k, S(a), S(b))
+              D = collections.defaultdict(lambda: [0, 0, [], [], []])
+              for g in rows('fd', s):
+                  see('fd', g); o = at.get((int(g('quarter')), g('nation')))
+                  if not o: continue
+                  m, d = F(g('marketNeedPerMonth')), F(g('desiredPerMonth')); v = D[g('year'), o]; v[0] += 1; v[3].append(m); v[4].append(d)
+                  if d - m > 1e-6 * max(m, 1e-3): v[1] += 1; v[2].append(d - m)   # 表の値は 10 桁＝丸めより大きい超えだけ
+              for k, v in sorted(D.items()): put('fdx', s, *k, v[0], v[1], *(S(x) for x in v[2:]))
+              put('self', s, nr, S(sn), S(se))
+              G = collections.defaultdict(lambda: [[] for _ in range(5)])
+              for g in rows('nationgood', s):
+                  see('good', g); o = last.get((g('year'), g('nation')), 'ほか'); raw['good'].add(g('year')); v = G[g('year'), o]; i, e = F(g('crossImportValue')), F(g('crossExportValue')); v[3].append(i); v[4].append(i + e)
+                  if o != 'ほか': got['good'].add(g('year'))
+                  if g('good') == 'パン': v[0].append(F(g('crossImportQty'))); v[1].append(F(g('demandQty'))); v[2].append(i)
+              for k, v in sorted(G.items()): put('good', s, *k, *(S(x) for x in v))
+              for t in C:
+                  for c in C[t]: put('bad', s, t, c, bad[t, ''], bad[t, c, 'bad'], bad[t, c, 'zero'])
+              lost += [f'種 {s} {t} 9 か国の行の無い年 {sorted(raw[t] - got[t])}' for t in raw if raw[t] != got[t]]   # 国の引き当てが外れると、年がまるごと落ちる
+          [f.close() for f in W.values()]
+          if lost: raise SystemExit('\n'.join(lost))
+          TRIM
+          echo "seeds=$(tail -n +2 rd/self.tsv | wc -l)" >> res/${NAME}_info.txt
+          tar czf res/${NAME}_rd.tgz -C rd . && rm -rf rd
+          if [ "$TWICE" = 1 ]; then   # 同じ種の 2 回目
+            mkdir -p two; (cd PriceOfBread.Runner && POB_INSTRUMENTS=$PWD/../two dotnet run -c Release --no-build -- selfplay-batch 1 - 1 $S0 $Q) > two.txt 2>&1 || true
+            for t in ${POB_INSTRUMENTS_TABLES//,/ }; do if cmp ins/$t$S0.tsv two/$t$S0.tsv > cmp.txt 2>&1; then echo "$t 同じ $(wc -l < two/$t$S0.tsv) 行"; else echo "$t 違う $(cat cmp.txt)"; fi; done > res/${NAME}_twice.txt
+          fi
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
