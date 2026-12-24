@@ -619,7 +619,7 @@ public sealed class World
     // 書き手＝Politics.ConcedeToRevolt（次の譲歩は上書き）。〔履歴 World.cs#108〕
     public int PendingRevoltDemand;
     public double PendingRevoltDemandPos;
-    public int PendingRevoltRegion;   // 一揆の州（Region.Id）＝法が動いた時点で緩和を掛ける相手（Politics.Step 先頭・譲歩が鎮めるのは施行の時点）。
+    public Region? PendingRevoltSite;   // 一揆の州（州への参照＝遷都で番号が替わっても同じ州・州を失えば Regions に居ない）＝法が動いた時点で緩和を掛ける相手（Politics.Step 先頭・譲歩が鎮めるのは施行の時点）。
     public double DefeatShock { get; internal set; }   // 決定的敗北のショック（0..1・四半期減衰）。Politics で正統性を一時的に大きく削り「敗戦→革命」を駆動。較正は0（多国限定）＝中立
     // CrownParliament.Step（Politics.Step末尾）が毎四半期導出・更新。〔履歴 World.cs#109〕
     public double ParliamentControl { get; internal set; } = -1;   // 議会統制力∈[0,1]＝大臣責任・予算権の強度（franchise=Suffrageと独立の第2議会軸。プロイセン/明治＝「広いfranchise×低い統制力」を将来表現する軸）。-1=未捕捉（初回に政体由来の観測値で初期化→以後EMA＝経路依存の準備）
