@@ -329,8 +329,7 @@ public class PopScanTests
         Assert.True(Expect() > 0, "前提が崩れた：闘争度が 0");
         Assert.Equal(Bits(Expect()), Bits(e1.MassMilitancy(w)));
         Assert.Equal(Bits(Expect()), Bits(e1.MassMilitancy(w)));   // 2 回目も同じ
-        double thr = w.Coef.RiotMilitancyThreshold;
-        double oldUnion = w.Coef.LaborMilitancyConcession * Math.Max(0, Expect() - thr);
+        double oldUnion = Expect() * w.Coef.LaborMilitancyConcession;
         Assert.Equal(Bits(-0.5 + oldUnion), Bits(PolicyPreferences.Pref(PolicyAxis.LaborUnion, 0, e1, w)));
         Assert.Equal(Bits(1.0 - oldUnion), Bits(PolicyPreferences.Pref(PolicyAxis.ShorterHours, 1, e1, w)));
         double oldThreat = Expect() * w.Coef.SuffrageConcession;

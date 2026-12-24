@@ -306,11 +306,11 @@ public static class PolicyPreferences
             case PolicyAxis.CornLaws:
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (trad ? 0 : 1.0);
             case PolicyAxis.LaborUnion:
-                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double unionConc = e.MassMilitancy(w) * w.Coef.LaborMilitancyConcession;
                 return mass ? 1.0 : -0.5 + unionConc;
             case PolicyAxis.ShorterHours:
             case PolicyAxis.ChildLabor:
-                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double hoursConc = e.MassMilitancy(w) * w.Coef.LaborMilitancyConcession;
                 return mass ? -1.0 : modern ? 1.0 - hoursConc : 0;
             case PolicyAxis.Coercion:
             case PolicyAxis.ConscriptionLaw:
