@@ -1600,7 +1600,7 @@ public sealed class MultiNationSim
                 // ⚠1人あたり実費＝基礎費 ×（相手が豊かなほどの割増）×（遠いほどの割増）
                 double premium = 1.0 + System.Math.Max(0, srcO - dstO) / System.Math.Max(1e-9, _coef.RecruitPremiumScale);
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
-                double perHead = _coef.RecruitCostPerHead * premium;
+                double perHead = _coef.RecruitCostPerHead * dst.CostPriceLevel * premium;   // 基礎費は物価 1 の時の額＝受け入れる国の自己費用の物価水準で名目へ
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
                 double heads = System.Math.Min(paidBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;

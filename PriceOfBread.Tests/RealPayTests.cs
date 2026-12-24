@@ -1,3 +1,4 @@
+using System.Reflection;
 using PriceOfBread.SimCore;
 using PriceOfBread.SimCore.Display;
 using Xunit;
@@ -70,5 +71,48 @@ public class RealPayTests
         Near(2e-6 * price * old, w.LastPensionCostPerMonth.Value, "年金の請求");
         Near(w.LastWelfareCostPerMonth.Value, welShown, "予算表の社会保障");
         Near(w.LastPensionCostPerMonth.Value, penShown, "予算表の年金");
+    }
+
+    // ===== 技師の招聘 =====
+
+    static MultiNationSim Board(params string[] names)
+    {
+        var sim = new MultiNationSim([.. names.Select(WorldData.ByName)], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+        sim.Diplomacy.Log.Enabled = false;
+        sim.StepQuarter();
+        return sim;
+    }
+
+    static void Invoke(MultiNationSim sim, string name)
+        => typeof(MultiNationSim).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(sim, null);
+
+    static double Spec(World w) => w.AllPops().Where(p => p.ClassId is PopClass.Engineer or PopClass.Researcher).Sum(p => p.Size);
+
+    /// <summary>受け入れる国の物価と予算が同じ倍率で動いても、呼べる人数は同じ（人数＝予算÷1 人の費用で決まる小さな予算）。払う額は予算のまま。
+    /// 物価だけ 2 倍なら人数は半分。⚠突然変異「物価を掛けない」「送り出す国の物価を掛ける」で赤。</summary>
+    [Fact]
+    public void 招聘の人数は物価に依らず_物価だけが倍なら半分()
+    {
+        (double Heads, double Paid) Run(double price, double budget)
+        {
+            var sim = Board("イギリス", "フランス", "アメリカ", "プロイセン", "ロシア", "スペイン");
+            foreach (var n in sim.Nations) { n.World.RecruitBudget = 0; n.World.CostPriceLevel = 3.0; }   // 他の国の物価は読まない
+            var dst = sim.Nations[4].World;
+            dst.CostPriceLevel = price; dst.FiscalFundingRatio = new Share(1.0);
+            foreach (var r in dst.Regions) r.Markets[Catalog.AdvLaborId].LastShortage = 0;
+            dst.Regions.First(r => r.PopOf(PopClass.Engineer) is not null && double.IsFinite(Territory.Opportunity(r, sim.Coef))).Markets[Catalog.AdvLaborId].LastShortage = 5.0;
+            dst.RecruitBudget = budget;
+            double h0 = Spec(dst), t0 = dst.Treasury.Value;
+            Invoke(sim, "RecruitSpecialists");
+            return (Spec(dst) - h0, t0 - dst.Treasury.Value);
+        }
+        var one = Run(1.0, 1.0); var both = Run(2.0, 2.0); var priceOnly = Run(2.0, 1.0);
+        Assert.True(one.Heads > 0 && one.Paid > 0, $"前提が崩れた：招聘が起きない（{one}）");
+        void Close(double want, double got, string what) => Assert.True(Math.Abs(got - want) <= 1e-6 * want, $"{what}：{got:R}（期待 {want:R}）");   // 国庫と人口の大きさの丸めの幅
+        Close(1.0, one.Paid, "払った額");
+        Close(one.Heads, both.Heads, "物価と予算を倍にした人数");
+        Close(2.0, both.Paid, "物価と予算を倍にした払い");
+        Close(0.5 * one.Heads, priceOnly.Heads, "物価だけを倍にした人数");
     }
 }
