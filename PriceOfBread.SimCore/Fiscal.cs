@@ -64,16 +64,8 @@ public static class Fiscal
         if (landSales is not null) LandSale.Resolve(w, c, pops, landSales);
 
 
-        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
-        w.GovAvgCouponPerYear = (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
-        double interest = InterestClaim(w, w.GovAvgCouponPerYear);   // 請求の 3 つの式（利払い・福祉・年金）はこのファイルの末尾の 1 本ずつ＝予算の表の予測（FiscalTables.Budget）と同じ関数
-
-
-        // 下の 2 つは、払った利払いを対外と国内に分ける所が読む（空の行は [CallerLineNumber] の鍵を動かさないため）
-        double goldDebtBurden = GoldDebtBurdenOf(w);
-
-        double foreignShare = ForeignDebtShare(w);
-
+        w.GovAvgCouponPerYear = CouponAfterRollover(w, c);
+        var (interest, goldDebtBurden, foreignShare) = InterestClaim(w, w.GovAvgCouponPerYear);
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
@@ -209,34 +201,34 @@ public static class Fiscal
         if (w.SocialSecurity > 1e-9)
         {
             var masses = new List<Pop>();
-            foreach (var p in pops) if (OnWelfare(p)) masses.Add(p);
-
-
-            double welfareClaim = WelfareClaim(w, w.SocialSecurity);
+            foreach (var p in pops) if (!p.Closed && !p.IsModernElite) masses.Add(p);
+            double massSize = 0; foreach (var p in masses) massSize += p.Size;
+            double welfareReq = c.WelfareCostRatePerMonth * w.SocialSecurity * massSize;
+            double welfareClaim = Math.Min(welfareReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
             double welfareCost = welfareClaim * payRate;
             w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim);
             World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);
         }
         else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
 
-
-        if (w.SocialSecurityLaw == SocialSecurityLaw.Pension)
+        double pensionLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
+        if (pensionLevel > 1e-9)
         {
-            // (1575) S06-096 年金の受け手の一覧と重みを 1 つの環で作る（州の順に足す）。請求の分母（高齢の人口の和）は PensionClaim が数える
+            // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）
             var elderly = new List<Pop>(); var elderW = new List<double>();
-            double elderSize = 0, reachW = 0;
+            double oldSize = 0, elderSize = 0, reachW = 0;
             foreach (var rg in w.Regions)
             {
                 double reach = Politics.RuleReach(rg);
                 foreach (var p in rg.Pops)
                 {
                     double os = p.AgeShare(60, double.PositiveInfinity);
-
+                    oldSize += p.Size * os;
                     if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
                 }
             }
-
-            double pensionClaim = PensionClaim(w, w.SocialSecurityLaw);
+            double pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
+            double pensionClaim = Math.Min(pensionReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
             double pensionCost = pensionClaim * payRate;
             w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
             if (pensionCost > 0)
@@ -288,6 +280,25 @@ public static class Fiscal
 
     internal static double AdminDistanceMulOfKm(double km, double decay)
         => km > 0 && double.IsFinite(km) ? 1.0 + decay * km / Diplomacy.DistanceNormKm : 1.0;
+
+    /// <summary>国債の利払いの月の請求＝残高×利率÷12。銀本位の国の外債は、銀が安い分だけ重い（<see cref="GoldDebtBurden"/>）。本体の決算と予算表の予測が同じ 1 本を読む。</summary>
+    internal static (double Interest, double GoldBurden, double ForeignShare) InterestClaim(World w, RatePerYear coupon)
+    {
+        double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * coupon.Value);
+        double burden = 1.0;
+        if (w.MonetaryLaw == MonetaryStandardLaw.Silver && w.WorldSilverPrice > 1e-9)
+            burden = GoldDebtBurden(Catalog.RefPrices[Catalog.SilverId], w.WorldSilverPrice);
+        double foreignShare = w.GovDebt.Value > 1e-9 ? PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt) : 0;
+        if (burden > 1.0) interest *= 1.0 + foreignShare * (burden - 1.0);
+        return (interest, burden, foreignShare);
+    }
+
+    /// <summary>今月の借り換えの後の国債の平均の利率＝今の平均を、借り換えの割合だけ市場金利へ寄せた率。本体の利払いと予算表の予測が同じ 1 本を読む。</summary>
+    internal static RatePerYear CouponAfterRollover(World w, Coefficients c)
+    {
+        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
+        return (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
+    }
 
     public static double AdminDistanceMean(World w)
     {
@@ -530,46 +541,4 @@ public static class Fiscal
             foreach (var p in r.Pops)
                 p.BondHoldings += dom * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : (size > 0 ? p.Size / size : 0));
     }
-
-    // ===== 国庫の月の請求の式（本体の Step と予算の表の予測が同じ関数を呼ぶ。式を書き写さない＝FiscalClaimSingleSourceTests） =====
-
-    /// <summary>国債の利払いの月の請求＝残高×<paramref name="coupon"/>（今までの国債の平均の利率。新しい国債の金利ではない）。銀本位の国は、対外の分だけ銀の値下がりの割増が付く。</summary>
-    internal static double InterestClaim(World w, RatePerYear coupon)
-    {
-        double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * coupon.Value);
-        double burden = GoldDebtBurdenOf(w);
-        if (burden > 1.0) interest *= 1.0 + ForeignDebtShare(w) * (burden - 1.0);
-        return interest;
-    }
-
-    /// <summary>金建ての国債の銀での負担の倍率（銀本位の国だけ・ほかの国は 1）。</summary>
-    private static double GoldDebtBurdenOf(World w)
-        => w.MonetaryLaw == MonetaryStandardLaw.Silver && w.WorldSilverPrice > 1e-9 ? GoldDebtBurden(Catalog.RefPrices[Catalog.SilverId], w.WorldSilverPrice) : 1.0;
-
-    /// <summary>国債のうち対外の割合。</summary>
-    private static double ForeignDebtShare(World w)
-        => w.GovDebt.Value > 1e-9 ? PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt) : 0;
-
-    /// <summary>福祉の受け手か（本体の配り先と請求の人数が同じ述語を読む）。</summary>
-    private static bool OnWelfare(Pop p) => !p.Closed && !p.IsModernElite;
-
-    /// <summary>福祉の月の請求。<paramref name="stage"/>＝社会保障の段の値（0〜1）。上限は福祉に回せる歳入の残り。</summary>
-    internal static double WelfareClaim(World w, double stage)
-    {
-        double massSize = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (OnWelfare(p)) massSize += p.Size;
-        return Math.Min(w.Coef.WelfareCostRatePerMonth * stage * massSize, SocialClaimRoom(w));
-    }
-
-    /// <summary>年金の月の請求。<paramref name="law"/>＝社会保障の法の段（年金の段の時だけ立つ）。受け手は 60 歳以上。</summary>
-    internal static double PensionClaim(World w, SocialSecurityLaw law)
-    {
-        if (law != SocialSecurityLaw.Pension) return 0;
-        double oldSize = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) oldSize += p.Size * p.AgeShare(60, double.PositiveInfinity);
-        return Math.Min(w.Coef.PensionCostRatePerMonth * oldSize, SocialClaimRoom(w));
-    }
-
-    /// <summary>福祉と年金それぞれの請求の上の端（福祉に回せる歳入の残り）。</summary>
-    private static double SocialClaimRoom(World w) => (w.Coef.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
 }
