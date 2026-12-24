@@ -1,3 +1,4 @@
+# (2261) 採った後に既定を基線 m2261 へ直した（NGB＝ng2261_20261225:m2261M・RMD＝measurements/m2261_20261225〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2261/base_ins・S11 の基準の生は D:/PoB_work/keep_2261/a11・S11 の表の名簿は measurements/m2261_20261225/s11_tables.txt）。どちらも同じ木 52ca937d1＝次の回は RMD を渡さなくてよい。段 bb_read と fm_read はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（fm_read の止める線の値は m2246 から引いた固定の数・人頭税の行は〈基準は旧い式〉と読むので、基準が m2261 の回では請求×物価の行を使わない）。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2261) 合流（波350）の読み手（m2256/read_m2256.sh の写し・この回の M と S11 は m2256 の既定で回す＝RMD は渡さない）。変えた所：前の線の段 na_first を CHECKUP=1 の並びへ移し、この回の挙動の線の段を並びの頭へ足した＝bb_read（c350bb/read_bb.py＝止1・止2 と世界の数・S11 では記録だけ）・fm_read（c350fm/fm_read.py＝止める線・不履行の原因・建国の段差。S11 の 20 種の比は環境 FMINS に M の生・FMBASE に M の基準の生を渡すと 8 つで回す）。焼き込んだ旗を 0 にして回す行は無い。
 # (2256) 採った後に既定を基線 m2256 へ直した（NGB＝ng2256_20261225:m2256M・RMD＝measurements/m2256_20261225〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2256/base_ins・S11 の基準の生は D:/PoB_work/keep_2256/a11・S11 の表の名簿は measurements/m2256_20261225/s11_tables.txt）。どちらも同じ木 35d843d6d＝次の回は RMD を渡さなくてよい。段 na_first はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（窓が装甲艦の開く種の数を見るので検診で役に立つ）。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2256) 合流（波349）の読み手（m2251/read_m2251.sh の写し・この回の M は m2251 の既定で回す＝RMD は渡さない・S11 は RMD=measurements/m2246_20261224 と BASE＝D:/PoB_work/keep_2246/a11）。変えた所：前の線の段 sc_read・sc_first を CHECKUP=1 の並びへ移し、この回の段 na_first（m2256/first_na.py＝c349na の台本の写し。陸の力を q〜q−3 までさかのぼって引き、読めない種の数を 1 行足した）を足した。ed の門（W1・W2）は種 1〜20 をまとめて m2256/ed_w12.py で 1 回だけ・全長の読みは arms13_eduin_read.py（読み手の外）。焼き込んだ旗を 0 にして回す行は無い。
@@ -207,8 +208,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2256_20261225:m2256M}
-RMD=${RMD:-measurements/m2256_20261225}
+NGB=${NGB:-ng2261_20261225:m2261M}
+RMD=${RMD:-measurements/m2261_20261225}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
