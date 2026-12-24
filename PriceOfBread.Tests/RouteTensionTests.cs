@@ -33,7 +33,7 @@ public class RouteTensionTests
         c.LawTensionPerMonth = 0;
         c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0;
         c.ActionTensionStep = 0;   // ★2026-09-28 回8-1：AI の挑発も同じ動詞＝ならしが毎月動く（旧＝押した瞬間に入り切った）＝緊張の操作も黙らせる
-        sim.StartWarmup();     // 扼者の解決（StepCanals）は助走中も通る
+        sim.StartWarmup();     // 扼者の解決（RewirePorts）は助走中も通る
         sim.StepQuarter();     // 海盆プレゼンスの同期を最低1回通す（取扱高ゼロ＝港海盆の均等フォールバック）
         // ★2026-09-30 段1（財の削減）：開幕の四半期の露の港の取扱高（どの港に成約が立つか）は財の構成と助走の軌道の偶然＝
         //   旧は黒海の港（ロストフ）に小さな取扱高が偶然立っていた（財を畳むと成約はバルト海の港へ寄り、黒海の依存度が0になる）。

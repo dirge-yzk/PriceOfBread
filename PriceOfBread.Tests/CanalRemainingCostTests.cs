@@ -50,7 +50,8 @@ public class CanalRemainingCostTests
         public double[] Step()
         {
             var s0 = _payer.Select((_, i) => Saving(i)).ToArray(); var o0 = _payer.Select((_, i) => Others(i)).ToArray();
-            typeof(MultiNationSim).GetMethod("StepCanals", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(Sim, null);
+            foreach (var m in new[] { "RewirePorts", "StepCanals" })   // 押さえる国の解決は配線の張り直しの中＝四半期の歩と同じ順で呼ぶ
+                typeof(MultiNationSim).GetMethod(m, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(Sim, null);
             var paid = new double[_payer.Length];
             for (int i = 0; i < paid.Length; i++)
             {

@@ -283,7 +283,7 @@ public class SaveRoundTripTests
         var f1 = new FactionState { Region = w1.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0,
                                     CrisisDemands = [(int)PolicyAxis.Suffrage + 1, -((int)PolicyAxis.ShorterHours + 1)], CrisisDemandPos = [0.0, 1.0] };
         w1.Factions.Add(f1); w1.PendingFactionCrisis = f1; w1.PendingFactionCrisisDemands = "参政権の拡大・労働時間の短縮";
-        w1.PendingRevoltDemand = -((int)PolicyAxis.CornLaws + 1); w1.PendingRevoltDemandPos = 0.5; w1.PendingRevoltRegion = w1.Regions[^1].Id;   // ★F1 譲歩は法の経路（同日）：World に足した記録（int/double）も往復で残る
+        w1.PendingRevoltDemand = -((int)PolicyAxis.CornLaws + 1); w1.PendingRevoltDemandPos = 0.5; w1.PendingRevoltSite = w1.Regions[^1];   // ★F1 譲歩は法の経路（同日）：World に足した記録（要求・位置・州への参照）も往復で残る
 
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
@@ -299,6 +299,6 @@ public class SaveRoundTripTests
         Assert.Same(w2.Regions[0], f2.Region);
         Assert.Equal(w1.PendingRevoltDemand, w2.PendingRevoltDemand);
         Assert.Equal(w1.PendingRevoltDemandPos, w2.PendingRevoltDemandPos);
-        Assert.Equal(w1.PendingRevoltRegion, w2.PendingRevoltRegion);
+        Assert.Same(w2.Regions[^1], w2.PendingRevoltSite);      // 一揆の州は読んだ側の同じ州を指す
     }
 }

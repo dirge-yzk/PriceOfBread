@@ -219,6 +219,7 @@ public static class Parliament
     private static bool Qualifies(World w, Coefficients c, FactionState f)
     {
         if (f.Cohesion < c.PartyFormCohesion) return false;
+        if (!w.Regions.Contains(f.Region)) return false;   // 失った州の勢力は政党を支えない（一覧には残る＝内戦の主体が参照する）
         double voice = f.Bloc == 0 ? 1.0 : InterestGroups.SuffrageGate(w.Suffrage, f.Bloc == 1, c);
         return voice > 0;
     }
