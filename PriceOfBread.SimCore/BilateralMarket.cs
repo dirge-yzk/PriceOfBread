@@ -385,27 +385,27 @@ public sealed partial class InternationalMarket
                 // (1643) portStart（Dictionary）は PrepJoinRows が tr の順に入れる（糸に分けない）
                 var cc = Climate.CityCoord(r.Name);
                 double lat = cc.Lat, lon = cc.Lon, landKm = 0; bool linked = r.IsPort;
-                if (!r.IsPort && r.NearestPortName.Length > 0)
+                r.LastTransitPortName = "";
+                // 海へ出る港＝借りる外国の港（近い順・港の持ち主と交戦中なら次）→ 自国の港。
+                // 候補の並びは Region.PortLink の 1 本。
+                // 借りる候補が在るのは、港の無い国の州と、自国の港へ陸で届かない州（WireTransitPorts）。
+                for (int k = 0; !r.IsPort && k < 3; k++)
                 {
-                    var pc = Climate.CityCoord(r.NearestPortName);
-                    if (pc.Lat != 0 || pc.Lon != 0) { lat = pc.Lat; lon = pc.Lon; landKm = r.PortLandKm; linked = true; }
-                }
-                else if (!r.IsPort && r.TransitPortName.Length > 0)
-                {
-                    r.LastTransitPortName = "";
-                    for (int cix = 0; cix < 2; cix++)
+                    var (pName, pKm) = r.PortLink(k);
+                    if (pName.Length == 0) continue;
+                    int oi = i;
+                    if (k < 2)
                     {
-                        string tName = cix == 0 ? r.TransitPortName : r.TransitPort2Name;
-                        double tKm = cix == 0 ? r.TransitLandKm : r.TransitLand2Km;
-                        if (tName.Length == 0 || !transitPortOwner.TryGetValue(tName, out int oi)) continue;
+                        if (!transitPortOwner.TryGetValue(pName, out oi)) continue;
                         if (oi != i && dip is { } dT && W.SelfPower is { } spT && nations[oi].World.SelfPower is { } opT && dT.IsAtWar(spT, opT)) continue;
-                        var pcT = Climate.CityCoord(tName);
-                        if (pcT.Lat == 0 && pcT.Lon == 0) continue;
-                        lat = pcT.Lat; lon = pcT.Lon; landKm = tKm; linked = true;
-                        r.LastTransitPortName = tName;
-                        if (oi != i) usesA.Add((i, oi, r));
-                        break;
                     }
+                    var pc = Climate.CityCoord(pName);
+                    if (pc.Lat == 0 && pc.Lon == 0) continue;
+                    lat = pc.Lat; lon = pc.Lon;
+                    landKm = pKm; linked = true;
+                    if (k < 2) r.LastTransitPortName = pName;
+                    if (oi != i) usesA.Add((i, oi, r));
+                    break;
                 }
                 if (lat == 0 && lon == 0) linked = false;
                 if (linked && Climate.PortFrozen(lat, lon, W.Quarter - 1)) { linked = false; r.LastPortFrozen = true; }
@@ -413,7 +413,7 @@ public sealed partial class InternationalMarket
                 double portBonus = c.PortCapToThroughput * r.PortCapacity;
                 double inlandRail = railToPort;
                 if (!r.IsPort && r.NearestPortDistanceKm > 1e-9)
-                    inlandRail = InlandRailAfterDecay(railToPort, r.NearestPortDistanceKm);
+                    inlandRail = InlandRailAfterDecay(railToPort, landKm);
                 double cap = (r.IsPort ? shipEff : Math.Min(inlandRail, shipEff)) + portBonus;
                 r.LastTransportCap = cap;
                 bool seaOk = linked;

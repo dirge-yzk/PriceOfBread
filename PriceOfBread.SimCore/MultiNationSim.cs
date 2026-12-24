@@ -170,7 +170,7 @@ public sealed class MultiNationSim
     private void WireTransitPorts()
     {
         // 全国の港州（座標つき）＝候補プール。資格は WirePortDistances と同じ（IsPort＋Climate座標あり）
-        var ports = new List<(int Nation, string Name, int Node, double Graft)>();
+        var ports = new List<(int Nation, string Name, int Node, double Graft, string Land)>();
         var hasPort = new bool[Nations.Count];
         for (int i = 0; i < Nations.Count; i++)
             foreach (var r in Nations[i].World.Regions)
@@ -181,7 +181,7 @@ public sealed class MultiNationSim
                     hasPort[i] = true;
                     int node = PathGraph.NearestNode(pc.Lat, pc.Lon);
                     if (node < 0) continue;
-                    ports.Add((i, r.Name, node, Geo.DistanceKm(pc.Lat, pc.Lon, PathGraph.Nodes[node].Lat, PathGraph.Nodes[node].Lon)));
+                    ports.Add((i, r.Name, node, Geo.DistanceKm(pc.Lat, pc.Lon, PathGraph.Nodes[node].Lat, PathGraph.Nodes[node].Lon), Landmass.Of(pc.Lat, pc.Lon)));
                 }
         if (ports.Count == 0) return;   // 港のない世界（較正・最小テスト世界）＝対象なし
         // landMatrix〔履歴 MultiNationSim.cs#25〕
@@ -189,26 +189,37 @@ public sealed class MultiNationSim
         int landN = PathGraph.Nodes.Length;
         for (int i = 0; i < Nations.Count; i++)
         {
-            if (hasPort[i]) continue;   // 港のある国は既存の自国港3脚（WirePortDistances）が担う
             foreach (var r in Nations[i].World.Regions)
             {
+                if (r.IsPort) continue;
                 var cc = Climate.CityCoord(r.Name);
                 if (cc.Lat == 0 && cc.Lon == 0) continue;   // 座標なし州＝旧フォールバック
                 int src = PathGraph.NearestNode(cc.Lat, cc.Lon);
                 if (src < 0) continue;
                 int row = src * landN;   // 全点対の表の src 行＝src から全ノードへの陸路距離（接ぎ木なし）
                 double srcGraft = Geo.DistanceKm(cc.Lat, cc.Lon, PathGraph.Nodes[src].Lat, PathGraph.Nodes[src].Lon);
+                double ownKm = double.PositiveInfinity;   // 自国の港が無い＝届く外国の港は全て候補
+                if (hasPort[i])
+                {
+                    // 同じ陸塊の自国の港へ陸で届く州は自国の港だけ（WirePortDistances）。届かない州は、海を越えて測った自国の港より近い外国の港を借りる
+                    string land = Landmass.Of(cc.Lat, cc.Lon);
+                    if (ports.Exists(p => p.Nation == i && p.Land == land && double.IsFinite(landMatrix[row + p.Node]))) continue;
+                    ownKm = r.PortLandKm;
+                }
                 var cands = new List<(double Km, string Name, int Owner)>();
                 foreach (var p in ports)
                 {
-                    if (p.Nation == i) continue;   // 外国港のみ（港州ゼロ国では自国港は空集合＝実質全港）
+                    if (p.Nation == i) continue;   // 外国の港だけ
                     double d = landMatrix[row + p.Node];
                     if (double.IsPositiveInfinity(d)) continue;   // 陸路で届かない＝トランジット不能
-                    cands.Add((d + srcGraft + p.Graft, p.Name, p.Nation));
+                    double km = d + srcGraft + p.Graft;
+                    if (!(km < ownKm)) continue;
+                    cands.Add((km, p.Name, p.Nation));
                 }
                 if (cands.Count == 0) continue;
                 cands.Sort((a, b) => { int c0 = a.Km.CompareTo(b.Km); return c0 != 0 ? c0 : string.CompareOrdinal(a.Name, b.Name); });   // 同率は名前順＝決定論
                 r.TransitPortName = cands[0].Name; r.TransitLandKm = cands[0].Km;
+                if (hasPort[i]) { var bp = Climate.CityCoord(cands[0].Name); r.SeaBasin = SeaGraph.BasinAt(bp.Lat, bp.Lon); }   // 海盆は使う港の物（WirePortDistances と同じ規則）
                 foreach (var cd in cands)
                     if (cd.Owner != cands[0].Owner) { r.TransitPort2Name = cd.Name; r.TransitLand2Km = cd.Km; break; }
             }

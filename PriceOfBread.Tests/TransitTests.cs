@@ -44,7 +44,9 @@ public class TransitTests
                 if (r.IsPort) { var pc = Climate.CityCoord(r.Name); if (pc.Lat != 0 || pc.Lon != 0) { has = true; break; } }
             if (has)
             {
-                foreach (var r in w.Regions) Assert.Equal("", r.TransitPortName);   // 港のある国は自国港3脚が担う＝候補を書かない
+                // 港のある国の州は自国の港を使う。外国の港を借りるのは、自国の港へ陸で届かない州だけ＝開幕ではサルデーニャの本土の 2 州
+                // （自国の港はサルデーニャ島のカリャリだけ）。蝦夷地（自国の仙台のほかに陸で届く港が無い）は借りない
+                foreach (var r in w.Regions) Assert.Equal(r.Name is "トリノ" or "ノヴァーラ" ? "ジェノヴァ" : "", r.TransitPortName);
                 continue;
             }
             portless++;
