@@ -130,4 +130,17 @@ public class CoreEthnicLabelTests
         foreach (var r in rest) AllCore(r, 0.05);
         Assert.Equal(mine, Diplomacy.MajorityCultureReligion(pw).culture);
     }
+
+    /// <summary>札は親の主流と同じでも、割譲で中核でない扱いに置かれた本国格の州（イギリスからプロイセンへ移ったハノーファーの形）は、独立で新しい国の中核になる。</summary>
+    [Fact]
+    public void C6_札が同じでも中核でない扱いの本国格の州は独立で新しい国の中核になる()
+    {
+        var sim = Board(); var pw = sim.Nations[0].World;
+        var r = pw.Regions.First(x => x.Id != 0 && x.Tier != RegionTier.Colonial);
+        Set(r, pw.Regions[0].Culture, 0.1); r.Tier = RegionTier.Integrated;
+        var rw = Rebel(sim, pw, r);
+        AllCore(r, 0.9);
+        Return(sim, pw, rw);
+        AllCore(r, 0.9);   // 親の主流と同じ民族として戻る（中核でない扱いへは戻さない）
+    }
 }
