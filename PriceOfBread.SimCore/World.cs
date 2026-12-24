@@ -2038,7 +2038,7 @@ public sealed class World
     /// ★AIも同じこの動詞を呼ぶ（UtilityAgent）＝プレイヤー専用の経路もAI専用の経路も作らない。</summary>
     public bool SetStateTarget(int regionIndex, int goodId, int target)
     {
-        if (regionIndex < 0 || regionIndex >= Regions.Count) return false;
+        if (WarmupFrozen || regionIndex < 0 || regionIndex >= Regions.Count) return false;   // 助走は意志も書かない（着工の BuildFactory と同じ条件）＝AI の国だけが注文を抱えて始まらない
         if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;   // 役務は国営の意志も立てない（BuildFactory と同じ式＝建てられない意志を残さない）
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
