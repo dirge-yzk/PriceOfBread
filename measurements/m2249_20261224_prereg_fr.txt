@@ -59,3 +59,7 @@ key は fr（恒等）。ident・腕 B・成績表の腕・ヌル腕は回さな
 [7] 合流が読む物（⑥）
   素の 5 種（b5）の実の時間を基線 m2246 の 249.9 秒と並べる。Surcharge・FareFactor は AggressiveInlining で、展開されたかは世界の時間でしか確かめられない（この線は成績表の腕を回さない）。
   読み手へ渡す欄：ClearingKmRaw（増えたら止めて訳を読む）・ClearingKmCompose は変わらない見込み。Bind の写し（配列 6 本＋Tr の 5 欄）は清算 1 回あたりミリ秒未満の見込み（推測）。
+
+[8] フルスイート（SKIPINS=1・木 23bcef7f0 のコード・作業フォルダ D:/PoB_work/c348fr_suite・SOURCE-HASH cb32a2d948344e9b）
+  Tests＋Tests.Ui の通常 4715（Tests 4281＋Tests.Ui 434）・合格 4711・失敗 0・スキップ 4（基線 4704 から +11＝予言どおり）。FullLength 6 本・6 合格。--list-tests と一致・重複 0・赤の名なし。
+  savetest OK（61 カ国一致）・leakhunt 完走（保存則違反なし）。壁：分けた組 1707 秒・枠全体 4165 秒。
