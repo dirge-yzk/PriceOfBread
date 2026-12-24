@@ -234,6 +234,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "MeritGroupWeight", "MinorityPenaltyModernBlend", "MinorityPromotionPenalty",   // (2263) c351lc：昇格の流れと職探しの門から、政体の表に依る度合いと少数派の割引を消した（番人は PromotionPolityFreeTests）
         "CapitalDomesticFlightRatePerQuarter",   // 国内の資本の逃避の仕組みを消した＝切り下げの累計は投資家の貯蓄を国の外へ動かさない（番人は DevaluationKeepsSavingsHomeTests）
         "CapitalFlightDistrustThreshold",   // 同じ変更で改名：逃避の読みが消え、通貨改革の線だけが残った＝CurrencyMemoryLineOfMonthlyGdp
         "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）

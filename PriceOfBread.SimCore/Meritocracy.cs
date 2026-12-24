@@ -21,18 +21,15 @@ public static class Meritocracy
         foreach (var r in w.Regions)
         {
             double openPop = 0, openAsset = 0;   // (1662) 閉じた上流（貴族・聖職者）を除く頭数と資産＝転落の物差しの母集合
-            double total = 0, modern = 0, totalSav = 0, totalAsset = 0;
+            double total = 0, totalSav = 0, totalAsset = 0;
             foreach (var p in r.Pops)
             {
-                total += p.Size; totalSav += Math.Max(0, NetAsset(p)); if (p.IsModernElite) modern += p.Size;
+                total += p.Size; totalSav += Math.Max(0, NetAsset(p));
                 if (fallReform) totalAsset += Math.Max(0, NetAsset(p)); if (!p.Closed) { openPop += p.Size; openAsset += Math.Max(0, NetAsset(p)); }
             }
             if (total <= Eps) continue;
             double avgPerCap = totalSav / total;
             double fallAvg = openPop > Eps ? openAsset / openPop : fallReform ? totalAsset / total : avgPerCap;   // (1662) 平民 0 の州は今の平均
-
-            double modernity = PolityModernity(w.Polity);
-            double m = PoliticalQuantities.Clamp01(modernity + (modern / total) * c.MeritGroupWeight);
 
             if (r.MeritFromIndex < 0 || r.MeritToIndex < 0) continue;
             var from = r.Pops[r.MeritFromIndex];
@@ -73,7 +70,7 @@ public static class Meritocracy
                 {
                     double noSeat = 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtDischarge);
-                    RouteViaPool(r, w, m, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
+                    RouteViaPool(r, w, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
             }
@@ -88,10 +85,9 @@ public static class Meritocracy
                 if (gate <= Eps) continue;
                 double attract = xs[i];
                 if (attract <= 1.0) continue;
-                double minorityF = MinorityFactor(w, c, m, from);
                 double gateEdu = targets[i] == r.BureaucratPopIndex ? eliteEducationFill : gateEduPro;
                 // 〔例外 ⑧ A101〕入りの頭打ち min(x−1, 1)：外すと出し手が一度に動く（measurements/m1943_20261216/held_c274pv.txt）
-                double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0) * minorityF;
+                double flow = c.PromotionSpeedPerQuarter.Value * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0);
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
@@ -128,7 +124,7 @@ public static class Meritocracy
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
-                RouteViaPool(r, w, m, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
+                RouteViaPool(r, w, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
             if (w.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
@@ -202,7 +198,7 @@ public static class Meritocracy
                     if (pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor);
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
-                    RouteViaPool(r, w, m, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                    RouteViaPool(r, w, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 }
             }
 
@@ -216,7 +212,7 @@ public static class Meritocracy
                 if (t.Size <= Eps || !(x < 1.0)) continue;
                 double szE0 = ins ? t.Size : 0;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                RouteViaPool(r, w, avgPerCap, t, 1, c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 if (ins && i >= tn) Instruments.MerchRoute(r, i == tn ? 3 : 4, szE0 - t.Size);
             }
 
@@ -237,7 +233,7 @@ public static class Meritocracy
         return 0;
     }
 
-    private static void RouteViaPool(Region r, World w, double m, double avgPerCap, Pop src, int srcClass, double flow,
+    private static void RouteViaPool(Region r, World w, double avgPerCap, Pop src, int srcClass, double flow,
                                      double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
@@ -245,10 +241,10 @@ public static class Meritocracy
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
-        remaining = FillJobs(r, w, m, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
+        remaining = FillJobs(r, w, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
         if (ins) Instruments.ClsStage(Instruments.ClsStFillLower);
         if (remaining > Eps && srcClass > 0)
-            remaining = FillJobs(r, w, m, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
+            remaining = FillJobs(r, w, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
         if (forced && remaining > Eps)
             for (int cls = Math.Max(0, srcClass - 1); cls >= 0 && remaining > Eps; cls--)
             {
@@ -284,7 +280,7 @@ public static class Meritocracy
         }
     }
 
-    private static double FillJobs(Region r, World w, double m, double avgPerCap, Pop src, int jobClass, double amount, double minIncome,
+    private static double FillJobs(Region r, World w, double avgPerCap, Pop src, int jobClass, double amount, double minIncome,
                                    double secular, double eliteEducationFill, ref double soldierVac, Coefficients c)
     {
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
@@ -318,7 +314,7 @@ public static class Meritocracy
             if (share[i] > 0)
             {
                 var t = r.Pops[i];
-                double gate = JobGate(r, w, m, avgPerCap, src, i, jobClass, secular, eliteEducationFill, c);
+                double gate = JobGate(r, avgPerCap, src, i, jobClass, secular, eliteEducationFill, c);
                 double vacancy = Math.Max(0, 1.0 - t.UnemploymentRate.Value);
                 double f = amount * (share[i] / sumW) * gate * vacancy;
                 if (t.IsSoldier) f = Math.Min(f, soldierVac);
@@ -409,16 +405,15 @@ public static class Meritocracy
         return moved;
     }
 
-    private static double JobGate(Region r, World w, double m, double avgPerCap, Pop src, int target, int jobClass,
+    private static double JobGate(Region r, double avgPerCap, Pop src, int target, int jobClass,
                                   double secular, double eliteEducationFill, Coefficients c)
     {
         if (jobClass != 1) return 1.0;
         if (target == r.ArtisanPopIndex)
             return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && AssetPerCap(src) < avgPerCap ? 0.0 : 1.0;
-        double minorityF = MinorityFactor(w, c, m, src);
-        if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill * minorityF);
+        if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill);
         double gateEdu = ProGateEdu(c, eliteEducationFill, src.EducationFill);
-        return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * (target == r.TeacherPopIndex ? 1.0 : secular) * minorityF);   // (2213) 昇格の門と同じ：教師は教育法を読まない
+        return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * (target == r.TeacherPopIndex ? 1.0 : secular));   // (2213) 昇格の門と同じ：教師は教育法を読まない
     }
 
     // (1578) c178dl S08-037：2 か所ずつ書いていた式を各 1 本へ（掛ける順・足す順は元の行のまま）
@@ -429,11 +424,6 @@ public static class Meritocracy
             gate = Math.Max(eliteEducationFill, c.PromotionGateOwnSchooling * ownEducationFill);
         return gate;
     }
-
-    private static double MinorityFactor(World w, Coefficients c, double m, Pop from)
-        => w.EthnicEnabled
-            ? Math.Max(0, 1.0 - c.MinorityPromotionPenalty * (1.0 - c.MinorityPenaltyModernBlend * m) * (1.0 - from.CoreEthnicShare.Value))
-            : 1.0;
 
     /// <summary>(2189) x＝その層の 1 人あたりの稼ぎ y÷点 P（P＝出し手の 1 人あたりの稼ぎ×PromotionPremium）。入り（x＞1）と中流の出（x＜1）が同じ x を読む。
     /// P が 0 なら行き先がより良いと言えない＝出は 0：y も 0 なら 1（どちらへも動かない）・y が正なら大きな値。</summary>
@@ -522,15 +512,4 @@ public static class Meritocracy
         Pop.Blend(fromPop, toPop, flow, femaleAccess: femAccess, literacy: moveLit);
         if (ins) Instruments.ClsMoveEnd(fromPop, toPop);
     }
-
-    private static double PolityModernity(Polity p) => p switch
-    {
-        Polity.ConstitutionalMonarchy => 0.5,
-        Polity.Republic => 0.6,
-        Polity.ProletarianDictatorship => 0.7,
-        Polity.BourgeoisDictatorship => 0.5,
-        Polity.Despotic => 0.3,
-        Polity.MilitaryDictatorship => 0.35,
-        _ => 0.1,
-    };
 }
