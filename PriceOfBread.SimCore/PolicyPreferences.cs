@@ -366,8 +366,8 @@ public static class PolicyPreferences
                      * (e.Wealth[b] * (Math.Max(0, w.ExpectedInflationPerYear.Value) + silverDrop + peerPull)
                       - (1.0 - e.Wealth[b]) * (Math.Max(0, (-w.ExpectedInflationPerYear).Value) + silverDrop));
             case PolicyAxis.CapitalMobility:
-                double abroadShare = e.NominalGdp > 1e-9 ? PoliticalQuantities.Clamp01(w.CapitalAbroad.Value / e.NominalGdp) : 0;
-                if (!(abroadShare >= 0 && abroadShare <= 1)) abroadShare = 0;
+                double abroadShare = e.NominalGdp > 1e-9 ? Calendar.ToGdpYear(w.CapitalAbroad, Calendar.PerMonthToPerYear(new MoneyPerMonth(e.NominalGdp))).Value : 0;   // 残高÷年の GDP（どちらも自国の通貨）
+                if (!(abroadShare >= 0)) abroadShare = 0;   // 負と非数だけ 0
                 return modern ? -(1.0 + w.Coef.CapitalControlPrefScale * abroadShare) : 1.0;
             case PolicyAxis.Nationalization:
             case PolicyAxis.NationalizationAll:
