@@ -49,5 +49,28 @@ public class ReportUnitsTests
         Near(-0.1 * 1000 / fx, Row(FiscalTables.Budget(fr, FiscalFlows.Zero).Income, "tariff").Forecast);
     }
 
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(-0.1)]   // 負の関税は基数を減らさない
+    public void 行政費の予測の基数は本体と同じ税と関税と専売(double tariff)
+    {
+        var w = Alone(NationConfig.Britain());
+        w.ExchangeRate = 0.8;
+        w.TaxRate = new Share(0.1); w.Policy.IncomeTaxTarget = 0.1;
+        w.ProgressiveTax = w.Policy.ProgressiveTaxTarget = 0; w.PollTax = w.Policy.PollTaxTarget = 0; w.LandTax = w.Policy.LandTaxTarget = 0;
+        w.AdminSpending = w.Policy.AdminSpendingTarget = 0.5;
+        double gdp = w.NominalGdpPerMonth.Value, mono = 0.03 * gdp;
+        w.LastImportValue = w.LastExportValue = 0.5 * gdp * 0.8;   // 金建て。為替 0.8 で割ると 0.5×GDP
+        w.Tariff = w.Policy.TariffTarget = tariff;
+        w.LastTariffRevenuePerClearing = 0.5 * gdp * tariff;
+        foreach (var r in w.Regions) r.StateSpent[(int)TreasuryCat.StateMonopoly] = 0;
+        w.Region.StateSpent[(int)TreasuryCat.StateMonopoly] = -mono;   // 専売の益（州の台帳は支出の側が正）
+        w.FiscalFundingRatio = new Share(1.0);
+        double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero with { StateMonopolyMonthly = mono }).Spend, "admin").Forecast;
+        Fiscal.Step(w, w.Coef);
+        Assert.True(w.LastAdminClaimPerMonth.Value > 0 && w.LastRevenuePerMonth.Value > mono, "前提が崩れた：行政費の請求か税の歳入が立っていない");
+        Near(w.LastAdminClaimPerMonth.Value, forecast, 1e-6);
+    }
+
     // ここから下に足す
 }
