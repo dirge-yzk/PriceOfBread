@@ -94,6 +94,7 @@ public sealed class MultiNationSim
             foreach (var r0 in sim.World.Regions) r0.OriginPowerId = power.Id;
         }
         WireTransitPorts();   // WireTransitPorts〔履歴 MultiNationSim.cs#14〕
+        _lastEpiYear = Nations.Count > 0 ? Nations[0].World.Year : 0;
         // 能動侵略の抽象標的（段C・案Y）：Nation=null・Gdp=0＝ThreatTension を生まず自動では緊張も溜まらない＝Invade 動詞でのみ取れる。〔履歴 MultiNationSim.cs#15〕
         var setup = WorldData.Setup();
         foreach (var t in setup.Targets)
@@ -1085,13 +1086,13 @@ public sealed class MultiNationSim
 
     // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
-    private int _lastEpiYear = int.MinValue;
+    private int _lastEpiYear;   // 飛び火を最後に回した年。開幕の年で始める＝最初の 1 回は最初の年の末
     private void StepEpidemicTransmission()
     {
         int year = Nations.Count > 0 ? Nations[0].World.Year : 0;
         if (year == _lastEpiYear) return;   // 年が変わった四半期に1回
         _lastEpiYear = year;
-        int n = Nations.Count; var src = new bool[n]; for (int k = 0; k < n; k++) src[k] = Nations[k].World.EpidemicActiveYears > 0;   // (1965) 年の頭の感染源の写し（並び順を因果にしない）
+        int n = Nations.Count; var src = new bool[n]; for (int k = 0; k < n; k++) if (src[k] = Nations[k].World.EpidemicActiveYears > 0) Nations[k].World.EpidemicActiveYears--;   // (1965) 年の頭の感染源の写し（並び順を因果にしない）。感染源を務めた年だけ窓を 1 減らす＝国内で起きた国もうつった国も EpidemicContagiousYears 回
         for (int i = 0; i < n; i++)
         {
             var w = Nations[i].World;

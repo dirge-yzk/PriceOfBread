@@ -28,6 +28,7 @@ public class EpidemicTransmissionOrderTests
             w.Latitude = 0; w.Longitude = lons[i];
             w.EpidemicActiveYears = i == src ? Contagious : 0;
         }
+        sim.Nations[0].World.Year++;   // 飛び火は年の変わり目に 1 回
         step!.Invoke(sim, null);
         var years = new int[4];
         for (int i = 0; i < 4; i++) years[i] = sim.Nations[i].World.EpidemicActiveYears;
@@ -39,7 +40,8 @@ public class EpidemicTransmissionOrderTests
     {
         // 並び：0=A(経度0・感染源)・1=B(10)・2=C(20)・3=D(120)
         var y = Run(new[] { 0.0, 10.0, 20.0, 120.0 }, src: 0);
-        Assert.Equal(Contagious, y[0]);
+        Assert.Equal(Contagious - 1, y[0]);   // 感染源を 1 年務めた
+        Assert.Equal(Contagious, y[1]);       // うつった年は務めていない
         Assert.True(y[1] > 0, "前提：A から届く B はうつる（飛び火が働いている）");
         Assert.Equal(0, y[2]);   // 旧の形（感染源を生の値で読む）では、同じ巡回でうつった B から C へうつって赤
         Assert.Equal(0, y[3]);
