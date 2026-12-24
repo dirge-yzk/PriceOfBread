@@ -74,6 +74,9 @@ public class HouseholdBuyBaseTests
         r.Markets[Soap].Stock = 2;
         EconomyStep.Run(r, new Coefficients());
         Near(0.25, r.SoapFill, "必要 8 に在庫 2");
+        var full = Board([G(Soap, 0.08, 0.6)], P(PopClass.Noble, 100, 1e6));   // 同じ盤で在庫だけ厚い＝全員が買える
+        EconomyStep.Run(full, new Coefficients());
+        Near(1.0, full.SoapFill, "全員が必要を買えた月");
     }
 
     /// <summary>家計の必要が 0 で、医療の投入だけが石鹸を買う月。衣料を先に清算する＝層の作業欄には衣料の必要が残っている。</summary>
@@ -87,6 +90,22 @@ public class HouseholdBuyBaseTests
         Assert.True(r.Markets[Cloth].LastSold > 0, "前提が崩れた：衣料が売れていない");
         Assert.True(r.Markets[Soap].LastSold > 0, "前提が崩れた：医療が石鹸を買っていない");
         Assert.Equal(0.0, r.SoapFill);
+    }
+
+    // ---------------- ほかの財（値段の因子は前と同じ：日用品は 2.5 まで・医療は 1.4 まで・高い側に下の留めは無い）
+
+    [Theory]
+    [InlineData(Soap, 0.08, 0.6, 0.125, 2.5)]                 // 8^0.6＝3.48 → 2.5
+    [InlineData(Soap, 0.08, 0.6, 0.9, 1.065257239460203)]       // 0.9^−0.6
+    [InlineData(Health, 0.05, 0.8, 0.125, 1.4)]               // 8^0.8＝5.28 → 1.4
+    [InlineData(Health, 0.05, 0.8, 0.9, 1.08794262484553)]    // 0.9^−0.8
+    [InlineData(Health, 0.05, 0.8, 2.0, 0.574349177498517)]   // 2^−0.8
+    public void ほかの財の因子は変わらない(int good, double perHead, double elasticity, double price, double factor)
+    {
+        var r = Board([G(good, perHead, elasticity)], P(PopClass.Noble, 1000, 1e6));
+        r.Markets[good].Price = price;
+        EconomyStep.Run(r, new Coefficients());
+        Near(perHead * 1000 * factor, r.Markets[good].LastDemand, "注文");
     }
 
     // ---------------- 授業

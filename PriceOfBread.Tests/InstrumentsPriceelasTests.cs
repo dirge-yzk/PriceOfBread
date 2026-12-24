@@ -46,6 +46,12 @@ public class InstrumentsPriceelasTests
             Is(3, a[O(g) + Instruments.PeHhRows], "行の数"); Is(1, a[O(g) + Instruments.PeHhBound], "縛られた行の数");
             Is(12 + 5 * p0 + 3 * pLow, a[O(g) + Instruments.PeHhVal], "額の和");
             Is(12 * 1.0 + 5 * p0 * e + 3 * pLow * 0.0, a[O(g) + Instruments.PeHhElasW], "弾力の重み＝縛られた 12×1＋縛られない 5×基準×e＋留めの行 0");
+            // (2258) 授業（基準 2・弾力 0.8）：基準の 0.8 倍の安い行は (1/0.8)^0.8＝1.195 で必要の量（因子 1）に当たる＝弾力 0（留めを 1.4 と読むと 0.8 になる）。基準の 2 倍の高い行は弾力 0.8
+            var ed = new Good { Id = Catalog.EducationId, Name = "手の盤の授業", Tier = GoodTier.Service, RefPrice = 2.0, Elasticity = 0.8 }; int eo = O(ed.Id);
+            Instruments.PeRow(w, r, c, ed, 0, 7, 7, 1.6, false, false);
+            Is(7 * 1.6, a[eo + Instruments.PeHhVal], "安い授業の額"); Is(0, a[eo + Instruments.PeHhElasW], "安い授業の行の弾力の重み");
+            Instruments.PeRow(w, r, c, ed, 0, 7, 7, 4.0, false, false);
+            Is(7 * 4.0 * 0.8, a[eo + Instruments.PeHhElasW], "高い授業の行の弾力の重み＝額×0.8");
             // 食：t=2・基準の値段 1・1.2・1.5・必要の重み 1 から割合を手で作り、PeFood が t を割合から復元して t·p·(1−s) を書く
             var order = new[] { new Good { Id = 0 }, new Good { Id = 1 }, new Good { Id = 2 } };
             var ee = new double[Catalog.Goods.Length]; var bp = new double[Catalog.Goods.Length];
