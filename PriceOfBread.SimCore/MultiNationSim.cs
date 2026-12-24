@@ -1322,11 +1322,8 @@ public sealed class MultiNationSim
                 double rr = _coef.AssimilationLiteracyResist;
                 foreach (var (_, p) in w.AllPopsWithRegion())
                 {
-                    double resist = rr > 0 ? 1.0 - rr * p.Literacy : 1.0;
-                    resist = Math.Max(0.0, resist);   // 〔履歴 MultiNationSim.cs#150〕
-                    // 逆流の核＝core×(1−core)：中核度1のPOPは1ビットも動かない（**持っていない民族は復興できない**＝
-                    // 単一文化国の自国民が自分から離反する暴走を構造で閉じる）。同化側の核は従来どおり (1−core)＝core=0 から立ち上がる。
-                    double kernel = resist > 0 ? 1.0 - p.CoreEthnicShare.Value : p.CoreEthnicShare.Value * (1.0 - p.CoreEthnicShare.Value);
+                    double resist = 1.0 - rr * p.Literacy;   // 〔履歴 MultiNationSim.cs#150〕
+                    double kernel = 1.0 - p.CoreEthnicShare.Value;   // core=0 から立ち上がる
                     p.CoreEthnicShare = new Share(PoliticalQuantities.Clamp01(p.CoreEthnicShare.Value + assim * resist * kernel));   // 倍率排除⑧：同化は per-pop で中核割合を1へ寄せる（EthnicUnity は加重平均から創発）
                 }
             }
