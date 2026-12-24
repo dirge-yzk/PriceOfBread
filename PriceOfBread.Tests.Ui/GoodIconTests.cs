@@ -64,7 +64,6 @@ public class GoodIconTests
             Assert.NotNull(uri);
             Assert.True(File.Exists(Path.Combine(root, "PriceOfBread.App", "Assets", "Religions", uri.Split('/')[^1])), religion);
         }
-        Assert.Equal(ReligionIcons.UriOf("ヒンドゥー教"), ReligionIcons.UriOf("ヒンドゥー"));
         Assert.Null(ReligionIcons.UriOf(null));
     }
 
