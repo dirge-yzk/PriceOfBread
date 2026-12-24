@@ -18,6 +18,8 @@ MU = [
  ('mu6 計器の額を代金の全額に戻す', ['G8'], [(M, 'from.Pops is not null, minted, amount - stateCut);', 'from.Pops is not null, minted, amount);')]),
  ('mu7 計器の写しを初回に進めない', ['G7'], [(I, '        BsBiasRead(w, gdp, early);', '        if (!early) BsBiasRead(w, gdp, early);')]),
  ('mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）', ['G7'], [(B, '        if (early || w.WarmupFrozen) return;', '        if (w.WarmupFrozen) return;')]),
+ ('mu9 受け手が空なら代金の全額を国庫へ（反証の後に足した）', ['G3', 'G8'], [(M, '            wt = null;   // (2248)', '            stateCut = amount; wt = null;   // (2248)')]),
+ ('mu10 為替が貿易の収支を読まない（反証の後に足した）', ['G5', 'G5b', 'G6', 'G7'], [(W, 'double tradeBal = (CumulativeTradeFlow - _prevTradeFlow).Value;', 'double tradeBal = 0.0 * (CumulativeTradeFlow - _prevTradeFlow).Value;')]),
 ]
 WOLD = ['G1', 'G5', 'G5b', 'G7', 'G8']
 rd = lambda t, f: open(f'{t}/{f}', 'rb').read()
