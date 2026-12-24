@@ -116,6 +116,21 @@ public class WarAftermathTests
         Assert.Equal([(ru.Id, es.Id, 0)], Calls(me));
     }
 
+    [Fact]
+    public void 交戦に入った相手の最後通牒は問わない()
+    {
+        var sim = Board("フランス", "イギリス", "スペイン");
+        sim.StepQuarter();
+        var dip = sim.Diplomacy; var c = OpenChain();
+        var fr = P(sim, 0); var me = P(sim, 1); var es = P(sim, 2);
+        me.IsPlayer = true;
+        me.PendingWar = es;
+        Assert.True(dip.DeclareWar(fr, me, c));
+        Assert.True(me.PendingWar == es);       // 別の相手との交戦では残る（対照）
+        Assert.True(dip.DeclareWar(es, me, c));
+        Assert.True(me.PendingWar is null, "もう戦っている相手の最後通牒が残っている");
+    }
+
     // ---- 終戦と国の消滅の後始末 ----
 
     private static (MultiNationSim Sim, World Parent, Power Rebel, War War) CivilWarBoard(int region)
@@ -183,6 +198,54 @@ public class WarAftermathTests
         Assert.True(sim.Nations.Exists(n => n.World.SelfPower == rebel), "前提が崩れた：反乱国が残っていない");
         Assert.All(rebel.Nation!.Regions, r => { Assert.Equal(RegionTier.Core, r.Tier); Assert.Equal(1.0, r.Dominance); });
         Assert.Empty(sim.Diplomacy.PendingReintegrations);
+    }
+
+    [Theory]
+    [InlineData(false)]   // 同じ四半期に決着した 2 つの内戦のうち、首都を持たない側が先に親へ戻る
+    [InlineData(true)]    // 首都を持つ側の予約がある四半期に、親が第三国を併合する
+    public void 首都を持つ反乱国の番が後でも首都は元の州へ戻る(bool annex)
+    {
+        var (sim, fr, rebel, war) = CivilWarBoard(0);
+        var capital = fr.SecedingRegion!; var frP = fr.SelfPower!;
+        if (annex) sim.Diplomacy.PendingAnnexations.Add((frP, P(sim, 1)));
+        else
+        {
+            fr.PendingRebelRegions = [fr.Regions[1]]; fr.PendingRebelPolity = Polity.Republic;
+            sim.StepQuarter();
+            var second = sim.Nations[^1].World.SelfPower!;
+            var war2 = sim.Diplomacy.Wars.Find(x => x.CivilWarParent == frP && (x.A == second || x.B == second));
+            Assert.True(second != rebel && war2 is not null, "前提が崩れた：2 つ目の内戦が立っていない");
+            sim.Diplomacy.PendingReintegrations.Add((frP, second, false, fr.Polity));
+            EndWar(sim, war2!);
+        }
+        sim.Diplomacy.PendingReintegrations.Add((frP, rebel, false, fr.Polity));
+        EndWar(sim, war);
+        Assert.NotSame(capital, fr.Regions[0]);
+        int nations = sim.Nations.Count;
+        sim.ReabsorbNations();
+        Assert.Equal(nations - 2, sim.Nations.Count);
+        Assert.Same(capital, fr.Regions[0]);
+        Assert.Equal(0, capital.Id);
+        Assert.True(fr.SecedingRegion is null);
+    }
+
+    [Fact]
+    public void 分断で独立した国は親が消えても植民地の格を置き直されない()
+    {
+        var (sim, fr, rebel, war) = CivilWarBoard(1);
+        var gb = P(sim, 1); var rw = rebel.Nation!;
+        war.Score = 0;                                    // 白紙＝分断の固定（独立はここで確定）
+        sim.Diplomacy.ResolvePeace(sim.Coef, war);
+        EndWar(sim, war);
+        Assert.True(rw.RumpParentName.Length > 0, "前提が崩れた：分断の枝を通っていない");
+        var land = rw.Regions[0]; land.Tier = RegionTier.Colonial; land.Dominance = 0.3;   // 独立の後に得た植民地格の州
+        sim.Coef.RumpGdpFractionOfParent = double.PositiveInfinity; rw.RumpLowQuarters = 100000;   // 今四半期に平和的な復帰の予約が立つ
+        sim.Diplomacy.PendingAnnexations.Add((gb, fr.SelfPower!));
+        sim.ReabsorbNations();
+        Assert.False(sim.Diplomacy.Powers.Contains(fr.SelfPower!), "前提が崩れた：親が消えていない");
+        Assert.Equal("", rw.RumpParentName);              // 前提：復帰の予約を通った
+        Assert.Equal(RegionTier.Colonial, land.Tier);
+        Assert.Equal(0.3, land.Dominance);
     }
 
     // ---- 発見の見え方のセーブ ----

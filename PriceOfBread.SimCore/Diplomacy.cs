@@ -1444,7 +1444,7 @@ public sealed class Diplomacy
     /// </summary>
     private void AddBelligerent(War war, Coefficients c, int depth, HashSet<(long, int)>? visited = null)
     {
-        Wars.Add(war); DropCalls(war.A, x => x.Enemy == war.B); DropCalls(war.B, x => x.Enemy == war.A);   // もう戦っている敵への参戦要請は問わない（AI は JoinAllies の AtWar で飛ばす）
+        Wars.Add(war); DropCalls(war.A, x => x.Enemy == war.B); DropCalls(war.B, x => x.Enemy == war.A); if (war.A.PendingWar == war.B) war.A.PendingWar = null; if (war.B.PendingWar == war.A) war.B.PendingWar = null;   // もう戦っている敵への参戦要請と最後通牒は問わない（AI は JoinAllies と開戦の門の AtWar で飛ばす）
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
         // 交戦の交易の重みは AtWar が数える（TradeAccess）
         if (depth > (int)c.WarChainMaxDepth) return;
@@ -3297,7 +3297,7 @@ public sealed class Diplomacy
         return rule is not null && Formations.UnificationTargets(this, winner, rule).Contains(lp);
     }
 
-    /// <summary>〈首都が反乱国の手にある〉印を外す判定の 1 本（終戦 EndWar と、再併合の予約を飛ばした時が呼ぶ）。その国を親とする内戦が残らず、まだ在る反乱国の再併合の予約も無ければ、首都を返してくる相手が居ない＝印を外す。</summary>
+    /// <summary>〈首都が反乱国の手にある〉印を外す判定の 1 本（終戦 EndWar・再併合の予約を飛ばした時・国を溶かした後の DissolveNation が呼ぶ）。その国を親とする内戦が残らず、まだ在る反乱国の再併合の予約も無ければ、首都を返してくる相手が居ない＝印を外す。</summary>
     internal void ReleaseSecedingSeat(Power parent)
     {
         if (parent.Nation is not { SecedingRegion: not null } w) return;
