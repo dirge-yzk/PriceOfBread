@@ -1002,6 +1002,21 @@ public class PlayHarnessTests
         Assert.True(sim2.Diplomacy.IsAtWar(me2, foe2)); Assert.True(w2.Mobilized);
     }
 
+    [Fact]
+    public void answer動詞は重なった参戦要請の全てに同じ答えを当てる()
+    {
+        var (sim, w, me, foe, third) = Board();
+        me.PendingCallsToArms = [(foe, third, 0), (third, foe, 0)];
+        string r = PlayHarness.RunVerb(w, "!answer 参戦要請=断る");
+        Assert.Null(me.PendingCallsToArms);
+        Assert.Equal(2, r.Split("断った").Length - 1);
+        me.PendingCallsToArms = [(foe, third, 0), (third, foe, 0)];
+        Assert.Single(PlayHarness.RunVerb(w, "!answer 参戦要請=保留").Split(" ／ "));   // 読めない答えは 1 度だけ断る
+        Assert.Equal(2, me.PendingCallsToArms!.Count);
+        PlayHarness.RunVerb(w, "!callarms 断る");
+        Assert.Single(me.PendingCallsToArms!);   // 単独の動詞は先頭の 1 件だけ
+    }
+
     /// <summary>`!callarms 断る 全て`：進める途中で立つ参戦要請の全てへ同じ答えを置く＝毎回止まらず、要請は断られ、交戦に入らない。答えは再生用の生の記録に四半期スタンプつきで残る。指定が無ければ最初の要請で 0 四半期のまま止まる。</summary>
     [Fact]
     public void callarms全ては進める間に立つ参戦要請へ同じ答えを置く()

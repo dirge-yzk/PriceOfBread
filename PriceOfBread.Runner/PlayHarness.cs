@@ -817,7 +817,13 @@ internal static class PlayHarness
                 {
                     var (lines, err) = PlayFacts.ExpandAnswer(a);
                     if (lines is null) return err!;
-                    return "回答: " + string.Join(" ／ ", lines.Select(l => RunVerb(w, l)));
+                    var said = new List<string>();
+                    foreach (string l in lines)
+                    {
+                        int waits = l.StartsWith("!callarms ") ? w.SelfPower?.PendingCallsToArms?.Count ?? 0 : 0;   // 参戦要請は重なる＝答える前の待ちの数まで、来た順に同じ答えを当てる
+                        do said.Add(RunVerb(w, l)); while (--waits > 0 && w.SelfPower?.PendingCallsToArms is not null && !said[^1].StartsWith("⚠"));
+                    }
+                    return "回答: " + string.Join(" ／ ", said);
                 }
                 case "crisis":   // App: FactionClose は世界に何も書かない通知。答えは法の目標（キー=値）＝ここは内容の照会だけ
                 {

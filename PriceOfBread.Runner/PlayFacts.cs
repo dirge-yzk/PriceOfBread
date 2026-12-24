@@ -169,7 +169,7 @@ internal static class PlayFacts
         return null;
     }
 
-    /// <summary>`!answer 最後通牒=… 参戦要請=… 総選挙=…` を既存の動詞の行へ展開する（1 行で全ての待ちに答える）。値の中の `:` は空白に直す
+    /// <summary>`!answer 最後通牒=… 参戦要請=… 総選挙=…` を既存の動詞の行へ展開する（1 行で全ての待ちに答える・重なった参戦要請には同じ答えを当てる）。値の中の `:` は空白に直す
     /// （`最後通牒=開戦:総動員`＝`!ultimatum 開戦 総動員`・`総選挙=2:0.3`＝`!election 2 0.3`）。書かなかった種類には触れない。展開した行を返す（書式不正は null と理由）。</summary>
     internal static (List<string>? Lines, string? Error) ExpandAnswer(string[] a)
     {
