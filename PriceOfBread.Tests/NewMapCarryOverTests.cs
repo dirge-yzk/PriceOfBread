@@ -81,6 +81,8 @@ public class NewMapCarryOverTests
         Assert.Equal(byTier ? 2 : 0, w.StateMonopolyMargins.Any(v => v > 0) ? 2 : 0);   // 親を変えても子は動かない（1 財の形は子が自分で外した後＝空）
     }
 
+    /// <summary>四半期の末の清算より前に州が移ったら、その四半期の末の清算が新しい配線を読む。港の無い国（スイス）へ移った内陸の州は、外国の港を通り抜けて世界へ出る
+    /// ＝清算が <c>LastTransitPortName</c> に使った港を書く（配線の張り直し自体は書かない欄）。</summary>
     [Fact]
     public void 四半期の末に移った州は_その末の清算から新しい国の港の配線で取引する()
     {
@@ -111,5 +113,33 @@ public class NewMapCarryOverTests
         var holder = sim.Nations.Find(n => n.World.Regions.Contains(cairo))!.World.SelfPower;
         Assert.NotSame(ot.SelfPower, holder);   // 前提：カイロは別の国になった
         Assert.Same(holder, cp.Owner);
+    }
+
+    static World PartyBoard()
+    {
+        var w = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()).World;
+        w.Suffrage = Suffrage.AdultMale; w.ParliamentControl = 0.5;
+        w.Factions.Clear();
+        return w;
+    }
+
+    [Fact]
+    public void 失った州の勢力は政党を作らず_残っていた政党の存続にも数えない()
+    {
+        var w = PartyBoard(); var lost = w.Regions.Find(r => r.Name == "リヨン")!;
+        w.Factions.Add(new FactionState { Region = lost, Bloc = 2, Ideo = (int)Ideology.Republicanism, Size = 500, AvgMilitancy = 0.6, Cohesion = 0.9 });
+        Parliament.Step(w, w.Coef);
+        var party = Assert.Single(w.Parties, p => !p.Permanent);   // 対照：州がある間は政党になる
+        Assert.Equal(0, party.AbsentQuarters);
+        Territory.TransferRegion(w, null, lost, Territory.Rehoming.Seceded);
+        Parliament.Step(w, w.Coef);
+        Assert.Equal(1, party.AbsentQuarters);   // 存続に数えない
+        Assert.Contains(w.Factions, f => ReferenceEquals(f.Region, lost));   // 勢力の一覧からは消さない（内戦の主体が参照する）
+        var w2 = PartyBoard();
+        var gone = w2.Regions.Find(r => r.Name == "リヨン")!;
+        w2.Factions.Add(new FactionState { Region = gone, Bloc = 2, Ideo = (int)Ideology.Republicanism, Size = 500, AvgMilitancy = 0.6, Cohesion = 0.9 });
+        Territory.TransferRegion(w2, null, gone, Territory.Rehoming.Seceded);
+        Parliament.Step(w2, w2.Coef);
+        Assert.DoesNotContain(w2.Parties, p => !p.Permanent);      // 結成にも数えない
     }
 }
