@@ -164,4 +164,25 @@ public class WarAftermathTests
         Assert.True(fr.SecedingRegion is null);
     }
 
+    [Theory]
+    [InlineData(false)]   // 内戦の途中で親が国ごと消えた（RemovePower の戦争の輪）
+    [InlineData(true)]    // 戦争は閉じて再併合の予約だけが残る間に親が消えた（予約を飛ばす所）
+    public void 親が国ごと消えれば反乱国の州は完全な領土になる(bool reserved)
+    {
+        var (sim, fr, rebel, war) = CivilWarBoard(1);
+        var gb = P(sim, 1);
+        foreach (var r in rebel.Nation!.Regions) { r.Tier = RegionTier.Colonial; r.Dominance = 0.3; }
+        if (reserved)
+        {
+            sim.Diplomacy.PendingReintegrations.Add((fr.SelfPower!, rebel, false, fr.Polity));
+            EndWar(sim, war);
+        }
+        sim.Diplomacy.PendingAnnexations.Add((gb, fr.SelfPower!));
+        sim.ReabsorbNations();
+        Assert.False(sim.Diplomacy.Powers.Contains(fr.SelfPower!), "前提が崩れた：親が消えていない");
+        Assert.True(sim.Nations.Exists(n => n.World.SelfPower == rebel), "前提が崩れた：反乱国が残っていない");
+        Assert.All(rebel.Nation!.Regions, r => { Assert.Equal(RegionTier.Core, r.Tier); Assert.Equal(1.0, r.Dominance); });
+        Assert.Empty(sim.Diplomacy.PendingReintegrations);
+    }
+
     // ---- 発見の見え方のセーブ ----}

@@ -969,7 +969,7 @@ public sealed class MultiNationSim
         {
             int pi = Nations.FindIndex(n => n.World.SelfPower == parentP);
             int ri = Nations.FindIndex(n => n.World.SelfPower == rebelP);
-            if (pi < 0 || ri < 0 || pi == ri) { if (pi >= 0 && ri < 0) Diplomacy.ReleaseSecedingSeat(parentP); continue; }   // どちらかが既に消滅（防御・二重予約）＝反乱国が先に消えたなら首都の印だけ下ろす
+            if (pi < 0 || ri < 0 || pi == ri) { if (pi >= 0 && ri < 0) Diplomacy.ReleaseSecedingSeat(parentP); else if (pi < 0 && ri >= 0) Diplomacy.ConfirmIndependence(parentP, rebelP, _coef); continue; }   // どちらかが既に消滅（防御・二重予約）＝反乱国が先に消えたなら首都の印を下ろし、親が先に消えたなら独立を確定する
             DissolveNation(parentP, rebelP, pi, ri, rebelWon, rebelPolity, peaceful);
         }
         Diplomacy.PendingReintegrations.Clear();

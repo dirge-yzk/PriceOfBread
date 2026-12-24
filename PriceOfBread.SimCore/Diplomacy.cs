@@ -326,7 +326,7 @@ public sealed class Diplomacy
     public void RemovePower(Power p, Coefficients c)
     {
         for (int i = Wars.Count - 1; i >= 0; i--)
-            if (Wars[i].A == p || Wars[i].B == p) EndWar(Wars[i], i, c);
+            if (Wars[i].A == p || Wars[i].B == p) { if (Wars[i].CivilWarParent == p) ConfirmIndependence(p, Wars[i].A == p ? Wars[i].B : Wars[i].A, c); EndWar(Wars[i], i, c); }   // 親が消えた内戦＝反乱国の独立が確定（緊張は EndWar が講和の値へ置き直す＝分断の枝と同じ順）
         foreach (var q in Powers)
         {
             if (q == p) continue;
@@ -2743,7 +2743,7 @@ public sealed class Diplomacy
     /// <summary>
     /// 〔履歴 Diplomacy.cs#329〕
     /// </summary>
-    private void ConfirmIndependence(Power parent, Power child, Coefficients c)
+    internal void ConfirmIndependence(Power parent, Power child, Coefficients c)
     {
         if (parent.Nation is { } pw && pw.RevoltingFaction is { } mv && child.Nation is { } cw && cw.Regions.Contains(mv.Region))
             Politics.SpendRevolt(pw, mv);
