@@ -647,7 +647,8 @@ public sealed class Diplomacy
     }
 
     /// <summary>戦時の法：敵と敵の従属国とは売り買いしない（台帳 A146）。敵の組＝S(甲) の誰かと S(乙) の誰かが交戦している 2 国。
-    /// tab（国×国・0 で埋めた物）へ両方の向きで書き、1 組でもあれば true。戦争の一覧と宗主だけから毎回組む＝状態を持たず、国の並びに依らない。</summary>
+    /// tab（国×国・0 で埋めた物）へ両方の向きで書き、1 組でもあれば true。戦争の一覧と宗主だけから毎回組む＝状態を持たず、国の並びに依らない。
+    /// 通り道（運河・内陸の州が借りる隣国の港）はこの表を読まず、直の交戦だけで止まる（機能の台帳 S09-28）。</summary>
     internal bool FillEnemyPairs(IReadOnlyList<Simulation> nations, bool[] tab)
     {
         int nn = nations.Count; bool any = false;
