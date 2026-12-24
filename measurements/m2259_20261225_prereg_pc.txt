@@ -37,3 +37,11 @@
 
 [5] 採否
 - 腕 Z が〈判定: 恒等〉（違いが宣言どおり）なら採る。ident も腕 B も成績表の腕もこの線では回さない。フルスイートは最後の木で 1 回。
+
+[6] 結果（木 = 本コミットの 1 つ前の頭）
+- 作った物：事前登録（本ファイル）・名簿の番人 DeletedPc2259（RetiredNameRosterTests.cs:132）・InstrumentHookClosureTests の Cede/Crownpc（:183）。
+- 消した物：PowerCenter.cs・InstrumentsCenter.cs・PowerCenterTests.cs（8 本）・ExternalPressureRemovalTests.T3・Cede/Center の行・Tg.Cede の center_s の 1 語・scripts/instruments/c104cp/an3_cp.py。
+  Instruments.cs の呼び口と閉じ口の 2 行は行数を保つ注に置き換えた（[CallerLineNumber] の鍵がずれない形・予言の〈行がずれる〉は外れ＝ずれない）。
+- 突然変異：空の PowerCenter 型を足す→名簿の試験が赤／Tg.Cede から crownpc_s を消す→Cede/Crownpc が赤（どちらも 2 件だけ赤・戻して緑）。
+- 試験：Tests 4319（予言どおり −9）＋Tests.Ui 434＋FullLength 6・全て緑・スキップ 4（前と同じ）。フルスイート SKIPINS=1・作業フォルダ D:/PoB_work/c350pc_work/suite。
+- 孤児：消した後に新しい孤児なし（Ideologies.Soldiers・FranchiseVoice などは本体の読み手が別に在る）。
