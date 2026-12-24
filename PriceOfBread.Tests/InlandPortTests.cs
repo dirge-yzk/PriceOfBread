@@ -71,7 +71,7 @@ public class InlandPortTests
         Assert.Equal("", turin.LastTransitPortName);
     }
 
-    /// <summary>1783 年の世界で外国の港を借りる〈港の在る国の州〉は、サルデーニャの本土の 2 州だけ。レオン（ニカラグア）はスペインのメキシコの港へ陸で届く。蝦夷地は陸で届く港が無い。</summary>
+    /// <summary>1783 年の世界で外国の港を借りる〈港の在る国の州〉は、サルデーニャの本土の 2 州だけ。レオン（ニカラグア）と蝦夷地は陸で届く港が世界に 1 つも無く、いちばん近い自国の港まで大圏の距離のまま。</summary>
     [Fact]
     public void 開幕の世界で外国の港を借りる州は名指しの2州だけ()
     {
@@ -85,6 +85,9 @@ public class InlandPortTests
         Region Of(string name) => sim.Nations.SelectMany(n => n.World.Regions).First(r => r.Name == name);
         Assert.Equal("仙台", Of("蝦夷地").NearestPortName);
         Assert.Equal("中央メキシコ", Of("レオン").NearestPortName);
+        var (leon, vera) = (Climate.CityCoord("レオン"), Climate.CityCoord("中央メキシコ"));
+        Assert.True(double.IsPositiveInfinity(PathGraph.LandDistanceKm(leon.Lat, leon.Lon, vera.Lat, vera.Lon)), "レオンが陸の網につながった＝借りる港の名指しと文書を見直す");
+        Assert.Equal(Geo.DistanceKm(leon.Lat, leon.Lon, vera.Lat, vera.Lon), Of("レオン").PortLandKm, 6);
         Assert.Equal("ヌエバ・グラナダ", Of("ボゴタ").NearestPortName);
     }
 

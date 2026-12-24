@@ -1,6 +1,6 @@
 # 耕地の格子を州へ割る（版 4・1 本）。入力は in/ の写しと cropland.nc。出力は assign_cells.npz・agg.pkl。
 # 決め方：窓＝1780〜1970 年 10 年ごと 20 枚（欠け−9999 は 0）。格子ごとの最大が正のマスを全て割る。
-#  1) 単位の点は landmass.json の座標（places.json は港の座標の州がある）
+#  1) 単位の点は landmass.json の座標。港町へ移った 4 州だけは lab.py の SPLIT_PT（内陸の都の点）
 #  2) 格子の陸の塊は landmask_land.bin（0.1 度）の陸のつながり（8 近傍）。同じつながりの中に別の陸の塊の名（landmass.json）の単位が混じる時だけ、格子の最も近い塊の名で絞る
 #  3) 同じつながりの中で最も近い単位へ。つながりに単位が無い時だけ、旧の道（同じ塊の名の最も近い単位）
 #  4) 飛び地（ENCLAVE）は半径 ENCLAVE_KM の内の格子だけを受ける。割り付け用の補い点（EXTRA）は、名簿の持ち主の単位へ渡す
@@ -9,8 +9,10 @@ import os
 B=os.environ.get('HYDE_WORK','D:/PoB_work/spare_1205/hyde1222').rstrip('/')+'/'   # 作業の置き場（in/・出力）
 ENCLAVE={'ジブラルタル':12.0,'ポンディシェリ':12.0}   # 〈AI の推奨・確認待ち〉都市だけの単位
 EXTRA=[('アッサム(割り付け用の補い点)',26.14,91.74,'中核ベンガル','eurasia'),('フロリダ半島(割り付け用の補い点)',28.5,-81.5,'ルイジアナ・フロリダ','north-america')] # 〈AI の推奨・確認待ち〉アッサムはゲームに州が無い（1783 年の英領の側へ）。フロリダ半島は 1783 年にスペイン領（東フロリダ）で最も近い米の点が取っていた
+sys.path.insert(0,B)
+from lab import label,Nx,Ny,landmass
 p={x['name']:x for x in json.load(open(B+'in/places.json',encoding='utf8'))}
-L=json.load(open(B+'in/landmass.json',encoding='utf8'));Ld={x['name']:x for x in L};w=json.load(open(B+'in/world.json',encoding='utf8'))
+L=landmass(B+'in/landmass.json');Ld={x['name']:x for x in L};w=json.load(open(B+'in/world.json',encoding='utf8'))
 def xyz(la,lo):
     la=np.radians(la);lo=np.radians(lo);return np.stack([np.cos(la)*np.cos(lo),np.cos(la)*np.sin(lo),np.sin(la)],-1)
 units=[]
@@ -22,8 +24,6 @@ for a in w['abstractTargets']:
 assert len({u[0] for u in units})==len(units)
 n=len(units);uidx={u[0]:i for i,u in enumerate(units)}
 # 陸のつながり：まず landmask.bin（細かい・Chiloé などの島が離れる）を 0.2 度まで寄せて引く。引けない時だけ landmask_land.bin（海峡をつなげる版）で 0.6 度まで寄せ、番号を 1e7 ずらす
-import sys;sys.path.insert(0,B)
-from lab import label,Nx,Ny
 compA=label(B+'in/landmask.bin',True);compB=label(B+'in/landmask_land.bin',True)
 offsA=sorted([(dy,dx) for dy in range(-2,3) for dx in range(-2,3)],key=lambda t:t[0]**2+t[1]**2)
 offsB=sorted([(dy,dx) for dy in range(-6,7) for dx in range(-6,7)],key=lambda t:t[0]**2+t[1]**2)

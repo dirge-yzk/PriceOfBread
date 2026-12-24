@@ -1,4 +1,11 @@
-import numpy as np
+import json,numpy as np
+# 耕地を割る点：本体の座標（landmass.json）が港町へ移った 4 州は、割り付けた時の内陸の都の点で割り続ける（港町の点で割ると、この 4 州と隣の州の耕地が変わる）。〈AI の推奨・確認待ち〉
+SPLIT_PT={'中央メキシコ':(19.4,-99.1),'ヌエバ・エスパーニャ銀地帯':(22.8,-102.6),'ヌエバ・グラナダ':(4.7,-74.1),'カナダ':(45.5,-73.6)}
+def landmass(path):
+    L=json.load(open(path,encoding='utf8'))
+    for x in L:
+        if x['name'] in SPLIT_PT: x['lat'],x['lon']=SPLIT_PT[x['name']]
+    return L
 Nx,Ny=3600,1800
 def label(path,conn8=True):
     bits=np.unpackbits(np.fromfile(path,dtype=np.uint8),bitorder='little')[:Nx*Ny].reshape(Ny,Nx).astype(bool)

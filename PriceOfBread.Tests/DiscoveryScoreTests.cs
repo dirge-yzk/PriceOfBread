@@ -386,7 +386,7 @@ public class DiscoveryScoreTests
             int ti = (int)rg.Terrain;
             bool water = (rg.Terrain == Terrain.WaterMajor && cc.TerrainWaterMajorCost > 0) || (rg.Terrain == Terrain.WaterMinor && cc.TerrainWaterMinorCost > 0);
             double m0 = water ? (rg.Terrain == Terrain.WaterMajor ? cc.TerrainWaterMajorCost : cc.TerrainWaterMinorCost) : cc.TerrainHorseCost[ti];
-            double hm = horseUnit * m0 * rg.PortLandKm;
+            double hm = horseUnit * m0 * rg.PortHaulKm;
             if (!(hm > 0)) continue;
             double kk = water ? f : f * cc.TerrainRailCost[ti] / cc.TerrainHorseCost[ti];
             pot += rg.LastTradePotential; sum += rg.LastTradePotential * (kk + capital / hm); sumRun += rg.LastTradePotential * kk;
