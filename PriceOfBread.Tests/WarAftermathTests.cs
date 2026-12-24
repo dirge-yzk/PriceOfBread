@@ -185,4 +185,20 @@ public class WarAftermathTests
         Assert.Empty(sim.Diplomacy.PendingReintegrations);
     }
 
-    // ---- 発見の見え方のセーブ ----}
+    // ---- 発見の見え方のセーブ ----
+    [Fact]
+    public void ロードの直後の発見の項は保存の前と同じ()
+    {
+        var sim = Board("イギリス", "フランス");
+        sim.StepQuarter(); sim.StepQuarter();
+        var a = sim.Nations[0].World;
+        a.LastDiscoveryView = DiscoveryPremise.OpenClock(a.LastDiscoveryView);   // 時計を開ける＝見え方の在庫が項に出る盤
+        using var ms = new System.IO.MemoryStream();
+        SaveGame.Save(sim, ms); ms.Position = 0;
+        var b = SaveGame.Load(ms).Nations[0].World;
+        var before = Discovery.Evaluate(a, a.LastDiscoveryView, a.Coef, includeKnown: true);
+        Assert.NotEqual(before, Discovery.Evaluate(a, null, a.Coef, includeKnown: true));   // 前提：見え方が無いと 3 項のどれかが低く出る盤
+        var after = Discovery.Evaluate(b, b.LastDiscoveryView, b.Coef, includeKnown: true);
+        Assert.Equal(before, after);
+    }
+}

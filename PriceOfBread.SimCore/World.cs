@@ -142,9 +142,9 @@ public sealed class World
     /// </summary>
     public double[]? DiscoveryPrice;
     /// <summary>
-    /// 作業領域＝セーブに載らない（ロード直後は null）。〔履歴 World.cs#38〕
+    /// 直前の判定に渡した見え方＝セーブに載る（ロードの直後も発見の表が判定と同じ値を読む）。〔履歴 World.cs#38〕
     /// </summary>
-    [System.NonSerialized] internal Discovery.WorldView? LastDiscoveryView;
+    internal Discovery.WorldView? LastDiscoveryView;
     // DiagSfBudgetNegCumAmount〔履歴 World.cs#39〕
     [System.NonSerialized] internal double DiagSfPensionToSoldiersCum, DiagSfVoteWeightUsed, DiagSfBudgetNegCumPopMonthK, DiagSfBudgetNegCumAmount;
     // DiagSfStressFoldCum〔履歴 World.cs#40〕：(1823) A076 で DiagSfBiasSwitchCum・DiagSfCheapSubsidyPaidCum とともに消した
