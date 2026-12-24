@@ -1386,7 +1386,7 @@ public static class SelfPlayMatch
                     growth,
                     HomeProvinceCount(w),
                     w.SelfPower?.NavalPower ?? 0, w.SelfPower?.LandPower ?? 0, EconomyStep.FleetPowerValue(w),
-                    TradeOverGdp(w),
+                    Instruments.TradeToGdp(w),
                     PoliticalQuantities.MilitaryPush(w), PoliticalQuantities.CivilianValve(w),
                     PoliticalQuantities.AppointmentAtCourt(w), w.Legitimacy,
                     PowerAffinity.PolityFromShares(w),
@@ -1489,18 +1489,9 @@ public static class SelfPlayMatch
         {
             var w = nation.World; var p = w.SelfPower; if (p is null) continue;
             if (System.Array.IndexOf(TradeGdpMajorNames, p.BaseName.Length > 0 ? p.BaseName : p.Name) < 0) continue;
-            sum += TradeOverGdp(w); n++;
+            sum += Instruments.TradeToGdp(w); n++;   // 計器の表 scalars_s と同じ関数
         }
         return n > 0 ? sum / n : 0;
-    }
-
-    /// <summary>(1578) 貿易÷名目 GDP＝（輸出の和＋輸入の和）×年の清算の回数÷名目 GDP（年）。輸出入は金建て＝為替で割って自国の通貨にそろえる。和は前から順に足す。</summary>
-    internal static double TradeOverGdp(World w)
-    {
-        double ex = 0, im = 0;
-        if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
-        if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-        return Calendar.PerMonthToPerYear((ex + im) / w.FxRate) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
     }
 
     private const int JumpRankSteps = 10;
