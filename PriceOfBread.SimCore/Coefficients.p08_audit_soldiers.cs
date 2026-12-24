@@ -32,13 +32,10 @@ public sealed partial class Coefficients
     // === リアリティ監査 2026-07-02 Wave2（経済・金融の機構）===
     public double DemandElasticityMaxDaily = 2.5;   // 価格が下がった時の日用品の需要の伸びの上限
     public double DomesticServiceProductivity = 0.30;   // EconomyStep の能力 Size×fraction×Productivity×boost の boost（役務は 1）を家事奉仕だけこの値にする
-    public double DemandElasticityMaxLuxury = 2.0;   // 価格が下がった時の贅沢品の需要の伸びの上限
-    public double LuxuryIncomeElasticity = 0.5;   // 0＝旧の挙動（分岐に入らず配りも走らない）
-    public double DomesticServiceIncomeFactorExponent = 2;
     public Share CurrencyHoldingRatio = new(0.1);   // 経6（流通現金）：家計・企業の手元現金退蔵比率
     public double HoardPanicWeight = 1.0;       // 信用崩壊時の退蔵増幅（Confidence=0で退蔵率が2倍＝準備がさらに1割減る）
-    public double WageClampMin = 0.3;   // 経12：賃金/役務の床＝WageClampMin×(参照価格×物価水準)
-    public double WageClampMax = 3.0;   // 経12：賃金/役務の天井＝WageClampMax×(参照価格×物価水準)
+    public double WageClampMin = 0.3;   // 経12：賃金/役務の床＝WageClampMin×(参照価格×物価水準)・家事奉仕は財の側の PriceFloorFactor を読む
+    public double WageClampMax = 3.0;   // 経12：賃金/役務の天井＝WageClampMax×(参照価格×物価水準)・家事奉仕は財の側の PriceCeilFactor を読む
     public double WarFarmOutputDamage = 0.3;      // 戦争→飢饉→政変の連鎖
     public double WarLivestockRequisition = 0.03; // 回復は既存のRGO供給弾力（年単位）から自然に出る＝回復コードなし（鉱脈在庫と同じ思想）
     public double WarLivestockOutputDamage = 0.5; // 05-A：畜産(19)は重め＝役畜・軍馬の徴発が市場価格経由で農業を締める

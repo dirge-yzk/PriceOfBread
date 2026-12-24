@@ -644,9 +644,8 @@ public sealed class MultiNationSim
             DispatchHeavyFirst(ref _costDaily, reverse: CloseMode == 2, TimedDaily);   // (1631) A2：重い国から 1 国ずつ配る（配る順は結果に入らない）
         else
             foreach (var sim in Nations) TimedDaily(sim);    // 各国の鼓動（価格形成＝旬の最終日だけ・建設・信用）
-        StageTimer.End(StageTimer.DailyWall, tDaily);   // 壁の時間は並列の呼びだけ（逐次の世界の所得の配り・文化の分断の表は含めない）
-        // 締めの前の世界の段（世界の所得の配り・文化の分断の表）は逐次。〔履歴 MultiNationSim.cs#73〕
-        if (_coef.LuxuryIncomeElasticity > 0 && Calendar.IsMonthEndDay(_dayInQuarter)) DistributeWorldRealIncome();   // ε＝0 は走らない〔履歴 MultiNationSim.cs#74〕
+        StageTimer.End(StageTimer.DailyWall, tDaily);   // 壁の時間は並列の呼びだけ（逐次の文化の分断の表は含めない）
+        // 締めの前の世界の段（文化の分断の表）は逐次。〔履歴 MultiNationSim.cs#73〕〔履歴 MultiNationSim.cs#74〕
         List<World>? splitWorlds = null;   // (1230) 文化の分断 f の表（世界で 1 枚）＝四半期の末の締め（QuarterEnd の思想の更新）の直前に盤面から作り、締めの直後に消す
         if (Calendar.IsQuarterEndDay(_dayInQuarter)) { var ws = Nations.ConvertAll(n => n.World); if (Ideologies.BuildCultureSplit(ws)) splitWorlds = ws; }
         long tClose = StageTimer.Begin();
@@ -1187,18 +1186,16 @@ public sealed class MultiNationSim
             double natPop = 0; foreach (var (_, p) in w.AllPopsWithRegion()) natPop += p.Size;
             if (natPop <= 1e-9) continue;
             double natThr = w.PortThroughputTotal();   // natThr〔履歴 MultiNationSim.cs#133〕
-            bool techOk = Discovery.SteamPower(w.Discovered);   // techOk〔履歴 MultiNationSim.cs#134〕
             foreach (var r in w.Regions)
             {
                 if (!r.IsPort) continue;
                 double capBeforeDecay = r.PortCapacity;   // capBeforeDecay〔履歴 MultiNationSim.cs#135〕
                 if (!_calendarFrozen) r.PortCapacity = Math.Max(0, _coef.PortDecay.Remaining(r.PortCapacity));   // 減耗（維持に再投資）。★助走中は減耗も拡張も止める＝港湾容量は1783年のまま
                 // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
-                if (_calendarFrozen || !techOk || r.LastTradeThrottle >= _coef.PortCongestionTarget) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
-                if (r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) continue;
+                if (!PortInvestorGate(w, r, _coef, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
                 var ip = r.Pops[r.InvestorPopIndex];
                 double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
-                double cCap = _coef.PortInvestFrac.Value * Math.Max(0, ip.Savings.Value);          // 資本家ルート
+                double cCap = PortInvestorQuarter(ip, _coef);          // 資本家ルート
                 double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
                 double invest = cCap + cState;
                 if (Instruments.On) Instruments.PortGate(w, r, ip.Savings.Value, need, cCap, cState);   // Instruments〔履歴 MultiNationSim.cs#139〕
@@ -1208,10 +1205,15 @@ public sealed class MultiNationSim
                 double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);
                 invest = paidCap + paidState;
                 r.PortCapacity += invest / _coef.PortBuildCostPerUnit;
-                if (Instruments.On) Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit);   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
+                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
             }
         }
     }
+
+    /// <summary>港の投資の門（助走でない・蒸気の動力・混んでいる・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
+    internal static bool PortInvestorGate(World w, Region r, Coefficients c, bool frozen)
+        => !frozen && Discovery.SteamPower(w.Discovered) && !(r.LastTradeThrottle >= c.PortCongestionTarget) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
+    internal static double PortInvestorQuarter(Pop investor, Coefficients c) => c.PortInvestFrac.Value * Math.Max(0, investor.Savings.Value);
 
     private Power? ResolveOwner(string host)
     {
@@ -1674,34 +1676,6 @@ public sealed class MultiNationSim
         return t;
     }
 
-    /// <summary>
-    /// 値＝Σ(全国の活きている州の全 POP の LastEarnedPerMonth÷その国の PriceLevel)÷Σ(同じ POP の Size)（人口加重・閾値なし）。〔履歴 MultiNationSim.cs#166〕
-    /// </summary>
-    internal void DistributeWorldRealIncome()
-    {
-        double incomeSum = 0, populationSum = 0;
-        long pops = 0;
-        foreach (var nation in Nations)
-        {
-            var w = nation.World;
-            double earned = 0, size = 0;
-            size = w.TotalPopulation;   // (1575) S02-051 人口は国の和（州の和の和）
-            foreach (var r in w.Regions)
-            {
-                // (1575) S02-051 所得は州ごとの和を足す（州の和の和＝足す順が変わる）。月をまたぐ控えは持たない＝ロードの後も同じビット
-                double regionEarned = 0;
-                foreach (var p in r.Pops) regionEarned += p.LastEarnedPerMonth.Value;
-                earned += regionEarned;
-                pops += r.Pops.Count;
-            }
-            double real = earned / w.PriceLevel;
-            if (size > 0 && double.IsFinite(real)) { incomeSum += real; populationSum += size; }
-        }
-        double worldPerCapita = populationSum > 0 ? incomeSum / populationSum : 0;
-        foreach (var nation in Nations) nation.World.WorldRealIncomePerCapitaPerMonth = worldPerCapita;
-        Cost[CostLedger.LuxuryRatioPops] += pops;
-    }
-
     // ---- (1631) 締めと日次の配り方（行の番号を前へずらさないよう、クラスの末に置く＝呼び手の行を鍵にする計器の表の鍵を変えない） ----
 
     /// <summary>(1631) 月末の締め（MonthSettle・QuarterEnd）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
@@ -1803,7 +1777,7 @@ public static class CostLedger
 {
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
-        QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryRatioPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
+        QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryAllotPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
         ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, Count = 54;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
@@ -1814,7 +1788,7 @@ public static class CostLedger
         "四半期首：POP×国（AI・議会・政府）", "四半期末：POP×国", "共有層：国×四半期（国力・移民・国際金融ほか）",
         "GDP：州×生産者の和（取り直した分）", "移民：州×州の組（国内・越境）", "発見：国×四半期（点数の判定）", "外交：脅威の届き方（脅威を持つ国×国）",
         "発見：平滑化した値段の歩（国×四半期）",
-        "奢侈品と家事奉仕の所得弾力：POP×月（世界の値の配りの走査と買い手の POP ごとの係数）",
+        "贅沢の割り当て：POP×月（税の請求と、必需の払い・贅沢の費用の財の周）",
         "AI の官僚制度の走査：国×四半期（欲しい法の表の走査と前提・門の照会）",
         "不満度を読む：POP×国×四半期（参加の述語〔旗 ParticipationDiscontent が正のとき〕と思想の更新の入力〔常に〕）",
         "発見：世界の高度労働力の雇用の合計の巡回（訪れた生産者×四半期・時計の形が正のときだけ）",
@@ -1875,7 +1849,7 @@ public static class CostLedger
         DiscoveryUnitMicros,   // DiscoveryUnitMicros〔履歴 MultiNationSim.cs#183〕
         ThreatReachUnitMicros,   // ThreatReachUnitMicros〔履歴 MultiNationSim.cs#184〕
         DiscoveryPriceUnitMicros,   // DiscoveryPriceUnitMicros〔履歴 MultiNationSim.cs#185〕
-        LuxuryRatioUnitMicros,   // 採ったら B の .cost の実測で取り直す〔履歴 MultiNationSim.cs#186〕
+        LuxuryAllotUnitMicros,   // (2242) 〔履歴 MultiNationSim.cs#186〕
         AiBureaucracyScanUnitMicros,   // AiBureaucracyScanUnitMicros〔履歴 MultiNationSim.cs#187〕
         ParticipationUnitMicros,   // ParticipationUnitMicros〔履歴 MultiNationSim.cs#188〕
         DiscoveryWorldScanUnitMicros,   // DiscoveryWorldScanUnitMicros〔履歴 MultiNationSim.cs#189〕
@@ -1960,9 +1934,9 @@ public static class CostLedger
     /// </summary>
     public const double DiscoveryPriceUnitMicros = 19.63;
     /// <summary>
-    /// census は無い＝GDP の和の1要素あたり（0.0155）から置いた推定（走査の形が近い＝州→POP をなぞって2つの和を足す）。〔履歴 MultiNationSim.cs#211〕
+    /// (2242) c347lx 贅沢の割り当て（税の請求 Fiscal.ClaimsByRegion＋EconomyStep.ResidualLambda）の 1 POP×月。手元の時計で測った値（請求 0.37＋割り当て 0.50・ほかの走りと重なった機体＝高めの側・measurements/m2242_20261224_cost.txt）。〔履歴 MultiNationSim.cs#211〕
     /// </summary>
-    public const double LuxuryRatioUnitMicros = 0.0155;
+    public const double LuxuryAllotUnitMicros = 0.87;
     /// <summary>
     /// 世界の平滑化した値段（国×財の和・四半期に1回）は「共有層：国×四半期」の中（1回 約8千の積和＝小さい分）。〔履歴 MultiNationSim.cs#212〕
     /// </summary>

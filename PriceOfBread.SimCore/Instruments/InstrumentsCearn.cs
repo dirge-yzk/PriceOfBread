@@ -189,6 +189,7 @@ public static partial class Instruments
     [System.ThreadStatic] static Region? _impRegion;
     internal static void CearnImportHead(Region r, double frame)
     {
+        LuxBillLeft(r);   // (2242) lux_s：返した後に残った借り
         if (!CearnOn) return;
         CearnImportHeadInto(CearnAccs.GetValue(r, _ => new CearnAcc()), r, frame);
     }
@@ -571,6 +572,7 @@ public static partial class Instruments
     /// </summary>
     internal static void CearnBillSettle(Region r, Pop p, double back)
     {
+        LuxRepaid(r, p, back);   // (2242) lux_s：商人も数える
         if (!CearnOn || !(p.Size > 1e-12) || ReferenceEquals(p, r.MerchantPop)) return;
         if (CearnAccs.TryGetValue(r, out var a)) a.HeirDebtSettled += back;
     }

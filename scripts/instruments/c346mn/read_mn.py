@@ -27,11 +27,12 @@ def q(x):
     try: v = float(x)
     except ValueError: return 0.0
     return v if math.isfinite(v) else 0.0
-def rows(t, s, cols):
+def rows(t, s, cols, opt=()):   # opt＝無くてもよい列（空の字を返す。(2242) c347lx が奢侈の倍率の列を消した＝新しい木では〈奢侈0〉の行は nan）
     with open(f'{B}{t}_s{s}.tsv', encoding='utf-8') as f:
-        h = f.readline().rstrip('\n').split('\t'); I = [h.index(c) for c in cols]
+        h = f.readline().rstrip('\n').split('\t'); I = [h.index(c) if c in h or c not in opt else -1 for c in cols]
         for l in f:
-            v = l.rstrip('\n').split('\t'); yield [v[i] for i in I]
+            v = l.rstrip('\n').split('\t'); yield [v[i] if i >= 0 else '' for i in I]
+LX = ('luxuryRatioNonPositiveSizeSum', 'luxuryRatioNonPositivePopMonths', 'luxuryRatioPopMonths')
 def one(s):
     z = collections.defaultdict(float); nq = collections.defaultdict(set)
     for t, y, c, sz, d, m, mv in rows('clsflow', s, ('quarter', 'year', 'className', 'sizeK', 'deathsFamineK', 'midFallOutK', 'moveInK')):
@@ -56,8 +57,8 @@ def one(s):
         if c != '10' or not w > 1e-5: continue
         for p in PY[int(y)]: z['fn', p] += w; z['fl', p] += w * (q(ff) / q(m) < .6)
     was = {}
-    for t, y, im, g, pk, ni, *lx in rows('nation', s, ('quarter', 'year', 'importsPerClearing', 'realGdpPerYear', 'populationK', 'nationIndex', 'luxuryRatioNonPositiveSizeSum', 'luxuryRatioNonPositivePopMonths', 'luxuryRatioPopMonths')):
-        y = int(y); lx = [q(v) for v in lx]; o0 = was.get(ni); was[ni] = lx
+    for t, y, im, g, pk, ni, *lx in rows('nation', s, ('quarter', 'year', 'importsPerClearing', 'realGdpPerYear', 'populationK', 'nationIndex', 'luxuryRatioNonPositiveSizeSum', 'luxuryRatioNonPositivePopMonths', 'luxuryRatioPopMonths'), LX):
+        y = int(y); none = '' in lx; lx = [q(v) for v in lx]; o0 = None if none else was.get(ni); was[ni] = lx
         if o0 and lx[2] >= o0[2]:
             for p in PY[y]: z['l0', p] += lx[0] - o0[0]; z['l1', p] += lx[1] - o0[1]; z['l2', p] += lx[2] - o0[2]; z['lp', p] += 3 * q(pk)
         for p in PY[y]: z['imp', p] += 3 * q(im) / 1e6

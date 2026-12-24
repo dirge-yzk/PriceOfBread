@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedLx2242", new Regex(@"\b(LuxuryIncomeElasticity|DomesticServiceIncomeFactorExponent|DemandElasticityMaxLuxury|DistributeWorldRealIncome|LuxuryRatio\w*|LuxPopMonths|LuxNonPos\w*|LuxInvalidPopMonths)\b|(?i:worldRealIncomePerCapitaPerMonth)", RegexOptions.Compiled), "2026-12-24", "(2242) c347lx（〈AI の推奨・確認待ち〉）：贅沢と家事奉仕の量を〈世界の平均の所得との比の冪〉で決める式を、先月の手取りの残りの割り当て（LuxuryResidual）へ替えた＝所得の弾力 2 本・値段の下がった時の留め・世界の平均の配りと欄・計器 5 列・計算量の件数と単価の旧い名。名簿 311 の贅沢の分"),
         ("DeletedMn2237", new Regex(@"\bsc\.Bill\b|\bbool\[\]\??\s+Bill\b|\bImpOldBudget\b|importOldRuleBudgetStartPerQuarter", RegexOptions.Compiled), "2026-12-24", "(2237) c346mn（〈AI の推奨・確認待ち〉）：手形を切れる州の表 ClearScratch.Bill（〈商人の居る州〉と同じ意味になった）と、消えた旗の〈旧の規則の予算〉の写し（計器の欄と cearn_s の列）を消した"),
         ("DeletedRc2225", new Regex(@"\b(ModernizationFrac|ModernizationBudget|ApplyModernizationInvestment|ModernizeReturnShare|ModernizationToRecruit|ModernizationCostGdpShare|ModernizationOldGuardResist|OpeningModernizationFrac|AutoModernizationFrac|ModernizeInvestFrac|ModernizationText)\b|\bTreasuryCat\.Modernization\b", RegexOptions.Compiled), "2026-12-22", "台帳 A140（作者 12-22〈推奨でよい〉）・名簿 200・536・(2225) c343rc：近代化投資の残り物を技師の招聘の名へ（レバー・予算・費目・係数・設備の収益の信号）"),
         ("DeletedLd2232", new Regex(@"\b(GoldStandardRateDiscount|BondRateRepresentationDiscount|PolityBondDiscountText|BondConvMul|BondReprMul|BondRepr|BondGold|convDiscount|reprDiscount)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 98・(2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引を、係数・計器の列・画面の読まれない欄ごと消し、水準を割引の後へ置き直した"),
@@ -351,6 +352,23 @@ public class RetiredNameRosterTests
         string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
         Assert.DoesNotContain("peasantSubsistence", json);
         Assert.NotEmpty(typeof(PriceOfBread.SimCore.Pop).GetMember("SubsistenceShare", all));   // 対照：反射が欄を見つけられる
+    }
+    /// <summary>(2242) c347lx：贅沢の所得の弾力・世界の平均の所得・計器の 5 列が型と nation_s の列に戻っていない。
+    /// 突然変異 M19＝係数・World の欄・列を戻す → 赤。対照＝新しい割り当て・残した留め・残した列が見つかる。</summary>
+    [Fact]
+    public void 贅沢の所得の弾力と世界の平均の所得が型と計器の列に戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        foreach (var n in new[] { "LuxuryIncomeElasticity", "DomesticServiceIncomeFactorExponent", "DemandElasticityMaxLuxury" }) Assert.Empty(typeof(PriceOfBread.SimCore.Coefficients).GetMember(n, all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("WorldRealIncomePerCapitaPerMonth", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.MultiNationSim).GetMember("DistributeWorldRealIncome", all));
+        Assert.Empty(typeof(PriceOfBread.SimCore.Instruments).GetMember("LuxuryRatioDiag", all));
+        foreach (var n in new[] { "LuxuryRatioPops", "LuxuryRatioUnitMicros" }) Assert.Empty(typeof(PriceOfBread.SimCore.CostLedger).GetMember(n, all));
+        var w = new PriceOfBread.SimCore.Simulation(PriceOfBread.SimCore.NationConfig.Britain().ToScenario(41), new PriceOfBread.SimCore.NullAgent()).World;
+        var cols = PriceOfBread.SimCore.Instruments.Extras329(w).Select(c => c.Name).ToArray();
+        Assert.DoesNotContain(cols, c => c.StartsWith("luxuryRatio") || c == "worldRealIncomePerCapitaPerMonth");
+        Assert.Contains("luxuryExportsPerClearing", cols);   // 対照
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.LuxuryResidual).GetMember("Lambda", all)); Assert.NotEmpty(typeof(PriceOfBread.SimCore.CostLedger).GetMember("LuxuryAllotPops", all)); Assert.NotEmpty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("DemandElasticityMaxDaily", all));
     }
     /// <summary>(2237) c346mn G12：手形を切れる州の表 Bill・旧の規則の予算 ImpOldBudget・cearn_s の列 importOldRuleBudgetStartPerQuarter が型と見出しに戻っていない。
     /// 突然変異＝作業欄 Bill を戻す・計器の欄と列を戻す → 赤。対照＝同じ型と見出しに今の枠（Budget・ImpBudget・importBudgetStartPerQuarter）が見つかる。</summary>

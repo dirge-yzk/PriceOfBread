@@ -1,0 +1,384 @@
+突然変異	予言の赤（必ず含む）	予言どおりか	赤の件数	件数の行
+M00 対照（字を変えない）	無し	緑（対照）	0	成功!   -失敗:     0、合格:    51、スキップ:     0、合計:    51、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+M1 税を引かない	LuxuryResidualTests.盤1_	はい	20	失敗!   -失敗:    20、合格:    31、スキップ:     0、合計:    51、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+M2 必需を引かない	LuxuryResidualTests.盤1_ LuxuryResidualTests.盤2と3_	はい	21	失敗!   -失敗:    21、合格:    30、スキップ:     0、合計:    51、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+M3 建設を引かない	LuxuryResidualTests.盤1_ LuxuryResidualTests.盤4_	はい	6	失敗!   -失敗:     6、合格:    45、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M4 予算で切った後だけ引く	LuxuryResidualTests.盤9_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M5 港を引かない	LuxuryResidualTests.盤8_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M6 港を四半期の額で引く	LuxuryResidualTests.盤8_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M7 届いた割合を読まない	LuxuryResidualTests.盤10_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M8 持ち越しを引かない	LuxuryResidualTests.盤11_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M9 借りをもう 1 度引く	LuxuryResidualTests.盤12と13_	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M10 返した荷を稼ぎから引かない（清算の側）	LuxuryResidualTests.盤12と13_	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M11 使い残し（貯金の増え）を足す	LuxuryResidualTests.盤14_	はい	19	失敗!   -失敗:    19、合格:    32、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M12 家事奉仕に λ を掛けない	LuxuryResidualTests.盤1_	はい	25	失敗!   -失敗:    25、合格:    26、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M13 値段の留め 2.0 を戻す	LuxuryResidualTests.盤5_	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M14 人数を λ に掛ける	LuxuryResidualTests.人数が2	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M15 残りが 0 以下の時の倍率を 1 へ戻す	LuxuryResidualTests.盤15_ LuxuryResidualTests.盤2と3_	はい	10	失敗!   -失敗:    10、合格:    41、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M16 取り置きの λ を外す	LuxuryResidualTests.盤17_	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M16b 取り置きの家事奉仕だけ λ を外す	LuxuryResidualTests.盤21_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+M17 必需の取り置きを外す	LuxuryResidualTests.盤7_	はい	3	失敗!   -失敗:     3、合格:    48、スキップ:     0、合計:    51、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+M18 家事奉仕を狭い帯へ戻す	ServantPriceBandTests.使用人が居ない州 ServantPriceBandTests.需要が供給の2倍	はい	7	失敗!   -失敗:     7、合格:    44、スキップ:     0、合計:    51、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+M19a 係数の名を戻す	RetiredNameRosterTests.	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+M19b 世界の平均の欄を戻す	RetiredNameRosterTests.	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+M19c nation_s の列を戻す	RetiredNameRosterTests.	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M20 再開の発注を引かない	LuxuryResidualTests.盤18_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+M21 税の並びを渡さない	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+M22 税の並びを 1 州ずらす	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+M23 工賃を引かない	LuxuryResidualTests.盤1_	はい	5	失敗!   -失敗:     5、合格:    46、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M24 計器：返し残しを返した月だけ数える	LuxuryResidualTests.盤20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M25 税の請求を半分にする	LuxuryResidualTests.盤19_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+M26 計器：商人の返しを数えない	LuxuryResidualTests.盤20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+M27 混んでいない港でも引く	LuxuryResidualTests.盤8_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+M0 着手前のコミット（何もしない実装）	LuxuryResidualTests.盤1_ LuxuryResidualTests.盤2と3_ LuxuryResidualTests.盤4_ LuxuryResidualTests.盤5_ LuxuryResidualTests.盤8_ LuxuryResidualTests.盤9_ LuxuryResidualTests.盤10_ LuxuryResidualTests.盤11_ LuxuryResidualTests.盤12と13_ LuxuryResidualTests.盤14_ LuxuryResidualTests.盤15_ LuxuryResidualTests.盤17_ LuxuryResidualTests.盤18_ LuxuryResidualTests.人数が2 ServantPriceBandTests.使用人が居ない州 ServantPriceBandTests.需要が供給の2倍	はい	32	失敗!   -失敗:    32、合格:     4、スキップ:     0、合計:    36、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## M00 対照（字を変えない）
+
+## M1 税を引かない
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 41.66666666666667
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 36.66666666666667
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 25
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：贅沢の注文の額：手の数 4.166666666666667・実際 12.5
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：贅沢の注文の額：手の数 25・実際 33.333333333333336
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜System.NullReferenceException : Object reference not set to an instance of an object.
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 29.795847410406182
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 33.33333333333334
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜贅沢の量：手の数 25・実際 33.333333333333336
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：贅沢の注文の額：手の数 49.333333333333336・実際 74.33333333333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：贅沢の注文の額：手の数 0.008333333333333333・実際 25.00833333333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 25
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 16.666666666666668
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 50（残りちょうど 0）：贅沢の注文の額：手の数 0・実際 8.33333333333334
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 45.558825516481086
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 40
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 33.33333333333334
+
+## M2 必需を引かない
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 58.33333333333333
+LuxuryResidualTests.今月の稼ぎと税の並びの無い呼びは割り当てに影響しない｜税の並びが無い＝税 0（残り 60）：贅沢の注文の額：手の数 50・実際 83.33333333333334
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 66.66666666666667
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 61.66666666666667
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 50
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：贅沢の注文の額：手の数 4.166666666666667・実際 37.5
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：贅沢の注文の額：手の数 25・実際 58.33333333333333
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜System.NullReferenceException : Object reference not set to an instance of an object.
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 54.79584741040618
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 58.33333333333333
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜贅沢の量：手の数 25・実際 34
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：贅沢の注文の額：手の数 49.333333333333336・実際 58.33333333333333
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：贅沢の注文の額：手の数 25・実際 58.33333333333333
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：贅沢の注文の額：手の数 0.008333333333333333・実際 58.33333333333333
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 58.33333333333333
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 25
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 25.000000000000014
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 53.15196310256127
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 48.33333333333333
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：贅沢の注文の額：手の数 25・実際 58.33333333333333
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 58.33333333333333
+
+## M3 建設を引かない
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 41.66666666666667
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 41.66666666666667
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 41.66666666666667
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 41.66666666666667
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 41.66666666666667
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 41.66666666666667
+
+## M4 予算で切った後だけ引く
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 29.166666666666664
+
+## M5 港を引かない
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 25
+
+## M6 港を四半期の額で引く
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 0
+
+## M7 届いた割合を読まない
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 28.3433133732535
+
+## M8 持ち越しを引かない
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 25.000000000000004
+
+## M9 借りをもう 1 度引く
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 0
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：贅沢の注文の額：手の数 4.166666666666667・実際 0
+
+## M10 返した荷を稼ぎから引かない（清算の側）
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜手取り：手の数 70・実際 100
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜手取り：手の数 55・実際 100
+
+## M11 使い残し（貯金の増え）を足す
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 832525
+LuxuryResidualTests.今月の稼ぎと税の並びの無い呼びは割り当てに影響しない｜税の並びが無い＝税 0（残り 60）：贅沢の注文の額：手の数 50・実際 832550
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 1665033.3333333333
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 1665028.3333333333
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 832516.6666666667
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜2 か月目：贅沢の注文の額：手の数 25・実際 37.5
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: -5, left: 0)｜稼ぎ -5：贅沢の注文の額：手の数 0・実際 832495.8333333333
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0, left: 0)｜稼ぎ 0：贅沢の注文の額：手の数 0・実際 832500
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0.01, left: 0.01)｜稼ぎ 0.01：贅沢の注文の額：手の数 0.008333333333333333・実際 832500.0083333334
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 832521.462514077
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 1665025
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：贅沢の注文の額：手の数 49.333333333333336・実際 832549.3333333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：贅沢の注文の額：手の数 25・実際 832525
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：贅沢の注文の額：手の数 0.008333333333333333・実際 832500.0083333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 832500
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 832491.6666666667
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 1664991.6666666667
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 758577.2242621684
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 832525
+
+## M12 家事奉仕に λ を掛けない
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：家事奉仕の注文の額：手の数 5・実際 2
+LuxuryResidualTests.今月の稼ぎと税の並びの無い呼びは割り当てに影響しない｜税の並びが無い＝税 0（残り 60）：家事奉仕の注文の額：手の数 10・実際 1
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：家事奉仕の注文の額：手の数 6.666666666666667・実際 2
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：家事奉仕の注文の額：手の数 5.666666666666667・実際 2
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：家事奉仕の注文の額：手の数 3.3333333333333335・実際 1
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：家事奉仕の注文の額：手の数 0.8333333333333334・実際 1
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: -5, left: 0)｜稼ぎ -5：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0, left: 0)｜稼ぎ 0：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0.01, left: 0.01)｜稼ぎ 0.01：家事奉仕の注文の額：手の数 0.0016666666666666668・実際 1
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜家事奉仕の量（27−取り置き 25）：手の数 2・実際 1
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：家事奉仕の注文の額：手の数 4.2925028154145695・実際 1
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：家事奉仕の注文の額：手の数 5・実際 2
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜家事奉仕の量：手の数 5・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：家事奉仕の注文の額：手の数 9.866666666666667・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：家事奉仕の注文の額：手の数 0.0016666666666666668・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：家事奉仕の注文の額：手の数 0・実際 2
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：家事奉仕の注文の額：手の数 7.220588・実際 1
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：家事奉仕の注文の額：手の数 3・実際 1
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：家事奉仕の注文の額：手の数 5・実際 2
+ServantPriceBandTests.需要が供給の2倍の州は値段が2_6倍まで上がって釣り合う｜Assert.InRange() Failure: Value not in range
+
+## M13 値段の留め 2.0 を戻す
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜ジェノヴァ の欲しい額の和＝割り当て：手の数 2377.367105839754・実際 2169.917503098632
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 0.7220587241759454
+
+## M14 人数を λ に掛ける
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜ジェノヴァ の欲しい額の和＝割り当て：手の数 2898.670250822127・実際 308226.814390188
+
+## M15 残りが 0 以下の時の倍率を 1 へ戻す
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 38.333333333333336
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 33.33333333333334
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: -5, left: 0)｜稼ぎ -5：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0, left: 0)｜稼ぎ 0：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜ジェノヴァ の欲しい額の和＝割り当て：手の数 2807.00641298417・実際 3864.571954323985
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 30.000000000000004
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 10
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 30.000000000000004
+
+## M16 取り置きの λ を外す
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜家事奉仕の量（27−取り置き 25）：手の数 2・実際 5
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜医療の量：手の数 2・実際 4
+
+## M16b 取り置きの家事奉仕だけ λ を外す
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜医療の量：手の数 2・実際 4
+
+## M17 必需の取り置きを外す
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜家事奉仕の量（27−取り置き 25）：手の数 2・実際 5
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜医療の量：手の数 2・実際 4.5
+LuxuryResidualTests.盤7_贅沢が必需より先に清算される月も必需の量は変わらない(earned: 80, lux: 5)｜贅沢の量：手の数 5・実際 25
+
+## M18 家事奉仕を狭い帯へ戻す
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 21.699999999999999, demand: 300, supply: 0, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 3, demand: 200, supply: 100, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 8, demand: 200, supply: 100, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.使用人が少しだけ居る州と居ない州の値段は続いている｜前提が崩れた：広い帯の端へ寄っていない（2.3547332581953224）
+ServantPriceBandTests.使用人が居ない州の値段は参照の21_8倍で止まり_ほかの役務は狭い帯のまま｜Assert.InRange() Failure: Value not in range
+ServantPriceBandTests.買い手が居ない州の値段は有限で正の所に止まり_そこから戻れる｜Assert.InRange() Failure: Value not in range
+ServantPriceBandTests.需要が供給の2倍の州は値段が2_6倍まで上がって釣り合う｜Assert.InRange() Failure: Value not in range
+
+## M19a 係数の名を戻す
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり｜DeletedLx2242|SimCore|Coefficients.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+RetiredNameRosterTests.贅沢の所得の弾力と世界の平均の所得が型と計器の列に戻っていない｜Assert.Empty() Failure: Collection was not empty
+
+## M19b 世界の平均の欄を戻す
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり｜DeletedLx2242|SimCore|World.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+RetiredNameRosterTests.贅沢の所得の弾力と世界の平均の所得が型と計器の列に戻っていない｜Assert.Empty() Failure: Collection was not empty
+
+## M19c nation_s の列を戻す
+LuxuryResidualTests.計器の奢侈品の輸出額はLuxury階層の和でアヘンを含み他の階層を含まない_手の算術｜Assert.Single() Failure: The collection contained 2 items
+RetiredNameRosterTests.贅沢の所得の弾力と世界の平均の所得が型と計器の列に戻っていない｜Assert.DoesNotContain() Failure: Filter matched in collection
+
+## M20 再開の発注を引かない
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 41.66666666666667
+
+## M21 税の並びを渡さない
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜ジェノヴァ の税：手の数 302.3840331235596・実際 0
+
+## M22 税の並びを 1 州ずらす
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜フィレンツェ の税：手の数 349.4398621401278・実際 142.08337192025968
+
+## M23 工賃を引かない
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 36.67664670658682
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 35.01996007984032
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 31.686626746506988
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 11.726546906187629
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 30.01497005988025
+
+## M24 計器：返し残しを返した月だけ数える
+LuxuryResidualTests.盤20_計器の返し残しは返す額が0の月も落ちず_商人の返しも数える｜返し残し：手の数 90・実際 0
+
+## M25 税の請求を半分にする
+LuxuryResidualTests.盤19_税の請求は国庫と領主の取り分の和｜請求の額：手の数 9・実際 4.5
+
+## M26 計器：商人の返しを数えない
+LuxuryResidualTests.盤20_計器の返し残しは返す額が0の月も落ちず_商人の返しも数える｜返した額：手の数 30・実際 0
+
+## M27 混んでいない港でも引く
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：贅沢の注文の額：手の数 25・実際 15
+
+## M0 着手前のコミット（何もしない実装）
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 10
+LuxuryResidualTests.今月の稼ぎと税の並びの無い呼びは割り当てに影響しない｜税の並びが無い＝税 0（残り 60）：贅沢の注文の額：手の数 50・実際 5
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 10
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 10
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 5
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：贅沢の注文の額：手の数 4.166666666666667・実際 5
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：贅沢の注文の額：手の数 25・実際 5
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: -5, left: 0)｜稼ぎ -5：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0, left: 0)｜稼ぎ 0：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0.01, left: 0.01)｜稼ぎ 0.01：贅沢の注文の額：手の数 0.008333333333333333・実際 5
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜家事奉仕の量（27−取り置き 25）：手の数 2・実際 1
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 5
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 10
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜贅沢の量：手の数 25・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：贅沢の注文の額：手の数 49.333333333333336・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：贅沢の注文の額：手の数 25・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：贅沢の注文の額：手の数 0.008333333333333333・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 5
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：贅沢の注文の額：手の数 0・実際 10
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 0.1
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 5
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：贅沢の注文の額：手の数 25・実際 5
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 10
+LuxuryResidualTests.計器の奢侈品の輸出額はLuxury階層の和でアヘンを含み他の階層を含まない_手の算術｜Assert.Single() Failure: The collection contained 6 items
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 21.699999999999999, demand: 300, supply: 0, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 3, demand: 200, supply: 100, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.まとめて進めた値段は1日ずつの値段と合う(start: 8, demand: 200, supply: 100, daily: False)｜Assert.Equal() Failure: Values differ
+ServantPriceBandTests.使用人が少しだけ居る州と居ない州の値段は続いている｜前提が崩れた：広い帯の端へ寄っていない（2.3547332581953224）
+ServantPriceBandTests.使用人が居ない州の値段は参照の21_8倍で止まり_ほかの役務は狭い帯のまま｜Assert.InRange() Failure: Value not in range
+ServantPriceBandTests.買い手が居ない州の値段は有限で正の所に止まり_そこから戻れる｜Assert.InRange() Failure: Value not in range
+ServantPriceBandTests.需要が供給の2倍の州は値段が2_6倍まで上がって釣り合う｜Assert.InRange() Failure: Value not in range
+
+
+== 追記 2（後半・計器の 2 列を足した木で回し直した分。足した M28・M29 と、税・計器・対照の行。ほかの行は前半の表のまま＝式の字は動いていない）
+突然変異	予言の赤（必ず含む）	予言どおりか	赤の件数	件数の行
+M00 対照（字を変えない）	無し	緑（対照）	0	成功!   -失敗:     0、合格:    51、スキップ:     0、合計:    51、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+M1 税を引かない	LuxuryResidualTests.盤1_	はい	20	失敗!   -失敗:    20、合格:    31、スキップ:     0、合計:    51、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+M12 家事奉仕に λ を掛けない	LuxuryResidualTests.盤1_	はい	25	失敗!   -失敗:    25、合格:    26、スキップ:     0、合計:    51、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+M21 税の並びを渡さない	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+M22 税の並びを 1 州ずらす	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+M24 計器：返し残しを返した月だけ数える	LuxuryResidualTests.盤20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+M25 税の請求を半分にする	LuxuryResidualTests.盤19_	はい	2	失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+M26 計器：商人の返しを数えない	LuxuryResidualTests.盤20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+M28 計器：実際に取った税を控えない	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+M29 計器：必需の実の払いを数えない	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## M00 対照（字を変えない）
+
+## M1 税を引かない
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：贅沢の注文の額：手の数 33.333333333333336・実際 41.66666666666667
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：贅沢の注文の額：手の数 28.333333333333332・実際 36.66666666666667
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：贅沢の注文の額：手の数 16.666666666666668・実際 25
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：贅沢の注文の額：手の数 4.166666666666667・実際 12.5
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：贅沢の注文の額：手の数 25・実際 33.333333333333336
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜System.NullReferenceException : Object reference not set to an instance of an object.
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：贅沢の注文の額：手の数 21.462514077072843・実際 29.795847410406182
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：贅沢の注文の額：手の数 25・実際 33.33333333333334
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜贅沢の量：手の数 25・実際 33.333333333333336
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：贅沢の注文の額：手の数 49.333333333333336・実際 74.33333333333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：贅沢の注文の額：手の数 0.008333333333333333・実際 25.00833333333334
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：贅沢の注文の額：手の数 0・実際 25
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：贅沢の注文の額：手の数 0・実際 16.666666666666668
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 50（残りちょうど 0）：贅沢の注文の額：手の数 0・実際 8.33333333333334
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：贅沢の注文の額：手の数 22.779412・実際 45.558825516481086
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 40
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：贅沢の注文の額：手の数 25・実際 50
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：贅沢の注文の額：手の数 25・実際 33.33333333333334
+
+## M12 家事奉仕に λ を掛けない
+LuxuryResidualTests.人数が2でも割り当ての和は同じ｜人数 2：家事奉仕の注文の額：手の数 5・実際 2
+LuxuryResidualTests.今月の稼ぎと税の並びの無い呼びは割り当てに影響しない｜税の並びが無い＝税 0（残り 60）：家事奉仕の注文の額：手の数 10・実際 1
+LuxuryResidualTests.盤10_建材が半分しか届かなかった月の次は半分だけ引く｜届いた割合 0.5：家事奉仕の注文の額：手の数 6.666666666666667・実際 2
+LuxuryResidualTests.盤11_前の月から持ち越した建材の分は引かない｜持ち越し 4：家事奉仕の注文の額：手の数 5.666666666666667・実際 2
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 120, savings: 30, net: 70, left: 20, order: 0)｜使えるお金が在る対照：家事奉仕の注文の額：手の数 3.3333333333333335・実際 1
+LuxuryResidualTests.盤12と13_返した荷の代金は1度だけ引く(debt: 45, savings: 1000, net: 55, left: 5, order: 5)｜借り 45：家事奉仕の注文の額：手の数 0.8333333333333334・実際 1
+LuxuryResidualTests.盤14_半分しか届かない月が12か月続いても注文は膨らまず使い残しは貯金になる｜1 か月目：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: -5, left: 0)｜稼ぎ -5：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0, left: 0)｜稼ぎ 0：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤15_稼ぎが0以下なら買わず_小さい正の稼ぎとつながる(earned: 0.01, left: 0.01)｜稼ぎ 0.01：家事奉仕の注文の額：手の数 0.0016666666666666668・実際 1
+LuxuryResidualTests.盤17_家事奉仕が先に清算される月は贅沢の分を同じ倍率で取り置く｜家事奉仕の量（27−取り置き 25）：手の数 2・実際 1
+LuxuryResidualTests.盤18_止まった工場の再開の発注も引く｜再開の発注 24.244983107512585：家事奉仕の注文の額：手の数 4.2925028154145695・実際 1
+LuxuryResidualTests.盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま｜盤 1：家事奉仕の注文の額：手の数 5・実際 2
+LuxuryResidualTests.盤21_家事奉仕の取り置きも同じ倍率｜家事奉仕の量：手の数 5・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 10.800000000000001, left: 59.200000000000003)｜稼ぎ 100・必需 10.8：家事奉仕の注文の額：手の数 9.866666666666667・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 40, left: 30)｜稼ぎ 100・必需 40：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 69.989999999999995, left: 0.01)｜稼ぎ 100・必需 69.99：家事奉仕の注文の額：手の数 0.0016666666666666668・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 100, needPaid: 70, left: 0)｜稼ぎ 100・必需 70：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤2と3_残りが無ければ買わず_必需は買う(earned: 60, needPaid: 40, left: 0)｜稼ぎ 60・必需 40：家事奉仕の注文の額：手の数 0・実際 1
+LuxuryResidualTests.盤4_建てたい額が残りを超えれば買わない｜建てたい額 60：家事奉仕の注文の額：手の数 0・実際 2
+LuxuryResidualTests.盤5_値段が参照の100分の1でも量は有限で払いの和は残り｜値段 100 分の 1：家事奉仕の注文の額：手の数 7.220588・実際 1
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：家事奉仕の注文の額：手の数 3・実際 1
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 1, left: 30)｜混み 1：家事奉仕の注文の額：手の数 5・実際 1
+LuxuryResidualTests.盤9_建てたいが予算で切られた分も贅沢へ回さない｜建てたい額 20・予算 15：家事奉仕の注文の額：手の数 5・実際 2
+ServantPriceBandTests.需要が供給の2倍の州は値段が2_6倍まで上がって釣り合う｜Assert.InRange() Failure: Value not in range
+
+## M21 税の並びを渡さない
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜ジェノヴァ の税：手の数 302.3840331235596・実際 0
+
+## M22 税の並びを 1 州ずらす
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜フィレンツェ の税：手の数 349.4398621401278・実際 142.08337192025968
+
+## M24 計器：返し残しを返した月だけ数える
+LuxuryResidualTests.盤20_計器の返し残しは返す額が0の月も落ちず_商人の返しも数える｜返し残し：手の数 90・実際 0
+
+## M25 税の請求を半分にする
+LuxuryResidualTests.盤19_税の請求は国庫と領主の取り分の和｜請求の額：手の数 9・実際 4.5
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜実際に取った額は、国庫の直接税以上（領主の取り分と十分の一税が載る）で請求の満額以下：12061.715570972596・国庫 6708.439360381237・請求 7883.6952254937405
+
+## M26 計器：商人の返しを数えない
+LuxuryResidualTests.盤20_計器の返し残しは返す額が0の月も落ちず_商人の返しも数える｜返した額：手の数 30・実際 0
+
+## M28 計器：実際に取った税を控えない
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜実際に取った額は、国庫の直接税以上（領主の取り分と十分の一税が載る）で請求の満額以下：2484.9222036116253・国庫 6708.454196612174・請求 15767.38401413729
+
+## M29 計器：必需の実の払いを数えない
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜Assert.InRange() Failure: Value not in range
+
+
+== 追記 3（フルスイートの赤 2 本の直しの後・字の動いた M6 と、港と計器の行・対照）
+突然変異	予言の赤（必ず含む）	予言どおりか	赤の件数	件数の行
+M00 対照（字を変えない）	無し	緑（対照）	0	成功!   -失敗:     0、合格:    51、スキップ:     0、合計:    51、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M5 港を引かない	LuxuryResidualTests.盤8_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M6 港を四半期の額で引く	LuxuryResidualTests.盤8_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+M28 計器：実際に取った税を控えない	LuxuryResidualTests.盤19と20_	はい	1	失敗!   -失敗:     1、合格:    50、スキップ:     0、合計:    51、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## M00 対照（字を変えない）
+
+## M5 港を引かない
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 25
+
+## M6 港を四半期の額で引く
+LuxuryResidualTests.盤8_港の投資は月割で引く(throttle: 0.5, left: 18)｜混み 0.5：贅沢の注文の額：手の数 15・実際 0
+
+## M28 計器：実際に取った税を控えない
+LuxuryResidualTests.盤19と20_多国の世界で税は自分の州の分が渡り_欲しい額の和は割り当てと合い_返し残しは落ちない｜実際に取った額は、国庫の直接税以上（領主の取り分と十分の一税が載る）で請求の満額以下：2484.9222036116253・国庫 6708.454196612174・請求 15767.38401413729
+

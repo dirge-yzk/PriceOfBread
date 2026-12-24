@@ -33,6 +33,7 @@ public static class Fiscal
         double paidInc = 0, paidProg = 0, paidPoll = 0, paidLand = 0;
         var tithePayers = new List<Pop>(); var titheClaim = new List<double>();
         List<(int Pi, double V)>? landSales = null;
+        double[]? luxTaken = Instruments.LuxTaxBuffer(pops.Count);   // 計器 lux_s：層ごとに実際に取った額
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
@@ -46,13 +47,15 @@ public static class Fiscal
             if (lord is not null && cut > 0)
             {
                 double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);
-                w.LastRuleCut += moved;
+                w.LastRuleCut += moved; if (luxTaken is not null) luxTaken[pi] += moved;
             }
             if (tax > 0) { taxPayers.Add(p); taxClaim.Add(tax); }
             if (tithe > 0) { tithePayers.Add(p); titheClaim.Add(tithe); }
             titheCollected += tithe;
             revenue += tax;
+            if (luxTaken is not null) luxTaken[pi] += tax + tithe;
         }
+        if (luxTaken is not null) Instruments.LuxTax(w, luxTaken);
         revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);
         w.LastTaxIncomePerMonth = new MoneyPerMonth(paidInc); w.LastTaxProgressivePerMonth = new MoneyPerMonth(paidProg);
         w.LastTaxPollPerMonth = new MoneyPerMonth(paidPoll); w.LastTaxLandPerMonth = new MoneyPerMonth(paidLand);
@@ -462,6 +465,26 @@ public static class Fiscal
             paidInc += a.Income * f; paidProg += a.Progressive * f; paidPoll += a.Poll * f; paidLand += a.Land * f;
         }
         return (paidInc, paidProg, paidPoll, paidLand);
+    }
+
+    /// <summary>(2242) c347lx 税の請求の満額（税＋領主の取り分＋十分の一税・払えた率は掛けない）を州ごと・POP の並びで返す（読むだけ）。月の経済の前に呼ぶ＝LastEarnedPerMonth と LandRentPerMonth は先月の徴税が読んだ値と同じ。</summary>
+    internal static double[][] ClaimsByRegion(World w, Coefficients c)
+    {
+        var by = new double[w.Regions.Count][];
+        for (int ri = 0; ri < by.Length; ri++) by[ri] = new double[w.Regions[ri].Pops.Count];
+        if (!w.FiscalEnabled) return by;
+        var scan = TaxScan.Of(w, c);
+        double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c), clergySize = 0;
+        foreach (var p in scan.Pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) clergySize += p.Size;
+        bool tithing = titheRate > 1e-9 && clergySize > 1e-9;
+        int pi = 0;
+        for (int ri = 0; ri < by.Length; ri++)
+            for (int k = 0; k < by[ri].Length; k++, pi++)
+            {
+                var p = scan.Pops[pi]; if (p.IsCriminal) continue;
+                by[ri][k] = Math.Max(0, ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], tithing, titheRate).Claims);
+            }
+        return by;
     }
 
     private static (List<Pop> Holders, List<double> Held) BondHolders(List<Pop> pops)

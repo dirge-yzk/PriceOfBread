@@ -43,7 +43,7 @@ public class ServicePriorityOrderTests
         var top  = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 40, Closed = true, Literacy = 1.0 };
         var mid  = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 60, IsModernElite = true, Literacy = 0.8 };
         var mass = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Literacy = 0.5 };
-        foreach (var p in new[] { top, mid, mass }) p.SetSavings(1e9);
+        foreach (var p in new[] { top, mid, mass }) { p.SetSavings(1e9); p.EarnedPerMonth = new MoneyPerMonth(BaseNeed * p.Size * PriceFactor * Price); }   // (2242) 先月の稼ぎ＝家事奉仕を D だけ買う費用（λ＝1）。教育と医療は稼ぎを読まない
         var r = new Region { Id = 0, Name = "テスト", Goods = [good], Pops = [top, mid, mass], Producers = [], Markets = markets };
         double dMass = Need(kind, mass) * PriceFactor, dMid = Need(kind, mid) * PriceFactor, dTop = Need(kind, top) * PriceFactor;
         double stock = dMass + dMid / 2.0;

@@ -24,6 +24,7 @@ public static class EconomyStep
         public int[] ProducerCount = [];
         public double[] InputCost = [], ProdW = [], EffNeed = [];
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
+        public double[]?[] BoughtPrev = []; public double[] LuxCon = [], LuxLam = [], LuxW = [], LuxNeed = [];   // (2242) c347lx 贅沢の割り当ての作業欄：先月の階級ごとの買った量の参照（財ごと）・持ち主ごとの建設と再開の発注の見込み・層ごとの λ・Σw・必需の払い（どれも月ごとに全要素を書く・月をまたいで読まない）
         public double[] SeatZero = [];   // (1842) c250rs 席 0 の再開の注文の元（1 席の能力×採算・生産者ごと・①の前に −1 へ戻す＝−1 は今の DesiredOutput を読む・月をまたいで持たない）
         public double[] SeatsAtPlan = [];   // (2139) c323uh 窓（①）で頭数を書いた席の道の工場の、その時の席の数（他は −1・月をまたいで持たない）＝締めの後の頭数の書き直しが読む
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
@@ -661,7 +662,8 @@ public static class EconomyStep
         return Discovery.Gate(region, s) > 0 ? (byte)2 : (byte)1;
     }
 
-    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double? avgLiteracy = null)
+    /// <param name="taxClaims">先月の税の請求の満額（POP の並び・Fiscal.ClaimsByRegion）。null は 0。</param>
+    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double? avgLiteracy = null, double[]? taxClaims = null)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -715,13 +717,6 @@ public static class EconomyStep
         // 読み手＝労働供給（LaborSupply）。〔履歴 EconomyStep.cs#86〕
         var lastSupply = scratch.LastSupply;
         for (int pi0 = 0; pi0 < region.Pops.Count; pi0++) lastSupply[pi0] = region.Pops[pi0].SupplyFill;
-        // MultiNationSim.DistributeWorldRealIncome が世界の値（分母）を作る時点で読む欄と同じ値＝分子と分母が同じ月・同じ欄（下の退避が上書きした後の欄を読むと分子だけ 1 か月新しい）。〔履歴 EconomyStep.cs#87〕
-        double[]? earnedBeforeThisMonth = null;
-        if (coef.LuxuryIncomeElasticity > 0 && world is not null)
-        {
-            earnedBeforeThisMonth = new double[region.Pops.Count];
-            for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value;   // 稼ぎは荷の代金を返した後の手取り（清算の頭で引いてある）
-        }
         foreach (var p in region.Pops)
         {
             // ⚠下の p.PaidPerMonth の行は複数文が並ぶ＝行途中にコメントを挿さない。〔履歴 EconomyStep.cs#88〕
@@ -762,6 +757,9 @@ public static class EconomyStep
                 spm.SpoilLog[spm.SpoilIdx] = lost; spm.SpoilIdx = (spm.SpoilIdx + 1) % 12;
                 spm.Stock *= 1.0 - spoil;
             }
+        if (scratch.BoughtPrev.Length < ng) scratch.BoughtPrev = new double[]?[ng];
+        var boughtPrev = scratch.BoughtPrev;
+        for (int gb = 0; gb < ng; gb++) boughtPrev[gb] = region.Markets[gb].PopBought;   // (2242) 先月の買った量の参照（下で null にする前に控える・新しい月は別の配列を作る）〔履歴 EconomyStep.cs#87〕
         foreach (var m in region.Markets)
         {
             m.PrevImport = m.LastImport; m.PrevExport = m.LastExport;   // ゼロ化前に前清算値を写す
@@ -981,6 +979,7 @@ public static class EconomyStep
         double privateIndPerConstruction = coef.IndPerConstruction;   // privateIndPerConstruction〔履歴 EconomyStep.cs#137〕
         ConsBundle bundle = ConsBundle.Steel(coef);   // 資本家の建設の頭（BundleOf）か下の工場建設の頭で決め、需要・決済・繰越が同じ組を読む〔履歴 EconomyStep.cs#138〕
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
+        double conGapMoney = 0;          // (2242) 建てたい額−予算で切った後の額（自国の通貨・月）＝贅沢の割り当てが引く
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
         // (1803) c239sw 鉄道の石炭の門 railCoalGate は保守と一緒に消した。〔履歴 EconomyStep.cs#140〕
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
@@ -1014,6 +1013,7 @@ public static class EconomyStep
             if (FactoryEquipment.SeesVacancy(coef, region)) desiredGrowth *= FactoryEquipment.Occupancy(region, costL);   // (1614) 旗 BuildSeesVacancy：望みを州の埋まり o（Σ注入された人数÷Σ席・o≦1 は式から）で縮める
             privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // privateIndPerConstruction〔履歴 EconomyStep.cs#151〕
             construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
+            conGapMoney = Math.Max(0, desiredGrowth / Math.Max(Eps, privateIndPerConstruction) - construction) * buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
             if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
             if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
             if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
@@ -1302,6 +1302,8 @@ public static class EconomyStep
             o.RemainingBudget -= trickleOwner[k] * fill;
             trickleOwner[k] = fill;   // 以後は持ち主ごとの充足率
         }
+        if (scratch.LuxCon.Length < region.Pops.Count) { int n = region.Pops.Count; scratch.LuxCon = new double[n]; scratch.LuxLam = new double[n]; scratch.LuxW = new double[n]; scratch.LuxNeed = new double[n]; }
+        var luxCon = scratch.LuxCon; System.Array.Clear(luxCon);   // (2242) 持ち主ごとの建設と再開の発注の見込みの払い C
         for (int pi = 0; pi < np; pi++)
         {
             var s = region.Producers[pi];
@@ -1309,6 +1311,9 @@ public static class EconomyStep
             double fill = trickleFill[pi] > 0 && oi >= 0 && oi < region.Pops.Count ? (absBill is not null && Colonial.AbsenteeRgo(region, s) ? absFill : trickleOwner[oi]) : 0;
             trickleFill[pi] = fill;   // 以後は生産者ごとの充足率（決済が同じ量を再現して請求する）
             if (!(fill > 0)) continue;
+            if (!(absBill is not null && Colonial.AbsenteeRgo(region, s)))   // 不在地主の請求は在地の払いに載らない
+                foreach (var inp in s.Inputs)
+                    luxCon[oi] += Math.Max(0, coef.ReignitionDemandFrac.Value * ReignitionBase(s, seatZero[pi]) - s.Output) * inp.QtyPerOutput * fill * region.Markets[inp.GoodId].Price * region.Markets[inp.GoodId].LastRation.Value;
             foreach (var inp in s.Inputs)
                 inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * ReignitionBase(s, seatZero[pi]) - s.Output) * inp.QtyPerOutput * fill;
         }
@@ -1346,28 +1351,15 @@ public static class EconomyStep
         if (!NearSort.TryReorder(consumeOrder.AsSpan(0, ngoods), consumePrev.Keys, consumePrev.N, x => x.Id, consumeCmp, x => double.IsNaN(region.Markets[x.Id].Price), scratch.SortSlot, scratch.SortBuf))
             System.Array.Sort(consumeOrder, 0, ngoods, System.Collections.Generic.Comparer<Good>.Create(consumeCmp));
         NearSort.Remember<Good>(consumeOrder.AsSpan(0, ngoods), x => x.Id, ref consumePrev.Keys, ref consumePrev.N);
-        // 比べる物が無い（Size・世界の値・物価が正でない／r が非有限）時だけ中立（1）。r が 0 以下（赤字の月・粗利潤が負の資本家）は 0＝Pow(r, ε) の r→0 の先とつながる。〔履歴 EconomyStep.cs#195〕
-        double[]? incomeFactorOfPop = null;
-        if (earnedBeforeThisMonth is not null)
-        {
-            incomeFactorOfPop = new double[region.Pops.Count];
-            double worldY = world.WorldRealIncomePerCapitaPerMonth, priceLevel = world.PriceLevel;
-            double fbNonPos = 0, fbInvalid = 0, fbNonPosSize = 0;   // fbNonPos〔履歴 EconomyStep.cs#196〕
-            for (int ip = 0; ip < incomeFactorOfPop.Length; ip++)
-            {
-                var ipop = region.Pops[ip];
-                double r = earnedBeforeThisMonth[ip] / priceLevel / ipop.Size / worldY;
-                incomeFactorOfPop[ip] = !(ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r)) ? 1.0 : r > 0 ? DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 0.0;
-                if (Instruments.On)
-                {
-                    bool valid = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r);
-                    if (!valid) fbInvalid++;
-                    else if (!(r > 0)) { fbNonPos++; fbNonPosSize += ipop.Size; }
-                }
-            }
-            if (Instruments.On) Instruments.LuxuryRatioDiag(world, incomeFactorOfPop.Length, fbNonPos, fbInvalid, fbNonPosSize);   // incomeFactorOfPop〔履歴 EconomyStep.cs#197〕
-            if (costL is not null) costL[CostLedger.LuxuryRatioPops] += incomeFactorOfPop.Length;
+        // (2242) c347lx 贅沢と家事奉仕の λ（POP ごと）＝先月の手取りの残り÷λ＝1 の費用。ここでは LastRation・BoughtPrev がまだ先月の値・先月の稼ぎは荷の代金を返した後の手取り（清算の頭で引いてある）。〔履歴 EconomyStep.cs#195〕〔履歴 EconomyStep.cs#196〕〔履歴 EconomyStep.cs#197〕
+        if (cap && construction > 0)
+        {   // 建設の払いの見込み：持ち越しを引いた注文×値段×先月の届いた割合＋工賃（決済の *Got・labPay と同じ形）
+            double ConBuy(int g, double q) => Math.Max(0, q * construction - (conCarryApplied?[g] ?? 0)) * region.Markets[g].Price * region.Markets[g].LastRation.Value;
+            luxCon[region.InvestorPopIndex] += ConBuy(bundle.G0, bundle.Q0) + ConBuy(bundle.G1, bundle.Q1) + ConBuy(bundle.G2, bundle.Q2) + ConBuy(bundle.G3, bundle.Q3)
+                + (conLaborUnits > 0 && Catalog.LaborId < ng ? conLaborUnits * region.Markets[Catalog.LaborId].Price * region.Markets[Catalog.LaborId].LastRation.Value : 0);
         }
+        double[] luxLambda = ResidualLambda(region, coef, world, scratch, demandGate, isService, taxClaims, conGapMoney, warmFrozen);
+        if (costL is not null) costL[CostLedger.LuxuryAllotPops] += region.Pops.Count;
         // ★純記帳の準備だけ＝ここでは何も決めない（力学の読み手はゼロ）。〔履歴 EconomyStep.cs#198〕
         int popClassLen = 0;
         foreach (var p in region.Pops) if (p.ClassId >= popClassLen) popClassLen = p.ClassId + 1;
@@ -1456,6 +1448,7 @@ public static class EconomyStep
                 && gi != Catalog.EducationId && gi != Catalog.NewspaperId
                 && !(isService[gi] && good.BaseNeed > 0);
             // ★必要の無い財は楔・価格弾力の冪を求めない（計算量・恒等）：下で使うのは POP のループ（needless なら回さない）と後段の POP のループ（同）だけ＝needless の財では値が読まれない。
+            bool residualGood = LuxuryResidual.IsResidualGood(good, isService[gi]);   // 〔履歴 EconomyStep.cs#213〕
             double stateMonop = 0, distM = 0, monRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
             if (!needless)
             {
@@ -1463,17 +1456,16 @@ public static class EconomyStep
                 (stateMonop, distM, monRent, insure) = BuyerWedge(region, coef, gi, isService[gi]);
                 buyerPrice = usePrice * (1 + stateMonop + distM + monRent) * (1 - insure);
                 // 自己価格弾力（基準からの乖離→需要）と交差弾力（主食内の相対価格による再配分）を**指数空間で一度に合成し単一クランプ**する（audit #8）。〔履歴 EconomyStep.cs#209〕
-                double elasMax = good.Tier switch { GoodTier.Daily => coef.DemandElasticityMaxDaily, GoodTier.Luxury => coef.DemandElasticityMaxLuxury, _ => coef.PriceFactorMax };
+                double elasMax = good.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax;
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
                 double elasEff = food ? 0.0 : good.Elasticity;
                 double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
-                priceFactor = food ? 1.0 : Math.Min(selfFactor, elasMax);   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）・(1939) 下の留め 0.4 を係数ごと消した＝高い財の欲しい量は (参照÷買い値)^弾力 のまま下がる（上の留め elasMax は残す＝値段→0 で欲しい量が発散する錠・11-11 問い 2）
+                priceFactor = food ? 1.0 : residualGood ? selfFactor : Math.Min(selfFactor, elasMax);   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）・(1939) 下の留め 0.4 を係数ごと消した＝高い財の欲しい量は (参照÷買い値)^弾力 のまま下がる（上の留め elasMax は残す＝値段→0 で欲しい量が発散する錠・11-11 問い 2）・(2242) 贅沢と家事奉仕は留めを読まない＝払いの和が割り当て X で決まる
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
             int pIdx = -1;   // POP の添字（所得の因子と λ を引く）
-            bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi]) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
-            bool resOn = !needless && !p2 && ReserveFor(region, coef, gi, consumeOrder, f2Food, f2N, p2Done, scratch, demandGate, isService, incomeFactorOfPop, ref cntRes);   // (2061) c303lb 家計の順の取り置き（名のある例外 2）
+            bool resOn = !needless && !p2 && ReserveFor(region, coef, gi, consumeOrder, f2Food, f2N, p2Done, scratch, demandGate, isService, luxLambda, ref cntRes);   // (2061) c303lb 家計の順の取り置き（名のある例外 2）
             if (!needless && !p2)
             foreach (var p in region.Pops)
             {
@@ -1491,7 +1483,7 @@ public static class EconomyStep
                 {
                     double desired = food ? scratch.F2Q1[pIdx * f2N + scratch.F2Pos[gi] - 1] : marketNeed * priceFactor;   // (1935) c273ff 食の財＝1 回目は頭の食の混ざりの欲しい量（M×s×κ・主食の格は買い占めの倍込み）
                     if (fdd is not null && staple) { fdd.MarketNeed += marketNeed; fdd.Desired += desired; }   // SubsistenceShare〔履歴 EconomyStep.cs#221〕
-                    if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? DetMath.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
+                    if (residualGood) desired *= luxLambda[pIdx];   // 〔履歴 EconomyStep.cs#222〕
                     // 〔履歴 EconomyStep.cs#223〕
                     // (1935) 主食の買い占め（PanicBuyWeight〔履歴 EconomyStep.cs#224〕）は頭（StapleTwoTierHead）で主食の格の財だけに掛けた（肉 3 財には掛けない）。
                     // 〔履歴 EconomyStep.cs#225〕（主食が買えないときの借りの入口は消した）
@@ -1573,7 +1565,7 @@ public static class EconomyStep
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
                         double pay = qty * m.Price;
-                        p.PaidPerMonth += new MoneyPerMonth(pay);
+                        p.PaidPerMonth += new MoneyPerMonth(pay); if (insOn) Instruments.LuxNeed(region, p, pay);
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay);   // Instruments〔履歴 EconomyStep.cs#241〕
                         p.RemainingBudget -= pay;
                         revenue[gi] += pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
@@ -1643,6 +1635,7 @@ public static class EconomyStep
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
                     double pay = qty * m.Price * (1 + stateMonop + distM + monRent) - subsidy;  // 専売＋流通マージン＋独占レント込み − 国家負担分＝popの実支払い
                     p.PaidPerMonth += new MoneyPerMonth(pay);
+                    if (insOn) { if (residualGood) Instruments.LuxOrder(region, p, p.GoodNeed * priceFactor * luxLambda[fdI] * buyerPrice, p.GoodDemand * buyerPrice, pay); else Instruments.LuxNeed(region, p, pay); }   // 計器 lux_s：贅沢は欲しい額・注文した額・払った額、ほかは必需の実の払い
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
                     if (insEnt is not null && !p2) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
@@ -2647,11 +2640,57 @@ public static class EconomyStep
         }
     }
 
+    /// <summary>(2242) c347lx 層ごとの λ（設計 root1223_luxdemand.md §3・root1224_seat_luxdemand.md §3）。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝先月の税の請求・H＝港の月割・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）＋建てたい額が予算で切られた分 conGap（投資家だけ）・
+    /// 荷の代金の項は無い：E は清算の頭で返した荷の代金を引いた手取り＝もう 1 度引くと二重。全ての層に同じ式。</summary>
+    private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, double conGap, bool warmFrozen)
+    {
+        int npop = region.Pops.Count;
+        double[] lam = sc.LuxLam, sumW = sc.LuxW, need = sc.LuxNeed;
+        System.Array.Clear(lam); System.Array.Clear(sumW); System.Array.Clear(need);
+        bool gauge = Instruments.On && world is not null;
+        if (gauge) Instruments.LuxMonth(world!, region);
+        // 財の周を 1 回：必需は先月の払い B、贅沢は λ＝1 の費用 Σw
+        foreach (var g in region.Goods)
+        {
+            int id = g.Id;
+            bool lux = LuxuryResidual.IsResidualGood(g, isService[id]);
+            var bought = lux ? null : sc.BoughtPrev[id];
+            double unit = lux ? g.BaseNeed * demandGate[id] : 0;
+            if (bought is null && !(unit > 0)) continue;
+            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
+            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
+            if (lux)
+            {
+                double w1 = unit * DetMath.Pow(g.RefPrice / bp, g.Elasticity) * bp;
+                for (int ip = 0; ip < npop; ip++) sumW[ip] += w1 * region.Pops[ip].Size;
+            }
+            else
+                for (int ip = 0; ip < npop; ip++) { int c = region.Pops[ip].ClassId; if ((uint)c < (uint)bought!.Length) need[ip] += bought[c] * bp; }
+        }
+        // 港の月割：港を払う四半期の末と同じ門と額（多国の世界だけが港を払う）
+        double portMonth = world is not null && !world.StepsDiplomacy && region.IsPort && MultiNationSim.PortInvestorGate(world, region, coef, warmFrozen)
+            ? Calendar.PerQuarterToPerMonth(MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef)) : 0;
+        for (int ip = 0; ip < npop; ip++)
+        {
+            var p = region.Pops[ip];
+            bool inv = ip == region.InvestorPopIndex;
+            double e = p.LastEarnedPerMonth.Value, t = taxClaims is not null && ip < taxClaims.Length ? taxClaims[ip] : 0, h = inv ? portMonth : 0, gap = inv && conGap > 0 ? conGap : 0;
+            double before = LuxuryResidual.Before(e, t, h, need[ip], sc.LuxCon[ip] + gap), x = LuxuryResidual.Allot(before);
+            lam[ip] = LuxuryResidual.Lambda(x, sumW[ip]);
+            if (gauge)
+            {
+                bool dup = false; for (int k = 0; k < ip; k++) if (region.Pops[k].ClassId == p.ClassId && region.Pops[k].Size > 0 && p.Size > 0) { dup = true; break; }   // 同じ階級の層が州に 2 つあれば PopBought の分け方が要る＝数える
+                Instruments.LuxPop(region, p, e, t, h, need[ip], sc.LuxCon[ip], gap, sumW[ip], before, dup);
+            }
+        }
+        return lam;
+    }
+
     /// <summary>(2061) 家計の順の取り置き（名のある例外 2）。家計は家計の順（consumeOrder：食→日用→贅沢・格の中は安い順）で予算を使う。清算の順でそれより早く来た財を買う時は、
     /// 家計の順で前にあって、まだ清算していない財（食の 2 回目を含む）の分の予算を、届く比 1 の見込みで取り置く（層ごとの額を sc.Res へ）。取り置くなら真。
-    /// 見込み：食の 1 回目＝頭が決めた欲しい量×買い値・食の 2 回目＝1 回目に届かなかった量（残りの必要まで）×留めの単価・食でない財＝必要×値段の因子（贅沢は所得の因子も）×買い値・住居は 0。
+    /// 見込み：食の 1 回目＝頭が決めた欲しい量×買い値・食の 2 回目＝1 回目に届かなかった量（残りの必要まで）×留めの単価・食でない財＝必要×値段の因子（贅沢と家事奉仕は λ も）×買い値・住居は 0。
     /// 食の 2 回目の見込みが負（買い占めで残りの必要が負）なら取り置かない（非負の量の留め＝負の取り置きは置かない）。</summary>
-    private static bool ReserveFor(Region region, Coefficients coef, int gi, Good[] consumeOrder, int f2Food, int f2N, bool p2Done, Scratch sc, double[] demandGate, bool[] isService, double[]? incF, ref long cnt)
+    private static bool ReserveFor(Region region, Coefficients coef, int gi, Good[] consumeOrder, int f2Food, int f2N, bool p2Done, Scratch sc, double[] demandGate, bool[] isService, double[] luxLam, ref long cnt)
     {
         int pc = sc.PosC[gi];
         bool p2Pend = !p2Done && f2N > 0 && pc >= f2Food;
@@ -2673,7 +2712,7 @@ public static class EconomyStep
             {
                 var h = ugood[k];
                 if (h.Nutrition > 0) { if (f2N > 0 && sc.F2Pos[h.Id] > 0) r += sc.F2Q1[ip * f2N + sc.F2Pos[h.Id] - 1] * sc.F2Bp[h.Id]; }
-                else r += ReserveNonFood(region, coef, p, ip, h, demandGate, isService, incF, sc);
+                else r += ReserveNonFood(region, coef, p, ip, h, demandGate, isService, luxLam, sc);
             }
             if (p2Pend) { double u2 = Math.Min(sc.FoodUnmet[ip], sc.F2R[ip]); if (u2 > 0) r += u2 * sc.F2HoldBp; }
             sc.Res[ip] = r;
@@ -2682,7 +2721,7 @@ public static class EconomyStep
         return true;
     }
 
-    private static double ReserveNonFood(Region region, Coefficients coef, Pop p, int ip, Good g, double[] demandGate, bool[] isService, double[]? incF, Scratch sc)
+    private static double ReserveNonFood(Region region, Coefficients coef, Pop p, int ip, Good g, double[] demandGate, bool[] isService, double[] luxLam, Scratch sc)
     {
         int h = g.Id;
         double need = g.BaseNeed * demandGate[h] * p.Size;
@@ -2695,10 +2734,11 @@ public static class EconomyStep
         double pf = sc.ResPf[h];
         if (double.IsNaN(pf))
         {   // 値段の因子は財と買い値だけで決まる＝同じ月の中で 1 回だけ求める（DetMath.Pow は純関数）
-            double elasMax = g.Tier switch { GoodTier.Daily => coef.DemandElasticityMaxDaily, GoodTier.Luxury => coef.DemandElasticityMaxLuxury, _ => coef.PriceFactorMax };
-            pf = Math.Min(DetMath.Pow(g.RefPrice / bp, g.Elasticity), elasMax); sc.ResPf[h] = pf;
+            pf = DetMath.Pow(g.RefPrice / bp, g.Elasticity);
+            if (!LuxuryResidual.IsResidualGood(g, isService[h])) pf = Math.Min(pf, g.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax);
+            sc.ResPf[h] = pf;
         }
-        if (incF is not null && g.Tier == GoodTier.Luxury && !isService[h]) pf *= incF[ip];
+        if (LuxuryResidual.IsResidualGood(g, isService[h])) pf *= luxLam[ip];   // (2242) 買う所と同じ λ
         return need * pf * bp;
     }
 

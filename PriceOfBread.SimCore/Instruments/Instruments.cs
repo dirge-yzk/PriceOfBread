@@ -80,7 +80,6 @@ public static partial class Instruments
         public readonly List<string> DiscFlowRows = new();   // DiscFlowRows〔履歴 Instruments.cs#16〕
         public readonly Dictionary<(int Row, string Seller, World SellerWorld, int Good), double> DiscContact = new();   // DiscContact〔履歴 Instruments.cs#17〕
         public readonly double[] ClsEarn = new double[NC], ClsPaid = new double[NC]; public int ClsMonths;
-        public double LuxPopMonths, LuxNonPosPopMonths, LuxInvalidPopMonths, LuxNonPosSizeSum;   // LuxNonPosSizeSum〔履歴 Instruments.cs#19〕
         public PopAcc? PopA;                               // PopA〔履歴 Instruments.cs#20〕
         public FmAcc? FmA;                                 // FmA〔履歴 Instruments.cs#21〕
         public int Sel = -1;                               // -1＝未判定 0＝挙げていない 1＝挙げた国
@@ -233,6 +232,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
         public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
+        public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
@@ -1221,18 +1221,7 @@ public static partial class Instruments
         if (w.ExportsByGood is { } eg)
             for (int g = 0; g < eg.Length && g < Catalog.Goods.Length; g++)
                 if (Catalog.Goods[g].Tier == GoodTier.Luxury) luxExp += eg[g];
-        var st = S(w);
-        return [("worldRealIncomePerCapitaPerMonth", F(w.WorldRealIncomePerCapitaPerMonth)), ("luxuryExportsPerClearing", F(luxExp)),
-            ("luxuryRatioPopMonths", F(st.LuxPopMonths)), ("luxuryRatioNonPositivePopMonths", F(st.LuxNonPosPopMonths)), ("luxuryRatioInvalidPopMonths", F(st.LuxInvalidPopMonths)), ("luxuryRatioNonPositiveSizeSum", F(st.LuxNonPosSizeSum))];
-    }
-
-    /// <summary>
-    /// 累計は Extras329 が nation_s の末尾 4 列へ書く（ε＝0 では呼ばれない＝0）。〔履歴 Instruments.cs#190〕
-    /// </summary>
-    internal static void LuxuryRatioDiag(World w, double pops, double nonPos, double invalid, double nonPosSize)
-    {
-        var st = S(w);
-        st.LuxPopMonths += pops; st.LuxNonPosPopMonths += nonPos; st.LuxInvalidPopMonths += invalid; st.LuxNonPosSizeSum += nonPosSize;
+        return [("luxuryExportsPerClearing", F(luxExp))];
     }
 
     // ConAcc〔履歴 Instruments.cs#191〕
@@ -1730,6 +1719,7 @@ public static partial class Instruments
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
             FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
+            LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1895,6 +1885,7 @@ public static partial class Instruments
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
+        sk.Lux?.Dispose(); sk.Lux = null;   // (2242) c347lx
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
         sk.Slotw?.Dispose(); sk.Slotw = null;   // (2143) c324sw
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn

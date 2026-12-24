@@ -1,7 +1,8 @@
 """(2237) c346mn 突然変異の台本（事前登録 [5]）。
 使い方：python -I -X utf8 mut_mn.py <出力の表> <着手前のコミットの木> <使い捨ての木>...  [--only 名の頭,名の頭]
 使い捨ての木（この枝の写し・1 本に 1 つずつ配って同時に回す）の SimCore を 1 か所ずつ壊してビルドし、関係する試験を回して、赤になった門と文を表に書く。着手前の木には試験のファイルだけを置く（何もしない実装）。木は毎回元へ戻す。
-予言の赤＝必ず含む門（ほかの試験も赤になってよい）。N5 と h の予言は 1 回目の外れを受けて書き直した物（事前登録の追記 1）。緑のままの変異が在れば〈★緑〉と書く。"""
+予言の赤＝必ず含む門（ほかの試験も赤になってよい）。N5 と h の予言は 1 回目の外れを受けて書き直した物（事前登録の追記 1）。緑のままの変異が在れば〈★緑〉と書く。
+(2242) c347lx：N10・N11・L1（奢侈の所得の弾力の式を壊す 3 本）は、式ごと消えたので外した（代わりは c347lx/mut_lx.py の M9・M15）。"""
 import re, subprocess, sys, queue, threading
 A = sys.argv[1:]; ONLY = None
 if '--only' in A: i = A.index('--only'); ONLY = set(A[i + 1].split(',')); del A[i:i + 2]
@@ -10,7 +11,7 @@ S = 'PriceOfBread.SimCore/'; B, M, C, I, P, E, W = (S + x for x in ('BilateralMa
 SUB = ' p2.EarnedPerMonth -= new MoneyPerMonth(back);'; LEND = 'if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);'
 FRAME = 'merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity'; DUE = 'Math.Min(Debt.Value, Math.Max(0, _savings.Value))'; CAP = 'NetAsset(capitalist) + seatWorth'
 X, F = 'Math.Max(0, SettledEarned(t)) / Math.Max', 'Math.Max(0, SettledEarned(from))'; SRC, DST, SOL = 'LivingIncomePerHead(src, SettledEarned(src))', 'LivingIncomePerHead(t, SettledEarned(t))', 'double earned = SettledEarned(t),'
-G = lambda *n: ['MerchantBillTests.' + x for x in n]; LUX = ['LuxuryIncomeTests.']; NEXT = 'Math.Max(NetEarned(p), p.Last'
+G = lambda *n: ['MerchantBillTests.' + x for x in n]; NEXT = 'Math.Max(NetEarned(p), p.Last'
 MU = [
  ('mu0 対照（字を変えない）', [], []),
  ('N1 清算で稼ぎから引かない', G('G8_', 'G10_'), [(B, SUB, '')]),
@@ -22,8 +23,6 @@ MU = [
  ('N7 出し手の稼ぎを今月の額面で読む', G('G9_'), [(M, F, 'Math.Max(0, from.EarnedPerMonth.Value)')]),
  ('N8 転職の比べ（元の職）を今月の額面で読む', G('G9_'), [(M, SRC, 'LivingIncomePerHead(src, src.EarnedPerMonth.Value)')]),
  ('N9 転職の比べ（兵から見た行き先）を今月の額面で読む', G('G9_'), [(M, SOL, 'double earned = t.EarnedPerMonth.Value,')]),
- ('N10 奢侈の買う側で借りをもう 1 度引く', LUX, [(E, 'region.Pops[pe].LastEarnedPerMonth.Value;', 'region.Pops[pe].LastEarnedPerMonth.Value - region.Pops[pe].Debt.Value;')]),
- ('N11 世界の平均で借りをもう 1 度引く', LUX, [(W, 'regionEarned += p.LastEarnedPerMonth.Value;', 'regionEarned += p.LastEarnedPerMonth.Value - p.Debt.Value;')]),
  ('N12 BillDue を逆に足す', G('G9_上の層'), [(M, 'p.EarnedPerMonth.Value - p.BillDue;', 'p.EarnedPerMonth.Value + p.BillDue;')]),
  ('N13（＝g）上の層の物差しを額面で読む', G('G9_上の層'), [(M, NEXT, NEXT.replace('NetEarned(p)', 'p.EarnedPerMonth.Value'))]),
  ('a 出し手の稼ぎを今月の手取りで読む', G('G9_'), [(M, F, 'Math.Max(0, NetEarned(from))')]),
@@ -47,10 +46,9 @@ MU = [
  ('mu11 計器 merch_s の末尾の列を貯蓄で読む', G('G6_'), [(I, 'NetOf(t) / t.Size', 't.Savings.Value / t.Size')]),
  ('R1 作業欄 Bill を戻す（指示の④）', ['RetiredNameRosterTests.'], [(B, '        public Pop?[] PortOwner = [];\n', '        public bool[] Bill = [];\n        public Pop?[] PortOwner = [];\n')]),
  ('R2 旧の規則の予算の欄と列を戻す', ['RetiredNameRosterTests.'], [(C, '"\\timportBudgetExcessMaxPerClearing"', '"\\timportOldRuleBudgetStartPerQuarter\\timportBudgetExcessMaxPerClearing"'), (C, 'public double ImpExMax = ', 'public double ImpOldBudget, ImpExMax = ')]),
- ('L1 所得 0 以下の奢侈の倍率を 1 へ戻す', LUX, [(E, 'DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 0.0;', 'DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;')]),
 ]
 MANY = {'Math.Max(0, NetAsset(p))': 3, CAP: 2}
-CLS = ('MerchantBillTests', 'LuxuryIncomeTests', 'MiddleExitTests', 'MilitaryTests', 'LivingIncomeJobSearchTests', 'ClearingFillInstrumentTests', 'MerchInstrumentTests', 'FamineGateReturnsRuralTests', 'RetiredNameRosterTests')
+CLS = ('MerchantBillTests', 'MiddleExitTests', 'MilitaryTests', 'LivingIncomeJobSearchTests', 'ClearingFillInstrumentTests', 'MerchInstrumentTests', 'FamineGateReturnsRuralTests', 'RetiredNameRosterTests')
 def run(tree, cls=CLS):
     p = subprocess.run(['dotnet', 'test', f'{tree}/PriceOfBread.Tests/PriceOfBread.Tests.csproj', '-c', 'Release', '-p:NuGetAudit=false', '--filter', 'Category!=FullLength&(' + '|'.join('FullyQualifiedName~' + c for c in cls) + ')'], capture_output=True, cwd=tree)
     o = p.stdout.decode('utf-8', 'replace') + p.stderr.decode('utf-8', 'replace'); err = sorted(set(l.strip() for l in o.splitlines() if 'error CS' in l))
@@ -80,13 +78,13 @@ def work(tree):
         finally:
             for f, b in keep.items(): wr(tree, f, b)
 def old():
-    fs = [f'PriceOfBread.Tests/{c}.cs' for c in ('MerchantBillTests', 'LuxuryIncomeTests', 'RetiredNameRosterTests')]; keep = {f: rd(OLD, f) if __import__('os').path.exists(f'{OLD}/{f}') else None for f in fs}
+    fs = [f'PriceOfBread.Tests/{c}.cs' for c in ('MerchantBillTests', 'RetiredNameRosterTests')]; keep = {f: rd(OLD, f) if __import__('os').path.exists(f'{OLD}/{f}') else None for f in fs}
     for f in fs: wr(OLD, f, SNAP[f])
-    note('muold 着手前のコミット（何もしない実装）', G('G1_', 'G2_', 'G3_', 'G5_', 'G6_', 'G7_', 'G8_', 'G9_', 'G10_', 'G11_増えて', 'G11_食') + LUX + ['RetiredNameRosterTests.'], *run(OLD, ('MerchantBillTests', 'LuxuryIncomeTests', 'RetiredNameRosterTests')))
+    note('muold 着手前のコミット（何もしない実装）', G('G1_', 'G2_', 'G3_', 'G5_', 'G6_', 'G7_', 'G8_', 'G9_', 'G10_', 'G11_増えて', 'G11_食') + ['RetiredNameRosterTests.'], *run(OLD, ('MerchantBillTests', 'RetiredNameRosterTests')))
     for f, b in keep.items():
         if b is None: __import__('os').remove(f'{OLD}/{f}')
         else: wr(OLD, f, b)
-SNAP = {f'PriceOfBread.Tests/{c}.cs': rd(TREES[0], f'PriceOfBread.Tests/{c}.cs') for c in ('MerchantBillTests', 'LuxuryIncomeTests', 'RetiredNameRosterTests')}
+SNAP = {f'PriceOfBread.Tests/{c}.cs': rd(TREES[0], f'PriceOfBread.Tests/{c}.cs') for c in ('MerchantBillTests', 'RetiredNameRosterTests')}
 T = [threading.Thread(target=work, args=(t,)) for t in TREES] + ([threading.Thread(target=old)] if not ONLY or 'muold' in ONLY else [])
 for t in T: t.start()
 for t in T: t.join()
