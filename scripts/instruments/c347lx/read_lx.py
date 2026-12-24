@@ -9,7 +9,10 @@
  輸入額 期：Σ importsPerClearing×3（金建て・百万）｜返残÷荷 期：Σ heirDebtAfterSettleSum÷Σ importPaidPerQuarter
  兌換停止 回・国：mintcap_s の onGold が 1→0 で、その四半期の貨幣の法が 0 でない回数と、起きた国の数（1913 年まで・1949 年まで）
  狙い <層> 期（止2・9 か国×年の中央）：左−右−切れた額。左＝(手取り−税−払い−港の払い)÷手取り〔払いは class_s＝割り当てと別の口〕・右＝((注文−払った贅沢)−切った負の額＋建てたいが切られた額)÷手取り・切れた額＝luxCutByCash÷手取り
- 届いた割合 <層> 期＝払った贅沢÷注文"""
+ 届いた割合 <層> 期＝払った贅沢÷注文
+ 内訳（追記 2）：狙いの量は、式を開くと〈見込み−実の払い〉だけ（手取りと税は左右で消える＝税の誤りは見えない）。必需＝needPaid−needActual・建設＝construction−(払い−needActual−luxPaid)・港＝port−portPaid・買う物なし＝allotNoGood（どれも÷手取り・和が狙いの量）
+ 税の差 <層> 期＝(tax−taxTaken)÷手取り の絶対値の中央・税の比＝Σtax÷ΣtaxTaken（taxTaken は徴税の環が実際に取った額）
+ 船の国：スペイン・ポルトガル・ネーデルラントの商人の 貯蓄÷月の手取り（class_s の年の断面の中央）と、国の借り÷四半期の荷の払い（cearn_s・商人の借りの和÷払いの和・M だけ）"""
 import sys, os, math, collections
 from concurrent.futures import ProcessPoolExecutor
 B = sys.argv[1].rstrip('/\\') + '/'; _a, _, _b = sys.argv[2].partition('-'); SEEDS = list(range(int(_a), int(_b or _a) + 1))
@@ -18,7 +21,7 @@ PI = {'1784-1850': (1784, 1850), '1851-1913': (1851, 1913)}
 P5 = {'1784-92': (1784, 1792), '1796-1820': (1796, 1820), '1824-40': (1824, 1840), '1844-80': (1844, 1880), '1884-1914': (1884, 1914)}
 at = lambda P, y: [k for k, (u, w) in P.items() if u <= y <= w]
 YS = (1784, 1790, 1800, 1830, 1850, 1880, 1913, 1949); YG = (1790, 1800, 1830, 1850, 1880, 1913)   # nationgood は 10 年ごとと 1913 年だけ
-AIM = ('貴族', '資本家', '商人')
+AIM = ('貴族', '資本家', '商人'); SHIP = ('スペイン', 'ポルトガル', 'ネーデルラント'); PART = ('必需', '建設', '港', '買う物なし')
 def q(x):
     try: v = float(x)
     except ValueError: return 0.0
@@ -43,8 +46,17 @@ def one(s):
         for p in at(PI, y): z['imp', p] += 3 * q(im) / 1e6
         if y in YS: z['gdp', y] += q(g); z['pop', y] += q(pk)
     if os.path.exists(f'{B}cearn_s{s}.tsv'):   # S11 の表の組には無い
-     for y, db, im in rows('cearn', s, ('year', 'heirDebtAfterSettleSum', 'importPaidPerQuarter')):
+     for y, n, db, im, md in rows('cearn', s, ('year', 'nation', 'heirDebtAfterSettleSum', 'importPaidPerQuarter', 'merchantDebt')):
         if 1884 <= int(y) <= 1914: z['hd'] += q(db); z['im'] += q(im)
+        if n in SHIP:
+            for p in at(PI, int(y)): z['md', n, p] += q(md); z['mi', n, p] += q(im)
+    sv = collections.defaultdict(list); paid = collections.defaultdict(float)
+    for y, n, c, sa, er, pp in rows('class', s, ('year', 'nation', 'className', 'savingsStock', 'earnedPerMonth', 'paidPerMonth')):
+        paid[y, n, c] += 3 * q(pp)
+        if c == '商人' and n in SHIP and q(er) > 0:
+            for p in at(PI, int(y)): sv[n, p].append(q(sa) / q(er))
+    for n in SHIP:
+        for p in PI: o[f'船の国 貯蓄÷手取り {n} {p}'] = med(sv[n, p]); o[f'船の国 借り÷荷 {n} {p}'] = d(z['md', n, p], z['mi', n, p])
     qty, pr = {}, collections.defaultdict(lambda: [0.0, 0.0])
     for y, g, tier, mk, dq, px in rows('nationgood', s, ('year', 'good', 'tier', 'producedQty', 'demandQty', 'priceMeanGold')):
         y = int(y)
@@ -68,24 +80,28 @@ def one(s):
     for Y in (1913, 1949): w = [n for y, n in stop if y <= Y]; o[f'兌換停止 回 {Y}まで'] = len(w); o[f'兌換停止 国 {Y}まで'] = len(set(w))
     bad = []; mt = {}
     if os.path.exists(f'{B}lux_s{s}.tsv'):
-        paid = collections.defaultdict(float)
-        for y, n, c, pp in rows('class', s, ('year', 'nation', 'className', 'paidPerMonth')): paid[y, n, c] += 3 * q(pp)
-        C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted', 'allotNoGood', 'popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths')
+        C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted', 'allotNoGood', 'popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths', 'port', 'needPaid', 'construction', 'needActual', 'taxTaken')
         L = collections.defaultdict(lambda: [0.0] * len(C))
         for y, n, c, *v in rows('lux', s, ('year', 'nation', 'className', *C)):
             x = L[y, n, c]
             for i, a in enumerate(v): x[i] += q(a)
-        H = collections.defaultdict(list); G = collections.defaultdict(list)
+        H = collections.defaultdict(list); D = collections.defaultdict(list); NM = collections.defaultdict(list); G = collections.defaultdict(list)
         for (y, n, c), v in L.items():
             g = dict(zip(C, v))
             for k in ('popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths'): mt[k] = mt.get(k, 0.0) + g[k]
             if c not in AIM or not g['earned'] > 0 or (y, n, c) not in paid: continue
             e = g['earned']; cut = g['luxCutByCash'] / e; lr = (e - g['tax'] - paid[y, n, c] - g['portPaid'] - (g['luxOrdered'] - g['luxPaid'] - g['cutNegative'] + g['conGap'])) / e
-            for p in at(P5, int(y)): H[c, p].append((lr - cut, lr, cut)); G[c, p].append((g['luxPaid'], g['luxOrdered']))
+            pt = ((g['needPaid'] - g['needActual']) / e, (g['construction'] - (paid[y, n, c] - g['needActual'] - g['luxPaid'])) / e, (g['port'] - g['portPaid']) / e, g['allotNoGood'] / e)
+            for p in at(P5, int(y)): H[c, p].append((lr - cut, lr, cut)); G[c, p].append((g['luxPaid'], g['luxOrdered'])); D[c, p].append((*pt, (g['tax'] - g['taxTaken']) / e, g['tax'], g['taxTaken'])); NM[c, p, n].append(lr - cut)
         for c in AIM:
             for p in P5:
                 v = H[c, p]; o[f'狙い {c} {p}'] = med([a for a, _, _ in v]); o[f'左−右 {c} {p}'] = med([a for _, a, _ in v]); o[f'切れた額 {c} {p}'] = med([a for _, _, a in v])
                 o[f'届いた割合 {c} {p}'] = med([a / b for a, b in G[c, p] if b > 0])
+                w = D[c, p]; over = [(a, x) for (a, _, _), x in zip(v, w) if not abs(a) <= .02]
+                for i, k in enumerate(PART): o[f'内訳 {k} {c} {p}'] = med([x[i] for x in w]); o[f'外れの主 {k} {c} {p}'] = sum(1 for _, x in over if max(range(4), key=lambda j: abs(x[j])) == i)
+                o[f'内訳の和の合わなさ {c} {p}'] = max([abs(a - sum(x[:4])) for (a, _, _), x in zip(v, w)], default=float('nan')); o[f'外れた国×年 {c} {p}'] = len(over); o[f'国×年 {c} {p}'] = len(v)
+                o[f'税の差 {c} {p}'] = med([abs(x[4]) for x in w]); o[f'税の比 {c} {p}'] = d(sum(x[5] for x in w), sum(x[6] for x in w))
+                for n in sorted({k[2] for k in NM if k[:2] == (c, p)}): o[f'国ごと {c} {p} {n}'] = med(NM[c, p, n])
     return o, qty, {k: d(*v) for k, v in pr.items()}, stop, mt
 mean = lambda v: sum(v) / len(v) if v else float('nan')
 def servants(s):   # 種 1 の使用人の州の表（marryin_s）：期ごとに、稼ぎ÷国の使用人の平均の 5・50・95% 点（人の重み）と、食の届き 0.6 未満の人の割り
@@ -140,19 +156,31 @@ if __name__ == '__main__':
                 v = A(f'狙い {c} {p}'); print(f"止2 {c} {p}：{v:+.4f}（左−右 {A(f'左−右 {c} {p}'):+.4f}・切れた額 {A(f'切れた額 {c} {p}'):.4f}・届いた割合 {A(f'届いた割合 {c} {p}'):.3f}・種ごとの最小と最大 {min(arm[f'狙い {c} {p}']):+.4f} {max(arm[f'狙い {c} {p}']):+.4f}）→ {'通る' if abs(v) <= .02 else '★採らない'}")
         for k in ('wantGapMonths', 'popDupMonths', 'nonFiniteMonths'):
             v = [x[4].get(k, 0.0) for x in R]; print(f"止2 {k}：{sum(v):.0f}（種ごとの最大 {max(v):.0f}・見た層×月 {sum(x[4].get('popMonths', 0.0) for x in R):.0f}）→ {'通る' if sum(v) == 0 else '★採らない'}")
+    if any(k.startswith('狙い') for k in arm):
+        print('\n== 止2 の内訳（読むだけ・判定は変えない）：見込み−実の払い÷手取り の中央〔必需・建設・港・買う物なし〕／外れた国×年と、その一番大きい項／内訳の和の合わなさ')
+        for c in AIM:
+            for p in P5:
+                S = lambda k: sum(arm[f'{k} {c} {p}']); print(f"内訳 {c} {p}：" + '・'.join(f"{k} {A(f'内訳 {k} {c} {p}'):+.4f}" for k in PART) + f"／外れ {S('外れた国×年'):.0f}/{S('国×年'):.0f}（" + '・'.join(f"{k} {S(f'外れの主 {k}'):.0f}" for k in PART) + f"）／{max(arm[f'内訳の和の合わなさ {c} {p}']):.1e}")
+        for p in P5: print(f'商人の国ごと {p}：' + '・'.join(f"{k.split()[3]} {A(k):+.3f}" for k in arm if k.startswith(f'国ごと 商人 {p} ')))
     print('\n== 止3・止4（世界の数・外れたら記録の先頭）。〈幅〉＝基線の種を引き直した時の平均の差（両側 5%）')
     for nm in ('産出', '日用の産出'):
         for y in (1790, 1800, 1850): k = f'{nm} {y}'; print(f"止3 {k}：{r(k):.3f} 倍（線 0.9・幅 ±{width(k):.3f}・p={P(k):.4f}）→ {'★記録の先頭' if r(k) < .9 else '通る'}")
     for p in list(P3)[:3]: k = f'飢え 全 {p}'; print(f"止4 {p}：{A(k):.4f}%（基線 {Z(k):.4f}・{r(k):.3f} 倍・幅 ±{width(k):.3f}・p={P(k):.4f}）→ {'★記録の先頭' if r(k) > 1 and P(k) < .05 else '通る'}")
     print('\n== 止めて読む線（訳を書いてから採る）')
-    see = lambda nm, hit, txt: print(f"{nm}：{txt} → {'★読む' if hit else '通る'}")
-    see('読0 値段', r('家事奉仕の値段 1800') < 2, f"1800 年の家事奉仕の値段 {r('家事奉仕の値段 1800'):.2f} 倍（線 2）")
-    see('読1 1824-50', A('飢え 使用人 1824-50') > 1.4, f"使用人の飢え {A('飢え 使用人 1824-50'):.3f}%（線 1.4）"); see('読1 1851-1913', A('飢え 使用人 1851-1913') > .85, f"{A('飢え 使用人 1851-1913'):.3f}%（線 0.85）")
-    for y in (1850, 1913): see(f'読2 {y}', r(f'使用人 {y}') < .5, f"使用人 {r(f'使用人 {y}'):.3f} 倍（線 0.5）")
-    see('読3', sum(arm['兌換停止 国 1913まで']) > 30, f"1913 年までに兌換停止が起きた国×種 {sum(arm['兌換停止 国 1913まで']):.0f}（線 30・回 {sum(arm['兌換停止 回 1913まで']):.0f}・基線 {sum(base['兌換停止 国 1913まで']):.0f} と {sum(base['兌換停止 回 1913まで']):.0f}。引き金は成績表の〈うちカバー率割れ〉の行）")
-    see('読4', A('返残÷荷 1884-1914') > .38, f"返し残しの和÷荷 {A('返残÷荷 1884-1914'):.3f}（線 0.38・基線 {Z('返残÷荷 1884-1914'):.3f}）")
+    see = lambda nm, ok, txt: print(f"{nm}：{txt} → {'通る' if ok else '★読む'}")   # 条件は〈通る〉の側＝値が無い（nan）時は〈読む〉
+    see('読0 値段', r('家事奉仕の値段 1800') >= 2, f"1800 年の家事奉仕の値段 {r('家事奉仕の値段 1800'):.2f} 倍（線 2）")
+    see('読1 1824-50', A('飢え 使用人 1824-50') <= 1.4, f"使用人の飢え {A('飢え 使用人 1824-50'):.3f}%（線 1.4）"); see('読1 1851-1913', A('飢え 使用人 1851-1913') <= .85, f"{A('飢え 使用人 1851-1913'):.3f}%（線 0.85）")
+    for y in (1850, 1913): see(f'読2 {y}', r(f'使用人 {y}') >= .5, f"使用人 {r(f'使用人 {y}'):.3f} 倍（線 0.5）")
+    see('読3', sum(arm['兌換停止 国 1913まで']) <= 30, f"1913 年までに兌換停止が起きた国×種 {sum(arm['兌換停止 国 1913まで']):.0f}（線 30・回 {sum(arm['兌換停止 回 1913まで']):.0f}・基線 {sum(base['兌換停止 国 1913まで']):.0f} と {sum(base['兌換停止 回 1913まで']):.0f}。引き金は成績表の〈うちカバー率割れ〉の行）")
+    see('読4', A('返残÷荷 1884-1914') <= .38, f"返し残しの和÷荷 {A('返残÷荷 1884-1914'):.3f}（線 0.38・基線 {Z('返残÷荷 1884-1914'):.3f}）")
     if any(k.startswith('届いた割合') for k in arm):
-        for p, u in zip(P5, (.46, .62, .75, .77, .74)): see(f'読5 {p}', A(f'届いた割合 貴族 {p}') < u - .1, f"貴族の届いた割合 {A(f'届いた割合 貴族 {p}'):.2f}（腕 {u}・線 −0.1）")
+        for p, u in zip(P5, (.46, .62, .75, .77, .74)): see(f'読5 {p}', A(f'届いた割合 貴族 {p}') >= u - .1, f"貴族の届いた割合 {A(f'届いた割合 貴族 {p}'):.2f}（腕 {u}・線 −0.1）・資本家 {A(f'届いた割合 資本家 {p}'):.2f}・商人 {A(f'届いた割合 商人 {p}'):.2f}")
+        for c in AIM:
+            for p in P5: see(f'読6 {c} {p}', A(f'税の差 {c} {p}') <= .02 and abs(A(f'税の比 {c} {p}') - 1) <= .1, f"引いた税と先月に取られた税：差の中央 {A(f'税の差 {c} {p}'):.4f}（÷手取り・線 0.02）・和の比 {A(f'税の比 {c} {p}'):.3f}（線 1±0.1）")
+    print('\n== 船と線路の代金を引いていない国の商人（読むだけ・追記 2 の (d)）')
+    for n in SHIP:
+        for p in PI:
+            for k in ('貯蓄÷手取り', '借り÷荷'): x = f'船の国 {k} {n} {p}'; print(f"{x}：{A(x):.3f}（基線 {mean(base.get(x, [])):.3f}）")
     print('\n== 予言の幅（世界の数・外れは記録の先頭）')
     for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pred_lx.tsv'), encoding='utf-8'):
         if l[0] == '#': continue

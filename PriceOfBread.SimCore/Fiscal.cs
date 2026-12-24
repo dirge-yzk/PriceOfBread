@@ -33,6 +33,7 @@ public static class Fiscal
         double paidInc = 0, paidProg = 0, paidPoll = 0, paidLand = 0;
         var tithePayers = new List<Pop>(); var titheClaim = new List<double>();
         List<(int Pi, double V)>? landSales = null;
+        double[]? luxTaken = Instruments.On ? new double[pops.Count] : null;   // 計器 lux_s：層ごとに実際に取った額
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;
@@ -46,13 +47,15 @@ public static class Fiscal
             if (lord is not null && cut > 0)
             {
                 double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);
-                w.LastRuleCut += moved;
+                w.LastRuleCut += moved; if (luxTaken is not null) luxTaken[pi] += moved;
             }
             if (tax > 0) { taxPayers.Add(p); taxClaim.Add(tax); }
             if (tithe > 0) { tithePayers.Add(p); titheClaim.Add(tithe); }
             titheCollected += tithe;
             revenue += tax;
+            if (luxTaken is not null) luxTaken[pi] += tax + tithe;
         }
+        if (luxTaken is not null) Instruments.LuxTax(w, luxTaken);
         revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);
         w.LastTaxIncomePerMonth = new MoneyPerMonth(paidInc); w.LastTaxProgressivePerMonth = new MoneyPerMonth(paidProg);
         w.LastTaxPollPerMonth = new MoneyPerMonth(paidPoll); w.LastTaxLandPerMonth = new MoneyPerMonth(paidLand);

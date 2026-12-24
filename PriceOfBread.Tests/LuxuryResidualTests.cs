@@ -284,7 +284,7 @@ public class LuxuryResidualTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("lux_s");
             var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ"), NationConfig.France()], seed: 1789);
             foreach (var n in sim.Nations) n.TelemetryEnabled = false;
-            var want = new Dictionary<Region, double>(); int months = 0, taxed = 0; double allot = 0, orders = 0, repaid = 0, left = 0;
+            var want = new Dictionary<Region, double>(); int months = 0, taxed = 0; double allot = 0, orders = 0, repaid = 0, left = 0, taken = 0, claimed = 0, needSeen = 0, needPaid = 0, treasury = 0;
             for (int d = 0; d < 5 * Calendar.DaysPerMonth; d++)   // 5 か月（積算を行へ移すのは成績表の口だけ＝ここでは溜まったまま）
             {
                 bool monthEnd = (d + 1) % Calendar.DaysPerMonth == 0;
@@ -295,6 +295,7 @@ public class LuxuryResidualTests
                         for (int i = 0; i < by.Length; i++) want[n.World.Regions[i]] = want.GetValueOrDefault(n.World.Regions[i]) + by[i].Sum();
                     }
                 sim.StepDay();
+                if (monthEnd && d < 4 * Calendar.DaysPerMonth) foreach (var n in sim.Nations) treasury += (n.World.LastTaxIncomePerMonth + n.World.LastTaxProgressivePerMonth + n.World.LastTaxPollPerMonth + n.World.LastTaxLandPerMonth).Value;   // 国庫が受けた直接税（はじめの 4 か月＝割り当ての 2〜5 か月目が引く分）
                 if (monthEnd && ++months == 2) foreach (var n in sim.Nations) foreach (var r in n.World.Regions) if (r.MerchantPop is { } mp) mp.Debt = new MoneyStock(0.5 * Math.Max(0, mp.Savings.Value));   // 次の清算の頭で返す借り
             }
             Assert.True(months == 5, $"前提：月の締め {months}");
@@ -306,9 +307,11 @@ public class LuxuryResidualTests
                 Is(Sum(8) - Sum(18), Sum(14), $"{r.Name} の欲しい額の和＝割り当て", 1e-6 * Math.Max(1, Sum(8)));
                 Is(Sum(14) - Sum(15), Sum(16), $"{r.Name} の注文＝欲しい額−切れた額", 1e-6 * Math.Max(1, Sum(14)));
                 Assert.Equal(0.0, Sum(21)); Assert.Equal(0.0, Sum(22)); Assert.Equal(0.0, Sum(23));
+                taken += Sum(25); claimed += Sum(2); needSeen += Sum(4); needPaid += Sum(24);
                 allot += Sum(8); orders += Sum(16); repaid += Sum(10); left += Sum(11);
             }
             Assert.True(taxed > 3 && allot > 0 && orders > 0, $"前提が崩れた：税の在る州 {taxed}・割り当て {allot}・注文 {orders}");
+            Assert.True(treasury > 0 && taken >= treasury * (1 - 1e-9) && taken <= claimed * (1 + 1e-9), $"実際に取った額は、国庫の直接税以上（領主の取り分と十分の一税が載る）で請求の満額以下：{taken}・国庫 {treasury}・請求 {claimed}"); Assert.InRange(needPaid / needSeen, 0.8, 1.25);   // 計器：必需の見込みと実の払いは同じ桁
             Assert.True(repaid > 0, $"前提が崩れた：返した額 {repaid}・返し残し {left}");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }

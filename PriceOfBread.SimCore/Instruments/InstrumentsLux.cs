@@ -5,12 +5,13 @@ namespace PriceOfBread.SimCore;
 //   割り当ての側（EconomyStep.ResidualLambda）：earned＝先月の手取り・tax・port・needPaid・construction（発注の見込み）・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り＝並べるだけ・割り当ては読まない）・allot・cutNegative。
 //   注文の側（消費の周）：luxWanted＝欲しい額・luxCutByCash＝うち手元のお金で切れた額・luxOrdered＝注文した額・luxPaid＝払った額。
 //   別の口：billRepaid＝清算の頭で実際に返した額（CearnBillSettle と同じ所）・billLeftMonthSum＝返した後の残高を毎月足した和（CearnImportHead と同じ所）・billLeftEnd＝四半期の末の残高・portPaid＝港へ実際に払った額（MultiNationSim）。
+//   見込みの当たり：needActual＝その月に必需（残りで買う財のほか全部）へ実際に払った額（needPaid＝見込みと並べる）・taxTaken＝先月の徴税が実際に取った額（税＋領主の取り分＋十分の一税・徴税の環の中で控える＝割り当てが引いた tax と同じ月。割り当ての口を通らない）。
 //   allotNoGood＝贅沢の財が 1 つも無い州の割り当て（買う物が無い）・wantGapMonths＝欲しい額の和が割り当てと合わない州×月（贅沢の財が在る州だけ）。
 public static partial class Instruments
 {
-    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\tneedPaid\tconstruction\tconGap\tdebtRead\tallot\tcutNegative\tbillRepaid\tbillLeftMonthSum\tbillLeftEnd\tportPaid\tluxWanted\tluxCutByCash\tluxOrdered\tluxPaid\tallotNoGood\tsavingsStockSum\tpopXZeroMonths\tpopDupMonths\twantGapMonths\tnonFiniteMonths";
-    const int LuxCols = 24, LuxDup = 21, LuxGap = 22, LuxNan = 23;
-    sealed class LuxAcc { public readonly double[,] V = new double[NC, LuxCols]; public readonly string[] Name = new string[NC]; public readonly double[] MonAllot = new double[NC], MonWant = new double[NC]; }
+    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\tneedPaid\tconstruction\tconGap\tdebtRead\tallot\tcutNegative\tbillRepaid\tbillLeftMonthSum\tbillLeftEnd\tportPaid\tluxWanted\tluxCutByCash\tluxOrdered\tluxPaid\tallotNoGood\tsavingsStockSum\tpopXZeroMonths\tpopDupMonths\twantGapMonths\tnonFiniteMonths\tneedActual\ttaxTaken";
+    const int LuxCols = 26, LuxDup = 21, LuxGap = 22, LuxNan = 23, LuxNeedAct = 24, LuxTaxTaken = 25;
+    sealed class LuxAcc { public readonly double[,] V = new double[NC, LuxCols]; public readonly string[] Name = new string[NC]; public readonly double[] MonAllot = new double[NC], MonWant = new double[NC], TaxPrev = new double[NC]; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, LuxAcc> LuxAccs = new();
 
     static int LuxClass(Pop p) => (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
@@ -41,6 +42,7 @@ public static partial class Instruments
         S(0, 1); S(1, earned); S(2, tax); S(3, port); S(4, needPaid); S(5, construction); S(6, conGap); S(7, p.Debt.Value); S(8, x); S(9, before < 0 ? -before : 0);
         S(18, unitCost > 0 ? 0 : x); S(19, p.Savings.Value); S(20, p.Size > 0 && !(x > 0) ? 1 : 0); S(LuxDup, dup ? 1 : 0); S(LuxNan, double.IsFinite(before) && double.IsFinite(unitCost) ? 0 : 1);
         if (unitCost > 0) a.MonAllot[i] += x;
+        S(LuxTaxTaken, a.TaxPrev[i]); a.TaxPrev[i] = 0;   // 先月の末に取った額をこの月の行へ（同じ階級の 2 つ目の層は 0）
     }
 
     /// <summary>清算の頭で、借りのあった層が実際に返した額。</summary>
@@ -55,6 +57,20 @@ public static partial class Instruments
         if (!LuxAccs.TryGetValue(r, out var a)) return;
         int i = LuxClass(p);
         a.V[i, 14] += wanted; a.V[i, 15] += wanted - ordered; a.V[i, 16] += ordered; a.V[i, 17] += paid; a.MonWant[i] += wanted;
+    }
+
+    /// <summary>必需（残りで買う財のほか）へ実際に払った額。</summary>
+    internal static void LuxNeed(Region r, Pop p, double paid) { if (LuxAccs.TryGetValue(r, out var a)) a.V[LuxClass(p), LuxNeedAct] += paid; }
+    /// <summary>徴税が層から実際に取った額（<paramref name="taken"/> は州の並び×POP の並び）。次の月の割り当ての行に入る。</summary>
+    internal static void LuxTax(World w, double[] taken)
+    {
+        int k = 0;
+        foreach (var r in w.Regions)
+        {
+            if (!LuxAccs.TryGetValue(r, out var a)) { k += r.Pops.Count; continue; }
+            System.Array.Clear(a.TaxPrev);
+            foreach (var p in r.Pops) a.TaxPrev[LuxClass(p)] += taken[k++];
+        }
     }
 
     /// <summary>この四半期の州の積算（行＝階級・列＝LuxHeaderText の popMonths から）。積算が無ければ null。</summary>

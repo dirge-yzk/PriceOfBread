@@ -41,6 +41,8 @@ MU = [
  ('M24 計器：返し残しを返した月だけ数える', T('20_'), [(I, '        LuxBillLeft(r);   // (2242) lux_s：返した後に残った借り\n', ''), (I, '        LuxRepaid(r, p, back);', '        LuxBillLeft(r); LuxRepaid(r, p, back);')]),
  ('M25 税の請求を半分にする', T('19_'), [(F, 'tithing, titheRate).Claims);', 'tithing, titheRate).Claims * 0.5);')]),
  ('M26 計器：商人の返しを数えない', T('20_'), [(I, '        LuxRepaid(r, p, back);   // (2242) lux_s：商人も数える\n', '        if (!ReferenceEquals(p, r.MerchantPop)) LuxRepaid(r, p, back);\n')]),
+ ('M28 計器：実際に取った税を控えない', T('19と20_'), [(F, 'if (luxTaken is not null) luxTaken[pi] += tax + tithe;', '')]),
+ ('M29 計器：必需の実の払いを数えない', T('19と20_'), [(E, 'else Instruments.LuxNeed(region, p, pay); }', '}')]),
  ('M27 混んでいない港でも引く', T('8_'), [(P, ' && !(r.LastTradeThrottle >= c.PortCongestionTarget)', '')]),
 ]
 CLS = ('LuxuryResidualTests', 'ServantPriceBandTests', 'RetiredNameRosterTests')

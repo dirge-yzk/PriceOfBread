@@ -1565,7 +1565,7 @@ public static class EconomyStep
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
                         double pay = qty * m.Price;
-                        p.PaidPerMonth += new MoneyPerMonth(pay);
+                        p.PaidPerMonth += new MoneyPerMonth(pay); if (insOn) Instruments.LuxNeed(region, p, pay);
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay);   // Instruments〔履歴 EconomyStep.cs#241〕
                         p.RemainingBudget -= pay;
                         revenue[gi] += pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
@@ -1634,7 +1634,8 @@ public static class EconomyStep
                     double insureBase = m.Price * (1.0 + (stateMonop + distM));
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
                     double pay = qty * m.Price * (1 + stateMonop + distM + monRent) - subsidy;  // 専売＋流通マージン＋独占レント込み − 国家負担分＝popの実支払い
-                    p.PaidPerMonth += new MoneyPerMonth(pay); if (insOn && residualGood) Instruments.LuxOrder(region, p, p.GoodNeed * priceFactor * luxLambda[fdI] * buyerPrice, p.GoodDemand * buyerPrice, pay);   // 計器 lux_s：欲しい額・注文した額・払った額
+                    p.PaidPerMonth += new MoneyPerMonth(pay);
+                    if (insOn) { if (residualGood) Instruments.LuxOrder(region, p, p.GoodNeed * priceFactor * luxLambda[fdI] * buyerPrice, p.GoodDemand * buyerPrice, pay); else Instruments.LuxNeed(region, p, pay); }   // 計器 lux_s：贅沢は欲しい額・注文した額・払った額、ほかは必需の実の払い
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
                     if (insEnt is not null && !p2) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
