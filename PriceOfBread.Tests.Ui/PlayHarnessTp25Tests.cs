@@ -16,22 +16,6 @@ public class PlayHarnessTp25Tests
         return (sim, w, w.SelfPower!, sim.Nations[1].World.SelfPower!);
     }
 
-    // ---- 試験 4：関税の注 ----
-    [Theory]
-    [InlineData(-0.004, "")]
-    [InlineData(0.004, "")]
-    [InlineData(0.0, "")]
-    [InlineData(-0.01, "報復の偏り -1%")]
-    [InlineData(0.1, "報復の偏り +10%")]
-    public void 関税の注は丸めて0になる偏りで出さない(double bias, string expect)
-    {
-        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-        w.TariffRetaliationBias = bias;
-        string note = PlayText.TariffNote(w);
-        if (expect.Length == 0) Assert.Equal("", note); else Assert.Contains(expect, note);
-        Assert.DoesNotContain("-+0%", note);
-    }
-
     // ---- 試験 5：受諾の文 ----
     [Fact]
     public void 受諾の文は緊張の前後の値を言い_正統性を払うと言わず_正統性は動かない()

@@ -175,7 +175,7 @@ public static class Government
         w.AusterityIntensity = austerity;
     }
 
-    private static double TariffTargetFloored(NationPolicy p, World w, Coefficients co) => PoliticalQuantities.ClampOr(Q5(p.TariffTarget) + w.TariffRetaliationBias, co.TariffFloor, 1, w.Tariff);
+    private static double TariffTargetFloored(NationPolicy p, World w, Coefficients co) => PoliticalQuantities.ClampOr(Q5(p.TariffTarget), co.TariffFloor, 1, w.Tariff);
 
     internal static double Q5(double x) => Math.Round(x / SliderStep, MidpointRounding.AwayFromZero) * SliderStep;
 

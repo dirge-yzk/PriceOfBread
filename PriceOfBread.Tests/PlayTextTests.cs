@@ -196,15 +196,4 @@ public class PlayTextTests
         var war2 = new War { A = foe, B = self, Score = 0.4, Months = 3 };
         Assert.Contains("自国側の戦勝点 -0.40", PlayText.ActiveWarLine(war2, self));   // B 側から見ると符号が反転
     }
-
-    [Fact]
-    public void 関税の注は報復の偏りが0でない時だけ理由を出す()
-    {
-        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-        w.TariffRetaliationBias = 0;
-        Assert.Equal("", PlayText.TariffNote(w));
-        w.TariffRetaliationBias = 0.1;
-        Assert.Contains("報復の偏り +10%", PlayText.TariffNote(w));
-        Assert.Contains("床 " + (-0.25).ToString("P0"), PlayText.TariffNote(w));   // 書式は文化に従う
-    }
 }

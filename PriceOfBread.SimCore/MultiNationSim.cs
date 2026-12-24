@@ -637,7 +637,10 @@ public sealed class MultiNationSim
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
+        bool quarterHead = Calendar.IsQuarterStartDay(_dayInQuarter);
+        if (quarterHead) Diplomacy.BeginTariffView();   // 相手の関税はどの国も動く前の値を読む（国の並び順に依らない）
         foreach (var sim in Nations) sim.StepDayOpen();
+        if (quarterHead) Diplomacy.EndTariffView();
         StageTimer.End(StageTimer.Open, tOpen);
         long tDaily = StageTimer.Begin();
         if (par)

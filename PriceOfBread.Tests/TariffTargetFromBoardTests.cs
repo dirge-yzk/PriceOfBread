@@ -97,6 +97,59 @@ public class TariffTargetFromBoardTests
     }
 
     [Fact]
+    public void プレイヤーの置いた関税は相手の関税に動かされない()
+    {
+        var sim = FourNations();
+        for (int i = 0; i < sim.Nations.Count; i++)
+        {
+            var w = sim.Nations[i].World;
+            w.PoliticsEnabled = false;             // 政治の抵抗を外す＝目標と法の関係だけを見る
+            w.Tariff = w.Policy.TariffTarget = i == 0 ? 0.2 : 0.8;
+        }
+        sim.Nations[0].World.SelfPower!.IsPlayer = true;
+        for (int q = 0; q < 6; q++) sim.StepQuarter();
+        Assert.Equal(0.2, sim.Nations[0].World.Policy.TariffTarget, 12);
+        Assert.Equal(0.2, sim.Nations[0].World.Tariff, 9);
+    }
+
+    [Fact]
+    public void AIは取扱高で重みを付けた相手の関税の平均に応える()
+    {
+        var sim = FourNations();
+        var ws = sim.Nations.Select(n => n.World).ToArray();
+        foreach (var a in ws) foreach (var b in ws) if (!ReferenceEquals(a, b)) Assert.False(sim.Diplomacy.HasAlliance(a.SelfPower!, b.SelfPower!), "前提が崩れた：開幕に同盟がある");
+        double[] trade = [5, 3, 1, 0];
+        for (int i = 0; i < 4; i++) { ws[i].Tariff = 0.2; ws[i].TradeValueSmoothed = trade[i]; }
+        var agent = new UtilityAgent();
+        double t0 = Decide(agent, ws[0]);          // 差 0＝応え 0
+        ws[1].Tariff = 0.8; ws[2].Tariff = 0.4; ws[3].Tariff = 1.0;   // 取扱高 0 の国の関税は入らない
+        double t1 = Decide(agent, ws[0]);
+        Assert.Equal(0.5 * ((3 * 0.8 + 1 * 0.4) / 4 - 0.2), t1 - t0, 12);   // 0.25
+        ws[1].Tariff = ws[2].Tariff = 0.0; ws[3].Tariff = 0.0;
+        Assert.Equal(t0, Decide(agent, ws[0]), 12);   // 相手が低くても、同盟が無ければ下げない・上げた分は残らない
+    }
+
+    /// <summary>四半期の頭の輪で、先の国が法を動かしても、後の国が読む相手の関税は四半期の頭の値（国の並び順に依らない）。</summary>
+    private sealed class MovesOwnTariff(double to) : INationAgent
+    {
+        public void DecideQuarter(World world) { if (to >= 0) world.Tariff = to; }
+    }
+
+    [Fact]
+    public void 応えは先の国が動いた後の関税を読まない()
+    {
+        double Run(double to)
+        {
+            var sim = FourNations(c => c.Name == NationConfig.France().Name ? new MovesOwnTariff(to) : c.Name == NationConfig.Japan().Name ? new UtilityAgent() : new NullAgent());
+            foreach (var n in sim.Nations) { n.World.Tariff = 0.2; n.World.Policy.TariffTarget = 0.2; n.World.TradeValueSmoothed = 1; }
+            sim.StepDay();
+            Assert.Equal(to >= 0 ? to : 0.2, sim.Nations[0].World.Tariff, 1);   // 対照：先の国の法は動いている
+            return sim.Nations[1].World.Policy.TariffTarget;
+        }
+        Assert.Equal(Run(-1), Run(0.9), 12);
+    }
+
+    [Fact]
     public void 取扱高の平滑は清算のたびに同じ重みで入る()
     {
         var sim = FourNations();

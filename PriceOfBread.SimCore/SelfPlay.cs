@@ -657,9 +657,14 @@ public sealed class UtilityAgent : INationAgent
     internal const double OpulenceBufferQuarters = 8.0;
     private const double OpulenceTaxFloor = 0.25;
 
-    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋守りの項。今の盤面だけで決まる（記憶を持たない）。</summary>
+    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋守りの項＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
+    /// 今の盤面だけで決まる（記憶を持たない）。プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
     internal static void DecideTariff(World w)
-        => w.Policy.TariffTarget += w.Coef.TariffReactionMax * LosingImportShare(w);
+    {
+        double t = w.Coef.TariffReactionMax * LosingImportShare(w);
+        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) t += dip.TariffResponse(sp, w, w.Coef);
+        w.Policy.TariffTarget += t;
+    }
 
     /// <summary>採算が負の財の輸入額÷（全ての財の輸入額＋国内の産出額）。輸入は金建てなので為替で割って自国の通貨へそろえる。
     /// 財の採算＝その財の作り手の採算を規模で加重した平均（作り手のいない財は負と数えない）。</summary>

@@ -795,7 +795,6 @@ public sealed class Diplomacy
         StageTimer.Lap(ref lapD, StageTimer.DipRelations);
         if (month % Calendar.MonthsPerQuarter == 0) DiplomacyAI(c);
         if (month % Calendar.MonthsPerQuarter == 0) TryUnificationWars(c);   // P4 統一戦争のAI（候補が立たなければ不発）
-        TradePolicyReaction(c);   // 通商反応層：相手の対自国関税を観測し報復/相互低減の偏倚を各国TariffRetaliationBiasへ（抽象標的Nation==nullは対象外で単一国較正は非発火）
         TriggerWars(c);                // 緊張が WarDeclareTension 以上で続けば宣戦（月次）
         // 順序を入れ替えるだけで保証が回復する。〔履歴 Diplomacy.cs#123〕
         if (month % Calendar.MonthsPerQuarter == 0) PeaceInterventionAI(c);   // ★列強の介入と和平提案
@@ -1570,30 +1569,28 @@ public sealed class Diplomacy
         }
     }
 
-    // 通商反応層：各国が主要貿易相手の対自国関税を観測し、自国へ高関税を課す相手が居れば報復（偏倚＋）、
-    // 低関税かつ友好(同盟)の相手が居れば相互低減（偏倚−）。偏倚は World.TariffRetaliationBias に書き、Government が関税目標へ足す。
-    // 抽象標的(Nation==null)は相手にならず、単一国較正(相手不在)は非発火。保存則：関税率を動かすだけで関税収入は既存台帳を通る＝新リーク無し。
-    private void TradePolicyReaction(Coefficients c)
+    // 四半期の頭の輪（決めと法の施行を国ごとに続けて回す）の間だけ立てる、どの国も動く前の関税の表（Powers の並び）。
+    //   生の法の値を読むと、先に回った国だけ動いた後の値になる＝国の並び順に依る。輪の外は null（セーブに載せない）。
+    [System.NonSerialized] private double[]? _tariffsAtHead;
+    internal void BeginTariffView() => _tariffsAtHead = Powers.Select(p => p.Nation?.Tariff ?? 0).ToArray();
+    internal void EndTariffView() => _tariffsAtHead = null;
+
+    /// <summary>相手の関税への応え（関税の目標へ足す量・AI の決め UtilityAgent.DecideTariff が読む）＝強さ×（相手の平均が自国より高い分−自国が同盟の相手の平均より高い分）。
+    /// 平均の重み＝相手の貿易取扱高（平滑）。抽象標的は通商の相手にならない。</summary>
+    internal double TariffResponse(Power self, World w, Coefficients c)
     {
-        if (c.TariffRetaliation <= 0) { foreach (var p in Powers) if (p.Nation is { } w0) w0.TariffRetaliationBias = 0; return; }
-        foreach (var p in Powers)
+        double wSum = 0, partnerTariff = 0, friendlyTariff = 0, friendSum = 0;
+        for (int i = 0; i < Powers.Count; i++)
         {
-            if (p.Nation is not { } w) continue;
-            double wSum = 0, partnerTariff = 0, friendlyTariff = 0, friendSum = 0;
-            foreach (var q in Powers)
-            {
-                if (q == p || q.Nation is not { } qw) continue;   // 抽象標的は通商相手にならない
-                double tw = q.TradeWeight;
-                wSum += tw; partnerTariff += tw * qw.Tariff;
-                if (HasAlliance(p, q)) { friendSum += tw; friendlyTariff += tw * qw.Tariff; }
-            }
-            if (wSum <= 1e-9) { w.TariffRetaliationBias = 0; continue; }
-            double avgPartner = partnerTariff / wSum;
-            double avgFriend = friendSum > 1e-9 ? friendlyTariff / friendSum : 0;
-            double retaliate = Math.Max(0, avgPartner - w.Tariff);
-            double reciprocal = friendSum > 1e-9 ? Math.Max(0, w.Tariff - avgFriend) : 0;
-            w.TariffRetaliationBias = PoliticalQuantities.ClampOr(c.TariffRetaliation * (retaliate - reciprocal), -c.TariffReactionMax, c.TariffReactionMax, 0.0);   // NaN は反応なし（0）へ
+            var q = Powers[i];
+            if (q == self || q.Nation is not { } qw) continue;
+            double tw = qw.TradeValueSmoothed, qt = _tariffsAtHead is { } head && i < head.Length ? head[i] : qw.Tariff;
+            wSum += tw; partnerTariff += tw * qt;
+            if (HasAlliance(self, q)) { friendSum += tw; friendlyTariff += tw * qt; }
         }
+        double retaliate = wSum > 1e-9 ? Math.Max(0, partnerTariff / wSum - w.Tariff) : 0;
+        double reciprocal = friendSum > 1e-9 ? Math.Max(0, w.Tariff - friendlyTariff / friendSum) : 0;
+        return c.TariffRetaliation * (retaliate - reciprocal);
     }
 
     // プレイヤーはUIボタン（同条件・RNGなし）。〔履歴 Diplomacy.cs#180〕
