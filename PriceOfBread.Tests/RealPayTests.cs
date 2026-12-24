@@ -1,0 +1,74 @@
+using PriceOfBread.SimCore;
+using PriceOfBread.SimCore.Display;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>国の請求と支払いの額を物価と実際の支払い率に合わせる線の番人。1 人あたりの額と単価は物価 1 の時の量＝自己費用の物価水準 <see cref="World.CostPriceLevel"/> を掛けて名目にする
+/// （兵の装備の費用と同じ物差し）。盤面は試験の中で置き、物価だけを変えた双子を比べる。期待は手の式（係数×物価×段×人数）で、本体の関数を呼ばない。</summary>
+public class RealPayTests
+{
+    static World France(double priceLevel)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
+        sim.Run(1);
+        var w = sim.World;
+        w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0; w.Coef.TitheRate = new Share(0);
+        foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0; }
+        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw;
+        w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);
+        foreach (var p in w.AllPops()) { p.BondHoldings = new MoneyStock(0); p.SetSavings(Math.Max(p.Savings.Value, 0) + 1e3 * p.Size); }   // 全員が払える
+        w.FiscalFundingRatio = new Share(1.0);
+        w.CostPriceLevel = priceLevel;
+        return w;
+    }
+
+    static void Near(double want, double got, string what)
+        => Assert.True(Math.Abs(got - want) <= 1e-9 * Math.Max(1e-9, Math.Abs(want)), $"{what}：{got:R}（期待 {want:R}）");
+
+    // ===== 人頭税・社会保障・年金 =====
+
+    /// <summary>物価を 2 倍・半分にした盤で、人頭税の実質の負担（税収÷物価）は同じ。予算表の見込みも同じ額。⚠突然変異「物価を掛けない」で赤。</summary>
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(1.0)]
+    [InlineData(2.0)]
+    public void 人頭税の実質の負担は物価に依らず_予算表の見込みと一致する(double price)
+    {
+        var w = France(price);
+        w.PollTax = Government.PollTaxTop;
+        double heads = w.AllPops().Where(p => p.IsCommoner && !p.IsCriminal).Sum(p => p.Size);
+        double real = 0.15 * Government.PollTaxTop * heads;   // 係数 PollTaxRate の値を手で書く
+        Assert.True(heads > 0, "前提が崩れた：払う頭数が 0");
+        w.Policy.PollTaxTarget = w.PollTax;
+        double shown = Fiscal.ForecastTax(w, w.Coef, 0, 0, w.PollTax, 0).Poll;
+        double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
+        Fiscal.Step(w, w.Coef);
+        Near(real, w.LastTaxPollPerMonth.Value / price, "実質の人頭税");
+        Near(w.LastTaxPollPerMonth.Value, shown, "予算表の見込み");
+        Near(w.LastTaxPollPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, "国庫の台帳の税");
+    }
+
+    /// <summary>社会保障と年金の請求は 係数×物価×段×人数。予算表の行も同じ額（上の枠に届かない小さな係数で、係数の側を読む）。⚠突然変異「物価を掛けない」「予算表だけ掛けない」で赤。</summary>
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(2.0)]
+    public void 社会保障と年金の請求は物価に比例し_予算表と一致する(double price)
+    {
+        var w = France(price);
+        w.Coef.WelfareCostRatePerMonth = 1e-6; w.Coef.PensionCostRatePerMonth = 2e-6;   // 歳入の割合の枠に届かない小ささ
+        w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
+        w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0; w.SocialSecurityLaw = SocialSecurityLaw.Pension;
+        double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size);
+        double old = w.AllPops().Sum(p => p.Size * p.AgeShare(60, double.PositiveInfinity));
+        Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
+        var b = FiscalTables.Budget(w, FiscalFlows.Zero);
+        double Row(string key) => b.Spend.First(l => l.Key == key).Forecast;
+        double welShown = Row("welfare"), penShown = Row("pension");
+        Fiscal.Step(w, w.Coef);
+        Near(1e-6 * price * mass, w.LastWelfareCostPerMonth.Value, "社会保障の請求");
+        Near(2e-6 * price * old, w.LastPensionCostPerMonth.Value, "年金の請求");
+        Near(w.LastWelfareCostPerMonth.Value, welShown, "予算表の社会保障");
+        Near(w.LastPensionCostPerMonth.Value, penShown, "予算表の年金");
+    }
+}

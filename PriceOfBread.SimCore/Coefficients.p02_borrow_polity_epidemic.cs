@@ -36,7 +36,7 @@ public sealed partial class Coefficients
     public double FemaleNeedWeight = 0.5;   // 家計困窮(1−充足)が女性の追加就労を押し上げる強さ
     public double FemaleLitFloor = 0.6;           // 賃金保持なし時の女性識字の実効係数（女子が就学を後回しにされる＝人口転換の出生率項。retention=1で1.0＝旧 WomenPropertyLaw?1:0.6 の連続版）
     public double OldLaborFactor = 0.75;   // ①Phase3：老年の労働参加率（0=完全引退〜1=フル稼働）
-    public double PensionCostRatePerMonth = 0.8;         // 年金「十分」時・老年1単位あたりの月次給付（国庫→老年）
+    public double PensionCostRatePerMonth = 0.8;         // 年金「十分」時・老年1単位あたりの月次給付（国庫→老年・物価1の時の額）
     public double EduPerChild = 0.06 / Pop.StdShare(5, 15);   // 学齢（5〜14歳）の子供1人あたりの教育の必要量＝人口あたり0.06（旧＝子供比0.3×0.2）÷標準のピラミッドの5〜14歳（0.225）＝約0.267
     public double FertilityBase = 1.0;           // 出生率の基礎倍率（無学の社会＝従来の較正値そのまま＝中立）
     public double FertilityLitSlope = 0.55;      // 女性の識字で出生率が下がる幅＝人口転換の因果（女子教育→少子化。多産側の加速は医療＝死亡率低下が担当）
@@ -83,7 +83,7 @@ public sealed partial class Coefficients
     public double TariffReactionMax = 0.25;      // 報復/相互低減で偏倚させ得る上限(±)
 
     // --- 税制の拡張 ---
-    public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）
+    public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（物価1の時の額・自己費用の物価水準を掛けて課す。労働者の月収2〜3に対し約5〜7%＝重い）
     public double AdminNeedPerPop = 0.04;        // 人口1単位あたりの行政の必要量
     // --- 社会移動（昇格・転落）：閾値は地域の1人あたり平均貯蓄に対する倍率＝経済規模で自動スケール ---
     public RatePerQuarter CapitalRiseRatePerQuarter = new(0.01);        // 中流→資本家の四半期移動率
