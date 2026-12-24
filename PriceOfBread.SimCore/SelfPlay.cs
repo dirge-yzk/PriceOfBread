@@ -1798,11 +1798,12 @@ public static class SelfPlayMatch
                 double dLoss = System.Math.Max(0, w.LossFinanced - t.PrevLoss);
                 t.PrevLoss = w.LossFinanced;
                 double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
-                _worldOutThis += outQ;
+                double outGold = outQ * w.FxRate;   // 国どうしを足す床と比べる側は金建て（落ち込みの床は共通の参照価格建ての実質＝換算しない）
+                _worldOutThis += outGold;
                 if (q >= WarmupQuarters)
                 {
                     double floorOut = _worldOutPrev > 0 ? _worldOutPrev / System.Math.Max(1, n) * LossRateMinOutputShare : 1.0;
-                    if (outQ <= floorOut) { if (dLoss > 0) { LossRateSkipped++; if (LossRateSkipWorst.Length == 0) LossRateSkipWorst = $"{w.SelfPower?.Name}(Q{q + 1}・産出{outQ:F0})"; } }
+                    if (outGold <= floorOut) { if (dLoss > 0) { LossRateSkipped++; if (LossRateSkipWorst.Length == 0) LossRateSkipWorst = $"{w.SelfPower?.Name}(Q{q + 1}・金建ての産出{outGold:F0})"; } }
                     else
                     {
                         t.LossRate = PoliticalQuantities.Toward(t.LossRate, dLoss / outQ, LossRateSmooth);

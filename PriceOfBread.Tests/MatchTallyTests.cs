@@ -209,6 +209,37 @@ public class MatchTallyTests
         GC.KeepAlive(sim);
     }
 
+
+    /// <summary>通貨だけが違う国：物価を k 倍・為替を 1/k にする＝金建ての産出は同じ。</summary>
+    static void Inflate(World w, double k) { w.MonetaryEnabled = true; w.PriceLevel = k; w.ExchangeRate = 1.0 / k; }
+
+    [Fact]
+    public void 損失の床は金建て_物価の高い国が居ても他の国を床の下に落とさない()
+    {
+        var (sim, w) = Board();
+        foreach (var x in w) Inflate(x, 1.0);
+        Inflate(w[0], 1000.0);
+        var t = Opened(w);
+        Feed(t, w, 0, 20, at: q => { if (q == 15) foreach (var x in w) x.LossFinanced += 1.0; });
+        Assert.Equal(0, t.LossRateSkipped);
+        Assert.True(t.WorstLossRate > 0);
+        GC.KeepAlive(sim);
+    }
+
+    [Fact]
+    public void 損失の床は金建て_通貨の値が落ちた残骸の国は名目の産出が大きくても床の下()
+    {
+        var (sim, w) = Board();
+        foreach (var x in w) Inflate(x, 1.0);
+        SetGdp(w[11], 1.0);          // 残骸の国
+        Inflate(w[11], 1e6);         // 名目だけ大きい
+        var t = Opened(w);
+        Feed(t, w, 0, 20, at: q => { if (q == 15) w[11].LossFinanced += 1.0; });
+        Assert.Equal(1, t.LossRateSkipped);
+        Assert.Equal(0.0, t.WorstLossRate);
+        GC.KeepAlive(sim);
+    }
+
     static NationStanding Standing() => new("x", 0, 0, 0, 0, 0, 0, 0, Polity.Absolutist, 0, 0);
 
     [Fact]
