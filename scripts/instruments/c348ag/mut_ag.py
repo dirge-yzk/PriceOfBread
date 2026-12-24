@@ -4,6 +4,7 @@
 壊した後は必ず元へ戻す（木は使い捨て＝本線の木ではない）。"""
 import os, subprocess, sys
 TREE, OUT = sys.argv[1], sys.argv[2]
+ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None   # 名の頭（M4 など）だけ回す
 S = 'PriceOfBread.SimCore/'
 ART, ECO, POP = S + 'Instruments/InstrumentsArtfam.cs', S + 'EconomyStep.cs', S + 'Instruments/InstrumentsPop.cs'
 MU = [
@@ -11,13 +12,14 @@ MU = [
  ('M1 稼ぎを 0 で切る', '盤2', [(ART, 'a.Cur.Earned = p.EarnedPerMonth.Value;', 'a.Cur.Earned = System.Math.Max(0, p.EarnedPerMonth.Value);')]),
  ('M2 月初の手持ちの替わりに月末の貯金を書く', '盤1', [(ART, 'a.Cur.SavingsEnd = p.Savings.Value;', 'a.Cur.SavingsEnd = p.Savings.Value; a.Cur.B = p.Savings.Value;')]),
  ('M3 cMin を必要の全量の費用（高い方の買い値）にする', '盤1', [(ECO, 'Instruments.ArtfamHead(region, p, mNeed, b, cMin, cUnit);', 'Instruments.ArtfamHead(region, p, mNeed, b, nNeed * sc.F2HoldBp, cUnit);')]),
- ('M4 植民地格の州を飛ばす', '盤5', [(ART, '        var p = r.Pops[k];\n        if (!ReferenceEquals(a.Artisan', '        if (r.Tier == RegionTier.Colonial) return;\n        var p = r.Pops[k];\n        if (!ReferenceEquals(a.Artisan')]),
+ ('M4 植民地格の州を飛ばす', '盤5', [(ART, '        var p = r.Pops[k];\n        if (!(p.Size > 0))', '        if (r.Tier == RegionTier.Colonial) return;\n        var p = r.Pops[k];\n        if (!(p.Size > 0))')]),
  ('M5 飢えの死を平常の死と足す', '盤3', [(POP, 'internal static void DemoPop(', 'internal static void DemoPop(')]),
 ]
 def rd(f): return open(os.path.join(TREE, f), 'rb').read().decode('utf-8')
 def wr(f, s): open(os.path.join(TREE, f), 'wb').write(s.encode('utf-8'))
 rows = []
 for name, want, edits in MU:
+    if ONLY and not any(name.startswith(o + ' ') for o in ONLY): continue
     saved = {}
     try:
         for f, a, b in edits:
