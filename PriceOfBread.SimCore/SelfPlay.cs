@@ -1449,7 +1449,7 @@ public static class SelfPlayMatch
 
         double maxLoss = sim.Nations.Max(n => n.World.LossFinanced);
         if (tally.WorstLossRate > LossFinancedRateThreshold)
-            anomalies.Add($"損失financing率が高い：ピーク{tally.WorstLossRate:P1}（{tally.WorstLossNation}・Q{tally.WorstLossQuarter}・その四半期の名目産出{tally.WorstLossGdpQ:F0}）");
+            anomalies.Add($"損失financing率が高い：ピーク{tally.WorstLossRate:P1}（{tally.WorstLossNation}・Q{tally.WorstLossQuarter}・その四半期の金建ての産出{tally.WorstLossGdpQ:F0}）");
         if (tally.LossRateSkipped > 0)
             harnessIssues.Add($"（参考）損失financingの計上外：{tally.LossRateSkipped}件が産出の床未満＝残骸国家（例 {tally.LossRateSkipWorst}）");
 
@@ -1603,7 +1603,7 @@ public static class SelfPlayMatch
         if (lossFin > 0)
         {
             var wl = results.OrderByDescending(r => r.WorstLossRate).First();
-            flags.Add($"損失financing率が高い：{lossFin}/{n} 試合（ピーク率の最大 {wl.WorstLossRate:P1}＝seed{wl.Seed} {wl.WorstLossNation} Q{wl.WorstLossQuarter}・その四半期の名目産出 {wl.WorstLossGdpQ:F0}）");
+            flags.Add($"損失financing率が高い：{lossFin}/{n} 試合（ピーク率の最大 {wl.WorstLossRate:P1}＝seed{wl.Seed} {wl.WorstLossNation} Q{wl.WorstLossQuarter}・その四半期の金建ての産出 {wl.WorstLossGdpQ:F0}）");
         }
         var harnessLines = results.SelectMany(r => r.HarnessIssues.Select(i => (r.Seed, Issue: i)))
             .GroupBy(x => x.Issue.Split('：')[0])
@@ -1811,7 +1811,7 @@ public static class SelfPlayMatch
                         {
                             WorstLossRate = t.LossRate;
                             WorstLossNation = w.SelfPower?.Name ?? w.Region.Name;
-                            WorstLossGdpQ = outQ; WorstLossQuarter = q + 1;
+                            WorstLossGdpQ = outGold; WorstLossQuarter = q + 1;
                         }
                     }
                 }
