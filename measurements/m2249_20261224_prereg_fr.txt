@@ -1,0 +1,47 @@
+(2249) c348fr 運び賃の読み口（距離と着値の倍）を 1 本の関数へくくり出す・線 ろ0 の載せ直し（設計 root1222_natfactory.md :148）
+枝 c348fr・切る所 origin/main eebe13ae8（基線 m2246）・作業フォルダ D:/PoB_work/wt_c348fr（この線の作った物はこれだけ）
+元の枝 origin/c344fr の頭 21cdcd372（分かれ目 6f4b18090）・保留の札 measurements/m2231_20261224/held_c344fr.txt。名乗り＝載せ直し（src）。
+key は fr（恒等）。ident・腕 B・成績表の腕・ヌル腕は回さない。
+
+[0] 前の形との違い（札の前提 6 つを満たす直し）
+  元の 4 コミット（事前登録・距離の読み口・着値の倍・試験 7 本）のうち、コードの 3 本を cherry-pick し、事前登録は本書に置き換える。
+  ①Bind は Tr・SeaNodeOf・SeaHalf・LandNode・LandGraft・SuezOkN・PanOkN を KmScratch 自身の配列へ写す（元は清算の作業場の参照を持つだけで、清算の最後の sc.Release の Array.Clear で Tr が消えた）。
+  ②実際の世界で清算を 1 回通した後、全ての組の RouteKm を、清算の前に控えた盤面の PairKmCore と全ビットで比べる試験（St＝0 の組が 1 つ以上在る事を前提の Assert に）。
+  ③Bind は（市場の参照・ClearingSerial）を控え、外の読み RouteKm は市場を受けて照らし、別の試合・古い清算の値なら InvalidOperationException。同じ清算の内なら読める。
+  ④読んでよい時を RouteKm の注に 1 行。⑤突然変異の赤の名を [3] の表に残す。⑥素の 5 種の実の時間は合流が読む（[4]）。
+  着値の倍の式は、c347lt（関税の 2 乗の因子）の後の今の main の 3 か所（pmar・marL・mar2）から切り出し直す。式の形・足す順・km/Norm を 2 度書く形は旧のまま。
+
+[1] 恒等・予言 0
+  結果は変わらない。足す順・a*b/c の形・1−(1−x) の形・ソートの比べ・テレメトリの = と += を変えない。
+  行番号を鍵に持つ計器の表（BilateralMarket.cs の呼びの行）だけは、関数をくくり出す分で行がずれる＝既知の揺れ（腕 Z の宣言なし）。
+  Bind の写しは清算ごとに配列 6 本の Array.Copy と Tr の 5 欄の写し（tc 回）＝ミリ秒未満。
+
+[2] 消す物と残す物
+  消す：清算の局所関数 PairKm と、局所の kSt・kSea・kLh、局所の数え nKmRaw・nKmComp（:1197 が読む→ks.NRaw・NComp へ）。
+  作る：KmScratch に Alloc・Bind・Pair・Read・読み口の照らし（Owner・Serial）。internal sealed へ。BilateralMarket.cs に Surcharge・FareFactor（AggressiveInlining）・RouteKm(市場, a, b, out land)。
+  残す：PairKmCore（計器 InstrumentsRulePower.cs と試験が呼ぶ）・PairKmParts・ComposeKm（KmComponentTests）・RouteParts・PairRisk・KmOf・LbKmOf（局所関数のまま ks.Pair を呼ぶ）。kE・kK（:1121 が読む）。
+  読み手の grep（origin/main eebe13ae8）：PairKmCore＝SimCore（BilateralMarket.cs・InstrumentsRulePower.cs）・Tests（KmComponentTests・RulePowerTests）。PairKmParts＝BilateralMarket.cs・KmComponentTests。
+    Runner・App・Display・scripts・POB_COEF・SaveGame に PairKm・KmScratch の読み手なし（KmScratch は ThreadStatic で保存しない）。RouteKm の名は InstrumentsTg の旗名だけ（別物）。
+  廃止の名簿への影響なし。purge_touch.py の結果は報告に書く。
+  他の線との重なり：BilateralMarket.cs を触るのはこの線だけ（al は Simulation.cs・sc は World.cs と InternationalMarket.cs・ag は EconomyStep.cs）。
+  Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は触らない予定。
+
+[3] 足す試験（PriceOfBread.Tests/FreightReadTests.cs・新規）と突然変異
+  T1-3 距離：5 州の小盤で陸続き・海だけ・道の無い組。Read・Pair が PairKmCore と全ビット一致。
+  T4-5 着値の倍：手の数（割増 0.6・倍 1.7）と旧の逐語の式の格子とのビット一致。
+  T6-7 外の読み：Read が表・印・数えに書かない・続く清算の件数が変わらない。
+  T8 走査の番人：割増の逐語の式が残らず FareFactor(Surcharge( の呼びが 3 か所。
+  T9（②）実際の世界：清算前に盤面の入力を控え、清算後に全組 RouteKm＝PairKmCore 全ビット一致。St＝0 の組が 1 つ以上（前提の Assert）。
+  T10（③）古い清算・別の試合の値を読むと例外。同じ清算の内なら読める。
+  T11（①）Bind の後に元の配列を壊しても Read が変わらない（自前の写し）。
+  件数の予言：新しい試験 +11。計算量の件数の表（WriterRatchetTests）は変えない（ClearingKmRaw が 1 件でも増えたら止めて訳を読む）。
+  突然変異（使い捨ての木・赤の試験名は記録に残す）：
+    M1 陸の ka+kb を ka だけへ→T1 赤。M2 重さの項を落とす→T4 赤。M3 Read が St へ書く→T6 赤。
+    M4 Bind を参照に戻す→T9 または T11 赤。M5 RouteKm が NaN を返す→T9 赤。M6 照らしを外す→T10 赤。
+    M7 割増を 1 か所だけ旧の式の写しに戻し 1% ずらす→T5 または T8 赤。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なし。--tests-delta 11（腕 Z の時に実測と照らす）。既知の揺れ＝行番号を鍵に持つ計器の表だけ。
+  合流が読む物：素の 5 種の実の時間（着値の倍の関数が展開されたか）。作った後に本書へ追記する。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。計算量：素の 5 種の秒（M の素 249.9 秒）と並べる。ClearingKmRaw が増えたら止めて訳を読む。
