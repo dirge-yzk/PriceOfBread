@@ -4,6 +4,7 @@ DesiredInventoryCover	1	重み	-	-	-
 TargetStockFloor	1	重み	-	-	-			
 CornLawImportPenalty	1	重み	-	-	-			
 SuffrageConcession	1	重み	-	-	-			
+LaborMilitancyConcession	1	重み	-	-	-			
 SecessionPressureScale	1	重み	-	-	-			
 CultureSecessionWeight	1	重み	-	-	-			
 DesperationChallengeWeight	1	重み	-	-	-			

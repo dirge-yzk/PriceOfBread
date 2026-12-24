@@ -279,7 +279,10 @@ public class AiFirstWaveTests
         {
             var f = new FactionState { Region = w.Regions[0], Bloc = 1, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
             w.Factions.Add(f); w.PendingFactionCrisis = f;   // 資本（近代エリート）の運動の危機＝プレイヤーと同じ札
-            Assert.Contains(FactionSnapshot.ComputeDemands(w, 1, lawsOnly: true), d => d.Axis == PolicyAxis.ImmigrationRestriction && !d.Increase);   // 前提：資本の要求に「移民の受け入れ」がある
+            var asked = FactionSnapshot.ComputeDemands(w, 1, lawsOnly: true);
+            f.CrisisDemands = asked.ConvertAll(d => d.Increase ? (int)d.Axis + 1 : -((int)d.Axis + 1)).ToArray();   // 掲げた時の記録（エンジンは札と一緒に必ず書く・AI はこの記録へ応える）
+            f.CrisisDemandPos = asked.ConvertAll(d => FactionSnapshot.AxisPosition(w, d.Axis)).ToArray();
+            Assert.Contains(asked, d => d.Axis == PolicyAxis.ImmigrationRestriction && !d.Increase);   // 前提：資本の要求に「移民の受け入れ」がある
         }
         if (law != ImmigrationLaw.Open)
             Assert.True(Government.GateInfo(w, PolicyAxis.ImmigrationRestriction, false, (int)law - 1).Ok, "前提が崩れた：開く1段が門で止まる");

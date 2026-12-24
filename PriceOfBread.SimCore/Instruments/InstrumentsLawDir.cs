@@ -65,7 +65,7 @@ public static partial class Instruments
         double P(int b) => levelAxis ? LdLevelPref(w, a, b, ee, shift) : PolicyPreferences.Pref(a, b, ee, w, inc);
         var c = w.Coef;
         bool leg = w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity);
-        double street = c.ParliamentStreetSupersede > 0 && leg ? 1.0 - PoliticalQuantities.Clamp01(c.ParliamentStreetSupersede) : 1.0;
+        double street = PolicyPreferences.StreetWeight(w);
         double sum = 0;
         for (int b = 0; b < PolicyPreferences.BlocCount; b++) sum += street * e.Power[b] * P(b) * sign;
         if (leg)

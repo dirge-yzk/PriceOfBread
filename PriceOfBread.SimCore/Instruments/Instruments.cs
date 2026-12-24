@@ -775,7 +775,7 @@ public static partial class Instruments
         FmNet(w, e, increasing);   // FmNet〔履歴 Instruments.cs#152〕
         double sign = increasing ? 1 : -1;
         double p0 = PolicyPreferences.Pref(PolicyAxis.Coercion, 0, e, w) * sign, p1 = PolicyPreferences.Pref(PolicyAxis.Coercion, 1, e, w) * sign, p2 = PolicyPreferences.Pref(PolicyAxis.Coercion, 2, e, w) * sign;
-        st.MmOppTrad = p0 < 0 ? e.Power[0] * -p0 : 0; st.MmOppModern = p1 < 0 ? e.Power[1] * -p1 : 0; st.MmOppMass = p2 < 0 ? e.Power[2] * -p2 : 0;
+        double street = PolicyPreferences.StreetWeight(w); st.MmOppTrad = p0 < 0 ? street * e.Power[0] * -p0 : 0; st.MmOppModern = p1 < 0 ? street * e.Power[1] * -p1 : 0; st.MmOppMass = p2 < 0 ? street * e.Power[2] * -p2 : 0;
     }
     /// <summary>
     /// 〔履歴 Instruments.cs#153〕
