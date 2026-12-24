@@ -242,7 +242,7 @@ public partial class GameViewModel
         {
             string body = tidied;
             var (newsKind, newsScope) = NewsKinds.Classify(body);   // 年表へ流す種類の表（NewsKinds）＝消す物は作らない（数だけ数える）
-            if (!NewsKinds.Passes(newsScope, body.Contains(Me.Name, StringComparison.Ordinal))) { CountNews(newsKind, false); continue; }
+            if (!NewsKinds.Passes(newsScope, MentionsName(body, Me.Name))) { CountNews(newsKind, false); continue; }
             CountNews(newsKind, true);
             Page page = body.Contains("座礁") ? Page.Production : body.Contains("職人が没落") ? Page.Population : Page.DiplomacyWar;   // 行の頭＝その報せを見るページのアイコン（外交の記録は外交と戦争・2026-11-23 作者）   // 座礁/職人の没落（通知・2026-09-05）
             var (isMine, _, sLat, sLon) = NewsOrigin(body);

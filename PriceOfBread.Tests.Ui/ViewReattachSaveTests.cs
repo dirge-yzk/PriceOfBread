@@ -418,6 +418,26 @@ public class ViewReattachSaveTests
         finally { nw.Shutdown(); }
     }
 
+    // 自国の印は国名が語として出る時だけ＝「日本」は「大日本」に当たらない。
+    [Fact]
+    public void H2_OtherNation_Reattach_PendingNewsDoesNotMatchTheNameInsideAnotherName()
+    {
+        var b = MakeBoard();
+        var mine = b.Sim.Nations[b.Appended].World;
+        mine.SelfPower!.Name = "日本";
+        var old = new GameViewModel(b.Sim, 0);
+        foreach (string body in new[] { "大日本とフランスが開戦した", "日本とフランスが開戦した" })
+            Call(old, "DispatchNews", Page.DiplomacyWar, body, Brush("#8A6A20"), mine.Latitude, mine.Longitude, false);
+        old.Shutdown();
+        var nw = new GameViewModel(b.Sim, b.Appended, null, null, old);
+        try
+        {
+            var pend = Field<System.Collections.IList>(nw, "_pending");
+            Assert.Equal(new[] { false, true }, pend.Cast<object>().Select(n => (bool)n.GetType().GetProperty("Mine")!.GetValue(n)!));
+        }
+        finally { nw.Shutdown(); }
+    }
+
     // 付け直しの 3 か所（陣営選択・再併合の追従・観戦の付け替え）が前の画面を渡す（走査＝3 件の予言）。
     [Fact]
     public void H2_Scan_MainWindowReattachSitesPassThePreviousView()

@@ -319,7 +319,7 @@ public partial class GameViewModel
     /// 自国が当事者（本文に自国名）なら距離の遅れなし＝宣戦布告される・属国化される等の重大事を見逃さない。国名の出ない行は自国の出来事にしない（V14）。</summary>
     private (bool Mine, bool Found, double Lat, double Lon) NewsOrigin(string body)
     {
-        if (body.Contains(Me.Name, StringComparison.Ordinal)) return (true, true, _player.Latitude, _player.Longitude);
+        if (MentionsName(body, Me.Name)) return (true, true, _player.Latitude, _player.Longitude);
         Power? src = null; int best = int.MaxValue;
         foreach (var p in _sim.Diplomacy.Powers)
         {
