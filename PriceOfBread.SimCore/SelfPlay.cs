@@ -353,13 +353,16 @@ public sealed class UtilityAgent : INationAgent
     public static double FiscalBufferOf(World w)
         => ClaimBuffer(w, w.LastMilitaryClaimPerMonth);
 
-    /// <summary>請求の緩衝（利払い＋行政＋装備の請求の FiscalStressBufferMonths か月分）。装備の請求は呼び手が渡す。</summary>
-    private static double ClaimBuffer(World w, MoneyPerMonth equip)
-        => Math.Max(1.0, (w.Coef.FiscalStressBufferMonths * (w.LastInterestPerMonth + w.LastAdminClaimPerMonth + equip)).Value);
+    /// <summary>請求の緩衝（利払い＋行政＋軍の請求の FiscalStressBufferMonths か月分）。軍の請求は呼び手が渡す。</summary>
+    private static double ClaimBuffer(World w, MoneyPerMonth military)
+        => Math.Max(1.0, (w.Coef.FiscalStressBufferMonths * (w.LastInterestPerMonth + w.LastAdminClaimPerMonth + military)).Value);
 
-    /// <summary>豊かさの線（これを超えた国庫が余り）。装備の請求は歳入の器で立つ分だけを数える＝余りで膨らんだ請求が次の月の線を上げない。</summary>
+    /// <summary>国庫の余りを使う線（<see cref="World.SpendableRevenue"/> が読む）。軍の請求は歳入の器で立つ分だけを数える＝余りで膨らんだ請求が次の月の線を上げない。
+    /// 減税の線（<see cref="OpulenceLineOf"/>）とは別：減税は戦時に膨らんだ請求も国庫で払う備えを残す。</summary>
+    public static double SpendLineOf(World w) => ClaimBuffer(w, Military.ClaimFromRevenue(w)) * OpulenceBufferQuarters;
+
     public static double OpulenceLineOf(World w)
-        => (ClaimBuffer(w, Military.EquipClaimFromRevenue(w)) + (w.Coef.FiscalBufferSoldierPayWeight * w.Coef.FiscalStressBufferMonths * w.LastSoldierPayPerMonth).Value) * OpulenceBufferQuarters;
+        => (FiscalBufferOf(w) + (w.Coef.FiscalBufferSoldierPayWeight * w.Coef.FiscalStressBufferMonths * w.LastSoldierPayPerMonth).Value) * OpulenceBufferQuarters;
 
     public static double FiscalStressOf(World w)
     {

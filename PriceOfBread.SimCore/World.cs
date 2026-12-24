@@ -770,7 +770,7 @@ public sealed class World
     public double SpendableRevenue()
     {
         if (Coef.OpulenceSpendRatePerYear.Value <= 0) return LastRevenuePerMonth.Value;
-        double line = UtilityAgent.OpulenceLineOf(this);   // line〔履歴 World.cs#153〕
+        double line = UtilityAgent.SpendLineOf(this);   // line〔履歴 World.cs#153〕
         return LastRevenuePerMonth.Value + Calendar.PerYearToPerMonth(Coef.OpulenceSpendRatePerYear.Value * Math.Max(0, Treasury.Value - line));
     }
     public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸入額（世界価格建て）＝関税予想の課税ベース
