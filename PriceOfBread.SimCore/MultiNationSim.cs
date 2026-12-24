@@ -14,7 +14,7 @@ public sealed class MultiNationSim
     private readonly DeterministicRng _weatherRng;   // 緯度帯天候の専用系列（各国Rng・疫病系列と分離＝較正/盤面非依存）
     private readonly Dictionary<int, double> _prevBandFactor = new();   // 帯ごとの前年 WeatherBandFactor（AR(1)の帯別遅延項・WeatherBandPersistence）
     private readonly Coefficients _coef;
-    private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新index)＝純関数・決定論）。リフレクション直列化で自動保存
+    private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新しい国の _nextPowerId)＝国が消えても番号を使い回さない＝乱数の列が重ならない・純関数・決定論）。リフレクション直列化で自動保存
     internal Coefficients Coef => _coef;   // 共有外交/国際市場の係数（テストのON経路検証用にinternal公開・InternalsVisibleTo）
     /// <summary>
     /// 地図が**実際に使われた航路**を太さ付きで描くための半減距離km。〔履歴 MultiNationSim.cs#1〕
@@ -157,7 +157,8 @@ public sealed class MultiNationSim
     // 触発の仕方＝**呼び出し忘れが起きない形**にする。〔履歴 MultiNationSim.cs#23〕
 
     /// <summary>
-    /// 港の配線を盤面から張り直す（四半期末に1回・無状態＝doc 20260816 案1）。〔履歴 MultiNationSim.cs#24〕
+    /// 地図が動いた後の配線を盤面から張り直す＝最寄りの港・通り抜けの港・海峡と運河を押さえる国（無状態＝doc 20260816 案1）。
+    /// 呼ぶのは四半期末に 2 回＝外交の歩の直後（割譲の後の清算が読む）と、再併合と建国の後（次の四半期が読む）。〔履歴 MultiNationSim.cs#24〕
     /// </summary>
     private void RewirePorts()
     {
@@ -165,6 +166,7 @@ public sealed class MultiNationSim
         foreach (var n in Nations)
             foreach (var r in n.World.Regions) { r.TransitPortName = ""; r.TransitPort2Name = ""; r.TransitLandKm = 0; r.TransitLand2Km = 0; }
         WireTransitPorts();
+        foreach (var cp in Diplomacy.Chokepoints) cp.Owner = ResolveOwner(cp.Host);   // 押さえる国＝host の州か植民地の持ち主（封鎖を握る。持ち主が無ければ封鎖者なし）。助走中も通る＝封鎖と海路の物理は開始盤面の一部
     }
 
     private void WireTransitPorts()
@@ -339,7 +341,7 @@ public sealed class MultiNationSim
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
         foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。
-        World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut);
+        pw.NotTrade(new MoneyStock(-World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut)));
         // Count〔履歴 MultiNationSim.cs#34〕
 
         // --- 2) 新世界の州Id＝0が首都（World.Region=Regions[0] 規約）---
@@ -365,7 +367,7 @@ public sealed class MultiNationSim
         var scenario = new Scenario
         {
             SharedWorld = true,   // SharedWorld〔履歴 MultiNationSim.cs#37〕
-            Seed = MixSeed(_seed, (ulong)Nations.Count), StartYear = pw.Year, Kind = ScenarioKind.Nation,
+            Seed = MixSeed(_seed, (ulong)_nextPowerId), StartYear = pw.Year, Kind = ScenarioKind.Nation,
             NationConfig = cfg, PrebuiltRegions = [.. regs], Coef = pw.Coef,   // 係数は親インスタンスを共有（テスト/実験の書き込みが分裂しない）
             PoliticsEnabled = true, InitialPolity = polity ?? pw.Polity, FiscalEnabled = true,
             TaxRate = pw.TaxRate.Value, InitialPollTax = pw.PollTax, InitialLandTax = pw.LandTax,   // ⚠建国は1783年の税の段（NationConfig.PollTaxStage／LandTaxStage）を読まない＝親の率のまま（法の継承 World.CopyLawsFrom と同じ値）
@@ -398,6 +400,7 @@ public sealed class MultiNationSim
         // Coercion〔履歴 MultiNationSim.cs#44〕
         nw.Coercion = pw.Coercion;
         nw.Quarter = pw.Quarter;
+        sim.InheritCalendar(parent);   // 暦と今年の豊凶＝建国の最初の月に豊凶と疫病をもう一度引かない
 
         // --- 4) Power 生成（コンストラクタと同型）＋共有外交への接続 ---
         var power = new Power
@@ -679,8 +682,9 @@ public sealed class MultiNationSim
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
                 for (int m = 0; m < Calendar.MonthsPerQuarter; m++) { long tDip = StageTimer.Begin(); Diplomacy.Step(_coef, _quarter * Calendar.MonthsPerQuarter + m); StageTimer.End(StageTimer.DiploStep, tDip); ProbeDiff($"外交m{m}"); }   // 共有外交を月次3回（戦争の月次カデンス）。凍結中＝経済助走で戦争・緊張を進めない
                 Diplomacy.EndQuarterSyncWindow();
+                RewirePorts();   // 講和の割譲の直後＝この下の運河と清算が、動いた後の地図を読む（外交を止めた助走では地図は動かない）
             }
-            long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
+            long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 運河：各国の資本家が建設（§B）
             { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
@@ -761,7 +765,7 @@ public sealed class MultiNationSim
                 for (int i = 0; i < Nations.Count; i++)
                 {
                     var wn = Nations[i].World;
-                    double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpPerMonth).Value;
+                    double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpGoldPerMonth).Value;   // 貿易額 natTrade は金建て＝分母も金建て
                     double openness = annualGdp > 1e-9 ? Calendar.PerMonthToPerYear(natTrade[i]) / annualGdp : 0;   // 清算 1 回（1か月）→年換算
                     if (!(openness >= 0)) openness = 0;   // 否定形（分母が痩せた比の暴走もここで抑える）
                     natOpen[i] = openness; openSum += openness; openN++;
@@ -814,7 +818,7 @@ public sealed class MultiNationSim
             SettleForeignBorrows();   // (1970) 貸し手の口（名簿 339）
             ReabsorbNations();       // ★内戦一元化：内戦決着の再統合（州の返還・国家除去）。SpawnSecededNations の前＝同四半期の建国と衝突しない
             SpawnSecededNations();   // 建国キューの回収（分離戦勝利の州→新国家）。Nations走査の外＝リスト追記が安全・新国家は次の四半期から鼓動
-            // 配線を読むのは国際市場の清算（BilateralMarket）だけ   ＝旧の位置からここまでの間（港湾・海上保険・移民・国際金融・疫病・天候・伝播）に読み手は無い＝動いたのは再併合と建国の四半期だけ。〔履歴 MultiNationSim.cs#102〕
+            // 配線の読み手は国際市場の清算（月末ごと）・運河の建設・外交の歩（海峡）。ここの呼びは再併合と建国の分＝次の四半期の読み手が今の地図を読む。〔履歴 MultiNationSim.cs#102〕
             RewirePorts();
             StepDiffusion();         // ★発見・段7：思想の伝播（貿易路×メディア・前四半期読み＝閉路なし）。DiffusionWeight=0で即return＝恒等
             // 助走では DiplomacyFrozen＝Diplomacy.Step を1度も呼ばないので、止めても飛ばした索引は存在しない。〔履歴 MultiNationSim.cs#103〕
@@ -952,7 +956,7 @@ public sealed class MultiNationSim
                 if (rw2.RumpParentName.Length == 0 || rw2.SelfPower is not { } rp2) continue;
                 var par2 = Diplomacy.Powers.Find(q => (q.BaseName.Length > 0 ? q.BaseName : q.Name) == rw2.RumpParentName);
                 if (par2?.Nation is not { } pw2) { rw2.RumpParentName = ""; continue; }   // 親が消滅＝独立が確定
-                bool low = rw2.NominalGdpPerMonth.Value < _coef.RumpGdpFractionOfParent * System.Math.Max(1.0, pw2.NominalGdpPerMonth.Value);
+                bool low = rw2.NominalGdpGoldPerMonth.Value < _coef.RumpGdpFractionOfParent * System.Math.Max(1.0, pw2.NominalGdpGoldPerMonth.Value);   // 2 国の通貨が違う＝金建てで比べる
                 rw2.RumpLowQuarters = low ? rw2.RumpLowQuarters + 1 : 0;
                 if (rw2.RumpLowQuarters >= (int)(_coef.RumpReabsorbYears * Calendar.QuartersPerYear)
                     && !Diplomacy.IsAtWar(par2, rp2))
@@ -1007,7 +1011,7 @@ public sealed class MultiNationSim
             MoneyStock loansIn = -World.CrossFx(rw, pw, -rb.Loans), hhIn = -World.CrossFx(rw, pw, -rb.HouseholdLoans);
             pb.Loans += loansIn; pb.HouseholdLoans += hhIn; L = loansIn + hhIn;
         }
-        pw.CumulativeTradeFlow -= L;   // 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
+        pw.CumulativeTradeFlow -= L; pw.NotTrade((T > 0 || T < 0 ? new MoneyStock(Tin) : default) - L);   // 国庫（上の移し方の1本）と与信の引き継ぎは取引でない。 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
         pw.ForeignCapitalIn += World.CrossFx(rw, pw, rw.ForeignCapitalIn, book: false); pw.CapitalAbroad += World.CrossFx(rw, pw, rw.CapitalAbroad, book: false);
         // 反乱国の対外債の否認（政府の勝ち）：(1970) 線 B＝ここでは債権を動かさない。消えた外債は次の四半期末の合わせ（CapitalMarket.AlignClaims）が
         //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。
@@ -1141,13 +1145,12 @@ public sealed class MultiNationSim
         }
     }
 
-    // 海峡・運河（§B）：扼者を host 領土から解決し、運河は各国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
+    // 運河（§B）：各国の資本家が自腹で建設（投資家→自国の労働の④＝工賃で保存）。富裕な工業国ほど速く開通。
     // (2194) c337cn 払いは残りの費用まで：各国の出せる額（貯蓄の割合・金建て）の和が残りに届いた四半期は、出せる額の比で残りだけを分けて払い、その四半期に開く。進みと建設費は金建て。
     private void StepCanals()
     {
         foreach (var cp in Diplomacy.Chokepoints)
         {
-            cp.Owner = ResolveOwner(cp.Host);   // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★扼者の解決は助走中も通す＝封鎖と海路の物理は開始盤面の一部
             if (!cp.IsCanal || cp.IsOpen) continue;
             if (_calendarFrozen) continue;   // ★助走：運河の建設は進めない（能力の凍結）。1783年は技術ゲート未達で拠出者ゼロだが、罠を残さない
             if (!(cp.BuildCost > 1e-9)) continue;   // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
@@ -1185,6 +1188,7 @@ public sealed class MultiNationSim
             var w = sim.World;
             double natPop = 0; foreach (var (_, p) in w.AllPopsWithRegion()) natPop += p.Size;
             if (natPop <= 1e-9) continue;
+            double unitCost = _coef.PortBuildCostPerUnit * w.CostPriceLevel;   // 容量 1 単位の建設費（名目）＝物価 1 の時の額×自己費用の物価水準
             double natThr = w.PortThroughputTotal();   // natThr〔履歴 MultiNationSim.cs#133〕
             foreach (var r in w.Regions)
             {
@@ -1194,7 +1198,7 @@ public sealed class MultiNationSim
                 // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
                 if (!PortInvestorGate(w, r, _coef, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
+                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, unitCost, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
                 double cCap = PortInvestorQuarter(ip, _coef);          // 資本家ルート
                 double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
                 double invest = cCap + cState;
@@ -1204,8 +1208,8 @@ public sealed class MultiNationSim
                 double paidCap = InternationalMarket.PaySales((w, [ip]), r, Catalog.LaborId, cCap, w);
                 double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);
                 invest = paidCap + paidState;
-                r.PortCapacity += invest / _coef.PortBuildCostPerUnit;
-                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
+                r.PortCapacity += invest / unitCost;
+                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / unitCost); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
             }
         }
     }
@@ -1600,7 +1604,7 @@ public sealed class MultiNationSim
                 // ⚠1人あたり実費＝基礎費 ×（相手が豊かなほどの割増）×（遠いほどの割増）
                 double premium = 1.0 + System.Math.Max(0, srcO - dstO) / System.Math.Max(1e-9, _coef.RecruitPremiumScale);
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
-                double perHead = _coef.RecruitCostPerHead * premium;
+                double perHead = _coef.RecruitCostPerHead * dst.CostPriceLevel * premium;   // 基礎費は物価 1 の時の額＝受け入れる国の自己費用の物価水準で名目へ
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
                 double heads = System.Math.Min(paidBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;

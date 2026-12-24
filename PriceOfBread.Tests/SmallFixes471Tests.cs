@@ -58,9 +58,9 @@ public class SmallFixes471Tests
     {
         var b = BuildPension(5000);
         Assert.True(b.ElderSoldier > 1000 && b.ElderNonSoldier > 0, "前提が崩れた：兵士の老年が立たない");
-        Assert.Equal(PensionRate * (b.ElderNonSoldier + b.ElderSoldier), b.W.LastPensionCostPerMonth.Value, 9);   // 請求＝率×(兵士以外の老年＋兵士の老年)
+        Assert.Equal(PensionRate * b.W.CostPriceLevel * (b.ElderNonSoldier + b.ElderSoldier), b.W.LastPensionCostPerMonth.Value, 9);   // 請求＝率×自己費用の物価水準×(兵士以外の老年＋兵士の老年)
         var b0 = BuildPension(0);
-        Assert.Equal(PensionRate * b0.ElderNonSoldier, b0.W.LastPensionCostPerMonth.Value, 9);   // 兵士の老年が居なければ兵士以外だけ
+        Assert.Equal(PensionRate * b0.W.CostPriceLevel * b0.ElderNonSoldier, b0.W.LastPensionCostPerMonth.Value, 9);   // 兵士の老年が居なければ兵士以外だけ
         Assert.True(b.W.LastPensionCostPerMonth.Value > b0.W.LastPensionCostPerMonth.Value);
     }
 
@@ -85,7 +85,7 @@ public class SmallFixes471Tests
     {
         // (1919) 年金の写し World.Pension を消した＝水準は段を直に読む（Pension 段で 1.0・それ以外は 0。旧の 0.5 の枝は無い）
         var on = BuildPension(5000);
-        Assert.Equal(PensionRate * (on.ElderNonSoldier + on.ElderSoldier), on.W.LastPensionCostPerMonth.Value, 9);
+        Assert.Equal(PensionRate * on.W.CostPriceLevel * (on.ElderNonSoldier + on.ElderSoldier), on.W.LastPensionCostPerMonth.Value, 9);
         foreach (var law in new[] { SocialSecurityLaw.PoorLaw, SocialSecurityLaw.WorkersComp, SocialSecurityLaw.Unemployment })
         {
             var off = BuildPension(5000, law);

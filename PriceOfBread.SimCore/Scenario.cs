@@ -20,7 +20,6 @@ public sealed class Scenario
     public ScenarioKind Kind { get; init; } = ScenarioKind.SelfSufficientFarm;
 
     public EducationLaw EducationLaw { get; init; } = EducationLaw.None;
-    public double Freedom { get; init; } = 0.0;
     public double EducationSpending { get; init; } = 0.0;
 
     public bool PoliticsEnabled { get; init; } = false;

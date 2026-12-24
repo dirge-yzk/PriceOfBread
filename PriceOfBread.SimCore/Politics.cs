@@ -131,8 +131,9 @@ public static class Politics
             if (w.PendingRevoltDemand > 0 ? !(now <= was + 1e-9) : !(now >= was - 1e-9))
             {
                 w.PendingRevoltDemand = 0;
-                foreach (var r in w.Regions) if (r.Id == w.PendingRevoltRegion)
+                foreach (var r in w.Regions) if (ReferenceEquals(r, w.PendingRevoltSite))
                     foreach (var p in r.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
+                w.PendingRevoltSite = null;
             }
         }
 
@@ -280,7 +281,7 @@ public static class Politics
         if (!capitalRose && !capitalHeld) CheckFactionRevolt(w, c, coerce);
         if (!capitalRose && !capitalHeld) CheckRegionalRevolt(w, c, coerce);
 
-        w.Freedom = FreedomFromLaws(w.Suffrage, w.Censorship);
+        // 自由度は貯めない（World.Freedom が法から計算する・行の数を保つ注）
 
         CrownParliament.Step(w, c);
     }
@@ -761,7 +762,7 @@ public static class Politics
         else return;
         w.PendingRevoltDemand = inc ? (int)axis + 1 : -((int)axis + 1);
         w.PendingRevoltDemandPos = FactionSnapshot.AxisPosition(w, axis);
-        w.PendingRevoltRegion = worst.Id;
+        w.PendingRevoltSite = worst;
         Parliament.TargetDemand(w, axis, inc);
     }
 

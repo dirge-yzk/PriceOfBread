@@ -120,7 +120,7 @@ public sealed class World
     public double WomenWageRetention { get; internal set; }       // 賃金保持（0..1・連続・倍率排除④）。女性財産権法（WomenPropertyLaw?1:0）へ毎月収束＝自分の賃金を持てる度合い。女性の労働参加率・女性識字（出生率）の単一ソース
     public bool ChildLaborAllowed { get; internal set; } = true;   // 旧・Policy側boolを直読み＝政治ゲートを通らない無料スイッチだった→現在値/目標に分離しGovernment.StepBoolで漸進〔履歴 World.cs#33〕
     public double ChildLaborLegal { get; internal set; } = 1.0;   // 児童労働の合法度（0..1・連続・倍率排除④）。児童労働法（Policy.ChildLaborAllowed?1:0）へ毎月収束＝禁止は取締りで徐々に浸透。子供の労働/就学の時間配分を律する
-    public double Freedom { get; internal set; }
+    public double Freedom => Politics.FreedomFromLaws(Suffrage, Censorship);   // 参政権と報道の法から読む時に計算する（貯めない）
     public double EducationSpending { get; internal set; }   // 教育費（0..1・現在値）。義務教育の財源率＝popが買えない教育を国庫が買う割合（それ以外の法では効果なし）
     /// <summary>
     /// 州は同じ配列を参照する（Region.Discovered＝月次に写す）＝書き換えは要素だけ（配列を差し替えない）。〔履歴 World.cs#34〕
@@ -344,8 +344,10 @@ public sealed class World
         Tariff = src.Tariff; InterestRate = src.InterestRate; AdminSpending = src.AdminSpending;
         SetMilitarySpending(src.MilitarySpending, src.NavalSpendShare);   // SetMilitarySpending〔履歴 World.cs#68〕
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
-        SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
+        SocialSecurity = src.SocialSecurity;
+        WorkHoursValue = src.WorkHoursValue; WomenWageRetention = src.WomenWageRetention; ChildLaborLegal = src.ChildLaborLegal;   // 法が社会へ染みた度合い（労働時間・賃金の保持・児童労働）＝法と一緒に継ぐ
         Policy.CopyFrom(src.Policy);
+        System.Array.Copy(src.StateMonopolyMargins, StateMonopolyMargins, StateMonopolyMargins.Length);   // 専売の選び（間接税の財）＝中身を写す（表を共有すると 2 国が同じ選びを書く）
         // LandTaxBasisPhi〔履歴 World.cs#70〕
     }
     // 〔履歴 World.cs#71〕
@@ -618,7 +620,7 @@ public sealed class World
     // 書き手＝Politics.ConcedeToRevolt（次の譲歩は上書き）。〔履歴 World.cs#108〕
     public int PendingRevoltDemand;
     public double PendingRevoltDemandPos;
-    public int PendingRevoltRegion;   // 一揆の州（Region.Id）＝法が動いた時点で緩和を掛ける相手（Politics.Step 先頭・譲歩が鎮めるのは施行の時点）。
+    public Region? PendingRevoltSite;   // 一揆の州（州への参照＝遷都で番号が替わっても同じ州・州を失えば Regions に居ない）＝法が動いた時点で緩和を掛ける相手（Politics.Step 先頭・譲歩が鎮めるのは施行の時点）。
     public double DefeatShock { get; internal set; }   // 決定的敗北のショック（0..1・四半期減衰）。Politics で正統性を一時的に大きく削り「敗戦→革命」を駆動。較正は0（多国限定）＝中立
     // CrownParliament.Step（Politics.Step末尾）が毎四半期導出・更新。〔履歴 World.cs#109〕
     public double ParliamentControl { get; internal set; } = -1;   // 議会統制力∈[0,1]＝大臣責任・予算権の強度（franchise=Suffrageと独立の第2議会軸。プロイセン/明治＝「広いfranchise×低い統制力」を将来表現する軸）。-1=未捕捉（初回に政体由来の観測値で初期化→以後EMA＝経路依存の準備）
@@ -743,7 +745,7 @@ public sealed class World
     public MoneyPerMonth LastInterestPerMonth { get; internal set; }      // 月の流れ＝当月の利払い（残高×クーポン÷12。〔履歴 World.cs#145〕
     public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#146〕
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
-    public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段）と計器。〔履歴 World.cs#148〕
+    public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段・支払い率を掛ける）・兵の受け取りの満額（Meritocracy.SeatUnit）・計器。〔履歴 World.cs#148〕
     public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
     public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政調達予算（行政費×歳入シェア・読み手は Fiscal.cs・PoliticalQuantities.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
     public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#151〕
@@ -1206,8 +1208,8 @@ public sealed class World
     public double ExchangeRate { get; internal set; } = 1.0;
     /// <summary>国境をまたぐ払いの換算に使う為替（金建て÷自国の通貨）。清算と同じ守り＝1e-9 以下と NaN は平価1（否定形）。
     /// 読み手＝貿易の清算（BilateralMarket）・移し方の1本（<see cref="Transfer"/>）・国際金融（CapitalMarket）・財政の請求の見込み（Simulation）。</summary>
-    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0;
-    private MoneyStock _prevTradeFlow;
+    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0; internal MoneyPerMonth NominalGdpGoldPerMonth => NominalGdpPerMonth * FxRate;   // 金建ての名目 GDP＝金建ての貿易額や他国の GDP と比べる時の分母
+    private MoneyStock _prevTradeFlow; internal void NotTrade(MoneyStock d) { _prevTradeFlow += d; if (Instruments.On) Instruments.BsNotTrade(this, d.Value); }   // 州や国ごと移ったお金（d＝累計の台帳へ書いた額）は取引でない＝貿易収支の起点も同じ額だけ動かし、為替の偏りに読ませない
     // 国際金融（第3b段・民間外資＝A案）。資本は材の清算型で高収益国へ流れ、工業化を支え、配当を本国へ送り、信用崩壊で逃避する。
     // ForeignCapitalIn＝この国にある外資（負債・配当を払う）／CapitalAbroad＝この国が他国に持つ資本（資産・配当を受ける）。世界で Σ流入＝Σ対外保有＝保存。
     public MoneyStock ForeignCapitalIn { get; internal set; }

@@ -7,7 +7,7 @@ public sealed class GovernanceSnapshot
     private ReformLevel _cornLaws, _serfEmancipation, _landReform;
     private WorkHours _workHours;
     private bool _childLaborAllowed;
-    private double _freedom; private Polity _polity; private double _baseCoercion, _coercion, _legitimacy;
+    private Polity _polity; private double _baseCoercion, _coercion, _legitimacy;
     private CrownForm _crown; private SeizureForm _seizure; private double _parliamentControl;
     private Share _navalUpkeepShare;
     private Share _military;
@@ -25,7 +25,7 @@ public sealed class GovernanceSnapshot
             _censorship = w.Censorship, _laborUnion = w.LaborUnion, _womenRights = w.WomenRights,
             _cornLaws = w.CornLaws, _serfEmancipation = w.SerfEmancipation, _landReform = w.LandReform, _workHours = w.WorkHours,
             _childLaborAllowed = w.Policy.ChildLaborAllowed,
-            _freedom = w.Freedom, _polity = w.Polity, _baseCoercion = w.BaseCoercion, _coercion = w.Coercion, _legitimacy = w.Legitimacy,
+            _polity = w.Polity, _baseCoercion = w.BaseCoercion, _coercion = w.Coercion, _legitimacy = w.Legitimacy,
             _crown = w.Crown, _seizure = w.Seizure, _parliamentControl = w.ParliamentControl,
             _social = w.SocialSecurity, _admin = w.AdminSpending, _pollTax = w.PollTax, _landTax = w.LandTax, _progressiveTax = w.ProgressiveTax,
             _military = w.MilitarySpending, _navalUpkeepShare = w.NavalSpendShare, _tariff = w.Tariff, _interestRate = w.InterestRate,
@@ -45,7 +45,7 @@ public sealed class GovernanceSnapshot
         w.WorkHoursValue = _workHours.Hours();
         w.WomenWageRetention = w.WomenPropertyLaw ? 1.0 : 0.0;
         w.ChildLaborLegal = _childLaborAllowed ? 1.0 : 0.0;
-        w.Freedom = _freedom; w.Polity = _polity; w.BaseCoercion = _baseCoercion; w.Coercion = _coercion; w.Legitimacy = _legitimacy;
+        w.Polity = _polity; w.BaseCoercion = _baseCoercion; w.Coercion = _coercion; w.Legitimacy = _legitimacy;
         w.Crown = _crown; w.Seizure = _seizure; w.ParliamentControl = _parliamentControl;
         if (Instruments.On) Instruments.CrownSource(w, Instruments.CrownSrcUnknown);
         w.SocialSecurity = _social; w.AdminSpending = _admin; w.PollTax = _pollTax; w.LandTax = _landTax; w.ProgressiveTax = _progressiveTax;

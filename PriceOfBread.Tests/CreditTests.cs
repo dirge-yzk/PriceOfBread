@@ -10,7 +10,6 @@ public class CreditTests
         Seed = s,
         Kind = ScenarioKind.AgrarianToUrban,
         EducationLaw = EducationLaw.Public,
-        Freedom = 0.9,
         EducationSpending = 1.0,
         ShockQuarterIndex = shockQ,
         ShockMagnitude = shockMag,

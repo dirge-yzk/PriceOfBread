@@ -958,13 +958,13 @@ public class ConservationTests
     [Fact]
     public void 港の混雑を解くのに要る建設費は手で打った数と一致する()
     {
-        var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0, PortBuildCostPerUnit = 40.0 };
+        var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0 };
         static Region R(double throttle, double potential) => new Region { LastTradeThrottle = throttle, LastTradePotential = potential };
-        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 4), 9);
-        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0, PortBuildCostPerUnit = 40.0 }, 4), 9);
+        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 40.0, 4), 9);
+        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0 }, 40.0, 4), 9);
     }
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと

@@ -1322,7 +1322,7 @@ public class RevoltIgnitionTests
         Assert.True(w.MandateSpent <= spent, "蜂起専用の固定代金が残っている");   // 政治資本は Government.Step の MandateGate（Spend）だけが取る
         Assert.Equal(inc ? (int)axis + 1 : -((int)axis + 1), w.PendingRevoltDemand);   // 記録＝梯子の次の段（旧と同じ順）
         Assert.Equal(pos0, w.PendingRevoltDemandPos);
-        Assert.Equal(w.Regions[2].Id, w.PendingRevoltRegion);                  // 記録＝一揆の州
+        Assert.Same(w.Regions[2], w.PendingRevoltSite);                        // 記録＝一揆の州
         Assert.Equal(mil0, Array.ConvertAll(w.Regions[2].Pops.ToArray(), q => q.Militancy));   // 目標を置いただけでは鎮まらない（緩和は施行の時点）
         Assert.Equal(law0 + (inc ? 1 : -1), F1TargetLevel(w, axis));          // 目標＝現行法から1段（法律タブが書くのと同じ p.X）
         var placed = PolicyVector(w);
@@ -1337,6 +1337,28 @@ public class RevoltIgnitionTests
             var q = w.Regions[2].Pops[i];
             Assert.Equal((!q.Closed && !q.IsSoldier) ? mil0[i] * w.Coef.ReformMilitancyRelief : mil0[i], q.Militancy);
         }
+    }
+
+    /// <summary>譲歩の後に遷都があっても、緩和は一揆の州に掛かる（州を番号でなく参照で持つ＝遷都で番号が入れ替わっても別の州へ移らない）。</summary>
+    [Fact]
+    public void F1法の経路_遷都の後も緩和は一揆の州に掛かる()
+    {
+        var w = F1_譲歩の盤面(); var (axis, _) = F1NextRung(w)!.Value;
+        w.PoliticalLockEnabled = false;
+        var cap = w.Regions[0]; var big = w.Regions[2]; int law0 = F1LawLevel(w, axis);
+        Politics.Step(w, w.Coef);
+        Assert.NotEqual(0, w.PendingRevoltDemand);   // 前提：譲歩の記録が立った
+        Government.Step(w, w.Coef);
+        Assert.NotEqual(law0, F1LawLevel(w, axis));  // 前提：要求した法が動いた
+        w.SetCapital(big);                           // 一揆の州が都になる＝旧の都と番号が入れ替わる
+        Assert.Equal(0, big.Id);
+        foreach (var q in cap.Pops) q.Militancy = 0.2;
+        var bigMil = big.Pops.ConvertAll(q => q.Militancy);
+        Politics.Step(w, w.Coef);
+        Assert.Contains(big.Pops, q => q.IsCommoner);
+        for (int i = 0; i < bigMil.Count; i++)
+            Assert.Equal(big.Pops[i].IsCommoner ? bigMil[i] * w.Coef.ReformMilitancyRelief : bigMil[i], big.Pops[i].Militancy);
+        foreach (var q in cap.Pops) Assert.Equal(0.2, q.Militancy);   // 旧の都には掛からない
     }
 
     [Fact]
