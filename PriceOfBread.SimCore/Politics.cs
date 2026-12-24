@@ -959,18 +959,6 @@ public static class Politics
         return !(v > 0 && v <= 1.0) ? 1.0 : v;
     }
 
-    internal static double StateReach(World w, Coefficients c)
-    {
-        double num = 0, den = 0;
-        foreach (var r in w.Regions)
-        {
-            double pop = r.SumPopulation();
-            if (!(pop > 0)) continue;
-            num += pop * (RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill)); den += pop;
-        }
-        return den > 0 ? num / den : 1.0;
-    }
-
     internal static double ForeignPortShare(World w)
     {
         double num = 0, den = 0;

@@ -7,9 +7,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(419) 旗 <c>AdminServesStateRule</c> は焼き込み（常に 1）＝旗 0 の腕と〈旗に依らない〉の記述は消した。(408) 行政費の返りの番人（事前登録 measurements/ar_20261018_prereg.txt の [6] G1〜G6）。旗 <c>AdminServesStateRule</c>＝官僚の役務の充足 <c>Region.AdminFill</c> を
-/// 州の国家区分の届き（税と徴兵の届け率・仲介者の取り分・法の浸透）へ結ぶ。期待値は数値のリテラル（手計算：d＝1−0.3＝0.7）で、実装の式から作らない。
+/// 州の国家区分の届き（税と徴兵の届け率・仲介者の取り分）へ結ぶ。期待値は数値のリテラル（手計算：d＝1−0.3＝0.7）で、実装の式から作らない。
 /// 機構と不変条件の番人であって、創発の主張（税÷GDP・法の成立の年）は成績表と計器 <c>admrule_s</c> が見る。
-/// ⚠突然変異（それぞれ赤になることを確かめた）：RuleDelivery で f を 1−f に／TaxScan の仲介者の取り分から R0 の項を落とす／StateReach から AdminFill の項を落とす／RuleReach に AdminFill を混ぜる／NaN の丸めを外す。</summary>
+/// ⚠突然変異（それぞれ赤になることを確かめた）：RuleDelivery で f を 1−f に／TaxScan の仲介者の取り分から R0 の項を落とす／RuleReach に AdminFill を混ぜる／NaN の丸めを外す。</summary>
 public class AdminServesRuleTests
 {
     private static Simulation France() => new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());
@@ -130,25 +130,7 @@ public class AdminServesRuleTests
         Assert.True(norm1.old - norm1.now < zero1.old - zero1.now, $"行政費 0.5 の方が旧の式との差が小さい（0.5：{norm1.old - norm1.now}・0：{zero1.old - zero1.now}）");   // 追記2：旧は前半が 0〜1 の値どうしの差で常に真だった空の節を含んでいた（反証役の指摘）
     }
 
-    // ===== G4 法の浸透 =====
-
-    [Fact]
-    public void G4_法の浸透は州ごとの国家区分に充足を掛けた人口加重()
-    {
-        var w = France().World;
-        var act = w.Regions.Where(r => r.SumPopulation() > 0).ToList();
-        foreach (var r in act) { r.Rule = [0.6, 0.4, 0.0, 0.0]; r.AdminFill = 1.0; }
-        Assert.Equal(0.6, Politics.StateReach(w, w.Coef), 12);                       // 充足 1＝R0
-        foreach (var r in act) r.AdminFill = 0.5;
-        Assert.Equal(0.3, Politics.StateReach(w, w.Coef), 12);                       // 全州 R0＝0.6・充足 0.5
-        double popAll = act.Sum(r => r.SumPopulation()), popX = act[0].SumPopulation();
-        act[0].Rule = [0.2, 0.8, 0.0, 0.0]; act[0].AdminFill = 0.5;
-        foreach (var r in act.Skip(1)) { r.Rule = [0.6, 0.4, 0.0, 0.0]; r.AdminFill = 1.0; }
-        double want = (popX * 0.2 * 0.5 + (popAll - popX) * 0.6) / popAll;
-        Assert.Equal(want, Politics.StateReach(w, w.Coef), 12);
-        foreach (var r in act) r.Pops.Clear();                                       // 人口が正の州が無い＝1.0
-        Assert.Equal(1.0, Politics.StateReach(w, w.Coef), 12);
-    }
+    // ===== G5 公共財の到達 =====
 
     [Fact]
     public void G5_RuleReachは充足に依らない_年金と教育の到達に行政の充足を混ぜない()
@@ -177,6 +159,6 @@ public class AdminServesRuleTests
     public void 計器admrule_sは旧と新の届きを分けて持つ()
     {
         var hdr = Instruments.AdmRuleHeaderText.Split('\t');
-        Assert.Equal(new[] { "quarter", "year", "nation", "adminFillShare", "ruleStateShare", "ruleLocalShare", "deliveryOldShare", "deliveryShare", "unservedStateShare", "stateReachOldShare", "stateReachShare", "provincesCount", "ruleCutRateAllShare", "ruleCutRateLordedShare", "lordlessPopShare", "manLimitK", "manLimitOldK", "seatsK", "popSideDecidesFlag", "soldierK", "excessSoldierK", "atWarFlag", "nobleIncomeSumPerMonth", "nobleIncomeMaxPerCapPerMonth" }, hdr);
+        Assert.Equal(new[] { "quarter", "year", "nation", "adminFillShare", "ruleStateShare", "ruleLocalShare", "deliveryOldShare", "deliveryShare", "unservedStateShare", "stateReachOldShare", "provincesCount", "ruleCutRateAllShare", "ruleCutRateLordedShare", "lordlessPopShare", "manLimitK", "manLimitOldK", "seatsK", "popSideDecidesFlag", "soldierK", "excessSoldierK", "atWarFlag", "nobleIncomeSumPerMonth", "nobleIncomeMaxPerCapPerMonth" }, hdr);
     }
 }

@@ -269,38 +269,36 @@ public class RuleSharesFormTests
     // ===== D6 ⑤b 法の浸透 =====
 
     [Fact]
-    public void D6_法の浸透は州の人口で重みづけた国家の区分で行政効率を読まない()
+    public void D6_法の浸透の速さは国家の区分にも行政の充足にも依らない()
     {
-        var w = France(_ => { }).World;
-        var act = w.Regions.ToList();
-        foreach (var r in w.Regions) r.AdminFill = 1.0;   // ★(408) 官僚の役務は満額（充足の項は 1 で (399) の式と同じ値）
-        foreach (var r in act) r.Rule = [0.0, 1.0, 0.0, 0.0];
-        act[0].Rule = [1.0, 0.0, 0.0, 0.0];
-        double popAll = act.Sum(r => r.SumPopulation());
-        Assert.Equal(act[0].SumPopulation() / popAll, Politics.StateReach(w, w.Coef), 12);
-        foreach (var r in act) r.Rule = [0.4, 0.6, 0.0, 0.0];
-        Assert.Equal(0.4, Politics.StateReach(w, w.Coef), 12);
-        foreach (var r in act) r.Pops.Clear();   // 人口が正の州が無い＝1.0
-        Assert.Equal(1.0, Politics.StateReach(w, w.Coef), 12);
+        Assert.Equal(0.15, new Coefficients().WomenRightsFollowSpeed.Value, 12);   // 期待値は手計算のリテラル＝月次の追従が 3 回で残りは 0.85^3＝0.614125
+        foreach (var (reach, fill) in new[] { (0.01, 0.0), (0.2, 1.0), (1.0, 1.0) })
+        {
+            var w = AfterQuarter(reach, fill, WorkHours.Twelve, 14.0, 10.0, childAllowed: false, childFrom: 1.0, out var up);
+            Assert.Equal(0.385875, w.WomenWageRetention, 9);
+            Assert.Equal(13.22825, w.WorkHoursValue, 9);       // 12＋2×0.614125＝縮める向き
+            Assert.Equal(0.614125, w.ChildLaborLegal, 9);      // 禁止の向き
+            Assert.Equal(10.77175, up.WorkHoursValue, 9);      // 12−2×0.614125＝延ばす向きも同じ速さ
+            Assert.Equal(0.385875, up.ChildLaborLegal, 9);     // 合法へ戻る向きも同じ速さ
+        }
     }
 
-    [Fact]
-    public void D6_女性の賃金保持の追従の速さが国家の区分に比例し行政効率に依らない()
+    /// <summary>届きと充足を毎日置き直して 1 四半期（月次の追従 3 回）を踏む。up＝逆の向き（延ばす・合法へ戻る）の双子。</summary>
+    private static World AfterQuarter(double reach, double fill, WorkHours law, double from, double fromUp, bool childAllowed, double childFrom, out World up)
     {
-        Assert.Equal(0.15, new Coefficients().WomenRightsFollowSpeed.Value, 12);   // 前提（既定の追従の速さ）。期待値は手計算のリテラル＝1−(1−0.15×到達)^3（月次の追従が 3 回）
-        foreach (var (reach, want) in new[] { (0.2, 0.087327), (1.0, 0.385875) })
+        World Run(double hours, bool allowed, double child)
         {
             var sim = France(_ => { });
             var w = sim.World;
-            foreach (var r in w.Regions) r.Rule = [reach, 1.0 - reach, 0.0, 0.0];
-            w.WomenRights = WomenRightsLaw.Property;
-            w.Policy.WomenRights = WomenRightsLaw.Property;   // (1344) 盤面の置き忘れの直し：目標も財産権に置く（旧は法の不可逆が段を保っていた＝目標が下にあると後退が通る）
-            w.WomenWageRetention = 0.0;
-            // ★(408)(419) 追従の速さ∝R0×充足。充足 AdminFill は月次で動く＝1 日ごとに全州を 1 に置き直して 1 四半期（月次の追従 3 回）を踏む（充足が満額の式の literal）
-            for (int d = 0; d < Calendar.DaysPerQuarter; d++) { foreach (var r in w.Regions) r.AdminFill = 1.0; sim.StepDay(); }
-            Assert.Equal(WomenRightsLaw.Property, w.WomenRights);   // (1344) 前提：1 四半期の間、法は財産権の段のまま（追従の目標 1 の盤面）
-            Assert.Equal(want, w.WomenWageRetention, 9);
+            w.WomenRights = WomenRightsLaw.Property; w.Policy.WomenRights = WomenRightsLaw.Property; w.WomenWageRetention = 0.0;
+            w.WorkHours = law; w.Policy.WorkHours = law; w.WorkHoursValue = hours;
+            w.ChildLaborAllowed = allowed; w.Policy.ChildLaborAllowed = allowed; w.ChildLaborLegal = child;
+            for (int d = 0; d < Calendar.DaysPerQuarter; d++) { foreach (var r in w.Regions) { r.Rule = [reach, 1.0 - reach, 0.0, 0.0]; r.AdminFill = fill; } sim.StepDay(); }
+            Assert.Equal((WomenRightsLaw.Property, law, allowed), (w.WomenRights, w.WorkHours, w.ChildLaborAllowed));   // 前提：1 四半期の間、法は動かない
+            return w;
         }
+        up = Run(fromUp, !childAllowed, 1.0 - childFrom);
+        return Run(from, childAllowed, childFrom);
     }
 
     // ===== D7 公共財の到達と課税・徴兵の届け率（手計算のリテラル） =====

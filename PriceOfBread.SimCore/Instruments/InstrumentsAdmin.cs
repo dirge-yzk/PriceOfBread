@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsAdmin.cs#1〕
 public static partial class Instruments
 {
-    internal const string AdmRuleHeaderText = "quarter\tyear\tnation\tadminFillShare\truleStateShare\truleLocalShare\tdeliveryOldShare\tdeliveryShare\tunservedStateShare\tstateReachOldShare\tstateReachShare\tprovincesCount\truleCutRateAllShare\truleCutRateLordedShare\tlordlessPopShare\tmanLimitK\tmanLimitOldK\tseatsK\tpopSideDecidesFlag\tsoldierK\texcessSoldierK\tatWarFlag\tnobleIncomeSumPerMonth\tnobleIncomeMaxPerCapPerMonth";
+    internal const string AdmRuleHeaderText = "quarter\tyear\tnation\tadminFillShare\truleStateShare\truleLocalShare\tdeliveryOldShare\tdeliveryShare\tunservedStateShare\tstateReachOldShare\tprovincesCount\truleCutRateAllShare\truleCutRateLordedShare\tlordlessPopShare\tmanLimitK\tmanLimitOldK\tseatsK\tpopSideDecidesFlag\tsoldierK\texcessSoldierK\tatWarFlag\tnobleIncomeSumPerMonth\tnobleIncomeMaxPerCapPerMonth";
 
     static void AdmRuleFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)
     {
@@ -53,7 +53,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.AdmRule ??= Open("admrule", seed);
         if (!sk.AdmRuleHeader) { sk.AdmRule.WriteLine(AdmRuleHeaderText); sk.AdmRuleHeader = true; }
-        sk.AdmRule.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(fill / den), F(r0 / den), F(r1 / den), F(dOld / den), F(dNew / den), F(unserved / den), F(reachOld / den), F(Politics.StateReach(w, c)), I(n),
+        sk.AdmRule.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(fill / den), F(r0 / den), F(r1 / den), F(dOld / den), F(dNew / den), F(unserved / den), F(reachOld / den), I(n),
             F(cutAll / den), F(cutLorded / den), F(lordless / den), F(manLimit), F(c.MaxSoldierFraction.Value * manOld), F(seats), I(popSide), F(soldier), F(excess), I(w.AtWarNow ? 1 : 0), F(nobleSum), F(nobleMaxPerCap)));
     }
 }
