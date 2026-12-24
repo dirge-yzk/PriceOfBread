@@ -1780,7 +1780,7 @@ public sealed class Simulation
             r.SoldierPayBudget = soldierBasePay[ri] * soldierPayFill + soldierCashPay[ri] * trainShare;   // 請求（r を掛ける前）。〔履歴 Simulation.cs#229〕
             World.LastSoldierPayPerMonth += new MoneyPerMonth(r.SoldierPayBudget);   // 請求書（形が先・金が後 段0）
         }
-        World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕
+        World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝余剰からは FiscalCommitted が引く〔履歴 Simulation.cs#230〕
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
         if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
         double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
@@ -1800,7 +1800,7 @@ public sealed class Simulation
         // 先月の区分つき StateSpent で見込む行（義務教育・健康保険・工場の材料・民営の補助）は先月の r で払った額＝請求へ戻すには先月の r で割る
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;
-        double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
+        double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0; double committed = FiscalCommitted.BeforeWelfare(World, regrow, spendableRevenue - World.LastRevenuePerMonth.Value);   // committed＝福祉より先に決まる払い（下の請求と同じ月初の値・作り手の帳は先月の清算まで済んでいる）
         foreach (var r in World.Regions)
             {
                 if (payQuarter) claims += World.PortStateRequest(r, portThr);
@@ -1906,7 +1906,7 @@ public sealed class Simulation
         StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");
-        Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
+        Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom, committed);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
         ProbeCheck("月次財政");
         // ★財政の**後**に置く＝払い下げ代金と国庫の残高が同じ月の中で前後しない （売却は資本家→国庫の移転＝Fiscal の課税ベースを後から動かさない）。〔履歴 Simulation.cs#261〕
         World.StepStateTargets();

@@ -104,10 +104,8 @@ public static class FiscalTables
         // 軍事費の器（段×器の割合×使える歳入＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
         double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）
         double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * net * Fiscal.AdminDistanceMean(w);
-        double welCap = (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
-        double wel = Math.Min(c.WelfareCostRatePerMonth * w.Policy.SocialSecurityTarget * massSize, welCap);
         double penLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
-        double pen = Math.Min(c.PensionCostRatePerMonth * penLevel * oldSize, welCap);
+        var (wel, pen) = Fiscal.WelfareClaims(w, c, c.WelfareCostRatePerMonth * w.Policy.SocialSecurityTarget * massSize, c.PensionCostRatePerMonth * penLevel * oldSize);   // 福祉と年金は同じ残りを分ける（エンジンと同じ 1 本）
         double ind = Calendar.PerQuarterToPerMonth(w.EngineerInvitePlanned());   // 予測＝枠×招聘へ回す割合（実際に払う額の上の端・来る技師が少なければ実際は小さい）
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）

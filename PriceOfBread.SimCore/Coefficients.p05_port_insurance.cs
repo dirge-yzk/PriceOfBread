@@ -6,7 +6,7 @@ public sealed partial class Coefficients
 {
     // === 港湾容量（国家プロジェクト＋資本家参入）。運河(StepCanals)を雛形に、港州の取扱容量を投資で積む。港0なら従来挙動。多国シム専用（StepPorts）===
     public RatePerQuarter PortInvestFrac = new(0.04);       // 資本家が毎四半期 港へ投じる州投資家貯蓄の割合（混雑時のみ＝採算ゲート）
-    public Share PortStateFrac = new(0.15);        // 国家が港建設に投じる裁量余剰（FiscalCapacityPerMonth＝純税収から利払い・行政・軍需の請求を引いた余り）のシェア＝行政費予算の一部
+    public Share PortStateFrac = new(0.15);        // 国家が港建設に投じる裁量余剰（FiscalCapacityPerMonth＝歳入から利払い・行政・軍需の請求と、福祉より先に決まる払いのうち国庫の余りで足りない分 FiscalCommitted を引いた余り）のシェア＝行政費予算の一部
     public double PortBuildCostPerUnit = 40.0; // 港容量1単位の建設費（資本/国庫→自州popへ還流＝保存）
     public FractionPerQuarter PortDecay = FractionPerQuarter.FromQuarter(0.008);           // 港湾の四半期減耗（維持に再投資が要る＝持続需要）
     public double PortCapToThroughput = 1.0;   // 港容量1あたり、その港州の実効海運への加法的上乗せ（港の大きさ＝交易の口の太さ）

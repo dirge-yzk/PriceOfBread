@@ -32,9 +32,15 @@ public static class Military
     public static double EnvelopeAt(World w, Coefficients c, double level)
     {
         double e = level * c.MilitaryEnvelopeShare.Value * Math.Max(0, w.SpendableRevenue());
-        double war = WarStageShare(w, level);
-        if (war > 0 && Fiscal.BorrowGateOpen(w, c)) e += war * Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, c);
+        e += WarBorrowRoom(w, c, level);
         return e > 0 ? e : 0;
+    }
+
+    /// <summary>軍の器のうち、戦時の借入の枠から来る額（戦時段の割合×借入の 1 件の額・借入の門が閉じれば 0）。</summary>
+    internal static double WarBorrowRoom(World w, Coefficients c, double level)
+    {
+        double war = WarStageShare(w, level);
+        return war > 0 && Fiscal.BorrowGateOpen(w, c) ? war * Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, c) : 0;
     }
 
     internal static double WarStageShare(World w, double level)

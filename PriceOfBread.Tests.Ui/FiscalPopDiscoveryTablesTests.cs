@@ -120,6 +120,18 @@ public class FiscalPopDiscoveryTablesTests
         Assert.Equal(FiscalTables.LedgerBalance(flows), z.BalanceActual, 4);
     }
 
+    /// <summary>枝 arms12/tight：先に決まる払いを引いた後の残りを、予算の画面の社会保障の予想も読む＝エンジンが次の月に出す請求と同じ額。</summary>
+    [Fact]
+    public void 社会保障の予想は先に決まる払いを引いた残りを読みエンジンの請求と合う()
+    {
+        var (_, w) = Board(4);
+        w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0; w.FiscalFundingRatio = new Share(1.0);
+        double Forecast(double committed) { Fiscal.Step(w, w.Coef, committed: committed); return FiscalTables.Budget(w, FiscalFlows.Zero).Spend.First(l => l.Key == "welfare").Forecast; }
+        double a = Forecast(0); Assert.True(a > 0, "前提：福祉の予想が正"); Assert.Equal(w.LastWelfareCostPerMonth.Value, a, 6);
+        double b = Forecast(10 * w.LastRevenuePerMonth.Value); Assert.Equal(w.LastWelfareCostPerMonth.Value, b, 6);
+        Assert.True(b < 0.9 * a, $"先に決まる払いで歳入を使い切っても予想が下がらない（{a}→{b}）");
+    }
+
     [Fact]
     public void 予算を読んでも盤面は動かない()
     {

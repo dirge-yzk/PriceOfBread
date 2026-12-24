@@ -6,7 +6,7 @@ public static class Fiscal
     private static readonly RatioToGdpYear DebtToGdpYearUnbounded = new(DebtRatioUnbounded);
     private const double DebtRatioUnbounded = 1e9;
 
-    public static void Step(World w, Coefficients c, double spare = 0, double devalued = 0, double unopenedRoom = 0)
+    public static void Step(World w, Coefficients c, double spare = 0, double devalued = 0, double unopenedRoom = 0, double committed = 0)
     {
         if (!w.FiscalEnabled) return;
         double payRate = w.FiscalFundingRatio.Value;
@@ -76,11 +76,11 @@ public static class Fiscal
         double budgetBase = revenue + indirectRevenue;
         double adminClaim = c.AdminBudgetFrac.Value * w.AdminSpending * budgetBase * AdminDistanceMean(w);
         double militaryClaim = Math.Max(0, w.LastMilitaryClaimPerMonth.Value);
-        double surplus = Math.Max(0, budgetBase - interest - adminClaim - militaryClaim);
+        double surplus = Math.Max(0, budgetBase - interest - adminClaim - militaryClaim - committed);   // committed＝先に決まる払いのうち国庫の余りで足りない分。0＝福祉に約束できるお金がその月に無い（負の分は国庫の減りと借りに出る）
         if (Instruments.On) Instruments.Revenue(w, revenue, indirectRevenue);
         w.LastRevenuePerMonth = new MoneyPerMonth(budgetBase); w.LastInterestPerMonth = new MoneyPerMonth(interest);
         w.LastAdminClaimPerMonth = new MoneyPerMonth(adminClaim);
-        w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
+        w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value == 0 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
         bool broken = CurrencyMemoryBroken(w.CumulativeDevaluation, nominalGdp, c.CurrencyMemoryLineOfMonthlyGdp);
@@ -203,25 +203,19 @@ public static class Fiscal
         if (Instruments.On) Instruments.BondRate(w, c.BondBaseRatePerYear.Value, c.BondRateDebtScale * dGdp.Value, fisher, distrust, c.PolicyRateBondWeight * w.InterestRate, w.GovBondRatePerYear.Value - bondPre, dGdp.Value);
 
 
+        var masses = new List<Pop>(); double welfareReq = 0;
         if (w.SocialSecurity > 1e-9)
         {
-            var masses = new List<Pop>();
             foreach (var p in pops) if (!p.Closed && !p.IsModernElite) masses.Add(p);
             double massSize = 0; foreach (var p in masses) massSize += p.Size;
-            double welfareReq = c.WelfareCostRatePerMonth * w.SocialSecurity * massSize;
-            double welfareClaim = Math.Min(welfareReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
-            double welfareCost = welfareClaim * payRate;
-            w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim);
-            World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);
+            welfareReq = c.WelfareCostRatePerMonth * w.SocialSecurity * massSize;
         }
-        else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
-
-        double pensionLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
+        double pensionLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0, pensionReq = 0;
+        var elderly = new List<Pop>(); var elderW = new List<double>(); double elderSize = 0, reachW = 0;
         if (pensionLevel > 1e-9)
         {
             // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）
-            var elderly = new List<Pop>(); var elderW = new List<double>();
-            double oldSize = 0, elderSize = 0, reachW = 0;
+            double oldSize = 0;
             foreach (var rg in w.Regions)
             {
                 double reach = Politics.RuleReach(rg);
@@ -232,22 +226,29 @@ public static class Fiscal
                     if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
                 }
             }
-            double pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
-            double pensionClaim = Math.Min(pensionReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
-            double pensionCost = pensionClaim * payRate;
-            w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
-            if (pensionCost > 0)
-            {
-                double reached = elderSize > 1e-9 ? pensionCost * (reachW / elderSize) : 0;
-                if (Instruments.On && reachW > 1e-9)
-                {
-                    double soldierW = 0; for (int ei = 0; ei < elderly.Count; ei++) if (elderly[ei].IsSoldier) soldierW += elderW[ei];
-                    w.DiagSfPensionToSoldiersCum += reached * (soldierW / reachW);
-                }
-                World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);
-            }
+            pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
         }
-        else w.LastPensionCostPerMonth = new MoneyPerMonth(0);
+        var (welfareClaim, pensionClaim) = WelfareClaims(w, c, welfareReq, pensionReq);
+        w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim); w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
+        if (masses.Count > 0) World.Transfer((w, null), (w, masses, null), welfareClaim * payRate, TreasuryCat.Welfare);
+        double pensionCost = pensionClaim * payRate;
+        if (pensionCost > 0)
+        {
+            double reached = elderSize > 1e-9 ? pensionCost * (reachW / elderSize) : 0;
+            if (Instruments.On && reachW > 1e-9)
+            {
+                double soldierW = 0; for (int ei = 0; ei < elderly.Count; ei++) if (elderly[ei].IsSoldier) soldierW += elderW[ei];
+                w.DiagSfPensionToSoldiersCum += reached * (soldierW / reachW);
+            }
+            World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);
+        }
+    }
+
+    /// <summary>福祉と年金の請求＝要る額の和と、残りのうち福祉へ回す額（1 つ）の小さい方。足りない月は、2 つが要る額の割合で分ける（同じ残りを 2 度取らない）。予算の画面の予想も同じ 1 本を読む。</summary>
+    internal static (double Welfare, double Pension) WelfareClaims(World w, Coefficients c, double welfareReq, double pensionReq)
+    {
+        double need = welfareReq + pensionReq, room = (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value;
+        return need > 0 && !(need <= room) ? (room * (welfareReq / need), room * (pensionReq / need)) : (welfareReq, pensionReq);
     }
 
         // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
