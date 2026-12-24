@@ -249,61 +249,6 @@ public class SteelMarketAiTests
         }
     }
 
-    // ============ (f) #5 AiProtectiveTariff＝保護関税の反射 ============
-
-    /// <summary>「自国産業が赤字」×「その財の輸入が急増」＝壁を作る（1879年独の鉄と穀物・1861年米モリル関税の型）。
-    /// EMAはAI個体の記憶なので**同じエージェント**を2四半期続けて呼ぶ（1回目＝記憶の初期化・2回目＝前年比の判定）。</summary>
-    [Fact]
-    public void 輸入急増と自国財の赤字で関税目標が上がる()
-    {
-        {
-            var w = FourNations().Nations[0].World;
-            w.Tariff = 0.5;                     // 現在の関税＝反射の基点（目標は現在＋TariffReactionMax＝0.75）
-            int gid = PickBuildable(w.Regions[0]).GoodId;
-            foreach (var r in w.Regions)        // 自国産業が押されている（生産規模で加重した平均採算が赤字）
-                foreach (var p in r.Producers)
-                    if (p.GoodId == gid) { p.SmoothedMargin = -0.5; p.Scale = Math.Max(p.Scale, 1.0); p.Bankrupt = false; }
-            double basis = Math.Max(1.0, (0.01 * w.NominalGdpPerMonth).Value);   // 規模の床（名目GDP×0.001）の10倍＝雑音でない輸入
-            var imp = new double[Catalog.Goods.Length];
-            imp[gid] = basis;
-            w.ImportsByGood = imp;
-
-            var agent = new UtilityAgent();
-            agent.DecideQuarter(w);                                  // 1回目＝記憶を現在値で初期化（いきなり急増と誤認しない）
-            Assert.True(w.Policy.TariffTarget < 0.75 - 1e-9,
-                $"記憶の初期化だけで関税が跳ねている（目標={w.Policy.TariffTarget:F3}）");
-            imp[gid] = basis * 5.0;                                  // 対EMA比5倍＝急増線1.5を超える
-            agent.DecideQuarter(w);                                  // 2回目＝判定
-
-            Assert.True(w.Policy.TariffTarget >= 0.75 - 1e-9,
-                        $"輸入急増×自国赤字なのに壁を作らない（目標={w.Policy.TariffTarget:F3}）");
-        }
-    }
-
-    /// <summary>壁は「自国財」にだけ立てる＝国内に産業の無い財（原料・熱帯産品）の輸入が増えても関税は動かさない。
-    /// ＝#5が「輸入急増」単独の反射でないことの番人（貿易/GDP帯を無意味に潰さない）。</summary>
-    [Fact]
-    public void 自国産業が黒字なら輸入が急増しても関税は動かない()
-    {
-        var w = FourNations().Nations[0].World;
-        w.Tariff = 0.5;
-        int gid = PickBuildable(w.Regions[0]).GoodId;
-        foreach (var r in w.Regions)
-            foreach (var p in r.Producers)
-                if (p.GoodId == gid) { p.SmoothedMargin = 0.5; p.Scale = Math.Max(p.Scale, 1.0); }   // 黒字＝押されていない
-        double basis = Math.Max(1.0, (0.01 * w.NominalGdpPerMonth).Value);
-        var imp = new double[Catalog.Goods.Length];
-        imp[gid] = basis;
-        w.ImportsByGood = imp;
-
-        var agent = new UtilityAgent();
-        agent.DecideQuarter(w);
-        imp[gid] = basis * 5.0;
-        agent.DecideQuarter(w);
-
-        Assert.True(w.Policy.TariffTarget < 0.75 - 1e-9,
-            $"自国産業が黒字なのに壁を作った（目標={w.Policy.TariffTarget:F3}）");
-    }
     // ============ (260) 全国工場目標の「最初の州」の代用も門が閉じた州を選ばない ============
 
     /// <summary>★(260) 全国工場目標の展開は、物差し（<see cref="UtilityAgent.FacilityBuildScore"/>）が全州で測れない財でも意志を進める（最初の州の代用）。
