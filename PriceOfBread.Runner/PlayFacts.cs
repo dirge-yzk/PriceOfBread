@@ -33,30 +33,16 @@ internal static class PlayFacts
         return rows;
     }
 
-    /// <summary>(1710) 国営工場の材料費（現在価格）＝建設の資材の束の各財の量×首都州 <c>Regions[0]</c> の今の値段。画面の着工のツールチップ（GameViewModel.Production.cs）と同じ式：
-    /// 束＝<see cref="EconomyStep.BundleOf"/>・総建設ユニット＝FactoryMaterialFrac×Cost÷<see cref="EconomyStep.BundleRef"/>。読むだけ。</summary>
-    internal static double FactoryMaterialAtCurrent(World w, int goodId)
-    {
-        var cf = w.Coef;
-        var cap0 = w.Regions[0];
-        var spec = Catalog.FactorySpec(goodId);
-        var bun = EconomyStep.BundleOf(cap0, cf);
-        double cpuRef = EconomyStep.BundleRef(cf);
-        double units = cpuRef > 1e-9 ? cf.FactoryMaterialFrac.Value * spec.Cost / cpuRef : 0;
-        double P(int id) => id >= 0 && id < cap0.Markets.Length ? cap0.Markets[id].Price : 0;
-        double sum = bun.Q0 * units * P(bun.G0) + bun.Q1 * units * P(bun.G1);
-        if (bun.Slots == 4) sum += bun.Q2 * units * P(bun.G2) + bun.Q3 * units * P(bun.G3);
-        return sum;
-    }
-
-    /// <summary>(1705) tp14-2・(1710)：国営工場 1 棟の着工の見積り（読むだけ）。合計コスト（現在価格）＝工賃（(1−FactoryMaterialFrac)×建設費）＋材料（首都州の今の値段×建設の束）＝画面の着工の〈合計コスト〉と同じ数。建設費は参照価格の名目で別に並べる。</summary>
-    internal static string FactoryEstimate(World w, int goodId)
+    /// <summary>(1705) tp14-2：国営工場の次の 1 回の工事の見積り（読むだけ）＝着工の門と同じ 2 つの数：払いの総額（<see cref="StateBuild.Want"/>＝工賃＋材料・建てる州の今の値段・不足と 1 棟の小さい方）と、使える額（<see cref="StateBuild.Surplus"/>）。産地の無い州は建設費と工期だけ。</summary>
+    internal static string FactoryEstimate(World w, int regionIndex, int goodId)
     {
         var spec = Catalog.FactorySpec(goodId);
         double pay = World.FactoryPayPerDay(goodId, w.Coef, out double days);
-        double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * spec.Cost;
-        double material = FactoryMaterialAtCurrent(w, goodId);
-        return $"見積り 合計コスト（現在価格） {labor + material:N0}（工賃 {labor:N0}＋材料 {material:N0}）・建設費（参照価格） {spec.Cost:N0}・工期 {days / SimCore.Calendar.DaysPerQuarter:0.#} 四半期・初日の工賃 {pay:N0}";
+        string fixedPart = $"建設費（参照価格・1 棟） {spec.Cost:N0}・工期 {days / SimCore.Calendar.DaysPerQuarter:0.#} 四半期";
+        if (regionIndex < 0 || regionIndex >= w.Regions.Count || World.FindFactory(w.Regions[regionIndex], goodId) is not { } p) return $"見積り {fixedPart}";
+        var r = w.Regions[regionIndex];
+        double want = StateBuild.Want(w, r, p), rho = World.BuildRatio(p, w.Coef, r.SlotsPlaced), labor = pay * days * rho;
+        return $"見積り この工事の払い（現在価格・{rho:0.##} 棟） {want:N0}（工賃 {labor:N0}＋材料 {want - labor:N0}）・使える額 {StateBuild.Surplus(w):N0}・{fixedPart}";
     }
 
     /// <summary>(1705) tp14-2：国営工場の建設中の件数と残りの費用（建設費〈参照価格〉×残りの日数÷工期の日数・読むだけ）。(1710) 基準は参照価格と明記する（今の価格の基準は着工の見積りの側）。</summary>

@@ -465,7 +465,7 @@ public class PlayHarnessTests
         var (sim, w, _, _, _) = Board();
         var (ri, gi) = FactorySite(w, wantFactory: true);
         string rn = w.Regions[ri].Name, gn = w.Region.Goods.First(g => g.Id == gi).Name;
-        // 着工の門を閉じる（国庫を 0 にする＝初日の工賃が払えない）＝state は目標を置くが今月は動けない
+        // 着工の門を閉じる（国庫を 0 にする＝工事の払いが使える額に収まらない）＝state は目標を置くが今月は動けない
         w.SetTreasuryRaw(0);
         var why = w.CanBuildFactory(ri, gi);
         Assert.False(why.Ok);
@@ -495,7 +495,7 @@ public class PlayHarnessTests
     [Fact]
     public void 国有化目標_発見の門が閉じた個体は本体が意志を取り下げる_置いたと書かない()
     {
-        // ★(436) 反証役 hw〔v〕中#1：World.StepStateTarget は発見の門が閉じた個体の目標を現在の棟数へ戻す（毎月の再試行も無い）。
+        // ★(436) 反証役 hw〔v〕中#1：World.AimStateTarget は発見の門が閉じた個体の目標を現在の棟数へ戻す（毎月の再試行も無い）。
         //   旧の文言は〈目標は置いた・毎月の再試行で動く〉と書いていた＝本体の状態と食い違う。play は置かれた目標を本体から読み戻す。
         var (sim, w, _, _, _) = Board();
         var (ri, gi) = FactorySite(w, wantFactory: true);
@@ -1055,40 +1055,27 @@ public class PlayHarnessTests
         Assert.DoesNotContain("束", r);
     }
 
-    /// <summary>(1710) 着工の見積りの材料と合計：首都州の値段を参照価格の 3 倍・他の州を 7 倍に置き、手で作った Σ量×値段＋工賃と一致（建設費は参照価格の名目で別に並ぶ）。</summary>
-    [Fact]
-    public void 工場の見積りは首都州の今の値段と建設の束から手で作った数と一致する()
+    /// <summary>着工の見積りは着工の門と同じ数＝建てる州の今の値段（首都州の値段ではない）の 1 回の工事の払いと、国庫−工事中の残りの払い。期待は手で作る。</summary>
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(0.5)]
+    public void 工場の見積りは建てる州の今の値段の払いと使える額を出し可否と合う(double rho)
     {
         var (_, w, _, _, _) = Board();
-        int g = Catalog.CoalId;
+        int g = Catalog.CoalId, ri = Enumerable.Range(1, w.Regions.Count - 1).First(i => World.FindFactory(w.Regions[i], g) is { } q && Discovery.Gate(w.Regions[i], q) > 0);
+        foreach (var r in w.Regions) foreach (var q in r.Producers) q.ConstructionLeft = 0;
+        var p = World.FindFactory(w.Regions[ri], g)!; double u = FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[ri].SlotsPlaced);
+        p.StateTarget = 1; p.BuiltScale = (1.0 - rho) * u; p.Scale = Math.Max(p.Scale, p.BuiltScale);
+        SetPrices(w, 3.0, 3.0); double m3 = HandMaterial(w, Catalog.FactorySpec(g).Cost);   // 首都州の束の手の数＝参照の 3 倍の時
         SetPrices(w, 3.0, 7.0);
-        var spec = Catalog.FactorySpec(g);
-        double days = Math.Max(1, spec.Quarters) * (double)PriceOfBread.SimCore.Calendar.DaysPerQuarter;
-        double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * spec.Cost;
-        double material = HandMaterial(w, spec.Cost);
-        string s = PlayFacts.FactoryEstimate(w, g);
-        Assert.True(material > 1e-6 && spec.Cost > 0 && days > 0);
-        Assert.Contains($"合計コスト（現在価格） {labor + material:N0}", s);
-        Assert.Contains($"工賃 {labor:N0}", s);
-        Assert.Contains($"材料 {material:N0}", s);
-        Assert.Contains($"建設費（参照価格） {spec.Cost:N0}", s);
-        Assert.Contains($"初日の工賃 {labor / days:N0}", s);
-    }
-
-    /// <summary>(1710) 値段を 2 倍にすると材料が 2 倍（工賃は同じ）。</summary>
-    [Fact]
-    public void 工場の見積りの材料は首都州の値段に比例する()
-    {
-        var (_, w, _, _, _) = Board();
-        int g = Catalog.CoalId;
-        SetPrices(w, 3.0, 3.0);
-        double m1 = PlayFacts.FactoryMaterialAtCurrent(w, g);
-        SetPrices(w, 6.0, 3.0);
-        double m2 = PlayFacts.FactoryMaterialAtCurrent(w, g);
-        Assert.True(m1 > 1e-6);
-        Assert.InRange(m2 / m1, 2.0 - 1e-9, 2.0 + 1e-9);
-        double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * Catalog.FactorySpec(g).Cost;
-        Assert.Contains($"工賃 {labor:N0}", PlayFacts.FactoryEstimate(w, g));
+        double cost = Catalog.FactorySpec(g).Cost, labor = rho * (1.0 - w.Coef.FactoryMaterialFrac.Value) * cost, material = rho * m3 * 7.0 / 3.0;
+        Assert.True(material > 1e-6);
+        w.SetTreasuryRaw(labor + material + 1000);
+        string s = PlayFacts.FactoryEstimate(w, ri, g);
+        Assert.Contains($"{rho:0.##} 棟） {labor + material:N0}（工賃 {labor:N0}＋材料 {material:N0}）", s);
+        Assert.Contains($"使える額 {labor + material + 1000:N0}", s); Assert.Contains($"{cost:N0}・工期", s); Assert.DoesNotContain("初日", s);
+        Assert.True(w.CanBuildFactory(ri, g).Ok);
+        w.SetTreasuryRaw(labor + material - 1); Assert.StartsWith("国庫不足", w.CanBuildFactory(ri, g).Reason);
     }
 
     private static void SetPrices(World w, double capMult, double otherMult)
