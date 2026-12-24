@@ -281,7 +281,7 @@ public static class Territory
                 if (Instruments.On) Instruments.FleetReturned(from, returned);
             }
         }
-        from.CumulativeTradeFlow -= B; from.PopulationDelta -= P;
+        from.CumulativeTradeFlow -= B; from.NotTrade(-B); from.PopulationDelta -= P;
         if (Instruments.On) Instruments.InheritIntentBefore(from, r, how);
         foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.CeilUnits(pr, from.Coef, r.SlotsPlaced)); pr.FrozenLandRentPerMonth = null; }
         if (Instruments.On) Instruments.InheritIntentAfter(from, r);
@@ -303,7 +303,7 @@ public static class Territory
             Adopt(to, r);
             r.AnnexBaggage = to.SelfPower is { } tp && tp.Id == r.OriginPowerId ? 0.0 : P;
             foreach (var p in r.Pops) Fiscal.BookForeignDebt(p, p.BondHoldings, from, to);
-            to.CumulativeTradeFlow += Bin; to.PopulationDelta += P;
+            to.CumulativeTradeFlow += Bin; to.NotTrade(Bin); to.PopulationDelta += P;
             Transport.Receive(to, ship, from.ShipSteamShare.Value);
         }
         if (wasCapital) { var cap = NextCapital(from); Instruments.CapColPickIfOn(from); if (cap is not null) from.SetCapital(cap); Instruments.CapColSetIfOn(from); }   // (1304) c135nc capcol_s の受け口

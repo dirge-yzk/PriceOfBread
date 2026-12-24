@@ -339,7 +339,7 @@ public sealed class MultiNationSim
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
         foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。
-        World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut);
+        pw.NotTrade(new MoneyStock(-World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut)));
         // Count〔履歴 MultiNationSim.cs#34〕
 
         // --- 2) 新世界の州Id＝0が首都（World.Region=Regions[0] 規約）---
@@ -1007,7 +1007,7 @@ public sealed class MultiNationSim
             MoneyStock loansIn = -World.CrossFx(rw, pw, -rb.Loans), hhIn = -World.CrossFx(rw, pw, -rb.HouseholdLoans);
             pb.Loans += loansIn; pb.HouseholdLoans += hhIn; L = loansIn + hhIn;
         }
-        pw.CumulativeTradeFlow -= L;   // 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
+        pw.CumulativeTradeFlow -= L; pw.NotTrade((T > 0 || T < 0 ? new MoneyStock(Tin) : default) - L);   // 国庫（上の移し方の1本）と与信の引き継ぎは取引でない。 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
         pw.ForeignCapitalIn += World.CrossFx(rw, pw, rw.ForeignCapitalIn, book: false); pw.CapitalAbroad += World.CrossFx(rw, pw, rw.CapitalAbroad, book: false);
         // 反乱国の対外債の否認（政府の勝ち）：(1970) 線 B＝ここでは債権を動かさない。消えた外債は次の四半期末の合わせ（CapitalMarket.AlignClaims）が
         //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。

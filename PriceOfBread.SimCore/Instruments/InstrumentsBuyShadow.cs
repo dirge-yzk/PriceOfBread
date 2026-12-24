@@ -11,7 +11,7 @@ public static partial class Instruments
 
     sealed class BsW
     {
-        public double PrevFlow;                                   // エンジンの _prevTradeFlow と同じ起点（0）から、同じ位置で更新する
+        public double PrevFlow;                                   // エンジンの _prevTradeFlow と同じ起点（国の最初の締めの累計）から、同じ位置で更新する
         public int Obs, Pinned; public double RawSum, FlowSum;    // 今の年の観測（年の行を書いたら 0 へ戻す）
         public readonly Dictionary<int, (double Price, double Demand)> Hist = new();
     }
@@ -33,6 +33,9 @@ public static partial class Instruments
         a.Obs++; a.RawSum += raw; a.FlowSum += bal;
         if (System.Math.Abs(raw) >= 0.2) a.Pinned++;
     }
+
+    /// <summary>州や国ごと移ったお金＝エンジンの World.NotTrade と同じ額だけ起点を動かす。</summary>
+    internal static void BsNotTrade(World w, double d) { if (Tg.BuyShadow && Wants("s4cost_s")) BsWs.GetValue(w, _ => new BsW()).PrevFlow += d; }
 
     /// <summary>単位費用の 3 項（州の名目・為替を掛ける前）：自己費用（品位の前）・品位の分・投入。和＝MineralSelfCost＋InputCostPerUnit。エンジンの関数を呼ばない。</summary>
     internal static (double Self, double Grade, double Inputs) BsCostParts(Producer s, Region r, Coefficients c, World? w)
