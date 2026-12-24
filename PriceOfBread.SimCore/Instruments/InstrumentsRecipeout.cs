@@ -87,7 +87,7 @@ public static partial class Instruments
 
     /// <summary>(1842) c250rs 列 seatZeroOrder：席 0 の再開の注文の量（産出の単位・盤面から数え直す・エンジンの注文の関数は呼ばない）。
     /// 席の道がある州（旗 FactorySlots と RecipeEquipment が正・置き済み・助走の凍結でない）の席になる工場（労働を買う・RGO でない・役務でない）で、
-    /// 席 0・倒産でない・門が開いた物＝割合×λ0÷素の l×倍率（技術×州の生産性×効率化材×門×内戦×規模の経済）×採算−産出（負は 0）。他は 0。
+    /// 席 0・倒産でない・門が開いた物＝割合×λ0÷素の l×倍率（技術×州の生産性×効率化材×門×規模の経済）×採算−産出（負は 0）。他は 0。
     /// 水車と水力発電の水の効き η は掛けない（年末の盤面に η の元の量が無い）＝その 2 つの製法では上に振れる。<paramref name="mc"/>＝RoRead の単位費用（自州の値段）。</summary>
     static double RoSeatZeroOrder(World w, Region r, Producer p, double mc)
     {
@@ -104,7 +104,6 @@ public static partial class Instruments
         foreach (var inp in p.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) { l = inp.QtyPerOutput; break; }
         if (!(l > 0)) l = Catalog.LaborPerOutputOf(g);
         double boost = w.TechProductivity(r) * r.ProductivityBonus * (1.0 + c.EffBoost * p.EffFill) * gate;
-        if (c.CivilWarEconomyDisruption > 0 && r.CivilWarActive) boost *= 1.0 - c.CivilWarEconomyDisruption;
         if (c.ScaleEconomyGain > 0)
         {
             double u = p.Output / System.Math.Max(r.Markets[g].LastDemand, 1e-9);

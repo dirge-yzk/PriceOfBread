@@ -1406,8 +1406,7 @@ public sealed class Simulation
                 r.FarmRentCap = farmRentCap;   // 元の地代がこれ未満なら効かない
                 r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。どの国も債務・期待インフレ・切り下げが基礎を上回る分だけ効く）
                 r.FinancialHeat = World.FinancialHeat;   // FinancialHeat〔履歴 Simulation.cs#156〕
-                // CivilWarActive〔履歴 Simulation.cs#157〕
-                r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
+                // 内戦中かの州への写しは消した（読み手だった一律の倍率と一緒に）。〔履歴 Simulation.cs#157〕〔履歴 Simulation.cs#158〕
                 if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, monthStartSpan, World.MinimumWage);   // 物価水準を複製し需給を読み、旬の h 日ぶん価格を少しずつ動かす（月の2旬目以降は不動点に着いた張り付いた財を眠らせる）
             }
         ProbeCheck("日次価格");

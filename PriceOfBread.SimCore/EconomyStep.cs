@@ -904,9 +904,7 @@ public static class EconomyStep
             bool landUsing = fieldLike && !Catalog.IsMineral(s.GoodId) && !isLabor && !baumol;
             if (landUsing) boost *= regionLandFactor;
             // (1820) c244sd 補助への依存で能力を削る倍率は消した（台帳 A075・名簿 57・234・235）＝支えられた工場も能力は同じ。〔履歴 EconomyStep.cs#130〕
-            // 0で不読＝旧恒等。〔履歴 EconomyStep.cs#131〕
-            if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)
-                boost *= 1.0 - coef.CivilWarEconomyDisruption;
+            // 内戦の間だけ全ての能力に掛けた一律の倍率は消した＝内戦の害は戦争の形の戦災が受け持つ。〔履歴 EconomyStep.cs#131〕
             // 規模の経済（B-2）：工場財（投入連鎖を持つ非RGO）のみ、操業規模で生産性↑＝大工場ほど単位コスト安。
             // 規模 u＝前期産出/自国市場需要。u/(u+Half)で飽和（発散しない）。輸出で規模を伸ばす国ほどボーナス＝産業集中。RGO・役務・人力は対象外。
             if (!fieldLike && !baumol && !isLabor && coef.ScaleEconomyGain > 0)
