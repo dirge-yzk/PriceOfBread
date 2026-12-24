@@ -1691,7 +1691,7 @@ public static partial class Instruments
             FmFold(sk, seed, w, st, q, picked, yearEnd);    // FmFold〔履歴 Instruments.cs#257〕
             ScalarsFold(sk, seed, w, q, picked, yearEnd);   // ScalarsFold〔履歴 Instruments.cs#258〕
             CrownFold(sim, seed, w, q);                     // CrownFold〔履歴 Instruments.cs#259〕
-            CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
+            // (2259) 権力の中心の計器 center_s を消した（行数を保つ注＝[CallerLineNumber] の鍵）
             ArmsFold(sim, seed, w, q, picked); EquipDenFold(sim, seed, w, q); ConscriptTgtFold(sim, seed, w, q);   // (1658) c197rc conscripttgt_s・ArmsFold〔履歴 Instruments.cs#261〕
             ArmyCmdFold(sk, seed, w, q);    // (1749) armycmd_s
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
@@ -1834,7 +1834,7 @@ public static partial class Instruments
         StProcClose(sim);      // StProcClose（(1336)）
         UnifClose(sim);        // UnifClose（(1230)）
         CrownClose(sim);   // CrownClose〔履歴 Instruments.cs#350〕
-        CenterClose(sim);  // CenterClose〔履歴 Instruments.cs#351〕
+        // (2259) 同上（閉じ口・行数を保つ注）
         ArmsClose(sim); EquipDenClose(sim); ConscriptTgtClose(sim);   // (1658) c197rc・ArmsClose〔履歴 Instruments.cs#352〕
         WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕

@@ -73,56 +73,6 @@ public class ExternalPressureRemovalTests
         Assert.True(pos == seen, $"陽性の対照：敗戦の衝撃で国民主義が押されない POP がある（{pos}/{seen}）");
     }
 
-    /// <summary>T3：計器 center_s の改革の量（mRefOutIndex）は、同じ盤面のエンジンの改革派の力と一致する（計器だけに倍が残っていない）。
-    /// 予算の法が勅令（票の道 0）の国・全ての POP の中核の民族の割合 1・組合の動員 0 の盤面で、計器の行と、直後に MeasureMobilization を呼んだ値を
-    /// 相対 1e-8（計器の書式 G10）で比べる。突然変異 μ3（計器だけに ×(1＋0.5×0.3) を戻す）→赤。</summary>
-    [Fact]
-    public void T3_計器centerの改革の量はエンジンの改革派の力と同じ()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_xp_" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            Instruments.Configure(dir, "*");
-            Instruments.SelectTables("center_s");
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], Seed, _ => new UtilityAgent(), null);
-            foreach (var nn in sim.Nations) nn.World.Coef.UnionMobilization = 0;
-            sim.DiplomacyFrozen = true;
-            try
-            {
-                Instruments.Phase(sim, Seed, "open");
-                sim.StartWarmup();
-                Instruments.Phase(sim, Seed, "warm");
-                sim.StepQuarter();
-                foreach (var nn in sim.Nations) foreach (var p in nn.World.AllPops()) p.CoreEthnicShare = new Share(1.0);
-                Instruments.Quarter(sim, Seed, 0);
-            }
-            finally { Instruments.Close(sim); }
-            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"center_s{Seed}.tsv"));
-            var head = lines[0].Split('\t');
-            int iN = Array.IndexOf(head, "nation"), iR = Array.IndexOf(head, "mRefOutIndex");
-            Assert.True(iN >= 0 && iR >= 0, "列が無い");
-            int checkedRows = 0;
-            foreach (var nn in sim.Nations)
-            {
-                var w = nn.World;
-                if (PowerCenter.KFromPolity(w.Polity) != BudgetLaw.Decree) continue;
-                var row = lines.Skip(1).Select(l => l.Split('\t')).Single(f => f[iN] == Instruments.NameOf(w));
-                double ins = double.Parse(row[iR], System.Globalization.CultureInfo.InvariantCulture);
-                Politics.MeasureMobilization(w, w.Coef);
-                double eng = w.ReformistPower;
-                Assert.True(eng > 0 && ins > 0, $"対照：改革の量が正（{Instruments.NameOf(w)} 計器 {ins}・エンジン {eng}）");
-                Assert.True(Math.Abs(ins - eng) <= 1e-8 * eng, $"{Instruments.NameOf(w)}：計器 {ins} ≠ エンジン {eng}");
-                checkedRows++;
-            }
-            Assert.True(checkedRows >= 1, $"対照：勅令の国の行が無い（{checkedRows}）");
-        }
-        finally
-        {
-            Instruments.SelectTables(null); Instruments.Configure(null, null);
-            try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
-        }
-    }
-
     /// <summary>T4：2 国（英・仏・助走あり・8 四半期）でお金と人口が保存され、政治の量と思想の割合に非有限が無い。</summary>
     [Fact]
     public void T4_2国でお金と人口が保存され非有限が無い()
