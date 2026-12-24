@@ -1060,6 +1060,11 @@ public class RevoltIgnitionTests
         Assert.Contains(w.PendingLog, l => l.Contains(big.Name) && l.Contains("一揆を鎮圧"));   // 鎮圧枝に入った（対照が空洞でない）
         foreach (var p in big.Pops) Assert.Equal(0.9, p.Militancy, 12);   // 大衆も閉鎖階級も兵士も1ビットも鎮まらない
         Assert.True(Politics.RegionCrowd(big) < pop0, "鎮圧の死者が消えている（緩和が無くても死者は出る）");
+        // 文の死者は人の数（内部の人口は千人の単位＝減った人口の千倍）
+        double died = 1000.0 * (pop0 - Politics.RegionCrowd(big));
+        Assert.True(died >= 10.0, $"前提が崩れた：死者が 10 人に届かない（{died:G6} 人）");
+        var said = w.PendingLog.Select(l => System.Text.RegularExpressions.Regex.Match(l, "一揆を鎮圧（死者([0-9]+)人）")).Single(m => m.Success);
+        Assert.InRange(double.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), died - 1.0, died + 1.0);
         // 譲歩枝（強度≫保持＝勢い係数を巨大に）：目標を置いただけでは鎮まらない（施行の時点で鎮める＝F1法の経路 (b)）
         var wc = 項目3_盤面(microHeat: 0.0, bigHeat: 0.9, strengthScale: 1e9);
         var bigC = wc.Regions[2]; var polityC = wc.Polity;
