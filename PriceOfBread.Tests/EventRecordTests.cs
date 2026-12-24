@@ -386,7 +386,7 @@ public class EventRecordTests
         var caller = d.Powers.Single(p => p.Id == 4);
         var enemy = d.Powers.Single(p => p.Id == 5);
         Assert.False(d.AtWarAny(player), "前提：受ける側はまだ戦っていない");
-        player.PendingCallToArms = (caller, enemy);
+        player.PendingCallsToArms = [(caller, enemy, 0)];
         int start = d.Log.Count;
         d.ResolveCallToArms(player, false, sim.Coef);
         var r = NewOne(d.Log, start, EventForm.CallRefused);
@@ -394,7 +394,7 @@ public class EventRecordTests
         Assert.Equal(4, RoleOf(r, EventRole.Target).Id);
         Assert.Equal(2, r.Refs.Length);
         Assert.StartsWith($"{r.Year} {player.Name}が{caller.Name}の参戦要請を拒否", r.Text);
-        player.PendingCallToArms = (caller, enemy);
+        player.PendingCallsToArms = [(caller, enemy, 0)];
         start = d.Log.Count;
         d.ResolveCallToArms(player, true, sim.Coef);
         r = NewOne(d.Log, start, EventForm.AllyJoined);

@@ -142,7 +142,7 @@ public partial class GameViewModel
         if (EndingOpen) { EndingOpen = false; return; }
         if (TensionPopupOpen) { TensionIgnore(); return; }   // ✕と同じ（何もせず閉じる）
         if (WarEndPopupOpen) { WarEndAck(); return; }        // ✕／了解と同じ
-        if (WarPopupOpen || FactionCrisisOpen || ElectionPopupOpen || CallToArmsOpen || LawOpenPopupOpen) return;   // 選択必須＝Escでは閉じず、メニューも重ねない
+        if (WarPopupOpen || FactionCrisisOpen || ElectionPopupOpen || CallToArmsOpen || SideChoiceOpen || LawOpenPopupOpen) return;   // 選択必須＝Escでは閉じず、メニューも重ねない
         if (Layout.Escape()) return;   // 一番前の窓を閉じる・窓が無ければ生産の背景から地図へ（メニューより先）
         MenuOpen = true;
     }
@@ -153,7 +153,6 @@ public partial class GameViewModel
     partial void OnMenuOpenChanged(bool value)
     {
         if (value) { OnPropertyChanged(nameof(CanLoadSave)); PopupPause(); }   // 開くたびセーブ有無を再評価
-        else PopupResume();
     }
 
     [RelayCommand]
