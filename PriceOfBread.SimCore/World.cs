@@ -2080,7 +2080,7 @@ public sealed class World
             bool anyNat = seize && r.NationalizedMask != 0;
             foreach (var p in r.Producers)
             {
-                if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
+                if (anyNat && p.RecipeName != Simulation.HouseholdRecipeName && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
                 if (StateStep(p, r) != 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;

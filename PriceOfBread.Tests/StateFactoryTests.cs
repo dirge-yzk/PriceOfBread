@@ -704,4 +704,23 @@ public class StateFactoryTests
         Assert.True(checkedGoods >= 1, "対照：州 0 に役務の生産者が無い＝ハーネスが空回りしている");
         Assert.True(w.SetStateTarget(0, Catalog.SteelId, 1) || Steel(r).StateTarget == 1, "役務でない財（鋼）まで弾いている");
     }
+
+    /// <summary>全産業の国有化でも、農家の手仕事（家内工業）の行は接収しない（工場の選びと同じ述語）。旧は接収し、カウンターが指さない行なので売り戻せなかった。</summary>
+    [Fact]
+    public void 全産業の国有化は家内工業を接収しない()
+    {
+        var sim = Warm(2027);
+        var w = sim.World;
+        w.Coef.NationalizationSeizureRate = 0.25; w.Coef.SeizureResistanceWeight = 0.0;
+        w.NationalizeAll = true;
+        int homes = 0, seized = 0;
+        foreach (var r in w.Regions) r.NationalizedMask = w.NationalizedMask();
+        var home = w.Regions.SelectMany(r => r.Producers).Where(p => p.RecipeName == Simulation.HouseholdRecipeName).ToList();
+        foreach (var p in home) if (p.Scale > 1e-6) homes++;
+        Assert.True(homes > 0, "前提：操業している家内工業が無い");
+        w.StepStateTargets();
+        foreach (var p in home) { Assert.Equal(0.0, p.BuiltScale); Assert.Equal(0, p.StateTarget); }
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.RecipeName != Simulation.HouseholdRecipeName && p.BuiltScale > 0) seized++;
+        Assert.True(seized > 0, "対照：工場の接収が走っていない");
+    }
 }
