@@ -1,0 +1,21 @@
+rc=1 sec=1314 head=e828478db7b591056c24cdb007b8282319f16fe0 coef=
+100
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19278	res/nobuf_b.txt
+879995	res/nobuf_bur.tsv
+814435	res/nobuf_cls.tsv
+1113013	res/nobuf_clsn.tsv
+59553	res/nobuf_fac.tsv
+1136034	res/nobuf_fam.tsv
+2769195	res/nobuf_fis.tsv
+508	res/nobuf_gold.tsv
+2312	res/nobuf_gone.tsv
+323	res/nobuf_info.txt
+1532921	res/nobuf_law.tsv
+3582297	res/nobuf_nat.tsv
+63362	res/nobuf_polity.tsv
+12334889	res/nobuf_rd.tgz

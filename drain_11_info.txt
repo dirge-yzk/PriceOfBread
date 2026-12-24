@@ -1,0 +1,21 @@
+rc=1 sec=1334 head=ef45fc03929f96b5f6d9b8fcffde598b4d638bf7 coef=
+100
+=== バッチ自己対戦 seeds 11..20（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19352	res/drain_11_b.txt
+891192	res/drain_11_bur.tsv
+829283	res/drain_11_cls.tsv
+1129846	res/drain_11_clsn.tsv
+60835	res/drain_11_fac.tsv
+1151718	res/drain_11_fam.tsv
+2773796	res/drain_11_fis.tsv
+338	res/drain_11_gold.tsv
+1783	res/drain_11_gone.tsv
+324	res/drain_11_info.txt
+1560397	res/drain_11_law.tsv
+3625220	res/drain_11_nat.tsv
+68189	res/drain_11_polity.tsv
+12366612	res/drain_11_rd.tgz
