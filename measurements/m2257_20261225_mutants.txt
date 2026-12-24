@@ -1,0 +1,115 @@
+突然変異	予言の赤の門	見た赤の門	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    56、スキップ:     0、合計:    56、期間: 24 s - PriceOfBread.Tests.dll (net10.0)
+mu1 人頭税から物価を外す	G1×2	G1×2	はい	2	失敗!   -失敗:     2、合格:     6、スキップ:     0、合計:     8、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu2 給付の式から物価を外す	G2×2	G2×2	はい	2	失敗!   -失敗:     2、合格:     6、スキップ:     0、合計:     8、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+mu3 訓練へ支払い率を掛けない	G5×1	G5×1	はい	1	失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu4 NotTrade を何もしない形にする	G6×3	G6×3	はい	3	失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu5 建国の収穫の行を消す	G8暦×1	G8暦×1	はい	1	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu6 売り手の条件を main の形へ戻す	G10×1	G10×1	はい	1	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu7 港の単価から物価を外す	G4×1	G4×1	はい	1	失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu8 招聘の費用から物価を外す	G3×1	G3×1	はい	1	失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu9 移る州の値段の換算を外す	G7値段×2	G7値段×2 G7贅沢×2	★いいえ	4	失敗!   -失敗:     4、合格:     6、スキップ:     0、合計:    10、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu10 人の月の流れの換算を外す	G7流れ×2 G7税×2 G7贅沢×2	G7流れ×2 G7税×2 G7贅沢×2	はい	6	失敗!   -失敗:     6、合格:     4、スキップ:     0、合計:    10、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+mu11 自由度を貯める欄へ戻す	G9×3	G9×3	はい	3	失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu12 外交の歩の直後の張り直しを外す	G8配線×1	G8配線×1	はい	1	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前の SimCore（何もしない実装）	G1 G10 G11 G2 G3 G4 G5 G6 G7値段 G7流れ G7税 G7贅沢 G8 G8暦 G8配線 G9	G1×2 G10×1 G11×13 G2×2 G3×1 G4×1 G5×1 G6×3 G7値段×2 G7流れ×2 G7税×2 G7贅沢×2 G8×7 G8暦×1 G8配線×1 G9×3	はい	44	失敗!   -失敗:    44、合格:    12、スキップ:     0、合計:    56、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 人頭税から物価を外す
+RealPayTests.人頭税の実質の負担は物価に依らず_予算表の見込みと一致する(price: 0.5)｜実質の人頭税：4497.920375371885（期待 2248.9601876859438） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut2\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealPayT
+RealPayTests.人頭税の実質の負担は物価に依らず_予算表の見込みと一致する(price: 2)｜実質の人頭税：1124.4800938429712（期待 2248.9601876859438） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut2\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealPay
+
+## mu2 給付の式から物価を外す
+RealPayTests.社会保障と年金の請求は物価に比例し_予算表と一致する(price: 0.5)｜社会保障の請求：0.026539456429571753（期待 0.013269728214785876） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.Re
+RealPayTests.社会保障と年金の請求は物価に比例し_予算表と一致する(price: 2)｜社会保障の請求：0.026539456429571753（期待 0.053078912859143505） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.Re
+
+## mu3 訓練へ支払い率を掛けない
+RealPayTests.熟練の歩は訓練の充足と国庫の支払い率の積で決まる｜Assert.Equal() Failure: Values are not within 15 decimal places Expected: 0.40300000000000002 (rounded from 0.40300000000000002) Actual: 0.40899999999999997 (rounded from 0.40900000000000003) スタック トレース:
+
+## mu4 NotTrade を何もしない形にする
+RegionMoveNotTradeTests.割譲は出した国と受けた国の貿易収支を動かさない｜出した国の貿易収支：前 -179.7864308702019・後 -2049115.796175902 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionMoveNotTradeTests.c
+RegionMoveNotTradeTests.建国と再併合は親の貿易収支を動かさない(deficit: False)｜建国の後の親の貿易収支：前 -179.7864308702019・後 -2151132.622244106 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionMoveNotTradeTests
+RegionMoveNotTradeTests.建国と再併合は親の貿易収支を動かさない(deficit: True)｜建国の後の親の貿易収支：前 -179.7864308702019・後 -2151132.622244106 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionMoveNotTradeTests
+
+## mu5 建国の収穫の行を消す
+NewMapCarryOverTests.建国の国は親の暦と豊凶を継ぎ_最初の月に豊凶も疫病も引かない｜Assert.Equal() Failure: Values differ Expected: 0.73295318859492009 Actual: 1 スタック トレース:
+
+## mu6 売り手の条件を main の形へ戻す
+StateSellerProceedsTests.州を指さない払いも国営だけなら国庫へ入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 50 (rounded from 50) Actual: 0 (rounded from 0) スタック トレース:
+
+## mu7 港の単価から物価を外す
+RealPayTests.港の建つ量は物価に依らない｜物価 2 倍の建つ量：2000（期待 1000） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealPayTests.港の建つ量は物価に依らない() in
+
+## mu8 招聘の費用から物価を外す
+RealPayTests.招聘の人数は物価に依らず_物価だけが倍なら半分｜物価と予算を倍にした人数：0.01765852785251809（期待 0.008829263926259046） スタック トレース: at PriceOfBread.Tests.RealPayTests.<招聘の人数は物価に依らず_物価だけが倍なら半分>g__Close|7_1(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut2\PriceOfBread.Tests\RealPayTest
+
+## mu9 移る州の値段の換算を外す
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 0.5)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 70 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at System.Reflection.MethodBaseInvok
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 2)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 10 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at InvokeStub_RegionPriceRebaseTests
+RegionPriceRebaseTests.移る前後で金建ての値段と買える量が同じ(fxFrom: 0.80000000000000004, fxTo: 1.3)｜財 0 の値段×為替：期待 0.09199202003212129・実際 0.14948703255219709 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 at
+RegionPriceRebaseTests.移る前後で金建ての値段と買える量が同じ(fxFrom: 1, fxTo: 0.5)｜財 0 の値段×為替：期待 0.1149900250401516・実際 0.0574950125200758 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut3\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 at P
+
+## mu10 人の月の流れの換算を外す
+RegionPriceRebaseTests.移った次の月の所得税と土地税の請求は通貨の刻みに依らない(fxTo: 0.5)｜POP 0 の税の請求（金建て）：期待 168.79366652219605・実際 84.39683326109802 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20
+RegionPriceRebaseTests.移った次の月の所得税と土地税の請求は通貨の刻みに依らない(fxTo: 2)｜POP 0 の税の請求（金建て）：期待 168.79366652219605・実際 337.5873330443921 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 0.5)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 0 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at System.Reflection.MethodBaseInvoke
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 2)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 150 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at InvokeStub_RegionPriceRebaseTest
+RegionPriceRebaseTests.移る前後で月の流れと作り手の帳と国の支出の金建ての額が同じ(fxFrom: 0.80000000000000004, fxTo: 1.3)｜POP 0 の月の流れ 0：期待 481.6328581631478・実際 782.6533945151151 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 at 
+RegionPriceRebaseTests.移る前後で月の流れと作り手の帳と国の支出の金建ての額が同じ(fxFrom: 1, fxTo: 0.5)｜POP 0 の月の流れ 0：期待 602.0410727039347・実際 301.02053635196734 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mut1\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 at
+
+## mu11 自由度を貯める欄へ戻す
+FreedomDerivedTests.法を変えた同じ四半期に_正統性の侵食は新しい自由度を読む｜Assert.Equal() Failure: Values differ Expected: 0 Actual: -0.0034650077011804778 スタック トレース:
+FreedomDerivedTests.法を変えた同じ月に_国どうしの法の隔たりの緊張は新しい自由度を読む｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.035000000000000003 (rounded from 0.034999999999999996) Actual: 0.022499999999999999 (rounded from 0.022500000000000853) スタック トレース:
+FreedomDerivedTests.自由度はセーブに載せず_往復の後も法から同じ値を返す｜Assert.DoesNotContain() Failure: Filter matched in collection ↓ (pos 44) Collection: [···, Boolean <ChildLaborAllowed>k__BackingField, Double <ChildLaborLegal>k__BackingField, Double <Freedom>k__BackingField, Double <EducationSpending>k__Ba
+
+## mu12 外交の歩の直後の張り直しを外す
+NewMapCarryOverTests.四半期の末に移った州は_その末の清算から新しい国の港の配線で取引する｜Assert.NotEqual() Failure: Strings are equal Expected: Not "" Actual: "" スタック トレース:
+
+## muold 着手前の SimCore（何もしない実装）
+CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(share: 0.050000000000000003)｜期待 -1.05・実際 -1.6 スタック トレース: at PriceOfBread.Tests.CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(Double share) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\CapitalAbroadShareTests.cs:line 23 at System.RuntimeMethodHandle.InvokeMethod(Obj
+CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(share: 0.5)｜期待 -1.5・実際 -2 スタック トレース: at PriceOfBread.Tests.CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(Double share) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\CapitalAbroadShareTests.cs:line 23 at InvokeStub_CapitalAbroadShareTests.反対は年のGDPに対す
+CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(share: 3)｜期待 -4・実際 -2 スタック トレース: at PriceOfBread.Tests.CapitalAbroadShareTests.反対は年のGDPに対する割合に比例する(Double share) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\CapitalAbroadShareTests.cs:line 23 at InvokeStub_CapitalAbroadShareTests.反対は年のGDPに対する割
+FreedomDerivedTests.法を変えた同じ四半期に_正統性の侵食は新しい自由度を読む｜Assert.Equal() Failure: Values differ Expected: 0 Actual: -0.0034650077011804778 スタック トレース:
+FreedomDerivedTests.法を変えた同じ月に_国どうしの法の隔たりの緊張は新しい自由度を読む｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.035000000000000003 (rounded from 0.034999999999999996) Actual: 0.022499999999999999 (rounded from 0.022500000000000853) スタック トレース:
+FreedomDerivedTests.自由度はセーブに載せず_往復の後も法から同じ値を返す｜Assert.DoesNotContain() Failure: Filter matched in collection ↓ (pos 44) Collection: [···, Boolean <ChildLaborAllowed>k__BackingField, Double <ChildLaborLegal>k__BackingField, Double <Freedom>k__BackingField, Double <EducationSpending>k__Ba
+FxUnitCompareTests.本位の引力の開放度は金建ての貿易を金建てのGDPで割る｜イギリス：期待 -0.16428226880070385・実際 -0.3142772647217537 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.本位の引力の開放度は金建ての貿易を金建てのGDPで割る() in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 91 at System.RuntimeMethodHa
+FxUnitCompareTests.残骸国と親の比べは通貨の刻みに依らない(k: 0.125, low: False)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1 スタック トレース:
+FxUnitCompareTests.残骸国と親の比べは通貨の刻みに依らない(k: 0.125, low: True)｜Assert.Equal() Failure: Values differ Expected: 1 Actual: 0 スタック トレース:
+FxUnitCompareTests.残骸国と親の比べは通貨の刻みに依らない(k: 8, low: False)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1 スタック トレース:
+FxUnitCompareTests.残骸国と親の比べは通貨の刻みに依らない(k: 8, low: True)｜Assert.Equal() Failure: Values differ Expected: 1 Actual: 0 スタック トレース:
+FxUnitCompareTests.海の敵意の交易の接触は通貨の刻みに依らない(k: 0.5)｜国 0 の海の要り：期待 1.376021075242817・実際 1.5242010003668678 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.Rel(Double want, Double got, Double tol, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 24 
+FxUnitCompareTests.海の敵意の交易の接触は通貨の刻みに依らない(k: 2)｜国 0 の海の要り：期待 1.376021075242817・実際 1.2710772610077445 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.Rel(Double want, Double got, Double tol, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 24 
+FxUnitCompareTests.計器の貿易の比は金建ての貿易を為替で割る｜為替 0.5 の比：期待 0.6・実際 0.3 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.Rel(Double want, Double got, Double tol, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 24 at PriceOfBread.Tests.FxUnitC
+FxUnitCompareTests.関税への輸出業の反対は金建ての貿易を金建てのGDPで割る(k: 0.5)｜反対の強さ：期待 0.6000000000000001・実際 0.30000000000000004 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.Rel(Double want, Double got, Double tol, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 24 at
+FxUnitCompareTests.関税への輸出業の反対は金建ての貿易を金建てのGDPで割る(k: 2)｜反対の強さ：期待 0.6000000000000001・実際 1.2000000000000002 スタック トレース: at PriceOfBread.Tests.FxUnitCompareTests.Rel(Double want, Double got, Double tol, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\FxUnitCompareTests.cs:line 24 at 
+NewMapCarryOverTests.四半期の末に移った州は_その末の清算から新しい国の港の配線で取引する｜Assert.NotEqual() Failure: Strings are equal Expected: Not "" Actual: "" スタック トレース:
+NewMapCarryOverTests.国が消えた後に生まれた国も_先に生まれた国と別の乱数の列を持つ｜Assert.NotEqual() Failure: Collections are equal Expected: Not [4961852359835662211, 10624391502259565405, 15663161850921983199, 10952699209541442673] Actual: [4961852359835662211, 10624391502259565405, 15663161850921983199, 109526992095414
+NewMapCarryOverTests.失った州の勢力は政党を作らず_残っていた政党の存続にも数えない｜Assert.Equal() Failure: Values differ Expected: 1 Actual: 0 スタック トレース:
+NewMapCarryOverTests.建国の国は_労働時間と賃金の保持と児童労働の法の染み具合を親から継ぐ｜Assert.Equal() Failure: Values differ Expected: 0.69999999999999996 Actual: 0 スタック トレース:
+NewMapCarryOverTests.建国の国は親の専売の選びを継ぎ_片方を変えても他方は動かない(byTier: False)｜Assert.Equal() Failure: Collections differ ↓ (pos 26) Expected: [···, 0, 0, 0.29999999999999999, 0, 0, ···] Actual: [···, 0, 0, 0, 0, 0, ···]
+NewMapCarryOverTests.建国の国は親の専売の選びを継ぎ_片方を変えても他方は動かない(byTier: True)｜Assert.Equal() Failure: Collections differ ↓ (pos 26) Expected: [···, 0, 0, 0.29999999999999999, 0, 0, ···] Actual: [···, 0, 0, 0, 0, 0, ···]
+NewMapCarryOverTests.建国の国は親の暦と豊凶を継ぎ_最初の月に豊凶も疫病も引かない｜Assert.Equal() Failure: Values differ Expected: 180 Actual: 0 スタック トレース:
+NewMapCarryOverTests.建国の国は親の疫病の流行の残りの年を継ぐ(years: 2)｜Assert.Equal() Failure: Values differ Expected: 2 Actual: 0 スタック トレース:
+NewMapCarryOverTests.海峡の州が独立したら_その四半期の内に押さえる国が替わる｜Assert.Same() Failure: Values are not the same instance Expected: Power { AirPower = 0, ArmySkillMul = 1, BaseName = "エジプト", BasinPresence = [0, 0, 0, 0, 0, ···], ColonialRegions = 0, ··· } Actual: Power { AirPower = 0, ArmySkillMul = 1, Ba
+RealPayTests.人頭税の実質の負担は物価に依らず_予算表の見込みと一致する(price: 0.5)｜実質の人頭税：4497.920375371885（期待 2248.9601876859438） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealPa
+RealPayTests.人頭税の実質の負担は物価に依らず_予算表の見込みと一致する(price: 2)｜実質の人頭税：1124.4800938429712（期待 2248.9601876859438） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealP
+RealPayTests.招聘の人数は物価に依らず_物価だけが倍なら半分｜物価と予算を倍にした人数：0.01765852785251809（期待 0.008829263926259046） スタック トレース: at PriceOfBread.Tests.RealPayTests.<招聘の人数は物価に依らず_物価だけが倍なら半分>g__Close|7_1(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTe
+RealPayTests.港の建つ量は物価に依らない｜物価 2 倍の建つ量：2000（期待 1000） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.RealPayTests.港の建つ量は物価に依らない() 
+RealPayTests.熟練の歩は訓練の充足と国庫の支払い率の積で決まる｜Assert.Equal() Failure: Values are not within 15 decimal places Expected: 0.40300000000000002 (rounded from 0.40300000000000002) Actual: 0.40899999999999997 (rounded from 0.40900000000000003) スタック トレース:
+RealPayTests.社会保障と年金の請求は物価に比例し_予算表と一致する(price: 0.5)｜社会保障の請求：0.026539456429571753（期待 0.013269728214785876） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.
+RealPayTests.社会保障と年金の請求は物価に比例し_予算表と一致する(price: 2)｜社会保障の請求：0.026539456429571753（期待 0.053078912859143505） スタック トレース: at PriceOfBread.Tests.RealPayTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RealPayTests.cs:line 28 at PriceOfBread.Tests.
+RegionMoveNotTradeTests.割譲は出した国と受けた国の貿易収支を動かさない｜出した国の貿易収支：前 -180.82245869752637・後 -2049117.0985666274 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionMoveNotTradeTes
+RegionMoveNotTradeTests.建国と再併合は親の貿易収支を動かさない(deficit: False)｜建国の後の親の貿易収支：前 -180.82245869752637・後 -2151133.930583551 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionMoveNotTradeTe
+RegionMoveNotTradeTests.建国と再併合は親の貿易収支を動かさない(deficit: True)｜建国の後の親の貿易収支：前 -180.82245869752637・後 -2151133.930583551 スタック トレース: at PriceOfBread.Tests.RegionMoveNotTradeTests.Same(Double want, Double got, Double scale, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionMoveNotTradeTe
+RegionPriceRebaseTests.移った次の月の所得税と土地税の請求は通貨の刻みに依らない(fxTo: 0.5)｜POP 0 の税の請求（金建て）：期待 168.79366652219605・実際 84.39683326109802 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 
+RegionPriceRebaseTests.移った次の月の所得税と土地税の請求は通貨の刻みに依らない(fxTo: 2)｜POP 0 の税の請求（金建て）：期待 168.79366652219605・実際 337.5873330443921 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 0.5)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 20 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at System.RuntimeMethodHandle.Invo
+RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(fxTo: 2)｜贅沢と家事奉仕の注文（金建て）：手の数 50・実際 109.99999999999999 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.移った次の月の贅沢の割り当ては金建てで同じ(Double fxTo) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 104 at InvokeStub_Regi
+RegionPriceRebaseTests.移る前後で月の流れと作り手の帳と国の支出の金建ての額が同じ(fxFrom: 0.80000000000000004, fxTo: 1.3)｜POP 0 の月の流れ 0：期待 481.6328581631478・実際 782.6533945151151 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 a
+RegionPriceRebaseTests.移る前後で月の流れと作り手の帳と国の支出の金建ての額が同じ(fxFrom: 1, fxTo: 0.5)｜POP 0 の月の流れ 0：期待 602.0410727039347・実際 301.02053635196734 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 
+RegionPriceRebaseTests.移る前後で金建ての値段と買える量が同じ(fxFrom: 0.80000000000000004, fxTo: 1.3)｜財 0 の値段×為替：期待 0.09199202003212129・実際 0.14948703255219709 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 
+RegionPriceRebaseTests.移る前後で金建ての値段と買える量が同じ(fxFrom: 1, fxTo: 0.5)｜財 0 の値段×為替：期待 0.1149900250401516・実際 0.0574950125200758 スタック トレース: at PriceOfBread.Tests.RegionPriceRebaseTests.Rel(Double want, Double got, String what) in D:\PoB_work\wt_c350fm_mutold\PriceOfBread.Tests\RegionPriceRebaseTests.cs:line 20 at
+StateSellerProceedsTests.州を指さない払いも国営だけなら国庫へ入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 50 (rounded from 50) Actual: 0 (rounded from 0) スタック トレース:
+

@@ -110,7 +110,7 @@ public sealed partial class InternationalMarket
             {
                 bool merchantEmpty = !(r.Pops[r.MerchantPopIndex].Size > 1e-9);
                 bool clearing = from.W is null && from.Pops is null;
-                if (Instruments.On && merchantEmpty && amount > stateCut) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount - stateCut);
+                if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount - stateCut);
                 if (!merchantEmpty || !clearing || minted) to.Add(r.Pops[r.MerchantPopIndex]);
                 else to.AddRange(r.Pops);
             }
