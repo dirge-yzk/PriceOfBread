@@ -346,6 +346,7 @@ public sealed class World
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
         SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
         Policy.CopyFrom(src.Policy);
+        System.Array.Copy(src.StateMonopolyMargins, StateMonopolyMargins, StateMonopolyMargins.Length);   // 専売の選び（間接税の財）＝中身を写す（表を共有すると 2 国が同じ選びを書く）
         // LandTaxBasisPhi〔履歴 World.cs#70〕
     }
     // 〔履歴 World.cs#71〕

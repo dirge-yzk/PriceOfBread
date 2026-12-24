@@ -62,4 +62,22 @@ public class NewMapCarryOverTests
         Assert.True(rho > 0, "前提：前の年の収穫の項がある");
         Assert.Equal(1.0 + rho * (harvest - 1.0) + Math.Sqrt(1.0 - rho * rho) * eps, w.HarvestFactor, 12);
     }
+
+    [Theory]
+    [InlineData(true)] [InlineData(false)]   // 段の 2 段目まで／1 財だけを選んだ形
+    public void 建国の国は親の専売の選びを継ぎ_片方を変えても他方は動かない(bool byTier)
+    {
+        var sim = World2("フランス", "オスマン"); var fr = sim.Nations[0].World;
+        fr.SetStateMonopolyTier(0);
+        int one = Array.FindIndex(World.StateMonopolyStepOf, s => s == 1);
+        if (byTier) fr.SetStateMonopolyTier(2); else Assert.True(fr.SetStateMonopolyOn(one, true));
+        var want = (double[])fr.StateMonopolyMargins.Clone();
+        Assert.Contains(want, v => v > 0);   // 前提：親が専売を持つ
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(want, w.StateMonopolyMargins);
+        Assert.True(w.SetStateMonopolyOn(one, false));
+        Assert.Equal(want, fr.StateMonopolyMargins);   // 子を変えても親は動かない
+        fr.SetStateMonopolyTier(0);
+        Assert.Equal(byTier ? 2 : 0, w.StateMonopolyMargins.Any(v => v > 0) ? 2 : 0);   // 親を変えても子は動かない（1 財の形は子が自分で外した後＝空）
+    }
 }
