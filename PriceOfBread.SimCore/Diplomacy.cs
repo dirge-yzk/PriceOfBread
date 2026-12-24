@@ -1689,8 +1689,8 @@ public sealed class Diplomacy
             // 侵略の標的選択はAIのみ。プレイヤーは置いた予定（PendingInvade）を同じ歩で 1 回だけ同じ動詞へ渡す（(2193) 門が閉じていれば何も起きない・予定は使い切り）。〔履歴 Diplomacy.cs#188〕
             if (!p.IsPlayer)
             {
-                if (p.Nation is not null && Suzerain(p) is null)   // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）
-                    { TryAiSubjugate(p, c); atWar = WarKeySet(); }
+                // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）。従属国は World.CanInvade の門〈従属中〉で止まる
+                TryAiSubjugate(p, c); atWar = WarKeySet();
             }
             else if (p.PendingInvade is { } plan)
             {

@@ -1689,9 +1689,9 @@ public sealed class World
         reason = "";
         if (SelfPower is null || Diplomacy is null) { reason = "外交なし"; return false; }
         if (target == SelfPower) { reason = "自国"; return false; }
+        if (Diplomacy.Suzerain(SelfPower) is not null) { reason = "従属中"; return false; }   // 宗主の居る国は侵略を仕掛けない（宗主を攻める場合も含む・AI とプレイヤーで同じ）〔履歴 World.cs#275〕
         if (Diplomacy.RankOf(target) != PowerRank.Minor) { reason = "標的が弱小国でない"; return false; }
         if (Diplomacy.Suzerain(target) is not null) { reason = "既に従属"; return false; }
-        if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
         if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝遠征の物資を捨てて「植民地+0」の空振りになる
         if (Diplomacy.IsAtWar(SelfPower, target)) { reason = "交戦中"; return false; }   if (Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }   // (1701) c207ca 同盟を結んでいる相手は攻めない（同じ行に置く＝この行より後の [CallerLineNumber] の鍵を動かさない）
         if (Diplomacy.DependentCount(SelfPower) >= Coef.MaxDependents) { reason = "属国が上限"; return false; }   // 〔例外 ⑧ A133〕過伸展の上限＝AI側の呼び出しにしか無かった条件をゲートへ移設（対称）

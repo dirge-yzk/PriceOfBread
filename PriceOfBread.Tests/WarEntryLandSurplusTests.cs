@@ -375,4 +375,27 @@ public class WarEntryLandSurplusTests
         sim.Diplomacy.RemovePower(tribe, sim.Coef);
         Assert.Null(me.PendingInvade);
     }
+
+    /// <summary>宗主の居る国は、プレイヤーでも AI でも侵略できない（旧はプレイヤーだけ、宗主でない相手なら攻められた）。理由は〈従属中〉。</summary>
+    [Fact]
+    public void T14_従属国はプレイヤーでも侵略できず理由が出る()
+    {
+        var (sim, w, me, swe, tribe) = PlayerBoard(); var d = sim.Diplomacy;
+        int colonies = tribe.ColonyList.Count;
+        d.SetDependency(swe, me);
+        Assert.Same(swe, d.Suzerain(me));
+        foreach (bool player in new[] { true, false })
+        {
+            me.IsPlayer = player;
+            Assert.False(w.CanInvade(tribe, out string why)); Assert.Equal("従属中", why);
+            Assert.False(w.CanInvade(swe, out why)); Assert.Equal("従属中", why);   // 宗主を攻める場合も同じ理由
+            if (player) Assert.True(w.PlanInvade(tribe));
+            Call(d, "DiplomacyAI", sim.Coef);
+            Assert.Null(me.PendingInvade);
+            Assert.Equal(colonies, tribe.ColonyList.Count);
+            Assert.False(d.IsAtWar(me, tribe) || d.IsAtWar(me, swe));
+        }
+        d.RemoveDependency(swe, me);   // 対照：独立すれば同じ盤で攻められる
+        Assert.True(w.CanInvade(tribe, out string open), open);
+    }
 }
