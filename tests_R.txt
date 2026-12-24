@@ -1,0 +1,3 @@
+part=R rc=1 sec=511 {'Passed': 2829, 'Failed': 2, 'NotExecuted': 3}
+PriceOfBread.Tests.LandGraphFixTests.辺は1084本_増える18本と消える4本が名前で合う	Assert.Equal() Failure: Values differ Expected: 1084 Actual:   1086
+PriceOfBread.Tests.PathGraphBuildEdgesIdentityTests.辺の表が変更の前の木と同じビット	Assert.Equal() Failure: Values differ Expected: 1084 Actual:   1086
