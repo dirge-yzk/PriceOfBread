@@ -280,7 +280,7 @@ public static class Politics
         if (!capitalRose && !capitalHeld) CheckFactionRevolt(w, c, coerce);
         if (!capitalRose && !capitalHeld) CheckRegionalRevolt(w, c, coerce);
 
-        w.Freedom = FreedomFromLaws(w.Suffrage, w.Censorship);
+        // 自由度は貯めない（World.Freedom が法から計算する・行の数を保つ注）
 
         CrownParliament.Step(w, c);
     }

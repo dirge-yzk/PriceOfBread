@@ -120,7 +120,7 @@ public sealed class World
     public double WomenWageRetention { get; internal set; }       // 賃金保持（0..1・連続・倍率排除④）。女性財産権法（WomenPropertyLaw?1:0）へ毎月収束＝自分の賃金を持てる度合い。女性の労働参加率・女性識字（出生率）の単一ソース
     public bool ChildLaborAllowed { get; internal set; } = true;   // 旧・Policy側boolを直読み＝政治ゲートを通らない無料スイッチだった→現在値/目標に分離しGovernment.StepBoolで漸進〔履歴 World.cs#33〕
     public double ChildLaborLegal { get; internal set; } = 1.0;   // 児童労働の合法度（0..1・連続・倍率排除④）。児童労働法（Policy.ChildLaborAllowed?1:0）へ毎月収束＝禁止は取締りで徐々に浸透。子供の労働/就学の時間配分を律する
-    public double Freedom { get; internal set; }
+    public double Freedom => Politics.FreedomFromLaws(Suffrage, Censorship);   // 参政権と報道の法から読む時に計算する（貯めない）
     public double EducationSpending { get; internal set; }   // 教育費（0..1・現在値）。義務教育の財源率＝popが買えない教育を国庫が買う割合（それ以外の法では効果なし）
     /// <summary>
     /// 州は同じ配列を参照する（Region.Discovered＝月次に写す）＝書き換えは要素だけ（配列を差し替えない）。〔履歴 World.cs#34〕
