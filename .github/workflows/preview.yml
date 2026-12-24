@@ -1,0 +1,149 @@
+# 順番待ちの直しの下見（試し・作者 2026-12-23「下見は試して良い」）。11 回目の腕（輸入の荷の売り上げを誰が受け取るか）。設計は D:/PoB_work/spare_1205/root1224_merchreceipt.md。
+# 先に枝 arms11/base・arms11/flow・arms11/stock を push してから pv/arms11 を push する（sha を直に取り出すため）。.github は腕の枝に置かず、枝 pv/arms11 にだけ置く。
+# 腕：base＝main の頭 e1b273336（波346 を含む・基線 m2241）＋計器 mx_s・mr_s・mrk_s（書き出しだけ・世界は main の頭のまま）／flow（甲）＝商人の取り分を 売り上げ×先月の荷÷(先月の荷＋その月に作った量) へ／stock（乙）＝州と財ごとに〈在庫のうち商人の物の割合〉を持ち、その割合で分ける。どれも〈AI の推奨・確認待ち〉。乙の採否は作者に聞く。
+# 予言と止める線は root1224_merchreceipt_work/prereg_arms11.md に日時つきで固定（土台の載せ替えは追記 3）。読みは D:/PoB_work/preview_1223/arms11_read.py。種 1〜10・524 四半期。
+# 動くのは pv/ で始まる枝へ push した時だけ。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に置く。
+# どの腕でも、ビルドの前に 1 つだけ同じように書き換える（帯の報告の頭に〈異常の行 seedN …〉を全部書く。書き出しだけ）。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base, sha: f3735853ed59607bacd76336103598252c919bae, coef: "", q: 524, s0: 1}
+          - {name: flow, sha: 925a755491b0c6ace30d72bfc3fc0077d5fe83ef, coef: "", q: 524, s0: 1}
+          - {name: stock, sha: d72599ba53200d44a3d4b2521e67b5739ccf89f8, coef: "", q: 524, s0: 1}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          COEF: ${{ matrix.coef }}
+          Q: ${{ matrix.q }}
+          S0: ${{ matrix.s0 }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          if [ -n "$COEF" ]; then export POB_COEF="$COEF"; fi
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=nation_s,fiscal_s,class_s,clsflow_s,factory_s,mx_s,mr_s,mrk_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 10 - 4 $S0 $Q) > b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) coef=$COEF"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; } > res/${NAME}_info.txt
+          cp b.txt res/${NAME}_b.txt   # 帯の報告の全文（止める線の破綻・異常・ハーネスの行を読む）
+          python3 - <<'PY' 2>> res/${NAME}_info.txt || echo '集計が落ちた' > res/${NAME}_error.txt
+          # 表（どれも s＝種・y＝年・grp＝清／残り8国／ほか。集計だけで世界は変わらない）
+          #  mr＝mr_s と mx_s（頭に x_）の州×年の和（金建て。paid＝本体が商人へ渡した額・now／kou／otsu＝同じ月を 3 つの式で数えた額・expOwn／procOwn／mintOwn＝州の外・国と船・造幣へ出た商人の荷の額・exitPaid＝そのうち商人へ渡った額・holdGap＝本体の割合と計器の帳の差〔乙だけ〕・spoilOwn＝傷んだ商人の荷・leftNoMaker／leftIdle＝誰も作らなかった月に売れた作り手の物の代金〔作り手が居ない財／居るが作らなかった財〕）、
+          #     rows＝12 か月そろい荷も代金も在る州×年の数・n0 n1 n6 n12＝返し残して始めた月が 0・1〜5・6〜11・12 回の州×年の数・c_ の列＝12 回の州だけの和
+          #  band＝荷の割りの段×年・good＝財（1851〜82 年の和）・nat＝国の和（四半期の平均。Gold は金建て）・fis＝9 か国の国庫（金建て・月の平均の和）・fam＝階級の人数と生き死に（四半期の和）・cls＝階級の人数・貯蓄・稼ぎ・払い（各年の最後の四半期・金建て）・fac＝工場（世界）
+          import csv, glob, collections, math, os, re
+          n = os.environ['NAME']; NINE = set('ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ'.split(','))
+          grp = lambda na: '清' if na == '清' else '残り8国' if na in NINE else 'ほか'
+          def num(x):
+              try: v = float(x)
+              except (TypeError, ValueError): return 0.0
+              return v if math.isfinite(v) else 0.0
+          def rows(t, s):
+              with open(f'ins/{t}_s{s}.tsv', encoding='utf-8-sig', newline='') as f:
+                  r = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE); h = next(r)
+                  for x in r: yield dict(zip(h, x))
+          class Acc:
+              def __init__(self): self.a = {}; self.cols = {}
+              def add(self, key, d, pre=''):
+                  e = self.a.setdefault(key, collections.defaultdict(float))
+                  for c, x in d.items(): e[pre + c] += x; self.cols.setdefault(pre + c)
+              def write(self, name, heads):
+                  with open(f'res/{n}_{name}.tsv', 'w', encoding='utf-8') as f:
+                      f.write('\t'.join([*heads, *self.cols]) + '\n')
+                      for key, d in sorted(self.a.items(), key=lambda kv: tuple(map(str, kv[0]))): f.write('\t'.join([*map(str, key), *(f'{d.get(c, 0):.8g}' for c in self.cols)]) + '\n')
+          MR, BA, GO, NA, FI, FA, CL, FC = (Acc() for _ in range(8))
+          seeds = sorted((re.search(r'nation_s(\d+)\.tsv$', p).group(1) for p in glob.glob('ins/nation_s*.tsv')), key=int)
+          for s in seeds:
+              mx = {}
+              for g in rows('mx', s): mx[g['year'], g['nation'], g['region']] = {k: num(v) for k, v in g.items() if k not in ('year', 'nation', 'region')}
+              for g in rows('mr', s):
+                  key = (s, g['year'], grp(g['nation'])); d = {k: num(v) for k, v in g.items() if k not in ('year', 'nation', 'region')}; MR.add(key, d); x = mx.get((g['year'], g['nation'], g['region']))
+                  if x is None: MR.add(key, {'noMx': 1}); continue
+                  MR.add(key, x, 'x_')
+                  if d['months'] == 12 and x['months'] == 12 and d['cargo'] > 0 and x['due'] > 0:
+                      a = int(x['arrMonths']); MR.add(key, {'rows': 1, 'n0': a == 0, 'n1': 1 <= a <= 5, 'n6': 6 <= a <= 11, 'n12': a == 12})
+                      if a == 12: MR.add(key, {k: d[k] for k in ('cargo', 'paid', 'now', 'kou', 'otsu')}, 'c_')
+              for g in rows('mrk', s):
+                  d = {k: num(v) for k, v in g.items() if k not in ('year', 'grp', 'kind', 'key')}
+                  if g['kind'] == 'band': BA.add((s, g['year'], g['grp'], g['key']), d)
+                  elif 1851 <= int(g['year']) <= 1882: GO.add((s, g['grp'], g['key']), d)
+              fx = {}; seen = set()
+              for g in rows('nation', s):
+                  e = num(g['fxRate']); fx[g['quarter'], g['nation']] = e; k = (s, g['year'], grp(g['nation'])); w = lambda c: num(g[c])
+                  NA.add(k, dict(q=float((g['quarter'], k) not in seen), realGdp=w('realGdpPerYear'), nominalGold=w('nominalGdpPerYear') * e, popK=w('populationK'), foodMetPopK=w('foodMetShare') * w('populationK'), importGold=w('importsPerClearing') * e, exportGold=w('exportsPerClearing') * e, warM=w('atWarMonths'), civilM=w('civilWarMonths'), stateStarted=w('stateFacilityStartedCount'), shortM=w('payRateBelowOneMonths'), nations=1.0)); seen.add((g['quarter'], k))
+              for g in rows('fiscal', s):
+                  if g['nation'] != '清' and g['nation'] not in NINE: continue
+                  e = fx.get((str(int(g['monthIndex']) // 3), g['nation']), 0.0)
+                  FI.add((s, g['year'], grp(g['nation'])), {c: num(g[v]) * e for c, v in dict(rev='revenueBasePerMonth', tariff='ledgerTariffPerMonth', tax='ledgerTaxPerMonth', stateFactory='ledgerStateFactoryPerMonth', factoryBuild='ledgerFactoryBuildPerMonth', borrow='ledgerBorrowPerMonth', debt='govDebtStock').items()})
+              for g in rows('clsflow', s):
+                  if g['phase'] != '0' or int(g['quarter']) < 0: continue
+                  FA.add((s, g['year'], grp(g['nation']), g['className']), {c: num(g[c]) for c in ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK', 'moveInK', 'moveOutK', 'promoOutK', 'pettyOutK', 'jobSearchOutK', 'midFallOutK', 'fallOutK')})
+              for g in rows('class', s):
+                  t = g['time']
+                  if t[0] != 'q' or int(t[1:]) % 4 != 3: continue
+                  e = fx.get((t[1:], g['nation']), 0.0); CL.add((s, g['year'], grp(g['nation']), g['className']), dict(sizeK=num(g['sizeK']), sav=num(g['savingsStock']) * e, earn=num(g['earnedPerMonth']) * e, paid=num(g['paidPerMonth']) * e))
+              for g in rows('factory', s):
+                  if int(g['quarter']) % 4 == 3: FC.add((s, g['year']), {c: num(g[c]) for c in ('factoryCount', 'factoryBankruptCount', 'factoryLaborPopK', 'capacityRefValuePerMonth', 'outputRefValuePerMonth')})
+          MR.write('mr', ('s', 'y', 'grp')); BA.write('band', ('s', 'y', 'grp', 'band')); GO.write('good', ('s', 'grp', 'good')); NA.write('nat', ('s', 'y', 'grp')); FI.write('fis', ('s', 'y', 'grp')); FA.write('fam', ('s', 'y', 'grp', 'class')); CL.write('cls', ('s', 'y', 'grp', 'class')); FC.write('fac', ('s', 'y'))
+          with open(f'res/{n}_info.txt', 'a') as f: f.write(f'seeds={len(seeds)}\n')
+          PY
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
