@@ -383,6 +383,41 @@ public class ViewReattachSaveTests
         finally { nw.Shutdown(); }
     }
 
+    // 届く前の報せは新しい国の基準（自国の印と首都からの距離）で付け直す。
+    [Fact]
+    public void H2_OtherNation_Reattach_PendingNewsUsesTheNewNationsBasis()
+    {
+        var b = MakeBoard();
+        var nations = b.Sim.Nations;
+        var uk = nations[0].World; var fr = nations[1].World; var mine = nations[b.Appended].World;
+        string me = mine.SelfPower!.Name;
+        double kmOld = Geo.DistanceKm(uk.Latitude, uk.Longitude, fr.Latitude, fr.Longitude);
+        double kmNew = Geo.DistanceKm(mine.Latitude, mine.Longitude, fr.Latitude, fr.Longitude);
+        Assert.True(Math.Abs(kmNew - kmOld) > 1, "前提：フランスまでの距離が 2 つの国で違う");
+        var old = new GameViewModel(b.Sim, 0);
+        SetField(old, "_simDays", 30000.0);
+        Call(old, "DispatchNews", Page.DiplomacyWar, $"{me}が独立して建国された", Brush("#8A6A20"), mine.Latitude, mine.Longitude, false);
+        Call(old, "DispatchNews", Page.Rights, "フランスで政変が起き、共和政になった", Brush("#A0432D"), fr.Latitude, fr.Longitude, false);
+        old.Shutdown();
+        var before = Field<System.Collections.IList>(old, "_pending");
+        Assert.Equal(2, before.Count);                                  // 前提：どちらも前の国へは届く前
+        static T Prop<T>(object o, string n) => (T)o.GetType().GetProperty(n)!.GetValue(o)!;
+        double delayOld = Prop<double>(before[1]!, "DeliveryDay") - 30000.0;
+        var nw = new GameViewModel(b.Sim, b.Appended, null, null, old);
+        try
+        {
+            var pend = Field<System.Collections.IList>(nw, "_pending");
+            Assert.Equal(2, pend.Count);
+            Assert.True(Prop<bool>(pend[0]!, "Mine"));                  // 新しい国が当事者＝自国の報せ・遅れなし
+            Assert.Equal(30000.0, Prop<double>(pend[0]!, "DeliveryDay"));
+            Assert.False(Prop<bool>(pend[1]!, "Mine"));                 // 他国の報せ＝新しい国の首都からの距離だけ遅れる
+            Assert.Equal(delayOld * kmNew / kmOld, Prop<double>(pend[1]!, "DeliveryDay") - 30000.0, 6);
+            Call(nw, "FlushPending");
+            Assert.Contains(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Mine && a.Text.Contains("独立して建国された"));
+        }
+        finally { nw.Shutdown(); }
+    }
+
     // 付け直しの 3 か所（陣営選択・再併合の追従・観戦の付け替え）が前の画面を渡す（走査＝3 件の予言）。
     [Fact]
     public void H2_Scan_MainWindowReattachSitesPassThePreviousView()
