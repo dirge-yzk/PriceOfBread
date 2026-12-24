@@ -31,10 +31,20 @@ public static class Military
 
     public static double EnvelopeAt(World w, Coefficients c, double level)
     {
-        double e = level * c.MilitaryEnvelopeShare.Value * Math.Max(0, w.SpendableRevenue());
+        double e = EnvelopeFrom(level, w.SpendableRevenue(), c);
         double war = WarStageShare(w, level);
         if (war > 0 && Fiscal.BorrowGateOpen(w, c)) e += war * Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, c);
         return e > 0 ? e : 0;
+    }
+
+    /// <summary>軍事費の器のうち <paramref name="revenue"/> から出る分（借入の枠は含まない）。</summary>
+    private static double EnvelopeFrom(double level, double revenue, Coefficients c) => level * c.MilitaryEnvelopeShare.Value * Math.Max(0, revenue);
+
+    /// <summary>直近の装備の請求のうち歳入の器で立つ分＝請求と、歳入だけの器から兵の給与の請求を引いた残りの小さい方（国庫の余りと戦時の借入の枠から立った分は入らない）。</summary>
+    internal static MoneyPerMonth EquipClaimFromRevenue(World w)
+    {
+        double room = Math.Max(0, EnvelopeFrom(w.MilitarySpending.Value, w.LastRevenuePerMonth.Value, w.Coef) - w.LastSoldierPayPerMonth.Value);
+        return new MoneyPerMonth(Math.Min(w.LastMilitaryClaimPerMonth.Value, room));
     }
 
     internal static double WarStageShare(World w, double level)

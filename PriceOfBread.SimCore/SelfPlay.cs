@@ -351,10 +351,15 @@ public sealed class UtilityAgent : INationAgent
 
 
     public static double FiscalBufferOf(World w)
-        => Math.Max(1.0, (w.Coef.FiscalStressBufferMonths * (w.LastInterestPerMonth + w.LastAdminClaimPerMonth + w.LastMilitaryClaimPerMonth)).Value);
+        => ClaimBuffer(w, w.LastMilitaryClaimPerMonth);
 
+    /// <summary>請求の緩衝（利払い＋行政＋装備の請求の FiscalStressBufferMonths か月分）。装備の請求は呼び手が渡す。</summary>
+    private static double ClaimBuffer(World w, MoneyPerMonth equip)
+        => Math.Max(1.0, (w.Coef.FiscalStressBufferMonths * (w.LastInterestPerMonth + w.LastAdminClaimPerMonth + equip)).Value);
+
+    /// <summary>豊かさの線（これを超えた国庫が余り）。装備の請求は歳入の器で立つ分だけを数える＝余りで膨らんだ請求が次の月の線を上げない。</summary>
     public static double OpulenceLineOf(World w)
-        => (FiscalBufferOf(w) + (w.Coef.FiscalBufferSoldierPayWeight * w.Coef.FiscalStressBufferMonths * w.LastSoldierPayPerMonth).Value) * OpulenceBufferQuarters;
+        => (ClaimBuffer(w, Military.EquipClaimFromRevenue(w)) + (w.Coef.FiscalBufferSoldierPayWeight * w.Coef.FiscalStressBufferMonths * w.LastSoldierPayPerMonth).Value) * OpulenceBufferQuarters;
 
     public static double FiscalStressOf(World w)
     {

@@ -1666,7 +1666,7 @@ public sealed class Simulation
         double navalSpendNat = World.NavalSpendShare.Value;
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
-        World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
+        MoneyPerMonth soldierPayNat = default;   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積み、積み終えてから書く（豊かさの線は、この下の器と行政の予算で先月の請求を読む）
         // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。(2199) どちらにも募集の2階級の自給の値÷頭数を足す（Military.RecruitWages＝競り上がらない）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
@@ -1778,8 +1778,9 @@ public sealed class Simulation
             var r = World.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
             r.SoldierPayBudget = soldierBasePay[ri] * soldierPayFill + soldierCashPay[ri] * trainShare;   // 請求（r を掛ける前）。〔履歴 Simulation.cs#229〕
-            World.LastSoldierPayPerMonth += new MoneyPerMonth(r.SoldierPayBudget);   // 請求書（形が先・金が後 段0）
+            soldierPayNat += new MoneyPerMonth(r.SoldierPayBudget);   // 請求書（形が先・金が後 段0）
         }
+        World.LastSoldierPayPerMonth = soldierPayNat;
         World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
         if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
