@@ -1,9 +1,11 @@
 """(2248) c348sc 突然変異の台本（事前登録 [5]）。
-使い方：python -I -X utf8 mut_sc.py <出力の表> <着手前のコミットの木> <使い捨ての木>...
+使い方：python -I -X utf8 mut_sc.py <出力の表> <着手前のコミットの木> <使い捨ての木>...  [--only 名の頭,名の頭]
 使い捨ての木（この枝の写し・同時に回す）の SimCore を 1 か所ずつ壊してビルドし、StateCutFirstFlowTests を回して、赤になった門を予言と照らす。赤の門の集まりが予言と等しい時だけ〈はい〉。
 着手前の木（SimCore は着手前のまま）にはこの試験だけを置く＝何もしない実装。木は毎回元へ戻す。"""
 import os, re, subprocess, sys, queue, threading
-OUT, OLD, *TREES = sys.argv[1:]
+A = sys.argv[1:]; ONLY = None
+if '--only' in A: i = A.index('--only'); ONLY = set(A[i + 1].split(',')); del A[i:i + 2]
+OUT, OLD, *TREES = A
 S = 'PriceOfBread.SimCore/'; M, W, I, B = (S + x for x in ('InternationalMarket.cs', 'World.cs', 'Instruments/Instruments.cs', 'Instruments/InstrumentsBuyShadow.cs'))
 TEST = 'PriceOfBread.Tests/StateCutFirstFlowTests.cs'; INIT = '_moTrend = ratio; _prevTradeFlow = CumulativeTradeFlow;'
 MU = [
@@ -15,6 +17,7 @@ MU = [
  ('mu5 初回に前の値へ 0 を書く', ['G5', 'G5b', 'G7'], [(W, INIT, '_moTrend = ratio; _prevTradeFlow = default;')]),
  ('mu6 計器の額を代金の全額に戻す', ['G8'], [(M, 'from.Pops is not null, minted, amount - stateCut);', 'from.Pops is not null, minted, amount);')]),
  ('mu7 計器の写しを初回に進めない', ['G7'], [(I, '        BsBiasRead(w, gdp, early);', '        if (!early) BsBiasRead(w, gdp, early);')]),
+ ('mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）', ['G7'], [(B, '        if (early || w.WarmupFrozen) return;', '        if (w.WarmupFrozen) return;')]),
 ]
 WOLD = ['G1', 'G5', 'G5b', 'G7', 'G8']
 rd = lambda t, f: open(f'{t}/{f}', 'rb').read()
@@ -30,7 +33,8 @@ def note(name, want, red, tail):
     got = sorted({k.split('_')[0] for k in red}); ok = got == sorted(want) and '件数の行が無い' not in tail
     RES[name] = (f"{name}\t{' '.join(want) or '無し'}\t{' '.join(got) or '無し'}\t{'はい' if ok else '★いいえ'}\t{len(red)}\t{tail}", red); print(RES[name][0], flush=True)
 q = queue.Queue()
-for m in MU: q.put(m)
+for m in MU:
+    if not ONLY or m[0].split()[0] in ONLY: q.put(m)
 def work(tree):
     while True:
         try: name, want, subs = q.get_nowait()
@@ -48,10 +52,10 @@ def old():
     finally:
         if os.path.exists(f'{OLD}/{TEST}'): os.remove(f'{OLD}/{TEST}')
 SRC = rd(TREES[0], TEST)
-TH = [threading.Thread(target=work, args=(t,)) for t in TREES] + [threading.Thread(target=old)]
+TH = [threading.Thread(target=work, args=(t,)) for t in TREES] + ([threading.Thread(target=old)] if not ONLY or 'muold' in ONLY else [])
 for t in TH: t.start()
 for t in TH: t.join()
-order = [m[0] for m in MU] + [k for k in RES if k.startswith('muold')]
+order = [m[0] for m in MU if m[0] in RES] + [k for k in RES if k.startswith('muold')]
 with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
     f.write('突然変異\t予言の赤の門\t見た赤の門\t予言どおりか\t赤の件数\t件数の行\n' + '\n'.join(RES[k][0] for k in order) + '\n\n赤の文\n')
     for k in order: f.write('## ' + k + '\n' + ''.join(f"{n}｜{' '.join(x.split())[:240]}\n" for n, x in sorted(RES[k][1].items())) + '\n')

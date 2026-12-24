@@ -1,0 +1,99 @@
+# 木 f6d00a3f2（SimCore と試験はこの後変えていない）・muold は着手前 eebe13ae8 の SimCore にこの試験だけを置いた木。mu8 は残りの 9 本の後に足して別に回した
+突然変異	予言の赤の門	見た赤の門	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    25、スキップ:     0、合計:    25、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+mu1 受け手が空の枝に stateCut = 0 を戻す	G1 G8	G1 G8	はい	7	失敗!   -失敗:     7、合格:    18、スキップ:     0、合計:    25、期間: 23 s - PriceOfBread.Tests.dll (net10.0)
+mu2 商人へ代金の全額も渡す	G1 G2 G4	G1 G2 G4	はい	11	失敗!   -失敗:    11、合格:    14、スキップ:     0、合計:    25、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
+mu3 国の取り分を国庫へ渡さない	G1 G2 G4	G1 G2 G4 G8	★いいえ	12	失敗!   -失敗:    12、合格:    13、スキップ:     0、合計:    25、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+mu4 初回の前の値の書きを消す	G5 G5b G7	G5 G5b G7	はい	8	失敗!   -失敗:     8、合格:    17、スキップ:     0、合計:    25、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
+mu5 初回に前の値へ 0 を書く	G5 G5b G7	G5 G5b G7	はい	8	失敗!   -失敗:     8、合格:    17、スキップ:     0、合計:    25、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
+mu6 計器の額を代金の全額に戻す	G8	G8	はい	1	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
+mu7 計器の写しを初回に進めない	G7	G7	はい	2	失敗!   -失敗:     2、合格:    23、スキップ:     0、合計:    25、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前の SimCore（何もしない実装）	G1 G5 G5b G7 G8	G1 G5 G5b G7 G8	はい	15	失敗!   -失敗:    15、合格:    10、スキップ:     0、合計:    25、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）	G7	G7	はい	1	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 受け手が空の枝に stateCut = 0 を戻す
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "人", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "国庫", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 85.825224669999997 (rounded from 85.825224670315947) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 3, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "鋳造", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G8_計器pay_sは国の取り分を引いた額を数える(made: 1, want: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+
+## mu2 商人へ代金の全額も渡す
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "人", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "国庫", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 3, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 199.99999999999997) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "鋳造", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 0.59999999999999998, rent: 0.5, treasury: 30, owner: 20, labor: 50)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 130 (rounded from 130) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 0.59999999999999998, rent: 1, treasury: 60, owner: 40, labor: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 160 (rounded from 160) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 1, rent: 0.5, treasury: 50, owner: 0, labor: 50)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 150 (rounded from 150) スタック トレース:
+G4_払った額と受けた額の和が合う(state: 0.59999999999999998, rent: 0.5, made: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 130 (rounded from 130) スタック トレース:
+G4_払った額と受けた額の和が合う(state: 1, rent: 1, made: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 200 (rounded from 200) スタック トレース:
+
+## mu3 国の取り分を国庫へ渡さない
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "人", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "国庫", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 3, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 2.8421709430404007E-14) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "鋳造", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 0.59999999999999998, rent: 0.5, treasury: 30, owner: 20, labor: 50)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 70 (rounded from 70) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 0.59999999999999998, rent: 1, treasury: 60, owner: 40, labor: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 40 (rounded from 40) スタック トレース:
+G2_民間の持ち分か賃金の分が在る州の分け方は変わらない(state: 1, rent: 0.5, treasury: 50, owner: 0, labor: 50)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 50 (rounded from 50) スタック トレース:
+G4_払った額と受けた額の和が合う(state: 0.59999999999999998, rent: 0.5, made: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 70 (rounded from 70) スタック トレース:
+G4_払った額と受けた額の和が合う(state: 1, rent: 1, made: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G8_計器pay_sは国の取り分を引いた額を数える(made: 1, want: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1 スタック トレース:
+
+## mu4 初回の前の値の書きを消す
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: -0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 0.99399999999999999 (rounded from 0.99399999999999999) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: -0.029999999999999999, want: 0.99399999999999999)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.99399999999999999 (rounded from 0.99399999999999999) Actual: 1.004 (rounded from 1.004) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0, want: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual: 1.01 (rounded from 1.01) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.14999999999999999, b2: 0.14999999999999999, want: 1.03)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.03 (rounded from 1.03) Actual: 1.04 (rounded from 1.04) スタック トレース:
+G5b_実質GDPが0の四半期の後に基準を置いても次の四半期は自分の収支だけ｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.070000000000000007 (rounded from 0.070000000000000062) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: True)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.070000000000000007 (rounded from 0.070000000000000062) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
+
+## mu5 初回に前の値へ 0 を書く
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: -0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 0.99399999999999999 (rounded from 0.99399999999999999) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: -0.029999999999999999, want: 0.99399999999999999)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.99399999999999999 (rounded from 0.99399999999999999) Actual: 1.004 (rounded from 1.004) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0, want: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual: 1.01 (rounded from 1.01) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.14999999999999999, b2: 0.14999999999999999, want: 1.03)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.03 (rounded from 1.03) Actual: 1.04 (rounded from 1.04) スタック トレース:
+G5b_実質GDPが0の四半期の後に基準を置いても次の四半期は自分の収支だけ｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.070000000000000007 (rounded from 0.070000000000000062) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: True)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.070000000000000007 (rounded from 0.070000000000000062) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
+
+## mu6 計器の額を代金の全額に戻す
+G8_計器pay_sは国の取り分を引いた額を数える(made: 1, want: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+
+## mu7 計器の写しを初回に進めない
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.02 (rounded from 0.02) Actual: 0.070000000000000007 (rounded from 0.070000000000000007) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: True)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.02 (rounded from 0.02) Actual: 0.070000000000000007 (rounded from 0.070000000000000007) スタック トレース:
+
+## muold 着手前の SimCore（何もしない実装）
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "人", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "国庫", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 85.825224669999997 (rounded from 85.825224670315947) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "清算所", plants: 3, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G1_国が全部持つ工場だけの州の代金は全額が国庫へ入る(payer: "鋳造", plants: 1, merchants: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: -0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 0.99399999999999999 (rounded from 0.99399999999999999) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: -0.029999999999999999, want: 0.99399999999999999)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.99399999999999999 (rounded from 0.99399999999999999) Actual: 1.004 (rounded from 1.004) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0, want: 1)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual: 1.01 (rounded from 1.01) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.14999999999999999, b2: 0.14999999999999999, want: 1.03)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.03 (rounded from 1.03) Actual: 1.04 (rounded from 1.04) スタック トレース:
+G5b_実質GDPが0の四半期の後に基準を置いても次の四半期は自分の収支だけ｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1.014 (rounded from 1.014) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.02 (rounded from 0.02) Actual: 0.070000000000000007 (rounded from 0.070000000000000007) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: True)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.02 (rounded from 0.02) Actual: 0.070000000000000007 (rounded from 0.070000000000000007) スタック トレース:
+G8_計器pay_sは国の取り分を引いた額を数える(made: 1, want: 0)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 100 (rounded from 100) スタック トレース:
+
+## mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values differ Expected: 1 Actual: 2 スタック トレース:
+
