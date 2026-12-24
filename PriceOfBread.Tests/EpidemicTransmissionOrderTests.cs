@@ -62,7 +62,7 @@ public class EpidemicTransmissionOrderTests
     public void 第三国との戦争で疫病の海路は変わらない()
     {
         var step = typeof(MultiNationSim).GetMethod("StepEpidemicTransmission", BindingFlags.NonPublic | BindingFlags.Instance)!;
-var last = typeof(MultiNationSim).GetField("_lastEpiYear", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var last = typeof(MultiNationSim).GetField("_lastEpiYear", BindingFlags.NonPublic | BindingFlags.Instance)!;
         // 受け手 A・感染源 B・A は C と戦う。確率を 0.6×都市の割合×係数＝1 をわずかに超える所へ置く＝平時は必ずうつる。
         // 5 種×40 回の独立な引き＝海路が 1 割弱まれば 200 回とも当たる確率は 1e-9（12 回だけの前の形では 28% で見逃した＝突然変異 mu8）
         int Hits(bool war)
