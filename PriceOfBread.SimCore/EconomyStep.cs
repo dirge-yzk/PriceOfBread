@@ -149,9 +149,6 @@ public static class EconomyStep
     /// <summary>(2133) c322sd その財の売上を商人（居なければ州の層へ人口の比）へ回すか＝作り手が居ない、またはその月に作った量の和が 0 より大でない（誰も作らなかった月の売上＝州の在庫が売れた代金）。</summary>
     internal static bool SalesToMerchant(int makers, double sum) => makers == 0 || !(sum > 0);
 
-    /// <summary>国内の売り上げのうち商人の割り＝先月に着いた荷÷(先月に着いた荷＋その月に作った量)。売れた量は荷と作った量から同じ比で出たと見る。荷 0 なら 0・荷は 0 以上なので 1 を超えない。和が 0 より大でない月は呼ばない（<see cref="SalesToMerchant"/>）。</summary>
-    internal static double CargoShare(double cargo, double made) => cargo / (cargo + made);
-
     /// <summary>
     /// 主食の自給の収穫係数＝州の収穫係数×緯度帯天候×その主食の作物の健全度×土地係数（市場向けRGOの産出が受ける戦争の損害〔WarFarmOutputDamage〕は自給には掛からない・意図かは未確認）。〔履歴 EconomyStep.cs#19〕
     /// </summary>
@@ -2057,12 +2054,14 @@ public static class EconomyStep
         region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
         if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MxSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MrSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
-        // 国内の売り上げの分け：商人（輸入の捌き手）の割りを先に渡し、残りを下で作り手と豊作の余りが作った量の比で受け取る＝和は売り上げ。〔履歴 EconomyStep.cs#323〕〔履歴 EconomyStep.cs#324〕
-        // 誰も作らなかった財の売り上げは全額（割り 1）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
+        // 国内の売り上げの分け：在庫のうち商人の物（着いた荷）の割合を先に渡し、残りを下で作り手と豊作の余りが作った量の比で受け取る＝和は売り上げ。〔履歴 EconomyStep.cs#323〕〔履歴 EconomyStep.cs#324〕
+        // 誰も作らなかった財の売り上げは全額（割り 1＝作り手の売れ残りの代金も、受け取る作り手が決まらないので商人へ）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
         for (int gi = 0; gi < ng; gi++)
         {
+            var m = region.Markets[gi];
+            m.MixOutput();
             if (!(revenue[gi] > 0) || region.GoodOf(gi) is null) continue;
-            double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : CargoShare(region.Markets[gi].PrevImport, scratch.ActSum[gi]));
+            double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : m.MerchantShare.Value);
             if (!(cut > 0)) continue;
             revenue[gi] -= cut;
             if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.MrPaid(world!, region, gi, cut); }

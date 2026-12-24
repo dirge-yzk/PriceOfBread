@@ -217,6 +217,7 @@ public sealed class Simulation
         _invariants.Add(new PopulationConservation(World));
         _invariants.Add(new NonNegativeBounds());
         _invariants.Add(new GoodsBalance());
+        _invariants.Add(new StockOwners());
         _invariants.Add(new BondLedger());   // Add〔履歴 Simulation.cs#26〕
     }
 
@@ -2309,14 +2310,10 @@ public sealed class Simulation
             double qty = atMarket ? Math.Min(m.Stock * PoliticalQuantities.Clamp01(World.Coef.MintFloorBuyRatePerMonth.Value), gapLeft / m.Price)   // 市場買い＝床と同じ在庫上限×今月の予算（第1版の産出比例は銀鉱州にしか買い手が立たなかった）
                                : m.Stock * PoliticalQuantities.Clamp01(World.Coef.MintFloorBuyRatePerMonth.Value);   // 床＝在庫があれば買う（自由鋳造は持ち込み制＝産出と無関係）
             if (qty <= 1e-12) continue;
-            double totOut = 0;
-            foreach (var p in r.Producers) if (p.GoodId == metal) totOut += p.MadeOutput;   // (b1219 board2 L1) 作った量
             double price = atMarket ? m.Price : parity;   // 鋳造価値＝平価建て（旧 qty×m.Price は正帰還）。★市場買い（atMarket）だけ市場価格＝準備の購入代金
             // 払い手＝造幣局（新しい貨幣＝世界の台帳は鋳造＝移し方の1本の minted）。〔履歴 Simulation.cs#329〕
-            double imp = Math.Max(0, m.PrevImport + m.LastImport), prodQ = Math.Max(0, m.LastProduced);
-            double impShare = totOut > 0 ? (imp + prodQ > 0 ? imp / (imp + prodQ) : 0.0) : 1.0;
             double want = qty * price;
-            double impPart = want * impShare;
+            double impPart = want * m.MerchantShare.Value;   // 在庫のうち商人の物の割合
             double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);
             if (impPart > 0)
                 paid += World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);
@@ -2362,7 +2359,7 @@ public sealed class Simulation
         if (b < 0) return 0;
         double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
         if (!(sold > 1e-12)) return 0;
-        m.Stock += sold; m.LastImport += sold; if (Instruments.On) Instruments.MrArrive(World, r, gid, sold, true);
+        m.ReceiveCargo(sold); if (Instruments.On) Instruments.MrArrive(World, r, gid, sold, true);
         return sold;
     }
 

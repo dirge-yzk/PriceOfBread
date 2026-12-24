@@ -1114,7 +1114,7 @@ public sealed partial class InternationalMarket
                     if (TradeReachDiag.On) { TradeReachDiag.Deal(siA, ni, vA, bestKmA); TradeReachDiag.DealRef(siA, ni, qA * gd.RefPrice); }
                     left[bestA] -= qA;
                     msA.Stock -= qA; msA.LastExport += qA;
-                    m.Stock += qA; m.LastImport += qA; if (insOnC) Instruments.MrDeal(nations[siA].World, tr[snA].r, nations[ni].World, tr[t].r, g, qA);
+                    m.ReceiveCargo(qA); if (insOnC) Instruments.MrDeal(nations[siA].World, tr[snA].r, nations[ni].World, tr[t].r, g, qA);
                     if (c.DiffusionWeight > 0 && crossA) AccumulatePairFlow(siA, ni, vA, nn);
                     if (crossA) AccumulateDiscovery(nations, c, siA, ni, g, vA);
                     double payA = (vA + frG) / exRate[ni];

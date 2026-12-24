@@ -80,7 +80,7 @@ public static partial class Instruments
         {
             if (MrSkip(gd)) continue;
             int g = gd.Id; double s = r.Markets[g].Stock;
-            if (first) { a.S[g] = s; a.H1[g] = s; a.In[g] = r.Markets[g].LastImport; MrTr(a, w, r, "first", g, s, s, a.In[g]); continue; }
+            if (first) { a.S[g] = s; a.H0[g] = r.Markets[g].MerchantShare.Value * s; a.H1[g] = s; a.In[g] = r.Markets[g].LastImport; MrTr(a, w, r, "first", g, s, s, a.In[g]); continue; }
             double e = a.S[g];
             if (e != s) { a.V[MrN + 5] += System.Math.Abs(s - e) * r.Markets[g].Price * fx; MrDown(a, g, s); }
         }
@@ -107,7 +107,7 @@ public static partial class Instruments
         {
             if (MrSkip(gd)) continue;
             int g = gd.Id; var m = r.Markets[g]; double s0 = a.S[g], av = s0 + made[g], h0 = av > 0 ? a.H0[g] / av : 0, h1 = av > 0 ? a.H1[g] / av : 0, end = m.Stock, p = price[g];
-            double iq = m.PrevImport + m.LastImport;
+            double iq = m.PrevImport + m.LastImport; if (av > 0) v[MrN + 30] += System.Math.Abs(a.H0[g] - m.MerchantShare.Value * s0) * p * fx;   // 本体の割合と、出入りを 1 件ずつ追うこの帳の差
             if (!mer) v[MrN + 29] += revenue[g] * fx;
             if (mer)
             {
