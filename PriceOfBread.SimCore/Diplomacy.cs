@@ -2034,7 +2034,7 @@ public sealed class Diplomacy
         reason = "";
         if (g == war.A || g == war.B || g.Nation is null) { reason = "当事国"; return false; }
         // 政体と要求をめぐる内戦は国内の戦い＝列強は割って入らない。〔履歴 Diplomacy.cs#228〕
-        if (war.CivilWarParent is not null && !war.CivilWarSecession) { reason = "内戦"; return false; }
+        if (war.CivilWarParent is not null && !war.CivilWarSecession) { reason = "内戦"; return false; }   if (war.ForcedPeace) { reason = "調停が成立"; return false; }   // 成立した調停は次の StepWars が講和にする＝押し直せない（同じ行に置く＝後の行の計器の鍵を動かさない）
         if (RankOf(g) != PowerRank.Great) { reason = "列強でない"; return false; }   // ⚠植民地化(Colonize)と揃えて Great に限る＝中堅まで許すと発火頻度が桁で変わる
         if (AtWar(g, war.A) || AtWar(g, war.B)) { reason = "交戦中"; return false; }
         if (g.WarExhaustion > c.WarWearyThreshold) { reason = "厭戦"; return false; }
