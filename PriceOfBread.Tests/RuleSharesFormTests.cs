@@ -20,7 +20,7 @@ public class RuleSharesFormTests
 
     private static void Settle(World w, int quarters)
     {
-        for (int i = 0; i < quarters; i++) Politics.CheckSecession(w, w.Coef, 0.0);   // 区分は RuleRelaxSpeed(0.025/四半期) で目標へ寄る＝300 回で残差 5e-4 倍
+        for (int i = 0; i < quarters; i++) { Politics.CheckSecession(w, w.Coef, 0.0); Politics.StepRuleShares(w, w.Coef); }   // 区分は RuleRelaxSpeed(0.025/四半期) で目標へ寄る＝300 回で残差 5e-4 倍
     }
 
     // ===== D1 ① 在地の目標は農奴解放の法に依らず、仲介者の権利の残高（官僚制度法と土地改革の max）で決まる =====

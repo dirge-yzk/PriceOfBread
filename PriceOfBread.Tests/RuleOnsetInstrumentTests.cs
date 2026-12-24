@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1147) 線 c112cm：支配の力の段 C′ の計器 (b)(c)(d) と CfForeignPort の番人。事前登録 measurements/m1147_20261115_prereg_cm.txt §3。
 /// B1＝頭の写しの区分（①だけ・③・講和の付与を手で置く・頭の後に付与を足す）／B2＝sHead＋riseS−fallS＝sEnd とデータの州の印／B3＝計器が切れている時は仕事の件数が増えない／B4＝走らせた表の見出しと列数。
-/// C1＝旧の目標の 1 歩が、エンジンの寄せの 1 歩（Politics.CheckSecession）と差 1e-9 以内／C2＝手で置いた目標・取り分の読み手（期待は手の数）。
+/// C1＝旧の目標の 1 歩が、エンジンの寄せの 1 歩（Politics.StepRuleShares）と差 1e-9 以内／C2＝手で置いた目標・取り分の読み手（期待は手の数）。
 /// D1＝RailFreightPaid の外国の受け手の額だけが列に入る／F1＝CfForeignPort は植民地格の港を数えない（旗 TreatyPortHomeOnly は焼き込み済み）。
 /// 期待値は試験の中で手で置いた数から作る（C1 だけエンジンを oracle に呼ぶ＝計器が独立に書いた式との突き合わせ）。
 /// </summary>
@@ -185,7 +185,7 @@ public class RuleOnsetInstrumentTests
         double orderOld = Math.Clamp(w.PublicOrder, 0, 1);
         var pre = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => (double[])r.Rule.Clone(), ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);
         var pred = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => Instruments.RuleOldStep(pre[r], Instruments.RuleTargetRaw(w, c, r, true, orderOld, rawOrder, mBar, interm), c.RuleRelaxSpeed), RefCmp());
-        Politics.CheckSecession(w, c, PoliticalQuantities.EffectiveCoerce(w, c));
+        Politics.StepRuleShares(w, c);
         int n = 0; double worst = 0;
         foreach (var r in w.Regions.Where(r => r.Rule.Length == 4)) { n++; for (int k = 0; k < 4; k++) worst = Math.Max(worst, Math.Abs(pred[r][k] - r.Rule[k])); }
         Assert.True(n >= 4); Assert.True(worst <= 1e-9, $"差 {worst}");

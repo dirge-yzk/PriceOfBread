@@ -29,7 +29,7 @@ public class RuleOrderP1Tests
 
     private static void Settle(World w, int quarters)
     {
-        for (int i = 0; i < quarters; i++) Politics.CheckSecession(w, w.Coef, 0.0);
+        for (int i = 0; i < quarters; i++) { Politics.CheckSecession(w, w.Coef, 0.0); Politics.StepRuleShares(w, w.Coef); }
     }
 
     [Fact]
@@ -82,15 +82,19 @@ public class RuleOrderP1Tests
     }
 
     [Fact]
-    public void P1_4_1州の国は旗1でも区分が動かない()
+    public void P1_4_1州の国は首都だけなので秩序が低くても無統治は目標0へ薄れる()
     {
+        // 前の名は〈1 州の国は区分が動かない〉＝州が 2 つ未満なら戻る旧の形の写し。今は州の数に依らず寄る（RuleSharesOneRegionTests）。
         var w = France();
         w.Regions.RemoveRange(1, w.Regions.Count - 1);
+        w.Bureaucracy = BureaucracyLaw.Spoils; w.LandReform = ReformLevel.None;
         var cap = w.Regions[0];
-        cap.Rule = [0.7, 0.1, 0.0, 0.2];
+        cap.Rule = [0.7, 0.1, 0.0, 0.2]; cap.RuleInit = [0.7, 0.1, 0.0, 0.2];
         SetRaw(w, 0.1); SetMilitancy(w, _ => 0.9);
         Settle(w, 10);
-        Assert.Equal(new[] { 0.7, 0.1, 0.0, 0.2 }, cap.Rule);
+        Assert.Equal(0.1, cap.Rule[1], 12);
+        Assert.Equal(0.155265924171288, cap.Rule[3], 12);   // 0.2×0.975^10（首都の届きは 1＝目標 0。秩序 0.1 を読めば 0.18 へ寄る）
+        Assert.Equal(0.744734075828712, cap.Rule[0], 12);
     }
 
     /// <summary>(856) 旗 1 で秩序 0.5 を置く盤面：今の Coercion の被覆 R＝0.5・全ての POP の闘争度 0.1（m̄＝m_r＝order_r＝0.5）。w.PublicOrder は 1（旗 1 は読まない）。</summary>
@@ -150,7 +154,7 @@ public class RuleOrderP1InstrumentTests
             int i = 0;
             foreach (var r in w.Regions) { r.Rule = [0.8, 0.1, 0.0, 0.1]; double m = 0.02 + 0.3 * (i++ % 4); foreach (var p in r.Pops) p.Militancy = m; }
             var before = w.Regions.ToDictionary(r => r.Name, r => r.Rule[3]);
-            Politics.CheckSecession(w, c, 0.0);
+            Politics.CheckSecession(w, c, 0.0); Politics.StepRuleShares(w, c);
             var rows = Instruments.SecRowsPending(w);
             Assert.NotNull(rows);
             var h = Instruments.SecessionHeaderText.Split('\t').Skip(3).ToArray();

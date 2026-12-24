@@ -277,6 +277,7 @@ public static class Politics
         if (!capitalHeld) Transition(w, c, reformist, radical, coerce, eroding);
         bool capitalRose = w.PendingRebelRegions is not null;
         CheckSecession(w, c, coerce);
+        StepRuleShares(w, c);
         if (!capitalRose && !capitalHeld) CheckFactionRevolt(w, c, coerce);
         if (!capitalRose && !capitalHeld) CheckRegionalRevolt(w, c, coerce);
 
@@ -846,6 +847,21 @@ public static class Politics
             r2.Dominance = d;
         }
         if (Instruments.On) Instruments.SecObserve(w, c, coerce, stance, hold, sharedDivDom, restive, margins);
+        w.SecessionHold = worstEffHold;
+        if (w.StepsDiplomacy || w.SelfPower is null) return;
+        List<Region>? go = null;
+        foreach (var (r3, _, _) in margins) if (!(r3.Dominance > 0)) (go ??= []).Add(r3);
+        if (go is not null)
+        {
+            (w.PendingSecessionWars ??= []).AddRange(go);
+            w.HadSecession = true;
+            foreach (var r3 in go) w.LogAdd(EventForm.SecessionRose, w.Year, [EventRef.Place(r3), EventRef.Actor(w.SelfPower)]);
+        }
+    }
+
+    /// <summary>支配の 4 区分（国家・在地・外国・無統治）を、州ごとに目標へ四半期 1 歩寄せる。州の数に依らない（分離の判定とは別の歩）。</summary>
+    internal static void StepRuleShares(World w, Coefficients c)
+    {
         {
             double rawOrder, mbar;
             {
@@ -878,16 +894,6 @@ public static class Politics
                     r4.RuleStateLastYear = w.Year;
                 }
             }
-        }
-        w.SecessionHold = worstEffHold;
-        if (w.StepsDiplomacy || w.SelfPower is null) return;
-        List<Region>? go = null;
-        foreach (var (r3, _, _) in margins) if (!(r3.Dominance > 0)) (go ??= []).Add(r3);
-        if (go is not null)
-        {
-            (w.PendingSecessionWars ??= []).AddRange(go);
-            w.HadSecession = true;
-            foreach (var r3 in go) w.LogAdd(EventForm.SecessionRose, w.Year, [EventRef.Place(r3), EventRef.Actor(w.SelfPower)]);
         }
     }
 

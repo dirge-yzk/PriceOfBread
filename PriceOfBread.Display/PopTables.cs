@@ -209,7 +209,7 @@ public static class PopTables
     /// <summary>支配度の 4 区分の名と色の組の名（唯一の定義）。POP の州の表・州の窓・部品の見本が全てここを読む（色の組は App.axaml の RuleStateBrush ほか）。</summary>
     public const string RuleStateName = "国家", RuleLocalName = "在地勢力", RuleForeignName = "外国勢力", RuleUngovernedName = "無統治", RulePalette = "rule";
 
-    /// <summary>支配度の 4 区分（国家・在地・外国・無統治）。区分は州ごとに毎四半期 Politics.CheckSecession が目標へ寄せる live な量＝そのまま出す（0% は 0% と出す）。
+    /// <summary>支配度の 4 区分（国家・在地・外国・無統治）。区分は州ごとに毎四半期 Politics.StepRuleShares が目標へ寄せる live な量＝そのまま出す（0% は 0% と出す）。
     /// 4 要素でない州だけ、国家＝支配度・残りは無統治。</summary>
     public static IReadOnlyList<(string Name, double Share)> RuleParts(Region rg)
     {
