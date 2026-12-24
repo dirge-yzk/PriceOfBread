@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(920) c80eb 人の居ない商人の手形の詰まりの計器（恒等の線・事前登録 measurements/m920_20261107_prereg_eb.txt）。
-/// cearn_s の末尾 5 列（billBlockedClearings・billBlockedDustClearings・emptyDebtAfterEstate・estateDebtMovedPerQuarter・heirDebtSettledPerQuarter）と
+/// cearn_s の末尾の列（billBlockedClearings・billBlockedDustClearings・emptyDebtAfterEstate・heirDebtSettledPerQuarter）と estateDebtSettledPerQuarter、と
 /// cpop_s の末尾 3 列（outOtherTop1Route・outOtherTop1PerQuarter・debtInCarryPerQuarter）の番人。期待は試験が置いた債務・貯蓄・移す人数から手で計算する（計器の式を写さない）。
 /// エンジンの経路を通す＝清算は Market.Step・相続の段は EmptyPopEstate.Step・運搬は Pop.Blend（呼び口を外す突然変異で赤になる）。</summary>
 [Collection("Instruments")]
@@ -21,6 +21,18 @@ public class BillBlockedColumnsTests
     /// <summary>輸入する買い手の州を置いて 1 回の清算（Market.Step）を通し、買い手の州の台帳を返す。<paramref name="setup"/> は商人と他の POP の債務・貯蓄を置く（貯蓄 1e4 の下地の後）。</summary>
     internal static Instruments.CearnAcc RunClearing(Action<Region, Pop, List<Pop>> setup, out Region buyer)
     {
+        var (sim, b, fill) = ImportBoard(); buyer = b; fill();
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) { p.Debt = new MoneyStock(0); if (p.Size > 1e-6) p.SetSavings(Math.Max(p.Savings.Value, 1e4)); }
+        var mer = b.Pops[b.MerchantPopIndex];
+        setup(b, mer, b.Pops.Where(p => !ReferenceEquals(p, mer)).ToList());
+        var a = Instruments.CearnAccOf(b)!; a.Clear();
+        sim.Market.Step(sim.Nations, sim.Coef);
+        return a;
+    }
+
+    /// <summary>売り手の港 1 つと買い手の州 1 つだけが荷を動かす盤。fill＝1 回の清算の前に市場の欄を置き直す（続けて 2 回清算する試験が使う）。</summary>
+    internal static (MultiNationSim Sim, Region Buyer, Action Fill) ImportBoard()
+    {
         var sim = Gt();
         sim.Coef.ClearingIdleSearchQuarters = 1;
         var gd = sim.Nations[0].World.Region.Goods
@@ -29,8 +41,10 @@ public class BillBlockedColumnsTests
         var all = new List<Region>();
         foreach (var n in sim.Nations) { n.World.Tariff = 0; foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9; Instruments.Begin(n.World); foreach (var r in n.World.Regions) all.Add(r); }   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
         var seller = all.Where(r => r.IsPort).First();
-        buyer = all.First(r => !ReferenceEquals(r, seller) && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count
+        var buyer = all.First(r => !ReferenceEquals(r, seller) && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count
                               && r.Pops.Count(p => p.Size > 1e-6 && !ReferenceEquals(p, r.Pops[r.MerchantPopIndex])) >= 2);
+        return (sim, buyer, () =>
+        {
         foreach (var r in all)
         {
             var m = r.Markets[gd.Id]; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0;
@@ -38,12 +52,7 @@ public class BillBlockedColumnsTests
             else if (ReferenceEquals(r, buyer)) { m.Price = 2.0 * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; }
             else { m.Price = wp; m.Stock = 0; m.TargetStock = 0; }
         }
-        foreach (var r in all) foreach (var p in r.Pops) { p.Debt = new MoneyStock(0); if (p.Size > 1e-6) p.SetSavings(Math.Max(p.Savings.Value, 1e4)); }
-        var mer = buyer.Pops[buyer.MerchantPopIndex];
-        setup(buyer, mer, buyer.Pops.Where(p => !ReferenceEquals(p, mer)).ToList());
-        var a = Instruments.CearnAccOf(buyer)!; a.Clear();
-        sim.Market.Step(sim.Nations, sim.Coef);
-        return a;
+        });
     }
 
     [Fact]
@@ -74,7 +83,7 @@ public class BillBlockedColumnsTests
     }
 
     [Fact]
-    public void 決済で返した額は人の居る非商人のPOPだけを数える_商人と人の居ないPOPは数えない()
+    public void 決済で返した額は人の居る非商人と人の居ないPOPに分けて数える_人の居る商人は数えない()
     {
         string dir = NewDir(); Instruments.Configure(dir, "*");
         try
@@ -83,9 +92,12 @@ public class BillBlockedColumnsTests
             {
                 m.Debt = new MoneyStock(2); m.SetSavings(100);          // 商人（返す・数えない）
                 var h = o.First(p => p.Size > 1e-6); h.Debt = new MoneyStock(3); h.SetSavings(100);   // 人の居る非商人（返す・数える）
-                var e = o.First(p => !ReferenceEquals(p, h)); e.Size = 0; e.Debt = new MoneyStock(4); e.SetSavings(100);   // 人の居ない非商人（返す・数えない）
+                var e = o.First(p => !ReferenceEquals(p, h)); e.Size = 0; e.Debt = new MoneyStock(4); e.SetSavings(100);   // 人の居ない非商人（返す・別の列に数える）
             }, out _);
-            Assert.Equal(3.0, a.HeirDebtSettled, 9);
+            Assert.Equal(3.0, a.HeirDebtSettled, 9); Assert.Equal(4.0, a.EstDebtSettled, 9);
+            // 人の居ない商人（植民地の開幕の口座）の返しは、人の居ない側の列だけに出る
+            var b = RunClearing((r, m, o) => { m.Size = 0; m.Debt = new MoneyStock(5); m.SetSavings(2); }, out _);
+            Assert.Equal(2.0, b.EstDebtSettled, 9); Assert.Equal(0.0, b.HeirDebtSettled, 9);
         }
         finally { Done(dir); }
     }
@@ -93,36 +105,23 @@ public class BillBlockedColumnsTests
     private static Region ManyPopsRegion(World w) => w.Regions.First(r => r.Pops.Count(p => p.Size > 1e-6) >= 3);
 
     [Fact]
-    public void 相続の段の直後の人の居ない債務者を数え_返し以外で減った債務を別に出す()
+    public void 相続の段の直後の人の居ない債務者を数え_移るはずの額は返す荷の代金を除く()
     {
         string dir = NewDir(); Instruments.Configure(dir, "*");
         try
         {
-            {
-                var sim = Two(); var w = sim.Nations[0].World; 
-                 Instruments.Begin(w);
-                var r = ManyPopsRegion(w);
-                foreach (var p in r.Pops) if (!(p.Size > 1e-12)) p.Debt = new MoneyStock(0);
-                var alive = r.Pops.Where(p => p.Size > 1e-6 && !ReferenceEquals(p, r.MerchantPop)).ToList();
-                var e1 = alive[0]; var e2 = alive[1];
-                e1.Size = 0; e1.Debt = new MoneyStock(7); e1.SetSavings(100);
-                e2.Size = 0; e2.Debt = new MoneyStock(1e-13); e2.SetSavings(0);
-                var a = Instruments.CearnAccOf(r)!; a.Clear();
-                EmptyPopEstate.Step(w);
-                Assert.Equal(2, a.EmptyDebtAfter); Assert.Equal(0.0, a.EstDebtSettled);   // 人の居ない債務者 2 人は相続の段で債務に触れられず残る
-                Assert.Equal(0.0, a.EstDebtMoved, 9);   // 返し以外に債務は動いていない
-            }
-            // 返し以外で債務が減る（債務を相続人へ移す案が入ったときの形）：頭と直後の間に手で 7 → 4 にする
-            {
-                var sim = Two(); var w = sim.Nations[0].World; Instruments.Begin(w);
-                var r = ManyPopsRegion(w);
-                foreach (var p in r.Pops) if (!(p.Size > 1e-12)) p.Debt = new MoneyStock(0);
-                var e1 = r.Pops.First(p => p.Size > 1e-6 && !ReferenceEquals(p, r.MerchantPop));
-                e1.Size = 0; e1.Debt = new MoneyStock(7); e1.SetSavings(0);
-                var a = Instruments.CearnAccOf(r)!; a.Clear();
-                Instruments.EstateDue(w); e1.Debt = new MoneyStock(4); Instruments.EstateAfter(w);
-                Assert.Equal(3.0, a.EstDebtMoved, 9); Assert.Equal(1, a.EmptyDebtAfter);
-            }
+            var sim = Two(); var w = sim.Nations[0].World; Instruments.Begin(w);
+            var r = ManyPopsRegion(w);
+            foreach (var p in r.Pops) if (!(p.Size > 1e-12)) { p.Debt = new MoneyStock(0); p.SetSavings(0); }
+            var alive = r.Pops.Where(p => p.Size > 1e-6 && !ReferenceEquals(p, r.MerchantPop)).ToList();
+            var e1 = alive[0]; var e2 = alive[1];
+            e1.Size = 0; e1.Debt = new MoneyStock(7); e1.SetSavings(100);
+            e2.Size = 0; e2.Debt = new MoneyStock(1e-13); e2.SetSavings(0);
+            var a = Instruments.CearnAccOf(r)!; a.Clear();
+            EmptyPopEstate.Step(w);
+            Assert.Equal(2, a.EmptyDebtAfter); Assert.Equal(0.0, a.EstDebtSettled);   // 借りは相続の段では動かない＝2 人とも残る
+            Assert.Equal(7.0, e1.Savings.Value); Assert.Equal(7.0, e1.Debt.Value);
+            Assert.Equal(93.0, a.EstDue, 9); Assert.Equal(93.0, a.EstMoved, 9);   // 移るはずの額（計器が自分で数える）＝動いた額＝100−7
         }
         finally { Done(dir); }
     }
@@ -139,7 +138,7 @@ public class BillBlockedColumnsTests
             sim.StepQuarter(); Instruments.Quarter(sim, 5UL, 0); Instruments.Close(sim);
             var cf = System.IO.Directory.GetFiles(dir, "cearn_s*").Single();
             var ch = HeaderOf(cf);
-            Assert.Contains("\tmerchantDebt\testateDebtSettledPerQuarter\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter", Instruments.CearnHeaderText);   // 二重の番人として残す：Contains は 7 列の並び（途中の順）・次の EndsWith は末尾の位置（後ろに列が足されたら赤）を別々に守る
+            Assert.Contains("\tmerchantDebt\testateDebtSettledPerQuarter\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\theirDebtSettledPerQuarter", Instruments.CearnHeaderText);   // 二重の番人として残す：Contains は 6 列の並び（途中の順）・次の EndsWith は末尾の位置（後ろに列が足されたら赤）を別々に守る
             Assert.EndsWith("\theirDebtSettledPerQuarter\theirDebtAfterSettleSum\tbillWithHeirDebtClearings", Instruments.CearnHeaderText);
             foreach (var l in System.IO.File.ReadAllLines(cf).Skip(1)) Assert.Equal(ch.Length, l.Split('\t').Length);
             var pf = System.IO.Directory.GetFiles(dir, "cpop_s*").Single();

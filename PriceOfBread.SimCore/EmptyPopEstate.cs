@@ -14,7 +14,7 @@ internal static class EmptyPopEstate
             foreach (var p in r.Pops)
             {
                 if (p.Size > 1e-12) { live += p.Size; continue; }
-                double s = p.Savings.Value;
+                double due = p.BillDue, s = p.Savings.Value - due; if (p.Savings.Value - s < due) s = System.Math.BitDecrement(s);   // 今月返す荷の代金は口座に残し、次の清算の頭が返す。引き算の端数は借りの側に残さない（借りが 1 目盛りでも残ると、返し切った口座の次の荷の枠が今返した額に縮む）
                 if (s > 0) { (payers ??= new List<Pop>()).Add(p); (held ??= new List<double>()).Add(s); sum += s; }
             }
             if (payers is null || !(live > 1e-9)) continue;

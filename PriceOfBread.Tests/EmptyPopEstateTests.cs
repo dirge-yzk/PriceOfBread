@@ -198,4 +198,137 @@ public class EmptyPopEstateTests
         }
         finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    // ---- 荷の代金の取り置き（人の居ない口座は、相続の前に今月返す荷の代金を残す） ----
+    /// <summary>盤：売り手の港 1 つ・買い手の州 1 つ。買い手の州の口座 1 つ（商人か、ほかの層）に貯蓄と借りを置き、相続の段→清算を 1 回通す。</summary>
+    private sealed class BillBoard : IDisposable
+    {
+        private readonly string _dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_bill_" + Guid.NewGuid().ToString("N"));
+        public readonly MultiNationSim Sim; public readonly Region R; public readonly World W; public readonly Pop P; private readonly Action _fill;
+        public Instruments.CearnAcc A => Instruments.CearnAccOf(R)!;
+        public BillBoard(bool merchant, bool empty)
+        {
+            Instruments.Configure(_dir, "*");
+            (Sim, R, _fill) = BillBlockedColumnsTests.ImportBoard();
+            W = Sim.Nations.First(n => n.World.Regions.Contains(R)).World;
+            foreach (var n in Sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) { p.Debt = new MoneyStock(0); p.SetSavings(p.Size > 1e-6 ? 1e4 : 0); }
+            P = merchant ? R.Pops[R.MerchantPopIndex] : R.Pops.First(p => p.Size > 1e-6 && !ReferenceEquals(p, R.MerchantPop));
+            if (empty) P.Size = 0;
+        }
+        /// <summary>相続の段。返り値＝人の居る層が受けた和。</summary>
+        public double Estate()
+        {
+            double Live() => R.Pops.Where(p => p.Size > 1e-12).Sum(p => p.Savings.Value);
+            double before = Live(), money = W.BaseMoney.Value, loans = W.Bank!.HouseholdLoans.Value, debt = P.Debt.Value;
+            A.Clear();
+            EmptyPopEstate.Step(W);
+            Assert.True(Math.Abs(W.BaseMoney.Value - money) <= 1e-9 * Math.Max(1, Math.Abs(money)), $"相続の段で基礎貨幣が動いた {money}→{W.BaseMoney.Value}");
+            Assert.Equal(loans, W.Bank.HouseholdLoans.Value); Assert.Equal(debt, P.Debt.Value);   // 相続の段は貸し借りに触れない
+            return Live() - before;
+        }
+        /// <summary>清算 1 回。基礎貨幣は国の外との出入りの分だけ動き、家計の貸しは借りの和と同じだけ動く。</summary>
+        public void Clear()
+        {
+            double Debts() => W.AllPops().Sum(p => p.Debt.Value);
+            double Money() => (W.BaseMoney - W.CumulativeTradeFlow - W.CumulativeGoldMinted - W.CumulativeFiatIssued).Value;
+            double gap = W.Bank!.HouseholdLoans.Value - Debts(), money = Money();
+            _fill(); Sim.Market.Step(Sim.Nations, Sim.Coef);
+            Assert.True(Math.Abs(W.Bank.HouseholdLoans.Value - Debts() - gap) <= 1e-7, "家計の貸しと借りの和がずれた");
+            Assert.True(Math.Abs(Money() - money) <= 1e-7 * Math.Max(1, Math.Abs(money)), $"清算で基礎貨幣が湧くか消えた {money}→{Money()}");
+        }
+        public void Dispose() { Instruments.Configure(null, null); try { System.IO.Directory.Delete(_dir, true); } catch { } }
+    }
+
+    /// <summary>設計 §4 の盤。貯蓄・借り → 相続で渡る額・口座に残る額・清算の頭で返す額・荷の枠（−1＝上限なし）。期待は手で計算した数。</summary>
+    [Theory]
+    [InlineData(10, 0, 10, 0, 0, -1)]
+    [InlineData(10, 6, 4, 6, 6, -1)]
+    [InlineData(4, 10, 0, 4, 4, 4)]
+    [InlineData(0, 10, 0, 0, 0, 0)]
+    [InlineData(-2, 10, 0, -2, 0, 0)]
+    public void 人の居ない商人の口座は荷の代金を取り置き_次の清算の頭で返す(double savings, double debt, double heirs, double kept, double repaid, double frame)
+    {
+        using var b = new BillBoard(merchant: true, empty: true);
+        b.P.Debt = new MoneyStock(debt); b.P.SetSavings(savings);
+        Assert.Equal(heirs, b.Estate(), 6);
+        Assert.Equal(kept, b.P.Savings.Value);
+        Assert.Equal(heirs, b.A.EstDue, 9); Assert.Equal(heirs, b.A.EstMoved, 9);   // 計器が自分で数えた〈移るはずの額〉も同じ
+        b.Clear();
+        Assert.Equal(repaid, b.A.EstDebtSettled, 9);
+        Assert.Equal(frame < 0 ? double.PositiveInfinity : frame, b.A.ImpBudget);
+        double bill = b.P.Debt.Value - (debt - repaid);   // この清算で新しく切った手形
+        if (frame < 0) Assert.True(bill > 10, $"枠が上限なしなのに荷が入らない（手形 {bill}）");
+        else Assert.InRange(bill, 0, frame + 1e-9);
+        if (frame > 0) Assert.True(bill > 0, "枠が在るのに荷が入らない");
+    }
+
+    [Fact]
+    public void 貯蓄の無い月の次に稼ぎが入れば返し_その額だけ荷の枠が開く()
+    {
+        using var b = new BillBoard(merchant: true, empty: true);
+        b.P.Debt = new MoneyStock(10); b.P.SetSavings(0);
+        b.Estate(); b.Clear();
+        Assert.Equal(10, b.P.Debt.Value); Assert.Equal(0, b.A.ImpBudget);   // 返せない月は荷 0
+        b.P.SetSavings(3);   // 次の月の稼ぎ
+        Assert.Equal(0, b.Estate(), 9);
+        b.Clear();
+        Assert.Equal(3, b.A.EstDebtSettled, 9); Assert.Equal(3, b.A.ImpBudget);
+        Assert.InRange(b.P.Debt.Value, 7 + 1e-9, 10 + 1e-9);   // 7 残り、新しい手形は枠の 3 まで＝借りは増えない
+    }
+
+    [Fact]
+    public void 人の居る商人の口座には相続の段が触れない()
+    {
+        using var b = new BillBoard(merchant: true, empty: false);
+        b.P.Debt = new MoneyStock(6); b.P.SetSavings(10);
+        Assert.Equal(0, b.Estate()); Assert.Equal(10, b.P.Savings.Value); Assert.Equal(6, b.P.Debt.Value);
+        b.Clear();
+        Assert.Equal(0, b.A.EstDebtSettled); Assert.True(double.IsPositiveInfinity(b.A.ImpBudget));
+    }
+
+    [Fact]
+    public void 商人でない人の居ない層も同じ式で借りを取り置く()
+    {
+        using var b = new BillBoard(merchant: false, empty: true);
+        b.P.Debt = new MoneyStock(6); b.P.SetSavings(10);
+        Assert.Equal(4, b.Estate(), 6); Assert.Equal(6, b.P.Savings.Value);
+        b.Clear();
+        Assert.Equal(6, b.A.EstDebtSettled, 9); Assert.Equal(0, b.P.Debt.Value);
+    }
+
+    /// <summary>貯蓄−(貯蓄−借り) は端数で借りを 1 目盛り下回りうる。下回ると、返し切ったはずの口座に塵の借りが残り、次の荷の枠が〈上限なし〉でなく〈今返した額〉になる。</summary>
+    [Fact]
+    public void 取り置きは端数でも借りを下回らず_返し切った口座の枠は上限なし()
+    {
+        using var b = new BillBoard(merchant: true, empty: true);
+        int low = 0, i = 0; double s0 = 0, d0 = 0;
+        for (double s = 1.1; i < 400; i++, s *= 1.013)
+        {
+            double d = s * (0.013 + 0.0011 * (i % 97));
+            if (s - (s - d) < d) { low++; (s0, d0) = (s, d); }
+            b.P.Debt = new MoneyStock(d); b.P.SetSavings(s);
+            EmptyPopEstate.Step(b.W);
+            Assert.True(b.P.Savings.Value >= d && b.P.Savings.Value <= d + 2 * (Math.BitIncrement(s) - s), $"貯蓄 {s:R} 借り {d:R}：残り {b.P.Savings.Value:R}");
+        }
+        Assert.True(low > 50, $"引き算の端数で下回る組が {low}＝盤が問いを立てていない");
+        b.P.Debt = new MoneyStock(d0); b.P.SetSavings(s0);
+        b.Estate(); b.Clear();
+        Assert.True(double.IsPositiveInfinity(b.A.ImpBudget), $"返し切ったのに枠が {b.A.ImpBudget}");
+        Assert.Equal(0, b.A.BillBlocked);
+    }
+
+    /// <summary>月の順：相続の段 → 清算。荷の動き始める 5 か月目まで本体の月を通すと、清算が取り置きを使い切っている＝人の居ない商人の口座は、借り（この月の清算で切った手形）だけを持ち、貯蓄は残らない。
+    /// 相続の段を清算の後へ動かすと、その手形の分が取り置かれて貯蓄に残る。</summary>
+    [Fact]
+    public void 月の中では相続の段が清算の前に来て_取り置きはその月の清算が使う()
+    {
+        var sim = Two(1856UL);
+        var picks = new List<(Region R, Pop M)>();
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            if (r.MerchantPop is { } m && r.Pops.Count(p => p.Size > 1e-6) >= 4) { r.Pops.First(p => p.Size > 1e-6 && !ReferenceEquals(p, m)).Size += m.Size; m.Size = 0; picks.Add((r, m)); }   // 人は同じ州のほかの層へ（人口の保存）
+        for (int d = 0; d < 5 * Calendar.DaysPerMonth; d++) sim.StepDay();
+        var seen = picks.Where(x => Empty(x.M) && x.M.Debt.Value > 1e-6).ToList();
+        Assert.True(seen.Count >= 3, $"手形を切った人の居ない商人の州が {seen.Count}");
+        foreach (var (r, m) in seen) Assert.True(m.Savings.Value <= 1e-9 * m.Debt.Value, $"{r.Name}：貯蓄 {m.Savings.Value}・手形 {m.Debt.Value}");
+    }
 }
