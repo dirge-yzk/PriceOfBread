@@ -848,6 +848,9 @@ NationConfig[] configs = [
 ];
 const int quarters = 400;
 var sim = new MultiNationSim(configs, 1789);
+var startNations = new PriceOfBread.Runner.NationRoster(sim.Nations);   // 国は開始時の個体で引く（併合で消えた国より後ろは位置がずれる）
+const int JapanAt = 1, BritainAt = 2;   // configs の並びの位置
+World japan = startNations.At(JapanAt).World, britain = startNations.At(BritainAt).World;
 
 SimMetrics met;
 int[] traceGoods = [Catalog.CottonId, Catalog.CoalId];   // 綿花・石炭＝資源プロファイルの代表（英は綿花不足→輸入・石炭過多→輸出）。輸入依存の確認用
@@ -859,14 +862,13 @@ try
         sim.StepQuarter();
         if ((q + 1) % 20 == 0)
         {
-            var r = sim.Nations[2].World.Region;   // イギリス（二極化最悪）
             var parts = new List<string>();
-            foreach (int gid in traceGoods)
+            if (startNations.Alive(BritainAt, sim.Nations)) foreach (int gid in traceGoods)   // イギリス（二極化最悪）。消えた国は州が空＝書かない
             {
-                var mk = r.Markets[gid];
+                var mk = britain.Region.Markets[gid];
                 parts.Add($"{Catalog.Goods[gid].Name} P{mk.Price:F2} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} 輸入{mk.LastImport:F0} 輸出{mk.LastExport:F0}");
             }
-            trace.Add($"Q{q + 1,3}  金世界{sim.Market.Price[Catalog.GoldOreId]:F2} 日関税{sim.Nations[1].World.Tariff:F2}  " + string.Join("   ", parts));
+            trace.Add($"Q{q + 1,3}  金世界{sim.Market.Price[Catalog.GoldOreId]:F2} 日関税{(startNations.Alive(JapanAt, sim.Nations) ? japan.Tariff.ToString("F2") : "—")}  " + string.Join("   ", parts));
         }
     }
     met = Metrics.Compute(sim);
@@ -913,22 +915,25 @@ foreach (var n in sim.Nations)
 }
 
 // --- 床財の採算分解（イギリス＝二極化最悪国）：赤字(price<mc・倒産が効く) vs 黒字だが床(price≥mc・倒産は効かない) ---
-var brR = sim.Nations[2].World.Region; var brC = sim.Nations[2].World.Coef;
-int lossFloor = 0, profitFloor = 0;
-var lossEx = new List<string>(); var profitEx = new List<string>();
-foreach (var g in brR.Goods)
+if (startNations.Alive(BritainAt, sim.Nations))
 {
-    var mk = brR.Markets[g.Id];
-    if (mk.Price > g.RefPrice * 0.051) continue;                       // 床財のみ
-    var prod = brR.Producers.FirstOrDefault(p => p.GoodId == g.Id);
-    if (prod == null) continue;                                        // 生産者なし（植民地財等）は除外
-    double mc = EconomyStep.MineralSelfCost(prod, brR, brC, sim.Nations[2].World) + EconomyStep.InputCostPerUnit(prod, brR, brR, brC);   // エンジンの①供給と同じ mc（同じ関数＝表示が静かに嘘にならない・旧＝素の MarginalCost＋素の原単位の写し）
-    if (mk.Price < mc) { lossFloor++; if (lossEx.Count < 6) lossEx.Add($"{g.Name}(P{mk.Price:F3}<mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
-    else { profitFloor++; if (profitEx.Count < 6) profitEx.Add($"{g.Name}(P{mk.Price:F3}≥mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+    var brR = britain.Region; var brC = britain.Coef;
+    int lossFloor = 0, profitFloor = 0;
+    var lossEx = new List<string>(); var profitEx = new List<string>();
+    foreach (var g in brR.Goods)
+    {
+        var mk = brR.Markets[g.Id];
+        if (mk.Price > g.RefPrice * 0.051) continue;                       // 床財のみ
+        var prod = brR.Producers.FirstOrDefault(p => p.GoodId == g.Id);
+        if (prod == null) continue;                                        // 生産者なし（植民地財等）は除外
+        double mc = EconomyStep.MineralSelfCost(prod, brR, brC, britain) + EconomyStep.InputCostPerUnit(prod, brR, brR, brC);   // エンジンの①供給と同じ mc（同じ関数＝表示が静かに嘘にならない・旧＝素の MarginalCost＋素の原単位の写し）
+        if (mk.Price < mc) { lossFloor++; if (lossEx.Count < 6) lossEx.Add($"{g.Name}(P{mk.Price:F3}<mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+        else { profitFloor++; if (profitEx.Count < 6) profitEx.Add($"{g.Name}(P{mk.Price:F3}≥mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+    }
+    Console.WriteLine($"\n=== 床財の採算（イギリス）：赤字{lossFloor}（倒産が効く） / 黒字だが床{profitFloor}（倒産は効かない）===");
+    Console.WriteLine("  赤字例  : " + string.Join("、", lossEx));
+    Console.WriteLine("  黒字床例: " + string.Join("、", profitEx));
 }
-Console.WriteLine($"\n=== 床財の採算（イギリス）：赤字{lossFloor}（倒産が効く） / 黒字だが床{profitFloor}（倒産は効かない）===");
-Console.WriteLine("  赤字例  : " + string.Join("、", lossEx));
-Console.WriteLine("  黒字床例: " + string.Join("、", profitEx));
 
 // --- 下流の無い財（あれば列挙）---
 if (met.DeadEndGoods > 0)

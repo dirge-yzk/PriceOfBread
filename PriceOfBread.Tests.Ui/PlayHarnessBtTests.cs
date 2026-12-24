@@ -157,6 +157,17 @@ public class PlayHarnessBtTests
     }
 
     [Fact]
+    public void 検証の報告は国を固定の位置で引き続けない()
+    {
+        var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
+        int start = Array.FindIndex(lines, l => l.Contains("NationConfig[] configs = ["));
+        Assert.True(start > 0, "前提が崩れた：検証の報告の頭が見つからない");
+        Assert.Empty(lines.Skip(start).Where(l => System.Text.RegularExpressions.Regex.IsMatch(l, @"\.Nations\[\d+\]")));   // 国は開始時の個体で引く＝併合で前の国が消えても隣の国を読まない
+        int loop = Array.FindIndex(lines, start, l => l.Contains("q < quarters")), kept = Array.FindIndex(lines, start, l => l.Contains("new PriceOfBread.Runner.NationRoster(sim.Nations)"));
+        Assert.True(kept > 0 && kept < loop, "国を控えるのは進める前");
+    }
+
+    [Fact]
     public void L14_年代記の労働組合の訳は3段全てに日本語を持つ()
     {
         string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
