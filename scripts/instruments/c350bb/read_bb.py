@@ -1,7 +1,7 @@
 """(2258) c350bb 家計の買いの分母（石鹸の充足・授業の買い）の読む台本。事前登録 measurements/m2258_20261225_prereg_bb.txt の [6][7]。
 使い方：python -I -X utf8 read_bb.py <基線の生> <種,種,…> [<新しい生> <種,種,…>] [--jobs 4]
 基線だけなら水準を出す。2 組を渡すと、止める線 2 本と世界の数の行を判じる（種どうしは対にしない＝組の平均の比と差）。
-数え方は D:/PoB_work/bugs3fix/buybase/read.py と同じ（木の中へ移し、判じる所・就学の充足・アメリカの州の数を足した）。値は組の平均（最小〜最大）。"""
+数え方は D:/PoB_work/bugs3fix/buybase/read.py と同じ（木の中へ移し、判じる所・就学の充足・アメリカの州の数・実質の産出を足した）。値は組の平均（最小〜最大）。"""
 import csv, sys, collections
 from concurrent.futures import ProcessPoolExecutor
 csv.field_size_limit(10**9)
@@ -66,6 +66,14 @@ def one(a):
     for (g, y), v in Y.items():
         if y in (1800, 1810, 1820, 1822, 1850, 1900, 1949):
             o[('人口 百万人', g, y)] = v / 1000; o[('教師 千人', g, y)] = T[(g, y)]; o[('識字（出生の重み）', g, y)] = L[(g, y)][0] / L[(g, y)][1] if L[(g, y)][1] else 0
+    # 追記 2（腕の前）：実質の産出（1 年あたり・国の和）。年末の四半期の値と、3 つの期間の四半期の平均。記録だけ＝判じない
+    O = collections.defaultdict(float); Q = collections.defaultdict(set)
+    for r in rd(base, 'nation', s):
+        y = int(r['year']); v = f(r['realGdpPerYear']); p = '1783-1849' if y < 1850 else '1850-1913' if y < 1914 else '1914-1950'; Q[p].add(r['quarter'])
+        for g in grp(r['nation']):
+            O[(g, p)] += v
+            if y in (1822, 1850, 1900, 1949) and int(r['quarter']) % 4 == 3: O[(g, str(y))] += v
+    for (g, k), v in O.items(): o[('実質の産出 百万/年', g, k)] = v / 1e6 / (len(Q[k]) if k in Q else 1)
     n = collections.Counter()
     for r in rd(base, 'region', s):
         if int(r['quarter']) % 4 == 3 and int(r['year']) in (1822, 1850, 1900, 1949) and r['nation'] == 'アメリカ': n[int(r['year'])] += 1
@@ -109,5 +117,8 @@ def main():
         for y in (1800, 1810, 1820, 1830, 1840): row(f'W7 平常の死・{g}・{y} 年代・比', R('平常の死 千人あたり', g, y), 1.00, hi)
     for g, hi in (('世界', 1.06), ('清', 1.07), ('8国', 1.07)):
         for y in range(1850, 1950, 10): row(f'W7 平常の死・{g}・{y} 年代・比', R('平常の死 千人あたり', g, y), 0.97, hi)
+    for g in G[:3]:
+        for k in ('1822', '1850', '1900', '1949', '1783-1849', '1850-1913', '1914-1950'): print(f'記録 実質の産出・{g}・{k}・比 %.3f' % R('実質の産出 百万/年', g, k))
+        for y in (1822, 1850, 1900, 1949): print(f'記録 教師の数・{g}・{y} 年・比 %.3f' % R('教師 千人', g, y))
     for y in (1822, 1850, 1900, 1949): print(f'記録 アメリカの州の数・{y} 年', sh(B[('州の数 アメリカ', '8国', y)]), '→', sh(N[('州の数 アメリカ', '8国', y)]))
 if __name__ == '__main__': main()
