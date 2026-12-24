@@ -1,0 +1,11 @@
+rc=1 sec=2009 head=313ecfa3c5d0c837db152996dc53248c275e5df6 coef=PanicBuyWeight=0 q=668
+100
+=== バッチ自己対戦 seeds 1..10（各668四半期）===
+★係数の上書き（POB_COEF）: PanicBuyWeight=0
+破綻（未完走）: 0/10
+平均 首位確定: Q1/668    平均首位交代: 0.0回
+seeds=10
+21265	res/panic0_b.txt
+303	res/panic0_info.txt
+12298302	res/panic0_rd.tgz
+207	res/panic0_twice.txt
