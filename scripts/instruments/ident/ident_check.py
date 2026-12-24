@@ -157,8 +157,13 @@ def cmp_report_rows(title, a, b, rows_ok):
     for d, blk in decls:
         if not ta[d] and not tb[d]:
             miss(f'{title}：宣言した見出し〈{d}〉が両側に無い（宣言の字の誤りか）'); bad = True
-    diffs = [d for d, _ in decls if ta[d] != tb[d]]
-    same = [d for d, _ in decls if ta[d] == tb[d] and (ta[d] or tb[d])]
+    nocr = lambda v: [x.rstrip(b'\r') for x in v]   # (2241) 宣言の無い道の (1851) と同じ決まり＝違いが行末の \r だけなら不一致にしない（腕の成績表は CRLF・基準は LF で置くので、これが無いと宣言のある突き合わせは必ず不一致になる）
+    diffs = [d for d, _ in decls if nocr(ta[d]) != nocr(tb[d])]
+    same = [d for d, _ in decls if nocr(ta[d]) == nocr(tb[d]) and (ta[d] or tb[d])]
+    cr_note = ''
+    if len(ra) == len(rb) and ra != rb and nocr(ra) == nocr(rb):
+        cr_note = f'・改行だけの不一致 {sum(x != y for x, y in zip(ra, rb))} 行（CR は腕 {sum(x.endswith(bytes([13])) for x in ra)} 個・基準 {sum(y.endswith(bytes([13])) for y in rb)} 個）'
+        ra, rb = nocr(ra), nocr(rb)
     rest_diff = [(i, x, y) for i, (x, y) in enumerate(zip(ra, rb)) if x != y]
     if rest_diff or len(ra) != len(rb):
         fail(f'{title}：宣言の外の行数 {len(ra)} 対 {len(rb)}・違う行 {len(rest_diff)}')
@@ -174,9 +179,9 @@ def cmp_report_rows(title, a, b, rows_ok):
         say(f'  宣言したが違いが無かった見出し {len(same)}：' + '・'.join(same))
     if not (rest_diff or len(ra) != len(rb)) and not bad:
         if diffs:
-            ok(f'宣言された例外の行だけ違う（宣言の外 {len(ra)} 行は全行バイト一致・名乗り行を除く）')
+            ok(f'宣言された例外の行だけ違う（宣言の外 {len(ra)} 行は全行バイト一致{cr_note}・名乗り行を除く）')
         else:
-            ok(f'全行バイト一致（{len(a)} 行・名乗り行を除く・宣言した見出しに違いは無かった）')
+            ok(f'全行バイト一致（{len(a)} 行{cr_note}・名乗り行を除く・宣言した見出しに違いは無かった）')
 
 
 # ---------- 2 .cost（件数の行・推定・種ごとの忠実度） ----------

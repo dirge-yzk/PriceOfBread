@@ -20,6 +20,7 @@ MUTANTS = {
         "        hit = [x for x in singles if lab is not None and lab.startswith(x)]\n        if hit:\n            taken[hit[0]].append(l); i += 1; continue"),   # 頭の一致で拾う→⑦赤
     3: ("            while j < len(lines) and lines[j].strip():\n                j += 1",
         "            while j < len(lines):\n                j += 1"),                          # 塊を終わりまで伸ばす→⑤赤
+    5: ("    if len(ra) == len(rb) and ra != rb and nocr(ra) == nocr(rb):", "    if False:"),       # (2241) 改行だけの違いを不一致にする（直す前の形）→⑩a・⑩c 赤
     4: ("        if not ta[d] and not tb[d]:\n            miss(", "        if False:\n            miss("),   # 無い見出しを黙って通す→⑧赤
 }
 
@@ -118,6 +119,11 @@ def main():
     case('sub④', sub(BASE, '人口: 倍率 1.0\n', '人口: 倍率 1.0\n新しい見出し: x\n'), ['人口'], '不一致', how='sub')
     case('sub⑤', sub(BASE, '  政変：9件\n', '  政変：9件\n  人口の跳び：3件\n'), ['跳躍ダイジェスト（順位/政変）@塊'], '通る', how='sub')
     case('sub⑧', BASE, ['ありもしない見出し'], '未了', how='sub')
+    # ⑩ (2241) 腕の成績表が CRLF・基準が LF（本物の形）：宣言の行だけ違う→通り、改行の札が出る／宣言の外の本文が違う→不一致／違いが改行だけ→通る
+    cr = lambda t: t.replace('\n', '\r\n')
+    case('⑩a', cr(sub(BASE, '人口: 倍率 1.0', '人口: 倍率 2.5')), ['人口'], '通る', note='改行だけの不一致')
+    case('⑩b', cr(sub(sub(BASE, '人口: 倍率 1.0', '人口: 倍率 2.5'), 'エピソード 9.0', 'エピソード 7.0')), ['人口'], '不一致')
+    case('⑩c', cr(BASE), ['人口'], '通る', note='違いが無かった')
     # ⑨ 宣言が空→着手前の台本と同じ出力
     old_ok = True
     try:

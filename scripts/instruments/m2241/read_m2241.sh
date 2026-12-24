@@ -1,3 +1,4 @@
+# (2241) 採った後に既定を基線 m2241 へ直した（NGB＝ng2241_20261224:m2241M・RMD＝measurements/m2241_20261224〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2241/base_ins・S11 の基準の生は D:/PoB_work/keep_2241/a11・S11 の表の名簿は measurements/m2241_20261224/s11_tables.txt）。どちらも同じ木 a999be2f5＝次の回は RMD を渡さなくてよい。段 mn_read・mn_stop4・ag_gate はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（mn_read の --base は m2236 の出力のまま）。
 # (2241) 合流（波346）の読み手（m2236/read_m2236.sh の写し・この回の M と S11 は m2236 の既定で回す＝RMD は渡さない）。変えた所：前の挙動の線の段 ldlt を CHECKUP=1 の並びへ移し、この回の挙動の線の段を並びの頭へ足した＝mn_read（c346mn/read_mn.py・M だけ＝cearn_s は S11 の名簿に無い）・mn_stop4（m2241/stop4.py＝止4 の揺れの幅と分子・分母・商人の飢えの死の線・M だけ）・ag_gate（c346ag/gate_ag.py・M と S11）。焼き込んだ旗を 0 にして回す行は無い。
 # (2236) 採った後に既定を基線 m2236 へ直した（NGB＝ng2236_20261224:m2236M・RMD＝measurements/m2236_20261224〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2236/base_ins・S11 の基準の生は D:/PoB_work/keep_2236/a11・S11 の表の名簿は measurements/m2236_20261224/s11_tables.txt）。どちらも同じ木 c5af39611＝次の回は RMD を渡さなくてよい。段 ldlt は線 c345ld の記録＝次の合流は CHECKUP=1 の並びへ移す。
 # (2236) 合流（波345・検診の回）の読み手（m2231/read_m2231.sh の写し・この回の M は m2231 の既定で回す＝RMD は渡さない・S11 は RMD=measurements/m2217_20261223 と BASE＝D:/PoB_work/keep_2217/a11）。変えた所：前の挙動の線の段 iv_read・iv_base・li_read・li_sat を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 ldlt（m2236/world_ldlt.py＝国債の金利の線と関税の因子の線の世界の数を基準と腕で並べる）を置いた（c345lt は全試験の赤で外したので、その読み手 2 本は並べない）。焼き込んだ旗を 0 にして回す行は無い。
@@ -190,8 +191,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2236_20261224:m2236M}
-RMD=${RMD:-measurements/m2236_20261224}
+NGB=${NGB:-ng2241_20261224:m2241M}
+RMD=${RMD:-measurements/m2241_20261224}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
