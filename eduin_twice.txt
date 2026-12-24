@@ -1,0 +1,3 @@
+crownpc 同じ 30595 行
+nation 同じ 30595 行
+reform 同じ 11185 行

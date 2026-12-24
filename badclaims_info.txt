@@ -1,0 +1,2 @@
+rc=1 sec=1133 q=524 s0=1 head=fb9936c058a17c0e5f17c0e71a3668286efc78c6
+seeds=10 files=120 MB=6417 /dev/mapper/cow-root  145G   53G   92G  37% /

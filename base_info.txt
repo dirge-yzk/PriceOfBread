@@ -1,0 +1,2 @@
+rc=1 sec=1928 q=668 s0=1 head=313ecfa3c5d0c837db152996dc53248c275e5df6
+seeds=10 files=120 MB=2146 /dev/root       145G   51G   94G  36% /
