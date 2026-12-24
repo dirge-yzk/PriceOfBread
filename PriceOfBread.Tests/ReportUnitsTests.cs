@@ -114,5 +114,28 @@ public class ReportUnitsTests
         w.ExchangeRate = 0.8; Near(0.10, SelfPlayMatch.TradeOverGdp(w));
     }
 
+    [Fact]
+    public void 勝利の文の賠償は勝者の国庫に入った勝者の通貨の額()
+    {
+        var sim = new MultiNationSim(Array.ConvertAll(new[] { "フランス", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var c = sim.Coef;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0; c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
+        var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!;
+        fr.WarExhaustion = 0; uk.WarExhaustion = 1.0;   // 英が崩壊＝仏の勝ち
+        uk.Nation!.FiscalFundingRatio = new Share(0.8);
+        fr.Nation!.ExchangeRate = 0.5; uk.Nation.ExchangeRate = 1.0;   // 英の 1＝仏の 2
+        sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 3e12, PushB = 1 });
+        double f0 = fr.Nation.TreasuryLedger[(int)TreasuryCat.WarCost], u0 = uk.Nation.TreasuryLedger[(int)TreasuryCat.WarCost];
+        double res0 = sim.Diplomacy.CumulativeFxResidual;
+        sim.Diplomacy.Step(sim.Coef, month: 61);
+        Assert.Empty(sim.Diplomacy.Wars);
+        double got = fr.Nation.TreasuryLedger[(int)TreasuryCat.WarCost] - f0, paid = u0 - uk.Nation.TreasuryLedger[(int)TreasuryCat.WarCost];
+        Assert.True(paid > 10.0, "前提が崩れた：賠償が小さすぎて文の丸めと見分けられない");
+        Near(2.0 * paid, got, 1e-9);
+        var said = sim.Diplomacy.Log.Select(l => Regex.Match(l, "に勝利し、.*賠償([0-9]+)を得た")).Single(m => m.Success);
+        Assert.InRange(double.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), got - 0.51, got + 0.51);
+        Near(got - paid, sim.Diplomacy.CumulativeFxResidual - res0, 1e-6);   // 為替の台帳に載るのは移した 1 回だけ（文の換算は載せない）
+    }
+
     // ここから下に足す
 }
