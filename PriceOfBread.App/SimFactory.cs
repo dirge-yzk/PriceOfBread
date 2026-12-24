@@ -138,7 +138,7 @@ public static class SimFactory
         int best = -1; double bestV = double.NegativeInfinity;
         for (int i = 0; i < sim.Nations.Count; i++)
         {
-            double v = sim.Nations[i].World.NominalGdpPerMonth.Value;
+            double v = sim.Nations[i].World.NominalGdpGoldPerMonth.Value;   // 国どうしの比べ＝金建て
             if (v > bestV) { bestV = v; best = i; }
         }
         return best;

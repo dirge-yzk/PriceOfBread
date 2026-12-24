@@ -69,6 +69,10 @@ public class SpectateTests
         Assert.Equal(5, SimFactory.SuccessorIndex(sim, home));
         int fallback = SimFactory.SuccessorIndex(sim, null);
         Assert.InRange(fallback, 0, sim.Nations.Count - 1);
+        // 最大の国は金建てで選ぶ：通貨の刻みだけを替えても（為替を下げ、物価を同じ比で上げる）答えは替わらない
+        int small = Enumerable.Range(0, sim.Nations.Count).MinBy(i => sim.Nations[i].World.NominalGdpPerMonth.Value * sim.Nations[i].World.ExchangeRate);
+        var sw = sim.Nations[small].World; sw.ExchangeRate /= 1e6; sw.PriceLevel *= 1e6;
+        Assert.Equal(fallback, SimFactory.SuccessorIndex(sim, null));
     }
 
     [Fact]

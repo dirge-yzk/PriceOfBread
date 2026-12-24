@@ -33,7 +33,13 @@ public sealed class Simulation
     private int _quarterIndex;
     private int _dayInQuarter;           // 三層時計の日カウンタ（0..89）。StepDay が進め、月/四半期の境界で決算・戦略を発火
     private int _lastHarvestYear = -1;   // 豊作/不作を年1回ロールするための前回年
-    private double _prevHarvestFactor = 1.0;   // 前年の収穫（遅れの項）。初期1.0で1年目はε主導＝平年基準
+    /// <summary>建国の国が親の暦（日の通し番号・年に 1 回の引きの覚え）と今年の引きの結果（国の収穫・緯度帯の天候・疫病の流行の残り）を継ぐ。呼び手＝MultiNationSim.SpawnNation。</summary>
+    internal void InheritCalendar(Simulation parent)
+    {
+        World.Tick = parent.World.Tick; World.HarvestFactor = parent.World.HarvestFactor; World.WeatherBandFactor = parent.World.WeatherBandFactor;
+        _lastHarvestYear = parent._lastHarvestYear;
+        World.EpidemicActiveYears = parent.World.EpidemicActiveYears;   // 流行中の土地と住民のまま＝感染源に数え、同じ流行をもう一度うつされない
+    }
 
     // 収穫ショックの分布：HarvestSkew（既定 0.3）＝0 で対称一様、>0 で左裾の重い負歪み。
     // 入力 u∈[0,1) は呼び出し側で1回だけ引く（RNG消費1個＝決定論不変）。返り値は平均0付近の収穫偏差（1.0+これ がHarvestFactor）。
@@ -168,7 +174,7 @@ public sealed class Simulation
         CrownParliament.ApplyRegime(World, World.Coef, World.Polity); if (Instruments.On) Instruments.CrownSource(World, 0);   // ApplyRegime〔履歴 Simulation.cs#15〕
         // 政体が含意する参政権・報道自由を初期化時に法へ一回畳み込む（倍率排除②：以後 Freedom/eff＝法律値。〔履歴 Simulation.cs#16〕
         if (scenario.PoliticsEnabled) Politics.RaiseFoundingInstitutions(World);
-        World.Freedom = scenario.PoliticsEnabled ? Politics.FreedomFromLaws(World.Suffrage, World.Censorship) : scenario.Freedom;   // 倍率排除②：探究の自由＝参政権＋報道法から創発（floor-raise 後に算出）
+        // 自由度は貯めない（World.Freedom が法から計算する・行の数を保つ注）
         World.LaborUnion = World.Policy.LaborUnion;   // 労働組合の現在値＝初期値（1789＝非合法）
         World.WorkHours = World.Policy.WorkHours;     // 労働時間の法定上限＝初期値（1789＝無制限）。以後 Government が政治ロック越しに漸進（A-1#2）
         World.WorkHoursValue = World.WorkHours.Hours();   // 実労働時間の初期値＝法定上限のアンカー（無制限＝14時間）。以後 MonthSettle で連続追従（倍率排除②）
@@ -1631,10 +1637,9 @@ public sealed class Simulation
             double harvestEps = 1.0 + SkewHarvest(u, World.Coef);   // Skew=0 で (u-0.5)*2*HarvestVariation＝対称一様
             double rho = World.Coef.HarvestPersistence;
             // 革新係数を√(1−ρ²)にすると定常分散＝εの分散を厳密保存＝連続凶作の累積（多年飢饉）を得つつ凶作頻度を維持。〔履歴 Simulation.cs#192〕
-            World.HarvestFactor = rho > 0
-                ? 1.0 + rho * (_prevHarvestFactor - 1.0) + Math.Sqrt(1.0 - rho * rho) * (harvestEps - 1.0)
+            World.HarvestFactor = rho > 0   // 右の World.HarvestFactor は書き換える前＝前の年の収穫（1 年目は 1＝平年）
+                ? 1.0 + rho * (World.HarvestFactor - 1.0) + Math.Sqrt(1.0 - rho * rho) * (harvestEps - 1.0)
                 : harvestEps;   // ρ=0：前年項なし＝純IID。既定 HarvestPersistence=0.35 でlive
-            _prevHarvestFactor = World.HarvestFactor;
             if (World.HarvestFactor < 0.80)   // 顕著な凶作のみ年表に出す（収穫が平年の8割未満）
                 World.LogAdd(EventForm.Famine, World.Year, [EventRef.Actor(World.SelfPower)], World.HarvestFactor);
             // 年に4つ引いていた主系列の乱数（枯渇2・発見2）も消えた＝以後の乱数の列がずれる（挙動の変更＝10種で測った）。〔履歴 Simulation.cs#193〕

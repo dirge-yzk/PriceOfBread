@@ -22,7 +22,7 @@ public static class ArmyShape
         {
             double x = ps[i].Nation!.TradeValueSmoothed;
             contact[i] = x > 0 ? x : 0;
-            double gdpYear = Calendar.PerMonthToPerYear(ps[i].Nation!.NominalGdpPerMonth).Value;
+            double gdpYear = Calendar.PerMonthToPerYear(ps[i].Nation!.NominalGdpGoldPerMonth).Value;   // TradeValueSmoothed は金建て＝分母も金建て
             contact[i] = gdpYear > 1e-9 ? Calendar.PerMonthToPerYear(contact[i]) / gdpYear : 0;
             if (!(contact[i] >= 0)) contact[i] = 0;
             contactSum += contact[i];

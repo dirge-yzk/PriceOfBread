@@ -148,7 +148,7 @@ public class SubstInstrumentTests
                     {
                         subPop += p.Size; farmers += rent;
                         if (!p.IsCommoner) closedSubPop += p.Size;
-                        if (w.PollTax > 1e-9 && p.IsCommoner && !p.IsCriminal) poll += w.Coef.PollTaxRate * w.PollTax * p.Size;
+                        if (w.PollTax > 1e-9 && p.IsCommoner && !p.IsCriminal) poll += w.Coef.PollTaxRate * w.CostPriceLevel * w.PollTax * p.Size;
                         inc += w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value);
                     }
                     else others += rent;
