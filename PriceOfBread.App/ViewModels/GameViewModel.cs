@@ -213,8 +213,8 @@ public partial class GameViewModel : ViewModelBase
         bool continued = previous is not null && InheritFrom(previous);   // 同じ国の付け直しは年次系列の続き（採り直さない）
         if (!continued) SampleYearStats();   // 開始時点（1783）または付け直した国の起点を年次グラフの起点に
         if (previous is not null) YearEndChecks();   // 付け直した四半期は AdvanceDays が途中で終わる＝年次の採点と終局の判定をここで済ませる（最初の Refresh より前＝普段と同じ順）
-        InitAfterSimReady(reattached: previous is not null);
-        if (continued) DetectDiplomacyPopups();   // 付け直しの四半期は DetectEvents を通らない＝待ちの窓をここで出す（国が替わった時は報せの窓を閉じた時に出る）
+        InitAfterSimReady(reattached: previous is not null, continued);
+        if (continued) DetectEvents();   // 付け直した四半期は AdvanceDays が途中で終わる＝建国・転機・法の段・待ちの窓の検出をここで済ませる（国が替わった時は比べる前回値が無い＝待ちの窓だけが、報せの窓を閉じた時に出る）
     }
 
     // ロード用：復元済みシム＋エンベロープ（UI側の経過日数・年次グラフ・戦争UI状態）から再開。
@@ -240,7 +240,7 @@ public partial class GameViewModel : ViewModelBase
     }
 
     // 新規/ロード共通の初期化（シムが確定した後）：通知基準・州リスト・建設可能財・タイマー。
-    private void InitAfterSimReady(bool reattached = false)
+    private void InitAfterSimReady(bool reattached = false, bool continued = false)
     {
         InitLayout();   // 画面の配置（見えているページの導出・ヘッダーの押し釦）＝最初の Refresh より前
         foreach (var n in _sim.Nations) n.TelemetryEnabled = false;   // UIはTelemetryを読まない＝四半期スナップショットの割当/保持（セーブ肥大の一因）を止める
@@ -251,7 +251,7 @@ public partial class GameViewModel : ViewModelBase
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;   // 国名（首都州名ではなく国名）
         foreach (var rg in _player.Regions) { _prevEduCum += rg.CumEducationCost; _prevStateMonopCum += rg.CumStateMonopolyRevenue; }   // 累積カウンタの基準化（初回表示が過去合計にならない）
         _prevForeignNet = (_player.ForeignCapitalIn - _player.CapitalAbroad).Value;   // 外資純フローの基準化
-        SnapshotTurningPoints();   // 転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
+        if (!continued) SnapshotTurningPoints();   // 同じ国の付け直しは前の画面の基準のまま（直後の DetectEvents が比べて取り直す）。転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
         if (!reattached) _diploLogSeen = _sim.Diplomacy.Log.Count;   // 既存の外交ログは既読（ロード直後に過去ログが再配達されない）。付け直しは前の画面の続きから＝まだ配っていない行を最初の Refresh が配る
         BuildLaws();   // 法律タブの段階ボタン行（1934拡張E8・新規/ロード共通）
 

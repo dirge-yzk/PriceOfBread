@@ -583,6 +583,60 @@ public class ViewReattachSaveTests
     }
 
     [Fact]
+    public void Reattach_SameNation_DetectsTheQuartersFoundingLawAndTurningPoints()
+    {
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null, nw2 = null;
+        try
+        {
+            DetectEvents(vm);                                        // 前の四半期まで（開始の報せと前回値）
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(vm)!);
+            Field<HashSet<long>>(vm, "_prevPowerIds").Remove(third.Id);   // ここから付け直す四半期の変化：建国と内戦・法の門・参政権・外国の政体
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            var gate = LawOpenings.Snapshot(w).First(g => g.NextOpen);
+            SetField(vm, "_lawGatePrev", Field<IReadOnlyList<LawGateState>>(vm, "_lawGatePrev").Select(g => g.Key == gate.Key ? g with { NextOpen = false } : g).ToList());
+            Assert.True(Field<HashSet<(string Key, int Level)>>(vm, "_lawSeen").Remove((gate.Key, gate.Current + 1)));
+            w.GoverningParty += 1;
+            var frPrev = fr.Nation!.Polity; fr.Nation.Polity = frPrev == Polity.Republic ? Polity.Absolutist : Polity.Republic;
+            int start = Field<List<AlertRow>>(vm, "_allAlerts").Count;
+            vm.Shutdown();
+
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);
+            var annals = Field<List<AnnalRow>>(nw, "_annals").Select(a => a.Text).ToList();
+            Assert.Contains($"{third.Name}が独立して建国", annals);
+            Assert.Contains(annals, t => t.StartsWith($"{fr.Name}："));
+            Assert.Single(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("が与党になった"));
+            Assert.True(nw.SideChoiceOpen);                           // 陣営の選択 → 法の窓の順に続く
+            nw.HandleEscape();
+            Assert.True(nw.SideChoiceOpen); Assert.False(nw.MenuOpen);   // 選択必須の窓に Esc でメニューを重ねない
+            nw.SideChoiceStayCommand.Execute(null);
+            Assert.True(nw.LawOpenPopupOpen);
+            Assert.Contains(nw.LawOpenRows, r => r.Key == gate.Key);
+            nw.LawOpenCloseCommand.Execute(null);
+
+            int n1 = Field<List<AnnalRow>>(nw, "_annals").Count, a1 = Field<List<AlertRow>>(nw, "_allAlerts").Count;
+            Assert.True(a1 > start);
+            nw.Shutdown();
+            nw2 = new GameViewModel(b.Sim, 0, null, null, nw);        // 何も変わっていなければ二度出ない
+            Assert.Equal(n1, Field<List<AnnalRow>>(nw2, "_annals").Count);
+            Assert.Equal(a1, Field<List<AlertRow>>(nw2, "_allAlerts").Count);
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(nw2)!);
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
+    }
+
+    [Fact]
+    public void Reattach_CarriesEveryTurningPointBase()
+    {
+        // 前回値の欄（_prev*・_pf*・法の門）は全て引き継ぎの 1 本に書く＝欄を足して書き忘れると赤
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.Carry.cs"));
+        string news = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.News.cs"));
+        var names = System.Text.RegularExpressions.Regex.Matches(news, @"\b(_prev[A-Z]\w*|_pf[A-Z]\w*|_law(GatePrev|Seen))\b").Select(m => m.Value).Distinct().ToList();
+        Assert.True(names.Count >= 28, $"前回値の欄の拾い方が崩れた（{names.Count} 件）");
+        Assert.All(names, n => Assert.Contains("prev." + n, src));
+    }
+
+    [Fact]
     public void Spectate_FollowNotice_UsesTheFullWidthColon()
     {
         string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.cs"));
