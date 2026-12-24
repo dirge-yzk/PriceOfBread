@@ -1792,8 +1792,8 @@ public sealed class Simulation
         // 負の関税の輸出補助（清算ごと・清算の末尾の World.Transfer）＝直近の清算の越境の輸出額で見込む（同国の州どうしの売り買いの分は見込みの外）。
         //   (1823) c245tb 売買方針〈高く買う〉〈安く売る〉の請求の 2 行を消した（台帳 A076）＝この項は負の関税の分だけ。
         //   ★段3-1（A7）：清算は金建て＝自国通貨へ為替で換算して見込む（清算と同じ守り＝為替≦1e-9 は1）。
-        double erClaim = World.FxRate;
-        double tradeClaim = World.Tariff < 0 ? World.LastExportValue / erClaim * -World.Tariff : 0;
+        //   率は払いの側（清算の末尾）と同じ InternationalMarket.TariffRate＝条約港の減率と下限を通した率。
+        double tradeClaim = InternationalMarket.ExportSubsidyClaim(World);
         // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
         claims += tradeClaim;
         if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim);
