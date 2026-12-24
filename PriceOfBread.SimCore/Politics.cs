@@ -328,8 +328,8 @@ public static class Politics
         {
             double s = Ideologies.SupportAt(agg, pol == w.Polity ? curCoord : Ideologies.BasePolityCoord(pol), c.IdeologyAffinitySlope);
             if (pol == Polity.BourgeoisDictatorship) s += bourgeoisCoup;
-            if (c.RegimeTrackRecordWeight > 0)   // [PORT:P4] 実績ストック→遷移支持の乗数（Max(0.05,·)＝符号保存）
-                s *= Math.Max(0.05, 1.0 + c.RegimeTrackRecordWeight * w.RegimeTrackRecord[CrownParliament.RegimeFamily(pol)]);
+            if (c.RegimeTrackRecordWeight > 0)   // [PORT:P4] 実績ストック→遷移支持の乗数（Max(0.05,·)＝符号保存）。負の支持は実績が良いほど 0 へ寄せる＝どちらの符号でも良い実績が支持を上げる
+                s *= Math.Max(0.05, 1.0 + (s < 0 ? -1.0 : 1.0) * c.RegimeTrackRecordWeight * w.RegimeTrackRecord[CrownParliament.RegimeFamily(pol)]);
             if (pol == w.Polity) cur = s;
             if (s > best) { best = s; attractor = pol; }
         }

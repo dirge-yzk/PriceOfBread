@@ -104,6 +104,26 @@ public class SoldierHoldSplitTests
         Assert.Equal(Polity.MilitaryDictatorship, AfterTransition(Nat, challengeRadical: 200));   // 200 ＞ 146.98。分けない門（κ＝1000）なら 200 ＜ 1000 で止まる
     }
 
+    /// <summary>今の政体の支持が負（傾き 4.0・国民は全員ナショ＝絶対君主制への親和は床 −1）で、引力点の軍政は 0.27953＝差 1.27953。実績 0 では差が慣性 1.4 に届かない。
+    /// 今の政体の実績が良い（＋1）と支持は −0.7（差 0.98）で倒れず、悪い（−1）と −1.3（差 1.58）で倒れる。</summary>
+    [Fact]
+    public void 支持が負の政体でも実績が良いほど支持が上がる()
+    {
+        Polity Run(double record)
+        {
+            var w = Board(Nat, Nat);
+            Assert.Equal(0.3, w.Coef.RegimeTrackRecordWeight);
+            Array.Clear(w.RegimeTrackRecord);
+            w.RegimeTrackRecord[CrownParliament.RegimeFamily(Polity.Absolutist)] = record;
+            w.Legitimacy = 1.0; w.Coef.PolityInertia = 1.4;
+            Politics.Transition(w, w.Coef, 0.0, 5000.0, 1000.0, eroding: false);   // 動員は保持力の 5 倍＝力の門は開いている
+            return w.Polity;
+        }
+        Assert.Equal(Polity.Absolutist, Run(0));
+        Assert.Equal(Polity.Absolutist, Run(1));
+        Assert.Equal(Polity.MilitaryDictatorship, Run(-1));
+    }
+
     [Fact]
     public void 兵が今の政体を支えるなら旧の門2と同じ判定で国は倒れない()
     {
