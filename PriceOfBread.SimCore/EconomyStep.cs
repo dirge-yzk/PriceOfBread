@@ -1457,11 +1457,8 @@ public static class EconomyStep
                 (stateMonop, distM, monRent, insure) = BuyerWedge(region, coef, gi, isService[gi]);
                 buyerPrice = usePrice * (1 + stateMonop + distM + monRent) * (1 - insure);
                 // 自己価格弾力（基準からの乖離→需要）と交差弾力（主食内の相対価格による再配分）を**指数空間で一度に合成し単一クランプ**する（audit #8）。〔履歴 EconomyStep.cs#209〕
-                double elasMax = good.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax;
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
-                double elasEff = food ? 0.0 : good.Elasticity;
-                double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
-                priceFactor = food ? 1.0 : residualGood ? selfFactor : Math.Min(selfFactor, elasMax);   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）・(1939) 下の留め 0.4 を係数ごと消した＝高い財の欲しい量は (参照÷買い値)^弾力 のまま下がる（上の留め elasMax は残す＝値段→0 で欲しい量が発散する錠・11-11 問い 2）・(2242) 贅沢と家事奉仕は留めを読まない＝払いの和が割り当て X で決まる
+                priceFactor = food ? 1.0 : NonFoodPriceFactor(good, buyerPrice, residualGood, coef);   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
@@ -1515,7 +1512,12 @@ public static class EconomyStep
             }
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             double rationNow = coreDemand > 1e-12 ? coreSold / coreDemand : (available > 1e-12 ? 1.0 : 0); if (!p2) ration[gi] = rationNow; if (insOn && !p2) Instruments.ProdGuardMarket(world!, region, gi, inputNeed[gi], inputTrickle[gi], rationNow);   // (2036) c296pg prodguard_s・(1714) 2 回目の配り率は局所（ration[gi] は 1 回目のまま＝工場の払いが読む）・(2007) c289dz 需要 0 の月は min(1, 届く量÷需要) の需要→0 の極限（届く量が正なら 1・0 なら 0）。渡しと払いは coreSold＝0 のまま
-            if (gi == coef.SoapGoodId) region.SoapFill = coreDemand > 1e-12 ? ration[gi] : 0;   // (2007) 需要 0＝誰も使っていない＝0（需要で読む）。石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
+            if (gi == coef.SoapGoodId)
+            {   // 石鹸の充足＝家計に届いた量（層ごとに必要まで＝下の充足の台帳 met と同じ数え方）÷家計の必要。衛生（Region.Sanitation）が読む。必要の無い月は 0（作業欄は前の財の値＝読まない）
+                double soapNeed = 0, soapMet = 0;
+                if (!needless) foreach (var p in region.Pops) { soapNeed += p.GoodNeed; soapMet += Math.Min(p.GoodNeed, p.GoodDemand * ration[gi]); }
+                region.SoapFill = soapNeed > 0 ? soapMet / soapNeed : 0;
+            }
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
                 foreach (var p in region.Pops) p.NewsFill = p.GoodNeed > Eps ? PoliticalQuantities.Clamp01(p.GoodDemand * ration[gi] / p.GoodNeed) : 0;
@@ -2726,6 +2728,16 @@ public static class EconomyStep
         return true;
     }
 
+    /// <summary>食でない財の欲しい量の、値段の因子＝(参照÷買い値)^弾力。買う所と取り置きが同じこの 1 本を読む。
+    /// 高い財は下の留め無しで下がる（(1939) 旧 0.4 は係数ごと消した）。安い側の留めは、値段→0 で欲しい量が発散する錠（11-11 問い 2）。
+    /// 教育は 1 まで：必要の量は学齢の子が全員通う授業の量＝安くてもそれを超えて買う授業は無い。
+    /// 贅沢と家事奉仕（<paramref name="residual"/>）は留めを読まない＝払いの和が割り当て X で決まる（(2242)）。</summary>
+    private static double NonFoodPriceFactor(Good g, double buyerPrice, bool residual, Coefficients coef)
+    {
+        double f = DetMath.Pow(g.RefPrice / buyerPrice, g.Elasticity);
+        return residual ? f : Math.Min(f, g.Id == Catalog.EducationId ? 1.0 : g.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax);
+    }
+
     private static double ReserveNonFood(Region region, Coefficients coef, Pop p, int ip, Good g, double[] demandGate, bool[] isService, double[] luxLam, Scratch sc)
     {
         int h = g.Id;
@@ -2739,8 +2751,7 @@ public static class EconomyStep
         double pf = sc.ResPf[h];
         if (double.IsNaN(pf))
         {   // 値段の因子は財と買い値だけで決まる＝同じ月の中で 1 回だけ求める（DetMath.Pow は純関数）
-            pf = DetMath.Pow(g.RefPrice / bp, g.Elasticity);
-            if (!LuxuryResidual.IsResidualGood(g, isService[h])) pf = Math.Min(pf, g.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax);
+            pf = NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[h]), coef);
             sc.ResPf[h] = pf;
         }
         if (LuxuryResidual.IsResidualGood(g, isService[h])) pf *= luxLam[ip];   // (2242) 買う所と同じ λ
