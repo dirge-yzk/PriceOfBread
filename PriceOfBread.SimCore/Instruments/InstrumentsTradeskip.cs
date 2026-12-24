@@ -188,7 +188,7 @@ public static partial class Instruments
         internal void Deal(bool cross) { if (cur < 0) return; if (cross) dealtCross = true; else dealtDom = true; }
 
         /// <summary>走査に入る直前（行の門を全て通った）：売り手の表の越境の売り手を最初に当たった門で数える。</summary>
-        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] capLeft, double baseMul, double wedge, double duty, double cornPen = 0.0)
+        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] capLeft, double baseMul, double wedge, double duty, double cornPen = 0.0, bool[]? enemy = null)
         {
             if (cur < 0) return;
             scanned = true; Add(curBn, curG, TsCol.Scan);
@@ -201,6 +201,7 @@ public static partial class Instruments
             {
                 int sn = sNode[i]; int sNat = tr[sn].nation; double selP = sPrice[i];
                 if (sNat == curBn) { Add(curBn, curG, TsCol.DomPairs); continue; }
+                if (enemy is not null && enemy[curBn * Nn + sNat]) continue;   // 戦時は売り買いしない組＝越境の売り手に数えない
                 Add(curBn, curG, TsCol.XPairs);
                 double ratio = selP / lp; int b = 0; while (b < TsRatioEdges.Length && ratio >= TsRatioEdges[b]) b++;
                 bool nan = double.IsNaN(ratio);

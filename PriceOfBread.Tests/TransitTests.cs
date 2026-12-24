@@ -196,7 +196,7 @@ public class TransitTests
     [Fact]
     public void 交戦中は第2候補へ迂回し両方交戦なら旧フォールバックへ退避する()
     {
-        var sim = new MultiNationSim(World3(), seed: 13) { DiplomacyFrozen = true };
+        var sim = new MultiNationSim([.. World3(), WorldData.ByName("フランス")], seed: 13) { DiplomacyFrozen = true };   // 買い手＝中立の 4 国目（交戦国とは売り買いしない＝台帳 A146）
         sim.Coef.ClearingIdleSearchQuarters = 1;   // ★(403) 通行の機構の試験は全ての行が探す世界で見る（既定の 4 だと取引も不足も無い行は番の四半期だけ探す）
         var swiss = sim.Nations[0].World; var genoa = sim.Nations[1].World; var tuscany = sim.Nations[2].World;
         var bern = swiss.Regions[0];
@@ -209,16 +209,18 @@ public class TransitTests
         // 第2候補の所有国とも開戦→港を借りない（陸路の直行だけ）＝鎖国はしない・通行料も発生しない
         sim.Diplomacy.Wars.Add(new War { A = swiss.SelfPower!, B = tuscany.SelfPower! });
         double tB0 = genoa.Treasury.Value, tC0 = tuscany.Treasury.Value;
-        swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0;   // 国庫の動き＝通行料だけにして「不発」を金でも確認
-        // ★2026-09-26（棚卸し econ-15＝旧経路の削除）：S4 の水準式で交易を1本立てる（ベルン＝産出のある激安の売り手・ジェノヴァ＝需要のある高値の買い手）
+        var france = sim.Nations[3].World; var fport = france.Regions.First(r => r.IsPort && r.Tier != RegionTier.Colonial);
+        swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0; france.Tariff = 0;   // 国庫の動き＝通行料だけにして「不発」を金でも確認
+        // ★2026-09-26（棚卸し econ-15＝旧経路の削除）：S4 の水準式で交易を1本立てる（ベルン＝産出のある激安の売り手・フランスの港の州＝需要のある高値の買い手）
         var gd = swiss.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
                                                && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
         double wp = sim.Market.Price[gd.Id];
         var bm = bern.Markets[gd.Id]; bm.Price = 0.001 * wp; bm.Stock = 20000; bm.TargetStock = 10000; bm.LastProduced = 20000; bm.LastDemand = 0; bm.LastExport = 0;
-        var gm = genoa.Regions[0].Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000; gm.LastDemand = 20000; gm.LastProduced = 0; gm.LastImport = 0; gm.Stock = 0;
-        foreach (var rgT in swiss.Regions) rgT.RailTrack = 1e6; swiss.ShipCapacity = 1e6; foreach (var rgT in genoa.Regions) rgT.RailTrack = 1e6; genoa.ShipCapacity = 1e6;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
+        var gm = fport.Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000; gm.LastDemand = 20000; gm.LastProduced = 0; gm.LastImport = 0; gm.Stock = 0;
+        foreach (var rgT in swiss.Regions) rgT.RailTrack = 1e6; swiss.ShipCapacity = 1e6; foreach (var rgT in france.Regions) rgT.RailTrack = 1e6; france.ShipCapacity = 1e6;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
         sim.Market.Step(sim.Nations, sim.Coef);
         Assert.Equal("", bern.LastTransitPortName);
+        Assert.True(bm.LastExport > 0, "対照：陸路の直行の荷が無い");
         //   ★(583) 恒等の線 gc4：ここにあった Assert.True(bern.LastTradeDistanceKm > 0)〔陸路の直行は生きている＝交易は死なない〕は、診断の欄の削除で観測口ごと消えた（欄は連結した州なら取引が無くても陸脚を残す値だった＝連結の印）。
         Assert.True(Math.Abs(genoa.Treasury.Value - tB0) < 1e-9 && Math.Abs(tuscany.Treasury.Value - tC0) < 1e-9, "フォールバック時に通行料が発生した");
     }

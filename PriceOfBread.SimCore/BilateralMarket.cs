@@ -219,7 +219,7 @@ public sealed partial class InternationalMarket
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
         public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [];
-        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
+        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [], EnemyPair = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [];
@@ -351,6 +351,9 @@ public sealed partial class InternationalMarket
         var suez = Cp(Diplomacy.SuezId); var pan = Cp(Diplomacy.PanamaId);
         bool Blocked(World w, Chokepoint? cp) => cp is { Owner.Nation: not null } && cp.Owner != w.SelfPower && dip is { } d && w.SelfPower is { } sp && d.IsAtWar(sp, cp.Owner!);
 
+        // 敵の組の表（買い手の国×売り手の国・清算ごとに作り直す）。戦争が無いか敵の組が無ければ null＝走査はそのまま
+        var enemy = dip is { Wars.Count: > 0 } ? ClearScratch.FitZero(ref sc.EnemyPair, nn * nn) : null;
+        if (enemy is not null && !dip!.FillEnemyPairs(nations, enemy)) enemy = null;
         var tr = sc.Tr; int tc = 0;
         var transitPortOwner = sc.TransitPortOwner; transitPortOwner.Clear();
         for (int i2 = 0; i2 < nn; i2++)
@@ -885,7 +888,7 @@ public sealed partial class InternationalMarket
                 bool dealtRow = false;
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
                 int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false;
-                if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen);
+                if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen, enemy);
                 while (true)
                 {
                     if (++guard > RolloverGuardMax) { tsWhy = Instruments.TsExit.Guard; break; }
@@ -945,6 +948,8 @@ public sealed partial class InternationalMarket
                             }
                             ref readonly var sel = ref sellSpan[s2];
                             int sn = sel.Node;
+                            // 〔例外 崖の決まり 3 A146〕敵の組の売り手は飛ばす。一覧からは外さない（次の中立の買い手が買う）・容量の判定より前（買えるはずの無い荷を潜在量に立てない）
+                            if (enemy is not null && enemy[ni * nn + trL[sn].nation]) { prevS = s2; s2 = nextS![s2]; continue; }
                             if (capLeft[sn] <= 1e-12)
                             {
                                 if (capSkipOn || capSkipIns)

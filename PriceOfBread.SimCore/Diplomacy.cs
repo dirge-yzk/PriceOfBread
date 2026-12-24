@@ -635,6 +635,35 @@ public sealed class Diplomacy
     /// </summary>
     public bool AtWarAny(Power a) { foreach (var w in Wars) if (w.A == a || w.B == a) return true; return false; }
 
+    /// <summary>味方の側 S(P)＝P と、P から宗主を上へたどれるだけたどった国。すでにたどった国の誰かと交戦中の宗主に着いたら、そこで止める（1 つの側が戦争の両側を含まない）。</summary>
+    private List<Power> WarSide(Power p)
+    {
+        var side = new List<Power> { p };
+        for (var u = Suzerain(p); u is not null && !side.Contains(u); u = Suzerain(u))
+        {
+            foreach (var q in side) if (AtWar(u, q)) return side;
+            side.Add(u);
+        }
+        return side;
+    }
+
+    /// <summary>戦時の法：敵と敵の従属国とは売り買いしない（台帳 A146）。敵の組＝S(甲) の誰かと S(乙) の誰かが交戦している 2 国。
+    /// tab（国×国・0 で埋めた物）へ両方の向きで書き、1 組でもあれば true。戦争の一覧と宗主だけから毎回組む＝状態を持たず、国の並びに依らない。</summary>
+    internal bool FillEnemyPairs(IReadOnlyList<Simulation> nations, bool[] tab)
+    {
+        int nn = nations.Count; bool any = false;
+        var under = new Dictionary<Power, List<int>>();   // 国→その国を味方の側に含む国の番号
+        for (int i = 0; i < nn; i++)
+            if (nations[i].World.SelfPower is { } sp)
+                foreach (var q in WarSide(sp)) { if (!under.TryGetValue(q, out var l)) under[q] = l = []; l.Add(i); }
+        foreach (var w in Wars)
+        {
+            if (!under.TryGetValue(w.A, out var la) || !under.TryGetValue(w.B, out var lb)) continue;
+            foreach (int i in la) foreach (int j in lb) { tab[i * nn + j] = tab[j * nn + i] = true; any = true; }
+        }
+        return any;
+    }
+
     /// <summary>
     /// ある国の交易アクセス（交戦中の相手の比重を失う）。〔履歴 Diplomacy.cs#93〕
     /// </summary>
