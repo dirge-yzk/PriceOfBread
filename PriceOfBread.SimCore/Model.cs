@@ -726,7 +726,7 @@ public sealed class Region
     public double LastSubsistenceOutput;
     public double WeatherBandFactor = 1.0;
     public double FoodFill = 1.0;
-    // 鉱脈は鉱物ごと（(1778) c231dp）：鉱物の席（MineralSlot・14 席）で引く。null＝まだ鉱物を掘っていない州。初めの量 ≤0＝その鉱物はまだ捕らえていない。
+    // 鉱脈は鉱物ごと（(1778) c231dp）：鉱物の席（MineralSlot・席の数は目録の鉱物の数）で引く。null＝まだ鉱物を掘っていない州。初めの量 ≤0＝その鉱物はまだ捕らえていない。
     public double[]? MineralDepositInitial;
     public double[]? MineralDeposit;
     private static readonly int[] MineralSlots = BuildMineralSlots();

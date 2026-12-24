@@ -88,7 +88,7 @@ public static class Catalog
         new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25, BaseRecipeName: "製パン"),
         new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.5), I(FlourId,0.25), I(SaltId,0.125)], Nutrition: 1.0, WearRatePerMonth: 0.06, BaseRecipeName: "塩漬け"),
         new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,2.25), I(SaltId,0.125)], Nutrition: 1.0, WearRatePerMonth: 0.03, BaseRecipeName: "塩干し"),   // (1917) c269mt 歩留まり：丸の鱈から頭・内臓・骨を除いた身は 4〜5 割〈記憶：水産の一般の値〉＝漁獲 2.2（A095 ①②）・(2161) c330r2 0.25 刻みで 2.25
-        new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.5), I(IronId,0.25), I(TinOreId,0.25), I(SaltId,0.25)], Nutrition: 1.0, WearRatePerMonth: 0.005, BaseRecipeName: "肉の缶詰"),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
+        new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.5), I(IronId,0.25), I(SaltId,0.25)], Nutrition: 1.0, WearRatePerMonth: 0.005, BaseRecipeName: "肉の缶詰"),   // (1772) c229ra 作者 12-10 夕「缶詰にも栄養を加えよう」
         new(LiquorId, "酒",     GoodTier.Daily,        0.17, 0.67, 1.9, [I(WheatId,0.5)], WearRatePerMonth: 0.044, BaseRecipeName: "醸造所"),   // (2001) c288sk ビールと蒸留酒を畳んだ（台帳 A108 ②）：必要 0.12＋0.05・弾力と傷みは必要の重みの平均（0.6706・0.0438）・麦の蒸留は鍵つきの作り手へ
         new(WineId, "ワイン",   GoodTier.Luxury,       0.12, 0.9, 1.6, [I(FruitId,0.5), I(GlassId,0.25)], WearRatePerMonth: 0.005, BaseRecipeName: "ワイン醸造"),
         new(LampOilId, "灯油",     GoodTier.Daily,        0.10, 0.6, 1.9, [I(FishId,0.75)], WearRatePerMonth: 0.005, BaseRecipeName: "鯨油"),
@@ -145,7 +145,6 @@ public static class Catalog
 
         new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
         new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
-        new(TinOreId, "錫鉱",     GoodTier.Intermediate, 0.0, 0.5, 2.4, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(SaltpeterId, "硝石",     GoodTier.Intermediate, 0.0, 0.5, 2.8, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(FurId, "毛皮",     GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.02),
         new(SilverId, "銀",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
@@ -172,7 +171,7 @@ public static class Catalog
         CottonId or HempId or WheatId or FruitId or DyeId or TobaccoLeafId or RiceId or VegetableId or PotatoId or MaizeId => [FertilizerId, HorseId],
         FishId => [SailingShipId],
         LivestockId => [FodderId],
-        IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId => [IronId, GunpowderId],
+        IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or SaltpeterId or SilverId => [IronId, GunpowderId],
         _ => [],
     };
 
@@ -191,7 +190,7 @@ public static class Catalog
     /// <summary>希少鉱物＝産地でしか採れない財＝硫黄だけ（(1915) 旗 ScarceMineralOnlySulfur は焼き込んだ＝値 2・3・4 の段と 5 財の道は消した）。</summary>
     public static bool IsScarceMineral(int id) => id == SulfurId;
 
-    public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or TinOreId or SaltpeterId or SilverId;
+    public static bool IsMineral(int id) => id is IronOreId or CoalId or CopperOreId or LeadOreId or GoldOreId or SulfurId or LimestoneId or SilicaSandId or ClayId or CrudeOilId or SaltpeterId or SilverId;
 
     /// <summary>作り方の表示の名の読み口（(1991)）。鍵が空でなければ鍵（代わりの作り方と原料の施設の名）。空なら、その財の基本の発見が製法の行（Recipe が空の Process 行）ならその行の名、でなければ <see cref="GoodDef.BaseRecipeName"/>。</summary>
     public static string RecipeLabel(int good, string key)
@@ -229,24 +228,24 @@ public static class Catalog
     public const int InfrastructureId = 99;
     public const int BookId = 100;
     public const int GasId = 101;
-    public const int HousingId = 114;
-    public const int NewspaperId = 120;
-    public const int RadioId = 121;
+    public const int HousingId = 113;
+    public const int NewspaperId = 119;
+    public const int RadioId = 120;
     public const int AdvLaborId = 89;
     public const int FarmLaborId = 90;
     public static bool IsLaborGood(int gid) => gid == LaborId || gid == AdvLaborId || gid == FarmLaborId;
     public const int ElectricityId = 78;
     public const int GoldOreId = 4;
-    public const int SilverId = 108;
+    public const int SilverId = 107;
     public const int CoalId = 1;
-    public const int DomesticServiceId = 112;
+    public const int DomesticServiceId = 111;
     public const int LivestockId = 19;
     public const int FishId = 20;
     public const int TimberId = 11;
     public const int SilkId = 14;
     public const int IvoryId = 23;
-    public const int GuanoId = 109;
-    public const int FurId = 107;
+    public const int GuanoId = 108;
+    public const int FurId = 106;
     public const int SaltId = 6;
     public const int TeaId = 66;
     public const int SulfuricAcidId = 33;
@@ -263,7 +262,7 @@ public static class Catalog
     public const int FertilizerId = 97;
     public const int PotatoId = 103;
     public const int MaizeId = 104;
-    public const int HorseId = 115;
+    public const int HorseId = 114;
     public const int IronOreId = 0;
     public const int CopperOreId = 2;
     public const int LeadOreId = 3;
@@ -333,16 +332,15 @@ public static class Catalog
     public const int IroncladId = 94;
     public const int CheeseId = 95;
     public const int FodderId = 98;
-    public const int TinOreId = 105;
-    public const int SaltpeterId = 106;
-    public const int TankId = 110;
-    public const int DreadnoughtId = 111;
-    public const int CombustionEngineId = 113;
-    public const int BicycleId = 116;
-    public const int MilitaryAircraftId = 117;
-    public const int AutomobileId = 118;
-    public const int ChemicalWeaponId = 119;
-    public const int RefrigeratorId = 122;
+    public const int SaltpeterId = 105;
+    public const int TankId = 109;
+    public const int DreadnoughtId = 110;
+    public const int CombustionEngineId = 112;
+    public const int BicycleId = 115;
+    public const int MilitaryAircraftId = 116;
+    public const int AutomobileId = 117;
+    public const int ChemicalWeaponId = 118;
+    public const int RefrigeratorId = 121;
     public const int SodaAshId = 88;
     public const int BuildingId = 102;
     public const int CinchonaBarkId = 92;   // (2001) c288sk 123→92（蒸留酒の空けた番号へ）
@@ -391,7 +389,7 @@ public static class Catalog
     {
         RailId or LocomotiveId or SailingShipId or SteamshipId or WarshipId or IroncladId or DreadnoughtId => 6.0,
         MachineryId or SteamEngineId or ArtilleryId or MachineGunId or TankId or CombustionEngineId => 3.0,
-        IronOreId or CoalId or CopperOreId or LeadOreId or LimestoneId or ClayId or CrudeOilId or TimberId or IronId or SteelId or CopperId or LeadId or CementId or LumberId or FertilizerId or TinOreId or SaltpeterId or GuanoId => 2.5,
+        IronOreId or CoalId or CopperOreId or LeadOreId or LimestoneId or ClayId or CrudeOilId or TimberId or IronId or SteelId or CopperId or LeadId or CementId or LumberId or FertilizerId or SaltpeterId or GuanoId => 2.5,
         GoldOreId or SilkId or DyeId or SpiceId or GunpowderId or SilkClothId or MedicineId or QuinineId or SilverId => 0.4,
         _ => 1.0,
     };
