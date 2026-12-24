@@ -757,8 +757,10 @@ internal static class PlayHarness
                 {
                     if (a.Length < 2) return "⚠`!unify 国名`";
                     if (PowerOf(a[1]) is not { } t) return $"⚠国が無い: {a[1]}";
-                    if (!w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
-                    return w.DeclareUnificationWarOn(t) ? $"統一戦争 {t.Name}: 宣戦" : $"⚠統一戦争 {t.Name} 不可";
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest is null;
+                    if (!cancel && !w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
+                    // 画面の釦と同じ口＝予定を置くだけ。宣戦は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し
+                    return w.PlanInvade(t) ? $"統一戦争 {t.Name}: 次の四半期の歩で宣戦" : $"統一戦争 {t.Name}: 予定を取り消した";
                 }
                 case "mediate":
                 {

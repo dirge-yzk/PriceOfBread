@@ -1709,7 +1709,7 @@ public sealed class World
         return true;
     }
 
-    /// <summary>(2193) プレイヤーの侵略の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。
+    /// <summary>(2193) プレイヤーの宣戦の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ、統一の宣戦の門が開く相手なら統一の宣戦（<see cref="Diplomacy.TryUnificationWars"/>）、違えば <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。
     /// 別の標的か狙いなら置き換え、同じ物をもう一度なら取り消す。戻り値＝予定が残っているか。</summary>
     public bool PlanInvade(Power target, Colony? interest = null)
     {
@@ -1786,9 +1786,6 @@ public sealed class World
         };
         return reason.Length == 0;
     }
-
-    /// <summary>P4：統一戦争の実行（同盟・宗主の参戦連鎖は既存の StartWar に乗る）。</summary>
-    public bool DeclareUnificationWarOn(Power target) => CanUnificationWar(target, out _) && Diplomacy!.DeclareWar(SelfPower!, target, Coef);
 
     /// <summary>標的の座標集合＝ColonyList（抽象植民地）＋実在国なら首都＋州化済みの植民地州（Tier==Colonial）。
     /// 型統合後の旧読み手の是正（G05#7）：旧はColonyListのみ＝開幕の昇格（旧の旗 ColoniesAreRegions）で州化した植民地標的が近接緊張ゼロだった。</summary>

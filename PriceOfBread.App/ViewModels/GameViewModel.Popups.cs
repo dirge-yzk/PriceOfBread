@@ -344,7 +344,7 @@ public partial class GameViewModel
         return $"陸の余り {Fmt.Men(Me.LandSurplus * _sim.Diplomacy.Projection(Me, t, c) * c.SoldiersPerMilitary)}／相手の抵抗 {Fmt.Men(_sim.Diplomacy.Resistance(t, c) * c.SoldiersPerMilitary)}";
     }
 
-    // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由
+    // P4 統一戦争（プレイヤーの動詞・AIと同条件＝RNGなし・無償）：確認モーダル経由。宣戦は四半期の外交の歩（AI と同じ 1 回）・取り消しは侵略の予定と同じ口（DiploInvade）
     [RelayCommand]
     private void DiploUnifWar(string? name)
     {
@@ -354,7 +354,7 @@ public partial class GameViewModel
         ConfirmBody = $"{Lbl(t)}\n目標 {_player.UnificationRule?.NewName ?? ""}　必要州の保有国" + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";
         ConfirmCan = can;
-        _confirmDo = () => _player.DeclareUnificationWarOn(t);
+        _confirmDo = () => _player.PlanInvade(t);
         ConfirmOpen = true;
     }
 

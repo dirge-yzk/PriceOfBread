@@ -1596,21 +1596,21 @@ public sealed class Diplomacy
         }
     }
 
-    // プレイヤーはUIボタン（同条件・RNGなし）。〔履歴 Diplomacy.cs#180〕
-    // 候補と標的が立った四半期に必ず使う。
-    // 標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
+    // プレイヤーは釦で置いた予定（PendingInvade）の相手だけへ、AI と同じ歩で 1 回（予定は使い切り）。〔履歴 Diplomacy.cs#180〕
+    // 候補と標的が立った四半期に必ず使う。標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
     internal void TryUnificationWars(Coefficients c)   // internal＝単体の機構の試験が呼ぶ
     {
         foreach (var p in Powers)
         {
-            if (p.Nation is not { } pw || p.IsPlayer) continue;
+            if (p.Nation is not { } pw) continue;
+            Power? planned = p.IsPlayer ? p.PendingInvade?.Target : null; if (p.IsPlayer) { p.PendingInvade = null; if (planned is null) continue; }
             var rule = Formations.UnificationCandidate(this, p, pw, c);
             if (rule is null) continue;
             var targets = Formations.UnificationTargets(this, p, rule);
             if (targets.Count == 0) continue;
             targets.Sort((x, y) => x.Military != y.Military ? x.Military.CompareTo(y.Military) : x.Id.CompareTo(y.Id));   // 最弱から・同値はId＝決定論の全順序
             foreach (var t in targets)
-                if (Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.On?.Add(EventForm.UnificationWar, _year, [EventRef.Actor(p), EventRef.Target(t)], rule.NewName); break; }
+                if ((planned is null || t == planned) && Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.On?.Add(EventForm.UnificationWar, _year, [EventRef.Actor(p), EventRef.Target(t)], rule.NewName); break; }
         }
     }
 
@@ -1692,7 +1692,7 @@ public sealed class Diplomacy
                 // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）。従属国は World.CanInvade の門〈従属中〉で止まる
                 TryAiSubjugate(p, c); atWar = WarKeySet();
             }
-            else if (p.PendingInvade is { } plan)
+            else if (p.PendingInvade is { } plan && !p.Nation.CanUnificationWar(plan.Target, out _))   // 統一の宣戦ができる相手の予定は、直後の TryUnificationWars が使う
             {
                 p.PendingInvade = null;
                 p.Nation?.Invade(plan.Target, plan.Interest is { } aim && plan.Target.ColonyList.Contains(aim) ? aim : null);

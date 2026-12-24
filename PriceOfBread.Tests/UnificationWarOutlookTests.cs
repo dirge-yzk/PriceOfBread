@@ -16,7 +16,7 @@ public class UnificationWarOutlookTests
 {
     private static readonly string[] German = ["ライン諸邦", "ヴュルテンベルク", "バイエルン", "ザクセン", "ハノーファー", "プロイセン"];
 
-    private static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> sorted) Board(double rhineMil, double targetMil)
+    internal static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> sorted) Board(double rhineMil, double targetMil)
     {
         var sim = new MultiNationSim([.. WorldData.Nations().Where(n => German.Contains(n.Name))], 7UL, _ => new NullAgent());
         var c = new Coefficients { UnificationNatioShare = new Share(0.0) };
@@ -69,13 +69,37 @@ public class UnificationWarOutlookTests
         {
             Assert.False(w.CanUnificationWar(t, out string why));
             Assert.Equal("勝ち目なし", why);
-            Assert.False(w.DeclareUnificationWarOn(t));
+            Assert.True(w.PlanInvade(t));   // 予定を置いても、門が閉じていれば歩で何も起きず予定は消える
+            sim.Diplomacy.TryUnificationWars(rhine.Nation!.Coef);
+            Assert.Null(rhine.PendingInvade);
         }
         Assert.DoesNotContain(sorted, t => sim.Diplomacy.IsAtWar(rhine, t));
         var (sim2, rhine2, _, sorted2) = Board(100.0, 1.0);   // 対照：勝ち目のある盤面では許す
         rhine2.IsPlayer = true;
         Assert.True(rhine2.Nation!.CanUnificationWar(sorted2[0], out string ok), $"勝ち目のある盤面で許さない（理由 {ok}）");
         Assert.Equal("", ok);
+    }
+
+    /// <summary>プレイヤーの統一の宣戦は予定を置くだけで、AI と同じ四半期の歩で 1 本だけ出る（旧は押した瞬間に何本でも宣戦した）。</summary>
+    [Fact]
+    public void U7_プレイヤーの統一の宣戦は四半期の歩で後の1本だけ出る()
+    {
+        var (sim, rhine, c, sorted) = Board(100.0, 1.0);
+        var d = sim.Diplomacy; var w = rhine.Nation!;
+        foreach (var p in d.Powers) { p.IsPlayer = p == rhine; if (p != rhine) p.LandSurplus = -1; }   // 他国の侵略は閉じる
+        Assert.True(w.PlanInvade(sorted[0]));
+        Assert.True(w.PlanInvade(sorted[1]));   // 2 回目＝相手の置き換え
+        Assert.DoesNotContain(sorted, t => d.IsAtWar(rhine, t));   // 押した時は起きない
+        typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [c]);
+        Assert.DoesNotContain(sorted, t => d.IsAtWar(rhine, t));   // 侵略の歩は統一の相手の予定を使わない
+        Assert.NotNull(rhine.PendingInvade);
+        int log0 = d.Log.Count;
+        d.TryUnificationWars(c);
+        Assert.Equal([sorted[1]], sorted.Where(t => d.IsAtWar(rhine, t)).ToList());
+        Assert.Null(rhine.PendingInvade);
+        Assert.Contains(Enumerable.Range(log0, d.Log.Count - log0), i => d.Log.Records[i].Form == EventForm.UnificationWar);
+        d.TryUnificationWars(c);   // 予定が無い四半期は何も出さない
+        Assert.Equal([sorted[1]], sorted.Where(t => d.IsAtWar(rhine, t)).ToList());
     }
 
     [Fact]
