@@ -561,7 +561,7 @@ internal static class PlayHarness
             sb.AppendLine($"  {o.Name,-14} 緊張 {dip.Tension(sp, o),6:F1}　{(dip.IsAtWar(sp, o) ? "★交戦中" : "")}");
         sb.AppendLine($"  {PlayFacts.KinLine(dip, sp)}");   // (1665) T6b
         if (sp.PendingWar is { } pw) sb.AppendLine($"  ⚠★最後通牒の待ち： {pw.Name}（要求を受け入れる／開戦）");
-        if (sp.PendingCallToArms is { } ca) sb.AppendLine($"  ⚠★参戦要請の待ち： {ca.Caller.Name} が {ca.Enemy.Name} と交戦（受ける／断る）");
+        foreach (var ca in sp.PendingCallsToArms ?? []) sb.AppendLine($"  ⚠★参戦要請の待ち： {ca.Caller.Name} が {ca.Enemy.Name} と交戦（受ける／断る）");
 
         sb.AppendLine();
         sb.AppendLine("---- 世界（国力上位10）----");
@@ -790,7 +790,7 @@ internal static class PlayHarness
                 {
                     bool all = a.Length == 3 && a[2] == "全て";   // ★(607) 全て＝この呼び出しの間に立つ要請へ同じ答え（Run が置く）
                     if (a.Length > 3 || (a.Length == 3 && !all)) return "⚠`!callarms 受ける|断る [全て]`";
-                    if (w.SelfPower is not { PendingCallToArms: { } call } me || w.Diplomacy is null)
+                    if (w.SelfPower is not { PendingCallsToArms: [var call, ..] } me || w.Diplomacy is null)
                         return all && a[1] is ("受ける" or "断る") ? $"参戦要請（全て）: {a[1]}・今は待ちなし" : "⚠参戦要請の待ちが無い";
                     if (a.Length < 2 || a[1] is not ("受ける" or "断る")) return "⚠`!callarms 受ける|断る [全て]`";
                     bool join = a[1] == "受ける";
@@ -865,14 +865,14 @@ internal static class PlayHarness
     internal static List<(PlayWait Kind, string Text)> PendingItems(World w, Power sp)
     {
         var ps = new List<(PlayWait, string)>();
-        // ★(435) 待ちは**答えるまで残る**（本体の状態：Diplomacy.PendingWar／PendingCallToArms は ResolvePendingWar／ResolveCallToArms か相手の除去でしか下りない。127 年残った実例）。
+        // ★(435) 待ちは**答えるまで残る**（本体の状態：Diplomacy.PendingWar／PendingCallsToArms は ResolvePendingWar／ResolveCallToArms か相手の除去でしか下りない。127 年残った実例）。
         //   ★(442) play は待ちが立つと進むのを止める（<see cref="StepUntilWait"/>）。古さは本体の状態から添える（最後通牒＝今の緊張と開戦の水準・参戦要請＝その戦争が今も続いているか）。
         if (sp.PendingWar is { } foe)
         {
             double tn = w.Diplomacy is { } dp ? dp.Tension(sp, foe) : 0;
             ps.Add((PlayWait.Ultimatum, $"最後通牒（{foe.Name}・今の緊張 {tn:F1}／開戦の水準 {w.Coef.WarDeclareTension:F0}{(tn < w.Coef.WarDeclareTension ? "＝緊張は水準を下回っている古い待ち" : "")}）→ !ultimatum 受諾 ／ !ultimatum 開戦 [総動員|総動員なし]"));
         }
-        if (sp.PendingCallToArms is { } ca)
+        foreach (var ca in sp.PendingCallsToArms ?? [])
         {
             bool ongoing = w.Diplomacy is { } dq && dq.IsAtWar(ca.Caller, ca.Enemy);
             ps.Add((PlayWait.CallToArms, $"参戦要請（{ca.Caller.Name} が {ca.Enemy.Name} と交戦・その戦争は{(ongoing ? "続いている" : "既に終わっている＝古い待ち")}）→ !callarms 受ける ／ !callarms 断る"));
@@ -926,7 +926,7 @@ internal static class PlayHarness
                 crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
             }
             if (world.PendingFactionCrisis is null) crisisSeen = null;   // 札が下りたら次の札は新しい
-            if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
+            AnswerCalls();   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
             if (BlockingWaits(world, sp, crisisSeen).Count > 0) break;
             ledBefore = (double[])world.TreasuryLedger.Clone();
             sim.StepQuarter();
@@ -934,8 +934,19 @@ internal static class PlayHarness
             period?.AfterStep(world);
             afterStep?.Invoke(stepped);   // ★(450) 番人の差し込み口（四半期の途中で新しい危機の札が立つ盤面を再現する・本番の呼び手は渡さない）
         }
-        if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
+        AnswerCalls();   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
         return (stepped, ledBefore);
+
+        void AnswerCalls()   // 待ちの要請を来た順に全て。答えて減らなければ止める
+        {
+            for (int left = sp.PendingCallsToArms?.Count ?? 0; answerCallToArms is not null && left > 0;)
+            {
+                answerCallToArms(world);
+                int now = sp.PendingCallsToArms?.Count ?? 0;
+                if (now >= left) return;
+                left = now;
+            }
+        }
     }
 
     /// <summary>★(450) play が 1 回の呼び出しで進めた期間の記録（読むだけ・世界に新しい状態を足さない＝呼び出しの中だけで持つ）。景気の出来事は画面と同じ関数（★(451) 前の判定は呼び出しの頭で〈入りの水準だけ〉から置き直す＝画面の _prevDepression は四半期をまたいで持つので、落ち込みが回復と入りの間で呼び出しをまたぐと語が画面と違いうる）

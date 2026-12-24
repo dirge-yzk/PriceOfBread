@@ -142,11 +142,11 @@ internal static class PlayFacts
     /// <summary>待っている問いの中身の節（最後通牒・参戦要請があるときだけ）。</summary>
     internal static void AppendPendingFacts(StringBuilder sb, World w, Power sp)
     {
-        if (sp.PendingWar is null && sp.PendingCallToArms is null) return;
+        if (sp.PendingWar is null && sp.PendingCallsToArms is null) return;
         sb.AppendLine();
         sb.AppendLine("---- 待っている問いの中身 ----");
         if (sp.PendingWar is { } foe) sb.AppendLine($"  最後通牒 {foe.Name}： {UltimatumFacts(w, sp, foe)}");
-        if (sp.PendingCallToArms is { } ca) sb.AppendLine($"  参戦要請 {ca.Caller.Name}→{ca.Enemy.Name}： {CallToArmsFacts(w, sp, ca.Caller, ca.Enemy)}");
+        foreach (var ca in sp.PendingCallsToArms ?? []) sb.AppendLine($"  参戦要請 {ca.Caller.Name}→{ca.Enemy.Name}： {CallToArmsFacts(w, sp, ca.Caller, ca.Enemy)}");
     }
 
     /// <summary>報告に足す節（数と状態だけ）をまとめて書く。</summary>

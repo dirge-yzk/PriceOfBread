@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>参戦要請の並び（重なる要請・連鎖の段数・同盟の破棄）と、終戦と国の消滅の後始末（首都の印・親が消えた内戦）、発見の見え方のセーブの番人。
+/// 稀な枝＝盤面へ直に置き、決着の 1 段だけを踏む（WarThemeTests の戦後処理の番人と同じ流儀）。</summary>
+public class WarAftermathTests
+{
+    private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+
+    private static MultiNationSim Board(params string[] names)
+        => new(names.Select(OpeningFixture.Named).ToArray(), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+
+    private static void Ally(Diplomacy d, Power a, Power b)
+        => ((HashSet<long>)typeof(Diplomacy).GetField("_alliance", NP)!.GetValue(d)!).Add((long)typeof(Diplomacy).GetMethod("Key", NP)!.Invoke(null, [a, b])!);
+
+    private static Coefficients OpenChain() => new()
+    {
+        DefendProjectionMin = 0, AllyJoinTension = 1,
+        AllyJoinFoodMin = double.NegativeInfinity, AllyJoinFundingMin = new Share(double.NegativeInfinity), AllyJoinLegitimacyMin = double.NegativeInfinity,
+    };
+
+    private static Power P(MultiNationSim sim, int i) => sim.Nations[i].World.SelfPower!;
+
+    // ⚠国の対象グラフを Assert の表示に渡さない（表示の再帰でテストホストが落ちる）＝国は Id に直して比べる
+    private static (int Caller, int Enemy, int Depth)[] Calls(Power p) => (p.PendingCallsToArms ?? []).Select(x => (x.Caller.Id, x.Enemy.Id, x.Depth)).ToArray();
+
+    [Fact]
+    public void 返事を待つ間に来た参戦要請も来た順に届く()
+    {
+        var sim = Board("フランス", "イギリス", "スペイン", "ロシア", "プロイセン");
+        sim.StepQuarter();
+        var dip = sim.Diplomacy; var c = OpenChain();
+        var fr = P(sim, 0); var me = P(sim, 1); var es = P(sim, 2); var ru = P(sim, 3); var pr = P(sim, 4);
+        me.IsPlayer = true; me.Military = 1e9;
+        Ally(dip, me, fr); Ally(dip, me, ru);
+        dip.SeedTension(me, es, 100); dip.SeedTension(me, pr, 100);
+
+        Assert.True(dip.DeclareWar(fr, es, c));
+        Assert.True(dip.DeclareWar(ru, pr, c));
+        Assert.Equal([(fr.Id, es.Id, 0), (ru.Id, pr.Id, 0)], Calls(me));
+
+        dip.ResolveCallToArms(me, join: false, c);
+        Assert.False(dip.IsAtWar(me, es));
+        Assert.Equal([(ru.Id, pr.Id, 0)], Calls(me));   // 断っても 2 本目は残る
+        dip.ResolveCallToArms(me, join: true, c);
+        Assert.True(dip.IsAtWar(me, pr));
+        Assert.Null(me.PendingCallsToArms);              // 空＝待ちなし
+    }
+
+    [Fact]
+    public void 参戦した敵への残りの要請は問わない()
+    {
+        var sim = Board("フランス", "イギリス", "スペイン", "ロシア");
+        sim.StepQuarter();
+        var dip = sim.Diplomacy; var c = OpenChain();
+        var fr = P(sim, 0); var me = P(sim, 1); var es = P(sim, 2); var ru = P(sim, 3);
+        me.IsPlayer = true;
+        me.PendingCallsToArms = [(fr, es, 0), (ru, es, 0), (es, ru, 0)];
+        dip.ResolveCallToArms(me, join: true, c);
+        Assert.True(dip.IsAtWar(me, es));
+        Assert.Equal([(es.Id, ru.Id, 0)], Calls(me));   // 別の敵への要請は残る（対照）
+    }
+
+    [Fact]
+    public void 連鎖の段数は要請に載り_後の段で受ければ先の段へは広がらない()
+    {
+        // 段数が載る：フランス→（同盟）ロシアが AI で参戦→その同盟のプレイヤーは 2 段目で問われる
+        var sim = Board("フランス", "イギリス", "スペイン", "ロシア");
+        sim.StepQuarter();
+        var c = OpenChain(); var dip = sim.Diplomacy;
+        var fr = P(sim, 0); var me = P(sim, 1); var es = P(sim, 2); var ru = P(sim, 3);
+        me.IsPlayer = true; me.Military = 1e9; ru.Military = 1e9;
+        Ally(dip, fr, ru); Ally(dip, ru, me);
+        dip.SeedTension(ru, es, 100); dip.SeedTension(me, es, 100);
+        Assert.True(dip.DeclareWar(fr, es, c));
+        Assert.True(dip.IsAtWar(ru, es), "前提が崩れた：1 段目の同盟国が参戦していない");
+        Assert.Equal([(ru.Id, es.Id, 1)], Calls(me));
+
+        // 受けた後の広がり：最後の段（WarChainMaxDepth）で受ければ自分の同盟国は呼ばれない・1 段目で受ければ呼ばれる（対照）
+        bool AllyJoins(int depth)
+        {
+            var s = Board("フランス", "イギリス", "スペイン", "ロシア");
+            s.StepQuarter();
+            var d = s.Diplomacy; var k = OpenChain();
+            var player = P(s, 1); var ally = P(s, 3); var foe = P(s, 2);
+            player.IsPlayer = true; ally.Military = 1e9; foe.Military = 1;
+            Ally(d, player, ally); d.SeedTension(ally, foe, 100);
+            d.Wars.Add(new War { A = P(s, 0), B = foe });
+            player.PendingCallsToArms = [(P(s, 0), foe, depth)];
+            d.ResolveCallToArms(player, join: true, k);
+            Assert.True(d.IsAtWar(player, foe), "前提が崩れた：プレイヤーが参戦していない");
+            return d.IsAtWar(ally, foe);
+        }
+        Assert.True(AllyJoins(0));
+        Assert.False(AllyJoins((int)c.WarChainMaxDepth));
+    }
+
+    // ---- 終戦と国の消滅の後始末 ----
+
+    private static (MultiNationSim Sim, World Parent, Power Rebel, War War) CivilWarBoard(int region)
+    {
+        var sim = Board("フランス", "イギリス");
+        var fr = sim.Nations[0].World;
+        fr.PendingRebelRegions = [fr.Regions[region]]; fr.PendingRebelPolity = Polity.Republic;
+        sim.StepQuarter();
+        var rebel = sim.Nations[^1].World.SelfPower!;
+        var war = sim.Diplomacy.Wars.Find(x => x.CivilWarParent == fr.SelfPower && (x.A == rebel || x.B == rebel));
+        Assert.True(war is not null && (fr.SecedingRegion is not null) == (region == 0), "前提が崩れた：内戦か首都の印が立っていない");
+        return (sim, fr, rebel, war!);
+    }
+
+    private static void EndWar(MultiNationSim sim, War war)
+        => typeof(Diplomacy).GetMethod("EndWar", NP)!.Invoke(sim.Diplomacy, [war, sim.Diplomacy.Wars.IndexOf(war), sim.Coef]);
+
+    // ---- 発見の見え方のセーブ ----}

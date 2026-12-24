@@ -166,8 +166,8 @@ public partial class GameViewModel
             WarPopupOpen = true;
             return;   // 最後通牒が最優先
         }
-        // ①' 機能5-③（2026-07-28）：同盟からの参戦要請（PendingCallToArms）＝受ける／断る（PendingWarと同型・最後通牒の次点）
-        if (!CallToArmsOpen && !WarPopupOpen && me.PendingCallToArms is { } call)
+        // ①' 機能5-③（2026-07-28）：同盟からの参戦要請（PendingCallsToArms の先頭から 1 件ずつ）＝受ける／断る（最後通牒の次点）
+        if (!CallToArmsOpen && !WarPopupOpen && me.PendingCallsToArms is [var call, ..])
         {
             double refuse = _player.Coef.AllyRefusalTension;
             CallToArmsBody = $"{Lbl(call.Caller)} が同盟に基づき {Lbl(call.Enemy)} への参戦を求めている。\n\n"
