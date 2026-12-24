@@ -361,7 +361,7 @@ public static class Government
                 if (a == PolicyAxis.NationalizationAll && w.Polity != Polity.ProletarianDictatorship) return (false, "プロレタリア独裁のみ");
                 break;
             case PolicyAxis.ProgressiveTax:
-                if (targetLevel >= 1 && (bur ?? w.Bureaucracy) < BureaucracyLaw.MeritExam) return (false, "官僚制度（資格任用以上）が前提");
+                if (targetLevel >= 1 && targetLevel > CurrentStage(w, a) && (bur ?? w.Bureaucracy) < BureaucracyLaw.MeritExam) return (false, "官僚制度（資格任用以上）が前提");
                 break;
             case PolicyAxis.WomenRights:
                 if (targetLevel >= (int)WomenRightsLaw.Suffrage && w.Suffrage < Suffrage.AdultMale) return (false, "男性普通選挙が前提");

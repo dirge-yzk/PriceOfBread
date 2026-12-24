@@ -2115,4 +2115,24 @@ public class PolicyPoliticsTests
         foreach (bool lawsOnly in new[] { false, true })
             Assert.Equal(Legacy(w, 1, lawsOnly), FactionSnapshot.ComputeDemands(w, 1, lawsOnly));
     }
+
+    /// <summary>累進課税の前提（官僚制度の資格任用）は上げる向きだけに掛かる（所得税・教育費・徴兵と同じ形）。旧は猟官制へ戻った国が累進を下げられなかった。</summary>
+    [Fact]
+    public void 累進課税は官僚制度が下がった後も下げられ_上げる向きだけ止まる()
+    {
+        var w = CapitalBoard().World;
+        w.ProgressiveTax = 1.0;
+        Assert.True(Government.AtTopStage(w, PolicyAxis.ProgressiveTax), "前提：最上段");
+        int top = Government.NextStage(w, PolicyAxis.ProgressiveTax, false) + 1;
+        w.Bureaucracy = BureaucracyLaw.Spoils;
+        for (int t = top - 1; t >= 0; t--)
+        {
+            var (ok, why) = Government.LawPrereq(w, PolicyAxis.ProgressiveTax, t, w.Coef);
+            Assert.True(ok, $"段 {t} へ下げられない（{why}）");
+        }
+        w.ProgressiveTax = 0;
+        Assert.Equal((false, "官僚制度（資格任用以上）が前提"), Government.LawPrereq(w, PolicyAxis.ProgressiveTax, 1, w.Coef));   // 上げる向きは止まる
+        w.Bureaucracy = BureaucracyLaw.MeritExam;
+        Assert.True(Government.LawPrereq(w, PolicyAxis.ProgressiveTax, 1, w.Coef).Ok);
+    }
 }
