@@ -47,8 +47,8 @@ public static class Nationalization
     public static NationalizedSector SectorOf(int goodId) => goodId switch
     {
         Catalog.LocomotiveId => NationalizedSector.Railways,
-        Catalog.IronOreId or Catalog.CoalId or Catalog.CopperOreId or Catalog.LeadOreId or Catalog.GoldOreId or Catalog.SulfurId or Catalog.LimestoneId or Catalog.SilicaSandId or Catalog.ClayId or Catalog.SilverId => NationalizedSector.Mines,
-        Catalog.ArtilleryId or Catalog.RifleId or Catalog.AmmunitionId or Catalog.WarshipId or Catalog.TankId or Catalog.DreadnoughtId or Catalog.MilitaryAircraftId or Catalog.ChemicalWeaponId => NationalizedSector.Military,
+        Catalog.IronOreId or Catalog.CoalId or Catalog.CopperOreId or Catalog.LeadOreId or Catalog.GoldOreId or Catalog.SulfurId or Catalog.LimestoneId or Catalog.SilicaSandId or Catalog.ClayId or Catalog.SilverId or Catalog.TinOreId or Catalog.SaltpeterId => NationalizedSector.Mines,
+        Catalog.ArtilleryId or Catalog.RifleId or Catalog.AmmunitionId or Catalog.WarshipId or Catalog.TankId or Catalog.DreadnoughtId or Catalog.MilitaryAircraftId or Catalog.ChemicalWeaponId or Catalog.MachineGunId or Catalog.IroncladId => NationalizedSector.Military,
         Catalog.NewspaperId or Catalog.RadioId => NationalizedSector.All,
         Catalog.CrudeOilId => NationalizedSector.Oil,
         Catalog.ElectricityId => NationalizedSector.Electricity,

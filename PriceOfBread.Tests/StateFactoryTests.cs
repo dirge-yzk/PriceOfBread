@@ -235,6 +235,16 @@ public class StateFactoryTests
     }
 
     [Fact]
+    public void 国有化の部門の表は鉱物と発見の表の兵器を全て含む()
+    {
+        for (int g = 0; g < Catalog.Goods.Length; g++)
+            if (Catalog.IsMineral(g)) Assert.Equal(g == Catalog.CrudeOilId ? NationalizedSector.Oil : NationalizedSector.Mines, Nationalization.SectorOf(g));
+        var weapons = Catalog.Discoveries.Where(d => d.Field == DiscoveryField.Weapon).Select(d => d.Good).Distinct().ToList();
+        Assert.True(weapons.Count >= 6);
+        Assert.All(weapons, g => Assert.Equal(NationalizedSector.Military, Nationalization.SectorOf(g)));
+    }
+
+    [Fact]
     public void 国有化法の対象部門は払い下げられない()
     {
         var sim = Warm(2029);
