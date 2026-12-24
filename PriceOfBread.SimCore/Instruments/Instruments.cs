@@ -990,7 +990,7 @@ public static partial class Instruments
     {
         var st = S(w);
         bool closed = !(Discovery.Gate(r, p) > 0);
-        st.FacStarted++; if (closed) st.FacStartedClosed++;
+        st.FacStarted++; if (closed) st.FacStartedClosed++; AibRebuild(w, r, p);
         st.FacStartedGoods.Add(Catalog.Goods[p.GoodId].Name);
         StartGates.GetValue(p, _ => new GateAtStart()).Closed = closed;
         InheritParStarted(w, r, p);   // InheritParStarted〔履歴 Instruments.cs#175〕
