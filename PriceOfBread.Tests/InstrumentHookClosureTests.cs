@@ -72,11 +72,11 @@ public class InstrumentHookClosureTests
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var baseFields = FieldCounts(); var baseKeys = CwtKeys();
         var sim = Make(RunSeed);
-        prep?.Invoke(sim);
         try
         {
             Instruments.Phase(sim, 1789UL, "open");
             sim.StartWarmup();
+            prep?.Invoke(sim);   // 盤面は開幕の値を解いた後に差す（前に差すと、国債の平均クーポンは開幕の値で上書きされる）
             Instruments.Phase(sim, 1789UL, "warm");
             for (int q = 0; q < Quarters; q++)
             {
@@ -116,7 +116,7 @@ public class InstrumentHookClosureTests
     private static readonly Lazy<RunOut> Full = new(() => Run(null));
 
     /// <summary>(1673) 0 の㊻：滞納が必ず出る盤面＝利払いの上限（MaxInterestShareOfRevenue）を各国の係数へ直に 0 にし（借入の上限の内の月が無い）、既往債の平均クーポンを 300％/年に差す（利払い＞歳入＝払いの率＜1）＝不履行の導火線の述語が真になる月ができる。
-    /// 既定の盤面は払いの率が 1 のまま（全ての国で r＝1・利払いは歳入の 3 割以下）＝上限の係数だけでは滞納が出ない（プローブで確かめた）。
+    /// 国営の工場は借りてまで建てないので、工事の払い過ぎからは滞納が出ない＝クーポンが効く順に差す。既定の盤面は払いの率が 1 のまま（全ての国で r＝1・利払いは歳入の 3 割以下）＝上限の係数だけでは滞納が出ない（プローブで確かめた）。
     /// 種は RunSeed に固定（この盤面の既定の上限 0.67 では種 1791〜1796 のどれでも滞納が出ない＝measurements/m1668_20261206/seed_probe.txt）。</summary>
     private static void ArrearsBoard(MultiNationSim sim)
     {
