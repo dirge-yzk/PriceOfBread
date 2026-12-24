@@ -53,6 +53,23 @@ public class LaborWeightTests
             }
         }
         Assert.True(hand > 0 && (engineer > 0) == (kind == ScenarioKind.France), $"読んだ作り手の数：手作業 {hand}・技師 {engineer}");
+        // (2255) 0 の 245：労働でない作り手（労働力を売らない工場・農場・鉱山）の能力は労働の重みに依らない。手の重みを旧（女 1・子 0.5）に置いた同じ盤と、同じ月の能力を作り手ごとに比べる（重みが掛かるのは労働財の作り手だけ）。
+        var wOld = Sim(kind, oldWeights: true).World;
+        int other = 0;
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+        {
+            var r = w.Regions[ri]; var rOld = wOld.Regions[ri];
+            EconomyStep.Run(rOld, wOld.Coef, 1.0, wOld.Bank, wOld);
+            Assert.Equal(r.Producers.Count, rOld.Producers.Count);
+            for (int k = 0; k < r.Producers.Count; k++)
+            {
+                var s = r.Producers[k]; var so = rOld.Producers[k];
+                if (Catalog.IsLaborGood(s.GoodId) || !(s.Capacity > 0)) continue;
+                other++;
+                Assert.True(s.Capacity == so.Capacity, $"{r.Name} {s.RecipeName}：労働でない作り手の能力が重みで動いた {s.Capacity} と {so.Capacity}");
+            }
+        }
+        Assert.True(other > 100, $"読んだ労働でない作り手が少ない {other}");
     }
 
     // 標準の人口・動力 0・子の労働 0 の働き手（手の数・11 層）。技師は大人の女 2%。Even＝手の重みに差が無い時の手作業の基準（T6 の対照の世界）。
