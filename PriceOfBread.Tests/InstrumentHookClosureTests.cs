@@ -362,7 +362,7 @@ public class InstrumentHookClosureTests
             // 2) CapSkip だけ（別の国で）：Dedup の門を通らない入口
             var w2 = sim.Nations[1].World; var r2 = w2.Regions[0];
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
-            Instruments.CapSkip(w2, 0, r2.Markets[0], r2.Markets[0], r2, 1.0, 1.0, true, 0.0);
+            Instruments.CapSkip(w2, 0, r2.Markets[0], r2.Markets[0], r2, 1.0, true, 0.0);
             Assert.False(Has("CkWorlds", w2), "capskip_s を選ばないのに CapSkip が置き場へ積んだ（CapSkip の入口の閉じが外れている）");
             Instruments.Configure(null, null);
             // 3) CapskipTable だけ：CkSinks にシムの鍵が入るか

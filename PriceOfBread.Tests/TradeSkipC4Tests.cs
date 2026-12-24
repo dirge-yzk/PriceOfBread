@@ -45,7 +45,7 @@ public class TradeSkipC4Tests
         try
         {
             var t = Read(dir, "tradeskip"); int w = t.H.Length;
-            string[] og = ["sogStockLeTarget", "sogSellAcc0", "sogOther"];
+            string[] og = ["sogStockLeTarget", "sogOther"];
             string[] xe = ["xpEndPriceHigh", "xpEndXPriceSmall", "xpEndXNeedSmall", "xpEndYZero", "xpEndBudget", "xpEndCapMid", "xpEndDealt", "xpEndGuard"];
             var ogTot = new double[og.Length]; var xeTot = new double[xe.Length]; int rows = 0;
             foreach (var r in t.R)
@@ -66,27 +66,26 @@ public class TradeSkipC4Tests
         finally { restore(); }
     }
 
-    /// <summary>C4a の計器側（紙の値）：売り手の表に載らない生きた州を、在庫≦目標・access 0・軍需・その他の順に排他で数える。</summary>
+    /// <summary>C4a の計器側（紙の値）：売り手の表に載らない生きた州を、在庫≦目標・その他に排他で数える。</summary>
     [Fact]
-    public void C4a_売り手の表に載らない州は4区分に排他で数えられる()
+    public void C4a_売り手の表に載らない州は2区分に排他で数えられる()
     {
         var a = new Instruments.TsAcc { Nn = 2, Gc = 1, Names = ["x", "y"], C = new int[2 * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[6] };
-        // 州 0〜5：0 載る・1 在庫≦目標・2 access 0・3 軍需（国 1 の係数 0）・4 その他（載らない理由が計器に見えない）・5 連結なし
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[6];
-        for (int i = 0; i < 6; i++) tr[i] = (i == 3 ? 1 : 0, null!, 0, 0, 0, i == 2 ? 0.0 : 1.0, 1, i != 5, 0, 0, true);
+        // 州 0〜5：0 載る・1 在庫≦目標・2 と 4 その他（載らない理由が計器に見えない）・3 その他（国 1）・5 連結なし
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[6];
+        for (int i = 0; i < 6; i++) tr[i] = (i == 3 ? 1 : 0, null!, 0, 0, 0, 1, i != 5, 0, 0, true);
         var mk = new Market[6]; var lp = new double[6];
         for (int i = 0; i < 6; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 1 ? 10 : 2 }; lp[i] = 1.0; }
         a.GoodBegin(1); a.AddSeller(0, 1.0);
         a.SellerSide(tr, 6, lp, mk, 0);   // (1853) 軍需の門を消した＝州 3（国 1・在庫−目標 8）は〈その他〉へ
         int T(Instruments.TsCol c, int nat) => a.At(nat, 0, c);
         Assert.Equal(1, T(Instruments.TsCol.OgStock, 0));
-        Assert.Equal(1, T(Instruments.TsCol.OgAcc0, 0));
         Assert.Equal(1, T(Instruments.TsCol.OgOther, 1));
-        Assert.Equal(1, T(Instruments.TsCol.OgOther, 0));
+        Assert.Equal(2, T(Instruments.TsCol.OgOther, 0));
         Assert.Equal(1, T(Instruments.TsCol.SUnlinked, 0));
         // 和＝生きた州（連結あり・値段と在庫あり）−載る州
         int live = T(Instruments.TsCol.SLive, 0) + T(Instruments.TsCol.SLive, 1), listed = T(Instruments.TsCol.SListed, 0);
-        int og = 0; foreach (int n in new[] { 0, 1 }) og += T(Instruments.TsCol.OgStock, n) + T(Instruments.TsCol.OgAcc0, n) + T(Instruments.TsCol.OgOther, n);
+        int og = 0; foreach (int n in new[] { 0, 1 }) og += T(Instruments.TsCol.OgStock, n) + T(Instruments.TsCol.OgOther, n);
         Assert.Equal(live - listed, og);
     }
 
@@ -110,8 +109,8 @@ public class TradeSkipC4Tests
     public void C4b_行の終わりの理由は組の数だけ該当の列へ足される()
     {
         var a = new Instruments.TsAcc { Nn = 1, Gc = 1, Names = ["x"], C = new int[(int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[3] };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[3];
-        for (int i = 0; i < 3; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, 1, true, 0, 0, true);   // 買い手＝国 0・売り手の州 1・2＝国 1（越境）
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[3];
+        for (int i = 0; i < 3; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, true, 0, 0, true);   // 買い手＝国 0・売り手の州 1・2＝国 1（越境）
         a.GoodBegin(2); a.AddSeller(1, 1.0); a.AddSeller(2, 1.0);
         a.Row(0, 0);
         a.Scan(tr, 0, 2.0, [1.0, 1.0], [1.0, 1.0, 1.0], 1.0, 0.0, 0.0);   // 売り手の値段 1.0 ×（1＋0）＜ 2.0＝2 組とも楔を通る（xPass＝2）

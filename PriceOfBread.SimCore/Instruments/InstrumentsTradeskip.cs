@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
+using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
 namespace PriceOfBread.SimCore;
 
 // 力学の値を 1 つも書かない・乱数を引かない・距離の表（KmOf・PairRisk）を呼ばない（表に副作用を作らない）。〔履歴 InstrumentsTradeskip.cs#1〕
@@ -10,14 +10,14 @@ public static partial class Instruments
         + "ratioBin0\tratioBin1\tratioBin2\tratioBin3\tratioBin4\tratioBin5\tratioBin6\tratioBin7\tratioBin8\tratioBin9\t"
         + "sellerUnlinked\tsellerNoStock\tsellerOtherGate\tsellerListed\tgoodNoSellers\trowsLedger\t"
         + "dutyMean\tdutyTariffMean\tdutyCornMean\txWedgeAT\txWedgeAC\txWedgeAB\t" + TsGateHeader + "ratioNaN\ttarEff\ttariffNow\ttariffTarget\ttreatyScale\texRate"
-        + "\tsogStockLeTarget\tsogSellAcc0\tsogOther\txpEndPriceHigh\txpEndXPriceSmall\txpEndXNeedSmall\txpEndYZero\txpEndBudget\txpEndCapMid\txpEndDealt\txpEndGuard"
+        + "\tsogStockLeTarget\tsogOther\txpEndPriceHigh\txpEndXPriceSmall\txpEndXNeedSmall\txpEndYZero\txpEndBudget\txpEndCapMid\txpEndDealt\txpEndGuard"
         + "\tubRows\tubInf\trpIter\trpDiff\trpCtrl\trpCtrlDiff\tgdRows\tgdIterX\tgdIterY\tgdIterLeft\tgdIterBudget\tgdIterCap\tgdIterRemove\tubD\trpSumXOld\trpSumXBb";   // tgdIterBudget〔履歴 InstrumentsTradeskip.cs#2〕
     static string TsGateHeader => string.Concat(new[] { "xSoldBin", "xCapBin", "xWedgeBin", "xPassBin" }.Select(g => string.Concat(Enumerable.Range(0, 10).Select(k => g + k + "\t"))));
-    internal const int TsNewCols = 3 + 3 + 40 + 1 + 5 + 11 + 13 + 3;   // (1853) 売り手の区分 4→3（軍需の区分を消した）
+    internal const int TsNewCols = 3 + 3 + 40 + 1 + 5 + 10 + 13 + 3;   // 売り手の区分は 在庫≦目標 とその他の 2 つ（軍需と、国の交易の率 0 の区分を消した）
     const int DStride = TsAcc.DStride;   // DStride〔履歴 InstrumentsTradeskip.cs#3〕
 
     internal enum TsCol { Rows, Idle, NoNeed, Budget0, Scan, DealtCross, DealtDom, NoDeal, XPairs, XSold, XCap, XWedge, WA, WB, WC, WD, XPass, DomPairs,
-        Bin0, Bin1, Bin2, Bin3, Bin4, Bin5, Bin6, Bin7, Bin8, Bin9, SUnlinked, SNoStock, SLive, SListed, WAT, WAC, WAB, RNaN, GBin0, OgStock = GBin0 + 40, OgAcc0, OgOther, XeHigh, XeXPrice, XeXNeed, XeY, XeBudget, XeCap, XeDeal, XeGuard,
+        Bin0, Bin1, Bin2, Bin3, Bin4, Bin5, Bin6, Bin7, Bin8, Bin9, SUnlinked, SNoStock, SLive, SListed, WAT, WAC, WAB, RNaN, GBin0, OgStock = GBin0 + 40, OgOther, XeHigh, XeXPrice, XeXNeed, XeY, XeBudget, XeCap, XeDeal, XeGuard,
         UbRows, UbInf, RpIter, RpDiff, RpCtrl, RpCtrlDiff, GdRows, GdX, GdY, GdLeft, GdBudget, GdCap, GdRemove, Count }   // RpCtrlDiff〔履歴 InstrumentsTradeskip.cs#4〕
     internal enum RgCol { Rows, Idle, NoNeed, Budget0, XSold, XCapSeller, XCapBuyer, XWedge, XPass, ExHigh, ExXPrice, ExXNeed, ExY, ExBudget, ExCapMid, ExDealt, ExGuard, Count }
     internal enum TsExit { None = 0, PriceHigh, XPriceSmall, XNeedSmall, YZero, Budget, CapMid, Dealt, Guard }
@@ -85,9 +85,8 @@ public static partial class Instruments
                 {
                     Add(sn, g, TsCol.SLive);
                     if (listedMark[s]) continue;
-                    // 一覧に載る門は access と 在庫−目標 の 2 つだけ（アヘンの係数と自国の関税の因子は消えた・(2233)）＝OgOther は 0 のはずの対照。〔履歴 InstrumentsTradeskip.cs#9〕
-                    if (tr[s].access <= 1e-12) Add(sn, g, TsCol.OgAcc0);
-                    else if (!(mktOf[s].Stock - mktOf[s].TargetStock > 1e-12)) Add(sn, g, TsCol.OgStock);
+                    // 一覧に載る門は 在庫−目標 だけ（アヘンの係数・自国の関税の因子・国の交易の率は消えた）＝OgOther は 0 のはずの対照。〔履歴 InstrumentsTradeskip.cs#9〕
+                    if (!(mktOf[s].Stock - mktOf[s].TargetStock > 1e-12)) Add(sn, g, TsCol.OgStock);
                     else Add(sn, g, TsCol.OgOther);
                 }
             }
@@ -153,7 +152,7 @@ public static partial class Instruments
 
         /// <summary>最良と次善が決まり直した反復（dealConstStale）：旧の X と案 B-b の X を同じ盤面で両方記帳する（不透明の漏れ＝アヘンの係数は掛けない）。
         /// 統制の行＝r≦1 かつ S−I＜TS（紙で X が一致する側）。</summary>
-        internal void Repick(Market m, double access, double refPrice, double priceLevel, double exRate, double unitA, double eps)
+        internal void Repick(Market m, double refPrice, double priceLevel, double exRate, double unitA, double eps)
         {
             if (cur < 0 || !scanned) return;
             double rpT = refPrice * priceLevel * exRate;
@@ -162,8 +161,8 @@ public static partial class Instruments
             double xPrice = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, 2.0 * eps) - m.LastProduced - m.Stock : 0.0;   // (1516) エンジンの xPrice の写し
             double xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
             double xNeedB = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, eps) - m.LastProduced - m.Stock : xNeed;
-            double xOld = access * Math.Max(0, Math.Min(xPrice, xNeed));
-            double xBb = access * Math.Max(0, Math.Min(xPrice, xNeedB));
+            double xOld = Math.Max(0, Math.Min(xPrice, xNeed));
+            double xBb = Math.Max(0, Math.Min(xPrice, xNeedB));
             bool diff = xOld != xBb && !(double.IsNaN(xOld) && double.IsNaN(xBb));
             Add(curBn, curG, TsCol.RpIter); if (diff) Add(curBn, curG, TsCol.RpDiff);
             if (on && r <= 1.0 && m.Stock - m.LastImport < m.TargetStock) { Add(curBn, curG, TsCol.RpCtrl); if (diff) Add(curBn, curG, TsCol.RpCtrlDiff); }

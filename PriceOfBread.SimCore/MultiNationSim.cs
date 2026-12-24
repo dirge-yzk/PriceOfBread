@@ -1304,7 +1304,7 @@ public sealed class MultiNationSim
         {
             if (p.Nation is not { } nw) continue;   // 抽象標的＝TradeWeight=0 のまま
             double relative = (nw.TradeValueSmoothed / total) * count;   // 世界平均を1に正規化した相対取扱高シェア
-            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（交戦で相手が失う割合・国際価格形成の重み）
+            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（関税の報復の重み）
         }
     }
 

@@ -202,8 +202,8 @@ public class TradeInstrumentTests
     public void T4_関税0の盤面では関税を抜けば通る区分が0で関税を掛けると正になる()
     {
         // 状態 0＝買い手（国 0）・状態 1〜4＝売り手（国 1）。lp＝1.0。
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[5];
-        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, 1, true, 0, 0, true);
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[5];
+        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, true, 0, 0, true);
         Instruments.TsAcc Board(double[] prices, double baseMul, double duty, out double[] left, out double[] cap)
         {
             var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * 1 * (int)Instruments.TsCol.Count], NoSell = new int[1] };
@@ -243,8 +243,8 @@ public class TradeInstrumentTests
     // ---------------------------------------------------------------- (1008) 線 c93tq：貿易の段0 の本体の計器（事前登録 measurements/m1008_20261110_prereg_tq.txt [3]）
     private static Instruments.TsAcc Board2(double[] tarEff, double cornPen, double duty, double baseMul, double[] prices, double[]? capLeft = null, double lp = 1.0)
     {
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[5];
-        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, 1, true, 0, 0, true);
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[5];
+        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, true, 0, 0, true);
         var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[6], TarEff = tarEff };
         a.GoodBegin(prices.Length); for (int i = 0; i < prices.Length; i++) a.AddSeller(i + 1, prices[i]);
         var left = Enumerable.Repeat(1.0, prices.Length).ToArray(); var cap = capLeft ?? Enumerable.Repeat(1.0, 5).ToArray();

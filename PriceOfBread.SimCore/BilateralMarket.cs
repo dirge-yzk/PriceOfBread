@@ -1,4 +1,4 @@
-﻿using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
+﻿using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
 
 namespace PriceOfBread.SimCore;
 
@@ -374,7 +374,6 @@ public sealed partial class InternationalMarket
             natHostility[i] = dip is { } dH && W.SelfPower is { } spH ? dH.BasinHostility(spH) : new double[Basins.Count];
             bool any = false; foreach (var hv in natHostility[i]) if (hv > 1e-9) { any = true; break; }
             natAnyHostile[i] = any;
-            double natAccess = W.ExternalTradeAccess();
             var shareBasis = Transport.ShareBasis(W);
             railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
             double preRail = Transport.PreRailCapacity(W, c);
@@ -422,7 +421,7 @@ public sealed partial class InternationalMarket
                 bool seaOk = linked;
                 if (cc.Lat != 0 || cc.Lon != 0) linked = true;
                 // (1643) tr の大きさは PrepRowOffsets が先に整える
-                tr[tcA++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
+                tr[tcA++] = (i, r, lat, lon, landKm, cap, linked, cc.Lat, cc.Lon, seaOk);
             }
         }
         var seaNodeOf = ClearScratch.Fit(ref sc.SeaNodeOf, tc); var seaHalf = ClearScratch.Fit(ref sc.SeaHalf, tc);
@@ -781,7 +780,6 @@ public sealed partial class InternationalMarket
                 var m = mktOf[t];
                 double lp = lpOf[t];
                 if (lp <= 1e-9 || m.Stock <= 1e-9) continue;
-                if (tr[t].access <= 1e-12) continue;   // (2233) 売り手の届き＝州の access だけ（成約の sellAccB も同じ）。自国の関税は自国の売りを減らさない
                 double availS = m.Stock - m.TargetStock;
                 if (!(availS > 1e-12)) continue;
                 sellers.Add(new Seller(t, lp, availS));
@@ -883,7 +881,7 @@ public sealed partial class InternationalMarket
                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
                 bool keepBest = false;
                 bool dealConstStale = true;
-                double unitA = 0, rpT = 0, powVal = 0, sellAccB = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
+                double unitA = 0, rpT = 0, powVal = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
                 int snA = 0, siA = 0; Market msA = null!; bool xPriceOn = false, crossA = false, seaA = false;
                 bool dealtRow = false;
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
@@ -962,11 +960,11 @@ public sealed partial class InternationalMarket
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
                                         double xpS = BuyPriceQty(m, DetMath.Pow(ratioS, twoEps), m.LastProduced);
                                         double xnS = m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock;
-                                        double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
+                                        double xS = Math.Max(0, Math.Min(xpS, xnS));
                                         double qS = Math.Min(left[s2], Math.Max(0, xS - unmetQ - skipQ));
                                         if (qS > 0) { addW = qS * Wg * potW; potNew[sn] += addW; skipQ += qS; }
                                     }
-                                    if (capSkipIns) Instruments.CapSkip(nations[tr[sn].nation].World, g, mktOf[sn], m, tr[t].r, tr[t].access, Wg, priced, addW);
+                                    if (capSkipIns) Instruments.CapSkip(nations[tr[sn].nation].World, g, mktOf[sn], m, tr[t].r, Wg, priced, addW);
                                 }
                                 int nxS = nextS![s2];
                                 if (prevS < 0) headS = nxS; else nextS[prevS] = nxS;
@@ -1044,7 +1042,6 @@ public sealed partial class InternationalMarket
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
                         if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
-                        sellAccB = tr[snA].access;
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;
@@ -1053,7 +1050,7 @@ public sealed partial class InternationalMarket
                         seaA = !LandNow(t * tc + snA);
                         portT = seaA && portOwner[t] is not null ? c.PortFeeRate : 0.0; portS = seaA && portOwner[snA] is not null ? c.PortFeeRate : 0.0;
                         costA = sA * (1 + dutyA + frA + portT + portS) / exRate[ni];
-                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
+                        if (ts is not null) ts.Repick(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);
                             if (xPriceOn && uP > 1e-9)
@@ -1068,9 +1065,9 @@ public sealed partial class InternationalMarket
                     double xPrice, xNeed;
                     xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
                     xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
-                    double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
+                    double X = Math.Max(0, Math.Min(xPrice, xNeed));
                     double yPrice = rpS > 1e-9 ? (msA.LastProduced + msA.LastImport) * unitA / rpS - msA.LastDemand - msA.LastExport : 0.0;
-                    double Y = sellAccB * Math.Max(0, Math.Min(yPrice, left[bestA]));
+                    double Y = Math.Max(0, Math.Min(yPrice, left[bestA]));
                     double pot = Math.Min(Math.Min(X, Y), left[bestA]);
                     pot = Math.Min(pot, budget[t] / Math.Max(1e-12, costA));
                     double qA = pot;

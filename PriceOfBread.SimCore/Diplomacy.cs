@@ -66,7 +66,7 @@ public sealed class Power
     }
     // WarExhaustion〔履歴 Diplomacy.cs#16〕
     public double WarExhaustion;  // 戦争疲弊 0..1
-    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（交戦の相手が失う交易の割合の重み）
+    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（関税の報復が相手の関税を平均する重み）
     public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
     public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
@@ -663,25 +663,7 @@ public sealed class Diplomacy
         return any;
     }
 
-    /// <summary>
-    /// ある国の交易アクセス（交戦中の相手の比重を失う）。〔履歴 Diplomacy.cs#93〕
-    /// </summary>
-    public double TradeAccess(Power fr)
-    {
-        double lost = 0;
-        {
-            double sum = 0;
-            foreach (var p in Powers)
-                if (p != fr && p.Nation is not null)
-                {
-                    sum += p.TradeWeight;
-                    if (AtWar(fr, p)) lost += p.TradeWeight;
-                }
-            lost = sum > 1e-9 ? lost / sum : 0;
-        }
-        return PoliticalQuantities.ClampOr(1.0 - lost, 0.1, 1.0, 0.1);   // NaN は最も狭いアクセス（床）へ
-    }
-
+    // 国の交易の率は消した（国境を越えるかを見ずに国内の州どうしの荷まで削り、成約のくり返しで打ち消されていた）。戦時の売り買いは上の敵の組が決める〔履歴 Diplomacy.cs#93〕
     // 〔履歴 Diplomacy.cs#94〕（(1853) 束 β で消した）
     // 覇権の封じ込めの関数は消した〔履歴 Diplomacy.cs#95〕
 
@@ -1462,7 +1444,7 @@ public sealed class Diplomacy
     {
         Wars.Add(war);
         if (Instruments.On) Instruments.WarStarted(this, war, _year);   // 計器（読むだけ）
-        // 交戦の交易の重みは AtWar が数える（TradeAccess）
+        // 敵との売り買いは次の清算から止まる（FillEnemyPairs が戦争の一覧を読む）
         if (depth > (int)c.WarChainMaxDepth) return;
         JoinAllies(war.A, war.B, c, depth, visited);
         if (war.CivilWarParent is null) JoinAllies(war.B, war.A, c, depth, visited);
@@ -1488,7 +1470,7 @@ public sealed class Diplomacy
         WarsStarted++;
         _warCount[Key(parent, rebel)] = _warCount.GetValueOrDefault(Key(parent, rebel)) + 1;
         Log.Add(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, _year, [EventRef.Actor(rebel), EventRef.Target(parent)]);
-        // 交戦の入口の1本（内戦中は両側の交易の率が交戦の分だけ下がる＝TradeAccess・同盟は親側だけに問う）
+        // 交戦の入口の1本（内戦中は両側の売り買いが止まる＝FillEnemyPairs・同盟は親側だけに問う）
         if (Instruments.On) Instruments.WarTag(this, parent, rebel, secession ? 10 : 6); AddBelligerent(new War { A = parent, B = rebel, CivilWarParent = parent, CivilWarPolity = rebelPolity, CivilWarSecession = secession }, c, depth: 0);
         // parent〔履歴 Diplomacy.cs#171〕
         foreach (var side in (Power[])[parent, rebel])

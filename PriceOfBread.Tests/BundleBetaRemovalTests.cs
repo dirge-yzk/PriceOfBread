@@ -88,7 +88,7 @@ public class BundleBetaRemovalTests
         {
             double calm = SellerExport(g, 0), tense = SellerExport(g, 80);
             Assert.True(calm > 1e-6, $"対照：財 {g} が 1 件も売れていない（{calm}）");
-            Assert.Equal(calm, tense);   // 緊張 80（旧の閾値 60 の上）でも同じ量＝届きは州の access だけ
+            Assert.Equal(calm, tense);   // 緊張 80（旧の閾値 60 の上）でも同じ量＝届きの因子は無い
         }
     }
 
