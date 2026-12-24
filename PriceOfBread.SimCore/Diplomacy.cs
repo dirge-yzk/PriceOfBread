@@ -66,7 +66,6 @@ public sealed class Power
     }
     // WarExhaustion〔履歴 Diplomacy.cs#16〕
     public double WarExhaustion;  // 戦争疲弊 0..1
-    public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（関税の報復が相手の関税を平均する重み）
     public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
     public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新

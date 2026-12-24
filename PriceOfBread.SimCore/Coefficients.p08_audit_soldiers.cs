@@ -64,8 +64,6 @@ public sealed partial class Coefficients
     public double ImmigrationRestrictionPrefScale = 40.0;
     public Share ImmigrationSelectiveFrac = new(0.5);   // 選別：受入上限を半分に
     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）
-    public double TradeWeightBase = 0.15;   // 外1：動的TradeWeightのベース（現行式の切片に対応。#17較正）
-    public double TradeWeightGdpSlope = 0.10;   // 外1：動的TradeWeightの相対取扱高シェア(世界平均1)への傾き（同上。#17較正）
 
     // === リアリティ監査 2026-07-02 Wave4（政治・制度・外交の機構）===
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率

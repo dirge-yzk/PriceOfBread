@@ -25,7 +25,6 @@ public sealed class MultiNationSim
     private int _nextPowerId;   // 建国の国の採番：Diplomacy.Powers.Count は RemovePower 後に既存Idと衝突する（再併合で欠番が生まれても番号を再利用しない・単調増加）
 
     // 当ファイル固有の定数。
-    private const double DefaultTradeWeightBase = 0.15;              // 交易比重の基準値（初期国の基数・分離独立国の既定）
     private const double EpidemicTransmitSeverityFloor = 0.5;        // 国家間伝播で発症した疫病の重症度の下限（上限は+NextDouble()で1.5まで）
 
     /// <summary>
@@ -79,7 +78,7 @@ public sealed class MultiNationSim
                 // ⚠旧は手置きの数を入れていたが、最初の Diplomacy.Step が兵士POPから作り直すので、   **1783年の画面だけが別のスケール**を映していた。〔履歴 MultiNationSim.cs#9〕
                 Military = sim.World.SoldierSizeK() / _coef.SoldiersPerMilitary,
                 GdpPerMonth = sim.World.GdpPerMonth,
-                TradeWeight = DefaultTradeWeightBase,   // TradeWeight〔履歴 MultiNationSim.cs#10〕
+                // 開幕の交易比重の欄は消した〔履歴 MultiNationSim.cs#10〕
             };
             foreach (var (cname, cres, cpopK) in cfg.InitialColonies) power.ColonyList.Add(NewColony(cname, cres, cpopK));   // 名前＋固有資源＋人口規模＋座標（史実1780）。住民数は人口ウェイト×換算＝作成時の1か所（回1-1・col-01）
             sim.World.Diplomacy = Diplomacy;     // 読み取り用（植民地アクセス・交易）
@@ -98,7 +97,7 @@ public sealed class MultiNationSim
         var setup = WorldData.Setup();
         foreach (var t in setup.Targets)
         {
-            var p = new Power { Id = Diplomacy.Powers.Count, Name = t.Name, BaseName = t.Name, Military = t.Military, GdpPerMonth = new RealGdpPerMonth(0), TradeWeight = 0.0, RequiresQuinine = t.Quinine };
+            var p = new Power { Id = Diplomacy.Powers.Count, Name = t.Name, BaseName = t.Name, Military = t.Military, GdpPerMonth = new RealGdpPerMonth(0), RequiresQuinine = t.Quinine };
             foreach (var c in t.Colonies) p.ColonyList.Add(NewColony(c.Name, c.Resources, c.PopK));   // 熱帯(Quinine)標的は遠征の防護にキニーネが要る（RequiresQuinine・World.cs の遠征の買い）＝植民地の風土病の欄は (1167) で消した。〔履歴 MultiNationSim.cs#16〕
             Diplomacy.Powers.Add(p);
         }
@@ -404,7 +403,7 @@ public sealed class MultiNationSim
         {
             Id = _nextPowerId++, Name = name, BaseName = name, Nation = nw,   // Powers.Count でなく単調カウンタ＝ReabsorbNations の RemovePower で欠番が出ても既存Idと衝突しない
             Military = parentPower.Military * (parentPop > 1e-9 ? P / parentPop : 0),   // 初期表示値のみ（次の Diplomacy.Step が兵士POPから再導出＝実体は移転した兵士）
-            GdpPerMonth = nw.GdpPerMonth, TradeWeight = DefaultTradeWeightBase,
+            GdpPerMonth = nw.GdpPerMonth,
             Culture = reg.Culture, Religion = reg.Religion,   // 次の毎月同期まで州ラベルで代用
             // 史実の独立戦争は年単位（ギリシア1821-29・スペイン領アメリカ1810-25・ハンガリー1848-49・合衆国1861-65）。〔履歴 MultiNationSim.cs#45〕
             WarExhaustion = capitalRising ? parentPower.WarExhaustion : 0,
@@ -676,7 +675,6 @@ public sealed class MultiNationSim
             NationalScore.StepStandingAll(Nations.ConvertAll(n => n.World));   // 外交(ComputeRanks)より前〔履歴 MultiNationSim.cs#77〕
             // StepSecurityThreat〔履歴 MultiNationSim.cs#78〕
             StepSecurityThreat();   // StepSecurityThreat〔履歴 MultiNationSim.cs#79〕
-            UpdateTradeWeights(); ProbeDiff("交易比重");                // 交易比重を貿易取扱高（平滑）のシェアから四半期同期
             if (!DiplomacyFrozen)
             {
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
@@ -1302,23 +1300,7 @@ public sealed class MultiNationSim
         }
     }
 
-    // 交易比重（TradeWeight）を貿易取扱高のシェアから四半期同期（A-中6 で GDP シェアから置き換え＝下の注記）。〔履歴 MultiNationSim.cs#146〕
-    private void UpdateTradeWeights()
-    {
-        double total = 0; int count = 0;
-        foreach (var p in Diplomacy.Powers)
-            if (p.Nation is { } nw)
-            {
-                total += nw.TradeValueSmoothed; count++;
-            }
-        if (total <= 1e-9 || count == 0) return;
-        foreach (var p in Diplomacy.Powers)
-        {
-            if (p.Nation is not { } nw) continue;   // 抽象標的＝TradeWeight=0 のまま
-            double relative = (nw.TradeValueSmoothed / total) * count;   // 世界平均を1に正規化した相対取扱高シェア
-            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（関税の報復の重み）
-        }
-    }
+    // 交易比重（取扱高のシェアを 0.15＋0.10×相対へ直した写し）は読み手が居なくなったので消した。関税の応えは取扱高の平滑を直に重みに使う。〔履歴 MultiNationSim.cs#146〕
 
     // 世界プール＝ゲーム外から人と持参金が湧く経路は削除）。〔履歴 MultiNationSim.cs#147〕
     internal void StepAssimilation()   // StepAssimilation〔履歴 MultiNationSim.cs#148〕
