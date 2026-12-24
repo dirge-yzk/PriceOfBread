@@ -1369,6 +1369,7 @@ public static class EconomyStep
         double[] fdSelf = []; int f2S = 0, f2N = 0;   // (1714) f2＝食の 2 段の段 1・f2S＝主食の数（並びの先頭）・f2N＝2 回目に訪れる籠の財の数
         {
             if (fdd is not null) StapleFoodPrepare(region, demandGate, regionLandFactor, ng, fdd);
+            if (insOn) Instruments.ArtfamMonth(world!, region);   // (2250) artfam_s：月の行を開く（主食の頭が b と cMin を渡す前）
             fdSelf = scratch.StapleSelf; f2N = StapleTwoTierHead(region, coef, scratch, demandGate, produced, isService, consumeOrder, ngoods, ng, costL, out f2S); if (insOn) Instruments.F2Head(world!, region);   // (1714) 頭で λ・M・借りの不足・2 回目の順（計器 f2_s は旗によらず自分の式で λ を数える）
             if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
@@ -2203,6 +2204,7 @@ public static class EconomyStep
             p.SettleMonth();   // SettleMonth〔履歴 EconomyStep.cs#353〕
             // ⚠**必要なものをどれだけ買えているかだけ**で決まる。〔履歴 EconomyStep.cs#354〕（(1746) 比は Pop.NeedFill が NeedMet÷NeedTotal から読む＝欄に写さない）
         }
+        if (Instruments.On) Instruments.ArtfamSettle(region);   // (2250) artfam_s
         if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
 
         // Producers〔履歴 EconomyStep.cs#355〕
@@ -2915,6 +2917,7 @@ public static class EconomyStep
             var p = region.Pops[i];
             double mNeed = sc.F2M[i], nNeed = sc.F2N[i];
             double b = p.RemainingBudget, cMin = mNeed * cUnit;   // b は月初の床で 0 以上
+            if (Instruments.On && i == region.ArtisanPopIndex) Instruments.ArtfamHead(region, p, mNeed, b, cMin, cUnit);   // (2250) artfam_s：エンジンの b と cMin を受け取るだけ
             bool open = mNeed > 0 && n > 0;
             sc.F2R[i] = mNeed; sc.F2Raw[i] = 0;
             sc.F2Short[i] = open && cMin > b ? cMin - b : 0;

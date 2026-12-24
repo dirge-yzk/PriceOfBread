@@ -80,6 +80,7 @@ public static partial class Instruments
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d; PyFamine(w, d);   // (2054) popyear_s
         ClsFamine(w, p, d);   // (1502) clsflow_s
+        ArtfamFamine(w, p, d);   // (2250) artfam_s
         PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }

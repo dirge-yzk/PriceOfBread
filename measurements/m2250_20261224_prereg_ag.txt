@@ -1,0 +1,31 @@
+事前登録 (2250) c348ag 職人の月初めの貯金・稼ぎ・充足を書く計器 artfam_s（線零・結果を変えない・設計は spare_1205/root1223_artisanfamine.md §4 の前半）
+基線 m2246（頭 eebe13ae8）。〈AI の推奨・確認待ち〉の形。
+
+[1] 恒等・予言 0
+  走りの軌道・既存の表は 1 字も変わらない。増えるのは新しい表 artfam_s だけ（POB_INSTRUMENTS_TABLES の名簿に足す）。
+  計器を切った走り（Instruments.On が偽）では、足し算も配列の確保もしない（呼び口は Instruments.On / insOn の門の内）。
+
+[2] 足す物・読み手
+  足す（SimCore/Instruments/InstrumentsArtfam.cs・新規）：ArtfamMonth(World, Region)＝州の月の頭で前の月の行を閉じ新しい行を開く（助走の月は開かない）／ArtfamHead(Region, Pop, mNeed, b, cMin, cUnit)＝エンジンの b と cMin を受け取るだけ／ArtfamSettle(Region)＝精算の後に稼ぎ（EarnedPerMonth）・払い・月末の貯金・充足を写す／ArtfamFamine(Pop, d)＝既にある受け口 DemoFamine の中から飢えの死を足す／ArtfamFold＝四半期の末に書く／ArtfamRaw＝試験の口。
+  呼び口（持ち主のファイル）：EconomyStep.cs＝StapleTwoTierHead の層のループ（b・cMin の行の直後・1 行）・1372 の F2Head の後（1 行）・精算の foreach の後（1 行）。Instruments.cs＝Sink に欄 1 本・Quarter に ArtfamFold の 1 行・Dispose の 1 行。InstrumentsPop.cs の DemoFamine に 1 行（受け口を使う）。Simulation.cs は触れない。
+  表の形：1 行＝州×月×職人（本国の州も植民地格の州も・職人の層が在る州だけ）。欄＝year, quarter, tick, nation, region, tier, artisanK（人数）, b（月初めの手持ち）, cMin（安い食の費用）, cheapUnit（安い食の単価＝エンジンの cUnit）, mNeed（市場で買う主食の必要）, earned（その月の稼ぎ・赤字は負のまま）, paid, savingsEnd（精算の後の貯金）, foodFill, needFill, famineDeaths。b と cMin はエンジンの値の受け取り（式を写さない）。
+  大きさ：40 四半期の短い走り 1 種で測り、全期間・20 種の和を報告に書く。和が 5GB を超える見込みなら〈foodFill が 1 未満か飢えの死が在る月〉に絞り、州×年の分母（職人の人数の和と月の数）を別の行で残す形へ直す（直したら追記する）。
+  消す物：無し。読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：artfam・ArtfamRaw は無し（新しい名）。
+  他の線との重なり：EconomyStep.cs は ag だけ（指示）。Instruments.cs・InstrumentsPop.cs は計器の呼び口 1 行ずつ（Instruments.cs は全ての線が自分の行だけ）。
+  S11 の表の名簿（measurements/m2246_20261224/s11_tables.txt）へ artfam_s を足す事を合流へ渡す（この線は名簿を書き換えない）。
+
+[3] 試験と突然変異・件数の予言
+  足す試験（PriceOfBread.Tests/ArtisanFamineInstrumentTests.cs）：
+   T1 盤：職人の貯金を州 A は 0・州 B は十分に厚くして 1 か月進め、b＜cMin の州と b≧cMin の州が 1 行ずつ。分けは手の数（貯金 0 は b=0＜cMin、厚い貯金は b＝その貯金≧cMin）と合う。cMin は手で（mNeed×cheapUnit）。
+   T2 赤字の月：職人の層に負の稼ぎを置いた月の earned が負のまま（0 で切らない）。月末の貯金＝月初の手持ち＋稼ぎ−払い。
+   T3 飢えの死：行の foodFill と artisanK から手の式（年→月の換算・不足の 4 乗・人数）で出した死と famineDeaths が合い、foodFill≥下限の行は 0。同じ盤で人口の減りの内訳と合う。
+   T4 計器なしの走りで表が出ず、同じ種の 2 か月先の職人の人数・貯金が計器ありと同じ。表を選ばない（POB_INSTRUMENTS_TABLES が他の表だけ）時も出ない。
+   T5 植民地格の州も 1 行出る（職人の層が在れば）。
+   T6 四半期の末に書いたファイルの列数が見出しと合う・行の鍵が重ならない。
+  突然変異（それぞれ試験が赤になる）：M1 稼ぎを 0 で切る→T2／M2 月初の手持ちの替わりに月末の貯金を書く→T1／M3 cMin を必要の全量（N）の費用にする→T1 と T3 の cMin の期待／M4 植民地格の州を飛ばす→T5／M5 飢えの死を平常の死と足す→T3。
+  ソースを走査する番人：新しい物は足さない。既存の走査の束（scan）は緑のまま（予言）。試験の件数の予言：Tests 4270 → 約 4276（T1〜T6）。
+
+[4] 合流の腕 Z に渡す宣言
+  既存の表が全て一致し、増えるのは artfam_s だけ（M と S11 に 10 本ずつ）。ident.cfg の腕 Z の宣言は無し（新しい表は基準に無い＝〈増えた表〉として読む）。呼び口は [CallerLineNumber] の口を持たない。
+
+[5] 腕 Z が〈判定: 恒等〉（既存の表が全て一致）なら採る。
