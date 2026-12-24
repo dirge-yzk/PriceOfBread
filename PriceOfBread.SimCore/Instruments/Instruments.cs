@@ -58,7 +58,7 @@ public static partial class Instruments
     sealed class WState
     {
         public string? AgendaRow;   // (2238) c346ag agenda_s の書く前の行（計器の状態＝セーブに載らない）
-        public bool ReformedNow;   // (1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
+        public double TightNet, TightTribute, TightLed0 = double.NaN, TightLed = double.NaN; public int WelLowRun; public bool ReformedNow;   // TightNet・TightTribute・WelLowRun＝国の苦しさの列（InstrumentsFiscalTight.cs）。(1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
         public double MemUnfaded; public bool MemSeen;   // (1729) c217dv fiscal_s の currencyMemoryUnfadedStock＝薄れの無い旧の規則の写し（計器が自分で足す・セーブに載らない）
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
@@ -296,7 +296,7 @@ public static partial class Instruments
         if (IsPicked(w, st)) RegisterPops(w, st);   // RegisterPops〔履歴 Instruments.cs#119〕
         st.Active = !w.WarmupFrozen; st.Armed = true; st.ReformedNow = false;
         if (!st.Active) { st.HaveLedger = false; st.LimitPrev = -1; return; }   // HaveLedger〔履歴 Instruments.cs#120〕
-        Array.Clear(st.Claim);
+        Array.Clear(st.Claim); st.TightNet = 0; st.TightTribute = w.LastTributeOutPerQuarter; TightLedger(w, st);
         st.Treasury0 = w.Treasury.Value; st.Payable0 = st.Spare0 = st.Payable1 = st.Borrowed = st.Devalued = st.ClaimsTotal = st.PayRate = double.NaN;
         st.BorrowCode = -1; st.Shortfall = st.Ticket = st.DomPool = st.ForPool = double.NaN;
         st.GateOpenNow = -1; st.RevDirectNet = st.RevIndirect = double.NaN;
@@ -333,7 +333,7 @@ public static partial class Instruments
         c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
         c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
-        c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]);
+        c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]); if (Tg.Fiscal && IsPicked(w, st)) st.TightNet += TightNetOf(r);
         // AdminBudget〔履歴 Instruments.cs#122〕
         st.AdminClaims[r] = r.AdminBudget; st.BudClaim += r.AdminBudget;
         if (AdminNeedOf(w, r) is { } nb) { st.BudNeedB += nb; st.BudMinB += Math.Min(r.AdminBudget, nb); if (r.AdminBudget > nb) st.BudOverRegions++; }
@@ -1425,7 +1425,7 @@ public static partial class Instruments
         AccumulateCap(st);          // AccumulateCap〔履歴 Instruments.cs#219〕
         if (Tg.Fiscal && IsPicked(w, st) && st.HaveLedger)   // (1603) fiscal_s を選ばなければ月の行を組まない
         {
-            var sb = new System.Text.StringBuilder();
+            var sb = new System.Text.StringBuilder(); TightMonth(w, st);
             FiscalRow(w, st, sb, header: false);
             st.Rows.Add(sb.ToString());
         }
@@ -1466,7 +1466,7 @@ public static partial class Instruments
         // unpaid〔履歴 Instruments.cs#223〕
         double unpaid = UnpaidBeforeDevaluationShare(st.ClaimsTotal, st.Payable0, st.Borrowed);
         C("interestToRevenueShareAtGate", st.GateRev > 0 ? st.GateInt / st.GateRev : double.NaN); C("interestAtLimitFlag", st.LimitNow < 0 ? double.NaN : st.LimitNow);
-        C("unpaidBeforeDevaluationShare", unpaid); C("devaluedToClaimShare", double.IsNaN(unpaid) ? double.NaN : (st.Devalued > 0 ? st.Devalued : 0) / st.ClaimsTotal);
+        C("unpaidBeforeDevaluationShare", unpaid); C("devaluedToClaimShare", double.IsNaN(unpaid) ? double.NaN : (st.Devalued > 0 ? st.Devalued : 0) / st.ClaimsTotal); TightCols(w, st, C);   // 国の苦しさの 10 列（末尾の記憶の 4 列は試験が場所を固定しているので、その前）
         // (1729) c217dv：記憶（エンジン）・薄れの無い記憶（計器の写し）・線（閾値×月の名目GDP）・この月の通貨改革。四半期の末の月の行は薄れの前（QuarterEnd は MonthClose の後）。
         C("currencyMemoryStock", w.CumulativeDevaluation); C("currencyMemoryUnfadedStock", st.MemUnfaded);
         C("currencyMemoryLineStock", w.Coef.CurrencyMemoryLineOfMonthlyGdp * w.NominalOf(w.GdpPerMonth.Value)); C("currencyReformFlag", ReformedThisMonth(w) ? 1 : 0);
