@@ -2110,7 +2110,7 @@ public sealed class World
                 var p = FindFactory(r, g);
                 if (p is null) continue;
                 if (p.StateTarget > StateUnitsOf(p, r)) { pendingWill = true; break; }   // 前に立てた意志がまだ実現していない
-                if (p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;   // ConstructionLeft〔履歴 World.cs#301〕・(1957) 工事中の作り手も候補（選ばれたら目標だけ上がり、次の工事は今の工事の完成の後に StateStep が起こす）
+                if (p.Bankrupt || !(Discovery.Gate(r, p) > 0) || Math.Max(p.StateTarget, FloorUnits(p, Coef, r.SlotsPlaced)) >= Coef.StateTargetMax) continue;   // 州の上限に達した州へは積まない（下の +1 棟と同じ起点）・ConstructionLeft〔履歴 World.cs#301〕・(1957) 工事中の作り手も候補（選ばれたら目標だけ上がり、次の工事は今の工事の完成の後に StateStep が起こす）
                 if (firstRi < 0) firstRi = ri;
                 double sc = UtilityAgent.FacilityBuildScore(this, r, p, rootSupply ??= new RootSupply(this)).Score;   // sc〔履歴 World.cs#302〕
                 if (sc > bestScore) { bestScore = sc; bestRi = ri; }   // NaNは両比較とも偽＝勝てない（fail-closed）
