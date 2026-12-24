@@ -1996,7 +1996,7 @@ public class PolicyPoliticsTests
             {
                 int level = Government.NextStage(w, axis, inc);
                 var (ok, cost, _) = Government.GateInfo(w, axis, inc, level);
-                if (ok && cost > 0.001) return (axis, inc, level, cost);
+                if (ok && cost > 0.001 && !Government.AtEndStage(w, axis, inc)) return (axis, inc, level, cost);   // 端の段（次の段が無い）は一歩に数えない
             }
         Assert.Fail("純支持が負で在庫潤沢なら通る一歩が1本も無い＝盤面の前提が崩れた（門の配線を確かめられない）");
         return default;
@@ -2010,7 +2010,7 @@ public class PolicyPoliticsTests
             {
                 int level = Government.NextStage(w, axis, inc);
                 var (ok, cost, _) = Government.GateInfo(w, axis, inc, level);
-                if (ok && cost <= 0) return (axis, inc, level);
+                if (ok && cost <= 0 && !Government.AtEndStage(w, axis, inc)) return (axis, inc, level);
             }
         Assert.Fail("代価0で通る一歩が1本も無い＝盤面の前提が崩れた");
         return default;

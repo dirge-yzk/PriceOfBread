@@ -74,6 +74,6 @@ public class PoliticsUnificationC148poTests
         w.PoliticalLockEnabled = false;   // 純支持 1・費用 0＝通る
         foreach (PolicyAxis a in System.Enum.GetValues<PolicyAxis>())
             foreach (bool up in new[] { true, false })
-                Assert.True(Government.CanStep(w, a, up), $"{a} {up}：政治のロックなしでは予告が通る");
+                Assert.Equal(!Government.AtEndStage(w, a, up), Government.CanStep(w, a, up));   // 政治のロックなしでは、端の段でない全ての一歩の予告が通る
     }
 }

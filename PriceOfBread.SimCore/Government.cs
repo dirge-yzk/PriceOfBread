@@ -227,6 +227,13 @@ public static class Government
          : a == PolicyAxis.Coercion ? MilitaryStage(w.MilitarySpending.Value) >= MilitaryLawStages
          : LevelLawByAxis.TryGetValue(a, out var law) && law.Get(w) >= law.Top;
 
+    /// <summary>その向きの端の段にいる（次の段が無い）。段を持たない軸は偽。</summary>
+    internal static bool AtEndStage(World w, PolicyAxis a, bool increasing)
+        => increasing ? AtTopStage(w, a)
+         : RateLawByAxis.TryGetValue(a, out var rate) ? TaxStage(a, rate.Get(w)) <= 0
+         : a == PolicyAxis.Coercion ? MilitaryStage(w.MilitarySpending.Value) <= MilitaryStageMin
+         : LevelLawByAxis.TryGetValue(a, out var law) && law.Get(w) <= 0;
+
     private static int CountOpenFronts(World w, NationPolicy p)
     {
         int n = 0;
@@ -304,7 +311,7 @@ public static class Government
 
 
     public static bool CanStep(World w, PolicyAxis a, bool increasing)
-        => MandateVerdict(w, a, increasing, NextStage(w, a, increasing), out _, out _) >= 3;
+        => !AtEndStage(w, a, increasing) && MandateVerdict(w, a, increasing, NextStage(w, a, increasing), out _, out _) >= 3;
 
     internal static bool UniversalConscriptionOpen(World w) => Privileges.SeigneurialDegree(w) <= 0;
 

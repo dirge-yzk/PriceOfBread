@@ -197,4 +197,25 @@ public class ProblemScanTests
         tight.LastTradePotential = 0;   // 運びたかった量が無ければ不足ではない
         Assert.DoesNotContain(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.TransportShortage && p.Key == "transport|" + tight.Name);
     }
+
+    /// <summary>端の段にいて次の段が無い法は、動かせる法の印にも問題の一覧にも出ない（旧は賛成が通れば光った）。</summary>
+    [Fact]
+    public void 端の段の法は動かせる法に出ない()
+    {
+        var (sim, w) = Board();
+        w.PoliticalLockEnabled = false;   // 賛成は全て通る盤＝残る門は段だけ
+        void Put(bool end)
+        {
+            w.Suffrage = end ? Suffrage.Universal : Suffrage.AdultMale; w.EducationLaw = end ? (EducationLaw)3 : (EducationLaw)2;
+            w.Censorship = end ? CensorshipLaw.FreePress : CensorshipLaw.Censorship; w.LaborUnion = end ? LaborUnionLaw.Tolerated : LaborUnionLaw.Controlled;
+            w.WorkHours = end ? WorkHours.Eight : WorkHours.Ten; w.WomenRights = end ? WomenRightsLaw.Suffrage : WomenRightsLaw.Education;
+            w.CornLaws = end ? ReformLevel.None : ReformLevel.Limited; w.LandReform = end ? ReformLevel.Full : ReformLevel.Limited; w.SerfEmancipation = end ? ReformLevel.Full : ReformLevel.Limited;
+        }
+        Put(end: false);
+        Assert.Equal((1UL << ProblemScan.ReformSteps.Count) - 1, ProblemScan.MovableLawBits(w));   // 対照：端の 1 つ手前なら全て動かせる
+        Assert.Contains(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.MovableLaw);
+        Put(end: true);
+        Assert.Equal(0UL, ProblemScan.MovableLawBits(w));
+        Assert.DoesNotContain(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.MovableLaw);
+    }
 }
