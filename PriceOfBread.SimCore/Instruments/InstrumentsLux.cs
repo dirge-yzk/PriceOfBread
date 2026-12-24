@@ -61,6 +61,8 @@ public static partial class Instruments
 
     /// <summary>必需（残りで買う財のほか）へ実際に払った額。</summary>
     internal static void LuxNeed(Region r, Pop p, double paid) { if (LuxAccs.TryGetValue(r, out var a)) a.V[LuxClass(p), LuxNeedAct] += paid; }
+    /// <summary>徴税の環が層ごとに取った額を控える入れ物（計器の無い走り・lux_s を選ばない走りは null）。</summary>
+    internal static double[]? LuxTaxBuffer(int pops) => On && Wants("lux_s") ? new double[pops] : null;
     /// <summary>徴税が層から実際に取った額（<paramref name="taken"/> は州の並び×POP の並び）。次の月の割り当ての行に入る。</summary>
     internal static void LuxTax(World w, double[] taken)
     {

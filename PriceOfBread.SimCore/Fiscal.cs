@@ -33,7 +33,7 @@ public static class Fiscal
         double paidInc = 0, paidProg = 0, paidPoll = 0, paidLand = 0;
         var tithePayers = new List<Pop>(); var titheClaim = new List<double>();
         List<(int Pi, double V)>? landSales = null;
-        double[]? luxTaken = Instruments.On ? new double[pops.Count] : null;   // 計器 lux_s：層ごとに実際に取った額
+        double[]? luxTaken = Instruments.LuxTaxBuffer(pops.Count);   // 計器 lux_s：層ごとに実際に取った額
         for (int pi = 0; pi < pops.Count; pi++)
         {
             var p = pops[pi]; if (p.IsCriminal) continue;

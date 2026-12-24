@@ -17,7 +17,7 @@ MU = [
  ('M3 建設を引かない', T('1_', '4_'), [(E, BEF, BEF.replace('sc.LuxCon[ip] + gap', '0'))]),
  ('M4 予算で切った後だけ引く', T('9_'), [(E, BEF, BEF.replace(' + gap', ''))]),
  ('M5 港を引かない', T('8_'), [(E, BEF, BEF.replace('t, h,', 't, 0,'))]),
- ('M6 港を四半期の額で引く', T('8_'), [(E, 'region.Pops[region.InvestorPopIndex], coef) / Calendar.MonthsPerQuarter', 'region.Pops[region.InvestorPopIndex], coef)')]),
+ ('M6 港を四半期の額で引く', T('8_'), [(E, 'Calendar.PerQuarterToPerMonth(MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef))', 'MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef)')]),
  ('M7 届いた割合を読まない', T('10_'), [(E, '* region.Markets[g].Price * region.Markets[g].LastRation.Value;', '* region.Markets[g].Price;')]),
  ('M8 持ち越しを引かない', T('11_'), [(E, 'Math.Max(0, q * construction - (conCarryApplied?[g] ?? 0))', '(q * construction)')]),
  ('M9 借りをもう 1 度引く', T('12と13_'), [(E, EE, 'double e = p.LastEarnedPerMonth.Value - p.Debt.Value,')]),

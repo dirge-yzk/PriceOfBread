@@ -2669,7 +2669,7 @@ public static class EconomyStep
         }
         // 港の月割：港を払う四半期の末と同じ門と額（多国の世界だけが港を払う）
         double portMonth = world is not null && !world.StepsDiplomacy && region.IsPort && MultiNationSim.PortInvestorGate(world, region, coef, warmFrozen)
-            ? MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef) / Calendar.MonthsPerQuarter : 0;
+            ? Calendar.PerQuarterToPerMonth(MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef)) : 0;
         for (int ip = 0; ip < npop; ip++)
         {
             var p = region.Pops[ip];
