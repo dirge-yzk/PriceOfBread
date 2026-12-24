@@ -337,10 +337,24 @@ public partial class GameViewModel : ViewModelBase
         if (whole > 0)
         {
             _daysSinceStep -= whole;
-            if (!AdvanceDays(whole)) return;   // 日を進める本体は撮影の口（StepDaysForShot）と共有
+            if (!AdvanceTickDays(whole)) return;
         }
         UpdateDate();           // 毎tick 日付を進める（経過日だけ安く更新＝UIスレッドを塞がず入力が通る）
         FlushPending();         // 報せの配達は毎日判定（遠い事件ほど遅れて到着＝距離分のラグ）
+    }
+
+    /// <summary>1 回の tick で溜まった日の束（暦 _simDays には足し終えている）を、四半期の末で切って進める＝四半期の末の窓が出た日で止まる。窓が開いたら残りの日は捨て、暦も世界と同じ日へ戻す。画面の VM を付け直したら false。</summary>
+    private bool AdvanceTickDays(int whole)
+    {
+        _simDays -= whole;
+        while (whole > 0)
+        {
+            int days = System.Math.Min(whole, Calendar.DaysPerQuarter - _dayInQuarterUI);
+            _simDays += days; whole -= days;
+            if (!AdvanceDays(days)) return false;   // 日を進める本体は撮影の口（StepDaysForShot）と共有
+            if (AnyPopupOpen) break;
+        }
+        return true;
     }
 
     /// <summary>whole 日ぶん世界を進め、月・四半期の境界で遊ぶ時と同じ画面の更新を走らせる（OnTick と撮影 StepDaysForShot の共通の本体）。画面の VM を付け直す必要が出たら false。</summary>

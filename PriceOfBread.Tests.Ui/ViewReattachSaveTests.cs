@@ -533,4 +533,27 @@ public class ViewReattachSaveTests
         Assert.NotNull(r);
         Assert.True(b.SameAs(r!));
     }
+
+    [Fact]
+    public void DayBundle_StopsAtQuarterEndWhenAWindowOpens_AndCalendarFollowsTheWorld()
+    {
+        var (_, vm, _, me, fr, _) = PlayerBoard();
+        try
+        {
+            void Tick(int days) { SetField(vm, "_simDays", Field<double>(vm, "_simDays") + days); Assert.True((bool)Call(vm, "AdvanceTickDays", days)); }
+            Tick(85);
+            Assert.Equal(85, Field<int>(vm, "_dayInQuarterUI"));
+            me.PendingWar = fr;
+            Tick(20);
+            Assert.True(vm.WarPopupOpen);
+            Assert.Equal(0, Field<int>(vm, "_dayInQuarterUI"));   // 四半期の末で止まる
+            Assert.Equal(90.0, Field<double>(vm, "_simDays"));    // 暦も世界と同じ日
+            vm.WarAcceptCommand.Execute(null);
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(vm)!);
+            Tick(100);                                             // 窓が無ければ四半期をまたいで全部進む
+            Assert.Equal(190.0, Field<double>(vm, "_simDays"));
+            Assert.Equal(10, Field<int>(vm, "_dayInQuarterUI"));
+        }
+        finally { vm.Shutdown(); }
+    }
 }
