@@ -285,9 +285,9 @@ public class DormantIdentityTests
         "DomesticServiceMarketRation",   // (1507) c166fb：sb (433) の焼き込み＝家事奉仕は常に役務の優先配分の外（比例の配給）・満足度の重みは 0（EconomyStep.Run・番人 DomesticServiceRationTests）
         "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）
         "MoTrendInitNeedsGdp",   // (1507) c166fb：mt (972) の焼き込み＝World.UpdatePriceLevel は実質 GDP が正の四半期にだけ M/Y の趨勢の基準を置く（計器 pinit_s の旗の列も消した・番人 MoTrendInitTests）
-        "RailProcureNational",   // (1493) c163pn：rp (1407) の焼き込み＝Transport.BuyPaired は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。旧の試験の口 Transport.ProcureNational も消した（番人 RailProcureNationalTests）
+        "RailProcureNational",   // (1493) c163pn：rp (1407) の焼き込み＝Transport.BuyRail は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSources と ProcureNationalFrom）。旧の試験の口 Transport.ProcureNational も消した（番人 RailProcureNationalTests）
         "ForcedExitToEmptyRecruitPop",   // (1490) c162sx：sx (1480) の焼き込み＝Meritocracy.RouteViaPool の forced の残りは、全ての階級に候補が無ければ徴募の階級 A の POP（無ければ B）へ必ず開く（番人 ForcedExitEmptyPopSxTests）
-        "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝Transport.BuyToward の州の線路の枝は必ず対で買う（財ごとの道は船と RailByRegion 0 の線路だけ・番人 RailPairedBuyTests）
+        "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝州の線路は Transport.BuyRail が必ず対で買う（財ごとに買う道は船の BuyToward だけ・番人 RailPairedBuyTests）
         "RailBuyGateWorld",   // (1485) c161tb：lg (1457) の焼き込み＝Transport.RailBuyGate の自国の発見で読む枝と旗を消した（門は世界の発見の和・番人 RailBuyGateWorldTests）
         "ImmigrationPrefReadsRoomCap", "ImmigrationLawTarget",   // (1471) c159ml：mp (1449)・sl (1458) の焼き込み＝SelfPlay の移民制限法の旧の枝（流入×(1＋失業)・今の法＋1）と旗を削除。計画の流入は常に書く。番人は ImmigrationPrefRoomCapTests・ImmigrationLawTargetTests
         "PolicyRateFxWeight",   // (1464) c158fb：fx (1450) の焼き込み＝為替の目標の偏りの政策金利の項（(1450) で既定 0.0）と欄を削除（±0.0 の項＝恒等・番人は FxPolicyRateTests の T1・長い道の番人は CapitalReturnPolicyRateTests）

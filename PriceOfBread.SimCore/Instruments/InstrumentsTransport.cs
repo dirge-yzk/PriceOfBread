@@ -511,8 +511,8 @@ public static partial class Instruments
             if (stockBefore <= 1e-9 || priceBefore <= 1e-9) a.ProcStockZero++;
             else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない月
         }
-        /// <summary>(1414) 国の中の買いの前（州×財）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
-        /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
+        /// <summary>(1414) 国の中の買いの前（州×財×回＝BuyRail は 1 か月に何回も呼ぶ）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
+        /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、回ごとに計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
         internal void NatPre(World w, Region r, int gi, double want, Pop investor)
         {
             var a = RailOf(r);
