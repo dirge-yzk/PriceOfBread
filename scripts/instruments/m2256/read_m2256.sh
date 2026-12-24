@@ -1,3 +1,4 @@
+# (2256) 採った後に既定を基線 m2256 へ直した（NGB＝ng2256_20261225:m2256M・RMD＝measurements/m2256_20261225〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2256/base_ins・S11 の基準の生は D:/PoB_work/keep_2256/a11・S11 の表の名簿は measurements/m2256_20261225/s11_tables.txt）。どちらも同じ木 35d843d6d＝次の回は RMD を渡さなくてよい。段 na_first はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（窓が装甲艦の開く種の数を見るので検診で役に立つ）。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2256) 合流（波349）の読み手（m2251/read_m2251.sh の写し・この回の M は m2251 の既定で回す＝RMD は渡さない・S11 は RMD=measurements/m2246_20261224 と BASE＝D:/PoB_work/keep_2246/a11）。変えた所：前の線の段 sc_read・sc_first を CHECKUP=1 の並びへ移し、この回の段 na_first（m2256/first_na.py＝c349na の台本の写し。陸の力を q〜q−3 までさかのぼって引き、読めない種の数を 1 行足した）を足した。ed の門（W1・W2）は種 1〜20 をまとめて m2256/ed_w12.py で 1 回だけ・全長の読みは arms13_eduin_read.py（読み手の外）。焼き込んだ旗を 0 にして回す行は無い。
 # (2251) 採った後に既定を基線 m2251 へ直した（NGB＝ng2251_20261224:m2251M・RMD＝measurements/m2251_20261224〔readM〕・M の基準の生は D:/PoB_work/keep_2251/base_ins・木 5e8401b5f）。S11 を回す時は RMD=measurements/m2246_20261224（readS11）と BASE＝D:/PoB_work/keep_2246/a11（m2246 の軌道・木 93cf75608。artfam_s は無い）を渡し、表の名簿は measurements/m2251_20261224/s11_tables.txt（120）を使う。段 sc_read・sc_first はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す。基準の成績表は名だけ（measurements/ を付けない）で渡す。
 # (2251) 合流（波348）の読み手（m2246/read_m2246.sh の写し・この回の M は m2246 の既定で回す＝RMD は渡さない・S11 は回さない＝BASE10=1）。変えた所：前の挙動の線の段 lx_read・lx_pool・lt_read・lt_port・ldlt を CHECKUP=1 の並びへ移し、この回の挙動の線の記録の段 sc_read（c348sc/read_sc.py＝腕の側。清算の払いの行番号は腕の木の BilateralMarket.cs から引く＝基準の側は measurements/m2248_20261224_read_base_M.txt）と sc_first（m2251/sc_first.py＝種ごとに基準と最初に違う所・全表の一致の数・途中で建った国の 2 回目の締めの為替の前後）を並びの頭へ足した。どちらも門ではない（門は単体の試験）。焼き込んだ旗を 0 にして回す行は無い。
@@ -203,8 +204,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2251_20261224:m2251M}
-RMD=${RMD:-measurements/m2251_20261224}
+NGB=${NGB:-ng2256_20261225:m2256M}
+RMD=${RMD:-measurements/m2256_20261225}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
