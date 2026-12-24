@@ -1,0 +1,62 @@
+突然変異	予言の赤の門	見た赤の門	予言どおりか	赤の件数	件数の行
+m0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    16、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m1 層ごとに必要まで数えるのをやめる	G3	G3	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m2 必要の無い月の守りを外す	G5	G5	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m3 棚の足りなさを読まない	G4	G4	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+m4 注文に対する率へ戻す	G1 G2 G3 G5	G1 G2 G3 G5	はい	4	失敗!   -失敗:     4、合格:    12、スキップ:     0、合計:    16、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+m5 教育の留めを 1.4 へ戻す（エンジン）	G6 G7	G6 G7	はい	3	失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m6 取り置きだけ旧の留め	G7	G7	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m7 教育は値段を読まない	G6	G6	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m8 計器の教育の留めを 1.4 へ戻す	G9	G9	はい	1	失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m9 教育の 1 を全ての財へ広げる	G3 G8	G3 G8	はい	5	失敗!   -失敗:     5、合格:    11、スキップ:     0、合計:    16、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mold 着手前の SimCore（何もしない実装）	G1 G2 G3 G5 G6 G7 G9	G1 G2 G3 G5 G6 G7 G9	はい	8	失敗!   -失敗:     8、合格:     8、スキップ:     0、合計:    16、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## m0 対照（字を変えない）
+
+## m1 層ごとに必要まで数えるのをやめる
+富む層の買い過ぎは買えない層の足りなさを埋めない｜石鹸の充足：手の数 0.25・実際 0.625 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m2 必要の無い月の守りを外す
+家計の必要が0の月は0で前の財の値を読まない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1
+
+## m3 棚の足りなさを読まない
+棚が足りない月は届いた分だけ｜必要 8 に在庫 2：手の数 0.25・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut2\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m4 注文に対する率へ戻す
+予算で必要の1割しか買えない石鹸の充足は1割｜石鹸の充足：手の数 0.1・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+値段が高くて買い控えた分も充足に数えない｜値段が参照の 8 倍：手の数 0.2871745887492588・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+家計の必要が0の月は0で前の財の値を読まない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1
+富む層の買い過ぎは買えない層の足りなさを埋めない｜石鹸の充足：手の数 0.25・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m5 教育の留めを 1.4 へ戻す（エンジン）
+授業の取り置きも全員が通う量まで｜医療の量：手の数 1・実際 0 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut1\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+授業の注文は全員が通う量まで(price: 0.125, factor: 1)｜授業の注文：手の数 60・実際 84 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut1\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+授業の注文は全員が通う量まで(price: 0.90000000000000002, factor: 1)｜授業の注文：手の数 60・実際 65.27655749073179 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut1\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m6 取り置きだけ旧の留め
+授業の取り置きも全員が通う量まで｜医療の量：手の数 1・実際 0 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m7 教育は値段を読まない
+授業の注文は全員が通う量まで(price: 2, factor: 0.57434917749851699)｜授業の注文：手の数 34.46095064991102・実際 60 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut2\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+
+## m8 計器の教育の留めを 1.4 へ戻す
+盤1_弾力は縛られた行1_縛られない非食は財の弾力_留めに当たる行は0_食は混ざりの微分｜安い授業の行の弾力の重み：期待 0・実際 8.96 スタック トレース: at PriceOfBread.Tests.InstrumentsPriceelasTests.Is(Double want, Double got, String what, Double tol) in D:\PoB_work\wt_c350bb_mut1\PriceOfBread.Tests\InstrumentsPriceelasTests.cs:line 16
+
+## m9 教育の 1 を全ての財へ広げる
+ほかの財の因子は変わらない(good: 64, perHead: 0.080000000000000002, elasticity: 0.59999999999999998, price: 0.125, factor: 2.5)｜注文：手の数 200・実際 80 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+ほかの財の因子は変わらない(good: 64, perHead: 0.080000000000000002, elasticity: 0.59999999999999998, price: 0.90000000000000002, factor: 1.0652572394602029)｜注文：手の数 85.22057915681623・実際 80 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+ほかの財の因子は変わらない(good: 86, perHead: 0.050000000000000003, elasticity: 0.80000000000000004, price: 0.125, factor: 1.3999999999999999)｜注文：手の数 70・実際 50 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+ほかの財の因子は変わらない(good: 86, perHead: 0.050000000000000003, elasticity: 0.80000000000000004, price: 0.90000000000000002, factor: 1.0879426248455299)｜注文：手の数 54.3971312422765・実際 50 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+富む層の買い過ぎは買えない層の足りなさを埋めない｜前提が崩れた：富む層が必要を超えて買っていない スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.富む層の買い過ぎは買えない層の足りなさを埋めない() in D:\PoB_work\wt_c350bb_mut3\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 66
+
+## mold 着手前の SimCore（何もしない実装）
+予算で必要の1割しか買えない石鹸の充足は1割｜石鹸の充足：手の数 0.1・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+値段が高くて買い控えた分も充足に数えない｜値段が参照の 8 倍：手の数 0.2871745887492588・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+家計の必要が0の月は0で前の財の値を読まない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1
+富む層の買い過ぎは買えない層の足りなさを埋めない｜石鹸の充足：手の数 0.25・実際 1 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+授業の取り置きも全員が通う量まで｜医療の量：手の数 1・実際 0 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+授業の注文は全員が通う量まで(price: 0.125, factor: 1)｜授業の注文：手の数 60・実際 84 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+授業の注文は全員が通う量まで(price: 0.90000000000000002, factor: 1)｜授業の注文：手の数 60・実際 65.27655749073179 スタック トレース: at PriceOfBread.Tests.HouseholdBuyBaseTests.Near(Double want, Double got, String what) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\HouseholdBuyBaseTests.cs:line 38
+盤1_弾力は縛られた行1_縛られない非食は財の弾力_留めに当たる行は0_食は混ざりの微分｜安い授業の行の弾力の重み：期待 0・実際 8.96 スタック トレース: at PriceOfBread.Tests.InstrumentsPriceelasTests.Is(Double want, Double got, String what, Double tol) in D:\PoB_work\wt_c350bb_mut_old\PriceOfBread.Tests\InstrumentsPriceelasTests.cs:line 16
+

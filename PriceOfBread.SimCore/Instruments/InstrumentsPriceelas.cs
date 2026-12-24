@@ -102,7 +102,7 @@ public static partial class Instruments
         int g = gd.Id, o = g * PeLen; double val = demand * buyerPrice;
         if ((uint)pIdx < (uint)a.Bring.Length) a.Bring[pIdx] += val;
         bool bound = demand < desired - 1e-12;
-        double elasEff = food ? 0.0 : gd.Elasticity, elasMax = gd.Tier == GoodTier.Daily ? c.DemandElasticityMaxDaily : c.PriceFactorMax;
+        double elasEff = food ? 0.0 : gd.Elasticity, elasMax = g == Catalog.EducationId ? 1.0 : gd.Tier == GoodTier.Daily ? c.DemandElasticityMaxDaily : c.PriceFactorMax;   // (2258) 授業は必要（全員が通う量）を超えて買わない＝因子は 1 まで
         double self = food ? 1.0 : DetMath.Pow(gd.RefPrice / buyerPrice, elasEff);
         double fe = food && (uint)(pIdx * a.Gc + g) < (uint)a.FoodEps.Length ? a.FoodEps[pIdx * a.Gc + g] : 0.0;
         bool noT = food && !bound && double.IsNaN(fe);
