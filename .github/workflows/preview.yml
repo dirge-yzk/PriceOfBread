@@ -1,0 +1,344 @@
+# 13 回目の腕（3 本）。base＝main の 313ecfa3c（基線 m2246・計器も足していない）／badclaims＝人の居ない口座は、相続の前に荷の代金を取り置く／eduin＝受けた教育の中身を、開幕の教育法の値で始める／ferro＝鉄筋コンクリートの発見を、建造物の値段で測る。3 本は互いに独立で、どれも base と比べる。どれも〈AI の推奨・確認待ち〉。
+# 予言と線は走りの前に固定した物（D:/PoB_work/spare_1205/ の root1224_badclaims.md §9〜§12・root1224_constmon.md §9・root1224_undiscovered.md §7 と §7-3）。読みは D:/PoB_work/preview_1223/arms13_read.py。
+# 先に枝 arms13/base・arms13/badclaims・arms13/eduin・arms13/ferro を push してから pv/arms13 を push する（sha を直に取り出すため）。.github は枝 pv/arms13 にだけ置く。
+# 走る長さ：badclaims と eduin は 524 四半期、base と ferro は全長 668（鉄筋コンクリートの線は 1930・1950 年を読む）。eduin は線が種 1〜20 で固定なので種 11〜20 の組を足す。badclaims は base の種ごとの出力が要るので、同じ機械で base を先に回す。
+# 試験：3 本の枝の全試験（8 組ずつ・FullLength の 4 本を除く）も同時に回す。採否の門ではない＝採否は手元の合流で決める。結果は同じ名の pv-out/ の枝に置く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: badclaims, sha: fb9936c058a17c0e5f17c0e71a3668286efc78c6, first: 313ecfa3c5d0c837db152996dc53248c275e5df6}
+          - {name: base, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, first: ""}
+          - {name: ferro, sha: 45dac2bd3cc53028a110042d94d3312b8f45d63c, first: ""}
+          - {name: eduin, sha: ed73960ba0b493f983a235ff9d8f60377f5e9116, first: ""}
+          - {name: base_11, sha: 313ecfa3c5d0c837db152996dc53248c275e5df6, first: ""}
+          - {name: eduin_11, sha: ed73960ba0b493f983a235ff9d8f60377f5e9116, first: ""}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: arm
+      - uses: actions/checkout@v4
+        if: matrix.first != ''
+        with:
+          ref: ${{ matrix.first }}
+          path: first
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          W=$PWD; mkdir -p res tool; sudo rm -rf /usr/local/lib/android /opt/ghc || true   # 使わない道具を消して場所を空ける（この機械は使い捨て）
+          cat > tool/anom.py <<'ANOM_PY'
+          # 報告に、異常の中身を 1 行ずつ出す（数だけの報告に足す・世界は変えない）。python3 anom.py <SelfPlay.cs>
+          import sys
+          p = sys.argv[1]; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1
+          open(p, 'wb').write(b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");').encode('utf-8'))
+          ANOM_PY
+          cat > tool/world.py <<'WORLD_PY'
+          # どの腕も同じ形の小さい表：種×年×組（清・8国・外・世界）の実質 GDP（nation_s の四半期の平均）・人口・飢えの死（popyear_s・年の和・千人）。読むだけ。python3 world.py <表の置き場> <出力>
+          import collections, glob, math, re, sys
+          N8 = 'イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split(); G = lambda n: '清' if n == '清' else '8国' if n in N8 else '外'
+          def rows(p, cols):
+              with open(p, encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\n').split('\t'); ix = [h.index(c) for c in cols]
+                  for l in f: x = l.rstrip('\n').split('\t'); yield [x[i] for i in ix]
+          D = collections.defaultdict(lambda: [0.0, 0.0, 0.0]); Q = collections.defaultdict(set); bad = 0
+          for p in sorted(glob.glob(f'{sys.argv[1]}/nation_s*.tsv')):
+              s = int(re.search(r'_s(\d+)\.tsv$', p)[1])
+              for q, y, n, g, k in rows(p, ('quarter', 'year', 'nation', 'realGdpPerYear', 'populationK')):
+                  g, k = float(g), float(k); y = int(y); Q[s, y].add(q)
+                  if not (math.isfinite(g) and math.isfinite(k)): bad += 1; continue
+                  for c in (G(n), '世界'): D[s, y, c][0] += g; D[s, y, c][1] += k
+              for y, n, d in rows(p.replace('nation_s', 'popyear_s'), ('year', 'nation', 'deathsFamineK')):
+                  for c in (G(n), '世界'): D[s, int(y), c][2] += float(d)
+          with open(sys.argv[2], 'w', encoding='utf-8', newline='\n') as f:
+              f.write(f's\ty\tgroup\trealGdp\tpopK\tdeathsFamineK\tquarters\t# 非有限の行 {bad}\n')
+              for (s, y, c), v in sorted(D.items()): m = len(Q[s, y]) or 1; f.write(f'{s}\t{y}\t{c}\t{v[0] / m!r}\t{v[1] / m!r}\t{v[2]!r}\t{len(Q[s, y])}\n')
+          WORLD_PY
+          cat > tool/cut.py <<'CUT_PY'
+          # 読みの台本が使う行だけを、値を変えずに写す。python3 cut.py ferro|q523 <元> <先>　ferro＝鉄筋コンクリートの線の 5 表・q523＝1914 年の最初の四半期（通し番号 523）までの行
+          import glob, os, sys
+          M, A, B = sys.argv[1:4]; os.makedirs(B, exist_ok=True); YS = ('1913', '1930', '1950')
+          K = {'disc': lambda g: g('kind') == 'E', 'recipeout': lambda g: g('year') in YS and g('good') in ('建造物', '住居'), 'nationgood': lambda g: g('year') in YS and g('good') in ('セメント', '鋼', '建造物'), 'popyear': lambda g: True, 'stock': lambda g: g('year') in YS}
+          if M == 'q523': K = {t: (lambda g: int(g('quarter')) <= 523) for t in ('crownpc', 'reform', 'nation')}
+          for t, k in K.items():
+              P = glob.glob(f'{A}/{t}_s*.tsv'); assert P, t
+              for p in P:
+                  with open(p, encoding='utf-8-sig') as f, open(f'{B}/{os.path.basename(p)}', 'w', encoding='utf-8', newline='\n') as o:
+                      l = f.readline(); o.write(l); h = {c: i for i, c in enumerate(l.rstrip('\n').split('\t'))}
+                      for l in f:
+                          x = l.rstrip('\n').split('\t')
+                          if k(lambda c: x[h[c]]): o.write(l)
+          CUT_PY
+          cat > tool/pick.py <<'PICK_PY'
+          # 走りの機械の上で、要る列と要る年だけの小さい表に切る（読みの台本はそのまま読める）。python3 pick.py <表の置き場> <出し先>
+          import glob, os, sys
+          C = {'crownpc_s': 'quarter year nation polityCode mobilizationIndex nationUid regimeEventFlag', 'reform_s': 'quarter year nation literacyShare', 'nation_s': 'quarter year nation totalPopulationK realGdpPerYear civilWarMonths'}
+          Y = {1791, 1800, 1810, 1820, 1830, 1850, 1913}; os.makedirs(sys.argv[2], exist_ok=True)
+          for t, c in C.items():
+              for p in sorted(glob.glob(f'{sys.argv[1]}/{t}*.tsv')):
+                  first = set(); seen = set()
+                  with open(p, encoding='utf-8-sig') as f, open(f'{sys.argv[2]}/{os.path.basename(p)}', 'w', encoding='utf-8', newline='\n') as g:
+                      h = f.readline().rstrip('\n').split('\t'); ix = [h.index(x) for x in c.split()]; g.write('\t'.join(c.split()) + '\n')
+                      for l in f:
+                          x = l.rstrip('\n').split('\t'); y = int(x[1])
+                          keep = y in Y
+                          if t == 'crownpc_s':   # 初めの行（政体の始まり）と、国ごとの初めての立憲王政の行も残す
+                              n = x[ix[2]]; k = x[ix[3]] == '3' and n not in first; keep = keep or k or x[0] == '0'
+                              if k: first.add(n)
+                              keep = keep or x[ix[5]] not in seen or x[ix[6]] == '1'; seen.add(x[ix[5]])   # 国の生まれと政変の印の行
+                          if t == 'nation_s': keep = keep or x[ix[5]] not in ('0', 'nan', '')   # 内戦の行
+                          if keep: g.write('\t'.join(x[i] for i in ix) + '\n')
+          PICK_PY
+          cat > tool/recount.py <<'RECOUNT_PY'
+          # 予言の土台の数え直しと、腕の読みの元の数。python -I -X utf8 recount.py 表の置き場 種 出力 [base の同じ種の出力]  （1783〜1913 年・6 つの表 merch・cearn・cpop・popclose・lux・mintcap を読むだけ）
+          # 出力は 1 行 1 組の tsv（先頭が種類）。額は国の通貨のまま＝国をまたいだ和は割りだけに使う。商人 0 人＝merch の merchantK ≦1e-9。
+          import sys, os, math, collections
+          B, s, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+          # 開幕の組は base の最初の行で決め、州の名で追う（州の名は世界で 1 つ。持ち主の国が替わっても同じ土地）。直した腕は最初の四半期のうちに借りを返し切る州が在り、自分の行で決めると顔ぶれが減る＝腕には 4 つ目の引数で base の出力を渡す
+          OPEN = {l.split('\t|\t')[0].split('\t')[2] for l in open(sys.argv[4], encoding='utf-8') if l.startswith('D0\t')} if len(sys.argv) > 4 else None
+          # base で商人 0 人だった州×期（z<種>.tsv）。base の回が書き、腕の回が読む＝顔ぶれが腕で変わらない組
+          Zp = lambda o: os.path.join(os.path.dirname(o) or '.', 'z' + os.path.basename(o)[1:])
+          ZB = {tuple(l.rstrip('\n').split('\t')) for l in open(Zp(sys.argv[4]), encoding='utf-8')} if len(sys.argv) > 4 else None
+          def rd(n, cols):
+              with open(f'{B}/{n}_s{s}.tsv', encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\n').split('\t'); ix = [h.index(c) for c in cols]; m = max(ix) + 1; y = h.index('year')
+                  for l in f:
+                      v = l.rstrip('\n').split('\t', m)
+                      if int(v[y]) > 1913: break
+                      yield [v[i] for i in ix]
+          def F(x):
+              try: v = float(x)
+              except ValueError: return 0.0
+              return v if v == v else 0.0
+          P = lambda y: 0 if y <= 1783 else 1 if y <= 1850 else 2 if y <= 1882 else 3
+          D = collections.defaultdict(lambda: [0.0] * 12)
+          M = {}; first = {}; q0 = None; prev = {}; plb = {}; ent = {}; Z = set()
+          for q, y, n, r, mk, e, d, lb, pin in rd('merch', ['quarter', 'year', 'nation', 'region', 'merchantK', 'emptyMerchantEarnedPerMonth', 'merchantDebt', 'lockBOpen', 'merchPettyIn']):
+              q = int(q); k = float(mk); q0 = q if q0 is None else q0
+              g = 0 if k <= 1e-9 else 1 if k < 1e-3 else 2 if k < .03 else 3 if k < 1 else 4
+              M[q, n, r] = (g, F(e), F(d))
+              pz = P(int(y))
+              if g == 0: Z.add((str(q), r)); a = D['ZERO', pz]; a[0] += 1; a[1] += F(lb) > 0; a[2] += F(e) > 0; a[3] += F(lb) > 0 and F(pin) > 0   # 商人 0 人の州×期（社会移動の直前の盤面）・うち出し手の蓄えの門が開く・返す前の稼ぎが正・門が開いてその期の社会移動で商人が入った
+              if prev.get(r) == 0: a = D['ENTRY', pz]; a[0] += 1; a[1] += g > 0; a[2] += plb.get(r, 0) * (g > 0)   # 前の期に 0 人だった州・うち今の期に商人が居る・うち前の期に小営業の口で入った
+              prev[r] = g; plb[r] = F(pin) > 0
+              if g > 0: ent.setdefault(r, q)
+              if q == q0 and (r in OPEN if OPEN is not None else g == 0 and F(d) > 0): first[r] = 1   # 開幕の組＝最初の行で商人 0 人・借りが正（両方の腕で同じ土地を追う）
+          fix = ZB if ZB is not None else Z
+          D['ENTER',][0:4] = [len(first), sum(min(ent.get(r, 268), 268) for r in first), sum(ent.get(r, 999) < 40 for r in first), sum(ent.get(r, 999) < 268 for r in first)]   # 開幕の組：州の数・商人が初めて入った期の和（1850 年の末＝268 で打ち切り）・40 期までに入った州・1850 年までに入った州
+          for (q, n, r), (g, e, d) in M.items():
+              if (str(q), r) in fix: a = D['ZFIX', P(1783 + (q - q0) // 4)]; a[0] += 1; a[1] += g == 0
+          old = {}
+          for q, y, n, r, t, k, sv, mv, due, im, st, bb, bd in rd('cearn', ['quarter', 'year', 'nation', 'region', 'tier', 'popK', 'savings', 'estateMovedPerQuarter', 'estateDuePerQuarter', 'importPaidPerQuarter', 'estateDebtSettledPerQuarter', 'billBlockedClearings', 'billBlockedDustClearings']):
+              q = int(q); y = int(y); p = P(y); m = M.get((q, n, r))
+              if m is None: D['NOMERCH', p][0] += 1; continue
+              g, e, d = m; k = F(k); im = F(im); mv = F(mv); b3 = F(bb) >= 3; st = F(st)
+              a = D['BAND', p, 'Core' if t == 'Core' else 'Col', g]; a[0] += 1; a[1] += im > 0; a[2] += b3; a[3] += d > 0; a[4] += e > 0; a[5] += F(bd); a[6] += F(bb)
+              if g == 0 and d > 0:   # 錠＝借りが正で、直前の 4 四半期に 1 度も返していない
+                  L = old.setdefault((n, r), []); L.append(st > 0); lock = len(L) >= 4 and not any(L[-4:]); D['LOCK', p][1] += lock; D['LOCK', p][2] += d; D['LOCK', p][3] += e
+              else: old.pop((n, r), None)
+              if g == 0: D['LOCK', p][0] += 1
+              a = D['IMP', p, n]; i = 0 if g == 0 else 4 if t == 'Core' else 2; a[i] += k; a[i + 1] += im
+              if r in first: a[6] += k; a[7] += im
+              a = D['SAV', p, n]; a[0] += F(sv); a[1] += min(e, d) if g == 0 else 0; a[2] += 1
+              if r in first:
+                  a = D['OPENQ', q] if q - q0 < 40 else D['OPENY', y]; a[0] += 1; a[1] += k; a[2] += mv; a[3] += im; a[4] += st; a[5] += d; a[6] += e; a[7] += g == 0; a[8] += im > 0
+                  a = D['OPENN', p, n]; a[0] += 1; a[1] += k; a[2] += mv; a[3] += im
+              if q == q0 and r in first: D['D0', n, r][0:4] = [k, d, e, F(due)]
+          for q, y, n, r, cn, k, ss, eo, ei, d, ff in rd('cpop', ['quarter', 'year', 'nation', 'region', 'className', 'popK', 'savingsStart', 'estateOutPerQuarter', 'estateInPerQuarter', 'debt', 'foodFill']):
+              q = int(q); y = int(y); p = P(y); m = M.get((q, n, r))
+              if m is None: continue
+              if '商' in cn and q == q0 and r in first: D['D0', n, r][4:7] = [F(ss), F(eo), F(d)]
+              if '農' in cn:
+                  k = F(k); f = float(ff) if ff not in ('-', '', 'nan') else math.nan
+                  if k > 0 and f == f:
+                      for key in ([('FOOD', p, m[0] == 0)] + ([('FOODOPEN', p)] if r in first else []) + ([('FOODQ', q)] if r in first and q - q0 < 40 else [])):
+                          a = D[key]; a[0] += k; a[1] += k * (f < 0.9); a[2] += k * f
+          for q, y, n, r, k0, k, dn, df in rd('popclose', ['quarter', 'year', 'nation', 'region', 'prevPopulationK', 'populationK', 'deathsNormalK', 'deathsFamineK']):
+              q = int(q); p = P(int(y)); m = M.get((q, n, r)); k0 = F(k0); df = F(df)
+              cl = '清' if n == '清' else '他'
+              a = D['DEATH', p, cl]; a[0] += k0; a[1] += df; a[2] += F(dn)
+              if m and m[0] == 0: a = D['DEATH', p, '商人0']; a[0] += k0; a[1] += df; a[2] += F(dn)
+              if (str(q), r) in fix: a = D['DEATH', p, 'base で商人0']; a[0] += k0; a[1] += df; a[2] += F(dn)
+              if r in first:
+                  a = D['DEATH', p, '開幕の組']; a[0] += k0; a[1] += df; a[2] += F(dn)
+                  if q - q0 < 40: a = D['DEATHQ', q]; a[0] += k0; a[1] += df; a[2] += F(dn)
+          # 貸しの和（銀行の家計の与信）と借りの和（全ての層）の差。国の一覧に挙げた国だけ。表は 10 桁なので 5e-10 までは印字の端数
+          L = collections.defaultdict(float)
+          for q, y, n, b in rd('lux', ['quarter', 'year', 'nation', 'billLeftEnd']): L[q, n] += float(b)
+          a = D['LOAN',]
+          for q, y, n, b in rd('mintcap', ['q', 'year', 'nation', 'loansHousehold']):
+              if (q, n) in L: x = float(b); z = abs(x - L[q, n]) / max(1.0, abs(x)); a[0] += 1; a[1] = max(a[1], z if z == z else math.inf); a[2] += not z <= 1e-8
+          if ZB is None:
+              with open(Zp(OUT), 'w', encoding='utf-8', newline='\n') as f: f.writelines(f'{q}\t{r}\n' for q, r in sorted(Z))
+          with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+              for k in sorted(D, key=str): f.write('\t'.join([str(x) for x in k] + ['|'] + [f'{x:.10g}' for x in D[k]]) + '\n')
+          print('済', s, 'q0', q0, '開幕の組', len(first))
+          RECOUNT_PY
+          cat > tool/gdp.py <<'GDP_PY'
+          # 線 C の元：国の実質 GDP（nation_s の realGdpPerYear・四半期の末の年率）を清と残りの国で足す。python -I -X utf8 gdp.py 表の置き場 種 出力
+          import sys
+          B, s, OUT = sys.argv[1:4]; T = {}
+          with open(f'{B}/nation_s{s}.tsv', encoding='utf-8-sig') as f:
+              h = f.readline().rstrip('\n').split('\t'); g, y, n = (h.index(c) for c in ('realGdpPerYear', 'year', 'nation'))
+              for l in f:
+                  v = l.rstrip('\n').split('\t')
+                  if int(v[y]) > 1913: break
+                  if int(v[y]) < 1784: continue
+                  x = float(v[g]); k = '清' if v[n] == '清' else '他'
+                  if x == x: T[k] = T.get(k, 0) + x; T[k + v[y]] = T.get(k + v[y], 0) + x
+          with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+              for k in sorted(T): f.write(f'{k}\t{T[k]:.10g}\n')
+          GDP_PY
+          one() {   # one <名> <木> <四半期> <種の頭> <表> <国>：組み立て→10 種→共通の小さい表と州の空洞化。生は ins に残す
+            local n=$1 d=$2 q=$3 s0=$4 t=$5 na=$6 rc=0 t0
+            python3 tool/anom.py "$d/PriceOfBread.SimCore/SelfPlay.cs" || { echo "報告の書き換えが当たらない" > res/${n}_error.txt; return 0; }
+            (cd "$d" && dotnet build PriceOfBread.Runner -c Release -v q) > build.txt 2>&1 || { tail -30 build.txt > res/${n}_error.txt; return 0; }
+            rm -rf ins; mkdir ins; t0=$(date +%s)
+            (cd "$d/PriceOfBread.Runner" && POB_INSTRUMENTS=$W/ins POB_INSTRUMENTS_NATIONS="$na" POB_INSTRUMENTS_TABLES="$t" dotnet run -c Release --no-build -- selfplay-batch 10 - 4 $s0 $q) > res/${n}_b.txt 2> err.txt || rc=$?
+            { echo "rc=$rc sec=$(($(date +%s)-t0)) q=$q s0=$s0 head=$(git -C "$d" rev-parse HEAD)"; echo "seeds=$(ls ins | grep -c '^nation_s') files=$(ls ins | wc -l) MB=$(du -sm ins | cut -f1) $(df -h . | tail -1)"; tail -5 err.txt; } > res/${n}_info.txt
+            python3 tool/world.py ins res/${n}_w.tsv || echo "世界の小さい表が書けない" >> res/${n}_error.txt
+            python3 "$d/scripts/instruments/hol/an_h2.py" ins -v > res/${n}_hol.txt 2>&1 || echo "州の空洞化が読めない" >> res/${n}_error.txt
+          }
+          N9='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ'; C=nation_s,popyear_s,region_s,migration_s; E=crownpc_s,reform_s; F=disc_s,recipeout_s,nationgood_s,stock_s
+          eduin() { python3 tool/cut.py q523 ins c1 && python3 tool/pick.py c1 c2 && tar czf res/${NAME}_edu.tgz -C c2 . && rm -rf c1 c2 || echo "公教育の線の表が切れない" >> res/${NAME}_error.txt; }
+          ferro() { python3 tool/cut.py ferro ins c3 && tar czf res/${NAME}_fer.tgz -C c3 . && rm -rf c3 || echo "鉄筋コンクリートの線の表が切れない" >> res/${NAME}_error.txt; }
+          bad() {   # bad base|arm：種ごとに数え直す（腕は base の同じ種の出力で開幕の組を決める）
+            mkdir -p jd/$1; cp res/$2_b.txt jd/$1/b.txt; export D=$1
+            seq 1 10 | xargs -P 4 -I{} sh -c 'if [ $D = base ]; then python3 -I -X utf8 tool/recount.py ins {} jd/base/s{}.tsv; else python3 -I -X utf8 tool/recount.py ins {} jd/arm/s{}.tsv jd/base/s{}.tsv; fi && python3 -I -X utf8 tool/gdp.py ins {} jd/$D/g{}.tsv' || echo "荷の代金の線の数え直しが欠けた" >> res/$2_error.txt
+          }
+          case $NAME in
+            base)     one base arm 668 1 $C,$E,$F $N9; eduin; ferro ;;
+            ferro)    one ferro arm 668 1 $C,$F $N9; ferro ;;
+            base_11)  one base_11 arm 524 11 $C,$E $N9; eduin ;;
+            eduin_11) one eduin_11 arm 524 11 $C,$E $N9; eduin ;;
+            eduin)
+              one eduin arm 524 1 $C,$E $N9; eduin; mkdir -p two   # 同じ種の 2 回目：種 1 だけをもう 1 回走らせ、3 枚の表を 1 バイトずつ比べる
+              (cd arm/PriceOfBread.Runner && POB_INSTRUMENTS=$W/two POB_INSTRUMENTS_NATIONS=$N9 POB_INSTRUMENTS_TABLES=nation_s,$E dotnet run -c Release --no-build -- selfplay-batch 1 - 1 1 524) > two.txt 2>&1 || true
+              for t in crownpc nation reform; do if cmp ins/${t}_s1.tsv two/${t}_s1.tsv > cmp.txt 2>&1; then echo "$t 同じ $(wc -l < two/${t}_s1.tsv) 行"; else echo "$t 違う $(cat cmp.txt)"; fi; done > res/eduin_twice.txt ;;
+            badclaims)
+              N=$N9,スペイン,ポルトガル,ネーデルラント,デンマーク; T=$C,merch_s,cearn_s,cpop_s,popclose_s,lux_s,mintcap_s
+              one badbase first 524 1 $T $N; if [ -f res/badbase_b.txt ]; then bad base badbase; fi
+              one badclaims arm 524 1 $T $N; if [ -f res/badclaims_b.txt ]; then bad arm badclaims; fi
+              rm -f jd/*/z*.tsv; tar czf res/badclaims_jd.tgz -C jd . || echo "数え直しが無い" >> res/badclaims_error.txt ;;
+          esac
+          (cd tool && sha256sum *.py) > res/${NAME}_tools.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [badclaims, eduin, ferro]
+        part: [H1, H2, I1, I2, T1, T2, R, UI]
+        include:
+          - {arm: badclaims, sha: fb9936c058a17c0e5f17c0e71a3668286efc78c6}
+          - {arm: eduin, sha: ed73960ba0b493f983a235ff9d8f60377f5e9116}
+          - {arm: ferro, sha: 45dac2bd3cc53028a110042d94d3312b8f45d63c}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: test
+        shell: bash
+        env:
+          ARM: ${{ matrix.arm }}
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir -p out
+          P=PriceOfBread.Tests
+          F=""
+          if [ "$PART" = UI ]; then
+            P=PriceOfBread.Tests.Ui
+          else
+            . scripts/instruments/suite/filters.sh
+            F="$(split_filter $PART)"
+          fi
+          t0=$(date +%s)
+          rc=0
+          if [ -n "$F" ]; then
+            dotnet test $P -c Release --filter "$F" --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
+          else
+            dotnet test $P -c Release --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
+          fi
+          t1=$(date +%s)
+          mkdir -p res
+          RC=$rc SEC=$((t1-t0)) python3 - <<'PY'
+          import os, glob, collections
+          import xml.etree.ElementTree as ET
+          ns = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+          part = os.environ['PART']
+          c = collections.Counter(); bad = []
+          for p in glob.glob('out/trx/**/*.trx', recursive=True):
+              for r in ET.parse(p).getroot().iter(ns + 'UnitTestResult'):
+                  c[r.get('outcome')] += 1
+                  if r.get('outcome') == 'Failed':
+                      m = r.find('.//' + ns + 'Message')
+                      bad.append(r.get('testName') + '\t' + ((m.text or '') if m is not None else '').replace('\n', ' ')[:300])
+          with open(f'res/tests_{os.environ["ARM"]}_{part}.txt', 'w', encoding='utf-8') as f:
+              f.write(f"part={part} rc={os.environ['RC']} sec={os.environ['SEC']} {dict(c)}\n")
+              f.write('\n'.join(sorted(bad)) + '\n')
+              if not c:
+                  f.write(open('out/log.txt', encoding='utf-8', errors='replace').read()[-4000:])
+          PY
+          head -1 res/tests_${ARM}_$PART.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-t-${{ matrix.arm }}-${{ matrix.part }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
