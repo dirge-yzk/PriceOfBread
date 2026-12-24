@@ -57,6 +57,16 @@ public class SchoolingContentTests
         Assert.Equal(c0, p.SchoolingConvStock);   // 助走の間は識字と同じく動かない
     }
 
+    [Fact]
+    public void 読める人の居ない層も学校で字を覚え始めれば中身は今の法の値になる()
+    {
+        var w = Alone(); w.EducationLaw = EducationLaw.Public;
+        var p = w.Region.Pops[1]; p.Literacy = 0; p.SchoolingConvStock = 0; p.EducationFill = 1.0;
+        TechEducation.GrowLiteracy(w, w.Coef);
+        Assert.InRange(p.Literacy, 1e-6, 0.1);
+        Assert.Equal(Public, p.SchoolingConvStock);
+    }
+
     [Theory]
     [InlineData(0.0)]   // 学校が無い＝新しい読み手は全て家で覚えた＝中身は動かない
     [InlineData(0.2)]   // 学校で 0.2・家で 0.28

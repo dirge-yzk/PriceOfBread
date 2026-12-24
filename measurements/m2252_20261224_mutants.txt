@@ -38,3 +38,8 @@
     SchoolingContentTests.開幕の中身は開幕の法の値(name: "プロイセン", want: 1)
     SchoolingContentTests.開幕の中身は開幕の法の値(name: "日本", want: 0.14999999999999999)
 予言と違う物 0
+
+[後半の足し・反証役の点検の中 3]（SchoolingContentTests 18 件と SaveVersionTests 3 件＝21 件・台本 D:/PoB_work/c349ed_work/m15.sh）
+m15 前の識字が 0 の層を触らない（if (lit0 > 0)）：赤 1・緑 20＝予言どおり
+    SchoolingContentTests.読める人の居ない層も学校で字を覚え始めれば中身は今の法の値になる
+m0  変異なし（足した試験を含む）：赤 0・緑 21

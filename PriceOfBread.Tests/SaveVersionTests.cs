@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>セーブのバージョン耐性（POBSIM2・2026-08-31）の番人。
+/// <summary>セーブのバージョン耐性（今の印 POBSIM3・フィールド名の表は 2026-08-31 の POBSIM2 から）の番人。
 /// プロイセン走§4-4＝係数を1本足しただけで古いセーブが「Boolean cannot be converted to Double」で全滅した
 /// （旧POBSIM1はフィールド名を書かず**ソート順の位置**で読むため、追加1本で以降が全部ずれる）。
 /// v2はフィールド名テーブルで突き合わせ＝保存側だけの名前は読み捨て・現行側だけの名前は既定値（無引数ctorドナー）。</summary>
