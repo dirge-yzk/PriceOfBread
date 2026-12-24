@@ -55,8 +55,8 @@ public class DiscoveryEngineerTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> BoardOff = new(() => Board(0));
-    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board(TestHalf));
+    private static readonly Lazy<MultiNationSim> BoardOff = new(() => SharedRunGuard.Register("DiscoveryEngineerTests.BoardOff", Board(0)));
+    private static readonly Lazy<MultiNationSim> BoardOn = new(() => SharedRunGuard.Register("DiscoveryEngineerTests.BoardOn", Board(TestHalf)));
 
     private static World Nation(MultiNationSim sim, string name)
         => sim.Nations.Find(n => n.World.SelfPower?.BaseName == name)?.World ?? throw new Xunit.Sdk.XunitException($"{name} が居ない");

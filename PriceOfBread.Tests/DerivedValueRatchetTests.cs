@@ -7,12 +7,12 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1364) 導いた値のラチェット（作者 2026-11-25「許可する入力数・出力数を規則として規定するのはどうだろうか。具体的な数は任せる」）。
-/// 7 つの導いた値（闘争度・正統性・厭戦・政治意識・満足度・不満度・天命）の**書き手・入力・出力の数**が、今の数の表を超えないこと。
+/// 7 つの導いた値（闘争度・正統性・厭戦・政治意識・満足度・不満度・天命）の**書き手・入力・出力の数**が、今の数の表と同じであること。
 /// 数え方は <see cref="ValueScan"/> の 1 本（エンジンの本体＝SimCore・Instruments と表示と試験は数えない）。
 ///
 /// ── 目標と今の表 ──
 /// 目標（AI の推奨・作者「具体的な数は任せる」）＝書き手 1・入力 3・出力 3。今の数はそれを大きく超える＝**今の数の表だけが猶予**（例外の枠は作らない）。
-/// 減らす変更はそのまま通る（上限であって固定値ではない）。減らしたら表を下げる（＝宣言）。増やす変更は赤＝増やすなら因果の最長の道へ寄せる（設計思想⑪）。
+/// 表と違えば赤（増えても減っても）。減らしたら同じ変更で表を実数へ下げる（＝宣言。下げ忘れると、後で同じだけ増えても鳴らない）。増やすなら因果の最長の道へ寄せる（設計思想⑪）。
 /// ⚠入力は機械で数えた下限に偏る＝局所変数は 1 項に畳む（式が局所変数に入る量は、局所変数の数がそのまま入力の数）。文の指紋と手数えの表は置いていない。
 /// ⚠不満度は欄でなく関数 FactionSnapshot.DiscontentOf＝書き手の欄が無い（0）・関数の呼び出しを読みとして数える。
 /// ⚠追加の量は後の波の番人の線が足す（最初の対象は上の 7 つ）。
@@ -22,7 +22,7 @@ public class DerivedValueRatchetTests
     private static string SimCoreDir([CallerFilePath] string self = "")
         => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.SimCore");
 
-    /// <summary>(1373) 表の検査の本体（人工の行の自己試験 M12 も同じ入口を呼ぶ）。書き手はドットつき＋ドットなし。超えた項目の名を返す（空なら緑）。</summary>
+    /// <summary>(1373) 表の検査の本体（人工の行の自己試験 M12 も同じ入口を呼ぶ）。書き手はドットつき＋ドットなし。表と違う項目の名を返す（空なら緑）。</summary>
     internal static string[] Violations(System.Collections.Generic.IReadOnlyList<string> texts, string spec, bool isFunction, int writers, int inputs, int outputs)
     {
         string name = ValueScan.Parse(spec).Member;
@@ -31,9 +31,9 @@ public class DerivedValueRatchetTests
         int o = isFunction ? texts.Sum(t => ValueScan.CountCalls(t, name)) : texts.Sum(t => ValueScan.CountReads(t, spec));
         string hint = $"（{spec}：書き手 {w}/{writers}・入力 {i}/{inputs}・出力 {o}/{outputs}・目標 1/3/3）＝増やすなら導く元を 1 本へ寄せる（設計思想⑪）。減らしたら表を下げる。";
         var v = new System.Collections.Generic.List<string>();
-        if (w > writers) v.Add("書き手が表を超えた" + hint);
-        if (i > inputs) v.Add("入力が表を超えた" + hint);
-        if (o > outputs) v.Add("出力が表を超えた" + hint);
+        if (w != writers) v.Add((w > writers ? "書き手が表を超えた" : "書き手が表より少ない") + hint);
+        if (i != inputs) v.Add((i > inputs ? "入力が表を超えた" : "入力が表より少ない") + hint);
+        if (o != outputs) v.Add((o > outputs ? "出力が表を超えた" : "出力が表より少ない") + hint);
         return v.ToArray();
     }
 
@@ -65,11 +65,11 @@ public class DerivedValueRatchetTests
     // 名前・関数か・書き手・入力・出力＝2026-11-25 実測（基 11bfbfcd6・measurements/m1364_20261125_prereg_wr.txt）。
     // (1373) 書き手はドットなしの書き手を含む（正統性 11→12＝World.cs の自分の欄への代入）・闘争度は Pop と Colony を別の行へ（受け手の名で分ける）。
     [Theory]
-    [InlineData("Militancy@pop", false, 14, 7, 37)]        // 闘争度（Pop の側・力学 1・運搬 1・事件のスパイク・緩和）
+    [InlineData("Militancy@pop", false, 7, 4, 17)]        // 闘争度（Pop の側・力学 1・運搬 1・事件のスパイク・緩和）
     [InlineData("Militancy@colony", false, 2, 0, 3)]     // 闘争度（Colony の側）
     [InlineData("Legitimacy", false, 5, 5, 31)]         // 正統性（ドットなし 1 を含む）(2174) c333lg 12・10・47→5・5・31＝出来事の一回の加算 7 行を消した（事前登録 measurements/m2174_20261222_prereg_lg.txt 7 の 4 の予言）
-    [InlineData("WarExhaustion", false, 4, 7, 31)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
-    [InlineData("Consciousness", false, 2, 1, 14)]     // 政治意識（力学 1＋運搬 1）
+    [InlineData("WarExhaustion", false, 4, 6, 30)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
+    [InlineData("Consciousness", false, 2, 1, 13)]     // 政治意識（力学 1＋運搬 1）
     [InlineData("DynasticMandate", false, 2, 1, 4)]    // 天命（World.DynasticMandate・Politics の 2 行）
     [InlineData("DiscontentOf", true, 0, 0, 2)]        // 不満度（関数 FactionSnapshot.DiscontentOf・書き手の欄なし・呼び出し 2）
     public void 導いた値の書き手と入力と出力は表を超えない(string spec, bool isFunction, int writers, int inputs, int outputs)
@@ -112,6 +112,10 @@ public class DerivedValueRatchetTests
         string[] one = ["a.M = x.P + y.Q;"];
         Assert.Equal(2, ValueScan.CountInputs(one, "M"));
         Assert.Empty(Violations(one, "M", false, 1, 2, 0));
+        // 実数より大きい表は赤（減らした後の下げ忘れ）。突然変異「!= を > へ戻す」で赤
+        Assert.StartsWith("書き手が表より少ない", Assert.Single(Violations(one, "M", false, 2, 2, 0)));
+        Assert.StartsWith("入力が表より少ない", Assert.Single(Violations(one, "M", false, 1, 3, 0)));
+        Assert.StartsWith("出力が表より少ない", Assert.Single(Violations(one, "M", false, 1, 2, 1)));
         string[] plus = ["a.M = x.P + y.Q + z.R;"];
         Assert.Equal(3, ValueScan.CountInputs(plus, "M"));
         Assert.Contains(Violations(plus, "M", false, 1, 2, 0), s => s.StartsWith("入力が表を超えた"));

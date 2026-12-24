@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(927) c81sm Instruments.On の二重読みの走査の番人。事前登録 measurements/m927_20261107_prereg_sm.txt [3]・表 measurements/m913_20261107/on_double_read_table.txt の型。
 /// 計器の門 <c>Instruments.On</c> を 1 つの関数の中で 2 回以上読むと、確保と使用が別の読みになり得る（並列の試験で On が途中で変わると NRE か計器の値のずれ・(913)(921) の型）。
 /// SimCore の各ファイルを字句で走査し（コメント・文字列を飛ばし、型の直下の丸括弧を持つ波括弧を関数と見なす）、関数ごとの <c>Instruments.On</c> の読みの数を数える。
-/// 今の木で 2 回以上読む関数を下の表に名乗る（ファイル::関数名#同名の何番目か＝読みの数）。表に無い関数が 2 回以上読む・表より読みが増える＝赤。減るのは良い方向なので緑（表を縮める）。
+/// 今の木で 2 回以上読む関数を下の表に名乗る（ファイル::関数名#同名の何番目か＝読みの数）。表に無い関数が 2 回以上読む・表と読みの数が違う（増えても減っても）＝赤。減らしたら同じ変更で表を下げ、2 回未満になった関数の行は消す（下げ忘れると、後で同じだけ増えても鳴らない）。
 /// 限界（自己申告）：式本体のメンバー（=>）と局所関数・ラムダは外側の関数に数える。字句の走査であって構文木ではない。読みの 1 本が確保に使われるかは見ない（件数だけ）。ヘッダの中の文字列の // も剥ぐ（コメントを剥ぐ正規表現は文字列を区別しない＝関数の名が隣の括弧から取られうる）。</summary>
 public class OnDoubleReadScanTests
 {
@@ -15,13 +15,11 @@ public class OnDoubleReadScanTests
     // 今の木（11c35e54）で Instruments.On を 2 回以上読む関数。直した関数はここから消す。
     static readonly Dictionary<string, int> Allowed = new()
     {
-        ["BilateralMarket.cs::StepBilateral#0"] = 12,
+        ["BilateralMarket.cs::StepBilateral#0"] = 8,
         ["CapitalMarket.cs::StepCore#0"] = 9,   // 国内の資本の逃避の仕組みを消した：11→9（不信と請求の受け口 2 つ）。(1472) c159fin：invfin_s の受け口（Step の末）。(1575) Step を StepCore に分けた＝名だけ移す（読みの数は同じ）
-        ["Credit.cs::Step#0"] = 3,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
-        ["Diplomacy.cs::ConcludeWar#0"] = 2,
+        ["Credit.cs::Step#0"] = 2,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
         ["Diplomacy.cs::ResolvePeace#0"] = 5,
-        ["EconomyStep.cs::Run#0"] = 12,   // (1472) c159fin：invfinr_s の予算の受け口 1
-        ["EmptyPopEstate.cs::Core#0"] = 3,
+        ["EconomyStep.cs::Run#0"] = 11,   // (1472) c159fin：invfinr_s の予算の受け口 1・(2254) pebudget_s の PeClose の受け口 1（(2260) 当て直し 10→11）
         ["Fiscal.cs::Step#0"] = 4,
         ["Fiscal.cs::Borrow#0"] = 2,
         ["Government.cs::Step#0"] = 5,
@@ -32,23 +30,20 @@ public class OnDoubleReadScanTests
         ["InternationalMarket.cs::PaySales#0"] = 4,
         ["Model.cs::Take#0"] = 2,
         ["Model.cs::Blend#0"] = 2,
-        ["MultiNationSim.cs::StepDiscoveries#0"] = 5,
-        ["MultiNationSim.cs::StepDay#0"] = 3,
+        ["MultiNationSim.cs::StepDiscoveries#0"] = 4,
         ["MultiNationSim.cs::StepPorts#0"] = 3,
         ["Politics.cs::Transition#0"] = 7,
         ["SelfPlay.cs::GateAllLawTargets#0"] = 2,
         ["SelfPlay.cs::TryBuildFacility#0"] = 8,
-        ["SelfPlay.cs::Apply#0"] = 10,
+        ["SelfPlay.cs::Apply#0"] = 7,
         ["SelfPlay.cs::Run#0"] = 4,
         ["Simulation.cs::QuarterStart#0"] = 3,
         ["Simulation.cs::AddStateClaim#0"] = 2,
-        ["Simulation.cs::QuarterEnd#0"] = 2,
-        ["Simulation.cs::MonthSettle#0"] = 18,
+        ["Simulation.cs::MonthSettle#0"] = 15,
         ["Simulation.cs::DemographicStep#0"] = 5,
         ["Territory.cs::TransferRegion#0"] = 4,   // (1706) 返りの型を double にして走査が関数名を読めた。(1973) 計器の呼び ClsXfer の On の読みを ClsXferIfOn（計器の中）へ移して 5→4
-        ["World.cs::TriggerEpidemic#0"] = 7,
+        ["World.cs::TriggerEpidemic#0"] = 3,
         ["World.cs::UpdatePriceLevel#0"] = 2,
-        ["World.cs::StepConstruction#0"] = 2,
     };
 
     static bool W(char c) => char.IsLetterOrDigit(c) || c == '_';
@@ -131,12 +126,36 @@ public class OnDoubleReadScanTests
     [Fact]
     public void InstrumentsOnを2回以上読む関数は表の物だけで_読みは増えない()
     {
-        var cur = Current();
+        var bad = Mismatch(Current(), Allowed);
+        Assert.True(bad.Count == 0, string.Join(NL.ToString(), bad));
+    }
+
+    /// <summary>表の検査の本体（下の対照も同じ入口を呼ぶ）。表と違う行を返す（空なら緑）。</summary>
+    static List<string> Mismatch(Dictionary<string, int> cur, Dictionary<string, int> allowed)
+    {
         var bad = new List<string>();
         foreach (var (k, v) in cur)
-            if (!Allowed.TryGetValue(k, out int a)) bad.Add($"新しい二重読み {k} 読み{v}");
+            if (!allowed.TryGetValue(k, out int a)) bad.Add($"新しい二重読み {k} 読み{v}");
             else if (v > a) bad.Add($"読みが増えた {k} {a}→{v}");
-        Assert.True(bad.Count == 0, string.Join(NL.ToString(), bad));
+            else if (v < a) bad.Add($"読みが減った {k} {a}→{v}＝表を下げる");
+        foreach (var (k, a) in allowed)
+            if (!cur.ContainsKey(k)) bad.Add($"もう二重読みでない {k}（表 {a}）＝表から消す");
+        return bad;
+    }
+
+    /// <summary>対照：今の実数より 1 大きい表・余分な行のある表・1 小さい表・行の欠けた表は、どれもその 1 行だけが赤。突然変異「Mismatch の v &lt; a の枝か、表の側の走査を消す」で赤。</summary>
+    [Fact]
+    public void 二重読みの表は実数と違えばどちらの向きでも赤になる()
+    {
+        var cur = Current();
+        Assert.True(cur.Count > 0, "走査が空");
+        Assert.Empty(Mismatch(cur, new(cur)));
+        string k = cur.Keys.OrderBy(x => x, StringComparer.Ordinal).First();
+        Assert.StartsWith("読みが減った", Assert.Single(Mismatch(cur, new(cur) { [k] = cur[k] + 1 })));
+        Assert.StartsWith("読みが増えた", Assert.Single(Mismatch(cur, new(cur) { [k] = cur[k] - 1 })));
+        Assert.StartsWith("もう二重読みでない", Assert.Single(Mismatch(cur, new(cur) { ["無い.cs::F#0"] = 2 })));
+        var lacking = new Dictionary<string, int>(cur); lacking.Remove(k);
+        Assert.StartsWith("新しい二重読み", Assert.Single(Mismatch(cur, lacking)));
     }
 
     [Fact]

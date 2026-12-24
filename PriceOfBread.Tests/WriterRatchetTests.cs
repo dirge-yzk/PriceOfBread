@@ -22,7 +22,7 @@ namespace PriceOfBread.Tests;
 /// ⚠この規則は設計docの実測（2026-08-28＝闘争度39・正統性15・政治意識1）を**正確に再現**する。
 ///   生活水準だけ doc は7＝オブジェクト初期化子（`new Pop { Satisfaction = … }`）込みの数え方＝
 ///   ここでは**プロパティ代入のみ**（初期化子は構築であって副作用ではない）＝4 を基準にする。
-/// ⚠数を**減らす**変更（統合・削除）はそのまま通る（上限であって固定値ではない）＝ラチェットの向き。</summary>
+/// ⚠お金の口座の表は**表と違えば赤**（増えても減っても）＝数を減らす変更（統合・削除）は、同じ変更で表を実数へ下げる（＝宣言。下げ忘れると、後で同じだけ増えても鳴らない）。</summary>
 [Collection("Instruments")]   // (908) Instruments.cs の静的な Dir・On の並列の競合（(901) で 23 本が ArgumentException）
 public class WriterRatchetTests
 {
@@ -140,7 +140,7 @@ public class WriterRatchetTests
     [InlineData("Savings", 0)]                // POP の貯蓄（Pop の中だけ＝`_savings` へ書く・外はコンパイルエラー）
     // ★2026-09-28 段2-1（国家の支払い率）：StateSpent 25→24＝区分つきの配列へ（添字つきの書き込みを数える）・月次のゼロ化は Array.Clear（代入でない）。
     //   FiscalFundingRatio（国家の支払い率 r）を足した＝書き手は月初の1か所（Simulation）＋ランナーの盤面の復元（GovernanceSnapshot）の2つ＝増やさない。
-    [InlineData("StateSpent", 19)]            // ★2026-12-24 線 fx/fxunit：18→19（＝宣言）＝州が為替の違う国へ移る時の通貨の刻みの付け替え（Territory.TransferRegion の 1 行・お金は動かさない）。 州の未精算の国家支出（区分つき＝TreasuryCat の配列）
+    [InlineData("StateSpent", 18)]            // (2261) 合流（波350）：線 c350fm（fx/fxunit）で 17→18（＝宣言）＝州が為替の違う国へ移る時の通貨の刻みの付け替え（Territory.TransferRegion の 1 行・お金は動かさない）。前の表 18 は実数 17 より 1 つ緩かった（c350sg が実数へ下げた）。 州の未精算の国家支出（区分つき＝TreasuryCat の配列）
     [InlineData("FiscalFundingRatio", 2)]     // 国家の支払い率 r（月初の1か所＋盤面の復元）
     // ★2026-09-30 段4e（I＋人と動くお金の換算）：CumulativeTradeFlow 13→**12**（＝宣言）＝越境移民と招聘の持参金の台帳（逐語の写し2行）を国境をまたぐ人の運搬の1本（MultiNationSim.MoveAbroad）へ。
     [InlineData("CumulativeTradeFlow", 6)]    // 世界の台帳・国境をまたいだ出入り（移し方の1本の台帳の1行＋再併合の与信の合算・割譲の2行・分離建国の1行） ／6 本目＝MultiNationSim.cs:1821 の 1 行 2 書き手（src と dst を 1 行で書く越境移民の持参金・債務の台帳）
@@ -148,7 +148,7 @@ public class WriterRatchetTests
     [InlineData("CumulativeGoldMinted", 1)]   // 鋳造と準備の売却（移し方の1本の台帳の1行）
     [InlineData("Loans", 4)]                  // 銀行の与信（移し方の1本の台帳の1行＝企業の貸しと回収・損失の負債化・利息の繰り入れ）＋負の国の償却・再併合の合算・盤面の復元
     [InlineData("HouseholdLoans", 4)]         // 銀行の与信（家計）＝移し方の1本の台帳の1行（Bank.Lend）・Bank.Carry の受け手・再併合の合算・盤面の復元
-    [InlineData("PaidPerMonth", 9)]                  // 月内の仮勘定（払い）
+    [InlineData("PaidPerMonth", 6)]                  // 月内の仮勘定（払い）
     // ★2026-10-01 (145)：Earned 10→**11**（＝宣言）＝兵士の給与の受け取り（EconomyStep の兵士の給与の決済の1行）。旧＝兵力の売上（revenue）→兵力の生産者の按分
     //   （生産者の賃金の行＝既存の書き手）→兵士POP の中継だった。兵力の市場（国家の需要・値・配給率・生産者）は (140) から読み手が無く (145) で削除＝兵士の所得へ直接
     //   （同じ月の同じ位置＝月初のゼロ化と月末の精算の間・国庫の側は州の未精算の国家支出〔陸軍〕のまま＝払い手の側の書き手は増えていない）。
@@ -161,11 +161,29 @@ public class WriterRatchetTests
     [InlineData("LandShares", 2)]             // ★(991) 土地の持ち分の欄へのメンバーの代入（Simulation.cs の構築 1・LandSale.cs の null の配列化 1）。局所の配列 ls[k] の書き換えは数えない＝番人は LandSaleTests の T5・T7
     public void お金への書き手は増やさない(string member, int baseline)
     {
-        int n = CountWriters(member);
-        Assert.True(n <= baseline,
-            $"{member} への書き手が {n} 箇所（基準 {baseline}）＝**増えている**。" +
-            "支払いは1本の移し方を通すこと（計画 §10-12）。" +
-            "どうしても必要なら基準値を上げて理由をこのファイルに書く（＝宣言）。");
+        string? bad = WriterMismatch(member, CountWriters(member), baseline);
+        Assert.True(bad is null, bad);
+    }
+
+    /// <summary>お金の書き手の表の検査の本体（下の対照も同じ入口を呼ぶ）。表と同じなら null。</summary>
+    internal static string? WriterMismatch(string member, int n, int baseline)
+        => n > baseline
+            ? $"{member} への書き手が {n} 箇所（基準 {baseline}）＝**増えている**。" +
+              "支払いは1本の移し方を通すこと（計画 §10-12）。" +
+              "どうしても必要なら基準値を上げて理由をこのファイルに書く（＝宣言）。"
+            : n < baseline
+                ? $"{member} への書き手が {n} 箇所（基準 {baseline}）＝減っている。表を実数へ下げる（＝宣言）。"
+                : null;
+
+    /// <summary>対照：実数より大きい表も小さい表も赤・同じ表だけ緑。突然変異「WriterMismatch の n &lt; baseline の枝を消す」で赤。</summary>
+    [Fact]
+    public void お金への書き手の表は実数と違えばどちらの向きでも赤になる()
+    {
+        int n = CountWriters("EarnedPerMonth");
+        Assert.True(n > 0, "走査が空");
+        Assert.Null(WriterMismatch("EarnedPerMonth", n, n));
+        Assert.Contains("減っている", WriterMismatch("EarnedPerMonth", n, n + 1));
+        Assert.Contains("増えている", WriterMismatch("EarnedPerMonth", n, n - 1));
     }
 
     /// <summary>★国庫の口と貯蓄の書き込みは型が閉じる（2026-09-30 段4g・作者裁定 Q13 の完成＝コンパイラの番人）。
