@@ -1,0 +1,6 @@
+nation_s 同じ 30708 行
+popyear_s 同じ 7676 行
+region_s 同じ 170737 行
+migration_s 同じ 91610 行
+rule_s 同じ 108790 行
+reform_s 同じ 11213 行

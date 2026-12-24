@@ -1,0 +1,2 @@
+part=R rc=1 sec=539 {'Passed': 2829, 'NotExecuted': 3, 'Failed': 1}
+PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ	値 209.94567690451063

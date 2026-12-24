@@ -1,0 +1,2 @@
+part=T1 rc=1 sec=445 {'Passed': 296, 'Failed': 1}
+PriceOfBread.Tests.PopYearInstrumentTests.T2_飢えの層と人は月ごとの盤面の和に一致する	Assert.Equal() Failure: Values are not within 6 decimal places Expected: 47479.753127000004 (rounded from 47479.753127292002) Actual:   47786.634706999997 (rounded from 47786.634706698787)

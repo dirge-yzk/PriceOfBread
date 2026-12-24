@@ -1,0 +1,7 @@
+nation_s 同じ 29780 行
+popyear_s 同じ 7444 行
+region_s 同じ 164393 行
+migration_s 同じ 106381 行
+port_s 同じ 41973 行
+epi_s 同じ 1561 行
+stock_s 同じ 10842 行

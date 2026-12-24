@@ -1,0 +1,6 @@
+nation_s 同じ 30696 行
+popyear_s 同じ 7673 行
+region_s 同じ 162206 行
+migration_s 同じ 103169 行
+scalars_s 同じ 11210 行
+monlaw_s 同じ 30696 行
