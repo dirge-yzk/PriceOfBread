@@ -1851,10 +1851,10 @@ public sealed class World
     public void SetSubsidy(int regionIndex, int goodId, bool on) => SetSubsidyRate(regionIndex, goodId, on && regionIndex >= 0 && regionIndex < Regions.Count && FindFactory(Regions[regionIndex], goodId) is { } f ? SubsidyGapRate(f, Regions[regionIndex], Coef, this) : 0.0);
     /// <summary>mc＝MineralSelfCost＋InputCostPerUnit（計器 capvan と同じ呼び）。mc≦1e-12・NaN・値段が負か NaN なら 0（否定形）。上乗せは値段にも mc にも入らない＝上乗せで率は動かない。</summary>
     internal static double SubsidyGapRate(Producer p, Region r, Coefficients c, World w) { double mc = EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c), price = r.Markets[p.GoodId].Price; return mc > 1e-12 && price >= 0 ? Math.Max(0.0, 1.0 - price / mc) : 0.0; }
-
-    /// <summary>四半期の頭（<see cref="Simulation"/> の QuarterStart・全ての国）：入っている補助の率をその作り手の今の値段と mc で置き直す＝式は <see cref="SetSubsidy"/> と同じ。赤字が消えれば 0 になって終わる（入れた意思は覚えない）。
-    /// 同じ財の別の作り手には率を書かない（SetSubsidy は財で工場を引くので、率の入った作り手そのものへ書く）。</summary>
-    internal void RefreshSubsidies() { foreach (var r in Regions) foreach (var p in r.Producers) if (p.SubsidyRate.Value > 0) p.SubsidyRate = new Share(StateProfitShare(p) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(SubsidyGapRate(p, r, Coef, this))); }
+    /// <summary>補助の入切は〈国×財〉＝全ての州の工場へ <see cref="SetSubsidy"/>（画面の釦・遊ぶ道具の命令・四半期の頭の置き直し）。</summary>
+    public void SetSubsidyNation(int goodId, bool on) { for (int ri = 0; ri < Regions.Count; ri++) SetSubsidy(ri, goodId, on); }
+    /// <summary>四半期の頭（<see cref="Simulation"/> の QuarterStart・全ての国）：入っている補助を今の値段と mc で置き直す＝<see cref="SetSubsidy"/>。単位は画面の釦と AI の決めと同じ〈国×財〉＝元から自国の州（OriginPowerId）のどれかの工場に率があれば、全ての州の工場へ入れる（黒字で 0 になった州も赤字へ戻れば入る）。全ての州が 0 になれば終わる。取った州だけに率がある財は、その州だけを置き直す（前の国が入れた補助を国中へ広げない）。</summary>
+    internal void RefreshSubsidies() { SortedDictionary<int, bool> on = []; foreach (var r in Regions) foreach (var p in r.Producers) if (p.SubsidyRate.Value > 0 && FindFactory(r, p.GoodId) == p) on[p.GoodId] = on.GetValueOrDefault(p.GoodId) || r.OriginPowerId == (SelfPower?.Id ?? -1); foreach (var (g, nation) in on) if (nation) SetSubsidyNation(g, true); else for (int ri = 0; ri < Regions.Count; ri++) if (FindFactory(Regions[ri], g) is { SubsidyRate.Value: > 0 }) SetSubsidy(ri, g, true); }
     /// <summary>率は売上に足す上乗せの割合（EconomyStep の補助）。〔履歴 World.cs#285〕</summary>
     public void SetSubsidyRate(int regionIndex, int goodId, double rate)
     {

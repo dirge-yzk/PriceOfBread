@@ -684,7 +684,7 @@ internal static class PlayHarness
                     if (a[3] is "1" or "on" or "true" or "入") on = true;
                     else if (a[3] is "0" or "off" or "false" or "切") on = false;
                     else return $"⚠補助金の指定が読めない: {a[3]}（入|切|on|off|1|0|true|false・率は値段と限界費用から本体が決める）";
-                    w.SetSubsidy(ri, gi, on);
+                    w.SetSubsidyNation(gi, on);   // 画面の釦と同じく全ての州へ（報告は言った州の率）
                     double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（入でも黒字なら 0）
                     return $"補助金 {a[1]}/{a[2]} = {(on ? "入" : "切")}・率 {got:P0}{(on && !(got > 0) ? "（値段が限界費用を割っていない＝0）" : "")}（民営持分 {priv:P0}）";
                 }

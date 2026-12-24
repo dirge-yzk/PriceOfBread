@@ -889,15 +889,8 @@ public partial class GameViewModel
     /// <summary>品目別の補助金の入切（州別でなく全州一括）。(1923) c270sm 5-17：率は本体の口 World.SetSubsidy(on) が州ごとに決める（AI と同じ口）。</summary>
     private void SetItemSubsidy(int gid, bool on)
     {
-        SetSubsidyAllRegions(_player, gid, on);
+        _player.SetSubsidyNation(gid, on);
         RefreshProduction();
-    }
-
-    /// <summary>(1923) c270sm 5-17：全ての州で World.SetSubsidy(on) を呼ぶ（率＝max(0, 1−値段÷mc)・黒字の工場は 0）。旧は率 1.0 を書いた＝プレイヤー側だけの汲み出し。</summary>
-    public static void SetSubsidyAllRegions(World w, int gid, bool on)
-    {
-        for (int ri = 0; ri < w.Regions.Count; ri++)
-            w.SetSubsidy(ri, gid, on);
     }
 }
 

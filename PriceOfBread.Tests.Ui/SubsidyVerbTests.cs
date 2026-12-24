@@ -74,10 +74,10 @@ public class SubsidyVerbTests
         var (r0, p0, mc0) = sites[0]; var (r1, p1, mc1) = sites[1];
         w.Regions[r0].Markets[gi].Price = 0.5 * mc0;   // 赤字の州：0.5
         w.Regions[r1].Markets[gi].Price = 2.0 * mc1;   // 黒字の州：0
-        GameViewModel.SetSubsidyAllRegions(w, gi, true);
+        w.SetSubsidyNation(gi, true);
         Assert.Equal(0.5, p0.SubsidyRate.Value, 12);
         Assert.Equal(0.0, p1.SubsidyRate.Value);
-        GameViewModel.SetSubsidyAllRegions(w, gi, false);
+        w.SetSubsidyNation(gi, false);
         Assert.Equal(0.0, p0.SubsidyRate.Value);
         // 釦：入切は bool で渡る（率の数を書く口でない）・率が 0.5 未満でも入と読む
         var got = new List<bool>();
