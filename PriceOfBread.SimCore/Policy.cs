@@ -101,6 +101,8 @@ public sealed class NationPolicy
     public bool NationalizeOil = false;
     public bool NationalizeElectricity = false;
     public bool NationalizeAll = false;
+    /// <summary>国有化の法の目標が 1 つでも在るか（施行の前の物を含む）。</summary>
+    internal bool WantsAnyNationalization() => NationalizeRailways || NationalizeMines || NationalizeMilitary || NationalizeOil || NationalizeElectricity || NationalizeAll;
 
     public double IncomeTaxTarget;
     public double PollTaxTarget;
