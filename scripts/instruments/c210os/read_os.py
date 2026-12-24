@@ -61,7 +61,7 @@ for tag, d in (("基準", BASE), ("腕", ARM)):
             inc0 += int(x["investorIncomeZeroFlag"]); gold0 += int(x["goldNonPositiveFlag"])
             flags.add(x["solvedFlag"])
             resid = max(resid, fnum(x["stockResidualMaxQty"]))
-            if x["goldCoverActiveFlag"] == "0" and x.get("crisisFlag", "0") == "0" and fnum(x["loansPredStock"]) > 0:
+            if x.get("goldCoverActiveFlag", "0") == "0" and x.get("crisisFlag", "0") == "0" and fnum(x["loansPredStock"]) > 0:
                 lr.append(fnum(x["loansAfterStock"]) / fnum(x["loansPredStock"]))
     allz = [z for v in zero_by.values() for z in v]
     print(f"[0] {tag}: 種 {len(have)}/{N}・旗 {sorted(flags)}・需要 0 で在庫が 0 に解ける市場の割合 中央 {g(med(allz))}・最大 {g(max(allz))}・投資家の所得 0 の国×種 {inc0}・準備 0 以下 {gold0}")

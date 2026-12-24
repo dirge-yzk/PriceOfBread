@@ -3,14 +3,13 @@ namespace PriceOfBread.SimCore;
 // (1712) c210os 開幕の在庫と銀行の貸しの解きを、同じ盤面で旧（解く前の値）と新（計器が自分の式で解いた値）の両方で数える表 osolve_s（国ごとに 1 行・起動に 1 回）。
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない（解く前の値は計器の WState に置く）。
 // 計器はエンジンの関数（MarketFlow.TargetStockOf・Credit.TargetLoans・Credit.GoldOf）を呼ばず、同じ式を自分で書く（在庫＝需要×覆う月数・貸し＝min(準備×(乗数−1), 投資家の年の所得×年数)×信頼×意欲）。
-// 計器の貸しの式は金準備の縛りを含めない＝それが効く国は旗の列（goldCoverActiveFlag）で分かる。
 // after と pred の差が解きの残差（旗は (1906) で焼き込み済み・旗の列は常に 1）。
 public static partial class Instruments
 {
     internal const string OsolveHeaderText = "nation\tsolvedFlag\tregionsCount\tcolonialRegionsCount\tmarketsCount\tzeroTargetMarketsCount\t"
         + "goodsStockValueBeforeStock\tgoodsStockValuePredStock\tgoodsStockValueAfterStock\tmilitaryStockValueBeforeStock\tmilitaryStockValuePredStock\tmilitaryStockValueAfterStock\t"
         + "stockResidualMaxQty\tloansBeforeStock\tloansPredStock\tloansAfterStock\treserveCapPredStock\trepayablePredStock\tgoldPredStock\t"
-        + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag\tgoldCoverActiveFlag"
+        + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag"
         + "\tshipSolvedFlag\tshipCapacityBeforeStock\tshipTargetPredStock\tshipCapacityPredStock\tshipCapacityAfterStock\tshipInvestorRegionsCount\trailBuyGateFlag\trailTrackBeforeStock\tshipSteamBeforeShare"
         + "\tshipGoodsStockAfterQty\tshipGoodsLastDemandQty\tshipKeepDemandPredQty"   // (1716) c212ts 海運の解きの 9 列＋船の財の在庫と保ちの需要の 3 列（追記 2）
         + "\tteSolvedFlag\tteCapacityBeforeStock\tteTargetPredStock\tteCapacityPredStock\tteCapacityAfterStock\tteInvestorRegionsCount"
@@ -67,7 +66,7 @@ public static partial class Instruments
         var (bAll, bMil) = OsStockValue(w);
         double loans = bank is null ? double.NaN : bank.Loans.Value;
         double gold = double.NaN, reserve = double.NaN, repay = double.NaN, predLoans = double.NaN;
-        bool incZero = false, goldNonPos = false, gcActive = false;
+        bool incZero = false, goldNonPos = false;
         if (bank is not null)
         {
             double hoard = c.CurrencyHoldingRatio.Value * (1.0 + c.HoardPanicWeight * (1.0 - bank.Confidence));
@@ -85,14 +84,13 @@ public static partial class Instruments
             }
             double appetite = System.Math.Clamp(1.0 - c.InterestRateEffect * w.InterestRate, 0, 1);
             predLoans = System.Math.Min(reserve, repay) * bank.Confidence * appetite;
-            gcActive = c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw;
         }
         var (shipTgt, shipPred, shipInv) = OsShipPred(w, c);
         double track = 0; foreach (var r in w.Regions) track += r.RailTrack;
         var st = S(w);
         st.OsBefore = [regions, colonial, markets, zero, bAll, predAll, bMil, predMil, loans, predLoans, reserve, repay, gold, OsInvestorSavings(w),
-            12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0, gcActive ? 1 : 0,
-            w.ShipCapacity, shipTgt, shipPred, shipInv, Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered) ? 1 : 0, track, w.ShipSteamShare.Value];   // (1716) [18]〜[24]
+            12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0,
+            w.ShipCapacity, shipTgt, shipPred, shipInv, Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered) ? 1 : 0, track, w.ShipSteamShare.Value];   // (1716) [17]〜[23]
     }
 
     /// <summary>解きの後（Simulation.SolveOpeningStockCredit の末）：実際に移った量（市場の在庫・銀行の貸し・投資家の貯蓄）を読んで行を作る。</summary>
@@ -112,13 +110,13 @@ public static partial class Instruments
         foreach (var r in w.Regions)
             foreach (int gi in c.ShipGoodIds)
                 if (gi >= 0 && gi < r.Markets.Length) { shipStock += r.Markets[gi].Stock; shipDemand += r.Markets[gi].LastDemand; }
-        double keepPred = c.TransportDecay * b[20] / c.TransportCapPerUnit;
+        double keepPred = c.TransportDecay * b[19] / c.TransportCapPerUnit;
         string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
         st.OsRow = string.Join('\t', NameOf(w), I(1), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
             F(b[4]), F(b[5]), F(aAll), F(b[6]), F(b[7]), F(aMil),
             F(resid), F(b[8]), F(b[9]), F(loansAfter), F(b[10]), F(b[11]), F(b[12]),
-            F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]), I(b[17]),
-            I(1), F(b[18]), F(b[19]), F(b[20]), F(w.ShipCapacity), I(b[21]), I(b[22]), F(b[23]), F(b[24]),
+            F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]),
+            I(1), F(b[17]), F(b[18]), F(b[19]), F(w.ShipCapacity), I(b[20]), I(b[21]), F(b[22]), F(b[23]),
             F(shipStock), F(shipDemand), F(keepPred));   // (1716) 海運の解きの 9 列（After＝実際に置かれた値）
     }
 

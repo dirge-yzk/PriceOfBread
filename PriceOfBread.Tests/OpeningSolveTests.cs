@@ -32,7 +32,7 @@ public class OpeningSolveTests
     /// <summary>(1725) 解いた後の在庫の期待：海運の解きの市場は保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）・他の市場は os の目標。</summary>
     private static double StockWant(World w, Region r, int g) => TeMarket(w, r, g) ? w.Coef.TargetStockBuffer * OpeningTransportTests.KeepWantOf(w) : StockTarget(w.Coef, r.Markets[g]);
 
-    /// <summary>試験が自分で書く貸しの目標。金準備の縛りが効く国は呼び手が外す。</summary>
+    /// <summary>試験が自分で書く貸しの目標。</summary>
     private static (double target, bool repayBinds) LoanTarget(World w)
     {
         var c = w.Coef; var bank = w.Bank!;
@@ -45,13 +45,6 @@ public class OpeningSolveTests
             repay = 12.0 * Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value) * c.CreditRepayableYears;
         double appetite = Math.Clamp(1.0 - c.InterestRateEffect * w.InterestRate, 0, 1);
         return (Math.Min(reserve, repay) * bank.Confidence * appetite, repay < reserve);
-    }
-
-    private static bool PlainCredit(World w)
-    {
-        var c = w.Coef; var bank = w.Bank;
-        if (bank is null) return false;
-        return !(c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw);
     }
 
     [Fact]
@@ -87,7 +80,7 @@ public class OpeningSolveTests
         foreach (var n in On.Value.Nations)
         {
             var w = n.World;
-            if (!PlainCredit(w)) continue;
+            if (w.Bank is null) continue;
             var (want, rb) = LoanTarget(w);
             Assert.True(Math.Abs(w.Bank!.Loans.Value - want) <= 1e-9 * Math.Max(1.0, want), $"{w.Region.Name}: 貸し {w.Bank.Loans.Value} ≠ 目標 {want}");
             var t = Credit.TargetLoans(w, w.Coef, w.Bank, Credit.GoldOf(w, w.Coef, w.Bank), w.Bank.Confidence);
@@ -130,7 +123,7 @@ public class OpeningSolveTests
     public void T4_プレイヤーの国とAIの国で同じ式()
     {
         var all = WorldData.Nations();
-        var two = new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") };   // 英は開幕で金準備の縛りの旗が立つ＝試験の式の外
+        var two = new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") };
         var made = new List<INationAgent>();
         var sim = Warm(two, cfg => { INationAgent a = cfg.Name == "フランス" ? new NullAgent() : new UtilityAgent(); made.Add(a); return a; });
         Assert.Equal(2, sim.Nations.Count);
@@ -141,7 +134,6 @@ public class OpeningSolveTests
             var w = n.World;
             foreach (var r in w.Regions) for (int g = 0; g < r.Markets.Length; g++)
                 Assert.True(Math.Abs(r.Markets[g].Stock - StockWant(w, r, g)) <= 1e-9 * Math.Max(1.0, r.Markets[g].Stock), $"{w.Region.Name}/{r.Name}");   // (1725) 海運の解きの市場は保ちの買い
-            Assert.True(PlainCredit(w), $"{w.Region.Name}: 盤面の前提（金準備の縛りと最後の貸し手が無い）が崩れた");
             double want = LoanTarget(w).target;
             Assert.True(want > 0, $"{w.Region.Name}: 対照：目標が 0");
             Assert.True(Math.Abs(w.Bank!.Loans.Value - want) <= 1e-9 * want, $"{w.Region.Name}: 貸し {w.Bank.Loans.Value} ≠ 目標 {want}");

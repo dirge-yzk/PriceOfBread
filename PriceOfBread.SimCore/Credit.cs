@@ -58,7 +58,7 @@ public static class Credit
         return new MoneyStock(Math.Max(0, w.BaseMoney.Value) * (1.0 - hoardRatio));
     }
 
-    /// <summary>(1712) 与信の目標の内訳。ReserveCap＝準備×(信用乗数−1)（金準備の縛りの後）・Repayable＝首都の投資家の年の所得×返せる年数・MaxLoans＝両者の小さい方・Target＝×信頼×貸出意欲。</summary>
+    /// <summary>(1712) 与信の目標の内訳。ReserveCap＝準備×(信用乗数−1)・Repayable＝首都の投資家の年の所得×返せる年数・MaxLoans＝両者の小さい方・Target＝×信頼×貸出意欲。</summary>
     internal readonly record struct CreditTarget(double ReserveCap, double Repayable, double MaxLoans, double Target);
 
     /// <summary>(1712) 与信の目標（純関数・状態を書かない）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。</summary>
@@ -66,12 +66,6 @@ public static class Credit
     {
         double appetite = PoliticalQuantities.Clamp01(1.0 - c.InterestRateEffect * w.InterestRate);
         double maxLoans = (gold * (c.CreditMultiplier - 1)).Value;
-        if (c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.BroadMoney.Value > 1e-9 && w.GoldStandardLaw)
-        {
-            double gcCoverage = w.BaseMoney / w.BroadMoney;
-            double gcFloor = c.GoldCoverMin.Value * (1.0 + c.GoldCoverCreditRestraint);
-            if (gcFloor > 1e-9 && gcCoverage < gcFloor) maxLoans *= gcCoverage / gcFloor;
-        }
         var home = w.Region;
         double repayable = double.PositiveInfinity;
         if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
