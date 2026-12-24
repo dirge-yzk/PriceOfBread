@@ -213,12 +213,14 @@ public sealed partial class InternationalMarket
         public long[] Sig = [], SigNext = [], RSig = [], RSigNext = [];
         public double[] LbKm = [];
         public int[] NatOff = [], NatSt = [], NatCur = [];
-        // (2229) 距離の読み口：清算の中の KmOf・LbKmOf と外の読み手が同じ 1 本（Pair）を読む。参照は清算ごとに Bind で差し替える（ThreadStatic・保存しない）
+        // (2229) 距離の読み口：清算の中の KmOf・LbKmOf と外の読み手が同じ 1 本（Pair）を読む。Bind が要る値を自分の配列へ写す＝清算の作業場（Release が Tr を消す）を参照で持たない
         public TrEntry[] Tr = [];
         public int[] SeaNodeOf = [], LandNode = [];
         public double[] SeaHalf = [], LandGraft = [];
         public bool[] SuezOkN = [], PanOkN = [];
         public long NRaw, NComp;
+        // 読んでよい時の照らし：Bind した市場と清算の番号（別の試合・古い清算の値は例外）
+        public WeakReference<InternationalMarket>? Owner; public int Serial = -1;
         public void Alloc(int tc, double riskLambda)
         {
             Tc = tc; RiskLambda = riskLambda;
@@ -226,11 +228,21 @@ public sealed partial class InternationalMarket
             Sea = new double[tc * tc]; LandHalf = new double[tc * tc]; St = new byte[tc * tc];
             Risk = new double[tc * tc]; System.Array.Fill(Risk, -1.0);
         }
-        public void Bind(TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, double[] terrCost, double[] landRatio)
+        public void Bind(InternationalMarket owner, int serial, TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, double[] terrCost, double[] landRatio)
         {
-            Tr = tr; SeaNodeOf = seaNodeOf; SeaHalf = seaHalf; SuezOkN = suezOkN; PanOkN = panOkN; LandNode = landNode; LandGraft = landGraft;
+            if (Owner is null || !Owner.TryGetTarget(out var o) || !ReferenceEquals(o, owner)) Owner = new WeakReference<InternationalMarket>(owner);
+            Serial = serial;
+            if (Tr.Length < tc) Tr = new TrEntry[tc];
+            for (int t0 = 0; t0 < tc; t0++) { var e = tr[t0]; Tr[t0] = (e.nation, null!, e.lat, e.lon, e.landKm, 0.0, 0.0, false, 0.0, 0.0, e.seaOk); }   // PairKmParts が読む 5 欄だけ写す（州への参照は持たない）
+            CopyOwn(ref SeaNodeOf, seaNodeOf, tc); CopyOwn(ref SeaHalf, seaHalf, tc); CopyOwn(ref LandNode, landNode, tc); CopyOwn(ref LandGraft, landGraft, tc);
+            CopyOwn(ref SuezOkN, suezOkN, suezOkN.Length); CopyOwn(ref PanOkN, panOkN, panOkN.Length);
             if (E.Length < tc) { E = new double[tc]; K = new double[tc]; }
             for (int t0 = 0; t0 < tc; t0++) { E[t0] = tr[t0].landKm * terrCost[t0] * landRatio[t0]; K[t0] = terrCost[t0] * landRatio[t0]; }
+        }
+        static void CopyOwn<T>(ref T[] dst, T[] src, int n)
+        {
+            if (dst.Length < n) dst = new T[n];
+            System.Array.Copy(src, dst, n);
         }
         public double Pair(int a, int b, int ix, out bool landOut)
         {
@@ -241,7 +253,7 @@ public sealed partial class InternationalMarket
             landOut = land;
             return km;
         }
-        // 外の読み手：表・世代の印・数えのどれにも書かない（次の清算の結果と件数を変えない）。直前の清算の Bind の盤面を読む
+        // 外の読み手：表・世代の印・数えのどれにも書かない（次の清算の結果と件数を変えない）。Bind した盤面を読む
         public double Read(int a, int b, out bool landOut)
         {
             int ix = b * Tc + a; byte st = St[ix]; double sea, lh;
@@ -250,18 +262,24 @@ public sealed partial class InternationalMarket
             return ComposeKm(st, sea, lh, E[a], E[b], K[a], K[b], out landOut);
         }
     }
-    /// <summary>(2229) 直前の清算の盤面での距離（PairKmCore と全ビット一致）。清算がまだ無ければ NaN。</summary>
-    internal static double RouteKm(int a, int b, out bool land)
+    /// <summary>(2229) 市場 m の直前の清算の盤面での距離（PairKmCore と全ビット一致）。読んでよいのは m の清算 1 回が済んでから、次の清算が始まる前まで（清算の番号と市場が違えば例外）。清算がまだ無ければ NaN。</summary>
+    internal static double RouteKm(InternationalMarket m, int a, int b, out bool land)
     {
         land = false; var ks = _kmScratch;
-        if (ks is null || ks.Tc <= 0 || (uint)a >= (uint)ks.Tc || (uint)b >= (uint)ks.Tc) return double.NaN;
+        if (ks is null || ks.Tc <= 0 || ks.Owner is null) return double.NaN;
+        if (!ks.Owner.TryGetTarget(out var o) || !ReferenceEquals(o, m) || ks.Serial != m.ClearingSerial)
+            throw new InvalidOperationException("RouteKm：別の市場か古い清算の値（読んでよいのは自分の直前の清算の後から次の清算の前まで）");
+        if ((uint)a >= (uint)ks.Tc || (uint)b >= (uint)ks.Tc) return double.NaN;
         return ks.Read(a, b, out land);
     }
+    internal delegate void KmBindProbeFn(TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft);
+    [System.ThreadStatic] internal static KmBindProbeFn? KmBindProbe;
     [System.ThreadStatic] internal static bool LbOffForTest;
     internal delegate void LbAuditFn(double delLB, double del2, double lp, int buyer, int seller);
     [System.ThreadStatic] internal static LbAuditFn? LbAudit;
     internal static bool LbSkip(double delLB, double lp) => delLB >= lp;
     [System.ThreadStatic] private static KmScratch? _kmScratch;
+    internal static KmScratch? DebugKmScratch => _kmScratch;   // 試験の読み口
 
     private sealed class ClearScratch
     {
@@ -582,7 +600,8 @@ public sealed partial class InternationalMarket
             (ks.RSig, ks.RSigNext) = (rg, ks.RSig);
         }
         var kmTab = ks.Km;
-        ks.Bind(tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, terrCost, landRatio);
+        ks.Bind(this, ClearingSerial, tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, terrCost, landRatio);
+        KmBindProbe?.Invoke(tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, terrCost, landRatio, landNode, landGraft);   // 試験が清算の入力を控える口（普段は null）
         var kE = ks.E; var kK = ks.K;
         ks.NRaw = 0; ks.NComp = 0;
         var kmLand = ks.Land;
