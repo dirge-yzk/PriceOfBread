@@ -265,7 +265,7 @@ public class SaveRoundTripTests
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
         var bytes = ms.ToArray();
-        int at = 1 + System.Text.Encoding.UTF8.GetByteCount("POBSIM2");   // BinaryWriter.Write(string)＝長さ 1 バイト＋UTF-8。直後の int32 が層の数
+        int at = 1 + System.Text.Encoding.UTF8.GetByteCount("POBSIM3");   // BinaryWriter.Write(string)＝長さ 1 バイト＋UTF-8。直後の int32 が層の数
         Assert.Equal(Pop.Layout.Bands, System.BitConverter.ToInt32(bytes, at));
         System.BitConverter.GetBytes(Pop.Layout.Bands == 8 ? 11 : 8).CopyTo(bytes, at);
         Assert.Throws<System.IO.InvalidDataException>(() => SaveGame.Load(new System.IO.MemoryStream(bytes)));

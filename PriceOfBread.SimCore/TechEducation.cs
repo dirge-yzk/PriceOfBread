@@ -32,8 +32,12 @@ public static class TechEducation
                     }
                     else if (p.Literacy > p.EducationFill)
                         p.Literacy = p.GenerationalMix(p.Literacy, Math.Max(p.EducationFill, motherLit * p.Literacy), 1);
-                    // 残った読み手＝(1−大人へ入れ替わった割合)×前の識字は前の中身のまま、残りの読み手は今の法の下で字を覚えた人
-                    if (p.Literacy > 0) p.SchoolingConvStock = schoolNow + (p.SchoolingConvStock - schoolNow) * (1.0 - p.GenerationalMix(0, 1, 1)) * lit0 / p.Literacy;
+                    if (p.Literacy > 0)
+                    {
+                        // 前の中身のまま＝残った読み手と、若者のうち就学を超えて母から字を覚えた人（親の中身を継ぐ）。残りの読み手は今の法の学校で字を覚えた人
+                        double enter = p.GenerationalMix(0, 1, 1), kept = (1.0 - enter) * lit0 + enter * Math.Max(0, motherLit * lit0 - p.EducationFill);
+                        p.SchoolingConvStock = schoolNow + (p.SchoolingConvStock - schoolNow) * kept / p.Literacy;
+                    }
                 }
             }
     }

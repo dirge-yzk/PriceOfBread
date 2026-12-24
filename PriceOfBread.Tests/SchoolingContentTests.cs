@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>受けた教育の中身（Pop.SchoolingConvStock＝字の読める人 1 人あたり）の試験。期待値は手の式（公教育 1.0・宗教教育 0.15・教育の法なし 0.1、読み手の人数の足し引き）。
-/// 突然変異：人の数の重みへ戻す・g を消す・Blend の行を消す・開幕の値を消す／0.15 に固定・植民地の行を消す → 赤。</summary>
+/// 突然変異：家で字を覚えた分を今の法の値に数える・人の数の重みへ戻す・g を消す・Blend の行を消す・開幕の値を消す／0.15 に固定・植民地の行を消す → 赤。</summary>
 public class SchoolingContentTests
 {
     private const double Public = 1.0, Religious = 0.15, NoLaw = 0.1;
@@ -47,14 +47,31 @@ public class SchoolingContentTests
         Assert.Equal(0.4, p.Literacy);
         Assert.Equal(0.15 * (1 - g) + Public * g, p.SchoolingConvStock, 12);
 
-        p.Literacy = 0.8; p.EducationFill = 0.0; p.SchoolingConvStock = 0.15;
+        p.Literacy = 0.8; p.EducationFill = 0.6; p.SchoolingConvStock = 0.15;   // 就学が母の識字の側（0.6×0.8＝0.48）より上＝新しい読み手は全て学校で覚えた
         TechEducation.GrowLiteracy(w, w.Coef);
-        Assert.True(p.Literacy < 0.8);
-        Assert.Equal(((1 - g) * 0.8 * 0.15 + (p.Literacy - (1 - g) * 0.8) * Public) / p.Literacy, p.SchoolingConvStock, 12);
+        Assert.Equal((1 - g) * 0.8 + g * 0.6, p.Literacy, 12);
+        Assert.Equal(((1 - g) * 0.8 * 0.15 + g * 0.6 * Public) / p.Literacy, p.SchoolingConvStock, 12);
 
         w.WarmupFrozen = true; double c0 = p.SchoolingConvStock;
         TechEducation.GrowLiteracy(w, w.Coef);
         Assert.Equal(c0, p.SchoolingConvStock);   // 助走の間は識字と同じく動かない
+    }
+
+    [Theory]
+    [InlineData(0.0)]   // 学校が無い＝新しい読み手は全て家で覚えた＝中身は動かない
+    [InlineData(0.2)]   // 学校で 0.2・家で 0.28
+    public void 就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(double school)
+    {
+        const double Mother = 0.6;   // 女性の財産権の法が無い国の母の識字の比
+        var w = Alone(); w.EducationLaw = EducationLaw.Public;
+        Assert.Equal(0.0, w.WomenWageRetention);
+        var p = w.Region.Pops[1]; double g = Turnover(p);
+        p.Literacy = 0.8; p.EducationFill = school; p.SchoolingConvStock = 0.15;
+        TechEducation.GrowLiteracy(w, w.Coef);
+        Assert.Equal((1 - g) * 0.8 + g * Mother * 0.8, p.Literacy, 12);
+        double old = (1 - g) * 0.8 + g * (Mother * 0.8 - school);
+        Assert.Equal((old * 0.15 + g * school * Public) / p.Literacy, p.SchoolingConvStock, 12);
+        if (school == 0) Assert.Equal(0.15, p.SchoolingConvStock, 12);
     }
 
     [Theory]
@@ -102,17 +119,19 @@ public class SchoolingContentTests
     public void 助走の後の最初の四半期に公教育へ替わっても中身は宗教教育の側から始まる()
     {
         string[] names = ["フランス", "スウェーデン", "日本", "イギリス"];
-        var sim = new MultiNationSim(names.Select(WorldData.ByName).ToArray(), 1789UL, _ => new UtilityAgent());
-        sim.WarmupEconomy(1); sim.StepQuarter();
-        int seen = 0;
+        var sim = new MultiNationSim(names.Select(WorldData.ByName).ToArray(), 1789UL, _ => new NullAgent());
+        sim.WarmupEconomy(1);
+        foreach (var n in sim.Nations) n.World.EducationLaw = n.World.Policy.EducationLaw = EducationLaw.Public;   // 法は試験の中で替える（AI の選びに寄りかからない）
+        sim.StepQuarter();
+        int seen = 0, moved = 0;
         foreach (var n in sim.Nations.Take(3))
         {
-            Assert.Equal(EducationLaw.Public, n.World.EducationLaw);   // 前提：AI は最初の四半期に公教育へ替える
+            Assert.Equal(EducationLaw.Public, n.World.EducationLaw);
             foreach (var r in n.World.Regions.Where(r => r.Tier != RegionTier.Colonial))
                 foreach (var p in r.Pops.Where(p => p.Size > 1 && p.Literacy >= 0.1 && !p.IsSoldier && !p.IsCriminal))
-                { seen++; Assert.InRange(p.SchoolingConvStock, 0.15 + 1e-6, 0.35); }
+                { seen++; if (p.SchoolingConvStock > 0.15 + 1e-6) moved++; Assert.InRange(p.SchoolingConvStock, 0.15 - 1e-12, 0.35); }   // 学校の無い層は 0.15 のまま
         }
-        Assert.True(seen > 20, $"前提：見た層が {seen}");
+        Assert.True(seen > 20 && moved > 10, $"前提：見た層が {seen}・公教育の側へ動いた層が {moved}");
     }
 
     [Fact]
