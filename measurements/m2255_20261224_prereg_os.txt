@@ -1,0 +1,27 @@
+事前登録 (2255) c349os：00一覧の恒等の小物の束（試験だけ）。基線 m2251（main の頭 bb49a5fcd）。枝 c349os。key は t（試験だけ・SimCore 0 行）。
+決めは全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等・予言 0
+- SimCore・Display・App・Runner は 1 行も変えない。世界は動かない（合流の腕 Z は〈判定: 恒等〉の見込み・表の本数も同じ）。
+- 変えるのは PriceOfBread.Tests の 9 ファイルだけ：FiscalClaimSingleSourceTests・RevoltIgnitionTests・BuildFillSignalTests・LaborWeightTests・TradeT1Tests・OpeningFiscalRuleTests・MoneyThemeTests・CearnTradeColumnsTests・BillBlockedColumnsTests。
+- 線の種類は t 相当（試験だけ）だが、試験を足すのでフルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。ident・腕 B・成績表・ヌル腕は回さない。
+
+[2] 項目（各 1 コミット）。消す物は無い（足す・強める・注を直す・道の字を直す）。
+ ① 0 の 213 FiscalClaimSingleSourceTests（T2）：聖職者の受け＝Σ十分の一税×払える率、公売へ回る額＝Σ地税×m×(1−払える率)、expLand＞0 の前提を足す。頭の注の突然変異の表を実際の赤に合わせる。
+ ② 0 の 214 RevoltIgnitionTests（武器購入(b) の周りだけ）：〈旗 0 の盤より大きい〉を、支払いの差＝Σ 買った量×清算の値段（相対 1e-9）へ強める。
+ ③ 0 の 245 BuildFillSignalTests F2・LaborWeightTests T1：F2 の注を直し、値段と作った量を手の数にし、売れ残る盤を 1 つ足す。T1 に〈労働でない作り手の能力は重みに依らない〉を足す。
+ ④ 0 の 296 TradeT1Tests M4：u1Unok＝0 と u1Deals≧rowsDealt を足す。
+ ⑤ 0 の 298 OpeningFixture.SeedCouponFromDebt の注（OpeningFiscalRuleTests）に〈値は本編の開幕と違う〉・MoneyThemeTests に利払い÷歳入の前提の Assert。
+ ⑥ Linux でだけ赤の 4 本：試験の中の道の字が逆斜線（C:\x\...）で、名だけを抜く Path.GetFileName（InstrumentsCearn.cs:154・:356）が Linux で切れない〈推測＝BillBlocked の期待 "Bar.cs:7:take:H" が GetFileName(k.File) の出力なので読んで確かめられる〉。道を Path.Combine で組む形へ。手元の Windows では赤を再現できない＝Linux は未確認。
+ 読み手の grep：消す名が無いので全域 grep は不要。他の線との重なり：RevoltIgnitionTests は bd/money・bd/ident・fx/lawvoice も触る＝この Assert の周りだけ。
+ 入れない物：技師の女の割合 0.02 の 2 行（0 の 245 の外）・0 の 201・0 の 210・0 の 202・0 の 203・0 の 295・0 の 297。0 の 206 は FlagLifeTableTests で済み。
+
+[3] 足す試験と突然変異（両側：今のエンジンで緑・下で赤）
+ M1 tithe に払える率を 2 度掛ける（Fiscal.cs:45 の後の tithe）→ ① 赤。M2 公売の (1−払える率) を 1 にする（Fiscal.cs:44）→ ① 赤。M3 武器の代金を参加者に請求しない（EconomyStep.cs:1987 の PaidPerMonth の足しを外す）→ ② 赤。
+ M4 計器が成約の突き合わせの前で抜ける→ ④ 赤。M5 労働でない作り手にも重みを掛ける→ ③ 赤。M6 利払いのクーポンを 0 にする（SeedCoupon が 0 を置く）→ ⑤ 赤。
+ 試験の数：新しい [Fact] は ③ の売れ残る盤の 1 本だけ（予言 +1）。ほかは既存の試験の中の Assert。⑥ は数が変わらない。
+ 閾値は緩めない。
+
+[4] 合流の腕 Z に渡す宣言：なし（SimCore 0 行）。
+
+[5] 腕 Z が〈判定: 恒等〉・全試験が緑なら採る。突然変異は手元で実際に当てて赤を確かめ、記録に書く。
