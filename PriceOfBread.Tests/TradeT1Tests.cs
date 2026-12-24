@@ -169,6 +169,8 @@ public class TradeT1Tests
         Assert.True(t.Sum("rowsDealt") >= 1000, "成約のある行が少ない " + t.Sum("rowsDealt"));   // (2243) 軌道に依る前提の直し：成約の回数（同じ売り手を小分けに売り切る繰り返しを含む）でなく、成約のある行で数える
         Assert.Equal(0.0, t.Sum("u1Viol"));
         Assert.Equal(0.0, t.Sum("u1ViolAbs"));
+        Assert.Equal(0.0, t.Sum("u1Unok"));   // (2255) 0 の 296：計器が突き合わせられなかった成約（u1Unok）は 0＝成約の突き合わせの前で抜ける計器は下の u1Deals≧rowsDealt でも赤
+        Assert.True(t.Sum("u1Deals") >= t.Sum("rowsDealt"), $"成約の回数 {t.Sum("u1Deals")} が成約のある行 {t.Sum("rowsDealt")} より少ない＝計器が成約を数え落としている");   // (2255) 1 行に成約は 1 回以上
         Assert.Equal(t.Sum("gateEval") + t.Sum("u1Deals"), t.Sum("selfN"));   // (2243) 門で評価した行と成約の全てを 1 回ずつ照合した（数の下限は rowsDealt と gateEval が受け持つ）
         Assert.Equal(0.0, t.Sum("selfDiff"));
         Assert.Equal(0.0, t.Sum("gateMismatch"));
