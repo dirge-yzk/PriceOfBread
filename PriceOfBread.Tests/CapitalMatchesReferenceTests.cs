@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 清の 1783 年の都は北京（上海ではない）。(1478) c160lw：T1（全ての国）と T2（清）は同じ走査の上の主張＝1 本へまとめた（主張は全て残した）。座標は数の直書きをやめ Places.Coord で引く。</summary>
 public class CapitalMatchesReferenceTests
 {
-    private static readonly Lazy<MultiNationSim> All = new(() => new MultiNationSim(WorldData.Nations(), 1789UL) { DiplomacyFrozen = true });
+    private static readonly Lazy<MultiNationSim> All = new(() => SharedRunGuard.Register("CapitalMatchesReferenceTests.All", new MultiNationSim(WorldData.Nations(), 1789UL) { DiplomacyFrozen = true }));
 
     [Fact]
     public void T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標()

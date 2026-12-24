@@ -167,14 +167,17 @@ public class ProblemScanTests
     [Fact]
     public void 財の不足はまだ世界のどこにも作れない財を並べない()
     {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789);
-        var w = sim.Nations[0].World;
+        var (sim, w) = Board();
         var unavailable = ProductionDiag.UnavailableGoods(sim, w.Coef);
-        foreach (var p in ProblemScan.Scan(sim, w).Where(p => p.Kind == ProblemKind.GoodShortage))
-        {
-            int g = int.Parse(p.Key["short|".Length..]);
-            Assert.False(unavailable[g], $"作れない財が不足に並んだ: {p.Target}");
-        }
+        // 機構：作れる財と作れない財に同じ需要と不足を置く（産出は触らない＝作れるかの判定は動かない）。役務は値段の表に行が無いので選ばない
+        int Pick(bool blocked) => Catalog.Goods.First(d => d.Tier != GoodTier.Service && unavailable[d.Id] == blocked && d.Id < w.Region.Markets.Length).Id;
+        int made = Pick(false), blocked = Pick(true);
+        foreach (int g in new[] { made, blocked }) { w.Region.Markets[g].LastDemand = 1e6; w.Region.Markets[g].LastShortage = 5e5; }
+        Assert.Equal(unavailable, ProductionDiag.UnavailableGoods(sim, w.Coef));
+        Assert.Contains(MarketTables.Prices.Read(sim, w).Rows, r => r.Key == blocked.ToString());   // 対照：作れない財も値段の表には不足の行を持つ＝外すのは問題の一覧の側
+        var shown = ProblemScan.Scan(sim, w).Where(p => p.Kind == ProblemKind.GoodShortage).Select(p => p.Key).ToList();
+        Assert.Contains("short|" + made, shown);
+        Assert.DoesNotContain("short|" + blocked, shown);
     }
 
     [Fact]
