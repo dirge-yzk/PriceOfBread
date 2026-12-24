@@ -1504,22 +1504,20 @@ public static class SelfPlayMatch
     }
 
     private const int JumpRankSteps = 10;
-    /// <summary>〔(2235) c345sc〕成績表の人口の伸び＝総人口÷(開幕の人口−開幕の持ち込み＋今の持ち込み)。開幕の植民地の人口は
-    /// 開幕の人口にも持ち込みにも入る（二重計上の逆）ので引いて、今の持ち込み（併合・割譲で増減）を足す。開幕の人口が無い国（途中で生まれた国）か
-    /// 分母が 1e-9 以下は 0。</summary>
-    internal static double PopGrowthRatio(double totalPopulation, double initPopulation, double initBaggage, double nowBaggage)
-    {
-        if (!(initPopulation > 1e-9)) return 0;
-        double denom = initPopulation - initBaggage + nowBaggage;
-        return denom > 1e-9 ? totalPopulation / denom : 0;
-    }
+    /// <summary>〔(2244) c347pg〕成績表の人口の伸び＝総人口÷今持つ州の分母の和。分母は <see cref="PopGrowthDenominator"/>。分母が 1e-9 以下は 0。</summary>
+    internal static double PopGrowthRatio(double totalPopulation, double denominator)
+        => denominator > 1e-9 ? totalPopulation / denominator : 0;
 
-    /// <summary>開幕の控え（国の BaseName が鍵・先に出た国を採る）。成績表の組み立てと試験が同じ口で読む。</summary>
+    /// <summary>開幕の控え（国の BaseName が鍵・先に出た国を採る）。成績表の組み立てと試験が同じ口で読む。州は Region の個体が鍵
+    /// （Territory.TransferRegion は同じ Region を移す＝移っても同じ個体）。計器の側だけ・World と Region に欄を足さない・セーブに載せない。</summary>
     internal sealed class OpeningPopulation
     {
         public readonly Dictionary<string, double> Pop = new();
-        public readonly Dictionary<string, double> Baggage = new();
+        public readonly Dictionary<Region, OpeningRegion> Regions = new(ReferenceEqualityComparer.Instance);
     }
+
+    /// <summary>開幕の州の控え＝開幕の持ち主（国の BaseName）・開幕の人口（州の人口の和）・開幕の持ち込み。</summary>
+    internal readonly record struct OpeningRegion(string Owner, double Pop, double Baggage);
 
     internal static OpeningPopulation CaptureOpeningPopulation(MultiNationSim sim)
     {
@@ -1529,24 +1527,27 @@ public static class SelfPlayMatch
             string key0 = n0.World.SelfPower?.BaseName ?? n0.World.Region.Name;
             if (o.Pop.ContainsKey(key0)) continue;
             o.Pop[key0] = n0.World.TotalPopulation;
-            o.Baggage[key0] = SumBaggage(n0.World);
+            foreach (var r in n0.World.Regions) o.Regions[r] = new OpeningRegion(key0, r.SumPopulation(), r.AnnexBaggage);
         }
         return o;
     }
 
-    internal static double SumBaggage(World w)
-    {
-        double baggage = 0; foreach (var rb in w.Regions) baggage += rb.AnnexBaggage;
-        return baggage;
-    }
-
-    internal static double PopGrowthOf(World w, OpeningPopulation o)
+    /// <summary>今持つ州の分母の和。開幕に自国だった州＝開幕の人口＋合流で増えた持ち込み（今の持ち込み−開幕の持ち込み・負は 0＝故地へ戻って持ち込みが 0 になった分は引かない）。
+    /// ほかの州（開幕に他国・開幕に無い州）＝今の持ち込み。開幕の人口が無い国（途中で生まれた国）は 0。</summary>
+    internal static double PopGrowthDenominator(World w, OpeningPopulation o)
     {
         string bn = w.SelfPower?.BaseName ?? w.Region.Name;
-        double p0 = o.Pop.TryGetValue(bn, out var pv) ? pv : 0;
-        double b0 = o.Baggage.TryGetValue(bn, out var bv) ? bv : 0;
-        return PopGrowthRatio(w.TotalPopulation, p0, b0, SumBaggage(w));
+        if (!o.Pop.TryGetValue(bn, out var p0) || !(p0 > 1e-9)) return 0;
+        double denom = 0;
+        foreach (var r in w.Regions)
+        {
+            if (o.Regions.TryGetValue(r, out var o0) && o0.Owner == bn) denom += o0.Pop + System.Math.Max(0.0, r.AnnexBaggage - o0.Baggage);
+            else denom += r.AnnexBaggage;
+        }
+        return denom;
     }
+
+    internal static double PopGrowthOf(World w, OpeningPopulation o) => PopGrowthRatio(w.TotalPopulation, PopGrowthDenominator(w, o));
 
     private const double JumpPopGrowthMax = 0.10;
     private const int AnomalySampleCap = 64;

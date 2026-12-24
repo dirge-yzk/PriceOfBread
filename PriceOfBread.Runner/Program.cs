@@ -786,7 +786,7 @@ if (args.Length > 0 && args[0] == "selfplay-batch")
         var popRows = fidG.Where(f => !double.IsNaN(f.PopMatch)).ToList();
         if (popRows.Count > 0)
         {
-            Console.WriteLine($"  人口次元の内訳（参照{popRows.Count}カ国・1カ国＝{100.0 / popRows.Count:F1}pt。案Y2026-08-21＝倍率は併合の持ち込み人口を除く新定義・旧定義は領土込みで併記）:");
+            Console.WriteLine($"  人口次元の内訳（参照{popRows.Count}カ国・1カ国＝{100.0 / popRows.Count:F1}pt。(2244)＝倍率の分母は今持つ州ごと（開幕に自国の州は開幕の人口・ほかの州は持ち込み）・旧定義は領土込みで併記）:");
             foreach (var f in popRows.OrderByDescending(f => f.PopMatch))
                 Console.WriteLine($"    {f.PopMatch,6:P0}  {f.Nation}（実測の人口倍率 平均{f.PopGrowthMean:F2}・領土込み{f.PopGrowthGrossMean:F2}）");
         }
