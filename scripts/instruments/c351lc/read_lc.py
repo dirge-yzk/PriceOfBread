@@ -29,11 +29,16 @@ for s in range(s0, s0 + ns):
     pol = {}; edu = {}
     for q, n, p, e in rows('scalars', s, ['quarter', 'nation', 'polityCode', 'educationLaw']): pol[int(q), n] = int(p); edu[int(q), n] = int(e)
     # 1) 国×層：昇格の流れと m（国の平均）
-    size = {}; promo = {}; yr = {}
+    size = {}; promo = {}; yr = {}; sh = {}   # sh＝工場労働者から昇格で抜けた割合＝promoOutK÷(sizeK＋promoOutK)（元が千人以上）
     for q, y, n, c, k, po in rows('clsflow', s, ['quarter', 'year', 'nation', 'classId', 'sizeK', 'promoOutK']):
         q = int(q)
         if q < 0: continue
         size.setdefault((q, n), {})[int(c)] = fl(k); promo[q, n] = promo.get((q, n), 0.0) + fl(po); yr[q] = int(y)
+        if int(c) == 2 and fl(k) + fl(po) >= 1.0: sh[q, n] = fl(po) / (fl(k) + fl(po))
+    out['止めて読む線ア′（追記 3）：工場労働者から昇格で 1 割を超えて抜けた国×四半期の数'].append(sum(v > 0.10 for v in sh.values()))
+    out['  同じく 5% を超えた国×四半期の数'].append(sum(v > 0.05 for v in sh.values()))
+    out['  抜けた割合の最大（%）'].append(100 * max(sh.values()))
+    for i in range(5): out[f'  抜けた割合の最大（%）{PER[i]}'].append(100 * max([v for (q, n), v in sh.items() if per(yr[q]) == i], default=0))
     P = [fill(5) for _ in range(6)]   # 0 昇格 1 人口 2 m×人口 3 昇格÷m 4 専門職
     cnt = collections.defaultdict(float); lastq = {}
     for q, y in yr.items(): lastq[y] = q
@@ -41,9 +46,14 @@ for s in range(s0, s0 + ns):
         i = per(yr[q]); t = sum(d.values())
         if i is None or t <= 0: continue
         m = min(1.0, POL[pol.get((q, n), 0)] + 0.8 * sum(v for c, v in d.items() if c in MODERN) / t)
+        if paper and (q, n) in sh: sh[q, n] /= m
         P[0][i] += promo[q, n]; P[1][i] += t; P[2][i] += m * t; P[3][i] += promo[q, n] / m
         if yr[q] in YEARS and lastq[yr[q]] == q:
             for c in PRO: cnt[yr[q], c] += d.get(c, 0.0)
+    if paper:
+        out['紙：抜けた割合÷m が 1 割を超える国×四半期の数（人数の戻りを入れない＝多めに出る）'].append(sum(v > 0.10 for v in sh.values()))
+        out['紙：抜けた割合÷m の最大（%）'].append(100 * max(sh.values()))
+        for i in range(5): out[f'  紙：1 割を超える数 {PER[i]}'].append(sum(v > 0.10 for (q, n), v in sh.items() if per(yr[q]) == i))
     for i in range(5):
         out[f'昇格（人口千人あたり四半期・人）{PER[i]}'].append(1000 * P[0][i] / max(1e-9, P[1][i]))
         out[f'm の平均（人口の重み）{PER[i]}'].append(P[2][i] / max(1e-9, P[1][i]))
@@ -84,7 +94,16 @@ for s in range(s0, s0 + ns):
         q = int(q)
         if q < 0: continue
         a = R.setdefault((n, r), {}).setdefault(q, {}); c = int(c); o = a.get(c, (0.0, 0.0)); a[c] = (o[0] + fl(k), o[1] + fl(e)); yr[q] = int(y)
-    drop = fill(5); regs = set()
+    drop = fill(5); regs = set(); can = set(); Z = collections.defaultdict(lambda: [0, 0])   # Z＝労働者が千人以上の州×四半期のうち行き先が 0 人の数
+    for key, d in R.items():
+        for q, a in d.items():
+            i = per(yr[q])
+            if a.get(2, (0, 0))[0] < 1.0 or i is None: continue
+            can.add(key)
+            for c in PRO: Z[i, c][0] += a.get(c, (0, 0))[0] <= 1e-9; Z[i, c][1] += 1
+    out['  線アの数えられる州の数（労働者が千人以上の四半期がある州＝線アの天井）'].append(len(can))
+    for c in PRO:
+        for i in range(5): out[f'行き先が 0 人の州×四半期の割合（%）{NAME[c]} {PER[i]}'].append(100 * Z[i, c][0] / max(1, Z[i, c][1]))
     for key, d in R.items():
         for q in d:
             if q + 1 in d:
