@@ -1,4 +1,4 @@
-"""(2243) c347lt で TradeT1Tests の M4・M7 と、計器の突然変異 muM3・muS、エンジンの muM6 を足した（19 件）。
+"""(2243) c347lt で TradeT1Tests の M4・M7 と、計器の突然変異 muM3・muS・muS2、エンジンの muM6 を足した（19 件）。
 (2233) c345lt 突然変異と、関税 0・負・正の指紋の比べ。
 使い方：python -I -X utf8 mut_lt.py <使い捨ての木（この枝）> <着手前のコミット> <隔離ビルドの道> <突然変異の表> <指紋の試験 .cs> <指紋の表>
 使い捨ての木の SimCore へ 1 つずつ入れ、SellerTariffReachTests（16 件）・廃止の名簿の走査（1 件）・TradeT1Tests の M4 と M7（2 件）を回し、赤の組を予言と突き合わせる。muold は SimCore だけを着手前のコミットへ戻す。"""
@@ -17,7 +17,9 @@ MUT = [('mu0 対照（字を変えない）', None, []),
        ('muM6 エンジンで成約ごとに退きを重ねる', [(B, 'double a1Q = m.LastProduced, a1Root = 1.0;', 'double a1Q = m.LastProduced, a1Root = 1.0, a1QAcc = double.NaN;'),
            (B, 'a1Q = Math.Min(m.LastProduced, ph); if (!(a1Q >= 0)) a1Q = m.LastProduced;',
                'double a1Prev = double.IsNaN(a1QAcc) ? m.LastProduced : a1QAcc; a1Q = a1Prev - (m.LastProduced - Math.Min(m.LastProduced, ph)); if (!(a1Q >= 0)) a1Q = 0; a1QAcc = a1Q;')], ['M4', 'M7']),
-       ('muS 計器が成約の照合を数えない', [(INS, 'if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ)', 'if (!double.IsNaN(engQ)) { if (q != engQ)')], ['M4'])]
+       ('muS 計器が成約の照合を数えない', [(INS, 'if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ)', 'if (!double.IsNaN(engQ)) { if (q != engQ)')], ['M4']),
+       ('muS2 計器が行の最初の成約だけを照合する', [(INS, 'public bool CurPop, CurDealt;', 'public bool CurPop, CurDealt, CurSelf;'), (INS, 'st.CurPop = false; st.CurDealt = false;', 'st.CurPop = false; st.CurDealt = false; st.CurSelf = false;'),
+           (INS, 'if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ)', 'if (!double.IsNaN(engQ) && !st.CurSelf) { st.CurSelf = true; a.SelfN++; if (q != engQ)')], ['M4'])]
 FILT = 'FullyQualifiedName~SellerTariffReachTests|FullyQualifiedName~RetiredNameRosterTests.廃止した名を読む行|FullyQualifiedName~TradeT1Tests.M4_|FullyQualifiedName~TradeT1Tests.M7_'
 def rd(p): return open(p, 'rb').read()
 def test(filt, env=None):
