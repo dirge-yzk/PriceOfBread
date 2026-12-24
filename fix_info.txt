@@ -1,0 +1,21 @@
+rc=1 sec=1467 head=a09ce774e1dc568346aa44193c5c71e62ecc2f38 coef=
+110
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19386	res/fix_b.txt
+871977	res/fix_bur.tsv
+820058	res/fix_cls.tsv
+1102595	res/fix_clsn.tsv
+62439	res/fix_fac.tsv
+1137399	res/fix_fam.tsv
+3022818	res/fix_fis.tsv
+509	res/fix_gold.tsv
+2373	res/fix_gone.tsv
+323	res/fix_info.txt
+1502675	res/fix_law.tsv
+3479904	res/fix_nat.tsv
+67480	res/fix_polity.tsv
+25890079	res/fix_rd.tgz
