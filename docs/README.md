@@ -121,7 +121,7 @@ INS=1 bash scripts/instruments/batch.sh run <腕>       # 計器つき
 ### 道具
 | 何を | 使い方 | 気を付ける所 |
 |---|---|---|
-| 標準の計器 | `INS=1 bash scripts/instruments/batch.sh run <腕>`、直に回すなら `POB_INSTRUMENTS=<出力> bash measure.sh …`（`SimCore/Instruments/`） | 基線と比べる時は `POB_INSTRUMENTS_NATIONS` を基線と同じ国にする。表は列の名で読み（列の数や位置で読むと、列が増えた時に黙って捨てる）、無い行を 0 と読まない（挙げた国や出来事の時だけ書く表がある）。足した列は読み手と同じ合流で直す |
+| 標準の計器 | `INS=1 bash scripts/instruments/batch.sh run <腕>`、直に回すなら `POB_INSTRUMENTS=<出力> POB_INSTRUMENTS_NATIONS=<国,国> bash measure.sh …`（国の指定が空だと止まる。国なしで回すなら `INS_NO_NATIONS=1`）（`SimCore/Instruments/`） | 基線と比べる時は `POB_INSTRUMENTS_NATIONS` を基線と同じ国にする。表は列の名で読み（列の数や位置で読むと、列が増えた時に黙って捨てる）、無い行を 0 と読まない（挙げた国や出来事の時だけ書く表がある）。足した列は読み手と同じ合流で直す |
 | 恒等の判定 | `scripts/instruments/ident/ident.sh`（§1-3） | `--tree` には git の worktree を渡す |
 | 最初にずれた所を探す | `bash scripts/instruments/statediff/statediff.sh <基点の木> <線の木> [種] [四半期] [深さ]` | ident の前の短い確かめ |
 | フルスイート | `bash scripts/instruments/suite/split_suite.sh <作業フォルダ>` | 待つ印は `suite.done`（`suite.txt` は走行中も在る）。全長の試験も含める（作者 2026-12-08）。不具合なら `POB_SPLIT=2` |
