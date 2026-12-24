@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>枝 arms12/build：国営の工場は借りてまで建てない（設計 root1224_treasurydrain.md §11）。使える余り＝国庫−工事中の全ての工事の残りの払い。1 回の工事は払いの総額が余りに収まる時だけ満額で始める・足りない月は点数の高い順。
+/// <summary>国営の工場は借りてまで建てない（設計 D:/PoB_work/spare_1205/root1224_treasurydrain.md §11）。使える余り＝国庫−工事中の全ての工事の残りの払い。1 回の工事は払いの総額が余りに収まる時だけ満額で始める・足りない月は点数の高い順。
 /// 盤面は試験の中で置き、期待は試験が自分の式で数える：1 棟の払い＝(1−素材の割合)×費用＋素材の割合×費用×束の今の値段÷参照。</summary>
 public class StateBuildFundsTests
 {

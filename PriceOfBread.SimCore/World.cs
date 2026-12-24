@@ -1432,7 +1432,7 @@ public sealed class World
         // 新しい定数を1本も置かない。〔履歴 World.cs#234〕
         if (WarmupFrozen) return false;
         double payPerDay = FactoryPayPerDay(goodId, Coef, out double days) * BuildRatio(p, Coef, r.SlotsPlaced);   // 工賃ぶん×ρ（残りの材料は建設中にEconomyStepが同じ ρ で市場から買う）
-        double want = StateBuild.Want(this, r, p); if (!(want <= left)) return false; left -= want;   // 払いの総額が使える余りに収まる時だけ始める（否定形＝NaN は始めない）
+        double want = StateBuild.Want(this, r, p); if (!(want <= left)) return false; left -= want;   // 〔例外 閾値より比例 A128〕払いの総額が使える余りに収まる時だけ始める（否定形＝NaN は始めない）
         p.ConstructionLeft = days;                                        // 着工（即時には立たない・日数で数える）
         p.ConstructionPayPerDay = payPerDay;
         if (Instruments.On) Instruments.FacilityStarted(this, r, p);      // FacilityStarted〔履歴 World.cs#235〕
