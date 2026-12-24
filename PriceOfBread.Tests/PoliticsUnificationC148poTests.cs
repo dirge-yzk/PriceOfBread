@@ -71,9 +71,11 @@ public class PoliticsUnificationC148poTests
     public void T4_委任の門の予告と実行は同じ判定を返す()
     {
         var w = Board().Nations[0].World;
+        int opened = 0, shut = 0;
         w.PoliticalLockEnabled = false;   // 純支持 1・費用 0＝通る
         foreach (PolicyAxis a in System.Enum.GetValues<PolicyAxis>())
             foreach (bool up in new[] { true, false })
-                Assert.Equal(!Government.AtEndStage(w, a, up), Government.CanStep(w, a, up));   // 政治のロックなしでは、端の段でない全ての一歩の予告が通る
+                { bool open = Government.GateInfo(w, a, up, Government.NextStage(w, a, up)).Ok; if (open) opened++; else shut++; Assert.Equal(!Government.AtEndStage(w, a, up) && open, Government.CanStep(w, a, up)); }   // 端の段でなく、法の頁の釦の門（前提・後退不能）も開く一歩だけの予告が通る
+        Assert.True(opened > 0 && shut > 0, $"対照：門が開く一歩 {opened}・前提で閉じる一歩 {shut}");
     }
 }

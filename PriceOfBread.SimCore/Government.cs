@@ -257,7 +257,7 @@ public static class Government
         return n;
     }
 
-    /// <summary>委任の門の判定を 1 本に（画面の予告 CanStep と実行の MandateGate が同じ式）。副作用なし。
+    /// <summary>委任の門の判定（実行の MandateGate）。画面の予告は同じ式の <see cref="GateInfo(World, PolicyAxis, bool, int)"/>。副作用なし。
     /// 1＝余白で止まる・2＝政治資本が足りず止まる・3＝費用なしで通る・4＝政治資本を払って通る。</summary>
     private static int MandateVerdict(World w, PolicyAxis a, bool increasing, int targetLevel, out double net, out double cost)
     {
@@ -311,7 +311,7 @@ public static class Government
 
 
     public static bool CanStep(World w, PolicyAxis a, bool increasing)
-        => !AtEndStage(w, a, increasing) && MandateVerdict(w, a, increasing, NextStage(w, a, increasing), out _, out _) >= 3;
+        => !AtEndStage(w, a, increasing) && GateInfo(w, a, increasing, NextStage(w, a, increasing)).Ok;   // 前提・後退不能・賛成・政治資本＝法の頁の釦と同じ門
 
     internal static bool UniversalConscriptionOpen(World w) => Privileges.SeigneurialDegree(w) <= 0;
 
