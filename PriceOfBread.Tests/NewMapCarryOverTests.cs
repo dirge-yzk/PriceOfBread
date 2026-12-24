@@ -86,7 +86,8 @@ public class NewMapCarryOverTests
     [Fact]
     public void 四半期の末に移った州は_その末の清算から新しい国の港の配線で取引する()
     {
-        var sim = World2("フランス", "スイス"); sim.DiplomacyFrozen = false;
+        // ネーデルラント＝三つ目の国の港。州を取られたフランスがその月に開戦すると、敵の港は通れない＝第三国の港が要る
+        var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("スイス"), WorldData.ByName("ネーデルラント")], seed: 1789, coef: new Coefficients());
         var fr = sim.Nations[0].World; var ch = sim.Nations[1].World;
         Assert.DoesNotContain(ch.Regions, r => r.IsPort);   // 前提：受け手に港が無い
         var lyon = fr.Regions.Find(r => r.Name == "リヨン")!;
