@@ -83,14 +83,20 @@ def main():
             ev = X[s]['ev']; print(nm, s, f'全 {len(ev)} 件・州の移りを引いて残る {sum(x[7] for x in ev)} 件・飢えの死が前の年の人口の 1% を超える {sum(x[5] > .01 * x[2] for x in ev)} 件')
             for n, y, p0, p1, mig, f1, r0, bad, c in ev:
                 if bad or f1 > .01 * p0: print('  ★' if bad else '  ', n, y, f'{p0:.0f}→{p1:.0f}・越境 {mig:+.0f}・飢えの死 {f1:.0f}・説明の付かない残り {r0:+.0f}｜{c}')
-    print('## 止める線 4：払える率 1 未満の月（9 か国・1850〜1950 年）。線＝その種で 2% を超え、かつ基準の同じ種の 3 倍を超える')
+    print('## 止める線 4：払える率 1 未満の月（9 か国・1850〜1950 年）。登録の字＝その種で 2% を超え、かつ基準の同じ種の 3 倍を超える。和の行＝同じ線を種の和で読む（どちらで止めるかは事前登録の追記 2＝腕の前の決め待ち）')
+    tot = [[0, 0] for _ in R]; hit = []
     for s in ss:
         z = []
         for nm, X in R:
             v = X[s]['pay'].values(); m = sum(x[0] for x in v); z.append((sum(x[1] for x in v), m, sum(x[2] for x in v), min([x[3] for x in v] or [1])))
         l = ' ｜ '.join(f'{nm} {x[0]}/{x[1]}（{x[0] / max(1, x[1]):.2%}）0.99 未満 {x[2]}・最小 {x[3]:.3f}' for (nm, _), x in zip(R, z))
-        if len(z) == 2: l += ' ｜ ' + ('★止める線' if z[1][0] > .02 * z[1][1] and z[1][0] / max(1, z[1][1]) > 3 * z[0][0] / max(1, z[0][1]) else '内')
+        for t0, x in zip(tot, z): t0[0] += x[0]; t0[1] += x[1]
+        if len(z) == 2: l += ' ｜ ' + ('★種ごとの字で当たる' if z[1][0] > .02 * z[1][1] and z[1][0] / max(1, z[1][1]) > 3 * z[0][0] / max(1, z[0][1]) else '内')
+        if '★' in l: hit.append(s)
         print(s, l)
+    l = ' ｜ '.join(f'{nm} {a1}/{b1}（{a1 / max(1, b1):.2%}）' for (nm, _), (a1, b1) in zip(R, tot))
+    if len(tot) == 2: l += ' ｜ ' + ('★和で当たる' if tot[1][0] > .02 * tot[1][1] and tot[1][0] / max(1, tot[1][1]) > 3 * tot[0][0] / max(1, tot[0][1]) else '和は内') + f'｜種ごとの字で当たる種 {len(hit)}（{hit}）'
+    print('和', l)
     print('## 記録：プロイセンとフランスの不足（0.99 未満の月・最も低い率・1850〜1950 年）')
     for n in ('プロイセン', 'フランス'):
         for nm, X in R: print(n, nm, ' '.join(f"{X[s]['pay'].get(n, [0, 0, 0, 1])[2]}/{X[s]['pay'].get(n, [0, 0, 0, 1])[3]:.2f}" for s in ss))

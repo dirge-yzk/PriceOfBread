@@ -107,3 +107,16 @@ AIは取扱高で重みを付けた相手の関税の平均に応える｜Assert
 財政の姿勢は関税もほかの税と同じく上げる｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.29999999999999999 (rounded from 0.29999999999999999) Actual: 0 (rounded from 0) スタック トレース:
 飛ばした敵の売り手は次の中立の買い手に売る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 105.55555555555443 スタック トレース:
 
+
+## 追記 2（後半・2026-12-25）：足した試験〈講和の次の探す番で成約が戻る＿既定の間隔のまま〉を赤にする突然変異。木＝ee6688834 の SimCore＋直した EnemyTradeTests.cs・回した試験は名が〈講和の次〉で始まる 2 件（直しの木では EnemyTradeTests 21 件とも緑）
+== mu1 敵の組を飛ばす行を消す
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の探す番で成約が戻る＿既定の間隔のまま [3 s]
+   Assert.Empty() Failure: Collection was not empty
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の四半期の最初の清算で成約が戻る [116 ms]
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu14 敵として飛ばした売り手を、講和の後も飛ばし続ける（錠）
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の探す番で成約が戻る＿既定の間隔のまま [2 s]
+   Assert.Equal() Failure: Collections differ
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の四半期の最初の清算で成約が戻る [36 ms]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

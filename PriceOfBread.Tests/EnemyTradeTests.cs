@@ -114,6 +114,29 @@ public class EnemyTradeTests
         Assert.True(b.M(A).LastImport > 1.0, "講和の後に成約が戻らない");
     }
 
+    /// <summary>既定の探す間隔（前の月に輸入の無い、主食でない財の行は N 四半期に 1 回だけ売り手を探す）のままの盤。前の件は全ての行が毎四半期探す盤（N＝1）での性質で、
+    /// 既定では最長 N 四半期で戻る。続く N 四半期に番はちょうど 1 回＝平時は 1 回・戦時は 0 回・講和の後は 1 回（番の四半期も平時と同じ）。</summary>
+    [Fact]
+    public void 講和の次の探す番で成約が戻る＿既定の間隔のまま()
+    {
+        int n = (int)new Coefficients().ClearingIdleSearchQuarters; Assert.True(n >= 2, "前提：既定で探す間隔がある");
+        var b = Make(); b.Sim.Coef.ClearingIdleSearchQuarters = n; int q = 0;
+        List<int> Turns()   // 続く n 四半期のうち A が B から買えた四半期の番（何番目か）
+        {
+            var got = new List<int>();
+            for (int k = 0; k < n; k++, q++)
+            {
+                foreach (var i in new[] { A, B }) { var m = b.M(i); m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.LastShortage = 0; b.Port[i].LastTradePotential = 0; }
+                b.Sell(B, 0.4); b.Buy(A); ClearingScopeTests.SetCalendar(b.Sim, 1800 + q / 4, 1 + q % 4); b.Step();
+                if (b.M(A).LastImport > 1.0) got.Add(k);
+            }
+            return got;
+        }
+        var peace = Turns(); Assert.Single(peace);
+        b.War(A, B); Assert.Empty(Turns());
+        b.Dip.Wars.Clear(); Assert.Equal(peace, Turns());
+    }
+
     [Fact]
     public void 四半期の途中の開戦は次の月の清算で効き中立国へ移る()
     {
