@@ -84,9 +84,9 @@ public class BuildFillSignalTests
         Assert.Equal(1, boards);
     }
 
-    /// <summary>F2 の盤（(2208) c340bf・試験の中で全て手で置く＝開幕の世界も Catalog.RefPrices も読まない）：州 1 つ・衣料の工場 1 つ（席 10・1 単位に綿布 0.5 と労働 0.5・地代の割り 0.4）・買い手の層 1 つ。
+    /// <summary>F2 の盤（(2208) c340bf・試験の中で全て手で置く＝開幕の世界の値は読まない。席の値段 SeatPrice だけは本体の関数（BundleCost）で、参照の値段 Catalog.RefPrices を読む＝(2255) 0 の 245 で注を直した）：州 1 つ・衣料の工場 1 つ（席 10・1 単位に綿布 0.5 と労働 0.5・地代の割り 0.4）・買い手の層 1 つ（必要 wearNeed×人口。既定 0.3＝数百で全て売れる）。
     /// 値段：衣料 2・綿布 0.4・労働 0.5・ほか 1。月の初めの産出 10・充足 0.5（投入に詰まっている）・綿布の在庫 8（満額の計画 19 に要る 9.5 に足りない）・衣料の在庫 0（買い手の必要は数百＝作った分は全て売れる）。</summary>
-    private static (World W, Region R, Producer T) HandBoard()
+    private static (World W, Region R, Producer T) HandBoard(double wearNeed = 0.3)
     {
         const int cloth = Catalog.CottonClothId, wear = Catalog.ClothingId, labor = Catalog.LaborId;
         var mk = new Market[Catalog.Goods.Length];
@@ -105,7 +105,7 @@ public class BuildFillSignalTests
             Goods =
             [
                 new Good { Id = cloth, Name = "綿布", Tier = GoodTier.Intermediate, RefPrice = 0.4 },
-                new Good { Id = wear, Name = "衣料", Tier = GoodTier.Daily, BaseNeed = 0.3, RefPrice = 2.0, Elasticity = 0.6 },
+                new Good { Id = wear, Name = "衣料", Tier = GoodTier.Daily, BaseNeed = wearNeed, RefPrice = 2.0, Elasticity = 0.6 },
                 new Good { Id = labor, Name = "労働力", Tier = GoodTier.Service, RefPrice = 0.5, NonTradeable = true },
             ],
             Pops =
@@ -133,6 +133,9 @@ public class BuildFillSignalTests
         double fa = OwnFill(ta), fb = OwnFill(tb);
         Assert.True(double.IsFinite(fa) && double.IsFinite(fb) && fb < fa, $"前提：埋まり 高 {fa} 低 {fb}（{Catalog.Goods[ta.GoodId].Name} 能力 {ta.Capacity}/{tb.Capacity} 産出 {ta.Output}/{tb.Output} 充足 {ta.LastInputFill}/{tb.LastInputFill}）");
         double qa = ta.Output * ta.LastInputFill, qb = tb.Output * tb.LastInputFill;   // 作った量（試験の式）
+        // (2255) 0 の 245：作った量を手の数で固定する。高い側は綿布の在庫で詰まる＝在庫 8÷1 単位に要る綿布 0.5＝16（手で解ける）。低い側は計画（能力×前の月の充足×採算の式）が 10.6 で在庫に届く（5.3＜8）＝計画の量は本体の式の値（手では導かず測って置く）。
+        Assert.Equal(8.0 / 0.5, qa, 9);
+        Assert.Equal(10.6, qb, 9);
         Assert.True(ta.LastInputFill < 1.0 && qb > 0 && qb < qa, $"前提：高い側は投入に詰まる 充足 {ta.LastInputFill}・作った量 高 {qa} 低 {qb}");
         foreach (var (r, q) in new[] { (ra, qa), (rb, qb) })
         {
@@ -145,6 +148,27 @@ public class BuildFillSignalTests
         // 手の式：s＝地代の割り 0.4×1 単位の儲け×作った量÷(席×席の値段)−h
         Assert.Equal(0.4 * unitProfit * qa / (ta.Scale * SeatPrice(wa, ra)) - HMonth(wa), sa, 12);
         Assert.Equal(0.4 * unitProfit * qb / (tb.Scale * SeatPrice(wb, rb)) - HMonth(wb), sb, 12);
+    }
+
+    /// <summary>(2255) 0 の 245：F2 の定義域の外の盤（売れ残る財）。買い手の必要を 2（0.002×人口 1000）に絞ると、作った量は売れ切れず衣料の在庫が残る＝余分に作った 1 単位は費用だけを足し、少なく作る側の s の方が高い（F2 の逆向き）。
+    /// F2 の主張が〈作った分が全て売れる〉盤に限る事を、この逆の向きで固定する（前提の Assert で売れ残りを名指す）。</summary>
+    [Fact]
+    public void F2b_売れ残る盤では少なく作る側の信号の方が高い()
+    {
+        var (wa, ra, ta) = HandBoard(0.002); var (wb, rb, tb) = HandBoard(0.002);
+        tb.LastInputFill = 0.2 * tb.LastInputFill;
+        EconomyStep.Run(ra, wa.Coef, 1.0, wa.Bank, wa);
+        EconomyStep.Run(rb, wb.Coef, 1.0, wb.Bank, wb);
+        double qa = ta.Output * ta.LastInputFill, qb = tb.Output * tb.LastInputFill;
+        Assert.True(qb > 0 && qb < qa, $"前提：作った量 高 {qa} 低 {qb}");
+        foreach (var (r, q) in new[] { (ra, qa), (rb, qb) })
+        {
+            var m = r.Markets[Catalog.ClothingId];
+            Assert.True(m.Stock > 0 && m.LastSold < q - 1e-9 && m.LastSold > 0, $"前提：売れ残る 在庫 {m.Stock} 売れた {m.LastSold} 作った {q}");
+        }
+        double sa = UtilityAgent.FacilityBuildScore(wa, ra, ta).Signal, sb = UtilityAgent.FacilityBuildScore(wb, rb, tb).Signal;
+        Assert.True(double.IsFinite(sa) && double.IsFinite(sb), $"s が測れない {sa} {sb}");
+        Assert.True(sb > sa, $"売れ残る盤で少なく作る側の s が高くない（多 {qa}:{sa}・少 {qb}:{sb}）");
     }
 
     /// <summary>F3：上流の口（DecideQuarter を通る）。下流 T（値段は参照の 2 倍・埋まり 1・s＝h）・投入 U の配給 0。上流 U（値段は参照の 0.9 倍＝本線の 0.05 の門の下・s＝2h）。
