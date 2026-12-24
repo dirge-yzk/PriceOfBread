@@ -93,7 +93,7 @@ public class RegionPriceRebaseTests
         for (int i = 0; i < mk.Length; i++) mk[i] = new Market { Price = 1.0, Stock = 1e9, TargetStock = 1 };
         var p = new Pop { ClassId = PopClass.Noble, ClassName = "貴族", Size = 1, Savings = new MoneyStock(1e6), EarnedPerMonth = new MoneyPerMonth(100) };
         var bought = new double[p.ClassId + 1]; bought[p.ClassId] = 40; mk[N].PopBought = bought;
-        var r = new Region { Id = 99, Name = "盤", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = [G(N, 40), G(L, 5), G(S, 1)], Pops = [p], Producers = [], Markets = mk };
+        var r = new Region { Id = 99, Name = "盤", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = [G(N, 40.0), G(L, 5.0), G(S, 1.0)], Pops = [p], Producers = [], Markets = mk };
         from.Regions.Add(r);
 
         Territory.TransferRegion(from, to, r, Territory.Rehoming.Ceded);
