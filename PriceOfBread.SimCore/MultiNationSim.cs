@@ -968,7 +968,7 @@ public sealed class MultiNationSim
         {
             int pi = Nations.FindIndex(n => n.World.SelfPower == parentP);
             int ri = Nations.FindIndex(n => n.World.SelfPower == rebelP);
-            if (pi < 0 || ri < 0 || pi == ri) continue;   // どちらかが既に消滅（防御・二重予約）
+            if (pi < 0 || ri < 0 || pi == ri) { if (pi >= 0 && ri < 0) Diplomacy.ReleaseSecedingSeat(parentP); else if (pi < 0 && ri >= 0 && !(peaceful?.Contains(rebelP) ?? false)) Diplomacy.ConfirmIndependence(parentP, rebelP, _coef); continue; }   // どちらかが既に消滅（防御・二重予約）＝反乱国が先に消えたなら首都の印を下ろし、親が先に消えたなら独立を確定する（平和的な復帰の残骸は分断の時に確定済み＝格と支配度を置き直さない）
             DissolveNation(parentP, rebelP, pi, ri, rebelWon, rebelPolity, peaceful);
         }
         Diplomacy.PendingReintegrations.Clear();
@@ -996,7 +996,7 @@ public sealed class MultiNationSim
         foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore: annex && rebelP.Culture == parentP.Culture); if (!rebelWon && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
-        if (pw.SecedingRegion is { } seat2 && (moving.Contains(seat2) || !Diplomacy.Wars.Exists(x => x.CivilWarParent == parentP))) pw.SecedingRegion = null;
+        if (pw.SecedingRegion is { } seat2 && moving.Contains(seat2)) pw.SecedingRegion = null;   // 首都がまだ別の相手の手にある時は、下の RemovePower の後の ReleaseSecedingSeat が決める
         // 金属の準備は現物＝換算しない。〔履歴 MultiNationSim.cs#113〕
         double Tin = World.CrossFx(rw, pw, T, book: false);   // 換算の目安（台帳には積まない＝移し方の1本が積む）
         if (T > 0) World.Transfer((rw, null), (pw, null, null), T, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);
@@ -1042,7 +1042,7 @@ public sealed class MultiNationSim
             Nations[pi].SetAgent(new NullAgent());
             Diplomacy.Log.On?.Add(EventForm.Reabsorbed, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)]);
         }
-        Diplomacy.RemovePower(rebelP, _coef);   // 反乱国が巻き込まれていた第三国との戦争も EndWar を通して終わる＝終戦の記録が残る
+        Diplomacy.RemovePower(rebelP, _coef); Diplomacy.ReleaseSecedingSeat(parentP);   // 反乱国が巻き込まれていた第三国との戦争も EndWar を通して終わる＝終戦の記録が残る・首都を返す相手が残っていなければ印を下ろす
         CostLedger.AddInto(_costDeparted ??= new long[CostLedger.Count], Nations[ri].World.CostOrNull);   // 計算量の台帳：消える国の件数を受け皿へ（診断・軌道に触れない）
         Nations.RemoveAt(ri);
         static double[][]? Squeeze(double[][]? m, int k) => m is { } q && k < q.Length ? q.Where((_, a) => a != k).Select(row => row.Where((_, b) => b != k).ToArray()).ToArray() : m;   // PairFlowQ・LastPairFlow を同じ詰め方で〔履歴 MultiNationSim.cs#117〕

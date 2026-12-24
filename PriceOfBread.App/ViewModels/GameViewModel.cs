@@ -212,7 +212,9 @@ public partial class GameViewModel : ViewModelBase
         _lastSampledYear = _player.Year;
         bool continued = previous is not null && InheritFrom(previous);   // 同じ国の付け直しは年次系列の続き（採り直さない）
         if (!continued) SampleYearStats();   // 開始時点（1783）または付け直した国の起点を年次グラフの起点に
-        InitAfterSimReady();
+        if (previous is not null) YearEndChecks();   // 付け直した四半期は AdvanceDays が途中で終わる＝年次の採点と終局の判定をここで済ませる（最初の Refresh より前＝普段と同じ順）
+        InitAfterSimReady(reattached: previous is not null, continued);
+        if (continued) DetectEvents();   // 付け直した四半期は AdvanceDays が途中で終わる＝建国・転機・法の段・待ちの窓の検出をここで済ませる（国が替わった時は比べる前回値が無い＝待ちの窓だけが、報せの窓を閉じた時に出る）
     }
 
     // ロード用：復元済みシム＋エンベロープ（UI側の経過日数・年次グラフ・戦争UI状態）から再開。
@@ -233,10 +235,12 @@ public partial class GameViewModel : ViewModelBase
         // 画面の状態を復元（(2219)：戦争の追跡・終わった戦争・年代記・報せ）。InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
         if (ui is not null) RestoreUiBlock(ui);
         InitAfterSimReady();
+        SeedTensionPrompted();       // 次の行と必ず組＝無いとロードのたびに緊張の窓が出る
+        DetectDiplomacyPopups();     // 窓の間にセーブした待ち（最後通牒・参戦要請・危機・公示・陣営・法）をその場で出し直す
     }
 
     // 新規/ロード共通の初期化（シムが確定した後）：通知基準・州リスト・建設可能財・タイマー。
-    private void InitAfterSimReady()
+    private void InitAfterSimReady(bool reattached = false, bool continued = false)
     {
         InitLayout();   // 画面の配置（見えているページの導出・ヘッダーの押し釦）＝最初の Refresh より前
         foreach (var n in _sim.Nations) n.TelemetryEnabled = false;   // UIはTelemetryを読まない＝四半期スナップショットの割当/保持（セーブ肥大の一因）を止める
@@ -247,8 +251,8 @@ public partial class GameViewModel : ViewModelBase
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;   // 国名（首都州名ではなく国名）
         foreach (var rg in _player.Regions) { _prevEduCum += rg.CumEducationCost; _prevStateMonopCum += rg.CumStateMonopolyRevenue; }   // 累積カウンタの基準化（初回表示が過去合計にならない）
         _prevForeignNet = (_player.ForeignCapitalIn - _player.CapitalAbroad).Value;   // 外資純フローの基準化
-        SnapshotTurningPoints();   // 転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
-        _diploLogSeen = _sim.Diplomacy.Log.Count;   // 既存の外交ログは既読（ロード直後に過去ログが再配達されない）
+        if (!continued) SnapshotTurningPoints();   // 同じ国の付け直しは前の画面の基準のまま（直後の DetectEvents が比べて取り直す）。転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
+        if (!reattached) _diploLogSeen = _sim.Diplomacy.Log.Count;   // 既存の外交ログは既読（ロード直後に過去ログが再配達されない）。付け直しは前の画面の続きから＝まだ配っていない行を最初の Refresh が配る
         BuildLaws();   // 法律タブの段階ボタン行（1934拡張E8・新規/ロード共通）
 
         _timerStopped = false;
@@ -334,10 +338,24 @@ public partial class GameViewModel : ViewModelBase
         if (whole > 0)
         {
             _daysSinceStep -= whole;
-            if (!AdvanceDays(whole)) return;   // 日を進める本体は撮影の口（StepDaysForShot）と共有
+            if (!AdvanceTickDays(whole)) return;
         }
         UpdateDate();           // 毎tick 日付を進める（経過日だけ安く更新＝UIスレッドを塞がず入力が通る）
         FlushPending();         // 報せの配達は毎日判定（遠い事件ほど遅れて到着＝距離分のラグ）
+    }
+
+    /// <summary>1 回の tick で溜まった日の束（暦 _simDays には足し終えている）を、四半期の末で切って進める＝四半期の末の窓が出た日で止まる。窓が開いたら残りの日は捨て、暦も世界と同じ日へ戻す。画面の VM を付け直したら false。</summary>
+    private bool AdvanceTickDays(int whole)
+    {
+        _simDays -= whole;
+        while (whole > 0)
+        {
+            int days = System.Math.Min(whole, Calendar.DaysPerQuarter - _dayInQuarterUI);
+            _simDays += days; whole -= days;
+            if (!AdvanceDays(days)) return false;   // 日を進める本体は撮影の口（StepDaysForShot）と共有
+            if (AnyPopupOpen) break;
+        }
+        return true;
     }
 
     /// <summary>whole 日ぶん世界を進め、月・四半期の境界で遊ぶ時と同じ画面の更新を走らせる（OnTick と撮影 StepDaysForShot の共通の本体）。画面の VM を付け直す必要が出たら false。</summary>
@@ -387,7 +405,7 @@ public partial class GameViewModel : ViewModelBase
                     if (to >= 0)
                     {
                         string toName = _sim.Nations[to].World.SelfPower?.Name ?? _sim.Nations[to].World.Region.Name;
-                        OnFollowPlayer?.Invoke(to, me >= 0 ? "" : $"{PlayerNationName}は{toName}へ再併合された。\n\n映す国:{toName}");
+                        OnFollowPlayer?.Invoke(to, me >= 0 ? "" : $"{PlayerNationName}は{toName}へ再併合された。\n\n映す国：{toName}");
                         return false;
                     }
                 }
@@ -405,13 +423,19 @@ public partial class GameViewModel : ViewModelBase
             // 法律の自動決定（UtilityAgent.DecideLaws の四半期呼び出し）は廃止＝プレイヤーが政治タブで目標を置く（AIボタンで随時助言）。
             DetectEvents();
             // _satHistory（四半期満足度＝旧SatBars用）は読者消滅につき削除（監査2026-07-12 死16/他20。満足度の系列は画面から外した＝台帳 B018）
-            if (_player.Year > _lastSampledYear) { _lastSampledYear = _player.Year; SampleYearStats(); }   // 年次グラフの採点（年が変わった四半期に1回）
-            if (!_endingShown && PlayText.IsEnded(Calendar.StartYear + (int)_simDays / Calendar.DaysPerYear)) ShowEnding();   // 終局：**表示暦**の1949年12月が終わったら（＝GameQuarters 経過）ランキング（以後は観戦続行可）。★2026-08-10に助走が暦を進めなくなり、エンジン暦＝表示暦で一致した（旧＝助走で+1年先行し、表示上の最終年が丸ごと失われていた＝監査2026-07-11 他9）
+            YearEndChecks();
             { var swQ = System.Diagnostics.Stopwatch.StartNew(); Refresh(includeMap: true); PerfQuarterRefreshMs += swQ.Elapsed.TotalMilliseconds; }          // 四半期＝地図含む全再構築（政策・議会・所有権が変わる層）
         }
         else if (monthCrossed) { var swM = System.Diagnostics.Stopwatch.StartNew(); Refresh(includeMap: false); PerfMonthRefreshMs += swM.Elapsed.TotalMilliseconds; }   // 月次＝地図以外（生産グラフ・POP・外交・州＝MonthSettle の層）
         else { var swR = System.Diagnostics.Stopwatch.StartNew(); RefreshDaily(); PerfDailyMs += swR.Elapsed.TotalMilliseconds; }   // 日次＝価格のみ（物価・国庫・生産詳細＝MarketFlow の層・価格そのものは旬の最終日に動く）
         return true;
+    }
+
+    /// <summary>年が変わった四半期の年次の採点と、終局の判定（どちらも一度きりの印で守られる＝2 回呼んでも重ならない）。四半期の末と、付け直しの直後が呼ぶ。</summary>
+    private void YearEndChecks()
+    {
+        if (_player.Year > _lastSampledYear) { _lastSampledYear = _player.Year; SampleYearStats(); }   // 年次グラフの採点（年が変わった四半期に1回）
+        if (!_endingShown && PlayText.IsEnded(Calendar.StartYear + (int)_simDays / Calendar.DaysPerYear)) ShowEnding();   // 終局：**表示暦**の1949年12月が終わったら（＝GameQuarters 経過）ランキング（以後は観戦続行可）。★2026-08-10に助走が暦を進めなくなり、エンジン暦＝表示暦で一致した（旧＝助走で+1年先行し、表示上の最終年が丸ごと失われていた＝監査2026-07-11 他9）
     }
 
     /// <summary>暦の通し日（1783/01/01 からの整数日）。撮影が目標の年の頭を日で数える。</summary>

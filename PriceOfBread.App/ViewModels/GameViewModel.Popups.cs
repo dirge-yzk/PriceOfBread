@@ -24,12 +24,22 @@ public partial class GameViewModel
     //   政府側に残るか反乱側で続けるかを選ぶ。乗り換え＝MainWindowViewModel.SwitchPlayer（旧国は効用AIへ・新国は操作者へ）。
     [ObservableProperty] private bool _sideChoiceOpen;
     [ObservableProperty] private string _sideChoiceBody = "";
-    private int _sideChoiceIndex = -1;
-    partial void OnSideChoiceOpenChanged(bool value) { if (value) PopupPause(); }
+    private long _sideChoiceRebelId = -1;   // 答えを待つ反乱国の Power の Id（−1＝待ちなし・国の並びの番号は国が消えるとずれるので持たない）
+    partial void OnSideChoiceOpenChanged(bool value) { if (value) PopupPause(); else { _sideChoiceRebelId = -1; PopupResume(); } }
+    /// <summary>陣営を選ぶ内戦（待っている反乱国と自国との戦争）。終わっていれば null。</summary>
+    private War? SideChoiceWar() => _sim.Diplomacy.Wars.Find(w => w.CivilWarParent == Me && (w.A == Me ? w.B : w.A).Id == _sideChoiceRebelId);
     [RelayCommand] private void SideChoiceStay() { SideChoiceOpen = false; }
-    [RelayCommand] private void SideChoiceSwitch() { SideChoiceOpen = false; if (_sideChoiceIndex >= 0) OnSwitchPlayer?.Invoke(_sideChoiceIndex); }
+    [RelayCommand]
+    private void SideChoiceSwitch()
+    {
+        int to = SideChoiceWar() is { } w ? _sim.Nations.FindIndex(n => n.World.SelfPower == (w.A == Me ? w.B : w.A)) : -1;
+        SideChoiceOpen = false;
+        if (to >= 0) OnSwitchPlayer?.Invoke(to);
+    }
     private void PopupPause() => Playing = false;
-    private void PopupResume() { }   // ★2026-08-24：閉じても再開しない（このメソッドは「閉じた」ことの明示＝将来の再開処理の受け皿として残す）
+    /// <summary>問いと報せの窓を閉じた時の受け皿（時間は再開しない・2026-08-24）。他の窓が無ければ、まだ出していない待ちを続けて出す（同じ四半期に重なった窓が抜けない）。
+    /// 答えは閉じる前に世界へ反映される＝同じ待ちは二度出ない。利用者が自分で開く物（メニュー・確認）はここを通らない。</summary>
+    private void PopupResume() { if (!AnyPopupOpen) DetectDiplomacyPopups(); }
     // === 1934拡張 #106：外交・戦争ポップアップ（緊張が高まると自動で出す／開戦の最後通牒＋総動員／終戦報告） ===
     [ObservableProperty] private bool _tensionPopupOpen;
     partial void OnTensionPopupOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }   // 表示中は時間停止（開いた瞬間の兵力/緊張のまま）
@@ -99,7 +109,7 @@ public partial class GameViewModel
     /// <summary>窓の 1 行（法の名・段の名・賛成と反対）。</summary>
     public sealed record LawOpenRow(string Key, string Name, string Stage, string Text);
     [ObservableProperty] private bool _lawOpenPopupOpen;
-    partial void OnLawOpenPopupOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }
+    partial void OnLawOpenPopupOpenChanged(bool value) { if (value) PopupPause(); else { _lawOpenPending.RemoveAll(d => LawOpenRows.Any(r => r.Key == d.Key)); PopupResume(); } }   // 待ちは閉じた時に下ろす（窓の間のセーブに載る）
     public System.Collections.ObjectModel.ObservableCollection<LawOpenRow> LawOpenRows { get; } = [];
 
     /// <summary>窓の中身を組んで開く（検出経路と撮影の口が共有）。賛否は次の段の賛成と反対（<see cref="PriceOfBread.SimCore.Display.LawStakes.Split"/>）。</summary>
@@ -137,12 +147,13 @@ public partial class GameViewModel
         return true;
     }
 
-    // 緊張が高まった／開戦寸前を四半期ごとに検出（DetectEvents から）。プレイヤー経路のみ＝AI/自己対戦は従来どおり。
+    // 待ちと緊張から次に出す窓を 1 つだけ開く。呼び手＝四半期の末（DetectEvents）・窓を閉じた時（PopupResume）・ロードと付け直しの直後。プレイヤー経路のみ＝AI/自己対戦は従来どおり。
     private void DetectDiplomacyPopups()
     {
+        if (AnyPopupOpen) return;   // 重ねない＝閉じた時に PopupResume がもう一度呼ぶ
         var dip = _sim.Diplomacy; var me = Me;
         // ① 最後通牒：プレイヤーが絡む緊張戦が成立寸前（PendingWar）＝要求を受け入れる／開戦を選ぶ
-        if (!WarPopupOpen && me.PendingWar is { } foe)
+        if (me.PendingWar is { } foe)
         {
             var o = dip.WarOutlook(me, foe, _player.Coef);
             string win = o.WinShare >= 0.6 ? "優勢" : o.WinShare <= 0.4 ? "劣勢" : "拮抗";
@@ -166,8 +177,8 @@ public partial class GameViewModel
             WarPopupOpen = true;
             return;   // 最後通牒が最優先
         }
-        // ①' 機能5-③（2026-07-28）：同盟からの参戦要請（PendingCallToArms）＝受ける／断る（PendingWarと同型・最後通牒の次点）
-        if (!CallToArmsOpen && !WarPopupOpen && me.PendingCallToArms is { } call)
+        // ①' 機能5-③（2026-07-28）：同盟からの参戦要請（PendingCallsToArms の先頭から 1 件ずつ）＝受ける／断る（最後通牒の次点）
+        if (me.PendingCallsToArms is [var call, ..])
         {
             double refuse = _player.Coef.AllyRefusalTension;
             CallToArmsBody = $"{Lbl(call.Caller)} が同盟に基づき {Lbl(call.Enemy)} への参戦を求めている。\n\n"
@@ -176,12 +187,20 @@ public partial class GameViewModel
             CallToArmsOpen = true;
             return;
         }
+        // ①'' 内戦の陣営選択：自国から立った反乱国との内戦が続いている間だけ（前の政府への問い＝上の 2 つに答えてから）
+        if (SideChoiceWar() is { } sw)
+        {
+            string rebel = (sw.A == me ? sw.B : sw.A).Name;
+            SideChoiceBody = $"{rebel}が{me.Name}に対して立った（{(sw.CivilWarSecession ? "分離独立" : "内戦")}）\n政府側に残るか、{rebel}で続けるか";
+            SideChoiceOpen = true;
+            return;
+        }
         // ②' 国内危機：組織運動が蜂起寸前（PendingFactionCrisis）＝**通知**（戦争ポップアップと同型・閉じるだけ）。
         // ★要求は法の経路（作者裁定2026-09-11「モーダルはあくまで通知用」・同日点火）：受諾のボタンも軍を差し向けるボタンも無い＝受諾は法律タブで同じ法の目標を置く
         //   （AI の Parliament.TargetCrisisDemands と同じ p.X・同じ GateInfo）・蜂起はエンジンが「要求した法が動いたか」で決める（Politics.CrisisThroughLawPath）。
         //   同じ運動の札が立っている間は一度だけ出す（閉じても札は残る＝危機が立っている限りエンジンが持ち、立たなくなれば自分で下ろす）。
         if (_player.PendingFactionCrisis is null) _crisisShown = null;
-        if (!FactionCrisisOpen && !WarPopupOpen && _player.PendingFactionCrisis is { } fc && !ReferenceEquals(fc, _crisisShown))
+        if (_player.PendingFactionCrisis is { } fc && !ReferenceEquals(fc, _crisisShown))
         {
             _crisisShown = fc;
             FactionCrisisBody = $"{Factions.DisplayName(fc)} が蜂起の構えを見せている。\n\n"
@@ -191,7 +210,7 @@ public partial class GameViewModel
             return;
         }
         // ②'' ★E3：総選挙の公示（PendingElection）＝どの思想に加担するか
-        if (!ElectionPopupOpen && !WarPopupOpen && _player.PendingElection is { } pe)
+        if (_player.PendingElection is { } pe)
         {
             ElectionAgendas.Clear();
             for (int k = 0; k < pe.AgendaIdeologies.Length; k++)
@@ -202,34 +221,36 @@ public partial class GameViewModel
             ElectionPopupOpen = true;
             return;
         }
-        // ②''' 新たに設定できる法（四半期ごとに 1 枚へ束ねる・観戦では出さない）。他の窓が開いている間は出さず次の四半期へ持ち越す。
-        if (_lawOpenPending.Count > 0 && !AnyPopupOpen && !Spectating)
+        // ②''' 新たに設定できる法（四半期ごとに 1 枚へ束ねる・観戦では出さない）。
+        if (_lawOpenPending.Count > 0 && !Spectating)
         {
             ShowLawOpenPopup(_lawOpenPending);
-            _lawOpenPending.Clear();
             return;
         }
         // ② 緊張ポップアップ：同ランク列強と緊張が高まった（閾値超え・未プロンプト・非交戦）
-        if (!TensionPopupOpen && !WarPopupOpen)
-            foreach (var pow in dip.Powers)
-            {
-                if (pow == me || pow.Nation is null) continue;
-                double t = dip.Tension(me, pow);
-                // ⚠再通知の解除は**発火閾値を基準に**する（2026-08-02）。旧は ConcedeTensionTarget(110) 基準だったので、
-                //   発火閾値を70へ下げた途端「発火した瞬間にもう解除条件を満たしている」＝毎四半期出続ける罠になる。
-                if (t < _player.Coef.TensionPopupThreshold - TensionRepromptDrop) _tensionPrompted.Remove(pow.Id);
-                // 同ランク間のみ（緊張の増減操作の対象）。★AIと**同じ束**で判定する（Diplomacy.Bracket）＝
-                //   4段階化しても、プレイヤーに緊張モーダルが出る相手とAIが煽る相手が食い違わない（思想⑤の対称）。
-                if (dip.Bracket(pow, _player.Coef) != dip.Bracket(me, _player.Coef)) continue;
-                if (dip.IsAtWar(me, pow)) continue;
-                if (t >= _player.Coef.TensionPopupThreshold && !_tensionPrompted.Contains(pow.Id))
-                {
-                    _tensionPrompted.Add(pow.Id);
-                    BuildTensionPopup(me, pow, t);
-                    TensionPopupOpen = true;
-                    break;
-                }
-            }
+        foreach (var pow in dip.Powers)
+        {
+            if (pow == me || pow.Nation is null) continue;
+            double t = dip.Tension(me, pow);
+            // ⚠再通知の解除は**発火閾値を基準に**する（2026-08-02）。旧は ConcedeTensionTarget(110) 基準だったので、
+            //   発火閾値を70へ下げた途端「発火した瞬間にもう解除条件を満たしている」＝毎四半期出続ける罠になる。
+            if (t < _player.Coef.TensionPopupThreshold - TensionRepromptDrop) _tensionPrompted.Remove(pow.Id);
+            if (!TensionAsks(me, pow) || !_tensionPrompted.Add(pow.Id)) continue;
+            BuildTensionPopup(me, pow, t);
+            TensionPopupOpen = true;
+            break;
+        }
+    }
+
+    /// <summary>緊張の窓の対象か＝同じ格（緊張の増減操作の対象・AI と**同じ束** Diplomacy.Bracket）で、交戦しておらず、緊張が窓の線以上。</summary>
+    private bool TensionAsks(Power me, Power pow)
+        => pow != me && pow.Nation is not null && _sim.Diplomacy.Tension(me, pow) >= _player.Coef.TensionPopupThreshold
+           && _sim.Diplomacy.Bracket(pow, _player.Coef) == _sim.Diplomacy.Bracket(me, _player.Coef) && !_sim.Diplomacy.IsAtWar(me, pow);
+
+    /// <summary>ロードの時点で窓の線を超えている相手を〈もう出した〉へ入れる（答えた緊張の窓をロードのたびに出し直さない・セーブの形は足さない）。</summary>
+    private void SeedTensionPrompted()
+    {
+        foreach (var pow in _sim.Diplomacy.Powers) if (TensionAsks(Me, pow)) _tensionPrompted.Add(pow.Id);
     }
 
     /// <summary>割合（0〜1）を整数のパーセントへ（Fmt.Share の 0.5% 以上の丸めと同じ向き）。</summary>
