@@ -201,6 +201,39 @@ public class StateFactoryTests
         Assert.Equal(0.0, p.BuiltScale);
     }
 
+    /// <summary>国営の炭鉱の払い下げ：今までの持ち主の受けは変わらず、国の取り分が減った分の地代が全て投資家へ行く。欄なし・4 枠・王の枠つきの 3 通り。</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(new[] { 0.6, 0.1, 0.2, 0.1 })]
+    [InlineData(new[] { 0.5, 0.1, 0.1, 0.1, 0.2 })]
+    public void 国営の炭鉱を売ると増えた地代が投資家へ行く(double[]? shares)
+    {
+        var sim = Warm(2033);
+        var w = sim.World; var r = w.Regions[0];
+        var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
+        Assert.NotEqual(r.InvestorPopIndex, p.OwnerPopIndex);
+        p.LandShares = shares is null ? null : (double[])shares.Clone();
+        double u = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
+        p.BuiltScale = u; p.Scale = 2 * u; p.StateTarget = 0;   // 国営 0.5
+        p.LastRevenue = 10_000; p.LastCost = 1_000; p.SmoothedMargin = 0.2;
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        double[] Take(double rent)   // 地代 rent の月の POP ごとの受け（国の取り分を引いた後）
+        {
+            var got = new double[r.Pops.Count]; var to = new List<Pop>(); var wt = new List<double>();
+            EconomyStep.AddRentRecipients(to, wt, w, r, p, rent * (1.0 - World.StateProfitShare(p)));
+            for (int i = 0; i < to.Count; i++) got[r.Pops.IndexOf(to[i])] += wt[i];
+            return got;
+        }
+        double state0 = World.StateProfitShare(p); var before = Take(1000);
+        Assert.True(w.SellFactory(0, Catalog.CoalId));
+        Assert.Equal(0.0, p.BuiltScale);
+        double state1 = World.StateProfitShare(p); var after = Take(1000);
+        Assert.True(Math.Abs(state0 - state1 - 0.5) < 1e-9, $"国の取り分の減りが売った席の割合 0.5 と違う（{state0}→{state1}）");
+        for (int i = 0; i < before.Length; i++)
+            Assert.Equal(before[i] + (i == r.InvestorPopIndex ? 1000 * (state0 - state1) : 0), after[i], 9);
+        Assert.Equal(1.0, p.LandShares!.Sum(), 12);
+    }
+
     [Fact]
     public void 国有化法の対象部門は払い下げられない()
     {

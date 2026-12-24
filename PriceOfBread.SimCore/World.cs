@@ -1918,8 +1918,10 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId)!;
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
+        double soldFrom = StateProfitShare(p);
         p.BuiltScale = Math.Max(0, p.BuiltScale - SellSeats(p, Coef, r.SlotsPlaced));   // (1953) 売る席だけ民営化（残る席は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
+        LandSale.SoldStateShare(r, p, soldFrom);   // 産地は地代の受け手も買い手（投資家）へ移す
         p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
     }
