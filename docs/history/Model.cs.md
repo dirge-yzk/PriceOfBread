@@ -2184,3 +2184,4 @@
 
 ## (2104) c315ss 自給を先に（台帳 A114）
 - 列挙 SubsistenceBasisKind と Pop の欄 SubsistenceBasis・SubsistenceBasisKind を消した（割合の基準）。Pop.SubsistenceShare は [NonSerialized] の作業の欄として残る（頭が毎月 0 にし、周の後に農家の層へ α）。
+- arms14/ruralwage（2026-12-24・線 7）：Pop.Rebase が今月の稼ぎの帳（EarnedPerMonth）も新しい国の通貨へ直す。旧は貯蓄と借金だけ＝州が国を替えた四半期の末、旧い通貨の稼ぎに新しい通貨の清算の受け取りが足され、翌月の税も混ざった額を読んでいた。

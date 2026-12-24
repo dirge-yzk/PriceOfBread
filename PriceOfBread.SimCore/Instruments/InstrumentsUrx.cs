@@ -86,7 +86,8 @@ public static partial class Instruments
         if (region.Pops.Count < 2) return false;
         var (rural, urban) = PopDecision.MigrationPair(region);
         if (rural is null || urban is null) return false;
-        double incRural = PopDecision.CashPerHead(rural), incUrban = PopDecision.CashPerHead(urban);
+        double incRural = rural.Size > 1e-9 ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
+        double incUrban = urban.Size > 1e-9 ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
         double total = rural.Size + urban.Size;
         if (total <= 1e-9) return false;
         double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);

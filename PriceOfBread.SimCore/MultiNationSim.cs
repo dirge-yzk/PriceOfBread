@@ -662,7 +662,7 @@ public sealed class MultiNationSim
             int monthIdx = Calendar.MonthIndexOfMonthEndDay(_dayInQuarter);   // 0 or 1（2＝四半期末は下の既存呼び出し）
             ProbeSnap();
             { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
-            ProbeDiff("国際市場(月)");
+            foreach (var sim in Nations) sim.RuralUrbanStep(); ProbeDiff("国際市場(月)");   // 農村と町の移り＝清算まで済んだ今月の手取りで比べる
         }
         // 順序は変えない。〔履歴 MultiNationSim.cs#76〕
         long tShared = quarterDone ? StageTimer.Begin() : 0;
@@ -680,9 +680,9 @@ public sealed class MultiNationSim
                 for (int m = 0; m < Calendar.MonthsPerQuarter; m++) { long tDip = StageTimer.Begin(); Diplomacy.Step(_coef, _quarter * Calendar.MonthsPerQuarter + m); StageTimer.End(StageTimer.DiploStep, tDip); ProbeDiff($"外交m{m}"); }   // 共有外交を月次3回（戦争の月次カデンス）。凍結中＝経済助走で戦争・緊張を進めない
                 Diplomacy.EndQuarterSyncWindow();
             }
-            long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
+            long tCan = StageTimer.Begin(); ResolveChokeOwners(); StageTimer.End(StageTimer.Canals, tCan);   // 海峡・運河の扼者を解決（清算の海路が読む）。運河の建設は清算と移りの後（§B）
             { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
-            StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
+            foreach (var sim in Nations) sim.RuralUrbanStep(); StepCanals(); ProbeDiff("運河"); StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕
             if (!_calendarFrozen)
@@ -1147,7 +1147,7 @@ public sealed class MultiNationSim
     {
         foreach (var cp in Diplomacy.Chokepoints)
         {
-            cp.Owner = ResolveOwner(cp.Host);   // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★扼者の解決は助走中も通す＝封鎖と海路の物理は開始盤面の一部
+            // 扼者は同じ四半期の末の清算の前に解決してある（ResolveChokeOwners）
             if (!cp.IsCanal || cp.IsOpen) continue;
             if (_calendarFrozen) continue;   // ★助走：運河の建設は進めない（能力の凍結）。1783年は技術ゲート未達で拠出者ゼロだが、罠を残さない
             if (!(cp.BuildCost > 1e-9)) continue;   // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
@@ -1974,4 +1974,7 @@ public static class CostLedger
         for (int i = 0; i < Count && i < n.Length; i++) s += n[i] * UnitMicros[i] * 1e-6;
         return s;
     }
+
+    // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★助走中も通す＝封鎖と海路の物理は開始盤面の一部
+    private void ResolveChokeOwners() { foreach (var cp in Diplomacy.Chokepoints) cp.Owner = ResolveOwner(cp.Host); }
 }

@@ -43,7 +43,7 @@ public class OnDoubleReadScanTests
         ["Simulation.cs::QuarterStart#0"] = 3,
         ["Simulation.cs::AddStateClaim#0"] = 2,
         ["Simulation.cs::QuarterEnd#0"] = 2,
-        ["Simulation.cs::MonthSettle#0"] = 18,
+        ["Simulation.cs::MonthSettle#0"] = 16,   // 農村と町の移りの 2 つは RuralUrbanStep へ（そこでは 1 度だけ読む）
         ["Simulation.cs::DemographicStep#0"] = 5,
         ["Territory.cs::TransferRegion#0"] = 4,   // (1706) 返りの型を double にして走査が関数名を読めた。(1973) 計器の呼び ClsXfer の On の読みを ClsXferIfOn（計器の中）へ移して 5→4
         ["World.cs::TriggerEpidemic#0"] = 7,

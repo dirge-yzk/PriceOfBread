@@ -22,7 +22,7 @@ public class EmptyUrbanValueTests
         rural.Size = ruralK; urban.Size = urbanK;
         c.HousingNeedPerUrban = 0;
         rural.SubsistenceValuePerMonth = new MoneyPerMonth(0);
-        rural.LastEarnedPerMonth = new MoneyPerMonth(0); urban.LastEarnedPerMonth = new MoneyPerMonth(0);
+        rural.EarnedPerMonth = new MoneyPerMonth(0); urban.EarnedPerMonth = new MoneyPerMonth(0);
         rural.UnemploymentRate = new Share(uR); urban.UnemploymentRate = new Share(uU);
         rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.9 * rural.FoodNeed;
         urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = 0.9 * urban.FoodNeed;

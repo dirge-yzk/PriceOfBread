@@ -288,6 +288,7 @@ public sealed class Pop
         _savings = World.CrossFx(from, to, _savings);
         if (Instruments.On) Instruments.Sav(this, Instruments.SavKind.Rebase, _savings.Value - sav0);
         Debt = -World.CrossFx(from, to, -Debt);
+        EarnedPerMonth = new MoneyPerMonth(World.CrossFx(from, to, EarnedPerMonth.Value, book: false));   // 今月の稼ぎの帳も同じ単位へ＝この後の清算が新しい国の通貨で足し、移りと翌月の税が読む（お金は動かない＝換算の台帳に積まない）
     }
 
     public static readonly AgeLayout Layout = AgeLayout.FromEnvironment();

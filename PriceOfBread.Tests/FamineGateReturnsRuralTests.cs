@@ -23,8 +23,8 @@ public class FamineGateReturnsRuralTests
         foreach (var p in r.Pops) { if (ReferenceEquals(p, urban)) continue; tOther += p.Size; if (p.IsUrban) uOther += p.Size; }
         urban.Size = Math.Max((0.6 * tOther - uOther) / (1.0 - 0.6), 1.0);
         Assert.True(r.SumUrbanPopulation() / r.SumPopulation() > c.HousingUrbanThreshold, "前提：州の都市の割合が住居の門の上でない");
-        rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
-        urban.LastEarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
+        rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
+        urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
         rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.95 * rural.FoodNeed;
         urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = urbanFill * urban.FoodNeed;
         r.Markets[Catalog.HousingId].Price = 2.0;

@@ -79,7 +79,7 @@ public class RemovalGammaTests
         Assert.True(ports >= 2, "前提が崩れた：港の州が無い");
         var tre = sim.Nations.Select(n => n.World.Treasury.Value).ToArray();
         var sav = sim.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Pops)).Select(p => p.Savings.Value).ToArray();
-        Invoke(sim, "StepCanals");
+        Invoke(sim, "ResolveChokeOwners"); Invoke(sim, "StepCanals");
         Assert.True(suez.Owner is { Nation: { } ow } && ReferenceEquals(ow, sim.Nations[0].World), "前提が崩れた：スエズの扼者が盤面のオスマンでない");
         Assert.Equal(tre, sim.Nations.Select(n => n.World.Treasury.Value).ToArray());
         Assert.Equal(sav, sim.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Pops)).Select(p => p.Savings.Value).ToArray());

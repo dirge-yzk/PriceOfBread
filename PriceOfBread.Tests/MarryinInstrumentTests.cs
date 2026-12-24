@@ -83,7 +83,7 @@ public class MarryinInstrumentTests
             var staple = r0.Goods.First(g => g.Tier == GoodTier.Staple && g.BaseNeed > 0 && g.Nutrition > 0);
             for (int m = 1; m <= 12; m++)
             {
-                p0.Size = 100.0 + 7 * m; p0.LastEarnedPerMonth = new MoneyPerMonth(50.0 + 3 * m * m); p0.SubsistenceValuePerMonth = new MoneyPerMonth(20.0 + m);
+                p0.Size = 100.0 + 7 * m; p0.EarnedPerMonth = new MoneyPerMonth(50.0 + 3 * m * m); p0.SubsistenceValuePerMonth = new MoneyPerMonth(20.0 + m);
                 p0.FoodNeed = 10.0; p0.FoodMet = 10.0 * (0.5 + 0.04 * m);
                 var mk = r0.Markets[staple.Id]; mk.Price = 1.0 + 0.1 * m; mk.LastDemand = 1.0;
                 Instruments.MarryinMonth(w);
@@ -94,8 +94,8 @@ public class MarryinInstrumentTests
                     foreach (var p in r.Pops)
                     {
                         double men = p.Size * p.AgeShare(15, 50, 0), women = p.Size * p.AgeShare(15, 50, 1);
-                        double inc = Math.Max(0, p.LastEarnedPerMonth.Value / p.Size) + Math.Max(0, p.SubsistenceValuePerMonth.Value / p.Size), den = inc + 3.0 * c;
-                        eMonths++; ePop += p.Size; eMen += men; eWomen += women; eEarn += p.LastEarnedPerMonth.Value; eSub += p.SubsistenceValuePerMonth.Value;
+                        double inc = Math.Max(0, p.EarnedPerMonth.Value / p.Size) + Math.Max(0, p.SubsistenceValuePerMonth.Value / p.Size), den = inc + 3.0 * c;
+                        eMonths++; ePop += p.Size; eMen += men; eWomen += women; eEarn += p.EarnedPerMonth.Value; eSub += p.SubsistenceValuePerMonth.Value;
                         eFill += p.FoodFill; eC += c; eM += den > 0 ? inc / den * (men + women) : 0; eRural += rural; eArable += r.ArableLand;
                     }
                 }

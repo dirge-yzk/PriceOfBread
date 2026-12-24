@@ -1922,14 +1922,7 @@ public sealed class Simulation
         ProbeCheck("月次軍事");
         if (World.StepsDiplomacy)
             World.Diplomacy?.Step(World.Coef, Calendar.MonthIndexOfTick(World.Tick));  // §6.1 外交・戦争（月次・opt-in。多国では共有外交を MultiNationSim が進める）
-        // rank3：農奴解放の梯子（Colonial.cs入植と同じ物差し）＝農村→都市流を縛る（ループ不変＝外で1回・旗 SerfMobilityGate は (1512) で焼き込み）
-        double serfFree = 1.0 - Privileges.SeigneurialDegree(World);
-        foreach (var r in World.Regions)
-        {
-            if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
-            bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
-            PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
-        }
+        if (World.StepsDiplomacy) RuralUrbanStep();   // 農村と町の移り：清算の無い 1 国だけの世界はここ。多国では MultiNationSim が全ての国の月の清算の直後に呼ぶ
         ProbeCheck("月次政治");
         if (!World.WarmupFrozen) Territory.Step(World, World.Coef);      // §5.2/§A-8（解錠＋地域間移民）。助走中は止める＝州の解錠も国内移住も「時間が経って起きる」こと
         ProbeCheck("月次領土移民");
@@ -2587,5 +2580,20 @@ public sealed class Simulation
             m.Stock = t;
         }
         if (ins) Instruments.TeAfter(World);
+    }
+
+    /// <summary>農村と町の移り（州の中の階級の移り・§9-D）の月の段。月の清算の後に走る＝比べる今月の手取り（<see cref="Pop.EarnedPerMonth"/>）に、州の外へ売った代金まで入っている。
+    /// 四半期の末は、運河と港の工事の賃金（1 度に払う額）より前＝移りはそれを読まない（社会移動が読む先月の欄にも入らない）。</summary>
+    internal void RuralUrbanStep()
+    {
+        // rank3：農奴解放の梯子（Colonial.cs入植と同じ物差し）＝農村→都市流を縛る（ループ不変＝外で1回・旗 SerfMobilityGate は (1512) で焼き込み）
+        double serfFree = 1.0 - Privileges.SeigneurialDegree(World);
+        foreach (var r in World.Regions)
+        {
+            bool ins = Instruments.On;
+            if (ins) { if (!World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree); Instruments.ClsUrbBegin(r); }   // UrxPd〔履歴 Simulation.cs#264〕・ClsUrbBegin〔履歴 Simulation.cs#265〕＝(1506) clsflow_s の農村と都市の移りの前
+            PopDecision.Run(r, World.Coef, serfFree);
+            if (ins) Instruments.ClsUrbEnd(World);
+        }
     }
 }

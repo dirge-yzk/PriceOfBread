@@ -21,7 +21,8 @@ public static class PopDecision
 
     internal static MigrationValueRow MigrationValues(Region region, Coefficients coef, Pop rural, Pop urban)
     {
-        double earnedU = CashPerHead(urban);
+        double earnedR = rural.Size > Eps ? rural.EarnedPerMonth.Value / rural.Size : 0.0;
+        double earnedU = urban.Size > Eps ? urban.EarnedPerMonth.Value / urban.Size : 0.0;
         double sub = rural.Size > Eps ? rural.SubsistenceValuePerMonth.Value / rural.Size : 0.0;
         double housing = 0.0;
         if (coef.HousingNeedPerUrban > 0 && Catalog.HousingId < region.Markets.Length)
@@ -29,7 +30,7 @@ public static class PopDecision
             double totalPop = region.SumPopulation();
             if (HousingGateOpen(coef, region.SumUrbanPopulation(), totalPop)) housing = coef.HousingNeedPerUrban * region.Markets[Catalog.HousingId].Price;
         }
-        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ式（読み手は飢えの月の戻りの枝・InstrumentsUrx・行の欄だけ。農村→町の主な流れは現金だけ＝一本化は 2 の 95）。稼ぎの月は両側とも締めた先月（CashPerHead と同じ欄）
+        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ式（読み手は飢えの月の戻りの枝・InstrumentsUrx・行の欄だけ。農村→町の主な流れは現金だけ＝一本化は 2 の 95）
         double vuRaw = (earnedU > 0 ? earnedU : 0.0) - housing;
         double vu = vuRaw > 0 ? vuRaw : 0.0;
         double sum = vr + vu;
@@ -37,10 +38,6 @@ public static class PopDecision
         if (!(g == g)) g = 0.0;
         return new MigrationValueRow(vr, vu, sub > 0 ? sub : 0.0, housing, g);
     }
-
-    /// <summary>移りの 2 つの枝（主な流れ・飢えの月の戻り）と計器の写しが読む 1 人あたりの現金＝清算まで済んだ先月の手取り（<see cref="Meritocracy.SettledEarned"/>）÷今の人数。
-    /// この段は月の清算より前に走る＝今月の欄には、州の外へ売った作物の代金がまだ入っていない（翌月の経済の頭で先月の欄へ写って 0 に戻る＝今月の欄を読む限り一度も見えない）。</summary>
-    internal static double CashPerHead(Pop p) => p.Size > Eps ? Meritocracy.SettledEarned(p) / p.Size : 0.0;
 
     internal readonly record struct MigrationValueRow(double VRural, double VUrban, double SubsistenceValue, double HousingCost, double Gsym);
 
@@ -54,7 +51,8 @@ public static class PopDecision
         double total = rural.Size + urban.Size;
         if (total <= Eps) return;
 
-        double incRural = CashPerHead(rural), incUrban = CashPerHead(urban);
+        double incRural = rural.Size > Eps ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
+        double incUrban = urban.Size > Eps ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
 
         double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
         double targetUrban = 1.0 / (1.0 + DetMath.Exp(-z));

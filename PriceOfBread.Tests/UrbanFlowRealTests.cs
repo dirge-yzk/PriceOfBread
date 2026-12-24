@@ -110,8 +110,8 @@ public class UrbanFlowRealTests
         if (!housingOn) c.HousingUrbanThreshold = 0.9;
         double share = r.SumUrbanPopulation() / r.SumPopulation();
         Assert.True(housingOn ? share > c.HousingUrbanThreshold : share <= c.HousingUrbanThreshold, $"前提：州の都市の割合 {share} が住居の門 {c.HousingUrbanThreshold} の{(housingOn ? "上" : "下")}でない");
-        rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
-        urban.LastEarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
+        rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
+        urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
         rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.9 * rural.FoodNeed;
         urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = 0.9 * urban.FoodNeed;
         r.Markets[Catalog.HousingId].Price = housingPrice;
@@ -200,7 +200,7 @@ public class UrbanFlowRealTests
         // 削りが無いと DetMath.Exp(+大) が inf・目標 0 になり、流れは −Mobility×1e-17×総数 へ変わる（相対差は約 0.7）
         var (w, r, rural, urban, c) = Board(1.0e6, 0.0, 0.30, housingPrice: 1.0, housingOn: false);
         rural.Size = 1.0e12; urban.Size = 1.0e-5;
-        rural.LastEarnedPerMonth = new MoneyPerMonth(1.0e6 * rural.Size); urban.LastEarnedPerMonth = new MoneyPerMonth(0.30 * urban.Size);   // 規模を置き直したので所得も取り直す（1 人あたり農村 1e6・都市 0.30）
+        rural.EarnedPerMonth = new MoneyPerMonth(1.0e6 * rural.Size); urban.EarnedPerMonth = new MoneyPerMonth(0.30 * urban.Size);   // 規模を置き直したので所得も取り直す（1 人あたり農村 1e6・都市 0.30）
         double total = rural.Size + urban.Size, cur = urban.Size / total;
         double target = 1.0 / (1.0 + Math.Exp(40.0));
         double expected = c.Mobility * (target - cur) * total;
@@ -227,8 +227,8 @@ public class UrbanFlowRealTests
 
     static void PdMonth(World w, Region r, Pop rural, Pop urban, double earnedR, double earnedU, double urbanFill)
     {
-        rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size);
-        urban.LastEarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
+        rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size);
+        urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
         urban.FoodMet = urbanFill * urban.FoodNeed;
         Instruments.UrxPd(w, r, 1.0);
     }
@@ -299,7 +299,7 @@ public class UrbanFlowRealTests
             double total = rural.Size + urban.Size;
             double g1 = G(0.10 + 0.05, 0.60 - 0.03 * 2.0);   // 0.15 対 0.54 ＝ 正
             Instruments.UrxPd(w, r, 1.0);
-            urban.LastEarnedPerMonth = new MoneyPerMonth(0.10 * urban.Size);
+            urban.EarnedPerMonth = new MoneyPerMonth(0.10 * urban.Size);
             double g2 = G(0.10 + 0.05, 0.10 - 0.03 * 2.0);   // 0.15 対 0.04 ＝ 負
             Instruments.UrxPd(w, r, 1.0);
             Assert.True(g1 > 0 && g2 < 0, "前提：2 か月の g の符号が逆でない");
