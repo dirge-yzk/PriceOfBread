@@ -98,14 +98,14 @@ public static partial class Instruments
             int nCol = 0, nOth = 0, nGrp = 0, u2 = 0, u3 = 0, capt = 0, elig = 0, cede = 0;
             double saMax = 0, repOld = 0, repNew = 0, repReal = 0, repMoved = 0, budOld = 0, budNew = 0, budReal = 0, repExpect = 0;
             double wsum = 0;
-            foreach (var r in lst) if (r.Collapsed) { wsum += r.WinPush > 0 ? r.WinPush : 0; saMax = System.Math.Max(saMax, r.SaJ); }
+            foreach (var r in lst) if (r.Collapsed) { nCol++; wsum += r.WinPush > 0 ? r.WinPush : 0; saMax = System.Math.Max(saMax, r.SaJ); }
             var sh = new System.Text.StringBuilder(); var fac = new System.Text.StringBuilder();
             foreach (var r in lst)
             {
-                if (r.Collapsed) nCol++; else nOth++;
+                if (!r.Collapsed) nOth++;
                 if (r.Gid > 0) { nGrp++; if (!r.Collapsed) u2++; }
                 if (!r.Collapsed) continue;
-                double fsh = wsum > 0 ? (r.WinPush > 0 ? r.WinPush : 0) / wsum : 1.0 / System.Math.Max(1, nCol);   // 式で書いた取り分（勝者の押しの累計の比・エンジンの取り分を読まない）
+                double fsh = wsum > 0 ? (r.WinPush > 0 ? r.WinPush : 0) / wsum : 1.0 / nCol;   // 式で書いた取り分（勝者の押しの累計の比・エンジンの取り分を読まない）
                 repOld += r.RepUnit * r.SaJ; budOld += r.SaJ * r.CapBudget;               // SaJ〔履歴 InstrumentsCpeace.cs#5〕
                 repNew += r.RepUnit * saMax * fsh; budNew += r.CapBudget * saMax * fsh;   // 新＝1 回分の戦勝点（最大）×式の取り分
                 if (r.Valid) repExpect += r.RepUnit0 * saMax * fsh * (1.0 - r.RepCutW) * r.PayRW;   // repExpect〔履歴 InstrumentsCpeace.cs#6〕
