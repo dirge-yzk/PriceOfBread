@@ -459,8 +459,10 @@ public static class Discovery
         double landPress = 0, seaPress = 0;
         if (w.SelfPower is { } sp)
         {
-            landPress = Share(sp.NeedLand, ArmyShape.LandPotential(sp));
-            seaPress = Share(sp.NeedSea, sp.NavalPower);
+            landPress = ThreatRatio(sp.NeedLand, ArmyShape.LandPotential(sp));
+            bool port = false;
+            foreach (var r in w.Regions) if (r.IsPort) { port = true; break; }
+            seaPress = port ? ThreatRatio(sp.NeedSea, sp.NavalPower) : 0;   // 港の無い国は艦を発注できない（EconomyStep.FleetOrder と同じ門）＝海の兵器を要らない
         }
         double popSum = 0, workerMilSum = 0, colonialPop = 0, milSum = 0;
         foreach (var r in w.Regions)
@@ -542,14 +544,15 @@ public static class Discovery
                     break;
                 }
             }
-            double need = Saturate(s, half);
+            double need = double.IsPositiveInfinity(s) ? TermMax : Saturate(s, half);   // 自国の力 0＝比が無限大＝飽和の端（∞÷∞ を作らない）
             double x = contact is not null && row < contact.Length ? contact[row] : 0;
             double trans = Saturate(x, c.DiscoveryContactHalf);
             res[row] = new Terms(tech, need, trans);
         }
         return res;
 
-        static double Share(double need, double own) => need > 1e-12 ? need / (need + (own > 0 ? own : 0)) : 0;
+        // 脅威の比＝必要量÷自国の力（割合 必要量÷(必要量＋自国の力) では、飽和の式と合わせて 2 回飽和し、必要性が 40 で頭打ちになる）
+        static double ThreatRatio(double need, double own) => need > 1e-12 ? (own > 0 ? need / own : double.PositiveInfinity) : 0;
     }
 
     public static double NeedHalf(DiscoveryField f, Coefficients c) => f switch

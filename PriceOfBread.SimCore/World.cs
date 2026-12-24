@@ -134,7 +134,7 @@ public sealed class World
     /// 四半期末の共有層（<see cref="MultiNationSim"/>）が接触へ直して0に戻す。⚠四半期の途中のセーブに載る（月の清算の分）。</summary>
     public double[]? DiscoveryImportQ;
     /// <summary>
-    /// 月ごとの損耗の強さ＝その月に失った割合÷総力戦の月の上限の割合（0〜1＝脅威の割合と同じ単位）を四半期に積む。〔履歴 World.cs#36〕
+    /// 月ごとの損耗の強さ＝その月に失った割合÷総力戦の月の上限の割合（0〜1・1＝脅威の比 1 と同じ重み）を四半期に積む。〔履歴 World.cs#36〕
     /// </summary>
     public double[]? DiscoveryLossQ;
     /// <summary>
