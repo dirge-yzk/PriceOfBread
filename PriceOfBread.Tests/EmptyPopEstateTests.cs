@@ -296,6 +296,17 @@ public class EmptyPopEstateTests
         Assert.Equal(6, b.A.EstDebtSettled, 9); Assert.Equal(0, b.P.Debt.Value);
     }
 
+    /// <summary>借りが貯蓄より多い口座は 0 を配る（負の額を配らない）＝同じ州のほかの空の口座が配る額を削らない（借りの全額を引いて負の額も足すと、和が負になって誰も受け取らない）。</summary>
+    [Fact]
+    public void 借りの多い空の口座は同じ州のほかの空の口座の配る額を削らない()
+    {
+        using var b = new BillBoard(merchant: true, empty: true);
+        var other = b.R.Pops.First(p => p.Size > 1e-6 && !ReferenceEquals(p, b.P)); other.Size = 0;
+        b.P.Debt = new MoneyStock(30); b.P.SetSavings(4); other.Debt = new MoneyStock(0); other.SetSavings(10);
+        Assert.Equal(10, b.Estate(), 6);
+        Assert.Equal(4, b.P.Savings.Value); Assert.Equal(0, other.Savings.Value);
+    }
+
     /// <summary>貯蓄−(貯蓄−借り) は端数で借りを 1 目盛り下回りうる。下回ると、返し切ったはずの口座に塵の借りが残り、次の荷の枠が〈上限なし〉でなく〈今返した額〉になる。</summary>
     [Fact]
     public void 取り置きは端数でも借りを下回らず_返し切った口座の枠は上限なし()
