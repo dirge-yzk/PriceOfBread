@@ -940,7 +940,7 @@ public sealed partial class InternationalMarket
                 bool dealConstStale = true;
                 double unitA = 0, rpT = 0, powVal = 0, sellAccB = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
                 int snA = 0, siA = 0; Market msA = null!; bool xPriceOn = false, crossA = false, seaA = false;
-                bool dealtRow = false;
+                bool dealtRow = false; long nFill0 = nFill;   // (2254) nFill0＝行の始めの組の数（priceelas_s）
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
                 int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false;
                 if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen);
@@ -1197,7 +1197,7 @@ public sealed partial class InternationalMarket
                     else { candN--; candS[bestPos] = candS[candN]; candD![bestPos] = candD[candN]; candK![bestPos] = candK[candN]; candF![bestPos] = candF[candN]; }
                 }
                 if (ts is not null) ts.Exit(tsWhy);
-                if (insOnC) Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage);   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
+                if (insOnC) { Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage); Instruments.PeRowExit(nations[ni].World, g, tsWhy, dealtRow, m.LastShortage, nFill - nFill0); }   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
                 if (!thin && dealtN > 0) { var keep = new Region[dealtN]; Array.Copy(dealtTmp, keep, dealtN); m.ClearPartners = keep; }
                 if (!dealtRow) m.ClearFailLp = lp;
             }

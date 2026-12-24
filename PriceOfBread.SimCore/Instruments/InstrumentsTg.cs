@@ -33,6 +33,7 @@ internal static class Tg
     /// <summary>(1771) 労働の控え（hook A・B）の門＝lwk_s 系の表か labor_s のどれかが選ばれている時。表 lwk_s を書く門 Lwk とは別（labor_s だけで lwk_s を書かない）。</summary>
     internal static bool LwkRec = true;
     internal static bool Mintcap = true;
+    internal static bool Pe = true;   // (2254) priceelas_s・pebudget_s
     internal static bool Pc = true;   // (1483) pband_s・pclear_s・pcost_s・ppower_s・pstaple_s
     internal static bool PopClose = true;
     internal static bool PopYear = true;   // (2054) popyear_s
@@ -105,6 +106,7 @@ internal static class Tg
         Farmslot = Instruments.Wants("farmslot_s");   // (2224)
         Paysale = Instruments.Wants("paysale2_s");
         Capvan = Instruments.Wants("capvan_s");   // (1736)
+        Pe = Instruments.Wants("priceelas_s") || Instruments.Wants("pebudget_s");   // (2254)
         Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)

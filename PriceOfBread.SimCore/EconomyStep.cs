@@ -1491,6 +1491,7 @@ public static class EconomyStep
                     double affordable = (resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget) / buyerPrice;   // 税込みの実効価格で買える量（(2061) 家計の順で前にあってまだ清算していない財の取り置きを除く）
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
                     demand = Math.Min(desired, affordable);
+                    if (insOn && Tg.Pe) Instruments.PeRow(world!, region, coef, good, pIdx, demand, desired, buyerPrice, food, residualGood);   // (2254) priceelas_s
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
@@ -1528,6 +1529,7 @@ public static class EconomyStep
             double totalDemand = p2 ? coreDemand : food ? coreDemand - popDemand * (1 - rationNow) + effDemand[gi] : coreDemand + effDemand[gi];   // トリクル超過分は coreDemand に既算入・(1935) 食の財の 1 回目は家計の届かない分を記さない（2 回目と届かない残り X で 1 度だけ記す）
             if (food) scratch.F2HhRec += p2 ? popDemand : popDemand * rationNow;   // (1935) 計器 f2_s の二重計上の数え（家計の記した食の需要の和）
             double sold = coreSold + effSold;
+            if (insOn && Tg.Pe) Instruments.PeMarket(world!, region, gi, m.Price, popDemand, coreDemand - popDemand + effDemand[gi], available, p2);   // (2254) priceelas_s
             m.LastDemand = p2 ? m.LastDemand + totalDemand : totalDemand;                          // 次期の労働配分の重み（効率化需要も含む＝価格上昇に反映）
             clearPrice[gi] = m.Price;
 
@@ -2205,6 +2207,7 @@ public static class EconomyStep
             // ⚠**必要なものをどれだけ買えているかだけ**で決まる。〔履歴 EconomyStep.cs#354〕（(1746) 比は Pop.NeedFill が NeedMet÷NeedTotal から読む＝欄に写さない）
         }
         if (Instruments.On) Instruments.ArtfamSettle(region);   // (2250) artfam_s
+        if (Instruments.On && Tg.Pe) Instruments.PeClose(world!, region);   // (2254) pebudget_s
         if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
 
         // Producers〔履歴 EconomyStep.cs#355〕
@@ -2911,13 +2914,14 @@ public static class EconomyStep
             mSum += mNeed;
         }
         double cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0;   // (1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
-        double mTot = 0; long mixPops = 0;
+        double mTot = 0; long mixPops = 0; bool insP = Instruments.On;   // (2254) 計器の読みを 1 回にまとめる（artfam_s・priceelas_s の呼び口が共有・OnDoubleReadScanTests）
         for (int i = 0; i < np; i++)
         {
             var p = region.Pops[i];
             double mNeed = sc.F2M[i], nNeed = sc.F2N[i];
             double b = p.RemainingBudget, cMin = mNeed * cUnit;   // b は月初の床で 0 以上
-            if (Instruments.On && i == region.ArtisanPopIndex) Instruments.ArtfamHead(region, p, mNeed, b, cMin, cUnit);   // (2250) artfam_s：エンジンの b と cMin を受け取るだけ
+            if (insP && i == region.ArtisanPopIndex) Instruments.ArtfamHead(region, p, mNeed, b, cMin, cUnit);
+            if (insP && Tg.Pe) Instruments.PeHead(region, i, b);   // (2254) priceelas_s・pebudget_s：月初の予算を控える（読むだけ）   // (2250) artfam_s：エンジンの b と cMin を受け取るだけ
             bool open = mNeed > 0 && n > 0;
             sc.F2R[i] = mNeed; sc.F2Raw[i] = 0;
             sc.F2Short[i] = open && cMin > b ? cMin - b : 0;
@@ -2944,6 +2948,7 @@ public static class EconomyStep
                 }
                 if (mNeed * c > b) qty = b / c;   // 残りの浮動小数の差＝κ＝b÷籠の費用で縮める（予算の恒等式）
             }
+            if (insP && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed);   // (2254) priceelas_s：食の混ざりの微分（買い占めの倍を掛ける前の割合から・読むだけ）
             for (int j = 0; j < n; j++) { double q = qty * sc.F2Q1[off + j]; sc.F2Q1[off + j] = q * pan[j]; mTot += q * pan[j] - q; }
             mTot += mNeed;
         }

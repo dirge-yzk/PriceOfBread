@@ -1,0 +1,11 @@
+記録 (2254) c349pi 値段の設計の線 0＝計器 priceelas_s・pebudget_s（恒等・基線 m2251＝bb49a5fcd）。作業フォルダ D:/PoB_work/wt_c349pi（枝 c349pi）・フルスイートの生 D:/PoB_work/c349pi_suite（1 回目の赤は D:/PoB_work/c349pi_suite_run1）。
+作った物：SimCore/Instruments/InstrumentsPriceelas.cs（新規）・呼び口は EconomyStep.cs 5 行（主食の頭 2・消費の家計の行 1・市場の需要の行の前 1・精算の後 1）と局所 insP 1 つ（On の読みを 1 回にまとめた）・BilateralMarket.cs 2 行（nFill0 を同じ行へ・PcRowExit の隣に PeRowExit）・Instruments.cs 2 行（PeTable・PeShut）・InstrumentsTg.cs 2 行（Pe）。エンジンに欄・旗・係数を足していない・乱数を引かない・エンジンの式の関数を呼ばない。
+表：priceelas_s（年×国×財・22 列・書く年は PcYear・助走の終わりは year=warm の行）・pebudget_s（年×国・15 列）。
+消した物と残した物：消した物なし（新しい名だけ）。
+試験：PriceOfBread.Tests/InstrumentsPriceelasTests.cs の 8 盤（盤 1 弾力＝:26 付近・盤 2 持ち寄りの和・盤 3 清算の行・盤 4 往復・盤 5 供給の倍と 2 回目・盤 6 切った走りの軌道がビットで同じ・盤 7 実盤 12 か月・盤 8 助走の月）。InstrumentHookClosureTests.cs へ Pe の群 1 行と ClosedAccs の 3 名（PeRegs・PeClears・PeSinks）。
+突然変異（scripts/instruments/c349pi/mut_pi.py・結果 measurements/m2254_20261224_mutants.txt）：M1 縛られた印を逆（盤 1）・M2 2 回目を数える（盤 5）・M3 向きの替わりを 1 回で（盤 4）・M4 品不足を 0（盤 7）・M5 持ち寄りを先頭の層へ（盤 2）。5 本とも予言の盤が赤・対照 M0 は緑。
+フルスイート（SKIPINS=1 split_suite.sh・木 46270bcf4）：4,754 本（Tests 4,320＋Tests.Ui 434）・合格 4,750・失敗 0・スキップ 4（前と同じ 4）・FullLength 6 緑・savetest OK・leakhunt 完走・--list-tests と一致。1 回目は OnDoubleReadScanTests 1 本が赤（StapleTwoTierHead の Instruments.On の読みが 2 本）→ 局所 insP で 1 本に直して全て緑（赤の直しなので 3 回の規則に数えない）。
+数の差：Tests 4,311→4,320（+9＝8 盤＋Pe の群 1）・Tests.Ui 434 のまま・FullLength 6 のまま。書き換えた試験なし（InstrumentHookClosureTests は行の足しだけ）。
+大きさ：測っていない（この線は成績表の腕を回さない）。見積もり（推測）＝priceelas_s は 1 種で 19 年（10 年おき＋1913）×国×動いた財の行で 5〜10MB・pebudget_s は数十 KB＝10 種で 200MB 以下の見込み。合流の M で測って確かめる。
+計算量：計器なしの走りは呼び口が Instruments.On の内＝CPU 不変の見込み（盤 6 で計器なしの積算が出ないことと軌道の同一を確認）。推定の計算量は合流の M で読む。
+予言の外れ：なし（件数 4,320・突然変異 5 本の赤・恒等）。推測の置き：①食の弾力の t は割合の大きい 2 財から復元（作れない層は NaN＝hhFoodNoTVal に分ける）②家計の外の需要は弾力 0 の額（othVal）③理論の値段÷今の値段＝需要÷（在庫＋作った量）④売り手の居た行＝取引か売り手を見つけた後の出口（枠切れ・予算・量の小ささ）。全て〈AI の推奨・確認待ち〉。

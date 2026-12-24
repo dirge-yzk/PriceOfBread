@@ -227,6 +227,7 @@ public class InstrumentHookClosureTests
         [InlineData("Hdroom", "hdroom_s")]   // (1581)
         [InlineData("Marryin", "marryin_s")]   // (2196) 束（Tg.Marryin）
         [InlineData("Farmslot", "farmslot_s")]   // (2224) 束（Tg.Farmslot）
+        [InlineData("Pe", "priceelas_s,pebudget_s")]   // (2254) 束（Tg.Pe）
         [InlineData("Rk", "nation_s,rponset_s,rulepeace_s,rulepower_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
         [InlineData("Sb", "sbu_s")]
@@ -278,7 +279,7 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+    private static readonly string[] ClosedAccs = ["PeRegs", "PeClears", "PeSinks", "SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     [Fact]
     public void UnselectedTablesAccumulateNothing()
