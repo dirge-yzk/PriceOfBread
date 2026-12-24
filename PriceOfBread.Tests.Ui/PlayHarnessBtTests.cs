@@ -94,6 +94,25 @@ public class PlayHarnessBtTests
         var one = new SelfPlayMatch.BoundedList(64); Assert.Equal(0, one.Count); one.Add("a"); Assert.Equal("a", one[^1]);
     }
 
+    [Theory]
+    [InlineData("ReparationGdpFraction")]        // 世界の段（外交）が読む・専用の値型
+    [InlineData("WarTriggerMonths")]             // 世界の段（外交の開戦の門）が読む・整数
+    public void 係数を0にする道具は世界の段の係数にも届き_元へ戻せる(string name)
+    {
+        var sim = Board3();
+        var fi = typeof(Coefficients).GetField(name)!;
+        double Now(Coefficients c) { Assert.True(UnitValues.TryToDouble(fi.GetValue(c), out double d)); return d; }
+        double before = Now(sim.Coef);
+        Assert.True(before > 0, "前提が崩れた：もともと 0 の係数");
+        Assert.DoesNotContain(sim.Nations, n => ReferenceEquals(n.World.Coef, sim.Coef));   // 世界の段の係数は国とは別の個体
+        var saved = CoefZero.Apply(sim, name);
+        Assert.Equal(0.0, Now(sim.Coef));
+        Assert.All(sim.Nations, n => Assert.Equal(0.0, Now(n.World.Coef)));
+        CoefZero.Restore(name, saved);
+        Assert.Equal(before, Now(sim.Coef));
+        Assert.All(sim.Nations, n => Assert.True(Now(n.World.Coef) > 0));
+    }
+
     [Fact]
     public void L14_年代記の労働組合の訳は3段全てに日本語を持つ()
     {

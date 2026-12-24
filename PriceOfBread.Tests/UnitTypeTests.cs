@@ -871,8 +871,9 @@ public class UnitTypeTests
         Assert.Equal(0.0, (double)df.GetValue(c2)!);
         // Runner のソースで、係数への書き込みと0化は UnitValues を通す（SetValue に素の double を渡さない）
         var runner = System.IO.File.ReadAllLines(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
-        Assert.Contains(runner, l => l.Contains("fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))"));   // politics-ablation
-        Assert.Contains(runner, l => l.Contains("done.Add(co); fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))"));   // chronicle --zero
+        Assert.Equal(2, runner.Count(l => l.Contains("CoefZero.Apply(")));   // politics-ablation と chronicle --zero（書くのは CoefZero の 1 か所）
+        Assert.DoesNotContain(runner, l => l.Contains(".SetValue("));
+        Assert.Contains("fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))", System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "CoefZero.cs")));
     }
 
     /// <summary>★(257) 反証役 C2 低#1：年の流れのお金（MoneyPerYear）は public のコンストラクタで double から作れる＝月の double を `new MoneyPerYear(x)` で包むと、

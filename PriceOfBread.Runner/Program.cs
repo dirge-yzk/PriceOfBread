@@ -284,19 +284,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
     int PaRun(string? flag)
     {
         var sim = new MultiNationSim(WorldData.Nations(), paSeed, _ => new UtilityAgent());
-        var saved = new List<(Coefficients c, object v)>();   // ★(248) 専用の値型の係数も扱う＝元の値は型のまま戻す
-        System.Reflection.FieldInfo? fi = null;
-        if (flag is not null)
-        {
-            fi = typeof(Coefficients).GetField(flag) ?? throw new System.InvalidOperationException($"係数 {flag} が見つからない");
-            foreach (var n0 in sim.Nations)
-            {
-                var co = n0.World.Coef;
-                if (co is null || saved.Exists(x => ReferenceEquals(x.c, co))) continue;
-                saved.Add((co, fi.GetValue(co)!));
-                fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));
-            }
-        }
+        var saved = flag is null ? null : PriceOfBread.Runner.CoefZero.Apply(sim, flag);   // 国ごとと世界の段の係数を 0 に
         var paRoster = new PriceOfBread.Runner.NationRoster(sim.Nations);   // (2215) 国は個体で引く（併合で消えた国より後ろの添字がずれて偽の政変を数えた）
         var prevP = sim.Nations.Select(n0 => n0.World.Polity).ToArray();
         int coups = 0;
@@ -305,7 +293,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
             sim.StepQuarter();
             coups += paRoster.CountPolityChanges(sim.Nations, prevP);
         }
-        if (fi is not null) foreach (var (co, v) in saved) fi.SetValue(co, v);   // 復元（共有キャッシュ対策）
+        if (flag is not null) PriceOfBread.Runner.CoefZero.Restore(flag, saved!);   // 復元（共有キャッシュ対策）
         return coups;   // 建国スポーンの新国家は開始時集合の外＝数えない（全走行で同一規約＝比較は公平）
     }
     int paBase = PaRun(null);
@@ -327,20 +315,10 @@ if (args.Length > 0 && args[0] == "chronicle")
     ulong seed = args.Length > 1 && ulong.TryParse(args[1], out var s) ? s : 1789UL;
     NationConfig[] cc = WorldData.Nations();
     var m = new MultiNationSim(cc, seed, _ => new UtilityAgent());
-    // --zero A,B,… ＝指定係数を全国で0に（1項目1バッチの項目別帰属用。politics-ablationと同じ重複排除書き）
+    // --zero A,B,… ＝指定係数を全国と世界の段で0に（1項目1バッチの項目別帰属用。politics-ablation と同じ 1 本）
     int zi = System.Array.IndexOf(args, "--zero");
     if (zi >= 0 && zi + 1 < args.Length)
-        foreach (var flag in args[zi + 1].Split(','))
-        {
-            var fi = typeof(Coefficients).GetField(flag) ?? throw new System.InvalidOperationException($"係数 {flag} が見つからない");
-            var done = new List<Coefficients>();
-            foreach (var n0 in m.Nations)
-            {
-                var co = n0.World.Coef;
-                if (co is null || done.Exists(x => ReferenceEquals(x, co))) continue;
-                done.Add(co); fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));   // ★(248) 専用の値型の係数も0にできる
-            }
-        }
+        foreach (var flag in args[zi + 1].Split(',')) PriceOfBread.Runner.CoefZero.Apply(m, flag);
     m.StartWarmup();   // ★2026-09-07：selfplay-batch/popprobe と同じ助走を通す＝「年代記の世界」を帯の世界と一致させる（旧＝助走なし＝英の領土崩壊が年代記に出ず、popprobe（州31→1）と食い違った＝計器の構築時バグ）（--zero の後＝ゼロ化した係数で助走する）
     int N = m.Nations.Count;
     int Q = Coefficients.GameQuarters;   // 全長＝668四半期＝167年（1783→1950・1950延長2026-09-21）
