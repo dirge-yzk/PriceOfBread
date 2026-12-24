@@ -90,6 +90,30 @@ public class PlayHarnessBtTests
         Assert.NotEmpty(fr.Explain!.Get("Legitimacy"));      // 移った後の四半期の正統性の内訳が入っている
     }
 
+    [Theory]
+    [InlineData(2)]   // 最後の四半期で移る（輪の後の追い直し）
+    [InlineData(1)]   // 途中で移り、移った先の待ちで止まる（輪の頭の追い直し）
+    public void 操作国が移ったら期間の記録も移った先の国の物になる(int movedAt)
+    {
+        var sim = Board3(); sim.StartWarmup();
+        SetPlayer(sim, 0);
+        var uk = sim.Nations[0].World; var pr = sim.Nations[1].World; var fr = sim.Nations[2].World;
+        var war = new War { A = uk.SelfPower!, B = fr.SelfPower! }; sim.Diplomacy.Wars.Add(war);       // 移る前の国と移った先が戦っている（反乱国と親の形）
+        var other = new War { A = pr.SelfPower!, B = uk.SelfPower! }; sim.Diplomacy.Wars.Add(other);   // 移る前の国だけの相手
+        typeof(World).GetProperty(nameof(World.GdpPcPeak))!.SetValue(uk, 2.0 * uk.GdpPcTrend);          // 移る前の国は大きな不況
+        Assert.True(SelfPlayMatch.InDepression(false, uk.GdpPcDrawdown.Value) && !SelfPlayMatch.InDepression(false, fr.GdpPcDrawdown.Value), "前提が崩れた：英が不況・仏が平常でない");
+        var g = new FactionState { Region = fr.Regions[0], Bloc = 2, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 }; fr.Factions.Add(g);
+        var period = new PlayHarness.PlayPeriod();
+        PlayHarness.StepUntilWait(sim, 0, 2, period, afterStep: n => { if (n == movedAt) { SetPlayer(sim, 2); fr.PendingFactionCrisis = g; } });
+        Assert.Equal(movedAt, period.Stepped);
+        Assert.DoesNotContain(fr.SelfPower!.Name, period.WarsAtStart);     // 自国が自国の交戦相手に出ない
+        Assert.DoesNotContain(pr.SelfPower!.Name, period.WarsAtStart);     // 前の国だけの相手も出ない
+        Assert.Equal([uk.SelfPower!.Name], period.WarsAtStart);            // 仏が開始時に戦っていた相手は英
+        Assert.Equal(SelfPlayMatch.InDepression(false, fr.GdpPcDrawdown.Value), period.InDepression);
+        Assert.Equal(fr.GdpPcDrawdown.Value, period.WorstDrawdown);
+        Assert.Empty(period.EconomyEvents);
+    }
+
     [Fact]
     public void playとreplayの追い直しは台帳を付け替える1つの口だけを通る()
     {

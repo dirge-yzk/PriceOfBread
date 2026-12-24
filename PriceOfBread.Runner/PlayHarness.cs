@@ -930,15 +930,18 @@ internal static class PlayHarness
         double[]? ledBefore = null;   // ★(435) 直近の 1 四半期の収支＝最後の 1 四半期の直前の累計の写し（台帳は累計＝そのままでは四半期の値が読めなかった）
         int stepped = 0;
         period?.Begin(world);   // ★(450) 進める前の景気の判定と終戦の記録の写し
-        for (int i = 0; i < steps; i++)
+        void Follow()   // (2215) 進めている間に操作国が移った（併合）＝移った先を追い、前の国から控えた物を全て置き直す
         {
             var before = world; FollowPlayer(sim, playerIndex, ref world);
-            if (!ReferenceEquals(before, world))   // (2215) 進めている間に操作国が移った（併合）＝移った先を追う
-            {
-                sp = world.SelfPower!;
-                crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
-                ledBefore = null;    // 前の国の台帳の写しは移った先の台帳と引き合わせない（ここで待ちに止まれば写しなし）
-            }
+            if (ReferenceEquals(before, world)) return;
+            sp = world.SelfPower!;
+            crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
+            ledBefore = null;    // 前の国の台帳の写しは移った先の台帳と引き合わせない（待ちに止まるか最後の四半期なら写しなし）
+            period?.MoveTo(world);
+        }
+        for (int i = 0; i < steps; i++)
+        {
+            Follow();
             if (world.PendingFactionCrisis is null) crisisSeen = null;   // 札が下りたら次の札は新しい
             if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
             if (BlockingWaits(world, sp, crisisSeen).Count > 0) break;
@@ -948,8 +951,7 @@ internal static class PlayHarness
             period?.AfterStep(world);
             afterStep?.Invoke(stepped);   // ★(450) 番人の差し込み口（四半期の途中で新しい危機の札が立つ盤面を再現する・本番の呼び手は渡さない）
         }
-        var last = world; FollowPlayer(sim, playerIndex, ref world);
-        if (!ReferenceEquals(last, world)) { sp = world.SelfPower!; ledBefore = null; }   // 最後の 1 四半期で操作国が移った＝写しなし（報告は累計のみ）
+        Follow();   // 最後の 1 四半期で移った時
         if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
         return (stepped, ledBefore);
     }
@@ -966,15 +968,25 @@ internal static class PlayHarness
         public double WorstDrawdown;
         public readonly List<string> EconomyEvents = [];
         internal HashSet<EndedWarRecord> EndedBefore = [];
+        /// <summary>今の操作国が、期間の頭に戦っていた相手。</summary>
         public List<string> WarsAtStart = [];
+        private Dictionary<Power, List<string>> _foesAtStart = [];   // 期間の頭の全ての国の交戦相手（操作国が移っても頭の事実を引ける）
 
         internal void Begin(World w)
         {
             StartYear = w.Year; StartQuarter = w.Quarter;
+            if (w.Diplomacy is { } d) { EndedBefore = new HashSet<EndedWarRecord>(d.EndedWars); _foesAtStart = d.Powers.ToDictionary(p => p, p => FoesAtWar(d, p)); }
+            MoveTo(w);
+        }
+
+        /// <summary>操作国が <paramref name="w"/> になった（期間の頭と、途中で移った時）。景気の判定はその国の〈入りの水準だけ〉から置き直し、前の国の出来事は捨てる（報告は移った先の国の物）。</summary>
+        internal void MoveTo(World w)
+        {
             double dd = w.GdpPcDrawdown.Value;
             InDepression = SelfPlayMatch.InDepression(false, dd);
             WorstDrawdown = dd;
-            if (w.Diplomacy is { } d && w.SelfPower is { } sp) { EndedBefore = new HashSet<EndedWarRecord>(d.EndedWars); WarsAtStart = FoesAtWar(d, sp); }
+            EconomyEvents.Clear();
+            WarsAtStart = w.SelfPower is { } sp && _foesAtStart.TryGetValue(sp, out var foes) ? foes : [];
         }
 
         internal void AfterStep(World w)
@@ -1020,7 +1032,7 @@ internal static class PlayHarness
             bool isA = r.AId == sp.Id;
             double mine = isA ? r.Score : -r.Score;   // 自国側から見た戦勝点
             string result = PlayText.WarResultWord(r.WonBy(sp.Id));   // ★(456) 画面と同じ語・同じ判定（EndedWarRecord.VerdictOf＝講和が使った判定そのもの）
-            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00;0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB):N0}・相手 {(isA ? r.DeadB : r.DeadA):N0}");
+            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00;0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB) * 1000.0:N0}人・相手 {(isA ? r.DeadB : r.DeadA) * 1000.0:N0}人");   // 記録は千人の単位
         }
     }
 
