@@ -104,9 +104,9 @@ public sealed partial class InternationalMarket
         }
         if (to.Count == 0)
         {
-            if (r is null) return 0;
+            if (r is null && !(stateCut > 0)) return 0;   // 州を指さない払い（運河）で人の受け手が居ない＝国の取り分だけを下で国庫へ送る（残りは 0）
             wt = null;   // 人の受け手が居ない（売り手が国営だけ・売り手なし）＝国の取り分 stateCut は国庫へ、残りだけを商人へ
-            if (r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
+            if (r is not null && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
             {
                 bool merchantEmpty = !(r.Pops[r.MerchantPopIndex].Size > 1e-9);
                 bool clearing = from.W is null && from.Pops is null;
@@ -114,7 +114,7 @@ public sealed partial class InternationalMarket
                 if (!merchantEmpty || !clearing || minted) to.Add(r.Pops[r.MerchantPopIndex]);
                 else to.AddRange(r.Pops);
             }
-            else to.AddRange(r.Pops);
+            else if (r is not null) to.AddRange(r.Pops);
         }
         double moved = 0;
         if (stateCut > 0)

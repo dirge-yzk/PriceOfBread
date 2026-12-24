@@ -38,6 +38,22 @@ public class StateSellerProceedsTests
     }
 
     [Fact]
+    public void 州を指さない払いも国営だけなら国庫へ入る()
+    {
+        var (w, _) = Board();
+        foreach (var rr in w.Regions) foreach (var q in rr.Producers) if (q.GoodId == Catalog.SteelId && !(World.StateProfitShare(q) >= 1.0 && q.Output == 1.0)) q.Output = 0;
+        var payer = w.Regions[0].Pops.First(p => p.Size > 1e-6 && p.Savings.Value > 100);
+        double t0 = w.Treasury.Value, s0 = payer.Savings.Value, b0 = w.BaseMoney.Value;
+        Assert.Equal(50.0, InternationalMarket.PaySales((w, [payer]), null, Catalog.SteelId, 50.0, w), 9);
+        Assert.Equal(50.0, w.Treasury.Value - t0, 6);
+        Assert.Equal(-50.0, payer.Savings.Value - s0, 6);
+        Assert.Equal(b0, w.BaseMoney.Value, 6);
+        // 対照：売り手が 1 人も居なければ動かない（払い手に残る）
+        foreach (var rr in w.Regions) foreach (var q in rr.Producers) if (q.GoodId == Catalog.SteelId) q.Output = 0;
+        Assert.Equal(0.0, InternationalMarket.PaySales((w, [payer]), null, Catalog.SteelId, 50.0, w));
+    }
+
+    [Fact]
     public void 商人の居ない州でPOPが払えば国庫へ入り_計器は商人へ届かない額だけを数える()
     {
         bool saved = Instruments.On; Instruments.On = true;
