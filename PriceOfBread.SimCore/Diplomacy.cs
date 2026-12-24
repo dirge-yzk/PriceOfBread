@@ -75,7 +75,7 @@ public sealed class Power
     public Power? PendingWar;     // プレイヤー最後通牒の待ち（#106）：プレイヤーが絡む開戦が成立寸前のとき、即開戦せずここに相手を積む＝UIが「要求を受け入れる／開戦」を出す。null＝待ちなし。プレイヤー経路のみ＝自己対戦/較正に無影響
     public (Power Caller, Power Enemy)? PendingCallToArms;   // UIが「受ける／断る」を出す。〔履歴 Diplomacy.cs#17〕
     // (2193) 新しい状態の理由：屈服で終わった侵略は戦争も日付も残さず、今四半期にもう仕掛けたかを盤面から導けない＝四半期に 1 回へそろえる命令の置き場（書き手 World.PlanInvade・読み手 DiplomacyAI）。セーブに載る
-    public (Power Target, Colony? Interest)? PendingInvade;
+    public (Power Target, Colony? Interest, bool Unify)? PendingInvade;   // Unify＝統一の宣戦の予定（偽＝侵略）
 }
 
 /// <summary>植民地（§6.1）。固有資源（史実）＋人口規模を持つ領土。征服で本国（Power）間を移る。Value＝争奪の優先順（資源＋人口）。</summary>
@@ -1603,7 +1603,7 @@ public sealed class Diplomacy
         foreach (var p in Powers)
         {
             if (p.Nation is not { } pw) continue;
-            Power? planned = p.IsPlayer ? p.PendingInvade?.Target : null; if (p.IsPlayer) { p.PendingInvade = null; if (planned is null) continue; }
+            Power? planned = p.IsPlayer && p.PendingInvade is { Unify: true } plan ? plan.Target : null; if (p.IsPlayer) { p.PendingInvade = null; if (planned is null) continue; }
             var rule = Formations.UnificationCandidate(this, p, pw, c);
             if (rule is null) continue;
             var targets = Formations.UnificationTargets(this, p, rule);
@@ -1692,7 +1692,7 @@ public sealed class Diplomacy
                 // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）。従属国は World.CanInvade の門〈従属中〉で止まる
                 TryAiSubjugate(p, c); atWar = WarKeySet();
             }
-            else if (p.PendingInvade is { } plan && !p.Nation.CanUnificationWar(plan.Target, out _))   // 統一の宣戦ができる相手の予定は、直後の TryUnificationWars が使う
+            else if (p.PendingInvade is { Unify: false } plan)   // 統一の宣戦の予定は、直後の TryUnificationWars が使う
             {
                 p.PendingInvade = null;
                 p.Nation?.Invade(plan.Target, plan.Interest is { } aim && plan.Target.ColonyList.Contains(aim) ? aim : null);

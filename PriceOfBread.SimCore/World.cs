@@ -1709,12 +1709,12 @@ public sealed class World
         return true;
     }
 
-    /// <summary>(2193) プレイヤーの宣戦の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ、統一の宣戦の門が開く相手なら統一の宣戦（<see cref="Diplomacy.TryUnificationWars"/>）、違えば <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。
+    /// <summary>(2193) プレイヤーの宣戦の予定を置く（画面の釦と画面なしの命令の 1 本）：四半期の外交の歩が 1 回だけ、<paramref name="unify"/> なら統一の宣戦（<see cref="Diplomacy.TryUnificationWars"/>）、違えば <see cref="Invade"/> へ渡して空にする＝AI と同じ四半期に 1 回。その時に押した動詞の門が閉じていれば何も起きない（別の動詞へ替えない）。
     /// 別の標的か狙いなら置き換え、同じ物をもう一度なら取り消す。戻り値＝予定が残っているか。</summary>
-    public bool PlanInvade(Power target, Colony? interest = null)
+    public bool PlanInvade(Power target, Colony? interest = null, bool unify = false)
     {
         if (SelfPower is not { } me) return false;
-        me.PendingInvade = me.PendingInvade is { } p && p.Target == target && p.Interest == interest ? null : (target, interest);
+        me.PendingInvade = me.PendingInvade is { } p && p == (target, interest, unify) ? null : (target, interest, unify);
         return me.PendingInvade is not null;
     }
 

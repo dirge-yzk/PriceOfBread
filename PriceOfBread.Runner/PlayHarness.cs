@@ -746,7 +746,7 @@ internal static class PlayHarness
                         aim = t.ColonyList.FirstOrDefault(c2 => c2.Name == a[2]);
                         if (aim is null) return $"⚠{t.Name} に狙う植民地が無い: {a[2]}";
                     }
-                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest == aim;
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, aim, false);
                     if (!cancel && !w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
                     // (2193) 画面の釦と同じ口＝予定を置くだけ。実行は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し・別の標的で置き換え。結果は歩の後の出来事の記録で見る
                     return w.PlanInvade(t, aim)
@@ -757,10 +757,10 @@ internal static class PlayHarness
                 {
                     if (a.Length < 2) return "⚠`!unify 国名`";
                     if (PowerOf(a[1]) is not { } t) return $"⚠国が無い: {a[1]}";
-                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest is null;
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, null, true);
                     if (!cancel && !w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
                     // 画面の釦と同じ口＝予定を置くだけ。宣戦は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し
-                    return w.PlanInvade(t) ? $"統一戦争 {t.Name}: 次の四半期の歩で宣戦" : $"統一戦争 {t.Name}: 予定を取り消した";
+                    return w.PlanInvade(t, unify: true) ? $"統一戦争 {t.Name}: 次の四半期の歩で宣戦" : $"統一戦争 {t.Name}: 予定を取り消した";
                 }
                 case "mediate":
                 {

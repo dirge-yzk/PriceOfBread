@@ -354,7 +354,7 @@ public partial class GameViewModel
         ConfirmBody = $"{Lbl(t)}\n目標 {_player.UnificationRule?.NewName ?? ""}　必要州の保有国" + (can ? "" : $"\n不可：{Fmt.Zen(reason)}");
         ConfirmAcceptLabel = "宣戦布告";
         ConfirmCan = can;
-        _confirmDo = () => _player.PlanInvade(t);
+        _confirmDo = () => _player.PlanInvade(t, unify: true);
         ConfirmOpen = true;
     }
 
@@ -366,7 +366,7 @@ public partial class GameViewModel
     private void DiploInvade(string? name)
     {
         if (FindPower(name) is not { } t) return;
-        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
+        if (Me.PendingInvade is { } plan && plan.Target == t) { _player.PlanInvade(t, plan.Interest, plan.Unify); Refresh(); return; }   // (2193) 置いた予定をもう一度押す＝取り消し
         bool can = _player.CanInvade(t, out string reason);
         double force = _sim.Diplomacy.ColonizeForce(Me, t, _player.Coef);
         double need = _sim.Diplomacy.SubmitLine(t, _player.Coef);   // 屈服線＝エンジンと同じ1本

@@ -69,7 +69,7 @@ public class UnificationWarOutlookTests
         {
             Assert.False(w.CanUnificationWar(t, out string why));
             Assert.Equal("勝ち目なし", why);
-            Assert.True(w.PlanInvade(t));   // 予定を置いても、門が閉じていれば歩で何も起きず予定は消える
+            Assert.True(w.PlanInvade(t, unify: true));   // 予定を置いても、門が閉じていれば歩で何も起きず予定は消える
             sim.Diplomacy.TryUnificationWars(rhine.Nation!.Coef);
             Assert.Null(rhine.PendingInvade);
         }
@@ -87,8 +87,8 @@ public class UnificationWarOutlookTests
         var (sim, rhine, c, sorted) = Board(100.0, 1.0);
         var d = sim.Diplomacy; var w = rhine.Nation!;
         foreach (var p in d.Powers) { p.IsPlayer = p == rhine; if (p != rhine) p.LandSurplus = -1; }   // 他国の侵略は閉じる
-        Assert.True(w.PlanInvade(sorted[0]));
-        Assert.True(w.PlanInvade(sorted[1]));   // 2 回目＝相手の置き換え
+        Assert.True(w.PlanInvade(sorted[0], unify: true));
+        Assert.True(w.PlanInvade(sorted[1], unify: true));   // 2 回目＝相手の置き換え
         Assert.DoesNotContain(sorted, t => d.IsAtWar(rhine, t));   // 押した時は起きない
         typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [c]);
         Assert.DoesNotContain(sorted, t => d.IsAtWar(rhine, t));   // 侵略の歩は統一の相手の予定を使わない
@@ -100,6 +100,23 @@ public class UnificationWarOutlookTests
         Assert.Contains(Enumerable.Range(log0, d.Log.Count - log0), i => d.Log.Records[i].Form == EventForm.UnificationWar);
         d.TryUnificationWars(c);   // 予定が無い四半期は何も出さない
         Assert.Equal([sorted[1]], sorted.Where(t => d.IsAtWar(rhine, t)).ToList());
+    }
+
+    /// <summary>侵略として置いた予定は、統一の宣戦の門が開いていても統一の宣戦にならない（押した動詞だけが動く）。</summary>
+    [Fact]
+    public void U8_侵略の予定は統一の宣戦に化けない()
+    {
+        var (sim, rhine, c, sorted) = Board(100.0, 1.0);
+        var d = sim.Diplomacy; var w = rhine.Nation!;
+        rhine.IsPlayer = true;
+        Assert.True(w.CanUnificationWar(sorted[0], out string why), why);   // 前提：統一の門は開いている
+        Assert.True(w.PlanInvade(sorted[0]));
+        d.TryUnificationWars(c);
+        Assert.DoesNotContain(sorted, t => d.IsAtWar(rhine, t));
+        Assert.Null(rhine.PendingInvade);
+        Assert.True(w.PlanInvade(sorted[0], unify: true));   // 対照：統一の宣戦として置けば出る
+        d.TryUnificationWars(c);
+        Assert.True(d.IsAtWar(rhine, sorted[0]));
     }
 
     [Fact]
