@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>内陸の州が海へ出る港（B8）と、港の無い国の機関車の必要性（B120）。期待の港は地図から手で書く。
 /// 壊し方：港の在る国の州を候補から外す（旧の形）→ 1 本目が赤。借りる港を自国の港より後に読む → 1・2 本目が赤。交戦中も借りる → 2 本目が赤。
-/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 4 本目が赤。</summary>
+/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 5 本目が赤。</summary>
 public class InlandPortTests
 {
     /// <summary>トスカーナ（港はリヴォルノだけ）が、ポルトガルのクイアバ（ブラジルの奥地）を持つ盤面。</summary>
@@ -55,6 +55,20 @@ public class InlandPortTests
         Assert.Equal("", cuiaba.LastTransitPortName);
         Assert.Equal("リヴォルノ", cuiaba.NearestPortName);   // 退く先＝今までの扱い
         Assert.False(cuiaba.LastPortFrozen);
+    }
+
+    [Fact]
+    public void 外国の港が海の向こうの自国の港より遠ければ借りない()
+    {
+        // トリノ：自国の港はサルデーニャ島のカリャリ（大圏 約 660 km）、陸で届く外国の港はポルトガルの物だけ（1,500 km より遠い）
+        var sim = new MultiNationSim([WorldData.ByName("サルデーニャ＝ピエモンテ"), WorldData.ByName("ポルトガル")], seed: 17) { DiplomacyFrozen = true };
+        sim.Run(1);
+        var turin = sim.Nations[0].World.Regions.First(r => r.Name == "トリノ");
+        var t = Climate.CityCoord("トリノ"); var l = Climate.CityCoord("リスボン");
+        Assert.True(double.IsFinite(PathGraph.LandDistanceKm(t.Lat, t.Lon, l.Lat, l.Lon)), "前提が崩れた（トリノからリスボンへ陸で届かない）");
+        Assert.Equal("カリャリ", turin.NearestPortName);
+        Assert.Equal("", turin.TransitPortName);
+        Assert.Equal("", turin.LastTransitPortName);
     }
 
     /// <summary>1783 年の世界で外国の港を借りる〈港の在る国の州〉は、サルデーニャの本土の 2 州だけ。レオン（ニカラグア）はスペインのメキシコの港へ陸で届く。蝦夷地は陸で届く港が無い。</summary>
