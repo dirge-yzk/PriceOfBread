@@ -31,12 +31,12 @@ public class DepositInitFromCapacityTests
             Producer? m1 = null, m2 = null, nm = null;
             foreach (var p in rr.Producers)
             {
-                if (Catalog.IsMineral(p.GoodId)) { if (m1 is null) m1 = p; else if (m2 is null && p.GoodId != m1.GoodId) m2 = p; }
+                if (Catalog.IsMineral(p.GoodId)) { if (!(Catalog.Goods[p.GoodId].DepositYears > 0)) continue;   /* 尽きない財（年数 0）は初めの量を持たない */ if (m1 is null) m1 = p; else if (m2 is null && p.GoodId != m1.GoodId) m2 = p; }
                 else if (nm is null) nm = p;
             }
             if (m1 is not null && m2 is not null && nm is not null) { r = rr; a = m1; b = m2; n = nm; break; }
         }
-        Assert.True(r is not null, "前提が崩れた：別の財の鉱物の生産者 2 つと鉱物でない生産者を持つ州が無い");
+        Assert.True(r is not null, "前提が崩れた：年数を持つ別の財の鉱物の生産者 2 つと鉱物でない生産者を持つ州が無い");
         foreach (var p in r!.Producers)
             if (Catalog.IsMineral(p.GoodId)) { p.Output = 0; p.Capacity = 0; p.DesiredOutput = 0; }
         a!.Capacity = KA; a.DesiredOutput = DA;                                      // 能力 40・採算 0.5 の目標 20

@@ -741,7 +741,7 @@ public sealed class Region
     public static int MineralSlot(int good) => (uint)good < (uint)MineralSlots.Length ? MineralSlots[good] : -1;
     /// <summary>その財の鉱脈の品位（まだ掘っていない州・鉱物でない財は 1）。</summary>
     public double MineralGrade(int good, Coefficients c) { int k = MineralSlot(good); return k >= 0 && MineralDeposit is { } d ? GradeOf(d[k], MineralDepositInitial![k], c) : 1.0; }
-    /// <summary>品位＝残り÷初めの量（frac）と膝・床から導く（配列は持たない＝(1781)）。初めの量 ≤1e-9 は frac＝1。膝を切ると床から 1 へ線形・NaN は低下なし側へ倒す。</summary>
+    /// <summary>品位＝残り÷初めの量（frac）と膝・床から導く（配列は持たない＝(1781)）。初めの量 ≤1e-9（まだ捕らえていない・年数 0 の尽きない財）は frac＝1。膝を切ると床から 1 へ線形・NaN は低下なし側へ倒す。</summary>
     internal static double GradeOf(double dep, double ini, Coefficients c)
     {
         double frac = ini > 1e-9 ? dep / ini : 1.0;

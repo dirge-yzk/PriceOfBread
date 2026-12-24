@@ -132,7 +132,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositYears": 0,
     "baseRecipeName": ""
   },
   {
@@ -149,7 +149,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositYears": 0,
     "baseRecipeName": ""
   },
   {
@@ -166,7 +166,7 @@
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed",
-    "depositYears": 100,
+    "depositYears": 0,
     "baseRecipeName": ""
   },
   {

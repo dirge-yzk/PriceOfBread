@@ -5,7 +5,7 @@ public readonly record struct GoodDef(
     double Nutrition = -1,
     double WearRatePerMonth = double.NaN,
     GoodUse Use = GoodUse.Consumed,
-    double DepositYears = 0,   // 埋蔵の年数（鉱物だけ・(1778)）：鉱脈の初めの量＝捕らえた月の目標の年率×これ。鉱物でない財は 0（JSON に NaN を書けない）
+    double DepositYears = 0,   // 埋蔵の年数（鉱物だけ・(1778)）：鉱脈の初めの量＝捕らえた月の目標の年率×これ。0＝尽きない（石灰石・珪砂・粘土）。鉱物でない財も 0（JSON に NaN を書けない）
     string BaseRecipeName = "");   // 基本の作り方（鍵が空の作り手）の名＝表示の名の持ち主（(1991)）。製法の発見の行がある財（鋼・紙・キニーネ・肥料）は空＝口が行の名を返す
 
 public enum GoodUse { Consumed, Held }
@@ -34,9 +34,9 @@ public static class Catalog
         new(GoldOreId, "金",       GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(SulfurId, "硫黄",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(SaltId, "塩",       GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005),
-        new(LimestoneId, "石灰石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
-        new(SilicaSandId, "珪砂",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
-        new(ClayId, "粘土",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
+        new(LimestoneId, "石灰石",   GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
+        new(SilicaSandId, "珪砂",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
+        new(ClayId, "粘土",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 0),
         new(CrudeOilId, "原油",     GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.005, DepositYears: 100),
         new(TimberId, "木",       GoodTier.Intermediate, 0.0, 0.5, 3.0, [], WearRatePerMonth: 0.03),
         new(CottonId, "綿花",     GoodTier.Intermediate, 0.0, 0.5, 2.6, [], WearRatePerMonth: 0.02),

@@ -11,6 +11,7 @@ namespace PriceOfBread.Tests;
 public class DepositYearsPerMineralTests
 {
     private const double YCoal = 8000.0, YIron = 10000.0, YGold = 100.0;
+    private static readonly int[] Endless = [Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId];   // どこにでも在る鉱物＝尽きない（年数 0）
 
     private static Simulation Sim()
     {
@@ -152,12 +153,13 @@ public class DepositYearsPerMineralTests
     }
 
     [Fact]
-    public void T5_鉱物14財の年数は有限で正で鉱物でない財は0()
+    public void T5_鉱物の年数は尽きない3財が0で残りは有限で正で鉱物でない財は0()
     {
         int n = 0;
         foreach (var g in Catalog.Goods)
         {
-            if (Catalog.IsMineral(g.Id)) { n++; Assert.True(double.IsFinite(g.DepositYears) && g.DepositYears > 0, $"{g.Name} の年数 {g.DepositYears}"); }
+            if (Endless.Contains(g.Id)) { n++; Assert.True(Catalog.IsMineral(g.Id) && g.DepositYears == 0.0, $"尽きない {g.Name} の年数 {g.DepositYears}"); }
+            else if (Catalog.IsMineral(g.Id)) { n++; Assert.True(double.IsFinite(g.DepositYears) && g.DepositYears > 0, $"{g.Name} の年数 {g.DepositYears}"); }
             else Assert.True(g.DepositYears == 0.0, $"鉱物でない {g.Name} の年数 {g.DepositYears}");
         }
         Assert.Equal(13, n);   // (1873) c258dg 14→13＝クロムを消した
@@ -185,5 +187,53 @@ public class DepositYearsPerMineralTests
             if (rb.MineralGrade(Catalog.GoldOreId, sim.World.Coef) < 1.0) below++;
         }
         Assert.True(below >= 5, $"前提：金が膝を越えた月が少ない（{below}）");
+    }
+
+    [Fact]
+    public void T7_石灰石と珪砂と粘土は100年分より多く掘っても品位が1のままで銅は床まで落ちる()
+    {
+        var sim = Sim();
+        var c = sim.World.Coef;
+        int[] goods = [.. Endless, Catalog.CopperOreId];
+        var r = Put(sim.World.Regions[0], [.. goods.Select(g => P(g, 2, 6))]);   // 目標の 100 年分＝12×100×2＝2400＝月 6 で 400 か月
+        for (int m = 1; m <= 410; m++)
+        {
+            Step(sim);
+            foreach (int g in Endless) Assert.True(r.MineralGrade(g, c) == 1.0, $"{Catalog.Goods[g].Name} の品位 {r.MineralGrade(g, c)}（{m} か月目）");
+        }
+        Assert.Equal(c.DepositGradeFloor, r.MineralGrade(Catalog.CopperOreId, c));   // 対照：年数を持つ鉱物は今までどおり尽きる
+    }
+
+    /// <summary>経済の 1 四半期を通した能力：100 年分の 3 倍を掘った盤と、掘っていない同じ盤を比べる。</summary>
+    [Theory]
+    [InlineData(Catalog.LimestoneId, true)]
+    [InlineData(Catalog.SilicaSandId, true)]
+    [InlineData(Catalog.ClayId, true)]
+    [InlineData(Catalog.CopperOreId, false)]
+    public void T8_100年分より多く掘った後の能力は尽きない財では同じで銅では落ちる(int good, bool endless)
+    {
+        double Capacity(bool mined)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            sim.Run(1);
+            var w = sim.World;
+            var r = w.Regions.First(x => x.Producers.Any(q => q.GoodId == good && q.MadeOutput > 0));
+            var p = r.Producers.First(q => q.GoodId == good && q.MadeOutput > 0);
+            if (mined)
+            {
+                var (dip, frozen, made, des) = (w.Diplomacy, w.WarmupFrozen, p.Output, p.DesiredOutput);
+                w.Diplomacy = new Diplomacy(); w.WarmupFrozen = false;   // 掘り減りの段の門を開ける
+                p.DesiredOutput = 1.0;                                 // この月の目標 1＝年数 100 なら初めの量 1200
+                p.Output = 3 * 12.0 * 100.0 / p.LastInputFill;         // 作った量 3600＝その 3 倍
+                Step(sim);
+                p.Output = made; p.DesiredOutput = des; w.Diplomacy = dip; w.WarmupFrozen = frozen;
+            }
+            sim.Run(1);
+            return p.Capacity;
+        }
+        double fresh = Capacity(false), after = Capacity(true);
+        Assert.True(fresh > 0, "前提：能力が 0");
+        if (endless) Assert.Equal(BitConverter.DoubleToInt64Bits(fresh), BitConverter.DoubleToInt64Bits(after));
+        else Assert.True(after < 0.5 * fresh, $"対照が効かない：銅の能力 {after}・掘る前 {fresh}");
     }
 }

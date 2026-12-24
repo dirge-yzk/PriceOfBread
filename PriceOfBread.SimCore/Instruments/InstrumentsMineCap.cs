@@ -7,7 +7,7 @@ public static partial class Instruments
     internal const string MineCapHeaderText = "year\tnation\tgood\tclass\tproducers\toutputSum\tbuiltScaleSum\tbuiltOver15N\tbuiltOver15Output\tdepInitMissingOutShare\tdepFracOutW\tdepBin0\tdepBin1\tdepBin2\tdepBin3\tdepBin4\t"
         + "gradeOutW\tgradeBin0\tgradeBin1\tgradeBin2\tgradeBin3\ttarget15Share\ttarget30Share\tnationalMinesShare";
 
-    /// <summary>鉱物の RGO 1 個体の読み（番人用）。DepFrac は鉱脈の初期が未捕捉なら NaN。</summary>
+    /// <summary>鉱物の RGO 1 個体の読み（番人用）。DepFrac は鉱脈の初期が無い（未捕捉・年数 0 の尽きない財）なら NaN＝表の depInitMissingOutShare に入る。</summary>
     internal readonly record struct McProd(int Good, string Class, double Output, double BuiltScale, double DepFrac, double Grade, double Target, bool NationalMines, double Price, double Mc);
 
     /// <summary>国 1 つの鉱物の RGO を全て読む。目標＝1＋(p−mc)/mc（p＝その州の清算の値段・mc＝RoRead の mc）・mc が Eps 以下なら margin＝0。</summary>

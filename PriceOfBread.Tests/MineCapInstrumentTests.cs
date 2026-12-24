@@ -13,6 +13,7 @@ namespace PriceOfBread.Tests;
 public class MineCapInstrumentTests
 {
     private const ulong Seed = 1789UL;
+    private static readonly int[] Endless = [Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId];   // 尽きない財（埋蔵の年数 0）
 
     private static (MultiNationSim Sim, string Dir) Run(int quarters)
     {
@@ -81,7 +82,7 @@ public class MineCapInstrumentTests
         try
         {
             var (sim, dir) = Run(12);
-            int n = 0, init = 0;
+            int n = 0, init = 0, endless = 0;
             foreach (var nat in sim.Nations)
             {
                 var w = nat.World; var c = w.Coef;
@@ -92,6 +93,7 @@ public class MineCapInstrumentTests
                 {
                     if (!p.IsRgo || !Catalog.IsMineral(p.GoodId) || p.GoodId >= r.Markets.Length) continue;
                     var m = list[k++]; n++;
+                    if (Endless.Contains(p.GoodId)) { Assert.True(double.IsNaN(m.DepFrac) && m.Grade == 1.0, $"尽きない財の残りの割合 {m.DepFrac}・品位 {m.Grade}"); if (p.Output > 0) endless++; continue; }   // 年数 0＝初めの量 0 で割らない
                     int mk = Region.MineralSlot(p.GoodId);   // (1778) 鉱物ごとの鉱脈
                     if (r.MineralDepositInitial is { } mi && mi[mk] > 0)
                     {
@@ -106,6 +108,7 @@ public class MineCapInstrumentTests
                 }
             }
             Assert.True(n > 20 && init > 0, $"調べた個体 {n}・鉱脈の初期が捕捉された個体 {init}");
+            Assert.True(endless > 0, "前提：産出のある尽きない財の個体が無い");
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"minecap_s{Seed}.tsv"));
             var h = lines[0].Split('\t'); Assert.Equal(Instruments.MineCapHeaderText.Split('\t'), h);
             int C(string cn) { int i = Array.IndexOf(h, cn); Assert.True(i >= 0, cn); return i; }
@@ -118,6 +121,7 @@ public class MineCapInstrumentTests
                 Assert.True(Math.Abs(gs - 1.0) <= 1e-9, "品位の箱の和 " + gs);
                 double ds = D(x[C("depInitMissingOutShare")]); for (int i = 0; i < 5; i++) ds += D(x[C("depBin" + i)]);
                 Assert.True(Math.Abs(ds - 1.0) <= 1e-9, "鉱脈の箱（未捕捉を含む）の和 " + ds);
+                if (Endless.Any(g => Catalog.Goods[g].Name == x[C("good")])) { Assert.Equal("nan", x[C("depFracOutW")]); Assert.Equal(1.0, D(x[C("depInitMissingOutShare")])); Assert.Equal(1.0, D(x[C("gradeOutW")]), 12); }
                 rows++;
             }
             Assert.True(rows > 5, "産出のある行 " + rows);

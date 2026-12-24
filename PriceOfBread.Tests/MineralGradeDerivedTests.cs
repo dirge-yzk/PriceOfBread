@@ -52,7 +52,7 @@ public class MineralGradeDerivedTests
         var r = new Region();
         Assert.Equal(1.0, r.MineralGrade(Catalog.CoalId, new Coefficients()));
         r.EnsureMineralDeposits();
-        Assert.Equal(1.0, r.MineralGrade(Catalog.CoalId, new Coefficients()));   // 初めの量 0＝捕らえていない
+        Assert.Equal(1.0, r.MineralGrade(Catalog.CoalId, new Coefficients()));   // 初めの量 0＝捕らえていない（尽きない財は掘った後も 0 のまま＝品位 1）
         int k = Region.MineralSlot(Catalog.CoalId);
         r.MineralDepositInitial![k] = 100; r.MineralDeposit![k] = 0;
         var c = new Coefficients();
