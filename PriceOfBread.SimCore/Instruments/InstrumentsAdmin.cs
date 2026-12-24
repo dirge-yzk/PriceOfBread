@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsAdmin.cs#1〕
 public static partial class Instruments
 {
-    internal const string AdmRuleHeaderText = "quarter\tyear\tnation\tadminFillShare\truleStateShare\truleLocalShare\tdeliveryOldShare\tdeliveryShare\tunservedStateShare\tstateReachOldShare\tprovincesCount\truleCutRateAllShare\truleCutRateLordedShare\tlordlessPopShare\tmanLimitK\tmanLimitOldK\tseatsK\tpopSideDecidesFlag\tsoldierK\texcessSoldierK\tatWarFlag\tnobleIncomeSumPerMonth\tnobleIncomeMaxPerCapPerMonth";
+    internal const string AdmRuleHeaderText = "quarter\tyear\tnation\tadminFillShare\truleStateShare\truleLocalShare\tdeliveryOldShare\tdeliveryShare\tunservedStateShare\tprovincesCount\truleCutRateAllShare\truleCutRateLordedShare\tlordlessPopShare\tmanLimitK\tmanLimitOldK\tseatsK\tpopSideDecidesFlag\tsoldierK\texcessSoldierK\tatWarFlag\tnobleIncomeSumPerMonth\tnobleIncomeMaxPerCapPerMonth";
 
     static void AdmRuleFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)
     {
@@ -11,7 +11,7 @@ public static partial class Instruments
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;
         var c = w.Coef;
         double d = 1.0 - PoliticalQuantities.Clamp01(c.PrivilegeTaxDiscount.Value);
-        double den = 0, fill = 0, r0 = 0, r1 = 0, dOld = 0, dNew = 0, unserved = 0, reachOld = 0; int n = 0;
+        double den = 0, fill = 0, r0 = 0, r1 = 0, dOld = 0, dNew = 0, unserved = 0; int n = 0;
         double cutAll = 0, cutLorded = 0, lordless = 0, manOld = 0, nobleSum = 0, nobleMaxPerCap = 0;
         foreach (var r in w.Regions)
         {
@@ -22,7 +22,7 @@ public static partial class Instruments
             den += pop; n++;
             fill += pop * f; r0 += pop * s0; r1 += pop * s1;
             dOld += pop * (s0 + s1 * d); dNew += pop * Politics.RuleDelivery(r, c);
-            unserved += pop * (s0 * (1.0 - f)); reachOld += pop * Politics.RuleReach(r);
+            unserved += pop * (s0 * (1.0 - f));
             // 仲介者の取り分の率（Fiscal.TaxScan.Of の cut と同じ式の読み）：領主が居る州だけが領主へ移し、居ない州は納税者の手元に残る（＝減税として働く）
             bool hasLord = false;
             foreach (var lp in r.Pops)
@@ -53,7 +53,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.AdmRule ??= Open("admrule", seed);
         if (!sk.AdmRuleHeader) { sk.AdmRule.WriteLine(AdmRuleHeaderText); sk.AdmRuleHeader = true; }
-        sk.AdmRule.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(fill / den), F(r0 / den), F(r1 / den), F(dOld / den), F(dNew / den), F(unserved / den), F(reachOld / den), I(n),
+        sk.AdmRule.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(fill / den), F(r0 / den), F(r1 / den), F(dOld / den), F(dNew / den), F(unserved / den), I(n),
             F(cutAll / den), F(cutLorded / den), F(lordless / den), F(manLimit), F(c.MaxSoldierFraction.Value * manOld), F(seats), I(popSide), F(soldier), F(excess), I(w.AtWarNow ? 1 : 0), F(nobleSum), F(nobleMaxPerCap)));
     }
 }

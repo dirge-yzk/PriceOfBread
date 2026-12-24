@@ -156,9 +156,9 @@ public class AdminServesRuleTests
     // ===== 計器 =====
 
     [Fact]
-    public void 計器admrule_sは旧と新の届きを分けて持つ()
+    public void 計器admrule_sの列は国庫に届く割合の旧と新と役務の届かない国家区分を持つ()
     {
         var hdr = Instruments.AdmRuleHeaderText.Split('\t');
-        Assert.Equal(new[] { "quarter", "year", "nation", "adminFillShare", "ruleStateShare", "ruleLocalShare", "deliveryOldShare", "deliveryShare", "unservedStateShare", "stateReachOldShare", "provincesCount", "ruleCutRateAllShare", "ruleCutRateLordedShare", "lordlessPopShare", "manLimitK", "manLimitOldK", "seatsK", "popSideDecidesFlag", "soldierK", "excessSoldierK", "atWarFlag", "nobleIncomeSumPerMonth", "nobleIncomeMaxPerCapPerMonth" }, hdr);
+        Assert.Equal(new[] { "quarter", "year", "nation", "adminFillShare", "ruleStateShare", "ruleLocalShare", "deliveryOldShare", "deliveryShare", "unservedStateShare", "provincesCount", "ruleCutRateAllShare", "ruleCutRateLordedShare", "lordlessPopShare", "manLimitK", "manLimitOldK", "seatsK", "popSideDecidesFlag", "soldierK", "excessSoldierK", "atWarFlag", "nobleIncomeSumPerMonth", "nobleIncomeMaxPerCapPerMonth" }, hdr);
     }
 }
