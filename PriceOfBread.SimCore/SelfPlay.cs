@@ -1006,6 +1006,7 @@ public sealed class UtilityAgent : INationAgent
                 Instruments.AiBuildBest(w, bestGr[ri], bq is not null && !rootSupply.Of(bq));
             }
         }
+        List<(int Region, Producer P, double Est)>? raised = null;   // 計器：上げた 1 棟（着工したかは輪の後に読む）
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             if (bestGr[ri] < 0) continue;
@@ -1016,16 +1017,12 @@ public sealed class UtilityAgent : INationAgent
             double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp, target1);   // (1953) 上げた後の目標の ρ で数える
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
             bool inBuild = bp.ConstructionLeft > 0;   // (1957) 工事中の作り手は目標だけ上がる＝今の工事は入口の数え（上の輪）に入っている・上げた分は今の工事の完成の後に着工する
-            w.SetStateTarget(ri, bestGr[ri], target1);
-            if (Instruments.On) { if (inBuild) Instruments.AiBuildRaisedInBuild(w); else Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0); }
-            if (inBuild) { monthlyBuild += est > 0 ? est : 0; continue; }   // (1957) 今の工事は入口の輪で数えた＝足すのは上げた 1 棟の見込み est（工事中でない作り手の待ちの e0 と同じ式）＝同じ四半期の上げも枠を通る（腕の前の反証役の中 2）
-            if (bp.ConstructionLeft > 0)
-            {
-                monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
-                monthlyBuild += World.ConstructionMaterialPerMonth(w.Regions[ri], bp, w.Coef);
-            }
-            else monthlyBuild += est > 0 ? est : 0;
+            w.AimStateTarget(ri, bestGr[ri], target1);   // 目標だけを上げる＝着工は輪の後の 1 つの並び（州の番号の若い工事が、待っている点数の高い工事より先に余りを取らない）
+            if (Instruments.On) { if (inBuild) Instruments.AiBuildRaisedInBuild(w); else (raised ??= []).Add((ri, bp, est)); }
+            monthlyBuild += est > 0 ? est : 0;   // (1957) 足すのは上げた 1 棟の見込み est（工事中でない作り手の待ちの e0 と同じ式。今の工事は入口の輪で数えた）＝同じ四半期の上げも枠を通る（腕の前の反証役の中 2）
         }
+        w.StartWaiting();
+        if (raised is not null) foreach (var (ri, bp, est) in raised) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
     }
 
     internal static double NewFacilityOutlayPerMonth(World w, Region rg, Producer bp) => NewFacilityOutlayPerMonth(w, rg, bp, bp.StateTarget);

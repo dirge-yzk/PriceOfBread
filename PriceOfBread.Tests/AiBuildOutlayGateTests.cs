@@ -116,4 +116,53 @@ public class AiBuildOutlayGateTests
         int started = (pr1.ConstructionLeft > 0 ? 1 : 0) + (pr2.ConstructionLeft > 0 ? 1 : 0);
         Assert.Equal(1, started);
     }
+
+    /// <summary>AI の +1 棟は、選んだ州の全部の目標を上げてから 1 つの並びで着工する：お金が 1 件分しか無い四半期は、州の番号の若い工場でなく点数の高い工場が始まる。
+    /// 輪の中でその場で着工する形へ戻すと、番号の若い州が余りを取って赤。</summary>
+    [Fact]
+    public void お金が1件分の四半期は州の番号でなく点数の高い工場が始まる()
+    {
+        var (w, _, pr, _) = Heavy(10_000);
+        w.LastAdminClaimPerMonth = new MoneyPerMonth(1_000_000);   // 月の枠は広く＝止めるのは国庫だけ
+        var ok = w.Regions.Select((r, i) => (r, i, p: World.FindFactory(r, pr.GoodId))).Where(x => x.p is not null && Discovery.Gate(x.r, x.p) > 0).ToList();
+        foreach (var x in ok) Plant(w, x.r, x.p!);
+        double Score((Region r, int i, Producer? p) x) => UtilityAgent.FacilityBuildScore(w, x.r, x.p!).Score;
+        ok = ok.Where(x => Score(x) > 0).ToList();   // 点数の測れる州だけ（材料の根の無い州は数でない）
+        Assert.True(ok.Count >= 2, "前提：同じ財を建てられる州が 2 つ");
+        var lo = ok[0]; var hi = ok[^1];
+        StateBuildSignalTests.ProfitRateGood(w, hi.r, pr.GoodId, 5.0 * w.GovBondRatePerYear.Value / 12.0);
+        Assert.True(Score(hi) > Score(lo), $"前提：点数の順（{Score(hi)}・{Score(lo)}）");
+        double wantLo = StateBuild.Want(w, lo.r, lo.p!), wantHi = StateBuild.Want(w, hi.r, hi.p!);
+        w.SetTreasuryRaw(StateBuild.Committed(w) + Math.Max(wantLo, wantHi) * 1.001);
+        new UtilityAgent().DecideQuarter(w);
+        Assert.True(lo.p!.StateTarget > 0 && hi.p!.StateTarget > 0, $"前提：2 つの州の目標が上がる（{lo.p.StateTarget}・{hi.p!.StateTarget}）");
+        Assert.True(hi.p.ConstructionLeft > 0, "点数の高い工場が始まらない"); Assert.True(lo.p.ConstructionLeft <= 0, "番号の若い州が先に余りを取った");
+    }
+
+    /// <summary>払いの総額が国庫に収まらない工事は目標だけ立って待ち、待ちは満額で月の枠を塞ぐ＝その間 AI はほかの工場の目標を上げない（お金の無い国に目標が先に積もらない）。
+    /// 薄い工事を始める形（着工の割合だけ工賃を細らせる形）へ戻すと、枠が開いて 2 つ目の目標が上がり赤。</summary>
+    [Fact]
+    public void お金を待つ工事は満額で枠を塞ぎほかの工場の目標は上がらない()
+    {
+        var (w, rg1, pr1, est1) = Heavy(10_000);
+        int ri1 = w.Regions.IndexOf(rg1);
+        var rg2 = w.Regions.Where((r, i) => i != ri1).First(r => r.Producers.Any(p => p.GoodId == pr1.GoodId && ReferenceEquals(World.FindFactory(r, p.GoodId), p) && Discovery.Gate(r, p) > 0));
+        var pr2 = rg2.Producers.First(p => p.GoodId == pr1.GoodId && ReferenceEquals(World.FindFactory(rg2, p.GoodId), p));
+        double est2 = UtilityAgent.NewFacilityOutlayPerMonth(w, rg2, pr2);
+        Assert.True(Run(1e9) > 0, "対照：お金が足りて枠が広ければ 2 つ目の目標は上がる");
+        pr1.StateTarget = pr2.StateTarget = 0; pr1.ConstructionLeft = pr2.ConstructionLeft = 0;
+        Assert.Equal(0, Run(0.3));
+
+        int Run(double room)   // 月の枠＝1 件目の満額＋2 件目の room 倍。国庫は 1 件目の払いの 1 割（対照は十分）
+        {
+            w.LastAdminClaimPerMonth = new MoneyPerMonth((est1 + est2 * room) / 0.5);
+            w.SetTreasuryRaw(room > 1 ? 1e15 : 0.1 * StateBuild.Want(w, rg1, pr1));
+            Plant(w, rg1, pr1); rg2.Markets[pr2.GoodId].Price = 0.5 * Catalog.RefPrices[pr2.GoodId] * rg2.PriceLevel; pr2.SmoothedMargin = -0.5;
+            new UtilityAgent().DecideQuarter(w);
+            Assert.Equal(1, pr1.StateTarget); Assert.Equal(room > 1, pr1.ConstructionLeft > 0);
+            Plant(w, rg2, pr2);
+            new UtilityAgent().DecideQuarter(w);
+            return pr2.StateTarget;
+        }
+    }
 }

@@ -44,6 +44,7 @@ public class StateBuildOrderTests
         int repairSeen = 0, raisedQ = -1;
         for (int q = 1; q <= quarters; q++)
         {
+            double add = Math.Max(0, 1e9 - w.Treasury.Value); w.SetTreasuryRaw(w.Treasury.Value + add); w.CumulativeFiatIssued += new MoneyStock(add);   // 盤面：着工は使える余り（国庫−着工済みの残りの払い）を読む＝この試験は順番だけを見るので国庫は毎四半期満たす（足りない国庫は StateBuildFundsTests が見る）
             sim.Run(1);
             foreach (var (r, p) in cands) if (p.ConstructionLeft > 0 && p.StateTarget == 1) repairSeen++;
             if (raisedQ < 0 && cands.Any(x => x.p.StateTarget >= 2 && x.p.ConstructionLeft > 0)) raisedQ = q;   // 工事中の作り手の目標が上がった四半期

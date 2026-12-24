@@ -1380,8 +1380,8 @@ public sealed class World
         if (p0.ConstructionLeft > 0) return (false, "既に建設中");
         if (!(Discovery.Gate(r0, p0) > 0)) return (false, "発見の門が閉じている");   // Discovery〔履歴 World.cs#231〕
         if (WarmupFrozen) return (false, "開始前");
-        double pay0 = FactoryPayPerDay(goodId, Coef, out _) * BuildRatio(p0, Coef, r0.SlotsPlaced);   // (1953) 1 回の建設の比 ρ＝k÷u
-        if (Treasury.Value < pay0) return (false, $"国庫不足(初日の労務費{pay0:F0})");
+        double want0 = StateBuild.Want(this, r0, p0), left0 = StateBuild.Surplus(this);   // 着工・画面・計器と同じ 2 本（この工事の払いの総額・使える余り）
+        if (!(want0 <= left0)) return (false, $"国庫不足(この工事の払い{want0:F0}・使える額{Math.Max(0, left0):F0})");
         return (true, "");
     }
 
@@ -1420,8 +1420,8 @@ public sealed class World
 
     /// <summary>工場の着工（Vic2型・時間制）：建設は一瞬でなく数年かかり、日ごとの工賃（国庫→工員）を払って進む。
     /// カテゴリ別に費用・期間が異なる（高度な工場ほど高額・長期）。(1953) 1 回は不足の席と 1 棟の席 N の小さい方 k を建てる＝工賃は満額×ρ（ρ＝k÷u）・完成で BuiltScale が k 増える。
-    /// 発見の門を通らない・国庫が初回支払い分も無い・既に建設中、は着工不可。</summary>
-    public bool BuildFactory(int regionIndex, int goodId)
+    /// 発見の門を通らない・この工事の払いの総額（<see cref="StateBuild.Want"/>）が使える余り（<see cref="StateBuild.Surplus"/>）に収まらない・既に建設中、は着工不可（借りてまで建てない）。left＝使える余り（月の駆動は 1 回だけ出して、始めた分を引いて渡す）。</summary>
+    public bool BuildFactory(int regionIndex, int goodId) { double left = StateBuild.Surplus(this); return StartFactory(regionIndex, goodId, ref left); } internal bool StartFactory(int regionIndex, int goodId, ref double left)
     {
         if (regionIndex < 0 || regionIndex >= Regions.Count) return false;
         if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;   // 役務（学校・病院・役所・労働）は工場として建てられない
@@ -1432,7 +1432,7 @@ public sealed class World
         // 新しい定数を1本も置かない。〔履歴 World.cs#234〕
         if (WarmupFrozen) return false;
         double payPerDay = FactoryPayPerDay(goodId, Coef, out double days) * BuildRatio(p, Coef, r.SlotsPlaced);   // 工賃ぶん×ρ（残りの材料は建設中にEconomyStepが同じ ρ で市場から買う）
-        if (Treasury.Value < payPerDay) return false;                         // 初日の労務費すら払えない
+        double want = StateBuild.Want(this, r, p); if (!(want <= left)) return false; left -= want;   // 払いの総額が使える余りに収まる時だけ始める（否定形＝NaN は始めない）
         p.ConstructionLeft = days;                                        // 着工（即時には立たない・日数で数える）
         p.ConstructionPayPerDay = payPerDay;
         if (Instruments.On) Instruments.FacilityStarted(this, r, p);      // FacilityStarted〔履歴 World.cs#235〕
@@ -1447,15 +1447,15 @@ public sealed class World
     /// <summary>(1953) c278fb 比 rho の建設の材料の月の買い（SP の見込みが上げた後の目標の ρ を渡す）。</summary>
     internal static double ConstructionMaterialPerMonth(Region r, Producer p, Coefficients c, double rho)
     {
-        int nm = r.Markets.Length;
-        if (!(c.SteelGoodId < nm && c.MachineGoodId < nm && c.CementGoodId < nm && c.LumberGoodId < nm)) return 0;
-        double cpuRef = EconomyStep.BundleRef(c);
-        if (!(cpuRef > 1e-9)) return 0;
-        double cpuNow = EconomyStep.BundleCost(r, c);   // 建設の資材の束の1本（建てる州の価格）
-        if (!(cpuNow >= 0)) return 0;
-        var fs = Catalog.FactorySpec(p.GoodId);
-        double conMonths = Math.Max(1.0, fs.Quarters * (double)Calendar.MonthsPerQuarter);
-        double u = c.FactoryMaterialFrac.Value * fs.Cost / conMonths / cpuRef * ConstructionAfford(r, c);   // AccumulateFactoryBuild の u と同じ式
+        // 束の数と値段は着工の余り（StateBuild）と同じ 1 本を読む。
+        // 掛ける順は旧と同じ（満額の束の数×採算率×束の値段×ρ）＝ビットは動かない。
+        //
+        // この関数の行の数は変えない（下の Transfer の行を鍵にする計器の表のため）。
+        //
+        //
+        //
+        var (units, cpuNow) = StateBuild.MaterialPerMonth(r, p.GoodId, c);
+        double u = units * ConstructionAfford(r, c);   // AccumulateFactoryBuild の u と同じ式
         double material = u * cpuNow * rho;   // (1953) ρ＝1 回の建設の比
         return material;
     }
@@ -2033,37 +2033,45 @@ public sealed class World
 
     /// <summary>国営工場カウンターの設定（0..<see cref="Coefficients.StateTargetMax"/>）。
     /// ★これは「意志」であって「実現」ではない＝目標を上げただけで無から工場は湧かない
-    ///   （着工は国庫の初日の工賃と発見の門、速さは建材の採算 <see cref="ConstructionAfford"/> と国の支払い率が決める）。
-    /// 設定した瞬間に1歩だけ試す＝押した手応えが同じ日に返る。以後の再挑戦は <see cref="StepStateTargets"/> が月次で行う。
-    /// ★AIも同じこの動詞を呼ぶ（UtilityAgent）＝プレイヤー専用の経路もAI専用の経路も作らない。</summary>
+    ///   （着工は国庫の使える余り <see cref="StateBuild.Surplus"/> と発見の門、速さは建材の採算 <see cref="ConstructionAfford"/> と国の支払い率が決める）。
+    /// 設定した瞬間に1歩だけ試す＝押した手応えが同じ日に返る（上げた時は、待っている工事の全部を 1 つの並びで始める）。以後の再挑戦は <see cref="StepStateTargets"/> が月次で行う。戻り値＝この工場が動いたか。
+    /// ★着工の並び（<see cref="StartWaiting"/>）は、ボタン・AI の +1 棟（UtilityAgent）・全国の目標・月の駆動の全てが同じ 1 本を通る＝プレイヤー専用の経路もAI専用の経路も作らない。</summary>
     public bool SetStateTarget(int regionIndex, int goodId, int target)
     {
-        if (regionIndex < 0 || regionIndex >= Regions.Count) return false;
-        if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;   // 役務は国営の意志も立てない（BuildFactory と同じ式＝建てられない意志を残さない）
-        var r = Regions[regionIndex];
-        var p = FindFactory(r, goodId);
-        if (p is null) return false;
-        p.StateTarget = Math.Clamp(target, 0, Math.Max(0, Coef.StateTargetMax));
-        return StepStateTarget(regionIndex, p);
-    }
-
-    /// <summary>カウンター1件ぶんを1歩だけ進める。目標＞現在＝着工を試みる（既存のゲートが速度を決める）／
-    /// 目標＜現在＝1棟だけ払い下げる。動けなかった月は false（理由は UI が <see cref="CanSellFactory"/> と
-    /// 着工ゲートから組み立てて必ず表示する＝「下げたのに動かない」を無言にしない）。</summary>
-    private bool StepStateTarget(int regionIndex, Producer p)
-    {
+        if (AimStateTarget(regionIndex, goodId, target) is not { } p) return false;
         int step = StateStep(p, Regions[regionIndex]);
-        if (step > 0)
-        {
-            // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
-            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = FloorUnits(p, Coef, Regions[regionIndex].SlotsPlaced); return false; }   // (1957) 切り捨ての棟＝不足 0 以下（建てられない意志を残さない・端数の建ても売りもしない）
-            return p.ConstructionLeft <= 0 && BuildFactory(regionIndex, p.GoodId);
-        }
-        if (step < 0) return SellFactory(regionIndex, p.GoodId);
-        return false;
+        if (step < 0) return SellFactory(regionIndex, goodId);
+        if (step == 0 || p.ConstructionLeft > 0) return false;
+        StartWaiting();
+        return p.ConstructionLeft > 0;
     }
 
-    /// <summary>カウンターの月次駆動＋国有化法の接収。プレイヤーもAIも同じここを通る（Simulation.MonthSettle が呼ぶ）。</summary>
+    /// <summary>国営の意志だけを置く（着工も払い下げもしない）。発見の門が閉じた工場の意志は、切り捨ての棟へ取り下げる＝建てられない意志を残さない（残ると、未達の意志が永久に州を止める）。〔履歴 World.cs#297〕</summary>
+    internal Producer? AimStateTarget(int regionIndex, int goodId, int target)
+    {
+        if (regionIndex < 0 || regionIndex >= Regions.Count) return null;
+        if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return null;   // 役務は国営の意志も立てない（BuildFactory と同じ式）
+        var r = Regions[regionIndex];
+        if (FindFactory(r, goodId) is not { } p) return null;
+        p.StateTarget = Math.Clamp(target, 0, Math.Max(0, Coef.StateTargetMax));
+        DropBlockedAim(p, r);
+        return p;
+    }
+
+    /// <summary>建てられない意志の取り下げ＝目標が今の持分より上なのに発見の門が閉じている工場は、目標を切り捨ての棟（不足 0 以下）へ戻す。(1957) 端数の建ても売りもしない。</summary>
+    private void DropBlockedAim(Producer p, Region r) { if (StateStep(p, r) > 0 && !(Discovery.Gate(r, p) > 0)) p.StateTarget = FloorUnits(p, Coef, r.SlotsPlaced); }
+
+    /// <summary>待っている国営の工事（目標＞持分・工事中でない・発見の門が開く）を全部集め、使える余りに収まる物を始める。順は <see cref="StateBuild.StartAll"/>。</summary>
+    internal void StartWaiting()
+    {
+        List<(int, Producer)>? starts = null;
+        for (int ri = 0; ri < Regions.Count; ri++)
+            foreach (var p in Regions[ri].Producers)
+                if (p.ConstructionLeft <= 0 && p.StateTarget > 0 && StateStep(p, Regions[ri]) > 0 && Discovery.Gate(Regions[ri], p) > 0) StateBuild.Queue(ref starts, this, ri, p.GoodId);
+        StateBuild.StartAll(this, starts);
+    }
+
+    /// <summary>カウンターの月次駆動＋国有化法の接収。目標＜現在＝1棟だけ払い下げる／目標＞現在＝全国の目標を州へ置いた後に、待っている工事を 1 つの並びで始める。プレイヤーもAIも同じここを通る（Simulation.MonthSettle が呼ぶ）。</summary>
     public void StepStateTargets()
     {
         bool seize = Coef.NationalizationSeizureRate > 0;
@@ -2081,12 +2089,14 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (StateStep(p, r) != 0) StepStateTarget(ri, p);
+                DropBlockedAim(p, r);
+                if (StateStep(p, r) < 0) SellFactory(ri, p.GoodId);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
         }
         StepFactoryTargets();
+        StartWaiting();
     }
 
     /// <summary>
@@ -2119,7 +2129,7 @@ public sealed class World
             if (bestRi < 0) bestRi = firstRi;   // 全州のスコアが測れない財でもプレイヤーの意志は進む（州index順＝決定論）
             if (bestRi < 0) continue;
             var bp = FindFactory(Regions[bestRi], g);
-            if (bp is not null) SetStateTarget(bestRi, g, Math.Max(bp.StateTarget, FloorUnits(bp, Coef, Regions[bestRi].SlotsPlaced)) + 1);   // (1957) 今の目標か切り捨ての棟の大きい方から 1 棟（AI の +1 棟と同じ式）
+            if (bp is not null) AimStateTarget(bestRi, g, Math.Max(bp.StateTarget, FloorUnits(bp, Coef, Regions[bestRi].SlotsPlaced)) + 1);   // (1957) 今の目標か切り捨ての棟の大きい方から 1 棟（AI の +1 棟と同じ式）
         }
     }
 

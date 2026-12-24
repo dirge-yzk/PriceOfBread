@@ -652,38 +652,8 @@ public partial class GameViewModel
         string utilTip = BuildUtilTip(ProductionDiag.ExplainUtilization(_player, gi));
 
         // 州別：生産・過不足（生産−域内販売）・材料価格・建設・売却（生産量の多い順）。補助金は品目別（州別でなく）＝下部の一括トグル
-        var spec = Catalog.FactorySpec(gi);
-        // 着工ボタンの常時ツールチップ（作者フィードバック2026-08-10 項目7で4行構成へ）：
-        //   建設費 ＝ FactorySpec.Cost（工場カテゴリの基本費）
-        //   材料費リスト ＝ 総必要量（FactoryMaterialFrac×Cost/costPerUnitRef×Cons*＝EconomyStep.AccumulateFactoryBuild の建設束 u の
-        //     全期間合計・採算率100%時）×首都州の現在価格。（★2026-09-30 段1：素材階層+α FactoryTierMachinePerDepth は撤去＝機械の行は基本束だけ）
-        //   合計コスト ＝ 工賃（(1−FactoryMaterialFrac)×Cost＝World.BuildFactory が日割りで国庫から工員へ払う総額）＋材料費（現在価格）。
-        //     ＝素材が高い時期は建設費より高くつく＝エンジンの「真の価格依存」がそのまま数字に出る。
-        //   完成まで ＝ spec.Quarters ÷ 四半期/年。
-        // ★2026-08-10（項目3の1行化）：ボタンの文字は「建設」だけになった＝**何を建てるのか**（RGOは鉱山／漁場／伐採場／農場…）は
-        //   この1行目が受け持つ（D2の RecipeName をそのまま使う）。
-        string facilityWord = d.Inputs.Length > 0 ? "工場" : Catalog.RgoFacilityName(gi);
-        string buildCostTip;
-        {
-            var cf = _player.Coef;
-            var bun = EconomyStep.BundleOf(cap0, cf);   // ★(568) 今の建設の資材の組（エンジンと同じ関数＝建造物＋機械・建造物の市場が無い最小の世界は鋼の束）
-            double cpuRef = EconomyStep.BundleRef(cf);
-            double units = cpuRef > 1e-9 ? cf.FactoryMaterialFrac.Value * spec.Cost / cpuRef : 0;   // 総建設ユニット
-            double P(int id) => id >= 0 && id < cap0.Markets.Length ? cap0.Markets[id].Price : 0;
-            var mats = new System.Text.StringBuilder();
-            double matCostSum = 0;
-            void Row(int id, double qty) { double amt = qty * P(id); matCostSum += amt; mats.Append($"\n{Catalog.Goods[id].Name} {Fmt.Qty(qty)}　{Fmt.Money(amt)}"); }   // 材料数量もk統一（項目4）
-            Row(bun.G0, bun.Q0 * units);
-            Row(bun.G1, bun.Q1 * units);
-            if (bun.Slots == 4) { Row(bun.G2, bun.Q2 * units); Row(bun.G3, bun.Q3 * units); }   // 建造物の組は 2 枠
-            double wageTotal = (1.0 - cf.FactoryMaterialFrac.Value) * spec.Cost;
-            buildCostTip = $"{facilityWord}　建設費 {Fmt.Money(spec.Cost)}" + mats
-                + $"\n合計コスト {Fmt.Money(wageTotal + matCostSum)}"
-                + $"\n完成まで {spec.Quarters / (double)Calendar.QuartersPerYear:F1}年"
-                + $"\n国庫 {Fmt.Money(_player.Treasury.Value)}（着工{(wageTotal + matCostSum > 1e-9 ? System.Math.Floor(System.Math.Max(0, _player.Treasury.Value) / (wageTotal + matCostSum)) : 0):F0}回分）";   // ★2026-08-31（清レポート4-4＝60連打で国庫271の無警告）：一括着工の帰結を事前に読める
-        }
         // 州に依存しないループ不変量（州ループの外で1回だけ求める）。
-        double payPerDay = World.FactoryPayPerDay(gi, _player.Coef, out _);   // 着工に要る初日の労務費（World.BuildFactory と同じ1本・(405)）
+        double buildLeft = StateBuild.Surplus(_player);   // 着工に使える額（World.BuildFactory と同じ1本・(405)）
         var keyed = new List<(double prod, ProdRegionRow row)>();
         for (int ri = 0; ri < _player.Regions.Count; ri++)
         {
@@ -723,14 +693,15 @@ public partial class GameViewModel
             // 投入ゼロのRGO（鉱山・牧場・プランテーション）を弾いていた。エンジン（World.BuildFactory）は Tier==Service しか弾かず、
             // 建てられる条件は「その州にRGOの生産者が立っている」＝ pr is not null に既に畳み込まれている
             // （気候ゲート＝米/綿花/植民地財は非適地で生産者ごと除去済み・非賦存州は Productivity×0.4＝市場が採算で判断）。
+            double buildWant = pr is null ? 0 : StateBuild.Want(_player, rg, pr);   // 次の1回の工事の払いの総額（着工の門と同じ1本）
             bool canBuild = pr is not null && pr.ConstructionLeft <= 0
-                         && _player.Treasury.Value >= payPerDay && !cantMakeHere;   // 技術で産出0の工場・国庫不足の空クリックは無効化（建材の値段は着工を止めない＝工事が遅くなるだけ）
+                         && buildWant <= buildLeft && !cantMakeHere;   // 技術で産出0の工場・国庫不足の空クリックは無効化
             // 建設できない理由（ボタンにカーソルを合わせた時に表示）。建設可能なら null＝ツールチップ無し
             string? buildReason = canBuild ? null
                 : pr is null ? "この州に産地なし"
                 : pr.ConstructionLeft > 0 ? $"建設中 あと{pr.ConstructionLeft / (double)Calendar.DaysPerYear:F1}年"
                 : cantMakeHere ? "技術不足"
-                : _player.Treasury.Value < payPerDay ? $"国庫不足（初日の労務費 {Fmt.Money(payPerDay)} が必要）"
+                : !(buildWant <= buildLeft) ? $"国庫不足 工事 {Fmt.Money(buildWant)} 使える額 {Fmt.Money(System.Math.Max(0, buildLeft))}"
                 : "建設不可";
             var sale = pr is not null && pr.BuiltScale > 1e-9 ? _player.CanSellFactory(ri, gi) : (Ok: false, Price: 0.0, Reason: "");
             // ★国営工場カウンター（作者裁定2026-08-10）＝目標（意志）と現在（実測）。1カウント＝1棟＝Coefficients.FactoryBuildScale。
@@ -746,7 +717,7 @@ public partial class GameViewModel
             //   目標＞現在は着工のゲート（建設中／技術／国庫）、目標＜現在は払い下げのゲート（CanSellFactory の理由）。
             // 目標と現在が食い違う月だけ、その行の下に理由を常に見せる（ホバーは廃止・作者の指示 2026-11-11。建設費・材料の内訳は画面から外した＝作者確認）。
             string counterNote = pr is null ? ""
-                : target > stateUnits ? (buildReason ?? "建設中")
+                : target > stateUnits ? (buildReason ?? "着工待ち")
                 : target < stateUnits ? (sale.Ok ? $"払い下げ 1棟 {Fmt.Money(sale.Price)}" : sale.Reason.Length > 0 ? sale.Reason : "払い下げ不可")
                 : "";
             // ★行の命令は**州の実体**を捕まえる（2026-08-09）＝旧実装は生成時の添字 rIdx を閉じ込めていた。
@@ -857,7 +828,7 @@ public partial class GameViewModel
 
     /// <summary>州別の国営工場カウンターの増減（作者裁定2026-08-10）。州は**実体**で受け、押した瞬間に添字を引き直す
     /// ＝据え置き同期で使い回された行が別の州を操作するのを防ぐ。
-    /// ★目標は必ず動く（意志は記録される）が、実現は既存のゲート（国庫の初日の工賃・技術・買い手の資金と不満。工事の速さは建材の採算）が決める。
+    /// ★目標は必ず動く（意志は記録される）が、実現は既存のゲート（国庫の使える額・技術・買い手の資金と不満。工事の速さは建材の採算）が決める。
     ///   その場で1歩進めなかった月も詳細パネルを組み直す＝カウンターのツールチップに**なぜ進まないか**が今の相場で出る。</summary>
     private void StepStateTargetAt(Region rg, int gid, int delta)
     {

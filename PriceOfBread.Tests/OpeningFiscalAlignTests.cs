@@ -187,12 +187,14 @@ public class OpeningFiscalAlignTests
         Assert.Equal(expectedPay, World.FactoryPayPerDay(gi, w.Coef, out double gotDays));
         Assert.Equal(days, gotDays);
 
-        // 可否の理由：国庫が初日の労務費に 1 足りないと不可〔国庫不足〕・足りれば可（CanBuildFactory が同じ1本を読む）
-        w.SetTreasuryRaw(expectedPay - 1.0);
+        // 可否の理由：旧は〈国庫が初日の労務費に 1 足りないと不可〉。着工の門は〈この工事の払いの総額が、国庫−着工済みの工事の残りの払いに収まるか〉（CanBuildFactory と BuildFactory が同じ1本を読む）
+        foreach (var r0 in w.Regions) foreach (var p0 in r0.Producers) p0.ConstructionLeft = 0;   // 盤面：着工済みの工事なし
+        double total = spec.Cost * ((1.0 - w.Coef.FactoryMaterialFrac.Value) + w.Coef.FactoryMaterialFrac.Value * EconomyStep.BundleCost(w.Regions[ri], w.Coef) / EconomyStep.BundleRef(w.Coef));   // 1 棟の払いの総額（試験の式）
+        w.SetTreasuryRaw(total * (1 - 1e-6));
         var (okLow, reasonLow) = w.CanBuildFactory(ri, gi);
         Assert.False(okLow);
         Assert.Contains("国庫不足", reasonLow);
-        w.SetTreasuryRaw(expectedPay + 1.0);
+        w.SetTreasuryRaw(total * (1 + 1e-6));
         Assert.True(w.CanBuildFactory(ri, gi).Ok);
 
         // 着工の記帳：BuildFactory が ConstructionPayPerDay と ConstructionLeft に同じ値を置く

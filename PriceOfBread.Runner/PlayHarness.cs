@@ -656,9 +656,10 @@ internal static class PlayHarness
                     if (gi < 0) return $"⚠財が無い: {a[2]}";
                     // ★理由の実名化（清レポート§4-3・2026-08-31）：旧「〜の可能性も」の当てずっぽうを CanBuildFactory（BuildFactoryと同一条件の理由つき版）へ置換
                     var (can, reason) = w.CanBuildFactory(ri, gi);
+                    string est = PlayFacts.FactoryEstimate(w, ri, gi);   // 着工の前に読む（着工の後は、この工事の払いが使える額から引かれる）
                     bool built = can && w.BuildFactory(ri, gi);
-                    return built ? $"工場 {a[1]}/{a[2]}: 着工　{PlayFacts.FactoryEstimate(w, gi)}"
-                                 : $"⚠工場 {a[1]}/{a[2]} 不可（{reason}）　{PlayFacts.FactoryEstimate(w, gi)}";
+                    return built ? $"工場 {a[1]}/{a[2]}: 着工　{est}"
+                                 : $"⚠工場 {a[1]}/{a[2]} 不可（{reason}）　{est}";
                 }
                 case "sell":
                 {
@@ -701,7 +702,7 @@ internal static class PlayHarness
                     int placed = pf.StateTarget;   // ★(436) 本体が置いた目標を読み戻す（丸めの写しを Runner に持たない＝反証役 hw〔v〕中#1）
                     string round = placed != t ? $"（要求 {t} は 0〜{w.Coef.StateTargetMax} に丸めた）" : "";
                     if (moved) return $"国有化目標 {a[1]}/{a[2]} → {placed}{round}: 受理（今月 1 棟動いた・国営 {units}棟から）";
-                    // ★(436) 発見の門が閉じた個体は本体が意志を取り下げる（World.StepStateTarget＝目標を現在の棟数へ戻す・毎月の再試行も無い）＝〈置いた〉と書かない
+                    // ★(436) 発見の門が閉じた個体は本体が意志を取り下げる（World.AimStateTarget＝目標を現在の棟数へ戻す・毎月の再試行も無い）＝〈置いた〉と書かない
                     if (t > units && placed == units && units < w.Coef.StateTargetMax)
                         return $"⚠国有化目標 {a[1]}/{a[2]} → {t}: 目標は置けない＝取り下げた（{(w.CanBuildFactory(ri, gi) is { Ok: false } cw ? cw.Reason : "着工の門が閉じている")}）・国営 {units}棟のまま・再試行は無い";
                     // ★(435) 動けなかった月：旧は目標を置いたのに〈⚠不可〉と返し、取り消せないと読めた。目標（意志）は置かれ、毎月の再試行で動く＝理由は着工の門〔CanBuildFactory〕／払い下げの門〔CanSellFactory〕の本体の述語から出す
