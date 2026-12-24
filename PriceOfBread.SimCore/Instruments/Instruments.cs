@@ -1554,7 +1554,7 @@ public static partial class Instruments
     internal static void PriceStep(World w, double gdp, double ratio, double cyclical, double pFiat, double fiatP, bool early)
     {
         var st = S(w); st.ArmsPriceAtClose = w.Regions.Count > 0 ? w.Regions[0].PriceLevel : double.NaN;   // (1672) c200pl armsfill の写しのために締めの前（州へ写す W2 の前）の州の物価を覚える
-        if (!early) BsBiasRead(w, gdp);   // T0a：為替の偏りの再計算（読むだけ）
+        BsBiasRead(w, gdp, early);   // T0a：為替の偏りの再計算（読むだけ）・(2248) 初回の呼びは起点だけを進める（エンジンと同じ）
         {   // 読むだけ（早い呼び〔趨勢の基準を取るだけ〕は数えない）。〔履歴 Instruments.cs#231〕
             bool wm = w.WarmupFrozen; int pc = wm ? st.PcWarmN++ : st.PcGameN++;
             if (early || !(w.MoTrendForInstruments > 1e-9))   // 読むだけ〔履歴 Instruments.cs#232〕

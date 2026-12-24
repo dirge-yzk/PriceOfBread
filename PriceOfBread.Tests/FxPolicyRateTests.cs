@@ -13,15 +13,15 @@ namespace PriceOfBread.Tests;
 /// 期待値は盤面どうしの比べ（同じ・上・下）で書く＝係数の値をこの試験から読まない。事前登録 measurements/m1450_20261129_prereg_fx.txt・m1464_20261130_prereg_fb.txt。</summary>
 public class FxPolicyRateTests
 {
-    /// <summary>不換のイギリス：初回の呼びで趨勢の基準を取り、2 回目で貿易の流れの起点をそろえる（以後の四半期の tradeBal は試験が置いた流れだけ）。</summary>
+    /// <summary>不換のイギリス：初回の呼びで趨勢の基準と貿易の流れの起点を取り、2 回目で為替の段を 1 回通す（以後の四半期の tradeBal は試験が置いた流れだけ）。</summary>
     private static World BuildFiat()
     {
         var sim = new Simulation(new Scenario { Kind = ScenarioKind.Nation, NationConfig = WorldData.ByName("イギリス"), Seed = 1 }, new NullAgent());
         var w = sim.World;
         Assert.True(w.MonetaryEnabled);
         w.OnGoldStandard = false; w.Convertibility = 0;
-        w.UpdatePriceLevel(w.Coef);   // 初回＝趨勢の基準だけ（為替の段は通らない）
-        w.UpdatePriceLevel(w.Coef);   // 2 回目＝前の流れの起点を今の累積へ
+        w.UpdatePriceLevel(w.Coef);   // 初回＝趨勢の基準と流れの起点だけ（為替の段は通らない）
+        w.UpdatePriceLevel(w.Coef);   // 2 回目＝流れ 0 の為替の段
         Assert.Equal(0.0, w.Convertibility);
         return w;
     }
