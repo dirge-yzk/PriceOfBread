@@ -661,7 +661,7 @@ public sealed class MultiNationSim
         {
             int monthIdx = Calendar.MonthIndexOfMonthEndDay(_dayInQuarter);   // 0 or 1（2＝四半期末は下の既存呼び出し）
             ProbeSnap();
-            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
+            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
             ProbeDiff("国際市場(月)");
         }
         // 順序は変えない。〔履歴 MultiNationSim.cs#76〕
@@ -673,7 +673,7 @@ public sealed class MultiNationSim
             NationalScore.StepStandingAll(Nations.ConvertAll(n => n.World));   // 外交(ComputeRanks)より前〔履歴 MultiNationSim.cs#77〕
             // StepSecurityThreat〔履歴 MultiNationSim.cs#78〕
             StepSecurityThreat();   // StepSecurityThreat〔履歴 MultiNationSim.cs#79〕
-            UpdateTradeWeights(); ProbeDiff("交易比重");                // 交易比重を貿易取扱高のシェア（LastExportValue+LastImportValue の EMA）から四半期同期
+            UpdateTradeWeights(); ProbeDiff("交易比重");                // 交易比重を貿易取扱高（平滑）のシェアから四半期同期
             if (!DiplomacyFrozen)
             {
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
@@ -681,7 +681,7 @@ public sealed class MultiNationSim
                 Diplomacy.EndQuarterSyncWindow();
             }
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
-            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
+            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕
@@ -1288,6 +1288,17 @@ public sealed class MultiNationSim
         Cost[CostLedger.ThreatReachPairs] += pairs;   // 計算量の台帳（診断）：脅威の届き方の組（安全保障の不安＝四半期1回・同盟の組を除く）
     }
 
+    /// <summary>貿易取扱高（金建て・輸出＋輸入）の平滑。清算のたび（月 1 回）に呼ぶ＝四半期の 3 回の清算が同じ重みで入る。率は四半期の宣言を月へ換算する。</summary>
+    private void SmoothTradeValues()
+    {
+        var k = Calendar.FractionPerQuarterToPerMonth(_coef.TradeValueSmoothing);
+        foreach (var n in Nations)
+        {
+            var w = n.World;
+            w.TradeValueSmoothed = PoliticalQuantities.Toward(w.TradeValueSmoothed, Math.Max(0, w.LastExportValue) + Math.Max(0, w.LastImportValue), k);
+        }
+    }
+
     // 交易比重（TradeWeight）を貿易取扱高のシェアから四半期同期（A-中6 で GDP シェアから置き換え＝下の注記）。〔履歴 MultiNationSim.cs#146〕
     private void UpdateTradeWeights()
     {
@@ -1295,8 +1306,6 @@ public sealed class MultiNationSim
         foreach (var p in Diplomacy.Powers)
             if (p.Nation is { } nw)
             {
-                double v = Math.Max(0, nw.LastExportValue) + Math.Max(0, nw.LastImportValue);
-                nw.TradeValueSmoothed = PoliticalQuantities.Toward(nw.TradeValueSmoothed, v, _coef.TradeValueSmoothing);   // 数期平滑＝単四半期の交戦/封鎖スパイクで比重が跳ねない
                 total += nw.TradeValueSmoothed; count++;
             }
         if (total <= 1e-9 || count == 0) return;
