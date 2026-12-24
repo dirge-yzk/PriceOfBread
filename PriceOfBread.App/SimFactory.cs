@@ -149,7 +149,8 @@ public static class SimFactory
     }
 
     /// <summary>内戦の陣営替え：操作国を <paramref name="oldIndex"/> から <paramref name="newIndex"/> へ移す（旧国は効用AI・新国は操作者・外交の IsPlayer も移す）。
-    /// プレイヤーだけが置く意志（全国の工場の目標・宣戦の予定）は、AI になる旧国に残さない。</summary>
+    /// プレイヤーだけが置く意志（全国の工場の目標・宣戦の予定・補助）と、プレイヤーだけに立つ答え待ちは、AI になる旧国に残さない：
+    /// 補助は 0（AI は軍需だけを自分の決めで入れ直す）・最後通牒は待ちだけを消す（次の月の開戦の門が AI どうしの道で決める）・参戦の要請は断る（内戦の只中の AI と同じ答え・要請元との緊張も同じ）。</summary>
     public static void HandOver(MultiNationSim sim, int oldIndex, int newIndex)
     {
         sim.Nations[oldIndex].SetAgent(new UtilityAgent());
@@ -158,7 +159,10 @@ public static class SimFactory
         sim.Nations[newIndex].World.SelfPower!.IsPlayer = true;
         var left = sim.Nations[oldIndex].World;
         left.GoodFactoryTarget = [];
-        left.SelfPower!.PendingInvade = null;
+        foreach (var r in left.Regions) foreach (var p in r.Producers) p.SubsidyRate = default;
+        var me = left.SelfPower!;
+        me.PendingInvade = null; me.PendingWar = null;
+        sim.Diplomacy.ResolveCallToArms(me, false, left.Coef);
     }
 
     /// <summary>この世界は観戦か（どの国にも IsPlayer が立っていない）。セーブにも旗を足さない＝IsPlayer と操作者はシムごと往復する。</summary>
