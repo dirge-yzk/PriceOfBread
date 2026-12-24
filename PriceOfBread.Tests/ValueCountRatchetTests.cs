@@ -49,7 +49,8 @@ public class ValueCountRatchetTests
     [Theory]
     [InlineData("Instruments", 376)]   // (2261) 合流（波350）：線 c350pc が消した InstrumentsCenter.cs の 5 か所（381→376・合わせた木の実数）
     // （合流 (2261) で注へ）[InlineData("Instruments", 381)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。(1483) c161pc0：InstrumentsPricecost.cs の取り出し 1 か所（子の労働の割合）。(1472) c159fin：InstrumentsInvfin.cs の取り出し 5 か所（貯蓄・外資の残高・対外資産・与信残高・貸出の率）＝事前登録の予言どおり。(1414) c151wr 項 8：trrail の国の中の買いの罠の州の貯蓄（investor.Savings.Value）の 1 か所
-    [InlineData("SimCore", 644)]   // (2261) 合流（波350）：線 c350fm の 1 か所（643→644・合わせた木の実数＝宣言）
+    [InlineData("SimCore", 643)]   // (2262) c351ft：消した AI の輸入の床（SelfPlay・NominalGdpPerMonth の取り出し）の 1 か所（644→643・予言どおり・★(764)）
+    // （(2262) で注へ）[InlineData("SimCore", 644)]   // (2261) 合流（波350）：線 c350fm の 1 か所（643→644・合わせた木の実数＝宣言）
     // （合流 (2261) で注へ）[InlineData("SimCore", 643)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。(1484) c161ob：OpeningBake.cs を消した 3 か所（−3＝貯蓄の書き出し 1・埋め込みの表の Lazy の取り出し 2）。(1471) c159ml：SelfPlay の移民制限法の旧の枝 2 つの 3 か所（−3）。(1455) c157hb：Territory.ReceiveScale の旧の枝の 1 か所（−1）。(1408) c150wz 項 5：IndInvestmentFrac を Close へ（−1）
    // (1380) c146rf 束 1：758−6（A2-09 −4・R08 −1・A1-08 −1）＝予言（−7）より 1 多い＝PlayText の 1 か所は補間の文字列の中で元から数えられていなかった。(1369) 合わせた木で数え直した＝wr の基 755＋ut (1363) の +3（PoliticalQuantities.cs の Toward の多重定義 2・Parliament.cs:335 の 1）＝予言どおり（★(764)）
     [InlineData("Display", 40)]   // (2261) 合流（波350）：線 c350fm が消した 1 か所（41→40・合わせた木の実数）

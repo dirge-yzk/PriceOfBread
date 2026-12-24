@@ -182,8 +182,6 @@ public sealed class UtilityAgent : INationAgent
     private const double FacilityBuildIdleWeight = 2.0;
     private const double FacilityBuildOutlayShare = 0.10;
     private const double AiChainStarvedFill = 0.9;
-    private const double AiTariffSurgeRatio = 1.5;
-    private const double AiTariffImportFloorShare = 0.001;
     private const double TensionNormalizer = 100.0;
     private const double TensionUtilityWeight = 2.0;
     private const double SurvivalRatioCap = 3.0;
@@ -640,7 +638,7 @@ public sealed class UtilityAgent : INationAgent
             && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp)
             && w.NoDevaluationMonths >= w.Coef.CurrencyReformCalmMonths)
             w.RequestCurrencyReform(w.ExchangeRate);
-        ReactProtectiveTariff(w);
+        DecideTariff(w);
         SetNavalUpkeepShare(w);
         TryBuildFacility(w);
     }
@@ -659,51 +657,12 @@ public sealed class UtilityAgent : INationAgent
     internal const double OpulenceBufferQuarters = 8.0;
     private const double OpulenceTaxFloor = 0.25;
 
-    private double[]? _importEma;
-    private void ReactProtectiveTariff(World w)
+    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
+    /// 今の盤面だけで決まる（記憶を持たない）。負けている産業の利害は州の関税の利害（Politics.RegionTariffInterest）が法の賛否へ通す＝ここでは数えない。
+    /// プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
+    internal static void DecideTariff(World w)
     {
-        if (w.ImportsByGood is not { } imp) return;
-        if (_importEma is not { } ema || ema.Length != imp.Length)
-        {
-            _importEma = (double[])imp.Clone();
-            return;
-        }
-        double floor = (AiTariffImportFloorShare * w.NominalGdpPerMonth).Value;
-        bool surge = false;
-        for (int g = 0; g < imp.Length; g++)
-        {
-            double cur = imp[g], prev = ema[g];
-            ema[g] = PoliticalQuantities.Toward(prev, cur, w.Coef.AiTariffEmaRate);
-            if (surge) continue;
-            if (!(cur > floor)) continue;
-            if (!(prev > 1e-9)) continue;
-            if (!(cur > prev * AiTariffSurgeRatio)) continue;
-            if (!DomesticMarginNegative(w, g)) continue;
-            surge = true;
-        }
-        if (!surge)
-        {
-            if (w.Coef.AiTariffRelaxation > 0 && w.Policy.TariffTarget > 0)
-                w.Policy.TariffTarget = System.Math.Max(0, w.Policy.TariffTarget - w.Coef.TariffReactionMax * w.Coef.AiTariffRelaxation);
-            return;
-        }
-        double want = System.Math.Min(1.0, w.Tariff + w.Coef.TariffReactionMax);
-        if (want > w.Policy.TariffTarget) w.Policy.TariffTarget = want;
-    }
-
-    private static bool DomesticMarginNegative(World w, int goodId)
-    {
-        double num = 0, den = 0;
-        foreach (var rg in w.Regions)
-        {
-            foreach (var pr in rg.Producers)
-                if (pr.GoodId == goodId && !pr.Bankrupt)
-                {
-                    double sc = Math.Max(0, pr.Scale);
-                    num += pr.SmoothedMargin * sc; den += sc;
-                }
-        }
-        return den > 1e-9 && num < 0;
+        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) w.Policy.TariffTarget += dip.TariffResponse(sp, w, w.Coef);
     }
 
     internal static void SetNavalUpkeepShare(World w)
@@ -1040,6 +999,7 @@ public sealed class UtilityAgent : INationAgent
     {
         var p = w.Policy;
         p.CoercionTarget = 400;
+        p.TariffTarget = 0;   // 関税を置かない姿勢の基準
         int stateMonopTier = 0;
         p.MilitarySpendingTarget = SecurityStageTarget(w);
         p.Censorship = CensorshipLaw.FreePress;
@@ -1083,6 +1043,7 @@ public sealed class UtilityAgent : INationAgent
                 p.IncomeTaxTarget = Government.IncomeTaxTop; p.EducationSpendingTarget = 0.2;
                 p.AdminSpendingTarget = 0.3;
                 p.PollTaxTarget = 0.3; p.LandTaxTarget = Government.LandTaxTop; p.ProgressiveTaxTarget = 0.4;
+                p.TariffTarget = 0.3;
                 stateMonopTier = 3;
                 p.SocialSecurityTarget = 0.1;
                 break;
@@ -1093,7 +1054,7 @@ public sealed class UtilityAgent : INationAgent
                 p.PollTaxTarget = 0.4;
                 stateMonopTier = 2;
                 p.LandTaxTarget = Math.Max(p.LandTaxTarget, Government.LandTaxTop);
-                p.TariffTarget = Math.Max(p.TariffTarget, 0.3);
+                p.TariffTarget = 0.3;
                 p.EducationLaw = w.EducationLaw > EducationLaw.Public ? w.EducationLaw : EducationLaw.Public;
                 p.EducationSpendingTarget = Math.Max(p.EducationSpendingTarget, 0.4);
                 p.Censorship = CensorshipLaw.StatePressOnly;
@@ -1213,8 +1174,6 @@ public sealed class UtilityAgent : INationAgent
             if (s == Stance.Industrialize && fiscalStress <= 1e-9 && w.LastExportValue > w.LastImportValue * DumpingExportRatio
                 && retShare > 0)
                 p.TariffTarget = DumpingTariff;
-            else if (p.TariffTarget < 0)
-                p.TariffTarget = 0;
             bool atWar = dipv.Wars.Exists(war => war.A == spv || war.B == spv);
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {

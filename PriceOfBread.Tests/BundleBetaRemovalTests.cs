@@ -49,7 +49,7 @@ public class BundleBetaRemovalTests
     static readonly int[] MilGoods = [Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId];
 
     /// <summary>2 国の港の盤面（TradeClearingTests と同じ置き方）：売り手の国の港 1 つが安く在庫が厚い・他の州は高く在庫 0 の買い手。
-    /// <paramref name="tension"/> は売り手の国と相手の緊張・相手の交易の比重は 0.9（旧の禁止の国なら届きは床 0.1 まで削られた盤面）。</summary>
+    /// <paramref name="tension"/> は売り手の国と相手の緊張（旧の禁止の国なら届きが削られた盤面）。</summary>
     static double SellerExport(int good, double tension)
     {
         var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
@@ -71,7 +71,6 @@ public class BundleBetaRemovalTests
                 else { m.Price = 2.0 * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; }
             }
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!;
-        b.TradeWeight = 0.9;
         if (tension > 0) sim.Diplomacy.AddTension(a, b, tension, TensionReason.Initial);
         Assert.True(Math.Abs(sim.Diplomacy.Tension(a, b) - tension) < 1e-9, $"前提：緊張 {sim.Diplomacy.Tension(a, b)} が置けていない");
         sim.Market.Step(sim.Nations, sim.Coef);
@@ -88,7 +87,7 @@ public class BundleBetaRemovalTests
         {
             double calm = SellerExport(g, 0), tense = SellerExport(g, 80);
             Assert.True(calm > 1e-6, $"対照：財 {g} が 1 件も売れていない（{calm}）");
-            Assert.Equal(calm, tense);   // 緊張 80（旧の閾値 60 の上）でも同じ量＝届きは州の access だけ
+            Assert.Equal(calm, tense);   // 緊張 80（旧の閾値 60 の上）でも同じ量＝届きの因子は無い
         }
     }
 

@@ -52,9 +52,38 @@ public static partial class Instruments
             }
             Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0;
         }
+        // 戦時の売り買いの照合（年の和）。敵の組は計器が戦争の一覧と宗主から自分で組む（エンジンの表は読まない）＝敵の組の成約は 0 のはず・残りの 3 つは空の合格を防ぐ対照
+        public long EnemyPairDeals, ThirdDeals, HomeDeals, EnemyClearings; public double EnemyPairWeight, ThirdWeight, HomeWeight;
+        int enemySerial = -1; readonly HashSet<(Power, Power)> enemyPairs = []; readonly HashSet<Power> hasEnemy = [];
+        public void EnemyDeal(int serial, World buyer, World seller, bool cross, double w)
+        {
+            if (serial != enemySerial) { enemySerial = serial; EnemyRefresh(buyer.Diplomacy); if (enemyPairs.Count > 0) EnemyClearings++; }
+            if (enemyPairs.Count == 0 || buyer.SelfPower is not { } b || seller.SelfPower is not { } s) return;
+            if (!cross) { if (hasEnemy.Contains(b)) { HomeDeals++; HomeWeight += w; } }
+            else if (enemyPairs.Contains((b, s))) { EnemyPairDeals++; EnemyPairWeight += w; }
+            else if (hasEnemy.Contains(b) || hasEnemy.Contains(s)) { ThirdDeals++; ThirdWeight += w; }
+        }
+        void EnemyRefresh(Diplomacy? dip)
+        {
+            enemyPairs.Clear(); hasEnemy.Clear();
+            if (dip is null || dip.Wars.Count == 0) return;
+            bool War(Power x, Power y) { foreach (var v in dip.Wars) if ((v.A == x && v.B == y) || (v.A == y && v.B == x)) return true; return false; }
+            var ps = new List<Power>(); var up = new List<HashSet<Power>>();
+            foreach (var p in dip.Powers)
+            {
+                if (p.Nation is null) continue;
+                var h = new HashSet<Power> { p }; var u = dip.Suzerain(p);
+                while (u is not null && !h.Any(q => War(u, q)) && h.Add(u)) u = dip.Suzerain(u);
+                ps.Add(p); up.Add(h);
+            }
+            for (int i = 0; i < ps.Count; i++)
+                for (int j = i + 1; j < ps.Count; j++)
+                    if (dip.Wars.Exists(v => (up[i].Contains(v.A) && up[j].Contains(v.B)) || (up[i].Contains(v.B) && up[j].Contains(v.A))))
+                    { enemyPairs.Add((ps[i], ps[j])); enemyPairs.Add((ps[j], ps[i])); hasEnemy.Add(ps[i]); hasEnemy.Add(ps[j]); }
+        }
         // 名前の文字列が同じ物のときだけ使う＝外れれば表を引く（結果は同じ）〔履歴 InstrumentsTransport.cs#8〕
         public string? LastBName, LastSName; public TrNat? LastB, LastS;
-        public void Clear() { Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
+        public void Clear() { EnemyPairDeals = ThirdDeals = HomeDeals = EnemyClearings = 0; EnemyPairWeight = ThirdWeight = HomeWeight = 0; enemySerial = -1; Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TrAcc> TrAccs = new();
     [ThreadStatic] static InternationalMarket? trLastM;   // trLastM〔履歴 InstrumentsTransport.cs#9〕
@@ -68,6 +97,9 @@ public static partial class Instruments
     }
     static TrNat TrNatOf(TrAcc a, string name) { if (!a.Nats.TryGetValue(name, out var n)) a.Nats[name] = n = new TrNat(); return n; }
 
+    /// <summary>番人用：戦時の売り買いの照合の件数（敵の組・交戦国と第三国・敵の居る国の国内・敵の組が在った清算）。</summary>
+    internal static (long EnemyPair, long Third, long Home, long Clearings) EnemyTradePeek(InternationalMarket m) => TrAccs.TryGetValue(m, out var a) ? (a.EnemyPairDeals, a.ThirdDeals, a.HomeDeals, a.EnemyClearings) : (0, 0, 0, 0);
+
     /// <summary>成約 1 件（<c>BilateralMarket</c> の記帳の位置・読むだけ）。<paramref name="freight"/>＝その成約の運賃（金建て・<c>freightPool</c> へ足す額）・<paramref name="weight"/>＝財 1 単位の輸送重量。</summary>
     internal static void TradeDeal(InternationalMarket m, World buyer, World seller, Region sellerR, Region buyerR, double weight, double qty, double value, double freight, in TrRoute rt, bool cross, double shipShareSeller, double shipShareBuyer, int good, double dutyT = 0.0, double dutyC = 0.0)
     {
@@ -75,6 +107,7 @@ public static partial class Instruments
         var a = TrOf(m);
         if (a.PendRecvOpen) a.FlushPend();   // (1924) 配りの後の最初の成約＝次の清算
         double w = qty * weight, eq = rt.EqSea + rt.EqLand;
+        a.EnemyDeal(m.ClearingSerial, buyer, seller, cross, w);
         double frLand = eq > 0 ? freight * rt.EqLand / eq : 0.0;
         double frLandS = eq > 0 ? freight * rt.EqLandSeller / eq : 0.0, frLandB = eq > 0 ? freight * rt.EqLandBuyer / eq : 0.0;   // frLandS〔履歴 InstrumentsTransport.cs#11〕
         double realKm = rt.RealSeaKm + rt.RealLandKm;
@@ -223,6 +256,9 @@ public static partial class Instruments
             TrAreaRows(sk, sim, year);   // TrAreaRows〔履歴 InstrumentsTransport.cs#14〕
             TrRegionRows(sk, sim, year);
         }
+        void E(string name, double v) => sk.TrStat!.WriteLine(string.Join('\t', "E", TrI(year), "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", name, F(v), ""));
+        E("enemyPairDealsPerYear", a.EnemyPairDeals); E("enemyPairWeightPerYear", a.EnemyPairWeight); E("belligerentThirdDealsPerYear", a.ThirdDeals); E("belligerentThirdWeightPerYear", a.ThirdWeight);
+        E("belligerentHomeDealsPerYear", a.HomeDeals); E("belligerentHomeWeightPerYear", a.HomeWeight); E("enemyPairClearingsPerYear", a.EnemyClearings);
         TrPriceRows(sk, sim, year);
         TrRailRows(sk, sim, year);   // TrRailRows〔履歴 InstrumentsTransport.cs#15〕
         a.Clear();

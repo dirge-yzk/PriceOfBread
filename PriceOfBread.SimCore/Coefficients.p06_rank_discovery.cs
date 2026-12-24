@@ -93,9 +93,7 @@ public sealed partial class Coefficients
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35
     public double DiffusionWeight = 1.0;   // メディア=NewsFill×識字+RadioFill（全て既存量＝「思想は商人と本と留学生を通じて広がった」＝貿易路がそのまま伝播路・原典§5-4）
     public double TariffExportOppositionWeight = 3.0;   // 関税の好みの反対の項＝（輸出＋作り手向けの輸入）÷名目 GDP に掛ける重み（PolicyPreferences の Tariff）。貿易で稼ぐ国ほど関税に反対する。関税が自国の輸出を直に減らす因子は (2233) で消えた
-    public double AiTariffEmaRate = 0.25;               // AI の保護関税の輸入EMAの追従率（四半期0.25＝約1年の記憶＝「前年比」の最小実装。状態はAI個体の _importEma 1本だけ）
-    public FractionPerQuarter TradeValueSmoothing = FractionPerQuarter.FromQuarter(0.1);            // 列強の貿易取扱高EMAの四半期の追従率（約2.5年・MultiNationSim.UpdateTradeWeights）
-    public double AiTariffRelaxation = 0.1;   // 0.1＝関税の目標を約−10%/年緩める・0＝緩めない
+    public FractionPerQuarter TradeValueSmoothing = FractionPerQuarter.FromQuarter(0.1);            // 列強の貿易取扱高の平滑の四半期の追従率（約2.5年・清算のたびに月の率へ換算して使う＝MultiNationSim.SmoothTradeValues）
     public double RentProtectionWeightCoef = 1.0;       // 関税・穀物法の選好が読む
     public double AssimilationLiteracyResist = 0.6;   // ボヘミア1900年識字95%の同化拒否
 }

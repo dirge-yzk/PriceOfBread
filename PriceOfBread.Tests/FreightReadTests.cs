@@ -1,4 +1,4 @@
-using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
+using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
 using PriceOfBread.SimCore;
 using Xunit;
 
@@ -33,7 +33,7 @@ public class FreightReadTests
         for (int t = 0; t < n; t++)
         {
             var (la, lo) = Pl[t];
-            b.Tr[t] = (t, null!, la, lo, landKm, 1.0, 1.0, true, la, lo, seaOk);
+            b.Tr[t] = (t, null!, la, lo, landKm, 1.0, true, la, lo, seaOk);
             int sn = SeaGraph.NearestSeaNode(la, lo); b.SeaNode[t] = sn;
             b.SeaHalf[t] = Geo.DistanceKm(la, lo, SeaGraph.Nodes[sn].Lat, SeaGraph.Nodes[sn].Lon);
             b.Terr[t] = 1.0 + 0.1 * t; b.Ratio[t] = 12.0;

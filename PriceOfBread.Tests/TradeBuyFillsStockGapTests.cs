@@ -46,22 +46,20 @@ public class TradeBuyFillsStockGapTests
         var b = Make(1);
         var m = b.Buyer.Markets[b.G];
         m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand;   // (1516) m1515 の盤面＝目標は需要に比例（Board の 50 は旧の床の盤面の字）
-        double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), r = Ratio(b);
+        double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b);
         double ts = m.TargetStock, s0 = m.Stock, d = m.LastDemand;
         Assert.True(m.LastProduced == 0 && s0 == 0 && ts > 0 && d > 0, "盤面の前提の破れ（産出 0・在庫 0・目標と需要が正）");
         Assert.True(r > 0 && r < 1, $"盤面の前提の破れ：値段が参照より高くない r={r}（xNeed が xPrice より大きい側＝新の xPrice が効く側）");
-        Assert.True(acc > 0, $"入手率 0 {acc}");
-        Assert.True(Math.Abs(acc - 1.0) < 1e-12, $"盤面の前提の破れ：入手率 {acc} が 1 でない（1 未満なら同じ売り手との反復で全量に寄る＝この期待値の式は入手率 1 の盤面でだけ読む・(1501) 反証役の低 3）");
-        double expect = acc * (ts - s0 + d * Math.Pow(r, 2 * eps));   // 産出の見込み Q＝min(P, P̂)＝0
-        double old = acc * d * Math.Pow(r, 2 * eps);
+        double expect = ts - s0 + d * Math.Pow(r, 2 * eps);   // 産出の見込み Q＝min(P, P̂)＝0
+        double old = d * Math.Pow(r, 2 * eps);
         Assert.True(expect - old > 1e-6 * expect, "前提：新と旧の期待値が分かれない盤面");
         Clear(b);
         Assert.True(Math.Abs(m.LastImport / expect - 1) < 1e-9, $"輸入 {m.LastImport} が 目標−在庫＋需要×(rpT÷lp)^2ε の {expect} と違う（旧の式なら {old}）");
-        Assert.True(m.Stock >= ts * acc * (1 - 1e-9), $"清算の後の在庫 {m.Stock} が 入手率×目標 {acc * ts} に届かない");
+        Assert.True(m.Stock >= ts * (1 - 1e-9), $"清算の後の在庫 {m.Stock} が目標 {ts} に届かない");
     }
 
     /// <summary>L1b：売り手 2 つ（各 7 だけ売れる）・需要 10・目標＝TargetStockBuffer×需要・在庫 0。1 つ目の成約の後の X は〈目標＋需要×(rpT÷lp)^2ε−着いた後の在庫〉。
-    /// 期待＝q1＋q2（q1＝min(7, 入手率×(目標＋需要の項))・q2＝min(7, 入手率×(目標＋需要の項−q1))）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旧の式は需要の分しか買わず赤。</summary>
+    /// 期待＝q1＋q2（q1＝min(7, 目標＋需要の項)・q2＝min(7, 目標＋需要の項−q1)）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旧の式は需要の分しか買わず赤。</summary>
     [Fact]
     public void L1b_売り手2つで着いた量を1度だけ引く()
     {
@@ -70,10 +68,7 @@ public class TradeBuyFillsStockGapTests
         m.LastDemand = 10; m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand; m.Stock = 0;   // (1516) m1515 の盤面＝目標は需要に比例（1 回目は需要 1e-6・目標 10＝旧の床の盤面）
         double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b), ts = m.TargetStock, dP = m.LastDemand * Math.Pow(r, 2 * eps);   // 値段の量の需要の項（買い手の値段 lp で読む）
         foreach (var sr in b.Sellers) { var ms = sr.Markets[b.G]; ms.Stock = ms.TargetStock + 7; }
-        double acc = b.Bw.ExternalTradeAccess();
-        Assert.True(acc > 0.35, $"盤面の前提の破れ：入手率 {acc} が小さく 2 つ目の売り手まで届かない");
-        double q1 = Math.Min(7, acc * (ts + dP)), q2 = Math.Min(7, acc * (ts + dP - q1));   // 2 つ目の X＝目標＋需要の項−着いた後の在庫 q1（輸入は在庫の側で 1 度だけ引く）
-        Assert.True(Math.Abs(acc - 1.0) < 1e-12, $"盤面の前提の破れ：入手率 {acc} が 1 でない（期待の式は入手率 1 の盤面で読む）");
+        double q1 = Math.Min(7, ts + dP), q2 = Math.Min(7, ts + dP - q1);   // 2 つ目の X＝目標＋需要の項−着いた後の在庫 q1（輸入は在庫の側で 1 度だけ引く）
         Assert.True(q2 > 0.5, $"前提：2 つ目の成約が無い盤面 q2={q2}");
         Clear(b);
         double sold = b.Sellers.Sum(sr => sr.Markets[b.G].LastExport);
@@ -83,8 +78,8 @@ public class TradeBuyFillsStockGapTests
     }
 
     /// <summary>L2：作り手の居ない州・家計の需要（値の効き＝需要0×(rpT÷値段)^ε）・売り手 1 つ（厚い・値段は固定）で、値の式（MarketFlow.StepDay を 10 日×3）→締め（需要の分を使う・輸入の記帳を 0）→清算 を 24 か月回す。
-    /// 期待：どの月も清算の後の在庫≧(1−入手率)×締めの後の在庫＋入手率×目標（買いが目標まで届く）・どの月も清算の後の在庫≦締めの後の在庫＋入手率×max(0, 目標＋需要×(rpT÷lp)^2ε−締めの後の在庫)（値段の量の上界＝μ1 のように xNeed まで買い進む形を拾う・事前登録の追記 A）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
-    /// 旧の式は 1 か月目の清算の後の在庫が 入手率×需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
+    /// 期待：どの月も清算の後の在庫≧目標（買いが目標まで届く）・どの月も清算の後の在庫≦締めの後の在庫＋max(0, 目標＋需要×(rpT÷lp)^2ε−締めの後の在庫)（値段の量の上界＝μ1 のように xNeed まで買い進む形を拾う・事前登録の追記 A）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
+    /// 旧の式は 1 か月目の清算の後の在庫が 需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
     [Fact]
     public void L2_月の輪で在庫が目標へ寄る()
     {
@@ -99,7 +94,7 @@ public class TradeBuyFillsStockGapTests
     {
         var b = Make(1);
         var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G];
-        double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), d0 = m.LastDemand;
+        double eps = b.Sim.Coef.PriceElasticity, d0 = m.LastDemand;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;
         int fills = 0, over = 0; double endRatio = double.NaN, firstAfter = double.NaN;
         for (int k = 1; k <= 24; k++)
@@ -111,10 +106,10 @@ public class TradeBuyFillsStockGapTests
             ms.Stock = 1e6; ms.LastExport = 0; ms.LastImport = 0;
             endRatio = m.Stock / m.TargetStock;
             double s = m.Stock, ts = m.TargetStock;
-            double ub = s + acc * Math.Max(0, ts + m.LastDemand * Math.Pow(Ratio(b), 2 * eps) - s);   // 売り手 1 つ＝unitA＝lp・産出 0＝見込み 0
+            double ub = s + Math.Max(0, ts + m.LastDemand * Math.Pow(Ratio(b), 2 * eps) - s);   // 売り手 1 つ＝unitA＝lp・産出 0＝見込み 0
             Clear(b);
             if (k == 1) firstAfter = m.Stock / ts;
-            if (m.Stock >= ((1 - acc) * s + acc * ts) * (1 - 1e-9)) fills++;
+            if (m.Stock >= ts * (1 - 1e-9)) fills++;
             if (m.Stock > ub * (1 + 1e-9) + 1e-12) over++;
         }
         return (fills, over, endRatio, firstAfter);

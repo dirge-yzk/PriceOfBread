@@ -366,7 +366,6 @@ public sealed class World
     // 純記帳＝力学は読まない）：   出生率倍率・空き土地ブースト・主食純輸入（生産アンカー分子）・出生死亡の累積＝「英が増えず仏が増える」の因子分解用。〔履歴 World.cs#76〕
     public double DiagFertility, DiagLandRoom;
     public double Tariff { get; internal set; }          // 関税（現在値）
-    public double TariffRetaliationBias { get; internal set; }   // 外交層(Diplomacy)が月次算出する関税目標への加算偏倚(±・報復=＋/相互低減=−)。Governmentが関税目標へ足す。既定0＝現行。多国かつTariffRetaliation>0でのみ非0
     public double AusterityIntensity { get; internal set; }   // 債務緊縮の強度（0..1・債務/GDP由来）。〔履歴 World.cs#77〕
     public double InterestRate { get; internal set; }    // 金利（0..1・現在値）。金融政策＝低いほど銀行が貸す（信用ブーム→投資加速・バブル）、高いほど引締（安定・成長鈍化）
     // 〔履歴 World.cs#78〕実効の貸出金利の算出は (1854) で利払いの枝ごと削除した。
@@ -1077,14 +1076,6 @@ public sealed class World
             if ((capital || r.Id != 0) && Regions.Contains(r) && !list.Contains(r)) list.Add(r);
         if (capital && list.Exists(r => r.Id == 0) && !Regions.Exists(r => !list.Contains(r))) list.Clear();
         return list;
-    }
-
-    /// <summary>対外交易アクセス（禁輸・交戦で縮む）。単独＝Player、多国＝SelfPower で判定。</summary>
-    public double ExternalTradeAccess()
-    {
-        if (Diplomacy is null) return 1.0;
-        var p = SelfPower ?? Diplomacy.Player;
-        return p is null ? 1.0 : Diplomacy.TradeAccess(p);
     }
 
     // 〔履歴 World.cs#204〕（(1853) 束 β で消した）
