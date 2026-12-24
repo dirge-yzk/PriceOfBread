@@ -137,5 +137,31 @@ public class ReportUnitsTests
         Near(got - paid, sim.Diplomacy.CumulativeFxResidual - res0, 1e-6);   // 為替の台帳に載るのは移した 1 回だけ（文の換算は載せない）
     }
 
+    [Fact]
+    public void 工場の比べの表の年は製法の能力の表の年と同じ()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_slotyear_" + Guid.NewGuid().ToString("N"));
+        int every0 = Instruments.NgEveryYears; const ulong Seed = 1789UL;
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("slotcmp_s,prodcap_s");
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], Seed, _ => new UtilityAgent(), null) { DiplomacyFrozen = true };
+            Instruments.Phase(sim, Seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, Seed, "warm");
+            Instruments.NgEveryYears = 3;   // 3 の倍数の年だけ＝1 年ずれると合わない
+            for (int q = 0; q < 24; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
+            Instruments.Close(sim);
+            string[] Years(string t)
+            {
+                var ls = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"{t}_s{Seed}.tsv"));
+                int iy = Array.IndexOf(ls[0].Split('\t'), "year");
+                return ls.Skip(1).Select(l => l.Split('\t')[iy]).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            }
+            var want = Years("prodcap");
+            Assert.True(want.Length >= 3, "前提が崩れた：製法の能力の表に年が 3 つ無い " + string.Join("・", want));
+            Assert.Equal(want, Years("slotcmp"));
+        }
+        finally { Instruments.NgEveryYears = every0; Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
+    }
+
     // ここから下に足す
 }

@@ -23,7 +23,7 @@ public static partial class Instruments
         if (!Tg.Slotcmp) return;
         var acc = SlotcmpAccs.GetValue(w, _ => new SlotcmpAcc());
         if (acc.FirstYear == int.MinValue) acc.FirstYear = w.Year;
-        if (!NgYear(w.Year) && w.Year != acc.FirstYear) return;   // prodcap_s と同じ：NgYear の年と最初の年
+        if (!NgYear(w.Year + 1) && w.Year != acc.FirstYear) return;   // prodcap_s と同じ：NgYear の年と最初の年。書くのは年が明けた後＝札は次の年なので、次の年で選ぶ
         if (!FactoryEquipment.Eligible(s) || Catalog.IsLaborGood(s.GoodId)) return;
         var v = SlotcmpCompute(r, s, boost, profitFactor, sleep, eqOn, slotsOn, w.Coef);
         if (v is null) return;
