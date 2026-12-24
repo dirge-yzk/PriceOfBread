@@ -71,7 +71,17 @@ public class OpeningConsciousnessTests
         Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
         double gap = Median(s0.Zip(s1, (a, b) => Math.Abs(a - b)).ToArray());
         double spread = s1.Max() - s1.Min();
-        Assert.True(gap < 0.1 * spread, $"四半期 0 と 1 の支持の差の中央 {gap}・国の間の幅 {spread}");
+        Assert.True(gap < 0.02 * spread, $"四半期 0 と 1 の支持の差の中央 {gap}・国の間の幅 {spread}");
+    }
+
+    /// <summary>最初の画面と、施行より前に決める AI の門は、1 日も進めない盤面の欄をそのまま読む。</summary>
+    [Fact]
+    public void 助走の直後の政治資本の上限の欄は置いた思想の式の値で_国ごとに違う()
+    {
+        var worlds = Warm().Nations.Select(x => x.World).ToArray();
+        foreach (var w in worlds) Assert.Equal(PoliticalQuantities.PoliticalCapitalMax(w), w.PoliticalCapitalMax);
+        int distinct = worlds.Select(w => Math.Round(w.PoliticalCapitalMax, 6)).Distinct().Count();
+        Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
     }
 
     [Fact]
