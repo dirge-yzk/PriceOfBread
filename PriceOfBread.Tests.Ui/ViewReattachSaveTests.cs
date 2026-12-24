@@ -146,6 +146,7 @@ public class ViewReattachSaveTests
         b.Alerts.Add(new(1, "1800/05/06 報せの本文", 0xFFA0432Du, true, false));
         b.Alerts.Add(new(-1, "1800/05/07 ページ無し", 0xFF4A6A8Cu, false, true));
         b.PendingNews.Add(new(2000.5, 1990.25, 7, "届く前の報せ", 0xFF8A6A20u, false));
+        b.SideChoiceRebelId = 77; b.LawOpenKeys.Add("suffrage");
         return b;
     }
 
@@ -430,6 +431,69 @@ public class ViewReattachSaveTests
         finally { vm.Shutdown(); }
     }
 
+    [Theory]
+    [InlineData("公示")]
+    [InlineData("参戦要請")]
+    [InlineData("法")]
+    public void Windows_SavedWhileOpen_ReopenOnLoad(string kind)
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var (_, vm, w, me, fr, third) = PlayerBoard();
+        try
+        {
+            bool Open(GameViewModel v) => kind switch { "公示" => v.ElectionPopupOpen, "参戦要請" => v.CallToArmsOpen, _ => v.LawOpenPopupOpen };
+            if (kind == "公示") w.PendingElection = Writ();
+            else if (kind == "参戦要請") me.PendingCallsToArms = [(fr, third, 1)];
+            else Field<List<LawDef>>(vm, "_lawOpenPending").Add(LawCatalog.All.First(d => d.Slot != LawSlot.NoRow && d.IsVisible(w) && StageGate.NextOpen(w, d)));
+            Detect(vm);
+            Assert.True(Open(vm));
+            loaded = SaveAndLoad(vm, dir);
+            Assert.True(Open(loaded));
+            if (kind == "参戦要請") Assert.Equal(1, loaded.Sim.Nations[0].World.SelfPower!.PendingCallsToArms![0].Depth);
+            if (kind == "法")
+            {
+                Assert.Equal(vm.LawOpenRows.Select(r => r.Key), loaded.LawOpenRows.Select(r => r.Key));
+                loaded.LawOpenCloseCommand.Execute(null);
+                Assert.False(loaded.LawOpenPopupOpen);
+                Assert.Empty(Field<List<LawDef>>(loaded, "_lawOpenPending"));   // 閉じれば待ちは残らない
+            }
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null, ended = null;
+        var (b, vm, _, me, fr, third) = PlayerBoard();
+        try
+        {
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            SetField(vm, "_prevPowerIds", new HashSet<long>(b.Sim.Diplomacy.Powers.Where(p => p != third).Select(p => (long)p.Id)));
+            me.PendingWar = fr;                      // 別の窓が先でも消えない
+            DetectEvents(vm);
+            Assert.True(vm.WarPopupOpen); Assert.False(vm.SideChoiceOpen);
+            vm.WarAcceptCommand.Execute(null);
+            Assert.True(vm.SideChoiceOpen);
+            loaded = SaveAndLoad(vm, dir);
+            Assert.True(loaded.SideChoiceOpen);
+            Assert.Equal(vm.SideChoiceBody, loaded.SideChoiceBody);
+            int to = -1;
+            loaded.OnSwitchPlayer = i => to = i;
+            loaded.SideChoiceSwitchCommand.Execute(null);
+            Assert.Equal(b.Appended, to);
+            Assert.False(loaded.SideChoiceOpen);
+            Detect(loaded);
+            Assert.False(loaded.SideChoiceOpen);     // 答えた後は出ない
+            b.Sim.Diplomacy.Wars.Clear();            // 内戦が終わっていれば読み直しても問わない
+            ended = SaveAndLoad(vm, dir);
+            Assert.False(ended.SideChoiceOpen);
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); ended?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
     [Fact]
     public void Tension_AnsweredWindow_DoesNotReopenOnLoadOrReattach()
     {
@@ -453,5 +517,20 @@ public class ViewReattachSaveTests
             Assert.False(again.TensionPopupOpen);
         }
         finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); again?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void UiSaveBlock_PreviousMagic_IsStillRead()
+    {
+        var b = SampleBlock();
+        b.SideChoiceRebelId = -1; b.LawOpenKeys.Clear();
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) b.Write(bw);
+        byte[] bytes = ms.ToArray()[..^12];                       // 末尾の 2 つの待ち（Id 8 バイト・件数 4 バイト）が無い形
+        System.Text.Encoding.UTF8.GetBytes("POBUI3").CopyTo(bytes, 1);
+        using var br = new System.IO.BinaryReader(new System.IO.MemoryStream(bytes), System.Text.Encoding.UTF8);
+        var r = PriceOfBread.App.UiSaveBlock.Read(br);
+        Assert.NotNull(r);
+        Assert.True(b.SameAs(r!));
     }
 }

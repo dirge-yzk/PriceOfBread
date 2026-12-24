@@ -1,6 +1,7 @@
 // GameViewModel.UiSave.cs ＝ セーブの追記ブロック（UiSaveBlock）と画面の状態の写し（(2219) M5・L3・L4）。書き読みの形そのものは UiSaveBlock（画面の型に依らない）。
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Media;
 using PriceOfBread.SimCore.Display;
 
@@ -16,7 +17,8 @@ public partial class GameViewModel
     /// <summary>今の画面の状態をセーブの追記ブロックへ写す。</summary>
     private UiSaveBlock CaptureUiBlock()
     {
-        var b = new UiSaveBlock { CostStamp = _warCostStamp, HistStartYear = _histStartYear };
+        var b = new UiSaveBlock { CostStamp = _warCostStamp, HistStartYear = _histStartYear, SideChoiceRebelId = _sideChoiceRebelId };
+        foreach (var d in _lawOpenPending) b.LawOpenKeys.Add(d.Key);
         foreach (var (id, tr) in _warTracks)
             b.Tracks.Add(new UiSaveBlock.Track(id, tr.Won0, tr.Lost0, tr.StartDay, tr.LastScore, tr.LastMonths, tr.LastDeadSelf, tr.LastDeadEnemy, tr.LastCivDeadSelf, tr.LastCivDeadEnemy, tr.CostShare));
         foreach (var pw in PastWarRows) b.Pasts.Add(new UiSaveBlock.Past(pw.Key, pw.EndDay, pw.Title, pw.Detail));
@@ -43,6 +45,9 @@ public partial class GameViewModel
         foreach (var a in b.Alerts)
             _allAlerts.Add(new AlertRow(PageOf(a.Page), a.Text, BrushOf(a.Color), a.Mine, a.Great) { Flag = FirstNationFlag(a.Text) });   // 国旗は本文から作り直す（日付の頭に国名は無い）
         foreach (var n in b.PendingNews) _pending.Add(new PendingNews(n.DeliveryDay, n.EventDay, PageOf(n.Page), n.Body, BrushOf(n.Color), n.Mine));
+        _sideChoiceRebelId = b.SideChoiceRebelId;
+        foreach (string key in b.LawOpenKeys)
+            if (LawCatalog.All.FirstOrDefault(d => d.Key == key) is { } law) _lawOpenPending.Add(law);
         RebuildAlerts();
     }
 }

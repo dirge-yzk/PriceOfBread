@@ -32,6 +32,7 @@ public partial class GameViewModel
         _tensionPrompted.UnionWith(prev._tensionPrompted);
         _crisisShown = prev._crisisShown;
         _lawOpenPending.AddRange(prev._lawOpenPending);
+        _sideChoiceRebelId = prev._sideChoiceRebelId;
         return true;
     }
 }

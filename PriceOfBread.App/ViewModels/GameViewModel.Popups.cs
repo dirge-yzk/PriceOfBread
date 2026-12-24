@@ -24,10 +24,18 @@ public partial class GameViewModel
     //   政府側に残るか反乱側で続けるかを選ぶ。乗り換え＝MainWindowViewModel.SwitchPlayer（旧国は効用AIへ・新国は操作者へ）。
     [ObservableProperty] private bool _sideChoiceOpen;
     [ObservableProperty] private string _sideChoiceBody = "";
-    private int _sideChoiceIndex = -1;
-    partial void OnSideChoiceOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }
+    private long _sideChoiceRebelId = -1;   // 答えを待つ反乱国の Power の Id（−1＝待ちなし・国の並びの番号は国が消えるとずれるので持たない）
+    partial void OnSideChoiceOpenChanged(bool value) { if (value) PopupPause(); else { _sideChoiceRebelId = -1; PopupResume(); } }
+    /// <summary>陣営を選ぶ内戦（待っている反乱国と自国との戦争）。終わっていれば null。</summary>
+    private War? SideChoiceWar() => _sim.Diplomacy.Wars.Find(w => w.CivilWarParent == Me && (w.A == Me ? w.B : w.A).Id == _sideChoiceRebelId);
     [RelayCommand] private void SideChoiceStay() { SideChoiceOpen = false; }
-    [RelayCommand] private void SideChoiceSwitch() { SideChoiceOpen = false; if (_sideChoiceIndex >= 0) OnSwitchPlayer?.Invoke(_sideChoiceIndex); }
+    [RelayCommand]
+    private void SideChoiceSwitch()
+    {
+        int to = SideChoiceWar() is { } w ? _sim.Nations.FindIndex(n => n.World.SelfPower == (w.A == Me ? w.B : w.A)) : -1;
+        SideChoiceOpen = false;
+        if (to >= 0) OnSwitchPlayer?.Invoke(to);
+    }
     private void PopupPause() => Playing = false;
     /// <summary>問いと報せの窓を閉じた時の受け皿（時間は再開しない・2026-08-24）。他の窓が無ければ、まだ出していない待ちを続けて出す（同じ四半期に重なった窓が抜けない）。
     /// 答えは閉じる前に世界へ反映される＝同じ待ちは二度出ない。利用者が自分で開く物（メニュー・確認）はここを通らない。</summary>
@@ -101,7 +109,7 @@ public partial class GameViewModel
     /// <summary>窓の 1 行（法の名・段の名・賛成と反対）。</summary>
     public sealed record LawOpenRow(string Key, string Name, string Stage, string Text);
     [ObservableProperty] private bool _lawOpenPopupOpen;
-    partial void OnLawOpenPopupOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }
+    partial void OnLawOpenPopupOpenChanged(bool value) { if (value) PopupPause(); else { _lawOpenPending.RemoveAll(d => LawOpenRows.Any(r => r.Key == d.Key)); PopupResume(); } }   // 待ちは閉じた時に下ろす（窓の間のセーブに載る）
     public System.Collections.ObjectModel.ObservableCollection<LawOpenRow> LawOpenRows { get; } = [];
 
     /// <summary>窓の中身を組んで開く（検出経路と撮影の口が共有）。賛否は次の段の賛成と反対（<see cref="PriceOfBread.SimCore.Display.LawStakes.Split"/>）。</summary>
@@ -179,6 +187,14 @@ public partial class GameViewModel
             CallToArmsOpen = true;
             return;
         }
+        // ①'' 内戦の陣営選択：自国から立った反乱国との内戦が続いている間だけ（前の政府への問い＝上の 2 つに答えてから）
+        if (SideChoiceWar() is { } sw)
+        {
+            string rebel = (sw.A == me ? sw.B : sw.A).Name;
+            SideChoiceBody = $"{rebel}が{me.Name}に対して立った（{(sw.CivilWarSecession ? "分離独立" : "内戦")}）\n政府側に残るか、{rebel}で続けるか";
+            SideChoiceOpen = true;
+            return;
+        }
         // ②' 国内危機：組織運動が蜂起寸前（PendingFactionCrisis）＝**通知**（戦争ポップアップと同型・閉じるだけ）。
         // ★要求は法の経路（作者裁定2026-09-11「モーダルはあくまで通知用」・同日点火）：受諾のボタンも軍を差し向けるボタンも無い＝受諾は法律タブで同じ法の目標を置く
         //   （AI の Parliament.TargetCrisisDemands と同じ p.X・同じ GateInfo）・蜂起はエンジンが「要求した法が動いたか」で決める（Politics.CrisisThroughLawPath）。
@@ -209,7 +225,6 @@ public partial class GameViewModel
         if (_lawOpenPending.Count > 0 && !Spectating)
         {
             ShowLawOpenPopup(_lawOpenPending);
-            _lawOpenPending.Clear();
             return;
         }
         // ② 緊張ポップアップ：同ランク列強と緊張が高まった（閾値超え・未プロンプト・非交戦）
