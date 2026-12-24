@@ -909,7 +909,7 @@ internal static class PlayHarness
     }
 
     /// <summary>★(442) 最大 <paramref name="steps"/> 四半期を進める。待ちが立っているなら**その四半期で止める**（立っているものは進める前に確かめる＝前の呼び出しで立って答えられていない待ちも止める）。
-    /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めなければ null）。</summary>
+    /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めないか、その四半期に操作国が移れば null）。</summary>
     internal static (int Stepped, double[]? LedBefore) StepUntilWait(MultiNationSim sim, int playerIndex, int steps, PlayPeriod? period = null, Action<int>? afterStep = null, Func<World, string>? answerCallToArms = null)
     {
         var world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World;
@@ -924,6 +924,7 @@ internal static class PlayHarness
             {
                 world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World; sp = world.SelfPower!;
                 crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
+                ledBefore = null;    // 前の国の台帳の写しは移った先の台帳と引き合わせない（ここで待ちに止まれば写しなし）
             }
             if (world.PendingFactionCrisis is null) crisisSeen = null;   // 札が下りたら次の札は新しい
             if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
@@ -934,6 +935,8 @@ internal static class PlayHarness
             period?.AfterStep(world);
             afterStep?.Invoke(stepped);   // ★(450) 番人の差し込み口（四半期の途中で新しい危機の札が立つ盤面を再現する・本番の呼び手は渡さない）
         }
+        var last = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World;
+        if (!ReferenceEquals(last, world)) { world = last; sp = world.SelfPower!; ledBefore = null; }   // 最後の 1 四半期で操作国が移った＝写しなし（報告は累計のみ）
         if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
         return (stepped, ledBefore);
     }

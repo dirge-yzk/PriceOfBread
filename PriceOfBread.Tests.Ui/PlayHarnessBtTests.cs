@@ -56,6 +56,29 @@ public class PlayHarnessBtTests
     }
 
     [Fact]
+    public void 最後の四半期で操作国が移ったら前の国の台帳の写しを返さない()
+    {
+        var sim = Board3(); sim.StartWarmup();
+        SetPlayer(sim, 0);
+        var (same, led) = PlayHarness.StepUntilWait(sim, 0, 1);
+        Assert.Equal(1, same); Assert.NotNull(led);          // 移らなければ直前の写しを返す
+        var (stepped, moved) = PlayHarness.StepUntilWait(sim, 0, 2, null, afterStep: n => { if (n == 2) SetPlayer(sim, 2); });
+        Assert.Equal(2, stepped); Assert.Null(moved);        // 英の写しを仏の台帳から引かない
+    }
+
+    [Fact]
+    public void 途中で操作国が移り_移った先の待ちで止まった時も前の国の写しを返さない()
+    {
+        var sim = Board3(); sim.StartWarmup();
+        SetPlayer(sim, 0);
+        var fr = sim.Nations[2].World;
+        var g = new FactionState { Region = fr.Regions[0], Bloc = 2, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
+        fr.Factions.Add(g);
+        var (stepped, led) = PlayHarness.StepUntilWait(sim, 0, 4, null, afterStep: n => { if (n == 1) { SetPlayer(sim, 2); fr.PendingFactionCrisis = g; } });
+        Assert.Equal(1, stepped); Assert.Null(led);
+    }
+
+    [Fact]
     public void M7_M8_国が1つ消える盤で後ろの国の前回値を隣と取り違えない()
     {
         var sim = Board3();
