@@ -43,7 +43,8 @@ public sealed partial class Coefficients
     public double ProtectorInterventionWeight = 0.5;
     public double VassalTributeMonthGdpPerQuarter = 0.015;      // 属国/傀儡の貢納＝従属の月の GDP×これを毎四半期 宗主国庫へ（四半期ごとに月 GDP の 1.5%＝年 GDP の 0.5%・通過港の通行料と同じ両建て・保存）
     public double DependencyAlignmentRelief = 1.2; // 従属-宗主間の緊張を毎月これだけ下げる＝整列（従属は宗主に開戦しない）
-    public double VassalHoldScale = 0.5;          // 属国の抑え＝宗主の陸軍力×投射(距離減衰)×これ×（1−属国の大衆の平均の闘争度）。属国の軍がこれを超えると従属を脱する
+    public double VassalHoldScale = 0.5;          // 属国の抑え＝宗主の陸軍力×投射(距離減衰)×これ
+    public double VassalDefectionMilitancy = 0.6;  // 離反の意志ゲート＝属国民の平均闘争度がこれを超え、かつ軍事条件（VassalHoldScale）を満たすと従属を脱する
     public double VassalizeWinScore = 1.4;        // この戦勝点(未クランプ)以上の壊滅的勝利なら、領土割譲(1.2)の代わりに敗者を属国化＝国ごと従属(金銭貢納)
     public double DependentThreatWeight = 0.3;    // 宗主の覇権脅威評価に従属国のGDP/植民地をこの率で合算（属国の帝国は大きく見える＝反覇権連合を呼ぶ）
     public int MaxDependents = 8;                // 1宗主が抱えられる従属の上限（帝国の過剰拡張＝過伸を防ぐ）〔例外 ⑧ A133〕

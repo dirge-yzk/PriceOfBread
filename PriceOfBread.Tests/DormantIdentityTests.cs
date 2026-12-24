@@ -429,7 +429,6 @@ public class DormantIdentityTests
         "SteamBoost", "ElecBoost", "ElecLaborSave", "ElecPerOutput", "EnergyPerOutput", "GridBuildRate", "GridReplaceRate", "ElecInfraGridBoost",   // (1750) c223se：工場の蒸気と電化の能力の倍・電化の省人・倍が払う電力と石炭の量・送電網の係数（作者 10-16・11-11・11-30「電化も大枠では労働力の置き替えと言えるだろうか。私は言えると考える」）
         "ElecInfraNeedPerUrban", "ElecInfraBudgetScale", "ElecInfraSanitationWeight",   // (1789) c235el：送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要＝台帳 A070・番人は ElecInfraRemovalHydroTests と RetiredNameRosterTests）
         "GoldStandardRateDiscount", "BondRateRepresentationDiscount",   // (2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引（台帳 A150・名簿 98・番人は FiscalTests の〈国債の金利_…〉）
-        "VassalDefectionMilitancy",   // 線 fx/lawvoice：属国の離反の闘争度 0.6 の線を消し、宗主の抑えに（1−闘争度）を掛けた（番人は VassalHoldMilitancyTests）
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
