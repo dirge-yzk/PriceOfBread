@@ -1768,6 +1768,8 @@ public sealed class MultiNationSim
         queue.Clear();
     }
 
+    // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★助走中も通す＝封鎖と海路の物理は開始盤面の一部
+    private void ResolveChokeOwners() { foreach (var cp in Diplomacy.Chokepoints) cp.Owner = ResolveOwner(cp.Host); }
 }
 
 /// <summary>
@@ -1974,7 +1976,4 @@ public static class CostLedger
         for (int i = 0; i < Count && i < n.Length; i++) s += n[i] * UnitMicros[i] * 1e-6;
         return s;
     }
-
-    // 扼者＝host保有国（封鎖を握る。host未征服＝中立で封鎖者なし）。★助走中も通す＝封鎖と海路の物理は開始盤面の一部
-    private void ResolveChokeOwners() { foreach (var cp in Diplomacy.Chokepoints) cp.Owner = ResolveOwner(cp.Host); }
 }
