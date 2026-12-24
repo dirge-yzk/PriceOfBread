@@ -77,9 +77,9 @@ sealed class Program
         System.Globalization.CultureInfo.CurrentCulture = numbers;                // 起動スレッド（＝UIスレッド）
         for (int i = 0; i < args.Length; i++)
             if (args[i] == "--perf" && i + 1 < args.Length) PerfOut = args[i + 1];
-            else if (args[i] == "--perf-ss" && i + 1 < args.Length) LandSS = double.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture);
+            else if (args[i] == "--perf-ss" && i + 1 < args.Length) LandSS = PerfArgs.LandScale(args[i + 1], LandSS, BootLog.Write);
             else if (args[i] == "--perf-interp" && i + 1 < args.Length) LandInterp = args[i + 1];
-            else if (args[i] == "--perf-quarters" && i + 1 < args.Length) PerfQuarters = int.Parse(args[i + 1]);
+            else if (args[i] == "--perf-quarters" && i + 1 < args.Length) PerfQuarters = PerfArgs.Quarters(args[i + 1], PerfQuarters, BootLog.Write);
             else if (args[i] == "--bakemask" && i + 1 < args.Length) { BakeMaskOut = args[i + 1]; BakeMaskForRoads = i + 2 < args.Length && args[i + 2] == "land"; }
             else if (args[i] == "--uishot" && i + 1 < args.Length)
             {

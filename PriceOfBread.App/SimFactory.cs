@@ -158,6 +158,24 @@ public static class SimFactory
     }
 }
 
+/// <summary>`--perf-quarters` と `--perf-ss` の数の引数の読み。読めなければ記録に書いて今の値のまま進む。</summary>
+public static class PerfArgs
+{
+    public static int Quarters(string s, int current, Action<string> log)
+    {
+        if (int.TryParse(s, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int q)) return q;
+        log($"perf-quarters: 四半期数の引数が読めない「{s}」→{current}のまま");
+        return current;
+    }
+
+    public static double LandScale(string s, double current, Action<string> log)
+    {
+        if (double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) && v > 0 && double.IsFinite(v)) return v;
+        log($"perf-ss: 倍率の引数が読めない「{s}」→{current.ToString(System.Globalization.CultureInfo.InvariantCulture)}のまま");
+        return current;
+    }
+}
+
 /// <summary>`--uishot` の年の引数の読み。</summary>
 public static class UiShotArgs
 {
