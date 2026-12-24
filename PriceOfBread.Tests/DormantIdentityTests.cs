@@ -413,6 +413,7 @@ public class DormantIdentityTests
         "ElecInfraNeedPerUrban", "ElecInfraBudgetScale", "ElecInfraSanitationWeight",   // (1789) c235el：送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要＝台帳 A070・番人は ElecInfraRemovalHydroTests と RetiredNameRosterTests）
         "GoldStandardRateDiscount", "BondRateRepresentationDiscount",   // (2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引（台帳 A150・名簿 98・番人は FiscalTests の〈国債の金利_…〉）
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
+        "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
 

@@ -103,7 +103,6 @@ public sealed class Pop
     public bool IsCriminal => ClassId == PopClass.Criminal;
     public Share MilitiaShare;
     public double EducationFill = 1.0;
-    public double LastEducationFill = 1.0;
     public double LivingRef = -1.0;
     public double FoodRef = -1.0;
 

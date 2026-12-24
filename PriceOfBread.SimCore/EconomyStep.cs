@@ -721,7 +721,6 @@ public static class EconomyStep
         {
             // ⚠下の p.PaidPerMonth の行は複数文が並ぶ＝行途中にコメントを挿さない。〔履歴 EconomyStep.cs#88〕
             p.LastEarnedPerMonth = p.EarnedPerMonth;
-            p.LastEducationFill = p.EducationFill;   // ★段②：前月の就学を写す（財ループが EducationFill を潰す前＝処理順に依存しない）
             p.PaidPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.IndustrialRentPerMonth = new MoneyPerMonth(0); p.RemainingBudget = p.Savings.Value; p.NeedMet = 0; p.NeedTotal = 0; p.FoodMet = 0; p.FoodNeed = 0;
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // SubsistenceValuePerMonth〔履歴 EconomyStep.cs#89〕
         }

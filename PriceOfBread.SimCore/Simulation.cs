@@ -2055,12 +2055,12 @@ public sealed class Simulation
         double foodAnchor = baseline * Math.Max(0.3, foodRatioRaw);          // 実食料産出アンカー（下限0.3＝崩壊防止・baseline側と同水準）。生産ベースでは baseline×(実産出/必要)＝扶養人口
         double capacityBaseline = baseline + c.CapacityFromFoodOutput * (foodAnchor - baseline);
         // landAnchor = Σ耕地/(1−都市化率)＝耕地は農村人口容量の単位（ArableLand=初期農民×余裕の定義）・都市民は農村の食料基盤の上に乗る。〔履歴 Simulation.cs#281〕
-        if (c.LandAnchorCapacityWeight > 0 && arableSum > 1e-9)
+        if (arableSum > 1e-9)
         {
             // landAnchor＝Σ耕地そのもの（農村人口容量）。都市民の上乗せは既存の乗数束が担う＝都市化率で割らない
             //（割ると旧世界の耕地余裕1.8×が都市化とともに膨張＝清936M/仏82Mの過剰解放を実測→撤回）。
             double landAnchor = arableSum;
-            capacityBaseline += c.LandAnchorCapacityWeight * Math.Max(0, landAnchor - capacityBaseline);
+            capacityBaseline += Math.Max(0, landAnchor - capacityBaseline);
         }
         // 空き土地＝辺境の高出生（米西部のTFR>7＝早婚多産）として下の fertility へ。〔履歴 Simulation.cs#282〕
         double landRoom = c.LandRoomFertilityWeight > 0 && ruralSum > 1e-9
