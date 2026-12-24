@@ -70,14 +70,11 @@ sealed class Program
         // ⚠書式指定子（"N0" 等）を1つずつ潰す方式は必ず漏れる——**共有の書式関数**（PopFmtK/Men）や、
         //   これから書かれる行が同じ罠を踏み直す。桁区切り文字そのものを空にすれば、どの経路から出た数値にも
         //   カンマが付かない＝全廃が構造的に保証される（k/M の単位表記は各書式関数が持つので影響しない）。
-        // ⚠小数点は変えない（数値の意味は不変）。P0 は PercentGroupSeparator を、通貨書式は CurrencyGroupSeparator を
-        //   別に読むので3つとも空にする。数値の**解析**は影響を受けない（データ読み込みは System.Text.Json＝不変文化）。
-        var noGrouping = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.CurrentCulture.Clone();
-        noGrouping.NumberFormat.NumberGroupSeparator = "";
-        noGrouping.NumberFormat.PercentGroupSeparator = "";
-        noGrouping.NumberFormat.CurrencyGroupSeparator = "";
-        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = noGrouping;   // 以後に作られるスレッドも含めて既定
-        System.Globalization.CultureInfo.CurrentCulture = noGrouping;                // 起動スレッド（＝UIスレッド）
+        // ⚠P0 は PercentGroupSeparator を、通貨書式は CurrencyGroupSeparator を別に読むので3つとも空にする。
+        //   小数点と負号も「.」「-」に固定する（小数点が「,」の地域でも同じ表示・戦闘の行の読み取りも「.」を前提にする）。書式の中身は Fmt.NumberCulture。
+        var numbers = Fmt.NumberCulture(System.Globalization.CultureInfo.CurrentCulture);
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = numbers;   // 以後に作られるスレッドも含めて既定
+        System.Globalization.CultureInfo.CurrentCulture = numbers;                // 起動スレッド（＝UIスレッド）
         for (int i = 0; i < args.Length; i++)
             if (args[i] == "--perf" && i + 1 < args.Length) PerfOut = args[i + 1];
             else if (args[i] == "--perf-ss" && i + 1 < args.Length) LandSS = double.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture);
