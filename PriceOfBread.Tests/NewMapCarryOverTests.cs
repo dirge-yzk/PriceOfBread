@@ -63,6 +63,19 @@ public class NewMapCarryOverTests
         Assert.Equal(1.0 + rho * (harvest - 1.0) + Math.Sqrt(1.0 - rho * rho) * eps, w.HarvestFactor, 12);
     }
 
+    [Fact]
+    public void 建国の国は_労働時間と賃金の保持と児童労働の法の染み具合を親から継ぐ()
+    {
+        var sim = World2("フランス", "オスマン"); var fr = sim.Nations[0].World;
+        fr.WomenRights = WomenRightsLaw.Property; fr.ChildLaborAllowed = false;
+        fr.WorkHoursValue = 11.5; fr.WomenWageRetention = 0.7; fr.ChildLaborLegal = 0.2;   // 途中の値＝法の両端（0 と 1）のどちらからも出ない
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.True(w.WomenPropertyLaw); Assert.False(w.ChildLaborAllowed);                // 前提：法そのものは継いでいる
+        Assert.Equal(11.5, w.WorkHoursValue);
+        Assert.Equal(0.7, w.WomenWageRetention);
+        Assert.Equal(0.2, w.ChildLaborLegal);
+    }
+
     [Theory]
     [InlineData(true)] [InlineData(false)]   // 段の 2 段目まで／1 財だけを選んだ形
     public void 建国の国は親の専売の選びを継ぎ_片方を変えても他方は動かない(bool byTier)

@@ -344,7 +344,8 @@ public sealed class World
         Tariff = src.Tariff; InterestRate = src.InterestRate; AdminSpending = src.AdminSpending;
         SetMilitarySpending(src.MilitarySpending, src.NavalSpendShare);   // SetMilitarySpending〔履歴 World.cs#68〕
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
-        SocialSecurity = src.SocialSecurity; WorkHoursValue = src.WorkHoursValue;
+        SocialSecurity = src.SocialSecurity;
+        WorkHoursValue = src.WorkHoursValue; WomenWageRetention = src.WomenWageRetention; ChildLaborLegal = src.ChildLaborLegal;   // 法が社会へ染みた度合い（労働時間・賃金の保持・児童労働）＝法と一緒に継ぐ
         Policy.CopyFrom(src.Policy);
         System.Array.Copy(src.StateMonopolyMargins, StateMonopolyMargins, StateMonopolyMargins.Length);   // 専売の選び（間接税の財）＝中身を写す（表を共有すると 2 国が同じ選びを書く）
         // LandTaxBasisPhi〔履歴 World.cs#70〕
