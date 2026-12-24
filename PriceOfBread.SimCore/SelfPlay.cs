@@ -495,6 +495,8 @@ public sealed class UtilityAgent : INationAgent
         }
         else if (w.GoverningParty == (int)Parliament.Party.Socialist)
             p.NationalizeRailways = p.NationalizeElectricity = true;
+        else if (w.NationalizedMask() != 0 && PolicyPreferences.NetSupport(w, PolicyAxis.Nationalization, false) > 0)
+            Parliament.TargetDemand(w, PolicyAxis.Nationalization, inc: false);   // 国有化を進める政体でも与党でもない国は、戻す側の支持が勝てば 1 つずつ戻す（議会と蜂起の要求と同じ順）
 
         {
             int immWant = (int)p.ImmigrationRestriction;
