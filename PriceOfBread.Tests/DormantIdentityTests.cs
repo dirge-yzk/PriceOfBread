@@ -183,23 +183,6 @@ public class DormantIdentityTests
         // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（12-15 (1903) で旗ごと消した・番人は FallAnchorCommonerMeanTests）
     ];
 
-    /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
-    private static readonly string[] DormantOneFields =
-    [
-    ];
-
-    [Fact]
-    public void scale型の休眠器は既定で1である()
-    {
-        var c = new Coefficients();
-        foreach (var name in DormantOneFields)
-        {
-            var f = typeof(Coefficients).GetField(name);
-            Assert.True(f is not null, $"休眠係数「{name}」が Coefficients に無い（改名したら本テストの表も直す）");
-            Assert.True(f!.FieldType != typeof(int) && UnitValues.TryToDouble(f.GetValue(c), out double d) && d == 1.0, $"scale型の休眠係数「{name}」の既定が1.0でない（点火したなら表から外す）");   // ★(250) 取り出しは橋の1本（double・専用の値型。int は従来どおり対象外）
-        }
-    }
-
     [Fact]
     public void 休眠フラグは既定でゼロである()
     {

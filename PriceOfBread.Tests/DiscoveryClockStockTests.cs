@@ -21,7 +21,7 @@ public class DiscoveryClockStockTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board());
+    private static readonly Lazy<MultiNationSim> BoardOn = new(() => SharedRunGuard.Register("DiscoveryClockStockTests.BoardOn", Board()));
 
     private static World Nation(MultiNationSim sim, string name)
         => sim.Nations.Find(n => n.World.SelfPower?.BaseName == name)?.World ?? throw new Xunit.Sdk.XunitException($"{name} が居ない");

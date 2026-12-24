@@ -20,7 +20,7 @@ public class OpeningSolveTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> On = new(() => Warm());
+    private static readonly Lazy<MultiNationSim> On = new(() => SharedRunGuard.Register("OpeningSolveTests.On", Warm()));
 
     /// <summary>試験が自分で書く在庫の目標（MarketFlow の式の写しではなく、係数と需要から直に）。</summary>
     private static double StockTarget(Coefficients c, Market m) => c.TargetStockBuffer * m.LastDemand;
