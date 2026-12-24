@@ -47,9 +47,7 @@ public static partial class Instruments
         a.HaveNet = true; a.Increasing = increasing ? 1 : 0;
         const PolicyAxis ax = PolicyAxis.Coercion;
         double sign = increasing ? 1 : -1;
-        var c = w.Coef;
-        double street = c.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(c.ParliamentStreetSupersede) : 1.0;
+        double street = PolicyPreferences.StreetWeight(w);
         a.Street = street;
         a.NetTrad = street * e.Power[0] * PolicyPreferences.Pref(ax, 0, e, w) * sign;
         a.NetModern = street * e.Power[1] * PolicyPreferences.Pref(ax, 1, e, w) * sign;

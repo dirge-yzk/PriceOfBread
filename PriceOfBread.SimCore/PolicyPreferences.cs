@@ -400,14 +400,18 @@ public static class PolicyPreferences
         return w.Coef.ParliamentLawWeight * sum;
     }
 
+    /// <summary>3 ブロックの街頭の力に掛ける重み。議会が動く政体では、同じ声の議席の分（ParliamentStreetSupersede）を外す。純支持・反対の力・内訳・法の画面・計器が読む 1 本。</summary>
+    internal static double StreetWeight(World w)
+        => w.ParliamentEnabled && HasLegislature(w.Polity) ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
+
     internal static double OpposingPower(World w, PolicyAxis a, bool increasing, in Profile e)
     {
         double sign = increasing ? 1 : -1;
-        double sum = 0;
+        double sum = 0, street = StreetWeight(w);
         for (int b = 0; b < BlocCount; b++)
         {
             double pr = Pref(a, b, e, w, increasing) * sign;
-            if (pr < 0) sum += e.Power[b] * -pr;
+            if (pr < 0) sum += street * e.Power[b] * -pr;
         }
         if (w.ParliamentEnabled && HasLegislature(w.Polity))
             for (int party = 0; party < BlocCount; party++)
@@ -442,9 +446,8 @@ public static class PolicyPreferences
         double sign = increasing ? 1 : -1;
         string[] blocNames = ["旧支配層", "近代エリート", "大衆"];
         var list = new List<(string, double)>(BlocCount + 3);
-        double streetB = w.Coef.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
-        for (int b = 0; b < BlocCount; b++) list.Add((blocNames[b], streetB * e.Power[b] * Pref(a, b, e, w, increasing) * sign));
+        double street = StreetWeight(w);
+        for (int b = 0; b < BlocCount; b++) list.Add((blocNames[b], street * e.Power[b] * Pref(a, b, e, w, increasing) * sign));
         if (w.ParliamentEnabled && HasLegislature(w.Polity))
         {
             string[] partyNames = ["議会・保守党", "議会・自由党", "議会・社会党"];
@@ -467,9 +470,7 @@ public static class PolicyPreferences
     internal static double NetSupport(World w, PolicyAxis a, bool increasing, in Profile e)
     {
         double sign = increasing ? 1 : -1;
-        double sum = 0;
-        double street = w.Coef.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
+        double sum = 0, street = StreetWeight(w);
         for (int b = 0; b < BlocCount; b++) sum += street * e.Power[b] * Pref(a, b, e, w, increasing) * sign;
         sum += ParliamentNet(w, a, sign, e);
         if (a is PolicyAxis.IncomeTax or PolicyAxis.PollTax or PolicyAxis.LandTax)
