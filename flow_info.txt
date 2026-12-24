@@ -1,0 +1,17 @@
+rc=1 sec=1239 head=925a755491b0c6ace30d72bfc3fc0077d5fe83ef coef=
+100
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19209	res/flow_b.txt
+6277883	res/flow_band.tsv
+3182022	res/flow_cls.tsv
+62454	res/flow_fac.tsv
+4972126	res/flow_fam.tsv
+197960	res/flow_fis.tsv
+562700	res/flow_good.tsv
+323	res/flow_info.txt
+3280304	res/flow_mr.tsv
+341891	res/flow_nat.tsv
