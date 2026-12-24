@@ -116,4 +116,15 @@ public class FxUnitCompareTests
         Assert.Equal(want, Quarters(k, false));
         Assert.Equal(want, Quarters(k, true));
     }
+
+    [Fact]
+    public void 計器の貿易の比は金建ての貿易を為替で割る()
+    {
+        var w = Board("イギリス", "フランス").Nations[0].World;
+        w.ExportsByGood = new double[Catalog.Goods.Length]; w.ImportsByGood = new double[Catalog.Goods.Length];
+        w.ExportsByGood[0] = 0.3 * w.NominalGdpPerMonth.Value;
+        w.ExchangeRate = 1.0; double one = Instruments.TradeToGdp(w);
+        Rel(0.3, one, 1e-9, "為替 1 の比");
+        w.ExchangeRate = 0.5; Rel(0.6, Instruments.TradeToGdp(w), 1e-9, "為替 0.5 の比");
+    }
 }
