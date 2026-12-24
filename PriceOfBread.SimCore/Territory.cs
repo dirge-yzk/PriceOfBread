@@ -224,6 +224,26 @@ public static class Territory
         Sovereign,
     }
 
+    /// <summary>建国の時：<paramref name="leaving"/> が建てる国と親の国で、中核の民族が同じか。植民地だけの独立は、札が宗主と同じでも中核は現地の住民＝違う。</summary>
+    internal static bool SameCoreOnFounding(World parent, IReadOnlyList<Region> leaving)
+        => leaving.Any(r => r.Tier != RegionTier.Colonial)
+           && Diplomacy.MajorityCultureReligion(leaving, null).culture is { Length: > 0 } c && c == Diplomacy.MajorityCultureReligion(parent).culture;
+
+    /// <summary>再併合の時：<paramref name="returning"/> の国と親の国で、中核の民族が同じか（<see cref="SameCoreOnFounding"/> の逆向き）。
+    /// 親に残った主流の札の人が中核でない側に寄っていれば、親の中核は出て行った側に在る＝同じと数える。</summary>
+    internal static bool SameCoreOnReturn(World parent, IReadOnlyList<Region> returning)
+    {
+        if (!returning.Any(r => r.TierInParent is { } t && t != RegionTier.Colonial)) return false;
+        if (Diplomacy.MajorityCultureReligion(returning, null).culture is not { Length: > 0 } c) return false;
+        string home = Diplomacy.MajorityCultureReligion(parent).culture;
+        if (c == home) return true;
+        double core = 0, other = 0;
+        foreach (var r in parent.Regions)
+            if (r.Tier != RegionTier.Colonial && r.Culture == home)
+                foreach (var p in r.Pops) { core += p.Size * p.CoreEthnicShare.Value; other += p.Size * (1.0 - p.CoreEthnicShare.Value); }
+        return core < other;
+    }
+
     internal static void Rehome(Region r, Rehoming how, bool sameCore = false)
     {
         // (2057) c302tx 州が移っても市場の月の帳（作った分・売れた量・輸入・輸出・不足・世帯の買い・前の在庫）は 0 に戻さない＝州と一緒に移る。
@@ -238,12 +258,12 @@ public static class Territory
                 r.TierInParent = null;
                 break;
             case Rehoming.Seceded:
-                foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
+                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
                 r.TierInParent = r.Tier;
                 r.AnnexBaggage = 0;
                 break;
             case Rehoming.Returned:
-                foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
+                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
                 if (r.TierInParent is { } tp) r.Tier = tp;
                 r.TierInParent = null;
                 break;

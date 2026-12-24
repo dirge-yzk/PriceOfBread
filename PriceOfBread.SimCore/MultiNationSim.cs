@@ -337,7 +337,8 @@ public sealed class MultiNationSim
 
         // ⚠格と支配度は独立が確定するまで動かさない（RegisterIndependence／内戦の白紙講和で本土へ）＝親が勝てば元の格のまま戻る。〔履歴 MultiNationSim.cs#32〕
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
-        foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded); }
+        bool sameCore = Territory.SameCoreOnFounding(pw, regs);
+        foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded, sameCore); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。
         World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut);
         // Count〔履歴 MultiNationSim.cs#34〕
@@ -993,7 +994,8 @@ public sealed class MultiNationSim
                 pp.BondHoldings = default;
             }
         // ★返還州の Id は親の中で最大＋1（Territory.Adopt）。〔履歴 MultiNationSim.cs#111〕
-        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore: annex && rebelP.Culture == parentP.Culture); if (!rebelWon && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
+        bool sameCore = annex ? rebelP.Culture == parentP.Culture : Territory.SameCoreOnReturn(pw, moving);
+        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore); if (!rebelWon && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
         if (pw.SecedingRegion is { } seat2 && (moving.Contains(seat2) || !Diplomacy.Wars.Exists(x => x.CivilWarParent == parentP))) pw.SecedingRegion = null;

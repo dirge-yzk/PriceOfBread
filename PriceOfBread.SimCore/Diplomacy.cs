@@ -726,7 +726,7 @@ public sealed class Diplomacy
                     SyncFleet(p, nw, c, denom, soldiersNow);   // SyncFleet〔履歴 Diplomacy.cs#111〕
                 }
             }
-            (p.Culture, p.Religion) = MajorityCultureReligion(nw, RegionPopsThisStep(nw));   // (1575) S05-070 州の人口の和は歩の中で 1 回（保護の和と同じ表）。 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
+            (p.Culture, p.Religion) = MajorityCultureReligion(nw.Regions, RegionPopsThisStep(nw));   // (1575) S05-070 州の人口の和は歩の中で 1 回（保護の和と同じ表）。 主流の文化＝中核の人の最も多い札・宗教＝人口の最も多い札（緊張の差分化に使う）
             SyncBasinPresence(p, nw, c);   // 03手順6：海盆別プレゼンス（D1＝レバーなし・交易シェアで自動）
             p.ArmySkillMul = Military.SkillCombatMultiplier(nw.ArmySkill, c);   // ArmySkillMul〔履歴 Diplomacy.cs#112〕
             p.NavySkillMul = Military.SkillCombatMultiplier(nw.NavySkill, c);
@@ -1016,38 +1016,41 @@ public sealed class Diplomacy
         return pop;
     }
 
-    internal static (string culture, string religion) MajorityCultureReligion(World w) => MajorityCultureReligion(w, null);
+    internal static (string culture, string religion) MajorityCultureReligion(World w) => MajorityCultureReligion(w.Regions, null);
 
-    /// <summary>(1575) S05-070 <paramref name="regionPop"/>＝州ごとの人口の和（w.Regions と同じ並び・null＝ここで数える）。</summary>
-    internal static (string culture, string religion) MajorityCultureReligion(World w, double[]? regionPop)
+    /// <summary>文化＝中核の人（人口×中核の割合）が最も多い札。中核の人が居なければ人口の最も多い札。宗教＝人口の最も多い札。
+    /// (1575) S05-070 <paramref name="regionPop"/>＝州ごとの人口の和（<paramref name="regions"/> と同じ並び・null＝ここで数える）。</summary>
+    internal static (string culture, string religion) MajorityCultureReligion(IReadOnlyList<Region> regions, double[]? regionPop)
     {
-        var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>();
+        var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>(); var kt = new Dictionary<string, double>();   // ct・rt＝人口、kt＝中核の人
+        static double CoreHeads(Region r) { double s = 0; foreach (var p in r.Pops) s += p.Size * p.CoreEthnicShare.Value; return s; }
         // (1694) c205fl 旗 ColonyLabelsFromData の焼き込み（行数はここで保つ＝この行より後の [CallerLineNumber] の鍵を動かさない）
-        for (int ri = 0; ri < w.Regions.Count; ri++)
+        for (int ri = 0; ri < regions.Count; ri++)
         {
-            var r = w.Regions[ri];
+            var r = regions[ri];
             if (r.Tier == RegionTier.Colonial) continue;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
             double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
             if (pop <= 0) continue;
-            if (r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
+            if (r.Culture.Length > 0) { ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop; kt[r.Culture] = kt.GetValueOrDefault(r.Culture) + CoreHeads(r); }
             if (r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
         }
         // (1290) c133mr 格の順＝本国格に札の付いた人口が無い札（文化と宗教は別々）だけ、植民地格の州で数える（首都の札へ逃がさない）
         if (ct.Count == 0 || rt.Count == 0)
         {
             bool needC = ct.Count == 0, needR = rt.Count == 0;
-            for (int ri = 0; ri < w.Regions.Count; ri++)
+            for (int ri = 0; ri < regions.Count; ri++)
             {
-                var r = w.Regions[ri];
+                var r = regions[ri];
                 if (r.Tier != RegionTier.Colonial) continue;
                 double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
                 if (pop <= 0) continue;
-                if (needC && r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
+                if (needC && r.Culture.Length > 0) { ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop; kt[r.Culture] = kt.GetValueOrDefault(r.Culture) + CoreHeads(r); }
                 if (needR && r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
             }
         }
         static string Best(Dictionary<string, double> t) { string b = ""; double bv = 0; foreach (var kv in t) if (kv.Value > bv) { bv = kv.Value; b = kv.Key; } return b; }
-        return (Best(ct), Best(rt));
+        string core = Best(kt);
+        return (core.Length > 0 ? core : Best(ct), Best(rt));
     }
 
     // 民族グループ（汎ナショナリズム＝同グループは親近・異グループは反目）。未登録ラベルはそれ自体を1グループ＝穏やかな反目。

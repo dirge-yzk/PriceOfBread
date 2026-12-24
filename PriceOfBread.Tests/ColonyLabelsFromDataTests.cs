@@ -112,6 +112,7 @@ public class ColonyLabelsFromDataTests
         var uk = Nation(sim, "イギリス");
         var core = uk.Regions.Single(r => r.Name == "中核ベンガル");
         core.Tier = RegionTier.Integrated;
+        foreach (var p in core.Pops) p.CoreEthnicShare = new Share(1.0);   // 文化の札は中核の人で数える＝中核でない住民（開幕の植民地）は統合格でも宗主の札を替えない
         Assert.Equal(("ベンガル", "ヒンドゥー教"), Diplomacy.MajorityCultureReligion(uk));
     }
 }
