@@ -429,7 +429,7 @@ internal static class PlayHarness
         sb.AppendLine();
         sb.AppendLine("---- 財政 ----");
         sb.AppendLine($"所得税 {w.TaxRate:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, w.Policy.IncomeTaxTarget)}　人頭税 {w.PollTax:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, w.Policy.PollTaxTarget)}　土地税 {w.LandTax:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, w.Policy.LandTaxTarget)}　累進 {w.ProgressiveTax:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, w.Policy.ProgressiveTaxTarget)}　専売の負担 {w.StateMonopolyBreadth:P0}（実効 {w.StateMonopolyBreadth * w.Coef.StateMonopolyMargin:P0}）");
-        sb.AppendLine($"関税 {w.Tariff:P0}{PlayText.TariffNote(w)}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
+        sb.AppendLine($"関税 {w.Tariff:P0}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
         // ★(410) 00-HARN の残り（プレイの報告 2-3）：教育費の目標は法と支配度を通った後の**実効**でしか国庫の購入にならない（Simulation の CompulsoryEduFunding・払い率を掛けた後の値）。
         //   目標を払っているつもりで実効 0 の国（Religious で教区学校への補助が無い・支配度が届かない）を報告で読めるようにする。
         {
@@ -449,7 +449,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayFacts.MilitaryAmountLine(Military.EnvelopeOf(w, coef), w.LastSoldierPayPerMonth.Value, w.FiscalFundingRatio.Value, w.SoldierSizeK(), w.LastMilitaryClaimPerMonth.Value));   // (2234) 枠・給与（兵 千人あたり）・装備の額
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
-            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
+            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
         }
 
         // ★(435) 収支の台帳は**開始からの累計**（区分ごと・収入が正・支出が負）。名乗りを付け、直近の 1 四半期の値を並べる（旧は累計を名乗らず、四半期の値は引き算で出すしかなかった）。

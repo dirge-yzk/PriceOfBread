@@ -58,7 +58,7 @@ public sealed partial class Coefficients
     public int EpidemicContagiousYears = 3;      // 発生後に感染源であり続ける年数（この間は他国へ伝染しうる）
     public double EpidemicTransmitChance = 0.35; // 完全接触（隣接の感染国）から1年で伝染する基礎確率
     public double EpidemicTransmitRange = 6000;  // 近接伝播が効く首都間距離（kmこれ以内で陸路接触・遠いほど弱い）
-    public double EpidemicTradeTransmit = 0.6;   // 交易/港の接触経路の重み（両国の交易開放度の積＝海路のコレラ。陸の近接と最大を取る）
+    public double EpidemicTradeTransmit = 0.6;   // 交易/港の接触経路の重み（海路のコレラ。陸の近接・交戦と最大を取る）
     public double EpidemicWarTransmit = 0.85;    // 戦争＝距離に依らない強制的な濃厚接触（軍営・前線・補給線・復員兵）＝最強の伝播経路（スペイン風邪1918型）
 
     // --- 需要の階層（エンゲルの法則）と固執資材（§C 恐慌の社会的増幅）---
@@ -79,8 +79,7 @@ public sealed partial class Coefficients
     public double MerchantMargin = 0.04;         // 小売・問屋の取り分（消費者の購入に上乗せ→商人の収入）
     public Share MerchantTradeMargin = new(0.05);    // 国際交易の仲介料率＝取扱高（輸入額＋輸出額）に掛かる手数料
     // === テーマJ（関税戦争・公害）===
-    public double TariffRetaliation = 0.5;       // 報復関税（tariff-no-strategic-retaliation）：相手の対自国関税の超過分に比例して自国関税目標を上げ/友好低関税国に下げる偏倚
-    public double TariffReactionMax = 0.25;      // 報復/相互低減で偏倚させ得る上限(±)
+    public double TariffRetaliation = 0.5;       // 相手の関税への応えの強さ（AI の決め）：相手の関税の平均の超過分に比例して自国の目標を上げ、同盟の相手より高い分だけ下げる（Diplomacy.TariffResponse）
 
     // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（物価1の時の額・自己費用の物価水準を掛けて課す。労働者の月収2〜3に対し約5〜7%＝重い）

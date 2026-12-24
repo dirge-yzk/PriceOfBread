@@ -25,7 +25,6 @@ public sealed class MultiNationSim
     private int _nextPowerId;   // 建国の国の採番：Diplomacy.Powers.Count は RemovePower 後に既存Idと衝突する（再併合で欠番が生まれても番号を再利用しない・単調増加）
 
     // 当ファイル固有の定数。
-    private const double DefaultTradeWeightBase = 0.15;              // 交易比重の基準値（初期国の基数・分離独立国の既定）
     private const double EpidemicTransmitSeverityFloor = 0.5;        // 国家間伝播で発症した疫病の重症度の下限（上限は+NextDouble()で1.5まで）
 
     /// <summary>
@@ -79,7 +78,7 @@ public sealed class MultiNationSim
                 // ⚠旧は手置きの数を入れていたが、最初の Diplomacy.Step が兵士POPから作り直すので、   **1783年の画面だけが別のスケール**を映していた。〔履歴 MultiNationSim.cs#9〕
                 Military = sim.World.SoldierSizeK() / _coef.SoldiersPerMilitary,
                 GdpPerMonth = sim.World.GdpPerMonth,
-                TradeWeight = DefaultTradeWeightBase,   // TradeWeight〔履歴 MultiNationSim.cs#10〕
+                // 開幕の交易比重の欄は消した〔履歴 MultiNationSim.cs#10〕
             };
             foreach (var (cname, cres, cpopK) in cfg.InitialColonies) power.ColonyList.Add(NewColony(cname, cres, cpopK));   // 名前＋固有資源＋人口規模＋座標（史実1780）。住民数は人口ウェイト×換算＝作成時の1か所（回1-1・col-01）
             sim.World.Diplomacy = Diplomacy;     // 読み取り用（植民地アクセス・交易）
@@ -98,7 +97,7 @@ public sealed class MultiNationSim
         var setup = WorldData.Setup();
         foreach (var t in setup.Targets)
         {
-            var p = new Power { Id = Diplomacy.Powers.Count, Name = t.Name, BaseName = t.Name, Military = t.Military, GdpPerMonth = new RealGdpPerMonth(0), TradeWeight = 0.0, RequiresQuinine = t.Quinine };
+            var p = new Power { Id = Diplomacy.Powers.Count, Name = t.Name, BaseName = t.Name, Military = t.Military, GdpPerMonth = new RealGdpPerMonth(0), RequiresQuinine = t.Quinine };
             foreach (var c in t.Colonies) p.ColonyList.Add(NewColony(c.Name, c.Resources, c.PopK));   // 熱帯(Quinine)標的は遠征の防護にキニーネが要る（RequiresQuinine・World.cs の遠征の買い）＝植民地の風土病の欄は (1167) で消した。〔履歴 MultiNationSim.cs#16〕
             Diplomacy.Powers.Add(p);
         }
@@ -407,7 +406,7 @@ public sealed class MultiNationSim
         {
             Id = _nextPowerId++, Name = name, BaseName = name, Nation = nw,   // Powers.Count でなく単調カウンタ＝ReabsorbNations の RemovePower で欠番が出ても既存Idと衝突しない
             Military = parentPower.Military * (parentPop > 1e-9 ? P / parentPop : 0),   // 初期表示値のみ（次の Diplomacy.Step が兵士POPから再導出＝実体は移転した兵士）
-            GdpPerMonth = nw.GdpPerMonth, TradeWeight = DefaultTradeWeightBase,
+            GdpPerMonth = nw.GdpPerMonth,
             Culture = reg.Culture, Religion = reg.Religion,   // 次の毎月同期まで州ラベルで代用
             // 史実の独立戦争は年単位（ギリシア1821-29・スペイン領アメリカ1810-25・ハンガリー1848-49・合衆国1861-65）。〔履歴 MultiNationSim.cs#45〕
             WarExhaustion = capitalRising ? parentPower.WarExhaustion : 0,
@@ -640,7 +639,10 @@ public sealed class MultiNationSim
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
+        bool quarterHead = Calendar.IsQuarterStartDay(_dayInQuarter);
+        if (quarterHead) Diplomacy.BeginTariffView();   // 相手の関税はどの国も動く前の値を読む（国の並び順に依らない）
         foreach (var sim in Nations) sim.StepDayOpen();
+        if (quarterHead) Diplomacy.EndTariffView();
         StageTimer.End(StageTimer.Open, tOpen);
         long tDaily = StageTimer.Begin();
         if (par)
@@ -664,7 +666,7 @@ public sealed class MultiNationSim
         {
             int monthIdx = Calendar.MonthIndexOfMonthEndDay(_dayInQuarter);   // 0 or 1（2＝四半期末は下の既存呼び出し）
             ProbeSnap();
-            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
+            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: monthIdx == 0); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
             ProbeDiff("国際市場(月)");
         }
         // 順序は変えない。〔履歴 MultiNationSim.cs#76〕
@@ -676,7 +678,6 @@ public sealed class MultiNationSim
             NationalScore.StepStandingAll(Nations.ConvertAll(n => n.World));   // 外交(ComputeRanks)より前〔履歴 MultiNationSim.cs#77〕
             // StepSecurityThreat〔履歴 MultiNationSim.cs#78〕
             StepSecurityThreat();   // StepSecurityThreat〔履歴 MultiNationSim.cs#79〕
-            UpdateTradeWeights(); ProbeDiff("交易比重");                // 交易比重を貿易取扱高のシェア（LastExportValue+LastImportValue の EMA）から四半期同期
             if (!DiplomacyFrozen)
             {
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
@@ -685,7 +686,7 @@ public sealed class MultiNationSim
                 RewirePorts();   // 講和の割譲の直後＝この下の運河と清算が、動いた後の地図を読む（外交を止めた助走では地図は動かない）
             }
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 運河：各国の資本家が建設（§B）
-            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
+            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕
@@ -1086,7 +1087,7 @@ public sealed class MultiNationSim
                 p.BondHoldings += y * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : p.Size / size);
     }
 
-    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
+    // 疫病の国家間伝播（B-4）：年の頭の感染国（EpidemicActiveYears>0・docs/分野の参照表.md の決まり 5＝同じ年に飛び火でうつった国はその年は感染源にならず、連鎖は翌年から）から、近接（首都距離＝陸路）と海路（港の接触・国の組に依らない重み）で、未感染国へ年次で飛び火。
     // 受け手が過密ほど定着しやすい。決定論は受け手の専用 EpidemicRng（各国独立＝盤面非依存）。死亡・感染窓は World.TriggerEpidemic に集約。単一国較正は MultiNationSim を使わず＝非走行で無影響。
     private int _lastEpiYear = int.MinValue;
     private void StepEpidemicTransmission()
@@ -1107,7 +1108,7 @@ public sealed class MultiNationSim
                 if (!src[j]) continue;   // 年の頭の感染源でない
                 double km = Geo.DistanceKm(w.Latitude, w.Longitude, m.Latitude, m.Longitude);
                 double proximity = PoliticalQuantities.Clamp01(1.0 - km / _coef.EpidemicTransmitRange);   // 陸路＝近いほど強い〔履歴 MultiNationSim.cs#118〕
-                double trade = _coef.EpidemicTradeTransmit * w.ExternalTradeAccess() * m.ExternalTradeAccess();   // 海路＝両国が交易に開かれているほど（港経由のコレラ）
+                double trade = _coef.EpidemicTradeTransmit;   // 海路＝港を経たコレラの型。第三国との戦争では変わらない（直の交戦は下の war で別に読む＝docs/分野の参照表.md の自然←戦争）
                 // 戦争＝距離に依らない強制的な濃厚接触（軍営・前線・補給線・復員兵）＝最強の伝播経路（スペイン風邪1918型）。
                 double war = w.SelfPower is { } sp && m.SelfPower is { } mp && Diplomacy.IsAtWar(sp, mp) ? _coef.EpidemicWarTransmit : 0;
                 exposure = Math.Max(exposure, Math.Max(Math.Max(proximity, trade), war));   // 最も近い/繋がった/交戦中の感染国からの曝露
@@ -1292,25 +1293,18 @@ public sealed class MultiNationSim
         Cost[CostLedger.ThreatReachPairs] += pairs;   // 計算量の台帳（診断）：脅威の届き方の組（安全保障の不安＝四半期1回・同盟の組を除く）
     }
 
-    // 交易比重（TradeWeight）を貿易取扱高のシェアから四半期同期（A-中6 で GDP シェアから置き換え＝下の注記）。〔履歴 MultiNationSim.cs#146〕
-    private void UpdateTradeWeights()
+    /// <summary>貿易取扱高（金建て・輸出＋輸入）の平滑。清算のたび（月 1 回）に呼ぶ＝四半期の 3 回の清算が同じ重みで入る。率は四半期の宣言を月へ換算する。</summary>
+    private void SmoothTradeValues()
     {
-        double total = 0; int count = 0;
-        foreach (var p in Diplomacy.Powers)
-            if (p.Nation is { } nw)
-            {
-                double v = Math.Max(0, nw.LastExportValue) + Math.Max(0, nw.LastImportValue);
-                nw.TradeValueSmoothed = PoliticalQuantities.Toward(nw.TradeValueSmoothed, v, _coef.TradeValueSmoothing);   // 数期平滑＝単四半期の交戦/封鎖スパイクで比重が跳ねない
-                total += nw.TradeValueSmoothed; count++;
-            }
-        if (total <= 1e-9 || count == 0) return;
-        foreach (var p in Diplomacy.Powers)
+        var k = Calendar.FractionPerQuarterToPerMonth(_coef.TradeValueSmoothing);
+        foreach (var n in Nations)
         {
-            if (p.Nation is not { } nw) continue;   // 抽象標的＝TradeWeight=0 のまま
-            double relative = (nw.TradeValueSmoothed / total) * count;   // 世界平均を1に正規化した相対取扱高シェア
-            p.TradeWeight = _coef.TradeWeightBase + _coef.TradeWeightGdpSlope * relative;   // 貿易の大きい国ほど交易比重が増す（交戦で相手が失う割合・国際価格形成の重み）
+            var w = n.World;
+            w.TradeValueSmoothed = PoliticalQuantities.Toward(w.TradeValueSmoothed, Math.Max(0, w.LastExportValue) + Math.Max(0, w.LastImportValue), k);
         }
     }
+
+    // 交易比重（取扱高のシェアを 0.15＋0.10×相対へ直した写し）は読み手が居なくなったので消した。関税の応えは取扱高の平滑を直に重みに使う。〔履歴 MultiNationSim.cs#146〕
 
     // 世界プール＝ゲーム外から人と持参金が湧く経路は削除）。〔履歴 MultiNationSim.cs#147〕
     internal void StepAssimilation()   // StepAssimilation〔履歴 MultiNationSim.cs#148〕
