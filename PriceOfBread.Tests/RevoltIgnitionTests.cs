@@ -856,6 +856,19 @@ public class RevoltIgnitionTests
         var (simZ, _, payerZ) = 武装する運動(enabled: 0);
         EconomyStep.Run(simZ.World.Region, simZ.World.Coef, 1.0, null, simZ.World);
         Assert.True(payer.PaidPerMonth.Value > payerZ.PaidPerMonth.Value, $"参加者の支払い {payer.PaidPerMonth:F3} に武器代が載っていない（旗 0 の盤面 {payerZ.PaidPerMonth:F3}）");
+        // (2255) 0 の 214：〈大きい〉でなく量で見る＝支払いの差が Σ 買った量×清算の値段と相対 1e-9 で合う。弾薬と馬（摩耗 1＝武器庫に残らない財）は買った量が読めない＝この対だけ全ての軍需の財の摩耗を 0.5 に置き（旗 1 も旗 0 も同じ）、
+        // 買った量を武器庫の中身（空から 1 か月＝買った量そのもの）で数える。清算の値段は月の初めの市場の値段（Run で動かない）。参加者に請求しない・別の額を請求すると赤。
+        void Tune(Coefficients cc) { cc.MilitaryWearRatesPerMonth = System.Linq.Enumerable.Repeat(0.5, cc.MilitaryGoods.Length).ToArray(); }
+        var (simP, fP, payerP) = 武装する運動(enabled: 1, tune: Tune);
+        var (simQ, _, payerQ) = 武装する運動(enabled: 0, tune: Tune);
+        var rP = simP.World.Region;
+        var priceP = rP.Markets.Select(m => m.Price).ToArray();
+        EconomyStep.Run(rP, simP.World.Coef, 1.0, null, simP.World);
+        EconomyStep.Run(simQ.World.Region, simQ.World.Coef, 1.0, null, simQ.World);
+        double expect = 0;
+        foreach (var (g, qty) in fP.ArmsStock!) { Assert.Equal(priceP[g], rP.Markets[g].Price); expect += qty * priceP[g]; }
+        double diff = payerP.PaidPerMonth.Value - payerQ.PaidPerMonth.Value;
+        Assert.True(expect > 0 && Math.Abs(diff - expect) <= 1e-9 * expect, $"参加者の支払いの差 {diff:F9} が Σ 買った量×清算の値段 {expect:F9} と合わない（参加者 {payerP.PaidPerMonth:F3}・旗 0 の盤面 {payerQ.PaidPerMonth:F3}）");
         Assert.True(r.Markets[rifle].LastSold > 0, "小銃が売れていない（売り手に届いていない）");
         Assert.NotNull(f.ArmsStock);
         Assert.True(f.ArmsStock![rifle] > 0, "武器庫に小銃が積まれていない");
