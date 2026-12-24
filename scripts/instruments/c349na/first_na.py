@@ -1,6 +1,6 @@
 """(2253) c349na 新兵器 6 財の〈世界で最初の年と国〉と、この線の止める線 ①②④ を読む（事前登録 [6][7]・腕の前に固定）。
 使い方：python -I -X utf8 first_na.py <生のフォルダ> 1,2,…   読む表＝disc_s・region_s（必ず）と fm_s（在れば陸の力。無い時は〈?〉と書き、〈陸の力 0〉は数えない）。
-港の有無＝州の表の持ち主×この木の landmass.json の coastal。年は disc_s の year の列（四半期の後の年）。"""
+港の有無＝州の表の持ち主×エンジンの IsPort と同じ出どころ（国の州＝world.json の coastal・昇格した植民地＝landmass.json の coastal）。年は disc_s の year の列（四半期の後の年）。"""
 import collections, json, os, sys
 D, SEEDS = sys.argv[1], sys.argv[2].split(',')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +9,7 @@ EARLY = {'装甲艦': 1829, '機関銃': 1854, '弩級戦艦': 1876, '戦車': 1
 NINE = {'清', 'イギリス', 'フランス', 'プロイセン', 'オーストリア', 'ロシア', 'アメリカ', '日本', 'オスマン'}
 WIN = 80   # 止める線 ② の窓（四半期）
 COAST = {x['name']: x.get('coastal', True) for x in json.load(open(HERE + '/../../../PriceOfBread.SimCore/landmass.json', encoding='utf-8'))}
+COAST.update((x['city'], x.get('coastal', False)) for n in json.load(open(HERE + '/../../../PriceOfBread.SimCore/world.json', encoding='utf-8'))['nations'] for x in n.get('provinces') or [])   # Simulation.cs の IsPort = p.Coastal
 def table(p):
     with open(p, encoding='utf-8') as f:
         h = {k: i for i, k in enumerate(f.readline().rstrip('\n').split('\t'))}; n = len(h)
