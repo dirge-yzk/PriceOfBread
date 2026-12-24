@@ -77,6 +77,15 @@ public class NewMapCarryOverTests
     }
 
     [Theory]
+    [InlineData(0)] [InlineData(2)]
+    public void 建国の国は親の疫病の流行の残りの年を継ぐ(int years)
+    {
+        var sim = World2("フランス", "オスマン"); var fr = sim.Nations[0].World;
+        fr.EpidemicActiveYears = years;
+        Assert.Equal(years, Secede(sim, fr, "リヨン").World.EpidemicActiveYears);
+    }
+
+    [Theory]
     [InlineData(true)] [InlineData(false)]   // 段の 2 段目まで／1 財だけを選んだ形
     public void 建国の国は親の専売の選びを継ぎ_片方を変えても他方は動かない(bool byTier)
     {

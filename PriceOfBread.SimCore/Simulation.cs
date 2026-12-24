@@ -34,11 +34,12 @@ public sealed class Simulation
     private int _dayInQuarter;           // 三層時計の日カウンタ（0..89）。StepDay が進め、月/四半期の境界で決算・戦略を発火
     private int _lastHarvestYear = -1;   // 豊作/不作を年1回ロールするための前回年
     private double _prevHarvestFactor = 1.0;   // 前年の収穫（遅れの項）。初期1.0で1年目はε主導＝平年基準
-    /// <summary>建国の国が親の暦（日の通し番号・年に 1 回の引きの覚え）と今年の豊凶（国の収穫・緯度帯の天候・前の年の収穫の項）を継ぐ。呼び手＝MultiNationSim.SpawnNation。</summary>
+    /// <summary>建国の国が親の暦（日の通し番号・年に 1 回の引きの覚え）と今年の引きの結果（国の収穫・緯度帯の天候・前の年の収穫の項・疫病の流行の残り）を継ぐ。呼び手＝MultiNationSim.SpawnNation。</summary>
     internal void InheritCalendar(Simulation parent)
     {
         World.Tick = parent.World.Tick; World.HarvestFactor = parent.World.HarvestFactor; World.WeatherBandFactor = parent.World.WeatherBandFactor;
         _lastHarvestYear = parent._lastHarvestYear; _prevHarvestFactor = parent._prevHarvestFactor;
+        World.EpidemicActiveYears = parent.World.EpidemicActiveYears;   // 流行中の土地と住民のまま＝感染源に数え、同じ流行をもう一度うつされない
     }
 
     // 収穫ショックの分布：HarvestSkew（既定 0.3）＝0 で対称一様、>0 で左裾の重い負歪み。
