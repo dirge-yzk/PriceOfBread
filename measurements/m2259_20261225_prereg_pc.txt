@@ -1,0 +1,47 @@
+(2259) 線 c350pc：一掃の名簿 475（PowerCenter＝権力の中心の影の計器）を消す。恒等の線（key=pc）。基線 m2256（木 35d843d6d・main の頭 e66730f09）。
+裁定：台帳 A134（本体の読み手が無い・作り直しは ver2.0 の後）・A067（名簿 1 本）。決めと名乗りは全て〈AI の推奨・確認待ち〉。
+
+[1] 型と予言
+- 恒等。SimCore の状態に触れる行は 0。予言：腕 Z で成績表と .cost が全行一致し、違いは center_s の 10 本（center_s1〜10.tsv）が消える事だけ。
+- 計器の表の鍵（[CallerLineNumber]）：消すのは Instruments.cs の 1 行（呼び口）と 1 行（閉じ口）。Instruments.cs の行は動かさず、その行を空にせず注の行へ置き換えず、行ごと消す形になる＝
+  Instruments.cs の 1694 行より後ろの行番号が 1 つ、1837 行より後ろがもう 1 つずれる。ずれて鍵が変わる表は腕 Z で見える（既知の揺れとして扱う・予言：flow_s などの行番号の列は
+  動かない＝呼び口が [CallerLineNumber] を受ける口の行ではなく、Quarter の中の通常の呼びなので）。ずれた表が出たら宣言の追記を合流へ申し送る。
+
+[2] 消す物と残す物（origin/main e66730f09 の git grep の結果）
+消す：
+- PriceOfBread.SimCore/PowerCenter.cs（102 行・internal static class PowerCenter）。読み手：InstrumentsCenter.cs:63・:69・:107・:123〜129 と試験 PowerCenterTests・ExternalPressureRemovalTests:108 だけ。
+- PriceOfBread.SimCore/Instruments/InstrumentsCenter.cs（153 行・CenterFold・CenterClose・CenterWorkCount・CenterSinks・CenterHeaderText・SuffrageStep）。
+  呼び口：Instruments.cs:1694（CenterFold）・:1837（CenterClose）。CenterWorkCount・CenterHeaderText の読み手は PowerCenterTests だけ。SuffrageStep の読み手は同じファイルだけ。
+- InstrumentsTg.cs:82 の Cede の並びの Wants("center_s") の 1 語だけ（Cede の旗はほかの表が使うので残す）。
+- 試験：PowerCenterTests.cs（丸ごと・8 本）・ExternalPressureRemovalTests.T3（center_s を読む 1 本）・InstrumentHookClosureTests:183 の Cede/Center の 1 行と :210 の束の字の center_s。
+- 台本：scripts/instruments/c104cp/an3_cp.py（center_s を読むだけの解析・読み手無し）。scripts/instruments/r1388/sec_read.py は center_s を〔あれば〕読む形なので触らない（表が無ければ飛ぶ）。
+残す：
+- BudgetLaw（Policy.cs:19）・InterestGroups.FranchiseVoice（Fiscal・InstrumentsLandsale などが読む）・Diplomacy.ProjectionBypass・FrontPush・Ideologies.Soldiers（Politics.cs:1030 が読む）・
+  Ideologies.DefectionShare（Politics.cs:1034）・PoliticalQuantities.MilitaryPush・DriftedPolityCoord・PowerAffinity.PolityFromShares・Politics.UnionLegality・IsMassPop・MeasureMobilization（本体）。
+- 履歴 docs/history/PowerCenter.cs.md・InstrumentsCenter.cs.md・過去の measurements（読み手の無い記録）。
+- World.cs:296 の注の〈計器 InstrumentsCenter〉の字（挙動 fm の持ち物・合流で 1 語直す）。
+読み手の grep（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・POB_COEF・SaveGame）：PowerCenter・CenterFold・InstrumentsCenter・center_s は上の物だけ。Coefficients・POB_COEF・SaveGame に名は無い。
+消した後の孤児：Ideologies・Politics などの関数に孤児は出ない（上の残す物は本体の読み手が別に在る）。消した後にもう 1 度 grep して在れば報告へ書く。
+他の線との重なり：なし（持ち主は PowerCenter.cs・InstrumentsCenter.cs の 2 本。Instruments.cs・InstrumentsTg.cs・各試験は自分の行だけ）。
+
+[3] 足す試験・突然変異・件数の予言
+- RetiredNameRosterTests.Roster に DeletedPc2259（\b(PowerCenter|CenterFold|CenterClose)\b）を足す（Allowed は足さない＝SimCore・Runner・App・Display に 0 行）。
+  突然変異：SimCore に空の internal static class PowerCenter {} を足す→廃止した名を読む行の数の試験が赤。
+- InstrumentHookClosureTests に Cede/Crownpc（crownpc_s だけを選んで全表の走りとバイト一致）を足す。突然変異：Tg.Cede の並びから crownpc_s も消す→この行が赤。
+- ExternalPressureRemovalTests.T3 が守っていた性質（改革派の力に外圧の倍が残らない）は、同じファイルの T1（MeasureMobilization の改革派の力を手の和×hope と全ビットで比べる）が見る＝書き直しは要らない。
+- 試験の数の予言：Tests 4328 → 4319（PowerCenterTests −8・T3 −1・Cede/Center −1・Cede/Crownpc +1）・Tests.Ui 434 のまま・FullLength 6 のまま。
+- 試験の書き換えは README ★(743) ①〜④（旧の経路だけの試験の削除・消す欄を名指す前提の削除）の範囲だけ。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+- 宣言：center_s の 10 本が消える事（表が減る宣言）。ほかの違いは 0 の見込み。
+
+[5] 採否
+- 腕 Z が〈判定: 恒等〉（違いが宣言どおり）なら採る。ident も腕 B も成績表の腕もこの線では回さない。フルスイートは最後の木で 1 回。
+
+[6] 結果（木 = 本コミットの 1 つ前の頭）
+- 作った物：事前登録（本ファイル）・名簿の番人 DeletedPc2259（RetiredNameRosterTests.cs:132）・InstrumentHookClosureTests の Cede/Crownpc（:183）。
+- 消した物：PowerCenter.cs・InstrumentsCenter.cs・PowerCenterTests.cs（8 本）・ExternalPressureRemovalTests.T3・Cede/Center の行・Tg.Cede の center_s の 1 語・scripts/instruments/c104cp/an3_cp.py。
+  Instruments.cs の呼び口と閉じ口の 2 行は行数を保つ注に置き換えた（[CallerLineNumber] の鍵がずれない形・予言の〈行がずれる〉は外れ＝ずれない）。
+- 突然変異：空の PowerCenter 型を足す→名簿の試験が赤／Tg.Cede から crownpc_s を消す→Cede/Crownpc が赤（どちらも 2 件だけ赤・戻して緑）。
+- 試験：Tests 4319（予言どおり −9）＋Tests.Ui 434＋FullLength 6・全て緑・スキップ 4（前と同じ）。フルスイート SKIPINS=1・作業フォルダ D:/PoB_work/c350pc_work/suite。
+- 孤児：消した後に新しい孤児なし（Ideologies.Soldiers・FranchiseVoice などは本体の読み手が別に在る）。
