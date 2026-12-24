@@ -73,7 +73,7 @@ public class RealPayTests
         Near(w.LastPensionCostPerMonth.Value, penShown, "予算表の年金");
     }
 
-    // ===== 技師の招聘 =====
+    // ===== 技師の招聘・港 =====
 
     static MultiNationSim Board(params string[] names)
     {
@@ -114,5 +114,29 @@ public class RealPayTests
         Close(one.Heads, both.Heads, "物価と予算を倍にした人数");
         Close(2.0, both.Paid, "物価と予算を倍にした払い");
         Close(0.5 * one.Heads, priceOnly.Heads, "物価だけを倍にした人数");
+    }
+
+    /// <summary>投資家の貯蓄と物価が同じ倍率で動いても、港の建つ量は同じ。動くお金は倍率どおり（保存は ConservationTests の港の試験が見る）。⚠突然変異「単価に物価を掛けない」で赤。</summary>
+    [Fact]
+    public void 港の建つ量は物価に依らない()
+    {
+        (double Built, double Invest) Run(double price)
+        {
+            var sim = Board("イギリス"); var w = sim.Nations[0].World;
+            w.Discovered[Discovery.SteamRow] = true; w.CostPriceLevel = price;
+            foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;
+            var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
+            port.LastTradeThrottle = 0; port.LastPortThroughput = 0; w.FiscalFundingRatio = new Share(1.0); w.FiscalCapacityPerMonth = new MoneyPerMonth(0);   // 払い手は投資家だけ
+            var investor = port.Pops[port.InvestorPopIndex];
+            investor.SetSavings(1e6 * price);
+            double start = sim.Coef.PortDecay.Remaining(port.PortCapacity);
+            Invoke(sim, "StepPorts");
+            return (port.PortCapacity - start, 1e6 * price * sim.Coef.PortInvestFrac.Value);
+        }
+        var one = Run(1.0); var two = Run(2.0); var half = Run(0.5);
+        Assert.True(one.Built > 0, "前提が崩れた：港が建たない");
+        Near(one.Invest / 40.0, one.Built, "物価 1 の建つ量（投資÷単価 40）");
+        Near(one.Built, two.Built, "物価 2 倍の建つ量");
+        Near(one.Built, half.Built, "物価半分の建つ量");
     }
 }
