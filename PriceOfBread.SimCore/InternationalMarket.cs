@@ -105,12 +105,12 @@ public sealed partial class InternationalMarket
         if (to.Count == 0)
         {
             if (r is null) return 0;
-            stateCut = 0; wt = null;
+            wt = null;   // (2248) 国の取り分 stateCut は残す＝国が全部持つ工場だけの州の代金は国庫へ。商人（居なければ州の人）へは残りだけ
             if (r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
             {
                 bool merchantEmpty = !(r.Pops[r.MerchantPopIndex].Size > 1e-9);
                 bool clearing = from.W is null && from.Pops is null;
-                if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount);
+                if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount - stateCut);
                 if (!merchantEmpty || !clearing || minted) to.Add(r.Pops[r.MerchantPopIndex]);
                 else to.AddRange(r.Pops);
             }
