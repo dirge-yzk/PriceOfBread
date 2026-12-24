@@ -9,8 +9,8 @@ public static partial class Instruments
     /// <summary>財×月の 1 件の数（額）。列の順は MrSplit の o と同じ。</summary>
     internal const string MrCols = "cargo\tnow\tkou\totsu\totsuAll\tnowOver\tnowShort\tkouOver\tkouShort\tnowOverAll\tnowShortAll\tkouOverAll\tkouShortAll\tnowXCargo\tkouXCargo\totsuXCargo\tsales\tleak";
     internal const int MrN = 18;
-    const string MrExtra = "zeroNoMaker\tzeroIdle\tkouBelow\tholdExcess\tholdNeg\tunseen\tstock\thold\tholdAll\tevents\tinflow\tinflowMiss\treserve\tnowOverM\tnowShortM\tkouOverM\tkouShortM\tnowOverMAll\tnowShortMAll\tkouOverMAll\tkouShortMAll";
-    const int MrX = 21;
+    const string MrExtra = "zeroNoMaker\tzeroIdle\tkouBelow\tholdExcess\tholdNeg\tunseen\tstock\thold\tholdAll\tevents\tinflow\tinflowMiss\treserve\tnowOverM\tnowShortM\tkouOverM\tkouShortM\tnowOverMAll\tnowShortMAll\tkouOverMAll\tkouShortMAll\tpaid\texpSales\texpOwn\tprocSales\tprocOwn\tmintSales\tmintOwn\texitPaid\tnoMerchant\tholdGap";
+    const int MrX = 31;
     static bool MrOn => Wants("mr_s");   // 起動時に固めない＝試験の中で表の選びを替えても入口が閉じる（OpenStoresAreExactlyTheNamedOnes）
     static bool MrTraceOn => TablesSel is not null && TablesSel.Contains("mrraw_s");
     static readonly string[] MrBands = ["荷なし", "0-0.1", "0.1-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1未満", "作らず", "荷も産も0"];
@@ -108,6 +108,7 @@ public static partial class Instruments
             if (MrSkip(gd)) continue;
             int g = gd.Id; var m = r.Markets[g]; double s0 = a.S[g], av = s0 + made[g], h0 = av > 0 ? a.H0[g] / av : 0, h1 = av > 0 ? a.H1[g] / av : 0, end = m.Stock, p = price[g];
             double iq = m.PrevImport + m.LastImport;
+            if (!mer) v[MrN + 29] += revenue[g] * fx;
             if (mer)
             {
                 MrSplit(o, revenue[g], iq, act[g], made[g], p, makers[g], h0, h1);
@@ -126,7 +127,7 @@ public static partial class Instruments
         if (mer) MrDiff(v, MrN + 13, mNow, mKou, mA, mB);
     }
     /// <summary>州と州の取引 1 件（在庫を書いた後に呼ぶ）：売り手は同じ比で減り、買い手に着いた荷は商人の物。</summary>
-    internal static void MrDeal(World ws, Region seller, World wb, Region buyer, int g, double q) { MrOutflow(ws, seller, g, q); MrArrive(wb, buyer, g, q); }
+    internal static void MrDeal(World ws, Region seller, World wb, Region buyer, int g, double q) { MrOutflow(ws, seller, g, q, 0); MrArrive(wb, buyer, g, q); }
     internal static void MrArrive(World w, Region r, int g, double q, bool reserve = false)
     {
         if (!MrOn || w.WarmupFrozen || !MrAccs.TryGetValue(r, out var a) || r.GoodOf(g) is not { } gd || MrSkip(gd)) return;
@@ -134,11 +135,18 @@ public static partial class Instruments
         double was = a.H0[g]; a.H0[g] += q; a.H1[g] += q; a.S[g] = s; a.In[g] += a.H0[g] - was; if (reserve) a.V[MrN + 12] += q * r.Markets[g].Price * w.FxRate; MrTr(a, w, r, "in", g, e, s, q);
     }
     /// <summary>在庫から出た（輸出・造幣の買い・国や船の買い）。月の流れの中は、締めの MrSales がまとめて同じ比で引くので何もしない。</summary>
-    internal static void MrOutflow(World w, Region r, int g, double q)
+    internal static void MrOutflow(World w, Region r, int g, double q, int kind)
     {
         if (!MrOn || w.WarmupFrozen || !MrAccs.TryGetValue(r, out var a) || a.InRun || r.GoodOf(g) is not { } gd || MrSkip(gd)) return;
         double e = a.S[g], s = r.Markets[g].Stock; if (System.Math.Abs(e - s - q) > 1e-9 * (System.Math.Abs(e) + q)) a.V[MrN + 5] += System.Math.Abs(e - s - q) * r.Markets[g].Price * w.FxRate;
+        double ov = q * r.Markets[g].Price * w.FxRate; a.V[MrN + 22 + 2 * kind] += ov; if (e > 0) a.V[MrN + 23 + 2 * kind] += ov * a.H0[g] / e;   // kind：0 州の外・1 国と船の買い・2 造幣
         MrDown(a, g, s); MrTr(a, w, r, "out", g, e, s, q);
+    }
+    /// <summary>実際に商人へ渡った額（国内の売り上げの分け・exit＝州の外と国と船と造幣へ売れた分）。式でなく本体が動かした額を足す。</summary>
+    internal static void MrPaid(World w, Region r, int g, double x, bool exit = false)
+    {
+        if (!MrOn || w.WarmupFrozen || !MrAccs.TryGetValue(r, out var a) || r.GoodOf(g) is not { } gd || MrSkip(gd)) return;
+        a.V[MrN + (exit ? 28 : 21)] += x * w.FxRate;
     }
     static void MrFold(Sink sk, ulong seed, World w)
     {

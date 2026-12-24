@@ -2064,7 +2064,7 @@ public static class EconomyStep
                 // 輸入代金を払う捌き手の商人が、その在庫を国内で売った代金を受け取る。〔履歴 EconomyStep.cs#324〕
                 double importValue = (region.Markets[gi].PrevImport + region.Markets[gi].LastImport) * clearPrice[gi];   // 商人（輸入の捌き手）が受け取れる上限
                 double merchantCut = Math.Min(revenue[gi] - domesticValue, importValue);
-                if (merchantCut > Eps) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(merchantCut); revenue[gi] -= merchantCut; }
+                if (merchantCut > Eps) { if (insOn) Instruments.MrPaid(world!, region, gi, merchantCut); region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(merchantCut); revenue[gi] -= merchantCut; }
             }
 
         // 世界の無い試験（world=null）は 1＝満額。〔履歴 EconomyStep.cs#325〕
@@ -2201,7 +2201,7 @@ public static class EconomyStep
             if (!SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) || revenue[gi] <= 0) continue;
             var gd0 = region.GoodOf(gi);
             if (gd0 is null) continue;
-            if (region.MerchantPopIndex >= 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(revenue[gi]);
+            if (insOn && region.MerchantPopIndex >= 0) Instruments.MrPaid(world!, region, gi, revenue[gi]); if (region.MerchantPopIndex >= 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(revenue[gi]);
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(revenue[gi] * (p.Size / totalPop));
         }
 
