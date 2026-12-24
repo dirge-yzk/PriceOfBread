@@ -391,4 +391,67 @@ public class ViewReattachSaveTests
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"new GameViewModel\(sim, newIndex, GoToTitle, LoadQuick, old\)").Count);
         Assert.DoesNotContain("new GameViewModel(sim, newIndex, GoToTitle, LoadQuick)", src);
     }
+
+    // ==== 窓の続き・セーブ・付け直し（答えていない待ちが黙って消えない） ====
+    private static (Board B, GameViewModel Vm, World W, Power Me, Power Fr, Power Third) PlayerBoard()
+    {
+        var b = MakeBoard();
+        var w = b.Sim.Nations[0].World; var me = w.SelfPower!;
+        me.IsPlayer = true;
+        foreach (var p in b.Sim.Diplomacy.Powers) if (p != me) b.Sim.Diplomacy.SeedTension(me, p, 0);   // 緊張の窓を混ぜない
+        return (b, new GameViewModel(b.Sim, 0), w, me, b.Sim.Nations[1].World.SelfPower!, b.Sim.Nations[b.Appended].World.SelfPower!);
+    }
+    private static ElectionEvent Writ() => new() { AgendaIdeologies = [0, 1], AgendaAxes = [PolicyAxis.Suffrage, PolicyAxis.Censorship], AgendaIncrease = [true, true], AgendaLabels = ["自由主義：参政権", "保守主義：報道"] };
+    private static void Detect(GameViewModel vm) => typeof(GameViewModel).GetMethod("DetectDiplomacyPopups", NP)!.Invoke(vm, []);
+    private static void DetectEvents(GameViewModel vm) => typeof(GameViewModel).GetMethod("DetectEvents", NP)!.Invoke(vm, []);
+
+    [Fact]
+    public void Windows_SameQuarter_AllWaitsAreShownOneAfterAnother()
+    {
+        var (_, vm, w, me, fr, third) = PlayerBoard();
+        try
+        {
+            me.PendingWar = fr; me.PendingCallsToArms = [(fr, third, 0), (third, fr, 0)]; w.PendingElection = Writ();
+            DetectEvents(vm);   // 比べる前回値の無い最初の四半期でも出る
+            Assert.True(vm.WarPopupOpen); Assert.False(vm.CallToArmsOpen); Assert.False(vm.ElectionPopupOpen);
+            vm.MenuOpen = true; vm.MenuOpen = false;   // メニューの開け閉めは窓を重ねない
+            Assert.False(vm.CallToArmsOpen);
+            vm.WarAcceptCommand.Execute(null);
+            Assert.False(vm.WarPopupOpen); Assert.True(vm.CallToArmsOpen);
+            string first = vm.CallToArmsBody;
+            vm.CallToArmsRefuseCommand.Execute(null);
+            Assert.True(vm.CallToArmsOpen); Assert.NotEqual(first, vm.CallToArmsBody);
+            vm.CallToArmsRefuseCommand.Execute(null);
+            Assert.False(vm.CallToArmsOpen); Assert.True(vm.ElectionPopupOpen);   // 総選挙の公示まで届く
+            vm.ElectionAbstainCommand.Execute(null);
+            Assert.False(vm.ElectionPopupOpen);
+            Assert.False(vm.Playing);
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Fact]
+    public void Tension_AnsweredWindow_DoesNotReopenOnLoadOrReattach()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null, again = null;
+        var (b, vm, w, me, fr, _) = PlayerBoard();
+        try
+        {
+            b.Sim.Diplomacy.SeedTension(me, fr, 100);
+            Assert.True(100 >= w.Coef.TensionPopupThreshold);
+            Detect(vm);
+            Assert.True(vm.TensionPopupOpen, "前提が崩れた：緊張の窓が出る盤ではない");
+            vm.TensionIgnoreCommand.Execute(null);
+            Assert.False(vm.TensionPopupOpen);
+            loaded = SaveAndLoad(vm, dir);
+            Assert.False(loaded.TensionPopupOpen);
+            Detect(loaded);
+            Assert.False(loaded.TensionPopupOpen);
+            vm.Shutdown();
+            again = new GameViewModel(b.Sim, 0, null, null, vm);
+            Assert.False(again.TensionPopupOpen);
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); again?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
 }

@@ -150,6 +150,7 @@ public partial class GameViewModel
             _prevHeatHot = _player.FinancialHeat > FinancialHeatHot;
             _prevFamine = _player.HarvestFactor < FamineHarvest;
             QueueNews("ev_start", PlayerNationName, 0, 0, true);
+            DetectDiplomacyPopups();   // 比べる前回値が無い最初の四半期でも、待ちの窓は出す（公示は次の四半期に選挙が済んで消える）
             return;
         }
 

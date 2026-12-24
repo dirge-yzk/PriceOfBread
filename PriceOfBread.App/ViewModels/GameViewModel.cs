@@ -213,6 +213,7 @@ public partial class GameViewModel : ViewModelBase
         bool continued = previous is not null && InheritFrom(previous);   // 同じ国の付け直しは年次系列の続き（採り直さない）
         if (!continued) SampleYearStats();   // 開始時点（1783）または付け直した国の起点を年次グラフの起点に
         InitAfterSimReady();
+        if (continued) DetectDiplomacyPopups();   // 付け直しの四半期は DetectEvents を通らない＝待ちの窓をここで出す（国が替わった時は報せの窓を閉じた時に出る）
     }
 
     // ロード用：復元済みシム＋エンベロープ（UI側の経過日数・年次グラフ・戦争UI状態）から再開。
@@ -233,6 +234,8 @@ public partial class GameViewModel : ViewModelBase
         // 画面の状態を復元（(2219)：戦争の追跡・終わった戦争・年代記・報せ）。InitAfterSimReady 内の初回 Refresh より前に適用（既存の交戦が「新規の敵」として再基準化されない）。
         if (ui is not null) RestoreUiBlock(ui);
         InitAfterSimReady();
+        SeedTensionPrompted();       // 次の行と必ず組＝無いとロードのたびに緊張の窓が出る
+        DetectDiplomacyPopups();     // 窓の間にセーブした待ち（最後通牒・参戦要請・危機・公示・陣営・法）をその場で出し直す
     }
 
     // 新規/ロード共通の初期化（シムが確定した後）：通知基準・州リスト・建設可能財・タイマー。

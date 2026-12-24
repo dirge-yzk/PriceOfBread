@@ -227,7 +227,7 @@ public partial class GameViewModel
     // 確認モーダル（侵略・統一戦争・調停・ロード・タイトル復帰）
     [ObservableProperty] private bool _confirmOpen;
     // 表示中は時間停止（ConfirmBody/可否判定が開いた瞬間の値のまま陳腐化しない）。閉じても自動再開はしない。
-    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }   // ★2026-08-24：他のポップアップと同じ1本へ（旧＝止めるだけで**閉じても戻らない**）
+    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); }   // ★2026-08-24：他のポップアップと同じ1本へ（旧＝止めるだけで**閉じても戻らない**）
     [ObservableProperty] private string _confirmTitle = "";
     [ObservableProperty] private string _confirmBody = "";
     [ObservableProperty] private string _confirmAcceptLabel = "";

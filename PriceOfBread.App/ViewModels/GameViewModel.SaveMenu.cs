@@ -153,7 +153,6 @@ public partial class GameViewModel
     partial void OnMenuOpenChanged(bool value)
     {
         if (value) { OnPropertyChanged(nameof(CanLoadSave)); PopupPause(); }   // 開くたびセーブ有無を再評価
-        else PopupResume();
     }
 
     [RelayCommand]
