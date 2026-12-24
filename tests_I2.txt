@@ -1,0 +1,5 @@
+part=I2 rc=1 sec=316 {'Passed': 430, 'Failed': 4}
+PriceOfBread.Tests.BillBlockedColumnsTests.運搬で受けた債務は受け手の欄に出て_outOtherの上位の経路は額の大きい順	Assert.Equal() Failure: Strings differ            ↓ (pos 0) Expected: "Bar.cs:7:take:H" Actual:   "C:\\x\\Bar.cs:7:take:H"            ↑ (pos 0)
+PriceOfBread.Tests.CearnTradeColumnsTests.人の居ない払い手の払いがあった清算は新しい列に畳まない_次の頭で印が戻る	Assert.Equal() Failure: Values differ Expected: 50 Actual:   -100
+PriceOfBread.Tests.CearnTradeColumnsTests.帯は払いの時点の払い手の人数で決まり四半期の末の人数ではない	Assert.Equal() Failure: Values differ Expected: 11 Actual:   0
+PriceOfBread.Tests.CearnTradeColumnsTests.補助はSubsidyだけを足し輸出の関税の戻しは足さない	Assert.Equal() Failure: Values differ Expected: -15 Actual:   -100
