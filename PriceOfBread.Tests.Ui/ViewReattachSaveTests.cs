@@ -581,4 +581,12 @@ public class ViewReattachSaveTests
         }
         finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
     }
+
+    [Fact]
+    public void Spectate_FollowNotice_UsesTheFullWidthColon()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.cs"));
+        Assert.Contains("映す国：{toName}", src);
+        Assert.DoesNotContain("映す国:", src);
+    }
 }

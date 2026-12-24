@@ -405,7 +405,7 @@ public partial class GameViewModel : ViewModelBase
                     if (to >= 0)
                     {
                         string toName = _sim.Nations[to].World.SelfPower?.Name ?? _sim.Nations[to].World.Region.Name;
-                        OnFollowPlayer?.Invoke(to, me >= 0 ? "" : $"{PlayerNationName}は{toName}へ再併合された。\n\n映す国:{toName}");
+                        OnFollowPlayer?.Invoke(to, me >= 0 ? "" : $"{PlayerNationName}は{toName}へ再併合された。\n\n映す国：{toName}");
                         return false;
                     }
                 }
