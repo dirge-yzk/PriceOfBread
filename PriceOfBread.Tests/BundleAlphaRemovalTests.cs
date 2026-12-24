@@ -6,54 +6,51 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1849) 線 c252al 削除の束 α の門（単体の機構の試験・盤面は試験の中で置く）。事前登録 measurements/m1849_20261213_prereg_al.txt。
 /// 台帳 A079（作者 2026-12-12 の答え）：阿片の専用の仕組み・罷業による減産・窃盗の流れを消す。阿片は普通の奢侈品の財として残す。
-/// G1＝阿片の需要が他の奢侈品と同じ式（所得の弾力の道に入る・困窮の門が無い）。G2＝犯罪の段は貯蓄を動かさない（秩序と犯罪率は書く）。
+/// G1＝阿片の需要が他の奢侈品と同じ式（稼ぎの残りの割り当ての道に入る・困窮の門が無い。(2242) で所得の弾力から替わった）。G2＝犯罪の段は貯蓄を動かさない（秩序と犯罪率は書く）。
 /// G3＝組合を認めた国で闘争度が高くても能力の倍は労働時間の項だけ。G4＝消した名が型に残っていない。
 /// 期待値は手の算術か別の量から作る（エンジンの関数を呼んで期待値を作らない）。</summary>
 public class BundleAlphaRemovalTests
 {
     // ---- G1 阿片の需要は普通の奢侈品の式 ------------------------------------------------------------------------------
 
-    /// <summary>1 か国（イギリス 41）の盤面で EconomyStep.Run を 1 回。世界の値 10・物価 2。各 POP の前の月の所得＝r×10×人数×2（貴族 r 0.25・農民 r 4・他 1）。
+    /// <summary>1 か国（イギリス 41）の盤面で EconomyStep.Run を 1 回。各 POP の先月の稼ぎ＝r×20×人数（<paramref name="byClass"/> が真なら貴族 r 0.25・農民 r 4・他 1、偽なら全員 1）。税・建設・先月の必需の払いは無い＝残りは稼ぎの全部。
     /// 予算が拘束しないよう貯蓄を大きくする。前の月の補給の充足（食と必要の満たし）は <paramref name="fill"/> に置く。</summary>
-    private static Region OneMonth(double epsilon, double fill)
+    private static Region OneMonth(bool byClass, double fill)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World;
-        w.Coef.LuxuryIncomeElasticity = epsilon;
-        w.Coef.DomesticServiceIncomeFactorExponent = 0.0;
-        w.WorldRealIncomePerCapitaPerMonth = 10.0;
-        w.PriceLevel = 2.0;
+        w.Coef.IndInvestmentSpeed = 0;   // 建設なし
         foreach (var p in w.AllPops())
         {
             p.SetSavings(1e12);
-            double r = p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? 4.0 : 1.0;
-            p.LastEarnedPerMonth = new MoneyPerMonth(r * 10.0 * p.Size * 2.0);
+            double r = !byClass ? 1.0 : p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? 4.0 : 1.0;
+            p.EarnedPerMonth = new MoneyPerMonth(r * 20.0 * p.Size);   // Run の頭が先月の稼ぎへ写す
             p.FoodNeed = 1.0; p.FoodMet = fill; p.NeedTotal = 0.0; p.NeedMet = 0.0;   // 前の月の補給の充足＝fill（困窮の門があればここを読む）
         }
         EconomyStep.Run(w.Region, w.Coef, 1.0, w.Bank, w);
         return w.Region;
     }
 
-    /// <summary>手の算術の期待倍率＝Σ(人数×r^ε)÷Σ人数（ε＝0.5 なら貴族 0.5・農民 2・他 1）。</summary>
+    /// <summary>手の算術の期待倍率＝Σ(人数×r)÷Σ人数（同じ費用の財を稼ぎの全部で買う＝1 人の量は稼ぎに比例）。</summary>
     private static double ExpectedMultiplier(Region region)
     {
         double s = 0, sf = 0;
         foreach (var p in region.Pops)
         {
             double r = p.ClassId == PopClass.Noble ? 0.25 : p.ClassId == PopClass.Peasant ? 4.0 : 1.0;
-            s += p.Size; sf += p.Size * Math.Sqrt(r);
+            s += p.Size; sf += p.Size * r;
         }
         return sf / s;
     }
 
     [Fact]
-    public void G1_阿片の需要は他の奢侈品と同じ所得の弾力の式を通り困窮の門が無い()
+    public void G1_阿片の需要は他の奢侈品と同じ割り当ての式を通り困窮の門が無い()
     {
         int op = Catalog.OpiumId;
         Assert.Equal(GoodTier.Luxury, Catalog.Goods[op].Tier);
         Assert.DoesNotContain(Catalog.Goods, g => g.Inputs.Any(i => i.GoodId == op));   // 前提：阿片は他の財の材料にならない（需要は家計だけ）
-        var a = OneMonth(0.0, 1.0);   // ε 0・補給は満ち足りている
-        var b = OneMonth(0.5, 1.0);   // ε 0.5
+        var a = OneMonth(false, 1.0);   // 全員の 1 人の稼ぎが同じ・補給は満ち足りている
+        var b = OneMonth(true, 1.0);   // 階級で 1 人の稼ぎが違う
         double expected = ExpectedMultiplier(a);
         Assert.True(Math.Abs(expected - 1.0) > 0.01, $"前提が崩れた：期待倍率 {expected} が 1 に近い");
         // 対照：材料にならない他の奢侈品（新聞・ラジオを除く）が同じ倍率で動く（式の対照）
@@ -66,11 +63,11 @@ public class BundleAlphaRemovalTests
             ctrl++;
         }
         Assert.True(ctrl >= 2, $"前提が崩れた：対照の奢侈品が {ctrl} 本");
-        // 本体：補給が満ち足りていても阿片の需要は立つ（困窮の門が無い）・所得の弾力の倍率が同じに掛かる
+        // 本体：補給が満ち足りていても阿片の需要は立つ（困窮の門が無い）・割り当ての倍率が同じに掛かる
         Assert.True(a.Markets[op].LastDemand > 0, "補給が満ち足りた盤面で阿片の需要が 0（困窮の門が残っている）");
         Assert.Equal(expected * a.Markets[op].LastDemand, b.Markets[op].LastDemand, 9);
         // 本体：前の月の補給の充足を半分にしても阿片の需要は変わらない（困窮で必要が立つ道が無い）
-        var c = OneMonth(0.0, 0.5);
+        var c = OneMonth(false, 0.5);
         Assert.Equal(a.Markets[op].LastDemand, c.Markets[op].LastDemand, 9);
     }
 

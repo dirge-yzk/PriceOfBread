@@ -464,6 +464,26 @@ public static class Fiscal
         return (paidInc, paidProg, paidPoll, paidLand);
     }
 
+    /// <summary>(2242) c347lx 税の請求の満額（税＋領主の取り分＋十分の一税・払えた率は掛けない）を州ごと・POP の並びで返す（読むだけ）。月の経済の前に呼ぶ＝LastEarnedPerMonth と LandRentPerMonth は先月の徴税が読んだ値と同じ。</summary>
+    internal static double[][] ClaimsByRegion(World w, Coefficients c)
+    {
+        var by = new double[w.Regions.Count][];
+        for (int ri = 0; ri < by.Length; ri++) by[ri] = new double[w.Regions[ri].Pops.Count];
+        if (!w.FiscalEnabled) return by;
+        var scan = TaxScan.Of(w, c);
+        double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c), clergySize = 0;
+        foreach (var p in scan.Pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) clergySize += p.Size;
+        bool tithing = titheRate > 1e-9 && clergySize > 1e-9;
+        int pi = 0;
+        for (int ri = 0; ri < by.Length; ri++)
+            for (int k = 0; k < by[ri].Length; k++, pi++)
+            {
+                var p = scan.Pops[pi]; if (p.IsCriminal) continue;
+                by[ri][k] = Math.Max(0, ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], tithing, titheRate).Claims);
+            }
+        return by;
+    }
+
     private static (List<Pop> Holders, List<double> Held) BondHolders(List<Pop> pops)
     {
         var holders = new List<Pop>(); var held = new List<double>();

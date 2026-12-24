@@ -544,13 +544,14 @@ public class EconomyTests
         //   日用品を半分だけ配給して満足度を1未満の帯へ置く（満杯どうしの比較では上下の差が見えないため）。
         var luxShort = ThreeTierRegion(4000, 250, 0);
         var noLux = ThreeTierRegion(4000, 250, 0, withLuxury: false);
+        foreach (var b in new[] { luxShort, noLux }) b.Pops[0].EarnedPerMonth = new MoneyPerMonth(300);   // (2242) 先月の稼ぎの残り＝嗜好品 300 の費用（λ＝1）
         EconomyStep.Run(luxShort, c); EconomyStep.Run(noLux, c);
         Assert.True(noLux.Pops[0].Satisfaction < 1.0 - 1e-9, $"前提が崩れた：日用品の半配給で満足度が1のまま（{noLux.Pops[0].Satisfaction}）＝上下が見えない");
         Assert.Equal(noLux.Pops[0].Satisfaction, luxShort.Pops[0].Satisfaction);
         Assert.Equal(noLux.Pops[0].NeedTotal, luxShort.Pops[0].NeedTotal);
 
         // (c) 買えれば**上がる**（上振れ）＝分子・分母の両方に met を積むので比が1へ寄る。
-        var luxFull = ThreeTierRegion(4000, 250, 4000);
+        var luxFull = ThreeTierRegion(4000, 250, 4000); luxFull.Pops[0].EarnedPerMonth = new MoneyPerMonth(300);
         EconomyStep.Run(luxFull, c);
         Assert.True(luxFull.Pops[0].Satisfaction > luxShort.Pops[0].Satisfaction + 1e-9,
             $"嗜好品を買えても満足度が上がらない（買えず {luxShort.Pops[0].Satisfaction} → 買えて {luxFull.Pops[0].Satisfaction}）");
@@ -565,6 +566,7 @@ public class EconomyTests
         var c = new Coefficients();
         var fed = ThreeTierRegion(4000, 250, 150);
         var starving = ThreeTierRegion(0, 250, 150);
+        foreach (var b in new[] { fed, starving }) b.Pops[0].EarnedPerMonth = new MoneyPerMonth(300);   // (2242) 先月の稼ぎの残り＝嗜好品 300 の費用（λ＝1）
         EconomyStep.Run(fed, c); EconomyStep.Run(starving, c);
         Assert.Equal(1.0, fed.Pops[0].FoodMet / fed.Pops[0].FoodNeed, 9);
         Assert.Equal(0.0, starving.Pops[0].FoodMet / starving.Pops[0].FoodNeed, 9);   // 怒りの台帳は全振れ

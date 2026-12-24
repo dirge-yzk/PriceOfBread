@@ -2168,11 +2168,6 @@ public sealed class World
     public MoneyStock BaseMoney => TotalMoney + Treasury - OutstandingLoans;
 
     /// <summary>
-    /// 奢侈品と家事奉仕の欲しい量の所得弾力の参照。〔履歴 World.cs#307〕
-    /// </summary>
-    public double WorldRealIncomePerCapitaPerMonth { get; internal set; }
-
-    /// <summary>
     /// 読み手＝RebaseOpeningFiscal だけ。〔履歴 World.cs#308〕
     /// </summary>
     public double OpeningTreasuryMonths { get; init; }
