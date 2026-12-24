@@ -1255,7 +1255,7 @@ public sealed class Diplomacy
                 var a = Powers[i]; var b = Powers[j];
                 if (HasAlliance(a, b) && Tension(a, b) > c.AllianceBreakTension)
                 {
-                    _alliance.Remove(Key(a, b));
+                    _alliance.Remove(Key(a, b)); DropCalls(a, x => x.Caller == b); DropCalls(b, x => x.Caller == a);   // 同盟が切れた相手からの参戦要請は下ろす
                     Log.On?.Add(EventForm.AllianceBroken, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
                 }
             }

@@ -100,6 +100,22 @@ public class WarAftermathTests
         Assert.False(AllyJoins((int)c.WarChainMaxDepth));
     }
 
+    [Fact]
+    public void 同盟が破棄されるとその国からの参戦要請だけが消える()
+    {
+        var sim = Board("フランス", "イギリス", "スペイン", "ロシア");
+        sim.StepQuarter();
+        var dip = sim.Diplomacy; var c = new Coefficients();
+        var fr = P(sim, 0); var me = P(sim, 1); var es = P(sim, 2); var ru = P(sim, 3);
+        me.IsPlayer = true;
+        Ally(dip, me, fr); Ally(dip, me, ru);
+        dip.SeedTension(me, fr, 100); dip.SeedTension(me, ru, 0);
+        me.PendingCallsToArms = [(fr, es, 0), (ru, es, 0)];
+        typeof(Diplomacy).GetMethod("BreakStrainedAlliances", NP)!.Invoke(dip, [c]);
+        Assert.False(dip.HasAlliance(me, fr)); Assert.True(dip.HasAlliance(me, ru));
+        Assert.Equal([(ru.Id, es.Id, 0)], Calls(me));
+    }
+
     // ---- 終戦と国の消滅の後始末 ----
 
     private static (MultiNationSim Sim, World Parent, Power Rebel, War War) CivilWarBoard(int region)
