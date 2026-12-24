@@ -51,14 +51,10 @@ public sealed partial class Coefficients
     public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
     public double OverheatFragility = 1.1;        // 過熱(Heat)が閾値を超えた分×これ を信頼目標から減じる（0で無効＝較正中立）
     public double OverheatFragilityThreshold = 1.0; // この与信使用率を超えると過熱が信頼を蝕む（1.0＝枠いっぱい超＝バブル領域。Heat は 0..1.5）
-    // --- 最後の貸し手：与信の過熱（Heat が LolrHeatTrigger 超）だけで立ち、財政が健全なら準備を広げる。実Loansの変化は既存の保存安全コードを通る ---
-    public double LolrHeatTrigger = 0.9;      // 最後の貸し手の発動：与信過熱度(Heat)がこれ超で危機と判定
     public FractionPerQuarter GdpPeakDecay = FractionPerQuarter.FromQuarter(0.02);        // GDPピークの忘却係数（四半期）
-    public Share LolrMinFunding = new(0.6);       // 最後の貸し手を担える財政健全度（FiscalFundingRatio）の下限＝破綻寸前の国は救えない（Bagehot：solventにのみ貸す）
     public Share PreTightenHeatFrac = new(0.75);      // 予防的引締めの発動＝過熱閾値のこの割合から（1.0＝予防なし＝素の過熱閾値のみ）
     public double CrisisAusterityRelief = 0.5;    // 恐慌の谷での緊縮反射の緩和（1.0＝緩和なし＝1930年代の緊縮の罠を素通し）
     // === テーマD 貨幣金融（価格・バランスシート層）===
-    public double LolrReserveBoost = 0.5;   // 最後の貸し手の準備拡張（no-lolr-balance-sheet）：危機×財政健全時にmaxLoansを(1+これ)倍＝バジョット「平時の準備を危機に貸す」
     public double BondLossConfWeight = 0.5;   // 国債二次流通(no-bond-secondary-market)：BondPrice下落(利回り上昇)の評価損が銀行信頼targetConfを下げる×(国内債/GDP)
     // 信頼の目標を下げる項は国債の評価損（BondLossConfWeight）と過熱の脆さ（OverheatFragility）だけ（Credit.Step）
 

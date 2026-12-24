@@ -32,7 +32,7 @@ public static class Credit
         double confL = days > 1 ? 0.5 * (confStart + bank.Confidence) : bank.Confidence;
 
         var t = TargetLoans(w, c, bank, bank.Gold, confL);
-        double maxLoans = t.MaxLoans, repayable = t.Repayable, effMaxLoans = t.EffMaxLoans, targetLoans = t.Target;
+        double maxLoans = t.MaxLoans, repayable = t.Repayable, targetLoans = t.Target;
         var home = w.Region;
         if (Instruments.On) { Instruments.CreditCap(w, t.ReserveCap, repayable, days); Instruments.InvfinCredit(w, 0); }
         bank.Heat = maxLoans > 1e-9 ? PoliticalQuantities.ClampOr(bank.Loans.Value / maxLoans, 0, HeatClampMax, 0) : 0;
@@ -40,9 +40,8 @@ public static class Credit
         {
             exCredit.Reset("CreditTarget");
             exCredit.Add("CreditTarget", "与信の上限（準備×信用乗数と返せる額の小さい方）", maxLoans);
-            exCredit.Add("CreditTarget", "最後の貸し手の準備拡張", effMaxLoans - maxLoans);
-            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", effMaxLoans * confL - effMaxLoans);
-            exCredit.Add("CreditTarget", "政策金利（貸出意欲）", targetLoans - effMaxLoans * confL);
+            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", maxLoans * confL - maxLoans);
+            exCredit.Add("CreditTarget", "政策金利（貸出意欲）", targetLoans - maxLoans * confL);
         }
         double adjSpd = c.CreditAdjustSpeed / div;
         if (days > 1) adjSpd = Calendar.OverSteps(adjSpd, days);
@@ -59,10 +58,10 @@ public static class Credit
         return new MoneyStock(Math.Max(0, w.BaseMoney.Value) * (1.0 - hoardRatio));
     }
 
-    /// <summary>(1712) 与信の目標の内訳。ReserveCap＝準備×(信用乗数−1)（金準備の縛りの後）・Repayable＝首都の投資家の年の所得×返せる年数・MaxLoans＝両者の小さい方・EffMaxLoans＝最後の貸し手の拡張の後・Target＝×信頼×貸出意欲。</summary>
-    internal readonly record struct CreditTarget(double ReserveCap, double Repayable, double MaxLoans, double EffMaxLoans, double Target);
+    /// <summary>(1712) 与信の目標の内訳。ReserveCap＝準備×(信用乗数−1)（金準備の縛りの後）・Repayable＝首都の投資家の年の所得×返せる年数・MaxLoans＝両者の小さい方・Target＝×信頼×貸出意欲。</summary>
+    internal readonly record struct CreditTarget(double ReserveCap, double Repayable, double MaxLoans, double Target);
 
-    /// <summary>(1712) 与信の目標（純関数・状態を書かない）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。危機の判定は今の過熱（bank.Heat）を読む。</summary>
+    /// <summary>(1712) 与信の目標（純関数・状態を書かない）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。</summary>
     internal static CreditTarget TargetLoans(World w, Coefficients c, Bank bank, MoneyStock gold, double confL)
     {
         double appetite = PoliticalQuantities.Clamp01(1.0 - c.InterestRateEffect * w.InterestRate);
@@ -79,11 +78,7 @@ public static class Credit
             repayable = Calendar.PerMonthToPerYear(Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value)) * c.CreditRepayableYears;
         double reserveCap = maxLoans;
         if (repayable < maxLoans) maxLoans = repayable;
-        bool crisis = bank.Heat > c.LolrHeatTrigger;   // 最後の貸し手が立つのは与信の過熱だけ
-        double lolrBoost = crisis && w.FiscalFundingRatio > c.LolrMinFunding ? c.LolrReserveBoost : 0;
-        double effMaxLoans = maxLoans * (1.0 + lolrBoost);
-        if (repayable < effMaxLoans) effMaxLoans = repayable;
-        return new CreditTarget(reserveCap, repayable, maxLoans, effMaxLoans, effMaxLoans * confL * appetite);
+        return new CreditTarget(reserveCap, repayable, maxLoans, maxLoans * confL * appetite);
     }
 
     /// <summary>(1712) 与信の増減 delta を動かす 1 本（貸しは負にならない・回収は持ち手の貯蓄まで）。貸しが預けを作る＝外（Outside.Credit）から首都の投資家へ（投資家がいなければ全ての POP へ貯蓄の比で）。月の歩と開幕の解きが同じこの 1 本を呼ぶ。</summary>

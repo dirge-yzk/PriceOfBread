@@ -185,7 +185,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CurrencyReformBurnShare", typeof(Share)),
         (typeof(Coefficients), "CurrencyReformForgiveShare", typeof(Share)),
         (typeof(Coefficients), "GoldStandardMinFunding", typeof(Share)),
-        (typeof(Coefficients), "LolrMinFunding", typeof(Share)),
         (typeof(Coefficients), "AllyJoinFundingMin", typeof(Share)),
         (typeof(Coefficients), "DebtDistressRatio", typeof(RatioToGdpYear)),
         (typeof(Coefficients), "AusterityStartDebt", typeof(RatioToGdpYear)),

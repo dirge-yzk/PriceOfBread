@@ -32,7 +32,7 @@ public class OpeningSolveTests
     /// <summary>(1725) 解いた後の在庫の期待：海運の解きの市場は保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）・他の市場は os の目標。</summary>
     private static double StockWant(World w, Region r, int g) => TeMarket(w, r, g) ? w.Coef.TargetStockBuffer * OpeningTransportTests.KeepWantOf(w) : StockTarget(w.Coef, r.Markets[g]);
 
-    /// <summary>試験が自分で書く貸しの目標。金準備の縛りと最後の貸し手が効く国は呼び手が外す。</summary>
+    /// <summary>試験が自分で書く貸しの目標。金準備の縛りが効く国は呼び手が外す。</summary>
     private static (double target, bool repayBinds) LoanTarget(World w)
     {
         var c = w.Coef; var bank = w.Bank!;
@@ -51,8 +51,7 @@ public class OpeningSolveTests
     {
         var c = w.Coef; var bank = w.Bank;
         if (bank is null) return false;
-        if (c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw) return false;
-        return !(bank.Heat > c.LolrHeatTrigger);
+        return !(c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw);
     }
 
     [Fact]
