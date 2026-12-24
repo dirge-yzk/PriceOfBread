@@ -734,12 +734,12 @@ public partial class GameViewModel
                 : "建設不可";
             var sale = pr is not null && pr.BuiltScale > 1e-9 ? _player.CanSellFactory(ri, gi) : (Ok: false, Price: 0.0, Reason: "");
             // ★国営工場カウンター（作者裁定2026-08-10）＝目標（意志）と現在（実測）。1カウント＝1棟＝Coefficients.FactoryBuildScale。
-            //   棟数はエンジンの換算（World.StateUnits）をそのまま読む＝UI に第二の式を置かない。
+            //   棟数はエンジンの換算（World.StateUnitsOf＝席を置いていない州も分ける）をそのまま読む＝UI に第二の式を置かない。
             //   ★幻の工場（作者スクリーンショット2026-08-10）＝機関銃が「技術不足・生産量0.0k」なのに江戸2・大阪1…計7棟と出ていた。
             //     Producer.Scale は scaleTarget（EconomyStep が 1+margin から算出）を基底に育ち技術ゲートを知らない＝**作れない財にも棟数が立つ**。
             //     この州の技術で1単位も作れない財は棟数を0にする（エンジン側の是正は技術ゲート0の操業規模0。
             //     点火すれば Scale 自体が0になりここは自然に0＝**表示は点火の前後どちらでも同じ数**を出す）。
-            int stateUnits = pr is not null && !cantMakeHere ? World.StateUnits(pr, _player.Coef) : 0;
+            int stateUnits = pr is not null && !cantMakeHere ? _player.StateUnitsOf(pr) : 0;
             int privUnits = pr is not null && !pr.Bankrupt && !cantMakeHere ? _player.PrivateUnitsOf(pr) : 0;   // 換算はエンジンの1本（棟数の式をUIに持たない）
             int target = pr?.StateTarget ?? 0;
             // ★進まない月は理由を必ず出す（作者裁定2026-08-10 C節「無言にしない」）。常時ツールチップ＝

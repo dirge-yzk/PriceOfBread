@@ -696,7 +696,7 @@ internal static class PlayHarness
                     if (!int.TryParse(a[3], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int t)) return $"⚠段が読めない: {a[3]}（整数）";
                     var pf = World.FindFactory(w.Regions[ri], gi);
                     if (pf is null) return $"⚠国有化目標 {a[1]}/{a[2]} 不可（この州に産地なし）";
-                    int units = World.StateUnits(pf, w.Coef);
+                    int units = w.StateUnitsOf(pf);
                     bool moved = w.SetStateTarget(ri, gi, t);
                     int placed = pf.StateTarget;   // ★(436) 本体が置いた目標を読み戻す（丸めの写しを Runner に持たない＝反証役 hw〔v〕中#1）
                     string round = placed != t ? $"（要求 {t} は 0〜{w.Coef.StateTargetMax} に丸めた）" : "";
