@@ -1,0 +1,158 @@
+# 18 回目：鉱脈の初めの量の枝（fx/deposit e184819b0）を、尽きない 3 財と錫鉱の 2 本だけを合わせた木（b1017ff25）と種 1〜10・全長で比べる。線は root1224_fx_deposit.md §1（走りの前に固定）。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_a, sha: b1017ff25e076c8a9dbaa1429b522cf4a3d46d80, s0: 1}
+          - {name: base_b, sha: b1017ff25e076c8a9dbaa1429b522cf4a3d46d80, s0: 6}
+          - {name: new_a, sha: e184819b02db2f744d94efd13576464f43b8e73d, s0: 1}
+          - {name: new_b, sha: e184819b02db2f744d94efd13576464f43b8e73d, s0: 6}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+        run: |
+          mkdir -p res dep_tool out
+          cat > dep_tool/dep_tool.csproj <<'EOF1'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <ItemGroup><ProjectReference Include="../PriceOfBread.SimCore/PriceOfBread.SimCore.csproj" /></ItemGroup>
+            <PropertyGroup><AssemblyName>PriceOfBread.Tests</AssemblyName><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+          </Project>
+          EOF1
+          cat > dep_tool/Program.cs <<'EOF2'
+          using PriceOfBread.SimCore;
+          string mode = args[0], file = args[1]; int pre = int.Parse(args[2]); ulong seed = args.Length > 3 ? ulong.Parse(args[3]) : 1UL;
+          var names = "石炭 鉄鉱石 銅鉱 原油 鉛鉱 硫黄 硝石 金 銀 石灰石 珪砂 粘土".Split(' ');
+          void Show(MultiNationSim s, string tag)
+          {
+              var o = new Dictionary<string, double>(); var cap = new Dictionary<string, double>(); var full = new Dictionary<string, double>(); bool nan = false; double pop = 0, money = 0;
+              foreach (var n in s.Nations)
+              {
+                  pop += n.World.TotalPopulation; money += n.World.TotalMoney.Value;
+                  foreach (var r in n.World.Regions) foreach (var p in r.Producers)
+                  {
+                      if (!double.IsFinite(p.Output) || !double.IsFinite(p.Capacity)) nan = true;
+                      string g = Catalog.Goods[p.GoodId].Name; if (Array.IndexOf(names, g) < 0) continue;
+                      string z = (n.World.SelfPower?.BaseName is "清" ? "清" : "残") + g;
+                      o[z] = o.GetValueOrDefault(z) + p.Output; cap[z] = cap.GetValueOrDefault(z) + p.Capacity;
+                  }
+              }
+              Console.WriteLine($"{tag}\t年{s.Nations[0].World.Year}\t財{Catalog.Goods.Length}\t国{s.Nations.Count}\t人口{pop:F0}\t貨幣{money:F0}\t非有限{(nan ? 1 : 0)}");
+              foreach (var z in new[] { "清", "残" }) Console.WriteLine($"{tag}\t能力 {z}\t" + string.Join("\t", names.Select(g => $"{g} {cap.GetValueOrDefault(z + g):F0}")));
+          }
+          var gm = typeof(Region).GetMethod("MineralGrade")!; bool byGood = gm.GetParameters()[0].ParameterType == typeof(int);
+          double Grade(Region r, Producer p, Coefficients c) => (double)gm.Invoke(r, [byGood ? p.GoodId : p, c])!;
+          void Table(MultiNationSim s, StreamWriter w, int q)
+          {
+              foreach (var n in s.Nations)
+              {
+                  string z = n.World.SelfPower?.BaseName is "清" ? "清" : "残"; var acc = new double[Catalog.Goods.Length, 5];
+                  foreach (var r in n.World.Regions) foreach (var p in r.Producers)
+                  {
+                      double m = p.MadeOutput; acc[p.GoodId, 0] += m; acc[p.GoodId, 1] += p.Capacity; acc[p.GoodId, 3] += m * r.Markets[p.GoodId].Price; acc[p.GoodId, 4] += p.HeadsLastMonth;
+                      if (Catalog.IsMineral(p.GoodId)) acc[p.GoodId, 2] += m * Grade(r, p, n.World.Coef);
+                  }
+                  for (int g = 0; g < Catalog.Goods.Length; g++) if (acc[g, 1] > 0) w.WriteLine($"{n.World.Year}\t{q}\t{z}\t{Catalog.Goods[g].Name}\t{acc[g, 0]:R}\t{acc[g, 1]:R}\t{acc[g, 2]:R}\t{acc[g, 3]:R}\t{acc[g, 4]:R}");
+                  w.WriteLine($"{n.World.Year}\t{q}\t{z}\t#国\t{n.World.TotalPopulation:R}\t{n.World.TotalMoney.Value:R}\t{n.World.GdpPerMonth.Value:R}\t{n.World.PriceLevel:R}\t{n.World.Regions.Count}");
+              }
+              w.Flush();
+          }
+          MultiNationSim sim;
+          if (mode == "run")
+          {
+              sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent()); sim.StartWarmup();
+              using var w = new StreamWriter(file);
+              for (int q = 0; q < pre; q++) { sim.StepQuarter(); if (q % 4 == 3) Table(sim, w, q); }
+              Show(sim, "終わり"); return;
+          }
+          if (mode == "step")
+          {
+              using (var f = File.OpenRead(file)) sim = SaveGame.Load(f);
+              Console.WriteLine($"load ok goods={Catalog.Goods.Length} maxGoodId={sim.Nations.SelectMany(n => n.World.Regions).SelectMany(r => r.Producers).Max(p => p.GoodId)} markets={sim.Nations[0].World.Regions[0].Markets.Length}");
+              try { sim.StepQuarter(); Console.WriteLine("step ok"); } catch (Exception e) { Console.WriteLine("step NG " + e.GetType().Name + " " + e.StackTrace!.Split('\n')[0]); }
+              return;
+          }
+          if (mode == "save")
+          {
+              sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent()); sim.StartWarmup();
+              for (int q = 0; q < pre; q++) sim.StepQuarter();
+              using (var f = File.Create(file)) SaveGame.Save(sim, f);
+              Show(sim, "保存"); for (int q = 1; q <= 8; q++) { sim.StepQuarter(); if (q is 1 or 2 or 4 or 8) Show(sim, $"続き{q}"); }
+          }
+          else
+          {
+              using (var f = File.OpenRead(file)) sim = SaveGame.Load(f);
+              Show(sim, "読込"); for (int q = 1; q <= pre; q++) { sim.StepQuarter(); if (q is 1 or 2 or 4 or 8) Show(sim, $"続き{q}"); }
+          }
+          EOF2
+          dotnet build dep_tool -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); D=$(find dep_tool/bin -name PriceOfBread.Tests.dll | head -1)
+          seq $S0 $((S0+4)) | xargs -P 3 -I{} sh -c "dotnet $D run out/s{}.tsv 668 {} > out/s{}.log 2>&1 || echo NG {} >> out/ng.txt"
+          { echo "sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD)"; cat out/ng.txt 2>/dev/null || true; for f in out/*.log; do echo "== $f"; head -c 1500 $f; done; } > res/${NAME}_info.txt
+          python3 - <<'PY'
+          import glob, re, os, collections
+          K = set('石炭 鉄鉱石 銅鉱 原油 鉛鉱 硫黄 硝石 金 銀 石灰石 珪砂 粘土 鋼 パン #国'.split())
+          with open(f"res/{os.environ['NAME']}_dep.tsv", 'w', encoding='utf-8') as o:
+              for p in sorted(glob.glob('out/s*.tsv')):
+                  s = re.search(r's(\d+)\.tsv', p).group(1); D = collections.defaultdict(lambda: [0.0] * 5); bad = 0
+                  for l in open(p, encoding='utf-8-sig'):
+                      c = l.rstrip('\n').split('\t'); v = [float(x) for x in c[4:9]]
+                      if any(x != x or abs(x) == float('inf') for x in v): bad += 1
+                      if c[3] in K: D[c[0], c[2], c[3]] = [a + b for a, b in zip(D[c[0], c[2], c[3]], v)]
+                  o.write(f'#bad\t{s}\t{bad}\n')
+                  for k, v in sorted(D.items()): o.write('\t'.join((s,) + k) + '\t' + '\t'.join(f'{x:.8g}' for x in v) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
