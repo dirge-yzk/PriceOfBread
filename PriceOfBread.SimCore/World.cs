@@ -743,7 +743,7 @@ public sealed class World
     public MoneyPerMonth LastInterestPerMonth { get; internal set; }      // 月の流れ＝当月の利払い（残高×クーポン÷12。〔履歴 World.cs#145〕
     public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#146〕
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
-    public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段）と計器。〔履歴 World.cs#148〕
+    public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段・支払い率を掛ける）・兵の受け取りの満額（Meritocracy.SeatUnit）・計器。〔履歴 World.cs#148〕
     public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
     public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政調達予算（行政費×歳入シェア・読み手は Fiscal.cs・PoliticalQuantities.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
     public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#151〕

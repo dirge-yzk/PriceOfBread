@@ -203,8 +203,7 @@ public static class Fiscal
             var masses = new List<Pop>();
             foreach (var p in pops) if (!p.Closed && !p.IsModernElite) masses.Add(p);
             double massSize = 0; foreach (var p in masses) massSize += p.Size;
-            double welfareReq = c.WelfareCostRatePerMonth * w.SocialSecurity * massSize;
-            double welfareClaim = Math.Min(welfareReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
+            double welfareClaim = WelfareClaim(w, c, w.SocialSecurity, massSize);
             double welfareCost = welfareClaim * payRate;
             w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim);
             World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);
@@ -227,8 +226,7 @@ public static class Fiscal
                     if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
                 }
             }
-            double pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
-            double pensionClaim = Math.Min(pensionReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
+            double pensionClaim = PensionClaim(w, c, pensionLevel, oldSize);
             double pensionCost = pensionClaim * payRate;
             w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
             if (pensionCost > 0)
@@ -424,12 +422,26 @@ public static class Fiscal
         if (progressiveRate > 1e-9 && (p.IsModernElite || p.Closed) && !p.IsSoldier)
         { kProg = progressiveRate * Math.Max(0, p.LastEarnedPerMonth.Value) * consent; tax += kProg; }
         if (pollRate > 1e-9 && p.IsCommoner)
-        { kPoll = c.PollTaxRate * pollRate * p.Size; tax += kPoll; }
+        { kPoll = PollTaxPerHead(w, c) * pollRate * p.Size; tax += kPoll; }
         var landBase = LandTaxBase(p);
         if (landRate > 1e-9 && landBase.Value > 0)
         { kLand = (landRate * landBase * privBase).Value; tax += kLand; }
         return new TaxAssessed(privBase, consent, kInc, kProg, kPoll, kLand, tax);
     }
+
+    /// <summary>人頭税の段 1.0 の 1 人あたりの月額（名目）。係数は物価 1 の時の額＝自己費用の物価水準を掛ける（兵の装備の費用と同じ物差し）。</summary>
+    internal static double PollTaxPerHead(World w, Coefficients c) => c.PollTaxRate * w.CostPriceLevel;
+
+    /// <summary>社会保障の月の請求（名目）＝1 人あたりの給付×物価×段×大衆の人数。歳入の割合の枠まで。徴税と給付の段（Step）と予算表が同じ式を呼ぶ。</summary>
+    internal static double WelfareClaim(World w, Coefficients c, double level, double massSize)
+        => BenefitClaim(w, c, c.WelfareCostRatePerMonth, level, massSize);
+
+    /// <summary>年金の月の請求（名目）＝1 人あたりの給付×物価×段×60 歳以上の人数。枠は社会保障と同じ。</summary>
+    internal static double PensionClaim(World w, Coefficients c, double level, double oldSize)
+        => BenefitClaim(w, c, c.PensionCostRatePerMonth, level, oldSize);
+
+    private static double BenefitClaim(World w, Coefficients c, double perHead, double level, double heads)
+        => Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
 
     internal static MoneyPerMonth LandTaxBase(Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
 
