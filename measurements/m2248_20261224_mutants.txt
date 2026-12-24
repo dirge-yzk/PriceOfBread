@@ -1,4 +1,4 @@
-# 木 f6d00a3f2（SimCore と試験はこの後変えていない）・muold は着手前 eebe13ae8 の SimCore にこの試験だけを置いた木。mu8 は残りの 9 本の後に足して別に回した
+# 木 f6d00a3f2（SimCore と試験はこの後変えていない）・muold は着手前 eebe13ae8 の SimCore にこの試験だけを置いた木。mu8 は残りの 9 本の後に足して別に回した・mu9 と mu10 は反証の後に足した（木 cb991e405＝SimCore と試験は f6d00a3f2 と同じ）
 突然変異	予言の赤の門	見た赤の門	予言どおりか	赤の件数	件数の行
 mu0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    25、スキップ:     0、合計:    25、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
 mu1 受け手が空の枝に stateCut = 0 を戻す	G1 G8	G1 G8	はい	7	失敗!   -失敗:     7、合格:    18、スキップ:     0、合計:    25、期間: 23 s - PriceOfBread.Tests.dll (net10.0)
@@ -10,6 +10,8 @@ mu6 計器の額を代金の全額に戻す	G8	G8	はい	1	失敗!   -失敗:   
 mu7 計器の写しを初回に進めない	G7	G7	はい	2	失敗!   -失敗:     2、合格:    23、スキップ:     0、合計:    25、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
 muold 着手前の SimCore（何もしない実装）	G1 G5 G5b G7 G8	G1 G5 G5b G7 G8	はい	15	失敗!   -失敗:    15、合格:    10、スキップ:     0、合計:    25、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
 mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）	G7	G7	はい	1	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu9 受け手が空なら代金の全額を国庫へ（反証の後に足した）	G3 G8	G3 G8	はい	2	失敗!   -失敗:     2、合格:    23、スキップ:     0、合計:    25、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+mu10 為替が貿易の収支を読まない（反証の後に足した）	G5 G5b G6 G7	G5 G5b G6 G7	はい	9	失敗!   -失敗:     9、合格:    16、スキップ:     0、合計:    25、期間: 24 s - PriceOfBread.Tests.dll (net10.0)
 
 赤の文
 ## mu0 対照（字を変えない）
@@ -97,3 +99,17 @@ G8_計器pay_sは国の取り分を引いた額を数える(made: 1, want: 0)｜
 ## mu8 計器の写しが初回の呼びも観測に数える（結果の後に足した）
 G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values differ Expected: 1 Actual: 2 スタック トレース:
 
+## mu9 受け手が空なら代金の全額を国庫へ（反証の後に足した）
+G3_誰も作らなかった財の代金は全額が商人へ入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+G8_計器pay_sは国の取り分を引いた額を数える(made: 0, want: 100)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 100 (rounded from 100) Actual: 0 (rounded from 0) スタック トレース:
+
+## mu10 為替が貿易の収支を読まない（反証の後に足した）
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: -0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1 (rounded from 1) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: -0.029999999999999999, want: 0.99399999999999999)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.99399999999999999 (rounded from 0.99399999999999999) Actual: 1 (rounded from 1) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.050000000000000003, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1 (rounded from 1) スタック トレース:
+G5_初回の次の四半期の為替は自分の四半期の収支だけを読む(b1: 0.14999999999999999, b2: 0.14999999999999999, want: 1.03)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.03 (rounded from 1.03) Actual: 1 (rounded from 1) スタック トレース:
+G5b_実質GDPが0の四半期の後に基準を置いても次の四半期は自分の収支だけ｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1 (rounded from 1) スタック トレース:
+G6_初回の収支が0の盤は変わらない(b1: 0, b2: -0.029999999999999999, want: 0.99399999999999999)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.99399999999999999 (rounded from 0.99399999999999999) Actual: 1 (rounded from 1) スタック トレース:
+G6_初回の収支が0の盤は変わらない(b1: 0, b2: 0.02, want: 1.004)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1.004 (rounded from 1.004) Actual: 1 (rounded from 1) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: False)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
+G7_計器の為替の偏りはエンジンの為替の動きと合う(firstInWarmup: True)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0 (rounded from 0) Actual: 0.02 (rounded from 0.019999999999999997) スタック トレース:
