@@ -24,7 +24,7 @@ public readonly record struct TurnSnapshot(
 public sealed class Simulation
 {
     private INationAgent _agent;
-    // 呼び手＝App の MainWindowViewModel.SwitchPlayer と MultiNationSim.cs。〔履歴 Simulation.cs#1〕
+    // 呼び手＝App の SimFactory.HandOver と MultiNationSim.cs。〔履歴 Simulation.cs#1〕
     public void SetAgent(INationAgent agent) => _agent = agent;
     // 実際の助走は MultiNationSim.WarmupEconomy が**政治・外交を凍結**して行う（エージェントを差し替えない）＝この動詞は不要になっていた。
     private readonly List<IInvariant> _invariants;

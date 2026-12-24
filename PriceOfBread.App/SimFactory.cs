@@ -126,6 +126,19 @@ public static class SimFactory
         return (ranks, scores, soldiers);
     }
 
+    /// <summary>内戦の陣営替え：操作国を <paramref name="oldIndex"/> から <paramref name="newIndex"/> へ移す（旧国は効用AI・新国は操作者・外交の IsPlayer も移す）。
+    /// プレイヤーだけが置く意志（全国の工場の目標・宣戦の予定）は、AI になる旧国に残さない。</summary>
+    public static void HandOver(MultiNationSim sim, int oldIndex, int newIndex)
+    {
+        sim.Nations[oldIndex].SetAgent(new UtilityAgent());
+        sim.Nations[newIndex].SetAgent(new NullAgent());
+        foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = false;
+        sim.Nations[newIndex].World.SelfPower!.IsPlayer = true;
+        var left = sim.Nations[oldIndex].World;
+        left.GoodFactoryTarget = [];
+        left.SelfPower!.PendingInvade = null;
+    }
+
     /// <summary>この世界は観戦か（どの国にも IsPlayer が立っていない）。セーブにも旗を足さない＝IsPlayer と操作者はシムごと往復する。</summary>
     public static bool IsSpectating(MultiNationSim sim) => !sim.Diplomacy.Powers.Any(p => p.IsPlayer);
 
