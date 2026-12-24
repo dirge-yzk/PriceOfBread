@@ -1220,15 +1220,16 @@ public sealed class Diplomacy
                 Fiscal.BookForeignDebt(null, new MoneyStock(tributeClaim - tribute), d.Nation, s.Nation);
             }
 
-            // 離反独立：属国の軍が**宗主の投射陸軍力**を上回り、かつ属国民の闘争度が高いと従属を脱する（植民地の独立判定 Colonial と同型）。〔履歴 Diplomacy.cs#141〕
-            double hold = s.LandPower * Projection(s, d, c) * c.VassalHoldScale;
+            // 離反独立：属国の軍が**宗主の投射陸軍力**を上回ると従属を脱する。抑えは属国民の闘争度の分だけ弱い（植民地の独立判定 Colonial と同型）。〔履歴 Diplomacy.cs#141〕
+            double militancy = Politics.AvgMassMilitancy(d.Nation);
+            double hold = s.LandPower * Projection(s, d, c) * c.VassalHoldScale * (1.0 - militancy);
             // 器>0 では**屈服と同じ物差し**で「離反しても再屈服する状況なら離反しない」   （SideMilitary×AISubmitMilRatio＝屈服判定と同一述語）。〔履歴 Diplomacy.cs#142〕
-            if (d.Military > hold + 1e-9 && Politics.AvgMassMilitancy(d.Nation) > c.VassalDefectionMilitancy
+            if (d.Military > hold + 1e-9
                 && !(SideMilitary(s, d, c) > SideMilitary(d, s, c) * c.AISubmitMilRatio))
             {
                 RemoveDependency(s, d);
                 AddTension(s, d, DefectionTensionResidue, TensionReason.Defection);   // 離反は遺恨を残す
-                Log.On?.Add(EventForm.DependencyDefected, _year, [EventRef.Actor(d), EventRef.Target(s)], Politics.AvgMassMilitancy(d.Nation), d.Military, hold);   // 文言注意：「独立」は植民地独立の集計語＝使わない
+                Log.On?.Add(EventForm.DependencyDefected, _year, [EventRef.Actor(d), EventRef.Target(s)], militancy, d.Military, hold);   // 文言注意：「独立」は植民地独立の集計語＝使わない
             }
         }
     }
