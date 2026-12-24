@@ -58,7 +58,7 @@ public static partial class Instruments
     sealed class WState
     {
         public string? AgendaRow;   // (2238) c346ag agenda_s の書く前の行（計器の状態＝セーブに載らない）
-        public double TightNet, TightTribute, TightLed0 = double.NaN, TightLed = double.NaN; public int WelLowRun; public bool ReformedNow;   // TightNet・TightTribute・WelLowRun＝国の苦しさの列（InstrumentsFiscalTight.cs）。(1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
+        public double TightNet, TightWar, TightTribute, TightLed0 = double.NaN, TightLed = double.NaN; public int WelLowRun; public bool ReformedNow;   // TightNet・TightTribute・WelLowRun＝国の苦しさの列（InstrumentsFiscalTight.cs）。(1989) c286cr 今月の通貨改革の印（改革の段が置き・月の頭の Begin が戻す・計器の状態＝セーブに載らない）
         public double MemUnfaded; public bool MemSeen;   // (1729) c217dv fiscal_s の currencyMemoryUnfadedStock＝薄れの無い旧の規則の写し（計器が自分で足す・セーブに載らない）
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
@@ -296,7 +296,7 @@ public static partial class Instruments
         if (IsPicked(w, st)) RegisterPops(w, st);   // RegisterPops〔履歴 Instruments.cs#119〕
         st.Active = !w.WarmupFrozen; st.Armed = true; st.ReformedNow = false;
         if (!st.Active) { st.HaveLedger = false; st.LimitPrev = -1; return; }   // HaveLedger〔履歴 Instruments.cs#120〕
-        Array.Clear(st.Claim); st.TightNet = 0; st.TightTribute = w.LastTributeOutPerQuarter; TightLedger(w, st);
+        Array.Clear(st.Claim); st.TightNet = 0; st.TightWar = TightWarOf(w); st.TightTribute = w.LastTributeOutPerQuarter; TightLedger(w, st);
         st.Treasury0 = w.Treasury.Value; st.Payable0 = st.Spare0 = st.Payable1 = st.Borrowed = st.Devalued = st.ClaimsTotal = st.PayRate = double.NaN;
         st.BorrowCode = -1; st.Shortfall = st.Ticket = st.DomPool = st.ForPool = double.NaN;
         st.GateOpenNow = -1; st.RevDirectNet = st.RevIndirect = double.NaN;
