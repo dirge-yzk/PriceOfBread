@@ -21,7 +21,6 @@ public class EmbargoFromWarTests
         var sim = Sim(); var dip = sim.Diplomacy;
         var me = sim.Nations[0].World.SelfPower!; var foe = sim.Nations[1].World.SelfPower!; var third = sim.Nations[2].World.SelfPower!;
         me.TradeWeight = 0.2; foe.TradeWeight = 0.3; third.TradeWeight = 0.1;
-        typeof(Diplomacy).GetField("_hegemon", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(dip, null);   // この盤ではイギリスが覇権国＝封じ込めの項（別の機構）を外して、交戦の項だけを見る
         Assert.Empty(dip.Wars);
         Assert.Equal(3, dip.Powers.FindAll(p => p.Nation is not null).Count);
         foreach (var p in new[] { me, foe, third }) Assert.True(dip.TradeAccess(p) == 1.0, $"前提が崩れた：平時の {p.Name} の率が 1 でない（{dip.TradeAccess(p):G17}）");
@@ -35,9 +34,6 @@ public class EmbargoFromWarTests
         foreach (var p in dip.Powers)
             if (p != fr && p.Nation is not null) { sum += p.TradeWeight; if (dip.IsAtWar(fr, p)) lost += p.TradeWeight; }
         lost = sum > 1e-9 ? lost / sum : 0;
-        var f = typeof(Diplomacy).GetField("_hegemon", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        var g = typeof(Diplomacy).GetField("_hegemonContainLost", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        if (ReferenceEquals(f.GetValue(dip), fr)) lost += (double)g.GetValue(dip)!;   // 反覇権の封じ込めは別の機構（開戦と無関係）
         return Math.Clamp(1.0 - lost, 0.1, 1.0);
     }
 

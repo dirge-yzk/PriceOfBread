@@ -270,8 +270,7 @@ public sealed class Diplomacy
     private readonly HashSet<long> _alliance = [];
     // PendingReintegrations〔履歴 Diplomacy.cs#58〕
     public readonly List<(Power Parent, Power Rebel, bool RebelWon, Polity RebelPolity)> PendingReintegrations = [];
-    private Power? _hegemon;            // _hegemon〔履歴 Diplomacy.cs#59〕
-    private double _hegemonContainLost; // その覇権国が封じ込めで追加で失う交易アクセス（0..HegemonContainmentMax）
+    // 覇権の封じ込めの欄は消した（覇権国の交易の率を直に削る近道）〔履歴 Diplomacy.cs#59〕
     // 従属関係（非対称＝宗主→従属の有向）。**「属国」一本化**（ユーザー指示・旧 衛星/属国/傀儡を統合）：金銭貢納＋外交整列、宗主のみ参戦義務・従属は宗主の戦争に従わない。
     private readonly HashSet<long> _dependency = [];   // DirKey(宗主,従属) の有無＝属国関係（種別なし）
     // 国家ランク（Power.Id→ランク）：年に 1 回（RankUpdateIntervalQuarters）・国力の順位の定員で決める。外交の相手の束・介入が読む。
@@ -680,22 +679,11 @@ public sealed class Diplomacy
                 }
             lost = sum > 1e-9 ? lost / sum : 0;
         }
-        if (fr == _hegemon) lost += _hegemonContainLost;   // 反覇権の経済封じ込め（覇権国だけが市場アクセスを失う＝大陸封鎖型）
         return PoliticalQuantities.ClampOr(1.0 - lost, 0.1, 1.0, 0.1);   // NaN は最も狭いアクセス（床）へ
     }
 
     // 〔履歴 Diplomacy.cs#94〕（(1853) 束 β で消した）
-    // 覇権が縮めば封じ込めも緩む自己抑制的レバー＝暴走しない。〔履歴 Diplomacy.cs#95〕
-    private void ApplyHegemonContainment(Coefficients c)
-    {
-        _hegemon = null; _hegemonContainLost = 0;
-        if (c.HegemonContainmentTrade <= 0) return;
-        var h = Hegemon(c);
-        if (h is null) return;
-        double excess = Math.Max(0, ThreatScore(h, c));        // 覇権度＝平均超過分（GDP/植民地/軍）
-        _hegemon = h;
-        _hegemonContainLost = Math.Min(c.HegemonContainmentMax, c.HegemonContainmentTrade * excess);
-    }
+    // 覇権の封じ込めの関数は消した〔履歴 Diplomacy.cs#95〕
 
     // 窓の外（単独の Step 呼び）は毎回求める＝旧と同じ。〔履歴 Diplomacy.cs#101〕
     [System.NonSerialized] private int _syncWindow, _syncWindowSeq;
@@ -820,7 +808,6 @@ public sealed class Diplomacy
         StepDependency(c, month);   // 従属の整列(緊張抑制)・貢納(属国→宗主)・離反独立
         ForeignShareFade(c, month);    // (1740) 外国の持分の風化〔履歴 Diplomacy.cs#122〕
         BreakStrainedAlliances(c);     // 緊張が高まった同盟は崩れる→強国は孤立へ
-        ApplyHegemonContainment(c);    // 反覇権の経済封じ込め（B2）：明白な覇権国の交易アクセスを覇権度に比例して締める（包囲網の経済的な歯）
         StageTimer.Lap(ref lapD, StageTimer.DipRelations);
         if (month % Calendar.MonthsPerQuarter == 0) DiplomacyAI(c);
         if (month % Calendar.MonthsPerQuarter == 0) TryUnificationWars(c);   // P4 統一戦争のAI（候補が立たなければ不発）
