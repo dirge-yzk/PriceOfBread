@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2235) c345sc 成績表の人口の伸び＝総人口÷(開幕の人口−開幕の持ち込み＋今の持ち込み)。開幕の植民地の人口は開幕の人口にも持ち込みにも入る。
+/// <summary>(2244) c347pg 成績表の人口の伸び＝総人口÷今持つ州の分母の和（開幕に自国だった州＝開幕の人口＋合流で増えた持ち込み・ほかの州＝今の持ち込み）。前の形(2235)＝総人口÷(開幕の人口−開幕の持ち込み＋今の持ち込み)は失った州と取り戻した州で外れた。
 /// 期待は手の数か、構築直後の定義（伸び 1.0）から作る。開幕の控えと成績表の口は SelfPlayMatch の同じ関数（CaptureOpeningPopulation・PopGrowthOf）を本体と共有する。</summary>
 public class PopGrowthStandingsTests
 {
@@ -14,23 +14,14 @@ public class PopGrowthStandingsTests
 
     // 純関数（手の数）
     [Fact]
-    public void 併合した州が増えても元の人口は分母に入り2倍は2倍と出る()
-        => Assert.Equal(2.0, SelfPlayMatch.PopGrowthRatio(300, 100, 0, 50), 12);   // 開幕の持ち込み 0・今 50・分母 150 → 総人口 300 は 2.0（旧の式は (300-50)/100=2.5）
+    public void 分母が正なら総人口を分母で割る()
+        => Assert.Equal(2.0, SelfPlayMatch.PopGrowthRatio(300, 150), 12);
 
     [Fact]
-    public void 開幕の植民地の人口は分母から一度だけ数える()
-        => Assert.Equal(1.0, SelfPlayMatch.PopGrowthRatio(100, 100, 40, 40), 12);   // 開幕 100（うち植民地 40）・今も同じ → 1.0（持ち込みを引かないと 100/140）
-
-    [Fact]
-    public void 併合の無い国は総人口を開幕の人口で割った値()
-        => Assert.Equal(1.5, SelfPlayMatch.PopGrowthRatio(150, 100, 0, 0), 12);
-
-    [Fact]
-    public void 開幕の人口が無い国か分母が尽きた国は0()
+    public void 分母が尽きた国は0()
     {
-        Assert.Equal(0.0, SelfPlayMatch.PopGrowthRatio(300, 0, 0, 50));
-        Assert.Equal(0.0, SelfPlayMatch.PopGrowthRatio(300, 1e-12, 0, 0));
-        Assert.Equal(0.0, SelfPlayMatch.PopGrowthRatio(300, 100, 100, 0));   // 開幕が全て持ち込みで今は 0 → 分母 0
+        Assert.Equal(0.0, SelfPlayMatch.PopGrowthRatio(300, 0));
+        Assert.Equal(0.0, SelfPlayMatch.PopGrowthRatio(300, 1e-12));
     }
 
     // 本物の世界のデータ（開幕の全ての国）
@@ -41,7 +32,7 @@ public class PopGrowthStandingsTests
         var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
         foreach (var name in new[] { "イギリス", "スペイン", "ポルトガル", "フランス" })
         {
-            Assert.True(open.Baggage[name] > 1e-9, $"{name}：開幕の持ち込みが 0（前提）");
+            Assert.Contains(Of(sim, name).Regions, r => open.Regions[r].Baggage > 1e-9);   // 開幕の持ち込みが 0 でない（前提）
             Assert.True(Bag(Of(sim, name)) > 1e-9);
         }
         foreach (var n in sim.Nations)
@@ -57,7 +48,7 @@ public class PopGrowthStandingsTests
         var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
         var core = uk.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core);
         Territory.TransferRegion(uk, fr, core, Territory.Rehoming.Ceded);
-        Assert.True(Bag(fr) > open.Baggage["フランス"]);                        // 持ち込みが増えた（前提）
+        Assert.True(Bag(fr) > fr.Regions.Where(r => open.Regions.ContainsKey(r)).Sum(r => open.Regions[r].Baggage));                        // 持ち込みが増えた（前提）
         Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(fr, open), 12);
     }
 
@@ -93,6 +84,67 @@ public class PopGrowthStandingsTests
         var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
         Scale(fr, 1.5);
         Assert.Equal(1.5, SelfPlayMatch.PopGrowthOf(fr, open), 9);
+    }
+
+    [Fact]
+    public void 本土の州を1つ失った国は残りの州だけで1()
+    {
+        var sim = Two("イギリス", "フランス");
+        var uk = Of(sim, "イギリス"); var fr = Of(sim, "フランス");
+        var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
+        Territory.TransferRegion(fr, uk, fr.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core), Territory.Rehoming.Ceded);
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(fr, open), 9);              // 旧の式は失った州の開幕の人口が分母に残り 1 未満
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(uk, open), 9);
+    }
+
+    [Fact]
+    public void 開幕の植民地を手放して取り戻した国は1()
+    {
+        var sim = Two("イギリス", "フランス");
+        var uk = Of(sim, "イギリス"); var fr = Of(sim, "フランス");
+        var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
+        var cols = uk.Regions.Where(r => r.Tier == RegionTier.Colonial).ToList();
+        Assert.NotEmpty(cols);
+        foreach (var c in cols) Territory.TransferRegion(uk, fr, c, Territory.Rehoming.Ceded);
+        foreach (var c in cols) Territory.TransferRegion(fr, uk, c, Territory.Rehoming.Returned);   // 故地へ戻ると持ち込みは 0
+        Assert.Equal(0.0, Bag(uk), 9);
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(uk, open), 9);              // 旧の式は持ち込みが 0 になって 1 より大きい
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(fr, open), 9);
+    }
+
+    [Fact]
+    public void 本土の州を手放して取り戻した国は1()
+    {
+        var sim = Two("イギリス", "フランス");
+        var uk = Of(sim, "イギリス"); var fr = Of(sim, "フランス");
+        var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
+        var core = fr.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core);
+        Territory.TransferRegion(fr, uk, core, Territory.Rehoming.Ceded);
+        Territory.TransferRegion(uk, fr, core, Territory.Rehoming.Returned);
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(fr, open), 9);
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(uk, open), 9);
+    }
+
+    [Fact]
+    public void 本土の州を失った後に残りの州の人口が2倍なら2()
+    {
+        var sim = Two("イギリス", "フランス");
+        var uk = Of(sim, "イギリス"); var fr = Of(sim, "フランス");
+        var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
+        Territory.TransferRegion(fr, uk, fr.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core), Territory.Rehoming.Ceded);
+        Scale(fr, 2.0);
+        Assert.Equal(2.0, SelfPlayMatch.PopGrowthOf(fr, open), 9);
+    }
+
+    [Fact]
+    public void 自国の州への合流で増えた持ち込みは分母にも入る()
+    {
+        var sim = Two("イギリス", "フランス");
+        var fr = Of(sim, "フランス");
+        var open = SelfPlayMatch.CaptureOpeningPopulation(sim);
+        var reg = fr.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core);
+        reg.Pops[0].Size += 50; reg.AnnexBaggage += 50;                         // Simulation.cs の合流（same.AnnexBaggage += inP）と同じ記帳
+        Assert.Equal(1.0, SelfPlayMatch.PopGrowthOf(fr, open), 9);
     }
 
     [Fact]
