@@ -339,7 +339,7 @@ public sealed class MultiNationSim
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
         foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。
-        World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut);
+        pw.NotTrade(new MoneyStock(-World.Transfer((pw, null), (null, null, null), T, TreasuryCat.OtherOut)));
         // Count〔履歴 MultiNationSim.cs#34〕
 
         // --- 2) 新世界の州Id＝0が首都（World.Region=Regions[0] 規約）---
@@ -761,7 +761,7 @@ public sealed class MultiNationSim
                 for (int i = 0; i < Nations.Count; i++)
                 {
                     var wn = Nations[i].World;
-                    double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpPerMonth).Value;
+                    double annualGdp = Calendar.PerMonthToPerYear(wn.NominalGdpGoldPerMonth).Value;   // 貿易額 natTrade は金建て＝分母も金建て
                     double openness = annualGdp > 1e-9 ? Calendar.PerMonthToPerYear(natTrade[i]) / annualGdp : 0;   // 清算 1 回（1か月）→年換算
                     if (!(openness >= 0)) openness = 0;   // 否定形（分母が痩せた比の暴走もここで抑える）
                     natOpen[i] = openness; openSum += openness; openN++;
@@ -952,7 +952,7 @@ public sealed class MultiNationSim
                 if (rw2.RumpParentName.Length == 0 || rw2.SelfPower is not { } rp2) continue;
                 var par2 = Diplomacy.Powers.Find(q => (q.BaseName.Length > 0 ? q.BaseName : q.Name) == rw2.RumpParentName);
                 if (par2?.Nation is not { } pw2) { rw2.RumpParentName = ""; continue; }   // 親が消滅＝独立が確定
-                bool low = rw2.NominalGdpPerMonth.Value < _coef.RumpGdpFractionOfParent * System.Math.Max(1.0, pw2.NominalGdpPerMonth.Value);
+                bool low = rw2.NominalGdpGoldPerMonth.Value < _coef.RumpGdpFractionOfParent * System.Math.Max(1.0, pw2.NominalGdpGoldPerMonth.Value);   // 2 国の通貨が違う＝金建てで比べる
                 rw2.RumpLowQuarters = low ? rw2.RumpLowQuarters + 1 : 0;
                 if (rw2.RumpLowQuarters >= (int)(_coef.RumpReabsorbYears * Calendar.QuartersPerYear)
                     && !Diplomacy.IsAtWar(par2, rp2))
@@ -1007,7 +1007,7 @@ public sealed class MultiNationSim
             MoneyStock loansIn = -World.CrossFx(rw, pw, -rb.Loans), hhIn = -World.CrossFx(rw, pw, -rb.HouseholdLoans);
             pb.Loans += loansIn; pb.HouseholdLoans += hhIn; L = loansIn + hhIn;
         }
-        pw.CumulativeTradeFlow -= L;   // 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
+        pw.CumulativeTradeFlow -= L; pw.NotTrade((T > 0 || T < 0 ? new MoneyStock(Tin) : default) - L);   // 国庫（上の移し方の1本）と与信の引き継ぎは取引でない。 与信（負債）の合算＝基礎貨幣の −L（親の通貨）。貯蓄 S は州ごとに上で記帳済み・国庫は上の移し方の1本＝合わせて反乱国の基礎貨幣（S＋T−L）＝親の per-nation 保存が閉じ、世界の和の差は換算の台帳（建国時の −(S+T) の鏡映＋反乱国として積んだ分）
         pw.ForeignCapitalIn += World.CrossFx(rw, pw, rw.ForeignCapitalIn, book: false); pw.CapitalAbroad += World.CrossFx(rw, pw, rw.CapitalAbroad, book: false);
         // 反乱国の対外債の否認（政府の勝ち）：(1970) 線 B＝ここでは債権を動かさない。消えた外債は次の四半期末の合わせ（CapitalMarket.AlignClaims）が
         //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。

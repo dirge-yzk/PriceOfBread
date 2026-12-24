@@ -20,7 +20,7 @@ public sealed partial class Coefficients
 
     // ==== トリレンマを閉じる（2026-08-13・docs/202608/20260812_トリレンマを閉じる_完了.md）====
     public Share CapitalControlOpenness = new(0.25);       // 規制下の資本開放度
-    public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷名目GDP)に掛ける倍率
+    public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷年の名目GDP)に掛ける倍率
     // ==== 銀本位と大デフレ（2026-08-13・docs/202608/20260812_銀本位と大デフレ.REVERTED_部分完了.md）====
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）

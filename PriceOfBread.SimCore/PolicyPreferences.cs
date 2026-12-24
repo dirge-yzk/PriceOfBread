@@ -299,7 +299,7 @@ public static class PolicyPreferences
                     if (w.ImportsByGood is { } impC)
                         for (int gC = 0; gC < impC.Length && gC < Catalog.Goods.Length; gC++)
                             if (Catalog.Goods[gC].Tier is GoodTier.Producer or GoodTier.Intermediate) tradeBase += impC[gC];
-                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / e.NominalGdp);
+                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / (e.NominalGdp * w.FxRate));   // 貿易額は金建て＝GDP も金建てへ
                 }
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (mass ? 1.0 : 0) + tariffExtra;
             }
@@ -366,8 +366,8 @@ public static class PolicyPreferences
                      * (e.Wealth[b] * (Math.Max(0, w.ExpectedInflationPerYear.Value) + silverDrop + peerPull)
                       - (1.0 - e.Wealth[b]) * (Math.Max(0, (-w.ExpectedInflationPerYear).Value) + silverDrop));
             case PolicyAxis.CapitalMobility:
-                double abroadShare = e.NominalGdp > 1e-9 ? PoliticalQuantities.Clamp01(w.CapitalAbroad.Value / e.NominalGdp) : 0;
-                if (!(abroadShare >= 0 && abroadShare <= 1)) abroadShare = 0;
+                double abroadShare = e.NominalGdp > 1e-9 ? Calendar.ToGdpYear(w.CapitalAbroad, Calendar.PerMonthToPerYear(new MoneyPerMonth(e.NominalGdp))).Value : 0;   // 残高÷年の GDP（どちらも自国の通貨）
+                if (!(abroadShare >= 0)) abroadShare = 0;   // 負と非数だけ 0
                 return modern ? -(1.0 + w.Coef.CapitalControlPrefScale * abroadShare) : 1.0;
             case PolicyAxis.Nationalization:
             case PolicyAxis.NationalizationAll:

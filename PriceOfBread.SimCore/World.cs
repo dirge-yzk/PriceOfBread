@@ -1206,8 +1206,8 @@ public sealed class World
     public double ExchangeRate { get; internal set; } = 1.0;
     /// <summary>国境をまたぐ払いの換算に使う為替（金建て÷自国の通貨）。清算と同じ守り＝1e-9 以下と NaN は平価1（否定形）。
     /// 読み手＝貿易の清算（BilateralMarket）・移し方の1本（<see cref="Transfer"/>）・国際金融（CapitalMarket）・財政の請求の見込み（Simulation）。</summary>
-    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0;
-    private MoneyStock _prevTradeFlow;
+    internal double FxRate => ExchangeRate > 1e-9 ? ExchangeRate : 1.0; internal MoneyPerMonth NominalGdpGoldPerMonth => NominalGdpPerMonth * FxRate;   // 金建ての名目 GDP＝金建ての貿易額や他国の GDP と比べる時の分母
+    private MoneyStock _prevTradeFlow; internal void NotTrade(MoneyStock d) { _prevTradeFlow += d; if (Instruments.On) Instruments.BsNotTrade(this, d.Value); }   // 州や国ごと移ったお金（d＝累計の台帳へ書いた額）は取引でない＝貿易収支の起点も同じ額だけ動かし、為替の偏りに読ませない
     // 国際金融（第3b段・民間外資＝A案）。資本は材の清算型で高収益国へ流れ、工業化を支え、配当を本国へ送り、信用崩壊で逃避する。
     // ForeignCapitalIn＝この国にある外資（負債・配当を払う）／CapitalAbroad＝この国が他国に持つ資本（資産・配当を受ける）。世界で Σ流入＝Σ対外保有＝保存。
     public MoneyStock ForeignCapitalIn { get; internal set; }
@@ -1255,7 +1255,7 @@ public sealed class World
         // 不換（金本位外）：広義マネー（金+信用）＝信用膨張で増やせる→好況インフレ・紙幣増発も可能。兌換可能性で連続補間（部分兌換）。
         double money = broad + (baseM - broad) * Convertibility;   // Conv=1→BaseMoney(金)・Conv=0→BroadMoney(信用込み)
         double ratio = money / Math.Max(1e-9, gdp);   // 実質産出あたりの貨幣（名目の厚み＝数量説の M/Y）
-        if (_moTrend <= 1e-9 && gdp > 1e-9) { _moTrend = ratio; if (Instruments.On) Instruments.PriceStep(this, gdp, ratio, double.NaN, double.NaN, 0.0, true); return; }   // 初回はトレンドの基準を取るだけ。〔履歴 World.cs#216〕
+        if (_moTrend <= 1e-9 && gdp > 1e-9) { _moTrend = ratio; _prevTradeFlow = CumulativeTradeFlow; if (Instruments.On) Instruments.PriceStep(this, gdp, ratio, double.NaN, double.NaN, 0.0, true); return; }   // 初回はトレンドの基準を取るだけ。〔履歴 World.cs#216〕
         bool holdTrend = !(gdp > 1e-9);   // 否定形＝NaN の GDP も同じ側〔履歴 World.cs#217〕
         if (!holdTrend) _moTrend = PoliticalQuantities.Toward(_moTrend, ratio, c.MonetaryTrendSpeed);   // 産出の secular 成長＝デフレ圧をトレンドが緩やかに吸収（金産出増・流通速度の調整の抽象）
         double cyclical = holdTrend ? PriceLevel : ratio / Math.Max(1e-9, _moTrend);   // トレンド比＝信用循環：好況で信用が厚い→>1→インフレ／恐慌で信用が縮む→<1→デフレ
