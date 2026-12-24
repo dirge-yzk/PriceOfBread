@@ -80,7 +80,6 @@ public sealed partial class Coefficients
     public Share MerchantTradeMargin = new(0.05);    // 国際交易の仲介料率＝取扱高（輸入額＋輸出額）に掛かる手数料
     // === テーマJ（関税戦争・公害）===
     public double TariffRetaliation = 0.5;       // 相手の関税への応えの強さ（AI の決め）：相手の関税の平均の超過分に比例して自国の目標を上げ、同盟の相手より高い分だけ下げる（Diplomacy.TariffResponse）
-    public double TariffReactionMax = 0.25;      // AI の関税の守りの項の重み＝採算が負の財の輸入額÷（全ての輸入額＋国内の産出額）に掛ける
 
     // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）

@@ -657,34 +657,12 @@ public sealed class UtilityAgent : INationAgent
     internal const double OpulenceBufferQuarters = 8.0;
     private const double OpulenceTaxFloor = 0.25;
 
-    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋守りの項＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
-    /// 今の盤面だけで決まる（記憶を持たない）。プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
+    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
+    /// 今の盤面だけで決まる（記憶を持たない）。負けている産業の利害は州の関税の利害（Politics.RegionTariffInterest）が法の賛否へ通す＝ここでは数えない。
+    /// プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
     internal static void DecideTariff(World w)
     {
-        double t = w.Coef.TariffReactionMax * LosingImportShare(w);
-        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) t += dip.TariffResponse(sp, w, w.Coef);
-        w.Policy.TariffTarget += t;
-    }
-
-    /// <summary>採算が負の財の輸入額÷（全ての財の輸入額＋国内の産出額）。輸入は金建てなので為替で割って自国の通貨へそろえる。
-    /// 財の採算＝その財の作り手の採算を規模で加重した平均（作り手のいない財は負と数えない）。</summary>
-    internal static double LosingImportShare(World w)
-    {
-        if (w.ImportsByGood is not { } imp) return 0;
-        var margin = new double[imp.Length];   // 作り手の採算×規模の和＝符号だけを読む
-        foreach (var rg in w.Regions)
-            foreach (var pr in rg.Producers)
-                if (!pr.Bankrupt) margin[pr.GoodId] += pr.SmoothedMargin * Math.Max(0, pr.Scale);
-        double all = 0, losing = 0;
-        for (int g = 0; g < imp.Length; g++)
-        {
-            double v = imp[g] / w.FxRate;
-            if (!(v > 0)) continue;
-            all += v;
-            if (margin[g] < 0) losing += v;
-        }
-        double den = all + w.NominalGdpPerMonth.Value;
-        return den > 1e-9 ? losing / den : 0;
+        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) w.Policy.TariffTarget += dip.TariffResponse(sp, w, w.Coef);
     }
 
     internal static void SetNavalUpkeepShare(World w)
@@ -1065,6 +1043,7 @@ public sealed class UtilityAgent : INationAgent
                 p.IncomeTaxTarget = Government.IncomeTaxTop; p.EducationSpendingTarget = 0.2;
                 p.AdminSpendingTarget = 0.3;
                 p.PollTaxTarget = 0.3; p.LandTaxTarget = Government.LandTaxTop; p.ProgressiveTaxTarget = 0.4;
+                p.TariffTarget = 0.3;
                 stateMonopTier = 3;
                 p.SocialSecurityTarget = 0.1;
                 break;
