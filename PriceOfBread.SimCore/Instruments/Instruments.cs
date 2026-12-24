@@ -1745,6 +1745,7 @@ public static partial class Instruments
         DivhostTable(sim, seed, q); HdroomTable(sim, seed, q); ImcapTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
+        PeTable(sim, seed, q);             // (2254) priceelas_s・pebudget_s
         CearnTable(sim, seed, q);          // CearnTable〔履歴 Instruments.cs#314〕
         CedeTable(sim, q);                 // CedeTable〔履歴 Instruments.cs#315〕
         RulePowerTable(sim, seed, q);      // RulePowerTable〔履歴 Instruments.cs#316〕
@@ -1842,6 +1843,7 @@ public static partial class Instruments
         DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)
+        PeShut(sim);            // (2254)
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
         InheritIntentClose(sim);   // InheritIntentClose〔履歴 Instruments.cs#362〕
         Facfloor2Close(sim);   // (1435) facfloor2_s
