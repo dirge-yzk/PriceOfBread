@@ -1,0 +1,30 @@
+記録 (2250) c348ag 職人の月初めの貯金・稼ぎ・充足の計器 artfam_s（恒等・予言 0）〈AI の推奨・確認待ち〉
+基線 m2246（頭 eebe13ae8）・枝 c348ag・作業の木 D:/PoB_work/wt_c348ag・作業フォルダ D:/PoB_work/c348ag_work（消してよい物は自分が作った物だけ）
+
+作った物
+  PriceOfBread.SimCore/Instruments/InstrumentsArtfam.cs（新規）。表 artfam_s・1 行＝州×月×職人（本国の州〔Core・Integrated〕も植民地格の州も・人の居ない層は行にしない）。
+  欄（17）：year quarter tick nation region tier artisanK b cMin cheapUnit mNeed earned paid savingsEnd foodFill needFill famineDeaths
+  呼び口：EconomyStep.cs 3 行（1372 月の行を開く・2207 精算の後に稼ぎと貯金と充足を写す・2920 主食の頭の b と cMin を受け取る）／Instruments.cs 3 行（Sink の欄・Quarter・Close）／InstrumentsPop.cs の DemoFamine に 1 行。Simulation.cs・World.cs・BilateralMarket.cs は触れない。
+  b と cMin はエンジンの値の受け取り（式を写さない）。稼ぎは EarnedPerMonth（赤字は負のまま）・貯金は SettleMonth の後。月の行は World.Tick で飢えの死と突き合わせる（経済と人口動態は同じ Tick）。
+  計器を切った走りは Instruments.On の門の内だけ呼ぶ＝足し算も配列の確保も無い（盤4 で軌道がビットで同じ）。
+  消した物：無し。使わなくなった値：無し。
+
+試験（PriceOfBread.Tests/ArtisanFamineInstrumentTests.cs・5 本・件数 4270 → 4275）
+  盤1：貯金 0 の州は b＜cMin・厚い州は b≧cMin・b＝月初の貯金（直前に読んだ値）・cMin＝mNeed×cheapUnit
+  盤2：赤字（稼ぎ −4・払い 1.5・貯金 10）→ 稼ぎ −4 のまま・月末 4.5
+  盤3：充足 0.4 の飢えの死＝0.9÷12×(0.4÷0.8)^4×人数（手の式）・満腹は 0・同じ盤で職人の人口の減りの差と 2% の内で合う（出生が栄養に連れて動く分の許し・推測）
+  盤4：計器なし・別の表だけ選んだ走りで表が出ず、職人の人数と貯金の和がビットで同じ
+  盤5：植民地格の州（開幕は職人 0 人＝試験で入植者を 5 人移した）も 1 行・四半期の末のファイルの列数と鍵
+  予言の外れ：事前登録は T1〜T6（約 +6）・実際は 5 本（T5 と T6 を盤5 に束ねた）。
+突然変異（measurements/m2250_20261224_mutants.txt・scripts/instruments/c348ag/mut_ag.py）：5 本とも予言の盤が赤。M0（対照）は緑。
+試験の結果：suite 木 45acd422a・SKIPINS=1 split_suite.sh：Tests 4275（分けの和と --list-tests が一致）・Tests.Ui 434・FullLength 6 の全てが rc=0・失敗 0・スキップ 3（R の中・前から）。
+書き換えた試験：無し。
+
+大きさ（40 四半期・1 種・全国）：30,751 行・5.0MB。200 四半期（1783〜1833）1 種：161,289 行・26.4MB（年あたり 3.0〜3.4 千行・増え方はゆるやか）。
+  全期間（1783〜1950・668 四半期）の見積もり：1 種 約 0.09〜0.15GB（1833 年以後は州の数が増えるとして上を 1.5 倍に取った・推測）／20 種の和 約 1.8〜3GB。5GB の見込みを超えないので、行は絞らない（全行・州×年の分母の別の行は要らない）。
+  D: の空きは基線の注（36,948MB・床 68GB に届かない）の通り。この表で M と S11 に足す生は上の 2〜3GB。
+  走りの形：計算量の余りへの影響は軽い（40 四半期の推定 21.3 秒）。成績表の腕・ident は回していない。
+実データの読み（40 四半期・1 種・参考）：b＜cMin の月 0・赤字の稼ぎの行 793・充足 1 未満 2,886・飢えの死が在る行 1,427（和 77.6 千人）＝この 10 年は〈お金はあるが食が届かない〉型が先に出る（線甲を出す条件①の読みは線零の本番の生で）。
+
+S11 の表の名簿（measurements/m2246_20261224/s11_tables.txt）へ artfam_s を足す事を合流へ渡す（この線は名簿を書き換えない）。
+合流の腕 Z への宣言：無し（既存の表が全て一致し増えるのは artfam_s だけ）。
