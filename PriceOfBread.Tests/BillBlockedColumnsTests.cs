@@ -168,8 +168,8 @@ public class BillBlockedColumnsTests
             double half = from.Size / 2;
             Pop.Blend(from, to, half);   // 運ぶ債務＝10×(1/2)＝5（債務の全額 10 や受け手の合計 6 ではない）
             // outOther の経路：同じ POP に 2 つの経路（額の大きい方が上位）
-            Instruments.Route(@"C:\x\Foo.cs", 12, 'P', 'H'); Instruments.Sav(to, Instruments.SavKind.Take, -5);
-            Instruments.Route(@"C:\x\Bar.cs", 7, 'P', 'H'); Instruments.Sav(to, Instruments.SavKind.Take, -9);
+            Instruments.Route(System.IO.Path.Combine("x", "Foo.cs"), 12, 'P', 'H'); Instruments.Sav(to, Instruments.SavKind.Take, -5);
+            Instruments.Route(System.IO.Path.Combine("x", "Bar.cs"), 7, 'P', 'H'); Instruments.Sav(to, Instruments.SavKind.Take, -9);
             string nation = Instruments.NameOf(cw!);
             Instruments.Quarter(sim, 5UL, 0); Instruments.Close(sim);
             var pf = System.IO.Directory.GetFiles(dir, "cpop_s*").Single();
