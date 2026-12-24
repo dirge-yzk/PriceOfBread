@@ -6,10 +6,10 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2080) c308lm 線 輪（建設の輪の入口）の機構の番人＝盤 1（事前登録 measurements/m2080_20261219_prereg_lm.txt の 5.・(d)。元は (2076) c307lm の盤 1）。
 /// 根：製材所は席の道の作り手で、席は建設の完成でだけ増え、建設の束は建造物（製材 1.0＋石灰石 0.15）を読む＝輪の外から製材が入る道が無かった。
-/// 形：家内工業の行（農家の手仕事）に製材〈木 1.0＋農業労働力 0.4〉を足した（Simulation.HouseholdGoods）。
+/// 形：家内工業の行（農家の手仕事）に製材〈木 1.0＋農業労働力 0.75〔(2247) c348al・旧 0.4〕〉を足した（Simulation.HouseholdGoods）。
 /// 盤面は試験の中で置く：仏の世界（本土の 8 州）で席を置いた後、全ての州の席の道の製材所の席を 0・製材の在庫を 0 にし、4 四半期回す。
 /// 作った量は〈計画 Output×その月の投入の充足 LastInputFill〉＝投入が届いて作った量で読む。計画 Output は盤で 0 に置いてから回す＝構築の値（30）の名残りでは通らない（(2089) c309hr）。
-/// 期待は手で書いた値（投入の木 1.0・農業労働力 0.4）と観測の符号で書く＝本体の表から作らない。
+/// 期待は手で書いた値（投入の木 1.0・農業労働力 0.75）と観測の符号で書く＝本体の表から作らない。
 /// ⚠突然変異（measurements/m2080_20261219_mutation_lm.txt）：μ1 HouseholdGoods から製材を外す／μ2 製材の行の投入を空にする／μ3 製材の家内工業の行の投入の充足を 0／μ4 製材の行の生産性を 0／μ4b μ4＋能力の Assert を外す（(2089)：Output 0 の置きで赤）＝どれも赤。</summary>
 public class HouseholdLumberRingTests
 {
@@ -46,10 +46,10 @@ public class HouseholdLumberRingTests
         Assert.All(r0.Producers.Where(SeatLumber), p => Assert.True(p.Scale < 1.0, $"前提が崩れた：席が戻った（{p.Scale}）"));
         double seatCap = r0.Producers.Where(SeatLumber).Sum(p => p.Capacity);
         var home = r0.Producers.Single(HomeLumber);
-        // 投入は手書き：財の表の製材所と同じ木 1.0＋農家の時間（農業労働力 0.4）
+        // 投入は手書き：財の表の製材所と同じ木 1.0＋農家の時間（農業労働力 0.75＝(2247) c348al）
         Assert.Equal(2, home.Inputs.Count);
         Assert.Equal((Catalog.TimberId, 1.0), (home.Inputs[0].GoodId, home.Inputs[0].QtyPerOutput));
-        Assert.Equal((Catalog.FarmLaborId, 0.4), (home.Inputs[1].GoodId, home.Inputs[1].QtyPerOutput));
+        Assert.Equal((Catalog.FarmLaborId, 0.75), (home.Inputs[1].GoodId, home.Inputs[1].QtyPerOutput));
         // 能力が正（農民の頭数×生産性の式から来る）＝μ4 の読み（作った量の Assert も Output 0 の置きで μ4b で赤）
         Assert.True(home.Capacity > 0, $"家内工業の製材の行の能力が 0（{home.Capacity}）");
         // 家内工業の製材の行がその月に投入が届いて作った量が正（置いた 0 から追従で立った量＝μ4b・μ3：行と能力を残し投入の充足を 0 にすると赤）

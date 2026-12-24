@@ -156,13 +156,14 @@ public class FullChainTests
         (int Id, double Rp)[] pins =
         [
             (Catalog.IronId, 1.4300), (Catalog.SteelId, 2.1760), (Catalog.MachineryId, 4.3150), (Catalog.SteamEngineId, 3.8963),
-            (Catalog.PaperId, 1.3248), (Catalog.BreadId, 0.9770), (Catalog.PreservedMeatId, 2.1080), (Catalog.ApplianceId, 2.4122),   // パンと加工肉は (1569) S2a のデータの値（粉ひき・パン焼き・挽き 1.3＝紙の台本 c177s2/refprice_paper.py）・加工肉は (1917) c269mt の肉の値段のデータ（旧 0.9588＝紙の台本 c269mt/refprice_paper_mt.py）・畳みのコスト中立は他の財で見る
+            (Catalog.PaperId, 1.5873), (Catalog.BreadId, 1.1958), (Catalog.PreservedMeatId, 2.5064), (Catalog.ApplianceId, 2.4122),   // パンと加工肉は (1569) S2a のデータの値（粉ひき・パン焼き・挽き 1.3＝紙の台本 c177s2/refprice_paper.py）・加工肉は (1917) c269mt の肉の値段のデータ（旧 0.9588＝紙の台本 c269mt/refprice_paper_mt.py）・畳みのコスト中立は他の財で見る
             (Catalog.ArtilleryId, 4.0965), (Catalog.ElectricityId, 1.2394), (Catalog.WatchId, 1.6748),   // (1789) c235el 火力の燃料を 0.47 倍にした＝電力 1.5721→1.3116・電化製品 3.1444→3.0147・ラジオ 2.8504→2.7720
-            (Catalog.MachineGunId, 4.7188), (Catalog.DreadnoughtId, 12.1173), (Catalog.CombustionEngineId, 4.7325), (Catalog.HorseId, 0.8940),
-            (Catalog.BicycleId, 2.7475), (Catalog.NewspaperId, 2.0671), (Catalog.RadioId, 2.6108), (Catalog.RefrigeratorId, 2.8885),
+            (Catalog.MachineGunId, 4.7188), (Catalog.DreadnoughtId, 12.2048), (Catalog.CombustionEngineId, 4.7325), (Catalog.HorseId, 1.0253),
+            (Catalog.BicycleId, 2.7913), (Catalog.NewspaperId, 2.1984), (Catalog.RadioId, 2.6108), (Catalog.RefrigeratorId, 2.8885),
             // (2144) c324rs 作り方の量の 0.25 刻み（線 1）で費用中立の換算をやめた（設計 root1221_recipestep.md 3-10）＝外れた行は直した道具 c185s2/refprice_paper.py の値：鉄 1.4700→1.4300・機械 4.3948→4.3150・蒸気機関 3.7950→3.8963・紙 1.2000→1.3248・電化製品 3.0147→2.9645・電力 1.3116→1.2394・時計 1.8176→1.7933・機関銃 4.3110→4.2657・内燃機関 5.0348→4.7325・新聞 1.2055→1.2762・ラジオ 2.7720→2.7304・冷蔵庫 2.5627→2.5294
             // (2161) c330r2 線 2 の 0.25 刻みで外れた行（同じ道具の値）：パン 1.0040→0.9770・加工肉 2.2272→2.1080・時計 1.7933→1.6748・馬 0.9100→0.8940・新聞 1.2762→2.0671
             // (2173) c333r3 線 3 の 0.25 刻みで外れた行（同じ道具の値）：電化製品 2.9645→2.4122・機関銃 4.2657→4.7188・弩級戦艦 12.7277→12.1173・自転車 2.6629→2.7475・ラジオ 2.7304→2.6108・冷蔵庫 2.5294→2.8885
+            // (2247) c348al 作物の農業労働 0.75 ほかで動いた行（紙の台本 c348al/refprice_paper_al.py）：紙 1.3248→1.5873・パン 0.9770→1.1958・加工肉 2.1080→2.5064・弩級戦艦 12.1173→12.2048・馬 0.8940→1.0253・自転車 2.7475→2.7913・新聞 2.0671→2.1984
         ];
         foreach (var (id, rp) in pins)
             Assert.True(System.Math.Abs(Catalog.RefPrices[id] / rp - 1.0) <= 0.005, $"{Catalog.Goods[id].Name}：参照価格 {Catalog.RefPrices[id]:F4}（畳む前 {rp:F4}）＝コスト中立が崩れた");

@@ -9,7 +9,8 @@ namespace PriceOfBread.Tests;
 /// <summary>(2144) c324rs 作り方の量を 0.25 刻みへ寄せても、同じ財の作り方どうしの参照の値段での順（どの製法がいつ勝つか）を保つ（設計 root1221_recipestep.md の 3-13）。
 /// 事前登録 measurements/m2144_20261221_prereg_rs.txt の 4 節 O1・O2。期待の順と境は手で書く（Catalog や式から作らない）。
 /// 費用＝Catalog.FactoryVa＋Σ量×参照の値段（労働力・高度労働力を含む＝SulfuricAcidSodaAshTests の RefCost と同じ式）。
-/// ⚠突然変異（measurements/m2144_mut_rs.tsv）：μ0 データを今の木へ戻す→O1（銅と鉛の同点が 1.8%）・O2 赤／μ1 鉄の石炭 0.824→O1 赤／μ7 ソルベー法の石灰石 0.5→O1 赤。</summary>
+/// ⚠突然変異（measurements/m2144_mut_rs.tsv）：μ0 データを今の木へ戻す→O1（銅と鉛の同点が 1.8%）・O2 赤／μ1 鉄の石炭 0.824→O1 赤／μ7 ソルベー法の石灰石 0.5→O1 赤。
+/// (2247) c348al 作物の農業労働 0.4→0.75：木炭の 3 組は同点から〈既定＜木炭〉へ・肥料は合成（ハーバーボッシュ 0.7808）がグアノ 0.8285 より安い・天然ゴム 1.1760 は合成ゴム 1.3507（電力 0.25→0.5）より安いまま。⚠突然変異：合成ゴムの電力 0.25→O1 赤。</summary>
 public class RecipeOrderLine1Tests
 {
     private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
@@ -23,7 +24,7 @@ public class RecipeOrderLine1Tests
         ("ゴム", ["", "合成ゴム"]),
         ("蒸気機関", ["", "鋳鉄の機関"]),
         ("火薬", ["無煙火薬", "ダイナマイト", ""]),
-        ("肥料", ["グアノ肥料", "ハーバーボッシュ", "", "堆肥"]),
+        ("肥料", ["ハーバーボッシュ", "グアノ肥料", "", "堆肥"]),
         ("建造物", ["鉄筋コンクリート造", "鋼の骨組み", "鋳鉄の骨組み", "", "煉瓦造"]),
         ("紙", ["ぼろ布製紙", "", "家内工業"]),
         ("電力", ["", "蒸気タービン", "水力発電", "石油火力"]),
@@ -33,12 +34,7 @@ public class RecipeOrderLine1Tests
         ("鋼", ["", "坩堝鋼"]),
         ("絹織物", ["", "人絹"]),
         ("住居", ["", "鉄筋コンクリート"]),
-    ];
-
-    /// <summary>同点を許す組（問い 6）＝差が 1% 以内。</summary>
-    private static readonly (string Good, string A, string B)[] Ties =
-    [
-        ("鉄", "", "木炭製鉄"), ("銅", "", "木炭製銅"), ("鉛", "", "木炭製鉛"),
+        ("鉄", ["", "木炭製鉄"]), ("銅", ["", "木炭製銅"]), ("鉛", ["", "木炭製鉛"]),   // (2247) c348al 同点の組だった（作物の農業労働 0.75 で木が 0.54→0.715＝木を切って焼く手間の分だけ木炭が 9〜10% 高い）
     ];
 
     private static World Nation() => new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent()).World;
@@ -72,12 +68,6 @@ public class RecipeOrderLine1Tests
                 double a = RefCost(d[order[k]]), b = RefCost(d[order[k + 1]]); pairs++;
                 if (!(a < b)) bad.Add($"{good}：{order[k]} {a:F4} が {order[k + 1]} {b:F4} 以上");
             }
-        }
-        foreach (var (good, x, y) in Ties)
-        {
-            var d = Recipes(w, good, [x, y]);
-            double a = RefCost(d[x]), b = RefCost(d[y]); pairs++;
-            if (!(Math.Abs(a / b - 1.0) <= 0.01)) bad.Add($"{good}：{x} {a:F4} と {y} {b:F4} の差が 1% を越える");
         }
         Assert.Equal(28, pairs);
         Assert.True(bad.Count == 0, "製法の順が手で書いた表と違う：" + string.Join(" / ", bad));

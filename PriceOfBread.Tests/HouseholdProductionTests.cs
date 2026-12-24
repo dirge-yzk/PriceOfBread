@@ -56,10 +56,10 @@ public class HouseholdProductionTests
                 Assert.Equal(Expected[k].Inputs[j].In, row.Inputs[j].GoodId);
                 Assert.Equal(Expected[k].Inputs[j].Q, row.Inputs[j].QtyPerOutput);
             }
-            // 工場の労働力・高度労働力は雇わない。農業労働力は RGO の行と同じ量（手書きの 0.4＝自家農家の産出 1 単位あたり）を最後の 1 本で買う
+            // 工場の労働力・高度労働力は雇わない。農業労働力は RGO の行と同じ量（手書きの 0.75＝自家農家の産出 1 単位あたり・(2247) c348al 0.4→0.75）を最後の 1 本で買う
             Assert.DoesNotContain(row.Inputs, i => i.GoodId == Catalog.LaborId || i.GoodId == Catalog.AdvLaborId);
             Assert.Equal(Catalog.FarmLaborId, row.Inputs[^1].GoodId);
-            Assert.Equal(Expected[k].Good == Catalog.PreservedMeatId ? 2.0 : Expected[k].Good == Catalog.DriedFishId ? 1.3 : 0.4, row.Inputs[^1].QtyPerOutput);   // (1917) c269mt 加工肉・干物は加工の手間（手書き 2.0・1.3）・他は 0.4
+            Assert.Equal(Expected[k].Good == Catalog.PreservedMeatId ? 2.25 : Expected[k].Good == Catalog.DriedFishId ? 1.5 : 0.75, row.Inputs[^1].QtyPerOutput);   // 加工肉・干物は加工の手間（手書き 2.25・1.5）・他は 0.75（(2247) c348al・旧 2.0・1.3・0.4）
             // 担い手＝所有者＝農民
             Assert.Equal(row.LaborPopIndex, row.OwnerPopIndex);
             Assert.Equal(PopClass.Peasant, r.Pops[row.LaborPopIndex].ClassId);

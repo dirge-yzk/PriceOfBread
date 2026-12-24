@@ -54,7 +54,7 @@ public class BuildingGoodBundleTests
         Assert.Equal((1.0, 0.15, 0.4, 0.5), (c.ConsSteel, c.ConsMachine, c.ConsCement, c.ConsLumber));
     }
 
-    /// <summary>建造物の組の参照価格の合計÷鋼の組の参照の合計が手の比 1.026463 に（相対で 0.02% 以内）合う（(2144) c324rs：旧は 1＝費用中立の較正・作り方の量の 0.25 刻みで建造物の参照が上がり、PrivateIndPerConstruction・FactoryMaterialFrac・巨大建造物の BuildUnits の参照の組は 2.6% 重くなる＝記録）。
+    /// <summary>建造物の組の参照価格の合計÷鋼の組の参照の合計が手の比 1.112830 に（相対で 0.02% 以内）合う（(2144) c324rs：旧は 1＝費用中立の較正・作り方の量の 0.25 刻みで建造物の参照が上がり、PrivateIndPerConstruction・FactoryMaterialFrac・巨大建造物の BuildUnits の参照の組は 2.6% 重くなる＝記録）。
     /// 期待は係数の量×参照価格の手の和（生きた RefPrices から）で作り、<c>BundleRef</c> の呼び戻しと突き合わせる。</summary>
     [Fact]
     public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは建造物の組()
@@ -63,8 +63,8 @@ public class BuildingGoodBundleTests
         double steelSet = 1.0 * rp[Catalog.SteelId] + 0.15 * rp[Catalog.MachineryId] + 0.4 * rp[Catalog.CementId] + 0.5 * rp[Catalog.LumberId];
         double buildSet = 2.3969 * rp[Catalog.BuildingId] + 0.15 * rp[Catalog.MachineryId];
         Assert.True(steelSet > 3 && buildSet > 3);
-        // (2144) c324rs 作り方の量の 0.25 刻み（費用中立の逆算はしない＝設計 root1221_recipestep.md 2 節）：建造物の組÷鋼の組＝手の比 1.026463（直した道具 refprice_paper.py の 3.8279363÷3.72925・事前登録 m2144 追記 4）。旧は 1 の 0.02% 以内（費用中立の旧の規則）
-        Assert.True(Math.Abs(buildSet / steelSet / 1.026463 - 1.0) < 2e-4, $"建造物の組÷鋼の組が手の比 1.026463 から 0.02% を超えて離れた（{buildSet} 対 {steelSet}）");
+        // (2144) c324rs 作り方の量の 0.25 刻み（費用中立の逆算はしない＝設計 root1221_recipestep.md 2 節）：建造物の組÷鋼の組＝手の比 1.026463（直した道具 refprice_paper.py の 3.8279363÷3.72925・事前登録 m2144 追記 4）。旧は 1 の 0.02% 以内（費用中立の旧の規則）。(2247) c348al 作物の農業労働 0.75 で製材が 0.866→1.041 に上がり 1.026463→1.112830（4.2474363÷3.81675・紙・ConsBuilding は動かさない）
+        Assert.True(Math.Abs(buildSet / steelSet / 1.112830 - 1.0) < 2e-4, $"建造物の組÷鋼の組が手の比 1.112830 から 0.02% を超えて離れた（{buildSet} 対 {steelSet}）");
         Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 建造物の組
     }
 
@@ -113,8 +113,8 @@ public class BuildingGoodBundleTests
         Assert.True(regions > 0);
     }
 
-    /// <summary>(2144) c324rs 作り方の量の 0.25 刻み（線 1）：煉瓦造は木造の＋8.1%（手の比 1.4340÷1.3270＝1.0806・旧の＋0.3% は費用中立の換算の近さ）・順は同じ（事前登録 measurements/m2144_20261221_prereg_rs.txt 7 節 9）。
-    /// 段の参照の単位費用の順序（確証なし・AI の推奨）：煉瓦造 1.434 ＞ 木造 1.327 ＞ 鋳鉄の骨組み 1.224 ＞ 鋼の骨組み 1.210 ＞ 鉄筋コンクリート造 1.024。期待は手の値（refprice の出力）。</summary>
+    /// <summary>(2144) c324rs 作り方の量の 0.25 刻み（線 1）：煉瓦造は木造の＋1.3%（手の比 1.5215÷1.5020＝1.0130・(2247) c348al 作物の農業労働 0.75 の前は 1.0806・旧の＋0.3% は費用中立の換算の近さ）・順は同じ（事前登録 measurements/m2144_20261221_prereg_rs.txt 7 節 9）。
+    /// 段の参照の単位費用の順序（確証なし・AI の推奨）：煉瓦造 1.522 ＞ 木造 1.502 ＞ 鋳鉄の骨組み 1.224 ＞ 鋼の骨組み 1.210 ＞ 鉄筋コンクリート造 1.024。期待は手の値（refprice の出力）。</summary>
     [Fact]
     public void 段の参照の単位費用の順序と手の値()
     {
@@ -122,9 +122,9 @@ public class BuildingGoodBundleTests
         double Cost(string recipe) => RefCost(r.Producers.First(p => p.GoodId == Catalog.BuildingId && p.RecipeName == recipe));
         // RefCost＝自己費用 0.06＋全ての投入（労働 0.5×0.5＝0.25・高度労働 0.02×0.8＝0.016 を含む）×参照価格
         double wood = Cost(""), brick = Cost("煉瓦造"), cast = Cost("鋳鉄の骨組み"), steel = Cost("鋼の骨組み"), rc = Cost("鉄筋コンクリート造");
-        Assert.True(brick > wood && System.Math.Abs(brick / wood / 1.0806 - 1.0) <= 0.01, $"煉瓦造 {brick:F3} が木造 {wood:F3} を手の比 1.0806 の 1% 以内で上回っていない");
+        Assert.True(brick > wood && System.Math.Abs(brick / wood / 1.0130 - 1.0) <= 0.01, $"煉瓦造 {brick:F3} が木造 {wood:F3} を手の比 1.0130 の 1% 以内で上回っていない");
         Assert.True(wood > cast && cast > steel && steel > rc, $"段の順序が崩れた（木造 {wood:F3}・鋳鉄 {cast:F3}・鋼 {steel:F3}・RC {rc:F3}）");
-        // 手の値（木造 1.3270・煉瓦造 1.4340・鋳鉄 1.2235・鋼 1.2097・RC 1.0241＝(2144) の量・旧の量の値は事前登録 m2144 の 3-1）は記録（順序と煉瓦造の比だけが機構の主張）
+        // 手の値（木造 1.5020・煉瓦造 1.5215・鋳鉄 1.2235・鋼 1.2097・RC 1.0241＝(2144) の量・旧の量の値は事前登録 m2144 の 3-1）は記録（順序と煉瓦造の比だけが機構の主張）
     }
 
     // ---------------------------------------------------------------- 束の選び（BundleOf）・費用・律速
