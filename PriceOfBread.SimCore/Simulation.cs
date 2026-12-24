@@ -34,6 +34,12 @@ public sealed class Simulation
     private int _dayInQuarter;           // 三層時計の日カウンタ（0..89）。StepDay が進め、月/四半期の境界で決算・戦略を発火
     private int _lastHarvestYear = -1;   // 豊作/不作を年1回ロールするための前回年
     private double _prevHarvestFactor = 1.0;   // 前年の収穫（遅れの項）。初期1.0で1年目はε主導＝平年基準
+    /// <summary>建国の国が親の暦（日の通し番号・年に 1 回の引きの覚え）と今年の豊凶（国の収穫・緯度帯の天候・前の年の収穫の項）を継ぐ。呼び手＝MultiNationSim.SpawnNation。</summary>
+    internal void InheritCalendar(Simulation parent)
+    {
+        World.Tick = parent.World.Tick; World.HarvestFactor = parent.World.HarvestFactor; World.WeatherBandFactor = parent.World.WeatherBandFactor;
+        _lastHarvestYear = parent._lastHarvestYear; _prevHarvestFactor = parent._prevHarvestFactor;
+    }
 
     // 収穫ショックの分布：HarvestSkew（既定 0.3）＝0 で対称一様、>0 で左裾の重い負歪み。
     // 入力 u∈[0,1) は呼び出し側で1回だけ引く（RNG消費1個＝決定論不変）。返り値は平均0付近の収穫偏差（1.0+これ がHarvestFactor）。

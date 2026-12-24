@@ -14,7 +14,7 @@ public sealed class MultiNationSim
     private readonly DeterministicRng _weatherRng;   // 緯度帯天候の専用系列（各国Rng・疫病系列と分離＝較正/盤面非依存）
     private readonly Dictionary<int, double> _prevBandFactor = new();   // 帯ごとの前年 WeatherBandFactor（AR(1)の帯別遅延項・WeatherBandPersistence）
     private readonly Coefficients _coef;
-    private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新index)＝純関数・決定論）。リフレクション直列化で自動保存
+    private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新しい国の _nextPowerId)＝国が消えても番号を使い回さない＝乱数の列が重ならない・純関数・決定論）。リフレクション直列化で自動保存
     internal Coefficients Coef => _coef;   // 共有外交/国際市場の係数（テストのON経路検証用にinternal公開・InternalsVisibleTo）
     /// <summary>
     /// 地図が**実際に使われた航路**を太さ付きで描くための半減距離km。〔履歴 MultiNationSim.cs#1〕
@@ -365,7 +365,7 @@ public sealed class MultiNationSim
         var scenario = new Scenario
         {
             SharedWorld = true,   // SharedWorld〔履歴 MultiNationSim.cs#37〕
-            Seed = MixSeed(_seed, (ulong)Nations.Count), StartYear = pw.Year, Kind = ScenarioKind.Nation,
+            Seed = MixSeed(_seed, (ulong)_nextPowerId), StartYear = pw.Year, Kind = ScenarioKind.Nation,
             NationConfig = cfg, PrebuiltRegions = [.. regs], Coef = pw.Coef,   // 係数は親インスタンスを共有（テスト/実験の書き込みが分裂しない）
             PoliticsEnabled = true, InitialPolity = polity ?? pw.Polity, FiscalEnabled = true,
             TaxRate = pw.TaxRate.Value, InitialPollTax = pw.PollTax, InitialLandTax = pw.LandTax,   // ⚠建国は1783年の税の段（NationConfig.PollTaxStage／LandTaxStage）を読まない＝親の率のまま（法の継承 World.CopyLawsFrom と同じ値）
@@ -398,6 +398,7 @@ public sealed class MultiNationSim
         // Coercion〔履歴 MultiNationSim.cs#44〕
         nw.Coercion = pw.Coercion;
         nw.Quarter = pw.Quarter;
+        sim.InheritCalendar(parent);   // 暦と今年の豊凶＝建国の最初の月に豊凶と疫病をもう一度引かない
 
         // --- 4) Power 生成（コンストラクタと同型）＋共有外交への接続 ---
         var power = new Power

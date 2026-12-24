@@ -1,0 +1,65 @@
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>建国と割譲の後に、写し忘れと古い控えが残らないことの番人。盤面は試験の中で置き、期待値は親の国の値か手の数から取る。
+/// 建国＝<c>MultiNationSim.SpawnNation</c>（乱数の種・暦・豊凶・専売）、地図の配線＝<c>RewirePorts</c>（最寄りの港・通り抜けの港・海峡の持ち主）、政党＝<c>Parliament.Qualifies</c>（失った州の勢力）。</summary>
+public class NewMapCarryOverTests
+{
+    static MultiNationSim World2(string a, string b) => new([WorldData.ByName(a), WorldData.ByName(b)], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+
+    static Simulation Secede(MultiNationSim sim, World parent, string regionName)
+    {
+        parent.PendingSecessionWars = [parent.Regions.Find(r => r.Name == regionName)!];
+        int n0 = sim.Nations.Count;
+        sim.SpawnSecededNations();
+        Assert.Equal(n0 + 1, sim.Nations.Count);   // 前提：国が 1 つ生まれた
+        return sim.Nations[^1];
+    }
+
+    static ulong[] RngState(DeterministicRng rng) => [.. new[] { "_s0", "_s1", "_s2", "_s3" }.Select(f => (ulong)typeof(DeterministicRng).GetField(f, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(rng)!)];
+
+    [Fact]
+    public void 国が消えた後に生まれた国も_先に生まれた国と別の乱数の列を持つ()
+    {
+        var sim = World2("フランス", "オスマン");
+        var fr = sim.Nations[0].World; var ot = sim.Nations[1].World;
+        var a = Secede(sim, fr, "リヨン");
+        var b = Secede(sim, ot, "ダマスカス");
+        Assert.NotEqual(RngState(a.Rng), RngState(b.Rng));   // 同じ四半期に生まれた 2 国
+        var bRng = RngState(b.Rng); var bEpi = RngState(b.EpidemicRng);
+        sim.Nations.Remove(a);   // 先の国が親へ戻る（ReabsorbNations と同じ＝国の数が 1 減る）
+        var c = Secede(sim, fr, "ボルドー");
+        Assert.NotEqual(bRng, RngState(c.Rng));
+        Assert.NotEqual(bEpi, RngState(c.EpidemicRng));
+    }
+
+    [Fact]
+    public void 建国の国は親の暦と豊凶を継ぎ_最初の月に豊凶も疫病も引かない()
+    {
+        var sim = World2("フランス", "オスマン");
+        sim.StepQuarter(); sim.StepQuarter();
+        var fr = sim.Nations[0].World;
+        Assert.NotEqual(1.0, fr.HarvestFactor); Assert.NotEqual(1.0, fr.WeatherBandFactor);   // 前提：親は今年の豊凶を引いている
+        var child = Secede(sim, fr, "リヨン"); var w = child.World;
+        Assert.Equal(fr.Tick, w.Tick);
+        Assert.Equal(fr.HarvestFactor, w.HarvestFactor);
+        Assert.Equal(fr.WeatherBandFactor, w.WeatherBandFactor);
+        double harvest = fr.HarvestFactor; var epi = RngState(child.EpidemicRng); var main = RngState(child.Rng);
+        for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+        Assert.Equal(harvest, w.HarvestFactor);            // 今年の収穫のまま
+        Assert.Equal(epi, RngState(child.EpidemicRng));    // 疫病の乱数を引かない
+        Assert.Equal(main, RngState(child.Rng));           // 豊凶の乱数を引かない
+        while (Calendar.HarvestYearOfTick(fr.Tick) == 0) sim.StepDay();
+        while (fr.Tick % Calendar.DaysPerMonth != 0) sim.StepDay();
+        // 年が変わる月には、親と同じ月に 1 回だけ引く。前の年の収穫の項は継いだ値から出る（手で式を書く）
+        var probe = new DeterministicRng(0);
+        string[] fs = ["_s0", "_s1", "_s2", "_s3"];
+        for (int i = 0; i < 4; i++) typeof(DeterministicRng).GetField(fs[i], BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(probe, main[i]);
+        double eps = Simulation.SkewHarvest(probe.NextDouble(), w.Coef), rho = w.Coef.HarvestPersistence;
+        Assert.True(rho > 0, "前提：前の年の収穫の項がある");
+        Assert.Equal(1.0 + rho * (harvest - 1.0) + Math.Sqrt(1.0 - rho * rho) * eps, w.HarvestFactor, 12);
+    }
+}
