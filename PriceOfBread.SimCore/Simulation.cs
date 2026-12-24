@@ -1570,29 +1570,29 @@ public sealed class Simulation
 
     // 月次決算（旧 StepMonth の本体）：金の動く決済はここ。日次ループは StepDay が外から駆動する。
     /// <summary>
-    /// 「座礁」＝同じ財で発見の表に行を持つ新製法の産出（Output×Scale）が旧製法を初めて上回った四半期（塩漬け→冷蔵・石炭ガス→石油…）。〔履歴 Simulation.cs#185〕
+    /// 「座礁」＝同じ財で発見の行が開く新製法の作った量の和が旧製法の和を初めて上回った四半期（塩漬け→冷蔵・石炭ガス→石油…）。〔履歴 Simulation.cs#185〕
     /// </summary>
     private void LogRecipeTransitions()
     {
         int nGoods = Catalog.Goods.Length;
-        Span<double> newOut = stackalloc double[nGoods];
-        Span<double> oldOut = stackalloc double[nGoods];
+        Span<double> newOut = stackalloc double[nGoods], newTop = stackalloc double[nGoods];
+        Span<double> oldOut = stackalloc double[nGoods], oldTop = stackalloc double[nGoods];
         Span<double> artOut = stackalloc double[nGoods];
         foreach (var r in World.Regions)
         {
             r.RecipeTransitionFlags ??= new byte[nGoods];
             var flags = r.RecipeTransitionFlags;
             if (flags.Length < nGoods) continue;   // 財が増えた旧セーブ＝安全側（次のロードで揃う）
-            newOut.Clear(); oldOut.Clear(); artOut.Clear();
+            newOut.Clear(); oldOut.Clear(); artOut.Clear(); newTop.Clear(); oldTop.Clear();
             string?[] newKey = new string?[nGoods], oldKey = new string?[nGoods];
             foreach (var pr in r.Producers)
             {
                 if (pr.GoodId < 0 || pr.GoodId >= nGoods || pr.Bankrupt) continue;
-                double q = pr.MadeOutput * pr.Scale;   // (b1219 board2 L1) 作った量
+                double q = pr.MadeOutput;   // 作った量（規模は能力を通して入っている＝掛けない）。名は作った量が最大の作り方
                 if (!(q > 0)) continue;
-                if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
-                else if (pr.OpeningRow >= 0) { newOut[pr.GoodId] += q; newKey[pr.GoodId] ??= pr.RecipeName; }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
-                else { oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
+                if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; if (q > oldTop[pr.GoodId]) { oldTop[pr.GoodId] = q; oldKey[pr.GoodId] = pr.RecipeName; } }
+                else if (pr.OpeningRow >= 0) { newOut[pr.GoodId] += q; if (q > newTop[pr.GoodId]) { newTop[pr.GoodId] = q; newKey[pr.GoodId] = pr.RecipeName; } }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
+                else { oldOut[pr.GoodId] += q; if (q > oldTop[pr.GoodId]) { oldTop[pr.GoodId] = q; oldKey[pr.GoodId] = pr.RecipeName; } }
             }
             for (int g = 0; g < nGoods; g++)
             {

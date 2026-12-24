@@ -84,6 +84,34 @@ public class RecipeOvertakeNameTests
         Assert.Equal(("鋼の骨組み", "木造"), ((string)rec.Args[1], (string)rec.Args[2]));
     }
 
+    /// <summary>N6：新しい作り方が 2 つある時、新の名も旧の名も作った量が最大の物（並びの順ではない）。⚠突然変異：並びの最初の名を取る→〈鋳鉄の骨組みが木造を上回った〉になる。</summary>
+    [Fact]
+    public void N6_新の名と旧の名は作った量が最大の作り方()
+    {
+        int g = Catalog.BuildingId;
+        var frame = P(g, "鋼の骨組み", 5); frame.OpenedByRow = Catalog.DiscoveryRowNamed("転炉鋼");
+        Assert.True(P(g, "鋳鉄の骨組み", 1).OpeningRow >= 0 && P(g, "煉瓦造", 1).OpeningRow < 0, "前提：鋳鉄の骨組みは新しい側・煉瓦造は古い側");
+        var (sim, w, _) = Board(P(g, "", 1), P(g, "煉瓦造", 3), P(g, "鋳鉄の骨組み", 2), frame);
+        Assert.All(w.Regions, r => Assert.Equal(r.Producers.Count, r.Producers.Select(p => (p.GoodId, p.RecipeName)).Distinct().Count()));   // 1 つの州に同じ作り方の作り手は 1 つ＝最大の作り手が最大の作り方
+        Log(sim);
+        var rec = w.PendingLog.Records.Single(x => x.Form == EventForm.RecipeOvertook);
+        Assert.Equal(("鋼の骨組み", "煉瓦造"), ((string)rec.Args[1], (string)rec.Args[2]));
+    }
+
+    /// <summary>N7：比べるのは作った量そのもの（規模は能力を通して入っている）。⚠突然変異：規模をもう 1 度掛ける→作った量が少ないのに知らせが出る。</summary>
+    [Fact]
+    public void N7_規模を二重に掛けない()
+    {
+        int g = Catalog.LampOilId;
+        var kerosene = P(g, "石油ケロシン", 5); kerosene.Scale = 10;
+        var (sim, w, _) = Board(P(g, "", 6), kerosene);
+        Log(sim);
+        Assert.DoesNotContain(w.PendingLog.Records, x => x.Form == EventForm.RecipeOvertook);
+        kerosene.Output = 7;
+        Log(sim);
+        Assert.Single(w.PendingLog.Records, x => x.Form == EventForm.RecipeOvertook);
+    }
+
     /// <summary>N4：世界が作る職人の作り手の鍵は〈工房〉で、工房の判定（Improvement.ColumnOf が -1）と職人の没落の数えが新しい鍵で働く。</summary>
     [Fact]
     public void N4_工房の鍵で工房の判定と職人の没落の数えが働く()
@@ -102,12 +130,13 @@ public class RecipeOvertakeNameTests
 
         int g = Catalog.ClothingId;
         var artisan = P(g, "工房", 10); var factory = P(g, "", 1);
-        var (sim, w, _) = Board(artisan, factory);
+        var (sim, w, r0) = Board(artisan, factory);
+        bool Ruined(EventRecord x) => x.Form == EventForm.ArtisansRuined && x.Text.Contains(r0.Name + "：");   // 盤を置いた州だけ（ほかの州は開幕の工房の減りで本物の知らせが出る）
         Log(sim);   // 工房が過半（10/11）
-        Assert.DoesNotContain(w.PendingLog.Records, x => x.Form == EventForm.ArtisansRuined);
+        Assert.DoesNotContain(w.PendingLog.Records, Ruined);
         artisan.Output = 1; factory.Output = 10;
         Log(sim);   // 工房が 1/4 未満（1/11）
-        var rec = w.PendingLog.Records.Single(x => x.Form == EventForm.ArtisansRuined);
+        var rec = w.PendingLog.Records.Single(Ruined);
         Assert.Equal(Catalog.Goods[g].Name, (string)rec.Args[0]);
     }
 }
