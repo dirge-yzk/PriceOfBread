@@ -292,6 +292,9 @@ public static class Territory
             foreach (var p in r.Pops) { p.Rebase(from, to); Sin += p.Savings; Din += p.Debt; }
             Bin = Sin - Din;
             foreach (var m in r.Markets) { m.Price = m.Price * from.FxRate / to.FxRate; m.ReservationWage = m.ReservationWage * from.FxRate / to.FxRate; }   // 値段の数字も貯蓄と同じ率で先の通貨へ＝金建ての値段と買える量は移る前と同じ（お金の量でない＝台帳に積まない・工事の日払い ConstructionPayPerDay は参照価格の単位＝換算しない）
+            double k = from.FxRate / to.FxRate;   // 先月の帳＝作り手の売上と費用・精算済みの国の支出（次の月初の請求と歳入の基数が読む）。月初に書き直す予算の欄と、画面の累計（教育費・専売益）は換算しない
+            foreach (var pr in r.Producers) { pr.LastRevenue *= k; pr.LastCost *= k; }
+            for (int i = 0; i < r.StateSpent.Length; i++) r.StateSpent[i] *= k;
         }
         if (Instruments.On) Instruments.RegionMoved(from, to, r, how);
         from.Bank!.Carry(to?.Bank, D, Din);
