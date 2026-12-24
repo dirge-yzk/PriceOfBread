@@ -236,9 +236,9 @@ public class ProduceAtClearingTests
         Assert.Equal(BitConverter.DoubleToInt64Bits(va), BitConverter.DoubleToInt64Bits(cx.AvgVaPerHead));
     }
 
-    /// <summary>T11：商人の国内の値＝その月に作った量×値段（輸入の在庫を売った分だけが商人へ）・売上の分け＝その月に作った量の比。
+    /// <summary>T11：商人の取り分＝売り上げ×先月の荷÷(先月の荷＋その月に作った量)・売上の分け＝その月に作った量の比。
     /// 盤 1 に家具の第 2 の作り手（労働力だけ＝製材に縛られない）と輸入の家具 50・商人の層を置く（小売の取り分は 0＝商人の稼ぎは輸入の捌きだけ）。
-    /// 突然変異〈商人の国内の値を計画に戻す〉〈売上の分けを計画の比に戻す〉で赤。</summary>
+    /// 突然変異〈分母を計画の量にする〉〈売上の分けを計画の比に戻す〉で赤。</summary>
     [Fact]
     public void T11_MerchantAndRevenueShareUseMadeQuantity()
     {
@@ -255,8 +255,8 @@ public class ProduceAtClearingTests
             EconomyStep.Run(r, c);
             var mk = r.Markets; double p = mk[Y].Price;
             double earned = r.Pops[r.MerchantPopIndex].EarnedPerMonth.Value;
-            double domestic = mk[Y].LastProduced * p, rev = mk[Y].LastSold * p, imp = (mk[Y].PrevImport + mk[Y].LastImport) * p;
-            double cut = Math.Min(rev - domestic, imp);
+            double made = mk[Y].LastProduced, rev = mk[Y].LastSold * p;   // 先月の荷は 50（上の行）
+            double cut = made > 0 ? rev * 50.0 / (50.0 + made) : rev;
             if (cut > 1e-9) { cutMonths++; Assert.True(Math.Abs(earned - cut) <= 1e-9 * (1 + cut), $"t={t}：商人の稼ぎ {earned:R} が手の値 {cut:R} と違う"); }
             double a1 = py.Output * Fill(r, py), a2 = py2.Output * Fill(r, py2);
             if (py.LastRevenue > 0 && py2.LastRevenue > 0)

@@ -149,6 +149,9 @@ public static class EconomyStep
     /// <summary>(2133) c322sd その財の売上を商人（居なければ州の層へ人口の比）へ回すか＝作り手が居ない、またはその月に作った量の和が 0 より大でない（誰も作らなかった月の売上＝州の在庫が売れた代金）。</summary>
     internal static bool SalesToMerchant(int makers, double sum) => makers == 0 || !(sum > 0);
 
+    /// <summary>国内の売り上げのうち商人の割り＝先月に着いた荷÷(先月に着いた荷＋その月に作った量)。売れた量は荷と作った量から同じ比で出たと見る。荷 0 なら 0・荷は 0 以上なので 1 を超えない。和が 0 より大でない月は呼ばない（<see cref="SalesToMerchant"/>）。</summary>
+    internal static double CargoShare(double cargo, double made) => cargo / (cargo + made);
+
     /// <summary>
     /// 主食の自給の収穫係数＝州の収穫係数×緯度帯天候×その主食の作物の健全度×土地係数（市場向けRGOの産出が受ける戦争の損害〔WarFarmOutputDamage〕は自給には掛からない・意図かは未確認）。〔履歴 EconomyStep.cs#19〕
     /// </summary>
@@ -2054,18 +2057,17 @@ public static class EconomyStep
         region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
         if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MxSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MrSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
-        // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
-        if (region.MerchantPopIndex >= 0)
-            foreach (var good in region.Goods)
-            {
-                int gi = good.Id;
-                if (good.Tier == GoodTier.Service || good.NonTradeable || producerCount[gi] == 0 || revenue[gi] <= Eps) continue;
-                double domesticValue = scratch.Made[gi] * clearPrice[gi];   // (2061) c303lb その月に作った量（旧＝計画の和）
-                // 輸入代金を払う捌き手の商人が、その在庫を国内で売った代金を受け取る。〔履歴 EconomyStep.cs#324〕
-                double importValue = (region.Markets[gi].PrevImport + region.Markets[gi].LastImport) * clearPrice[gi];   // 商人（輸入の捌き手）が受け取れる上限
-                double merchantCut = Math.Min(revenue[gi] - domesticValue, importValue);
-                if (merchantCut > Eps) { if (insOn) Instruments.MrPaid(world!, region, gi, merchantCut); region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(merchantCut); revenue[gi] -= merchantCut; }
-            }
+        // 国内の売り上げの分け：商人（輸入の捌き手）の割りを先に渡し、残りを下で作り手と豊作の余りが作った量の比で受け取る＝和は売り上げ。〔履歴 EconomyStep.cs#323〕〔履歴 EconomyStep.cs#324〕
+        // 誰も作らなかった財の売り上げは全額（割り 1）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
+        for (int gi = 0; gi < ng; gi++)
+        {
+            if (!(revenue[gi] > 0) || region.GoodOf(gi) is null) continue;
+            double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : CargoShare(region.Markets[gi].PrevImport, scratch.ActSum[gi]));
+            if (!(cut > 0)) continue;
+            revenue[gi] -= cut;
+            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.MrPaid(world!, region, gi, cut); }
+            else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(cut * (p.Size / totalPop));
+        }
 
         // 世界の無い試験（world=null）は 1＝満額。〔履歴 EconomyStep.cs#325〕
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
@@ -2082,7 +2084,7 @@ public static class EconomyStep
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
             var s = region.Producers[pi];
             int gi = s.GoodId;
-            double share = SalesShare(scratch.ActOut[pi], scratch.ActSum[gi]);   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）・(2133) c322sd 和が 0 より大でない月は 0（売上は下の商人の道へ）
+            double share = SalesShare(scratch.ActOut[pi], scratch.ActSum[gi]);   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）・(2133) c322sd 和が 0 より大でない月は 0（売上は上で全額が商人へ渡っている）
             double producerRevenue = revenue[gi] * share;
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
             double stateFrac = World.StateProfitShare(s);
@@ -2193,17 +2195,6 @@ public static class EconomyStep
                 if (!(f > 0) || producerCount[gi] == 0) continue;
                 region.Pops[scratch.SsFi].EarnedPerMonth += new MoneyPerMonth(revenue[gi] * SalesShare(f, scratch.ActSum[gi]));
             }
-
-        // 生産者のいない財の売上：#6（B-A2）と同型に商人（輸入の捌き手）へ＝国内移転で保存。〔履歴 EconomyStep.cs#352〕
-        // (2133) c322sd 作り手が居ても、その月に作った量の和が 0 より大でない財（誰も作らなかった月＝州の在庫が売れた代金）も同じ道（輸出の代金 PaySales と同じ答え）。
-        for (int gi = 0; gi < ng; gi++)
-        {
-            if (!SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) || revenue[gi] <= 0) continue;
-            var gd0 = region.GoodOf(gi);
-            if (gd0 is null) continue;
-            if (insOn && region.MerchantPopIndex >= 0) Instruments.MrPaid(world!, region, gi, revenue[gi]); if (region.MerchantPopIndex >= 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(revenue[gi]);
-            else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(revenue[gi] * (p.Size / totalPop));
-        }
 
         foreach (var p in region.Pops)
         {
