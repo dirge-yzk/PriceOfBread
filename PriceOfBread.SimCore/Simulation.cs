@@ -986,7 +986,7 @@ public sealed class Simulation
                 AddBuilding("煉瓦造", Catalog.OpenRecipeMaterials(Catalog.BuildingId, "煉瓦造"), null);
                 AddBuilding("鋳鉄の骨組み", [new Input(Catalog.IronId, 0.25), new Input(Catalog.ClayId, 0.75), new Input(Catalog.CoalId, 0.25)], null);
                 AddBuilding("鋼の骨組み", [new Input(Catalog.SteelId, 0.25), new Input(Catalog.ClayId, 0.5), new Input(Catalog.CoalId, 0.125)], "転炉鋼");
-                AddBuilding("鉄筋コンクリート造", [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.125), new Input(Catalog.LimestoneId, 0.25)], "鉄筋コンクリート");
+                AddBuilding("鉄筋コンクリート造", [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.125), new Input(Catalog.LimestoneId, 0.25)], null);
             }
         }
         // 既定は鯨油/魚油（漁獲0.8）。〔履歴 Simulation.cs#99〕
@@ -1194,7 +1194,7 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.SilkClothId, RecipeName = "人絹", Productivity = 2.2 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.TimberId, 0.75), new Input(Catalog.SulfuricAcidId, 0.25), new Input(Catalog.SodaAshId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.SilkClothId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.SilkClothId))] });
         // 圧縮帯へ整合。〔履歴 Simulation.cs#127〕
-        producers.Add(new Producer { GoodId = Catalog.HousingId, RecipeName = "鉄筋コンクリート", Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
+        producers.Add(new Producer { GoodId = Catalog.HousingId, RecipeName = "鉄筋コンクリート", OpenedByRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート"), Productivity = 1.6 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.CementId, 0.25), new Input(Catalog.SteelId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.HousingId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.HousingId))] });
         // ラジオ(1.60)の後へ。〔履歴 Simulation.cs#128〕
         producers.Add(new Producer { GoodId = Catalog.RubberId, RecipeName = "合成ゴム", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
@@ -1591,7 +1591,7 @@ public sealed class Simulation
                 double q = pr.MadeOutput * pr.Scale;   // (b1219 board2 L1) 作った量
                 if (!(q > 0)) continue;
                 if (pr.RecipeName == Improvement.ArtisanRecipeName) { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
-                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newKey[pr.GoodId] ??= pr.RecipeName; }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
+                else if (pr.OpeningRow >= 0) { newOut[pr.GoodId] += q; newKey[pr.GoodId] ??= pr.RecipeName; }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
                 else { oldOut[pr.GoodId] += q; oldKey[pr.GoodId] ??= pr.RecipeName; }
             }
             for (int g = 0; g < nGoods; g++)

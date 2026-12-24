@@ -97,7 +97,7 @@ public static class ProductionDiag
         var outp = new CostParts[found.Count];
         for (int i = 0; i < order.Length; i++) outp[i] = CostOf(w, region, found[order[i]], goodId);
         return outp;
-        static int DecadeOf(Producer p) => p.DiscoveryRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
+        static int DecadeOf(Producer p) => p.OpeningRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
     }
 
     /// <summary>レシピ 1 本の費用と販売価格（画面の選択財の欄・作者 2026-12-15）。採算（<see cref="ExplainUtilization"/>）と同じ側で読む＝
@@ -149,7 +149,7 @@ public static class ProductionDiag
             outp[i] = new RecipeCost(r.RecipeName, r.Inputs.ToArray(), mc, price, a[0], open[k], key.ToString());
         }
         return outp;
-        static int DecadeOf(Producer p) => p.DiscoveryRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
+        static int DecadeOf(Producer p) => p.OpeningRow is int row and >= 0 ? Catalog.Discoveries[row].Decade : 0;
     }
 
     /// <summary>1 つの州の 1 人の作り手の生産コスト（産出 1 単位・その州の局所の通貨）＝<see cref="ExplainRecipeCosts"/> と同じ 2 項（MineralSelfCost＋InputCostPerUnit・労働も入る）。

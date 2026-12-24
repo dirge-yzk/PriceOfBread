@@ -557,6 +557,8 @@ public sealed class Producer
     }
     public int RetiredByRow { get { _ = DiscoveryRow; return _retRow; } }
     public int OpenedByRow = -1;
+    /// <summary>この作り方を開く発見の行（自分の行か、別の財の行）。1783 年から開いている作り方は −1。</summary>
+    public int OpeningRow => DiscoveryRow >= 0 ? DiscoveryRow : OpenedByRow;
     [System.NonSerialized] private int _discRow = -1, _retRow = -1, _discGood = int.MinValue;
     [System.NonSerialized] private string? _discRecipe;
     public int[] EffGoods = [];

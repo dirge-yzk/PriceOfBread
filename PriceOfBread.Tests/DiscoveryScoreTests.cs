@@ -76,6 +76,30 @@ public class DiscoveryScoreTests
         return c;
     }
 
+    /// <summary>鉄筋コンクリートの行は建造物の値段で必要性を測る：建造物が費用の 2 倍なら住居が安くても ln 2・建造物が費用の半分なら住居が高くても 0。技師も建造物の側を数える。
+    /// ⚠突然変異：行の財を住居へ戻す→両側とも赤。</summary>
+    [Fact]
+    public void 鉄筋コンクリートの行は建造物の値段で測る()
+    {
+        var w = Nation(Board(), "イギリス");
+        int row = Row("鉄筋コンクリート"), ng = Catalog.Goods.Length;
+        var building = w.Regions.SelectMany(rg => rg.Producers).First(p => p.GoodId == Catalog.BuildingId && p.RecipeName == "鉄筋コンクリート造");
+        var housing = w.Regions.SelectMany(rg => rg.Producers).First(p => p.GoodId == Catalog.HousingId && p.RecipeName == "鉄筋コンクリート");
+        foreach (int g in new[] { Catalog.BuildingId, Catalog.HousingId }.Concat(building.Inputs.Concat(housing.Inputs).Select(i => i.GoodId)))
+            foreach (var rg in w.Regions) { rg.Markets[g].LastDemand = 1; rg.Markets[g].LastProduced = 1; }   // 市場が生きている盤面
+        double Need(double buildingMul, double housingMul)
+        {
+            var px = Catalog.RefPrices.Append(1.0).ToArray();
+            px[Catalog.BuildingId] = buildingMul * CostByHand(w, building, px); px[Catalog.HousingId] = housingMul * CostByHand(w, housing, px);
+            return Discovery.Evaluate(w, new Discovery.WorldView(null, null, Discovery.WorldMarket.Flat(px)), w.Coef, includeKnown: true, realPrice: px)[row].Need;
+        }
+        Assert.Equal(ng + 1, w.DiscoveryPrice!.Length);
+        Assert.Equal(Discovery.TermMax * System.Math.Log(2.0) / (System.Math.Log(2.0) + w.Coef.DiscoveryNeedHalfProcess), Need(2.0, 0.5), 9);
+        Assert.Equal(0.0, Need(0.5, 2.0));
+        var eng = new double[ng]; eng[Catalog.BuildingId] = 3; eng[Catalog.HousingId] = 100; eng[Catalog.CementId] = 5;
+        Assert.Equal(8.0, Discovery.ParentEngineers(row, RepOf(w, row), eng));
+    }
+
     /// <summary>★作者 2026-10-02 の番人（(159)→(165)→(169)）＝「蒸気機関は「人件費が高いか」ではなく「(間接的に人が生み出している)動力が高いか」を見る」＋比べる相手（作者「2でよい」＝代替する物の値段÷その発見が出す物の値段）
     /// ＝蒸気機関の行の必要性の強度＝ln（動力〔労働力の財〕の平滑化した値段÷蒸気の動力を新しいレシピで作る費用〔★(169) 他の行と同じ規則＝自己費用＋蒸気機関の財と石炭の平滑化した値段×量〕）：
     /// 同じ盤面・同じ技術で、動力が蒸気の動力の費用と同じか安い国は必要性0＝自力では発見しない（技術力だけでは門に届かない）・2倍なら ln 2・

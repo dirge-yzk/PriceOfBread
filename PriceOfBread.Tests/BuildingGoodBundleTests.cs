@@ -74,10 +74,10 @@ public class BuildingGoodBundleTests
     public void 作り手は全ての州に5本_入力と門の印は手の値()
     {
         var on = Make(NationConfig.Britain(), c => { });
-        int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), housingRcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
-        Assert.True(castRow >= 0 && bessemerRow >= 0 && housingRcRow >= 0);
-        Assert.True(castRow > bessemerRow && castRow > housingRcRow);              // 新しい行は表の後ろにだけ足す（dz2 の規則・表の長さは固定しない）
-        Assert.Equal(Catalog.HousingId, Catalog.Discoveries[housingRcRow].Good);    // 同名の行は住居の行（建造物の同名のレシピを足していない）
+        int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), rcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
+        Assert.True(castRow >= 0 && bessemerRow >= 0 && rcRow >= 0);
+        Assert.True(castRow > bessemerRow && castRow > rcRow);              // 新しい行は表の後ろにだけ足す（dz2 の規則・表の長さは固定しない）
+        Assert.Equal((Catalog.BuildingId, "鉄筋コンクリート造"), (Catalog.Discoveries[rcRow].Good, Catalog.Discoveries[rcRow].Recipe));   // 行の持ち主は建造物（必要性は建造物の値段で測る）
         int regions = 0;
         foreach (var r in on.World.Regions)
         {
@@ -103,12 +103,14 @@ public class BuildingGoodBundleTests
                 Assert.Equal(wood.LaborPopIndex, p.LaborPopIndex); Assert.Equal(wood.OwnerPopIndex, p.OwnerPopIndex);
                 Assert.Equal(Q(wood, Catalog.LaborId), Q(p, Catalog.LaborId)); Assert.Equal(Q(wood, Catalog.AdvLaborId), Q(p, Catalog.AdvLaborId));
             }
-            // 門：木造・煉瓦造＝1783 年から（行も印も無い）／鋳鉄の骨組み＝新しい行／鋼の骨組み＝転炉鋼の行／鉄筋コンクリート造＝住居の同名の行
+            // 門：木造・煉瓦造＝1783 年から（行も印も無い）／鋳鉄の骨組み＝新しい行／鋼の骨組み＝転炉鋼の行／鉄筋コンクリート造＝自分の行・住居の鉄筋コンクリートは同じ行に開かせる
             Assert.Equal((-1, -1), (wood.DiscoveryRow, wood.OpenedByRow));
             Assert.Equal((-1, -1), (brick.DiscoveryRow, brick.OpenedByRow));
             Assert.Equal((castRow, -1), (cast.DiscoveryRow, cast.OpenedByRow));
             Assert.Equal((-1, bessemerRow), (steel.DiscoveryRow, steel.OpenedByRow));
-            Assert.Equal((-1, housingRcRow), (rc.DiscoveryRow, rc.OpenedByRow));
+            Assert.Equal((rcRow, -1), (rc.DiscoveryRow, rc.OpenedByRow));
+            var house = r.Producers.Single(p => p.GoodId == Catalog.HousingId && p.RecipeName == "鉄筋コンクリート");
+            Assert.Equal((-1, rcRow), (house.DiscoveryRow, house.OpenedByRow));
         }
         Assert.True(regions > 0);
     }
@@ -259,18 +261,30 @@ public class BuildingGoodBundleTests
     {
         var on = Make(NationConfig.Britain(), c => { });
         var w = on.World; var r = CapitalRegion(w);
-        int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), housingRcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
+        int castRow = Catalog.DiscoveryRowNamed("鋳鉄の骨組み"), bessemerRow = Catalog.DiscoveryRowNamed("転炉鋼"), rcRow = Catalog.DiscoveryRowNamed("鉄筋コンクリート");
         Producer P(string recipe) => r.Producers.First(p => p.GoodId == Catalog.BuildingId && p.RecipeName == recipe);
         r.Discovered = w.Discovered;   // 国の配列への参照（Simulation が月次に写す＝構築直後は null）
-        foreach (int row in new[] { castRow, bessemerRow, housingRcRow }) w.Discovered[row] = false;
+        foreach (int row in new[] { castRow, bessemerRow, rcRow }) w.Discovered[row] = false;
         Assert.True(Discovery.Gate(r, P("")) > 0); Assert.True(Discovery.Gate(r, P("煉瓦造")) > 0);
         Assert.Equal(0.0, Discovery.Gate(r, P("鋳鉄の骨組み"))); Assert.Equal(0.0, Discovery.Gate(r, P("鋼の骨組み"))); Assert.Equal(0.0, Discovery.Gate(r, P("鉄筋コンクリート造")));
         w.Discovered[castRow] = true;
         Assert.True(Discovery.Gate(r, P("鋳鉄の骨組み")) > 0); Assert.Equal(0.0, Discovery.Gate(r, P("鋼の骨組み")));
         w.Discovered[bessemerRow] = true;
-        Assert.True(Discovery.Gate(r, P("鋼の骨組み")) > 0); Assert.Equal(0.0, Discovery.Gate(r, P("鉄筋コンクリート造")));   // 鉄筋コンクリート造は住居の同名の行まで
-        w.Discovered[housingRcRow] = true;
-        Assert.True(Discovery.Gate(r, P("鉄筋コンクリート造")) > 0);
+        Assert.True(Discovery.Gate(r, P("鋼の骨組み")) > 0); Assert.Equal(0.0, Discovery.Gate(r, P("鉄筋コンクリート造")));
+        Producer house = r.Producers.First(p => p.GoodId == Catalog.HousingId && p.RecipeName == "鉄筋コンクリート");
+        Assert.Equal(0.0, Discovery.Gate(r, house));   // 住居の側も鉄筋コンクリートの行まで閉じる
+        w.Discovered[rcRow] = true;
+        Assert.True(Discovery.Gate(r, P("鉄筋コンクリート造")) > 0); Assert.True(Discovery.Gate(r, house) > 0);
+    }
+
+    /// <summary>費用の表の並びは、作り方を開く行の年代の順（別の財の行で開く鋼の骨組みと住居の鉄筋コンクリートも年代を持つ）。⚠突然変異：自分の行だけで並べる→鋼の骨組みが鋳鉄の前。</summary>
+    [Fact]
+    public void 作り方の並びは開く行の年代の順()
+    {
+        var w = Make(NationConfig.Britain(), c => { }).World;
+        string[] Names(int g) => ProductionDiag.ExplainRecipeCosts(w, g).Select(x => x.RecipeName).ToArray();
+        Assert.Equal(["", "煉瓦造", "鋳鉄の骨組み", "鋼の骨組み", "鉄筋コンクリート造"], Names(Catalog.BuildingId));
+        Assert.Equal(["", "鉄筋コンクリート"], Names(Catalog.HousingId));
     }
 
     /// <summary>検証ハーネスの〈下流の無い財〉の検査：建造物（作り手 5 本と買い手の建設の束が居る）を数えない。</summary>

@@ -71,6 +71,19 @@ public class RecipeOvertakeNameTests
         Assert.Equal("坩堝鋼", (string)rec.Args[2]);
     }
 
+    /// <summary>N5：別の財の発見の行で開く作り方（鋼の骨組み＝転炉鋼の行）も新しい側に数える。⚠突然変異：自分の行だけで分ける→両方が古い側になり知らせが出ない。</summary>
+    [Fact]
+    public void N5_別の財の行で開く作り方も新しい側に数える()
+    {
+        int g = Catalog.BuildingId;
+        var frame = P(g, "鋼の骨組み", 10); frame.OpenedByRow = Catalog.DiscoveryRowNamed("転炉鋼");
+        Assert.True(frame.DiscoveryRow < 0 && frame.OpenedByRow >= 0, "前提：鋼の骨組みは自分の行を持たない");
+        var (sim, w, _) = Board(P(g, "", 1), frame);
+        Log(sim);
+        var rec = w.PendingLog.Records.Single(x => x.Form == EventForm.RecipeOvertook);
+        Assert.Equal(("鋼の骨組み", "木造"), ((string)rec.Args[1], (string)rec.Args[2]));
+    }
+
     /// <summary>N4：世界が作る職人の作り手の鍵は〈工房〉で、工房の判定（Improvement.ColumnOf が -1）と職人の没落の数えが新しい鍵で働く。</summary>
     [Fact]
     public void N4_工房の鍵で工房の判定と職人の没落の数えが働く()

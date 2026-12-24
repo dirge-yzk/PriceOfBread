@@ -83,6 +83,27 @@ public class RecipeOrderLine1Tests
         Assert.True(bad.Count == 0, "製法の順が手で書いた表と違う：" + string.Join(" / ", bad));
     }
 
+    /// <summary>発見の行が値段を見る財は、その行が開く全ての作り方の〈作る財〉か〈材料〉でなければ、必要性がその作り方の得を数えない（見つかるかの番人）。
+    /// 名指しの例外は同じ技術の従の側だけ。例外が要らなくなったら名簿から消す。⚠突然変異：鉄筋コンクリートの行の財を住居へ戻す→赤。</summary>
+    [Fact]
+    public void O3_発見の行の財は開く作り方の作る財か材料()
+    {
+        (string Good, string Recipe)[] exempt = [("住居", "鉄筋コンクリート")];   // 主の側は建造物（工場・倉庫・橋が先）
+        var bad = new HashSet<string>(); var used = new HashSet<(string, string)>(); var seen = new HashSet<(string, string)>();
+        foreach (var r in Nation().Regions)
+            foreach (var p in r.Producers)
+            {
+                if (p.OpenedByRow < 0) continue;
+                var key = (Catalog.Goods[p.GoodId].Name, p.RecipeName); seen.Add(key);
+                int g = Catalog.Discoveries[p.OpenedByRow].Good;
+                if (g == p.GoodId || p.Inputs.Any(i => i.GoodId == g && i.QtyPerOutput > 0)) continue;
+                if (exempt.Contains(key)) used.Add(key); else bad.Add($"{key.Item1}〈{key.Item2}〉を開く行〈{Catalog.Discoveries[p.OpenedByRow].Name}〉は{Catalog.Goods[g].Name}の値段だけを見る");
+            }
+        Assert.Equal(4, seen.Count);   // 対照：小銃・火砲・鋼の骨組み・住居の鉄筋コンクリート
+        Assert.True(bad.Count == 0, string.Join(" / ", bad));
+        Assert.Equal(exempt.Length, used.Count);
+    }
+
     [Fact]
     public void O2_電力の3つの境と燃料の比は手の値()
     {
