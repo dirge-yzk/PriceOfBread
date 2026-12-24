@@ -1,0 +1,21 @@
+rc=1 sec=975 head=1a0ca1ec124d41673a44d92881f0fdd2060b5ccd coef=
+110
+=== バッチ自己対戦 seeds 1..10（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19071	res/build_b.txt
+877920	res/build_bur.tsv
+812821	res/build_cls.tsv
+1113447	res/build_clsn.tsv
+59290	res/build_fac.tsv
+1133700	res/build_fam.tsv
+3338428	res/build_fis.tsv
+208	res/build_gold.tsv
+1857	res/build_gone.tsv
+322	res/build_info.txt
+1520919	res/build_law.tsv
+3556350	res/build_nat.tsv
+61575	res/build_polity.tsv
+22186021	res/build_rd.tgz

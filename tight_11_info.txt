@@ -1,0 +1,21 @@
+rc=1 sec=1523 head=79b4950078ad293b399d0c05be4ee94a050b2217 coef=
+110
+=== バッチ自己対戦 seeds 11..20（各524四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/524    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+seeds=10
+19206	res/tight_11_b.txt
+883340	res/tight_11_bur.tsv
+827032	res/tight_11_cls.tsv
+1123024	res/tight_11_clsn.tsv
+60991	res/tight_11_fac.tsv
+1146927	res/tight_11_fam.tsv
+3329630	res/tight_11_fis.tsv
+220	res/tight_11_gold.tsv
+1500	res/tight_11_gone.tsv
+324	res/tight_11_info.txt
+1546495	res/tight_11_law.tsv
+3589446	res/tight_11_nat.tsv
+64890	res/tight_11_polity.tsv
+22235075	res/tight_11_rd.tgz
