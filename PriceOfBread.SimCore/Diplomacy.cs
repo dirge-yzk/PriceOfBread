@@ -2181,9 +2181,9 @@ public sealed class Diplomacy
                     foreach (var rz in wz.Regions)
                         {
                             rz.OldVintageCapital *= 1.0 - wear; rz.PortCapacity *= 1.0 - wear;
-                            // (1803) c239sw 戦災は工業化度でなく工場の席（FactoryEquipment.Eligible）を削る＝席の傷みと同じ書き手（Scale と BuiltScale を同じ率）。RGO は LastWarIntensity の産出の戦災が既にあるので削らない（二重にしない）・役務と労働力の作り手は席でないので削らない。
+                            // (1803) c239sw 戦災は工業化度でなく工場の席（FactoryEquipment.Eligible）を削る＝席の傷みと同じ書き手（Scale と BuiltScale を同じ率）。RGO は主食が産出の戦災（LastWarIntensity）・家畜が群れの徴発を受けるので削らない（二重にしない）・役務と労働力の作り手は席でないので削らない。
                             FactoryEquipment.WearSlots(rz, wear, Cost);
-                            rz.LastWarIntensity = losing * contactNorm;       // 05-A：RGO産出の戦災乗数（EconomyStep）が読む（0..1・月次リセット済み）
+                            rz.LastWarIntensity = losing * contactNorm;       // 05-A：主食の産出の戦災（EconomyStep）と家畜の群れの徴発（Simulation）が読む（0..1・月次リセット済み）
                         }
                     Transport.WearRail(wz, wear); wz.ShipCapacity *= 1.0 - wear;   // 05-A：輸送容量も戦災（鉄道の破壊・商船の徴用/喪失）。〔履歴 Diplomacy.cs#242〕
                 }
