@@ -79,6 +79,7 @@ public static class SimFactory
                 }
                 System.IO.File.Move(tmp, path, overwrite: true);
                 log($"{label}を書いた（{System.IO.Path.GetFileName(path)}）");
+                DeleteOldWarm(path, log);
             }
             catch (Exception ex)
             {
@@ -87,6 +88,27 @@ public static class SimFactory
             }
         }
         return built;
+    }
+
+    /// <summary>今書いたファイルと同じフォルダの、違う版の SimCore が書いた warm_<版>_….pob を消す（もう読まれない）。名が warm_ で始まらない物（セーブ・配置・記録）には触れない。消せなくても続ける。</summary>
+    private static void DeleteOldWarm(string written, Action<string> log)
+    {
+        const string head = "warm_";
+        string name = System.IO.Path.GetFileName(written);
+        int cut = name.StartsWith(head, StringComparison.Ordinal) ? name.IndexOf('_', head.Length) : -1;
+        if (cut < 0) return;
+        string mine = name[..(cut + 1)];   // warm_<今の版>_
+        int gone = 0;
+        try
+        {
+            foreach (string f in System.IO.Directory.GetFiles(System.IO.Path.GetDirectoryName(written)!, head + "*.pob"))
+            {
+                if (System.IO.Path.GetFileName(f).StartsWith(mine, StringComparison.Ordinal)) continue;
+                try { System.IO.File.Delete(f); gone++; } catch (Exception) { }
+            }
+        }
+        catch (Exception ex) { log($"古い版の写しを数えられない: {ex.Message}"); }
+        if (gone > 0) log($"古い版の写しを {gone} 個消した");
     }
 
     public static string BriefCacheFileName(string mvid, int warmupQuarters) => WarmCacheFileName(mvid, -1, warmupQuarters, false, DefaultSeed);
