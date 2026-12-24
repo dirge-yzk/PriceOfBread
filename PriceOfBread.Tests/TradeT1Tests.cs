@@ -166,10 +166,10 @@ public class TradeT1Tests
     public void M4_旗1の成約は上界を越えず計器とエンジンが合う()
     {
         var t = RunIns(12);
-        Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
+        Assert.True(t.Sum("rowsDealt") >= 1000, "成約のある行が少ない " + t.Sum("rowsDealt"));   // (2243) 軌道に依る前提の直し：成約の回数（同じ売り手を小分けに売り切る繰り返しを含む）でなく、成約のある行で数える
         Assert.Equal(0.0, t.Sum("u1Viol"));
         Assert.Equal(0.0, t.Sum("u1ViolAbs"));
-        Assert.True(t.Sum("selfN") >= 10000, "照合した件数が少ない " + t.Sum("selfN"));
+        Assert.True(t.Sum("selfN") >= t.Sum("gateEval") + t.Sum("rowsDealt"), $"門で評価した行と成約のある行のどれかを照合していない selfN {t.Sum("selfN")} gateEval {t.Sum("gateEval")} rowsDealt {t.Sum("rowsDealt")}");   // (2243) selfN＝門の評価＋成約
         Assert.Equal(0.0, t.Sum("selfDiff"));
         Assert.Equal(0.0, t.Sum("gateMismatch"));
         Assert.True(t.Sum("gateEval") >= 1000, "門で P̂ を評価した行が少ない " + t.Sum("gateEval"));
@@ -185,7 +185,7 @@ public class TradeT1Tests
     public void M7_母集合Cと退きの量と下界()
     {
         var t = RunIns(12);
-        Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
+        Assert.True(t.Sum("gateEval") >= 1000, "門で P̂ を評価した行が少ない " + t.Sum("gateEval"));   // (2243) 同じ直し（成約のある行の下限は下の rowsDealt）
         Assert.Equal(0.0, t.Sum("uBelowMin"));
         double pc = t.Sum("popC"), pub = t.Sum("popCUb"), p0 = t.Sum("popCPart0"), dx = t.Sum("popCDealX"), d0 = t.Sum("popCPart0DealX");
         Assert.True(pc >= 10, "popC が少ない " + pc);
