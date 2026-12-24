@@ -11,12 +11,12 @@ public static partial class Instruments
         + "freightRevolution\twomenRightsCode";   // tfreightRevolution〔履歴 InstrumentsScalars.cs#2〕
 
     // 清算の直近 1 回分の断面）。〔履歴 InstrumentsScalars.cs#3〕
-    static double TradeToGdp(World w)
+    internal static double TradeToGdp(World w)
     {
         double ex = 0, im = 0;
         if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
         if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-        return Calendar.PerMonthToPerYear(ex + im) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
+        return Calendar.PerMonthToPerYear((ex + im) / w.FxRate) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);   // 輸出入は金建て＝為替で割って自国の通貨へ
     }
 
     static void ScalarsFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)

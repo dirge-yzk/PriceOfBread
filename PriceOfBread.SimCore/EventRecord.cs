@@ -187,7 +187,7 @@ public static class EventForms
         (EventForm.DemandsLegislated, EventKind.Regime, "{Year} {Actor}が{0}の要求を法で受け入れた"),
         (EventForm.ConcededOtherAxis, EventKind.Regime, "{Year} {Actor}が{0}へ別の軸で譲歩した（本丸の要求は通っていない）"),
         (EventForm.DemandsAccepted, EventKind.Regime, "{Year} {Actor}が{0}の要求をのんだ"),
-        (EventForm.RevoltSuppressed, EventKind.Unrest, "{Year} {Actor}が{Place}の一揆を鎮圧（死者{0:F0}）"),
+        (EventForm.RevoltSuppressed, EventKind.Unrest, "{Year} {Actor}が{Place}の一揆を鎮圧（死者{0:F0}人）"),
         (EventForm.RevoltConceded, EventKind.Unrest, "{Year} {Actor}が{Place}の一揆に譲歩"),
         (EventForm.SecessionRose, EventKind.Independence, "{Year} {Place}が{Actor}からの独立を求めて立った（分離独立戦争）"),
     ];

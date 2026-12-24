@@ -2596,16 +2596,17 @@ public sealed class Diplomacy
         double repBase = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value;
         repBase -= repCut * repBase;   // 会議度に応じて賠償を削る（賠償のみ抑制・植民地/割譲は不変）
         // 抽象標的（Nation の無い勢力）は World を持たない＝国庫も基礎貨幣も無い。〔履歴 Diplomacy.cs#306〕
-        double rep = 0.0;
+        double rep = 0.0, repSaid = 0.0;   // rep＝敗者の通貨（移す額）・repSaid＝勝者の通貨（文の額・為替の台帳には載せない）
         if (loser.Nation is { } lw && winner.Nation is { } ww)
         {
             rep = repBase * lw.FiscalFundingRatio.Value;   // rep〔履歴 Diplomacy.cs#307〕
+            repSaid = World.CrossFx(lw, ww, rep, book: false);
             // ★史実＝仏の1871年の賠償50億フランは国債（ティエールの公債）で払われた。〔履歴 Diplomacy.cs#308〕
             World.Transfer((lw, null), (ww, null, null), rep, TreasuryCat.WarCost);
             Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
         }
         if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // 賠償の計器の口〔履歴 Diplomacy.cs#309〕
-        Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, rep, captured, string.Join("・", captNames));   // Add〔履歴 Diplomacy.cs#310〕
+        Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, repSaid, captured, string.Join("・", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
         // 圧勝なら敗者の非首都州を1つ割譲（領土再編＝普仏戦争のアルザス・ロレーヌ）。

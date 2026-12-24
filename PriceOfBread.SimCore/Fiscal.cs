@@ -64,16 +64,8 @@ public static class Fiscal
         if (landSales is not null) LandSale.Resolve(w, c, pops, landSales);
 
 
-        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
-        w.GovAvgCouponPerYear = (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
-        double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovAvgCouponPerYear.Value);
-        double goldDebtBurden = 1.0;
-        if (w.MonetaryLaw == MonetaryStandardLaw.Silver && w.WorldSilverPrice > 1e-9)
-        {
-            goldDebtBurden = GoldDebtBurden(Catalog.RefPrices[Catalog.SilverId], w.WorldSilverPrice);
-        }
-        double foreignShare = w.GovDebt.Value > 1e-9 ? PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt) : 0;
-        if (goldDebtBurden > 1.0) interest *= 1.0 + foreignShare * (goldDebtBurden - 1.0);
+        w.GovAvgCouponPerYear = CouponAfterRollover(w, c);
+        var (interest, goldDebtBurden, foreignShare) = InterestClaim(w, w.GovAvgCouponPerYear);
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
@@ -288,6 +280,25 @@ public static class Fiscal
 
     internal static double AdminDistanceMulOfKm(double km, double decay)
         => km > 0 && double.IsFinite(km) ? 1.0 + decay * km / Diplomacy.DistanceNormKm : 1.0;
+
+    /// <summary>国債の利払いの月の請求＝残高×利率÷12。銀本位の国の外債は、銀が安い分だけ重い（<see cref="GoldDebtBurden"/>）。本体の決算と予算表の予測が同じ 1 本を読む。</summary>
+    internal static (double Interest, double GoldBurden, double ForeignShare) InterestClaim(World w, RatePerYear coupon)
+    {
+        double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * coupon.Value);
+        double burden = 1.0;
+        if (w.MonetaryLaw == MonetaryStandardLaw.Silver && w.WorldSilverPrice > 1e-9)
+            burden = GoldDebtBurden(Catalog.RefPrices[Catalog.SilverId], w.WorldSilverPrice);
+        double foreignShare = w.GovDebt.Value > 1e-9 ? PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt) : 0;
+        if (burden > 1.0) interest *= 1.0 + foreignShare * (burden - 1.0);
+        return (interest, burden, foreignShare);
+    }
+
+    /// <summary>今月の借り換えの後の国債の平均の利率＝今の平均を、借り換えの割合だけ市場金利へ寄せた率。本体の利払いと予算表の予測が同じ 1 本を読む。</summary>
+    internal static RatePerYear CouponAfterRollover(World w, Coefficients c)
+    {
+        double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
+        return (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
+    }
 
     public static double AdminDistanceMean(World w)
     {

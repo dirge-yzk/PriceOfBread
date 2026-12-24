@@ -140,7 +140,7 @@ public class EventRecordTests
                 C(EventForm.DemandsLegislated, [a], [s2], $"{Y} {A.Name}が{s2}の要求を法で受け入れた");
                 C(EventForm.ConcededOtherAxis, [a], [s2], $"{Y} {A.Name}が{s2}へ別の軸で譲歩した（本丸の要求は通っていない）");
                 C(EventForm.DemandsAccepted, [a], [s2], $"{Y} {A.Name}が{s2}の要求をのんだ");
-                C(EventForm.RevoltSuppressed, [a, EventRef.Place(R)], [d0], $"{Y} {A.Name}が{R.Name}の一揆を鎮圧（死者{d0:F0}）");
+                C(EventForm.RevoltSuppressed, [a, EventRef.Place(R)], [d0], $"{Y} {A.Name}が{R.Name}の一揆を鎮圧（死者{d0:F0}人）");
                 C(EventForm.RevoltConceded, [a, EventRef.Place(R)], [], $"{Y} {A.Name}が{R.Name}の一揆に譲歩");
                 C(EventForm.SecessionRose, [EventRef.Place(R), a], [], $"{Y} {R.Name}が{A.Name}からの独立を求めて立った（分離独立戦争）");
                 var plain = EventRecord.Plain($"{Y} {A.Name}が議会を解散（総選挙へ）");
