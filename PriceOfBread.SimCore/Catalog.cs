@@ -363,15 +363,15 @@ public static class Catalog
     };
 
     /// 工場の産出 1 単位あたりの労働力投入（財ごとの口）。粉ひき 0.05・パン焼き 0.25（(1569) S2a のデータ・出典は measurements/m1569_20261203_prereg_s2.txt）・他は 0.5。
-    /// (1917) c269mt 加工肉 2.0・干物 1.3＝塩漬け・割き・塩・干し場の手間（台帳 A095 ①・measurements/m1917_20261215_prereg_mt.txt）。
+    /// (1917) c269mt 加工肉 2.0・干物 1.3＝塩漬け・割き・塩・干し場の手間（台帳 A095 ①・measurements/m1917_20261215_prereg_mt.txt）。(2247) c348al 加工肉 2.25（作物の口 0.75 で 2.0 だとパンの 1.99 倍＝2〜3 倍の外）・干物 1.5（0.25 刻み＝台帳 A120。measurements/m2247_20261224_prereg_al.txt）。
     ///   量は史料の値でなく、肉の熱量あたりの値段をパンの 2〜3 倍に届かせる差から決めた〈推〉。熱量あたりの値段の比（肉÷パン 2〜4・塩干しの魚÷パン 1.5〜3）の出典〈記憶〉：
     ///   R. C. Allen 2001・Allen／Bassino／Ma／Moll-Murata／van Zanden 2011・J. Burnett 1966・C.-E. Labrousse 1933。
-    ///   食の財の 1 単位＝熱量の等しい量（A095 ②）。家内工業の行も同じ手間を農の口で買う（下の口と同じ値）。
-    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.5 };
+    ///   食の財の 1 単位＝熱量の等しい量（A095 ②）。加工肉と干物の家内工業の行も同じ手間を農の口で買う（下の口と同じ値・ほかの家内工業の 7 財は農の口 0.75＝工場の口 0.5 より遅い手仕事）。
+    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, PreservedMeatId => 2.25, DriedFishId => 1.5, _ => 0.5 };
 
-    /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口）。米 0.88＝籾から精米の歩留まりと水田の手間（(1569) S2a）・他は 0.4。
-    /// (1917) c269mt 加工肉 2.0・干物 1.3＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
-    public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, PreservedMeatId => 2.0, DriedFishId => 1.3, _ => 0.4 };
+    /// 自家農家・RGO・家内工業の行の産出 1 単位あたりの農業労働力（財ごとの口）。(2247) c348al 作物 0.75（人の 1 か月 7 単位に対し畑と副業の時間の割合 3〜5 割〈記憶・年 365 日を分母〉・設計 root1221_agrilabor3.md）・米 1.75（旧の米と作物の比 2.2 を掛けた 1.65 の 0.25 刻みの最寄り＝籾から精米の歩留まりと水田の手間）・鉱物 13 財 0.4（IsMineral）。
+    /// 加工肉 2.25・干物 1.5＝工場の口と同じ加工の手間（この口を加工肉・干物について読むのは家内工業の行 Simulation.AddHouseholdProducers だけ）。
+    public static double FarmLaborPerOutputOf(int id) => IsMineral(id) ? 0.4 : id switch { RiceId => 1.75, PreservedMeatId => 2.25, DriedFishId => 1.5, _ => 0.75 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
