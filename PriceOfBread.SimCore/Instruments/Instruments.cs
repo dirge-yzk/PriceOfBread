@@ -154,7 +154,7 @@ public static partial class Instruments
         public double[]? CeC; public EntryCtx? Ent;
         public int ConRegionMonths;                        // 建設の判定に来た州×月
         public double ConPlannedMoney, ConBudgetBoundMoney, ConBuiltUnits, ConPlannedUnits; public readonly double[] ConRationW = new double[3];   // 計画した（枠で切った後の）金額／枠が切った州×月の枠の金額／建った束／計画した束／計画した束で重みづけた配給率〔建造物（鋼＝セメント）・機械（機械＝製材）・労働の 3 つ〕の和・(2284) 0 の 342 注
-        public double ConGainSum, ConHurdleSum, ConBudgetMoney, ConDesiredMoney;   // 限界収益・資本コストの州×月の和／投資枠の金額／希望の金額（希望の束×束の費用×(1+工賃)）
+        public double ConProfitWantSum, ConNewWantSum, ConBudgetMoney, ConDesiredMoney;   // 建てたい額のうち工場の儲けの分・まだ 1 スロット無い所の見込みの分の州×月の和／投資枠の金額／希望の金額（希望の束×束の費用×(1+工賃)）
     }
     /// <summary>
     /// Kind＝L 段の法〔Idx＝LevelLaws の表の行〕／R 税・支出の段〔Idx＝RateLaws の行〕／M 軍事費の合計／C 治安維持力／T 関税。〔履歴 Instruments.cs#51〕
@@ -483,11 +483,11 @@ public static partial class Instruments
     /// <summary>
     /// 希望が正の州×月だけ数える。〔履歴 Instruments.cs#130〕
     /// </summary>
-    internal static void Construction(World w, double desiredUnits, double budgetUnits, double gain = 0, double hurdle = 0, double unitMoney = 0, double planned = 0)
+    internal static void Construction(World w, double desiredUnits, double budgetUnits, double profitWant = 0, double newWant = 0, double unitMoney = 0, double planned = 0)
     {
         var st = S(w);
-        // gain〔履歴 Instruments.cs#131〕
-        st.ConRegionMonths++; st.ConGainSum += gain; st.ConHurdleSum += hurdle;
+        // profitWant・newWant〔履歴 Instruments.cs#131〕
+        st.ConRegionMonths++; st.ConProfitWantSum += profitWant; st.ConNewWantSum += newWant;
         st.ConBudgetMoney += budgetUnits * unitMoney; if (desiredUnits > 0) st.ConDesiredMoney += desiredUnits * unitMoney;
         st.ConPlannedMoney += planned * unitMoney; if (desiredUnits > 0 && budgetUnits < desiredUnits) st.ConBudgetBoundMoney += budgetUnits * unitMoney;
         if (!(desiredUnits > 0)) return;
@@ -881,7 +881,7 @@ public static partial class Instruments
         // CnRows〔履歴 Instruments.cs#166〕
         st.CnRows = st.CnBound = 0; st.CnDesired = st.CnDemand = 0;
         st.ConDesiring = st.ConBound = 0; st.ConDesiredUnits = st.ConCutUnits = 0;
-        st.ConRegionMonths = 0; st.ConGainSum = st.ConHurdleSum = st.ConBudgetMoney = st.ConDesiredMoney = 0; st.ConPlannedMoney = st.ConBudgetBoundMoney = st.ConBuiltUnits = st.ConPlannedUnits = 0; Array.Clear(st.ConRationW); if (st.QSpend is not null) Array.Clear(st.QSpend);   // ConRegionMonths〔履歴 Instruments.cs#167〕
+        st.ConRegionMonths = 0; st.ConProfitWantSum = st.ConNewWantSum = st.ConBudgetMoney = st.ConDesiredMoney = 0; st.ConPlannedMoney = st.ConBudgetBoundMoney = st.ConBuiltUnits = st.ConPlannedUnits = 0; Array.Clear(st.ConRationW); if (st.QSpend is not null) Array.Clear(st.QSpend);   // ConRegionMonths〔履歴 Instruments.cs#167〕
         st.BrJudged = st.BrPoolBound = st.BrForeignCut = 0; st.BrDomPool = st.BrForRaw = st.BrFor = 0;
         st.CrDays = st.CrRepayBoundDays = st.CrFiniteDays = 0; st.CrReserveCap = st.CrRepayable = 0;
         st.MmOutcome = st.MmFronts = -1; st.MmIncreasing = false;
@@ -1228,7 +1228,7 @@ public static partial class Instruments
 
     // ConAcc〔履歴 Instruments.cs#191〕
 
-    sealed class ConAcc { public int Judged; public double Desired, Budget, Planned, PlannedUnits, BuiltUnits, Paid; public int TermMonths, DesiringMonths; public double TermGain, TermSat, TermCrowd, TermHeat, TermHurdle, TermNet, TermAbsorb, TermUnits, TermUnitMoney; }
+    sealed class ConAcc { public int Judged; public double Desired, Budget, Planned, PlannedUnits, BuiltUnits, Paid; public int TermMonths, DesiringMonths; public double TermGains, TermLosses, TermKeep, TermNewWant, TermWant, TermUnits, TermUnitMoney; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, ConAcc> ConAccs = new();
     /// <summary>
     /// 挙げた国だけ。〔履歴 Instruments.cs#192〕
@@ -1245,15 +1245,15 @@ public static partial class Instruments
     /// <summary>
     /// 挙げた国だけ。〔履歴 Instruments.cs#194〕
     /// </summary>
-    internal static void ConsTerms(World w, Region r, double gainTech, double sat, double hurdle, double netReturn, double absorb, double units, double unitMoney)
+    internal static void ConsTerms(World w, Region r, in FactoryEquipment.BuildMoney want, double unitMoney)
     {
-        CapvanConsTerms(w, r, absorb);   // (1920) c269cv capvan_s (c)・(1931) c272js 株式会社の因子を消した
-        FslotTerms(w, r, gainTech, hurdle, units, unitMoney);   // (1586) c180fm fslot_s（挙げた国に限らない）
+        double units = want.Money / unitMoney;
+        FslotTerms(w, r, in want, units, unitMoney);   // (1586) c180fm fslot_s（挙げた国に限らない）
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.TermMonths++; if (units > 0) a.DesiringMonths++;
-        a.TermGain += gainTech; a.TermSat += sat; a.TermCrowd += r.CrowdingPremium; a.TermHeat += r.FinancialHeat; a.TermHurdle += hurdle; a.TermNet += netReturn;
-        a.TermAbsorb += absorb; a.TermUnits += units; a.TermUnitMoney += unitMoney;
+        a.TermGains += want.Gains; a.TermLosses += want.Losses; a.TermKeep += want.K; a.TermNewWant += want.Est; a.TermWant += want.Money;
+        a.TermUnits += units; a.TermUnitMoney += unitMoney;
     }
     /// <summary>
     /// 〔履歴 Instruments.cs#195〕
@@ -1293,7 +1293,7 @@ public static partial class Instruments
         U4ClearWorld(w);   // U4ClearWorld〔履歴 Instruments.cs#201〕
     }
     static string TermMean(ConAcc? a, double? sum) => a is null || a.TermMonths == 0 || sum is null ? "nan" : F(sum.Value / a.TermMonths);
-    static void ClearTerms(ConAcc a) { a.TermMonths = a.DesiringMonths = 0; a.TermGain = a.TermSat = a.TermCrowd = a.TermHeat = a.TermHurdle = a.TermNet = a.TermAbsorb = a.TermUnits = a.TermUnitMoney = 0; }
+    static void ClearTerms(ConAcc a) { a.TermMonths = a.DesiringMonths = 0; a.TermGains = a.TermLosses = a.TermKeep = a.TermNewWant = a.TermWant = a.TermUnits = a.TermUnitMoney = 0; }
     internal const int ConsMaxQuarter = 160;
     /// <summary>
     /// 資本家の貯蓄の在庫（四半期の末）・希望・投資枠・計画・実際に払った額（月あたり）と、州の人口・工業化度・工場の規模。〔履歴 Instruments.cs#202〕
@@ -1304,7 +1304,7 @@ public static partial class Instruments
         if (ConsDeparted.TryGetValue(w, out var dl)) { departed = new(dl); ConsDeparted.Remove(w); }   // ConsDeparted〔履歴 Instruments.cs#203〕
         if (q > ConsMaxQuarter) return;
         sk.Cons ??= Open("cons", seed);
-        if (!sk.ConsHeader) { sk.Cons.WriteLine("quarter\tyear\tnation\tregion\ttier\tactiveFlag\tpopulationK\tinvestorSizeK\tinvestorSavingsStock\tcapitalistSavingsStock\tinvestorEarnedPerMonth\tindustrializationIndex\tproductiveIndustrializationIndex\tfactoryScale\tjudgedMonthsCount\tmonthsCount\tdesiredMoneyPerMonth\tbudgetMoneyPerMonth\tplannedMoneyPerMonth\tplannedUnitsPerMonth\tbuiltUnitsPerMonth\tpaidPerMonth	termMonthsCount	desiringMonthsCount	gainWithTechMean	satMean	crowdingPremiumMean	financialHeatMean	hurdleMean	netReturnMean	absorbFactorMean	desiredUnitsMean	unitMoneyMean"); sk.ConsHeader = true; }
+        if (!sk.ConsHeader) { sk.Cons.WriteLine("quarter\tyear\tnation\tregion\ttier\tactiveFlag\tpopulationK\tinvestorSizeK\tinvestorSavingsStock\tcapitalistSavingsStock\tinvestorEarnedPerMonth\tindustrializationIndex\tproductiveIndustrializationIndex\tfactoryScale\tjudgedMonthsCount\tmonthsCount\tdesiredMoneyPerMonth\tbudgetMoneyPerMonth\tplannedMoneyPerMonth\tplannedUnitsPerMonth\tbuiltUnitsPerMonth\tpaidPerMonth	termMonthsCount	desiringMonthsCount	privateGainsMean	privateLossesMean	keepShareMean	newWantMean	wantMean	desiredUnitsMean	unitMoneyMean"); sk.ConsHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         double cm = st.ClsMonths > 0 ? st.ClsMonths : double.NaN;
         string nation = NameOf(w);
@@ -1318,7 +1318,7 @@ public static partial class Instruments
             ConAccs.TryGetValue(r, out var a);
             sk.Cons.WriteLine(string.Join('\t', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(invSize), F(invSav), F(capSav), F(invEarn), F(r.Industrialization), F(r.ProductiveIndustrialization), F(scale),
                 I(a?.Judged ?? 0), F(cm), F((a?.Desired ?? 0) / cm), F((a?.Budget ?? 0) / cm), F((a?.Planned ?? 0) / cm), F((a?.PlannedUnits ?? 0) / cm), F((a?.BuiltUnits ?? 0) / cm), F((a?.Paid ?? 0) / cm),
-                I(a?.TermMonths ?? 0), I(a?.DesiringMonths ?? 0), TermMean(a, a?.TermGain), TermMean(a, a?.TermSat), TermMean(a, a?.TermCrowd), TermMean(a, a?.TermHeat), TermMean(a, a?.TermHurdle), TermMean(a, a?.TermNet), TermMean(a, a?.TermAbsorb), TermMean(a, a?.TermUnits), TermMean(a, a?.TermUnitMoney)));
+                I(a?.TermMonths ?? 0), I(a?.DesiringMonths ?? 0), TermMean(a, a?.TermGains), TermMean(a, a?.TermLosses), TermMean(a, a?.TermKeep), TermMean(a, a?.TermNewWant), TermMean(a, a?.TermWant), TermMean(a, a?.TermUnits), TermMean(a, a?.TermUnitMoney)));
             if (a is not null) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
         }
         if (departed is null) return;
@@ -1326,7 +1326,7 @@ public static partial class Instruments
         foreach (var (r, a) in departed)
             sk.Cons.WriteLine(string.Join('	', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), "0", F(0), F(0), F(0), F(0), F(double.NaN), F(double.NaN), F(double.NaN), F(0),
                 I(a.Judged), F(cm), F(a.Desired / cm), F(a.Budget / cm), F(a.Planned / cm), F(a.PlannedUnits / cm), F(a.BuiltUnits / cm), F(a.Paid / cm),
-                I(a.TermMonths), I(a.DesiringMonths), TermMean(a, a.TermGain), TermMean(a, a.TermSat), TermMean(a, a.TermCrowd), TermMean(a, a.TermHeat), TermMean(a, a.TermHurdle), TermMean(a, a.TermNet), TermMean(a, a.TermAbsorb), TermMean(a, a.TermUnits), TermMean(a, a.TermUnitMoney)));
+                I(a.TermMonths), I(a.DesiringMonths), TermMean(a, a.TermGains), TermMean(a, a.TermLosses), TermMean(a, a.TermKeep), TermMean(a, a.TermNewWant), TermMean(a, a.TermWant), TermMean(a, a.TermUnits), TermMean(a, a.TermUnitMoney)));
     }
 
     // PortAcc〔履歴 Instruments.cs#205〕
@@ -2360,7 +2360,7 @@ public static partial class Instruments
         double cm = st.ClsMonths > 0 ? st.ClsMonths : double.NaN;
         double cj = st.ConRegionMonths > 0 ? st.ConRegionMonths : double.NaN;
         cols.Add(("constructionJudgedRegionMonthsCount", st.ConRegionMonths.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        cols.Add(("constructionMarginalGainMean", F(st.ConGainSum / cj))); cols.Add(("constructionHurdleMean", F(st.ConHurdleSum / cj)));
+        cols.Add(("constructionProfitWantMean", F(st.ConProfitWantSum / cj))); cols.Add(("constructionNewWantMean", F(st.ConNewWantSum / cj)));
         cols.Add(("constructionBudgetMoneyPerMonth", F(st.ConBudgetMoney / cm))); cols.Add(("constructionDesiredMoneyPerMonth", F(st.ConDesiredMoney / cm)));
         cols.Add(("constructionPlannedMoneyPerMonth", F(st.ConPlannedMoney / cm))); cols.Add(("constructionBudgetBoundRegionsBudgetMoneyPerMonth", F(st.ConBudgetBoundMoney / cm)));
         cols.Add(("constructionPlannedUnitsPerMonth", F(st.ConPlannedUnits / cm))); cols.Add(("constructionBuiltUnitsPerMonth", F(st.ConBuiltUnits / cm)));

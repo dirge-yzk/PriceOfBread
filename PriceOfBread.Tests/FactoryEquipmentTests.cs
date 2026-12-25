@@ -258,7 +258,7 @@ public class FactoryEquipmentTests
     {
         var sim = Make(62);
         var w = sim.World;
-        w.Coef.IndCapitalCost = 1e9;   // 購入を止める（恐慌の廃棄は (1803) c239sw で消した）
+        w.Coef.IndInvestmentFrac = new(0.0);   // 購入を止める（恐慌の廃棄は (1803) c239sw で消した）
         sim.Run(1);
         Region? reg = null; Producer? closed = null;
         foreach (var r in w.Regions)
@@ -305,7 +305,7 @@ public class FactoryEquipmentTests
     {
         var sim = Make(21);
         var w = sim.World;
-        w.Coef.IndCapitalCost = 1e9;           // 私的な建設の止める信号（ハードルが総収益を超える）＝購入が起きない
+        w.Coef.IndInvestmentFrac = new(0.0);           // 投資家が貯蓄から建設へ出せる割合 0＝予算 0＝購入が起きない
         // (1803) c239sw 恐慌の廃棄は消した＝止める係数は要らない
         sim.Run(1);                            // 最初の月の門の整理（未発見の個体の Scale=0）を済ませる
         var start = new Dictionary<Producer, double>();
@@ -337,7 +337,7 @@ public class FactoryEquipmentTests
     {
         var sim = Make(23);
         var w = sim.World;
-        w.Coef.IndCapitalCost = 1e9;   // (1803) c239sw 恐慌の廃棄は消した＝止める係数は要らない
+        w.Coef.IndInvestmentFrac = new(0.0);   // (1803) c239sw 恐慌の廃棄は消した＝止める係数は要らない
         sim.Run(1);
         var (r, ps) = FourProducers(w);
         var p = ps[0];
@@ -401,7 +401,7 @@ public class FactoryEquipmentTests
     {
         var sim = Make(24);
         var w = sim.World;
-        w.Coef.IndCapitalCost = 1e9;   // (1803) c239sw 恐慌の廃棄は消した＝止める係数は要らない
+        w.Coef.IndInvestmentFrac = new(0.0);   // (1803) c239sw 恐慌の廃棄は消した＝止める係数は要らない
         sim.Run(1);                            // 最初の月の門の整理（退場する個体の設備を戻す）を済ませる＝この試験の盤面を動かさない
         var (r, ps) = FourProducers(w);
         var p = ps[0];
@@ -418,7 +418,7 @@ public class FactoryEquipmentTests
         {
             var sim = Make(34);
             var w = sim.World;
-            w.Coef.IndCapitalCost = 1e9;
+            w.Coef.IndInvestmentFrac = new(0.0);
             var (r, ps) = FourProducers(w);
             var rival = ps[0]; var sib = ps[1];
             Assert.Equal(rival.LaborPopIndex, sib.LaborPopIndex);

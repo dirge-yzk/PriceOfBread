@@ -22,7 +22,7 @@ public class SeatWearOnlyTests
     public void G1_工業化度を積んでも建設0の州で保守の払いは立たない()
     {
         var lo = France(21, 8); var hi = France(21, 8);
-        var coef = new Coefficients { IndInvestmentSpeed = 0 };   // 建設 0（望みの伸びが 0）
+        var coef = new Coefficients { IndInvestmentFrac = new(0.0) };   // 建設 0（投資家が貯蓄から建設へ出せる割合が 0）
         foreach (var (s, ind) in new[] { (lo, 0.0), (hi, 5.0) })
         {
             var r = s.World.Region;

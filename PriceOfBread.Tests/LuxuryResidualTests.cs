@@ -54,20 +54,21 @@ public class LuxuryResidualTests
         return r;
     }
 
-    /// <summary>建てたい額がちょうど <paramref name="want"/> になる投資の速さ（望みは速さに比例＝1 回測って比で決める。測る盤は贅沢も必需も無く、払いは建設だけ。稼ぎは同じ 100＝建設 1 単位の効きは州の所得で変わる）。</summary>
-    private static Coefficients Wanting(double want)
+    private const int Fac = Catalog.FurnitureId;
+
+    /// <summary>民間の建てたい額がちょうど <paramref name="want"/> になる工場を投資家の盤へ足す：先月の儲け＝want÷0.6（割合＝傷み 0.003÷(国債の基礎金利の月の率 0.002＋0.003)）。
+    /// 2 スロット在るので見込みは立たず、原価（労働 100）が値段 1 を超えるので今月は作らず・買わない。持ち主は労働者＝投資家の払いには出ない。</summary>
+    private static Region Wanting(Region r, double want)
     {
-        var c = new Coefficients(); var r = InvestorBoard(100, 0, 1e12, 0, 0); r.Goods.First(g => g.Id == N).BaseNeed = 0;
-        Month(r, 0, c);
-        double paid = r.Pops[0].PaidPerMonth.Value;
-        Assert.True(paid > 1e-9 && double.IsFinite(paid), $"前提が崩れた：建設の払いが立たない（{paid}）");
-        return new Coefficients { IndInvestmentSpeed = c.IndInvestmentSpeed * want / paid };
+        r.Goods = [.. r.Goods, G(Fac, 0)]; r.SlotsPlaced = true;
+        r.Producers.Add(new Producer { GoodId = Fac, BuysLabor = true, Scale = 2, Productivity = 1.0, MarginalCost = 1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, LastRevenue = want / 0.6, Inputs = [new Input(Lab, 100)] });
+        return r;
     }
 
     [Fact]
     public void 盤1_残りは贅沢と家事奉仕に全部割り当てる_必需はそのまま()
     {
-        var r = InvestorBoard(100, 40, 1e6); Month(r, 10, Wanting(20));
+        var r = Wanting(InvestorBoard(100, 40, 1e6), 20); Month(r, 10);
         Orders(r, 25, 5, "盤 1"); Is(40, r.Markets[N].PopBought![PopClass.Capitalist], "必需の量");
         Is(90, r.Pops[0].PaidPerMonth.Value, "払いの和（必需 40＋建設 20＋贅沢と家事奉仕 30）", 1e-6);
     }
@@ -87,8 +88,8 @@ public class LuxuryResidualTests
     [Fact]
     public void 盤4_建てたい額が残りを超えれば買わない()
     {
-        var r = InvestorBoard(100, 40, 1e6); Month(r, 10, Wanting(60));
-        Orders(r, 0, 0, "建てたい額 60"); var r2 = InvestorBoard(100, 40, 1e6); Month(r2, 10, Wanting(50)); Orders(r2, 0, 0, "建てたい額 50（残りちょうど 0）", 1e-6);
+        var r = Wanting(InvestorBoard(100, 40, 1e6), 60); Month(r, 10);
+        Orders(r, 0, 0, "建てたい額 60"); var r2 = Wanting(InvestorBoard(100, 40, 1e6), 50); Month(r2, 10); Orders(r2, 0, 0, "建てたい額 50（残りちょうど 0）", 1e-6);
     }
 
     [Fact]
@@ -158,15 +159,23 @@ public class LuxuryResidualTests
     [Fact]
     public void 盤9_建てたいが予算で切られた分も贅沢へ回さない()
     {
-        var c = Wanting(20); double savings = 15 / c.IndInvestmentFrac.Close(1.0);
-        var r = InvestorBoard(100, 40, savings); Month(r, 10, c);
+        double savings = 15 / 0.05;   // 予算＝貯金×0.05＝15
+        var r = Wanting(InvestorBoard(100, 40, savings), 20); Month(r, 10);
         Orders(r, 25, 5, "建てたい額 20・予算 15", 1e-6); Is(85, r.Pops[0].PaidPerMonth.Value, "払いの和（必需 40＋建設 15＋30）", 1e-6);
+    }
+
+    /// <summary>まだ 1 スロット無い工場の見込みは稼ぎに入っていないお金＝予算で切られても贅沢の割り当てから取り置かない（実際に出した建設の払いは引く）。</summary>
+    [Fact]
+    public void 盤22_予算で切られた見込みの分は稼ぎから取り置かない()
+    {
+        var r = Wanting(InvestorBoard(100, 40, 200), 0); var p = r.Producers[^1]; p.Scale = 0; p.LastInputFill = 1; r.Markets[Fac].Price = 1e4;   // 見込み≫予算 10
+        Month(r, 10); Orders(r, 40.0 * 5 / 6, 40.0 / 6, "残り＝100−10−40−建設 10", 1e-6);
     }
 
     [Fact]
     public void 盤10_建材が半分しか届かなかった月の次は半分だけ引く()
     {
-        var c = Wanting(20); var r = InvestorBoard(100, 40, 1e6);
+        var c = new Coefficients(); var r = Wanting(InvestorBoard(100, 40, 1e6), 20);
         foreach (int g in new[] { Catalog.BuildingId, c.MachineGoodId, Lab }) r.Markets[g].LastRation = new Share(0.5);
         Month(r, 10, c); Orders(r, 40.0 * 5 / 6, 40.0 / 6, "届いた割合 0.5", 1e-6);
     }
@@ -174,9 +183,9 @@ public class LuxuryResidualTests
     [Fact]
     public void 盤11_前の月から持ち越した建材の分は引かない()
     {
-        var c = Wanting(20); var r = InvestorBoard(100, 40, 1e6);
+        var r = Wanting(InvestorBoard(100, 40, 1e6), 20);
         r.ConstructionCarryover = new double[r.Markets.Length]; r.ConstructionCarryover[Catalog.BuildingId] = 4;
-        Month(r, 10, c); Orders(r, 34.0 * 5 / 6, 34.0 / 6, "持ち越し 4", 1e-6);
+        Month(r, 10); Orders(r, 34.0 * 5 / 6, 34.0 / 6, "持ち越し 4", 1e-6);
     }
 
     /// <summary>商人：額面 100。本物の清算の頭で、先月の荷の代金を返す（返した額は稼ぎから引かれる）。その後の借りは次の荷の代金＝割り当ては読まない。</summary>

@@ -57,9 +57,9 @@ public class ModernizeReturnAndScoreTests
     }
 
     [Fact]
-    public void 私的な投資家の建設の式と信号は同じ関数を通る()
+    public void 信号は飽和とハードルの式から割合を作る()
     {
-        // EconomyStep.Run の私的投資の netReturn＝gross−hurdle（InvestmentReturn）。信号は同じ関数の gross と hurdle から割合を作る。
+        // 民間の建設は工場の儲けから決まる（PrivateBuildFromProfitTests）＝この式の読み手は AI の信号だけ。
         var w = Neutral(Four(), 0, 0.5);
         var r = w.Regions.First();
         // (1737) ㉜ の書き換え：旧は倍 1.5（techLev 0.5）で gross＝1.2÷sat²×(1＋2.4×0.5)。梃子を消した後は 1.2÷sat² だけ（技術水準を置いても同じ）

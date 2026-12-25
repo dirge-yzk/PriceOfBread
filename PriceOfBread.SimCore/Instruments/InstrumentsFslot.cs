@@ -5,24 +5,24 @@ namespace PriceOfBread.SimCore;
 // 四半期の末に州の工場を計器が自分で走査して断面を読む。積算の入れ物は ConAcc と同じ流儀（Region を鍵にした ConditionalWeakTable・セーブに書かない）。
 public static partial class Instruments
 {
-    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ	occEngine	stateUnderCeil	stateUnderHalf	stateSeatGap\tstateUnderPos";
+    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tprivateGainsMean\tprivateLossesMean\twantMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ	occEngine	stateUnderCeil	stateUnderHalf	stateSeatGap\tstateUnderPos";
 
-    sealed class FslotAcc { public World? Owner; public int Months; public double Gross, Hurdle, Units, UnitMoney, Built; }
+    sealed class FslotAcc { public World? Owner; public int Months; public double Gains, Losses, Want, Units, UnitMoney, Built; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, FslotAcc> FslotAccs = new();
 
     static FslotAcc? FslotAccOf(World w, Region r)
     {
         var a = FslotAccs.GetValue(r, _ => new FslotAcc());
-        if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.Gross = a.Hurdle = a.Units = a.UnitMoney = a.Built = 0; }   // 州が国を移った時に古い積算を持ち越さない
+        if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.Gains = a.Losses = a.Want = a.Units = a.UnitMoney = a.Built = 0; }   // 州が国を移った時に古い積算を持ち越さない
         return a;
     }
 
     /// <summary>ConsTerms の頭から（挙げた国に限らない）。表を選ばない時は走らない。</summary>
-    internal static void FslotTerms(World w, Region r, double gross, double hurdle, double units, double unitMoney)
+    internal static void FslotTerms(World w, Region r, in FactoryEquipment.BuildMoney want, double units, double unitMoney)
     {
         if (!Wants("fslot_s")) return;
         var a = FslotAccOf(w, r)!;
-        a.Months++; a.Gross += gross; a.Hurdle += hurdle; a.Units += units; a.UnitMoney += unitMoney;
+        a.Months++; a.Gains += want.Gains; a.Losses += want.Losses; a.Want += want.Money; a.Units += units; a.UnitMoney += unitMoney;
     }
 
     /// <summary>ConsRegionPaid の頭から。</summary>
@@ -72,11 +72,24 @@ public static partial class Instruments
                 seatGap += want - p.BuiltScale;
             }
         double dep = Math.Max(0, scale - built) * w.Coef.IndDepreciation * 3;
-        double gross = a?.Gross ?? 0, hurdle = a?.Hurdle ?? 0;
-        return [Mean(a?.Gross), Mean(a?.Hurdle), months == 0 ? "nan" : F((gross - hurdle) / months), Mean(a?.Units), F(a?.Built ?? 0), Mean(a?.UnitMoney),
+        return [Mean(a?.Gains), Mean(a?.Losses), Mean(a?.Want), Mean(a?.Units), F(a?.Built ?? 0), Mean(a?.UnitMoney),
             nFac.ToString(System.Globalization.CultureInfo.InvariantCulture), F(scale), F(built), F(heads), F(slots), F(layer), F(pop), F(r.Industrialization),
             r.InvestorPopIndex >= 0 ? "1" : "0", F(dep),
-            F(FactoryEquipment.Occupancy(r, null)), underCeil.ToString(System.Globalization.CultureInfo.InvariantCulture), underHalf.ToString(System.Globalization.CultureInfo.InvariantCulture), F(seatGap), underPos.ToString(System.Globalization.CultureInfo.InvariantCulture)];   // occEngine＝エンジンの州の埋まり o と同じ集合（Eligible・席が正・倒産していない・門が開いた）。紙の headsSum÷scaleSum は Eligible だけで足す＝倒産と門の閉じた工場を含む別の量。旗 0・置く前の州でも同じ式（エンジンが掛けるかとは別）。cost は null＝.cost の件数を増やさない
+            F(OccupancyOf(r)), underCeil.ToString(System.Globalization.CultureInfo.InvariantCulture), underHalf.ToString(System.Globalization.CultureInfo.InvariantCulture), F(seatGap), underPos.ToString(System.Globalization.CultureInfo.InvariantCulture)];   // occEngine＝州の工場の埋まり（OccupancyOf）。紙の headsSum÷scaleSum は Eligible だけで足す＝倒産と門の閉じた工場を含む別の量
+    }
+
+    /// <summary>州の工場の埋まり＝Σ注入された人数÷Σスロット（スロットの配りの候補と同じ集合＝工場・門が開いた・倒産していない・スロットが正。国営のスロットも含む）。スロットの和が 0 か NaN なら 1。本体は読まない（民間の建設は売れた量＝儲けを読む）。</summary>
+    internal static double OccupancyOf(Region r)
+    {
+        double heads = 0, slots = 0;
+        foreach (var p in r.Producers)
+        {
+            if (!FactoryEquipment.Eligible(p) || !(p.Scale > 0) || p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;
+            heads += FactoryEquipment.InjectedHeads(p); slots += p.Scale;
+        }
+        if (!(slots > 0)) return 1.0;
+        double o = heads / slots;
+        return o >= 0 ? o : 1.0;
     }
 
     static void FslotFold(Sink sk, ulong seed, World w, int q)
@@ -94,7 +107,7 @@ public static partial class Instruments
             FslotAccs.TryGetValue(r, out var a);
             int months = a is not null && ReferenceEquals(a.Owner, w) ? a.Months : 0;
             sk.Fslot.WriteLine(I(w.Year) + "\t" + I(q) + "\t" + nation + "\t" + r.Name + "\t" + I(months) + "\t" + string.Join('\t', c));
-            if (a is not null) { a.Months = 0; a.Gross = a.Hurdle = a.Units = a.UnitMoney = a.Built = 0; }
+            if (a is not null) { a.Months = 0; a.Gains = a.Losses = a.Want = a.Units = a.UnitMoney = a.Built = 0; }
         }
     }
 }

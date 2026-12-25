@@ -1907,7 +1907,7 @@ public class InstrumentsTests
             double limit;
             try
             {
-                var sim = Make(seed: 1793UL, noLandData: true);   // (1668) c199rp ㊴ 種の選び直し 1790→1793：州の物価の乗数を消した木では種 1790〜1792 の英の比が限界 0.60 の上だけ（measurements/m1668_20261206/seed_probe.txt）。(1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
+                var sim = Make(seed: 1794UL, noLandData: true);   // 線 fx/invest（番号は合流が付ける）㊴ 種の選び直し 1793→1794：前提〈英の比が限界 0.60 の両側を動く〉は軌道に依る（民間の建設が工場の儲けから決まる木で、種 1793 は 59 か月とも上。1793 から 1 ずつ上げて最初の種）。Assert と閾値は変えない。前の注：(1668) c199rp ㊴ 種の選び直し 1790→1793：州の物価の乗数を消した木では種 1790〜1792 の英の比が限界 0.60 の上だけ（measurements/m1668_20261206/seed_probe.txt）。(1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;
@@ -2189,9 +2189,8 @@ public class InstrumentsTests
 
     /// <summary>
     /// (300) 線 i1 段 0：<c>cons_s</c> の〈希望を決める項〉の列の番人。①判定の月数が別の積算器（<c>ConsRegion</c> の <c>judgedMonthsCount</c>）と同じ
-    /// ②希望の月数が正 ⇔ 希望の金額（別の積算器）が正 ③<c>netReturnMean</c> ＝ <c>gainWithTechMean</c> − <c>hurdleMean</c>（列の取り違えが赤）
-    /// ④<c>hurdleMean</c> ＝ 資本コスト＋クラウディングの重み×クラウディングの項の平均−過熱の重み×過熱の項の平均（係数は手で打った既定を <c>Coefficients</c> から読む）
-    /// ⑤吸収の因子は(0,1]（(1931) c272js 株式会社の倍率の列を消した）。対照：希望の立つ州×四半期が実際にある（何もしない番人は必ず緑）。
+    /// ②希望の月数が正 ⇔ 希望の金額（別の積算器）が正 ③<c>wantMean</c> は〈割合×儲けの和＋見込み〉を超えず、見込みを下回らない（列の取り違えが赤）
+    /// ④割合 <c>keepShareMean</c> は (0,1) ⑤儲けと損の州の和は、自分で工場を数える計器 pbuild_s の国の和に合う。対照：希望の立つ州×四半期が実際にある（何もしない番人は必ず緑）。
     /// </summary>
     [Fact]
     public void 希望を決める項の列は建設の判定と閉じる()
@@ -2203,7 +2202,7 @@ public class InstrumentsTests
             try { var on = Make(); RunMatch(on, Quarters, instr: true); }
             finally { Instruments.Configure(null, null); }
             var (ch, cr) = Table(System.IO.Path.Combine(dir, "cons_s1789.tsv"));
-            var c = new Coefficients();
+            var own = new Dictionary<string, (double G, double L, double W)>();
             int seen = 0, desiring = 0;
             foreach (var r in cr)
             {
@@ -2215,15 +2214,21 @@ public class InstrumentsTests
                 Assert.True(dm >= 0 && dm <= tm, $"希望の月数 {dm} が判定の月数 {tm} の外");
                 Assert.True((Col(ch, r, "desiredMoneyPerMonth") > 0) == (dm > 0), "希望の月数の正と希望の金額の正が食い違う");
                 if (dm > 0) desiring++;
-                double gain = Col(ch, r, "gainWithTechMean"), hur = Col(ch, r, "hurdleMean"), net = Col(ch, r, "netReturnMean");
-                Assert.True(Math.Abs(net - (gain - hur)) <= 1e-9 * Math.Max(1.0, Math.Abs(gain)), $"netReturn {net} が 限界収益 {gain} − hurdle {hur} に閉じない");
-                double hurWant = c.IndCapitalCost + c.CrowdingOutWeight * Col(ch, r, "crowdingPremiumMean") - c.EquityHeatEuphoria * Col(ch, r, "financialHeatMean");
-                Assert.True(Math.Abs(hur - hurWant) <= 1e-9 * Math.Max(1.0, Math.Abs(hurWant)), $"hurdle {hur} が 資本コスト＋クラウディング−過熱 {hurWant} に閉じない");
-                double ab = Col(ch, r, "absorbFactorMean");
-                Assert.True(ab > 0 && ab <= 1.0 + 1e-12, $"吸収の因子 {ab} が (0,1] の外");
-                Assert.True(Col(ch, r, "satMean") >= 1.0 - 1e-12, "sat が 1 未満");
+                double gain = Col(ch, r, "privateGainsMean"), loss = Col(ch, r, "privateLossesMean"), keep = Col(ch, r, "keepShareMean"), est = Col(ch, r, "newWantMean"), want = Col(ch, r, "wantMean");
+                Assert.True(gain >= 0 && loss >= 0 && est >= 0, $"儲け {gain}・損 {loss}・見込み {est} は負にならない");
+                Assert.True(keep > 0 && keep < 1, $"割合 {keep} が (0,1) の外");
+                Assert.True(want >= est * (1 - 1e-9) && want <= (gain + est) * (1 + 1e-9), $"望み {want} が 見込み {est}〜儲け {gain}＋見込み の外");
+                string key = r[Array.IndexOf(ch, "year")] + "|" + r[Array.IndexOf(ch, "quarter")]; var t = own.GetValueOrDefault(key); own[key] = (t.G + gain * tm, t.L + loss * tm, t.W + want * tm);
             }
             Assert.True(seen > 0 && desiring > 0, $"対照：希望の列が立たない（判定の行 {seen}・希望の立つ行 {desiring}）");
+            var (ph, pr) = Table(System.IO.Path.Combine(dir, "pbuild_s1789.tsv")); int same = 0;
+            foreach (var r in pr)
+            {
+                if (r[Array.IndexOf(ph, "nation")] != "フランス" || !own.TryGetValue(r[Array.IndexOf(ph, "year")] + "|" + r[Array.IndexOf(ph, "quarter")], out var t)) continue;
+                foreach (var (n, x) in new[] { ("gains", t.G), ("losses", t.L), ("want", t.W) }) Assert.True(Math.Abs(Col(ph, r, n) - x) <= 1e-7 * Math.Max(1.0, Math.Abs(x)), $"{n}：pbuild_s {Col(ph, r, n)}・cons_s の和 {x}");
+                same++;
+            }
+            Assert.True(same >= Quarters - 1, $"突き合わせた四半期が少ない（{same}）");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

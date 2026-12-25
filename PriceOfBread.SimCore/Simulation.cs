@@ -1413,7 +1413,7 @@ public sealed class Simulation
             {
                 r.PriceLevel = World.PriceLevel;   // (1668) 州の物価＝国の物価（州の乗数を消した・州の値段の差は州の需給 MarketFlow が作る）
                 r.FarmRentCap = farmRentCap;   // 元の地代がこれ未満なら効かない
-                r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。どの国も債務・期待インフレ・切り下げが基礎を上回る分だけ効く）
+                r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→AI の信号のハードルへ（クラウディングアウト。どの国も債務・期待インフレ・切り下げが基礎を上回る分だけ効く）
                 r.FinancialHeat = World.FinancialHeat;   // FinancialHeat〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
                 r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
@@ -1881,7 +1881,6 @@ public sealed class Simulation
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
-        double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         foreach (var r in World.Regions)
             {
@@ -1895,7 +1894,7 @@ public sealed class Simulation
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World, avgLiteracy, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）
+                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)

@@ -411,24 +411,18 @@ public class CapvanInstrumentTests
     }
 
     [Fact]
-    public void T14_吸収の掛け算が削る建設の量は手計算と一致する()
+    public void T14_民間の建設の望みと計画の額は手計算と一致する()
     {
         WithTables(() =>
         {
             var r = new Region { Name = "盤", Markets = Markets(), Pops = [Own(1)], InvestorPopIndex = 0, Producers = [] };
             var w = new World([r], new Coefficients());
-            // 1 月目：単価 2・望み 10・予算 4 単位（投資の予算の行の値 8 円）・吸収 0.5 → 建った 4。吸収を外すと min(10÷0.5, 4)＝4（(2220) c342lf 冷えの列を消した）
-            Instruments.CapvanBudget(w, r, 8); Instruments.CapvanConsRegion(w, r, 10, 4, 2, 4); Instruments.CapvanConsTerms(w, r, 0.5);
-            // 2 月目：望み 3・予算 10 単位（20 円）・建った 3。吸収を外すと min(3÷0.5, 10)＝6
-            Instruments.CapvanBudget(w, r, 20); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.5);
+            Instruments.CapvanConsRegion(w, r, 10, 4, 2, 4);   // 単価 2・望み 10・予算 4 単位 → 計画 4
+            Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3);   // 望み 3・予算 10 単位 → 計画 3
+            Instruments.CapvanConsRegion(w, r, double.NaN, 10, 2, 3); Instruments.CapvanConsRegion(w, r, 3, 10, 0, 3);   // 数でない月・単価 0 の月は数えず skip へ
             var a = Instruments.CapvanAcc(w, 0);
             void Eq(string c, double e) => Assert.True(Math.Abs(a[Col(c)] - e) < 1e-9, $"{c}：期待 {e}・実際 {a[Col(c)]}");
-            Eq("cnMonths", 2); Eq("cnDesired", 26); Eq("cnBuilt", 14); Eq("cnSkipN", 0);
-            Eq("cnLostAbsorb", 6);   // 吸収を外す＝(4−4)×2＋(6−3)×2
-            // 吸収が 0（解けない）月：数えるのは月と量だけ・掛け算の列は動かさず skip に入る
-            Instruments.CapvanBudget(w, r, 20); Instruments.CapvanConsRegion(w, r, 3, 10, 2, 3); Instruments.CapvanConsTerms(w, r, 0.0);
-            a = Instruments.CapvanAcc(w, 0);
-            Eq("cnMonths", 3); Eq("cnSkipN", 1); Eq("cnLostAbsorb", 6);
+            Eq("cnMonths", 2); Eq("cnDesired", 26); Eq("cnBuilt", 14); Eq("cnSkipN", 2);
         });
     }
 }
