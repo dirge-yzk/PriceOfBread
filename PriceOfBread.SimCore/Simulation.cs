@@ -2094,10 +2094,11 @@ public sealed class Simulation
         var regKey = new double[regions.Count];   // regKey〔履歴 Simulation.cs#293〕
         var regBW = new double[regions.Count];    //   州ごとの旧の鍵の和＝州の中の階級への配り方（凍結の分母のまま＝9-2）
         for (int ri = 0; ri < regions.Count; ri++)
-        foreach (var p in regions[ri].Pops) if (!p.IsSoldier)   // 出生死亡は兵士以外の全階級（貴族・聖職も人口とともに増減。兵士は軍事力学が別途管理）
+        foreach (var p in regions[ri].Pops)   // 平常の死は全ての階級（貴族・聖職・兵士も）・出生の鍵は兵士以外
         {
             massPop += p.Size;
             massDeathWeight += p.Size * AgeMortalityIndex(p, mortW);   // AgeMortalityIndex〔履歴 Simulation.cs#294〕
+            if (p.IsSoldier) continue;   // 兵は男だけ＝産まない
             if (p.InitialFertileShare.Value < 0)
                 p.InitialFertileShare = new Share(Math.Max(c.FertileShareFloor.Value, FertilePool(p, c)));   // t=0 の出産可能女性プールを各popの相対基準として捕捉（BirthWeight と同一式＝人5 のカップル律速も t=0 正規化に反映）
 
@@ -2135,54 +2136,53 @@ public sealed class Simulation
             double regBWr = regBW[ri];
             double estDeliv = estateRate > 0 ? Politics.RuleDelivery(r, c) : 0.0;   // estDeliv〔履歴 Simulation.cs#302〕
             foreach (var p in r.Pops)
-                if (p.IsSoldier) { if (p.Size > 1e-12) p.StepAges(p.Size, 0, 0, mortW); }   // IsSoldier〔履歴 Simulation.cs#303〕
+            {
+                double bk = !p.IsSoldier && regBWr > 1e-300 ? regShare * BirthWeight(p, c) / regBWr : 0;   // 兵は産まない（死と加齢はほかの層と同じ口・台帳 A177） IsSoldier〔履歴 Simulation.cs#303〕
+                // 出生の取り分＝州の取り分×州の中の旧の鍵の比（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
+                double size0 = p.Size;           // 月初の規模＝出生・平常の死・飢えの上乗せが掛かる同じ規模
+                double dw = ageDeath ? size0 * AgeMortalityIndex(p, mortW) : size0;   // 平常の死の配分鍵（事前パスと同じ月初の構成）
+                // 出生は**粗出生**として0〜9 の層に加わる（純増だけを子供にすると成熟社会で子供が払底＝構成崩壊）。〔履歴 Simulation.cs#304〕
+                double births, deaths;
+                if (recovering)
+                {
+                    double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。産む人が居なければ0（massBirthWeight≈0 の 0/0=NaN の防止）
+                    births = add0; deaths = 0;
+                }
                 else
                 {
-                    double bk = regBWr > 1e-300 ? regShare * BirthWeight(p, c) / regBWr : 0;   // 出生の取り分＝州の取り分×州の中の旧の鍵の比（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
-                    double size0 = p.Size;           // 月初の規模＝出生・平常の死・飢えの上乗せが掛かる同じ規模
-                    double dw = ageDeath ? size0 * AgeMortalityIndex(p, mortW) : size0;   // 平常の死の配分鍵（事前パスと同じ月初の構成）
-                    // 出生は**粗出生**として0〜9 の層に加わる（純増だけを子供にすると成熟社会で子供が払底＝構成崩壊）。〔履歴 Simulation.cs#304〕
-                    double births, deaths;
-                    if (recovering)
+                    births = totalBirths * bk;   // births〔履歴 Simulation.cs#305〕
+                    double deathsRaw = deathRate * dw;                  // deathsRaw〔履歴 Simulation.cs#306〕
+                    deaths = Math.Min(deathsRaw, p.Size + births);   // 下限保護（負人口の防止）
+                    ghostDeaths += deathsRaw - deaths;   // クランプで削られた「人が足りず起き得なかった死」を集計（下でnetから差し戻す）。無クランプ時は0
+                }
+                double add = births - deaths;
+                double newSize = p.Size + add;
+                if (newSize < 0) { ghostDeaths += -newSize; newSize = 0; }   // 死亡クランプ発火時の浮動小数丸めでSizeが極小負(≈-3.5e-18)になるのを0にクランプし、削った分をghostDeathsで台帳へ差し戻す（非負境界の保護・正常時newSize≥0で不発＝ビット恒等）
+                diagBirths += births; diagDeaths += births - (newSize - p.Size);   // ★計器：死亡＝実際に減った人数（クランプ込み）＝出生−実際の増分
+                // Instruments〔履歴 Simulation.cs#307〕
+                if (Instruments.On) Instruments.DemoPop(World, p, size0, births, births - (newSize - size0), mortW); p.StepAges(size0, births, births - (newSize - size0), mortW);   // Instruments〔履歴 Simulation.cs#308〕
+                p.Size = newSize;
+                // 凸（指数4）＝慢性の浅い不足（充足0.6〜0.7）はほとんど殺さず、深い飢饉は速く殺す（史実の飢饉の死は栄養の不足に強く凸・係数の注記）。〔履歴 Simulation.cs#309〕
+                double famineD = 0;   // famineD〔履歴 Simulation.cs#310〕
+                double fill = p.FoodFill;   // 主食の充足の1本
+                double floorF = c.FamineDeathFillFloor;
+                double excess = fill < floorF ? Calendar.PerYearToPerMonth(c.FamineExcessMortality) * DetMath.Pow((floorF - fill) / floorF, c.FamineExcessMortalityExponent) * size0 : 0.0;
+                if (excess > 0 && p.Size > 0)
+                {
+                    double d = Math.Min(excess, p.Size);
+                    if (Instruments.On) Instruments.DemoFamine(World, p, d, disasterW); p.KillAges(p.Size, d, disasterW);   // Instruments〔履歴 Simulation.cs#311〕
+                    p.Size -= d; famineDead += d; famineD = d;
+                }
+                if (estateRate > 0 && size0 > 1e-12)   // estateRate〔履歴 Simulation.cs#312〕
+                {
+                    double sv = p.Savings.Value, deadP = deaths + famineD;   // 平常の死（回復期は 0）＋飢えの上乗せ
+                    if (sv > 0 && deadP > 0)
                     {
-                        double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。産む人が居なければ0（massBirthWeight≈0 の 0/0=NaN の防止）
-                        births = add0; deaths = 0;
-                    }
-                    else
-                    {
-                        births = totalBirths * bk;   // births〔履歴 Simulation.cs#305〕
-                        double deathsRaw = deathRate * dw;                  // deathsRaw〔履歴 Simulation.cs#306〕
-                        deaths = Math.Min(deathsRaw, p.Size + births);   // 下限保護（負人口の防止）
-                        ghostDeaths += deathsRaw - deaths;   // クランプで削られた「人が足りず起き得なかった死」を集計（下でnetから差し戻す）。無クランプ時は0
-                    }
-                    double add = births - deaths;
-                    double newSize = p.Size + add;
-                    if (newSize < 0) { ghostDeaths += -newSize; newSize = 0; }   // 死亡クランプ発火時の浮動小数丸めでSizeが極小負(≈-3.5e-18)になるのを0にクランプし、削った分をghostDeathsで台帳へ差し戻す（非負境界の保護・正常時newSize≥0で不発＝ビット恒等）
-                    diagBirths += births; diagDeaths += births - (newSize - p.Size);   // ★計器：死亡＝実際に減った人数（クランプ込み）＝出生−実際の増分
-                    // Instruments〔履歴 Simulation.cs#307〕
-                    if (Instruments.On) Instruments.DemoPop(World, p, size0, births, births - (newSize - size0), mortW); p.StepAges(size0, births, births - (newSize - size0), mortW);   // Instruments〔履歴 Simulation.cs#308〕
-                    p.Size = newSize;
-                    // 凸（指数4）＝慢性の浅い不足（充足0.6〜0.7）はほとんど殺さず、深い飢饉は速く殺す（史実の飢饉の死は栄養の不足に強く凸・係数の注記）。〔履歴 Simulation.cs#309〕
-                    double famineD = 0;   // famineD〔履歴 Simulation.cs#310〕
-                    double fill = p.FoodFill;   // 主食の充足の1本
-                    double floorF = c.FamineDeathFillFloor;
-                    double excess = fill < floorF ? Calendar.PerYearToPerMonth(c.FamineExcessMortality) * DetMath.Pow((floorF - fill) / floorF, c.FamineExcessMortalityExponent) * size0 : 0.0;
-                    if (excess > 0 && p.Size > 0)
-                    {
-                        double d = Math.Min(excess, p.Size);
-                        if (Instruments.On) Instruments.DemoFamine(World, p, d, disasterW); p.KillAges(p.Size, d, disasterW);   // Instruments〔履歴 Simulation.cs#311〕
-                        p.Size -= d; famineDead += d; famineD = d;
-                    }
-                    if (estateRate > 0 && size0 > 1e-12)   // estateRate〔履歴 Simulation.cs#312〕
-                    {
-                        double sv = p.Savings.Value, deadP = deaths + famineD;   // 平常の死（回復期は 0）＋飢えの上乗せ
-                        if (sv > 0 && deadP > 0)
-                        {
-                            double cl = deadP * (sv / size0) * estateRate * estDeliv;
-                            if (cl > 0) { estPayers!.Add(p); estClaims!.Add(cl); estSum += cl; }
-                        }
+                        double cl = deadP * (sv / size0) * estateRate * estDeliv;
+                        if (cl > 0) { estPayers!.Add(p); estClaims!.Add(cl); estSum += cl; }
                     }
                 }
+            }
         }
         if (estateRate > 0 && estSum > 0) World.LastEstateDutyPerMonth = World.Transfer((World, estPayers!), (World, null, null), estSum, TreasuryCat.OtherIn, fromWeights: estClaims);   // ★(650) 相続の移転（走査の後に 1 回・払い手ごとに自分の請求・自分の貯蓄まで）
         if (Instruments.On) Instruments.PopCloseRegion(null);   // Instruments〔履歴 Simulation.cs#313〕
