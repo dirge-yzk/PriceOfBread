@@ -1604,7 +1604,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#236〕
     /// </summary>
-    static void FlushPx(Sink sk, ulong seed, WState st)
+    static void FlushPx(Sink sk, ulong seed, WState st, int q = -1)
     {
         if (st.PxGoodsRows.Count > 0)
         {
@@ -1617,21 +1617,21 @@ public static partial class Instruments
         {
             sk.PClamp ??= Open("pclamp", seed);
             if (!sk.PClampHeader) { sk.PClamp.WriteLine("time\tnation\tyear\tkind\tpriceLevelAfterFiatIndex\tpriceLevelAfterIndex\tfiatPressureBeforeShare\tcyclicalRatio"); sk.PClampHeader = true; }
-            foreach (var row in st.PcRows) sk.PClamp.WriteLine(row);
+            foreach (var row in st.PcRows) sk.PClamp.WriteLine(GameQ(row, q));
             st.PcRows.Clear();
         }
         if (st.PinitRows.Count > 0)   // PinitRows〔履歴 Instruments.cs#238〕
         {
             sk.Pinit ??= Open("pinit", seed);
             if (!sk.PinitHeader) { sk.Pinit.WriteLine("time	nation	year	event	gdpRealPerMonth	moneyToGdpMonths	moTrendAfterMonths"); sk.PinitHeader = true; }
-            foreach (var row in st.PinitRows) sk.Pinit.WriteLine(row);
+            foreach (var row in st.PinitRows) sk.Pinit.WriteLine(GameQ(row, q));
             st.PinitRows.Clear();
         }
         if (st.FsxRows.Count > 0)   // FsxRows〔履歴 Instruments.cs#241〕
         {
             sk.FsxW ??= Open("fsx", seed);
             if (!sk.FsxHeader) { sk.FsxW.WriteLine("time	nation	year	devalueMonths	pressureForceSum	pressureForceMax	pressureMSum	pressureSSum	pressureSMax	repayGateMonths	repayFloorSum	repayDoneSum	repayAboveFloorSum	excessWouldSum	overLineMonths	treasuryEnd	lineEnd	govDebtEnd	treasuryOverLineFlag"); sk.FsxHeader = true; }
-            foreach (var row in st.FsxRows) sk.FsxW.WriteLine(row);
+            foreach (var row in st.FsxRows) sk.FsxW.WriteLine(GameQ(row, q));
             st.FsxRows.Clear();
         }
         // DcRows〔履歴 Instruments.cs#242〕
@@ -1684,7 +1684,7 @@ public static partial class Instruments
             }
             if (picked || yearEnd) { ClassRows(sk, seed, time, w, st, flows: true); StockRow(sk, seed, time, w, readGdp: true); }
             if (picked) FlowRows(sk, seed, q, w, st);   // FlowRows〔履歴 Instruments.cs#253〕
-            FlushPx(sk, seed, st);   // FlushPx〔履歴 Instruments.cs#254〕
+            FlushPx(sk, seed, st, q);   // FlushPx〔履歴 Instruments.cs#254〕
             NationRow(sk, seed, q, i, w, st, yearEnd);
             SpendFold(sk, w, st, q, picked);   // SpendFold〔履歴 Instruments.cs#255〕
             PopFold(sk, seed, w, st, q, picked, yearEnd);   // PopFold〔履歴 Instruments.cs#256〕
@@ -1738,10 +1738,10 @@ public static partial class Instruments
         DiscTable(sk, seed, q, sim);    // DiscTable〔履歴 Instruments.cs#303〕
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
-        IdnTable(sim, seed);               // IdnTable〔履歴 Instruments.cs#306〕
+        IdnTable(sim, seed, q);            // IdnTable〔履歴 Instruments.cs#306〕
         PortchTable(sim, seed, q); OpeningTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
-        Facfloor2Table(sim, seed);         // (1435) facfloor2_s
+        Facfloor2Table(sim, seed, q);      // (1435) facfloor2_s
         DivhostTable(sim, seed, q); HdroomTable(sim, seed, q); ImcapTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
