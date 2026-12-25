@@ -290,4 +290,28 @@ public class WindowTableFixTests : IDisposable
         }
         finally { vm.Shutdown(); }
     }
+
+    // ---- B56：国を選ぶ画面の強さが半角の括弧で出る ----
+    [Fact]
+    public void B56_StrengthLabel_UsesFullWidthParentheses()
+    {
+        var c = new NationChoice(0, "サルデーニャ", _ => { }, strength: "中堅");
+        Assert.Equal("（中堅）", c.StrengthLabel);
+        Assert.DoesNotContain("(", c.StrengthLabel); Assert.DoesNotContain(")", c.StrengthLabel);
+        Assert.Equal("", new NationChoice(1, "x", _ => { }).StrengthLabel);
+    }
+
+    // ---- B62：確認の窓の ZIndex がほかの重ねる窓より小さく、F9 のロードの確認が後ろに隠れる ----
+    [Fact]
+    public void B62_ConfirmWindow_IsAboveEveryOtherModalWindow()
+    {
+        string axaml = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "Views", "GameView.axaml"));
+        int layer = axaml.IndexOf("モーダル層", StringComparison.Ordinal);
+        Assert.True(layer > 0);
+        var borders = System.Text.RegularExpressions.Regex.Matches(axaml[layer..], @"<Border\b[^>]*?IsVisible=""\{Binding (\w+)\}""[^>]*?ZIndex=""(\d+)""", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var z = borders.ToDictionary(m => m.Groups[1].Value, m => int.Parse(m.Groups[2].Value));
+        Assert.True(z.ContainsKey("ConfirmOpen"));
+        Assert.True(z.Count >= 5);                                                          // ほかの重ねる窓を読めている
+        foreach (var kv in z.Where(kv => kv.Key != "ConfirmOpen")) Assert.True(z["ConfirmOpen"] > kv.Value, $"{kv.Key}={kv.Value}");
+    }
 }
