@@ -442,7 +442,7 @@ public static class Fiscal
             {
                 var p = r.Pops[k];
                 if (p.IsSoldier || !(p.Size > 0) || !(bill[k] > 0)) continue;
-                double held = Math.Max(0, p.Savings.Value);
+                double held = p.Savings.AtLeastZero;
                 double x2 = AloneShare(r, p, c, law), x1 = law == SocialSecurityLaw.Pension ? AloneShare(r, p, c, SocialSecurityLaw.Unemployment) : x2;
                 double kept = 0;
                 if (x2 > 0)
@@ -450,7 +450,7 @@ public static class Fiscal
                     tax ??= ClaimsByRegion(w, c);
                     double n0 = p.FoodNeed / u;
                     // 月初の EarnedPerMonth＝先月の稼ぎ（州の計算の頭で LastEarnedPerMonth へ移る前・手持ちに入っているのはこの月の分）。税は先月の末に取った額（ClaimsByRegion が同じ欄を読む）
-                    double e = n0 > 1e-9 ? Math.Max(0, Math.Max(0, p.EarnedPerMonth.Value) - tax[ri][k]) * p.Size / n0 : 0;
+                    double e = n0 > 1e-9 ? Math.Max(0, p.EarnedPerMonth.AtLeastZero - tax[ri][k]) * p.Size / n0 : 0;
                     kept = Math.Max(0, held - e);
                 }
                 double wel = ReliefOf(bill[k], held, kept, x1) * reach;

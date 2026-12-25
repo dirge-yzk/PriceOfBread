@@ -1795,9 +1795,8 @@ public sealed class Simulation
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
-        if (Instruments.On) Instruments.ReliefMonth(World, relief);
         double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
-        if (Instruments.On) Instruments.ClaimsBase(World);
+        if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); }
         bool payQuarter = World.IsQuarterEndMonth;
         if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
         if (Instruments.On && payQuarter) Instruments.ClaimsQuarter(World);
@@ -1885,8 +1884,7 @@ public sealed class Simulation
         double payRate = claims > 0 ? payable / claims : 1.0;
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
-        if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
-        if (Instruments.On) Instruments.ReliefPaid(World, relief, payRate);
+        if (Instruments.On) { Instruments.Rate(World, claims, payable, payRate, devalued); Instruments.ReliefPaid(World, relief, payRate); }
         Fiscal.PayRelief(World, relief, payRate);   // (2277) 月初の給付：州の月の前に払う＝その月の食に使われる
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）

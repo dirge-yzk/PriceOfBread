@@ -92,6 +92,8 @@ public readonly record struct RatePerQuarter(double Value) : IUnitValue, IFormat
 
 public readonly record struct MoneyPerMonth(double Value) : IUnitValue, IFormattable, IComparable<MoneyPerMonth>
 {
+    /// <summary>0 より小さい側を 0 と読む額（手持ちと稼ぎ・(2277) 月初の給付）。数でない値はそのまま。</summary>
+    public double AtLeastZero => Math.Max(0, Value);
     public static MoneyPerMonth operator +(MoneyPerMonth a, MoneyPerMonth b) => new(a.Value + b.Value);
     public static MoneyPerMonth operator -(MoneyPerMonth a, MoneyPerMonth b) => new(a.Value - b.Value);
     public static MoneyPerMonth operator -(MoneyPerMonth a) => new(-a.Value);
@@ -132,6 +134,8 @@ public readonly record struct MoneyPerYear(double Value) : IUnitValue, IFormatta
 
 public readonly record struct MoneyStock(double Value) : IUnitValue, IFormattable, IComparable<MoneyStock>
 {
+    /// <summary>0 より小さい側を 0 と読む額（手持ちと稼ぎ・(2277) 月初の給付）。数でない値はそのまま。</summary>
+    public double AtLeastZero => Math.Max(0, Value);
     public static MoneyStock operator +(MoneyStock a, MoneyStock b) => new(a.Value + b.Value);
     public static MoneyStock operator -(MoneyStock a, MoneyStock b) => new(a.Value - b.Value);
     public static MoneyStock operator -(MoneyStock a) => new(-a.Value);

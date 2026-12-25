@@ -6,7 +6,7 @@ public static partial class Instruments
     internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\t"
         + "voteWeightAll\tvoteWeightScoped\tvoteWeightUsed\tcolonialVoteWeight\tbudgetNegCumPopMonthK\tbudgetNegCumAmount\t"
         + "voteWeightScopedColonialOnly\tcolonialSuffrageLaw\tmigrantNativeSuffrageLaw\t"
-        + "seatCons\tseatLib\tseatSoc\tgoverningParty\twelfareClaimPerMonth\tpensionClaimPerMonth";   // (2277) 末尾の 2 列＝月初の給付の請求（救貧・労災・失業の段の分と、年金の段へ上げて増えた分）
+        + "seatCons\tseatLib\tseatSoc\tgoverningParty";
 
     /// <summary>国の sf_s の行の値（列の順＝<see cref="SfHeaderText"/> の pensionLevel 以後）。番人（テスト）が世界から直に呼べるよう値の組で返す。</summary>
     internal static double[] SfRow(World w)
@@ -25,8 +25,7 @@ public static partial class Instruments
         return [level, elder, soldierElder,
                 all, scoped, w.DiagSfVoteWeightUsed, colonial, w.DiagSfBudgetNegCumPopMonthK, w.DiagSfBudgetNegCumAmount,
                 scopedCol, (double)(int)w.ColonialSuffrage, (double)(int)w.MigrantNativeSuffrage,
-                w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty,
-                w.LastWelfareCostPerMonth.Value, w.LastPensionCostPerMonth.Value];
+                w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty];
     }
 
     static void SfFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)

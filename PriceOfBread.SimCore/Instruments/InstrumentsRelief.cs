@@ -31,7 +31,7 @@ public static partial class Instruments
             {
                 var p = r.Pops[k]; if (p.IsSoldier) continue;
                 int i = RfClass(p); a.Name[i] ??= p.ClassName;
-                double bill = a.Bill[k], held = System.Math.Max(0, p.Savings.Value), lack = System.Math.Max(0, bill - held);
+                double bill = a.Bill[k], held = p.Savings.AtLeastZero, lack = System.Math.Max(0, bill - held);
                 a.V[i, RfPop] += p.Size; a.V[i, RfBill] += bill; a.V[i, RfHeld] += held; a.V[i, RfShort] += lack;
                 if (pi >= plan.Pops.Count || !ReferenceEquals(plan.Pops[pi], p)) continue;
                 double poor = lack * reach;
