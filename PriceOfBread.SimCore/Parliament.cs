@@ -301,8 +301,8 @@ public static class Parliament
     {
         if (w.PendingRevoltDemand != 0)
             TargetDemand(w, (PolicyAxis)(System.Math.Abs(w.PendingRevoltDemand) - 1), w.PendingRevoltDemand > 0);
-        if (w.PendingFactionCrisis is not { } f) return;
-        foreach (var d in FactionSnapshot.ComputeDemands(w, f.Bloc, lawsOnly: true)) TargetDemand(w, d.Axis, d.Increase);
+        if (w.PendingFactionCrisis is not { CrisisDemands: { } demands }) return;
+        foreach (int code in demands) TargetDemand(w, (PolicyAxis)(System.Math.Abs(code) - 1), code > 0);   // 掲げた時の記録＝達成の判定（Politics.CrisisDemandsMoved）と画面の要求の文と同じ要求
     }
 
 
