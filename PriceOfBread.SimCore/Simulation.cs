@@ -1792,8 +1792,9 @@ public sealed class Simulation
         if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
         // (2277) 社会保障と年金の請求は月初に、買う時と同じ値段・同じ月の請求で出す（食の代金−手持ち×届き）。払いは率が決まった後（下）
         var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw);
-        World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
-        World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
+        // ⚠〔試しの枝 arms22/bill だけ・main へ入れない〕給付は計画だけして払わない腕：請求の和に入れず、払わない＝世界の動きは給付の無い世界と同じ。計画は計器（relief_s の請求・bill_s）だけが読む（設計 root1225_whyhungry.md §2-2 線 2）
+        World.LastWelfareCostPerMonth = new MoneyPerMonth(0);
+        World.LastPensionCostPerMonth = new MoneyPerMonth(0);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
         double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
         if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); Instruments.BillMonth(World); }
@@ -1884,8 +1885,7 @@ public sealed class Simulation
         double payRate = claims > 0 ? payable / claims : 1.0;
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
-        if (Instruments.On) { Instruments.Rate(World, claims, payable, payRate, devalued); Instruments.ReliefPaid(World, relief, payRate); }
-        Fiscal.PayRelief(World, relief, payRate);   // (2277) 月初の給付：州の月の前に払う＝その月の食に使われる
+        if (Instruments.On) { Instruments.Rate(World, claims, payable, payRate, devalued); Instruments.ReliefPaid(World, relief, 0); }   // 〔試しの枝だけ〕払わない＝0
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         foreach (var r in World.Regions)
