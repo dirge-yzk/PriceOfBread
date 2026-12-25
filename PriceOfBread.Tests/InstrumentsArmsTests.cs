@@ -82,6 +82,16 @@ public class InstrumentsArmsTests
 
     private static void Near(double e, double a) => Assert.True(Math.Abs(e - a) <= 1e-6 * Math.Max(1.0, Math.Abs(e)), $"期待 {e}・実 {a}");   // 列は有効数字 10 桁で書かれる
 
+    // (2297) 軌道に依る前提の直し：消耗品（弾薬・馬）の寄与は買った量なので、戦時の行が平時の行と同じになるのは〈買える額が平時の必要に足りない〉国だけ。
+    // その前提は基線の軌道で 3 国ともたまたま成り立っていた。戦時の行の額を平時の必要の額で切り、どの軌道でも同じ量を買う盤にする（Assert と許しは元のまま）。
+    private static double PeaceCost(Region cap, Coefficients c)
+    {
+        double cost = 0;
+        for (int b = 0; b < c.MilitaryGoods.Length; b++)
+            if (Array.IndexOf(c.FleetGoodIds, c.MilitaryGoods[b]) < 0) cost += cap.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(cap, c.MilitaryGoods[b]) * cap.Markets[c.MilitaryGoods[b]].Price;
+        return cost;
+    }
+
     /// <summary>(2275) B5：戦時（MilitaryScale が平時の 3 倍）の盤で、充足の分母（wantQtyTotal・otherWantQty）と列ごとの寄与は平時の必要で数える。WantQty・OrderQty は戦時の必要のまま。</summary>
     [Fact]
     public void A3_戦時の盤で充足の分母は平時の必要()
@@ -96,7 +106,7 @@ public class InstrumentsArmsTests
             for (int q = 0; q < 6; q++) sim.StepQuarter();
             Instruments.Quarter(sim, Seed, 100);   // 平時の行
             var peace = new Dictionary<string, double>();
-            foreach (var n in sim.Nations) { var cap = n.World.Regions[0]; peace[Instruments.NameOf(n.World)] = cap.MilitaryScalePeace; cap.MilitaryScale = 3.0 * cap.MilitaryScalePeace; }
+            foreach (var n in sim.Nations) { var cap = n.World.Regions[0]; peace[Instruments.NameOf(n.World)] = cap.MilitaryScalePeace; cap.MilitaryScale = 3.0 * cap.MilitaryScalePeace; cap.MilitaryBudgetCeiling = Math.Min(cap.MilitaryBudgetCeiling, PeaceCost(cap, n.World.Coef)); }
             Instruments.Quarter(sim, Seed, 101);   // 戦時の行（同じ在庫・同じ物価）
             Instruments.Close(sim);
             var af = Read(dir, "armsfill");

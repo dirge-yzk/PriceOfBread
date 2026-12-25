@@ -436,7 +436,7 @@ public sealed class Simulation
             Inputs = [new Input(Catalog.MachineryId, 0.375), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });   // (1829) c247hy 機械 0.647→0.302＝火力 3 本と同じ比 0.42÷0.9（一生の中ほど・台帳 A072 ①）
         // 魚の缶詰（缶詰の第2レシピ）：漁獲を缶詰める＝漁獲に第2の消費先（従来は干物のみ）。市場が安い方を選ぶ。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.TinOreId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
+            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
 
         AddAlternateRecipes(producers, new Coefficients());   // AddAlternateRecipes〔履歴 Simulation.cs#32〕
         return [new Region
@@ -618,7 +618,7 @@ public sealed class Simulation
     private const double ResourceScarcity = 0.4;   // 非列挙RGOの産出（賦存に乏しい＝最低限の自給はあるが輸入依存。ゼロにしない＝封鎖即飢饉を回避）
     internal static double ResourceEndowment(int good) => Catalog.IsMineral(good) ? 4.0 : 3.5;
 
-    // 史実の希少鉱物（硫黄・硝石・クロム・錫・金・銀）は 産地を押さえた国が世界を人質に取れる財で、それが本作では起きない。〔履歴 Simulation.cs#45〕（クロムは (1873) で財ごと消した）
+    // 史実の希少鉱物（硫黄・硝石・金・銀）は 産地を押さえた国が世界を人質に取れる財で、それが本作では起きない。〔履歴 Simulation.cs#45〕
     private static int[]? _scarceCountsWithColonies;   // 財ID→産地の数（world.json から1回だけ数える・決定論）。〔履歴 Simulation.cs#46〕
     private static int _scarceTotalWithColonies;
 
@@ -1137,7 +1137,7 @@ public sealed class Simulation
                 Inputs = [new Input(Catalog.MachineryId, 0.25), new Input(Catalog.CoalId, coef.SteamTurbineCoalInput), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.ElectricityId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.ElectricityId))] });
         // 魚の缶詰（缶詰の第2レシピ）：肉(畜産)の代わりに漁獲を缶詰める＝缶詰の軍需増を漁業からも賄える。漁獲に第2の消費先を与える（従来は干物のみ）。
         producers.Add(new Producer { GoodId = Catalog.CannedFoodId, RecipeName = "魚の缶詰", Productivity = 1.7 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
-            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.TinOreId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
+            Inputs = [new Input(Catalog.FishId, 0.5), new Input(Catalog.IronId, 0.25), new Input(Catalog.SaltId, 0.25), new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.CannedFoodId)), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.CannedFoodId))] });
         // 下位インフラ＝水道局（#4 施設化）：建設会社(資本家所有)が労働力+技師+資材(セメント/鋼)で衛生インフラ(上下水道)を敷設＝流通不可の役務。国家が行政費で調達。投入は財の行（セメント・鋼）を読み、労働力と高度労働力を足す。役務の行の生産性（行 2.5・作り手 1.4）は読まれない（医療・教育と同じ型）。
         producers.Add(new Producer { GoodId = Catalog.InfrastructureId, RecipeName = "水道局", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [.. Catalog.Goods[Catalog.InfrastructureId].Inputs, new Input(Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), new Input(Catalog.AdvLaborId, 0.2)] });
@@ -2220,38 +2220,19 @@ public sealed class Simulation
         - c.OverworkMortalityWeight * Math.Max(0.0, hours - WorkHours.Twelve.Hours());
 
     /// <summary>
-    /// 鉱脈＝有限の在庫：毎月、州の鉱物産出の合計だけ減る（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
-    /// 読む＝Region.Producers の Output・DesiredOutput（EconomyStep が今月書いた目標の月率）。書く＝MineralDepositInitial・MineralDeposit（品位は Region.GradeOf で読む所が導く）。
+    /// 鉱脈＝有限の在庫：毎月、作った量を州の掘った累計へ鉱物ごとに足す（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
+    /// 読む＝Region.Producers の作った量。書く＝Region.MineralMined（初めの量と品位は Region.DepositInitial・GradeOf で読む所が導く）。
     /// </summary>
     private void StepMineralDeposits()
     {
         // 排水と発見は対の機構＝同じゲートに置く。〔履歴 Simulation.cs#317〕
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
-        int nSlot = Region.MineralSlotCount;
-        System.Span<double> outS = stackalloc double[nSlot], desS = stackalloc double[nSlot];   // 鉱物の席ごとの今月の産出と目標（州ごとに使い回す＝進めた席は 0 に戻す）
         foreach (var r in World.Regions)
-        {
-            // 1 周目：鉱物の席ごとに産出と DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）を足す（(1530) c171vd・(1778) 鉱物ごと）
-            foreach (var p in r.Producers) { int k = Region.MineralSlot(p.GoodId); if (k >= 0) { outS[k] += p.MadeOutput;   /* (b1219 board2 L1) 掘った量＝作った量 */ if (p.DesiredOutput > 0) desS[k] += p.DesiredOutput; } }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
-            // 2 周目：州にある鉱物を席ごとに 1 回だけ進める（鉱脈は鉱物ごと＝ある鉱物の掘りが別の鉱物の品位を下げない）
             foreach (var p in r.Producers)
             {
                 int k = Region.MineralSlot(p.GoodId);
-                if (k < 0) continue;
-                double outSum = outS[k], desSum = desS[k];
-                outS[k] = 0; desS[k] = 0;   // 進めた席を戻す（同じ財の 2 本目の生産者は 0 を見て飛ばす）
-                if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
-                r.EnsureMineralDeposits();
-                var ini = r.MineralDepositInitial!; var dep = r.MineralDeposit!;
-                if (ini[k] <= 0)
-                {
-                    // 初回捕捉：この鉱物の初期鉱脈＝DesiredOutput の和の年率×その財の埋蔵の年数（財のデータ・(1778)）
-                    ini[k] = Calendar.PerMonthToPerYear(desSum) * Catalog.Goods[p.GoodId].DepositYears;
-                    dep[k] = ini[k];
-                }
-                dep[k] = System.Math.Max(0, dep[k] - outSum);   // 掘った分だけ減る
+                if (k >= 0 && p.MadeOutput > 0) (r.MineralMined ??= new double[Region.MineralSlotCount])[k] += p.MadeOutput;   // 正のときだけ足す＝NaN・負は足さない
             }
-        }
     }
 
     /// <summary>

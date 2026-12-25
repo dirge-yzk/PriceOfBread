@@ -30,11 +30,11 @@ public class HigherEduAbolishedTests
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "高等教育");
         for (int i = 0; i < Catalog.Goods.Length; i++) Assert.Equal(i, Catalog.Goods[i].Id);
-        Assert.Equal(122, Catalog.RefrigeratorId);   // (1873) c258dg クロムとダイナマイトを消して 2 つ詰めた
+        Assert.Equal(121, Catalog.RefrigeratorId);   // fx/tin 錫鉱を消して 1 つ詰めた・(1873) c258dg クロムとダイナマイトを消して 2 つ詰めた
         Assert.Equal("冷蔵庫", Catalog.Goods[Catalog.RefrigeratorId].Name);
         Assert.Equal(92, Catalog.CinchonaBarkId);   // (2001) c288sk 123→92
         Assert.Equal("金鶏樹皮", Catalog.Goods[Catalog.CinchonaBarkId].Name);
-        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123
+        Assert.Equal(122, Catalog.Goods.Length);   // fx/tin 錫鉱を消して 122・(2001) c288sk ビールと蒸留酒を酒へ畳んで 123
     }
 
     [Fact]

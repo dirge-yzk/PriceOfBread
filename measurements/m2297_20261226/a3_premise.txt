@@ -1,0 +1,28 @@
+(2297) A3_戦時の盤で充足の分母は平時の必要：直す前の計器の行（q100＝平時・q101＝戦時）
+## 線の木 d5e18ac83（赤・プロイセンの買える割合が平時も戦時も 1）
+quarter=q100	nation=フランス	rifleAffordShare=0.1322316999	budgetCeilingQty=529.4431416	ammoOrderQty=8.323328802E-05	ammoGotQty=5.29378115E-11	horseOrderQty=1.372641414	horseGotQty=1.372641414	fillContribQtyTotal=36.28201199	wantQtyTotal=270.4892283	engineEquipFillShare=0.1341347758
+quarter=q100	nation=プロイセン	rifleAffordShare=1	budgetCeilingQty=587.4101436	ammoOrderQty=9.127293684	ammoGotQty=0.008169476334	horseOrderQty=2.644744308	horseGotQty=2.644744308	fillContribQtyTotal=16.45970012	wantQtyTotal=62.06980472	engineEquipFillShare=0.2651804722
+quarter=q100	nation=イギリス	rifleAffordShare=0.09767328937	budgetCeilingQty=17.03004858	ammoOrderQty=1.838536785	ammoGotQty=0.0001058349801	horseOrderQty=0.4165892504	horseGotQty=0.4165892504	fillContribQtyTotal=18.80587923	wantQtyTotal=100.4448934	engineEquipFillShare=0.1872258368
+quarter=q101	nation=フランス	rifleAffordShare=0.04407723331	budgetCeilingQty=529.4431416	ammoOrderQty=8.323328802E-05	ammoGotQty=5.29378115E-11	horseOrderQty=1.372641414	horseGotQty=1.372641414	fillContribQtyTotal=36.28201199	wantQtyTotal=270.4892283	engineEquipFillShare=0.1341347758
+quarter=q101	nation=プロイセン	rifleAffordShare=1	budgetCeilingQty=587.4101436	ammoOrderQty=27.38188105	ammoGotQty=0.024508429	horseOrderQty=7.934232924	horseGotQty=7.934232924	fillContribQtyTotal=21.76552769	wantQtyTotal=62.06980472	engineEquipFillShare=0.2651804722
+quarter=q101	nation=イギリス	rifleAffordShare=0.03255776312	budgetCeilingQty=17.03004858	ammoOrderQty=1.838536785	ammoGotQty=0.0001058349801	horseOrderQty=0.4165892504	horseGotQty=0.4165892504	fillContribQtyTotal=18.80587923	wantQtyTotal=100.4448934	engineEquipFillShare=0.1872258368
+## 着手前の木 277de08a9（緑・3 国とも 1 未満）
+quarter=q100	nation=フランス	rifleAffordShare=0.4774588292	budgetCeilingQty=583.2484295	ammoOrderQty=0.1385573205	ammoGotQty=1.520453449E-05	horseOrderQty=5.628805191	horseGotQty=5.628805191	fillContribQtyTotal=33.66751993	wantQtyTotal=274.2961841	engineEquipFillShare=0.1227414812
+quarter=q100	nation=プロイセン	rifleAffordShare=0.359519119	budgetCeilingQty=511.0373858	ammoOrderQty=5.376986789E-05	ammoGotQty=4.807246174E-11	horseOrderQty=0.9139855084	horseGotQty=0.9139855084	fillContribQtyTotal=13.84947896	wantQtyTotal=62.29731379	engineEquipFillShare=0.2223126186
+quarter=q100	nation=イギリス	rifleAffordShare=0.06773548007	budgetCeilingQty=96.20392216	ammoOrderQty=5.637453721E-05	ammoGotQty=5.637453721E-05	horseOrderQty=0.2600157066	horseGotQty=0.2600157066	fillContribQtyTotal=20.79415296	wantQtyTotal=91.37776482	engineEquipFillShare=0.2275625039
+quarter=q101	nation=フランス	rifleAffordShare=0.1591529431	budgetCeilingQty=583.2484295	ammoOrderQty=0.1385573205	ammoGotQty=1.520453449E-05	horseOrderQty=5.628805191	horseGotQty=5.628805191	fillContribQtyTotal=33.66751993	wantQtyTotal=274.2961841	engineEquipFillShare=0.1227414812
+quarter=q101	nation=プロイセン	rifleAffordShare=0.1198397063	budgetCeilingQty=511.0373858	ammoOrderQty=5.376986789E-05	ammoGotQty=4.807246174E-11	horseOrderQty=0.9139855084	horseGotQty=0.9139855084	fillContribQtyTotal=13.84947896	wantQtyTotal=62.29731379	engineEquipFillShare=0.2223126186
+quarter=q101	nation=イギリス	rifleAffordShare=0.02257849336	budgetCeilingQty=96.20392216	ammoOrderQty=5.637453721E-05	ammoGotQty=5.637453721E-05	horseOrderQty=0.2600157066	horseGotQty=0.2600157066	fillContribQtyTotal=20.79415296	wantQtyTotal=91.37776482	engineEquipFillShare=0.2275625039
+## 直した後（new＝線の木・mut＝計器の突然変異・old＝着手前の木）
+new rc=0      成功: 3 
+mut_durable rc=1      成功: 2      失敗: 1 
+  失敗 PriceOfBread.Tests.InstrumentsArmsTests.A3_戦時の盤で充足の分母は平時の必要 [3 s]
+  エラー メッセージ:
+   期待 0.1341347758・実 0.3922550035239241
+  スタック トレース:
+mut_wanttot rc=1      成功: 2      失敗: 1 
+  失敗 PriceOfBread.Tests.InstrumentsArmsTests.A3_戦時の盤で充足の分母は平時の必要 [3 s]
+  エラー メッセージ:
+   期待 270.48922826179・実 811.4676848
+  スタック トレース:
+old rc=0      成功: 3 
