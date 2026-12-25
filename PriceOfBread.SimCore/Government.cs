@@ -45,7 +45,7 @@ public static class Government
         new(PolicyAxis.LandReform, w => (int)w.LandReform, (w, v) => w.LandReform = (ReformLevel)v, (w, p) => (int)p.LandReform, 2, Stage: 2),
         new(PolicyAxis.SerfEmancipation, w => (int)w.SerfEmancipation, (w, v) => w.SerfEmancipation = (ReformLevel)v, (w, p) => (int)p.SerfEmancipation, 2, Stage: 2),
         new(PolicyAxis.SocialSecurity, w => (int)w.SocialSecurityLaw, (w, v) => w.SocialSecurityLaw = (SocialSecurityLaw)v,
-            (w, p) => Math.Clamp((int)Math.Round(Q5(p.SocialSecurityTarget) * SocialSecurityMaxLevel), 0, SocialSecurityMaxLevel), SocialSecurityMaxLevel, Stage: 2,
+            (w, p) => (int)SocialSecurityTargetLaw(p), SocialSecurityMaxLevel, Stage: 2,
             Enact: (w, p, t) =>
             {
                 p.SocialSecurityLaw = (SocialSecurityLaw)t;
@@ -555,4 +555,8 @@ public static class Government
         if (Instruments.On) Instruments.LevelResult(w, -1, ci, ti, ci);
         return ci;
     }
+
+    /// <summary>社会保障の目標（0〜1）が指す法の段。制定・法の一覧・予算表の予測が同じ 1 本を読む。</summary>
+    internal static SocialSecurityLaw SocialSecurityTargetLaw(NationPolicy p)
+        => (SocialSecurityLaw)Math.Clamp((int)Math.Round(Q5(p.SocialSecurityTarget) * SocialSecurityMaxLevel), 0, SocialSecurityMaxLevel);
 }
