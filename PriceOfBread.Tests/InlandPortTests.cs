@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>内陸の州が海へ出る港（B8）と、港の無い国の機関車の必要性（B120）。期待の港は地図から手で書く。
 /// 壊し方：港の在る国の州を候補から外す（旧の形）→ 1 本目が赤。借りる港を自国の港より後に読む → 1・2 本目が赤。交戦中も借りる → 2 本目が赤。
-/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 5 本目が赤。</summary>
+/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 5 本目が赤。壊した形の台本は scripts/instruments/c355il/mut_il.py。</summary>
 public class InlandPortTests
 {
     /// <summary>トスカーナ（港はリヴォルノだけ）が、ポルトガルのクイアバ（ブラジルの奥地）を持つ盤面。</summary>
@@ -115,5 +115,36 @@ public class InlandPortTests
         Assert.True(Need("バイエルン") > near, "外国の港が遠いほど、線路の資本の費用は運賃に比べて軽い");
         Assert.True(Need("フランス") > 0);         // 対照：自国の港へ運ぶ内陸の州を持つ国
         Assert.Equal(0.0, Need("ジェノヴァ"));     // 港だけの国は陸の運びが無い
+    }
+}
+
+/// <summary>計器 portch_s の〈使う港〉の列（止める線 4 がこの列で借りる州を数える）は、清算が選んだ港の物。壊し方：計器が自国の港の欄を読む（旧の形）→ 赤。</summary>
+[Collection("Instruments")]
+public class InlandPortInstrumentTests
+{
+    [Fact]
+    public void 計器の使う港と減衰は清算の選んだ港の物()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_il_" + Guid.NewGuid().ToString("N"));
+        var sim = new MultiNationSim([WorldData.ByName("サルデーニャ＝ピエモンテ"), WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 17) { DiplomacyFrozen = true };
+        try
+        {
+            Instruments.Configure(dir, "portch_s");
+            for (int q = 0; q < Calendar.QuartersPerYear; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 17UL, q); }
+            Instruments.Close(sim);
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "portch_s17.tsv")).Select(l => l.Split('\t')).ToArray();
+            string Col(string region, string col) => lines.Single(l => l[2] == region)[Array.IndexOf(lines[0], col)];
+            double Num(string region, string col) => double.Parse(Col(region, col), System.Globalization.CultureInfo.InvariantCulture);
+            // 期待の港は地図から手で書く：トリノの荷はジェノヴァ（陸の約 122 km）へ、フィレンツェの荷は自国のリヴォルノへ
+            Assert.Equal("カリャリ", Col("トリノ", "portGc"));
+            Assert.Equal("ジェノヴァ", Col("トリノ", "portUsed"));
+            Assert.InRange(Num("トリノ", "railUsedKm"), 110, 135);
+            Assert.InRange(Num("トリノ", "railDecayUsedIndex"), 1 / 1.0135, 1 / 1.0110);   // 1÷(1＋km÷1 万 km)。カリャリまでなら 0.94
+            Assert.Equal("リヴォルノ", Col("フィレンツェ", "portUsed"));
+            var inland = sim.Nations.SelectMany(n => n.World.Regions).Where(r => !r.IsPort).ToList();
+            Assert.Contains(inland, r => r.LastTransitPortName.Length > 0);
+            foreach (var r in inland) Assert.Equal(r.LastTransitPortName.Length > 0 ? r.LastTransitPortName : r.NearestPortName, Col(r.Name, "portUsed"));
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 }

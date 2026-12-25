@@ -1,0 +1,10 @@
+(2283) c355il 前半の試験の記録（合わせた木＋計器の試験 1 本・全試験は後半）
+緑：InlandPortTests 5・InlandPortInstrumentTests 1・GeographyCoverageTests 13・TransitTests 7・PathGraphTests 5・LandGraphFixTests 21・PathGraphBuildEdgesIdentityTests 1・PlaceAdditionTests 9・DiscoveryScoreTests 40・PortRewireTests 2・PortByLandTests 9・NewMapCarryOverTests 10・TradeT1Tests 7・NationalConsciousnessRemovedTests 4・PoliticsStepFusionTests 2・InstrumentHookClosureTests 96（最後まで回った・スキップ 1 は元から）・画面の MapLabelTests 2。
+取り直した写し（結果の後の取り直し・★(749) 軌道の件数の写し・合流が合わせた木で取り直す）：WriterRatchetTests の 3 行。取り直しの後は 68 本緑。
+ 建設：見た生産者 6,965→6,076（−12.8%・予言 6,300〜7,700 の外）
+ 請求：見た生産者 2,337→2,037（−12.8%・予言 2,100〜2,600 の外）
+ 外交：覇権の判定の国×国 13,817,820→22,627,810（+63.8%・予言〈ほかの行は許しの内〉の外）。この線は外交の処理に 0 行。数えるのは同盟の候補が居る月の国×国で、前の線でも 13,210,925〜26,351,356 の間を動いた行＝軌道が分かれた分〔推〕。単価 0.0047 µs で全長でも 0.1 秒の桁。
+動かなかった写し：NationalConsciousnessRemovedTests の兵の数・PoliticsStepFusionTests（〈動く〉の予言は外れ＝main の値のまま緑）。
+陸の辺 1086・同じ格子の組 3 は予言どおり。
+件数の下限を持つ TradeT1Tests（12 四半期の盤・線／着手前）：成約のある行 6,285／5,883（下限 1,000）・門の評価 9,619／10,099（1,000）・退きの成約 2,281／2,098（100）・越境の退き 1,233／1,214（100）。
+地図の陸脚の 1 行（GameViewModel.Map.cs）を見る試験は無い＝ビルドが通った事だけ。画面は未確認。

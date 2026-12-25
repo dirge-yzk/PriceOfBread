@@ -97,3 +97,9 @@
  合流の腕 Z：挙動の線なので当てない。旗の宣言は、足す表 0（--added-tables なし）・列の増え 0（--grown-ok なし）・--saveleak なし・--tests-delta +13・--cost-allow なし。
  前半で回す試験：足した・書き換えた試験のクラス（InlandPortTests・GeographyCoverageTests・TransitTests・PathGraphTests・LandGraphFixTests・PathGraphBuildEdgesIdentityTests・PlaceAdditionTests・DiscoveryScoreTests）と取り直しの 3 クラス、指示の名指し（PortRewireTests・PortByLandTests・NewMapCarryOverTests・TradeT1Tests・InstrumentHookClosureTests）。全試験は後半。
  予言した赤・見た赤のまま合流へ出さない。
+
+[7] 追記（前半の単体の後・2026-12-25・世界の走りはまだ 0 本。門・止める線・予言の字は変えていない）
+ 件数の予言の外れ 4 つ（tests_il.txt）：建設 6,076・請求 2,037 は予言の下、覇権の判定 22,627,810 は許しの外、兵の数と政治の刻みの写しは動かなかった。
+ 計器の試験は、計器の試験の組（Collection "Instruments"）に入れるため、同じファイルの別のクラス InlandPortInstrumentTests に置いた。
+ 読み手 read_il.py は、借りる州の年が 0 の時も赤にする（止4 の空読みを防ぐ）。基線の生を腕と見ると W1 と空読みの 2 つで赤・終了 1。
+ 突然変異 8 つは全て赤・対照は緑（mutants_il.txt）。
