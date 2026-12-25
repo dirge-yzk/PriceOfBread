@@ -1,0 +1,45 @@
+(2252) c349ed 突然変異の出力（木 63a8acfe89cfc6bc64cc94cfcaaa87b43e3f3b44・使い捨ての木 D:/PoB_work/wt_c349ed_mut）
+○ m0 変異なし 赤 0 緑 23
+○ m6 開幕の置きを外す 赤 9 緑 8
+    SchoolingContentTests.人の居る層に中身の無い読み手は居ない
+    SchoolingContentTests.助走の後の最初の四半期に公教育へ替わっても中身は宗教教育の側から始まる
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "アメリカ", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "イギリス", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ザクセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ネーデルラント", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "フランス", want: 0.14999999999999999)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "プロイセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "日本", want: 0.14999999999999999)
+○ m12 母から覚えた分を今の法へ数える 赤 2 緑 15
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0)
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0.20000000000000001)
+○ m4 移りの重みを人数だけにする 赤 4 緑 13
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: 0.55000000000000004)
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: NaN)
+    SchoolingContentTests.公教育の宗主国が植民地を州にした時の現地住民の中身は教育の法なしの値
+    SchoolingContentTests.空の器は送り手の中身をそのまま受け取り読み手が居なければ触らない
+○ mold 着手前の SimCore 赤 18 緑 4
+    FlagBake1282Tests.政治の段は受けた教育の中身を読むだけで動かすのは識字の段
+    SaveVersionTests.印が一つ前のセーブは読まない
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: 0.55000000000000004)
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: NaN)
+    SchoolingContentTests.人の居る層に中身の無い読み手は居ない
+    SchoolingContentTests.公教育の宗主国が植民地を州にした時の現地住民の中身は教育の法なしの値
+    SchoolingContentTests.助走の後の最初の四半期に公教育へ替わっても中身は宗教教育の側から始まる
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0.20000000000000001)
+    SchoolingContentTests.空の器は送り手の中身をそのまま受け取り読み手が居なければ触らない
+    SchoolingContentTests.識字が上がると新しい読み手の分だけ中身が今の法へ寄る
+    SchoolingContentTests.識字が動かない層と下がる層の中身は世代の入れ替わりの分だけ寄る
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "アメリカ", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "イギリス", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ザクセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ネーデルラント", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "フランス", want: 0.14999999999999999)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "プロイセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "日本", want: 0.14999999999999999)
+予言と違う物 0
+
+[後半の足し・反証役の点検の中 3]（SchoolingContentTests 18 件と SaveVersionTests 3 件＝21 件・台本 D:/PoB_work/c349ed_work/m15.sh）
+m15 前の識字が 0 の層を触らない（if (lit0 > 0)）：赤 1・緑 20＝予言どおり
+    SchoolingContentTests.読める人の居ない層も学校で字を覚え始めれば中身は今の法の値になる
+m0  変異なし（足した試験を含む）：赤 0・緑 21

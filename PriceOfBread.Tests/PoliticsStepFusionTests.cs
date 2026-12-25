@@ -80,6 +80,6 @@ public class PoliticsStepFusionTests
     private const long GoldenLegitimacyBits = 4607155701770095089L;   // (2174) c333lg 一揆の鎮圧の正統性の代価（名簿 219）を消した軌道へ取り直し（旧 4606750379023788731＝0.95203→0.99703・事前登録 m2174 追記 3）／前の注：(1752) c224xp 外圧を消した軌道へ取り直し（旧 4606721006463706859）
     private const long GoldenMandateBits = 4602691310445872360L;
     private const int GoldenCount = 104;
-    private const long GoldenXor = 31001302946469517L;   // (1984) c285m2 闘争度の 2 項の軌道の写しの取り直し（旧 4527026051658397536）
-    private const long GoldenSum = -172234015092677549L;   // (1984) 同上（旧 9011094949388081950）
+    private const long GoldenXor = 31001302946469523L;   // arms13/eduin：同じ値どうしの世代の混ぜ（0.15 と 0.15）を消した丸めの差だけ（旧 31001302946469517＝混ぜを 1 行戻すと 3 本とも旧の値で緑）／前の注：(1984) c285m2 闘争度の 2 項の軌道の写しの取り直し（旧 4527026051658397536）
+    private const long GoldenSum = -172234015092677547L;   // arms13/eduin：同上（旧 -172234015092677549）／前の注：(1984) 同上（旧 9011094949388081950）
 }
