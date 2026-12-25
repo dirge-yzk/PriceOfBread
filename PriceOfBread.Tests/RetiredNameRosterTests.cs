@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedPg2300", new Regex(@"\b(BattleLogEnabled|PerYearToPerDay|NearestParty|RequiresNameOf)\b", RegexOptions.Compiled), "2026-12-26", "名簿 535・538（(2300) c358pg・〈AI の推奨・確認待ち〉）：戦闘の年表の旗（既定 1 で条件を外した）と、試験だけが読んでいた小さい関数 3 本を消した。"),
         ("DeletedSd2277", new Regex(@"\b(EmptySeatIncome|_seatWorld|_seatPayRate)\b", RegexOptions.Compiled), "2026-12-25", "(2277) c354sd（台帳 A177・形は〈AI の推奨・確認待ち〉）：兵 0 の席だけの所得の式と、国の受け取りの比の控えを消した＝席の所得は SeatIncome の 1 本で、受け取りと働き手の分の比は州で人を動かす前に HoldSeat が 1 度だけ読む"),
         ("DeletedEduin", new Regex(@"\b(SchoolingConversion|convertNow)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A149 の教育の行（〈AI の推奨・確認待ち〉）：受けた教育の中身を最初の政治の段で今の法の値に埋める道（−1 の印ごと）を消した＝中身は開幕の法の値で始まり、TechEducation.GrowLiteracy が読み手の人数の重みで動かす"),
         ("DeletedLx2242", new Regex(@"\b(LuxuryIncomeElasticity|DomesticServiceIncomeFactorExponent|DemandElasticityMaxLuxury|DistributeWorldRealIncome|LuxuryRatio\w*|LuxPopMonths|LuxNonPos\w*|LuxInvalidPopMonths)\b|(?i:worldRealIncomePerCapitaPerMonth)", RegexOptions.Compiled), "2026-12-24", "(2242) c347lx（〈AI の推奨・確認待ち〉）：贅沢と家事奉仕の量を〈世界の平均の所得との比の冪〉で決める式を、先月の手取りの残りの割り当て（LuxuryResidual）へ替えた＝所得の弾力 2 本・値段の下がった時の留め・世界の平均の配りと欄・計器 5 列・計算量の件数と単価の旧い名。名簿 311 の贅沢の分"),

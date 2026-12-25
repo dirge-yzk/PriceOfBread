@@ -99,8 +99,8 @@ public class TechLevelRemovalTests
         w.Discovered[row] = true;
         Assert.True(CanalGate.RequirementMet(w, "suez"));
         Assert.True(CanalGate.RequirementMet(w, "gibraltar"));   // requires なし＝常に開く
-        Assert.Equal("なし", CanalGate.RequiresNameOf("gibraltar"));
-        Assert.Equal(Catalog.Discoveries[row].Name, CanalGate.RequiresNameOf("suez"));
+        Assert.Equal(-1, CanalGate.RequiresRowOf("gibraltar"));
+        Assert.False(string.IsNullOrEmpty(Catalog.Discoveries[row].Name));
     }
 
     // ---- 段2b 閾値の削除（旗 TechThresholdOff は (824) で焼き込み）-------------------------------------------------------------
