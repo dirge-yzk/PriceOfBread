@@ -46,6 +46,19 @@ public static class Metrics
         return maxD;
     }
 
+    /// <summary>(2275) B63 その財の産地を州ごとに 1 行にする：同じ州の作り手（製法が 2 つ以上）は規模の和と、作った量（MadeOutput）×規模の和。作った量が 0 の州は出さない。遊びの箱の〈主要財の産地〉が読む。</summary>
+    public static List<(string Region, double Scale, double Made)> GoodSites(World w, int goodId)
+    {
+        var sites = new List<(string, double, double)>();
+        foreach (var r in w.Regions)
+        {
+            double sc = 0, made = 0;
+            foreach (var pr in r.Producers) if (pr.GoodId == goodId) { sc += pr.Scale; made += pr.MadeOutput * pr.Scale; }
+            if (made > 1e-9) sites.Add((r.Name, sc, made));
+        }
+        return sites;
+    }
+
     public static SimMetrics Compute(MultiNationSim sim)
     {
         var nations = new List<NationMetrics>();
