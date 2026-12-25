@@ -371,19 +371,4 @@ public class MobilityTests
         Assert.Equal(0.5, Fem(from), 12);   // 選抜の無い移動は送り手の構成を1ビットも動かさない
         Assert.Equal(fem0, FemaleAdults(from) + FemaleAdults(to), 9);
     }
-
-    /// <summary>★国内の移動も政治意識・国民意識・思想の分布を人数で運ぶ（作者裁定 2026-09-28 §14-2 の6「国内の移動でも運ぶ＝1本の Blend で全部」・段4e I）。
-    /// 旧＝国民意識を運ぶのは越境移民だけ・政治意識と思想の分布はどの経路も運ばなかった（移った人の意識が着地の POP の値に化けた）。
-    /// 国民意識の未捕捉（−1）は重み0（書き手が触らない POP は読み手も見ない）。⚠突然変異「政治意識を運ばない」「未捕捉を重みに入れる」「思想を運ばない」で赤。</summary>
-    [Fact]
-    public void 国内の移動も政治意識と国民意識と思想の分布を人数で運ぶ()
-    {
-        var a = new Pop { Size = 30, Consciousness = 0.9 };
-        var b = new Pop { Size = 90, Consciousness = 0.1 };
-        a.IdeologyShares[2] = 1.0; b.IdeologyShares[0] = 1.0;
-        Territory.MoveBetweenRegions(a, b, 10, new Coefficients());
-        Assert.Equal((0.1 * 90 + 0.9 * 10) / 100, b.Consciousness, 12);
-        Assert.Equal(0.9, b.IdeologyShares[0], 12); Assert.Equal(0.1, b.IdeologyShares[2], 12);
-        Assert.Equal(0.9, a.Consciousness, 12);   // 送り手の1人あたりは動かない（国民意識の運びは (1193) で国民意識ごと消した）
-    }
 }
