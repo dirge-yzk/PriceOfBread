@@ -1,0 +1,52 @@
+木 65e06dc69・着手前 8583f62264601df27d9eb580ec6c44ff9240e8a0
+突然変異	回した試験	予言の件数	見た件数	予言どおりか	件数の行
+mu0 対照（字を変えない）	LawVoiceStreetWeightTests LaborConcessionTests RevoltIgnitionTests.法の経路 InstrumentsTests.軍事費の施行の一歩	0〜0	0	はい	成功!   -失敗:     0、合格:    23、スキップ:     0、合計:    23、期間: 1 m 18 s - PriceOfBread.Tests.dll (net10.0)
+mu1 反対の力の街頭の重みを 1 へ	LawVoiceStreetWeightTests	3〜3	3	はい	失敗!   -失敗:     3、合格:     3、スキップ:     0、合計:     6、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2 譲歩を旧の 4×max(0,闘争度−0.5) へ	LaborConcessionTests	5〜5	5	はい	失敗!   -失敗:     5、合格:     1、スキップ:     0、合計:     6、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu3 危機への答えを今の盤からの計算し直しへ	RevoltIgnitionTests.法の経路	1〜2	2	はい	失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+mu4 計器の内訳の街頭の重みを外す	InstrumentsTests.軍事費の施行の一歩	1〜1	1	はい	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 m 7 s - PriceOfBread.Tests.dll (net10.0)
+mu5 街頭の重みから政体の条件を外す	LawVoiceStreetWeightTests	2〜2	2	はい	失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu6 記録が空の時だけ計算し直す	RevoltIgnitionTests.法の経路	1〜1	1	はい	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前の SimCore と画面（何もしない実装）	LawVoiceStreetWeightTests LaborConcessionTests RevoltIgnitionTests.法の経路	9〜10	10	はい	失敗!   -失敗:    10、合格:    12、スキップ:     0、合計:    22、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 反対の力の街頭の重みを 1 へ
+LawVoiceStreetWeightTests.反対の力は全ての軸で内訳の反対の行の和と一致する｜ConstitutionalMonarchy IncomeTax inc=True：内訳の反対 1.0809976730325206・反対の力 1.3044406549542726
+LawVoiceStreetWeightTests.反対の力は議会の国でだけ街頭を半分に読む(polity: ConstitutionalMonarchy, parliament: True, street: 0.5, seat: 1.2)｜Assert.Equal() Failure: Values are not within 12 decimal places
+LawVoiceStreetWeightTests.反対の力は議会の国でだけ街頭を半分に読む(polity: Republic, parliament: True, street: 0.5, seat: 1.2)｜Assert.Equal() Failure: Values are not within 12 decimal places
+
+## mu2 譲歩を旧の 4×max(0,闘争度−0.5) へ
+LaborConcessionTests.参政権の脅しと同じ強さ｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.10000000000000001)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.40000000000000002)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.5)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.80000000000000004)｜Assert.Equal() Failure: Values are not within 9 decimal places
+
+## mu3 危機への答えを今の盤からの計算し直しへ
+RevoltIgnitionTests.法の経路_AIとプレイヤーは同じ危機に同じ目標を置く｜記録した要求が 1 段の目標になっていない
+RevoltIgnitionTests.法の経路_AIは盤が動いた後も記録した要求の軸を動かす｜Assert.Equal() Failure: Collections differ
+
+## mu4 計器の内訳の街頭の重みを外す
+InstrumentsTests.軍事費の施行の一歩の内訳が別の列と合い歩幅の式に閉じる｜抵抗の合計 0.3504156867 がブロックの内訳の和 0.5743013515 を下回る
+
+## mu5 街頭の重みから政体の条件を外す
+LawVoiceStreetWeightTests.反対の力は議会の国でだけ街頭を半分に読む(polity: Absolutist, parliament: True, street: 1, seat: 0)｜Assert.Equal() Failure: Values are not within 12 decimal places
+LawVoiceStreetWeightTests.議会の無い国の反対の力は街頭の重みを足す前とビットで同じ｜Assert.Equal() Failure: Values differ
+
+## mu6 記録が空の時だけ計算し直す
+RevoltIgnitionTests.法の経路_AIは盤が動いた後も記録した要求の軸を動かす｜Assert.Equal() Failure: Collections differ
+
+## muold 着手前の SimCore と画面（何もしない実装）
+LaborConcessionTests.参政権の脅しと同じ強さ｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.10000000000000001)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.40000000000000002)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.5)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LaborConcessionTests.譲歩は闘争度に比例する(m: 0.80000000000000004)｜Assert.Equal() Failure: Values are not within 9 decimal places
+LawVoiceStreetWeightTests.反対の力は全ての軸で内訳の反対の行の和と一致する｜ConstitutionalMonarchy IncomeTax inc=True：内訳の反対 1.0809976730325206・反対の力 1.3044406549542726
+LawVoiceStreetWeightTests.反対の力は議会の国でだけ街頭を半分に読む(polity: ConstitutionalMonarchy, parliament: True, street: 0.5, seat: 1.2)｜Assert.Equal() Failure: Values are not within 12 decimal places
+LawVoiceStreetWeightTests.反対の力は議会の国でだけ街頭を半分に読む(polity: Republic, parliament: True, street: 0.5, seat: 1.2)｜Assert.Equal() Failure: Values are not within 12 decimal places
+RevoltIgnitionTests.法の経路_AIとプレイヤーは同じ危機に同じ目標を置く｜記録した要求が 1 段の目標になっていない
+RevoltIgnitionTests.法の経路_AIは盤が動いた後も記録した要求の軸を動かす｜Assert.Equal() Failure: Collections differ
+
