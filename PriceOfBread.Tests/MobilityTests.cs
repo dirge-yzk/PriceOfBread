@@ -244,7 +244,7 @@ public class MobilityTests
 
     // ---- 聖職者の収入と人数（出生の線 (2288) で〈聖職者は世俗化で没落するが消えない〉と差し替えた 3 本・設計 D:/PoB_work/spare_1205/root1226_clergy.md 形 1）
     // 外した試験は、公教育になると聖職者が教育の収入を失って開幕の人数を割る、と主張していた。線の前は緑・出生の線で赤になった（種 53：開幕 182→公教育の後の最小 182）。
-    // 外した訳：主張の前提が、この線より前に無くなっていた。教育の法は聖職者の収入を変えない（作者の指示 台帳 A148・(2213)＝SchoolBothTeachTests のカとク）。前の没落は、生まれすぎで貯えが薄まった反動だった。
+    // 外した訳：主張の前提が、この線より前に無くなっていた。(2213) の形〈AI の推奨・確認待ち〉では、教育の法を替えても聖職者の収入は変わらない（SchoolBothTeachTests のカとク）。元の作者の指示（台帳 A148）は〈法を替えても、前の教え方を即座に禁じない〉で、収入の事は言っていない。前の没落は、生まれすぎで貯えが薄まった反動だった。
 
     [Fact]
     public void 十分の一税の総額が同じなら聖職者の人数が半分の盤の1人の受け取りは2倍()
@@ -279,47 +279,62 @@ public class MobilityTests
         Assert.Equal(2.0, half.perCap / full.perCap, 9);
     }
 
-    /// <summary>日本 1 国を、始めの置き方だけを替えて走らせる（外した試験と同じ盤＝統治 AI・議会と政治の錠なし。種 53 が元の種）。返すのは首都の州の聖職者の開幕と終わりの人数、終わりの世界。</summary>
-    private static (double open, double end, World world) 聖職者の盤(int seed, int quarters, System.Action<World>? alter = null)
+    /// <summary>日本 1 国を、始めの置き方だけを替えて走らせる（外した試験と同じ盤＝統治 AI・議会と政治の錠なし。種 53 が元の種）。open・end・low＝首都の州の聖職者の開幕・終わり・途中の最小の人数。
+    /// earn＝国の聖職者 1 人の先月の手取り÷工場労働者 1 人の先月の手取りを四半期ごとに読み、走りの全部で平均した物（終わりの 1 点を読まない）。</summary>
+    private static (double open, double end, double low, double earn, World world) 聖職者の盤(int seed, int quarters, System.Action<World>? alter = null)
     {
         var sim = new Simulation(NationConfig.Japan().ToScenario((ulong)seed), new UtilityAgent());
         var w = sim.World;
         w.ParliamentEnabled = false; w.PoliticalLockEnabled = false;
         alter?.Invoke(w);
         double Clergy() => w.Region.Pops[w.Region.ClergyPopIndex].Size;
-        double open = Clergy();
-        sim.Run(quarters);
-        return (open, Clergy(), w);
+        double PerHead(int cls)
+        {
+            double earned = 0, heads = 0;
+            foreach (var p in w.AllPops()) if (p.ClassId == cls) { earned += p.LastEarnedPerMonth.Value; heads += p.Size; }
+            return earned / heads;
+        }
+        double open = Clergy(), low = open, earn = 0;
+        for (int q = 0; q < quarters; q++)
+        {
+            sim.Run(1);
+            low = System.Math.Min(low, Clergy());
+            earn += PerHead(PopClass.Clergy) / PerHead(PopClass.Worker) / quarters;
+        }
+        return (open, Clergy(), low, earn, w);
     }
 
-    /// <summary>⚠ これは聖職者の〈出〉の証拠ではない：聖職者の出を 2 つとも止めても緑のまま（在る側は出が 0・0 の側は種 53〜55 で 249・85・80→296・117・104 千人）。職を離れる側の証拠は形 2 の単体の試験が持つ。
-    /// 種 1 つでは、十分の一税を聖職者へ渡さない盤どうしでも人数が 1〜3 割違う（種 53 は向きも逆）＝1 つの種で偶然に通らないように 3 つの種の全部で見る。</summary>
+    /// <summary>法→十分の一税→聖職者の稼ぎ、の鎖の前半だけを見る。人数の差は主張しない：聖職者の出が稼ぎでなく貯えを読む今は、200 四半期では双子の人数に決まった差が無い（下の止める印）。
+    /// 半分の線の訳：聖職者の稼ぎの 7〜9 割が十分の一税（root1226_clergy.md §1 の日本）。〈人は残る〉は人が消えない事の見張りで、出の仕組みの証拠ではない。</summary>
     [Theory]
     [InlineData(53)]
     [InlineData(54)]
     [InlineData(55)]
-    public void 十分の一税が0の双子は聖職者が少なく人は残る(int seed)
+    public void 十分の一税が0の双子は聖職者1人の稼ぎが在る側の半分に届かず人は残る(int seed)
     {
-        var church = 聖職者の盤(seed, 400);
-        var none = 聖職者の盤(seed, 400, w => w.Coef.TitheRate = new Share(0));
+        var church = 聖職者の盤(seed, 200);
+        var none = 聖職者の盤(seed, 200, w => w.Coef.TitheRate = new Share(0));
         Assert.Equal(church.open, none.open);
-        Assert.Equal(1.0, Privileges.TitheDegree(church.world, church.world.Coef));   // 前提：在る側は 400 四半期の後も国教のまま
-        Assert.True(none.end < church.end, $"十分の一税が 0 でも聖職者が少なくない（開幕 {church.open:F1}・在る側 {church.end:F1}・0 の側 {none.end:F1}）");
-        Assert.True(none.end > 0.1, $"十分の一税が 0 の側で聖職者が居なくなった（{none.end:F2}）");
+        Assert.Equal(1.0, Privileges.TitheDegree(church.world, church.world.Coef));   // 前提：在る側は 200 四半期の後も国教のまま
+        string nums = $"工場労働者 1 人の稼ぎに対する比：在る側 {church.earn:F2}・0 の側 {none.earn:F2}／人数：開幕 {church.open:F1}・在る側 {church.end:F1}（最小 {church.low:F1}）・0 の側 {none.end:F1}（最小 {none.low:F1}）";
+        Assert.True(System.Math.Min(church.low, none.low) > 0.1, $"聖職者が居なくなった（{nums}）");
+        Assert.True(none.earn < 0.5 * church.earn, $"十分の一税が 0 でも聖職者の稼ぎが在る側の半分より多い（{nums}）");
     }
 
-    [Fact(Skip = "本当の不具合：聖職者の出が、稼ぎでなく貯えを読む（Meritocracy の専用の門と上流の転落）＝十分の一税が 3 割へ減っても人が職を離れず、開幕を割らない（種 53・200 四半期：開幕 182・国教の側 257・信仰の自由の側 268 千人）。直す線は D:/PoB_work/spare_1205/root1226_clergy.md 形 2〈AI の推奨・確認待ち〉。盤や閾値を替えて緑にしない。"
-        + "経緯：この場所に在った〈聖職者は世俗化で没落するが消えない〉は、線の前は緑で、出生の線 (2288) で赤になったので差し替えた。前の主張の前提〈公教育になると教育の収入を失う〉は、(2213) から既に無かった（教育の法は聖職者の収入を変えない＝作者の指示 台帳 A148）")]
-    public void 信仰の自由の双子は聖職者が国教の側より少なく開幕も割るが人は残る()
+    [Fact(Skip = "本当の不具合：聖職者の出が、稼ぎでなく貯えを読む（Meritocracy の専用の門と上流の転落）＝十分の一税が 3 割や 0 へ減っても人が職を離れず、開幕を割らない（種 53・200 四半期：開幕 182・国教の側 257・信仰の自由の側 268・十分の一税 0 の側 250 千人）。直す線は D:/PoB_work/spare_1205/root1226_clergy.md 形 2〈AI の推奨・確認待ち〉。盤や閾値を替えて緑にしない。"
+        + "経緯：この場所に在った〈聖職者は世俗化で没落するが消えない〉は、線の前は緑で、出生の線 (2288) で赤になったので差し替えた。前の主張の前提〈公教育になると教育の収入を失う〉は、(2213) から既に無かった（教育の法を替えても聖職者の収入は変わらない＝(2213) の形〈AI の推奨・確認待ち〉）")]
+    public void 十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る()
     {
         var church = 聖職者の盤(53, 200);
         var free = 聖職者の盤(53, 200, w => { w.StateReligion = StateReligionLaw.ReligiousFreedom; w.Policy.StateReligion = StateReligionLaw.ReligiousFreedom; });
-        Assert.Equal(church.open, free.open);
+        var none = 聖職者の盤(53, 200, w => w.Coef.TitheRate = new Share(0));
+        Assert.Equal((church.open, church.open), (free.open, none.open));
         Assert.Equal((StateReligionLaw.StateChurch, StateReligionLaw.ReligiousFreedom), (church.world.StateReligion, free.world.StateReligion));   // 前提：どちらの法も動いていない
-        string nums = $"開幕 {free.open:F1}・国教の側 {church.end:F1}・信仰の自由の側 {free.end:F1}";
+        string nums = $"開幕 {free.open:F1}・国教の側 {church.end:F1}・信仰の自由の側 {free.end:F1}（最小 {free.low:F1}）・十分の一税 0 の側 {none.end:F1}（最小 {none.low:F1}）";
         Assert.True(free.end < church.end, $"十分の一税が 3 割の側で聖職者が少なくない（{nums}）");
-        Assert.True(free.end < free.open, $"十分の一税が 3 割の側で聖職者が開幕を割らない（{nums}）");
-        Assert.True(free.end > 0.1, $"信仰の自由の側で聖職者が居なくなった（{nums}）");
+        Assert.True(none.end < free.end, $"十分の一税が 0 の側で聖職者が 3 割の側より少なくない（{nums}）");
+        Assert.True(free.low < free.open && none.end < none.open, $"十分の一税が減っても聖職者が開幕を割らない（{nums}）");
+        Assert.True(System.Math.Min(free.low, none.low) > 0.1, $"聖職者が居なくなった（{nums}）");
     }
 
     [Fact]
