@@ -2977,7 +2977,7 @@ public static class EconomyStep
         double upTo = 0, before = 0;
         for (int a = 0; a < cnt;)
         {
-            int z = a; double mg = 0, r = ratio[rank[a]];
+            int z = a + 1; double r = ratio[rank[a]], mg = bill[rank[a]];   // 先頭の層は必ず取る＝手持ちが数でない値でも環が進む（比べるのは続く層だけ）
             for (; z < cnt && ratio[rank[z]] == r; z++) mg += bill[rank[z]];
             upTo += mg;
             double c = StapleCheapFill(order, bp, avail, n, upTo * fit, out _), own = c - before;
