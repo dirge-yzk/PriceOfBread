@@ -1,3 +1,4 @@
+# (2281) 採った後に既定を基線 m2281 へ直した（NGB＝ng2281_20261225:m2281M・RMD＝measurements/m2281_20261225〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2281/base_ins・S11 の基準の生は D:/PoB_work/keep_2281/a11・S11 の表の名簿は measurements/m2281_20261225/s11_tables.txt）。どちらも同じ木 03e4a1e90＝次の回は RMD を渡さなくてよい。段 ck_gate・ck_base・rare_ck はこの回の線の記録＝次の合流は CHECKUP=1 の並びへ移す（read_ck.py の P1 の線 144 は m2246 の数の 1 割で、基線が m2281 の回では門に使わない）。基準の成績表は名だけで渡す。
 # (2281) 合流（波354）の読み手（m2276/read_m2276.sh の写し・この回の M と S11 は m2276 の既定で回す＝RMD は渡さない）。変えた所：前の線の段 pw_gate・pw_rec を CHECKUP=1 の並びへ移し、この回の挙動の線の段 ck_gate・ck_base（c354ck/read_ck.py）と rare_ck（m2281/rare_ck.py＝札と内戦の記録）を並びの頭へ足した。兵の死の線の読み c354sd/read_sd.py は M と S11 の 20 種をまとめて 1 回だけ読む登録なので段に入れず手で回す。焼き込んだ旗を 0 にして回す行は無い。
 # (2276) 採った後に既定を基線 m2276 へ直した（NGB＝ng2276_20261225:m2276M・RMD＝measurements/m2276_20261225〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2276/base_ins・S11 の基準の生は D:/PoB_work/keep_2276/a11・S11 の表の名簿は measurements/m2276_20261225/s11_tables.txt）。どちらも同じ木 6ed54cd85＝次の回は RMD を渡さなくてよい。段 pw_gate と pw_rec はこの回の線の記録（M だけ・S11 では rc=1 と出るのが正しい）＝次の合流は CHECKUP=1 の並びへ移す。
 # (2276) 合流（波353・検診の回）の読み手（m2271/read_m2271.sh の写し・この回の M と S11 は m2271 の既定で回す＝RMD は渡さない）。変えた所：前の線の段 lv_read を CHECKUP=1 の並びへ移し、この回の挙動の線の段 pw_gate と pw_rec（c353pw/read_pw.py・M だけ）を並びの頭へ足した。受けた教育の線の読み（D:/PoB_work/spare_1205/root1224_arms13_eduin_work/arms13_eduin_read.py）は M と S11 の生を一緒に取るので段に入れず手で回す。焼き込んだ旗を 0 にして回す行は無い。
@@ -222,8 +223,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2276_20261225:m2276M}
-RMD=${RMD:-measurements/m2276_20261225}
+NGB=${NGB:-ng2281_20261225:m2281M}
+RMD=${RMD:-measurements/m2281_20261225}
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

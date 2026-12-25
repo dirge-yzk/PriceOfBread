@@ -1,7 +1,7 @@
 # (2281) 記録の数：国債の不履行・払える率・助走の後の盤・清と残り 8 国
 import csv,collections,statistics as st
 W='D:/PoB_work/'
-A=[('基M',W+'keep_2276/base_ins',range(1,11)),('腕M',W+'m2281M_work/out_m_10/ins',range(1,11)),('基S',W+'keep_2276/a11',range(11,21)),('腕S',W+'m2281S_work/out_s_10_s11/ins',range(11,21))]
+A=[('基M',W+'keep_2276/base_ins',range(1,11)),('腕M',W+'keep_2281/base_ins',range(1,11)),('基S',W+'keep_2276/a11',range(11,21)),('腕S',W+'keep_2281/a11',range(11,21))]
 N8='イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split()
 F=lambda x: float(x) if x not in('','nan','NaN') else float('nan')
 for nm,d,S in A:
