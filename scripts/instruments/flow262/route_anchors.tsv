@@ -45,8 +45,8 @@ Fiscal.cs	if (domInt > 1e-12) { var (holders, held) = BondHolders(pops); World.T
 Fiscal.cs	World.Transfer((w, null), (null, null, null), foreignInt, TreasuryCat.Interest);	国債の対外利払い	
 Fiscal.cs	World.Transfer((w, null), (w, holders, held), Math.Max(0, repay - frForeign), TreasuryCat.DebtRepay);	国債の国内償還(国庫→保有者)	
 Fiscal.cs	World.Transfer((w, null), (null, null, null), frForeign, TreasuryCat.DebtRepay);	国債の対外償還	
-Fiscal.cs	World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);	福祉(国庫→大衆)	
-Fiscal.cs	World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);	年金(国庫→高齢者)	
+Fiscal.cs	if (plan.WelfareClaim > 0) World.Transfer((w, null), (w, plan.Pops, plan.Welfare), plan.WelfareClaim * payRate, TreasuryCat.Welfare);	社会保障(国庫→兵士を除く層)	
+Fiscal.cs	if (plan.PensionClaim > 0) World.Transfer((w, null), (w, plan.Pops, plan.Pension), plan.PensionClaim * payRate, TreasuryCat.Pension);	年金の段で増えた分(国庫→兵士を除く層)	
 Fiscal.cs	domesticMoved = World.Transfer((w, capitalists), (w, null, null), domesticPortion, TreasuryCat.Borrow, taken: paid);	国債の国内購入(資本家→国庫)	
 Fiscal.cs	World.Transfer((null, null), (w, null, null), foreignPortion, TreasuryCat.Borrow);	国債の海外購入	
 MultiNationSim.cs	dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.EngineerInvite);	招聘の支度金(国庫→到着した人)	
