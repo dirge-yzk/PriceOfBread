@@ -252,4 +252,20 @@ public class WindowTableFixTests : IDisposable
         }
         finally { vm.Shutdown(); }
     }
+
+    // ---- B213：受け取った賠償が画面の〈戦費〉から差し引かれる ----
+    [Fact]
+    public void B213_MonthWarCost_ReparationsReceivedAreNotSubtracted()
+    {
+        int n = Enum.GetValues<TreasuryCat>().Cast<int>().Max() + 1;
+        double[] Ledger(double army, double navy, double warCost) { var l = new double[n]; l[(int)TreasuryCat.Army] = army; l[(int)TreasuryCat.Navy] = navy; l[(int)TreasuryCat.WarCost] = warCost; return l; }
+        double Cost(double[] prev, double[] now) => (double)CallStatic("MonthWarCostOf", prev, now)!;
+        var prev = Ledger(1000, 500, 200);
+        // 賠償を受けた月（区分〈戦費〉の台帳が +300）：陸軍の支出 100・海軍の支出 40 → 戦費は 140（旧は 140−300 で 0）
+        Assert.Equal(140, Cost(prev, Ledger(900, 460, 500)));
+        // 賠償を払った月（区分〈戦費〉が −250）：陸海軍 140 に払い 250 が入る
+        Assert.Equal(390, Cost(prev, Ledger(900, 460, -50)));
+        // 戦費の区分が動かない月は陸海軍の支出だけ
+        Assert.Equal(140, Cost(prev, Ledger(900, 460, 200)));
+    }
 }

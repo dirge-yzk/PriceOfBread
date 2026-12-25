@@ -387,15 +387,7 @@ public partial class GameViewModel : ViewModelBase
             // ★戦争タブの「戦費」はエンジンが実際に払った軍の支出を読む＝UIで係数から再計算しない。
             //   2026-09-30（支払いの一元化 段3-2）から戦費の独自の支払い（旧 Diplomacy.Fund）は無い＝戦争の費用は軍需の調達と兵士の給与（区分 陸軍・海軍）＋賠償（区分 戦費）。
             //   SampleTreasuryLedger が _ledgerPrev を「今」へ上書きする前に、その直前の月次差分を取る（符号は支出が負＝反転）。
-            {
-                double warOut = 0;
-                foreach (var wc in new[] { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.WarCost })
-                {
-                    int wcIdx = (int)wc;
-                    if (wcIdx < _player.TreasuryLedger.Length && wcIdx < _ledgerPrev.Length) warOut += _ledgerPrev[wcIdx] - _player.TreasuryLedger[wcIdx];
-                }
-                _monthWarCost = Math.Max(0, warOut);
-            }
+            _monthWarCost = MonthWarCostOf(_ledgerPrev, _player.TreasuryLedger);
             SampleTreasuryLedger();   // ★台帳の月次差分を**ヘッダーの収支と同じ瞬間に**取る（2026-08-13）＝両者が構成上一致する   // 月次収支（先月の国庫増減・四半期境界も月境界）
         }
         // 戦費の按分累計は Refresh 内（月スタンプで1回/月・戦線数で均等按分）＝レビュー2026-07-19で移設
@@ -439,6 +431,23 @@ public partial class GameViewModel : ViewModelBase
         else if (monthCrossed) { var swM = System.Diagnostics.Stopwatch.StartNew(); Refresh(includeMap: false); PerfMonthRefreshMs += swM.Elapsed.TotalMilliseconds; }   // 月次＝地図以外（生産グラフ・POP・外交・州＝MonthSettle の層）
         else { var swR = System.Diagnostics.Stopwatch.StartNew(); RefreshDaily(); PerfDailyMs += swR.Elapsed.TotalMilliseconds; }   // 日次＝価格のみ（物価・国庫・生産詳細＝MarketFlow の層・価格そのものは旬の最終日に動く）
         return true;
+    }
+
+    /// <summary>B213：今月の戦費＝陸軍・海軍の支出と、区分〈戦費〉の払い。区分〈戦費〉に受け取り（賠償・月の差が正）が入った月は、その分を足さない
+    /// （旧は受け取りが陸海軍の支出から引かれ、終戦の月の戦費が £0 になり、同じ月に続く別の戦争の戦費も消えた）。
+    /// 残る弱さ：同じ月に払いと受け取りが重なると、区分の月の差は差し引きしか見えない（払いが受け取りに隠れる）。</summary>
+    private static double MonthWarCostOf(double[] ledgerPrev, double[] ledgerNow)
+    {
+        double warOut = 0;
+        foreach (var wc in new[] { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.WarCost })
+        {
+            int wcIdx = (int)wc;
+            if (wcIdx >= ledgerNow.Length || wcIdx >= ledgerPrev.Length) continue;
+            double paid = ledgerPrev[wcIdx] - ledgerNow[wcIdx];   // 支出が正（台帳は支出で減る）
+            if (wc == TreasuryCat.WarCost && paid < 0) continue;  // 受け取り（賠償）は戦費に足さない
+            warOut += paid;
+        }
+        return Math.Max(0, warOut);
     }
 
     /// <summary>年が変わった四半期の年次の採点と、終局の判定（どちらも一度きりの印で守られる＝2 回呼んでも重ならない）。四半期の末と、付け直しの直後が呼ぶ。</summary>
