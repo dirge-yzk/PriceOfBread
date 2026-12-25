@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (2122) c319tc（(2117) の出し直し・足す形）裁定 C3 の鎖（実税→可処分所得→充足→生活苦→不満度）の単体の機構の試験。盤を試験の中で置く（★(826) ② の型）。
-/// 世界 2 本の差の合計を閾値で読む旧の形（PolicyPoliticsTests.TaxChainCheck）は、充足の差が約 −0.002 で、基線と医薬品の作り方を変えた木の差の動きの 98% が医薬品の外の項
+/// 世界 2 本の差の合計を閾値で読む当時の形（PolicyPoliticsTests.TaxChainCheck の書き直しの前）は、充足の差が約 −0.002 で、基線と医薬品の作り方を変えた木の差の動きの 98% が医薬品の外の項
 /// （家具・灯油・革製品…の軌道の揺れ・measurements/m2117_20261220_tc_terms.tsv の割合 0.05）だった＝鎖の主張でなく世界の比の揺れに載っていた。
 /// ここでは各段を、段ごとに入力を置いて同じ式（Fiscal の人頭税・EconomyStep の充足・Politics.LivingWant と Discontent）の実コードで読む。閾値は緩めない（期待値は係数から手で作る）。
 /// </summary>
