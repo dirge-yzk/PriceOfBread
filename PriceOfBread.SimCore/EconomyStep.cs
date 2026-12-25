@@ -2894,6 +2894,7 @@ public static class EconomyStep
     {
         public readonly double[] Gate = new double[Catalog.Goods.Length], E = new double[Catalog.Goods.Length], Bp = new double[Catalog.Goods.Length], Avail = new double[Catalog.Goods.Length];
         public readonly Good[] Order = new Good[Catalog.Goods.Length];
+        public double[] Ratio = []; public int[] Rank = [];   // SplitFoodCost の並べ（毎回全部書いてから読む）
     }
 
     /// <summary>(2277) 月初の給付の食の代金 C（層ごと・bill[i]）。N＝u×今の人数（u＝主食 5 財の BaseNeed×門の和）・σ＝先月の農家の層の自給の率・M＝N×(1−σ)・
@@ -2927,6 +2928,39 @@ public static class EconomyStep
         }
         double cost = StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out _);
         for (int i = 0; i < np; i++) bill[i] = bill[i] * cost / mSum;
+    }
+
+    /// <summary>食の代金を層へ割り振る案（まだ本体は呼ばない＝FoodBills の最後の 2 行〔州の平均の単価で割る〕と差し替えられる形・設計 root1225_whyhungry.md §2-2 線 2）。
+    /// bill＝入る時は層の必要 M（0 以上）・出る時は層の代金 C。held＝層の手持ち S（0 以上・M と同じ並び）。手持ち÷必要の小さい層から順に安い在庫を当て、自分までの代金−自分の前までの代金をその層の代金にする。
+    /// 物が足りない時は、先に全ての層の必要を同じ割合（詰めた量÷ΣM）で縮める。比が同じ層は 1 つにまとめ、中は必要の比で分ける＝同点に順は要らない。代金の和は今の割り方と同じ（丸めを除く）。盤を書かない。</summary>
+    internal static void SplitFoodCost(double[] bill, ReadOnlySpan<double> held, int np, Good[] order, double[] bp, ReadOnlySpan<double> avail, int n)
+    {
+        var fb = _foodBill ??= new FoodBillScratch();
+        if (fb.Rank.Length < np) { fb.Rank = new int[np]; fb.Ratio = new double[np]; }
+        double[] ratio = fb.Ratio; int[] rank = fb.Rank;
+        double mSum = 0; int cnt = 0;
+        for (int i = 0; i < np; i++)
+        {
+            double m = bill[i];
+            if (!(m > 0)) { bill[i] = 0; continue; }   // 必要の無い層は代金 0＝並べに入れない
+            mSum += m; ratio[i] = held[i] / m;
+            int k = cnt++;
+            while (k > 0 && ratio[rank[k - 1]] > ratio[i]) { rank[k] = rank[k - 1]; k--; }
+            rank[k] = i;
+        }
+        if (cnt == 0) return;
+        StapleCheapFill(order, bp, avail, n, mSum, out double filled);
+        double fit = filled / mSum;   // 物が足りていれば 1
+        double upTo = 0, before = 0;
+        for (int a = 0; a < cnt;)
+        {
+            int z = a; double mg = 0, r = ratio[rank[a]];
+            for (; z < cnt && ratio[rank[z]] == r; z++) mg += bill[rank[z]];
+            upTo += mg;
+            double c = StapleCheapFill(order, bp, avail, n, upTo * fit, out _), own = c - before;
+            for (; a < z; a++) bill[rank[a]] = own * (bill[rank[a]] / mg);
+            before = c;
+        }
     }
 
     /// <summary>(1935) c273ff 食の混ざりの頭（主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない・事前登録 measurements/m1935_20261216_prereg_ff.txt）。
