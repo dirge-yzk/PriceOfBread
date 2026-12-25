@@ -1,0 +1,18 @@
+(2296) 合わせた木 a42b15d97 の全試験で赤になった画面の試験の出力（2026-12-26・回し直していない）。一覧の形〔失敗・セーブした（どちらも SolidColorBrush の読みが例外）・Gray の行〕は線 bg の赤 measurements/m2293_20261226/red_sidechoice.txt と同じ＝予言に書いた扱いのとおり、この赤では線を外さない
+D:\PoB_work\m2296_suite\art\bin\PriceOfBread.Tests.Ui\release\PriceOfBread.Tests.Ui.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:45.33]     PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId [FAIL]
+  失敗 PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId [4 s]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = Gray, Flag = null, Great = True, Icon = null, Mine = True, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.ViewReattachSaveTests.SaveAndLoad(GameViewModel vm, String dir) in D:\PoB_work\wt_m2296\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 211
+   at PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId() in D:\PoB_work\wt_m2296\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 575
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:\PoB_work\m2296_suite\trx\ui.trx
+
+失敗!   -失敗:     1、合格:   493、スキップ:     0、合計:   494、期間: 4 m 16 s - PriceOfBread.Tests.Ui.dll (net10.0)

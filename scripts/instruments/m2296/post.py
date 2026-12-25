@@ -1,0 +1,35 @@
+# (2296) 記録の数：国債の不履行・払える率・助走の後の盤・清と残り 8 国
+import csv,collections,statistics as st
+W='D:/PoB_work/'
+A=[('基M',W+'keep_2286/base_ins',range(1,11)),('腕M',__import__('sys').argv[1] if len(__import__('sys').argv)>1 else W+'keep_2296/base_ins',range(1,11))]   # (2296) S11 を回さない回＝M の 10 種だけ・腕の生は引数 1（既定は keep_2296）
+N8='イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split()
+F=lambda x: float(x) if x not in('','nan','NaN') else float('nan')
+for nm,d,S in A:
+    g=collections.defaultdict(list); pay={}; dfl=[]
+    for s in S:
+        with open(f'{d}/nation_s{s}.tsv',encoding='utf-8-sig') as f:
+            h=f.readline().rstrip('\n').split('\t'); iq,iy,inn,ig=[h.index(c) for c in('quarter','year','nation','realGdpPerYear')]
+            dc=[i for i,c in enumerate(h) if 'default' in c.lower()]
+            last={}; acc=collections.Counter()
+            for l in f:
+                c=l.rstrip('\n').split('\t'); y=int(c[iy]); q=int(c[iq])
+                if q%4==2 and y in(1800,1820,1850,1880,1913,1949):
+                    k='清' if c[inn]=='清' else '8国' if c[inn] in N8 else None
+                    if k: acc[k,y]+=F(c[ig])
+                    acc['世界',y]+=F(c[ig])
+                for i in dc:
+                    v=F(c[i])
+                    if v>last.get((c[inn],i),0): dfl.append((s,c[inn],y,h[i]))
+                    last[c[inn],i]=v
+        for k,v in acc.items(): g[k].append(v)
+        n=a=0
+        with open(f'{d}/fiscal_s{s}.tsv',encoding='utf-8-sig') as f:
+            h=f.readline().rstrip('\n').split('\t'); iy,ip=h.index('year'),h.index('payRateShare')
+            for l in f:
+                c=l.rstrip('\n').split('\t')
+                if int(c[iy])<=1850: continue
+                n+=1; a+=not F(c[ip])>=1
+        pay[s]=(a,n)
+    print('##',nm,'払える率',sum(a for a,n in pay.values()),sum(n for a,n in pay.values()),f'{sum(a for a,n in pay.values())/sum(n for a,n in pay.values()):.2%}',[a for a,n in pay.values()])
+    print('  不履行',dc and [h for h in dc],len(set(x[0] for x in dfl)),dfl[:12])
+    for k in sorted(g): print('  ',k,f'{st.mean(g[k]):.4g}',f'{st.pstdev(g[k]):.2g}')

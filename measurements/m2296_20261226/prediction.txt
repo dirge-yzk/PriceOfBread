@@ -55,3 +55,7 @@ sm と dm は報告の 40 桁が枝の頭と違う（先頭 9 桁だけ一致・
 新しい基線 m2296: b10_20261226_m2296_ins・b5_20261226_m2296・mon_20261226_m2296.txt・ng2296_20261226・生 D:/PoB_work/keep_2296/base_ins・ident.cfg・読み手 m2296/read_m2296.sh。a11 と S11 の成績表は m2281 のまま。carryDecl は空のまま。
 
 == 結果の追記はこの下 ==
+（予言の push 04:29。ここから下は、名の付いた結果だけを見た後の追記）
+- 全試験（木 a42b15d97＝4 本・04:30〜04:46）：5159（Tests 4665＋Tests.Ui 494）・合格 5153・スキップ 5・赤 1・FullLength 6 緑・savetest と leakhunt 緑・--list-tests と一致（suite0_a42b15d97.txt）。
+  赤＝予言で名指した画面の試験 SideChoice_SavedWhileOpen_…。出力の一覧の形は bg の木の赤と同じ（red_sidechoice.txt）＝上の扱いのとおり外さず、回し直さず、腕へ進む。機構と不変条件の試験の赤 0。
+- sm の未実行だった突然変異 m2：赤（溜まった控えの名に InheritBorns・InheritSinks・InheritRegs＝mut_sm_m2.txt）。
