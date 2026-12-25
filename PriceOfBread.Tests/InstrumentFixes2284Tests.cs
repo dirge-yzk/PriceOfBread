@@ -88,6 +88,13 @@ public class InstrumentFixes2284Tests
             }
             string F(string dir, string t) => System.IO.File.ReadAllText(System.IO.Path.Combine(dir, $"{t}_s1789.tsv"));
             Assert.True(F(all.Dir, "inheritintent").Split('\n').Any(l => l.StartsWith("E\t")), "対照：全表の走りの inheritintent_s に事象の行が無い");
+            // (2290) 表ごとに閉じる：選ばない走りは 2 つとも作らない・片方だけ選んだ走りはもう片方を作らず、選んだ表は全表の走りとバイト一致
+            string P(string dir, string t) => System.IO.Path.Combine(dir, $"{t}_s1789.tsv");
+            Assert.False(System.IO.File.Exists(P(none.Dir, "inheritintent")) || System.IO.File.Exists(P(none.Dir, "inheritpar")), "表を選ばない走りで州の移りの表が作られた");
+            Assert.False(System.IO.File.Exists(P(one.Dir, "inheritpar")), "inheritintent_s だけの走りで inheritpar_s が作られた");
+            Assert.False(System.IO.File.Exists(P(par.Dir, "inheritintent")), "inheritpar_s だけの走りで inheritintent_s が作られた");
+            Assert.Equal(F(all.Dir, "inheritintent"), F(one.Dir, "inheritintent"));
+            Assert.Equal(F(all.Dir, "inheritpar"), F(par.Dir, "inheritpar"));
             Assert.Equal(F(all.Dir, "inheritintent"), F(both.Dir, "inheritintent"));
             Assert.Equal(F(all.Dir, "inheritpar"), F(both.Dir, "inheritpar"));
         }

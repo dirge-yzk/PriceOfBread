@@ -762,7 +762,7 @@ public sealed class Simulation
         var servant    = MkPop(12, "使用人", true, (nobility.Size + bourgeois.Size) * 1.0, lit[9], 150);   // servant〔履歴 Simulation.cs#68〕
         // 使用人と資本家は、貴族・農民・工場労働者と同じ家族ごとの層＝標準の年齢（男女半々）のまま置く（台帳 A145）。職業の女の割合を置くのは下の層だけ
         // SetAdultFemaleShare〔履歴 Simulation.cs#69〕
-        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(0.02);
+        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(LaborSupply.EngineerAdultFemaleShare);
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05); researcher.SetAdultFemaleShare(0.02);   // 研究者＝技師と同じ（19世紀の大学は男性のみ）
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
 
@@ -1291,7 +1291,7 @@ public sealed class Simulation
         var merchant  = MkPop(10, "商人",      true,  0, 0.5, 0, modern: true);
         var artisan   = MkPop(11, "職人",      true,  0, 0.4, 0);
         var servant   = MkPop(12, "使用人",    true,  0, 0.3, 0);
-        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(0.02);   // 職業POPの女性比（BuildProvince と同値・20歳以上の層＝段4e 後半）。資本家と使用人は家族ごとの層＝置かない
+        clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(LaborSupply.EngineerAdultFemaleShare);   // 職業POPの女性比（BuildProvince と同値・20歳以上の層＝段4e 後半）。資本家と使用人は家族ごとの層＝置かない
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05);
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
         // 農民pop＝現地住民（民族の実体＝CoreEthnicShare0・不満と識字を運搬）。蓄えは持ち込まない（上の注記）。

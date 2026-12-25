@@ -39,20 +39,21 @@ public static partial class Instruments
     {
         ConsDepart(from, r);   // ConsDepart〔履歴 InstrumentsInheritIntent.cs#4〕
         if (!Tg.Inherit) return;   // (2284) 0 の 341 表（inheritintent_s・inheritpar_s）が選ばれていなければ控えごと飛ぶ（ConsDepart は別の表の仕事＝門の外）
+        bool wantIntent = Wants("inheritintent_s"), wantPar = Wants("inheritpar_s");   // (2290) 控えも選んだ表の分だけ
         var acc = InheritAccs.GetValue(from, _ => new InheritAcc());
         InheritReg? reg = from.Diplomacy is { } dip ? InheritRegs.GetValue(dip, _ => new InheritReg()) : null;
         foreach (var pr in r.Producers)
         {
             if (!(pr.StateTarget > 0)) continue;
             int built = World.StateUnits(pr, from.Coef);
-            acc.Pending.Add(new InheritEv
+            if (wantIntent) acc.Pending.Add(new InheritEv
             {
                 How = how, From = NameOf(from), Reg = r, Prod = pr, Old = pr.StateTarget, New = Territory.DroppedStateTarget(pr.StateTarget, built), Built = built, CtlLeft = pr.ConstructionLeft, InProg = pr.ConstructionLeft > 0,
                 Cost = pr.StateTarget > built && !(pr.ConstructionLeft > 0) ? UtilityAgent.NewFacilityOutlayPerMonth(from, r, pr) : 0,
             });
             if (reg is null) continue;
-            if (!reg.Touched.Contains(from)) reg.Touched.Add(from);
-            reg.Open.Add(new InheritPar { How = how, From = NameOf(from), Reg = r, Prod = pr, Old = pr.StateTarget, Built = built, InProg = pr.ConstructionLeft > 0 });
+            if (wantIntent && !reg.Touched.Contains(from)) reg.Touched.Add(from);
+            if (wantPar) reg.Open.Add(new InheritPar { How = how, From = NameOf(from), Reg = r, Prod = pr, Old = pr.StateTarget, Built = built, InProg = pr.ConstructionLeft > 0 });
         }
     }
 
@@ -63,10 +64,20 @@ public static partial class Instruments
         foreach (var ev in acc.Pending) if (ev.Reg == r && ev.Used < 0) ev.Used = ev.Prod.StateTarget;
     }
 
-    /// <summary>四半期の末（<see cref="Quarter"/> の最後）：計器に初めて現れた国の生まれの四半期を覚え、蓄えた事象の行（E）と年末の国の行（Q）を追記する。</summary>
+    /// <summary>四半期の末（<see cref="Quarter"/> の最後）の入口：表ごとに選びで閉じる（2290＝選ばない走りではファイルを作らない）。inheritpar_s は種の番号 sk.Seed を読むので、どちらを選んでも先に置く。</summary>
     static void InheritIntentTable(MultiNationSim sim, ulong seed, int q)
     {
+        bool wantIntent = Wants("inheritintent_s"), wantPar = Wants("inheritpar_s");
+        if (!wantIntent && !wantPar) return;
         var sk = InheritSinks.GetValue(sim, _ => new InheritSink());
+        sk.Seed = seed;
+        if (wantIntent) InheritIntentRows(sim, sk, seed, q);
+        if (wantPar && sim.Diplomacy is { } pdip) InheritParFlush(sim, sk, InheritRegs.GetValue(pdip, _ => new InheritReg()), q);
+    }
+
+    /// <summary>計器に初めて現れた国の生まれの四半期を覚え、蓄えた事象の行（E）と年末の国の行（Q）を追記する（inheritintent_s）。</summary>
+    static void InheritIntentRows(MultiNationSim sim, InheritSink sk, ulong seed, int q)
+    {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var sb = new System.Text.StringBuilder();
         if (!sk.Started) sb.Append(InheritIntentHeaderText).Append('\n');
@@ -86,7 +97,7 @@ public static partial class Instruments
             }
             acc.Pending.Clear();
         }
-        var preg = Tg.Inherit && sim.Diplomacy is { } sdip ? InheritRegs.GetValue(sdip, _ => new InheritReg()) : null;
+        var preg = sim.Diplomacy is { } sdip ? InheritRegs.GetValue(sdip, _ => new InheritReg()) : null;
         for (int i = 0; i < sim.Nations.Count; i++)
         {
             var w = sim.Nations[i].World;
@@ -122,8 +133,6 @@ public static partial class Instruments
         var enc = new System.Text.UTF8Encoding(false);
         if (!sk.Started) { System.IO.File.WriteAllText(path, sb.ToString(), enc); sk.Started = true; }
         else System.IO.File.AppendAllText(path, sb.ToString(), enc);
-        sk.Seed = seed;
-        if (preg is not null) InheritParFlush(sim, sk, preg, q);
     }
 
     /// <summary>
