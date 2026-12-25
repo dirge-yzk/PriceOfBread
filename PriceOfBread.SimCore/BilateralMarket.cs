@@ -4,7 +4,6 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class InternationalMarket
 {
-    internal static long TimeListsTicks, TimeClearTicks;
     internal static long CntIdleSkips;
     [System.NonSerialized] private long[]? _cost;
     internal long[] Cost => _cost ??= new long[CostLedger.Count];
@@ -803,13 +802,11 @@ public sealed partial class InternationalMarket
         long nA1 = 0, a1Tot = A1Index(tr, tc, gc, sc);   // (1144) T1 A-1
         nA1 += a1Tot;
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
-        var swSec = MultiNationSim.TimeOn ? System.Diagnostics.Stopwatch.StartNew() : null;
         for (int gIdx = 0; gIdx < gc; gIdx++)
         {
             int g = gOrder[gIdx];
             var gd = goodById[g];
             bool stapleG = gd is not null && (gd.Tier == GoodTier.Staple || gd.GrainChain);
-            if (swSec is not null) { TimeClearTicks += swSec.ElapsedTicks; swSec.Restart(); }
             _volume[g] = 0;
             if (gd is null || gd.NonTradeable) continue;
 
@@ -862,7 +859,6 @@ public sealed partial class InternationalMarket
             }
             if (buyers.Count == 0) continue;
             buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : nameRank[x.Node].CompareTo(nameRank[y.Node]));   // (1575) S07-053 同上
-            if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); }
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;
             bool lbAuditOn = LbAudit is not null;
@@ -1214,7 +1210,6 @@ public sealed partial class InternationalMarket
                 rev[t] = 0; revX[t] = 0;
             }
         }
-        if (swSec is not null) TimeClearTicks += swSec.ElapsedTicks;
 
         for (int t = 0; t < tc; t++)
         {
