@@ -268,26 +268,87 @@ public class SoldierDeathTests
         Rel(5.0 / f.AgeShare(16, 60) * share + 3.0, Meritocracy.JobIncome(f, s), 1e-12, "兵から見た農民の職");
     }
 
+    static System.Reflection.FieldInfo Held => typeof(Meritocracy).GetField("_seatRegion", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
     [Fact]
-    public void 社会移動の中で組んだ州の単価は次の州へ持ち越さない()
+    public void 社会移動の中で控えた兵の席は次の州へ持ち越さない()
     {
         var (w, _, c, _, _) = SeatBoard(3.0); Law(w, ConscriptionLaw.Volunteer);
         var rs = new List<Region>(); foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0 && Soldier(r).Size > 1e-6 && RecruitWageLaborPriceTests.HandBill(r, c) > 0) rs.Add(r);
         Assert.True(rs.Count >= 2, "前提：兵の居る州が 2 つ以上");
         foreach (var p in rs[1].Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(60.0 * p.Size);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
         PayFull(w, c, Soldier(rs[0]), Soldier(rs[0]).Size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
-        var plain = new[] { Meritocracy.SeatIncome(w, rs[0], Soldier(rs[0]), Farmer(w, rs[0]), c), Meritocracy.SeatIncome(w, rs[1], Soldier(rs[1]), Farmer(w, rs[1]), c) };
-        System.Reflection.FieldInfo Fi(string n) => typeof(Meritocracy).GetField(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        var world = Fi("_seatWorld"); var region = Fi("_seatRegion");
+        double Read(int i) => Meritocracy.SeatIncome(w, rs[i], Soldier(rs[i]), Farmer(w, rs[i]), c);
+        var plain = new[] { Read(0), Read(1) };
         try
         {
-            world.SetValue(null, w); region.SetValue(null, null);   // 社会移動の中の形
-            for (int i = 0; i < 2; i++)
-                for (int k = 0; k < 2; k++) Assert.Equal(plain[i], Meritocracy.SeatIncome(w, rs[i], Soldier(rs[i]), Farmer(w, rs[i]), c));
-            Assert.Same(rs[1], region.GetValue(null));   // 対照：控えを使う道を通った
+            Meritocracy.HoldSeat(w, rs[0], Soldier(rs[0]), c, 1.0);
+            Assert.Equal(plain[0], Read(0)); Assert.Equal(plain[1], Read(1));   // 控えたのは 1 つ目の州だけ＝2 つ目は自分の値
         }
-        finally { world.SetValue(null, null); region.SetValue(null, null); }
+        finally { Held.SetValue(null, null); }
+    }
+
+    [Fact]
+    public void 控えた兵の席の所得は入った志願兵の人数で薄まらない()
+    {
+        foreach (double size in new[] { 0.0, 20.0 })
+        {
+            var (w, r, c, s, f) = SeatBoard(3.0); Law(w, ConscriptionLaw.Volunteer);
+            PayFull(w, c, s, size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
+            double before = Meritocracy.SeatIncome(w, r, s, f, c);
+            try
+            {
+                Meritocracy.HoldSeat(w, r, s, c, 1.0);   // 国の兵は満額を受け取っている＝比 1
+                Rel(before, Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"兵 {size}：控えた直後");
+                s.Size = 1.5 * size + 10.0;   // 稼ぎの欄は動かない（Pop.Blend と同じ）
+                Rel(before, Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"兵 {size}：兵が増えた後");
+            }
+            finally { Held.SetValue(null, null); }
+            Assert.True(Meritocracy.SeatIncome(w, r, s, f, c) < 0.7 * before, "対照：控えないと人数で薄まる盤面");
+        }
+    }
+
+    /// <summary>社会移動を 1 回。農民（先の送り手・稼ぎ 0）と労働者（後の送り手・兵の席の 0.7 倍÷昇格の倍率を稼ぐ）の失業を置き、兵の増えと、労働者から出るはずの人数を返す。</summary>
+    static (double Gain, double WorkerFlow) TwoSenders(bool workersToo, double startShare)
+    {
+        var (w, r, c, s, f) = SeatBoard(0.0); Law(w, ConscriptionLaw.Volunteer);
+        c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0); c.PettyEntryRatePerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
+        Pop? g = null; int gi = -1;
+        for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i] is { IsSoldier: false, Size: > 1 } p && p.ClassId == c.SoldierRecruitClassB && Meritocracy.ClassOf(r, i) == 0) { g = p; gi = i; break; }
+        Assert.True(g is not null && gi > r.Pops.IndexOf(f), "前提：労働者が農民より後の送り手");
+        foreach (var rr in w.Regions) if (rr.SoldierPopIndex >= 0) Soldier(rr).UnemploymentRate = new Share(0);
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            var p = r.Pops[i]; p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
+            if (!p.IsSoldier && Meritocracy.ClassOf(r, i) == 0) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0);
+        }
+        s.Size = 1e-6; double man0 = Military.RegionManpower(r, c), vac = Military.EstablishmentOf(w, c, out double man) * man0 / man;
+        Assert.True(vac > 0.01, $"前提：首都の兵の席 {vac:R}");
+        double size = startShare * vac;
+        const double Pay = 50.0;   // 兵 1 人の先月の手取り（職の選びの温度よりずっと大きい＝ほかの職へは流れない）
+        PayFull(w, c, s, size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
+        s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(Pay * size);
+        if (!(size > 0)) foreach (var rr in w.Regions) if (rr.SoldierPopIndex >= 0) Soldier(rr).EarnedPerMonth = new MoneyPerMonth(30.0 * Soldier(rr).EarnedPerMonth.Value);   // 兵 0 の州は国の受け取りの比（30）で読む
+        double seat = Meritocracy.SeatIncome(w, r, s, g!, c);
+        g!.EarnedPerMonth = g.LastEarnedPerMonth = new MoneyPerMonth(0.7 * seat / c.PromotionPremium * g.Size);
+        double flow = 0.3 * vac;
+        double uf = flow / (c.JobSearchRatePerQuarter.Value * f.Size), ug = flow / (c.JobSearchRatePerQuarter.Value * g.Size);
+        Assert.True(uf < 1 && ug < 1, $"前提：失業の比 {uf:R}・{ug:R}");
+        f.UnemploymentEma = new Share(uf); if (workersToo) g.UnemploymentEma = new Share(ug);
+        double s0 = s.Size;
         Meritocracy.Step(w, c);
-        Assert.Null(region.GetValue(null)); Assert.Null(world.GetValue(null));
+        Assert.Null(Held.GetValue(null));   // 席の空いた州を控えた後も、終わりで外れている
+        return (s.Size - s0, flow);
+    }
+
+    [Fact]
+    public void 先の送り手が兵になっても後の送り手は同じ席を見る()
+    {
+        foreach (double start in new[] { 0.05, 0.0 })   // 兵が席の 5% の州と、兵 0 の州
+        {
+            var one = TwoSenders(false, start); var two = TwoSenders(true, start);
+            Assert.True(one.Gain > 0.2 * one.WorkerFlow, $"前提：先の送り手だけで兵が大きく増える（{one.Gain:R}）");
+            Rel(two.WorkerFlow, two.Gain - one.Gain, 1e-6, $"席の {start:P0} から始めた時に後の送り手から入った兵");
+        }
     }
 }

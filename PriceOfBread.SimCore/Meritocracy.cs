@@ -9,13 +9,13 @@ public static class Meritocracy
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[7];   // (2189) 州の処理の頭の x（targets の順・[tn]＝商人・[tn+1]＝職人）。昇格・小商い・中流の出が同じ値を読む
         bool fallReform = c.FallAnchorReform > 0;
-        var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の SeatPrice には使わない＝移動の後は POP が変わる）
+        var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0;
         bool ins = Instruments.On;
-        _seatWorld = w; _seatRegion = null; _seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
+        _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
@@ -73,6 +73,7 @@ public static class Meritocracy
                     RouteViaPool(r, w, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
+                if (soldierVac > Eps) HoldSeat(w, r, soldierPop, c, seatPayRate);   // 入った志願兵の人数で席の所得が薄まらないよう、人を入れる前に 1 度だけ読む（昇格の x と同じ）
             }
             double soldierVac0 = soldierVac;
             if (ins && soldierPop is not null) Instruments.SoldierVacEnter(w, r, soldierPop, soldierVac0);
@@ -221,7 +222,7 @@ public static class Meritocracy
         }
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
         if (ins) Instruments.ClsEnd();
-        _seatWorld = null; _seatRegion = null;
+        _seatRegion = null;
     }
 
     internal static int ClassOf(Region r, int i)
@@ -358,26 +359,31 @@ public static class Meritocracy
     /// 満額が 0 の州は受け取りの全部に掛ける。幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
     internal static double SeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
-        SeatPrice(w, r, c, out double full, out double work);
-        double pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * (ReferenceEquals(_seatWorld, w) ? _seatPayRate : SeatPayRate(w, c));
-        return pay * (1.0 - (full > 0 ? work / full : 1.0) * (1.0 - WorkerShare(src)));
+        double pay, workShare;
+        if (ReferenceEquals(_seatRegion, r)) { pay = _seatPay; workShare = _seatWorkShare; }
+        else SeatQuote(w, r, t, c, null, out pay, out workShare);
+        return pay * (1.0 - workShare * (1.0 - WorkerShare(src)));
     }
 
-    /// <summary>州の兵 1 人の満額 <paramref name="full"/> と、そのうち働き手 1 人あたりで数えた分 <paramref name="work"/>。社会移動の中では州ごとに 1 回だけ組む（送り手の層ごとに作り手を走査しない）。
+    /// <summary>州の兵 1 人の受け取り <paramref name="pay"/> と、満額のうち働き手 1 人あたりで数えた分の比 <paramref name="workShare"/>（送り手に依らない部分）。<paramref name="payRate"/>＝組み済みの <see cref="SeatPayRate"/>（null＝要る時に組む）。
     /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す。</summary>
-    private static void SeatPrice(World w, Region r, Coefficients c, out double full, out double work)
+    private static void SeatQuote(World w, Region r, Pop t, Coefficients c, double? payRate, out double pay, out double workShare)
     {
-        if (ReferenceEquals(_seatRegion, r)) { full = _seatFull; work = _seatWork; return; }
         Military.RecruitWages(r, c, out double regular, out double kept, out double cash);
-        full = SeatUnit(w, c, regular, kept, cash);
-        work = SeatUnit(w, c, cash, 0.0, cash);
-        if (ReferenceEquals(_seatWorld, w)) { _seatRegion = r; _seatFull = full; _seatWork = work; }
+        double full = SeatUnit(w, c, regular, kept, cash), work = SeatUnit(w, c, cash, 0.0, cash);
+        pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * (payRate ?? SeatPayRate(w, c));
+        workShare = full > 0 ? work / full : 1.0;
     }
 
-    [ThreadStatic] private static World? _seatWorld;   // Step の中だけ：SeatPayRate を州ごとに組み直さない（Step の頭で組み、終わりで外す＝持ち越さない）
-    [ThreadStatic] private static double _seatPayRate;
-    [ThreadStatic] private static Region? _seatRegion;   // Step の中だけ：いま組んである州（SeatPrice）
-    [ThreadStatic] private static double _seatFull, _seatWork;
+    /// <summary>社会移動の州の処理の頭で、人を入れる前の兵の席を 1 度だけ読んで控える。Pop.Blend は稼ぎの欄を運ばない＝入れた後に数えると、先に入った志願兵の人数で 1 人の受け取りが薄まり、後の送り手ほど安い席を見る。</summary>
+    internal static void HoldSeat(World w, Region r, Pop t, Coefficients c, double payRate)
+    {
+        SeatQuote(w, r, t, c, payRate, out _seatPay, out _seatWorkShare);
+        _seatRegion = r;
+    }
+
+    [ThreadStatic] private static Region? _seatRegion;   // Step の中だけ：兵の席を控えた州（Step の頭と終わりで外す＝持ち越さない）
+    [ThreadStatic] private static double _seatPay, _seatWorkShare;
 
     /// <summary>(2199) 州の兵 1 人の受け取りの満額＝基本の単価＋t×代金の単価。t＝幹部の給与の充足×割合（Simulation の月の決算の trainShare と同じ値）。
     /// 幹部の給与に食の分は入らない＝食の値が違う州の間でも、受け取り÷満額 が国で 1 つの比になる（基本の充足が 1 を割る月は器の残りが 0 で t も 0）。</summary>
