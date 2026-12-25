@@ -118,9 +118,9 @@ public partial class GameViewModel
         foreach (var p in powers) if (p.Nation is not null) curIds.Add(p.Id);
         if (_prevPowerIds != null)
             foreach (var p in powers)
-                if (p.Nation is { } nw && !_prevPowerIds.Contains(p.Id))
+                if (p.Nation is not null && !_prevPowerIds.Contains(p.Id))
                 {
-                    QueueNewsText(Page.DiplomacyWar, $"{p.Name}が独立して建国された", NewsGold, nw.Latitude, nw.Longitude, false); Annal(Page.DiplomacyWar, $"{p.Name}が独立して建国");
+                    // B61：国が生まれる口は 2 つ（MultiNationSim.cs:259・:283）で、どちらも直後に内戦の記録を残す＝年表は外交の記録の行、年代記は下の内戦の始まりの行が出す（ここで〈独立して建国〉と書くと、政体をめぐる内戦の反乱側まで独立と書き、2 行・3 行に重なった）。
                     // ★内戦の陣営選択（P8・2026-09-06）：自国を親とする内戦タグの戦争の相手＝自国から立った反乱国家。ここは待ちに置くだけ＝窓は DetectDiplomacyPopups が出す。
                     if (!Spectating && SideChoiceWar() is null && _sim.Diplomacy.Wars.Exists(w2 => w2.CivilWarParent == Me && (w2.A == p || w2.B == p))) _sideChoiceRebelId = p.Id;   // 観戦では陣営を選ばない（選ぶ主体が居ない）
                 }
@@ -158,7 +158,7 @@ public partial class GameViewModel
                     {
                         bool mineCw = cwp.Nation == _player;
                         CountNews("内戦の始まり", false);   // 年表へは流さない（外交ログの内戦の始まりと同じ出来事が 2 行になるため）＝年代記は残す
-                        Annal(Page.DiplomacyWar, $"{cwp.Name}で内戦が起き、{reb.Name}が立った");
+                        Annal(Page.DiplomacyWar, war.CivilWarSecession ? $"{reb.Name}が{cwp.Name}から独立を宣言した" : $"{cwp.Name}で内戦が起き、{reb.Name}が立った");   // B61：分離独立と政体の内戦で書き分ける（政体の内戦に〈独立〉の字を使わない）
                     }
                 }
             foreach (var k in _prevCivilWarKeys)
@@ -256,6 +256,7 @@ public partial class GameViewModel
         var warNow = new System.Collections.Generic.Dictionary<(long, long), string>();
         foreach (var war in _sim.Diplomacy.Wars)
         {
+            if (war.CivilWarParent is not null) continue;   // B61：内戦は上の内戦の始まりと決着の行が持つ＝開戦と講和の行を重ねない
             var k = war.A.Id < war.B.Id ? (war.A.Id, war.B.Id) : (war.B.Id, war.A.Id);
             warNow[k] = $"{war.A.Name}と{war.B.Name}";
             if (_prevWars != null && !_prevWars.ContainsKey(k)) Annal(Page.DiplomacyWar, $"{warNow[k]}が開戦");

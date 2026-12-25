@@ -14,7 +14,7 @@ public static class NewsKinds
     private static readonly (string Needle, string Kind, Scope Scope)[] Table =
     [
         // ---- 消す物（年表に流さない）----
-        ("（革命の成就）", "内戦の決着（四半期の末の再統合の行と重なる）", Scope.Drop),
+        ("（革命の成就", "内戦の決着（四半期の末の再統合の行と重なる）", Scope.Drop),
         ("内戦を鎮め、", "内戦の決着（四半期の末の再統合の行と重なる）", Scope.Drop),
         ("で蜂起が起き、内戦になった", "蜂起の始まり（内戦の始まりの行と重なる）", Scope.Drop),
         ("に拠って内戦を始めた", "蜂起の始まり（内戦の始まりの行と重なる）", Scope.Drop),

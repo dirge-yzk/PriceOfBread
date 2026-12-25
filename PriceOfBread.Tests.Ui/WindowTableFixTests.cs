@@ -8,8 +8,14 @@ using PriceOfBread.SimCore;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2279) c354wn 画面の窓と年表の誤り 10 件の番人。実際の GameViewModel を作って確かめる（タイマーは動かさず Shutdown で止める・画面は出さない）。期待は手の数か盤で作る。</summary>
-public class WindowTableFixTests
+[Collection("LayoutStore")]   // 窓の開閉は配置を保存する＝保存先を一時の場所へ向け、同じ集まりの試験と同時に走らせない（作者の本物の配置を書かない）
+public class WindowTableFixTests : IDisposable
 {
+    private readonly string? _oldPath = LayoutStore.PathOverride;
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pob_wn_layout_" + Guid.NewGuid().ToString("N"));
+    public WindowTableFixTests() { LayoutStore.PathOverride = Path.Combine(_dir, "配置.json"); }
+    public void Dispose() { LayoutStore.PathOverride = _oldPath; try { Directory.Delete(_dir, true); } catch { } }
+
     private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance;
 
     private static (MultiNationSim Sim, GameViewModel Vm, World W, Power Me, World Fw) Board()
@@ -153,6 +159,74 @@ public class WindowTableFixTests
             RefreshAll(vm);
             Assert.Equal(30.0, Get<double>(vm, "_eduMonthly"));                       // 90÷3
             Assert.Equal(10.0, Get<double>(vm, "_stateMonopMonthly"));                // 30÷3
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    // ---- B61・B58：政体をめぐる内戦の反乱側が〈独立して建国された〉と出る・革命で終わった内戦の行が二重に出る ----
+    private static (MultiNationSim Sim, GameViewModel Vm, Power Me, Power Reb) Board3()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 2279UL, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var uk = sim.Nations.First(n => Instruments.NameOf(n.World) == "イギリス");
+        typeof(MultiNationSim).GetMethod("SpawnNation", NP)!.Invoke(sim, [uk, new List<Region> { uk.World.Regions[^1] }, null]);
+        var me = sim.Nations[0].World.SelfPower!; me.IsPlayer = true;
+        foreach (var p in sim.Diplomacy.Powers) if (p != me) sim.Diplomacy.SeedTension(me, p, 0);
+        return (sim, new GameViewModel(sim, 0), me, sim.Nations[^1].World.SelfPower!);
+    }
+
+    private static List<string> CivilAnnals(GameViewModel vm, Power reb) =>
+        Get<List<AnnalRow>>(vm, "_annals").Select(a => a.Text).Where(t => t.Contains(reb.Name) || t.Contains("内戦") || t.Contains("開戦") || t.Contains("講和")).ToList();
+
+    private static List<string> RunCivilWar(bool secession)
+    {
+        var (sim, vm, me, reb) = Board3();
+        try
+        {
+            Call(vm, "DetectEvents");                                                  // 前回値の基準化
+            Get<HashSet<long>>(vm, "_prevPowerIds").Remove(reb.Id);                    // この四半期に反乱国が生まれた
+            var war = new War { A = me, B = reb, CivilWarParent = me, CivilWarSecession = secession };
+            sim.Diplomacy.Wars.Add(war);
+            Call(vm, "DetectEvents");
+            sim.Diplomacy.Wars.Remove(war);                                           // 次の四半期に終わる
+            Call(vm, "DetectEvents");
+            return CivilAnnals(vm, reb);
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Fact]
+    public void B61_RegimeCivilWar_AnnalsHaveOneStartAndOneEnd_WithoutTheWordIndependence()
+    {
+        var a = RunCivilWar(secession: false);
+        Assert.Equal(2, a.Count);
+        Assert.Contains(a, t => t.Contains("で内戦が起き、") && t.Contains("が立った"));
+        Assert.Contains(a, t => t.EndsWith("内戦が決着した"));
+        Assert.DoesNotContain(a, t => t.Contains("独立"));
+        Assert.DoesNotContain(a, t => t.Contains("開戦") || t.Contains("講和"));
+    }
+
+    [Fact]
+    public void B61_Secession_AnnalsHaveOneStartAndOneEnd()
+    {
+        var a = RunCivilWar(secession: true);
+        Assert.Equal(2, a.Count);
+        Assert.Contains(a, t => t.Contains("から独立を宣言した"));
+        Assert.Contains(a, t => t.EndsWith("内戦が決着した"));
+        Assert.DoesNotContain(a, t => t.Contains("独立して建国") || t.Contains("開戦") || t.Contains("講和"));
+    }
+
+    [Fact]
+    public void B58_RevolutionWonLine_FromTheEventRecordForm_IsDroppedFromTheTimeline()
+    {
+        var (_, vm, me, reb) = Board3();
+        try
+        {
+            string won = EventRecord.Make(EventForm.RevolutionWon, 1800, [EventRef.Actor(reb), EventRef.Target(me)], []).Text;
+            Assert.Contains("（革命の成就", won);
+            Assert.Equal(NewsKinds.Scope.Drop, NewsKinds.Classify(won).Scope);          // 四半期の末の再統合の行と重なるので出さない（旧は閉じ括弧つきの語で当たらず二重）
+            string began = EventRecord.Make(EventForm.CivilWarBegan, 1800, [EventRef.Actor(reb), EventRef.Target(me)], []).Text;
+            Assert.Equal(NewsKinds.Scope.World, NewsKinds.Classify(began).Scope);       // 始まりの行は年表に 1 行
+            Assert.DoesNotContain("独立", began);
         }
         finally { vm.Shutdown(); }
     }
