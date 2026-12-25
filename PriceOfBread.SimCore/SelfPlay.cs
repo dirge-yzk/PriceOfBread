@@ -863,7 +863,7 @@ public sealed class UtilityAgent : INationAgent
 
     private static void TryBuildFacility(World w)
     {
-        if (w.SelfPower is null) return;
+        if (w.SelfPower is null || w.WarmupFrozen) return;   // 助走は注文を書けない（SetStateTarget）＝選びの計算もしない
         if (!(w.FiscalFundingRatio.Value >= 1)) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: true); return; }
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;

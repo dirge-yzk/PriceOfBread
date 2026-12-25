@@ -700,7 +700,7 @@ public sealed class MultiNationSim
             StepDiscoveries(evaluate: !_calendarFrozen);   // ★段2A：発見（伝わりの接触＝この四半期の取引と技師の移動→国ごとに点数を求めて100に届いた行を解禁）。助走は記帳を捨てるだけ
             CapitalMarket.Step(Nations, _coef); ProbeDiff("国際金融");   // 国際金融（第3b段）：民間外資が高収益国へ流れ工業化を支え、配当を送り、危機で逃避・伝染
             if (!DiplomacyFrozen) StepEpidemicTransmission();          // 疫病の国家間伝播（年次）：感染国から近接＋交易接触で未感染国へ飛び火（コレラの世界的流行）
-            StepWeatherBands();                                         // 緯度帯天候（年次）：同じ気候帯の国を一緒に豊凶させる（欧州一帯の干ばつ/冷夏）。自然現象＝外交凍結中も走る
+            StepWeatherBands();                                         // 緯度帯天候（年次）：同じ気候帯の国を一緒に豊凶させる（欧州一帯の干ばつ/冷夏）。助走は中で帰る（国ごとの豊凶と同じ）
             // (1743) 外圧を毎四半期 0 にする輪（港の有無の走査を含む）は欄ごと消した（作者 12-09）。〔履歴 MultiNationSim.cs#85〕
             //
             //
@@ -1126,7 +1126,7 @@ public sealed class MultiNationSim
     private void StepWeatherBands()
     {
         int year = Nations.Count > 0 ? Nations[0].World.Year : 0;
-        if (year == _lastWeatherYear) return;   // 年が変わった四半期に1回
+        if (_calendarFrozen || year == _lastWeatherYear) return;   // 年が変わった四半期に1回。助走は年を控えずに帰る＝1783 年の目は最初の本番の四半期末に引く（引く順と回数は変わらない）
         _lastWeatherYear = year;
         var bandFactor = new System.Collections.Generic.Dictionary<int, double>();
         foreach (var n in Nations)
