@@ -19,8 +19,10 @@ public class FoodFirstTests
 
     sealed class Board
     {
-        public World W = null!; public Region R = null!; public Producer P = null!; public int Fi; public double[] InPx = [];
+        public World W = null!; public Region R = null!; public Producer P = null!; public int Fi, Oi; public double[] InPx = [];
         public Pop Farmer => R.Pops[Fi];
+        /// <summary>革製品の作り手の持ち主（既定は農民）。</summary>
+        public Pop Owner => R.Pops[Oi];
         public void Run() => EconomyStep.Run(R, W.Coef, 1.0, W.Bank, W);
         /// <summary>注文の額（手の式・作りたい量は月の後の値＝月の中で 1 度だけ決まる）。</summary>
         public double Order() { double q = 0; for (int i = 0; i < P.Inputs.Count; i++) q += W.Coef.ReignitionDemandFrac.Value * P.DesiredOutput * P.Inputs[i].QtyPerOutput * InPx[i]; return q; }
@@ -37,7 +39,8 @@ public class FoodFirstTests
     /// <param name="inputStock">革製品の投入の在庫（作り手は消してある）。</param>
     /// <param name="foodStock">食の 8 財の在庫。0 なら食の作り手も消す。</param>
     /// <param name="lone">投入を持つほかの作り手を消す（作り手の数を数える試験だけ）。</param>
-    static Board New(double savings, double inputStock, double foodStock = 1e9, double foodPx = Px, bool lone = false)
+    /// <param name="owner">革製品の作り手と、貯蓄 <paramref name="savings"/> を持つ層。</param>
+    static Board New(double savings, double inputStock, double foodStock = 1e9, double foodPx = Px, bool lone = false, string owner = "農民")
     {
         var w = new Simulation(NationConfig.France().ToScenario(41), new NullAgent()).World;
         var r = w.Region;
@@ -47,14 +50,16 @@ public class FoodFirstTests
         var mine = r.Producers.First(p => p.OwnerPopIndex == fi && p.Inputs.Count > 1 && Catalog.Goods[p.GoodId].Name == "革製品");
         var mat = mine.Inputs.Select(i => i.GoodId).Where(g => Catalog.Goods[g].Name != "農業労働力").ToHashSet();
         r.Producers.RemoveAll(p => !ReferenceEquals(p, mine) && ((lone && p.Inputs.Count > 0) || mat.Contains(p.GoodId) || (foodStock == 0 && Foods.Contains(p.GoodId))));
-        foreach (var p in r.Producers) if (p.OwnerPopIndex == fi && !ReferenceEquals(p, mine)) p.OwnerPopIndex = 0;
+        int oi = r.Pops.FindIndex(p => p.ClassName == owner); Assert.True(oi > 0, $"前提：{owner} が居る");
+        foreach (var p in r.Producers) if ((p.OwnerPopIndex == fi || p.OwnerPopIndex == oi) && !ReferenceEquals(p, mine)) p.OwnerPopIndex = 0;
+        mine.OwnerPopIndex = oi;
         foreach (var id in Foods) { r.Markets[id].Price = foodPx; r.Markets[id].Stock = foodStock; r.Markets[id].TargetStock = 100; }
         foreach (var id in mat) r.Markets[id].Stock = inputStock;
         mine.Output = 0; mine.LastInputFill = 0; mine.DesiredOutput = 50;
         double mc = EconomyStep.MineralSelfCost(mine, r, w.Coef, w) + EconomyStep.InputCostPerUnit(mine, r, r, w.Coef);
         r.Markets[mine.GoodId].Price = 3 * mc;
-        r.Pops[fi].SetSavings(savings);
-        return new Board { W = w, R = r, P = mine, Fi = fi, InPx = mine.Inputs.Select(i => r.Markets[i.GoodId].Price).ToArray() };
+        r.Pops[oi].SetSavings(savings);
+        return new Board { W = w, R = r, P = mine, Fi = fi, Oi = oi, InPx = mine.Inputs.Select(i => r.Markets[i.GoodId].Price).ToArray() };
     }
 
     /// <summary>同じ盤を 1 か月回して、農民の食の代金と注文の額（手の式）を先に知る。割合を上げて、注文を食の代金の <paramref name="over"/> 倍に合わせる。</summary>
@@ -164,6 +169,33 @@ public class FoodFirstTests
         var b = Make(0.5 * ord, frac, 0, foodStock: 0); b.Run();
         Assert.True(b.Market(b.Farmer) > 0, "前提：市場で買う必要は在る");
         Near(ord, b.Order()); Near(0.5, b.Taken());
+    }
+
+    /// <summary>値の違う食の盤：一番安い野菜 0.25 は州の必要の 4 割だけ、パン 1.0 は十分に在る（ほかの食は 0・食の作り手も居ない）。残す代金の単価＝0.4×0.25＋0.6×1.0＝0.7（手の式）で、最安の 0.25 でも最も高い 1.0 でもない。
+    /// 持ち主が農民でも、自分の畑を持たない職人・資本家でも、同じ式。食べた量は見ない（取った比だけ）。</summary>
+    [Theory, InlineData("農民"), InlineData("職人"), InlineData("資本家")]
+    public void 残す代金の単価は安い順に詰めた平均_どの持ち主も同じ式(string owner)
+    {
+        const double cheap = 0.25, dear = 1.0, share = 0.4, unit = share * cheap + (1 - share) * dear;
+        Board Mixed(double savings, double need)
+        {
+            var b = New(savings, 0, foodStock: 0, owner: owner);
+            void Put(int id, double px, double q) { b.R.Markets[id].Price = px; b.R.Markets[id].Stock = q / (1.0 - Catalog.Goods[id].WearRatePerMonth); }   // 月の頭に傷む分を足して置く
+            foreach (var id in Foods) b.R.Markets[id].Price = 5.0;
+            Put(Catalog.VegetableId, cheap, share * need); Put(Catalog.BreadId, dear, 1e9);
+            return b;
+        }
+        var probe = Mixed(1e9, 1); probe.Run();   // 州の市場の必要・持ち主の必要・注文の額を先に知る
+        double all = probe.R.Pops.Sum(probe.Market), bill = probe.Market(probe.Owner) * unit, ord = probe.Order();
+        Assert.True(bill > 0 && ord > 0, $"前提：代金 {bill:R}・注文 {ord:R}");
+        double k = 4 * bill / ord; ord *= k;
+        double before = bill + 0.5 * ord;   // 注文の前の予算
+        if (probe.Oi == probe.R.InvestorPopIndex) before /= 1.0 - probe.W.Coef.IndInvestmentFrac.Value;   // 投資家の層は、投資の枠が先に予算から除かれる
+        var b = Mixed(before, all); b.W.Coef.ReignitionDemandFrac = new(b.W.Coef.ReignitionDemandFrac.Value * k);
+        b.Run();
+        Near(all, b.R.Pops.Sum(b.Market)); Near(ord, b.Order());
+        Assert.Equal(owner == "農民", b.Owner.SubsistenceShare > 0);
+        Near(0.5, b.Taken());
     }
 
     // ───── 計器（f2_s の右端の列）─────
