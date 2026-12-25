@@ -212,7 +212,7 @@ public class WriterRatchetTests
     [Theory]
     [InlineData("Pop.Distribute(", "World.cs", 1)]         // 移し方の1本（World.Transfer）の受け手の按分だけ
     [InlineData("Pop.Take(", "World.cs", 1)]               // 移し方の1本の払い手の引き落としだけ
-    [InlineData("Pop.Carry(", "MultiNationSim.cs", 1)]     // 国境をまたぐ人の運搬の1本（MoveAbroad）だけ
+    [InlineData("Pop.Carry(", "MultiNationSim.cs・Estate.cs", 1)]   // 国境をまたぐ人の運搬の1本（MoveAbroad）と、★2026-12-25（＝宣言・台帳 A179）死んだ兵の遺産を募集元へ渡す1本（Estate.PassOn・出し手と受け手の両側を1回で書く）
     [InlineData(".SettleMonth(", "EconomyStep.cs", 1)]     // 月末の精算（貯蓄 += 所得 − 支払い＝Pop の中の1本）
     [InlineData(".Rebase(", "Territory.cs", 1)]            // 割譲の通貨の付け替え（換算の台帳と対）
     [InlineData(".SetTreasuryRaw(", "Simulation.cs", 1)]   // 初期国庫（フローでない）
@@ -231,8 +231,9 @@ public class WriterRatchetTests
                     if (code.Contains(call, StringComparison.Ordinal)) sites.Add(Path.GetFileName(f));
                 }
             }
-        Assert.True(sites.All(x => x == file), $"{call} を {file} の外から呼んでいる（{string.Join("・", sites.Where(x => x != file))}）＝台帳なしの片側の記帳の口");
-        Assert.True(sites.Count <= baseline, $"{call} の呼び手が {sites.Count} か所（宣言 {baseline}）＝増えている");
+        var files = file.Split('・');   // 宣言したファイルの並び（数はファイルごと）
+        Assert.True(sites.All(x => files.Contains(x)), $"{call} を {file} の外から呼んでいる（{string.Join("・", sites.Where(x => !files.Contains(x)))}）＝台帳なしの片側の記帳の口");
+        foreach (var f in files) Assert.True(sites.Count(x => x == f) <= baseline, $"{call} の {f} の呼び手が {sites.Count(x => x == f)} か所（宣言 {baseline}）＝増えている");
     }
 
     // ★2026-09-30（作者裁定「計算量の予算」＝推奨で採択）：**計算量の番人**＝1種（seed 1）・40四半期（助走を含む＝バッチと同じ道
@@ -673,7 +674,8 @@ public class WriterRatchetTests
     // （合流 (2202) で注へ）[InlineData(CostLedger.HouseholdReserveItems, 390683L)]   // (2198) 移住の式から不満度と犯罪を消した木（事前登録 m2198 [9]）の 1 種 40 四半期の軌道の動き・★(749)・処理の形は同じ・新しい計数の処理は無い・381,683→390,683（+2.4%）
     [InlineData(CostLedger.ProduceAtClearingScans, 7084236L)]   // (2213) c341sb 教師と聖職者の教育の行を並べた線の木の 1 種 40 四半期の実測 6,903,052→7,084,236（+2.6%・★(749) 軌道の件数の写し・州ごとに教育の行が 1 つ増えた分・新しい計数の処理は無い・合流が合わせた木で取り直す）
     // （(2213) で注へ）[InlineData(CostLedger.ProduceAtClearingScans, 6903052L)]   // (2061) c303lb 線 B の木の 1 種 40 四半期の実測・新しい行（単価は盤 6 の内訳の最小）・★(749) 軌道の件数の写し（事前登録の追記で宣言）   // (1986) c285cl 新しい行＝周で見た作り手（同上・参考）
-    [InlineData(CostLedger.TransportBuyScans, 87010L)]   // (2261) 合流（波350）の同じ木の実測 85,182→87,010（+2.1%・fm だけ・bb だけの木はどちらも許し +2% の内）・結果の後の取り直し・★(749) 軌道の件数の写し・新しい計数の処理は無い・計算量の改善としては宣言しない
+    [InlineData(CostLedger.TransportBuyScans, 88862L)]   // 枝 fx/soldierestate（台帳 A179・死んだ兵の遺産を募集元へ渡す）の木の 1 種 40 四半期の実測 87,010→88,862（+2.1%）・結果の後の取り直し・★(749) 軌道の件数の写し・新しい計数の処理は無い・合流が合わせた木で取り直す
+    // （A179 で注へ）[InlineData(CostLedger.TransportBuyScans, 87010L)]   // (2261) 合流（波350）の同じ木の実測 85,182→87,010（+2.1%・fm だけ・bb だけの木はどちらも許し +2% の内）・結果の後の取り直し・★(749) 軌道の件数の写し・新しい計数の処理は無い・計算量の改善としては宣言しない
     // （合流 (2261) で注へ）[InlineData(CostLedger.TransportBuyScans, 85182L)]   // (2192) dm と dr を合わせた木 bfc69f8a0 の軌道の動き・★(749)・処理の形は同じ・新しい計数の処理は無い・基点 90,540 から −5.9%・78,996→85,182（+7.8%）
     [InlineData(CostLedger.ParticipationPops, 297359L)]   // ★(1283) c132fg 旗 FamineGateReturnsRural 1 の木 7a8babcdd の 1 種 40 四半期の実測 291450→297359（★(749) 軌道の件数を写しただけの番人）。旧の注：1種40四半期の実測（合わせた木）
     // ★2026-10-02 表の更新（(170) 厭戦の基礎を動員の負担へ〔外部レビュー Q10〕＝軌道が動いた分の宣言・新しい計数の処理は無い

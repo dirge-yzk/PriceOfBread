@@ -880,7 +880,7 @@ public sealed class World
     }
 
     /// <summary>1地域に疫病の死亡スパイクを与える（TriggerEpidemic の共通処理を切り出し・人14 の二次伝播で再利用）。
-    /// 致死率＝基礎×(1−衛生整備0.7×実衛生財の充足)×jitter×scale。savings不変（金は保存）・戻り値＝死者数。EpidemicVulnConcentration の脆弱層集中もここで処理。</summary>
+    /// 致死率＝基礎×(1−衛生整備0.7×実衛生財の充足)×jitter×scale。死者の貯蓄には相続税が掛かる（Estate.Settle）・残りは同じ層に残る・戻り値＝死者数。EpidemicVulnConcentration の脆弱層集中もここで処理。</summary>
     internal double ApplyEpidemicDeaths(Region wr, Coefficients c, double jitter, double scale)
     {
         // sanitDev〔履歴 World.cs#177〕
@@ -898,7 +898,9 @@ public sealed class World
             double ageW = 0; for (int k = 0; k < aw.Length; k++) ageW += p.Ages[k] * aw[k];
             wts.Add(p.Size * (1.0 + c.EpidemicVulnConcentration * (1.0 - p.FoodFill)) * ageW);
         }
-        return KillPops(pops, wts, totalD, violent: false, aw);
+        var s0 = pops.ConvertAll(p => p.Size); double dead = KillPops(pops, wts, totalD, violent: false, aw);
+        Estate.Settle(this, Estate.Since(pops.ConvertAll(_ => wr), pops, s0));
+        return dead;
     }
 
     /// <summary>
@@ -978,7 +980,7 @@ public sealed class World
     }
 
     /// <summary>疫病の流行を起こす（内部発生・他国からの伝播の共通処理）：都市の人口に比例して選んだ州に死亡スパイク（都市の POP だけ）＋感染窓を立てる。
-    /// 致死率＝基礎×(1−衛生整備0.7×実衛生財の充足)×jitter。savings不変（金は保存）・PopulationDeltaで人口台帳追跡（回復可能）。B-4。</summary>
+    /// 致死率＝基礎×(1−衛生整備0.7×実衛生財の充足)×jitter。死者の貯蓄には相続税が掛かる・PopulationDeltaで人口台帳追跡（回復可能）。B-4。</summary>
     public bool TriggerEpidemic(Coefficients c, double jitter, bool transmitted = false, DeterministicRng? pickRng = null)
     {
         Region? wr = null; double worstUrban = 0;
@@ -1740,9 +1742,10 @@ public sealed class World
             if (exposed > 1e-9)   // （未防護割合×兵士数）が EpidemicSeverity（既存の疫病致死率）で死ぬ＝疫病と同じ死の記帳の1本（KillPops・段4e J＝人口の台帳・粗死亡の計器）
             {
                 double rate = exposed * Coef.EpidemicSeverity.Value, total = 0;
-                var soldiers = new List<Pop>();
-                foreach (var p in AllPops()) if (p.IsSoldier) { soldiers.Add(p); total += p.Size * rate; }
+                var soldiers = new List<Pop>(); var homes = new List<Region>(); var s0 = new List<double>();
+                foreach (var r in Regions) foreach (var p in r.Pops) if (p.IsSoldier) { soldiers.Add(p); homes.Add(r); s0.Add(p.Size); total += p.Size * rate; }
                 KillPops(soldiers, null, total, violent: false);
+                Estate.Settle(this, Estate.Since(homes, soldiers, s0));
             }
         }
         // 勢力圏の衝突＝近接列強と緊張↑（グレートゲーム）。〔履歴 World.cs#279〕

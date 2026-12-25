@@ -387,6 +387,32 @@ public class ClsflowInstrumentTests
         AssertZero(snap, OtherRouteCols.Concat(Enumerable.Range(Instruments.ClsFallOut, Instruments.ClsForcedWorker - Instruments.ClsFallOut + 1)));
     }
 
+    /// <summary>(台帳 A179) 死んだ兵の遺産の会計の 4 列（兵士の行だけ）。段 0.06・首都の兵の 1 人の貯蓄 50 の盤で、手の数（死者×50・その 0.06・0.94）と、生き残りの差 1e-9 未満。
+    /// 首都のほかの層の列は 0。受け手の居ない州の兵は数えない。突然変異「税を引かずに全額移す」「遺産を渡さない」で赤。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 死んだ兵の遺産の会計は手の数と合う(bool heirs)
+    {
+        var sim = Two(1789UL); var w = sim.Nations[0].World; var r = w.Region; var s = r.Pops[r.SoldierPopIndex];
+        w.Inheritance = InheritanceLaw.Mid; r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0;
+        s.SetSavings(50.0 * s.Size); if (!heirs) foreach (var p in r.Pops) if (!p.IsSoldier) p.Size = 0;
+        double n0 = s.Size, d = 0.1 * n0;
+        Assert.True(n0 > 1, "前提：首都に兵が居る");
+        var snap = WithIns(() =>
+        {
+            Instruments.ClsflowReset(w);
+            w.KillPops([s], null, d, violent: false);
+            Estate.Settle(w, [new Estate.Dead(r, s, n0, n0 - s.Size)]);
+            return Instruments.ClsflowSnapshot(w);
+        })!;
+        double all = heirs ? 50.0 * d : 0.0; int c = s.ClassId;
+        void Eq(double want, int col, string what) => Assert.True(Math.Abs(V(snap, c, col) - want) <= 1e-9 * 50.0 * n0, $"{what}：{V(snap, c, col):R} ≠ 手の値 {want:R}");
+        Eq(all, Instruments.ClsEstDead, "死者の分"); Eq(0.06 * all, Instruments.ClsEstTax, "相続税"); Eq(0.94 * all, Instruments.ClsEstMoved, "移した額");
+        Assert.True(V(snap, c, Instruments.ClsEstGapMax) < 1e-12, $"生き残りの差 {V(snap, c, Instruments.ClsEstGapMax):R}");
+        for (int k = 0; k < NC; k++) if (k != c) for (int col = Instruments.ClsEstDead; col <= Instruments.ClsEstGapMax; col++) Assert.Equal(0.0, V(snap, k, col));
+    }
+
     /// <summary>T11：飢えの死は、その POP の階級の deathsFamineK だけに入る（手の値 2.5）。μ3（DemoFamine の口を外す）で赤。</summary>
     [Fact]
     public void 飢えの死はそのPOPの階級の行に入る()
