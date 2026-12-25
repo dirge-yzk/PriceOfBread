@@ -40,6 +40,19 @@ public class CoreEthnicLabelTests
         Assert.All(big.Pops, p => Assert.Equal(0.0, p.CoreEthnicShare.Value));
     }
 
+    /// <summary>計器 labeltier_s の列 coreEthnicShare＝植民地格も含む全ての州の、人口で重みの中核の割合。手の数：(10×1＋30×0.2＋60×0)÷100＝0.16。札は中核の人で甲 10 対 乙 6、人口では乙。</summary>
+    [Fact]
+    public void I1_計器の中核の割合は全ての州の人口で重みを付ける()
+    {
+        var w = W(R("甲", "子", 10, 1), R("乙", "丑", 30, 0.2, RegionTier.Integrated), R("丙", "寅", 60, 0, RegionTier.Colonial));
+        w.SelfPower = new Power { Name = "甲の国", BaseName = "甲の国" };
+        var h = Instruments.LabelTierHeaderText.Split('\t').Skip(1).ToList();   // quarter は表を書く側が足す
+        var row = Instruments.LabelTierRow(w)!.Split('\t');
+        Assert.Equal(h.Count, row.Length);
+        Assert.Equal("0.16", row[h.IndexOf("coreEthnicShare")]);
+        Assert.Equal(("甲", "乙", "1"), (row[h.IndexOf("newCulture")], row[h.IndexOf("oldCulture")], row[h.IndexOf("changedC")]));
+    }
+
     // ---- 建国と再併合 ----
     private static MultiNationSim Board() => new([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
     private static void Set(Region r, string culture, double core) { r.Culture = culture; foreach (var p in r.Pops) p.CoreEthnicShare = new Share(core); }

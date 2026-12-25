@@ -68,7 +68,7 @@ public sealed class Power
     public double WarExhaustion;  // 戦争疲弊 0..1
     public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
-    public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
+    public string Culture = "", Religion = "";  // 国の主流の文化（中核の人の最も多い札）と宗教（人口の最も多い札）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
     public int FormationTier;     // 変名の段位（Formations.Rules・0=未変名）。満たし続ける間は上の段へだけ進む・(1905) 名乗った名の規則を満たさなくなれば満たす一番上の規則か元の名（0）へ戻る
     // === 1934拡張 #106（外交・戦争UI）===
     public Power? PendingWar;     // プレイヤー最後通牒の待ち（#106）：プレイヤーが絡む開戦が成立寸前のとき、即開戦せずここに相手を積む＝UIが「要求を受け入れる／開戦」を出す。null＝待ちなし。プレイヤー経路のみ＝自己対戦/較正に無影響

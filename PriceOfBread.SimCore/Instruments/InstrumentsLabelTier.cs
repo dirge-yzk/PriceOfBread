@@ -5,12 +5,13 @@ namespace PriceOfBread.SimCore;
 // 計器が自分で数えて並べる。エンジンの関数を呼ばない（Diplomacy.MajorityCultureReligion を呼ばない・州と札と POP の人口を自分で読む）。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）。
 // 列：tierC・tierR＝新の規則が札を選んだ格（H 本国格・C 植民地格・（A 全ての州は旗の焼き込みで出なくなった）・- 空）。changedC・changedR＝新≠旧。
+// coreEthnicShare＝国の全ての州の、人口で重みの中核の割合（首都だけの反乱国の割合は secession_s に出ない＝ここで読む）。
 public static partial class Instruments
 {
     internal const string LabelTierHeaderText = "quarter\tyear\tnation\tcolonyData\ttierOrder\tregions\tcolonialRegions"
         + "\tpowerCulture\tpowerReligion\tpowerCultureEmptyFlag\tpowerReligionEmptyFlag"
         + "\thomeLabelledPopC\thomeLabelledPopR\tcolLabelledPopC\tcolLabelledPopR"
-        + "\toldCulture\toldReligion\tnewCulture\tnewReligion\ttierC\ttierR\tcapCulture\tcapReligion\tchangedC\tchangedR";
+        + "\toldCulture\toldReligion\tnewCulture\tnewReligion\ttierC\ttierR\tcapCulture\tcapReligion\tchangedC\tchangedR\tcoreEthnicShare";
 
     sealed class LtSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, LtSink> LtSinks = new();
@@ -35,13 +36,14 @@ public static partial class Instruments
         if (w.SelfPower is not { } pw || w.Regions.Count == 0) return null;
         var hC = new List<(string, double)>(); var hR = new List<(string, double)>();
         var cC = new List<(string, double)>(); var cR = new List<(string, double)>(); var hK = new List<(string, double)>(); var cK = new List<(string, double)>();
-        double hpC = 0, hpR = 0, cpC = 0, cpR = 0; int nCol = 0;
+        double hpC = 0, hpR = 0, cpC = 0, cpR = 0, allPop = 0, allCore = 0; int nCol = 0;
         foreach (var r in w.Regions)
         {
             bool col = r.Tier == RegionTier.Colonial;
             if (col) nCol++;
             double pop = 0, core = 0; foreach (var p in r.Pops) { pop += p.Size; core += p.Size * p.CoreEthnicShare.Value; }
             if (!(pop > 0)) continue;
+            allPop += pop; allCore += core;
             if (r.Culture.Length > 0) (col ? cK : hK).Add((r.Culture, core));
             if (r.Culture.Length > 0) { if (col) { cC.Add((r.Culture, pop)); cpC += pop; } else { hC.Add((r.Culture, pop)); hpC += pop; } }
             if (r.Religion.Length > 0) { if (col) { cR.Add((r.Religion, pop)); cpR += pop; } else { hR.Add((r.Religion, pop)); hpR += pop; } }
@@ -56,7 +58,7 @@ public static partial class Instruments
         var cap = w.Region;
         return string.Join('\t', F(w.Year), NameOf(w), B(true), B(true), w.Regions.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             nCol.ToString(System.Globalization.CultureInfo.InvariantCulture), pw.Culture, pw.Religion, B(pw.Culture.Length == 0), B(pw.Religion.Length == 0),
-            F(hpC), F(hpR), F(cpC), F(cpR), oldC, oldR, newC, newR, tC, tR, cap.Culture, cap.Religion, B(newC != oldC), B(newR != oldR));
+            F(hpC), F(hpR), F(cpC), F(cpR), oldC, oldR, newC, newR, tC, tR, cap.Culture, cap.Religion, B(newC != oldC), B(newR != oldR), F(allPop > 0 ? allCore / allPop : double.NaN));
     }
 
     /// <summary>四半期の末：全ての国の行を書く。</summary>
