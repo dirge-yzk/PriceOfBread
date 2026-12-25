@@ -1,0 +1,2 @@
+part=H2 rc=0 sec=180 {'Passed': 96, 'NotExecuted': 1}
+
