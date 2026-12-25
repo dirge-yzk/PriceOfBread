@@ -62,6 +62,7 @@ public sealed class NonNegativeBounds : IInvariant
             {
                 Require(m.Price, "価格");
                 Require(m.Stock, "在庫");
+                if (!(m.MerchantShare.Value >= 0 && m.MerchantShare.Value <= 1)) throw new InvariantViolationException($"{Name}：在庫のうち商人の物の割合 {m.MerchantShare.Value} が 0〜1 の外");
             }
         if (double.IsNaN(world.Treasury.Value) || double.IsInfinity(world.Treasury.Value))
             throw new InvariantViolationException($"{Name}：国庫が NaN／∞");
@@ -123,5 +124,25 @@ public sealed class GoodsBalance : IInvariant
                         $"{Name}：在庫 {m.Stock} ≠ 前在庫{m.PrevStock}＋生産{m.LastProduced}＋輸入{m.LastImport}−販売{m.LastSold}−輸出{m.LastExport}");
             }
         }
+    }
+}
+
+/// <summary>在庫の持ち主：月の流れの後、商人の物は作った量からは増えず（前の在庫＋輸入まで）、作り手の物は着いた荷からは増えない（前の在庫＋作った量−売れた量まで）。
+/// 開幕の在庫の置き直し（前の在庫も同じだけ動かす）の直後は、前の在庫が帳の上だけの数で、この式は合わない。ここには見分けて飛ばす式が無い＝月の締めだけが呼ぶ順（前の在庫は月の頭に入れ直される）に頼る。</summary>
+public sealed class StockOwners : IInvariant
+{
+    public string Name => "在庫の持ち主";
+
+    public void Check(World world)
+    {
+        foreach (var r in world.Regions)
+            foreach (var m in r.Markets)
+            {
+                double mer = m.MerchantShare.Value * m.Stock;
+                if (mer > m.PrevStock + m.LastImport + 1e-6)
+                    throw new InvariantViolationException($"{Name}：商人の在庫 {mer} ＞ 前在庫{m.PrevStock}＋輸入{m.LastImport}");
+                if (m.Stock - mer > m.PrevStock + m.LastProduced - m.LastSold + 1e-6)
+                    throw new InvariantViolationException($"{Name}：作り手の在庫 {m.Stock - mer} ＞ 前在庫{m.PrevStock}＋生産{m.LastProduced}−販売{m.LastSold}");
+            }
     }
 }

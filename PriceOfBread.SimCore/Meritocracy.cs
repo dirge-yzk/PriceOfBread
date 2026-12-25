@@ -93,7 +93,7 @@ public static class Meritocracy
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
 
-            if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
+            if (ins) Instruments.MxQuarter(w, r, c, xs[tn], avgPerCap > Eps && from.Size > Eps && AssetPerCap(from) >= avgPerCap); if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
                 && AssetPerCap(from) >= avgPerCap)
             {
                 for (int pi = 0; pi < 2; pi++)

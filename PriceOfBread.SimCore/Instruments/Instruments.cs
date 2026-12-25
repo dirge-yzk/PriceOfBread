@@ -1722,6 +1722,7 @@ public static partial class Instruments
             FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
             LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
             ArtfamFold(sk, seed, w, q);                    // (2250) c348ag artfam_s
+            MxFold(sk, seed, w); MrFold(sk, seed, w);       // mx_s・mr_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
