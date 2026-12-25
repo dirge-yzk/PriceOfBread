@@ -1218,14 +1218,16 @@ public class PolicyPoliticsTests
             // 開幕の国債（仏1783＝world.json の govDebt）を消す＝国債の流れを隔離（2026-09-30 (135)）：連合維持費を撤去した後は、軽税の世界が国債を払えず不履行
             //   （大衆の暴動・信用の凍結）へ・重税の世界は利子を資本家へ払う＝税の差でなく国債の差が充足を動かし、鎖の向きが逆に見えた（充足 0.1068→0.1084）。
             w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
-            sim.Run(warmup);   // 税は入れない（同じ軌道＝2 つの世界はここまで 1 ビットも違わない）
+            // (2277) 給付を断った盤（主張は同じ・税→生活苦→不満度）：救貧法の段が、食を買えない層の足りない分を払うようになった＝重税で減った手持ちを国庫が埋めて、鎖の向きが給付の大きさに隠れる
+            //   （給付の在る盤の不満度の差の合計は −0.0021・貯蓄の差は負のまま）。旧の盤は救貧法の段＝0 円だった。
+            ReliefCut.Quarters(sim, warmup);   // 税は入れない（同じ軌道＝2 つの世界はここまで 1 ビットも違わない）
             w.PollTax = pollTax; w.Policy.PollTaxTarget = pollTax;
             double satAvg = 0, milAvg = 0, paidAvg = 0, savAvg = 0; int k = 0;
             double taxLedger0 = w.TreasuryLedger[(int)TreasuryCat.Tax];   // ★(2154) 払いは実際に移った額（国庫の税の台帳＝World.Transfer が動かした額）で読む
             var milC = new double[64]; var sizeC = new double[64]; var discC = new double[64];   // ★(687) 階級ごとの闘争度×規模と規模（20 四半期の和）＝構成を固定して差を取る材料
             for (int q = 0; q < 20; q++)
             {
-                sim.Run(1);
+                ReliefCut.Quarters(sim, 1);
                 double sat = 0, mil = 0, size = 0, sav = 0;
                 foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
                 satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); savAvg += sav; k++;
@@ -1386,7 +1388,7 @@ public class PolicyPoliticsTests
         foreach (int i in set) World.Transfer((wb, [pb[i]]), (null, null, null), pb[i].Savings.Value * 0.5);
         double budgetB = 0;
         foreach (int i in set) budgetB += pb[i].Savings.Value;
-        for (int d = 0; d < Calendar.DaysPerQuarter / 3; d++) { sa.StepDay(); sb.StepDay(); }
+        ReliefCut.Month(sa); ReliefCut.Month(sb);   // (2277) 給付を断つ＝予算は月初の貯蓄だけ（救貧法の段が、減らした貯蓄の分を国庫から埋めると、支払いが貯蓄を超える）
         double paidA = 0, paidB = 0, metA = 0, metB = 0;
         foreach (int i in set) { paidA += pa[i].PaidPerMonth.Value; paidB += pb[i].PaidPerMonth.Value; metA += pa[i].NeedMet; metB += pb[i].NeedMet; }
         return (set.Count, budgetA, budgetB, paidA, paidB, metA, metB);
