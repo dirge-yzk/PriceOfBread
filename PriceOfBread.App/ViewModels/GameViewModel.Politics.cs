@@ -326,7 +326,7 @@ public partial class GameViewModel
             {
                 double crown = Math.Max(S(Polity.Absolutist), Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
                 if (crown > rep)
-                    Add("王権の圧力", -c.ParliamentPressureRate * (crown - rep) * w.Legitimacy,
+                    Add("王権の圧力", -c.ParliamentPressureRate * (crown - rep) * w.Legitimacy * w.ParliamentControl,   // 本体は議会統制力×(1−率×差×正統性)＝議会統制力に比例して削れる（CrownParliament.Step）
                         $"王権の形の支持 {crown:F2}　代議制の支持 {rep:F2}　正統性 {Fmt.Share(w.Legitimacy)}");
             }
             // ⑤ 軍の圧力（統帥権＝プロイセン憲法紛争1862）＝ArmyPcPressure
@@ -384,8 +384,9 @@ public partial class GameViewModel
                 string display = Factions.DisplayName(f);
                 double strength = Politics.FactionStrength(_player, _player.Coef, f);
                 double militia = Politics.LoyalistMilitia(_player, _player.Coef, f);   // internal（InternalsVisibleTo・読み取り専用）
-                double ratio = strength / Math.Max(1.0, coerce + militia);
-                string tip = $"勢力の強さ {strength:F1}\n治安維持力 {coerce:F1}\n義勇兵 {militia:F1}";
+                double hold = Politics.LocalizedHold(_player, _player.Coef, f.Region, coerce);   // (2280) c354pm 本体の門（CheckFactionRevolt）と同じ＝勢力の州に届く分（人口の割合で薄まる）
+                double ratio = strength / Math.Max(1.0, hold + militia);
+                string tip = $"勢力の強さ {strength:F1}\n治安維持力 {hold:F1}\n義勇兵 {militia:F1}";
                 rows.Add(new FactionRow
                 {
                     Key = display,
