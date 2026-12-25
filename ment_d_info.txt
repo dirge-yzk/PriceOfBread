@@ -1,0 +1,7 @@
+rc=1 sec=689 head=39896fd53224db3f128b126b67880cad55e68135 files=65
+種 16 {'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2214, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 17 {'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2214, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 18 {'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2214, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 19 {'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2214, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 20 {'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2214, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+3.8G	ins
