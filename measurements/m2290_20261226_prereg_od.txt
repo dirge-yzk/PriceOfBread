@@ -1,0 +1,29 @@
+(2290) c356od 事前登録：計器と文字の小物の束（選ばない走りの継承の表・技師の女の割合の定数・海軍費と講和の注・遺産の説明）
+基線 m2286（main の頭 f48d52923）・枝 c356od・key は恒等（SimCore の Instruments と Simulation.cs を変えるのでフルスイートを 1 回回す）
+作業フォルダ：D:/PoB_work/c356od_work（自分で作った物）／worktree D:/PoB_work/wt_c356od
+書いた順：最初のコミットがこの事前登録。項ごとに 1 コミット。
+
+[1] 恒等・予言 0
+  世界の結果は 1 ビットも変わらない。変わるのは計器の書き出し（表を選ばない走りでは inheritintent_s・inheritpar_s を作らない／片方だけ選んだ走りはもう片方を作らない）・注と説明の字・試験の数。
+  全表の走り（選び無し）の 2 つの表は基線の生に在る（D:/PoB_work/keep_2286/base_ins）＝バイト一致を見る。
+
+[2] 消す物と残す物
+  項 1（0 の 362）InstrumentsInheritIntent.cs：InheritIntentTable を〈入口（表ごとに Wants で閉じる・種の番号 sk.Seed は表を選んでいれば先に置く）〉と〈intent の行の書き出し〉に分け、inheritpar_s の書き出し（InheritParFlush）は inheritpar_s を選んだ時だけ。
+    InheritIntentBefore は、選んだ表の分だけ控える（Pending＝intent・Touched＝intent・Open＝par）。選ばない表の分は溜めない。
+    消す：InstrumentsTablesSelectTests.cs:16 の Bypass から inheritintent_s・inheritpar_s（残す：なし＝空の配列）／scripts/instruments/ident/ident.cfg:982 の BYPASS から inheritintent_s・inheritpar_s（habitlg_s は残す）。
+    残す：InheritBorns・InheritSinks（表の関数の中の置き場＝Q の行の bornQuarter と書き出しの印。表を選ばなければ入口で返るので溜まらない）。
+    読み手：inheritintent_s・inheritpar_s を読む物は試験（InheritIntentTests・InstrumentFixes2284Tests・InstrumentHookClosureTests）と台本（c7sw/gate774.py ほか＝生を読むだけ）・ident.cfg の BYPASS・InstrumentsTablesSelectTests。SimCore で書くのは InstrumentsInheritIntent.cs だけ。Runner・App・Display・POB_COEF・SaveGame に名は無い。
+  項 2（恒等）Simulation.cs:765 と :1294 の engineer.SetAdultFemaleShare(0.02) → LaborSupply.EngineerAdultFemaleShare（値 0.02・LaborSupply.cs:26）。同じ行の中の置き換えで行はずれない。:766 の researcher の 0.02 は i-dorm1 の持ち物＝触らない。
+  項 3（注だけ）PlayFacts.cs:270 の注：講和（内戦で要求をのむ時 Politics.ConcedeToFaction）は海軍費の一歩を含めて政治資本を払う（RevoltConcessionSpend × 一歩の数）事と、海軍費は法の段ではなく連続の割合で施行の道に渡らない事を足す。ソースと違えばソースに合わせて報告。
+  項 4（注だけ）docs/history/Simulation.cs.md §312（相続の請求）に〈Estate.Settle へ移した〉の 1 句。§302（国庫へ届く割合）は相続の請求でないので入れない。Estate.cs の Settle の説明に〈同じ決済の中では〉を足す。
+  他の線との重なり：なし（持ち主のファイルの中）。
+
+[3] 足す試験と突然変異・件数の予言
+  足す：InstrumentsTablesSelectTests に S5（選ばない走りで 2 つのファイルが 0 本・Bypass を空にした上で）／InstrumentFixes2284Tests の T2 に〈1 つだけ選んだ走りはもう 1 つの表を作らず、選んだ表は全表の走りとバイト一致〉の Assert。LaborSupply の定数と Simulation の開幕の技師の値が同じ事は既存の LaborBaseTests が見る。
+  突然変異：①入口の閉じを外す→S2/S5 赤 ②両方の表を片方の名で閉じる→片方だけ選んだ走りの赤 ③種の番号を置く行ごと閉じる（par だけの走りで sk.Seed が 0 のまま）→par だけの走りの赤。
+  件数の予言：Tests は S5 を足す（＋1）。Tests.Ui 492・スキップ 5・FullLength 6 のまま。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --tests-delta（足した試験の数）。計器を触るので段 2 の見込み。ident.cfg の BYPASS を直した（habitlg_s のみ残す）。Instruments.cs・[CallerLineNumber] を使う物は触らない＝計器の鍵の行ずれは無い見込み。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）。
