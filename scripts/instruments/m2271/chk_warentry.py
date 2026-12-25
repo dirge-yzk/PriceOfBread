@@ -1,11 +1,11 @@
 # (2271) 腕 Z の宣言 --rewritten-tables warentry_s@この台本：線 fi (2269) が AI の侵略の門〈従属中〉を World.CanInvade へ移した事だけを通す。
 #   python -I -X utf8 chk_warentry.py <基準の warentry_s*.tsv> <腕の warentry_s*.tsv>   ＝ 0 で合格
 # 見る事：①列の違いは r_suzerainOf・sh_suzerainOf が消え r_selfDep・sh_selfDep が在る事だけ ②行の数と（四半期・年・国）の並びが同じ ③基準の消えた 2 列は全て 0
-#   ④従属中の行（腕の r_selfDep が正）は、基準では AI が門の前で戻っていた行（calls 0）＝評価の途中の列だけが違ってよい。侵略できた数 r_ok・実の侵略 allyInvades と影の列（sh_*）は同じ
+#   ④従属中の行（腕の r_selfDep が正）は、基準では AI が門の前で戻っていた行（calls 0）＝評価の途中の列だけが違ってよい（1 回目の突き合わせで tgtRankMissing を足した＝評価ごとの数えの 4 つ目で、calls 0 の行では必ず 0・InstrumentsWar.cs:333）。侵略できた数 r_ok・実の侵略 allyInvades と影の列（sh_*）は同じ
 #   ⑤ほかの行は、残りの全ての列が字まで同じ
 import sys, csv
 b, a = sys.argv[1], sys.argv[2]
-OK = {'calls', 'evals', 'tgtNonMinor', 'r_self', 'rCalls', 'scLessCalls', 'tauPos', 'tauPosWeak', 'newOk', 'oldOk', 'newOnly', 'allyOldOk'}
+OK = {'calls', 'evals', 'tgtNonMinor', 'tgtRankMissing', 'r_self', 'rCalls', 'scLessCalls', 'tauPos', 'tauPosWeak', 'newOk', 'oldOk', 'newOnly', 'allyOldOk'}
 fb, fa = open(b, encoding='utf-8', newline=''), open(a, encoding='utf-8', newline='')
 rb, ra = csv.reader(fb, delimiter='\t'), csv.reader(fa, delimiter='\t')
 hb, ha = next(rb), next(ra); bad = []
