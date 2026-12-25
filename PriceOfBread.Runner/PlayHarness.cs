@@ -564,7 +564,7 @@ internal static class PlayHarness
         foreach (var n in sim.Nations.OrderByDescending(x => x.World.ScoreStanding).Take(10))
         {
             var xw = n.World;
-            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 設備の収益の信号{xw.EquipmentReturnShare(),5:F2} 人口{TotalPop(xw),12:N0}");
+            sb.AppendLine($"  {xw.SelfPower?.Name,-14} 国力{xw.ScoreStanding,8:F1} 工場の稼ぎの信号{xw.FactoryPull(),5:F2} 人口{TotalPop(xw),12:N0}");
         }
 
         sb.AppendLine();

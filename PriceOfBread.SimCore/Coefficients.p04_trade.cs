@@ -35,12 +35,9 @@ public sealed partial class Coefficients
     }
     public double SoeSaleYears = 5.0;             // 国営工場の民間売却価格＝年間利益×これ（資本家の貯蓄が足りないと売れない＝レッセフェール移行のゲート）
     public double CreditRepayableYears = 5.0;     // 与信の上限の〈借り手の返せる額〉＝投資家の年間所得×これ（Credit.Step・A16）
-    public double IndProductivityGain = 1.2;      // AI の信号（World.EquipmentReturnShare）の飽和カーブの初期傾き
-    public double IndProductivityScale = 2.5;     // AI の信号の逓減スケール（工業化度がこれを超えると伸びが鈍る）
     public double ScaleEconomyGain = 0.3;         // 規模ボーナスの最大上乗せ（飽和値。0で無効＝従来）
     public double ScaleEconomyHalf = 1.5;         // 規模ボーナスが半分に達する u（産出/自国需要）
     public double RefrigerationEffect = 0.7;      // 完全な冷蔵で生鮮の腐敗が下がる最大割合（0で無効）
-    public double IndCapitalCost = 0.7;           // AI の信号のハードルの基礎
     public double ConsSteel = 1.0;   // 工場建設が食う束の鋼の量（鋼＋機械＋セメント＋製材）
     public double ConsMachine = 0.15;
     public double ConsCement = 0.4;

@@ -9,10 +9,6 @@ public static class TechEducation
     private const double LiteracyRatePublic = 0.005;
     private const double LiteracyRateCompulsory = 0.007;
 
-    /// <summary>投資の吸収＝平均の識字÷満額の識字（0〜1）。読める人の割合だけで決まり、報道と教育の法は読まない（台帳 A150・(2228)）。読み手は外国の資本（CapitalMarket）だけ。</summary>
-    internal static double AbsorptionOf(World w, Coefficients c)
-        => PoliticalQuantities.Clamp01(PoliticalQuantities.AvgLiteracy(w) / c.EliteForFullTech);
-
     public static void GrowLiteracy(World w, Coefficients c)
     {
         double baseSpeed = w.WarmupFrozen ? 0 : LiteracyRate(w.EducationLaw);

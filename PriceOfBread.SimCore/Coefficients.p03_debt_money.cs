@@ -94,15 +94,14 @@ public sealed partial class Coefficients
     public int CurrencyReformCalmMonths = 24;         // 発動に要る「切下げゼロ」の連続月数＝財政の同時再建（1923年11月だけ成功した差）
     public double ExchangeRateFloor = 0.3;           // レート下限（極端な減価の底＝暴走防止）
     public double ExchangeRateCeil = 3.0;            // レート上限
-    public double CapitalIndTarget = 4.0;            // 外資の余地の目標＝余地は これ×設備の収益の持ち分（World.EquipmentReturnShare）
     public double OffGoldCapitalPenalty = 0.5;       // 不換国の対外信用の倍率（金本位＝1.0。不換は外資が付きにくく逃げやすい）
-    public double CapitalDemandScale = 0.02;         // 流入需要＝(収益率−世界平均)×名目GDP×これ（吸収力＝経済規模）
+    public double CapitalDemandScale = 0.02;         // 流入需要＝(収益率〔1 年〕−世界平均)×名目GDP×これ（受け取る力＝経済規模）
     public Share CapitalExportFrac = new(0.10);          // 資本余剰国が対外投資に回す投資家貯蓄の割合
     public RatePerQuarter CapitalDividendRatePerQuarter = new(0.02);        // 外資への四半期配当率（ForeignCapitalIn に対し・本国へ送金＝外資のコスト）
     public double CapitalDividendFromHostRent = 0;
     public RatePerQuarter CapitalFlightRatePerQuarter = new(0.15);          // 資本逃避：毎四半期 ForeignCapitalIn×これ×(1−信用) が本国送還（信用崩壊で急増）
     public double CapitalContagion = 0.6;            // 伝染：危機国の割合×これだけ世界の資本意欲が縮む（サドンストップ）
-    public double CapitalCreditFloor = 0.5;          // 信用の床：収益率＝伸びしろ×(これ+(1−これ)×信用)
+    public double CapitalCreditFloor = 0.5;          // 信用の床：貸し手が受け取れると見る割合＝これ＋(1−これ)×信用（工場の儲けに掛ける・損と傷みには掛けない）
     public double TariffFloor = -0.25;               // 関税の下限＝負の関税（ダンピング／輸出補助金）
     public double LandDiminishExponent = 0.7;       // landFactor=min(1,(耕地/農村人口)^これ)
 

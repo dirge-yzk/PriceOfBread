@@ -168,7 +168,6 @@ public sealed class UtilityAgent : INationAgent
 {
     private const double MilitaristBaseUtility = 2.5;
     private const double MilitaristEscapeThreshold = 0.5;
-    private const double IndustrializationRoomTarget = 4.0;
     private const double UnrestDiscontentGate = 0.62;
     private const double UModUnrestWeight = 0.3;
     private const double UIndRoomWeight = 1.2;
@@ -309,8 +308,7 @@ public sealed class UtilityAgent : INationAgent
     public static double AutoEngineerInviteFrac(World w, double fiscalStress)
     {
         double easeInd = 1 - fiscalStress;
-        double indGap = w.EquipmentReturnShare();
-        return System.Math.Max(0, indGap * easeInd * EngineerInviteBaseFrac);
+        return System.Math.Max(0, w.FactoryPull() * easeInd * EngineerInviteBaseFrac);
     }
 
     private const double DumpingExportRatio = 1.3;
@@ -408,7 +406,7 @@ public sealed class UtilityAgent : INationAgent
     internal static Stance ChooseStance(World w, out StanceBreakdown bd)
     {
         var doctrine = DoctrineFrom(w);
-        double indRoom = IndustrializationRoomTarget * w.EquipmentReturnShare();
+        double indRoom = w.FactoryPull();   // 0〜1＝不穏・飢え・財政の苦しさと同じ目盛り
         double unrest = UnrestOf(w);
         double fiscalNeed = FiscalStressOf(w);
 
@@ -1162,9 +1160,8 @@ public sealed class UtilityAgent : INationAgent
         if (w.SelfPower is { } spv && w.Diplomacy is { } dipv)
         {
             double easeInd = 1 - fiscalStress;
-            double retShare = w.EquipmentReturnShare();
-            double indGap = retShare;
-            w.EngineerInviteFrac = indGap * easeInd * s switch
+            var fac = w.FactoryReturns(false);
+            w.EngineerInviteFrac = fac.Pull * easeInd * s switch
             {
                 Stance.Industrialize => IndustrializeInvestFrac,
                 Stance.Modernize => EngineerInviteBaseFrac,
@@ -1172,7 +1169,7 @@ public sealed class UtilityAgent : INationAgent
                 _ => 0,
             };
             if (s == Stance.Industrialize && fiscalStress <= 1e-9 && w.LastExportValue > w.LastImportValue * DumpingExportRatio
-                && retShare > 0)
+                && fac.Grows)
                 p.TariffTarget = DumpingTariff;
             bool atWar = dipv.Wars.Exists(war => war.A == spv || war.B == spv);
             for (int ri = 0; ri < w.Regions.Count; ri++)

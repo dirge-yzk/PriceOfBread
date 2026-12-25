@@ -32,26 +32,7 @@ public class TechBracketRemovalTests
         Assert.Equal(0.94, w.TechProductivity(r), 12);                                   // 組合を認め闘争度 0.8 でも 0.94（罷業の乗数は無い）
     }
 
-    // ---- T4 計器 Hdroom の収益の持ち分は本体と一致する -----------------------------------------------------------------
-    [Fact]
-    public void T4_計器の収益の持ち分は本体と一致する()
-    {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789);
-        int positive = 0;
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World; var c = w.Coef;
-            c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7;
-            int i = 0;
-            foreach (var r in w.Regions) { r.Industrialization = 0.3 * (i++ % 4); r.OldVintageCapital = 0; r.StrandedVintage = 0; }
-            var h = Instruments.HdroomCount(w, c);
-            double engine = w.EquipmentReturnShare();
-            Assert.True(h.Eligible >= 1, $"前提：適格の州がある（{h.Eligible}）");
-            Assert.True(Math.Abs(h.ShareW - engine) <= 1e-12, $"計器 {h.ShareW} と本体 {engine} が違う");
-            if (engine > 0) positive++;
-        }
-        Assert.True(positive >= 1, "持ち分が正の国が無い（一致が 0＝0 の空振り）");
-    }
+    // T4（計器 hdroom_s の写しと本体の一致）は、写しの式ごと消えた。計器の行と式の一致は FactorySignalTests が見る。
 
     // ---- T5 2 国で保存され非有限が無い -----------------------------------------------------------------------------------
     [Fact]

@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedInvestSignal", new Regex(@"\b(EquipmentReturnShare|StateInvestWeight|IndSaturation|InvestmentReturn|IndProductivityGain|IndProductivityScale|IndCapitalCost|CrowdingOutWeight|EquityHeatEuphoria|CrowdingPremium|CapitalIndTarget|IndustrializationRoomTarget|AbsorptionOf|EliteForFullTech|HdroomCount|HdroomRow)\b|\b(?:EconomyStep\.|double )ReturnShare\b|\bCapitalMarket\.Headroom\b|\b(?:r|rg|region|Region)\.FinancialHeat\b", RegexOptions.Compiled), "2026-12-26", "線 fx/investsignal（〈AI の推奨・確認待ち〉・設計 root1226_modernsignal.md）：AI の近代化と外国の資本の信号を、工業化度の飽和とハードルの式から工場の儲けへ替え、式・係数・州の写しの欄 2 つ・目盛りの 4.0（2 つ）・識字の吸収の倍を消した。国の金融の熱（World.FinancialHeat）は銀行・AI の金利・画面が読むので残る"),
         ("DeletedInvest", new Regex(@"\b(IndInvestmentSpeed|SeesVacancy|CapvanBudget|CapvanConsTerms|cnLostAbsorb|constructionMarginalGainMean|constructionHurdleMean|gainWithTechMean|crowdingPremiumMean|financialHeatMean|netReturnMean|absorbFactorMean)\b|\bFactoryEquipment\.Occupancy\b", RegexOptions.Compiled), "2026-12-26", "線 fx/invest（〈AI の推奨・確認待ち〉・設計 root1223_privinvest.md 版 4・root1226_idlelabor.md §3）：民間の建設の望みを工業化度の飽和の式×識字の吸収×州の埋まりから工場の儲けへ替え、投資の速さの係数・埋まりの掛け・その計器の列を消した。飽和とハードルの式は AI の信号の側だけに残る"),
         ("DeletedSd2277", new Regex(@"\b(EmptySeatIncome|_seatWorld|_seatPayRate)\b", RegexOptions.Compiled), "2026-12-25", "(2277) c354sd（台帳 A177・形は〈AI の推奨・確認待ち〉）：兵 0 の席だけの所得の式と、国の受け取りの比の控えを消した＝席の所得は SeatIncome の 1 本で、受け取りと働き手の分の比は州で人を動かす前に HoldSeat が 1 度だけ読む"),
         ("DeletedEduin", new Regex(@"\b(SchoolingConversion|convertNow)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A149 の教育の行（〈AI の推奨・確認待ち〉）：受けた教育の中身を最初の政治の段で今の法の値に埋める道（−1 の印ごと）を消した＝中身は開幕の法の値で始まり、TechEducation.GrowLiteracy が読み手の人数の重みで動かす"),
@@ -150,11 +151,10 @@ public class RetiredNameRosterTests
 
 
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
-        ("Industrialization", "SimCore", "EconomyStep.cs", 5),   // (1803) c239sw 保守の行を消した（6→5）
+        ("Industrialization", "SimCore", "EconomyStep.cs", 4),   // (1803) c239sw 保守の行を消した（6→5）・線 fx/investsignal AI の信号の式を消した（5→4）
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsFslot.cs", 1),   // (1586) 計器 fslot_s の列 industrialization（表 cons と同じ読み・計器の読みだけ）
-        ("Industrialization", "SimCore", "Instruments/InstrumentsHdroom.cs", 1),   // (1581) 計器 hdroom_s の旧の式（総量と稼働の量の 1 行）＝段 9 で計器ごと消す
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
         ("Industrialization", "SimCore", "Model.cs", 4),
@@ -335,7 +335,7 @@ public class RetiredNameRosterTests
         const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("Elite", all));
         foreach (var n in new[] { "PressFactor", "CensorshipPressFactor", "EliteMultiplier", "EmergentElite" }) Assert.Empty(typeof(PriceOfBread.SimCore.TechEducation).GetMember(n, all));
-        Assert.NotEmpty(typeof(PriceOfBread.SimCore.TechEducation).GetMember("AbsorptionOf", all));   // 対照：反射が名を見つけられる
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.TechEducation).GetMember("GrowLiteracy", all));   // 対照：反射が名を見つけられる（旧の対照 AbsorptionOf は線 fx/investsignal で消えた）
     }
     /// <summary>(1935) c273ff：食の混ざりで消した λ の作業欄 F2Lam と市場の必要の和の重み F2Mn が EconomyStep の作業欄（Scratch）に戻っていない。
     /// 突然変異＝Scratch に F2Lam を戻す → 赤。対照＝同じ型に F2Rj（新しい重み）が見つかる。</summary>

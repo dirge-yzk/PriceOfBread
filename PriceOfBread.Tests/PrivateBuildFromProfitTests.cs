@@ -148,7 +148,7 @@ public class PrivateBuildFromProfitTests
         return 0;
     });
 
-    /// <summary>空き（スロット 2 倍・作った量 0）・工業化度・識字・AI の信号のハードルは、先月の儲けが同じなら望みを動かさない＝二重に数えない。</summary>
+    /// <summary>空き（スロット 2 倍・作った量 0）・工業化度・識字は、先月の儲けが同じなら望みを動かさない＝二重に数えない。</summary>
     [Fact]
     public void 本体の望みは空きと工業化度と識字を直には読まない() => Gauged(() =>
     {
@@ -156,7 +156,7 @@ public class PrivateBuildFromProfitTests
         (string, Action<World, Region>)[] sets =
         [
             ("空き", (_, r) => { foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p) && p.Scale > 0) { p.Scale *= 2; p.BuiltScale *= 2; p.HeadsLastMonth = 0; } }),
-            ("工業化度", (_, r) => r.Industrialization = 5), ("識字", (w, _) => { foreach (var p in w.AllPops()) p.Literacy = 0; }), ("信号のハードル", (w, r) => { w.Coef.IndCapitalCost = 1e9; r.CrowdingPremium = 5; }),
+            ("工業化度", (_, r) => r.Industrialization = 5), ("識字", (w, _) => { foreach (var p in w.AllPops()) p.Literacy = 0; }),
         ];
         foreach (var (n, f) in sets) Is(want, Month(f).V[0], n + "だけを替えた州の望み", 1e-12);
         return 0;
@@ -210,7 +210,10 @@ public class PrivateBuildFromProfitTests
         if (before) { f.Scale = 0.3; f.Productivity = unplacedSlots * 7.0 / (labor * r.Pops[f.LaborPopIndex].Size); }
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), price = mc * (1 + 0.5 * pf); Assert.True(mc > 0); r.Markets[f.GoodId].Price = price;
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; Assert.Equal(1.0, w.TechProductivity(r), 12);   // Run へ渡す生産性 1 と、Run の外の口が読む生産性をそろえる
+        double outside = before ? double.NaN : FactoryEquipment.Earnings(r, w, true, null, null, null, null).Est;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); Assert.Equal(!before, r.SlotsPlaced);
+        if (!before) Is(1, 0.3 * outside / Col(w, "estWant")[0], "AI と外国の資本が Run の外で立てる見込み÷建てる側の見込み");   // 置く前の州の頭数は Run の中で書く＝比べない
         return (Col(w, "want", "estWant"), 0.3 * (price - mc) * (7.0 / labor) * pf * fill * (hydro ? 0.5 : 1.0));
     }
 

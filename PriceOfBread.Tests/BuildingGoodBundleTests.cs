@@ -224,24 +224,6 @@ public class BuildingGoodBundleTests
         Assert.True(b[0] > a[0], $"着工中の生産者があっても建造物の需要が増えない（{a[0]} → {b[0]}）");
     }
 
-    /// <summary>国庫の近代化投資の按分の重み（World.StateInvestWeight）の在庫の単位数も同じ組（手の値）。</summary>
-    [Fact]
-    public void 国庫の投資の重みは建造物の組の在庫で決まる()
-    {
-        double Weight(out double head)
-        {
-            var sim = Make(NationConfig.Britain(), c => { });
-            var w = sim.World; var r = CapitalRegion(w);
-            r.Markets[Catalog.SteelId].Stock = 100; r.Markets[Catalog.MachineryId].Stock = 100; r.Markets[Catalog.CementId].Stock = 100; r.Markets[Catalog.LumberId].Stock = 100;
-            r.Markets[Catalog.BuildingId].Stock = 50;
-            head = 1.0;   // (1572) 焼き込み：重みは手当だけ（余地を掛けない）
-            Assert.True(head > 0);
-            return w.StateInvestWeight(r);
-        }
-        double w1 = Weight(out double h1);
-        Assert.Equal(h1 * Math.Min(50 / 2.3969, 100 / 0.15), w1, 9);                                          // 建造物の組の最小＝建造物 50÷2.3969（後ろの 2 枠は読まない）
-    }
-
     /// <summary>繰越（建設で使い残した資材）は 2 枠の組で二重に積まれない：配給が満額（在庫が十分）の月は使い残しが無い＝繰越は 0 に戻る（後ろの 2 枠が前の 2 枠の財を指す量 0 の枠でも、繰越を足し戻さない）。</summary>
     [Fact]
     public void 建造物の組の繰越は二重に積まれない()

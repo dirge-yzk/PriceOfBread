@@ -99,21 +99,19 @@ public class IndustrializationReaderTests
         Assert.True(c0 <= full * (1 + 1e-9) && c0 >= 0.99 * full, $"上限 {c0} が 金×(乗数−1) {full} の近傍にない（カバー率防衛の絞りは 1% 未満の前提）");
     }
 
-    // ---- J6 外資の余地 ------------------------------------------------------------------------------------------------
+    // ---- J6 外国の資本の率 ---------------------------------------------------------------------------------------------
     [Fact]
-    public void 外資の余地は設備の収益の持ち分で_国の平均の工業化度を読まない()
+    public void 外国の資本の率は工場の儲けで決まり_工業化度を読まない()
     {
-        var w = Britain().World; var c = w.Coef; var r = w.Region;
-        r.Industrialization = 1.5; r.OldVintageCapital = 0.5;   // 総量 2.0（州が 1 つの世界で平均＝2.0）
-        double mean = w.MeanIndustrialization;
-        Assert.Equal(c.CapitalIndTarget * w.EquipmentReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 別の関数 EquipmentReturnShare の直読み
-        Assert.NotEqual(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 6);   // 消した旧の式（手計算：目標 4.0−国の平均）とは別物
-        // 向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
+        var w = Britain().World; var r = w.Region;
+        foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 2; p.LastRevenue = p.LastCost + 5; }
         r.Industrialization = 0.0; r.OldVintageCapital = 0;
-        double hLow = CapitalMarket.Headroom(c, w);
-        r.Industrialization = 6.0;
-        double hCap = CapitalMarket.Headroom(c, w);
-        Assert.True(hCap >= 0 && hLow > hCap, $"余地は州の資本の在庫が増えると下がる（設備の収益の飽和）: 低 {hLow} 上限超 {hCap}");
+        double low = w.FactoryReturns(true).RatePerYear(1), pull = w.FactoryPull();
+        r.Industrialization = 6.0; r.OldVintageCapital = 0.5;
+        Assert.True(low > 0 && pull > 0, "前提：儲けの在る盤");
+        Assert.Equal(low, w.FactoryReturns(true).RatePerYear(1)); Assert.Equal(pull, w.FactoryPull());
+        foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 1;   // 陽性の対照：儲けが減れば下がる
+        Assert.True(w.FactoryReturns(true).RatePerYear(1) < low && w.FactoryPull() < pull, "儲けが減っても率が下がらない");
     }
 
     // ---- J8 扶養力 ---------------------------------------------------------------------------------------------------

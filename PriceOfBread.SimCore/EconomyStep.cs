@@ -869,7 +869,9 @@ public static class EconomyStep
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
-            double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
+            bool factoryMade = !fieldLike && !baumol && !isLabor;   // 投入を持つ工場＝倍率は FactoryBoost の 1 本（AI と外国の資本の見込み OneSeatNow も同じ式を読む）
+            double boost = factoryMade ? FactoryBoost(s, region, coef, productivityMultiplier, gate)
+                : baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
                 : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // RGO は効率化材(EffFill)で増産（工場は Eff=0）。(1750) c223se 工場の蒸気と電化の倍は消した＝動力の効きは労働力の並存レシピ（蒸気機関・電動）だけ（作者 11-11・11-30）
@@ -907,16 +909,11 @@ public static class EconomyStep
             if (landUsing) boost *= regionLandFactor;
             // (1820) c244sd 補助への依存で能力を削る倍率は消した（台帳 A075・名簿 57・234・235）＝支えられた工場も能力は同じ。〔履歴 EconomyStep.cs#130〕
             // 0で不読＝旧恒等。〔履歴 EconomyStep.cs#131〕
-            if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)
+            if (!factoryMade && coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)   // 工場の分は FactoryBoost の中
                 boost *= 1.0 - coef.CivilWarEconomyDisruption;
             // 規模の経済（B-2）：工場財（投入連鎖を持つ非RGO）のみ、操業規模で生産性↑＝大工場ほど単位コスト安。
             // 規模 u＝前期産出/自国市場需要。u/(u+Half)で飽和（発散しない）。輸出で規模を伸ばす国ほどボーナス＝産業集中。RGO・役務・人力は対象外。
-            if (!fieldLike && !baumol && !isLabor && coef.ScaleEconomyGain > 0)
-            {
-                double demand = System.Math.Max(region.Markets[s.GoodId].LastDemand, 1e-9);
-                double u = s.MadeOutput / demand;   // (b1219 board2 L1) 前期に作った量（供給①の前＝計画×その月の充足は前の月に作った量）
-                boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
-            }
+            // 〔線 fx/investsignal〕この節の式は FactoryBoost へ移した（読む所が 2 つになったため・値は同じ）。
             if (slotsOn && FactoryEquipment.Eligible(s)) { s.Capacity = FactoryEquipment.SlotCapacity(s, boost); }   // (1587) 旗 FactorySlots：席の能力（素の l で割る）・頭数は産出の目標の後（(1602) ②）
             else {
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
@@ -2283,31 +2280,8 @@ public static class EconomyStep
             }
     }
 
-    /// <summary>
-    /// どちらも座礁控除後の稼働資本を渡す）。〔履歴 EconomyStep.cs#362〕
-    /// </summary>
-    internal static double IndSaturation(double productiveInd, Coefficients coef) => 1.0 + productiveInd / coef.IndProductivityScale;
-
-    /// <summary>
-    /// 工業化度の飽和から出す収益とハードル＝読み手は AI の信号（World.EquipmentReturnShare）だけ。民間の建設は工場の儲けから決まる（FactoryEquipment.PrivateBuildMoney）。〔履歴 EconomyStep.cs#363〕
-    /// (1737) 技術の梃子（倍−1 に IndTechLeverage を掛けて粗の収益を押し上げる項）は技術水準の括弧と一緒に消した（台帳 A016）。
-    /// </summary>
-    internal static (double Sat, double Gross, double Hurdle) InvestmentReturn(Region region, Coefficients coef)
-    {
-        double sat = IndSaturation(region.ProductiveIndustrialization, coef);   // sat〔履歴 EconomyStep.cs#364〕
-        double marginalGain = coef.IndProductivityGain / (sat * sat);
-        double hurdle = coef.IndCapitalCost + coef.CrowdingOutWeight * region.CrowdingPremium - coef.EquityHeatEuphoria * region.FinancialHeat;
-        return (sat, marginalGain, hurdle);
-    }
-
-    /// <summary>
-    /// gross≦0 か NaN は 0。〔履歴 EconomyStep.cs#365〕
-    /// </summary>
-    internal static double ReturnShare(Region region, Coefficients coef)
-    {
-        var (_, gross, hurdle) = InvestmentReturn(region, coef);
-        return !(gross > 0) ? 0 : PoliticalQuantities.Clamp01(1.0 - hurdle / gross);
-    }
+    // 〔線 fx/investsignal〕工業化度の飽和とハードルから AI の信号を出す式 3 つは消した＝信号は工場の儲けから出す（World.FactoryReturns）。
+    // 旧の式の経緯〔履歴 EconomyStep.cs#362〕〔履歴 EconomyStep.cs#363〕〔履歴 EconomyStep.cs#364〕〔履歴 EconomyStep.cs#365〕
 
     /// <summary>
     /// 参照の束は BundleRef。〔履歴 EconomyStep.cs#366〕
@@ -2462,6 +2436,30 @@ public static class EconomyStep
     {
         if (!slotsOn || s.Scale != 0 || !FactoryEquipment.Eligible(s) || !(gate > 0) || s.Bankrupt || SeatZeroOrderOffForTest) return -1.0;   // 安い判定を先に・試験の口は末尾（腕の前の反証役の低）
         return OneSeatOutput(s, boost, profitFactor);
+    }
+
+    /// <summary>工場（投入を持ち、農地と鉱山・役務・人の労働でない作り手）の能力に掛かるその月の倍率＝州の生産性×効率化の材×発見の門×内戦の混乱×規模の経済。Run と、Run の外で見込みを立てる <see cref="OneSeatNow"/> が同じ 1 本を読む。</summary>
+    internal static double FactoryBoost(Producer s, Region region, Coefficients coef, double productivityMultiplier, double gate)
+    {
+        double boost = productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill) * gate;
+        if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive) boost *= 1.0 - coef.CivilWarEconomyDisruption;
+        if (coef.ScaleEconomyGain > 0)
+        {
+            double demand = System.Math.Max(region.Markets[s.GoodId].LastDemand, 1e-9);
+            double u = s.MadeOutput / demand;   // (b1219 board2 L1) 前期に作った量（供給①の前＝計画×その月の充足は前の月に作った量）
+            boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
+        }
+        return boost;
+    }
+
+    /// <summary>Run の外（四半期の頭の AI の決めと四半期の末の国際金融）で、工場 <paramref name="s"/> の〈1 スロット建てた時に作る量〉と原価 <paramref name="mc"/> を今の盤面から求める。
+    /// 式は Run の供給①と同じ関数（MineralSelfCost・InputCostPerUnit・ProfitFactor・FactoryBoost・水の効き HydroEta・OneSeatOutput）。状態は書かない。</summary>
+    internal static double OneSeatNow(Producer s, World w, Region r, double gate, out double mc)
+    {
+        var c = w.Coef;
+        mc = MineralSelfCost(s, r, c, w) + InputCostPerUnit(s, r, r, c);
+        double boost = FactoryBoost(s, r, c, w.TechProductivity(r), gate);
+        return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, c));
     }
 
     /// <summary>1 スロットの能力（λ0÷素の l×その月の倍率）×採算＝席 0 の再開の注文と、民間の建設の望みの〈1 スロット建てた時に作る量〉が読む 1 本の式。倍率か採算が NaN・非正・無限なら 0。</summary>
