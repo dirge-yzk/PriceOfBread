@@ -96,9 +96,9 @@ public static class LawCatalog
             w => (int)w.MonetaryLaw, w => Math.Clamp(w.Policy.MonetaryTarget, 0, 2), (p, v) => p.MonetaryTarget = v, slot: LawSlot.Econ),
         Ladder(nameof(NationPolicy.CapitalControlTarget), "資本移動", "", PolicyAxis.CapitalMobility, ["自由", "規制"],
             w => B(w.CapitalControlLaw), w => B(w.Policy.CapitalControlTarget), (p, v) => p.CapitalControlTarget = v == 1, slot: LawSlot.Econ),
-        // 社会保障：最下段は救貧法。4 段＝目標の 0..1 を 3 倍して段へ写す（エンジンの導出と一致）。
+        // 社会保障：最下段は救貧法。4 段＝目標の 0..1 を段へ写す所は制定と同じ 1 本。
         Ladder(nameof(NationPolicy.SocialSecurityLaw), "社会保障", "", PolicyAxis.SocialSecurity, ["救貧法", "労災", "失業保険", "年金"],
-            w => (int)w.SocialSecurityLaw, w => Math.Clamp((int)Math.Round(w.Policy.SocialSecurityTarget * 3), 0, 3), (p, v) => p.SocialSecurityTarget = v / 3.0,
+            w => (int)w.SocialSecurityLaw, w => (int)Government.SocialSecurityTargetLaw(w.Policy), (p, v) => p.SocialSecurityTarget = v / 3.0,
             enumType: typeof(SocialSecurityLaw), slot: LawSlot.Welfare, fields: [nameof(NationPolicy.SocialSecurityLaw), nameof(NationPolicy.SocialSecurityTarget)]),
         // --- 国有化（5 部門＋全て）---
         Ladder(nameof(NationPolicy.NationalizeRailways), "鉄道国有化", "", PolicyAxis.Nationalization, ["民営", "国有"],
