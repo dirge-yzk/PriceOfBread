@@ -180,6 +180,42 @@ public class RailBuyShareTests
         }
     }
 
+    /// <summary>貯蓄が縛る盤（州ごとに 3〜6 割にばらす）でも、結果は州の並びに依らない。同じ在庫で貯蓄が縛らない盤より買えた量が少ない（＝貯蓄が縛っている）事を前提で確かめる。</summary>
+    [Fact]
+    public void 貯蓄がばらばらに縛る盤でも_州の並びを逆にしても買えた量は同じ()
+    {
+        double tot = Want.Value.Values.Sum();
+        System.Collections.Generic.Dictionary<string, double> Run(bool reverse, bool rich)
+        {
+            var (w, c, l) = Board();
+            Put(c, l[0], 0.05 * tot, 0.20 * tot, 1.3); Put(c, l[1], 0.25 * tot, 0.02 * tot, 0.9); Put(c, l[^1], 0.10 * tot, 0.15 * tot, 1.1);
+            if (rich) Rich(l);
+            else for (int i = 0; i < l.Length; i++) l[i].Pops[l[i].InvestorPopIndex].SetSavings((0.3 + 0.1 * (i % 4)) * 2 * Want.Value[l[i].Name]);   // 値段 1 の 2 財を欲しい量だけ買う額の 3・4・5・6 割
+            if (reverse) w.Regions.Reverse();
+            Step(w, c);
+            return l.ToDictionary(r => r.Name, r => Pairs(c, r));
+        }
+        var a = Run(false, false); var b = Run(true, false); var free = Run(false, true);
+        Assert.True(a.Values.Sum() > 0 && a.Values.Sum() < 0.99 * free.Values.Sum(), $"前提：貯蓄が縛っていない（{a.Values.Sum():R}・縛らない盤 {free.Values.Sum():R}）");
+        foreach (var kv in a) Near(kv.Value, b[kv.Key], $"{kv.Key} の買えた対（並びを逆にした盤）");
+    }
+
+    /// <summary>貯蓄は月の初めの額で読む：売り手の州の投資家は、この月の売り上げの受け取りを同じ月の線路に使わない。期待＝月の初めの貯蓄÷2 財の着値の和。</summary>
+    [Fact]
+    public void 売り上げの受け取りは同じ月の買いに使わない()
+    {
+        var (w, c, l) = Board();
+        var a = l[0]; var s = l[1];   // 売り手は並びの後ろ（並びの順に買う形なら、前の州の代金を受けてから買う）
+        double ws = Want.Value[s.Name], wa = Want.Value[a.Name];
+        Put(c, s, 100 * (ws + wa), 100 * (ws + wa));
+        var si = s.Pops[s.InvestorPopIndex];
+        si.SetSavings(0.3 * ws * 2); a.Pops[a.InvestorPopIndex].SetSavings(0.5 * wa * 2 * Landed(c, a, s, 1.0));
+        Step(w, c);
+        Assert.True(si.Savings.Value > 1e-3 * ws, $"前提：売り手の州の投資家が売り上げを受け取っていない（{si.Savings.Value:R}）");
+        Near(0.3 * ws, Pairs(c, s), $"売り手の {s.Name} の買えた対（欲しい量の 3 割）");
+        Near(0.5 * wa, Pairs(c, a), $"買い手の {a.Name} の買えた対（欲しい量の 5 割）");
+    }
+
     /// <summary>計器 trrail_s の買えた量（州ごと）の和は、国の在庫の減りに等しく、州ごとの線路の増えと合う。</summary>
     [Collection("Instruments")]
     public class Meter

@@ -6,19 +6,21 @@ TREE, OLD, OUT, HEAD = sys.argv[1:5]; JOBS = int(sys.argv[5]) if len(sys.argv) >
 M = 'PriceOfBread.SimCore/Transport.cs'
 TEST = 'PriceOfBread.Tests/RailBuyShareTests.cs'
 DIRS = ['PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.Runner', 'PriceOfBread.App', 'PriceOfBread.Tests', 'goods.json', 'PriceOfBread.slnx']
-# 門の字＝試験の名の頭（RailBuyShareTests の 門1〜門5・計器＝見張り・RailPairedBuyTests の G と D）
-KEY = {'州の並びを逆': '門1', '足りない在庫は': '門2', '自州の在庫は': '門3', '最も安い州の': '門4', 'お金が足りる': '門5', '計器の州ごと': '計器'}
+# 門の字＝試験の名の頭（RailBuyShareTests の 門1〜門7・計器＝見張り・RailPairedBuyTests の G と D）
+KEY = {'州の並びを逆': '門1', '足りない在庫は': '門2', '自州の在庫は': '門3', '最も安い州の': '門4', 'お金が足りる': '門5', '貯蓄がばらば': '門6', '売り上げの受': '門7', '計器の州ごと': '計器'}
 def key(n): return next((v for k, v in KEY.items() if n.startswith(k)), n.split('_')[0])
 MU = [   # 名・赤の試験・置き換え
  ('mu0 対照（字を変えない）', [], []),
  ('mu1 自州が先を消す', ['門3'], [(M, '            b.X = x > 0 ? System.Math.Min(x, b.Bud / unit) : 0.0;\n            Take(b);\n', '            b.X = 0;\n')]),
  ('mu2 足りなければ買わない', ['門2', '門4', '門5', 'G4n', 'G4n2', 'D4'], [(M, '                b.X *= f;\n', '                b.X = f < 1 ? 0 : b.X; if (f < 1) b.Rem = 0;\n')]),
  ('mu3 最安の 1 州だけ', ['門4', '門5'], [(M, 'left[k][l[b.At[k]].Src!] > 1e-9)) b.At[k]++;', 'left[k][l[b.At[k]].Src!] > 1e-9)) b.At[k] = l.Count;')]),
- ('mu4 並びの前の州だけが買う', ['門1', '門2', '門5'], [(M, '            foreach (var b in buyers) if (b.X > 0) Take(b);\n        }', '            foreach (var b in buyers) if (b.X > 0) { Take(b); break; }\n        }')]),
+ ('mu4 並びの前の州だけが買う', ['門1', '門2', '門5', '門6'], [(M, '            foreach (var b in buyers) if (b.X > 0) Take(b);\n        }', '            foreach (var b in buyers) if (b.X > 0) { Take(b); break; }\n        }')]),
  ('mu5 需要の二重', ['門4', 'D1', 'D3', 'D4'], [(M, 'noted - b.Got[k])', 'noted)')]),
  ('mu6 計器が他州の分を落とす', ['計器'], [(M, 'rm?.Post(b.R, b.Got[0], b.Got[1]);', 'rm?.Post(b.R, b.Got[0] - b.NatGot[0], b.Got[1] - b.NatGot[1]);')]),
+ ('mu7 貯蓄をその場の額で読む', ['門7'], [(M, 'System.Math.Min(b.Rem, b.Bud / unit) : 0.0;', 'System.Math.Min(b.Rem, Budget(b.Investor) / unit) : 0.0;'), (M, 'System.Math.Min(x, b.Bud / unit) : 0.0;', 'System.Math.Min(x, Budget(b.Investor) / unit) : 0.0;')]),
+ ('mu8 注文の後に入った貯蓄をその回の内に足す', ['門6'], [(M, '            foreach (var b in buyers) if (b.X > 0) Take(b);\n        }', '            foreach (var b in buyers) if (b.X > 0) { if (Budget(b.Investor) > b.Bud * 1.001 && b.Bud > 0) b.X = System.Math.Min(b.Rem, b.X * (Budget(b.Investor) / b.Bud)); Take(b); }\n        }')]),
 ]
-OLDW = ['門1', '門2', '門3', '門4', '門5']
+OLDW = ['門1', '門2', '門3', '門4', '門5', '門6', '門7']
 def rd(t, f): return open(f'{t}/{f}', 'rb').read()
 def wr(t, f, b): open(f'{t}/{f}', 'wb').write(b)
 def make(t, rev):

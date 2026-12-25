@@ -257,8 +257,8 @@ public class RailPairedBuyTests
         Transport.Step(bd.W, c);
         double dAr = 0.5 * X - a.Markets[c.RailGoodId].Stock, dBr = 100 * X - b.Markets[c.RailGoodId].Stock, dBl = 100 * X - b.Markets[c.LocoGoodId].Stock;
         Assert.True(Math.Abs(dAr - 0.5 * X) <= 1e-9 * X, $"A の線路の財の減り {dAr:R}（州の在庫 0.5x の全部）");
-        // B の在庫は、A の後の州（代金を受けた B の投資家ほか）も対で買う＝B の減りは A の分（0.3x・0.8x）以上で、機関車の減り−線路の財の減り＝A が州で買った 0.5x。
-        Assert.True(dBr >= (Q - 0.5 * X) * (1 - 1e-9) && dBl >= Q * (1 - 1e-9), $"B の減り：線路の財 {dBr:R}（0.3x 以上）・機関車 {dBl:R}（0.8x 以上）");
+        // (2268) 貯蓄は月の初めの額で読む＝代金を受けた B の投資家（月の初めは 0）はこの月に買わない＝B の減りは A の分（0.3x・0.8x）ちょうど。機関車の減り−線路の財の減り＝A が州で買った 0.5x。
+        Assert.True(Math.Abs(dBr - (Q - 0.5 * X)) <= 1e-9 * X && Math.Abs(dBl - Q) <= 1e-9 * X, $"B の減り：線路の財 {dBr:R}（0.3x）・機関車 {dBl:R}（0.8x）");
         Assert.True(Math.Abs(dBl - dBr - 0.5 * X) <= 1e-9 * X, $"B の機関車の減り−線路の財の減り {dBl - dBr:R}（0.5x）");
         // A が買った量は A の線路から読む（線路＝両方の財の量×TransportCapPerUnit÷地形）
         double qA = a.RailTrack * Terr(c, a) / c.TransportCapPerUnit / 2;
