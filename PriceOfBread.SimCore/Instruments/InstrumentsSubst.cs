@@ -73,7 +73,7 @@ public static partial class Instruments
                     if (p.SubsistenceShare > 0)   // SubsistenceBasis〔履歴 InstrumentsSubst.cs#5〕(2104) c315ss 自給の担い手＝その月の割合 α＞0 の層（農家の層）
                     {
                         subPop += p.Size; subWeighted += p.Size * p.SubsistenceShare; rentFarmers += rent;
-                        if (pollLevel > 1e-9 && !p.Closed && !p.IsSoldier && p.ClassId != PopClass.Criminal) poll += c.PollTaxRate * pollLevel * p.Size;
+                        if (pollLevel > 1e-9 && !p.Closed && !p.IsSoldier && p.ClassId != PopClass.Criminal) poll += Fiscal.PollTaxPerHead(w, c) * pollLevel * p.Size;
                         incTax += taxRate * System.Math.Max(0, p.LastEarnedPerMonth.Value);
                     }
                     else rentOthers += rent;

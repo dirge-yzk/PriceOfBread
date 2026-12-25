@@ -13,7 +13,7 @@ public class DiscoveryNationHalfTests
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
         sim.StepQuarter();
-        return sim;
+        return SharedRunGuard.Register("DiscoveryNationHalfTests.Shared", sim);
     });
 
     private static World Uk(MultiNationSim sim)

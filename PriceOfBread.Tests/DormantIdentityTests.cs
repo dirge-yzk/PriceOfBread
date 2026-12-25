@@ -183,23 +183,6 @@ public class DormantIdentityTests
         // ★FallAnchorCommonerMean（(1662) c198rm 社会移動のアンカーの州の平均を閉じた上流を除く平均へ）は 2026-12-06 に 1 へ＝この表から外した（12-15 (1903) で旗ごと消した・番人は FallAnchorCommonerMeanTests）
     ];
 
-    /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
-    private static readonly string[] DormantOneFields =
-    [
-    ];
-
-    [Fact]
-    public void scale型の休眠器は既定で1である()
-    {
-        var c = new Coefficients();
-        foreach (var name in DormantOneFields)
-        {
-            var f = typeof(Coefficients).GetField(name);
-            Assert.True(f is not null, $"休眠係数「{name}」が Coefficients に無い（改名したら本テストの表も直す）");
-            Assert.True(f!.FieldType != typeof(int) && UnitValues.TryToDouble(f.GetValue(c), out double d) && d == 1.0, $"scale型の休眠係数「{name}」の既定が1.0でない（点火したなら表から外す）");   // ★(250) 取り出しは橋の1本（double・専用の値型。int は従来どおり対象外）
-        }
-    }
-
     [Fact]
     public void 休眠フラグは既定でゼロである()
     {
@@ -251,6 +234,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "MeritGroupWeight", "MinorityPenaltyModernBlend", "MinorityPromotionPenalty",   // (2263) c351lc：昇格の流れと職探しの門から、政体の表に依る度合いと少数派の割引を消した（番人は PromotionPolityFreeTests）
         "CapitalDomesticFlightRatePerQuarter",   // 国内の資本の逃避の仕組みを消した＝切り下げの累計は投資家の貯蓄を国の外へ動かさない（番人は DevaluationKeepsSavingsHomeTests）
         "CapitalFlightDistrustThreshold",   // 同じ変更で改名：逃避の読みが消え、通貨改革の線だけが残った＝CurrencyMemoryLineOfMonthlyGdp
         "ScarceMineralOnlySulfur", "LandRouteEnabled", "RailLayTerrain",   // (1915) c268bd 旗ごと焼き込み（(1929) c271tq 名簿の行と同じ 3 本）
@@ -285,9 +269,9 @@ public class DormantIdentityTests
         "DomesticServiceMarketRation",   // (1507) c166fb：sb (433) の焼き込み＝家事奉仕は常に役務の優先配分の外（比例の配給）・満足度の重みは 0（EconomyStep.Run・番人 DomesticServiceRationTests）
         "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）
         "MoTrendInitNeedsGdp",   // (1507) c166fb：mt (972) の焼き込み＝World.UpdatePriceLevel は実質 GDP が正の四半期にだけ M/Y の趨勢の基準を置く（計器 pinit_s の旗の列も消した・番人 MoTrendInitTests）
-        "RailProcureNational",   // (1493) c163pn：rp (1407) の焼き込み＝Transport.BuyPaired は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。旧の試験の口 Transport.ProcureNational も消した（番人 RailProcureNationalTests）
+        "RailProcureNational",   // (1493) c163pn：rp (1407) の焼き込み＝Transport.BuyRail は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSources と ProcureNationalFrom）。旧の試験の口 Transport.ProcureNational も消した（番人 RailProcureNationalTests）
         "ForcedExitToEmptyRecruitPop",   // (1490) c162sx：sx (1480) の焼き込み＝Meritocracy.RouteViaPool の forced の残りは、全ての階級に候補が無ければ徴募の階級 A の POP（無ければ B）へ必ず開く（番人 ForcedExitEmptyPopSxTests）
-        "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝Transport.BuyToward の州の線路の枝は必ず対で買う（財ごとの道は船と RailByRegion 0 の線路だけ・番人 RailPairedBuyTests）
+        "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝州の線路は Transport.BuyRail が必ず対で買う（財ごとに買う道は船の BuyToward だけ・番人 RailPairedBuyTests）
         "RailBuyGateWorld",   // (1485) c161tb：lg (1457) の焼き込み＝Transport.RailBuyGate の自国の発見で読む枝と旗を消した（門は世界の発見の和・番人 RailBuyGateWorldTests）
         "ImmigrationPrefReadsRoomCap", "ImmigrationLawTarget",   // (1471) c159ml：mp (1449)・sl (1458) の焼き込み＝SelfPlay の移民制限法の旧の枝（流入×(1＋失業)・今の法＋1）と旗を削除。計画の流入は常に書く。番人は ImmigrationPrefRoomCapTests・ImmigrationLawTargetTests
         "PolicyRateFxWeight",   // (1464) c158fb：fx (1450) の焼き込み＝為替の目標の偏りの政策金利の項（(1450) で既定 0.0）と欄を削除（±0.0 の項＝恒等・番人は FxPolicyRateTests の T1・長い道の番人は CapitalReturnPolicyRateTests）
@@ -430,6 +414,7 @@ public class DormantIdentityTests
         "ElecInfraNeedPerUrban", "ElecInfraBudgetScale", "ElecInfraSanitationWeight",   // (1789) c235el：送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要＝台帳 A070・番人は ElecInfraRemovalHydroTests と RetiredNameRosterTests）
         "GoldStandardRateDiscount", "BondRateRepresentationDiscount",   // (2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引（台帳 A150・名簿 98・番人は FiscalTests の〈国債の金利_…〉）
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
+        "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
 

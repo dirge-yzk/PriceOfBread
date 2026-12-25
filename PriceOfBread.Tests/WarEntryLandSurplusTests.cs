@@ -290,6 +290,22 @@ public class WarEntryLandSurplusTests
         Assert.True(d.Suzerain(swe) is null && !d.IsAtWar(me, swe)); Assert.Null(me.PendingInvade);
     }
 
+    /// <summary>統一の宣戦として置いた予定は、統一の門が閉じて侵略の門だけが開いていても侵略にならない（旧は歩の時の門で動詞が替わった）。</summary>
+    [Fact]
+    public void T12d_統一の予定は門が閉じても侵略に化けない()
+    {
+        var (sim, w, me, _, tribe) = PlayerBoard(); var d = sim.Diplomacy;
+        int colonies = tribe.ColonyList.Count;
+        Assert.False(w.CanUnificationWar(tribe, out _)); Assert.True(w.CanInvade(tribe, out string open), open);   // 前提：開いているのは侵略の門だけ
+        Assert.True(w.PlanInvade(tribe, unify: true));
+        Call(d, "DiplomacyAI", sim.Coef); d.TryUnificationWars(sim.Coef);
+        Assert.Equal(colonies, tribe.ColonyList.Count); Assert.False(d.IsAtWar(me, tribe)); Assert.Null(me.PendingInvade);
+        Assert.True(w.PlanInvade(tribe)); Assert.True(w.PlanInvade(tribe, unify: true));   // 動詞が違えば取り消しでなく置き換え
+        Assert.True(w.PlanInvade(tribe));
+        Call(d, "DiplomacyAI", sim.Coef);           // 対照：侵略として置けば同じ盤で起きる
+        Assert.Empty(tribe.ColonyList);
+    }
+
     [Fact]
     public void T12c_画面と命令の原稿は侵略を直に呼ばず予定を置く()
     {
@@ -365,7 +381,7 @@ public class WarEntryLandSurplusTests
         var sim2 = SaveGame.Load(ms);
         var me2 = sim2.Nations[0].World.SelfPower!;
         Assert.True(me2.PendingInvade.HasValue, "予定がセーブに載っていない");
-        var (target2, aim2) = me2.PendingInvade!.Value;
+        var (target2, aim2, _) = me2.PendingInvade!.Value;
         Assert.Contains(sim2.Diplomacy.Powers, p => ReferenceEquals(p, target2));
         Assert.Equal(tribe.Name, target2.Name);
         Assert.Contains(target2.ColonyList, col => ReferenceEquals(col, aim2));
@@ -374,5 +390,28 @@ public class WarEntryLandSurplusTests
         Assert.True(me.PendingInvade.HasValue);    // 別の国が消えても残る
         sim.Diplomacy.RemovePower(tribe, sim.Coef);
         Assert.Null(me.PendingInvade);
+    }
+
+    /// <summary>宗主の居る国は、プレイヤーでも AI でも侵略できない（旧はプレイヤーだけ、宗主でない相手なら攻められた）。理由は〈従属中〉。</summary>
+    [Fact]
+    public void T14_従属国はプレイヤーでも侵略できず理由が出る()
+    {
+        var (sim, w, me, swe, tribe) = PlayerBoard(); var d = sim.Diplomacy;
+        int colonies = tribe.ColonyList.Count;
+        d.SetDependency(swe, me);
+        Assert.Same(swe, d.Suzerain(me));
+        foreach (bool player in new[] { true, false })
+        {
+            me.IsPlayer = player;
+            Assert.False(w.CanInvade(tribe, out string why)); Assert.Equal("従属中", why);
+            Assert.False(w.CanInvade(swe, out why)); Assert.Equal("従属中", why);   // 宗主を攻める場合も同じ理由
+            if (player) Assert.True(w.PlanInvade(tribe));
+            Call(d, "DiplomacyAI", sim.Coef);
+            Assert.Null(me.PendingInvade);
+            Assert.Equal(colonies, tribe.ColonyList.Count);
+            Assert.False(d.IsAtWar(me, tribe) || d.IsAtWar(me, swe));
+        }
+        d.RemoveDependency(swe, me);   // 対照：独立すれば同じ盤で攻められる
+        Assert.True(w.CanInvade(tribe, out string open), open);
     }
 }

@@ -1,0 +1,22 @@
+(2265) c351pg 一掃の名簿の恒等の束（名簿 487・186）　key=pg　基線 m2261（45544277a）
+[1] 恒等・予言 0。結果を変える予言は無い。測った種で一致は合流の腕 Z が見る（この線は ident も腕 B も回さない）。
+    恒等の根拠：487 は読み手 0 の欄の消去。186 は値 1.0 の係数＝ c.W * x を x にするだけ（1.0 倍は IEEE でビット同一）。足す順は変えない。
+[2] 消す物
+  名簿 487 Pop.LastEducationFill：Model.cs:106（欄）・EconomyStep.cs:724（月の頭の輪の中の書き 1 行）。
+    読み手の grep（git grep LastEducationFill origin/main）：C#（SimCore・Runner・App・Display・Tests・Tests.Ui）は上の 2 行だけ。scripts 0・POB_COEF 0（係数でなく Pop の欄）。
+    残りは docs/measurements の過去の記録（ed452 prereg・units_20261010.tsv・過去の diff）＝書かれた記録なので触らない。docs/機能の台帳 :921 の字は〈LastEducationFill〉でなく別語の確認（HigherEdu）。
+    SaveGame：欄を反射で名前順にたどる（SaveGame.cs:145）。読む側は MapOf の Saved/Missing の写しで、欄が無い古いセーブも読める。欄が 1 つ減るだけ（前に Pop の欄を消した線 InitialWork (2210) と同じ作法）。
+  名簿 186 Coefficients.LandAnchorCapacityWeight：宣言 Coefficients.p07_wiring_prewarm.cs:30。読み Simulation.cs:2058（門 >0）・:2063（掛け算）。
+    形：門を arableSum > 1e-9 だけにし、capacityBaseline += Math.Max(0, landAnchor - capacityBaseline)。
+    読み手の grep：SimCore は上の 2 行・Tests は CapacityAnchorTests.cs:110 の注だけ・scripts は flag_life.tsv:42 の行（消す）と scripts/instruments/r1176/s10_v.py の注（過去の読みの台本・触らない）・POB_COEF の名として渡す台本 0・App/Display/Runner/Tests.Ui 0。
+    文書：docs/ゲーム概要と実装機能.md:1674 の変数の行・docs/機能の台帳.md:864（S10-H008）を直す。〔履歴 Simulation.cs#281〕の印は残す。
+  残す物：名簿 473・480・488・170・317・318・370・492〜539（指示の〈入れない物〉）。DemographicStep の式の形（A132）。
+  他の線との重なり：RetiredNameRosterTests.cs には触れない（ft の持ち物）。DormantIdentityTests.cs は RetiredFields に 2 名を足す自分の行だけ。
+  申し送り：gd/moneyfields の試験の Rewritten の Pop.LastEducationFill の行は、次に載せる線が消す。
+[3] 足す試験・突然変異・件数の予言
+  足す試験：RetiredFields に LandAnchorCapacityWeight と LastEducationFill を足す（既存の試験 削除した休眠の係数は戻っていない が Coefficients・Region・Pop の欄を見る）。
+  突然変異 1：p07 に LandAnchorCapacityWeight を戻す → 削除した休眠の係数は戻っていない が赤。
+  突然変異 2：Simulation.cs の Math.Max(0, landAnchor - capacityBaseline) の行を消す → CapacityAnchorTests が赤（緑なら試験を足す）。
+  ソースを走査する番人：FlagLifeTableTests は flag_life.tsv と Coefficients の突き合わせ＝tsv の 186 の行を消す（予言：緑）。試験の本数は 0 本の増減（既存に名を足すだけ）。
+[4] 合流の腕 Z に渡す宣言：なし（ident.sh の旗の字は無い・腕 Z は素の 5 種と計器の表の一致を見る。flow_s・cearn_s・cpop_s・dep_s と時計は既知の揺れ）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。セーブの往復（savetest）緑を門に足す。

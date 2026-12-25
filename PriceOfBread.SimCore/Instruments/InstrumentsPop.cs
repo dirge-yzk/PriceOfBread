@@ -80,6 +80,7 @@ public static partial class Instruments
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d; PyFamine(w, d);   // (2054) popyear_s
         ClsFamine(w, p, d);   // (1502) clsflow_s
+        ArtfamFamine(w, p, d);   // (2250) artfam_s
         PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }
@@ -254,11 +255,11 @@ public static partial class Instruments
         string blank(int n) => new string('\t', n);   // n 個の空セルの連結（先頭に区切りを置く）
 
         // N 行：流れ（窓の合計→年あたり）と、階級を人口で重みづけた影
-        double dNormal = a.DeathsNormal + a.DeathsFamine, births = a.Births;
+        double dNormalFamine = a.DeathsNormal + a.DeathsFamine, births = a.Births;
         double dBirthsDiag = w.DiagBirths - a.Diag0Births, dDeathsDiag = w.DiagDeaths - a.Diag0Deaths, dWar = w.WarDeadCumulative - a.Diag0War;
-        double other = dDeathsDiag - dNormal;   // 疫病・遠征の病死（KillPops 非暴力）＝台帳の差−平常−飢え
+        double other = dDeathsDiag - dNormalFamine;   // 疫病・遠征の病死（KillPops 非暴力）＝台帳の差−平常−飢え
         double pm = a.PopMonths > 0 ? a.PopMonths : double.NaN;
-        double cbr = births / pm * 12 * 1000, cdr = (dNormal + other) / pm * 12 * 1000, cdrN = dNormal / pm * 12 * 1000;
+        double cbr = births / pm * 12 * 1000, cdr = (dNormalFamine + other) / pm * 12 * 1000, cdrN = a.DeathsNormal / pm * 12 * 1000;   // (2275) B202 平常の死亡率は平常の死だけ（飢えの死は dNormalFamine の側）
         double tfrProxy = a.FertileWomenMonths > 0 ? births / a.FertileWomenMonths * 12 * PopFertileYears : double.NaN;
         // 影の集計：v の項は規模で、m・c は出産のプールで重みづけ（NaN の階級は除く＝除いた分の重みは別に持たない）
         double wV = 0, wPS = 0, E = 0, CB = 0, EF = 0, CC = 0, O = 0, U1 = 0, V = 0, PS = 0, G = 0, YA = 0, BK = 0, CLR = 0, NF = 0, NL = 0, PU = 0, NS = 0, KN = 0, ADS = 0;

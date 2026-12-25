@@ -103,11 +103,10 @@ public sealed class Pop
     public bool IsCriminal => ClassId == PopClass.Criminal;
     public Share MilitiaShare;
     public double EducationFill = 1.0;
-    public double LastEducationFill = 1.0;
     public double LivingRef = -1.0;
     public double FoodRef = -1.0;
 
-    public double SchoolingConvStock = -1.0;
+    public double SchoolingConvStock;   // 字の読める人 1 人あたりの、受けた教育の中身（Politics.ConsciousnessConversion の値の平均）。書くのは開幕・植民地の州・Blend・TechEducation.GrowLiteracy
     public double HealthFill;
     public double NewsFill;
     public double RadioFill;
@@ -234,7 +233,8 @@ public sealed class Pop
         BlendAges(from, to, n, s0, t0, draft, draftLo, draftHi, femaleAccess);
         double cLit = double.IsNaN(literacy) ? from.Literacy : literacy;
         double cCore = double.IsNaN(coreAtDest) ? from.CoreEthnicShare.Value : coreAtDest;
-        double rest = s0 - n;
+        double rest = s0 - n, readTo = to.Literacy * t0, readIn = cLit * n;   // 字の読める人の数（受け手に居た人・移る人）
+        if (readTo + readIn > 0) to.SchoolingConvStock = (to.SchoolingConvStock * readTo + from.SchoolingConvStock * readIn) / (readTo + readIn);
         if (rest > 1e-12 && cLit != from.Literacy) from.Literacy = PoliticalQuantities.Clamp01((from.Literacy * s0 - cLit * n) / rest);
         to.Literacy = PoliticalQuantities.Clamp01((to.Literacy * t0 + cLit * n) / t1);
         to.Militancy = PoliticalQuantities.Clamp01((to.Militancy * t0 + from.Militancy * n) / t1);
@@ -288,6 +288,8 @@ public sealed class Pop
         _savings = World.CrossFx(from, to, _savings);
         if (Instruments.On) Instruments.Sav(this, Instruments.SavKind.Rebase, _savings.Value - sav0);
         Debt = -World.CrossFx(from, to, -Debt);
+        double k = from.FxRate / to.FxRate;   // 先月と今月の流れ（税・贅沢の割り当て・主食の予算が次の月に読む）も同じ率で＝数字の刻みだけが替わる・お金は動かない＝台帳に積まない
+        LastEarnedPerMonth *= k; EarnedPerMonth *= k; PaidPerMonth *= k; LandRentPerMonth *= k; LandTaxBasisAdjPerMonth *= k; IndustrialRentPerMonth *= k; SubsistenceValuePerMonth *= k;
     }
 
     public static readonly AgeLayout Layout = AgeLayout.FromEnvironment();

@@ -167,14 +167,17 @@ public class ProblemScanTests
     [Fact]
     public void 財の不足はまだ世界のどこにも作れない財を並べない()
     {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789);
-        var w = sim.Nations[0].World;
+        var (sim, w) = Board();
         var unavailable = ProductionDiag.UnavailableGoods(sim, w.Coef);
-        foreach (var p in ProblemScan.Scan(sim, w).Where(p => p.Kind == ProblemKind.GoodShortage))
-        {
-            int g = int.Parse(p.Key["short|".Length..]);
-            Assert.False(unavailable[g], $"作れない財が不足に並んだ: {p.Target}");
-        }
+        // 機構：作れる財と作れない財に同じ需要と不足を置く（産出は触らない＝作れるかの判定は動かない）。役務は値段の表に行が無いので選ばない
+        int Pick(bool blocked) => Catalog.Goods.First(d => d.Tier != GoodTier.Service && unavailable[d.Id] == blocked && d.Id < w.Region.Markets.Length).Id;
+        int made = Pick(false), blocked = Pick(true);
+        foreach (int g in new[] { made, blocked }) { w.Region.Markets[g].LastDemand = 1e6; w.Region.Markets[g].LastShortage = 5e5; }
+        Assert.Equal(unavailable, ProductionDiag.UnavailableGoods(sim, w.Coef));
+        Assert.Contains(MarketTables.Prices.Read(sim, w).Rows, r => r.Key == blocked.ToString());   // 対照：作れない財も値段の表には不足の行を持つ＝外すのは問題の一覧の側
+        var shown = ProblemScan.Scan(sim, w).Where(p => p.Kind == ProblemKind.GoodShortage).Select(p => p.Key).ToList();
+        Assert.Contains("short|" + made, shown);
+        Assert.DoesNotContain("short|" + blocked, shown);
     }
 
     [Fact]
@@ -196,5 +199,32 @@ public class ProblemScanTests
         Assert.All(items, p => Assert.InRange(p.Size, 0.0, 1.0));
         tight.LastTradePotential = 0;   // 運びたかった量が無ければ不足ではない
         Assert.DoesNotContain(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.TransportShortage && p.Key == "transport|" + tight.Name);
+    }
+
+    /// <summary>端の段にいて次の段が無い法と、前提の法が足りず釦が押せない法は、動かせる法の印にも問題の一覧にも出ない（旧は賛成が通れば光った）。</summary>
+    [Fact]
+    public void 端の段の法と前提の足りない法は動かせる法に出ない()
+    {
+        var (sim, w) = Board();
+        w.PoliticalLockEnabled = false;   // 賛成は全て通る盤＝残る門は段だけ
+        void Put(bool end)
+        {
+            w.Suffrage = end ? Suffrage.Universal : Suffrage.AdultMale; w.EducationLaw = end ? (EducationLaw)3 : (EducationLaw)2;
+            w.Censorship = end ? CensorshipLaw.FreePress : CensorshipLaw.Censorship; w.LaborUnion = end ? LaborUnionLaw.Tolerated : LaborUnionLaw.Controlled;
+            w.WorkHours = end ? WorkHours.Eight : WorkHours.Ten; w.WomenRights = end ? WomenRightsLaw.Suffrage : WomenRightsLaw.Education;
+            w.CornLaws = end ? ReformLevel.None : ReformLevel.Limited; w.LandReform = end ? ReformLevel.Full : ReformLevel.Limited; w.SerfEmancipation = end ? ReformLevel.Full : ReformLevel.Limited;
+        }
+        ulong all = (1UL << ProblemScan.ReformSteps.Count) - 1;
+        ulong suffrage = 1UL << Enumerable.Range(0, ProblemScan.ReformSteps.Count).First(i => ProblemScan.ReformSteps[i].Axis == PolicyAxis.Suffrage);
+        Put(end: false);
+        Assert.Equal(all & ~suffrage, ProblemScan.MovableLawBits(w));   // 端の 1 つ手前：普通選挙だけは〈女性の権利（選挙権）が前提〉で押せない＝印も出ない
+        Assert.False(Government.GateInfo(w, PolicyAxis.Suffrage, true, (int)Suffrage.Universal).Ok);   // 法の頁の釦も同じ門
+        w.WomenRights = WomenRightsLaw.Suffrage;   // 前提を満たすと参政権の印が出て、端に着いた女性の権利の印が消える
+        ulong women = 1UL << Enumerable.Range(0, ProblemScan.ReformSteps.Count).First(i => ProblemScan.ReformSteps[i].Axis == PolicyAxis.WomenRights);
+        Assert.Equal(all & ~women, ProblemScan.MovableLawBits(w));
+        Assert.Contains(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.MovableLaw);
+        Put(end: true);
+        Assert.Equal(0UL, ProblemScan.MovableLawBits(w));
+        Assert.DoesNotContain(ProblemScan.Scan(sim, w), p => p.Kind == ProblemKind.MovableLaw);
     }
 }

@@ -49,6 +49,15 @@ public class MoneyThemeTests
         sim.World.Policy.MonetaryTarget = 0;   // 不換に固定＝赤字を切り下げで埋める→シニョリッジが発火
         Assert.True(OpeningFixture.SeedCouponFromDebt(sim.World));   // (2245) 本編と同じ残高の式のクーポン（開幕の国債 470000 ÷ 年の名目 GDP の債務の年から出る）＝利払いが歳入を超える慢性赤字を盤で置く（赤字なしでは devalue が発火しない）。旧の手置き 0.08 は式の値と別の数だった。(2232) 盤の前提の直し：旧の〈治安維持力 20000〉は歳出を動かしておらず、赤字は旧の金利の水準から出ていた
         sim.World.Coef.FiatIssueFrac = new Share(0.6);
+        {   // (2255) 0 の 298：盤の前提＝利払い÷歳入が 1 を超える（慢性赤字）。同じ盤をもう 1 つ組み 1 か月だけ進めて読む（本体の盤は進めない＝軌道を変えない）。クーポンが 0 に落ちる・赤字が消えると赤
+            var probe = new Simulation(OpeningFixture.Named("フランス").ToScenario(13), new NullAgent());
+            probe.World.Policy.MonetaryTarget = 0;
+            Assert.True(OpeningFixture.SeedCouponFromDebt(probe.World));
+            probe.World.Coef.FiatIssueFrac = new Share(0.6);
+            probe.Run(1);
+            double interest = probe.World.LastInterestPerMonth.Value, revenue = probe.World.LastRevenuePerMonth.Value;
+            Assert.True(revenue > 0 && interest > revenue, $"前提が崩れた：利払い÷歳入が 1 を超えない（利払い {interest:F1}・歳入 {revenue:F1}）＝devalue が発火する赤字の盤でない");
+        }
         var ex = Record.Exception(() => sim.Run(240));
         Assert.Null(ex);   // 新発行ぶんをexpectedに算入できているか（破れれば MoneyConservation 例外）
         Assert.True(sim.World.CumulativeFiatIssued.Value > 0, "不換新規発行(CumulativeFiatIssued)が積まれていない＝シニョリッジ経路が発火していない");

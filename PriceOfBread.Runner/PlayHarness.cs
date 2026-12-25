@@ -99,7 +99,7 @@ internal static class PlayHarness
         //   答えは decision.txt に `!ultimatum`／`!callarms`／`!election` を書いて次の呼び出しで適用される（適用は上の 2) ＝進める前）。
         var period = new PlayPeriod();   // ★(450) 進めた期間の記録（景気の出来事・期間中の戦争＝報告が〈交戦なし〉〈GDP が名目だけ〉で出来事を見落とさないように）
         var (stepped, ledBefore) = StepUntilWait(sim, playerIndex, steps, period, null, standingCall is { } sc ? SkipCallToArms(dir, applied, sc) : null);
-        playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 進めている間に操作国が移ったら追い直す
+        playerIndex = FollowPlayer(sim, playerIndex, ref world);   // (2215) 進めている間に操作国が移ったら追い直す
 
         // ---- 4) 報告 ----
         var sb = new StringBuilder();
@@ -201,7 +201,7 @@ internal static class PlayHarness
         int appliedN = 0, guard = 0;
         while ((world.Year < lastY || (world.Year == lastY && world.Quarter <= lastQ) || extraQ > 0) && guard++ < 2000)
         {
-            playerIndex = ResolvePlayerIndex(sim, playerIndex); world = sim.Nations[playerIndex].World;   // (2215) 操作国が移ったら追い直す
+            playerIndex = FollowPlayer(sim, playerIndex, ref world);   // (2215) 操作国が移ったら追い直す
             if (script.TryGetValue((world.Year, world.Quarter), out var lines))
                 foreach (var line in lines)
                 {
@@ -214,7 +214,7 @@ internal static class PlayHarness
             sim.StepQuarter();
         }
         var sb = new StringBuilder();
-        playerIndex = ResolvePlayerIndex(sim, playerIndex);
+        playerIndex = FollowPlayer(sim, playerIndex, ref world);
         WriteReport(sb, sim, playerIndex, [$"（再生・適用 {appliedN} 手）"], 0, null);   // 再生は四半期ごとの収支を持たない（累計だけ）
         File.WriteAllText(Path.Combine(dir, "report.replay.txt"), sb.ToString(), Utf8NoBom);
         Console.Write(sb.ToString());
@@ -429,7 +429,7 @@ internal static class PlayHarness
         sb.AppendLine();
         sb.AppendLine("---- 財政 ----");
         sb.AppendLine($"所得税 {w.TaxRate:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, w.Policy.IncomeTaxTarget)}　人頭税 {w.PollTax:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, w.Policy.PollTaxTarget)}　土地税 {w.LandTax:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, w.Policy.LandTaxTarget)}　累進 {w.ProgressiveTax:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, w.Policy.ProgressiveTaxTarget)}　専売の負担 {w.StateMonopolyBreadth:P0}（実効 {w.StateMonopolyBreadth * w.Coef.StateMonopolyMargin:P0}）");
-        sb.AppendLine($"関税 {w.Tariff:P0}{PlayText.TariffNote(w)}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
+        sb.AppendLine($"関税 {w.Tariff:P0}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
         // ★(410) 00-HARN の残り（プレイの報告 2-3）：教育費の目標は法と支配度を通った後の**実効**でしか国庫の購入にならない（Simulation の CompulsoryEduFunding・払い率を掛けた後の値）。
         //   目標を払っているつもりで実効 0 の国（Religious で教区学校への補助が無い・支配度が届かない）を報告で読めるようにする。
         {
@@ -449,7 +449,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayFacts.MilitaryAmountLine(Military.EnvelopeOf(w, coef), w.LastSoldierPayPerMonth.Value, w.FiscalFundingRatio.Value, w.SoldierSizeK(), w.LastMilitaryClaimPerMonth.Value));   // (2234) 枠・給与（兵 千人あたり）・装備の額
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
-            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
+            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.EngineerInviteFrac:P0}");
         }
 
         // ★(435) 収支の台帳は**開始からの累計**（区分ごと・収入が正・支出が負）。名乗りを付け、直近の 1 四半期の値を並べる（旧は累計を名乗らず、四半期の値は引き算で出すしかなかった）。
@@ -516,11 +516,7 @@ internal static class PlayHarness
         {
             var g0 = cap.GoodOf(gi); if (g0 is null) continue;
             var sites = new List<string>();
-            foreach (var r in w.Regions)
-            {
-                foreach (var pr in r.Producers)
-                    if (pr.GoodId == gi && pr.Output > 1e-9) { sites.Add($"{r.Name}({pr.Scale:F2}/{pr.Output:F0})"); break; }
-            }
+            foreach (var s in Metrics.GoodSites(w, gi)) sites.Add($"{s.Region}({s.Scale:F2}/{s.Made:F0})");   // (2275) B63 州の作り手の全ての製法の和（作った量×規模）
             sb.AppendLine($"  {g0.Name,-6} {(sites.Count == 0 ? "★どの州にも産地なし" : string.Join(" ", sites.Take(10)))}");
         }
 
@@ -561,7 +557,7 @@ internal static class PlayHarness
             sb.AppendLine($"  {o.Name,-14} 緊張 {dip.Tension(sp, o),6:F1}　{(dip.IsAtWar(sp, o) ? "★交戦中" : "")}");
         sb.AppendLine($"  {PlayFacts.KinLine(dip, sp)}");   // (1665) T6b
         if (sp.PendingWar is { } pw) sb.AppendLine($"  ⚠★最後通牒の待ち： {pw.Name}（要求を受け入れる／開戦）");
-        if (sp.PendingCallToArms is { } ca) sb.AppendLine($"  ⚠★参戦要請の待ち： {ca.Caller.Name} が {ca.Enemy.Name} と交戦（受ける／断る）");
+        foreach (var ca in sp.PendingCallsToArms ?? []) sb.AppendLine($"  ⚠★参戦要請の待ち： {ca.Caller.Name} が {ca.Enemy.Name} と交戦（受ける／断る）");
 
         sb.AppendLine();
         sb.AppendLine("---- 世界（国力上位10）----");
@@ -684,7 +680,7 @@ internal static class PlayHarness
                     if (a[3] is "1" or "on" or "true" or "入") on = true;
                     else if (a[3] is "0" or "off" or "false" or "切") on = false;
                     else return $"⚠補助金の指定が読めない: {a[3]}（入|切|on|off|1|0|true|false・率は値段と限界費用から本体が決める）";
-                    w.SetSubsidy(ri, gi, on);
+                    w.SetSubsidyNation(gi, on);   // 画面の釦と同じく全ての州へ（報告は言った州の率）
                     double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（入でも黒字なら 0）
                     return $"補助金 {a[1]}/{a[2]} = {(on ? "入" : "切")}・率 {got:P0}{(on && !(got > 0) ? "（値段が限界費用を割っていない＝0）" : "")}（民営持分 {priv:P0}）";
                 }
@@ -696,7 +692,7 @@ internal static class PlayHarness
                     if (!int.TryParse(a[3], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int t)) return $"⚠段が読めない: {a[3]}（整数）";
                     var pf = World.FindFactory(w.Regions[ri], gi);
                     if (pf is null) return $"⚠国有化目標 {a[1]}/{a[2]} 不可（この州に産地なし）";
-                    int units = World.StateUnits(pf, w.Coef);
+                    int units = w.StateUnitsOf(pf);
                     bool moved = w.SetStateTarget(ri, gi, t);
                     int placed = pf.StateTarget;   // ★(436) 本体が置いた目標を読み戻す（丸めの写しを Runner に持たない＝反証役 hw〔v〕中#1）
                     string round = placed != t ? $"（要求 {t} は 0〜{w.Coef.StateTargetMax} に丸めた）" : "";
@@ -746,7 +742,7 @@ internal static class PlayHarness
                         aim = t.ColonyList.FirstOrDefault(c2 => c2.Name == a[2]);
                         if (aim is null) return $"⚠{t.Name} に狙う植民地が無い: {a[2]}";
                     }
-                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan.Target == t && plan.Interest == aim;
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, aim, false);
                     if (!cancel && !w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
                     // (2193) 画面の釦と同じ口＝予定を置くだけ。実行は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し・別の標的で置き換え。結果は歩の後の出来事の記録で見る
                     return w.PlanInvade(t, aim)
@@ -757,8 +753,10 @@ internal static class PlayHarness
                 {
                     if (a.Length < 2) return "⚠`!unify 国名`";
                     if (PowerOf(a[1]) is not { } t) return $"⚠国が無い: {a[1]}";
-                    if (!w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
-                    return w.DeclareUnificationWarOn(t) ? $"統一戦争 {t.Name}: 宣戦" : $"⚠統一戦争 {t.Name} 不可";
+                    bool cancel = w.SelfPower?.PendingInvade is { } plan && plan == (t, null, true);
+                    if (!cancel && !w.CanUnificationWar(t, out string why)) return $"⚠統一戦争 {t.Name} 不可（{why}）";
+                    // 画面の釦と同じ口＝予定を置くだけ。宣戦は四半期の外交の歩で 1 回（AI と同じ）・同じ標的をもう一度で取り消し
+                    return w.PlanInvade(t, unify: true) ? $"統一戦争 {t.Name}: 次の四半期の歩で宣戦" : $"統一戦争 {t.Name}: 予定を取り消した";
                 }
                 case "mediate":
                 {
@@ -790,7 +788,7 @@ internal static class PlayHarness
                 {
                     bool all = a.Length == 3 && a[2] == "全て";   // ★(607) 全て＝この呼び出しの間に立つ要請へ同じ答え（Run が置く）
                     if (a.Length > 3 || (a.Length == 3 && !all)) return "⚠`!callarms 受ける|断る [全て]`";
-                    if (w.SelfPower is not { PendingCallToArms: { } call } me || w.Diplomacy is null)
+                    if (w.SelfPower is not { PendingCallsToArms: [var call, ..] } me || w.Diplomacy is null)
                         return all && a[1] is ("受ける" or "断る") ? $"参戦要請（全て）: {a[1]}・今は待ちなし" : "⚠参戦要請の待ちが無い";
                     if (a.Length < 2 || a[1] is not ("受ける" or "断る")) return "⚠`!callarms 受ける|断る [全て]`";
                     bool join = a[1] == "受ける";
@@ -817,7 +815,13 @@ internal static class PlayHarness
                 {
                     var (lines, err) = PlayFacts.ExpandAnswer(a);
                     if (lines is null) return err!;
-                    return "回答: " + string.Join(" ／ ", lines.Select(l => RunVerb(w, l)));
+                    var said = new List<string>();
+                    foreach (string l in lines)
+                    {
+                        int waits = l.StartsWith("!callarms ") ? w.SelfPower?.PendingCallsToArms?.Count ?? 0 : 0;   // 参戦要請は重なる＝答える前の待ちの数まで、来た順に同じ答えを当てる
+                        do said.Add(RunVerb(w, l)); while (--waits > 0 && w.SelfPower?.PendingCallsToArms is not null && !said[^1].StartsWith("⚠"));
+                    }
+                    return "回答: " + string.Join(" ／ ", said);
                 }
                 case "crisis":   // App: FactionClose は世界に何も書かない通知。答えは法の目標（キー=値）＝ここは内容の照会だけ
                 {
@@ -865,14 +869,14 @@ internal static class PlayHarness
     internal static List<(PlayWait Kind, string Text)> PendingItems(World w, Power sp)
     {
         var ps = new List<(PlayWait, string)>();
-        // ★(435) 待ちは**答えるまで残る**（本体の状態：Diplomacy.PendingWar／PendingCallToArms は ResolvePendingWar／ResolveCallToArms か相手の除去でしか下りない。127 年残った実例）。
+        // ★(435) 待ちは**答えるまで残る**（本体の状態：Diplomacy.PendingWar／PendingCallsToArms は ResolvePendingWar／ResolveCallToArms か相手の除去でしか下りない。127 年残った実例）。
         //   ★(442) play は待ちが立つと進むのを止める（<see cref="StepUntilWait"/>）。古さは本体の状態から添える（最後通牒＝今の緊張と開戦の水準・参戦要請＝その戦争が今も続いているか）。
         if (sp.PendingWar is { } foe)
         {
             double tn = w.Diplomacy is { } dp ? dp.Tension(sp, foe) : 0;
             ps.Add((PlayWait.Ultimatum, $"最後通牒（{foe.Name}・今の緊張 {tn:F1}／開戦の水準 {w.Coef.WarDeclareTension:F0}{(tn < w.Coef.WarDeclareTension ? "＝緊張は水準を下回っている古い待ち" : "")}）→ !ultimatum 受諾 ／ !ultimatum 開戦 [総動員|総動員なし]"));
         }
-        if (sp.PendingCallToArms is { } ca)
+        foreach (var ca in sp.PendingCallsToArms ?? [])
         {
             bool ongoing = w.Diplomacy is { } dq && dq.IsAtWar(ca.Caller, ca.Enemy);
             ps.Add((PlayWait.CallToArms, $"参戦要請（{ca.Caller.Name} が {ca.Enemy.Name} と交戦・その戦争は{(ongoing ? "続いている" : "既に終わっている＝古い待ち")}）→ !callarms 受ける ／ !callarms 断る"));
@@ -908,8 +912,20 @@ internal static class PlayHarness
         return hint;
     }
 
+    /// <summary>操作国を引き直し、前と違う国へ移っていたら <paramref name="world"/> を移った先へ替え、説明の台帳も付け替える（前の国からは外す＝保存に載せない）。返すのは今の位置。</summary>
+    internal static int FollowPlayer(MultiNationSim sim, int hint, ref World world)
+    {
+        int k = ResolvePlayerIndex(sim, hint);
+        var now = sim.Nations[k].World;
+        if (ReferenceEquals(now, world)) return k;
+        world.Explain = null;
+        now.Explain ??= new ExplainLedger();
+        world = now;
+        return k;
+    }
+
     /// <summary>★(442) 最大 <paramref name="steps"/> 四半期を進める。待ちが立っているなら**その四半期で止める**（立っているものは進める前に確かめる＝前の呼び出しで立って答えられていない待ちも止める）。
-    /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めなければ null）。</summary>
+    /// 返すのは進めた四半期の数と、最後に進めた 1 四半期の直前の収支の台帳の写し（一度も進めないか、その四半期に操作国が移れば null）。</summary>
     internal static (int Stepped, double[]? LedBefore) StepUntilWait(MultiNationSim sim, int playerIndex, int steps, PlayPeriod? period = null, Action<int>? afterStep = null, Func<World, string>? answerCallToArms = null)
     {
         var world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World;
@@ -918,15 +934,20 @@ internal static class PlayHarness
         double[]? ledBefore = null;   // ★(435) 直近の 1 四半期の収支＝最後の 1 四半期の直前の累計の写し（台帳は累計＝そのままでは四半期の値が読めなかった）
         int stepped = 0;
         period?.Begin(world);   // ★(450) 進める前の景気の判定と終戦の記録の写し
+        void Follow()   // (2215) 進めている間に操作国が移った（併合）＝移った先を追い、前の国から控えた物を全て置き直す
+        {
+            var before = world; FollowPlayer(sim, playerIndex, ref world);
+            if (ReferenceEquals(before, world)) return;
+            sp = world.SelfPower!;
+            crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
+            ledBefore = null;    // 前の国の台帳の写しは移った先の台帳と引き合わせない（待ちに止まるか最後の四半期なら写しなし）
+            period?.MoveTo(world);
+        }
         for (int i = 0; i < steps; i++)
         {
-            if (!ReferenceEquals(sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World, world))   // (2215) 進めている間に操作国が移った（併合）＝移った先を追う
-            {
-                world = sim.Nations[ResolvePlayerIndex(sim, playerIndex)].World; sp = world.SelfPower!;
-                crisisSeen = null;   // 移った先の札は報告で見せていない＝立っていれば止める
-            }
+            Follow();
             if (world.PendingFactionCrisis is null) crisisSeen = null;   // 札が下りたら次の札は新しい
-            if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
+            AnswerCalls();   // ★(607) 参戦要請へ置いた答え（他の待ちは従来どおり止める）
             if (BlockingWaits(world, sp, crisisSeen).Count > 0) break;
             ledBefore = (double[])world.TreasuryLedger.Clone();
             sim.StepQuarter();
@@ -934,8 +955,20 @@ internal static class PlayHarness
             period?.AfterStep(world);
             afterStep?.Invoke(stepped);   // ★(450) 番人の差し込み口（四半期の途中で新しい危機の札が立つ盤面を再現する・本番の呼び手は渡さない）
         }
-        if (answerCallToArms is not null && sp.PendingCallToArms is not null) answerCallToArms(world);   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
+        Follow();   // 最後の 1 四半期で移った時
+        AnswerCalls();   // ★(607) 最後の 1 四半期で立った要請にも同じ答え
         return (stepped, ledBefore);
+
+        void AnswerCalls()   // 待ちの要請を来た順に全て。答えて減らなければ止める
+        {
+            for (int left = sp.PendingCallsToArms?.Count ?? 0; answerCallToArms is not null && left > 0;)
+            {
+                answerCallToArms(world);
+                int now = sp.PendingCallsToArms?.Count ?? 0;
+                if (now >= left) return;
+                left = now;
+            }
+        }
     }
 
     /// <summary>★(450) play が 1 回の呼び出しで進めた期間の記録（読むだけ・世界に新しい状態を足さない＝呼び出しの中だけで持つ）。景気の出来事は画面と同じ関数（★(451) 前の判定は呼び出しの頭で〈入りの水準だけ〉から置き直す＝画面の _prevDepression は四半期をまたいで持つので、落ち込みが回復と入りの間で呼び出しをまたぐと語が画面と違いうる）
@@ -950,15 +983,25 @@ internal static class PlayHarness
         public double WorstDrawdown;
         public readonly List<string> EconomyEvents = [];
         internal HashSet<EndedWarRecord> EndedBefore = [];
+        /// <summary>今の操作国が、期間の頭に戦っていた相手。</summary>
         public List<string> WarsAtStart = [];
+        private Dictionary<Power, List<string>> _foesAtStart = [];   // 期間の頭の全ての国の交戦相手（操作国が移っても頭の事実を引ける）
 
         internal void Begin(World w)
         {
             StartYear = w.Year; StartQuarter = w.Quarter;
+            if (w.Diplomacy is { } d) { EndedBefore = new HashSet<EndedWarRecord>(d.EndedWars); _foesAtStart = d.Powers.ToDictionary(p => p, p => FoesAtWar(d, p)); }
+            MoveTo(w);
+        }
+
+        /// <summary>操作国が <paramref name="w"/> になった（期間の頭と、途中で移った時）。景気の判定はその国の〈入りの水準だけ〉から置き直し、前の国の出来事は捨てる（報告は移った先の国の物）。</summary>
+        internal void MoveTo(World w)
+        {
             double dd = w.GdpPcDrawdown.Value;
             InDepression = SelfPlayMatch.InDepression(false, dd);
             WorstDrawdown = dd;
-            if (w.Diplomacy is { } d && w.SelfPower is { } sp) { EndedBefore = new HashSet<EndedWarRecord>(d.EndedWars); WarsAtStart = FoesAtWar(d, sp); }
+            EconomyEvents.Clear();
+            WarsAtStart = w.SelfPower is { } sp && _foesAtStart.TryGetValue(sp, out var foes) ? foes : [];
         }
 
         internal void AfterStep(World w)
@@ -1004,7 +1047,7 @@ internal static class PlayHarness
             bool isA = r.AId == sp.Id;
             double mine = isA ? r.Score : -r.Score;   // 自国側から見た戦勝点
             string result = PlayText.WarResultWord(r.WonBy(sp.Id));   // ★(456) 画面と同じ語・同じ判定（EndedWarRecord.VerdictOf＝講和が使った判定そのもの）
-            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00;0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB):N0}・相手 {(isA ? r.DeadB : r.DeadA):N0}");
+            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00;0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB) * 1000.0:N0}人・相手 {(isA ? r.DeadB : r.DeadA) * 1000.0:N0}人");   // 記録は千人の単位
         }
     }
 

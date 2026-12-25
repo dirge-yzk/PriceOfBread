@@ -1,0 +1,54 @@
+突然変異	予言の赤の門	見た赤の門	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    47、スキップ:     0、合計:    47、期間: 43 s - PriceOfBread.Tests.dll (net10.0)
+mu1 比を割合の式へ戻す	G1 G2 G3 G5 G6	G1 G2 G3 G5 G6	はい	7	失敗!   -失敗:     7、合格:    40、スキップ:     0、合計:    47、期間: 48 s - PriceOfBread.Tests.dll (net10.0)
+mu2 時計の段を技術の項から外す	G4	G4 一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼の発見で退く 伝わりだけでは届かず技術力と揃えば届く	★いいえ	3	失敗!   -失敗:     3、合格:    44、スキップ:     0、合計:    47、期間: 35 s - PriceOfBread.Tests.dll (net10.0)
+mu3 無限大の守りを外す	G2 G3	G2 G3	はい	2	失敗!   -失敗:     2、合格:    45、スキップ:     0、合計:    47、期間: 32 s - PriceOfBread.Tests.dll (net10.0)
+mu4 港の門を外す	G3	G3	はい	1	失敗!   -失敗:     1、合格:    46、スキップ:     0、合計:    47、期間: 34 s - PriceOfBread.Tests.dll (net10.0)
+mu5 自国の力 0 を脅威 0 と読む	G2 G3	G2 G3	はい	2	失敗!   -失敗:     2、合格:    45、スキップ:     0、合計:    47、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+mu6 海の行が陸の脅威を読む	G3	G3	はい	1	失敗!   -失敗:     1、合格:    46、スキップ:     0、合計:    47、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+mu7 損耗を足さない	G7	G7	はい	1	失敗!   -失敗:     1、合格:    46、スキップ:     0、合計:    47、期間: 32 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前の SimCore（何もしない実装）	G1 G2 G3 G5 G6	G1 G2 G3 G5 G6	はい	7	失敗!   -失敗:     7、合格:    40、スキップ:     0、合計:    47、期間: 42 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 比を割合の式へ戻す
+必要性は必要量と自国の力の比で決まる(ratio: 0.25, expected: 17.5)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 17.5 (rounded from 17.5) Actual: 14.736842104999999 (rounded from 14.736842105263158) スタック トレース:
+必要性は必要量と自国の力の比で決まる(ratio: 1, expected: 40)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 40 (rounded from 40) Actual: 28 (rounded from 28) スタック トレース:
+必要性は必要量と自国の力の比で決まる(ratio: 3, expected: 56)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 56 (rounded from 56) Actual: 35 (rounded from 35) スタック トレース:
+技術が高く脅威が中くらいの大国は自力で機関銃を開く｜機関銃が開かない（技術 68.9＋必要性 28.0） スタック トレース: at PriceOfBread.Tests.WeaponNeedRatioTests.技術が高く脅威が中くらいの大国は自力で機関銃を開く() in D:\PoB_work\wt_c349na_mut2\PriceOfBread.Tests\WeaponNeedRatioTests.cs:line 128 at System.RuntimeMethodHandle.InvokeMethod(Object
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 40 (rounded from 40) Actual: 28 (rounded from 28) スタック トレース:
+自国の力が無ければ必要性は飽和の端で非数にならない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: 40 スタック トレース:
+陸の新兵器の必要性は自国の陸軍の大きさと比べ即応度を読まない｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual: 0.5 (rounded from 0.5) スタック トレース:
+
+## mu2 時計の段を技術の項から外す
+一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼の発見で退く｜前提が崩れた（開幕に転炉鋼） スタック トレース: at PriceOfBread.Tests.DiscoveryScoreTests.一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転炉鋼の発見で退く() in D:\PoB_work\wt_c349na_mut1\PriceOfBread.Tests\DiscoveryScoreTests.cs:line 216 at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnS
+伝わりだけでは届かず技術力と揃えば届く｜前提が崩れた（Terms { Tech = 70, Need = 0, Transmit = 69.99999650000017, Score = 139.99999650000018 }） スタック トレース: at PriceOfBread.Tests.DiscoveryScoreTests.伝わりだけでは届かず技術力と揃えば届く() in D:\PoB_work\wt_c349na_mut1\PriceOfBread.Tests\DiscoveryScoreTests.
+時計の段が無い年代は比がどれだけ大きくても開かない｜機関銃 が時計の段 0 で開いた スタック トレース: at PriceOfBread.Tests.WeaponNeedRatioTests.時計の段が無い年代は比がどれだけ大きくても開かない() in D:\PoB_work\wt_c349na_mut1\PriceOfBread.Tests\WeaponNeedRatioTests.cs:line 109 at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnSt
+
+## mu3 無限大の守りを外す
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: NaN スタック トレース:
+自国の力が無ければ必要性は飽和の端で非数にならない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: NaN スタック トレース:
+
+## mu4 港の門を外す
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 70 スタック トレース:
+
+## mu5 自国の力 0 を脅威 0 と読む
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: 0 スタック トレース:
+自国の力が無ければ必要性は飽和の端で非数にならない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: 0 スタック トレース:
+
+## mu6 海の行が陸の脅威を読む
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 40 スタック トレース:
+
+## mu7 損耗を足さない
+新兵器の必要性は交戦中のその分野の損耗で上がり他の分野では動かない｜機関銃：陸の損耗で必要性が上がらない（29.083→29.083） スタック トレース: at PriceOfBread.Tests.DiscoveryScoreTests.<新兵器の必要性は交戦中のその分野の損耗で上がり他の分野では動かない>g__Check|23_3(Int32[] rows, Terms[] hit, Terms[] miss1, Terms[] miss2, String dom, <>c__DisplayClass23_0&) in D:\PoB_w
+
+## muold 着手前の SimCore（何もしない実装）
+必要性は必要量と自国の力の比で決まる(ratio: 0.25, expected: 17.5)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 17.5 (rounded from 17.5) Actual: 14.736842104999999 (rounded from 14.736842105263158) スタック トレース:
+必要性は必要量と自国の力の比で決まる(ratio: 1, expected: 40)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 40 (rounded from 40) Actual: 28 (rounded from 28) スタック トレース:
+必要性は必要量と自国の力の比で決まる(ratio: 3, expected: 56)｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 56 (rounded from 56) Actual: 35 (rounded from 35) スタック トレース:
+技術が高く脅威が中くらいの大国は自力で機関銃を開く｜機関銃が開かない（技術 68.9＋必要性 28.0） スタック トレース: at PriceOfBread.Tests.WeaponNeedRatioTests.技術が高く脅威が中くらいの大国は自力で機関銃を開く() in D:\PoB_work\wt_c349na_old\PriceOfBread.Tests\WeaponNeedRatioTests.cs:line 128 at System.RuntimeMethodHandle.InvokeMethod(ObjectH
+港の無い国は海の兵器の必要性が立たない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 40 スタック トレース:
+自国の力が無ければ必要性は飽和の端で非数にならない｜Assert.Equal() Failure: Values differ Expected: 70 Actual: 40 スタック トレース:
+陸の新兵器の必要性は自国の陸軍の大きさと比べ即応度を読まない｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual: 0.5 (rounded from 0.5) スタック トレース:
+

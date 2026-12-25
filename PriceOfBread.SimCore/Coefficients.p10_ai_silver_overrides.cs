@@ -20,7 +20,7 @@ public sealed partial class Coefficients
 
     // ==== トリレンマを閉じる（2026-08-13・docs/202608/20260812_トリレンマを閉じる_完了.md）====
     public Share CapitalControlOpenness = new(0.25);       // 規制下の資本開放度
-    public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷名目GDP)に掛ける倍率
+    public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷年の名目GDP)に掛ける倍率
     // ==== 銀本位と大デフレ（2026-08-13・docs/202608/20260812_銀本位と大デフレ.REVERTED_部分完了.md）====
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
@@ -90,11 +90,7 @@ public sealed partial class Coefficients
         foreach (var (name, value) in Overrides)
         {
             var f = typeof(Coefficients).GetField(name)!;
-            if (f.FieldType == typeof(double)) f.SetValue(this, value);
-            else if (UnitValues.IsUnit(f.FieldType)) f.SetValue(this, UnitValues.FromDouble(f.FieldType, value));   // 専用の値型
-            else if (f.FieldType == typeof(int)) f.SetValue(this, (int)value);
-            else if (f.FieldType == typeof(bool)) f.SetValue(this, value > 0.5);
-            else throw new ArgumentException($"POB_COEF が扱えない型の係数: 「{name}」（{f.FieldType.Name}）");
+            f.SetValue(this, UnitValues.FromDouble(f.FieldType, value));   // 扱えない型は ParseOverrides が先に断る
         }
     }
 

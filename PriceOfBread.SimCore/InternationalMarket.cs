@@ -104,17 +104,17 @@ public sealed partial class InternationalMarket
         }
         if (to.Count == 0)
         {
-            if (r is null) return 0;
-            stateCut = 0; wt = null;
-            if (r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
+            if (r is null && !(stateCut > 0)) return 0;   // 州を指さない払い（運河）で人の受け手が居ない＝国の取り分だけを下で国庫へ送る（残りは 0）
+            wt = null;   // (2248) 人の受け手が居ない（売り手が国営だけ・売り手なし）＝国の取り分 stateCut は国庫へ、残りだけを商人へ
+            if (r is not null && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
             {
                 bool merchantEmpty = !(r.Pops[r.MerchantPopIndex].Size > 1e-9);
                 bool clearing = from.W is null && from.Pops is null;
-                if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount);
+                if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount - stateCut);
                 if (!merchantEmpty || !clearing || minted) to.Add(r.Pops[r.MerchantPopIndex]);
                 else to.AddRange(r.Pops);
             }
-            else to.AddRange(r.Pops);
+            else if (r is not null) to.AddRange(r.Pops);
         }
         double moved = 0;
         if (stateCut > 0)
@@ -146,5 +146,8 @@ public sealed partial class InternationalMarket
     internal static double CornFactor(ReformLevel lv) => lv switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
 
     internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * ForeignPortTariffScale(w), c.TariffFloor, 1);
+
+    /// <summary>負の関税の輸出補助の、今月の請求の見込み（直近の清算の越境の輸出額×率・自国通貨）。</summary>
+    internal static double ExportSubsidyClaim(World w) { double tar = TariffRate(w, w.Coef); return tar < 0 ? w.LastExportValue / w.FxRate * -tar : 0; }
 
 }

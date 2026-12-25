@@ -81,7 +81,7 @@ public sealed partial class Coefficients
     // ==== 研究＝解禁の唯一の形（docs/202608/20260827・段1〜3実装2026-08-31）====
     // ==== ★発見の作り替え（段2A・2026-10-01・設計 20260928_財の削減_連鎖の深さの撤去 §1A-2＝発見は2値・点数＝技術力＋必要性＋伝わり（各0〜70）が100に届いたら解禁）====
     public double DiscoveryNeedHalfProcess = 0.2;   // 製法の必要性の半分点＝強度
-    public double DiscoveryNeedHalfWeapon = 0.75;   // 新兵器の必要性の半分点＝強度（その分野の脅威の割合〔必要量÷(必要量＋自国の陸軍力・海軍力)〕＋交戦中のその分野の損耗の強さ）がこの値で半分
+    public double DiscoveryNeedHalfWeapon = 0.75;   // 新兵器の必要性の半分点＝強度（その分野の脅威の比〔必要量÷自国の陸軍力・海軍力〕＋交戦中のその分野の損耗の強さ）がこの値で半分
     public double DiscoveryNeedHalfProduct = 0.4;   // 新製品の必要性の半分点＝強度（(165)＝ln(代替する既存の財〔表の Replaces〕の平滑化した値段×換算の比÷新しい財を作る費用)・機関車は陸の輸送の値段÷鉄道の輸送の費用）がこの値で35
     public double DiscoveryContactHalf = 0.05;      // 伝わりの半分点＝接触（その行を解禁済みの国から買った運び手の財の額÷世界のその財の取引額＋呼んだ技師÷自国の専門職）がこの値で35
     public double DiscoveryNeedHalfSite = 0.04;     // 産地の発見（大鉱床・植林＝Catalog.Sites）の必要性の半分点＝強度がこの値で35
@@ -93,9 +93,7 @@ public sealed partial class Coefficients
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35
     public double DiffusionWeight = 1.0;   // メディア=NewsFill×識字+RadioFill（全て既存量＝「思想は商人と本と留学生を通じて広がった」＝貿易路がそのまま伝播路・原典§5-4）
     public double TariffExportOppositionWeight = 3.0;   // 関税の好みの反対の項＝（輸出＋作り手向けの輸入）÷名目 GDP に掛ける重み（PolicyPreferences の Tariff）。貿易で稼ぐ国ほど関税に反対する。関税が自国の輸出を直に減らす因子は (2233) で消えた
-    public double AiTariffEmaRate = 0.25;               // AI の保護関税の輸入EMAの追従率（四半期0.25＝約1年の記憶＝「前年比」の最小実装。状態はAI個体の _importEma 1本だけ）
-    public FractionPerQuarter TradeValueSmoothing = FractionPerQuarter.FromQuarter(0.1);            // 列強の貿易取扱高EMAの四半期の追従率（約2.5年・MultiNationSim.UpdateTradeWeights）
-    public double AiTariffRelaxation = 0.1;   // 0.1＝関税の目標を約−10%/年緩める・0＝緩めない
+    public FractionPerQuarter TradeValueSmoothing = FractionPerQuarter.FromQuarter(0.1);            // 列強の貿易取扱高の平滑の四半期の追従率（約2.5年・清算のたびに月の率へ換算して使う＝MultiNationSim.SmoothTradeValues）
     public double RentProtectionWeightCoef = 1.0;       // 関税・穀物法の選好が読む
     public double AssimilationLiteracyResist = 0.6;   // ボヘミア1900年識字95%の同化拒否
 }

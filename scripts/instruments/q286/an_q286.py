@@ -521,7 +521,7 @@ def t2_construction_v2():
           '金額は国の通貨。「÷GDP」は名目GDP（総産出ベース）・「÷所得」は全階級の Earned の和（月あたり×12 と比べる）。', '']
     for nation in NATIONS + ['ポルトガル']:
         md.append(f'## {nation}')
-        md.append('| 窓 | 判定の州×月（月あたり） | 採算の門が開いた割合 | 希望の束のうち投資枠が切った割合 | 限界収益 | 資本コスト | 希望の額÷GDP(年) | 枠の後の計画額÷GDP | 建った束÷計画した束 | 配給率 鋼/機械/セメント/製材/労働 | 実際の建設費÷GDP | 同÷所得 | 資本家の貯蓄÷年所得 | 枠が切った州の枠の額の割合 |')
+        md.append('| 窓 | 判定の州×月（月あたり） | 採算の門が開いた割合 | 希望の束のうち投資枠が切った割合 | 限界収益 | 資本コスト | 希望の額÷GDP(年) | 枠の後の計画額÷GDP | 建った束÷計画した束 | 配給率 建造物/機械/労働 | 実際の建設費÷GDP | 同÷所得 | 資本家の貯蓄÷年所得 | 枠が切った州の枠の額の割合 |')
         md.append('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
         for win in WIN:
             a, b = qrange(win)
@@ -551,7 +551,7 @@ def t2_construction_v2():
                 cols['planned'].append(mean('constructionPlannedMoneyPerMonth') * 12 / gdp)
                 pu = mean('constructionPlannedUnitsPerMonth')
                 cols['fill'].append(mean('constructionBuiltUnitsPerMonth') / pu if pu else float('nan'))
-                for i, k in enumerate(('Steel', 'Machine', 'Cement', 'Lumber', 'Labor')):
+                for i, k in enumerate(('Building', 'Machine', 'Labor')):
                     cols['r' + k].append(mean('constructionRation' + k + 'Mean'))
                 mr, mo = mean_rows(SPEND[sd], nation, win, {CAP})
                 cons = sum(v[0] for (k, n, t), v in mr.items() if k == 'extra' and n == '建設の材料と工賃')
@@ -563,7 +563,7 @@ def t2_construction_v2():
                 sv = [cr.get((f'q{q}', CAP)) for q in range(a, b + 1)]
                 sv = [x for x in sv if x and x[2] == x[2] and x[2] > 0]
                 cols['sav'].append(statistics.mean(x[1] / (x[2] * 12) for x in sv) if sv else float('nan'))
-            rat = ' / '.join(f"{med(cols['r' + k]):.2f}" for k in ('Steel', 'Machine', 'Cement', 'Lumber', 'Labor'))
+            rat = ' / '.join(f"{med(cols['r' + k]):.2f}" for k in ('Building', 'Machine', 'Labor'))
             md.append(f"| {win} | {cell(cols['judged'], 0)} | {cell(cols['open'], 0, pct=True)}% | {cell(cols['cut'], 0, pct=True)}% | {cell(cols['gain'], 2)} | {cell(cols['hurdle'], 2)} | {cell(cols['desired'], 2, pct=True)}% | {cell(cols['planned'], 2, pct=True)}% | {cell(cols['fill'], 0, pct=True)}% | {rat} | {cell(cols['paid'], 3, pct=True)}% | {cell(cols['paidE'], 3, pct=True)}% | {cell(cols['sav'], 1)}年 | {cell(cols['boundbudget'], 0, pct=True)}% |")
         md.append('')
     open(os.path.join(OUT, 't2_construction.md'), 'w', encoding='utf-8').write('\n'.join(md))

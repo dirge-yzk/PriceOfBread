@@ -56,4 +56,37 @@ public class EpidemicTransmissionOrderTests
         Assert.Equal(fwd[3], rev[3]);   // D
         Assert.True(rev[1] > 0, "前提：逆の順でも B はうつる");
     }
+
+    /// <summary>疫病の海路：感染源と受け手のどちらかが第三国と戦っていても、近くも直の交戦も無い組のうつり方は平時と同じ（直の交戦だけが戦争の道で強まる）。</summary>
+    [Fact]
+    public void 第三国との戦争で疫病の海路は変わらない()
+    {
+        var step = typeof(MultiNationSim).GetMethod("StepEpidemicTransmission", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var last = typeof(MultiNationSim).GetField("_lastEpiYear", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        // 受け手 A・感染源 B・A は C と戦う。確率を 0.6×都市の割合×係数＝1 をわずかに超える所へ置く＝平時は必ずうつる。
+        // 5 種×40 回の独立な引き＝海路が 1 割弱まれば 200 回とも当たる確率は 1e-9（12 回だけの前の形では 28% で見逃した＝突然変異 mu8）
+        int Hits(bool war)
+        {
+            int hits = 0;
+            for (ulong seed = 1; seed <= 5; seed++)
+            {
+                var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: seed); var c = sim.Coef; sim.Diplomacy.Wars.Clear();
+                c.EpidemicTransmitRange = 1;
+                for (int i = 0; i < 4; i++) { var w = sim.Nations[i].World; w.Latitude = 0; w.Longitude = 40.0 * i; }
+                var a = sim.Nations[0].World;
+                if (war) sim.Diplomacy.Wars.Add(new War { A = a.SelfPower!, B = sim.Nations[2].World.SelfPower! });
+                for (int rep = 0; rep < 40; rep++)
+                {
+                    for (int i = 0; i < 4; i++) sim.Nations[i].World.EpidemicActiveYears = i == 1 ? 3 : 0;
+                    last.SetValue(sim, int.MinValue);
+                    c.EpidemicTransmitChance = 1.0001 / (c.EpidemicTradeTransmit * a.UrbanShare);
+                    step.Invoke(sim, null);
+                    if (a.EpidemicActiveYears > 0) hits++;
+                }
+            }
+            return hits;
+        }
+        Assert.Equal(200, Hits(false));   // 対照：平時は必ずうつる
+        Assert.Equal(200, Hits(true));
+    }
 }

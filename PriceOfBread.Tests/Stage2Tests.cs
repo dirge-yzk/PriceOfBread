@@ -6,17 +6,17 @@ namespace PriceOfBread.Tests;
 public class Stage2Tests
 {
     private static Scenario Liberal(ulong s) =>
-        new() { Seed = s, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.Public, Freedom = 0.9, EducationSpending = 1.0 };
+        new() { Seed = s, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.Public, EducationSpending = 1.0 };
 
     private static Scenario Absolutist(ulong s) =>
-        new() { Seed = s, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.Religious, Freedom = 0.2, EducationSpending = 1.0 };
+        new() { Seed = s, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.Religious, EducationSpending = 1.0 };
 
     [Fact]
     public void 公教育は識字を伸ばし学校なしは伸びない()
     {
         var pub = new Simulation(Liberal(1), new NullAgent());
         var none = new Simulation(
-            new Scenario { Seed = 1, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.None, Freedom = 0.9 },
+            new Scenario { Seed = 1, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.None },
             new NullAgent());
         pub.Run(400);
         none.Run(400);

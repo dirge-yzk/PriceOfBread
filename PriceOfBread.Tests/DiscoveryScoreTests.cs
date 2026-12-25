@@ -622,7 +622,7 @@ public class DiscoveryScoreTests
     // ===== ★新兵器の必要性の損耗の項（2026-10-01 (153)・設計 §1A-4 (4a)「その分野の脅威比＋交戦中のその分野の損耗の率」・作者裁定 2026-09-28 ⑤「陸・海・空で分ける」）=====
 
     /// <summary>新兵器の必要性は交戦中の**その分野の**損耗で上がり、他の分野の損耗では動かない（陸＝機関銃・戦車・化学兵器／海＝装甲艦・弩級戦艦／空＝軍用機）。
-    /// 単位＝損耗の強さ（最大を1とした割合）は脅威の割合と同じ物差し＝強度は2つの和（換算の数を置かない）：損耗 x の必要性＝70×(脅威の割合＋x)÷(…＋半分点)。
+    /// 強度＝脅威の比（必要量÷自国の力）＋損耗の強さ（最大を1とした割合）の和（換算の数を置かない）：損耗 x の必要性＝70×(脅威の比＋x)÷(…＋半分点)。
     /// ⚠壊し方＝損耗を読まない・分野を取り違える（海の行が陸の損耗を読む）・損耗に換算の数を掛ける → 赤。記帳の側（戦死・艦隊摩耗）は WarThemeTests。</summary>
     [Fact]
     public void 新兵器の必要性は交戦中のその分野の損耗で上がり他の分野では動かない()
@@ -662,7 +662,7 @@ public class DiscoveryScoreTests
                 Assert.True(hit[r].Need > t0[r].Need, $"{nm}：{dom}の損耗で必要性が上がらない（{t0[r].Need:F3}→{hit[r].Need:F3}）");
                 Assert.Equal(t0[r].Need, miss1[r].Need);
                 Assert.Equal(t0[r].Need, miss2[r].Need);
-                Assert.Equal(NeedOf(StrengthOf(t0[r].Need, half) + 0.5, half), hit[r].Need, 9);   // 強度＝脅威の割合＋損耗の強さ（同じ単位＝換算の数なし）
+                Assert.Equal(NeedOf(StrengthOf(t0[r].Need, half) + 0.5, half), hit[r].Need, 9);   // 強度＝脅威の比＋損耗の強さ（換算の数なし）
                 Assert.True(hit[r].Tech == t0[r].Tech && hit[r].Transmit == t0[r].Transmit, $"{nm}：損耗で技術力か伝わりが動いた");
             }
         }
@@ -671,9 +671,9 @@ public class DiscoveryScoreTests
         Check([airRow], ta, tl, ts, "空");
     }
 
-    /// <summary>★(194) 陸の新兵器の必要性の脅威の割合＝陸の必要量÷(陸の必要量＋自国の陸軍の大きさ〔ArmyShape.LandPotential＝兵の頭数×質×(1−海軍シェア)〕)＝陸の必要量（相手の陸軍を同じ1本で読む）と同じ物差し
+    /// <summary>★(194) 陸の新兵器の必要性の脅威の比＝陸の必要量÷自国の陸軍の大きさ〔ArmyShape.LandPotential＝兵の頭数×質×(1−海軍シェア)〕＝陸の必要量（相手の陸軍を同じ1本で読む）と同じ物差し
     /// （(192) 反証役 vn1#1 の推奨で陸の必要量を即応度なしへ移した＝自国の側も移す・推奨で進めた＝作者の承認は未確認）。盤面＝1四半期の世界で機関銃の行の技術力が立つ国。
-    /// ①陸の必要量＝自国の陸軍の大きさ＝脅威の割合 0.5（必要性から強度へ戻した値） ②自国の軍の総合ゲージ・即応度・熟練（症状）を変えても必要性は1ビットも動かない。
+    /// ①陸の必要量＝自国の陸軍の大きさ＝脅威の比 1（必要性から強度へ戻した値） ②自国の軍の総合ゲージ・即応度・熟練（症状）を変えても必要性は1ビットも動かない。
     /// ⚠突然変異「自国の LandPower を読む（旧）」で赤。</summary>
     [Fact]
     public void 陸の新兵器の必要性は自国の陸軍の大きさと比べ即応度を読まない()
@@ -691,7 +691,7 @@ public class DiscoveryScoreTests
         double half = w.Coef.DiscoveryNeedHalfWeapon;
         sp.NeedLand = ArmyShape.LandPotential(sp);
         var a = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
-        Assert.Equal(0.5, half * a[mg].Need / (Discovery.TermMax - a[mg].Need), 9);   // 必要性→強度（70×s÷(s＋h) の逆）＝脅威の割合
+        Assert.Equal(1.0, half * a[mg].Need / (Discovery.TermMax - a[mg].Need), 9);   // 必要性→強度（70×s÷(s＋h) の逆）＝脅威の比
         sp.Military *= 0.01; w.MilitaryReadiness *= 0.01; sp.ArmySkillMul = 2.0;   // 症状だけを動かす
         var b = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
         Assert.Equal(a[mg].Need, b[mg].Need);

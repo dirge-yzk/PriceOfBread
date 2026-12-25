@@ -52,9 +52,38 @@ public static partial class Instruments
             }
             Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0;
         }
+        // 戦時の売り買いの照合（年の和）。敵の組は計器が戦争の一覧と宗主から自分で組む（エンジンの表は読まない）＝敵の組の成約は 0 のはず・残りの 3 つは空の合格を防ぐ対照
+        public long EnemyPairDeals, ThirdDeals, HomeDeals, EnemyClearings; public double EnemyPairWeight, ThirdWeight, HomeWeight;
+        int enemySerial = -1; readonly HashSet<(Power, Power)> enemyPairs = []; readonly HashSet<Power> hasEnemy = [];
+        public void EnemyDeal(int serial, World buyer, World seller, bool cross, double w)
+        {
+            if (serial != enemySerial) { enemySerial = serial; EnemyRefresh(buyer.Diplomacy); if (enemyPairs.Count > 0) EnemyClearings++; }
+            if (enemyPairs.Count == 0 || buyer.SelfPower is not { } b || seller.SelfPower is not { } s) return;
+            if (!cross) { if (hasEnemy.Contains(b)) { HomeDeals++; HomeWeight += w; } }
+            else if (enemyPairs.Contains((b, s))) { EnemyPairDeals++; EnemyPairWeight += w; }
+            else if (hasEnemy.Contains(b) || hasEnemy.Contains(s)) { ThirdDeals++; ThirdWeight += w; }
+        }
+        void EnemyRefresh(Diplomacy? dip)
+        {
+            enemyPairs.Clear(); hasEnemy.Clear();
+            if (dip is null || dip.Wars.Count == 0) return;
+            bool War(Power x, Power y) { foreach (var v in dip.Wars) if ((v.A == x && v.B == y) || (v.A == y && v.B == x)) return true; return false; }
+            var ps = new List<Power>(); var up = new List<HashSet<Power>>();
+            foreach (var p in dip.Powers)
+            {
+                if (p.Nation is null) continue;
+                var h = new HashSet<Power> { p }; var u = dip.Suzerain(p);
+                while (u is not null && !h.Any(q => War(u, q)) && h.Add(u)) u = dip.Suzerain(u);
+                ps.Add(p); up.Add(h);
+            }
+            for (int i = 0; i < ps.Count; i++)
+                for (int j = i + 1; j < ps.Count; j++)
+                    if (dip.Wars.Exists(v => (up[i].Contains(v.A) && up[j].Contains(v.B)) || (up[i].Contains(v.B) && up[j].Contains(v.A))))
+                    { enemyPairs.Add((ps[i], ps[j])); enemyPairs.Add((ps[j], ps[i])); hasEnemy.Add(ps[i]); hasEnemy.Add(ps[j]); }
+        }
         // 名前の文字列が同じ物のときだけ使う＝外れれば表を引く（結果は同じ）〔履歴 InstrumentsTransport.cs#8〕
         public string? LastBName, LastSName; public TrNat? LastB, LastS;
-        public void Clear() { Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
+        public void Clear() { EnemyPairDeals = ThirdDeals = HomeDeals = EnemyClearings = 0; EnemyPairWeight = ThirdWeight = HomeWeight = 0; enemySerial = -1; Pend.Clear(); PendRecvOpen = false; PendRecvSum = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TrAcc> TrAccs = new();
     [ThreadStatic] static InternationalMarket? trLastM;   // trLastM〔履歴 InstrumentsTransport.cs#9〕
@@ -68,6 +97,9 @@ public static partial class Instruments
     }
     static TrNat TrNatOf(TrAcc a, string name) { if (!a.Nats.TryGetValue(name, out var n)) a.Nats[name] = n = new TrNat(); return n; }
 
+    /// <summary>番人用：戦時の売り買いの照合の件数（敵の組・交戦国と第三国・敵の居る国の国内・敵の組が在った清算）。</summary>
+    internal static (long EnemyPair, long Third, long Home, long Clearings) EnemyTradePeek(InternationalMarket m) => TrAccs.TryGetValue(m, out var a) ? (a.EnemyPairDeals, a.ThirdDeals, a.HomeDeals, a.EnemyClearings) : (0, 0, 0, 0);
+
     /// <summary>成約 1 件（<c>BilateralMarket</c> の記帳の位置・読むだけ）。<paramref name="freight"/>＝その成約の運賃（金建て・<c>freightPool</c> へ足す額）・<paramref name="weight"/>＝財 1 単位の輸送重量。</summary>
     internal static void TradeDeal(InternationalMarket m, World buyer, World seller, Region sellerR, Region buyerR, double weight, double qty, double value, double freight, in TrRoute rt, bool cross, double shipShareSeller, double shipShareBuyer, int good, double dutyT = 0.0, double dutyC = 0.0)
     {
@@ -75,6 +107,7 @@ public static partial class Instruments
         var a = TrOf(m);
         if (a.PendRecvOpen) a.FlushPend();   // (1924) 配りの後の最初の成約＝次の清算
         double w = qty * weight, eq = rt.EqSea + rt.EqLand;
+        a.EnemyDeal(m.ClearingSerial, buyer, seller, cross, w);
         double frLand = eq > 0 ? freight * rt.EqLand / eq : 0.0;
         double frLandS = eq > 0 ? freight * rt.EqLandSeller / eq : 0.0, frLandB = eq > 0 ? freight * rt.EqLandBuyer / eq : 0.0;   // frLandS〔履歴 InstrumentsTransport.cs#11〕
         double realKm = rt.RealSeaKm + rt.RealLandKm;
@@ -223,6 +256,9 @@ public static partial class Instruments
             TrAreaRows(sk, sim, year);   // TrAreaRows〔履歴 InstrumentsTransport.cs#14〕
             TrRegionRows(sk, sim, year);
         }
+        void E(string name, double v) => sk.TrStat!.WriteLine(string.Join('\t', "E", TrI(year), "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", name, F(v), ""));
+        E("enemyPairDealsPerYear", a.EnemyPairDeals); E("enemyPairWeightPerYear", a.EnemyPairWeight); E("belligerentThirdDealsPerYear", a.ThirdDeals); E("belligerentThirdWeightPerYear", a.ThirdWeight);
+        E("belligerentHomeDealsPerYear", a.HomeDeals); E("belligerentHomeWeightPerYear", a.HomeWeight); E("enemyPairClearingsPerYear", a.EnemyClearings);
         TrPriceRows(sk, sim, year);
         TrRailRows(sk, sim, year);   // TrRailRows〔履歴 InstrumentsTransport.cs#15〕
         a.Clear();
@@ -409,7 +445,7 @@ public static partial class Instruments
         public long NatNoSellerStock, NatSavZeroLow; public double NatSavSumLow;
         public double ProcWant, ProcGot; public long ProcStockZero, ProcSavBind;   // (1386) 敷きの調達の want・買えた量・在庫 0 で 0 の財×月・貯蓄で削った財×月（Clear で 0）
         public double NeedUsedShare = double.NaN;   // (1137) その年の最後の敷きの月にエンジンが使った need÷計器の目標（Clear で nan）
-        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州×月の買いの頭と終わりの間に国の全ての州で減った線路の財と機関車の在庫（計器が自分で数える）・その小さい方（対）と残り（Clear で 0）
+        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州が国の中で買えた線路の財と機関車・その小さい方（対）と残り（Clear で 0）
         public long GnOutViol, G1FormulaOutViol;    // (1137) 計器が自分で組んだ〈産出の比〉の need・φ の混ぜの式と、エンジンの need・倍率が合わない月・側の数
         public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; ProcWant = ProcGot = 0; ProcStockZero = ProcSavBind = 0; System.Array.Clear(NatCalls); System.Array.Clear(NatWant); System.Array.Clear(NatGot); NatNoSellerStock = NatSavZeroLow = 0; NatSavSumLow = 0; NatBucket = -1; GotRail = GotLoco = Paired = UnpRail = UnpLoco = 0; }
     }
@@ -483,7 +519,6 @@ public static partial class Instruments
     internal sealed class RailMonth
     {
         readonly World W; readonly Coefficients C; readonly double Target;
-        readonly double[] SnapRail, SnapLoco;   // (1473) Pre で読んだ国の全ての州の線路の財と機関車の在庫（Post で差を取る）
         readonly Dictionary<Region, double> OutShare;   // (1137) 月の頭（生産の後・敷きの前）に計器が自分で組んだ産出の比
         internal RailMonth(World w, Coefficients c)
         {
@@ -491,10 +526,7 @@ public static partial class Instruments
             bool gate = Transport.RailBuyGate(w);   // (1477) 門の bool だけはエンジンの関数を読む
             Target = gate ? RailInsTarget(w) : 0.0;
             OutShare = RailInsOutShares(w);
-            SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
         }
-        /// <summary>(1473) 州 b の財 g の在庫（市場の無い州は 0）。</summary>
-        static double StockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
         /// <summary>敷きの前（減耗の後・買う前）：州の線路と、エンジンが使った need を読む（G7 の〈実際の側〉＝エンジンの need・(1137)。旗 0 では旧の計器の need とビットで同じ）。
         /// gnOutViol：エンジンの need が〈計器の目標×計器の産出の比〉と相対 1e-9 で合わない月（計器は旗を見ない）。</summary>
         internal void Pre(Region r, double need)
@@ -505,19 +537,18 @@ public static partial class Instruments
             double want = Target * (OutShare.TryGetValue(r, out double so) ? so : double.NaN);
             if (!(Math.Abs(need - want) <= 1e-9 * Math.Abs(want))) a.GnOutViol++;
             a.DecayLoss += a.PreDecay - a.TPre; a.Months++;
-            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; SnapRail[i] = StockOf(b, C.RailGoodId); SnapLoco[i] = StockOf(b, C.LocoGoodId); }   // (1473)
         }
-        /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・呼ぶ前の在庫と値段と買い手の貯蓄を、BuyToward が持つ値のまま受け取る（計器は Procure を呼び直さない）。
-        /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄で削った）財×月を、計器の定義で数える。</summary>
+        /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・月の買いの頭の自州の在庫と値段を、BuyRail が持つ値のまま受け取る（計器は Procure を呼び直さない）。
+        /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄か、対の相手の財の不足か、ほかの州の買いで削れた）財×月を、計器の定義で数える。</summary>
         internal void Procured(Region r, double want, double bought, double stockBefore, double priceBefore)
         {
             var a = RailOf(r);
             a.ProcWant += want; a.ProcGot += bought;
             if (stockBefore <= 1e-9 || priceBefore <= 1e-9) a.ProcStockZero++;
-            else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない＝貯蓄で削った月（Procure が削るのは貯蓄だけ）
+            else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない月
         }
-        /// <summary>(1414) 国の中の買いの前（州×財）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
-        /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
+        /// <summary>(1414) 国の中の買いの前（州×財×回＝BuyRail は 1 か月に何回も呼ぶ）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
+        /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、回ごとに計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
         internal void NatPre(World w, Region r, int gi, double want, Pop investor)
         {
             var a = RailOf(r);
@@ -541,18 +572,17 @@ public static partial class Instruments
             if (a.NatBucket >= 0) a.NatGot[a.NatBucket] += got;
             a.NatBucket = -1;
         }
-        /// <summary>敷きの後：G2（ΔT×地形＝買えた単位×CapPerUnit）・G7（need を超える州の月の積み）。</summary>
-        internal void Post(Region r, double boughtUnits)
+        /// <summary>敷きの後：G2（ΔT×地形＝買えた単位×CapPerUnit）・G7（need を超える州の月の積み）・買えた線路の財 gR と機関車 gL とその対と残り。
+        /// 国の州は同じ回で同時に買う＝在庫の減りからは州ごとの量が読めないので、買えた量はエンジンから受け取る（国の在庫の減りとの一致は試験 RailBuyShareTests が見る）。</summary>
+        internal void Post(Region r, double gR, double gL)
         {
             var a = RailOf(r);
-            double gR = 0, gL = 0;   // (1473) Pre からの在庫の減り（州ごとの差の和）＝この州の買いが国の中で買えた量
-            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; gR += SnapRail[i] - StockOf(b, C.RailGoodId); gL += SnapLoco[i] - StockOf(b, C.LocoGoodId); }
             double pq = Math.Min(gR, gL);
             a.GotRail += gR; a.GotLoco += gL; a.Paired += pq; a.UnpRail += gR - pq; a.UnpLoco += gL - pq;
             double tPost = r.RailTrack, dT = tPost - a.TPre;
             double terr = 1.0;
             { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
-            double capBought = boughtUnits * C.TransportCapPerUnit;
+            double capBought = (gR + gL) * C.TransportCapPerUnit;
             a.Bought += capBought; a.LaidTerr += dT * terr;
             double ulpT = 1e-15 * Math.Max(Math.Abs(a.TPre), Math.Abs(tPost));   // ΔT を大きな在庫の差で読む丸め（倍精度の分解能）
             if (capBought > 0) { a.G2Rows++; if (!(Math.Abs(dT * terr - capBought) <= 1e-9 * Math.Max(1.0, capBought) + 4 * ulpT * terr)) a.G2Viol++; }
@@ -766,11 +796,11 @@ public static partial class Instruments
     }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。</summary>
-    internal static double PortCapitalNeed(Region r, Coefficients c, double lostCapacity)
+    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。unitCost＝容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
+    internal static double PortCapitalNeed(Region r, Coefficients c, double unitCost, double lostCapacity)
     {
         if (!(c.PortCapToThroughput > 0)) return 0;
         double units = (c.PortCongestionTarget - r.LastTradeThrottle) * r.LastTradePotential / c.PortCapToThroughput + lostCapacity;
-        return units > 0 ? units * c.PortBuildCostPerUnit : 0;   // 否定形＝NaN は払わない
+        return units > 0 ? units * unitCost : 0;   // 否定形＝NaN は払わない
     }
 }

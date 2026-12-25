@@ -64,8 +64,6 @@ public sealed partial class Coefficients
     public double ImmigrationRestrictionPrefScale = 40.0;
     public Share ImmigrationSelectiveFrac = new(0.5);   // 選別：受入上限を半分に
     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）
-    public double TradeWeightBase = 0.15;   // 外1：動的TradeWeightのベース（現行式の切片に対応。#17較正）
-    public double TradeWeightGdpSlope = 0.10;   // 外1：動的TradeWeightの相対取扱高シェア(世界平均1)への傾き（同上。#17較正）
 
     // === リアリティ監査 2026-07-02 Wave4（政治・制度・外交の機構）===
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率
@@ -86,7 +84,7 @@ public sealed partial class Coefficients
     public double ElectoralDistortion = 0.3;   // 政9：得票→議席の制度歪み
     public double InterestGroupHeadcountWeight = 0.25;   // 政11：利益集団の力の頭数按分
     public double PensionOldWeight = 2.5;               // 年金の受益者項：SocialSecurity Pref にブロックの高齢比率×これを加算＝高齢化した国だけ年金が通る（ビスマルク1889型分岐）
-    public double LaborMilitancyConcession = 4.0;       // 労働軸（労組容認・時短）への闘争譲歩：資本/旧支配層の反対が大衆闘争度で緩む（参政権SuffrageConcessionと同型）
+    public double LaborMilitancyConcession = 1.0;       // 労働軸（労組容認・時短・児童労働）への闘争譲歩：資本/旧支配層の反対が大衆闘争度で緩む（参政権SuffrageConcessionと同型）
     public double BourgeoisCoupWeight = 1.5;
     public double EngineerInviteOldGuardResist = 0.5;  // 旧支配層の政治力シェア1.0あたり近代化投資が止まる割合（免許・検地・認可を握るのが旧支配層）
     public double EngineerInviteCostGdpShare = 1.0;   // frac/(1-frac) に掛かる係数

@@ -382,7 +382,7 @@ public class WarThemeTests
 
     // ===== ★新兵器の必要性の損耗の記帳（2026-10-01 (153)・設計 §1A-4 (4a) の第2項「交戦中のその分野の損耗の率」・作者裁定 2026-09-28 ⑤「陸・海・空で分ける」）=====
     // ⚠機構だけを見る：戦死（WarCasualties）はその月の兵の損耗の割合（戦死÷兵士）÷総力戦の月の上限（WarCasualtyCapPerMonth）を陸と空へ分けて
-    //   World.DiscoveryLossQ に積む（空＝制空劣勢で増えた分）。単位＝脅威の割合と同じ「最大を1とした割合」＝上限で頭打ちの月はちょうど1。
+    //   World.DiscoveryLossQ に積む（空＝制空劣勢で増えた分）。単位＝「最大を1とした割合」＝上限で頭打ちの月はちょうど1。
     //   艦隊摩耗は沈んだ割合（摩耗÷海軍シェア）÷NavalAttritionRatePerMonth を海へ積む。読み手（発見の判定）は DiscoveryScoreTests が見る。
     [Fact]
     public void 戦死は損耗の強さを総力戦の上限を1として陸と空に分けて記帳する()
@@ -576,7 +576,7 @@ public class WarThemeTests
         dip.SeedTension(ally, enemy, 100);
         ally.Military = 1e9; enemy.Military = 1;   // 勝ち目の門を開ける
         dip.Wars.Add(new War { A = caller, B = enemy });
-        player.PendingCallToArms = (caller, enemy);
+        player.PendingCallsToArms = [(caller, enemy, 0)];
 
         dip.ResolveCallToArms(player, join: true, OpenChain());
 

@@ -25,6 +25,22 @@ public partial class MainWindow : Window
         if (Program.BakeMaskOut is not null) Opened += (_, _) => { try { MapPane.BakeLandmask(Program.BakeMaskOut, Program.BakeMaskForRoads); } catch (Exception ex) { BootLog.Write("bakemask 失敗: " + ex.Message); } Environment.Exit(0); };
     }
 
+    /// <summary>無人で進める時の窓への答え（世界の中身を変えない選択・最後通牒だけは受けて立つ）。閉じると次の待ちの窓が続けて開く＝残らなくなるまで。終局とメニューと確認は触らない。</summary>
+    private static void AnswerPopups(GameViewModel g)
+    {
+        for (int i = 0; i < 100 && g.AnyPopupOpen; i++)
+        {
+            if (g.ElectionPopupOpen) g.ElectionAbstainCommand.Execute(null);
+            if (g.TensionPopupOpen) g.TensionIgnoreCommand.Execute(null);
+            if (g.WarPopupOpen) g.WarDeclareGoCommand.Execute(null);
+            if (g.WarEndPopupOpen) g.WarEndAckCommand.Execute(null);
+            if (g.CallToArmsOpen) g.CallToArmsRefuseCommand.Execute(null);
+            if (g.FactionCrisisOpen) g.FactionCloseCommand.Execute(null);   // 要求は法の経路＝通知は閉じるだけ
+            if (g.LawOpenPopupOpen) g.LawOpenCloseCommand.Execute(null);
+            if (g.SideChoiceOpen) g.SideChoiceStayCommand.Execute(null);
+        }
+    }
+
     private void Capture(string dir, string name)
     {
         try
@@ -68,8 +84,7 @@ public partial class MainWindow : Window
             for (int i = 0; i < 2400 && MonthsOf(gvm.DateText) - m0 < Program.PerfQuarters * 3; i++) {
                 await Task.Delay(100);
                 // ポップアップ（自動一時停止）を無人計測では閉じて再開する（計測の穴・2026-09-05）：閉じずに Playing だけ戻すと次tickで再停止する
-                gvm.TensionPopupOpen = false; gvm.WarPopupOpen = false; gvm.WarEndPopupOpen = false; gvm.FactionCrisisOpen = false; gvm.LawOpenPopupOpen = false;
-                gvm.ElectionPopupOpen = false; gvm.CallToArmsOpen = false; gvm.ConfirmOpen = false;
+                AnswerPopups(gvm); gvm.ConfirmOpen = false;
                 if (!gvm.Playing) gvm.TogglePauseCommand.Execute(null);
             }
             if (gvm.Playing) gvm.TogglePauseCommand.Execute(null);
@@ -292,14 +307,7 @@ public partial class MainWindow : Window
                 // 観戦ではモーダルを押さずに閉じるだけ（押すとシムへ書く＝AI の判断でなくなる）。開いたこと自体が「プレイヤー専用の経路が観戦で開いた」証拠なので記録する。
                 if (spectate) { NotePastWars(rootDir, gvm); CloseModalsForSpectate(rootDir, gvm); }
                 // ★2026-09-07：ポップアップは世界を止め、閉じても時間は再開しない（作者裁定2026-08-24）。台本の答えは中身を変えない選択肢。
-                if (gvm.ElectionPopupOpen) gvm.ElectionAbstainCommand.Execute(null);
-                if (gvm.TensionPopupOpen) gvm.TensionIgnoreCommand.Execute(null);
-                if (gvm.WarPopupOpen) gvm.WarDeclareGoCommand.Execute(null);   // 最後通牒＝受けて立つ
-                if (gvm.WarEndPopupOpen) gvm.WarEndAckCommand.Execute(null);
-                if (gvm.CallToArmsOpen) gvm.CallToArmsRefuseCommand.Execute(null);
-                if (gvm.FactionCrisisOpen) gvm.FactionCloseCommand.Execute(null);   // 要求は法の経路＝通知は閉じるだけ
-                if (gvm.LawOpenPopupOpen) gvm.LawOpenCloseCommand.Execute(null);    // 新たな法の窓＝閉じるだけ
-                if (gvm.SideChoiceOpen) gvm.SideChoiceStayCommand.Execute(null);
+                AnswerPopups(gvm);
                 if (gvm.SimDayNumber >= targetDay) break;
                 if (gvm.AnyPopupOpen)
                 {

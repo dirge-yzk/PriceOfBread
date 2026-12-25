@@ -2099,7 +2099,7 @@ public class InstrumentsTests
                 double planU = Col(nh, r, "constructionPlannedUnitsPerMonth"), builtU = Col(nh, r, "constructionBuiltUnitsPerMonth");
                 Assert.True(double.IsNaN(builtU) || builtU <= planU * (1 + 1e-9) + 1e-12, $"建った束 {builtU} が計画した束 {planU} を超える");
                 Assert.True(double.IsNaN(Col(nh, r, "constructionPlannedMoneyPerMonth")) || Col(nh, r, "constructionPlannedMoneyPerMonth") <= Col(nh, r, "constructionBudgetMoneyPerMonth") * (1 + 1e-9) + 1e-9, "計画の金額が投資枠の金額を超える");
-                foreach (var k in new[] { "Steel", "Machine", "Cement", "Lumber", "Labor" }) { double x = Col(nh, r, "constructionRation" + k + "Mean"); Assert.True(double.IsNaN(x) || (x >= -1e-12 && x <= 1 + 1e-9), $"配給率 {k} が範囲外 {x}"); }
+                foreach (var k in new[] { "Building", "Machine", "Labor" }) { double x = Col(nh, r, "constructionRation" + k + "Mean"); Assert.True(double.IsNaN(x) || (x >= -1e-12 && x <= 1 + 1e-9), $"配給率 {k} が範囲外 {x}"); }
                 if (planU > 0) plannedSeen++;
             }
             Assert.True(judgedSeen > 0, "対照：建設を判定した州×月が1度も無い");

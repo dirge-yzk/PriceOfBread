@@ -1,0 +1,122 @@
+突然変異	予言の赤の門	見た赤の門（件数）	予言どおりか	赤の件数	件数の行
+mu0 対照（字を変えない）	無し	無し	はい	0	成功!   -失敗:     0、合格:    39、スキップ:     0、合計:    39、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+mu1 走査で敵の組を飛ばす行を消す	G1 G2 G3 G4 G6	G1×8 G2×3 G3×2 G4×2 G6×1	はい	16	失敗!   -失敗:    16、合格:    11、スキップ:     0、合計:    27、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2 宗主を 1 段だけ見る	G1 G5	G1×3 G5×1	はい	4	失敗!   -失敗:     4、合格:    23、スキップ:     0、合計:    27、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu3 敵の組の表を片方の向きだけ	G1 G5	G1×1 G2×1 G4×1 G5×1	★いいえ	4	失敗!   -失敗:     4、合格:    23、スキップ:     0、合計:    27、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu4 四半期末の清算の平滑を外す	G11	G11×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+mu5 応えを四半期の途中の関税で読む	G10	G10×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+mu6 飛ばす時に売り手を一覧から外す	G2	G2×1	はい	1	失敗!   -失敗:     1、合格:    26、スキップ:     0、合計:    27、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu7 止まり方を自分と交戦中の宗主だけにする	G4	G4×1	はい	1	失敗!   -失敗:     1、合格:    26、スキップ:     0、合計:    27、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu8 疫病の海路に交戦の弱まりを戻す	G7	G7×1	はい	1	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu9 応えの引き下げの符号を逆にする	G8	G8×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+mu10 応えをプレイヤーの目標にも足す	G9	G8×1 G9×1	★いいえ	2	失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu11 月末の清算の平滑を外す	G11	G11×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+mu12 姿勢の基準を 0 へ戻さない（前の目標が残る）〔追記で足した〕	G9	G9×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu13 相手の平均に取扱高の重みを付けない〔追記で足した〕	G8	G8×1	はい	1	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+muold 着手前の SimCore（何もしない実装）	G1 G2 G3 G4 G7 G8 G9 G11	G1×8 G11×1 G2×3 G3×2 G4×3 G5×1 G7×3 G8×2 G9×3	★いいえ	26	失敗!   -失敗:    26、合格:    12、スキップ:     0、合計:    38、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 走査で敵の組を飛ばす行を消す
+交戦の相手から買わず中立国から買う(swap: False)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+交戦の相手から買わず中立国から買う(swap: True)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+内戦の両側は売り買いしない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+参戦していない宗主は敵の組にならない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+四半期の途中の開戦は次の月の清算で効き中立国へ移る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+宗主と戦う従属国は宗主の敵から買える｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 0, buyer: 5)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 1, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 1, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 3, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 3, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+計器の敵の組の成約は0で対照は正｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 1 スタック トレース:
+講和の次の四半期の最初の清算で成約が戻る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+飛ばした敵の売り手は次の中立の買い手に売る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 105.55555555555554 スタック トレース:
+
+## mu2 宗主を 1 段だけ見る
+敵の組では成約が0(seller: 0, buyer: 5)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組の表は国の並び順に依らない｜Assert.Equal() Failure: HashSets differ Expected: [Tuple (0, 1), Tuple (0, 3), Tuple (0, 5), Tuple (1, 4), Tuple (3, 4), ···] Actual: [Tuple (0, 1), Tuple (0, 3), Tuple (1, 4), Tuple (3, 4)] スタック トレース:
+
+## mu3 敵の組の表を片方の向きだけ
+交戦の相手から買わず中立国から買う(swap: True)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+味方の側は戦争の両側を含まない｜Assert.Equal() Failure: Values differ Expected: True Actual: False スタック トレース:
+敵の組では成約が0(seller: 0, buyer: 5)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組の表は国の並び順に依らない｜Assert.Equal() Failure: Values differ Expected: True Actual: False スタック トレース:
+
+## mu4 四半期末の清算の平滑を外す
+取扱高の平滑は清算のたびに同じ重みで入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 26.718114705000001 (rounded from 26.718114705377918) Actual: 4.7020055340000004 (rounded from 4.7020055339417697) スタック トレース:
+
+## mu5 応えを四半期の途中の関税で読む
+応えは先の国が動いた後の関税を読まない｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.20000000000000001 (rounded from 0.20000000000000001) Actual: 0.31179109240199998 (rounded from 0.31179109240158787) スタック トレース:
+
+## mu6 飛ばす時に売り手を一覧から外す
+飛ばした敵の売り手は次の中立の買い手に売る｜中立の買い手が敵の売り手から買えていない（一覧から外れた） スタック トレース: at PriceOfBread.Tests.EnemyTradeTests.飛ばした敵の売り手は次の中立の買い手に売る() in D:\PoB_work\wt_c351ft_mut1\PriceOfBread.Tests\EnemyTradeTests.cs:line 105 at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Met
+
+## mu7 止まり方を自分と交戦中の宗主だけにする
+味方の側は戦争の両側を含まない｜自国を敵の組に数えた スタック トレース: at PriceOfBread.Tests.EnemyTradeTests.Pairs(Bd b) in D:\PoB_work\wt_c351ft_mut2\PriceOfBread.Tests\EnemyTradeTests.cs:line 188 at PriceOfBread.Tests.EnemyTradeTests.味方の側は戦争の両側を含まない() in D:\PoB_work\wt_c351ft_mut2\Price
+
+## mu8 疫病の海路に交戦の弱まりを戻す
+第三国との戦争で疫病の海路は変わらない｜Assert.Equal() Failure: Values differ Expected: 200 Actual: 180 スタック トレース:
+
+## mu9 応えの引き下げの符号を逆にする
+同盟の相手の関税が低ければその差の半分だけ下げ自国が下がれば消える｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: -0.14999999999999999 (rounded from -0.15000000000000002) Actual: 0.14999999999999999 (rounded from 0.15000000000000002) スタック トレース:
+
+## mu10 応えをプレイヤーの目標にも足す
+プレイヤーの置いた関税は相手の関税に動かされない｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.20000000000000001 (rounded from 0.20000000000000001) Actual: 0.28261888000000002 (rounded from 0.28261888031625648) スタック トレース:
+相手の関税が上がると施行の関税が上がり戻ると下がる｜Assert.InRange() Failure: Value not in range Range: (0.34999999999999998 - 0.45000000000000001) Actual: 0.49867760034091962 スタック トレース:
+
+## mu11 月末の清算の平滑を外す
+取扱高の平滑は清算のたびに同じ重みで入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 4.7020055340000004 (rounded from 4.7020055339417697) Actual: 0 (rounded from 0) スタック トレース:
+
+## mu12 姿勢の基準を 0 へ戻さない（前の目標が残る）〔追記で足した〕
+財政の姿勢は関税もほかの税と同じく上げる｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0 (rounded from 0) Actual: 0.29999999999999999 (rounded from 0.29999999999999999) スタック トレース:
+
+## mu13 相手の平均に取扱高の重みを付けない〔追記で足した〕
+AIは取扱高で重みを付けた相手の関税の平均に応える｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual: 0.26666666666700001 (rounded from 0.26666666666666672) スタック トレース:
+
+## muold 着手前の SimCore（何もしない実装）
+AIは取扱高で重みを付けた相手の関税の平均に応える｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.25 (rounded from 0.25) Actual: 0 (rounded from 0) スタック トレース:
+プレイヤーの置いた関税は相手の関税に動かされない｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.20000000000000001 (rounded from 0.20000000000000001) Actual: 0.28952966800000002 (rounded from 0.28952966751781123) スタック トレース:
+交戦の相手から買わず中立国から買う(swap: False)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+交戦の相手から買わず中立国から買う(swap: True)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+交戦国の国内の州どうしの成約は平時とビットで同じ｜Assert.Equal() Failure: Values differ Expected: 112.5 Actual: 112.49999999999882 スタック トレース:
+内戦の両側は売り買いしない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+参戦していない宗主は敵の組にならない｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+取扱高の平滑は清算のたびに同じ重みで入る｜Assert.Equal() Failure: Values are not within 9 decimal places Expected: 3.2069597700000001 (rounded from 3.2069597698390644) Actual: 0 (rounded from 0) スタック トレース:
+同盟の相手の関税が低ければその差の半分だけ下げ自国が下がれば消える｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: -0.14999999999999999 (rounded from -0.15000000000000002) Actual: 0 (rounded from 0) スタック トレース:
+味方の側は戦争の両側を含まない｜Assert.Contains() Failure: Item not found in set Set: [] Not found: Tuple (0, 3) スタック トレース:
+四半期の途中の開戦は次の月の清算で効き中立国へ移る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+宗主と戦う従属国は宗主の敵から買える｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+採算割れの財の輸入が増えても目標は姿勢の基準のまま｜Assert.Contains() Failure: Filter not matched in collection Collection: [0, 0.20000000000000001, 0.29999999999999999, -0.10000000000000001] スタック トレース: at PriceOfBread.Tests.TariffTargetFromBoardTests.採算割れの財の輸入が増えても目標は姿勢の基準のまま() in D:\PoB_wo
+敵でない組の成約は平時と同じ(seller: 2, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 112.5 Actual: 112.49999999999882 スタック トレース:
+敵の組では成約が0(seller: 0, buyer: 5)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 1, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+敵の組では成約が0(seller: 1, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 3, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+敵の組では成約が0(seller: 3, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 0)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+敵の組では成約が0(seller: 5, buyer: 4)｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.5 スタック トレース:
+敵の組の表は国の並び順に依らない｜Assert.Equal() Failure: HashSets differ Expected: [Tuple (0, 1), Tuple (0, 3), Tuple (0, 5), Tuple (1, 4), Tuple (3, 4), ···] Actual: [] スタック トレース:
+第三国との戦争で疫病の海路は変わらない｜Assert.Equal() Failure: Values differ Expected: 200 Actual: 143 スタック トレース:
+講和の次の四半期の最初の清算で成約が戻る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 112.49999999999882 スタック トレース:
+財政の姿勢は関税もほかの税と同じく上げる｜Assert.Equal() Failure: Values are not within 12 decimal places Expected: 0.29999999999999999 (rounded from 0.29999999999999999) Actual: 0 (rounded from 0) スタック トレース:
+飛ばした敵の売り手は次の中立の買い手に売る｜Assert.Equal() Failure: Values differ Expected: 0 Actual: 105.55555555555443 スタック トレース:
+
+
+## 追記 2（後半・2026-12-25）：足した試験〈講和の次の探す番で成約が戻る＿既定の間隔のまま〉を赤にする突然変異。木＝ee6688834 の SimCore＋直した EnemyTradeTests.cs・回した試験は名が〈講和の次〉で始まる 2 件（直しの木では EnemyTradeTests 21 件とも緑）
+== mu1 敵の組を飛ばす行を消す
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の探す番で成約が戻る＿既定の間隔のまま [3 s]
+   Assert.Empty() Failure: Collection was not empty
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の四半期の最初の清算で成約が戻る [116 ms]
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu14 敵として飛ばした売り手を、講和の後も飛ばし続ける（錠）
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の探す番で成約が戻る＿既定の間隔のまま [2 s]
+   Assert.Equal() Failure: Collections differ
+  失敗 PriceOfBread.Tests.EnemyTradeTests.講和の次の四半期の最初の清算で成約が戻る [36 ms]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

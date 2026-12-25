@@ -1,0 +1,16 @@
+波352 線 fi (2269) 記録（枝 c352fi・事前登録 measurements/m2269_20261225_prereg_fi.txt）
+作った物：枝 c352fi＝origin/main 8583f6226 ＋ 事前登録 ＋ bd/ident（b7ce0c8f4）の merge（衝突 2 か所）＋ 試験 1 本 ＋ 数の写し 1 つ。作業フォルダ D:/PoB_work/c352fi_*（build・mut・rt・suite・purge）と worktree D:/PoB_work/wt_c352fi。
+衝突の合わせ：FiscalTables.cs の admin＝枝（基数＝税＋正の関税＋専売の益）・wel＝main の Fiscal.WelfareClaim（枝の welCap と wel の 2 行は捨てた）／Instruments.cs＝main の Artfam の行と枝の Slotcmp の行（SlotcmpFirstYear つき）を両方・main の Slotcmp の行は捨てた。
+消した物：scripts/instruments/c332we/gate_we.py・mutate_we.py（枝が消す。読み手 read_m2197〜m2261 の段 we_gate は CHECKUP=1 の時だけ・次の読み手の写しから外す）・PendingCallToArms（単数→一覧 PendingCallsToArms）・answerCallToArms の行・DeclareUnificationWarOn。残した物：履歴の measurements と docs/history の旧文。
+足した試験：PriceOfBread.Tests/InstrumentsSlotcmpTests.cs T5_書く年はprodcap_sと同じ（突然変異③が緑だったため。prodcap_s と slotcmp_s の年の集合が同じ・NgEveryYears=5・16 四半期）。
+突然変異（枝の試験）：
+  ① HandOver を 1 回だけ断る形（while→if・App/SimFactory.cs:165）→ HandOverTests〈最後通牒と参戦の要請の待ちが片づく〉が赤。
+  ② 輸出補助の見込みの符号を外す（InternationalMarket.ExportSubsidyClaim の * -tar→* tar）→ ExportSubsidyClaimTests〈請求の見込みは…〉が赤。
+  ③ slotcmp の年を 1 年ずらす：最初は〈最初の年の判定へ +1〉で緑（既存の試験が年を見ない）→ T5 を足し、行の年の列を +1 にすると赤（期待 1784,1785・実際 1785,1786）。
+  ④ measure.sh の国の指定の止めを外す（自己点検）：元は終了コード 2・外した写しは止まらず先へ進む（rc=2 でなく、止めの文も出ない）。
+道具：statkit.py selftest 合格（88 件中 赤 0）。savetest（種 2・40 四半期・保存の日 0,45・8 四半期後・state）：OK・最大相対差 0。全試験の中の savetest（12 四半期後・全 58 カ国）も OK・leakhunt 完走。
+全試験（SKIPINS=1 split_suite・木 919d64b33）：Tests 4479（非 FullLength）＋Tests.Ui 463＝4942・FullLength 6・スキップ 5・--list-tests と一致（欠け 0）。基線 4867 から +75。赤は 1：ValueCountRatchetTests（SimCore の .Value 643→644＝束の +1。Government の MilitaryStage(w.MilitarySpending.Value)・World.RefreshSubsidies の p.SubsidyRate.Value ほか＝予言の外・結果の後の取り直しで表を 644 へ・その試験は緑）。WriterRatchetTests は触らず緑（計算量の件数の写しは予言どおり変わらず）。InstrumentsTests の〈政治資本の台帳…_既定の経路〉も全試験で緑。
+数の写し：ValueCountRatchetTests SimCore 643→644（予言の外）。
+負の関税×外国の持つ港の重なり（keep_2266 の base_ins・種 1〜10・近似＝目標の関税が負×rule_s の外国の持分が正の港・overlap_negtariff_foreignport.txt）：種 1 プロイセン 1888・1890／種 4 フランス 1897 から 27／種 5 オーストリア 1942 から 9／種 6 オスマン 1931・フランス 1929 から 6／種 8 オーストリア 1945・1946。種 2・3・7・9・10 は 0。文書の種 6・10・13・14 とは違う並び（波351 の AI の関税の変更）。腕 Z で違いが出たら、最初に違う四半期がこの国×年に当たるかを先に見る（目標＝Policy.TariffTarget で実際の Tariff ではない近似）。
+申し送り：①例外の名簿へ参戦要請の段数 Depth（Diplomacy.cs の PendingCallsToArms の欄・決まり〈新しい状態変数を作らない〉）②実装ログへ tradeToGdpRatio の意味が変わる 1 行 ③読み手の写しから段 we_gate を外す ④計器つきで国の指定が空なら measure.sh は終了コード 2・国なしは INS_NO_NATIONS=1 ⑤fx/winsave の新しい 3 件の試験が直しを外した木で赤になるか 1 回見直す（この線では未実施）⑥起票の候補：予算表の関税と輸出補助を払いと同じ率の関数で出す。
+画面は未確認（起動していない）。

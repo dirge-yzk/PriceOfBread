@@ -38,7 +38,7 @@ public class TaxChainMechanismTests
             var w = Board(out var sim);
             w.TaxRate = new Share(0); w.ProgressiveTax = 0; w.LandTax = 0; w.Policy.PollTaxTarget = poll; w.PollTax = poll;
             double head = 0; foreach (var p in w.AllPops()) if (!p.IsCriminal && p.IsCommoner) head += p.Size;
-            claimPerMonth = w.Coef.PollTaxRate * poll * head;
+            claimPerMonth = w.Coef.PollTaxRate * w.CostPriceLevel * poll * head;
             sim.Run(1);
             return w;
         }

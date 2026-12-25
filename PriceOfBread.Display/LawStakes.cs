@@ -71,8 +71,7 @@ public static class LawStakes
     {
         var a = def.Axis;
         double sign = increasing ? 1 : -1;
-        double street = w.Coef.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
+        double street = PolicyPreferences.StreetWeight(w);
         var rows = new List<Push>(voices.Count + 5);
         for (int i = 0; i < voices.Count; i++)
             rows.Add(new(StakeKind.Class, voices[i].Name, i, street * voices[i].Weight * ClassPref(w, e, a, voices[i], increasing) * sign));

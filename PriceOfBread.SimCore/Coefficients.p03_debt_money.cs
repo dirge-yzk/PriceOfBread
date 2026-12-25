@@ -21,15 +21,14 @@ public sealed partial class Coefficients
     public double StateMonopolyLeakMax = 0.6;   // 仏の総徴税請負（塩税・aides・煙草）約2億リーヴル÷課された財の消費 約7億＝約28%＝据え置き
     public Share TitheRate = new(0.05);              // 十分の一税（教会税）：大衆（非特権・非兵士）の所得のこの割合を聖職者が受け取る（pop→聖職者の移転＝保存）
     public double HealthFillCapacityBonus = 0.05; // 医療（医者の役務）の消費が人口扶養力に与える上乗せ（小さく・創発の味付け）
-    public double WelfareCostRatePerMonth = 0.6;         // 社会保障1.0・大衆1単位あたりの月次給付（国庫→大衆）
+    public double WelfareCostRatePerMonth = 0.6;         // 社会保障1.0・大衆1単位あたりの月次給付（国庫→大衆・物価1の時の額）
     public double LaborFatigueExp = 0.37;         // 労働時間→工場出力の疲労逓減指数：whOut=(hours/14)^exp
     public double LaborFatiguePenalty = 0.03;     // 0.03で14h=×0.94＝実効産出0.940<12hの0.944＝12hが産出最適・無制限は好況でも損（賞金消失）
     public double OverworkHealthSlope = 0.015;    // 労働時間→扶養力：12時間（過重労働の基準）より短い1時間ごとに健康改善で扶養力↑（8h=+0.06・10h=+0.03・12h以上=±0＝旧テーブルと一致）
     public double UnionMobilization = 0.15;        // B-5：容認組合の政治動員＝組織労働が改革派(reformist)を押し上げる（一方的な安定化でなく体制への改革圧力。1889ドック・スト型）
 
     // --- メリトクラシー・昇格（教育2段階の社会的上昇）---
-    public double MeritGroupWeight = 0.8;        // 近代的利益団体の勢力割合がメリトクラシー値に効く重み
-    public RatePerQuarter PromotionSpeedPerQuarter = new(0.04);         // 教育済みPOPが上の階級へ昇る速さ（M×識字×これ）
+    public RatePerQuarter PromotionSpeedPerQuarter = new(0.04);         // 教育済みPOPが上の階級へ昇る速さ（識字×就学の門×教育法の門×人数×min(稼ぎの比−1, 1)×これ）
     public Share ReligiousProfessionShare = new(0.05); // 宗教教育下の技師・医者・研究者への昇格係数（教師は読まない・神学校は技師をほぼ再生産できない＝世俗水路。官僚は例外）
     public double PromotionPremium = 1.5;        // 〔例外 ② A101〕入りと出の点の倍率。転職に要る給与倍率（機会費用＋資格取得の壁＝現状維持バイアス。雇用枠は廃止＝職の需給は給与が表現する）
     public RatePerQuarter JobSearchRatePerQuarter = new(0.025);         // 同階級のもっともマシな職へ資格（識字×近代エリートの就学）の按分で転職し、駄目なら1段下の最良職へ降格
@@ -37,7 +36,6 @@ public sealed partial class Coefficients
     // --- 社会移動リアリティ監査 2026-08-15（docs/202608/20260815_社会移動リアリティ監査_部分完了.md・点火状況は各行参照・点火は1本1バッチのA/B）---
     public RatePerQuarter PettyEntryRatePerQuarter = new(0.02);             // >0でプールJobGate(職人)にも同じ元手ゲート＝「無一文の失業者が工房主」の非一貫を閉鎖
     public double JobSearchUsesEma = 0.02;           // プール流入の駆動を瞬間UでなくU多年EMAへ＝循環失業は滞留して闘争度になり（Politics既存）、慢性失業だけが職業転換を駆動（手織工の遅さと恐慌の怒りが同じ係数から分岐）
-    public double MinorityPenaltyModernBlend = 0.5;  // 開かれた社会ほど法的障壁が畳まれ慣行が残る（ユダヤ人解放の年代差が政体・社会構成から出る＝国名条件なし）
     // --- 作者裁定2026-08-16（同監査 rank7/8/12・点火状況は各行参照・実装は Meritocracy.cs・点火は1本1バッチのA/B）---
     public double FallAnchorReform = 0.3;   // 崖の直下を避ける値（崖は 0.4 と 0.5 の間）
 
@@ -74,7 +72,6 @@ public sealed partial class Coefficients
     public double AssimilationEducationBonus = 0.0015581;// 公教育/義務教育の同化加速（合計0.0017314＝半減期100年＝「学校が農民をフランス人にする」）
     public double DiscriminationLiteracy = 0.45;    // 平均識字がこれ未満だと差別で移民を阻む：流入 ×clamp(平均識字/これ)＝低教育＝排斥
     public double UnityMilitaryQuality = 0.2;       // Power.Military ×(1+これ×(統一度−0.5))＝同質な軍は強い・多民族軍は脆い
-    public double MinorityPromotionPenalty = 0.5;   // 昇格率 ×(1−これ×(1−core))＝完全少数派(core=0)で昇格半減＝ガラスの天井（移民/被征服層が下層に滞留）
     public double MinorityMilitancy = 0.2;          // 0で無効
 
     public double MonetaryPriceSensitivity = 0.25;  // 物価水準の感応度：P を「広義マネー/実質産出 のトレンド比」へ寄せる速度

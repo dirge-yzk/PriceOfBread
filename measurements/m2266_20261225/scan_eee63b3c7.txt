@@ -1,0 +1,2 @@
+(2266) 走査の束（pob_filter fixed28 scan）・木 eee63b3c7（後のコミットは記録 5 本だけ）
+成功!   -失敗:     0、合格:   313、スキップ:     0、合計:   313、期間: 3 m 31 s - PriceOfBread.Tests.dll (net10.0)

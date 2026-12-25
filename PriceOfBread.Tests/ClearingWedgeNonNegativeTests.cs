@@ -91,8 +91,7 @@ public class ClearingWedgeNonNegativeTests
         double got = m.LastImport;
         Assert.True(got > 1e-9, "買い手が成約していない");
         Assert.True(b.Foreign.Markets[b.G].LastExport > 1e-9, "F と成約していない");
-        double acc = w.ExternalTradeAccess();
-        Assert.True(Math.Abs(acc * xNeedLp - got) < Math.Abs(acc * xNeedUnit - got), $"買った量が lp の需要に近くない lp={acc * xNeedLp} unitA={acc * xNeedUnit} got={got}");
+        Assert.True(Math.Abs(xNeedLp - got) < Math.Abs(xNeedUnit - got), $"買った量が lp の需要に近くない lp={xNeedLp} unitA={xNeedUnit} got={got}");
     }
     [Fact]
     public void W4_負の楔で門を通り成約しない行はClearFailLpの印を残し二回目の清算でも成約しない()

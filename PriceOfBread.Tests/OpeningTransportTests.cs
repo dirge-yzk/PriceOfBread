@@ -20,7 +20,7 @@ public class OpeningTransportTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> On = new(() => Warm());
+    private static readonly Lazy<MultiNationSim> On = new(() => SharedRunGuard.Register("OpeningTransportTests.On", Warm()));
 
     /// <summary>試験が自分で書く海運の目標（Transport.Target の写しではなく、係数と盤面から直に）。</summary>
     internal static double TargetOf(World w)
@@ -185,7 +185,7 @@ public class OpeningTransportTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> TeOn = new(() => WarmTe());
+    private static readonly Lazy<MultiNationSim> TeOn = new(() => SharedRunGuard.Register("OpeningTransportTests.TeOn", WarmTe()));
 
     /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：(1885) c261sr 不動点で沈む分〈不動点−(1−d)×不動点〉と目標へ詰める〈(目標−不動点)×r〉の和を 1 単位の容量と投資家の居る州の数で割る。</summary>
     internal static double KeepWantOf(World w)

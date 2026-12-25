@@ -182,8 +182,6 @@ public sealed class UtilityAgent : INationAgent
     private const double FacilityBuildIdleWeight = 2.0;
     private const double FacilityBuildOutlayShare = 0.10;
     private const double AiChainStarvedFill = 0.9;
-    private const double AiTariffSurgeRatio = 1.5;
-    private const double AiTariffImportFloorShare = 0.001;
     private const double TensionNormalizer = 100.0;
     private const double TensionUtilityWeight = 2.0;
     private const double SurvivalRatioCap = 3.0;
@@ -640,7 +638,7 @@ public sealed class UtilityAgent : INationAgent
             && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp)
             && w.NoDevaluationMonths >= w.Coef.CurrencyReformCalmMonths)
             w.RequestCurrencyReform(w.ExchangeRate);
-        ReactProtectiveTariff(w);
+        DecideTariff(w);
         SetNavalUpkeepShare(w);
         TryBuildFacility(w);
     }
@@ -659,51 +657,12 @@ public sealed class UtilityAgent : INationAgent
     internal const double OpulenceBufferQuarters = 8.0;
     private const double OpulenceTaxFloor = 0.25;
 
-    private double[]? _importEma;
-    private void ReactProtectiveTariff(World w)
+    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
+    /// 今の盤面だけで決まる（記憶を持たない）。負けている産業の利害は州の関税の利害（Politics.RegionTariffInterest）が法の賛否へ通す＝ここでは数えない。
+    /// プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
+    internal static void DecideTariff(World w)
     {
-        if (w.ImportsByGood is not { } imp) return;
-        if (_importEma is not { } ema || ema.Length != imp.Length)
-        {
-            _importEma = (double[])imp.Clone();
-            return;
-        }
-        double floor = (AiTariffImportFloorShare * w.NominalGdpPerMonth).Value;
-        bool surge = false;
-        for (int g = 0; g < imp.Length; g++)
-        {
-            double cur = imp[g], prev = ema[g];
-            ema[g] = PoliticalQuantities.Toward(prev, cur, w.Coef.AiTariffEmaRate);
-            if (surge) continue;
-            if (!(cur > floor)) continue;
-            if (!(prev > 1e-9)) continue;
-            if (!(cur > prev * AiTariffSurgeRatio)) continue;
-            if (!DomesticMarginNegative(w, g)) continue;
-            surge = true;
-        }
-        if (!surge)
-        {
-            if (w.Coef.AiTariffRelaxation > 0 && w.Policy.TariffTarget > 0)
-                w.Policy.TariffTarget = System.Math.Max(0, w.Policy.TariffTarget - w.Coef.TariffReactionMax * w.Coef.AiTariffRelaxation);
-            return;
-        }
-        double want = System.Math.Min(1.0, w.Tariff + w.Coef.TariffReactionMax);
-        if (want > w.Policy.TariffTarget) w.Policy.TariffTarget = want;
-    }
-
-    private static bool DomesticMarginNegative(World w, int goodId)
-    {
-        double num = 0, den = 0;
-        foreach (var rg in w.Regions)
-        {
-            foreach (var pr in rg.Producers)
-                if (pr.GoodId == goodId && !pr.Bankrupt)
-                {
-                    double sc = Math.Max(0, pr.Scale);
-                    num += pr.SmoothedMargin * sc; den += sc;
-                }
-        }
-        return den > 1e-9 && num < 0;
+        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) w.Policy.TariffTarget += dip.TariffResponse(sp, w, w.Coef);
     }
 
     internal static void SetNavalUpkeepShare(World w)
@@ -904,7 +863,7 @@ public sealed class UtilityAgent : INationAgent
 
     private static void TryBuildFacility(World w)
     {
-        if (w.SelfPower is null) return;
+        if (w.SelfPower is null || w.WarmupFrozen) return;   // 助走は注文を書けない（SetStateTarget）＝選びの計算もしない
         if (!(w.FiscalFundingRatio.Value >= 1)) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: true); return; }
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;
@@ -1040,6 +999,7 @@ public sealed class UtilityAgent : INationAgent
     {
         var p = w.Policy;
         p.CoercionTarget = 400;
+        p.TariffTarget = 0;   // 関税を置かない姿勢の基準
         int stateMonopTier = 0;
         p.MilitarySpendingTarget = SecurityStageTarget(w);
         p.Censorship = CensorshipLaw.FreePress;
@@ -1083,6 +1043,7 @@ public sealed class UtilityAgent : INationAgent
                 p.IncomeTaxTarget = Government.IncomeTaxTop; p.EducationSpendingTarget = 0.2;
                 p.AdminSpendingTarget = 0.3;
                 p.PollTaxTarget = 0.3; p.LandTaxTarget = Government.LandTaxTop; p.ProgressiveTaxTarget = 0.4;
+                p.TariffTarget = 0.3;
                 stateMonopTier = 3;
                 p.SocialSecurityTarget = 0.1;
                 break;
@@ -1093,7 +1054,7 @@ public sealed class UtilityAgent : INationAgent
                 p.PollTaxTarget = 0.4;
                 stateMonopTier = 2;
                 p.LandTaxTarget = Math.Max(p.LandTaxTarget, Government.LandTaxTop);
-                p.TariffTarget = Math.Max(p.TariffTarget, 0.3);
+                p.TariffTarget = 0.3;
                 p.EducationLaw = w.EducationLaw > EducationLaw.Public ? w.EducationLaw : EducationLaw.Public;
                 p.EducationSpendingTarget = Math.Max(p.EducationSpendingTarget, 0.4);
                 p.Censorship = CensorshipLaw.StatePressOnly;
@@ -1213,8 +1174,6 @@ public sealed class UtilityAgent : INationAgent
             if (s == Stance.Industrialize && fiscalStress <= 1e-9 && w.LastExportValue > w.LastImportValue * DumpingExportRatio
                 && retShare > 0)
                 p.TariffTarget = DumpingTariff;
-            else if (p.TariffTarget < 0)
-                p.TariffTarget = 0;
             bool atWar = dipv.Wars.Exists(war => war.A == spv || war.B == spv);
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
@@ -1386,7 +1345,7 @@ public static class SelfPlayMatch
                     growth,
                     HomeProvinceCount(w),
                     w.SelfPower?.NavalPower ?? 0, w.SelfPower?.LandPower ?? 0, EconomyStep.FleetPowerValue(w),
-                    TradeOverGdp(w),
+                    Instruments.TradeToGdp(w),
                     PoliticalQuantities.MilitaryPush(w), PoliticalQuantities.CivilianValve(w),
                     PoliticalQuantities.AppointmentAtCourt(w), w.Legitimacy,
                     PowerAffinity.PolityFromShares(w),
@@ -1489,18 +1448,9 @@ public static class SelfPlayMatch
         {
             var w = nation.World; var p = w.SelfPower; if (p is null) continue;
             if (System.Array.IndexOf(TradeGdpMajorNames, p.BaseName.Length > 0 ? p.BaseName : p.Name) < 0) continue;
-            sum += TradeOverGdp(w); n++;
+            sum += Instruments.TradeToGdp(w); n++;   // 計器の表 scalars_s と同じ関数
         }
         return n > 0 ? sum / n : 0;
-    }
-
-    /// <summary>(1578) 貿易÷名目 GDP＝（輸出の和＋輸入の和）×年の清算の回数÷名目 GDP（年）。和は前から順に足す。</summary>
-    private static double TradeOverGdp(World w)
-    {
-        double ex = 0, im = 0;
-        if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
-        if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-        return Calendar.PerMonthToPerYear(ex + im) / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
     }
 
     private const int JumpRankSteps = 10;
@@ -1560,8 +1510,12 @@ public static class SelfPlayMatch
         public void Add(string line) { _total++; _last = line; if (_kept.Count < cap) _kept.Add(line); }
         public int Count => _total;
         public string this[int i] => _total > 0 && i == _total - 1 ? _last : _kept.Count == 0 ? "" : _kept[System.Math.Clamp(i, 0, _kept.Count - 1)];
-        public IEnumerator<string> GetEnumerator() => _kept.GetEnumerator();
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => _kept.GetEnumerator();
+        public IEnumerator<string> GetEnumerator()   // 控えの行の後に、控えに入らなかった最後の 1 行（中断の理由）も返す
+        {
+            foreach (var line in _kept) yield return line;
+            if (_total > _kept.Count) yield return _last;
+        }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     public static BatchSummary RunBatch(int n, int quarters = Coefficients.GameQuarters, double? interestRate = null, int? parallel = null, ulong seedBase = 1)

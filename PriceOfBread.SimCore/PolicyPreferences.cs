@@ -299,18 +299,18 @@ public static class PolicyPreferences
                     if (w.ImportsByGood is { } impC)
                         for (int gC = 0; gC < impC.Length && gC < Catalog.Goods.Length; gC++)
                             if (Catalog.Goods[gC].Tier is GoodTier.Producer or GoodTier.Intermediate) tradeBase += impC[gC];
-                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / e.NominalGdp);
+                    tariffExtra -= w.Coef.TariffExportOppositionWeight * PoliticalQuantities.Clamp01(tradeBase / (e.NominalGdp * w.FxRate));   // 貿易額は金建て＝GDP も金建てへ
                 }
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (mass ? 1.0 : 0) + tariffExtra;
             }
             case PolicyAxis.CornLaws:
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (trad ? 0 : 1.0);
             case PolicyAxis.LaborUnion:
-                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double unionConc = e.MassMilitancy(w) * w.Coef.LaborMilitancyConcession;
                 return mass ? 1.0 : -0.5 + unionConc;
             case PolicyAxis.ShorterHours:
             case PolicyAxis.ChildLabor:
-                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double hoursConc = e.MassMilitancy(w) * w.Coef.LaborMilitancyConcession;
                 return mass ? -1.0 : modern ? 1.0 - hoursConc : 0;
             case PolicyAxis.Coercion:
             case PolicyAxis.ConscriptionLaw:
@@ -366,8 +366,8 @@ public static class PolicyPreferences
                      * (e.Wealth[b] * (Math.Max(0, w.ExpectedInflationPerYear.Value) + silverDrop + peerPull)
                       - (1.0 - e.Wealth[b]) * (Math.Max(0, (-w.ExpectedInflationPerYear).Value) + silverDrop));
             case PolicyAxis.CapitalMobility:
-                double abroadShare = e.NominalGdp > 1e-9 ? PoliticalQuantities.Clamp01(w.CapitalAbroad.Value / e.NominalGdp) : 0;
-                if (!(abroadShare >= 0 && abroadShare <= 1)) abroadShare = 0;
+                double abroadShare = e.NominalGdp > 1e-9 ? Calendar.ToGdpYear(w.CapitalAbroad, Calendar.PerMonthToPerYear(new MoneyPerMonth(e.NominalGdp))).Value : 0;   // 残高÷年の GDP（どちらも自国の通貨）
+                if (!(abroadShare >= 0)) abroadShare = 0;   // 負と非数だけ 0
                 return modern ? -(1.0 + w.Coef.CapitalControlPrefScale * abroadShare) : 1.0;
             case PolicyAxis.Nationalization:
             case PolicyAxis.NationalizationAll:
@@ -400,14 +400,18 @@ public static class PolicyPreferences
         return w.Coef.ParliamentLawWeight * sum;
     }
 
+    /// <summary>3 ブロックの街頭の力に掛ける重み。議会が動く政体では、同じ声の議席の分（ParliamentStreetSupersede）を外す。純支持・反対の力・内訳・法の画面・計器が読む 1 本。</summary>
+    internal static double StreetWeight(World w)
+        => w.ParliamentEnabled && HasLegislature(w.Polity) ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
+
     internal static double OpposingPower(World w, PolicyAxis a, bool increasing, in Profile e)
     {
         double sign = increasing ? 1 : -1;
-        double sum = 0;
+        double sum = 0, street = StreetWeight(w);
         for (int b = 0; b < BlocCount; b++)
         {
             double pr = Pref(a, b, e, w, increasing) * sign;
-            if (pr < 0) sum += e.Power[b] * -pr;
+            if (pr < 0) sum += street * e.Power[b] * -pr;
         }
         if (w.ParliamentEnabled && HasLegislature(w.Polity))
             for (int party = 0; party < BlocCount; party++)
@@ -442,9 +446,8 @@ public static class PolicyPreferences
         double sign = increasing ? 1 : -1;
         string[] blocNames = ["旧支配層", "近代エリート", "大衆"];
         var list = new List<(string, double)>(BlocCount + 3);
-        double streetB = w.Coef.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
-        for (int b = 0; b < BlocCount; b++) list.Add((blocNames[b], streetB * e.Power[b] * Pref(a, b, e, w, increasing) * sign));
+        double street = StreetWeight(w);
+        for (int b = 0; b < BlocCount; b++) list.Add((blocNames[b], street * e.Power[b] * Pref(a, b, e, w, increasing) * sign));
         if (w.ParliamentEnabled && HasLegislature(w.Polity))
         {
             string[] partyNames = ["議会・保守党", "議会・自由党", "議会・社会党"];
@@ -467,9 +470,7 @@ public static class PolicyPreferences
     internal static double NetSupport(World w, PolicyAxis a, bool increasing, in Profile e)
     {
         double sign = increasing ? 1 : -1;
-        double sum = 0;
-        double street = w.Coef.ParliamentStreetSupersede > 0 && w.ParliamentEnabled && HasLegislature(w.Polity)
-            ? 1.0 - PoliticalQuantities.Clamp01(w.Coef.ParliamentStreetSupersede) : 1.0;
+        double sum = 0, street = StreetWeight(w);
         for (int b = 0; b < BlocCount; b++) sum += street * e.Power[b] * Pref(a, b, e, w, increasing) * sign;
         sum += ParliamentNet(w, a, sign, e);
         if (a is PolicyAxis.IncomeTax or PolicyAxis.PollTax or PolicyAxis.LandTax)

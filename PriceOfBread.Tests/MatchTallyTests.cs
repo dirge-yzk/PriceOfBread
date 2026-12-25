@@ -186,7 +186,7 @@ public class MatchTallyTests
     }
 
     [Fact]
-    public void 跳躍が65件を超えても件数は総数で残る行は64_政変の行は別の控えで落ちない()
+    public void 跳躍が65件を超えても件数は総数で残る行は64と最後の1行_政変の行は別の控えで落ちない()
     {
         var (sim, w) = Board();
         var t = Opened(w);
@@ -196,7 +196,7 @@ public class MatchTallyTests
             if ((q + 1) % 4 == 0) foreach (var x in w) ScalePop(x, 1.2);
         });
         Assert.Equal(11 * 12, t.JumpsPop.Count);   // 年末 7・11・…・47 の 11 回×12 国（最初の年末は前の値が無い）
-        Assert.Equal(64, t.JumpsPop.Count());      // 残る行は 64
+        Assert.Equal(64 + 1, t.JumpsPop.Count()); Assert.Equal(t.JumpsPop[^1], t.JumpsPop.Last());   // 残る行は頭の 64 と、最後に入った 1 行だけ（増え続けない）
         Assert.Equal(1, t.JumpsPolity.Count);
         var r = new MatchResult(1, 48, "x", 0, 0, [Standing()], [], [], true, 0, 0, 0, 0, [], 0, 0, 0, 0,
             JumpsRank: t.JumpsRank, JumpsPolity: t.JumpsPolity, JumpsPop: t.JumpsPop);

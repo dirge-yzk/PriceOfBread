@@ -33,6 +33,7 @@ internal static class Tg
     /// <summary>(1771) 労働の控え（hook A・B）の門＝lwk_s 系の表か labor_s のどれかが選ばれている時。表 lwk_s を書く門 Lwk とは別（labor_s だけで lwk_s を書かない）。</summary>
     internal static bool LwkRec = true;
     internal static bool Mintcap = true;
+    internal static bool Pe = true;   // (2254) priceelas_s・pebudget_s
     internal static bool Pc = true;   // (1483) pband_s・pclear_s・pcost_s・ppower_s・pstaple_s
     internal static bool PopClose = true;
     internal static bool PopYear = true;   // (2054) popyear_s
@@ -78,7 +79,7 @@ internal static class Tg
         Arrears = Instruments.Wants("arrears_s");   // (1599)
         Basisx = Instruments.Wants("cearn_s") || Instruments.Wants("cpop_s") || Instruments.Wants("landsale_s") || Instruments.Wants("landshare_s");
         BuyShadow = Instruments.Wants("minecap_s") || Instruments.Wants("nationgood_s") || Instruments.Wants("prodcap_s") || Instruments.Wants("recipeout_s") || Instruments.Wants("s4cost_s") || Instruments.Wants("sellr_s") || Instruments.Wants("t1buy_s") || Instruments.Wants("tb_s") || Instruments.Wants("tradeskip_s") || Instruments.Wants("trnation_s") || Instruments.Wants("trrail_s") || Instruments.Wants("trroute_s") || Instruments.Wants("trstat_s") || Instruments.Wants("tskshadow_s") || Instruments.Wants("tsreg_s");
-        Cede = Instruments.Wants("cederule_s") || Instruments.Wants("center_s") || Instruments.Wants("cpeace_s") || Instruments.Wants("wexit_s") || Instruments.Wants("crownpc_s") || Instruments.Wants("dep_s") || Instruments.Wants("formation2_s") || Instruments.Wants("formhold_s") || Instruments.Wants("ideology_s") || Instruments.Wants("imp_s") || Instruments.Wants("monai_s") || Instruments.Wants("mongood_s") || Instruments.Wants("monlaw_s") || Instruments.Wants("parlseat_s") || Instruments.Wants("poppref_s") || Instruments.Wants("rule_s") || Instruments.Wants("tensionwhy_s") || Instruments.Wants("unifwar_s") || Instruments.Wants("warband_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s");
+        Cede = Instruments.Wants("cederule_s") || Instruments.Wants("cpeace_s") || Instruments.Wants("wexit_s") || Instruments.Wants("crownpc_s") || Instruments.Wants("dep_s") || Instruments.Wants("formation2_s") || Instruments.Wants("formhold_s") || Instruments.Wants("ideology_s") || Instruments.Wants("imp_s") || Instruments.Wants("monai_s") || Instruments.Wants("mongood_s") || Instruments.Wants("monlaw_s") || Instruments.Wants("parlseat_s") || Instruments.Wants("poppref_s") || Instruments.Wants("rule_s") || Instruments.Wants("tensionwhy_s") || Instruments.Wants("unifwar_s") || Instruments.Wants("warband_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s");
         Capskip = Instruments.Wants("capskip_s");
         Cess = Instruments.Wants("cess_s") || Instruments.Wants("cessp_s");
         Clock = Instruments.Wants("clock_s");
@@ -105,6 +106,7 @@ internal static class Tg
         Farmslot = Instruments.Wants("farmslot_s");   // (2224)
         Paysale = Instruments.Wants("paysale2_s");
         Capvan = Instruments.Wants("capvan_s");   // (1736)
+        Pe = Instruments.Wants("priceelas_s") || Instruments.Wants("pebudget_s");   // (2254)
         Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)

@@ -28,7 +28,7 @@ public class IndustrializationReaderTests
 
     private static readonly string[] Flags =
     [
-        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で点火し、(1588) c180hb で旗ごと焼き込んだ（RetiredFields）＝番人は J6 と CapitalHeadroomReturnTests。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
+        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で点火し、(1588) c180hb で旗ごと焼き込んだ（RetiredFields）＝番人は J6 と CapitalHeadroomReturnTests。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J8 は旗なしの番人。開幕の交易の比重の J7 は、比重ごと消えたので外した）
     ];
 
     // ---- J9 対称：旗を読む行が IsPlayer を読まない ---------------------------------------------------------------------
@@ -114,17 +114,6 @@ public class IndustrializationReaderTests
         r.Industrialization = 6.0;
         double hCap = CapitalMarket.Headroom(c, w);
         Assert.True(hCap >= 0 && hLow > hCap, $"余地は州の資本の在庫が増えると下がる（設備の収益の飽和）: 低 {hLow} 上限超 {hCap}");
-    }
-
-    // ---- J7 交易の比重 ------------------------------------------------------------------------------------------------
-    [Fact]
-    public void 交易の比重_開幕は入力データの工業化度で傾けず基準の均等()
-    {
-        var cfgs = new[] { NationConfig.France(), NationConfig.Britain(), NationConfig.Japan() };
-        Assert.True(cfgs[1].Industrialization > cfgs[2].Industrialization, "前提が崩れた：入力の工業化度が国で違わない");
-        double baseW = (double)typeof(MultiNationSim).GetField("DefaultTradeWeightBase", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!;
-        var s1 = new MultiNationSim(cfgs, seed: 1789);
-        for (int i = 0; i < cfgs.Length; i++) Assert.Equal(baseW, s1.Nations[i].World.SelfPower!.TradeWeight, 12);
     }
 
     // ---- J8 扶養力 ---------------------------------------------------------------------------------------------------

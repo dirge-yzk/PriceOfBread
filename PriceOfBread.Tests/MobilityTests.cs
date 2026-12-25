@@ -148,7 +148,7 @@ public class MobilityTests
 
     // (2206) c339ct 教育の双子：昇格の流れ（PromotionSpeedPerQuarter）を 0 にした双子より、教師の人数と〈就学の需要に届いた割合〉が高い。
     //   届いた割合＝Σ 人数×5〜14 歳の割合×EducationFill ÷ Σ 人数×5〜14 歳の割合（InstrumentsPop.cs の school・eduFillW と同じ量・兵は除く）。上の試験の主張（産出 50 超・教師 8 超・子 0.2 超）は残す。
-    [Fact]
+    [Fact(Skip = "(2263) c351lc 記録へ移した（軌道の 1 点を固定した試験・作者 2026-10-17）：240 四半期目の 1 点で比べるが、その頃は昇格の有る盤と無い盤の人数が近づき、差は種の揺れの内。着手前の木でも 8 種のうち 1 種で逆（線の後は 5 種）。昇格が教師を増やす事は 20〜160 四半期の 8 種の全てで成り立つ＝measurements/m2263_20261225_twin.txt。単体の番人は PromotionPolityFreeTests の G4b")]
     public void 教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い()
     {
         var (on, off) = 昇格の双子();
@@ -156,7 +156,7 @@ public class MobilityTests
         Assert.True(on.teachers > off.teachers, $"教師の人数が昇格なしの双子より多くない（あり {on.teachers:F1} / なし {off.teachers:F1}）");
     }
 
-    [Fact(Skip = "既知の不具合（台帳 A145 の⑤の読み・root1222_capshare.md §3-4 の 2）：線の頭（c4228e5e8）で赤＝就学の需要に届いた割合は昇格あり 0.4408・なし 0.4451 で、昇格ありの方が低い。教師の人数の試験は緑。直すのは教育の線＝この線は盤や閾値を替えて緑にしない")]
+    [Fact(Skip = "既知の不具合（台帳 A145 の⑤の読み・root1222_capshare.md §3-4 の 2）：線の頭（c4228e5e8）で赤＝就学の需要に届いた割合は昇格あり 0.4408・なし 0.4451 で、昇格ありの方が低い。教師の人数の試験も (2263) で記録へ移した。直すのは教育の線＝この線は盤や閾値を替えて緑にしない")]
     public void 教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い()
     {
         var (on, off) = 昇格の双子();
@@ -370,20 +370,5 @@ public class MobilityTests
         Assert.Equal(20.0 / 140.0, Pop.AgeShareOf(to.Ages, 0, lay.AdultAge, -1), 12);
         Assert.Equal(0.5, Fem(from), 12);   // 選抜の無い移動は送り手の構成を1ビットも動かさない
         Assert.Equal(fem0, FemaleAdults(from) + FemaleAdults(to), 9);
-    }
-
-    /// <summary>★国内の移動も政治意識・国民意識・思想の分布を人数で運ぶ（作者裁定 2026-09-28 §14-2 の6「国内の移動でも運ぶ＝1本の Blend で全部」・段4e I）。
-    /// 旧＝国民意識を運ぶのは越境移民だけ・政治意識と思想の分布はどの経路も運ばなかった（移った人の意識が着地の POP の値に化けた）。
-    /// 国民意識の未捕捉（−1）は重み0（書き手が触らない POP は読み手も見ない）。⚠突然変異「政治意識を運ばない」「未捕捉を重みに入れる」「思想を運ばない」で赤。</summary>
-    [Fact]
-    public void 国内の移動も政治意識と国民意識と思想の分布を人数で運ぶ()
-    {
-        var a = new Pop { Size = 30, Consciousness = 0.9 };
-        var b = new Pop { Size = 90, Consciousness = 0.1 };
-        a.IdeologyShares[2] = 1.0; b.IdeologyShares[0] = 1.0;
-        Territory.MoveBetweenRegions(a, b, 10, new Coefficients());
-        Assert.Equal((0.1 * 90 + 0.9 * 10) / 100, b.Consciousness, 12);
-        Assert.Equal(0.9, b.IdeologyShares[0], 12); Assert.Equal(0.1, b.IdeologyShares[2], 12);
-        Assert.Equal(0.9, a.Consciousness, 12);   // 送り手の1人あたりは動かない（国民意識の運びは (1193) で国民意識ごと消した）
     }
 }

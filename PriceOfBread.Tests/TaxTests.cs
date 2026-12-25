@@ -73,7 +73,7 @@ public class TaxTests
         }
         var none = Board(0);
         var taxed = Board(Government.PollTaxTop);
-        double perHead = taxed.Coef.PollTaxRate * Government.PollTaxTop;
+        double perHead = taxed.Coef.PollTaxRate * taxed.CostPriceLevel * Government.PollTaxTop;
         Assert.True(perHead > 0, "前提が崩れた：人頭税の1人あたりの額が0");
         var np = new System.Collections.Generic.List<Pop>(none.AllPops()); var tp = new System.Collections.Generic.List<Pop>(taxed.AllPops());
         Assert.Equal(np.Count, tp.Count);

@@ -79,6 +79,7 @@ public static class SimFactory
                 }
                 System.IO.File.Move(tmp, path, overwrite: true);
                 log($"{label}を書いた（{System.IO.Path.GetFileName(path)}）");
+                DeleteOldWarm(path, log);
             }
             catch (Exception ex)
             {
@@ -87,6 +88,27 @@ public static class SimFactory
             }
         }
         return built;
+    }
+
+    /// <summary>今書いたファイルと同じフォルダの、違う版の SimCore が書いた warm_<版>_….pob を消す（もう読まれない）。名が warm_ で始まらない物（セーブ・配置・記録）には触れない。消せなくても続ける。</summary>
+    private static void DeleteOldWarm(string written, Action<string> log)
+    {
+        const string head = "warm_";
+        string name = System.IO.Path.GetFileName(written);
+        int cut = name.StartsWith(head, StringComparison.Ordinal) ? name.IndexOf('_', head.Length) : -1;
+        if (cut < 0) return;
+        string mine = name[..(cut + 1)];   // warm_<今の版>_
+        int gone = 0;
+        try
+        {
+            foreach (string f in System.IO.Directory.GetFiles(System.IO.Path.GetDirectoryName(written)!, head + "*.pob"))
+            {
+                if (System.IO.Path.GetFileName(f).StartsWith(mine, StringComparison.Ordinal)) continue;
+                try { System.IO.File.Delete(f); gone++; } catch (Exception) { }
+            }
+        }
+        catch (Exception ex) { log($"古い版の写しを数えられない: {ex.Message}"); }
+        if (gone > 0) log($"古い版の写しを {gone} 個消した");
     }
 
     public static string BriefCacheFileName(string mvid, int warmupQuarters) => WarmCacheFileName(mvid, -1, warmupQuarters, false, DefaultSeed);
@@ -126,6 +148,23 @@ public static class SimFactory
         return (ranks, scores, soldiers);
     }
 
+    /// <summary>内戦の陣営替え：操作国を <paramref name="oldIndex"/> から <paramref name="newIndex"/> へ移す（旧国は効用AI・新国は操作者・外交の IsPlayer も移す）。
+    /// プレイヤーだけが置く意志（全国の工場の目標・宣戦の予定・補助）と、プレイヤーだけに立つ答え待ちは、AI になる旧国に残さない：
+    /// 補助は 0（AI は軍需だけを自分の決めで入れ直す）・最後通牒は待ちだけを消す（次の月の開戦の門が AI どうしの道で決める）・参戦の要請は断る（内戦の只中の AI と同じ答え・要請元との緊張も同じ）。</summary>
+    public static void HandOver(MultiNationSim sim, int oldIndex, int newIndex)
+    {
+        sim.Nations[oldIndex].SetAgent(new UtilityAgent());
+        sim.Nations[newIndex].SetAgent(new NullAgent());
+        foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = false;
+        sim.Nations[newIndex].World.SelfPower!.IsPlayer = true;
+        var left = sim.Nations[oldIndex].World;
+        left.GoodFactoryTarget = [];
+        foreach (var r in left.Regions) foreach (var p in r.Producers) p.SubsidyRate = default;
+        var me = left.SelfPower!;
+        me.PendingInvade = null; me.PendingWar = null;
+        while (me.PendingCallsToArms is [_, ..]) sim.Diplomacy.ResolveCallToArms(me, false, left.Coef);   // 要請は重なる＝無くなるまで断る
+    }
+
     /// <summary>この世界は観戦か（どの国にも IsPlayer が立っていない）。セーブにも旗を足さない＝IsPlayer と操作者はシムごと往復する。</summary>
     public static bool IsSpectating(MultiNationSim sim) => !sim.Diplomacy.Powers.Any(p => p.IsPlayer);
 
@@ -138,10 +177,28 @@ public static class SimFactory
         int best = -1; double bestV = double.NegativeInfinity;
         for (int i = 0; i < sim.Nations.Count; i++)
         {
-            double v = sim.Nations[i].World.NominalGdpPerMonth.Value;
+            double v = sim.Nations[i].World.NominalGdpGoldPerMonth.Value;   // 国どうしの比べ＝金建て
             if (v > bestV) { bestV = v; best = i; }
         }
         return best;
+    }
+}
+
+/// <summary>`--perf-quarters` と `--perf-ss` の数の引数の読み。読めなければ記録に書いて今の値のまま進む。</summary>
+public static class PerfArgs
+{
+    public static int Quarters(string s, int current, Action<string> log)
+    {
+        if (int.TryParse(s, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int q)) return q;
+        log($"perf-quarters: 四半期数の引数が読めない「{s}」→{current}のまま");
+        return current;
+    }
+
+    public static double LandScale(string s, double current, Action<string> log)
+    {
+        if (double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v) && v > 0 && double.IsFinite(v)) return v;
+        log($"perf-ss: 倍率の引数が読めない「{s}」→{current.ToString(System.Globalization.CultureInfo.InvariantCulture)}のまま");
+        return current;
     }
 }
 

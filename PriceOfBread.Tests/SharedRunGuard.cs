@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1579) c178zh：試験どうしで共有している走行（Lazy の静的な走行）を、どの試験も書き換えていないことの番人。
 /// 共有の走行は作った直後に 1 度だけ指紋（主な量のハッシュ）を取り、全ての試験が終わった後（アセンブリの終わりの直前）にもう一度取って比べる。
 /// 食い違えば「共有した走行を書き換えた試験がある」＝アセンブリの後始末の失敗として赤で出る（個々の試験の緑には隠れない）。
-/// 指紋は計算が軽い量だけ（日数・各国の貨幣・国庫・人口・外交のログの長さ・世界価格）＝StateDigest の全木たどりは使わない（61 カ国で重い）。</summary>
+/// 指紋は計算が軽い量だけ（日数・各国の貨幣・国庫・層ごとの人口・外交のログの長さ・世界価格）＝StateDigest の全木たどりは使わない（61 カ国で重い）。</summary>
 internal static class SharedRunGuard
 {
     private static readonly System.Collections.Generic.List<(string Name, MultiNationSim Sim, ulong Fp)> Runs = new();
@@ -27,6 +27,7 @@ internal static class SharedRunGuard
         {
             var w = n.World;
             h = Mix(h, (ulong)w.Tick); h = Mix(h, D(w.TotalMoney.Value)); h = Mix(h, D(w.Treasury.Value)); h = Mix(h, D(w.BaseMoney.Value));
+            foreach (var r in w.Regions) foreach (var p in r.Pops) h = Mix(h, D(p.Size));   // 人口は層ごと＝国の和では、層の端数のずれと層の間の移し替えが消える
             h = Mix(h, D(w.Legitimacy)); h = Mix(h, (ulong)w.Regions.Count);
         }
         h = Mix(h, (ulong)sim.Diplomacy.Log.Count); h = Mix(h, (ulong)sim.Diplomacy.Wars.Count);

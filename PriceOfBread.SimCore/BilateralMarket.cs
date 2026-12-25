@@ -1,4 +1,4 @@
-﻿using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double access, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
+﻿using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
 
 namespace PriceOfBread.SimCore;
 
@@ -88,6 +88,15 @@ public sealed partial class InternationalMarket
         land = viaLand < viaSea;
         return Math.Min(viaSea, viaLand);
     }
+
+    /// <summary>(2229) 着値の割増＝口銭×(1＋距離÷基準)＋重さ×(距離÷基準)＋危険（左から足す）。清算の 3 か所（最良の再走査・下界・本走査）と外の読み手が同じ式を読む。</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal static double Surcharge(double margin, double weightAdd, double km, double risk)
+        => margin * (1.0 + km / Diplomacy.DistanceNormKm) + weightAdd * (km / Diplomacy.DistanceNormKm) + risk;
+
+    /// <summary>(2229) 着値の倍＝1＋割増＋関税の側＋封鎖（左から足す）。着値＝売り値×倍。</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal static double FareFactor(double surcharge, double wedge, double block) => 1 + surcharge + wedge + block;
 
     internal const byte KmStDone = 1, KmStSea = 2, KmStLand = 4;
 
@@ -191,7 +200,7 @@ public sealed partial class InternationalMarket
         top[g] = value; slot[g] = name;
     }
 
-    private sealed class KmScratch
+    internal sealed class KmScratch
     {
         public int Tc = -1, G;
         public double RiskLambda = double.NaN;
@@ -204,12 +213,73 @@ public sealed partial class InternationalMarket
         public long[] Sig = [], SigNext = [], RSig = [], RSigNext = [];
         public double[] LbKm = [];
         public int[] NatOff = [], NatSt = [], NatCur = [];
+        // (2229) 距離の読み口：清算の中の KmOf・LbKmOf と外の読み手が同じ 1 本（Pair）を読む。Bind が要る値を自分の配列へ写す＝清算の作業場（Release が Tr を消す）を参照で持たない
+        public TrEntry[] Tr = [];
+        public int[] SeaNodeOf = [], LandNode = [];
+        public double[] SeaHalf = [], LandGraft = [];
+        public bool[] SuezOkN = [], PanOkN = [];
+        public long NRaw, NComp;
+        // 読んでよい時の照らし：Bind した市場と清算の番号（別の試合・古い清算の値は例外）
+        public WeakReference<InternationalMarket>? Owner; public int Serial = -1;
+        public void Alloc(int tc, double riskLambda)
+        {
+            Tc = tc; RiskLambda = riskLambda;
+            Km = new double[tc * tc]; System.Array.Fill(Km, -1.0); Land = new bool[tc * tc]; Gen = new int[tc * tc];
+            Sea = new double[tc * tc]; LandHalf = new double[tc * tc]; St = new byte[tc * tc];
+            Risk = new double[tc * tc]; System.Array.Fill(Risk, -1.0);
+        }
+        public void Bind(InternationalMarket owner, int serial, TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, int[] landNode, double[] landGraft, double[] terrCost, double[] landRatio)
+        {
+            if (Owner is null || !Owner.TryGetTarget(out var o) || !ReferenceEquals(o, owner)) Owner = new WeakReference<InternationalMarket>(owner);
+            Serial = serial;
+            if (Tr.Length < tc) Tr = new TrEntry[tc];
+            for (int t0 = 0; t0 < tc; t0++) { var e = tr[t0]; Tr[t0] = (e.nation, null!, e.lat, e.lon, e.landKm, 0.0, false, 0.0, 0.0, e.seaOk); }   // PairKmParts が読む 5 欄だけ写す（州への参照は持たない）
+            CopyOwn(ref SeaNodeOf, seaNodeOf, tc); CopyOwn(ref SeaHalf, seaHalf, tc); CopyOwn(ref LandNode, landNode, tc); CopyOwn(ref LandGraft, landGraft, tc);
+            CopyOwn(ref SuezOkN, suezOkN, suezOkN.Length); CopyOwn(ref PanOkN, panOkN, panOkN.Length);
+            if (E.Length < tc) { E = new double[tc]; K = new double[tc]; }
+            for (int t0 = 0; t0 < tc; t0++) { E[t0] = tr[t0].landKm * terrCost[t0] * landRatio[t0]; K[t0] = terrCost[t0] * landRatio[t0]; }
+        }
+        static void CopyOwn<T>(ref T[] dst, T[] src, int n)
+        {
+            if (dst.Length < n) dst = new T[n];
+            System.Array.Copy(src, dst, n);
+        }
+        public double Pair(int a, int b, int ix, out bool landOut)
+        {
+            byte st = St[ix]; double sea, lh;
+            if (st == 0) { st = PairKmParts(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, LandNode, LandGraft, a, b, out sea, out lh); St[ix] = st; Sea[ix] = sea; LandHalf[ix] = lh; NRaw++; }
+            else { sea = Sea[ix]; lh = LandHalf[ix]; NComp++; }
+            double km = ComposeKm(st, sea, lh, E[a], E[b], K[a], K[b], out bool land);
+            landOut = land;
+            return km;
+        }
+        // 外の読み手：表・世代の印・数えのどれにも書かない（次の清算の結果と件数を変えない）。Bind した盤面を読む
+        public double Read(int a, int b, out bool landOut)
+        {
+            int ix = b * Tc + a; byte st = St[ix]; double sea, lh;
+            if (st == 0) st = PairKmParts(Tr, SeaNodeOf, SeaHalf, SuezOkN, PanOkN, LandNode, LandGraft, a, b, out sea, out lh);
+            else { sea = Sea[ix]; lh = LandHalf[ix]; }
+            return ComposeKm(st, sea, lh, E[a], E[b], K[a], K[b], out landOut);
+        }
     }
+    /// <summary>(2229) 市場 m の直前の清算の盤面での距離（PairKmCore と全ビット一致）。読んでよいのは m の清算 1 回が済んでから、次の清算が始まる前まで（清算の番号と市場が違えば例外）。清算がまだ無ければ NaN。</summary>
+    internal static double RouteKm(InternationalMarket m, int a, int b, out bool land)
+    {
+        land = false; var ks = _kmScratch;
+        if (ks is null || ks.Tc <= 0 || ks.Owner is null) return double.NaN;
+        if (!ks.Owner.TryGetTarget(out var o) || !ReferenceEquals(o, m) || ks.Serial != m.ClearingSerial)
+            throw new InvalidOperationException("RouteKm：別の市場か古い清算の値（読んでよいのは自分の直前の清算の後から次の清算の前まで）");
+        if ((uint)a >= (uint)ks.Tc || (uint)b >= (uint)ks.Tc) return double.NaN;
+        return ks.Read(a, b, out land);
+    }
+    internal delegate void KmBindProbeFn(TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft);
+    [System.ThreadStatic] internal static KmBindProbeFn? KmBindProbe;
     [System.ThreadStatic] internal static bool LbOffForTest;
     internal delegate void LbAuditFn(double delLB, double del2, double lp, int buyer, int seller);
     [System.ThreadStatic] internal static LbAuditFn? LbAudit;
     internal static bool LbSkip(double delLB, double lp) => delLB >= lp;
     [System.ThreadStatic] private static KmScratch? _kmScratch;
+    internal static KmScratch? DebugKmScratch => _kmScratch;   // 試験の読み口
 
     private sealed class ClearScratch
     {
@@ -219,7 +289,7 @@ public sealed partial class InternationalMarket
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
         public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [];
-        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
+        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [], EnemyPair = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [];
@@ -351,6 +421,9 @@ public sealed partial class InternationalMarket
         var suez = Cp(Diplomacy.SuezId); var pan = Cp(Diplomacy.PanamaId);
         bool Blocked(World w, Chokepoint? cp) => cp is { Owner.Nation: not null } && cp.Owner != w.SelfPower && dip is { } d && w.SelfPower is { } sp && d.IsAtWar(sp, cp.Owner!);
 
+        // 敵の組の表（買い手の国×売り手の国・清算ごとに作り直す）。戦争が無いか敵の組が無ければ null＝走査はそのまま
+        var enemy = dip is { Wars.Count: > 0 } ? ClearScratch.FitZero(ref sc.EnemyPair, nn * nn) : null;
+        if (enemy is not null && !dip!.FillEnemyPairs(nations, enemy)) enemy = null;
         var tr = sc.Tr; int tc = 0;
         var transitPortOwner = sc.TransitPortOwner; transitPortOwner.Clear();
         for (int i2 = 0; i2 < nn; i2++)
@@ -371,7 +444,6 @@ public sealed partial class InternationalMarket
             natHostility[i] = dip is { } dH && W.SelfPower is { } spH ? dH.BasinHostility(spH) : new double[Basins.Count];
             bool any = false; foreach (var hv in natHostility[i]) if (hv > 1e-9) { any = true; break; }
             natAnyHostile[i] = any;
-            double natAccess = W.ExternalTradeAccess();
             var shareBasis = Transport.ShareBasis(W);
             railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
             double preRail = Transport.PreRailCapacity(W, c);
@@ -419,7 +491,7 @@ public sealed partial class InternationalMarket
                 bool seaOk = linked;
                 if (cc.Lat != 0 || cc.Lon != 0) linked = true;
                 // (1643) tr の大きさは PrepRowOffsets が先に整える
-                tr[tcA++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
+                tr[tcA++] = (i, r, lat, lon, landKm, cap, linked, cc.Lat, cc.Lon, seaOk);
             }
         }
         var seaNodeOf = ClearScratch.Fit(ref sc.SeaNodeOf, tc); var seaHalf = ClearScratch.Fit(ref sc.SeaHalf, tc);
@@ -517,10 +589,7 @@ public sealed partial class InternationalMarket
             }
             if (ks.Tc != tc)
             {
-                ks.Tc = tc; ks.RiskLambda = c.RiskLambda;
-                ks.Km = new double[tc * tc]; System.Array.Fill(ks.Km, -1.0); ks.Land = new bool[tc * tc]; ks.Gen = new int[tc * tc];
-                ks.Sea = new double[tc * tc]; ks.LandHalf = new double[tc * tc]; ks.St = new byte[tc * tc];
-                ks.Risk = new double[tc * tc]; System.Array.Fill(ks.Risk, -1.0);
+                ks.Alloc(tc, c.RiskLambda);
             }
             else
             {
@@ -533,11 +602,10 @@ public sealed partial class InternationalMarket
             (ks.RSig, ks.RSigNext) = (rg, ks.RSig);
         }
         var kmTab = ks.Km;
-        var kSt = ks.St; var kSea = ks.Sea; var kLh = ks.LandHalf;
-        if (ks.E.Length < tc) { ks.E = new double[tc]; ks.K = new double[tc]; }
+        ks.Bind(this, ClearingSerial, tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, terrCost, landRatio);
+        KmBindProbe?.Invoke(tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, terrCost, landRatio, landNode, landGraft);   // 試験が清算の入力を控える口（普段は null）
         var kE = ks.E; var kK = ks.K;
-        for (int t0 = 0; t0 < tc; t0++) { kE[t0] = tr[t0].landKm * terrCost[t0] * landRatio[t0]; kK[t0] = terrCost[t0] * landRatio[t0]; }
-        long nKmRaw = 0, nKmComp = 0;
+        ks.NRaw = 0; ks.NComp = 0;
         var kmLand = ks.Land;
         var kmGen = ks.Gen; int kmG = ++ks.G;
         double KmOf(int a, int b)
@@ -579,15 +647,7 @@ public sealed partial class InternationalMarket
             return mn;
         }
         bool LandNow(int ix) => kmGen[ix] == kmG && kmLand[ix];
-        double PairKm(int a, int b, int ix, out bool landOut)
-        {
-            byte st = kSt[ix]; double sea, lh;
-            if (st == 0) { st = PairKmParts(tr, seaNodeOf, seaHalf, suezOkN, panOkN, landNode, landGraft, a, b, out sea, out lh); kSt[ix] = st; kSea[ix] = sea; kLh[ix] = lh; nKmRaw++; }
-            else { sea = kSea[ix]; lh = kLh[ix]; nKmComp++; }
-            double km = ComposeKm(st, sea, lh, kE[a], kE[b], kK[a], kK[b], out bool land);
-            landOut = land;
-            return km;
-        }
+        double PairKm(int a, int b, int ix, out bool landOut) => ks.Pair(a, b, ix, out landOut);
         Instruments.TrRoute RouteParts(int a, int b, bool sea, double eqBook)
         {
             var rt = new Instruments.TrRoute { Sea = sea, EqBook = eqBook, TerrSeller = terrCost[a], TerrBuyer = terrCost[b], RatioSeller = landRatio[a], RatioBuyer = landRatio[b] };
@@ -778,7 +838,6 @@ public sealed partial class InternationalMarket
                 var m = mktOf[t];
                 double lp = lpOf[t];
                 if (lp <= 1e-9 || m.Stock <= 1e-9) continue;
-                if (tr[t].access <= 1e-12) continue;   // (2233) 売り手の届き＝州の access だけ（成約の sellAccB も同じ）。自国の関税は自国の売りを減らさない
                 double availS = m.Stock - m.TargetStock;
                 if (!(availS > 1e-12)) continue;
                 sellers.Add(new Seller(t, lp, availS));
@@ -880,12 +939,12 @@ public sealed partial class InternationalMarket
                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
                 bool keepBest = false;
                 bool dealConstStale = true;
-                double unitA = 0, rpT = 0, powVal = 0, sellAccB = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
+                double unitA = 0, rpT = 0, powVal = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0;
                 int snA = 0, siA = 0; Market msA = null!; bool xPriceOn = false, crossA = false, seaA = false;
-                bool dealtRow = false;
+                bool dealtRow = false; long nFill0 = nFill;   // (2254) nFill0＝行の始めの組の数（priceelas_s）
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
                 int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false;
-                if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen);
+                if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen, enemy);
                 while (true)
                 {
                     if (++guard > RolloverGuardMax) { tsWhy = Instruments.TsExit.Guard; break; }
@@ -920,9 +979,7 @@ public sealed partial class InternationalMarket
                                 double prisk = 0;
                                 if (hostileRow) { double rc = riskTabL[pix]; prisk = rc >= 0 ? rc : PairRisk(psn, t); }
                                 double pbb = stapleTier ? blockStaple * prisk : 0.0;
-                                double pmar = tMargin * (1.0 + pkm / Diplomacy.DistanceNormKm)
-                                            + weightAdd * (pkm / Diplomacy.DistanceNormKm) + prisk;
-                                double pfac = 1 + pmar + pw2 + pbb;
+                                double pfac = FareFactor(Surcharge(tMargin, weightAdd, pkm, prisk), pw2, pbb);
                                 double pdel = pselP * pfac;
                                 if (pdel < double.MaxValue)
                                 {
@@ -945,6 +1002,8 @@ public sealed partial class InternationalMarket
                             }
                             ref readonly var sel = ref sellSpan[s2];
                             int sn = sel.Node;
+                            // 〔例外 崖の決まり 3 A146〕敵の組の売り手は飛ばす。一覧からは外さない（次の中立の買い手が買う）・容量の判定より前（買えるはずの無い荷を潜在量に立てない）
+                            if (enemy is not null && enemy[ni * nn + trL[sn].nation]) { prevS = s2; s2 = nextS![s2]; continue; }
                             if (capLeft[sn] <= 1e-12)
                             {
                                 if (capSkipOn || capSkipIns)
@@ -957,11 +1016,11 @@ public sealed partial class InternationalMarket
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
                                         double xpS = BuyPriceQty(m, DetMath.Pow(ratioS, twoEps), m.LastProduced);
                                         double xnS = m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock;
-                                        double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
+                                        double xS = Math.Max(0, Math.Min(xpS, xnS));
                                         double qS = Math.Min(left[s2], Math.Max(0, xS - unmetQ - skipQ));
                                         if (qS > 0) { addW = qS * Wg * potW; potNew[sn] += addW; skipQ += qS; }
                                     }
-                                    if (capSkipIns) Instruments.CapSkip(nations[tr[sn].nation].World, g, mktOf[sn], m, tr[t].r, tr[t].access, Wg, priced, addW);
+                                    if (capSkipIns) Instruments.CapSkip(nations[tr[sn].nation].World, g, mktOf[sn], m, tr[t].r, Wg, priced, addW);
                                 }
                                 int nxS = nextS![s2];
                                 if (prevS < 0) headS = nxS; else nextS[prevS] = nxS;
@@ -980,9 +1039,7 @@ public sealed partial class InternationalMarket
                             {   nEvalLB++;
                                 double kmL = lbTabL[lbRow + sNat];   // 当たり＝LbKmOf の頭と同じ表・同じ添字・同じ判定（0 以上）
                                 if (!(kmL >= 0)) kmL = LbKmOf(t, sNat);   // 外れ（−1・非数）＝元の関数が同じ値を計算して表へ書く
-                                double marL = tMargin * (1.0 + kmL / Diplomacy.DistanceNormKm)
-                                            + weightAdd * (kmL / Diplomacy.DistanceNormKm) + 0.0;
-                                double facL = 1 + marL + wS2 + 0.0;
+                                double facL = FareFactor(Surcharge(tMargin, weightAdd, kmL, 0.0), wS2, 0.0);
                                 if (lbAuditOn) lbAud = selP * facL;
                                 else if (LbSkip(selP * facL, lp)) { prevS = s2; s2 = nextS![s2]; continue; }
                                 else if (lazyOn)
@@ -1004,9 +1061,7 @@ public sealed partial class InternationalMarket
                             double risk2 = 0;
                             if (hostileRow) { double rc = riskTabL[ix]; risk2 = rc >= 0 ? rc : PairRisk(sn, t); }
                             double bb2 = stapleTier ? blockStaple * risk2 : 0.0;
-                            double mar2 = tMargin * (1.0 + km2 / Diplomacy.DistanceNormKm)
-                                        + weightAdd * (km2 / Diplomacy.DistanceNormKm) + risk2;
-                            double fac2 = 1 + mar2 + wS2 + bb2;
+                            double fac2 = FareFactor(Surcharge(tMargin, weightAdd, km2, risk2), wS2, bb2);
                             double del2 = selP * fac2;
                             if (lbAuditOn && !double.IsNaN(lbAud)) LbAudit(lbAud, del2, lp, t, sn);
                             if (del2 < double.MaxValue)
@@ -1039,7 +1094,6 @@ public sealed partial class InternationalMarket
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
                         if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
-                        sellAccB = tr[snA].access;
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;
@@ -1048,7 +1102,7 @@ public sealed partial class InternationalMarket
                         seaA = !LandNow(t * tc + snA);
                         portT = seaA && portOwner[t] is not null ? c.PortFeeRate : 0.0; portS = seaA && portOwner[snA] is not null ? c.PortFeeRate : 0.0;
                         costA = sA * (1 + dutyA + frA + portT + portS) / exRate[ni];
-                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
+                        if (ts is not null) ts.Repick(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);
                             if (xPriceOn && uP > 1e-9)
@@ -1063,9 +1117,9 @@ public sealed partial class InternationalMarket
                     double xPrice, xNeed;
                     xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
                     xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
-                    double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
+                    double X = Math.Max(0, Math.Min(xPrice, xNeed));
                     double yPrice = rpS > 1e-9 ? (msA.LastProduced + msA.LastImport) * unitA / rpS - msA.LastDemand - msA.LastExport : 0.0;
-                    double Y = sellAccB * Math.Max(0, Math.Min(yPrice, left[bestA]));
+                    double Y = Math.Max(0, Math.Min(yPrice, left[bestA]));
                     double pot = Math.Min(Math.Min(X, Y), left[bestA]);
                     pot = Math.Min(pot, budget[t] / Math.Max(1e-12, costA));
                     double qA = pot;
@@ -1145,7 +1199,7 @@ public sealed partial class InternationalMarket
                     else { candN--; candS[bestPos] = candS[candN]; candD![bestPos] = candD[candN]; candK![bestPos] = candK[candN]; candF![bestPos] = candF[candN]; }
                 }
                 if (ts is not null) ts.Exit(tsWhy);
-                if (insOnC) Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage);   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
+                if (insOnC) { Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage); Instruments.PeRowExit(nations[ni].World, g, tsWhy, dealtRow, m.LastShortage, nFill - nFill0); }   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
                 if (!thin && dealtN > 0) { var keep = new Region[dealtN]; Array.Copy(dealtTmp, keep, dealtN); m.ClearPartners = keep; }
                 if (!dealtRow) m.ClearFailLp = lp;
             }
@@ -1194,7 +1248,7 @@ public sealed partial class InternationalMarket
             if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
             if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
         }
-        Cost[CostLedger.ClearingKmCompose] += nKmComp; Cost[CostLedger.ClearingKmRaw] += nKmRaw;
+        Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
         Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;

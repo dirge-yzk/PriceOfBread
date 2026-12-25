@@ -91,7 +91,7 @@ public class RailProcureNationalTests
 
     /// <summary>(1493) 旧の試験の口 Transport.ProcureNational の中身の写し（候補を選び、その候補から買う）。</summary>
     private static double Buy(World w, Coefficients c, Region r, int gi, double deficit, Pop investor, double target, (double Even, double TotalPot) basis)
-        => Transport.ProcureNationalFrom(w, gi, deficit, investor, Transport.NationalSource(w, c, r, gi, target, basis));
+        => Transport.ProcureNationalFrom(w, gi, deficit, investor, Transport.NationalSources(w, c, r, gi, target, basis).FirstOrDefault());
 
     [Fact]
     public void T1_在庫の無い内陸の州は同じ国の他の州から線路を買う()

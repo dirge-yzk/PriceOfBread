@@ -1,0 +1,104 @@
+(2267) c352lv 無料の Linux で済んでいた下見の写し（この線の前・2026-12-24）。木＝main 313ecfa3c と枝 fx/lawvoice 610eec41d の合わせ（pv の頭 829864b55）。比べる相手＝out_base2246（SimCore は 313ecfa3c と差 0 行）。
+読み方：基線が m2246 の頃の物で、今の基線 m2266 の予言には使わない。種ごとの比の中央が 1 か 9 以上／10 で偏る値だけを並べる（337 行のうち 1 行）。採否には使わない。
+
+## out_base2246
+=== バッチ自己対戦 seeds 1..10（各668四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/668    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+ハーネス不合格を含む試合: 1/10
+恐慌統計: 平均最大ドローダウン 88.4%　大恐慌(25%超)を含む試合 10/10　平均恐慌回数 65.2
+恐慌統計（大国8・1人あたり実質GDP・史実比較用）: エピソード 8.6/試合（史実参照 5〜7）　最大DD 82.6%（史実参照 ≤40%・平時≤15%）　出所 サルデーニャ＝ピエモンテ・Q619・seed4
+恐慌の原因: 信用過熱先行 99%　不作先行 30%（残りは複合/その他）
+金本位の強制離脱（兌換停止）: 総132回（うちカバー率割れ 0回）・発生試合 10/10
+国家の出入り: 生まれた国 23　消えた国 53　変名（統一/formable） 19回　内戦分裂 0回
+世界の実質の産出（参照価格換算の年額・全ての国の和・種の平均）: 1850年末 33989065（10種）　1880年末 26948655（10種）　1913年末 23996614（10種）
+選挙（E0計器）: 1試合あたり総選挙 1721回（全61カ国計）　平均間隔 16.7四半期（史実英1832-1914＝約15.6Q）
+貿易（復活計器）: 6大国の終局 貿易/GDP 平均 6.05 %（史実＝同じ6国の1913年の平均 25.3 %・比 0.239）
+
+推定の計算量（1試合）: 249.9 秒　覆う割合（推定÷実測の CPU）: 41.9 %（★下がったら数えていない重い処理が増えた合図）
+part=H1 rc=0 sec=199 {'Passed': 36}
+part=H2 rc=0 sec=156 {'Passed': 95, 'NotExecuted': 1}
+part=I1 rc=0 sec=200 {'Passed': 325}
+part=I2 rc=1 sec=302 {'Passed': 430, 'Failed': 4}
+PriceOfBread.Tests.BillBlockedColumnsTests.運搬で受けた債務は受け手の欄に出て_outOtherの上位の経路は額の大きい順	Assert.Equal() Failure: Strings differ            ↓ (pos 0) Expected: "Bar.cs:7:take:H" Actual:   "C:\\x\\Bar.cs:7:take:H"            ↑ (pos 0)
+PriceOfBread.Tests.CearnTradeColumnsTests.人の居ない払い手の払いがあった清算は新しい列に畳まない_次の頭で印が戻る	Assert.Equal() Failure: Values differ Expected: 50 Actual:   -100
+PriceOfBread.Tests.CearnTradeColumnsTests.帯は払いの時点の払い手の人数で決まり四半期の末の人数ではない	Assert.Equal() Failure: Values differ Expected: 11 Actual:   0
+PriceOfBread.Tests.CearnTradeColumnsTests.補助はSubsidyだけを足し輸出の関税の戻しは足さない	Assert.Equal() Failure: Values differ Expected: -15 Actual:   -100
+part=R rc=0 sec=654 {'Passed': 2824, 'NotExecuted': 3}
+part=T1 rc=0 sec=286 {'Passed': 297}
+part=T2 rc=0 sec=393 {'Passed': 255}
+part=UI rc=0 sec=267 {'Passed': 434}
+
+## out_fx-lawvoice
+=== バッチ自己対戦 seeds 1..10（各668四半期）===
+破綻（未完走）: 0/10
+平均 首位確定: Q1/668    平均首位交代: 0.0回
+デッドロック発生: 0/10    終盤決着(最終1割の四半期): 0/10    異常総数: 0
+ハーネス不合格を含む試合: 1/10
+恐慌統計: 平均最大ドローダウン 87.3%　大恐慌(25%超)を含む試合 10/10　平均恐慌回数 65.1
+恐慌統計（大国8・1人あたり実質GDP・史実比較用）: エピソード 8.9/試合（史実参照 5〜7）　最大DD 85.8%（史実参照 ≤40%・平時≤15%）　出所 サルデーニャ＝ピエモンテ・Q628・seed6
+恐慌の原因: 信用過熱先行 100%　不作先行 32%（残りは複合/その他）
+金本位の強制離脱（兌換停止）: 総89回（うちカバー率割れ 0回）・発生試合 9/10
+国家の出入り: 生まれた国 25　消えた国 65　変名（統一/formable） 11回　内戦分裂 0回
+世界の実質の産出（参照価格換算の年額・全ての国の和・種の平均）: 1850年末 34604175（10種）　1880年末 27278070（10種）　1913年末 23904117（10種）
+選挙（E0計器）: 1試合あたり総選挙 1683回（全61カ国計）　平均間隔 16.6四半期（史実英1832-1914＝約15.6Q）
+貿易（復活計器）: 6大国の終局 貿易/GDP 平均 5.55 %（史実＝同じ6国の1913年の平均 25.3 %・比 0.219）
+
+推定の計算量（1試合）: 250.1 秒　覆う割合（推定÷実測の CPU）: 57.8 %（★下がったら数えていない重い処理が増えた合図）
+part=H1 rc=0 sec=274 {'Passed': 36}
+part=H2 rc=0 sec=237 {'Passed': 95, 'NotExecuted': 1}
+part=I1 rc=0 sec=170 {'Passed': 325}
+part=I2 rc=1 sec=302 {'Passed': 430, 'Failed': 4}
+PriceOfBread.Tests.BillBlockedColumnsTests.運搬で受けた債務は受け手の欄に出て_outOtherの上位の経路は額の大きい順	Assert.Equal() Failure: Strings differ            ↓ (pos 0) Expected: "Bar.cs:7:take:H" Actual:   "C:\\x\\Bar.cs:7:take:H"            ↑ (pos 0)
+PriceOfBread.Tests.CearnTradeColumnsTests.人の居ない払い手の払いがあった清算は新しい列に畳まない_次の頭で印が戻る	Assert.Equal() Failure: Values differ Expected: 50 Actual:   -100
+PriceOfBread.Tests.CearnTradeColumnsTests.帯は払いの時点の払い手の人数で決まり四半期の末の人数ではない	Assert.Equal() Failure: Values differ Expected: 11 Actual:   0
+PriceOfBread.Tests.CearnTradeColumnsTests.補助はSubsidyだけを足し輸出の関税の戻しは足さない	Assert.Equal() Failure: Values differ Expected: -15 Actual:   -100
+part=R rc=0 sec=524 {'Passed': 2831, 'NotExecuted': 3}
+part=T1 rc=0 sec=274 {'Passed': 246}
+part=T2 rc=0 sec=275 {'Passed': 311}
+part=UI rc=0 sec=182 {'Passed': 434}
+
+## 種ごとの和の比の中央（枝÷基線・清／ほかの 8 国）
+fxRate	他	1783-1849	0.991	5/10
+fxRate	他	1850-1913	0.957	3/10
+fxRate	他	1914-50	0.973	4/10
+fxRate	清	1783-1849	1.001	5/10
+fxRate	清	1850-1913	1.020	5/10
+fxRate	清	1914-50	0.983	4/10
+nominalGdpPerYear	他	1783-1849	1.001	6/10
+nominalGdpPerYear	他	1850-1913	1.001	5/10
+nominalGdpPerYear	他	1914-50	0.997	4/10
+nominalGdpPerYear	清	1783-1849	1.004	6/10
+nominalGdpPerYear	清	1850-1913	0.987	5/10
+nominalGdpPerYear	清	1914-50	0.980	4/10
+populationK	他	1783-1849	1.000	5/10
+populationK	他	1850-1913	0.996	4/10
+populationK	他	1914-50	1.009	6/10
+populationK	清	1783-1849	1.001	6/10
+populationK	清	1850-1913	1.028	7/10
+populationK	清	1914-50	1.012	6/10
+realGdpPerYear	他	1783-1849	1.002	6/10
+realGdpPerYear	他	1850-1913	1.018	6/10
+realGdpPerYear	他	1914-50	1.021	7/10
+realGdpPerYear	清	1783-1849	0.996	3/10
+realGdpPerYear	清	1850-1913	0.987	5/10
+realGdpPerYear	清	1914-50	0.963	4/10
+兵士.sizeK	他	1783-1849	1.059	6/10
+兵士.sizeK	他	1850-1913	1.024	8/10
+兵士.sizeK	他	1914-50	0.978	3/10
+兵士.sizeK	清	1783-1849	1.164	6/10
+兵士.sizeK	清	1850-1913	0.972	4/10
+兵士.sizeK	清	1914-50	1.010	6/10
+工場労働者.sizeK	他	1783-1849	0.997	4/10
+工場労働者.sizeK	他	1850-1913	1.019	6/10
+工場労働者.sizeK	他	1914-50	1.014	7/10
+工場労働者.sizeK	清	1783-1849	1.002	5/10
+工場労働者.sizeK	清	1850-1913	0.963	4/10
+工場労働者.sizeK	清	1914-50	0.982	4/10
+資本家.sizeK	他	1783-1849	1.003	9/10
+資本家.sizeK	他	1850-1913	1.012	8/10
+資本家.sizeK	他	1914-50	0.999	5/10
+資本家.sizeK	清	1783-1849	1.004	7/10
+資本家.sizeK	清	1850-1913	1.021	7/10
+資本家.sizeK	清	1914-50	1.021	7/10

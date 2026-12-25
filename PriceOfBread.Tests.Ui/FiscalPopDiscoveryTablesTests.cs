@@ -223,16 +223,23 @@ public class FiscalPopDiscoveryTablesTests
     public void 通貨改革の2択は現在の段を持たず_押すと改革が予約される()
     {
         var (_, w) = Board(2);
-        w.CumulativeDevaluation = 1e9;   // 条件を満たす世界へ寄せる（発動条件の係数は既定のまま）
+        // 条件（兌換なし・切り下げの記憶・切り下げの無い月数・支払い率）を盤面に置く（発動条件の係数は既定のまま）
+        w.CumulativeDevaluation = 1e9; w.OnGoldStandard = false; w.NoDevaluationMonths = 100; w.FiscalFundingRatio = new Share(1.0); w.ExchangeRate = 0.5;
         var rows = FiscalTables.FinancePolicy.Read(new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789), w).Rows;
-        // 条件（兌換なし・冷却なし・凪の月数・支払い率）が揃わない世界では行が出ない＝出る時だけ段の形を確かめる
-        var reform = rows.FirstOrDefault(r => r.Key == "reform");
-        if (reform is null) return;
+        var reform = Assert.Single(rows, r => r.Key == "reform");
         var st = (StageCell)reform.Cells[1]!;
         Assert.Equal(2, st.Labels.Count);
         Assert.Equal(-1, st.Current);
-        Assert.StartsWith("新平価", st.Labels[0]);
+        Assert.Equal("新平価 0.50", st.Labels[0]);
         Assert.Equal("旧平価 1.00", st.Labels[1]);
+        Assert.Equal(0.0, w.PendingCurrencyReform);
+        st.Select(0);
+        Assert.Equal(0.5, w.PendingCurrencyReform);
+        st.Select(1);
+        Assert.Equal(1.0, w.PendingCurrencyReform);
+        // 対照：切り下げの無い月が足りない世界では行が出ない
+        w.NoDevaluationMonths = w.Coef.CurrencyReformCalmMonths - 1;
+        Assert.DoesNotContain(FiscalTables.FinancePolicy.Read(new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789), w).Rows, r => r.Key == "reform");
     }
 
     // ===== 人口 =====

@@ -183,8 +183,10 @@ public partial class GameViewModel
             // 動詞：押すと確かめの窓（既存の DiploInvade／DiploUnifWar）が開く＝窓の中で実行を選ぶ（窓の本文は押した瞬間の値で組む）。この行に無い動詞は空のまま（前の月にあった釦は消える）。
             string powName = pow.Name;
             // 宣戦布告は 1 本（2026-11-11 作者指示）：統一戦争ができる相手は同じ押し釦の地の色を変え、押すと統一戦争の確かめの窓へ
-            object? declare = showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
-                            : showInvade ? new VerbCell(planned ? "取り消す" : "宣戦布告", planned || canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
+            // 予定を置いた相手は、統一戦争でも侵略でも同じ取り消しの釦（不可の理由は置いた動詞の門）
+            object? declare = planned ? new VerbCell("取り消す", true, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(me.PendingInvade is { Unify: true } ? unifReason : invReason), TipOnHover: true)
+                            : showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
+                            : showInvade ? new VerbCell("宣戦布告", canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
                             : showUnif ? new VerbCell("宣戦布告", false, () => DiploUnifWarCommand.Execute(powName), null, ReasonTip(unifReason), TipOnHover: true)
                             : null;
             rows.Add(new RowData(pow.Name, name, rank,
@@ -221,13 +223,13 @@ public partial class GameViewModel
     // 死コード掃除（2026-08-10）：DiploAlly（防衛同盟の確認モーダル）を削除＝2026-08-01の同盟自動化で廃止済みの残骸。
     // XAML に同盟ボタンは無く、行に埋めていた AllyCmd／可否 CanAlly／文言 AllyLabel も**どこからもバインドされていなかった**（一式を撤去）。
     // 同盟の締結は Diplomacy が自動で行い、UI は状態（国カードのバッジ「同盟」）だけを映す。
-    // 禁輸ボタン（DiploEmbargo）は廃止（禁制品doc C1・2026-07-30）。禁輸の状態も国カードの表示ごと (2204) で消した＝挑発は緊張だけを上げ、交易の率は交戦だけで下がる。
+    // 禁輸ボタン（DiploEmbargo）は廃止（禁制品doc C1・2026-07-30）。禁輸の状態も国カードの表示ごと (2204) で消した＝挑発は緊張だけを上げる。売り買いが止まるのは、交戦中の敵の組（敵と敵の従属国）だけ。
     // 緊張要因の内訳は残す＝データの表示であって操作ではない。
 
     // 確認モーダル（侵略・統一戦争・調停・ロード・タイトル復帰）
     [ObservableProperty] private bool _confirmOpen;
     // 表示中は時間停止（ConfirmBody/可否判定が開いた瞬間の値のまま陳腐化しない）。閉じても自動再開はしない。
-    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }   // ★2026-08-24：他のポップアップと同じ1本へ（旧＝止めるだけで**閉じても戻らない**）
+    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); }   // 止めるのは他の窓と同じ 1 本。閉じた時に待ちの窓を探す PopupResume は通らない（利用者が自分で開く窓）
     [ObservableProperty] private string _confirmTitle = "";
     [ObservableProperty] private string _confirmBody = "";
     [ObservableProperty] private string _confirmAcceptLabel = "";

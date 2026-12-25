@@ -94,6 +94,9 @@ public class ConservationTests
     {
         public readonly List<string> PopBreaks = [], MoneyBreaks = [], DebtBreaks = [];
         public double PopMoved, MoneyMoved, PopUnexplained, MoneyUnexplained, DebtMax;
+        /// <summary>人の居ない層に残った物。鍵＝欄と階級の組、値＝件数と最初の現場。</summary>
+        public readonly SortedDictionary<string, (int Count, string First)> EmptyPopLeft = new(System.StringComparer.Ordinal);
+        public int EmptyPopSeen;   // 人の居る州の、人の居ない層をのべ何回見たか（0＝番人が何も検査していない）
         public const int ShortQuarters = 40;   // 常設の長さ（約40秒）。全長（668四半期・約7分）は下の番人＝保存則に触る回でだけ回す（Category=FullLength）
         public readonly int Quarters;
 
@@ -108,6 +111,7 @@ public class ConservationTests
             var seenSet = new HashSet<Simulation>(sim.Nations);
             var t0 = Totals();
             double gPop = t0.Pop - t0.Created, gMoney = t0.Money - t0.Minted;
+            HashSet<Pop> emptyBefore = [];   // 前の四半期の末に空だった層
             for (int q = 0; q < Quarters; q++)
             {
                 var before = new Dictionary<Simulation, (double Pop, double Created, double Money, double Minted)>();
@@ -140,6 +144,37 @@ public class ConservationTests
                     if (System.Math.Abs(hh - debt) > 1e-6 * System.Math.Max(1.0, System.Math.Abs(hh) + debt))
                         DebtBreaks.Add($"Q{q + 1}（{sim.Year}年）：{w.SelfPower?.Name}：家計の与信 {hh:F3} ≠ POP の債務の和 {debt:F3}");
                 }
+                emptyBefore = LookAtEmptyPops(q, emptyBefore);
+            }
+
+            // 空の線（1e-12）と州に人が居る線（1e-9）は EmptyPopEstate と同じ
+            HashSet<Pop> LookAtEmptyPops(int q, HashSet<Pop> before)
+            {
+                HashSet<Pop> now = [];
+                foreach (var n in sim.Nations)
+                    foreach (var r in n.World.Regions)
+                    {
+                        double live = 0;
+                        foreach (var p in r.Pops) if (p.Size > 1e-12) live += p.Size;
+                        foreach (var p in r.Pops)
+                        {
+                            if (p.Size > 1e-12) continue;
+                            now.Add(p);
+                            if (!(live > 1e-9)) continue;
+                            EmptyPopSeen++;
+                            foreach (var (f, name, flow) in PopMoney)
+                            {
+                                if (flow && !before.Contains(p)) continue;   // 月の途中で空いた層は先月の稼ぎを正しく持つ＝1 回目の空では月の欄を見ない
+                                UnitValues.TryToDouble(f.GetValue(p), out double v);
+                                if (System.Math.Abs(v) <= 1e-9) continue;   // 按分の引き算の端数（1e-15 の桁）は残りと数えない。数でない値は当たる
+                                string key = $"{name}／{p.ClassName}";
+                                EmptyPopLeft[key] = EmptyPopLeft.TryGetValue(key, out var e)
+                                    ? (e.Count + 1, e.First)
+                                    : (1, $"Q{q + 1}（{sim.Year}年）：{n.World.SelfPower?.Name}・{r.Name}・{p.ClassName}：{name} {v:G6}");
+                            }
+                        }
+                    }
+                return now;
             }
 
             (double Pop, double Created, double Money, double Minted) Totals()
@@ -192,6 +227,52 @@ public class ConservationTests
         var run = WorldRun.Value;
         Assert.True(run.DebtMax > 0, "手形が一度も振り出されていない＝番人が何も検査していない");
         Assert.True(run.DebtBreaks.Count == 0, $"{run.DebtBreaks.Count} 件：\n" + string.Join("\n", run.DebtBreaks.Take(8)));
+    }
+
+    /// <summary>人の層（<see cref="Pop"/>）が持つ、お金の型の欄の全て。反射でたどる＝新しい欄は登録しなくても見る。Flow＝月の欄。</summary>
+    private static readonly (System.Reflection.FieldInfo F, string Name, bool Flow)[] PopMoney = MoneyFieldsOfPop();
+    private static (System.Reflection.FieldInfo, string, bool)[] MoneyFieldsOfPop()
+    {
+        System.Type[] money = [typeof(MoneyStock), typeof(MoneyPerMonth), typeof(MoneyPerYear)];
+        var rows = new List<(System.Reflection.FieldInfo, string, bool)>();
+        foreach (var f in typeof(Pop).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+        {
+            var t = System.Nullable.GetUnderlyingType(f.FieldType) ?? f.FieldType;
+            if (money.Contains(t)) rows.Add((f, f.Name == "_savings" ? nameof(Pop.Savings) : f.Name, t != typeof(MoneyStock)));
+            else Assert.False(money.Contains(t.GetElementType()) || t.GetGenericArguments().Any(money.Contains), $"Pop.{f.Name}：お金の型の入れ物をこの番人が読めない（読み方を足す）");
+        }
+        return [.. rows];
+    }
+
+    /// <summary>人の居ない層に物が残る、今ある違反の名簿（欄と階級の組→起票）。直す線が行を消す（残すと赤）。
+    /// 名簿に在る種類は、件数や額が増えても、別の道から起きても見えない＝その種類を守るのは行を消した後。</summary>
+    private static readonly Dictionary<string, string> EmptyPopKnown = new()
+    {
+        // 相続（EmptyPopEstate）が貯蓄だけを移す。貯蓄 0 の空の層は払い手に並ばず素通りする＝移す物を足す時は入口の条件も広げる
+        ["Debt／商人"] = "0 の 264",
+        // 国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
+        ["BondHoldings／商人"] = "0 の 326（国債）",
+        ["BondHoldings／資本家"] = "0 の 326（国債）",
+        // 流通のマージン・輸入品と作り手の居ない財の売上（EconomyStep）を、人が居るかを見ずに商人の口座へ入れる
+        ["EarnedPerMonth／商人"] = "0 の 327（商人の稼ぎ）",
+        ["LastEarnedPerMonth／商人"] = "0 の 327（商人の稼ぎ）",
+        // 産地の地代などを、受け手（持ち主・聖職者・働き手・投資家）が居るかを見ずに口座へ入れる（EconomyStep）
+        ["EarnedPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
+        ["LastEarnedPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
+        ["LandRentPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
+    };
+
+    /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>
+    [Fact]
+    public void 人の居ない層にお金と借りが残らない()
+    {
+        var run = WorldRun.Value;
+        Assert.True(run.EmptyPopSeen > 0, "人の居ない層が一度も現れていない＝番人が何も検査していない");
+        var bad = run.EmptyPopLeft.Where(e => !EmptyPopKnown.ContainsKey(e.Key)).Select(e => $"  名簿に無い種類［{e.Key}］{e.Value.Count} 件・最初＝{e.Value.First}")
+            .Concat(EmptyPopKnown.Where(e => !run.EmptyPopLeft.ContainsKey(e.Key)).Select(e => $"  もう当たらない行（名簿から消す）［{e.Key}］{e.Value}")).ToList();
+        Assert.True(bad.Count == 0,
+            $"人の居ない層（のべ {run.EmptyPopSeen} 回見た）に残る物が名簿と違う：\n" + string.Join("\n", bad)
+            + "\n稼ぎ・地代の新しい種類は、名簿に在る原因（人の居ない受け手へ払う EconomyStep の段）が別の階級で現れた物かもしれない＝触った覚えが無ければ、まず名簿の同じ欄の起票を見る。");
     }
 
     [Fact]
@@ -553,7 +634,7 @@ public class ConservationTests
         var coef = new Coefficients { ColonizeSubmitRatio = 0 };   // 屈服線0＝必ず屈服（戦争にしない）
         var sim = new MultiNationSim([WorldData.ByName("日本")], seed: 1789, coef: coef);
         var jp = sim.Nations[0].World;
-        var ezo = new Power { Id = sim.Diplomacy.Powers.Max(p => p.Id) + 1, Name = "蝦夷地", BaseName = "蝦夷地", Military = 0.2, GdpPerMonth = new RealGdpPerMonth(0), TradeWeight = 0.0 };
+        var ezo = new Power { Id = sim.Diplomacy.Powers.Max(p => p.Id) + 1, Name = "蝦夷地", BaseName = "蝦夷地", Military = 0.2, GdpPerMonth = new RealGdpPerMonth(0) };
         var cc = Geo.ColonyCoord("蝦夷地");
         var col = new Colony { Name = "蝦夷地", Resources = [Catalog.FishId, Catalog.TimberId], Population = 25 / sim.Diplomacy.ColonyUnitPop, PopSize = 25, Latitude = cc.Lat, Longitude = cc.Lon };
         ezo.ColonyList.Add(col);
@@ -958,13 +1039,13 @@ public class ConservationTests
     [Fact]
     public void 港の混雑を解くのに要る建設費は手で打った数と一致する()
     {
-        var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0, PortBuildCostPerUnit = 40.0 };
+        var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0 };
         static Region R(double throttle, double potential) => new Region { LastTradeThrottle = throttle, LastTradePotential = potential };
-        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 4), 9);
-        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0, PortBuildCostPerUnit = 40.0 }, 4), 9);
+        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 40.0, 4), 9);
+        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0 }, 40.0, 4), 9);
     }
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと

@@ -55,8 +55,8 @@ public class DiscoveryEngineerTests
         return sim;
     }
 
-    private static readonly Lazy<MultiNationSim> BoardOff = new(() => Board(0));
-    private static readonly Lazy<MultiNationSim> BoardOn = new(() => Board(TestHalf));
+    private static readonly Lazy<MultiNationSim> BoardOff = new(() => SharedRunGuard.Register("DiscoveryEngineerTests.BoardOff", Board(0)));
+    private static readonly Lazy<MultiNationSim> BoardOn = new(() => SharedRunGuard.Register("DiscoveryEngineerTests.BoardOn", Board(TestHalf)));
 
     private static World Nation(MultiNationSim sim, string name)
         => sim.Nations.Find(n => n.World.SelfPower?.BaseName == name)?.World ?? throw new Xunit.Sdk.XunitException($"{name} が居ない");
@@ -156,9 +156,11 @@ public class DiscoveryEngineerTests
     {
         var sim = BoardOff.Value;
         var w = Nation(sim, "イギリス");
+        // 門は開幕の解禁で読む（この盤は時計を切ってあり技術の項がどの行も満点＝最初の四半期に近隣の脅威だけで兵器が開き、その作り手が〈開幕の雇い手〉に混じる）
+        var known = Nation(new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent()), "イギリス").Discovered;
         var eng = new double[Catalog.Goods.Length];
         foreach (var rg in w.Regions) foreach (var p in rg.Producers)
-            if (AdvQty(p) > 0 && Discovery.Gate(rg, p) > 0 && p.GoodId >= 0 && p.GoodId < eng.Length) eng[p.GoodId] = 1;
+            if (AdvQty(p) > 0 && Discovery.Gate(rg, p, known) > 0 && p.GoodId >= 0 && p.GoodId < eng.Length) eng[p.GoodId] = 1;
         var zero = new List<string>();
         int checkedRows = 0;
         for (int row = 0; row < Catalog.Discoveries.Length; row++)

@@ -856,6 +856,19 @@ public class RevoltIgnitionTests
         var (simZ, _, payerZ) = 武装する運動(enabled: 0);
         EconomyStep.Run(simZ.World.Region, simZ.World.Coef, 1.0, null, simZ.World);
         Assert.True(payer.PaidPerMonth.Value > payerZ.PaidPerMonth.Value, $"参加者の支払い {payer.PaidPerMonth:F3} に武器代が載っていない（旗 0 の盤面 {payerZ.PaidPerMonth:F3}）");
+        // (2255) 0 の 214：〈大きい〉でなく量で見る＝支払いの差が Σ 買った量×清算の値段と相対 1e-9 で合う。弾薬と馬（摩耗 1＝武器庫に残らない財）は買った量が読めない＝この対だけ全ての軍需の財の摩耗を 0.5 に置き（旗 1 も旗 0 も同じ）、
+        // 買った量を武器庫の中身（空から 1 か月＝買った量そのもの）で数える。清算の値段は月の初めの市場の値段（Run で動かない）。参加者に請求しない・別の額を請求すると赤。
+        void Tune(Coefficients cc) { cc.MilitaryWearRatesPerMonth = System.Linq.Enumerable.Repeat(0.5, cc.MilitaryGoods.Length).ToArray(); }
+        var (simP, fP, payerP) = 武装する運動(enabled: 1, tune: Tune);
+        var (simQ, _, payerQ) = 武装する運動(enabled: 0, tune: Tune);
+        var rP = simP.World.Region;
+        var priceP = rP.Markets.Select(m => m.Price).ToArray();
+        EconomyStep.Run(rP, simP.World.Coef, 1.0, null, simP.World);
+        EconomyStep.Run(simQ.World.Region, simQ.World.Coef, 1.0, null, simQ.World);
+        double expect = 0;
+        foreach (var (g, qty) in fP.ArmsStock!) { Assert.Equal(priceP[g], rP.Markets[g].Price); expect += qty * priceP[g]; }
+        double diff = payerP.PaidPerMonth.Value - payerQ.PaidPerMonth.Value;
+        Assert.True(expect > 0 && Math.Abs(diff - expect) <= 1e-9 * expect, $"参加者の支払いの差 {diff:F9} が Σ 買った量×清算の値段 {expect:F9} と合わない（参加者 {payerP.PaidPerMonth:F3}・旗 0 の盤面 {payerQ.PaidPerMonth:F3}）");
         Assert.True(r.Markets[rifle].LastSold > 0, "小銃が売れていない（売り手に届いていない）");
         Assert.NotNull(f.ArmsStock);
         Assert.True(f.ArmsStock![rifle] > 0, "武器庫に小銃が積まれていない");
@@ -1060,6 +1073,11 @@ public class RevoltIgnitionTests
         Assert.Contains(w.PendingLog, l => l.Contains(big.Name) && l.Contains("一揆を鎮圧"));   // 鎮圧枝に入った（対照が空洞でない）
         foreach (var p in big.Pops) Assert.Equal(0.9, p.Militancy, 12);   // 大衆も閉鎖階級も兵士も1ビットも鎮まらない
         Assert.True(Politics.RegionCrowd(big) < pop0, "鎮圧の死者が消えている（緩和が無くても死者は出る）");
+        // 文の死者は人の数（内部の人口は千人の単位＝減った人口の千倍）
+        double died = 1000.0 * (pop0 - Politics.RegionCrowd(big));
+        Assert.True(died >= 10.0, $"前提が崩れた：死者が 10 人に届かない（{died:G6} 人）");
+        var said = w.PendingLog.Select(l => System.Text.RegularExpressions.Regex.Match(l, "一揆を鎮圧（死者([0-9]+)人）")).Single(m => m.Success);
+        Assert.InRange(double.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), died - 1.0, died + 1.0);
         // 譲歩枝（強度≫保持＝勢い係数を巨大に）：目標を置いただけでは鎮まらない（施行の時点で鎮める＝F1法の経路 (b)）
         var wc = 項目3_盤面(microHeat: 0.0, bigHeat: 0.9, strengthScale: 1e9);
         var bigC = wc.Regions[2]; var polityC = wc.Polity;
@@ -1224,6 +1242,31 @@ public class RevoltIgnitionTests
         Assert.Equal(AntitrustLaw.None, w.Antitrust);   // 目標だけ＝現行法は Government.Step が動かす
     }
 
+    /// <summary>危機への答えは掲げた時の記録（CrisisDemands の符号つきの軸）へ目標を置く＝達成の判定と画面の要求の文と同じ要求。
+    /// ⚠突然変異「TargetCrisisDemands を今の盤からの計算し直しに戻す」で赤。</summary>
+    [Fact]
+    public void 法の経路_AIは盤が動いた後も記録した要求の軸を動かす()
+    {
+        var (w, f) = 法の経路_危機が立つ世界();
+        Politics.Step(w, w.Coef);
+        Assert.Same(f, w.PendingFactionCrisis);
+        w.PoliticalLockEnabled = false;
+        // 記録の後に盤が動き、今の盤から計算し直した要求が記録と食い違う：秘密投票だけが記録に残っている盤
+        w.SecretBallot = SecretBallotLaw.Open; w.Policy.SecretBallot = SecretBallotLaw.Open;
+        f.CrisisDemands = [(int)PolicyAxis.SecretBallot + 1]; f.CrisisDemandPos = [FactionSnapshot.AxisPosition(w, PolicyAxis.SecretBallot)];
+        Assert.DoesNotContain(FactionSnapshot.ComputeDemands(w, f.Bloc, lawsOnly: true), x => x.Axis == PolicyAxis.SecretBallot);   // 前提：食い違っている
+        Assert.True(Government.GateInfo(w, PolicyAxis.SecretBallot, true, 1).Ok, "前提：法律タブで置ける段");
+        var want = PolicyVector(w);
+        int at = Array.FindIndex(typeof(NationPolicy).GetFields(), x => x.Name == nameof(NationPolicy.SecretBallot));
+        want[at] = (SecretBallotLaw)1;
+        Parliament.TargetCrisisDemands(w);
+        Assert.Equal(want, PolicyVector(w));          // 記録した軸だけが 1 段動く
+        // 記録が空なら何も置かない（計算し直さない）
+        f.CrisisDemands = null; f.CrisisDemandPos = null;
+        Parliament.TargetCrisisDemands(w);
+        Assert.Equal(want, PolicyVector(w));
+    }
+
     [Fact]
     public void 法の経路_AIとプレイヤーは同じ危機に同じ目標を置く()   // (e) 対称＝AIの判断は IsPlayer を読まない・法は直接書かない
     {
@@ -1239,6 +1282,9 @@ public class RevoltIgnitionTests
         foreach (var w in new[] { wa, wb })
         {
             var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
+            f.CrisisDemands = [-((int)PolicyAxis.ShorterHours + 1), (int)PolicyAxis.LaborUnion + 1];   // 掲げた時の記録（エンジンは札と一緒に必ず書く）
+            f.CrisisDemandPos = [FactionSnapshot.AxisPosition(w, PolicyAxis.ShorterHours), FactionSnapshot.AxisPosition(w, PolicyAxis.LaborUnion)];
+            w.PoliticalLockEnabled = false;   // 段の門が開いた盤＝要求への応答が目標に出る
             w.Factions.Add(f); w.PendingFactionCrisis = f;   // 同じ危機の札（通知）
             // ★(82) で置いた潤沢の減税の明示ピン（OpulenceTaxRelief=0）は (85) で外した＝反射が門（GateAllLawTargets）の前へ移り、
             //   縮めた税の目標も危機の要求と同じ門を通る＝ピンなしでこの番人が緑であること自体が対称の証拠（(82) は門の後の倍率が段3→2 を置いて赤だった）。
@@ -1249,6 +1295,7 @@ public class RevoltIgnitionTests
         new UtilityAgent().DecideQuarter(wb);
         Assert.Equal(PolicyVector(wb), PolicyVector(wa));   // 全法目標が一致＝要求への応答も含めて IsPlayer で分岐しない
         Assert.Equal(lawsA, LawVector(wa));                  // 目標を置いただけ＝現行法は不変（施行は Government.Step）
+        Assert.True((int)wa.Policy.WorkHours == (int)wa.WorkHours - 1 && (int)wa.Policy.LaborUnion == (int)wa.LaborUnion + 1, "記録した要求が 1 段の目標になっていない");
         // AIが置いた目標＝初心者経路/プレイヤーの法律タブと同じ関数（TargetCrisisDemands＝gated）を同じ世界へ重ねても1つも動かない＝同じ段を指している
         var afterAi = PolicyVector(wb);
         Parliament.TargetCrisisDemands(wb);
@@ -1309,7 +1356,7 @@ public class RevoltIgnitionTests
         Assert.True(w.MandateSpent <= spent, "蜂起専用の固定代金が残っている");   // 政治資本は Government.Step の MandateGate（Spend）だけが取る
         Assert.Equal(inc ? (int)axis + 1 : -((int)axis + 1), w.PendingRevoltDemand);   // 記録＝梯子の次の段（旧と同じ順）
         Assert.Equal(pos0, w.PendingRevoltDemandPos);
-        Assert.Equal(w.Regions[2].Id, w.PendingRevoltRegion);                  // 記録＝一揆の州
+        Assert.Same(w.Regions[2], w.PendingRevoltSite);                        // 記録＝一揆の州
         Assert.Equal(mil0, Array.ConvertAll(w.Regions[2].Pops.ToArray(), q => q.Militancy));   // 目標を置いただけでは鎮まらない（緩和は施行の時点）
         Assert.Equal(law0 + (inc ? 1 : -1), F1TargetLevel(w, axis));          // 目標＝現行法から1段（法律タブが書くのと同じ p.X）
         var placed = PolicyVector(w);
@@ -1324,6 +1371,28 @@ public class RevoltIgnitionTests
             var q = w.Regions[2].Pops[i];
             Assert.Equal((!q.Closed && !q.IsSoldier) ? mil0[i] * w.Coef.ReformMilitancyRelief : mil0[i], q.Militancy);
         }
+    }
+
+    /// <summary>譲歩の後に遷都があっても、緩和は一揆の州に掛かる（州を番号でなく参照で持つ＝遷都で番号が入れ替わっても別の州へ移らない）。</summary>
+    [Fact]
+    public void F1法の経路_遷都の後も緩和は一揆の州に掛かる()
+    {
+        var w = F1_譲歩の盤面(); var (axis, _) = F1NextRung(w)!.Value;
+        w.PoliticalLockEnabled = false;
+        var cap = w.Regions[0]; var big = w.Regions[2]; int law0 = F1LawLevel(w, axis);
+        Politics.Step(w, w.Coef);
+        Assert.NotEqual(0, w.PendingRevoltDemand);   // 前提：譲歩の記録が立った
+        Government.Step(w, w.Coef);
+        Assert.NotEqual(law0, F1LawLevel(w, axis));  // 前提：要求した法が動いた
+        w.SetCapital(big);                           // 一揆の州が都になる＝旧の都と番号が入れ替わる
+        Assert.Equal(0, big.Id);
+        foreach (var q in cap.Pops) q.Militancy = 0.2;
+        var bigMil = big.Pops.ConvertAll(q => q.Militancy);
+        Politics.Step(w, w.Coef);
+        Assert.Contains(big.Pops, q => q.IsCommoner);
+        for (int i = 0; i < bigMil.Count; i++)
+            Assert.Equal(big.Pops[i].IsCommoner ? bigMil[i] * w.Coef.ReformMilitancyRelief : bigMil[i], big.Pops[i].Militancy);
+        foreach (var q in cap.Pops) Assert.Equal(0.2, q.Militancy);   // 旧の都には掛からない
     }
 
     [Fact]

@@ -1,0 +1,21 @@
+(2275) c353gg 記録（計器と道具の誤り 11 件＋0 の 330）
+作った物：
+  ・0 の 330：ProduceAtClearingTests に [Collection("Instruments")]（最初のコミット aef9613ed）
+  ・B5 InstrumentsArms.cs：寄与・分母（wantTot・otherWant・FillContribShare）を平時の必要（MilitaryScalePeace×率）で数える。WantQty・OrderQty・見積・届いた量は戦時のまま
+  ・B65 Instruments.cs の pxgoods：imp・exp を PrevImport・PrevExport から読む（mongood_s／:2288／InstrumentsMon.cs:81 の LastImport の読みは同じ型の疑いだが指示の外＝起票の案）
+  ・B66 InstrumentsIdn.cs・InstrumentsFacfloor2.cs・Instruments.cs：Quarter の q を IdnTable・Facfloor2Table・FlushPx へ渡し、idn_s・facfloor2_s は q+1、fsx_s・pinit_s・pclamp_s は本番の行（頭が q）だけ置き換える（助走の行・試合の終わりの書き出しは今のまま）
+  ・B67 nation_s：配給率を Building・Machine・Labor の 3 列（EconomyStep.cs は変えない）。an_q286.py・InstrumentsTests.cs を同じコミットで直した
+  ・B167 InstrumentsAiBuild.cs：ConstructionLeft<=0 の条件を外し、動いていないかは MadeOutput で見る
+  ・B186 InstrumentsReform.cs：州ごとの前の累計（WState.RfCumPrev）の差を足す・RfCumEduPrev を消す
+  ・B202 InstrumentsPop.cs：cdrNormalPerMille＝a.DeathsNormal÷pm×12×1000・dNormal→dNormalFamine
+  ・B144 Validation.cs の Metrics.MaxRegionDemand（全ての州で最大）・Runner/Program.cs の一覧も同じ関数を呼ぶ。境の 0.5・値段の中間帯は同じ
+  ・B63 Validation.cs の Metrics.GoodSites・PlayHarness.cs（州ごとに規模の和と作った量×規模の和を 1 行）
+  ・B64 ident_check.py・ident.sh・ident.cfg（注）：--ng の口を消した（NG_BASE の鍵は stage.py が読むので残す）
+  ・B68 measure.sh：Runner を呼ぶ直前に 5 種の報告・.cost・.manifest・.fidelity-baseline.tsv を消す 1 行
+消した物と残した物：事前登録 [2] のとおり。
+足した試験：InstrumentsArmsTests.cs（A3）・InstrumentFixes2275Tests.cs（9 本）＝10 本。Tests 4505→4515・Tests.Ui 463・合計 4978（予言どおり）。
+突然変異（件ごとに直しを 1 つ戻す）：B5・B65・B67・B167・B186・B202・B144（首都の 1 州だけ／全ての財を外す）・B63 は対応する 1 本が赤。B66 は最初の試験が建国の国の暦を親から継ぐ盤だったため緑（idn の頭の置き換えを戻しても通った）→ 国の暦を 1 四半期ずらした盤へ直して赤を確かめた（結果の後の試験の直し＝試験の欠陥で、直しの形は変えていない）。
+フルスイート：木 3f399596a（最後の SimCore の変更の後）で 1 回。SKIPINS は付けていない（計器を変える線なので計器の束も回した）。Tests 4515＋Tests.Ui 463＝4978・合格 4973・スキップ 5・失敗 0・FullLength 6 緑・savetest OK・leakhunt 保存則違反なし。最初の回（木 d44e73669）は 2 本赤（置き場の名簿・.Value の表）→ B186 の控えを WState の欄へ移して緑。
+腕 Z の短い走り：short_cmp.txt（stock_s・fiscal_s は基準と全行一致＝世界は同じ。宣言した表だけが動く）。
+書き換えたテスト：InstrumentsTests.cs:2102 の列の一覧（B67・★(743) の同じ値の列の付け替え）。InstrumentsArmsTests.cs は A3 を足しただけ。
+purge_touch：5 行（4 Industrialization・14 Satisfaction・47 PriceLevel・321 Colony.PlayerInterest・370 CumEducationCost）＝全て消さない（報告に理由）。

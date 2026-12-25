@@ -284,19 +284,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
     int PaRun(string? flag)
     {
         var sim = new MultiNationSim(WorldData.Nations(), paSeed, _ => new UtilityAgent());
-        var saved = new List<(Coefficients c, object v)>();   // ★(248) 専用の値型の係数も扱う＝元の値は型のまま戻す
-        System.Reflection.FieldInfo? fi = null;
-        if (flag is not null)
-        {
-            fi = typeof(Coefficients).GetField(flag) ?? throw new System.InvalidOperationException($"係数 {flag} が見つからない");
-            foreach (var n0 in sim.Nations)
-            {
-                var co = n0.World.Coef;
-                if (co is null || saved.Exists(x => ReferenceEquals(x.c, co))) continue;
-                saved.Add((co, fi.GetValue(co)!));
-                fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));
-            }
-        }
+        var saved = flag is null ? null : PriceOfBread.Runner.CoefZero.Apply(sim, flag);   // 国ごとと世界の段の係数を 0 に
         var paRoster = new PriceOfBread.Runner.NationRoster(sim.Nations);   // (2215) 国は個体で引く（併合で消えた国より後ろの添字がずれて偽の政変を数えた）
         var prevP = sim.Nations.Select(n0 => n0.World.Polity).ToArray();
         int coups = 0;
@@ -305,7 +293,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
             sim.StepQuarter();
             coups += paRoster.CountPolityChanges(sim.Nations, prevP);
         }
-        if (fi is not null) foreach (var (co, v) in saved) fi.SetValue(co, v);   // 復元（共有キャッシュ対策）
+        if (flag is not null) PriceOfBread.Runner.CoefZero.Restore(flag, saved!);   // 復元（共有キャッシュ対策）
         return coups;   // 建国スポーンの新国家は開始時集合の外＝数えない（全走行で同一規約＝比較は公平）
     }
     int paBase = PaRun(null);
@@ -327,20 +315,10 @@ if (args.Length > 0 && args[0] == "chronicle")
     ulong seed = args.Length > 1 && ulong.TryParse(args[1], out var s) ? s : 1789UL;
     NationConfig[] cc = WorldData.Nations();
     var m = new MultiNationSim(cc, seed, _ => new UtilityAgent());
-    // --zero A,B,… ＝指定係数を全国で0に（1項目1バッチの項目別帰属用。politics-ablationと同じ重複排除書き）
+    // --zero A,B,… ＝指定係数を全国と世界の段で0に（1項目1バッチの項目別帰属用。politics-ablation と同じ 1 本）
     int zi = System.Array.IndexOf(args, "--zero");
     if (zi >= 0 && zi + 1 < args.Length)
-        foreach (var flag in args[zi + 1].Split(','))
-        {
-            var fi = typeof(Coefficients).GetField(flag) ?? throw new System.InvalidOperationException($"係数 {flag} が見つからない");
-            var done = new List<Coefficients>();
-            foreach (var n0 in m.Nations)
-            {
-                var co = n0.World.Coef;
-                if (co is null || done.Exists(x => ReferenceEquals(x, co))) continue;
-                done.Add(co); fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0));   // ★(248) 専用の値型の係数も0にできる
-            }
-        }
+        foreach (var flag in args[zi + 1].Split(',')) PriceOfBread.Runner.CoefZero.Apply(m, flag);
     m.StartWarmup();   // ★2026-09-07：selfplay-batch/popprobe と同じ助走を通す＝「年代記の世界」を帯の世界と一致させる（旧＝助走なし＝英の領土崩壊が年代記に出ず、popprobe（州31→1）と食い違った＝計器の構築時バグ）（--zero の後＝ゼロ化した係数で助走する）
     int N = m.Nations.Count;
     int Q = Coefficients.GameQuarters;   // 全長＝668四半期＝167年（1783→1950・1950延長2026-09-21）
@@ -870,6 +848,9 @@ NationConfig[] configs = [
 ];
 const int quarters = 400;
 var sim = new MultiNationSim(configs, 1789);
+var startNations = new PriceOfBread.Runner.NationRoster(sim.Nations);   // 国は開始時の個体で引く（併合で消えた国より後ろは位置がずれる）
+const int JapanAt = 1, BritainAt = 2;   // configs の並びの位置
+World japan = startNations.At(JapanAt).World, britain = startNations.At(BritainAt).World;
 
 SimMetrics met;
 int[] traceGoods = [Catalog.CottonId, Catalog.CoalId];   // 綿花・石炭＝資源プロファイルの代表（英は綿花不足→輸入・石炭過多→輸出）。輸入依存の確認用
@@ -881,14 +862,13 @@ try
         sim.StepQuarter();
         if ((q + 1) % 20 == 0)
         {
-            var r = sim.Nations[2].World.Region;   // イギリス（二極化最悪）
             var parts = new List<string>();
-            foreach (int gid in traceGoods)
+            if (startNations.Alive(BritainAt, sim.Nations)) foreach (int gid in traceGoods)   // イギリス（二極化最悪）。消えた国は州が空＝書かない
             {
-                var mk = r.Markets[gid];
+                var mk = britain.Region.Markets[gid];
                 parts.Add($"{Catalog.Goods[gid].Name} P{mk.Price:F2} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} 輸入{mk.LastImport:F0} 輸出{mk.LastExport:F0}");
             }
-            trace.Add($"Q{q + 1,3}  金世界{sim.Market.Price[Catalog.GoldOreId]:F2} 日関税{sim.Nations[1].World.Tariff:F2}  " + string.Join("   ", parts));
+            trace.Add($"Q{q + 1,3}  金世界{sim.Market.Price[Catalog.GoldOreId]:F2} 日関税{(startNations.Alive(JapanAt, sim.Nations) ? japan.Tariff.ToString("F2") : "—")}  " + string.Join("   ", parts));
         }
     }
     met = Metrics.Compute(sim);
@@ -935,22 +915,25 @@ foreach (var n in sim.Nations)
 }
 
 // --- 床財の採算分解（イギリス＝二極化最悪国）：赤字(price<mc・倒産が効く) vs 黒字だが床(price≥mc・倒産は効かない) ---
-var brR = sim.Nations[2].World.Region; var brC = sim.Nations[2].World.Coef;
-int lossFloor = 0, profitFloor = 0;
-var lossEx = new List<string>(); var profitEx = new List<string>();
-foreach (var g in brR.Goods)
+if (startNations.Alive(BritainAt, sim.Nations))
 {
-    var mk = brR.Markets[g.Id];
-    if (mk.Price > g.RefPrice * 0.051) continue;                       // 床財のみ
-    var prod = brR.Producers.FirstOrDefault(p => p.GoodId == g.Id);
-    if (prod == null) continue;                                        // 生産者なし（植民地財等）は除外
-    double mc = EconomyStep.MineralSelfCost(prod, brR, brC, sim.Nations[2].World) + EconomyStep.InputCostPerUnit(prod, brR, brR, brC);   // エンジンの①供給と同じ mc（同じ関数＝表示が静かに嘘にならない・旧＝素の MarginalCost＋素の原単位の写し）
-    if (mk.Price < mc) { lossFloor++; if (lossEx.Count < 6) lossEx.Add($"{g.Name}(P{mk.Price:F3}<mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
-    else { profitFloor++; if (profitEx.Count < 6) profitEx.Add($"{g.Name}(P{mk.Price:F3}≥mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+    var brR = britain.Region; var brC = britain.Coef;
+    int lossFloor = 0, profitFloor = 0;
+    var lossEx = new List<string>(); var profitEx = new List<string>();
+    foreach (var g in brR.Goods)
+    {
+        var mk = brR.Markets[g.Id];
+        if (mk.Price > g.RefPrice * 0.051) continue;                       // 床財のみ
+        var prod = brR.Producers.FirstOrDefault(p => p.GoodId == g.Id);
+        if (prod == null) continue;                                        // 生産者なし（植民地財等）は除外
+        double mc = EconomyStep.MineralSelfCost(prod, brR, brC, britain) + EconomyStep.InputCostPerUnit(prod, brR, brR, brC);   // エンジンの①供給と同じ mc（同じ関数＝表示が静かに嘘にならない・旧＝素の MarginalCost＋素の原単位の写し）
+        if (mk.Price < mc) { lossFloor++; if (lossEx.Count < 6) lossEx.Add($"{g.Name}(P{mk.Price:F3}<mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+        else { profitFloor++; if (profitEx.Count < 6) profitEx.Add($"{g.Name}(P{mk.Price:F3}≥mc{mc:F3} 産{mk.LastProduced:F0} 需{mk.LastDemand:F0} Sc{prod.Scale:F2})"); }
+    }
+    Console.WriteLine($"\n=== 床財の採算（イギリス）：赤字{lossFloor}（倒産が効く） / 黒字だが床{profitFloor}（倒産は効かない）===");
+    Console.WriteLine("  赤字例  : " + string.Join("、", lossEx));
+    Console.WriteLine("  黒字床例: " + string.Join("、", profitEx));
 }
-Console.WriteLine($"\n=== 床財の採算（イギリス）：赤字{lossFloor}（倒産が効く） / 黒字だが床{profitFloor}（倒産は効かない）===");
-Console.WriteLine("  赤字例  : " + string.Join("、", lossEx));
-Console.WriteLine("  黒字床例: " + string.Join("、", profitEx));
 
 // --- 下流の無い財（あれば列挙）---
 if (met.DeadEndGoods > 0)
@@ -959,8 +942,7 @@ if (met.DeadEndGoods > 0)
     foreach (var g in Catalog.Goods)
     {
         if (g.IsColonial) continue;
-        double maxD = 0;
-        foreach (var n in sim.Nations) maxD = Math.Max(maxD, n.World.Region.Markets[g.Id].LastDemand);
+        double maxD = Metrics.MaxRegionDemand(sim, g.Id);   // (2275) B144 検証の判定（Metrics.Compute）と同じ＝全ての州で最大を取る
         if (maxD < 0.5) list.Add($"{g.Id}:{g.Name}");
     }
     Console.WriteLine($"\n下流の無い財: {string.Join("、", list)}");

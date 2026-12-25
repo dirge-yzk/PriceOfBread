@@ -30,8 +30,8 @@ public class CapitalReturnPolicyRateTests
             if (fiat)
             {
                 w.OnGoldStandard = false; w.Convertibility = 0;
-                w.UpdatePriceLevel(w.Coef);   // 初回＝趨勢の基準だけ
-                w.UpdatePriceLevel(w.Coef);   // 2 回目＝前の流れの起点を今の累積へ
+                w.UpdatePriceLevel(w.Coef);   // 初回＝趨勢の基準と流れの起点だけ
+                w.UpdatePriceLevel(w.Coef);   // 2 回目＝流れ 0 の為替の段
             }
             w.Explain = new ExplainLedger();
         }

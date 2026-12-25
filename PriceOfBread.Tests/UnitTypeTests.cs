@@ -227,7 +227,7 @@ public class UnitTypeTests
         (typeof(Coefficients), "WarCasualtyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "WarCasualtyCapPerMonth", typeof(RatePerMonth)),
         // ★(317) 割合の型の残り その5＝人口・移民・社会移動の係数（係数のテーマ3）。3か月ごとの実行の刻みの率は新しい型 RatePerQuarter（名前に PerQuarter を足した）、月の率は RatePerMonth、年の率は RatePerYear、
-        //   法の率・下限・昇格の比率は Share。EmigrationRate（機会差 1 あたりの率）・MinorityPromotionPenalty・JobPoolTemperature・JobSearchUsesEma は移していない
+        //   法の率・下限・昇格の比率は Share。EmigrationRate（機会差 1 あたりの率）・JobPoolTemperature・JobSearchUsesEma は移していない
         (typeof(Coefficients), "CapitalRiseRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "UpperFallRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
@@ -871,8 +871,9 @@ public class UnitTypeTests
         Assert.Equal(0.0, (double)df.GetValue(c2)!);
         // Runner のソースで、係数への書き込みと0化は UnitValues を通す（SetValue に素の double を渡さない）
         var runner = System.IO.File.ReadAllLines(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
-        Assert.Contains(runner, l => l.Contains("fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))"));   // politics-ablation
-        Assert.Contains(runner, l => l.Contains("done.Add(co); fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))"));   // chronicle --zero
+        Assert.Equal(2, runner.Count(l => l.Contains("CoefZero.Apply(")));   // politics-ablation と chronicle --zero（書くのは CoefZero の 1 か所）
+        Assert.DoesNotContain(runner, l => l.Contains(".SetValue("));
+        Assert.Contains("fi.SetValue(co, UnitValues.FromDouble(fi.FieldType, 0.0))", System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "CoefZero.cs")));
     }
 
     /// <summary>★(257) 反証役 C2 低#1：年の流れのお金（MoneyPerYear）は public のコンストラクタで double から作れる＝月の double を `new MoneyPerYear(x)` で包むと、
@@ -900,7 +901,7 @@ public class UnitTypeTests
     [Fact]
     public void 在庫のお金をdoubleから作る所の数は宣言のとおり()
     {
-        const int Declared = 62;   // 国内の資本の逃避の仕組みを消した：64→62＝CapitalMarket.cs の〈逃げた金を対外資産へ〉と〈受け皿の外資の負債〉の 2 件が仕組みごと消えた
+        const int Declared = 64;   // 束 money（fx/fxunit）：62→64＝MultiNationSim.cs の、取引でないお金を貿易収支の起点から外す World.NotTrade の引数 2 件（建国で分けた国庫＝移し方の1本が返す動いた額・再併合で親へ入る国庫の換算の額＝どちらも在庫のお金の移しで、月の流れの決算ではない）。前の注：62＝国内の資本の逃避の仕組みを消した：64→62＝CapitalMarket.cs の〈逃げた金を対外資産へ〉と〈受け皿の外資の負債〉の 2 件が仕組みごと消えた
         //   (2018) c291fa：63→64＝MultiNationSim.ReturnSelfClaims が束の比の金建ての額を親の通貨の在庫の型へ入れる 1 件（合併で自分の外債に向く債権を国内の保有へ戻す額・月の流れの決算ではない・事前登録 m2018 §7 の予言どおり）
         //   (1970) c282cb：64→63＝CapitalMarket.cs の債権の差分の配り（旧の 1 本）の 2 件を消し、合わせの配り（債権の和が 0 の時だけ）の 1 件を足した（事前登録 §10 の予言どおり）。(1664) c198mx：65→64＝Simulation.cs の損失の負債化で個人債務へ足す行（休眠の分担率 PopDebtLossShare の枝）を消した 1 件（事前登録 [3] の予言どおり）。(1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
         //   増えた理由（(252) の+6＝どれも double の流れ・取引の額・換算の結果を在庫の型へ入れる継ぎ目で、月の流れの決算ではない）：

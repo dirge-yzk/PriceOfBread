@@ -219,6 +219,7 @@ public static class Parliament
     private static bool Qualifies(World w, Coefficients c, FactionState f)
     {
         if (f.Cohesion < c.PartyFormCohesion) return false;
+        if (!w.Regions.Contains(f.Region)) return false;   // 失った州の勢力は政党を支えない（一覧には残る＝内戦の主体が参照する）
         double voice = f.Bloc == 0 ? 1.0 : InterestGroups.SuffrageGate(w.Suffrage, f.Bloc == 1, c);
         return voice > 0;
     }
@@ -300,8 +301,8 @@ public static class Parliament
     {
         if (w.PendingRevoltDemand != 0)
             TargetDemand(w, (PolicyAxis)(System.Math.Abs(w.PendingRevoltDemand) - 1), w.PendingRevoltDemand > 0);
-        if (w.PendingFactionCrisis is not { } f) return;
-        foreach (var d in FactionSnapshot.ComputeDemands(w, f.Bloc, lawsOnly: true)) TargetDemand(w, d.Axis, d.Increase);
+        if (w.PendingFactionCrisis is not { CrisisDemands: { } demands }) return;
+        foreach (int code in demands) TargetDemand(w, (PolicyAxis)(System.Math.Abs(code) - 1), code > 0);   // 掲げた時の記録＝達成の判定（Politics.CrisisDemandsMoved）と画面の要求の文と同じ要求
     }
 
 

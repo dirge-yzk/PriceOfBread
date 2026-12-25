@@ -1,0 +1,26 @@
+事前登録 c352gd（番号 2270・波352・基線 m2266）番人の試験 2 本・載せ直しの線
+key: gd（試験だけ・SimCore 0 行）
+
+[1] 恒等・予言 0。SimCore・Runner・App・Display は 0 行。結果は変わらない（腕 Z は fi と一緒の木で一致するはず）。
+    出発：origin/main 8583f6226 から枝 c352gd を切り、手元の枝 gd/emptypop（頭 03928e845）と gd/moneyfields（頭 943c950ce）を 1 本ずつ merge（元の枝は動かさない）。
+    前の形との違い（載せ直しの追記）：
+    ① MoneyFieldCarryTests の KnownNotConverted 15 行のうち、波350（c350fm）が Territory.cs:292（Pop.Rebase）・:294（Market.Price と ReservationWage）・:296（LastRevenue と LastCost・StateSpent）で換算するようにした 12 行を消す。残すのは試験の赤で確かめて直っていない行だけ（予言：ConstructionPayPerDay・CumEducationCost・CumStateMonopolyRevenue の 3 行）。
+    ② Rewritten の Pop.LastEducationFill は波351（c351pg・名簿 487）で欄ごと消えた＝行を消す。
+    ③ 盤②③の KnownNotCarried 22 行は今の main で当て直す（もう当たらない行は赤）。予言：22 行とも当たる。
+    ④ ConservationTests の〈起票待ち〉7 行へ起票の番号：国債 2 行＝0 の 319・商人の稼ぎ 2 行＝0 の 320・資本家の稼ぎ 3 行＝0 の 321（fetch 後の 00一覧の最後は 0 の 318。波351 の記録が進めば合流が直す。00一覧へ書くのは記録の担当）。
+
+[2] 消す物と残す物（読み手の grep）
+    消す：KnownNotConverted の 12 行・Rewritten の Pop.LastEducationFill。欄名の読み手は MoneyFieldCarryTests.cs 内だけ（SimCore・Runner・App・Display・scripts・measurements・POB_COEF・SaveGame は欄そのものを消さないので無関係）。
+    消す：MobilityTests.cs の重なる 1 本（−15 行・枝 gd/moneyfields が持つ。MoneyFieldCarryTests の盤②に含まれる）。
+    残す：ConstructionPayPerDay（参照価格の単位）・Cum 2 欄（今の持ち主の州の和を画面が読む）・盤②③の 21 行。
+    重なり：ConservationTests.cs・MoneyFieldCarryTests.cs・MobilityTests.cs は gd だけの持ち物。RevoltIgnitionTests.cs には触れない。
+
+[3] 足す試験と突然変異（使い捨ての木で手回し・共通の道具は使わない）
+    足す試験：ConservationTests.人の居ない層にお金と借りが残らない（枝 gd/emptypop の +81 行）・MoneyFieldCarryTests の 5 本（盤①②③・未設定の印・単位の型の分け）。
+    門（狙いの量）：今の main で 2 組とも緑／名簿から 1 行を余分に消すと赤／もう当たらない行を 1 行足すと赤。該当 0 件で緑にならない（人の居ない層を見た回数 > 0 を断定）。
+    突然変異（どれも赤の予言）：mu1 Pop.Rebase から貯蓄の換算を外す／mu2 Territory.cs:294 の値段の換算を外す／mu3 Pop.Blend から貯蓄の足し込み（Carry）を外す／mu4 層が空になる時の相続（EmptyPopEstate）で貯蓄を残す。
+    区分：人の居ない層の試験は種 1 つ・1793 年までの軌道を読む＝〈動く数に縛られる試験〉（同じ波の lv が軌道を動かして件数の少ない資本家の行が当たらなくなれば赤＝その時は行を消すか在るかを見る・推測）。
+
+[4] 合流の腕 Z に渡す宣言：なし（試験だけ・SimCore 0 行）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。試験の数：Tests に +6 本（Conservation 1・MoneyFieldCarry 5）−1 本（Mobility）＝差 +5 の予言（結果で取り直す）。

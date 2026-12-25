@@ -37,23 +37,13 @@ public static class Politics
         _ => Suffrage.None,
     };
 
-    private static double ConsciousnessConversion(EducationLaw law) => law switch
+    internal static double ConsciousnessConversion(EducationLaw law) => law switch
     {
         EducationLaw.Public => 1.0,
         EducationLaw.Compulsory => 1.0,
         EducationLaw.Religious => 0.15,
         _ => 0.1,
     };
-
-    internal static double SchoolingConversion(Pop p, double convertNow)
-    {
-        double stock = p.SchoolingConvStock;
-        if (stock < 0) stock = convertNow;
-        stock = p.GenerationalMix(stock, convertNow, Calendar.MonthsPerQuarter);
-        p.SchoolingConvStock = stock;
-        return stock;   // ストックそのもの
-    }
-
 
     internal static double LivingWant(Pop p)
     {
@@ -131,12 +121,12 @@ public static class Politics
             if (w.PendingRevoltDemand > 0 ? !(now <= was + 1e-9) : !(now >= was - 1e-9))
             {
                 w.PendingRevoltDemand = 0;
-                foreach (var r in w.Regions) if (r.Id == w.PendingRevoltRegion)
+                foreach (var r in w.Regions) if (ReferenceEquals(r, w.PendingRevoltSite))
                     foreach (var p in r.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
+                w.PendingRevoltSite = null;
             }
         }
 
-        double convertNow = ConsciousnessConversion(w.EducationLaw);
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
@@ -151,12 +141,11 @@ public static class Politics
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
             double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
-            double convert = SchoolingConversion(p, convertNow);
             double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
             // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
-            double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
+            double target = PoliticalQuantities.Clamp01((p.Literacy * p.SchoolingConvStock * urban + bandwagon) * press);
             p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
         {
@@ -280,7 +269,7 @@ public static class Politics
         if (!capitalRose && !capitalHeld) CheckFactionRevolt(w, c, coerce);
         if (!capitalRose && !capitalHeld) CheckRegionalRevolt(w, c, coerce);
 
-        w.Freedom = FreedomFromLaws(w.Suffrage, w.Censorship);
+        // 自由度は貯めない（World.Freedom が法から計算する・行の数を保つ注）
 
         CrownParliament.Step(w, c);
     }
@@ -741,7 +730,7 @@ public static class Politics
             if (dead > 1e-9 && crowd > 1e-9)
                 dead = w.KillPops(worst.Pops.FindAll(p => p.IsCommoner), null, dead, violent: true);
             // (2174) 鎮圧の正統性への一回の加算は消した＝名簿 219（残るのは死者）
-            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
+            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], System.Math.Round(dead * 1000.0));   // 文の死者は人の数（内部の単位は千人・疫病の文と同じ）
         }
         else
         {
@@ -761,7 +750,7 @@ public static class Politics
         else return;
         w.PendingRevoltDemand = inc ? (int)axis + 1 : -((int)axis + 1);
         w.PendingRevoltDemandPos = FactionSnapshot.AxisPosition(w, axis);
-        w.PendingRevoltRegion = worst.Id;
+        w.PendingRevoltSite = worst;
         Parliament.TargetDemand(w, axis, inc);
     }
 

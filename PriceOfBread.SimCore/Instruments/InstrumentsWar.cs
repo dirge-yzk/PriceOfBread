@@ -10,12 +10,12 @@ public static partial class Instruments
     internal static bool WarIsJoin(int code) => code is 4 or 5 or 8;
 
     /// <summary>CanInvade の理由の文字列（World.cs の文字列そのまま）。添字＝件数の列。末尾の other は未知の文字列。</summary>
-    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
-    internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned", "other"];
+    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "従属中", "標的が弱小国でない", "既に従属", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
+    internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "selfDep", "weak", "dependent", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned", "other"];
 
     /// <summary>影の評価の門の番号（0＝全て通った）。World.CanInvade の門の順。</summary>
-    internal static readonly string[] WarShadowGates = ["pass", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned"];
-    internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
+    internal static readonly string[] WarShadowGates = ["pass", "selfDep", "dependent", "noLand", "atWar", "ally", "maxDep", "surplus", "ship", "sea", "canned"];
+    internal static readonly string[] WarShadowReasons = ["", "従属中", "既に従属", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "陸の余りが不足", "船が不足", "制海権が不足", "糧食が不足"];
 
     sealed class WarEntryAcc
     {
@@ -256,8 +256,8 @@ public static partial class Instruments
     /// (1701) skipAlly＝同盟の門を飛ばす（allyOldOk＝旧の規則なら通った数を同じ定義で数える）。</summary>
     internal static int WarShadowGate(World gw, Diplomacy d, Coefficients c, Power self, Power t, bool skipAlly = false)
     {
-        if (d.Suzerain(t) is not null) return 1;
-        if (d.Suzerain(self) == t) return 2;
+        if (d.Suzerain(self) is not null) return 1;
+        if (d.Suzerain(t) is not null) return 2;
         if (t.Nation is null && t.ColonyList.Count == 0) return 3;
         if (d.IsAtWar(self, t)) return 4;
         if (!skipAlly && d.HasAlliance(self, t)) return 5;
@@ -369,8 +369,8 @@ public static partial class Instruments
 
     // ---------------------------------------------------------------- 四半期の末 ----------------------------------------------------------------
     internal const string WarEntryHeader = "quarter\tyear\tnation\trank\tcalls\tevals\ttgtNonMinor\ttgtRankMissing\t"
-        + "r_ok\tr_noDip\tr_self\tr_weak\tr_dependent\tr_suzerainOf\tr_noLand\tr_atWar\tr_ally\tr_maxDep\tr_surplus\tr_ship\tr_sea\tr_canned\tr_other\t"
-        + "sh_pass\tsh_dependent\tsh_suzerainOf\tsh_noLand\tsh_atWar\tsh_ally\tsh_maxDep\tsh_surplus\tsh_ship\tsh_sea\tsh_canned\tsh_calls\t"
+        + "r_ok\tr_noDip\tr_self\tr_selfDep\tr_weak\tr_dependent\tr_noLand\tr_atWar\tr_ally\tr_maxDep\tr_surplus\tr_ship\tr_sea\tr_canned\tr_other\t"
+        + "sh_pass\tsh_selfDep\tsh_dependent\tsh_noLand\tsh_atWar\tsh_ally\tsh_maxDep\tsh_surplus\tsh_ship\tsh_sea\tsh_canned\tsh_calls\t"
         + "landSurplus\tlsLandPower\tlsNeedInternal\tlsNeedLand\tlsFoePush\tlsDepGarrison\tfronts\tgateEvals\tgateOpen\tsumGateLeft\tsumGateRight\t"
         + "sumLand\tsumForce\tsumNeedLand\tsumNeedInternal\tsumNeedSea\tsumPowerMil\tsumLandPower\tsumOwn\tsumReach\tsumRatio\tsumSA\tsumSC\tsumRA\tsumRC\trCalls\tscLessCalls\ttauPos\ttauPosWeak\tsumTau2\tsumNewNeed\tnewOk\toldOk\tnewOnly\tallyInvades\tallySubmits\tallyOldOk";
 

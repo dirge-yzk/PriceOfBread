@@ -39,13 +39,13 @@ public class OtherThemeTests
     }
 
     [Fact]
-    public void 関税報復_有効化で偏倚が動くが保存則が保たれる()
+    public void 関税報復_有効化で応えが動くが保存則が保たれる()
     {
         var sim = new MultiNationSim(FourNations(), seed: 1789);
         sim.Coef.TariffRetaliation = 0.5;
         var ex = Record.Exception(() => sim.Run(200));
         Assert.Null(ex);   // §11.6 保存・境界が全国・全ティック保持
-        bool biasWired = sim.Nations.Any(n => Math.Abs(n.World.TariffRetaliationBias) > 1e-9);
-        Assert.True(biasWired, "TariffRetaliation>0でも関税偏倚が一切動かない＝報復反応の配線不全");
+        bool wired = sim.Nations.Any(n => Math.Abs(sim.Diplomacy.TariffResponse(n.World.SelfPower!, n.World, sim.Coef)) > 1e-9);
+        Assert.True(wired, "TariffRetaliation>0でも相手の関税への応えが 0＝配線不全");
     }
 }

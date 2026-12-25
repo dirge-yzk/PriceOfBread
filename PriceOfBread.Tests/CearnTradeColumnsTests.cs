@@ -14,7 +14,7 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class CearnTradeColumnsTests
 {
-    private const string BmPath = @"C:\x\PriceOfBread.SimCore\BilateralMarket.cs";   // CearnFileName は名前だけを見る
+    private static readonly string BmPath = System.IO.Path.Combine("x", "PriceOfBread.SimCore", "BilateralMarket.cs");   // CearnFileName は名前だけを見る＝道は走る機械の区切りで組む（(2255) 逆斜線の字は Linux で名が切れず赤だった）
 
     private static MultiNationSim Two() => new([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
 
@@ -83,7 +83,7 @@ public class CearnTradeColumnsTests
             Assert.Equal(3.0, a.ImpPaidBand[2]);
             Assert.Equal(a.ImpPaid, a.ImpPaidBand.Sum(), 9);   // 3 列の和 = importPaidPerQuarter
             Assert.Equal(23.0, a.ImpPaid, 9);
-            Instruments.Route(@"C:\x\Other.cs", 1, 'P', 'T');   // BilateralMarket.cs 以外の払いは数えない
+            Instruments.Route(System.IO.Path.Combine("x", "Other.cs"), 1, 'P', 'T');   // BilateralMarket.cs 以外の払いは数えない
             Instruments.Sav(p, Instruments.SavKind.Take, -5);
             Assert.Equal(23.0, a.ImpPaid, 9);
         }

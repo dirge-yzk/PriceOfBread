@@ -324,3 +324,10 @@
 ## (2100) c313ds 船と線路の買いの塵の桁の崖（線 塵の 3 回目）
 - ShipWantPerRegion の〈1 単位の数が 1e-9 以下なら 0〉を〈0 以下なら 0〉へ、BuyToward の船の枝の〈買えた量が 1e-9 以下なら容量に足さない〉を〈0 以下なら足さない〉へ、BuyPaired の財ごとの買えた量と ProcureNationalFrom の買えた量の 1e-9 を〈0 以下〉へ。注 :126・:151 を合わせた。
 - 残した同じ型の境界（:72・:81・:95・:170・:214-215・:235・:260・:263・:292・:319・:330）は設計の外（事前登録の式の端の表）。:270 は残る境界の下では塵の量が届かない（形を :322 と揃えただけ）。材料は (2086) c309ds の 97548b970・機構の盤 PriceOfBread.Tests/DustBoundaryTests.cs（D3・D4・D5）・事前登録 measurements/m2100_20261220_prereg_ds.txt。
+
+## (2268) c352rb 鉄道の買いを国の全ての州で一度に行う B83・B181（枝 fx/railbuy・AI の推奨・確認待ち）
+- 旧：BuyToward が州の並びの順に BuyPaired を呼び、州ごとに自州の在庫と、着値が一番安い 1 州（NationalSource）の在庫をその場で引いた＝前の州が後の州の在庫まで先に取り、最安の州の在庫がわずかなら他に在庫があっても買えなかった。敷いた線路もその場で足したので、後の州の運賃は前の州の敷きを読んだ。
+- 新：BuyRail が国の全ての州を一度に扱う。①自州の在庫だけでそろう対を先に買う。②残りは回に分け、売り手の在庫が注文の和に足りなければ同じ比で縮める。尽きた売り手の次は、着値が次に安い州（NationalSources の並び）へ進む。線路は全ての州が買い終えてから足し、貯蓄は月の初めの額で読む。
+- BuyToward は船だけになった。貯蓄で買える量を区分の中で解く式（折れ目の並び）は、回ごとに売り手が財に 1 つだけなので要らなくなり、BuyPaired と一緒に消した。
+- 計器 trrail_s の買えた量（procureGotRail・procureGotLoco・paired・unpaired）は、在庫の差でなくエンジンが渡す量から数える（州が同時に買うので、在庫の差から州ごとの量は読めない）。国の在庫の減りとの一致は試験 RailBuyShareTests が見る。natCalls の 3 列は回ごとの買いの数になる。同じ呼びで足す natInvestorSavingsSumPhiLow（貯蓄の和）と natInvestorSavingsZeroCallsPhiLow（貯蓄 0 の数）も、州×財×月ごとでなく回ごとの和と数になる。natNoSellerStockGoodMonths は売り手を選んだ後だけ数えるので旧は 0・新もほぼ 0（同じ回の前の買い手が在庫を塵まで引いた時に立つ＝探りの盤の種 1 で 1 回）。procureGotUnitsPerYear は旧も新も自州の在庫から買えた分だけ（他州の分は natGot の 3 列・全部は procureGotRail＋procureGotLoco）。procureSavingsBind は、貯蓄のほかに、対の相手の財の不足とほかの州の買いで削れた月も数える。procureStockZeroGoodMonths は、旧は〈その州の番が来た時の自州の在庫〉（前の州に取られた後の 0 も数えた）・新は〈月の買いの頭の在庫〉＝基線と比べない列（natCalls の 3 列・procureSavingsBind・natInvestorSavings の 2 列と同じ）。
+- ProcureNationalFrom の〈買う量が 1e-9 以下なら 0〉は〈0 以下なら 0〉へ（分け合いで小さくなった量で対の片方だけが残らないように）。

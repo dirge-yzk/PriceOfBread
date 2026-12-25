@@ -1,0 +1,28 @@
+波352 線 fi (2269)：窓とセーブ・プレイヤーと AI の決まり・予算表と成績表の誤り・計測の入口・分野の参照表の束（枝 bd/ident 頭 b7ce0c8f4・根 313ecfa3c を c352fi〔origin/main 8583f6226〕へ載せ直す）
+形は全て〈AI の推奨・確認待ち〉。書き直さない＝当て直し・衝突の合わせ・関係する試験・記録だけ。設計の元：D:/PoB_work/spare_1205/root1224_bd_ident.md。key＝恒等（z でも t でもない）。
+
+[1] 恒等・予言 0。世界は動かない見込み（枝の文書：Linux の 10 種ではなく種 1・40 四半期・9 国で 157 表中 151 表がバイト一致）。
+    ただし負の関税×外国の持つ港が重なる国×年だけは世界が違ってよい（fx/player）。波351 で AI の関税の決めが変わったので、keep_2266 の生から重なる国×年を数え直し、腕 Z の前に宣言する（結果は prediction 追記）。
+
+[2] 消す物・変える物と残す物（読み手の grep は merge 後に全域で取り直す）
+  消す：scripts/instruments/c332we/gate_we.py・mutate_we.py（読み手は read_m2197〜read_m2261 の段 we_gate＝CHECKUP=1 の時だけ。読み手の写しは次の波から段を外す＝申し送り③。履歴の measurements は消さない）。
+  消す（名の置き換え）：Power.PendingCallToArms（単数）→ PendingCallsToArms（一覧・Depth つき）。読み手：Diplomacy・App Popups・Runner PlayFacts/PlayHarness・Tests（DiplomacyPendingTests・EventRecordTests・WarThemeTests・PlayHarnessTests・HandOverTests）。docs/history・measurements の旧文は履歴＝触らない。
+  消す：PlayHarness の answerCallToArms の行（AnswerCalls へ）・World.DeclareUnificationWarOn（釦の予定の形へ）・FiscalTables の welCap と wel の枝の 2 行（main の Fiscal.WelfareClaim を残す＝衝突の合わせ）。
+  変える（挙動の見込みは同じ）：Fiscal の利払いの式を InterestClaim・CouponAfterRollover へ出す（同じ式・同じ順）／Coefficients の POB_COEF の型分岐 1 本化（ParseOverrides が先に断る）／AI の TryAiSubjugate の門を World.CanInvade の〈従属中〉へ（従属国の行は warentry_s の宣言）／ForcedPeace の調停を押し直せない／Diplomacy の内戦の後始末（首都の印・独立の確定）／勝利の賠償の文を勝者の通貨で書く／measure.sh の止め（計器つきで国の指定が空→終了コード 2・INS_NO_NATIONS=1）。
+  衝突 2 か所の合わせ：FiscalTables.cs の admin は枝の行（基数＝税＋正の関税＋専売の益）・wel は main の Fiscal.WelfareClaim。Instruments.cs は main の Artfam の行と枝の Slotcmp の行（SlotcmpFirstYear つき）の両方。
+  他の線との重なり：RevoltIgnitionTests.cs（持ち主は lv・fi は 5 行だけ）・文書（機能の台帳・ゲーム概要）。Simulation.cs・MultiNationSim.cs・Politics.cs の行は薄い（枝の差 8・6・2 行）。
+
+[3] 足す試験（枝が持つ約 28 本・merge で入る）と突然変異
+  HandOver（HandOverTests＝最後通牒と参戦の要請の待ちが片づく）・WarAftermathTests・ReportUnitsTests・ExportSubsidyClaimTests・SubsidyMarkupTests・UnificationWarOutlookTests・StateFactoryTests・ViewReattachSaveTests ほか。道具 statkit.py selftest 88 件。
+  突然変異（どれも赤の見込み）：①HandOver を 1 回だけ断る形へ戻す ②輸出補助の見込みの符号を外す ③slotcmp の年を 1 年ずらす ④measure.sh の国の指定の止めを外す。緑なら同じ線で試験を足す。
+  件数の予言：Tests＋Tests.Ui は基線 4867 から枝の足した試験の分だけ増える（予言は merge 後に数えて追記）。WriterRatchetTests の写しは触らない見込み（枝は 0 本・合わせた木の実測で確かめる）。
+  試験の書き換え（★(743) の範囲）：旧の経路だけの試験の置き換え（PendingCallToArms→PendingCallsToArms の欄名・PoliticsUnificationC148poTests T4 の名）。メンバーの消し数は報告に列挙。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字）：
+  --known-extra burscan_s:時間の列,clock_s:時間の列,scalars_s:tradeToGdpRatio,slotcmp_s:year
+  --report-rows-ok 貿易÷GDP の見出し行と〈貿易開放度〉の行（成績表の見出しの字は merge 後に ident_check.py の row_label で取り直して追記）
+  --rewritten-tables warentry_s（従属国の行と列の名 2 つ）
+  flow_s の sourceLine・cearn_s の呼んだ行は既知の揺れ。記録の文（一揆の鎮圧の死者・勝利の賠償）と セーブの大きさ（約 0.5% 以下）。
+  負の関税×外国の持つ港の重なる国×年（keep_2266 から数え直す）は世界が違ってよい。
+
+[5] 腕 Z が〈判定: 恒等〉（宣言した差のほかに 1 つも違いが無い）なら採る。savetest の値の違い 0 を門に足す。画面は未確認。
