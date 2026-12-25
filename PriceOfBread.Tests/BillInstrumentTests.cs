@@ -51,7 +51,7 @@ public class BillInstrumentTests
             }
             foreach (var n in on.Nations) foreach (var r in n.World.Regions)
             {
-                var v = Instruments.BillRaw(r)!; for (int i = 0; i < v.GetLength(0); i++) { miss += v[i, 11]; paid += v[i, 24]; bought += v[i, 25]; }
+                var v = Instruments.BillRaw(r)!; for (int i = 0; i < v.GetLength(0); i++) { miss += v[i, 11]; paid += v[i, 25]; bought += v[i, 26]; }
             }
             Assert.True(want > 0 && paid > 0 && ledger > want * 1e-3, $"前提が崩れた：食べられない層か買えた層が無い盤 {want}・{paid}・{ledger}");
             Assert.True(Math.Abs(miss - want) <= 1e-9 * want, $"食べられなかった量 {miss}・層の欄 {want}");
