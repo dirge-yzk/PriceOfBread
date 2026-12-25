@@ -45,6 +45,8 @@ def work(k):
         try:
             if subs is None:
                 for f in (D, T, M): wr(t, f, subprocess.run(['git', '-C', TREE, 'show', f'{OLD}:{f}'], capture_output=True, check=True).stdout)
+                s = rd(t, L).decode('utf-8'); x = 'core = Diplomacy.CoreHeads(r);'; assert s.count(x) == 1   # 着手前の Diplomacy に無い関数＝計器の中で数える
+                wr(t, L, s.replace(x, 'core = 0; foreach (var p in r.Pops) core += p.Size * p.CoreEthnicShare.Value;').encode('utf-8'))
             for f, a, b, n in subs or []:
                 s = rd(t, f).decode('utf-8'); s, nl = s.replace('\r\n', '\n'), '\r\n' in s
                 if s.count(a) != n or a == b: raise ValueError(f'{name}：元の字が {s.count(a)} 箇所')
