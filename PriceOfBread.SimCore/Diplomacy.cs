@@ -2254,7 +2254,7 @@ public sealed class Diplomacy
             war.PushA += aPush; war.PushB += bPush;   // 崩壊講和の取り分の材料（純記帳・war.Score の式には一切入れない）
 
             // 1ヵ月1ラウンド」）。〔履歴 Diplomacy.cs#255〕
-            if (c.BattleLogEnabled > 0 && Log.Enabled && Math.Abs(delta) > 1e-9)
+            if (Log.Enabled && Math.Abs(delta) > 1e-9)
             {
                 string kind = landFront[i] ? "陸戦" : "海戦";
                 double mag = Math.Abs(delta) / Math.Max(1e-9, CollapseScore);
