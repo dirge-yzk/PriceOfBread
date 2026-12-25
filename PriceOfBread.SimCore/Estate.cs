@@ -8,7 +8,7 @@ internal static class Estate
     /// <summary>死んだ層 1 つ：<paramref name="S0"/>＝死ぬ前の人数・<paramref name="N"/>＝死者。</summary>
     internal readonly record struct Dead(Region R, Pop P, double S0, double N);
 
-    /// <summary>請求は全て移す前の貯蓄で組み、走査の後に 1 回で国庫へ。兵の残り（貯蓄・債務・国債）はその後に渡す＝渡った遺産に同じ月の税は掛からず、生き残った兵の 1 人の分は変わらない。</summary>
+    /// <summary>請求は全て移す前の貯蓄で組み、走査の後に 1 回で国庫へ。兵の残り（貯蓄・債務・国債）はその後に渡す＝渡った遺産に同じ決済の中では同じ月の税は掛からず、生き残った兵の 1 人の分は変わらない。</summary>
     internal static void Settle(World w, List<Dead>? dead)
     {
         if (dead is null) return;
