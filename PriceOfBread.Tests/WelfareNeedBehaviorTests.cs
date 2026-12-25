@@ -55,6 +55,58 @@ public class WelfareNeedBehaviorTests
         Assert.True(spent > 0.5 * paid, $"その月の買い物 {spent} が、月初に払った {paid} の半分にも届かない＝払いがその月に使われていない");
     }
 
+    /// <summary>年金の段：社会保障と年金の 2 行とも、国庫の台帳の払いが その行の請求×その月の支払い率。薬代の肩代わり（同じ台帳の区分）は最大の割合を 0 に置いて切る。
+    /// ⚠突然変異：Fiscal.PayRelief の年金の Transfer を止める→赤。</summary>
+    [Fact]
+    public void 年金の段では社会保障と年金の払いがどちらも請求と支払い率で決まる()
+    {
+        var (sim, w) = Drained(SocialSecurityLaw.Pension);
+        w.Coef.InsuranceCoverageMax = new Share(0); foreach (var r in w.Regions) r.InsuranceCoverage = 0;
+        int both = 0;
+        for (int m = 0; m < 12; m++)
+        {
+            w.SocialSecurityLaw = SocialSecurityLaw.Pension;
+            foreach (var p in w.AllPops()) p.UnemploymentRate = new Share(0.3);
+            double wel0 = w.TreasuryLedger[(int)TreasuryCat.Welfare], pen0 = w.TreasuryLedger[(int)TreasuryCat.Pension];
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            double rate = w.FiscalFundingRatio.Value, wel = w.LastWelfareCostPerMonth.Value * rate, pen = w.LastPensionCostPerMonth.Value * rate;
+            double welPaid = wel0 - w.TreasuryLedger[(int)TreasuryCat.Welfare], penPaid = pen0 - w.TreasuryLedger[(int)TreasuryCat.Pension];
+            Assert.True(System.Math.Abs(penPaid - pen) <= 1e-9 * System.Math.Max(1, pen), $"{m + 1} か月目：年金の払い {penPaid}・請求×支払い率 {pen}");
+            Assert.True(System.Math.Abs(welPaid - wel) <= 1e-9 * System.Math.Max(1, wel), $"{m + 1} か月目：社会保障の払い {welPaid}・請求×支払い率 {wel}");
+            if (pen > 0 && wel > 0) both++;
+        }
+        Assert.True(both > 0, "前提が崩れた：2 行の請求が同時に立つ月が無い");
+    }
+
+    /// <summary>国庫が足りない月：給付の請求が国の請求の和に入る＝払える額÷支払い率（請求の和）が、給付を断った同じ盤より、給付の請求の分だけ多い（社会保障と年金の両方の段で）。
+    /// 借りと切り下げの口は閉じる＝払える額は国庫と先月の歳入だけ。⚠突然変異：Simulation の請求の和から社会保障と年金を外す→赤。</summary>
+    [Theory]
+    [InlineData(SocialSecurityLaw.PoorLaw)]
+    [InlineData(SocialSecurityLaw.Pension)]
+    public void 国庫が足りない月は給付の請求の分だけ支払い率が下がる(SocialSecurityLaw law)
+    {
+        (double Rate, double Claims, double Relief) Run(bool cut)
+        {
+            var (sim, w) = Drained(SocialSecurityLaw.PoorLaw);
+            w.SocialSecurityLaw = law;
+            foreach (var p in w.AllPops()) p.UnemploymentRate = new Share(0.3);
+            var one = w.AllPops().First(p => p.Size > 0 && !p.IsSoldier);
+            World.Transfer((w, null), (w, [one], null), w.Treasury.Value, TreasuryCat.OtherOut);   // 国庫を空に（お金は 1 つの層へ動くだけ＝ほかの層は手持ち 0 のまま）
+            w.LastRevenuePerMonth = new MoneyPerMonth(100);   // 薄い歳入の見込み＝給付が無くても請求の和に届かない盤
+            foreach (var r in w.Regions) if (cut) r.AdminFill = 0;
+            w.BorrowCooldownMonths = 99; w.MonetaryLaw = MonetaryStandardLaw.Gold; w.Policy.MonetaryTarget = (int)MonetaryStandardLaw.Gold; w.OnGoldStandard = true; w.Convertibility = 1.0; w.Coef.ConvertibilityDropSpeed = new FractionPerQuarter(0); double dev0 = w.CumulativeDevaluation;
+            double payable = System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value;
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            Assert.Equal(dev0, w.CumulativeDevaluation);   // 前提：切り下げが払える額を埋めていない
+            return (w.FiscalFundingRatio.Value, payable / w.FiscalFundingRatio.Value, (w.LastWelfareCostPerMonth + w.LastPensionCostPerMonth).Value);
+        }
+        var a = Run(false); var b = Run(true);
+        string all = $"給付あり {a}・断った盤 {b}";
+        Assert.True(a.Relief > 0 && b.Relief == 0 && b.Rate > 0 && b.Rate < 1, "前提が崩れた：" + all);
+        Assert.True(a.Rate < b.Rate, "給付の請求が支払い率を下げない：" + all);
+        Assert.True(System.Math.Abs(a.Claims - b.Claims - a.Relief) <= 1e-6 * a.Claims, "請求の和の差が給付の請求と合わない：" + all);
+    }
+
     /// <summary>試験 13：助走の間は請求が 0・国庫からの払いも 0。最初の請求は 1784 年の 1 か月目。
     /// ⚠突然変異：Fiscal.Relief の助走の条件を外す→赤。（基線との盤の一致は、基線と枝の両方の木で開幕の盤のハッシュを出して比べた＝コミットの文）</summary>
     [Fact]

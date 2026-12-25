@@ -75,6 +75,69 @@ public class WelfareNeedTests
         Assert.Equal(ca * 0.5, cb, 6);
     }
 
+    /// <summary>届きのもう 1 つの因子＝国が直に治める割合。⚠突然変異：Fiscal.Relief の届きから Politics.RuleReach を外す→赤。</summary>
+    [Fact]
+    public void 国が直に治める割合を半分にすると請求も半分()
+    {
+        var a = Board(SocialSecurityLaw.PoorLaw, 0); var b = Board(SocialSecurityLaw.PoorLaw, 0);
+        foreach (var r in b.Regions) r.Rule = [0.5, 0.5, 0.0, 0.0];
+        double ca = Fiscal.Relief(a, a.Coef, SocialSecurityLaw.PoorLaw).WelfareClaim, cb = Fiscal.Relief(b, b.Coef, SocialSecurityLaw.PoorLaw).WelfareClaim;
+        Assert.True(ca > 0);
+        Assert.Equal(ca * 0.5, cb, 6);
+    }
+
+    /// <summary>先月の自給が必要の半分だった農家の層は、1 人あたりの代金がほかの層の半分（買うのは市場の分だけ）。自給 0 なら同じ。
+    /// ⚠突然変異：EconomyStep.FoodBills の (1−自給の率) を外す→赤。</summary>
+    [Fact]
+    public void 農家の代金は自給の分だけ減る()
+    {
+        double PerHead(double share)
+        {
+            var w = Board(SocialSecurityLaw.PoorLaw, 0); int tried = 0; double worst = double.NaN;
+            foreach (var r in w.Regions)
+            {
+                int fi = EconomyStep.SubsistencePop(r); if (fi < 0 || !(r.Pops[fi].Size > 0)) continue;
+                int k = r.Pops.FindIndex(x => x.Size > 0 && r.Pops.IndexOf(x) != fi); if (k < 0) continue;
+                r.Pops[fi].FoodNeed = 100; r.LastSubsistenceOutput = 100 * share;
+                var bill = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bill, out _); if (!(bill[k] > 0)) continue;
+                double v = bill[fi] / r.Pops[fi].Size / (bill[k] / r.Pops[k].Size);
+                Assert.True(tried == 0 || Math.Abs(v - worst) < 1e-9, "州で割合が違う"); worst = v; tried++;
+            }
+            Assert.True(tried > 0, "前提が崩れた：農家の層が無い盤"); return worst;
+        }
+        Assert.Equal(1.0, PerHead(0), 9);
+        Assert.Equal(0.5, PerHead(0.5), 9);
+    }
+
+    /// <summary>財政の閉じた国は請求 0（⚠突然変異：Fiscal.Relief の FiscalEnabled の条件を外す→赤）。</summary>
+    [Fact]
+    public void 財政の閉じた国は請求が0()
+    {
+        var w = Board(SocialSecurityLaw.PoorLaw, 0);
+        Assert.False(Fiscal.Relief(w, w.Coef, SocialSecurityLaw.PoorLaw).Empty);
+        w.FiscalEnabled = false;
+        Assert.True(Fiscal.Relief(w, w.Coef, SocialSecurityLaw.PoorLaw).Empty);
+    }
+
+    /// <summary>試験 9 の数え方：年金の段が足す人＝働いていない 60 歳以上。60〜64 歳は働きに出ない女だけ・65 歳以上は働き手の割引（0.75）の残りも。手の計算は性と年齢の帯ごとに〈働かない割合〉を足す（本体は〈全体−働く人〉）。
+    /// ⚠突然変異：AloneShare が 60 歳以上の全員を足す（働く人を引かない）→赤。</summary>
+    [Fact]
+    public void 年金の段が足すのは働いていない老人だけ()
+    {
+        var w = Board(SocialSecurityLaw.Pension, 0); int seen = 0;
+        foreach (var r in w.Regions)
+            foreach (var p in r.Pops.Where(x => x.Size > 0 && !x.IsSoldier))
+            {
+                p.UnemploymentRate = new Share(0.2);
+                double part = LaborSupply.FemaleParticipation(r, w.Coef, p.SupplyFill), inf = double.PositiveInfinity, old = w.Coef.OldLaborFactor;
+                double idle = Pop.AgeShareOf(p.Ages, 60, 65, 1) * (1 - part) + Pop.AgeShareOf(p.Ages, 65, inf, 0) * (1 - old) + Pop.AgeShareOf(p.Ages, 65, inf, 1) * (1 - old * part);
+                double added = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Pension) - Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Unemployment);
+                Assert.Equal(idle, added, 12);
+                if (part > 0 && added > 0 && added < p.AgeShare(60, inf) - 1e-6) seen++;
+            }
+        Assert.True(seen > 0, "前提が崩れた：働く老人の居る層が無い");
+    }
+
     [Fact]
     public void 助走の間は請求も払いも0で盤を書かない()
     {
@@ -345,7 +408,8 @@ public class WelfareNeedTests
         Same(first, Bits(), "別の世界の州の計算の後");
     }
 
-    /// <summary>試験 14（見張り）：建国の最初の月は、請求が立っても、支払い率・借り・切り下げが、届きを 0 にして給付を断った同じ盤と 1% 以内。次の月は払える額に歳入が入る。</summary>
+    /// <summary>試験 14（見張り）：建国の最初の月は、請求が立っても、支払い率・借り・切り下げが、届きを 0 にして給付を断った同じ盤と 1% 以内。次の月は払える額に歳入が入る。
+    /// ⚠見ているのは、分けてもらった国庫が請求より厚い盤だけ（国庫 23,777・請求 135）。国庫が請求より薄い建国の月に安全だという証拠ではない。</summary>
     [Fact]
     public void 建国の月の給付は支払い率と借りと切り下げを動かさない()
     {

@@ -130,10 +130,40 @@ public class FiscalClaimSingleSourceTests
             double Row(string key) => spend.Single(l => l.Key == key).Forecast;
             Assert.Equal(plan.WelfareClaim, Row("welfare"), 6);
             Assert.Equal(plan.PensionClaim, Row("pension"), 6);
-            // 薬代の肩代わりが予測に入る（実績の区分に入っているのに旧の予測には無かった）
-            foreach (var rg in w.Regions) { var mk = rg.Markets[Catalog.MedicineId]; mk.PopBought = new double[8]; mk.PopBought[0] = 1000; }
-            double med = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Single(l => l.Key == "welfare").Forecast - plan.WelfareClaim;
-            Assert.True(stage == 0 ? med == 0 : med > 0, $"薬代の肩代わり {med}");
+            // 薬代の肩代わりが予測に入る（実績の区分に入っているのに旧の予測には無かった）。額＝買った量×値段×(1＋専売＋流通)×最大の割合×段÷3（州ごとに違う量と値段と上乗せ）
+            double hand = 0; int j = 0;
+            foreach (var rg in w.Regions)
+            {
+                var mk = rg.Markets[Catalog.MedicineId]; j++;
+                mk.PopBought = new double[8]; mk.PopBought[0] = 1000 * j; mk.PopBought[3] = 50; mk.Price = 1.0 + 0.25 * j;
+                var (mono, dist, _, _) = EconomyStep.BuyerWedge(rg, c, Catalog.MedicineId, false);
+                hand += (1000 * j + 50) * (1.0 + 0.25 * j) * (1 + mono + dist) * c.InsuranceCoverageMax.Value * stage / 3.0;
+            }
+            double med = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Single(l => l.Key == "welfare").Forecast - Fiscal.Relief(w, c, (SocialSecurityLaw)stage).WelfareClaim;
+            Assert.True(stage == 0 ? med == 0 : hand > 0 && System.Math.Abs(med - hand) <= 1e-9 * hand, $"薬代の肩代わり {med}・手の計算 {hand}");
         }
+    }
+
+    /// <summary>予算表の薬代の式は、本体が国庫から払う額と同じ：州の計算を 1 回回し、国庫の社会保障の台帳（給付はこの関数の外＝入らない）と、買った量から予算表が出す額を比べる。支払い率は 1 と置く。
+    /// ⚠突然変異：FiscalTables の薬代から専売と流通の上乗せを外す→赤（専売の対象に置く＝上乗せが 0 でない盤）。</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void 予算表の薬代は本体が国庫から払う額と同じ(int stage)
+    {
+        var w = Board(); var c = w.Coef;
+        foreach (var rg in w.Regions) { rg.Rule = [1.0, 0.0, 0.0, 0.0]; rg.AdminFill = 1.0; rg.InsuranceCoverage = c.InsuranceCoverageMax.Value * stage / 3.0; rg.Markets[Catalog.MedicineId].Stock += 1e6; }
+        foreach (var p in w.AllPops()) p.SetSavings(1e6 * p.Size);   // 薬を買える手持ち・給付は 0 円
+        w.SocialSecurityLaw = (SocialSecurityLaw)stage; w.SocialSecurity = stage / 3.0; w.Policy.SocialSecurityTarget = stage / 3.0;
+        var price = w.Regions.Select(r => r.Markets[Catalog.MedicineId].Price).ToArray();
+        double before = w.TreasuryLedger[(int)TreasuryCat.Welfare];
+        double spent0 = w.Regions.Sum(r => r.StateSpent[(int)TreasuryCat.Welfare]);
+        foreach (var rg in w.Regions) EconomyStep.Run(rg, c, world: w);
+        double paid = w.Regions.Sum(r => r.StateSpent[(int)TreasuryCat.Welfare]) - spent0;
+        for (int i = 0; i < price.Length; i++) w.Regions[i].Markets[Catalog.MedicineId].Price = price[i];   // 清算の値段で比べる
+        double forecast = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Single(l => l.Key == "welfare").Forecast - Fiscal.Relief(w, c, (SocialSecurityLaw)stage).WelfareClaim;
+        Assert.True(paid > 0, "前提が崩れた：薬が売れない・肩代わりが立たない盤");
+        Assert.True(w.Regions.Any(r => { var (m, d, _, _) = EconomyStep.BuyerWedge(r, c, Catalog.MedicineId, false); return m + d > 1e-6; }), "前提が崩れた：上乗せが 0 の盤");
+        Assert.True(System.Math.Abs(forecast - paid) <= 1e-9 * paid, $"予算表の薬代 {forecast}・本体の払い {paid}");
     }
 }
