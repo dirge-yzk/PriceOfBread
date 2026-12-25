@@ -247,7 +247,8 @@ public class UnificationPeaceAnnexTests
         payers[0].BondHoldings += new MoneyStock(1000.0); w.GovDebt += new MoneyStock(1000.0);
     }
 
-    // プロイセンがハノーファーを、ハノーファーがザクセンを吸う鎖＝どちらを先に積んでもプロイセンが全ての州とお金を持つ。それぞれの段は併合か反乱の再併合。
+    // プロイセンがハノーファーを、ハノーファーがザクセンを吸う鎖＝どちらを先に積んでも帰結は同じ。それぞれの段は併合か反乱の再併合。
+    // 親（ハノーファー）が併合で先に消える再併合だけは済ませられない＝ザクセンの独立が確定し、州は第三国へ渡らない。ほかはプロイセンが全ての州とお金を持つ。
     [Theory]
     [InlineData(true, true)]
     [InlineData(true, false)]
@@ -268,11 +269,20 @@ public class UnificationPeaceAnnexTests
                 else sim.Diplomacy.PendingReintegrations.Add((winner, loser, true, winner.Nation!.Polity));
             }
             if (topFirst) { Put(topAnnex, pr, hv); Put(bottomAnnex, hv, sx); } else { Put(bottomAnnex, hv, sx); Put(topAnnex, pr, hv); }
+            bool freed = topAnnex && !bottomAnnex;
+            var own0 = sx.Nation!.Regions.ToHashSet();
+            foreach (var r in own0) { r.Tier = RegionTier.Colonial; r.Dominance = 0.3; }
             var before = Totals(sim);
             sim.ReabsorbNations();
             Assert.Empty(sim.Diplomacy.PendingAnnexations); Assert.Empty(sim.Diplomacy.PendingReintegrations);
             Assert.False(Alive(sim, hv), $"上の段が先 {topFirst}：ハノーファーが残った");
-            Assert.False(Alive(sim, sx), $"上の段が先 {topFirst}：ザクセンの予約が消えた");
+            Assert.True(Alive(sim, sx) == freed, $"上の段が先 {topFirst}：ザクセンの行き先が違う");
+            if (freed)
+            {
+                Assert.True(own0.SetEquals(sx.Nation!.Regions));
+                Assert.All(own0, r => { Assert.Equal(RegionTier.Core, r.Tier); Assert.Equal(1.0, r.Dominance); });
+                all.ExceptWith(own0);
+            }
             Assert.True(all.SetEquals(pr.Nation!.Regions));
             var after = Totals(sim);
             int[] keptSums = [0, 1, 4, 6, 9];   // 国庫・貯蓄・国債の元本・国債の保有・人口の和

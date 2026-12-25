@@ -970,8 +970,8 @@ public sealed class MultiNationSim
                 }
             }
         // (1693) 統一の講和の併合を、反乱の再併合より先に溶かす。
-        // どちらも、消える国が吸う分は AbsorbPending がその国より先に溶かす。
-        // 並びは予約を積んだ順。輪になる予約は外側が済んだ後の順番で見る。
+        // どちらの段も、消える国が同じ段で吸う分は AbsorbPending が先に溶かす（輪になる予約は外側が済んだ後の順番で見る）。
+        // 併合で親が消えた再併合は、再併合の段で独立を確定する＝第三国は反乱国の州を受け取らない。
         // 行の数は保つ（[CallerLineNumber] の鍵）。
         var absorbing = new List<Power>();
         while (Diplomacy.PendingAnnexations.Count > 0)
@@ -1754,15 +1754,15 @@ public sealed class MultiNationSim
     /// <summary>(1693) c205ud 四半期の末に、国が消える予約 1 件（統一の講和の併合か、反乱の再併合の k 番目）を溶かす。国を消す道は DissolveNation の 1 本。
     /// 併合（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）は rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
     /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。
-    /// 負け手が吸う側でもある予約は、その分を先に溶かす＝鎖は積んだ順で帰結が変わらない。溶かしている途中の吸う側（absorbing）を消す予約は輪＝一覧に残し、外側が済んだ後の順番で見る＝先に積んだ予約の勝ち手が残る。
+    /// 負け手が同じ段（併合どうし・再併合どうし）で吸う側でもある予約は、その分を先に溶かす＝鎖は積んだ順で帰結が変わらない。溶かしている途中の吸う側（absorbing）を消す予約は輪＝一覧に残し、外側が済んだ後の順番で見る＝先に積んだ予約の勝ち手が残る。
     /// 溶かす予約は済むまで一覧に置く（ReleaseSecedingSeat が、まだ返ってくる首都の予約を一覧から読む）。</summary>
     private void AbsorbPending(bool annex, int k, HashSet<Power>? peaceful, List<Power> absorbing)
     {
         var annexations = Diplomacy.PendingAnnexations; var reintegrations = Diplomacy.PendingReintegrations;
         var (winner, loser, rebelWon, polity) = annex ? (annexations[k].Winner, annexations[k].Loser, true, default(Polity)) : reintegrations[k];
         absorbing.Add(winner);
-        for (int j; (j = annexations.FindIndex(x => x.Winner == loser && !absorbing.Contains(x.Loser))) >= 0;) AbsorbPending(true, j, peaceful, absorbing);
-        for (int j; (j = reintegrations.FindIndex(x => x.Parent == loser && !absorbing.Contains(x.Rebel))) >= 0;) AbsorbPending(false, j, peaceful, absorbing);
+        if (annex) for (int j; (j = annexations.FindIndex(x => x.Winner == loser && !absorbing.Contains(x.Loser))) >= 0;) AbsorbPending(true, j, peaceful, absorbing);
+        else for (int j; (j = reintegrations.FindIndex(x => x.Parent == loser && !absorbing.Contains(x.Rebel))) >= 0;) AbsorbPending(false, j, peaceful, absorbing);
         absorbing.RemoveAt(absorbing.Count - 1);
         int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
         int ri = Nations.FindIndex(n => n.World.SelfPower == loser);

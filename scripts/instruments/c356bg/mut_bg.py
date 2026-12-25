@@ -2,8 +2,8 @@
 import subprocess,sys,re,os
 T,OUT,BASE,HEAD=sys.argv[1:5];only=sys.argv[5:]
 M='PriceOfBread.SimCore/MultiNationSim.cs';C='PriceOfBread.SimCore/Instruments/InstrumentsCpeace.cs';S='PriceOfBread.SimCore/SelfPlay.cs'
-AN='for (int j; (j = annexations.FindIndex(x => x.Winner == loser && !absorbing.Contains(x.Loser))) >= 0;) AbsorbPending(true, j, peaceful, absorbing);'
-RE='for (int j; (j = reintegrations.FindIndex(x => x.Parent == loser && !absorbing.Contains(x.Rebel))) >= 0;) AbsorbPending(false, j, peaceful, absorbing);'
+AN='if (annex) for (int j; (j = annexations.FindIndex(x => x.Winner == loser && !absorbing.Contains(x.Loser))) >= 0;) AbsorbPending(true, j, peaceful, absorbing);'
+RE='else for (int j; (j = reintegrations.FindIndex(x => x.Parent == loser && !absorbing.Contains(x.Rebel))) >= 0;) AbsorbPending(false, j, peaceful, absorbing);'
 G=[(' && !absorbing.Contains(x.Loser)',''),(' && !absorbing.Contains(x.Rebel)','')]
 REM='        if (annex) annexations.Remove((winner, loser)); else reintegrations.Remove((winner, loser, rebelWon, polity));\n'
 EARLY=[(REM,''),('        absorbing.Add(winner);\n','        if (annex) annexations.RemoveAt(k); else reintegrations.RemoveAt(k);\n        absorbing.Add(winner);\n')]
@@ -11,6 +11,7 @@ mech='FullyQualifiedName~UnificationPeaceAnnexTests|FullyQualifiedName~WarAfterm
 muts=[
  ('m0','何も変えない対照',None,[],mech+'|FullyQualifiedName~CpeaceColumnsTests|FullyQualifiedName~MatchTallyTests'),
  ('m1','負け手が吸う分を先に溶かさない',M,[(AN,''),(RE,'')],mech),
+ ('m9','併合で消える親の再併合も先に溶かす（前半の形＝反乱国の州が第三国へ渡る）',M,[(RE,RE[5:])],mech),
  ('m2','輪の守りを外す（予約は頭で外す）',M,G+EARLY,mech),
  ('m2x','輪の守りだけを外す',M,G,'FullyQualifiedName~T13_'),
  ('m3','ReleaseSecedingSeat を呼ばない',M,[('if (pi >= 0) Diplomacy.ReleaseSecedingSeat(winner);','if (pi >= 0) { }')],mech),
