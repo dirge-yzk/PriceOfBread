@@ -1,0 +1,88 @@
+(2278) c354ck 一掃の名簿：purge_touch.py（origin/main..HEAD）に出た行ごとの扱い。この線が書き換えた関数は MajorityCultureReligion・Rehome と SameCore の 3 つ・建国と再併合の渡しの行・計器 labeltier_s だけ。残りは同じクラスの字が拾われた行。消した行は無い。
+番号	名	型	扱い
+4	Industrialization	挙動	消さない：挙動なのでこの線の外（乗せる先：root1221_investsignal.md・root1221_slotre）
+10	WarExhaustion	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 B014（戦争の作り直し・ver2.0 の後）・root1221_ceil）
+24	Cooldown	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A062）
+28	Scale100	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A062・root1221_ceilings.md）
+66	TradeValueSmoothed	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+72	LostRegionsCumulative	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+74	WagePremium	挙動	消さない：挙動なのでこの線の外（乗せる先：root1221_timing_audit.md B-9・C-9）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	消さない：挙動なのでこの線の外（乗せる先：HeadsLastMonth：root1221_reads.md・root122）
+90	AntiHegemonExtraAlliances	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A133（同盟の数の上限 MaxAlliances））
+91	AntiHegemonJoinFactor	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+92	AssimilationLiteracyResist	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+109	ColonizeAnnexMilitancy	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+111	ColonyCaptureMax	挙動	消さない：挙動なのでこの線の外（乗せる先：root1221_ceilings.md・台帳 A133（裁定の台帳.md:32）
+113	ConcedeTensionTarget	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+114	ConcertReparationRestraint	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A133（裁定の台帳.md:323））
+115	ConcertRestraintMax	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A133（裁定の台帳.md:323））
+116	ConquestColonyMilitancy	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+133	DiscriminationLiteracy	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+142	EmigrationMaxPerQuarter	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A133（裁定の台帳.md:323））
+143	EthnicDraw	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+166	HighTensionBand	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133）
+168	ImmigrationReceiveCapPerQuarter	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 B036（空洞化の根・受け入れの上限の飽和）・台帳 A133）
+191	MaxAlliances	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133）
+192	MaxDependents	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133）
+208	PortCongestionTarget	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+209	PostWarTension	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（作者 12-14・ver2.0 の後））
+214	RecruitMaxFracOfSource	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 A133）
+218	RevanchismTension	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（作者 12-14・ver2.0 の後））
+238	TensionDecay	挙動	消さない：挙動なのでこの線の外（乗せる先：root1221_ceilings.md（名の当たり 2・行は未確かめ））
+240	TradeValueSmoothing	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+252	WarChainMaxDepth	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+267	ThreatGdpWeight・ThreatColonyWeight・ThreatMilitaryW	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿の行き先の欄が空）
+268	War.Score（戦勝点）	挙動	消さない：挙動なのでこの線の外（乗せる先：war_1209/review.md 案甲（戦争の作り直し・ver2.0 の後））
+269	押しの累計	挙動	消さない：挙動なのでこの線の外（乗せる先：war_1209/review.md 案甲）
+281	CoercionFollowsForce の上書き	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093）・名簿 328 と組）
+285	疫病の飛び火の UrbanShare	挙動	消さない：挙動なのでこの線の外（乗せる先：病の 1 本（A089））
+288	招聘の送り手の枠の引き直し	挙動	消さない：挙動なのでこの線の外（乗せる先：移民（A090））
+291	VassalDefectionMilitancy（属国の離反の闘争度の門）	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093））
+296	AllyJoinFoodMin・AllyJoinFundingMin・AllyJoinLegitim	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093）・名簿 10・11）
+306	GreatPowerCount・SecondPowerCount・MiddlePowerCount	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口（A062）・A093）
+308	WarCasualtyCapPerMonth	挙動	消さない：挙動なのでこの線の外（乗せる先：root1221_ceilings.md:138・A093）
+309	MaxSoldierFraction	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093）・root1221_ceilings.md:145）
+310	ImposedRegimeLegitimacy	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093））
+313	_grudge・_pendingRevanch	挙動	消さない：挙動なのでこの線の外（乗せる先：支配の持分（A063）・戦争の作り直し（A093））
+314	_warClock・WarTriggerMonths	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口（A062））
+318	LastPairFlow	恒等	消さない：恒等の型だが、この線が持つ関数の外（⑨ 掃除）
+319	緊張戦争の最後通牒の分かれ	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口（A062））
+320	参戦の受諾の段	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口（A062）・A093）
+321	Colony.PlayerInterest	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093））
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093）・root1221_ceilings.md:236・:）
+331	CultureGroup・EthnicTensionPerMonth・EthnicAffinityR	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口（A062）・戦争の作り直し（A093））
+332	ReligionFamily・FamilyCoord・ReligionHeresyBonus	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093））
+333	GovCostVassalThreshold	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093））
+337	運河の開通	挙動	消さない：挙動なのでこの線の外（乗せる先：運び道）
+339	外債の消し込みと借入の貸し手を国の順に 1 国ずつ	挙動	消さない：挙動なのでこの線の外（乗せる先：外債の消し込み）
+344	招聘で受け手が送り手を兼ねる時の持ち物の混ぜ・同点の比べ	挙動	消さない：挙動なのでこの線の外（乗せる先：線 P）
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	挙動	消さない：挙動なのでこの線の外（乗せる先：貿易が要る世界（66・67 の線・作者に聞く 5））
+373	貢納と賠償を実質 GDP で測る	挙動	消さない：挙動なのでこの線の外（乗せる先：挙動の候補（§1-9））
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	消さない：挙動なのでこの線の外（乗せる先：疫病の線（名簿 284））
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	挙動	消さない：挙動なのでこの線の外（乗せる先：発見・参照表〈名簿へ入る主な違反〉5 行目）
+391	金の引き TradeGoldPull＝bal×min(1, rel)	挙動	消さない：挙動なのでこの線の外（乗せる先：束〈市場と財政の天井と床〉）
+403	緊張の上 TensionMax 200	挙動	消さない：挙動なのでこの線の外（乗せる先：外交の作り直し（ver2.0 の後））
+404	脅威の物差しの国の平均の床 1・0.5・0.1	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（ver2.0 の後）・名簿 267 の隣）
+408	講和の戦勝点を ClampOr で −1〜1 に切る	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（ver2.0 の後）・名簿 323 と同じ線）
+409	将校の戦死の上 OfficerCasualtyPopCap（貴族の 5%）・OfficerCasua	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（ver2.0 の後））
+448	国の序列の並べ直しを RankUpdateIntervalQuarters 4 四半期に 1 回（点	挙動	消さない：挙動なのでこの線の外（乗せる先：外交の作り直し（ver2.0 の後））
+450	州の間の移住の割合を ClampOr(RegionMobility×gMax, 0, MaxMigr	挙動（未測）	消さない：挙動なのでこの線の外（乗せる先：州の賃金の割増を消す線（root1221_timing_audit.md B-9）
+458	緊張の内訳（_tensionWhy）	挙動	消さない：挙動なのでこの線の外（乗せる先：後：戦争の作り直し）
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	残す	消さない：名簿が〈残す〉とした物（中核の民族の割合そのもの）。この線は数え方の重みに使うだけ
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿 164・165・184・354 と同じ線。交戦の側を先に）
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿 337 と同じ線）
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.5	挙動	消さない：挙動なのでこの線の外（乗せる先：国をまたぐ移民の作り直し（A090・段 E））
+510	州の値打ちに住居の不足を直に掛ける HousingMigrationFriction 0.5	挙動	消さない：挙動なのでこの線の外（乗せる先：移民の作り直し（A090・線 P））
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	消さない：挙動なのでこの線の外（乗せる先：移民の作り直し（A090・線 P））
+512	国の食の充足を足して引く	挙動	消さない：挙動なのでこの線の外（乗せる先：国をまたぐ移民の作り直し（A090）に乗せる）
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	挙動	消さない：挙動なのでこの線の外（乗せる先：台帳 B043（名乗りの条件の線）・宣戦の側は名簿 23 と A093）
+526	緊張の上げ下げの見張りが AI だけにある	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の入口の線（root1222_warentry3.md・枝 c332we の）
+528	参戦の要請を機構がプレイヤーに聞かずに断る	挙動	消さない：挙動なのでこの線の外（乗せる先：名簿 320 と同じ線（待ちの 2 件目が落ちる件と一緒））
+529	調停・屈服・属国化の受け手の答えを式が決める	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093・ver2.0 の後））
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093・ver2.0 の後））
+531	開戦から 12 か月は調停を出せない InterventionWarMinMonths	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093・ver2.0 の後））
+532	議会の握り 0.5 以上の国は属国化を必ず断る TreatyRatificationControlT	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093・ver2.0 の後））
+533	制海の割合 0.65 に届かないと上陸も海の向こうの割譲も 0（SeaInvasionControl	挙動	消さない：挙動なのでこの線の外（乗せる先：戦争の作り直し（A093・ver2.0 の後）・名簿 183 と並べて見る）
+535	旗 BattleLogEnabled（既定 1・切る人がいない）	恒等	消さない：恒等の型だが、この線が持つ関数の外（結果を変えない束（violations_1222b.md 束い））
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	恒等	消さない：恒等の型だが、この線が持つ関数の外（root1222_dormant.md の線 2（既に線の形）。そこに無い Id）

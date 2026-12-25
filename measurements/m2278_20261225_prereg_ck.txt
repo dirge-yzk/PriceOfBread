@@ -92,3 +92,10 @@
  後に arms14/small3 が載る時は Diplomacy.cs の 1 か所でぶつかる＝艦の摩耗の段はあちら（消す）、国の札の行はこちら（nw.Regions を渡す）。
 
 予言した赤・見た赤のまま合流へ出さない。
+
+[追記 1・前半の結果（2026-12-25・世界の走りは 1 本も無い・門と止める線は変えていない）]
+ 単体：CoreEthnicLabelTests 14 本・ColonyLabelsFromDataTests・MajorityLabelTierOrderTests と、取り直しの 3 クラス（WriterRatchetTests・PoliticsStepFusionTests・NationalConsciousnessRemovedTests）の計 99 本が緑。
+ 件数の表：取り直しは要らなかった（増えた POP の走査を含めて全ての行が許しの内＝値を 1 つも替えていない）。
+ 突然変異（measurements/m2278_20261225_mutants_ck.txt）：対照 0・9 つとも赤。赤の件数と顔ぶれは 10 のうち 9 が予言どおり。
+ 予言の外れ 1：mu1（重みを人口へ戻す）は 6〜7 件の予言に対し 3 件（L1・L4・C5）。C7 の 3 件は緑だった。オーストリアの盤は人口で数えても札が首都の文化のままで、首都が抜けると替わる＝重みの違いを見分けない盤だった。重みを見張るのは G1（L1・L4）と C5 で、G6（C7）は建国と再併合の飛ばしだけを見張る。試験は変えない。
+ 何もしない実装（mu9）は 9 件が赤＝予言どおり。
