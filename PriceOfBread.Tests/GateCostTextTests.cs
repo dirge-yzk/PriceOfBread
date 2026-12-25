@@ -21,6 +21,13 @@ public class GateCostTextTests
 
     // ---- 試験 1（段の法の文の表）は PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける ----
 
+    /// <summary>(2285) 手で書いた×100 の字：整数（四捨五入）・0 より大きいのに 0 になる額だけ切り上げの小数 2 桁。</summary>
+    private static string Cents(double v)
+    {
+        string whole = (v * 100).ToString("F0");
+        return v > 0 && whole == "0" ? (Math.Ceiling(Math.Round(v * 10000, 9)) / 100).ToString("F2") : whole;
+    }
+
     // ---- 試験 2：段の法の予告と施行の一致 ----
     [Fact]
     public void 段の法の予告の2つの数は施行の後の使った量と今期の請求の増分と同じ()
@@ -40,7 +47,7 @@ public class GateCostTextTests
         Government.Step(w, c);
         Assert.NotEqual(before, PolicyPoliticsTests.LawLevel(w, axis));
         double spent = w.MandateSpent, billed = w.MandateSpentNew;
-        Assert.Equal($"制定:可能（政治資本消費:{Math.Min(q.Total, stock0) * 100:F0}　正統性 −{q.Total * 100:F0}）", line);
+        Assert.Equal($"制定:可能（政治資本消費:{Cents(Math.Min(q.Total, stock0))}　正統性 −{Cents(q.Total)}）", line);   // (2285) ×100 が 0.5 未満の正の額は小数 2 桁（旧は F0 で 0 と出た）
         Assert.Equal(Math.Min(q.Total, stock0), spent, 12);       // 政治資本は min(N, 残り)
         Assert.Equal(q.Total, billed, 12);                        // 正統性の請求は N の全額
     }
@@ -204,6 +211,27 @@ public class GateCostTextTests
         // 関税：純支持 −0.078 → 計 1（0.039×0.25＝0.00975 → 切り上げて 1）
         var tariff = new Government.StepQuote(true, 0.0001, 0.00975, "", true);
         Assert.Contains("計 1　", PlayText.GateLine(w, tariff));
+    }
+
+    // ---- (2285) 丸めで 0 に見える額 ----
+    [Fact]
+    public void 計と正統性は0より大きい額を0と出さない_1以上の字と計0は今までどおり()
+    {
+        var w = Board();
+        w.PoliticalCapitalMax = 0.25; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 0.9;
+        // 計 0.004（×100＝0.4）：残りは足りる。min(計, 残り)＝0.004 も 0.4 の小数 2 桁
+        Assert.Equal("制定:可能（政治資本消費:0.40　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.004, 0.004, "", false)));
+        // 止まる時の計も同じ（資本の残りが 0.003 で計 0.004 は届かない）
+        w.MandateSpent = 0.25 - 0.003;
+        Assert.Equal("制定:可能（政治資本消費:0.30　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.004, 0.004, "", false)));   // min(0.004, 残り 0.003)＝0.3
+        Assert.StartsWith("制定:不可（政治資本消費:0.40　", PlayText.GateLine(w, new Government.StepQuote(false, 0.004, 0.004, Government.ReasonNoCapitalStock, false)));
+        // 率の軸：四半期の額 0.0004 → 0.04・計 0.004 → 0.40
+        Assert.Equal("制定:可能（政治資本消費:四半期に 0.04・計 0.40　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.0004, 0.004, "", true)));
+        // 計 0 は今までどおり
+        Assert.Equal("制定:可能（政治資本消費:0）", PlayText.GateLine(w, new Government.StepQuote(true, 0, 0, "", false)));
+        // 計 0.11 は 11 のまま（1 以上の字は変えない）
+        w.MandateSpent = 0;
+        Assert.Equal("制定:可能（政治資本消費:11　正統性 −11）", PlayText.GateLine(w, new Government.StepQuote(true, 0.11, 0.11, "", false)));
     }
 
     // ---- 試験 9：政治資本の文 ----
