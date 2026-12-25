@@ -1311,7 +1311,7 @@ public static class EconomyStep
         {
             if (!(trickleOwner[k] > 0)) continue;
             var o = region.Pops[k];
-            double fill = Math.Min(1.0, Math.Max(0, o.RemainingBudget) / trickleOwner[k]);
+            double fill = Math.Min(1.0, Math.Max(0, o.RemainingBudget - scratch.F2M[k] * foodUnit) / trickleOwner[k]);   // (2287) 食の代金を残した後の予算から取る（食べてから商売へ回す）
             o.RemainingBudget -= trickleOwner[k] * fill;
             trickleOwner[k] = fill;   // 以後は持ち主ごとの充足率
         }

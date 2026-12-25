@@ -120,7 +120,8 @@ public static partial class Instruments
         return false;
     }
 
-    /// <summary>(1920) c269cv 再点火の門の時点の持ち主の予算＝月の頭の貯蓄（EconomyStep.cs:762）・投資家の層は投資の枠を引いた後（:778）。反乱の武器の払い（:1178）は引かない＝小さい差。</summary>
+    /// <summary>(1920) c269cv 再点火の門の時点の持ち主の予算＝月の頭の貯蓄（EconomyStep.cs:762）・投資家の層は投資の枠を引いた後（:778）。反乱の武器の払い（:1178）は引かない＝小さい差。
+    /// (2287) 再開の注文は食の代金を残した後の予算から取る。ここは食の代金を引かない＝0 以下は〈貯蓄が無い〉で、〈注文の額が 0〉の全部ではない（そちらは f2_s の inputZeroNoOrdN）。</summary>
     static double CvGateBudget(Region r, Coefficients c, int owner)
     {
         double gb = r.Pops[owner].Savings.Value;
