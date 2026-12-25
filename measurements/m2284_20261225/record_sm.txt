@@ -1,0 +1,32 @@
+(2284) c355sm 記録：波353 の起票の小物（恒等）
+基線 m2281（main の頭 ac37c6212）・枝 c355sm・作業フォルダ D:/PoB_work/c355sm_work（mut.py＝突然変異の台本・suite/＝フルスイートの出力・各 .done.log）
+
+作ったもの（項目ごと 1 コミット）
+ ① 0 の 337：Validation.cs の GoodSites から * pr.Scale を消した（MadeOutput＝Output×LastInputFill・Output は規模を掛けた後の量）。要約の字（Validation.cs・PlayHarness.cs:519 の注）も直した。B63 の期待 26→12（手の数 10＋2）。Simulation.cs:1599 の同じ掛け方は se の持ち物＝触らない→別の線へ起票。
+ ② 0 の 341：新しい門 Tg.Inherit（inheritintent_s か inheritpar_s が選ばれている時）で InheritAccs・InheritRegs（InheritIntentBefore の ConsDepart の後・InheritIntentAfter・InheritIntentTable の InheritReg の取り出し）と InheritOwnStarts（InheritParStarted・InheritParCompleted）を閉じた。ConsDepart は門の外。
+    残した：InheritBorns・InheritSinks（inheritintent_s は Open を通らず選びに依らず Q の行を書く表〔BYPASS〕＝置き場が表の関数の中で、閉じると Q の行の字が変わる）。名簿 OpenStores に理由を書いて残した。
+    指示との違い：3 つを ClosedAccs（全表の走りで溜まる事の対照つき）でなく、新しい名簿 ClosedWhenPresent（選ばない走りで溜まっていない事だけ）へ移した。理由＝この木の全表の走り（12 四半期）では州の移りが起きず InheritAccs が溜まらず、対照が赤になった（(2193)・(2276) と同じ軌道依存）。溜まる事の対照と閉じの直の確かめは InstrumentFixes2284Tests.T2。
+ ③ 0 の 344：直さない。四半期の末の盤は ΣLastImport＝2647.85・ΣPrevImport＝2618.58（使い捨ての試験・France と Britain・8 四半期）＝0 でない。ソース：MultiNationSim.StepDay は CloseAll（EconomyStep.cs:764〜765 が Last を 0 へ戻す）の後に Market.Step（BilateralMarket.cs:1158・1159 が LastExport・LastImport へ足す）を呼ぶ＝四半期の末の断面は今月の清算が入っている。goods_s と mongood_s の読みを T3・T4 で固定した（Prev へ替えると赤）。pxgoods_s（Instruments.cs:1586）が 0 を見た時刻は別（推測＝月の積算の中・この回は調べていない）。
+ ④ 0 の 342：A3 に寄与の側（engineEquipFillShare＝min(1, 寄与の和÷平時の必要の和)・戦時の行も平時の行と同じ）／B167 に〈計画 1・材料 0〉の行（q3）／Instruments.cs:156 の ConRationW の注・InstrumentsArms.cs の必要×寄与の注（行数は変えていない）。fsx_s・pinit_s の番号の突然変異：既存の B66 が 2 つとも赤になった（下の M7a・M7b）＝試験は足していない。
+ ⑤ 0 の 343 前半：年金の受け手を手で置いた年齢の層（層 9・10 に 1 割か 3 割・層 8＝51〜61 歳に 2 割で 60 歳の線をまたぐ・残りは層 5）から手の数で書いた。最初の形（60 歳以上の層だけ）は 40 歳への突然変異で緑だったので、線をまたぐ層を足した（結果の後の試験の直し・本体は変えていない）。後半（予算表のホバー）は画面なので入れていない。
+ ⑥ 前の判定の足し：CoreEthnicLabelTests.C8（親と違う文化・中核 0.6 の本国格の州の独立→0.4・往復で 0.6）。
+
+足した試験：InstrumentFixes2284Tests.cs の T1（:17）・T2・T3・T4（4 本）／CoreEthnicLabelTests.C8（1 本）＝5 本。書き換えた試験：InstrumentFixes2275Tests.B63（期待 26→12）・B167（行 C を足す）・InstrumentsArmsTests.A3（Assert を足す）・InstrumentHookClosureTests（OpenStores から 3 つを外し ClosedWhenPresent を足す・★(743) の範囲の置き場の名簿の付け替え）・FiscalClaimSingleSourceTests（期待を手の数へ）。
+
+突然変異（mut.py・件ごとに 1 つ戻して該当の試験を回す）：
+ M1 掛け算を戻す → T1・B63 赤
+ M2a 門を外す（InheritIntentBefore）→ T2 赤／M2b 門の条件を 1 つ減らす（inheritpar_s）→ T2 赤／M2c 門を外す（InheritParStarted）→ T2 赤
+ M3a goods_s を Prev へ → T3 赤／M3b mongood を Prev へ → T4 赤
+ M4a 寄与を戦時の必要へ → A3 赤／M4b 止まりの判定を Output へ → B167 赤
+ M5 年金の対象を 40 歳へ → 最初の形は緑・直した後は FiscalClaimSingleSourceTests の 2 本赤
+ M6 建国の札の比べ（c == 親の札）を消す → C8 赤（既存の C2 は緑のまま＝C8 が埋めた隙間）
+ M7a pinit の番号（GameQ）を戻す → B66 赤／M7b fsx の番号を戻す → B66 赤
+ （木は件ごとに元へ戻した・最後は git status が空）
+
+試験の結果（最後のコミット 0ad68a7b5・SKIPINS=1 split_suite.sh）：--list-tests と一致（Tests 4591＋Tests.Ui 491＝5082・予言 4591 のとおり）。合格 5076・スキップ 5・失敗 1。FullLength 6 緑・savetest OK（61 国一致）・leakhunt 保存則違反なし。
+ 赤 1：Tests.Ui の ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId（:493 の Assert.False(ended.SideChoiceOpen)）。この線は画面にも保存にも触れていない（差分は SimCore の Validation・Instruments 3 ファイルと試験・記録だけ）。単独で回すと緑（9 秒）＝並列の負荷での揺れ（推測）。保存の成否を Assert しない画面の保存の試験の型（前の波の教訓 ②）で、dp の持ち物。同じ腕の中で直していない。
+ 数の差：Tests 4586→4591（＋5）。
+
+purge_touch：7 行（4 Industrialization・14 Satisfaction・77 ReservationWage・85 _tensionRamp ほか・250 WageClampMax・251 WageClampMin・321 Colony.PlayerInterest）。どれも名の一致（UtilityAgent・StepDay・StateTarget・PlayHarness.cs:689）で、この線の消す物・持つ関数の中ではない＝消さない。
+
+合流への申し送り：腕 Z の宣言は事前登録 [4] のとおり（inheritpar_s の BYPASS の字・遊びの箱・試験の数）。goods_s・mongood_s の列は差 0（③を直さなかったので素案の宣言を取り下げ）。起票：Simulation.cs:1599 の規模の二重掛け（se の後）。
