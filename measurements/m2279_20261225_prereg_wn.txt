@@ -1,0 +1,34 @@
+(2279) c354wn 事前登録：画面の窓と年表の誤り 10 件（B57・B54・B55・B61・B58・B131・B213・B148・B56・B62）
+書いた日 2026-12-25・木 57cd9fc53（main）・担当 Claude Sonnet 5.5・結果を見た後に変えない。key＝wn（SimCore に触れない恒等・画面だけ）
+形の種類：恒等（世界の表に差 0）。画面の表示と年表と年代記の文字だけが変わる。
+
+[1] 恒等・予言 0
+ 世界の表の差 0（SimCore・Display・Runner の世界の計算に 1 行も書かない。Runner/Program.cs:451 は計器の年表の 1 行だけ）。
+ 画面は起動しない・撮影しない＝画面は未確認。四半期の更新の時間：B57 は出している 1 件だけを作り直す（全州ぶんは作らない）＝伸びは 1 割未満の見込み（推測）。
+
+[2] 消す物と残す物（読み手の grep は着手前の木 57cd9fc53 で git grep）
+ 消す：
+  - GameViewModel.Fiscal.cs:20 _prevEduCum・_prevStateMonopCum（読み手＝Refresh.cs:281-287・GameViewModel.cs:252 の 3 か所だけ・Tests/Tests.Ui/scripts/measurements に 0 件）→州ごとの控え _prevRegionCum へ。
+  - Refresh.cs:281-282 の Math.Max(0, …)（B55）。
+  - News.cs:123 の〈独立して建国された〉の知らせと年代記の行（読み手＝Tests.Ui/ViewReattachSaveTests.cs:606 の Contains 1 件→新しい行へ書き換え〔規則を置き換える試験・★(743) の範囲外の挙動の直し＝名乗る〕。:144 は手書きの種の行で規則を固定しない＝残す）。陣営選択の処理は残す。
+  - GameView.axaml:238-239 の〈18ヶ月のクールダウン〉の注（B96 の一部・この線が持ち主）。
+  - NewsKinds.cs:17 の消す語〈（革命の成就）〉→〈（革命の成就〉（NewsKindsTests.cs:43 の手書きの古い文を EventRecord の型から作る本文へ＝試験の置き換え）。
+ 型を変える：News.cs:93 _pfDefault（bool→int）・GameViewModel.cs:60・Carry.cs:49（タプルの代入だけ・型は推論）・_prevEconState の Def（bool→int）・GameViewModel.cs:46・Runner/Program.cs:343 pDef（bool[]→int[]）。Program.cs:515 の国の数えは印のまま。
+ 残す：Map.cs:389 の LastPairFlow の割る 3（四半期の終わりに前の四半期の 1 枚を退避した表＝MultiNationSim.cs:946・戻す時が違う＝3 が正）。理由を注に書く。
+ 足す：読み口 ClearingsInAccumulation（B54）・ShownHover の出し元の参照と RebuildShownHover（B57）・CumDeltaAndRebase（B55）・MonthWarCostOf（B213）・ForeignRulerOf（B148）。
+ 他の線との重なり：fx/bugrep2（News.cs の DispatchNews・Refresh.cs の外交の記録の輪・Carry.cs）・fx/inland・arms14/share1（Map.cs）の行には触れない。pm（Politics・Header・Production）と SimCore に触れない。
+
+[3] 足す試験（PriceOfBread.Tests.Ui・両側・期待は手の数か盤で）と突然変異
+ B57 州を出したまま 1 四半期進めて人口の行が今の値／割譲の後に題が替わる／窓を閉じている間は作り直さない。
+ B54 1・2・3 か月目に同じ月の取引（累計＝月×k）で窓の取引額が等しい。
+ B55 累計の大きい州を移した四半期の予測＝移さない盤の自国の分。
+ B61・B58 政体の内戦と分離独立で年代記が始まりと終わりに 1 行ずつ・前者に〈独立〉の字が無い・EventRecord の型の本文が NewsKinds で Drop。
+ B131 同じ国の 2 度の不履行で年代記が 2 行。
+ B213 賠償を受けた月の戦費＝その月の陸海軍の支出・賠償を払った月は払いが入る。残る弱さ＝同じ月に払いと受け取りが重なると差し引きしか見えない。
+ B148 名乗った国の持ち分の名と色が本国と同じ。
+ B56 StrengthLabel に半角の括弧が無い。 B62 確認の窓の ZIndex がほかの重ねる窓より大きい。
+ 突然変異：項目ごとに直しを元へ戻すと赤（件数の予言＝10 項目×1＝10 件が赤）。ソースを走査する番人は足さない（B56・B62 は値を読む試験）。
+
+[4] 合流の腕 Z に渡す宣言：なし（SimCore の差 0 行・Runner/Program.cs:451 は ident の表に出ない見込み）。
+
+[5] 腕 Z は合流で回す。〈判定: 恒等〉なら採る。フルスイートは最後の木で SKIPINS=1 split_suite.sh を 1 回。
