@@ -105,6 +105,16 @@ public class MerchantFlowTests
         for (int i = 0; i < r.Pops.Count; i++) if (i != r.MerchantPopIndex && i != r.MeritFromIndex) Is(100, r.Pops[i].Size, $"動かない層 {r.Pops[i].ClassName}");
     }
 
+    /// <summary>商人への入りは読み書きで人を選ばない：入った人は工場労働者の平均の識字を持って来て、残った工場労働者の識字は動かない（突然変異：入りを読み書きで選ぶ→赤）。</summary>
+    [Fact]
+    public void 入る人は読み書きで選ばれない()
+    {
+        var (w, r, merchant, worker) = Board(10); merchant.Literacy = 0.9; worker.Literacy = 0.3;
+        Assert.True(w.Coef.PromotionLiteracySelection > 0, "前提：読み書きで選ぶ道の係数が 0 だと、選んでも選ばなくても同じになる");
+        Meritocracy.Step(w, w.Coef);
+        Is(0.3, worker.Literacy, "残った工場労働者の識字"); Is(0.887570621, merchant.Literacy, "商人の識字＝(10×0.9＋0.211538×0.3)÷10.211538");
+    }
+
     /// <summary>点の下では中流の出の道で出る：人数は手の数・和は同じ・工場労働者だけが受け取るとは限らない。</summary>
     [Fact]
     public void 点の下では出て人とお金は移るだけ()
@@ -200,9 +210,11 @@ public class MerchantFlowInstrumentTests
             var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
             c.PromotionSpeedPerQuarter = off; c.PettyEntryRatePerQuarter = off; c.JobSearchRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
+            var before = new System.Collections.Generic.Dictionary<Region, double[]>();   // 上の StepQuarter の分が道の列に残っている＝差で読む
             foreach (bool colonial in new[] { false, true })
             {
                 var r = w.Regions.First(x => x.Tier == RegionTier.Colonial == colonial && x.MeritFromIndex >= 0 && x.MeritToIndex >= 0 && x.MerchantPopIndex >= 0);
+                before[r] = Instruments.MerchStepGet(r).Route;
                 Pop mt = r.Pops[r.MerchantPopIndex], wk = r.Pops[r.MeritFromIndex];
                 mt.Size = 10; mt.SetSavings(40); mt.Debt = new MoneyStock(60); mt.LastEarnedPerMonth = new MoneyPerMonth(settled);
                 wk.Size = 100; wk.SetSavings(800); wk.Debt = new MoneyStock(500); wk.LastEarnedPerMonth = new MoneyPerMonth(200);
@@ -215,6 +227,8 @@ public class MerchantFlowInstrumentTests
                 Assert.Equal(settled, g[0], 9); Assert.Equal(2, g[1], 9); Assert.Equal(target, g[2], 8); Assert.Equal(330.0 / 390.0, g[3], 9);
                 double inK = moved > 0 ? moved : 0, outK = moved < 0 ? -moved : 0;
                 Assert.True(System.Math.Abs(10 + moved - r.Pops[r.MerchantPopIndex].Size) < 1e-8, $"{at} の商人 {r.Pops[r.MerchantPopIndex].Size:R}");
+                double insIn = route[0] - before[r][0], insOut = route[3] - before[r][3];
+                Assert.True(System.Math.Abs(insIn - inK) < 1e-8, $"{at} の計器の入り（merchPettyIn）{insIn:R} ≠ {inK:R}"); Assert.True(System.Math.Abs(insOut - outK) < 1e-8, $"{at} の計器の出（merchFallOut）{insOut:R} ≠ {outK:R}");
                 Assert.True(System.Math.Abs(g[4] + g[5] + g[6] - outK) < 1e-8, $"{at} の出の行き先の和 {g[4] + g[5] + g[6]:R} ≠ {outK:R}");
                 Assert.True(outK == 0 || g[4] + g[5] > 0, $"{at} の行き先に工場労働者も農民も無い");
             }
