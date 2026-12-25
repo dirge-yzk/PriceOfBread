@@ -145,9 +145,12 @@ public class MiddleExitTests
             SetIncome(r.Pops[r.MeritFromIndex], 0);
             foreach (int i in Middle(r)) { SetIncome(r.Pops[i], y); r.Pops[i].SetSavings(0); }
             var n0 = Middle(r).Select(i => (i, r.Pops[i].Size)).ToArray();
+            double f0 = r.Pops[r.MeritFromIndex].Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
             foreach (var (i, n) in n0)
-                Assert.True(System.Math.Abs(r.Pops[i].Size - n) <= 1e-12 * n, $"点 0・稼ぎ {y}：{r.Pops[i].ClassName} が動いた（{n:R}→{r.Pops[i].Size:R}）");
+                if (i == r.ArtisanPopIndex && y > 0)   // 職人へは、稼ぎの無い工場労働者がその 3% だけ入る（職人の条件は なし＝台帳 A155・x はほぼ無限大）。出は 0
+                    Assert.True(System.Math.Abs(r.Pops[i].Size - n - Rate * f0) <= 1e-6 * f0, $"点 0・稼ぎ {y}：職人の増え {r.Pops[i].Size - n:R} ≠ 工場労働者 {f0:R} の 3%");
+                else Assert.True(System.Math.Abs(r.Pops[i].Size - n) <= 1e-12 * n, $"点 0・稼ぎ {y}：{r.Pops[i].ClassName} が動いた（{n:R}→{r.Pops[i].Size:R}）");
             Assert.All(r.Pops, p => Assert.True(double.IsFinite(p.Size) && double.IsFinite(p.Savings.Value), $"{p.ClassName} が非有限"));
         }
     }

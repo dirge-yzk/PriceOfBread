@@ -88,5 +88,5 @@ public sealed partial class Coefficients
     public RatePerQuarter CapitalRiseRatePerQuarter = new(0.01);        // 中流→資本家の四半期移動率
     public double UpperFallThreshold = 0.8;      // 上流（貴族・資本家・聖職者）→中流の転落閾値（平均的市民より貧しい上流＝没落。高くしすぎると身分ごと溶ける）
     public RatePerQuarter UpperFallRatePerQuarter = new(0.02);          // 上流→中流の四半期転落率（恐慌で貯蓄が溶けると大量転落）
-    public RatePerQuarter MiddleExitRatePerQuarter = new(0.03);         // 〔例外 ② A101〕中流の出の率：出＝率×(1−x)×人数（x＝自分の稼ぎ÷(労働者の稼ぎ×PromotionPremium)・x＜1 の時だけ）
+    public RatePerQuarter MiddleExitRatePerQuarter = new(0.03);         // 〔例外 ② A101〕中流の出の率：出＝率×(1−x)×人数（x＝自分の稼ぎ÷(労働者の稼ぎ×PromotionPremium)・x＜1 の時だけ）。工場労働者から職人への入り（x＞1）も同じ率
 }

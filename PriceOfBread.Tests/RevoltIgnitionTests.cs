@@ -861,6 +861,9 @@ public class RevoltIgnitionTests
         void Tune(Coefficients cc) { cc.MilitaryWearRatesPerMonth = System.Linq.Enumerable.Repeat(0.5, cc.MilitaryGoods.Length).ToArray(); }
         var (simP, fP, payerP) = 武装する運動(enabled: 1, tune: Tune);
         var (simQ, _, payerQ) = 武装する運動(enabled: 0, tune: Tune);
+        // 線 fx/artisangate ㊴（軌道に依る前提）：この対は〈武器のほかの買い物は旗 1 でも旗 0 でも同じ〉を前提に置く。工場労働者が職人へ移った世界では、武器を作る人手が労働力の不足（0→84）を起こし、
+        // ほかの財の作る量と参加者の買い物が減った（支払いの差 51.1・武器代 63.1）。武器を在庫から出し、作る人手を取らない盤にする（両方の盤に同じだけ物を足す＝お金は足さない）。Assert の文と閾値は変えない。
+        foreach (var s in new[] { simP, simQ }) foreach (int g in s.World.Coef.MilitaryGoods) s.World.Region.Markets[g].Stock = 1e5;
         var rP = simP.World.Region;
         var priceP = rP.Markets.Select(m => m.Price).ToArray();
         EconomyStep.Run(rP, simP.World.Coef, 1.0, null, simP.World);

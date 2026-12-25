@@ -232,7 +232,7 @@ public class MerchantBillTests
         for (int i = 0; i < a.Length; i++) Is(a[i], b[i], $"層 {i} の人数（純資産は同じ）", 1e-9);
     }
 
-    private static double ArtisanIn(double workerSav, double workerDebt)
+    private static double MerchantIn(double workerSav, double workerDebt)
     {
         // 商人だけが 1 人あたり貯蓄 100・借り 83（純 17）。ほかの層は 17。小営業の入口の外の道は止める
         var (w, r) = Society(r =>
@@ -245,16 +245,16 @@ public class MerchantBillTests
         c.UpperFallRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         c.PettyEntryRatePerQuarter = new RatePerQuarter(0.1);
         Meritocracy.Step(w, c);
-        return r.Pops[r.ArtisanPopIndex].Size - 10;
+        return r.Pops[r.MerchantPopIndex].Size - 10;
     }
 
     [Fact]
     public void G5_州の平均は商人の次の返しの分を数えない()
-        => Assert.True(ArtisanIn(18, 0) > 0.1, "1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている");
+        => Assert.True(MerchantIn(18, 0) > 0.1, "1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている");
 
     [Fact]
     public void G5_労働者の借りた分は元手に数えない()
-        => Assert.Equal(0.0, ArtisanIn(100, 90));   // 純 10 ＜ 平均
+        => Assert.Equal(0.0, MerchantIn(100, 90));   // 純 10 ＜ 平均
 
     [Fact]
     public void G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ()

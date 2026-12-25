@@ -34,7 +34,7 @@ public sealed partial class Coefficients
     public RatePerQuarter JobSearchRatePerQuarter = new(0.025);         // 同階級のもっともマシな職へ資格（識字×近代エリートの就学）の按分で転職し、駄目なら1段下の最良職へ降格
     public double JobPoolTemperature = 0.15;   // MigrationTemperature と同じ値
     // --- 社会移動リアリティ監査 2026-08-15（docs/202608/20260815_社会移動リアリティ監査_部分完了.md・点火状況は各行参照・点火は1本1バッチのA/B）---
-    public RatePerQuarter PettyEntryRatePerQuarter = new(0.02);             // >0でプールJobGate(職人)にも同じ元手ゲート＝「無一文の失業者が工房主」の非一貫を閉鎖
+    public RatePerQuarter PettyEntryRatePerQuarter = new(0.02);             // 工場労働者→商人の入り（元手の条件つき）。職人の入りは中流の出と同じ率＝Meritocracy.ArtisanEntry
     public double JobSearchUsesEma = 0.02;           // プール流入の駆動を瞬間UでなくU多年EMAへ＝循環失業は滞留して闘争度になり（Politics既存）、慢性失業だけが職業転換を駆動（手織工の遅さと恐慌の怒りが同じ係数から分岐）
     // --- 作者裁定2026-08-16（同監査 rank7/8/12・点火状況は各行参照・実装は Meritocracy.cs・点火は1本1バッチのA/B）---
     public double FallAnchorReform = 0.3;   // 崖の直下を避ける値（崖は 0.4 と 0.5 の間）

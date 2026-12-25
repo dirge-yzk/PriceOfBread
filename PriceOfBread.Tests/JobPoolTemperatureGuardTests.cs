@@ -78,7 +78,7 @@ public class JobPoolTemperatureGuardTests
             work!.EarnedPerMonth = work.LastEarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));
             s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0.0);
             double flow = 0.1 * s.Size, f0 = farm.Size;
-            object[] args = [r, world, 1.0, s, 0, flow, 1.0, 1.0, c, 0.0, true];
+            object[] args = [r, world, s, 0, flow, 1.0, 1.0, c, 0.0, true];
             RouteViaPoolM.Invoke(null, args);
             double perHead = Military.WorkingAdults(s) / s.Size;
             return (farm.Size - f0, flow, 1.2 * perHead, 1.0 * perHead);

@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(1014) 線 c94pe：旗 ColonyPettyEntryEmptyTarget（小営業の入口 ①* で空の商人の行き先を飛ばさない）の器の番人。事前登録 measurements/m1014_20261110_prereg_pe.txt [7] の T1〜T4。
 /// 期待は手で置く（エンジンの関数は期待に使わない）：錠 B の開閉は計器 <see cref="Instruments.MerchLocks"/> で先に確かめ、Step の後の頭数を手の数と比べる。
-/// 突然変異（使い捨ての木・measurements/m1014_20261110/mut_*.txt）：M1 旗を読まない・M2 空の行き先の魅力を 0・M3 率の上限を外す・M4 錠 B も外す・M5 :132 も外す・M6 職人の空の行き先も開く。</summary>
+/// 突然変異（使い捨ての木・measurements/m1014_20261110/mut_*.txt）：M1 旗を読まない・M2 空の行き先の魅力を 0・M3 率の上限を外す・M4 錠 B も外す・M5 :132 も外す。</summary>
 [Collection("Instruments")]
 public class ColonyPettyEntryTests
 {
@@ -33,7 +33,7 @@ public class ColonyPettyEntryTests
         r.Pops[r.MeritToIndex].Size = meritToSize;
         r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
         r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
-        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
+        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(artisanSize > 0 ? 100 : 0);   // 0 人の職人は誰も稼いでいない
         r.Pops[r.MeritToIndex].EarnedPerMonth = r.Pops[r.MeritToIndex].LastEarnedPerMonth = new MoneyPerMonth(1000);
         w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate);
         return (w, r);
@@ -77,21 +77,21 @@ public class ColonyPettyEntryTests
         Assert.True(gain >= 0.25 * Rate * worker0, $"入りが率の上限より桁で小さい：{gain} < {0.25 * Rate * worker0}");
     }
 
-    /// <summary>T4：旗 1 でも、空の職人の行き先と空の専門職（① の行き先）は旗 0 と同じ頭数（持ち場の外へ広げない）。対照：同じ盤面で商人は旗 1 でだけ入る。</summary>
+    /// <summary>T4：空の専門職（① の行き先）は開かない（持ち場の外へ広げない）。空の職人は 1 人目からだけ開く（元手の条件なし＝<see cref="ArtisanEntryTests"/>）＝商人のように工場労働者の人数では入らない。対照：同じ盤面で商人は入る。</summary>
     [Fact]
-    public void 旗1でも職人と専門職の空の行き先は開かない()
+    public void 専門職の空の行き先は開かず職人は1人目からだけ開く()
     {
         double Art(out double merit, out double merch)
         {
             var (w, r) = Craft(0, 400, artisanSize: 0, meritToSize: 0);
             Assert.True(Instruments.MerchLocks(r, Rate).LockBOpen, "錠 B が開いていない（盤面の前提が崩れた）");
+            foreach (var x in w.Regions) if (!ReferenceEquals(x, r) && x.ArtisanPopIndex >= 0) { var a = x.Pops[x.ArtisanPopIndex]; a.LastEarnedPerMonth = new MoneyPerMonth(20 * a.Size); }   // 国の職人の平均＝1 人 20（商人と同じ魅力）
             Meritocracy.Step(w, w.Coef);
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;
         }
-        // (1521) 旗は焼き込んだ＝旗 0 の世界の頭数（盤面で置いた 0 のまま）を手の数 0 で名乗る。
         double a1 = Art(out double m1, out double c1);
-        Assert.Equal(0.0, a1);
+        Assert.InRange(a1, 1e-9, 0.01);   // 千人の単位＝10 人まで。工場労働者 10（千人）の 2% なら 0.2
         Assert.Equal(0.0, m1);
         Assert.True(c1 > 1e-6, $"対照が効かない（商人に入りが無い）：{c1}");
     }
