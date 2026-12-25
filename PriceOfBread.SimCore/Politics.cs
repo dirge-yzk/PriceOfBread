@@ -301,7 +301,25 @@ public static class Politics
         return (hope, conscSum, sizeSum);
     }
 
-    internal static void Transition(World w, Coefficients c, double reformist, double radical, double coerce, bool eroding)
+    /// <summary>(2280) c354pm 政変の門が比べる値の読むだけの 1 組＝行き先の政体（今の政体の座標の寄せ・系統の実績・ブルジョワ独裁への足しを入れた支持の最大）・今と最良の支持・
+    /// 行き先が今と違い慣性を超えたか（<see cref="Passes"/>）・超えた時だけ、離反した兵の分を保持の側から挑戦の側へ移した後の挑戦と保持。超えない時の <see cref="Challenge"/> と <see cref="Coerce"/> は移す前の値。</summary>
+    internal readonly struct CoupRead
+    {
+        public Polity Attractor { get; init; }
+        public double Best { get; init; }
+        public double Cur { get; init; }
+        public bool Passes { get; init; }
+        public double Challenge { get; init; }
+        public double Coerce { get; init; }
+        public double HoldA { get; init; }
+        public double SCurS { get; init; }
+        public double SAttS { get; init; }
+        public double SoldierW { get; init; }
+    }
+
+    /// <summary>(2280) c354pm Transition の前半（行き先の選びと離反の移し）を読むだけの関数へ括り出した物。足し算と掛け算の順は元のまま。状態は変えない・計器も呼ばない
+    /// （CoupGate を呼ぶ時と条件は Transition の側）。<paramref name="supports"/> が <see cref="Ideologies.Polities"/> の数以上の長さなら、政体ごとの最後の支持を並びの順に書く（画面のホバー）。</summary>
+    internal static CoupRead ReadCoup(World w, Coefficients c, double reformist, double radical, double coerce, Span<double> supports = default)
     {
         double challenge = reformist + radical;
         var agg = Ideologies.National(w);
@@ -313,6 +331,7 @@ public static class Politics
             bourgeoisCoup = c.BourgeoisCoupWeight * modernPower * AvgMassMilitancy(w);
         }
         Polity attractor = w.Polity; double best = double.NegativeInfinity, cur = 0;
+        bool fill = supports.Length >= Ideologies.Polities.Length; int k = 0;
         foreach (var pol in Ideologies.Polities)
         {
             double s = Ideologies.SupportAt(agg, pol == w.Polity ? curCoord : Ideologies.BasePolityCoord(pol), c.IdeologyAffinitySlope);
@@ -321,13 +340,24 @@ public static class Politics
                 s *= Math.Max(0.05, 1.0 + c.RegimeTrackRecordWeight * w.RegimeTrackRecord[CrownParliament.RegimeFamily(pol)]);
             if (pol == w.Polity) cur = s;
             if (s > best) { best = s; attractor = pol; }
+            if (fill) supports[k++] = s;
         }
-        if (attractor == w.Polity || best - cur <= c.PolityInertia * w.Legitimacy) return;
-        {
-            double holdA = SoldierHoldShare(w, c, curCoord, attractor, out double sCurS, out double sAttS, out double soldierW);
-            if (Instruments.On) Instruments.CoupGate(w, attractor, sCurS, sAttS, holdA, soldierW, coerce, challenge);
-            challenge += coerce * (1.0 - holdA); coerce *= holdA;
-        }
+        if (attractor == w.Polity || best - cur <= c.PolityInertia * w.Legitimacy)
+            return new CoupRead { Attractor = attractor, Best = best, Cur = cur, Passes = false, Challenge = challenge, Coerce = coerce, HoldA = 1.0 };
+        double holdA = SoldierHoldShare(w, c, curCoord, attractor, out double sCurS, out double sAttS, out double soldierW);
+        double challengeAfter = challenge;
+        challengeAfter += coerce * (1.0 - holdA);
+        return new CoupRead { Attractor = attractor, Best = best, Cur = cur, Passes = true, Challenge = challengeAfter, Coerce = coerce * holdA, HoldA = holdA, SCurS = sCurS, SAttS = sAttS, SoldierW = soldierW };
+    }
+
+    internal static void Transition(World w, Coefficients c, double reformist, double radical, double coerce, bool eroding)
+    {
+        double challenge = reformist + radical;
+        var read = ReadCoup(w, c, reformist, radical, coerce);
+        if (!read.Passes) return;
+        Polity attractor = read.Attractor;
+        if (Instruments.On) Instruments.CoupGate(w, attractor, read.SCurS, read.SAttS, read.HoldA, read.SoldierW, coerce, challenge);
+        challenge = read.Challenge; coerce = read.Coerce;
         double anticipation = c.ReformAnticipationWeight > 0
             ? c.ReformAnticipationWeight * PoliticalQuantities.ChallengeRatio(challenge, coerce)
             : 0;

@@ -124,28 +124,25 @@ public partial class GameViewModel
         get
         {
             if (!_player.PoliticsEnabled) return "—";
-            var agg = Ideologies.National(_player);
-            Polity best = _player.Polity; double bestS = double.NegativeInfinity;
-            foreach (var pol in Ideologies.Polities)
-            {
-                double sup = Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(pol), _player.Coef.IdeologyAffinitySlope);
-                if (sup > bestS) { bestS = sup; best = pol; }
-            }
             // ★2026-08-09作者フィードバック：「現政体が最有力」という自明な言い回しをやめ、**素直に政体名を出す**。
             //   一致/不一致はホバー（PolityAttractorTip の「◀ 現政体」）で読める＝行は望まれている政体の名前だけを持つ。
-            return PolityRegimeJa(best);
+            //   (2280) c354pm 行き先は本体 Politics.Transition と同じ読むだけの関数 Politics.ReadCoup（今の政体の座標の寄せ・実績の倍・ブルジョワ独裁への足しを含む）。
+            return PolityRegimeJa(ReadCoupNow().Attractor);
         }
     }
-    // 政体支持ベクトル（革命の方向・2026-07-15）：各政体の支持度を降順で。現政体に印。PolityAttractorText のホバーに出す（捨てていた計算値を露出＝ほぼ追加計算なし）。
+    /// <summary>(2280) c354pm 本体の政変の門と同じ読むだけの関数（挑戦＝今期保存の改革派＋急進派・保持＝実効の治安維持力）。画面の政変圧力・色・ホバー・望まれている政体が 1 本で読む。</summary>
+    private Politics.CoupRead ReadCoupNow(Span<double> supports = default)
+        => Politics.ReadCoup(_player, _player.Coef, _player.ReformistPower, _player.RadicalPower, PoliticalQuantities.EffectiveCoerce(_player, _player.Coef), supports);
+    // 政体支持ベクトル（革命の方向・2026-07-15）：各政体の支持度を降順で。現政体に印。PolityAttractorText のホバーに出す（本体の門と同じ支持の値＝ReadCoup の出力を並べるだけ）。
     public string PolityAttractorTip
     {
         get
         {
             if (!_player.PoliticsEnabled) return "";
-            var agg = Ideologies.National(_player);
+            var sup = new double[Ideologies.Polities.Length];
+            ReadCoupNow(sup);
             var list = new List<(Polity Pol, double Sup)>();
-            foreach (var pol in Ideologies.Polities)
-                list.Add((pol, Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(pol), _player.Coef.IdeologyAffinitySlope)));
+            for (int k = 0; k < sup.Length; k++) list.Add((Ideologies.Polities[k], sup[k]));
             var current = PowerAffinity.PolityFromShares(_player);
             return string.Join("\n", list.OrderByDescending(x => x.Sup)
                 .Select(x => $"{PolityRegimeJa(x.Pol)}　{Fmt.Share(x.Sup)}{(x.Pol == current ? "　◀ 現政体" : "")}"));
@@ -153,14 +150,19 @@ public partial class GameViewModel
     }
     // 反体制派の戦力比の内訳（実値＝エンジンの勢力値）：改革派＋急進派 対 治安維持力。ChallengeText のホバー。
     // 語は国内勢力の StrengthTip（勢力の強さ／治安維持力／義勇兵）に揃える＝同じ量を2つの名前で呼ばない。
+    // (2280) c354pm 行き先が今と違い慣性を超える時は、離反した兵の分（保持の側から挑戦の側へ移る分）も出す＝比の分子と分母の内訳が全部並ぶ。
     public string ChallengeTip
     {
         get
         {
             double reform = _player.ReformistPower, radical = _player.RadicalPower;
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
-            double sum = reform + radical + coerce;
-            return sum <= 1e-9 ? "" : $"改革派 {reform:F1}\n急進派 {radical:F1}\n治安維持力 {coerce:F1}";
+            var read = ReadCoupNow();
+            double coerceRaw = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
+            double sum = reform + radical + coerceRaw;
+            if (sum <= 1e-9) return "";
+            string tip = $"改革派 {reform:F1}\n急進派 {radical:F1}";
+            if (read.Passes) tip += $"\n離反した兵 {coerceRaw - read.Coerce:F1}";
+            return tip + $"\n治安維持力 {read.Coerce:F1}";
         }
     }
     // 自国の国力スコア4分解（勝利条件の可視化・2026-07-15）：軍事/生産の豊かさ/金融/技術＋首位との差。国名/地位のホバーに出す（順位だけでは何を伸ばせば良いか読めない）。
@@ -174,10 +176,10 @@ public partial class GameViewModel
     {
         get
         {
-            double challenge = _player.ReformistPower + _player.RadicalPower;
+            var read = ReadCoupNow();   // (2280) c354pm 本体の政変の門が比べる値（離反を移した後）
+            double challenge = read.Challenge;
             if (!(challenge > 0)) return "0%";   // ★否定形＝NaN も弾く（有限値では challenge <= 0 と厳密同値）
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
-            return (challenge / Math.Max(1.0, coerce)).ToString("P0");
+            return (challenge / Math.Max(1.0, read.Coerce)).ToString("P0");
         }
     }
     // 分離リスクの表示は撤去（★2026-08-16 作者裁定＝国内勢力の一覧が同じことを行ごとに出す）。プロパティ・通知とも削除済み。
@@ -186,9 +188,8 @@ public partial class GameViewModel
     {
         get
         {
-            double challenge = _player.ReformistPower + _player.RadicalPower;
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);
-            return challenge > Math.Max(1.0, coerce) ? FactionStrengthDanger : FactionStrengthCalm;
+            var read = ReadCoupNow();
+            return read.Challenge > Math.Max(1.0, read.Coerce) ? FactionStrengthDanger : FactionStrengthCalm;
         }
     }
     // 移民の収支はヘッダーの人口 Stat へ統合（POPタブから移動・専用プロパティ撤去2026-07-12）。
