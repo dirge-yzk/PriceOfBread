@@ -72,8 +72,8 @@ public static class Colonial
             payer.EarnedPerMonth -= new MoneyPerMonth(moved); if (ins) Instruments.AbsRentMoved(w, r, a > 0 ? moved : -moved);   // (2010) 実際に移った額
             if (a > 0 && !gone)
             {
-                double land = Math.Min(moved, Math.Max(0, local.LandRentPerMonth.Value));
-                local.LandRentPerMonth -= new MoneyPerMonth(land); owner.LandRentPerMonth += new MoneyPerMonth(land);
+                var land = new MoneyPerMonth(moved); if (land > local.LandRentPerMonth) land = local.LandRentPerMonth > default(MoneyPerMonth) ? local.LandRentPerMonth : default;
+                local.LandRentPerMonth -= land; owner.LandRentPerMonth += land;
             }
         }
     }

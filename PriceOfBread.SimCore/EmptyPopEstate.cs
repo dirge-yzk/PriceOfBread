@@ -25,10 +25,10 @@ internal static class EmptyPopEstate
                 if (s > 0) { (payers ??= new List<Pop>()).Add(p); (held ??= new List<double>()).Add(s); sum += s; }
                 bonds += p.BondHoldings;
             }
-            if (payers is null && !(bonds.Value > 0)) continue;
+            if (payers is null && !(bonds > default(MoneyStock))) continue;
             double live = Living(r);
             if (!(live > 1e-9)) continue;
-            if (bonds.Value > 0)
+            if (bonds > default(MoneyStock))
             {
                 foreach (var p in r.Pops) if (!Lives(p)) p.BondHoldings = default;
                 double cum = 0; MoneyStock prev = default;
@@ -59,7 +59,7 @@ internal static class EmptyPopEstate
         double live = Living(r);
         if (!(live > 1e-9)) return;
         double cover = w is not null && absNet is not null && Colonial.AbsenteeOwner(w, r) is { } ab ? Math.Max(0, ab.Savings.Value) : 0;
-        double earned = 0, land = 0, basis = 0, industrial = 0;
+        MoneyPerMonth earned = default, land = default, basis = default, industrial = default;
         for (int k = 0; k < r.Pops.Count; k++)
         {
             var p = r.Pops[k];
@@ -67,20 +67,21 @@ internal static class EmptyPopEstate
             if (net < 0) { keep = -Math.Min(-net, cover); cover += keep; }
             if (Lives(p)) continue;
             if (absNet is not null && k < absNet.Length) absNet[k] = keep;
-            double keepLand = absLand is not null && k < absLand.Length ? Math.Min(absLand[k], p.LandRentPerMonth.Value) : 0;
-            earned += p.EarnedPerMonth.Value - keep; p.EarnedPerMonth = new MoneyPerMonth(keep);
-            land += p.LandRentPerMonth.Value - keepLand; p.LandRentPerMonth = new MoneyPerMonth(keepLand);
-            basis += p.LandTaxBasisAdjPerMonth.Value; p.LandTaxBasisAdjPerMonth = default;
-            industrial += p.IndustrialRentPerMonth.Value; p.IndustrialRentPerMonth = default;
+            MoneyPerMonth stay = new(keep), stayLand = new(absLand is not null && k < absLand.Length ? absLand[k] : 0);
+            if (stayLand > p.LandRentPerMonth) stayLand = p.LandRentPerMonth;
+            earned += p.EarnedPerMonth - stay; p.EarnedPerMonth = stay;
+            land += p.LandRentPerMonth - stayLand; p.LandRentPerMonth = stayLand;
+            basis += p.LandTaxBasisAdjPerMonth; p.LandTaxBasisAdjPerMonth = default;
+            industrial += p.IndustrialRentPerMonth; p.IndustrialRentPerMonth = default;
         }
-        if (earned == 0 && land == 0 && basis == 0 && industrial == 0) return;
+        if (earned == default && land == default && basis == default && industrial == default) return;
         double cum = 0, prev = 0;   // 人数の累計の割合の差で配る＝配り切る（Pop.Distribute と同じ形）
         foreach (var p in r.Pops)
         {
             if (!Lives(p)) continue;
             cum += p.Size; double upTo = cum / live, f = upTo - prev; prev = upTo;
-            p.EarnedPerMonth += new MoneyPerMonth(earned * f); p.LandRentPerMonth += new MoneyPerMonth(land * f);
-            p.LandTaxBasisAdjPerMonth += new MoneyPerMonth(basis * f); p.IndustrialRentPerMonth += new MoneyPerMonth(industrial * f);
+            p.EarnedPerMonth += earned * f; p.LandRentPerMonth += land * f;
+            p.LandTaxBasisAdjPerMonth += basis * f; p.IndustrialRentPerMonth += industrial * f;
         }
     }
 
