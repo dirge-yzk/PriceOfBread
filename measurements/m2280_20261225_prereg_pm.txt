@@ -1,0 +1,32 @@
+事前登録 (2280) c354pm 恒等〈画面の政治と軍が本体と同じ式を読む〉（基線 m2276・木 57cd9fc53）
+作業木 D:/PoB_work/wt_c354pm・枝 c354pm・作業フォルダ measurements/m2280_20261225/（記録のみ）。画面は起動しない・撮影しない（画面は未確認）。
+
+[1] 形：恒等。世界の表の差の予言 0（合流の腕 Z）。
+  項目（1 項目 1 コミット）：
+   ① B125・B199 兵の目標（画面の SoldierTargetNow と Header の総動員時の兵数）を Military の読むだけの口 1 本（WarSeatTotal）へ。UniversalConscriptionFactor を係数ごと消す。
+   ② B127・B128 Politics.Transition の行き先の選びと離反の移しを読むだけの関数 ReadCoup へ括り出し、Transition と画面（望まれている政体・ホバー・政変圧力・色）が読む。
+   ③ B126 反乱勢力の戦力比の分母を Politics.LocalizedHold へ（ホバーも同じ値）。
+   ④ 王権の圧力の行へ議会統制力を掛ける（CrownParliament は変えない）。
+   ⑤ B85・B86 読み手 0 の欄を消す。
+   ⑥ B96 マニュアルの消えた規則を直す。
+  予言：世界の表の差 0。変わる表＝計器のうち〔呼んだ行を鍵に持つ〕Politics.cs と Military.cs の行がずれる物の鍵（腕 Z の既知の揺れ）。1783 年フランスの戦時の画面の目標 571.0→194.4 千人は文書の測り（前の木・推測を含む）。
+  足す順・a*b/c・1−(1−x) の形を変えない。Transition の式（s += bourgeoisCoup → s *= Max(0.05,…)・challenge += coerce*(1−holdA)・coerce *= holdA）は同じ順で写す。
+  計器 CoupGate を呼ぶ時と条件（行き先が今と違い、慣性を超えた時だけ）は Transition 側に残し、画面は呼ばない。RevolutionPressure は触らない。
+  変わる箇所の列挙：画面だけ（SimCore の結果は変えない）。本体で値が変わり得る所は無い（Transition の早期 return の前に SoldierHoldShare を呼ばない＝呼ぶ順も同じ）。
+
+[2] 消す物と残す物
+  消す：UniversalConscriptionFactor（Coefficients.p08_audit_soldiers.cs:62）＝読み手は App の 2 か所だけ（git grep 済み：SimCore の読み手 0・POB_COEF の名・SaveGame の欄・Runner・scripts〔paper_rc.py と build_tsv.py は注と台本の文字だけ〕に読み手無し）。名簿 RetiredNameRosterTests に足す。
+  消す（読み手 0・.axaml にも .cs にも読みが無い。git grep 済み）：FactoryTip（Production.cs:576 の書きと :921 の欄）、LegitTip・BudgetTip・CommandTip・PcDeltaText・PcDeltaTip・PcDeltaBrush・ArmyLoyaltyTip・ArmyPowerTip・ArmyIdealTip、ShareTip、それだけを支える _pcFrom・_pcDeltaKnown・_pcPrev・_pcGrantPrev・_pcGrantInQuarter・_pcQuarterStamp、LegitimacySplitText・BudgetPowerText・CommandPowerText、ParliamentControlTip（RightsPage.axaml:151 の Note が読むので残す＝要確認）。
+  残す：ExplainTerms・ExplainLedger（読み手在り）、BudgetLawName・CommandLawName・ArmyHoldsCommand・ArmyLoyaltyText・ArmyPowerText（RightsPage.axaml が読む）。
+  PowerShifts：.axaml にも読む .cs にも読み手 0（書きと Clear だけ）。しかし指示は〈議会統制力の経路の行は残す〉かつ王権の圧力の行を直す＝指示が矛盾。〈AI の推奨・確認待ち〉として PowerShifts は残し、番人の許しの表に理由つきで 1 行置く（消すかは次の回の判断）。
+  他の線との重なり：Politics.cs・Military.cs は sd（Simulation・Diplomacy 等）と ck の枝と別のファイル。Military.cs は sd が触る可能性があるので、末尾に口を 1 本足すだけにする。
+
+[3] 足す試験（新しいファイル。Tests.Ui は GameViewModel を作れる）と突然変異・件数の予言
+  PriceOfBread.Tests/WarSeatTotalTests.cs：器が小さい交戦国で口の和＝手で組んだ州の目標の和／器が大きい国で割合×母数の和／皆兵と選抜で同じ（倍率が無い）。突然変異＝器の頭打ちを外す・2.5 倍を戻す→赤。
+  PriceOfBread.Tests/CoupReadTests.cs：離反が 0 でない盤で ReadCoup の比＝Transition が比べる比（Transition の結果を観察して突き合わせる）／離反 0 では前と同じ／共和制で参政権が広い盤で行き先＝Transition の行き先。突然変異＝離反の移しを外す・実績の倍を外す・今の政体の座標の寄せを外す→赤。
+  PriceOfBread.Tests.Ui/ScreenPoliticsMilitaryTests.cs：画面の ChallengeText・PolityAttractorText・PolityMobilizationText が口と一致／人口 1 割の州の勢力の比＝本体の門の比・州 1 つで前と同じ／議会統制力 0.2 と 0.8 の王権の圧力の行＝CrownParliament の実際の動き。突然変異＝国全体の保持で割る・議会統制力を掛けない→赤。
+  PriceOfBread.Tests.Ui/ScreenDeadFieldGuardTests.cs：画面の公開の欄で読み手の無い物を赤にする番人（件数の予言：今の木で 11 件＋PowerShifts の許し 1 件が赤→消した後 0）。マニュアルに消えた語が無い（18ヶ月・行政力 0.75・平均満足度 65%・8 四半期）。
+  書き換える既存の試験：ConscriptFracOfTests.cs:51（SoldierTargetNow のソースを読む番人→新しい口を読む形）、RetiredNameRosterTests（名簿へ 1 行）。
+
+[4] 合流の腕 Z に渡す宣言：世界の表の差 0。鍵が動く計器の表＝Politics.cs と Military.cs の行を鍵に持つ計器（腕 Z の既知の揺れ）。ident.sh の旗：宣言は空（旗なし）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。線は ident も腕 B も回さない。フルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。
