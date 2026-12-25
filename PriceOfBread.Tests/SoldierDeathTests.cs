@@ -100,6 +100,7 @@ public class SoldierDeathTests
         Assert.True(System.Math.Abs((w.TotalPopulation - pop0) - (w.PopulationDelta - delta0)) <= 1e-9 * pop0, "人口の台帳が閉じない");
     }
 
+    /// <summary>2026-12-25（台帳 A179・挙動の変更の宣言）：兵の層の減りの期待を〈相続税だけ〉から〈死者の分の全部〉へ。残りは募集元へ渡る（SoldierEstateTests）。</summary>
     [Fact]
     public void 相続税は死んだ兵の貯蓄にも同じ式で掛かる()
     {
@@ -114,7 +115,7 @@ public class SoldierDeathTests
         Month(sim);
         double dead = s0 - s.Size, paid = sav0 - s.Savings.Value;
         Assert.True(dead > 0, "兵が死なない");
-        Assert.True(System.Math.Abs(paid - 0.06 * Per * dead) <= 1e-9 * sav0, $"兵の層の払い {paid:R} が 率×1 人の貯蓄×死者 {0.06 * Per * dead:R} と違う");
+        Assert.True(System.Math.Abs(paid - Per * dead) <= 1e-9 * sav0, $"兵の層の貯蓄の減り {paid:R} が 1 人の貯蓄×死者 {Per * dead:R} と違う");
         double all = 0.06 * Per * (mil0 - SoldierSize(w));
         Assert.True(System.Math.Abs((w.Treasury.Value - tre0) - all) <= 1e-9 * System.Math.Max(1.0, Per * mil0), $"国庫の増え {w.Treasury.Value - tre0:R} が兵の請求の和 {all:R} と違う");
         Assert.True(all0 > mil0, "対照：兵のほかの層が居る");
