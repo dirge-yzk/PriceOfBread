@@ -37,6 +37,15 @@ public static class Metrics
     private const double PriceCeilRefFrac = 19.9;
     private const double PriceMovedThreshold = 0.05;
 
+    /// <summary>(2275) B144 その財の需要（直近の月）の最大＝全ての国の全ての州で取る（首都の 1 州だけを見ると、首都の外の工場だけが買う財を死蔵と数える）。</summary>
+    public static double MaxRegionDemand(MultiNationSim sim, int goodId)
+    {
+        double maxD = 0;
+        foreach (var n in sim.Nations)
+            foreach (var r in n.World.Regions) { var mk = r.Markets; if (goodId < mk.Length) maxD = Math.Max(maxD, mk[goodId].LastDemand); }
+        return maxD;
+    }
+
     public static SimMetrics Compute(MultiNationSim sim)
     {
         var nations = new List<NationMetrics>();
@@ -71,8 +80,7 @@ public static class Metrics
         {
             if (g.IsColonial) continue;
             if (g.Id < unavailable.Length && unavailable[g.Id]) continue;
-            double maxD = 0;
-            foreach (var n in sim.Nations) { var mk = n.World.Region.Markets; if (g.Id < mk.Length) maxD = Math.Max(maxD, mk[g.Id].LastDemand); }
+            double maxD = MaxRegionDemand(sim, g.Id);
             if (maxD < 0.5) { deadEnd++; deadEndNames.Add($"{g.Id}:{g.Name}"); }
         }
         double indMax = 0, indMin = double.MaxValue;
