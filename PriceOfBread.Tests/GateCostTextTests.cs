@@ -21,6 +21,13 @@ public class GateCostTextTests
 
     // ---- 試験 1（段の法の文の表）は PlayTextTests.門の1行は通る_在庫不足_その他の理由を言い分ける ----
 
+    /// <summary>(2285) 手で書いた×100 の字：整数（四捨五入）・0 より大きいのに 0 になる額だけ切り上げの小数 2 桁。</summary>
+    private static string Cents(double v)
+    {
+        string whole = (v * 100).ToString("F0");
+        return v > 0 && whole == "0" ? (Math.Ceiling(Math.Round(v * 10000, 9)) / 100).ToString("F2") : whole;
+    }
+
     // ---- 試験 2：段の法の予告と施行の一致 ----
     [Fact]
     public void 段の法の予告の2つの数は施行の後の使った量と今期の請求の増分と同じ()
@@ -40,7 +47,7 @@ public class GateCostTextTests
         Government.Step(w, c);
         Assert.NotEqual(before, PolicyPoliticsTests.LawLevel(w, axis));
         double spent = w.MandateSpent, billed = w.MandateSpentNew;
-        Assert.Equal($"制定:可能（政治資本消費:{Math.Min(q.Total, stock0) * 100:F0}　正統性 −{q.Total * 100:F0}）", line);
+        Assert.Equal($"制定:可能（政治資本消費:{Cents(Math.Min(q.Total, stock0))}　正統性 −{Cents(q.Total)}）", line);   // (2285) ×100 が 0.5 未満の正の額は小数 2 桁（旧は F0 で 0 と出た）
         Assert.Equal(Math.Min(q.Total, stock0), spent, 12);       // 政治資本は min(N, 残り)
         Assert.Equal(q.Total, billed, 12);                        // 正統性の請求は N の全額
     }
@@ -142,6 +149,50 @@ public class GateCostTextTests
         Assert.True(found >= 2, $"テスト前提が崩れた：純支持が負の軸が {found} 本しかない");
     }
 
+    // ---- (2285) 2 段以上下げる時の床 ----
+    [Fact]
+    public void 交戦中の軍事費は3段から2段までは下がり_1段へは戦争中は軍を解散できないで止まる()
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789);
+        var w = sim.Nations[0].World; var me = w.SelfPower!; var foe = sim.Nations[1].World.SelfPower!;
+        me.PendingWar = foe; w.Mobilized = true;
+        sim.Diplomacy.ResolvePendingWar(me, true, w.Coef);
+        Assert.True(w.AtWarNow, "テスト前提が崩れた：交戦中でない");
+        w.Coef.WartimeUpkeepFloor = new Share(0.8);
+        w.SetMilitarySpending(new Share(0.75), w.NavalSpendShare);          // 3 段（0.75×4＝3）
+        w.PoliticalCapitalMax = 1; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 1;
+        // 手の数：床＝今の 0.75×0.8＝0.6 → 0.6×4＝2.4 → 四捨五入で 2 段。2 段へは下がる・1 段へは床を割る
+        Assert.True(Government.LawPrereq(w, PolicyAxis.Coercion, 2, w.Coef).Ok);
+        var low = Government.LawPrereq(w, PolicyAxis.Coercion, 1, w.Coef);
+        Assert.False(low.Ok);
+        Assert.Equal("戦争中は軍を解散できない", low.Reason);
+        Assert.NotEqual("戦争中は軍を解散できない", Government.StepInfo(w, PolicyAxis.Coercion, false, 2).Reason);   // 3→2 の一歩は床で止まらない
+        var stop = Government.StepInfo(w, PolicyAxis.Coercion, false, 1);                                         // 3→1 を一度に置いた時の行き先
+        Assert.False(stop.Ok);
+        Assert.Equal("戦争中は軍を解散できない", stop.Reason);
+    }
+
+    [Fact]
+    public void 緊縮の人頭税は2段から1段までは下がり_0段へは緊縮の下限で止まる()
+    {
+        var w = Board();
+        w.Coef.AusterityTaxHike = 0.5; w.AusterityIntensity = 0.3;
+        // 手の数：min(1, 0.3×0.5)＝0.15 ÷ 人頭税の上端 0.5＝0.3 → ×3 段＝0.9 → 切り上げて 1 段が下限
+        SetRate(w, PolicyAxis.PollTax, Government.TaxValue(PolicyAxis.PollTax, 2));
+        w.PoliticalCapitalMax = 1; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 1;
+        Assert.Equal(2, Government.TaxStage(PolicyAxis.PollTax, w.PollTax));
+        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 1, w.Coef).Ok);
+        var low = Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef);
+        Assert.False(low.Ok);
+        Assert.Equal("緊縮の下限", low.Reason);
+        Assert.NotEqual("緊縮の下限", Government.StepInfo(w, PolicyAxis.PollTax, false, 1).Reason);               // 2→1 は床で止まらない
+        var stop = Government.StepInfo(w, PolicyAxis.PollTax, false, 0);                                          // 2→0 を一度に置いた時の行き先
+        Assert.False(stop.Ok);
+        Assert.Equal("緊縮の下限", stop.Reason);
+        w.AusterityIntensity = 0;                                                                                  // 緊縮が 0 なら床は無い（0 段へ下がれる）
+        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef).Ok);
+    }
+
     [Fact]
     public void 総動員の軍事費は押す予算を掛けない_戦時の盤()
     {
@@ -206,6 +257,27 @@ public class GateCostTextTests
         Assert.Contains("計 1　", PlayText.GateLine(w, tariff));
     }
 
+    // ---- (2285) 丸めで 0 に見える額 ----
+    [Fact]
+    public void 計と正統性は0より大きい額を0と出さない_1以上の字と計0は今までどおり()
+    {
+        var w = Board();
+        w.PoliticalCapitalMax = 0.25; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 0.9;
+        // 計 0.004（×100＝0.4）：残りは足りる。min(計, 残り)＝0.004 も 0.4 の小数 2 桁
+        Assert.Equal("制定:可能（政治資本消費:0.40　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.004, 0.004, "", false)));
+        // 止まる時の計も同じ（資本の残りが 0.003 で計 0.004 は届かない）
+        w.MandateSpent = 0.25 - 0.003;
+        Assert.Equal("制定:可能（政治資本消費:0.30　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.004, 0.004, "", false)));   // min(0.004, 残り 0.003)＝0.3
+        Assert.StartsWith("制定:不可（政治資本消費:0.40　", PlayText.GateLine(w, new Government.StepQuote(false, 0.004, 0.004, Government.ReasonNoCapitalStock, false)));
+        // 率の軸：四半期の額 0.0004 → 0.04・計 0.004 → 0.40
+        Assert.Equal("制定:可能（政治資本消費:四半期に 0.04・計 0.40　正統性 −0.40）", PlayText.GateLine(w, new Government.StepQuote(true, 0.0004, 0.004, "", true)));
+        // 計 0 は今までどおり
+        Assert.Equal("制定:可能（政治資本消費:0）", PlayText.GateLine(w, new Government.StepQuote(true, 0, 0, "", false)));
+        // 計 0.11 は 11 のまま（1 以上の字は変えない）
+        w.MandateSpent = 0;
+        Assert.Equal("制定:可能（政治資本消費:11　正統性 −11）", PlayText.GateLine(w, new Government.StepQuote(true, 0.11, 0.11, "", false)));
+    }
+
     // ---- 試験 9：政治資本の文 ----
     [Fact]
     public void 政治資本の文は小数1桁_残り18点6を19と丸めない()
@@ -235,6 +307,16 @@ public class GateCostTextTests
     [InlineData(60, 0.2, 40, 60)]       // 枠が給与に届かない＝給与だけ
     public void 軍事費の予測は給与_陸_海_幹部の和(double envelope, double sea, double cadre, double expected)
         => Assert.Equal(expected, Military.MonthlyClaimForecast(envelope, 100, sea, 50, 30, cadre), 9);
+
+    [Theory]
+    [InlineData(1e7, 0.3, 210)]    // 枠 1000 万≫請求：給与 100＋陸 70＋海 25＋幹部 15＝210（枠の全額でない）
+    [InlineData(5e4, 0.0, 185)]    // 海の割合 0・海の必要 25 でも陸だけに回る：給与 100＋陸 70＋海 0＋幹部 15
+    public void 軍事費の予測は枠が請求よりずっと大きい盤で請求の和になる(double envelope, double sea, double expected)
+    {
+        double f = Military.MonthlyClaimForecast(envelope, 100, sea, 70, 25, 15);
+        Assert.Equal(expected, f, 9);
+        Assert.True(f < envelope / 100, "テスト前提が崩れた：枠が請求よりずっと大きくない");
+    }
 
     [Fact]
     public void 陸の余りは海へ回らない_陸と海を足してから切らない()

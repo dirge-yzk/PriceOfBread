@@ -72,7 +72,7 @@ public sealed partial class LawRowVM : ObservableObject
     /// <summary>目標に置けるか（前提法DAG・後退不能だけで止まる。賛成不足と政治資本の不足は置けて、施行の門が通るまで動かない）。式は <see cref="StageGate"/> の 1 本。</summary>
     public bool CanPlace(int level) => StageGate.CanPlace(_w, _axis, level, CurrentLevel);
 
-    /// <summary>段ボタンのホバー文。1行目=「法律名:段階名」、2行目=「現在の段階」／「制定:可能（政治資本消費:n）」／「制定:不可（…）」、以降=勢力の賛否。軸の無い行は null。本文は <see cref="StageGate.Hint"/> の 1 本。</summary>
+    /// <summary>段ボタンのホバー文。1行目=「法律名:段階名」、2行目=「現在の段階」／次の一歩の 1 行（「制定:可能（政治資本消費:n　正統性 −m）」／「制定:不可（…）」・率の軸は「四半期に 額・計 n」・文は <see cref="PlayText.GateLine"/> の 1 本。前提で止まる時は「制定：不可」と理由）、以降=勢力の賛否。軸の無い行は null。本文は <see cref="StageGate.Hint"/> の 1 本。</summary>
     public string? StageHint(int level) => StageGate.Hint(_w, _axis, Title, _labels, _levelBase, level, CurrentLevel);
 
     /// <summary>段階ボタンのクリック＝目標をその段へ置く（施行は次tick以降、政治ゲート越しに1段ずつ進む）。</summary>
