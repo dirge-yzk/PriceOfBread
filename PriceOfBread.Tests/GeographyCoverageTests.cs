@@ -97,6 +97,34 @@ public class GeographyCoverageTests
             }
     }
 
+    /// <summary>州・植民地・標的の全ての地点で、places.json の座標（地図・海の距離・気候）と landmass.json の座標（陸路の網・沿岸の札）が同じ場所を指す（B46）。
+    /// 旧は国の州だけを見ていたので、植民地の 6 地点が 235〜761 km 食い違い、海岸に立つ 3 州が港でない扱いだった。
+    /// 名指しの 1 件（内陸ベンガル＝座標がカルカッタ）は、座標を内陸へ移す直しを別に測る。直したらここから消す（残すと赤）。</summary>
+    [Fact]
+    public void 全ての地点の座標が陸塊テーブルと食い違わない()
+    {
+        string[] known = ["内陸ベンガル"];
+        var apart = new List<string>(); int n = 0;
+        foreach (var pl in Places.All)
+        {
+            if (!Landmass.IsRegistered(pl.Name)) continue;
+            var (mlat, mlon) = Landmass.CoordOf(pl.Name); n++;
+            if (!(Geo.DistanceKm(pl.Lat, pl.Lon, mlat, mlon) < 100.0)) apart.Add(pl.Name);
+        }
+        Assert.True(n > 300, $"比べた地点が少なすぎる（{n}）");
+        Assert.Equal(known, apart);
+    }
+
+    /// <summary>海岸の港町の座標を持つ植民地は港（ベラクルス・タンピコ・カルタヘナ）。内陸の植民地（ボゴタ・エルパソ）は港でない。</summary>
+    [Theory]
+    [InlineData("中央メキシコ", true)]
+    [InlineData("ヌエバ・エスパーニャ銀地帯", true)]
+    [InlineData("ヌエバ・グラナダ", true)]
+    [InlineData("ボゴタ", false)]
+    [InlineData("エルパソ", false)]
+    [InlineData("南アフリカ", false)]
+    public void 海岸の植民地は港で内陸の植民地は港でない(string name, bool port) => Assert.Equal(port, Landmass.CoastalOf(name, fallback: !port));
+
     /// <summary>★重複地点の番人（2026-08-10・作者「ボスポラスとコンスタンティノープル、東京と江戸のような、完全に重なっている州は統合したい」）。
     ///
     /// ⚠**きっかけ**：植民地「ボスポラス」(41.0,29.0) がオスマンの州「イスタンブール」(41.01,28.98) と2.4km＝実質同一座標で並んでいた

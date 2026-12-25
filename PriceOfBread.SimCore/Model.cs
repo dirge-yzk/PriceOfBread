@@ -635,6 +635,10 @@ public sealed class Region
     public string TransitPort2Name = "";
     public double TransitLand2Km;
     public string LastTransitPortName = "";
+    /// <summary>州が海へ出る港の候補と、そこまでの陸の距離（km）。0・1＝借りる外国の港（近い順）、2＝自国の港。清算がこの順に使える物を選ぶ。</summary>
+    internal (string Name, double LandKm) PortLink(int k) => k switch { 0 => (TransitPortName, TransitLandKm), 1 => (TransitPort2Name, TransitLand2Km), _ => (NearestPortName, PortLandKm) };
+    /// <summary>最初の候補の港までの陸の距離（km）。港の州と、どの港へも道の無い州は 0。</summary>
+    internal double PortHaulKm => PortLink(TransitPortName.Length > 0 ? 0 : 2).LandKm;
     public Basin SeaBasin;
     public double LastWarIntensity;
     public double TariffInterest;

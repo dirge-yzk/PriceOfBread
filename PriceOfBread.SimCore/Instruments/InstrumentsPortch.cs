@@ -53,17 +53,17 @@ public static partial class Instruments
                 var cc = Climate.CityCoord(r.Name);
                 if (cc.Lat == 0 && cc.Lon == 0) continue;
                 string gcPickName = PortchGcNearest(cc.Lat, cc.Lon, ports);
-                var pOld = Climate.CityCoord(gcPickName); var pUsed = Climate.CityCoord(r.NearestPortName);
+                var pOld = Climate.CityCoord(gcPickName); var used = r.PortLink(r.TransitPortName.Length > 0 ? 0 : 2); var pUsed = Climate.CityCoord(used.Name);   // 清算と同じ並び（平時）
                 var (gcKm, landKmOld) = PortchEff((cc.Lat, cc.Lon), (pOld.Lat, pOld.Lon));
                 var (_, landKmNew) = PortchEff((cc.Lat, cc.Lon), (pUsed.Lat, pUsed.Lon));
-                // BilateralMarket.StepBilateral の内陸の鉄道の門（港でなく NearestPortDistanceKm＞1e-9 の州だけ InlandRailAfterDecay を掛ける）の写し（距離が 0 に近い州は減衰なし＝1）
+                // BilateralMarket.StepBilateral の内陸の鉄道の門（港の在る国の内陸の州だけ、使う港までの陸の距離で InlandRailAfterDecay を掛ける）の写し（距離が 0 に近い州は減衰なし＝1）
                 double decayOld = gcKm > 1e-9 ? 1.0 / (1.0 + gcKm / norm) : 1.0;
-                double decayUsed = r.NearestPortDistanceKm > 1e-9 ? 1.0 / (1.0 + r.NearestPortDistanceKm / norm) : 1.0;
+                double decayUsed = used.LandKm > 1e-9 ? 1.0 / (1.0 + used.LandKm / norm) : 1.0;
                 double landMulReg = Transport.LandMul(w, c, r, railTarget, railBasis).K;   // (1485)
                 sk.W ??= Open("portch", seed);
                 if (!sk.Header) { sk.W.WriteLine(PortchHeaderText); sk.Header = true; }
-                sk.W.WriteLine(string.Join('\t', w.Year.ToString(inv), nat, r.Name, gcPickName, r.NearestPortName,
-                    PortchR(gcKm), PortchR(landKmOld), PortchR(landKmNew), PortchR(r.NearestPortDistanceKm),
+                sk.W.WriteLine(string.Join('\t', w.Year.ToString(inv), nat, r.Name, gcPickName, used.Name,
+                    PortchR(gcKm), PortchR(landKmOld), PortchR(landKmNew), PortchR(used.LandKm),
                     PortchR(decayOld), PortchR(decayUsed),
                     SeaGraph.BasinAt(pOld.Lat, pOld.Lon).ToString(), r.SeaBasin.ToString(),
                     PortchR(landKmOld * landMulReg), PortchR(landKmNew * landMulReg)));

@@ -383,8 +383,8 @@ public partial class GameViewModel
                 if (landIx.TryGetValue(path[k - 1], out int a) && landIx.TryGetValue(path[k], out int b)) Bump(land, a, b, w);
         }
 
-        // ── 陸脚：内陸州 → 港（自分の最寄りの港・無ければ借りている港）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
-        string portName = rg.IsPort ? rg.Name : rg.NearestPortName.Length > 0 ? rg.NearestPortName : rg.LastTransitPortName;
+        // ── 陸脚：内陸州 → 港（借りている港・無ければ自国の港＝清算が選んだ物）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
+        string portName = rg.IsPort ? rg.Name : rg.LastTransitPortName.Length > 0 ? rg.LastTransitPortName : rg.NearestPortName;
         double portQ = MonthlyOfCumulation(rg.LastPortThroughput);
         if (!rg.IsPort && portName.Length > 0 && FlowShown(portQ)) LandPath(rg.Name, portName, 1.0);
         // ── 陸の直行：州↔州の陸路交易（エンジンの記帳＝陸の方が近かった最大の相手）

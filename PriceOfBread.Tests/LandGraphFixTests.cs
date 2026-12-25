@@ -45,9 +45,10 @@ public class LandGraphFixTests
     }
 
     [Fact]
-    public void 辺は1084本_増える18本と消える4本が名前で合う()
+    public void 辺は1086本_増える18本と消える4本が名前で合う()
     {
-        Assert.Equal(1084, PathGraph.Edges.Length);
+        // 2026-12-24（B46）：4 地点の座標を places.json へ合わせて 1084→1086（内訳は PathGraphTests）。(762) で増えた 18 本と消えた 4 本は同じ。
+        Assert.Equal(1086, PathGraph.Edges.Length);
         var es = EdgeNames();
         (string, string)[] added =
         [
