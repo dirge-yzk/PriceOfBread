@@ -1015,7 +1015,11 @@ public static class EconomyStep
             conGapMoney = Math.Max(0, desiredGrowth / Math.Max(Eps, privateIndPerConstruction) - construction) * buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
             if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
             if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
+            if (Instruments.On && world is not null)
+            {
+                Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
+                Instruments.PbuildPlan(world, region, gateOf, construction * (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)) + conGapMoney, 0, budget, construction * (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // pbuild_s（建てたい額＝計画の額＋予算で切られた額）
+            }
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -1805,6 +1809,7 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Construction), cost, built, cost);
             if (insOn) Instruments.ConstructionFill(world!, construction, built, ration[sg], ration[mg], ration[cg], ration[lg], conLaborUnits > 0 && Catalog.LaborId < ng ? ration[Catalog.LaborId] : 1.0);   // ConstructionFill〔履歴 EconomyStep.cs#289〕
             if (insOn) Instruments.ConsRegionPaid(world!, region, built, cost);   // ConsRegionPaid〔履歴 EconomyStep.cs#290〕
+            if (insOn) Instruments.PbuildPaid(world!, cost);   // pbuild_s
             revenue[sg] += sGot * clearPrice[sg];
             revenue[mg] += mGot * clearPrice[mg];
             revenue[cg] += cGot * clearPrice[cg];
