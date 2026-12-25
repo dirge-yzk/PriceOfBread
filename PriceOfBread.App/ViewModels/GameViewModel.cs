@@ -124,6 +124,15 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>画面に出す国の名（国の一覧と同じ国号つきの名・<see cref="PowerLabel"/>）。欄ごとに同じ国が別の名で出ない（W10）。</summary>
     private string Lbl(Power p) => PowerLabel.Of(p, _sim.Diplomacy.Wars);
     partial void OnMapHoverChanged(MapHoverInfo? value) { if (value is not null) ShownHover = value; }
+    // B57：窓「州」が出している相手（州か植民地）の参照。四半期の更新が入れ物を捨てた後、窓が見えている時だけ 1 件を作り直す（全州ぶんは作らない）。
+    private Region? _shownRegion; private Colony? _shownColony;
+    partial void OnShownHoverChanged(MapHoverInfo? value)
+    {
+        _shownRegion = null; _shownColony = null;
+        if (value is null) return;
+        foreach (var kv in _provHoverCache) if (ReferenceEquals(kv.Value, value)) { _shownRegion = kv.Key; return; }
+        foreach (var kv in _colHoverCache) if (ReferenceEquals(kv.Value, value)) { _shownColony = kv.Key; return; }
+    }
     // 旧・国選択（SelectedNationName/Info/IsPlayer/DetailModalOpen）＝クリックモーダル廃止後の残骸を削除（監査2026-07-12 死35）
 
     // Escメニュー（設定=無効・タイトルに戻る）と終局（1949年12月のあと＝EndYear の1950年到達でランキング表示）

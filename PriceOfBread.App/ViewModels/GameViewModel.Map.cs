@@ -8,6 +8,7 @@ using System.Linq;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using PriceOfBread.App.Layout;
 using CommunityToolkit.Mvvm.Input;
 using PriceOfBread.App.Controls;
 using PriceOfBread.SimCore;
@@ -96,6 +97,7 @@ public partial class GameViewModel
                 lst.Add(cp);
             }
             RefreshPoliticalFill();   // 政治の塗り分け（2026-09-02）＝所有が変わった時だけ焼き直す（ズームだけの更新では触らない）
+            RebuildShownHover();      // B57：入れ物を捨てた直後に、窓が見えていれば出している 1 件だけ今の値で作り直す
         }
         for (int ni = 0; ni < _sim.Nations.Count; ni++)
         {
@@ -834,6 +836,15 @@ public partial class GameViewModel
             return _provHoverCache[rg] = BuildProvinceHover(rg, w, NationLabelOf(w), rg.SumPopulation());
         }
         return null;
+    }
+
+    /// <summary>B57：窓「州」が出している相手を今の値で作り直す（四半期の更新と窓を開き直した時）。窓が閉じている間は作らない＝見えていない物に時間を使わない。
+    /// 相手の州・植民地が無くなっていたら null（割譲の後に前の持ち主の名のまま残らない）。出した物は次の更新まで入れ物が持つ。</summary>
+    private void RebuildShownHover()
+    {
+        if (ShownHover is null || !Layout.IsShown(Slot.Province)) return;
+        MapHoverInfo? h = _shownRegion is { } rg ? ProvinceHoverOf(rg) : _shownColony is { } col ? ColonyHoverOf(col) : null;
+        ShownHover = h;   // 変えた時の控えの付け直しは OnShownHoverChanged（入れ物から引く）
     }
 
     /// <summary>植民地・未領有の標的のホバー（当たった時に作る）。帰属の名は旧の組み立てと同じ（国の植民地＝「国名の植民地」・抽象の勢力＝「未領有」）。座標の無い物は null。</summary>

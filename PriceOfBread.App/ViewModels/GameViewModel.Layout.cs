@@ -68,6 +68,7 @@ public partial class GameViewModel
     {
         switch (s)
         {
+            case Slot.Province: RebuildShownHover(); break;   // B57：開き直した時も同じ関数
             case Slot.Production: MapHover = null; TimeIt("生産ページが見えた(RefreshProduction)", RefreshProduction); break;
             case Slot.Market or Slot.Trade: RefreshTrade(); break;
             case Slot.FiscalMoney or Slot.Finance: UpdateForecast(); break;
