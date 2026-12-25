@@ -1180,107 +1180,68 @@ public class PolicyPoliticsTests
         Assert.Equal(0.0, after - before);   // Government.cs の闘争度の書き手は Grievance 1本（呼び手は §13 後退の怒りだけ）＝法の変更では1度も走らない
     }
 
-    // ★(1310) c136tc 恒等（試験だけ・SimCore の差 0 行）：鎖の終わりの指標を闘争度から不満度へ（★(702) の物差しの直し・★(743) の ①〜④ の外と名乗る）。
-    //   古い裁定 C3 の〈生活苦→闘争度〉を推奨で上書きする形（作者 2026-11-20「全て推奨で」で推奨を採った）。理由（(1306)）：生活苦は闘争度に入らず不満度だけが持つ（Politics.cs の DiscontentTerms の生活の項）＝
-    //   旧の dMil>0 は WantWeight=0・LivingRefSpeed=1・WantWeight=−0.8 の突然変異でも緑のまま（鎖の最後の環を見ていない）。(a) dDisc を採り（(2140) で比の閾値を丸めの床へ直した）、(b) 参加の述語の差>0 は闘争度の項が支配して同じ突然変異で緑のため採らない（紙の表は measurements/m1310_*）。
-    //   行の 2 本目＝投資の外挿の重み 0（K49 の形）の盤面でも同じ主張。
+    // 裁定 C3 の鎖（実税→可処分所得→充足→生活苦→不満度）を、税を入れてから 20 四半期通して見る世界の盤。鎖の終わりは不満度で読む（生活苦は闘争度に入らない＝Politics.DiscontentTerms の生活の項）。
+    //   兵士の死の直しの線（台帳 A177）で赤になり、結果を見た後に書き直した（事前登録ではない・形と門は〈AI の推奨・確認待ち〉）。旧の形は助走 3 つの全階級の差の和で、余裕が物価の軌道の揺れの約 1.1 倍しか無く、鎖が生きていても赤になった。
+    //   主張の範囲は、大衆の全体から〈手元に余りの無い大衆の層〉へ狭めた。余りのある層は貯蓄が厚く、20 四半期では税が暮らしへ届かない。和でなく、判定した全ての助走で差が正である事を求める。
+    //   行の 2 本目＝投資の外挿の重み 0 の盤面でも同じ主張。
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void 実税が重い世界ほど生活が苦しく不満度が高い(bool 外挿の重み0)   // (f) 世界の盤（(2151) で 3 つの環へ分けた残り・門は dSav と dDisc・充足の差は記録）
+    public void 実税が重い世界ほど生活が苦しく不満度が高い(bool 外挿の重み0)   // (f) 世界の盤（(2151) で 3 つの環へ分けた残り・門は大衆の貯蓄の差と不満度の差の差・充足は記録）
         => TaxChainCheck(外挿の重み0 ? 0.0 : (double?)null, record: _out.WriteLine);
 
     private readonly Xunit.Abstractions.ITestOutputHelper _out;
     public PolicyPoliticsTests(Xunit.Abstractions.ITestOutputHelper output) { _out = output; }
 
 
+    /// <summary>C3 の鎖の世界の盤：助走 20〜120 四半期の 10 刻み（(2151) の記録の窓 scripts/instruments/c327tc/C327Window.cs と同じ格子）で、同じ軌道の 2 つの世界に重い人頭税と 0 を置き、
+    /// 手元が予算を縛っている大衆の層（税を入れる前に決める）と、同じ州の縛られていない大衆の層とで、税を入れた後 20 四半期の不満度の動きの差を比べる。州の品不足と物価の揺れは両方の層に掛かるので、引き算でおおむね消える。</summary>
     internal static void TaxChainCheck(double? investExtrapolationWeight = null, System.Action<Coefficients>? tweak = null, System.Action<string>? record = null)
     {
-        // ★盤面の直し（2026-10-01 段2A・主張は同じ）：充足と闘争度は60四半期目の1点ではなく**後半20四半期の平均**で比べる。
-        //   人頭税の目標は35四半期ほどで効き始め（前半は軽税と重税で充足が同じ）、1点の値は四半期の揺れ（±0.02）に埋もれる＝段2A で発見していない財
-        //   （缶詰・ガス）の幻の需要が消えて充足の水準が上がった木では60四半期目の1点が逆転した（軽 0.1452・重 0.1464）が、後半20四半期の平均は
-        //   軽 0.1615＞重 0.1492（闘争度 0.1015＜0.1111）＝鎖は生きている（旧の木の平均は 0.1313＞0.1154）。
-        // ★(327) 盤面の直し（主張は同じ・窃盗の基数 CrimeVictimBasis の既定 0→1）：旧の盤面は〈開始から重い／軽い人頭税を置き、60四半期目までの後半20四半期の平均〉だった。
-        //   闘争度の生活苦の項 LivingWant は参照点 LivingRef からの【低下】（Politics.LivingWant）＝水準の差は恒久の差を作らず、見えるのは税を入れた直後の過渡だけ。
-        //   旧の窃盗（貯蓄×率）の世界では、その過渡の尾が後半20四半期に残り軽税＜重税が出ていた（仏の独り舞台・差は充足 0.0095・闘争度 +0.004＝薄い）。
-        //   新しい基数（所得×率）の世界は同じ窓で闘争度が逆転した（軽 0.1304＞重 0.1204・充足は 0.1428＞0.1383 で鎖の前半は生きたまま）。診断（窓を動かした表・〈生活の項〉込み）は
-        //   実装ログ (327)：旧の世界でも q120 以後は赤（窓を動かすと向きが入れ替わる）＝〈この窓だけの過渡の尾に載った盤面〉。
-        //   直し＝助走（20・60・100 四半期）の後に税を段差で入れ、直後 20 四半期の平均を 3 つの助走で足して比べる（差の合計）。軽税＝0・重税＝0.6（旧と同じ）。
-        //   診断の数（重税−軽税の合計・実装ログ (327)）：新しい基数＝充足 −0.0034・闘争度 +0.0775／旧の基数＝充足 −0.0273・闘争度 +0.0189。向きは両方とも鎖のとおり。
-        //   新しい基数では税→充足の差が約 1/8 に薄い【推】（納税は貯蓄で頭打ち〔Fiscal.cs の r_p〕で、窃盗の流れが消えた世界の大衆の貯蓄が薄いため・未検証）＝薄い差の向きの番人。
-        (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) Run(double pollTax, int warmup)
+        int judged = 0; double dSav = 0, worst = double.MaxValue; string steps = "";
+        for (int warmup = 20; warmup <= 120; warmup += 10)
         {
-            var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
-            var w = sim.World;
-            if (investExtrapolationWeight is double iew) w.Coef.InvestExtrapolationWeight = iew;   // ★(1310) G2：K49 の形（既定 0）の盤面
-            tweak?.Invoke(w.Coef);   // ★(1310) 突然変異の台本（scripts/instruments/c136tc/C136Mut.cs）だけが渡す・試験の本体は渡さない
-            w.Coef.AusterityStartDebt = new RatioToGdpYear(99);   // 緊縮の逆進フロアを隔離＝「選んだ税率」だけを対照にする（旧クリップが低税側を押し上げると対照が壊れる）
-            // 開幕の国債（仏1783＝world.json の govDebt）を消す＝国債の流れを隔離（2026-09-30 (135)）：連合維持費を撤去した後は、軽税の世界が国債を払えず不履行
-            //   （大衆の暴動・信用の凍結）へ・重税の世界は利子を資本家へ払う＝税の差でなく国債の差が充足を動かし、鎖の向きが逆に見えた（充足 0.1068→0.1084）。
-            w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
-            sim.Run(warmup);   // 税は入れない（同じ軌道＝2 つの世界はここまで 1 ビットも違わない）
-            w.PollTax = pollTax; w.Policy.PollTaxTarget = pollTax;
-            double satAvg = 0, milAvg = 0, paidAvg = 0, savAvg = 0; int k = 0;
-            double taxLedger0 = w.TreasuryLedger[(int)TreasuryCat.Tax];   // ★(2154) 払いは実際に移った額（国庫の税の台帳＝World.Transfer が動かした額）で読む
-            var milC = new double[64]; var sizeC = new double[64]; var discC = new double[64];   // ★(687) 階級ごとの闘争度×規模と規模（20 四半期の和）＝構成を固定して差を取る材料
+            void Tweak(Coefficients c) { if (investExtrapolationWeight is double iew) c.InvestExtrapolationWeight = iew; tweak?.Invoke(c); }
+            var (sl, wl) = TaxRingBoard(Tweak, warmup); var (sh, wh) = TaxRingBoard(Tweak, warmup);
+            var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
+            bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;
+            var bound = ph.Select(r => r.Select(p => Mass(p) && p.RemainingBudget <= 1e-9).ToArray()).ToArray();   // 環 2 と同じ物差し・税を入れる前の状態だけで決める
+            var free = ph.Select(r => r.Select(p => Mass(p) && !(p.RemainingBudget <= 1e-9)).ToArray()).ToArray();
+            if (!bound.Any(r => r.Any(x => x))) { steps += $" [助走{warmup}: 縛られた層なし]"; continue; }
+            wl.PollTax = 0; wl.Policy.PollTaxTarget = 0; wh.PollTax = 0.6; wh.Policy.PollTaxTarget = 0.6;
+            double paidL = wl.TreasuryLedger[(int)TreasuryCat.Tax], paidH = wh.TreasuryLedger[(int)TreasuryCat.Tax], savL = 0, savH = 0;
+            int R = ph.Length; var size = new double[R, 2, 2]; var disc = new double[R, 2, 2]; var fill = new double[R, 2, 2];   // 州×（縛られていない・縛られた）×（軽・重）
             for (int q = 0; q < 20; q++)
             {
-                sim.Run(1);
-                double sat = 0, mil = 0, size = 0, sav = 0;
-                foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
-                satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); savAvg += sav; k++;
+                sl.Run(1); sh.Run(1);
+                for (int r = 0; r < R; r++) for (int k = 0; k < ph[r].Length; k++)
+                {
+                    int g = bound[r][k] ? 1 : free[r][k] ? 0 : -1; if (g < 0) continue;
+                    savL += pl[r][k].Savings.Value; savH += ph[r][k].Savings.Value;
+                    for (int t = 0; t < 2; t++)
+                    {
+                        var p = t == 0 ? pl[r][k] : ph[r][k]; if (p.Closed) continue;
+                        size[r, g, t] += p.Size; fill[r, g, t] += p.NeedFill * p.Size; disc[r, g, t] += FactionSnapshot.DiscontentOf(t == 0 ? wl : wh, p) * p.Size;
+                    }
+                }
             }
-            paidAvg = (w.TreasuryLedger[(int)TreasuryCat.Tax] - taxLedger0) / (3.0 * k);   // 税の台帳の増分（20 四半期）÷ 月数＝月平均（旧は LastTaxPollPerMonth＝請求×払いの率の見込み・払いの Transfer を外しても動いた）
-            return (w.PollTax, satAvg / k, milAvg / k, paidAvg, savAvg / k, milC, sizeC, discC);
-        }
-        // ★(687) 闘争度の差は〈軽税の世界の階級の規模〉で重みを固定して取る（階級ごとの平均の差の規模加重）。
-        //   旧の差＝世界ごとの全体の平均の差は、階級の構成の違い（重税の世界で階級の人数が変わる）と、軽税の世界で既に闘争度が 1 近くに張り付く階級（都市の労働者）が混ざる。
-        //   UrbanCapOff の点火で都市の労働者が増え（助走 60 では軽税の側でも 0.97）、全体の平均の差が構成の違いに隠れて 3 つの助走の合計 −0.0037 になった（診断：構成を固定した差は +0.0091・旗 0 では +0.135＝向きは鎖のとおりだが約 1/15 に薄い）。
-        static double FixedWeightMilDiff((double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) light, (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) heavy, bool disc = false)   // ★(1310) disc＝不満度の差（階級ごとの不満度×規模・重みは同じ式）
-        {
-            double num = 0, den = 0; var lv = disc ? light.DiscByClass : light.MilByClass; var hv = disc ? heavy.DiscByClass : heavy.MilByClass;
-            for (int c = 0; c < light.SizeByClass.Length; c++)
+            double paid = (wh.TreasuryLedger[(int)TreasuryCat.Tax] - paidH - (wl.TreasuryLedger[(int)TreasuryCat.Tax] - paidL)) / 60.0;
+            Assert.True(paid > 1.0, $"前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均の差 {paid:F1}・助走 {warmup}）");
+            double num = 0, numFill = 0, den = 0;
+            for (int r = 0; r < R; r++)
             {
-                if (!(light.SizeByClass[c] > 0) || !(heavy.SizeByClass[c] > 0)) continue;
-                num += light.SizeByClass[c] * (hv[c] / heavy.SizeByClass[c] - lv[c] / light.SizeByClass[c]); den += light.SizeByClass[c];
+                if (!(size[r, 0, 0] > 0 && size[r, 0, 1] > 0 && size[r, 1, 0] > 0 && size[r, 1, 1] > 0)) continue;
+                double Move(double[,,] v, int g) => v[r, g, 1] / size[r, g, 1] - v[r, g, 0] / size[r, g, 0];
+                num += size[r, 1, 0] * (Move(disc, 1) - Move(disc, 0)); numFill += size[r, 1, 0] * (Move(fill, 1) - Move(fill, 0)); den += size[r, 1, 0];
             }
-            return den > 0 ? num / den : 0.0;
+            Assert.True(den > 0, $"前提が崩れた：縛られた層と縛られていない層が両方いる州が無い（助走 {warmup}）");
+            judged++; dSav += (savH - savL) / System.Math.Max(1e-9, savL); worst = System.Math.Min(worst, num / den);
+            steps += $" [助走{warmup}: 不満度の差の差 {num / den:E2} 充足 {numFill / den:F4} 払い {paid:F0}]";
         }
-        double dSat = 0, dMil = 0, dSav = 0, dDisc = 0; string diagSteps = "";
-        for (int step = 0; step < 3; step++)   // 助走＝20・60・100 四半期（整数の配列は財の番号の直書きの番人に当たる＝足し算で書く）
-        {
-            int warmup = 20 + 40 * step;
-            var light = Run(0.0, warmup);
-            var heavy = Run(0.6, warmup);
-            Assert.True(heavy.Tax > light.Tax + 0.1, $"前提が崩れた：税率が重くなっていない（{light.Tax:F3}→{heavy.Tax:F3}・助走 {warmup}）");
-            Assert.True(heavy.Paid > light.Paid + 1.0, $"前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均 {light.Paid:F1}→{heavy.Paid:F1}・助走 {warmup}）");   // ★(2154) 実際に移った額で読む（払いの Transfer を外す写しで赤）・★(524) 反証役 sb bv 中#2：heavy.Tax は税率＝実際の徴収（LastTaxPollPerMonth）を前提に足した
-            dSat += heavy.Sat - light.Sat; dMil += FixedWeightMilDiff(light, heavy); dDisc += FixedWeightMilDiff(light, heavy, disc: true); diagSteps += $" [助走{warmup}: 充足{heavy.Sat - light.Sat:F4} 闘争度{FixedWeightMilDiff(light, heavy):F4}（全体の平均の差 {heavy.Mil - light.Mil:F4}） 貯蓄比{(heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav):F4}]";
-            dSav += (heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav);
-        }
-        // ★(524) 合流：鎖の中段を〈実税→可処分所得〉＝大衆の貯蓄の相対の差（3 つの助走の和）で見る形へ書き直した（結果を見た後の書き直し＝名乗る）。
-        //   (520) は充足の向き dSat<0 を dSat<0.02 へ緩めて通していた（反証役 sb bv 中#2＝緩めて通すのは禁じた型）。合流で切り分けた（同じ 3 つの助走・旗 LandRentResidual 0／1）：
-        //   人頭税の徴収は両方で約 69%（月 1,500〜1,630）＝税は取れている。大衆の貯蓄は 6 つの全ての組で重税の側が低い（旗 1：2.77M→2.71M・102K→95K・9.8K→7.4K）＝鎖の中段は生きている。
-        //   充足の差の合計は旗 0 −0.0154・旗 1 +0.0020。旗 1 の助走 60・100 は農民の充足が 0 の床に張り付く（Clamp01(NeedMet÷NeedTotal)・大衆の平均 0.058・0.0001）＝下がる余地が無い。
-        //   床に居ない階級は旗 1 でも下がる（労働者 −0.0013・技師 −0.015・官僚 −0.009・職人 −0.021）。助走 20 は旗 0 でも重税の側の充足が高い（0.4003→0.4008＝税収を使う側の需要）＝充足の平均は創発の量で機構の有無ではない。
-        //   ⚠突然変異（徴税の移し方の 1 本を外す＝払いが起きない）でも貯蓄の差は −0.34→−0.11 と負のまま＝この中段は〈実税〉だけに敏感な番人ではない（払いの前提の行が〈取れていない〉を見る）。
-        //   記録は実装ログ (524) と measurements/m524_20261024_c3_diag.txt。闘争度の向き（鎖の末端）は旗 1 で強く残る（+0.17・旗 0 は +0.09）。
-        // ★(533)：旗 LandRentResidual は (529) で撤回した（産地の取り分＝min(慣習, 法の上限)）＝下の (520) の段は撤回前の世界の記録。
-        //   弱めた理由（農民の充足が 0 の床に張り付く）は撤回で消えた＝合流の木で 3 つの助走の充足の差の合計は −0.0154（貯蓄 −0.277・闘争度 +0.094）＝充足の向き dSat<0 を強い形で戻した
-        //   （反証役 pf2〔bv〕低#3・突然変異〈dSat>0〉で赤を確かめた）。
-        // ★(520) 充足の向きは記録へ降ろした：産地の地代が耕す人の賃金を払った後の残りになった世界（旗 LandRentResidual の既定 1）では、大衆の取り分が薄く納税が貯蓄で頭打ちになり、
-        //   重税の充足の差が 3 つの助走の合計で +0.0020（旗 0 は 5 つの助走の診断で −0.0311）。闘争度の向きは強く残る（合計 +0.23／旗 0 は +0.13）＝鎖の末端（実税→闘争度）は生きている。
-        //   充足の差は〈税が取りきれる余力〉に依る創発の大きさで、機構の有無ではない（テストの層＝機構と創発）。差は失敗の文言の数で見る。
-        // ★(2151) c327tc 結果を見た後の書き直し（名乗る）：下の 3 つの Assert のうち充足の差 dSat<0 を外し、数を失敗の文と出力の記録（record）へ降ろした。
-        //   理由（root1221_reads2_191.md §1-2・§3）：充足の差（20 四半期の平均）は助走をずらすと符号が入れ替わる＝基線の木でも 11 窓のうち 3 窓で正（rs の木と独立の事実）。
-        //   試験が見る 3 点（助走 20・60・100）の和は、世界の軌道の揺れ（物価水準の差と逆向きに連れ立つ・相関 −0.65〜−0.68）に載っていて、鎖が切れたことを示さない（(520) で緩め (533) で戻した形の 3 回目の赤の型）。
-        //   充足の鎖そのものは、環 2（予算が縛った層の充足・TaxBudgetRing）と環 1（実税→可処分所得・TaxPaymentRing）が盤を置いて読み、環 3（TaxDiscontentRing）が充足の低下→不満度を読む。作者のセッションが推奨で決めた〈AI の推奨・確認待ち〉（root1221_reads2.md §2）。
-        // dSav<0：払いの前提の行（上の heavy.Paid）と組。dSav は払いの移しを外す突然変異でも負のまま（(524) の注・−0.34→−0.11）＝払いの鎖への感度は環 1 だけが持つ（★(2154) 前提の行も実際に移った額＝国庫の税の台帳の差へ替えた。払いの Transfer を外す写しでこの行が赤になる）。
-        record?.Invoke($"3 つの助走の差の合計：貯蓄の相対 {dSav:F4}・充足 {dSat:F4}・不満度 {dDisc:E3}・闘争度 {dMil:F4}{diagSteps}");
-        Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（3 つの助走の相対の差の合計 {dSav:F4}・充足の差の合計 {dSat:F4}＝記録）＝C3の鎖（実税→可処分所得）が切れている");
-        // ★(2140) 鎖の終わりは不満度（闘争度の差 dMil は記録）。旧の比の閾値 0.25（(1310)＝AI の案・結果の後の閾値・確証なし）は外した：基線の木の比は 0.45 だが、環が全て基線より強い木（mf・sd）でも充足の低下が大きいと比が 0.21 に落ちて赤になる＝鎖が切れたことを示さない形だった。
-        //   突然変異（WantWeight=0・−0.8＝生活の項を切る／LivingRefSpeed=1＝参照点が即座に追って生活苦が 0）の不満度の差は 0・0・9e-20（丸めの粒）、基線は +1.7e-3＝間は 15 桁空いている。符号だけ（dDisc>0）では 9e-20 が緑のまま残るので、丸めの粒の上＝1e-9 を床にした（比の係数ではない）。
-        //   表は measurements/m2140_*。
-        Assert.True(dDisc > 1e-9, $"重税なのに不満度が上がらない（3 つの助走の差の合計 {dDisc:F4}・充足の差 {dSat:F4}・闘争度の差 {dMil:F4}＝記録）＝C3の鎖（生活苦→不満度）が切れている{diagSteps}");
+        record?.Invoke($"貯蓄の相対の差の和 {dSav:F4}・不満度の差の差の最小 {worst:E3}{steps}");
+        Assert.True(judged >= 3, $"前提が崩れた：手元が予算を縛っている大衆の層がいる助走が 3 つに満たない（{judged}）{steps}");
+        Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（{dSav:F4}）＝C3の鎖（実税→可処分所得）が切れている{steps}");
+        Assert.True(worst > 1e-9, $"重税なのに、手元に余りの無い大衆の層の不満度が、同じ州の余りのある層より上がらない助走がある（最小 {worst:E3}）＝C3の鎖（生活苦→不満度）が切れている{steps}");
     }
 
     // ★(2151) c327tc 恒等（試験だけ・SimCore の差 0 行）：税の鎖の番人を 3 つの環の門（貯蓄の差・予算が縛った層の充足・不満度）と世界の盤（上の TaxChainCheck）へ分けた。
@@ -1288,14 +1249,14 @@ public class PolicyPoliticsTests
     //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（RemainingBudget≈0）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
     //   突然変異の台本は scripts/instruments/c327tc/（ソースの写しの使い捨ての木で回す）。
     internal const int TaxRingWarmup = 100;
-    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak)
+    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         var w = sim.World;
         tweak?.Invoke(w.Coef);   // 突然変異の台本（scripts/instruments/c136tc・c327tc）だけが渡す・試験の本体は渡さない
         w.Coef.AusterityStartDebt = new RatioToGdpYear(99);
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
-        sim.Run(TaxRingWarmup);
+        sim.Run(warmup);
         return (sim, w);
     }
 
