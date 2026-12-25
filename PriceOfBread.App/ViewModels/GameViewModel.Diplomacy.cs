@@ -183,8 +183,10 @@ public partial class GameViewModel
             // 動詞：押すと確かめの窓（既存の DiploInvade／DiploUnifWar）が開く＝窓の中で実行を選ぶ（窓の本文は押した瞬間の値で組む）。この行に無い動詞は空のまま（前の月にあった釦は消える）。
             string powName = pow.Name;
             // 宣戦布告は 1 本（2026-11-11 作者指示）：統一戦争ができる相手は同じ押し釦の地の色を変え、押すと統一戦争の確かめの窓へ
-            object? declare = showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
-                            : showInvade ? new VerbCell(planned ? "取り消す" : "宣戦布告", planned || canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
+            // 予定を置いた相手は、統一戦争でも侵略でも同じ取り消しの釦（不可の理由は置いた動詞の門）
+            object? declare = planned ? new VerbCell("取り消す", true, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(me.PendingInvade is { Unify: true } ? unifReason : invReason), TipOnHover: true)
+                            : showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
+                            : showInvade ? new VerbCell("宣戦布告", canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
                             : showUnif ? new VerbCell("宣戦布告", false, () => DiploUnifWarCommand.Execute(powName), null, ReasonTip(unifReason), TipOnHover: true)
                             : null;
             rows.Add(new RowData(pow.Name, name, rank,
@@ -227,7 +229,7 @@ public partial class GameViewModel
     // 確認モーダル（侵略・統一戦争・調停・ロード・タイトル復帰）
     [ObservableProperty] private bool _confirmOpen;
     // 表示中は時間停止（ConfirmBody/可否判定が開いた瞬間の値のまま陳腐化しない）。閉じても自動再開はしない。
-    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); else PopupResume(); }   // ★2026-08-24：他のポップアップと同じ1本へ（旧＝止めるだけで**閉じても戻らない**）
+    partial void OnConfirmOpenChanged(bool value) { if (value) PopupPause(); }   // 止めるのは他の窓と同じ 1 本。閉じた時に待ちの窓を探す PopupResume は通らない（利用者が自分で開く窓）
     [ObservableProperty] private string _confirmTitle = "";
     [ObservableProperty] private string _confirmBody = "";
     [ObservableProperty] private string _confirmAcceptLabel = "";

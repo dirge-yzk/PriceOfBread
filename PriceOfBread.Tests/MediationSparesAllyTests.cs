@@ -204,4 +204,20 @@ public class MediationSparesAllyTests
         Assert.Equal(0.0, s["medNoAlly"]);
     }
 
+
+    /// <summary>成立した調停は、講和になる次の歩まで押し直せない（旧は押すたびに数え・植民地化の緊張・年表が重なった）。</summary>
+    [Fact]
+    public void T8_成立した調停は押し直せない()
+    {
+        var (sim, g, a, b, war) = Board(refuseA: false, refuseB: false);
+        g.IsPlayer = true; var d = sim.Diplomacy;
+        Assert.Null(d.PlayerOfferPeace(g, war, sim.Coef));
+        Assert.True(war.ForcedPeace, "前提が崩れた：両者が応じていない");
+        int made = d.PeaceOffersMade, log = d.Log.Count; double tA = d.Tension(g, a), tB = d.Tension(g, b);
+        Assert.Equal("調停が成立", d.PlayerOfferPeace(g, war, sim.Coef));
+        Assert.Equal(made, d.PeaceOffersMade); Assert.Equal(log, d.Log.Count);
+        Assert.Equal(tA, d.Tension(g, a)); Assert.Equal(tB, d.Tension(g, b));
+        war.ForcedPeace = false;   // 対照：成立していなければ出せる
+        Assert.True(d.CanOfferPeace(g, war, sim.Coef, out string why), why);
+    }
 }

@@ -37,6 +37,7 @@
     <Compile Include="..\PriceOfBread.Runner\PlayHarness.cs" Link="Linked\PlayHarness.cs" />
     <Compile Include="..\PriceOfBread.Runner\PlayFacts.cs" Link="Linked\PlayFacts.cs" />
     <Compile Include="..\PriceOfBread.Runner\NationRoster.cs" Link="Linked\NationRoster.cs" />
+    <Compile Include="..\PriceOfBread.Runner\CoefZero.cs" Link="Linked\CoefZero.cs" />
   </ItemGroup>
 
 </Project>

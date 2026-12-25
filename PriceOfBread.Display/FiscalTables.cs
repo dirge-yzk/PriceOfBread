@@ -96,14 +96,14 @@ public static class FiscalTables
         // 税の予想の 4 列はエンジンの徴税の走査と同じ査定の関数を目標の率で呼ぶ（課税への同意・身分の免税・前の月の所得・国庫へ届く割合・仲介者の取り分・払える割合・犯罪者の除外）
         var (gIncome, gProg, gPoll, gLand) = Fiscal.ForecastTax(w, c, w.Policy.IncomeTaxTarget, w.Policy.ProgressiveTaxTarget, w.Policy.PollTaxTarget, w.Policy.LandTaxTarget);
         double net = gIncome + gProg + gPoll + gLand;
-        // 関税：直近の貿易額（世界価格建て・清算 1 回＝1 か月）×率。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
-        double tImpVal = w.LastImportValue, tExpVal = w.LastExportValue;
+        // 関税：直近の貿易額（世界価格建て＝金建て・清算 1 回＝1 か月）を為替で割って自国の通貨にし、率を掛ける（清算の関税・財政の見込みと同じ換算）。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
+        double tImpVal = w.LastImportValue / w.FxRate, tExpVal = w.LastExportValue / w.FxRate;
         double TariffRev(double rate) => (rate >= 0 ? tImpVal : tExpVal) * rate;
         double tariffGross = TariffRev(w.Policy.TariffTarget);
-        double interest = Calendar.PerYearToPerMonth(w.GovDebt.Value * w.GovBondRatePerYear.Value);
+        double interest = Fiscal.InterestClaim(w, Fiscal.CouponAfterRollover(w, c)).Interest;
         // 軍事費の器（段×器の割合×使える歳入＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
         double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）
-        double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * net * Fiscal.AdminDistanceMean(w);
+        double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * (net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly) * Fiscal.AdminDistanceMean(w);   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
         double wel = Fiscal.WelfareClaim(w, c, w.Policy.SocialSecurityTarget, massSize);
         double penLevel = w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1.0 : 0.0;
         double pen = Fiscal.PensionClaim(w, c, penLevel, oldSize);
@@ -291,9 +291,10 @@ public static class FiscalTables
     /// <summary>名目 GDP の世界順位（国の一覧と同じ国の集合＝国力の並びに出る実国家で、自国より大きい国の数＋1）。ヘッダーの GDP の線の題が読む。</summary>
     public static int GdpRank(MultiNationSim sim, World w)
     {
-        var gdp = w.NominalGdpPerMonth;   // 名目の 1 本（型のまま比べる）（国の一覧の詳細・対年 GDP 比と同じ値）
+        static double Gold(World x) => x.NominalGdpPerMonth.Value * x.FxRate;   // 各国の通貨の名目 GDP に為替を掛け、同じ物差し（金建て）で比べる
+        double gdp = Gold(w);
         int rank = 1;
-        foreach (var p in sim.Diplomacy.Powers) if (p.Nation is { } nw && nw != w && nw.NominalGdpPerMonth > gdp) rank++;
+        foreach (var p in sim.Diplomacy.Powers) if (p.Nation is { } nw && nw != w && Gold(nw) > gdp) rank++;
         return rank;
     }
 

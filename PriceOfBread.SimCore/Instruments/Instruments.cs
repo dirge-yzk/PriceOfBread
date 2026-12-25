@@ -234,7 +234,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
         public System.IO.StreamWriter? Artfam; public bool ArtfamHeader;                   // (2250) c348ag artfam_s
-        public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
+        public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader; public int SlotcmpFirstYear = int.MinValue;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕

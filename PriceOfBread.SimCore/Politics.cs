@@ -742,7 +742,7 @@ public static class Politics
             if (dead > 1e-9 && crowd > 1e-9)
                 dead = w.KillPops(worst.Pops.FindAll(p => p.IsCommoner), null, dead, violent: true);
             // (2174) 鎮圧の正統性への一回の加算は消した＝名簿 219（残るのは死者）
-            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
+            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], System.Math.Round(dead * 1000.0));   // 文の死者は人の数（内部の単位は千人・疫病の文と同じ）
         }
         else
         {
