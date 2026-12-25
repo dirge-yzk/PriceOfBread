@@ -748,7 +748,7 @@ public sealed partial class InternationalMarket
             var r2 = tr[t2].r; bool ins2 = Instruments.On; var merchPay = r2.MerchantPop; double merchBack = 0;   // (2237) 商人がこの清算の頭で返した額。返した荷の代金はその月の稼ぎから引く（借りの出どころは荷の代金だけ＝誰が返しても仕入れ値・売り上げと同じ月）
             var w2 = nations[tr[t2].nation].World;
             foreach (var p2 in r2.Pops)
-                if (p2.Debt.Value > 0) { double back = p2.BillDue; if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } }
+                if (p2.Debt.Value > 0) { double back = p2.BillDue; if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } if (ins2 && !w2.WarmupFrozen) Instruments.MxRepay(p2, back > 0 ? back : 0, p2.Debt.Value); }
             // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば今返した額まで（借りは増えない）。商人の添字が無い州は州の人の貯蓄で払う
             if (merchPay is not null) { payerOf[t2] = [merchPay]; budget[t2] = merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity; }
             else { if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops; foreach (var p2 in r2.Pops) budget[t2] += Math.Max(0, p2.Savings.Value); }
@@ -1156,7 +1156,7 @@ public sealed partial class InternationalMarket
                     if (TradeReachDiag.On) { TradeReachDiag.Deal(siA, ni, vA, bestKmA); TradeReachDiag.DealRef(siA, ni, qA * gd.RefPrice); }
                     left[bestA] -= qA;
                     msA.Stock -= qA; msA.LastExport += qA;
-                    m.Stock += qA; m.LastImport += qA;
+                    m.ReceiveCargo(qA); if (insOnC) Instruments.MrDeal(nations[siA].World, tr[snA].r, nations[ni].World, tr[t].r, g, qA);
                     if (c.DiffusionWeight > 0 && crossA) AccumulatePairFlow(siA, ni, vA, nn);
                     if (crossA) AccumulateDiscovery(nations, c, siA, ni, g, vA);
                     double payA = (vA + frG) / exRate[ni];
@@ -1244,7 +1244,7 @@ public sealed partial class InternationalMarket
         {
             var w0 = nations[tr[t].nation].World; if (Instruments.On) Instruments.CearnImportPayRegion(tr[t].r);
             double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
-            if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);
+            if (due > 0 && tr[t].r.MerchantPop is { } mer) { Bank.Lend(w0, mer, due); if (Instruments.On) Instruments.MxDue(w0, tr[t].r, due); }
             if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
             if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
         }

@@ -587,6 +587,25 @@ public sealed class Market
     public double LastImport;
     public double LastExport;
     public double PrevImport;
+    /// <summary>在庫 <see cref="Stock"/> のうち商人の物（着いた荷）の割合。残りは作り手の物。今の量からは導けない（同じ在庫でも来歴で違う）ので持つ。
+    /// 在庫はよく混ざっていると見る＝減る時（傷み・売れ・州の外・国と船の買い・造幣）は割合が変わらないので書かない。書くのは増える 2 か所だけ：荷が着く <see cref="ReceiveCargo"/> と、月の作った量が混ざる <see cref="MixOutput"/>。
+    /// どちらも 0〜1 の数の重みつきの平均＝在庫を超えない。開幕は 0（全て作り手の物）で、助走の荷が混ざって決まる。</summary>
+    public Share MerchantShare;
+
+    /// <summary>荷が着く（州と州の清算・国庫の準備の金属を商人が買う）：在庫と輸入の帳を増やし、着いた分を商人の物として混ぜる。q は正。</summary>
+    internal void ReceiveCargo(double q)
+    {
+        double s = Stock;
+        Stock += q; LastImport += q;
+        MerchantShare = new Share((MerchantShare.Value * s + q) / Stock);
+    }
+
+    /// <summary>月の売り上げを分ける直前に 1 度：月の頭の在庫（傷んだ後）に、その月に作った量（作り手の物）を混ぜる。</summary>
+    internal void MixOutput()
+    {
+        double all = PrevStock + LastProduced;
+        if (all > 0) MerchantShare = MerchantShare * (PrevStock / all);
+    }
     public double PrevExport;
     public double LastDemand
     {
