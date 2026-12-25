@@ -65,6 +65,19 @@ public class FoodCostSplitTests
     }
 
     [Fact]
+    public void 手持ちが数でない値でも戻り_和は変わらない()
+    {
+        // 手持ちが数でない層は同じ比が 1 つも無い＝1 層だけで 1 組。止まらずに戻る事を見る（別の糸で回し、戻らなければ赤）
+        foreach (var held in new double[][] { [double.NaN, 1, 6], [1, double.NaN, double.NaN], [double.PositiveInfinity, 0, double.PositiveInfinity] })
+        {
+            double[]? c = null; double plain = 0;
+            var th = new System.Threading.Thread(() => c = Split([10, 8, 6], held, Fill(10, 10, 100), out plain)) { IsBackground = true };
+            th.Start(); Assert.True(th.Join(TimeSpan.FromSeconds(20)), "割り振りが戻らない");
+            Assert.All(c!, v => Assert.True(double.IsFinite(v) && v >= 0)); Assert.Equal(46.0, c!.Sum(), 9); Assert.Equal(46.0, plain, 9);
+        }
+    }
+
+    [Fact]
     public void 必要の無い層は代金が0でほかの層を動かさない()
     {
         var with = Split([10, 0, 8, 6], [40, 7, 4, 6], Fill(10, 10, 100), out _);
