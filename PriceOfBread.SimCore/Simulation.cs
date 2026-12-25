@@ -1626,7 +1626,7 @@ public sealed class Simulation
     private void MonthSettle()
     {
         // 四半期の締め月（_dayInQuarter==89＝quarterDone と同時に走る月次決算）だけ true・他2回（29/59日目）は false。〔履歴 Simulation.cs#188〕
-        World.IsQuarterEndMonth = Calendar.IsQuarterEndDay(_dayInQuarter);
+        World.IsQuarterEndMonth = Calendar.IsQuarterEndDay(_dayInQuarter); World.LastEstateDutyPerMonth = 0;   // 相続税の月の額＝この後の疫病・人口の段・遠征が足す
         if (World.IsQuarterEndMonth) LogRecipeTransitions();   // LogRecipeTransitions〔履歴 Simulation.cs#189〕
         // 豊作/不作：年1回ロール（決定論RNG）。〔履歴 Simulation.cs#190〕
         int harvestYear = Calendar.HarvestYearOfTick(World.Tick);
@@ -2122,10 +2122,9 @@ public sealed class Simulation
         double diagBirths = 0, diagDeaths = 0;   // diagBirths〔履歴 Simulation.cs#297〕
         double ghostDeaths = 0;   // 人口保存バグ修正：負人口防止クランプ(下)で削られた「人が足りず起き得なかった死」を集計し、台帳のnetから差し戻す（無クランプ時は0＝ビット恒等・West巨大人口の崩壊時のみ発火）
         double famineDead = 0;    // 飢えの超過死亡（国の死の予算の外）の実際に減った人数＝台帳へ別に引く
-        // 旗 0・段 None は estateRate＝0（以下の分岐は全て飛ぶ＝式を計算しない・乱数を引かない・リストを確保しない）。〔履歴 Simulation.cs#298〕
-        EmptyPopEstate.Step(World); double estateRate = Government.InheritanceRate(World.Inheritance);   // Step〔履歴 Simulation.cs#299〕
-        World.LastEstateDutyPerMonth = 0;
-        List<Pop>? estPayers = estateRate > 0 ? new List<Pop>() : null; List<double>? estClaims = estateRate > 0 ? new List<double>() : null; double estSum = 0;
+        // 相続税の段なしの国では、遺産を渡す兵だけを一覧に入れる。〔履歴 Simulation.cs#298〕
+        EmptyPopEstate.Step(World); bool estateTaxed = Government.InheritanceRate(World.Inheritance) > 0;   // Step〔履歴 Simulation.cs#299〕
+        List<Estate.Dead>? estate = null;   // 死んだ層の一覧＝走査の後に Estate.Settle が税と遺産を 1 回で済ませる（台帳 A179）
         bool birthsSuppressed = recovering && noMothers;   // 人口保存：回復期に産む人が居ない（add0=0）と実出生0なのに台帳が+=netでズレる＝netを差し引く（正常時false・出産可能プール≈0の退化popでのみ発火）
         Span<double> disasterW = stackalloc double[2 * Pop.Layout.Bands];
         Pop.DisasterWeights(disasterW, c.DisasterAgeMortalityExcess);   // 飢えの超過死亡の年齢の重み（災害死と同じ）
@@ -2136,7 +2135,6 @@ public sealed class Simulation
             // regShare〔履歴 Simulation.cs#301〕
             double regShare = noMothers ? 0 : regKey[ri] / massBirthKey;
             double regBWr = regBW[ri];
-            double estDeliv = estateRate > 0 ? Politics.RuleDelivery(r, c) : 0.0;   // estDeliv〔履歴 Simulation.cs#302〕
             foreach (var p in r.Pops)
             {
                 double bk = !p.IsSoldier && regBWr > 1e-300 ? regShare * BirthWeight(p, c) / regBWr : 0;   // 兵は産まない（死と加齢はほかの層と同じ口・台帳 A177） IsSoldier〔履歴 Simulation.cs#303〕
@@ -2175,18 +2173,11 @@ public sealed class Simulation
                     if (Instruments.On) Instruments.DemoFamine(World, p, d, disasterW); p.KillAges(p.Size, d, disasterW);   // Instruments〔履歴 Simulation.cs#311〕
                     p.Size -= d; famineDead += d; famineD = d;
                 }
-                if (estateRate > 0 && size0 > 1e-12)   // estateRate〔履歴 Simulation.cs#312〕
-                {
-                    double sv = p.Savings.Value, deadP = deaths + famineD;   // 平常の死（回復期は 0）＋飢えの上乗せ
-                    if (sv > 0 && deadP > 0)
-                    {
-                        double cl = deadP * (sv / size0) * estateRate * estDeliv;
-                        if (cl > 0) { estPayers!.Add(p); estClaims!.Add(cl); estSum += cl; }
-                    }
-                }
+                double deadP = deaths + famineD;   // 平常の死（回復期は 0）＋飢えの上乗せ〔履歴 Simulation.cs#302〕
+                if ((estateTaxed || p.IsSoldier) && size0 > 1e-12 && deadP > 0) (estate ??= new()).Add(new(r, p, size0, deadP));   // 〔履歴 Simulation.cs#312〕
             }
         }
-        if (estateRate > 0 && estSum > 0) World.LastEstateDutyPerMonth = World.Transfer((World, estPayers!), (World, null, null), estSum, TreasuryCat.OtherIn, fromWeights: estClaims);   // ★(650) 相続の移転（走査の後に 1 回・払い手ごとに自分の請求・自分の貯蓄まで）
+        Estate.Settle(World, estate);
         if (Instruments.On) Instruments.PopCloseRegion(null);   // Instruments〔履歴 Simulation.cs#313〕
         World.DiagBirths += diagBirths; World.DiagDeaths += diagDeaths + famineDead;   // diagBirths〔履歴 Simulation.cs#314〕
         World.PopulationDelta += net + ghostDeaths - (birthsSuppressed ? net : 0.0) - famineDead;   // 人口保存：意図netに①クランプで起き得なかった幽霊死ghostDeathsを差し戻し②ガードで実出生0の時はnetを引く③飢えの上乗せで実際に減った人数を引く。実Size減と一致
