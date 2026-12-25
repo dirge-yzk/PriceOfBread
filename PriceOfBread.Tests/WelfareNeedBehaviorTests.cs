@@ -15,10 +15,15 @@ public class WelfareNeedBehaviorTests
         var w = sim.World;
         foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0; }
         w.SocialSecurityLaw = law; w.SocialSecurity = (int)law / 3.0;
-        var pops = w.AllPops().ToList();
-        double tot = pops.Sum(p => System.Math.Max(0, p.Savings.Value));
-        World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);   // 貯蓄を国庫へ（お金は動くだけ）
+        DrainToTreasury(w);
         return (sim, w);
+    }
+
+    /// <summary>全ての層の貯蓄を国庫へ（お金は動くだけ）＝手持ちが 0 の盤。</summary>
+    private static void DrainToTreasury(World w)
+    {
+        var pops = w.AllPops().ToList(); double tot = pops.Sum(p => System.Math.Max(0, p.Savings.Value));
+        World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);
     }
 
     /// <summary>試験 1：救貧法の段で、手持ちの無い層へ食の代金が払われる（旧は 0 円）。請求と国庫の払いの両方。</summary>
@@ -30,5 +35,88 @@ public class WelfareNeedBehaviorTests
         sim.Run(1);
         Assert.True(w.LastWelfareCostPerMonth.Value > 0, "請求が立たない");
         Assert.True(w.TreasuryLedger[(int)TreasuryCat.Welfare] - t0 < 0, "国庫から払われない");   // 台帳は支出が負
+    }
+
+    private static void Month(MultiNationSim sim) { for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay(); }
+
+    /// <summary>試験 11：月初に払った金がその月の食に使われる。手持ち 0 の層は、払いが州の計算の後なら何も買えない。請求の欄は同じ月の額＝国庫の払いは その欄×その月の支払い率。
+    /// ⚠突然変異：払いを州の環の後へ移す→赤。</summary>
+    [Fact]
+    public void 月初に払った金がその月の食に使われる()
+    {
+        var (sim, w) = Drained(SocialSecurityLaw.PoorLaw);
+        foreach (var p in w.AllPops()) p.Debt = default;
+        double t0 = w.TreasuryLedger[(int)TreasuryCat.Welfare];
+        for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+        double claim = w.LastWelfareCostPerMonth.Value, paid = t0 - w.TreasuryLedger[(int)TreasuryCat.Welfare];
+        Assert.True(claim > 0 && w.FiscalFundingRatio.Value > 0, "前提が崩れた：請求か払いが立たない");
+        Assert.True(System.Math.Abs(paid - claim * w.FiscalFundingRatio.Value) <= 1e-9 * claim, $"払い {paid}・同じ月の請求×支払い率 {claim * w.FiscalFundingRatio.Value}");
+        double spent = w.AllPops().Where(p => !p.IsSoldier).Sum(p => p.PaidPerMonth.Value);
+        Assert.True(spent > 0.5 * paid, $"その月の買い物 {spent} が、月初に払った {paid} の半分にも届かない＝払いがその月に使われていない");
+    }
+
+    /// <summary>試験 13：助走の間は請求が 0・国庫からの払いも 0。最初の請求は 1784 年の 1 か月目。
+    /// ⚠突然変異：Fiscal.Relief の助走の条件を外す→赤。（基線との盤の一致は、基線と枝の両方の木で開幕の盤のハッシュを出して比べた＝コミットの文）</summary>
+    [Fact]
+    public void 助走の間は請求も払いも0で_最初の月から請求が立つ()
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
+        void DrainAll() { foreach (var n in sim.Nations) DrainToTreasury(n.World); sim.RebaselineInvariants(); }   // 助走の開幕の盤は貯蓄が厚く請求が立たない＝四半期ごとに手持ちを 0 へ（条件を外すと請求が立つ盤）
+        int seen = 0;
+        DrainAll();
+        sim.StartWarmup(() =>
+        {
+            foreach (var n in sim.Nations) { Assert.Equal(0.0, n.World.LastWelfareCostPerMonth.Value); Assert.Equal(0.0, n.World.LastPensionCostPerMonth.Value); }
+            seen++; DrainAll();
+        });
+        Assert.True(seen >= 4, $"前提が崩れた：助走の四半期が {seen}");
+        foreach (var n in sim.Nations) Assert.Equal(0.0, n.World.LastWelfareCostPerMonth.Value);
+        Month(sim);
+        Assert.True(sim.Nations.Sum(n => n.World.LastWelfareCostPerMonth.Value) > 0, "最初の月に請求が立たない＝試験が何も見ていない");
+    }
+
+    /// <summary>試験 16：保存して読み込んだ直後の月の請求が、続けて走らせた時と 1 ビットも違わない（農家の自給が在る盤・全ての国を年金の段に置いて稼ぎと税も読ませる）。
+    /// ⚠突然変異：農家の層を Pop.SubsistenceShare＞0（保存に載らない）で見分ける→読み込みの直後だけ請求が増えて赤。</summary>
+    [Fact]
+    public void 読み込んだ直後の月の請求が続けて走らせた時と同じ()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new NullAgent());
+        sim.StartWarmup(); sim.StepQuarter();
+        foreach (var n in sim.Nations) { n.World.SocialSecurityLaw = SocialSecurityLaw.Pension; n.World.SocialSecurity = 1.0; n.World.Policy.SocialSecurityTarget = 1.0; DrainToTreasury(n.World); foreach (var p in n.World.AllPops()) p.UnemploymentRate = new Share(0.3); }
+        Assert.True(sim.Nations.Sum(n => n.World.Regions.Sum(r => r.LastSubsistenceOutput)) > 0, "前提が崩れた：農家の自給が無い盤");
+        using var ms = new System.IO.MemoryStream(); SaveGame.Save(sim, ms); ms.Position = 0;
+        var loaded = SaveGame.Load(ms);
+        Month(sim); Month(loaded);
+        Assert.Equal(sim.Nations.Count, loaded.Nations.Count);
+        double wel = 0, pen = 0;
+        for (int i = 0; i < sim.Nations.Count; i++)
+        {
+            var a = sim.Nations[i].World; var b = loaded.Nations[i].World;
+            Assert.True(a.LastWelfareCostPerMonth.Value == b.LastWelfareCostPerMonth.Value && a.LastPensionCostPerMonth.Value == b.LastPensionCostPerMonth.Value,
+                $"{a.SelfPower?.Name}：続けた請求 {a.LastWelfareCostPerMonth.Value:R}・{a.LastPensionCostPerMonth.Value:R}／読み込んだ請求 {b.LastWelfareCostPerMonth.Value:R}・{b.LastPensionCostPerMonth.Value:R}");
+            wel += a.LastWelfareCostPerMonth.Value; pen += a.LastPensionCostPerMonth.Value;
+        }
+        Assert.True(wel > 0 && pen > 0, "前提が崩れた：請求が立たない");
+    }
+
+    /// <summary>試験 17：12 か月回しても請求が 1 月おきに上下しない（1 つの月だけが両隣の半分に届かない・2 倍を超える、が無い）。
+    /// ⚠突然変異：C−S を〈先月に食べられなかった分〉に替える→配った月の次が 0 に近づいて赤。</summary>
+    [Fact]
+    public void 請求が1月おきに上下しない()
+    {
+        var (sim, w) = Drained(SocialSecurityLaw.PoorLaw);
+        var c = new System.Collections.Generic.List<double>();
+        for (int m = 0; m < 12; m++)
+        {
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            c.Add(w.LastWelfareCostPerMonth.Value);
+        }
+        string row = string.Join("・", c.Select(v => v.ToString("G4")));
+        Assert.True(c.Count(v => v > 0) >= 6, "前提が崩れた：請求が続かない " + row);
+        for (int m = 1; m + 1 < c.Count; m++)
+        {
+            double lo = System.Math.Min(c[m - 1], c[m + 1]), hi = System.Math.Max(c[m - 1], c[m + 1]);
+            Assert.False(c[m] < 0.5 * lo || c[m] > 2 * hi, $"{m + 1} か月目だけが飛ぶ：{row}");
+        }
     }
 }
