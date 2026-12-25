@@ -1,0 +1,15 @@
+(2300) 線 c358pg 事前登録（恒等・波358）。形・数・門は全て〈AI の推奨・確認待ち〉。木 277de08a9 から。
+[1] 恒等・予言 0。旗 BattleLogEnabled の既定は 1＝条件から外しても同じ道。当たる行（上限を外す行）0。
+[2] 消す物と残す物
+ 消す（名簿 535）BattleLogEnabled：Coefficients.p06_rank_discovery.cs:15 宣言・Diplomacy.cs:2257 条件（c.BattleLogEnabled > 0 && だけ外す・行数不変）・flag_life.tsv:35。
+   読み手 grep：SimCore 2（宣言と Diplomacy）・Runner 0・App 0・Display 0・Tests 0・scripts 1（flag_life.tsv）・POB_COEF の台本 0・SaveGame 0・docs 2（ゲーム概要:4800・機能の台帳:1812＝名を直す）・docs/history と measurements の古い写しは履歴＝触れない。
+ 消す（名簿 538 の 4 本）：Calendar.PerYearToPerDay（読み手 CalendarTests:40 の 1 行を消す）／PopPreference.NearestParty（PopPreferenceTests Q3 の 1 本＝その関数だけの試験なので削除）／CanalGate.RequiresNameOf（TechLevelRemovalTests:102・103 は RequiresRowOf と Catalog.Discoveries から見る形へ）／FactoryEquipment.InSet（FactoryEquipmentTests 3 か所は試験の側の同名の関数へ移す）。
+ 残す：UseOf（Catalog.cs は挙動 dep の持ち物）・DiscoveryTier・CultureSplitOf（表の中身を確かめる口）。
+ 注だけ：InstrumentsTablesSelectTests.cs:8・InstrumentsLabelTier.cs の頭の注・PlayFacts.cs:270（行数不変）。
+ 廃止の名簿 RetiredNameRosterTests.cs へ 1 行（BattleLogEnabled・PerYearToPerDay・NearestParty・RequiresNameOf）。InSet は試験の側に名が残るので書かない。
+ 他の線との重なり：Coefficients.p06 は 1 行消すだけ・RetiredNameRosterTests と docs 2 文書は 1 行ずつ（持ち主は dep）。Diplomacy.cs は他の線の席に無い。
+[3] 試験：人頭税の計器の番人 4 か所（InstrumentsCearn.cs:299・:479・InstrumentsLandsale.cs:143・InstrumentsSubst.cs:76）で物価を落とす変異を先に確かめ、赤にならない所だけ物価 2.0・段 0.5 の手の数の盤を足す。
+ 試験の数の予言：PopPreference Q3 を消して -1、人頭税の盤を足す分 +0〜+2（変異の結果で決まる・結果は記録に書く）。名簿の走査の表の件数は増減なし（廃止名は 0 件）。
+ 突然変異：①計器 4 か所で物価を落とす→名指しの試験が赤 ②廃止名を 1 つ戻す→名簿の試験が赤 ③flag_life.tsv の行を残す→FlagLifeTableTests が赤。
+[4] 合流の腕 Z の宣言：--tests-delta <実測の増減>（記録に書く）。--rewritten-tables は無し（計器の本体は直さない）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。key は pg（SimCore に触れるので ident とフルスイートの対象・線は回さない・フルスイートは最後の木で 1 回）。
