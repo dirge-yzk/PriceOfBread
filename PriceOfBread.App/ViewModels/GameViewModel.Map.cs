@@ -75,6 +75,12 @@ public partial class GameViewModel
         RefreshMap(zoomOnly: true);
     }
 
+    /// <summary>B54：州の取扱高（LastPortThroughput）・陸の直行の額（LastLandPartnerFlow）は四半期の最初の清算で 0 に戻り、清算ごとに足される累計。
+    /// その時点の累計に入っている清算の回数＝日から導く（月末ごとに清算＝30・60 日を過ぎたら 1・2 回・最後の清算の後（四半期の頭）は 3 回）。</summary>
+    private static int ClearingsInAccumulation(int dayInQuarter) =>
+        dayInQuarter >= 2 * Calendar.DaysPerMonth ? 2 : dayInQuarter >= Calendar.DaysPerMonth ? 1 : Calendar.MonthsPerQuarter;
+    private double MonthlyOfCumulation(double cum) => cum / ClearingsInAccumulation(_dayInQuarterUI);
+
     private void RefreshMap(bool zoomOnly = false)
     {
         var labels = new List<MapLabel>(MapLabels.Count + 16);
@@ -379,16 +385,16 @@ public partial class GameViewModel
 
         // ── 陸脚：内陸州 → 港（自分の最寄りの港・無ければ借りている港）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
         string portName = rg.IsPort ? rg.Name : rg.NearestPortName.Length > 0 ? rg.NearestPortName : rg.LastTransitPortName;
-        double portQ = Calendar.PerQuarterToPerMonth(rg.LastPortThroughput);
+        double portQ = MonthlyOfCumulation(rg.LastPortThroughput);
         if (!rg.IsPort && portName.Length > 0 && FlowShown(portQ)) LandPath(rg.Name, portName, 1.0);
         // ── 陸の直行：州↔州の陸路交易（エンジンの記帳＝陸の方が近かった最大の相手）
-        if (rg.LastLandPartnerName.Length > 0 && FlowShown(Calendar.PerQuarterToPerMonth(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
+        if (rg.LastLandPartnerName.Length > 0 && FlowShown(MonthlyOfCumulation(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
 
         // ── 海：州の港 → 取引のある国の海への口（国×国の取引額・往復の和）
         if (portName.Length == 0 || !FlowShown(portQ)) return;
         var oc = SimCore.Climate.CityCoord(portName);
         if (NoCoord(oc)) return;
-        var pf = _sim.Market.LastPairFlow;
+        var pf = _sim.Market.LastPairFlow;   // B54：これは四半期の終わりに前の四半期の 1 枚（3 回の清算の和）を退避した表（MultiNationSim.cs:946）＝戻す時が違い、いつも 3 回ぶん＝下の /3 は正しい（MonthlyOfCumulation にしない）
         int n = _sim.Nations.Count;
         if (pf is null || pf.Length != n || me >= n) return;   // 分離・併合で国の数が変わった直後＝表と並びがずれる＝描かない
         for (int b = 0; b < n; b++)
@@ -723,7 +729,7 @@ public partial class GameViewModel
         if (rg.IsPort)
         {
             info.Lines.Add(new MapHoverLine { Text = $"港の大きさ：{Fmt.Of(PriceOfBread.SimCore.Display.Unit.Count, rg.PortCapacity)}", Brush = HoverText });   // 港の大きさ（旧い窓の「港の拡張」＝州の表の「港」と同じ値）
-            info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(Calendar.PerQuarterToPerMonth(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
+            info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(MonthlyOfCumulation(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
             if (rg.LastTradeThrottle < 1.0)   // 港の律速（積み出しが律速率に絞られている）のときだけ
                 info.Problems.Add(new MapHoverLine { Text = $"港の詰まり {Fmt.Share(1.0 - rg.LastTradeThrottle)}", Brush = HoverWarn, Weight = FontWeight.Bold });
         }   // 3桁区切りは全廃（作者裁定2026-08-10）。取扱高は四半期累計（BilateralMarket が第1清算のみリセット）＝月割して他タブの/月と物差しを揃える（2026-08-23）

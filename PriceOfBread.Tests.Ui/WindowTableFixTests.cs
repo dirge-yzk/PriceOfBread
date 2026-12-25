@@ -24,6 +24,7 @@ public class WindowTableFixTests
     private static T Get<T>(object o, string name) => (T)o.GetType().GetField(name, NP)!.GetValue(o)!;
     private static void Set(object o, string name, object? v) => o.GetType().GetField(name, NP)!.SetValue(o, v);
     private static object? Call(object o, string name, params object[] args) => o.GetType().GetMethod(name, NP)!.Invoke(o, args);
+    private static object? CallStatic(string name, params object?[] args) => typeof(GameViewModel).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, args);
     private static Region Port(World w) => w.Regions.First(r => r.IsPort && MapData.CityCoords.ContainsKey(r.Name) && !ReferenceEquals(r, w.Region));
     private static MapHoverInfo Hover(GameViewModel vm, Region rg) => (MapHoverInfo)Call(vm, "ProvinceHoverOf", rg)!;
     private static string PortLine(MapHoverInfo h) => h.Lines.First(l => l.Text.StartsWith("港の取引額")).Text;
@@ -82,6 +83,37 @@ public class WindowTableFixTests
             vm.Layout.Toggle(Slot.Province);            // 開き直す
             Assert.NotSame(old, vm.ShownHover);
             Assert.Equal($"港の取引額：{Fmt.Money(3000)}/月", PortLine(vm.ShownHover!));
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    // ---- B54：港の取引額が四半期の途中で 1/3 や 2/3 になる ----
+    [Theory]
+    [InlineData(0, 3)]    // 四半期の頭＝前の四半期の 3 回ぶんが残っている
+    [InlineData(29, 3)]
+    [InlineData(30, 1)]   // 最初の月末の清算で 0 に戻って 1 回ぶん
+    [InlineData(59, 1)]
+    [InlineData(60, 2)]
+    [InlineData(89, 2)]
+    public void B54_ClearingsInAccumulation_FollowsTheDay(int day, int expected)
+        => Assert.Equal(expected, (int)CallStatic("ClearingsInAccumulation", day)!);
+
+    [Fact]
+    public void B54_PortThroughputLine_IsEqualOnThe1st2nd3rdMonth()
+    {
+        var (_, vm, w, _, _) = Board();
+        try
+        {
+            var rg = Port(w);
+            var cache = Get<Dictionary<Region, MapHoverInfo>>(vm, "_provHoverCache");
+            // 毎月の取引が £300（同じ盤）：累計は 1 か月目 300・2 か月目 600・3 か月目（と次の四半期の頭）900
+            foreach (var (day, cum) in new[] { (30, 300.0), (60, 600.0), (0, 900.0) })
+            {
+                Set(vm, "_dayInQuarterUI", day);
+                rg.LastPortThroughput = cum;
+                cache.Clear();
+                Assert.Equal($"港の取引額：{Fmt.Money(300)}/月", PortLine(Hover(vm, rg)));
+            }
         }
         finally { vm.Shutdown(); }
     }
