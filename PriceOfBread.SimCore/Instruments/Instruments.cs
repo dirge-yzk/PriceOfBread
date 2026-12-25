@@ -1583,7 +1583,7 @@ public static partial class Instruments
             {
                 if (g >= r.Markets.Length) continue;
                 var m = r.Markets[g];
-                prod += m.LastProduced; dem += m.LastDemand; sold += m.LastSold; shortage += m.LastShortage; imp += m.LastImport; exp += m.LastExport; stock += m.Stock; price += m.Price; lvl += r.PriceLevel; n++;
+                prod += m.LastProduced; dem += m.LastDemand; sold += m.LastSold; shortage += m.LastShortage; imp += m.PrevImport; exp += m.PrevExport; stock += m.Stock; price += m.Price; lvl += r.PriceLevel; n++;   // (2275) B65 月の頭で LastImport・LastExport は 0 に戻る＝前の清算の量（Prev）を読む
                 double den = Catalog.RefPrices[g] * r.PriceLevel; if (den > 1e-12) rels.Add(m.Price / den);
             }
             if (n == 0) continue;
