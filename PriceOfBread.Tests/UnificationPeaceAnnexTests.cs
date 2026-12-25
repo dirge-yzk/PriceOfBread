@@ -237,6 +237,67 @@ public class UnificationPeaceAnnexTests
         foreach (var p in region.Pops) Assert.Equal(0.1, p.Militancy, 9);
     }
 
+
+    /// <summary>国庫と国内の国債を置く（国庫は貯蓄から移す・国債は保有と元本を同じ額）。</summary>
+    static void PutMoney(World w)
+    {
+        var payers = w.AllPops().Where(p => p.Savings.Value > 0).ToList();
+        Assert.NotEmpty(payers);
+        World.Transfer((w, payers), (w, null, null), 0.25 * payers.Sum(p => p.Savings.Value), TreasuryCat.OtherIn);
+        payers[0].BondHoldings += new MoneyStock(1000.0); w.GovDebt += new MoneyStock(1000.0);
+    }
+
+    // プロイセンがハノーファーを、ハノーファーがザクセンを吸う鎖＝どちらを先に積んでもプロイセンが全ての州とお金を持つ。それぞれの段は併合か反乱の再併合。
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(bool topAnnex, bool bottomAnnex)
+    {
+        double[]? first = null;
+        foreach (bool topFirst in new[] { true, false })
+        {
+            var sim = Board();
+            var pr = P(sim, "プロイセン"); var hv = P(sim, "ハノーファー"); var sx = P(sim, "ザクセン");
+            PutMoney(hv.Nation!); PutMoney(sx.Nation!);
+            var all = pr.Nation!.Regions.Concat(hv.Nation!.Regions).Concat(sx.Nation!.Regions).ToHashSet();
+            void Put(bool annex, Power winner, Power loser)
+            {
+                if (annex) sim.Diplomacy.PendingAnnexations.Add((winner, loser));
+                else sim.Diplomacy.PendingReintegrations.Add((winner, loser, true, winner.Nation!.Polity));
+            }
+            if (topFirst) { Put(topAnnex, pr, hv); Put(bottomAnnex, hv, sx); } else { Put(bottomAnnex, hv, sx); Put(topAnnex, pr, hv); }
+            var before = Totals(sim);
+            sim.ReabsorbNations();
+            Assert.Empty(sim.Diplomacy.PendingAnnexations); Assert.Empty(sim.Diplomacy.PendingReintegrations);
+            Assert.False(Alive(sim, hv), $"上の段が先 {topFirst}：ハノーファーが残った");
+            Assert.False(Alive(sim, sx), $"上の段が先 {topFirst}：ザクセンの予約が消えた");
+            Assert.True(all.SetEquals(pr.Nation!.Regions));
+            var after = Totals(sim);
+            int[] keptSums = [0, 1, 4, 6, 9];   // 国庫・貯蓄・国債の元本・国債の保有・人口の和
+            foreach (int k in keptSums)
+                Assert.True(Math.Abs(after[k] - before[k]) <= 1e-9 * Math.Max(1.0, Math.Abs(before[k])), $"和 {k} が変わった：{before[k]} → {after[k]}");
+            double[] own = [pr.Nation.Treasury.Value, pr.Nation.GovDebt.Value, pr.Nation.ForeignDebt.Value];
+            if (first is null) first = own; else Assert.Equal(first, own);
+        }
+    }
+
+    [Theory]
+    [InlineData("プロイセン", "ハノーファー")]
+    [InlineData("プロイセン", "ハノーファー", "ザクセン")]
+    public void T13_併合の予約が輪になっても止まり1国だけ残る(params string[] ring)
+    {
+        var sim = Board();
+        var ps = ring.Select(n => P(sim, n)).ToArray();
+        var all = ps.SelectMany(p => p.Nation!.Regions).ToHashSet();
+        for (int i = 0; i < ps.Length; i++) sim.Diplomacy.PendingAnnexations.Add((ps[i], ps[(i + 1) % ps.Length]));
+        sim.ReabsorbNations();
+        Assert.Empty(sim.Diplomacy.PendingAnnexations);
+        for (int i = 0; i < ps.Length; i++) Assert.Equal(i == 0, Alive(sim, ps[i]));   // 最初に積んだ予約の勝ち手が残る
+        Assert.True(all.SetEquals(ps[0].Nation!.Regions));
+    }
+
     [Fact]
     public void T7_予約はセーブの往復で保たれる()
     {
