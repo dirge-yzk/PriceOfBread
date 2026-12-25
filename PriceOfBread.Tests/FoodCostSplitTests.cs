@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>食の代金を層へ割り振る案（EconomyStep.SplitFoodCost）：手持ち÷必要の小さい層から順に安い在庫を当てる。盤は試験の中で置き、期待の値は手の計算。
+/// <summary>食の代金を層へ割り振る関数（EconomyStep.SplitFoodCost・呼び手は FoodBills）：手持ち÷必要の小さい層から順に安い在庫を当てる。盤は試験の中で置き、期待の値は手の計算。
 /// ⚠突然変異：並べを大きい順にする→3 層の盤が赤／物が足りない時の縮めを外す→足りない盤が赤／同じ比の層をまとめない→同じ比の試験が赤／前までの代金を引かない→和の試験が赤。</summary>
 public class FoodCostSplitTests
 {
@@ -59,7 +59,7 @@ public class FoodCostSplitTests
         // 手持ち 0 の層どうしは必要の大きさによらず同じ比 0
         var z = Split([3, 9, 5], [0, 0, 50], Fill(10, 10, 100), out _);
         Assert.Equal(z[0] / 3, z[1] / 9, 12); Assert.Equal(14.0, z[0] + z[1], 9);
-        // 全ての層が同じ比なら、今の割り方（州の平均の単価）と同じ
+        // 全ての層が同じ比なら、どの層も州の平均の単価になる
         var all = Split([4, 8, 12], [1, 2, 3], Fill(10, 10, 100), out double plain);
         Near([plain * 4 / 24, plain * 8 / 24, plain * 12 / 24], all);
     }
@@ -86,7 +86,7 @@ public class FoodCostSplitTests
     }
 
     [Fact]
-    public void 層の並びの順に依らず_和は今の割り方と同じで_貧しい層ほど単価が高くならない()
+    public void 層の並びの順に依らず_和はまとめて詰めた代金と同じで_貧しい層ほど単価が高くならない()
     {
         var rng = new Random(7); int shortBoards = 0, ties = 0;
         for (int t = 0; t < 400; t++)
@@ -96,7 +96,7 @@ public class FoodCostSplitTests
             for (int i = 0; i < np; i++) { need[i] = rng.NextDouble() < 0.1 ? 0 : rng.NextDouble() * 100; held[i] = rng.NextDouble() < 0.3 ? 0 : need[i] * rng.NextDouble() * 5; }
             var av = Fill(rng.NextDouble() * 200, rng.NextDouble() * 200, rng.NextDouble() * 200);
             var c = Split(need, held, av, out double plain); double sum = need.Sum();
-            Assert.True(Math.Abs(c.Sum() - plain) <= 1e-9 * Math.Max(1, plain), $"盤 {t}：代金の和 {c.Sum()}・今 {plain}");
+            Assert.True(Math.Abs(c.Sum() - plain) <= 1e-9 * Math.Max(1, plain), $"盤 {t}：代金の和 {c.Sum()}・まとめて詰めた代金 {plain}");
             if (av.Sum() < sum) shortBoards++;
             if (Enumerable.Range(0, np).Count(i => need[i] > 0 && held[i] == 0) > 1) ties++;
             Assert.All(c, v => Assert.True(v >= 0 && double.IsFinite(v)));

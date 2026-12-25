@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2277) 社会保障を足りない分から決める線：式と数え方の側（Fiscal.Relief・ReliefOf・AloneShare・FoodBills）。
 /// ⚠突然変異：C−S を C に替える→ReliefOf の試験と手持ちの足りている層の試験が赤／届きを掛けない→届きの試験が赤／K＝S−稼ぎ に戻す→K の試験が赤／
-/// FoodBills の傷む率を外す・安い順の詰めを全量の代金にする→物が足りない時の試験が赤。</summary>
+/// FoodBills の傷む率を外す・安い順の詰めを全量の代金にする→物が足りない時の試験が赤／代金を州の平均の単価で割り振る形へ戻す→安い食の試験が赤。</summary>
 public class WelfareNeedTests
 {
     private static World Board(SocialSecurityLaw law, double savingsPerHead, double reach = 1.0)
@@ -184,6 +184,58 @@ public class WelfareNeedTests
         Assert.Equal(0.0, none);   // 在る分が無ければ代金も 0＝品物の無い分に現金を配らない
     }
 
+    /// <summary>代金は〈手持ち÷必要〉の小さい層から安い在庫を当てた費用。安い食が一番貧しい層の必要ちょうどだけ在り、残りは高い食の盤：その層の代金＝必要×安い食の買い値、ほかの層＝必要×高い食の買い値（手の計算）。貧しい層を替えると、安い単価もその層へ移る。
+    /// ⚠突然変異：FoodBills が手持ちに 0 を渡す・州の平均の単価で割り振る（旧の形）→赤。</summary>
+    [Fact]
+    public void 一番貧しい層の代金は安い食の分で_ほかの層は残りの高い食の分()
+    {
+        var w = Board(SocialSecurityLaw.PoorLaw, 0); var r = w.Regions[0]; int fi = EconomyStep.SubsistencePop(r), tried = 0;
+        r.LastSubsistenceOutput = 0;
+        foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Stock = 0; r.Markets[g.Id].LastProduced = 0; }
+        var foods = r.Goods.Where(g => g.Tier == GoodTier.Staple && g.BaseNeed > 0).Take(2).ToArray(); Assert.Equal(2, foods.Length);
+        double Bp(Good g) { var (sm, dm, mr, ins) = EconomyStep.BuyerWedge(r, w.Coef, g.Id, false); return r.Markets[g.Id].Price * (1 + sm + dm + mr) * (1 - ins); }
+        r.Markets[foods[0].Id].Price = 1; r.Markets[foods[1].Id].Price = 3; r.Markets[foods[1].Id].LastProduced = 1e12;   // 傷む率の掛からない〈先月の産出〉に置く
+        double cheap = Bp(foods[0]), dear = Bp(foods[1]); Assert.True(dear > 2 * cheap);
+        for (int k = 0; k < r.Pops.Count; k++)
+        {
+            var p = r.Pops[k]; if (p.IsSoldier || k == fi || !(p.Size > 1e-6)) continue;
+            foreach (var q in r.Pops) q.SetSavings(1e9 * q.Size * (1 + r.Pops.IndexOf(q)));
+            p.SetSavings(0.1 * p.Size * cheap);
+            var bill = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bill, out double u); if (!(u > 0)) break;
+            r.Markets[foods[0].Id].LastProduced = u * p.Size;   // 安い食は、この層の必要ちょうど
+            EconomyStep.FoodBills(r, w, w.Coef, bill, out u);
+            for (int i = 0; i < bill.Length; i++)
+            {
+                double want = u * r.Pops[i].Size * (i == k ? cheap : dear);
+                Assert.True(Math.Abs(bill[i] - want) <= 1e-9 * Math.Max(1, want), $"貧しい層 {p.ClassName}・層 {r.Pops[i].ClassName}：代金 {bill[i]:R}・手の計算 {want:R}");
+            }
+            double ask = bill[k] - p.Savings.Value; Assert.True(ask > 0 && Math.Abs(Paid(w, p, SocialSecurityLaw.PoorLaw) - ask) <= 1e-9 * bill[k], $"{p.ClassName}：請求が、安い食の代金−手持ち {ask:R} と違う");
+            tried++;
+        }
+        Assert.True(tried >= 3, $"前提が崩れた：試した層が {tried}");
+    }
+
+    /// <summary>州の代金の和は、手持ちがどの層に在るかで動かない（割り振りだけが動く）。⚠突然変異：SplitFoodCost が前の層までの代金を引かない→赤。</summary>
+    [Fact]
+    public void 州の代金の和は手持ちの配りで動かず_層への割り振りだけが動く()
+    {
+        var w = Board(SocialSecurityLaw.PoorLaw, 0); var rnd = new Random(11); int moved = 0, seen = 0;
+        double[][] Bills() => [.. w.Regions.Select(r => { var b = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, b, out _); return b; })];
+        var even = Bills();   // 手持ちが全て 0＝どの層も州の平均の単価
+        for (int t = 0; t < 5; t++)
+        {
+            foreach (var p in w.AllPops()) p.SetSavings(rnd.NextDouble() * 10 * p.Size);
+            var now = Bills();
+            for (int i = 0; i < even.Length; i++)
+            {
+                double a = even[i].Sum(), b = now[i].Sum(); if (!(a > 0)) continue; seen++;
+                Assert.True(Math.Abs(a - b) <= 1e-10 * a, $"{w.Regions[i].Name}：代金の和が動いた {a:R} → {b:R}");
+                if (Enumerable.Range(0, now[i].Length).Any(k => Math.Abs(now[i][k] - even[i][k]) > 0.01 * even[i][k])) moved++;
+            }
+        }
+        Assert.True(seen > 0 && moved > 0, $"前提が崩れた：代金の在る州 {seen}・割り振りの動いた州 {moved}");
+    }
+
     [Fact]
     public void 同じ盤で呼び直しても層ごとの請求が1ビットも違わない()
     {
@@ -202,7 +254,7 @@ public class WelfareNeedTests
             var w = Board(SocialSecurityLaw.Unemployment, 0);
             var r = w.Regions[0]; int k = r.Pops.FindIndex(x => x.Size > 0 && !x.IsSoldier);
             foreach (var rg in w.Regions) foreach (var q in rg.Pops) { q.SetSavings(1e12 * q.Size); }   // 他の層は足りている
-            var p = r.Pops[k];
+            var p = r.Pops[k]; p.SetSavings(0);   // 代金は〈手持ち÷必要〉の並びで決まる＝この層を一番貧しい側に置いてから控える（下の 0.9C でも並びは同じ）
             EconomyStep.FoodBills(r, w, w.Coef, new double[r.Pops.Count], out double u);
             var bills = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bills, out u);
             double C = bills[k]; Assert.True(C > 0 && u > 0);
@@ -281,6 +333,7 @@ public class WelfareNeedTests
         foreach (var q in w.AllPops()) { q.SetSavings(1e9 * q.Size); q.Debt = default; }
         var r = w.Regions[0]; int fi = EconomyStep.SubsistencePop(r);
         int k = r.Pops.FindIndex(x => x.Size > 1 && !x.IsSoldier && r.Pops.IndexOf(x) != fi);
+        r.Pops[k].SetSavings(0);   // 代金は〈手持ち÷必要〉の並びで決まる＝この層を一番貧しい側に置いてから控える（試験が後で置く手持ちは、ほかの層よりずっと薄い）
         var bills = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bills, out double u);
         var p = r.Pops[k]; p.FoodNeed = u * p.Size; p.UnemploymentRate = new Share(0.5);
         Assert.True(bills[k] > 0 && u > 0, "前提が崩れた：食の代金が立たない盤");
@@ -388,6 +441,7 @@ public class WelfareNeedTests
     {
         var w = Board(law, 0);
         foreach (var r in w.Regions) foreach (var g in r.Goods) if (g.Nutrition > 0) r.Markets[g.Id].Price *= 1 + 0.1 * ((r.Id * 7 + g.Id * 3) % 11);   // 州ごとに安い順が違う盤
+        foreach (var r in w.Regions) for (int k = 0; k < r.Pops.Count; k++) r.Pops[k].SetSavings(1e-3 * r.Pops[k].Size * ((r.Id * 5 + k * 7) % 13));   // 層の並び（手持ち÷必要）も州ごとに違う
         Dictionary<Pop, (long, long)> Bits()
         {
             var plan = Fiscal.Relief(w, w.Coef, law); var d = new Dictionary<Pop, (long, long)>(ReferenceEqualityComparer.Instance);

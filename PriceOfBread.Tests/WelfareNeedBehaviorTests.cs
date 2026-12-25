@@ -134,7 +134,7 @@ public class WelfareNeedBehaviorTests
         Assert.True(sim.Nations.Sum(n => n.World.LastWelfareCostPerMonth.Value) > 0, "最初の月に請求が立たない＝試験が何も見ていない");
     }
 
-    /// <summary>試験 16：保存して読み込んだ直後の月の請求が、続けて走らせた時と 1 ビットも違わない（農家の自給が在る盤・全ての国を年金の段に置いて稼ぎと税も読ませる）。
+    /// <summary>試験 16：保存して読み込んだ直後の 3 か月の請求が、続けて走らせた時と 1 ビットも違わない（農家の自給が在る盤・全ての国を年金の段に置いて稼ぎと税も読ませる）。1 か月目は手持ちが全て 0＝代金の割り振りに並びが無いので、手持ちに差の付く 2 か月目からも見る。
     /// ⚠突然変異：農家の層を Pop.SubsistenceShare＞0（保存に載らない）で見分ける→読み込みの直後だけ請求が増えて赤。</summary>
     [Fact]
     public void 読み込んだ直後の月の請求が続けて走らせた時と同じ()
@@ -145,17 +145,20 @@ public class WelfareNeedBehaviorTests
         Assert.True(sim.Nations.Sum(n => n.World.Regions.Sum(r => r.LastSubsistenceOutput)) > 0, "前提が崩れた：農家の自給が無い盤");
         using var ms = new System.IO.MemoryStream(); SaveGame.Save(sim, ms); ms.Position = 0;
         var loaded = SaveGame.Load(ms);
-        Month(sim); Month(loaded);
-        Assert.Equal(sim.Nations.Count, loaded.Nations.Count);
         double wel = 0, pen = 0;
-        for (int i = 0; i < sim.Nations.Count; i++)
+        for (int m = 1; m <= 3; m++)
         {
-            var a = sim.Nations[i].World; var b = loaded.Nations[i].World;
-            Assert.True(a.LastWelfareCostPerMonth.Value == b.LastWelfareCostPerMonth.Value && a.LastPensionCostPerMonth.Value == b.LastPensionCostPerMonth.Value,
-                $"{a.SelfPower?.Name}：続けた請求 {a.LastWelfareCostPerMonth.Value:R}・{a.LastPensionCostPerMonth.Value:R}／読み込んだ請求 {b.LastWelfareCostPerMonth.Value:R}・{b.LastPensionCostPerMonth.Value:R}");
-            wel += a.LastWelfareCostPerMonth.Value; pen += a.LastPensionCostPerMonth.Value;
+            Month(sim); Month(loaded); wel = pen = 0;
+            Assert.Equal(sim.Nations.Count, loaded.Nations.Count);
+            for (int i = 0; i < sim.Nations.Count; i++)
+            {
+                var a = sim.Nations[i].World; var b = loaded.Nations[i].World;
+                Assert.True(a.LastWelfareCostPerMonth.Value == b.LastWelfareCostPerMonth.Value && a.LastPensionCostPerMonth.Value == b.LastPensionCostPerMonth.Value,
+                    $"{m} か月目・{a.SelfPower?.Name}：続けた請求 {a.LastWelfareCostPerMonth.Value:R}・{a.LastPensionCostPerMonth.Value:R}／読み込んだ請求 {b.LastWelfareCostPerMonth.Value:R}・{b.LastPensionCostPerMonth.Value:R}");
+                wel += a.LastWelfareCostPerMonth.Value; pen += a.LastPensionCostPerMonth.Value;
+            }
+            Assert.True(wel > 0 && pen > 0, $"前提が崩れた：{m} か月目に請求が立たない");
         }
-        Assert.True(wel > 0 && pen > 0, "前提が崩れた：請求が立たない");
     }
 
     /// <summary>試験 17：12 か月回しても請求が 1 月おきに上下しない（1 つの月だけが両隣の半分に届かない・2 倍を超える、が無い）。

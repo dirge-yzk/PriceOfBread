@@ -2894,11 +2894,11 @@ public static class EconomyStep
     {
         public readonly double[] Gate = new double[Catalog.Goods.Length], E = new double[Catalog.Goods.Length], Bp = new double[Catalog.Goods.Length], Avail = new double[Catalog.Goods.Length];
         public readonly Good[] Order = new Good[Catalog.Goods.Length];
-        public double[] Ratio = []; public int[] Rank = [];   // SplitFoodCost の並べ（毎回全部書いてから読む）
+        public double[] Held = [], Ratio = []; public int[] Rank = [];   // 層ごと：手持ちの写しと SplitFoodCost の並べ（毎回全部書いてから読む）
     }
 
     /// <summary>(2277) 月初の給付の食の代金 C（層ごと・bill[i]）。N＝u×今の人数（u＝主食 5 財の BaseNeed×門の和）・σ＝先月の農家の層の自給の率・M＝N×(1−σ)・
-    /// 代金＝M×(在る分を安い順に詰めた代金÷州の全ての層の M の和)＝物が足りなければ在る分の代金だけ。在る量＝月初の在庫×(1−傷む率)＋先月の産出。
+    /// 代金＝手持ち÷必要の小さい層から順に安い在庫を当てた時の、その層の分の費用（SplitFoodCost）。州の和＝全ての層の M の和を安い順に詰めた代金＝物が足りなければ在る分の代金だけ。在る量＝月初の在庫×(1−傷む率)＋先月の産出。
     /// 州の計算の作業欄（Scratch）は使わず、スレッドごとの自分の欄を毎回全部書いてから読む。盤を書かない。u は n0（先月の人数）の割り算に使うので返す。</summary>
     internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u)
     {
@@ -2913,26 +2913,24 @@ public static class EconomyStep
         int fi = SubsistencePop(region);
         double sigma = 0;
         if (fi >= 0 && fi < np && region.Pops[fi].FoodNeed > 1e-9) sigma = PoliticalQuantities.Clamp01(region.LastSubsistenceOutput / region.Pops[fi].FoodNeed);
-        double mSum = 0;
+        if (fb.Held.Length < np) fb.Held = new double[np];
         for (int i = 0; i < np; i++)
         {
-            double m = u * region.Pops[i].Size * (i == fi ? 1.0 - sigma : 1.0);
-            bill[i] = m; mSum += m;
+            var p = region.Pops[i];
+            bill[i] = u * p.Size * (i == fi ? 1.0 - sigma : 1.0); fb.Held[i] = p.Savings.AtLeastZero;   // 兵士の層も在庫を分け合う相手として入る
         }
-        if (!(mSum > 0)) { for (int i = 0; i < np; i++) bill[i] = 0; return; }
         Array.Clear(fb.Avail, 0, ng);
         for (int j = 0; j < n; j++)
         {
             int id = fb.Order[j].Id; var mk = region.Markets[id];
             fb.Avail[id] = mk.Stock * (1.0 - RegionWearRate(region, id, coef)) + mk.LastProduced;
         }
-        double cost = StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out _);
-        for (int i = 0; i < np; i++) bill[i] = bill[i] * cost / mSum;
+        SplitFoodCost(bill, fb.Held, np, fb.Order, fb.Bp, fb.Avail, n);
     }
 
-    /// <summary>食の代金を層へ割り振る案（まだ本体は呼ばない＝FoodBills の最後の 2 行〔州の平均の単価で割る〕と差し替えられる形・設計 root1225_whyhungry.md §2-2 線 2）。
+    /// <summary>食の代金を層へ割り振る（設計 root1225_whyhungry.md §2-2 線 2・〈AI の推奨・確認待ち〉）。市場では手持ちの足りない層が最も安い食だけを買う＝数える側もそれに合わせる。
     /// bill＝入る時は層の必要 M（0 以上）・出る時は層の代金 C。held＝層の手持ち S（0 以上・M と同じ並び）。手持ち÷必要の小さい層から順に安い在庫を当て、自分までの代金−自分の前までの代金をその層の代金にする。
-    /// 物が足りない時は、先に全ての層の必要を同じ割合（詰めた量÷ΣM）で縮める。比が同じ層は 1 つにまとめ、中は必要の比で分ける＝同点に順は要らない。代金の和は今の割り方と同じ（丸めを除く）。盤を書かない。</summary>
+    /// 物が足りない時は、先に全ての層の必要を同じ割合（詰めた量÷ΣM）で縮める。比が同じ層は 1 つにまとめ、中は必要の比で分ける＝同点に順は要らない。代金の和＝ΣM を安い順に詰めた代金（丸めを除く）＝割り振りは和を動かさない。盤を書かない。</summary>
     internal static void SplitFoodCost(double[] bill, ReadOnlySpan<double> held, int np, Good[] order, double[] bp, ReadOnlySpan<double> avail, int n)
     {
         var fb = _foodBill ??= new FoodBillScratch();
