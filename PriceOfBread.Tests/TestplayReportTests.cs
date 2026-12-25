@@ -69,6 +69,36 @@ public class TestplayReportTests
         Assert.True(bottom > 0 && other > 0, $"最下段 {bottom}・それ以外 {other}＝試験の前提");
     }
 
+    /// <summary>(2285) 海軍費の軸は一歩で何も払わない＝報告の文に代価が出ない。陸と海を合わせた軍事費（Coercion）は払う＝今までどおり出る。</summary>
+    [Fact]
+    public void 海軍費の軸の弱める文は代価を出さず_軍事費の軸の文は出す()
+    {
+        var w = Sim().Nations[0].World;
+        w.Coef.MandateOverStockLegitPower = 2;
+        w.PoliticalCapitalMax = 0.25; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 0.95;
+        // 前提：段の法の門の照会は海軍費にも代価を返す（これが報告の文へ出ていた嘘）
+        var navy = Government.StepInfo(w, PolicyAxis.NavyUpkeep, false, Government.NextStage(w, PolicyAxis.NavyUpkeep, false));
+        Assert.True(navy.Total > 0.001, $"テスト前提が崩れた：海軍費を弱める照会の代価が 0（{navy.Total}）");
+        Assert.Equal("制定:可能（政治資本消費:0）", PlayFacts.GateTextDown(w, PolicyAxis.NavyUpkeep));
+        // 資本が尽きていても、払わない軸は止まらない
+        w.MandateSpent = w.PoliticalCapitalMax;
+        Assert.Equal("制定:可能（政治資本消費:0）", PlayFacts.GateTextDown(w, PolicyAxis.NavyUpkeep));
+        // 軍事費の軸：払う代価は今までどおり文に出る（行き先の段は 1 段下）
+        w.MandateSpent = 0;
+        bool found = false;
+        for (double lv = 0.5; lv <= 1.0 && !found; lv += 0.25)
+        {
+            w.SetMilitarySpending(new Share(lv), new Share(0));
+            var q = Government.StepInfo(w, PolicyAxis.Coercion, false, Government.NextStage(w, PolicyAxis.Coercion, false));
+            if (!(q.Total > 0.001) || !q.Ok) continue;
+            string t = PlayFacts.GateTextDown(w, PolicyAxis.Coercion);
+            Assert.Contains("政治資本消費:四半期に ", t);
+            Assert.DoesNotContain("政治資本消費:0）", t);
+            found = true;
+        }
+        Assert.True(found, "テスト前提が崩れた：軍事費を弱める一歩に代価の出る段が無い");
+    }
+
     /// <summary>T9：置いた目標が 3 段の 0 段に丸まる時の文は、今の値でなく置いた目標で決まる。</summary>
     [Fact]
     public void T9_置いた目標が0段に丸まる文()
