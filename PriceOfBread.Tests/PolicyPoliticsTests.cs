@@ -907,6 +907,7 @@ public class PolicyPoliticsTests
         var w = sim.Nations[0].World; var p = w.Policy;
         var foe = sim.Nations[3].World.SelfPower!;
         w.SetMilitarySpending(new Share(0.25), w.NavalSpendShare);   // 段1
+        foreach (var q in w.Diplomacy!.Powers) if (q != w.SelfPower) w.Diplomacy.SeedTension(w.SelfPower!, q, 0);   // 開幕の緊張 50（軍備の点 1.0）を外す＝工業の点は 1.2×信号で 1.2 を超えない（線 fx/investsignal）ので、緊張が残ると軍備の方針になり、この盤の前提が立たない
         w.Diplomacy!.Wars.Add(new War { A = w.SelfPower!, B = foe });   // 交戦中・敗色0
         Assert.NotEqual(UtilityAgent.Stance.Militarize, UtilityAgent.ChooseStance(w, out _));   // 前提：非軍備スタンス（教義の目標は段1）
         new UtilityAgent().DecideQuarter(w);

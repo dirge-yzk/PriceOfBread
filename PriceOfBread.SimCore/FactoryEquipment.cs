@@ -165,8 +165,8 @@ internal static class FactoryEquipment
     }
 
     /// <summary>州の工場の 1 か月の稼ぎと値打ち（月のお金・自国の通貨。状態ではない＝その場で数える）：Gains／Losses＝儲けの和と損の和（損は正の数）・Est＝まだ 1 スロット無い最良の 1 工場の見込み・Pick＝その番号（無ければ −1）・
-    /// Value＝今あるスロットの値打ち・EstValue＝見込みの工場の足りないスロットの値打ち（どちらもスロットの数×1 スロットの束の数×束の今の費用×(1＋工賃の率)。国を渡さない呼びでは 0）。</summary>
-    internal readonly record struct SlotEarnings(double Gains, double Losses, double Est, int Pick, double Value, double EstValue)
+    /// Worth＝今あるスロットの値打ち・EstWorth＝見込みの工場の足りないスロットの値打ち（どちらもスロットの数×1 スロットの束の数×束の今の費用×(1＋工賃の率)。国を渡さない呼びでは 0）。</summary>
+    internal readonly record struct SlotEarnings(double Gains, double Losses, double Est, int Pick, double Worth, double EstWorth)
     {
         /// <summary>儲けの項＝儲けの和−損の和。負の州は 0（損の州は、儲けからは建てない・お金が無い＝削る下限ではない）。</summary>
         internal double NetGain => Gains - Losses > 0 ? Gains - Losses : 0.0;

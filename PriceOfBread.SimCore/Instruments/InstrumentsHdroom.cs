@@ -29,7 +29,7 @@ public static partial class Instruments
         _hdroomBuf ??= new();
         var all = w.FactoryReturns(false);
         _hdroomBuf.Append(w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(NameOf(w));
-        foreach (double v in (System.ReadOnlySpan<double>)[fac.Gains, fac.Losses, fac.Est, fac.Value, fac.Hold, fac.Wear, credit, facRate, draw, ret, all.Gains, all.Losses, all.NetGain, all.Est, all.Value, all.Pull, w.EngineerInviteFrac])
+        foreach (double v in (System.ReadOnlySpan<double>)[fac.Gains, fac.Losses, fac.Est, fac.Worth, fac.Hold, fac.Wear, credit, facRate, draw, ret, all.Gains, all.Losses, all.NetGain, all.Est, all.Worth, all.Pull, w.EngineerInviteFrac])
             _hdroomBuf.Append('\t').Append(HdroomR(v));
         var stance = UtilityAgent.ChooseStance(w, out var u);
         _hdroomBuf.Append('\t').Append(stance.ToString());

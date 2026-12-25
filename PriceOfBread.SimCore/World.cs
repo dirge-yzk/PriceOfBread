@@ -1563,17 +1563,17 @@ public sealed class World
     // 〔線 fx/investsignal〕建設材の在庫の重み（国庫が工場を建てていた頃の按分）と、工業化度から出す信号の国の平均は消した。経緯〔履歴 World.cs#259〕〔履歴 World.cs#260〕〔履歴 World.cs#261〕
 
     /// <summary>国の工場の儲けの集計（適格の州の和・月のお金・自国の通貨。割り算でしか使わない＝国をまたいで足さない。状態ではない＝読む時に数える）。
-    /// Gains・Losses・Est・Value は <see cref="FactoryEquipment.SlotEarnings"/> の州の和（Value は見込みの分のスロットも足した値打ち）・NetGain＝州ごとの〈儲け−損〉の正の分の和（民間の建設の望みの儲けの項と同じ数え方）・
+    /// Gains・Losses・Est・Worth は <see cref="FactoryEquipment.SlotEarnings"/> の州の和（Worth は見込みの分のスロットも足した値打ち）・NetGain＝州ごとの〈儲け−損〉の正の分の和（民間の建設の望みの儲けの項と同じ数え方）・
     /// Hold＝国債の利回りの月の率・Wear＝スロットの傷みの月の率。</summary>
-    internal readonly record struct FactoryReturn(double Gains, double Losses, double NetGain, double Est, double Value, double Hold, double Wear)
+    internal readonly record struct FactoryReturn(double Gains, double Losses, double NetGain, double Est, double Worth, double Hold, double Wear)
     {
         /// <summary>AI が読む信号＝工場の稼ぎ÷(工場の稼ぎ＋工場を持つ費用)。稼ぎ＝儲けの項＋見込み・持つ費用＝値打ち×(国債の利回り＋傷み)。
         /// 稼ぎが持つ費用と同じなら 1/2＝工場は傷みを埋めるだけで、増えも減りもしない（民間の建設の望み D＝δ÷(h＋δ)×稼ぎ を使うと D÷(D＋δ×値打ち) と同じ値）。割合なので 0 と 1 の間に収まる（切らない）。工場も見込みも無い国は 0。</summary>
-        internal double Pull { get { double e = NetGain + Est, p = e / (e + Value * (Hold + Wear)); return p > 0 ? p : 0.0; } }   // 否定形の番＝0÷0 と NaN は 0
+        internal double Pull { get { double e = NetGain + Est, p = e / (e + Worth * (Hold + Wear)); return p > 0 ? p : 0.0; } }   // 否定形の番＝0÷0 と NaN は 0
         /// <summary>稼ぎが持つ費用を超える＝工場が増える側（Pull ＞ 1/2 と同じ）。</summary>
-        internal bool Grows => NetGain + Est > Value * (Hold + Wear);
+        internal bool Grows => NetGain + Est > Worth * (Hold + Wear);
         /// <summary>外国の資本が比べる率＝工場に置いたお金の 1 年の手取りの率＝12×[(<paramref name="credit"/>×(儲け＋見込み)−損)÷値打ち−傷み]。credit＝儲けのうち実際に受け取れると見る割合（信用）。損と傷みは信用に依らず全部かぶる。負にもなる。工場も見込みも無い国は 0（置く所が無い）。</summary>
-        internal double RatePerYear(double credit) => Value > 0 ? Calendar.PerMonthToPerYear((credit * (Gains + Est) - Losses) / Value - Wear) : 0.0;
+        internal double RatePerYear(double credit) => Worth > 0 ? Calendar.PerMonthToPerYear((credit * (Gains + Est) - Losses) / Worth - Wear) : 0.0;
     }
 
     /// <summary>国の工場の儲けを数える。<paramref name="privateOnly"/>＝真は民間の取り分だけ（外国の資本はお金を投資家へ渡し、投資家が建てる）・偽は国の分も合わせた全部（AI は国の工場も含めて見る）。</summary>
@@ -1584,7 +1584,7 @@ public sealed class World
         {
             if (!StateInvestEligible(r)) continue;
             var e = FactoryEquipment.Earnings(r, this, privateOnly, null, null, null, Cost);
-            gains += e.Gains; losses += e.Losses; net += e.NetGain; est += e.Est; value += e.Value + e.EstValue;
+            gains += e.Gains; losses += e.Losses; net += e.NetGain; est += e.Est; value += e.Worth + e.EstWorth;
         }
         return new FactoryReturn(gains, losses, net, est, value, Calendar.PerYearToPerMonth(GovBondRatePerYear).Value, Coef.IndDepreciation);
     }
