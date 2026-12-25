@@ -179,7 +179,6 @@ public class UnitTypeTests
         (typeof(World), "FiscalFundingRatio", typeof(Share)),
         (typeof(Coefficients), "TitheRate", typeof(Share)),
         (typeof(Coefficients), "AdminBudgetFrac", typeof(Share)),
-        (typeof(Coefficients), "WelfareRevenueShare", typeof(Share)),
         (typeof(Coefficients), "MaxInterestShareOfRevenue", typeof(Share)),
         (typeof(Coefficients), "BorrowFractionOfGdp", typeof(Share)),
         (typeof(Coefficients), "CurrencyReformBurnShare", typeof(Share)),

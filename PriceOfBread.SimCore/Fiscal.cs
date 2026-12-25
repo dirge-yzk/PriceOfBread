@@ -196,48 +196,6 @@ public static class Fiscal
             bl.Add("BondRate", "上限クランプ", w.GovBondRatePerYear.Value - bondPre);
         }
         if (Instruments.On) Instruments.BondRate(w, c.BondBaseRatePerYear.Value, c.BondRateDebtScale * dGdp.Value, fisher, distrust, c.PolicyRateBondWeight * w.InterestRate, w.GovBondRatePerYear.Value - bondPre, dGdp.Value);
-
-
-        if (w.SocialSecurity > 1e-9)
-        {
-            var masses = new List<Pop>();
-            foreach (var p in pops) if (OnWelfare(p)) masses.Add(p);
-            double welfareClaim = WelfareClaim(w, c, w.SocialSecurity);
-            double welfareCost = welfareClaim * payRate;
-            w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim);
-            World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);
-        }
-        else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
-
-        if (w.SocialSecurityLaw == SocialSecurityLaw.Pension)
-        {
-            // (1575) S06-096 年金の受け手の一覧と重みを 1 つの環で作る（州の順に足す）。請求の人数は PensionClaim が同じ割合（PensionerShare）で数える
-            var elderly = new List<Pop>(); var elderW = new List<double>();
-            double elderSize = 0, reachW = 0;
-            foreach (var rg in w.Regions)
-            {
-                double reach = Politics.RuleReach(rg);
-                foreach (var p in rg.Pops)
-                {
-                    double os = PensionerShare(p);
-                    if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
-                }
-            }
-            double pensionClaim = PensionClaim(w, c, w.SocialSecurityLaw);
-            double pensionCost = pensionClaim * payRate;
-            w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
-            if (pensionCost > 0)
-            {
-                double reached = elderSize > 1e-9 ? pensionCost * (reachW / elderSize) : 0;
-                if (Instruments.On && reachW > 1e-9)
-                {
-                    double soldierW = 0; for (int ei = 0; ei < elderly.Count; ei++) if (elderly[ei].IsSoldier) soldierW += elderW[ei];
-                    w.DiagSfPensionToSoldiersCum += reached * (soldierW / reachW);
-                }
-                World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);
-            }
-        }
-        else w.LastPensionCostPerMonth = new MoneyPerMonth(0);
     }
 
         // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
@@ -429,31 +387,87 @@ public static class Fiscal
     /// <summary>人頭税の段 1.0 の 1 人あたりの月額（名目）。係数は物価 1 の時の額＝自己費用の物価水準を掛ける（兵の装備の費用と同じ物差し）。</summary>
     internal static double PollTaxPerHead(World w, Coefficients c) => c.PollTaxRate * w.CostPriceLevel;
 
-    /// <summary>社会保障の月の請求（名目）＝1 人あたりの給付×物価×段×大衆の人数。歳入の割合の枠まで。徴税と給付の段（Step）と予算表が同じ式を呼ぶ。</summary>
-    internal static double WelfareClaim(World w, Coefficients c, double level)
+    /// <summary>(2277) 月初の給付の計画（層ごとの額・払う前）。Relief が作り、PayRelief が払う。盤を書かない。</summary>
+    internal sealed class ReliefPlan
     {
-        double heads = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (OnWelfare(p)) heads += p.Size;
-        return BenefitClaim(w, c, c.WelfareCostRatePerMonth, level, heads);
+        public readonly List<Pop> Pops = new();
+        public readonly List<double> Welfare = new(), Pension = new();
+        public double WelfareClaim, PensionClaim;
+        public bool Empty => Pops.Count == 0;
     }
 
-    /// <summary>社会保障の受け手の層か。配り先と請求の人数が同じ 1 本を読む。</summary>
-    private static bool OnWelfare(Pop p) => !p.Closed && !p.IsModernElite;
-
-    /// <summary>年金の月の請求（名目）＝1 人あたりの給付×物価×60 歳以上の人数（法が年金の段の時だけ）。枠は社会保障と同じ。</summary>
-    internal static double PensionClaim(World w, Coefficients c, SocialSecurityLaw law)
+    /// <summary>(2277) 給付＝max(x×max(0,C−K), C−S, 0)（届きを掛ける前）。C＝食の代金・S＝手持ち（0 以上）・K＝稼ぎを抜いた手持ち・x＝1 人ずつ数える人の割合。数でない値は 0。
+    /// 段は x を決めるだけで額には掛からない。</summary>
+    internal static double ReliefOf(double bill, double held, double kept, double alone)
     {
-        if (law != SocialSecurityLaw.Pension) return 0;
-        double heads = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) heads += p.Size * PensionerShare(p);
-        return BenefitClaim(w, c, c.PensionCostRatePerMonth, 1.0, heads);
+        double v = Math.Max(Math.Max(0, alone * Math.Max(0, bill - kept)), bill - held);
+        return double.IsFinite(v) && v > 0 ? v : 0;
     }
 
-    /// <summary>層のうち年金の受け手（60 歳以上）の割合。配り先と請求の人数が同じ 1 本を読む。</summary>
-    private static double PensionerShare(Pop p) => p.AgeShare(60, double.PositiveInfinity);
+    /// <summary>(2277) 1 人ずつ数える人の割合 x。救貧法と労災は 0（層を 1 つの家と見る）・失業保険は u1＝売れ残りの率×働きに出る人の割合 W・年金は u1＋o（o＝60 歳以上のうち働きに出ない割合）。</summary>
+    internal static double AloneShare(Region r, Pop p, Coefficients c, SocialSecurityLaw law, bool withOld)
+    {
+        if (law < SocialSecurityLaw.Unemployment) return 0;
+        double part = LaborSupply.FemaleParticipation(r, c, 1.0);
+        double[] a = p.Ages;
+        double wk = LaborSupply.AdultWork(a, c, part, 1.0);
+        double u1 = PoliticalQuantities.Clamp01(p.UnemploymentRate.Value) * wk;
+        if (!withOld) return u1;
+        double old60 = p.AgeShare(60, double.PositiveInfinity);
+        double work60 = Pop.AgeShareOf(a, 60, 65, 0) + Pop.AgeShareOf(a, 60, 65, 1) * part
+                      + c.OldLaborFactor * (Pop.AgeShareOf(a, 65, double.PositiveInfinity, 0) + Pop.AgeShareOf(a, 65, double.PositiveInfinity, 1) * part);
+        double o = Math.Max(0, old60 - work60);
+        return Math.Min(1.0, u1 + o);
+    }
 
-    private static double BenefitClaim(World w, Coefficients c, double perHead, double level, double heads)
-        => Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
+    /// <summary>(2277) 月初の給付の計画。救貧法の段から払う（食の代金−手持ち）。助走の間・財政が閉じた国は空。届き（直に治める割合×行政の足り具合）が 0 の州は飛ばす。兵士は給与で養う＝除く。</summary>
+    internal static ReliefPlan Relief(World w, Coefficients c, SocialSecurityLaw law)
+    {
+        var plan = new ReliefPlan();
+        if (!w.FiscalEnabled || w.WarmupFrozen) return plan;
+        double[][]? tax = null;
+        double[] bill = new double[0];
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+        {
+            var r = w.Regions[ri];
+            double reach = Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
+            if (!(reach > 0)) continue;
+            if (bill.Length < r.Pops.Count) bill = new double[r.Pops.Count];
+            w.Cost[CostLedger.ReliefPops] += r.Pops.Count;   // 計算量の台帳：月初の給付の層
+            EconomyStep.FoodBills(r, w, c, bill, out double u);
+            if (!(u > 0)) continue;
+            for (int k = 0; k < r.Pops.Count; k++)
+            {
+                var p = r.Pops[k];
+                if (p.IsSoldier || !(p.Size > 0) || !(bill[k] > 0)) continue;
+                double held = Math.Max(0, p.Savings.Value);
+                double x1 = AloneShare(r, p, c, law, false), x2 = law == SocialSecurityLaw.Pension ? AloneShare(r, p, c, law, true) : x1;
+                double kept = 0;
+                if (x2 > 0)
+                {
+                    tax ??= ClaimsByRegion(w, c);
+                    double n0 = p.FoodNeed / u;
+                    double e = n0 > 1e-9 ? Math.Max(0, Math.Max(0, p.LastEarnedPerMonth.Value) - tax[ri][k]) * p.Size / n0 : 0;
+                    kept = Math.Max(0, held - e);
+                }
+                double wel = ReliefOf(bill[k], held, kept, x1) * reach;
+                double all = ReliefOf(bill[k], held, kept, x2) * reach;
+                double pen = Math.Max(0, all - wel);
+                if (!(wel > 0) && !(pen > 0)) continue;
+                plan.Pops.Add(p); plan.Welfare.Add(wel); plan.Pension.Add(pen);
+                plan.WelfareClaim += wel; plan.PensionClaim += pen;
+            }
+        }
+        return plan;
+    }
+
+    /// <summary>(2277) 計画を払う（国庫→層・支払い率を掛ける・稼ぎに数えない）。社会保障の行と年金の行の 2 回。</summary>
+    internal static void PayRelief(World w, ReliefPlan plan, double payRate)
+    {
+        if (plan.Empty || !(payRate > 0)) return;
+        if (plan.WelfareClaim > 0) World.Transfer((w, null), (w, plan.Pops, plan.Welfare), plan.WelfareClaim * payRate, TreasuryCat.Welfare);
+        if (plan.PensionClaim > 0) World.Transfer((w, null), (w, plan.Pops, plan.Pension), plan.PensionClaim * payRate, TreasuryCat.Pension);
+    }
 
     internal static MoneyPerMonth LandTaxBase(Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
 

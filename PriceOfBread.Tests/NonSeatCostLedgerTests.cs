@@ -60,7 +60,7 @@ public class NonSeatCostLedgerTests
     [Fact]
     public void C1c_新しい行は三つの表が揃い単価が正()
     {
-        Assert.Equal(CostLedger.ProduceAtClearingScans + 1, CostLedger.Count);   // (2061) c303lb ★(764)：最後の行は ProduceAtClearingScans（予言 Count 49→54・事前登録 ㉑）
+        Assert.Equal(CostLedger.ReliefPops + 1, CostLedger.Count);   // (2061) c303lb ★(764)：最後の行は ProduceAtClearingScans（予言 Count 49→54・事前登録 ㉑）
         Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
         Assert.Equal(CostLedger.Count, CostLedger.UnitMicros.Length);
         Assert.True(CostLedger.UnitMicros[CostLedger.NonSeatPoolAdds] > 0 && CostLedger.UnitMicros[CostLedger.NonSeatPoolScans] > 0);

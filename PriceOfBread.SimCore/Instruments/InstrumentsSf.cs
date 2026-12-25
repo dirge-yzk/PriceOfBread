@@ -3,10 +3,10 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsSf.cs#1〕
 public static partial class Instruments
 {
-    internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\tpensionToSoldiersCum\t"
+    internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\t"
         + "voteWeightAll\tvoteWeightScoped\tvoteWeightUsed\tcolonialVoteWeight\tbudgetNegCumPopMonthK\tbudgetNegCumAmount\t"
         + "voteWeightScopedColonialOnly\tcolonialSuffrageLaw\tmigrantNativeSuffrageLaw\t"
-        + "seatCons\tseatLib\tseatSoc\tgoverningParty";
+        + "seatCons\tseatLib\tseatSoc\tgoverningParty\twelfareClaimPerMonth\tpensionClaimPerMonth";   // (2277) 末尾の 2 列＝月初の給付の請求（救貧・労災・失業の段の分と、年金の段へ上げて増えた分）
 
     /// <summary>国の sf_s の行の値（列の順＝<see cref="SfHeaderText"/> の pensionLevel 以後）。番人（テスト）が世界から直に呼べるよう値の組で返す。</summary>
     internal static double[] SfRow(World w)
@@ -22,10 +22,11 @@ public static partial class Instruments
             if (rg.Tier == RegionTier.Colonial) { colonial += v; scopedCol += v * InterestGroups.SuffrageInclusion(w, rg, p); } else scopedCol += v;
         }
         // (1823) c245tb：売買方針の 8 列（cheapGoodCount・dearGoodCount・cheapExportValue・cheapProducedRefValue・cheapSubsidyPaidCum・biasSwitchCum・stressFoldCum・cheapWithNegTariffCount）を消した（台帳 A076）
-        return [level, elder, soldierElder, w.DiagSfPensionToSoldiersCum,
+        return [level, elder, soldierElder,
                 all, scoped, w.DiagSfVoteWeightUsed, colonial, w.DiagSfBudgetNegCumPopMonthK, w.DiagSfBudgetNegCumAmount,
                 scopedCol, (double)(int)w.ColonialSuffrage, (double)(int)w.MigrantNativeSuffrage,
-                w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty];
+                w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty,
+                w.LastWelfareCostPerMonth.Value, w.LastPensionCostPerMonth.Value];
     }
 
     static void SfFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)

@@ -2889,6 +2889,46 @@ public static class EconomyStep
         return n;
     }
 
+    [ThreadStatic] private static FoodBillScratch? _foodBill;
+    private sealed class FoodBillScratch
+    {
+        public readonly double[] Gate = new double[Catalog.Goods.Length], E = new double[Catalog.Goods.Length], Bp = new double[Catalog.Goods.Length], Avail = new double[Catalog.Goods.Length];
+        public readonly Good[] Order = new Good[Catalog.Goods.Length];
+    }
+
+    /// <summary>(2277) 月初の給付の食の代金 C（層ごと・bill[i]）。N＝u×今の人数（u＝主食 5 財の BaseNeed×門の和）・σ＝先月の農家の層の自給の率・M＝N×(1−σ)・
+    /// 代金＝M×(在る分を安い順に詰めた代金÷州の全ての層の M の和)＝物が足りなければ在る分の代金だけ。在る量＝月初の在庫×(1−傷む率)＋先月の産出。
+    /// 州の計算の作業欄（Scratch）は使わず、スレッドごとの自分の欄を毎回全部書いてから読む。盤を書かない。u は n0（先月の人数）の割り算に使うので返す。</summary>
+    internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u)
+    {
+        var fb = _foodBill ??= new FoodBillScratch();
+        int ng = Catalog.Goods.Length, np = region.Pops.Count;
+        for (int i = 0; i < np; i++) bill[i] = 0;
+        u = 0;
+        Discovery.GoodGates(region, fb.Gate, ng, world.WorldDiscovered ?? region.Discovered);
+        int n = StapleBasket(region, coef, fb.Gate, ng, null, fb.E, fb.Bp, fb.Order, out _, out _, out _);
+        for (int j = 0; j < n; j++) { var g = fb.Order[j]; if (g.Tier == GoodTier.Staple) u += fb.E[g.Id]; }
+        if (!(u > 0)) return;
+        int fi = SubsistencePop(region);
+        double sigma = 0;
+        if (fi >= 0 && fi < np && region.Pops[fi].FoodNeed > 1e-9) sigma = PoliticalQuantities.Clamp01(region.LastSubsistenceOutput / region.Pops[fi].FoodNeed);
+        double mSum = 0;
+        for (int i = 0; i < np; i++)
+        {
+            double m = u * region.Pops[i].Size * (i == fi ? 1.0 - sigma : 1.0);
+            bill[i] = m; mSum += m;
+        }
+        if (!(mSum > 0)) { for (int i = 0; i < np; i++) bill[i] = 0; return; }
+        Array.Clear(fb.Avail, 0, ng);
+        for (int j = 0; j < n; j++)
+        {
+            int id = fb.Order[j].Id; var mk = region.Markets[id];
+            fb.Avail[id] = mk.Stock * (1.0 - RegionWearRate(region, id, coef)) + mk.LastProduced;
+        }
+        double cost = StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out _);
+        for (int i = 0; i < np; i++) bill[i] = bill[i] * cost / mSum;
+    }
+
     /// <summary>(1935) c273ff 食の混ざりの頭（主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない・事前登録 measurements/m1935_20261216_prereg_ff.txt）。
     /// 籠＝栄養が正の財で必要の重み e＝BaseNeed×発見の門 が 0 でない財（消費のループの needless の外と同じ式）・F2Order に買い値の安い順（同じ値は Id 順）。
     /// POP ごとに 主食の必要 N・市場の必要 M（消費のループの marketNeed の和）・1 単位あたりの予算 P＝(月の流れ L＋自給 (N−M)×安い食の単価 c_r)÷N を出し、

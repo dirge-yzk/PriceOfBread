@@ -1790,6 +1790,10 @@ public sealed class Simulation
         World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
         if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
+        // (2277) 社会保障と年金の請求は月初に、買う時と同じ値段・同じ月の請求で出す（食の代金−手持ち×届き）。払いは率が決まった後（下）
+        var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw);
+        World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
+        World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
         if (Instruments.On) Instruments.ClaimsBase(World);
         bool payQuarter = World.IsQuarterEndMonth;
@@ -1880,6 +1884,7 @@ public sealed class Simulation
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
+        Fiscal.PayRelief(World, relief, payRate);   // (2277) 月初の給付：州の月の前に払う＝その月の食に使われる
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         foreach (var r in World.Regions)

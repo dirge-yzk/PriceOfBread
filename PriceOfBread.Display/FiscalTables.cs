@@ -99,8 +99,19 @@ public static class FiscalTables
         double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * (net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly) * Fiscal.AdminDistanceMean(w);   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
         // 社会保障と年金は同じ法の段＝目標を本体と同じ丸めで段に直し、両方へ渡す
         var socialLaw = Government.SocialSecurityTargetLaw(w.Policy);
-        double wel = Fiscal.WelfareClaim(w, c, (int)socialLaw / (double)Government.SocialSecurityMaxLevel);
-        double pen = Fiscal.PensionClaim(w, c, socialLaw);
+        var relief = Fiscal.Relief(w, c, socialLaw);   // (2277) 本体（Simulation）と同じ 1 本・目標の段で
+        double medicine = 0;   // 薬代の肩代わり（実績の区分に入っている）＝薬を買った量×値段×(1＋専売＋流通の上乗せ)×最大の割合×目標の段÷最大の段
+        foreach (var rg in w.Regions)
+        {
+            var mk = rg.Markets[Catalog.MedicineId];
+            if (mk.PopBought is not { } pb) continue;
+            double bought = 0; foreach (var q in pb) bought += q;
+            double wedge = (rg.StateMonopolyMargins is { } sm && Catalog.MedicineId < sm.Length ? sm[Catalog.MedicineId] : 0) + (rg.MerchantPopIndex >= 0 ? c.MerchantMargin : 0);
+            medicine += bought * mk.Price * (1 + wedge);
+        }
+        medicine *= c.InsuranceCoverageMax.Value * (int)socialLaw / (double)Government.SocialSecurityMaxLevel;
+        double wel = relief.WelfareClaim + medicine;
+        double pen = relief.PensionClaim;
         double ind = Calendar.PerQuarterToPerMonth(w.EngineerInvitePlanned());   // 予測＝枠×招聘へ回す割合（実際に払う額の上の端・来る技師が少なければ実際は小さい）
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）
@@ -142,7 +153,7 @@ public static class FiscalTables
             Line("military", "軍事費", mil, Paid(TreasuryCat.Army) + Paid(TreasuryCat.Navy), FiscalStageOf(w, nameof(NationPolicy.MilitarySpendingTarget))),
             Line("admin", "行政費", admin, Paid(TreasuryCat.Admin), Lever(w, "行政費", 0, 1, () => w.AdminSpending, () => w.Policy.AdminSpendingTarget, v => w.Policy.AdminSpendingTarget = v), adminTip),
             Line("education", "教育費", f.EduMonthly, Paid(TreasuryCat.Education), FiscalStageOf(w, nameof(NationPolicy.EducationSpendingTarget)), PlayText.EducationSpendingText(w)),
-            Line("welfare", "社会保障", wel, Paid(TreasuryCat.Welfare), StageGate.Of(w, LawCatalog.In(LawSlot.Welfare).First()), Pair(w.Policy.SocialSecurityTarget, w.SocialSecurity)),
+            Line("welfare", "社会保障", wel, Paid(TreasuryCat.Welfare), StageGate.Of(w, LawCatalog.In(LawSlot.Welfare).First())),
             // 開幕の 8% は段の格子（0・5・10・15・20%）に乗らない＝どの段も光らせず、ホバーに目標と実効の本当の値を出す
             Line("engineerInvite", OffGrid(w.EngineerInviteFrac) ? $"技師の招聘 {DisplayFormat.Share(w.EngineerInviteFrac)}" : "技師の招聘", ind, Paid(TreasuryCat.EngineerInvite), Lever(w, "技師の招聘", 0, EngineerInviteTop, () => w.EngineerInviteFrac, () => w.EngineerInviteFrac, v => w.EngineerInviteFrac = v, offGridDark: true), indTip + "\n" + Pair(w.EngineerInviteFrac, w.EngineerInviteFrac)),
             Line("interest", "国債の利払い", interest, Paid(TreasuryCat.Interest)),

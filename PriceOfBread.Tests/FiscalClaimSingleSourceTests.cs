@@ -108,58 +108,32 @@ public class FiscalClaimSingleSourceTests
         Assert.InRange(sold, expSale - Near(expSale), expSale + Near(expSale));
     }
 
-    [Fact]
-    public void 福祉と年金の費用の係数を読む所は本体と画面と道具の全体で1か所ずつ()
-    {
-        string[] names = [nameof(Coefficients.WelfareCostRatePerMonth), nameof(Coefficients.PensionCostRatePerMonth), nameof(Coefficients.WelfareRevenueShare)];
-        var hits = names.ToDictionary(n => n, _ => new System.Collections.Generic.List<string>());
-        int files = 0;
-        foreach (var proj in new[] { "PriceOfBread.SimCore", "PriceOfBread.Display", "PriceOfBread.Runner", "PriceOfBread.App" })
-            foreach (var f in Directory.EnumerateFiles(Path.Combine(GoodIdGuardTests.RepoRoot(), proj), "*.cs", SearchOption.AllDirectories))
-            {
-                if (f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")) continue;
-                files++;
-                var text = File.ReadAllText(f);
-                if (!names.Any(text.Contains)) continue;
-                var lines = ValueScan.Strip(text).Split('\n');
-                for (int i = 0; i < lines.Length; i++)
-                    foreach (var n in names)   // 値を入れるだけの行（後ろが代入）は数えない
-                        foreach (Match _ in Regex.Matches(lines[i], @"\.\s*" + n + @"\b(?!\s*=(?!=))")) hits[n].Add($"{Path.GetFileName(f)}:{i + 1}");
-            }
-        Assert.True(files > 150, $"前提が崩れた：走査したファイルが少ない（{files}）");
-        foreach (var n in names)
-            Assert.True(hits[n].Count == 1, $"{n} を読む所が {hits[n].Count} か所（{string.Join("・", hits[n])}）。請求の式は Fiscal の WelfareClaim か PensionClaim の 1 本を呼ぶ");
-    }
-
-    /// <summary>今の法と目標が違う盤で、予算表の社会保障と年金は目標の段で決まる。期待＝手で書いた段と、係数×物価×段÷3×人数。その段が立った国で本体が書く請求とも同じ。</summary>
+    /// <summary>試験 12：予算表の社会保障と年金は、今の法でなく目標の段で、本体（Simulation）が書く請求と同じ Fiscal.Relief 1 本から出る（薬代の肩代わりは別に足す）。
+    /// ⚠突然変異：予算表へ別の式を書く→赤。段の丸め（5% の刻み）は Government.SocialSecurityTargetLaw のまま。</summary>
     [Theory]
-    [InlineData(0.1, 0)]         // 段の間の目標は、本体と同じ丸めで段に落ちる
+    [InlineData(0.1, 0)]
     [InlineData(1.0 / 3.0, 1)]
-    [InlineData(0.48, 2)]        // 5% の刻みへ丸めてから段にする＝1 度に丸めると 1
-    [InlineData(0.9, 3)]
+    [InlineData(0.48, 2)]
     [InlineData(1.0, 3)]
-    public void 予算表の社会保障と年金は今の法でなく目標の段に従う(double target, int stage)
+    public void 予算表の社会保障と年金は目標の段の給付の請求と同じ1本(double target, int stage)
     {
-        const double Price = 2.0, WelfareRate = 1e-6, PensionRate = 2e-6;   // 歳入の割合の枠に届かない小ささ
         foreach (var now in new[] { SocialSecurityLaw.PoorLaw, SocialSecurityLaw.Pension })
         {
             var w = Board(); var c = w.Coef;
-            c.WelfareCostRatePerMonth = WelfareRate; c.PensionCostRatePerMonth = PensionRate;
-            w.CostPriceLevel = Price; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
+            foreach (var rg in w.Regions) { rg.Rule = [1.0, 0.0, 0.0, 0.0]; rg.AdminFill = 1.0; rg.Markets[Catalog.MedicineId].PopBought = null; }
+            foreach (var p in w.AllPops()) p.SetSavings(0);   // 手持ちが無い＝請求が立つ
             w.SocialSecurityLaw = now; w.SocialSecurity = (int)now / 3.0; w.Policy.SocialSecurityTarget = target;
-            double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size), old = w.AllPops().Sum(p => p.Size * p.AgeShare(60, double.PositiveInfinity));
-            Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
+            Assert.Equal(stage, LawCatalog.In(LawSlot.Welfare).First().Target(w));
+            var plan = Fiscal.Relief(w, c, (SocialSecurityLaw)stage);
+            Assert.True(plan.WelfareClaim > 0, "前提が崩れた：請求が立たない盤");
             var spend = FiscalTables.Budget(w, FiscalFlows.Zero).Spend;
             double Row(string key) => spend.Single(l => l.Key == key).Forecast;
-            void Near(double want, double got, string what) => Assert.True(System.Math.Abs(got - want) <= 1e-9 * want, $"{what}：{got:R}（期待 {want:R}・今の法 {now}・目標 {target}）");
-            Near(WelfareRate * Price * stage / 3.0 * mass, Row("welfare"), "予算表の社会保障");
-            Near(stage == 3 ? PensionRate * Price * old : 0, Row("pension"), "予算表の年金");
-            Assert.Equal(stage, LawCatalog.In(LawSlot.Welfare).First().Target(w));
-
-            w.SocialSecurityLaw = (SocialSecurityLaw)stage; w.SocialSecurity = stage / 3.0;
-            Fiscal.Step(w, c);
-            Near(w.LastWelfareCostPerMonth.Value, Row("welfare"), "本体の社会保障の請求と予算表");
-            Near(w.LastPensionCostPerMonth.Value, Row("pension"), "本体の年金の請求と予算表");
+            Assert.Equal(plan.WelfareClaim, Row("welfare"), 6);
+            Assert.Equal(plan.PensionClaim, Row("pension"), 6);
+            // 薬代の肩代わりが予測に入る（実績の区分に入っているのに旧の予測には無かった）
+            foreach (var rg in w.Regions) { var mk = rg.Markets[Catalog.MedicineId]; mk.PopBought = new double[8]; mk.PopBought[0] = 1000; }
+            double med = FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Single(l => l.Key == "welfare").Forecast - plan.WelfareClaim;
+            Assert.True(stage == 0 ? med == 0 : med > 0, $"薬代の肩代わり {med}");
         }
     }
 }
