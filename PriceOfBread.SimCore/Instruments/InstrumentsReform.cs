@@ -3,7 +3,6 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない（欄は計器の WState）。〔履歴 InstrumentsReform.cs#1〕
 public static partial class Instruments
 {
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<Region, double>> RfCumPrevOf = new();   // (2275) B186 国ごとの州別の教育費の前の累計（計器の控え・シミュの状態ではない）
     internal const string ReformHeaderText = "quarter\tyear\tnation\tlegitimacyShare\tmandateStockIndex\tmandateMaxIndex\tmandateSpentNewIndex\tsupportShare\twallPassCount\twallPassLawCount\twallPassSliderCount\twallPassCostIndex\t"
         + "educationLawCode\teducationSpendingShare\tparishFundingShare\teducationBuyPerMonth\tliteracyShare\tsuffrageLawCode\tcensorshipLawCode\tlandReformLawCode\tbureaucracyLawCode\tserfLawCode\tpolityCode\t"
         + "militaryPushIndex\tcoopParliamentCrownIndex\tblockedLawCount\tblockedSliderCount\tblockedWhileFrozenCount\twallPassAxes\twallPassCostShareOfAvailMax\twallLegitBlockedCount\t"
@@ -53,17 +52,16 @@ public static partial class Instruments
     {
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;   // 書かない四半期は積み上げたまま（次に書く行が前の行からの和を持つ）
         double cumDelta = 0, fundNum = 0, popSum = 0, litNum = 0, litDen = 0;
-        var cumPrev = RfCumPrevOf.GetOrCreateValue(w); var cumNow = new Dictionary<Region, double>();   // (2275) B186 州ごとに前の累計を控える＝州の移りで国の累計が上下しても差は跳ねない（今期に入った州は前を持たない＝差に入れない）
+        var cumPrev = st.RfCumPrev;   // (2275) B186 計器の控え（WState の欄・シミュの状態ではない）＝州ごとに前の累計を控える＝州の移りで国の累計が上下しても差は跳ねない（今期に入った州は前を持たない＝差に入れない）
         foreach (var r in w.Regions)
         {
             if (cumPrev.TryGetValue(r, out double cp)) cumDelta += r.CumEducationCost - cp;
-            cumNow[r] = r.CumEducationCost;
             double pop = r.SumPopulation();
             if (pop > 0) { fundNum += pop * r.CompulsoryEduFunding; popSum += pop; }
             foreach (var p in r.Pops) { if (p.IsSoldier) continue; litNum += p.Size * p.Literacy; litDen += p.Size; }
         }
         int since = st.RfPrevQ < 0 ? 1 : Math.Max(1, q - st.RfPrevQ);   // 前の行からの四半期数（挙げた国は 1・他は 4）
-        cumPrev.Clear(); foreach (var kv in cumNow) cumPrev[kv.Key] = kv.Value;
+        cumPrev.Clear(); foreach (var r in w.Regions) cumPrev[r] = r.CumEducationCost;
         double buy = cumDelta / (3.0 * since);
         int wallLaw = st.RfWallLaw, wallSlider = st.RfWallSlider, blkLaw = st.RfBlkLaw, blkSlider = st.RfBlkSlider, blkFrozen = st.RfBlkFrozen, blkLegit = st.RfBlkLegit; double wallShareMax = st.RfWallShareMax; double wallCost = st.RfWallCost; string wallAxes = st.RfWallAxes.Length > 0 ? st.RfWallAxes : "-";
         double spApplied = st.RfSpendApplied, spLegitOnly = st.RfSpendLegitOnly, spShareMax = st.RfSpendShareMax, spConcede = st.RfConcede;

@@ -132,7 +132,7 @@ public static partial class Instruments
         public double GfSHead = double.NaN, GfMaxHead = double.NaN, GfSEnd = double.NaN, GfPendCost = double.NaN, GfPendS = double.NaN, GfGateCost = double.NaN, GfGateS = double.NaN;
         public double GfPaidL, GfPaidR, GfPaidM, GfPaidT, GfPaidC;
         public double RfSpendApplied, RfSpendLegitOnly, RfSpendShareMax, RfConcede;   // RfConcede〔履歴 Instruments.cs#36〕
-        public int RfWallLaw, RfWallSlider, RfPrevQ = -1, RfBlkLaw, RfBlkSlider, RfBlkFrozen, RfBlkLegit; public double RfWallShareMax;   /* RfPrevQ〔履歴 Instruments.cs#37〕 */ public double RfWallCost; public string RfWallAxes = "";   // RfPrevQ〔履歴 Instruments.cs#38〕
+        public int RfWallLaw, RfWallSlider, RfPrevQ = -1, RfBlkLaw, RfBlkSlider, RfBlkFrozen, RfBlkLegit; public double RfWallShareMax;   /* RfPrevQ〔履歴 Instruments.cs#37〕 */ public double RfWallCost; public readonly Dictionary<Region, double> RfCumPrev = new(); public string RfWallAxes = "";   // RfPrevQ〔履歴 Instruments.cs#38〕
         // PxMonthGameN〔履歴 Instruments.cs#39〕
         public int PxWarmN, PxGameN, PxMonthWarmN, PxMonthGameN;                     // 助走／試合の何回目か（四半期の更新・月の決算の数）
         public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(); public string? PxMonthHdr;
