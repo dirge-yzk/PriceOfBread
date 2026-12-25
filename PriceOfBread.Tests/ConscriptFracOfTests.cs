@@ -53,6 +53,7 @@ public class ConscriptFracOfTests
         Assert.True(a > 0, "対照：関数の定義が見つかる");
         string body = src[a..Math.Min(src.Length, a + 4000)];
         Assert.Contains("Military.ConscriptFracOf(", body);
+        Assert.Contains("Military.SeatsTotal(", body);   // (2280) 州ごとの目標の和は本体の口 1 本（画面に式の写しを置かない）
         Assert.DoesNotContain("WarExhaustion", body);
         Assert.DoesNotContain("LandPower", body);
         Assert.DoesNotContain("Math.Clamp(", body[..body.IndexOf("wartimeConscript", StringComparison.Ordinal)]);

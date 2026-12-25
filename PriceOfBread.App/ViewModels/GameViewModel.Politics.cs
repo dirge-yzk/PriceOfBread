@@ -674,10 +674,8 @@ public partial class GameViewModel
             Cost = cost,
         };
 
-    /// <summary>目標兵数（全国）＝Military.Step の desired の州別合計と同一式。
-    /// 平時＝扶養限界の目標の州按分（(145)＝旧の軍事費駆動との混合 ArmySustainWeight は削除）、戦時＝徴兵の max 経路。
-    /// ⚠エンジンの徴兵率は Military.Step のローカル変数で外から読めない＝ここで同じ式を組む（PolityMobilizationText と同じ作法）。
-    /// 式を動かすときは Military.cs と両方を直す。</summary>
+    /// <summary>目標兵数（全国）＝Military.Step の徴募の目標の州別合計。平時＝扶養限界の目標の州按分（(145)＝旧の軍事費駆動との混合 ArmySustainWeight は削除）、戦時＝割合×母数を器で押さえた WarSeat。
+    /// 式は本体の読むだけの口 Military.SeatsTotal の 1 本（(2280) c354pm＝画面に写しを置かない）。</summary>
     private (double Target, double Now, double Sustain, double Manpower) SoldierTargetNow()
     {
         var c = _player.Coef;
@@ -687,19 +685,7 @@ public partial class GameViewModel
         foreach (var war in dip.Wars) if (war.A == me || war.B == me) { atWar = true; break; }
         double conscriptFrac = Military.ConscriptFracOf(_player, c, atWar);   // (2165) 本体 Military.Step と同じ 1 本（総動員の下限まで含む）
         bool wartimeConscript = atWar && _player.ConscriptionLaw >= ConscriptionLaw.Selective;   // Military.cs:187 と同式（M1 2026-09-19＝総動員は志願兵制を迂回しない）
-        double lawFrac = _player.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-        double sustainTargetNat = Military.EstablishmentOf(_player, c, out double natMan);   // (155) 平時の目標＝定員（制度が開く席の数）
-        double total = 0, now = 0, manTotal = 0;
-        foreach (var rg in _player.Regions)
-        {
-            double manpower = Military.RegionManpower(rg, c);   // Military.Step の兵役の母数と同じ1本（働き盛りの男・兵士も同じ単位・支配度の届き方）＝兵士POPの無い州は0
-            if (!(manpower > 0)) continue;   // 兵士POPの無い州は徴募の対象外（Military.Step の soldier==null と同じ）
-            double sld = 0; foreach (var p in rg.Pops) if (p.IsSoldier) sld += p.Size;
-            now += sld; manTotal += manpower;
-            double desired = natMan > 1e-9 ? sustainTargetNat * (manpower / natMan) : 0;
-            if (wartimeConscript) desired = Math.Max(desired, conscriptFrac * lawFrac * manpower);
-            total += desired;
-        }
-        return (total, now, sustainTargetNat, manTotal);
+        double total = Military.SeatsTotal(_player, c, wartimeConscript, conscriptFrac, out double sustain, out double manTotal, out double now);
+        return (total, now, sustain, manTotal);
     }
 }

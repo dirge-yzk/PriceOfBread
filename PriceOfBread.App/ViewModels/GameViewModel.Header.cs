@@ -76,36 +76,21 @@ public partial class GameViewModel
     // ⚠2026-08-23の王権支持度の撤去で読み手ゼロ＝第5段5-3/5-4の母数（PoliticalQuantities.MandateBase）はエンジン専用に戻った。
 
     // 総動員時の兵数（2026-11-12 B50：割合・倍率をやめて兵数の実数を出す。基準の兵数は直下の兵士の行が持つ）。
-    // ★2026-08-16 作者指摘「新たに集められる割合なのか、元から兵士だったPOPの割合なのか分からない」＝**どちらでもない**。
-    //   実体＝Military.Step:191 の目標兵数 `conscriptFrac × lawFrac × 兵役の母数`＝総動員ONの戦時に、
-    //   徴兵対象人口（農民＋都市労働者＋**現役の兵士**＝Military.cs:166 の manpower）のうち兵士になる到達点の兵数（新規分でなく到達点）。
-    //   徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない＝今の兵数を下回らない。
-    // 内訳：levée en masse の深さ MobilizationConscriptFrac ×
-    //   徴兵法の倍率（皆兵＝UniversalConscriptionFactor）。国民意識の門は (1193) で消した。
-    // ⚠徴兵法の倍率（皆兵で2.5倍）は Military.cs:190-191 が最後に必ず掛けるのに表示だけが落としていた＝
-    //   皆兵の国で実際の 2/5 の数字を出していた（同ファイルの原則「表示だけが別式になるのを避ける」の破れ）。同時に是正。
+    //   実体＝総動員した戦時の徴募の目標の国の和＝本体の読むだけの口 Military.SeatsTotal（州ごとの WarSeat＝割合×母数を器で押さえ、席を下回らない・母数は働き盛りの男〔RegionManpower〕・法の倍率は掛けない）。
+    //   (2280) c354pm 画面に式の写しを置かない（旧は母数が頭数の全部・皆兵の 2.5 倍・器を読まなかった）。
+    //   徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない。志願兵制の国は総動員しても徴募の目標が立たない（Military.cs の lawConscripts）。
     public string PolityMobilizationText
     {
         get
         {
             var c = _player.Coef;
-            double lawFrac = _player.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-            double manpower = 0, soldiers = 0;
+            double soldiers = 0;
             foreach (var r in _player.Regions)
-            {
-                double pool = 0, sld = 0;
                 foreach (var p in r.Pops)
-                {
-                    if (p.IsSoldier) sld += p.Size;
-                    else if (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB) pool += p.Size;
-                }
-                soldiers += sld;
-                manpower += (pool + sld) * Politics.RuleDelivery(r, c);   // 兵役の母数＝Military.Step と同一（州ごとの支配度 段3）
-            }
+                    if (p.IsSoldier) soldiers += p.Size;
             if (!(soldiers > 0)) return "—";
-            // Military.Step の目標兵数と同一式（母数＝農民＋都市労働者＋現役の兵士）。★M1（2026-09-19）：強制徴募は徴兵法≥選抜の国だけ（Military.cs:187 と同じ述語）
-            //   ＝志願兵制の国では総動員しても徴募の目標が立たない＝下の下限は今の兵数（表示だけが別式になるのを避ける）。
-            double target = _player.ConscriptionLaw >= ConscriptionLaw.Selective ? c.MobilizationConscriptFrac.Value * lawFrac * manpower : 0;
+            double target = _player.ConscriptionLaw >= ConscriptionLaw.Selective
+                ? Military.SeatsTotal(_player, c, true, Math.Max(c.ConscriptionFraction.Value, c.MobilizationConscriptFrac.Value), out _, out _, out _) : 0;
             // 徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない。目標が今の兵数以下なら総動員しても兵は増えない＝
             //   今の兵数をそのまま出すと下の「兵士 実際」と同じ数が 2 行に並ぶ（2 回目の目の点検 W6）ので、増えないと出す。
             return target > soldiers ? Fmt.Men(target) : "増員なし";

@@ -355,4 +355,25 @@ public static class Military
 
     /// <summary>(1674) T19 読むだけ：戦時の徴募の目標の器（経済の側の定員 econLimit）。状態は変えない＝EstablishmentOf の out を返すだけ。</summary>
     public static double EconLimitOf(World w, Coefficients c) { EstablishmentOf(w, c, out _, null, out double econLimit); return econLimit; }
+
+    /// <summary>(2280) c354pm 読むだけ：州ごとの徴募の目標（Step の徴募のループと同じ式）の国の和。平時＝国の定員×州の兵役の母数の比（志願制の国でも席の数は出す）・
+    /// <paramref name="wartime"/> なら WarSeat(席, <paramref name="warFrac"/>×母数, 器×母数の比)＝割合×母数を器で押さえ、席を下回らない。法の倍率は掛けない（選抜と皆兵の差は年齢の端だけ）。
+    /// 兵の層が無い州（RegionManpower が 0）は数えない（Step の soldier==null と同じ）。<paramref name="soldiersNow"/>＝数えた州の今の兵・<paramref name="manpowerTotal"/>＝数えた州の母数の和。
+    /// 状態は変えない・Step の式と足す順は変えない。画面の兵の目標と総動員時の兵数が 1 本で読む。</summary>
+    internal static double SeatsTotal(World w, Coefficients c, bool wartime, double warFrac, out double sustainNat, out double manpowerTotal, out double soldiersNow)
+    {
+        sustainNat = EstablishmentOf(w, c, out double natMan, null, out double econNat);
+        double total = 0; manpowerTotal = 0; soldiersNow = 0;
+        foreach (var rg in w.Regions)
+        {
+            double manpower = RegionManpower(rg, c);
+            if (!(manpower > 0)) continue;
+            double sld = 0; foreach (var p in rg.Pops) if (p.IsSoldier) sld += p.Size;
+            soldiersNow += sld; manpowerTotal += manpower;
+            double desired = natMan > 1e-9 ? sustainNat * (manpower / natMan) : 0;
+            if (wartime) desired = WarSeat(desired, warFrac * manpower, natMan > 1e-9 ? econNat * (manpower / natMan) : 0);
+            total += desired;
+        }
+        return total;
+    }
 }
