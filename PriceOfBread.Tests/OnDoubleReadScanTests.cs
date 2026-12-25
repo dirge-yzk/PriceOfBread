@@ -19,7 +19,7 @@ public class OnDoubleReadScanTests
         ["CapitalMarket.cs::StepCore#0"] = 9,   // 国内の資本の逃避の仕組みを消した：11→9（不信と請求の受け口 2 つ）。(1472) c159fin：invfin_s の受け口（Step の末）。(1575) Step を StepCore に分けた＝名だけ移す（読みの数は同じ）
         ["Credit.cs::Step#0"] = 2,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
         ["Diplomacy.cs::ResolvePeace#0"] = 5,
-        ["EconomyStep.cs::Run#0"] = 11,   // (1472) c159fin：invfinr_s の予算の受け口 1・(2254) pebudget_s の PeClose の受け口 1（(2260) 当て直し 10→11）
+        ["EconomyStep.cs::Run#0"] = 10,   // (1472) c159fin：invfinr_s の予算の受け口 1・(2254) pebudget_s の PeClose の受け口 1（(2260) 当て直し 10→11）・民間の建設の望みの線で計器の口を 1 つの門へまとめた：11→10
         ["Fiscal.cs::Step#0"] = 4,
         ["Fiscal.cs::Borrow#0"] = 2,
         ["Government.cs::Step#0"] = 5,
