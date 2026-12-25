@@ -233,6 +233,6 @@ public class InstrumentFixes2275Tests
         Assert.Single(sites);
         Assert.Equal(reg.Name, sites[0].Region);
         Assert.Equal(5.0, sites[0].Scale, 9);
-        Assert.Equal(10.0 * 2.0 + 4.0 * 0.5 * 3.0, sites[0].Made, 9);   // 手の数 20＋6
+        Assert.Equal(10.0 * 1.0 + 4.0 * 0.5, sites[0].Made, 9);   // (2284) 手の数 10＋2＝12（Output は規模を掛けた後の量＝規模をもう一度掛けない・0 の 337）
     }
 }

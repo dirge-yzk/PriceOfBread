@@ -516,7 +516,7 @@ internal static class PlayHarness
         {
             var g0 = cap.GoodOf(gi); if (g0 is null) continue;
             var sites = new List<string>();
-            foreach (var s in Metrics.GoodSites(w, gi)) sites.Add($"{s.Region}({s.Scale:F2}/{s.Made:F0})");   // (2275) B63 州の作り手の全ての製法の和（作った量×規模）
+            foreach (var s in Metrics.GoodSites(w, gi)) sites.Add($"{s.Region}({s.Scale:F2}/{s.Made:F0})");   // (2275) B63 州の作り手の全ての製法の和（作った量の和）
             sb.AppendLine($"  {g0.Name,-6} {(sites.Count == 0 ? "★どの州にも産地なし" : string.Join(" ", sites.Take(10)))}");
         }
 
