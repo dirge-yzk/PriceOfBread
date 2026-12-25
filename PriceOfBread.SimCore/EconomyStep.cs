@@ -94,10 +94,6 @@ public static class EconomyStep
         return crop;
     }
 
-    /// <summary>(2104) c315ss 自給を先に（台帳 A114）の頭：土地の逓減の後・作り手の周の前に 1 回。農家の層（人の農業労働を売る最初の行の層）が
-    /// 平年の畑の時間と食べるパンの分の変換の時間で世帯の主食を作る＝要る労働 L*＝Σ N_j′×(q_j＋c_j×ĥ) を Scratch に置く（作り手の周が能力から取る）。
-    /// k_j＝作物の行のうち眠り（零の状態かつ発見の門 0＝眠りの印 1）でない行があるか。N_j′＝e_j×k_j×(E÷E_k)×S（作れる主食で籠を埋める）。
-    /// ĥ＝収穫係数 h と 1 の小さい方（必要より多くは食べない＝名前つきの例外）。自給の配列 self_j＝k_j×ĥ×(E÷E_k)。全ての層の割合はここで 0（周の後に農家の層へ α を書く）。</summary>
     /// <summary>(2277) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭と月初の給付が同じ 1 本を読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
     internal static int SubsistencePop(Region region)
     {
@@ -110,6 +106,10 @@ public static class EconomyStep
         return -1;
     }
 
+    /// <summary>(2104) c315ss 自給を先に（台帳 A114）の頭：土地の逓減の後・作り手の周の前に 1 回。農家の層（人の農業労働を売る最初の行の層）が
+    /// 平年の畑の時間と食べるパンの分の変換の時間で世帯の主食を作る＝要る労働 L*＝Σ N_j′×(q_j＋c_j×ĥ) を Scratch に置く（作り手の周が能力から取る）。
+    /// k_j＝作物の行のうち眠り（零の状態かつ発見の門 0＝眠りの印 1）でない行があるか。N_j′＝e_j×k_j×(E÷E_k)×S（作れる主食で籠を埋める）。
+    /// ĥ＝収穫係数 h と 1 の小さい方（必要より多くは食べない＝名前つきの例外）。自給の配列 self_j＝k_j×ĥ×(E÷E_k)。全ての層の割合はここで 0（周の後に農家の層へ α を書く）。</summary>
     private static void SubsistenceHead(Region region, Scratch sc, double[] demandGate, byte[] dormant, double regionLandFactor, int ng)
     {
         var pops = region.Pops;

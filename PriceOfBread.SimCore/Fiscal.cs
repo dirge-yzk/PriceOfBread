@@ -393,6 +393,7 @@ public static class Fiscal
         public readonly List<Pop> Pops = new();
         public readonly List<double> Welfare = new(), Pension = new();
         public double WelfareClaim, PensionClaim;
+        public long SeenPops;   // 食の代金を求めた層の数（計算量の台帳は Simulation が足す＝Relief は盤を書かない）
         public bool Empty => Pops.Count == 0;
     }
 
@@ -404,20 +405,21 @@ public static class Fiscal
         return double.IsFinite(v) && v > 0 ? v : 0;
     }
 
-    /// <summary>(2277) 1 人ずつ数える人の割合 x。救貧法と労災は 0（層を 1 つの家と見る）・失業保険は u1＝売れ残りの率×働きに出る人の割合 W・年金は u1＋o（o＝60 歳以上のうち働きに出ない割合）。</summary>
-    internal static double AloneShare(Region r, Pop p, Coefficients c, SocialSecurityLaw law, bool withOld)
+    /// <summary>(2277) 1 人ずつ数える人の割合 x。救貧法と労災は 0（層を 1 つの家と見る）・失業保険は u1＝売れ残りの率×働きに出る人の割合 W・年金は u1＋o（o＝60 歳以上のうち働きに出ない割合）。
+    /// 女の参加率は先月の充足率（Pop.SupplyFill）で引く＝今月の州の計算（EconomyStep.Run の lastSupply）が働き手を数えるのと同じ値。</summary>
+    internal static double AloneShare(Region r, Pop p, Coefficients c, SocialSecurityLaw law)
     {
         if (law < SocialSecurityLaw.Unemployment) return 0;
-        double part = LaborSupply.FemaleParticipation(r, c, 1.0);
+        double part = LaborSupply.FemaleParticipation(r, c, p.SupplyFill);
         double[] a = p.Ages;
         double wk = LaborSupply.AdultWork(a, c, part, 1.0);
         double u1 = PoliticalQuantities.Clamp01(p.UnemploymentRate.Value) * wk;
-        if (!withOld) return u1;
+        if (law != SocialSecurityLaw.Pension) return u1;
         double old60 = p.AgeShare(60, double.PositiveInfinity);
         double work60 = Pop.AgeShareOf(a, 60, 65, 0) + Pop.AgeShareOf(a, 60, 65, 1) * part
                       + c.OldLaborFactor * (Pop.AgeShareOf(a, 65, double.PositiveInfinity, 0) + Pop.AgeShareOf(a, 65, double.PositiveInfinity, 1) * part);
         double o = Math.Max(0, old60 - work60);
-        return Math.Min(1.0, u1 + o);
+        return u1 + o;
     }
 
     /// <summary>(2277) 月初の給付の計画。救貧法の段から払う（食の代金−手持ち）。助走の間・財政が閉じた国は空。届き（直に治める割合×行政の足り具合）が 0 の州は飛ばす。兵士は給与で養う＝除く。</summary>
@@ -433,7 +435,7 @@ public static class Fiscal
             double reach = Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
             if (!(reach > 0)) continue;
             if (bill.Length < r.Pops.Count) bill = new double[r.Pops.Count];
-            w.Cost[CostLedger.ReliefPops] += r.Pops.Count;   // 計算量の台帳：月初の給付の層
+            plan.SeenPops += r.Pops.Count;
             EconomyStep.FoodBills(r, w, c, bill, out double u);
             if (!(u > 0)) continue;
             for (int k = 0; k < r.Pops.Count; k++)
@@ -441,13 +443,14 @@ public static class Fiscal
                 var p = r.Pops[k];
                 if (p.IsSoldier || !(p.Size > 0) || !(bill[k] > 0)) continue;
                 double held = Math.Max(0, p.Savings.Value);
-                double x1 = AloneShare(r, p, c, law, false), x2 = law == SocialSecurityLaw.Pension ? AloneShare(r, p, c, law, true) : x1;
+                double x2 = AloneShare(r, p, c, law), x1 = law == SocialSecurityLaw.Pension ? AloneShare(r, p, c, SocialSecurityLaw.Unemployment) : x2;
                 double kept = 0;
                 if (x2 > 0)
                 {
                     tax ??= ClaimsByRegion(w, c);
                     double n0 = p.FoodNeed / u;
-                    double e = n0 > 1e-9 ? Math.Max(0, Math.Max(0, p.LastEarnedPerMonth.Value) - tax[ri][k]) * p.Size / n0 : 0;
+                    // 月初の EarnedPerMonth＝先月の稼ぎ（州の計算の頭で LastEarnedPerMonth へ移る前・手持ちに入っているのはこの月の分）。税は先月の末に取った額（ClaimsByRegion が同じ欄を読む）
+                    double e = n0 > 1e-9 ? Math.Max(0, Math.Max(0, p.EarnedPerMonth.Value) - tax[ri][k]) * p.Size / n0 : 0;
                     kept = Math.Max(0, held - e);
                 }
                 double wel = ReliefOf(bill[k], held, kept, x1) * reach;

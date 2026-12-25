@@ -106,8 +106,8 @@ public static class FiscalTables
             var mk = rg.Markets[Catalog.MedicineId];
             if (mk.PopBought is not { } pb) continue;
             double bought = 0; foreach (var q in pb) bought += q;
-            double wedge = (rg.StateMonopolyMargins is { } sm && Catalog.MedicineId < sm.Length ? sm[Catalog.MedicineId] : 0) + (rg.MerchantPopIndex >= 0 ? c.MerchantMargin : 0);
-            medicine += bought * mk.Price * (1 + wedge);
+            var (stateMonop, distM, _, _) = EconomyStep.BuyerWedge(rg, c, Catalog.MedicineId, false);   // 上乗せは買い手の払いと同じ 1 本（専売の漏れを含む）
+            medicine += bought * mk.Price * (1 + stateMonop + distM);
         }
         medicine *= c.InsuranceCoverageMax.Value * (int)socialLaw / (double)Government.SocialSecurityMaxLevel;
         double wel = relief.WelfareClaim + medicine;

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -44,13 +46,13 @@ public class WelfareNeedTests
         var w = Board(SocialSecurityLaw.PoorLaw, 0);
         var r = w.Regions[0]; var p = r.Pops.First(x => x.Size > 0 && !x.IsSoldier);
         p.UnemploymentRate = new Share(1.0);
-        Assert.Equal(0.0, Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.PoorLaw, false));
-        Assert.Equal(0.0, Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.WorkersComp, false));
-        double u1 = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Unemployment, false);
-        double part = LaborSupply.FemaleParticipation(r, w.Coef, 1.0);
+        Assert.Equal(0.0, Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.PoorLaw));
+        Assert.Equal(0.0, Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.WorkersComp));
+        double u1 = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Unemployment);
+        double part = LaborSupply.FemaleParticipation(r, w.Coef, p.SupplyFill);
         Assert.Equal(LaborSupply.AdultWork(p.Ages, w.Coef, part, 1.0), u1, 12);
         Assert.True(u1 > 0 && u1 < p.AgeShare(15, 60) + p.AgeShare(60, double.PositiveInfinity), "働きに出ない女と子まで数えている");
-        double up = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Pension, true);
+        double up = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Pension);
         Assert.True(up >= u1 && up <= 1.0 && up - u1 <= p.AgeShare(60, double.PositiveInfinity) + 1e-12);
     }
 
@@ -142,7 +144,7 @@ public class WelfareNeedTests
             var bills = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bills, out u);
             double C = bills[k]; Assert.True(C > 0 && u > 0);
             p.FoodNeed = u * p.Size; p.UnemploymentRate = new Share(0.5);
-            p.SetSavings(0.9 * C); p.LastEarnedPerMonth = new MoneyPerMonth(earned * p.Size);
+            p.SetSavings(0.9 * C); p.EarnedPerMonth = new MoneyPerMonth(earned * p.Size);
             var plan = Fiscal.Relief(w, w.Coef, SocialSecurityLaw.Unemployment);
             int i = plan.Pops.IndexOf(p); Assert.True(i >= 0);
             return plan.Welfare[i] / C;
@@ -207,5 +209,168 @@ public class WelfareNeedTests
         var a = Fiscal.Relief(w, w.Coef, SocialSecurityLaw.PoorLaw); var b = Fiscal.Relief(w, w.Coef, SocialSecurityLaw.WorkersComp);
         Assert.True(a.WelfareClaim > 0);
         Assert.Equal(a.Welfare, b.Welfare); Assert.Equal(0.0, b.PensionClaim);
+    }
+
+    /// <summary>層 k だけを受け手の候補にした盤（ほかの層の手持ちは厚い）。FoodNeed は今の人数に合わせ、食の代金 C を返す。</summary>
+    private static (World W, Region R, Pop P, double Bill) OnePop(SocialSecurityLaw law)
+    {
+        var w = Board(law, 0);
+        foreach (var q in w.AllPops()) { q.SetSavings(1e9 * q.Size); q.Debt = default; }
+        var r = w.Regions[0]; int fi = EconomyStep.SubsistencePop(r);
+        int k = r.Pops.FindIndex(x => x.Size > 1 && !x.IsSoldier && r.Pops.IndexOf(x) != fi);
+        var bills = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bills, out double u);
+        var p = r.Pops[k]; p.FoodNeed = u * p.Size; p.UnemploymentRate = new Share(0.5);
+        Assert.True(bills[k] > 0 && u > 0, "前提が崩れた：食の代金が立たない盤");
+        return (w, r, p, bills[k]);
+    }
+
+    private static double Paid(World w, Pop p, SocialSecurityLaw law)
+    {
+        var plan = Fiscal.Relief(w, w.Coef, law); int i = plan.Pops.IndexOf(p);
+        return i < 0 ? 0 : plan.Welfare[i] + plan.Pension[i];
+    }
+
+    /// <summary>試験 4：足りている層は、州の計算の後に人が出ても入っても（貯蓄は Pop.Blend で一緒に動く・入る人の 1 人あたりの貯蓄は同じ）、4 つの段の全部で 0 円のまま。
+    /// 手持ち＝稼ぎ＋代金×1.02＝稼ぎを抜いても足りる。⚠突然変異：N を先月の FoodNeed で数える→出た時に赤（全ての段）／稼ぎの人数の直しを外す→出た時に赤（失業保険と年金の段）。</summary>
+    [Theory]
+    [InlineData(SocialSecurityLaw.PoorLaw)]
+    [InlineData(SocialSecurityLaw.WorkersComp)]
+    [InlineData(SocialSecurityLaw.Unemployment)]
+    [InlineData(SocialSecurityLaw.Pension)]
+    public void 足りている層は人が1割出ても1割入っても0円のまま(SocialSecurityLaw law)
+    {
+        foreach (bool earner in new[] { false, true })
+            foreach (bool leave in new[] { true, false })
+            {
+                var (w, r, p, bill) = OnePop(law);
+                double earned = earner ? 3 * bill : 0, held = earned + 1.02 * bill, n = 0.1 * p.Size;
+                p.EarnedPerMonth = new MoneyPerMonth(earned); p.SetSavings(held);
+                Assert.Equal(0.0, Paid(w, p, law));   // 動く前も 0 円
+                var other = r.Pops.First(q => !ReferenceEquals(q, p) && !q.IsSoldier && q.Size > 2 * n);
+                other.SetSavings((leave ? 1e9 : held / p.Size) * other.Size);
+                double size0 = p.Size;
+                Pop.Blend(leave ? p : other, leave ? other : p, n);
+                Assert.Equal(size0 + (leave ? -n : n), p.Size, 6);
+                Assert.True(Paid(w, p, law) == 0.0, $"段 {law}・稼ぎ {earned}・{(leave ? "出た" : "入った")}：足りている層に {Paid(w, p, law)}（代金 {bill}）");
+            }
+        // 対照：手持ちが代金に届かない層には、同じ動きの後も出る
+        var (w2, r2, p2, b2) = OnePop(law);
+        p2.EarnedPerMonth = default; p2.SetSavings(0.5 * b2);
+        Pop.Blend(p2, r2.Pops.First(q => !ReferenceEquals(q, p2) && !q.IsSoldier && q.Size > 0), 0.1 * p2.Size);
+        Assert.True(Paid(w2, p2, law) > 0, "前提が崩れた：足りない層にも出ない");
+    }
+
+    /// <summary>試験 7：食の代金に入る量は、その月の州の計算が実際に売る量（傷んだ後の在庫＋産出）と同じ。産出を 0 にした（作り手は全て倒産＝先月も今月も 0）、傷む食の財 1 つだけの州で、冷蔵の発見の前と後。
+    /// ⚠突然変異：FoodBills の在る量から傷む率を外す→赤。</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 代金に入る量は傷んだ後に実際に売れる量と同じ(bool refrigeration)
+    {
+        int tried = 0, chilled = 0;
+        foreach (var good in Catalog.Goods.Where(g => g.Nutrition > 0 && g.WearRatePerMonth > 0))
+        {
+            var w = Board(SocialSecurityLaw.PoorLaw, 0); var r = w.Regions[0];
+            r.Discovered = (bool[])r.Discovered!.Clone(); r.Discovered[Discovery.ReeferRow] = refrigeration;
+            foreach (var p in w.AllPops()) p.SetSavings(1e9 * p.Size);
+            foreach (var s in r.Producers) s.Bankrupt = true;
+            foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Stock = 0; r.Markets[g.Id].LastProduced = 0; }
+            var m = r.Markets[good.Id]; m.Stock = 1e-3 * r.Pops.Sum(p => p.Size);   // 必要よりずっと少ない＝在る分が全部売れる
+            var bills = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bills, out _);
+            if (!(bills.Sum() > 0)) continue;   // 発見の門が閉じている財
+            var (sm, dm, mr, ins) = EconomyStep.BuyerWedge(r, w.Coef, good.Id, false);
+            double counted = bills.Sum() / (m.Price * (1 + sm + dm + mr) * (1 - ins));
+            EconomyStep.Run(r, w.Coef, world: w);
+            Assert.Equal(0.0, m.LastProduced);
+            Assert.True(m.LastSold > 0 && m.Stock < 1e-9 * m.LastSold, $"前提が崩れた：{good.Name} が売り切れない（売れた {m.LastSold}・残り {m.Stock}）");
+            Assert.True(Math.Abs(counted - m.LastSold) <= 1e-9 * m.LastSold, $"{good.Name}：代金に入る量 {counted:R}・売れた量 {m.LastSold:R}");
+            tried++; if (refrigeration && Catalog.IsRefrigerable(good.Id)) chilled++;
+        }
+        Assert.True(tried >= 2, $"前提が崩れた：試した財が {tried}");
+        if (refrigeration) Assert.True(chilled > 0, "前提が崩れた：冷やせる食の財を試していない");
+    }
+
+    /// <summary>試験 10：税だけが違う 2 つの盤（手持ち 100・先月の稼ぎ 100・税 10 か 0）で、稼ぎを抜いた手持ち K は 10 と 0。失業保険の段の請求 x×(C−K) から K を戻して見る。
+    /// ⚠突然変異：K＝S−稼ぎ（税を引かない）→税の在る盤が 0 で赤／先月の稼ぎに 2 か月前の欄 LastEarnedPerMonth を読む→赤（税はその欄に掛かる＝2 つの欄に別の額を置く）。</summary>
+    [Fact]
+    public void 稼ぎを抜いた手持ちは税を引いた稼ぎで決まる()
+    {
+        double Kept(bool taxed)
+        {
+            var (w, r, p, bill) = OnePop(SocialSecurityLaw.Unemployment);
+            double unit = bill / 80;   // 代金 80・手持ち 100＝層としては足りている
+            p.SetSavings(100 * unit); p.EarnedPerMonth = new MoneyPerMonth(100 * unit); p.LastEarnedPerMonth = new MoneyPerMonth(55 * unit);
+            int k = r.Pops.IndexOf(p);
+            if (taxed)
+            {   // 税の率は、この層の先月の税がちょうど 10 になる率（所得税は LastEarnedPerMonth に比例）
+                w.TaxRate = new Share(0.01); double t = Fiscal.ClaimsByRegion(w, w.Coef)[0][k];
+                Assert.True(t > 0, "前提が崩れた：税が立たない");
+                w.TaxRate = new Share(0.01 * 10 * unit / t);
+                Assert.Equal(10 * unit, Fiscal.ClaimsByRegion(w, w.Coef)[0][k], 6 * unit > 1 ? 6 : 9);
+            }
+            else Assert.Equal(0.0, Fiscal.ClaimsByRegion(w, w.Coef)[0][k]);
+            double x = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Unemployment);
+            return (bill - Paid(w, p, SocialSecurityLaw.Unemployment) / x) / unit;
+        }
+        Assert.Equal(0.0, Kept(false), 6);
+        Assert.Equal(10.0, Kept(true), 6);
+    }
+
+    /// <summary>試験 15：層ごとの請求は、州の並び順を逆にしても、同じスレッドで別の世界の州の計算を先に走らせても、1 ビットも違わない（作業欄に残った別の州の籠を読まない）。
+    /// 締めの並列・逐次・逆順は CloseParallelTests が計器の全表（relief_s を含む）と国ごとの欄で見る。⚠突然変異：FoodBills が籠を作らずに州の計算の作業欄（F2Order・F2Bp）を読む→赤。</summary>
+    [Theory]
+    [InlineData(SocialSecurityLaw.PoorLaw)]
+    [InlineData(SocialSecurityLaw.Pension)]
+    public void 層ごとの請求は州の並び順にも先に走らせた別の州の計算にも依らない(SocialSecurityLaw law)
+    {
+        var w = Board(law, 0);
+        foreach (var r in w.Regions) foreach (var g in r.Goods) if (g.Nutrition > 0) r.Markets[g.Id].Price *= 1 + 0.1 * ((r.Id * 7 + g.Id * 3) % 11);   // 州ごとに安い順が違う盤
+        Dictionary<Pop, (long, long)> Bits()
+        {
+            var plan = Fiscal.Relief(w, w.Coef, law); var d = new Dictionary<Pop, (long, long)>(ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < plan.Pops.Count; i++) d[plan.Pops[i]] = (BitConverter.DoubleToInt64Bits(plan.Welfare[i]), BitConverter.DoubleToInt64Bits(plan.Pension[i]));
+            return d;
+        }
+        void Same(Dictionary<Pop, (long, long)> a, Dictionary<Pop, (long, long)> b, string what)
+        {
+            Assert.Equal(a.Count, b.Count);
+            foreach (var (p, v) in a) Assert.True(b.TryGetValue(p, out var x) && x == v, $"{what}：{p.ClassName} の請求のビットが違う");
+        }
+        Assert.True(w.Regions.Count >= 3, "前提が崩れた：州が 3 つ無い");
+        var first = Bits(); Assert.True(first.Count > w.Regions.Count, "前提が崩れた：請求の立つ層が少ない");
+        w.Regions.Reverse(); Same(first, Bits(), "州の並びを逆"); w.Regions.Reverse();
+        var other = Board(SocialSecurityLaw.PoorLaw, 1.0); var r0 = other.Regions[0];
+        foreach (var g in r0.Goods) if (g.Nutrition > 0) r0.Markets[g.Id].Price *= 1 + g.Id % 5;
+        EconomyStep.Run(r0, other.Coef, world: other);
+        Same(first, Bits(), "別の世界の州の計算の後");
+    }
+
+    /// <summary>試験 14（見張り）：建国の最初の月は、請求が立っても、支払い率・借り・切り下げが、届きを 0 にして給付を断った同じ盤と 1% 以内。次の月は払える額に歳入が入る。</summary>
+    [Fact]
+    public void 建国の月の給付は支払い率と借りと切り下げを動かさない()
+    {
+        (World Child, MultiNationSim Sim) Born(bool cut)
+        {
+            var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new NullAgent()) { DiplomacyFrozen = true };
+            sim.StartWarmup(); for (int q = 0; q < 14; q++) sim.StepQuarter();   // イギリスの植民地の州に請求が立つ頃（自然の盤）
+            var parent = sim.Nations.First(n => n.World.SelfPower?.Name == "イギリス"); var pw = parent.World;
+            var plan = Fiscal.Relief(pw, pw.Coef, pw.SocialSecurityLaw); var ask = new Dictionary<Pop, double>(ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < plan.Pops.Count; i++) ask[plan.Pops[i]] = plan.Welfare[i];
+            var reg = pw.Regions.Where(r => r.Id != 0).OrderByDescending(r => r.Pops.Sum(p => ask.GetValueOrDefault(p))).First();   // 請求の一番大きい州が独立する
+            typeof(MultiNationSim).GetMethod("SpawnNation", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .Invoke(sim, [parent, new List<Region> { reg }, null]);
+            var child = sim.Nations[^1].World; Assert.NotSame(pw, child);
+            if (cut) foreach (var r in child.Regions) r.AdminFill = 0; else foreach (var r in child.Regions) { r.AdminFill = 1; r.Rule = [1.0, 0.0, 0.0, 0.0]; }
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            return (child, sim);
+        }
+        var (a, simA) = Born(false); var (b, _) = Born(true);
+        Assert.True(a.LastWelfareCostPerMonth.Value > 0, "前提が崩れた：建国の月に請求が立たない"); Assert.Equal(0.0, b.LastWelfareCostPerMonth.Value);
+        double scale = Math.Max(1e-9, a.LastWelfareCostPerMonth.Value + a.LastSoldierPayPerMonth.Value + a.LastMilitaryClaimPerMonth.Value + a.LastAdminClaimPerMonth.Value);
+        string all = $"支払い率 {a.FiscalFundingRatio.Value} と {b.FiscalFundingRatio.Value}・国債 {a.GovDebt.Value} と {b.GovDebt.Value}・切り下げ {a.CumulativeDevaluation} と {b.CumulativeDevaluation}・請求 {a.LastWelfareCostPerMonth.Value}（大きさの物差し {scale}・国庫 {a.Treasury.Value}）";
+        Assert.True(Math.Abs(a.FiscalFundingRatio.Value - b.FiscalFundingRatio.Value) <= 0.01, all);
+        Assert.True(Math.Abs(a.GovDebt.Value - b.GovDebt.Value) <= 0.01 * scale, all);
+        Assert.True(Math.Abs(a.CumulativeDevaluation - b.CumulativeDevaluation) <= 0.01 * scale, all);
+        Assert.True(a.LastRevenuePerMonth.Value > 0, "次の月の払える額に歳入が入らない");
     }
 }

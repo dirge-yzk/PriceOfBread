@@ -1873,7 +1873,7 @@ public static class CostLedger
         LaborTwoStageScanUnitMicros,   // (2061) 労働力の 2 段の比 r1（同上）
         HouseholdReserveItemUnitMicros,   // (2061) 家計の取り置き（同上）
         ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
-        ReliefPopUnitMicros,  // (2277) 月初の給付：POP×月（籠の 8 財の並べ替えと層の 2 周・単価は食の混ざりの頭の近似＝測り直しは Linux 側）
+        ReliefPopUnitMicros,  // (2277) 月初の給付：POP×月（籠の 8 財の並べ替えと層の 2 周・単価は手元の実測）
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1918,7 +1918,8 @@ public static class CostLedger
     public const double NonSeatPoolAddUnitMicros = 0.15;
     /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
     public const double NonSeatPoolScanUnitMicros = 0.02;
-    public const double ReliefPopUnitMicros = 0.2;   // (2277) 仮の単価（食の混ざりの頭の層あたりの近似・件数の番人は件数だけを見る）
+    /// <summary>(2277) 1 件＝月初の給付の POP×月。手元の時計で測った値＝種 1・助走の後の 20 四半期の盤・全ての国の Fiscal.Relief を 200 回呼んだ最小÷見た層 3,328（救貧法の段だけの今の世界。全ての国を年金の段に置くと、税の 1 周が載って 0.42）。</summary>
+    public const double ReliefPopUnitMicros = 0.163;
     /// <summary>(2061) c303lb 線 B の 5 行の単価（µs/件）＝D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（盤 6 の 1 試合の時間の内訳・5 回の最小）。
     /// 清算の順＝州×月×家計の順の財・輪の集合＝州×月×作り手（索引の 1 周＋不動点の周）・r1＝州×月×作り手・取り置き＝層×まだ清算していない財＋家計の順の前の財の走査・財ごとの作り＝訪れた作り手。</summary>
     public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.09225;   // (2129) c321cf ProduceAtClearingScan＝0.10554×（新 106.687÷旧 122.048 ns）。

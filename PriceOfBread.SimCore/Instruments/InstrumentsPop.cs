@@ -214,7 +214,7 @@ public static partial class Instruments
         double nBasket = 0, nSize = 0;
         if (ceC is not null) for (int k = 0; k < NC; k++) { nBasket += ceC[k * CeK + CeSWant] + ceC[k * CeK + CeSWant + 1]; nSize += ceC[k * CeK + CeSize]; }
         double basketNation = nSize > 0 ? nBasket / nSize : double.NaN;
-        double penPer = oldSz > 0 ? w.LastPensionCostPerMonth.Value / oldSz : 0.0;   // 年金の請求の1人あたり月額（年金なし＝0）
+        double penPer = oldSz > 0 ? w.LastPensionCostPerMonth.Value / oldSz : 0.0;   // 年金の段へ上げて増えた額の、60 歳以上 1 人あたりの月額（年金の段でない国＝0・(2277)）
         double pi = penPer / (penPer + basketNation);                              // 籠が NaN なら NaN。年金なし・籠が正なら 0
         double mo = a.Months;
         double perYearScale = mo > 0 ? 12.0 / mo : double.NaN;                        // 窓の合計 → 年あたり

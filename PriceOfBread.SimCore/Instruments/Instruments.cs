@@ -233,6 +233,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
+        public System.IO.StreamWriter? Relief; public bool ReliefHeader;                   // (2277) relief_s
         public System.IO.StreamWriter? Artfam; public bool ArtfamHeader;                   // (2250) c348ag artfam_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader; public int SlotcmpFirstYear = int.MinValue;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
@@ -1721,6 +1722,7 @@ public static partial class Instruments
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
             FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
             LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
+            ReliefFold(sk, seed, w, q, picked, yearEnd);    // (2277) relief_s
             ArtfamFold(sk, seed, w, q);                    // (2250) c348ag artfam_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
@@ -1889,6 +1891,7 @@ public static partial class Instruments
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
+        sk.Relief?.Dispose(); sk.Relief = null;   // (2277)
         sk.Lux?.Dispose(); sk.Lux = null;   // (2242) c347lx
         sk.Artfam?.Dispose(); sk.Artfam = null;   // (2250) c348ag
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
