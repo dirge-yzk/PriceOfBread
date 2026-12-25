@@ -296,7 +296,7 @@ public static partial class Instruments
         {
             pop += p.Size; sav += p.Savings.Value;
             double e = p.LastEarnedPerMonth.Value; if (e > 0) earned += e;
-            if (pollOn && p.IsCommoner && !p.IsCriminal) poll += Fiscal.PollTaxPerHead(w, c) * w.PollTax * p.Size;   // 査定の全額（届く割合と払える割合を掛けない）
+            if (pollOn && p.IsCommoner && !p.IsCriminal) poll += (c.PollTaxRate * w.CostPriceLevel) * w.PollTax * p.Size;   // 査定の全額（届く割合と払える割合を掛けない）
         }
         double cpl = w.CostPriceLevel;   // (1668) 州の物価の乗数と床の印の列を消した
         double perCap = pop > 0 && natSavPerCap > 0 ? sav / pop / natSavPerCap : double.NaN;
@@ -476,7 +476,7 @@ public static partial class Instruments
                 cw.InWin = false;
                 if (!CearnPopAcc.TryGetValue(p, out var a)) continue;
                 double end = p.Savings.Value;
-                double poll = CgPollClaim(p, Fiscal.PollTaxPerHead(w, c), pollLevel);
+                double poll = CgPollClaim(p, (c.PollTaxRate * w.CostPriceLevel), pollLevel);
                 double inc = taxRate * System.Math.Max(0, p.LastEarnedPerMonth.Value);
                 double claim = poll + inc;
                 bool emptied = CgEmptied(end, cw.Begin, claim);
