@@ -193,7 +193,6 @@ public class UnitTypeTests
         // ★(297) 割合の型の残り その1＝Model.cs（Pop・Producer・Market・Region）の割合と World の汽船の割合・貸出金利（年率）
         (typeof(Pop), "MilitiaShare", typeof(Share)),
         (typeof(Pop), "UnemploymentRate", typeof(Share)),
-        (typeof(Pop), "InitialFertileShare", typeof(Share)),
         (typeof(Pop), "ChildLaborRate", typeof(Share)),
         (typeof(Pop), "CoreEthnicShare", typeof(Share)),
         (typeof(Producer), "RentShare", typeof(Share)),
@@ -274,7 +273,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "RecruitMaxFracOfSource", typeof(RatePerQuarter)),   // ★(344) 1四半期に1国から抜ける上限
         // ★(344) 反証役 y9〔v〕低＝`StockpileOtherFrac`（優先財の重み 1.0 に対する相対の重み＝倍率）は double へ戻した（(343) の分類〈倍率は移さない〉に合わせる）
         (typeof(Coefficients), "SerfCashShareFloor", typeof(Share)),
-        (typeof(Coefficients), "FertileShareFloor", typeof(Share)),
         (typeof(Coefficients), "UnificationNatioShare", typeof(Share)),
         (typeof(Coefficients), "PlantationRentShare", typeof(Share)),
         // ★(355) 割合の型の残り その10＝EconomyStep を読み手に持つ物（アヘンの線が済んだので）と、閾値・上限・取り分・床の係数 21 本（Share 20・RatePerMonth 1〔IndInvestmentFrac＝毎月の予算が貯蓄の在庫に掛かる月率〕）。
@@ -481,7 +479,7 @@ public class UnitTypeTests
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var w1 = sim1.Nations[0].World;
         var pop = w1.Regions[0].Pops[0]; var prod = w1.Regions[0].Producers[0]; var mkt = w1.Regions[0].Markets[0];
-        pop.MilitiaShare = new Share(1.0 / 13.0); pop.UnemploymentRate = new Share(2.0 / 13.0); pop.InitialFertileShare = new Share(3.0 / 13.0);
+        pop.MilitiaShare = new Share(1.0 / 13.0); pop.UnemploymentRate = new Share(2.0 / 13.0);
         pop.ChildLaborRate = new Share(4.0 / 13.0); pop.CoreEthnicShare = new Share(5.0 / 13.0);
         prod.RentShare = new Share(6.0 / 13.0); prod.MothballFrac = new Share(7.0 / 13.0); prod.SubsidyRate = new Share(8.0 / 13.0);
         mkt.LastRation = new Share(9.0 / 13.0); w1.ShipSteamShare = new Share(11.0 / 13.0);
@@ -493,7 +491,6 @@ public class UnitTypeTests
         static long Bits(Share s) => BitConverter.DoubleToInt64Bits(s.Value);
         Assert.Equal(BitConverter.DoubleToInt64Bits(1.0 / 13.0), Bits(pop2.MilitiaShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(2.0 / 13.0), Bits(pop2.UnemploymentRate));
-        Assert.Equal(BitConverter.DoubleToInt64Bits(3.0 / 13.0), Bits(pop2.InitialFertileShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(4.0 / 13.0), Bits(pop2.ChildLaborRate));
         Assert.Equal(BitConverter.DoubleToInt64Bits(5.0 / 13.0), Bits(pop2.CoreEthnicShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(6.0 / 13.0), Bits(prod2.RentShare));
@@ -719,7 +716,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで投資と取り分と率の係数の欄が残る()
     {
-        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
+        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "UnificationNatioShare", "PlantationRentShare"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

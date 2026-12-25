@@ -28,13 +28,16 @@ public class SoldierDeathTests
 
     static double SoldierSize(World w) { double s = 0; foreach (var p in Soldiers(w)) s += p.Size; return s; }
 
-    /// <summary>標準の年齢の構成の男女を合わせて全部男にした構成（子供から老人まで居る・女が居ないので産まない）。</summary>
+    /// <summary>標準の年齢の構成の男女を合わせて全部男にした構成（子供から老人まで居る）。</summary>
     static double[] AllMale()
     {
         var a = Pop.StdAges();
         for (int b = 0; b < a.Length; b += 2) { a[b] += a[b + 1]; a[b + 1] = 0; }
         return a;
     }
+
+    /// <summary>州の兵でない層を全部男にする＝州に夫婦が居ない＝子が生まれず、農民の減りが死だけになる（(2288) から、子は父の階級にも入るので、農民だけを男にしても足りない）。</summary>
+    static void NoCouples(Region r) { foreach (var p in r.Pops) if (!p.IsSoldier) p.Ages = AllMale(); }
 
     /// <summary>男だけ・最上層と 1 つ下の層に半分ずつ。</summary>
     static double[] OldMen() { var a = new double[2 * Pop.Layout.Bands]; a[^2] = 0.5; a[^4] = 0.5; return a; }
@@ -53,7 +56,7 @@ public class SoldierDeathTests
     public void 兵の死の率は同じ年齢の農民と同じ()
     {
         var sim = Board(); var w = sim.World; var s = Soldier(w.Region); var f = Farmer(w, w.Region);
-        s.Ages = AllMale(); f.Ages = AllMale();
+        s.Ages = AllMale(); NoCouples(w.Region);
         double s0 = s.Size, f0 = f.Size;
         Assert.True(s0 > 1, "前提：首都に兵が居る");
         Month(sim);
@@ -88,7 +91,7 @@ public class SoldierDeathTests
         var s = Soldier(w.Region); var f = Farmer(w, w.Region); Pop? fed = null;
         foreach (var p in Soldiers(w)) if (!ReferenceEquals(p, s)) { fed = p; break; }
         Assert.True(fed is not null, "前提：ほかの州にも兵が居る");
-        s.Ages = AllMale(); f.Ages = AllMale(); fed!.Ages = AllMale();
+        s.Ages = AllMale(); NoCouples(w.Region); fed!.Ages = AllMale();
         s.FoodMet = 0.4 * s.FoodNeed; f.FoodMet = 0.4 * f.FoodNeed;
         double s0 = s.Size, f0 = f.Size, e0 = fed.Size, pop0 = w.TotalPopulation, delta0 = w.PopulationDelta;
         Month(sim);
@@ -156,7 +159,7 @@ public class SoldierDeathTests
             var before = new Dictionary<Pop, double>(); foreach (var p in Soldiers(w)) before[p] = p.Size;
             double pop0 = w.TotalPopulation, delta0 = w.PopulationDelta, d0 = w.DiagDeaths, b0 = w.DiagBirths;
             sim.DemographicStep();
-            Assert.True(w.DiagBirths > b0 && (w.DiagDeaths > d0) != recover, $"前提：回復期 {recover}（出生 {w.DiagBirths - b0:R}・死 {w.DiagDeaths - d0:R}）");
+            Assert.True(w.DiagBirths > b0 && (w.DiagDeaths - d0 > 1e-9 * (w.DiagBirths - b0)) != recover, $"前提：回復期 {recover}（出生 {w.DiagBirths - b0:R}・死 {w.DiagDeaths - d0:R}）");
             foreach (var (s, n) in before)
             {
                 if (recover) Assert.Equal(n, s.Size); else Assert.True(s.Size <= n, $"兵が増えた（{n:R}→{s.Size:R}）");

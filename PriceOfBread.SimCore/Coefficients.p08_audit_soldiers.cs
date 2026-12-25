@@ -27,7 +27,6 @@ public sealed partial class Coefficients
     // === リアリティ監査 2026-07-02 Wave1（致命バグ・保存則・ガード）===
     public double CurrencyMemoryLineOfMonthlyGdp = 0.02; // 切り下げの記憶の線（切り下げの累計÷ひと月の名目 GDP）＝超えている間は通貨改革を通るまで兌換へ戻れない（Fiscal.CurrencyMemoryBroken）
     public double FisherDeflationFloor = -0.02;   // 財4：Fisher期待インフレ項の下限
-    public Share FertileShareFloor = new(0.05);   // 人6：出産可能女性プールの相対基準の下限フロア
 
     // === リアリティ監査 2026-07-02 Wave2（経済・金融の機構）===
     public double DemandElasticityMaxDaily = 2.5;   // 価格が下がった時の日用品の需要の伸びの上限
