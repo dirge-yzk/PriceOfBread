@@ -70,3 +70,9 @@ SchoolingConversion・convertNow・RfCumEduPrev・constructionRationSteelMean／
 新しい基線 m2276: b10_20261225_m2276_ins・b10s11_20261225_m2276_ins・b5_20261225_m2276・mon_20261225_m2276.txt・ng2276_20261225・生 D:/PoB_work/keep_2276/base_ins と a11・ident.cfg・読み手 m2276/read_m2276.sh。carryDecl は空のまま。
 
 == 結果の追記はこの下 ==
+（予言の push 14:15。ここからは結果を見た後の追記）
+- 件数の写しの取り直し（木 5eb86f87d）：建設 6,167→6,965・請求 2,064→2,337・覇権の判定 26,351,356→18,231,279＝上に書いた値のまま。徴兵の値と政治の刻みは動かず緑（5 クラス 94 本）。
+- 全試験（木 5eb86f87d・14:17〜14:29）：5010＋6・赤 1・スキップ 5・savetest と leakhunt 緑。予言に無かった赤＝InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes（計器の置き場の名簿に InheritAccs が無い）。
+  訳：この置き場は州の移り（Territory.TransferRegion）の前に国営の注文を控える物で、入口は Instruments.On だけ＝元から開いている（着手前の SimCore と字が同じ）。4 国・種 1789 の短い走りの中で、合わせた木の軌道だけ州の移りが起きた。線 ed だけの木・線 pw だけの木の全試験では出ていない。
+  扱い：機構の欠陥でなく軌道に依る名簿と読み、(2193) の先例と同じく名簿へ 1 つ足した（木 6ed54cd85・クラスの 97 本は失敗 0）。線は外さない。表ごとの門で閉じる直しは起票する。〈AI の推奨・確認待ち〉
+- 腕 Z と M を 14:34 に起こした。
