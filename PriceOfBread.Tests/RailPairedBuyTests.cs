@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// 盤面は試験の中で置く：単独の仏（seed 1789・外交の凍結・1 四半期回した後）・州の線路の道（旗 RailByRegion は焼き込み済み）・自国は機関車を未発見（G5 だけ発見済み）・世界の和は発見済み。
 /// 国の全ての州の線路の財と機関車の在庫 0・線路 0・投資家の貯蓄 0。買い手の州 A（港でない・投資家と商人が別の POP・座標あり・産出あり）の線路の財と機関車の生産者の産出を 0
 /// （代金は A の商人へ＝A の投資家の貯蓄の減り＝払った額）・A の投資家の貯蓄 1e9・船の容量 1e18（船の枝は買わない）・燃料 0。本番の Transport.Step を通る。
-/// 期待は手で書いた式（x・値段・TransportCapPerUnit・地形の表）で作る（エンジンの BuyPaired・NationalSource を呼ばない）。
+/// 期待は手で書いた式（x・値段・TransportCapPerUnit・地形の表）で作る（エンジンの BuyRail・NationalSources を呼ばない）。
 /// 突然変異（使い捨ての木・measurements/m1473_20261130_mut/）：M0 旗を読まない・M1 min→max・M2 x＝0・M3 財ごと・M4 余りを消費・M5 門を自国の発見・M6 機関車を半分・M7 国の中を見ない・M8 需要を x・M9 計器の残り 0・M10 貯蓄を 2 倍に見る。
 /// (2188) c336dm 需要の記帳（門 1〜8・D1〜D8）：記す量は買い手の払える量まで・同じ買いを 2 つの市場に記さない・品切れの需要は残す。事前登録 measurements/m2188_20261222_prereg_dm.txt・突然変異 measurements/m2188_20261222_mut_dm.txt。
 /// </summary>
@@ -197,15 +197,13 @@ public class RailPairedBuyTests
     }
 
     [Fact]
-    public void G6_計器は国の全ての州の在庫の減りから財ごとの量と対と残りを数える()
+    public void G6_計器は受け取った財ごとの量から対と残りを数える()
     {
-        var bd = Board(false); var w = bd.W; var c = bd.C; var a = bd.A; var b = bd.B;
-        Put(a, c.RailGoodId, 10, 1.0); Put(b, c.LocoGoodId, 5, 1.0);
+        var bd = Board(false); var w = bd.W; var c = bd.C; var a = bd.A;   // エンジンが渡す量と在庫の減りの一致は RailBuyShareTests の計器の試験
         var rm = new Instruments.RailMonth(w, c);
         var acc = Instruments.RailOf(a); acc.Clear();
         rm.Pre(a, 1.0);
-        a.Markets[c.RailGoodId].Stock -= 3; b.Markets[c.LocoGoodId].Stock -= 1;
-        rm.Post(a, 4.0);
+        rm.Post(a, 3.0, 1.0);
         Assert.Equal(3.0, acc.GotRail, 12);
         Assert.Equal(1.0, acc.GotLoco, 12);
         Assert.Equal(1.0, acc.Paired, 12);
@@ -259,8 +257,8 @@ public class RailPairedBuyTests
         Transport.Step(bd.W, c);
         double dAr = 0.5 * X - a.Markets[c.RailGoodId].Stock, dBr = 100 * X - b.Markets[c.RailGoodId].Stock, dBl = 100 * X - b.Markets[c.LocoGoodId].Stock;
         Assert.True(Math.Abs(dAr - 0.5 * X) <= 1e-9 * X, $"A の線路の財の減り {dAr:R}（州の在庫 0.5x の全部）");
-        // B の在庫は、A の後の州（代金を受けた B の投資家ほか）も対で買う＝B の減りは A の分（0.3x・0.8x）以上で、機関車の減り−線路の財の減り＝A が州で買った 0.5x。
-        Assert.True(dBr >= (Q - 0.5 * X) * (1 - 1e-9) && dBl >= Q * (1 - 1e-9), $"B の減り：線路の財 {dBr:R}（0.3x 以上）・機関車 {dBl:R}（0.8x 以上）");
+        // (2268) 貯蓄は月の初めの額で読む＝代金を受けた B の投資家（月の初めは 0）はこの月に買わない＝B の減りは A の分（0.3x・0.8x）ちょうど。機関車の減り−線路の財の減り＝A が州で買った 0.5x。
+        Assert.True(Math.Abs(dBr - (Q - 0.5 * X)) <= 1e-9 * X && Math.Abs(dBl - Q) <= 1e-9 * X, $"B の減り：線路の財 {dBr:R}（0.3x）・機関車 {dBl:R}（0.8x）");
         Assert.True(Math.Abs(dBl - dBr - 0.5 * X) <= 1e-9 * X, $"B の機関車の減り−線路の財の減り {dBl - dBr:R}（0.5x）");
         // A が買った量は A の線路から読む（線路＝両方の財の量×TransportCapPerUnit÷地形）
         double qA = a.RailTrack * Terr(c, a) / c.TransportCapPerUnit / 2;
