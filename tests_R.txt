@@ -1,0 +1,2 @@
+part=R rc=1 sec=451 {'Passed': 2928, 'Failed': 1, 'NotExecuted': 4}
+PriceOfBread.Tests.DetMathTests.G2_SimCoreは往復の書式Rを使わない	ToString("R") が 1 件（"G17" へ）：InstrumentsClsflow.cs:272
