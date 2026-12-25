@@ -263,7 +263,8 @@ public class LandShareTests
     public void T7_データ無しの盤面で期待と実際は一致し送金も数える()
     {
         const ulong seed = 1791UL;
-        string dir = RunIns([With("イギリス", null), With("アメリカ", null)], 2, seed, setup: sim => { foreach (var n in sim.Nations) Instruments.LsDataOverride.AddOrUpdate(n.World, null!); });   // ★(914) 欄を null にし、計器の data の側も同じ（データ無し）に置く＝world.json に欄が入っても盤面は同じ
+        NationConfig NoSale(string name) { var c = With(name, null); c.InitialSerfEmancipation = ReformLevel.None; return c; }   // (2288) 前提〈欄は最後まで null〉を盤で守る＝公売（LandSale.Resolve）が欄を書かないよう農奴解放なし（Assert は同じ）
+        string dir = RunIns([NoSale("イギリス"), NoSale("アメリカ")], 2, seed, setup: sim => { foreach (var n in sim.Nations) Instruments.LsDataOverride.AddOrUpdate(n.World, null!); });   // ★(914) 欄を null にし、計器の data の側も同じ（データ無し）に置く＝world.json に欄が入っても盤面は同じ
         var rows = Rows(dir, seed);
         Assert.Equal(4, rows.Count);
         foreach (var row in rows)

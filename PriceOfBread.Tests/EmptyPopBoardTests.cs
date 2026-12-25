@@ -296,12 +296,11 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
 
     // ───────── 種類 ─────────
 
-    /// <summary>空の層に残る欄の種類は、起票の在る月の欄（稼ぎ・先月の稼ぎ・地代＝0 の 327・0 の 328・0 の 358）の内。残らなくなっても緑（残りが 0 である事は払う側を直す線の試験が持つ）。
-    /// 資本家の工業の地代（IndustrialRentPerMonth）だけは主張しない：起票が無いが、着手前の木でこの盤に残る（EconomyStep が工場の地代を人の居ない投資家へも記す）＝払う側を直す線へ渡した。</summary>
+    /// <summary>空の層に残る欄の種類は 0（お金の欄は全て・4 か月・全ての階級を 1 つずつ空に）。月の欄（稼ぎ・先月の稼ぎ・地代・工業の地代）も残らない＝決済の前に人の居る層へ渡る（EmptyPopEstate.PassIncome・(2292)）。
+    /// ⚠突然変異「移す段を止める」で赤（measurements/m2292_20261226/mut_d1.txt）。</summary>
     [Fact]
-    public void D1_空の層に残る欄の種類は起票の在る月の欄の内()
+    public void D1_空の層に残る欄の種類は0()
     {
-        string[] known = [nameof(Pop.EarnedPerMonth), nameof(Pop.LastEarnedPerMonth), nameof(Pop.LandRentPerMonth)];
         for (int x = 0; x < Classes.Length; x++)
         {
             var b = Build(x);
@@ -312,8 +311,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
                 Month(b);
                 var left = Left(b.W, before);
                 output.WriteLine($"{Classes[x].Name} {m}: " + string.Join("・", left.Select(l => $"{l.P.ClassName}/{l.Field} {l.V:G6}")));
-                left.RemoveAll(l => l.Field == nameof(Pop.IndustrialRentPerMonth) && ReferenceEquals(l.P, b.Home.Pops[Capitalist]));   // 主張しない 1 つ（上の注）
-                Assert.All(left, l => Assert.True(known.Contains(l.Field), $"{m} か月目：空の{l.P.ClassName}に起票の無い種類 {l.Field} {l.V:G6} が残る"));
+                Assert.All(left, l => Assert.Fail($"{m} か月目：空の{l.P.ClassName}に {l.Field} {l.V:G6} が残る"));
                 before = [.. b.W.Regions.SelectMany(r => r.Pops).Where(p => !(p.Size > EmptyLine))];
             }
             Assert.Contains(b.Home.Pops[x], before);   // 対照＝その階級を空の層として見ている

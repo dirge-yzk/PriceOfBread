@@ -69,7 +69,7 @@ public static partial class Instruments
     static int LsAbsenteeOwner(World w, Region r)
     {
         var cap = w.Region;
-        return ReferenceEquals(cap, r) || cap.InvestorPopIndex < 0 || cap.InvestorPopIndex >= cap.Pops.Count ? -1 : cap.InvestorPopIndex;
+        return ReferenceEquals(cap, r) || cap.InvestorPopIndex < 0 || cap.InvestorPopIndex >= cap.Pops.Count || !(cap.Pops[cap.InvestorPopIndex].Size > 1e-12) ? -1 : cap.InvestorPopIndex;
     }
 
     /// <summary>試験だけが登録する data の側の値（国の World ごと・登録が無ければ world.json の同じ名の国）。</summary>
