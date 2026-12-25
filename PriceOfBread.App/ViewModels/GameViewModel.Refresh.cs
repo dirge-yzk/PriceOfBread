@@ -273,18 +273,17 @@ public partial class GameViewModel
         int qStamp = _player.Year * Calendar.QuartersPerYear + _player.Quarter;
         if (qStamp != _prevQuarterStamp)
         {
-            double eduCum = 0, stateMonopCum = 0;
-            foreach (var rg0 in _player.Regions) { eduCum += rg0.CumEducationCost; stateMonopCum += rg0.CumStateMonopolyRevenue; }
+            var (eduDelta, stateMonopDelta) = CumDeltaAndRebase(_player.Regions, _prevRegionCum);   // B55：州の実体ごとの差（得た州・失った州の累計を混ぜない）
             double fNet = (_player.ForeignCapitalIn - _player.CapitalAbroad).Value;   // 外資の純フロー：正＝流入（収入側）・負＝流出（支出側）。片方は£0
             if (_prevQuarterStamp >= 0)
             {
-                _eduMonthly = Calendar.PerQuarterToPerMonth(System.Math.Max(0, eduCum - _prevEduCum));
-                _stateMonopMonthly = Calendar.PerQuarterToPerMonth(System.Math.Max(0, stateMonopCum - _prevStateMonopCum));
+                _eduMonthly = Calendar.PerQuarterToPerMonth(eduDelta);
+                _stateMonopMonthly = Calendar.PerQuarterToPerMonth(stateMonopDelta);
                 double fFlow = Calendar.PerQuarterToPerMonth(fNet - _prevForeignNet);
                 _fInMonthly = System.Math.Max(0, fFlow);
                 _fOutMonthly = System.Math.Max(0, -fFlow);
             }
-            _prevEduCum = eduCum; _prevStateMonopCum = stateMonopCum; _prevForeignNet = fNet;
+            _prevForeignNet = fNet;
             _prevQuarterStamp = qStamp;
         }
 

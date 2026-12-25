@@ -117,4 +117,43 @@ public class WindowTableFixTests
         }
         finally { vm.Shutdown(); }
     }
+
+    // ---- B55：州を得た四半期に教育費と専売の予測が跳ねる・失った四半期に 0 になる ----
+    [Fact]
+    public void B55_CumDelta_CountsOnlyRegionsPresentAtBothTimes()
+    {
+        var (_, vm, w, _, fw) = Board();
+        try
+        {
+            var a = w.Regions[0]; var gained = fw.Regions[0];
+            var prev = new Dictionary<Region, (double Edu, double Monop)> { [a] = (60, 4) };
+            a.CumEducationCost = 100; a.CumStateMonopolyRevenue = 10;
+            gained.CumEducationCost = 1000; gained.CumStateMonopolyRevenue = 500;   // 得た州の過去の累計（大きい）
+            var d = ((double Edu, double Monop))CallStatic("CumDeltaAndRebase", new List<Region> { a, gained }, prev)!;
+            Assert.Equal(40, d.Edu); Assert.Equal(6, d.Monop);                       // 手の数＝100−60 と 10−4（得た州は混ざらない）
+            gained.CumEducationCost = 1030;
+            var d2 = ((double Edu, double Monop))CallStatic("CumDeltaAndRebase", new List<Region> { gained }, prev)!;   // a は失った
+            Assert.Equal(30, d2.Edu);                                                 // 負にならず、残った州の分だけ（旧は 0 へ丸めて 30 を失った）
+            Assert.Equal(0, d2.Monop);
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Fact]
+    public void B55_QuarterForecast_WithAMovedRegion_EqualsTheBoardWithoutTheMove()
+    {
+        var (_, vm, w, _, fw) = Board();
+        try
+        {
+            var own = w.Regions[0]; var gained = fw.Regions[0];
+            own.CumEducationCost += 90; own.CumStateMonopolyRevenue += 30;            // この四半期の自国の分（手の数）
+            gained.CumEducationCost += 900000; gained.CumStateMonopolyRevenue += 300000;   // 累計の大きい州
+            fw.Regions.Remove(gained); w.Regions.Add(gained);                          // 州を得る
+            Set(vm, "_prevQuarterStamp", w.Year * Calendar.QuartersPerYear + w.Quarter - 1);
+            RefreshAll(vm);
+            Assert.Equal(30.0, Get<double>(vm, "_eduMonthly"));                       // 90÷3
+            Assert.Equal(10.0, Get<double>(vm, "_stateMonopMonthly"));                // 30÷3
+        }
+        finally { vm.Shutdown(); }
+    }
 }
