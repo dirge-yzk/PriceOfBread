@@ -60,6 +60,32 @@ public class CpeaceColumnsTests
     }
 
     [Fact]
+    public void 押しの和が0の時も取り分の和は1()
+    {
+        var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var d = sim.Diplomacy;
+        var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cpeace_" + System.Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        try
+        {
+            Instruments.CpMonth(d, 61, 1788);
+            foreach (var winner in new[] { fr, es })
+            {
+                var war = new War { A = winner, B = uk, Score = 1 };   // 押しは 0 のまま
+                Instruments.CpIter(war, collapsed: true);
+                var pre = Instruments.CpBefore(d, sim.Coef, war, null, 1)!;
+                d.CpHit = true;
+                Instruments.CpAfter(d, war, pre);
+            }
+            var row = Assert.Single(Instruments.CpRowsPending(d)).Split('\t');
+            Assert.Equal("2", Col(row, "nCollapse"));
+            Assert.Equal(1.0, Col(row, "shares").Split('/').Sum(x => double.Parse(x.Split(':')[1], System.Globalization.CultureInfo.InvariantCulture)), 6);
+        }
+        finally { Instruments.Configure(null, null); }
+    }
+
+    [Fact]
     public void 戦争ごとの因子の列に会議の削りと支払い率が書かれる()
     {
         var (row, _, r) = Run();
