@@ -215,6 +215,27 @@ public class WelfareNeedTests
         Assert.True(tried >= 3, $"前提が崩れた：試した層が {tried}");
     }
 
+    /// <summary>手持ちが負の層と 0 の層は、どちらも〈手持ちが無い〉＝同じ比 0 で同じ単価になる（負の深い層が安い食を先に取らない）。安い食は 1 層の必要の分だけ在る盤＝並びに差が付けば単価が分かれる。
+    /// ⚠突然変異：FoodBills の手持ちの写しで負を 0 にしない→赤。</summary>
+    [Fact]
+    public void 手持ちが負の層と0の層は同じ単価になる()
+    {
+        var w = Board(SocialSecurityLaw.PoorLaw, 0); var r = w.Regions[0]; int fi = EconomyStep.SubsistencePop(r);
+        r.LastSubsistenceOutput = 0;
+        foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Stock = 0; r.Markets[g.Id].LastProduced = 0; }
+        var foods = r.Goods.Where(g => g.Tier == GoodTier.Staple && g.BaseNeed > 0).Take(2).ToArray(); Assert.Equal(2, foods.Length);
+        r.Markets[foods[0].Id].Price = 1; r.Markets[foods[1].Id].Price = 3; r.Markets[foods[1].Id].LastProduced = 1e12;
+        foreach (var q in r.Pops) q.SetSavings(1e9 * q.Size);
+        var two = Enumerable.Range(0, r.Pops.Count).Where(k => k != fi && !r.Pops[k].IsSoldier && r.Pops[k].Size > 1e-6).Take(2).ToArray(); Assert.Equal(2, two.Length);
+        var (zero, minus) = (r.Pops[two[0]], r.Pops[two[1]]);
+        var bill = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bill, out double u); Assert.True(u > 0);
+        r.Markets[foods[0].Id].LastProduced = u * minus.Size;
+        zero.SetSavings(0); minus.SetSavings(-5 * minus.Size);
+        EconomyStep.FoodBills(r, w, w.Coef, bill, out _);
+        double a = bill[two[0]] / zero.Size, b = bill[two[1]] / minus.Size;
+        Assert.True(a > 0 && Math.Abs(a - b) <= 1e-9 * a, $"1 人あたりの代金：手持ち 0 の層 {a:R}・負の層 {b:R}");
+    }
+
     /// <summary>州の代金の和は、手持ちがどの層に在るかで動かない（割り振りだけが動く）。⚠突然変異：SplitFoodCost が前の層までの代金を引かない→赤。</summary>
     [Fact]
     public void 州の代金の和は手持ちの配りで動かず_層への割り振りだけが動く()
