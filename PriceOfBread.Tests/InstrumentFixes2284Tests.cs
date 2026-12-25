@@ -93,4 +93,81 @@ public class InstrumentFixes2284Tests
         }
         finally { foreach (var x in new[] { none, all, one, par, both }) try { System.IO.Directory.Delete(x.Dir, true); } catch { } }
     }
+
+    // ---- T3・T4（0 の 344）goods_s と mongood_s の輸入・輸出は四半期の末の盤の Last（今月の清算）を読む ----
+    // 根拠（ソース）：MultiNationSim.StepDay は CloseAll（EconomyStep.Run が Last を 0 へ戻す）の後に Market.Step を呼び、BilateralMarket.cs:1158・1159 が LastExport・LastImport へ足す＝四半期の末は今月の量が入っている。
+    // pxgoods_s（Instruments.cs:1586・(2275) B65 が Prev へ直した）が読む時刻はこの表と違う（推測＝月の積算の中）。この 2 表は四半期の末の断面なので Last のままが正しく、直さず読みを固定する。
+    private static (World w, int g, double lastImp, double prevImp, double lastExp, double prevExp, double prod)[] Board(MultiNationSim sim)
+    {
+        var rows = new List<(World, int, double, double, double, double, double)>();
+        foreach (var n in sim.Nations)
+            for (int g = 0; g < Catalog.Goods.Length; g++)
+            {
+                double li = 0, pi = 0, le = 0, pe = 0, pr = 0; int cnt = 0;
+                foreach (var r in n.World.Regions) { if (g >= r.Markets.Length) continue; var m = r.Markets[g]; li += m.LastImport; pi += m.PrevImport; le += m.LastExport; pe += m.PrevExport; pr += m.LastProduced; cnt++; }
+                if (cnt > 0) rows.Add((n.World, g, li, pi, le, pe, pr));
+            }
+        return rows.ToArray();
+    }
+
+    private static MultiNationSim TradeSim()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], Seed, _ => new UtilityAgent()) { DiplomacyFrozen = true };
+        sim.StartWarmup();
+        for (int q = 0; q < 6; q++) sim.StepQuarter();
+        return sim;
+    }
+
+    [Fact]
+    public void T3_goodsの輸入と輸出の列は盤の今月の清算の和_前の清算の和とは違う()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fx2284g_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("goods_s");
+        try
+        {
+            var sim = TradeSim();
+            var board = Board(sim);
+            var sinkT = typeof(Instruments).GetNestedType("Sink", BindingFlags.NonPublic)!;
+            var sk = Activator.CreateInstance(sinkT, true)!;
+            var rows = typeof(Instruments).GetMethod("GoodsRows", BindingFlags.Static | BindingFlags.NonPublic)!;
+            foreach (var n in sim.Nations) rows.Invoke(null, [sk, Seed, 7, n.World]);
+            ((IDisposable)sinkT.GetField("Goods")!.GetValue(sk)!).Dispose();
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"goods_s{Seed}.tsv"));
+            var h = lines[0].Split('\t'); int Ci(string c) { int i = Array.IndexOf(h, c); Assert.True(i >= 0, c); return i; }
+            double D(string[] r, string c) => double.Parse(r[Ci(c)], System.Globalization.CultureInfo.InvariantCulture);
+            int checkedRows = 0, differs = 0, zeroOk = 0;
+            foreach (var l in lines.Skip(1))
+            {
+                var r = l.Split('\t');
+                var b = board.Single(x => Instruments.NameOf(x.w) == r[Ci("nation")] && Catalog.Goods[x.g].Name == r[Ci("goodName")]);
+                double tol(double e) => 1e-8 * Math.Max(1.0, Math.Abs(e));
+                Assert.True(Math.Abs(D(r, "lastImportQty") - b.lastImp) <= tol(b.lastImp), $"{r[Ci("goodName")]} 輸入：列 {D(r, "lastImportQty")}・盤の今月 {b.lastImp}");
+                Assert.True(Math.Abs(D(r, "lastExportQty") - b.lastExp) <= tol(b.lastExp), $"{r[Ci("goodName")]} 輸出：列 {D(r, "lastExportQty")}・盤の今月 {b.lastExp}");
+                if (b.lastImp > 1e-6 && Math.Abs(b.lastImp - b.prevImp) > 1e-3 * b.lastImp) differs++;
+                if (b.lastImp == 0 && D(r, "lastImportQty") == 0) zeroOk++;
+                checkedRows++;
+            }
+            Assert.True(checkedRows >= 10, $"調べた行が少ない {checkedRows}");
+            Assert.True(differs >= 3, $"今月と前の清算で輸入が違う財が少ない {differs}（Prev へ読み替えても緑になる盤）");
+            Assert.True(zeroOk >= 1, "輸入の無い財の行（0）が無い");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void T4_mongoodの流れは産出と輸入の手の和()
+    {
+        var sim = TradeSim();
+        int checkedGoods = 0, differs = 0;
+        foreach (var b in Board(sim))
+        {
+            Assert.True(Instruments.MonReadGood(b.w, b.g, out _, out double flow, out _, out _, out _));
+            double want = b.prod + b.lastImp;
+            Assert.True(Math.Abs(flow - want) <= 1e-9 * Math.Max(1.0, Math.Abs(want)), $"{Catalog.Goods[b.g].Name}：流れ {flow}・手の和 {want}");
+            if (b.lastImp > 1e-6 && Math.Abs(b.lastImp - b.prevImp) > 1e-3 * b.lastImp) differs++;
+            checkedGoods++;
+        }
+        Assert.True(checkedGoods >= 20, $"調べた財が少ない {checkedGoods}");
+        Assert.True(differs >= 3, $"今月と前の清算で輸入が違う財が少ない {differs}");
+    }
 }
