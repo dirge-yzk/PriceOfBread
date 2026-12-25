@@ -1651,6 +1651,7 @@ public static class EconomyStep
                     double pay = qty * m.Price * (1 + stateMonop + distM + monRent) - subsidy;  // 専売＋流通マージン＋独占レント込み − 国家負担分＝popの実支払い
                     p.PaidPerMonth += new MoneyPerMonth(pay);
                     if (insOn) { if (residualGood) Instruments.LuxOrder(region, p, p.GoodNeed * priceFactor * luxLambda[fdI] * buyerPrice, p.GoodDemand * buyerPrice, pay); else Instruments.LuxNeed(region, p, pay); }   // 計器 lux_s：贅沢は欲しい額・注文した額・払った額、ほかは必需の実の払い
+                    if (insOn && food) Instruments.BillFood(region, fdI, pay, qty);   // 〔試しの枝だけ〕計器 bill_s：層ごとの食の払いと量
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
                     if (insEnt is not null && !p2) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
@@ -1728,7 +1729,7 @@ public static class EconomyStep
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
         if (costL is not null) { costL[CostLedger.ClearOrderGoods] += cntOrder; costL[CostLedger.ClearCycleScans] += cntCyc; costL[CostLedger.LaborTwoStageScans] += cntR1; costL[CostLedger.HouseholdReserveItems] += cntRes; costL[CostLedger.ProduceAtClearingScans] += cntProd; }   // (2061) c303lb 線 B の 5 行
         if (insOn) Instruments.ProdGuardMonthCounts(world!, region, lagN, clampQ);   // (2061) 番人の 2 列（lagProdMonths・zeroClampQ・計器だけ）
-        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, scratch.F2Sold2, scratch.F2CoreDem1, scratch.F2HhRec, scratch.F2MTot); }   // (1935) 二重計上の数え（家計の記した食の需要の和＞市場の必要＋買い占めの分）・(1944) 超えた量と相対の超えは計器が数える   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
+        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, scratch.F2Sold2, scratch.F2CoreDem1, scratch.F2HhRec, scratch.F2MTot); Instruments.BillTail(region); }   // (1935) 二重計上の数え（家計の記した食の需要の和＞市場の必要＋買い占めの分）・(1944) 超えた量と相対の超えは計器が数える   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
@@ -2903,31 +2904,53 @@ public static class EconomyStep
     internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u)
     {
         var fb = _foodBill ??= new FoodBillScratch();
+        int np = region.Pops.Count, n = FoodBillBoard(region, world, coef, fb, bill, out u, out double mSum);
+        if (n == 0) return;
+        double cost = StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out _);
+        for (int i = 0; i < np; i++) bill[i] = bill[i] * cost / mSum;
+    }
+
+    /// <summary>食の代金の盤：層の市場の必要 M（need へ）・その和 mSum・籠の並びと買い値と在る量（作業欄 fb へ）。返り値＝籠の財の数（必要が無い州は 0）。</summary>
+    private static int FoodBillBoard(Region region, World world, Coefficients coef, FoodBillScratch fb, double[] need, out double u, out double mSum)
+    {
         int ng = Catalog.Goods.Length, np = region.Pops.Count;
-        for (int i = 0; i < np; i++) bill[i] = 0;
+        for (int i = 0; i < np; i++) need[i] = 0;
+        mSum = 0;
         u = 0;
         Discovery.GoodGates(region, fb.Gate, ng, world.WorldDiscovered ?? region.Discovered);
         int n = StapleBasket(region, coef, fb.Gate, ng, null, fb.E, fb.Bp, fb.Order, out _, out _, out _);
         for (int j = 0; j < n; j++) { var g = fb.Order[j]; if (g.Tier == GoodTier.Staple) u += fb.E[g.Id]; }
-        if (!(u > 0)) return;
+        if (!(u > 0)) return 0;
         int fi = SubsistencePop(region);
         double sigma = 0;
         if (fi >= 0 && fi < np && region.Pops[fi].FoodNeed > 1e-9) sigma = PoliticalQuantities.Clamp01(region.LastSubsistenceOutput / region.Pops[fi].FoodNeed);
-        double mSum = 0;
         for (int i = 0; i < np; i++)
         {
             double m = u * region.Pops[i].Size * (i == fi ? 1.0 - sigma : 1.0);
-            bill[i] = m; mSum += m;
+            need[i] = m; mSum += m;
         }
-        if (!(mSum > 0)) { for (int i = 0; i < np; i++) bill[i] = 0; return; }
+        if (!(mSum > 0)) { for (int i = 0; i < np; i++) need[i] = 0; return 0; }
         Array.Clear(fb.Avail, 0, ng);
         for (int j = 0; j < n; j++)
         {
             int id = fb.Order[j].Id; var mk = region.Markets[id];
             fb.Avail[id] = mk.Stock * (1.0 - RegionWearRate(region, id, coef)) + mk.LastProduced;
         }
-        double cost = StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out _);
-        for (int i = 0; i < np; i++) bill[i] = bill[i] * cost / mSum;
+        return n;
+    }
+
+    /// <summary>〔試しの枝だけ・main へ入れない〕計器 bill_s：同じ盤で、層の必要 need・手持ち held・今の割り振りの代金 now・案の割り振りの代金 plan を並べる。返り値＝物が必要に届く割合（詰めた量÷ΣM・必要が無ければ 0）。</summary>
+    internal static double FoodBillsTrial(Region region, World world, Coefficients coef, double[] need, double[] held, double[] now, double[] plan)
+    {
+        var fb = _foodBill ??= new FoodBillScratch();
+        int np = region.Pops.Count;
+        FoodBills(region, world, coef, now, out _);
+        int n = FoodBillBoard(region, world, coef, fb, need, out _, out double mSum);
+        for (int i = 0; i < np; i++) { plan[i] = need[i]; held[i] = region.Pops[i].Savings.AtLeastZero; }
+        if (n == 0) return 0;
+        SplitFoodCost(plan, held, np, fb.Order, fb.Bp, fb.Avail, n);
+        StapleCheapFill(fb.Order, fb.Bp, fb.Avail, n, mSum, out double filled);
+        return filled / mSum;
     }
 
     /// <summary>食の代金を層へ割り振る案（まだ本体は呼ばない＝FoodBills の最後の 2 行〔州の平均の単価で割る〕と差し替えられる形・設計 root1225_whyhungry.md §2-2 線 2）。

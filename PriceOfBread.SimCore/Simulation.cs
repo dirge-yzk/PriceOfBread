@@ -1796,7 +1796,7 @@ public sealed class Simulation
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
         double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
-        if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); }
+        if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); Instruments.BillMonth(World); }
         bool payQuarter = World.IsQuarterEndMonth;
         if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
         if (Instruments.On && payQuarter) Instruments.ClaimsQuarter(World);
