@@ -209,16 +209,16 @@ public class FoodFirstTests
     }
 
     /// <summary>元の式の形（注文が予算の全部を取った後の盤）を手で置き、計器の口を順に呼ぶ。農民＝貯蓄は代金の 3 倍・注文は 9 倍、使用人＝貯蓄 0、職人＝貯蓄は十分で注文なし。
-    /// <paramref name="left"/>＝食の頭で農民に残っている予算。</summary>
-    static (double[] V, double Bill, double FarmerUnmet) Hand(double left, double stapleLeft)
+    /// <paramref name="left"/>＝食の頭で農民に残っている予算・<paramref name="before"/>＝注文の前の予算÷代金。</summary>
+    static (double[] V, double Bill, double FarmerUnmet) Hand(double left, double stapleLeft, double before = 3)
     {
         var b = New(0, 0); var r = b.R; int np = r.Pops.Count, fi = b.Fi, sv = r.Pops.FindIndex(p => p.ClassName == "使用人"), ar = r.Pops.FindIndex(p => p.ClassName == "職人");
         double[] want = new double[np], fill = new double[np], m = new double[np], ask = new double[np * 2];
         foreach (var p in r.Pops) { p.RemainingBudget = 0; p.FoodNeed = 0; p.FoodMet = 0; }
         m[fi] = 200; m[sv] = 80; m[ar] = 40; double bill = 200 * Px;
-        r.Pops[fi].RemainingBudget = 3 * bill; want[fi] = 9 * bill; r.Pops[ar].RemainingBudget = 1000;
+        r.Pops[fi].RemainingBudget = before * bill; want[fi] = 3 * before * bill; r.Pops[ar].RemainingBudget = 1000;
         Instruments.FoodFirstOrder(b.W, r, want, m, Px);
-        fill[fi] = (3 * bill - left) / want[fi]; r.Pops[fi].RemainingBudget = left;
+        fill[fi] = (before * bill - left) / want[fi]; r.Pops[fi].RemainingBudget = left;
         ask[fi * 2] = 120; ask[fi * 2 + 1] = 50; ask[ar * 2] = 40;   // 農民は 200 要るのに 170 しか頼まない・職人は 40 の全部
         Instruments.FoodFirstHead(b.W, r, fill, m, ask, 2);
         (r.Pops[fi].FoodNeed, r.Pops[fi].FoodMet) = (260, 60); (r.Pops[sv].FoodNeed, r.Pops[sv].FoodMet) = (80, 0); (r.Pops[ar].FoodNeed, r.Pops[ar].FoodMet) = (40, 33);
@@ -241,6 +241,22 @@ public class FoodFirstTests
             Near(7, F(Instruments.Ff.UnmetBillMet)); Near(7, F(Instruments.Ff.UnmetBillMetStock));   // 職人だけ
             Assert.Equal(0.0, F(Instruments.Ff.HeadAskShort));
             Near(200, F(Instruments.Ff.UnmetFarmer)); Near(80, F(Instruments.Ff.UnmetServant)); Assert.Equal(0.0, F(Instruments.Ff.UnmetWorker));
+        }
+        finally { Instruments.On = saved; }
+    }
+
+    [Fact]
+    public void 計器は代金が予算よりずっと小さい層の丸めも取られた側に数えない()
+    {
+        bool saved = Instruments.On; Instruments.On = true;
+        try
+        {
+            double c = 200 * Px, before = 1e9;   // 予算 1e11 の丸めの 1 目盛りは 1.5e-5＝代金 100 の 1e-7
+            var (v, _, _) = Hand(left: c - Math.BitIncrement(before * c) + before * c, stapleLeft: 0, before: before);
+            Assert.True(v[(int)Instruments.Ff.OrdHeldShort] > 1e-9 * c, "前提：足りない額は代金の 10 億分の 1 より大きい");
+            Assert.Equal(0.0, v[(int)Instruments.Ff.UnmetOrdHeld]);
+            var (u, _, _) = Hand(left: 0.99 * c, stapleLeft: 0, before: before);
+            Near(200, u[(int)Instruments.Ff.UnmetOrdHeld]);   // 対照：1% 足りなければ数える
         }
         finally { Instruments.On = saved; }
     }

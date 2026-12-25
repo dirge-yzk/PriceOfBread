@@ -11,7 +11,8 @@ public static partial class Instruments
     internal const string FoodFirstHeaderText = "\tordWantMoney\tordHeldMoney\tordPaidMoney\tordFoodCutMoney\tfoodBillMoney\tordHeldShortMoney\tunmetOrdHeldQty\tunmetBillMetQty\tunmetBillMetStockQty\theadAskShortQty"
         + "\tunmetFarmerQty\tunmetWorkerQty\tunmetServantQty\tinputZeroN\tinputZeroNoOrdN\trestartN\trestartNoOrdN";
     internal enum Ff { OrdWant, OrdHeld, OrdPaid, OrdFoodCut, FoodBill, OrdHeldShort, UnmetOrdHeld, UnmetBillMet, UnmetBillMetStock, HeadAskShort, UnmetFarmer, UnmetWorker, UnmetServant, InputZeroN, InputZeroNoOrdN, RestartN, RestartNoOrdN, Count }
-    const double FfRound = 1e-9;   // 量の列だけの丸めの許し（代金に対する比）
+    const double FfRound = 1e-9;    // 量どうしの比べの丸めの許し（必要に対する比）
+    const double FfBudget = 1e-12;  // 代金に届いたかの丸めの許し（注文の前の予算に対する比＝残りは予算から引いて出すので、丸めは代金でなく予算の桁で出る）
 
     /// <summary>月の中の控え（国ごと・州を 1 つずつ回す間だけ使う）。Bill＝層の食の代金・Before＝注文の前の予算・Want＝注文の額・Short＝食の頭で代金に届かないか。</summary>
     internal sealed class FoodFirstBuf { public Region? Region; public double[] Bill = [], Before = [], Want = []; public bool[] Met = [], Held = []; }
@@ -37,7 +38,7 @@ public static partial class Instruments
             double held = b.Want[i] > 0 ? b.Want[i] * fill[i] : 0, now = r.Pops[i].RemainingBudget, bill = b.Bill[i];
             v[(int)Ff.OrdWant] += b.Want[i]; v[(int)Ff.OrdHeld] += held; v[(int)Ff.OrdFoodCut] += System.Math.Min(b.Want[i], b.Before[i]) - held; v[(int)Ff.FoodBill] += bill;
             if (!(bill > 0)) continue;
-            b.Met[i] = now >= bill * (1 - FfRound);
+            b.Met[i] = bill - now <= FfBudget * System.Math.Max(bill, b.Before[i]);
             if (held > 0 && b.Before[i] >= bill)
             {
                 v[(int)Ff.OrdHeldShort] += System.Math.Max(0, bill - now);
