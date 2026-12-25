@@ -581,7 +581,7 @@ public sealed class MultiNationSim
         {
             Nations[i].World.WarmupFrozen = false;
             if (i < prevPolitics.Length) Nations[i].World.PoliticsEnabled = prevPolitics[i];
-        }
+        }   Politics.OpenConsciousness(Nations.ConvertAll(n => n.World));   // 開幕の意識と思想（政治の旗を戻した後・行を足さない＝[CallerLineNumber] の鍵）
     }
 
     /// <summary>全国の保存則の基準線を現在値で取り直す（開始盤面で統治状態＝国庫・与信を初期へ戻した直後に呼ぶ）。</summary>
