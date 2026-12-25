@@ -47,7 +47,7 @@ public static class Meritocracy
             {
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
                 xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx], fromIncome, c,
-                    i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分で読む
+                    i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分が有るかで読む（人数 0 で割る＝額の大きさは効かない）
             }
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch

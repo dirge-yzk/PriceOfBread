@@ -261,6 +261,27 @@ public class EmptyPopReceiptsTests
         }
     }
 
+    /// <summary>土地の持ち分の枝：空の聖職者の枠の代金も州の人の居る層へ。手の数＝代金 1000・地代 0.4・枠は持ち主と聖職者（王領の盤は国家の枠 0.2 を先に国庫へ）。農民が持ち主と働き手を兼ねる。</summary>
+    [Theory]
+    [InlineData(0.7, 0.0, 0.0)]
+    [InlineData(0.7, 0.0, 1e-13)]
+    [InlineData(0.5, 0.2, 0.0)]
+    public void 代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(double ownerSlot, double crownSlot, double size)
+    {
+        var (w, r, farm, _) = Toy(PopClass.Clergy);
+        r.ClergyPopIndex = 3;
+        farm.LandShares = crownSlot > 0 ? [ownerSlot, 0.3, 0, 0, crownSlot] : [ownerSlot, 0.3, 0, 0];
+        Month(w, r);
+        Assert.True(farm.MadeOutput > 0, "前提：農場が作っていない");
+        Kill(r.Pops[3], size);
+        var s0 = r.Pops.Select(p => p.Savings.Value).ToArray(); double t0 = w.Treasury.Value;
+        double moved = InternationalMarket.PaySales((null, null), r, farm.GoodId, 1000.0, w);
+        Near(1000, moved, "動いた額");
+        double[] want = [600 + 400 * ownerSlot + 120 * 0.7, 120 * 0.25, 120 * 0.05, 0];   // 聖職者の枠 0.3×400＝120 を 700：250：50 で
+        for (int i = 0; i < r.Pops.Count; i++) Assert.Equal(want[i], r.Pops[i].Savings.Value - s0[i], 6);
+        Assert.Equal(400 * crownSlot, w.Treasury.Value - t0, 6);
+    }
+
     // ---- 商人の居ない州へ商人が入る口（片方向の錠にしない） ----
 
     /// <summary>空の商人の稼ぎは 0 のまま。家計の買う財が売れている州には、元手のある労働者から商人が入る（率 0.02×労働者 10 人の口の内）。何も売れない州には入らない（対照）。</summary>

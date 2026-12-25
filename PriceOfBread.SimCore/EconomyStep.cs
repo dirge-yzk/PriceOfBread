@@ -589,7 +589,7 @@ public static class EconomyStep
         return (stateMonop, distM, monRent, insure);
     }
 
-    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計の買う財（役務の外）の売れた額×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。</summary>
+    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計の買う財（役務の外）の売れた額×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。⚠入る口は 1 人あたり（人数 0）で割るので、額の大きさは効かず〈売り買いが有るか〉だけが効く。</summary>
     internal static double VacantMerchantEarned(Region region, Coefficients coef)
     {
         double sold = 0;
