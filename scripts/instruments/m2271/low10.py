@@ -23,7 +23,7 @@ def one(a):
             prev=[f'{x[5]:.1f}' for x in L[max(0,i-3):i+1]]; o.append((s,r,y,n,L[max(0,i-1)][2],f'人口{p:.0f}/峰{pp:.0f}',f'労働者 峰{pk:.1f}→'+'→'.join(prev),f'低い四半期 {low}/{len(L)-i}',f'末 {L[-1][5]:.1f}'))
     return o
 if __name__=='__main__':
-    for nm,d,ss in (('基準M','keep_2261/base_ins',range(1,11)),('腕M','m2266M_work/out_m2266M_10/ins',range(1,11)),('基準S','keep_2261/a11',range(11,21)),('腕S','m2266S_work/out_m2266S_10_s11/ins',range(11,21))):
+    for nm,d,ss in (('基準M','keep_2266/base_ins',range(1,11)),('腕M','m2271M_work/out_m2271M_10/ins',range(1,11)),('基準S','keep_2266/a11',range(11,21)),('腕S','m2271S_work/out_m2271S_10_s11/ins',range(11,21))):
         with ProcessPoolExecutor(4) as ex: R=[x for o in ex.map(one,[('D:/PoB_work/'+d,s) for s in ss]) for x in o]
         c=collections.Counter(x[1] for x in R); print('##',nm,len(R),c.most_common(14)); e=collections.Counter(min(4,(x[2]-1783)//35) for x in R); print('時期(35年刻み)',sorted(e.items()),'持ち主が替わった四半期',sum(x[3]!=x[4] for x in R),'後も低いまま(9割)',sum(int(x[7].split()[1].split('/')[0])>.9*int(x[7].split('/')[1]) for x in R))
-        open(f'D:/PoB_work/m2266_work/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
+        open(f'D:/PoB_work/m2271_work/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
