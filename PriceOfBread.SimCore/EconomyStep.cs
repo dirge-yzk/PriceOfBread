@@ -94,7 +94,7 @@ public static class EconomyStep
         return crop;
     }
 
-    /// <summary>(2277) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭と月初の給付が同じ 1 本を読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
+    /// <summary>(2277) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭が読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
     internal static int SubsistencePop(Region region)
     {
         var ps = region.Producers;
@@ -2868,8 +2868,8 @@ public static class EconomyStep
     internal static int ServiceRank(Pop p) => Politics.IsMassPop(p) ? 0 : p.IsModernElite ? 1 : 2;
 
     /// <summary>(2277) 食の籠の頭＝籠（栄養が正の財で必要の重み e＝BaseNeed×門 が 0 でない財）の重み e・買い値 bp（財の番号で引く）と、買い値の安い順（同じ値は Id 順）の並び order を書く。返り値＝籠の財の数。
-    /// 清算の頭（StapleTwoTierHead）と月初の給付（FoodBills）が同じ 1 本を呼ぶ＝同じ式を 2 か所に置かない。isService＝null は食の財を役務としない（上乗せの BuyerWedge に偽）。</summary>
-    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, bool[]? isService, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
+    /// 呼び手は食の代金（StapleBill）だけ。食の混ざりの頭（StapleTwoTierHead）はその結果を読む。</summary>
+    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, bool[] isService, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
     {
         int n = 0;
         pMin = double.PositiveInfinity; holdSt = 0; holdAll = 0;
@@ -2880,7 +2880,7 @@ public static class EconomyStep
             double e = g.BaseNeed * gate[id];   // 消費のループの effBaseNeed と同じ式
             if (e == 0.0) continue;   // 必要の無い食の財は籠に入れない（消費のループも回さない）
             eArr[id] = e;
-            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, (isService is not null && isService[id]));
+            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
             double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
             bpArr[id] = bp;
             if (bp > holdAll) holdAll = bp;
