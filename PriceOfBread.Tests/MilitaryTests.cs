@@ -1769,7 +1769,7 @@ public class MilitaryTests
         Assert.True(Math.Abs((a.fc - b.fc) - s * d) <= 1e-9 * s * d, $"月初の装備の請求を Δ 増やしても余剰の移動平均が 平滑化×Δ だけ下がらない（差 {a.fc - b.fc:G17}・期待 {s * d:G17}）");
     }
 
-    /// <summary>★(155) 失業プールの職の比較の所得＝1人あたり。兵士の席は兵1人の給与を送り手の世帯の1人あたりへ直す（×送り手の働き盛り÷頭数）＝分子と分母を同じ規則で
+    /// <summary>★(155) 失業プールの職の比較の所得＝1人あたり。兵士の席は兵1人の給与のうち働き手1人あたりで数えた分（志願の代金の分と幹部の分）にだけ送り手の働き盛り÷頭数を掛ける＝分子と分母を同じ規則で
     /// （兵士 POP は働き盛りの男だけ＝頭数＝働き手）。⚠突然変異「直さない」で赤。</summary>
     [Fact]
     public void 兵士の席の所得は送り手の世帯の1人あたりへ直して比べる()
@@ -1779,16 +1779,22 @@ public class MilitaryTests
         Pop? src = null; foreach (var p in r.Pops) if (!p.IsSoldier && p.ClassId == w.Coef.SoldierRecruitClassA) { src = p; break; }
         Assert.NotNull(src);
         var f = typeof(Meritocracy).GetMethod("JobIncome", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-        double got = (double)f.Invoke(null, [s, src])!;
-        double expect = Math.Max(0, s.LastEarnedPerMonth.Value) / s.Size * (Military.WorkingAdults(src!) / src!.Size);
-        Assert.True(expect > 0, "前提が崩れた：兵士の所得が0");
-        Assert.Equal(expect, got, 12);
+        double bill = RecruitWageLaborPriceTests.HandBill(r, w.Coef); var (adults, heads) = RecruitWageLaborPriceTests.HandPool(r, w.Coef);
+        foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
+        {
+            w.ConscriptionLaw = law; bool keep = law >= ConscriptionLaw.Selective;
+            double cadre = w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio * bill / adults;
+            double full = (keep ? bill / heads : bill / adults) + RecruitWageLaborPriceTests.HandFood(r, w.Coef) + cadre, work = (keep ? 0 : bill / adults) + cadre;   // 満額と、そのうち働き手 1 人あたりで数えた分（食の分は 1 人の口の値＝割合を掛けない）
+            double expect = Math.Max(0, s.LastEarnedPerMonth.Value) / s.Size * (1 - work / full * (1 - Military.WorkingAdults(src!) / src!.Size));
+            Assert.True(expect > 0 && work > 0, "前提が崩れた：兵士の所得か代金の分が0");
+            Assert.Equal(expect, Meritocracy.SeatIncome(w, r, s, src, w.Coef), 12);
+        }
         // ★(161)：送り手が兵士のとき民間の職は働き手1人あたり（世帯の所得÷働き盛り）を送り手の世帯の1人あたりへ直す（兵士 POP の働き盛り÷頭数）＝同じ規則（旧＝頭数あたりのまま＝片向き）
-        // (2114) c317hj ㉜ の改め：民間の職の所得は〈現金＋自給の値〉（Meritocracy.LivingIncomePerHead と同じ定義・それぞれ 0 以下を 0）。自給の値を盤面に置いて新しい規則の式で期待する。
-        src.SubsistenceValuePerMonth = new MoneyPerMonth(0.7 * src.Size);
+        // (2114) c317hj ㉜ の改め：民間の職の所得は〈現金＋自給の値〉（Meritocracy.LivingIncomePerHead と同じ定義・それぞれ 0 以下を 0）。自給の値を盤面に置いて新しい規則の式で期待する（自給の値は 1 人の口の値＝頭数で割るだけ）。
+        src!.SubsistenceValuePerMonth = new MoneyPerMonth(0.7 * src.Size);
         double srcE = src.LastEarnedPerMonth.Value, srcS = src.SubsistenceValuePerMonth.Value;
         Assert.True(srcS > 0, "前提が崩れた：送り手でない農民の自給の値が 0");
-        Assert.Equal(((srcE > 0 ? srcE : 0.0) + (srcS > 0 ? srcS : 0.0)) / Military.WorkingAdults(src) * (Military.WorkingAdults(s) / s.Size), (double)f.Invoke(null, [src, s])!, 12);
+        Assert.Equal((srcE > 0 ? srcE : 0.0) / Military.WorkingAdults(src!) * (Military.WorkingAdults(s) / s.Size) + srcS / src!.Size, (double)f.Invoke(null, [src, s])!, 12);
         Pop? other = null; foreach (var p in r.Pops) if (!p.IsSoldier && p.ClassId == w.Coef.SoldierRecruitClassB) { other = p; break; }
         Assert.NotNull(other);
         Assert.Equal(Math.Max(0, other!.LastEarnedPerMonth.Value) / other.Size, (double)f.Invoke(null, [other, src])!, 12);   // 民間どうしは頭数あたりのまま

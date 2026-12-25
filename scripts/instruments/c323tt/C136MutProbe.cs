@@ -10,7 +10,7 @@ static class C136M
     public static void Go(string tag, double? iew, Action<Coefficients> mut)
     {
         string res;
-        try { PolicyPoliticsTests.TaxChainCheck(iew, mut); res = "GREEN\t" + PolicyPoliticsTests.PROBE_LAST; }
+        try { PolicyPoliticsTests.TaxChainCheck(c => { if (iew is double x) c.InvestExtrapolationWeight = x; mut(c); }); res = "GREEN\t" + PolicyPoliticsTests.PROBE_LAST; }
         catch (Xunit.Sdk.XunitException e) { res = "RED\t" + PolicyPoliticsTests.PROBE_LAST + "\t" + e.Message.Replace("\r", "").Replace("\n", " ").Substring(0, Math.Min(160, e.Message.Length)); }
         lock (Lock) { Directory.CreateDirectory(Out); File.AppendAllText($"{Out}/mutreal.tsv", $"{tag}\t{(iew is double d ? d.ToString() : "0.3")}\t{res}\n"); }
     }

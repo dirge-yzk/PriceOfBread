@@ -45,7 +45,7 @@ public static partial class Instruments
         MarryinNatMonth(w, recovering);   // (2196) marryin_s
     }
 
-    /// <summary>兵士以外の POP ごとに1回（<c>StepAges</c> の直前＝年齢の構成が月初のまま）：月初の規模 <paramref name="size0"/>・出生・実際に減った平常の死 <paramref name="deaths"/>。
+    /// <summary>POP ごとに1回（兵士も入る・兵士の出生は 0。<c>StepAges</c> の直前＝年齢の構成が月初のまま）：月初の規模 <paramref name="size0"/>・出生・実際に減った平常の死 <paramref name="deaths"/>。
     /// 層ごとの平常の死は <c>StepAges</c> と同じ関数（<see cref="Pop.TakeWeighted"/>）を同じ入力で呼び直して取る（複製でなく同じ本体）。人年は層ごとの月初の人数（人×月）。</summary>
     internal static void DemoPop(World w, Pop p, double size0, double births, double deaths, double[] mortW)
     {
@@ -183,7 +183,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string nation = NameOf(w);
 
-        // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む＝DemographicStep が回す集合と同じ）
+        // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む）。⚠ DemoPop の蓄えは兵士を含む＝popMeanK と、それを分母にする粗出生率・粗死亡率は兵士を含み、ここの popK と年齢の割合の列は含まない。兵士を足す前（(2277) より前）の表とは死の列と分母が違う＝比べる時の民の平常の死は clsflow_s の deathsK から兵の行を除いて読む
         var cls = new PopCls[NC]; var names = new string?[NC];
         double popK = 0, w0014 = 0, wFert = 0, w60 = 0, oldSz = 0;
         var lay = Pop.Layout;   // lay〔履歴 InstrumentsPop.cs#9〕
