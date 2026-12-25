@@ -1,5 +1,6 @@
 using System.Reflection;
 using PriceOfBread.App;
+using PriceOfBread.App.Layout;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore;
 using PriceOfBread.SimCore.Display;
@@ -9,8 +10,14 @@ namespace PriceOfBread.Tests;
 /// <summary>(2219) 画面の操作国の取り違えと付け直し・セーブの番人。実際の GameViewModel を作って確かめる（タイマーは動かさず Shutdown で止める・画面は出さない）。
 /// 盤：イギリスとフランスの世界に SpawnNation で末尾に 1 国を足す＝Powers は開幕の国の後ろに抽象の標的が挟まるので、Nations の添字と Powers の添字が食い違う。</summary>
 [Collection("LayoutStore")]   // (2279) 実際の GameViewModel を作り、配置の保存先を読み書きする＝WindowTableFixTests と同時に走らせない
-public class ViewReattachSaveTests
+public class ViewReattachSaveTests : IDisposable
 {
+    // (2285) 実際の GameViewModel は窓や配置の保存で配置の保存先を書く＝一時の場所へ向け、終わりに戻す（作者の本物の配置を書かない・WindowTableFixTests と同じ形）
+    private readonly string? _oldLayoutPath = LayoutStore.PathOverride;
+    private readonly string _layoutDir = Path.Combine(Path.GetTempPath(), "pob_rs_layout_" + Guid.NewGuid().ToString("N"));
+    public ViewReattachSaveTests() { LayoutStore.PathOverride = Path.Combine(_layoutDir, "配置.json"); }
+    public void Dispose() { LayoutStore.PathOverride = _oldLayoutPath; try { Directory.Delete(_layoutDir, true); } catch { } }
+
     private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance;
 
     private sealed record Board(MultiNationSim Sim, int Appended);
@@ -197,10 +204,31 @@ public class ViewReattachSaveTests
     private static GameViewModel SaveAndLoad(GameViewModel vm, string dir)
     {
         SaveDirField.SetValue(null, dir);
+        string path = GameViewModel.SlotPath(0);
+        if (File.Exists(path)) File.Delete(path);                 // (2285) 先に消す＝この保存で書かれた事を、時計の秒に頼らず見る
         Call(vm, "SaveToSlot", 0);
+        // SaveToSlot は失敗を知らせの行に書くだけで例外を出さない＝成否を見ずに読み込みへ進むと、保存の失敗が別の赤に化ける
+        Assert.DoesNotContain(Field<List<AlertRow>>(vm, "_allAlerts"), a => a.Text.Contains("セーブに失敗"));   // 知らせの文は日付が前に付く
+        Assert.True(File.Exists(path), $"保存したはずのスロットのファイルが無い：{path}");
+        Assert.Contains(Field<List<AlertRow>>(vm, "_allAlerts"), a => a.Text.Contains("セーブした"));   // 成功の知らせが出ている（失敗の知らせの見落としでない事の裏）
         var loaded = GameViewModel.TryLoad(0, null, null);
         Assert.NotNull(loaded);
         return loaded!;
+    }
+
+    // ---- (2285) 保存の成否の Assert ----
+    [Fact]
+    public void SaveAndLoad_書けない保存先なら保存の失敗で赤になる()
+    {
+        string dir = TempDir();
+        string blocker = Path.Combine(dir, "ファイル");
+        File.WriteAllText(blocker, "x");                          // ディレクトリの名のところに通常のファイルがある＝CreateDirectory が失敗する
+        var vm = new GameViewModel(MakeBoard().Sim, 0);
+        try
+        {
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => SaveAndLoad(vm, blocker));   // 失敗の知らせの Assert で赤（読み込みへ進んで別の赤に化けない）
+        }
+        finally { vm.Shutdown(); SaveDirField.SetValue(null, null); try { Directory.Delete(dir, true); } catch { } }
     }
 
     // ---- T5b：実際の VM でセーブして読み戻す（年表・報せ・届く前の報せ・開戦の日・終わった戦争） ----

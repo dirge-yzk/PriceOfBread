@@ -1,0 +1,2 @@
+args INS=D:/PoB_work/m2286M_work/out_m_10/ins CARD=D:/PoB_work/m2286M_work/b10_m_10.txt BCARD=b10_20261225_m2281_ins BASE=D:/PoB_work/keep_2281/base_ins TAG=m2286M OUT=measurements/m2286_20261225/readM SB=1 K=E:/PoB_work/keep_1711 NGB=ng2281_20261225:m2281M 2026-12-25 23:25:53
+段の並び（環境 ST）: stop1330 ng home dr_gate dr_gate_l6 holres holbase gdpz hol popjump pxjump plvl paper_cr read_tt read_sr gtread rec_merch rec_gdp rec_pband rec_fc floor_priced capabroad trade186 ukdef wars warcount rebirth rebirth_base natcount formcount ally_runs discread

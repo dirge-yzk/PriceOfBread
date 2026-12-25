@@ -5,6 +5,10 @@ namespace PriceOfBread.SimCore;
 // 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
 // (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
 // (1506) 末尾の 2 列：州の中の農村と都市の移り（PopDecision.Run の Move）の入りと出。定義は measurements/m1506_20261201_prereg_cu.txt [2]。
+// (台帳 A179) 末尾の 6 列（兵士の行だけ・額は国の通貨）：estateDeadSav＝死んだ兵の貯蓄の分・estateTaxPaid＝払った相続税・estateMoved＝募集元へ移した額・estateSurvivorGapMax＝生き残った兵の貯蓄と〈死ぬ前の 1 人の貯蓄×残った人数〉の差÷死ぬ前の層の貯蓄の、四半期の最大。
+//   Estate.Settle の計算した額を使わず、計器が兵の層の貯蓄と人数を読み直して作る。受け手の居ない州と、貯蓄が正でない兵は、額の 4 列に数えない。1e-9 の比べに使うので桁を落とさず書く（G17）。
+//   estateDeadK＝決済に届いた兵の死者の人数の全部（千人）・estateSkipK＝そのうち額の 4 列に数えなかった人数。
+//   読み方：estateDeadK が deathsK＋deathsFamineK より少なければ決済が呼ばれていない（多い分は遠征の病死）・estateDeadK＞estateSkipK なのに税も移した額も 0 なら働いていない・両方が等しい行は対象の外。
 // 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP の出生は 0（平常の死と飢えの死はほかの層と同じ口で入る）。
 public static partial class Instruments
 {
@@ -16,7 +20,8 @@ public static partial class Instruments
         + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK"
         + "\tdeathsFamineK\tdraftInK\tdraftOutK\tsoldierRedistK"
         + "\truralUrbanInK\truralUrbanOutK"
-        + "\txferOutK\txferInK\tphase";   // (1946) 国境の付け替えで国を移った人数の出と入り・助走の印（0＝本番・1＝助走の行）
+        + "\txferOutK\txferInK"
+        + "\testateDeadSav\testateTaxPaid\testateMoved\testateSurvivorGapMax\testateDeadK\testateSkipK\tphase";   // (1946) 国境の付け替えで国を移った人数の出と入り・助走の印（0＝本番・1＝助走の行）
 
     /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
     internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
@@ -34,13 +39,15 @@ public static partial class Instruments
         ClsForcedFarmer = 25, ClsForcedWorker = 26, ClsMigIn = 27, ClsMigOut = 28, ClsChildMoved = 29,
         ClsDeathsFamine = 30, ClsDraftIn = 31, ClsDraftOut = 32, ClsSoldierRedist = 33,
         ClsRuralUrbanIn = 34, ClsRuralUrbanOut = 35,
-        ClsXferOut = 36, ClsXferIn = 37, ClsCols = 38;
+        ClsXferOut = 36, ClsXferIn = 37,
+        ClsEstDead = 38, ClsEstTax = 39, ClsEstMoved = 40, ClsEstGapMax = 41, ClsEstDeadK = 42, ClsEstSkipK = 43, ClsCols = 44;
 
     /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
     internal sealed class ClsAcc
     {
         public readonly double[] V = new double[NC * ClsCols];
         public void Add(int cls, int col, double v) => V[cls * ClsCols + col] += v;
+        public void Max(int cls, int col, double v) { if (!(v <= V[cls * ClsCols + col])) V[cls * ClsCols + col] = v; }   // 否定形＝数でない値も残す
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ClsAcc> ClsAccs = new();
     /// <summary>(1946) 助走中（World.WarmupFrozen）の蓄え。本番の蓄え ClsAccs へ混ぜない（最初の本番の四半期へ持ち越さない）。最初の本番の表の頭で phase=1 の行として書き、空にする。</summary>
@@ -224,6 +231,33 @@ public static partial class Instruments
         }
     }
 
+    [System.ThreadStatic] static double[]? _clsEst0, _clsEst1;   // (台帳 A179) 遺産の前と、相続税の後の層の貯蓄
+
+    /// <summary>(台帳 A179) 遺産の決済（Estate.Settle）の前：死んだ層の貯蓄を控える。呼び手が Instruments.On を読む。</summary>
+    internal static void ClsEstBegin(System.Collections.Generic.List<Estate.Dead> dead) { _clsEst0 = Wants("clsflow_s") ? ClsEstRead(dead) : null; _clsEst1 = null; }
+    /// <summary>相続税を国庫へ移した後・遺産を渡す前。</summary>
+    internal static void ClsEstTaxed(System.Collections.Generic.List<Estate.Dead> dead) { if (_clsEst0 is not null) _clsEst1 = ClsEstRead(dead); }
+    static double[] ClsEstRead(System.Collections.Generic.List<Estate.Dead> dead) { var v = new double[dead.Count]; for (int i = 0; i < v.Length; i++) v[i] = dead[i].P.Savings.Value; return v; }
+
+    /// <summary>遺産を渡した後：兵の層ごとに、控えた貯蓄と今の貯蓄・人数から会計の 6 列を作る。</summary>
+    internal static void ClsEstEnd(World w, System.Collections.Generic.List<Estate.Dead> dead)
+    {
+        double[]? v0 = _clsEst0, v1 = _clsEst1; _clsEst0 = _clsEst1 = null;
+        if (v0 is null || v1 is null) return;
+        var a = ClsAccFor(w); var v2 = ClsEstRead(dead);
+        for (int i = 0; i < v0.Length; i++)
+        {
+            var p = dead[i].P;
+            if (!p.IsSoldier) continue;
+            double s0 = dead[i].S0, now = v2[i]; int c = ClsId(p);
+            a.Add(c, ClsEstDeadK, s0 - p.Size);
+            bool heir = false; foreach (var q in dead[i].R.Pops) if (!q.IsSoldier && q.Size > 1e-12) { heir = true; break; }
+            if (!heir || !(v0[i] > 0)) { a.Add(c, ClsEstSkipK, s0 - p.Size); continue; }
+            a.Add(c, ClsEstDead, v0[i] * ((s0 - p.Size) / s0)); a.Add(c, ClsEstTax, v0[i] - v1[i]); a.Add(c, ClsEstMoved, v1[i] - now);
+            a.Max(c, ClsEstGapMax, System.Math.Abs(now - v0[i] / s0 * p.Size) / v0[i]);
+        }
+    }
+
     // ---------------------------------------------------------------- 試験の読み口と表 ----------------------------------------------------------------
 
     /// <summary>試験の読み口：この国の今の蓄えの写し（階級×列・無ければ null）。</summary>
@@ -234,6 +268,8 @@ public static partial class Instruments
     internal static double[]? ClsflowWarmSnapshot(World w) => ClsWarm.TryGetValue(w, out var a) ? (double[])a.V.Clone() : null;
     /// <summary>試験の読み口：直前の四半期に書いた行。</summary>
     internal static System.Collections.Generic.IReadOnlyList<string> ClsflowPeek(MultiNationSim sim) => ClsSinks.GetValue(sim, _ => new ClsSink()).Peek;
+
+    static string ClsText(int col, double v) => col >= ClsEstDead && double.IsFinite(v) ? v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture) : F(v);
 
     static void ClsflowTable(MultiNationSim sim, ulong seed, int q)
     {
@@ -260,7 +296,7 @@ public static partial class Instruments
                 if (!any) continue;
                 sb.Clear();
                 sb.Append("-1").Append('\t').Append(ys).Append('\t').Append(wname).Append('\t').Append(c.ToString(inv)).Append('\t').Append(names[c] ?? "").Append('\t').Append(F(size[c]));
-                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(F(wa.V[c * ClsCols + k]));
+                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(ClsText(k, wa.V[c * ClsCols + k]));
                 sb.Append("\t1");
                 sk.W.WriteLine(sb.ToString());
             }
@@ -280,7 +316,7 @@ public static partial class Instruments
                 if (!any) continue;
                 sb.Clear();
                 sb.Append(qs).Append('\t').Append(ys).Append('\t').Append(name).Append('\t').Append(c.ToString(inv)).Append('\t').Append(names[c] ?? "").Append('\t').Append(F(size[c]));
-                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(F(a is null ? 0 : a.V[c * ClsCols + k]));
+                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(ClsText(k, a is null ? 0 : a.V[c * ClsCols + k]));
                 sb.Append("\t0");
                 string line = sb.ToString();
                 sk.W.WriteLine(line); sk.Peek.Add(line);

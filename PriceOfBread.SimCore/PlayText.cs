@@ -11,8 +11,8 @@ public static class PlayText
         bool stock = !q.Ok && (q.Reason == Government.ReasonNoCapitalStock || q.Reason == Government.ReasonNoLegitimacy);
         if (!q.Ok && !stock) return $"制定:不可（{q.Reason}）";
         if (q.Ok && !(q.Total > 0)) return "制定:可能（政治資本消費:0）";
-        string cost = q.PerQuarter ? $"四半期に {Hundredths(q.Gate)}・計 {q.Total * 100:F0}" : (q.Ok ? $"{System.Math.Min(q.Total, System.Math.Max(0, w.PoliticalCapitalMax - w.MandateSpent)) * 100:F0}" : $"{q.Total * 100:F0}");
-        if (q.Ok) return $"制定:可能（政治資本消費:{cost}　正統性 −{q.Total * 100:F0}）";
+        string cost = q.PerQuarter ? $"四半期に {Hundredths(q.Gate)}・計 {Money100(q.Total)}" : (q.Ok ? Money100(System.Math.Min(q.Total, System.Math.Max(0, w.PoliticalCapitalMax - w.MandateSpent))) : Money100(q.Total));
+        if (q.Ok) return $"制定:可能（政治資本消費:{cost}　正統性 −{Money100(q.Total)}）";
         return $"制定:不可（政治資本消費:{cost}　{ShortText(w, q.Gate, q.Reason)}）";
     }
 
@@ -28,6 +28,13 @@ public static class PlayText
         }
         double m = gate > max && Government.LegitimacyCovers(w, gate) ? used : gate - (max - used);
         return $"政治資本が {Hundredths(m)} 不足";
+    }
+
+    /// <summary>(2285) 計と正統性の額を×100 で。今までの整数（四捨五入）を保ち、0 より大きいのに整数で 0 になる額（×100 が 0.5 未満）だけ <see cref="Hundredths"/> と同じ小数 2 桁（0.004 が〈0〉に見えない）。0 以下は 0。</summary>
+    internal static string Money100(double v)
+    {
+        string whole = (v * 100).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
+        return v > 0 && whole == "0" ? Hundredths(v) : whole;
     }
 
     /// <summary>政治資本の量を×100 で（1 以上は切り上げの整数・1 未満は小数 2 桁の切り上げ・0 以下は 0）。9 桁で丸めてから切り上げる＝0.07×100 が 7.000000000000001 でも 8 にしない。</summary>

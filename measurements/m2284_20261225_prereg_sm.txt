@@ -1,0 +1,37 @@
+(2284) c355sm 事前登録：波353 の起票の小物（遊びの箱の産地・計器の置き場の入口・注視の表の輸出入・試験の足し）
+基線 m2281（main の頭 ac37c6212）・枝 c355sm・key は恒等（z でも t でもない＝SimCore の Validation.cs と Instruments を変えるのでフルスイートを 1 回回す）
+作業フォルダ：D:/PoB_work/c355sm_work（待ちの印と出力・自分で作った物）／worktree D:/PoB_work/wt_c355sm
+書いた順：最初のコミットがこの事前登録。③の読みだけ、事前登録の前に使い捨ての試験で 1 回見た（結果は [2] の③）。
+
+[1] 恒等・予言 0
+  世界の結果（成績表・保存則・全ての国の状態）は 1 ビットも変わらない。変わるのは遊びの箱の字（Validation.GoodSites の返す作った量）・計器の置き場（選ばない走りで空になる）・試験の数。
+  SimCore の本体（Instruments と Validation の外）は 1 行も変えない（git diff --stat で確かめる）。Instruments.cs の行数は変えない（[CallerLineNumber] の鍵）。
+
+[2] 消す物と残す物
+  ① 0 の 337：Validation.cs:56 の made += pr.MadeOutput * pr.Scale から * pr.Scale を消す（MadeOutput＝Model.cs:510 の Output × LastInputFill＝Output は規模を掛けた後の量）。要約の字（Validation.cs:49・PlayHarness.cs:519 の注）も〈作った量（MadeOutput）の和〉へ。読み手：Validation.cs・PlayHarness.cs:519（遊びの箱の主要財の産地）・InstrumentFixes2275Tests.B63 だけ（SimCore・Runner・App・Display・Tests・scripts の grep）。
+     残す：Simulation.cs:1599 の同じ掛け方（se の持ち主＝触らない）→ 別の線へ起票（知らせの出る時と州の旗 RecipeTransitionFlags が動きうる）。
+  ② 0 の 341：Instruments.InheritAccs・InheritRegs（InstrumentsInheritIntent.cs:15・:20）の入口 InheritIntentBefore の ConsDepart の後・InheritIntentAfter・InheritParStarted（InheritOwnStarts もここで積む）・InheritParCompleted を、新しい門 Tg.Inherit（InstrumentsTg.cs）＝Wants("inheritintent_s") || Wants("inheritpar_s") で閉じる。InheritIntentTable の InheritReg の取り出しも門の内。
+     この置き場を読む表の名：inheritintent_s・inheritpar_s の 2 つだけ（git grep：SimCore は InstrumentsInheritIntent.cs だけ・呼び口は Territory.cs:305・:307・Instruments.cs:1743・:1848・Simulation 側の InheritParStarted/Completed の呼び）。読み手の台本（c7sw/gate774.py・c189sw/extra_sw.py）は生の表を読むだけ。ConsDepart は別の表（cons 系）の仕事＝門の外に残す。
+     残す：InheritBorns（InheritIntentTable の中・Q の行の bornQuarter を表の選びに依らず書く＝この表は Open を通らず常に走る〔ident.cfg BYPASS・InstrumentsTablesSelectTests.Bypass〕）・InheritSinks（同じ関数の書き出しの印）＝別の入口（表の関数そのもの）で、閉じると BYPASS の字（選ばない走りで出る Q の行）が変わる＝今回は名簿に残し理由を書く。
+     試験：InstrumentHookClosureTests.cs:300 の OpenStores から InheritAccs・InheritRegs・InheritOwnStarts を外し ClosedAccs へ（全表の走りで溜まる事は同じ試験が見る）。
+  ③ 0 の 344：goods_s（Instruments.cs:2288）と mongood_s（InstrumentsMon.cs:81）の LastImport・LastExport の読み。使い捨ての試験（France・Britain・8 四半期・計器なし）で四半期の末の盤を読んだ結果：ΣLastImport＝2647.85・ΣPrevImport＝2618.58（輸出も同じ）＝0 でない。理由（ソース）：MultiNationSim.StepDay は CloseAll（EconomyStep.Run が 0 へ戻す）の後に Market.Step（BilateralMarket.cs:1158・1159 が LastExport・LastImport へ足す）を呼ぶ＝四半期の末の断面は今月の清算の量が入っている。→ 直さない（Prev へ替えない）。pxgoods_s は Instruments.cs:1586 の読みが別の時刻（その表の B65 の観測）。試験で〈goods_s の輸入と輸出の列は盤面の Last の和と一致し、Prev の和とは違う〉と〈MonReadGood の流れは産出＋輸入の手の和〉を足して、読みを固定する。
+  ④ 0 の 342（試験だけ）：InstrumentsArmsTests.A3 に〈寄与の和÷平時の必要＝engineEquipFillShare〉の Assert／InstrumentFixes2275Tests.B167 に〈計画 1・材料 0〉の行／Instruments.cs:156 の ConRationW の注と InstrumentsArms.cs の必要×寄与の注（行数を変えない・行末）／fsx_s・pinit_s の番号の突然変異＝既存の B66 が赤になるかを見て、緑なら試験を足す。
+  ⑤ 0 の 343 前半（試験だけ）：FiscalClaimSingleSourceTests の予算表の試験の old（受け手）の期待が AgeShare を呼ぶ→ 年齢の層を手で置き、人数を手の数で書く。
+  ⑥ 前の判定の足し（試験だけ）：CoreEthnicLabelTests に C8＝親と違う文化・中核 0.6 の本国格の州の独立は 0.4 へ裏返り往復で 0.6 に戻る。
+  他の線との重なり：Validation.cs・InstrumentsInheritIntent.cs・InstrumentsTg.cs・試験は他の線（se・il・dp）の持ち物でない（se＝Simulation.cs・World.cs・il＝Model.cs・MultiNationSim.cs ほか）。Instruments.cs の行は注だけを行末で替える。
+
+[3] 足す試験と突然変異・件数の予言
+  足す（InstrumentFixes2284Tests.cs）：
+   T1 産地は規模 2・3 の作り手の盤で手の数 12・作った量 0 の州は出ない（B63 の期待 26→12 と合わせて）
+   T2 nation_s だけを選ぶ走りで州の移りを起こしても InheritAccs・InheritRegs・InheritOwnStarts は空（反射で数える）／表を選ぶ走りでは溜まる＝対照
+   T3 goods_s の輸入・輸出の列＝盤面の Last の和（Prev の和と違う盤で）／輸入の無い財は 0
+   T4 MonReadGood の流れ＝産出の和＋輸入の和（手の数）
+  既存の書き換え：InstrumentFixes2275Tests.B63（期待 26→12）・InstrumentHookClosureTests（名簿の 3 つを移す・直に呼ぶ番人へ Inherit の入口を足す）・InstrumentsArmsTests.A3・B167・FiscalClaimSingleSourceTests・CoreEthnicLabelTests（C8）。
+  突然変異（足した試験は全て、狙いの行を壊して赤にする）：①掛け算を戻す→ B63・T1 赤②門を外す→ T2 赤・InstrumentHookClosure の閉じの番人赤／門の条件を 1 つ（inheritpar_s）減らす→ T2 の inheritpar_s だけ選ぶ走りが赤③ goods_s・MonReadGood の読みを Prev へ替える→ T3・T4 赤④ A3 の寄与の式を戦時の必要へ戻す→ A3 赤・B167 の idle 判定を産出（Output）へ戻す→ B167 赤⑤ ⑤の期待を本体の AgeShare に戻しても緑（手の数なので）— 本体の年金の対象を 65 歳へ替える→ ⑤赤⑥ Territory/MultiNationSim の建国の比べを消す→ C8 赤。
+  件数の予言：Tests 4586→4586＋T1〜T4 と C8 の 5 本（＋Theory の枝は増えない）＝4591・Tests.Ui 491 のまま・スキップ 5・FullLength 6。
+  使う計算量：試験の走りだけ（本体の計算量・BudgetLimitEstSeconds の件数は差 0）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  宣言する変わり：inheritpar_s（表を選ばない小さい走りでは書かない＝BYPASS）・遊びの箱の字（計器でなく Validation）・試験の数。腕 Z の段 1（SMALL の表）の列は全て差 0。goods_s の lastImportQty・lastExportQty と mongood_s の流れの列は③で直さないので差 0（素案の宣言は取り下げ）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）。③は〈直さない＝根拠を報告に書いた〉で閉じる。

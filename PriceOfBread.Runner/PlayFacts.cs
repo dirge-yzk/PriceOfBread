@@ -267,6 +267,12 @@ internal static class PlayFacts
         return $"宗主 {suz}　属国 {(deps.Count == 0 ? "なし" : string.Join(" ", deps))}";
     }
 
+    /// <summary>(2285) 海軍費の軸（<see cref="PolicyAxis.NavyUpkeep"/>）は施行の道（Government.Step の Move・StepLevel・MandateGate）に渡らず、一歩が政治資本も正統性も払わない（Politics.ConcedeNavyUpkeep も払わない）。
+    /// 照会（<see cref="Government.StepInfo"/>）は段の法の門のまま代価を返すので、報告の文ではこの軸の時だけ代価を外す＝可能で額 0。賛成不足・前提の理由は残す。陸と海を合わせた軍事費（Coercion）と他の軸は変えない。</summary>
+    internal static Government.StepQuote WithoutUnpaidCost(Government.StepQuote q, PolicyAxis ax)
+        => ax == PolicyAxis.NavyUpkeep && (q.Ok || q.Reason == Government.ReasonNoCapitalStock || q.Reason == Government.ReasonNoLegitimacy)
+            ? new Government.StepQuote(true, 0, 0, "", false) : q;
+
     /// <summary>(1665) T6c：政治の軸の次の一歩（弱める向き）の門。強める向きの <c>PlayHarness.GateText</c> と同じ文言の形（PlayText.NextStepLine）。</summary>
     internal static string GateTextDown(World w, PolicyAxis ax)
     {
@@ -274,7 +280,7 @@ internal static class PlayFacts
         {
             int next = Government.NextStage(w, ax, false);
             if (next < 0) return "最下段";
-            return PlayText.NextStepLine(w, Government.StepInfo(w, ax, false, next));   // (2234)
+            return PlayText.NextStepLine(w, WithoutUnpaidCost(Government.StepInfo(w, ax, false, next), ax));   // (2234)・(2285) 海軍費の軸は代価を払わない
         }
         catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
     }

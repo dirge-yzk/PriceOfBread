@@ -1,0 +1,26 @@
+(2285) c355dp 事前登録：法と軍事費の表示の残り（丸めで 0 に見える額・海軍費の軸の代価・軍事費の予測と床の試験・古い注）と、画面の保存の試験の直し
+書いた日 2026-12-25・木 ac37c6212（origin/main）・担当 Claude Sonnet 5.5・結果を見た後に変えない。key＝dp（SimCore の世界の計算に触れない恒等）
+形の種類：恒等（世界の表に差 0）。報告と画面の文字・試験・注だけが変わる。画面は未確認（起動しない・撮影しない）。
+
+[1] 恒等・予言 0
+ 世界の表の差 0。PlayText.GateLine（SimCore/PlayText.cs）の読み手は Display/StageGate.cs:146（画面のホバー）・Runner/PlayHarness.cs:1084 と PlayFacts.cs:277（報告）だけ（git grep で確認・Simulation・Government・Politics などシミュの道から呼ぶ行は 0）。
+
+[2] 消す物と残す物・読み手
+ ① PlayText.cs:15-16 の計と正統性の q.Total*100:F0 → 1 未満の時だけ Hundredths と同じ小数 2 桁（1 以上の今の字は変えない）。可の時の min(計, 残り) も同じ読み口。新しい関数は足さず、同じ 1 本（Money100）を 3 か所が呼ぶ。
+ ② 海軍費の軸（PolicyAxis.NavyUpkeep）は Government.IsRateAxis に入っていない。施行の道（Government.Step の Move／StepLevel／MandateGate）に NavyUpkeep を渡す行は 0＝海軍の一歩は政治資本も正統性も払わない（Politics.ConcedeNavyUpkeep は Spend を呼ばない・根拠 Government.cs:141・:149-:160・:281・:522）。Runner の GateText（PlayHarness.cs:1079）と GateTextDown（PlayFacts.cs:271）が返す文から、この軸の時だけ代価を外す（Runner の側だけ・Government.StepInfo の可否と額は変えない）。陸と海を合わせた軍事費（Coercion）は今までどおり出す。
+ ③ ④ 試験だけ。⑤ 注だけ（LawRowVM.StageHint の注の 2 行目の形）。FiscalTables は今の式と合っている＝触らない。Simulation.cs:203 の注は se の持ち主＝起票に残す。
+ ⑥ ViewReattachSaveTests.SaveAndLoad に保存の成否の Assert・配置の保存先を一時の場所へ（WindowTableFixTests と同じ形）。本体の保存の口（GameViewModel.SaveMenu.cs）は変えない。
+ 他の線との重なり：なし（se・il・sm のファイルに触れない）。
+
+[3] 足す試験と突然変異
+ ① 計 0.004 で〈計 0〉と出ない（0.40）・計 0 は〈政治資本消費:0〉のまま・計 0.11 は 11 のまま・残りが 0.003 の時の min が 0 と出ない。突然変異＝F0 へ戻す→赤。
+ ② NavyUpkeep の文に〈政治資本消費:〉の額が出ず（可能・0）、Coercion の文には出る。突然変異＝元の文へ戻す→赤。
+ ③ 枠が請求よりずっと大きい盤で予測＝給与＋陸の必要＋海の必要＋幹部の必要（手の数）。突然変異＝予測を枠の全額へ→赤。
+ ④ 軍事費は交戦中の 3→1 段（止まる理由〈戦争中は軍を解散できない〉の床）・緊縮の人頭税 2→0（〈緊縮の下限〉）。床の 1 つ上までは通る。突然変異＝床を外す→赤。
+ ⑥ 保存先が書けない場所なら SaveAndLoad が赤。突然変異＝保存の呼びを空にする→赤。
+ ソースを走査する番人は足さない。件数の予言：足す試験＝Tests 側 約 9 本・Tests.Ui 側 1 本。
+
+[4] 合流の腕 Z に渡す宣言
+ 世界の表に影響する宣言なし（計器の列は変わらない）。宣言は試験の数だけ（腕 Z の段 1）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。ident・腕 B・成績表の腕・ヌル腕は回さない。

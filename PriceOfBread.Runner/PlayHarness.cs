@@ -516,7 +516,7 @@ internal static class PlayHarness
         {
             var g0 = cap.GoodOf(gi); if (g0 is null) continue;
             var sites = new List<string>();
-            foreach (var s in Metrics.GoodSites(w, gi)) sites.Add($"{s.Region}({s.Scale:F2}/{s.Made:F0})");   // (2275) B63 州の作り手の全ての製法の和（作った量×規模）
+            foreach (var s in Metrics.GoodSites(w, gi)) sites.Add($"{s.Region}({s.Scale:F2}/{s.Made:F0})");   // (2275) B63 州の作り手の全ての製法の和（作った量の和）
             sb.AppendLine($"  {g0.Name,-6} {(sites.Count == 0 ? "★どの州にも産地なし" : string.Join(" ", sites.Take(10)))}");
         }
 
@@ -1081,7 +1081,7 @@ internal static class PlayHarness
         try
         {
             if (Government.AtTopStage(w, ax)) return "最上段";   // ★(419) 上げる向きの次の段が無い軸は門を照会せず〈最上段〉（存在しない段への照会が出した嘘の理由を出さない）
-            return PlayText.NextStepLine(w, Government.StepInfo(w, ax, true, Government.NextStage(w, ax, true)));   // (2234) 画面の吹き出しと同じ StepInfo（可否・不足・計は門に掛ける額から）
+            return PlayText.NextStepLine(w, PlayFacts.WithoutUnpaidCost(Government.StepInfo(w, ax, true, Government.NextStage(w, ax, true)), ax));   // (2234) 画面の吹き出しと同じ StepInfo（可否・不足・計は門に掛ける額から）
         }
         catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
     }

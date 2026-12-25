@@ -1,0 +1,2 @@
+HEAD=2a7442c6c
+成功!   -失敗:     0、合格:   314、スキップ:     0、合計:   314、期間: 4 m 7 s - PriceOfBread.Tests.dll (net10.0)
