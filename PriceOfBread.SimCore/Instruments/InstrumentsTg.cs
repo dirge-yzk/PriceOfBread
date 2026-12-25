@@ -26,6 +26,7 @@ internal static class Tg
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
     internal static bool Idn = true;
+    internal static bool Inherit = true;   // (2284) inheritintent_s・inheritpar_s（州の移りの控え InheritAccs・InheritRegs・InheritOwnStarts の入口）
     internal static bool Invfin = true;   // (1478) invfin_s・invfinr_s
     internal static bool LawGate = true;
     internal static bool Lw = true;
@@ -94,6 +95,7 @@ internal static class Tg
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)
         Idn = Instruments.Wants("idn_s");
+        Inherit = Instruments.Wants("inheritintent_s") || Instruments.Wants("inheritpar_s");   // (2284)
         Invfin = Instruments.Wants("invfin_s") || Instruments.Wants("invfinr_s");   // (1478)
         LawGate = Instruments.Wants("lawgate_s");
         Lw = Instruments.Wants("labor_s");

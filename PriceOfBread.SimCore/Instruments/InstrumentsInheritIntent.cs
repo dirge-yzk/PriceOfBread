@@ -38,6 +38,7 @@ public static partial class Instruments
     internal static void InheritIntentBefore(World from, Region r, Territory.Rehoming how)
     {
         ConsDepart(from, r);   // ConsDepart〔履歴 InstrumentsInheritIntent.cs#4〕
+        if (!Tg.Inherit) return;   // (2284) 0 の 341 表（inheritintent_s・inheritpar_s）が選ばれていなければ控えごと飛ぶ（ConsDepart は別の表の仕事＝門の外）
         var acc = InheritAccs.GetValue(from, _ => new InheritAcc());
         InheritReg? reg = from.Diplomacy is { } dip ? InheritRegs.GetValue(dip, _ => new InheritReg()) : null;
         foreach (var pr in r.Producers)
@@ -58,7 +59,7 @@ public static partial class Instruments
     /// <summary>移しの規則を当てた後（読むだけ）：蓄えた事象の stateTargetUsed に、いま実際に残っている StateTarget を入れる。</summary>
     internal static void InheritIntentAfter(World from, Region r)
     {
-        if (!InheritAccs.TryGetValue(from, out var acc)) return;
+        if (!Tg.Inherit || !InheritAccs.TryGetValue(from, out var acc)) return;   // (2284)
         foreach (var ev in acc.Pending) if (ev.Reg == r && ev.Used < 0) ev.Used = ev.Prod.StateTarget;
     }
 
@@ -85,7 +86,7 @@ public static partial class Instruments
             }
             acc.Pending.Clear();
         }
-        var preg = sim.Diplomacy is { } sdip ? InheritRegs.GetValue(sdip, _ => new InheritReg()) : null;
+        var preg = Tg.Inherit && sim.Diplomacy is { } sdip ? InheritRegs.GetValue(sdip, _ => new InheritReg()) : null;
         for (int i = 0; i < sim.Nations.Count; i++)
         {
             var w = sim.Nations[i].World;
@@ -181,6 +182,7 @@ public static partial class Instruments
     /// </summary>
     internal static void InheritParStarted(World w, Region r, Producer p)
     {
+        if (!Tg.Inherit) return;   // (2284)
         InheritOwnStarts.GetValue(p, _ => new OwnStartBox()).W = w;
         if (w.Diplomacy is not { } dip || !InheritRegs.TryGetValue(dip, out var reg) || reg.Open.Count == 0) return;
         bool ownBusy = false, ownKnown = false;
@@ -199,6 +201,7 @@ public static partial class Instruments
     /// </summary>
     internal static void InheritParCompleted(World w, Producer p)
     {
+        if (!Tg.Inherit) return;   // (2284)
         if (w.Diplomacy is not { } dip || !InheritRegs.TryGetValue(dip, out var reg)) return;
         foreach (var row in reg.Open) if (row.Prod == p && row.InProg) row.Done = true;
     }
