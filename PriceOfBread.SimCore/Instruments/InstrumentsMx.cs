@@ -2,10 +2,10 @@
 namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
-    const bool MxNet = true, MxBill = true;   // 稼ぎの欄が手取りの木か・荷の代金が手形の木か
-    internal const string MxHeader = "year\tnation\tregion\tmonths\tpopSumK\tarrMonths\tarrPopSumK\tarrLeft\trepaid\tdue\tearnGross\tcargo\tgot\tleak\tarrHeadSav\tarrPaid\tarrNetPosMonths\tarrNetPos\tarrNetNeg\tarrLuxWant\tarrLuxAfford\tluxWant\tluxAfford\tfoodPopK\thungryPopK\tarrFoodPopK\tarrHungryPopK\tq\tx1Q\tx1WorkerK\tx1GateQ\tgateQ\tentryK\texitK\texitCalcLast\texitCalcAvg\tsizeQ\texitCalcM2\texitCalcM23";
-    const int MxN = 36;
-    sealed class MxAcc { public int Year = -1; public readonly double[] V = new double[MxN]; public double Back, Left, Arr, Fx = 1, WantM, AffM; public bool Has; public double M1 = double.NaN, M2 = double.NaN, W1 = double.NaN, W2 = double.NaN; public readonly System.Collections.Generic.List<string> Rows = new(); }
+    const bool MxNet = true;   // 稼ぎの欄が手取りの木か
+    internal const string MxHeader = "year\tnation\tregion\tmonths\tpopSumK\tarrMonths\tarrPopSumK\tarrLeft\trepaid\tdue\tearnGross\tcargo\tgot\tleak\tarrHeadSav\tarrPaid\tarrNetPosMonths\tarrNetPos\tarrNetNeg\tarrLuxWant\tarrLuxAfford\tluxWant\tluxAfford\tfoodPopK\thungryPopK\tarrFoodPopK\tarrHungryPopK";
+    const int MxN = 24;
+    sealed class MxAcc { public int Year = -1; public readonly double[] V = new double[MxN]; public double Back, Left, Arr, Fx = 1, WantM, AffM; public bool Has; public readonly System.Collections.Generic.List<string> Rows = new(); }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MxAcc> MxAccs = new();
     sealed class MxPopAcc { public double Back, Left; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, MxPopAcc> MxPops = new();
@@ -39,8 +39,6 @@ public static partial class Instruments
             v[2] += 1; v[3] += m.Size; v[4] += left * fx; v[11] += m.Savings.Value * fx;
             if (net > 0) { v[13] += 1; v[14] += net * fx; } else v[15] += net * fx;
         }
-        var wk = r.MeritFromIndex >= 0 ? r.Pops[r.MeritFromIndex] : null;
-        a.M1 = a.M2; a.W1 = a.W2; a.M2 = m.Size > 1e-9 ? net / m.Size : double.NaN; a.W2 = wk is not null && wk.Size > 1e-9 ? wk.EarnedPerMonth.Value / wk.Size : double.NaN;
     }
     internal static void MxDue(World w, Region r, double due) { if (MxOn && !w.WarmupFrozen && MxAccs.TryGetValue(r, out var a)) a.V[6] += due * w.FxRate; }
     internal static void MxLux(Region r, double want, double afford) { if (MxOn && MxAccs.TryGetValue(r, out var a)) { a.WantM += want; a.AffM += afford; } }
@@ -58,18 +56,6 @@ public static partial class Instruments
         }
         a.V[8] += cargo * w.FxRate; a.V[9] += got * w.FxRate; a.V[10] += leak * w.FxRate;
     }
-    /// <summary>社会移動（人を動かす前の x）：入りの口・出の口と、出の率を最後の月の手取りと 3 か月の平均の手取りの両方で数えた物。</summary>
-    internal static void MxQuarter(World w, Region r, Coefficients c, double x, bool gate)
-    {
-        if (!MxOn || w.WarmupFrozen || r.MerchantPop is not { } m || !MxAccs.TryGetValue(r, out var a) || !(m.Size > 1e-9)) return;
-        var v = a.V; var wk = r.Pops[r.MeritFromIndex]; v[24] += 1; v[33] += m.Size; if (gate) v[28] += 1;
-        if (x > 1) { v[25] += 1; v[26] += wk.Size; if (gate) v[27] += 1; }
-        double N(Pop p) => (p.EarnedPerMonth.Value - (MxBill ? System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value)) : 0)) / System.Math.Max(1e-9, p.Size);
-        double k = c.PromotionPremium, rate = c.MiddleExitRatePerQuarter.Value, m3 = N(m), w3 = N(wk);
-        double Ex(double own, double pt) => pt > 1e-9 ? rate * System.Math.Max(0, 1 - System.Math.Max(0, own) / (System.Math.Max(0, pt) * k)) * m.Size : 0;
-        v[32] += double.IsNaN(a.M1 + a.M2 + a.W1 + a.W2) ? Ex(m3, w3) : Ex((a.M1 + a.M2 + m3) / 3, (a.W1 + a.W2 + w3) / 3); v[34] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex(a.M2, a.W2); v[35] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex((a.M2 + m3) / 2, (a.W2 + w3) / 2); v[31] += Ex(m3, w3);
-    }
-    internal static void MxRoute(Region r, int route, double moved) { if (MxOn && MxAccs.TryGetValue(r, out var a)) { if (route == 0) a.V[29] += moved; else if (route == 3) a.V[30] += moved; } }
     static void MxFold(Sink sk, ulong seed, World w)
     {
         if (!MxOn) return; var o = MxOuts.GetValue(sk, _ => new MxOut());

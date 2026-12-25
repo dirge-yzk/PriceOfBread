@@ -7,11 +7,12 @@ public static class Meritocracy
     public static void Step(World w, Coefficients c)
     {
         Span<int> targets = stackalloc int[5];
-        Span<double> xs = stackalloc double[7];   // (2189) 州の処理の頭の x（targets の順・[tn]＝商人・[tn+1]＝職人）。昇格・小商い・中流の出が同じ値を読む
+        Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
+        double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0;
         bool ins = Instruments.On;
@@ -43,11 +44,13 @@ public static class Meritocracy
 
             double fromIncome = from.Size > Eps ? Math.Max(0, SettledEarned(from)) / from.Size : 0;
             // (2189) x は人を動かす前に 1 度だけ数える：Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った人で薄まり、入れた人を同じ四半期に出してしまう
-            for (int i = 0; i < tn + 2; i++)
+            for (int i = 0; i <= tn; i++)
             {
-                int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
+                int idx = i < tn ? targets[i] : r.ArtisanPopIndex;
                 xs[i] = idx >= 0 ? AttractRatio(r.Pops[idx], fromIncome, c) : 1.0;
             }
+            Pop? merchant = r.MerchantPop;
+            double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch
             {
@@ -93,24 +96,24 @@ public static class Meritocracy
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
 
-            if (ins) Instruments.MxQuarter(w, r, c, xs[tn], avgPerCap > Eps && from.Size > Eps && AssetPerCap(from) >= avgPerCap); if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
+            if (merchant is not null && merchFlow > 0)
+            {
+                double szM0 = ins ? merchant.Size : 0;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
+                Move(from, merchant, merchFlow, c);
+                if (ins) Instruments.MerchRoute(r, 0, merchant.Size - szM0);
+            }
+            if (r.ArtisanPopIndex >= 0 && xs[tn] > 1.0 && avgPerCap > Eps && from.Size > Eps
                 && AssetPerCap(from) >= avgPerCap)
             {
-                for (int pi = 0; pi < 2; pi++)
+                var t = r.Pops[r.ArtisanPopIndex];
+                if (t.Size > Eps)
                 {
-                    int idx = pi == 0 ? r.ArtisanPopIndex : r.MerchantPopIndex;
-                    if (idx < 0) continue;
-                    var t = r.Pops[idx];
-                    if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;
-                    double attract = xs[pi == 0 ? tn + 1 : tn];
-                    if (attract > 1.0)
-                    {
-                        double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(attract - 1.0, 1.0), from.Size);   // 〔例外 ⑧ A101〕入りの頭打ち（昇格と同じ）
-                        double szP0 = ins ? t.Size : 0;
-                        if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
-                        Move(from, t, petty, c);
-                        if (ins) Instruments.MerchRoute(r, pi == 1 ? 0 : 1, t.Size - szP0);
-                    }
+                    double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(xs[tn] - 1.0, 1.0), from.Size);   // 〔例外 ⑧ A101〕入りの頭打ち（昇格と同じ）
+                    double szP0 = ins ? t.Size : 0;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
+                    Move(from, t, petty, c);
+                    if (ins) Instruments.MerchRoute(r, 1, t.Size - szP0);
                 }
             }
 
@@ -203,17 +206,17 @@ public static class Meritocracy
                 }
             }
 
-            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・研究者・商人・職人
+            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・研究者・職人。商人は merchFlow の負の側＝同じ道で出る
             for (int i = 0; i < tn + 2; i++)
             {
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
                 if (idx < 0) continue;
                 var t = r.Pops[idx];
-                double x = xs[i];
-                if (t.Size <= Eps || !(x < 1.0)) continue;
+                double exit = i == tn ? -merchFlow : midRate * (1.0 - xs[Math.Min(i, tn)]) * t.Size;
+                if (t.Size <= Eps || !(exit > 0)) continue;
                 double szE0 = ins ? t.Size : 0;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                RouteViaPool(r, w, avgPerCap, t, 1, c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                RouteViaPool(r, w, avgPerCap, t, 1, exit, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 if (ins && i >= tn) Instruments.MerchRoute(r, i == tn ? 3 : 4, szE0 - t.Size);
             }
 
@@ -453,6 +456,23 @@ public static class Meritocracy
         return own / Math.Max(Eps, point);
     }
 
+    /// <summary>商人の行き来（四半期の人数・正＝工場労働者から入る・負＝出る）。商人と工場労働者の人数の割りを、稼ぎの割りへ寄せる。
+    /// 行き先の人数＝(M＋N)×E÷(E＋P×N)：M・N＝商人と工場労働者の人数・E＝商人の先月の手取りの総額（赤字の月は 0）・P＝出の点 <paramref name="point"/>（<see cref="AttractRatio"/> と同じ＝工場労働者の 1 人の稼ぎ×PromotionPremium）。止まる所は商人 1 人の手取り＝P。
+    /// 入りだけ元手の効き a(M＋N)÷(a(M＋N)＋D) を掛ける：a＝工場労働者 1 人の純資産（受け取った給料込み）・D＝荷の借りの残り＝店に着く人が立て替える額。借りが無ければ 1。
+    /// 商人が 0 人でも、口座に入る流通の取り分（E）が在れば入る。工場労働者が 0 人の州では動かない。
+    /// 〔例外 ② A101〕率は中流の出の 3% を入りにも使う。</summary>
+    internal static double MerchantFlow(Pop merchant, Pop worker, double point, double rate)
+    {
+        double earned = SettledEarned(merchant), e = earned > 0 ? earned : 0.0;
+        double settled = point * worker.Size, both = merchant.Size + worker.Size;
+        if (!(e + settled > 0)) return 0.0;
+        double gap = rate * (both * ShareOf(e, settled) - merchant.Size);
+        return gap > 0 ? gap * ShareOf(Math.Max(0, AssetPerCap(worker)) * both, merchant.Debt.Value) : gap;
+    }
+
+    /// <summary>自分の分÷(相手の分＋自分の分)。相手が 0 以下なら 1（無限÷無限を作らない）。</summary>
+    private static double ShareOf(double own, double rest) => rest > 0 ? own / (rest + own) : 1.0;
+
     /// <summary>(2237) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
     private static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
 
@@ -493,9 +513,7 @@ public static class Meritocracy
     internal static double RiseFlow(double rate, double size, double assetPerCap, double capitalistSize, double capitalistWorth)
     {
         if (!(assetPerCap > 0) || !(size > 0)) return 0.0;
-        double an = assetPerCap * (capitalistSize + size);
-        double share = capitalistWorth > 0 ? an / (capitalistWorth + an) : 1.0;
-        return rate * size * share;
+        return rate * size * ShareOf(assetPerCap * (capitalistSize + size), capitalistWorth);
     }
 
     private static double FallAnchor(Pop p, double avgAsset, Coefficients c)
