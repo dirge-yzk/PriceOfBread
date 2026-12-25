@@ -147,17 +147,18 @@ public class FiscalClaimSingleSourceTests
             c.WelfareCostRatePerMonth = WelfareRate; c.PensionCostRatePerMonth = PensionRate;
             w.CostPriceLevel = Price; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
             w.SocialSecurityLaw = now; w.SocialSecurity = (int)now / 3.0; w.Policy.SocialSecurityTarget = target;
-            // (2284) 0 の 343 年金の受け手は手で置いた年齢の層から手の数で書く（本体と同じ AgeShare を期待に呼ばない）：最後の層（60 歳以上）に 1 割か 3 割・残りは働き盛りの層
-            var lay = AgeLayout.OfLength(w.AllPops().First().Ages.Length);
-            int last = lay.Bands - 1, mid = lay.AdultFirstBand;
-            Assert.True(lay.Lower[last] >= 60 && lay.Upper[mid] <= 60, "前提が崩れた：最後の層が 60 歳以上・働き盛りの層が 60 歳未満");
+            // (2284) 0 の 343 年金の受け手は手で置いた年齢の層から手の数で書く（本体と同じ AgeShare を期待に呼ばない）。11 層の割り付け：層 9＝61〜71 歳・層 10＝71 歳以上（どちらも 60 歳以上）に 1 割か 3 割、
+            // 層 8＝51〜61 歳に 2 割（60 歳の線をまたぐ＝この層の 10 分の 1〔60〜61 歳の 1 年分〕だけが受け手）、残りは層 5（21〜31 歳）。受け手の割合＝s＋0.2×0.1。
+            Assert.Equal(11, AgeLayout.OfLength(w.AllPops().First().Ages.Length).Bands);
             double old = 0; int k = 0;
             foreach (var p in w.AllPops())
             {
-                double share = (k++ % 2) == 0 ? 0.1 : 0.3;
+                double s = (k++ % 2) == 0 ? 0.1 : 0.3;
                 p.Ages = new double[p.Ages.Length];
-                p.Ages[2 * mid] = p.Ages[2 * mid + 1] = (1 - share) / 2; p.Ages[2 * last] = p.Ages[2 * last + 1] = share / 2;
-                old += p.Size * share;
+                p.Ages[2 * 9] = p.Ages[2 * 9 + 1] = s / 4; p.Ages[2 * 10] = p.Ages[2 * 10 + 1] = s / 4;   // 層 9・10 に半分ずつ（男女も半分ずつ）
+                p.Ages[2 * 8] = p.Ages[2 * 8 + 1] = 0.1;
+                p.Ages[2 * 5] = p.Ages[2 * 5 + 1] = (1 - s - 0.2) / 2;
+                old += p.Size * (s + 0.2 * 0.1);
             }
             double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size);
             Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
