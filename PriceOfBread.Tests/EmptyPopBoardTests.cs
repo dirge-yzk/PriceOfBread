@@ -24,7 +24,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
     ];
 
     /// <summary>作り手の表：財・値段・1 人の必要・働き手・持ち主・地代の割合・補助の率。働き手 −1＝作り手の居ない舶来の財（売上は商人へ）。</summary>
-    private static readonly (int Good, double Price, double Need, int Labor, int Owner, double Rent, double Subsidy)[] Goods =
+    private static readonly (int Good, double Price, double Need, int Labor, int Owner, double Rent, double Subsidy)[] Makers =
     [
         (Catalog.TimberId,       2, 0.5,   Peasant,    Noble,      0.5,  0),      // 産地＝地代は下の持ち分で 4 つの層へ
         (Catalog.ClothingId,     4, 0.25,  Worker,     Capitalist, 0.5,  0.25),   // 工場（国庫が補助する）
@@ -58,7 +58,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
             pops.Add(new Pop { ClassId = c, ClassName = Classes[c].Name, IsUrban = c != Peasant, Size = c == empty ? 0 : Classes[c].Size, Savings = new MoneyStock(Classes[c].Savings) });
         var home = NewRegion(0, pops);
         home.InvestorPopIndex = Capitalist; home.ClergyPopIndex = Clergy; home.MerchantPopIndex = Merchant; home.ArtisanPopIndex = Artisan;
-        foreach (var g in Goods)
+        foreach (var g in Makers)
         {
             home.Goods.Add(new Good { Id = g.Good, Name = Catalog.Goods[g.Good].Name, Tier = GoodTier.Daily, BaseNeed = g.Need, RefPrice = g.Price, Elasticity = 0 });
             if (g.Labor < 0) continue;
@@ -86,7 +86,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
     /// <summary>月の頭の市場と作り手を手で置き直す（値段は表の値・在庫は余るほど＝売れる量は 1 人の必要×人の居る層の人数）。</summary>
     private static void SetMonth(Hand b, double lossStock)
     {
-        foreach (var g in Goods) { b.Home.Markets[g.Good].Price = g.Price; b.Home.Markets[g.Good].Stock = 1e6; b.Home.Markets[g.Good].TargetStock = 1e6; }
+        foreach (var g in Makers) { b.Home.Markets[g.Good].Price = g.Price; b.Home.Markets[g.Good].Stock = 1e6; b.Home.Markets[g.Good].TargetStock = 1e6; }
         foreach (var p in b.Home.Producers) { p.Output = 1e5; p.LastInputFill = 1; p.Scale = 1; p.Bankrupt = false; }
         b.Home.Markets[LossInput].Price = LossInputPrice; b.Home.Markets[LossInput].Stock = lossStock;
         b.Home.Markets[LossGood].Price = 1e3;
@@ -106,7 +106,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
     {
         double heads = Classes.Where((_, c) => c != empty).Sum(c => c.Size), subsidy = 0;
         var due = new double[Classes.Length];
-        foreach (var g in Goods)
+        foreach (var g in Makers)
         {
             double sales = g.Price * g.Need * heads;
             due[Merchant] += sales * Margin;
@@ -122,7 +122,7 @@ public class EmptyPopBoardTests(ITestOutputHelper output)
         return (due, subsidy);
     }
 
-    private static double SpendPerHead() => Goods.Sum(g => g.Price * g.Need * (1 + Margin));
+    private static double SpendPerHead() => Makers.Sum(g => g.Price * g.Need * (1 + Margin));
 
     private static void Near(double want, double got, string what)
         => Assert.True(Math.Abs(want - got) <= 1e-9 * Math.Max(1, Math.Abs(want)), $"{what}：手の数 {want:R}・盤 {got:R}");
