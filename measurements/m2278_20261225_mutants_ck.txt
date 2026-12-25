@@ -1,15 +1,15 @@
-木 7e7e4f66b・着手前 57cd9fc53
+木 90e5d5bce・着手前 57cd9fc53
 突然変異	回した試験	予言の赤	見た赤	予言どおりか	件数の行
-mu0 対照（字を変えない）	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	無し	0：無し	はい	成功!   -失敗:     0、合格:    25、スキップ:     0、合計:    25、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
-mu1 文化の札の重みを人口へ戻す	CoreEthnicLabelTests	C5 C7 C7 C7 L1 L4（C4 は在りうる）	3：C5 L1 L4	★いいえ	失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
-mu2 中核 0 の逃がしを消す	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	L3	1：L3	はい	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
-mu3 建国の飛ばしを消す	CoreEthnicLabelTests	C1 C4 C5 C7 C7 C7	6：C1 C4 C5 C7 C7 C7	はい	失敗!   -失敗:     6、合格:     8、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
-mu4 植民地だけの独立の条件を外す	CoreEthnicLabelTests	C3	1：C3	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
-mu5 MainlyCore を外す	CoreEthnicLabelTests	C6	1：C6	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
-mu6 再併合の比べを親に残った州だけにする	CoreEthnicLabelTests	C5 C7 C7 C7	4：C5 C7 C7 C7	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu0 対照（字を変えない）	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	無し	0：無し	はい	成功!   -失敗:     0、合格:    25、スキップ:     0、合計:    25、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu1 文化の札の重みを人口へ戻す	CoreEthnicLabelTests	C5 C7 C7 C7 L1 L4（C4 は在りうる）	3：C5 L1 L4	★いいえ	失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2 中核 0 の逃がしを消す	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	L3	1：L3	はい	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu3 建国の飛ばしを消す	CoreEthnicLabelTests	C1 C4 C5 C7 C7 C7	6：C1 C4 C5 C7 C7 C7	はい	失敗!   -失敗:     6、合格:     8、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu4 植民地だけの独立の条件を外す	CoreEthnicLabelTests	C3	1：C3	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu5 MainlyCore を外す	CoreEthnicLabelTests	C6	1：C6	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu6 再併合の比べを親に残った州だけにする	CoreEthnicLabelTests	C5 C7 C7 C7	4：C5 C7 C7 C7	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
 mu7 再併合の飛ばしを消す	CoreEthnicLabelTests	C1 C4 C5 C6 C7 C7 C7	7：C1 C4 C5 C6 C7 C7 C7	はい	失敗!   -失敗:     7、合格:     7、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
-mu8 計器の列を本国格の州だけで数える	CoreEthnicLabelTests	I1	1：I1	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
-mu9 着手前の 3 ファイル（何もしない実装）	CoreEthnicLabelTests	C1 C4 C5 C6 C7 C7 C7 L1 L4	9：C1 C4 C5 C6 C7 C7 C7 L1 L4	はい	失敗!   -失敗:     9、合格:     5、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu8 計器の列を本国格の州だけで数える	CoreEthnicLabelTests	I1	1：I1	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu9 着手前の 3 ファイル（何もしない実装）	CoreEthnicLabelTests	C1 C4 C5 C6 C7 C7 C7 L1 L4	9：C1 C4 C5 C6 C7 C7 C7 L1 L4	はい	失敗!   -失敗:     9、合格:     5、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
 
 赤の文
 ## mu0 対照（字を変えない）
