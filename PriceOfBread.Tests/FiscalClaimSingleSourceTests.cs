@@ -147,7 +147,19 @@ public class FiscalClaimSingleSourceTests
             c.WelfareCostRatePerMonth = WelfareRate; c.PensionCostRatePerMonth = PensionRate;
             w.CostPriceLevel = Price; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
             w.SocialSecurityLaw = now; w.SocialSecurity = (int)now / 3.0; w.Policy.SocialSecurityTarget = target;
-            double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size), old = w.AllPops().Sum(p => p.Size * p.AgeShare(60, double.PositiveInfinity));
+            // (2284) 0 の 343 年金の受け手は手で置いた年齢の層から手の数で書く（本体と同じ AgeShare を期待に呼ばない）：最後の層（60 歳以上）に 1 割か 3 割・残りは働き盛りの層
+            var lay = AgeLayout.OfLength(w.AllPops().First().Ages.Length);
+            int last = lay.Bands - 1, mid = lay.AdultFirstBand;
+            Assert.True(lay.Lower[last] >= 60 && lay.Upper[mid] <= 60, "前提が崩れた：最後の層が 60 歳以上・働き盛りの層が 60 歳未満");
+            double old = 0; int k = 0;
+            foreach (var p in w.AllPops())
+            {
+                double share = (k++ % 2) == 0 ? 0.1 : 0.3;
+                p.Ages = new double[p.Ages.Length];
+                p.Ages[2 * mid] = p.Ages[2 * mid + 1] = (1 - share) / 2; p.Ages[2 * last] = p.Ages[2 * last + 1] = share / 2;
+                old += p.Size * share;
+            }
+            double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size);
             Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
             var spend = FiscalTables.Budget(w, FiscalFlows.Zero).Spend;
             double Row(string key) => spend.Single(l => l.Key == key).Forecast;

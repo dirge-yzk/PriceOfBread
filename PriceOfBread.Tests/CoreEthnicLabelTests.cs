@@ -179,4 +179,19 @@ public class CoreEthnicLabelTests
         Return(sim, pw, rw);
         AllCore(r, 0.9);   // 親の主流と同じ民族として戻る（中核でない扱いへは戻さない）
     }
+
+    /// <summary>(2284) 親と違う文化で中核の割合が 0.6 の本国格の州の独立は、新しい国では少数派になる＝0.4 へ裏返り、往復で 0.6 に戻る。建国の札の比べ（親と新しい国の中核の民族が違う時だけ裏返す）を消す・親と同じと読む形で赤。</summary>
+    [Fact]
+    public void C8_親と違う文化で中核0割6の本国格の州の独立は裏返り往復で戻る()
+    {
+        var sim = Board(); var pw = sim.Nations[0].World;
+        var r = pw.Regions.First(x => x.Id != 0 && x.Tier != RegionTier.Colonial);
+        Set(r, "別の民族", 0.6); r.Tier = RegionTier.Integrated;
+        Assert.NotEqual("別の民族", Diplomacy.MajorityCultureReligion(pw).culture);   // 前提：親の札は別
+        var rw = Rebel(sim, pw, r);
+        Assert.Equal("別の民族", Diplomacy.MajorityCultureReligion(rw).culture);       // 新しい国の札は州の文化
+        AllCore(r, 0.4);
+        Return(sim, pw, rw);
+        AllCore(r, 0.6);
+    }
 }

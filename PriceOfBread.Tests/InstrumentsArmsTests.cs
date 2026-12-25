@@ -112,6 +112,9 @@ public class InstrumentsArmsTests
                 Near(hand, af.D(rw, "wantQtyTotal"));
                 Near(af.D(rp, "wantQtyTotal"), af.D(rw, "wantQtyTotal"));
                 Near(af.D(rp, "otherWantQty"), af.D(rw, "otherWantQty"));
+                // (2284) 0 の 342 寄与の側：寄与の和÷平時の必要の和（1 で切る）はエンジンの充足（engineEquipFillShare）と一致し、戦時の行でも平時の行と同じ（寄与も平時の必要で数える）
+                foreach (var row in new[] { rp, rw }) Near(af.D(row, "engineEquipFillShare"), Math.Min(1.0, af.D(row, "fillContribQtyTotal") / af.D(row, "wantQtyTotal")));
+                Near(af.D(rp, "fillContribQtyTotal"), af.D(rw, "fillContribQtyTotal"));
                 foreach (var n in names) Near(3.0 * af.D(rp, n + "WantQty"), af.D(rw, n + "WantQty"));   // WantQty は戦時の必要のまま
                 pairs++;
             }
