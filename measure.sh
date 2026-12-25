@@ -269,6 +269,8 @@ export POB_SOURCE_HASH="$HASH"
 # ★2026-09-30（作者裁定「計算量の予算」）：selfplay-batch は計算量の測り（1試合あたりの CPU 秒・全長の件数の1試合の平均・推定の計算量・覆う割合・
 #   予算の上限と目標・「予算の内／超過」の1行）を帯の報告とは**別のファイル** <出力>.cost へ書く（報告は恒等の検証で全行バイト一致を見る＝揺れる値を入れない）。
 if [ "${1:-}" = "selfplay-batch" ]; then export POB_COST_OUT="$OUT.cost"; rm -f "$POB_COST_OUT"; fi
+# (2275) B68 5 種の報告も走る前に消す（前の回の報告・.cost・.manifest・.fidelity-baseline.tsv に今回の木の指紋を付けない・Runner が書かなかった時に〈在るか〉だけで通さない）
+[ -n "${POB_FIRST5_OUT:-}" ] && rm -f "$POB_FIRST5_OUT" "$POB_FIRST5_OUT.cost" "$POB_FIRST5_OUT.manifest" "$POB_FIRST5_OUT.fidelity-baseline.tsv"
 "$DOTNET" "$SNAP/PriceOfBread.Runner/bin/Release/net10.0/PriceOfBread.Runner.dll" "$@" > "$OUT" 2>&1
 RC=$?
 # ★2026-10-17（開発の高速化）：POB_FIRST5_OUT＝同じ10種の走りの先頭5試合（seeds 1..5）の報告（Runner が書く・selfplay-batch 5 と同じ報告）。マニフェストも同じ木の物を写す。
