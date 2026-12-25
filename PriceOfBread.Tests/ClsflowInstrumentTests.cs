@@ -84,7 +84,6 @@ public class ClsflowInstrumentTests
         sim.StepQuarter();
         var w = sim.Nations[0].World;
         w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
-        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         int withCap = 0;
         foreach (var r in w.Regions)
             for (int i = 0; i < r.Pops.Count; i++)
@@ -265,7 +264,7 @@ public class ClsflowInstrumentTests
         var c = w.Coef; var d = new Coefficients();
         Assert.True(c.JobSearchRatePerQuarter.Value > 0 && c.JobSearchUsesEma > 0, "前提：職探しは失業の移動平均を読む");
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         keep(c, d);

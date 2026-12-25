@@ -233,7 +233,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "ClergyJoinRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "JobSearchRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "PromotionSpeedPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "EmigrationMaxPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
@@ -601,7 +600,7 @@ public class UnitTypeTests
         [
             ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
             ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
-            ("JobSearchRatePerQuarter", typeof(RatePerQuarter)), ("PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
+            ("JobSearchRatePerQuarter", typeof(RatePerQuarter)),
             ("PromotionSpeedPerQuarter", typeof(RatePerQuarter)), ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
             ("PopGrowthRatePerMonth", typeof(RatePerMonth)), ("CrudeBirthRatePerYear", typeof(RatePerYear)),
             ("ClergyFloorShare", typeof(Share)), ("ReligiousProfessionShare", typeof(Share)),

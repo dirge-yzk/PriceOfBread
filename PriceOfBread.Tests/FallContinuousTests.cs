@@ -19,7 +19,6 @@ public class FallContinuousTests
         var c = sim.World.Coef;
         // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・昇進は 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         var r = sim.World.Region;

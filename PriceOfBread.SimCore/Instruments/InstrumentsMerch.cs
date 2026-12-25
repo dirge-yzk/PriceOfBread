@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string MerchHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\tmerchantK\tartisanK\tworkerK\tmerchantEmpty\tartisanEmpty\t"
-        + "avgPerCap\tworkerSavPerCap\tmeritActive\tlockBOpen\tlockABlockedArtisan\t"
+        + "avgPerCap\tworkerSavPerCap\tmeritActive\t"
         + "merchEarnedPerCap\tworkerIncomePerCap\temptyMerchantEarnedPerMonth\tmerchantDebt\tpromotionPremium"
         + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader + MidHeader + MerchGoHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
 
@@ -126,14 +126,14 @@ public static partial class Instruments
     /// <summary>試験の読み口：この州の商人の行き来の 7 列の写し。</summary>
     internal static double[]? MerchGoGet(Region r) => MerchSteps.TryGetValue(r, out var a) ? (double[])a.Go.Clone() : null;
 
-    /// <summary>1 つの州の再計算の結果（純関数の返り値）。LockBOpen＝職人の入口の元手の門（商人は読まない）。</summary>
+    /// <summary>1 つの州の再計算の結果（純関数の返り値）。</summary>
     internal readonly record struct MerchLocksRow(double PopK, double MerchantK, double ArtisanK, double WorkerK, bool MerchantEmpty, bool ArtisanEmpty,
-        double AvgPerCap, double WorkerSavPerCap, bool MeritActive, bool LockBOpen, double MerchEarnedPerCap, double WorkerIncomePerCap, double EmptyMerchantEarned, double MerchantDebt);
+        double AvgPerCap, double WorkerSavPerCap, bool MeritActive, double MerchEarnedPerCap, double WorkerIncomePerCap, double EmptyMerchantEarned, double MerchantDebt);
 
     static double NetOf(Pop p) => (p.Savings - p.Debt).Value;   // (2237) 貯蓄−借り。エンジンの Meritocracy.NetAsset を呼ばずにここで数える（同じ向きに壊れない）
 
-    /// <summary>州の POP から錠 A・B を再計算する（読むだけ・エンジンの関数は呼ばない）。<paramref name="pettyEntryRate"/>＝小営業の入口の四半期率（係数の値）。</summary>
-    internal static MerchLocksRow MerchLocks(Region r, double pettyEntryRate)
+    /// <summary>州の POP から人数・1 人あたりの純資産・稼ぎを数える（読むだけ・エンジンの関数は呼ばない）。</summary>
+    internal static MerchLocksRow MerchLocks(Region r)
     {
         double total = 0, totalSav = 0;
         foreach (var p in r.Pops) { total += p.Size; totalSav += System.Math.Max(0, NetOf(p)); }
@@ -145,9 +145,8 @@ public static partial class Instruments
         bool mEmpty = !(mk > MerchEps), aEmpty = !(ak > MerchEps);
         double wSavPc = wk > MerchEps ? NetOf(worker!) / wk : double.NaN;
         bool meritActive = total > MerchEps && r.MeritFromIndex >= 0 && r.MeritToIndex >= 0;
-        bool lockB = meritActive && pettyEntryRate > 0 && avgPerCap > MerchEps && wk > MerchEps && wSavPc >= avgPerCap;
         double mEarn = merchant is null ? 0 : merchant.EarnedPerMonth.Value;
-        return new MerchLocksRow(total, mk, ak, wk, mEmpty, aEmpty, avgPerCap, wSavPc, meritActive, lockB,
+        return new MerchLocksRow(total, mk, ak, wk, mEmpty, aEmpty, avgPerCap, wSavPc, meritActive,
             mk > MerchEps ? mEarn / mk : double.NaN, wk > MerchEps ? worker!.EarnedPerMonth.Value / wk : double.NaN,
             mEmpty ? mEarn : double.NaN, merchant?.Debt.Value ?? 0);
     }
@@ -246,15 +245,15 @@ public static partial class Instruments
         if (!On || w.WarmupFrozen) return;
         var buf = MerchBufs.GetValue(w, _ => new MerchBuf());
         buf.Rows.Clear(); buf.Steps.Clear(); buf.Tails.Clear();
-        string nation = NameOf(w); double pettyRate = w.Coef.PettyEntryRatePerQuarter.Value, premium = w.Coef.PromotionPremium;
+        string nation = NameOf(w); double premium = w.Coef.PromotionPremium;
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string B(bool v) => v ? "1" : "0";
         foreach (var r in w.Regions)
         {
-            var m = MerchLocks(r, pettyRate);
+            var m = MerchLocks(r);
             var stepAcc = MerchSteps.GetValue(r, _ => new MerchStepAcc()); stepAcc.Reset(); buf.Steps.Add(stepAcc);   // stepAcc〔履歴 InstrumentsMerch.cs#7〕
             buf.Rows.Add(string.Join("\t", I(w.Year), nation, r.Name, r.Tier.ToString(), F(m.PopK), F(m.MerchantK), F(m.ArtisanK), F(m.WorkerK), B(m.MerchantEmpty), B(m.ArtisanEmpty),
-                F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive), B(m.LockBOpen), B(m.LockBOpen && m.ArtisanEmpty),
+                F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive),
                 F(m.MerchEarnedPerCap), F(m.WorkerIncomePerCap), F(m.EmptyMerchantEarned), F(m.MerchantDebt), F(premium)));
             buf.Tails.Add(RmAnchorTail(w, r));   // (1662) c198rm
         }

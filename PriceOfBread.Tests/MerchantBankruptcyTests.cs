@@ -24,7 +24,7 @@ public class MerchantBankruptcyTests
         public Board(bool still = true)
         {
             var c = Sim.Coef; var off = new RatePerQuarter(0);
-            if (still) c.JobSearchRatePerQuarter = c.PromotionSpeedPerQuarter = c.MiddleExitRatePerQuarter = c.PettyEntryRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
+            if (still) c.JobSearchRatePerQuarter = c.PromotionSpeedPerQuarter = c.MiddleExitRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
             if (still) c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
             foreach (var n in Sim.Nations) foreach (var r in n.World.Regions)
             {

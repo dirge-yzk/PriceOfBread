@@ -1841,7 +1841,7 @@ public class MilitaryTests
             s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(soldierEarnedPerHead * s.Size);
             Assert.True(work.EarnedPerMonth / work.Size > farm.EarnedPerMonth / farm.Size, "前提が崩れた：頭数あたりでは都市労働者が上（順位が逆になる盤面）");
             double flow = 0.1 * s.Size, f0 = farm.Size, w0 = work.Size, pop0 = r.SumPopulation(), vac = 0;
-            object[] args = [r, w, 1.0, s, 0, flow, 1.0, 1.0, c, vac, true];
+            object[] args = [r, w, s, 0, flow, 1.0, 1.0, c, vac, true];
             RouteViaPoolM.Invoke(null, args);
             return (farm.Size - f0, work.Size - w0, flow, r.SumPopulation() - pop0,
                     1.2 * Military.WorkingAdults(s) / s.Size, 1.0 * Military.WorkingAdults(s) / s.Size);

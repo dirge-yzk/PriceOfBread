@@ -328,9 +328,26 @@ public class MerchantBillTests
         for (int i = 0; i < a.Length; i++) Is(a[i], b[i], $"層 {i} の人数（純資産は同じ）", 1e-9);
     }
 
-    private static double ArtisanIn(double workerSav, double workerDebt)
+    /// <summary>商人だけが 1 人あたり貯蓄 100・借り <paramref name="merchantDebt"/>。ほかの層は 17（純資産も 17）。聖職者の出（貧しさ＝1−自分の純資産÷州の平均）だけを動かした後の聖職者。</summary>
+    private static double ClergyLeft(double merchantDebt)
     {
-        // 商人だけが 1 人あたり貯蓄 100・借り 83（純 17）。ほかの層は 17。小営業の入口の外の道は止める
+        var (w, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(10 * merchantDebt); });
+        var c = w.Coef; var off = new RatePerQuarter(0);
+        c.JobSearchRatePerQuarter = off; c.UpperFallRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = new RatePerQuarter(0.1);
+        Meritocracy.Step(w, c);
+        return r.Pops[r.ClergyPopIndex].Size;
+    }
+
+    [Fact]
+    public void G5_州の平均は商人の次の返しの分を数えない()
+    {
+        Is(10, ClergyLeft(83), "州の平均と同じ純資産 17 の聖職者（商人の純資産も 17）", 1e-9);
+        Assert.True(ClergyLeft(0) < 9.9, "対照：商人の 100 が自分の物なら平均が上がり、聖職者は貧しい側になって出る＝盤が平均を読んでいない");
+    }
+
+    /// <summary>商人（貯蓄 100・借り 83）への入り。立て替える元手は、工場労働者の貯蓄−借り。</summary>
+    private static double MerchantIn(double workerSav, double workerDebt)
+    {
         var (w, r) = Society(r =>
         {
             var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(830);
@@ -338,19 +355,18 @@ public class MerchantBillTests
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-        c.UpperFallRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0.1);
+        c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         Meritocracy.Step(w, c);
-        return r.Pops[r.ArtisanPopIndex].Size - 10;
+        return r.Pops[r.MerchantPopIndex].Size - 10;
     }
 
     [Fact]
-    public void G5_州の平均は商人の次の返しの分を数えない()
-        => Assert.True(ArtisanIn(18, 0) > 0.1, "1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている");
-
-    [Fact]
     public void G5_労働者の借りた分は元手に数えない()
-        => Assert.Equal(0.0, ArtisanIn(100, 90));   // 純 10 ＜ 平均
+    {
+        double own = MerchantIn(10, 0);
+        Is(own, MerchantIn(100, 90), "貯蓄 100・借り 90 の工場労働者からの入り（純資産は同じ 10）", 1e-12);
+        Assert.True(own > 1e-3 && MerchantIn(100, 0) > 1.2 * own, "対照：元手の多い工場労働者から多く入らない＝盤が元手を読んでいない");
+    }
 
     [Fact]
     public void G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ()
@@ -390,7 +406,7 @@ public class MerchantBillTests
     public void G6_計器の州の平均は純資産を読む()
     {
         var (_, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(830); });
-        Is(17, Instruments.MerchLocks(r, 0.1).AvgPerCap, "州の平均（商人の純資産 17・ほかも 17）", 1e-9);
+        Is(17, Instruments.MerchLocks(r).AvgPerCap, "州の平均（商人の純資産 17・ほかも 17）", 1e-9);
         // 末尾の 14 列（資本家と昇りの写し）：借りと貯蓄が同じだけ乗っても、乗せない盤と同じ数
         var (w0, r0) = Society(_ => { });
         var (w1, r1) = Society(x => { for (int i = 0; i < x.Pops.Count; i++) { x.Pops[i].SetSavings(170 + 100 * (i + 1)); x.Pops[i].Debt = new MoneyStock(100 * (i + 1)); } });
@@ -471,7 +487,7 @@ public class MerchantBillTests
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-        c.UpperFallRatePerQuarter = off; c.PettyEntryRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
+        c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
         double Middle() { double s = 0; for (int i = 0; i < r.Pops.Count; i++) if (i != r.MerchantPopIndex && Meritocracy.ClassOf(r, i) == 1) s += r.Pops[i].Size; return s; }
         double m0 = Middle(); Meritocracy.Step(w, c);
         return (merchants - r.Pops[r.MerchantPopIndex].Size, Middle() - m0);
@@ -510,7 +526,7 @@ public class MerchantBillTests
             var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
             var c = w.Coef; var off = new RatePerQuarter(0);
             c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-            c.PettyEntryRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
             r.StateMonopolyMargins = null; c.MerchantMargin = 0.04; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
             foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = food / (1.1 * 1.04 * 10); r.Markets[g.Id].Stock = food > 0 ? 1e9 : 0; r.Markets[g.Id].LastProduced = 0; }   // 資本家 10 人の翌月の食の代金＝food
             Meritocracy.Step(w, c);

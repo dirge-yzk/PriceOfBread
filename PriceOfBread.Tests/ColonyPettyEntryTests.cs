@@ -3,13 +3,12 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(1014) 線 c94pe が開いた〈空の商人へ入る道〉の番人。商人の入口の元手の門（工場労働者の純資産が州の平均以上）は消えた＝商人は MerchantFlowTests の式 1 本で行き来する。職人の門（錠 B）は残る。
+/// <summary>★(1014) 線 c94pe が開いた〈空の商人へ入る道〉の番人。元手の門（工場労働者の純資産が州の平均以上）は商人からも職人からも消えた＝商人は MerchantFlowTests の式、職人は ArtisanEntryTests の式で入る。
 /// 期待は手で置く（エンジンの関数は期待に使わない）。手の数＝0.03×10×100÷(100＋1.5×10)＝0.260870（工場労働者 10 人・1 人の稼ぎ 1・商人が入れば受ける取り分 100・借り 0）。
-/// 突然変異：空の商人を飛ばす・元手の効きを外す・率を小商いの 2% へ戻す・職人の空の行き先も開く。</summary>
+/// 突然変異：空の商人を飛ばす・元手の効きを外す・率を 2% へ替える。</summary>
 [Collection("Instruments")]
 public class ColonyPettyEntryTests
 {
-    private const double Rate = 0.02;   // PettyEntryRatePerQuarter の既定（Coefficients.cs）＝試験が明示で置く（職人の入口だけが読む）
     private const double Hand = 0.260869565;
 
     private static MultiNationSim Two(ulong seed)
@@ -35,22 +34,20 @@ public class ColonyPettyEntryTests
         r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
         r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(merchantSize > 0 ? 100 : 0);
         MerchantFlowTests.HouseholdsBuy(r, 100);
-        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
+        r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(artisanSize > 0 ? 100 : 0);   // 0 人の職人は誰も稼いでいない
         r.Pops[r.MeritToIndex].EarnedPerMonth = r.Pops[r.MeritToIndex].LastEarnedPerMonth = new MoneyPerMonth(1000);
-        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate); w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // 入った商人が同じ回に資本家へ昇る分を外す
+        w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // 入った商人が同じ回に資本家へ昇る分を外す
         return (w, r);
     }
 
-    /// <summary>T1：空の商人（頭数 0・入れば受ける取り分 100・借り 0）へ、工場労働者の持ち金に依らず同じ人数が入る（貯蓄 0 でも 400 でも・錠 B の開閉に依らない）。</summary>
+    /// <summary>T1：空の商人（頭数 0・入れば受ける取り分 100・借り 0）へ、工場労働者の持ち金に依らず同じ人数が入る（貯蓄 0 でも 400 でも）。</summary>
     [Theory]
-    [InlineData(400, true)]
-    [InlineData(0, false)]
-    public void 荷の借りが無ければ空の商人へ持ち金に依らず入る(double workerSav, bool lockB)
+    [InlineData(400)]
+    [InlineData(0)]
+    public void 荷の借りが無ければ空の商人へ持ち金に依らず入る(double workerSav)
     {
         var (w, r) = Craft(0, workerSav);
-        var locks = Instruments.MerchLocks(r, Rate);
-        Assert.Equal(lockB, locks.LockBOpen);
-        Assert.True(locks.MerchantEmpty, "商人が空でない（盤面の前提が崩れた）");
+        Assert.True(Instruments.MerchLocks(r).MerchantEmpty, "商人が空でない（盤面の前提が崩れた）");
         Meritocracy.Step(w, w.Coef);
         double after = r.Pops[r.MerchantPopIndex].Size;
         Assert.True(System.Math.Abs(after - Hand) <= 1e-8, $"空の商人への入り {after:R} ≠ 手の {Hand}");
@@ -69,20 +66,20 @@ public class ColonyPettyEntryTests
         Assert.True(System.Math.Abs(after - part * Hand) <= 1e-8, $"商人への入り {after:R} ≠ 手の {part * Hand}");
     }
 
-    /// <summary>T4：空の職人の行き先と空の専門職（① の行き先）は開かない（持ち場の外へ広げない）。対照：同じ盤面で商人は入る。</summary>
+    /// <summary>T4：空の専門職（① の行き先）は開かない（持ち場の外へ広げない）。空の職人は 1 人目からだけ開く（元手の条件なし＝<see cref="ArtisanEntryTests"/>）＝商人のように工場労働者の人数では入らない。対照：同じ盤面で商人は入る。</summary>
     [Fact]
-    public void 職人と専門職の空の行き先は開かない()
+    public void 専門職の空の行き先は開かず職人は1人目からだけ開く()
     {
         double Art(out double merit, out double merch)
         {
             var (w, r) = Craft(0, 400, artisanSize: 0, meritToSize: 0);
-            Assert.True(Instruments.MerchLocks(r, Rate).LockBOpen, "錠 B が開いていない（盤面の前提が崩れた）");
+            foreach (var x in w.Regions) if (!ReferenceEquals(x, r) && x.ArtisanPopIndex >= 0) { var a = x.Pops[x.ArtisanPopIndex]; a.LastEarnedPerMonth = new MoneyPerMonth(20 * a.Size); }   // 国の職人の平均＝1 人 20（商人と同じ魅力）
             Meritocracy.Step(w, w.Coef);
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;
         }
         double a1 = Art(out double m1, out double c1);
-        Assert.Equal(0.0, a1);
+        Assert.InRange(a1, 1e-9, 0.01);   // 千人の単位＝10 人まで。工場労働者 10（千人）の 2% なら 0.2
         Assert.Equal(0.0, m1);
         Assert.True(c1 > 1e-6, $"対照が効かない（商人に入りが無い）：{c1}");
     }

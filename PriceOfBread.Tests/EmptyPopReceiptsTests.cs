@@ -343,7 +343,6 @@ public class EmptyPopReceiptsTests
         var m = r.Pops[r.MerchantPopIndex]; Kill(m, 0); m.EarnedPerMonth = m.LastEarnedPerMonth = default;
         Assert.Contains(r.Markets, x => x.PopBought is not null);
         if (!trade) foreach (var x in r.Markets) x.PopBought = null;   // 家計が何も買わない＝流通の取り分が無い（工場の材料だけが売れても入らない）
-        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(0.02);
         Meritocracy.Step(w, w.Coef);
         if (trade) Assert.InRange(m.Size, 0.05, 0.4); else Assert.Equal(0.0, m.Size);
     }

@@ -96,7 +96,6 @@ public class MobilityTests
         var c = sim.World.Coef; var r = sim.World.Region;
         // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・資本家への昇りは 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         Assert.True(r.TeacherPopIndex >= 0, "盤面に教師の席が無い");
@@ -387,7 +386,7 @@ public class MobilityTests
         w.WomenRights = WomenRightsLaw.None;   // 権利の梯子なし＝専門職（技師/官僚/医者）の access=0
         w.WomenWageRetention = 0.0;
         // ①昇格だけを残して隔離（他の移動機構は率0）
-        c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
+        c.JobSearchRatePerQuarter = new RatePerQuarter(0);
         c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         var worker = r.Pops[r.MeritFromIndex];
         var eng = r.Pops[r.MeritToIndex];

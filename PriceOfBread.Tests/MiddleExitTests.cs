@@ -21,7 +21,7 @@ public class MiddleExitTests
         Assert.Equal(Premium, c.PromotionPremium);
         Assert.Equal(Rate, c.MiddleExitRatePerQuarter.Value);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0);
         if (!entry) c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
@@ -145,9 +145,15 @@ public class MiddleExitTests
             SetIncome(r.Pops[r.MeritFromIndex], 0);
             foreach (int i in Middle(r)) { SetIncome(r.Pops[i], y); r.Pops[i].SetSavings(0); }
             var n0 = Middle(r).Select(i => (i, r.Pops[i].Size)).ToArray();
+            double f0 = r.Pops[r.MeritFromIndex].Size;
             Meritocracy.Step(sim.World, sim.World.Coef);
             foreach (var (i, n) in n0)
                 if (i == r.MerchantPopIndex && y > 0) Assert.True(r.Pops[i].Size > n, "労働者の稼ぎが 0 で商人に手取りが在るのに、商人へ入らない（行き来は両向き＝MerchantFlowTests の盤）");
+                else if (i == r.ArtisanPopIndex && y > 0)   // 職人へは、商人へ移った後の稼ぎの無い工場労働者がその 3% だけ入る（職人の条件は なし＝台帳 A155・x はほぼ無限大）。出は 0
+                {
+                    double left = f0 - (r.Pops[r.MerchantPopIndex].Size - n0.First(z => z.i == r.MerchantPopIndex).Size);
+                    Assert.True(left < f0 && System.Math.Abs(r.Pops[i].Size - n - Rate * left) <= 1e-6 * f0, $"点 0・稼ぎ {y}：職人の増え {r.Pops[i].Size - n:R} ≠ 残りの工場労働者 {left:R} の 3%");
+                }
                 else Assert.True(System.Math.Abs(r.Pops[i].Size - n) <= 1e-12 * n, $"点 0・稼ぎ {y}：{r.Pops[i].ClassName} が動いた（{n:R}→{r.Pops[i].Size:R}）");
             Assert.All(r.Pops, p => Assert.True(double.IsFinite(p.Size) && double.IsFinite(p.Savings.Value), $"{p.ClassName} が非有限"));
         }
@@ -231,7 +237,7 @@ public class MiddleExitInstrumentTests
             var w = sim.Nations[0].World; var c = w.Coef; var r = w.Region;
             Assert.NotEqual(RegionTier.Colonial, r.Tier);
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
-            c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
+            c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
             var worker = r.Pops[r.MeritFromIndex];
             worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(worker.Size); worker.Literacy = 0.5; worker.EducationFill = 1.0;
             var ids = Layers(r);

@@ -94,7 +94,7 @@ public class MerchantFlowTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = off; c.PettyEntryRatePerQuarter = off; c.JobSearchRatePerQuarter = off;
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off;
         c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
         var r = w.Regions.First(x => x.MeritFromIndex >= 0 && x.MeritToIndex >= 0 && x.MerchantPopIndex >= 0 && x.ArtisanPopIndex >= 0 && x.InvestorPopIndex >= 0);
         for (int i = 0; i < r.Pops.Count; i++)
@@ -232,7 +232,7 @@ public class MerchantFlowInstrumentTests
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
-            c.PromotionSpeedPerQuarter = off; c.PettyEntryRatePerQuarter = off; c.JobSearchRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
+            c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
             var before = new System.Collections.Generic.Dictionary<Region, double[]>();   // 上の StepQuarter の分が道の列に残っている＝差で読む
             foreach (bool colonial in new[] { false, true })
