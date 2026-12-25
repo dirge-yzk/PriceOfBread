@@ -12,10 +12,7 @@ public class MoneyFieldCarryTests
     /// <summary>盤①の今の漏れ＝換算されず、前の国の通貨の数のまま受け手の国へ入る欄。</summary>
     private static readonly string[] KnownNotConverted =
     [
-        "Pop.LastEarnedPerMonth", "Pop.EarnedPerMonth", "Pop.PaidPerMonth", "Pop.LandRentPerMonth", "Pop.LandTaxBasisAdjPerMonth",
-        "Pop.IndustrialRentPerMonth", "Pop.SubsistenceValuePerMonth",
-        "Market.Price", "Market.ReservationWage", "Producer.LastRevenue", "Producer.LastCost", "Producer.ConstructionPayPerDay", "Region.StateSpent",
-        "Region.CumEducationCost", "Region.CumStateMonopolyRevenue",
+        "Producer.ConstructionPayPerDay", "Region.CumEducationCost", "Region.CumStateMonopolyRevenue",
     ];
 
     /// <summary>盤①で 0 になるのが正しい欄（ほかの欄の 0 はお金が消える誤り）：国債の保有は発行国の対外債へ振り替え・凍結した地代は消す・
@@ -37,7 +34,7 @@ public class MoneyFieldCarryTests
     /// <summary>盤②③で運ばなくてよい欄＝人が移った後、力学が読む前に必ず書き直す作業の欄と、力学が読まない表示の欄。</summary>
     private static readonly string[] Rewritten =
     [
-        "Pop.SubsistenceShare", "Pop.LastEducationFill", "Pop.ChildLaborRate", "Pop.MilLoss", "Pop.MilFamine",
+        "Pop.SubsistenceShare", "Pop.ChildLaborRate", "Pop.MilLoss", "Pop.MilFamine",
         "Pop.RemainingBudget", "Pop.GoodDemand", "Pop.GoodNeed",
     ];
 

@@ -251,15 +251,15 @@ public class ConservationTests
         // 相続（EmptyPopEstate）が貯蓄だけを移す。貯蓄 0 の空の層は払い手に並ばず素通りする＝移す物を足す時は入口の条件も広げる
         ["Debt／商人"] = "0 の 264",
         // 国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
-        ["BondHoldings／商人"] = "起票待ち（国債）",
-        ["BondHoldings／資本家"] = "起票待ち（国債）",
+        ["BondHoldings／商人"] = "0 の 319（国債）",
+        ["BondHoldings／資本家"] = "0 の 319（国債）",
         // 流通のマージン・輸入品と作り手の居ない財の売上（EconomyStep）を、人が居るかを見ずに商人の口座へ入れる
-        ["EarnedPerMonth／商人"] = "起票待ち（商人の稼ぎ）",
-        ["LastEarnedPerMonth／商人"] = "起票待ち（商人の稼ぎ）",
+        ["EarnedPerMonth／商人"] = "0 の 320（商人の稼ぎ）",
+        ["LastEarnedPerMonth／商人"] = "0 の 320（商人の稼ぎ）",
         // 産地の地代などを、受け手（持ち主・聖職者・働き手・投資家）が居るかを見ずに口座へ入れる（EconomyStep）
-        ["EarnedPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
-        ["LastEarnedPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
-        ["LandRentPerMonth／資本家"] = "起票待ち（資本家の稼ぎ）",
+        ["EarnedPerMonth／資本家"] = "0 の 321（資本家の稼ぎ）",
+        ["LastEarnedPerMonth／資本家"] = "0 の 321（資本家の稼ぎ）",
+        ["LandRentPerMonth／資本家"] = "0 の 321（資本家の稼ぎ）",
     };
 
     /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>
