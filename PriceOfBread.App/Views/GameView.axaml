@@ -212,7 +212,7 @@
             <!-- 確認モーダル（植民地化・侵略） -->
             <Border IsVisible="{Binding ConfirmOpen}" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6"
-                    MinWidth="340" MaxWidth="420" Padding="0" ZIndex="9">
+                    MinWidth="340" MaxWidth="420" Padding="0" ZIndex="11">
                 <DockPanel>
                     <!-- ★2026-08-24作者指示：✕は撤去（選択肢を選ばずに閉じる経路を作らない）＝残るのは「実行」と「中止」の2択。 -->
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10,14,8">
@@ -235,8 +235,7 @@
                     Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6"
                     MinWidth="360" MaxWidth="450" Padding="0" ZIndex="10">
                 <DockPanel>
-                    <!-- ★2026-08-26作者裁定：✕は撤去し「静観する」を明示のボタンへ（選ばずに閉じる経路を作らない＝確認モーダルと同じ規律）。
-                         静観は残す＝挑発も緩和も18ヶ月のクールダウンを食うので、「今は動かない」が正当な手である。 -->
+                    <!-- ★2026-08-26作者裁定：✕は撤去し「静観する」を明示のボタンへ（選ばずに閉じる経路を作らない＝確認モーダルと同じ規律）。 -->
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="14,10,14,8">
                         <TextBlock Grid.Column="0" Text="{Binding TensionPopupTitle}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
                     </Grid>

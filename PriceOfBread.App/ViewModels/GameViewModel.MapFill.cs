@@ -249,6 +249,11 @@ public partial class GameViewModel
         return MapData.NationColor(name, name.Length);
     }
 
+    /// <summary>B148：持ち分の持ち主の鍵（Region.ForeignRulers＝構築時の名 BaseName）→今の表示名と色。名乗った国（変名）は BaseName か Name で探して本国と同じ名と色を返す。
+    /// 見つからない鍵（消えた国・抽象の勢力）は鍵のまま・名前から決めた色（旧と同じ）。先例は FindPower（GameViewModel.Law.cs）。</summary>
+    private (string Name, Avalonia.Media.Color Color) ForeignRulerOf(string key)
+        => FindPower(key) is { } p ? (Lbl(p), NationColorByName(p.Name)) : (key, NationColorByName(key));
+
     /// <summary>外国勢力の分（qForeign/DominanceQ）を、持分の比で外国ごとの色へ按分した色の和（0..255×その分）と指紋。持ち主の内訳が無いときは黒。</summary>
     private (double R, double G, double B, ulong Sig) ForeignMix(Region rg, int qForeign)
     {
@@ -262,9 +267,9 @@ public partial class GameViewModel
             if (!(rg.ForeignShares[k] > 0) || string.IsNullOrEmpty(rg.ForeignRulers[k])) continue;
             int qk = (int)(rg.ForeignShares[k] / total * qForeign * 8);   // 指紋の刻み＝按分の 1/8（値も同じ整数から作る）
             double f = qk / 8.0;                                          // DominanceQ 刻みの分
-            var c = NationColorByName(rg.ForeignRulers[k]);
+            var c = ForeignRulerOf(rg.ForeignRulers[k]).Color;   // B148：変名した国の今の色（旧は BaseName で今の名を引いて外れ、名前から決めた別の色になった）
             r += f * c.R; g += f * c.G; b += f * c.B;
-            sg = Mix(Mix(sg, (ulong)rg.ForeignRulers[k].GetHashCode()), (ulong)qk);
+            sg = Mix(Mix(Mix(sg, (ulong)rg.ForeignRulers[k].GetHashCode()), ((ulong)c.R << 16) | ((ulong)c.G << 8) | c.B), (ulong)qk);   // 指紋に引き直した色を混ぜる（国が名乗って色が替われば塗りを焼き直す）
         }
         return (r, g, b, sg);
     }

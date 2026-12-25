@@ -90,7 +90,7 @@ public partial class GameViewModel
         _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfSS = _player.SocialSecurityLaw;
         _pfColSuf = _player.ColonialSuffrage; _pfMigSuf = _player.MigrantNativeSuffrage;   // 参政権の範囲2法（2026-08-16）
         _pfGold = _player.OnGoldStandard;
-        _pfDefault = _player.HadSovereignDefault; _pfEpidemic = _player.EpidemicActiveYears > 0;
+        _pfDefault = _player.SovereignDefaultCount; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
         _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_player.SelfPower!);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
@@ -118,9 +118,9 @@ public partial class GameViewModel
         foreach (var p in powers) if (p.Nation is not null) curIds.Add(p.Id);
         if (_prevPowerIds != null)
             foreach (var p in powers)
-                if (p.Nation is { } nw && !_prevPowerIds.Contains(p.Id))
+                if (p.Nation is not null && !_prevPowerIds.Contains(p.Id))
                 {
-                    QueueNewsText(Page.DiplomacyWar, $"{p.Name}が独立して建国された", NewsGold, nw.Latitude, nw.Longitude, false); Annal(Page.DiplomacyWar, $"{p.Name}が独立して建国");
+                    // B61：国が生まれる口は 2 つ（MultiNationSim.cs:259・:283）で、どちらも直後に内戦の記録を残す＝年表は外交の記録の行、年代記は下の内戦の始まりの行が出す（ここで〈独立して建国〉と書くと、政体をめぐる内戦の反乱側まで独立と書き、2 行・3 行に重なった）。
                     // ★内戦の陣営選択（P8・2026-09-06）：自国を親とする内戦タグの戦争の相手＝自国から立った反乱国家。ここは待ちに置くだけ＝窓は DetectDiplomacyPopups が出す。
                     if (!Spectating && SideChoiceWar() is null && _sim.Diplomacy.Wars.Exists(w2 => w2.CivilWarParent == Me && (w2.A == p || w2.B == p))) _sideChoiceRebelId = p.Id;   // 観戦では陣営を選ばない（選ぶ主体が居ない）
                 }
@@ -158,7 +158,7 @@ public partial class GameViewModel
                     {
                         bool mineCw = cwp.Nation == _player;
                         CountNews("内戦の始まり", false);   // 年表へは流さない（外交ログの内戦の始まりと同じ出来事が 2 行になるため）＝年代記は残す
-                        Annal(Page.DiplomacyWar, $"{cwp.Name}で内戦が起き、{reb.Name}が立った");
+                        Annal(Page.DiplomacyWar, war.CivilWarSecession ? $"{reb.Name}が{cwp.Name}から独立を宣言した" : $"{cwp.Name}で内戦が起き、{reb.Name}が立った");   // B61：分離独立と政体の内戦で書き分ける（政体の内戦に〈独立〉の字を使わない）
                     }
                 }
             foreach (var k in _prevCivilWarKeys)
@@ -182,7 +182,7 @@ public partial class GameViewModel
             // 自国分は既存の自国エッジ（恐慌/金本位/デフォルト＝即時）が流すため他国のみ＝二重にしない。Id基準＝建国/消滅の国数変動に強い。
             if (!mine)
             {
-                _prevEconState ??= new System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, bool Def, bool Fam)>();
+                _prevEconState ??= new System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, int Def, bool Fam)>();
                 // ★ヒステリシス（2026-08-23）：入り>0.20／出<0.08＝エンジンの計器（depEnter/depExit）と同じ2値。以前は同一閾値で入りと出を判定＝境界で点滅していた。
                 bool depN = SelfPlayMatch.InDepression(_prevEconState.TryGetValue(id, out var pePrev) && pePrev.Dep, w.GdpPcDrawdown.Value);
                 bool famN = w.HarvestFactor < FamineHarvest;
@@ -194,10 +194,10 @@ public partial class GameViewModel
                     else if (!depN && pe.Dep) CountNews("外国の景気の回復", false);
                     if (w.OnGoldStandard && !pe.Gold) CountNews("外国の金本位", false);
                     else if (!w.OnGoldStandard && pe.Gold) CountNews("外国の金本位", false);
-                    if (w.HadSovereignDefault && !pe.Def) { CountNews("外国の債務不履行", false); Annal(Page.FiscalMoney, $"{powers[i].Name}が債務不履行"); }
+                    if (w.SovereignDefaultCount > pe.Def) { CountNews("外国の債務不履行", false); Annal(Page.FiscalMoney, $"{powers[i].Name}が債務不履行"); }
                     if (famN && !pe.Fam) CountNews("外国の大凶作", false);
                 }
-                _prevEconState[id] = (depN, w.OnGoldStandard, w.HadSovereignDefault, famN);
+                _prevEconState[id] = (depN, w.OnGoldStandard, w.SovereignDefaultCount, famN);
             }
             _prevPolities[id] = w.Polity;
         }
@@ -240,7 +240,7 @@ public partial class GameViewModel
         if (_player.MigrantNativeSuffrage != _pfMigSuf) Notice(Page.PoliticsLaw, _player.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? "移民原住民参政権が施行された" : "移民原住民参政権が廃止された", NewsBlue);
         if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
         if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
-        if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
+        if (_player.SovereignDefaultCount > _pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
         bool epiNow = _player.EpidemicActiveYears > 0;
         if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
         // 接15（監査2026-07-11・2026-07-25）：治安崩壊のエッジ通知（従来は観測量が毎月更新されるのにプレイヤーに不可視だった）
@@ -256,6 +256,7 @@ public partial class GameViewModel
         var warNow = new System.Collections.Generic.Dictionary<(long, long), string>();
         foreach (var war in _sim.Diplomacy.Wars)
         {
+            if (war.CivilWarParent is not null) continue;   // B61：内戦は上の内戦の始まりと決着の行が持つ＝開戦と講和の行を重ねない
             var k = war.A.Id < war.B.Id ? (war.A.Id, war.B.Id) : (war.B.Id, war.A.Id);
             warNow[k] = $"{war.A.Name}と{war.B.Name}";
             if (_prevWars != null && !_prevWars.ContainsKey(k)) Annal(Page.DiplomacyWar, $"{warNow[k]}が開戦");

@@ -5,6 +5,7 @@ using PriceOfBread.SimCore.Display;
 namespace PriceOfBread.Tests;
 
 /// <summary>★(501) 段2：画面の配置（背景・浮かぶ窓・キー・保存）と、ページの欄の並べの計算の番人。描画そのものは --uishot が見る＝ここは Avalonia に依らない部分だけを見る。</summary>
+[Collection("LayoutStore")]   // (2279) 配置の保存先（static）を書き換える試験と同じ集まり＝同時に走らせない
 public class LayoutTests
 {
     [Fact]

@@ -8,6 +8,7 @@ using System.Linq;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using PriceOfBread.App.Layout;
 using CommunityToolkit.Mvvm.Input;
 using PriceOfBread.App.Controls;
 using PriceOfBread.SimCore;
@@ -74,6 +75,12 @@ public partial class GameViewModel
         RefreshMap(zoomOnly: true);
     }
 
+    /// <summary>B54：州の取扱高（LastPortThroughput）・陸の直行の額（LastLandPartnerFlow）は四半期の最初の清算で 0 に戻り、清算ごとに足される累計。
+    /// その時点の累計に入っている清算の回数＝日から導く（月末ごとに清算＝30・60 日を過ぎたら 1・2 回・最後の清算の後（四半期の頭）は 3 回）。</summary>
+    private static int ClearingsInAccumulation(int dayInQuarter) =>
+        dayInQuarter >= 2 * Calendar.DaysPerMonth ? 2 : dayInQuarter >= Calendar.DaysPerMonth ? 1 : Calendar.MonthsPerQuarter;
+    private double MonthlyOfCumulation(double cum) => cum / ClearingsInAccumulation(_dayInQuarterUI);
+
     private void RefreshMap(bool zoomOnly = false)
     {
         var labels = new List<MapLabel>(MapLabels.Count + 16);
@@ -96,6 +103,7 @@ public partial class GameViewModel
                 lst.Add(cp);
             }
             RefreshPoliticalFill();   // 政治の塗り分け（2026-09-02）＝所有が変わった時だけ焼き直す（ズームだけの更新では触らない）
+            RebuildShownHover();      // B57：入れ物を捨てた直後に、窓が見えていれば出している 1 件だけ今の値で作り直す
         }
         for (int ni = 0; ni < _sim.Nations.Count; ni++)
         {
@@ -377,16 +385,16 @@ public partial class GameViewModel
 
         // ── 陸脚：内陸州 → 港（自分の最寄りの港・無ければ借りている港）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
         string portName = rg.IsPort ? rg.Name : rg.NearestPortName.Length > 0 ? rg.NearestPortName : rg.LastTransitPortName;
-        double portQ = Calendar.PerQuarterToPerMonth(rg.LastPortThroughput);
+        double portQ = MonthlyOfCumulation(rg.LastPortThroughput);
         if (!rg.IsPort && portName.Length > 0 && FlowShown(portQ)) LandPath(rg.Name, portName, 1.0);
         // ── 陸の直行：州↔州の陸路交易（エンジンの記帳＝陸の方が近かった最大の相手）
-        if (rg.LastLandPartnerName.Length > 0 && FlowShown(Calendar.PerQuarterToPerMonth(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
+        if (rg.LastLandPartnerName.Length > 0 && FlowShown(MonthlyOfCumulation(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
 
         // ── 海：州の港 → 取引のある国の海への口（国×国の取引額・往復の和）
         if (portName.Length == 0 || !FlowShown(portQ)) return;
         var oc = SimCore.Climate.CityCoord(portName);
         if (NoCoord(oc)) return;
-        var pf = _sim.Market.LastPairFlow;
+        var pf = _sim.Market.LastPairFlow;   // B54：これは四半期の終わりに前の四半期の 1 枚（3 回の清算の和）を退避した表（MultiNationSim.cs:946）＝戻す時が違い、いつも 3 回ぶん＝下の /3 は正しい（MonthlyOfCumulation にしない）
         int n = _sim.Nations.Count;
         if (pf is null || pf.Length != n || me >= n) return;   // 分離・併合で国の数が変わった直後＝表と並びがずれる＝描かない
         for (int b = 0; b < n; b++)
@@ -648,7 +656,10 @@ public partial class GameViewModel
             if (fForeign > 0 && tot > 0)
                 for (int k = 0; k < fn; k++)
                     if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k]))
-                        ents.Add((rg.ForeignRulers[k], rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(NationColorByName(rg.ForeignRulers[k])), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
+                    {
+                        var (fName, fColor) = ForeignRulerOf(rg.ForeignRulers[k]);   // B148：名乗った国は今の表示名と色（本国と同じ）
+                        ents.Add((fName, rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(fColor), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
+                    }
         }
         // 作者指示 2026-11-28：半円と凡例は大きい順でなく、常に 国家→外国勢力→在地勢力→無統治 の順（外国勢力の中は割合の大きい順・同率は名前順＝決定論）。
         static int Group(string name, bool foreign) => !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleLocalName ? 2
@@ -721,7 +732,7 @@ public partial class GameViewModel
         if (rg.IsPort)
         {
             info.Lines.Add(new MapHoverLine { Text = $"港の大きさ：{Fmt.Of(PriceOfBread.SimCore.Display.Unit.Count, rg.PortCapacity)}", Brush = HoverText });   // 港の大きさ（旧い窓の「港の拡張」＝州の表の「港」と同じ値）
-            info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(Calendar.PerQuarterToPerMonth(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
+            info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(MonthlyOfCumulation(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
             if (rg.LastTradeThrottle < 1.0)   // 港の律速（積み出しが律速率に絞られている）のときだけ
                 info.Problems.Add(new MapHoverLine { Text = $"港の詰まり {Fmt.Share(1.0 - rg.LastTradeThrottle)}", Brush = HoverWarn, Weight = FontWeight.Bold });
         }   // 3桁区切りは全廃（作者裁定2026-08-10）。取扱高は四半期累計（BilateralMarket が第1清算のみリセット）＝月割して他タブの/月と物差しを揃える（2026-08-23）
@@ -834,6 +845,15 @@ public partial class GameViewModel
             return _provHoverCache[rg] = BuildProvinceHover(rg, w, NationLabelOf(w), rg.SumPopulation());
         }
         return null;
+    }
+
+    /// <summary>B57：窓「州」が出している相手を今の値で作り直す（四半期の更新と窓を開き直した時）。窓が閉じている間は作らない＝見えていない物に時間を使わない。
+    /// 相手の州・植民地が無くなっていたら null（割譲の後に前の持ち主の名のまま残らない）。出した物は次の更新まで入れ物が持つ。</summary>
+    private void RebuildShownHover()
+    {
+        if (ShownHover is null || !Layout.IsShown(Slot.Province)) return;
+        MapHoverInfo? h = _shownRegion is { } rg ? ProvinceHoverOf(rg) : _shownColony is { } col ? ColonyHoverOf(col) : null;
+        ShownHover = h;   // 変えた時の控えの付け直しは OnShownHoverChanged（入れ物から引く）
     }
 
     /// <summary>植民地・未領有の標的のホバー（当たった時に作る）。帰属の名は旧の組み立てと同じ（国の植民地＝「国名の植民地」・抽象の勢力＝「未領有」）。座標の無い物は null。</summary>

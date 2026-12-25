@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2219) 画面の操作国の取り違えと付け直し・セーブの番人。実際の GameViewModel を作って確かめる（タイマーは動かさず Shutdown で止める・画面は出さない）。
 /// 盤：イギリスとフランスの世界に SpawnNation で末尾に 1 国を足す＝Powers は開幕の国の後ろに抽象の標的が挟まるので、Nations の添字と Powers の添字が食い違う。</summary>
+[Collection("LayoutStore")]   // (2279) 実際の GameViewModel を作り、配置の保存先を読み書きする＝WindowTableFixTests と同時に走らせない
 public class ViewReattachSaveTests
 {
     private const BindingFlags NP = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -603,7 +604,8 @@ public class ViewReattachSaveTests
 
             nw = new GameViewModel(b.Sim, 0, null, null, vm);
             var annals = Field<List<AnnalRow>>(nw, "_annals").Select(a => a.Text).ToList();
-            Assert.Contains($"{third.Name}が独立して建国", annals);
+            Assert.Contains($"{me.Name}で内戦が起き、{third.Name}が立った", annals);   // (2279) B61：〈独立して建国〉の行は消えた＝政体の内戦の始まりの 1 行だけ
+            Assert.DoesNotContain(annals, t => t.Contains("独立して建国"));
             Assert.Contains(annals, t => t.StartsWith($"{fr.Name}："));
             Assert.Single(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("が与党になった"));
             Assert.True(nw.SideChoiceOpen);                           // 陣営の選択 → 法の窓の順に続く

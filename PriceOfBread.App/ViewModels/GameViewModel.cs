@@ -43,7 +43,7 @@ public partial class GameViewModel : ViewModelBase
     private System.Collections.Generic.Dictionary<long, Polity>? _prevPolities;
     private System.Collections.Generic.HashSet<long>? _prevCivilWarKeys;   // ★内戦一元化：タグ付き戦争のペアIdキー（新経路の内戦検出）
     private System.Collections.Generic.HashSet<long>? _prevPowerIds;   // 前四半期に存在した実国のId集合（分離独立の建国ニュース＝新Id出現）
-    private System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, bool Def, bool Fam)>? _prevEconState;   // 外国経済イベントの前回値（恐慌/金本位/デフォルト/大凶作・Id基準＝2026-07-24 §3-2）
+    private System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, int Def, bool Fam)>? _prevEconState;   // 外国経済イベントの前回値（恐慌/金本位/デフォルト/大凶作・Id基準＝2026-07-24 §3-2）
     // 終局年代記（#129・2026-07-25）：政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国・遅延なし）。終局画面で年表表示
     private readonly System.Collections.Generic.List<AnnalRow> _annals = new();
     private System.Collections.Generic.Dictionary<(long, long), string>? _prevWars;   // 戦争の開戦/終戦エッジ（Id対→表示名）
@@ -57,7 +57,8 @@ public partial class GameViewModel : ViewModelBase
     private SocialSecurityLaw _pfSS;   // 社会保障法の段（弧3-3・2026-07-24＝段の変わり目をニュースに残す）
     private ColonialSuffrageLaw _pfColSuf; private MigrantNativeSuffrageLaw _pfMigSuf;   // 参政権の範囲2法（2026-08-16）
     private bool _pfOrderLow;          // 治安崩壊の前回値（接15・2026-07-25＝秩序<50%のエッジ通知）
-    private bool _pfGold, _pfDefault, _pfEpidemic;
+    private bool _pfGold, _pfEpidemic;
+    private int _pfDefault;   // B131：国債の不履行の回数（World.SovereignDefaultCount）＝印（HadSovereignDefault）は 1 度立つと戻らず、2 度目以降が年代記に出なかった
     private int _pfParty; private PowerRank _pfRank;
     private static readonly IBrush NewsBlue = new SolidColorBrush(Color.Parse("#4A6A8C"));
     private static readonly IBrush NewsGold = new SolidColorBrush(Color.Parse("#8A6A20"));
@@ -124,6 +125,15 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>画面に出す国の名（国の一覧と同じ国号つきの名・<see cref="PowerLabel"/>）。欄ごとに同じ国が別の名で出ない（W10）。</summary>
     private string Lbl(Power p) => PowerLabel.Of(p, _sim.Diplomacy.Wars);
     partial void OnMapHoverChanged(MapHoverInfo? value) { if (value is not null) ShownHover = value; }
+    // B57：窓「州」が出している相手（州か植民地）の参照。四半期の更新が入れ物を捨てた後、窓が見えている時だけ 1 件を作り直す（全州ぶんは作らない）。
+    private Region? _shownRegion; private Colony? _shownColony;
+    partial void OnShownHoverChanged(MapHoverInfo? value)
+    {
+        _shownRegion = null; _shownColony = null;
+        if (value is null) return;
+        foreach (var kv in _provHoverCache) if (ReferenceEquals(kv.Value, value)) { _shownRegion = kv.Key; return; }
+        foreach (var kv in _colHoverCache) if (ReferenceEquals(kv.Value, value)) { _shownColony = kv.Key; return; }
+    }
     // 旧・国選択（SelectedNationName/Info/IsPlayer/DetailModalOpen）＝クリックモーダル廃止後の残骸を削除（監査2026-07-12 死35）
 
     // Escメニュー（設定=無効・タイトルに戻る）と終局（1949年12月のあと＝EndYear の1950年到達でランキング表示）
@@ -249,7 +259,7 @@ public partial class GameViewModel : ViewModelBase
         _treasuryMStart = _player.Treasury.Value;      // 月次収支の基準（新規/ロード共通）
         _watchHome = _player.Regions.Count > 0 ? _player.Regions[0] : null;   // 観戦で国が消えた時の付け直しの手掛かり（SimFactory.SuccessorIndex）
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;   // 国名（首都州名ではなく国名）
-        foreach (var rg in _player.Regions) { _prevEduCum += rg.CumEducationCost; _prevStateMonopCum += rg.CumStateMonopolyRevenue; }   // 累積カウンタの基準化（初回表示が過去合計にならない）
+        CumDeltaAndRebase(_player.Regions, _prevRegionCum);   // 累積カウンタの基準化（初回表示が過去合計にならない・B55＝州の実体ごと）
         _prevForeignNet = (_player.ForeignCapitalIn - _player.CapitalAbroad).Value;   // 外資純フローの基準化
         if (!continued) SnapshotTurningPoints();   // 同じ国の付け直しは前の画面の基準のまま（直後の DetectEvents が比べて取り直す）。転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
         if (!reattached) _diploLogSeen = _sim.Diplomacy.Log.Count;   // 既存の外交ログは既読（ロード直後に過去ログが再配達されない）。付け直しは前の画面の続きから＝まだ配っていない行を最初の Refresh が配る
@@ -377,15 +387,7 @@ public partial class GameViewModel : ViewModelBase
             // ★戦争タブの「戦費」はエンジンが実際に払った軍の支出を読む＝UIで係数から再計算しない。
             //   2026-09-30（支払いの一元化 段3-2）から戦費の独自の支払い（旧 Diplomacy.Fund）は無い＝戦争の費用は軍需の調達と兵士の給与（区分 陸軍・海軍）＋賠償（区分 戦費）。
             //   SampleTreasuryLedger が _ledgerPrev を「今」へ上書きする前に、その直前の月次差分を取る（符号は支出が負＝反転）。
-            {
-                double warOut = 0;
-                foreach (var wc in new[] { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.WarCost })
-                {
-                    int wcIdx = (int)wc;
-                    if (wcIdx < _player.TreasuryLedger.Length && wcIdx < _ledgerPrev.Length) warOut += _ledgerPrev[wcIdx] - _player.TreasuryLedger[wcIdx];
-                }
-                _monthWarCost = Math.Max(0, warOut);
-            }
+            _monthWarCost = MonthWarCostOf(_ledgerPrev, _player.TreasuryLedger);
             SampleTreasuryLedger();   // ★台帳の月次差分を**ヘッダーの収支と同じ瞬間に**取る（2026-08-13）＝両者が構成上一致する   // 月次収支（先月の国庫増減・四半期境界も月境界）
         }
         // 戦費の按分累計は Refresh 内（月スタンプで1回/月・戦線数で均等按分）＝レビュー2026-07-19で移設
@@ -429,6 +431,23 @@ public partial class GameViewModel : ViewModelBase
         else if (monthCrossed) { var swM = System.Diagnostics.Stopwatch.StartNew(); Refresh(includeMap: false); PerfMonthRefreshMs += swM.Elapsed.TotalMilliseconds; }   // 月次＝地図以外（生産グラフ・POP・外交・州＝MonthSettle の層）
         else { var swR = System.Diagnostics.Stopwatch.StartNew(); RefreshDaily(); PerfDailyMs += swR.Elapsed.TotalMilliseconds; }   // 日次＝価格のみ（物価・国庫・生産詳細＝MarketFlow の層・価格そのものは旬の最終日に動く）
         return true;
+    }
+
+    /// <summary>B213：今月の戦費＝陸軍・海軍の支出と、区分〈戦費〉の払い。区分〈戦費〉に受け取り（賠償・月の差が正）が入った月は、その分を足さない
+    /// （旧は受け取りが陸海軍の支出から引かれ、終戦の月の戦費が £0 になり、同じ月に続く別の戦争の戦費も消えた）。
+    /// 残る弱さ：同じ月に払いと受け取りが重なると、区分の月の差は差し引きしか見えない（払いが受け取りに隠れる）。</summary>
+    private static double MonthWarCostOf(double[] ledgerPrev, double[] ledgerNow)
+    {
+        double warOut = 0;
+        foreach (var wc in new[] { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.WarCost })
+        {
+            int wcIdx = (int)wc;
+            if (wcIdx >= ledgerNow.Length || wcIdx >= ledgerPrev.Length) continue;
+            double paid = ledgerPrev[wcIdx] - ledgerNow[wcIdx];   // 支出が正（台帳は支出で減る）
+            if (wc == TreasuryCat.WarCost && paid < 0) continue;  // 受け取り（賠償）は戦費に足さない
+            warOut += paid;
+        }
+        return Math.Max(0, warOut);
     }
 
     /// <summary>年が変わった四半期の年次の採点と、終局の判定（どちらも一度きりの印で守られる＝2 回呼んでも重ならない）。四半期の末と、付け直しの直後が呼ぶ。</summary>

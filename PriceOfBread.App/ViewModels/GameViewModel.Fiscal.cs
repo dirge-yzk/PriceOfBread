@@ -17,7 +17,18 @@ public partial class GameViewModel
 {
     // ---- 標本（四半期の境で採る差分）＝教育費・専売益・外資の流れの実績は州の累積カウンタの四半期差分→月平均（市場依存で毎 tick の予測が難しい項）。Refresh.cs が採る ----
     private double _eduMonthly, _stateMonopMonthly;                 // 実績（直近四半期の月平均）＝Region の累積の差分から
-    private double _prevEduCum, _prevStateMonopCum;
+    // B55：教育費と専売の前の累計は州の実体ごとに控える＝州を得た四半期に、得た州の過去の累計が差へ混じらない・失った四半期に差が負にならない。
+    private readonly Dictionary<Region, (double Edu, double Monop)> _prevRegionCum = new();
+    /// <summary>両方の時（控えと今）に自国に居る州だけの累計の差を足し、控えを今の州へ取り直す。控えが空の最初の呼びは差 0＝基準化（開始とロードも同じ口）。</summary>
+    private static (double Edu, double Monop) CumDeltaAndRebase(IReadOnlyList<Region> now, Dictionary<Region, (double Edu, double Monop)> prev)
+    {
+        double edu = 0, monop = 0;
+        foreach (var rg in now)
+            if (prev.TryGetValue(rg, out var p)) { edu += rg.CumEducationCost - p.Edu; monop += rg.CumStateMonopolyRevenue - p.Monop; }
+        prev.Clear();
+        foreach (var rg in now) prev[rg] = (rg.CumEducationCost, rg.CumStateMonopolyRevenue);
+        return (edu, monop);
+    }
     private int _prevQuarterStamp = -1;   // 四半期境界の検出（年×4＋四半期）。-1＝未捕捉＝初回は基準化のみ
     private double _prevForeignNet;       // 外資の純フロー（流入なら収入側・流出なら支出側に計上＝片方は £0）
     private double _fInMonthly, _fOutMonthly;

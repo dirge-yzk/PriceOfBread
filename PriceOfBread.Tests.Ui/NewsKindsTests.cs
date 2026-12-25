@@ -40,7 +40,7 @@ public class NewsKindsTests
     [InlineData("ナーグプル：建造物の鋳鉄の骨組みが工房を上回った（旧設備の座礁）")]
     [InlineData("清で労働党が旗を掲げた")]
     [InlineData("清で一揆が起きた")]
-    [InlineData("英の内戦は労働党の勝利に終わった（革命の成就）")]
+    [InlineData("英の内戦は労働党の勝利に終わった（革命の成就・政体の交代）")]   // EventRecord.cs:143 の今の文（旧は閉じ括弧つきの古い手書き＝語が当たらず緑のまま二重だった）
     [InlineData("英が内戦を鎮め、労働党を再併合した")]
     [InlineData("墺の首都ウィーンで蜂起が起き、内戦になった")]
     [InlineData("墺で労働党が蜂起し、ウィーンに拠って内戦を始めた")]
