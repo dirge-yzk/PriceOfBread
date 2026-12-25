@@ -233,8 +233,9 @@ public class SubsistenceFirstTests
         var x = Month(1.3, setup: r => r.Producers.RemoveAll(s => s.GoodId == Catalog.RiceId));
         Assert.True(x.Fill > 1.0, "前提：作れる主食の食べた量が必要を超える財がある");
         Rel(x.N - x.FarmerM, x.Eaten, 1e-9, "LastSubsistenceOutput＝N−M");
-        double v = 0;
-        for (int j = 0; j < 5; j++) v += x.Alpha * x.Np[j] * x.HHat * x.R.Markets[St[j]].Price;
+        // 単価は州の安い食の単価＝在庫が十分な盤面では主食の最も安い買い値（店の取り分込み）
+        double v = 0, unit = St.Min(g => x.R.Markets[g].Price) * (x.R.MerchantPopIndex >= 0 ? 1.0 + x.W.Coef.MerchantMargin : 1.0);
+        for (int j = 0; j < 5; j++) v += x.Alpha * x.Np[j] * x.HHat * unit;
         Rel(v, x.R.Pops[x.Fi].SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
     }
 

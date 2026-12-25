@@ -62,7 +62,7 @@ public static class EconomyStep
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
-        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp;   // (1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
+        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp, F2CheapUnit;   // F2CheapUnit＝州の安い食の単価（自給で食べた分の値が読む）・(1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
         // (2104) c315ss 自給を先に：SsF＝作物の財ごとの豊作の余り・SsNp＝主食ごとの N_j′・SsRow＝財ごとに眠りでない行があるか（頭で毎月 0 から書く）・
         //   SsFi＝農家の層・SsL＝要る労働 L*・SsRem＝まだ取っていない量・SsT＝取った量・SsH＝収穫係数 h・SsHh＝ĥ（セーブに載らない作業の欄）。
         public double[] SsF = [], SsNp = []; public bool[] SsRow = []; public int SsFi = -1; public double SsL, SsRem, SsT, SsH, SsHh;
@@ -1680,7 +1680,7 @@ public static class EconomyStep
                         {
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
-                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
+                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * scratch.F2CheapUnit); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
                     }
                     else if (staple) scratch.F2R[fdI] -= qty;   // (1944) c275ff 主食の必要が Eps 以下の POP（人数のごく小さい層）も 1 回目に買えた量を残り R から引く＝2 回目に同じ量をもう一度記さない（二重計上の禁止・事前登録 m1944 §4・追記 1）
                 }
@@ -2923,7 +2923,7 @@ public static class EconomyStep
             sc.F2N[i] = nNeed; sc.F2M[i] = mNeed;
             mSum += mNeed;
         }
-        double cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0;   // (1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
+        double cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0; sc.F2CheapUnit = cUnit > 0 ? cUnit : n > 0 ? pMin : 0;   // 詰める必要か在庫と産出が 0 の月の自給の値は籠の最も安い買い値・ (1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
         double mTot = 0; long mixPops = 0; bool insP = Instruments.On;   // (2254) 計器の読みを 1 回にまとめる（artfam_s・priceelas_s の呼び口が共有・OnDoubleReadScanTests）
         for (int i = 0; i < np; i++)
         {

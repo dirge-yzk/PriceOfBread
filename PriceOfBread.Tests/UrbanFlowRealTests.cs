@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// ★(706) 線 urb3：都市化の目標の式（設計 20261031_都市化の目標の式_設計.md 案B）の段1 計器と段2 の器の番人。
-/// ①自給の値の欄（<see cref="Pop.SubsistenceValuePerMonth"/>）＝1 か月の主食の充足の自給の量×その州のその主食の市場価格（手の算術・5 財の必要量は goods.json の literal）
+/// ①自給の値の欄（<see cref="Pop.SubsistenceValuePerMonth"/>）＝1 か月の主食の充足の自給の量×その州の安い食の単価（在庫が十分な盤面＝主食の最も安い買い値・手の算術・5 財の必要量は goods.json の literal）
 /// ②<see cref="PopDecision.MigrationValues"/>＝農村は現金＋自給・都市は現金−住居・0 で切る・g の手の算術（盤面の量から作る・式を呼ばない）
 /// ③農村→町の主な流れ（現金のシグモイド）：新しい入力（自給の値・住居の価格）を読まない（ビット一致）／旗 1 は手の算術どおり・対称・食料の値段で細る・送り手の最大 4%
 /// ④計器 urxpd_s の新しい列（wSubV・wHousU・wGsym・flowFlipRegionMonths）。
@@ -40,17 +40,19 @@ public class UrbanFlowRealTests
     }
 
     [Fact]
-    public void 自給の値は自給の量と主食の市場価格の積の和_手の算術()
+    public void 自給の値は自給の量と安い食の単価の積_手の算術()
     {
         double[] ratio = [2.0, 0.5, 1.0, 3.0, 1.5];
-        var (_, r) = Month(ratio);
+        var (w, r) = Month(ratio);
+        // 盤面は在庫が十分＝安い食の単価は籠の最も安い財の買い値（肉は主食より高い・店の取り分込み）
+        double unit = Enumerable.Range(0, Staples.Length).Min(i => ratio[i] * Catalog.RefPrices[Staples[i]]) * (r.MerchantPopIndex >= 0 ? 1.0 + w.Coef.MerchantMargin : 1.0);
         int farmers = 0;
         foreach (var p in r.Pops)
         {
-            // 手の算術：自給で満たす量＝必要量(財ごと)×規模×自給率（収穫係数 1）・値段＝ratio×参照価格。★(713) urb4：食べられる量＝必要量で切る（自給率≦1・収穫係数 1 の盤面では切りは効かない＝値は (706) と同じ）
+            // 手の算術：自給で満たす量＝必要量(財ごと)×規模×自給率（収穫係数 1）・単価＝州の安い食の単価。★(713) urb4：食べられる量＝必要量で切る（自給率≦1・収穫係数 1 の盤面では切りは効かない＝値は (706) と同じ）
             // (2104) c315ss 自給を先に：食べた量＝必要量×規模×α×k×ĥ×(ΣE÷Σ作れるE)（作れる主食で籠を埋める・ĥ＝1）・財ごとの切りは無い（食べた量の和＝必要の和）。
             double expect = 0;
-            for (int i = 0; i < Staples.Length; i++) if (K[i](r)) expect += Need[i] * p.Size * p.SubsistenceShare * Fill(r) * ratio[i] * Catalog.RefPrices[Staples[i]];
+            for (int i = 0; i < Staples.Length; i++) if (K[i](r)) expect += Need[i] * p.Size * p.SubsistenceShare * Fill(r) * unit;
             Assert.Equal(expect, p.SubsistenceValuePerMonth.Value, 9);
             if (p.SubsistenceShare > 0) { farmers++; Assert.True(p.SubsistenceValuePerMonth.Value > 0, "前提：自給のある POP の欄が 0"); }
             else Assert.Equal(0.0, p.SubsistenceValuePerMonth.Value);
