@@ -185,4 +185,57 @@ public class PrivateBuildFromProfitTests
         else { Is(0, v[0], "投入の来ない州の望み"); Assert.Empty(got); }
         return 0;
     });
+
+    /// <summary>見込みの 1 工場だけが残る州の 1 か月：全ての工場をスロット 0・投入の届き 0 にし、工場 1 つだけに届き <paramref name="fill"/> と、採算がちょうど <paramref name="pf"/> になる値段（原価×(1＋0.5×採算)）を置く。
+    /// 返り＝計器の望みと見込み・手の数〈0.003÷(0.007＋0.003)×(値段−原価)×7÷1 個の労働×採算×届き×水の効き〉。
+    /// <paramref name="hydro"/>＝水力発電の工場で見る：州の水はスロット 2 つ分・水車がもう 2 つ分を引く＝水の効き 1/2。
+    /// <paramref name="unplacedSlots"/>≧0＝スロットを置く前の州：頭数の立った工場が 1 つも無いので月の頭では置かれず、その工場の頭数（この月の能力の段が書く）が unplacedSlots 個分になる生産性を置く。取り分（Scale）は 0.3＝スロットの数ではない。</summary>
+    private static (double[] V, double Hand) EstMonth(double pf, double fill, bool hydro = false, double unplacedSlots = -1)
+    {
+        static bool Hy(Producer p) => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電";
+        static bool Mill(Producer p) => p.GoodId == Catalog.LaborId && p.RecipeName == "水車";
+        bool before = unplacedSlots >= 0; var sim = FactorySlotLinkTests.Make(1.5); var w = sim.World; w.WarmupFrozen = false; w.GovBondRatePerYear = new RatePerYear(0.084);
+        var r = w.Regions.First(x => x.CapitalEnabled && x.InvestorPopIndex >= 0 && x.Producers.Any(Hy) && x.Producers.Any(Mill));
+        var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList(); foreach (var p in fac) p.HeadsLastMonth = before ? 0 : 10;
+        if (!before) FactoryEquipment.PlaceSlots(r, w.Coef); Assert.Equal(!before, r.SlotsPlaced);
+        foreach (var p in fac) { p.Scale = p.BuiltScale = p.Output = p.SmoothedMargin = p.LastInputFill = p.EffFill = p.LastRevenue = p.LastCost = 0; }
+        var f = hydro ? r.Producers.First(Hy) : fac.First(p => Discovery.Gate(r, p) > 0 && !p.Bankrupt && p.Inputs.Count > 1 && p.Inputs.Any(i => i.GoodId == Catalog.LaborId));
+        if (hydro)
+        {
+            r.Discovered = w.Discovered; w.Discovered[f.DiscoveryRow] = true; r.HydroPotential = 1.5; foreach (var m in r.Producers.Where(Mill)) m.Output = 0;
+            var mill = r.Producers.First(Mill); mill.Output = 140; mill.LastInputFill = 1; Assert.Equal(0.5, r.HydroEta(), 12);
+        }
+        Assert.True(FactoryEquipment.Eligible(f) && Discovery.Gate(r, f) == 1.0 && !f.Bankrupt, "見込みの工場の前提"); f.LastInputFill = fill; r.ProductivityBonus = 1.0;
+        double labor = f.Inputs.Single(i => i.GoodId == Catalog.LaborId).QtyPerOutput;
+        if (before) { f.Scale = 0.3; f.Productivity = unplacedSlots * 7.0 / (labor * r.Pops[f.LaborPopIndex].Size); }
+        double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), price = mc * (1 + 0.5 * pf); Assert.True(mc > 0); r.Markets[f.GoodId].Price = price;
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); Assert.Equal(!before, r.SlotsPlaced);
+        return (Col(w, "want", "estWant"), 0.3 * (price - mc) * (7.0 / labor) * pf * fill * (hydro ? 0.5 : 1.0));
+    }
+
+    /// <summary>本体の見込みは〈値段−原価〉×1 スロットの能力×採算×前の月の投入の届き。採算が 1 に届かない値段（0.4・0.7）で、採算を落とした配線を見分ける。</summary>
+    [Theory]
+    [InlineData(0.4, 0.5)]
+    [InlineData(0.7, 1.0)]
+    public void 本体の見込みは採算と投入の届きを掛けた手の数(double pf, double fill) => Gauged(() =>
+    {
+        var (v, hand) = EstMonth(pf, fill); Assert.True(hand > 0); Is(1, v[1] / hand, "見込み÷手の数"); Is(v[0], v[1], "儲けが無いので望み＝見込み"); return 0;
+    });
+
+    /// <summary>水力発電の見込みは、州の水を水車と分け合った後の効きで立つ（水の無い分のスロットを建てない）。</summary>
+    [Fact]
+    public void 本体の水力発電の見込みは州の水の効きを掛けた手の数() => Gauged(() =>
+    {
+        var (v, hand) = EstMonth(0.4, 0.5, hydro: true); Assert.True(hand > 0); Is(1, v[1] / hand, "見込み÷手の数"); return 0;
+    });
+
+    /// <summary>スロットを置く前の州は、頭数から数えたスロットで空きを見る（この州の Scale は取り分で、スロットの数ではない）：頭数が 1/4 スロット分なら見込みは 3/4 スロット分・2 スロット分なら見込みは立たない。</summary>
+    [Theory]
+    [InlineData(0.25, 0.75)]
+    [InlineData(2.0, 0.0)]
+    public void 本体のスロットを置く前の州は_頭数から数えたスロットで空きを見る(double slots, double left) => Gauged(() =>
+    {
+        var (v, hand) = EstMonth(0.4, 0.5, unplacedSlots: slots); Assert.True(hand > 0); Is(left, v[1] / hand, "見込み÷1 スロット分の手の数"); return 0;
+    });
 }
