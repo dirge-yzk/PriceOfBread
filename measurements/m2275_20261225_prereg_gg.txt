@@ -14,7 +14,8 @@
    ・nation_s の列 constructionRationSteelMean・constructionRationCementMean・constructionRationLumberMean（建造物・機械の 2 枠で鋼＝セメント・機械＝製材だった重複の名）。読み手＝q286/an_q286.py:555・:566・:524 の見出し・InstrumentsTests.cs:2102 の列の一覧（同じコミットで直した）。measurements の過去の表は数えない。
    ・dNormal（InstrumentsPop.cs の局所変数）は dNormalFamine へ改名（残す・平常＋飢え）。
   残す：EconomyStep.cs の ConstructionFill の引数の形（rSteel・rMachine・rCement・rLumber・rLabor。rCement と rLumber は読まない）・NG_BASE（ident.cfg の基線の鍵＝stage.py が読む）。
-  足す：Metrics.MaxRegionDemand（Validation.cs）・Metrics.GoodSites（同）・Instruments.HeadQ／GameQ（InstrumentsIdn.cs）・RfCumPrevOf（InstrumentsReform.cs＝計器の控え・シミュの状態ではない）。
+  足す：Metrics.MaxRegionDemand（Validation.cs）・Metrics.GoodSites（同）・Instruments.HeadQ／GameQ（InstrumentsIdn.cs）・WState.RfCumPrev（Instruments.cs:135＝RfCumEduPrev の代わりの計器の控え・州ごとの前の累計・シミュの状態ではない）。
+  （結果の後の直し：最初は InstrumentsReform.cs の ConditionalWeakTable RfCumPrevOf に置いたが、フルスイートで OpenStoresAreExactlyTheNamedOnes と ValueCountRatchetTests〔Instruments の .Value 376→377〕が赤になり、WState の欄へ移して .Value を使わない形にした＝計器の中の直しで本体は同じ。直しは 1 回）
   他の線との重なり：ed（Model.cs・Simulation.cs・SaveGame.cs）・pw（World.cs）・cl（FiscalTables.cs）のファイルに触れていない。触った SimCore は Instruments/*.cs と Validation.cs だけ。Instruments.cs は他の線も自分の行だけ触れる（持ち主の重なりに数えない決まり）。
 
 [3] 足す試験と突然変異・件数の予言
