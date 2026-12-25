@@ -1,0 +1,8 @@
+(2290) c356od 記録（計器と文字の小物の束・恒等）
+作った物：項 1 InstrumentsInheritIntent.cs（InheritIntentTable＝入口・InheritIntentRows＝intent の書き出し・InheritIntentBefore は選んだ表の分だけ控える）／項 2 Simulation.cs 2 行／項 3 PlayFacts.cs の注／項 4 Estate.cs の説明・docs/history/Simulation.cs.md §312 の 1 句。
+消した物：InstrumentsTablesSelectTests の Bypass の 2 つの名（配列は空に）・ident.cfg BYPASS の inheritintent_s・inheritpar_s（habitlg_s は残す）。残す：InheritBorns・InheritSinks（入口で返るので選ばない走りでは溜まらない）。§302 は相続の請求でない（国庫へ届く割合）ので入れない。
+足した試験：新しい試験は 0 本（予言の +1 は外れ）。既存の InstrumentsTablesSelectTests.S2_S3_S4 に 2 つの Assert・InstrumentFixes2284Tests.T2 に 5 つの Assert（選ばない走りで 0 本・片方だけ選んだ走りはもう片方を作らず選んだ表は全表の走りとバイト一致）。
+突然変異：①wantIntent・wantPar を常に true→S2_S3_S4・T2 赤 ②wantPar を intent の名で閉じる→T2 赤 ③sk.Seed を intent の時だけ置く→T2 赤。最初に試した〈早い return を外す〉は緑（等価な変異＝早い return は冗長）だったので①を上の形へ替えた。
+試験：フルスイート（SKIPINS=1 split_suite.sh・木 1ff9fd13b）合計 5109（Tests 4617＋Tests.Ui 492）・合格 5103・スキップ 5・FullLength 6 全て合格・savetest・leakhunt 緑・--list-tests と一致。赤 1＝Tests.Ui の ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId（8 秒・負荷の下）。同じ木で同クラス 30 本だけを回し直すと 30/30 合格＝負荷で揺れた赤（推測）。この線の変更と画面の保存の道は触れ合わない。
+数の差：Tests 4617→4617・Tests.Ui 492→492（基線と同じ）。
+purge_touch（基線 f48d52923 と HEAD）：45 行は全て Simulation.cs・PlayFacts.cs の名や行が同じファイルに在るだけで、この線の差分の行（Simulation.cs:765・:1294 の技師の定数・PlayFacts.cs:270 の注）に当たる物は無い。恒等の 3 行（355 RuleDelivery・356 ProductivityBonus・536 AutoModernizationFrac）は別の関数＝消さない（持ち主は支配度・地理・近代化の線）。挙動の行は全てこの線の外。
