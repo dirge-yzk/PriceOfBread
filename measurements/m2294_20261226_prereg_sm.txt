@@ -1,0 +1,15 @@
+(2294) c357sm 事前登録：計器と注の小物の束（恒等）。出発 e391552e9。〈AI の推奨・確認待ち〉の線の組みと門。
+[1] 恒等・予言 0。エンジンの値は 1 つも変えない。計器の人頭税の式は (率×物価)×段×人数 の括弧を保つ＝ビット不変。
+[2] 消す物と残す物
+ 項1 InstrumentHookClosureTests.cs OpenStores から InheritBorns・InheritSinks を外し ClosedAccs へ（入口は InheritIntentTable の先頭の return で閉じ・全表の走りでは四半期の末に必ず溜まる）。:303 の BYPASS の注を消す。
+ 項2 measurements/m2290_20261226/record_od.txt:5 〈早い return を外す＝等価・冗長〉を直す（外すと InheritSinks が溜まる＝項1 の後は赤になる変異）。
+ 項3 scripts/instruments/ident/ident.cfg BYPASS=habitlg_s を空に（読み手は ident_check.py:1061 だけ・空の名は捨てる）。直前の注は履歴で残す。BYPASS が変わるので stage.py は段 2。
+ 項4 InstrumentsTablesSelectTests.cs の頭の説明（S2）を Bypass が空の今に合わせる。
+ 項5 注だけ：Runner/PlayFacts.cs の ConcedeToFaction の説明（最低 1 歩の代価・蜂起の決着でも呼ぶ）・Estate.cs Settle の重なった句・docs/history/Simulation.cs.md §312 の日付 2026-12-26→2026-12-25（印と節は動かさない）。
+ 項6 World.cs:296 の注から InstrumentsCenter を消す。InstrumentsCearn.cs:299・:479・InstrumentsLandsale.cs:143・InstrumentsSubst.cs:76 の Fiscal.PollTaxPerHead(w, c) を (c.PollTaxRate * w.CostPriceLevel) へ。Fiscal.PollTaxPerHead は残す（Fiscal.cs は ep の持ち物）。
+ 項7 InstrumentsLabelTier.cs の頭の注を Diplomacy.CoreHeads を使う今に合わせる（式は変えない）。
+ 読み手の grep：InstrumentsCenter は World.cs の注 1 件だけ（SimCore・Runner・App・Display・Tests・scripts・measurements で他に無し）。InheritBorns・InheritSinks は InstrumentsInheritIntent.cs と InstrumentHookClosureTests.cs だけ。
+ 他の線との重なり：ep（Fiscal.cs・EconomyStep.cs ほか）・bg とは持ち物が別。
+[3] 足す試験は 0。突然変異 m1 早い return を外す→項1 の試験が赤。m2 wantIntent を常に true→赤。m3 計器の人頭税から CostPriceLevel を落とす→cearn の既存の試験が赤か（緑なら +1 を足して宣言）。試験の数の増減 0（m3 が緑の時だけ +1）。
+[4] 腕 Z への宣言：試験の数の増減（0・m3 が緑の時 +1）・dep_s の callerLine（既知の揺れ）。BYPASS が変わる＝段 2。計器の表 cearn_s・landsale_s・subst_s はバイト一致の見込み。
+[5] 腕 Z が〈判定: 恒等〉なら採る。ident・腕 B・成績表の腕・ヌル腕は回さない。
