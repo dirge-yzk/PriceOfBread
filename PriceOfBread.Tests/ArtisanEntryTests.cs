@@ -99,6 +99,18 @@ public class ArtisanEntryTests
         else Is(left, art.Size, "開かない州の職人", 1e-12);
     }
 
+    /// <summary>1 人もいない州でも、工場労働者の稼ぎが 0 なら x が限りなく大きく、初めから工場労働者の 3% が入る（1 人目からではない）。稼ぎのある州の 1 人目からの入りと 5 桁違う。
+    /// 工場労働者は自給の値を持たない（自給の畑は農家の層だけ）＝暮らしの所得で比べても同じ。</summary>
+    [Fact]
+    public void 工場労働者の稼ぎが無い州は初めから3分が入る()
+    {
+        var (w, r) = Board(); var art = r.Pops[r.ArtisanPopIndex]; var worker = r.Pops[r.MeritFromIndex];
+        art.Size = 0; art.LastEarnedPerMonth = default; worker.LastEarnedPerMonth = default;
+        Assert.Equal(0.0, worker.SubsistenceValuePerMonth.Value);
+        Meritocracy.Step(w, w.Coef);
+        Is(3, art.Size, "入り（工場労働者 100 の 3%）", 1e-4); Is(97, worker.Size, "工場労働者", 1e-4);
+    }
+
     /// <summary>転職の口：食えない技師（稼ぎ 0・元手 0）は、稼ぎの良い職人へ同じ段で移れる。職人の失業が 0 なので、出る人の全部が職人へ行く。</summary>
     [Fact]
     public void 元手の無い技師も職人へ移れる()
