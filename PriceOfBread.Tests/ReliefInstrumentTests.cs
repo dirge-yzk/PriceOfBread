@@ -10,8 +10,8 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class ReliefInstrumentTests
 {
-    /// <summary>2 国・助走の後に貯蓄を国庫へ移した（手持ち 0）・年金の段・3 か月。</summary>
-    private static (double[] Digest, double Claim, double Paid, MultiNationSim Sim) Run(string? tables, string dir)
+    /// <summary>2 国・助走の後に貯蓄を国庫へ移した（手持ち 0）・年金の段・12 か月（1 年ちょうど＝年の末の折りに合わせる）。</summary>
+    private static (double[] Digest, double Claim, double Paid, MultiNationSim Sim, int Year) Run(string? tables, string dir)
     {
         if (tables is not null) { Instruments.Configure(dir, "*"); Instruments.SelectTables(tables); }
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -24,7 +24,8 @@ public class ReliefInstrumentTests
             foreach (var p in pops) p.UnemploymentRate = new Share(0.3);
         }
         double claim = 0, paid = 0;
-        for (int m = 0; m < 3; m++)
+        int year = sim.Nations[0].World.Year;
+        for (int m = 0; m < Calendar.MonthsPerYear; m++)
         {
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
             foreach (var n in sim.Nations)
@@ -33,7 +34,7 @@ public class ReliefInstrumentTests
                 claim += c; paid += c * n.World.FiscalFundingRatio.Value;
             }
         }
-        return ([.. sim.Nations.SelectMany(n => n.World.AllPops()).Select(p => p.Savings.Value), .. sim.Nations.Select(n => n.World.Treasury.Value)], claim, paid, sim);
+        return ([.. sim.Nations.SelectMany(n => n.World.AllPops()).Select(p => p.Savings.Value), .. sim.Nations.Select(n => n.World.Treasury.Value)], claim, paid, sim, year);
     }
 
     [Fact]
@@ -52,7 +53,7 @@ public class ReliefInstrumentTests
                 for (int i = 0; i < v.GetLength(0); i++) { here += v[i, 4] + v[i, 5] + v[i, 6]; pension += v[i, 6]; paid += v[i, 7]; shortfall += v[i, 3]; }
                 claim += here; if (r.Id == 0 && here > 0) home = true;
             }
-            Assert.True(on.Claim > 0 && pension > 0 && regions > 2 && months == 3, $"前提が崩れた：請求 {on.Claim}・年金の行 {pension}・州 {regions}・月 {months}");
+            Assert.True(on.Claim > 0 && pension > 0 && regions > 2 && months == Calendar.MonthsPerYear, $"前提が崩れた：請求 {on.Claim}・年金の行 {pension}・州 {regions}・月 {months}");
             Assert.True(home, "本国の州の請求が表に無い");
             Assert.True(Math.Abs(claim - on.Claim) <= 1e-9 * on.Claim, $"請求の和 {claim}・本体 {on.Claim}");
             Assert.True(Math.Abs(paid - on.Paid) <= 1e-9 * on.Claim, $"払いの和 {paid}・本体 {on.Paid}");
@@ -61,6 +62,9 @@ public class ReliefInstrumentTests
             var f = Assert.Single(System.IO.Directory.GetFiles(dir, "relief_s*.tsv")); var lines = System.IO.File.ReadAllLines(f);
             Assert.Equal(Instruments.ReliefHeaderText, lines[0]); Assert.True(lines.Length > regions);
             Assert.All(lines, l => Assert.Equal(lines[0].Split('\t').Length, l.Split('\t').Length));
+            // 行の年＝積んだ 12 か月の年（年の末の折りの時には、盤の年はもう進んでいる）。⚠突然変異：ReliefFold が w.Year をそのまま書く→赤
+            Assert.Equal(on.Year + 1, on.Sim.Nations[0].World.Year);
+            Assert.All(lines.Skip(1), l => Assert.Equal(on.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), l.Split('\t')[0]));
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }

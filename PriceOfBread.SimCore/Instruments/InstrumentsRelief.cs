@@ -1,6 +1,7 @@
 namespace PriceOfBread.SimCore;
 
 // (2277) 月初の給付の中身の表 relief_s（読むだけ・年の末に 1 度・挙げた国×州×階級。本国の州も入る）。助走の月は数えない。
+// year＝積んだ月の年（折りの時には盤の年が進んでいる＝1 を引く・popyear_s などの年末の表と同じ札）。
 // お金の列は、その州がその国に居た月（months）の月ごとの額の和（自国の通貨）＝months で割ると月の額。州が国を移ると、移る前の月の分は捨てる（通貨が違う）。
 //   bill＝食の代金 C・held＝手持ち S・shortfall＝max(0,C−S)（届きを掛ける前・階級の中の層ごとに足す）。
 //   claimPoor＋claimUnemployment＋claimPension＝請求の和（届きを掛けた後）：手持ちで足りない分／失業保険の段が足す分／年金の段が足す分。paid＝支払い率を掛けて払った額。
@@ -73,7 +74,7 @@ public static partial class Instruments
                     if (!(a.V[i, RfPop] > 0)) continue;
                     if (!sk.ReliefHeader) { (sk.Relief ??= Open("relief", seed)).WriteLine(ReliefHeaderText); sk.ReliefHeader = true; }
                     var row = new string[RfCols]; for (int k = 0; k < RfCols; k++) row[k] = F(a.V[i, k]);
-                    sk.Relief!.WriteLine(I(w.Year) + "\t" + NameOf(w) + "\t" + r.Name + "\t" + r.Tier + "\t" + I(i) + "\t" + (a.Name[i] ?? "") + "\t" + I(a.Months) + "\t" + F(a.Reach) + "\t" + string.Join('\t', row));
+                    sk.Relief!.WriteLine(I(w.Year - 1) + "\t" + NameOf(w) + "\t" + r.Name + "\t" + r.Tier + "\t" + I(i) + "\t" + (a.Name[i] ?? "") + "\t" + I(a.Months) + "\t" + F(a.Reach) + "\t" + string.Join('\t', row));
                 }
             a.Months = 0; a.Reach = 0; System.Array.Clear(a.V);
         }
