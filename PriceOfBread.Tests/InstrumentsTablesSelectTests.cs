@@ -12,8 +12,8 @@ namespace PriceOfBread.Tests;
 public class InstrumentsTablesSelectTests
 {
     private const ulong Seed = 1789UL;
-    // Open を通らず File.WriteAllText で書く表（選びの外・prereg [2]）
-    private static readonly string[] Bypass = ["inheritintent_s", "inheritpar_s"];
+    // Open を通らず File.WriteAllText で書く表（選びの外・prereg [2]）。(2290) inheritintent_s・inheritpar_s も表ごとに選びで閉じたので空。
+    private static readonly string[] Bypass = [];
     private static readonly string[] Cut = ["prodcap_s", "sellr_s", "subst_s", "cpop_s", "cearn_s"];
 
     private static string Run(string? sel, int quarters = 12)
@@ -81,6 +81,9 @@ public class InstrumentsTablesSelectTests
             }
             // S3：計算の切りが入っても選んだ表を含む世界の動きは変わらない（nation_s は全国・全四半期の人口・GDP を持つ）＝上のバイト一致が根拠。切られる表が 1 本も出ていないことも確かめる。
             foreach (var t in Cut) Assert.DoesNotContain(t, ts);
+            // (2290) S5：選ばない走りでは州の移りの 2 つの表のファイルも 0 本（Bypass が空でも S2 の extra が空である事の見出し）
+            Assert.DoesNotContain("inheritintent_s", ts);
+            Assert.DoesNotContain("inheritpar_s", ts);
         }
         finally { try { System.IO.Directory.Delete(full, true); } catch { } try { System.IO.Directory.Delete(sel, true); } catch { } }
     }
