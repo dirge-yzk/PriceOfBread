@@ -644,11 +644,11 @@ public static class EconomyStep
         {
             bool crown = ls.Length == 5;   // crown〔履歴 EconomyStep.cs#72〕
             for (int k = 0, nk = crown ? 4 : ls.Length; k < nk; k++)
-                if (ls[k] > 0) { to.Add(rr.Pops[LandShareRecipient(rr, pr, k)]); wt.Add(crown ? rent * (ls[k] / (1.0 - ls[4])) : rent * ls[k]); }
+                if (ls[k] > 0) EmptyPopEstate.AddReceiver(to, wt, rr, rr.Pops[LandShareRecipient(rr, pr, k)], crown ? rent * (ls[k] / (1.0 - ls[4])) : rent * ls[k]);
             return;
         }
         // Add〔履歴 EconomyStep.cs#73〕
-        to.Add(Colonial.AbsenteeRgo(rr, pr) && Colonial.AbsenteeOwner(w, rr) is { } ab ? ab : rr.Pops[pr.OwnerPopIndex]); wt.Add(rent);
+        EmptyPopEstate.AddReceiver(to, wt, rr, Colonial.AbsenteeRgo(rr, pr) && Colonial.AbsenteeOwner(w, rr) is { } ab ? ab : rr.Pops[pr.OwnerPopIndex], rent);
     }
 
     /// <summary>
@@ -2068,6 +2068,7 @@ public static class EconomyStep
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
         // 植民地格でない州・世界の無い試験・不在地主の居ない国は null＝何もしない。〔履歴 EconomyStep.cs#326〕
         double[]? absentee = world is not null && region.Tier == RegionTier.Colonial && Colonial.AbsenteeOwner(world, region) is not null ? new double[region.Pops.Count] : null;
+        double[]? absLand = absentee is not null ? new double[region.Pops.Count] : null;   // (2288) そのうち正の地代の和（空の在地の口座に残す地代の記録）
         if (insOn) Instruments.UhPost(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：組合の Prepare が読む頭数を窓の頭数と並べる（計器だけ）
         // 旗 0／禁止の国は何も計算しない。〔履歴 EconomyStep.cs#327〕
         bool ubOn = world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
@@ -2129,7 +2130,7 @@ public static class EconomyStep
             double rentOwn = absBill is not null && Colonial.AbsenteeRgo(region, s) ? rent - absBill[pi] : rent;   // (1990) c286pb 不在地主の産地は再点火の請求を引いた地代（請求の無い州は rent のまま）
             PayOwnerRent(world, region, s, rentOwn, coef);   // PayOwnerRent〔履歴 EconomyStep.cs#337〕
             region.Pops[s.LaborPopIndex].EarnedPerMonth += new MoneyPerMonth(wages);
-            if (absentee is not null && Colonial.AbsenteeRgo(region, s)) absentee[s.OwnerPopIndex] += rentOwn;   // R1：不在地主の分（精算の後に送る・赤字も）・(1990) c286pb 再点火の請求を引いた正味
+            if (absentee is not null && Colonial.AbsenteeRgo(region, s)) { absentee[s.OwnerPopIndex] += rentOwn; absLand![s.OwnerPopIndex] += Math.Max(0, rentOwn); }   // R1：不在地主の分（精算の後に送る・赤字も）・(1990) c286pb 再点火の請求を引いた正味
             if (!s.IsRgo && rent > 0 && s.OwnerPopIndex == region.InvestorPopIndex
                      && !(s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].GrainChain))
                 region.Pops[s.OwnerPopIndex].IndustrialRentPerMonth += new MoneyPerMonth(rent);   // 工業レントの物差し（書き込みタグ。〔履歴 EconomyStep.cs#338〕
@@ -2202,6 +2203,7 @@ public static class EconomyStep
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(revenue[gi] * (p.Size / totalPop));
         }
 
+        EmptyPopEstate.PassIncome(world, region, absentee, absLand);   // (2288) 人の居ない層に立った稼ぎと地代は、決済の前に同じ州の人の居る層へ
         foreach (var p in region.Pops)
         {
             p.SettleMonth();   // SettleMonth〔履歴 EconomyStep.cs#353〕

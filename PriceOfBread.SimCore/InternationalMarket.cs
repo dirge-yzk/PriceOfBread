@@ -98,7 +98,7 @@ public sealed partial class InternationalMarket
                         if (Instruments.On) Instruments.LandshareExp(w, rr, pr, rent, sc);
                         EconomyStep.AddRentRecipients(to, wt, w, rr, pr, rent);
                     }
-                    if (wages > 0) { to.Add(rr.Pops[pr.LaborPopIndex]); wt.Add(wages); }
+                    if (wages > 0) EmptyPopEstate.AddReceiver(to, wt, rr, rr.Pops[pr.LaborPopIndex], wages);
                 }
             }
         }

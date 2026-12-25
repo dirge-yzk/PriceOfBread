@@ -248,18 +248,8 @@ public class ConservationTests
     /// 名簿に在る種類は、件数や額が増えても、別の道から起きても見えない＝その種類を守るのは行を消した後。</summary>
     private static readonly Dictionary<string, string> EmptyPopKnown = new()
     {
-        // 相続（EmptyPopEstate）が貯蓄だけを移す。貯蓄 0 の空の層は払い手に並ばず素通りする＝移す物を足す時は入口の条件も広げる
+        // 相続（EmptyPopEstate）は貯蓄と国債を移し、借りは移さない
         ["Debt／商人"] = "0 の 264",
-        // 国債も同じ。開幕の配り（Fiscal.SeedBondHoldings）が人の居ない投資家にも持たせる
-        ["BondHoldings／商人"] = "0 の 326（国債）",
-        ["BondHoldings／資本家"] = "0 の 326（国債）",
-        // 流通のマージン・輸入品と作り手の居ない財の売上（EconomyStep）を、人が居るかを見ずに商人の口座へ入れる
-        ["EarnedPerMonth／商人"] = "0 の 327（商人の稼ぎ）",
-        ["LastEarnedPerMonth／商人"] = "0 の 327（商人の稼ぎ）",
-        // 産地の地代などを、受け手（持ち主・聖職者・働き手・投資家）が居るかを見ずに口座へ入れる（EconomyStep）
-        ["EarnedPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
-        ["LastEarnedPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
-        ["LandRentPerMonth／資本家"] = "0 の 328（資本家の稼ぎ）",
     };
 
     /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>
