@@ -275,7 +275,8 @@ public class UnificationPeaceAnnexTests
             Assert.False(Alive(sim, sx), $"上の段が先 {topFirst}：ザクセンの予約が消えた");
             Assert.True(all.SetEquals(pr.Nation!.Regions));
             var after = Totals(sim);
-            foreach (int k in new[] { 0, 1, 4, 6, 9 })   // 国庫・貯蓄・国債の元本・国債の保有・人口の和
+            int[] keptSums = [0, 1, 4, 6, 9];   // 国庫・貯蓄・国債の元本・国債の保有・人口の和
+            foreach (int k in keptSums)
                 Assert.True(Math.Abs(after[k] - before[k]) <= 1e-9 * Math.Max(1.0, Math.Abs(before[k])), $"和 {k} が変わった：{before[k]} → {after[k]}");
             double[] own = [pr.Nation.Treasury.Value, pr.Nation.GovDebt.Value, pr.Nation.ForeignDebt.Value];
             if (first is null) first = own; else Assert.Equal(first, own);
