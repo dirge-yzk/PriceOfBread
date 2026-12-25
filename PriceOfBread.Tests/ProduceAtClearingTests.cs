@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 /// 投入を持つ作り手は自分の財の清算の直前に〈計画×その月の届いた比の最小〉を作り、同じ清算で売る。使わなかった投入は売り手の在庫へ戻す。
 /// 輪の財の作り手の労働力は 1 段目の比 r1（名のある例外 1）・家計の順の取り置き（名のある例外 2）・売上の分けと組合の比はその月に作った量の比・望む在庫は州の傷みを読む。
 /// 盤面は試験の中で置く（事前登録 measurements/m2061_20261219_prereg_lb.txt・突然変異の表は m2061_20261219_mut_lb.txt）。</summary>
+[Collection("Instruments")]
 public class ProduceAtClearingTests
 {
     private readonly ITestOutputHelper _out;
