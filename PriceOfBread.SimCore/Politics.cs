@@ -108,6 +108,33 @@ public static class Politics
         return soldiers + commoners > 1e-9 ? soldiers / (soldiers + commoners) : 0;
     }
 
+    /// <summary>意識を目標へ寄せる一歩（力学の書き手はここだけ。Step は k＝寄りの速さ、開幕の置き OpenConsciousness は k＝1＝寄り切った所）。momentum＝便乗の勢い（0〜1）。受けた教育の中身 SchoolingConvStock は読むだけ。</summary>
+    private static void StepConsciousness(World w, Coefficients c, Pop p, double momentum, double k)
+    {
+        double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
+        double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
+        double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
+        double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
+        // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
+        double target = PoliticalQuantities.Clamp01((p.Literacy * p.SchoolingConvStock * urban + bandwagon) * press);
+        p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, k);
+    }
+
+    /// <summary>開幕の意識と思想の取り分を盤面から置く（呼び手＝MultiNationSim.WarmupEconomy の終わり）。助走は政治を止めるので、置かないと全員が意識 0 で始まり、最初の約 20 年の圧力が寄りの速さだけで決まる。
+    /// 便乗の勢いは 0＝まだ誰も動いていない。政治の止まっている国は触らない。政治資本の上限の欄も、置いた思想から同じ式で出し直す。</summary>
+    internal static void OpenConsciousness(List<World> worlds)
+    {
+        bool split = Ideologies.BuildCultureSplit(worlds);   // 四半期の末の締めと同じ表で思想を出す
+        foreach (var w in worlds)
+        {
+            if (!w.PoliticsEnabled) continue;
+            foreach (var p in w.AllPops()) StepConsciousness(w, w.Coef, p, momentum: 0, k: 1.0);
+            Ideologies.UpdateShares(w);
+            w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);   // 助走の中の Government.Step が意識 0 のまま書いた値を置き直す（開幕の画面と、施行より前に決める AI の門が読む）
+        }
+        if (split) Ideologies.ClearCultureSplit(worlds);
+    }
+
     public static void Step(World w, Coefficients c)
     {
         if (!w.PoliticsEnabled) return;
@@ -140,13 +167,7 @@ public static class Politics
         {
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
-            double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
-            double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
-            double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
-            double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
-            // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
-            double target = PoliticalQuantities.Clamp01((p.Literacy * p.SchoolingConvStock * urban + bandwagon) * press);
-            p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
+            StepConsciousness(w, c, p, momentum, c.ConsciousnessSpeed);
         }
         {
             if (p.LivingRef < 0) p.LivingRef = p.NeedFill;
