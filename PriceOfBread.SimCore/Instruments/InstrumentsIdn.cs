@@ -71,8 +71,14 @@ public static partial class Instruments
         IdnPending.GetOrCreateValue(w).Add(string.Join('\t', cols));
     }
 
+    /// <summary>(2275) B66 行の最初の欄（四半期の番号）を、書き出しの時の試合の四半期へ置き換える（国ごとの World.Tick や呼びの回数から作った番号は、途中で生まれた国で年とずれる）。</summary>
+    internal static string HeadQ(string row, int q) { int i = row.IndexOf('\t'); return i < 0 ? row : q.ToString(System.Globalization.CultureInfo.InvariantCulture) + row.Substring(i); }
+
+    /// <summary>(2275) B66 本番の行（頭が q）だけ番号を試合の四半期 q へ置き換える。助走の行（頭が w）と q が負〔試合の終わりの書き出し〕は今のまま。</summary>
+    internal static string GameQ(string row, int q) => q >= 0 && row.Length > 0 && row[0] == 'q' ? "q" + HeadQ(row, q) : row;
+
     /// <summary>四半期の末（<see cref="Quarter"/>）：溜めた行を書き出す。</summary>
-    static void IdnTable(MultiNationSim sim, ulong seed)
+    static void IdnTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.Idn) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         foreach (var n in sim.Nations)
@@ -81,7 +87,7 @@ public static partial class Instruments
             var sk = IdnSinks.GetValue(sim, _ => new IdnSink());
             sk.W ??= Open("idn", seed);
             if (!sk.Header) { sk.W.WriteLine(IdnHeaderText()); sk.Header = true; }
-            foreach (var row in rows) sk.W.WriteLine(row);
+            foreach (var row in rows) sk.W.WriteLine(HeadQ(row, q + 1));   // (2275) B66 途中で生まれた国の行も試合の四半期（q+1）を頭に付ける
             rows.Clear();
         }
     }

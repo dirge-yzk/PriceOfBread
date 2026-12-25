@@ -177,10 +177,10 @@ public static partial class Instruments
             {
                 int g = p.GoodId;
                 if (g >= 0 && g < stUnits.Length && p.BuiltScale > 0) stUnits[g] += (int)Math.Round(p.BuiltScale / FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced), MidpointRounding.AwayFromZero);
-                if (p.ConstructionLeft <= 0 && !p.Bankrupt && g >= 0 && g < Catalog.Goods.Length && w.StateUnitsOf(p) is var su and > 0)
+                if (!p.Bankrupt && g >= 0 && g < Catalog.Goods.Length && w.StateUnitsOf(p) is var su and > 0)
                 {
                     builtU += su;
-                    if (!(p.Output > 1e-9)) { builtIdleU += su; string gn = Catalog.Goods[g].Name; builtIdleGoods.TryGetValue(gn, out var bc); builtIdleGoods[gn] = bc + su; }
+                    if (!(p.MadeOutput > 1e-9)) { builtIdleU += su; string gn = Catalog.Goods[g].Name; builtIdleGoods.TryGetValue(gn, out var bc); builtIdleGoods[gn] = bc + su; }
                 }
                 if (g == Catalog.WarshipId) { wsS += p.Scale; wsB += p.BuiltScale; if (p.ConstructionLeft > 0) wsN++; }
                 else if (g == Catalog.SailingShipId) { shS += p.Scale; shB += p.BuiltScale; if (p.ConstructionLeft > 0) shN++; }

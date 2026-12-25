@@ -80,6 +80,46 @@ public class InstrumentsArmsTests
         finally { restore(); }
     }
 
+    private static void Near(double e, double a) => Assert.True(Math.Abs(e - a) <= 1e-6 * Math.Max(1.0, Math.Abs(e)), $"期待 {e}・実 {a}");   // 列は有効数字 10 桁で書かれる
+
+    /// <summary>(2275) B5：戦時（MilitaryScale が平時の 3 倍）の盤で、充足の分母（wantQtyTotal・otherWantQty）と列ごとの寄与は平時の必要で数える。WantQty・OrderQty は戦時の必要のまま。</summary>
+    [Fact]
+    public void A3_戦時の盤で充足の分母は平時の必要()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_arms_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("armsfill_s");
+        try
+        {
+            var sim = new MultiNationSim(Configs(), Seed, _ => new UtilityAgent());
+            sim.DiplomacyFrozen = true;
+            Instruments.Phase(sim, Seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, Seed, "warm");
+            for (int q = 0; q < 6; q++) sim.StepQuarter();
+            Instruments.Quarter(sim, Seed, 100);   // 平時の行
+            var peace = new Dictionary<string, double>();
+            foreach (var n in sim.Nations) { var cap = n.World.Regions[0]; peace[Instruments.NameOf(n.World)] = cap.MilitaryScalePeace; cap.MilitaryScale = 3.0 * cap.MilitaryScalePeace; }
+            Instruments.Quarter(sim, Seed, 101);   // 戦時の行（同じ在庫・同じ物価）
+            Instruments.Close(sim);
+            var af = Read(dir, "armsfill");
+            string[] names = ["rifle", "ammo", "artillery", "horse"];
+            int pairs = 0;
+            foreach (var rw in af.R.Where(r => r[af.I("quarter")] == "q101"))
+            {
+                var rp = af.R.First(r => r[af.I("quarter")] == "q100" && r[af.I("nation")] == rw[af.I("nation")]);
+                double sp = peace[rw[af.I("nation")]]; Assert.True(sp > 0);
+                // 手の数：分母＝平時の必要の和＝Σ（重みの率×平時の規模）＋その他の必要
+                double hand = af.D(rw, "otherWantQty");
+                foreach (var n in names) hand += af.D(rw, n + "WeightRate") * sp;
+                Near(hand, af.D(rw, "wantQtyTotal"));
+                Near(af.D(rp, "wantQtyTotal"), af.D(rw, "wantQtyTotal"));
+                Near(af.D(rp, "otherWantQty"), af.D(rw, "otherWantQty"));
+                foreach (var n in names) Near(3.0 * af.D(rp, n + "WantQty"), af.D(rw, n + "WantQty"));   // WantQty は戦時の必要のまま
+                pairs++;
+            }
+            Assert.True(pairs >= 3, $"調べた国が少ない {pairs}");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
     [Fact]
     public void A2_戦力の指数は各項の積と合う()
     {

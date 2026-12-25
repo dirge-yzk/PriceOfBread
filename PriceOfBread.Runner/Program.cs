@@ -942,8 +942,7 @@ if (met.DeadEndGoods > 0)
     foreach (var g in Catalog.Goods)
     {
         if (g.IsColonial) continue;
-        double maxD = 0;
-        foreach (var n in sim.Nations) maxD = Math.Max(maxD, n.World.Region.Markets[g.Id].LastDemand);
+        double maxD = Metrics.MaxRegionDemand(sim, g.Id);   // (2275) B144 検証の判定（Metrics.Compute）と同じ＝全ての州で最大を取る
         if (maxD < 0.5) list.Add($"{g.Id}:{g.Name}");
     }
     Console.WriteLine($"\n下流の無い財: {string.Join("、", list)}");

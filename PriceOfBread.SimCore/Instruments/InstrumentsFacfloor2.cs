@@ -207,7 +207,7 @@ public static partial class Instruments
     }
 
     /// <summary>四半期の末（<see cref="Quarter"/>）：溜めた行を書き出す。</summary>
-    static void Facfloor2Table(MultiNationSim sim, ulong seed)
+    static void Facfloor2Table(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.Facfloor2) return;
         foreach (var n in sim.Nations)
@@ -216,7 +216,7 @@ public static partial class Instruments
             var sk = Facfloor2Sinks.GetValue(sim, _ => new Facfloor2Sink());
             sk.W ??= Open("facfloor2", seed);
             if (!sk.Header) { sk.W.WriteLine(Facfloor2HeaderText); sk.Header = true; }
-            foreach (var r in rows) sk.W.WriteLine(r);
+            foreach (var r in rows) sk.W.WriteLine(HeadQ(r, q + 1));   // (2275) B66
             rows.Clear();
         }
     }
