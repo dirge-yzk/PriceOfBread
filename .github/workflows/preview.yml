@@ -1,0 +1,156 @@
+# 19 回目：兵士の自然の死と飢え（fx/soldierdeath）を、基線・死の直しだけ・両方 の 3 本で種 1〜10・全長で比べる。線は root1225_soldierdeath.md §5-2（走りの前に固定）。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_a, sha: 2a6950bba9bb957a02fdcf872178fc53203f3565, s0: 1}
+          - {name: base_b, sha: 2a6950bba9bb957a02fdcf872178fc53203f3565, s0: 6}
+          - {name: kou_a, sha: 6b74f62f4517c3647ab872f64bf0f1d839afe0ab, s0: 1}
+          - {name: kou_b, sha: 6b74f62f4517c3647ab872f64bf0f1d839afe0ab, s0: 6}
+          - {name: both_a, sha: c7eb34d96e882c0609574661d5a755acf07b2ffe, s0: 1}
+          - {name: both_b, sha: c7eb34d96e882c0609574661d5a755acf07b2ffe, s0: 6}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 10 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+        run: |
+          mkdir -p res dep_tool out
+          cat > dep_tool/dep_tool.csproj <<'EOF1'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <ItemGroup><ProjectReference Include="../PriceOfBread.SimCore/PriceOfBread.SimCore.csproj" /></ItemGroup>
+            <PropertyGroup><AssemblyName>PriceOfBread.Tests</AssemblyName><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+          </Project>
+          EOF1
+          cat > dep_tool/Program.cs <<'EOF2'
+          using PriceOfBread.SimCore;
+          string file = args[0]; int quarters = int.Parse(args[1]); ulong seed = ulong.Parse(args[2]);
+          var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+          foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+          if (Instruments.On) Instruments.Phase(sim, seed, "open");
+          sim.StartWarmup();
+          if (Instruments.On) Instruments.Phase(sim, seed, "warm");
+          using var o = new StreamWriter(file); int bad = 0, hollow = 0; string err = "";
+          o.WriteLine("quarter\tyear\tnation\tlaw\tss\tpop\tstaple\tsol\tsol60\tsolSav\tfarm\tfarmSav\tgdp\tpl\tseat\twar");
+          var run = new Dictionary<string, int>();
+          void Row(int q)
+          {
+              foreach (var n in sim.Nations)
+              {
+                  var w = n.World; double st = 0, s = 0, s60 = 0, ss = 0, f = 0, fs = 0;
+                  foreach (var r in w.Regions)
+                  {
+                      double made = 0, pop = 0;
+                      foreach (var p in r.Producers)
+                      {
+                          if (!double.IsFinite(p.Output) || !double.IsFinite(p.Capacity)) bad++;
+                          var g = Catalog.Goods[p.GoodId]; if (g.Tier == GoodTier.Staple) st += p.MadeOutput; if (g.Tier != GoodTier.Service) made += p.MadeOutput;
+                      }
+                      foreach (var p in r.Pops)
+                      {
+                          if (!double.IsFinite(p.Size) || p.Size < 0 || !double.IsFinite(p.Savings.Value)) bad++;
+                          pop += p.Size;
+                          if (p.IsSoldier) { s += p.Size; s60 += p.Size * p.AgeShare(60, double.PositiveInfinity); ss += p.Savings.Value; }
+                          else if (p.ClassName == "農民") { f += p.Size; fs += p.Savings.Value; }
+                      }
+                      if (q >= 0) { if (pop >= 1 && made == 0) { int k = run[r.Name] = run.GetValueOrDefault(r.Name) + 1; if (k == 20) hollow++; } else run[r.Name] = 0; }
+                  }
+                  o.WriteLine(string.Join('\t', q, w.Year, w.SelfPower?.BaseName ?? w.Region.Name, (int)w.ConscriptionLaw, (int)w.SocialSecurityLaw, $"{w.TotalPopulation:R}", $"{st:R}", $"{s:R}", $"{s60:R}", $"{ss:R}", $"{f:R}", $"{fs:R}", $"{w.GdpPerMonth.Value:R}", $"{w.PriceLevel:R}", $"{Military.EstablishmentOf(w, w.Coef, out _):R}", w.AtWarNow ? 1 : 0));
+              }
+          }
+          Row(-1); int done = 0;
+          try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); if (Instruments.On) Instruments.Quarter(sim, seed, q); Row(q); done++; } }
+          catch (Exception e) { err = e.GetType().Name + " " + e.Message.Split('\n')[0]; }
+          finally { if (Instruments.On) Instruments.Close(sim); }
+          Console.WriteLine($"種{seed}\t四半期{done}\t国{sim.Nations.Count}\t非有限か負{bad}\t空洞化{hollow}\t例外[{err}]");
+          EOF2
+          cat > post.py <<'EOF3'
+          # 1 種ごとに 10 年×国へ畳む。引数：置き場 出力
+          import csv, glob, re, sys, collections
+          D, OUT = sys.argv[1], sys.argv[2]
+          rd = lambda p: csv.DictReader(open(p, encoding='utf-8-sig'), delimiter='\t')
+          with open(OUT, 'w', encoding='utf-8') as o:
+              o.write('seed\tdecade\tnation\tcol\tsum\n')
+              for p in sorted(glob.glob(D + '/s*.tsv')):
+                  s = re.search(r's(\d+)\.tsv$', p).group(1); a = collections.defaultdict(float)
+                  for r in rd(p):
+                      y = int(float(r['year'])); q = int(r['quarter']); dec = 'open' if q < 0 else str(y // 10 * 10); n = r['nation']
+                      a[dec, n, 'n'] += 1; k = ('v' if r['law'] == '0' else 'c') + ('W' if r['war'] == '1' else 'P'); a[dec, n, k + 'n'] += 1; a[dec, n, k + 'sol'] += float(r['sol']); a[dec, n, k + 'seat'] += float(r['seat']); a[dec, n, 'vol'] += r['law'] == '0'; a[dec, n, 'pension'] += r['ss'] == '3'
+                      a[dec, n, 'real'] += float(r['gdp']) / max(float(r['pl']), 1e-12)
+                      for c in ('pop', 'staple', 'sol', 'sol60', 'solSav', 'farm', 'farmSav'): a[dec, n, c] += float(r[c])
+                  for f in glob.glob(f'{D}/ins/popclose_s{s}.tsv'):
+                      for r in rd(f):
+                          try: v = abs(float(r['residualClosedK'])); b = float(r['prevPopulationK'])
+                          except (ValueError, TypeError): a['-', '-', 'popcloseUnread'] += 1; continue
+                          a['-', '-', 'popcloseRows'] += 1
+                          if b > 0: a['-', '-', 'popcloseMax'] = max(a['-', '-', 'popcloseMax'], v / b); a['-', '-', 'popcloseOver'] += v / b > 1e-6
+                  for f in glob.glob(f'{D}/ins/clsflow_s{s}.tsv'):
+                      for r in rd(f):
+                          q = int(r['quarter'])
+                          if q < 0: continue
+                          dec = str(int(float(r['year'])) // 10 * 10); g = 'S' if r['className'] == '兵士' else 'M'; n = r['nation']
+                          for c in ('deathsK', 'deathsFamineK', 'birthsK', 'moveInK', 'draftInK', 'draftOutK'):
+                              try: a[dec, n, g + c] += float(r[c])
+                              except (ValueError, TypeError): pass
+                  for k, v in sorted(a.items()): o.write('\t'.join((s,) + k) + f'\t{v:.8g}\n')
+          EOF3
+          dotnet build dep_tool -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s)
+          D=$(find dep_tool/bin -name PriceOfBread.Tests.dll | head -1)
+          export POB_INSTRUMENTS=$PWD/out/ins POB_INSTRUMENTS_TABLES=popclose_s,clsflow_s; mkdir -p out/ins
+          seq $S0 $((S0+4)) | xargs -P 3 -I{} sh -c "dotnet $D out/s{}.tsv ${Q:-668} {} > out/s{}.log 2>&1 || echo NG {} >> out/ng.txt"
+          { echo "sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD)"; cat out/ng.txt 2>/dev/null || true; for f in out/*.log; do head -c 1500 $f; done; } > res/${NAME}_info.txt
+          python3 post.py out res/${NAME}.tsv 2> post.err || { tail -5 post.err >> res/${NAME}_info.txt; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
