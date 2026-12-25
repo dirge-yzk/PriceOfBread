@@ -149,6 +149,50 @@ public class GateCostTextTests
         Assert.True(found >= 2, $"テスト前提が崩れた：純支持が負の軸が {found} 本しかない");
     }
 
+    // ---- (2285) 2 段以上下げる時の床 ----
+    [Fact]
+    public void 交戦中の軍事費は3段から2段までは下がり_1段へは戦争中は軍を解散できないで止まる()
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789);
+        var w = sim.Nations[0].World; var me = w.SelfPower!; var foe = sim.Nations[1].World.SelfPower!;
+        me.PendingWar = foe; w.Mobilized = true;
+        sim.Diplomacy.ResolvePendingWar(me, true, w.Coef);
+        Assert.True(w.AtWarNow, "テスト前提が崩れた：交戦中でない");
+        w.Coef.WartimeUpkeepFloor = new Share(0.8);
+        w.SetMilitarySpending(new Share(0.75), w.NavalSpendShare);          // 3 段（0.75×4＝3）
+        w.PoliticalCapitalMax = 1; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 1;
+        // 手の数：床＝今の 0.75×0.8＝0.6 → 0.6×4＝2.4 → 四捨五入で 2 段。2 段へは下がる・1 段へは床を割る
+        Assert.True(Government.LawPrereq(w, PolicyAxis.Coercion, 2, w.Coef).Ok);
+        var low = Government.LawPrereq(w, PolicyAxis.Coercion, 1, w.Coef);
+        Assert.False(low.Ok);
+        Assert.Equal("戦争中は軍を解散できない", low.Reason);
+        Assert.NotEqual("戦争中は軍を解散できない", Government.StepInfo(w, PolicyAxis.Coercion, false, 2).Reason);   // 3→2 の一歩は床で止まらない
+        var stop = Government.StepInfo(w, PolicyAxis.Coercion, false, 1);                                         // 3→1 を一度に置いた時の行き先
+        Assert.False(stop.Ok);
+        Assert.Equal("戦争中は軍を解散できない", stop.Reason);
+    }
+
+    [Fact]
+    public void 緊縮の人頭税は2段から1段までは下がり_0段へは緊縮の下限で止まる()
+    {
+        var w = Board();
+        w.Coef.AusterityTaxHike = 0.5; w.AusterityIntensity = 0.3;
+        // 手の数：min(1, 0.3×0.5)＝0.15 ÷ 人頭税の上端 0.5＝0.3 → ×3 段＝0.9 → 切り上げて 1 段が下限
+        SetRate(w, PolicyAxis.PollTax, Government.TaxValue(PolicyAxis.PollTax, 2));
+        w.PoliticalCapitalMax = 1; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 1;
+        Assert.Equal(2, Government.TaxStage(PolicyAxis.PollTax, w.PollTax));
+        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 1, w.Coef).Ok);
+        var low = Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef);
+        Assert.False(low.Ok);
+        Assert.Equal("緊縮の下限", low.Reason);
+        Assert.NotEqual("緊縮の下限", Government.StepInfo(w, PolicyAxis.PollTax, false, 1).Reason);               // 2→1 は床で止まらない
+        var stop = Government.StepInfo(w, PolicyAxis.PollTax, false, 0);                                          // 2→0 を一度に置いた時の行き先
+        Assert.False(stop.Ok);
+        Assert.Equal("緊縮の下限", stop.Reason);
+        w.AusterityIntensity = 0;                                                                                  // 緊縮が 0 なら床は無い（0 段へ下がれる）
+        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef).Ok);
+    }
+
     [Fact]
     public void 総動員の軍事費は押す予算を掛けない_戦時の盤()
     {
@@ -263,6 +307,16 @@ public class GateCostTextTests
     [InlineData(60, 0.2, 40, 60)]       // 枠が給与に届かない＝給与だけ
     public void 軍事費の予測は給与_陸_海_幹部の和(double envelope, double sea, double cadre, double expected)
         => Assert.Equal(expected, Military.MonthlyClaimForecast(envelope, 100, sea, 50, 30, cadre), 9);
+
+    [Theory]
+    [InlineData(1e7, 0.3, 210)]    // 枠 1000 万≫請求：給与 100＋陸 70＋海 25＋幹部 15＝210（枠の全額でない）
+    [InlineData(5e4, 0.0, 185)]    // 海の割合 0・海の必要 25 でも陸だけに回る：給与 100＋陸 70＋海 0＋幹部 15
+    public void 軍事費の予測は枠が請求よりずっと大きい盤で請求の和になる(double envelope, double sea, double expected)
+    {
+        double f = Military.MonthlyClaimForecast(envelope, 100, sea, 70, 25, 15);
+        Assert.Equal(expected, f, 9);
+        Assert.True(f < envelope / 100, "テスト前提が崩れた：枠が請求よりずっと大きくない");
+    }
 
     [Fact]
     public void 陸の余りは海へ回らない_陸と海を足してから切らない()
