@@ -1,0 +1,35 @@
+(2293) 全試験で赤になった画面の試験の出力の全文（木 d3bc29bbe・2026-12-26 03:58:30〜03:58:43・回し直していない）
+==== t_ui.txt
+D:\PoB_work\c357bg_suite\art\bin\PriceOfBread.Tests.Ui\release\PriceOfBread.Tests.Ui.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:03:32.32]     PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId [FAIL]
+  失敗 PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId [12 s]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = Gray, Flag = null, Great = True, Icon = null, Mine = True, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.ViewReattachSaveTests.SaveAndLoad(GameViewModel vm, String dir) in D:\PoB_work\wt_c357bg\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 211
+   at PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId() in D:\PoB_work\wt_c357bg\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 575
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:\PoB_work\c357bg_suite\trx\ui.trx
+
+失敗!   -失敗:     1、合格:   493、スキップ:     0、合計:   494、期間: 7 m 46 s - PriceOfBread.Tests.Ui.dll (net10.0)
+
+==== ui.trx の失敗の節
+<UnitTestResult executionId="e626184d-0814-42a8-91ae-2679e8159143" testId="bfdc62be-d509-2237-10f8-639d99e45b7c" testName="PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId" computerName="DIRGE" duration="00:00:12.5700974" startTime="2026-12-26T03:58:30.1148788+09:00" endTime="2026-12-26T03:58:43.4019705+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e626184d-0814-42a8-91ae-2679e8159143">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Collection: [AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = TargetInvocationException was thrown formatting an object of type "Avalonia.Media.SolidColorBrush", Flag = null, Great = True, Icon = null, Mine = True, ··· }, AlertRow { Color = Gray, Flag = null, Great = True, Icon = null, Mine = True, ··· }]</Message>
+          <StackTrace>   at PriceOfBread.Tests.ViewReattachSaveTests.SaveAndLoad(GameViewModel vm, String dir) in D:\PoB_work\wt_c357bg\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 211
+   at PriceOfBread.Tests.ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId() in D:\PoB_work\wt_c357bg\PriceOfBread.Tests.Ui\ViewReattachSaveTests.cs:line 575
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>

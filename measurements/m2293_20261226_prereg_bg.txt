@@ -59,3 +59,15 @@
  e（低）合わせる線 sm・dm とのファイルの重なり（MultiNationSim.cs・SelfPlay.cs・InstrumentsCpeace.cs）は合流で見る。保存則の試験と savetest は下の f の全試験で見る。
  f [1] の c と追記 1 の c を改める：全試験をこの線の木でも 1 回回す。理由＝README_線の担当 §3 の 3 と後半の手順が求め、食い違う時は README が先という決まりに従う。合わせた木の 1 回は別に要る。
    予言：5131＋FullLength 6・赤 0・スキップ 5・savetest OK・leakhunt の保存則の違反なし。画面の SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId が赤なら、回し直しで緑にせず出力の全文を残す。
+
+==== 追記 3（2026-12-26・全試験の後・この線の世界の走りは無い）
+ a 全試験（木 d3bc29bbe・SKIPINS=1・ほかの線の全試験と同じ時間に走った）：合計 5131＋FullLength 6（--list-tests と一致・欠け 0・重複 0）・合格 5125＋6・スキップ 5・赤 1。savetest OK（最大相対差 0）・leakhunt の保存則の違反なし。記録は m2293_20261226/suite_d3bc29bbe.txt。
+ b 赤 1＝画面の ViewReattachSaveTests.SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId。追記 2 の f の予言〈赤 0〉は外れ。回し直していない。出力の全文は m2293_20261226/red_sidechoice.txt。
+   赤の所：2 度目の保存（:575）の後の、〈セーブに失敗〉の知らせが無い事の Assert（SaveAndLoad の :211）。例外の本文は出力で切れていて読めない＝原因は未確認。
+   この線の機構かの読み（ソースと前の記録から）：
+     保存の道（GameViewModel.SaveMenu.cs・AtomicFile.cs・SaveGame.cs・UiSaveBlock）の差分は 0 行。この線が画面で変えたのは報せの当事者の判定と付け直しだけ。
+     同じ試験の同じ知らせの赤が、画面と SimCore の差分が 0 行の線 (2287) でも、(2290) でも 1 回ずつ出た（00一覧の 0 の 366）。
+     よって〈この線より前から在る揺れ〉と読む〔推測・原因の確認ではない〕。この木の追記 1 の b では緑だった。
+   この線では直さない（起票済みの 0 の 366 が持つ。Assert の失敗の文に知らせの本文を出すのが先）。
+ c 機構・不変条件の試験の赤 0。前の登録の突然変異と門の読みは変わらない。全試験の後の SimCore・試験の差分は 0 行（この後は記録だけ）。
+ d 名簿（purge_touch）は 86 行のまま＝前の答えと同じ。
