@@ -7,8 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (416) 線 sc の番人（事前登録 measurements/sc_20261019_prereg.txt [6]）。
-/// ①AI の近代化投資を止める信号（旗 <c>AiModernizeFromReturn</c> は (591) で旧の腕ごと消した）を、集計の工業化度の天井でなく設備の限界収益（私的な投資家と同じ式）から出す。
-/// ②国力＝世界の総量に対する本国の割合の 6 項（旗 <c>ScoreFromWorldShare</c> は (456) で焼き込んだ）。
+/// 国力＝世界の総量に対する本国の割合の 6 項（旗 <c>ScoreFromWorldShare</c> は (456) で焼き込んだ）。
 /// 期待値は手計算の数値のリテラルで書く（実装の関数から作らない＝同語反復にしない）。
 /// </summary>
 public class ModernizeReturnAndScoreTests
@@ -16,147 +15,18 @@ public class ModernizeReturnAndScoreTests
     private static MultiNationSim Four()
         => new([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
 
-    /// <summary>限界収益の式の係数を事前登録 [6] M1 の値に固定し、生産性の乗数を 1.0 に（労働時間の疲労なし・労働組合なし・罷業なし）、州の資本をそろえる。(1737) 技術の梃子と技術水準の置きは消した。</summary>
+    /// <summary>生産性の乗数を 1.0 に（労働時間の疲労なし・労働組合なし）、州の資本をそろえる。</summary>
     private static World Neutral(MultiNationSim sim, int idx, double industrialization)
     {
         var w = sim.Nations[idx].World;
         var c = w.Coef;
-        c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7;
-        c.CrowdingOutWeight = 1.0; c.EquityHeatEuphoria = 0.05;
         c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0;
         w.LaborUnion = LaborUnionLaw.Illegal;
-        foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; r.CrowdingPremium = 0; r.FinancialHeat = 0; }
+        foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
         return w;
     }
 
-    // ================= M1 設備の限界収益 =================
-
-    [Fact]
-    public void 設備の収益の持ち分は手計算の値になる()
-    {
-        var w = Neutral(Four(), 0, 0);
-        var r = w.Regions.First();
-        var c = w.Coef;
-        // I=0：gross＝1.2÷1²＝1.2・hurdle＝0.7 → 1−0.7÷1.2
-        Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
-        // (1737) ㉜ の書き換え：旧は techProd=2（techLev=1）で gross＝1.2×(1＋2.4)＝4.08 → 0.828…。梃子を消した後は技術水準 1.5 でも同じ 1−0.7÷1.2
-        Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
-        // I=1.0：sat＝1.4・gross＝1.2÷1.96＝0.6122…＜0.7（ハードルを割る）→ 0
-        r.Industrialization = 1.0;
-        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c));
-        // 締め出し：CrowdingPremium＝0.2（重み 1）でハードルが 0.9 に上がる → 1−0.9÷1.2
-        r.Industrialization = 0; r.CrowdingPremium = 0.2;
-        Assert.Equal(0.25, EconomyStep.ReturnShare(r, c), 12);
-        // 金融の熱はハードルを下げる：FinancialHeat＝1.0（係数 0.05）で hurdle＝0.7＋0.2−0.05＝0.85
-        r.FinancialHeat = 1.0;
-        Assert.Equal(1.0 - 0.85 / 1.2, EconomyStep.ReturnShare(r, c), 12);
-        // NaN の入力は 0（fail-closed）
-        r.CrowdingPremium = 0; r.FinancialHeat = 0;
-        c.IndProductivityGain = double.NaN;
-        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c));
-    }
-
-    [Fact]
-    public void 信号は飽和とハードルの式から割合を作る()
-    {
-        // 民間の建設は工場の儲けから決まる（PrivateBuildFromProfitTests）＝この式の読み手は AI の信号だけ。
-        var w = Neutral(Four(), 0, 0.5);
-        var r = w.Regions.First();
-        // (1737) ㉜ の書き換え：旧は倍 1.5（techLev 0.5）で gross＝1.2÷sat²×(1＋2.4×0.5)。梃子を消した後は 1.2÷sat² だけ（技術水準を置いても同じ）
-        var (sat, gross, hurdle) = EconomyStep.InvestmentReturn(r, w.Coef);
-        Assert.Equal(1.2, sat, 12);                                         // 1＋0.5÷2.5
-        Assert.Equal(1.2 / 1.44, gross, 12);                                // 1.2÷sat²
-        Assert.Equal(0.7, hurdle, 12);
-        Assert.Equal(1.0 - 0.7 / gross, EconomyStep.ReturnShare(r, w.Coef), 12);
-    }
-
-    // ================= M3 信号の国の値（按分の重みつき平均） =================
-
-    /// <summary>州の建設材の手当を 4 材とも同じ単位数にそろえる（重みは上限までの余地だけで決まる）。</summary>
-    private static void EqualStock(World w, Region r)
-    {
-        var c = w.Coef;
-        var bn = EconomyStep.BundleOf(r, c);   // ★(555) 今の建設の束の財（既定は建造物＋機械・旗 0 なら鋼・機械・セメント・製材）の手当を同じ単位数にそろえる
-        r.Markets[bn.G0].Stock = 100 * bn.Q0; r.Markets[bn.G1].Stock = 100 * bn.Q1;
-        if (bn.Slots == 4) { r.Markets[bn.G2].Stock = 100 * bn.Q2; r.Markets[bn.G3].Stock = 100 * bn.Q3; }
-    }
-
-    [Fact]
-    public void 適格の州が無ければ信号は0で_重みは手当だけで決まる()
-    {
-        // (1559) c175sc ㉜ の書き換え・(1572) 焼き込み：国営の投資は州の上限 5.0 で外さず、重みは建設の束の手当だけ（番人は StateInvestCapOffTests）。
-        var w = Neutral(Four(), 0, 5.0);   // 全州が旧の州の上限 5.0（信号 0）
-        var act = w.Regions.Where(x => x.CapitalEnabled && x.InvestorPopIndex >= 0).ToList();
-        int n = act.Count;
-        Assert.True(n >= 2, "前提が崩れた：資本区画つきの活きた州が 2 つ要る");
-        // 適格の州が無い（投資家の層を外す）なら 0
-        var inv = act.Select(x => x.InvestorPopIndex).ToList();
-        foreach (var r in act) r.InvestorPopIndex = -1;
-        Assert.Equal(0.0, w.EquipmentReturnShare());
-        for (int i = 0; i < n; i++) act[i].InvestorPopIndex = inv[i];
-        foreach (var r in act) EqualStock(w, r);
-        act[0].Industrialization = 0.0;   // 信号 0.41666…（techProd＝1）
-        // 残りの州（act[1] を含む）は旧の上限 5.0（信号 0）でも適格で、同じ手当 u の重みで分母に入る → 0.41666…÷n（旧の規則なら act[0] だけ＝0.41666…）
-        Assert.Equal(0.41666666666666663 / n, w.EquipmentReturnShare(), 12);
-        // 5.0 の州 act[1] の手当を 0 にすると重みは 0（その州には注がない）→ 0.41666…÷(n−1)
-        foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) act[1].Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663 / (n - 1), w.EquipmentReturnShare(), 12);
-        // どの州も手当が 0（重みが全て 0）なら均等平均（等分の枝と同じ規則）→ 0.41666…÷n
-        foreach (var r in act) foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) r.Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663 / n, w.EquipmentReturnShare(), 12);
-    }
-
-    // ================= M2 AI とプレイヤーの対称 =================
-
-    private static void SetAllIndustrialization(World w, double v)
-    {
-        foreach (var r in w.Regions) { r.Industrialization = v; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
-    }
-
-    [Fact]
-    public void AIの近代化投資と自動化は同じ信号を読む()
-    {
-        // Apply（AI）と AutoEngineerInviteFrac（NullAgent の既定式）が同じ盤面で同じ率を置く（片方だけ換えると新しい非対称ができる）。
-        var sim = Four();
-        var w = Neutral(sim, 0, 0.5);
-        w.SetTreasuryRaw(1e12);   // 財政逼迫 0
-        double fs = UtilityAgent.FiscalStressOf(w);
-        UtilityAgent.Apply(w, UtilityAgent.Stance.Modernize);
-        Assert.Equal(UtilityAgent.AutoEngineerInviteFrac(w, fs), w.EngineerInviteFrac, 12);
-        Assert.True(w.EngineerInviteFrac > 0, "前提が崩れた：率が 0 では対称を見ていない");
-    }
-
-    [Fact]
-    public void ダンピングの後発判定は設備の収益の信号である()
-    {
-        // 工業化度 3.0（旧の後発判定 <2.5 を超える）でも、設備の収益が立つ（信号＞0）なら後発＝ダンピング。収益が立たない州ではしない。
-        // (1737) ㉜ の書き換え：旧は技術水準 10 で収益を立てた（techLev 4.4・gross 2.866…）。梃子を消した後はハードル（資本コスト）で立てる。
-        double TariffAfterApply(double industrialization, double capitalCost, double techLevel = 0.0)
-        {
-            var sim = Four();
-            var w = Neutral(sim, 0, industrialization);
-            w.Coef.IndCapitalCost = capitalCost;   // 0.1：sat＝2.2・gross＝1.2÷4.84＝0.2479…＞0.1
-            w.SetTreasuryRaw(1e12);
-            w.LastExportValue = 100; w.LastImportValue = 10;   // 輸出超過比 10＞1.3
-            UtilityAgent.Apply(w, UtilityAgent.Stance.Industrialize);
-            return w.Policy.TariffTarget;
-        }
-        Assert.True(TariffAfterApply(3.0, 0.1) < 0, "信号＞0＝後発＝ダンピング（負関税の目標）");
-        Assert.True(TariffAfterApply(1.0, 0.7) >= 0, "I＝1.0＝ハードルを割る（信号 0）＝後発でない＝ダンピングしない");
-        Assert.True(TariffAfterApply(3.0, 0.7, 10.0) >= 0, "技術水準だけでは信号は立たない（梃子を消した）＝ダンピングしない");
-    }
-
-    [Fact]
-    public void スタンスの工業化の余地は目盛り4_0かける信号である()
-    {
-        var w = Neutral(Four(), 0, 0);
-        UtilityAgent.ChooseStance(w, out var bd);
-        Assert.Equal(1.2 * 4.0 * 0.41666666666666663, bd.UInd, 9);    // 1.2×4.0×信号（5/12）＝2.0
-        // 収益が立たない盤面（I＝1.0）では余地 0
-        var w1 = Neutral(Four(), 0, 1.0);
-        UtilityAgent.ChooseStance(w1, out var bd1);
-        Assert.Equal(0.0, bd1.UInd, 9);
-    }
+    // M1〜M3（AI の近代化の信号・AI と既定の対称・安売りの関税・方針の点）は、信号が工業化度の式から工場の儲けへ替わったので FactorySignalTests へ移した（線 fx/investsignal）。
 
     // ================= S1〜S3 国力の物差し =================
 

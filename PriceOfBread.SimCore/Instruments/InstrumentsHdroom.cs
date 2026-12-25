@@ -1,58 +1,25 @@
 using System.Collections.Generic;
 namespace PriceOfBread.SimCore;
 
-// (1588) c180hb 旗 CapitalHeadroomFromReturn の焼き込みで列 flag を消した（旧と新の列は残す）。
-// (1581) c179hr 計器 hdroom_s（国×CapitalMarket.Step の呼び＝四半期に 1 回）：同じ盤面で外資の余地の旧の式 max(0, 目標−国の平均の工業化度) と
-// 新の式 目標×（州の設備の収益の持ち分の重みつき平均）を並べる。力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない。
-// 旧と新は計器が自分で数える（事前登録 measurements/m1581_20261204_prereg_hr.txt の文から書いた＝CapitalMarket.Headroom・World.MeanIndustrialization・
-// World.EquipmentReturnShare・EconomyStep.ReturnShare は呼ばない）。依存として名乗る物：World.StateInvestWeight（エンジンの純関数）。
-// (1737) c219tl 技術の梃子（倍−1 に IndTechLeverage を掛ける項）を本体と同じ変更で消した＝写しも工業化の飽和とハードルだけ。
-// エンジンから受けるのは呼びの点の値（吸収・信用の門・政策金利の項・エンジンが使った余地×吸収・ret）だけ。
+// 計器 hdroom_s（国×CapitalMarket.Step の呼び＝四半期に 1 回）：AI と外国の資本が読む〈工場の儲けの信号〉の中身。読むだけ＝力学の値を 1 つも書かない・乱数を引かない・新しい状態を作らない。
+// 線 fx/investsignal で列を作り替えた（旧の列＝工業化度の目標との差と、工業化度の飽和とハードルの式の写し）。
+// 列：gains・losses・est・value＝民間の取り分の儲けの和・損の和・まだ無い工場の見込み（自国の通貨の月の額）・スロットの値打ち（自国の通貨）／holdMonth・wearMonth＝国債の利回りと傷みの月の率／
+//   credit＝儲けのうち受け取れると見る割合・facRate＝工場の手取りの率（1 年）・policyTerm＝政策金利の分・ret＝外国の資本が比べる率（facRate＋policyTerm）／
+//   allGains・allLosses・allNet・allEst・allValue＝国の分も合わせた工場の全部・pull＝AI の信号（0〜1）・inviteFrac＝今の技師の招聘の率・stance と uMod〜uMil＝同じ盤面で AI の方針の選び（UtilityAgent.ChooseStance・読むだけ）が返す方針と 5 つの点。
 public static partial class Instruments
 {
-    internal const string HdroomHeaderText = "quarter\tyear\tnation\ttarget\tmeanTotInd\theadroomOld\tshareW\teligibleCount\tweightSum\theadroomNew"
-        + "\tabsorb\tgate\tpolicyTerm\theadroomUsedAbs\tret";
+    internal const string HdroomHeaderText = "quarter\tyear\tnation\tgains\tlosses\test\tvalue\tholdMonth\twearMonth\tcredit\tfacRate\tpolicyTerm\tret"
+        + "\tallGains\tallLosses\tallNet\tallEst\tallValue\tpull\tinviteFrac\tstance\tuMod\tuInd\tuWel\tuFis\tuMil";
 
     [System.ThreadStatic] static System.Text.StringBuilder? _hdroomBuf;
     [System.ThreadStatic] static object? _hdroomKey;
     sealed class HdroomSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, HdroomSink> HdroomSinks = new();
 
-    internal readonly record struct HdroomRow(double MeanTotInd, double Old, double ShareW, int Eligible, double WeightSum, double New);
-
     static string HdroomR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>同じ盤面の旧の余地と新の余地を数える（試験からも呼ぶ）。<paramref name="cfg"/>＝CapitalMarket.Step に渡る係数（旗と目標を読む）・州の収益の係数は国の係数 w.Coef（エンジンと同じ分け方）。</summary>
-    internal static HdroomRow HdroomCount(World w, Coefficients cfg)
-    {
-        var c = w.Coef;
-        double target = cfg.CapitalIndTarget;
-        double popSum = 0, indPop = 0, capitalTot = 0, num = 0, wsum = 0, eq = 0; int n = 0;
-        foreach (var r in w.Regions)
-        {
-            double pop = 0;
-            foreach (var p in r.Pops) pop += p.Size;
-            double tot = r.Industrialization + r.OldVintageCapital, prod = tot - r.StrandedVintage;   // 総量（国の平均が読む）と稼働の量（設備の収益が読む）
-            popSum += pop; indPop += pop * tot;
-            if (ReferenceEquals(r, w.Region)) capitalTot = tot;
-            if (!(r.CapitalEnabled && r.InvestorPopIndex >= 0)) continue;
-            // 設備の収益の持ち分＝1−ハードル÷粗の収益（粗の収益が正でないときは 0・0〜1 に収める）
-            double sat = 1.0 + prod / c.IndProductivityScale;
-            double gross = c.IndProductivityGain / (sat * sat);
-            double hurdle = c.IndCapitalCost + c.CrowdingOutWeight * r.CrowdingPremium - c.EquityHeatEuphoria * r.FinancialHeat;
-            double share = 0;
-            if (gross > 0) { share = 1.0 - hurdle / gross; share = share < 0 ? 0 : share > 1 ? 1 : share; }
-            double wt = w.StateInvestWeight(r);
-            n++; eq += share; num += wt * share; wsum += wt;
-        }
-        double mean = popSum > 1e-9 ? indPop / popSum : capitalTot;
-        double old = System.Math.Max(0, target - mean);
-        double shareW = n == 0 ? 0 : wsum > 1e-9 ? num / wsum : eq / n;
-        return new HdroomRow(mean, old, shareW, n, wsum, target * shareW);
-    }
-
-    /// <summary>CapitalMarket.Step の ret の行の直後：1 国 1 回。<paramref name="usedAbs"/>＝エンジンが使った余地（吸収を掛けた後）。</summary>
-    internal static void HdroomRecord(IReadOnlyList<Simulation> nations, Coefficients cfg, int i, double absorb, double gate, double policyTerm, double usedAbs, double ret)
+    /// <summary>CapitalMarket.Step の ret の行の直後：1 国 1 回。<paramref name="fac"/>・<paramref name="credit"/>・<paramref name="facRate"/>・<paramref name="draw"/>・<paramref name="ret"/>＝エンジンが使った値。</summary>
+    internal static void HdroomRecord(IReadOnlyList<Simulation> nations, int i, in World.FactoryReturn fac, double credit, double facRate, double draw, double ret)
     {
         if (!Tg.Hdroom) return;
         if (!On) return;
@@ -60,13 +27,14 @@ public static partial class Instruments
         var key = nations[0].World.Diplomacy;
         if (!ReferenceEquals(key, _hdroomKey)) { _hdroomBuf = new(); _hdroomKey = key; }
         _hdroomBuf ??= new();
-        var h = HdroomCount(w, cfg);
-        var ci = System.Globalization.CultureInfo.InvariantCulture;
-        _hdroomBuf.Append(w.Year.ToString(ci)).Append('\t').Append(NameOf(w))
-            .Append('\t').Append(HdroomR(cfg.CapitalIndTarget)).Append('\t').Append(HdroomR(h.MeanTotInd)).Append('\t').Append(HdroomR(h.Old))
-            .Append('\t').Append(HdroomR(h.ShareW)).Append('\t').Append(h.Eligible.ToString(ci)).Append('\t').Append(HdroomR(h.WeightSum)).Append('\t').Append(HdroomR(h.New))
-            .Append('\t').Append(HdroomR(absorb)).Append('\t').Append(HdroomR(gate)).Append('\t').Append(HdroomR(policyTerm))
-            .Append('\t').Append(HdroomR(usedAbs)).Append('\t').Append(HdroomR(ret)).Append('\n');
+        var all = w.FactoryReturns(false);
+        _hdroomBuf.Append(w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(NameOf(w));
+        foreach (double v in (System.ReadOnlySpan<double>)[fac.Gains, fac.Losses, fac.Est, fac.Value, fac.Hold, fac.Wear, credit, facRate, draw, ret, all.Gains, all.Losses, all.NetGain, all.Est, all.Value, all.Pull, w.EngineerInviteFrac])
+            _hdroomBuf.Append('\t').Append(HdroomR(v));
+        var stance = UtilityAgent.ChooseStance(w, out var u);
+        _hdroomBuf.Append('\t').Append(stance.ToString());
+        foreach (double v in (System.ReadOnlySpan<double>)[u.UMod, u.UInd, u.UWel, u.UFis, u.UMil]) _hdroomBuf.Append('\t').Append(HdroomR(v));
+        _hdroomBuf.Append('\n');
     }
 
     /// <summary>四半期の末（<see cref="Quarter"/>）：溜めた行を追記する。</summary>

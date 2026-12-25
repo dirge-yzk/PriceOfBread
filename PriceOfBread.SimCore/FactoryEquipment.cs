@@ -159,22 +159,45 @@ internal static class FactoryEquipment
     /// 数える工場＝<see cref="DistributeSlots"/> の候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。工場の空きは売れた量＝儲けに出ているので掛けない。比べは全て否定形＝NaN は足さない側。</summary>
     internal static BuildMoney PrivateBuildMoney(Region r, RatePerMonth hold, RatePerMonth wear, double[] gate, double[] oneSeat, double[] mc, long[]? cost)
     {
+        var e = Earnings(r, null, true, gate, oneSeat, mc, cost);
+        double k = wear > default(RatePerMonth) ? wear / (hold + wear) : 0.0;
+        return new BuildMoney(k * (e.NetGain + e.Est), k * e.Est, e.Pick, e.Gains, e.Losses, k);
+    }
+
+    /// <summary>州の工場の 1 か月の稼ぎと値打ち（月のお金・自国の通貨。状態ではない＝その場で数える）：Gains／Losses＝儲けの和と損の和（損は正の数）・Est＝まだ 1 スロット無い最良の 1 工場の見込み・Pick＝その番号（無ければ −1）・
+    /// Value＝今あるスロットの値打ち・EstValue＝見込みの工場の足りないスロットの値打ち（どちらもスロットの数×1 スロットの束の数×束の今の費用×(1＋工賃の率)。国を渡さない呼びでは 0）。</summary>
+    internal readonly record struct SlotEarnings(double Gains, double Losses, double Est, int Pick, double Value, double EstValue)
+    {
+        /// <summary>儲けの項＝儲けの和−損の和。負の州は 0（損の州は、儲けからは建てない・お金が無い＝削る下限ではない）。</summary>
+        internal double NetGain => Gains - Losses > 0 ? Gains - Losses : 0.0;
+    }
+
+    /// <summary>州の工場を 1 周して稼ぎと値打ちを数える 1 本の式。民間の建設の望み（<see cref="PrivateBuildMoney"/>・Run の中の控えの配列を渡す）と、AI の近代化・外国の資本の信号（<see cref="World.FactoryReturns"/>・国 <paramref name="w"/> を渡し、配列は渡さない＝今の盤面から同じ関数で求める）が読む。
+    /// <paramref name="privateOnly"/>＝真なら民間の取り分だけ（建てる人・貸す人の手に入る分）・偽なら国の分も合わせた工場の全部。</summary>
+    internal static SlotEarnings Earnings(Region r, World? w, bool privateOnly, double[]? gate, double[]? oneSeat, double[]? mc, long[]? cost)
+    {
         var ps = r.Producers;
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
-        double gains = 0, losses = 0, best = 0; int pick = -1;
+        double gains = 0, losses = 0, best = 0, bundles = 0, estBundles = 0; int pick = -1;
         for (int i = 0; i < ps.Count; i++)
         {
             var s = ps[i];
-            if (!Eligible(s) || s.Bankrupt || !(gate[i] > 0)) continue;
-            double own = (1.0 - World.StateProfitShare(s)) * (s.LastRevenue - s.LastCost);
+            if (!Eligible(s) || s.Bankrupt) continue;
+            double g = gate is null ? Discovery.Gate(r, s) : gate[i];
+            if (!(g > 0)) continue;
+            double share = privateOnly ? 1.0 - World.StateProfitShare(s) : 1.0;
+            double own = share * (s.LastRevenue - s.LastCost);
             if (own > 0) gains += own; else if (own < 0) losses -= own;
             double slots = r.SlotsPlaced ? s.Scale : s.HeadsLastMonth > 0 ? HeadSeats(s) : 0.0;
+            if (w is not null && slots > 0) bundles += share * slots * BundlesPerSlot(s, w.Coef);
             if (!(slots < 1.0)) continue;
-            double e = (1.0 - slots) * ((r.Markets[s.GoodId].Price - mc[i]) * oneSeat[i]) * s.LastInputFill;
-            if (e > best) { best = e; pick = i; }
+            double unitCost, made;
+            if (w is null) { unitCost = mc![i]; made = oneSeat![i]; } else made = EconomyStep.OneSeatNow(s, w, r, g, out unitCost);
+            double e = (1.0 - slots) * ((r.Markets[s.GoodId].Price - unitCost) * made) * s.LastInputFill;
+            if (e > best) { best = e; pick = i; if (w is not null) estBundles = (1.0 - slots) * BundlesPerSlot(s, w.Coef); }
         }
-        double net = gains - losses, k = wear > default(RatePerMonth) ? wear / (hold + wear) : 0.0;
-        return new BuildMoney(k * ((net > 0 ? net : 0.0) + best), k * best, pick, gains, losses, k);
+        double unit = w is null ? 0.0 : EconomyStep.BundleCost(r, w.Coef) * (1.0 + w.Coef.ConstructionLaborWageFrac);   // 束 1 つの値段（材料＋工賃）＝民間の建設が払う値段と同じ
+        return new SlotEarnings(gains, losses, best, pick, bundles * unit, estBundles * unit);
     }
 
     /// <summary>(1614) 工場の埋まり＝注入された人数÷席（＝稼働・席を超えない＝1 以下）。席が 0・NaN の工場は 1（空きの席が無い＝掛けない側）。席が正で能力 0 は 0。(1621) AI の +1 棟の点数では器の外の個体（RGO・採掘ほか＝棟が Scale）にも同じ 1 本を掛ける＝min(産出÷能力,1)（鉱脈の無い州の採掘は 0）。</summary>

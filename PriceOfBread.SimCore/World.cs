@@ -1560,37 +1560,37 @@ public sealed class World
     /// </summary>
     internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0;   // 適格は資本と投資家だけ（州の上限で外さない・(1572) 焼き込み）
 
-    /// <summary>
-    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝建設材の手当（4材の最小在庫÷必要量）。上限までの余地は掛けない（手当だけ）。〔履歴 World.cs#259〕
-    /// </summary>
-    internal double StateInvestWeight(Region r)
+    // 〔線 fx/investsignal〕建設材の在庫の重み（国庫が工場を建てていた頃の按分）と、工業化度から出す信号の国の平均は消した。経緯〔履歴 World.cs#259〕〔履歴 World.cs#260〕〔履歴 World.cs#261〕
+
+    /// <summary>国の工場の儲けの集計（適格の州の和・月のお金・自国の通貨。割り算でしか使わない＝国をまたいで足さない。状態ではない＝読む時に数える）。
+    /// Gains・Losses・Est・Value は <see cref="FactoryEquipment.SlotEarnings"/> の州の和（Value は見込みの分のスロットも足した値打ち）・NetGain＝州ごとの〈儲け−損〉の正の分の和（民間の建設の望みの儲けの項と同じ数え方）・
+    /// Hold＝国債の利回りの月の率・Wear＝スロットの傷みの月の率。</summary>
+    internal readonly record struct FactoryReturn(double Gains, double Losses, double NetGain, double Est, double Value, double Hold, double Wear)
     {
-        var co = Coef;
-        int sg = co.SteelGoodId, mg = co.MachineGoodId, cg = co.CementGoodId, lg = co.LumberGoodId;
-        if (sg >= r.Markets.Length || mg >= r.Markets.Length || cg >= r.Markets.Length || lg >= r.Markets.Length) return 1.0;   // 束の財の番号が範囲外の枝は等しい重み 1.0
-        // 建設材の手当＝束を何単位ぶん賄えるか（4材の最小）。在庫ゼロの州は0＝注いでも価格が上がるだけ。
-        var bun = EconomyStep.BundleOf(r, co);   // 需要と決済が読む組と同じ規則で選ぶ（呼ぶ時点の値段で選び直す）〔履歴 World.cs#260〕
-        double units = bun.Units(r.Markets[bun.G0].Stock, r.Markets[bun.G1].Stock, r.Markets[bun.G2].Stock, r.Markets[bun.G3].Stock, 1e-9);
-        return Math.Max(0, units);
+        /// <summary>AI が読む信号＝工場の稼ぎ÷(工場の稼ぎ＋工場を持つ費用)。稼ぎ＝儲けの項＋見込み・持つ費用＝値打ち×(国債の利回り＋傷み)。
+        /// 稼ぎが持つ費用と同じなら 1/2＝工場は傷みを埋めるだけで、増えも減りもしない（民間の建設の望み D＝δ÷(h＋δ)×稼ぎ を使うと D÷(D＋δ×値打ち) と同じ値）。割合なので 0 と 1 の間に収まる（切らない）。工場も見込みも無い国は 0。</summary>
+        internal double Pull { get { double e = NetGain + Est, p = e / (e + Value * (Hold + Wear)); return p > 0 ? p : 0.0; } }   // 否定形の番＝0÷0 と NaN は 0
+        /// <summary>稼ぎが持つ費用を超える＝工場が増える側（Pull ＞ 1/2 と同じ）。</summary>
+        internal bool Grows => NetGain + Est > Value * (Hold + Wear);
+        /// <summary>外国の資本が比べる率＝工場に置いたお金の 1 年の手取りの率＝12×[(<paramref name="credit"/>×(儲け＋見込み)−損)÷値打ち−傷み]。credit＝儲けのうち実際に受け取れると見る割合（信用）。損と傷みは信用に依らず全部かぶる。負にもなる。工場も見込みも無い国は 0（置く所が無い）。</summary>
+        internal double RatePerYear(double credit) => Value > 0 ? Calendar.PerMonthToPerYear((credit * (Gains + Est) - Losses) / Value - Wear) : 0.0;
     }
 
-    /// <summary>
-    /// (1737) 技術の入口（techProd＝TechProductivity を梃子へ渡す）は消した＝収益は工業化の飽和とハードルだけ。〔履歴 World.cs#261〕
-    /// </summary>
-    public double EquipmentReturnShare()
+    /// <summary>国の工場の儲けを数える。<paramref name="privateOnly"/>＝真は民間の取り分だけ（外国の資本はお金を投資家へ渡し、投資家が建てる）・偽は国の分も合わせた全部（AI は国の工場も含めて見る）。</summary>
+    internal FactoryReturn FactoryReturns(bool privateOnly)
     {
-        double num = 0, wsum = 0, eqSum = 0; int n = 0;
+        double gains = 0, losses = 0, net = 0, est = 0, value = 0;
         foreach (var r in Regions)
         {
             if (!StateInvestEligible(r)) continue;
-            double share = EconomyStep.ReturnShare(r, Coef);
-            double wt = StateInvestWeight(r);
-            n++; eqSum += share;
-            num += wt * share; wsum += wt;
+            var e = FactoryEquipment.Earnings(r, this, privateOnly, null, null, null, Cost);
+            gains += e.Gains; losses += e.Losses; net += e.NetGain; est += e.Est; value += e.Value + e.EstValue;
         }
-        if (n == 0) return 0;
-        return wsum > 1e-9 ? num / wsum : eqSum / n;
+        return new FactoryReturn(gains, losses, net, est, value, Calendar.PerYearToPerMonth(GovBondRatePerYear).Value, Coef.IndDepreciation);
     }
+
+    /// <summary>AI が読む信号（0〜1）＝<see cref="FactoryReturn.Pull"/>（国の工場も含む）。</summary>
+    public double FactoryPull() => FactoryReturns(false).Pull;
 
     /// <summary>
     /// 純関数（状態を書かない）。〔履歴 World.cs#262〕

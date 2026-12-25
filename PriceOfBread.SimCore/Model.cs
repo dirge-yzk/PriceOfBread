@@ -665,8 +665,6 @@ public sealed class Region
     public double PriceLevel = 1.0;
     public double WagePremium = 1.0;
     public Share FarmRentCap = new Share(1.0);
-    public double CrowdingPremium = 0;
-    public double FinancialHeat = 0;
     public double ProductivityBonus = 1.0;
     public double ArableLand = 1e9;
     public bool CapitalEnabled;
