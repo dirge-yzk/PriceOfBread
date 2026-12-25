@@ -1,0 +1,11 @@
+(2280) c354pm 記録（恒等・画面の政治と軍が本体と同じ式を読む）　木 0a28ffcfc の前（記録のコミットの前）・基線 57cd9fc53
+作った物：Military.SeatsTotal（読むだけ・州ごとの WarSeat の和）・Politics.ReadCoup と CoupRead（Transition の行き先の選びと離反の移しの括り出し）。
+画面：兵の目標（SoldierTargetNow）と総動員時の兵数（Header）は SeatsTotal、政変圧力・色・望まれている政体・ホバーは ReadCoup、反乱勢力の戦力比は Politics.LocalizedHold、王権の圧力の行は議会統制力を掛ける。
+消した物：UniversalConscriptionFactor（係数・名簿 DeletedPm2280）・FactoryTip・LegitTip・BudgetTip・CommandTip・PcDeltaText・PcDeltaTip・PcDeltaBrush・ArmyLoyaltyTip・ArmyPowerTip・ArmyIdealTip・ShareTip・LegitimacySplitText・BudgetPowerText・CommandPowerText と、_pcPrev・_pcFrom・_pcDeltaKnown・_pcPrev 系の状態と観測値の組み立て・正統性のホバーの ExplainTerms の足し。
+残した物：ExplainTerms（Refresh.cs の厭戦が読む）・BudgetLawName・CommandLawName・ArmyHoldsCommand・ArmyLoyaltyText・ArmyPowerText・ParliamentControlTip（RightsPage が読む）。PowerShifts は読み手 0 だが指示が〈経路の行は残す〉＝番人の許しの表に理由つきで置いた（〈AI の推奨・確認待ち〉）。
+足した試験：Tests/WarSeatTotalTests.cs（5）・Tests/CoupReadTests.cs（4）・Tests/ScreenDeadFieldGuardTests.cs（3）・Tests/ManualRetiredWordsTests.cs（1）・Tests.Ui/ScreenPoliticsMilitaryTests.cs（8）。計 21 本（Tests 4547→4560・Tests.Ui 463→471）。
+突然変異（どれも赤を確かめた）：器の頭打ちを外す（WarSeatTotal 1・Ui 3）・2.5 倍を戻す（WarSeatTotal 1・Ui S4）・離反の移しを外す（CoupRead 2・Ui S1）・実績の倍を外す（CoupRead T3・Ui S2）・今の政体の座標の寄せを外す（CoupRead T3・Ui S2）・Transition が移した後を使わない（CoupRead T2）・国全体の保持で割る（Ui S5）・議会統制力を掛けない（Ui S6 の 2 本）・読み手の無い欄を足す（番人 2 本）。
+書き換えた既存の試験：ConscriptFracOfTests.cs:51 の番人に SeatsTotal の呼びを足した（旧の Assert は変えず）・RetiredNameRosterTests に 1 行。
+試験の結果（最後の木・split_suite SKIPINS=1）：5031 本（Tests 4560＋Tests.Ui 471）緑・FullLength 6 緑・スキップ 5・list-tests と一致。
+予言との差：番人の件数の予言（今の木で 11 件）は取らなかった。消した後の走査の結果は許しの表の 7 件（PowerShifts と、別の線の持ち物の 6 件＝BarWidth・PriceLabelFormat・ProdLaborTable・RegimeRecords・StakeLawName・WarTabVisible）。
+画面は未確認（起動していない・撮影していない）。
