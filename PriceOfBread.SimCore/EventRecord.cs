@@ -205,20 +205,6 @@ public static class EventForms
 
     public static EventKind KindOf(EventForm form) => Specs[(int)form].Kind;
 
-    /// <summary>型の印に出る参照の役（Scope は印を持たない）。</summary>
-    public static IEnumerable<EventRole> RolesOf(EventForm form)
-    {
-        foreach (var s in Specs[(int)form].Segments) if (s.Type == SegType.Ref) yield return s.Role;
-    }
-
-    /// <summary>型の印に出る値の引数の数（最大の番号＋1）。</summary>
-    public static int ArgCountOf(EventForm form)
-    {
-        int n = 0;
-        foreach (var s in Specs[(int)form].Segments) if (s.Type == SegType.Arg) n = Math.Max(n, s.Index + 1);
-        return n;
-    }
-
     private static FormSpec[] Build()
     {
         int count = Enum.GetValues<EventForm>().Length;
