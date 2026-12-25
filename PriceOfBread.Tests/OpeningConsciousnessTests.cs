@@ -76,12 +76,28 @@ public class OpeningConsciousnessTests
         Assert.True(gap < 0.02 * spread, $"四半期 0 と 1 の支持の差の中央 {gap}・国の間の幅 {spread}");
     }
 
+    /// <summary>設計の式：重み×（正統性＋支持）。支持＝思想の取り分を〈人数×意識〉の重みで平均し、今の政体の座標との近さ（-1〜2）を 0〜1 へ直した値。欄を書く関数と国の思想の集計は呼ばない。</summary>
+    private static double ExpectedCap(World w)
+    {
+        var c = w.Coef;
+        var agg = new double[Ideologies.Count]; double total = 0;
+        foreach (var r in w.Regions) foreach (var p in r.Pops)
+        {
+            double x = p.Size * p.Consciousness; total += x;
+            for (int k = 0; k < agg.Length; k++) agg[k] += x * p.IdeologyShares[k];
+        }
+        Assert.True(total > 0, "前提：意識のある層が居る");
+        for (int k = 0; k < agg.Length; k++) agg[k] /= total;
+        double near = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
+        return c.MandateWeight * c.MandateSpendRate * (w.Legitimacy + (near + 1.0) / 3.0);
+    }
+
     /// <summary>最初の画面と、施行より前に決める AI の門は、1 日も進めない盤面の欄をそのまま読む。</summary>
     [Fact]
     public void 助走の直後の政治資本の上限の欄は置いた思想の式の値で_国ごとに違う()
     {
         var worlds = Warm().Nations.Select(x => x.World).ToArray();
-        foreach (var w in worlds) Assert.Equal(PoliticalQuantities.PoliticalCapitalMax(w), w.PoliticalCapitalMax);
+        foreach (var w in worlds) Assert.Equal(ExpectedCap(w), w.PoliticalCapitalMax, 12);
         int distinct = worlds.Select(w => Math.Round(w.PoliticalCapitalMax, 6)).Distinct().Count();
         Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
     }

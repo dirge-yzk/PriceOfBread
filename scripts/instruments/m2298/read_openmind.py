@@ -1,5 +1,5 @@
 # (2298) c358opm 開幕の政治意識：門と記録の読み（crownpc_s と nation_s）。python -I -X utf8 read_openmind.py [--paper] <生>:<種の起点> …
-#   門（止める線）＝1800 年まで（四半期 68 より前）に政体が変わった国が 19 以上の種が 1 つでもあれば止める。母集合＝四半期 0 に在る国。
+#   世界の数の門＝1800 年まで（四半期 68 より前）に政体が変わった国が 19 以上の種が 1 つでもあれば破れ。破れたら記録の先頭に書いて採る（事前登録の追記 3）。母集合＝四半期 0 に在る国。
 #   --paper＝基線の生から、置いた後の値の見込みを出す：力(q)＋力(0)/k×(1−k)^(q+1)（k＝0.015。基線の四半期 0 は 0 から 1 歩だけ寄った値＝k×目標）。便乗の戻りと政体の変化は数えない。
 import sys,csv,collections,statistics as st
 from concurrent.futures import ProcessPoolExecutor
@@ -21,7 +21,7 @@ def one(a):
         q=int(q); last[n]=q
         if q==0: n0.add(n); m0[n]=float(m)
         if q in Q:
-            v=float(m)+(m0.get(n,0)/K*(1-K)**(q+1)-(m0.get(n,0) if q==0 else 0) if paper else 0)
+            v=float(m)+(m0.get(n,0)/K*(1-K)**(q+1) if paper else 0)
             P[q]+=v; R[q][n]=v/max(1,float(e))
         if n in pol and pol[n]!=pc:
             ch[n]+=1; chE[n]+=q<148
@@ -44,7 +44,7 @@ def main():
                 e=sum(v[0]<68 for v in f.values()); l=sum(v[0]<148 for v in f.values())
                 print(s,len(n0),e,l,'/'.join(f'{P[q]:.0f}' for q in Q),'/'.join(f'{st.median(R[q].values()):.3f}' for q in Q),f'{min(cap):.4f}〜{max(cap):.4f}・{len({round(x,6) for x in cap})}',over,sep='\t')
             w=max(sum(v[0]<68 for v in t[3].values()) for t in T)
-            print('門（1800 年まで・種の最大）',w,'→','止める（19 以上）' if w>=19 else '通る（19 未満）')
+            print('世界の数の門（1800 年まで・種の最大）',w,'→','破れ（19 以上）＝記録の先頭に書いて採る' if w>=19 else '通る（19 未満）')
             print('1800 年までに変わった国（国:種の数・四半期）',' '.join(f'{n}:{len(v)}({min(v)}〜{max(v)})' for n,v in sorted(((n,[t[3][n][0] for t in T if n in t[3] and t[3][n][0]<68]) for n in {n for t in T for n in t[3]}),key=lambda x:-len(x[1])) if v))
             print('政体の種類ごとの国の数（種の平均・番号は polityCode）')
             codes=sorted({c for t in T for v in t[4].values() for c in v},key=int)
