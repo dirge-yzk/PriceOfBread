@@ -52,4 +52,27 @@ public class LawVoiceStreetWeightTests
                 }
         }
     }
+
+    /// <summary>議会の無い国は、街頭の重みを足す前の式（力×反対の強さの和＋軍）とビットで同じ。⚠突然変異「街頭の重みから政体の条件を外す」で赤。</summary>
+    [Fact]
+    public void 議会の無い国の反対の力は街頭の重みを足す前とビットで同じ()
+    {
+        int opposed = 0;
+        foreach (var (polity, parliament) in new[] { (Polity.Absolutist, true), (Polity.ConstitutionalMonarchy, false) })
+        {
+            var w = Board(polity, parliament);
+            var e = PolicyPreferences.Build(w);
+            foreach (var a in Enum.GetValues<PolicyAxis>())
+                foreach (bool inc in new[] { true, false })
+                {
+                    double sign = inc ? 1 : -1, old = 0;
+                    for (int b = 0; b < PolicyPreferences.BlocCount; b++) { double pr = PolicyPreferences.Pref(a, b, e, w, inc) * sign; if (pr < 0) old += e.Power[b] * -pr; }
+                    double army = PolicyPreferences.ArmyStake(a) * sign;
+                    if (army < 0) old += PolicyPreferences.ArmyPower(w) * -army;
+                    if (old > 0) opposed++;
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(old), BitConverter.DoubleToInt64Bits(PolicyPreferences.OpposingPower(w, a, inc, e)));
+                }
+        }
+        Assert.True(opposed > 40, $"盤の前提：反対のある軸と向きが少ない（{opposed}）");
+    }
 }
