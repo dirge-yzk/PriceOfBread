@@ -656,7 +656,10 @@ public partial class GameViewModel
             if (fForeign > 0 && tot > 0)
                 for (int k = 0; k < fn; k++)
                     if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k]))
-                        ents.Add((rg.ForeignRulers[k], rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(NationColorByName(rg.ForeignRulers[k])), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
+                    {
+                        var (fName, fColor) = ForeignRulerOf(rg.ForeignRulers[k]);   // B148：名乗った国は今の表示名と色（本国と同じ）
+                        ents.Add((fName, rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(fColor), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
+                    }
         }
         // 作者指示 2026-11-28：半円と凡例は大きい順でなく、常に 国家→外国勢力→在地勢力→無統治 の順（外国勢力の中は割合の大きい順・同率は名前順＝決定論）。
         static int Group(string name, bool foreign) => !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleLocalName ? 2

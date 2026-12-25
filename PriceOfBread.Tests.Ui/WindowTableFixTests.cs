@@ -268,4 +268,26 @@ public class WindowTableFixTests : IDisposable
         // 戦費の区分が動かない月は陸海軍の支出だけ
         Assert.Equal(140, Cost(prev, Ledger(900, 460, 200)));
     }
+
+    // ---- B148：外国の持ち分が、名乗りの前の旧い名と旧い色で出る ----
+    [Fact]
+    public void B148_RenamedForeignRuler_ShowsTheSameNameAndColorAsItsHome()
+    {
+        var (sim, vm, w, _, fw) = Board();
+        try
+        {
+            var fr = fw.SelfPower!;
+            string baseName = fr.BaseName.Length > 0 ? fr.BaseName : fr.Name;
+            Assert.True(sim.Diplomacy.RenameNation(fr, "新フランス帝国"));              // 名乗り
+            var (name, color) = ((string, Avalonia.Media.Color))Call(vm, "ForeignRulerOf", baseName)!;
+            Assert.Equal(PowerLabel.Of(fr, sim.Diplomacy.Wars), name);                // 本国の欄と同じ今の名
+            Assert.Equal((Avalonia.Media.Color)Call(vm, "NationColorByName", "新フランス帝国")!, color);
+            Assert.Equal(MapData.NationColor("新フランス帝国", 1), color);             // 本国の塗りの色（模型国の並びの番号 1）
+            // 塗りの按分も同じ色：持分 100% を qForeign=8 で混ぜると 64/8 倍＝8×色
+            var rg = w.Regions[0]; rg.ForeignRulers = [baseName]; rg.ForeignShares = [1.0];
+            var mix = ((double R, double G, double B, ulong Sig))Call(vm, "ForeignMix", rg, 8)!;
+            Assert.Equal(8.0 * color.R, mix.R); Assert.Equal(8.0 * color.G, mix.G); Assert.Equal(8.0 * color.B, mix.B);
+        }
+        finally { vm.Shutdown(); }
+    }
 }
