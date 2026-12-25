@@ -37,19 +37,25 @@ public class BillInstrumentTests
             var off = Start(); for (int m = 0; m < Calendar.MonthsPerYear; m++) Month(off);
             Instruments.Configure(dir, "*"); Instruments.SelectTables("bill_s,relief_s");
             var on = Start();
-            Month(on);
-            // 1 か月目：食べられなかった量の和は、層の欄 FoodNeed−FoodMet の和と同じ（兵士を除く）
+            // 毎月の末に、食べられなかった量を層の欄 FoodNeed−FoodMet から、買えた量を市場の側の帳（階級ごとの買えた量）から積み、年の積算と比べる（兵士を除く）
             double miss = 0, want = 0, paid = 0, bought = 0, ledger = 0;
+            for (int m = 0; m < Calendar.MonthsPerYear; m++)
+            {
+                Month(on);
+                foreach (var n in on.Nations) foreach (var r in n.World.Regions)
+                {
+                    var army = r.Pops.Where(p => p.IsSoldier).Select(p => p.ClassId).ToHashSet();
+                    foreach (var g in r.Goods) if (g.Nutrition > 0 && r.Markets[g.Id].PopBought is { } pb) for (int c = 0; c < pb.Length; c++) if (!army.Contains(c)) ledger += pb[c];
+                    want += r.Pops.Where(p => !p.IsSoldier).Sum(p => Math.Max(0, p.FoodNeed - p.FoodMet));
+                }
+            }
             foreach (var n in on.Nations) foreach (var r in n.World.Regions)
             {
                 var v = Instruments.BillRaw(r)!; for (int i = 0; i < v.GetLength(0); i++) { miss += v[i, 11]; paid += v[i, 24]; bought += v[i, 25]; }
-                var army = r.Pops.Where(p => p.IsSoldier).Select(p => p.ClassId).ToHashSet();
-                foreach (var g in r.Goods) if (g.Nutrition > 0 && r.Markets[g.Id].PopBought is { } pb) for (int c = 0; c < pb.Length; c++) if (!army.Contains(c)) ledger += pb[c];   // 市場の側の帳＝階級ごとの買えた量
-                want += r.Pops.Where(p => !p.IsSoldier).Sum(p => Math.Max(0, p.FoodNeed - p.FoodMet));
             }
-            Assert.True(want > 0 && paid > 0, "前提が崩れた：食べられない層が無い盤"); Assert.True(Math.Abs(miss - want) <= 1e-9 * want, $"食べられなかった量 {miss}・層の欄 {want}");
-            Assert.True(ledger > 0 && Math.Abs(bought - ledger) <= 1e-9 * ledger, $"買えた食の量 {bought}・市場の帳 {ledger}");
-            for (int m = 1; m < Calendar.MonthsPerYear; m++) Month(on);
+            Assert.True(want > 0 && paid > 0 && ledger > want * 1e-3, $"前提が崩れた：食べられない層か買えた層が無い盤 {want}・{paid}・{ledger}");
+            Assert.True(Math.Abs(miss - want) <= 1e-9 * want, $"食べられなかった量 {miss}・層の欄 {want}");
+            Assert.True(Math.Abs(bought - ledger) <= 1e-9 * ledger, $"買えた食の量 {bought}・市場の帳 {ledger}");
             Assert.Equal(Digest(off), Digest(on));
             Instruments.Quarter(on, 1789UL, Calendar.QuartersPerYear - 1); Instruments.Close(on);
             var bill = System.IO.File.ReadAllLines(Assert.Single(System.IO.Directory.GetFiles(dir, "bill_s*.tsv")));
