@@ -183,4 +183,33 @@ public class NationBriefCacheTests
             Assert.NotEqual(brief, SimFactory.WarmCacheFileName("abc", i, 20, false, 7UL));
         }
     }
+
+    /// <summary>助走の写しを書き終えたら、違う版の warm_*.pob だけを消す。今の版の別の国・セーブ・ほかのファイルは残る。読めた時（書かない時）は消さない。</summary>
+    [Fact]
+    public void 書き終えた後に古い版の写しだけ消える()
+    {
+        string dir = Tmp();
+        try
+        {
+            string At(string n) => Path.Combine(dir, n);
+            string mine = SimFactory.WarmCacheFileName("newver", 2, 20, false);
+            string[] old = [SimFactory.WarmCacheFileName("oldver", 2, 20, false), SimFactory.WarmCacheFileName("newver2", -1, 20, true, 7UL)];
+            string[] keep = [SimFactory.WarmCacheFileName("newver", 3, 20, false), "quicksave.pob", "save_1.pob", "配置.json", "crash.log", "warm_note.txt"];
+            foreach (string n in old.Concat(keep)) File.WriteAllText(At(n), n);
+            var log = new List<string>();
+            int Load(Func<int> build) => SimFactory.LoadOrBuild(At(mine), "M", true, build, _ => 7, (fs, _) => fs.WriteByte(1), log.Add, "写し");
+            using (File.Open(At(old[1]), FileMode.Open, FileAccess.Read, FileShare.None))   // 掴まれている物は消せないが続ける
+                Assert.Equal(1, Load(() => 1));
+            Assert.True(File.Exists(At(mine)));
+            Assert.False(File.Exists(At(old[0])));
+            foreach (string n in keep) Assert.True(File.Exists(At(n)), n);
+            File.WriteAllText(At(old[0]), "x");
+            Assert.Equal(7, Load(() => throw new InvalidOperationException("組んだ")));   // 当たり＝書かない＝消さない
+            Assert.True(File.Exists(At(old[0])));
+            string save = At("quick.pob");   // 助走の写しでない名へ書いた時は何も消さない
+            SimFactory.LoadOrBuild(save, "M", true, () => 1, _ => 7, (fs, _) => fs.WriteByte(1), log.Add, "別");
+            Assert.True(File.Exists(At(old[0])));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
 }

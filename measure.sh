@@ -43,6 +43,11 @@ src_manifest() {
 }
 if [ "${1:-}" = "--src-manifest" ]; then src_manifest "${2:-$SRC_DIR}"; exit $?; fi
 OUT="${1:?出力パスを指定してください}"; shift
+# 計器を出すのに国の指定が空なら、ビルドの前に止める（batch.sh の run と同じ決まり。挙げた国の表が黙って空になり、走りが無駄になる）。国なしで回すなら INS_NO_NATIONS=1。
+INS_NATIONS="${POB_INSTRUMENTS_NATIONS:-}"
+if [ -n "${POB_INSTRUMENTS:-}" ] && [ -z "${INS_NATIONS//[ ,]/}" ] && [ "${INS_NO_NATIONS:-}" != "1" ]; then
+  echo "!! POB_INSTRUMENTS が在り POB_INSTRUMENTS_NATIONS が空＝止める（挙げた国の表が出ない。国なしで回すなら INS_NO_NATIONS=1）" >&2; exit 2
+fi
 # ★2026-09-30（高速化の段 S4）：探索の腕は5種・採否を決める1本は10種。selfplay-batch の種の数は Runner の引数か SEEDS（既定10）で渡す
 #   （旧＝種の数を書かないと Runner の既定の30種）。⚠ 引数と SEEDS が食い違えば止める＝10種と5種の帯を取り違えない。
 #   種の数は報告の名乗り行（先頭行の seeds 1..N・史実忠実度の「完走N試合」）とマニフェストの RUN 行に出る。

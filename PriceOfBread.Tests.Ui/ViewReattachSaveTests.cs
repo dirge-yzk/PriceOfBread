@@ -146,6 +146,7 @@ public class ViewReattachSaveTests
         b.Alerts.Add(new(1, "1800/05/06 報せの本文", 0xFFA0432Du, true, false));
         b.Alerts.Add(new(-1, "1800/05/07 ページ無し", 0xFF4A6A8Cu, false, true));
         b.PendingNews.Add(new(2000.5, 1990.25, 7, "届く前の報せ", 0xFF8A6A20u, false));
+        b.SideChoiceRebelId = 77; b.LawOpenKeys.Add("suffrage");
         return b;
     }
 
@@ -390,5 +391,256 @@ public class ViewReattachSaveTests
         string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "MainWindowViewModel.cs"));
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"new GameViewModel\(sim, newIndex, GoToTitle, LoadQuick, old\)").Count);
         Assert.DoesNotContain("new GameViewModel(sim, newIndex, GoToTitle, LoadQuick)", src);
+    }
+
+    // ==== 窓の続き・セーブ・付け直し（答えていない待ちが黙って消えない） ====
+    private static (Board B, GameViewModel Vm, World W, Power Me, Power Fr, Power Third) PlayerBoard()
+    {
+        var b = MakeBoard();
+        var w = b.Sim.Nations[0].World; var me = w.SelfPower!;
+        me.IsPlayer = true;
+        foreach (var p in b.Sim.Diplomacy.Powers) if (p != me) b.Sim.Diplomacy.SeedTension(me, p, 0);   // 緊張の窓を混ぜない
+        return (b, new GameViewModel(b.Sim, 0), w, me, b.Sim.Nations[1].World.SelfPower!, b.Sim.Nations[b.Appended].World.SelfPower!);
+    }
+    private static ElectionEvent Writ() => new() { AgendaIdeologies = [0, 1], AgendaAxes = [PolicyAxis.Suffrage, PolicyAxis.Censorship], AgendaIncrease = [true, true], AgendaLabels = ["自由主義：参政権", "保守主義：報道"] };
+    private static void Detect(GameViewModel vm) => typeof(GameViewModel).GetMethod("DetectDiplomacyPopups", NP)!.Invoke(vm, []);
+    private static void DetectEvents(GameViewModel vm) => typeof(GameViewModel).GetMethod("DetectEvents", NP)!.Invoke(vm, []);
+
+    [Fact]
+    public void Windows_SameQuarter_AllWaitsAreShownOneAfterAnother()
+    {
+        var (_, vm, w, me, fr, third) = PlayerBoard();
+        try
+        {
+            me.PendingWar = fr; me.PendingCallsToArms = [(fr, third, 0), (third, fr, 0)]; w.PendingElection = Writ();
+            DetectEvents(vm);   // 比べる前回値の無い最初の四半期でも出る
+            Assert.True(vm.WarPopupOpen); Assert.False(vm.CallToArmsOpen); Assert.False(vm.ElectionPopupOpen);
+            vm.MenuOpen = true; vm.MenuOpen = false;   // メニューの開け閉めは窓を重ねない
+            Assert.False(vm.CallToArmsOpen);
+            vm.WarAcceptCommand.Execute(null);
+            Assert.False(vm.WarPopupOpen); Assert.True(vm.CallToArmsOpen);
+            string first = vm.CallToArmsBody;
+            vm.CallToArmsRefuseCommand.Execute(null);
+            Assert.True(vm.CallToArmsOpen); Assert.NotEqual(first, vm.CallToArmsBody);
+            vm.CallToArmsRefuseCommand.Execute(null);
+            Assert.False(vm.CallToArmsOpen); Assert.True(vm.ElectionPopupOpen);   // 総選挙の公示まで届く
+            vm.ElectionAbstainCommand.Execute(null);
+            Assert.False(vm.ElectionPopupOpen);
+            Assert.False(vm.Playing);
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Theory]
+    [InlineData("公示")]
+    [InlineData("参戦要請")]
+    [InlineData("法")]
+    public void Windows_SavedWhileOpen_ReopenOnLoad(string kind)
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var (_, vm, w, me, fr, third) = PlayerBoard();
+        try
+        {
+            bool Open(GameViewModel v) => kind switch { "公示" => v.ElectionPopupOpen, "参戦要請" => v.CallToArmsOpen, _ => v.LawOpenPopupOpen };
+            if (kind == "公示") w.PendingElection = Writ();
+            else if (kind == "参戦要請") me.PendingCallsToArms = [(fr, third, 1)];
+            else Field<List<LawDef>>(vm, "_lawOpenPending").Add(LawCatalog.All.First(d => d.Slot != LawSlot.NoRow && d.IsVisible(w) && StageGate.NextOpen(w, d)));
+            Detect(vm);
+            Assert.True(Open(vm));
+            loaded = SaveAndLoad(vm, dir);
+            Assert.True(Open(loaded));
+            if (kind == "参戦要請") Assert.Equal(1, loaded.Sim.Nations[0].World.SelfPower!.PendingCallsToArms![0].Depth);
+            if (kind == "法")
+            {
+                Assert.Equal(vm.LawOpenRows.Select(r => r.Key), loaded.LawOpenRows.Select(r => r.Key));
+                loaded.LawOpenCloseCommand.Execute(null);
+                Assert.False(loaded.LawOpenPopupOpen);
+                Assert.Empty(Field<List<LawDef>>(loaded, "_lawOpenPending"));   // 閉じれば待ちは残らない
+            }
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void SideChoice_SavedWhileOpen_ReopensOnLoad_AndSwitchesByPowerId()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null, ended = null;
+        var (b, vm, _, me, fr, third) = PlayerBoard();
+        try
+        {
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            SetField(vm, "_prevPowerIds", new HashSet<long>(b.Sim.Diplomacy.Powers.Where(p => p != third).Select(p => (long)p.Id)));
+            me.PendingWar = fr;                      // 別の窓が先でも消えない
+            DetectEvents(vm);
+            Assert.True(vm.WarPopupOpen); Assert.False(vm.SideChoiceOpen);
+            vm.WarAcceptCommand.Execute(null);
+            Assert.True(vm.SideChoiceOpen);
+            loaded = SaveAndLoad(vm, dir);
+            Assert.True(loaded.SideChoiceOpen);
+            Assert.Equal(vm.SideChoiceBody, loaded.SideChoiceBody);
+            int to = -1;
+            loaded.OnSwitchPlayer = i => to = i;
+            loaded.SideChoiceSwitchCommand.Execute(null);
+            Assert.Equal(b.Appended, to);
+            Assert.False(loaded.SideChoiceOpen);
+            Detect(loaded);
+            Assert.False(loaded.SideChoiceOpen);     // 答えた後は出ない
+            b.Sim.Diplomacy.Wars.Clear();            // 内戦が終わっていれば読み直しても問わない
+            ended = SaveAndLoad(vm, dir);
+            Assert.False(ended.SideChoiceOpen);
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); ended?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Tension_AnsweredWindow_DoesNotReopenOnLoadOrReattach()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null, again = null;
+        var (b, vm, w, me, fr, _) = PlayerBoard();
+        try
+        {
+            b.Sim.Diplomacy.SeedTension(me, fr, 100);
+            Assert.True(100 >= w.Coef.TensionPopupThreshold);
+            Detect(vm);
+            Assert.True(vm.TensionPopupOpen, "前提が崩れた：緊張の窓が出る盤ではない");
+            vm.TensionIgnoreCommand.Execute(null);
+            Assert.False(vm.TensionPopupOpen);
+            loaded = SaveAndLoad(vm, dir);
+            Assert.False(loaded.TensionPopupOpen);
+            Detect(loaded);
+            Assert.False(loaded.TensionPopupOpen);
+            vm.Shutdown();
+            again = new GameViewModel(b.Sim, 0, null, null, vm);
+            Assert.False(again.TensionPopupOpen);
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); again?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void UiSaveBlock_PreviousMagic_IsStillRead()
+    {
+        var b = SampleBlock();
+        b.SideChoiceRebelId = -1; b.LawOpenKeys.Clear();
+        using var ms = new System.IO.MemoryStream();
+        using (var bw = new System.IO.BinaryWriter(ms, System.Text.Encoding.UTF8, leaveOpen: true)) b.Write(bw);
+        byte[] bytes = ms.ToArray()[..^12];                       // 末尾の 2 つの待ち（Id 8 バイト・件数 4 バイト）が無い形
+        System.Text.Encoding.UTF8.GetBytes("POBUI3").CopyTo(bytes, 1);
+        using var br = new System.IO.BinaryReader(new System.IO.MemoryStream(bytes), System.Text.Encoding.UTF8);
+        var r = PriceOfBread.App.UiSaveBlock.Read(br);
+        Assert.NotNull(r);
+        Assert.True(b.SameAs(r!));
+    }
+
+    [Fact]
+    public void DayBundle_StopsAtQuarterEndWhenAWindowOpens_AndCalendarFollowsTheWorld()
+    {
+        var (_, vm, _, me, fr, _) = PlayerBoard();
+        try
+        {
+            void Tick(int days) { SetField(vm, "_simDays", Field<double>(vm, "_simDays") + days); Assert.True((bool)Call(vm, "AdvanceTickDays", days)); }
+            Tick(85);
+            Assert.Equal(85, Field<int>(vm, "_dayInQuarterUI"));
+            me.PendingWar = fr;
+            Tick(20);
+            Assert.True(vm.WarPopupOpen);
+            Assert.Equal(0, Field<int>(vm, "_dayInQuarterUI"));   // 四半期の末で止まる
+            Assert.Equal(90.0, Field<double>(vm, "_simDays"));    // 暦も世界と同じ日
+            vm.WarAcceptCommand.Execute(null);
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(vm)!);
+            Tick(100);                                             // 窓が無ければ四半期をまたいで全部進む
+            Assert.Equal(190.0, Field<double>(vm, "_simDays"));
+            Assert.Equal(10, Field<int>(vm, "_dayInQuarterUI"));
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    [Fact]
+    public void Reattach_SamplesTheYear_ShowsTheEnding_AndDeliversTheQuartersDiplomacyLines()
+    {
+        var (b, vm, w, me, _, _) = PlayerBoard();
+        GameViewModel? nw = null, nw2 = null;
+        try
+        {
+            SetField(vm, "_lastSampledYear", w.Year - 1);            // 年が進んだ四半期に付け直した
+            int n0 = Field<SeriesStore>(vm, "_series").Of(SeriesKeys.Population).Count;
+            b.Sim.Diplomacy.Log.Add($"{w.Year} {me.Name}の付け直しの試験の記録");   // 前の画面がまだ配っていない行
+            vm.Shutdown();
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);
+            Assert.Equal(n0 + 1, Field<SeriesStore>(nw, "_series").Of(SeriesKeys.Population).Count);
+            Assert.False(nw.EndingOpen);
+            Assert.Single(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("付け直しの試験の記録"));
+            SetField(nw, "_simDays", (double)((Calendar.EndYear - Calendar.StartYear) * Calendar.DaysPerYear));
+            nw.Shutdown();
+            nw2 = new GameViewModel(b.Sim, 0, null, null, nw);
+            Assert.True(nw2.EndingOpen);
+            Assert.Equal(n0 + 1, Field<SeriesStore>(nw2, "_series").Of(SeriesKeys.Population).Count);   // 同じ年を 2 度採らない
+            Assert.Single(Field<List<AlertRow>>(nw2, "_allAlerts"), a => a.Text.Contains("付け直しの試験の記録"));   // 配った行は二度配らない
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
+    }
+
+    [Fact]
+    public void Reattach_SameNation_DetectsTheQuartersFoundingLawAndTurningPoints()
+    {
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null, nw2 = null;
+        try
+        {
+            DetectEvents(vm);                                        // 前の四半期まで（開始の報せと前回値）
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(vm)!);
+            Field<HashSet<long>>(vm, "_prevPowerIds").Remove(third.Id);   // ここから付け直す四半期の変化：建国と内戦・法の門・参政権・外国の政体
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            var gate = LawOpenings.Snapshot(w).First(g => g.NextOpen);
+            SetField(vm, "_lawGatePrev", Field<IReadOnlyList<LawGateState>>(vm, "_lawGatePrev").Select(g => g.Key == gate.Key ? g with { NextOpen = false } : g).ToList());
+            Assert.True(Field<HashSet<(string Key, int Level)>>(vm, "_lawSeen").Remove((gate.Key, gate.Current + 1)));
+            w.GoverningParty += 1;
+            var frPrev = fr.Nation!.Polity; fr.Nation.Polity = frPrev == Polity.Republic ? Polity.Absolutist : Polity.Republic;
+            int start = Field<List<AlertRow>>(vm, "_allAlerts").Count;
+            vm.Shutdown();
+
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);
+            var annals = Field<List<AnnalRow>>(nw, "_annals").Select(a => a.Text).ToList();
+            Assert.Contains($"{third.Name}が独立して建国", annals);
+            Assert.Contains(annals, t => t.StartsWith($"{fr.Name}："));
+            Assert.Single(Field<List<AlertRow>>(nw, "_allAlerts"), a => a.Text.Contains("が与党になった"));
+            Assert.True(nw.SideChoiceOpen);                           // 陣営の選択 → 法の窓の順に続く
+            nw.HandleEscape();
+            Assert.True(nw.SideChoiceOpen); Assert.False(nw.MenuOpen);   // 選択必須の窓に Esc でメニューを重ねない
+            nw.SideChoiceStayCommand.Execute(null);
+            Assert.True(nw.LawOpenPopupOpen);
+            Assert.Contains(nw.LawOpenRows, r => r.Key == gate.Key);
+            nw.LawOpenCloseCommand.Execute(null);
+
+            int n1 = Field<List<AnnalRow>>(nw, "_annals").Count, a1 = Field<List<AlertRow>>(nw, "_allAlerts").Count;
+            Assert.True(a1 > start);
+            nw.Shutdown();
+            nw2 = new GameViewModel(b.Sim, 0, null, null, nw);        // 何も変わっていなければ二度出ない
+            Assert.Equal(n1, Field<List<AnnalRow>>(nw2, "_annals").Count);
+            Assert.Equal(a1, Field<List<AlertRow>>(nw2, "_allAlerts").Count);
+            Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(nw2)!);
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
+    }
+
+    [Fact]
+    public void Reattach_CarriesEveryTurningPointBase()
+    {
+        // 前回値の欄（_prev*・_pf*・法の門）は全て引き継ぎの 1 本に書く＝欄を足して書き忘れると赤
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.Carry.cs"));
+        string news = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.News.cs"));
+        var names = System.Text.RegularExpressions.Regex.Matches(news, @"\b(_prev[A-Z]\w*|_pf[A-Z]\w*|_law(GatePrev|Seen))\b").Select(m => m.Value).Distinct().ToList();
+        Assert.True(names.Count >= 28, $"前回値の欄の拾い方が崩れた（{names.Count} 件）");
+        Assert.All(names, n => Assert.Contains("prev." + n, src));
+    }
+
+    [Fact]
+    public void Spectate_FollowNotice_UsesTheFullWidthColon()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.App", "ViewModels", "GameViewModel.cs"));
+        Assert.Contains("映す国：{toName}", src);
+        Assert.DoesNotContain("映す国:", src);
     }
 }

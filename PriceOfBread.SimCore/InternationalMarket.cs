@@ -147,4 +147,7 @@ public sealed partial class InternationalMarket
 
     internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * ForeignPortTariffScale(w), c.TariffFloor, 1);
 
+    /// <summary>負の関税の輸出補助の、今月の請求の見込み（直近の清算の越境の輸出額×率・自国通貨）。</summary>
+    internal static double ExportSubsidyClaim(World w) { double tar = TariffRate(w, w.Coef); return tar < 0 ? w.LastExportValue / w.FxRate * -tar : 0; }
+
 }
