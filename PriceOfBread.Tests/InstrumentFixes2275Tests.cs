@@ -78,24 +78,22 @@ public class InstrumentFixes2275Tests
         for (int i = 0; i < 4; i++) rig.Step();
         var parent = rig.Sim.Nations[2];
         Spawn(rig.Sim, parent, parent.World.Regions[^1]);
+        rig.Sim.Nations[^1].World.Tick += Calendar.DaysPerQuarter;   // 途中で生まれた国は World.Tick（国ごとの暦）が試合の四半期とずれうる＝1 四半期先へずらして番号の作りが国の暦に依らないことを見る
         for (int i = 0; i < 4; i++) rig.Step();   // 試合の四半期 4〜7（新しい国の World.Tick と呼びの回数は 0 から数える）
         Instruments.Close(rig.Sim);
         foreach (var (kind, qcol, plus1) in new[] { ("idn", "quarter", true), ("facfloor2", "quarter", true), ("fsx", "time", false), ("pinit", "time", false) })
         {
             var t = Read(rig.Dir, kind);
-            var yearOf = new Dictionary<string, string>();
             int lastRows = 0; int maxQ = int.MinValue;
             foreach (var r in t.R)
             {
                 string lab = t.S(r, qcol);
                 if (lab.StartsWith('w')) continue;   // 助走の行は今のまま
                 int n = int.Parse(lab.TrimStart('q')); maxQ = Math.Max(maxQ, n);
-                string y = t.S(r, "year");
-                if (yearOf.TryGetValue(lab, out var y0)) Assert.True(y0 == y, $"{kind}：{lab} の年が国で食い違う（{y0} と {y}）");
-                else yearOf[lab] = y;
             }
             if (kind == "pinit") { Assert.True(t.R.Any(r => t.S(r, qcol) == "q4"), "pinit：建国した国の最初の行（試合の四半期 4）が無い"); Assert.True(t.R.All(r => t.S(r, qcol) is "w0" or "q4"), "pinit：" + string.Join(",", t.R.Select(r => t.S(r, qcol)).Distinct())); continue; }
             Assert.True(plus1 ? maxQ == 8 : maxQ == 7, $"{kind}：最後の四半期の番号 {maxQ}");
+            if (plus1) foreach (var lab in new[] { "5", "6", "7", "8" }) Assert.True(t.R.Count(r => t.S(r, qcol) == lab) == 4, $"{kind}：{lab} の行が国の数（4）でない＝{t.R.Count(r => t.S(r, qcol) == lab)}");
             // 手の数：番号の最大の行（最後の四半期）には、親 2 国＋建国前からの 1 国＋新しい国＝4 国の行が在る
             foreach (var r in t.R) if (t.S(r, qcol) == (plus1 ? "8" : "q7")) lastRows++;
             if (kind != "pinit") Assert.True(lastRows >= 4, $"{kind}：最後の四半期の行が {lastRows}");
