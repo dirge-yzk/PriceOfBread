@@ -1,0 +1,92 @@
+# 22 回目：出生を州の夫婦の数で決める線（fx/couplebirth）を、土台（fx/couplebirth_base＝m2281＋商人の在庫の線）と種 1〜20・全長で比べる。線と予言は arms22_read.py（走りの前に固定）。このファイルは arms22/mkyml.py が書く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: n4, sha: 0d022f27b1a8fd3a9958c9dc63cbb35d1bf39e8a, s0: 4}
+          - {name: n12, sha: 0d022f27b1a8fd3a9958c9dc63cbb35d1bf39e8a, s0: 12}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 5 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          Q: 668
+        run: |
+          mkdir -p res ins
+          cat > nan.py <<'EOF1'
+          import csv, sys, collections
+          D, S, OUT = sys.argv[1:4]; P = ('eng','tea','bur','doc','art'); CID = dict(eng='4',tea='7',bur='8',doc='9',art='11',merch='10')
+          hit = collections.OrderedDict(); W = open(OUT,'w',encoding='utf-8')
+          for r in csv.DictReader(open(f'{D}/merch_s{S}.tsv',encoding='utf-8-sig'),delimiter='\t'):
+              for p in P+('merch',):
+                  k,e = (r[p+'K'],r[p+'EarnPc']) if p!='merch' else (r['merchantK'],r['merchEarnedPerCap'])
+                  if (e in ('nan','NaN','') or k in ('nan','NaN','')) and r.get('tier')!='Colonial':
+                      h = hit.setdefault((r['nation'],r.get('tier'),r.get('region',r.get('province','')),p),[0,r['year'],r['year'],0.0,k]); h[0]+=1; h[2]=r['year']
+                      try: h[3]=max(h[3],float(k))
+                      except ValueError: h[3]=-1
+          W.write('HEAD\t'+open(f'{D}/merch_s{S}.tsv',encoding='utf-8-sig').readline()[:300])
+          for k,v in hit.items(): W.write('NAN\t'+'\t'.join(map(str,k))+'\t'+'\t'.join(map(str,v))+'\n')
+          want = {(k[0],CID[k[3]]) for k in hit if k[3]!='art'}
+          for r in csv.DictReader(open(f'{D}/clsflow_s{S}.tsv',encoding='utf-8-sig'),delimiter='\t'):
+              if (r['nation'],r['classId']) in want and int(r['quarter'])%20==3 and r['phase']!='1': W.write('CLS\t'+'\t'.join(r[c] for c in ('nation','classId','year','sizeK','birthsK','deathsK','deathsFamineK','moveInK','moveOutK'))+'\n')
+          EOF1
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); rc=0
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=clsflow_s,merch_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 1 - 1 $S0 $Q) > res/${NAME}_b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 nan.py ins $S0 res/${NAME}_nan.tsv > post.txt 2>&1 || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          cat post.txt >> res/${NAME}_info.txt; du -sh ins >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
