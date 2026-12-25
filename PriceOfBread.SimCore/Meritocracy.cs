@@ -46,7 +46,8 @@ public static class Meritocracy
             for (int i = 0; i < tn + 2; i++)
             {
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
-                xs[i] = idx >= 0 ? AttractRatio(r.Pops[idx], fromIncome, c) : 1.0;
+                xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx], fromIncome, c,
+                    i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分で読む
             }
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch
@@ -446,9 +447,9 @@ public static class Meritocracy
 
     /// <summary>(2189) x＝その層の 1 人あたりの稼ぎ y÷点 P（P＝出し手の 1 人あたりの稼ぎ×PromotionPremium）。入り（x＞1）と中流の出（x＜1）が同じ x を読む。
     /// P が 0 なら行き先がより良いと言えない＝出は 0：y も 0 なら 1（どちらへも動かない）・y が正なら大きな値。</summary>
-    private static double AttractRatio(Pop t, double fromIncome, Coefficients c)
+    private static double AttractRatio(Pop t, double fromIncome, Coefficients c, double earned)
     {
-        double own = Math.Max(0, SettledEarned(t)) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
+        double own = Math.Max(0, earned) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
         if (own <= Eps && point <= Eps) return 1.0;
         return own / Math.Max(Eps, point);
     }

@@ -261,6 +261,27 @@ public class EmptyPopReceiptsTests
         }
     }
 
+    // ---- 商人の居ない州へ商人が入る口（片方向の錠にしない） ----
+
+    /// <summary>空の商人の稼ぎは 0 のまま。家計の買う財が売れている州には、元手のある労働者から商人が入る（率 0.02×労働者 10 人の口の内）。何も売れない州には入らない（対照）。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 商人の居ない州は売り買いがあれば稼ぎの欄が0でも商人が入る(bool trade)
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var w = sim.Nations[0].World; var r = w.Region;
+        foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(100); p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(10); }
+        r.Pops[r.MeritFromIndex].SetSavings(400);
+        var m = r.Pops[r.MerchantPopIndex]; Kill(m, 0); m.EarnedPerMonth = m.LastEarnedPerMonth = default;
+        Assert.Contains(r.Markets, x => x.LastSold > 0);
+        if (!trade) foreach (var x in r.Markets) x.LastSold = 0;
+        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(0.02);
+        Meritocracy.Step(w, w.Coef);
+        if (trade) Assert.InRange(m.Size, 0.05, 0.4); else Assert.Equal(0.0, m.Size);
+    }
+
     // ---- 国債 ----
 
     [Fact]

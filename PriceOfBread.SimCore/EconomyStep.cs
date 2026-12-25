@@ -589,6 +589,14 @@ public static class EconomyStep
         return (stateMonop, distM, monRent, insure);
     }
 
+    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計の買う財（役務の外）の売れた額×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。</summary>
+    internal static double VacantMerchantEarned(Region region, Coefficients coef)
+    {
+        double sold = 0;
+        foreach (var g in region.Goods) if (g.BaseNeed > 0 && g.Tier != GoodTier.Service) sold += region.Markets[g.Id].LastSold * region.Markets[g.Id].Price;
+        return sold * coef.MerchantMargin;
+    }
+
     /// <summary>
     /// null＝消費者信用は発動しない （単体テスト・較正はこの経路を持たない＝厳密恒等）。〔履歴 EconomyStep.cs#62〕
     /// </summary>
