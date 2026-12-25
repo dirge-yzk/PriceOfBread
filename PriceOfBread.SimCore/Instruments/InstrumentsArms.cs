@@ -68,7 +68,7 @@ public static partial class Instruments
             int gid = c.MilitaryGoods[b];
             var mk = cap.Markets[gid];
             double want = scale * rate[b];
-            double wantPeace = scalePeace * rate[b];   // (2275) B5 充足の分母と寄与の和はエンジン（EconomyStep の EquipFill）と同じ平時の必要。発注・見積・WantQty は戦時の必要のまま
+            double wantPeace = scalePeace * rate[b];   // (2284) 必要×寄与は平時の行だけ＝戦時（MilitaryScale が平時と違う）の行の FillContribShare・fillContribQtyTotal・wantQtyTotal は平時の必要で数える（WantQty・OrderQty だけ戦時）。(2275) B5 充足の分母と寄与の和はエンジン（EconomyStep の EquipFill）と同じ平時の必要。発注・見積・WantQty は戦時の必要のまま
             double wear = b < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[b] : 1.0;
             double target = scalePeace * rate[b] / System.Math.Max(1e-6, wear);
             bool durable = wear < 1.0;

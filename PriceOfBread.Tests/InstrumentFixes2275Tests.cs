@@ -138,6 +138,9 @@ public class InstrumentFixes2275Tests
         rig.Advance();
         p.BuiltScale = 3.0 * seats; p.ConstructionLeft = 1.0; p.Output = 0.0; p.LastInputFill = 1.0; p.Bankrupt = false;   // 直しの途中・産出 0
         rig.Write();   // q2（行 B）
+        rig.Advance();
+        p.BuiltScale = 3.0 * seats; p.ConstructionLeft = 0; p.Output = 1.0; p.LastInputFill = 0.0; p.Bankrupt = false;   // (2284) 0 の 342 計画 1・材料 0＝作った量 0（工事は済み・産出の計画だけ 1）
+        rig.Write();   // q3（行 C）
         var t = rig.Done("aib");
         string[] rowsOf(string q) => t.R.Where(r => t.S(r, "quarter") == q && t.S(r, "nation") == nm).Select(r => string.Join("|", t.D(r, "builtUnits"), t.D(r, "builtIdleUnits"))).ToArray();
         // 行 A と行 B の間に国営の棟の数は変わらない＝builtUnits は同じ。止まっている分は builtIdleUnits が 3 棟増える（手の数）
@@ -145,6 +148,10 @@ public class InstrumentFixes2275Tests
         Assert.Equal(t.D(a, "builtUnits"), t.D(b, "builtUnits"));
         Assert.Equal(t.D(a, "builtIdleUnits") + 3.0, t.D(b, "builtIdleUnits"));
         Assert.Contains(Catalog.Goods[p.GoodId].Name + ":", t.S(b, "builtIdleGoods"));
+        var c = t.R.First(r => t.S(r, "quarter") == "3" && t.S(r, "nation") == nm);   // 行 C：計画（Output）は 1 でも材料が 0 で作った量が 0＝止まっている棟として数える（Output で見ると 0 のまま）
+        Assert.Equal(t.D(a, "builtUnits"), t.D(c, "builtUnits"));
+        Assert.Equal(t.D(a, "builtIdleUnits") + 3.0, t.D(c, "builtIdleUnits"));
+        Assert.Contains(Catalog.Goods[p.GoodId].Name + ":", t.S(c, "builtIdleGoods"));
     }
 
     // ---- B186 reform_s の教育の買い：州を割譲した期に負にも跳ねにもならない ----
@@ -233,6 +240,6 @@ public class InstrumentFixes2275Tests
         Assert.Single(sites);
         Assert.Equal(reg.Name, sites[0].Region);
         Assert.Equal(5.0, sites[0].Scale, 9);
-        Assert.Equal(10.0 * 2.0 + 4.0 * 0.5 * 3.0, sites[0].Made, 9);   // 手の数 20＋6
+        Assert.Equal(10.0 * 1.0 + 4.0 * 0.5, sites[0].Made, 9);   // (2284) 手の数 10＋2＝12（Output は規模を掛けた後の量＝規模をもう一度掛けない・0 の 337）
     }
 }
