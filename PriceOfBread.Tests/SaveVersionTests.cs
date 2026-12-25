@@ -3,22 +3,27 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>セーブのバージョン耐性（今の印 POBSIM3・フィールド名の表は 2026-08-31 の POBSIM2 から）の番人。
+/// <summary>セーブのバージョン耐性（今の印 POBSIM4・フィールド名の表は 2026-08-31 の POBSIM2 から）の番人。
 /// プロイセン走§4-4＝係数を1本足しただけで古いセーブが「Boolean cannot be converted to Double」で全滅した
 /// （旧POBSIM1はフィールド名を書かず**ソート順の位置**で読むため、追加1本で以降が全部ずれる）。
 /// v2はフィールド名テーブルで突き合わせ＝保存側だけの名前は読み捨て・現行側だけの名前は既定値（無引数ctorドナー）。</summary>
 public class SaveVersionTests
 {
-    /// <summary>印が 1 つ前（POBSIM2）のセーブは断る＝受けた教育の中身に旧の印 −1 と旧の値が入っている（arms13/eduin・旧版のセーブは読まない）。</summary>
+    // 先頭の並び＝印（長さ 1 バイト＋UTF-8 の 7 字）・年齢の層の数（int32）・財の数（int32）。
+    private const int BandsAt = 8, GoodsAt = 12;
+
+    /// <summary>印が 1 つ前（POBSIM3）のセーブは開く時に止まる＝鉱脈の掘った累計を持たない（読むと全ての鉱脈が掘る前へ戻る）。その前の POBSIM2 は受けた教育の中身に旧の印と旧の値が入っている。</summary>
     [Fact]
     public void 印が一つ前のセーブは読まない()
     {
         using var ms = new MemoryStream();
         SaveGame.Save(new MultiNationSim([NationConfig.France(), NationConfig.Britain()], 7, _ => new NullAgent()), ms);
-        byte[] b = ms.ToArray(), old = System.Text.Encoding.UTF8.GetBytes("POBSIM2");
+        byte[] b = ms.ToArray(), old = System.Text.Encoding.UTF8.GetBytes("POBSIM3");
         Assert.NotEqual(old, b[1..(1 + old.Length)]);
+        Assert.Equal(Pop.Layout.Bands, System.BitConverter.ToInt32(b, BandsAt));
         old.CopyTo(b, 1);
-        Assert.Throws<InvalidDataException>(() => SaveGame.Load(new MemoryStream(b)));
+        var ex = Assert.Throws<InvalidDataException>(() => SaveGame.Load(new MemoryStream(b)));
+        Assert.Contains("POBSIM3", ex.Message);
     }
 
     private static MultiNationSim SmallSim(ulong seed)
@@ -75,5 +80,19 @@ public class SaveVersionTests
         }
         var ex = Record.Exception(() => { for (int q = 0; q < 2; q++) sim2.StepQuarter(); });
         Assert.Null(ex);   // 読めるだけでなく進められる
+    }
+
+    /// <summary>財の数が違うセーブは、開く時に止まる（財は番号で読むので、進めると別の財を読むか配列の外へ出る）。</summary>
+    [Fact]
+    public void 財の数が違うセーブは開く時に止まる()
+    {
+        using var ms = new MemoryStream();
+        SaveGame.Save(new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent()), ms);
+        byte[] buf = ms.ToArray();
+        Assert.Equal(Catalog.Goods.Length, System.BitConverter.ToInt32(buf, GoodsAt));
+        Assert.NotNull(SaveGame.Load(new MemoryStream(buf)));   // 対照：書き換えなければ開く
+        System.BitConverter.GetBytes(Catalog.Goods.Length + 1).CopyTo(buf, GoodsAt);
+        var ex = Assert.Throws<InvalidDataException>(() => SaveGame.Load(new MemoryStream(buf)));
+        Assert.Contains("財の数", ex.Message);
     }
 }
