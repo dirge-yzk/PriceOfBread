@@ -1,0 +1,270 @@
+(2288) c356ep 門⑥：ConservationTests の見方を種 1〜19 と 1789・40 四半期で（試験と同じ走り・使い捨ての木 c356ep_mut・Assert と種は変えない）
+着手前＝f48d52923 の SimCore・線＝962800f88 の SimCore。NEW＝名簿（着手前の 8 行）に無い種類・old＝着手前の名簿の行・known＝残す行（Debt／商人）
+着手前：種 20・名簿に無い種類が出た種 14/20・着手前の名簿の 7 種類が出た種 20/20・Debt／商人が出た種 20/20・世界の合計の破れ（人口・お金・借り）がある種 0/20
+線：種 20・名簿に無い種類が出た種 0/20・着手前の名簿の 7 種類が出た種 0/20・Debt／商人が出た種 20/20・世界の合計の破れ（人口・お金・借り）がある種 0/20
+--- 着手前
+1	old	BondHoldings／商人	1539	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+1	old	BondHoldings／資本家	1572	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+1	known	Debt／商人	1861	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+1	old	EarnedPerMonth／商人	1809	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.13161
+1	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.86166
+1	old	EarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.0284419
+1	NEW	IndustrialRentPerMonth／資本家	1	Q27（1789年）：マレー王国・マレー・資本家：IndustrialRentPerMonth 0.0561614
+1	old	LandRentPerMonth／資本家	57	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LandRentPerMonth 0.58434
+1	old	LastEarnedPerMonth／商人	1809	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 1.23961
+1	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.99306
+1	old	LastEarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.2555
+1	NEW	PaidPerMonth／資本家	2	Q26（1789年）：マレー王国・マレー・資本家：PaidPerMonth 0.0578322
+1	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 9.57632
+1	NEW	Savings／資本家	2	Q26（1789年）：マレー王国・マレー・資本家：Savings 34.0549
+1	のべ空の層 seen 23057	pop 0 money 0 debt 0
+2	old	BondHoldings／商人	1543	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+2	old	BondHoldings／資本家	1573	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+2	known	Debt／商人	1760	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+2	old	EarnedPerMonth／商人	1709	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.12001
+2	old	EarnedPerMonth／資本家	78	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.1154
+2	old	LandRentPerMonth／資本家	47	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0107814
+2	old	LastEarnedPerMonth／商人	1709	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.8986
+2	old	LastEarnedPerMonth／資本家	78	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.367
+2	のべ空の層 seen 22395	pop 0 money 0 debt 0
+3	old	BondHoldings／商人	1432	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+3	old	BondHoldings／資本家	1467	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+3	known	Debt／商人	1822	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+3	old	EarnedPerMonth／商人	1769	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.08161
+3	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85942
+3	old	EarnedPerMonth／資本家	47	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 1.12586
+3	old	LandRentPerMonth／資本家	39	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0498981
+3	old	LastEarnedPerMonth／商人	1769	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.859685
+3	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.98375
+3	old	LastEarnedPerMonth／資本家	47	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.553691
+3	のべ空の層 seen 22236	pop 0 money 0 debt 0
+4	old	BondHoldings／商人	1094	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+4	old	BondHoldings／資本家	1201	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+4	known	Debt／商人	1435	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+4	old	EarnedPerMonth／商人	1383	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.10346
+4	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85779
+4	old	EarnedPerMonth／資本家	62	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.1453
+4	old	LandRentPerMonth／資本家	32	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0457568
+4	old	LastEarnedPerMonth／商人	1383	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.876267
+4	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.98111
+4	old	LastEarnedPerMonth／資本家	63	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4151
+4	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 24.4209
+4	のべ空の層 seen 20604	pop 0 money 0 debt 0
+5	old	BondHoldings／商人	1559	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+5	old	BondHoldings／資本家	1580	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+5	known	Debt／商人	1830	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+5	old	EarnedPerMonth／商人	1777	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.1078
+5	NEW	EarnedPerMonth／職人	6	Q4（1784年）：清・マレー・職人：EarnedPerMonth -1.84185
+5	old	EarnedPerMonth／資本家	17	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2178
+5	old	LandRentPerMonth／資本家	56	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.000637692
+5	old	LastEarnedPerMonth／商人	1777	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.904081
+5	NEW	LastEarnedPerMonth／職人	7	Q4（1784年）：清・マレー・職人：LastEarnedPerMonth -6.08673
+5	old	LastEarnedPerMonth／資本家	17	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4786
+5	のべ空の層 seen 22622	pop 0 money 0 debt 0
+6	old	BondHoldings／商人	1243	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+6	old	BondHoldings／資本家	1315	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+6	known	Debt／商人	1526	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+6	old	EarnedPerMonth／商人	1476	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.29568
+6	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85842
+6	old	EarnedPerMonth／資本家	67	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2435
+6	old	LandRentPerMonth／資本家	36	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0246749
+6	old	LastEarnedPerMonth／商人	1476	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 1.04272
+6	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.9916
+6	old	LastEarnedPerMonth／資本家	66	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.5095
+6	NEW	Savings／職人	1	Q6（1784年）：清・マレー・職人：Savings 8.15041
+6	のべ空の層 seen 21372	pop 0 money 0 debt 0
+7	old	BondHoldings／商人	1265	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+7	old	BondHoldings／資本家	1297	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+7	known	Debt／商人	1527	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+7	old	EarnedPerMonth／商人	1474	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 0.871356
+7	old	EarnedPerMonth／資本家	17	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.280879
+7	old	LandRentPerMonth／資本家	18	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.048005
+7	old	LastEarnedPerMonth／商人	1474	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.610935
+7	old	LastEarnedPerMonth／資本家	16	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.00104924
+7	のべ空の層 seen 20283	pop 0 money 0 debt 0
+8	old	BondHoldings／商人	1429	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+8	old	BondHoldings／資本家	1482	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+8	known	Debt／商人	1729	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+8	old	EarnedPerMonth／商人	1675	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.03805
+8	old	EarnedPerMonth／資本家	48	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 1.03003
+8	old	LandRentPerMonth／資本家	31	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0524444
+8	old	LastEarnedPerMonth／商人	1675	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.80708
+8	old	LastEarnedPerMonth／資本家	49	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.284279
+8	のべ空の層 seen 21820	pop 0 money 0 debt 0
+9	old	BondHoldings／商人	1445	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+9	old	BondHoldings／資本家	1468	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+9	known	Debt／商人	1737	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+9	old	EarnedPerMonth／商人	1686	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 0.885763
+9	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85752
+9	old	EarnedPerMonth／資本家	50	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.276345
+9	old	LandRentPerMonth／資本家	41	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0215938
+9	old	LastEarnedPerMonth／商人	1686	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.632878
+9	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.98039
+9	old	LastEarnedPerMonth／資本家	50	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.00125344
+9	NEW	PaidPerMonth／資本家	1	Q14（1786年）：マレー王国・マレー・資本家：PaidPerMonth 0.152617
+9	のべ空の層 seen 22234	pop 0 money 0 debt 0
+10	old	BondHoldings／商人	1342	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+10	old	BondHoldings／資本家	1373	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+10	known	Debt／商人	1709	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+10	old	EarnedPerMonth／商人	1655	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.10557
+10	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.86574
+10	old	EarnedPerMonth／資本家	81	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2319
+10	old	LandRentPerMonth／資本家	34	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0460334
+10	old	LastEarnedPerMonth／商人	1655	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.910125
+10	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -6.01611
+10	old	LastEarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.5057
+10	NEW	PaidPerMonth／資本家	1	Q22（1788年）：マレー王国・マレー・資本家：PaidPerMonth 0.0755342
+10	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 8.1104
+10	NEW	Savings／資本家	1	Q22（1788年）：マレー王国・マレー・資本家：Savings 224.909
+10	のべ空の層 seen 22202	pop 0 money 0 debt 0
+11	old	BondHoldings／商人	1405	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+11	old	BondHoldings／資本家	1423	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+11	known	Debt／商人	1738	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+11	old	EarnedPerMonth／商人	1686	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.3977
+11	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85751
+11	old	EarnedPerMonth／資本家	53	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2007
+11	old	LandRentPerMonth／資本家	54	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0171963
+11	old	LastEarnedPerMonth／商人	1686	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.977209
+11	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.97942
+11	old	LastEarnedPerMonth／資本家	53	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4733
+11	NEW	Savings／職人	2	Q5（1784年）：清・マレー・職人：Savings 5.67005
+11	のべ空の層 seen 22327	pop 0 money 0 debt 0
+12	old	BondHoldings／商人	1288	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+12	old	BondHoldings／資本家	1361	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+12	known	Debt／商人	1523	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+12	old	EarnedPerMonth／商人	1470	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.1418
+12	old	EarnedPerMonth／資本家	17	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.28141
+12	old	LandRentPerMonth／資本家	26	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0609285
+12	old	LastEarnedPerMonth／商人	1470	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.862066
+12	old	LastEarnedPerMonth／資本家	16	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.00122878
+12	のべ空の層 seen 20549	pop 0 money 0 debt 0
+13	old	BondHoldings／商人	1337	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+13	old	BondHoldings／資本家	1383	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+13	known	Debt／商人	1642	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+13	old	EarnedPerMonth／商人	1592	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.31723
+13	old	EarnedPerMonth／資本家	48	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.185842
+13	old	LandRentPerMonth／資本家	47	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0216772
+13	old	LastEarnedPerMonth／商人	1592	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 1.03694
+13	old	LastEarnedPerMonth／資本家	48	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.00107328
+13	のべ空の層 seen 21397	pop 0 money 0 debt 0
+14	old	BondHoldings／商人	1492	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+14	old	BondHoldings／資本家	1514	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+14	known	Debt／商人	1846	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+14	old	EarnedPerMonth／商人	1793	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.09328
+14	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85966
+14	old	EarnedPerMonth／資本家	78	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.889392
+14	old	LandRentPerMonth／資本家	48	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.00613984
+14	old	LastEarnedPerMonth／商人	1793	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.911382
+14	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.99187
+14	old	LastEarnedPerMonth／資本家	78	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.489747
+14	のべ空の層 seen 22427	pop 0 money 0 debt 0
+15	old	BondHoldings／商人	1375	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+15	old	BondHoldings／資本家	1405	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+15	known	Debt／商人	1828	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+15	old	EarnedPerMonth／商人	1779	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 0.875154
+15	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85659
+15	old	EarnedPerMonth／資本家	49	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2226
+15	old	LandRentPerMonth／資本家	42	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0157064
+15	old	LastEarnedPerMonth／商人	1779	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.634915
+15	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.98016
+15	old	LastEarnedPerMonth／資本家	49	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4928
+15	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 10.431
+15	のべ空の層 seen 22741	pop 0 money 0 debt 0
+16	old	BondHoldings／商人	1390	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+16	old	BondHoldings／資本家	1464	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+16	known	Debt／商人	1681	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+16	old	EarnedPerMonth／商人	1631	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.34307
+16	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.86441
+16	old	EarnedPerMonth／資本家	77	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.1722
+16	old	LandRentPerMonth／資本家	58	Q2（1783年）：スペイン・フィリピン・資本家：LandRentPerMonth 0.0147335
+16	old	LastEarnedPerMonth／商人	1631	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 1.05768
+16	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -6.01408
+16	old	LastEarnedPerMonth／資本家	77	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4352
+16	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 9.61024
+16	のべ空の層 seen 21872	pop 0 money 0 debt 0
+17	old	BondHoldings／商人	1142	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+17	old	BondHoldings／資本家	1159	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+17	known	Debt／商人	1509	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+17	old	EarnedPerMonth／商人	1458	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.13936
+17	NEW	EarnedPerMonth／職人	6	Q4（1784年）：清・マレー・職人：EarnedPerMonth -1.84163
+17	old	EarnedPerMonth／資本家	18	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 11.8404
+17	old	LandRentPerMonth／資本家	42	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0481076
+17	old	LastEarnedPerMonth／商人	1458	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.920007
+17	NEW	LastEarnedPerMonth／職人	7	Q4（1784年）：清・マレー・職人：LastEarnedPerMonth -6.08924
+17	old	LastEarnedPerMonth／資本家	20	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.0234
+17	NEW	Savings／職人	1	Q8（1785年）：清・マレー・職人：Savings 5.55376
+17	のべ空の層 seen 21315	pop 0 money 0 debt 0
+18	old	BondHoldings／商人	1604	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+18	old	BondHoldings／資本家	1616	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+18	known	Debt／商人	1942	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+18	old	EarnedPerMonth／商人	1889	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 0.953002
+18	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85897
+18	old	EarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.366832
+18	old	LandRentPerMonth／資本家	38	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0484506
+18	old	LastEarnedPerMonth／商人	1889	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.429045
+18	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.983
+18	old	LastEarnedPerMonth／資本家	78	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.000761714
+18	NEW	Savings／職人	1	Q4（1784年）：清・マレー・職人：Savings 19.519
+18	のべ空の層 seen 23717	pop 0 money 0 debt 0
+19	old	BondHoldings／商人	1423	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+19	old	BondHoldings／資本家	1462	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+19	known	Debt／商人	1816	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+19	old	EarnedPerMonth／商人	1764	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.10168
+19	NEW	EarnedPerMonth／職人	6	Q3（1783年）：清・マレー・職人：EarnedPerMonth -1.85955
+19	old	EarnedPerMonth／資本家	66	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 12.2345
+19	old	LandRentPerMonth／資本家	35	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0495416
+19	old	LastEarnedPerMonth／商人	1764	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 0.900443
+19	NEW	LastEarnedPerMonth／職人	7	Q3（1783年）：清・マレー・職人：LastEarnedPerMonth -5.98441
+19	old	LastEarnedPerMonth／資本家	66	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 12.4944
+19	NEW	Savings／職人	2	Q5（1784年）：清・マレー・職人：Savings 9.62642
+19	のべ空の層 seen 22399	pop 0 money 0 debt 0
+1789	old	BondHoldings／商人	1411	Q1（1783年）：フランス・北部サン=ドマング・商人：BondHoldings 7.26166
+1789	old	BondHoldings／資本家	1509	Q1（1783年）：フランス・マルティニーク・資本家：BondHoldings 1.31465E-07
+1789	known	Debt／商人	1793	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 0.0448022
+1789	old	EarnedPerMonth／商人	1741	Q2（1783年）：フランス・北部サン=ドマング・商人：EarnedPerMonth 1.52509
+1789	old	EarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：EarnedPerMonth 0.446904
+1789	old	LandRentPerMonth／資本家	34	Q2（1783年）：スペイン・カラカス・資本家：LandRentPerMonth 0.0524586
+1789	old	LastEarnedPerMonth／商人	1741	Q2（1783年）：フランス・北部サン=ドマング・商人：LastEarnedPerMonth 1.23944
+1789	old	LastEarnedPerMonth／資本家	79	Q2（1783年）：ネーデルラント・バタヴィア・資本家：LastEarnedPerMonth 0.172119
+1789	のべ空の層 seen 22508	pop 0 money 0 debt 0
+--- 線
+1	known	Debt／商人	1927	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+1	のべ空の層 seen 22848	pop 0 money 0 debt 0
+2	known	Debt／商人	1934	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+2	のべ空の層 seen 22811	pop 0 money 0 debt 0
+3	known	Debt／商人	1944	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+3	のべ空の層 seen 22992	pop 0 money 0 debt 0
+4	known	Debt／商人	1880	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+4	のべ空の層 seen 22480	pop 0 money 0 debt 0
+5	known	Debt／商人	1934	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+5	のべ空の層 seen 22824	pop 0 money 0 debt 0
+6	known	Debt／商人	1903	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+6	のべ空の層 seen 22654	pop 0 money 0 debt 0
+7	known	Debt／商人	1835	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+7	のべ空の層 seen 22001	pop 0 money 0 debt 0
+8	known	Debt／商人	2096	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+8	のべ空の層 seen 24373	pop 0 money 0 debt 0
+9	known	Debt／商人	2031	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+9	のべ空の層 seen 23677	pop 0 money 0 debt 0
+10	known	Debt／商人	1786	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+10	のべ空の層 seen 21723	pop 0 money 0 debt 0
+11	known	Debt／商人	1893	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+11	のべ空の層 seen 22571	pop 0 money 0 debt 0
+12	known	Debt／商人	1821	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+12	のべ空の層 seen 21880	pop 0 money 0 debt 0
+13	known	Debt／商人	2067	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+13	のべ空の層 seen 23988	pop 0 money 0 debt 0
+14	known	Debt／商人	1966	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+14	のべ空の層 seen 23148	pop 0 money 0 debt 0
+15	known	Debt／商人	1840	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+15	のべ空の層 seen 22140	pop 0 money 0 debt 0
+16	known	Debt／商人	1894	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+16	のべ空の層 seen 22586	pop 0 money 0 debt 0
+17	known	Debt／商人	1839	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+17	のべ空の層 seen 22049	pop 0 money 0 debt 0
+18	known	Debt／商人	2021	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+18	のべ空の層 seen 23723	pop 0 money 0 debt 0
+19	known	Debt／商人	1922	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+19	のべ空の層 seen 22810	pop 0 money 0 debt 0
+1789	known	Debt／商人	1908	Q1（1783年）：フランス・北部サン=ドマング・商人：Debt 2.96222
+1789	のべ空の層 seen 22684	pop 0 money 0 debt 0
