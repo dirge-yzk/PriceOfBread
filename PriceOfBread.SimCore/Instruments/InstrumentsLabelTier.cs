@@ -41,7 +41,7 @@ public static partial class Instruments
         {
             bool col = r.Tier == RegionTier.Colonial;
             if (col) nCol++;
-            double pop = 0, core = 0; foreach (var p in r.Pops) { pop += p.Size; core += p.Size * p.CoreEthnicShare.Value; }
+            double pop = 0, core = Diplomacy.CoreHeads(r); foreach (var p in r.Pops) pop += p.Size;
             if (!(pop > 0)) continue;
             allPop += pop; allCore += core;
             if (r.Culture.Length > 0) (col ? cK : hK).Add((r.Culture, core));

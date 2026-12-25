@@ -6,7 +6,7 @@ TREE, OLD, OUT, HEAD = sys.argv[1:5]; JOBS = int(sys.argv[5]) if len(sys.argv) >
 D, T, M, L = ('PriceOfBread.SimCore/' + x for x in ('Diplomacy.cs', 'Territory.cs', 'MultiNationSim.cs', 'Instruments/InstrumentsLabelTier.cs'))
 DIRS = ['PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.Runner', 'PriceOfBread.App', 'PriceOfBread.Tests', 'goods.json', 'PriceOfBread.slnx']
 CE, CL, ML = 'CoreEthnicLabelTests', 'ColonyLabelsFromDataTests', 'MajorityLabelTierOrderTests'
-C7 = ['C7'] * 3; FLIP = 'if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);\n                '
+C7 = ['C7'] * 3; FLIP = 'if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0) - p.CoreEthnicShare;\n                '
 SEC, RET = FLIP + 'r.TierInParent = r.Tier;', FLIP + 'if (r.TierInParent is { } tp) r.Tier = tp;'
 MU = [   # 名・回すクラス・赤の顔ぶれ（頭の字）・在っても無くてもよい赤・置き換え（ファイル・元・先・元が在る数）
  ('mu0 対照（字を変えない）', [CE, CL, ML], [], [], []),

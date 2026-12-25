@@ -240,7 +240,7 @@ public static class Territory
         double core = 0, other = 0;
         foreach (var r in regions)
             if (r.Tier != RegionTier.Colonial && r.Culture == culture)
-                foreach (var p in r.Pops) { core += p.Size * p.CoreEthnicShare.Value; other += p.Size * (1.0 - p.CoreEthnicShare.Value); }
+                { double k = Diplomacy.CoreHeads(r); core += k; other += r.SumPopulation() - k; }
         return core >= other;
     }
 
@@ -258,12 +258,12 @@ public static class Territory
                 r.TierInParent = null;
                 break;
             case Rehoming.Seceded:
-                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
+                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0) - p.CoreEthnicShare;
                 r.TierInParent = r.Tier;
                 r.AnnexBaggage = 0;
                 break;
             case Rehoming.Returned:
-                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0 - p.CoreEthnicShare.Value);
+                if (!sameCore) foreach (var p in r.Pops) p.CoreEthnicShare = new Share(1.0) - p.CoreEthnicShare;
                 if (r.TierInParent is { } tp) r.Tier = tp;
                 r.TierInParent = null;
                 break;

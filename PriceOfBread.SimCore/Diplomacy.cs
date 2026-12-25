@@ -1014,13 +1014,13 @@ public sealed class Diplomacy
     }
 
     internal static (string culture, string religion) MajorityCultureReligion(World w) => MajorityCultureReligion(w.Regions, null);
+    internal static double CoreHeads(Region r) { double s = 0; foreach (var p in r.Pops) s += p.Size * p.CoreEthnicShare.Value; return s; }   // 州の中核の人（K）＝人口×中核の割合の和
 
     /// <summary>文化＝中核の人（人口×中核の割合）が最も多い札。中核の人が居なければ人口の最も多い札。宗教＝人口の最も多い札。
     /// (1575) S05-070 <paramref name="regionPop"/>＝州ごとの人口の和（<paramref name="regions"/> と同じ並び・null＝ここで数える）。</summary>
     internal static (string culture, string religion) MajorityCultureReligion(IReadOnlyList<Region> regions, double[]? regionPop)
     {
         var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>(); var kt = new Dictionary<string, double>();   // ct・rt＝人口、kt＝中核の人
-        static double CoreHeads(Region r) { double s = 0; foreach (var p in r.Pops) s += p.Size * p.CoreEthnicShare.Value; return s; }
         // (1694) c205fl 旗 ColonyLabelsFromData の焼き込み（行数はここで保つ＝この行より後の [CallerLineNumber] の鍵を動かさない）
         for (int ri = 0; ri < regions.Count; ri++)
         {
