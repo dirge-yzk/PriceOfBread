@@ -43,8 +43,8 @@ public class FactorySignalTests
     {
         var (w, _, p) = Board(A, B);
         var all = w.FactoryReturns(false); var pri = w.FactoryReturns(true);
-        Is(0.5, all.Gains / p, "儲け（全部）", 1e-9); Is(0.1, all.Losses / p, "損（全部）", 1e-9); Is(25, all.Value / p, "値打ち（全部）", 1e-9); Is(0, all.Est, "見込みは立たない");
-        Is(0.375, pri.Gains / p, "儲け（民間）", 1e-9); Is(0.1, pri.Losses / p, "損（民間）", 1e-9); Is(20, pri.Value / p, "値打ち（民間）", 1e-9);
+        Is(0.5, all.Gains / p, "儲け（全部）", 1e-9); Is(0.1, all.Losses / p, "損（全部）", 1e-9); Is(25, all.Worth / p, "値打ち（全部）", 1e-9); Is(0, all.Est, "見込みは立たない");
+        Is(0.375, pri.Gains / p, "儲け（民間）", 1e-9); Is(0.1, pri.Losses / p, "損（民間）", 1e-9); Is(20, pri.Worth / p, "値打ち（民間）", 1e-9);
         Is(0.4 / 0.525, w.FactoryPull(), "0.4÷(0.4＋25×0.005)", 1e-9);
         Is(0.084, pri.RatePerYear(0.8), "12×((0.8×0.375−0.1)÷20−0.003)", 1e-9);
         Is(0.129, pri.RatePerYear(1.0), "信用が満額", 1e-9);
@@ -63,7 +63,7 @@ public class FactorySignalTests
         if (profit != 0.05) Assert.Equal(grows, f.Grows);
         var gate = r.Producers.Select(x => Discovery.Gate(r, x)).ToArray(); var one = new double[r.Producers.Count];
         double d = FactoryEquipment.PrivateBuildMoney(r, new RatePerMonth(0.002), new RatePerMonth(0.003), gate, one, one, null).Money;
-        Is(want, d / (d + 0.003 * f.Value), "民間の建設の望み÷(望み＋傷みの建て直し)", 1e-9);
+        Is(want, d / (d + 0.003 * f.Worth), "民間の建設の望み÷(望み＋傷みの建て直し)", 1e-9);
         Is(12 * (profit / 10 - 0.003), f.RatePerYear(1), "1 年の手取りの率", 1e-9);
     }
 
@@ -87,14 +87,14 @@ public class FactorySignalTests
         Is(0.5 / 0.625, f.Pull, "0.5÷(0.5＋0.125)"); Is(12 * (-0.1 / 25 - 0.003), f.RatePerYear(1), "国の全部の率");
         if (other is null) return;
         var o = other.Producers.First(x => FactoryEquipment.Eligible(x) && Discovery.Gate(other, x) > 0); o.Bankrupt = false; o.Scale = 2; o.BuiltScale = 0; o.LastRevenue = 0; o.LastCost = 3 * p; other.SlotsPlaced = true;
-        var g = w.FactoryReturns(false); Is(0.4, g.NetGain / p, "儲けの項は損の州で減らない", 1e-9); Is(3.1, g.Losses / p, "損の和", 1e-9); Assert.True(g.Value > 25 * p, "損の州の値打ちも持つ費用に入る");
+        var g = w.FactoryReturns(false); Is(0.4, g.NetGain / p, "儲けの項は損の州で減らない", 1e-9); Is(3.1, g.Losses / p, "損の和", 1e-9); Assert.True(g.Worth > 25 * p, "損の州の値打ちも持つ費用に入る");
     }
 
     [Fact]
     public void 工場も見込みも無い国は_信号も率も0()
     {
         var (w, _, _) = Board(); var f = w.FactoryReturns(false);
-        Assert.Equal(0.0, f.Value); Assert.Equal(0.0, f.Pull); Assert.Equal(0.0, f.RatePerYear(1)); Assert.False(f.Grows);
+        Assert.Equal(0.0, f.Worth); Assert.Equal(0.0, f.Pull); Assert.Equal(0.0, f.RatePerYear(1)); Assert.False(f.Grows);
         Assert.Equal(0.0, new World.FactoryReturn(double.NaN, 0, double.NaN, 0, double.NaN, 0.002, 0.003).Pull);
         Assert.Equal(0.0, new World.FactoryReturn(1, 0, 1, 0, double.NaN, 0.002, 0.003).RatePerYear(1));
     }
@@ -113,7 +113,7 @@ public class FactorySignalTests
         if (f.GoodId != Catalog.BuildingId && f.GoodId != Catalog.MachineryId) r.Markets[f.GoodId].Price = mc * 1.2;   // 採算 0.4（原価×(1＋0.5) で満額）
         double e = (r.Markets[f.GoodId].Price - mc) * (7.0 / labor) * 0.4 * fill; Assert.True(mc > 0);
         var g = w.FactoryReturns(true);
-        Is(1, fill > 0 ? g.Est / e : 1 + g.Est, "見込み÷手の数", 1e-9); Is(fill > 0 ? 1 : 0, g.Value / p, "値打ち＝見込みの 1 スロット", 1e-9);
+        Is(1, fill > 0 ? g.Est / e : 1 + g.Est, "見込み÷手の数", 1e-9); Is(fill > 0 ? 1 : 0, g.Worth / p, "値打ち＝見込みの 1 スロット", 1e-9);
         Is(fill > 0 ? e / (e + p * 0.005) : 0, g.Pull, "信号", 1e-9); Is(fill > 0 ? 12 * (0.7 * e / p - 0.003) : 0, g.RatePerYear(0.7), "外国の率（見込みも信用で割り引く）", 1e-9);
     }
 
@@ -190,7 +190,7 @@ public class FactorySignalTests
     [Fact]
     public void 国際金融の段は民間の工場の手取りの率を使う()
     {
-        var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Value / 20;
+        var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Worth / 20;
         CapitalMarket.Step(sim.Nations, a.Coef); double credit = 0.5 + 0.5 * a.CreditRating; Assert.True(a.CreditRating > 0 && a.CreditRating < 1, $"前提：信用 {a.CreditRating}");
         Assert.True(p > 0); Is(12 * ((credit * 0.375 - 0.1) / 20 - 0.003), a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率", 1e-9);
     }
