@@ -166,4 +166,128 @@ public class SoldierDeathTests
             Assert.True(System.Math.Abs((w.TotalPopulation - pop0) - (w.PopulationDelta - delta0)) <= 1e-9 * pop0, "人口の台帳が閉じない");
         }
     }
+
+    // ---- 志願の席の所得（働き手 1 人あたりで数えた分にだけ、送り手の働き盛りの割合を掛ける）----
+
+    /// <summary>1 四半期の後のフランスの首都。募集の 2 階級に 1 人あたりの自給の値 own を置く。</summary>
+    static (World W, Region R, Coefficients C, Pop S, Pop F) SeatBoard(double own)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1);
+        var w = sim.World; var c = w.Coef;
+        foreach (var r in w.Regions) foreach (var p in r.Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(own * p.Size);
+        return (w, w.Region, c, Soldier(w.Region), Farmer(w, w.Region));
+    }
+
+    static bool InPool(Pop p, Coefficients c) => !p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB);
+
+    static void Law(World w, ConscriptionLaw law) { w.ConscriptionLaw = law; w.Policy.ConscriptionLaw = law; }
+
+    /// <summary>手の数：代金の分（働き盛り 1 人）・頭数あたりの代金・食の分（1 人の口）。</summary>
+    static (double Cash, double CashPerHead, double Own) Hand(Region r, Coefficients c)
+    {
+        double bill = RecruitWageLaborPriceTests.HandBill(r, c), food = 0; var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c);
+        foreach (var p in r.Pops) if (InPool(p, c)) food += p.SubsistenceValuePerMonth.Value;
+        return (bill / a, bill / h, food / h);
+    }
+
+    static void Rel(double expect, double got, double rel, string what)
+        => Assert.True(System.Math.Abs(got - expect) <= rel * System.Math.Abs(expect), $"{what}：{got:R} ≠ 手の値 {expect:R}");
+
+    /// <summary>首都の兵の人数を size に置き、国の全ての兵に満額（基本の給与＋充足×割合×代金の分）を払った形にする。</summary>
+    static void PayFull(World w, Coefficients c, Pop capital, double size, bool keep, double cadre)
+    {
+        capital.Size = size; int paid = 0;
+        foreach (var r in w.Regions)
+        {
+            if (r.SoldierPopIndex < 0) continue;
+            var s = Soldier(r); if (!(s.Size > 1e-9)) { s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0); continue; }
+            var h = Hand(r, c);
+            s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(s.Size * ((keep ? h.CashPerHead : h.Cash) + h.Own + cadre * h.Cash)); paid++;
+        }
+        Assert.True(paid > 0, "前提：給与を受け取る兵が居る");
+    }
+
+    [Fact]
+    public void 席の所得は募集元の1人あたりの暮らしに等しい()
+    {
+        foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
+            foreach (double size in new[] { 0.0, 20.0 })
+            {
+                var (w, r, c, s, f) = SeatBoard(3.0);
+                foreach (var p in r.Pops) if (InPool(p, c)) p.Ages = (double[])f.Ages.Clone();   // 送り手の働き盛りの割合＝募集元の割合
+                Law(w, law); c.MilitaryCadrePayRatio = 0;
+                PayFull(w, c, s, size, law >= ConscriptionLaw.Selective, 0);
+                var h = Hand(r, c);
+                Assert.True(h.CashPerHead > 0 && h.Own > 0 && f.AgeShare(16, 60) < 0.9, "前提：代金の分・食の分が正で、送り手に家族が居る");
+                Rel(h.CashPerHead + h.Own, Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"{law}・兵 {size}");
+            }
+    }
+
+    [Fact]
+    public void 送り手の家族が増えて減る席の所得は代金の分だけ()
+    {
+        foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
+            foreach (double size in new[] { 0.0, 20.0 })
+            {
+                const double Cadre = 0.35;   // 充足 0.5×割合 0.7
+                var (w, r, c, s, _) = SeatBoard(3.0); bool keep = law >= ConscriptionLaw.Selective;
+                Pop? src = null; foreach (var p in r.Pops) if (!p.IsSoldier && !InPool(p, c) && p.Size > 1) { src = p; break; }
+                Assert.True(src is not null, "前提：募集の母数の外の送り手（家族を足しても州の単価が動かない）");
+                Law(w, law); c.MilitaryCadrePayRatio = 0.7; w.MilitaryTrainingFill = 0.5;
+                PayFull(w, c, s, size, keep, Cadre);
+                double share0 = src!.AgeShare(16, 60), inc0 = Meritocracy.SeatIncome(w, r, s, src, c);
+                for (int k = 0; k < src.Ages.Length; k++) src.Ages[k] *= 0.5;
+                src.Ages[0] += 0.25; src.Ages[1] += 0.25; src.Size *= 2;   // 子供を足して頭数を 2 倍
+                double share1 = src.AgeShare(16, 60), inc1 = Meritocracy.SeatIncome(w, r, s, src, c);
+                Assert.True(share1 < 0.6 * share0, "前提：働き盛りの割合が下がる");
+                double work = ((keep ? 0 : 1) + Cadre) * Hand(r, c).Cash;   // 働き手 1 人あたりで数えた分
+                Rel(work * (share0 - share1), inc0 - inc1, 1e-10, $"{law}・兵 {size}：席の所得の減り");
+            }
+    }
+
+    [Fact]
+    public void 自給の値が0なら志願の席の所得は受け取りに割合を掛けた値()
+    {
+        foreach (double size in new[] { 0.0, 20.0 })
+        {
+            var (w, r, c, s, f) = SeatBoard(0.0);
+            Law(w, ConscriptionLaw.Volunteer); c.MilitaryCadrePayRatio = 0.7; w.MilitaryTrainingFill = 0.5;
+            PayFull(w, c, s, size, false, 0.35);
+            Rel(1.35 * Hand(r, c).Cash * f.AgeShare(16, 60), Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"兵 {size}");
+        }
+    }
+
+    [Fact]
+    public void 兵が送り手の時の民の職は食の分を頭数あたりで読む()
+    {
+        var (_, _, _, s, f) = SeatBoard(3.0);
+        s.Ages = AllMale();   // 働き盛りの外の兵も居る＝割合が 1 でない
+        f.EarnedPerMonth = f.LastEarnedPerMonth = new MoneyPerMonth(5.0 * f.Size);
+        double share = s.AgeShare(16, 60);
+        Assert.True(share < 0.9, "前提：兵の働き盛りの割合が 1 より小さい");
+        Rel(5.0 / f.AgeShare(16, 60) * share + 3.0, Meritocracy.JobIncome(f, s), 1e-12, "兵から見た農民の職");
+    }
+
+    [Fact]
+    public void 社会移動の中で組んだ州の単価は次の州へ持ち越さない()
+    {
+        var (w, _, c, _, _) = SeatBoard(3.0); Law(w, ConscriptionLaw.Volunteer);
+        var rs = new List<Region>(); foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0 && Soldier(r).Size > 1e-6 && RecruitWageLaborPriceTests.HandBill(r, c) > 0) rs.Add(r);
+        Assert.True(rs.Count >= 2, "前提：兵の居る州が 2 つ以上");
+        foreach (var p in rs[1].Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(60.0 * p.Size);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
+        PayFull(w, c, Soldier(rs[0]), Soldier(rs[0]).Size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
+        var plain = new[] { Meritocracy.SeatIncome(w, rs[0], Soldier(rs[0]), Farmer(w, rs[0]), c), Meritocracy.SeatIncome(w, rs[1], Soldier(rs[1]), Farmer(w, rs[1]), c) };
+        System.Reflection.FieldInfo Fi(string n) => typeof(Meritocracy).GetField(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var world = Fi("_seatWorld"); var region = Fi("_seatRegion");
+        try
+        {
+            world.SetValue(null, w); region.SetValue(null, null);   // 社会移動の中の形
+            for (int i = 0; i < 2; i++)
+                for (int k = 0; k < 2; k++) Assert.Equal(plain[i], Meritocracy.SeatIncome(w, rs[i], Soldier(rs[i]), Farmer(w, rs[i]), c));
+            Assert.Same(rs[1], region.GetValue(null));   // 対照：控えを使う道を通った
+        }
+        finally { world.SetValue(null, null); region.SetValue(null, null); }
+        Meritocracy.Step(w, c);
+        Assert.Null(region.GetValue(null)); Assert.Null(world.GetValue(null));
+    }
 }

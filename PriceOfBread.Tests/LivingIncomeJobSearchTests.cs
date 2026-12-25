@@ -124,7 +124,7 @@ public class LivingIncomeJobSearchTests
     }
 
     [Fact]
-    public void G5_兵が送り手の時の民間の職は稼ぎと自給の値をそれぞれ0以下を0にして働き盛りで割る()
+    public void G5_兵が送り手の時の民間の職は稼ぎを働き盛りで割り自給の値を頭数で割りそれぞれ0以下を0にする()
     {
         var b = Make();
         var f = b.R.Pops[b.Farmer]; var s = b.R.Pops[b.R.SoldierPopIndex];
@@ -132,9 +132,9 @@ public class LivingIncomeJobSearchTests
         double waF = Military.WorkingAdults(f), perHead = Military.WorkingAdults(s) / s.Size;
         Assert.True(waF > 1, "前提が崩れた：農民の働き盛り");
         Set(f, 0.5, 20);
-        AssertRel((0.5 * f.Size + 20 * f.Size) / waF * perHead, Meritocracy.JobIncome(f, s), "稼ぎ 0.5・自給の値 20");
+        AssertRel(0.5 * f.Size / waF * perHead + 20, Meritocracy.JobIncome(f, s), "稼ぎ 0.5・自給の値 20");
         Set(f, -5, 20);
-        AssertRel(20 * f.Size / waF * perHead, Meritocracy.JobIncome(f, s), "稼ぎ −5・自給の値 20");
+        AssertRel(20, Meritocracy.JobIncome(f, s), "稼ぎ −5・自給の値 20");
     }
 
     [Fact]

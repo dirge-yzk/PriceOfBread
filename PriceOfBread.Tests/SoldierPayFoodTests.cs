@@ -9,9 +9,6 @@ namespace PriceOfBread.Tests;
 /// 着手前の木（3df69aa19 の SimCore）でも同じファイルがビルドでき、全部赤（突然変異の表 measurements/m2199_20261222_mutants.txt の μold）。</summary>
 public class SoldierPayFoodTests
 {
-    static readonly System.Reflection.MethodInfo EmptySeatIncomeM =
-        typeof(Meritocracy).GetMethod("EmptySeatIncome", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-
     static Simulation France() { var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1); return sim; }
 
     static bool Recruit(Pop p, Coefficients c) => !p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB);
@@ -248,8 +245,9 @@ public class SoldierPayFoodTests
                 foreach (var r in w.Regions)
                     if (r.SoldierPopIndex >= 0 && r.Pops[r.SoldierPopIndex] is { Size: > 0 } s) { s.EarnedPerMonth = new MoneyPerMonth(s.Size * One(r)); n++; }
                 Assert.True(n >= 2, $"前提が崩れた：ほかの州の兵 {n}");
-                double got = (double)EmptySeatIncomeM.Invoke(null, [w, cap, seat, farm, c])!;
-                Near(One(cap) * farm.AgeShare(16, 60), got, 1e-12, $"{law}・幹部の充足 {fill}");
+                double got = Meritocracy.SeatIncome(w, cap, seat, farm, c);
+                var h = Hand(cap, c, keep); double work = ((keep ? 0 : 1) + fill * 0.7) * h.Cash;   // 働き手 1 人あたりで数えた分＝送り手の働き盛りの割合を掛けるのはここだけ（食の分と徴兵の手当は 1 人あたりの値）
+                Near(One(cap) - Paid * work * (1 - farm.AgeShare(16, 60)), got, 1e-12, $"{law}・幹部の充足 {fill}");
             }
     }
 

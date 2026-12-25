@@ -17,8 +17,6 @@ public class SoldierVacancyFromZeroTests
 
     static readonly System.Reflection.MethodInfo RouteViaPoolM =
         typeof(Meritocracy).GetMethod("RouteViaPool", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-    static readonly System.Reflection.MethodInfo EmptySeatIncomeM =
-        typeof(Meritocracy).GetMethod("EmptySeatIncome", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
 
     static MultiNationSim NewSim() =>
         new([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
@@ -104,15 +102,15 @@ public class SoldierVacancyFromZeroTests
         b.W.ConscriptionLaw = ConscriptionLaw.Volunteer;
         double k = HandRate(b.W, b.C, keep: false);
         Assert.True(k > 0 && Math.Abs(k - 1) > 1e-3, $"前提：受け取りの比が 0 か 1（{k:R}）＝比を外す突然変異が見えない盤面");
-        double got = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;
+        double got = Meritocracy.SeatIncome(b.W, b.R, b.Soldier, b.Farm, b.C);
         double cadre = b.W.MilitaryTrainingFill * b.C.MilitaryCadrePayRatio;   // (2199) 首都の食の値は 0（Make）＝基本の単価 3.0・幹部の分 3.0×充足×割合
         Assert.Equal(Unit * (1 + cadre) * k * perHead, got, 12);
         // 徴兵の国は頭数あたり（keep＝Simulation.cs:1754 と同じ）＝母数の人力の労働の賃金の和÷頭数の和（試験の手の和）・比も頭数あたりの単価で割る
         double pe = RecruitWageLaborPriceTests.HandBill(b.R, b.C), pa = RecruitWageLaborPriceTests.HandPool(b.R, b.C).Heads;   // (1826) c246rw 母数の人力の労働の賃金の和÷頭数の和
         b.W.ConscriptionLaw = ConscriptionLaw.Selective;
         double kK = HandRate(b.W, b.C, keep: true);
-        double gotK = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;
-        Assert.Equal((pe / pa + cadre * Unit) * kK * perHead, gotK, 12);
+        double gotK = Meritocracy.SeatIncome(b.W, b.R, b.Soldier, b.Farm, b.C);
+        Assert.Equal((pe / pa + cadre * Unit * perHead) * kK, gotK, 12);   // 徴兵の手当は頭数あたりの値＝送り手の割合は幹部の分にだけ掛ける
     }
 
     [Fact]
