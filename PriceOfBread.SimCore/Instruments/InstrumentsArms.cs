@@ -68,6 +68,7 @@ public static partial class Instruments
             int gid = c.MilitaryGoods[b];
             var mk = cap.Markets[gid];
             double want = scale * rate[b];
+            double wantPeace = scalePeace * rate[b];   // (2275) B5 充足の分母と寄与の和はエンジン（EconomyStep の EquipFill）と同じ平時の必要。発注・見積・WantQty は戦時の必要のまま
             double wear = b < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[b] : 1.0;
             double target = scalePeace * rate[b] / System.Math.Max(1e-6, wear);
             bool durable = wear < 1.0;
@@ -81,10 +82,10 @@ public static partial class Instruments
                 gate = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
             }
             double order = want * afford * gate, ration = mk.LastRation.Value, got = order * ration;
-            double contrib = durable ? want * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : got;
-            wantTot += want; fillTot += contrib;
+            double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : got;
+            wantTot += wantPeace; fillTot += contrib;
             int ni = System.Array.FindIndex(ArmsNamed, n => n.Id == gid);
-            if (ni < 0) { otherWant += want; otherFill += contrib; continue; }
+            if (ni < 0) { otherWant += wantPeace; otherFill += contrib; continue; }
             double outAll = 0, stockOther = 0;
             foreach (var rg in w.Regions)
             {
@@ -93,7 +94,7 @@ public static partial class Instruments
                 if (!ReferenceEquals(rg, cap)) stockOther += rg.Markets[gid].Stock;
             }
             row.AddRange([F(rate[b]), F(want), F(held), F(target), F(order), F(afford), F(gate), F(ration), F(got),
-                F(rp > eps ? mk.Price / rp : double.NaN), F(mk.Stock), F(outAll), F(stockOther), F(want > 0 ? contrib / want : double.NaN)]);
+                F(rp > eps ? mk.Price / rp : double.NaN), F(mk.Stock), F(outAll), F(stockOther), F(wantPeace > 0 ? contrib / wantPeace : double.NaN)]);
         }
         // 四つの財のどれかが陸の段に無い盤面（小シナリオ）は行を出さない（列の数がずれた行を書かない）
         if (row.Count != 3 + ArmsNamed.Length * ArmsGoodCols.Length) return;
