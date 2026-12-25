@@ -25,16 +25,4 @@ internal static class PopPreference
             default: return 0.0;
         }
     }
-
-    internal static int NearestParty(ReadOnlySpan<double> pi, double[][] parties)
-    {
-        int best = -1; double bd = double.PositiveInfinity;
-        for (int k = 0; k < parties.Length; k++)
-        {
-            double d = 0;
-            for (int a = 0; a < pi.Length && a < parties[k].Length; a++) d += System.Math.Abs(pi[a]) * System.Math.Abs(pi[a] - parties[k][a]);
-            if (d < bd) { bd = d; best = k; }
-        }
-        return best;
-    }
 }

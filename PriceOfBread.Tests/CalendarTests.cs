@@ -37,7 +37,6 @@ public class CalendarTests
             SameBits(x / 3.0, Calendar.PerQuarterToPerMonth(x), "PerQuarterToPerMonth");
             SameBits(x * 3.0, Calendar.PerMonthToPerQuarter(x), "PerMonthToPerQuarter");
             SameBits(x * 4.0, Calendar.PerQuarterToPerYear(x), "PerQuarterToPerYear");
-            SameBits(x / 360.0, Calendar.PerYearToPerDay(x), "PerYearToPerDay");
             SameBits(x / 30.0, Calendar.PerMonthToPerDay(x), "PerMonthToPerDay");
             SameBits(x * 30.0, Calendar.PerDayToPerMonth(x), "PerDayToPerMonth");
             SameBits(x * 12.0, Calendar.YearsToMonths(x), "YearsToMonths");

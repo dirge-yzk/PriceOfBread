@@ -38,7 +38,6 @@ public static class Calendar
     public static double PerQuarterToPerMonth(double perQuarter) => perQuarter / MonthsPerQuarter;
     public static double PerMonthToPerQuarter(double perMonth) => perMonth * MonthsPerQuarter;
     public static double PerQuarterToPerYear(double perQuarter) => perQuarter * QuartersPerYear;
-    public static double PerYearToPerDay(double perYear) => perYear / DaysPerYear;
     public static double PerMonthToPerDay(double perMonth) => perMonth / DaysPerMonth;
     public static double PerDayToPerMonth(double perDay) => perDay * DaysPerMonth;
     public static RatePerMonth PerYearToPerMonth(RatePerYear perYear) => new(PerYearToPerMonth(perYear.Value));

@@ -218,8 +218,10 @@ public class FactoryEquipmentTests
         Assert.Equal(0.0, ps[3].Scale, 12);
     }
 
+    private static bool InSet(Region r, Producer s) => FactoryEquipment.Eligible(s) && Discovery.Gate(r, s) > 0;
+
     private static double PrivateOfSet(Region r)
-        => r.Producers.Where(p => FactoryEquipment.InSet(r, p)).Sum(p => Math.Max(0.0, p.Scale - p.BuiltScale));
+        => r.Producers.Where(p => InSet(r, p)).Sum(p => Math.Max(0.0, p.Scale - p.BuiltScale));
 
     [Fact]
     public void 配りと退場は民間の持分の合計を保つ_手計算でない盤面の性質_国営の持分は動かない()
@@ -244,8 +246,8 @@ public class FactoryEquipmentTests
             double pd = PrivateOfSet(r), tot = elig.Sum(p => p.Scale);
             var built = elig.Select(p => p.BuiltScale).ToArray();
             double given = FactoryEquipment.Distribute(r, w.Coef, 0.02 + U() * 0.2, 0.1 + U() * 2, null);
-            if (pd > 1e-9 && given > 0 && elig.Where(p => FactoryEquipment.InSet(r, p) && !(p.BuiltScale > 1e-9) && p.Scale > 1e-9).Any())
-                Assert.True(Math.Abs(PrivateOfSet(r) - pd) <= 1e-9 * Math.Max(1, pd) || elig.Where(p => FactoryEquipment.InSet(r, p) && p.BuiltScale > 1e-9).Sum(p => Math.Max(0.0, p.Scale - p.BuiltScale)) > pd,
+            if (pd > 1e-9 && given > 0 && elig.Where(p => InSet(r, p) && !(p.BuiltScale > 1e-9) && p.Scale > 1e-9).Any())
+                Assert.True(Math.Abs(PrivateOfSet(r) - pd) <= 1e-9 * Math.Max(1, pd) || elig.Where(p => InSet(r, p) && p.BuiltScale > 1e-9).Sum(p => Math.Max(0.0, p.Scale - p.BuiltScale)) > pd,
                     $"民間の持分の合計が動いた t={t} {pd}→{PrivateOfSet(r)}");   // 薄めきれない（混ざった工場だけで目標を超えた）ときだけ例外
             Assert.Equal(built, elig.Select(p => p.BuiltScale).ToArray());   // 配りは国営の持分に触れない
             Assert.True(elig.All(p => p.Scale >= 0 && double.IsFinite(p.Scale)));
