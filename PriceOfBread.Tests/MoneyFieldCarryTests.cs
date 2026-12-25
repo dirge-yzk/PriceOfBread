@@ -26,10 +26,13 @@ public class MoneyFieldCarryTests
     [
         "Pop.LastEarnedPerMonth", "Pop.EarnedPerMonth", "Pop.PaidPerMonth", "Pop.LandRentPerMonth", "Pop.LandTaxBasisAdjPerMonth",
         "Pop.IndustrialRentPerMonth", "Pop.SubsistenceValuePerMonth",
-        "Pop.LivingRef", "Pop.FoodRef", "Pop.SchoolingConvStock", "Pop.UnemploymentEma", "Pop.InitialFertileShare", "Pop.MilitiaShare",
+        "Pop.LivingRef", "Pop.FoodRef", "Pop.UnemploymentEma", "Pop.InitialFertileShare", "Pop.MilitiaShare",
         "Pop.EducationFill", "Pop.HealthFill", "Pop.NewsFill", "Pop.RadioFill", "Pop.UnemploymentRate",
         "Pop.NeedMet", "Pop.NeedTotal", "Pop.FoodMet", "Pop.FoodNeed",
     ];
+
+    /// <summary>字の読める人 1 人あたりの欄＝人が移る時に混ぜる重みは、人数でなく人数×識字（受けた教育の中身）。</summary>
+    private static readonly string[] PerReader = ["Pop.SchoolingConvStock"];
 
     /// <summary>盤②③で運ばなくてよい欄＝人が移った後、力学が読む前に必ず書き直す作業の欄と、力学が読まない表示の欄。</summary>
     private static readonly string[] Rewritten =
@@ -115,6 +118,7 @@ public class MoneyFieldCarryTests
         }
         var from0 = fields.Select(f => Put(from, f)).ToArray(); var to0 = fields.Select(f => Put(to, f)).ToArray();
         Assert.True(k < 240, "盤の値が 1 を超えた");
+        int lit = Array.FindIndex(fields, f => f.Name == nameof(Pop.Literacy)); double litA = from0[lit][0], litB = to0[lit][0];
 
         move(from, to, N);
 
@@ -125,7 +129,8 @@ public class MoneyFieldCarryTests
             double[] a0 = from0[j], b0 = to0[j], a = Read(from, f, a0.Length), b = Read(to, f, b0.Length);
             double[] came = [.. a0.Select(x => arriveZero.Contains(name) ? 0 : money ? fx * x : x)];
             double[] amountA = [.. a0.Select(x => x * (S - N) / S)], amountB = [.. b0.Select((y, i) => y + came[i] * N / S)];
-            double[] headB = [.. b0.Select((y, i) => (y * T + came[i] * N) / (T + N))];
+            double wA = PerReader.Contains(name) ? N * litA : N, wB = PerReader.Contains(name) ? T * litB : T;
+            double[] headB = [.. b0.Select((y, i) => (y * wB + came[i] * wA) / (wB + wA))];
             if ((Same(a, amountA) && Same(b, amountB)) || (!money && Same(a, a0) && Same(b, headB))) continue;
             bad[name] = $"{name}：送り手 {Show(a0)}→{Show(a)}・受け手 {Show(b0)}→{Show(b)}（正しいのは、量なら {Show(amountA)} と {Show(amountB)}{(money ? "" : $"・1 人あたりなら {Show(a0)} と {Show(headB)}")}）";
         }
