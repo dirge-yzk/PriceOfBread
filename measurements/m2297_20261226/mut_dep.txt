@@ -1,0 +1,71 @@
+# 線の木 65881d5288b016fbca813f6ea04c526db0d5a3de・着手前 277de08a9ec2f974381feae77ba7df3554088d03・台本 scripts/instruments/m2297/mut_dep.py
+[m0] 何も変えない対照  rc=0  赤 0
+    . テストの合計数: 20
+[m1] 初めの量から生産性を落とす  rc=1  赤 4
+    赤 DepositLaborMonthsTests.初めの量は財の数に生産性を掛けた量 ： Assert.Equal() Failure: Values are not within 6 decimal places
+    赤 MineralDepositTests.小さく開いた油井が育った後に20年掘っても品位は1 ： 50 か月目の品位 0.993183
+    赤 MineralDepositTests.掘った量で品位が落ち_掘り続けると床で止まる ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.開いた大鉱床の量は開く前の5倍 ： Assert.Equal() Failure: Values differ
+    . テストの合計数: 16
+    . 失敗: 4
+[m2] 掘った累計の足し込みを止める  rc=1  赤 6
+    赤 MineralDepositTests.掘った量で品位が落ち_掘り続けると床で止まる ： Assert.Equal() Failure: Values are not within 12 decimal places
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 1, firstB: 10) ： 前提：膝を越えた月が少ない（0）
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 10, firstB: 100) ： 前提：膝を越えた月が少ない（0）
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 2, endless: False) ： 対照が効かない：銅の能力 0.049342914014564095・掘る前 0.049342914014564095
+    赤 MineralDepositTests.石炭を掘っても金の品位の道は金だけの州と同じ ： 前提：金が膝を越えた月が少ない（0）
+    赤 MineralDepositTests.開いた大鉱床の量は開く前の5倍 ： Assert.Equal() Failure: Values differ
+    . テストの合計数: 16
+    . 失敗: 6
+[m3] 〈0＝尽きない〉の枝を外す  rc=1  赤 6
+    赤 DepositLaborMonthsTests.品位は残りの割合の折れ線で_おかしな値は1へ倒す ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 7, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 8, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 9, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.石灰石と珪砂と粘土はいくら掘っても品位が1 ： 石灰石 の品位（1 か月目）
+    赤 MineralDepositTests.硫黄の産地でない州は生産性0で_品位は1のまま有限 ： Assert.Equal() Failure: Values differ
+    . テストの合計数: 16
+    . 失敗: 6
+[m4] 印を POBSIM3 に戻す  rc=1  赤 1
+    赤 SaveVersionTests.印が一つ前のセーブは読まない ： Assert.NotEqual() Failure: Collections are equal
+    . テストの合計数: 4
+    . 失敗: 1
+[m5] 財の数の確かめを外す  rc=1  赤 1
+    赤 SaveVersionTests.財の数が違うセーブは開く時に止まる ： Assert.Throws() Failure: No exception was thrown
+    . テストの合計数: 4
+    . 失敗: 1
+[m6] 経済の能力が品位を読まない  rc=1  赤 1
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 2, endless: False) ： 対照が効かない：銅の能力 0.049342914014564095・掘る前 0.049342914014564095
+    . テストの合計数: 16
+    . 失敗: 1
+[m7] 粘土の数を 5,000 にする（目録と goods.json）  rc=1  赤 4
+    赤 DepositLaborMonthsTests.初めの量は財の数に生産性を掛けた量 ： Assert.Equal() Failure: Values differ
+    赤 DepositLaborMonthsTests.財の数は表のとおりで_鉱物でない財は0 ： 粘土 の数 5000
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 9, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.石灰石と珪砂と粘土はいくら掘っても品位が1 ： 粘土 の品位（1 か月目）
+    . テストの合計数: 16
+    . 失敗: 4
+[m8] 初めの量を開いた月に作った量から決める（旧の根）  rc=1  赤 7
+    赤 DepositLaborMonthsTests.まだ掘っていない州の品位は1で_別の鉱物の累計は効かない ： System.NullReferenceException : Object reference not set to an instance of an object.
+    赤 MineralDepositTests.小さく開いた油井が育った後に20年掘っても品位は1 ： 1 か月目の品位 0.4205833333333333
+    赤 MineralDepositTests.掘った量で品位が落ち_掘り続けると床で止まる ： Assert.Equal() Failure: Values are not within 12 decimal places
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 1, firstB: 10) ： 12 か月目：掘り始めが小さい方の品位 0.9844166666666667・大きい方 1
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 10, firstB: 100) ： 12 か月目：掘り始めが小さい方の品位 0.9844166666666667・大きい方 1
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 2, endless: False) ： 対照が効かない：銅の能力 0.049342914014564095・掘る前 0.049342914014564095
+    赤 MineralDepositTests.開いた大鉱床の量は開く前の5倍 ： Assert.Equal() Failure: Values differ
+    . テストの合計数: 16
+    . 失敗: 7
+[z0] 着手前の SimCore（品位の口の形だけ合わせる 1 行の足場・式の試験 1 ファイルは外す）  rc=1  赤 10
+    赤 MineralDepositTests.小さく開いた油井が育った後に20年掘っても品位は1 ： 1 か月目の品位 0.4205833333333333
+    赤 MineralDepositTests.掘った量で品位が落ち_掘り続けると床で止まる ： Assert.Equal() Failure: Values are not within 12 decimal places
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 1, firstB: 10) ： 12 か月目：掘り始めが小さい方の品位 0.9844166666666667・大きい方 1
+    赤 MineralDepositTests.掘り始めの大きさが違っても_同じだけ掘れば品位は同じ(firstA: 10, firstB: 100) ： 12 か月目：掘り始めが小さい方の品位 0.9844166666666667・大きい方 1
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 7, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 8, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.掘り尽くした後の能力は尽きない財では同じで銅では落ちる(good: 9, endless: True) ： Assert.Equal() Failure: Values differ
+    赤 MineralDepositTests.開いた大鉱床の量は開く前の5倍 ： Assert.Equal() Failure: Values differ
+    赤 SaveVersionTests.印が一つ前のセーブは読まない ： Assert.NotEqual() Failure: Collections are equal
+    赤 SaveVersionTests.財の数が違うセーブは開く時に止まる ： Assert.Equal() Failure: Values differ
+    . テストの合計数: 16
+    . 失敗: 10
+# 終わり
