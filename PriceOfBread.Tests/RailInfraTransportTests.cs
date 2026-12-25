@@ -20,6 +20,7 @@ public class RailInfraTransportTests
         var w = new Simulation(sc, new NullAgent()).World;
         w.Discovered[Discovery.LocomotiveRow] = locoKnown;
         foreach (var r in w.Regions) r.Discovered = w.Discovered;   // 月の頭（Simulation の州の設定）と同じ＝国の配列への参照
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 5;   // 先月の儲け＝民間の建てたい額の元（開幕の直後の盤には先月の売上が無い）
         double potPer = co.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);
         foreach (var r in w.Regions) r.LastTradePotential = potPer;   // (1881) c260tt 目標は州の潜在量の和＝清算の前の盤面に潜在量を置く（均等＝州の取り分は今までどおり均等・和は人口×係数の桁）
         return w;
@@ -60,11 +61,11 @@ public class RailInfraTransportTests
     [Fact]
     public void T1c_建設0の盤面でEconomyStepは線路と機関車の需要を立てない()
     {
-        System.Action<Coefficients> set = c => c.IndInvestmentSpeed = 0;
+        System.Action<Coefficients> set = c => c.IndInvestmentFrac = new(0.0);   // 投資家が貯蓄から建設へ出せる割合 0＝予算 0
         var w = Board(true, set);
         int built = RunAllCountBuilt(w);
-        Assert.True(built == 0, $"前提：IndInvestmentSpeed 0 で建設が結実した州 {built}");
-        AssertNoRailLocoDemand(w, "IndInvestmentSpeed 0");
+        Assert.True(built == 0, $"前提：建設の予算 0 で建設が結実した州 {built}");
+        AssertNoRailLocoDemand(w, "建設の予算 0");
     }
 
     [Fact]

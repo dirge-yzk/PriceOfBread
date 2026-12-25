@@ -58,7 +58,7 @@ public class ServantPriceBandTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World; var r = w.Region; int svc = Catalog.DomesticServiceId;
         var m = r.Markets[svc];
-        w.Coef.IndInvestmentSpeed = 0;   // 建設なし
+        r.CapitalEnabled = false;   // 建設なし（資本の区画の無い州＝建てたい額も立たない）
         void Month(bool hold)
         {
             w.PriceLevel = 1.0;

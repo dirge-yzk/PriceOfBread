@@ -9,7 +9,7 @@ public sealed partial class Coefficients
     public Share MaxInterestShareOfRevenue = new(0.67);   // 借入の上限＝直近の月次決算の利払いの請求÷歳入がこれに届いたら借りない（借入の門・不履行の判定・巨大建造物の「まだ借りられる」が同じ1本を読む）
     public double DefaultArrearsMonths = 1.0;   // その累計が月の請求の何か月分に届いたら不履行（1.0＝国の全ての支払いの1か月分を払えなかった）
     public int DefaultCooldownMonths = 24;     // この間は赤字を切り下げ/薄給で凌ぐしかない
-    public double CrowdingOutWeight = 1.5;       // クラウディングアウト（金利チャネル）：政府の国債金利プレミアム(GovBondRatePerYear−基礎)×これ を民間投資のハードルレートに上乗せ
+    public double CrowdingOutWeight = 1.5;       // クラウディングアウト（金利チャネル）：政府の国債金利プレミアム(GovBondRatePerYear−基礎)×これ を AI の信号（World.EquipmentReturnShare）のハードルに上乗せ（民間の建設は国債の利回りを割引の率として直に読む）
     public double CrimeOrderPerPop = 0.8;        // 治安の必要治安維持力（人口あたり強度）
     public double CrimeBase = 0.01;              // 秩序が完全に崩れた時の月次窃盗率の上限（被害者の基数に掛ける率・基数は下の CrimeVictimBasis）
     public double CrimeMilitancyWeight = 1.0;    // 犯罪率に効く「貧しく不満な大衆」の重み（闘争度×不充足）

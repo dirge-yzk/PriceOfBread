@@ -91,6 +91,7 @@ public class TaxChainMechanismTests
         double Fill(bool strip)
         {
             var w = Board(out var sim);
+            w.Coef.IndInvestmentFrac = new(0.0);   // どちらの盤も民間の建設を止める：貯蓄の移し先は投資家なので、建設の予算が増えると工賃で大衆へ戻り、この段（元手→充足）だけを見られない（線 fx/invest で望みが工場の儲けから立つようになり、戻りが 0.05 の線に届いた）
             if (strip) foreach (var r in w.Regions)
             {
                 if (r.InvestorPopIndex < 0) continue;

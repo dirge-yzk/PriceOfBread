@@ -103,8 +103,9 @@ internal static class FactoryEquipment
     /// <summary>(1602) ① 満額の 1 回の席を席の値段で解く道（置き済み・Eligible）。</summary>
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && Eligible(p);
 
-    /// <summary>席の増え＝建った束 built÷B を重み <see cref="SlotWeight"/>（州の中の和で割る）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
-    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
+    /// <summary>席の増え＝建った束 built÷B を重み <see cref="SlotWeight"/>（州の中の和で割る）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。
+    /// 束のうち <paramref name="newShare"/> は番号 <paramref name="pick"/> の工場 1 つ（まだ 1 スロット無い所の見込みで建てる分＝<see cref="PrivateBuildMoney"/>）へ、残りを重みで配る。その工場が候補でなくなっていれば全部を重みで配る。</summary>
+    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost, double newShare = 0.0, int pick = -1)
     {
         if (!(built > 0)) return 0;
         var ps = r.Producers;
@@ -120,12 +121,14 @@ internal static class FactoryEquipment
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
+        if (!(newShare > 0 && (uint)pick < (uint)ps.Count && flags[pick] == 2)) newShare = 0.0;
         double given = 0;
         for (int i = 0; i < ps.Count; i++)
         {
             if (flags[i] != 2) continue;
             var s = ps[i];
             double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
+            if (newShare > 0) w = (1.0 - newShare) * w + (i == pick ? newShare : 0.0);
             double d = SeatsOfBundles(s, c, built) * w;
             s.Scale += d; given += d;
         }
@@ -142,8 +145,37 @@ internal static class FactoryEquipment
         return m > 0 && g > 0 ? m * g : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
     }
 
-    /// <summary>(1614) 建設が工場の空きを見る道（旗 BuildSeesVacancy・旗 FactorySlots・置き済みの州）。</summary>
-    internal static bool SeesVacancy(Coefficients c, Region r) => SlotsActive(c, r);
+    /// <summary>民間の建設の望み（月のお金）：Money＝D・Est＝そのうち、まだ 1 スロット無い工場の見込みの分 k×E・Pick＝その工場の番号（無ければ −1）・
+    /// Gains／Losses＝民間の取り分を掛けた儲けの和と損の和（k は掛けない・損は正の数）・K＝k。</summary>
+    internal readonly record struct BuildMoney(double Money, double Est, int Pick, double Gains, double Losses, double K)
+    {
+        /// <summary>建った束のうち見込みの工場へ行く割合＝E÷(儲けの項＋E)。</summary>
+        internal double EstShare => Money > 0 ? Est / Money : 0.0;
+    }
+
+    /// <summary>民間の建設の望み D＝k×(儲けの項＋E)・k＝δ÷(h＋δ)（h＝国債の利回りの月の率 <paramref name="hold"/>・δ＝スロットの傷みの月の率 <paramref name="wear"/>）。k は〈儲けのうち、傷みに合わせて建て直しと建て増しへ回す割合〉＝傷みが無ければ建てず、国債の方が儲かるほど減る。
+    /// 儲けの項＝max(0, Σ 民間の取り分×(前の月の売上−費用))。赤字の工場の損も持ち主が払っているので引く。和が負の州は、儲けからは建てない（お金が無い＝削る下限ではない）。
+    /// E＝州の工場のうち最良の 1 つの［(1−スロット)×(値段−原価)×1 スロットの能力×採算（<paramref name="oneSeat"/>）×前の月の投入の届き］＝工場の無い州が 0 に固まらないための見込み。全部を足すと同じ人手と資材で全部の工場を満席で建てる勘定になる（二重計上）ので 1 つだけ。
+    /// 数える工場＝<see cref="DistributeSlots"/> の候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。工場の空きは売れた量＝儲けに出ているので掛けない。比べは全て否定形＝NaN は足さない側。</summary>
+    internal static BuildMoney PrivateBuildMoney(Region r, RatePerMonth hold, RatePerMonth wear, double[] gate, double[] oneSeat, double[] mc, long[]? cost)
+    {
+        var ps = r.Producers;
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        double gains = 0, losses = 0, best = 0; int pick = -1;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            if (!Eligible(s) || s.Bankrupt || !(gate[i] > 0)) continue;
+            double own = (1.0 - World.StateProfitShare(s)) * (s.LastRevenue - s.LastCost);
+            if (own > 0) gains += own; else if (own < 0) losses -= own;
+            double slots = r.SlotsPlaced ? s.Scale : s.HeadsLastMonth > 0 ? HeadSeats(s) : 0.0;
+            if (!(slots < 1.0)) continue;
+            double e = (1.0 - slots) * ((r.Markets[s.GoodId].Price - mc[i]) * oneSeat[i]) * s.LastInputFill;
+            if (e > best) { best = e; pick = i; }
+        }
+        double net = gains - losses, k = wear > default(RatePerMonth) ? wear / (hold + wear) : 0.0;
+        return new BuildMoney(k * ((net > 0 ? net : 0.0) + best), k * best, pick, gains, losses, k);
+    }
 
     /// <summary>(1614) 工場の埋まり＝注入された人数÷席（＝稼働・席を超えない＝1 以下）。席が 0・NaN の工場は 1（空きの席が無い＝掛けない側）。席が正で能力 0 は 0。(1621) AI の +1 棟の点数では器の外の個体（RGO・採掘ほか＝棟が Scale）にも同じ 1 本を掛ける＝min(産出÷能力,1)（鉱脈の無い州の採掘は 0）。</summary>
     internal static double FillOf(Producer s)
@@ -152,23 +184,6 @@ internal static class FactoryEquipment
         if (!(sc > 0)) return 1.0;
         double o = InjectedHeads(s) / sc;
         return o >= 0 ? o : 1.0;   // 否定形でない比較＝NaN（席が無限など）は 1 側（掛けない）へ倒す
-    }
-
-    /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（席の配りの候補と同じ集合＝Eligible・門が開いた・倒産していない・席が正の工場。国営の席も含む）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
-    internal static double Occupancy(Region r, long[]? cost)
-    {
-        var ps = r.Producers;
-        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
-        double sH = 0, sS = 0;
-        for (int i = 0; i < ps.Count; i++)
-        {
-            var s = ps[i];
-            if (!Eligible(s) || !(s.Scale > 0) || s.Bankrupt || !(Discovery.Gate(r, s) > 0)) continue;
-            sH += InjectedHeads(s); sS += s.Scale;
-        }
-        if (!(sS > 0)) return 1.0;
-        double o = sH / sS;
-        return o >= 0 ? o : 1.0;   // NaN は 1 側（掛けない）
     }
 
     // === (1787) c234sk 台帳の読み口と信号の関数（恒等・読むだけ・状態を足さない） ===

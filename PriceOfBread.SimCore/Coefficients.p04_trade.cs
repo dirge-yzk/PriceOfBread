@@ -12,13 +12,12 @@ public sealed partial class Coefficients
     public double LandedPowerCapitalization = 8000;   // 土地は政治力ではあるが流動的な購買力ではない
     public double[] LiteracyOddsByClass = [0.85 / 0.15, 0.80 / 0.20, 0.08 / 0.92, 0.25 / 0.75, 0.60 / 0.40, 0.80 / 0.20, 0.85 / 0.15, 0.70 / 0.30, 0.45 / 0.55, 0.30 / 0.70];   // 階級ごとの識字のオッズ t/(1−t)（t＝0.85/0.80/0.08/0.25/0.60/0.80/0.85/0.70/0.45/0.30）
     public FractionPerMonth IndInvestmentFrac = new(0.05);       // 投資家（資本家）が貯蓄からこの割合まで投資に回せる（affordability 上限）
-    public double IndInvestmentSpeed = 0.012;     // 投資の速さ（純収益→建設需要への換算）
     public double IndPerConstruction = 0.01;      // 建設1単位が工業化度を上げる量（要較正）
     public double IndCapitalOutputYears = 1.0;    // >0 で私的な建設 1 束が上げる工業化度が 1÷N（N＝これ×州の実質の年所得÷基準の束の費用）になる＝州の経済の大きさに比例した投資額
     // (1951) c277eq 旗 FactorySlots は焼き込んだ（既定 1 の道だけを残した・旧の旗 0 の道と欄を消した）。
     public double SlotCapitalYears = 1.5;         // (1587) 席 1 つの束の数 B＝これ×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))＝固定資本÷工場の付加価値の年数（出典 1〜2 年・△）。FactorySlots が正の時だけ読む
     // (1951) c277eq 旗 SlotWear は焼き込んだ（席は月 IndDepreciation で傷む・国営の席も・棟は四捨五入）。
-    // (1951) c277eq 旗 BuildSeesVacancy は焼き込んだ（建設は工場の空きを見る）。
+    // (1951) c277eq 旗 BuildSeesVacancy は焼き込んだ（新しいスロットの配りは工場の空きを見る。民間の建てたい額は工場の儲けを読む）。
     public double FactoryBuildScale = 0.5;        // 離散工場1棟の建設で増える生産者のScale下限（工場容量＝Vic2型）
     public Share FactoryMaterialFrac = new(0.6);      // プレイヤーの工場建設費のうち材料（鋼・機械・セメント・製材）に充てる割合
     public double ConstructionLaborWageFrac = 0.67; // 投資家/国家の建設：材料費×これを工賃として工員へ（材料6:工賃4の比＝投資にも工賃が乗る）
@@ -36,12 +35,12 @@ public sealed partial class Coefficients
     }
     public double SoeSaleYears = 5.0;             // 国営工場の民間売却価格＝年間利益×これ（資本家の貯蓄が足りないと売れない＝レッセフェール移行のゲート）
     public double CreditRepayableYears = 5.0;     // 与信の上限の〈借り手の返せる額〉＝投資家の年間所得×これ（Credit.Step・A16）
-    public double IndProductivityGain = 1.2;      // 低工業化度での生産性の伸び（飽和カーブの初期傾き）
-    public double IndProductivityScale = 2.5;     // 生産性の逓減スケール（工業化度がこれを超えると伸びが鈍る）
+    public double IndProductivityGain = 1.2;      // AI の信号（World.EquipmentReturnShare）の飽和カーブの初期傾き
+    public double IndProductivityScale = 2.5;     // AI の信号の逓減スケール（工業化度がこれを超えると伸びが鈍る）
     public double ScaleEconomyGain = 0.3;         // 規模ボーナスの最大上乗せ（飽和値。0で無効＝従来）
     public double ScaleEconomyHalf = 1.5;         // 規模ボーナスが半分に達する u（産出/自国需要）
     public double RefrigerationEffect = 0.7;      // 完全な冷蔵で生鮮の腐敗が下がる最大割合（0で無効）
-    public double IndCapitalCost = 0.7;           // 投資の資本コスト
+    public double IndCapitalCost = 0.7;           // AI の信号のハードルの基礎
     public double ConsSteel = 1.0;   // 工場建設が食う束の鋼の量（鋼＋機械＋セメント＋製材）
     public double ConsMachine = 0.15;
     public double ConsCement = 0.4;

@@ -24,6 +24,13 @@ public class BuildingGoodBundleTests
 
     private static Region CapitalRegion(World w) => w.Regions.First(r => r.CapitalEnabled && r.InvestorPopIndex >= 0);
 
+    /// <summary>投資家が建てる盤：州の工場に先月の儲けを置き（民間の建てたい額は工場の儲けから決まる）、貯蓄を厚くする（予算が建設の量を縛らない）。</summary>
+    private static void Building(Region r)
+    {
+        foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 5;
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+    }
+
     private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
 
     // ---------------------------------------------------------------- 財・旗・量の既定（手の値）
@@ -184,7 +191,7 @@ public class BuildingGoodBundleTests
         {
             var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
-            r.Pops[r.InvestorPopIndex].SetSavings(1e9);   // 予算が建設の量を縛らない形
+            Building(r);
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
             paid = r.Pops[r.InvestorPopIndex].PaidPerMonth.Value;
@@ -205,7 +212,7 @@ public class BuildingGoodBundleTests
         {
             var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
-            r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+            Building(r);
             if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; p.ConstructionPayPerDay = World.FactoryPayPerDay(p.GoodId, w.Coef, out _); break; }   // 工賃も実際の着工（World.BuildFactory）と同じ満額に置く＝素材の量に掛かる比 ρ が 0 にならない
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
@@ -241,7 +248,7 @@ public class BuildingGoodBundleTests
     {
         var sim = Make(NationConfig.Britain(), c => { });
         var w = sim.World; var r = CapitalRegion(w);
-        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        Building(r);
         r.Markets[Catalog.BuildingId].Stock = 1e9; r.Markets[Catalog.MachineryId].Stock = 1e9;   // 配給が満額
         r.ConstructionCarryover = new double[r.Markets.Length];
         r.ConstructionCarryover[Catalog.BuildingId] = 0.05; r.ConstructionCarryover[Catalog.MachineryId] = 0.005;   // 今月の需要（建造物 2.3969×束＝この州の月で約 0.26・機械 0.15×束＝約 0.04）より小さい＝全量が充当される

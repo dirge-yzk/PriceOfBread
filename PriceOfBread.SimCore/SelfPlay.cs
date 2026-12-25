@@ -911,7 +911,7 @@ public sealed class UtilityAgent : INationAgent
                 System.Array.Clear(pendGood);
                 foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length) pendGood[pq.GoodId] += Pending(rg, pq);
             }
-            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 置き済みの州＝財の点数は建てる先の個体（FindFactory）の点数に限る・(1985) 点数に埋まりは掛けない（計器 aib_s の旧の選びだけが埋まりを掛けた旧の規則を数える）
+            bool vac = FactoryEquipment.SlotsActive(w.Coef, rg);   // (1614) 置き済みの州＝財の点数は建てる先の個体（FindFactory）の点数に限る・(1985) 点数に埋まりは掛けない（計器 aib_s の旧の選びだけが埋まりを掛けた旧の規則を数える）
             if (pools.Length < rg.Pops.Count) pools = new NonSeatPool[rg.Pops.Count];
             BuildSignalCells(w, rg, sigCells, pools);   // (1966) c281ss 州×財の儲けの集め（州ごとに 1 回）
             if (oldGr is not null) Instruments.NsrateRegion(w, rg);   // (1980) c284nv nsrate_s：計器の州ごとの集めを消す（計器は州で 1 回だけ作り手を回る・Instruments.On は環の前の 1 回の読み〔oldGr〕を使う＝二重読みの番人）

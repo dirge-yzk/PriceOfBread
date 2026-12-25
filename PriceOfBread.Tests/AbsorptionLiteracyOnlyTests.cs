@@ -7,6 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (2228) 線 c344li：報道の法と教育の法が投資の望みに掛かる倍率（旧の報道の表 1.0・0.75・0.5、教育の法の表 0・0.1・1.0・1.2、教師の取り分の水路）と、
 /// 平均の識字の写しだった国の値（旧 World のエリート水準）を消した番人。事前登録 measurements/m2228_20261223_prereg_li.txt の G1〜G4・突然変異 measurements/m2228_20261223_mutants.txt。
+/// 民間の建設の望みは工場の儲けから決まるようになり、識字の吸収を読むのは外国の資本だけ（旧の G4〈渡した平均の識字〉の配線は引数ごと消した）。
 /// 期待は手の数：吸収＝識字÷0.5、投資の倍＝0.5＋0.5×吸収（識字 0・0.1・0.25 → 吸収 0・0.2・0.5 → 倍 0.5・0.6・0.75）。
 /// 盤：識字の伸びを止め（WarmupFrozen）、法を替えるたびに GrowLiteracy を 1 回呼ぶ＝法を識字の段で書き写す形へ戻しても捕まる。
 /// </summary>
@@ -44,7 +45,7 @@ public class AbsorptionLiteracyOnlyTests
     private static World France() => new Simulation(NationConfig.France().ToScenario(2228), new NullAgent()).World;
 
     /// <summary>州ごとの民間の建設の望み（値段×束・計器 consf_s の積み）。盤は毎回作り直す＝前の呼びの跡を持ち込まない。</summary>
-    private static double[] Desired(double literacy, CensorshipLaw press, EducationLaw edu, bool teaching, double? passed = null)
+    private static double[] Desired(double literacy, CensorshipLaw press, EducationLaw edu, bool teaching)
     {
         var w = France(); Set(w, literacy, press, edu, teaching);
         var rs = w.Regions.Where(r => r.CapitalEnabled && r.InvestorPopIndex >= 0).Take(3).ToList();
@@ -56,8 +57,9 @@ public class AbsorptionLiteracyOnlyTests
             var res = new double[rs.Count];
             for (int i = 0; i < rs.Count; i++)
             {
+                foreach (var p in rs[i].Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 5;   // 先月の儲け（望みはここから決まる）
                 double before = Instruments.U4Of(rs[i])?.Desired ?? 0.0;
-                EconomyStep.Run(rs[i], w.Coef, 1.0, w.Bank, w, avgLiteracy: passed);
+                EconomyStep.Run(rs[i], w.Coef, 1.0, w.Bank, w);
                 res[i] = Instruments.U4Of(rs[i])!.Desired - before;
                 Assert.True(res[i] > 0 && double.IsFinite(res[i]), $"前提が崩れた：{rs[i].Name} の建設の望みが立たない（{res[i]:R}）");
             }
@@ -154,16 +156,13 @@ public class AbsorptionLiteracyOnlyTests
         }
     }
 
+    /// <summary>民間の建設の望みは工場の儲けから決まる＝識字を直には読まない（識字は技師の数・賃金・作った量を通って儲けに出る）。旧の規則は識字の倍を掛けていた。</summary>
     [Fact]
-    public void G2G3_州の建設の望みは識字の倍だけ増え識字0でも半分で残る()
+    public void G2G3_州の建設の望みは先月の儲けが同じなら識字で動かない()
     {
         double[] At(double lit) => Desired(lit, CensorshipLaw.StatePressOnly, EducationLaw.Religious, true);
         double[] d0 = At(0.0), d1 = At(0.1), d2 = At(0.25);
-        for (int i = 0; i < d0.Length; i++)
-        {
-            Assert.Equal(0.75 / 0.6, d2[i] / d1[i], 9);   // 識字 0.1→0.25 で 1.25 倍
-            Assert.Equal(0.75 / 0.5, d2[i] / d0[i], 9);   // 識字 0→0.25 で 1.5 倍
-        }
+        for (int i = 0; i < d0.Length; i++) { Assert.Equal(d0[i], d1[i], 9); Assert.Equal(d0[i], d2[i], 9); }
     }
 
     [Fact]
@@ -173,39 +172,5 @@ public class AbsorptionLiteracyOnlyTests
         double r0 = At(0.0), r1 = At(0.1), r2 = At(0.25);
         Assert.Equal(0.75 / 0.6, r2 / r1, 9);
         Assert.Equal(0.75 / 0.5, r2 / r0, 9);
-    }
-
-    // ---- G4 道の配線 ----------------------------------------------------------------------------------------
-
-    [Fact]
-    public void G4_渡した平均の識字で州の望みが決まる()
-    {
-        var own = Desired(0.1, CensorshipLaw.StatePressOnly, EducationLaw.Religious, true);
-        var given = Desired(0.1, CensorshipLaw.StatePressOnly, EducationLaw.Religious, true, passed: 0.25);
-        for (int i = 0; i < own.Length; i++) Assert.Equal(0.75 / 0.6, given[i] / own[i], 9);
-    }
-
-    /// <summary>Simulation が自分で回した四半期で、全ての州の計器の吸収の因子が 0.75（識字 0.25・報道は国営だけ）。</summary>
-    [Fact]
-    public void G4_月の締めは国の平均の識字を州の投資へ渡す()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_absorbq_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*"); Instruments.SelectTables("cons_s");
-        try
-        {
-            var sim = Two(NationConfig.Britain(), NationConfig.France());
-            foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) p.Literacy = 0.25;
-            foreach (var n in sim.Nations) { n.World.Censorship = CensorshipLaw.StatePressOnly; n.World.Policy.Censorship = CensorshipLaw.StatePressOnly; }   // 目標も置く＝四半期の頭の法の段が元へ 1 段戻さない
-            try { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, 0); } finally { Instruments.Close(sim); }
-            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "cons_s1789.tsv"));
-            var h = lines[0].Split('\t'); int iA = Array.IndexOf(h, "absorbFactorMean"), iN = Array.IndexOf(h, "termMonthsCount");
-            Assert.True(iA >= 0 && iN >= 0, "前提が崩れた：計器の列が無い");
-            var f = lines.Skip(1).Select(l => l.Split('\t')).Where(c => double.Parse(c[iN], System.Globalization.CultureInfo.InvariantCulture) > 0)
-                .Select(c => double.Parse(c[iA], System.Globalization.CultureInfo.InvariantCulture)).ToList();
-            Assert.True(f.Count >= 4, $"前提が崩れた：投資を判定した州が {f.Count}");
-            _out.WriteLine($"州 {f.Count}・吸収の因子 {f.Min():G6}〜{f.Max():G6}");
-            Assert.All(f, x => Assert.InRange(x, 0.745, 0.755));
-        }
-        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 }
