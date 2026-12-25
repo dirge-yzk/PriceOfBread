@@ -1,7 +1,7 @@
 """(2273) c353pw 助走の天候と注文の読み手（事前登録 measurements/m2273_20261225_prereg_pw.txt）。
 使い方：python -I -X utf8 read_pw.py gate <M の生> <種の始め> <本数>            … 門 P1・P2（1 つでも外れるか、読めない生なら終了 1）
-        python -I -X utf8 read_pw.py rec <基線の M の生> <新しい M の生> <種の始め> <本数>  … 記録（四半期 39・159 の人口）と止める線（払える率）
-P1＝opening_s の時点 opened の 61 国の行が、並べた種の全てで全ての列まで字のまま同じ。P2＝aib_s の四半期 0 の未着工の注文が 9 国の和で 0。"""
+        python -I -X utf8 read_pw.py rec <基線の M の生> <新しい M の生> <種の始め> <本数>  … 記録だけ（四半期 39・159 の人口・払える率・いつも終了 0＝採否に使わない）
+P1＝opening_s の時点 opened の 61 国の行が、並べた種の全てで全ての列まで字のまま同じ。P2＝aib_s の四半期 0 の未着工の注文が 9 国の和で 0（支払い率で戻って注文を数えなかった国が在れば〈読めない〉）。"""
 import statistics as st, sys
 N9 = '清,フランス,日本,イギリス,アメリカ,ロシア,プロイセン,オスマン,オーストリア'.split(',')
 PEND = ('pendIdleOtherCount', 'pendTreasuryLowCount', 'pendGateClosedCount'); NATIONS = 61
@@ -31,17 +31,19 @@ def p1(d, seeds):
 def p2(d, seeds):
     tot = 0; out = []
     for s in seeds:
-        q0 = {}; start = []; year = []
+        q0 = {}; start = []; year = []; blind = []
         for h, c in rows(f'{d}/aib_s{s}.tsv'):
             q = int(c[0])
             if q > 3: break
             r = dict(zip(h, c)); idle = sum(int(r[k]) for k in PEND); n = r['nation']
             if q == 0:
                 q0[n] = idle
+                if int(r['calls']) - int(r['returnFundingCount']) < 1: blind.append(n)
                 if int(r['startedCount']): start.append(f"{n} {r['startedGoods']}")
             elif q == 3 and int(r['calls']) > 1 and idle: year.append(f'{n} {idle}')
         lack = [n for n in N9 if n not in q0]
         if lack: return False, f'種 {s} 読めない：四半期 0 の行が無い国 {lack}（POB_INSTRUMENTS_NATIONS に 9 国を渡して走らせ直す）'
+        if blind: return False, f'種 {s} 読めない：四半期 0 に支払い率で戻り、注文を数えていない国 {blind}'
         x = sum(q0.values()); tot += x
         out.append(f"   種 {s}：{x} 件 {[f'{n} {v}' for n, v in q0.items() if v]}・四半期 0 の着工 {start}｜選んでいない国の 1783 年の和 {year}")
     return tot == 0, f'四半期 0 の未着工の注文の和 {tot} 件\n' + '\n'.join(out)
@@ -60,14 +62,16 @@ def pops(d, seeds, qs):
     return g
 
 def pay(d, seeds):
-    n = a = 0; nat = {}
+    n = a = 0; nat = {}; by = []
     for s in seeds:
+        a0 = a
         for h, c in rows(f'{d}/fiscal_s{s}.tsv'):
             if n == 0: iy, ip, iN = h.index('year'), h.index('payRateShare'), h.index('nation')
             if int(c[iy]) <= 1850: continue
             n += 1
             if not float(c[ip]) >= 1: a += 1; nat[c[iN]] = nat.get(c[iN], 0) + 1
-    return a, n, nat
+        by.append(a - a0)
+    return a, n, nat, by
 
 m = sys.argv[1]
 if m == 'gate':
@@ -85,6 +89,6 @@ if m == 'rec':
             if not u or not v: print(f'{q}\t{n}\t{f(u)}\t{f(v)}'); continue
             c = st.median(v); w = '下' if c < min(u) else '上' if c > max(u) else '中'
             print(f'{q}\t{n}\t{f(u)}\t{f(v)}\t{c / st.median(u):.3f}\t{w}\t{sum(k < min(u) for k in v)}・{sum(k > max(u) for k in v)}')
-    (a0, n0, g0), (a1, n1, g1) = pay(b, S), pay(a, S); r0, r1 = a0 / n0, a1 / n1
-    print(f'払える率 1 未満の月（1850 年より後）：基線 {a0}/{n0}＝{r0:.2%} {g0}\n 新 {a1}/{n1}＝{r1:.2%} {g1}')
-    stop = r1 > .02 and r1 > 3 * r0; print('止める線（2% を超え、かつ基線の 3 倍を超える）:', '★触れた' if stop else '触れない'); sys.exit(stop)
+    (a0, n0, g0, y0), (a1, n1, g1, y1) = pay(b, S), pay(a, S); r0, r1 = a0 / n0, a1 / n1
+    print(f'払える率 1 未満の月（1850 年より後・分母は計器の 9 国の国×月）：基線 {a0}/{n0}＝{r0:.2%} 種ごと {y0} {g0}\n 新 {a1}/{n1}＝{r1:.2%} 種ごと {y1} {g1}')
+    print('〈世界の数〉2% を超え、かつ基線の 3 倍を超える:', '★触れた＝記録の先頭に書いて採る' if r1 > .02 and r1 > 3 * r0 else '触れない')
