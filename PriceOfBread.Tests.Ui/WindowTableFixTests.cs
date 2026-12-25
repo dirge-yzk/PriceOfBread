@@ -230,4 +230,26 @@ public class WindowTableFixTests : IDisposable
         }
         finally { vm.Shutdown(); }
     }
+
+    // ---- B131：2 度目以降の国債の不履行が年代記に出ない ----
+    [Fact]
+    public void B131_SecondSovereignDefault_AppearsInTheAnnals_OwnAndForeign()
+    {
+        var (sim, vm, w, me, fw) = Board();
+        try
+        {
+            var fr = fw.SelfPower!;
+            Call(vm, "DetectEvents"); Call(vm, "DetectEvents");                         // 基準化と、外国の前回値の取り込み
+            int Count(string who) => Get<List<AnnalRow>>(vm, "_annals").Count(a => a.Text == $"{who}が債務不履行");
+            w.HadSovereignDefault = true; w.SovereignDefaultCount = 1; fw.HadSovereignDefault = true; fw.SovereignDefaultCount = 1;
+            Call(vm, "DetectEvents");
+            Assert.Equal(1, Count(me.Name)); Assert.Equal(1, Count(fr.Name));
+            Call(vm, "DetectEvents");
+            Assert.Equal(1, Count(me.Name)); Assert.Equal(1, Count(fr.Name));          // 変わらなければ二度書かない
+            w.SovereignDefaultCount = 2; fw.SovereignDefaultCount = 2;                  // 印はすでに立っている＝旧は見えなかった 2 度目
+            Call(vm, "DetectEvents");
+            Assert.Equal(2, Count(me.Name)); Assert.Equal(2, Count(fr.Name));
+        }
+        finally { vm.Shutdown(); }
+    }
 }

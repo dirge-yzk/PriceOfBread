@@ -43,7 +43,7 @@ public partial class GameViewModel : ViewModelBase
     private System.Collections.Generic.Dictionary<long, Polity>? _prevPolities;
     private System.Collections.Generic.HashSet<long>? _prevCivilWarKeys;   // ★内戦一元化：タグ付き戦争のペアIdキー（新経路の内戦検出）
     private System.Collections.Generic.HashSet<long>? _prevPowerIds;   // 前四半期に存在した実国のId集合（分離独立の建国ニュース＝新Id出現）
-    private System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, bool Def, bool Fam)>? _prevEconState;   // 外国経済イベントの前回値（恐慌/金本位/デフォルト/大凶作・Id基準＝2026-07-24 §3-2）
+    private System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, int Def, bool Fam)>? _prevEconState;   // 外国経済イベントの前回値（恐慌/金本位/デフォルト/大凶作・Id基準＝2026-07-24 §3-2）
     // 終局年代記（#129・2026-07-25）：政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国・遅延なし）。終局画面で年表表示
     private readonly System.Collections.Generic.List<AnnalRow> _annals = new();
     private System.Collections.Generic.Dictionary<(long, long), string>? _prevWars;   // 戦争の開戦/終戦エッジ（Id対→表示名）
@@ -57,7 +57,8 @@ public partial class GameViewModel : ViewModelBase
     private SocialSecurityLaw _pfSS;   // 社会保障法の段（弧3-3・2026-07-24＝段の変わり目をニュースに残す）
     private ColonialSuffrageLaw _pfColSuf; private MigrantNativeSuffrageLaw _pfMigSuf;   // 参政権の範囲2法（2026-08-16）
     private bool _pfOrderLow;          // 治安崩壊の前回値（接15・2026-07-25＝秩序<50%のエッジ通知）
-    private bool _pfGold, _pfDefault, _pfEpidemic;
+    private bool _pfGold, _pfEpidemic;
+    private int _pfDefault;   // B131：国債の不履行の回数（World.SovereignDefaultCount）＝印（HadSovereignDefault）は 1 度立つと戻らず、2 度目以降が年代記に出なかった
     private int _pfParty; private PowerRank _pfRank;
     private static readonly IBrush NewsBlue = new SolidColorBrush(Color.Parse("#4A6A8C"));
     private static readonly IBrush NewsGold = new SolidColorBrush(Color.Parse("#8A6A20"));

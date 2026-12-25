@@ -340,7 +340,7 @@ if (args.Length > 0 && args[0] == "chronicle")
 
     // 前回値（エッジ検出）
     var pPol = m.Nations.Select(n => n.World.Polity).ToArray();
-    var pDef = new bool[N];
+    var pDef = new int[N];   // B131：不履行の回数（World.SovereignDefaultCount）＝2 度目以降も年表に出す
     // ★計器2026-09-08：戦争経路の内戦・分離戦を**戦争オブジェクト単位**で数える（ラッチboolの置き換え）＋国の出入りを建国/消滅で別に数える。
     var seenCivilWars = new HashSet<War>();
     int civilWarCount = 0, secWarCount = 0, birthCount = 0, deathCount = 0, maxRebelNations = 0;
@@ -448,7 +448,7 @@ if (args.Length > 0 && args[0] == "chronicle")
             var w = roster.At(i).World;
             if (w.Polity != pPol[i]) { Ev(c, i, "政変", $"{PolJa(pPol[i])} → {PolJa(w.Polity)}"); pPol[i] = w.Polity; polChanges[i]++; }
             // （旧経路の内戦〔CivilWarYears＝首都の政変〕の行は 2026-09-28 処理の一元化 段2 束3 で削除＝首都の蜂起も戦争の形＝上の戦争走査が1本で拾う）
-            if (w.HadSovereignDefault && !pDef[i]) Ev(c, i, "財政", "国家デフォルト（債務不履行）"); pDef[i] = w.HadSovereignDefault;
+            if (w.SovereignDefaultCount > pDef[i]) Ev(c, i, "財政", "国家デフォルト（債務不履行）"); pDef[i] = w.SovereignDefaultCount;
             // 法律変更（離散法のみ。関税は連続値のため除外）
             if (w.Suffrage != pSuf[i]) { Ev(c, i, "法律", $"参政権：{SufJa(pSuf[i])} → {SufJa(w.Suffrage)}"); pSuf[i] = w.Suffrage; }
             if (w.Censorship != pCens[i]) { Ev(c, i, "法律", $"報道：{CensJa(pCens[i])} → {CensJa(w.Censorship)}"); pCens[i] = w.Censorship; }

@@ -90,7 +90,7 @@ public partial class GameViewModel
         _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfSS = _player.SocialSecurityLaw;
         _pfColSuf = _player.ColonialSuffrage; _pfMigSuf = _player.MigrantNativeSuffrage;   // 参政権の範囲2法（2026-08-16）
         _pfGold = _player.OnGoldStandard;
-        _pfDefault = _player.HadSovereignDefault; _pfEpidemic = _player.EpidemicActiveYears > 0;
+        _pfDefault = _player.SovereignDefaultCount; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
         _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_player.SelfPower!);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
@@ -182,7 +182,7 @@ public partial class GameViewModel
             // 自国分は既存の自国エッジ（恐慌/金本位/デフォルト＝即時）が流すため他国のみ＝二重にしない。Id基準＝建国/消滅の国数変動に強い。
             if (!mine)
             {
-                _prevEconState ??= new System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, bool Def, bool Fam)>();
+                _prevEconState ??= new System.Collections.Generic.Dictionary<long, (bool Dep, bool Gold, int Def, bool Fam)>();
                 // ★ヒステリシス（2026-08-23）：入り>0.20／出<0.08＝エンジンの計器（depEnter/depExit）と同じ2値。以前は同一閾値で入りと出を判定＝境界で点滅していた。
                 bool depN = SelfPlayMatch.InDepression(_prevEconState.TryGetValue(id, out var pePrev) && pePrev.Dep, w.GdpPcDrawdown.Value);
                 bool famN = w.HarvestFactor < FamineHarvest;
@@ -194,10 +194,10 @@ public partial class GameViewModel
                     else if (!depN && pe.Dep) CountNews("外国の景気の回復", false);
                     if (w.OnGoldStandard && !pe.Gold) CountNews("外国の金本位", false);
                     else if (!w.OnGoldStandard && pe.Gold) CountNews("外国の金本位", false);
-                    if (w.HadSovereignDefault && !pe.Def) { CountNews("外国の債務不履行", false); Annal(Page.FiscalMoney, $"{powers[i].Name}が債務不履行"); }
+                    if (w.SovereignDefaultCount > pe.Def) { CountNews("外国の債務不履行", false); Annal(Page.FiscalMoney, $"{powers[i].Name}が債務不履行"); }
                     if (famN && !pe.Fam) CountNews("外国の大凶作", false);
                 }
-                _prevEconState[id] = (depN, w.OnGoldStandard, w.HadSovereignDefault, famN);
+                _prevEconState[id] = (depN, w.OnGoldStandard, w.SovereignDefaultCount, famN);
             }
             _prevPolities[id] = w.Polity;
         }
@@ -240,7 +240,7 @@ public partial class GameViewModel
         if (_player.MigrantNativeSuffrage != _pfMigSuf) Notice(Page.PoliticsLaw, _player.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? "移民原住民参政権が施行された" : "移民原住民参政権が廃止された", NewsBlue);
         if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
         if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
-        if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
+        if (_player.SovereignDefaultCount > _pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
         bool epiNow = _player.EpidemicActiveYears > 0;
         if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
         // 接15（監査2026-07-11・2026-07-25）：治安崩壊のエッジ通知（従来は観測量が毎月更新されるのにプレイヤーに不可視だった）
