@@ -57,6 +57,24 @@ public class SchoolingContentTests
         Assert.Equal(c0, p.SchoolingConvStock);   // 助走の間は識字と同じく動かない
     }
 
+    [Theory]
+    [InlineData(0.15)]
+    [InlineData(1.0)]
+    public void 教育の法が無い国でも学校が在れば中身は法なしの値の側へ寄る(double start)
+    {
+        var w = Alone(); w.EducationLaw = EducationLaw.None;
+        var p = w.Region.Pops[1]; double g = Turnover(p);
+        p.Literacy = p.EducationFill = 0.4; p.SchoolingConvStock = start;   // 識字は動かない＝世代の入れ替わりの分だけ
+        TechEducation.GrowLiteracy(w, w.Coef);
+        Assert.Equal(start * (1 - g) + NoLaw * g, p.SchoolingConvStock, 12);
+
+        p.Literacy = 0.2; p.EducationFill = 0.4; p.SchoolingConvStock = start;   // 識字が上がる側（遅いが 0 ではない）
+        TechEducation.GrowLiteracy(w, w.Coef);
+        Assert.InRange(p.Literacy, 0.2 + 1e-9, 0.2 + 1e-3);
+        double old = 0.2 * (1 - g);
+        Assert.Equal((old * start + (p.Literacy - old) * NoLaw) / p.Literacy, p.SchoolingConvStock, 12);
+    }
+
     [Fact]
     public void 読める人の居ない層も学校で字を覚え始めれば中身は今の法の値になる()
     {
