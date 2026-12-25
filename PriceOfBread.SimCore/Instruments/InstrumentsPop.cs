@@ -183,7 +183,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string nation = NameOf(w);
 
-        // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む）。⚠ DemoPop の蓄えは兵士を含む＝popMeanK と、それを分母にする粗出生率・粗死亡率は兵士を含み、ここの popK と年齢の割合の列は含まない。兵士を足す前（枝 fx/soldierdeath より前）の表とは死の列と分母が違う＝比べる時の民の平常の死は clsflow_s の deathsK から兵の行を除いて読む
+        // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む）。⚠ DemoPop の蓄えは兵士を含む＝popMeanK と、それを分母にする粗出生率・粗死亡率は兵士を含み、ここの popK と年齢の割合の列は含まない。兵士を足す前（(2277) より前）の表とは死の列と分母が違う＝比べる時の民の平常の死は clsflow_s の deathsK から兵の行を除いて読む
         var cls = new PopCls[NC]; var names = new string?[NC];
         double popK = 0, w0014 = 0, wFert = 0, w60 = 0, oldSz = 0;
         var lay = Pop.Layout;   // lay〔履歴 InstrumentsPop.cs#9〕

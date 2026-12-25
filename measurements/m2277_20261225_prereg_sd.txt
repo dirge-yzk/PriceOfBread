@@ -112,3 +112,23 @@
  読み方の段：python -I -X utf8 scripts/instruments/c354sd/read_sd.py D:/PoB_work/keep_2276/base_ins <M の生> 1 10 D:/PoB_work/keep_2276/a11 <S11 の生> 11 10（6 本同時で約 30 秒）。止める線が破れるか生が読めない時は終了 1。
  計器 pop_s の死の列と分母は、この線の後は兵を含む＝m2276 と直に比べない。民の死は clsflow_s の deathsK から兵の行を除いて足す（read_sd.py はそうしている）。
  予言した赤・見た赤のまま合流へ出さない。全試験はこの担当では回さない（後半が回す）。
+
+==== 追記 1（2026-12-25・main を合わせた後・世界の走りは回していない）
+ a 訂正：[3] の〈飢えの充足が 0.75 の床の上〉は 0.8（FamineDeathFillFloor）の書き誤り。形も試験も変えていない（試験は係数を読む）。
+ b 当て直し：merge 954877f34。当たったのは予言どおり試験の数の写し 2 本だけ。SimCore の差分の + と − の行は、枝 fx/soldierdeath の差分と全て同じ。
+   その後の SimCore の変更は InstrumentsPop.cs の注の 1 語だけ（枝の名→(2277)）。文書は、Linux の 10 種で分かった志願の入りの事と、台帳の行番号 3 つを直した。
+ c 数の写し（合わせた木の実測・結果の後の取り直し・★(749)）
+   覇権の判定 DiploHegemonScans 18,231,279→13,817,820（−24.2%）★予言（許しの内）の外
+   家計の取り置き HouseholdReserveItems 474,514→488,517（+3.0%）★予言の外
+   戦時の徴兵の期待 T2SoldiersExpected 209.94863449629534→209.52287772383008（予言の内＝枝の値から相対 4e-14）
+   DeadProdZeroPop は 158,430（宣言 158,079 のまま・予言の内）
+   LaborTwoStageScans は 9,515,016（宣言 9,328,860 のまま・+1.996%＝許し +2% の端で、上の端まで 421 件）★合流は合わせた木で必ず取り直す見込みで読む
+   PoliticsStepFusionTests の写し 2 値は動かない（予言どおり）。全 44 行の今の件数は measurements/m2277_20261225/mut_sd.txt の c0 の段。
+ d 試験の数：足した [Fact] 14（SoldierDeathTests 13・税の鎖 1）−消した [InlineData] 2（税の鎖の 2 行）＝+12。基線 5010＋6 → 5022＋6 の見込み。合流へ渡す --tests-delta は +12。
+ e 回した試験（前半の決まりのクラス）：SoldierDeathTests・SoldierPayFoodTests・LivingIncomeJobSearchTests・MilitaryTests・SoldierVacancyFromZeroTests・PolicyPoliticsTests・TaxChainMechanismTests・NationalConsciousnessRemovedTests・WriterRatchetTests・PoliticsStepFusionTests・RetiredNameRosterTests＝281 本・全て緑。
+   全試験は回していない（後半が回す）。
+ f 突然変異（measurements/m2277_20261225/mut_sd.txt・台本 scripts/instruments/c354sd/mut_sd.py）：13 本全て赤・対照 m0 は 36 本緑。
+   m4〈飢えの上乗せだけ兵を外す〉は登録の後に足した（G2 だけが赤）。t1 は 1 回目に階級の名の誤りでビルドできず、直して回し直した。
+   m1 と m2 は人口の台帳の不変条件も破る＝赤の多くは会計の例外。働きの証拠は、会計が閉じたままの m3（Simulation.cs を着手前へ戻す）で読む：G1（兵の死 0）・G2・G3（60 歳以上 88.9%）・相続税・民の死の減りの 5 本が赤、残りの 8 本は緑。
+ g 税の鎖の試験：合わせた木でも平均 1.110E-2・標準誤差 1.415E-3・助走 8 つ＝枝の頭の値と同じ（この盤は main の側の変更で動かない）。壊し（使用人だけ免税）は平均 −1.734E-3 で赤。
+ h 名簿（purge_touch）：71 行。消した行は無い。型が〈恒等〉の 6 行（5・14・355・356・433・536）は、どれもこの線が変えた関数の外か、コードを動かさない行。
