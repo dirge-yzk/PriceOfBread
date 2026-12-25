@@ -45,7 +45,7 @@ public static class Government
         new(PolicyAxis.LandReform, w => (int)w.LandReform, (w, v) => w.LandReform = (ReformLevel)v, (w, p) => (int)p.LandReform, 2, Stage: 2),
         new(PolicyAxis.SerfEmancipation, w => (int)w.SerfEmancipation, (w, v) => w.SerfEmancipation = (ReformLevel)v, (w, p) => (int)p.SerfEmancipation, 2, Stage: 2),
         new(PolicyAxis.SocialSecurity, w => (int)w.SocialSecurityLaw, (w, v) => w.SocialSecurityLaw = (SocialSecurityLaw)v,
-            (w, p) => Math.Clamp((int)Math.Round(Q5(p.SocialSecurityTarget) * SocialSecurityMaxLevel), 0, SocialSecurityMaxLevel), SocialSecurityMaxLevel, Stage: 2,
+            (w, p) => (int)SocialSecurityTargetLaw(p), SocialSecurityMaxLevel, Stage: 2,
             Enact: (w, p, t) =>
             {
                 p.SocialSecurityLaw = (SocialSecurityLaw)t;
@@ -227,6 +227,13 @@ public static class Government
          : a == PolicyAxis.Coercion ? MilitaryStage(w.MilitarySpending.Value) >= MilitaryLawStages
          : LevelLawByAxis.TryGetValue(a, out var law) && law.Get(w) >= law.Top;
 
+    /// <summary>その向きの端の段にいる（次の段が無い）。段を持たない軸は偽。</summary>
+    internal static bool AtEndStage(World w, PolicyAxis a, bool increasing)
+        => increasing ? AtTopStage(w, a)
+         : RateLawByAxis.TryGetValue(a, out var rate) ? TaxStage(a, rate.Get(w)) <= 0
+         : a == PolicyAxis.Coercion ? MilitaryStage(w.MilitarySpending.Value) <= MilitaryStageMin
+         : LevelLawByAxis.TryGetValue(a, out var law) && law.Get(w) <= 0;
+
     private static int CountOpenFronts(World w, NationPolicy p)
     {
         int n = 0;
@@ -250,7 +257,7 @@ public static class Government
         return n;
     }
 
-    /// <summary>委任の門の判定を 1 本に（画面の予告 CanStep と実行の MandateGate が同じ式）。副作用なし。
+    /// <summary>委任の門の判定（実行の MandateGate）。画面の予告は同じ式の <see cref="GateInfo(World, PolicyAxis, bool, int)"/>。副作用なし。
     /// 1＝余白で止まる・2＝政治資本が足りず止まる・3＝費用なしで通る・4＝政治資本を払って通る。</summary>
     private static int MandateVerdict(World w, PolicyAxis a, bool increasing, int targetLevel, out double net, out double cost)
     {
@@ -304,7 +311,7 @@ public static class Government
 
 
     public static bool CanStep(World w, PolicyAxis a, bool increasing)
-        => MandateVerdict(w, a, increasing, NextStage(w, a, increasing), out _, out _) >= 3;
+        => !AtEndStage(w, a, increasing) && GateInfo(w, a, increasing, NextStage(w, a, increasing)).Ok;   // 前提・後退不能・賛成・政治資本＝法の頁の釦と同じ門
 
     internal static bool UniversalConscriptionOpen(World w) => Privileges.SeigneurialDegree(w) <= 0;
 
@@ -361,7 +368,7 @@ public static class Government
                 if (a == PolicyAxis.NationalizationAll && w.Polity != Polity.ProletarianDictatorship) return (false, "プロレタリア独裁のみ");
                 break;
             case PolicyAxis.ProgressiveTax:
-                if (targetLevel >= 1 && (bur ?? w.Bureaucracy) < BureaucracyLaw.MeritExam) return (false, "官僚制度（資格任用以上）が前提");
+                if (targetLevel >= 1 && targetLevel > CurrentStage(w, a) && (bur ?? w.Bureaucracy) < BureaucracyLaw.MeritExam) return (false, "官僚制度（資格任用以上）が前提");
                 break;
             case PolicyAxis.WomenRights:
                 if (targetLevel >= (int)WomenRightsLaw.Suffrage && w.Suffrage < Suffrage.AdultMale) return (false, "男性普通選挙が前提");
@@ -548,4 +555,8 @@ public static class Government
         if (Instruments.On) Instruments.LevelResult(w, -1, ci, ti, ci);
         return ci;
     }
+
+    /// <summary>社会保障の目標（0〜1）が指す法の段。制定・法の一覧・予算表の予測が同じ 1 本を読む。</summary>
+    internal static SocialSecurityLaw SocialSecurityTargetLaw(NationPolicy p)
+        => (SocialSecurityLaw)Math.Clamp((int)Math.Round(Q5(p.SocialSecurityTarget) * SocialSecurityMaxLevel), 0, SocialSecurityMaxLevel);
 }

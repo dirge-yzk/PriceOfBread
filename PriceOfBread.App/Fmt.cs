@@ -11,6 +11,20 @@ namespace PriceOfBread.App;
 /// （⚠符号つきの割合の書式 <c>"+0%;-0%"</c> は負の零を <c>-+0%</c> にする〔.NET 10 で確かめる〕）。</summary>
 public static class Fmt
 {
+    /// <summary>画面の数の書式の元：地域の書式の写しから、桁区切りを消し、小数点「.」・負号「-」・「%」を直に後ろへ付ける形に揃える＝地域の設定で表示も戦闘の行の読み取り（<see cref="TidyDiploLog"/>）も変わらない。</summary>
+    public static System.Globalization.CultureInfo NumberCulture(System.Globalization.CultureInfo region)
+    {
+        var c = (System.Globalization.CultureInfo)region.Clone();
+        var n = c.NumberFormat;
+        n.NumberGroupSeparator = n.PercentGroupSeparator = n.CurrencyGroupSeparator = "";
+        n.NumberDecimalSeparator = n.PercentDecimalSeparator = n.CurrencyDecimalSeparator = ".";
+        n.NegativeSign = "-"; n.PercentSymbol = "%";
+        n.NumberNegativePattern = 1;    // -n
+        n.PercentPositivePattern = 1;   // n%
+        n.PercentNegativePattern = 1;   // -n%
+        return c;
+    }
+
     /// <summary>兵数の書式（units＝1000人単位）。人数と同じ 1 本（<see cref="DisplayFormat.Amount"/>）。</summary>
     public static string Men(double units) => DisplayFormat.PopK(units);
 

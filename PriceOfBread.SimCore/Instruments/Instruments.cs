@@ -132,7 +132,7 @@ public static partial class Instruments
         public double GfSHead = double.NaN, GfMaxHead = double.NaN, GfSEnd = double.NaN, GfPendCost = double.NaN, GfPendS = double.NaN, GfGateCost = double.NaN, GfGateS = double.NaN;
         public double GfPaidL, GfPaidR, GfPaidM, GfPaidT, GfPaidC;
         public double RfSpendApplied, RfSpendLegitOnly, RfSpendShareMax, RfConcede;   // RfConcede〔履歴 Instruments.cs#36〕
-        public int RfWallLaw, RfWallSlider, RfPrevQ = -1, RfBlkLaw, RfBlkSlider, RfBlkFrozen, RfBlkLegit; public double RfWallShareMax;   /* RfPrevQ〔履歴 Instruments.cs#37〕 */ public double RfWallCost, RfCumEduPrev = double.NaN; public string RfWallAxes = "";   // RfPrevQ〔履歴 Instruments.cs#38〕
+        public int RfWallLaw, RfWallSlider, RfPrevQ = -1, RfBlkLaw, RfBlkSlider, RfBlkFrozen, RfBlkLegit; public double RfWallShareMax;   /* RfPrevQ〔履歴 Instruments.cs#37〕 */ public double RfWallCost; public readonly Dictionary<Region, double> RfCumPrev = new(); public string RfWallAxes = "";   // RfPrevQ〔履歴 Instruments.cs#38〕
         // PxMonthGameN〔履歴 Instruments.cs#39〕
         public int PxWarmN, PxGameN, PxMonthWarmN, PxMonthGameN;                     // 助走／試合の何回目か（四半期の更新・月の決算の数）
         public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(); public string? PxMonthHdr;
@@ -153,7 +153,7 @@ public static partial class Instruments
         // CeBought〔履歴 Instruments.cs#50〕
         public double[]? CeC; public EntryCtx? Ent;
         public int ConRegionMonths;                        // 建設の判定に来た州×月
-        public double ConPlannedMoney, ConBudgetBoundMoney, ConBuiltUnits, ConPlannedUnits; public readonly double[] ConRationW = new double[5];   // 計画した（枠で切った後の）金額／枠が切った州×月の枠の金額／建った束／計画した束／計画した束で重みづけた配給率（鋼・機械・セメント・製材・労働）の和
+        public double ConPlannedMoney, ConBudgetBoundMoney, ConBuiltUnits, ConPlannedUnits; public readonly double[] ConRationW = new double[3];   // 計画した（枠で切った後の）金額／枠が切った州×月の枠の金額／建った束／計画した束／計画した束で重みづけた配給率（鋼・機械・セメント・製材・労働）の和
         public double ConGainSum, ConHurdleSum, ConBudgetMoney, ConDesiredMoney;   // 限界収益・資本コストの州×月の和／投資枠の金額／希望の金額（希望の束×束の費用×(1+工賃)）
     }
     /// <summary>
@@ -234,7 +234,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
         public System.IO.StreamWriter? Artfam; public bool ArtfamHeader;                   // (2250) c348ag artfam_s
-        public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader;                  // (1607) c184fc slotcmp_s
+        public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader; public int SlotcmpFirstYear = int.MinValue;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
@@ -502,7 +502,7 @@ public static partial class Instruments
     {
         var st = S(w);
         st.ConPlannedUnits += planned; st.ConBuiltUnits += built;
-        st.ConRationW[0] += planned * rSteel; st.ConRationW[1] += planned * rMachine; st.ConRationW[2] += planned * rCement; st.ConRationW[3] += planned * rLumber; st.ConRationW[4] += planned * rLabor;
+        st.ConRationW[0] += planned * rSteel; st.ConRationW[1] += planned * rMachine; st.ConRationW[2] += planned * rLabor;   // (2275) B67 建設の束は建造物と機械の 2 枠＋労働の 3 つ（rCement・rLumber は枠の重複で鋼・機械と同じ値＝読まない）
     }
     internal static double[] SpendBuf(World w) => S(w).QSpend ??= new double[NC * SpendW * SpendStride];
     /// <summary>支払い1行を積む：階級 <paramref name="cls"/>・種類 <paramref name="slot"/>（財の番号、または <see cref="ExtraSlot"/>）・買い手の実支払い <paramref name="pay"/>・数量・生産者の受取（税と流通マージンを除く）。読むだけ。</summary>
@@ -776,7 +776,7 @@ public static partial class Instruments
         FmNet(w, e, increasing);   // FmNet〔履歴 Instruments.cs#152〕
         double sign = increasing ? 1 : -1;
         double p0 = PolicyPreferences.Pref(PolicyAxis.Coercion, 0, e, w) * sign, p1 = PolicyPreferences.Pref(PolicyAxis.Coercion, 1, e, w) * sign, p2 = PolicyPreferences.Pref(PolicyAxis.Coercion, 2, e, w) * sign;
-        st.MmOppTrad = p0 < 0 ? e.Power[0] * -p0 : 0; st.MmOppModern = p1 < 0 ? e.Power[1] * -p1 : 0; st.MmOppMass = p2 < 0 ? e.Power[2] * -p2 : 0;
+        double street = PolicyPreferences.StreetWeight(w); st.MmOppTrad = p0 < 0 ? street * e.Power[0] * -p0 : 0; st.MmOppModern = p1 < 0 ? street * e.Power[1] * -p1 : 0; st.MmOppMass = p2 < 0 ? street * e.Power[2] * -p2 : 0;
     }
     /// <summary>
     /// 〔履歴 Instruments.cs#153〕
@@ -1583,7 +1583,7 @@ public static partial class Instruments
             {
                 if (g >= r.Markets.Length) continue;
                 var m = r.Markets[g];
-                prod += m.LastProduced; dem += m.LastDemand; sold += m.LastSold; shortage += m.LastShortage; imp += m.LastImport; exp += m.LastExport; stock += m.Stock; price += m.Price; lvl += r.PriceLevel; n++;
+                prod += m.LastProduced; dem += m.LastDemand; sold += m.LastSold; shortage += m.LastShortage; imp += m.PrevImport; exp += m.PrevExport; stock += m.Stock; price += m.Price; lvl += r.PriceLevel; n++;   // (2275) B65 月の頭で LastImport・LastExport は 0 に戻る＝前の清算の量（Prev）を読む
                 double den = Catalog.RefPrices[g] * r.PriceLevel; if (den > 1e-12) rels.Add(m.Price / den);
             }
             if (n == 0) continue;
@@ -1604,7 +1604,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#236〕
     /// </summary>
-    static void FlushPx(Sink sk, ulong seed, WState st)
+    static void FlushPx(Sink sk, ulong seed, WState st, int q = -1)
     {
         if (st.PxGoodsRows.Count > 0)
         {
@@ -1617,21 +1617,21 @@ public static partial class Instruments
         {
             sk.PClamp ??= Open("pclamp", seed);
             if (!sk.PClampHeader) { sk.PClamp.WriteLine("time\tnation\tyear\tkind\tpriceLevelAfterFiatIndex\tpriceLevelAfterIndex\tfiatPressureBeforeShare\tcyclicalRatio"); sk.PClampHeader = true; }
-            foreach (var row in st.PcRows) sk.PClamp.WriteLine(row);
+            foreach (var row in st.PcRows) sk.PClamp.WriteLine(GameQ(row, q));
             st.PcRows.Clear();
         }
         if (st.PinitRows.Count > 0)   // PinitRows〔履歴 Instruments.cs#238〕
         {
             sk.Pinit ??= Open("pinit", seed);
             if (!sk.PinitHeader) { sk.Pinit.WriteLine("time	nation	year	event	gdpRealPerMonth	moneyToGdpMonths	moTrendAfterMonths"); sk.PinitHeader = true; }
-            foreach (var row in st.PinitRows) sk.Pinit.WriteLine(row);
+            foreach (var row in st.PinitRows) sk.Pinit.WriteLine(GameQ(row, q));
             st.PinitRows.Clear();
         }
         if (st.FsxRows.Count > 0)   // FsxRows〔履歴 Instruments.cs#241〕
         {
             sk.FsxW ??= Open("fsx", seed);
             if (!sk.FsxHeader) { sk.FsxW.WriteLine("time	nation	year	devalueMonths	pressureForceSum	pressureForceMax	pressureMSum	pressureSSum	pressureSMax	repayGateMonths	repayFloorSum	repayDoneSum	repayAboveFloorSum	excessWouldSum	overLineMonths	treasuryEnd	lineEnd	govDebtEnd	treasuryOverLineFlag"); sk.FsxHeader = true; }
-            foreach (var row in st.FsxRows) sk.FsxW.WriteLine(row);
+            foreach (var row in st.FsxRows) sk.FsxW.WriteLine(GameQ(row, q));
             st.FsxRows.Clear();
         }
         // DcRows〔履歴 Instruments.cs#242〕
@@ -1684,7 +1684,7 @@ public static partial class Instruments
             }
             if (picked || yearEnd) { ClassRows(sk, seed, time, w, st, flows: true); StockRow(sk, seed, time, w, readGdp: true); }
             if (picked) FlowRows(sk, seed, q, w, st);   // FlowRows〔履歴 Instruments.cs#253〕
-            FlushPx(sk, seed, st);   // FlushPx〔履歴 Instruments.cs#254〕
+            FlushPx(sk, seed, st, q);   // FlushPx〔履歴 Instruments.cs#254〕
             NationRow(sk, seed, q, i, w, st, yearEnd);
             SpendFold(sk, w, st, q, picked);   // SpendFold〔履歴 Instruments.cs#255〕
             PopFold(sk, seed, w, st, q, picked, yearEnd);   // PopFold〔履歴 Instruments.cs#256〕
@@ -1738,10 +1738,10 @@ public static partial class Instruments
         DiscTable(sk, seed, q, sim);    // DiscTable〔履歴 Instruments.cs#303〕
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
-        IdnTable(sim, seed);               // IdnTable〔履歴 Instruments.cs#306〕
+        IdnTable(sim, seed, q);            // IdnTable〔履歴 Instruments.cs#306〕
         PortchTable(sim, seed, q); OpeningTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
-        Facfloor2Table(sim, seed);         // (1435) facfloor2_s
+        Facfloor2Table(sim, seed, q);      // (1435) facfloor2_s
         DivhostTable(sim, seed, q); HdroomTable(sim, seed, q); ImcapTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
@@ -2360,8 +2360,8 @@ public static partial class Instruments
         cols.Add(("constructionBudgetMoneyPerMonth", F(st.ConBudgetMoney / cm))); cols.Add(("constructionDesiredMoneyPerMonth", F(st.ConDesiredMoney / cm)));
         cols.Add(("constructionPlannedMoneyPerMonth", F(st.ConPlannedMoney / cm))); cols.Add(("constructionBudgetBoundRegionsBudgetMoneyPerMonth", F(st.ConBudgetBoundMoney / cm)));
         cols.Add(("constructionPlannedUnitsPerMonth", F(st.ConPlannedUnits / cm))); cols.Add(("constructionBuiltUnitsPerMonth", F(st.ConBuiltUnits / cm)));
-        string[] rn = ["Steel", "Machine", "Cement", "Lumber", "Labor"];
-        for (int i = 0; i < 5; i++) cols.Add(("constructionRation" + rn[i] + "Mean", F(st.ConPlannedUnits > 0 ? st.ConRationW[i] / st.ConPlannedUnits : double.NaN)));
+        string[] rn = ["Building", "Machine", "Labor"];
+        for (int i = 0; i < 3; i++) cols.Add(("constructionRation" + rn[i] + "Mean", F(st.ConPlannedUnits > 0 ? st.ConRationW[i] / st.ConPlannedUnits : double.NaN)));
         cols.Add(("realGdpPerYear", F(Calendar.PerMonthToPerYear(w.GdpPerMonth.Value))));
         cols.Add(("fxRate", F(w.FxRate))); cols.Add(("priceLevel", F(w.PriceLevel)));
         return cols;

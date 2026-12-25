@@ -1,0 +1,47 @@
+(2275) c353gg 事前登録：計器と道具の誤り 11 件の直し（恒等・世界の結果は変えない）
+基線 m2271（main の頭 69eecb81c）・枝 c353gg・key は恒等（z でも t でもない＝SimCore の計器と検証を変えるのでフルスイートを 1 回回す）
+⚠書いた順の断り：指示の〈最初のコミットは 0 の 330〉に従い、最初のコミットは ProduceAtClearingTests の Collection 付けにした。この事前登録は実装コミットの後に書いた（README §3-1 の〈最初のコミット〉からの外れ）。ただし [1][3] の予言は腕 Z の短い走りを見る前に決めた物で、結果の後で門と読み方は変えていない。
+
+[1] 恒等・予言 0
+  世界の結果（成績表・保存則・全ての国の状態）は 1 ビットも変わらない。変わるのは計器の表の中身と、検証（Metrics）・遊びの箱・道具の字だけ。
+  SimCore の本体（Instruments と Validation の外）は 1 行も変えていない（git diff --stat で確かめる）。
+  [CallerLineNumber] の鍵：Instruments.cs の行数は変えない（呼びの引数・本文は同じ行の中で替えた。注は行末）。
+
+[2] 消す物と残す物
+  消す：
+   ・WState.RfCumEduPrev（Instruments.cs:135 の欄）。読み手＝InstrumentsReform.cs:63・:66 だけ（git grep：SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・SaveGame・POB_COEF に他は無い。measurements/rf_20261018_prereg.txt は過去の事前登録の文）。
+   ・ident_check.py の run_ng（:970 以下）・--ng の引数・'ng' の欄・呼び（:1085）・使い方の行・ident.sh:28 の説明。読み手の grep：ident_check.py の中だけ。scripts/instruments/m1017〜m1675 の過去の波の identz*.sh が --ng を渡すが、どれも過去の波の台本（今の波の m2271/arm.sh は渡さない）＝再び回さない。
+   ・nation_s の列 constructionRationSteelMean・constructionRationCementMean・constructionRationLumberMean（建造物・機械の 2 枠で鋼＝セメント・機械＝製材だった重複の名）。読み手＝q286/an_q286.py:555・:566・:524 の見出し・InstrumentsTests.cs:2102 の列の一覧（同じコミットで直した）。measurements の過去の表は数えない。
+   ・dNormal（InstrumentsPop.cs の局所変数）は dNormalFamine へ改名（残す・平常＋飢え）。
+  残す：EconomyStep.cs の ConstructionFill の引数の形（rSteel・rMachine・rCement・rLumber・rLabor。rCement と rLumber は読まない）・NG_BASE（ident.cfg の基線の鍵＝stage.py が読む）。
+  足す：Metrics.MaxRegionDemand（Validation.cs）・Metrics.GoodSites（同）・Instruments.HeadQ／GameQ（InstrumentsIdn.cs）・WState.RfCumPrev（Instruments.cs:135＝RfCumEduPrev の代わりの計器の控え・州ごとの前の累計・シミュの状態ではない）。
+  （結果の後の直し：最初は InstrumentsReform.cs の ConditionalWeakTable RfCumPrevOf に置いたが、フルスイートで OpenStoresAreExactlyTheNamedOnes と ValueCountRatchetTests〔Instruments の .Value 376→377〕が赤になり、WState の欄へ移して .Value を使わない形にした＝計器の中の直しで本体は同じ。直しは 1 回）
+  他の線との重なり：ed（Model.cs・Simulation.cs・SaveGame.cs）・pw（World.cs）・cl（FiscalTables.cs）のファイルに触れていない。触った SimCore は Instruments/*.cs と Validation.cs だけ。Instruments.cs は他の線も自分の行だけ触れる（持ち主の重なりに数えない決まり）。
+
+[3] 足す試験と突然変異・件数の予言
+  足す試験（手の数・盤面は試験の中で置く）：
+   InstrumentsArmsTests.A3（B5：戦時＝MilitaryScale を平時の 3 倍に置いた盤で、wantQtyTotal＝Σ（重みの率×平時の規模）＋otherWantQty・WantQty は戦時のまま）
+   InstrumentFixes2275Tests.B65（貿易の在る 2 国で輸入と輸出の列が 0 でない行が各 5 行以上）
+   同 B66 の 2 本（途中で建国＋国の暦を 1 四半期ずらした盤で idn_s・facfloor2_s の番号が 5〜8 に各 4 行・fsx_s は q7 まで・pinit_s の新国の行は q4／助走の行は今のまま）
+   同 B67（nation_s の配給率の列が建造物・機械・労働の 3 つ）
+   同 B167（国営 3 棟が直しの途中で産出 0：builtUnits は変わらず builtIdleUnits が 3 増える）
+   同 B186（州を割譲した期に教育の買いが負にも跳ねにもならない・300 万の増えは拾う）
+   同 B202（飢えの死を注入した行で cdrNormalPerMille＝平常の死÷（人口の月の和）×12×1000）
+   同 B144（首都の外だけに需要の在る財は数えず、どこにも無い財は数える）
+   同 B63（製法が 2 つの州で規模の和 5・作った量の和 26）
+   合計 10 本。Tests 4505→4515（Tests.Ui は 463 のまま）。TESTS_NONFULL 4968→4978（--tests-delta 10）。
+  突然変異（件ごとに直しを 1 つ戻す）：B5・B65・B66（idn の頭の置き換え）・B67・B167・B186・B202・B144（首都の 1 州だけ／全ての財を外す）・B63 の 10 変異で、それぞれ対応する 1 本が赤になる（結果は記録に書く）。
+  ソースを走査する番人：新しい走査の番人は足さない。既存の走査の番人（fixed28 scan）は緑のまま。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --tests-delta 10
+  --removed-cols nation_s:constructionRationSteelMean,nation_s:constructionRationCementMean,nation_s:constructionRationLumberMean
+  --grown-ok nation_s
+  --known-extra armsfill_s:rifleFillContribShare,armsfill_s:ammoFillContribShare,armsfill_s:artilleryFillContribShare,armsfill_s:horseFillContribShare,armsfill_s:otherWantQty,armsfill_s:otherFillContribQty,armsfill_s:wantQtyTotal,armsfill_s:fillContribQtyTotal,pxgoods_s:lastImportQty,pxgoods_s:lastExportQty,idn_s:quarter,facfloor2_s:quarter,fsx_s:time,pinit_s:time,pclamp_s:time,aib_s:builtUnits,aib_s:builtIdleUnits,aib_s:builtIdleGoods,reform_s:educationBuyPerMonth,pop_s:cdrNormalPerMille
+  --report-rows-ok 下流の無い財,ハーネス不合格を含む試合,ハーネス不合格
+  （列の名はソースの同じ関数から拾った：InstrumentsArms.cs の ArmsGoodCols／ArmsNationCols・Instruments.cs の pxgoods の見出し・InstrumentsAiBuild.cs の AibHeaderText・InstrumentsReform.cs の ReformHeaderText・InstrumentsPop.cs の PopHeader。pclamp_s の時刻の欄は稀な行＝短い走りに出ない）
+  変わる量の見込み（種 1・160 四半期の短い走りで測った。measurements/m2275_20261225/short_cmp.txt）：stock_s・fiscal_s は基準と全行一致（世界は同じ）。armsfill_s の違う行 583/1440（horseFillContribShare・wantQtyTotal・fillContribQtyTotal 583・ammoFillContribShare 220）・pxgoods_s 3822/18360（輸入 2953・輸出 2045）・aib_s 1212/3507（builtUnits 1212・builtIdleUnits と builtIdleGoods 396）・reform_s 49/3507・pop_s 1766/35256・nation_s は列の差し替えだけ（機械・労働の列は一致）・idn_s・facfloor2_s・fsx_s・pinit_s は短い走りでは 0 行（建国の行は稀）。
+  ⚠注視の表（mon）：an_mon.py が pxgoods_s の輸入の列を読む（:397）＝〈供給なし〉の件数が変わる見込み。ident_check.py の cmp_mon には宣言の口が無い＝腕 Z の〈注視の表〉の行は〈不一致〉で出る可能性がある。合流は変わった行が〈供給なし〉に係る行だけなのを読んで宣言された扱いにするか、MON を取り直す（この線は ident を回さない）。
+  ⚠成績表の〈下流の無い財〉の数とハーネス不合格の数は前の基線と直に比べられない（首都の 1 州→全ての州。値段の中間帯と境の 0.5 は同じ）。記録に 1 行書く。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）

@@ -43,6 +43,11 @@ src_manifest() {
 }
 if [ "${1:-}" = "--src-manifest" ]; then src_manifest "${2:-$SRC_DIR}"; exit $?; fi
 OUT="${1:?出力パスを指定してください}"; shift
+# 計器を出すのに国の指定が空なら、ビルドの前に止める（batch.sh の run と同じ決まり。挙げた国の表が黙って空になり、走りが無駄になる）。国なしで回すなら INS_NO_NATIONS=1。
+INS_NATIONS="${POB_INSTRUMENTS_NATIONS:-}"
+if [ -n "${POB_INSTRUMENTS:-}" ] && [ -z "${INS_NATIONS//[ ,]/}" ] && [ "${INS_NO_NATIONS:-}" != "1" ]; then
+  echo "!! POB_INSTRUMENTS が在り POB_INSTRUMENTS_NATIONS が空＝止める（挙げた国の表が出ない。国なしで回すなら INS_NO_NATIONS=1）" >&2; exit 2
+fi
 # ★2026-09-30（高速化の段 S4）：探索の腕は5種・採否を決める1本は10種。selfplay-batch の種の数は Runner の引数か SEEDS（既定10）で渡す
 #   （旧＝種の数を書かないと Runner の既定の30種）。⚠ 引数と SEEDS が食い違えば止める＝10種と5種の帯を取り違えない。
 #   種の数は報告の名乗り行（先頭行の seeds 1..N・史実忠実度の「完走N試合」）とマニフェストの RUN 行に出る。
@@ -264,6 +269,8 @@ export POB_SOURCE_HASH="$HASH"
 # ★2026-09-30（作者裁定「計算量の予算」）：selfplay-batch は計算量の測り（1試合あたりの CPU 秒・全長の件数の1試合の平均・推定の計算量・覆う割合・
 #   予算の上限と目標・「予算の内／超過」の1行）を帯の報告とは**別のファイル** <出力>.cost へ書く（報告は恒等の検証で全行バイト一致を見る＝揺れる値を入れない）。
 if [ "${1:-}" = "selfplay-batch" ]; then export POB_COST_OUT="$OUT.cost"; rm -f "$POB_COST_OUT"; fi
+# (2275) B68 5 種の報告も走る前に消す（前の回の報告・.cost・.manifest・.fidelity-baseline.tsv に今回の木の指紋を付けない・Runner が書かなかった時に〈在るか〉だけで通さない）
+[ -n "${POB_FIRST5_OUT:-}" ] && rm -f "$POB_FIRST5_OUT" "$POB_FIRST5_OUT.cost" "$POB_FIRST5_OUT.manifest" "$POB_FIRST5_OUT.fidelity-baseline.tsv"
 "$DOTNET" "$SNAP/PriceOfBread.Runner/bin/Release/net10.0/PriceOfBread.Runner.dll" "$@" > "$OUT" 2>&1
 RC=$?
 # ★2026-10-17（開発の高速化）：POB_FIRST5_OUT＝同じ10種の走りの先頭5試合（seeds 1..5）の報告（Runner が書く・selfplay-batch 5 と同じ報告）。マニフェストも同じ木の物を写す。

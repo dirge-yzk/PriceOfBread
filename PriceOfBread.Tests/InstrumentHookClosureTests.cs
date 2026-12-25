@@ -72,11 +72,11 @@ public class InstrumentHookClosureTests
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var baseFields = FieldCounts(); var baseKeys = CwtKeys();
         var sim = Make(RunSeed);
-        prep?.Invoke(sim);
         try
         {
             Instruments.Phase(sim, 1789UL, "open");
             sim.StartWarmup();
+            prep?.Invoke(sim);   // (2273) 盤面は助走の後に置く＝助走の四半期ごとの RebaseOpeningFiscal が、国債のある国のクーポンを市場の金利へ置き直すため
             Instruments.Phase(sim, 1789UL, "warm");
             for (int q = 0; q < Quarters; q++)
             {
@@ -115,7 +115,7 @@ public class InstrumentHookClosureTests
 
     private static readonly Lazy<RunOut> Full = new(() => Run(null));
 
-    /// <summary>(1673) 0 の㊻：滞納が必ず出る盤面＝利払いの上限（MaxInterestShareOfRevenue）を各国の係数へ直に 0 にし（借入の上限の内の月が無い）、既往債の平均クーポンを 300％/年に差す（利払い＞歳入＝払いの率＜1）＝不履行の導火線の述語が真になる月ができる。
+    /// <summary>(1673) 0 の㊻：滞納が必ず出る盤面＝利払いの上限（MaxInterestShareOfRevenue）を各国の係数へ直に 0 にし（借入の上限の内の月が無い）、既往債の平均クーポンを 300％/年に差す（利払い＞歳入＝払いの率＜1・助走の後に置く＝(2273)）＝不履行の導火線の述語が真になる月ができる。
     /// 既定の盤面は払いの率が 1 のまま（全ての国で r＝1・利払いは歳入の 3 割以下）＝上限の係数だけでは滞納が出ない（プローブで確かめた）。
     /// 種は RunSeed に固定（この盤面の既定の上限 0.67 では種 1791〜1796 のどれでも滞納が出ない＝measurements/m1668_20261206/seed_probe.txt）。</summary>
     private static void ArrearsBoard(MultiNationSim sim)
@@ -296,7 +296,8 @@ public class InstrumentHookClosureTests
     /// <summary>(1322) 置き場を数える：nation_s だけを選ぶ走りでも溜まる置き場は、名簿（OpenStores＝入口を閉じていない置き場）か ClosedAccs に入っていなければ赤。
     /// 新しい置き場が閉じられないまま足されたら赤＝閉じる（ClosedAccs へ）か、閉じない理由を書いて名簿へ足す（走る試験の順で現れる置き場もあるため、名簿の物が現れないことは赤にしない）。</summary>
     // (2193) c337we RationRows（侵略の糧食・入口は Instruments.On だけで閉じていない）と SpWorlds（stproc_s の国家の購入・同じ）を名簿へ足した：開幕から陸の余りの門で侵略と戦時の購入がこの走りの短い期間に起き、置き場に入った（入口は元から開いている＝旧の軌道で起きなかっただけ・★(764) 軌道の件数の写し）
-    private static readonly string[] OpenStores = ["RationRows", "SpWorlds", "ConAccs", "Dips", "Flows", "InheritBorns", "InheritOwnStarts", "InheritRegs", "InheritSinks", "MerchBufs", "MerchSinks", "MerchSteps", "MonSinks", "MonWs", "PopOwner", "PortAccs", "RailAccs", "TgtMonth", "Sinks", "StartGates", "States", "TrAccs", "UrxPpStates", "UrxRtStates", "UrxStates", "WarPushes", "AreaCache", "_monLawNames"];   // (1881) c260tt TgtMonth を足した（RailAccs と同じ月の輸送の段の頭で溜まる＝trnation_s の targetMonthMinMaxShare）。(1329) 今ある 25 の置き場（(1322) の 44 から CpStates・CmStates・BxNats・BxRegs・CkSinks・CkWorlds・CrownPrevs・CrownSinks・CrownSrcs・FdDiags・HabitlgSinks の 11 本を閉じた）＝入口を閉じていない置き場の名簿。新しい置き場が足されると赤・閉じたら名簿から外す。
+    // (2276) 合流が InheritAccs（州の移りの前に国営の注文を控える・Territory.TransferRegion から・入口は Instruments.On だけで閉じていない＝同じ入口の InheritRegs は元から名簿）を名簿へ足した：助走の天候の線と受けた教育の線を合わせた軌道で、この走りの短い期間に州の移りが起きて置き場に入った（どちらの線だけの木でも起きない・計器と Territory.cs の字は着手前と同じ・★(764) 軌道の件数の写し・(2193) と同じ扱い）。表ごとの門で閉じる直しは起票する
+    private static readonly string[] OpenStores = ["RationRows", "SpWorlds", "InheritAccs", "ConAccs", "Dips", "Flows", "InheritBorns", "InheritOwnStarts", "InheritRegs", "InheritSinks", "MerchBufs", "MerchSinks", "MerchSteps", "MonSinks", "MonWs", "PopOwner", "PortAccs", "RailAccs", "TgtMonth", "Sinks", "StartGates", "States", "TrAccs", "UrxPpStates", "UrxRtStates", "UrxStates", "WarPushes", "AreaCache", "_monLawNames"];   // (1881) c260tt TgtMonth を足した（RailAccs と同じ月の輸送の段の頭で溜まる＝trnation_s の targetMonthMinMaxShare）。(1329) 今ある 25 の置き場（(1322) の 44 から CpStates・CmStates・BxNats・BxRegs・CkSinks・CkWorlds・CrownPrevs・CrownSinks・CrownSrcs・FdDiags・HabitlgSinks の 11 本を閉じた）＝入口を閉じていない置き場の名簿。新しい置き場が足されると赤・閉じたら名簿から外す。
     // 閉じていない理由（1 行）：Sinks・States・PopOwner・Flows・StartGates・Dips・ConAccs・PortAccs・RailAccs・TgtMonth・TrAccs＝nation_s ほか全ての表が共有する土台の置き場（閉じる＝計器の土台の作り直し）／Inherit*・Merch*・Mon*・Urx*・WarPushes＝表ごとの入口の門（Tg）がまだ無い（00一覧 0 の① に残す）／AreaCache・_monLawNames＝この走りでは現れない（走る試験の順で現れる）
 
     [Fact]

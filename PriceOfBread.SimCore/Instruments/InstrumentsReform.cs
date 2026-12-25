@@ -51,19 +51,21 @@ public static partial class Instruments
     static void ReformFold(Sink sk, ulong seed, World w, WState st, int q, bool picked, bool yearEnd)
     {
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;   // 書かない四半期は積み上げたまま（次に書く行が前の行からの和を持つ）
-        double cum = 0, fundNum = 0, popSum = 0, litNum = 0, litDen = 0;
+        double cumDelta = 0, fundNum = 0, popSum = 0, litNum = 0, litDen = 0;
+        var cumPrev = st.RfCumPrev;   // (2275) B186 計器の控え（WState の欄・シミュの状態ではない）＝州ごとに前の累計を控える＝州の移りで国の累計が上下しても差は跳ねない（今期に入った州は前を持たない＝差に入れない）
         foreach (var r in w.Regions)
         {
-            cum += r.CumEducationCost;
+            if (cumPrev.TryGetValue(r, out double cp)) cumDelta += r.CumEducationCost - cp;
             double pop = r.SumPopulation();
             if (pop > 0) { fundNum += pop * r.CompulsoryEduFunding; popSum += pop; }
             foreach (var p in r.Pops) { if (p.IsSoldier) continue; litNum += p.Size * p.Literacy; litDen += p.Size; }
         }
         int since = st.RfPrevQ < 0 ? 1 : Math.Max(1, q - st.RfPrevQ);   // 前の行からの四半期数（挙げた国は 1・他は 4）
-        double buy = double.IsNaN(st.RfCumEduPrev) ? 0 : (cum - st.RfCumEduPrev) / (3.0 * since);
+        cumPrev.Clear(); foreach (var r in w.Regions) cumPrev[r] = r.CumEducationCost;
+        double buy = cumDelta / (3.0 * since);
         int wallLaw = st.RfWallLaw, wallSlider = st.RfWallSlider, blkLaw = st.RfBlkLaw, blkSlider = st.RfBlkSlider, blkFrozen = st.RfBlkFrozen, blkLegit = st.RfBlkLegit; double wallShareMax = st.RfWallShareMax; double wallCost = st.RfWallCost; string wallAxes = st.RfWallAxes.Length > 0 ? st.RfWallAxes : "-";
         double spApplied = st.RfSpendApplied, spLegitOnly = st.RfSpendLegitOnly, spShareMax = st.RfSpendShareMax, spConcede = st.RfConcede;
-        st.RfCumEduPrev = cum; st.RfPrevQ = q; st.RfWallLaw = 0; st.RfWallSlider = 0; st.RfWallCost = 0; st.RfBlkLaw = 0; st.RfBlkSlider = 0; st.RfBlkFrozen = 0; st.RfBlkLegit = 0; st.RfWallShareMax = 0; st.RfWallAxes = "";
+        st.RfPrevQ = q; st.RfWallLaw = 0; st.RfWallSlider = 0; st.RfWallCost = 0; st.RfBlkLaw = 0; st.RfBlkSlider = 0; st.RfBlkFrozen = 0; st.RfBlkLegit = 0; st.RfWallShareMax = 0; st.RfWallAxes = "";
         st.RfSpendApplied = 0; st.RfSpendLegitOnly = 0; st.RfSpendShareMax = 0; st.RfConcede = 0;
         var c = w.Coef;
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);

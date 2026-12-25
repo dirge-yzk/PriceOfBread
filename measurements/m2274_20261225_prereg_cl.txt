@@ -1,0 +1,37 @@
+波353 c353cl (2274) 社会保障と年金の請求の人数と段の写しを 1 本にし、予算表と法の一覧が本体と同じ関数を読む  事前登録  〈AI の推奨・確認待ち〉
+載せ直しの線（src＝gd/claims 頭 7801e0544・fx/report と fx/realpay は main に在る＝この線の分は git diff cb4554bed 7801e0544 の 6 ファイル）。
+名乗り：挙動を直す線（画面の不具合の直し）。本体（SimCore の世界）の結果は変えない見込み＝恒等の確かめは合流の腕 Z。
+
+[1] 恒等・予言 0
+ 本体：Fiscal.Step の福祉・年金の請求の数と足す順は同じ。福祉の人数は州の順→層の順で !Closed && !IsModernElite の Size の和（旧は TaxScan.Pops＝同じ州の順→層の順の一覧の和）。
+   年金の人数は州の順→層の順で Size×AgeShare(60,∞) の和（旧は Step の環の oldSize＝同じ順）。BenefitClaim の式 perHead*CostPriceLevel*level*heads は同じ形。
+   年金の段は旧 pensionLevel=1.0（法が年金の時だけ）・新は PensionClaim の中で法が年金でなければ 0・年金なら 1.0。受け手の一覧と重みを作る環は oldSize を足さなくなるだけ。
+ 変わる所（画面だけ＝不具合の直し・世界と計器の値は変わらない）：
+   ・予算表（FiscalTables.Budget）の福祉と年金：目標を本体と同じ丸め（Q5→四捨五入→0..3）で段にして両方へ渡す（旧は福祉に丸めない目標・年金に今の法の 0/1）。
+   ・法の一覧（LawCatalog）の社会保障の目標の段：目標×3 の四捨五入 → 制定と同じ SocialSecurityTargetLaw（Q5 を通す）。
+ 予言：腕 Z で世界と計器の差 0。画面は未確認（アプリは起動しない）。
+
+[2] 消す物と残す物（読み手 grep＝origin/main 69eecb81c の git grep。SimCore・Display・Runner・App・Tests・Tests.Ui・scripts・measurements・POB_COEF・SaveGame）
+ 消す：
+  ・Fiscal.WelfareClaim の引数 massSize（Fiscal.cs:436）・PensionClaim の引数 level と oldSize（:440）＝呼び手は Fiscal.cs:206・:229 と FiscalTables.cs:107・:109 の 4 か所だけ（試験・App・Runner・scripts に呼びなし）。
+  ・Fiscal.Step のローカル massSize（:204-205）・pensionLevel（:210）・oldSize（:215-226）
+  ・FiscalTables.Budget のローカル massSize・oldSize とその走査・penLevel（:107-109 周辺）
+  ・LawCatalog.cs:101 の旧の丸め（Math.Clamp((int)Math.Round(target*3),0,3)）
+ 残す（足す）：Fiscal.OnWelfare・PensionerShare（私的・配り先と請求の人数が同じ 1 本）・Government.SocialSecurityTargetLaw（internal・制定・法の一覧・予算表の 3 者が読む）。
+ 他の線との重なり：FiscalTables.cs の admin と mil の行は触れない（c353gg・c353pw・c353ed の持ち物と重ならない見込み）。Government.cs は 1 行（PolicyAxis.SocialSecurity の読み）だけ。
+ 読む行を合わせる試験：FiscalClaimSingleSourceTests（main の試験と枝の試験の両方を残す）。
+
+[3] 足す試験と突然変異（枝の試験 T3・T4 を main の試験の隣へ残す）
+ T3 福祉と年金の費用の係数を読む所は本体・画面・道具の全体で 1 か所ずつ（ソースを走査する番人・予言 件数 1・1・1）
+ T4 予算表の社会保障と年金は今の法でなく目標の段に従う（5 目標×今の法 2 通り・期待は手で書く・その段が立った国で本体の請求とも同じ）
+ 追加の試験（この線で書く）：①年金の受け手＝請求の人数の手の数（盤に 60 歳以上の層を置き、請求＝係数×物価×手で数えた人数）②目標が年金の段の盤で画面の年金が 0 でない③法の一覧の段＝制定の段（Q5 が効く目標 0.48 で 2）。
+ 突然変異（各 1 回・赤を見る）：①LawCatalog を旧の丸めへ→段の間の盤（0.48）で赤 ②Budget の年金へ旧の penLevel（今の法の 0/1）を渡す→赤 ③年金の受け手を 65 歳以上へ→請求の手の数の試験が赤 ④PensionClaim の法の条件を外す→赤。緑なら試験を足す。
+ 着手前の木（origin/main）で赤・線の木で緑を 1 回ずつ見る。
+
+[4] 合流の腕 Z に渡す宣言
+ fiscal_s と flow_s の呼んだ行の鍵（Fiscal.cs の行がずれる・[CallerLineNumber]）。ident.sh の旗の字は合流が決める＝この線は旗の字を試さない（線は ident を回さない）。世界と計器の値の差は 0 の予言。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。画面の値は変わる（不具合の直し）＝〈画面は未確認〉。
+ 門：狙いの量＝上の 3 つの試験（番人と段の写し）が緑・突然変異 4 つが赤。世界の数の門は置かない。
+ 入れない物：行政費の式を 1 本にする件・予算表の関税と輸出補助が外国の持つ港の分を引かない件（0 の 336）・福祉の予算（arms12/tight）・政治の画面の王権の圧力（i-screen2）。
+ フルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。

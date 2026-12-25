@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 
 public static class SaveGame
 {
-    private const string Magic = "POBSIM2";
+    private const string Magic = "POBSIM3";
 
     public static void Save(MultiNationSim sim, Stream stream)
     {

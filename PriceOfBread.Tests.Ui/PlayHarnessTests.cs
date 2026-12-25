@@ -66,18 +66,18 @@ public class PlayHarnessTests
     {
         var (sim, w, me, caller, enemy) = Board();
         Assert.StartsWith("⚠参戦要請の待ちが無い", PlayHarness.RunVerb(w, "!callarms 受ける"));
-        me.PendingCallToArms = (caller, enemy);
+        me.PendingCallsToArms = [(caller, enemy, 0)];
         Assert.StartsWith("⚠`!callarms", PlayHarness.RunVerb(w, "!callarms 保留"));
-        Assert.NotNull(me.PendingCallToArms);
+        Assert.NotNull(me.PendingCallsToArms);
         string refuse = PlayHarness.RunVerb(w, "!callarms 断る");
-        Assert.Null(me.PendingCallToArms);
+        Assert.Null(me.PendingCallsToArms);
         Assert.False(sim.Diplomacy.IsAtWar(me, enemy));
         Assert.Contains("断った", refuse);
 
         var (sim2, w2, me2, caller2, enemy2) = Board();
-        me2.PendingCallToArms = (caller2, enemy2);
+        me2.PendingCallsToArms = [(caller2, enemy2, 0)];
         string join = PlayHarness.RunVerb(w2, "!callarms 受ける");
-        Assert.Null(me2.PendingCallToArms);
+        Assert.Null(me2.PendingCallsToArms);
         Assert.True(sim2.Diplomacy.IsAtWar(me2, enemy2));
         Assert.Contains("受けた", join);
     }
@@ -244,6 +244,24 @@ public class PlayHarnessTests
         Assert.False(sim.Diplomacy.IsAtWar(me, target) || sim.Diplomacy.IsDependentOf(me, target));
     }
 
+    [Fact]
+    public void 参戦要請が重なれば全てを出し_答えは来た順に_全ての指定なら両方に答える()
+    {
+        var (sim, w, me, caller, enemy) = Board();
+        me.PendingCallsToArms = [(caller, enemy, 0), (enemy, caller, 0)];
+        Assert.Equal(2, PlayHarness.PendingItems(w, me).Count(p => p.Kind == PlayHarness.PlayWait.CallToArms));
+        var facts = new System.Text.StringBuilder();
+        PlayFacts.AppendPendingFacts(facts, w, me);
+        Assert.Contains($"参戦要請 {caller.Name}→{enemy.Name}", facts.ToString()); Assert.Contains($"参戦要請 {enemy.Name}→{caller.Name}", facts.ToString());
+        Assert.Contains($"参戦要請 {caller.Name}→{enemy.Name}: 断った", PlayHarness.RunVerb(w, "!callarms 断る"));
+        Assert.True(me.PendingCallsToArms is [var left] && left.Caller == enemy);
+        me.PendingCallsToArms = [(caller, enemy, 0), (enemy, caller, 0)];
+        int answered = 0;
+        PlayHarness.StepUntilWait(sim, 0, 0, null, null, world => { answered++; return PlayHarness.RunVerb(world, "!callarms 断る"); });
+        Assert.Equal(2, answered);
+        Assert.Null(me.PendingCallsToArms);
+    }
+
     // ===== 待っている問いかけの 1 行 =====
 
     [Fact]
@@ -254,7 +272,7 @@ public class PlayHarnessTests
         Assert.Contains("待っている問いかけ： なし", none);
         Assert.Contains("!ultimatum", none); Assert.Contains("!callarms", none); Assert.Contains("!election", none); Assert.Contains("!target", none);   // 使える動詞は常に出す
         me.PendingWar = foe;
-        me.PendingCallToArms = (foe, third);
+        me.PendingCallsToArms = [(foe, third, 0)];
         w.PendingElection = new ElectionEvent { AgendaIdeologies = [0, 1], AgendaAxes = [PolicyAxis.Suffrage, PolicyAxis.Censorship], AgendaIncrease = [true, true], AgendaLabels = ["自由主義：参政権", "保守主義：報道"] };
         string all = PlayHarness.PromptsLine(w, me);
         Assert.DoesNotContain("待っている問いかけ： なし", all);
@@ -516,13 +534,13 @@ public class PlayHarnessTests
     public void 待ちの問いかけの行は古い待ちを本体の状態から添える()
     {
         var (sim, w, me, foe, third) = Board();
-        me.PendingCallToArms = (foe, third);
+        me.PendingCallsToArms = [(foe, third, 0)];
         Assert.Contains("その戦争は既に終わっている＝古い待ち", PlayHarness.PromptsLine(w, me));   // 交戦していない相手への参戦要請
         sim.Diplomacy.Wars.Add(new War { A = foe, B = third });   // 交戦中にする（IsAtWar は戦争の一覧を読む）
         Assert.True(sim.Diplomacy.IsAtWar(foe, third), "前提が崩れた：戦争の一覧に足しても交戦にならない");
-        me.PendingCallToArms = (foe, third);
+        me.PendingCallsToArms = [(foe, third, 0)];
         Assert.Contains("その戦争は続いている", PlayHarness.PromptsLine(w, me));
-        me.PendingCallToArms = null; me.PendingWar = foe;
+        me.PendingCallsToArms = null; me.PendingWar = foe;
         double tn = sim.Diplomacy.Tension(me, foe);
         Assert.True(tn < w.Coef.WarDeclareTension, "前提が崩れた：開幕の緊張が開戦の水準を下回っていない");
         string line = PlayHarness.PromptsLine(w, me);
@@ -590,9 +608,9 @@ public class PlayHarnessTests
         var (s1, led1) = PlayHarness.StepUntilWait(sim, 0, 3);
         Assert.Equal(0, s1); Assert.Null(led1); Assert.Equal(q0, QuarterIndex(w));
         me.PendingWar = null;
-        me.PendingCallToArms = (foe, third);
+        me.PendingCallsToArms = [(foe, third, 0)];
         Assert.Equal(0, PlayHarness.StepUntilWait(sim, 0, 3).Stepped); Assert.Equal(q0, QuarterIndex(w));
-        me.PendingCallToArms = null;
+        me.PendingCallsToArms = null;
         w.PendingElection = new ElectionEvent { AgendaIdeologies = [0, 1], AgendaAxes = [PolicyAxis.Suffrage, PolicyAxis.Censorship], AgendaIncrease = [true, true], AgendaLabels = ["自由主義：参政権", "保守主義：報道"] };
         Assert.Equal(0, PlayHarness.StepUntilWait(sim, 0, 3).Stepped); Assert.Equal(q0, QuarterIndex(w));
         w.PendingElection = null;
@@ -625,7 +643,7 @@ public class PlayHarnessTests
         var none = new System.Text.StringBuilder();
         PlayHarness.AppendStopNote(none, w, me, requested: 3, stepped: 3);
         Assert.Equal("", none.ToString());
-        me.PendingWar = foe; me.PendingCallToArms = (foe, third);
+        me.PendingWar = foe; me.PendingCallsToArms = [(foe, third, 0)];
         var stopped = new System.Text.StringBuilder();
         PlayHarness.AppendStopNote(stopped, w, me, requested: 3, stepped: 1);
         string t = stopped.ToString();
@@ -784,16 +802,16 @@ public class PlayHarnessTests
         var dip = sim.Diplomacy;
         dip.EndedWars.Add(new EndedWarRecord { AId = me.Id, BId = foe.Id, Score = 0.9, Verdict = WarVerdict.AWon, Months = 5, EndYear = 1790, DeadA = 1, DeadB = 2 });   // 期間の前＝出さない
         var p = new PlayHarness.PlayPeriod(); p.Begin(w);
-        dip.EndedWars.Add(new EndedWarRecord { AId = me.Id, BId = foe.Id, Score = 0.8, Verdict = WarVerdict.AWon, Months = 14, EndYear = 1799, DeadA = 1200, DeadB = 3400 });     // 自国が A・勝ち
-        dip.EndedWars.Add(new EndedWarRecord { AId = third.Id, BId = me.Id, Score = 0.9, Verdict = WarVerdict.AWon, Months = 30, EndYear = 1801, DeadA = 500, DeadB = 700 });      // 自国が B・A の大勝＝負け
+        dip.EndedWars.Add(new EndedWarRecord { AId = me.Id, BId = foe.Id, Score = 0.8, Verdict = WarVerdict.AWon, Months = 14, EndYear = 1799, DeadA = 1.2, DeadB = 3.4 });     // 自国が A・勝ち
+        dip.EndedWars.Add(new EndedWarRecord { AId = third.Id, BId = me.Id, Score = 0.9, Verdict = WarVerdict.AWon, Months = 30, EndYear = 1801, DeadA = 0.5, DeadB = 0.7 });      // 自国が B・A の大勝＝負け
         dip.EndedWars.Add(new EndedWarRecord { AId = me.Id, BId = third.Id, Score = 0.1, Verdict = WarVerdict.Blank, Months = 3, EndYear = 1802, DeadA = 10, DeadB = 20 });         // 白紙の線（0.25）未満＝判定は白紙（★(456) 記録の判定を読む）
         dip.EndedWars.Add(new EndedWarRecord { AId = foe.Id, BId = third.Id, Score = 0.7, Verdict = WarVerdict.AWon, Months = 9, EndYear = 1803, DeadA = 9, DeadB = 9 });          // 他国どうし＝出さない
         var sb = new System.Text.StringBuilder();
         PlayHarness.WriteReport(sb, sim, 0, new System.Collections.Generic.List<string>(), 0, null, p);
         string r = sb.ToString();
         Assert.Contains("期間中に終わった戦争 3 件", r);
-        Assert.Contains($"  {foe.Name}と 1798年ごろ〜1799年（14か月）　勝利（自国側の戦勝点 +0.80）　戦死 自国 1,200・相手 3,400", r);        // 1799 − 14÷12(=1)＝1798
-        Assert.Contains($"  {third.Name}と 1799年ごろ〜1801年（30か月）　敗北（自国側の戦勝点 -0.90）　戦死 自国 700・相手 500", r);          // 自国が B＝戦死の取り方が逆
+        Assert.Contains($"  {foe.Name}と 1798年ごろ〜1799年（14か月）　勝利（自国側の戦勝点 +0.80）　戦死 自国 1,200人・相手 3,400人", r);   // 記録は千人の単位・文は人の数。        // 1799 − 14÷12(=1)＝1798
+        Assert.Contains($"  {third.Name}と 1799年ごろ〜1801年（30か月）　敗北（自国側の戦勝点 -0.90）　戦死 自国 700人・相手 500人", r);          // 自国が B＝戦死の取り方が逆
         Assert.Contains("白紙講和（自国側の戦勝点 +0.10）", r);
         Assert.DoesNotContain("1790年", r);
         Assert.DoesNotContain("1803年", r);
@@ -948,7 +966,7 @@ public class PlayHarnessTests
         var sb0 = new System.Text.StringBuilder();
         PlayFacts.AppendPendingFacts(sb0, w, me);
         Assert.Equal("", sb0.ToString());
-        me.PendingWar = foe; me.PendingCallToArms = (foe, third);
+        me.PendingWar = foe; me.PendingCallsToArms = [(foe, third, 0)];
         var sb = new System.Text.StringBuilder();
         PlayFacts.AppendPendingFacts(sb, w, me);
         string t = sb.ToString();
@@ -965,23 +983,38 @@ public class PlayHarnessTests
     public void answer動詞は1行で全ての待ちに答える_書式の誤りは待ちを残す()
     {
         var (sim, w, me, foe, third) = Board();
-        me.PendingWar = foe; me.PendingCallToArms = (foe, third);
+        me.PendingWar = foe; me.PendingCallsToArms = [(foe, third, 0)];
         Assert.StartsWith("⚠答えられる待ちの種類が読めない", PlayHarness.RunVerb(w, "!answer 保留=1"));
         Assert.StartsWith("⚠書式", PlayHarness.RunVerb(w, "!answer"));
         Assert.StartsWith("⚠書式", PlayHarness.RunVerb(w, "!answer 最後通牒"));
-        Assert.NotNull(me.PendingWar); Assert.NotNull(me.PendingCallToArms);
+        Assert.NotNull(me.PendingWar); Assert.NotNull(me.PendingCallsToArms);
         double leg0 = w.Legitimacy;
         string r = PlayHarness.RunVerb(w, "!answer 最後通牒=受諾 参戦要請=断る");
-        Assert.Null(me.PendingWar); Assert.Null(me.PendingCallToArms);
+        Assert.Null(me.PendingWar); Assert.Null(me.PendingCallsToArms);
         Assert.False(sim.Diplomacy.IsAtWar(me, foe)); Assert.False(sim.Diplomacy.IsAtWar(me, third));
         Assert.Equal(leg0, w.Legitimacy);   // (2174) 名簿 86：受諾は正統性を動かさない（旧＝下がることを見た）
         Assert.Contains("受け入れた", r); Assert.Contains("断った", r);
         // 書かなかった種類には触れない・開戦の総動員は `:` で渡す
         var (sim2, w2, me2, foe2, third2) = Board();
-        me2.PendingWar = foe2; me2.PendingCallToArms = (foe2, third2);
+        me2.PendingWar = foe2; me2.PendingCallsToArms = [(foe2, third2, 0)];
         PlayHarness.RunVerb(w2, "!answer 最後通牒=開戦:総動員");
-        Assert.Null(me2.PendingWar); Assert.NotNull(me2.PendingCallToArms);
+        Assert.Null(me2.PendingWar); Assert.NotNull(me2.PendingCallsToArms);
         Assert.True(sim2.Diplomacy.IsAtWar(me2, foe2)); Assert.True(w2.Mobilized);
+    }
+
+    [Fact]
+    public void answer動詞は重なった参戦要請の全てに同じ答えを当てる()
+    {
+        var (sim, w, me, foe, third) = Board();
+        me.PendingCallsToArms = [(foe, third, 0), (third, foe, 0)];
+        string r = PlayHarness.RunVerb(w, "!answer 参戦要請=断る");
+        Assert.Null(me.PendingCallsToArms);
+        Assert.Equal(2, r.Split("断った").Length - 1);
+        me.PendingCallsToArms = [(foe, third, 0), (third, foe, 0)];
+        Assert.Single(PlayHarness.RunVerb(w, "!answer 参戦要請=保留").Split(" ／ "));   // 読めない答えは 1 度だけ断る
+        Assert.Equal(2, me.PendingCallsToArms!.Count);
+        PlayHarness.RunVerb(w, "!callarms 断る");
+        Assert.Single(me.PendingCallsToArms!);   // 単独の動詞は先頭の 1 件だけ
     }
 
     /// <summary>`!callarms 断る 全て`：進める途中で立つ参戦要請の全てへ同じ答えを置く＝毎回止まらず、要請は断られ、交戦に入らない。答えは再生用の生の記録に四半期スタンプつきで残る。指定が無ければ最初の要請で 0 四半期のまま止まる。</summary>
@@ -989,7 +1022,7 @@ public class PlayHarnessTests
     public void callarms全ては進める間に立つ参戦要請へ同じ答えを置く()
     {
         var (sim, w, me, caller, enemy) = Board();
-        me.PendingCallToArms = (caller, enemy);
+        me.PendingCallsToArms = [(caller, enemy, 0)];
         Assert.Equal(0, PlayHarness.StepUntilWait(sim, 0, 4).Stepped);   // 指定なし＝待ちが立っていると進めない
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_rpt_" + Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(dir);
@@ -1000,12 +1033,12 @@ public class PlayHarnessTests
             int arms = 0;
             void Calm() { sim.Diplomacy.SeedTension(me, caller, 0); sim.Diplomacy.SeedTension(me, enemy, 0); sim.Diplomacy.SeedTension(caller, enemy, 0); }   // (2193) ㊴ 軌道に依る前提：4 四半期の間に緊張の開戦で me が交戦に入らない盤面を試験の中で置く（陸の余りの門で開幕から軌道が変わり、緊張の戦争で敵と交戦に入った）
             Calm();
-            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallToArms = (caller, enemy); arms++; Calm(); }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
+            var (stepped, _) = PlayHarness.StepUntilWait(sim, 0, 4, null, n => { me.PendingCallsToArms = [(caller, enemy, 0)]; arms++; Calm(); }, answer);   // ★(609) 合流：最後の 1 四半期の後にも立てる＝ループの後の答えも番人の射程へ（反証役 rpt〔v〕低 #4）
             Assert.Equal(4, stepped);
             Assert.Equal(4, arms);
             Assert.Equal(5, applied.Count);   // 最初の 1 件＋途中で立てた 3 件＋最後の 1 四半期の後に立てた 1 件
             Assert.All(applied, a => Assert.Contains("断った", a));
-            Assert.Null(me.PendingCallToArms);
+            Assert.Null(me.PendingCallsToArms);
             Assert.False(sim.Diplomacy.IsAtWar(me, enemy));
             string raw = System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "decision.raw.txt"));
             Assert.Equal(5, raw.Split('\n').Count(l => l == "!callarms 断る"));
@@ -1129,5 +1162,21 @@ public class PlayHarnessTests
             expect += spec.Cost / 4;
         }
         Assert.Contains($"建設中 2 件・残りの費用 {expect:N0}", PlayFacts.ConstructionNote(w));
+    }
+
+    [Fact]
+    public void 統一戦争_予定を置き歩で宣戦する_もう一度で取り消し()
+    {
+        var (sim, rhine, c, sorted) = UnificationWarOutlookTests.Board(100.0, 1.0);
+        var w = rhine.Nation!; var t = sorted[0];
+        rhine.IsPlayer = true;
+        Assert.Contains("次の四半期の歩で宣戦", PlayHarness.RunVerb(w, $"!unify {t.Name}"));
+        Assert.False(sim.Diplomacy.IsAtWar(rhine, t));
+        Assert.Contains("予定を取り消した", PlayHarness.RunVerb(w, $"!unify {t.Name}"));
+        Assert.Null(rhine.PendingInvade);
+        PlayHarness.RunVerb(w, $"!unify {t.Name}");
+        sim.Diplomacy.TryUnificationWars(c);
+        Assert.True(sim.Diplomacy.IsAtWar(rhine, t));
+        Assert.StartsWith("⚠統一戦争", PlayHarness.RunVerb(w, $"!unify {t.Name}"));   // 交戦中は置けない
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
@@ -179,5 +180,111 @@ public class SubsidyMarkupTests
         double rEdu = Make(false), rSub = Make(true);
         Assert.True(rEdu > 0 && rEdu < 1, $"前提：r＜1（{rEdu:R}）");
         Assert.True(System.Math.Abs(rSub - rEdu) <= 1e-12 * rEdu, $"補助の欄の r {rSub:R}・義務教育の欄の r {rEdu:R}（補助だけ r 済みで請求している）");
+    }
+
+    /// <summary>四半期の頭：入っている補助の率は今の値段と mc で置き直され、赤字が消えれば 0 で終わる（旧はプレイヤーが押した時の率のまま残った）。率 0 の作り手には入れない。</summary>
+    [Fact]
+    public void T8_入っている補助の率は四半期の頭に置き直され赤字が消えると0()
+    {
+        var (sim, p) = Board(19188);
+        var w = sim.World; var r = w.Region; var pr = r.Producers[p];
+        void Quarter() => typeof(Simulation).GetMethod("QuarterStart", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(sim, null);
+        double mc = Mc(pr, r, w);
+        Assert.True(mc > 0 && World.StateProfitShare(pr) < 1.0, $"前提：mc {mc:R}・民間の持分");
+        var other = r.Producers.First(s => LaborFactory(s) && s != pr && Mc(s, r, w) > 0 && s.GoodId != pr.GoodId);
+        r.Markets[other.GoodId].Price = 0.5 * Mc(other, r, w);   // 赤字だが補助を入れていない作り手
+        mc = Mc(pr, r, w);
+        pr.SubsidyRate = new Share(0.05);   // 押した時の低い率
+        r.Markets[pr.GoodId].Price = 0.25 * mc;
+        double mcNow = Mc(pr, r, w);
+        Quarter();
+        Assert.Equal(1.0 - 0.25 * mc / mcNow, pr.SubsidyRate.Value, 9);
+        Assert.True(pr.SubsidyRate.Value > 0.05);
+        Assert.Equal(0.0, other.SubsidyRate.Value);
+        r.Markets[pr.GoodId].Price = 2.0 * Mc(pr, r, w);   // 黒字
+        Quarter();
+        Assert.Equal(0.0, pr.SubsidyRate.Value);
+        r.Markets[pr.GoodId].Price = 0.25 * mc;            // 赤字へ戻っても自分では入らない
+        Quarter();
+        Assert.Equal(0.0, pr.SubsidyRate.Value);
+    }
+
+    /// <summary>複数の州を持つ国の盤と、2 つ以上の州に民間の工場がある財。率は全て 0 から始める。</summary>
+    private static (MultiNationSim Sim, World W, int Good, List<(int Ri, Producer P)> Sites) NationBoard(string? category = null)
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], seed: 1789);
+        var w = sim.Nations[0].World;
+        foreach (var r in w.Regions) foreach (var p in r.Producers) p.SubsidyRate = default;
+        foreach (var g in Catalog.Goods)
+        {
+            if (g.Tier == GoodTier.Service || (category is not null && Catalog.FactorySpec(g.Id).Category != category)) continue;
+            var sites = new List<(int, Producer)>();
+            for (int ri = 0; ri < w.Regions.Count; ri++)
+                if (World.FindFactory(w.Regions[ri], g.Id) is { } p && World.StateProfitShare(p) < 1.0 && Mc(p, w.Regions[ri], w) is > 1e-6 and < double.PositiveInfinity) sites.Add((ri, p));
+            if (sites.Count >= 2) return (sim, w, g.Id, sites);
+        }
+        throw new System.InvalidOperationException("対照：2 つの州に民間の工場がある財が無い");
+    }
+
+    private static void SetPrice(World w, int ri, int good, double ofMc)
+    {
+        var r = w.Regions[ri]; var p = World.FindFactory(r, good)!;
+        r.Markets[good].Price = ofMc * Mc(p, r, w);
+    }
+
+    /// <summary>置き直しの単位は釦と同じ〈国×財〉：1 つの州だけが黒字で 0 になっても、赤字へ戻れば率が戻る。全ての州が黒字なら終わる。入れていない財には入れない。</summary>
+    [Fact]
+    public void T9_片方の州が黒字で0になっても赤字へ戻れば率が戻り_全ての州が黒字なら終わる()
+    {
+        var (_, w, g, sites) = NationBoard();
+        var (ra, a) = sites[0]; var (rb, b) = sites[1];
+        void Price(double pa, double rest) { foreach (var (ri, _) in sites) SetPrice(w, ri, g, ri == ra ? pa : rest); }
+        Price(0.5, 0.5);
+        w.RefreshSubsidies();
+        Assert.All(sites, s => Assert.Equal(0.0, s.P.SubsidyRate.Value));   // 入れていなければ何も起きない
+        w.SetSubsidyNation(g, true);
+        Assert.True(a.SubsidyRate.Value > 0.1 && b.SubsidyRate.Value > 0.1);
+        Price(3.0, 0.5); w.RefreshSubsidies();
+        Assert.Equal(0.0, a.SubsidyRate.Value); Assert.True(b.SubsidyRate.Value > 0.1);
+        Price(0.5, 0.5); w.RefreshSubsidies();
+        Assert.True(a.SubsidyRate.Value > 0.1, $"赤字へ戻った州の率 {a.SubsidyRate.Value:R}（釦は入のまま黙って抜けた）");
+        Price(3.0, 3.0); w.RefreshSubsidies();
+        Assert.All(sites, s => Assert.Equal(0.0, s.P.SubsidyRate.Value));
+        Price(0.5, 0.5); w.RefreshSubsidies();
+        Assert.All(sites, s => Assert.Equal(0.0, s.P.SubsidyRate.Value));   // 全ての州が 0 になれば終わり
+    }
+
+    /// <summary>取った州に前の国の補助が残っていても、国中へは広がらない（その州だけを置き直す）。</summary>
+    [Fact]
+    public void T10_取った州の補助は国中へ広がらない()
+    {
+        var (sim, w, g, sites) = NationBoard();
+        var (ra, a) = sites[0];
+        foreach (var (ri, _) in sites) SetPrice(w, ri, g, 0.5);
+        w.Regions[ra].OriginPowerId = sim.Nations[1].World.SelfPower!.Id;   // 元は別の国の州
+        a.SubsidyRate = new Share(0.05);
+        w.RefreshSubsidies();
+        Assert.True(a.SubsidyRate.Value > 0.1, "その州の率が置き直されていない");
+        Assert.All(sites.Skip(1), s => Assert.Equal(0.0, s.P.SubsidyRate.Value));
+        w.SetSubsidyNation(g, false); w.RefreshSubsidies();
+        Assert.All(sites, s => Assert.Equal(0.0, s.P.SubsidyRate.Value));   // 切れば全て終わる
+    }
+
+    /// <summary>AI の国では、決めの直後の置き直しは 1 ビットも変えない（AI は同じ四半期の頭に同じ式で全ての州へ書いている）。</summary>
+    [Fact]
+    public void T11_AIの決めの直後の置き直しは何も変えない()
+    {
+        var (sim, w, g, sites) = NationBoard("軍需");
+        w.Diplomacy!.Wars.Add(new War { A = sim.Nations[1].World.SelfPower!, B = w.SelfPower!, Score = 0.0 });
+        Assert.True(UtilityAgent.FiscalStressOf(w) < 0.5, "前提：財政の圧");
+        foreach (var (ri, _) in sites) SetPrice(w, ri, g, ri == sites[0].Ri ? 3.0 : 0.5);
+        var idle = w.Regions.SelectMany(r => r.Producers.Where(p => World.FindFactory(r, p.GoodId) != p)).First();
+        idle.SubsidyRate = new Share(0.3);   // 動詞が掴まない作り手に残った率にも触らない
+        new UtilityAgent().DecideQuarter(w);
+        var all = w.Regions.SelectMany(r => r.Producers).ToList();
+        var before = all.Select(p => p.SubsidyRate.Value).ToList();
+        Assert.Contains(sites, s => s.P.SubsidyRate.Value > 0); Assert.Equal(0.0, sites[0].P.SubsidyRate.Value);
+        w.RefreshSubsidies();
+        Assert.Equal(before, all.Select(p => p.SubsidyRate.Value).ToList());
     }
 }

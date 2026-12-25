@@ -1,0 +1,44 @@
+木 6af771921・着手前 69eecb81cd45f353473c35b9736be78da9d8f08d
+突然変異	回した試験	予言の件数	見た件数	予言どおりか	件数の行
+mu0 対照（字を変えない）	PrewarmSkyOrdersTests WriterRatchetTests.計算量の見た件数は宣言した表を超えない OpeningFiscalAlignTests.着工を拒まれた意志の出費も上限に数える	0〜0	0	はい	成功!   -失敗:     0、合格:    50、スキップ:     0、合計:    50、期間: 1 m 51 s - PriceOfBread.Tests.dll (net10.0)
+mu1 帯の天候の助走の条件を外す	PrewarmSkyOrdersTests	2〜2	2	はい	失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 1 m 7 s - PriceOfBread.Tests.dll (net10.0)
+mu2 年を控えてから帰る	PrewarmSkyOrdersTests	1〜1	1	はい	失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 57 s - PriceOfBread.Tests.dll (net10.0)
+mu3 注文の動詞の助走の条件を外す	PrewarmSkyOrdersTests	2〜2	2	はい	失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 55 s - PriceOfBread.Tests.dll (net10.0)
+mu3b 注文の動詞と AI の選びの条件を外す	PrewarmSkyOrdersTests	3〜3	3	はい	失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 52 s - PriceOfBread.Tests.dll (net10.0)
+mu4 AI の選びの助走の条件を外す	PrewarmSkyOrdersTests WriterRatchetTests.計算量の見た件数は宣言した表を超えない	2〜2	2	はい	失敗!   -失敗:     2、合格:    47、スキップ:     0、合計:    49、期間: 1 m 44 s - PriceOfBread.Tests.dll (net10.0)
+mu5 着手前の SimCore（何もしない実装）	PrewarmSkyOrdersTests	5〜5	5	はい	失敗!   -失敗:     5、合格:     0、スキップ:     0、合計:     5、期間: 1 m 8 s - PriceOfBread.Tests.dll (net10.0)
+mu6 拒まれた +1 棟の見込みを足す行を外す	OpeningFiscalAlignTests.着工を拒まれた意志の出費も上限に数える	1〜1	1	はい	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 帯の天候の助走の条件を外す
+PrewarmSkyOrdersTests.助走の直後の盤面は種によらない｜種で違う国 61/61：フランス 名目の産出 56543.554349314 / 60683.29643456706・日本 名目の産出 51794.96736632591 / 51113.48314198892・イギリス 名目の産出 40845.42118914367 / 38411.545510899006・アメリカ 名目の産出 10387.099044654005 / 9784.534721889057・ロシア 名目の産出 42389.70341502626 / 4187
+PrewarmSkyOrdersTests.助走は気候帯の天候を引かず最初の本番の四半期末に引く｜Assert.All() Failure: 61 out of 61 items in the collection did not pass.
+
+## mu2 年を控えてから帰る
+PrewarmSkyOrdersTests.助走は気候帯の天候を引かず最初の本番の四半期末に引く｜Assert.Contains() Failure: Filter not matched in collection
+
+## mu3 注文の動詞の助走の条件を外す
+PrewarmSkyOrdersTests.全国の目標の道も助走では注文を書かない｜Assert.All() Failure: 1 out of 14 items in the collection did not pass.
+PrewarmSkyOrdersTests.助走の間の注文は書かれず本番では書かれる｜Assert.Equal() Failure: Values differ
+
+## mu3b 注文の動詞と AI の選びの条件を外す
+PrewarmSkyOrdersTests.全国の目標の道も助走では注文を書かない｜Assert.All() Failure: 1 out of 14 items in the collection did not pass.
+PrewarmSkyOrdersTests.助走の間の注文は書かれず本番では書かれる｜Assert.Equal() Failure: Values differ
+PrewarmSkyOrdersTests.助走は国営の注文を積まない｜助走の後に残る注文 4：イギリス ロンドン 機械 1・清 北京 衣料 1・清 北京 建造物 1・マラータ同盟 プーナ 鉄 1
+
+## mu4 AI の選びの助走の条件を外す
+WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 47, declared: 512995)｜計算量「器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）」が 1524569 件（宣言 512995・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（
+WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 48, declared: 1834613)｜計算量「器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）」が 2889293 件（宣言 1834613・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+
+## mu5 着手前の SimCore（何もしない実装）
+PrewarmSkyOrdersTests.全国の目標の道も助走では注文を書かない｜Assert.All() Failure: 1 out of 14 items in the collection did not pass.
+PrewarmSkyOrdersTests.助走の直後の盤面は種によらない｜種で違う国 61/61：フランス 名目の産出 56543.554349314 / 60683.29643456706・日本 名目の産出 51794.96736632591 / 51113.48314198892・イギリス 名目の産出 40845.42118914367 / 38411.545510899006・アメリカ 名目の産出 10387.099044654005 / 9784.534721889057・ロシア 名目の産出 42389.70341502626 / 4187
+PrewarmSkyOrdersTests.助走の間の注文は書かれず本番では書かれる｜Assert.Equal() Failure: Values differ
+PrewarmSkyOrdersTests.助走は国営の注文を積まない｜助走の後に残る注文 4：イギリス ロンドン 機械 1・清 北京 衣料 1・清 北京 建造物 1・マラータ同盟 プーナ 鉄 1
+PrewarmSkyOrdersTests.助走は気候帯の天候を引かず最初の本番の四半期末に引く｜Assert.All() Failure: 61 out of 61 items in the collection did not pass.
+
+## mu6 拒まれた +1 棟の見込みを足す行を外す
+OpeningFiscalAlignTests.着工を拒まれた意志の出費も上限に数える｜立った意志の月の出費の見積りの和 19700.468018720745 が上限 3100 をこえた
+

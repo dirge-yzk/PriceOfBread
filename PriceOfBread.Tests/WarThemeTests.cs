@@ -576,7 +576,7 @@ public class WarThemeTests
         dip.SeedTension(ally, enemy, 100);
         ally.Military = 1e9; enemy.Military = 1;   // 勝ち目の門を開ける
         dip.Wars.Add(new War { A = caller, B = enemy });
-        player.PendingCallToArms = (caller, enemy);
+        player.PendingCallsToArms = [(caller, enemy, 0)];
 
         dip.ResolveCallToArms(player, join: true, OpenChain());
 

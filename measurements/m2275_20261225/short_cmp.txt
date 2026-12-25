@@ -1,0 +1,25 @@
+# 腕＝木 7b833fb68 の SimCore（種 1・160 四半期・measure.sh selfplay-batch 1 - 0 1 160・POB_INSTRUMENTS_TABLES は変えた表＋stock_s・fiscal_s）／基準＝D:/PoB_work/keep_2271/base_ins の種 1（先頭の同じ行数だけ比べた）
+stock: 腕3629行・基準14209行・比べた3629行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+fiscal: 腕4311行・基準18027行・比べた4311行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+armsfill: 腕1440行・基準6012行・比べた1440行・違う行583・腕だけの列[]・基準だけの列[]
+   違う列: {'horseFillContribShare': 583, 'wantQtyTotal': 583, 'fillContribQtyTotal': 583, 'ammoFillContribShare': 220}
+pxgoods: 腕18360行・基準18360行・比べた18360行・違う行3822・腕だけの列[]・基準だけの列[]
+   違う列: {'lastImportQty': 2953, 'lastExportQty': 2045}
+idn: 腕9712行・基準38320行・比べた9712行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+facfloor2: 腕9712行・基準38320行・比べた9712行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+fsx: 腕10871行・基準39478行・比べた10871行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+pinit: 腕61行・基準62行・比べた61行・違う行0・腕だけの列[]・基準だけの列[]
+   違う列: {}
+nation: 腕9712行・基準38321行・比べた9712行・違う行0・腕だけの列['constructionRationBuildingMean']・基準だけの列['constructionRationSteelMean', 'constructionRationCementMean', 'constructionRationLumberMean']
+   違う列: {}
+aib: 腕3507行・基準14087行・比べた3507行・違う行1212・腕だけの列[]・基準だけの列[]
+   違う列: {'builtUnits': 1212, 'builtIdleUnits': 396, 'builtIdleGoods': 396}
+reform: 腕3507行・基準14087行・比べた3507行・違う行49・腕だけの列[]・基準だけの列[]
+   違う列: {'educationBuyPerMonth': 49}
+pop: 腕35256行・基準142756行・比べた35256行・違う行1766・腕だけの列[]・基準だけの列[]
+   違う列: {'cdrNormalPerMille': 1766}

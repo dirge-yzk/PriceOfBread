@@ -26,22 +26,22 @@ public class DiplomacyPendingTests
         var ending = new War { A = foe, B = third, ForcedPeace = true };      // 次の月の歩みで講和へ落ちる
         var lasting = new War { A = russia, B = me };                         // 続く戦争（対照）
         dip.Wars.Add(ending); dip.Wars.Add(lasting);
-        me.PendingCallToArms = (foe, third);        // 終える戦争を指す（呼んだ国, 敵）
-        russia.PendingCallToArms = (third, foe);    // 同じ戦争を逆向きに指す（順不同で一致する）
-        foe.PendingCallToArms = (russia, me);       // 続く戦争を指す
+        me.PendingCallsToArms = [(foe, third, 0)];        // 終える戦争を指す（呼んだ国, 敵）
+        russia.PendingCallsToArms = [(third, foe, 0)];    // 同じ戦争を逆向きに指す（順不同で一致する）
+        foe.PendingCallsToArms = [(russia, me, 0)];       // 続く戦争を指す
 
         dip.Step(c, 1);
 
         // ⚠失敗の表示で国の対象グラフを書き出させない（待ちの組をそのまま Assert に渡すと表示の再帰でテストホストが落ちる）＝真偽で渡す
         Assert.False(dip.Wars.Contains(ending), "前提が崩れた：戦争が終わっていない（終えなければ検査になっていない）");
         Assert.True(dip.Wars.Contains(lasting), "前提が崩れた：続くはずの戦争が消えた");
-        Assert.True(me.PendingCallToArms is null, "終えた戦争を指す参戦要請の待ちが残っている");
-        Assert.True(russia.PendingCallToArms is null, "終えた戦争を逆向きに指す参戦要請の待ちが残っている");
-        Assert.True(foe.PendingCallToArms is { } kept && kept.Caller == russia && kept.Enemy == me, "続いている戦争の待ちが消えた");
+        Assert.True(me.PendingCallsToArms is null, "終えた戦争を指す参戦要請の待ちが残っている");
+        Assert.True(russia.PendingCallsToArms is null, "終えた戦争を逆向きに指す参戦要請の待ちが残っている");
+        Assert.True(foe.PendingCallsToArms is [var kept] && kept.Caller == russia && kept.Enemy == me, "続いている戦争の待ちが消えた");
         // 続いている戦争の待ちは月を進めても残る
         foreach (int m in NonQuarterMonths) dip.Step(c, m);
         Assert.True(dip.Wars.Contains(lasting), "前提が崩れた：続くはずの戦争が月を進めて終わった");
-        Assert.True(foe.PendingCallToArms is not null, "続いている戦争の待ちが月を進めて消えた");
+        Assert.True(foe.PendingCallsToArms is not null, "続いている戦争の待ちが月を進めて消えた");
     }
 
     /// <summary>プロイセン（プレイヤー）の緊張を保つ（歩みの中の減衰を打ち消す）。保った組の門が開く（水準以上）ことを確かめる。</summary>

@@ -121,20 +121,8 @@ public partial class GameViewModel
                 if (p.Nation is { } nw && !_prevPowerIds.Contains(p.Id))
                 {
                     QueueNewsText(Page.DiplomacyWar, $"{p.Name}が独立して建国された", NewsGold, nw.Latitude, nw.Longitude, false); Annal(Page.DiplomacyWar, $"{p.Name}が独立して建国");
-                    // ★内戦の陣営選択（P8・2026-09-06）：自国を親とする内戦タグの戦争の相手＝自国から立った反乱国家。既にモーダルが開いていれば今回は出さない（排他連鎖）。
-                    if (_player.SelfPower is { } meP && !AnyPopupOpen && !Spectating)   // 観戦では陣営を選ばない（選ぶ主体が居ない）
-                        foreach (var w2 in _sim.Diplomacy.Wars)
-                            if (w2.CivilWarParent == meP && (w2.A == p || w2.B == p))
-                            {
-                                int idx = _sim.Nations.FindIndex(n => ReferenceEquals(n.World, nw));
-                                if (idx >= 0)
-                                {
-                                    _sideChoiceIndex = idx;
-                                    SideChoiceBody = $"{p.Name}が{meP.Name}に対して立った（{(w2.CivilWarSecession ? "分離独立" : "内戦")}）\n政府側に残るか、{p.Name}で続けるか";
-                                    SideChoiceOpen = true;
-                                }
-                                break;
-                            }
+                    // ★内戦の陣営選択（P8・2026-09-06）：自国を親とする内戦タグの戦争の相手＝自国から立った反乱国家。ここは待ちに置くだけ＝窓は DetectDiplomacyPopups が出す。
+                    if (!Spectating && SideChoiceWar() is null && _sim.Diplomacy.Wars.Exists(w2 => w2.CivilWarParent == Me && (w2.A == p || w2.B == p))) _sideChoiceRebelId = p.Id;   // 観戦では陣営を選ばない（選ぶ主体が居ない）
                 }
         _prevPowerIds = curIds;
 
@@ -150,6 +138,7 @@ public partial class GameViewModel
             _prevHeatHot = _player.FinancialHeat > FinancialHeatHot;
             _prevFamine = _player.HarvestFactor < FamineHarvest;
             QueueNews("ev_start", PlayerNationName, 0, 0, true);
+            DetectDiplomacyPopups();   // 比べる前回値が無い最初の四半期でも、待ちの窓は出す（公示は次の四半期に選挙が済んで消える）
             return;
         }
 

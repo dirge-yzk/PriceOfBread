@@ -1,0 +1,16 @@
+波353 c353cl (2274) 記録  〈AI の推奨・確認待ち〉
+作った物：枝 gd/claims 頭 7801e0544 を origin/main 69eecb81c へ merge（git diff cb4554bed 7801e0544 の 6 ファイル）。
+  Fiscal.cs：OnWelfare・PensionerShare（受け手の述語 1 本ずつ）・WelfareClaim(w,c,level)・PensionClaim(w,c,law) が人数を自分で数える（州の順→層の順・旧と同じ足す順）。
+  Government.cs：SocialSecurityTargetLaw（制定・法の一覧・予算表が同じ 1 本）。LawCatalog.cs：法の一覧の段を同じ関数へ。FiscalTables.cs：wel と pen の 2 行を枝の側（admin と mil は main のまま・massSize と oldSize の走査は消えた）。
+衝突の合わせ：FiscalTables.cs は wel と pen を枝の側。FiscalClaimSingleSourceTests.cs は main の T2（聖職者の受け・公売）と枝の T3・T4 の両方を残し、注の突然変異の行も両方合わせた。
+消した物：Fiscal.WelfareClaim の massSize 引数・PensionClaim の level と oldSize 引数・Step の massSize・pensionLevel・oldSize・Budget の massSize・oldSize の走査と penLevel・LawCatalog の旧の丸め（目標×3）。読み手 grep（SimCore・Display・Runner・App・Tests・Tests.Ui・scripts）で他の呼びなし。
+残した物：行政費の式の写し（FiscalTables の admin・名簿 363 の残り・入れない物）。
+足した試験：FiscalClaimSingleSourceTests.cs の T3（福祉と年金の費用の係数を読む所は 1 か所ずつ）・T4（予算表の社会保障と年金は今の法でなく目標の段に従う・5 目標×今の法 2 通り・法の一覧の段＝制定の段・本体の翌月の請求と一致）＝計 6 本。
+  着手前の木（origin/main の 4 ファイル）：FiscalClaimSingleSourceTests 8 本中 T4 の 5 本が赤（年金 0 の盤で年金が出る・目標 1 で年金 0 など）・線の木で 8 本緑。
+  突然変異（各 1 回・赤を見た）：①LawCatalog を旧の丸めへ→1 本赤（目標 0.48）②Budget の年金へ今の法を渡す→5 本赤 ③年金の受け手を 65 歳以上へ→2 本赤（T4 の手の数）④PensionClaim の法の条件を外す→3 本赤。全て赤＝試験の追加は不要。
+  予言の外れ：なし（事前登録では請求の手の数の試験を別に足すと書いたが、T4 の期待が AgeShare(60) の手の和を自分で持つので 4 つとも赤になり、別の試験は足さなかった）。
+試験の結果（SKIPINS=1 split_suite・13:15 完了・全て rc=0）：Tests 4511（基線 4505＋6）・Tests.Ui 463・FullLength 6・スキップ 5・失敗 0。書き換えた試験：無し（試験は足しただけ）。
+画面：予算表の福祉と年金・法の一覧の社会保障の段は変わる（不具合の直し）＝画面は未確認（アプリは起動していない）。
+腕 Z の宣言：fiscal_s と flow_s の呼んだ行の鍵（Fiscal.cs の行がずれる）。世界と計器の値の差は 0 の予言（測っていない・合流の腕 Z で）。
+purge：purge_touch の 37 行は、名簿 363 の 1 行（社会保障と年金の式の写し）だけがこの線の持ち物＝福祉と年金の写しは消した・行政費は残す。ほかの 36 行は同じファイルの別の箇所の挙動の行で、この線の外。
+作業フォルダ：D:/PoB_work/c353cl_work（mut.py・mutrun.sh・suite・red.log・消さずに残す）。

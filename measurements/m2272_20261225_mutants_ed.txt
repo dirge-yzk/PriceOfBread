@@ -1,0 +1,56 @@
+(2272) c353ed 突然変異の出力（木 3036e03add77e4a7b1f37e099707c2f7cc5be627・使い捨ての木 D:/PoB_work/wt_c353ed_mut）
+○ m0 変異なし 赤 0 緑 29
+○ m6 開幕の置きを外す 赤 9 緑 9
+    SchoolingContentTests.人の居る層に中身の無い読み手は居ない
+    SchoolingContentTests.助走の後の最初の四半期に公教育へ替わっても中身は宗教教育の側から始まる
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "アメリカ", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "イギリス", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ザクセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ネーデルラント", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "フランス", want: 0.14999999999999999)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "プロイセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "日本", want: 0.14999999999999999)
+○ m12 母から覚えた分を今の法へ数える 赤 2 緑 16
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0)
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0.20000000000000001)
+○ m4 移りの重みを人数だけにする 赤 6 緑 17
+    MoneyFieldCarryTests.国内で人が移ると全ての数の欄は量なら人数の割合で動き1人あたりなら人数で混ざる
+    MoneyFieldCarryTests.国境を越えて人が移ると同じ決まりでお金は受け手の通貨になる
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: 0.55000000000000004)
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: NaN)
+    SchoolingContentTests.公教育の宗主国が植民地を州にした時の現地住民の中身は教育の法なしの値
+    SchoolingContentTests.空の器は送り手の中身をそのまま受け取り読み手が居なければ触らない
+○ mold 着手前の SimCore 赤 21 緑 7
+    FlagBake1282Tests.政治の段は受けた教育の中身を読むだけで動かすのは識字の段
+    MoneyFieldCarryTests.国内で人が移ると全ての数の欄は量なら人数の割合で動き1人あたりなら人数で混ざる
+    MoneyFieldCarryTests.国境を越えて人が移ると同じ決まりでお金は受け手の通貨になる
+    SaveVersionTests.印が一つ前のセーブは読まない
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: 0.55000000000000004)
+    SchoolingContentTests.人が移っても読み手の中身の総量は同じ(literacy: NaN)
+    SchoolingContentTests.人の居る層に中身の無い読み手は居ない
+    SchoolingContentTests.公教育の宗主国が植民地を州にした時の現地住民の中身は教育の法なしの値
+    SchoolingContentTests.助走の後の最初の四半期に公教育へ替わっても中身は宗教教育の側から始まる
+    SchoolingContentTests.就学より多く字を覚えた分は家で覚えた人で親の中身を継ぐ(school: 0.20000000000000001)
+    SchoolingContentTests.空の器は送り手の中身をそのまま受け取り読み手が居なければ触らない
+    SchoolingContentTests.読める人の居ない層も学校で字を覚え始めれば中身は今の法の値になる
+    SchoolingContentTests.識字が上がると新しい読み手の分だけ中身が今の法へ寄る
+    SchoolingContentTests.識字が動かない層と下がる層の中身は世代の入れ替わりの分だけ寄る
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "アメリカ", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "イギリス", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ザクセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "ネーデルラント", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "フランス", want: 0.14999999999999999)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "プロイセン", want: 1)
+    SchoolingContentTests.開幕の中身は開幕の法の値(name: "日本", want: 0.14999999999999999)
+予言と違う物 0
+
+[セーブの往復] Runner の savetest 1789 160 8 0,45 state（同じ木）
+savetest 保存の点 0日・印前（眠り 3495・失敗 20340・覚え 1626）
+savetest 保存の点 45日・印前（眠り 661・失敗 20216・覚え 1664）
+savetest 状態 0日の点 値の違い 0・順だけ 1・比べた対象 5962475（読込 685ms）
+savetest 状態 45日の点 値の違い 0・順だけ 1・比べた対象 5962475（読込 350ms）
+savetest OK：8四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+
+(2276) 合流が書き足した：後半で足した 2 件（SchoolingContentTests の〈教育の法が無い国でも学校が在れば中身は法なしの値の側へ寄る〉start 1 と 0.15）の突然変異。元の出力 D:/PoB_work/c353ed_work/t3.done.log
+m16 教育の法なしの速さを 0（SchoolingContent 20 本）：赤 2（足した 2 件だけ）・緑 18
+mold 着手前の SimCore 69eecb81c（足した 2 件だけを回した）：赤 2・緑 0

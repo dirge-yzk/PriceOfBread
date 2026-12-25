@@ -1,5 +1,5 @@
 # (728) 恒等の判定（測った種で一致）の突き合わせ（読むだけ）。ident.sh check から呼ぶ。使い方は ident.sh の先頭。
-#   python -I ident_check.py <ラベル> --root <木> [--work <作業フォルダ>] [--cfg <設定>] [--tree <測った木>] [--save <日付>] [宣言...] [--saveleak] [--ng]
+#   python -I ident_check.py <ラベル> --root <木> [--work <作業フォルダ>] [--cfg <設定>] [--tree <測った木>] [--save <日付>] [宣言...] [--saveleak]
 # 判定の規則：宣言の無い違いは全て〈不一致〉。基準の生が無い・出力が無いなど突き合わせられない所は〈未了〉（恒等とは言わない）。
 import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib, glob
 from collections import Counter
@@ -39,11 +39,11 @@ def ok(s):
 
 def parse_args(argv):
     a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'cost_unit_allow': [], 'rewritten': [], 'report_rows_ok': [],
-         'tests_delta': 0, 'saveleak': False, 'ng': False, 'save': None, 'work': None, 'cfg': None, 'tree': None, 'root': None}
+         'tests_delta': 0, 'saveleak': False, 'save': None, 'work': None, 'cfg': None, 'tree': None, 'root': None}
     i = 1
     while i < len(argv):
         k = argv[i]
-        if k in ('--saveleak', '--ng'):
+        if k == '--saveleak':
             a[k[2:]] = True; i += 1; continue
         v = argv[i + 1]
         if k == '--root': a['root'] = v
@@ -966,27 +966,7 @@ def cmp_saveleak(W):
         fail('leakhunt が保存則違反なしで終わっていない')
 
 
-# ---------- 7 NG の集合（任意） ----------
-def run_ng(W, cfg, root):   # root＝基準のフォルダの根
-    say('[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）')
-    ins = J(W, 'out_ib_10', 'ins')
-    outd = W + '/ng'
-    base = cfg.get('NG_BASE', '')
-    if base.startswith('rd:') and not re.match(r'^rd:([a-zA-Z]:|/)', base):
-        base = 'rd:' + J(root, base[3:]).replace(chr(92), '/')
-    if not os.path.isdir(ins) or not base:
-        miss('NG：計器の出力か基準が無い'); return
-    r = subprocess.run([shutil.which('bash') or 'bash', J(os.path.dirname(os.path.abspath(__file__)), '..', 'ng.sh'), ins, 'ident', outd, base],
-                       capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONUTF8': '1'})
-    txt = r.stdout
-    m1 = re.search(r'＝NG (\d+)／比べる .*＝NG (\d+)', txt)
-    m2 = re.search(r'## 新しい NG.*?: (\d+)', txt); m3 = re.search(r'## 外れた NG.*?: (\d+)', txt)
-    if not (m1 and m2 and m3):
-        miss('NG：集合の差が読めない\n' + txt[-300:]); return
-    if m2.group(1) == '0' and m3.group(1) == '0' and m1.group(1) == m1.group(2):
-        ok(f'NG {m1.group(2)} 件・新しい 0・外れた 0（基準 {base}）')
-    else:
-        fail(f'NG：基準 {m1.group(1)}・比べる {m1.group(2)}・新しい {m2.group(1)}・外れた {m3.group(1)}')
+# (2275) B64 --ng の口（run_ng）は消した：決め打ちの out_ib_10/ins が今の腕の名（ib_5_s6）と合わず必ず〈未了〉になり、10 種の基準と 5 種の腕は比べられない。NG の比べは合流が ng.sh で見る。
 
 
 def sh_out(args, cwd=None):
@@ -1082,8 +1062,6 @@ def main():
                 rewritten=tuple(_rw_abs(x, tree, root) for x in a['rewritten']), seeds=SUBSEEDS)
         if SUBSEEDS is None: cmp_mon(J(W, f'mon_{BTAG}.txt'), base('MON'))
         else: say('[注視の表] 種を減らした形では比べない（基準の注視の表は 10 種から作る物＝計器の表が種 6〜10 でバイト一致なら読み手の入力は同じ）')
-        if a['ng']:
-            run_ng(W, {**cfg}, root)
     if 't' in arms:
         cmp_tests(W, cfg, a['tests_delta'])
     if 's' in arms or a['saveleak']:

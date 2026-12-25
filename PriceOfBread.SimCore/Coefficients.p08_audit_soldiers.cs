@@ -84,7 +84,7 @@ public sealed partial class Coefficients
     public double ElectoralDistortion = 0.3;   // 政9：得票→議席の制度歪み
     public double InterestGroupHeadcountWeight = 0.25;   // 政11：利益集団の力の頭数按分
     public double PensionOldWeight = 2.5;               // 年金の受益者項：SocialSecurity Pref にブロックの高齢比率×これを加算＝高齢化した国だけ年金が通る（ビスマルク1889型分岐）
-    public double LaborMilitancyConcession = 4.0;       // 労働軸（労組容認・時短）への闘争譲歩：資本/旧支配層の反対が大衆闘争度で緩む（参政権SuffrageConcessionと同型）
+    public double LaborMilitancyConcession = 1.0;       // 労働軸（労組容認・時短・児童労働）への闘争譲歩：資本/旧支配層の反対が大衆闘争度で緩む（参政権SuffrageConcessionと同型）
     public double BourgeoisCoupWeight = 1.5;
     public double EngineerInviteOldGuardResist = 0.5;  // 旧支配層の政治力シェア1.0あたり近代化投資が止まる割合（免許・検地・認可を握るのが旧支配層）
     public double EngineerInviteCostGdpShare = 1.0;   // frac/(1-frac) に掛かる係数

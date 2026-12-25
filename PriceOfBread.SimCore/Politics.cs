@@ -37,23 +37,13 @@ public static class Politics
         _ => Suffrage.None,
     };
 
-    private static double ConsciousnessConversion(EducationLaw law) => law switch
+    internal static double ConsciousnessConversion(EducationLaw law) => law switch
     {
         EducationLaw.Public => 1.0,
         EducationLaw.Compulsory => 1.0,
         EducationLaw.Religious => 0.15,
         _ => 0.1,
     };
-
-    internal static double SchoolingConversion(Pop p, double convertNow)
-    {
-        double stock = p.SchoolingConvStock;
-        if (stock < 0) stock = convertNow;
-        stock = p.GenerationalMix(stock, convertNow, Calendar.MonthsPerQuarter);
-        p.SchoolingConvStock = stock;
-        return stock;   // ストックそのもの
-    }
-
 
     internal static double LivingWant(Pop p)
     {
@@ -137,7 +127,6 @@ public static class Politics
             }
         }
 
-        double convertNow = ConsciousnessConversion(w.EducationLaw);
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
@@ -152,12 +141,11 @@ public static class Politics
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
             double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
-            double convert = SchoolingConversion(p, convertNow);
             double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
             // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
-            double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
+            double target = PoliticalQuantities.Clamp01((p.Literacy * p.SchoolingConvStock * urban + bandwagon) * press);
             p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
         {
@@ -742,7 +730,7 @@ public static class Politics
             if (dead > 1e-9 && crowd > 1e-9)
                 dead = w.KillPops(worst.Pops.FindAll(p => p.IsCommoner), null, dead, violent: true);
             // (2174) 鎮圧の正統性への一回の加算は消した＝名簿 219（残るのは死者）
-            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
+            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], System.Math.Round(dead * 1000.0));   // 文の死者は人の数（内部の単位は千人・疫病の文と同じ）
         }
         else
         {

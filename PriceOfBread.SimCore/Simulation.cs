@@ -24,7 +24,7 @@ public readonly record struct TurnSnapshot(
 public sealed class Simulation
 {
     private INationAgent _agent;
-    // 呼び手＝App の MainWindowViewModel.SwitchPlayer と MultiNationSim.cs。〔履歴 Simulation.cs#1〕
+    // 呼び手＝App の SimFactory.HandOver と MultiNationSim.cs。〔履歴 Simulation.cs#1〕
     public void SetAgent(INationAgent agent) => _agent = agent;
     // 実際の助走は MultiNationSim.WarmupEconomy が**政治・外交を凍結**して行う（エージェントを差し替えない）＝この動詞は不要になっていた。
     private readonly List<IInvariant> _invariants;
@@ -126,6 +126,7 @@ public sealed class Simulation
         World.SetTreasuryRaw(scenario.InitialTreasury);   // 初期国庫＝フローでない（台帳に載せない）
         // (1746) 建国時の州の数の書きは欄ごと消した〔履歴 Simulation.cs#9〕
         if (scenario.PrebuiltRegions is null) foreach (var r1 in regions) { r1.AnchorPopulation = r1.SumPopulation(); if (Catalog.AdminId < r1.Markets.Length) r1.AdminFill = 0.0; }   // 建国の子の州〔PrebuiltRegions〕は親の値のまま・植民地の州昇格は 0）。〔履歴 Simulation.cs#10〕
+        if (scenario.PrebuiltRegions is null) foreach (var (_, p) in World.AllPopsWithRegion()) p.SchoolingConvStock = Politics.ConsciousnessConversion(World.EducationLaw);   // 受けた教育の中身＝開幕の法の値（建国の子の州は親の値のまま）
         // 倍率排除⑧：各popの中核民族割合を国の初期統一度で初期化（以後 移民[core=0で希釈]/同化/征服で per-pop に変動＝EthnicUnity が加重平均から創発）。〔履歴 Simulation.cs#11〕
         if (World.EthnicEnabled && scenario.PrebuiltRegions is null)
         {
@@ -1297,6 +1298,7 @@ public sealed class Simulation
         if (peasantSize > 1e-9)
         {
             peasant.Literacy = col.Literacy * natives / peasantSize;
+            peasant.SchoolingConvStock = Politics.ConsciousnessConversion(EducationLaw.None);   // 現地住民が受けた教育＝教育の法なし
             peasant.Militancy = col.Militancy * (natives / peasantSize);
             peasant.CoreEthnicShare = new Share(0.0);   // 現地住民＝宗主の中核民族ではない
         }
@@ -1481,7 +1483,7 @@ public sealed class Simulation
             else UtilityAgent.SetNavalUpkeepShare(World);
         }
         if (Instruments.On) Instruments.MonAiBefore(World); if (World.SelfPower is { } mobSelf && World.Diplomacy is { } mobDip && !mobDip.AtWarAny(mobSelf)) World.Mobilized = false; /* (1674) T17 平和なら総動員を戻す＝AI の SelfPlay.cs:642 と同じ述語・プレイヤーの国にも効く */ _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
-        UpdateWagePremiums();           // 州の労働価格プレミアム（1 人あたり月次所得の対国平均比・四半期 EMA）を四半期ごとに更新
+        World.RefreshSubsidies(); UpdateWagePremiums();           // 補助の率の置き直し（AI は上の決めで書いた後＝同じ式）・州の労働価格プレミアム（1 人あたり月次所得の対国平均比・四半期 EMA）を四半期ごとに更新
         Parliament.Step(World, World.Coef);   // 議会・選挙（段5）：得票・選挙・議席。〔履歴 Simulation.cs#169〕
         // 窓の中の 2 段が書くのは国の欄・州の欄・法の欄・闘争度ほか。〔履歴 Simulation.cs#170〕
         World.PopSums = new PopWindow();
@@ -1797,8 +1799,8 @@ public sealed class Simulation
         // 負の関税の輸出補助（清算ごと・清算の末尾の World.Transfer）＝直近の清算の越境の輸出額で見込む（同国の州どうしの売り買いの分は見込みの外）。
         //   (1823) c245tb 売買方針〈高く買う〉〈安く売る〉の請求の 2 行を消した（台帳 A076）＝この項は負の関税の分だけ。
         //   ★段3-1（A7）：清算は金建て＝自国通貨へ為替で換算して見込む（清算と同じ守り＝為替≦1e-9 は1）。
-        double erClaim = World.FxRate;
-        double tradeClaim = World.Tariff < 0 ? World.LastExportValue / erClaim * -World.Tariff : 0;
+        //   率は払いの側（清算の末尾）と同じ InternationalMarket.TariffRate＝条約港の減率と下限を通した率。
+        double tradeClaim = InternationalMarket.ExportSubsidyClaim(World);
         // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
         claims += tradeClaim;
         if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim);

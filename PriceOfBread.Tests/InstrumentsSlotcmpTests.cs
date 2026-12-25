@@ -99,6 +99,33 @@ public class InstrumentsSlotcmpTests
     }
 
     [Fact]
+    public void T5_書く年はprodcap_sと同じ()
+    {
+        // (2269) c352fi：slotcmp_s の年の列は prodcap_s の年と同じ集合（以前は 1 年遅れて 1791 年の行が 1790 年へ動いた）。手の期待＝prodcap_s が書いた年の集合
+        string dir = TmpDir();
+        int every0 = Instruments.NgEveryYears;
+        try
+        {
+            Instruments.Configure(dir, "*");
+            Instruments.SelectTables("slotcmp_s,prodcap_s");
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], Seed, _ => new UtilityAgent(), null);
+            foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; }
+            sim.DiplomacyFrozen = true;
+            Instruments.Phase(sim, Seed, "open");
+            sim.StartWarmup();
+            Instruments.Phase(sim, Seed, "warm");
+            Instruments.NgEveryYears = 5;
+            for (int q = 0; q < 16; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
+            Instruments.Close(sim);
+            HashSet<string> Years(string f) => System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, f)).Skip(1).Select(l => l.Split('\t')[0]).ToHashSet();
+            var sc = Years($"slotcmp_s{Seed}.tsv"); var pc = Years($"prodcap_s{Seed}.tsv");
+            Assert.True(pc.Count >= 2, "前提：prodcap_s が 2 つ以上の年を書かない");
+            Assert.Equal(pc.OrderBy(x => x), sc.OrderBy(x => x));
+        }
+        finally { Instruments.NgEveryYears = every0; Instruments.SelectTables(null); Instruments.Configure(null, null); }
+    }
+
+    [Fact]
     public void T4_表を選ばないと行も積算も組まない()
     {
         string dir = TmpDir();

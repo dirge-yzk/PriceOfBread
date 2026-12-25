@@ -1073,6 +1073,11 @@ public class RevoltIgnitionTests
         Assert.Contains(w.PendingLog, l => l.Contains(big.Name) && l.Contains("一揆を鎮圧"));   // 鎮圧枝に入った（対照が空洞でない）
         foreach (var p in big.Pops) Assert.Equal(0.9, p.Militancy, 12);   // 大衆も閉鎖階級も兵士も1ビットも鎮まらない
         Assert.True(Politics.RegionCrowd(big) < pop0, "鎮圧の死者が消えている（緩和が無くても死者は出る）");
+        // 文の死者は人の数（内部の人口は千人の単位＝減った人口の千倍）
+        double died = 1000.0 * (pop0 - Politics.RegionCrowd(big));
+        Assert.True(died >= 10.0, $"前提が崩れた：死者が 10 人に届かない（{died:G6} 人）");
+        var said = w.PendingLog.Select(l => System.Text.RegularExpressions.Regex.Match(l, "一揆を鎮圧（死者([0-9]+)人）")).Single(m => m.Success);
+        Assert.InRange(double.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), died - 1.0, died + 1.0);
         // 譲歩枝（強度≫保持＝勢い係数を巨大に）：目標を置いただけでは鎮まらない（施行の時点で鎮める＝F1法の経路 (b)）
         var wc = 項目3_盤面(microHeat: 0.0, bigHeat: 0.9, strengthScale: 1e9);
         var bigC = wc.Regions[2]; var polityC = wc.Polity;
@@ -1237,6 +1242,31 @@ public class RevoltIgnitionTests
         Assert.Equal(AntitrustLaw.None, w.Antitrust);   // 目標だけ＝現行法は Government.Step が動かす
     }
 
+    /// <summary>危機への答えは掲げた時の記録（CrisisDemands の符号つきの軸）へ目標を置く＝達成の判定と画面の要求の文と同じ要求。
+    /// ⚠突然変異「TargetCrisisDemands を今の盤からの計算し直しに戻す」で赤。</summary>
+    [Fact]
+    public void 法の経路_AIは盤が動いた後も記録した要求の軸を動かす()
+    {
+        var (w, f) = 法の経路_危機が立つ世界();
+        Politics.Step(w, w.Coef);
+        Assert.Same(f, w.PendingFactionCrisis);
+        w.PoliticalLockEnabled = false;
+        // 記録の後に盤が動き、今の盤から計算し直した要求が記録と食い違う：秘密投票だけが記録に残っている盤
+        w.SecretBallot = SecretBallotLaw.Open; w.Policy.SecretBallot = SecretBallotLaw.Open;
+        f.CrisisDemands = [(int)PolicyAxis.SecretBallot + 1]; f.CrisisDemandPos = [FactionSnapshot.AxisPosition(w, PolicyAxis.SecretBallot)];
+        Assert.DoesNotContain(FactionSnapshot.ComputeDemands(w, f.Bloc, lawsOnly: true), x => x.Axis == PolicyAxis.SecretBallot);   // 前提：食い違っている
+        Assert.True(Government.GateInfo(w, PolicyAxis.SecretBallot, true, 1).Ok, "前提：法律タブで置ける段");
+        var want = PolicyVector(w);
+        int at = Array.FindIndex(typeof(NationPolicy).GetFields(), x => x.Name == nameof(NationPolicy.SecretBallot));
+        want[at] = (SecretBallotLaw)1;
+        Parliament.TargetCrisisDemands(w);
+        Assert.Equal(want, PolicyVector(w));          // 記録した軸だけが 1 段動く
+        // 記録が空なら何も置かない（計算し直さない）
+        f.CrisisDemands = null; f.CrisisDemandPos = null;
+        Parliament.TargetCrisisDemands(w);
+        Assert.Equal(want, PolicyVector(w));
+    }
+
     [Fact]
     public void 法の経路_AIとプレイヤーは同じ危機に同じ目標を置く()   // (e) 対称＝AIの判断は IsPlayer を読まない・法は直接書かない
     {
@@ -1252,6 +1282,9 @@ public class RevoltIgnitionTests
         foreach (var w in new[] { wa, wb })
         {
             var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
+            f.CrisisDemands = [-((int)PolicyAxis.ShorterHours + 1), (int)PolicyAxis.LaborUnion + 1];   // 掲げた時の記録（エンジンは札と一緒に必ず書く）
+            f.CrisisDemandPos = [FactionSnapshot.AxisPosition(w, PolicyAxis.ShorterHours), FactionSnapshot.AxisPosition(w, PolicyAxis.LaborUnion)];
+            w.PoliticalLockEnabled = false;   // 段の門が開いた盤＝要求への応答が目標に出る
             w.Factions.Add(f); w.PendingFactionCrisis = f;   // 同じ危機の札（通知）
             // ★(82) で置いた潤沢の減税の明示ピン（OpulenceTaxRelief=0）は (85) で外した＝反射が門（GateAllLawTargets）の前へ移り、
             //   縮めた税の目標も危機の要求と同じ門を通る＝ピンなしでこの番人が緑であること自体が対称の証拠（(82) は門の後の倍率が段3→2 を置いて赤だった）。
@@ -1262,6 +1295,7 @@ public class RevoltIgnitionTests
         new UtilityAgent().DecideQuarter(wb);
         Assert.Equal(PolicyVector(wb), PolicyVector(wa));   // 全法目標が一致＝要求への応答も含めて IsPlayer で分岐しない
         Assert.Equal(lawsA, LawVector(wa));                  // 目標を置いただけ＝現行法は不変（施行は Government.Step）
+        Assert.True((int)wa.Policy.WorkHours == (int)wa.WorkHours - 1 && (int)wa.Policy.LaborUnion == (int)wa.LaborUnion + 1, "記録した要求が 1 段の目標になっていない");
         // AIが置いた目標＝初心者経路/プレイヤーの法律タブと同じ関数（TargetCrisisDemands＝gated）を同じ世界へ重ねても1つも動かない＝同じ段を指している
         var afterAi = PolicyVector(wb);
         Parliament.TargetCrisisDemands(wb);
