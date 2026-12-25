@@ -1,0 +1,6 @@
+(2292) c357ep 関係する試験（木＝merge 339fd21b6 の SimCore ＋ EmptyPopBoardTests の D1 の直し・全長を除く・2026-12-26）。全試験は合流の合わせた木で 1 回〈AI の推奨・確認待ち〉
+WriterRatchetTests 68・ConservationTests 37・EmptyPopReceiptsTests 27・LandShareTests 16・EmptyPopEstateTests 7・EmptyPopBoardTests 7・NationalConsciousnessRemovedTests 4・ValueCountRatchetTests 4＝170 本・赤 0
+PoliticsStepFusionTests（政治の刻みの写し）と ColonyPettyEntryTests＝6 本・赤 0
+計算量の表の 11 行・稼ぎの書き手 15・徴兵の値の写し：取り直し 0（枝の値のまま緑）
+試験の数：Tests の --list-tests 4657（全長 6 を含む）＝4651＋6。Tests.Ui 492（この線は触らない・数え直していない）。和 5143＋6（基線 5116＋6 から ＋27）
+突然変異（使い捨ての木 D:/PoB_work/c357ep_mut）＝mut_d1.txt：m1 移す段を止める＝D1 赤／m16 工業の地代だけ移さない＝D1 赤（m1〜m15 に無かった 1 本を足した）／対照は緑。m1〜m15 の記録は measurements/m2288_20261226/mut_ep.txt
