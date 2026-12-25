@@ -1,0 +1,67 @@
+木 90e5d5bce・着手前 57cd9fc53
+突然変異	回した試験	予言の赤	見た赤	予言どおりか	件数の行
+mu0 対照（字を変えない）	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	無し	0：無し	はい	成功!   -失敗:     0、合格:    25、スキップ:     0、合計:    25、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu1 文化の札の重みを人口へ戻す	CoreEthnicLabelTests	C5 C7 C7 C7 L1 L4（C4 は在りうる）	3：C5 L1 L4	★いいえ	失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2 中核 0 の逃がしを消す	CoreEthnicLabelTests ColonyLabelsFromDataTests MajorityLabelTierOrderTests	L3	1：L3	はい	失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu3 建国の飛ばしを消す	CoreEthnicLabelTests	C1 C4 C5 C7 C7 C7	6：C1 C4 C5 C7 C7 C7	はい	失敗!   -失敗:     6、合格:     8、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu4 植民地だけの独立の条件を外す	CoreEthnicLabelTests	C3	1：C3	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu5 MainlyCore を外す	CoreEthnicLabelTests	C6	1：C6	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu6 再併合の比べを親に残った州だけにする	CoreEthnicLabelTests	C5 C7 C7 C7	4：C5 C7 C7 C7	はい	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu7 再併合の飛ばしを消す	CoreEthnicLabelTests	C1 C4 C5 C6 C7 C7 C7	7：C1 C4 C5 C6 C7 C7 C7	はい	失敗!   -失敗:     7、合格:     7、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu8 計器の列を本国格の州だけで数える	CoreEthnicLabelTests	I1	1：I1	はい	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu9 着手前の 3 ファイル（何もしない実装）	CoreEthnicLabelTests	C1 C4 C5 C6 C7 C7 C7 L1 L4	9：C1 C4 C5 C6 C7 C7 C7 L1 L4	はい	失敗!   -失敗:     9、合格:     5、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+
+赤の文
+## mu0 対照（字を変えない）
+
+## mu1 文化の札の重みを人口へ戻す
+CoreEthnicLabelTests.C5_親の札が間に替わっても往復で元に戻る｜Assert.Equal() Failure: Strings differ
+CoreEthnicLabelTests.L1_中核でない州の人口が自国より大きくても文化の札は替わらず宗教は人口のまま｜Assert.Equal() Failure: Values differ
+CoreEthnicLabelTests.L4_大きい異文化の州を割譲で取っても国の札は替わらない｜Assert.Equal() Failure: Strings differ
+
+## mu2 中核 0 の逃がしを消す
+CoreEthnicLabelTests.L3_中核の人が居ない国は人口の最も多い札｜Assert.Equal() Failure: Strings differ
+
+## mu3 建国の飛ばしを消す
+CoreEthnicLabelTests.C1_同じ文化の首都の蜂起では中核の割合が変わらず往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C4_首都と一緒に立った異文化の州は反乱国でも中核にならない｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C5_親の札が間に替わっても往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.45000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.51000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.59999999999999998)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+
+## mu4 植民地だけの独立の条件を外す
+CoreEthnicLabelTests.C3_札が宗主と同じ植民地の独立でも住民が新しい国の中核になる｜Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+
+## mu5 MainlyCore を外す
+CoreEthnicLabelTests.C6_札が同じでも中核でない扱いの本国格の州は独立で新しい国の中核になる｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+
+## mu6 再併合の比べを親に残った州だけにする
+CoreEthnicLabelTests.C5_親の札が間に替わっても往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.45000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.51000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.59999999999999998)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+
+## mu7 再併合の飛ばしを消す
+CoreEthnicLabelTests.C1_同じ文化の首都の蜂起では中核の割合が変わらず往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C4_首都と一緒に立った異文化の州は反乱国でも中核にならない｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C5_親の札が間に替わっても往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C6_札が同じでも中核でない扱いの本国格の州は独立で新しい国の中核になる｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.45000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.51000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.59999999999999998)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+
+## mu8 計器の列を本国格の州だけで数える
+CoreEthnicLabelTests.I1_計器の中核の割合は全ての州の人口で重みを付ける｜Assert.Equal() Failure: Strings differ
+
+## mu9 着手前の 3 ファイル（何もしない実装）
+CoreEthnicLabelTests.C1_同じ文化の首都の蜂起では中核の割合が変わらず往復で元に戻る｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C4_首都と一緒に立った異文化の州は反乱国でも中核にならない｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C5_親の札が間に替わっても往復で元に戻る｜Assert.Equal() Failure: Strings differ
+CoreEthnicLabelTests.C6_札が同じでも中核でない扱いの本国格の州は独立で新しい国の中核になる｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.45000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.51000000000000001)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.C7_異文化の州の同化が進んだ国でも首都の蜂起は往復で元に戻る(assimilated: 0.59999999999999998)｜Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+CoreEthnicLabelTests.L1_中核でない州の人口が自国より大きくても文化の札は替わらず宗教は人口のまま｜Assert.Equal() Failure: Values differ
+CoreEthnicLabelTests.L4_大きい異文化の州を割譲で取っても国の札は替わらない｜Assert.Equal() Failure: Strings differ
+
