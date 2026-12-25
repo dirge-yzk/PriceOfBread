@@ -564,7 +564,7 @@ public partial class GameViewModel
             // ★2026-11-04（作者「国営と民営の数を分ける必要を感じない＝合計値」「実質稼働数（工場数×稼働率）で表示」「稼働率が低い場合は色（赤→黄→緑）」）：
             //   1行目＝国営＋民営の完成した合計棟数（まだ建っていない意志があれば「+差分」を足す＝▲を押した手応え）。
             //   2行目＝稼働率（「稼働45%」・棟が無い財は「稼働—」）。色は割合の色の 1 つの定義（ShareInk.Util＝80% 未満で琥珀・50% 未満で赤・2026-12-16）・棟が無い間は灰。
-            //   内訳（国営・民営・建設予定・全国目標・稼働率）は縦線のツールチップ（FactoryTip）に残る。
+            //   内訳（国営・民営・建設予定）は州別の表（ProductionPage）に出る＝縦線のカウンターにホバーは無い（2026-11-11 でヘッダー以外のホバーを廃止）。
             int totU = stU + pvU, wantU = planU - totU;
             double utilV = !(util > 0) ? 0 : util < 1 ? util : 1;   // NaN（産出なし＝未測定）は0・上限1（否定形で NaN を落とす）
             nd.TotalCount = wantU > 0 ? $"合計{totU}+{wantU}" : $"合計{totU}";
@@ -573,7 +573,6 @@ public partial class GameViewModel
             nd.SalePrice = SalePriceLast(gi);
             nd.CanUpFactory = planU < _player.FactoryTargetMax;
             nd.CanDownFactory = planU > stU + pvU + pendU;
-            nd.FactoryTip = $"国営 {stU}棟　民営 {pvU}棟　建設予定 {pendU}棟　全国目標 {planU}棟　稼働率 {Fmt.Share(utilV)}";
         }
         _sBlocked = blockedOf; _sInactive = inactiveOf;
         // 財の表・労働の表（本体の目録が行と列を名乗る）。財の表は盤の節点と同じ集計から（二度走査しない）。
@@ -613,7 +612,7 @@ public partial class GameViewModel
     ///   （財政タブの <c>AdminTip</c>／<c>ForeignInTip</c> と同じ形）。
     /// 置き場の理由＝工業化は**州の量**で、生産タブでその量が並ぶのは州別の表だけ。表の行の「州名」（<c>CapitalTip</c>＝その州の新旧資本）は
     ///   1州の話なので、全国の順位をそこへ入れると36行ぶん同じ8行をくり返すことになる＝1つしかない見出しの側に置く。
-    ///   縦線の工場カウンター（<c>FactoryTip</c>）には置かない＝▲▼で建つ州を選ぶのは工業化ではなく
+    ///   縦線の工場カウンターには置かない＝▲▼で建つ州を選ぶのは工業化ではなく
     ///   <c>UtilityAgent.FacilityBuildScore</c>（不足の深さ×人が余っている）なので、上位8を並べると「次はこの州に建つ」と読める嘘になる。</summary>
     public string ProdRegionHeadTip => $"工業化　{Fmt.Share(_player.MeanIndustrialization)}\n" + string.Join("\n", IndustrializationTerms().Select(t => t.Text));
 
@@ -918,7 +917,6 @@ public sealed partial class ProdNode : ObservableObject
     [ObservableProperty] private IBrush? _runningBrush;       // 稼働率で赤→黄→緑
     [ObservableProperty] private bool _canUpFactory;
     [ObservableProperty] private bool _canDownFactory;
-    [ObservableProperty] private string? _factoryTip;   // 「国営 n棟　民営 n棟　目標 n棟」＝データのツールチップ
     private readonly Action<int>? _onStepFactory;
     public ProdNode() { }
     public ProdNode(Action<int> onStep) { _onStepFactory = onStep; }

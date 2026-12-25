@@ -301,7 +301,7 @@ public partial class GameViewModel
     //   結線済みの呼び手（(501) 段3 の後に grep で確認）：
     //     IndustrializationTerms → GameViewModel.Production.cs の ProdRegionHeadTip（生産タブ・州別上位8）
     //     PopulationTerms        → GameViewModel.Pop.cs（人口のページの規模の吹き出し）
-    //     ExplainTerms("Legitimacy") → GameViewModel.Politics.cs（政治タブ）
+    //     ExplainTerms("Exhaustion") → GameViewModel.Refresh.cs（自国の厭戦の内訳）
     //   行政力と対外信用の内訳（旧 AdminTerms・CreditTerms）と階級の層ごとの識字率・満足度・闘争度（旧 LiteracyClassTerms ほか）は、本体の目録（SimCore/Display の FiscalTables・PopTables）が組む。
     //   ⚠消す前に必ず grep で呼び手を数えること（この一覧を信じて呼び手0と決めない）。
     // 汚職＝要因の実値を中立表示（行政効率と清廉度が高いほど上限から削られる）。符号分解は誤読を招いたため撤去（2026-07-16）。
