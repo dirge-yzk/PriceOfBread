@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1061) 線 c101sel：計器の〈出す表を選ぶ口〉（POB_INSTRUMENTS_TABLES・Instruments.SelectTables）の番人。事前登録 measurements/m1061_20261112_prereg_sel.txt。
-/// S1＝未設定・空は全表。S2＝選んだ表は全表の run とバイト一致・選ばない表のファイルは 0 本（Open を通らずに書く表は今は無い＝Bypass は空）。
+/// S1＝未設定・空は全表。S2＝選んだ表は全表の run とバイト一致・選ばない表のファイルは 0 本（選びに依らず出る表は無い＝Bypass は空）。
 /// S3＝計算の切り（prodcap・sellr・subst・cpop・cearn）が他の表を変えない。S4＝対照：全表の run では切られる表が正の行数で出る（何もしない実装で緑にしない）。
 /// </summary>
 [Collection("Instruments")]
