@@ -1,54 +1,54 @@
-# 木 a7d0b7685dd33f83b7a3e87d7c1c183b0414abc9 の SimCore・着手前 f48d52923・回した試験＝EmptyPopReceiptsTests と ColonyPettyEntryTests（＋反証への答えの作業中の変更＝SimCore は注の 2 行だけ・m14 と m15 と持ち分の試験を足した回）
+# 木 c6bde2b9356f24bde4f56db8eef03bc3f0e9ee5a の SimCore・着手前 f48d52923・回した試験＝EmptyPopReceiptsTests と ColonyPettyEntryTests
 m0 変えない（対照） | 合計 31・緑 31・赤 0
 m1 移す段を止める | 合計 31・緑 15・赤 16
-   赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.17000000000000171
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 10) ： 1 か月目・空の 商人：稼ぎ 2290.7112401119516・地代 0・払い 0・貯蓄 2290.7112401119516
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ -1.050704620403095・地代 6.873241879596904・払い 0・貯蓄 -1.050704620403095
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 11) ： 1 か月目・空の 職人：稼ぎ 455.70637500000004・地代 0・払い 0・貯蓄 455.70637500000004
-   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
-   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
-   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 114.75434882728013・地代 5.3458547952420385・払い 0・貯蓄 114.75434882728013
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
-   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
    赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 1E-13) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 2) ： 1 か月目・空の 工場労働者：稼ぎ 0.39408397434167075・地代 0・払い 0・貯蓄 0.39408397434167075
-   赤 EmptyPopReceiptsTests.空の層に一人戻るとその月から自分で受け取る ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   240
+   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
    赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
    赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 0) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
+   赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.17000000000000171
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ -1.050704620403095・地代 6.873241879596904・払い 0・貯蓄 -1.050704620403095
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 10) ： 1 か月目・空の 商人：稼ぎ 2290.7112401119516・地代 0・払い 0・貯蓄 2290.7112401119516
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 114.75434882728013・地代 5.3458547952420385・払い 0・貯蓄 114.75434882728013
    赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 0) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.空の層に一人戻るとその月から自分で受け取る ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   240
+   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
+   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 2) ： 1 か月目・空の 工場労働者：稼ぎ 0.39408397434167075・地代 0・払い 0・貯蓄 0.39408397434167075
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 11) ： 1 か月目・空の 職人：稼ぎ 455.70637500000004・地代 0・払い 0・貯蓄 455.70637500000004
 m2 地代だけ移さない | 合計 31・緑 26・赤 5
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 0・地代 5.3458547952420385・払い 0・貯蓄 0
-   赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 農民 の地代の記録：0 ≠ 手の値 3
    赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ 0・地代 6.873241879596904・払い 0・貯蓄 0
    赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   96
    赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   96
+   赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 農民 の地代の記録：0 ≠ 手の値 3
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 0・地代 5.3458547952420385・払い 0・貯蓄 0
 m3 赤字を移さない | 合計 31・緑 28・赤 3
-   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
    赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ -1.050704620403095・地代 0・払い 0・貯蓄 -1.050704620403095
+   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
    赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 農民 の負う赤字（−42−〔−20〕）：0 ≠ 手の値 -22
 m4 重みを等分 | 合計 31・緑 22・赤 9
-   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：818.4806050703585 ≠ 手の値 838.8092706477529
-   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 0) ： 空の持ち主・農民 の稼ぎ：880 ≠ 手の値 968
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：736 ≠ 手の値 771.2
-   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1566.6666666666667 ≠ 手の値 1475
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：736 ≠ 手の値 771.2
    赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 1E-13) ： 空の働き手・農民 の稼ぎ：736 ≠ 手の値 892
-   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 0) ： 空の働き手・農民 の稼ぎ：736 ≠ 手の値 892
+   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1566.6666666666667 ≠ 手の値 1475
    赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：880 ≠ 手の値 968
    赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：818.4806050703585 ≠ 手の値 838.8092706477529
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：736 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 0) ： 空の持ち主・農民 の稼ぎ：880 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：736 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 0) ： 空の働き手・農民 の稼ぎ：736 ≠ 手の値 892
+   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：818.4806050703585 ≠ 手の値 838.8092706477529
 m5 人数の線を外す（0 超なら居る） | 合計 31・緑 23・赤 8
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
-   赤 EmptyPopReceiptsTests.貯蓄の無い空の層の国債も人の居る層へ人数の比で移る ： 農民の国債：54.21052631578947 ≠ 手の値 80
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
    赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
+   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
    赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 1E-13) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
    赤 EmptyPopReceiptsTests.開幕の国債は人の居る投資家だけが貯蓄の比で持つ ： 貯蓄 100 の投資家：88.88888888888889 ≠ 手の値 200
-   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.貯蓄の無い空の層の国債も人の居る層へ人数の比で移る ： 農民の国債：54.21052631578947 ≠ 手の値 80
    赤 EmptyPopReceiptsTests.代金は空の持ち主と空の働き手でなく州の人の居る層へ人数の比で届く ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 933.33333300000004 (rounded from 933.33333333333337)&#xD; Actual:   373.33333299999998 (roun
 m6 不在地主の分も移す | 合計 31・緑 29・赤 2
-   赤 EmptyPopReceiptsTests.在地の資本家が空でも首都の投資家は産地の正味を全部受け在地には何も残らない ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 0.17000000000000001 (rounded from 0.17000000000000171)&#xD; Actual:   0 (rounded from 0)
    赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 農民 の負う赤字（−42−〔−20〕）：-42 ≠ 手の値 -22
+   赤 EmptyPopReceiptsTests.在地の資本家が空でも首都の投資家は産地の正味を全部受け在地には何も残らない ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 0.17000000000000001 (rounded from 0.17000000000000171)&#xD; Actual:   0 (rounded from 0)
 m7 国債を移さない | 合計 31・緑 30・赤 1
    赤 EmptyPopReceiptsTests.貯蓄の無い空の層の国債も人の居る層へ人数の比で移る ： 農民の国債：10 ≠ 手の値 80
 m8 開幕の配りが空の投資家へも | 合計 31・緑 30・赤 1
@@ -56,10 +56,10 @@ m8 開幕の配りが空の投資家へも | 合計 31・緑 30・赤 1
 m9 空の首都の投資家も不在地主 | 合計 31・緑 30・赤 1
    赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.17000000000000171
 m10 PaySales の受け手を人数を見ずに | 合計 31・緑 26・赤 5
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.5, crownSlot: 0.20000000000000001, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 884 (rounded from 884)&#xD; Actual:   800 (rounded from 800)
-   赤 EmptyPopReceiptsTests.代金は空の持ち主と空の働き手でなく州の人の居る層へ人数の比で届く ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 933.33333300000004 (rounded from 933.33333333333337)&#xD; Actual:   0 (rounded from 0)
    赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.DoesNotContain() Failure: Filter matched in collection&#xD;              ↓ (pos 0)&#xD; Collection: [Pop { Ages = [0.014999999999999999, 0.014999999999999999, 0.06
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.5, crownSlot: 0.20000000000000001, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 884 (rounded from 884)&#xD; Actual:   800 (rounded from 800)
    赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
+   赤 EmptyPopReceiptsTests.代金は空の持ち主と空の働き手でなく州の人の居る層へ人数の比で届く ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 933.33333300000004 (rounded from 933.33333333333337)&#xD; Actual:   0 (rounded from 0)
    赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
 m11 赤字の月に地代の記録を在地に残す | 合計 31・緑 30・赤 1
    赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 首都の投資家の地代の記録：0 ≠ 手の値 30
@@ -68,33 +68,33 @@ m12 首都が払えない赤字も残す | 合計 31・緑 30・赤 1
 m13 空の商人の稼ぎの欄を読む（旧の形） | 合計 31・緑 30・赤 1
    赤 EmptyPopReceiptsTests.商人の居ない州は売り買いがあれば稼ぎの欄が0でも商人が入る(trade: True) ： Assert.InRange() Failure: Value not in range&#xD; Range:  (0.050000000000000003 - 0.40000000000000002)&#xD; Actual: 0
 m14 土地の持ち分の枝だけ人数を見ない | 合計 31・緑 28・赤 3
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.5, crownSlot: 0.20000000000000001, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 884 (rounded from 884)&#xD; Actual:   800 (rounded from 800)
    赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.5, crownSlot: 0.20000000000000001, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 884 (rounded from 884)&#xD; Actual:   800 (rounded from 800)
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
 m15 商人の入る口が空の商人へいつも開く（売り買いを見ない） | 合計 31・緑 30・赤 1
    赤 EmptyPopReceiptsTests.商人の居ない州は売り買いがあれば稼ぎの欄が0でも商人が入る(trade: False) ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.19947396146033836
 z0 着手前の形（m1・m7〜m11・m13 を重ねる） | 合計 31・緑 7・赤 24
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
    赤 EmptyPopReceiptsTests.代金は空の持ち主と空の働き手でなく州の人の居る層へ人数の比で届く ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 933.33333300000004 (rounded from 933.33333333333337)&#xD; Actual:   0 (rounded from 0)
-   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
+   赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.17000000000000171
+   赤 EmptyPopReceiptsTests.貯蓄の無い空の層の国債も人の居る層へ人数の比で移る ： 農民の国債：10 ≠ 手の値 80
+   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
+   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
    赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 2) ： 1 か月目・空の 工場労働者：稼ぎ 0.39408397434167075・地代 0・払い 0・貯蓄 0.39408397434167075
    赤 EmptyPopReceiptsTests.赤字の月は首都の投資家が持ち高まで埋め残りは州の人が負い地代の記録は持ち主へ ： 首都の投資家の地代の記録：0 ≠ 手の値 30
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 11) ： 1 か月目・空の 職人：稼ぎ 455.70637500000004・地代 0・払い 0・貯蓄 455.70637500000004
-   赤 EmptyPopReceiptsTests.貯蓄の無い空の層の国債も人の居る層へ人数の比で移る ： 農民の国債：10 ≠ 手の値 80
-   赤 EmptyPopReceiptsTests.空の層に一人戻るとその月から自分で受け取る ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   240
-   赤 EmptyPopReceiptsTests.開幕の国債は人の居る投資家だけが貯蓄の比で持つ ： 貯蓄 100 の投資家：0.8385744234800839 ≠ 手の値 200
-   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
-   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 1E-13) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
-   赤 EmptyPopReceiptsTests.商人の居ない州は売り買いがあれば稼ぎの欄が0でも商人が入る(trade: True) ： Assert.InRange() Failure: Value not in range&#xD; Range:  (0.050000000000000003 - 0.40000000000000002)&#xD; Actual: 0
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 114.75434882728013・地代 5.3458547952420385・払い 0・貯蓄 114.75434882728013
-   赤 EmptyPopReceiptsTests.首都の投資家が空なら産地の正味は州の人の居る層へ届く ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   0.17000000000000171
-   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 1E-13) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
-   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 0) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
-   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ -1.050704620403095・地代 6.873241879596904・払い 0・貯蓄 -1.050704620403095
-   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
-   赤 EmptyPopReceiptsTests.赤字の月も人の居る層が人数の比で負い国のお金の和は変わらない ： 空の持ち主の赤字・農民 の稼ぎ：1650 ≠ 手の値 1475
    赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 10) ： 1 か月目・空の 商人：稼ぎ 2290.7112401119516・地代 0・払い 0・貯蓄 2290.7112401119516
-   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.開幕の国債は人の居る投資家だけが貯蓄の比で持つ ： 貯蓄 100 の投資家：0.8385744234800839 ≠ 手の値 200
    赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.5, crownSlot: 0.20000000000000001, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 884 (rounded from 884)&#xD; Actual:   800 (rounded from 800)
    赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 0) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 11) ： 1 か月目・空の 職人：稼ぎ 455.70637500000004・地代 0・払い 0・貯蓄 455.70637500000004
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 0) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 3) ： 1 か月目・空の 資本家：稼ぎ 114.75434882728013・地代 5.3458547952420385・払い 0・貯蓄 114.75434882728013
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 1E-13) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
+   赤 EmptyPopReceiptsTests.空の層に一人戻るとその月から自分で受け取る ： Assert.Equal() Failure: Values differ&#xD; Expected: 0&#xD; Actual:   240
+   赤 EmptyPopReceiptsTests.商人が空なら流通の取り分は人の居る層へ人数の比で届く(size: 0) ： 空の商人・農民 の稼ぎ：800 ≠ 手の値 838.8092706477529
+   赤 EmptyPopReceiptsTests.国の州でどの階級が空でも空の層は何も受け取らず国のお金の和は変わらない(cls: 6) ： 1 か月目・空の 聖職者：稼ぎ -1.050704620403095・地代 6.873241879596904・払い 0・貯蓄 -1.050704620403095
+   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 0) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892
+   赤 EmptyPopReceiptsTests.聖職者が空なら土地の持ち分の地代も記録も人の居る層へ人数の比で届く(size: 1E-13) ： 空の聖職者・農民 の稼ぎ：704 ≠ 手の値 771.2
+   赤 EmptyPopReceiptsTests.商人の居ない州は売り買いがあれば稼ぎの欄が0でも商人が入る(trade: True) ： Assert.InRange() Failure: Value not in range&#xD; Range:  (0.050000000000000003 - 0.40000000000000002)&#xD; Actual: 0
+   赤 EmptyPopReceiptsTests.工場の持ち主が空ならその稼ぎは人の居る層へ人数の比で届く(size: 1E-13) ： 空の持ち主・農民 の稼ぎ：800 ≠ 手の値 968
+   赤 EmptyPopReceiptsTests.代金のうち空の聖職者の土地の持ち分も州の人の居る層へ人数の比で届く(ownerSlot: 0.69999999999999996, crownSlot: 0, size: 0) ： Assert.Equal() Failure: Values are not within 6 decimal places&#xD; Expected: 964 (rounded from 964)&#xD; Actual:   880 (rounded from 880)
+   赤 EmptyPopReceiptsTests.働き手が空なら賃金は人の居る層へ人数の比で届く(size: 1E-13) ： 空の働き手・農民 の稼ぎ：640 ≠ 手の値 892

@@ -112,3 +112,4 @@
  5136＋全長 6 本・赤 1・スキップ 5・--list-tests と一致・savetest は緑。赤＝ソースを数える番人 ValueCountRatchetTests（SimCore の型の外の .Value が 643→651）。[6] の〈ソースを走査する番人は WriterRatchet だけが動く〉は外れ。
  直し：表は上げず、EmptyPopEstate.PassIncome・Step と Colonial.RemitAbsenteeRent の額を単位つきの型のまま足し引きする形へ（651→643・式と足す順は同じ）。フルスイートの赤の直しで、世界の出力を見た後の変更ではない。
  同じ結果の確かめ：種 1789・12 四半期の商人の表（3,278 行・5〜6 桁）が前の形と一致・軌道の写し（計算量の表・全桁の徴兵の値）も変わらず緑。SimCore が変わったのでフルスイートは回し直す（結果は suite_ep.txt）。突然変異も今の形で回し直した（mut_ep.txt）。
+ 2 回目（木 c6bde2b93＝最後の形）：5136＋全長 6 本・赤 0・スキップ 5・--list-tests と一致・savetest と leakhunt は緑。突然変異 m1〜m15 と着手前の形は全て赤・対照は緑。
