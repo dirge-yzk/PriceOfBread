@@ -76,36 +76,21 @@ public partial class GameViewModel
     // ⚠2026-08-23の王権支持度の撤去で読み手ゼロ＝第5段5-3/5-4の母数（PoliticalQuantities.MandateBase）はエンジン専用に戻った。
 
     // 総動員時の兵数（2026-11-12 B50：割合・倍率をやめて兵数の実数を出す。基準の兵数は直下の兵士の行が持つ）。
-    // ★2026-08-16 作者指摘「新たに集められる割合なのか、元から兵士だったPOPの割合なのか分からない」＝**どちらでもない**。
-    //   実体＝Military.Step:191 の目標兵数 `conscriptFrac × lawFrac × 兵役の母数`＝総動員ONの戦時に、
-    //   徴兵対象人口（農民＋都市労働者＋**現役の兵士**＝Military.cs:166 の manpower）のうち兵士になる到達点の兵数（新規分でなく到達点）。
-    //   徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない＝今の兵数を下回らない。
-    // 内訳：levée en masse の深さ MobilizationConscriptFrac ×
-    //   徴兵法の倍率（皆兵＝UniversalConscriptionFactor）。国民意識の門は (1193) で消した。
-    // ⚠徴兵法の倍率（皆兵で2.5倍）は Military.cs:190-191 が最後に必ず掛けるのに表示だけが落としていた＝
-    //   皆兵の国で実際の 2/5 の数字を出していた（同ファイルの原則「表示だけが別式になるのを避ける」の破れ）。同時に是正。
+    //   実体＝総動員した戦時の徴募の目標の国の和＝本体の読むだけの口 Military.SeatsTotal（州ごとの WarSeat＝割合×母数を器で押さえ、席を下回らない・母数は働き盛りの男〔RegionManpower〕・法の倍率は掛けない）。
+    //   (2280) c354pm 画面に式の写しを置かない（旧は母数が頭数の全部・皆兵の 2.5 倍・器を読まなかった）。
+    //   徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない。志願兵制の国は総動員しても徴募の目標が立たない（Military.cs の lawConscripts）。
     public string PolityMobilizationText
     {
         get
         {
             var c = _player.Coef;
-            double lawFrac = _player.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-            double manpower = 0, soldiers = 0;
+            double soldiers = 0;
             foreach (var r in _player.Regions)
-            {
-                double pool = 0, sld = 0;
                 foreach (var p in r.Pops)
-                {
-                    if (p.IsSoldier) sld += p.Size;
-                    else if (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB) pool += p.Size;
-                }
-                soldiers += sld;
-                manpower += (pool + sld) * Politics.RuleDelivery(r, c);   // 兵役の母数＝Military.Step と同一（州ごとの支配度 段3）
-            }
+                    if (p.IsSoldier) soldiers += p.Size;
             if (!(soldiers > 0)) return "—";
-            // Military.Step の目標兵数と同一式（母数＝農民＋都市労働者＋現役の兵士）。★M1（2026-09-19）：強制徴募は徴兵法≥選抜の国だけ（Military.cs:187 と同じ述語）
-            //   ＝志願兵制の国では総動員しても徴募の目標が立たない＝下の下限は今の兵数（表示だけが別式になるのを避ける）。
-            double target = _player.ConscriptionLaw >= ConscriptionLaw.Selective ? c.MobilizationConscriptFrac.Value * lawFrac * manpower : 0;
+            double target = _player.ConscriptionLaw >= ConscriptionLaw.Selective
+                ? Military.SeatsTotal(_player, c, true, Math.Max(c.ConscriptionFraction.Value, c.MobilizationConscriptFrac.Value), out _, out _, out _) : 0;
             // 徴募は max(現状, 総動員目標)＝総動員で軍が減ることはない。目標が今の兵数以下なら総動員しても兵は増えない＝
             //   今の兵数をそのまま出すと下の「兵士 実際」と同じ数が 2 行に並ぶ（2 回目の目の点検 W6）ので、増えないと出す。
             return target > soldiers ? Fmt.Men(target) : "増員なし";
@@ -139,28 +124,25 @@ public partial class GameViewModel
         get
         {
             if (!_player.PoliticsEnabled) return "—";
-            var agg = Ideologies.National(_player);
-            Polity best = _player.Polity; double bestS = double.NegativeInfinity;
-            foreach (var pol in Ideologies.Polities)
-            {
-                double sup = Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(pol), _player.Coef.IdeologyAffinitySlope);
-                if (sup > bestS) { bestS = sup; best = pol; }
-            }
             // ★2026-08-09作者フィードバック：「現政体が最有力」という自明な言い回しをやめ、**素直に政体名を出す**。
             //   一致/不一致はホバー（PolityAttractorTip の「◀ 現政体」）で読める＝行は望まれている政体の名前だけを持つ。
-            return PolityRegimeJa(best);
+            //   (2280) c354pm 行き先は本体 Politics.Transition と同じ読むだけの関数 Politics.ReadCoup（今の政体の座標の寄せ・実績の倍・ブルジョワ独裁への足しを含む）。
+            return PolityRegimeJa(ReadCoupNow().Attractor);
         }
     }
-    // 政体支持ベクトル（革命の方向・2026-07-15）：各政体の支持度を降順で。現政体に印。PolityAttractorText のホバーに出す（捨てていた計算値を露出＝ほぼ追加計算なし）。
+    /// <summary>(2280) c354pm 本体の政変の門と同じ読むだけの関数（挑戦＝今期保存の改革派＋急進派・保持＝実効の治安維持力）。画面の政変圧力・色・ホバー・望まれている政体が 1 本で読む。</summary>
+    private Politics.CoupRead ReadCoupNow(Span<double> supports = default)
+        => Politics.ReadCoup(_player, _player.Coef, _player.ReformistPower, _player.RadicalPower, PoliticalQuantities.EffectiveCoerce(_player, _player.Coef), supports);
+    // 政体支持ベクトル（革命の方向・2026-07-15）：各政体の支持度を降順で。現政体に印。PolityAttractorText のホバーに出す（本体の門と同じ支持の値＝ReadCoup の出力を並べるだけ）。
     public string PolityAttractorTip
     {
         get
         {
             if (!_player.PoliticsEnabled) return "";
-            var agg = Ideologies.National(_player);
+            var sup = new double[Ideologies.Polities.Length];
+            ReadCoupNow(sup);
             var list = new List<(Polity Pol, double Sup)>();
-            foreach (var pol in Ideologies.Polities)
-                list.Add((pol, Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(pol), _player.Coef.IdeologyAffinitySlope)));
+            for (int k = 0; k < sup.Length; k++) list.Add((Ideologies.Polities[k], sup[k]));
             var current = PowerAffinity.PolityFromShares(_player);
             return string.Join("\n", list.OrderByDescending(x => x.Sup)
                 .Select(x => $"{PolityRegimeJa(x.Pol)}　{Fmt.Share(x.Sup)}{(x.Pol == current ? "　◀ 現政体" : "")}"));
@@ -168,14 +150,19 @@ public partial class GameViewModel
     }
     // 反体制派の戦力比の内訳（実値＝エンジンの勢力値）：改革派＋急進派 対 治安維持力。ChallengeText のホバー。
     // 語は国内勢力の StrengthTip（勢力の強さ／治安維持力／義勇兵）に揃える＝同じ量を2つの名前で呼ばない。
+    // (2280) c354pm 行き先が今と違い慣性を超える時は、離反した兵の分（保持の側から挑戦の側へ移る分）も出す＝比の分子と分母の内訳が全部並ぶ。
     public string ChallengeTip
     {
         get
         {
             double reform = _player.ReformistPower, radical = _player.RadicalPower;
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
-            double sum = reform + radical + coerce;
-            return sum <= 1e-9 ? "" : $"改革派 {reform:F1}\n急進派 {radical:F1}\n治安維持力 {coerce:F1}";
+            var read = ReadCoupNow();
+            double coerceRaw = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
+            double sum = reform + radical + coerceRaw;
+            if (sum <= 1e-9) return "";
+            string tip = $"改革派 {reform:F1}\n急進派 {radical:F1}";
+            if (read.Passes) tip += $"\n離反した兵 {coerceRaw - read.Coerce:F1}";
+            return tip + $"\n治安維持力 {read.Coerce:F1}";
         }
     }
     // 自国の国力スコア4分解（勝利条件の可視化・2026-07-15）：軍事/生産の豊かさ/金融/技術＋首位との差。国名/地位のホバーに出す（順位だけでは何を伸ばせば良いか読めない）。
@@ -189,10 +176,10 @@ public partial class GameViewModel
     {
         get
         {
-            double challenge = _player.ReformistPower + _player.RadicalPower;
+            var read = ReadCoupNow();   // (2280) c354pm 本体の政変の門が比べる値（離反を移した後）
+            double challenge = read.Challenge;
             if (!(challenge > 0)) return "0%";   // ★否定形＝NaN も弾く（有限値では challenge <= 0 と厳密同値）
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // 第5段5-1：coerce 4実装の一元化（エンジンの判定と同一式）
-            return (challenge / Math.Max(1.0, coerce)).ToString("P0");
+            return (challenge / Math.Max(1.0, read.Coerce)).ToString("P0");
         }
     }
     // 分離リスクの表示は撤去（★2026-08-16 作者裁定＝国内勢力の一覧が同じことを行ごとに出す）。プロパティ・通知とも削除済み。
@@ -201,9 +188,8 @@ public partial class GameViewModel
     {
         get
         {
-            double challenge = _player.ReformistPower + _player.RadicalPower;
-            double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);
-            return challenge > Math.Max(1.0, coerce) ? FactionStrengthDanger : FactionStrengthCalm;
+            var read = ReadCoupNow();
+            return read.Challenge > Math.Max(1.0, read.Coerce) ? FactionStrengthDanger : FactionStrengthCalm;
         }
     }
     // 移民の収支はヘッダーの人口 Stat へ統合（POPタブから移動・専用プロパティ撤去2026-07-12）。
@@ -315,7 +301,7 @@ public partial class GameViewModel
     //   結線済みの呼び手（(501) 段3 の後に grep で確認）：
     //     IndustrializationTerms → GameViewModel.Production.cs の ProdRegionHeadTip（生産タブ・州別上位8）
     //     PopulationTerms        → GameViewModel.Pop.cs（人口のページの規模の吹き出し）
-    //     ExplainTerms("Legitimacy") → GameViewModel.Politics.cs（政治タブ）
+    //     ExplainTerms("Exhaustion") → GameViewModel.Refresh.cs（自国の厭戦の内訳）
     //   行政力と対外信用の内訳（旧 AdminTerms・CreditTerms）と階級の層ごとの識字率・満足度・闘争度（旧 LiteracyClassTerms ほか）は、本体の目録（SimCore/Display の FiscalTables・PopTables）が組む。
     //   ⚠消す前に必ず grep で呼び手を数えること（この一覧を信じて呼び手0と決めない）。
     // 汚職＝要因の実値を中立表示（行政効率と清廉度が高いほど上限から削られる）。符号分解は誤読を招いたため撤去（2026-07-16）。

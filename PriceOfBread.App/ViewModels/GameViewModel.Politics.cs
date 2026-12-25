@@ -130,11 +130,7 @@ public partial class GameViewModel
     public double ShareArmy { get; private set; }
     public double ShareRevolution { get; private set; }
     // ⚠撤去2026-08-23（読み手ゼロ）: ShareLegendText ＝PoliticsTab は ShareCrown/ShareParliament/ShareArmy/ShareRevolution を個別に束縛（凡例文字列は誰も読まない）。
-    public string ShareTip { get; private set; } = "";            // 連合前→連合後（誰が誰に付いたか）
-    public string LegitimacySplitText { get; private set; } = ""; // 正統性の比（王権:議会）
-    public string BudgetPowerText { get; private set; } = "";     // 予算権の配分
     public string BudgetLawName { get; private set; } = "";       // 予算法（勅令/部分承認/議会承認）
-    public string CommandPowerText { get; private set; } = "";    // 統帥権の配分
     public string CommandLawName { get; private set; } = "";      // 統帥法（王権/分割/議会統制）
     public bool ArmyHoldsCommand { get; private set; }            // ★軍が指揮権を独占（統帥と予算が軍部へ）
     // ★半円グラフ（作者指示2026-09-07「円グラフより半円グラフの方が可視性が高い＝政治・支配度は半円で」・旧2026-08-22 円グラフ）：4枚の扇形の Path データ（SVG 記法→Conv.PathData）。
@@ -156,9 +152,6 @@ public partial class GameViewModel
     [ObservableProperty] private string _legitTopText = "";     // 半円の下＝優勢な側とその割合（内訳はホバー）
     [ObservableProperty] private string _budgetTopText = "";
     [ObservableProperty] private string _commandTopText = "";
-    [ObservableProperty] private string _legitTip = "";
-    [ObservableProperty] private string _budgetTip = "";
-    [ObservableProperty] private string _commandTip = "";
     /// <summary>王権/議会/軍部の3値から小半円の扇形3枚と「優勢な側 n%」の1行を作る（合計が0なら空＝描かない）。</summary>
     private static (IReadOnlyList<HalfPieSlice> slices, string top) SmallPie(double crown, double parl, double army)
     {
@@ -169,41 +162,15 @@ public partial class GameViewModel
                    : crown >= parl ? $"王権 {Fmt.Share(fc)}" : $"議会 {Fmt.Share(fp)}";
         return ([new(fc, SliceCrown), new(fp, SliceParliament), new(army / sum, SliceArmy)], top);
     }
-    [ObservableProperty] private string _pcDeltaText = "—";           // 今期の変化＝観測値（前四半期との差）
-    [ObservableProperty] private string _pcDeltaTip = "";
-    [ObservableProperty] private IBrush _pcDeltaBrush = TermNeutral;
     [ObservableProperty] private string _armyLoyaltyText = "";        // 軍の忠誠＝向き（王権寄り/議会寄り）と値
-    [ObservableProperty] private string _armyLoyaltyTip = "";
     [ObservableProperty] private string _armyPowerText = "";          // 軍の政治力＝どれだけの重さで押すか
-    [ObservableProperty] private string _armyPowerTip = "";
 
-    private int _pcQuarterStamp = -1;   // 四半期境界の検出（年×4＋四半期。GameViewModel.Fiscal.cs の _prevQuarterStamp と同型）
-    private double _pcPrev;             // 前四半期の議会統制力（「今期の変化」の基準）
-    private double _pcFrom;             // 確定した「今期の変化」の始点（ホバー用＝_pcPrev は次の基準へ進んでしまうので別に持つ）
-    private bool _pcDeltaKnown;         // 初回（開始直後・ロード直後）は基準化のみ＝変化を出さない
-    private int _pcGrantPrev;           // 前四半期の下賜回数（World.ReformGrantCount＝上からの改革で床を与えた診断カウンタ）
-    private int _pcGrantInQuarter;      // 今期に下賜が起きた回数（ジャンプの説明＝ホバーに出す）
 
 
     private void BuildPowerStruggle()
     {
         var w = _player;
         var c = w.Coef;
-        double pc = Math.Clamp(w.ParliamentControl, 0, 1);
-        // --- 今期の変化＝観測値（式を使わない）。四半期境界でだけ基準を進める＝月次Refreshで0に潰れない。
-        int q = w.Year * Calendar.QuartersPerYear + w.Quarter;
-        if (q != _pcQuarterStamp)
-        {
-            if (_pcQuarterStamp >= 0)
-            {
-                double d = pc - _pcPrev;
-                PcDeltaText = Fmt.SignedPct2(d);
-                PcDeltaBrush = Math.Abs(d) < 5e-6 ? TermNeutral : d > 0 ? TermPlus : TermMinus;
-                _pcFrom = _pcPrev; _pcDeltaKnown = true;
-                _pcGrantInQuarter = Math.Max(0, w.ReformGrantCount - _pcGrantPrev);
-            }
-            _pcPrev = pc; _pcGrantPrev = w.ReformGrantCount; _pcQuarterStamp = q;
-        }
         // --- ★政治資本の在庫 a/b（作者裁定N2・2026-09-21）：a＝max(0, b−目減り)／b＝支持と権力の大きさ ---
         //   物差しは法律タブの代価表示（cost×100）と同じ＝「政治資本 18 / 22」と「政治資本 2」が同じ単位で並ぶ。
         //   ★2026-09-21 ㉖で旗を焼き込み＝行は常設（旧＝旗0では行ごと出さない可視条件）。
@@ -221,20 +188,12 @@ public partial class GameViewModel
             ShareParliament = eff[(int)PowerAffinity.Holder.Parliament];
             ShareArmy = eff[(int)PowerAffinity.Holder.Army];
             ShareRevolution = eff[(int)PowerAffinity.Holder.Revolution];
-            string armyAlly = co.Ally[(int)PowerAffinity.Holder.Army] == PowerAffinity.Holder.Army
-                ? "単独" : PowerAffinity.HolderNames[(int)co.Ally[(int)PowerAffinity.Holder.Army]];
-            ShareTip = $"連合前　王権 {Fmt.Share(co.Raw[0])}　議会 {Fmt.Share(co.Raw[1])}　軍部 {Fmt.Share(co.Raw[2])}　革命勢力 {Fmt.Share(co.Raw[3])}"
-                     + $"\n軍部の同盟先　{armyAlly}"
-                     + (co.SoleRuler is { } sr ? $"\n単独支配　{PowerAffinity.HolderNames[(int)sr]}" : "\n連合政治（単独支配なし）");
             var (l2c, l2p) = PowerAffinity.Legitimacy2(w);
-            LegitimacySplitText = $"王権 {Fmt.Share(l2c)}　議会 {Fmt.Share(l2p)}";
             var (bC, bP, bA) = PowerAffinity.BudgetShares(w);
             var (mC, mP, mA) = PowerAffinity.CommandShares(w);
             BudgetLawName = w.BudgetLaw switch { BudgetLaw.Decree => "勅令", BudgetLaw.Partial => "部分承認", _ => "議会承認" };
             CommandLawName = w.CommandLaw switch { CommandLaw.Crown => "王権", CommandLaw.Split => "分割", _ => "議会統制" };
             ArmyHoldsCommand = PowerAffinity.ArmyHoldsCommand(w);
-            BudgetPowerText = ArmyHoldsCommand ? "軍部 100%" : $"王権 {Fmt.Share(bC)}　議会 {Fmt.Share(bP)}";
-            CommandPowerText = ArmyHoldsCommand ? "軍部 100%" : $"王権 {Fmt.Share(mC)}　議会 {Fmt.Share(mP)}";
             // 小半円グラフ（作者指示2026-08-24・2026-09-07 半円化）＝上と同じ値をそのまま扇形にする（第二の式を置かない）。正統性は王権と議会の2者だけ。
             var lp = SmallPie(l2c, l2p, 0);
             var bp = SmallPie(bC, bP, bA);
@@ -242,43 +201,26 @@ public partial class GameViewModel
             LegitSlices = lp.slices; LegitTopText = lp.top;
             BudgetSlices = bp.slices; BudgetTopText = bp.top;
             CommandSlices = mp.slices; CommandTopText = mp.top;
-            // ★2026-09-23：正統性の**説明API（ExplainLedger）の内訳**をこの半円のホバーへ足す（行は増やさない＝既存のセルのホバー）。
-            //   理由＝ヘッダーの「正統性」Stat（GameViewModel.Refresh.cs の StatGExplain）が畳まれると ExplainLedger の読み手が
-            //   UI から消えて死蔵になる。書式はそのヘッダーと**同じ F3**＝同じ量が2箇所で違う桁に見えない。
-            //   整形（＋/−・|Δ|<5e-4 の間引き・降順）は既存の ExplainTerms 1本を呼ぶだけ＝第二の式を置かない。
-            string legitTip = LegitimacySplitText;
-            foreach (var t in ExplainTerms("Legitimacy", v => v.ToString("F3"))) legitTip += "\n" + t.Text;   // 台帳が空（計測前・非プレイヤー）なら1行も足さない＝旧表示のまま
-            LegitTip = legitTip;
-            BudgetTip = $"{BudgetLawName}　{BudgetPowerText}";
-            CommandTip = $"{CommandLawName}　{CommandPowerText}";
             PowerSlices = [new(ShareCrown, SliceCrown), new(ShareParliament, SliceParliament), new(ShareArmy, SliceArmy), new(ShareRevolution, SliceRevolution)];
             OnPropertyChanged(nameof(PowerSlices));
             OnPropertyChanged(nameof(ShareCrown)); OnPropertyChanged(nameof(ShareParliament));
             OnPropertyChanged(nameof(ShareArmy)); OnPropertyChanged(nameof(ShareRevolution));
-            OnPropertyChanged(nameof(ShareTip));
-            OnPropertyChanged(nameof(LegitimacySplitText)); OnPropertyChanged(nameof(BudgetPowerText));
-            OnPropertyChanged(nameof(BudgetLawName)); OnPropertyChanged(nameof(CommandPowerText));
+            OnPropertyChanged(nameof(BudgetLawName));
             OnPropertyChanged(nameof(CommandLawName)); OnPropertyChanged(nameof(ArmyHoldsCommand));
         }
         if (!HasPowerStruggle) { PowerShifts.Clear(); return; }   // ★可視条件は節と同一（HasParliament ではない＝議会の成立前から組む・作者裁定2026-08-18）
 
         // 閾値（立憲の床・下抜け）は出さない（作者裁定 2026-09-23・2026-11-11「下抜けは意味不明」）＝下賜の回数だけ
         ParliamentControlTip = w.ReformGrantCount > 0 ? $"上からの改革の下賜 {w.ReformGrantCount}回" : "";
-        PcDeltaTip = (_pcDeltaKnown ? $"前四半期 {_pcFrom:P1}　今期 {pc:P1}" : $"今期 {pc:P1}")
-                   + (_pcGrantInQuarter > 0 ? $"\n上からの改革の下賜 {_pcGrantInQuarter}回" : "");
 
         // --- 軍＝どちらに（忠誠）、どれだけの重さで（政治力）押すか -----------------------------------------
-        // 忠誠の実体＝CrownParliament `ArmyAllegiance = clamp(lean + milAff, -1, 1)`。2因子をホバーへ開く。
+        // 忠誠の実体＝CrownParliament `ArmyAllegiance = clamp(lean + milAff, -1, 1)`（値は w.ArmyAllegiance をそのまま出す）。
         // ★2026-08-18：給与の乗算は撤去（給与は帰属でなく規律・能力＝即応度を動かす）。即応度は軍事タブの側で見る。
         double lean = CrownParliament.SoldierCrownLean(w);                            // エンジンの関数をそのまま呼ぶ
-        double milAff = c.ArmyMilitarismAffinity * PoliticalQuantities.OfficerAppointmentCrownward(w);   // ★2026-08-18＝将校の任免権の所在
         ArmyLoyaltyText = $"{ArmyAllegianceText}　{Fmt.SignedPct(w.ArmyAllegiance)}";   // −100%（議会）〜＋100%（王権）
-        ArmyLoyaltyTip = $"兵士の思想の傾き {Fmt.Signed2(lean)}　将校の任免権 {Fmt.Signed2(milAff)}";
         // 政治力＝PolicyPreferences.ArmyPower（係数×兵士の人口比×(1−議会統制力)）。×100＝法律タブの賛否ホバーと同じ目盛り。
         double armyPower = PolicyPreferences.ArmyPower(w);
         ArmyPowerText = Fmt.Share(armyPower);
-        ArmyPowerTip = $"兵士の人口比 {(w.TotalPopulation > 1 ? w.SoldierSizeK() / w.TotalPopulation : 0):P1}"
-                     + $"　議会統制力 {Fmt.Share(pc)}　係数 {c.ArmyPoliticalWeight:F1}";
 
         // --- 議会統制力を動かした経路（CrownParliament.Step と1対1・寄与の大きい順） -------------------------
         var rows = new List<PowerShiftRow>();
@@ -326,7 +268,7 @@ public partial class GameViewModel
             {
                 double crown = Math.Max(S(Polity.Absolutist), Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
                 if (crown > rep)
-                    Add("王権の圧力", -c.ParliamentPressureRate * (crown - rep) * w.Legitimacy,
+                    Add("王権の圧力", -c.ParliamentPressureRate * (crown - rep) * w.Legitimacy * w.ParliamentControl,   // 本体は議会統制力×(1−率×差×正統性)＝議会統制力に比例して削れる（CrownParliament.Step）
                         $"王権の形の支持 {crown:F2}　代議制の支持 {rep:F2}　正統性 {Fmt.Share(w.Legitimacy)}");
             }
             // ⑤ 軍の圧力（統帥権＝プロイセン憲法紛争1862）＝ArmyPcPressure
@@ -384,8 +326,9 @@ public partial class GameViewModel
                 string display = Factions.DisplayName(f);
                 double strength = Politics.FactionStrength(_player, _player.Coef, f);
                 double militia = Politics.LoyalistMilitia(_player, _player.Coef, f);   // internal（InternalsVisibleTo・読み取り専用）
-                double ratio = strength / Math.Max(1.0, coerce + militia);
-                string tip = $"勢力の強さ {strength:F1}\n治安維持力 {coerce:F1}\n義勇兵 {militia:F1}";
+                double hold = Politics.LocalizedHold(_player, _player.Coef, f.Region, coerce);   // (2280) c354pm 本体の門（CheckFactionRevolt）と同じ＝勢力の州に届く分（人口の割合で薄まる）
+                double ratio = strength / Math.Max(1.0, hold + militia);
+                string tip = $"勢力の強さ {strength:F1}\n治安維持力 {hold:F1}\n義勇兵 {militia:F1}";
                 rows.Add(new FactionRow
                 {
                     Key = display,
@@ -441,7 +384,6 @@ public partial class GameViewModel
     /// 順位＝自国より戦力ゲージ（質込み）が大きい国の数＋1。充足の平均＝**この表に出ている行の重みの無い平均**＝画面に無い第二の式を作らない
     /// （⚠エンジン集計の Region.MilitaryEquipFill は分母に陸海の再配分が入っておらず「軍艦1083%」を生んだ側＝読まない）。</summary>
     [ObservableProperty] private string _armyIdealHeader = "軍事力";
-    [ObservableProperty] private string _armyIdealTip = "";
 
     private void RefreshArmyNeeds()
     {
@@ -647,7 +589,6 @@ public partial class GameViewModel
         foreach (var row in rows) if (row.IsRow) { fillSum += row.FillV; fillN++; }
         double fillAvg = fillN > 0 ? fillSum / fillN : 1.0;
         ArmyIdealHeader = fillN > 0 ? $"軍事力：{milPos}位　充足の平均 {Fmt.Share(fillAvg)}" : $"軍事力：{milPos}位";   // ★(501) 段3：かっこの補足を外した（見出しに括弧を書かない）
-        ArmyIdealTip = $"順位＝戦力ゲージ（質込み）が自国より大きい国の数＋1\n充足＝下の{fillN}行の平均　即応度 {Fmt.Share(_player.MilitaryReadiness)}";
     }
 
 
@@ -674,10 +615,8 @@ public partial class GameViewModel
             Cost = cost,
         };
 
-    /// <summary>目標兵数（全国）＝Military.Step の desired の州別合計と同一式。
-    /// 平時＝扶養限界の目標の州按分（(145)＝旧の軍事費駆動との混合 ArmySustainWeight は削除）、戦時＝徴兵の max 経路。
-    /// ⚠エンジンの徴兵率は Military.Step のローカル変数で外から読めない＝ここで同じ式を組む（PolityMobilizationText と同じ作法）。
-    /// 式を動かすときは Military.cs と両方を直す。</summary>
+    /// <summary>目標兵数（全国）＝Military.Step の徴募の目標の州別合計。平時＝扶養限界の目標の州按分（(145)＝旧の軍事費駆動との混合 ArmySustainWeight は削除）、戦時＝割合×母数を器で押さえた WarSeat。
+    /// 式は本体の読むだけの口 Military.SeatsTotal の 1 本（(2280) c354pm＝画面に写しを置かない）。</summary>
     private (double Target, double Now, double Sustain, double Manpower) SoldierTargetNow()
     {
         var c = _player.Coef;
@@ -687,19 +626,7 @@ public partial class GameViewModel
         foreach (var war in dip.Wars) if (war.A == me || war.B == me) { atWar = true; break; }
         double conscriptFrac = Military.ConscriptFracOf(_player, c, atWar);   // (2165) 本体 Military.Step と同じ 1 本（総動員の下限まで含む）
         bool wartimeConscript = atWar && _player.ConscriptionLaw >= ConscriptionLaw.Selective;   // Military.cs:187 と同式（M1 2026-09-19＝総動員は志願兵制を迂回しない）
-        double lawFrac = _player.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-        double sustainTargetNat = Military.EstablishmentOf(_player, c, out double natMan);   // (155) 平時の目標＝定員（制度が開く席の数）
-        double total = 0, now = 0, manTotal = 0;
-        foreach (var rg in _player.Regions)
-        {
-            double manpower = Military.RegionManpower(rg, c);   // Military.Step の兵役の母数と同じ1本（働き盛りの男・兵士も同じ単位・支配度の届き方）＝兵士POPの無い州は0
-            if (!(manpower > 0)) continue;   // 兵士POPの無い州は徴募の対象外（Military.Step の soldier==null と同じ）
-            double sld = 0; foreach (var p in rg.Pops) if (p.IsSoldier) sld += p.Size;
-            now += sld; manTotal += manpower;
-            double desired = natMan > 1e-9 ? sustainTargetNat * (manpower / natMan) : 0;
-            if (wartimeConscript) desired = Math.Max(desired, conscriptFrac * lawFrac * manpower);
-            total += desired;
-        }
-        return (total, now, sustainTargetNat, manTotal);
+        double total = Military.SeatsTotal(_player, c, wartimeConscript, conscriptFrac, out double sustain, out double manTotal, out double now);
+        return (total, now, sustain, manTotal);
     }
 }

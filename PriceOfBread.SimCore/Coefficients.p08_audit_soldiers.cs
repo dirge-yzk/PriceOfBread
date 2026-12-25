@@ -59,7 +59,6 @@ public sealed partial class Coefficients
     public double CrossBorderOppGapThreshold = 0.5;   // 州機会gapの発火閾値
     public double MigrationDistanceScale = 10000.0;   // >0で距離を読む＝州の座標の間の距離を読む
     public RatePerQuarter ImmigrationReceiveCapPerQuarter = new(0.012);   // 受け入れの上限の率（/四半期）：国内（÷3 で 1 か月）は 率×行き先の空き×(食×住居)^指数・越境は 率×法の率×行き先の空き×(食×住居)^指数。経緯は実装ログ (1436)(1443)(1455)
-    public double UniversalConscriptionFactor = 2.5;   // (1676) SimCore の読み手 0（App の GameViewModel の旧の式の写しだけが読む）・App の 5-9 で消す。旧：国民皆兵の徴兵の倍率
     public double MonetaryPrefScale = 20.0;
     public double ImmigrationRestrictionPrefScale = 40.0;
     public Share ImmigrationSelectiveFrac = new(0.5);   // 選別：受入上限を半分に
