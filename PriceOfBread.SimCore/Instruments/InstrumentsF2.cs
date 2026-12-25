@@ -17,7 +17,7 @@ public static partial class Instruments
         + "\tswRegN\tswPopN\tswBudMoney\tswOldMoney\tswNewMoney\tswEngMoney\tswOldOver1N\tswNewOver1N\tswEngOver1N\tswPartRegN\tswPartOldOver1N\tswPartEngOver1N\tswTinyRegN\tswEngMax"   // (1909) c267sw：2 回目を回した州×月（初めの予算＞0 の POP がある）の数・POP の行の数・初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔(1785) の空の棚の判定と積み U〕・新の形〔配り率の見込み ρ'＝min(1, 在庫÷上限の和) と届かない分の縛り τ'〕・エンジンの記した値）・金額÷予算が 1 を超える行の数・配り率 0〜1 の財が最後でない州×月とその中の 1 を超える行（旧・エンジン）・在庫が 0＜S≦1e-9×上限の和 の財がある州×月・エンジンの比の最大   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
         + "\tswTakeN\tswTakeMoveQty\tswTakeGainN"
         + "\tdblCountN\toverBudgetPopK\tbelowCheapPopK"
-        + "\tdblExcessQty\tdblRelMax\tdblRealN\tdblSelfN\tdblSelfExcess";   // (1944) c275ff：二重計上の超えた量 Σmax(0, 記した和−(ΣM＋買い占め))・州×月の相対の超えの最大（÷(ΣM＋買い占め)）・相対 1e−9 を超えた州×月の件数（丸めと本物を分ける）   // (1935) c273ff：λ の 3 列を消し、州×月の二重計上の件数（エンジンの作業欄の写し）と、計器の式で籠の費用＞手元の額の人口・最も安い籠にも届かない人口   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
+        + "\tdblExcessQty\tdblRelMax\tdblRealN\tdblSelfN\tdblSelfExcess" + FoodFirstHeaderText;   // (1944) c275ff：二重計上の超えた量 Σmax(0, 記した和−(ΣM＋買い占め))・州×月の相対の超えの最大（÷(ΣM＋買い占め)）・相対 1e−9 を超えた州×月の件数（丸めと本物を分ける）   // (1935) c273ff：λ の 3 列を消し、州×月の二重計上の件数（エンジンの作業欄の写し）と、計器の式で籠の費用＞手元の額の人口・最も安い籠にも届かない人口   // (1913) c268sw：2 回目の配りの旧の形（記した需要 w×配り率）と新の形（計器が自分で書く届く見込みの分 d'＝min(w, F2Q×F2W×ρ') を先に配り、残りの在庫を w−d' に比で配る）を同じ盤面で数えた差＝新と旧で配りが変わった財×州×月の数・新で増えた量の和（＝旧から動いた量）・新で増えた POP×財の行の数（記録）
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
     static readonly int[] F2Foods = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId, Catalog.PreservedMeatId, Catalog.DriedFishId, Catalog.CannedFoodId];   // (1935) f2c_s の列の順（食の 8 財）
@@ -38,6 +38,7 @@ public static partial class Instruments
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
+        public readonly double[] Ff = new double[(int)Instruments.Ff.Count]; internal readonly FoodFirstBuf FfBuf = new();   // (2287) 食の代金と再開の注文の順（InstrumentsFoodfirst.cs）
         // (1935) c273ff 国×階級の食の表 f2c_s の累計（階級の番号で引く・計器が自分の式で頭の盤面から解く値と、エンジンの純記帳 PopBought の写し）
         public double[] CPop = new double[16], CSub = new double[16], CSubV = new double[16], CFlow = new double[16], CPW = new double[16], CCNow = new double[16], CSpend = new double[16];
         public double[,] CQty = new double[16, 8]; public string?[] CName = new string?[16];
@@ -239,6 +240,7 @@ public static partial class Instruments
         // (1734) c218so：(b) の州×月の読み＝同じ州に予算≧在庫で詰めた費用の POP の不足と籠の主食（BaseNeed＞0）の締めの在庫が両方正（国×四半期の和では州をまたぐので読めない＝(1724) の教訓②）。
         double left = 0;
         foreach (var g in r.Goods) { if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue; double s = r.Markets[g.Id].Stock; if (s > 0) left += s; }
+        FoodFirstTail(a, r, left);   // (2287)
         if (uReg > 0 && left > 0) { a.RegLeftUnmetN += 1; a.RegLeftQty += left; a.RegUnmetQty += uReg; }
         // (1769) c228fq (b′)：計器が自分で選ぶ＝籠の主食（BaseNeed＞0）のうち締めの在庫が正で市場の値が最も安い財 g*。締めの後の不足 u（栄養の単位）を g* の量 u÷Nutrition に直し、
         // 残りの予算がその量×g* の市場の値以上の POP の不足を数える（エンジンの作業欄を読まない）。
@@ -429,6 +431,7 @@ public static partial class Instruments
             sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
             foreach (var v in new[] { a.Z0RegN, a.Z0PopN, a.Z0Bud, a.Z0Old, a.Z0New, a.Z0Eng, a.Z0Old1, a.Z0New1, a.Z0Eng1, a.Z0Old2, a.Z0Eng2, a.Z0OldMax, a.Z0EngMax, a.EbBindN, a.EbBindMoney }) sb.Append('\t').Append(FR(v));
             foreach (var v in new[] { a.SwRegN, a.SwPopN, a.SwBud, a.SwOld, a.SwNew, a.SwEng, a.SwOld1, a.SwNew1, a.SwEng1, a.SwPartRegN, a.SwPartOld1, a.SwPartEng1, a.SwTinyRegN, a.SwEngMax, a.SwTakeN, a.SwTakeMove, a.SwTakeGain, a.DblN, a.OverBud, a.BelowCheap, a.DblExc, a.DblRelMax, a.DblRealN, a.SelfN, a.SelfExc }) sb.Append('\t').Append(FR(v));   // (1909)   // (1785)
+            foreach (var v in a.Ff) sb.Append('\t').Append(FR(v));   // (2287)
             sk.W.WriteLine(sb.ToString());
             if (yearLabel % 10 == 0 && q % 4 == 3)   // (1935) f2c_s：年が 10 の倍数の年の第 4 四半期だけ
             {
@@ -450,6 +453,7 @@ public static partial class Instruments
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
             a.BpN = a.BpUnmet = a.BpLeft = 0;   // (1769)
+            System.Array.Clear(a.Ff);   // (2287)
             a.Z0RegN = a.Z0PopN = a.Z0Bud = a.Z0Old = a.Z0New = a.Z0Eng = a.Z0Old1 = a.Z0New1 = a.Z0Eng1 = a.Z0Old2 = a.Z0Eng2 = a.Z0OldMax = a.Z0EngMax = a.EbBindN = a.EbBindMoney = 0;
             a.SwRegN = a.SwPopN = a.SwBud = a.SwOld = a.SwNew = a.SwEng = a.SwOld1 = a.SwNew1 = a.SwEng1 = a.SwPartRegN = a.SwPartOld1 = a.SwPartEng1 = a.SwTinyRegN = a.SwEngMax = a.SwTakeN = a.SwTakeMove = a.SwTakeGain = 0;   // (1909)   // (1785)
         }
