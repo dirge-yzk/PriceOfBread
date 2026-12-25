@@ -6,7 +6,7 @@ namespace PriceOfBread.SimCore;
 // (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
 // (1506) 末尾の 2 列：州の中の農村と都市の移り（PopDecision.Run の Move）の入りと出。定義は measurements/m1506_20261201_prereg_cu.txt [2]。
 // (台帳 A179) 末尾の 6 列（兵士の行だけ・額は国の通貨）：estateDeadSav＝死んだ兵の貯蓄の分・estateTaxPaid＝払った相続税・estateMoved＝募集元へ移した額・estateSurvivorGapMax＝生き残った兵の貯蓄と〈死ぬ前の 1 人の貯蓄×残った人数〉の差÷死ぬ前の層の貯蓄の、四半期の最大。
-//   Estate.Settle の計算した額を使わず、計器が兵の層の貯蓄と人数を読み直して作る。受け手の居ない州と、貯蓄が正でない兵は、額の 4 列に数えない。1e-9 の比べに使うので桁を落とさず書く（R）。
+//   Estate.Settle の計算した額を使わず、計器が兵の層の貯蓄と人数を読み直して作る。受け手の居ない州と、貯蓄が正でない兵は、額の 4 列に数えない。1e-9 の比べに使うので桁を落とさず書く（G17）。
 //   estateDeadK＝決済に届いた兵の死者の人数の全部（千人）・estateSkipK＝そのうち額の 4 列に数えなかった人数。
 //   読み方：estateDeadK が deathsK＋deathsFamineK より少なければ決済が呼ばれていない（多い分は遠征の病死）・estateDeadK＞estateSkipK なのに税も移した額も 0 なら働いていない・両方が等しい行は対象の外。
 // 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP の出生は 0（平常の死と飢えの死はほかの層と同じ口で入る）。
@@ -269,7 +269,7 @@ public static partial class Instruments
     /// <summary>試験の読み口：直前の四半期に書いた行。</summary>
     internal static System.Collections.Generic.IReadOnlyList<string> ClsflowPeek(MultiNationSim sim) => ClsSinks.GetValue(sim, _ => new ClsSink()).Peek;
 
-    static string ClsText(int col, double v) => col >= ClsEstDead && double.IsFinite(v) ? v.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : F(v);
+    static string ClsText(int col, double v) => col >= ClsEstDead && double.IsFinite(v) ? v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture) : F(v);
 
     static void ClsflowTable(MultiNationSim sim, ulong seed, int q)
     {
