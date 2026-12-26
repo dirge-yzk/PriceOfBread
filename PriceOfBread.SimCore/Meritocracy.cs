@@ -49,6 +49,7 @@ public static class Meritocracy
                 xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx], fromIncome, c,
                     i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分が有るかで読む（人数 0 で割る＝額の大きさは効かない）
             }
+            double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch
             {
@@ -119,13 +120,14 @@ public static class Meritocracy
             {
                 var p = r.Pops[i];
                 if (p.Closed || p.Size <= Eps) continue;
-                double u = c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
+                double u = i == r.ServantPopIndex ? servantShort : c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
                 if (u <= Eps) continue;
                 int cls = ClassOf(r, i);
                 if (cls < 0) continue;
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
+                if (i == r.ServantPopIndex) { FillJobs(r, w, avgPerCap, p, 0, poolFlow, servantMin, secular, eliteEducationFill, ref soldierVac, c); continue; }
                 RouteViaPool(r, w, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
@@ -224,6 +226,23 @@ public static class Meritocracy
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
         if (ins) Instruments.ClsEnd();
         _seatRegion = null;
+    }
+
+    /// <summary>使用人が職探しに出る割合＝1−自分の暮らし÷ほかの下の職（兵の席を除く）の一番良い暮らし（0 以下なら出ない）。下の職どうしに資格の壁は無い＝割増は掛けない。
+    /// 〔例外 転職の規則は 1 本 A155〕使用人だけ売れ残りでなく暮らしの差を読む：家事奉仕は値が下がって売り切れるので、売れ残りでは安くて飢えていても出られない（工場労働者は月の道 PopDecision が暮らしを読む）。転職の規則 1 本が入る時にこの関数ごと消す〈AI の推奨・確認待ち〉</summary>
+    internal static double ServantShort(Region r, out double min)
+    {
+        min = 0;
+        if (r.ServantPopIndex < 0 || !(r.Pops[r.ServantPopIndex].Size > Eps)) return 0.0;
+        var s = r.Pops[r.ServantPopIndex]; double best = 0;
+        min = LivingIncomePerHead(s, SettledEarned(s));
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            var t = r.Pops[i];
+            if (i == r.ServantPopIndex || t.Closed || t.IsSoldier || i == r.CriminalPopIndex || !(t.Size > Eps) || ClassOf(r, i) != 0) continue;
+            best = Math.Max(best, JobIncome(t, s));
+        }
+        return best > min ? 1.0 - min / best : 0.0;
     }
 
     internal static int ClassOf(Region r, int i)
