@@ -216,7 +216,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Rule; public bool RuleHeader;                       // Rule〔履歴 Instruments.cs#92〕
         public System.IO.StreamWriter? Reform; public bool ReformHeader;                   // Reform〔履歴 Instruments.cs#93〕
         public System.IO.StreamWriter? AdmRule; public bool AdmRuleHeader;                 // AdmRule〔履歴 Instruments.cs#94〕
-        public System.IO.StreamWriter? Fd; public bool FdHeader;                           // Fd〔履歴 Instruments.cs#96〕
+        public System.IO.StreamWriter? Mbill; public System.IO.StreamWriter? Fd; public bool FdHeader;                           // Fd〔履歴 Instruments.cs#96〕
         public System.IO.StreamWriter? Sf; public bool SfHeader;                           // Sf〔履歴 Instruments.cs#98〕
         public System.IO.StreamWriter? Aib; public bool AibHeader;                         // Aib〔履歴 Instruments.cs#99〕
         public System.IO.StreamWriter? Lab; public bool LabHeader;                         // Lab〔履歴 Instruments.cs#100〕
@@ -1722,7 +1722,7 @@ public static partial class Instruments
             FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
             LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
             ArtfamFold(sk, seed, w, q);                    // (2250) c348ag artfam_s
-            MxFold(sk, seed, w); MrFold(sk, seed, w);       // mx_s・mr_s
+            MxFold(sk, seed, w); MrFold(sk, seed, w); MbillFold(sk, w, end: false);       // mx_s・mr_s・mbill_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1874,6 +1874,7 @@ public static partial class Instruments
         sk.Rule?.Dispose(); sk.Rule = null;   // Dispose〔履歴 Instruments.cs#392〕
         sk.Reform?.Dispose(); sk.Reform = null;   // Dispose〔履歴 Instruments.cs#393〕
         sk.AdmRule?.Dispose(); sk.AdmRule = null;   // Dispose〔履歴 Instruments.cs#394〕
+        foreach (var n in sim.Nations) MbillFold(sk, n.World, end: true); sk.Mbill?.Dispose(); sk.Mbill = null;   // mbill_s（最後の年も書いてから閉じる）
         sk.Fd?.Dispose(); sk.Fd = null;   // Dispose〔履歴 Instruments.cs#396〕
         sk.Sf?.Dispose(); sk.Sf = null;   // Dispose〔履歴 Instruments.cs#398〕
         sk.Aib?.Dispose(); sk.Aib = null;   // Dispose〔履歴 Instruments.cs#399〕
