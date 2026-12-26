@@ -1,0 +1,28 @@
+(2304) c359sm 事前登録（恒等の線・画面の保存の試験が時々赤になる訳・恒等の道具の自己点検・試験の番人と字・内戦の始まりの行が 2 本出る件）。形・数・門は全て〈AI の推奨・確認待ち〉。着手前 1ab697a4c。
+注：この事前登録は、項目 1〜6 を書き始めた後でコミットした（最初のコミットにする所を順が逆になった）。内容は書き始める前に決めた物で、結果を見て変えていない（項目 6 の試験の 1 行だけ〔ロード直後の本数 0→1〕は下の [3] の追記）。
+
+[1] 恒等・予言 0
+ 世界の走り（SimCore の計算）に差は 0。変わるのは画面（App）の筆の型と内戦の行の出し方・試験・自己点検の台本・字だけ。ただし項目 6 は画面の年代記の行数が変わる（最初の回の内戦の行 0 本）＝世界の数は動かない。
+ 予言：腕 Z は〈測った種で一致〉（--tests-delta 5）。SimCore の差は 1 ファイルの注の 1 行だけ（InstrumentsLabelTier.cs の頭の注・行数を変えない）＝[CallerLineNumber] の鍵は動かない。
+
+[2] 消す物と残す物
+ 消す物：無し（BrushOf と NewsBlue・NewsGold・NewsRed・NewsGreen は型を替えるだけ）。
+ 項目 1：GameViewModel.cs:63-66 の報せの 4 色を ImmutableSolidColorBrush へ。GameViewModel.UiSave.cs:15 の BrushOf（読み込みで作る筆）も同じ型へ。読み手の grep：NewsBlue 等は App の GameViewModel*.cs だけ（News.cs・Refresh.cs・SaveMenu.cs・War.cs・UiSave.cs の ColorCode が ISolidColorBrush で読む）。SolidColorBrush を名指して保存が色を読む型の判じは無い（ColorCode は ISolidColorBrush）。Tests・Runner・Display・scripts・measurements・POB_COEF・SaveGame に読み手は無い。ViewReattachSaveTests.cs の〈セーブに失敗〉の Assert は、見る条件を変えず、失敗の知らせの本文を文に出す。
+ 項目 2：scripts/instruments/ident/cearn_line0_selftest.py だけ。
+ 項目 3：PriceOfBread.Tests/OpeningConsciousnessTests.cs に 1 本。Politics.cs・Ideology.cs は変えない。
+ 項目 4：字だけ＝PopPreferenceTests.cs:8（消えた Q3〜Q5 を書いた頭）・PlayFacts.cs:270（〈決着した運動が居て〉を足す）・PollTaxInstrumentPriceTests.cs:37（〈× 0.5〉→ 四半期末の段）。
+ 項目 5：InstrumentsLabelTier.cs:5 の注だけ（計器の側で数える形へ替えると Instruments の .Value の数〔ValueCountRatchetTests の 377〕が動くので、形は替えず注を直す）。列の値は同じ。機能の台帳の行番号のずれは記録の担当へ渡す。
+ 項目 6：GameViewModel.News.cs の内戦の検出（前回値が無い最初の回は基準に置くだけ・初回ブロックでも基準に置く）。GameViewModel.Carry.cs は変えない。
+ 他の線との重なり：el（Diplomacy.cs・World.cs）・il（BilateralMarket.cs・Model.cs・MultiNationSim.cs・GameViewModel.Map.cs）・pu（係数 2 つ）と、持ち主のファイルの重なりは無い。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs には触れない。
+
+[3] 足す試験と突然変異
+ ViewReattachSaveTests.cs：NewsBrushes_ReadFromAnotherThread_SaveReadsColorTwice（別のスレッドで報せの 4 色を保存の ColorCode で 2 回読む）・NewsBrushes_AreImmutableBrushes・CivilWarStart_FirstPassIsBaselineOnly_NewWarGivesOneLine・CivilWarStart_AfterLoad_NoStartLineForTheRunningWar（4 本）。OpeningConsciousnessTests.cs：開幕の置きは文化の分断の表を作ってから思想の取り分を出す（1 本）。計 5 本。
+ 着手前の赤：筆の盤は Avalonia が〈作ったスレッドしか触れない〉例外を出す（別の新しいスレッドの読みで再現した・ソースの読みの訳は当たった）。内戦の盤は着手前に赤（ロード後に 2 本・最初の回の後に 1 本）。
+ 突然変異（赤になるのが正）：①筆を SolidColorBrush へ戻す→筆の 2 本が赤 ②最初の回の基準を外す→内戦の 2 本が赤 ③Politics.cs:127 の BuildCultureSplit の行を抜く（bool split = false）→開幕の置きの 1 本が赤 ④自己点検の緩める変異 4（伏せる欄の無い盤も通す）・5（基準の行が余っても通す）→自己点検が赤。
+ 自己点検（cearn_line0_selftest.py）：伏せる道の盤 2 つ（masked⑦＝伏せる欄が無い盤・masked⑧＝腕に行が足りない盤）と、着手前の道具 OLD_COMMIT との同じ答えの比べ（行番号 0 の経路を含まない盤）。一時フォルダ（c0test_・c0old_・c0mut_）を終わりに消す。木が無い時は終了 3。
+ 予言：全試験は 5171＋5＝5176・赤 0。自己点検は 21 ケース・赤 0・突然変異 1〜5 は全て赤。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+ --tests-delta 5
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。この線は ident・腕 B・成績表の腕・ヌル腕を回さない。フルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。画面は未確認（アプリは起動していない）。
