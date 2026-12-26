@@ -183,20 +183,22 @@ public static partial class Instruments
     static string InvadeLandCols(Coefficients c, Power self, Power t, LandWatch wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
-        double farmK = 0, farmTax = 0, take = 0, takeK = 0, allK = 0, filledK = 0, adminPay = 0; bool abroad = w.Regions.Any(r => r.Tier == RegionTier.Colonial && r.Pops.Sum(p => p.Size) > 0);
+        double farmK = 0, farmTax = 0, take = 0, allK = 0, filledK = 0, adminPay = 0;
         foreach (var r in w.Regions)
         {
-            bool model = !abroad || r.Tier == RegionTier.Colonial;   // 手本の州＝今持つ植民地（無い国は全ての州）
+            bool model = r.Tier == RegionTier.Colonial && r.OriginPowerId == self.Id;   // 手本の州＝今持つ植民地の内、よその国が作った州でない物（無い国は専売・行政・充足が 0）
             foreach (var p in r.Pops)
             {
-                if (model) { allK += p.Size; filledK += p.Size * r.AdminFill; adminPay += p.Size * r.AdminFill * r.Markets[Catalog.AdminId].Price; }
+                if (model) { allK += p.Size; filledK += p.Size * r.AdminFill; }
                 if (p.ClassId == PopClass.Peasant && p.Size > 0)
                 {
-                    farmK += p.Size; if (model) takeK += p.Size;
+                    farmK += p.Size;
                     farmTax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
             }
-            if (model) for (int g = 0; g < r.Markets.Length; g++) take += (r.Markets[g].PopBought?.ElementAtOrDefault(PopClass.Peasant) ?? 0) * r.Markets[g].Price * w.StateMonopolyMargins[g] * (1 - c.StateMonopolyLeakMax * (1 - r.AdminFill));
+            if (!model) continue;
+            var (la, lo) = Places.Coord(r.Name); take -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
+            adminPay += r.StateSpent[(int)TreasuryCat.Admin] / (la != 0 || lo != 0 ? 1 + c.DistanceWarDecay * Geo.DistanceKm(w.Latitude, w.Longitude, la, lo) / 10_000.0 : 1);
         }
         double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1;
         double shipBill = LandShipBill(w, c);
@@ -206,8 +208,8 @@ public static partial class Instruments
             wait.Names.Add(col.Name);
             var (lat, lon) = Places.Coord(col.Name); bool known = lat != 0 || lon != 0;
             taxM += farmK > 0 ? col.PopSize * farmTax / farmK * (Places.RuleOf(col.Name) is { } rule ? CedeDelivery(rule[0], rule[1], fill, c) : CedeDelivery(0, 1, fill, c)) : 0;
-            monM += takeK > 0 ? col.PopSize * take / takeK : 0;
-            admM += allK > 0 ? col.PopSize * c.AdminNeedPerPop * (adminPay / allK) * (known ? 1 + c.DistanceWarDecay * Geo.DistanceKm(w.Latitude, w.Longitude, lat, lon) / 10_000.0 : 1) : 0;
+            monM += allK > 0 ? col.PopSize * take / allK : 0;
+            admM += allK > 0 ? col.PopSize * (adminPay / allK) * (known ? 1 + c.DistanceWarDecay * Geo.DistanceKm(w.Latitude, w.Longitude, lat, lon) / 10_000.0 : 1) : 0;
             burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 * relief : 0;
         }
         return "\t" + F(taxM) + "\t" + F(monM) + "\t" + F(admM) + "\t" + F(burden * shipBill) + "\t" + F(burden);
