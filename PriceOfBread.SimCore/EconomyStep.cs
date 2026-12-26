@@ -3015,8 +3015,16 @@ public static class EconomyStep
         return Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
     }
 
+    /// <summary>この州で月の経済が 1 度でも回ったか＝先月の食の必要（<see cref="Pop.FoodNeed"/>）が数えられた層が在る。産出や売れた量では見ない＝作り手の居ない植民地の州も、先月は在る。</summary>
+    internal static bool HasLastMonth(Region region)
+    {
+        foreach (var p in region.Pops) if (p.FoodNeed > 0) return true;
+        return false;
+    }
+
     /// <summary>州の安い食の単価を、月の経済の外から今の値段で：1 人の主食の必要 <paramref name="need"/>×人口−先月の自給の量 を、食の財の買い値の安い順に、在庫（今月の傷みを引いた後）＋先月の産出まで詰めた平均の買い値。
-    /// 月の経済の頭（<see cref="StapleCheapFill"/>）と同じ形で、今月の産出だけがまだ決まっていないので先月の産出で読む。詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。兵の給与の食の分が読む。</summary>
+    /// 月の経済の頭（<see cref="StapleCheapFill"/>）と同じ形で、今月の産出だけがまだ決まっていないので先月の産出で読む。詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。
+    /// 先月がまだ無い州（<see cref="HasLastMonth"/> でない＝開幕の 1 か月目と、取ったばかりの州の 1 か月目。賃金の側も 0）は 0：賃金も歳入もまだ測れていない月に食の分だけを請求すると、器 0 の国の兵が全て〈未払い＝失業 1〉と読まれる。兵の給与の食の分が読む。</summary>
     internal static double CheapFoodUnit(Region region, Coefficients coef, out double need)
     {
         need = 0; int n = 0; var goods = region.Goods;
@@ -3030,7 +3038,7 @@ public static class EconomyStep
             while (k > 0 && bp[k - 1] > p) { bp[k] = bp[k - 1]; have[k] = have[k - 1]; k--; }
             bp[k] = p; have[k] = q;
         }
-        if (n == 0) return 0;
+        if (n == 0 || !HasLastMonth(region)) return 0;
         double want = need * region.SumPopulation() - region.LastSubsistenceOutput, rest = want, cost = 0;
         for (int j = 0; j < n && rest > 0; j++)
         {

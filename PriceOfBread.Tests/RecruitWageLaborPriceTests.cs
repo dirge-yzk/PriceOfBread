@@ -40,9 +40,10 @@ public class RecruitWageLaborPriceTests
 
     internal const double Need = 1.10;   // 1 人の 1 か月の主食の必要＝goods.json の主食 5 財の和（0.55＋0.20＋0.25＋0.06＋0.04）
 
-    /// <summary>試験の手の安い食の単価：食の財を買い値（値段×（1＋商人の取り分））の安い順に、必要×人口−先月の自給の量 まで、在庫（今月の傷みを引いた後）＋先月の産出から詰めた平均。</summary>
+    /// <summary>試験の手の安い食の単価：食の財を買い値（値段×（1＋商人の取り分））の安い順に、必要×人口−先月の自給の量 まで、在庫（今月の傷みを引いた後）＋先月の産出から詰めた平均。先月がまだ無い州（誰の食の必要も数えられていない＝開幕と、取ったばかりの州）は 0。</summary>
     internal static double HandFoodUnit(Region r, Coefficients c)
     {
+        if (r.Pops.All(p => !(p.FoodNeed > 0))) return 0;
         double bp(Good g) => System.Math.Max(r.Markets[g.Id].Price, 1e-9) * (r.MerchantPopIndex >= 0 ? 1.0 + c.MerchantMargin : 1.0);
         var foods = r.Goods.Where(g => g.Nutrition > 0 && g.BaseNeed > 0).OrderBy(bp).ToArray();
         double want = Need * r.Pops.Sum(p => p.Size) - r.LastSubsistenceOutput, rest = want, cost = 0;

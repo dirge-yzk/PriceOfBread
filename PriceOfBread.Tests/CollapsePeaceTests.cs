@@ -21,7 +21,6 @@ public class CollapsePeaceTests
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は別の試験で見る
         c.TerritoryCessionScore = 1e9;             // 本国の割譲は別の試験で見る
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
-        foreach (var n in sim.Nations) foreach (var r in n.World.Regions) RecruitWageLaborPriceTests.PlaceFood(r, c, 0.0, 0.0);   // 助走なしの盤面は賃金も歳入も先月の値が無い＝食の費用も 0 に置いて兵の給与を 0 にする（給与が軍事費の枠を使い切ると艦の目標が 0 になり、海の向こうへ押せない）
         foreach (var p in new[] { fr, uk, es }) p.WarExhaustion = 0;
         uk.WarExhaustion = 1.0;                    // 敗者は崩壊（閾値以上）
         uk.Nation!.FiscalFundingRatio = new Share(0.8);
