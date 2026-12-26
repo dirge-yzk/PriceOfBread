@@ -1,0 +1,7 @@
+rc=1 sec=600 head=5ac191ec13ffa032d991a56fefebfd8310dddfd7 files=50
+種 1 {'loc': 51, 'pay': 1248, 'drop': 51, 'cls': 663, 'mil': 1000, 'fis': 153, 'arm': 229, 'nat': 586, 'hol': 3, 'close': 1} 数でない値 0
+種 2 {'loc': 51, 'pay': 1299, 'drop': 51, 'cls': 663, 'mil': 1010, 'fis': 153, 'arm': 210, 'nat': 593, 'hol': 0, 'close': 1} 数でない値 0
+種 3 {'loc': 51, 'pay': 1192, 'drop': 51, 'cls': 663, 'mil': 982, 'fis': 153, 'arm': 209, 'nat': 575, 'hol': 0, 'close': 1} 数でない値 0
+種 4 {'loc': 51, 'pay': 1208, 'drop': 51, 'cls': 663, 'mil': 969, 'fis': 142, 'arm': 203, 'nat': 572, 'hol': 0, 'close': 1} 数でない値 0
+種 5 {'loc': 51, 'pay': 1251, 'drop': 51, 'cls': 663, 'mil': 1012, 'fis': 153, 'arm': 234, 'nat': 595, 'hol': 1, 'close': 1} 数でない値 0
+2.2G	ins
