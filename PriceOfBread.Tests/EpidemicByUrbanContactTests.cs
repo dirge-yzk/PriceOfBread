@@ -277,7 +277,9 @@ public class EpidemicByUrbanContactTests
         Assert.Equal(urbanSum / popSum, recv.UrbanShare, 12);
         sim.Coef.EpidemicTransmitChance = 1e6;   // 国の割合を読む確率は 1e6×曝露(≤1)×国の割合(<1e-6×max)＜1、最大の割合を読む確率は曝露が 1e-6 を超えれば 1 超
         for (int i = 0; i < sim.Nations.Count; i++) sim.Nations[i].World.EpidemicActiveYears = i == 0 ? 0 : 3;   // 他国を全て感染源に・受け手を 0 番に固定
+        sim.Nations[0].World.Year++;   // 飛び火は年の変わり目に 1 回
         step!.Invoke(sim, null);
+        Assert.Equal(2, sim.Nations[1].World.EpidemicActiveYears);   // 前提：飛び火の段が回った（感染源の窓が 1 減る）
         Assert.Equal(0, recv.EpidemicActiveYears);
     }
 
@@ -298,6 +300,7 @@ public class EpidemicByUrbanContactTests
             foreach (var n in sim.Nations) n.World.Coef.EpidemicIntraCountrySpread = 0;
             for (int i = 0; i < sim.Nations.Count; i++) sim.Nations[i].World.EpidemicActiveYears = i == ri ? 0 : 3;
             var before = p.Select(r => Sums(r).pop).ToArray();
+            sim.Nations[0].World.Year++;   // 飛び火は年の変わり目に 1 回
             step!.Invoke(sim, null);
             Assert.True(recv.EpidemicActiveYears > 0, "前提：受け手に伝播する");
             for (int i = 0; i < 3; i++) if (Sums(p[i]).pop < before[i]) hit.Add(i);

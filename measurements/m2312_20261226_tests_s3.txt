@@ -1,0 +1,65 @@
+(2312) c361s3 前半で回した試験（木 199a15563・Release・手元）
+1 回目（枝を載せた木＋足した試験の最初の形）：99 本・緑 97・赤 2＝覇権の判定の件数の写し（予言した取り直し）と、足した試験の前提（開幕のロシアに艦が無い＝艦を盤に直に置く形へ。Assert は同じ）
+2 回目：NavalAttritionOrderTests・WriterRatchetTests の 72 本・緑 72
+クラスごとの成功の数（1 回目。2 回目で上書きした 2 クラスは 2 回目）：
+[t1]
+      1 失敗 NavalAttritionOrderTests
+      1 失敗 WriterRatchetTests
+      5 成功 ClearingQuarterFreezeTests
+     11 成功 EpidemicByUrbanContactTests
+      2 成功 EpidemicSourceYearsTests
+      3 成功 EpidemicTransmissionOrderTests
+      4 成功 NationalConsciousnessRemovedTests
+      3 成功 NavalAttritionOrderTests
+      2 成功 PoliticsStepFusionTests
+     67 成功 WriterRatchetTests
+[t2]
+      4 成功 NavalAttritionOrderTests
+     68 成功 WriterRatchetTests
+取り直した写し：WriterRatchetTests の〈外交：覇権の判定の国×国〉17,085,684→15,014,692（-12.1%・予言 11〜27 百万の内）。ほかの行は許しの内＝表を動かさない
+NationalConsciousnessRemovedTests の戦時の徴兵の値 209.53645733829225 は動かない（予言 ±0.01% の内）。PoliticsStepFusionTests も動かない（予言どおり）
+
+■後半（2026-12-26）フルスイート：木 3f8669817・SKIPINS=1 split_suite.sh・壁 1,986 秒（赤 1 本＝下の試験の前提。SimCore と前半の試験は 199a15563 から差 0 行）
+list-tests Tests(Category!=FullLength)=4719 分け: H1=36 H2=97 I1=324 I2=429 T1=321 T2=398 R=3114 分けの和=4719 自動の拾い=103 Tests.Ui=504 和=5223 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 25 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 1528 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 21 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 1340 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   324、スキップ:     0、合計:   324、期間: 17 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 1083 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   428、スキップ:     0、合計:   429、期間: 16 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 989 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   321、スキップ:     0、合計:   321、期間: 27 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 1689 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   398、スキップ:     0、合計:   398、期間: 17 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 1066 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3110、スキップ:     4、合計:  3114、期間: 22 m 13 s - PriceOfBread.Tests.dll (net10.0) 壁 1361 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1691 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1986 秒
+  失敗 PriceOfBread.Tests.TransportInstrumentTests.経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる [53 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   504、スキップ:     0、合計:   504、期間: 8 m 17 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 512 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 15 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 918 秒
+savetest・leakhunt 壁 981 秒
+savetest: savetest OK：12四半期後も全57カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 324・合格 324・失敗 0・スキップ 0
+trx tests_I2.trx：合計 429・合格 428・失敗 1・スキップ 0
+trx tests_T1.trx：合計 321・合格 321・失敗 0・スキップ 0
+trx tests_T2.trx：合計 398・合格 398・失敗 0・スキップ 0
+trx tests_R.trx：合計 3114・合格 3110・失敗 0・スキップ 4
+trx ui.trx：合計 504・合格 504・失敗 0・スキップ 0
+和：合計 5223・合格 5217・失敗 1・スキップ 5
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.TransportInstrumentTests.経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5223・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-26 21:24:57
+
+■試験の前提の直しの後（SimCore の差 0 行）
+線の木：TransportInstrumentTests 12 本 緑・走査の束（pob_filter scan）294 本 緑／着手前 8588e338f の SimCore＋直した試験：緑／突然変異（TrPair の鍵から成約時の国名を外す）：赤
+  スタック トレース:
+
+■直す前の赤の原因（表 trroute_s の 1787 年の見出しの行＝移した州マンチェスター・移した年 1786）
+腕：旧い持ち主の行 40・新しい持ち主の行 9・両方に出る相手 0／着手前：41・27・10。1 回目に移したダブリンは腕 42・22・10、着手前 54・20・11

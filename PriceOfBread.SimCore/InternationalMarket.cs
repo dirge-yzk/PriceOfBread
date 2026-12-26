@@ -20,9 +20,10 @@ public sealed partial class InternationalMarket
     }
 
 
-    public void Step(IReadOnlyList<Simulation> nations, Coefficients c, bool firstClearingOfQuarter = true)
+    /// <summary><paramref name="clearingQuarter"/>＝この清算が属する四半期の通し番号（年×4＋四半期−1）。四半期の末の清算は暦が進んだ後に走るので、呼び手が控えた番号を渡す。</summary>
+    public void Step(IReadOnlyList<Simulation> nations, Coefficients c, int clearingQuarter, bool firstClearingOfQuarter = true)
     {
-        StepBilateral(nations, c, firstClearingOfQuarter);
+        StepBilateral(nations, c, clearingQuarter, firstClearingOfQuarter);
     }
 
 

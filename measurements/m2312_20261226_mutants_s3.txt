@@ -1,0 +1,59 @@
+(2312) c361s3 突然変異。木 199a155635ea8340545f604e305bb9c148dd2509・着手前 8588e338f73e2e7c1ac4451779896cba9ab4720b
+== m0 対照（字を変えない） 〔回したクラス ClearingQuarterFreezeTests|NavalAttritionOrderTests|EpidemicSourceYearsTests|EpidemicTransmissionOrderTests|EpidemicByUrbanContactTests〕
+  成功: 25
+  テストの合計数: 25
+== m1 割合を出すそばから艦の物差しを減らす 〔回したクラス NavalAttritionOrderTests〕
+  失敗: 2
+  成功: 2
+  失敗 PriceOfBread.Tests.NavalAttritionOrderTests.両国が同じ盤面の艦を読む
+  失敗 PriceOfBread.Tests.NavalAttritionOrderTests.沈む割合は国の並びを逆にしてもビットで同じ
+  テストの合計数: 4
+== m2 控えて渡す四半期から 1 を引く 〔回したクラス ClearingQuarterFreezeTests〕
+  失敗: 4
+  成功: 1
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.凍結の印は清算の四半期の季節で並ぶ(port: "サンクトペテルブルク", want: "111000000111")
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.凍結の印は清算の四半期の季節で並ぶ(port: "リガ", want: "111000000000")
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.助走の後の印は開幕の四半期の季節
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.年を越えても並びが同じ
+  テストの合計数: 5
+== m3 四半期の末の清算だけ〈今の暦−1〉で渡す 〔回したクラス ClearingQuarterFreezeTests〕
+  失敗: 1
+  成功: 4
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.助走の後の印は開幕の四半期の季節
+  テストの合計数: 5
+== m4 開幕の年で始めない 〔回したクラス EpidemicSourceYearsTests〕
+  失敗: 2
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.感染源になる年の末は国内で起きた国もうつった国も3回
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.最初の四半期の末には飛び火しない
+  テストの合計数: 2
+== m5 感染源でない国も減らす 〔回したクラス EpidemicSourceYearsTests|EpidemicTransmissionOrderTests〕
+  失敗: 2
+  成功: 3
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.感染源になる年の末は国内で起きた国もうつった国も3回
+  失敗 PriceOfBread.Tests.EpidemicTransmissionOrderTests.同じ年に飛び火でうつった国は感染源にならない_A_B_Cの順でCは0のまま
+  テストの合計数: 5
+== m6 感染窓の減りを年の頭の決算にも残す 〔回したクラス EpidemicSourceYearsTests〕
+  失敗: 2
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.感染源になる年の末は国内で起きた国もうつった国も3回
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.最初の四半期の末には飛び火しない
+  テストの合計数: 2
+== m7 敵の居ない国も沈める 〔回したクラス NavalAttritionOrderTests〕
+  失敗: 1
+  成功: 3
+  失敗 PriceOfBread.Tests.NavalAttritionOrderTests.敵の居ない国の艦はよその戦争で1ビットも減らない
+  テストの合計数: 4
+== m8 何もしない実装＝着手前の SimCore の dll 〔回したクラス ClearingQuarterFreezeTests|NavalAttritionOrderTests|EpidemicSourceYearsTests|EpidemicTransmissionOrderTests|EpidemicByUrbanContactTests〕
+  失敗: 10
+  成功: 15
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.凍結の印は清算の四半期の季節で並ぶ(port: "サンクトペテルブルク", want: "111000000111")
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.凍結の印は清算の四半期の季節で並ぶ(port: "リガ", want: "111000000000")
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.助走の後の印は開幕の四半期の季節
+  失敗 PriceOfBread.Tests.ClearingQuarterFreezeTests.年を越えても並びが同じ
+  失敗 PriceOfBread.Tests.EpidemicByUrbanContactTests.伝播の定着は国の都市の割合を読む_最大の割合を読む実装なら伝播して赤
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.感染源になる年の末は国内で起きた国もうつった国も3回
+  失敗 PriceOfBread.Tests.EpidemicSourceYearsTests.最初の四半期の末には飛び火しない
+  失敗 PriceOfBread.Tests.EpidemicTransmissionOrderTests.同じ年に飛び火でうつった国は感染源にならない_A_B_Cの順でCは0のまま
+  失敗 PriceOfBread.Tests.NavalAttritionOrderTests.両国が同じ盤面の艦を読む
+  失敗 PriceOfBread.Tests.NavalAttritionOrderTests.沈む割合は国の並びを逆にしてもビットで同じ
+  テストの合計数: 25
+おわり 2026-12-26 20:36:48
