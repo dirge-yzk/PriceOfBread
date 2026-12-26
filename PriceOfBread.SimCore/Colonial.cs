@@ -16,7 +16,7 @@ public static class Colonial
         {
             if (cr.Tier != RegionTier.Colonial) continue;
             double burden = ShipBurdenOf(w, c, cr.Name, cr.SumPopulation());
-            shipBurden += burden; if (ins) Instruments.LandBurden(w, cr, burden * relief);
+            shipBurden += burden; if (ins) Instruments.LandBurden(w, cr, burden, relief);
         }
         if (ins) Instruments.LandBurdenEnd(w);
         w.ColonialShipBurden = shipBurden * relief;

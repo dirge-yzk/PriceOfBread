@@ -140,8 +140,8 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<LandWatch>> LandWatches = new();
     static int LandWindow(World w, LandWatch x) { long m = Calendar.MonthIndexOfTick(w.Tick) - x.Start; for (int k = 0; k < LandYears.Length; k++) if (m >= LandYears[k] * 12 && m < LandYears[k] * 12 + 12) return k; return -1; }
 
-    /// <summary>植民地の月の歩（Colonial.Step）が州ごとに付けた船の負担（蒸気の割り引きの後）と、同じ月の州の専売の取り・行政の払い。</summary>
-    internal static void LandBurden(World w, Region r, double burden)
+    /// <summary>植民地の月の歩（Colonial.Step）が州ごとに付けた船の負担（<paramref name="burden"/>＝蒸気の割り引きの前・<paramref name="relief"/>＝割り引き）と、同じ月の州の専売の取り・行政の払い。最初の月の負担は割り引きの前で見込みと比べる＝月ごとの汽船の解禁の揺れを混ぜない。</summary>
+    internal static void LandBurden(World w, Region r, double burden, double relief)
     {
         if (!Tg.War || !LandWatches.TryGetValue(w, out var list)) return;
         foreach (var x in list)
@@ -149,7 +149,7 @@ public static partial class Instruments
             if (!x.Names.Contains(r.Name)) continue;
             if (!x.FirstDone) { x.Added = double.IsNaN(x.Added) ? burden : x.Added + burden; x.AddedLands++; }
             int k = LandWindow(w, x); if (k < 0) continue;
-            x.Sum[k, 0]++; x.Sum[k, 2] -= r.StateSpent[(int)TreasuryCat.StateMonopoly]; x.Sum[k, 3] += r.StateSpent[(int)TreasuryCat.Admin]; x.Sum[k, 4] += burden * LandShipBill(w, w.Coef);
+            x.Sum[k, 0]++; x.Sum[k, 2] -= r.StateSpent[(int)TreasuryCat.StateMonopoly]; x.Sum[k, 3] += r.StateSpent[(int)TreasuryCat.Admin]; x.Sum[k, 4] += burden * relief * LandShipBill(w, w.Coef);
         }
     }
     /// <summary>月の歩の終わり＝最初の月の負担を閉じる（次の月からは足さない）。</summary>
@@ -197,9 +197,9 @@ public static partial class Instruments
             wait.Names.Add(col.Name);
             var (lat, lon) = Places.Coord(col.Name); bool known = lat != 0 || lon != 0;
             taxM += farmK > 0 ? col.PopSize * farmTax / farmK * (Places.RuleOf(col.Name) is { } rule ? CedeDelivery(rule[0], rule[1], 0, c) : CedeDelivery(0, 1, 0, c)) : 0;
-            burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 * relief : 0;
+            burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 : 0;
         }
-        return "\t" + F(taxM) + "\t" + F(burden * LandShipBill(w, c)) + "\t" + F(burden);
+        return "\t" + F(taxM) + "\t" + F(burden * relief * LandShipBill(w, c)) + "\t" + F(burden);
     }
     /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2302) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)
