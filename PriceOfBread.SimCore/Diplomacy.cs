@@ -1712,7 +1712,7 @@ public sealed class Diplomacy
             if (!state && !(LandGainOf(gw, q, c, rates ??= LandRatesOf(gw, c)).Net > 0)) continue;   // (2302) 国の無い土地は、増える税と専売が行政と補給の船の費用を上回る時だけ候補（プレイヤーは損を承知で取れる＝門 CanInvade には入れない）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
-            double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth.Value) / ColonizeGdpNormalizer;
+            double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth / new RealGdpPerMonth(ColonizeGdpNormalizer));
             double value = (q.Colonies + (state ? 1 : 0) + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
             if (value > bestScore) { bestScore = value; best = q; }
         }
@@ -1730,26 +1730,26 @@ public sealed class Diplomacy
     /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税と専売は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
-        double farmers = 0, tax = 0, farmPaid = 0, paid = 0, monopoly = 0, people = 0, adminCost = 0;
+        double farmers = 0, tax = 0, monopoly = 0, people = 0, adminCost = 0; MoneyPerMonth farmPaid = default, paid = default;
         var probe = new Region { StateMonopolyMargins = [1.0] };   // 率 1 の専売＝BuyerWedge が返す値がそのまま専売の届き
         foreach (var r in w.Regions)
         {
             double pop = 0;
             foreach (var p in r.Pops)
             {
-                pop += p.Size; paid += p.PaidPerMonth.Value;
+                pop += p.Size; paid += p.PaidPerMonth;
                 if (p.ClassId != PopClass.Peasant || !(p.Size > 0)) continue;
-                farmers += p.Size; farmPaid += p.PaidPerMonth.Value;
+                farmers += p.Size; farmPaid += p.PaidPerMonth;
                 tax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
             }
             probe.AdminFill = r.AdminFill; double reach = EconomyStep.BuyerWedge(probe, c, 0, true).stateMonop;
             if (reach > 0) monopoly -= r.StateSpent[(int)TreasuryCat.StateMonopoly] / reach;   // 専売は国庫の支出の台帳に負で積まれる
             people += pop; adminCost += pop * r.Markets[Catalog.AdminId].Price;
         }
-        double steam = w.ShipSteamShare.Value, refPerCap = 0;
+        double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
         foreach (int g in c.ShipGoodIds)
             refPerCap += g == c.ShipTier2GoodId ? steam * Catalog.RefPrices[g] / (c.TransportCapPerUnit * c.ShipTier2CapMult) : (1.0 - steam) * Catalog.RefPrices[g] / c.TransportCapPerUnit;
-        return new(farmers > 0 ? tax / farmers : 0, farmers > 0 && paid > 0 ? monopoly / paid * (farmPaid / farmers) : 0,
+        return new(farmers > 0 ? tax / farmers : 0, farmers > 0 && paid > default(MoneyPerMonth) ? monopoly * (farmPaid / paid) / farmers : 0,
                    people > 0 ? c.AdminNeedPerPop * (adminCost / people) : 0, w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay * refPerCap * w.CostPriceLevel);
     }
 
@@ -1765,7 +1765,7 @@ public sealed class Diplomacy
             admin += col.PopSize * rates.AdminPerK * Fiscal.AdminDistanceMul(w, land);
             burden += Colonial.ShipBurdenOf(w, c, col.Name, col.PopSize);
         }
-        return new(tax, monopoly, admin, burden * Colonial.SteamRelief(w, c) * rates.ShipPerBurden);
+        return new(tax, monopoly, admin, burden * Colonial.SteamRelief(w, c).Relief * rates.ShipPerBurden);
     }
 
     // 〔履歴 Diplomacy.cs#195〕

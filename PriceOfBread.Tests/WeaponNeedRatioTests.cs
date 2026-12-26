@@ -104,7 +104,7 @@ public class WeaponNeedRatioTests
         SetRatio(p, 1e6);
         var closed = Land.Concat(Sea).Where(n => !w.Discovered[Row(n)]).ToArray();   // 弩級戦艦の前提に置いた装甲艦のほか
         Assert.Equal(5, closed.Length);
-        var early = DiscoveryPremise.ClosedClock(w.LastDiscoveryView) with { Contact = null, Loss = null, NationCount = sim.Nations.Count };
+        var early = DiscoveryPremise.ClosedClock(w.LastDiscoveryView) with { Contact = null, Loss = null, NationCount = sim.Nations.Count, EngWorld = null };   // (2302) 世界の技師の和は置かない（下の試験と同じ＝自国が世界の全部）。1 四半期の軌道で他国に技師が居るかに依らせない
         Discovery.Step(w, early, w.Coef);
         foreach (var name in closed) Assert.False(w.Discovered[Row(name)], $"{name} が時計の段 0 で開いた");
         Discovery.Step(w, DiscoveryPremise.OpenClock(early), w.Coef);

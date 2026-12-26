@@ -141,33 +141,33 @@ public static partial class Instruments
     /// <summary>(2302) 月の歩の終わり＝待ちを消す（次の月からは足さない）。</summary>
     internal static void ColonyBurdenEnd(World w) { if (Tg.War) BurdenWaits.Remove(w); }
 
-    /// <summary>(2302) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf・SteamRelief を呼ばない・設計 root1226_emptyland.md 案 1 の式）。国のある標的は nan。</summary>
+    /// <summary>(2302) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む・設計 root1226_emptyland.md 案 1 の式）。国のある標的は nan。</summary>
     static string InvadeLandCols(Coefficients c, Power self, Power t, BurdenWait wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
-        double farmK = 0, farmTax = 0, farmPay = 0, allPay = 0, take = 0, allK = 0, adminPay = 0;
+        double farmK = 0, farmTax = 0, take = 0, allK = 0, adminPay = 0; MoneyPerMonth farmPay = default, allPay = default;
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
             {
-                allK += p.Size; adminPay += p.Size * r.Markets[Catalog.AdminId].Price; allPay += p.PaidPerMonth.Value;
+                allK += p.Size; adminPay += p.Size * r.Markets[Catalog.AdminId].Price; allPay += p.PaidPerMonth;
                 if (p.ClassId == PopClass.Peasant && p.Size > 0)
                 {
-                    farmK += p.Size; farmPay += p.PaidPerMonth.Value;
+                    farmK += p.Size; farmPay += p.PaidPerMonth;
                     farmTax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
             }
             double got = 1 - c.StateMonopolyLeakMax * (1 - r.AdminFill); take += got > 0 ? -r.StateSpent[(int)TreasuryCat.StateMonopoly] / got : 0;
         }
-        double steam = w.ShipSteamShare.Value, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1;
+        double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1;
         double hulls = w.ShipCapacity / (1 + w.ColonialShipBurden) * c.TransportDecay / c.TransportCapPerUnit, shipBill = hulls * w.CostPriceLevel * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult);
         double taxM = 0, monM = 0, admM = 0, burden = 0;
         foreach (var col in t.ColonyList)
         {
             wait.Names.Add(col.Name);
             var (lat, lon) = Places.Coord(col.Name); bool known = lat != 0 || lon != 0;
-            taxM += farmK > 0 ? col.PopSize * farmTax / farmK * RuleDeliveryOf(Places.RuleOf(col.Name) ?? [0, 1, 0, 0], 0, c.PrivilegeTaxDiscount.Value) : 0;
-            monM += farmK > 0 && allPay > 0 ? col.PopSize * (take * farmPay / allPay) / farmK * (1 - c.StateMonopolyLeakMax) : 0;
+            taxM += farmK > 0 ? col.PopSize * farmTax / farmK * (Places.RuleOf(col.Name) is { } rule ? CedeDelivery(rule[0], rule[1], 0, c) : CedeDelivery(0, 1, 0, c)) : 0;
+            monM += farmK > 0 && allPay > default(MoneyPerMonth) ? col.PopSize * (take * (farmPay / allPay)) / farmK * (1 - c.StateMonopolyLeakMax) : 0;
             admM += allK > 0 ? col.PopSize * c.AdminNeedPerPop * (adminPay / allK) * (known ? 1 + c.DistanceWarDecay * Geo.DistanceKm(w.Latitude, w.Longitude, lat, lon) / 10_000.0 : 1) : 0;
             burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 * relief : 0;
         }
@@ -473,15 +473,14 @@ public static partial class Instruments
         var byId = new Dictionary<int, Power>();
         foreach (var p in d.Powers) byId[p.Id] = p;
         if (!WarNoPair)
-            foreach (var kv in st.Pair)
+            foreach (var (pairKey, acc) in st.Pair)
             {
-                var acc = kv.Value;
                 if (!(acc.MaxT >= 100) && acc.Starts + acc.Submits + acc.Peace + acc.Secession == 0) continue;
-                int hi = (int)(kv.Key >> 32), lo = (int)(uint)kv.Key;
+                int hi = (int)(pairKey >> 32), lo = (int)(uint)pairKey;
                 if (!byId.TryGetValue(lo, out var a) || !byId.TryGetValue(hi, out var b)) continue;   // 削除された力はもう読めない
                 double h = ArmyShape.Hostility(d, a, b, c);
-                st.Wp!.WriteLine(string.Join('\t', qs, NameOf(a), NameOf(b), F(d.Tension(a, b)), F(acc.MaxT), WI(acc.Ge140), WI(acc.Gt100), WI(d._warClock.GetValueOrDefault(kv.Key)), WI(acc.Gate),
-                    WI(acc.Starts), WI(acc.Submits), WI(acc.Peace), WI(acc.Secession), F(d._grudge.GetValueOrDefault(kv.Key)), F(h), WI(acc.Ge140NoThreat)));
+                st.Wp!.WriteLine(string.Join('\t', qs, NameOf(a), NameOf(b), F(d.Tension(a, b)), F(acc.MaxT), WI(acc.Ge140), WI(acc.Gt100), WI(d._warClock.GetValueOrDefault(pairKey)), WI(acc.Gate),
+                    WI(acc.Starts), WI(acc.Submits), WI(acc.Peace), WI(acc.Secession), F(d._grudge.GetValueOrDefault(pairKey)), F(h), WI(acc.Ge140NoThreat)));
                 written++;
             }
         var bd = st.Band;

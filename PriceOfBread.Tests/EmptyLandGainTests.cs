@@ -181,7 +181,7 @@ public class EmptyLandGainTests
         double hand = lands.Sum(l => 0.12 * Sea(w, l.Name) / 10_000 * l.PopK / Unit) * relief;
         Assert.True(hand > 0); Near(hand, added); Near(hand, plan);
         double sum = 0; foreach (var r in w.Regions) if (r.Tier == RegionTier.Colonial) sum += Colonial.ShipBurdenOf(w, c, r.Name, r.SumPopulation());
-        Near(w.ColonialShipBurden, sum * Colonial.SteamRelief(w, c), 1e-12);
+        Near(w.ColonialShipBurden, sum * Colonial.SteamRelief(w, c).Relief, 1e-12);
     }
 
     [Fact]

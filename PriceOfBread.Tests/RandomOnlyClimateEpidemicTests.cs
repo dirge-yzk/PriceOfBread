@@ -56,6 +56,9 @@ public class RandomOnlyClimateEpidemicTests
             me.LandSurplus = 1e12; me.Military = 1e9 + k * 977.0; target.Military = 1.0;
             w.FiscalFundingRatio = new Share(1.0);
             foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId }) w.Region.Markets[g].Stock = 1e6;
+            foreach (var r in w.Regions) r.Markets[Catalog.AdminId].Price = 1e-9;   // (2302) 国の無い土地は見込みの損得が正の時だけ候補＝行政と船の費用の無い盤を置く
+            w.ShipCapacity = 0;
+            Assert.True(Diplomacy.LandGainOf(w, target, w.Coef, Diplomacy.LandRatesOf(w, w.Coef)).Net > 0, "前提が崩れた：得の土地でない");
             Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
             double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];   // (2193) 意欲を消した＝試行の印は戦費の台帳（遠征の糧食の買い）
             typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [sim.Coef]);

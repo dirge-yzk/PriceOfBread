@@ -11,7 +11,7 @@ public static class Colonial
         if (colonies <= 0) { w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0); w.ColonialShipBurden = 0; return; }
 
         bool ins = Instruments.On;
-        double shipBurden = 0, relief = SteamRelief(w, c);
+        double shipBurden = 0; var (steam, relief) = SteamRelief(w, c);
         foreach (var cr in w.Regions)
         {
             if (cr.Tier != RegionTier.Colonial) continue;
@@ -19,7 +19,6 @@ public static class Colonial
             shipBurden += burden; if (ins) Instruments.ColonyBurden(w, cr.Name, burden * relief);
         }
         if (ins) Instruments.ColonyBurdenEnd(w);
-        double steam = w.ShipSteamShare.Value;
         w.ColonialShipBurden = shipBurden * relief;
         w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
         double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
@@ -38,11 +37,11 @@ public static class Colonial
         return c.ColonyShipOccupyPerDist * (km / Diplomacy.DistanceNormKm * Math.Max(0, popK / unitPopK));
     }
 
-    /// <summary>(2302) 船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
-    internal static double SteamRelief(World w, Coefficients c)
+    /// <summary>(2302) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
+    internal static (double Steam, double Relief) SteamRelief(World w, Coefficients c)
     {
         double steam = w.ShipSteamShare.Value, steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
-        return steamMult > 1.0 ? (1.0 - steam) + steam / steamMult : 1.0;
+        return (steam, steamMult > 1.0 ? (1.0 - steam) + steam / steamMult : 1.0);
     }
 
     internal static double OccupiedShipCapacity(World w)
