@@ -1,0 +1,3 @@
+rc=1 sec=189 head=3ca891b9d7659afca93f6fec8b45ac4fa8212472 files=14
+種 1 {'bill': 132, 'wrk': 3764, 'cls': 1560, 'size': 1170, 'good': 600, 'trade': 1722, 'nat': 90, 'lack': 90, 'merch': 720, 'mgo': 132, 'age': 1296, 'fis': 108, 'close': 1} 数でない値 0
+595M	ins
