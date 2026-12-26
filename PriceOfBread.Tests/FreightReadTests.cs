@@ -181,6 +181,8 @@ public class FreightReadTests
         Assert.NotEmpty(snap);
         var s = snap[^1]; var ks = InternationalMarket.DebugKmScratch!;
         int tc = ks.Tc; Assert.True(tc > 10);
+        // 〔(2318) 試験のバグ＝軌道に依る前提・Assert と閾値と盤は同じ〕清算が引かなかった組は、商人の居ない州が輸入できなかった間だけ在った（30 組の全て）。半分の組の印を空へ戻し、外の読みが Bind の写しから自分で計算する側を必ず通す
+        for (int a = 0; a < tc; a++) for (int c = 0; c < tc; c++) if (((a + c) & 1) != 0) ks.St[c * tc + a] = 0;
         long unfilled = 0, pairs = 0, land = 0;
         for (int a = 0; a < tc; a++) for (int c = 0; c < tc; c++)
         {
