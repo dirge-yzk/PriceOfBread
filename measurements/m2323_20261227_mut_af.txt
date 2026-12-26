@@ -1,0 +1,43 @@
+木 a3a56d6378d8135849cf916d96b2aecaeda50858・門の字＝試験の名の頭の字（G7＝InstrumentsArmsTests の A4）
+突然変異	予言の門	見た門	判定	赤の数	赤の試験	件数の行
+m0 対照（字を変えない）	無し	無し	対照は緑	0	無し	テストの合計数: 13 成功: 13
+m1 消耗品を納入そのものへ戻す（着手前の式）	G1・G1b・G1c・G4・G5・G7	G1・G1b・G1c・G4・G5・G7	赤・予言どおり	7	ConsumableFillByNeedTests.G4_反乱勢力の武器庫と規模でも寄与は必要まで｜ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 1.2)｜ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 2.3999999999999999)｜ConsumableFillByNeedTests.G1b_武器庫が半分なら充足は手の式の7割で_1にならない｜ConsumableFillByNeedTests.G5_納入の無い月の次に納入が在れば必要の分だけ戻る｜ConsumableFillByNeedTests.G1_弾薬と馬を必要の3倍買っても銃と大砲の不足は埋まらない｜InstrumentsArmsTests.A4_余った弾薬と馬は計器でも必要まで数える	テストの合計数: 13 成功: 6 失敗: 7
+m2 耐久品の寄与を 0 に	G1b・G2	A1・A3・G1・G1b・G1c・G2・G3・G5・G7	赤・予言の門は全て赤（ほかも赤）	10	ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 1.2)｜ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 2.3999999999999999)｜ConsumableFillByNeedTests.G2_全ての財が必要の量なら充足は1｜ConsumableFillByNeedTests.G1b_武器庫が半分なら充足は手の式の7割で_1にならない｜ConsumableFillByNeedTests.G5_納入の無い月の次に納入が在れば必要の分だけ戻る｜ConsumableFillByNeedTests.G3_必要より少ない納入は寄与が納入とビットまで同じ｜ConsumableFillByNeedTests.G1_弾薬と馬を必要の3倍買っても銃と大砲の不足は埋まらない｜InstrumentsArmsTests.A1_充足の寄与の和は_stock_の装備の充足と合う｜InstrumentsArmsTests.A4_余った弾薬と馬は計器でも必要まで数える｜InstrumentsArmsTests.A3_戦時の盤で充足の分母は平時の必要	テストの合計数: 13 成功: 3 失敗: 10
+m3 国軍の必要を戦時の量に	G1c	G1・G1c・G3・G5	赤・予言の門は全て赤（ほかも赤）	5	ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 1.2)｜ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 2.3999999999999999)｜ConsumableFillByNeedTests.G5_納入の無い月の次に納入が在れば必要の分だけ戻る｜ConsumableFillByNeedTests.G3_必要より少ない納入は寄与が納入とビットまで同じ｜ConsumableFillByNeedTests.G1_弾薬と馬を必要の3倍買っても銃と大砲の不足は埋まらない	テストの合計数: 13 成功: 8 失敗: 5
+m4 切りだけ戦時の量に	G1・G5・G7	G1・G1b・G1c・G5・G7	赤・予言の門は全て赤（ほかも赤）	6	ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 1.2)｜ConsumableFillByNeedTests.G1c_戦時でも寄与は平時の必要で数える(supply: 2.3999999999999999)｜ConsumableFillByNeedTests.G1b_武器庫が半分なら充足は手の式の7割で_1にならない｜ConsumableFillByNeedTests.G5_納入の無い月の次に納入が在れば必要の分だけ戻る｜ConsumableFillByNeedTests.G1_弾薬と馬を必要の3倍買っても銃と大砲の不足は埋まらない｜InstrumentsArmsTests.A4_余った弾薬と馬は計器でも必要まで数える	テストの合計数: 13 成功: 7 失敗: 6
+m5 払いも必要までに切る	G6	G6	赤・予言どおり	1	ConsumableFillByNeedTests.G6_国庫の払いは買えた量の全部で_州の貯蓄へ届く	テストの合計数: 13 成功: 12 失敗: 1
+m6 計器だけ旧の式	G7	G7	赤・予言どおり	1	InstrumentsArmsTests.A4_余った弾薬と馬は計器でも必要まで数える	テストの合計数: 13 成功: 12 失敗: 1
+m7 割って掛け直す	G3	G3	赤・予言どおり	1	ConsumableFillByNeedTests.G3_必要より少ない納入は寄与が納入とビットまで同じ	テストの合計数: 13 成功: 12 失敗: 1
+
+赤の文
+m1 Assert.Equal() Failure: Values differ Expected: 32 Actual:   96 スタック トレース:
+m1 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.38616220200000001 (rounded from 0.3861622023362557) Actual:   0.45656759699999999 (rounded from 0.45656759739994462) スタック トレース:
+m1 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   0.90996540000000004 (rounded from 0.90996540021451888) スタック トレース:
+m1 Assert.InRange() Failure: Value not in range Range:  (0.67000000000000004 - 0.71999999999999997) Actual: 1 スタック トレース:
+m1 Assert.InRange() Failure: Value not in range Range:  (0.39130434682608695 - 0.41130434782608699) Actual: 1 スタック トレース:
+m1 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   1 (rounded from 1) スタック トレース:
+m1 期待 1・実 0.5703237526086956 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.Near(Double e, Double a) in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 83 at PriceOfBread.Tests.InstrumentsArmsTests.A4_余った弾薬と馬は計器でも
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.38616219899999998 (rounded from 0.3861621992640592) Actual:   0.38606739899999998 (rounded from 0.38606739869626927) スタック トレース:
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.39139914799999997 (rounded from 0.39139914838408713) Actual:   0.39130434800000002 (rounded from 0.39130434782608697) スタック トレース:
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   0.39130434800000002 (rounded from 0.39130434772591299) スタック トレース:
+m2 Assert.InRange() Failure: Value not in range Range:  (0.67000000000000004 - 0.71999999999999997) Actual: 0.39130434782608697 スタック トレース:
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.0031697919999999998 (rounded from 0.0031697915139609375) Actual:   0.003074991 (rounded from 0.0030749909551735679) スタック トレース:
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.192085543 (rounded from 0.1920855427350627) Actual:   0.19199074199999999 (rounded from 0.19199074212791289) スタック トレース:
+m2 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.39139914799999997 (rounded from 0.39139914838408713) Actual:   0.39130434800000002 (rounded from 0.39130434782608697) スタック トレース:
+m2 フランス/q0：計器 0.1365965050403583・stock_s 0.004249796958 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.A1_充足の寄与の和は_stock_の装備の充足と合う() in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 73 at System.RuntimeMethodHan
+m2 期待 0.3913043478・実 0.5703237526086956 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.Near(Double e, Double a) in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 83 at PriceOfBread.Tests.InstrumentsArmsTests.A4_余
+m2 期待 0.012193733・実 0.11881924440422144 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.Near(Double e, Double a) in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 83 at PriceOfBread.Tests.InstrumentsArmsTests.A3_戦
+m3 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.38616220200000001 (rounded from 0.3861622023362557) Actual:   0.15225239800000001 (rounded from 0.15225239825077605) スタック トレース:
+m3 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   0.30338499899999999 (rounded from 0.3033849991889675) スタック トレース:
+m3 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.003169795 (rounded from 0.0031697945861573571) Actual:   0.0011197970000000001 (rounded from 0.0011197973125845388) スタック トレース:
+m3 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.192085546 (rounded from 0.19208554580725912) Actual:   0.064091713999999994 (rounded from 0.064091714370164324) スタック トレース:
+m3 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   0.39139914599999998 (rounded from 0.39139914640210477) スタック トレース:
+m4 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.38616220200000001 (rounded from 0.3861622023362557) Actual:   0.45656759699999999 (rounded from 0.45656759739994462) スタック トレース:
+m4 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   0.90996540000000004 (rounded from 0.90996540021451888) スタック トレース:
+m4 Assert.InRange() Failure: Value not in range Range:  (0.67000000000000004 - 0.71999999999999997) Actual: 1 スタック トレース:
+m4 Assert.InRange() Failure: Value not in range Range:  (0.39130434682608695 - 0.41130434782608699) Actual: 1 スタック トレース:
+m4 Assert.Equal() Failure: Values are not within 9 decimal places Expected: 0.391399147 (rounded from 0.39139914650227869) Actual:   1 (rounded from 1) スタック トレース:
+m4 期待 1・実 0.5703237526086956 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.Near(Double e, Double a) in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 83 at PriceOfBread.Tests.InstrumentsArmsTests.A4_余った弾薬と馬は計器でも
+m5 陸軍の払い 13.226505944633516・手の数 38.79050594474731 スタック トレース: at PriceOfBread.Tests.ConsumableFillByNeedTests.G6_国庫の払いは買えた量の全部で_州の貯蓄へ届く() in D:\PoB_work\c363af_mut\PriceOfBread.Tests\ConsumableFillByNeedTests.cs:line 196 at System.RuntimeMethod
+m6 期待 1・実 2.999999999 スタック トレース: at PriceOfBread.Tests.InstrumentsArmsTests.Near(Double e, Double a) in D:\PoB_work\c363af_mut\PriceOfBread.Tests\InstrumentsArmsTests.cs:line 83 at PriceOfBread.Tests.InstrumentsArmsTests.A4_余った弾薬と馬は計器でも必要まで数える
+m7 Assert.Equal() Failure: Values differ Expected: 4643206414540060939 Actual:   4643206414540060938 スタック トレース:

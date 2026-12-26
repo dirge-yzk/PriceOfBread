@@ -76,3 +76,11 @@
 [8] 追記（本体と試験を書いた後・突然変異と世界の走りの前・2026-12-27）
  a 反乱勢力の武器の市場は係数 RebelArmsMarketEnabled の既定が 0＝今の世界では反乱勢力の側の道は走っていない（Coefficients.p09_kingship_tax.cs:30）。G4 の盤は試験の中で 1 にする。[2] の〈発注は必要を超えない〉と合わせ、世界の効きは国軍だけ。
  b G6 の〈州の貯蓄の増え＝国庫の払い〉は、国庫の払いの和（専売の取り分は負で載る）とそのまま比べる。陸軍の欄には兵の給与も載るので、武器の払いはそれを除いて比べる。盤の数え方の直しで、門の中身は [3] のまま。
+
+[9] 前半の記録（2026-12-27・世界の走りは 0 本・フルスイートは後半）
+ 突然変異（m2323_20261227_mut_af.txt・木 a3a56d637）：m0 は緑。m1〜m7 は全て、表の門が赤。表より多く赤だった物＝m2（ほかに G1・G1c・G3・G5・G7・A1・A3）・m3（ほかに G1・G3・G5）・m4（ほかに G1b・G1c）。m1 では G1c が 1.2 倍の盤でも赤（[3] の表は〈2 倍の盤で赤〉とだけ書いていた）。m1＝着手前の式なので、着手前の木で G1・G1b・G1c・G4・G5・G7 が落ちる事の確かめを兼ねる。
+ 件数の写しの取り直し（★(749)・retake_tables.py・1 種 40 四半期）4 行＝予言 0〜4 行・±20% の内：
+  NonSeatPoolScans 1,462,824→1,646,709（+12.6%）・NonSeatPoolAdds 403,339→460,272（+14.1%）・HouseholdReserveItems 541,700→558,099（+3.0%）・DeadProdZeroPop 153,558→161,254（+5.0%）。訳の〈戦争と兵の数の軌道が変わる〉は推測で、数える処理の形が同じ事だけが差分で分かる。
+  徴兵の値の写し・政治の刻みの写しは変わらず。
+ 前半で回した試験（取り直しの後の木）：ConsumableFillByNeedTests・InstrumentsArmsTests・EquipFillPeaceNeedTests・WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests＝90 本・赤 0。
+ 試験の数 +10（新しいクラス 9・InstrumentsArmsTests の A4）。
