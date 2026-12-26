@@ -1878,7 +1878,7 @@ public sealed class Simulation
         }
         double payRate = claims > 0 ? payable / claims : 1.0;
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
-        double squeezedInterest = Fiscal.SqueezedInterest(World.LastInterestPerMonth, payRate, new MoneyPerMonth(payable - devalued));   // 自前の金＝切り下げの前の払える額
+        double squeezedInterest = Fiscal.SqueezedInterest(World.LastInterestPerMonth, payRate, new MoneyPerMonth(payable - devalued), new MoneyPerMonth(claims));   // 自前の金＝切り下げの前の払える額
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）

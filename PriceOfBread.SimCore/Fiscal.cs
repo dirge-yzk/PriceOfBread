@@ -163,12 +163,12 @@ public static class Fiscal
 
         if (w.BorrowCooldownMonths > 0) w.BorrowCooldownMonths--;
         // owes＝不履行の導火線の述語（Owes）。旗 ArrearsOnePredicate＞0 は本位の停止の門も同じ述語で、累計と判定の前に置く（C1＋C2）。
-        double squeezedForeign = squeezedInterest * foreignDebtFrac;   // 取り立ての金で外国の持ち主へ払った利子の割合（国内の持ち主への分は国の中に残る＝数えない）
+        double squeezedForeign = squeezedInterest * foreignDebtFrac;   // 取り立ての金で外国の持ち主へ払った利子÷月の請求（国内の持ち主への分は国の中に残る＝数えない）
         bool owes = Owes(w, payRate, squeezedForeign, underLimit);
         bool onePredicate = c.ArrearsOnePredicate > 0;
-        Instruments.ArrearsMonth(w, c, spare, unopenedRoom, squeezedForeign);   // 計器（読むだけ）：arrears_s
+        Instruments.ArrearsMonth(w, c, spare, unopenedRoom, squeezedForeign, foreignDebtFrac);   // 計器（読むだけ）：arrears_s
         if (onePredicate) MetallicStandardGate(w, c, owes, broken);
-        if (owes) w.InsolvencyMonths += ArrearsOfMonth(w, c, payRate, spare, unopenedRoom) + squeezedForeign; else w.InsolvencyMonths = 0;
+        if (owes) w.InsolvencyMonths = ArrearsCarried(w.InsolvencyMonths, payRate, foreignDebtFrac) + (ArrearsOfMonth(w, c, payRate, spare, unopenedRoom) + squeezedForeign); else w.InsolvencyMonths = 0;
         if (w.InsolvencyMonths >= c.DefaultArrearsMonths)
         {
             RepudiateDebt(w, c);
@@ -549,9 +549,15 @@ public static class Fiscal
         return left > 0 ? unpaid * left : 0;
     }
 
-    /// <summary>払えた利子のうち、自前の金（ownMoney＝国庫＋歳入＋借入）で足りず切り下げの金で払った分÷利子の請求。</summary>
-    internal static double SqueezedInterest(MoneyPerMonth interest, double payRate, MoneyPerMonth ownMoney)
-        => interest > default(MoneyPerMonth) && interest * payRate > ownMoney ? payRate - ownMoney / interest : 0;
+    /// <summary>払えた利子のうち、自前の金（ownMoney＝国庫＋歳入＋借入）で足りず切り下げの金で払った分÷月の請求（claims）＝累計と同じ単位。自前の金が負の月は 0 と読む（払った利子より多くは数えない）。</summary>
+    internal static double SqueezedInterest(MoneyPerMonth interest, double payRate, MoneyPerMonth ownMoney, MoneyPerMonth claims)
+    {
+        MoneyPerMonth paid = interest * payRate, own = ownMoney < default(MoneyPerMonth) ? default : ownMoney;
+        return claims > default(MoneyPerMonth) && paid > own ? (paid - own) / claims : 0;
+    }
+
+    /// <summary>前の月までの累計のうち、この月に残る分。払えない月は全部残る（兌換の遅れで 1 をわずかに割る月も）。払えた月は、国内の持ち主の分が消え、取り立ての金で払った外国の持ち主の分だけが残る。</summary>
+    internal static double ArrearsCarried(double arrears, double payRate, double foreignDebtFrac) => payRate < 1 ? arrears : arrears * foreignDebtFrac;
 
     /// <summary>不履行の導火線の述語＝払えない月か、取り立ての金で外国へ利子を払った月（squeezedForeign＞0）で、国債があり、利払いが上限の外で、助走でない。本体と計器 arrears_s が読む。</summary>
     internal static bool Owes(World w, double payRate, double squeezedForeign, bool underLimit)
