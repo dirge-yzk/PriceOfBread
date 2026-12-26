@@ -62,7 +62,7 @@ public static class EconomyStep
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
-        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp;   // (1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
+        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp, F2CheapUnit;   // F2CheapUnit＝州の安い食の単価（自給で食べた分の値が読む）・(1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
         // (2104) c315ss 自給を先に：SsF＝作物の財ごとの豊作の余り・SsNp＝主食ごとの N_j′・SsRow＝財ごとに眠りでない行があるか（頭で毎月 0 から書く）・
         //   SsFi＝農家の層・SsL＝要る労働 L*・SsRem＝まだ取っていない量・SsT＝取った量・SsH＝収穫係数 h・SsHh＝ĥ（セーブに載らない作業の欄）。
         public double[] SsF = [], SsNp = []; public bool[] SsRow = []; public int SsFi = -1; public double SsL, SsRem, SsT, SsH, SsHh;
@@ -1247,8 +1247,14 @@ public static class EconomyStep
             militaryDemand[Catalog.InfrastructureId] += infraWant;   // 国家需要（行政・軍需と同じ経路）
         }
 
-        // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕
-        bool mpProc = region.SoldierPopIndex >= 0;
+        // 兵の給与を、兵が食を買う前に渡す（請求は今月の食の値段で数えてある＝値上がりした月の食も、その月の給与で買える）。SoldierPayBudget＝州の兵の数×単価×払える率。
+        // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕〔履歴 EconomyStep.cs#319〕
+        if (region.SoldierPopIndex >= 0)
+        {
+            var sp = region.Pops[region.SoldierPopIndex]; double pay = region.SoldierPayBudget;
+            sp.EarnedPerMonth += new MoneyPerMonth(pay); sp.RemainingBudget += Calendar.OneMonthOf(new MoneyPerMonth(pay)).Value;
+            region.StateSpent[(int)TreasuryCat.Army] += pay;
+        }
 
         // === ② 工場の投入需要 ＋ 財ごとの生産者数 ===
         // (1750) c223se 工場の電化と蒸気動力の買いの判断（倍が払う電力と石炭）は消した＝動力は労働力の並存レシピ（蒸気機関・電動）が電力と石炭を投入として買う。〔履歴 EconomyStep.cs#184〕
@@ -1297,7 +1303,7 @@ public static class EconomyStep
         }
         // 実支払いは決済で Paid へ。〔履歴 EconomyStep.cs#190〕
         // (2313) 食の代金（層ごとの市場の必要×安い食の単価）を、持ち主の予算を使う前に出す（家計の予算は読まない）。食の頭が同じ結果を読む。
-        int foodN = StapleBill(region, coef, scratch, demandGate, produced, isService, region.Goods.Count, ng, out double foodPMin, out double foodUnit);
+        int foodN = StapleBill(region, coef, scratch, demandGate, produced, region.Goods.Count, ng, out double foodPMin, out double foodUnit);
         // (1990) c286pb 植民地の不在地主の産地（Colonial.AbsenteeRgo・首都の投資家が居る州＝④の absentee と同じ区分）の再点火の注文は、在地の持ち主の予算を通さず
         //   首都の投資家の持ち高（World.Transfer が削るのと同じ max(0, 貯蓄)）で充足を決める＝min(1, 持ち高÷州の不在地主の注文の和)（持ち高に連続＝崖なし）。
         //   請求は在地の口座の支払いに載せず、④で持ち主へ払う地代から同じ額を引く（送る正味も同じ額だけ減る）＝在地の所得と地代の帳簿に素通しの額を残さない・
@@ -1702,7 +1708,7 @@ public static class EconomyStep
                         {
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
-                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
+                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * scratch.F2CheapUnit); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
                     }
                     else if (staple) scratch.F2R[fdI] -= qty;   // (1944) c275ff 主食の必要が Eps 以下の POP（人数のごく小さい層）も 1 回目に買えた量を残り R から引く＝2 回目に同じ量をもう一度記さない（二重計上の禁止・事前登録 m1944 §4・追記 1）
                 }
@@ -2028,14 +2034,6 @@ public static class EconomyStep
         {
             double got = SettleStateProcure(region, infraWant, ration[Catalog.InfrastructureId], clearPrice[Catalog.InfrastructureId], 1.0, revenue, Catalog.InfrastructureId);
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
-        }
-
-        // 兵士の給与の決済：名簿の全ての兵の月×請求の単価（SoldierPayBudget＝兵数×民間の賃金×r）＝兵士の所得（国庫→兵士で保存）。〔履歴 EconomyStep.cs#319〕
-        if (mpProc)
-        {
-            double pay = region.SoldierPayBudget;
-            region.Pops[region.SoldierPopIndex].EarnedPerMonth += new MoneyPerMonth(pay);
-            region.StateSpent[(int)TreasuryCat.Army] += pay;
         }
 
         if (insOn) Instruments.UhPre(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：窓の頭数を締めの前に控える（計器だけ）
@@ -2876,7 +2874,7 @@ public static class EconomyStep
 
     /// <summary>(2313) 食の籠の頭＝籠（栄養が正の財で必要の重み e＝BaseNeed×門 が 0 でない財）の重み e・買い値 bp（財の番号で引く）と、買い値の安い順（同じ値は Id 順）の並び order を書く。返り値＝籠の財の数。
     /// 呼び手は食の代金（StapleBill）だけ。食の混ざりの頭（StapleTwoTierHead）はその結果を読む。</summary>
-    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, bool[] isService, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
+    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
     {
         int n = 0;
         pMin = double.PositiveInfinity; holdSt = 0; holdAll = 0;
@@ -2887,8 +2885,7 @@ public static class EconomyStep
             double e = g.BaseNeed * gate[id];   // 消費のループの effBaseNeed と同じ式
             if (e == 0.0) continue;   // 必要の無い食の財は籠に入れない（消費のループも回さない）
             eArr[id] = e;
-            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
-            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
+            double bp = FoodBuyerPrice(region, coef, id);   // 消費のループの buyerPrice と同じ式
             bpArr[id] = bp;
             if (bp > holdAll) holdAll = bp;
             if (g.Tier == GoodTier.Staple && bp > holdSt) holdSt = bp;   // 飢饉の守りの留めの単価＝籠の主食の格の財の最も高い買い値（籠が 8 財になっても肉の値で留めない＝(1714) の〈主食の籠の最も高い財〉のまま）
@@ -3017,7 +3014,7 @@ public static class EconomyStep
 
     /// <summary>(2313) 食の頭の前半（家計の予算を読まない）：籠・買い値の安い順・層ごとの必要 N と市場の必要 M・安い食の単価 cUnit。層 i の食の代金＝F2M[i]×cUnit。
     /// 再開の注文（食の代金を残した後の予算から取る）と、食の混ざりの頭（StapleTwoTierHead）が同じ 1 回の結果を読む。返り値＝籠の財の数。</summary>
-    private static int StapleBill(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, bool[] isService, int ngoods, int ng, out double pMin, out double cUnit)
+    private static int StapleBill(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, int ngoods, int ng, out double pMin, out double cUnit)
     {
         int np = region.Pops.Count;
         if (sc.F2N.Length < np) { sc.F2N = new double[np]; sc.F2M = new double[np]; sc.F2Short = new double[np]; sc.F2Raw = new double[np]; sc.F2R = new double[np]; sc.F2Q = new double[np]; }
@@ -3025,7 +3022,7 @@ public static class EconomyStep
         else { System.Array.Clear(sc.F2Sold2, 0, ng); System.Array.Clear(sc.F2Pos, 0, ng); }
         if (sc.F2W.Length < ngoods) sc.F2W = new double[ngoods];
         if (sc.F2Order.Length < ngoods) sc.F2Order = new Good[ngoods];
-        int n = StapleBasket(region, coef, demandGate, ng, isService, sc.F2E, sc.F2Bp, sc.F2Order, out pMin, out double holdSt, out double holdAll);
+        int n = StapleBasket(region, coef, demandGate, ng, sc.F2E, sc.F2Bp, sc.F2Order, out pMin, out double holdSt, out double holdAll);
         sc.F2HoldBp = holdSt > 0 ? holdSt : holdAll;
         double mSum = 0;
         for (int i = 0; i < np; i++)
@@ -3044,8 +3041,50 @@ public static class EconomyStep
             sc.F2N[i] = nNeed; sc.F2M[i] = mNeed;
             mSum += mNeed;
         }
-        cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0;   // (1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
+        cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0; sc.F2CheapUnit = cUnit > 0 ? cUnit : n > 0 ? pMin : 0;   // 詰める必要か在庫と産出が 0 の月の自給の値は籠の最も安い買い値・(1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
         return n;
+    }
+
+    /// <summary>食の財の買い値＝市場の値段×買い手の楔。</summary>
+    private static double FoodBuyerPrice(Region region, Coefficients coef, int id)
+    {
+        var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, false);
+        return Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
+    }
+
+    /// <summary>この州で月の経済が 1 度でも回ったか＝先月の食の必要（<see cref="Pop.FoodNeed"/>）が数えられた層が在る。産出や売れた量では見ない＝作り手の居ない植民地の州も、先月は在る。</summary>
+    internal static bool HasLastMonth(Region region)
+    {
+        foreach (var p in region.Pops) if (p.FoodNeed > 0) return true;
+        return false;
+    }
+
+    /// <summary>州の安い食の単価を、月の経済の外から今の値段で：1 人の主食の必要 <paramref name="need"/>×人口−先月の自給の量 を、食の財の買い値の安い順に、在庫（今月の傷みを引いた後）＋先月の産出まで詰めた平均の買い値。
+    /// 月の経済の頭（<see cref="StapleCheapFill"/>）と同じ形で、今月の産出だけがまだ決まっていないので先月の産出で読む。詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。
+    /// 先月がまだ無い州（<see cref="HasLastMonth"/> でない＝開幕の 1 か月目と、取ったばかりの州の 1 か月目。賃金の側も 0）は 0：賃金も歳入もまだ測れていない月に食の分だけを請求すると、器 0 の国の兵が全て〈未払い＝失業 1〉と読まれる。兵の給与の食の分が読む。</summary>
+    internal static double CheapFoodUnit(Region region, Coefficients coef, out double need)
+    {
+        need = 0; int n = 0; var goods = region.Goods;
+        Span<double> bp = stackalloc double[goods.Count], have = stackalloc double[goods.Count];
+        foreach (var g in goods)
+        {
+            if (!(g.Nutrition > 0) || !(g.BaseNeed > 0) || g.Id >= region.Markets.Length) continue;
+            if (g.Tier == GoodTier.Staple) need += g.BaseNeed;
+            var m = region.Markets[g.Id]; double p = FoodBuyerPrice(region, coef, g.Id), q = m.Stock * (1.0 - RegionWearRate(region, g.Id, coef)) + m.LastProduced;
+            int k = n++;
+            while (k > 0 && bp[k - 1] > p) { bp[k] = bp[k - 1]; have[k] = have[k - 1]; k--; }
+            bp[k] = p; have[k] = q;
+        }
+        if (n == 0 || !HasLastMonth(region)) return 0;
+        double want = need * region.SumPopulation() - region.LastSubsistenceOutput, rest = want, cost = 0;
+        for (int j = 0; j < n && rest > 0; j++)
+        {
+            if (!(have[j] > 0)) continue;
+            double q = Math.Min(have[j], rest);
+            cost += q * bp[j]; rest -= q;
+        }
+        double filled = want - rest;
+        return filled > 0 ? cost / filled : bp[0];
     }
 
     /// <summary>(1718) 2 回目の配りの割合（2 回目の最初の財で 1 回）：POP ごとの 2 回目の初めの残り F2Q（R が Eps×M を超える POP だけ）と州の和 Rc を、

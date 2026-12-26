@@ -52,7 +52,7 @@ public static class Military
     internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null)
     {
         natManpower = 0;
-        double poolEarn = 0, poolSize = 0, poolFood = 0, poolHeads = 0;
+        double payMen = 0;   // Σ 州の兵役の母数×その州の兵 1 人の給与
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
@@ -61,12 +61,13 @@ public static class Military
             if (manByRegion is not null) manByRegion[ri] = m;
             if (!(m > 0)) continue;
             natManpower += m;
-            RecruitPool(r, c, out double bill, out double adults, out double heads, out double food);   // (1826) c246rw 請求と同じ読み口（人力の労働の売れた量×州の値段）・(2199) food＝自給の値
-            if (poolMemo is not null && poolHave is not null) { int at = PoolMemoWidth * ri; poolMemo[at] = bill; poolMemo[at + 1] = adults; poolMemo[at + 2] = heads; poolMemo[at + 3] = food; poolHave[ri] = true; }   // (1834) c248wp2 Meritocracy.Step の頭で SeatPayRate と共有（呼び手の局所の配列）
-            poolEarn += bill; poolSize += keep ? heads : adults; poolFood += food; poolHeads += heads;
+            RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, heads, out double food, out double bought);   // 請求と同じ読み口（代金の分と食の分）
+            if (poolMemo is not null && poolHave is not null) { int at = PoolMemoWidth * ri; poolMemo[at] = bill; poolMemo[at + 1] = adults; poolMemo[at + 2] = heads; poolMemo[at + 3] = food; poolMemo[at + 4] = bought; poolHave[ri] = true; }   // (1834) c248wp2 Meritocracy.Step の頭で SeatPayRate と共有（呼び手の局所の配列）
+            RecruitWagesOf(bill, adults, heads, food, bought, out double regular, out double kept, out _);
+            payMen += m * (keep ? kept : regular);
         }
         double manLimit = c.MaxSoldierFraction.Value * natManpower;
-        double wage = (poolSize > 1e-9 ? poolEarn / poolSize : 0) + (poolHeads > 1e-9 ? poolFood / poolHeads : 0);   // (2199) 代金の分＋食の分（国の和・請求の単価と同じ割る数）
+        double wage = natManpower > 1e-9 ? payMen / natManpower : 0;   // 定員は州へ兵役の母数の比で配る＝定員×この費用が、州ごとの請求の和になる
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
@@ -93,16 +94,12 @@ public static class Military
     /// 人力の労働の賃金の和 <paramref name="bill"/>＝Σ（その POP を LaborPopIndex に持つ人力の労働の作り手〔労働力か農業労働力・<see cref="EconomyStep.IsHumanLaborSupply"/>・倒産でない〕の
     /// 売れた量〔産出×州の市場の LastSold÷LastProduced〕×州のその財の値段）と、同じ POP の働き盛りの和・頭数の和。
     /// 労働の量→値段→給与の順に読む＝所得の欄（港と運河の払い・地代・補助が混ざる）を読まない。LastProduced が 0 の市場の作り手は 0。
-    /// (2199) c338sp <paramref name="food"/>＝同じ POP が買わずに食べた分の値（前の月の SubsistenceValuePerMonth）の和。兵は食を全部買うので、単価に頭数あたりで足す。お金は動かない＝単価の物差しとして読むだけ。</summary>
-    internal static void RecruitPool(Region r, Coefficients c, out double bill, out double adults, out double heads, out double food)
+    /// お金は動かない＝単価の物差しとして読むだけ。</summary>
+    internal static void RecruitPool(Region r, Coefficients c, out double bill, out double adults, out double heads)
     {
-        bill = 0; adults = 0; heads = 0; food = 0;
+        bill = 0; adults = 0; heads = 0;
         foreach (var p in r.Pops)
-            if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-            {
-                adults += WorkingAdults(p); heads += p.Size;
-                double v = p.SubsistenceValuePerMonth.Value; if (v > 0) food += v;   // 否定形でない比べ＝NaN は足さない側
-            }
+            if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)) { adults += WorkingAdults(p); heads += p.Size; }
         foreach (var s in r.Producers)
         {
             if (s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) continue;
@@ -115,8 +112,17 @@ public static class Military
         }
     }
 
-    /// <summary>州ごとの控え（<see cref="RecruitPool"/> の bill・adults・heads・food）の幅。</summary>
-    internal const int PoolMemoWidth = 4;
+    /// <summary>兵 1 人の 1 か月の食の費用 <paramref name="food"/>＝1 人の主食の必要×居る州の今の安い食の単価（<see cref="EconomyStep.CheapFoodUnit"/>）と、
+    /// そのうち募集の 2 階級が賃金で買う分 <paramref name="bought"/>＝費用−先月に自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
+    internal static void SoldierFood(Region r, Coefficients c, double heads, out double food, out double bought)
+    {
+        double unit = EconomyStep.CheapFoodUnit(r, c, out double need);
+        food = need * unit;
+        bought = food - (heads > 1e-9 && r.LastSubsistenceOutput > 0 ? r.LastSubsistenceOutput / heads * unit : 0);
+    }
+
+    /// <summary>州ごとの控え（<see cref="RecruitPool"/> の bill・adults・heads と <see cref="SoldierFood"/> の food・bought）の幅。</summary>
+    internal const int PoolMemoWidth = 5;
 
     /// <summary>(1826) c246rw 州の兵 1 人の月の基本の給与の単価（<see cref="RecruitWages"/> の regular・keep なら徴兵の手当）。</summary>
     internal static double RecruitWage(Region r, Coefficients c, bool keep = false)
@@ -125,23 +131,25 @@ public static class Military
         return keep ? kept : regular;
     }
 
-    /// <summary>(1826) c246rw・(2199) c338sp 州の単価を 1 回の走査で：<paramref name="cash"/>＝代金÷働き盛り（幹部の給与の物差し）・
-    /// <paramref name="regular"/>＝志願の基本の給与＝cash＋食の分・<paramref name="keep"/>＝徴兵の手当＝代金÷頭数＋食の分。食の分＝自給の値の和÷頭数（兵は自分の分だけ食べる＝働き盛りで割らない）。
-    /// 幹部の給与に食の分は足さない（同じ食を 2 回払わない）。</summary>
+    /// <summary>州の兵 1 人の月の給与＝食の分（<see cref="SoldierFood"/>・居る州の今月の値段で 1 人の必要の全部）＋募集の 2 階級の賃金が食を買った後に残す分。
+    /// <paramref name="regular"/>＝志願（賃金は働き盛り 1 人あたり）・<paramref name="keep"/>＝徴兵の手当（頭数あたり）・<paramref name="cash"/>＝代金÷働き盛り（幹部の給与の物差し・食は基本の給与が払う）。
+    /// 賃金の中の食を引くのは、同じ食を 2 回払わないため。賃金で食を買い切れる州では〈賃金＋自給の分〉と同じ額になる。</summary>
     internal static void RecruitWages(Region r, Coefficients c, out double regular, out double keep, out double cash)
     {
-        RecruitPool(r, c, out double bill, out double adults, out double heads, out double food);
-        RecruitWagesOf(bill, adults, heads, food, out regular, out keep, out cash);
+        RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, heads, out double food, out double bought);
+        RecruitWagesOf(bill, adults, heads, food, bought, out regular, out keep, out cash);
     }
 
     /// <summary>(1834) c248wp2 <see cref="RecruitWages"/> の式（組み済みの和から）。</summary>
-    internal static void RecruitWagesOf(double bill, double adults, double heads, double food, out double regular, out double keep, out double cash)
+    internal static void RecruitWagesOf(double bill, double adults, double heads, double food, double bought, out double regular, out double keep, out double cash)
     {
-        double own = heads > 1e-9 ? food / heads : 0;
         cash = adults > 1e-9 ? bill / adults : 0;
-        regular = cash + own;
-        keep = (heads > 1e-9 ? bill / heads : 0) + own;
+        regular = food + LeftAfterFood(cash, bought);
+        keep = food + LeftAfterFood(heads > 1e-9 ? bill / heads : 0, bought);
     }
+
+    /// <summary>賃金が食を買った後に残す分（買い切れない賃金は何も残さない）。</summary>
+    private static double LeftAfterFood(double wage, double bought) => wage > bought ? wage - bought : 0;
 
     /// <summary>(2234) 兵の給与の満額のうち代金の分（幹部の給与＝質の物差し・本体 Simulation の cashFull と同じ和）。</summary>
     internal static double SoldierCashPayFull(World w, Coefficients c)

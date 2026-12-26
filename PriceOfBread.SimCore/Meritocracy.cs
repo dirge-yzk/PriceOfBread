@@ -49,6 +49,7 @@ public static class Meritocracy
                 xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx], fromIncome, c,
                     i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分が有るかで読む（人数 0 で割る＝額の大きさは効かない）
             }
+            double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch
             {
@@ -119,13 +120,14 @@ public static class Meritocracy
             {
                 var p = r.Pops[i];
                 if (p.Closed || p.Size <= Eps) continue;
-                double u = c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
+                double u = i == r.ServantPopIndex ? servantShort : c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
                 if (u <= Eps) continue;
                 int cls = ClassOf(r, i);
                 if (cls < 0) continue;
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
+                if (i == r.ServantPopIndex) { FillJobs(r, w, avgPerCap, p, 0, poolFlow, servantMin, secular, eliteEducationFill, ref soldierVac, c); continue; }
                 RouteViaPool(r, w, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
@@ -224,6 +226,23 @@ public static class Meritocracy
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
         if (ins) Instruments.ClsEnd();
         _seatRegion = null;
+    }
+
+    /// <summary>使用人が職探しに出る割合＝1−自分の暮らし÷ほかの下の職（兵の席を除く）の一番良い暮らし（0 以下なら出ない）。下の職どうしに資格の壁は無い＝割増は掛けない。候補の条件は FillJobs の下の職と同じ集まり（直す時は両方）。兵の席は比べには入れず、行き先には入る（空きの数まで）。
+    /// 〔例外 転職の規則は 1 本 A155〕使用人だけ売れ残りでなく暮らしの差を読む：家事奉仕は値が下がって売り切れるので、売れ残りでは安くて飢えていても出られない（工場労働者は月の道 PopDecision が暮らしを読む）。転職の規則 1 本が入る時にこの関数ごと消す〈AI の推奨・確認待ち〉</summary>
+    internal static double ServantShort(Region r, out double min)
+    {
+        min = 0;
+        if (r.ServantPopIndex < 0 || !(r.Pops[r.ServantPopIndex].Size > Eps)) return 0.0;
+        var s = r.Pops[r.ServantPopIndex]; double best = 0;
+        min = LivingIncomePerHead(s, SettledEarned(s));
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            var t = r.Pops[i];
+            if (i == r.ServantPopIndex || t.Closed || t.IsSoldier || i == r.CriminalPopIndex || !(t.Size > Eps) || ClassOf(r, i) != 0) continue;
+            best = Math.Max(best, JobIncome(t, s));
+        }
+        return best > min ? 1.0 - min / best : 0.0;
     }
 
     internal static int ClassOf(Region r, int i)
@@ -357,7 +376,7 @@ public static class Meritocracy
     /// <summary>兵の席の所得＝兵 1 人の受け取り×（1−働き手の分の比×（1−送り手の働き盛り÷頭数））。
     /// 受け取り＝兵が居れば先月の手取り÷人数、居なければ州の満額（<see cref="SeatUnit"/>）×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
     /// 割合を掛けるのは働き手 1 人あたりで数えた分（志願の代金の分と幹部の給与）だけ。食の分と徴兵の手当は初めから 1 人あたりの値なので掛けない。
-    /// 満額が 0 の州は受け取りの全部に掛ける。幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
+    /// 満額が 0 の州は受け取りの全部に掛ける。賃金で食を買い切れる州で、幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
     internal static double SeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
         double pay, workShare;
@@ -405,7 +424,7 @@ public static class Meritocracy
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
             double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
-            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], out regular, out kept, out cash);
+            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], poolMemo[at + 4], out regular, out kept, out cash);
             else Military.RecruitWages(r, c, out regular, out kept, out cash);
             den += s.Size * SeatUnit(w, c, regular, kept, cash);
         }

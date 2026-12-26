@@ -19,12 +19,17 @@ public class OpeningConsciousnessTests
 
     private static double Median(double[] v) { Array.Sort(v); return v[v.Length / 2]; }
 
-    /// <summary>設計の式：識字×受けた教育の中身×都市の倍、に報道の届きを掛ける（便乗は 0）。受けた教育の中身は、本国の州なら開幕の教育の法の値。植民地は現地住民（教育の法なしの 0.1）と本国から来た兵が混ざるので、層の欄の値を読む（2 つの値の間にある事を確かめる）。</summary>
+    /// <summary>設計の式：識字×受けた教育の中身×都市の倍、に報道の届きを掛ける（便乗は 0）。受けた教育の中身は、本国の州なら開幕の教育の法の値。植民地を持つ国では、助走の間に駐屯の移りで兵が州をまたぎ、辞めた兵が移った先の民の層へ入る＝現地住民（教育の法なしの 0.1）の分が本国の層にもわずかに混ざるので、層の欄の値を読み、本国の民の層は法の値から 0.01 の内と確かめる（2 つの値の間にある事を確かめる）。</summary>
     private static double Expected(World w, Region r, Pop p)
     {
         var c = w.Coef;
         double school = w.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory ? 1.0 : w.EducationLaw == EducationLaw.Religious ? 0.15 : 0.1;
-        if (r.Tier == RegionTier.Colonial) { Assert.InRange(p.SchoolingConvStock, 0.1 - 1e-9, school + 1e-9); school = p.SchoolingConvStock; }
+        if (w.Regions.Any(x => x.Tier == RegionTier.Colonial))
+        {
+            Assert.InRange(p.SchoolingConvStock, 0.1 - 1e-9, school + 1e-9);
+            if (r.Tier != RegionTier.Colonial && !p.IsSoldier) Assert.True(school - p.SchoolingConvStock <= 0.01, $"{r.Name} 階級 {p.ClassId}：本国の層の中身 {p.SchoolingConvStock:R} が法の値 {school} から離れた");
+            school = p.SchoolingConvStock;
+        }
         double free = w.Censorship == CensorshipLaw.FreePress ? 1.0 : w.Censorship == CensorshipLaw.Censorship ? 0.6 : 0.0;
         double reach = c.NewsConsciousnessFloor + (1 - c.NewsConsciousnessFloor) * p.NewsFill;
         double x = p.Literacy * school * (p.IsUrban ? c.UrbanConsciousnessBoost : 1.0) * (0.75 + 0.5 * free * reach);
@@ -45,7 +50,8 @@ public class OpeningConsciousnessTests
                 Assert.Equal(1.0, p.IdeologyShares.Sum(), 9);
                 if (!(p.Size > 0)) continue;   // 人の居ない層は受けた教育の中身を持たない（重み 0＝どこにも数えない）
                 n++; if (r.Tier == RegionTier.Colonial) colonial++;
-                Assert.Equal(Expected(w, r, p), p.Consciousness, 12);
+                double want = Expected(w, r, p);
+                Assert.True(Math.Abs(want - p.Consciousness) <= 1e-12, $"{r.Name}（{r.Tier}）階級 {p.ClassId}・{p.Size:R} 千人：意識 {p.Consciousness:R} ≠ 式 {want:R}（受けた教育の中身 {p.SchoolingConvStock:R}）");
                 if (p.Consciousness > 0) positive++;
             }
             Assert.True(double.IsNaN(Ideologies.CultureSplitOf(w, w.Regions[0].Culture)), "文化の分断の表は使い終わったら消える");

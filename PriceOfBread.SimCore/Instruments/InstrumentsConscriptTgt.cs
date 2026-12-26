@@ -34,22 +34,14 @@ public static partial class Instruments
         if (w.Regions.Count == 0 || w.WarmupFrozen) return null;
         var c = w.Coef;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double natMan = 0, earn = 0, size = 0, food = 0, heads = 0;
+        double natMan = 0, payMen = 0;
         foreach (var r in w.Regions)
         {
             double m = Military.RegionManpower(r, c);
             if (!(m > 0)) continue;
-            natMan += m;
-            foreach (var p in r.Pops)
-            {
-                if (p.IsSoldier || !(p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)) continue;
-                size += keep ? p.Size : p.Size * p.AgeShare(16, 60);
-                heads += p.Size; if (p.SubsistenceValuePerMonth.Value > 0) food += p.SubsistenceValuePerMonth.Value;   // (2199) 買わずに食べた分の値
-            }
-            SoldierVacLaborBill(r, c, out double bill, out _, out _);   // (1826) c246rw 給与の項＝人力の労働の売れた量×州の値段（計器が自分で組む・InstrumentsSoldierVac.cs）
-            earn += bill;
+            natMan += m; payMen += m * SoldierVacUnit(r, c, keep, 0);   // 給与の項＝州の兵 1 人の給与（計器が自分で組む・InstrumentsSoldierVac.cs）を兵役の母数の重みで
         }
-        double wage = (size > 1e-9 ? earn / size : 0) + (heads > 1e-9 ? food / heads : 0);
+        double wage = natMan > 1e-9 ? payMen / natMan : 0;
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
         {
