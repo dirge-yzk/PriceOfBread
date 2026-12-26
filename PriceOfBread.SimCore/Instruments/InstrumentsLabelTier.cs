@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 // (1290) c133mr 計器 labeltier_s：四半期の末に国ごとに、国の主流の札（Power.Culture・Power.Religion）と、同じ盤面の旧の規則
 // （本国格の州だけ・人口）と新の規則（文化は中核の人〔人口×中核の割合〕、中核の人が居なければ人口。本国格に札の付いた人口が無い札だけ植民地格の州で数える）を
-// 計器が自分で数えて並べる。札の選びと人口はエンジンの関数を呼ばず自分で読む（Diplomacy.MajorityCultureReligion を呼ばない）。中核の人の数だけは本体の Diplomacy.CoreHeads を使う（自分で数える形は SimCore の .Value の数を増やし ValueCountRatchetTests に当たる）。
+// 計器が自分で数えて並べる。札の選びと人口はエンジンの関数を呼ばず自分で読む（Diplomacy.MajorityCultureReligion を呼ばない）。中核の人の数だけは本体の Diplomacy.CoreHeads を呼ぶ＝その列（core）は本体の数え方と一緒に動き、本体の独立な確かめにならない（独立なのは札の選びと人口だけ。自分で数える形は計器の .Value を 1 か所増やし、ValueCountRatchetTests の Instruments の数〔宣言が要る〕を動かす＝(2304) は注を直し形は替えない・0 の 357）。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）。
 // 列：colonyData・tierOrder は旗の焼き込みで常に 1。tierC・tierR＝新の規則が札を選んだ格（H 本国格・C 植民地格・（A 全ての州は旗の焼き込みで出なくなった）・- 空）。changedC・changedR＝新≠旧。
 // coreEthnicShare＝国の全ての州の、人口で重みの中核の割合（首都だけの反乱国の割合は secession_s に出ない＝ここで読む）。
