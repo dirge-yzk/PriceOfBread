@@ -1,0 +1,19 @@
+(2307) c360mr 前半の試験の記録（2026-12-26・木 4a0f97840・フルスイートは回していない）
+緑 201 本・赤 0：MerchantReceiptTests・SubsistenceFirstTests・EmptyPopReceiptsTests・MadeOutputClearingTests・ProduceAtClearingTests・StateFactoryTests・ValueCountRatchetTests・BillBlockedColumnsTests・CearnTradeColumnsTests・WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests。
+取り直す前の赤は WriterRatchetTests の計算量の件数の写し 5 行だけ（★(749)・結果の後の取り直し・1 種 40 四半期）：
+ 建設で見た生産者 5,304→6,160（+16.1%・予言 4,300〜7,500 の内）
+ 請求で見た生産者 1,779→2,067（+16.2%・予言 1,450〜2,500 の内）
+ 能力 0 の作り手 176,364→153,558（−12.9%・予言 150〜185 千の内）
+ 覇権の判定 16,030,016→17,085,684（+6.6%・予言 11〜27 百万の内）
+ 船と線路の買いの巡回 87,010→77,384（−11.1%・予言で名指していなかった行）
+ 許しの内で main の値のまま：中身の無い層 123,447 と 113,121・器の外の作り手の集め 511,133 と 1,844,906 ほか。
+戦時の徴兵の値：209.53671384411481→209.53645733829225（−0.0001%。枝の値がこの木でも同じ字で通った）。政治の刻みの写しは動かない。
+宣言の表：EarnedPerMonth の書き手 15→14・本体の値の取り出し 643→649（どちらも予言どおり）。計器の値の取り出し 377 と旗の読みは動かない。
+件数の下限を持つ TradeT1Tests（12 四半期の盤・線／着手前の規則）：成約のある行 5,667／5,917（下限 1,000）・門の評価 9,486／9,658（1,000）・退きの成約 1,934／1,828（100）・越境の退き 1,098／1,066（100）。下限は全て通る。
+突然変異は m2307_20261226_mutants_mr.txt。
+
+後半：フルスイート（2026-12-26 16:16〜16:48・木 932b53c46・SKIPINS=1 split_suite.sh・作業フォルダ D:/PoB_work/c360mr_suite）
+ 札 OK・赤 0。trx の和 5,202（Tests 4,704＋Tests.Ui 498）＝--list-tests 5,202・合格 5,197・スキップ 5・重複 0。FullLength 6/6。
+ savetest：12 四半期の後も全 60 か国が継続の系列と一致（最大の相対の差 0）。leakhunt：200 四半期・保存則の違反なし。
+ 件数の下限を持つ試験（TradeT1Tests ほか事前登録 [4] に名指した 8 クラス）も緑。
+ 走りの後に書いたのはこの記録だけ＝SimCore と試験の差は 0 行。

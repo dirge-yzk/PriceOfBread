@@ -1,0 +1,91 @@
+(2307) c360mr 一掃の名簿：purge_touch.py <木> origin/main HEAD の行ごとの答え。どの行も、この差分が変えた字には当たらない（同じ関数か近い行という当たり）
+4	Industrialization	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・root1221_slotrecipe.md
+44	AnimalPower	消さない	挙動＝この線の外	乗せる先：台帳 A049・root1221_slotrecipe.md（機械化の形 (b)・A125）
+45	LandRoomFertility	消さない	挙動＝この線の外	乗せる先：k92・root1221_birth.md・root1221_ceilings.md
+48	CostPriceLevel	消さない	挙動＝この線の外	乗せる先：root1221_agrilabor.md
+51	FiatInflationPressure	消さない	挙動＝この線の外	乗せる先：4 値段と費用
+53	FoodRatioProductionSmoothed	消さない	挙動＝この線の外	乗せる先：k92
+55	Convertibility	消さない	挙動＝この線の外	乗せる先：root1221_taxtiming.md
+56	SmoothedMargin	消さない	挙動＝この線の外	乗せる先：root1221_window.md・root1221_reads2_190.md・root1221_slotrecipe.md
+58	LaborWeight	消さない	挙動＝この線の外	乗せる先：3 工場の器
+59	WorkHoursValue	消さない	挙動＝この線の外	乗せる先：none
+60	WomenWageRetention・WomenWageRetention	消さない	挙動＝この線の外	乗せる先：none
+61	ChildLaborLegal・ChildLaborLegal	消さない	挙動＝この線の外	乗せる先：root1221_birth.md（児童労働の割合の読みとして参照するだけ）
+65	FiscalCapacityPerMonth	消さない	挙動＝この線の外	乗せる先：root1221_reads2_191.md（税収の還流）
+73	UnemploymentEma	消さない	挙動＝この線の外	乗せる先：root1221_reads.md（職探し）
+74	WagePremium	消さない	挙動＝この線の外	乗せる先：root1221_timing_audit.md B-9・C-9
+77	ReservationWage	消さない	挙動＝この線の外	乗せる先：4 値段と費用
+97	BlockadeStapleBias	消さない	挙動＝この線の外	乗せる先：真の道の無い代用（問10・問11）
+99	CapacityFromFoodOutput	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md・k92_1211（扶養力の 9-2）
+101	CapitalCreditFloor	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・台帳 A133
+107	CivilWarEconomyDisruption	消さない	挙動＝この線の外	乗せる先：工場の能力の倍率（boost と TechProductivity）
+134	DoctorHealthcareSubstitute	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:175
+141	EliteForFullTech	消さない	挙動＝この線の外	乗せる先：技術水準
+147	FactoryMothballCap	消さない	挙動＝この線の外	乗せる先：台帳 A133（裁定の台帳.md:323）
+151	FertilityFloor	消さない	挙動＝この線の外	乗せる先：root1221_birth.md:161・root1221_ceilings.md:27・台帳 A133
+152	FertilityLitOnset	消さない	挙動＝この線の外	乗せる先：root1221_birth.md:161
+153	FertilityLitSlope	消さない	挙動＝この線の外	乗せる先：root1221_birth.md:161・root1221_growthpop.md:182
+157	FoodCapacityWeight	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:176
+161	HealthCrowdingBoost	消さない	挙動＝この線の外	乗せる先：k92_1211/design.md:155
+162	HealthFillCapacityBonus	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:175
+163	HealthcareCapacityBonus	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:175
+169	IndCapitalCost	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md
+171	IndDepreciation	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・root1221_slotrecipe.md・root1221_slotY_data.md
+172	IndInvestmentFrac	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・root1221_growthpop.md
+173	IndInvestmentSpeed	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・root1221_slotrecipe.md
+174	IndPerConstruction	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md
+175	IndProductivityGain	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md・root1221_slotrecipe.md
+176	IndProductivityScale	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md
+187	LandRoomFertilityCap	消さない	挙動＝この線の外	乗せる先：root1221_ceilings.md・root1221_birth.md・台帳 A133
+188	LandRoomFertilityWeight	消さない	挙動＝この線の外	乗せる先：root1221_birth.md・root1221_ceilings.md・台帳 B036
+189	LandSeaCostRatio	消さない	挙動＝この線の外	乗せる先：輸送（運賃と投資の目標）
+193	MedicalWelfareBoost	消さない	挙動＝この線の外	乗せる先：root1221_medfruit.md・台帳 A079
+203	OverworkHealthSlope	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md（扶養力・推測）
+207	PopGrowthRatePerMonth	消さない	挙動＝この線の外	乗せる先：root1221_growthpop_gaps.md・k92（扶養力 K を 9-2 へ）
+213	RailCostFraction	消さない	挙動＝この線の外	乗せる先：輸送（運賃と投資の目標）
+221	SanitationCapacityWeight	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:174
+222	ScaleEconomyGain	消さない	挙動＝この線の外	乗せる先：root1221_slotrecipe.md:457（A068・台帳 38 行）
+223	ScaleEconomyHalf	消さない	挙動＝この線の外	乗せる先：root1221_slotrecipe.md:457（A068）
+224	ScaleFloor	消さない	挙動＝この線の外	乗せる先：root1221_ceilings.md:124・A125
+225	ScaleMax	消さない	挙動＝この線の外	乗せる先：root1221_ceilings.md:123・A125
+244	TransportTargetPerPop	消さない	挙動＝この線の外	乗せる先：輸送（運賃と投資の目標）
+247	UrbanCapacityPenalty	消さない	挙動＝この線の外	乗せる先：root1221_growthpop.md:174
+261	WarLivestockOutputDamage	消さない	挙動＝この線の外	乗せる先：工場の能力の倍率（boost と TechProductivity）
+275	ProductiveIndustrialization（投資の収益の飽和 IndSaturation	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md:36-45・selfuse_farm_1216_v3.md
+276	IndSaturation	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md（表 :181）
+282	Mobilized の機構の書きと軍の直の読み	消さない	挙動＝この線の外	乗せる先：戦争の作り直し（A093）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	消さない	挙動＝この線の外	乗せる先：9-2 の線 4（扶養力 K）・k92_1211/design.md
+298	国際資本の収益の技術吸収力（AbsorptionOf・Elite）	消さない	挙動＝この線の外	乗せる先：root1221_investsignal.md（:40）
+299	建設の資材の量に国の支払い率	消さない	挙動＝この線の外	乗せる先：スロットの作り直し（A125・root1221_slotrecipe.md）
+309	MaxSoldierFraction	消さない	挙動＝この線の外	乗せる先：戦争の作り直し（A093）・root1221_ceilings.md:145
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	消さない	挙動＝この線の外	乗せる先：root1221_priceband.md（表 7）・root1221_ceilings.md:126
+318	LastPairFlow	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：⑨ 掃除
+349	母港の判定	消さない	挙動＝この線の外	乗せる先：軍の予算
+350	鉄道の運賃を外国の持分で外国の投資家へ	消さない	挙動＝この線の外	乗せる先：支配度の作り直し（A093）
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	消さない	挙動＝この線の外	乗せる先：支配度の作り直し（A093）
+355	RuleDelivery・RuleReach	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：支配度（表の 65・84 行）
+356	Region.ProductivityBonus が公開の欄	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：地理（286 と同じ束）
+370	CumEducationCost・CumStateMonopolyRevenue	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：累計 2 本の線
+372	世界の値段の硬い帯（PriceBandFloorMul・PriceBandCeilMul）	消さない	挙動＝この線の外	乗せる先：root1221_ceilings.md:101・root1221_priceband.md:19・:134
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	消さない	挙動＝この線の外	乗せる先：疫病の線（名簿 284）
+385	装備の予算を要る量で頭打ち	消さない	挙動＝この線の外	乗せる先：軍の予算・参照表〈消す物〉
+386	食の錨の床 0.3	消さない	挙動＝この線の外	乗せる先：9-2（k92・B066）
+387	食の比の max（上方向専用）	消さない	挙動＝この線の外	乗せる先：9-2（k92・B066）
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	消さない	挙動＝この線の外	乗せる先：9-2 の線 2・A132
+399	兵器の傷み Math.Min(0.9, warWear)	消さない	挙動＝この線の外	乗せる先：戦争の作り直し（ver2.0 の後）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	消さない	挙動＝この線の外	乗せる先：天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	消さない	挙動＝この線の外	乗せる先：上下水道の錠（sanit_1209/design.md）
+486	扶養力 K の値そのものと錨	消さない	挙動＝この線の外	乗せる先：9-2
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	消さない	挙動＝この線の外	乗せる先：名簿 164・165・184・354 と同じ線。交戦の側を先に
+493	陸の運賃を世界の船の持ち主へ配る	消さない	挙動＝この線の外	乗せる先：次の行（着値と実際の運賃）と同じ線。名簿 350 は線路の外国の持分で別
+494	着値の運び賃は重さで増え、払う運賃は重さを読まない	消さない	挙動＝この線の外	乗せる先：前の行と同じ線
+495	陸の荷を船の容量で縛る	消さない	挙動＝この線の外	乗せる先：新規の設計 1 本。台帳 A002 は道の探し方で別
+496	輸入の商人の予算が借金 0 なら無限・残れば持ち金だけ	消さない	挙動＝この線の外	乗せる先：台帳 B084（2 回目）。前の案は今と同じ振る舞いになると m1529 の記録が示した
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	消さない	挙動＝この線の外	乗せる先：陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	消さない	挙動＝この線の外	乗せる先：前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）
+499	工事の進みと材料の採算率が物価を読まない	消さない	挙動＝この線の外	乗せる先：単独の線。EconomyStep.cs を触る線と重ねない
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	消さない	挙動＝この線の外	乗せる先：移民の作り直し（A090・線 P）
+515	医療の効きの頭打ち HealthcareRealGate 0.5	消さない	挙動＝この線の外	乗せる先：9-2（名簿 134・163・290 と同じ束）
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：結果を変えない束（violations_1222b.md 束い）
+536	AI の近代化の割合の先書き（AutoModernizationFrac）	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：結果を変えない束（violations_1222b.md 束え）か、助走を消す線（A059）
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	消さない	恒等だが、この線が変えた塊の中に無い（出来た枝の当て直し＝書き足さない）	乗せる先：root1222_dormant.md の線 2（既に線の形）。そこに無い Ideologies.Support だけ足す

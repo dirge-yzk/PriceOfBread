@@ -19,7 +19,8 @@ public static partial class Instruments
         + "\timportBudgetExcessMaxPerClearingSubLive"   // timportBudgetExcessMaxPerClearingSubLive〔履歴 InstrumentsCearn.cs#6〕
         + "\tmerchantDebt\testateDebtSettledPerQuarter"   // testateDebtSettledPerQuarter〔履歴 InstrumentsCearn.cs#7〕
         + "\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter"   // testateDebtMovedPerQuarter〔履歴 InstrumentsCearn.cs#8〕
-        + "\theirDebtAfterSettleSum\tbillWithHeirDebtClearings";   // tbillWithHeirDebtClearings〔履歴 InstrumentsCearn.cs#9〕
+        + "\theirDebtAfterSettleSum\tbillWithHeirDebtClearings"   // tbillWithHeirDebtClearings〔履歴 InstrumentsCearn.cs#9〕
+        + "\tmerchantStockSalesPerQuarter";   // 国内の売り上げのうち商人へ渡した額（在庫の持ち主の割り）
 
     /// <summary>台帳の列（流入 7・流出 9）。<see cref="CearnColumn"/> の返り値。</summary>
     internal enum CearnCol : sbyte
@@ -43,11 +44,12 @@ public static partial class Instruments
         public int BillBlocked, BillBlockedDust, EmptyDebtAfter;   // EmptyDebtAfter〔履歴 InstrumentsCearn.cs#14〕
         public double EstDebtMoved, HeirDebtSettled, EstDebtBeforeSnap, EstSettledSnap;   // EstSettledSnap〔履歴 InstrumentsCearn.cs#15〕
         public double HeirDebtAfterSettleSum; public int BillWithHeirDebtClearings;   // HeirDebtAfterSettleSum〔履歴 InstrumentsCearn.cs#16〕
+        public double StockSales;   // 国内の売り上げのうち商人へ渡した額
         public double EstDebtSettled;   // EstDebtSettled〔履歴 InstrumentsCearn.cs#17〕
         public double ImpExMaxSubLive = double.NegativeInfinity; public bool ImpClrDead;   // ImpExMaxSubLive〔履歴 InstrumentsCearn.cs#18〕
         public readonly Dictionary<(string File, int Line, SavKind Kind, char Cp), double> Out = new(), In = new();
         public readonly CgAcc[] G = [new(), new(), new(), new()];   // G〔履歴 InstrumentsCearn.cs#19〕
-        public void Clear() { System.Array.Clear(Flow); Late = 0; StateSpend = 0; StateTake = 0; Out.Clear(); In.Clear(); EstDue = EstNoHeir = EstMoved = EstIn = EstOutLive = EstInEmpty = EstSpread = 0; EstMin = double.PositiveInfinity; EstMax = double.NegativeInfinity; ImpKind = 0; ImpBudget = ImpPaid = ImpCross = 0; ImpExMax = double.NegativeInfinity; ImpHeadStock = double.NaN; ImpPaidClr = 0; ImpHeadOn = false; ImpHeadStockSub = double.NaN; ImpExMaxSub = double.NegativeInfinity; System.Array.Clear(ImpPaidBand); ImpExMaxSubLive = double.NegativeInfinity; ImpClrDead = false; EstDebtSettled = 0; BillBlocked = BillBlockedDust = EmptyDebtAfter = 0; EstDebtMoved = HeirDebtSettled = 0; HeirDebtAfterSettleSum = 0; BillWithHeirDebtClearings = 0; }
+        public void Clear() { StockSales = 0; System.Array.Clear(Flow); Late = 0; StateSpend = 0; StateTake = 0; Out.Clear(); In.Clear(); EstDue = EstNoHeir = EstMoved = EstIn = EstOutLive = EstInEmpty = EstSpread = 0; EstMin = double.PositiveInfinity; EstMax = double.NegativeInfinity; ImpKind = 0; ImpBudget = ImpPaid = ImpCross = 0; ImpExMax = double.NegativeInfinity; ImpHeadStock = double.NaN; ImpPaidClr = 0; ImpHeadOn = false; ImpHeadStockSub = double.NaN; ImpExMaxSub = double.NegativeInfinity; System.Array.Clear(ImpPaidBand); ImpExMaxSubLive = double.NegativeInfinity; ImpClrDead = false; EstDebtSettled = 0; BillBlocked = BillBlockedDust = EmptyDebtAfter = 0; EstDebtMoved = HeirDebtSettled = 0; HeirDebtAfterSettleSum = 0; BillWithHeirDebtClearings = 0; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, CearnAcc> CearnAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, CearnAcc> CearnPopAcc = new();
@@ -184,6 +186,9 @@ public static partial class Instruments
         if (!CearnOn || !CearnAccs.TryGetValue(r, out var a)) return;
         foreach (double v in r.StateSpent) { if (v > 0) a.StateSpend += v; else if (v < 0) a.StateTake -= v; }
     }
+
+    /// <summary>国内の売り上げの分けで商人の層の稼ぎへ立てた額（EconomyStep の <c>Instruments.On</c> を読んだ呼び手だけが呼ぶ）。</summary>
+    internal static void CearnStockSale(Region r, double cut) { if (CearnOn) CearnAccs.GetValue(r, _ => new CearnAcc()).StockSales += cut; }
 
     // importPayerKind＝四半期の最後の清算の頭の州の状態（0 清算の頭なし・1 商人の POP が人数 ＞1e-12・2 商人の POP の人数 ≦1e-12・3 商人の添字なし）。〔履歴 InstrumentsCearn.cs#35〕
     [System.ThreadStatic] static Region? _impRegion;
@@ -394,7 +399,7 @@ public static partial class Instruments
                 cols.Add(F(double.IsNegativeInfinity(a.ImpExMaxSubLive) ? double.NaN : a.ImpExMaxSubLive));   // Add〔履歴 InstrumentsCearn.cs#57〕
                 cols.Add(F(r.MerchantPop is { } mpd ? mpd.Debt.Value : double.NaN)); cols.Add(F(a.EstDebtSettled));   // Add〔履歴 InstrumentsCearn.cs#58〕
                 cols.Add(I(a.BillBlocked)); cols.Add(I(a.BillBlockedDust)); cols.Add(I(a.EmptyDebtAfter)); cols.Add(F(a.EstDebtMoved)); cols.Add(F(a.HeirDebtSettled));   // Add〔履歴 InstrumentsCearn.cs#59〕
-                cols.Add(F(a.HeirDebtAfterSettleSum)); cols.Add(I(a.BillWithHeirDebtClearings));   // Add〔履歴 InstrumentsCearn.cs#60〕
+                cols.Add(F(a.HeirDebtAfterSettleSum)); cols.Add(I(a.BillWithHeirDebtClearings)); cols.Add(F(a.StockSales));   // Add〔履歴 InstrumentsCearn.cs#60〕
                 sk.W.WriteLine(string.Join('\t', cols));
                 if (r.Tier == RegionTier.Colonial) CpopOfRegion(sk, seed, q, w, nation, r, a);   // RegionTier〔履歴 InstrumentsCearn.cs#61〕
                 a.Clear(); a.Start = sn.Savings; a.Started = true; CgReset(a, r);
