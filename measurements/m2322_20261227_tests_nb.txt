@@ -4,3 +4,15 @@
 取り直した写し：0 行（予言どおり）
 足した試験：17 件（NewMapCarryOverTests 8・PolicyPoliticsTests 9）＝腕 Z の --tests-delta へ渡す分
 突然変異（木 8d8dc9781・m0〜m13）：対照は緑・m1〜m13 は全て赤。m4 と m7 は予言の G2 に加えて G2b も赤（下の追記 2）
+
+# 後半（反証の反映の後）
+フルスイート 1 回目（木 ebfa1eb91）：5284 本・赤 51（引数の数 50・.Value の番人 1）＝事前登録の追記 4
+フルスイート 2 回目（木 f80a7f8e3）：5284 本・赤 1（在庫の型を作る所の数）・FullLength 6 緑＝追記 5
+フルスイート 3 回目（木 a535489b1・最後の形）：5284 本＝--list-tests 5284・合格 5279・赤 0・スキップ 5／FullLength 6・赤 0／savetest OK（最大相対差 0）／leakhunt 保存則の違反なし
+足した試験：18 件（NewMapCarryOverTests 9・PolicyPoliticsTests 9）＝腕 Z の --tests-delta 18
+書き換えた試験（旧の規則の前提・README §4・どちらも結果の後）：
+ RegionPriceLevelOwnerTests.T4：前提〈新しい国の物価は親の 2.0 と違う〉→〈2.0〉。移る前の州の物価に古い写し 5.0 を置く。性質の Assert は同じ
+ InstrumentFixes2275Tests.B66：盤に〈子の趨勢 0〉を置く 1 行。Assert は同じ
+取り直した写し：0 行（.Value 649・在庫の型を作る所 65 は前のまま）
+突然変異（木 a535489b1・m0〜m15）：対照は緑・15 本とも予言どおり赤（m2322_20261227_mutants_nb.txt は最後の木の分）
+一掃の名簿：道具の出力は前半と 1 字も変わらず（124 行）
