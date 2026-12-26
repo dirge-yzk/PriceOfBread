@@ -4,7 +4,9 @@
 2) invfin（為替・国の締めごと）を行の順に比べ、基準と最初に違う行（四半期・締めの番号・年・国・列）を出す。
 3) pinit の途中で建った国の一番早い物と、その国の 2 回目の締めの為替を基準と腕で 1 対 1 に並べる。軌道が分かれた後の国は対にしない。
 4) その国のその年の為替の偏りの列（s4cost の fxBiasPinnedShare・fxBiasMeanRaw）。"""
+# (2328) 印：m2326 から後の生（木 5fdb28119 以後）では使えない。建国の国が親から物価を継ぎ（(2322) c363nb 項 1）、助走を継いだ国の pinit の最初の行が出ない＝3) の〈途中で建った国の一番早い物〉の読みが合わない。
 import filecmp, glob, os, re, sys
+print('sc_first.py：m2326 から後の生では使えない＝建国の国が物価を継ぎ pinit の最初の行が出ない（(2322)）。m2321 までの生だけに掛ける', file=sys.stderr)
 B, A, S0, S1 = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/'), int(sys.argv[3]), int(sys.argv[4])
 def rows(d, t, s):
     p = f'{d}/{t}_s{s}.tsv'
