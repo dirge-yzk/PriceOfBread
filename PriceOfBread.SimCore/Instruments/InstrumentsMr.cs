@@ -149,6 +149,8 @@ public static partial class Instruments
         if (!MrOn || w.WarmupFrozen || !MrAccs.TryGetValue(r, out var a) || r.GoodOf(g) is not { } gd || MrSkip(gd)) return;
         a.V[MrN + (exit ? 28 : 21)] += x * w.FxRate;
     }
+    /// <summary>試合の終わり（<see cref="Close"/>）：書き口を閉じる（閉じないと、同じファイルを読む試験が〈使用中〉で止まる）。</summary>
+    static void MrClose(Sink sk) { if (MrOuts.TryGetValue(sk, out var o)) { o.W?.Dispose(); o.K?.Dispose(); o.T?.Dispose(); o.W = o.K = o.T = null; } }
     static void MrFold(Sink sk, ulong seed, World w)
     {
         if (!MrOn) return; var o = MrOuts.GetValue(sk, _ => new MrOut()); string na = NameOf(w), grp = na == "清" ? "清" : MrNine.Contains(na) ? "残り8国" : "ほか"; int top = -1;
