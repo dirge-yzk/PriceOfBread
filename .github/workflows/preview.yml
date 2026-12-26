@@ -1,0 +1,212 @@
+# 24 回目：再開の注文を食の代金を残した後の予算から取る線（fx/foodfirst を main 40172d673 と合わせた木）を、挙動の 1 行だけを main 40172d673（基線 m2286）の元の式へ戻した木（fx/foodfirst-base）と種 1〜20・全長で比べる。線と読み方は arms24_read.py（走りの前に固定）。このファイルは arms24/mkyml.py が書く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_a, sha: 7bee4180283aa6f312adccda3aeb18a9be52f57e, s0: 1}
+          - {name: base_b, sha: 7bee4180283aa6f312adccda3aeb18a9be52f57e, s0: 6}
+          - {name: base_c, sha: 7bee4180283aa6f312adccda3aeb18a9be52f57e, s0: 11}
+          - {name: base_d, sha: 7bee4180283aa6f312adccda3aeb18a9be52f57e, s0: 16}
+          - {name: ff_a, sha: bf3901849aeaba73e27285b3815bcedbae572ec2, s0: 1}
+          - {name: ff_b, sha: bf3901849aeaba73e27285b3815bcedbae572ec2, s0: 6}
+          - {name: ff_c, sha: bf3901849aeaba73e27285b3815bcedbae572ec2, s0: 11}
+          - {name: ff_d, sha: bf3901849aeaba73e27285b3815bcedbae572ec2, s0: 16}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 5 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          Q: 668
+        run: |
+          mkdir -p res ins
+          cat > post.py <<'EOF1'
+          # 24 回目の腕：1 種ごとの大きい生の表を、種ごとの小さい表へ畳む（Linux の中で走る）。引数：生の置き場 出力の頭 [種,種…] [--allow 表,表…]
+          #   --allow＝無くてよい表（手元で線の数を置く時だけ。種 11〜20 の生には capvan_s と absrent_s が無い）。Linux の中では付けない＝表が 1 つ欠けても止まる。
+          # 出す表（どれも先頭の列が seed・国は計器の名のまま全部。region_s・clsflow_s・pop_s の scope N・f2_s・nation_s・class_s・popclose_s・absrent_s は〈挙げた国〉に関係なく全ての国を書く＝スペインも入る）：
+          #  dead   期×国：飢えの死（pop_s・scope N）と人月。〈挙げた国〉でない国は 1 年分をまとめた行で、年の印が階級の表と 3 四半期ずれる（札 1784 の行は 1783 年の 12 か月分）＝国ごとの期の数は cls の方を使う（世界の和はほぼ同じ）
+          # 年の札は四半期の終わりの日の年（どの表も同じ）：札 1829 の年末の行＝第 183 四半期＝1828 年末。期 1784＝1783 年の第 4 四半期〜1799 年の第 3 四半期。札 1950 の最後の 1 四半期はどの期にも入らない
+          #  cls    期×国×階級：人数の和・飢えの死・死・生まれ（clsflow_s・本番の行だけ）
+          #  f2     期×国：食べ足りない量・要る量・人・足した 17 列（前の腕は挙動の 1 行だけを戻した木なので、前の側にも在る。main の生では〈-〉）・maxShort＝国×四半期ごとの〈注文に取られて代金に足りない額÷食の代金〉の最大
+          #  staple 期×国：主食を作った量・入れた量（region_s・1 か月あたりの列×3）
+          #  cap    期×国：止まった作り手×月とその訳（capvan_s）
+          #  ord    期×国：再開の注文の払い（absrent_s・在地と不在地主・その国の通貨のまま＝国をまたいで足さない）
+          #  nat    年末の国：人口・実質の産出（nation_s）　fill 期×国：食の充足×人口の和・人口の和（nation_s foodMetShare）・在った四半期の数・州の表から足した人口（region_s）・人口の帳から足した飢えの死（popclose_s）＝後の 2 つは表どうしの突き合わせ用
+          #  yr     年×国（スペイン・清・世界）：飢えの死（clsflow_s）・食べ足りない量・要る量・主食の産出・食の充足×人口・人口・止まった作り手×月・年末の人口・年末の実質の産出（世界の行は、期の表と年末の表の突き合わせにも使う）
+          #  money  期×国×階級（スペイン・清）：人数・貯蓄・稼ぎ・払い（class_s の年末）
+          #  reg    期×持ち主×州（スペイン・清が今持つ州と、開幕に持っていた州の全部＝持ち主が変わっても書き続ける。nation＝その四半期の持ち主・home＝開幕の持ち主がスペインか清ならその名、ほかは〈-〉）：在った四半期の数・飢えの死（popclose_s）・人口・食の充足×人口・主食を作った量・入れた量
+          #  hol    州の空洞化：人口がそれまでの最大（1 千人以上）の 1/10〔1/4〕を初めて下回った件。例外の州は scripts/instruments/hol/hol_common.py の規則
+          #  close  人口の帳：行の数・残差÷人口の最大・1e-6 を超えた行・残差が数でない行・nonfinite＝読む列に在った数でない値の件数・負の貯蓄÷貯蓄の最大・四半期の数・国の数（札 1784〜1949 に名の在る国）
+          import sys, os, math, re, glob, collections
+          from multiprocessing import Pool
+          CUT = [1784, 1800, 1816, 1850, 1900, 1950]; PER = {y: a for a, b in zip(CUT, CUT[1:]) for y in range(a, b)}
+          YS = {1800, 1815, 1829, 1849, 1870, 1899, 1913, 1929, 1949}; SP = ('スペイン', '清'); SPS = set(SP)
+          CLS = {'0': '貴族', '1': '農民', '2': '工場労働者', '3': '資本家', '4': '技師', '5': '兵士', '6': '聖職者', '7': '教師', '8': '官僚', '9': '医者', '10': '商人', '11': '職人', '12': '使用人'}
+          FF = ('ordWantMoney', 'ordHeldMoney', 'ordPaidMoney', 'ordFoodCutMoney', 'foodBillMoney', 'ordHeldShortMoney', 'unmetOrdHeldQty', 'unmetBillMetQty', 'unmetBillMetStockQty', 'headAskShortQty',
+                'unmetFarmerQty', 'unmetWorkerQty', 'unmetServantQty', 'inputZeroN', 'inputZeroNoOrdN', 'restartN', 'restartNoOrdN')
+          F2 = ('unmetFoodQty', 'unmetAboveMinQty', 'marketNeedQty', 'allPopK'); CAP = ('lkN', 'lkNoWill', 'lkNoOwner', 'lkBudget0', 'lkBudgetPos', 'lkBudgetPosStk', 'pmN')
+          HEAD = {'dead': ('per', 'nation', 'deathsFamineK', 'popMonthsK'), 'cls': ('per', 'nation', 'class', 'sizeK', 'deathsFamineK', 'deathsK', 'birthsK'), 'f2': ('per', 'nation') + F2 + FF + ('maxShort',),
+                  'staple': ('per', 'nation', 'made', 'import'), 'cap': ('per', 'nation') + CAP, 'ord': ('per', 'nation', 'billAbs', 'billLocal'), 'nat': ('year', 'nation', 'popK', 'realGdp'), 'fill': ('per', 'nation', 'metPopK', 'popK', 'quarters', 'regPopK', 'deathsCloseK'),
+                  'yr': ('year', 'nation', 'deathsFamineK', 'unmet', 'need', 'made', 'metPopK', 'popK', 'lkN', 'endPopK', 'endGdp'), 'money': ('per', 'nation', 'class', 'sizeK', 'savings', 'earned', 'paid'),
+                  'reg': ('per', 'nation', 'region', 'home', 'quarters', 'deathsFamineK', 'popK', 'metPopK', 'made', 'import'), 'hol': ('nation', 'region', 'tier', 'div', 'exempt', 'peakK', 'peakYear', 'popK', 'year'),
+                  'close': ('rows', 'maxRel', 'over', 'unread', 'nonfinite', 'negSavRel', 'quarters', 'nations')}
+          NF = collections.Counter(); CUR = ['']
+          def fl(x):   # 数でない値は 0 にして、件数を残す（読みの台本が止める）
+              try: v = float(x)
+              except ValueError: v = math.nan
+              if v == v and abs(v) < 1e30: return v
+              NF[CUR[0]] += 1; return 0.0
+          def rows(D, t, s, need, opt=()):
+              """名で選んだ列だけを返す（need が無ければ止まる＝表の形が変わった事に気づく）。opt の列は無ければ None"""
+              p = f'{D}/{t}_s{s}.tsv'
+              if not os.path.exists(p) and t in ALLOW: return
+              with open(p, encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in need] + [h.index(c) if c in h else -1 for c in opt]; m = max(I) + 1; CUR[0] = t
+                  if opt and len({i < 0 for i in I[len(need):]}) > 1: raise SystemExit(f'{t} の足した列が一部だけ在る')
+                  for l in f:
+                      v = l.rstrip('\r\n').split('\t', m); yield [v[i] if i >= 0 else None for i in I]
+          ALLOW = set()
+          def exempt():
+              """空洞化の例外の規則（リポジトリの台本をそのまま使う）。見つからなければ止まる"""
+              for d in (os.environ.get('POB_HOL', ''), 'scripts/instruments/hol'):
+                  if d and os.path.exists(os.path.join(d, 'hol_common.py')):
+                      sys.path.insert(0, os.path.abspath(d)); import hol_common
+                      assert hol_common.PL and hol_common.POPK; return lambda r: hol_common.is_exempt('rule', r)
+              raise SystemExit('hol_common.py が無い')
+          def one(a):
+              global ALLOW
+              D, s, ALLOW = a; NF.clear(); EX = exempt(); T = {k: collections.defaultdict(lambda n=len(h): [0.0] * n) for k, h in HEAD.items()}
+              def add(k, key, *v):
+                  t = T[k][key]
+                  for i, x in enumerate(v): t[i] += x
+              for sc, y, n, d, m, mc in rows(D, 'pop', s, ('scope', 'year', 'nation', 'deathsFamineK', 'popMeanK', 'monthsCount')):
+                  y = int(y)
+                  if sc != 'N' or y not in PER: continue
+                  d = fl(d); mc = fl(mc); add('dead', (PER[y], n), d, fl(m) * mc if mc > 0 else 0)   # 月の数が 0 の行（四半期の終わりに生まれた国）の平均の人口は元から nan
+              for ph, q, y, n, c, *v in rows(D, 'clsflow', s, ('phase', 'quarter', 'year', 'nation', 'classId', 'sizeK', 'deathsFamineK', 'deathsK', 'birthsK')):
+                  if ph == '1' or q == '-1' or int(y) not in PER: continue
+                  v = [fl(x) for x in v]; add('cls', (PER[int(y)], n, CLS[c]), *v)
+                  for k in ('世界',) + ((n,) if n in SPS else ()): add('yr', (int(y), k), v[1])
+              hasff = False
+              for y, n, *v in rows(D, 'f2', s, ('year', 'nation') + F2, FF):
+                  y = int(y); g = [fl(x) for x in v[:4]]; w = v[4:]; hasff = w[0] is not None; w = [fl(x) for x in w] if hasff else [0.0] * len(FF)
+                  if y not in PER: continue
+                  t = T['f2'][PER[y], n]
+                  for i, x in enumerate(g + w): t[i] += x
+                  if w[5] > 0: t[4 + len(FF)] = max(t[4 + len(FF)], w[5] / w[4] if w[4] > 0 else 9e29)
+                  for k in ('世界',) + ((n,) if n in SPS else ()): add('yr', (y, k), 0, g[0], g[2])
+              PK = {}; DONE = set(); HOME = {}
+              for q, y, n, r, ti, act, p, f, mk, im in rows(D, 'region', s, ('quarter', 'year', 'nation', 'region', 'tier', 'activeFlag', 'populationK', 'foodFillShare', 'stapleProducedPerMonth', 'stapleImportPerMonth')):
+                  y = int(y); p, f, mk, im = map(fl, (p, f, mk, im)); mk *= 3; im *= 3
+                  if q == '0' and n in SPS: HOME[r] = n   # 開幕の持ち主
+                  if p > PK.get(r, (0, 0))[0]: PK[r] = (p, y)
+                  pk, py = PK.get(r, (0, 0))
+                  for dv in (10, 4):
+                      if pk >= 1 and p < pk / dv and (r, dv) not in DONE: DONE.add((r, dv)); T['hol'][n, r, ti, dv, int(EX(r)), '%.6g' % pk, py, '%.6g' % p, y] = []
+                  if y not in PER: continue
+                  add('staple', (PER[y], n), mk, im); add('fill', (PER[y], n), 0, 0, 0, p)
+                  for k in ('世界',) + ((n,) if n in SPS else ()): add('yr', (y, k), 0, 0, 0, mk)
+                  if n in SPS or r in HOME: add('reg', (PER[y], n, r, HOME.get(r, '-')), 1, 0, p, p * f, mk, im)
+              c = T['close'][()]
+              for y, n, r, b, res, d in rows(D, 'popclose', s, ('year', 'nation', 'region', 'prevPopulationK', 'residualClosedK', 'deathsFamineK')):
+                  y = int(y); c[0] += 1; nb = b in ('nan', ''); b = 0.0 if nb else fl(b); NF['popclose'] += res in ('nan', '') and not nb   # 前の人口が在るのに残差が数でない
+                  if res in ('nan', '', 'inf', '-inf'): c[3 if res in ('nan', '') else 2] += 1
+                  elif b > 0: x = abs(fl(res)) / b; c[1] = max(c[1], x); c[2] += x > 1e-6
+                  if y not in PER: continue
+                  add('fill', (PER[y], n), 0, 0, 0, 0, fl(d))
+                  if n in SPS or r in HOME: add('reg', (PER[y], n, r, HOME.get(r, '-')), 0, fl(d))
+              for y, n, *v in rows(D, 'capvan', s, ('year', 'nation') + CAP):
+                  if int(y) in PER: v = [fl(x) for x in v]; add('cap', (PER[int(y)], n), *v); add('yr', (int(y), '世界'), 0, 0, 0, 0, 0, 0, v[0])
+              for y, n, *v in rows(D, 'absrent', s, ('year', 'nation', 'billAbs', 'billLocal')):
+                  if int(y) in PER: add('ord', (PER[int(y)], n), *map(fl, v))
+              Q = set(); NN = set()
+              for q, y, n, p, f, g in rows(D, 'nation', s, ('quarter', 'year', 'nation', 'populationK', 'foodMetShare', 'realGdpPerYear')):
+                  y = int(y); p, f, g = map(fl, (p, f, g)); Q.add(q)
+                  if y not in PER: continue
+                  NN.add(n); add('fill', (PER[y], n), p * f, p, 1)
+                  for k in ('世界',) + ((n,) if n in SPS else ()): add('yr', (y, k), 0, 0, 0, 0, p * f, p)
+                  if y in YS and int(q) % 4 == 3: add('nat', (y, n), p, g); add('yr', (y, '世界'), 0, 0, 0, 0, 0, 0, 0, p, g)
+              for ti, y, n, k, z, sv, ng, e, pd in rows(D, 'class', s, ('time', 'year', 'nation', 'className', 'sizeK', 'savingsStock', 'negativeSavingsStock', 'earnedPerMonth', 'paidPerMonth')):
+                  sv = fl(sv); ng = abs(fl(ng)); c[5] = max(c[5], ng / max(abs(sv) + ng, 1e-9)) if ng > 0 else c[5]
+                  if n in SPS and ti != 'open' and int(y) in PER: add('money', (PER[int(y)], n, k), fl(z), sv, fl(e), fl(pd))
+              c[4] = sum(NF.values()); c[6] = len(Q); c[7] = len(NN); O = {}
+              for k, h in HEAD.items():
+                  L = []
+                  for a_, v in sorted(T[k].items(), key=lambda x: tuple(map(str, x[0]))):
+                      v = ['%.9g' % x for x in v[:len(h) - len(a_)]]
+                      if k == 'f2' and not hasff: v[4:] = ['-'] * (len(v) - 4)
+                      L.append('\t'.join([str(s), *map(str, a_), *v]))
+                  O[k] = L
+              return s, O, dict(NF)
+          if __name__ == '__main__':
+              D, OUT = sys.argv[1], sys.argv[2]; A = sys.argv[3:]
+              al = set(A[A.index('--allow') + 1].split(',')) if '--allow' in A else set()
+              S = sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/clsflow_s*.tsv'))
+              if A and A[0][0].isdigit(): S = [int(x) for x in A[0].split(',')]
+              F = {k: open(f'{OUT}_{k}.tsv', 'w', encoding='utf-8', newline='\n') for k in HEAD}
+              for k, f in F.items(): f.write('\t'.join(('seed',) + HEAD[k]) + '\n')
+              with Pool(3) as p:
+                  for s, O, nf in p.imap(one, [(D, s, al) for s in S]):
+                      for k, f in F.items(): f.write(''.join(l + '\n' for l in O[k])); f.flush()
+                      print('種', s, {k: len(v) for k, v in O.items()}, '数でない値', {k: v for k, v in nf.items() if v} or 0, flush=True)
+          EOF1
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); rc=0
+          export POB_COST_OUT=$PWD/res/${NAME}_cost.txt
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=f2_s,pop_s,region_s,capvan_s,clsflow_s,nation_s,class_s,popclose_s,absrent_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 5 - 3 $S0 $Q) > res/${NAME}_b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 post.py ins res/${NAME} > post.txt 2>&1 || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          cat post.txt >> res/${NAME}_info.txt; du -sh ins >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
