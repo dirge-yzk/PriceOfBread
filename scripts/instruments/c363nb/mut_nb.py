@@ -4,25 +4,26 @@ import subprocess, sys, re
 T, G, OUT = sys.argv[1:4]; ONLY = sys.argv[4:]; S = T + '/PriceOfBread.SimCore/'
 W, N, P = 'World.cs', 'MultiNationSim.cs', 'Politics.cs'
 PR = 'PriceLevel = parent.PriceLevel; '; CO = 'CostPriceLevel = parent.CostPriceLevel;'
-CALL = '        nw.InheritPrices(pw, moneyCycle);\n'; CYC = '        double moneyCycle = pw.MoneyCyclePosition();'
+CALL = '        nw.InheritPrices(pw, moneyCycle);\n'; LOOP = 'SpawnNation(Nations[i], [r], null, moneyCycle);'
 TR = '_moTrend = ratio / cyclePosition; '; OR = '_moTrend = ratio / cyclePosition; _prevTradeFlow = CumulativeTradeFlow;'
 SS = 'StepEnumAxis((int)w.SocialSecurityLaw, Government.SocialSecurityMaxLevel, v => { w.SocialSecurityLaw = (SocialSecurityLaw)v; p.SocialSecurityLaw = w.SocialSecurityLaw; w.SocialSecurity = p.SocialSecurityTarget = v / (double)Government.SocialSecurityMaxLevel; })'
 SET = 'w.SocialSecurityLaw = (SocialSecurityLaw)v; p.SocialSecurityLaw = w.SocialSecurityLaw; w.SocialSecurity = p.SocialSecurityTarget = v / (double)Government.SocialSecurityMaxLevel;'
 M = [('m0 対照（字を変えない）', '無し', []),
-('m1 物価を写さない', 'G1・G2・G2b・G3b', [(W, '        ' + PR + CO, '        ' + CO)]),
+('m1 物価を写さない', 'G1・G2・G2b・G2c・G3b', [(W, '        ' + PR + CO, '        ' + CO)]),
 ('m2 自己費用の物価を写さない', 'G1・G2', [(W, PR + CO, PR.strip())]),
-('m3 趨勢を置かない', 'G2・G2b', [(W, OR, '_prevTradeFlow = CumulativeTradeFlow;')]),
-('m4 親の趨勢をそのまま写す（形 A）', 'G2', [(W, TR, '_moTrend = parent._moTrend; ')]),
+('m3 趨勢を置かない', 'G2・G2b・G2c', [(W, OR, '_prevTradeFlow = CumulativeTradeFlow;')]),
+('m4 親の趨勢をそのまま写す（形 A）', 'G2・G2b・G2c', [(W, TR, '_moTrend = parent._moTrend; ')]),
 ('m5 貿易の起点を置かない', 'G2b', [(W, OR, '_moTrend = ratio / cyclePosition;')]),
 ('m6 移った州の物価を 1 に戻す', 'G1', [(N, 'rr.Discovered = nw.Discovered; rr.PriceLevel = nw.PriceLevel;', 'rr.Discovered = nw.Discovered; rr.PriceLevel = 1.0;')]),
-('m7 循環の位置を州が離れた後の親から取る', 'G2', [(N, CALL, '        nw.InheritPrices(pw, pw.MoneyCyclePosition());\n')]),
+('m7 循環の位置を州が離れた後の親から取る', 'G2・G2b・G2c', [(N, CALL, '        nw.InheritPrices(pw, pw.MoneyCyclePosition());\n')]),
 ('m8 産出 0 の守りを外す', 'G3b', [(W, 'if (!(cyclePosition > 0) || !(gdp > 1e-9) || !(ratio > 0)) return;', 'if (!(cyclePosition > 0) || !(ratio > 0)) return;')]),
-('m9 関数を呼ばない（①の着手前）', 'G1・G2・G2b・G3b', [(N, CALL, '')]),
+('m9 関数を呼ばない（①の着手前）', 'G1・G2・G2b・G2c・G3b', [(N, CALL, '')]),
 ('m10 社会保障を 0.15 刻みへ戻す（②の着手前）', 'G5/6・G7', [(P, SS, 'Slide(w.SocialSecurity, v => { w.SocialSecurity = v; p.SocialSecurityTarget = v; })')]),
 ('m11 目標だけ動かす', 'G5/6・G7', [(P, SET, 'p.SocialSecurityTarget = v / (double)Government.SocialSecurityMaxLevel;')]),
 ('m12 法の段だけ動かす', 'G5/6・G7', [(P, SET, 'w.SocialSecurityLaw = (SocialSecurityLaw)v; p.SocialSecurityLaw = w.SocialSecurityLaw;')]),
-('m13 前提の門を読まない', 'G5/6・G7', [(P, 'if (inc) while (v > cur && !Government.LawPrereq(w, a, v, c).Ok) v--;', '')])]
-GATE = {'G1_': 'G1', 'G2_': 'G2', 'G2b_': 'G2b', 'G3_': 'G3', 'G3b_': 'G3b', 'G4_': 'G4', '勢力への譲歩は': 'G5/6', 'G7_': 'G7'}
+('m13 前提の門を読まない', 'G5/6・G7', [(P, 'if (inc) while (v > cur && !Government.LawPrereq(w, a, v, c).Ok) v--;', '')]),
+('m14 循環の位置を国ごとに取り直す（前半の形）', 'G2c', [(N, LOOP, 'SpawnNation(Nations[i], [r], null, pw.MoneyCyclePosition());')])]
+GATE = {'G1_': 'G1', 'G2_': 'G2', 'G2b_': 'G2b', 'G2c_': 'G2c', 'G3_': 'G3', 'G3b_': 'G3b', 'G4_': 'G4', '勢力への譲歩は': 'G5/6', 'G7_': 'G7'}
 FILT = 'FullyQualifiedName~NewMapCarryOverTests|FullyQualifiedName~勢力への譲歩は社会保障を段で動かし|FullyQualifiedName~G7_前提の足りない社会保障の譲歩'
 out = open(OUT, 'w', encoding='utf-8', newline='\n'); det = []
 def w(s): out.write(s + '\n'); out.flush(); print(s, flush=True)

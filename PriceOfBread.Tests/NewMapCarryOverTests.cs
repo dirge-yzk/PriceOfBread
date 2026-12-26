@@ -177,6 +177,25 @@ public class NewMapCarryOverTests
         Near(ratio * 1.42, Trend(w), "趨勢");
     }
 
+    /// <summary>2 つの州が同じ四半期に別々の国として離れる。1 つ目（貯蓄を 2 倍にしたリヨン）が抜けると親の〈お金÷産出〉が動くが、2 つ目も離れる前の親の位置を継ぐ。</summary>
+    [Fact]
+    public void G2c_同じ四半期に離れた2つの国は_どちらも離れる前の親の循環の位置を継ぐ()
+    {
+        var (sim, fr) = PriceBoard(2.0);
+        double before = HandRatio(fr);
+        fr.PendingSecessionWars = [fr.Regions.Find(r => r.Name == "リヨン")!, fr.Regions.Find(r => r.Name == "ボルドー")!];
+        sim.SpawnSecededNations();
+        Assert.Equal(4, sim.Nations.Count);   // 前提：国が 2 つ生まれた
+        Assert.True(Math.Abs(HandRatio(fr) / before - 1) > 0.01, $"前提：親の比が動いた（{HandRatio(fr) / before}）");
+        foreach (var w in new[] { sim.Nations[2].World, sim.Nations[3].World })
+        {
+            double ratio = HandRatio(w);
+            w.UpdatePriceLevel(w.Coef);
+            Near(0.776056338028169, w.PriceLevel, w.Regions[0].Name + " の物価");
+            Near(ratio * 1.42, Trend(w), w.Regions[0].Name + " の趨勢");
+        }
+    }
+
     /// <summary>為替の手の数：先は 1÷0.776056…＝1.288566…、1 回で 0.2 寄る。流れが名目の産出の 1% なら先が 1.03 倍。</summary>
     [Fact]
     public void G2b_貿易収支の起点は建国の時の累計で_その後の流れだけが最初の締めの為替を動かす()

@@ -269,7 +269,7 @@ public sealed class MultiNationSim
                     {
                         var capital = pw.Regions[0];
                         int beforeN = Nations.Count;
-                        SpawnNation(Nations[i], aliveR, rebelPolity);
+                        SpawnNation(Nations[i], aliveR, rebelPolity, pw.MoneyCyclePosition());
                         if (Nations.Count > beforeN && Nations[^1].World.SelfPower is { } rebelPw)
                         {
                             if (aliveR.Contains(capital))
@@ -290,21 +290,25 @@ public sealed class MultiNationSim
             {
                 pw.PendingSecessionWars = null;
                 if (pw.SelfPower is { } parentSec)
+                {
+                    double moneyCycle = pw.MoneyCyclePosition();   // どの州も離れる前に 1 回だけ取る＝同じ四半期に離れた国どうしの物価が、州を回す順によらない
                     foreach (var r in pw.LeavableRegions(secWars))
                     {
                         int beforeN = Nations.Count;
-                        SpawnNation(Nations[i], [r], null);
+                        SpawnNation(Nations[i], [r], null, moneyCycle);
                         if (Nations.Count > beforeN && Nations[^1].World.SelfPower is { } secPw)
                             Diplomacy.DeclareCivilWar(parentSec, secPw, pw.Polity, _coef, secession: true);
                     }
+                }
             }
         }
     }
 
     /// <summary>
     /// ★建国路の1本＝反乱国家の建国（呼び手が直ちに内戦タグの戦争を開く＝講和相当の状態は張らない・ログも開戦側）。〔履歴 MultiNationSim.cs#30〕
+    /// <paramref name="moneyCycle"/>＝州が離れる前の親の貨幣の循環の位置（<see cref="World.InheritPrices"/> へ渡す）。
     /// </summary>
-    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity)
+    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity, double moneyCycle)
     {
         var reg = regs[0];
         var pw = parent.World;
@@ -350,7 +354,6 @@ public sealed class MultiNationSim
 
         // ⚠格と支配度は独立が確定するまで動かさない（RegisterIndependence／内戦の白紙講和で本土へ）＝親が勝てば元の格のまま戻る。〔履歴 MultiNationSim.cs#32〕
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
-        double moneyCycle = pw.MoneyCyclePosition();   // 州が離れる前の親の貨幣の循環の位置（下の InheritPrices）
         bool sameCore = Territory.SameCoreOnFounding(pw, regs);
         foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded, sameCore); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。

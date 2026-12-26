@@ -2128,7 +2128,7 @@ public class PolicyPoliticsTests
     }
 
     [Theory]
-    [InlineData(1, 1, false, 1, 0)] [InlineData(0, 2, false, 1, 1)]   // 猟官制＝段 2 から先へは上がらない
+    [InlineData(1, 1, false, 1, 0)] [InlineData(0, 2, false, 1, 1)]   // 猟官制＝段 2 から先へは上がらない（段 1 から）・段 0 からの 2 段は〈前段階が必要〉で段 1 まで
     [InlineData(0, 1, true, 0, 0)]                                     // 緊縮の上限が 0
     public void G7_前提の足りない社会保障の譲歩は_通る段で止まり_動いた段だけを数える(int from, int n, bool austere, int to, int moved)
     {
