@@ -111,7 +111,8 @@ public class EquipFillPeaceNeedTests
     }
 
     /// <summary>T4：計器 equipden_s は同じ盤面の旧と新の充足を当てる＝旗 0 の行の equipFillPeaceShare が旗 1 のエンジンの充足に、旗 1 の行の equipFillOldShare が旗 0 のエンジンの充足に一致（相対 1e-8・G10 の書式）。
-    /// quarter の列は引数の q をそのまま書く（他の表の選びに依らない）。</summary>
+    /// quarter の列は引数の q をそのまま書く（他の表の選びに依らない）。
+    /// (2328) 列 consumedGotQty・equipFillOldShare・readinessOldShare は〈寄与（必要の量まで）〉の意味＝(2323) から後の生は m2321 までと直に比べない。</summary>
     [Fact]
     public void 計器equipdenは同じ盤面の旧と新の充足を当てる()
     {
