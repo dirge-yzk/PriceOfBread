@@ -1,0 +1,19 @@
+(2314) c361sm 前の波の起票の小直し（key z：SimCore は注だけ）。事前登録。注：作業の順の都合で、項目 1〜3 のコミットの後に書き足した（結果を見て変えた物は無い）。
+
+[1] 恒等・予言 0。シミュの結果は同じ。計器の鍵の行はずれない（Invariants.cs は 131 行へ同じ行の中で字を足すだけ・行数不変・CallerLineNumber の口は Invariants.cs に無い〔grep 済み〕）。
+
+[2] 触る物
+- GameViewModel.Rows.cs 174〜178：色の字の口の Mine/Great の代入を注の外の別の行へ戻す（今の呼び手 AlertCatalog.cs:59・61 は渡さない＝画面の結果は同じ・画面は未確認）。
+- ViewReattachSaveTests.cs：AlertRowColorCode_KeepsMineAndGreat（Theory 4 通り）を足す。
+- PrivateInvestmentScaleTests.cs 要約：〈州の実質の年所得〉→〈年所得（名目）〉・〈4 項〉→〈2 項〉（式 EconomyStep.cs:2412〜2424 は LastEarnedPerMonth の年換算÷(BundleRef×(1+工賃の割合)×物価水準)・BundleRef は 2 項）。
+- Invariants.cs StockOwners の注：世界の走りで守るのは作った量の混ぜの側だけ。清算（Market.Step＝MultiNationSim.cs:681・701）は各国の月の歩の後に走る＝検査（Simulation.cs:1952）は荷の着く ReceiveCargo の後には見ない。見る所は足さない（Simulation.cs は s3 の持ち物）。
+- RuleSharesOneRegionTests.cs：1 州の国で外国の取り分がある時の 1 歩を手の数で。
+他の線との重なり：無し（持ち主のファイルのみ）。消す名前：無し。
+
+[3] 足す試験と突然変異
+- Theory 4＋Fact 1＝5 本。Mine の代入を消す→赤 2・Mine と Great を入れ替え→赤 2。Politics.cs（写しの木 D:/PoB_work/c361sm_mut）：外国の目標を 0 にする→赤・州 2 つ未満で歩を飛ばす→赤。
+- 走査の束（fixed28 scan）は緑の予言。
+
+[4] 腕 Z の宣言：--tests-delta 5
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
