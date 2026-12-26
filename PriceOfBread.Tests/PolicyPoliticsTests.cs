@@ -2098,4 +2098,43 @@ public class PolicyPoliticsTests
         w.Bureaucracy = BureaucracyLaw.MeritExam;
         Assert.True(Government.LawPrereq(w, PolicyAxis.ProgressiveTax, 1, w.Coef).Ok);
     }
+
+    // ---- (2322) 勢力への譲歩は社会保障をほかの法と同じく段で動かす（期待は手の数・事前登録 measurements/m2322_20261227_prereg_nb.txt の G5〜G7）
+
+    private static World WelfareBoard(int stage, BureaucracyLaw bureaucracy = BureaucracyLaw.MeritExam)
+    {
+        var w = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent()).World;
+        w.Bureaucracy = w.Policy.Bureaucracy = bureaucracy; w.AusterityIntensity = 0;
+        w.SocialSecurityLaw = w.Policy.SocialSecurityLaw = (SocialSecurityLaw)stage; w.SocialSecurity = w.Policy.SocialSecurityTarget = stage / 3.0;
+        return w;
+    }
+
+    private static void AssertWelfare(int stage, World w)
+    {
+        Assert.Equal(stage, (int)w.SocialSecurityLaw); Assert.Equal(stage, (int)w.Policy.SocialSecurityLaw);
+        Assert.Equal(stage / 3.0, w.SocialSecurity); Assert.Equal(stage / 3.0, w.Policy.SocialSecurityTarget);
+    }
+
+    [Theory]
+    [InlineData(0, true, 1, 1, 1)] [InlineData(0, true, 2, 1, 1)] [InlineData(2, true, 1, 3, 1)]   // 上げる向き（G5）・2 段の要求も 1 段まで（ほかの段の法と同じ〈前段階が必要〉）
+    [InlineData(2, false, 1, 1, 1)] [InlineData(1, false, 1, 0, 1)] [InlineData(0, false, 1, 0, 0)]   // 下げる向き（G6）
+    public void 勢力への譲歩は社会保障を段で動かし_次の施行の後も残る(int from, bool inc, int n, int to, int moved)
+    {
+        var w = WelfareBoard(from);
+        Assert.Equal(moved, Politics.ApplyDemand(w, w.Coef, PolicyAxis.SocialSecurity, inc, n));
+        AssertWelfare(to, w);
+        Government.Step(w, w.Coef);
+        AssertWelfare(to, w);
+    }
+
+    [Theory]
+    [InlineData(1, 1, false, 1, 0)] [InlineData(0, 2, false, 1, 1)]   // 猟官制＝段 2 から先へは上がらない
+    [InlineData(0, 1, true, 0, 0)]                                     // 緊縮の上限が 0
+    public void G7_前提の足りない社会保障の譲歩は_通る段で止まり_動いた段だけを数える(int from, int n, bool austere, int to, int moved)
+    {
+        var w = WelfareBoard(from, austere ? BureaucracyLaw.MeritExam : BureaucracyLaw.Spoils);
+        if (austere) w.AusterityIntensity = 1.0;
+        Assert.Equal(moved, Politics.ApplyDemand(w, w.Coef, PolicyAxis.SocialSecurity, true, n));
+        AssertWelfare(to, w);
+    }
 }

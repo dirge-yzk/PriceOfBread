@@ -103,6 +103,151 @@ public class NewMapCarryOverTests
         Assert.Equal(byTier ? 2 : 0, w.StateMonopolyMargins.Any(v => v > 0) ? 2 : 0);   // 親を変えても子は動かない（1 財の形は子が自分で外した後＝空）
     }
 
+    // ---- (2322) 建国の国は物価・自己費用の物価・貨幣の循環の位置を親から継ぐ。係数は盤の中で置き、期待は手の数（事前登録 measurements/m2322_20261227_prereg_nb.txt の G1〜G4）。
+
+    static readonly FieldInfo TrendF = typeof(World).GetField("_moTrend", BindingFlags.Instance | BindingFlags.NonPublic)!, FlowF = typeof(World).GetField("_prevTradeFlow", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    static double Trend(World w) => (double)TrendF.GetValue(w)!;
+    static void Near(double want, double got, string what) => Assert.True(Math.Abs(got - want) <= 1e-9 * Math.Abs(want), $"{what}：期待 {want:R}・実際 {got:R}");
+
+    /// <summary>不換の国の〈お金÷産出〉を手で作る：全ての層の貯蓄の和 ÷ 役務でない財の（作った量×参照価格）の和。</summary>
+    static double HandRatio(World w)
+    {
+        double money = 0, made = 0;
+        foreach (var r in w.Regions)
+        {
+            foreach (var p in r.Pops) money += p.Savings.Value;
+            foreach (var s in r.Producers) if (r.Goods.First(g => g.Id == s.GoodId) is { } g && g.Tier != GoodTier.Service) made += s.MadeOutput * g.RefPrice;
+        }
+        return money / made;
+    }
+
+    /// <summary>フランス＝物価 0.80・自己費用の物価 0.85・循環の位置 0.70・不換・為替 1。物価の寄り 0.25・趨勢の寄り 0.02・為替の寄り 0.2・貿易収支の重み 3・人頭税の率 0.15。</summary>
+    static (MultiNationSim Sim, World Fr) PriceBoard(double lyonSavings = 1.0)
+    {
+        var sim = World2("フランス", "オスマン"); var fr = sim.Nations[0].World; var c = fr.Coef;
+        c.MonetaryPriceSensitivity = 0.25; c.MonetaryTrendSpeed = FractionPerQuarter.FromQuarter(0.02); c.ExchangeRateSpeed = FractionPerQuarter.FromQuarter(0.2); c.ExchangeTradeAdjust = 3.0; c.PollTaxRate = 0.15;
+        foreach (var p in fr.Regions.Find(r => r.Name == "リヨン")!.Pops) p.SetSavings(p.Savings.Value * lyonSavings);
+        fr.OnGoldStandard = false; fr.Convertibility = 0; fr.ExchangeRate = 1.0;
+        fr.PriceLevel = 0.80; fr.CostPriceLevel = 0.85; foreach (var r in fr.Regions) r.PriceLevel = 0.80;
+        TrendF.SetValue(fr, HandRatio(fr) / 0.70);
+        return (sim, fr);
+    }
+
+    /// <summary>全員が払える・国が全域を治める月の人頭税の請求 ÷ 払う人（1 人・1 か月）。</summary>
+    static double PollPerHead(World w)
+    {
+        w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0.5; w.Coef.TitheRate = new Share(0);
+        double heads = 0;
+        foreach (var r in w.Regions)
+        {
+            r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0;
+            foreach (var p in r.Pops) { p.SetSavings(Math.Max(p.Savings.Value, 0) + 1e3 * p.Size); if (p.IsCommoner && !p.IsCriminal) heads += p.Size; }
+        }
+        Assert.True(heads > 1, "前提：払う人が居る");
+        Fiscal.Step(w, w.Coef);
+        return w.LastTaxPollPerMonth.Value / heads;
+    }
+
+    [Fact]
+    public void G1_建国の国と移った州の物価は親の続きで_1人あたりの人頭税の請求が変わらない()
+    {
+        var (sim, fr) = PriceBoard();
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(0.80, w.PriceLevel);
+        Assert.Equal(0.85, w.CostPriceLevel);
+        Assert.All(w.Regions, r => Assert.Equal(0.80, r.PriceLevel));
+        Near(0.15 * 0.85 * 0.5, PollPerHead(fr), "親の 1 人あたりの請求");
+        Near(0.15 * 0.85 * 0.5, PollPerHead(w), "子の 1 人あたりの請求");
+    }
+
+    /// <summary>子の〈お金÷産出〉が親と違っても、物価は親の循環の位置へ同じ歩幅で寄る（0.80 → 0.7÷0.994 へ 1/4）。</summary>
+    [Theory]
+    [InlineData(0.5)] [InlineData(1.0)] [InlineData(2.0)]
+    public void G2_次の締めの物価は_州のお金の厚みによらず_親の循環の位置の手の数になる(double lyonSavings)
+    {
+        var (sim, fr) = PriceBoard(lyonSavings);
+        double parentRatio = HandRatio(fr);
+        var w = Secede(sim, fr, "リヨン").World;
+        double ratio = HandRatio(w);
+        if (lyonSavings != 1.0) Assert.True(Math.Abs(ratio / parentRatio - 1) > 0.1, $"前提：子の比が親と違う（{ratio / parentRatio}）");
+        Assert.Equal(0.0, w.Convertibility);
+        w.UpdatePriceLevel(w.Coef);
+        Near(0.776056338028169, w.PriceLevel, "物価");
+        Near(0.848521126760563, w.CostPriceLevel, "自己費用の物価");
+        Near(ratio * 1.42, Trend(w), "趨勢");
+    }
+
+    /// <summary>為替の手の数：先は 1÷0.776056…＝1.288566…、1 回で 0.2 寄る。流れが名目の産出の 1% なら先が 1.03 倍。</summary>
+    [Fact]
+    public void G2b_貿易収支の起点は建国の時の累計で_その後の流れだけが最初の締めの為替を動かす()
+    {
+        const double quiet = 1 + 0.2 * (1 / 0.776056338028169 - 1), flowing = 1 + 0.2 * (1.03 / 0.776056338028169 - 1);
+        // 建国の道：生まれた時の累計は 0、最初の四半期の流れは 1 回だけ効く
+        var (sim, fr) = PriceBoard();
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(0.0, w.CumulativeTradeFlow.Value);
+        w.CumulativeTradeFlow += new MoneyStock(0.01 * w.GdpPerMonth.Value * 0.776056338028169);
+        w.UpdatePriceLevel(w.Coef);
+        Near(flowing, w.ExchangeRate, "建国の国の最初の締めの為替");
+        // 累計を先に積んだ国：継ぐ前の分は数えない
+        foreach (var (add, want) in new[] { (0.0, quiet), (0.01, flowing) })
+        {
+            var (sim2, fr2) = PriceBoard(); var ot = sim2.Nations[1].World;
+            ot.OnGoldStandard = false; ot.Convertibility = 0; ot.ExchangeRate = 1.0;
+            ot.CumulativeTradeFlow = new MoneyStock(5.0 * ot.GdpPerMonth.Value);
+            ot.InheritPrices(fr2, 0.70);
+            ot.CumulativeTradeFlow += new MoneyStock(add * ot.GdpPerMonth.Value * 0.776056338028169);
+            ot.UpdatePriceLevel(ot.Coef);
+            Near(want, ot.ExchangeRate, $"流れ {add} の為替");
+        }
+    }
+
+    [Fact]
+    public void G3_対照_親の物価が1で趨勢が無ければ_子も1から始まり最初の締めは基準を置くだけ()
+    {
+        var sim = World2("フランス", "オスマン"); var fr = sim.Nations[0].World;
+        Assert.Equal(1.0, fr.PriceLevel); Assert.Equal(0.0, Trend(fr));   // 前提：助走の前の盤
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(1.0, w.PriceLevel); Assert.Equal(1.0, w.CostPriceLevel); Assert.Equal(0.0, Trend(w));
+        w.UpdatePriceLevel(w.Coef);
+        Assert.Equal(1.0, w.PriceLevel); Assert.Equal(1.0, w.CostPriceLevel);
+        Near(HandRatio(w), Trend(w), "基準");
+    }
+
+    [Fact]
+    public void G3b_産出の無い州が建国したら趨勢を置かず_産出が戻った最初の締めで基準が置かれる()
+    {
+        var (sim, fr) = PriceBoard();
+        var lyon = fr.Regions.Find(r => r.Name == "リヨン")!;
+        var kept = lyon.Producers.Select(s => s.Output).ToArray();
+        foreach (var s in lyon.Producers) s.Output = 0;
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(0.80, w.PriceLevel);
+        Assert.Equal(0.0, Trend(w));
+        for (int i = 0; i < kept.Length; i++) lyon.Producers[i].Output = kept[i];
+        w.UpdatePriceLevel(w.Coef);
+        Assert.Equal(0.80, w.PriceLevel);
+        Near(HandRatio(w), Trend(w), "戻った後の基準");
+    }
+
+    [Fact]
+    public void G4_建国の前後でお金の和は同じで_継いだ値は保存の往復で変わらない()
+    {
+        var (sim, fr) = PriceBoard();
+        double before = fr.TotalMoney.Value + fr.Treasury.Value;
+        var w = Secede(sim, fr, "リヨン").World;
+        double after = fr.TotalMoney.Value + fr.Treasury.Value + w.TotalMoney.Value + w.Treasury.Value;
+        Assert.True(Math.Abs(after - before) <= 1e-12 * Math.Abs(before), $"お金の和 {before:R} → {after:R}");
+        sim.StepQuarter(); sim.StepQuarter();   // 不変条件（お金・人口）の見張りつき。清算は締めの後＝流れは 2 回目の締めが初めて読む
+        Assert.NotEqual(0.0, ((MoneyStock)FlowF.GetValue(w)!).Value);   // 前提：起点が 0 でない盤で往復を見る
+        using var ms = new MemoryStream();
+        SaveGame.Save(sim, ms); ms.Position = 0;
+        var w2 = SaveGame.Load(ms).Nations[^1].World;
+        Assert.Equal(w.PriceLevel, w2.PriceLevel); Assert.Equal(w.CostPriceLevel, w2.CostPriceLevel);
+        Assert.Equal(Trend(w), Trend(w2)); Assert.Equal(FlowF.GetValue(w), FlowF.GetValue(w2));
+        Assert.True(Trend(w) > 0);
+    }
+
     /// <summary>四半期の末の清算より前に州が移ったら、その四半期の末の清算が新しい配線を読む。港の無い国（スイス）へ移った内陸の州は、外国の港を通り抜けて世界へ出る
     /// ＝清算が <c>LastTransitPortName</c> に使った港を書く（配線の張り直し自体は書かない欄）。</summary>
     [Fact]

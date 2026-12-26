@@ -350,6 +350,7 @@ public sealed class MultiNationSim
 
         // ⚠格と支配度は独立が確定するまで動かさない（RegisterIndependence／内戦の白紙講和で本土へ）＝親が勝てば元の格のまま戻る。〔履歴 MultiNationSim.cs#32〕
         double shipIn = 0;   // 〔履歴 MultiNationSim.cs#33〕
+        double moneyCycle = pw.MoneyCyclePosition();   // 州が離れる前の親の貨幣の循環の位置（下の InheritPrices）
         bool sameCore = Territory.SameCoreOnFounding(pw, regs);
         foreach (var rr in regs) { shipIn += Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded, sameCore); }
         // 国庫の分与は移し方の1本で世界の外へ（段4f）＝親の国庫から引き、同じ額を国境の出入りの台帳へ（子は生まれの基礎貨幣 S＋T で基線を取り直す＝下の注）。
@@ -404,6 +405,7 @@ public sealed class MultiNationSim
         // ★発見は親から（段2A・独立は文明を巻き戻さない＝技術水準と同じ）。移った州は新しい国の配列を読む（月次の写しを待たない）。
         System.Array.Copy(pw.Discovered, nw.Discovered, System.Math.Min(pw.Discovered.Length, nw.Discovered.Length));
         nw.WorldDiscovered = pw.WorldDiscovered;   // 世界の解禁の和は全ての国で同じ配列
+        nw.InheritPrices(pw, moneyCycle);
         foreach (var rr in regs) { rr.Discovered = nw.Discovered; rr.PriceLevel = nw.PriceLevel; }   // (1672) 移った州の物価も新しい国の物価へ（Adopt を通らない口）
         Transport.Receive(nw, shipIn, pw.ShipSteamShare.Value);   // Receive〔履歴 MultiNationSim.cs#42〕
         // 政体の含意する参政権・報道の床は構築時と同じ規則で畳み直す（写した親の値が床を下回らないように）。〔履歴 MultiNationSim.cs#43〕
