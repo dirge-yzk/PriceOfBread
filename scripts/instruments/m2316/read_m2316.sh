@@ -1,3 +1,4 @@
+# (2316) 採った後に既定を基線 m2316 へ直した（NGB＝ng2316_20261226:m2316M・RMD＝measurements/m2316_20261226〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2316/base_ins・S11 の基準の生は D:/PoB_work/keep_2316/a11・表の名簿は measurements/m2316_20261226/s11_tables.txt＝129）。どちらも同じ木 1b320fc31＝次の回は RMD を渡さなくてよい。
 # (2316) 合流（波361）の読み手（m2311/read_m2311.sh の写し・M も S11 も m2311 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の門は c361s3/read_s3.py と c361ff/read_ff.py を手で回す。
 # (2311) 採った後に既定を基線 m2311 へ直した（NGB＝ng2311_20261226:m2311M・RMD＝measurements/m2311_20261226〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2311/base_ins・S11 の基準の生は D:/PoB_work/keep_2311/a11・表の名簿は measurements/m2311_20261226/s11_tables.txt＝129）。どちらも同じ木 d7cbb4132＝次の回は RMD を渡さなくてよい。
 # (2311) 合流（波360）の読み手（m2306/read_m2306.sh の写し・M も S11 も m2306 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の門は c360mr/read_mr.py と c360sh/read_sh.py・記録の足しは m2311/extra_sh.py を手で回す。
@@ -235,8 +236,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2311_20261226:m2311M}
-RMD=${RMD:-measurements/m2311_20261226}   # (2311) M も S11 も同じ木 d7cbb4132（readM と readS11）
+NGB=${NGB:-ng2316_20261226:m2316M}
+RMD=${RMD:-measurements/m2316_20261226}   # (2316) M も S11 も同じ木 1b320fc31（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

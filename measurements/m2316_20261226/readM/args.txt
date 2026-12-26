@@ -1,0 +1,1 @@
+args INS=D:/PoB_work/m2316M_work/out_m2316M_10/ins CARD=D:/PoB_work/m2316M_work/b10_m2316M_10.txt BCARD=b10_20261226_m2311_ins BASE=D:/PoB_work/keep_2311/base_ins TAG=m2316M OUT=D:/PoB_work/m2316_work/readM SB=1 K=E:/PoB_work/keep_1711 NGB=ng2311_20261226:m2311M 2026-12-26 23:08:24
