@@ -1,0 +1,17 @@
+(2311) 全試験の赤 1 本（ImmigrationDemandSaveObTests.T1）の切り分け。同じ盤・種 1・四半期ごとの〈計画の流入が正の国の数〉（16 四半期・試験の窓は頭の 12）
+base	shift=True seed=1	0 11 15 0 33 0 0 0 13 0 0 0 0 0 0 0 
+base	shift=False seed=1	0 11 15 0 33 0 0 0 0 0 0 0 0 0 0 0 
+base	shift=True seed=2	0 11 17 0 32 0 0 0 6 0 0 0 0 0 0 0 
+mr	shift=True seed=1	0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 
+mr	shift=False seed=1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+mr	shift=True seed=2	0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 
+sh	shift=True seed=1	0 11 15 0 33 0 0 0 14 0 0 0 0 0 0 0 
+sh	shift=False seed=1	0 11 15 0 33 0 0 0 0 0 0 0 0 0 0 8 
+sh	shift=True seed=2	0 11 17 0 32 0 0 0 0 0 0 0 0 0 2 0 
+all	shift=True seed=1	0 0 0 0 0 0 0 0 0 0 0 0 0 26 0 0 
+all	shift=False seed=1	0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 0 
+all	shift=True seed=2	0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 0 
+base＝1852897b3・mr＝4679813d2・sh＝066bf4dfc・all＝05de08e60。shift＝旧の差の置き方（平民の参照点 LivingRef）の有無＝置いても置かなくてもほぼ同じ（(2198) で移住が不満度を読まなくなった）
+直した前提（奇数番の国の州の ProductivityBonus を 3 倍）：4 つの木とも T1・T2 緑・正の国は毎四半期 30 以上。突然変異（合わせた木・LastImmigrationDemand に NonSerialized）は赤：
+   日本：計画の流入が往復で変わった（40.58344323289655→0）
+失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
