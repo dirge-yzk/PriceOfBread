@@ -248,8 +248,6 @@ public class ConservationTests
     /// 名簿に在る種類は、件数や額が増えても、別の道から起きても見えない＝その種類を守るのは行を消した後。</summary>
     private static readonly Dictionary<string, string> EmptyPopKnown = new()
     {
-        // 相続（EmptyPopEstate）は貯蓄と国債を移し、借りは移さない
-        ["Debt／商人"] = "0 の 264",
     };
 
     /// <summary>人数 0 の層にお金・借り・国債と、月の欄（稼ぎ・払い・地代など）が残らない。⚠突然変異「相続の段を止める」「空の商人へ手形を貸す」で赤。</summary>

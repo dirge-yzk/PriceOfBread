@@ -107,7 +107,8 @@ public class CearnTradeColumnsTests
                 var a3 = Instruments.CearnAccOf(r3)!; a3.Clear(); Instruments.CearnImportHeadInto(a3, r3, 60);
                 Assert.Equal(2, a2.ImpKind); Assert.Equal(3, a3.ImpKind);
                 Assert.Equal(25.0, a2.ImpBudget); Assert.Equal(60.0, a3.ImpBudget);
-                Assert.Equal(1, a2.BillBlocked); Assert.Equal(0, a3.BillBlocked);
+                Assert.Equal(0, a2.BillBlocked); Assert.Equal(0, a3.BillBlocked);   // 旧の主張〈空の商人の返し残し＝1〉を替えた：返し残しは人の居る商人だけ・商人の居ない州は別の列で数える（線 1）
+                Assert.Equal(1, a2.NoMerch); Assert.Equal(1, a3.NoMerch);
                 // 書き出しの行を通す：Quarter が cearn_s の行を書く（列に同じ値が出る）
                 a3.ImpPaidBand[0] = 1; a3.ImpPaidBand[1] = 2; a3.ImpPaidBand[2] = 4; a3.ImpPaid = 7; a3.ImpExMaxSub = 0.5;
                 string nation = Instruments.NameOf(w);
@@ -178,7 +179,7 @@ public class CearnTradeColumnsTests
             var file = System.IO.Directory.GetFiles(dir, "cearn_s*").Single();
             var lines = System.IO.File.ReadAllLines(file);
             Assert.Equal(Instruments.CearnHeaderText, lines[0]);
-            Assert.EndsWith("\timportBudgetExcessMaxPerClearingSubLive\tmerchantDebt\testateDebtSettledPerQuarter\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter\theirDebtAfterSettleSum\tbillWithHeirDebtClearings\tmerchantStockSalesPerQuarter", lines[0]);   // (927) (910) の型へ戻す＝尾の全部を EndsWith で確かめる（(880) の列の位置と (910)・(920) の尾 7 列・尾に列が増えたら赤でこの文字列を伸ばす）
+            Assert.EndsWith("\timportBudgetExcessMaxPerClearingSubLive\tmerchantDebt\testateDebtSettledPerQuarter\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter\theirDebtAfterSettleSum\tbillWithHeirDebtClearings\tmerchantStockSalesPerQuarter\tnoMerchantClearings\tnoMerchantFrameSpentClearings\tnoMerchantDebtOverHalfClearings", lines[0]);   // (927) (910) の型へ戻す＝尾の全部を EndsWith で確かめる（(880) の列の位置と (910)・(920) の尾 7 列・尾に列が増えたら赤でこの文字列を伸ばす）
             var h = lines[0].Split('\t'); int Ix(string n) => Array.IndexOf(h, n);
             var row = lines.Skip(1).Select(l => l.Split('\t')).Single(c => c[2] == nation && c[3] == r.Name);
             Assert.Equal(h.Length, row.Length);
@@ -192,9 +193,9 @@ public class CearnTradeColumnsTests
         finally { Done(dir); }
     }
 
-    /// <summary>エンジンを通す：人の居ない商人（人数 0）が払い手になる旗 0 では最初の帯が正・旗 1 では 0（人の居る POP の帯だけ）。3 列の和 = importPaidPerQuarter。</summary>
+    /// <summary>エンジンを通す：商人が人数 0 の州の荷の代金は、人の居る層だけが払う＝最初の帯（払い手の人数 1e-12 以下）は 0。3 列の和 = importPaidPerQuarter。旧の主張〈空の商人が払う＝最初の帯が正〉を替えた（線 1）。</summary>
     [Fact]
-    public void 旗0は人の居ない商人の帯が正_旗1は0_三列の和は払った額()
+    public void 商人の居ない州の荷の代金は人の居る層だけが払い_三列の和は払った額()
     {
         string dir = NewDir(); Instruments.Configure(dir, "*");
         try
@@ -224,7 +225,7 @@ public class CearnTradeColumnsTests
             Assert.True(buyer.Markets[gd.Id].LastImport > 1e-9, "前提が崩れた：買い手の州が輸入していない");
             Assert.True(a.ImpPaid > 0, "前提が崩れた：払いが記録されていない");
             Assert.Equal(a.ImpPaid, a.ImpPaidBand.Sum(), 9);
-            Assert.True(a.ImpPaidBand[0] > 0, "人の居ない商人が払う＝最初の帯が正"); Assert.Equal(a.ImpPaid, a.ImpPaidBand[0], 9);
+            Assert.Equal(0.0, a.ImpPaidBand[0]); Assert.Equal(1e7, mer.Savings.Value); Assert.Equal(0.0, mer.Debt.Value);   // 空の商人の貯蓄は相続の段が渡すまで動かない
         }
         finally { Done(dir); }
     }
