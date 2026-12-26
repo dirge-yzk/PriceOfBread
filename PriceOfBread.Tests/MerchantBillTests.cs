@@ -154,6 +154,28 @@ public class MerchantBillTests
         Is(7, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 8−6＝2 を返した労働者"); Is(3, w.Debt.Value / b.Unit, "残った借り"); Is(6, w.Savings.Value / b.Unit, "残った貯蓄＝食の代金");
     }
 
+    /// <summary>同じ国の 3 つの州で食の値段が 1・3・7：どの州の商人も、自分の州の値段の代金（主食の必要 1.1×人数×値段×1.04）を残して返す。突然変異：国の最初の州の値段で全ての州に返させる→赤。</summary>
+    [Fact]
+    public void F4_残す額は商人の居る州の食の値段で決まる()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray(); sim.Coef.MerchantMargin = 0.04;
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+        {
+            foreach (var p in r.Pops) { p.Debt = default; p.SetSavings(0); }
+            foreach (var m in r.Markets) { m.Stock = 0; m.TargetStock = 0; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.PrevExport = 0; m.LastShortage = 0; m.ClearPartners = null; }
+        }
+        var at = w.Regions.Where(r => r.MerchantPop is { Size: > 1e-6 }).Take(3).ToArray(); double[] price = [1, 3, 7]; Assert.Equal(3, at.Length);
+        double Food(int i) => 1.1 * 1.04 * price[i] * at[i].MerchantPop!.Size;
+        for (int i = 0; i < 3; i++)
+        {
+            at[i].StateMonopolyMargins = null; foreach (var g in at[i].Goods) if (g.Nutrition > 0) { var m = at[i].Markets[g.Id]; m.Price = price[i]; m.Stock = m.TargetStock = 1e9; }
+            at[i].MerchantPop!.SetSavings(20 * Food(i)); at[i].MerchantPop!.Debt = new MoneyStock(100 * Food(i));
+        }
+        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        for (int i = 0; i < 3; i++) { Is(1, at[i].MerchantPop!.Savings.Value / Food(i), $"{at[i].Name}：残した貯蓄÷自分の州の食の代金"); Is(81, at[i].MerchantPop!.Debt.Value / Food(i), $"{at[i].Name}：残った借り"); }
+    }
+
     /// <summary>36 か月・元手 5・食の必要 3＝食の代金 3（紙の台本 D:/PoB_work/spare_1205/root1226_merchhunger_work/impl/paper_food.py）。食の分まで返す形（棚が空の盤の数）は、大損の盤 0.838・荷 390、赤字の盤 0.051・荷 66.9。
     /// 2 行目は形の限界を数で固定する：稼ぎが食の代金に届かない商人は、足りない分を荷の借りで持ち越し続け、借りが積む（終わらせる仕組みは無い）。</summary>
     [Theory]
