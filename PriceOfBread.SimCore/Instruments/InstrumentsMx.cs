@@ -56,6 +56,8 @@ public static partial class Instruments
         }
         a.V[8] += cargo * w.FxRate; a.V[9] += got * w.FxRate; a.V[10] += leak * w.FxRate;
     }
+    /// <summary>試合の終わり（<see cref="Close"/>）：書き口を閉じる。</summary>
+    static void MxClose(Sink sk) { if (MxOuts.TryGetValue(sk, out var o)) { o.W?.Dispose(); o.W = null; } }
     static void MxFold(Sink sk, ulong seed, World w)
     {
         if (!MxOn) return; var o = MxOuts.GetValue(sk, _ => new MxOut());
