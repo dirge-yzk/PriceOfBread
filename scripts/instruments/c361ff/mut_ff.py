@@ -26,8 +26,9 @@ M = [('m0 対照（字を変えない）', '無し', []),
 ('m19 計器：止まりの口に注文の充足を渡さない', 'G2', [(E, 'Instruments.FoodFirstFill(world!, s.LastInputFill, fill, trickleFill[pi]);', 'Instruments.FoodFirstFill(world!, s.LastInputFill, fill, 0);')]),
 ('m20 計器：締めの口を外す', 'G8', [(F2, '        FoodFirstTail(a, r, left);   // (2313)\n', '')]),
 ('m21 計器：注文の前の控えの口を外す', 'G8', [(E, '        if (insOn) Instruments.FoodFirstOrder(world!, region, trickleOwner, scratch.F2M, foodUnit);', '        if (insOn && np < 0) Instruments.FoodFirstOrder(world!, region, trickleOwner, scratch.F2M, foodUnit);')]),
-('m22 計器：棚に残った分を分けない', 'G8', [(I, 'if (left > FfRound * need) v', 'v')])]
-GATE = {'貯蓄が代金と注文の和': 'G1', '代金に届かない月は': 'G2', '取る額は': 'G3', '自分の畑で': 'G3', '注文が貯蓄を超えても': 'G4', '残す代金の単価': 'G5', '代金はその州の': 'G5', '州に食が1つも': 'G6', '払いは控えた': 'G7', '計器': 'G8'}
+('m22 計器：棚に残った分を分けない', 'G8', [(I, 'if (left > FfRound * need) v', 'v')]),
+('m23 州に在る分の代金だけを残す（必要の全部ではない）', 'G5', [(E, R, 'o.RemainingBudget - scratch.F2M[k] * foodUnit * Math.Min(1.0, Enumerable.Range(0, foodN).Sum(j => region.Markets[scratch.F2Order[j].Id].Stock + produced[scratch.F2Order[j].Id]) / Math.Max(1e-300, scratch.F2M.Take(region.Pops.Count).Sum()))')])]
+GATE = {'貯蓄が代金と注文の和': 'G1', '代金に届かない月は': 'G2', '取る額は': 'G3', '自分の畑で': 'G3', '注文が貯蓄を超えても': 'G4', '残す代金': 'G5', '代金はその州の': 'G5', '州に食が1つも': 'G6', '払いは控えた': 'G7', '計器': 'G8'}
 out = open(OUT, 'w', encoding='utf-8', newline='\n'); det = []
 def w(s): out.write(s + '\n'); out.flush(); print(s, flush=True)
 w('木 ' + subprocess.run(['git', '-C', G, 'rev-parse', 'HEAD'], capture_output=True).stdout.decode().strip() + '・試験 FoodFirstTests'); w('突然変異\t予言の門\t見た門\t赤の数\t赤の試験\t件数の行')

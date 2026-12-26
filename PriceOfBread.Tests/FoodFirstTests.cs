@@ -177,14 +177,7 @@ public class FoodFirstTests
     public void 残す代金の単価は安い順に詰めた平均_どの持ち主も同じ式(string owner)
     {
         const double cheap = 0.25, dear = 1.0, share = 0.4, unit = share * cheap + (1 - share) * dear;
-        Board Mixed(double savings, double need)
-        {
-            var b = New(savings, 0, foodStock: 0, owner: owner);
-            void Put(int id, double px, double q) { b.R.Markets[id].Price = px; b.R.Markets[id].Stock = q / (1.0 - Catalog.Goods[id].WearRatePerMonth); }   // 月の頭に傷む分を足して置く
-            foreach (var id in Foods) b.R.Markets[id].Price = 5.0;
-            Put(Catalog.VegetableId, cheap, share * need); Put(Catalog.BreadId, dear, 1e9);
-            return b;
-        }
+        Board Mixed(double savings, double need) => TwoFoods(owner, savings, cheap, share * need, dear, 1e9);
         var probe = Mixed(1e9, 1); probe.Run();   // 州の市場の必要・持ち主の必要・注文の額を先に知る
         double all = probe.R.Pops.Sum(probe.Market), bill = probe.Market(probe.Owner) * unit, ord = probe.Order();
         Assert.True(bill > 0 && ord > 0, $"前提：代金 {bill:R}・注文 {ord:R}");
@@ -196,6 +189,35 @@ public class FoodFirstTests
         Near(all, b.R.Pops.Sum(b.Market)); Near(ord, b.Order());
         Assert.Equal(owner == "農民", b.Owner.SubsistenceShare > 0);
         Near(0.5, b.Taken());
+    }
+
+    /// <summary>主食がパンと野菜だけの盤（ほかの食は 0・食の作り手も居ない）。</summary>
+    static Board TwoFoods(string owner, double savings, double vegPx, double vegQ, double breadPx, double breadQ)
+    {
+        var b = New(savings, 0, foodStock: 0, owner: owner);
+        void Put(int id, double px, double q) { b.R.Markets[id].Price = px; b.R.Markets[id].Stock = q / (1.0 - Catalog.Goods[id].WearRatePerMonth); }   // 月の頭に傷む分を足して置く
+        foreach (var id in Foods) b.R.Markets[id].Price = 5.0;
+        Put(Catalog.VegetableId, vegPx, vegQ); Put(Catalog.BreadId, breadPx, breadQ);
+        return b;
+    }
+
+    /// <summary>州の主食が必要に足りないが 0 ではない月：野菜 0.25 が州の必要の 2 割・パン 1.0 が 3 割＝在るのは半分だけ。残す代金は、届く分（必要の半分）ではなく必要の全部×在る分の平均の単価 (0.2×0.25＋0.3×1.0)÷0.5＝0.7（手の式）＝食の頭が代金に届いたかを見る線と同じ。</summary>
+    [Fact]
+    public void 残す代金は州の主食が必要の半分でも必要の全部と在る分の平均の単価()
+    {
+        const double cheap = 0.25, dear = 1.0, unit = (0.2 * cheap + 0.3 * dear) / 0.5;
+        Board Half(double savings, double need) => TwoFoods("農民", savings, cheap, 0.2 * need, dear, 0.3 * need);
+        double all = 0; { var a = TwoFoods("農民", 1e9, cheap, 1, dear, 1e9); a.Run(); all = a.R.Pops.Sum(a.Market); }   // 州の市場の必要を先に知る
+        var probe = Half(1e9, all); probe.Run();
+        double bill = probe.Market(probe.Owner) * unit, ord = probe.Order();
+        Assert.True(bill > 0 && ord > 0, $"前提：代金 {bill:R}・注文 {ord:R}");
+        double k = 4 * bill / ord; ord *= k;
+        var b = Half(bill + 0.5 * ord, all); b.W.Coef.ReignitionDemandFrac = new(b.W.Coef.ReignitionDemandFrac.Value * k);
+        b.Run();
+        Near(all, b.R.Pops.Sum(b.Market)); Near(ord, b.Order());
+        double met = b.R.Pops.Sum(p => p.FoodMet), need = b.R.Pops.Sum(p => p.FoodNeed);
+        Assert.True(met > 0 && met < 0.9 * need, $"前提：州の食は必要に足りないが 0 ではない（食べた {met:R}・必要 {need:R}）");
+        Near(0.5, b.Taken());   // 届く分だけを残すなら 0.5＋0.5×代金÷注文＝0.625
     }
 
     // ───── 計器（f2_s の右端の列）─────
