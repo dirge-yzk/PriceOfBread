@@ -1,0 +1,26 @@
+(2325) c363sm 事前登録（恒等・試験だけ・本体 0 行）。枝 c363sm（e7fd82c0e から）。
+
+[1] 恒等・予言 0。SimCore・Runner・App・Display は 0 行。変わるのは試験 3 ファイルだけ。
+    試験の数の増減の予言：+1（項 2 の新しい試験）。項 1 と項 3 は既存の試験の中の断定の直しで数は同じ。
+
+[2] 消す物と残す物
+  項 1 TransportInstrumentTests.cs 経路の行の国名（(2320) の :230-239 の〈英か仏〉の断定）
+    根拠（ソース）：FlushTransport（InstrumentsTransport.cs:221）は年の終わりの四半期（q%4==3）に書き、見出しの年は sim.Nations[0].World.Year を書く時に読む。
+    暦の年はその四半期の歩の中で進むので、見出し y の行は y−1 年の成約。試験が州を移すのは q==5・q==13（年の途中）＝移した年（uk.Year）の成約は見出し my+1 の行へ入る。
+    よって見出し my の行は移す前の持ち主（英）だけ・見出し my+1 の行は英と仏が混ざる。今の断定は my と my+1 をまとめて〈英か仏〉と見ていた。
+    直し：y==my は英だけ・y==my+1 は英か仏（仏の行が在る事は従来どおり）。〔推測を実測で確かめる＝試験が緑なら根拠どおり〕
+    突然変異（単独で赤）：FlushTransport の見出しの年を year−1 にする（InstrumentsTransport.cs の TrI(year) の行の見出しだけ）→見出し my の行が移した年の成約＝仏を含む→新しい断定だけ赤（旧の断定は通る）。
+    示せなければ (2320) の断定ごと消す（その時は報告に訳を書く）。
+  項 2 CearnTradeColumnsTests.cs に新しい試験：商人の居ない州の清算の右端 3 列は名の通りの値を書く。BillBlockedColumnsTests.cs:143 は触らない。
+    盤：商人 0 人の州に枠 10・20・30 の 3 回の清算を計器の口へ渡す（払いは枠・枠の 1/4・枠、3 回目だけ他の住民の借りが州の貯蓄の 0.75 倍）。期待は手の数 3・2・1。
+    突然変異：InstrumentsCearn.cs の書き出し（:406）で NoMerchSpent と NoMerchDebt を入れ替える／NoMerchDebt を 0 で書く→赤。
+  項 3 RetiredNameRosterTests.cs DeletedDm2295 の式に \bint ColumnCount\s*=> を足す（本体 Improvement.cs の旧の宣言 internal static int ColumnCount => の形。画面 PageGrid.cs:41・:44 は int ColumnCount( で括弧つき＝当たらない）。
+    突然変異：Improvement.cs に internal static int ColumnCount => Catalog.Discoveries.Length + Catalog.Goods.Length; を戻す→名簿の試験が赤。
+  読み手の grep：ColumnCount は SimCore に 0 行・App の PageGrid.cs と PageSizes.cs の文・Tests 2 件（別の名）。消す名ではなく名簿の形を足すだけ。
+  他の線との重なり：なし（持ち主のファイルだけ）。
+
+[3] 足す試験：項 2 の 1 本。突然変異は上のとおり（試験の木で一時的に当て、元へ戻す）。走査の番人の件数の予言：名簿の許可の行は増減 0。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 1。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。

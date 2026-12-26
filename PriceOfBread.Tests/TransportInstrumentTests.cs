@@ -208,7 +208,7 @@ public class TransportInstrumentTests
             Assert.Equal(2, moved.Select(m => m.Region).Distinct().Count());
             var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>();
             var rowKeys = new HashSet<(string, string, string, string, string)>();
-            int cross = 0, dom = 0, before = 0, after = 0;
+            int cross = 0, dom = 0, before = 0, after = 0, beforeMoveYear = 0;
             var frAfterMove = new HashSet<string>();   // (2320) 移した年の翌年に仏の名の行が在った州
             foreach (var r in rr)
             {
@@ -227,16 +227,22 @@ public class TransportInstrumentTests
                     string side = sr == m ? sn : bn;
                     if (y < my) { Assert.True(side == ukName, $"移す前の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName}）"); before++; }
                     else if (y > my + 1) { Assert.True(side == frName, $"移した後の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {frName}）"); after++; }
-                    else   // (2320) 移した年と翌年＝旧い持ち主と新しい持ち主の行が混ざる年。国名は英か仏のどちらか（第三の名・空は持ち主の替わりの取り違え）
+                    else if (y == my)   // (2325) 移した年の見出しの行は前の年の蓄え（年の終わりの書き出しの時に暦の年が 1 つ進んでいる＝見出し y の行は y−1 年の成約）＝移す前の持ち主（英）だけ
                     {
-                        Assert.True(side == ukName || side == frName, $"移した年か翌年の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName} か {frName}）");
-                        if (y == my + 1 && side == frName) frAfterMove.Add(m);
+                        Assert.True(side == ukName, $"移した年 {y} の見出しの行の {m} の国名が {side}（期待 {ukName} だけ＝見出し y は y−1 年の成約で、移したのは y 年の途中）");
+                        beforeMoveYear++;
+                    }
+                    else   // (2320) 翌年（移した年の成約）＝旧い持ち主と新しい持ち主の行が混ざる年。国名は英か仏のどちらか（第三の名・空は持ち主の替わりの取り違え）
+                    {
+                        Assert.True(side == ukName || side == frName, $"移した年の翌年の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName} か {frName}）");
+                        if (side == frName) frAfterMove.Add(m);
                     }
                 }
             }
             Assert.True(cross > 0 && dom > 0, $"越境 {cross}・国内 {dom}＝どちらかの行が無い（対照）");
             foreach (var m in moved.Select(x => x.Region).Distinct())   // (2320) 移した年の翌年にも、新しい持ち主（仏）の名の行が在る＝旧い持ち主の名のままの行だけではない
                 Assert.True(frAfterMove.Contains(m), $"移した州 {m} の移した年の翌年に仏（{frName}）の名の行が無い");
+            Assert.True(beforeMoveYear > 0, "移した年の見出しの行（英だけ）が無い＝(2325) の断定が空");
             Assert.True(before > 0 && after > 0, $"移した州の経路の行が移す前 {before}・移した後 {after}＝持ち主の替わりへの追随を見ていない（対照）");   // ①
             foreach (var m in moved.Select(x => x.Region).Distinct())   // ②
             {
