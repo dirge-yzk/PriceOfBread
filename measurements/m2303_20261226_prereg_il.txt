@@ -71,3 +71,10 @@
  変える量を読む式の点検（前の登録 [2] と同じ）：使う港までの距離を読むのは、清算の着値・鉄道の減衰（1÷(1＋km÷1 万)＝0 以上のどの距離でも分母 1 以上）・海盆・機関車の費用（距離 0 の州は飛ばす）・計器だけ。
  前半で回す試験：足した・書き換えた試験のクラス（InlandPort・GeographyCoverageTests・TransitTests・PathGraphTests・LandGraphFixTests・PathGraphBuildEdgesIdentityTests・PlaceAdditionTests・DiscoveryScoreTests）・取り直しの 3 クラス（WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests）・指示の名指し（ConservationTests・TradeT1Tests）。全試験は後半。
  予言した赤・見た赤のまま合流へ出さない。
+
+[5] 追記（前半の単体の後・2026-12-26・世界の成績表の走りは 0 本。門・線・予言の字は変えていない）
+ 字の衝突は予言どおり WriterRatchetTests.cs の 3 行だけ。SimCore・App・試験・台本の 22 ファイルの差は、足した行も消した行も枝と同じ字。
+ 単体の門 G1〜G7 は緑。突然変異 8 つは全て赤・対照は緑で、赤の名は前の表と同じ（m2303_20261226_mutants_il.txt）。
+ 保存の門 C1 は 20 種で 0 件（m2303_20261226_tests_il.txt）。
+ 予言の外れ：計算量の件数の表の建設 5,304（予言 5,900〜7,900）と請求 1,779（予言 1,950〜2,700）。ほかに 6 行が許しの外（動きうると書いた行）。覇権の判定は許しの内。
+ [3] の末尾の心配（沿岸の札で基線の〈港の無い国〉の数が変わりうる）は起きない：着手前の札とこの木の札で、種 1〜10 の出力は全行同じ（m2303_20261226_base_il.txt）。
