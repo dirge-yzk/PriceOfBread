@@ -1,0 +1,7 @@
+(2326) 合流（波363）で入れなかった物：線 c363nb (2322) の項 2〈勢力への譲歩が社会保障をほかの法と同じく段で動かす〉（起票 0 の 340）
+枝の頭：origin/c363nb db91de1f00415b1fbc8f33759b78efeb43855f94（項 1 は merge 済み）。
+当たった物：止める線でも門でもない。作者の指示の範囲＝台帳 A178（作者 12-25「暴動や内戦の処理はver2.0以降に一括で直すので、今触る必要もない」・台帳の字〈それまで触らない〉）。
+訳：Politics.ApplyDemand の呼び手は ConcedeToFaction だけ、それを呼ぶのは Politics.SettleRevolt（反乱の決着）だけ。A182 ② の例外は〈反乱国の戻り先〉の 1 行だけ。線の担当の読みは〈範囲の外〉＝作者の答え待ち。
+中身：PriceOfBread.SimCore/Politics.cs の 1 行（PolicyAxis.SocialSecurity の行）と PriceOfBread.Tests/PolicyPoliticsTests.cs の 2 本 9 件（G5・G6・G7）。単体の門と突然変異（m10〜m13）は枝で全て予言どおり。
+入れ直し方：git diff e7fd82c0e db91de1f0 -- PriceOfBread.SimCore/Politics.cs PriceOfBread.Tests/PolicyPoliticsTests.cs をその時の木へ当てる（枝の merge は済んだ扱いなので、もう 1 度 merge しても入らない）。
+分かっている限り：AI の国では、姿勢ごとの目標の書き直し（財政の姿勢の目標は段 0）が次の施行から譲歩を下げうる。2 段の下げは譲歩の費用が 2 倍になる。社会保障の譲歩は 0/20 種（率 14% 未満・この回の M と S11 でも段の法の譲歩 74 行のうち 0）。
