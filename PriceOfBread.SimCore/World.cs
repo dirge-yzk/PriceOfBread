@@ -608,7 +608,7 @@ public sealed class World
     public double LastImmigrationDemand { get; internal set; }
     public List<FactionState> Factions { get; } = [];        // F3a：持続する国内勢力（クラスタの永続化）。ParliamentEnabled世界のみFactions.Stepが更新
     public FactionState? RevoltingFaction { get; internal set; }   // F3b：進行中の内乱の主体（経済決着の要求源・SecedingRegionと同じ参照作法）
-    public int FactionMutations { get; internal set; }             // 診断カウンタ（leanバッチでも数える＝GoldSuspensions同型）
+    // (2315) 診断 FactionMutations（書き手 0）は消した。行を動かさない＝この後の [CallerLineNumber] の鍵を保つ
     public int FactionRevolts { get; internal set; }               // 診断カウンタ：F3b内乱の発火数
     public CrownForm Crown { get; internal set; }       // P2登録簿：君主制の形（初期政体から・遷移でApplyRegimeが更新・廃位でNone）
     public SeizureForm Seizure { get; internal set; }   // P2登録簿：奪取の形（独裁・無政府＝誰が簒奪したか）。同上
