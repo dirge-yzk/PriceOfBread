@@ -135,7 +135,7 @@ public class ForeignInterestArrearsTests
         {
             var w = France(out _, foreignShare: 0.25);
             w.Coef.MaxInterestShareOfRevenue = new Share(0.0);
-            foreach (var (rate, squeezed, want) in new[] { (0.6, 0.0, 0.4), (0.8, 0.4, 0.7), (1.0, 0.4, 0.7 * 0.25 + 0.1), (1.0 - 5.6e-16, 0.4, (0.7 * 0.25 + 0.1) * 0.25 + 0.1), (1.0, 0.0, 0.0) })
+            foreach (var (rate, squeezed, want) in new[] { (0.6, 0.0, 0.4), (0.8, 0.4, 0.7), (1.0, 0.4, 0.7 * 0.25 + 0.1), (1.0 - 5.6e-16, 0.4, (0.7 * 0.25 + 0.1) * 0.25 + 0.1), (1.0 - 5.6e-16, 0.0, 0.0), (0.6, 0.0, 0.4), (1.0, 0.0, 0.0) })
             {
                 w.GovAvgCouponPerYear = default; w.FiscalFundingRatio = new Share(rate);   // 利払いを 0 に置く＝外国の割合が月の中で動かない
                 Fiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: squeezed);
