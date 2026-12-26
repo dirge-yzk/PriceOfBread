@@ -82,7 +82,7 @@ public static partial class Instruments
                 gate = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
             }
             double order = want * afford * gate, ration = mk.LastRation.Value, got = order * ration;
-            double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : got;
+            double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : System.Math.Min(wantPeace, got);   // (2323) 消耗品もエンジンと同じく必要の量まで（GotQty は買えた量のまま）
             wantTot += wantPeace; fillTot += contrib;
             int ni = System.Array.FindIndex(ArmsNamed, n => n.Id == gid);
             if (ni < 0) { otherWant += wantPeace; otherFill += contrib; continue; }

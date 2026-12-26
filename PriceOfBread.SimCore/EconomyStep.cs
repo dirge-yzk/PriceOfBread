@@ -526,15 +526,15 @@ public static class EconomyStep
     // ArmsFillContribution〔履歴 EconomyStep.cs#48〕
 
     /// <summary>
-    /// 消耗品（摩耗率1.0）または武器庫なし＝納入 got そのもの（フロー）。〔履歴 EconomyStep.cs#49〕
+    /// 財ごとの寄与＝必要 want のうち満ちた量。消耗品（摩耗率1.0）または武器庫なし＝その月の納入 got を必要の量まで（余りは他の財の不足を埋めない・(2323)）。〔履歴 EconomyStep.cs#49〕
     /// </summary>
-    private static double ArmsFillContribution(Region region, Coefficients coef, int[] goods, int b, double want, double got, double rate, double scalePeace, double milMul, Dictionary<int, double>? stock, bool opening)
+    internal static double ArmsFillContribution(Region region, Coefficients coef, int[] goods, int b, double want, double got, double rate, double scalePeace, double milMul, Dictionary<int, double>? stock, bool opening)
     {
         int gid = goods[b];
         double wear = stock is null ? 1.0
             : ReferenceEquals(goods, coef.MilitaryGoods) ? (b < coef.MilitaryWearRatesPerMonth.Length ? coef.MilitaryWearRatesPerMonth[b] : 1.0)
             : coef.ArmsWearRatePerMonth.Value;
-        if (stock is null || !(wear < 1.0)) return got;
+        if (stock is null || !(wear < 1.0)) return Math.Min(want, got);   // 必要×満ちた割合（値域 0〜1）。買う量と払いは切らない
         double target = BaseArmsTarget(scalePeace, rate, wear, milMul);
         double a = ArmsHeld(stock, gid, target, opening);
         double warWear = wear * (1.0 + coef.ArmsWarWearScale * Math.Max(0, region.MilitaryWarMultLast - 1.0));
@@ -1905,7 +1905,7 @@ public static class EconomyStep
                     revenue[gi] += pay;
                     region.StateSpent[(int)TreasuryCat.Army] += pay;
                 }
-                // baseStock=false では got そのもの＝フロー）〔履歴 EconomyStep.cs#307〕
+                // 消耗品の寄与は必要の量まで（ArmsFillContribution）〔履歴 EconomyStep.cs#307〕
                 equipGot += ArmsFillContribution(region, coef, coef.MilitaryGoods, b, want, got, milRates[b], region.MilitaryScalePeace, mul, region.ArmsStock, opening);
             }
             region.MilitaryEquipFill = EquipFill(equipWant, equipGot);

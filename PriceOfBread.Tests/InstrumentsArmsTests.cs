@@ -82,7 +82,7 @@ public class InstrumentsArmsTests
 
     private static void Near(double e, double a) => Assert.True(Math.Abs(e - a) <= 1e-6 * Math.Max(1.0, Math.Abs(e)), $"期待 {e}・実 {a}");   // 列は有効数字 10 桁で書かれる
 
-    // (2297) 軌道に依る前提の直し：消耗品（弾薬・馬）の寄与は買った量なので、戦時の行が平時の行と同じになるのは〈買える額が平時の必要に足りない〉国だけ。
+    // (2297) 軌道に依る前提の直し：消耗品（弾薬・馬）の寄与は買った量（(2323) から必要の量まで）なので、戦時の行が平時の行と同じになるのは〈買える額が平時の必要に足りない〉国だけ。
     // その前提は基線の軌道で 3 国ともたまたま成り立っていた。戦時の行の額を平時の必要の額で切り、どの軌道でも同じ量を買う盤にする（Assert と許しは元のまま）。
     private static double PeaceCost(Region cap, Coefficients c)
     {
@@ -129,6 +129,34 @@ public class InstrumentsArmsTests
                 pairs++;
             }
             Assert.True(pairs >= 3, $"調べた国が少ない {pairs}");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(2323) G7：弾薬と馬を必要の 3 倍買えた盤で、計器の寄与も必要まで（FillContribShare 1）、GotQty は買えた量のまま、寄与の和÷必要の和がエンジンの充足と合う。</summary>
+    [Fact]
+    public void A4_余った弾薬と馬は計器でも必要まで数える()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_arms_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("armsfill_s");
+        try
+        {
+            var sim = new MultiNationSim(Configs(), Seed, _ => new UtilityAgent());
+            sim.DiplomacyFrozen = true;
+            Instruments.Phase(sim, Seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, Seed, "warm");
+            sim.StepQuarter();
+            var w = sim.Nations[0].World; var cap = w.Regions[0];
+            ConsumableFillByNeedTests.Arm(cap, w.Coef, war: 3.0, supply: 1000.0, held: 0.3);
+            EconomyStep.Run(cap, w.Coef, 1.0, w.Bank, w);
+            Instruments.Quarter(sim, Seed, 100);
+            Instruments.Close(sim);
+            var af = Read(dir, "armsfill");
+            var r = af.R.Single(x => x[af.I("quarter")] == "q100" && x[af.I("nation")] == Instruments.NameOf(w));
+            Near(3.0 * ConsumableFillByNeedTests.S * 0.8, af.D(r, "ammoGotQty"));   // 前提：3 倍買えた・列は買えた量のまま
+            Near(3.0 * ConsumableFillByNeedTests.S * 0.1, af.D(r, "horseGotQty"));
+            Near(1.0, af.D(r, "ammoFillContribShare")); Near(1.0, af.D(r, "horseFillContribShare"));
+            Near(ConsumableFillByNeedTests.HandFill(cap, 3.0), af.D(r, "fillContribQtyTotal") / af.D(r, "wantQtyTotal"));
+            Near(af.D(r, "engineEquipFillShare"), af.D(r, "fillContribQtyTotal") / af.D(r, "wantQtyTotal"));
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
