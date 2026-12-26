@@ -1,0 +1,7 @@
+rc=1 sec=848 head=c5e782646aaa3b81b1710c5f16d7c2dc95eb7ef0 files=30
+種 1 {'open': 308, 'emp': 363, 'reg': 551, 'hun': 84, 'ry': 4155, 'cls': 4701, 'nat': 784, 'ship': 784, 'hol': 0, 'close': 1} 数でない値 0
+種 2 {'open': 308, 'emp': 366, 'reg': 540, 'hun': 81, 'ry': 4119, 'cls': 4758, 'nat': 793, 'ship': 793, 'hol': 0, 'close': 1} 数でない値 0
+種 3 {'open': 308, 'emp': 353, 'reg': 568, 'hun': 84, 'ry': 4193, 'cls': 4589, 'nat': 742, 'ship': 742, 'hol': 1, 'close': 1} 数でない値 0
+種 4 {'open': 308, 'emp': 363, 'reg': 543, 'hun': 84, 'ry': 4127, 'cls': 4719, 'nat': 783, 'ship': 783, 'hol': 0, 'close': 1} 数でない値 0
+種 5 {'open': 308, 'emp': 356, 'reg': 564, 'hun': 84, 'ry': 4211, 'cls': 4628, 'nat': 758, 'ship': 758, 'hol': 0, 'close': 1} 数でない値 0
+3.7G	ins
