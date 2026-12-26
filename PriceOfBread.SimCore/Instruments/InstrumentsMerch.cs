@@ -168,8 +168,9 @@ public static partial class Instruments
     /// 率×人数）と新の規則（率×人数×a·N÷(W＋a·N)・a＝貯蓄/人・N＝資本家の人数＋その席の人数・W＝資本家の貯蓄＋資本家の民間の席×P）を当てた昇る人数の和（千人）。
     /// 席の値打ちは (1817) c243cw からエンジンの Meritocracy.CapitalistSeatWorth を読む（定義を 1 つにする）。順の移りは数えない（全ての席を移す前の盤面で当てる）。
     /// </summary>
-    internal static string RmAnchorTail(Region r, Coefficients c)
+    internal static string RmAnchorTail(World w, Region r)
     {
+        var c = w.Coef; EconomyStep.NextFood food = default;
         double total = 0, sav = 0, cK = 0, cSav = 0, oK = 0, oSav = 0;
         foreach (var p in r.Pops)
         {
@@ -181,7 +182,13 @@ public static partial class Instruments
         double open = oK > MerchEps ? oSav / oK : avg;
         double f = c.FallAnchorReform;
         double Anchor(double mean, Pop p) => f <= 0 ? mean
-            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value - System.Math.Max(0, System.Math.Min(p.Debt.Value, p.Savings.Value)), p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
+            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value - Back(p), p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
+        double Back(Pop p)   // この後の清算の頭で返す荷の代金（翌月の食の分を残す）
+        {
+            if (!(p.Debt.Value > 0)) return 0;
+            if (!food.Known) food = EconomyStep.NextFoodOf(r, w);
+            return p.BillBack(food.Of(r, r.Pops.IndexOf(p)));
+        }
         Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
         double capK = cap?.Size ?? 0;
         bool hasCap = cap is not null && capK > MerchEps;
@@ -248,7 +255,7 @@ public static partial class Instruments
             buf.Rows.Add(string.Join("\t", I(w.Year), nation, r.Name, r.Tier.ToString(), F(m.PopK), F(m.MerchantK), F(m.ArtisanK), F(m.WorkerK), B(m.MerchantEmpty), B(m.ArtisanEmpty),
                 F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive), B(m.LockBOpen), B(m.LockBOpen && m.ArtisanEmpty),
                 F(m.MerchEarnedPerCap), F(m.WorkerIncomePerCap), F(m.EmptyMerchantEarned), F(m.MerchantDebt), F(premium)));
-            buf.Tails.Add(RmAnchorTail(r, w.Coef));   // (1662) c198rm
+            buf.Tails.Add(RmAnchorTail(w, r));   // (1662) c198rm
         }
     }
 

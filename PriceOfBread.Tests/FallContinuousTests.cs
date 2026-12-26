@@ -118,7 +118,7 @@ public class FallContinuousTests
         Place(r, r.InvestorPopIndex, x, c);
         var cap = r.Pops[r.InvestorPopIndex];
         string[] head = Instruments.RmAnchorHeader.TrimStart('\t').Split('\t');
-        string[] cell = Instruments.RmAnchorTail(r, c).Split('\t');
+        string[] cell = Instruments.RmAnchorTail(sim.World, r).Split('\t');
         Assert.Equal(head.Length, cell.Length);
         double Col(string name) => double.Parse(cell[System.Array.IndexOf(head, name)], System.Globalization.CultureInfo.InvariantCulture);
         double depth = (UpLine - x) / UpLine, f = c.FallAnchorReform;

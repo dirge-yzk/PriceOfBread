@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2237) c343mb 商人の輸入の荷の代金は全額を手形で払い、次の清算の頭で返す。返した代金はその月の稼ぎから引き、職の選びは清算まで済んだ先月の手取りを読む（事前登録 measurements/m2237_20261224_prereg_mn.txt の門 G1〜G11。G1〜G7 は前の形 c343mb から）。
 /// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈最初の荷の代金＝10〉。期待は手の数（紙の台本 scripts/instruments/c343mb/paper_mb.py・c346mn/paper_mn.py と同じ式）で、エンジンの関数から作らない。
+/// 返す額は翌月の食の代金を残した分だけ（門 F1〜F4）。棚に食を置かない盤（Shelf を呼ばない G の門）は食の代金 0＝貯蓄の全部から返す。
 /// 清算は Market.Step・社会移動は Meritocracy.Step を通す。食べる・荷を売るは試験が貯蓄を動かす（G7 だけは食の買いも EconomyStep.Run を通す）。</summary>
 [Collection("Instruments")]
 public class MerchantBillTests
@@ -25,6 +26,7 @@ public class MerchantBillTests
         private readonly Good _g;
         private readonly double _wp;
         private const double BaseLoad = 5;
+        private double _bread;   // 棚の主食の値段（0＝棚は空）
 
         public Board(bool costs = false)
         {
@@ -46,6 +48,14 @@ public class MerchantBillTests
             Set(0, 0);
         }
 
+        /// <summary>棚に主食を余るほど置き、商人の翌月の食の代金を <paramref name="food"/> 単位にする：代金＝主食 5 財の必要の和 1.1×人数×値段×小売の取り分 1.04。</summary>
+        public Board Shelf(double food)
+        {
+            Buyer.StateMonopolyMargins = null; BuyerWorld.Coef.MerchantMargin = 0.04; BuyerWorld.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+            _bread = food * Unit / (1.1 * 1.04 * Mer.Size);
+            return this;
+        }
+
         public double S => Mer.Savings.Value / Unit;
         public double D => Mer.Debt.Value / Unit;
         public void Set(double s, double d) { Mer.SetSavings(s * Unit); Mer.Debt = new MoneyStock(d * Unit); }
@@ -63,6 +73,7 @@ public class MerchantBillTests
                 g.Price = ReferenceEquals(r, Seller) ? 0.5 * _wp : ReferenceEquals(r, Buyer) ? 2.0 * _wp : _wp;
                 if (ReferenceEquals(r, Seller)) { g.Stock = BaseLoad * load / 10 + 10; g.TargetStock = 10; g.LastProduced = 1e6; }
                 if (ReferenceEquals(r, Buyer)) { g.TargetStock = 50; g.LastDemand = 1e5; }
+                if (_bread > 0 && ReferenceEquals(r, Buyer)) foreach (var fg in r.Goods) if (fg.Nutrition > 0) { var m = r.Markets[fg.Id]; m.Price = _bread; m.Stock = m.TargetStock = 1e9; }
             }
             double net0 = (Mer.Savings - Mer.Debt).Value;
             Sim.Market.Step(Sim.Nations, Sim.Coef, firstClearingOfQuarter: true);
@@ -91,7 +102,7 @@ public class MerchantBillTests
 
     // ---------------- G2
     [Fact]
-    public void G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない()
+    public void G2_棚が空の州で返し残した商人は返した額だけ次の荷を買い借りは膨らまない()
     {
         var b = new Board();
         b.Set(4, 10);
@@ -111,15 +122,60 @@ public class MerchantBillTests
         Is(10, b.Clear(10), "荷の代金"); Is(0, b.S, "貯蓄"); Is(10, b.D, "借り");
     }
 
+    // ---------------- F1〜F4（翌月の食の代金を残して返す・次の荷の枠は食の分を残さなければ返せた額）
+    /// <summary>返す額＝min(借り, max(0, 貯蓄−食))・返し残した月の荷の枠＝返す前の min(借り, 貯蓄)・返し切れば欲しいだけ（100）。
+    /// 突然変異：食を引かない・2 度引く・枠を返した額に戻す・枠を返した後の貯蓄で読む→赤。</summary>
+    [Theory]
+    [InlineData(10, 3, 60, 7, 10)]
+    [InlineData(2, 3, 60, 0, 2)]      // 返せない月も荷は止まらない
+    [InlineData(62, 3, 60, 59, 60)]   // 食の分だけ返し残す
+    [InlineData(80, 3, 60, 60, 100)]  // 返し切る
+    [InlineData(0, 3, 60, 0, 0)]
+    [InlineData(10, 0, 60, 10, 10)]   // 棚が空＝食の代金 0
+    public void F1_商人は翌月の食の代金を残して返し_次の荷は返す前に払えた額まで買う(double savings, double food, double debt, double back, double load)
+    {
+        var b = new Board(); if (food > 0) b.Shelf(food);
+        b.Set(savings, debt); b.Mer.EarnedPerMonth = new MoneyPerMonth(0);
+        double loans = b.BuyerWorld.Bank!.HouseholdLoans.Value;
+        Is(load, b.Clear(100), "新しい荷の代金", 1e-4);
+        Is(savings - back, b.S, "返した後の貯蓄"); Is(debt - back + load, b.D, "借り＝残り＋新しい荷", 1e-4);
+        Is(-back, b.Mer.EarnedPerMonth.Value / b.Unit, "稼ぎから引く額＝返した額");
+        Is(b.D - debt, (b.BuyerWorld.Bank!.HouseholdLoans.Value - loans) / b.Unit, "家計の与信の増え＝借りの増え");
+    }
+
+    /// <summary>荷の借りを継いだ人も、自分の人数の分の食の代金を残して返す（商人の 2 倍の人数＝代金 6）。</summary>
+    [Fact]
+    public void F2_荷の借りを継いだ人も自分の食の代金を残して返す()
+    {
+        var b = new Board().Shelf(3);
+        var w = b.Buyer.Pops[b.Buyer.MeritFromIndex]; w.Size = 2 * b.Mer.Size;
+        w.SetSavings(8 * b.Unit); w.Debt = new MoneyStock(5 * b.Unit); w.EarnedPerMonth = new MoneyPerMonth(9 * b.Unit);
+        b.Clear(0);
+        Is(7, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 8−6＝2 を返した労働者"); Is(3, w.Debt.Value / b.Unit, "残った借り"); Is(6, w.Savings.Value / b.Unit, "残った貯蓄＝食の代金");
+    }
+
+    /// <summary>36 か月・元手 5・食の必要 3＝食の代金 3（紙の台本 D:/PoB_work/spare_1205/root1226_merchhunger_work/impl/paper_food.py）。食の分まで返す形（棚が空の盤の数）は、大損の盤 0.838・荷 390、赤字の盤 0.051・荷 66.9。
+    /// 2 行目は形の限界を数で固定する：稼ぎが食の代金に届かない商人は、足りない分を荷の借りで持ち越し続け、借りが積む（終わらせる仕組みは無い）。</summary>
+    [Theory]
+    [InlineData(1.4, 0.3, 0.99537, 390.0, 40.0, 17)]
+    [InlineData(0.6, 0.6, 0.51931, 66.875, 61.835, 35)]
+    public void F3_大きな荷で損をした月の次も食べられ荷は止まらない(double sell, double sellBig, double fill, double load, double debtMax, int left)
+    {
+        var want = Enumerable.Repeat(10.0, 36).ToArray(); if (sellBig != sell) want[4] = 40;
+        var mult = Enumerable.Repeat(sell, 36).ToArray(); mult[5] = sellBig;
+        var r = Months(want, mult, shelf: true);
+        Assert.Equal(0, r.Stopped); Is(fill, r.Fill, "36 か月の食の充足", 1e-3); Is(load, r.Load, "荷の計", 0.05); Is(debtMax, r.DebtMax, "借りの山", 0.05); Assert.Equal(left, r.Left);
+    }
+
     // ---------------- G3
     /// <summary>月の順＝食べる（min(必要, 貯蓄)）→先月の荷を売る（×倍率）＋0.5→清算（頭で返し、枠の内で買う）。元手 5。Left＝返しても借りが残った月の数。</summary>
-    private static (double Fill, int Stopped, double Load, double DebtMax, int Left) Months(double[] want, double[] mult, double need = 3)
+    private static (double Fill, int Stopped, double Load, double DebtMax, int Left) Months(double[] want, double[] mult, double need = 3, bool shelf = false)
     {
-        var b = new Board(); b.Set(5, 0);
+        var b = new Board(); if (shelf) b.Shelf(need); b.Set(5, 0);
         double prev = 0, ate = 0, load = 0, top = 0; int stopped = 0, left = 0;
         for (int i = 0; i < want.Length; i++)
         {
-            ate += b.Eat(need); b.Add(prev * mult[i] + 0.5); if (b.D - Math.Max(0, b.S) > Near) left++;
+            ate += b.Eat(need); b.Add(prev * mult[i] + 0.5); if (b.D - Math.Max(0, b.S - (shelf ? need : 0)) > Near) left++;
             prev = b.Clear(want[i]); load += prev; if (prev < 1e-9) stopped++;
             top = Math.Max(top, b.D);
         }
@@ -298,7 +354,7 @@ public class MerchantBillTests
         // 末尾の 14 列（資本家と昇りの写し）：借りと貯蓄が同じだけ乗っても、乗せない盤と同じ数
         var (w0, r0) = Society(_ => { });
         var (w1, r1) = Society(x => { for (int i = 0; i < x.Pops.Count; i++) { x.Pops[i].SetSavings(170 + 100 * (i + 1)); x.Pops[i].Debt = new MoneyStock(100 * (i + 1)); } });
-        string[] a = Instruments.RmAnchorTail(r0, w0.Coef).Split('\t'), z = Instruments.RmAnchorTail(r1, w1.Coef).Split('\t');
+        string[] a = Instruments.RmAnchorTail(w0, r0).Split('\t'), z = Instruments.RmAnchorTail(w1, r1).Split('\t');
         Assert.Equal(14, a.Length); Assert.Equal(a, z);
         Is(17, double.Parse(z[3], System.Globalization.CultureInfo.InvariantCulture), "平民の平均", 1e-9); Is(17, double.Parse(z[5], System.Globalization.CultureInfo.InvariantCulture), "資本家の 1 人の純資産", 1e-9);
     }
@@ -338,16 +394,18 @@ public class MerchantBillTests
         b.Clear(0); Is(6, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 3 を返した労働者"); Is(0, w.Debt.Value / b.Unit, "借り");
     }
 
-    /// <summary>次の清算の頭で返す額＝min(借り, 貯蓄)。清算の頭は貯蓄を超えて引けないので、切りを外す変異は清算の盤では見えない＝値そのものを手の数で見張る。</summary>
+    /// <summary>次の清算の頭で返す額＝min(借り, max(0, 貯蓄−翌月の食の代金))・返し残した時の次の荷の枠＝min(借り, 貯蓄)。清算の頭は貯蓄を超えて引けないので、切りを外す変異は清算の盤では見えない＝値そのものを手の数で見張る。</summary>
     [Theory]
-    [InlineData(80, 60, 60)]
-    [InlineData(20, 60, 20)]
-    [InlineData(-5, 60, 0)]
-    [InlineData(20, 0, 0)]
-    public void G8_この後返す額は借りと貯蓄の小さい方(double savings, double debt, double due)
+    [InlineData(80, 3, 60, 60, 60)]
+    [InlineData(20, 3, 60, 17, 20)]
+    [InlineData(20, 0, 60, 20, 20)]
+    [InlineData(2, 3, 60, 0, 2)]
+    [InlineData(-5, 3, 60, 0, 0)]
+    [InlineData(20, 3, 0, 0, 0)]
+    public void G8_この後返す額は食の代金を残した貯蓄と借りの小さい方(double savings, double food, double debt, double back, double room)
     {
         var p = new Pop { Size = 10, Savings = new MoneyStock(savings), Debt = new MoneyStock(debt) };
-        Assert.Equal(due, p.BillDue);
+        Assert.Equal(back, p.BillBack(food)); Assert.Equal(room, p.BillDue);
     }
 
     [Fact]
@@ -407,18 +465,21 @@ public class MerchantBillTests
     [Fact]
     public void G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない()
     {
-        double Stay(double e, double sav, double debt)
+        double Stay(double e, double sav, double debt, double food = 0)
         {
             var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
             var c = w.Coef; var off = new RatePerQuarter(0);
             c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
             c.PettyEntryRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            r.StateMonopolyMargins = null; c.MerchantMargin = 0.04; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+            foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = food / (1.1 * 1.04 * 10); r.Markets[g.Id].Stock = food > 0 ? 1e9 : 0; r.Markets[g.Id].LastProduced = 0; }   // 資本家 10 人の翌月の食の代金＝food
             Meritocracy.Step(w, c);
             return r.Pops[r.InvestorPopIndex].Size;
         }
         double plain = Stay(100, 20, 0), billed = Stay(160, 80, 60), gross = Stay(160, 20, 0);
         Assert.True(plain < 10 && Math.Abs(plain - gross) > 1e-6, $"前提が崩れた：資本家の転落が稼ぎで変わらない（{plain}・{gross}）");
         Is(plain, billed, "資本家の残り（手取り 100・純資産 20 は同じ）", 1e-9);
+        Is(Stay(130, 20, 0), Stay(160, 80, 60, food: 50), "食の代金 50 を残すと返すのは 30＝手取り 130（純資産 20 は同じ）", 1e-9);
     }
 
     [Fact]
