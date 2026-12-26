@@ -229,4 +229,40 @@ public class CearnTradeColumnsTests
         }
         finally { Done(dir); }
     }
+
+    /// <summary>(2325) c363sm 右端の 3 列（noMerchantClearings・noMerchantFrameSpentClearings・noMerchantDebtOverHalfClearings）の名と値の対応。
+    /// 商人が 0 人で住民の居る州で、枠と他の住民の借りを替えた 3 回の清算を計器の口へ渡し、書き出しの行を列の名で引く。
+    /// 期待は試験が置いた額から手で作る：清算 3 回＝3・うち払いが枠の 98% 以上＝2（1 回目は払い＝枠・2 回目は払い＝枠の 1/4・3 回目は払い＝枠）・借りが州の貯蓄の半分を超えた＝1（3 回目だけ 0.75 倍）。3 つの数は互いに違う＝列を入れ替えても 3 つ目を 0 にしても赤。
+    /// 突然変異＝InstrumentsCearn.cs の書き出しで NoMerchSpent と NoMerchDebt を入れ替える／NoMerchDebt を 0 で書く。</summary>
+    [Fact]
+    public void 商人の居ない州の清算の右端3列は名の通りの値を書く()
+    {
+        string dir = NewDir(); Instruments.Configure(dir, "*");
+        try
+        {
+            var sim = Two();
+            var w = sim.Nations[0].World; Instruments.Begin(w);
+            var r = w.Regions.First(x => x.MerchantPopIndex >= 0 && x.Pops.Count(p => p.Size > 1e-12) >= 3);
+            var m = r.Pops[r.MerchantPopIndex]; m.Size = 0; m.Debt = new MoneyStock(0); m.SetSavings(0);
+            var live = r.Pops.Where(p => p.Size > 1e-12).ToList();
+            foreach (var p in r.Pops) { p.Debt = new MoneyStock(0); p.SetSavings(p.Size > 1e-12 ? 100 : 0); }
+            double sav = 100.0 * live.Count;   // 州の貯蓄の和（試験が置いた値）
+            var a = Instruments.CearnAccOf(r)!; a.Clear();
+            Instruments.CearnImportHeadInto(a, r, 10); a.ImpPaidClr = 10;      // 1 回目：借り 0・払い＝枠（使い切り）
+            Instruments.CearnImportHeadInto(a, r, 20); a.ImpPaidClr = 5;       // 2 回目：借り 0・払い＝枠の 1/4
+            live[0].Debt = new MoneyStock(0.75 * sav);
+            Instruments.CearnImportHeadInto(a, r, 30); a.ImpPaidClr = 30;      // 3 回目：他の住民の借り＝州の貯蓄の 0.75 倍（半分超）・払い＝枠
+            Instruments.CearnImportFoldInto(a);
+            string nation = Instruments.NameOf(w);
+            Instruments.Quarter(sim, 7UL, 0);
+            Instruments.Close(sim);
+            var lines = System.IO.File.ReadAllLines(System.IO.Directory.GetFiles(dir, "cearn_s*").Single());
+            var h = lines[0].Split('\t'); int Ix(string n) { int k = Array.IndexOf(h, n); Assert.True(k >= 0, "列が無い " + n); return k; }
+            var row = lines.Skip(1).Select(l => l.Split('\t')).Single(c => c[2] == nation && c[3] == r.Name);
+            Assert.Equal("3", row[Ix("noMerchantClearings")]);
+            Assert.Equal("2", row[Ix("noMerchantFrameSpentClearings")]);
+            Assert.Equal("1", row[Ix("noMerchantDebtOverHalfClearings")]);
+        }
+        finally { Done(dir); }
+    }
 }
