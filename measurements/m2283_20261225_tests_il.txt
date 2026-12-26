@@ -1,0 +1,25 @@
+(2283) c355il 前半の試験の記録（合わせた木＋計器の試験 1 本・全試験は後半）
+緑：InlandPortTests 5・InlandPortInstrumentTests 1・GeographyCoverageTests 13・TransitTests 7・PathGraphTests 5・LandGraphFixTests 21・PathGraphBuildEdgesIdentityTests 1・PlaceAdditionTests 9・DiscoveryScoreTests 40・PortRewireTests 2・PortByLandTests 9・NewMapCarryOverTests 10・TradeT1Tests 7・NationalConsciousnessRemovedTests 4・PoliticsStepFusionTests 2・InstrumentHookClosureTests 96（最後まで回った・スキップ 1 は元から）・画面の MapLabelTests 2。
+取り直した写し（結果の後の取り直し・★(749) 軌道の件数の写し・合流が合わせた木で取り直す）：WriterRatchetTests の 3 行。取り直しの後は 68 本緑。
+ 建設：見た生産者 6,965→6,076（−12.8%・予言 6,300〜7,700 の外）
+ 請求：見た生産者 2,337→2,037（−12.8%・予言 2,100〜2,600 の外）
+ 外交：覇権の判定の国×国 13,817,820→22,627,810（+63.8%・予言〈ほかの行は許しの内〉の外）。この線は外交の処理に 0 行。数えるのは同盟の候補が居る月の国×国で、前の線でも 13,210,925〜26,351,356 の間を動いた行＝軌道が分かれた分〔推〕。単価 0.0047 µs で全長でも 0.1 秒の桁。
+動かなかった写し：NationalConsciousnessRemovedTests の兵の数・PoliticsStepFusionTests（〈動く〉の予言は外れ＝main の値のまま緑）。
+陸の辺 1086・同じ格子の組 3 は予言どおり。
+件数の下限を持つ TradeT1Tests（12 四半期の盤・線／着手前）：成約のある行 6,285／5,883（下限 1,000）・門の評価 9,619／10,099（1,000）・退きの成約 2,281／2,098（100）・越境の退き 1,233／1,214（100）。
+地図の陸脚の 1 行（GameViewModel.Map.cs）を見る試験は無い＝ビルドが通った事だけ。画面は未確認。
+
+後半：全試験（split_suite.sh・SKIPINS=1・POB_PAR=4〔ほかの線の全試験と重なり、割り当ての余りが 0.8 GB まで落ちたので同時の本数を絞った〕・木 625f7dc40・作業フォルダ D:/PoB_work/c355il_suite）
+ --list-tests 5,090（Tests 4,599＋Tests.Ui 491）＝trx の数・FullLength 6 緑・スキップ 5（元から）・savetest と leakhunt は通る。
+ 赤 1 本：ConservationTests.人の居ない層にお金と借りが残らない（種 1789・40 四半期の世界を回し、人の居ない層に残るお金の種類を名簿と突き合わせる）。
+  名簿に無い種類＝清のマレーの職人の稼ぎ（6 件）と先月の稼ぎ（7 件）、マレー王国のマレーの資本家の貯蓄（1 件・0.477）と払い（1 件）。
+ 赤の原因の調べ（使い捨ての木 D:/PoB_work/wt_c355il_dx・試験と同じ走りを種 1789 と 1〜19 の 20 種で・試験の Assert と名簿は変えていない・台本と生は D:/PoB_work/c355il_work/dx*）
+  | 種類 | 着手前（ac37c6212）で出た種 | この線で出た種 |
+  | どれか 1 つでも | 14/20 | 12/20 |
+  | 職人の稼ぎ・先月の稼ぎ | 14 | 12 |
+  | 職人の貯蓄 | 9 | 7 |
+  | 資本家の貯蓄・払い | 4 | 3 |
+  種 1789 は、着手前では 0 件・この線では 4 種類。世界の合計の番人（人口・お金・借り）の破れは、どちらの木も 20 種で 0。
+  ＝赤の種類は全て着手前の世界にも在る弱さで、着手前の木は種 1789 で出なかっただけ。この線は、人の居ない層へ払う所に 0 行。
+  根の側の場所〔推・ソースの読み〕：EconomyStep.PayOwnerRent（:632）が、持ち主の層に人が居るかを見ずに地代と赤字を入れる＝起票 0 の 328（資本家の稼ぎ）と同じ型の、職人の側。
+ 区分：(b) 世界を回す試験で、原因がこの線の機構でない物＝直さず止めた。名簿へ行を足して緑にする事もしていない。

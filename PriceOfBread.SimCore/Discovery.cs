@@ -748,7 +748,7 @@ public static class Discovery
             double horse = ti < c.TerrainHorseCost.Length ? c.TerrainHorseCost[ti] : 1.0;
             double rail = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
             double m0 = water ? (r.Terrain == Terrain.WaterMajor ? c.TerrainWaterMajorCost : c.TerrainWaterMinorCost) : horse;
-            double horseMoney = horseUnit * m0 * r.PortLandKm;
+            double horseMoney = horseUnit * m0 * r.PortHaulKm;   // 港の無い国は、清算が運ぶ外国の港までの距離
             if (!(horseMoney > 0)) continue;
             double k = (water || !(horse > 0) ? f : f * rail / horse) + capital / horseMoney;
             pot += p; sum += p * k;

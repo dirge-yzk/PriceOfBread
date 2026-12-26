@@ -227,7 +227,7 @@
  {"name": "北九州", "lat": 33.88, "lon": 130.88, "kind": "state", "hydro": 500, "arable": 439.7},
  {"name": "北京", "lat": 39.9, "lon": 116.4, "kind": "state", "hydro": 300, "arable": 3004.3},
  {"name": "北部サン=ドマング", "lat": 19.8, "lon": -72.2, "kind": "colony", "rule": [0.7, 0.25, 0.0, 0.05], "culture": "クレオール", "religion": "カトリック", "hydro": 100, "arable": 1438.6},
- {"name": "南アフリカ", "lat": -33.92, "lon": 18.42, "kind": "target", "culture": "コサ", "religion": "土着信仰", "hydro": 300, "arable": 1792.5},
+ {"name": "南アフリカ", "lat": -29.0, "lon": 24.0, "kind": "target", "culture": "コサ", "religion": "土着信仰", "hydro": 300, "arable": 1792.5},
  {"name": "南京", "lat": 32.06, "lon": 118.8, "kind": "state", "terrain": "water_major", "hydro": 1000, "arable": 7575.9},
  {"name": "南部サン=ドマング", "lat": 18.2, "lon": -73.7, "kind": "colony", "rule": [0.7, 0.25, 0.0, 0.05], "culture": "クレオール", "religion": "カトリック", "hydro": 100, "arable": 316.1},
  {"name": "台北", "lat": 25.03, "lon": 121.57, "kind": "state", "hydro": 1000, "arable": 462.8},

@@ -47,7 +47,7 @@ public class PlaceAdditionTests
     /// <summary>基線で種が捨てられる 3 件（海路用マスクに島が無い）。マスクの焼き直し（App --bakemask）は UI の側＝この回は直さない。直ったらこの名簿を空にする。</summary>
     private static readonly string[] KnownDropped = ["ウィンドワード諸島", "小アンティル", "琉球"];
     /// <summary>基線で同じ格子に乗る組（先着の種が当たりを取る）。新しい場所はこの組を増やさない。</summary>
-    private static readonly string[][] KnownCollisions = [["ケープタウン", "南アフリカ"], ["コンゴ", "ボマ"], ["ハーグ", "ロッテルダム"], ["中核ベンガル", "内陸ベンガル"]];
+    private static readonly string[][] KnownCollisions = [["コンゴ", "ボマ"], ["ハーグ", "ロッテルダム"], ["中核ベンガル", "内陸ベンガル"]];
 
     [Fact]
     public void 種が捨てられる場所は既知の名簿だけ_新しい場所は必ず島に乗る()
@@ -57,7 +57,7 @@ public class PlaceAdditionTests
     }
 
     [Fact]
-    public void 同じ格子に乗る種の組は既知の4組だけ()
+    public void 同じ格子に乗る種の組は既知の3組だけ()
     {
         var by = new Dictionary<(double, double), List<string>>();
         foreach (var p in Places.All.OrderBy(p => p.Name, StringComparer.Ordinal))

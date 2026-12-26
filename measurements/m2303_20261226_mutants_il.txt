@@ -1,0 +1,38 @@
+(2303) c359il 突然変異の表（台本 scripts/instruments/c355il/mut_il.py・使い捨ての木 D:/PoB_work/wt_c359il_mut・壊した形 8 つは全て赤・対照は緑）
+前の線の表（m2283_20261225_mutants_il.txt）と、赤の名も件数も 9 行とも同じ。予言との差も同じ 1 つ：mu3 は予言の 3 本に加えて 2 本（遠ければ借りない・機関車の必要性）も赤。
+木 c5ff9405585ab0b4ab3457ed701e994f3f8fc419・着手前 1ab697a4c3f3833099e78e8200d9709981c11fd9
+突然変異	回した試験	予言の赤	見た赤	件数の行
+mu0 対照（字を変えない）	InlandPort GeographyCoverageTests TransitTests	無し	0：無し	テストの合計数: 26 成功: 26
+mu1 近さを比べない	InlandPort	遠ければ借りない	1：外国の港が海の向こうの自国の港より遠ければ借りない	テストの合計数: 6 成功: 5 失敗: 1
+mu2 交戦中も借りる	InlandPort	交戦中は借りない	1：港の持ち主と交戦中は借りずに自国の港へ退く	テストの合計数: 6 成功: 5 失敗: 1
+mu3 自国の港を先に読む	InlandPort	クイアバ・交戦中・計器	5：港の持ち主と交戦中は借りずに自国の港へ退く｜自国の港へ陸で届かない州は近い外国の港を借りる｜外国の港が海の向こうの自国の港より遠ければ借りない｜港の無い国の機関車の必要性は外国の港までの距離を読む｜計器の使う港と減衰は清算の選んだ港の物	テストの合計数: 6 成功: 1 失敗: 5
+mu4 減衰を自国の港で測る	InlandPort	クイアバ	1：自国の港へ陸で届かない州は近い外国の港を借りる	テストの合計数: 6 成功: 5 失敗: 1
+mu5 機関車の費用が自国の港だけを読む（旧の形）	InlandPort	機関車の必要性	1：港の無い国の機関車の必要性は外国の港までの距離を読む	テストの合計数: 6 成功: 5 失敗: 1
+mu6 計器が自国の港を書く（旧の形）	InlandPort	計器	1：計器の使う港と減衰は清算の選んだ港の物	テストの合計数: 6 成功: 5 失敗: 1
+mu7 中央メキシコの座標と札を旧へ戻す	GeographyCoverageTests	全ての地点・中央メキシコ	2：海岸の植民地は港で内陸の植民地は港でない(name: "中央メキシコ", port: True)｜全ての地点の座標が陸塊テーブルと食い違わない	テストの合計数: 13 成功: 11 失敗: 2
+mu8 着手前の SimCore（何もしない実装・Region の読み口だけ残す）	InlandPort GeographyCoverageTests TransitTests	クイアバ・交戦中・2 州だけ・機関車・計器／座標 4 件／候補 1 本	10：海岸の植民地は港で内陸の植民地は港でない(name: "中央メキシコ", port: True)｜海岸の植民地は港で内陸の植民地は港でない(name: "ヌエバ・エスパーニャ銀地帯", port: True)｜海岸の植民地は港で内陸の植民地は港でない(name: "ヌエバ・グラナダ", port: True)｜全ての地点の座標が陸塊テーブルと食い違わない｜港州ゼロ国18カ国の全州に外国港トランジット候補が配線される｜港の持ち主と交戦中は借りずに自国の港へ退く｜自国の港へ陸で届かない州は近い外国の港を借りる｜開幕の世界で外国の港を借りる州は名指しの2州だけ｜港の無い国の機関車の必要性は外国の港までの距離を読む｜計器の使う港と減衰は清算の選んだ港の物	テストの合計数: 26 成功: 16 失敗: 10
+
+赤の文
+mu1  Assert.Equal() Failure: Strings differ Expected: "" Actual:   "ポルト" ↑ (pos 0)
+mu2  Assert.Equal() Failure: Strings differ Expected: "" Actual:   "ブラジル" ↑ (pos 0)
+mu3  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ブラジル" Actual:   "リヴォルノ"
+mu3  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ブラジル" Actual:   "リヴォルノ"
+mu3  Assert.Equal() Failure: Strings differ Expected: "" Actual:   "カリャリ" ↑ (pos 0)
+mu3  内陸国の機関車の必要性が 0 スタック トレース: at PriceOfBread.Tests.InlandPortTests.港の無い国の機関車の必要性は外国の港までの距離を読む() in D:\PoB_work\wt_c359il_mut\PriceOfBread.Tests\InlandPortTests.cs:line 113 at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, Ob
+mu3  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ジェノヴァ" Actual:   "カリャリ"
+mu4  Assert.InRange() Failure: Value not in range Range:  (0.98999999999999999 - 1.01) Actual: 0.59655595496618041 スタック トレース:
+mu5  内陸国の機関車の必要性が 0 スタック トレース: at PriceOfBread.Tests.InlandPortTests.港の無い国の機関車の必要性は外国の港までの距離を読む() in D:\PoB_work\wt_c359il_mut\PriceOfBread.Tests\InlandPortTests.cs:line 113 at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, Ob
+mu6  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ジェノヴァ" Actual:   "カリャリ"
+mu7  Assert.Equal() Failure: Values differ Expected: True Actual:   False スタック トレース:
+mu7  Assert.Equal() Failure: Collections differ ↓ (pos 0) Expected: string[]     ["内陸ベンガル"] Actual:   List<string> ["中央メキシコ", "内陸ベンガル"]
+mu8  Assert.Equal() Failure: Values differ Expected: True Actual:   False スタック トレース:
+mu8  Assert.Equal() Failure: Values differ Expected: True Actual:   False スタック トレース:
+mu8  Assert.Equal() Failure: Values differ Expected: True Actual:   False スタック トレース:
+mu8  Assert.Equal() Failure: Collections differ ↓ (pos 0) Expected: string[]     ["内陸ベンガル"] Actual:   List<string> ["カナダ", "ヌエバ・エスパーニャ銀地帯", "ヌエバ・グラナダ", "中央メキシコ", "内陸ベンガル", ···]
+mu8  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ジェノヴァ" Actual:   ""
+mu8  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ブラジル" Actual:   ""
+mu8  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ブラジル" Actual:   ""
+mu8  Assert.Equal() Failure: Collections differ ↓ (pos 0) Expected: ["トリノ→ジェノヴァ", "ノヴァーラ→ジェノヴァ"] Actual:   []
+mu8  内陸国の機関車の必要性が 0 スタック トレース: at PriceOfBread.Tests.InlandPortTests.港の無い国の機関車の必要性は外国の港までの距離を読む() in D:\PoB_work\wt_c359il_mut\PriceOfBread.Tests\InlandPortTests.cs:line 113 at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, Ob
+mu8  Assert.Equal() Failure: Strings differ ↓ (pos 0) Expected: "ジェノヴァ" Actual:   "カリャリ"
+木の後始末 変更 0
