@@ -1,0 +1,20 @@
+(2312) c361s3 前半で回した試験（木 199a15563・Release・手元）
+1 回目（枝を載せた木＋足した試験の最初の形）：99 本・緑 97・赤 2＝覇権の判定の件数の写し（予言した取り直し）と、足した試験の前提（開幕のロシアに艦が無い＝艦を盤に直に置く形へ。Assert は同じ）
+2 回目：NavalAttritionOrderTests・WriterRatchetTests の 72 本・緑 72
+クラスごとの成功の数（1 回目。2 回目で上書きした 2 クラスは 2 回目）：
+[t1]
+      1 失敗 NavalAttritionOrderTests
+      1 失敗 WriterRatchetTests
+      5 成功 ClearingQuarterFreezeTests
+     11 成功 EpidemicByUrbanContactTests
+      2 成功 EpidemicSourceYearsTests
+      3 成功 EpidemicTransmissionOrderTests
+      4 成功 NationalConsciousnessRemovedTests
+      3 成功 NavalAttritionOrderTests
+      2 成功 PoliticsStepFusionTests
+     67 成功 WriterRatchetTests
+[t2]
+      4 成功 NavalAttritionOrderTests
+     68 成功 WriterRatchetTests
+取り直した写し：WriterRatchetTests の〈外交：覇権の判定の国×国〉17,085,684→15,014,692（-12.1%・予言 11〜27 百万の内）。ほかの行は許しの内＝表を動かさない
+NationalConsciousnessRemovedTests の戦時の徴兵の値 209.53645733829225 は動かない（予言 ±0.01% の内）。PoliticsStepFusionTests も動かない（予言どおり）

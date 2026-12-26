@@ -84,3 +84,12 @@
  前半で回す試験：ClearingQuarterFreezeTests・NavalAttritionOrderTests・EpidemicSourceYearsTests・EpidemicTransmissionOrderTests・EpidemicByUrbanContactTests・WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests。全試験は後半。
  予言した赤・見た赤のまま合流へ出さない。
  入れない物：緯度帯の天候の余分な 1 回（最初の四半期の末にも回る・StepWeatherBands）・疫病の強さと係数・海戦と戦死の式・計器の列。
+
+[5] 追記（前半の単体の後・2026-12-26・世界の成績表の走りは 0 本。門・線・予言の字は変えていない）
+ 字の衝突は予言どおり Diplomacy.cs と MultiNationSim.cs の 2 ファイル。SimCore の足した行と消した行は、清算の 2 行に main の SmoothTradeValues() が残る事のほか、枝と同じ字。
+ 単体の門 G1〜G4 は緑。突然変異 m1〜m8 は全て赤・対照 m0 は 25 本緑で、予言した門が赤になった（m2312_20261226_mutants_s3.txt）。何もしない実装 m8 は 10 本の赤（G1 が 4・G2 が 2・G4 が 4）。m7（敵の居ない国も沈める）は枝の試験では緑で、この線が足した 1 本だけが赤にした。
+ 足した試験の最初の形は前提で落ちた（この盤の開幕のロシアに艦が無い）。艦を盤に直に置く形へ直した。Assert は同じ。
+ 取り直した写し：覇権の判定の件数 17,085,684→15,014,692（−12.1%・予言の内）。計算量の表のほかの行・徴兵の値・政治の刻みの写しは動かない（m2312_20261226_tests_s3.txt）。
+ 行の数（呼び出しの行を鍵に出す表のずれ）：Diplomacy.cs +12・MultiNationSim.cs は 96 行から +1・653 行から +2・InternationalMarket.cs +1・Simulation.cs −1・BilateralMarket.cs と Instruments.cs は 0。
+ 一掃の名簿：132 行・消した行 0・理由は m2312_20261226_purge_s3.txt。飛び火の年の欄 _lastEpiYear（名簿 377）は、四半期の頭かどうかから導いて消せる見込み〔推測〕だが、書き直さない決まりなので疫病の線へ残す。
+ 使い捨ての写し D:/PoB_work/c361s3_mut は消した。
