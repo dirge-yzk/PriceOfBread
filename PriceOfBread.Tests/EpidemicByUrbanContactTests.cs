@@ -235,11 +235,14 @@ public class EpidemicByUrbanContactTests
             var p = Board3(w, new[] { 10.0, 30.0, 60.0 });
             p[2].Pops.First(q => !q.IsUrban).Size += total0 - w.Regions.Sum(r => Sums(r).pop);   // 総人口を保つ（人口保存の不変条件）
             var c = w.Coef; c.EpidemicIntraCountrySpread = 0; c.EpidemicChance = 1e6; c.EpidemicSeverity = new Share(0.95);   // (1935) c273ff ㊴：0.9→0.95（食の混ざりの軌道で前提〈1 割以上減る〉が 0.0997＝盤面の余白を広げる・検査は同じ）・衛生は実衛生財だけ（(667) 工業化度の代理を混ぜない）＝死は大きく取る
-            var before = p.Select(r => Sums(r).urban).ToArray();
+            // 当たった州は、農村から人の入る工場労働者を除いた都市の人で見分ける：民間の建設の望みが工場の儲けと見込みから決まる世界では、この盤（農民が都市の何百倍も居る州）で町の人手が足りず、
+            // 同じ月に農民が工場労働者へ移り、死んだ分を埋める（都市の人口の減りが 14% → 3% に見えた）。閾値と主張は変えない。
+            static double Town(Region r) => r.Pops.Where((q, i) => q.IsUrban && i != r.MeritFromIndex).Sum(q => q.Size);
+            var before = p.Select(Town).ToArray();
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
             Assert.True(w.EpidemicActiveYears > 0, "前提：発生した");
             int best = 0; double bestDrop = 0;
-            for (int i = 0; i < 3; i++) { double drop = 1.0 - Sums(p[i]).urban / before[i]; if (drop > bestDrop) { bestDrop = drop; best = i; } }
+            for (int i = 0; i < 3; i++) { double drop = 1.0 - Town(p[i]) / before[i]; if (drop > bestDrop) { bestDrop = drop; best = i; } }
             Assert.True(bestDrop > 0.1, $"前提：当たった州は 1 割以上減る（{bestDrop}）");
             hit.Add(best);
         }

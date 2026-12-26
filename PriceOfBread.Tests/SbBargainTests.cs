@@ -222,6 +222,8 @@ public class SbBargainTests
         int lp = -1, op = -1;
         foreach (var p in r.Producers) if (p.BuysLabor && !p.IsRgo) { lp = p.LaborPopIndex; op = p.OwnerPopIndex; break; }
         Assert.True(lp >= 0 && op >= 0 && lp != op);
+        // 前提を明示：2 つの層の大人の男女の割合は同じ。男子の普通選挙の票は男の人数なので、男の多い層（町へ出た工場労働者）は女にも票が付くと票の割合が下がる（0.507→0.5）＝段の効きでなく男女の偏りの分。
+        r.Pops[lp].SetAdultFemaleShare(0.5); r.Pops[op].SetAdultFemaleShare(0.5);
         foreach (double mil in new[] { 0.0, 0.3, 0.8 })
         {
             r.Pops[lp].Militancy = mil; r.Pops[lp].UnemploymentRate = new Share(0);

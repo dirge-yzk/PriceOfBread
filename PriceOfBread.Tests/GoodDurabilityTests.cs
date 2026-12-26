@@ -172,6 +172,7 @@ public class GoodDurabilityTests
             const double big = 1e12;   // 今月の余り（在庫の桁）に比べて桁違いに大きい持ち越しを置く＝残る割合だけがほぼそのまま見える
             r.ConstructionCarryover = new double[r.Markets.Length];
             foreach (int g in gids) r.ConstructionCarryover[g] = big;
+            foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 3;   // 先月の儲け＝民間の建てたい額の元（空の盤面には先月の売上が無く、建設の決済＝持ち越しが減る所を通らない）
             EconomyStep.Run(r, c, 1.0, w.Bank, w);
             foreach (int g in gids)
             {
