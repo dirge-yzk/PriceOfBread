@@ -1,0 +1,7 @@
+rc=1 sec=1008 head=251dc64bb9cb7b88b313ded4eaeb7b0e6bbfed49 files=70
+種 1 {'nyr': 9881, 'ncl': 11531, 'bill': 165, 'wrk': 5020, 'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2196, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 2 {'nyr': 9561, 'ncl': 11128, 'bill': 165, 'wrk': 5047, 'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2196, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 3 {'nyr': 9770, 'ncl': 11375, 'bill': 165, 'wrk': 5019, 'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2196, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+種 4 {'nyr': 9245, 'ncl': 10770, 'bill': 154, 'wrk': 5029, 'cls': 1807, 'size': 1339, 'good': 708, 'trade': 2196, 'nat': 103, 'lack': 120, 'merch': 834, 'mgo': 154, 'age': 1488, 'fis': 124, 'close': 1} 数でない値 0
+種 5 {'nyr': 9625, 'ncl': 11219, 'bill': 165, 'wrk': 5000, 'cls': 1950, 'size': 1430, 'good': 760, 'trade': 2196, 'nat': 110, 'lack': 135, 'merch': 900, 'mgo': 165, 'age': 1620, 'fis': 135, 'close': 1} 数でない値 0
+3.9G	ins
