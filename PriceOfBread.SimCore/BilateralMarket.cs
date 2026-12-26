@@ -396,7 +396,7 @@ public sealed partial class InternationalMarket
         return n;
     }
 
-    private void StepBilateral(IReadOnlyList<Simulation> nations, Coefficients c, bool firstClearingOfQuarter)
+    private void StepBilateral(IReadOnlyList<Simulation> nations, Coefficients c, int clearingQuarter, bool firstClearingOfQuarter)
     {
         int gc = _price.Length, nn = nations.Count;
         if (nn == 0) return;
@@ -478,7 +478,7 @@ public sealed partial class InternationalMarket
                     break;
                 }
                 if (lat == 0 && lon == 0) linked = false;
-                if (linked && Climate.PortFrozen(lat, lon, W.Quarter - 1)) { linked = false; r.LastPortFrozen = true; }
+                if (linked && Climate.PortFrozen(lat, lon, clearingQuarter % Calendar.QuartersPerYear)) { linked = false; r.LastPortFrozen = true; }
                 else r.LastPortFrozen = false;
                 double portBonus = c.PortCapToThroughput * r.PortCapacity;
                 double inlandRail = railToPort;
@@ -785,7 +785,7 @@ public sealed partial class InternationalMarket
         uint idleQ = 0; uint[] idleKey = sc.IdleKey, idleGoodKey = sc.IdleGoodKey;
         if (idleN > 0)
         {
-            idleQ = (uint)(nations[0].World.Year * Calendar.QuartersPerYear + nations[0].World.Quarter - 1);
+            idleQ = (uint)clearingQuarter;
             idleKey = ClearScratch.Fit(ref sc.IdleKey, tc);
             for (int t0 = 0; t0 < tc; t0++) idleKey[t0] = IdleNameKey(tr[t0].r.Name);
             idleGoodKey = ClearScratch.Fit(ref sc.IdleGoodKey, gc);
