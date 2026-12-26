@@ -1,3 +1,4 @@
+# (2301) 採った後に既定を基線 m2301 へ直した（NGB＝ng2301_20261226:m2301M・RMD＝measurements/m2301_20261226〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2301/base_ins・S11 の基準の生は D:/PoB_work/keep_2301/a11・S11 の表の名簿は measurements/m2301_20261226/s11_tables.txt＝127）。どちらも同じ木 4f072ff95＝次の回は RMD を渡さなくてよい。財の番号は 122 個に詰まった＝財は名で合わせる。
 # (2301) 合流（波358・検診の回）の読み手（m2296/read_m2296.sh の写し・M は m2296 の既定・S11 は基準の生 D:/PoB_work/keep_2281/a11 と RMD measurements/m2281_20261225）。段の並びは変えない。線の門は m2297/read_dep.py と m2298/read_openmind.py を手で回す。
 # (2296) 採った後に既定を基線 m2296 へ直した（NGB＝ng2296_20261226:m2296M・M の基準の生は D:/PoB_work/keep_2296/base_ins・木 146908a0d）。S11 はこの回も回していない＝種 11〜20 の基準の生は D:/PoB_work/keep_2281/a11・RMD は種の起点 11 の時だけ measurements/m2281_20261225（readS11）のまま。
 # (2296) 合流（波357）の読み手（m2286/read_m2286.sh の写し・この回の M は m2286 の既定で回す＝RMD は渡さない）。変えた所：前の線の段 se_gate を CHECKUP=1 の並びへ移した。挙動の線の段は無い（ep・bg の門は単体だけ）＝M で先に読む物は read_ship.py・empty_read.py・c356bg/chain_bg.py を手で回す。S11 は回さない回。
@@ -229,8 +230,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2296_20261226:m2296M}
-if [ "$SB" = 11 ]; then RMD=${RMD:-measurements/m2281_20261225}; else RMD=${RMD:-measurements/m2296_20261226}; fi   # (2286) S11 は m2281 の物のまま
+NGB=${NGB:-ng2301_20261226:m2301M}
+RMD=${RMD:-measurements/m2301_20261226}   # (2301) M と S11 は同じ木 4f072ff95
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

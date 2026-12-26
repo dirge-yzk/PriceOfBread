@@ -2,7 +2,7 @@
 # python -I -X utf8 extra_depopm.py <基準の生>:<起点> <腕の生>:<起点> …
 import sys,collections,statistics as st
 from concurrent.futures import ProcessPoolExecutor
-G=('石灰石','珪砂','粘土','原油','石炭','鉄鉱石','硫黄','缶詰'); Y=(1850,1890,1913,1949)
+G=('石灰石','珪砂','粘土','原油','石炭','鉄鉱石','硫黄'); Y=(1850,1890,1913,1950)   # nationgood_s は 10 年ごとと 1913 年だけ
 def tab(p,w):
     with open(p,encoding='utf-8-sig') as f:
         h=f.readline().rstrip('\n').split('\t'); ix=[h.index(c) for c in w]
