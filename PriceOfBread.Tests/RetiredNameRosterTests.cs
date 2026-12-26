@@ -142,6 +142,7 @@ public class RetiredNameRosterTests
         ("DeletedLt2233", new Regex(@"\b(SellerReach|IsolationExportFactor)\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150（作者 12-23「似たようなものが他にもあれば消す。」）・名簿 492 の一部と 184・(2233) c345lt：自国の関税の 2 乗が自国の売りの届きを成約ごとに減らす因子を消した。輸入の着値・税収・報復は残る"),
         ("DeletedPc2259", new Regex(@"\b(PowerCenter|CenterFold|CenterClose)\b", RegexOptions.Compiled), "2026-12-25", "名簿 475・台帳 A134・A067・(2259) c350pc（〈AI の推奨・確認待ち〉）：本体の読み手が無い権力の中心の影の計器（純関数 PowerCenter・計器 CenterFold と表 center_s）を消した。作り直し（王権と議会）は ver2.0 の後"),
         ("DeletedPm2280", new Regex(@"\bUniversalConscriptionFactor\b", RegexOptions.Compiled), "2026-12-25", "起票 5-9・名簿 B125・B199・(2280) c354pm（〈AI の推奨・確認待ち〉）：画面の兵の目標だけが読んでいた皆兵の 2.5 倍の係数を、画面が本体の口 Military.SeatsTotal を読む形にして係数ごと消した"),
+        ("DeletedPu2305", new Regex(@"\b(FoodOutputAnchorProduction|IndCapitalOutputYears)\b", RegexOptions.Compiled), "2026-12-26", "(2305) c359pu 名簿 158・170（作者 12-06「固定倍率は全て消す予定」）：既定 1.0 で掛けるだけだった食の採れ高の錨の混ぜと工業化度の資本の年数（κ）を係数ごと消した。式は 1.0 倍を外しただけ"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

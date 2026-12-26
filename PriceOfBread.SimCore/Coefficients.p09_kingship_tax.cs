@@ -5,7 +5,6 @@ namespace PriceOfBread.SimCore;
 public sealed partial class Coefficients
 {
     // === スカフォールド ===
-    public double FoodOutputAnchorProduction = 1.0;   // 扶養力の食料産出アンカーを消費ベースから生産ベースへ寄せる割合（0＝現行と厳密一致）
 
     // === 政治資本 ===
     // ==== 税・支出・軍事費の段 ====

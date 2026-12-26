@@ -2229,7 +2229,7 @@ public class InstrumentsTests
     }
 
     /// <summary>
-    /// (301) 合流・反証役 i1〔v〕中#2：資本産出比 κ（<c>IndCapitalOutputYears</c>）の<b>配線</b>の番人。決済で州の工業化度の累積
+    /// (301) 合流・反証役 i1〔v〕中#2：資本産出比（1 年・(2305) で係数は消した）の<b>配線</b>の番人。決済で州の工業化度の累積
     /// （旧は欄 累計の欄・(2184) で消した＝今は州の <c>Industrialization</c> の増えから月の減価を戻して読む）に足す量が〈建った束（<c>cons_s</c> の <c>builtUnitsPerMonth</c>×月数＝計器の別の積算器）
     /// × 1 束の工業化度 <c>PrivateIndPerConstruction</c>（四半期の初めと終わりの州の値）〉に閉じることを州×四半期で確かめる。1 束の工業化度は月ごとに州の所得で動く＝
     /// 四半期の初めと終わりの小さい方の半分〜大きい方の 2 倍の括りで見る（建った束が 1e-3 を超える州×四半期だけ）。決済の側を旧の <c>IndPerConstruction</c>（0.01）に戻すと、1 束の工業化度が 0.01 から 4 倍以上離れた州で括りの外へ出る
@@ -2243,7 +2243,6 @@ public class InstrumentsTests
         {
             var sim = Make();
             var coef0 = sim.Nations[0].World.Coef;
-            Assert.True(coef0.IndCapitalOutputYears > 0, "前提：κ>0（既定 1.0）＝この番人は ON の経路を見る");
             var picked = new[] { "イギリス", "フランス" };
             var start = new Dictionary<(string, string), (double Cum, double Ipc, int Q)>();   // (941) Q＝その値を書いた四半期（州が国の一覧から外れて戻った行は累積が複数の四半期にまたがる＝数えない）
             var rows = new List<(string Nation, string Region, int Q, double Cum0, double Ipc0, double Cum1, double Ipc1)>();

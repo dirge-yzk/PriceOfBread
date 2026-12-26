@@ -2053,7 +2053,7 @@ public sealed class Simulation
         // 人2補完(1c)：輸入依存国（英）の保護＝生産ブレンドは**上方向専用**（max）。輸入で食う国の capacity を産出不足が直に削らない
         //（輸入の分子算入は B-高1 で実装済み＝上の foodRatioProduction が FoodAnchorNetImport で加算。ここは max で「農業拡大は天井を押し上げ・輸入国は従来の消費アンカー」）。
         double foodRatioRaw = Math.Max(foodRatioConsumption,
-            foodRatioConsumption + c.FoodOutputAnchorProduction * (World.FoodRatioProductionSmoothed - foodRatioConsumption));   // FoodOutputAnchorProduction=0で消費ベースに厳密一致
+            foodRatioConsumption + (World.FoodRatioProductionSmoothed - foodRatioConsumption));   // (2305) 係数 FoodOutputAnchorProduction（1.0）は消した
         double foodAnchor = baseline * Math.Max(0.3, foodRatioRaw);          // 実食料産出アンカー（下限0.3＝崩壊防止・baseline側と同水準）。生産ベースでは baseline×(実産出/必要)＝扶養人口
         double capacityBaseline = baseline + c.CapacityFromFoodOutput * (foodAnchor - baseline);
         // landAnchor = Σ耕地/(1−都市化率)＝耕地は農村人口容量の単位（ArableLand=初期農民×余裕の定義）・都市民は農村の食料基盤の上に乗る。〔履歴 Simulation.cs#281〕
