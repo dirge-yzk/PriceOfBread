@@ -108,7 +108,7 @@ public class FactorySignalTests
     [InlineData(1.0, 0.4)]
     public void 工場の無い国は最良の見込み1つで信号が立つ(double fill, double slots)
     {
-        var (w, r, p) = Board(new F(slots, 0, 0)); w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; r.ProductivityBonus = 1;
+        var (w, r, p) = Board(new F(slots, 0, 0)); w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; Assert.Equal(1.0, r.ProductivityBonus);   // 前提：州の生産性の倍は 1（手の数に入れない）
         var f = r.Producers.Single(x => FactoryEquipment.Eligible(x) && !x.Bankrupt); f.LastRevenue = f.LastCost = 0; f.EffFill = 0; f.LastInputFill = fill;
         foreach (var i in f.Inputs) if (i.GoodId != Catalog.BuildingId && i.GoodId != Catalog.MachineryId) r.Markets[i.GoodId].Price = 1;
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), labor = f.Inputs.Single(i => i.GoodId == Catalog.LaborId).QtyPerOutput;

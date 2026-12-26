@@ -1,0 +1,23 @@
+記録 (2320) c362pu（波362・恒等・一掃の名簿 433 と注と試験の小物 3 つ）  事前登録 m2320_20261227_prereg_pu.txt
+木 ea584b021（項目 1〜4 の後）・出発 origin/main a1755b6f5・作業フォルダ D:/PoB_work/c362pu_work（試し）・D:/PoB_work/c362pu_suite（フルスイート）
+
+作ったもの
+  項目 1（e609dfb23）NationBrief.cs:90 の load ＝ (州＋植民地)÷25。工業化度の項と Clamp01 を外した。試験 1 本（NationBriefTests.国選びの重荷は州と植民地の数に比例し工業化度を読まず切らない・米 5・日 8・露 28・清 26・英 32 を手の数で）。RetiredNameRosterTests の許可の行（Industrialization・NationBrief.cs・1）を消した（消す名を読む行）。
+  項目 2（9ced2915e）Invariants.cs StockOwners の要約の〈だけ〉の注。呼ぶ順を現物で確かめた：Simulation.MonthSettle の MintGold（1916 行）→SellDemonetizedReserves・MintGold の売りの枝→SellReserve→Model.cs:596 ReceiveCargo（荷を商人の物として混ぜる）が、CheckInvariants（1951 行）より前。違いは無く、注の字だけを直した。
+  項目 3（9ac4643e4）TransportInstrumentTests の経路の行の国名の試験：移した年と翌年の行の国名は英か仏のどちらか・移した年の翌年に仏の名の行が在る（移した州ごと）。
+    行の年の見出し：行の年 L の行は、実測で L−1 年の成約を含む（ダブリンの移した年 1784 の行 62 本は全て英・1785 は英 43＋仏 61・1786 以後は仏）。移した年の翌年の行に旧い持ち主と新しい持ち主の行が混ざる。期待は手で書いた。
+  項目 4（ea584b021）RevoltIgnitionTests.幽霊の国の根…：対照の盤の 1 歩＝0.025×0.02÷(1＋人口×SecessionHoldPerPop)×1÷(1＋減衰×km÷1 万)を手で出し、相対 1e-6 で比べる（km は試験の中の大円の式）。一発で緑。
+
+札の表（項目 1 の門）：measurements/m2320_20261227_terms_433.tsv。おすすめ 7 国の load と ease の前後・札は 7 国とも動かない（予言どおり）。load 前→後：米 0.224→0.200・蘭 0.344→0.320・普 0.236→0.200・日 0.320→0.320・英 1→1.28・露 1→1.12・清 1→1.04。ease の並び（米・日・普・蘭・英・露・清）も同じ。
+  world.json で工業化度が 0 でない国は 7（仏 0.25・英 1.4・米 0.2・普 0.3・墺 0.2・蘭 0.2・サルデーニャ 0.1）。州＋植民地が 25 を超える国は英 32・露 28・西 33・清 26（おすすめの外の西は札なし）。
+
+突然変異
+  M1 工業化度の項を戻す（切り無し）→新しい試験 赤。M2 切り（Clamp01）だけを戻す→新しい試験 赤。
+  M3 成約の行の国名を最初に見た名で固定（InstrumentsTransport.TradeDeal・試しの上だけ）→既存の y＞移した年＋1 の断定が先に赤（ダブリン 1786 が英）。新しい断定だけを見るため、その既存の断定を外した写しで同じ固定→赤（移した州 ダブリン の移した年の翌年に仏の名の行が無い）。年を絞った固定（移した年だけ・1785 だけ）は、行の年の見出しが 1 年ずれるため新しい断定を単独では破れなかった（緑・または既存の断定が赤）。
+  M4 Politics.CheckSecession の支配度の歩を 2 倍→新しい断定 赤（盤 9.008e-4・手 4.504e-4）。
+  突然変異は全て戻した（git checkout）。
+
+試験の結果（SKIPINS=1 split_suite.sh・木 ea584b021）：合計 5248（Tests 4738＋Tests.Ui 510）・合格 5243・失敗 0・スキップ 5（基線 5247＋足した 1 本）。--list-tests 5248 と一致・重複 0・欠け 0。FullLength 6 本とも緑（--list-tests 6 と一致）。
+書き換えたテスト：RetiredNameRosterTests.Allowed の 1 行の削除（★(743) 消す名を指す前提の削除）。TransportInstrumentTests・RevoltIgnitionTests は断定の追加だけ（既存の断定は変えない）。
+
+purge（purge_touch.py の 18 行）：433＝消した。4・5（Industrialization・工業化度の読み全般）＝NationBrief.cs の読みは消した・ほかの読み手（Model.cs・EconomyStep.cs など）は挙動の線の持ち物でこの線の外。228（SecessionHoldPerPop）＝NationBrief.cs:59 は差分の近くに在るだけで触っていない（挙動の線）。383・392・396・411・413〜417・421〜423・429・431（Clamp01）＝差分が Clamp01 の 1 つを外したため名で当たっただけで、これらの行の式は触っていない（挙動の線の持ち物）。

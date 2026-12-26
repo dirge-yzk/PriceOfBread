@@ -167,7 +167,6 @@ public class RetiredNameRosterTests
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
         ("Industrialization", "SimCore", "Model.cs", 4),
-        ("Industrialization", "SimCore", "NationBrief.cs", 1),
         ("Industrialization", "SimCore", "NationConfig.cs", 1),
         ("Industrialization", "SimCore", "SelfPlay.cs", 3),
         ("Industrialization", "SimCore", "Simulation.cs", 3),   // (1803) c239sw 大恐慌の廃棄の 3 行を消した（6→3）

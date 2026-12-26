@@ -1034,6 +1034,22 @@ public class RevoltIgnitionTests
         foreach (var p in rC.Pops) p.Militancy = 0;
         Politics.CheckSecession(wC, wC.Coef, 0.0);
         double s = c.DominanceIntegralSpeed.Value, h = (rC.Dominance - 0.5) / s;   // 標的の州に届く引き留め（上の盤 X の標的の州と同じ州・同じ引き留め）
+        // (2320) 対照の盤の 1 歩の大きさを手で出して直に確かめる（上の h は 歩÷s から逆算＝歩の速さが 2 倍でも比が同じで緑のままだった）。
+        //   設計＝支配度の積分の速さは四半期あたり 0.025（引き留めと圧の差が −1 のまま 10 年＝40 四半期で 1→0）。1 歩＝0.025×引き留め。引き留め＝正統性÷(1＋人口×係数)（強制 0＝上乗せ 0）に、首都からの距離の減衰 1÷(1＋減衰×km÷1 万 km) を掛ける。
+        //   km は試験の中の大円の式（エンジンの距離の関数は呼ばない）。州の座標が無い（0,0）なら減衰なし。標的の州は圧 0 で他に不穏な州が無い盤＝割る数は 1。
+        {
+            var rc = Places.Coord(rC.Name);
+            double km = 0.0;
+            if (!(rc.Lat == 0 && rc.Lon == 0))
+            {
+                double toRad = System.Math.PI / 180.0, dLat = (rc.Lat - wC.Latitude) * toRad, dLon = (rc.Lon - wC.Longitude) * toRad;
+                double a = System.Math.Sin(dLat / 2) * System.Math.Sin(dLat / 2) + System.Math.Cos(wC.Latitude * toRad) * System.Math.Cos(rc.Lat * toRad) * System.Math.Sin(dLon / 2) * System.Math.Sin(dLon / 2);
+                km = 6371.0 * 2 * System.Math.Atan2(System.Math.Sqrt(a), System.Math.Sqrt(1 - a));
+            }
+            double holdByHand = 0.02 / (1.0 + wC.TotalPopulation * c.SecessionHoldPerPop) * (1.0 / (1.0 + c.DistanceWarDecay * km / 10000.0));
+            double stepByHand = 0.025 * holdByHand;
+            Assert.True(System.Math.Abs((rC.Dominance - 0.5) - stepByHand) <= 1e-6 * stepByHand, $"対照の盤の支配度の 1 歩が手の計算と違う（盤 {rC.Dominance - 0.5:E9}・手 {stepByHand:E9}・引き留め {holdByHand:E6}）");
+        }
         double pX = h - (rX.Dominance - 0.5) / s, pY = h - (rY.Dominance - 0.5) / s;
         Assert.True(pX > h, $"前提が崩れた：大衆のいる州が離れる向きでない（圧力 {pX:F4}・引き留め {h:F4}）");
         double nX = Politics.RegionCrowd(rX), nY = Politics.RegionCrowd(rY), n0 = c.ColonyPromotionMinPop;

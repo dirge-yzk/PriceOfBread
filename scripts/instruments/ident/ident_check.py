@@ -249,7 +249,58 @@ def row_label(l):   # 行の見出し：先頭の空白を除き数字を # に�
     return (t[:m.start()] if m and m.start() <= 60 else t.split(' ')[0]).strip()   # 区切りの無い行（表の行）は先頭の語だけ＝国名など
 
 
-def cmp_report_sub(title, new, plain, base, rows_ok=()):
+# (2319) 〈照合できた国 N ／ 参照表 M〉の行：Runner/Program.cs が、照合できた国の数が参照表の数と違う時だけ出す。種の組で数が変わるので、
+#   見出しの集合からは外し、基準の生（INSRAW の nation_s）から腕と同じ種だけで数えた数と比べる。国の合わせ方は HistoricalReference.Evaluate（名が同じで 1914 年に居る）。
+MATCHED_RE = re.compile(r'照合できた国\s+(\d+)\s*／\s*参照表\s+(\d+)'.encode('utf-8'))
+REF_CS = 'PriceOfBread.SimCore/HistoricalReference.cs'
+
+
+def ref_table_names(root, commit, tree):   # 基準のコミットの参照表の国名（無ければ測った木の物）。読めなければ None
+    src = _git_bytes(root, ['show', f'{commit}:{REF_CS}']) if commit and root else None
+    if src is None and tree and os.path.isfile(J(tree, REF_CS)): src = open(J(tree, REF_CS), 'rb').read()
+    if src is None: return None
+    s = src.decode('utf-8', 'replace'); i = s.find('public static readonly HistoricalEntry[] Table')
+    names = re.findall(r'^\s*new\("([^"]+)",\s*"[^"]*"', s[i:], re.M) if i >= 0 else []
+    return names or None
+
+
+def count_matched(insraw, seeds, names):   # 基準の生から、種 seeds の内のどれかで 1914 年に居る参照表の国の数。数えられなければ (None, 理由)
+    if not names: return None, '参照表の国名が読めない'
+    want, seen = set(names), set()
+    for sd in sorted(seeds):
+        f = J(insraw, f'nation_s{sd}.tsv')
+        if not os.path.isfile(f): return None, f'基準の生に nation_s{sd}.tsv が無い（圧縮か消した後か）'
+        with open(f, 'rb') as fh:
+            h = fh.readline().rstrip(b'\r\n').split(b'\t')
+            if b'year' not in h or b'nation' not in h: return None, f'nation_s{sd}.tsv に year と nation の列が無い'
+            iy, inn = h.index(b'year'), h.index(b'nation')
+            for l in fh:
+                c = l.split(b'\t', max(iy, inn) + 1)
+                if len(c) > max(iy, inn) and c[iy] == b'1914':
+                    n = c[inn].decode('utf-8', 'replace')
+                    if n in want: seen.add(n)
+    return len(seen), len(want)
+
+
+def cmp_matched(title, newl, matched):   # newl から〈照合できた国〉の行を抜いて基準の生の数と突き合わせる。返す物＝残りの行
+    rows = [l for l in newl if MATCHED_RE.search(l)]
+    rest = [l for l in newl if not MATCHED_RE.search(l)]
+    nb, mb = matched
+    if nb is None:
+        miss(f'{title}：照合できた国の数を基準の生から数えられない（{mb}）'); return rest
+    got = [tuple(int(x) for x in MATCHED_RE.search(l).groups()) for l in rows]
+    if nb == mb:   # 基準の数が参照表と同じ＝行が無いのが正しい
+        if got: fail(f'{title}：基準の生では参照表 {mb} 国が全て居る（行は出ないはず）のに、腕の成績表に〈照合できた国 {got[0][0]} ／ 参照表 {got[0][1]}〉の行が在る')
+        else: ok(f'照合できた国の行が無い（基準の生の数 {nb} ＝ 参照表 {mb}）')
+    elif not got:
+        fail(f'{title}：基準の生では照合できた国 {nb} ／ 参照表 {mb} の行が出るはずなのに、腕の成績表に行が無い')
+    elif len(got) > 1 or got[0] != (nb, mb):
+        fail(f'{title}：照合できた国の行が腕 {got} 対 基準の生から数えた ({nb}, {mb})')
+    else: ok(f'照合できた国 {nb} ／ 参照表 {mb} の行が、基準の生から同じ種で数えた数と一致')
+    return rest
+
+
+def cmp_report_sub(title, new, plain, base, rows_ok=(), matched=None):
     say(f'[{title}] {os.path.basename(new)}（種の数が基準と違う＝行ごとには比べない・基準の成績表と素の成績表に無い行の見出しを探す）')
     if not os.path.exists(new): miss(f'{title}：出力が無い {new}'); return
     if not os.path.exists(base): miss(f'{title}：基準が無い {base}'); return
@@ -262,6 +313,7 @@ def cmp_report_sub(title, new, plain, base, rows_ok=()):
         for d, _ in decls:
             if not tk[d] and d not in known: miss(f'{title}：宣言した見出し〈{d}〉が新しい成績表にも基準にも無い（宣言の字の誤りか）')
         say(f'  △ 宣言された例外（--report-rows-ok）新しい成績表の宣言の行 {sum(len(v) for v in tk.values())} 本を許す')
+    if matched is not None: newl = cmp_matched(title, newl, matched)   # (2319) 呼び手が基準の生の数を渡した時だけ
     extra = [l for l in newl if l.strip() and row_label(l) not in known]
     if extra:
         fail(f'{title}：基準の成績表にも素の成績表にも無い見出しの行 {len(extra)} 本')
@@ -1057,7 +1109,8 @@ def main():
             cmp_report('計器つき 10 種', pb, base('B10INS'), a['report_rows_ok'])
             cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'], a['cost_unit_allow'])
         else:
-            cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'), a['report_rows_ok'])
+            _nm = ref_table_names(root, cfg.get('BASE_COMMIT'), tree)
+            cmp_report_sub(f'計器つき {BN} 種', pb, pa, base('B10INS'), a['report_rows_ok'], matched=count_matched(cfg['INSRAW'], SUBSEEDS, _nm))
             cmp_cost_sub(f'計器つき {BN} 種の .cost', pb + '.cost', base('B10INS') + '.cost', SUBSEEDS, a['cost_allow'])
         cmp_ins(J(W, f'out_{BTAG}', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
                 only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x),

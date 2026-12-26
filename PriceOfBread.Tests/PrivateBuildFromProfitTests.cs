@@ -206,7 +206,7 @@ public class PrivateBuildFromProfitTests
             r.Discovered = w.Discovered; w.Discovered[f.DiscoveryRow] = true; r.HydroPotential = 1.5; foreach (var m in r.Producers.Where(Mill)) m.Output = 0;
             var mill = r.Producers.First(Mill); mill.Output = 140; mill.LastInputFill = 1; Assert.Equal(0.5, r.HydroEta(), 12);
         }
-        Assert.True(FactoryEquipment.Eligible(f) && Discovery.Gate(r, f) == 1.0 && !f.Bankrupt, "見込みの工場の前提"); f.LastInputFill = fill; r.ProductivityBonus = 1.0;
+        Assert.True(FactoryEquipment.Eligible(f) && Discovery.Gate(r, f) == 1.0 && !f.Bankrupt, "見込みの工場の前提"); f.LastInputFill = fill; Assert.Equal(1.0, r.ProductivityBonus);   // 前提：州の生産性の倍は 1（手の数に入れない）
         double labor = f.Inputs.Single(i => i.GoodId == Catalog.LaborId).QtyPerOutput;
         if (before) { f.Scale = 0.3; f.Productivity = unplacedSlots * 7.0 / (labor * r.Pops[f.LaborPopIndex].Size); }
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), price = mc * (1 + 0.5 * pf); Assert.True(mc > 0); r.Markets[f.GoodId].Price = price;

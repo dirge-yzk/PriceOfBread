@@ -1,7 +1,7 @@
 # (2240) ident_check.py の --report-rows-ok（成績表の宣言した見出しの行だけ違ってよい）の自己試験。小さな成績表を台本の中で作る。期待値はここに直書き。
 #   python -X utf8 -I report_rows_selftest.py [--mutant N]   ＝ 0 で緑・1 で赤。--mutant N は ident_check.py の写しに突然変異 N を入れて走らせる（赤になるのが正）
 #   ⑨ 着手前のコミット（OLD_COMMIT）の台本を git show で取り出し、宣言が空のとき出力と判定が同じかを比べる（git が使えない所では飛ばして〈飛ばした〉と出す）。
-import os, sys, subprocess, tempfile, importlib.util
+import os, sys, subprocess, tempfile, importlib.util, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OLD_COMMIT = '3a4c562c9c4dbef527535e71b09cec2981c6b8db'
@@ -22,6 +22,9 @@ MUTANTS = {
         "            while j < len(lines):\n                j += 1"),                          # 塊を終わりまで伸ばす→⑤赤
     5: ("    if len(ra) == len(rb) and ra != rb and nocr(ra) == nocr(rb):", "    if False:"),       # (2241) 改行だけの違いを不一致にする（直す前の形）→⑩a・⑩c 赤
     4: ("        if not ta[d] and not tb[d]:\n            miss(", "        if False:\n            miss("),   # 無い見出しを黙って通す→⑧赤
+    6: ("    elif len(got) > 1 or got[0] != (nb, mb):", "    elif False:"),                                  # (2319) M1 数の比べを外して行が在れば許す→⑪の数違い・M 違いが赤
+    7: ("    for sd in sorted(seeds):\n        f = J(insraw", "    for sd in range(1, 11):\n        f = J(insraw"),   # (2319) M2 基準の種の絞りを外して 10 種で数える→⑪の種 1〜5 が赤
+    8: ("        miss(f'{title}：照合できた国の数を基準の生から数えられない（{mb}）'); return rest", "        return rest"),   # (2319) M3 基準の生が無い時に黙って一致を返す→⑪の未了が赤
 }
 
 
@@ -73,7 +76,7 @@ def main():
     bad = []
     nc = [0]
 
-    def case(name, newtext, rows, want, basetext=None, how='report', plain=None, note=None):
+    def case(name, newtext, rows, want, basetext=None, how='report', plain=None, note=None, matched=None):
         nc[0] += 1
         n = put(d, f'new{nc[0]}', newtext)
         b = put(d, f'base{nc[0]}', basetext if basetext is not None else BASE)
@@ -81,7 +84,7 @@ def main():
             r = run(ic, ic.cmp_report, '試', n, b, rows)
         else:
             pl = put(d, f'plain{nc[0]}', plain if plain is not None else BASE)
-            r = run(ic, ic.cmp_report_sub, '試', n, pl, b, rows)
+            r = run(ic, ic.cmp_report_sub, '試', n, pl, b, rows, matched) if matched is not None else run(ic, ic.cmp_report_sub, '試', n, pl, b, rows)
         got = verdict(r)
         if got != want: bad.append(f'{name}：期待 {want} 実際 {got}\n' + '\n'.join(r[0]))
         if note and not any(note in x for x in r[0]): bad.append(f'{name}：印字に〈{note}〉が無い\n' + '\n'.join(r[0]))
@@ -124,6 +127,36 @@ def main():
     case('⑩a', cr(sub(BASE, '人口: 倍率 1.0', '人口: 倍率 2.5')), ['人口'], '通る', note='改行だけの不一致')
     case('⑩b', cr(sub(sub(BASE, '人口: 倍率 1.0', '人口: 倍率 2.5'), 'エピソード 9.0', 'エピソード 7.0')), ['人口'], '不一致')
     case('⑩c', cr(BASE), ['人口'], '通る', note='違いが無かった')
+    # ⑪ (2319) 〈照合できた国 N ／ 参照表 M〉の行：基準の生（nation_s）から同じ種だけで数えた数と比べる。小さな生を台本の中で作る（参照表は 5 国）
+    names = ['甲', '乙', '丙', '丁', '戊']
+    raw = os.path.join(d, 'raw'); os.makedirs(raw)
+    for sd in range(1, 11):
+        rows = ['quarter\tyear\tnationIndex\tnation\tx', '0\t1783\t0\t戊\t1', '524\t1913\t0\t戊\t1', '524\t1914\t0\t無名\t1']
+        rows += [f'524\t1914\t{i}\t{n}\t1' for i, n in enumerate(names[:4])]   # 戊は 1913 までと種 8 の 1914 だけ
+        if sd == 8: rows.append('524\t1914\t4\t戊\t1')
+        put(raw, f'nation_s{sd}.tsv', '\n'.join(rows) + '\n')
+    cm = lambda lo, hi: ic.count_matched(raw, set(range(lo, hi + 1)), names)
+    if cm(1, 5) != (4, 5) or cm(6, 10) != (5, 5) or cm(1, 10) != (5, 5) or cm(8, 8) != (5, 5) or cm(7, 7) != (4, 5): bad.append(f'⑪：基準の生の数え方が違う {cm(1,5)} {cm(6,10)} {cm(1,10)} {cm(8,8)} {cm(7,7)}')
+    nc[0] += 1
+    if ic.count_matched(raw, {1, 11}, names)[0] is not None or ic.count_matched(raw, {1}, [])[0] is not None: bad.append('⑪：生か参照表が無いのに数えている')
+    fs = os.path.join(d, 'HR.cs'); put(d, 'HR.cs', 'x\npublic static readonly HistoricalEntry[] Table =\n[\n    new("甲", "首都甲", [P]),\n    new("乙", "", [P]),\n];\n')
+    td = os.path.join(d, 'tr'); os.makedirs(os.path.join(td, 'PriceOfBread.SimCore')); shutil.copy(fs, os.path.join(td, ic.REF_CS))
+    if ic.ref_table_names(None, None, td) != ['甲', '乙'] or ic.ref_table_names(None, None, os.path.join(d, 'nowhere')) is not None: bad.append('⑪：参照表の国名の読みが違う')
+    def row(n, m): return f'    ⚠ 照合できた国 {n} ／ 参照表 {m}（差{m - n}カ国は変名・建国・未登録のいずれかで**黙って落ちている**）\n'
+    ins = lambda s, r: sub(s, '人口: 倍率 1.0\n', '人口: 倍率 1.0\n' + r)
+    case('⑪a 数が参照表と同じ→行が無いのが正', BASE, [], '通る', how='sub', matched=cm(6, 10), note='行が無い')
+    case('⑪b 同じなのに行が在る', ins(BASE, row(4, 5)), [], '不一致', how='sub', matched=cm(6, 10))
+    case('⑪c 数が合う行', ins(BASE, row(4, 5)), [], '通る', how='sub', matched=cm(1, 5), note='一致')
+    case('⑪d 数が 1 つ違う', ins(BASE, row(3, 5)), [], '不一致', how='sub', matched=cm(1, 5))
+    case('⑪e 行が無いはずが無い…行が要るのに無い', BASE, [], '不一致', how='sub', matched=cm(1, 5))
+    case('⑪f 参照表の数が違う', ins(BASE, row(4, 6)), [], '不一致', how='sub', matched=cm(1, 5))
+    case('⑪g 基準の生が数えられない→未了', ins(BASE, row(4, 5)), [], '未了', how='sub', matched=(None, '生が無い'))
+    case('⑪h 10 種全部は行が無い', BASE, [], '通る', how='sub', matched=cm(1, 10))
+    case('⑪i 素の成績表に行が在っても、腕は基準の生だけで決まる', BASE, [], '通る', how='sub', plain=ins(BASE, row(4, 5)), matched=cm(6, 10))
+    case('⑪j 行が 2 本', ins(BASE, row(4, 5) + row(4, 5)), [], '不一致', how='sub', matched=cm(1, 5))
+    case('⑪k 行は合うが別の新しい見出しは不一致', ins(sub(BASE, '人口: 倍率 1.0\n', '人口: 倍率 1.0\n新しい見出し: x\n'), row(4, 5)), [], '不一致', how='sub', matched=cm(1, 5))
+    case('⑪l 宣言の見出しと行が合う', ins(sub(BASE, '人口: 倍率 1.0\n', '人口: 倍率 1.0\n新しい見出し: x\n'), row(4, 5)), ['新しい見出し'], '通る', how='sub', matched=cm(1, 5))
+    case('⑪m CRLF でも読める', ins(BASE, row(4, 5)).replace('\n', '\r\n'), [], '通る', how='sub', matched=cm(1, 5))
     # ⑨ 宣言が空→着手前の台本と同じ出力
     old_ok = True
     try:
