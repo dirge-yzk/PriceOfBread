@@ -1,0 +1,6 @@
+# (2292) D1（空の層に残る欄の種類は 0）の突然変異。木 c357ep（SimCore は 339fd21b6 と同じ・EmptyPopBoardTests は D1 の直しの後）・回した試験＝EmptyPopBoardTests の 7 本
+m0 変えない（対照） | 合計 7・緑 7・赤 0
+m1 移す段を止める | 合計 7・緑 6・赤 1
+   赤 EmptyPopBoardTests.D1_空の層に残る欄の種類は0 ： Assert.All() Failure: 3 out of 3 items in the collection did not pass. [0]: Item: Tuple ("LastEarnedPerMonth", Pop { Ages = [···], BondHoldings = 0, ChildLaborRate = 0, ClassId = 0, ClassName = "貴族", ··· }, 127) Error: 2 か月目：空の貴族に LastEarnedPerMonth 127 が残る [1]: Item: Tuple ("EarnedPerMonth", Pop { Ages = [···], BondHoldings = 0, ChildLaborRate = 0, ClassId = 0, ClassName = "貴族", ··· }, 127) Error
+m16 工業の地代だけ移さない | 合計 7・緑 6・赤 1
+   赤 EmptyPopBoardTests.D1_空の層に残る欄の種類は0 ： Assert.All() Failure: 1 out of 1 items in the collection did not pass. [0]: Item: Tuple ("IndustrialRentPerMonth", Pop { Ages = [···], BondHoldings = 0, ChildLaborRate = 0, ClassId = 3, ClassName = "資本家", ··· }, 316.25) Error: 2 か月目：空の資本家に IndustrialRentPerMonth 316.25 が残る

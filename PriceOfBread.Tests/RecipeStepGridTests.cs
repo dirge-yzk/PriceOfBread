@@ -13,7 +13,7 @@ namespace PriceOfBread.Tests;
 /// ⚠突然変異（measurements/m2144_mut_rs.tsv）：μ0 データを今の木へ戻す→R1・R2 赤／μ1 鉄の石炭 0.824→R1・R2 赤／μ2 ガラスの珪砂 0.125→R1・R2 赤／
 ///   μ5 簡易世界の水力の機械だけ 0.302→R1 赤／μ6 名簿からガスを抜く→R3 赤。
 /// (2161) c330r2 線 2 を足した（事前登録 measurements/m2161_20261221_prereg_r2.txt・突然変異 measurements/m2161_mut_r2.tsv：μ1 加工肉の肉 0.6→R1・R2 赤／
-///   μ2 ChilledMeatColdInput 0.15→R1 赤／μ3 簡易世界の魚の缶詰の錫鉱 0.05→R1 赤／μ5 名簿から新聞を抜く→R3 赤）。
+///   μ2 ChilledMeatColdInput 0.15→R1 赤／μ3 簡易世界の魚の缶詰の投入 0.05→R1 赤／μ5 名簿から新聞を抜く→R3 赤）。
 /// (2173) c333r3 線 3〈乗り物・電機〉を入れ、済んだ財の名簿と線の集合の表を消して全ての財を対象にした（事前登録 measurements/m2173_20261222_prereg_r3.txt・突然変異 measurements/m2173_mut_r3.tsv）。</summary>
 public class RecipeStepGridTests
 {

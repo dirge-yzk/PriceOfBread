@@ -1,0 +1,5 @@
+(2296) 線 c357sm の未実行だった突然変異 m2（wantIntent を常に true・使い捨ての木 wt_m2296try）：InstrumentHookClosureTests＝赤 2／合格 94／スキップ 1
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes [4 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing [4 s]
+   選ばない表の積算が溜まっている（入口の閉じが効いていない）：InheritBorns,InheritSinks,InheritRegs
+失敗!   -失敗:     2、合格:    94、スキップ:     1、合計:    97、期間: 3 m 49 s - PriceOfBread.Tests.dll (net10.0)

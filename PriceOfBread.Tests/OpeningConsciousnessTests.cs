@@ -1,0 +1,130 @@
+using System;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>開幕の政治意識：助走は政治を止めるので、助走の終わりに意識と思想の取り分を盤面から置く（置かないと全員が 0 で始まり、四半期 0 の政治資本の上限がどの国でも同じになる）。
+/// 期待値は試験の中で式と係数から作る（Politics の目標の関数は呼ばない）。</summary>
+public class OpeningConsciousnessTests
+{
+    private static MultiNationSim Warm()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new UtilityAgent());
+        foreach (var n in sim.Nations) foreach (var p in n.World.AllPops()) Assert.Equal(0.0, p.Consciousness);   // 前提：構築の値は 0
+        sim.WarmupEconomy(2);
+        return sim;
+    }
+
+    private static double Median(double[] v) { Array.Sort(v); return v[v.Length / 2]; }
+
+    /// <summary>設計の式：識字×受けた教育の中身×都市の倍、に報道の届きを掛ける（便乗は 0）。受けた教育の中身は、本国の州なら開幕の教育の法の値。植民地は現地住民（教育の法なしの 0.1）と本国から来た兵が混ざるので、層の欄の値を読む（2 つの値の間にある事を確かめる）。</summary>
+    private static double Expected(World w, Region r, Pop p)
+    {
+        var c = w.Coef;
+        double school = w.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory ? 1.0 : w.EducationLaw == EducationLaw.Religious ? 0.15 : 0.1;
+        if (r.Tier == RegionTier.Colonial) { Assert.InRange(p.SchoolingConvStock, 0.1 - 1e-9, school + 1e-9); school = p.SchoolingConvStock; }
+        double free = w.Censorship == CensorshipLaw.FreePress ? 1.0 : w.Censorship == CensorshipLaw.Censorship ? 0.6 : 0.0;
+        double reach = c.NewsConsciousnessFloor + (1 - c.NewsConsciousnessFloor) * p.NewsFill;
+        double x = p.Literacy * school * (p.IsUrban ? c.UrbanConsciousnessBoost : 1.0) * (0.75 + 0.5 * free * reach);
+        return Math.Min(1.0, x);
+    }
+
+    [Fact]
+    public void 助走の直後の意識は目標の式の値で_思想の取り分も有る()
+    {
+        var sim = Warm();
+        int n = 0, positive = 0, colonial = 0;
+        foreach (var nation in sim.Nations)
+        {
+            var w = nation.World;
+            Assert.True(w.PoliticsEnabled, "前提：政治の旗は助走の前の値へ戻っている");
+            foreach (var r in w.Regions) foreach (var p in r.Pops)
+            {
+                Assert.Equal(1.0, p.IdeologyShares.Sum(), 9);
+                if (!(p.Size > 0)) continue;   // 人の居ない層は受けた教育の中身を持たない（重み 0＝どこにも数えない）
+                n++; if (r.Tier == RegionTier.Colonial) colonial++;
+                Assert.Equal(Expected(w, r, p), p.Consciousness, 12);
+                if (p.Consciousness > 0) positive++;
+            }
+            Assert.True(double.IsNaN(Ideologies.CultureSplitOf(w, w.Regions[0].Culture)), "文化の分断の表は使い終わったら消える");
+        }
+        Assert.True(positive > n / 2 && colonial > 50, $"対照：意識が正の層が半分より多い（{positive}/{n}）・植民地の層も見た（{colonial}）");
+    }
+
+    /// <summary>政治資本の上限＝重み×（正統性＋支持）から、設計の式で支持の分だけを取り出す。正統性は四半期 0 の押し切りで大きく動くので、上限そのものの差では思想の有無が読めない。</summary>
+    private static double SupportPart(World w, double legitimacyAtHead) => w.PoliticalCapitalMax / (w.Coef.MandateWeight * w.Coef.MandateSpendRate) - legitimacyAtHead;
+
+    [Fact]
+    public void 四半期0の政治資本の上限は国の思想から出て国ごとに違い_支持の分は次の四半期に近い()
+    {
+        var sim = Warm();
+        var worlds = sim.Nations.Select(x => x.World).ToArray();
+        double[] Head() => worlds.Select(w => w.Legitimacy).ToArray();
+        var l0 = Head();
+        sim.StepQuarter();
+        var cap0 = worlds.Select(w => w.PoliticalCapitalMax).ToArray();
+        var s0 = worlds.Select((w, i) => SupportPart(w, l0[i])).ToArray();
+        var l1 = Head();
+        sim.StepQuarter();
+        var s1 = worlds.Select((w, i) => SupportPart(w, l1[i])).ToArray();
+        int distinct = cap0.Select(v => Math.Round(v, 6)).Distinct().Count();
+        Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
+        double gap = Median(s0.Zip(s1, (a, b) => Math.Abs(a - b)).ToArray());
+        double spread = s1.Max() - s1.Min();
+        Assert.True(gap < 0.02 * spread, $"四半期 0 と 1 の支持の差の中央 {gap}・国の間の幅 {spread}");
+    }
+
+    /// <summary>設計の式：重み×（正統性＋支持）。支持＝思想の取り分を〈人数×意識〉の重みで平均し、今の政体の座標との近さ（-1〜2）を 0〜1 へ直した値。欄を書く関数と国の思想の集計は呼ばない。</summary>
+    private static double ExpectedCap(World w)
+    {
+        var c = w.Coef;
+        var agg = new double[Ideologies.Count]; double total = 0;
+        foreach (var r in w.Regions) foreach (var p in r.Pops)
+        {
+            double x = p.Size * p.Consciousness; total += x;
+            for (int k = 0; k < agg.Length; k++) agg[k] += x * p.IdeologyShares[k];
+        }
+        Assert.True(total > 0, "前提：意識のある層が居る");
+        for (int k = 0; k < agg.Length; k++) agg[k] /= total;
+        double near = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
+        return c.MandateWeight * c.MandateSpendRate * (w.Legitimacy + (near + 1.0) / 3.0);
+    }
+
+    /// <summary>最初の画面と、施行より前に決める AI の門は、1 日も進めない盤面の欄をそのまま読む。</summary>
+    [Fact]
+    public void 助走の直後の政治資本の上限の欄は置いた思想の式の値で_国ごとに違う()
+    {
+        var worlds = Warm().Nations.Select(x => x.World).ToArray();
+        foreach (var w in worlds) Assert.Equal(ExpectedCap(w), w.PoliticalCapitalMax, 12);
+        int distinct = worlds.Select(w => Math.Round(w.PoliticalCapitalMax, 6)).Distinct().Count();
+        Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
+    }
+
+    [Fact]
+    public void 政治の止まっている国の意識は置かない()
+    {
+        var sim = new MultiNationSim(WorldData.Nations().Take(3).ToList(), 1789UL, _ => new NullAgent());
+        sim.Nations[1].World.PoliticsEnabled = false;
+        sim.WarmupEconomy(1);
+        Assert.False(sim.Nations[1].World.PoliticsEnabled);
+        Assert.All(sim.Nations[1].World.AllPops(), p => Assert.Equal(0.0, p.Consciousness));
+        Assert.Contains(sim.Nations[0].World.AllPops(), p => p.Consciousness > 0);
+        Assert.Contains(sim.Nations[2].World.AllPops(), p => p.Consciousness > 0);
+    }
+
+    /// <summary>対照：助走なしの盤は今までどおり 0 で始まり、最初の四半期は寄りの速さの分しか動かない（開幕の置きは助走の終わりだけ・四半期の歩の速さは 1 でない）。</summary>
+    [Fact]
+    public void 助走なしの盤は0から始まり_最初の四半期は速さの分だけ動く()
+    {
+        var sim = new MultiNationSim(WorldData.Nations().Take(3).ToList(), 1789UL, _ => new NullAgent());
+        foreach (var n in sim.Nations) Assert.All(n.World.AllPops(), p => Assert.Equal(0.0, p.Consciousness));
+        sim.StepQuarter();
+        foreach (var n in sim.Nations)
+        {
+            Assert.All(n.World.AllPops(), p => Assert.InRange(p.Consciousness, 0.0, 0.015 + 1e-12));   // 目標は 1 以下＝1 歩は速さ 0.015 以下
+            Assert.Contains(n.World.AllPops(), p => p.Consciousness > 0);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+(2299) c358trz 事前登録（key t＝一波の道具・SimCore と試験に触れない）。形・数・門は全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等・予言 0
+ エンジン・試験・成績表への差は 0 行。変わるのは突き合わせの道具 ident_check.py の _cearn_remap だけ（行番号 0 の経路は写さず同じ字を返す）。
+ 予言：着手前の道具で不一致になる表（0 の経路を含み、Estate.cs の注が変わった組）が緑になる。0 の経路が無い表の判定は変わらない（自己点検の⑨で着手前の道具 277de08a9 と比べる）。
+
+[2] 消す物と残す物
+ 消す物：無し。ident.cfg の注 1 行の字の直し（〈Open を通らず書く表は無い〉→〈選びに依らず出る表は無い〉・鍵の値は触らない）。
+ 残す物：scripts/instruments/m2296/cearn_line0.py（腕 Z の宣言の記録が指す）。以後は要らない事を _cearn_remap の注に 1 行。
+ 読み手の grep：_cearn_remap は ident_check.py の 5 箇所（_cearn_sameline の外・route_masked_same・_cearn_same_rows 2 箇所）と m2296/cearn_line0.py だけが呼ぶ。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame に読み手は無い。
+ 他の線との重なり：無し（持ち主のファイル＝ident_check.py・新しい自己点検・ident.cfg の注 1 行）。
+
+[3] 足す試験と突然変異
+ scripts/instruments/ident/cearn_line0_selftest.py（report_rows_selftest.py の作り）。緑の盤 1 つ＋route_masked_same の緑 1 つ＋cpop_s の列の緑 1 つ。赤のまま 6 種（①0 の区分違い ②0 でない写せない行 ③腕だけ別の行番号 ④経路の外の列 1 欄 ⑤基準 0・腕 0 でない行（逆も）⑥違う種の表）。着手前の道具では緑の盤が不一致になる事を同じ台本で示す。実物（keep_2296/base_ins の cearn_s6・s7）も読むだけで確かめる。
+ 突然変異（--mutant N・赤になるのが正）：1＝0 の枝を外す（緑の盤が赤）2＝0 の経路を全て一致と読む（①⑤が緑になって落ちる）3＝0 でない写せない行まで素通し（②が落ちる）。
+ 予言：ケース数は台本の最後の行に出す（目安 20 前後）・赤 0。
+
+[4] 腕 Z への宣言（ident.sh の旗の字のまま）
+ 宣言は無し（--tests-delta 0・--rewritten-tables 無し）。ident_check.py と ident.cfg に触れる＝段は stage.py が決める（段 2 の見込み）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。この線は ident・腕 B・成績表の腕・フルスイートを回さない（key t）。回すのはビルドと走査の束（fixed28 scan）と自己点検（cearn_line0_selftest・report_rows_selftest・stage_selftest・selftest_savetest）。

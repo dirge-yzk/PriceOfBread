@@ -19,7 +19,7 @@ public class MilitaryPowerAbolishedTests
         var all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
         Assert.Null(typeof(Catalog).GetField("MilitaryPowerId", all));
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "兵力");
-        Assert.Equal(123, Catalog.Goods.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124
+        Assert.Equal(122, Catalog.Goods.Length);   // fx/tin 錫鉱を消して 122・(2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124
         for (int i = 0; i < Catalog.Goods.Length; i++) Assert.Equal(i, Catalog.Goods[i].Id);
         Assert.Equal(88, Catalog.SodaAshId);   // (1873) c258dg 88 の クロムを消した＝ソーダ灰が 88 へ詰まった
         Assert.Equal("ソーダ灰", Catalog.Goods[Catalog.SodaAshId].Name);
@@ -35,7 +35,7 @@ public class MilitaryPowerAbolishedTests
         using var s = asm.GetManifestResourceStream(name)!;
         using var doc = JsonDocument.Parse(s);
         var rows = doc.RootElement.EnumerateArray().ToArray();
-        Assert.Equal(123, rows.Length);   // (2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124
+        Assert.Equal(122, rows.Length);   // fx/tin 錫鉱を消して 122・(2001) c288sk ビールと蒸留酒を酒へ畳んで 123・(1873) c258dg クロムとダイナマイトを消して 124
         for (int i = 0; i < rows.Length; i++)
         {
             Assert.Equal(i, rows[i].GetProperty("id").GetInt32());

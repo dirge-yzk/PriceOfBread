@@ -311,6 +311,4 @@ internal static class FactoryEquipment
         if (b is null || b.Length < n) flagBuf = b = new byte[Math.Max(n, 256)];
         return b;
     }
-
-    internal static bool InSet(Region r, Producer s) => Eligible(s) && Discovery.Gate(r, s) > 0;
 }

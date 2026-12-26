@@ -266,8 +266,6 @@ public static class Ideologies
         return PoliticalQuantities.Pos(d);
     }
 
-    public static double Support(double[] agg, Polity pol, double affinitySlope) => SupportAt(agg, PolityCoord[(int)pol], affinitySlope);
-
     /// <summary>IdealPoint と同じ値を呼び手の入れ物 pt（長さ 4 以上）へ書く口（割り当てなし・足す順と割りは IdealPoint と同じ）。</summary>
     public static void IdealPointInto(double[] shares, Span<double> pt)
     {

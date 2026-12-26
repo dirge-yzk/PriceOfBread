@@ -31,7 +31,7 @@ public static class Parliament
         SyncDynamicParties(w, c);
         StepManifesto(w, c);
 
-        // (1118) 席が空の選挙政体で思想がまだ無い（開幕の四半期 0）なら、議会の前に思想を 1 回出す（得票が保守 100% へ退避しない）
+        // (1118) 席が空の選挙政体で思想がまだ無い（助走なしの盤だけ＝助走のある開始は Politics.OpenConsciousness が先に置く）なら、議会の前に思想を 1 回出す（得票が保守 100% へ退避しない）
         if (PolicyPreferences.HasLegislature(w.Polity)
             && w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] < 1e-9 && !HasIdeology(w))
             Ideologies.UpdateShares(w);

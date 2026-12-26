@@ -486,6 +486,8 @@ def _cearn_remap(s):   # 基準の経路の名の〈:行〉を測る木の行へ
     if not mo:
         return s
     fn, ln, rest = mo.group(1), int(mo.group(2)), mo.group(3)
+    if ln == 0:   # (2299) c358trz：行番号 0＝呼び手が行を渡さない口（Estate.cs:0）は行ではない＝写さず同じ字を返す（写像に 0 が無く ? が付いて表の全部が不一致になっていた）。cearn_s・cpop_s・route_masked_same・_cearn_sameline はこの関数を通る。m2296/cearn_line0.py の宣言は以後要らない（記録が指すので消さない）
+        return s
     m = _cearn_map(fn)
     if m is None:
         return s

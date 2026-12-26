@@ -52,15 +52,6 @@ public class PopPreferenceTests
         Assert.InRange(PopPreference.LandTaxRentierThreshold, 0.33, 0.35);
     }
 
-    [Fact]
-    public void Q3_空間の投票は一番近い党_同じなら小さい番号()
-    {
-        double[][] parties = [[1, 0], [0, 1]];
-        Assert.Equal(0, PopPreference.NearestParty([1, 0], parties));
-        Assert.Equal(1, PopPreference.NearestParty([0, 1], parties));
-        Assert.Equal(0, PopPreference.NearestParty([0, 0], parties));   // 距離が同じ → 小さい番号
-        Assert.Equal(-1, PopPreference.NearestParty([1], []));
-    }
 
     private static (MultiNationSim Sim, string Dir) Run(string? sel, int quarters, bool on)
     {

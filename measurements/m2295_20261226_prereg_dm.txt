@@ -1,0 +1,29 @@
+(2295) 線 c357dm：読まれない診断と関数を消す（休眠の束 2 のうち、挙動の線と重ならない分・名簿 537 の一部）
+基線 m2286・origin/main 7b1722846（コードは e391552e9 と同じ・docs だけ違う）。形は結果を変えない線（恒等）。腕 Z は合流が回す。この線は ident・腕 B・成績表の腕を回さない。
+
+[1] 恒等・予言 0
+  挙動は変わらない。消すのは (a) 診断の計数 `if (MultiNationSim.TimeOn) Cnt…++;` と時計の足し込み（TimeOn の時だけ走り、状態も出力も読まない）、(b) 呼び手 0 の関数と列挙、(c) 控えの配列。
+  計算の足す順・比較の種類・テレメトリの = と += は触らない。飛ばす・抜ける・ts（計器）の記録の文はそのまま残す。
+
+[2] 消す物と残す物（読み手の grep は SimCore・Display・App・Runner・Tests・Tests.Ui・scripts・measurements・POB_COEF・SaveGame を 2026-12-26 に origin/main 7b1722846 で全域。docs と measurements の過去の写しは歴史の記録で、読み手ではない）
+  消す
+  ① 清算の数え器 9 本（BilateralMarket.cs）：CntScopeRows・CntScopeFallbacks・CntScopeWalk（:8）、CntRowSkipNeed・CntRowSkipRef・CntRowSkipDead・CntRowSkipBudget・CntCutLp・CntWedgeSkips（:9）。足す所 :890・:925〜928・:1032・:1033・:1036・:1083。読み手 0（定義と足す所だけ）。
+  ② 清算の時計 2 本：TimeListsTicks・TimeClearTicks（:7）と足す所 :813・:866・:1218、読み手が無くなる swSec（:807）。読み手 0。
+  ③ Ideology.cs の Support（呼び手 0。SupportAt は App・CrownParliament が読むので残す）。IdeaNeedBoardTests の局所の関数 Support() は別物。
+  ④ Improvement.cs の ColumnCount と ColumnName（呼び手 0）。ColumnOf は試験が読むので残す。画面の PageGrid.cs の ColumnCount・Display の ProblemScan.ColumnNames は別物。
+  ⑤ EventRecord.cs の RolesOf と ArgCountOf（呼び手 0）。
+  ⑥ MinimumWageFloor.HomeLabor.Lp（書くだけの控え。局所の lp は LaborSupply の out と添字の確かめが読むので残す）。
+  ⑦ Model.cs の列挙 ThrottleBinding（使う所 0）。
+  残す：CntIdleSkips（scripts/instruments/c251ik/IkProbe.cs:52・:56 が読む・BilateralMarket.cs:884 の足す所も残す）・Improvement.ColumnOf・Ideologies.SupportAt。
+  入れない：TradeReachDiag・TradeGravityHalfKm（bg の持ち物＝次の波）・DiagLandRoom（WomenEduNoBonusTests が読む）・旧世代の設備の 2 欄・研究者の層。名簿 537 は〈一部〉。
+  他の線との重なり：BilateralMarket.cs は保留 il（枝 c355il）が :457〜:492 を触る＝場所は離れている。ep・bg・sm とは字の衝突を見ていない（合流が merge-tree で確かめる）。
+
+[3] 足す試験と突然変異
+  RetiredNameRosterTests.Roster に 1 行（DeletedDm2295）：上の消した名を許可表なしで数える＝SimCore・Runner に 1 行でも現れたら赤。ColumnCount は画面に同じ名があり、Lp は短くて誤って当たるので入れない（ColumnName は Improvement の宣言の形で、Support は Ideologies. と宣言の形で当てる）。
+  試験の本数の増減 0（既存の 3 本が名簿の行を読む）。
+  m1：数え器 1 本（CntCutLp）の宣言を戻す → 番人が赤。 m2：RolesOf を戻す → 赤。 m3：ThrottleBinding を戻す → 赤。（実測は報告に書く）
+
+[4] 合流の腕 Z に渡す宣言
+  段 2 の見込み。宣言：試験の数の増減 0・dep_s の callerLine（既知の揺れ）だけ。.cost の件数の行・計器の表・素の 5 種はバイト一致を期待。両側＝消した名は 0 件・CntIdleSkips と ColumnOf は在る。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）。

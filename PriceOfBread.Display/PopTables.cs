@@ -156,10 +156,9 @@ public static class PopTables
             }
             double inv = size > 1e-9 ? 1.0 / size : 0;
             double milAvg = milW * inv, litAvg = litW * inv, fem = femW * inv, child = childW * inv, old = oldW * inv, unemp = unempW * inv;
-            double perCap = size > 1e-9 ? sav / size : 0;
             string party = first.Closed ? "保守党" : first.IsModernElite ? "自由党" : "社会党";   // 支持政党＝利益ブロック
             string tip = first.ClassName
-                       + $"\n所得：{DisplayFormat.Money(earned)}　貯蓄：£{perCap:F1}　借金：£{(size > 1e-9 ? debt / size : 0):F1}";
+                       + $"\n所得：{DisplayFormat.Money(earned)}　貯蓄：{DisplayFormat.Money(sav)}　借金：{DisplayFormat.Money(debt)}";
             foreach (var (rg, p) in members.Where(m => m.P.Size > 0.5).OrderByDescending(m => m.P.Size))
             {
                 double un = p.IsSoldier ? 0 : p.Size * p.UnemploymentRate.Value;

@@ -581,7 +581,7 @@ public sealed class MultiNationSim
         {
             Nations[i].World.WarmupFrozen = false;
             if (i < prevPolitics.Length) Nations[i].World.PoliticsEnabled = prevPolitics[i];
-        }
+        }   Politics.OpenConsciousness(Nations.ConvertAll(n => n.World));   // 開幕の意識と思想（政治の旗を戻した後・行を足さない＝[CallerLineNumber] の鍵）
     }
 
     /// <summary>全国の保存則の基準線を現在値で取り直す（開始盤面で統治状態＝国庫・与信を初期へ戻した直後に呼ぶ）。</summary>
@@ -969,15 +969,15 @@ public sealed class MultiNationSim
                     Diplomacy.Log.On?.Add(EventForm.RumpReturned, pw2.Year, [EventRef.Actor(rp2), EventRef.Target(par2)]);
                 }
             }
-        AnnexPendingNations(); if (Diplomacy.PendingReintegrations.Count == 0) return;   // (1693) 統一の講和の併合を反乱の再併合より先に（予約が空なら何もしない）
-        foreach (var (parentP, rebelP, rebelWon, rebelPolity) in Diplomacy.PendingReintegrations)
-        {
-            int pi = Nations.FindIndex(n => n.World.SelfPower == parentP);
-            int ri = Nations.FindIndex(n => n.World.SelfPower == rebelP);
-            if (pi < 0 || ri < 0 || pi == ri) { if (pi >= 0 && ri < 0) Diplomacy.ReleaseSecedingSeat(parentP); else if (pi < 0 && ri >= 0 && !(peaceful?.Contains(rebelP) ?? false)) Diplomacy.ConfirmIndependence(parentP, rebelP, _coef); continue; }   // どちらかが既に消滅（防御・二重予約）＝反乱国が先に消えたなら首都の印を下ろし、親が先に消えたなら独立を確定する（平和的な復帰の残骸は分断の時に確定済み＝格と支配度を置き直さない）
-            DissolveNation(parentP, rebelP, pi, ri, rebelWon, rebelPolity, peaceful);
-        }
-        Diplomacy.PendingReintegrations.Clear();
+        // (1693) 統一の講和の併合を、反乱の再併合より先に溶かす。
+        // どちらの段も、消える国が同じ段で吸う分は AbsorbPending が先に溶かす（輪になる予約は外側が済んだ後の順番で見る）。
+        // 併合で親が消えた再併合は、再併合の段で独立を確定する＝第三国は反乱国の州を受け取らない。
+        // 行の数は保つ（[CallerLineNumber] の鍵）。
+        var absorbing = new List<Power>();
+        while (Diplomacy.PendingAnnexations.Count > 0)
+            AbsorbPending(annex: true, 0, peaceful, absorbing);
+        while (Diplomacy.PendingReintegrations.Count > 0)
+            AbsorbPending(annex: false, 0, peaceful, absorbing);
     }
 
     // 予約 1 組ぶんの国の消滅の本体（反乱国 ri を親 pi へ溶かす）＝ReabsorbNations の予約の環から切り出した 1 本（段 F の講和・征服の消滅も同じ関数を呼ぶ前提・文の順は元のまま・internal＝番人が 1 組だけ直に踏む）。
@@ -1751,21 +1751,28 @@ public sealed class MultiNationSim
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1693) c205ud 統一の講和の併合：講和（Diplomacy.CedeRegion）が置いた予約を四半期の末に溶かす。
-    /// 国を消す道は DissolveNation の 1 本（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
-    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。</summary>
-    private void AnnexPendingNations()
+    /// <summary>(1693) c205ud 四半期の末に、国が消える予約 1 件（統一の講和の併合か、反乱の再併合の k 番目）を溶かす。国を消す道は DissolveNation の 1 本。
+    /// 併合（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）は rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
+    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。
+    /// 負け手が同じ段（併合どうし・再併合どうし）で吸う側でもある予約は、その分を先に溶かす＝鎖は積んだ順で帰結が変わらない。溶かしている途中の吸う側（absorbing）を消す予約は輪＝一覧に残し、外側が済んだ後の順番で見る＝先に積んだ予約の勝ち手が残る。
+    /// 溶かす予約は済むまで一覧に置く（ReleaseSecedingSeat が、まだ返ってくる首都の予約を一覧から読む）。</summary>
+    private void AbsorbPending(bool annex, int k, HashSet<Power>? peaceful, List<Power> absorbing)
     {
-        var queue = Diplomacy.PendingAnnexations;
-        if (queue.Count == 0) return;
-        foreach (var (winner, loser) in queue)
+        var annexations = Diplomacy.PendingAnnexations; var reintegrations = Diplomacy.PendingReintegrations;
+        var (winner, loser, rebelWon, polity) = annex ? (annexations[k].Winner, annexations[k].Loser, true, default(Polity)) : reintegrations[k];
+        absorbing.Add(winner);
+        if (annex) for (int j; (j = annexations.FindIndex(x => x.Winner == loser && !absorbing.Contains(x.Loser))) >= 0;) AbsorbPending(true, j, peaceful, absorbing);
+        else for (int j; (j = reintegrations.FindIndex(x => x.Parent == loser && !absorbing.Contains(x.Rebel))) >= 0;) AbsorbPending(false, j, peaceful, absorbing);
+        absorbing.RemoveAt(absorbing.Count - 1);
+        int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
+        int ri = Nations.FindIndex(n => n.World.SelfPower == loser);
+        if (pi >= 0 && ri >= 0) { if (pi != ri) DissolveNation(winner, loser, pi, ri, rebelWon, annex ? Nations[pi].World.Polity : polity, annex ? null : peaceful, annex); }
+        else if (!annex)   // 再併合を済ませられない＝反乱国が先に消えたなら首都の印を下ろし、親が先に消えたなら独立を確定する（平和的な復帰の残骸は分断の時に確定済み＝格と支配度を置き直さない）
         {
-            int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
-            int ri = Nations.FindIndex(n => n.World.SelfPower == loser);
-            if (pi < 0 || ri < 0 || pi == ri) continue;
-            DissolveNation(winner, loser, pi, ri, rebelWon: true, Nations[pi].World.Polity, peaceful: null, annex: true);
+            if (pi >= 0) Diplomacy.ReleaseSecedingSeat(winner);
+            else if (ri >= 0 && !(peaceful?.Contains(loser) ?? false)) Diplomacy.ConfirmIndependence(winner, loser, _coef);
         }
-        queue.Clear();
+        if (annex) annexations.Remove((winner, loser)); else reintegrations.Remove((winner, loser, rebelWon, polity));
     }
 
 }

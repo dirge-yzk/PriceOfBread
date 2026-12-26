@@ -2254,7 +2254,7 @@ public sealed class Diplomacy
             war.PushA += aPush; war.PushB += bPush;   // 崩壊講和の取り分の材料（純記帳・war.Score の式には一切入れない）
 
             // 1ヵ月1ラウンド」）。〔履歴 Diplomacy.cs#255〕
-            if (c.BattleLogEnabled > 0 && Log.Enabled && Math.Abs(delta) > 1e-9)
+            if (Log.Enabled && Math.Abs(delta) > 1e-9)
             {
                 string kind = landFront[i] ? "陸戦" : "海戦";
                 double mag = Math.Abs(delta) / Math.Max(1e-9, CollapseScore);
@@ -3281,7 +3281,7 @@ public sealed class Diplomacy
         }
     }
 
-    /// <summary>(1693) c205ud 統一の講和の併合の予約（勝ち手, 負け手）。講和（月の歩）が置き、四半期の末の MultiNationSim.AnnexPendingNations が国を溶かして空にする
+    /// <summary>(1693) c205ud 統一の講和の併合の予約（勝ち手, 負け手）。講和（月の歩）が置き、四半期の末の MultiNationSim.AbsorbPending が国を溶かして空にする
     /// （国を Nations から外せるのは MultiNationSim だけ・反乱の決着の予約 PendingReintegrations とは後始末が違う＝別の一覧）。四半期の間は常に空。</summary>
     public readonly List<(Power Winner, Power Loser)> PendingAnnexations = [];
 

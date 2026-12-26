@@ -296,14 +296,44 @@ public partial class GameViewModel
 
     private void DispatchNews(Page? page, string body, IBrush color, double srcLat, double srcLon, bool isPlayer)
     {
-        double delay = 0;
-        if (!isPlayer)
-        {
-            double km = Geo.DistanceKm(_player.Latitude, _player.Longitude, srcLat, srcLon);
-            delay = km * NewsDelayPerKm;   // (1840) 世界の技術の傾きを消した＝報せの遅れは距離だけ（付け替えない）
-        }
+        double delay = NewsDelay(srcLat, srcLon, isPlayer);
         if (delay < 1) DeliverNews(page, body, color, _simDays, isPlayer);                                   // ほぼ即時
         else _pending.Add(new PendingNews(_simDays + delay, _simDays, page, body, color, isPlayer));         // 距離分だけ遅れて到着
+    }
+
+    /// <summary>報せが届くまでの日数＝自国の首都から発生地までの距離だけ（自国の報せは 0）。</summary>
+    private double NewsDelay(double srcLat, double srcLon, bool mine)
+        => mine ? 0 : Geo.DistanceKm(_player.Latitude, _player.Longitude, srcLat, srcLon) * NewsDelayPerKm;
+
+    /// <summary>本文から引く報せの当事者と発生地。発生地＝本文で最初に名前が出る国（無ければ Found は偽で自国の首都）。
+    /// 自国が当事者（本文に自国名）なら距離の遅れなし＝宣戦布告される・属国化される等の重大事を見逃さない。国名の出ない行は自国の出来事にしない（V14）。</summary>
+    private (bool Mine, bool Found, double Lat, double Lon) NewsOrigin(string body)
+    {
+        if (MentionsName(body, Me.Name)) return (true, true, _player.Latitude, _player.Longitude);
+        Power? src = null; int best = int.MaxValue;
+        foreach (var p in _sim.Diplomacy.Powers)
+        {
+            int ix = body.IndexOf(p.Name, StringComparison.Ordinal);
+            if (ix < 0 && p.BaseName != p.Name) ix = body.IndexOf(p.BaseName, StringComparison.Ordinal);   // 変名直前に書かれたログ行は旧名のまま＝旧名でも解決
+            if (ix >= 0 && ix < best) { best = ix; src = p; }
+        }
+        if (src?.Nation is { } sw) return (false, true, sw.Latitude, sw.Longitude);
+        if (src is not null && src.ColonyList.Count > 0) return (false, true, src.ColonyList[0].Latitude, src.ColonyList[0].Longitude);
+        return (false, false, _player.Latitude, _player.Longitude);
+    }
+
+    /// <summary>自国が絡む開戦の報せか（赤で強調する）。</summary>
+    private static bool OwnWarNews(string body, bool mine) => mine && (body.Contains("開戦") || body.Contains("宣戦"));
+
+    /// <summary>届く前の報せを今の国の基準（自国の印・遅れ・色）で付け直す。発生地を引けない報せはそのまま。</summary>
+    private void RebasePending()
+    {
+        for (int k = 0; k < _pending.Count; k++)
+        {
+            var n = _pending[k];
+            var (mine, found, lat, lon) = NewsOrigin(n.Body);
+            if (found) _pending[k] = n with { Mine = mine, DeliveryDay = n.EventDay + NewsDelay(lat, lon, mine), Color = OwnWarNews(n.Body, mine) ? NewsRed : n.Color };
+        }
     }
 
     // 到着日を過ぎた報せを配達（毎tick・日次判定）。

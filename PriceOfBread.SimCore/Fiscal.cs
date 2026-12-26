@@ -559,10 +559,11 @@ public static class Fiscal
     internal static void SeedBondHoldings(World w)
     {
         MoneyStock dom = w.GovDebt - w.ForeignDebt, held = default; double invSav = 0, size = 0;
-        foreach (var (_, p) in w.AllPopsWithRegion()) { held += p.BondHoldings; size += p.Size; if (CapitalMarket.IsInvestor(p)) invSav += Math.Max(0, p.Savings.Value); }
+        foreach (var (_, p) in w.AllPopsWithRegion()) { held += p.BondHoldings; size += p.Size; if (Buys(p)) invSav += Math.Max(0, p.Savings.Value); }
         if (held.Value > 0 || !(dom.Value > 0) || BondLedger.Balanced(w, held)) return;
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
-                p.BondHoldings += dom * (invSav > 0 ? (CapitalMarket.IsInvestor(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : (size > 0 ? p.Size / size : 0));
+                p.BondHoldings += dom * (invSav > 0 ? (Buys(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : (size > 0 ? p.Size / size : 0));
+        static bool Buys(Pop p) => CapitalMarket.IsInvestor(p) && EmptyPopEstate.Lives(p);   // 人の居る投資家だけ
     }
 }
