@@ -1,0 +1,43 @@
+事前登録 (2310) c360pu（波360・恒等・一掃の名簿 362 と 538 の残り）  key=pu（恒等・SimCore と試験を変えるのでフルスイートあり）
+基線 m2306（木 657691115）・出発 origin/main 1852897b3・枝 c360pu・worktree D:/PoB_work/wt_c360pu
+
+[1] 恒等・予言 0
+  - シミュの結果（挙動）は変えない。変わるのは画面の行の可否と理由の字だけ（画面の読み＝シミュが読まない）。SimCore は Catalog.cs の関数 1 本を消すだけ（呼び手は試験のみ）。
+  - 画面の可否が変わる州（〈測・ソース〉旧の画面と本体の食い違い）：
+    (a) 不足が 1 棟に満たない州で、国庫が〈満額の初日の労務費〉と〈比 ρ を掛けた額〉の間＝旧は不可（国庫不足）・新は可（本体と同じ）。
+    (b) 開始前（WarmupFrozen）＝旧は可・新は不可（本体と同じ）。
+    (c) 役務の財＝旧は可の札が出得た・新は不可「役務は建てられない」（本体と同じ・BuildFactory は元から弾く）。
+    (d) 発見の門＝旧は ProductionDiag.TechGateClosed（0.001）との比較・新は本体の 0 との比較＝門が 0 を超え 0.001 以下の州だけ旧は不可・新は可（本体と同じ）。
+    理由の字：旧〈国庫不足（初日の労務費 X が必要）〉は全角の括弧つきの別の字→新は本体の〈国庫不足(初日の労務費N)〉をそのまま出す（半角・額は ρ を掛けた額）。
+    〈この州に産地なし〉〈技術不足〉〈建設中 あと n.n年〉は画面側の表で同じ字を維持。旧の〈建設不可〉は新は本体の文。
+  - 紙の台本で数える旧新の食い違い：ゲームの進行（Simulation）は canBuild/buildReason を読まない＝0。読むのは counterNote（画面の行の文）だけ。
+
+[2] 消す物と残す物
+  消す：
+   - GameViewModel.Production.cs の payPerDay（ループ不変量 1 本）・canBuild の式の写し・buildReason の条件の式（grep：読み手はこのファイルの counterNote の 1 行だけ。SimCore・Runner・Display・Tests・scripts・measurements・POB_COEF・SaveGame に同名の読み手なし）。
+   - Catalog.UseOf（Catalog.cs:386）。読み手：GoodDurabilityTests.cs:100 の 1 行（消す）・GoodIdGuardTests.cs:336 の正規表現の選択肢の 1 語（読む行＝同じ語を消す）。ほかの全域 grep に呼び手なし（FactoryEquipment.UseOf は別物＝(1621) で消えた旧記録の中だけ）。
+  足す：GameViewModel.BuildGateOf（本体の 1 本を読む口）と BuildReasonText（理由の文を選ぶ表・建設中の年数）・廃止の名簿の行 DeletedPu2310（\bUseOf\b）。
+  残す：
+   - 名簿 538 の DiscoveryTier と CultureSplitOf＝設計どおり残す（呼び手がシミュ側にもある）。PerYearToPerDay・NearestParty・RequiresNameOf は (2300) で済み、InSet は試験の側。
+   - 建設中の残りの年数の表示（画面の情報を減らさない）。cantMakeHere（棟数の表示が読む）。
+  持ち主のファイル：GameViewModel.Production.cs・Catalog.cs・GoodDurabilityTests.cs・RetiredNameRosterTests.cs。読む行として GoodIdGuardTests.cs:336（消す名を含む正規表現）。足す試験：PriceOfBread.Tests.Ui/BuildGateFromEngineTests.cs。
+  他の線との重なり：mr（EconomyStep.cs・Model.cs）・sh（Politics.cs・WriterRatchetTests.cs）・sm とは持ち物が重ならない。
+  入れない：名簿 360・363・361・472・473・480・488・370・477・537 の残り・i-privinvest0・画面の起動と撮影（画面は未確認）。
+
+[3] 足す試験と突然変異
+  足す試験（BuildGateFromEngineTests・3 本）：
+   T1 不足が半棟・国庫が 0.75×満額→画面可・本体可・BuildFactory が通り工賃は 0.5×満額で記帳／国庫 0.25×満額→どちらも不可（理由に国庫不足）。期待の額は外の式（手の数）。
+   T2 産地の無い財・役務・発見の門が閉じた州＝画面の可否が本体と一致・理由の字は表どおり。
+   T3 建設中＝不可・字は〈建設中 あと0.5年〉（残り 180 日）。
+  突然変異（試験は赤になるべき）：
+   M1 比を外した写しへ戻す（BuildGateOf が満額の初日の労務費と国庫を比べる）→T1 赤。
+   M2 可否を常に真（BuildGateOf が (true,null)）→T1 の不可の側・T2・T3 赤。
+   M3 建設中の枝を落とす（BuildReasonText の ConstructionLeft の行を消す）→T3 赤。
+  番人：廃止の名簿の試験が UseOf の再発を見張る（件数の予言：SimCore・Runner・App・Display に 0 件）。
+  試験の数：足す 3（Tests.Ui）→ --tests-delta 3（DeletedPu2310 の行は Roster の既存の theory/列挙の中で数が増えるなら +その数＝結果の後に取り直して報告）。GoodDurabilityTests は Assert の 1 行を消すだけ（数は同じ）。
+
+[4] 合流の腕 Z に渡す宣言
+  --tests-delta 3（実測で食い違えば報告の通りに直す）。Catalog.cs に CallerLineNumber の口は無い（grep 0 件）＝行のずれで計器の鍵は変わらない。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+計算量：変わらない（画面の側）。
