@@ -10,31 +10,39 @@ public static class Colonial
         var r = w.Region;
         if (colonies <= 0) { w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0); w.ColonialShipBurden = 0; return; }
 
-        bool suezOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.SuezId, w.SelfPower) ?? false;
-        bool panamaOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.PanamaId, w.SelfPower) ?? false;
-        double shipBurden = 0;
-        double colUnitPop = w.Diplomacy is { } dipM && dipM.ColonyUnitPop > 1e-9 ? dipM.ColonyUnitPop : 1.0;
-        void AccumUpkeep(double clat, double clon, double popWeight)
-        {
-            double km = (Math.Abs(clat) < 1e-9 && Math.Abs(clon) < 1e-9) ? 0 : Geo.SeaDistanceKm(w.Latitude, w.Longitude, clat, clon, suezOpen, panamaOpen);
-            double massDist = km / Diplomacy.DistanceNormKm * Math.Max(0, popWeight);
-            shipBurden += c.ColonyShipOccupyPerDist * massDist;
-        }
+        bool ins = Instruments.On;
+        double shipBurden = 0, relief = SteamRelief(w, c);
         foreach (var cr in w.Regions)
         {
             if (cr.Tier != RegionTier.Colonial) continue;
-            var ccr = Places.Coord(cr.Name);
-            double pw = cr.SumPopulation() / colUnitPop;
-            AccumUpkeep(ccr.Lat, ccr.Lon, pw);
+            double burden = ShipBurdenOf(w, c, cr.Name, cr.SumPopulation());
+            shipBurden += burden; if (ins) Instruments.ColonyBurden(w, cr.Name, burden * relief);
         }
+        if (ins) Instruments.ColonyBurdenEnd(w);
         double steam = w.ShipSteamShare.Value;
-        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(r, c.ShipTier2GoodId);
-        if (steamMult > 1.0) shipBurden *= (1.0 - steam) + steam / steamMult;
-        w.ColonialShipBurden = shipBurden;
+        w.ColonialShipBurden = shipBurden * relief;
         w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
         double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
         var (fuelG, fuelWant) = ChooseFuelGood(r, c, coalWant);
         BuyUpkeepGood(w, r, fuelG, fuelWant);
+    }
+
+    /// <summary>(2302) 植民地 1 か所の補給の船の負担（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。月の歩（<see cref="Step"/>）と、AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）が同じこの 1 本を読む。popK＝1,000 人。</summary>
+    internal static double ShipBurdenOf(World w, Coefficients c, string place, double popK)
+    {
+        bool suezOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.SuezId, w.SelfPower) ?? false;
+        bool panamaOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.PanamaId, w.SelfPower) ?? false;
+        double unitPopK = w.Diplomacy is { } dip && dip.ColonyUnitPop > 1e-9 ? dip.ColonyUnitPop : 1.0;
+        var (lat, lon) = Places.Coord(place);
+        double km = (Math.Abs(lat) < 1e-9 && Math.Abs(lon) < 1e-9) ? 0 : Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, suezOpen, panamaOpen);
+        return c.ColonyShipOccupyPerDist * (km / Diplomacy.DistanceNormKm * Math.Max(0, popK / unitPopK));
+    }
+
+    /// <summary>(2302) 船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
+    internal static double SteamRelief(World w, Coefficients c)
+    {
+        double steam = w.ShipSteamShare.Value, steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
+        return steamMult > 1.0 ? (1.0 - steam) + steam / steamMult : 1.0;
     }
 
     internal static double OccupiedShipCapacity(World w)

@@ -243,7 +243,7 @@ public class InvadeInstrumentTests
                 double G(string n) => double.Parse(rows[^1][Array.IndexOf(header, n)], System.Globalization.CultureInfo.InvariantCulture);   // (2193) 侵略の直前の門の材料
                 Assert.Equal(1e12, G("landSurplus"), 0); Assert.Equal(reach, G("projection"), 6); Assert.Equal(resist, G("resistance"), 5); Assert.Equal(70.0, G("tension"), 6); Assert.Equal(40.0, G("tensionNoThreat"), 6);
                 Assert.Equal(2, lines.Length);   // 侵略 1 回＝データ行 1
-                Assert.Equal(26, header.Length);   // (2193) c337we 門の材料 5 列を右端に足した（21→26・★(743) ②）。(1023) q の列を足した（c95wn）＝★(743) ②。(1772) c229ra 糧食の列 13 本を右端に足した（8→21・事前登録 m1772 追記 1・4）＝★(743) ②
+                Assert.Equal(32, header.Length);   // (2302) c359el 国の無い土地の損得の見込み 4 列と船の負担 2 列を右端に足した（26→32・★(743) ②）。(2193) c337we 門の材料 5 列を右端に足した（21→26・★(743) ②）。(1023) q の列を足した（c95wn）＝★(743) ②。(1772) c229ra 糧食の列 13 本を右端に足した（8→21・事前登録 m1772 追記 1・4）＝★(743) ②
             }
             int iNat = Array.IndexOf(header, "targetIsNation"), iSub = Array.IndexOf(header, "submitted"), iAdd = Array.IndexOf(header, "proximityAdded"), iAddT = Array.IndexOf(header, "addedToTarget");
             Assert.True(iNat >= 0 && iSub >= 0 && iAdd >= 0 && iAddT >= 0, "表の列の名前が足りない");

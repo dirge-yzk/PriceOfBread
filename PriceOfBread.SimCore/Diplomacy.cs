@@ -1699,22 +1699,71 @@ public sealed class Diplomacy
         }
     }
 
-    // AIの侵略：到達可能で最も魅力的（弱く・届き・富む）な弱小標的を1つ選び侵略（屈服→属国/併合、拒否→戦争）。〔履歴 Diplomacy.cs#190〕
+    // AIの侵略：到達可能で最も魅力的（弱く・届き・富む）な弱小標的を1つ選び侵略（屈服→属国/併合、拒否→戦争）。国の無い土地は見込みの損得が正の物だけ（(2302)）。〔履歴 Diplomacy.cs#190〕
     private void TryAiSubjugate(Power great, Coefficients c)
     {
         if (great.Nation is not { } gw) return;
         // best〔履歴 Diplomacy.cs#191〕
-        Power? best = null; double bestScore = 0;
+        Power? best = null; double bestScore = 0; LandRates? rates = null;
         foreach (var q in Powers)
         {
             { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
+            bool state = q.Nation is not null;
+            if (!state && !(LandGainOf(gw, q, c, rates ??= LandRatesOf(gw, c)).Net > 0)) continue;   // (2302) 国の無い土地は、増える税と専売が行政と補給の船の費用を上回る時だけ候補（プレイヤーは損を承知で取れる＝門 CanInvade には入れない）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
             double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth.Value) / ColonizeGdpNormalizer;
-            double value = (q.Colonies + 1 + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
+            double value = (q.Colonies + (state ? 1 : 0) + econ) * proj / (1 + q.Military);   // value〔履歴 Diplomacy.cs#194〕
             if (value > bestScore) { bestScore = value; best = q; }
         }
         if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
+    }
+
+    /// <summary>(2302) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額と専売・住民 1,000 人あたりの行政の代金（距離を掛ける前）・船の負担 1 あたりの船の代金。</summary>
+    internal readonly record struct LandRates(double TaxPerK, double MonopolyPerK, double AdminPerK, double ShipPerBurden);
+
+    /// <summary>(2302) 国の無い土地を取った後に毎月増える税・専売と、毎月増える行政・補給の船の費用の見込み（自国の通貨・月）。</summary>
+    internal readonly record struct LandGain(double Tax, double Monopoly, double Admin, double Ship) { internal double Net => Tax + Monopoly - Admin - Ship; }
+
+    /// <summary>(2302) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
+    /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を農民で平均・専売＝国の専売の取り÷全ての層の払い×農民の払い・行政＝必要量 AdminNeedPerPop×人口で重みを付けた行政の値段・
+    /// 船＝負担 1 で増える船の目標（<see cref="Transport.RailTarget"/>）×月の減耗×容量 1 あたりの船の値段（船を買う州の平均＝<see cref="Transport.ShipPick"/> が選ぶ船）。農民が居なければ税と専売は 0。</summary>
+    internal static LandRates LandRatesOf(World w, Coefficients c)
+    {
+        double farmers = 0, tax = 0, farmPaid = 0, paid = 0, monopoly = 0, people = 0, adminCost = 0, shipCost = 0; int shipRegions = 0;
+        foreach (var r in w.Regions)
+        {
+            double pop = 0;
+            foreach (var p in r.Pops)
+            {
+                pop += p.Size; paid += p.PaidPerMonth.Value;
+                if (p.ClassId != PopClass.Peasant || !(p.Size > 0)) continue;
+                farmers += p.Size; farmPaid += p.PaidPerMonth.Value;
+                tax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
+            }
+            monopoly -= r.StateSpent[(int)TreasuryCat.StateMonopoly];   // 専売は国庫の支出の台帳に負で積まれる
+            people += pop; adminCost += pop * r.Markets[Catalog.AdminId].Price;
+            if (r.InvestorPopIndex < 0) continue;   // 船を買うのは投資家の居る州（Transport.BuyToward と同じ）
+            var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
+            if (pick >= 0) { shipCost += r.Markets[pick].Price / (c.TransportCapPerUnit * (pick == c.ShipTier2GoodId ? steamMult : 1.0)); shipRegions++; }
+        }
+        return new(farmers > 0 ? tax / farmers : 0, farmers > 0 && paid > 0 ? monopoly / paid * (farmPaid / farmers) : 0,
+                   people > 0 ? c.AdminNeedPerPop * (adminCost / people) : 0, shipRegions > 0 ? Transport.RailTarget(w) * c.TransportDecay * (shipCost / shipRegions) : 0);
+    }
+
+    /// <summary>(2302) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。土地の届きと距離の倍率は、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>
+    internal static LandGain LandGainOf(World w, Power target, Coefficients c, LandRates rates)
+    {
+        double tax = 0, monopoly = 0, admin = 0, burden = 0;
+        foreach (var col in target.ColonyList)
+        {
+            var land = new Region { Name = col.Name, Rule = Places.RuleOf(col.Name) ?? [0.0, 1.0, 0.0, 0.0], AdminFill = 0 };
+            tax += col.PopSize * rates.TaxPerK * Politics.RuleDelivery(land, c);
+            monopoly += col.PopSize * rates.MonopolyPerK;
+            admin += col.PopSize * rates.AdminPerK * Fiscal.AdminDistanceMul(w, land);
+            burden += Colonial.ShipBurdenOf(w, c, col.Name, col.PopSize);
+        }
+        return new(tax, monopoly, admin, burden * Colonial.SteamRelief(w, c) * rates.ShipPerBurden);
     }
 
     // 〔履歴 Diplomacy.cs#195〕
