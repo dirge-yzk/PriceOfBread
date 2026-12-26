@@ -604,7 +604,7 @@ public partial class GameViewModel
     }
 
     /// <summary>目標が現在より多い行の「なぜ進まないか」＝着工できない理由だけ（工事中は〈建設中 あと…〉が理由に入る）。着工できて工事が無い月は空＝〈建設中〉と出さない。</summary>
-    internal static string BuildBlockNote(string? buildReason) => buildReason ?? "";
+    public static string BuildBlockNote(string? buildReason) => buildReason ?? "";
 
     /// <summary>本体の理由の文から画面の文を選ぶ表（条件の式は持たない）。建設中は残りの年数を足す。表に無い理由は本体の文のまま出す。</summary>
     internal static string BuildReasonText(Producer? pr, string why)
