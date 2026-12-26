@@ -269,7 +269,7 @@ public sealed class MultiNationSim
                     {
                         var capital = pw.Regions[0];
                         int beforeN = Nations.Count;
-                        SpawnNation(Nations[i], aliveR, rebelPolity, pw.MoneyCyclePosition());
+                        SpawnNation(Nations[i], aliveR, rebelPolity);
                         if (Nations.Count > beforeN && Nations[^1].World.SelfPower is { } rebelPw)
                         {
                             if (aliveR.Contains(capital))
@@ -295,7 +295,7 @@ public sealed class MultiNationSim
                     foreach (var r in pw.LeavableRegions(secWars))
                     {
                         int beforeN = Nations.Count;
-                        SpawnNation(Nations[i], [r], null, moneyCycle);
+                        FoundNation(Nations[i], [r], null, moneyCycle);
                         if (Nations.Count > beforeN && Nations[^1].World.SelfPower is { } secPw)
                             Diplomacy.DeclareCivilWar(parentSec, secPw, pw.Polity, _coef, secession: true);
                     }
@@ -304,11 +304,14 @@ public sealed class MultiNationSim
         }
     }
 
+    /// <summary>1 つの国だけが離れる建国（反乱）＝その場の親の貨幣の循環の位置で <see cref="FoundNation"/> へ。</summary>
+    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity) => FoundNation(parent, regs, polity, parent.World.MoneyCyclePosition());
+
     /// <summary>
     /// ★建国路の1本＝反乱国家の建国（呼び手が直ちに内戦タグの戦争を開く＝講和相当の状態は張らない・ログも開戦側）。〔履歴 MultiNationSim.cs#30〕
     /// <paramref name="moneyCycle"/>＝州が離れる前の親の貨幣の循環の位置（<see cref="World.InheritPrices"/> へ渡す）。
     /// </summary>
-    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity, double moneyCycle)
+    private void FoundNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity, double moneyCycle)
     {
         var reg = regs[0];
         var pw = parent.World;
