@@ -181,13 +181,13 @@ public class EmptyLandGainTests
     {
         var (sim, w, me) = Board("カンパラ"); var c = w.Coef;
         foreach (var row in Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == Catalog.SteamshipId)) w.Discovered[row] = true;
-        w.Region.Discovered = w.Discovered; w.ShipSteamShare = new Share(0.5);
+        w.Region.Discovered = w.Discovered; w.ShipSteamShare = new Share(0.5); w.Region.Markets[Catalog.CrudeOilId].LastProduced = 0;   // 燃料は石炭
         double relief = 0.5 + 0.5 / c.ShipTier2CapMult;
         Assert.True(c.ShipTier2CapMult > 1 && Discovery.GoodGate(w.Region, Catalog.SteamshipId) == 1.0, "前提が崩れた：汽船の割り引きが無い");
         (string Name, double PopK)[] lands = [("ドンゴラ", 100), ("センナール", 500), ("ファショダ", 300)];
         var t = Empty(sim.Diplomacy, "スーダン", 0.5, [.. lands.Select(l => Land(l.Name, l.PopK))]);
         var rates = Diplomacy.LandRatesOf(w, c); double plan = Diplomacy.LandGainOf(w, t, c, rates).Ship / rates.ShipPerBurden;
-        Near(30000 * 0.02 * w.CostPriceLevel * (0.5 * Catalog.RefPrices[Catalog.SailingShipId] / 30 + 0.5 * Catalog.RefPrices[Catalog.SteamshipId] / (30 * c.ShipTier2CapMult)), rates.ShipPerBurden);   // 船の代金は今の船腹の帆船と汽船の割合
+        Near(30000 * w.CostPriceLevel * (0.02 * (0.5 * Catalog.RefPrices[Catalog.SailingShipId] / 30 + 0.5 * Catalog.RefPrices[Catalog.SteamshipId] / (30 * c.ShipTier2CapMult)) + 0.5 * 0.0016 * Catalog.RefPrices[Catalog.CoalId]), rates.ShipPerBurden);   // 船の代金は今の船腹の帆船と汽船の割合・燃料は汽船の分だけ
         Colonial.Step(w, c); double before = w.ColonialShipBurden;
         Assert.True(w.Invade(t)); Assert.Equal(3, w.Regions.Count(r => r.Tier == RegionTier.Colonial));
         Colonial.Step(w, c); double added = w.ColonialShipBurden - before;
@@ -195,6 +195,56 @@ public class EmptyLandGainTests
         Assert.True(hand > 0); Near(hand, added); Near(hand, plan);
         double sum = 0; foreach (var r in w.Regions) if (r.Tier == RegionTier.Colonial) sum += Colonial.ShipBurdenOf(w, c, r.Name, r.SumPopulation());
         Near(w.ColonialShipBurden, sum * Colonial.SteamRelief(w, c).Relief, 1e-12);
+    }
+
+    /// <summary>汽船を発見済み・船腹は全て汽船・燃料は石炭（<paramref name="oil"/> なら原油）の盤。戻り値＝船腹 1 あたりの月の〈船の代金・燃料〉（参照の値段×物価水準・手の数）。</summary>
+    private static (double Ship, double Fuel) Steamers(World w, bool oil = false)
+    {
+        foreach (var row in Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == Catalog.SteamshipId)) w.Discovered[row] = true;
+        var m = w.Region.Markets; w.Region.Discovered = w.Discovered; w.ShipSteamShare = new Share(1.0);
+        Assert.Equal(1.0, Discovery.GoodGate(w.Region, Catalog.SteamshipId)); Assert.Equal(0.0016, w.Coef.ShipFuelRate); Assert.Equal(1.5, w.Coef.ColonyFuelOilEnergyRatio); Assert.Equal(2.5, w.Coef.ShipTier2CapMult);
+        m[Catalog.CoalId].Price = Catalog.RefPrices[Catalog.CoalId] * w.CostPriceLevel; m[Catalog.CrudeOilId].Price = m[Catalog.CoalId].Price; m[Catalog.CrudeOilId].LastProduced = oil ? 1e9 : 1e-3;   // 同じ値段なら熱量の大きい原油が安い＝船隊に足りる産出がある時だけ選ばれる（わずかな産油では石炭のまま）
+        return (0.02 * Catalog.RefPrices[Catalog.SteamshipId] / 75 * w.CostPriceLevel, 0.0016 * (oil ? Catalog.RefPrices[Catalog.CrudeOilId] / 1.5 : Catalog.RefPrices[Catalog.CoalId]) * w.CostPriceLevel);
+    }
+
+    [Fact]
+    public void 船の代金だけなら得でも燃料まで足すと損の土地は取らない()
+    {
+        var (sim, w, _) = Board("マノクワリ"); var (ship, fuel) = Steamers(w);
+        var t = Empty(sim.Diplomacy, "マレー", 0.5, Land("マレー", 550));
+        double tax = 550 * 0.1 * 0.7, burden = 0.12 * Sea(w, "マレー") / 10_000 * 550 / Unit / 2.5;
+        Assert.True(fuel > 0.2 * ship, $"前提が崩れた：燃料 {fuel}・船 {ship}");
+        w.ShipCapacity = 1.5 * 1.1 * tax / (burden * (ship + fuel));   // 船の代金と燃料の和が税のちょうど 1.1 倍（負担 0.5＝塞がっていない船腹は 1.5 分の 1）
+        Near(1.1 * tax, Gain(w, t).Ship); Assert.True(1.1 * tax * ship / (ship + fuel) < tax, "前提が崩れた：船の代金だけで損");
+        AiStep(w); Assert.False(Owns(w, "マレー"), "燃料を数えずに取った");
+        w.ShipSteamShare = new Share(1.0); w.Coef.ShipFuelRate = 0;   // 燃料の要らない船
+        Near(1.1 * tax * ship / (ship + fuel), Gain(w, t).Ship);
+        AiStep(w); Assert.True(Owns(w, "マレー"), "燃料が要らないのに取らない");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 燃料の見込みは取った後に国庫が買う燃料の額と計器の列に合う(bool oil)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_landf_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, null);
+            var (sim, w, _) = Board("カンパラ"); var c = w.Coef; var (ship, fuel) = Steamers(w, oil); w.ColonialShipBurden = 0;
+            Instruments.Phase(sim, 1789UL, "open");
+            var t = Empty(sim.Diplomacy, "スーダン", 0.5, Land("ドンゴラ", 100), Land("センナール", 500));
+            double burden = (Sea(w, "ドンゴラ") * 100 + Sea(w, "センナール") * 500) * 0.12 / 10_000 / Unit / 2.5, plan = Gain(w, t).Ship;
+            Near(45000 * burden * (ship + fuel), plan);
+            Assert.True(w.Invade(t));
+            w.ShipCapacity = 45000 * (1 + burden);   // 塞がった分だけ船を買い足した＝見込みの前提（使える船腹を保つ）
+            Colonial.Step(w, c); int g = oil ? Catalog.CrudeOilId : Catalog.CoalId;
+            Near(45000 * burden * fuel, w.LastColonialUpkeepPerMonth.Value / EconomyStep.StatePriceAfford(w.Region, c, g) * (Catalog.RefPrices[g] * w.CostPriceLevel / w.Region.Markets[g].Price));   // 払いは市場の値段＝参照の値段へ直して比べる
+            Instruments.Close(sim);
+            var inv = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); double G(string col) => double.Parse(inv[1].Split('\t')[Array.IndexOf(inv[0].Split('\t'), col)], System.Globalization.CultureInfo.InvariantCulture);
+            Near(45000 * burden * (ship + fuel), G("landShipPerMonth"), 1e-6);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     [Fact]

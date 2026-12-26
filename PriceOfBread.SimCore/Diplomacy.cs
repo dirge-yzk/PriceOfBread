@@ -1731,18 +1731,18 @@ public sealed class Diplomacy
         if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
-    /// <summary>(2317) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・船の負担 1 あたりの船の代金。</summary>
+    /// <summary>(2317) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・船の負担 1 あたりの補給の船の費用（船の代金と汽船の燃料）。</summary>
     internal readonly record struct LandRates(double TaxPerK, double ShipPerBurden);
 
     /// <summary>(2317) 国の無い土地を取った月から増える税と補給の船の費用の見込み（自国の通貨・月）。
     /// 専売と行政は入れない：取った直後の州は市場の買い手も役人も居ない＝どちらも 0 から始まり、育つ間は専売の取りが実際に払う行政をわずかに上回るだけで、ほぼ打ち消し合う（基線の実の帳。設計 root1226_emptyland.md 版 4）。
     /// 社会保障は入れない：国の請求は裁量の余剰の枠で決まっていて（<see cref="Fiscal.WelfareClaim"/>）、住民が増えても増えず、同じ額を多い頭数で分けるだけ。
-    /// 兵の給与と装備も入れない：母数が増えた分だけ国庫の払いは増えるが、引き換えに陸の力が増える＝兵の損得は門の陸の余り（<see cref="LandSurplusGate"/>）が兵の数で見ている。</summary>
+    /// 兵の給与と装備も入れない：住民が増えた分だけ国庫の払いも陸の力も増えるが、どちらも数えない。門の陸の余り（<see cref="LandSurplusGate"/>）は今の余りだけを見る＝取った後の払いはどこにも数えられていない。</summary>
     internal readonly record struct LandGain(double Tax, double Ship) { internal double Net => Tax - Ship; }
 
     /// <summary>(2317) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
     /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均・
-    /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
+    /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）と、同じ船腹の汽船の分の燃料（国庫が買う 1 船腹あたりの量は <see cref="Colonial.Step"/> と同じ・財の選びも同じ関数・値段は船と同じ読み）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
         double farmers = 0, tax = 0;
@@ -1756,7 +1756,8 @@ public sealed class Diplomacy
         double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
         foreach (int g in c.ShipGoodIds)
             refPerCap += g == c.ShipTier2GoodId ? steam * Catalog.RefPrices[g] / (c.TransportCapPerUnit * c.ShipTier2CapMult) : (1.0 - steam) * Catalog.RefPrices[g] / c.TransportCapPerUnit;
-        return new(farmers > 0 ? tax / farmers : 0, w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay * refPerCap * w.CostPriceLevel);
+        var (fuelG, fuelQty) = Colonial.ChooseFuelGood(w.Region, c, c.ShipFuelRate * steam * w.ShipCapacity);   // 船隊の全部の量で選ぶ（わずかな産油で原油へ跳ばない）
+        return new(farmers > 0 ? tax / farmers : 0, (w.ShipCapacity * c.TransportDecay * refPerCap + Catalog.RefPrices[fuelG] * fuelQty) / (1.0 + w.ColonialShipBurden) * w.CostPriceLevel);
     }
 
     /// <summary>(2317) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税の届きは、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>

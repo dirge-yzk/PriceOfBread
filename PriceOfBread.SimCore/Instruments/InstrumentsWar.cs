@@ -175,11 +175,13 @@ public static partial class Instruments
         for (int k = 0; k < LandYears.Length; k++) for (int j = 0; j < LandActualN; j++) s += "\t" + F(x is not null && x.Months[k] == 12 ? x.Sum[k, j] / 12 : double.NaN);
         return s;
     }
-    /// <summary>船の負担 1 あたりの月の船の代金（計器の側の組み直し）。</summary>
+    /// <summary>船の負担 1 あたりの月の船の代金と汽船の燃料（計器の側の組み直し）。燃料の財は Colonial.ChooseFuelGood の決まりを写す：船隊の全部が 1 か月に要る量の 4 分の 1 を超える原油の産出があり、同じ熱量の値段が石炭より安ければ原油。</summary>
     static double LandShipBill(World w, Coefficients c)
     {
         double steam = Colonial.SteamRelief(w, c).Steam;
-        return w.ShipCapacity / (1 + w.ColonialShipBurden) * c.TransportDecay / c.TransportCapPerUnit * w.CostPriceLevel * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult);
+        double free = w.ShipCapacity / (1 + w.ColonialShipBurden), coalQ = c.ShipFuelRate * steam, ratio = c.ColonyFuelOilEnergyRatio; var oil = w.Region.Markets[Catalog.CrudeOilId]; var coal = w.Region.Markets[Catalog.CoalId];
+        double fuel = ratio > 0 && oil.LastProduced > 0.25 * coalQ * w.ShipCapacity / ratio && oil.Price < coal.Price * ratio ? Catalog.RefPrices[Catalog.CrudeOilId] / ratio : Catalog.RefPrices[Catalog.CoalId];
+        return free * w.CostPriceLevel * (c.TransportDecay / c.TransportCapPerUnit * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult) + coalQ * fuel);
     }
 
     /// <summary>(2317) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 の式）。国のある標的は nan。</summary>

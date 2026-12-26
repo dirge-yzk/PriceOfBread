@@ -3,20 +3,22 @@
 import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
 NEED=[f'land{k}' for k in('TaxPerMonth','ShipPerMonth','ShipBurdenIndex','EngineNetPerMonth','ShipBurdenAddedIndex','Count','ShipBurdenAddedLandCount')]+[f'land{y}y{k}' for y in(5,20) for k in('HeldCount','TaxPerMonth','MonopolyPerMonth','AdminPerMonth','ShipPerMonth','PublicPerMonth','BuildPerMonth','StateFactoryPerMonth','ArmyPerMonth')]
-BROKEN=[]
+BROKEN=[];UNREAD=[]
 def verdict(g,t,*x):
     print(g,'判定:',t,*x)
     if t=='破れた': BROKEN.append(g)
+    if t.startswith('読めない'): UNREAD.append(g)
 EI=('Tax','Ship')   # 見込みの項
 def main():
-    d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter();cap={}
+    d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter();cap={};opened=[];tried=set()
     for s in range(b,b+n):
         lack=[k for k in NEED if k not in open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig').readline().rstrip('\r\n').split('\t')]
         if lack: print(f'種 {s} の invade_s に列が無い {len(lack)} 本',*lack[:4]);[verdict(g,'破れた') for g in('W1','W2','W3','W4','W5')];return 1
         for r in csv.DictReader(open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'):
+            tried.add((s,r['invader'],r['q']))
             if r['targetIsNation']!='0': state[r['invader']]+=1
             else: rows.append((s,r))
-        for r in csv.DictReader(open(f'{d}/warentry_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'): cap[s,r['nation'],r['quarter']]=F(r['r_maxDep'])>0
+        for r in csv.DictReader(open(f'{d}/warentry_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'): cap[s,r['nation'],r['quarter']]=F(r['r_maxDep'])>0;F(r['r_ok'])>0 and opened.append((s,r['nation'],r['quarter']))
     sub=[x for x in rows if x[1]['submitted']=='1']
     # W1 船の負担の式：母集合＝屈服し、取った後の最初の月の歩の時に標的の土地の全部を持っていた行
     seen=[x for x in sub if F(x[1]['landShipBurdenAddedLandCount'])==F(x[1]['landCount'])>0];out=len(sub)-len(seen)
@@ -54,6 +56,7 @@ def main():
                 o.append(f'{k} 見込み÷実の中央 {st.median(x/z if z>0 else 1.0 if x<=0 else float("inf") for x,z in zip(e,a)):.2f}')
             tax=[g(r,'Tax') for r in m]
             o.append(f"見込みに無い項 専売÷税の中央 {st.median(g(r,'Monopoly')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}・払った行政÷税の中央 {st.median(g(r,'Admin')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}"+''.join(f"・{n}÷税の中央 {st.median(g(r,k)/t if t>0 else 0 for r,t in zip(m,tax)):.2f}" for k,n in(('Public','ほかの払い'),('Army','兵の給与'),('Build','工事の材料'),('StateFactory','国営工場の損'))))
+            o.append(f"兵の給与÷税の最大 {max((g(r,'Army')/t if t>0 else float('inf')) for r,t in zip(m,tax)):.2f}・税を超える {sum(g(r,'Army')>t for r,t in zip(m,tax))} 行・船の見込み÷実が 0.6 未満 {sum(F(r['landShipPerMonth'])<.6*g(r,'Ship') for r in m)} 行")
             print('  ',*o,sep=' ｜ ')
     for lab,y1 in(('1850 年まで',1850),('全期間',9999)):
         k=C.Counter(r['invader'] for _,r in rows if int(r['year'])<=y1);u=C.Counter(r['invader'] for _,r in sub if int(r['year'])<=y1)
@@ -61,5 +64,7 @@ def main():
     w=[(s,r) for s,r in sub if cap.get((s,r['invader'],r['q']))];print('屈服のうち、同じ四半期に国のある標的が〈属国が上限〉で断られていた行',len(w),'/',len(sub),C.Counter(r['invader'] for _,r in w).most_common(6))
     print('国のある標的への侵略',sum(state.values()),state.most_common(6))
     for c in('清','マラータ同盟','フランス'): print(c,'種ごと（1850 年まで・仕掛け）',[sum(q==s and r['invader']==c and int(r['year'])<=1850 for q,r in rows) for s in range(b,b+n)])
-    print('破れた門',BROKEN or '無し');return 1 if BROKEN else 0
+    stop=[x for x in opened if x not in tried]   # 記録だけ（W6）：門が開いた標的が在るのに仕掛けが無い国四半期＝全ての候補を損得が断った（損得の条件の無い木では 0）
+    print('式が断った国四半期（門が開いた標的が在り、仕掛けが無い）',len(stop),'/',len(opened),[(c,v,[sum(q==s and k==c for q,k,_ in stop) for s in range(b,b+n)]) for c,v in C.Counter(k for _,k,_ in stop).most_common()])
+    print('読めない門',UNREAD or '無し');print('破れた門',BROKEN or '無し');return 1 if BROKEN else 0
 if __name__=='__main__': sys.exit(main())
