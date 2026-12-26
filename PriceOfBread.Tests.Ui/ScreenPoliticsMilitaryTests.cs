@@ -229,4 +229,36 @@ public class ScreenPoliticsMilitaryTests
         }
         finally { vm.Shutdown(); }
     }
+
+    /// <summary>(2329) c364cp：〈破産による議会の召集〉の行の大きさ＝本体の Step が実際に動かした量（本体の関数を画面も読む）。巻き返し・議会の圧力・王権と軍の圧力は閉じる。
+    /// 手の数＝率×s×(握り−統制力)。盤 2 つは率・利払い・握りが違う。突然変異（画面だけ率を 2 倍で写す）→赤。</summary>
+    [Theory]
+    [InlineData(0.02, 0.2, 0.6, 33.5, 0.004)]
+    [InlineData(0.05, 0.5, 0.8, 90, 0.015)]
+    public void S7_破産による議会の召集の行は本体のStepが動かした量と同じ(double rate, double pc, double dg, double interest, double expected)
+    {
+        var (sim, w, vm) = Make();
+        try
+        {
+            var c = w.Coef;
+            Assert.Equal(0.67, c.MaxInterestShareOfRevenue.Value);   // 手の数の前提
+            c.SummonParliamentRate = rate; c.ParliamentPressureRate = 0; c.ArmyPcPressure = 0;
+            w.CoopParliamentCrown = 0;   // 巻き返しの門を閉じる
+            double gy = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
+            Assert.True(gy > 0, "前提：名目GDP が正");
+            w.GovDebt = new MoneyStock(dg * gy);
+            w.LastRevenuePerMonth = new MoneyPerMonth(100);
+            w.LastInterestPerMonth = new MoneyPerMonth(interest);
+            w.ParliamentControl = pc;
+            Call(vm, "BuildPowerStruggle");
+            var row = vm.PowerShifts.Single(r => r.Name == "破産による議会の召集");
+            Assert.Empty(vm.PowerShifts.Where(r => r.Name != "破産による議会の召集"));
+            double before = w.ParliamentControl;
+            CrownParliament.Step(w, c);
+            double actual = w.ParliamentControl - before;
+            Assert.Equal(expected, actual, 1e-12);
+            Assert.Equal(actual, row.Magnitude, 1e-12);
+        }
+        finally { vm.Shutdown(); }
+    }
 }

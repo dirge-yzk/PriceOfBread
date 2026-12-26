@@ -104,4 +104,40 @@ public class SummonByInterestShareTests
         CrownParliament.Step(w, w.Coef);
         Assert.Equal(0.7, w.ParliamentControl);
     }
+
+    /// <summary>(2329) c364cp：召集の増分は本体の 1 本の関数 SummonDelta から出る（画面も同じ関数を読む）。手の数＝S1・S2・S3 の盤（0.004・0.006・0.002）。Step の前後の統制力の差＝関数の値。</summary>
+    [Theory]
+    [InlineData(0.2, 0.6, 33.5, 0.004, 0.335)]
+    [InlineData(0.2, 0.6, 80, 0.008, 0.8)]
+    [InlineData(0.5, 0.8, 90, 0.006, 0.9)]
+    [InlineData(0.2, 0.6, 16.75, 0.002, 0.1675)]
+    public void SummonDeltaは手の数と一致しStepの前後の差と同じ(double pc, double dg, double interest, double expected, double expectedShare)
+    {
+        var w = Board();
+        Set(w, pc, dg, interest);
+        double d = CrownParliament.SummonDelta(w, w.Coef, out double share);
+        Assert.True(System.Math.Abs(d - expected) <= 1e-12, $"d={d}");
+        Assert.True(System.Math.Abs(share - expectedShare) <= 1e-12, $"share={share}");
+        Assert.Equal(pc, w.ParliamentControl);   // 読むだけ＝状態を変えない
+        CrownParliament.Step(w, w.Coef);
+        Assert.Equal(pc + d, w.ParliamentControl);
+    }
+
+    /// <summary>(2329) 歳入 0・握りが統制力より低い・率 0 の盤では関数の値が 0（歳入 0 の時の歳入比も 0）。</summary>
+    [Fact]
+    public void SummonDeltaは歳入0と握りが低い盤と率0で0()
+    {
+        var w = Board();
+        Set(w, 0.2, 0.6, 10, revenue: 0);
+        Assert.Equal(0.0, CrownParliament.SummonDelta(w, w.Coef, out double share));
+        Assert.Equal(0.0, share);
+        var w2 = Board();
+        Set(w2, 0.7, 0.6, 90);
+        Assert.Equal(0.0, CrownParliament.SummonDelta(w2, w2.Coef, out _));
+        var w3 = Board();
+        Set(w3, 0.2, 0.6, 90);
+        w3.Coef.SummonParliamentRate = 0;
+        Assert.Equal(0.0, CrownParliament.SummonDelta(w3, w3.Coef, out double share3));
+        Assert.Equal(0.0, share3);
+    }
 }

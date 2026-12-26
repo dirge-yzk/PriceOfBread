@@ -6,6 +6,19 @@ public static class CrownParliament
     internal const double CrownRollbackLegitimacyMin = 0.7;
     internal const double CrownRollbackArmyAllegianceMin = 0.3;
 
+    /// <summary>破産による議会の召集の増分＝率×s×max(0, DebtGrip−統制力)（s＝利払い÷歳入÷MaxInterestShareOfRevenue を 0〜1 に収めた比）。読むだけ（状態を変えない）。画面も同じ関数を読む。率が 0 なら 0。</summary>
+    internal static double SummonDelta(World w, Coefficients c, out double interestShare)
+    {
+        interestShare = 0;
+        if (!(c.SummonParliamentRate > 0)) return 0;
+        double rev = w.LastRevenuePerMonth.Value;
+        double x = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
+        interestShare = x;
+        double s = PoliticalQuantities.Clamp01(x / c.MaxInterestShareOfRevenue.Value);
+        double t = PowerShares.DebtGrip(w);
+        return c.SummonParliamentRate * s * System.Math.Max(0, t - w.ParliamentControl);
+    }
+
     public static void Step(World w, Coefficients c)
     {
         double target = ParliamentControlTarget(w.Polity);
@@ -13,11 +26,7 @@ public static class CrownParliament
             w.ParliamentControl = target;
         if (c.SummonParliamentRate > 0)
         {
-            double rev = w.LastRevenuePerMonth.Value;
-            double x = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
-            double s = PoliticalQuantities.Clamp01(x / c.MaxInterestShareOfRevenue.Value);
-            double t = PowerShares.DebtGrip(w);
-            w.ParliamentControl = w.ParliamentControl + c.SummonParliamentRate * s * System.Math.Max(0, t - w.ParliamentControl);
+            w.ParliamentControl = w.ParliamentControl + SummonDelta(w, c, out _);
         }
         if (c.SummonParliamentRate > 0 && w.Crown != CrownForm.None && w.CoopParliamentCrown < -0.5 && w.Legitimacy > CrownRollbackLegitimacyMin && w.ArmyAllegiance > CrownRollbackArmyAllegianceMin)
             w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.SummonParliamentRate);

@@ -115,7 +115,7 @@ public partial class GameViewModel
     //      ①下位量は必ず**エンジンの関数をそのまま呼ぶ**（CrownParliament.SoldierCrownLean／PolicyPreferences.ArmyPower／
     //        PoliticalQuantities.EffectiveCoerce・DriftedPolityCoord／Ideologies.National・SupportAt・BasePolityCoord）。
     //      ②閾値は**エンジンの定数・係数をそのまま読む**（CrownParliament.CrownRollbackLegitimacyMin 等＝数値を書き写さない）。
-    //      ③重複するのは「ゲートの並び」と「係数の掛け算」だけ。下の各ブロックは CrownParliament.Step の該当節と1対1で、
+    //      ③重複するのは「ゲートの並び」と「係数の掛け算」だけ（①の破産による召集は本体の関数 CrownParliament.SummonDelta を読むので重複なし）。下の各ブロックは CrownParliament.Step の該当節と1対1で、
     //        行コメントに係数名/関数名を明記する（行番号は編集のたびにずれるので使わない）＝**式を動かす時は必ず両方を直す**（片方だけ直すとUIが嘘をつく）。
     // ⚠読む時点の差：エンジンは四半期の**開始状態**で各項を順に適用し、ここは**適用後の状態**で同じ式を評価する。
     //    符号と順序は一致するが、大きさは入力が1四半期ぶん動いた分だけずれる。だから「今期の変化」だけは式を使わず
@@ -231,14 +231,11 @@ public partial class GameViewModel
             rows.Add(new PowerShiftRow { Name = name, Value = Fmt.SignedPct2(delta), Magnitude = Math.Abs(delta), Tip = tip, Brush = delta >= 0 ? TermPlus : TermMinus });
         }
 
-        // ① 破産召集（1789三部会）＝CrownParliament.Step の SummonParliamentRate 節（利払い÷歳入の比例・閾値なし）
+        // ① 破産召集（1789三部会）＝CrownParliament.SummonDelta（本体の口・Step と同じ関数を読む・式の写しなし）
         if (c.SummonParliamentRate > 0)
         {
-            double rev = w.LastRevenuePerMonth.Value;
-            double interestShare = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
-            double s = PoliticalQuantities.Clamp01(interestShare / c.MaxInterestShareOfRevenue.Value);
-            Add("破産による議会の召集", c.SummonParliamentRate * s * Math.Max(0, PowerShares.DebtGrip(w) - w.ParliamentControl),
-                $"利払いの歳入比 {Fmt.Share(interestShare)}");
+            double summon = CrownParliament.SummonDelta(w, c, out double interestShare);
+            Add("破産による議会の召集", summon, $"利払いの歳入比 {Fmt.Share(interestShare)}");
         }
         // ② 王権の巻き返し（1907六三クーデタ）＝CrownParliament.Step の巻き返しの節（率は SummonParliamentRate・閾値の定数もエンジンから読む）
         if (c.SummonParliamentRate > 0

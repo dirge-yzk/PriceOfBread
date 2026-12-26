@@ -58,6 +58,7 @@ public class ConscriptFracOfTests
         Assert.DoesNotContain("LandPower", body);
         Assert.DoesNotContain("Math.Clamp(", body[..body.IndexOf("wartimeConscript", StringComparison.Ordinal)]);
         Assert.DoesNotContain("発火の下限", src);
-        Assert.Contains("PowerShares.DebtGrip(w)", src);   // 破産召集の行は本体の比例の式（債権者の握り）を読む
+        Assert.Contains("CrownParliament.SummonDelta(", src);   // 破産召集の行は本体の関数（比例の式・債権者の握り）を読む
+        Assert.DoesNotContain("MaxInterestShareOfRevenue", src);   // 画面に比例の式の写しを置かない
     }
 }
