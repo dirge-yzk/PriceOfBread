@@ -194,7 +194,13 @@ public class TransportInstrumentTests
             ukName = Instruments.NameOf(uk); frName = Instruments.NameOf(fr);
             var pick = uk.Regions.Where(r => r.Id != 0 && r.Tier == RegionTier.Core).OrderByDescending(r => r.SumPopulation()).First();
             moved.Add((pick.Name, uk.Year));
+            // (2312) ②の対照の前提は盤に直に置く：同じ相手（フランスの首都）からの小さい成約を、移す直前と直後に 1 件ずつ計器の口へ渡す（計器だけが読む＝軌道は動かない）。
+            //   前は〈移す前と後の両方で、たまたま同じ相手と売り買いした〉という軌道に頼っていた。
+            var rt = new Instruments.TrRoute { Sea = true, RealSeaKm = 100, EqSea = 100, EqBook = 100 };
+            void Deal(World buyer) => Instruments.TradeDeal(s.Market, buyer, fr, fr.Regions[0], pick, 1.0, 1.0, 1.0, 0.01, rt, !ReferenceEquals(buyer, fr), 0.0, 0.0, uk.Coef.RailGoodId);
+            Deal(uk);
             Territory.TransferRegion(uk, fr, pick, Territory.Rehoming.Ceded);
+            Deal(fr);
         });
         try
         {
