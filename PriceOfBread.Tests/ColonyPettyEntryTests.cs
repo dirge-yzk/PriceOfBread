@@ -3,13 +3,14 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(1014) 線 c94pe：旗 ColonyPettyEntryEmptyTarget（小営業の入口 ①* で空の商人の行き先を飛ばさない）の器の番人。事前登録 measurements/m1014_20261110_prereg_pe.txt [7] の T1〜T4。
-/// 期待は手で置く（エンジンの関数は期待に使わない）：錠 B の開閉は計器 <see cref="Instruments.MerchLocks"/> で先に確かめ、Step の後の頭数を手の数と比べる。
-/// 突然変異（使い捨ての木・measurements/m1014_20261110/mut_*.txt）：M1 旗を読まない・M2 空の行き先の魅力を 0・M3 率の上限を外す・M4 錠 B も外す・M5 :132 も外す・M6 職人の空の行き先も開く。</summary>
+/// <summary>★(1014) 線 c94pe が開いた〈空の商人へ入る道〉の番人。商人の入口の元手の門（工場労働者の純資産が州の平均以上）は消えた＝商人は MerchantFlowTests の式 1 本で行き来する。職人の門（錠 B）は残る。
+/// 期待は手で置く（エンジンの関数は期待に使わない）。手の数＝0.03×10×100÷(100＋1.5×10)＝0.260870（工場労働者 10 人・1 人の稼ぎ 1・商人が入れば受ける取り分 100・借り 0）。
+/// 突然変異：空の商人を飛ばす・元手の効きを外す・率を小商いの 2% へ戻す・職人の空の行き先も開く。</summary>
 [Collection("Instruments")]
 public class ColonyPettyEntryTests
 {
-    private const double Rate = 0.02;   // PettyEntryRatePerQuarter の既定（Coefficients.cs）＝試験が明示で置く
+    private const double Rate = 0.02;   // PettyEntryRatePerQuarter の既定（Coefficients.cs）＝試験が明示で置く（職人の入口だけが読む）
+    private const double Hand = 0.260869565;
 
     private static MultiNationSim Two(ulong seed)
         => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
@@ -32,54 +33,45 @@ public class ColonyPettyEntryTests
         r.Pops[r.ArtisanPopIndex].Size = artisanSize;
         r.Pops[r.MeritToIndex].Size = meritToSize;
         r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
-        r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
+        r.Pops[r.MerchantPopIndex].EarnedPerMonth = r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(merchantSize > 0 ? 100 : 0);
+        MerchantFlowTests.HouseholdsBuy(r, 100);
         r.Pops[r.ArtisanPopIndex].EarnedPerMonth = r.Pops[r.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(100);
         r.Pops[r.MeritToIndex].EarnedPerMonth = r.Pops[r.MeritToIndex].LastEarnedPerMonth = new MoneyPerMonth(1000);
-        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate);
+        w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate); w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // 入った商人が同じ回に資本家へ昇る分を外す
         return (w, r);
     }
 
-    /// <summary>T1：空の商人（頭数 0・稼ぎ 100）・錠 B 開（労働者の貯蓄 400＝頭数あたり 40 ≧ 州の平均）。旗 0 なら Step の後も商人は 0、旗 1 なら商人が入る。</summary>
-    [Fact]
-    public void 空の商人の行き先は旗1でだけ入る()   // (1521) 旗は焼き込んだ＝常に入る（旗 0 の行は消した）
+    /// <summary>T1：空の商人（頭数 0・入れば受ける取り分 100・借り 0）へ、工場労働者の持ち金に依らず同じ人数が入る（貯蓄 0 でも 400 でも・錠 B の開閉に依らない）。</summary>
+    [Theory]
+    [InlineData(400, true)]
+    [InlineData(0, false)]
+    public void 荷の借りが無ければ空の商人へ持ち金に依らず入る(double workerSav, bool lockB)
     {
-        var (w, r) = Craft(0, 400);
+        var (w, r) = Craft(0, workerSav);
         var locks = Instruments.MerchLocks(r, Rate);
-        Assert.True(locks.LockBOpen, "錠 B が開いていない（盤面の前提が崩れた）");
+        Assert.Equal(lockB, locks.LockBOpen);
         Assert.True(locks.MerchantEmpty, "商人が空でない（盤面の前提が崩れた）");
         Meritocracy.Step(w, w.Coef);
         double after = r.Pops[r.MerchantPopIndex].Size;
-        Assert.True(after > 1e-6, $"旗 1 で空の商人の行き先に入りが無い：{after}");
+        Assert.True(System.Math.Abs(after - Hand) <= 1e-8, $"空の商人への入り {after:R} ≠ 手の {Hand}");
     }
 
-    /// <summary>T2（反証役 ③ の形）：旗 1 でも、錠 B が閉（労働者の貯蓄 0）なら Step の後の商人は 0。錠の開閉は計器で先に確かめる。</summary>
-    [Fact]
-    public void 錠Bが閉じていれば旗1でも空の商人は0のまま()
+    /// <summary>T2：商人がほぼ居ない（10 億分の 1）州に荷の借りが残る時は、立て替える持ち金が在る分だけ入る：持ち金 0 なら 0・工場労働者の持ち金の和（400）と同じ額の借りなら手の数の半分。ちょうど 0 人の州には借りが残らない（州の人が継ぐ）。</summary>
+    [Theory]
+    [InlineData(0, 0.0)]
+    [InlineData(400, 0.5)]
+    public void 荷の借りが残る商人へは立て替えられる分だけ入る(double workerSav, double part)
     {
-        var (w, r) = Craft(0, 0);
-        var locks = Instruments.MerchLocks(r, Rate);
-        Assert.False(locks.LockBOpen, "錠 B が閉じていない（盤面の前提が崩れた）");
-        Assert.True(locks.MeritActive, "社会移動の節に着かない州（対照が効かない）");
+        var (w, r) = Craft(1e-9, workerSav);
+        r.Pops[r.MerchantPopIndex].Debt = new MoneyStock(400);
         Meritocracy.Step(w, w.Coef);
-        Assert.Equal(0.0, r.Pops[r.MerchantPopIndex].Size);
+        double after = r.Pops[r.MerchantPopIndex].Size;
+        Assert.True(System.Math.Abs(after - part * Hand) <= 1e-8, $"商人への入り {after:R} ≠ 手の {part * Hand}");
     }
 
-    /// <summary>T3：旗 1 の空の行き先の流れは率の上限の内（魅力は 1e16 の桁でも min(魅力−1,1)＝1）＝増えは 0.02×労働者の頭数（Step の前の 10）の 0.25〜2 倍。</summary>
+    /// <summary>T4：空の職人の行き先と空の専門職（① の行き先）は開かない（持ち場の外へ広げない）。対照：同じ盤面で商人は入る。</summary>
     [Fact]
-    public void 空の行き先の流れは率の上限の内()
-    {
-        var (w, r) = Craft(0, 400);
-        double worker0 = r.Pops[r.MeritFromIndex].Size;
-        Assert.Equal(10.0, worker0);
-        Meritocracy.Step(w, w.Coef);
-        double gain = r.Pops[r.MerchantPopIndex].Size;
-        Assert.True(gain <= 2 * Rate * worker0, $"入りが率の上限を超えた：{gain} > {2 * Rate * worker0}");
-        Assert.True(gain >= 0.25 * Rate * worker0, $"入りが率の上限より桁で小さい：{gain} < {0.25 * Rate * worker0}");
-    }
-
-    /// <summary>T4：旗 1 でも、空の職人の行き先と空の専門職（① の行き先）は旗 0 と同じ頭数（持ち場の外へ広げない）。対照：同じ盤面で商人は旗 1 でだけ入る。</summary>
-    [Fact]
-    public void 旗1でも職人と専門職の空の行き先は開かない()
+    public void 職人と専門職の空の行き先は開かない()
     {
         double Art(out double merit, out double merch)
         {
@@ -89,7 +81,6 @@ public class ColonyPettyEntryTests
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;
         }
-        // (1521) 旗は焼き込んだ＝旗 0 の世界の頭数（盤面で置いた 0 のまま）を手の数 0 で名乗る。
         double a1 = Art(out double m1, out double c1);
         Assert.Equal(0.0, a1);
         Assert.Equal(0.0, m1);

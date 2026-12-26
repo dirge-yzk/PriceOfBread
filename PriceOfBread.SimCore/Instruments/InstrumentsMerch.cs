@@ -5,9 +5,9 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string MerchHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\tmerchantK\tartisanK\tworkerK\tmerchantEmpty\tartisanEmpty\t"
-        + "avgPerCap\tworkerSavPerCap\tmeritActive\tlockBOpen\tlockABlockedMerchant\tlockABlockedArtisan\t"
+        + "avgPerCap\tworkerSavPerCap\tmeritActive\tlockBOpen\tlockABlockedArtisan\t"
         + "merchEarnedPerCap\tworkerIncomePerCap\temptyMerchantEarnedPerMonth\tmerchantDebt\tpromotionPremium"
-        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader + MidHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
+        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader + MidHeader + MerchGoHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
 
     /// <summary>空の判定の閾値（エンジンの Meritocracy.Eps と同じ値の写し・係数ではない）。</summary>
     internal const double MerchEps = 1e-9;
@@ -22,8 +22,9 @@ public static partial class Instruments
         public readonly double[] Route = new double[5];
         public double SavPerCap = double.NaN, GateIn = double.NaN;
         public readonly double[] Mid = new double[MidLayers * MidCols];   // (2189) 本国の州の専門職と職人（層×列・見出し MidHeader の順・植民地格の州は nan）
-        public MerchStepAcc() { System.Array.Fill(Mid, double.NaN); }
-        public void Reset() { System.Array.Clear(Route); SavPerCap = double.NaN; GateIn = double.NaN; System.Array.Fill(Mid, double.NaN); }
+        public readonly double[] Go = new double[MerchGoCols];   // 商人の行き来（全ての格の州・見出し MerchGoHeader の順）
+        public MerchStepAcc() { System.Array.Fill(Mid, double.NaN); System.Array.Fill(Go, double.NaN); }
+        public void Reset() { System.Array.Clear(Route); SavPerCap = double.NaN; GateIn = double.NaN; System.Array.Fill(Mid, double.NaN); System.Array.Fill(Go, double.NaN); }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, MerchStepAcc> MerchSteps = new();
 
@@ -43,6 +44,12 @@ public static partial class Instruments
         + "\tburK\tburEarnPc\tburX\tburInK\tburOutK\tburExitK\tburForcedInK\tdocK\tdocEarnPc\tdocX\tdocInK\tdocOutK\tdocExitK\tdocForcedInK"
         + "\tartK\tartEarnPc\tartX\tartInK\tartOutK\tartExitK\tartForcedInK";
 
+    /// <summary>merch_s の末尾の 7 列（社会移動の頭・人を動かす前の盤から計器が自分で数える。額は国の通貨）：商人の先月の手取りの総額（商人 0 人の州は、入れば受ける流通の取り分）・工場労働者 1 人の先月の手取り・
+    /// 商人の行き先の人数＝(商人＋工場労働者)×手取り÷(手取り＋点×工場労働者)・入りに掛かる元手の効き（0〜1）・中流の出で商人を出た人の行き先（工場労働者・農民・ほか）。</summary>
+    internal const string MerchGoHeader = "\tmerchSettledPerMonth\tworkerSettledPerCap\tmerchTargetK\tmerchCapitalShare\tmerchToWorkerK\tmerchToPeasantK\tmerchToOtherK";
+    internal const int MerchGoCols = 7;
+
+    [System.ThreadStatic] static Pop? _merchPop;          // 社会移動の区間の今の州の商人（全ての格・ClsEnd で放す）
     [System.ThreadStatic] static Region? _midRegion;      // 社会移動の区間の今の州（本国格＝Core・Integrated の州だけ・ClsEnd で放す）
     [System.ThreadStatic] static MerchStepAcc? _midAcc;
 
@@ -54,7 +61,7 @@ public static partial class Instruments
     /// </summary>
     internal static void MidBegin(Region r, Coefficients c)
     {
-        _midRegion = null; _midAcc = null;
+        _midRegion = null; _midAcc = null; _merchPop = null;
         if (!Wants("merch_s")) return;
         var a = MerchSteps.GetValue(r, _ => new MerchStepAcc());
         var worker = r.Pops[r.MeritFromIndex];
@@ -66,6 +73,13 @@ public static partial class Instruments
             var mt = r.Pops[r.MerchantPopIndex];
             a.SavPerCap = mt.Size > MerchEps ? mt.Savings.Value / mt.Size : double.NaN;
             a.GateIn = point > MerchEps && Earn(mt) < point ? 1 : 0;
+            double take = mt.Size > 1e-12 ? Net(mt) : EconomyStep.VacantMerchantEarned(r, c), sales = System.Math.Max(0, take), crowd = point * worker.Size, all = mt.Size + worker.Size, owe = mt.Debt.Value;
+            double own = worker.Size > MerchEps ? System.Math.Max(0, NetOf(worker)) / worker.Size * all : 0;
+            a.Go[0] = take; a.Go[1] = worker.Size > MerchEps ? Net(worker) / worker.Size : double.NaN;
+            a.Go[2] = sales + crowd > 0 ? all - all * crowd / (sales + crowd) : mt.Size;
+            a.Go[3] = owe > 0 ? 1.0 - owe / (owe + own) : 1.0;
+            a.Go[4] = a.Go[5] = a.Go[6] = 0;
+            _merchPop = mt; _midAcc = a;
         }
         if (r.Tier == RegionTier.Colonial) return;
         for (int k = 0; k < MidLayers; k++)
@@ -84,6 +98,7 @@ public static partial class Instruments
     static void MidMove(Pop from, Pop to, double outK, double inK)
     {
         var r = _midRegion; var a = _midAcc;
+        if (a is not null && _clsRoute == ClsRtMidFall && ReferenceEquals(from, _merchPop)) a.Go[to.ClassId == PopClass.Worker ? 4 : to.ClassId == PopClass.Peasant ? 5 : 6] += outK;
         if (r is null || a is null) return;
         for (int k = 0; k < MidLayers; k++)
         {
@@ -107,7 +122,10 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, MerchBuf> MerchBufs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, MerchSink> MerchSinks = new();
 
-    /// <summary>1 つの州の再計算の結果（純関数の返り値）。</summary>
+    /// <summary>試験の読み口：この州の商人の行き来の 7 列の写し。</summary>
+    internal static double[]? MerchGoGet(Region r) => MerchSteps.TryGetValue(r, out var a) ? (double[])a.Go.Clone() : null;
+
+    /// <summary>1 つの州の再計算の結果（純関数の返り値）。LockBOpen＝職人の入口の元手の門（商人は読まない）。</summary>
     internal readonly record struct MerchLocksRow(double PopK, double MerchantK, double ArtisanK, double WorkerK, bool MerchantEmpty, bool ArtisanEmpty,
         double AvgPerCap, double WorkerSavPerCap, bool MeritActive, bool LockBOpen, double MerchEarnedPerCap, double WorkerIncomePerCap, double EmptyMerchantEarned, double MerchantDebt);
 
@@ -228,7 +246,7 @@ public static partial class Instruments
             var m = MerchLocks(r, pettyRate);
             var stepAcc = MerchSteps.GetValue(r, _ => new MerchStepAcc()); stepAcc.Reset(); buf.Steps.Add(stepAcc);   // stepAcc〔履歴 InstrumentsMerch.cs#7〕
             buf.Rows.Add(string.Join("\t", I(w.Year), nation, r.Name, r.Tier.ToString(), F(m.PopK), F(m.MerchantK), F(m.ArtisanK), F(m.WorkerK), B(m.MerchantEmpty), B(m.ArtisanEmpty),
-                F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive), B(m.LockBOpen), B(m.LockBOpen && m.MerchantEmpty), B(m.LockBOpen && m.ArtisanEmpty),
+                F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive), B(m.LockBOpen), B(m.LockBOpen && m.ArtisanEmpty),
                 F(m.MerchEarnedPerCap), F(m.WorkerIncomePerCap), F(m.EmptyMerchantEarned), F(m.MerchantDebt), F(premium)));
             buf.Tails.Add(RmAnchorTail(r, w.Coef));   // (1662) c198rm
         }
@@ -252,6 +270,7 @@ public static partial class Instruments
                 foreach (double v in st.Route) { sk.W.Write('\t'); sk.W.Write(F(v)); }
                 sk.W.Write('\t'); sk.W.Write(buf.Tails[i]);   // (1662) c198rm
                 foreach (double v in st.Mid) { sk.W.Write('\t'); sk.W.Write(F(v)); }   // (2189)
+                foreach (double v in st.Go) { sk.W.Write('\t'); sk.W.Write(F(v)); }
                 sk.W.WriteLine();
             }
             buf.Rows.Clear(); buf.Steps.Clear(); buf.Tails.Clear();

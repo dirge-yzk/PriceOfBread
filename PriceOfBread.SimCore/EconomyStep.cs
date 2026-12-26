@@ -589,11 +589,17 @@ public static class EconomyStep
         return (stateMonop, distM, monRent, insure);
     }
 
-    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計の買う財（役務の外）の売れた額×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。⚠入る口は 1 人あたり（人数 0）で割るので、額の大きさは効かず〈売り買いが有るか〉だけが効く。</summary>
+    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計が買った量（<see cref="Market.PopBought"/>・役務の外）×値段×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。
+    /// 商人の行き来の式が額の大きさを読む＝工場の材料・国・造幣に売れた分（取り分は付かない）は数えない。荷の売り上げも数えない（同じ人が荷の代金も払う＝手取りに残るのは取り分）。</summary>
     internal static double VacantMerchantEarned(Region region, Coefficients coef)
     {
         double sold = 0;
-        foreach (var g in region.Goods) if (g.BaseNeed > 0 && g.Tier != GoodTier.Service) sold += region.Markets[g.Id].LastSold * region.Markets[g.Id].Price;
+        foreach (var g in region.Goods)
+        {
+            if (g.Tier == GoodTier.Service || region.Markets[g.Id].PopBought is not { } bought) continue;
+            double q = 0; foreach (double x in bought) q += x;
+            sold += q * region.Markets[g.Id].Price;
+        }
         return sold * coef.MerchantMargin;
     }
 

@@ -79,7 +79,7 @@ public static partial class Instruments
     }
 
     /// <summary>社会移動の末：区間を閉じる。</summary>
-    internal static void ClsEnd() { _clsCur = null; _midRegion = null; _midAcc = null; }
+    internal static void ClsEnd() { _clsCur = null; _midRegion = null; _midAcc = null; _merchPop = null; }
 
     /// <summary>道の札を置く（段は直の Move へ戻す）。</summary>
     internal static void ClsRoute(int route) { _clsRoute = route; _clsStage = ClsStDirect; }
