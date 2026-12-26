@@ -7,8 +7,7 @@ public static class Meritocracy
     public static void Step(World w, Coefficients c)
     {
         bool ins = Instruments.On;
-        if (ins) { Instruments.MbillQuarter(w); Instruments.ClsBegin(w); }
-        EndUncoveredBills(w, ins);
+        if (ins) Instruments.ClsBegin(w);
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
@@ -102,7 +101,7 @@ public static class Meritocracy
                 double szM0 = ins ? merchant.Size : 0; MoneyStock svM0 = merchant.Savings;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
                 Move(from, merchant, merchFlow, c);
-                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(r, merchant.Size - szM0, merchant.Savings - svM0); }
+                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(w, r, merchant.Size - szM0, merchant.Savings - svM0); }
             }
             if (r.ArtisanPopIndex >= 0 && xs[tn] > 1.0 && avgPerCap > Eps && from.Size > Eps
                 && AssetPerCap(from) >= avgPerCap)
@@ -228,12 +227,14 @@ public static class Meritocracy
             if (ins && soldierPop is not null) Instruments.SoldierVacExit(w, r, soldierPop);
         }
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
+        if (ins) Instruments.MbillQuarter(w);
+        EndUncoveredBills(w, ins);   // 段の最後：破産した人は稼ぎを持たずに工場労働者へ入る＝先に入れると、上の比（工場労働者 1 人の稼ぎ・職探しの所得）がその人数で薄まり、同じ四半期に嘘の入りが出る
         if (ins) Instruments.ClsEnd();
         _seatRegion = null;
     }
 
-    /// <summary>商人の返せない借りを終わらせる（四半期に 1 度・社会移動の頭）。覆えない額 L＝max(0, 借り−貯蓄−店に在る商人の荷の値打ち)。国の全ての州の L を足し、和を国の資本家の貯蓄から貯蓄の比で 1 回だけ取って消す
-    /// （今の銀行は国の資本家へ貸し、国の資本家から取り立てる＝Credit.MoveLoans）。足りなければどの州も同じ割りだけ消す＝州の並びに依らない。手形と同じ額が貯蓄から消える＝基礎の貨幣は動かない。
+    /// <summary>商人の返せない借りを終わらせる（四半期に 1 度・社会移動の最後）。覆えない額 L＝max(0, 借り−貯蓄−店に在る商人の荷の値打ち)。国の全ての州の L を足し、和を国の資本家の貯蓄から貯蓄の比で 1 回だけ取って消す
+    /// （企業への貸しの出し入れ＝Credit.MoveLoans が触れるのは首都の州の資本家だけ。破産の損は、店の借りが国のどの州にも在るので、国の全ての州の資本家で分ける）。足りなければどの州も同じ割りだけ消す＝州の並びに依らない。手形と同じ額が貯蓄から消える＝基礎の貨幣は動かない。
     /// 商人のうち 消した額÷借り の割合が、お金も借りも国債も持たずに工場労働者へ移る。手元の国債は覆いに数えない（売って返す道が無い）。商人の居ない州の借りには触れない。</summary>
     internal static void EndUncoveredBills(World w, bool ins = false)
     {
@@ -257,7 +258,7 @@ public static class Meritocracy
             var lost = bare * borne; double had = m.Size, gone = had * (lost / m.Debt);
             m.Debt -= lost;
             var worker = r.Pops[r.MeritFromIndex];
-            if (ins) Instruments.ClsMoveBegin(m, worker);
+            if (ins) { Instruments.ClsRoute(Instruments.ClsRtNone); Instruments.ClsMoveBegin(m, worker); }
             Pop.Blend(m, worker, gone, money: false);
             if (ins) { Instruments.ClsMoveEnd(m, worker); Instruments.MbillBankrupt(w, r, had, had - m.Size, lost); }
         }

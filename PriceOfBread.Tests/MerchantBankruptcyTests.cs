@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>商人の返せない借りの終わり（枝 fx/merchbankrupt・番号は〈合流が付ける〉）：四半期に 1 度、借りのうち〈貯蓄＋店の荷の値打ち〉で覆えない割合だけの商人が破産して工場労働者へ移り、損は国の資本家の貯蓄から消える。
 /// 盤＝イギリスとフランス。どの層の貯蓄も借りも 0・商人の荷も 0 に置いてから、読む州だけに数を置く。社会移動のほかの率は 0＝Meritocracy.Step の 1 回で動くのは破産だけ。期待は手の数。
-/// 壊し方（どれも赤になる事を確かめた）：資本家から取らずに借りだけ消す・破産した人が借りを持って移る・店の荷を数えない・全員を破産させる・州ごとに順に取る・商人 0 人の州にも掛ける・CapitalMarket.Investors（商人も含む）から取る・Step から呼ばない。</summary>
+/// 壊し方（どれも赤になる事を確かめた）：資本家から取らずに借りだけ消す・破産した人が借りを持って移る・店の荷を数えない・全員を破産させる・州ごとに順に取る・商人 0 人の州にも掛ける・CapitalMarket.Investors（商人も含む）から取る・Step から呼ばない・Step の頭（人を動かす前）で呼ぶ。</summary>
 [Collection("Instruments")]
 public class MerchantBankruptcyTests
 {
@@ -20,11 +20,12 @@ public class MerchantBankruptcyTests
         public readonly World W;
         public readonly Region A, B;
 
-        public Board()
+        /// <param name="still">真＝社会移動のほかの率を 0 に置く。</param>
+        public Board(bool still = true)
         {
             var c = Sim.Coef; var off = new RatePerQuarter(0);
-            c.JobSearchRatePerQuarter = c.PromotionSpeedPerQuarter = c.MiddleExitRatePerQuarter = c.PettyEntryRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
-            c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
+            if (still) c.JobSearchRatePerQuarter = c.PromotionSpeedPerQuarter = c.MiddleExitRatePerQuarter = c.PettyEntryRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
+            if (still) c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
             foreach (var n in Sim.Nations) foreach (var r in n.World.Regions)
             {
                 foreach (var p in r.Pops) { p.SetSavings(0); p.Debt = default; if (p.IsSoldier) p.Size = 0; }
@@ -155,6 +156,29 @@ public class MerchantBankruptcyTests
             Is(b.W.Regions.Sum(r => r.Pops.Sum(p => p.Debt.Value)), b.Loans, $"四半期 {q} の与信と借りの和"); if (Board.Mer(b.A).Size < had - 1e-9) broke++;
         }
         Assert.True(broke > 30, $"前提が崩れた：破産した四半期が {broke}"); Assert.True(Board.Mer(b.A).Size > 0, "商人が 1 人も残らない");
+    }
+
+    /// <summary>破産は、同じ四半期のほかの移りを変えない：社会移動の率をそのままにした 2 つの盤で、違うのは店の荷のうち商人の物の割合だけ（借りを覆えない・覆える）。商人と工場労働者のほかの全ての層の人数がビットまで同じで、2 つの盤の商人の差＝工場労働者の差。
+    /// 工場労働者 1 人の稼ぎ 1・ほかの民の層 2.2＝昇格の比 2.2÷1.5 は頭打ちの手前＝薄まれば入りが増える形。破産を段の頭に置くと赤。</summary>
+    [Fact]
+    public void 破産した人は同じ四半期の昇格と職探しを変えない()
+    {
+        Board Make(double share)
+        {
+            var b = new Board(still: false); b.Put(b.A, 60, 10, 200); b.A.Markets[0].MerchantShare = new Share(share); Board.Capital(b.A).SetSavings(1000); Board.Worker(b.A).SetSavings(400);
+            foreach (var r in b.W.Regions) foreach (var p in r.Pops) { p.LastEarnedPerMonth = new MoneyPerMonth((ReferenceEquals(p, Board.Worker(r)) ? 1.0 : ReferenceEquals(p, r.MerchantPop) ? 1.5 : 2.2) * p.Size); p.EducationFill = 0.5; p.Literacy = 0.5; }
+            Board.Worker(b.A).UnemploymentEma = new Share(0.1);
+            return b;
+        }
+        Board bad = Make(0.05), good = Make(0.5); double[] before = bad.A.Pops.Select(p => p.Size).ToArray(); Assert.True(Meritocracy.UncoveredBill(bad.A, Board.Mer(bad.A)).Value > 25 && Meritocracy.UncoveredBill(good.A, Board.Mer(good.A)).Value == 0, "前提が崩れた：覆えない額");
+        Is(0, bad.Quarter(), "基礎の貨幣の動き", 1e-6); good.Quarter(); int up = 0;
+        for (int k = 0; k < bad.W.Regions.Count; k++)
+        {
+            Region x = bad.W.Regions[k], y = good.W.Regions[k];
+            for (int i = 0; i < x.Pops.Count; i++) if (i != x.MerchantPopIndex && i != x.MeritFromIndex) Assert.True(x.Pops[i].Size == y.Pops[i].Size, $"{x.Name} の層 {i}：破産の在る盤 {x.Pops[i].Size}・無い盤 {y.Pops[i].Size}");
+        }
+        foreach (int i in new[] { bad.A.MeritToIndex, bad.A.TeacherPopIndex, bad.A.DoctorPopIndex, bad.A.ArtisanPopIndex }) if (i >= 0 && bad.A.Pops[i].Size > before[i]) up++;
+        double gone = Board.Mer(good.A).Size - Board.Mer(bad.A).Size; Assert.True(gone > 20 && up >= 2, $"前提が崩れた：破産した人 {gone}・入りの在る層 {up}"); Is(gone, Board.Worker(bad.A).Size - Board.Worker(good.A).Size, "工場労働者の差");
     }
 
     /// <summary>計器：同じ盤（覆えない 30・資本家 1,000）で、破産した人・消えた借り・半分を超えた州・国の損の割合が手の数。突然変異：前の人数でなく後の人数で割る・損を州の数だけ重ねる→赤。</summary>
