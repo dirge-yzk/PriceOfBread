@@ -54,6 +54,18 @@ public class RuleSharesOneRegionTests
     }
 
     [Fact]
+    public void 一州の国で外国の取り分があると外国の目標がその取り分になり1歩だけ寄る()
+    {
+        // (2314) 持ち主の名つきの外国の取り分（フランス 0.2）を置く。目標は無統治 0・在地 0.55・外国 0.2・国家 0.25（残り）。1 歩＝今＋0.025×（目標−今）・和は 1
+        var sim = Board("バイエルン", [0.35, 0.55, 0.0, 0.10], [0.35, 0.55, 0.0, 0.10]);
+        var w = sim.World; var r = Assert.Single(w.Regions);
+        r.ForeignRulers = ["フランス"]; r.ForeignShares = [0.2];
+        Politics.Step(w, w.Coef);
+        Same([0.3475, 0.55, 0.005, 0.0975], r.Rule);
+        Assert.Equal(1.0, r.Rule.Sum(), 12);
+    }
+
+    [Fact]
     public void 一州の国は離れる州が無いので分離の戦争を予約しない()
     {
         var sim = Board("バイエルン", [0.35, 0.55, 0.0, 0.10], [0.35, 0.55, 0.0, 0.10]);

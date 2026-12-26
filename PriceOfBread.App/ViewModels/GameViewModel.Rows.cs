@@ -175,7 +175,8 @@ public sealed class AlertRow
     {
         // alerts.csv の color 列が不正（綴り誤り・桁数不足・空）でも落ちない契約を守る＝TryParse で失敗時は中立グレーへ（Make の string.Format 保護と対称）。
         Page = page; Icon = Controls.TabIcons.Of(page); Text = text;
-        Color = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.TryParse(colorHex, out var _col) ? _col : Avalonia.Media.Color.Parse("#808080"));   // (2309) 変わらない筆＝別のスレッドからも読める Mine = mine; Great = great;
+        Color = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Avalonia.Media.Color.TryParse(colorHex, out var _col) ? _col : Avalonia.Media.Color.Parse("#808080"));   // (2309) 変わらない筆＝別のスレッドからも読める
+        Mine = mine; Great = great;
     }
     public AlertRow(PriceOfBread.SimCore.Display.Page? page, string text, IBrush color, bool mine = false, bool great = false) { Page = page; Icon = Controls.TabIcons.Of(page); Text = text; Color = color; Mine = mine; Great = great; }
 }

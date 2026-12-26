@@ -274,6 +274,19 @@ public class ViewReattachSaveTests : IDisposable
         Assert.True(got.Count == 0, string.Join(" / ", got));
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void AlertRowColorCode_KeepsMineAndGreat(bool mine, bool great)
+    {
+        // (2314) 色の字の口へ渡した mine と great が欄にそのまま残る（代入が同じ行の注に飲まれていた＝true の側が赤だった）
+        var row = new AlertRow(null, "a", "#4A6A8C", mine, great);
+        Assert.Equal(mine, row.Mine);
+        Assert.Equal(great, row.Great);
+    }
+
     // ---- (2285) 保存の成否の Assert ----
     [Fact]
     public void SaveAndLoad_書けない保存先なら保存の失敗で赤になる()
