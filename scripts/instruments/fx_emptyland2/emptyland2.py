@@ -4,11 +4,12 @@ import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
 EI=('Tax','Ship');AI=('Tax','Monopoly','Admin','Ship')   # 見込みの項・実の項
 def main():
-    d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter()
+    d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter();cap={}
     for s in range(b,b+n):
         for r in csv.DictReader(open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'):
             if r['targetIsNation']!='0': state[r['invader']]+=1
             else: rows.append((s,r))
+        for r in csv.DictReader(open(f'{d}/warentry_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'): cap[s,r['nation'],r['quarter']]=F(r['r_maxDep'])>0
     sub=[x for x in rows if x[1]['submitted']=='1']
     # W1 船の負担の式：母集合＝屈服し、取った後の最初の月の歩の時に標的の土地の全部を持っていた行
     seen=[x for x in sub if F(x[1]['landShipBurdenAddedLandCount'])==F(x[1]['landCount'])>0];out=len(sub)-len(seen)
@@ -28,10 +29,14 @@ def main():
     for y in(5,20):
         q=[x for x in sub if F(x[1][f'land{y}yHeldCount'])==F(x[1]['landCount'])>0]
         if not q: print(f'{y} 年後 読める行が無い');continue
-        net=lambda r:F(r[f'land{y}yTaxPerMonth'])+F(r[f'land{y}yMonopolyPerMonth'])-F(r[f'land{y}yAdminPerMonth'])-F(r[f'land{y}yShipPerMonth'])
+        v=lambda r,k:F(r[f'land{y}y{k}PerMonth'])
+        net=lambda r:v(r,'Tax')+v(r,'Monopoly')-v(r,'Admin')-v(r,'Public')-v(r,'Ship')   # 工事の材料と国営工場の損益は入れない（国の月の枠の中の投資先の選び・設計 V5）
+        full=[x for x in q if not net(x[1])-v(x[1],'Build')-v(x[1],'StateFactory')>0]
         loss=[x for x in q if not net(x[1])>0]
         nogo=[x for x in loss if not F(x[1][f'land{y}yTaxPerMonth'])>F(x[1][f'land{y}yShipPerMonth'])]
-        print(f'{y} 年後 読める行 {len(q)}/{len(sub)}（1 年の間、土地の全部を持っていた行）・実の損得（税＋専売−行政−船）が正でない {len(loss)} 行（{100*len(loss)/len(q):.0f}%）・その内 税だけで船に負ける {len(nogo)} 行')
+        print(f'{y} 年後 読める行 {len(q)}/{len(sub)}（1 年の間、土地の全部を持っていた行）・実の損得（税＋専売−行政−ほかの払い−船）が正でない {len(loss)} 行（{100*len(loss)/len(q):.0f}%）・その内 税だけで船に負ける {len(nogo)} 行・記録：工事の材料と国営工場の損益まで入れると {len(full)} 行')
+        e=st.median((F(r['landTaxPerMonth'])-F(r['landShipPerMonth']))/net(r) if net(r)>0 else float('inf') for _,r in q)   # 実が正でない行は無限大＝中央を上へ押す
+        print(f'{y} 年後 見込みの損得÷実の損得の中央 {e:.2f}'+(' W5 判定: '+('読めない（20 行未満）' if len(q)<20 else '通った' if .5<=e<=1.5 else '破れた') if y==5 else ''))
         # 国をまたぐ和は通貨が違う＝全ての国の行は、行の中の比の中央値だけを出す
         for lab in['（全ての国）']+[k for k,_ in C.Counter(r['invader'] for _,r in q).most_common()]:
             m=[r for _,r in q if lab=='（全ての国）' or r['invader']==lab];g=lambda r,k:F(r[f'land{y}y{k}PerMonth']);o=[lab,len(m),f"損 {sum(not net(r)>0 for r in m)}"]
@@ -39,11 +44,12 @@ def main():
                 e,a=[F(r[f'land{k}PerMonth']) for r in m],[g(r,k) for r in m]
                 o.append(f'{k} 見込み÷実の中央 {st.median(x/z if z>0 else 1.0 if x<=0 else float("inf") for x,z in zip(e,a)):.2f}')
             tax=[g(r,'Tax') for r in m]
-            o.append(f"外した 2 項 専売÷税の中央 {st.median(g(r,'Monopoly')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}・払った行政÷税の中央 {st.median(g(r,'Admin')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}")
+            o.append(f"外した 2 項 専売÷税の中央 {st.median(g(r,'Monopoly')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}・払った行政÷税の中央 {st.median(g(r,'Admin')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}"+''.join(f"・{n}÷税の中央 {st.median(g(r,k)/t if t>0 else 0 for r,t in zip(m,tax)):.2f}" for k,n in(('Public','ほかの払い'),('Build','工事の材料'),('StateFactory','国営工場の損'))))
             print('  ',*o,sep=' ｜ ')
     for lab,y1 in(('1850 年まで',1850),('全期間',9999)):
         k=C.Counter(r['invader'] for _,r in rows if int(r['year'])<=y1);u=C.Counter(r['invader'] for _,r in sub if int(r['year'])<=y1)
         print(lab,'国の無い土地への侵略',sum(k.values()),'（うち屈服',sum(u.values()),'）',[(c,v,u[c]) for c,v in k.most_common()])
+    w=[(s,r) for s,r in sub if cap.get((s,r['invader'],r['q']))];print('屈服のうち、同じ四半期に国のある標的が〈属国が上限〉で断られていた行',len(w),'/',len(sub),C.Counter(r['invader'] for _,r in w).most_common(6))
     print('国のある標的への侵略',sum(state.values()),state.most_common(6))
     for c in('清','マラータ同盟','フランス'): print(c,'種ごと（1850 年まで・仕掛け）',[sum(q==s and r['invader']==c and int(r['year'])<=1850 for q,r in rows) for s in range(b,b+n)])
 if __name__=='__main__': main()

@@ -271,7 +271,7 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 侵略の表は取った5年後の1年の実の税と専売と行政と船と持っている土地の数を書く()
+    public void 侵略の表は取った5年後の1年の実の税と専売と払いと船と持っている土地の数を書く()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_land5_" + Guid.NewGuid().ToString("N"));
         try
@@ -287,6 +287,7 @@ public class EmptyLandGainTests
             {
                 w.Tick = start + (long)m * Calendar.DaysPerMonth; bool on = m is >= 60 and < 72;
                 a.StateSpent[(int)TreasuryCat.StateMonopoly] = on ? -3 : -99; a.StateSpent[(int)TreasuryCat.Admin] = on ? 5 : 99; w.Region.StateSpent[(int)TreasuryCat.Admin] = 77;   // 本国の分は読まない
+                a.StateSpent[(int)TreasuryCat.Education] = on ? 2 : 99; a.StateSpent[(int)TreasuryCat.Subsidy] = on ? 0.5 : 99; a.StateSpent[(int)TreasuryCat.FactoryBuild] = on ? 11 : 99; a.StateSpent[(int)TreasuryCat.StateFactory] = on ? -4 : 99; w.Region.StateSpent[(int)TreasuryCat.FactoryBuild] = 77;
                 if (m == 66) w.Regions.Remove(b);   // 途中で 1 つ手放す＝持っている土地の数は 1.5
                 if (on) ship += Diplomacy.LandRatesOf(w, c).ShipPerBurden * (Colonial.ShipBurdenOf(w, c, "ドンゴラ", 100) + (m < 66 ? Colonial.ShipBurdenOf(w, c, "センナール", 500) : 0));   // 月の歩の前の負担で読む
                 Colonial.Step(w, c);
@@ -297,6 +298,7 @@ public class EmptyLandGainTests
             double G(string col) => double.Parse(lines[1].Split('\t')[Array.IndexOf(h, col)], System.Globalization.CultureInfo.InvariantCulture);
             Assert.Equal(2.0, G("landCount")); Assert.Equal(2.0, G("landShipBurdenAddedLandCount"));
             Near(1.5, G("land5yHeldCount")); Near(7, G("land5yTaxPerMonth")); Near(3, G("land5yMonopolyPerMonth")); Near(5, G("land5yAdminPerMonth")); Near(ship / 12, G("land5yShipPerMonth"), 1e-6);
+            Near(2.5, G("land5yPublicPerMonth")); Near(11, G("land5yBuildPerMonth")); Near(-4, G("land5yStateFactoryPerMonth"));
             Assert.True(double.IsNaN(G("land20yTaxPerMonth")));   // まだ来ていない年は空
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
