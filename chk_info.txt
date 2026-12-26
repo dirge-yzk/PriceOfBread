@@ -1,0 +1,3 @@
+rc=1 sec=178 head=40172d67321aa3df9e7c58aef507fe0bd884480d files=11
+種 1 {'loc': 51, 'pay': 1301, 'drop': 51, 'cls': 663, 'mil': 973, 'fis': 144, 'arm': 245, 'nat': 571, 'hol': 0, 'close': 1} 数でない値 0
+440M	ins
