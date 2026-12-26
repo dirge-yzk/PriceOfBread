@@ -125,12 +125,16 @@ public class MerchantBankruptcyTests
         Is(60, Board.Mer(b.A).Debt.Value, "借り"); Is(1000, Board.Capital(b.A).Savings.Value, "資本家の貯蓄"); Is(200, Board.Worker(b.A).Size, "工場労働者"); Is(60, b.Loans, "家計の与信");
     }
 
-    /// <summary>何も持たない商人は全員が破産し、借りは丸ごと消える（負の借りを残さない）。</summary>
+    /// <summary>何も持たない商人は全員が破産し、人も借りもちょうど 0 になる。資本家が多くの州に分かれ、取った額の和に丸めの端数が出ても残さない（借り 30 通り）。</summary>
     [Fact]
-    public void 何も持たない商人は全員が破産し借りは0になる()
+    public void 何も持たない商人は全員が破産し人も借りも0になる()
     {
-        var b = new Board(); b.Put(b.A, 0.7, 0, 0, merchants: 0.3); double each = 1000.0 / 3; foreach (var r in b.W.Regions) if (r.InvestorPopIndex >= 0) { Board.Capital(r).SetSavings(each); each *= 1.1; } b.Quarter();   // 資本家が多くの州に分かれる＝取った額の和に丸めの端数が出る
-        Assert.Equal(0.0, Board.Mer(b.A).Debt.Value); Assert.Equal(0.0, Board.Mer(b.A).Size); Is(200.3, Board.Worker(b.A).Size, "工場労働者"); Is(0, b.Loans, "家計の与信");
+        for (int k = 1; k <= 30; k++)
+        {
+            var b = new Board(); b.Put(b.A, 0.7 * k / 3, 0, 0, merchants: 0.1 * k); double each = 1000.0 / 3; foreach (var r in b.W.Regions) if (r.InvestorPopIndex >= 0) { Board.Capital(r).SetSavings(each); each *= 1.1; }
+            Meritocracy.EndUncoveredBills(b.W);
+            Assert.Equal(0.0, Board.Mer(b.A).Debt.Value); Assert.Equal(0.0, Board.Mer(b.A).Size); Is(200 + 0.1 * k, Board.Worker(b.A).Size, "工場労働者"); Is(0, b.Loans, "家計の与信");
+        }
     }
 
     /// <summary>毎四半期、借りが 9 増え、店の荷と貯蓄が減る商人を 40 四半期：段の直後ごとに 借り≦貯蓄＋店の荷。基礎の貨幣と与信＝借りの和はどの四半期も保つ。</summary>
