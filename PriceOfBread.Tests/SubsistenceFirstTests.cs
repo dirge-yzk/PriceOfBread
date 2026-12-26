@@ -181,6 +181,25 @@ public class SubsistenceFirstTests
         Rel(m0, m1, 1e-12, "国のお金の和");
     }
 
+    /// <summary>(2307) c360mr 商人の荷と、作り手の行と、豊作の余りが同じ月に混ざる盤：麦の在庫の 4 分の 1 が商人の物の月と、全て作り手の物の月を比べる（分けは月の終わりなので、売れた量と値段は同じ）。
+    /// 商人＝売り上げ×商人の量÷(在庫＋作った量)、残りを行と余りが作った量の比で受ける。全ての層と国庫の受け取りの和は同じ＝買い手の払い。</summary>
+    [Fact]
+    public void S6c_商人の荷と余りが混ざる月_商人と行と余りの和が買い手の払い()
+    {
+        static double All(World w, Region r) { double s = 0; foreach (var p in r.Pops) s += p.EarnedPerMonth.Value; foreach (double v in r.StateSpent) s -= v; return s; }
+        const int wheat = Catalog.WheatId;
+        Res Run(double share) => Month(1.3, before: (w, r) => { r.Markets[wheat].Stock = 1e5; r.Markets[wheat].MerchantShare = new Share(share); return 0; });
+        var a = Run(0); var b = Run(0.25); var m = b.R.Markets[wheat];
+        double made = m.LastProduced, f = b.F[0], rev = m.LastSold * m.Price, cut = rev * (0.25 * m.PrevStock / (m.PrevStock + made));
+        Assert.True(f > 0.01 * made && f < made && cut > 0.01 * rev, $"前提：余り {f}・作った量 {made}・商人の分 {cut}・売り上げ {rev}");
+        Assert.Equal(a.R.Markets[wheat].LastSold, m.LastSold); Assert.Equal(a.R.Markets[wheat].Price, m.Price);
+        double Rows(Res x) => x.R.Producers.Where(s => s.GoodId == wheat).Sum(s => s.LastRevenue);
+        Rel(rev * (made - f) / made, Rows(a), 1e-9, "割合 0：作り手の行"); Rel((rev - cut) * (made - f) / made, Rows(b), 1e-9, "割合 1/4：作り手の行");
+        double Mer(Res x) => x.R.MerchantPop!.EarnedPerMonth.Value;
+        Assert.True(Math.Abs(Mer(b) - Mer(a) - cut) <= 1e-9 * Mer(b), $"商人 {Mer(b) - Mer(a):R}（{cut:R}）");
+        Assert.True(Math.Abs(All(b.W, b.R) - All(a.W, a.R)) <= 1e-9 * cut, $"受け取りの和 {All(b.W, b.R):R}（{All(a.W, a.R):R}）");
+    }
+
     [Fact]
     public void S6b_眠りの麦の行しか無い州ではパンは自給に入らず余りも出ない()
     {
