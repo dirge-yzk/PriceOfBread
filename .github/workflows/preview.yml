@@ -1,0 +1,171 @@
+# 29 回目：商人の居ない州の輸入。土台 base＝商人の在庫の線（fx/stock3）・em＝推す形（fx/emptymerch）・emb＝推す形＋荷の売り上げをまず借りの比で渡す形（fx/emptymerch_b）を種 1〜10・全長で回す。線と読み方は arms29_read.py（走りの前に固定）。このファイルは arms29/mkyml.py が書く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_a, sha: 60a619047e265e8739ad44665fcd2db3f5b7e734, s0: 1}
+          - {name: base_b, sha: 60a619047e265e8739ad44665fcd2db3f5b7e734, s0: 6}
+          - {name: em_a, sha: c5e782646aaa3b81b1710c5f16d7c2dc95eb7ef0, s0: 1}
+          - {name: em_b, sha: c5e782646aaa3b81b1710c5f16d7c2dc95eb7ef0, s0: 6}
+          - {name: emb_a, sha: 8efd4fd24e8f4fbbb491a4b858a551f48a710393, s0: 1}
+          - {name: emb_b, sha: 8efd4fd24e8f4fbbb491a4b858a551f48a710393, s0: 6}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 5 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          Q: 668
+        run: |
+          mkdir -p res ins
+          cat > post.py <<'EOF1'
+          # 29 回目の腕（商人の居ない州の輸入）：1 種ごとの大きい生の表を、小さい表へ畳む（Linux の中で走る）。引数：生の置き場 出力の頭 [種,種…]
+          # 出す表（どれも先頭の列が seed）。期 per＝1783（開幕の 1 年）・1784・1800・1816・1850・1914
+          #  open  開幕の四半期の州：商人が 0 人か（cearn_s の importPayerKind＝2）・人口
+          #  emp   期×国：商人が 0 人の州の数え（cearn_s）。rq＝州×四半期（四半期の最後の清算の頭に 0 人）・allq＝全ての州×四半期・clr spent debt＝商人の居ない州の清算の数・枠を使い切った数・残りの借りが州の貯蓄の半分を超えた数（足した 3 列。無い木は 0＝close の hasCols が 0）
+          #        zero＝rq のうち輸入の払いが 0・lock＝zero のうち空の商人に借りが残る・left＝相続の段の後に空の層に残った借りの数（全ての州）
+          #  reg   期×植民地格の州：四半期・人口・工場労働者・飢えている人（食の充足 0.6 未満）・うち工場労働者・うち商人 0 の期・兵士・うち飢えている兵士（cpop_s）
+          #  hun   期×商人の有り無し（m0＝1 は 0 人）×階級（植民地格の州だけ）：人・飢えている人・足りない分の和（(0.6−充足)×人）
+          #  ry    年×州：年末の人口・商人が 0 人か（cearn_s）
+          #  cls   期×国×階級：人・生まれ・平常の死・飢えの死（clsflow_s・全ての州）
+          #  nat   年×国：年末の人口・実質の産出（nation_s）    ship 年×国：年末の船の容量（trnation_s）
+          #  hol   空洞化：人口がそれまでの最大（1 千人以上）の 1/10〔1/4〕を初めて下回った州。例外の州は scripts/instruments/hol/hol_common.py の規則
+          #  close 人口の帳の行の数・残差÷人口の最大・1e-6 を超えた行・読めない残差・数でない値の件数・足した 3 列が在るか・最後の四半期・空洞化の判定にかけた州の数（人口の最大が 1 千人以上）
+          import sys, os, math, re, glob, collections
+          from multiprocessing import Pool
+          CUT = [1783, 1784, 1800, 1816, 1850, 1914, 1950]; PER = {y: a for a, b in zip(CUT, CUT[1:]) for y in range(a, b)}
+          YS = {1784, 1800, 1802, 1810, 1820, 1830, 1840, 1850, 1870, 1900, 1913, 1929, 1949}
+          CLS = {'0': '貴族', '1': '農民', '2': '工場労働者', '3': '資本家', '4': '技師', '5': '兵士', '6': '聖職者', '7': '教師', '8': '官僚', '9': '医者', '10': '商人', '11': '職人', '12': '使用人'}
+          HEAD = {'open': ('nation', 'region', 'tier', 'empty', 'popK'), 'emp': ('per', 'nation', 'rq', 'allq', 'clr', 'spent', 'debt', 'zero', 'lock', 'left'),
+                  'reg': ('per', 'region', 'quarters', 'popK', 'workerK', 'hungK', 'hungWorkerK', 'emptyQ', 'soldierK', 'hungSoldierK'), 'hun': ('per', 'm0', 'class', 'popK', 'hungK', 'shortK'),
+                  'ry': ('year', 'nation', 'region', 'tier', 'empty', 'popK'), 'cls': ('per', 'nation', 'class', 'sizeK', 'birthsK', 'deathsK', 'deathsFamineK'),
+                  'nat': ('year', 'nation', 'popK', 'realGdp'), 'ship': ('year', 'nation', 'cap'), 'hol': ('nation', 'region', 'tier', 'div', 'exempt', 'peakK', 'peakYear', 'popK', 'year'),
+                  'close': ('rows', 'maxRel', 'over', 'unread', 'nonfinite', 'hasCols', 'lastQuarter', 'holChecked')}
+          NEW = ('noMerchantClearings', 'noMerchantFrameSpentClearings', 'noMerchantDebtOverHalfClearings')
+          NF = collections.Counter(); CUR = ['']
+          def fl(x):
+              try: v = float(x)
+              except (ValueError, TypeError): v = math.nan
+              if v == v and abs(v) < 1e30: return v
+              NF[CUR[0]] += 1; return 0.0
+          def rows(D, t, s, need, opt=()):
+              """名で選んだ列だけを返す（要る列が無ければ止まる）。opt は全部在るか全部無いか"""
+              with open(f'{D}/{t}_s{s}.tsv', encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in need] + [h.index(c) if c in h else -1 for c in opt]; m = max(I) + 1; CUR[0] = t
+                  if opt and len({i < 0 for i in I[len(need):]}) > 1: raise SystemExit(f'{t} の足した列が一部だけ在る')
+                  for l in f:
+                      v = l.rstrip('\r\n').split('\t', m); yield [v[i] if i >= 0 else None for i in I]
+          def exempt():
+              for d in (os.environ.get('POB_HOL', ''), 'scripts/instruments/hol'):
+                  if d and os.path.exists(os.path.join(d, 'hol_common.py')):
+                      sys.path.insert(0, os.path.abspath(d)); import hol_common
+                      assert hol_common.PL and hol_common.POPK; return lambda r: hol_common.is_exempt('rule', r)
+              raise SystemExit('hol_common.py が無い')
+          def one(a):
+              D, s = a; NF.clear(); EX = exempt(); T = {k: {} for k in HEAD}; K = {}; peak = {}; done = set(); has = 0; last = -1
+              def add(k, key, *v):
+                  t = T[k].setdefault(key, [0.0] * len(v))
+                  for i, x in enumerate(v): t[i] += x
+              for q, y, n, r, ti, pk, kd, paid, md, left, *nw in rows(D, 'cearn', s, ('quarter', 'year', 'nation', 'region', 'tier', 'popK', 'importPayerKind', 'importPaidPerQuarter', 'merchantDebt', 'emptyDebtAfterEstate'), NEW):
+                  q = int(q); y = int(y); p = fl(pk); e = int(kd == '2' and p > 1e-9); K[q, r] = e; last = max(last, q); has = int(nw[0] is not None)
+                  if q == 0: T['open'][n, r, ti] = [e, p]
+                  if y in PER:
+                      z = int(e and not fl(paid) > 0); nw = [fl(x) for x in nw] if has else [0.0] * 3
+                      add('emp', (PER[y], n), e, 1, *nw, z, int(z and fl(md) > 1e-9), fl(left) if p > 1e-9 else 0)
+                  if q % 4 == 3 and y in YS: T['ry'][y, n, r, ti] = [e, p]
+                  a0, b0 = peak.get(r, (0.0, 0)); peak[r] = (p, y) if p > a0 else (a0, b0); a0, b0 = peak[r]
+                  for dv in (4, 10):
+                      if a0 >= 1 and p < a0 / dv and (r, dv) not in done: done.add((r, dv)); T['hol'][n, r, ti, dv, int(EX(r))] = [a0, b0, p, y]
+              seen = set()
+              for q, y, r, c, p, ff in rows(D, 'cpop', s, ('quarter', 'year', 'region', 'classId', 'popK', 'foodFill')):
+                  y = int(y); q = int(q)
+                  if y not in PER: continue
+                  p = fl(p); e = K.get((q, r), 0); P = PER[y]
+                  if (q, r) not in seen: seen.add((q, r)); add('reg', (P, r), 1, 0, 0, 0, 0, e, 0, 0)
+                  if not p > 1e-12: continue
+                  x = fl(ff); h = p if x < .6 else 0.0; w = c == '2'; b = c == '5'
+                  add('reg', (P, r), 0, p, p * w, h, h * w, 0, p * b, h * b); add('hun', (P, e, CLS.get(c, 'ほか')), p, h, p * max(0, .6 - x))
+              for ph, q, y, n, c, *v in rows(D, 'clsflow', s, ('phase', 'quarter', 'year', 'nation', 'classId', 'sizeK', 'birthsK', 'deathsK', 'deathsFamineK')):
+                  if ph == '1' or q == '-1' or int(y) not in PER: continue
+                  add('cls', (PER[int(y)], n, CLS.get(c, 'ほか')), *map(fl, v))
+              for q, y, n, p, g in rows(D, 'nation', s, ('quarter', 'year', 'nation', 'populationK', 'realGdpPerYear')):
+                  if int(q) % 4 == 3 and int(y) in YS: add('nat', (int(y), n), fl(p), fl(g))
+              for y, n, c in rows(D, 'trnation', s, ('year', 'nation', 'shipCapacityEnd')):
+                  if int(y) in YS and c != 'nan': add('ship', (int(y), n), fl(c))   # その年に消えた国の行は元から nan
+              cl = [0, 0.0, 0, 0]
+              for b, x in rows(D, 'popclose', s, ('prevPopulationK', 'residualClosedK')):
+                  cl[0] += 1; nb = b in ('nan', ''); b = 0.0 if nb else fl(b); NF['popclose'] += x in ('nan', '') and not nb   # 前の人口が在るのに残差が数でない
+                  if x in ('nan', '', 'inf', '-inf'): cl[3 if x in ('nan', '') else 2] += 1
+                  elif b > 0: x = abs(fl(x)) / b; cl[1] = max(cl[1], x); cl[2] += x > 1e-6
+              T['close'][()] = [*cl, sum(NF.values()), has, last, sum(v[0] >= 1 for v in peak.values())]; O = {}
+              for k in HEAD: O[k] = ['\t'.join([str(s), *map(str, a_), *('%.9g' % x if isinstance(x, float) else str(x) for x in v)]) for a_, v in sorted(T[k].items(), key=lambda x: tuple(map(str, x[0])))]
+              return s, O, dict(NF)
+          if __name__ == '__main__':
+              D, OUT = sys.argv[1], sys.argv[2]
+              S = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/cearn_s*.tsv'))
+              F = {k: open(f'{OUT}_{k}.tsv', 'w', encoding='utf-8', newline='\n') for k in HEAD}
+              for k, f in F.items(): f.write('\t'.join(('seed',) + HEAD[k]) + '\n')
+              with Pool(int(os.environ.get('POB_JOBS', 3))) as p:
+                  for s, O, nf in p.imap(one, [(D, s) for s in S]):
+                      for k, f in F.items(): f.write(''.join(l + '\n' for l in O[k])); f.flush()
+                      print('種', s, {k: len(v) for k, v in O.items()}, '数でない値', {k: v for k, v in nf.items() if v} or 0, flush=True)
+          EOF1
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); rc=0
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=cearn_s,cpop_s,clsflow_s,nation_s,trnation_s,popclose_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 5 - 3 $S0 $Q) > res/${NAME}_b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 post.py ins res/${NAME} > post.txt 2>&1 || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          cat post.txt >> res/${NAME}_info.txt; du -sh ins >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
