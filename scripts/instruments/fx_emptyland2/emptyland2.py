@@ -2,7 +2,7 @@
 #   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する。
 import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
-EI=('Tax','Benefit','Ship')   # 見込みの項
+EI=('Tax','Ship')   # 見込みの項
 def main():
     d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter();cap={}
     for s in range(b,b+n):
@@ -20,24 +20,24 @@ def main():
     print(f'W1 屈服 {len(sub)} 行・母集合 {len(seen)} 行・除いた行 {out}（取った直後に土地が渡った・試合の終わり）・外れ {len(bad)} 行'+(f'・比 {min(rat):.4f}〜{max(rat):.4f}' if rat else ''))
     for x in bad: print('  外れ',*x)
     print('W1 判定:','読めない（母集合 0）' if not sub else '通った' if seen and not bad and out<=0.05*len(sub) else '破れた')
-    neg=[]
+    neg=[]   # 本体の見込みの損得が正で、計器が自分で組んだ〈税−船〉と合う（大きさの和の 1e-5 倍＝表の桁まで）
     for s,r in rows:
-        v=[F(r[f'land{k}PerMonth']) for k in EI]
-        if not v[0]-v[1]-v[2]>-1e-6*sum(map(abs,v)): neg.append((s,r['year'],r['invader'],r['target'],*('%.4g'%x for x in v)))
-    print(f'W2 国の無い標的 {len(rows)} 行・見込みが正でない {len(neg)} 行');[print('  外れ',*x) for x in neg[:20]]
+        v=[F(r[f'land{k}PerMonth']) for k in EI];n=F(r['landEngineNetPerMonth']);e=1e-5*sum(map(abs,v))
+        if not(n>0 and abs(v[0]-v[1]-n)<=e): neg.append((s,r['year'],r['invader'],r['target'],*('%.4g'%x for x in(*v,n))))
+    print(f'W2 国の無い標的 {len(rows)} 行・本体の見込みが正でないか計器と合わない {len(neg)} 行');[print('  外れ',*x) for x in neg[:20]]
     print('W2 判定:','読めない（母集合 0）' if not rows else '破れた' if neg else '通った')
     for y in(5,20):
         q=[x for x in sub if F(x[1][f'land{y}yHeldCount'])==F(x[1]['landCount'])>0]
         if not q: print(f'{y} 年後 読める行が無い');continue
         v=lambda r,k:F(r[f'land{y}y{k}PerMonth'])
-        net=lambda r:v(r,'Tax')+v(r,'Monopoly')-v(r,'Admin')-v(r,'Benefit')-v(r,'Public')-v(r,'Ship')   # 兵の給与・工事の材料・国営工場の損益は入れない（国の定員と国の月の枠を州へ配った分・設計 V5）
+        net=lambda r:v(r,'Tax')+v(r,'Monopoly')-v(r,'Admin')-v(r,'Public')-v(r,'Ship')   # 社会保障・兵の給与・工事の材料・国営工場の損益は入れない（訳は設計 V0）
         full=[x for x in q if not net(x[1])-v(x[1],'Army')-v(x[1],'Build')-v(x[1],'StateFactory')>0]
         loss=[x for x in q if not net(x[1])>0]
-        nogo=[x for x in loss if not v(x[1],'Tax')-v(x[1],'Benefit')>v(x[1],'Ship')]
-        print(f'{y} 年後 読める行 {len(q)}/{len(sub)}（1 年の間、土地の全部を持っていた行）・実の損得（税＋専売−行政−社会保障−ほかの払い−船）が正でない {len(loss)} 行（{100*len(loss)/len(q):.0f}%）・その内 税−社会保障が船に負ける {len(nogo)} 行・記録：兵の給与・工事の材料・国営工場の損益まで入れると {len(full)} 行')
-        e=[(F(r['landTaxPerMonth'])-F(r['landBenefitPerMonth'])-F(r['landShipPerMonth']))/net(r) if net(r)>0 else float('inf') for _,r in q];z=sum(.5<=x<=2 for x in e)/len(e)   # 実が正でない行は無限大＝外れに数える
+        nogo=[x for x in loss if not v(x[1],'Tax')>v(x[1],'Ship')];army=[x for x in q if not net(x[1])-v(x[1],'Army')>0]
+        print(f'{y} 年後 読める行 {len(q)}/{len(sub)}（1 年の間、土地の全部を持っていた行）・実の損得（税＋専売−行政−ほかの払い−船）が正でない {len(loss)} 行（{100*len(loss)/len(q):.0f}%）・その内 税が船に負ける {len(nogo)} 行・記録：土地の兵の給与まで引くと {len(army)} 行・さらに工事の材料・国営工場の損益まで入れると {len(full)} 行')
+        e=[(F(r['landTaxPerMonth'])-F(r['landShipPerMonth']))/net(r) if net(r)>0 else float('inf') for _,r in q];z=sum(.5<=x<=2 for x in e)/len(e)   # 実が正でない行は無限大＝外れに数える
         print(f'{y} 年後 見込みの損得が実の 0.5〜2 倍に入る行の割り {z:.0%}・比の中央 {st.median(e):.2f}')
-        if y==5: print('W3 判定:','読めない（20 行未満）' if len(q)<20 else '通った' if len(loss)<=.15*len(q) else '破れた');print('W5 判定:','読めない（20 行未満）' if len(q)<20 else '通った' if z>=.45 else '破れた')
+        if y==5: print('W3 判定:','読めない（20 行未満）' if len(q)<20 else '通った' if len(loss)<=.15*len(q) else '破れた');print('W5 判定:','読めない（20 行未満）' if len(q)<20 else '通った' if z>=.5 else '破れた')
         if y==5: t,h=[st.median(F(r[f'land{k}PerMonth'])/v(r,k) if v(r,k)>0 else 1.0 if F(r[f'land{k}PerMonth'])<=0 else float('inf') for _,r in q) for k in('Tax','Ship')];print('W4 判定:','読めない（20 行未満）' if len(q)<20 else '通った' if .7<=t<=1.3 and .6<=h<=1.4 else '破れた',f'税 {t:.2f}・船 {h:.2f}')
         # 国をまたぐ和は通貨が違う＝全ての国の行は、行の中の比の中央値だけを出す
         for lab in['（全ての国）']+[k for k,_ in C.Counter(r['invader'] for _,r in q).most_common()]:
@@ -46,7 +46,7 @@ def main():
                 e,a=[F(r[f'land{k}PerMonth']) for r in m],[g(r,k) for r in m]
                 o.append(f'{k} 見込み÷実の中央 {st.median(x/z if z>0 else 1.0 if x<=0 else float("inf") for x,z in zip(e,a)):.2f}')
             tax=[g(r,'Tax') for r in m]
-            o.append(f"見込みに無い項と社会保障 専売÷税の中央 {st.median(g(r,'Monopoly')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}・払った行政÷税の中央 {st.median(g(r,'Admin')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}"+''.join(f"・{n}÷税の中央 {st.median(g(r,k)/t if t>0 else 0 for r,t in zip(m,tax)):.2f}" for k,n in(('Benefit','社会保障'),('Public','ほかの払い'),('Army','兵の給与'),('Build','工事の材料'),('StateFactory','国営工場の損'))))
+            o.append(f"見込みに無い項 専売÷税の中央 {st.median(g(r,'Monopoly')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}・払った行政÷税の中央 {st.median(g(r,'Admin')/t if t>0 else 0 for r,t in zip(m,tax)):.2f}"+''.join(f"・{n}÷税の中央 {st.median(g(r,k)/t if t>0 else 0 for r,t in zip(m,tax)):.2f}" for k,n in(('Public','ほかの払い'),('Army','兵の給与'),('Build','工事の材料'),('StateFactory','国営工場の損'))))
             print('  ',*o,sep=' ｜ ')
     for lab,y1 in(('1850 年まで',1850),('全期間',9999)):
         k=C.Counter(r['invader'] for _,r in rows if int(r['year'])<=y1);u=C.Counter(r['invader'] for _,r in sub if int(r['year'])<=y1)

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2302) AI の国は、国の無い土地を、取った月から増える税が、住民へ配る社会保障と補給の船の費用を上回る時だけ取る（設計 root1226_emptyland.md 版 3）。
+/// <summary>(2302) AI の国は、国の無い土地を、取った月から増える税が補給の船の費用を上回る時だけ取る（設計 root1226_emptyland.md 版 3）。
 /// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・専売の取り 9,999 と行政の値段 77 と行政の充足 0.5（読まれない事を見る）・船の容量 45,000 と負担 0.5（塞がっていない船腹 30,000）・帆船の参照の値段×物価水準＝10（市場の値段は 25＝読まれない事を見る）。
 /// 手の数：税 0.1／千人・船 30,000×0.02×10÷30＝200／負担 1。土地の届きは 0.7×(0.1＋0.5)＝0.42（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
 [Collection("Instruments")]   // ⑩ が計器の静的な状態を使う
@@ -47,7 +47,7 @@ public class EmptyLandGainTests
         }
         c.TaxConsentWeight = 0; c.PrivilegeTaxDiscount = new Share(0.3); c.DistanceWarDecay = 1.0;
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0;
-        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);   // 社会保障の法は無し・給付の枠（歳入の 8 割）は当たらない
+        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);   // 社会保障の法は無し
         Array.Clear(r.StateSpent); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -9999; r.AdminFill = 0.5;
         r.LastTradePotential = 777; w.ShipCapacity = 45000; w.ColonialShipBurden = 0.5; w.CostPriceLevel = 10.0 / Catalog.RefPrices[Catalog.SailingShipId]; w.ShipSteamShare = new Share(0.0); w.FiscalFundingRatio = new Share(1.0);
         r.Markets[Catalog.AdminId].Price = 77;
@@ -132,31 +132,15 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 社会保障の法のある国は住民へ配る額を引いて比べ軽くなれば取る()
+    public void 給付の枠に当たる国は住民が増えても社会保障の請求が増えず得の土地を取る()
     {
-        var (sim, w, _) = Board("アクモラ"); var c = w.Coef;
-        var t = Empty(sim.Diplomacy, "二つの土地", 0.5, Land("アクモラ", 800), Land("マレー", 550));
-        w.ShipCapacity = 0;   // 船の費用を 0 に＝税と社会保障だけの盤
-        double tax = Gain(w, t).Tax;
-        Assert.Equal(0.0, Gain(w, t).Benefit); Near(80 * 0.42 + 55 * 0.7, tax);
-        w.SocialSecurity = 1.1 * tax / (0.6 * w.CostPriceLevel * 1350);   // 住民へ配る額が税の 1.1 倍になる段
-        Near(1.1 * tax, Gain(w, t).Benefit); Near(-0.1 * tax, Gain(w, t).Net, 1e-6);
-        AiStep(w); Assert.False(Owns(w, "アクモラ"), "配る額が税を上回るのに取った");
-        w.SocialSecurity /= 2;
-        double plan = Gain(w, t).Benefit, before = Fiscal.WelfareClaim(w, c, w.SocialSecurity);
-        AiStep(w); Assert.True(Owns(w, "アクモラ"), "配る額が税の半分ほどなのに取らない");
-        Near(plan, Fiscal.WelfareClaim(w, c, w.SocialSecurity) - before, 1e-6);   // 取った後の月の請求の増えは見込みと同じ
-    }
-
-    [Fact]
-    public void 年金の見込みは届く土地の六十歳以上の人数で数える()
-    {
-        var (sim, w, _) = Board("アクモラ");
-        var t = Empty(sim.Diplomacy, "二つの土地", 0.5, Land("アクモラ", 800), Land("マレー", 550));
-        w.SocialSecurityLaw = SocialSecurityLaw.Pension;
-        double senior = w.Region.Pops.First(p => p.ClassId == PopClass.Peasant).AgeShare(60, double.PositiveInfinity), reach = Places.RuleOf("アクモラ")![0];
-        Assert.True(senior > 0 && reach > 0 && Places.RuleOf("マレー") is null, "前提が崩れた：老年か届きが無い");
-        Near(0.8 * w.CostPriceLevel * 800 * reach * senior, Gain(w, t).Benefit);   // 統治の区分の無い土地には年金が届かない
+        var (sim, w, _) = Board("アクモラ"); w.ShipCapacity = 0; w.SocialSecurity = 1; w.FiscalCapacityPerMonth = new MoneyPerMonth(60);   // 枠＝裁量の余剰 60 の 8 割
+        var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
+        double before = Fiscal.WelfareClaim(w, w.Coef, w.SocialSecurity); Near(48, before);
+        Assert.True(0.6 * w.CostPriceLevel * 800 > 10 * Gain(w, t).Tax, "前提が崩れた：頭数の満額が税を超えない盤");
+        AiStep(w); Assert.True(Owns(w, "アクモラ"));
+        Assert.Equal(1800, w.Regions.Sum(r => r.Pops.Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size)), 6);   // 受け手は 1,000→1,800
+        Assert.Equal(before, Fiscal.WelfareClaim(w, w.Coef, w.SocialSecurity));
     }
 
     [Fact]
@@ -281,7 +265,7 @@ public class EmptyLandGainTests
             (string Name, double PopK)[] lands = [("ドンゴラ", 100), ("センナール", 500), ("ファショダ", 300)];
             var t = Empty(sim.Diplomacy, "スーダン", 0.5, [.. lands.Select(l => Land(l.Name, l.PopK))]);
             double burden = lands.Sum(l => 0.12 * Sea(w, l.Name) / 10_000 * l.PopK / Unit);
-            w.SocialSecurity = 0.01;
+            double net = Gain(w, t).Net;
             Assert.True(w.Invade(t));
             w.Regions.Single(r => r.Name == "ドンゴラ").Pops.First(p => p.ClassId == PopClass.Peasant).Size = 200;   // 月の歩の前に住民が 100 増えた＝実の負担は見込みと別に読む
             double after = burden + 0.12 * Sea(w, "ドンゴラ") / 10_000 * 100 / Unit;
@@ -293,9 +277,9 @@ public class EmptyLandGainTests
             var h = lines[0].Split('\t'); Assert.Equal(3, lines.Length);
             string S(int row, string col) => lines[row].Split('\t')[Array.IndexOf(h, col)];
             double G(string col) => double.Parse(S(1, col), System.Globalization.CultureInfo.InvariantCulture);
-            Near(900 * 0.1 * 0.42, G("landTaxPerMonth"), 1e-6); Near(burden * 200, G("landShipPerMonth"), 1e-6); Near(0.6 * w.CostPriceLevel * 0.01 * 900, G("landBenefitPerMonth"), 1e-6);
+            Near(900 * 0.1 * 0.42, G("landTaxPerMonth"), 1e-6); Near(burden * 200, G("landShipPerMonth"), 1e-6); Near(net, G("landEngineNetPerMonth"), 1e-6);
             Near(burden, G("landShipBurdenIndex"), 1e-6); Near(after, G("landShipBurdenAddedIndex"), 1e-6);
-            foreach (string col in new[] { "landTaxPerMonth", "landBenefitPerMonth", "landShipPerMonth", "landShipBurdenIndex", "landShipBurdenAddedIndex", "landCount", "land5yTaxPerMonth" }) Assert.Equal("nan", S(2, col));
+            foreach (string col in new[] { "landTaxPerMonth", "landShipPerMonth", "landShipBurdenIndex", "landEngineNetPerMonth", "landShipBurdenAddedIndex", "landCount", "land5yTaxPerMonth" }) Assert.Equal("nan", S(2, col));
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
@@ -322,16 +306,37 @@ public class EmptyLandGainTests
                 if (on) ship += Diplomacy.LandRatesOf(w, c).ShipPerBurden * (Colonial.ShipBurdenOf(w, c, "ドンゴラ", 100) + (m < 66 ? Colonial.ShipBurdenOf(w, c, "センナール", 500) : 0));   // 月の歩の前の負担で読む
                 Colonial.Step(w, c);
                 Instruments.LandTax(w, [a.Pops[1], w.Region.Pops[1]], [on ? 7 : 99, 55]);
-                Instruments.LandBenefit(w, [a.Pops[1], w.Region.Pops[1]], [1, 3], on ? 8 : 99);   // 重みの有る年金＝1/4 が土地の住民
-                Instruments.LandBenefit(w, [a.Pops[1], w.Region.Pops[1]], null, (on ? 0.5 : 9) * (a.Pops[1].Size + w.Region.Pops[1].Size));   // 頭数で配る社会保障＝1 人あたり 0.5
             }
             Instruments.Close(sim);
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); var h = lines[0].Split('\t');
             double G(string col) => double.Parse(lines[1].Split('\t')[Array.IndexOf(h, col)], System.Globalization.CultureInfo.InvariantCulture);
             Assert.Equal(2.0, G("landCount")); Assert.Equal(2.0, G("landShipBurdenAddedLandCount"));
             Near(1.5, G("land5yHeldCount")); Near(7, G("land5yTaxPerMonth")); Near(3, G("land5yMonopolyPerMonth")); Near(5, G("land5yAdminPerMonth")); Near(ship / 12, G("land5yShipPerMonth"), 1e-6);
-            Near(2.5, G("land5yPublicPerMonth")); Near(11, G("land5yBuildPerMonth")); Near(6, G("land5yArmyPerMonth")); Near(-4, G("land5yStateFactoryPerMonth")); Near(2 + 0.5 * a.Pops[1].Size, G("land5yBenefitPerMonth"));
+            Near(2.5, G("land5yPublicPerMonth")); Near(11, G("land5yBuildPerMonth")); Near(6, G("land5yArmyPerMonth")); Near(-4, G("land5yStateFactoryPerMonth"));
             Assert.True(double.IsNaN(G("land20yTaxPerMonth")));   // まだ来ていない年は空
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void 侵略の表の実の税は月の徴税の歩を通して埋まる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_land6_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, null);
+            var (sim, w, _) = Board("アクモラ"); var c = w.Coef;
+            Instruments.Phase(sim, 1789UL, "open");
+            Assert.True(w.Invade(Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800)))); long start = w.Tick;
+            for (int m = 60; m < 72; m++)
+            {
+                w.Tick = start + (long)m * Calendar.DaysPerMonth;
+                foreach (var r in w.Regions) foreach (var p in r.Pops) { p.SetSavings(1e6); p.LastEarnedPerMonth = new MoneyPerMonth(p.Size); p.LandRentPerMonth = default; p.LandTaxBasisAdjPerMonth = default; }
+                Colonial.Step(w, c); Fiscal.Step(w, c);
+            }
+            Instruments.Close(sim);
+            var inv = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); double G(string col) => double.Parse(inv[1].Split('\t')[Array.IndexOf(inv[0].Split('\t'), col)], System.Globalization.CultureInfo.InvariantCulture);
+            Near(800 * 0.1 * 0.42, G("landTaxPerMonth"), 1e-6); Near(800 * 0.1 * 0.42, G("land5yTaxPerMonth"), 1e-6); Near(1, G("land5yHeldCount"));   // 本国の税は混ざらない
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
