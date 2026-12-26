@@ -4,14 +4,14 @@ namespace PriceOfBread.SimCore;
 
 /// <summary>人の居ない層（人数 1e-12 以下）に立った物を、同じ州の人の居る層へ人数の比で渡す 1 か所（(2288) c356ep・形は〈AI の推奨・確認待ち〉）。
 /// 月の決済の直前＝その月の稼ぎと地代（<see cref="PassIncome"/>）・州の月の後の払い＝受け手の選び（<see cref="AddReceiver"/>）・人口の段の頭＝貯蓄と国債と借り（<see cref="Step"/>）。州に人が居なければ動かさない。
-/// 商人の居ない州の荷を誰が買うか（<see cref="CargoPayers"/>・<see cref="SplitCargo"/>）もここ＝代金を払う人と、荷の売り上げを受ける人（<see cref="PassIncome"/>）が同じ。</summary>
+/// 商人の居ない州の荷と国庫の準備の金属を誰が買うか（<see cref="CargoPayers"/>・<see cref="SplitCargo"/>）もここ＝代金を払う人と、荷の売り上げを受ける人（<see cref="PassIncome"/>）が同じ。</summary>
 internal static class EmptyPopEstate
 {
     internal static bool Lives(Pop p) => p.Size > 1e-12;
 
     private static double Living(Region r) { double live = 0; foreach (var p in r.Pops) if (Lives(p)) live += p.Size; return live; }
 
-    /// <summary>船・船の燃料・国庫の準備の金属の、州の買い手：人の居る商人。居なければ人の居る投資家。どちらも居なければ null＝その州は割り当ての数に入れない（住民は船を買わない）。</summary>
+    /// <summary>船と船の燃料の、州の買い手：人の居る商人。居なければ人の居る投資家。どちらも居なければ null＝その州は割り当ての数に入れない（住民は船を買わない）。</summary>
     internal static Pop? FleetBuyer(Region r)
         => r.MerchantPop is { } m && Lives(m) ? m
          : r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count && Lives(r.Pops[r.InvestorPopIndex]) ? r.Pops[r.InvestorPopIndex] : null;

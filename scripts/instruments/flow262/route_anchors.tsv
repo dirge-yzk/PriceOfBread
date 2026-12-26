@@ -54,7 +54,7 @@ MultiNationSim.cs	double k = World.Transfer((lw, lenders[li]), (null, null, null
 Simulation.cs	haircut = World.Transfer((World, allPops), (World, null, null), haircut, TreasuryCat.Devalue, fromHeld: totalSav);	切り下げの課税(全POP→国庫)	
 Simulation.cs	issue = World.Transfer((null, null), (World, null, null), issue, TreasuryCat.Devalue, outside: World.Outside.Fiat);	切り下げの新規発行(不換の発行者→国庫)	
 Simulation.cs	paid += World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);	金の輸入(造幣局→商人)	
-Simulation.cs	double sold = World.Transfer((World, [buyer]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;	金の売却(POP→造幣局)	
+Simulation.cs	double sold = World.Transfer((World, who), (null, null, null), due, outside: World.Outside.Mint, fromWeights: [.. EmptyPopEstate.SplitCargo(who, due)]) / price;	金の売却(POP→造幣局)	
 Simulation.cs	World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);	損失の負債化(銀行→貯蓄が負のPOP)	
 World.cs	Transfer((this, null), (this, voters, voice), amount, TreasuryCat.OtherOut);	選挙の買収(国庫→有権者)	
 World.cs	Transfer((this, null), (this, labor, unit ??= [1.0]), pay, TreasuryCat.FactoryBuild);	国営工場の建設の工賃(国庫→労働者)	

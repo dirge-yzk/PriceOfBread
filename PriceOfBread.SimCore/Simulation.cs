@@ -2335,8 +2335,10 @@ public sealed class Simulation
         var m = r.Markets[gid];
         if (double.IsNaN(price)) price = m.Price;
         if (!(price > 1e-12)) return 0;   // 否定形＝NaN・0 の値段では売らない
-        if (EmptyPopEstate.FleetBuyer(r) is not { } buyer) return 0;
-        double sold = World.Transfer((World, [buyer]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
+        // 買い手は荷の代金を払う人と同じ＝人の居る商人。居なければ州の人の居る層が人数の比で、自分の〈貯蓄−借り〉まで（売れた代金も州の人が受け取る＝商人の物の割合に混ざるため）
+        var who = EmptyPopEstate.CargoPayers(r); double due = qty * price;
+        if (!(r.MerchantPop is { } mer && EmptyPopEstate.Lives(mer))) { double room = 0; foreach (var p in who) room += p.CargoRoom; due = Math.Min(due, room); }
+        double sold = World.Transfer((World, who), (null, null, null), due, outside: World.Outside.Mint, fromWeights: [.. EmptyPopEstate.SplitCargo(who, due)]) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
         if (!(sold > 1e-12)) return 0;
         m.ReceiveCargo(sold);
         return sold;

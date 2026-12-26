@@ -135,15 +135,28 @@ public class ShipReplaceTests
         double all = Bought(false); Assert.True(all > 0, "対照：買いが無い"); Assert.True(Near(Bought(true), all, 1e-9), "国の買いの和");
     }
 
-    /// <summary>線 2：国庫の準備の金属は、商人が 0 人なら投資家が買う。どちらも居なければ売れない。</summary>
+    /// <summary>線 2：国庫の準備の金属は、商人が 0 人なら州の人の居る層が人数の比で、自分の〈貯蓄−借り〉まで買う。買った金属は商人の物の割合へ混ざり、売れた代金は同じ人数の比で州の人へ入る＝買った値で売れれば、どの層の貯蓄も元へ戻る。</summary>
     [Fact]
-    public void F_準備の金属は商人が居なければ投資家が買う()
+    public void F_準備の金属は商人が居なければ州の人が買い_売れた代金も同じ人が受け取る()
     {
-        var n = Nation(); var r = n.World.Regions.First(x => x.GoodOf(Catalog.SilverId) is not null); var m = r.Markets[Catalog.SilverId];
-        double Sell() => (double)typeof(Simulation).GetMethod("SellReserve", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(n, [r, Catalog.SilverId, 5.0, 1.0])!;
-        var inv = r.Pops[r.InvestorPopIndex]; r.Pops[r.MerchantPopIndex].Size = 0; r.Pops[r.MerchantPopIndex].SetSavings(0); inv.SetSavings(100); double q = m.Stock;
-        Assert.Equal(5.0, Sell(), 9); Assert.Equal(95.0, inv.Savings.Value, 9); Assert.Equal(q + 5, m.Stock, 6);
-        inv.Size = 0; Assert.Equal(0.0, Sell());
+        var n = Nation(); var w = n.World; var r = w.Regions.First(x => x.GoodOf(Catalog.SilverId) is not null); var m = r.Markets[Catalog.SilverId]; var mer = r.Pops[r.MerchantPopIndex];
+        double Sell(double q) => (double)typeof(Simulation).GetMethod("SellReserve", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(n, [r, Catalog.SilverId, q, 2.0])!;
+        var inv = r.Pops[r.InvestorPopIndex]; var farm = r.Pops.First(p => p.ClassId == PopClass.Peasant);
+        void Put(double savings, double debt, double investors = 10)
+        {
+            foreach (var p in r.Pops) { p.Size = 0; p.Debt = default; p.SetSavings(0); p.EarnedPerMonth = default; p.PaidPerMonth = default; }
+            farm.Size = 30; farm.SetSavings(90); inv.Size = investors; inv.SetSavings(savings); inv.Debt = new MoneyStock(debt); m.Stock = 0; m.MerchantShare = default;
+        }
+        Put(1000, 0); Assert.Equal(10.0, Sell(10), 9);   // 代金 20＝農民 15 と投資家 5
+        Assert.Equal(75.0, farm.Savings.Value, 9); Assert.Equal(995.0, inv.Savings.Value, 9); Assert.Equal(10.0, m.Stock, 9); Assert.Equal(1.0, m.MerchantShare.Value, 12);
+        mer.EarnedPerMonth = new MoneyPerMonth(20 * m.MerchantShare.Value);   // 買った値で全部売れた月：商人の物の割合の分が空の商人の欄に立ち、決済の前に州の人へ
+        EmptyPopEstate.PassIncome(w, r, null, null); foreach (var p in r.Pops) p.SettleMonth();
+        Assert.Equal(90.0, farm.Savings.Value, 9); Assert.Equal(1000.0, inv.Savings.Value, 9);
+        Put(30, 29); Assert.Equal(10.0, Sell(10), 9); Assert.Equal(71.0, farm.Savings.Value, 9); Assert.Equal(29.0, inv.Savings.Value, 9);   // 投資家は 30−29＝1 まで・残り 19 は農民
+        Put(30, 29); Assert.Equal(45.5, Sell(500), 9); Assert.Equal(29.0, inv.Savings.Value, 9);   // 払えるのは 90＋1＝91 まで
+        Put(30, 29); farm.Debt = new MoneyStock(10); Assert.Equal(40.5, Sell(500), 9); Assert.Equal(10.0, farm.Savings.Value, 9);   // 農民も 90−10＝80 まで＝借りを返す分は残る
+        Put(0, 0, investors: 0); farm.Size = 0; Assert.Equal(0.0, Sell(10));   // 誰も居ない州は売れない
+        Put(1000, 0); mer.Size = 1; mer.SetSavings(6); mer.Debt = new MoneyStock(5); Assert.Equal(3.0, Sell(10), 9); Assert.Equal(90.0, farm.Savings.Value, 9);   // 商人が居れば商人だけが、貯蓄まで
     }
 
     [Fact]
