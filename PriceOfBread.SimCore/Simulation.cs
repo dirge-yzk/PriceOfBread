@@ -1878,6 +1878,7 @@ public sealed class Simulation
         }
         double payRate = claims > 0 ? payable / claims : 1.0;
         if (!(payRate >= 0)) payRate = 0; else if (payRate > 1) payRate = 1;   // 否定形＝NaN は払わない側
+        double squeezedInterest = Fiscal.SqueezedInterest(World.LastInterestPerMonth, payRate, new MoneyPerMonth(payable - devalued));   // 自前の金＝切り下げの前の払える額
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) Instruments.Rate(World, claims, payable, payRate, devalued);
         double avgLiteracy = PoliticalQuantities.AvgLiteracy(World);   // 投資の吸収が読む国の平均の識字＝月に 1 回（州の環の前）
@@ -1915,7 +1916,7 @@ public sealed class Simulation
         StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");
-        Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
+        Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom, squeezedInterest);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
         ProbeCheck("月次財政");
         // ★財政の**後**に置く＝払い下げ代金と国庫の残高が同じ月の中で前後しない （売却は資本家→国庫の移転＝Fiscal の課税ベースを後から動かさない）。〔履歴 Simulation.cs#261〕
         World.StepStateTargets();
