@@ -1,0 +1,7 @@
+rc=1 sec=1089 head=5a07af09d5f17c240a504949908efcd8765abd2a files=75
+種 6 {'world': 168, 'nat': 1512, 'size': 2470, 'cls': 2184, 'good': 558, 'over': 40, 'evt': 111, 'close': 1} 数でない値 0
+種 7 {'world': 168, 'nat': 1378, 'size': 2275, 'cls': 2184, 'good': 532, 'over': 40, 'evt': 106, 'close': 1} 数でない値 0
+種 8 {'world': 168, 'nat': 1512, 'size': 2470, 'cls': 2184, 'good': 558, 'over': 41, 'evt': 113, 'close': 1} 数でない値 0
+種 9 {'world': 168, 'nat': 1512, 'size': 2470, 'cls': 2184, 'good': 558, 'over': 42, 'evt': 108, 'close': 1} 数でない値 0
+種 10 {'world': 168, 'nat': 1512, 'size': 2470, 'cls': 2184, 'good': 558, 'over': 40, 'evt': 97, 'close': 1} 数でない値 0
+3.4G	ins
