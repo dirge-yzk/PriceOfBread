@@ -46,7 +46,7 @@ public static partial class Instruments
     /// <summary>州の兵 1 人の食の費用＝1 人の主食の必要×州の今の安い食の単価。<paramref name="own"/>＝募集の 2 階級が自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
     static double SoldierVacFood(World w, Region r, Coefficients c, double heads, out double own)
     {
-        double unit = EconomyStep.CheapFoodUnit(r, c, out double need, w);
+        double unit = EconomyStep.CheapFoodUnit(r, c, w, out double need);
         own = heads > 1e-9 && r.LastSubsistenceOutput > 0 ? r.LastSubsistenceOutput * unit / heads : 0;
         return need * unit;
     }

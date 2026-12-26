@@ -2941,16 +2941,16 @@ public static class EconomyStep
     internal static NextFood NextFoodOf(Region region, World world)
     {
         var s = _nextFood ??= new NextFoodScratch();
-        Discovery.GoodGates(region, s.Gate, Catalog.Goods.Length, world.WorldDiscovered ?? region.Discovered);
-        double unit = ShelfFoodUnit(region, world.Coef, s, out double u, out int farm, out double self, out _);
+        double unit = ShelfFoodUnit(region, world.Coef, world, s, out double u, out int farm, out double self, out _);
         return new NextFood(true, u * unit, farm, self);
     }
 
     /// <summary>州の安い食の単価を、月の経済の外から今の値段で（翌月の食の代金と、兵の給与の食の分が読む 1 本）：州の全ての層の主食の必要（1 人 <paramref name="u"/>＝主食の財の BaseNeed×門の和・農家の層 <paramref name="farm"/> だけ先月の自給の率 <paramref name="self"/> の分を引く）を、
     /// 買い値の安い順に詰めた平均の買い値＝月の中の食の代金（StapleBill）と同じ StapleBasket と StapleCheapFill。在る量＝今の在庫×(1−傷む率)＋先月の産出（今月の産出はまだ決まっていない）。
-    /// 詰めた量が 0 なら 0。門 s.Gate は呼び手が置く。<paramref name="pMin"/>＝籠の最も安い買い値（籠が空なら 0）。</summary>
-    private static double ShelfFoodUnit(Region region, Coefficients coef, NextFoodScratch s, out double u, out int farm, out double self, out double pMin)
+    /// 詰めた量が 0 なら 0。発見の門も食の頭と同じ＝世界の解禁の和で読む（世界のどこかが作れる食は買える・誰も知らない食＝開幕の棚に在る缶詰は数えない）。<paramref name="pMin"/>＝籠の最も安い買い値（籠が空なら 0）。</summary>
+    private static double ShelfFoodUnit(Region region, Coefficients coef, World world, NextFoodScratch s, out double u, out int farm, out double self, out double pMin)
     {
+        Discovery.GoodGates(region, s.Gate, Catalog.Goods.Length, world.WorldDiscovered ?? region.Discovered);
         int n = StapleBasket(region, coef, s.Gate, Math.Min(Catalog.Goods.Length, region.Markets.Length), s.E, s.Bp, s.Order, out pMin, out _, out _);
         if (n == 0) pMin = 0;
         u = 0;
@@ -3132,13 +3132,12 @@ public static class EconomyStep
     }
 
     /// <summary>兵の給与の食の分が読む州の安い食の単価＝<see cref="ShelfFoodUnit"/>（翌月の食の代金の見積りと同じ 1 本）。<paramref name="need"/>＝1 人の主食の必要。
-    /// 詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。発見の門も食の頭と同じ＝誰も知らない食（開幕の棚に在る缶詰）は買えないので数えない。
+    /// 詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。
     /// 先月がまだ無い州（<see cref="HasLastMonth"/> でない＝開幕の 1 か月目と、取ったばかりの州の 1 か月目。賃金の側も 0）は 0：賃金も歳入もまだ測れていない月に食の分だけを請求すると、器 0 の国の兵が全て〈未払い＝失業 1〉と読まれる。</summary>
-    internal static double CheapFoodUnit(Region region, Coefficients coef, out double need, World? world = null)
+    internal static double CheapFoodUnit(Region region, Coefficients coef, World world, out double need)
     {
         var s = _nextFood ??= new NextFoodScratch();
-        Discovery.GoodGates(region, s.Gate, Catalog.Goods.Length, world?.WorldDiscovered ?? region.Discovered);
-        double unit = ShelfFoodUnit(region, coef, s, out need, out _, out _, out double pMin);
+        double unit = ShelfFoodUnit(region, coef, world, s, out need, out _, out _, out double pMin);
         return !HasLastMonth(region) ? 0 : unit > 0 ? unit : pMin;
     }
 

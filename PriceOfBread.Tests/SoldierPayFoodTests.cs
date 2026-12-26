@@ -79,11 +79,11 @@ public class SoldierPayFoodTests
         {
             var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); double wage = RecruitWageLaborPriceTests.HandBill(r, c) / (keep ? h : a);
             Assert.True(wage > 0, "前提：賃金が正");
-            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.2 * wage, 0.4); double lo = Military.RecruitWage(r, c, keep);
-            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.4 * wage, 0.4); double lo2 = Military.RecruitWage(r, c, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.2 * wage, 0.4); double lo = Military.RecruitWage(r, c, w, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.4 * wage, 0.4); double lo2 = Military.RecruitWage(r, c, w, keep);
             Near(wage + 0.4 * 0.2 * wage, lo, 1e-12, "買い切れる州の給与＝賃金＋自分の畑の分"); Near(0.4 * 0.2 * wage, lo2 - lo, 1e-11, "その増え");
-            RecruitWageLaborPriceTests.PlaceFood(r, c, 3 * wage, 0.4); double hi = Military.RecruitWage(r, c, keep);
-            RecruitWageLaborPriceTests.PlaceFood(r, c, 6 * wage, 0.4); double hi2 = Military.RecruitWage(r, c, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 3 * wage, 0.4); double hi = Military.RecruitWage(r, c, w, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 6 * wage, 0.4); double hi2 = Military.RecruitWage(r, c, w, keep);
             Near(3 * wage, hi, 1e-12, "買い切れない州の給与＝1 人の食の費用の全部"); Near(6 * wage, hi2, 1e-12, "値段 2 倍");
         }
     }
@@ -93,7 +93,7 @@ public class SoldierPayFoodTests
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
         RecruitWageLaborPriceTests.PlaceFood(r, c, 0.3, 0.4);
-        (double, double) Read() { Military.SoldierFood(r, c, RecruitWageLaborPriceTests.HandPool(r, c).Heads, out double food, out double bought); return (food, bought); }
+        (double, double) Read() { Military.SoldierFood(r, c, w, RecruitWageLaborPriceTests.HandPool(r, c).Heads, out double food, out double bought); return (food, bought); }
         var a = Read();
         foreach (var p in r.Pops)
             if (Recruit(p, c) && p.Size > 0)
@@ -161,7 +161,7 @@ public class SoldierPayFoodTests
                 foreach (var r in w.Regions) if (Military.RegionManpower(r, c) is > 0 and var m) { nat += m; claim += seats * m / natMan * Hand(r, c, keep).Base; }
                 Near(nat, natMan, 1e-12, $"{law}：兵役の母数の和");
                 Near(claim / seats, unit, 1e-9, $"{law}：定員を州へ配った時の請求の和÷定員＝定員の式の 1 人の給与");
-                if (single) Near(Military.RecruitWage(w.Region, c, keep), unit, 1e-9, $"{law}：州が 1 つの国の請求の単価");
+                if (single) Near(Military.RecruitWage(w.Region, c, w, keep), unit, 1e-9, $"{law}：州が 1 つの国の請求の単価");
             }
         }
         var many = France().World; Assert.True(many.Regions.Count >= 3, $"前提が崩れた：州の数 {many.Regions.Count}");
@@ -181,8 +181,8 @@ public class SoldierPayFoodTests
             foreach (double food in new[] { 0.3 * bill / h, 4 * bill / a })
             {
                 RecruitWageLaborPriceTests.PlaceFood(r, c, food); r.LastSubsistenceOutput = v;
-                Near(System.Math.Max(food, bill / a), Military.RecruitWage(r, c), 1e-12, $"自給の量 {v}・食の費用 {food}：志願");
-                Near(System.Math.Max(food, bill / h), Military.RecruitWage(r, c, keep: true), 1e-12, $"自給の量 {v}・食の費用 {food}：徴兵");
+                Near(System.Math.Max(food, bill / a), Military.RecruitWage(r, c, w), 1e-12, $"自給の量 {v}・食の費用 {food}：志願");
+                Near(System.Math.Max(food, bill / h), Military.RecruitWage(r, c, w, keep: true), 1e-12, $"自給の量 {v}・食の費用 {food}：徴兵");
             }
     }
 
@@ -192,7 +192,7 @@ public class SoldierPayFoodTests
         var w = France().World; var c = w.Coef; var r = w.Region;
         c.MaxSoldierFraction = new Share(1e9);
         PlaceFood(w, c, 1.0);
-        (double, double, double) Read() => (Military.RecruitWage(r, c), Military.RecruitWage(r, c, keep: true), Military.EstablishmentOf(w, c, out _));
+        (double, double, double) Read() => (Military.RecruitWage(r, c, w), Military.RecruitWage(r, c, w, keep: true), Military.EstablishmentOf(w, c, out _));
         var before = Read();
         foreach (var x in w.Regions) foreach (var p in x.Pops) p.SubsistenceValuePerMonth = new MoneyPerMonth(50.0 * (p.Size + 1));   // 先月の値段で記した値
         Assert.Equal(before, Read());

@@ -16,7 +16,7 @@ public class SelfValueCheapFoodTests
     static double NeedOf(int good) => Need[Array.IndexOf(St, good)];
 
     /// <summary>1 か月だけ消費を回す。setup は値段と在庫を置いた後に盤面を変える。</summary>
-    static (World W, Region R, Pop Farmer) Month(Action<Region>? setup = null)
+    static (World W, Region R, Pop Farmer) Month(Action<Region>? setup = null, bool[]? worldKnows = null)
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
         var r = w.Region;
@@ -24,7 +24,7 @@ public class SelfValueCheapFoodTests
         foreach (var p in r.Pops) p.SetSavings(1e12);
         foreach (var g in r.Goods) if (g.Nutrition > 0) r.Markets[g.Id].Price = 5.0;   // 肉は籠の高い側へ
         for (int i = 0; i < St.Length; i++) { r.Markets[St[i]].Price = Price[i]; r.Markets[St[i]].Stock = 1e9; }
-        setup?.Invoke(r);
+        setup?.Invoke(r); w.WorldDiscovered = worldKnows;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         return (w, r, r.Pops.First(p => p.SubsistenceShare > 0));
     }
@@ -40,7 +40,7 @@ public class SelfValueCheapFoodTests
         var a = Month();
         var b = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * PriceOf(Catalog.BreadId); r.Markets[Catalog.BreadId].Stock = 0; });
         var c = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * PriceOf(Catalog.BreadId); });
-        double Food((World W, Region R, Pop F) x) { Military.SoldierFood(x.R, x.W.Coef, 1.0, out double food, out _); return food; }
+        double Food((World W, Region R, Pop F) x) { Military.SoldierFood(x.R, x.W.Coef, x.W, 1.0, out double food, out _); return food; }
         double va = a.Farmer.SubsistenceValuePerMonth.Value;
         Assert.True(va > 0 && Food(a) > 0, "前提：自給のある農民と兵の食の分が立つ");
         Assert.Equal(a.R.LastSubsistenceOutput, b.R.LastSubsistenceOutput);   // 前提：食べた量は同じ
@@ -118,5 +118,34 @@ public class SelfValueCheapFoodTests
         double P = (Bp(w, r, PriceOf(Catalog.BreadId)) - Bp(w, r, PriceOf(Catalog.VegetableId))) / Math.Log(veg / NeedOf(Catalog.VegetableId) / (bread / NeedOf(Catalog.BreadId)));
         double head = (P * need - flow) / (need - market);
         Rel(unit, head, 1e-9, "食の混ざりの頭の単価");
+    }
+
+    /// <summary>兵の食の分と翌月の食の代金（月の外で組む）は、月の経済が本当に使った単価（自給の値÷食べた量）と同じ＝棚を月の頭の量へ戻して読む。
+    /// 農民だけの不作の州で、市場の必要の 3 割が缶詰（最も安い）・4 割が野菜・残りはじゃがいも。自国は缶詰を知らない。世界のどこかが知っていれば 3 割は缶詰、世界も知らなければ棚に在っても買えない。
+    /// 突然変異：兵の側の発見の門を自国の発見で読む・傷む率を外す・農家の自給を引かない→赤。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 兵の食の分は月の経済が使った単価と同じで_自国が知らず世界が知る食も数える(bool worldKnows)
+    {
+        int can = Catalog.Goods.First(g => g.Name == "缶詰").Id; const double CanPrice = 0.2;
+        int[] rows = Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == can).ToArray(); Assert.NotEmpty(rows);
+        var known = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray(); foreach (int i in rows) known[i] = worldKnows;
+        double canStock = 0, vegStock = 0;
+        var (w, r, f) = Month(r0 =>
+        {
+            r0.HarvestFactor = 0.5; foreach (var p in r0.Pops) if (!IsFarmer(r0, p)) p.Size = 0;
+            r0.Discovered = Enumerable.Range(0, known.Length).Select(i => !rows.Contains(i)).ToArray();   // 自国は缶詰だけを知らない
+            double market = 0.5 * r0.Pops.First(p => IsFarmer(r0, p)).Size * Need.Sum();
+            r0.Producers.RemoveAll(s => s.GoodId == Catalog.VegetableId || s.GoodId == can);
+            r0.Markets[can].Price = CanPrice; r0.Markets[can].Stock = canStock = 0.3 * market / (1.0 - Catalog.Goods[can].WearRatePerMonth);
+            r0.Markets[Catalog.VegetableId].Stock = vegStock = 0.4 * market / (1.0 - Catalog.Goods[Catalog.VegetableId].WearRatePerMonth);
+        }, known);
+        double unit = worldKnows ? 0.3 * Bp(w, r, CanPrice) + 0.4 * Bp(w, r, PriceOf(Catalog.VegetableId)) + 0.3 * Bp(w, r, PriceOf(Catalog.PotatoId))
+                                 : 0.4 * Bp(w, r, PriceOf(Catalog.VegetableId)) + 0.6 * Bp(w, r, PriceOf(Catalog.PotatoId));
+        Rel(unit, f.SubsistenceValuePerMonth.Value / r.LastSubsistenceOutput, 1e-9, "月の経済が使った単価");
+        r.Markets[can].Stock = canStock; r.Markets[Catalog.VegetableId].Stock = vegStock;
+        Military.SoldierFood(r, w.Coef, w, 1.0, out double food, out _);
+        Rel(Need.Sum() * unit, food, 1e-9, "兵の食の分"); Rel(Need.Sum() * unit, EconomyStep.NextFoodOf(r, w).PerHead, 1e-9, "翌月の食の代金");
     }
 }

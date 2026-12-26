@@ -92,7 +92,7 @@ public class SoldierFoodPriceTests
         Assert.Equal(0.0, e.EarnedPerMonth.Value); Assert.True(System.Math.Abs(e.Savings.Value) <= 1e-12, $"貯え {e.Savings.Value:R}（人を移した時の丸めの塵だけ）");
         double sum = 0; for (int i = 0; i < m.Length; i++) sum += m[i].Size * (1.0 + i);
         Assert.True(sum > 0 && System.Math.Abs(w.LastSoldierPayPerMonth.Value - sum) <= 1e-9 * sum, "請求＝兵の居る州の和");
-        Assert.True(double.IsFinite(Military.RecruitWage(w.Regions[zero], c)), "単価が数でない");
+        Assert.True(double.IsFinite(Military.RecruitWage(w.Regions[zero], c, w)), "単価が数でない");
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class SoldierFoodPriceTests
         for (int i = 0; i < m.Length; i++)
         {
             if (!(m[i].Size > 0)) continue;
-            EconomyStep.CheapFoodUnit(w.Regions[i], c, out double need); n++;
+            EconomyStep.CheapFoodUnit(w.Regions[i], c, w, out double need); n++;
             Assert.True(System.Math.Abs(Soldier(w.Regions[i]).FoodNeed / m[i].Size - need) <= 1e-9, $"州 {i}：月の経済の必要 {Soldier(w.Regions[i]).FoodNeed / m[i].Size:R}・請求の必要 {need:R}");
         }
         Assert.True(n >= 3, $"前提：兵の居る州 {n}");

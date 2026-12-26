@@ -86,25 +86,25 @@ public class RecruitWageLaborPriceTests
     public void G1_港の払いの形の一度きりの移しは兵の給与の単価を動かさない()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
-        double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
+        double u0 = Military.RecruitWage(r, c, w), k0 = Military.RecruitWage(r, c, w, keep: true);
         double e0 = RecruitEarned(r, c);
         Assert.True(u0 > 0 && k0 > 0 && e0 > 0, $"前提が崩れた：単価 {u0}・手当 {k0}・母数の所得 {e0}");
         double paid = InternationalMarket.PaySales((null, null), r, Catalog.LaborId, 20.0 * e0, w);
         double e1 = RecruitEarned(r, c);
         Assert.True(paid > 0 && e1 >= 3.0 * e0, $"前提が崩れた：移しが募集の POP の所得に乗らない（払い {paid}・所得 {e0} → {e1}）＝旧の式なら単価が跳ねる盤面でない");
-        Assert.Equal(u0, Military.RecruitWage(r, c));
-        Assert.Equal(k0, Military.RecruitWage(r, c, keep: true));
+        Assert.Equal(u0, Military.RecruitWage(r, c, w));
+        Assert.Equal(k0, Military.RecruitWage(r, c, w, keep: true));
     }
 
     [Fact]
     public void G2_州の労働の値段が2倍なら兵の給与の単価の代金の分が2倍()
     {
         var w = France().World; var c = w.Coef; var r = w.Region; PlaceFood(r, c, 0.3);
-        double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
+        double u0 = Military.RecruitWage(r, c, w), k0 = Military.RecruitWage(r, c, w, keep: true);
         Assert.True(u0 > 0 && k0 > 0, $"前提が崩れた：単価 {u0}・手当 {k0}");
         r.Markets[Catalog.LaborId].Price *= 2.0;
         r.Markets[Catalog.FarmLaborId].Price *= 2.0;
-        double u1 = Military.RecruitWage(r, c), k1 = Military.RecruitWage(r, c, keep: true);
+        double u1 = Military.RecruitWage(r, c, w), k1 = Military.RecruitWage(r, c, w, keep: true);
         double s = HandFood(r, c); u0 -= s; k0 -= s; u1 -= s; k1 -= s;   // (2199) 食の分は労働の値段で動かない＝引いた残りが代金の分
         Assert.True(System.Math.Abs(u1 / u0 - 2.0) <= 1e-12, $"値段を 2 倍にして単価の比 {u1 / u0:R}（2 でない）");
         Assert.True(System.Math.Abs(k1 / k0 - 2.0) <= 1e-12, $"値段を 2 倍にして手当の比 {k1 / k0:R}（2 でない）");
@@ -120,15 +120,15 @@ public class RecruitWageLaborPriceTests
         double human = 0;
         foreach (var s in r.Producers) if (s.GoodId == Catalog.LaborId && s.RecipeName == "" && s.Inputs.Count == 0) human += s.Output;
         Assert.True(human > 0, $"前提が崩れた：首都の人力の労働の産出 {human}");
-        double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
+        double u0 = Military.RecruitWage(r, c, w), k0 = Military.RecruitWage(r, c, w, keep: true);
         Assert.True(u0 > 0, $"前提が崩れた：単価 {u0}");
         var engine = new Producer { GoodId = Catalog.LaborId, RecipeName = "c246rw の試験の畜力", LaborPopIndex = worker, OwnerPopIndex = owner, Capacity = 10.0 * human };
         engine.Inputs.Add(new Input(Catalog.FarmLaborId, 1.0));
         engine.Output = 10.0 * human;
         r.Producers.Add(engine);
         Assert.True(engine.Output > 0, "前提が崩れた：足した作り手の産出が 0");
-        Assert.Equal(u0, Military.RecruitWage(r, c));
-        Assert.Equal(k0, Military.RecruitWage(r, c, keep: true));
+        Assert.Equal(u0, Military.RecruitWage(r, c, w));
+        Assert.Equal(k0, Military.RecruitWage(r, c, w, keep: true));
     }
 
     [Fact]

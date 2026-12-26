@@ -432,7 +432,7 @@ public static class Meritocracy
     /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す。</summary>
     private static void SeatQuote(World w, Region r, Pop t, Coefficients c, double? payRate, out double pay, out double workShare)
     {
-        Military.RecruitWages(r, c, out double regular, out double kept, out double cash, w);
+        Military.RecruitWages(r, c, w, out double regular, out double kept, out double cash);
         double full = SeatUnit(w, c, regular, kept, cash), work = SeatUnit(w, c, cash, 0.0, cash);
         pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * (payRate ?? SeatPayRate(w, c));
         workShare = full > 0 ? work / full : 1.0;
@@ -468,7 +468,7 @@ public static class Meritocracy
             num += Math.Max(0, s.EarnedPerMonth.Value);
             double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
             if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], poolMemo[at + 4], out regular, out kept, out cash);
-            else Military.RecruitWages(r, c, out regular, out kept, out cash, w);
+            else Military.RecruitWages(r, c, w, out regular, out kept, out cash);
             den += s.Size * SeatUnit(w, c, regular, kept, cash);
         }
         return den > 1e-9 ? num / den : 0;

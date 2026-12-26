@@ -31,7 +31,7 @@ public class SoldierPayPassThroughTests
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            Military.RecruitWages(r, c, out double reg, out double kept, out _);
+            Military.RecruitWages(r, c, w, out double reg, out double kept, out _);
             pay += r.Pops[r.SoldierPopIndex].Size * (keep ? kept : reg);
         }
         return pay;
@@ -93,7 +93,7 @@ public class SoldierPayPassThroughTests
             if (!have[ri]) continue;
             n++; int at = Military.PoolMemoWidth * ri;
             if (memo[at + 3] > 0) food++;
-            Military.RecruitWages(w.Regions[ri], c, out double reg, out double kept, out double cash);
+            Military.RecruitWages(w.Regions[ri], c, w, out double reg, out double kept, out double cash);
             Military.RecruitWagesOf(memo[at], memo[at + 1], memo[at + 2], memo[at + 3], memo[at + 4], out double mReg, out double mKept, out double mCash);
             Assert.Equal((Bits(reg), Bits(kept), Bits(cash)), (Bits(mReg), Bits(mKept), Bits(mCash)));
         }

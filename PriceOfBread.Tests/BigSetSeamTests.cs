@@ -75,7 +75,7 @@ public class BigSetSeamTests
             foreach (var r in n.World.Regions)
             {
                 double bill = EconomyStep.NextFoodOf(r, n.World).PerHead;
-                Military.SoldierFood(r, n.World.Coef, 1.0, out double food, out _, n.World);
+                Military.SoldierFood(r, n.World.Coef, n.World, 1.0, out double food, out _);
                 if (!(bill > 0)) continue;   // 棚が空の州：代金は 0（買う物が無い）・兵の食の分は籠の最も安い買い値
                 Is(1.0, food / bill, $"{r.Name} の 1 人の食の代金", 1e-12); seen++;
             }

@@ -370,7 +370,7 @@ public class MilitaryTests
                             p.Ages = a; p.Size *= 2;
                         }
             foreach (var r in w.Regions) RecruitWageLaborPriceTests.PlaceFood(r, c, 0.3);   // 食の費用は両方の腕で同じ
-            return (Military.RecruitWage(cap, c), Military.EstablishmentOf(w, c, out _));
+            return (Military.RecruitWage(cap, c, w), Military.EstablishmentOf(w, c, out _));
         }
         var a0 = Arm(false); var a1 = Arm(true);
         Assert.True(a0.wage > 0 && a0.sustain > 0, $"前提が崩れた：賃金 {a0.wage}・扶養限界 {a0.sustain}");
@@ -1903,7 +1903,7 @@ public class MilitaryTests
             {
                 if (r.SoldierPopIndex < 0) continue;
                 double n = r.Pops[r.SoldierPopIndex].Size;
-                double kw = Military.RecruitWage(r, c, keep: true), rw = Military.RecruitWage(r, c);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
+                double kw = Military.RecruitWage(r, c, w, keep: true), rw = Military.RecruitWage(r, c, w);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
                 double cash = RecruitWageLaborPriceTests.HandBill(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Adults;   // (2199) 幹部の給与は規定の給与のうち代金の分だけ（食の分は基本の給与が払う）
                 k += n * kw; g += n * rw;
                 e += n * ((conscript ? kw : rw) + cadre * cash);
@@ -1971,7 +1971,7 @@ public class MilitaryTests
                         p.Ages = a; p.Size *= 2;
                     }
             RecruitWageLaborPriceTests.PlaceFood(cap, c, 0.3);   // 食の費用は両方の腕で同じ
-            return (Military.RecruitWage(cap, c, keep: true), Military.RecruitWage(cap, c), RecruitWageLaborPriceTests.HandFood(cap, c));
+            return (Military.RecruitWage(cap, c, w, keep: true), Military.RecruitWage(cap, c, w), RecruitWageLaborPriceTests.HandFood(cap, c));
         }
         var a0 = Arm(false); var a1 = Arm(true);
         Assert.True(a0.keep > 0 && a0.regular > 0, $"前提が崩れた：手当 {a0.keep}・規定の給与 {a0.regular}");

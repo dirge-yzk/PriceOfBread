@@ -61,7 +61,7 @@ public static class Military
             if (manByRegion is not null) manByRegion[ri] = m;
             if (!(m > 0)) continue;
             natManpower += m;
-            RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, heads, out double food, out double bought, w);   // 請求と同じ読み口（代金の分と食の分）
+            RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, w, heads, out double food, out double bought);   // 請求と同じ読み口（代金の分と食の分）
             if (poolMemo is not null && poolHave is not null) { int at = PoolMemoWidth * ri; poolMemo[at] = bill; poolMemo[at + 1] = adults; poolMemo[at + 2] = heads; poolMemo[at + 3] = food; poolMemo[at + 4] = bought; poolHave[ri] = true; }   // (1834) c248wp2 Meritocracy.Step の頭で SeatPayRate と共有（呼び手の局所の配列）
             RecruitWagesOf(bill, adults, heads, food, bought, out double regular, out double kept, out _);
             payMen += m * (keep ? kept : regular);
@@ -114,9 +114,9 @@ public static class Military
 
     /// <summary>兵 1 人の 1 か月の食の費用 <paramref name="food"/>＝1 人の主食の必要×居る州の今の安い食の単価（<see cref="EconomyStep.CheapFoodUnit"/>）と、
     /// そのうち募集の 2 階級が賃金で買う分 <paramref name="bought"/>＝費用−先月に自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
-    internal static void SoldierFood(Region r, Coefficients c, double heads, out double food, out double bought, World? w = null)
+    internal static void SoldierFood(Region r, Coefficients c, World w, double heads, out double food, out double bought)
     {
-        double unit = EconomyStep.CheapFoodUnit(r, c, out double need, w);
+        double unit = EconomyStep.CheapFoodUnit(r, c, w, out double need);
         food = need * unit;
         bought = food - (heads > 1e-9 && r.LastSubsistenceOutput > 0 ? r.LastSubsistenceOutput / heads * unit : 0);
     }
@@ -125,18 +125,18 @@ public static class Military
     internal const int PoolMemoWidth = 5;
 
     /// <summary>(1826) c246rw 州の兵 1 人の月の基本の給与の単価（<see cref="RecruitWages"/> の regular・keep なら徴兵の手当）。</summary>
-    internal static double RecruitWage(Region r, Coefficients c, bool keep = false, World? w = null)
+    internal static double RecruitWage(Region r, Coefficients c, World w, bool keep = false)
     {
-        RecruitWages(r, c, out double regular, out double kept, out _, w);
+        RecruitWages(r, c, w, out double regular, out double kept, out _);
         return keep ? kept : regular;
     }
 
     /// <summary>州の兵 1 人の月の給与＝食の分（<see cref="SoldierFood"/>・居る州の今月の値段で 1 人の必要の全部）＋募集の 2 階級の賃金が食を買った後に残す分。
     /// <paramref name="regular"/>＝志願（賃金は働き盛り 1 人あたり）・<paramref name="keep"/>＝徴兵の手当（頭数あたり）・<paramref name="cash"/>＝代金÷働き盛り（幹部の給与の物差し・食は基本の給与が払う）。
     /// 賃金の中の食を引くのは、同じ食を 2 回払わないため。賃金で食を買い切れる州では〈賃金＋自給の分〉と同じ額になる。</summary>
-    internal static void RecruitWages(Region r, Coefficients c, out double regular, out double keep, out double cash, World? w = null)
+    internal static void RecruitWages(Region r, Coefficients c, World w, out double regular, out double keep, out double cash)
     {
-        RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, heads, out double food, out double bought, w);
+        RecruitPool(r, c, out double bill, out double adults, out double heads); SoldierFood(r, c, w, heads, out double food, out double bought);
         RecruitWagesOf(bill, adults, heads, food, bought, out regular, out keep, out cash);
     }
 
@@ -158,7 +158,7 @@ public static class Military
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            RecruitWages(r, c, out _, out _, out double cashUnit, w);
+            RecruitWages(r, c, w, out _, out _, out double cashUnit);
             pay += r.Pops[r.SoldierPopIndex].Size * cashUnit;
         }
         return pay;
@@ -205,7 +205,7 @@ public static class Military
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, keep: keep, w);
+            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, w, keep: keep);
         }
         return pay;
     }
