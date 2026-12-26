@@ -1,0 +1,7 @@
+rc=1 sec=752 head=ca9eb5fed36adae15e80321c00abdab5c246b7e9 files=55
+種 1 {'loc': 51, 'pay': 1296, 'drop': 51, 'cls': 663, 'mil': 967, 'fis': 142, 'arm': 206, 'nat': 569, 'hol': 0, 'close': 1, 'flow': 102, 'smin': 967, 'def': 1, 'arr': 11, 'poor': 0, 'ytot': 167, 'nyr': 1925} 数でない値 0
+種 2 {'loc': 51, 'pay': 1272, 'drop': 51, 'cls': 663, 'mil': 992, 'fis': 153, 'arm': 233, 'nat': 578, 'hol': 0, 'close': 1, 'flow': 102, 'smin': 992, 'def': 1, 'arr': 11, 'poor': 0, 'ytot': 167, 'nyr': 1975} 数でない値 0
+種 3 {'loc': 51, 'pay': 1298, 'drop': 51, 'cls': 663, 'mil': 978, 'fis': 141, 'arm': 207, 'nat': 575, 'hol': 0, 'close': 1, 'flow': 102, 'smin': 978, 'def': 0, 'arr': 9, 'poor': 0, 'ytot': 167, 'nyr': 1948} 数でない値 0
+種 4 {'loc': 51, 'pay': 1203, 'drop': 51, 'cls': 663, 'mil': 956, 'fis': 140, 'arm': 208, 'nat': 560, 'hol': 0, 'close': 1, 'flow': 102, 'smin': 956, 'def': 1, 'arr': 5, 'poor': 0, 'ytot': 167, 'nyr': 1902} 数でない値 0
+種 5 {'loc': 51, 'pay': 1176, 'drop': 51, 'cls': 663, 'mil': 949, 'fis': 141, 'arm': 206, 'nat': 557, 'hol': 0, 'close': 1, 'flow': 102, 'smin': 949, 'def': 0, 'arr': 5, 'poor': 0, 'ytot': 167, 'nyr': 1887} 数でない値 0
+2.2G	ins
