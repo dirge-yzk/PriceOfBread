@@ -22,8 +22,8 @@ def main():
     print('W1 判定:','読めない（母集合 0）' if not sub else '通った' if seen and not bad and out<=0.05*len(sub) else '破れた')
     neg=[]   # 本体の見込みの損得が正で、計器が自分で組んだ〈税−船〉と合う（大きさの和の 1e-5 倍＝表の桁まで）
     for s,r in rows:
-        v=[F(r[f'land{k}PerMonth']) for k in EI];n=F(r['landEngineNetPerMonth']);e=1e-5*sum(map(abs,v))
-        if not(n>0 and abs(v[0]-v[1]-n)<=e): neg.append((s,r['year'],r['invader'],r['target'],*('%.4g'%x for x in(*v,n))))
+        v=[F(r[f'land{k}PerMonth']) for k in EI];u=F(r['landEngineNetPerMonth'])
+        if not(u>0 and abs(v[0]-v[1]-u)<=1e-5*sum(map(abs,v))): neg.append((s,r['year'],r['invader'],r['target'],*('%.4g'%x for x in(*v,u))))
     print(f'W2 国の無い標的 {len(rows)} 行・本体の見込みが正でないか計器と合わない {len(neg)} 行');[print('  外れ',*x) for x in neg[:20]]
     print('W2 判定:','読めない（母集合 0）' if not rows else '破れた' if neg else '通った')
     for y in(5,20):
