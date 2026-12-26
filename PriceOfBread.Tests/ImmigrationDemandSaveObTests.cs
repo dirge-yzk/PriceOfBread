@@ -24,7 +24,7 @@ public class ImmigrationDemandSaveObTests
         sim.StartWarmup();
         // (2311) 越境の差は、移住が読む州の値打ち（ProductivityBonus）で作る＝奇数番の国の州を 3 倍に置く（ほかの越境の試験と同じ置き方）。
         //   旧の置き方（平民の参照点 LivingRef・(2008)）は、(2198) で移住が不満度を読まなくなってから効いておらず、移住がたまたま起きる四半期に頼っていた＝試験のバグ（軌道に依る前提）。Assert・12 四半期・種は同じ。
-        for (int i = 1; i < sim.Nations.Count; i += 2) foreach (var r in sim.Nations[i].World.Regions) r.ProductivityBonus *= 3.0;
+        for (int i = 1; i < sim.Nations.Count; i += 2) foreach (var r in sim.Nations[i].World.Regions) RegionProductivityForTest.Mul(r, 3.0);
         int positive = 0;
         for (int q = 0; q < 12 && positive == 0; q++)
         {

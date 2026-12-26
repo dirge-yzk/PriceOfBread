@@ -1,0 +1,31 @@
+# (2324) 線 pu（c363pu）事前登録：州の値打ちの倍 Region.ProductivityBonus を、開幕に作る時だけ書ける形へ（名簿 356）
+# 書いた時点：2026-12-27。腕は回していない。枝 c363pu（基点 e7fd82c0e＝main の頭）・worktree D:/PoB_work/wt_c363pu。書いたモデル Claude Sonnet 5.5。
+# key：恒等（腕 Z）。先例＝(1977) 074a92aaf の Region.Terrain（{ get; init; }）。
+
+[1] 恒等・予言 0
+  Model.cs:673 の public double ProductivityBonus = 1.0 を public double ProductivityBonus { get; init; } = 1.0 にする。
+  本体の書き手は Simulation.cs:276 の初期化子だけ（init で通る・触らない）。読み手は式の値を変えない。計算の順・桁・テレメトリは動かさない。
+  変わるのは、保存の欄の名（Region.ProductivityBonus → Region.<ProductivityBonus>k__BackingField）だけ。保存の読み側 MapOf が旧い名を新しい欄へ読み替える（[3]）。
+  印 POBSIM4 は上げない（この線で決めない）。新しく書く保存の欄の名は変わる＝旧い版の本体では新しい保存の値打ちを読めない（前向きの互換は求めない）。
+
+[2] 消す物と残す物（読み手の grep＝SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements・POB_COEF・SaveGame）
+  書き手：Simulation.cs:276（初期化子・残す＝init 通る）。それ以外の本体の書き手 0。
+  読み手（残す・触らない）：EconomyStep.cs:890・Territory.cs:124/133/137・Instruments/InstrumentsRecipeout.cs:106。
+  Runner・App・Display・Tests.Ui・POB_COEF：名の出現 0。scripts：0。measurements：measurements/hol255_20261011/inj_ghost_old_726ce96.py:107（読むだけの過去の写し・触らない）。
+  試験の書き込み（9 ファイル・25 行）：試験の道具 RegionProductivityForTest（Set・Mul）へ通す。置く値も Assert も変えない。
+    ConservationTests.cs:413・:535／DestFoodSymmetryTests.cs:42・:95／HungerFlightTests.cs:24・:79・:142・:178／ImmigrationDemandSaveObTests.cs:27／
+    ImmigrationPrefRoomCapTests.cs:111／PopYearInstrumentTests.cs:164・:165／ReceiveCapRoomTests.cs:54・:226／RecruitVacancyTests.cs:132／TerritoryTests.cs:59・:120・:243。
+    （OpportunityUnempOnceTests.cs:34 は読むだけ）
+  SaveGame.cs：MapOf に、<X>k__BackingField の欄を旧い名 X でも突き合わせる読み替えを足す（Region.Terrain の旧い保存も同じ道で救える）。
+  他の線との重なり：Model.cs は 1 行のみ・SaveGame.cs は MapOf の数行。Simulation.cs・EconomyStep.cs・Territory.cs は触らない。
+
+[3] 足す試験と突然変異（新ファイル PriceOfBread.Tests/RegionProductivityInitTests.cs）
+  G1 型の番人：Region.ProductivityBonus の書き口が init だけ。
+  G2 旧い欄の名で書いた小さな保存を読んで 1 でない値が戻る（MapOf の読み替え。往復の保存を、欄の名だけ旧い名へ置き換えたバイト列で）。
+  G3 試験の道具が値を入れられる（Set・Mul）。
+  突然変異：公開の欄へ戻す→G1 赤（と試験側のビルド）／set にする→G1 赤／読み替えを外す→G2 赤／道具の本体を空にする→G3 赤。
+  試験の増え：+3 を予言（--tests-delta 3）。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 3（計算量の変わり 0）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。

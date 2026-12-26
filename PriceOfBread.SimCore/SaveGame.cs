@@ -288,6 +288,10 @@ public static class SaveGame
             var cur = FieldsOf(t);
             var byKey = new Dictionary<string, FieldInfo>(cur.Length);
             foreach (var f in cur) byKey[$"{f.DeclaringType!.FullName}.{f.Name}"] = f;
+            // 自動の欄（init だけの欄）へ直した物の旧い保存は、欄の名が X のまま＝<X>k__BackingField と同じ欄として読む
+            foreach (var f in cur)
+                if (f.Name.StartsWith('<') && f.Name.EndsWith(">k__BackingField"))
+                    byKey.TryAdd($"{f.DeclaringType!.FullName}.{f.Name[1..^">k__BackingField".Length]}", f);
             int n = br.ReadInt32();
             var saved = new FieldInfo?[n];
             var used = new HashSet<FieldInfo>();
