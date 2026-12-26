@@ -22,7 +22,7 @@ public class HeirDebtAfterSettleColumnsTests
             // 人の居る非商人：債務 10・貯蓄 3 → ① で 3 返して 7 残る。人の居ない非商人：債務 9（数えない）。商人：債務 0（手形を振り出せる）。
             var a = BillBlockedColumnsTests.RunClearing((r, m, o) =>
             {
-                m.Debt = new MoneyStock(0); m.SetSavings(100);
+                m.Debt = new MoneyStock(0); m.SetSavings(100); BillBlockedColumnsTests.EmptyShelf(r);
                 var h = o.First(p => p.Size > 1e-6); h.Debt = new MoneyStock(10); h.SetSavings(3);
                 var e = o.First(p => !ReferenceEquals(p, h)); e.Size = 0; e.Debt = new MoneyStock(9); e.SetSavings(0);
             }, out _);

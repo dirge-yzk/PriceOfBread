@@ -39,7 +39,7 @@ public static partial class Instruments
         {
             double m = Military.RegionManpower(r, c);
             if (!(m > 0)) continue;
-            natMan += m; payMen += m * SoldierVacUnit(r, c, keep, 0);   // 給与の項＝州の兵 1 人の給与（計器が自分で組む・InstrumentsSoldierVac.cs）を兵役の母数の重みで
+            natMan += m; payMen += m * SoldierVacUnit(w, r, c, keep, 0);   // 給与の項＝州の兵 1 人の給与（計器が自分で組む・InstrumentsSoldierVac.cs）を兵役の母数の重みで
         }
         double wage = natMan > 1e-9 ? payMen / natMan : 0;
         double equip = 0;

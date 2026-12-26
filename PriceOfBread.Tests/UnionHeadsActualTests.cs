@@ -19,7 +19,7 @@ public class UnionHeadsActualTests
         var r = FactorySlotLinkTests.Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         const double prevFill = 0.5;   // 前の月の比（窓の見込みが読む比）を 0.5 に置く＝その月の比と違う工場を作る
-        foreach (var p in r.Producers) if (Open(r, p)) p.LastInputFill = prevFill;
+        foreach (var p in r.Producers) if (Open(r, p)) { p.LastInputFill = prevFill; p.LastRevenue = p.LastCost + 3; }   // 先月の儲け＝民間の建てたい額の元（望みは工場の儲けから決まる。空の盤面には先月の売上が無く、見込みの 1 工場しか建たない）
         Assert.True(r.SlotsPlaced && r.CapitalEnabled && !w.WarmupFrozen, "盤の前提（置き済み・資本の州・助走の凍結でない＝席の減価が窓の前に効く）");
         int np = r.Producers.Count;
         var s0 = new double[np]; var pick = new bool[np];

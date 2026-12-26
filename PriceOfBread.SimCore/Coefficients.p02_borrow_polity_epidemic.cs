@@ -9,7 +9,6 @@ public sealed partial class Coefficients
     public Share MaxInterestShareOfRevenue = new(0.67);   // 借入の上限＝直近の月次決算の利払いの請求÷歳入がこれに届いたら借りない（借入の門・不履行の判定・巨大建造物の「まだ借りられる」が同じ1本を読む）
     public double DefaultArrearsMonths = 1.0;   // その累計が月の請求の何か月分に届いたら不履行（1.0＝国の全ての支払いの1か月分を払えなかった）
     public int DefaultCooldownMonths = 24;     // この間は赤字を切り下げ/薄給で凌ぐしかない
-    public double CrowdingOutWeight = 1.5;       // クラウディングアウト（金利チャネル）：政府の国債金利プレミアム(GovBondRatePerYear−基礎)×これ を民間投資のハードルレートに上乗せ
     public double CrimeOrderPerPop = 0.8;        // 治安の必要治安維持力（人口あたり強度）
     public double CrimeBase = 0.01;              // 秩序が完全に崩れた時の月次窃盗率の上限（被害者の基数に掛ける率・基数は下の CrimeVictimBasis）
     public double CrimeMilitancyWeight = 1.0;    // 犯罪率に効く「貧しく不満な大衆」の重み（闘争度×不充足）
@@ -88,5 +87,5 @@ public sealed partial class Coefficients
     public RatePerQuarter CapitalRiseRatePerQuarter = new(0.01);        // 中流→資本家の四半期移動率
     public double UpperFallThreshold = 0.8;      // 上流（貴族・資本家・聖職者）→中流の転落閾値（平均的市民より貧しい上流＝没落。高くしすぎると身分ごと溶ける）
     public RatePerQuarter UpperFallRatePerQuarter = new(0.02);          // 上流→中流の四半期転落率（恐慌で貯蓄が溶けると大量転落）
-    public RatePerQuarter MiddleExitRatePerQuarter = new(0.03);         // 〔例外 ② A101〕中流の出の率：出＝率×(1−x)×人数（x＝自分の稼ぎ÷(労働者の稼ぎ×PromotionPremium)・x＜1 の時だけ）
+    public RatePerQuarter MiddleExitRatePerQuarter = new(0.03);         // 〔例外 ② A101〕中流の出の率：出＝率×(1−x)×人数（x＝自分の稼ぎ÷(労働者の稼ぎ×PromotionPremium)・x＜1 の時だけ）。工場労働者から商人と職人への入りも同じ率（Meritocracy.MerchantFlow・ArtisanEntry）
 }

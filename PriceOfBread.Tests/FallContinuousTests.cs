@@ -19,7 +19,6 @@ public class FallContinuousTests
         var c = sim.World.Coef;
         // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・昇進は 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         var r = sim.World.Region;
@@ -118,7 +117,7 @@ public class FallContinuousTests
         Place(r, r.InvestorPopIndex, x, c);
         var cap = r.Pops[r.InvestorPopIndex];
         string[] head = Instruments.RmAnchorHeader.TrimStart('\t').Split('\t');
-        string[] cell = Instruments.RmAnchorTail(r, c).Split('\t');
+        string[] cell = Instruments.RmAnchorTail(sim.World, r).Split('\t');
         Assert.Equal(head.Length, cell.Length);
         double Col(string name) => double.Parse(cell[System.Array.IndexOf(head, name)], System.Globalization.CultureInfo.InvariantCulture);
         double depth = (UpLine - x) / UpLine, f = c.FallAnchorReform;

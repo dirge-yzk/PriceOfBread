@@ -29,7 +29,7 @@ public static partial class Instruments
     /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和 が食を買った後に残す分＋1 人の食の費用（<see cref="SoldierVacFood"/>）。
     /// <paramref name="cadre"/>＝幹部の給与の充足×割合＝代金÷働き盛り に掛けて足す（受け取りの満額）。
     /// 計器が自分で組む（Military.RecruitWage を呼ばない）。旧の所得の欄の前の月と今の月の 2 つの読みは 1 つになった（(1826) c246rw 列 eqSumLogNow・eqMaxAbsLogNow は eqSumLogLast・eqMaxAbsLogLast と同じ値を書く＝表の形と c115sv/gates_sv.py の読みを保つ）。</summary>
-    static double SoldierVacUnit(Region r, Coefficients c, bool keep, double cadre)
+    static double SoldierVacUnit(World w, Region r, Coefficients c, bool keep, double cadre)
     {
         double wa = 0, heads = 0;
         foreach (var p in r.Pops)
@@ -39,14 +39,14 @@ public static partial class Instruments
         }
         SoldierVacLaborBill(r, c, out double pe, out _, out _);
         double cash = wa > 1e-9 ? pe / wa : 0, perHead = heads > 1e-9 ? pe / heads : 0;
-        double food = SoldierVacFood(r, c, heads, out double own);
+        double food = SoldierVacFood(w, r, c, heads, out double own);
         return food + System.Math.Max(0, (keep ? perHead : cash) + own - food) + cadre * cash;
     }
 
     /// <summary>州の兵 1 人の食の費用＝1 人の主食の必要×州の今の安い食の単価。<paramref name="own"/>＝募集の 2 階級が自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
-    static double SoldierVacFood(Region r, Coefficients c, double heads, out double own)
+    static double SoldierVacFood(World w, Region r, Coefficients c, double heads, out double own)
     {
-        double unit = EconomyStep.CheapFoodUnit(r, c, out double need);
+        double unit = EconomyStep.CheapFoodUnit(r, c, out double need, w);
         own = heads > 1e-9 && r.LastSubsistenceOutput > 0 ? r.LastSubsistenceOutput * unit / heads : 0;
         return need * unit;
     }
@@ -87,7 +87,7 @@ public static partial class Instruments
                 if (p.Size > 1e-9)
                 {
                     num += System.Math.Max(0, p.EarnedPerMonth.Value);
-                    den += p.Size * SoldierVacUnit(r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio);
+                    den += p.Size * SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio);
                 }
                 break;
             }
@@ -102,7 +102,7 @@ public static partial class Instruments
                 pSum += keep ? p.Size : p.Size * p.AgeShare(16, 60);
                 hr += p.Size;
             }
-            hSum += hr; fSum += hr * SoldierVacFood(r, w.Coef, hr, out _); hr = 0;
+            hSum += hr; fSum += hr * SoldierVacFood(w, r, w.Coef, hr, out _); hr = 0;
             SoldierVacLaborBill(r, w.Coef, out double bl, out double sq, out double oq);
             bSum += bl; sSum += sq; oSum += oq;
         }
@@ -129,9 +129,9 @@ public static partial class Instruments
         if (!(actual > 0)) return;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double rate = System.Math.Max(0, 1.0 - soldier.UnemploymentRate.Value);
-        double fLast = SoldierVacUnit(r, w.Coef, keep, 0) * rate;
+        double fLast = SoldierVacUnit(w, r, w.Coef, keep, 0) * rate;
         if (!(fLast > 0)) return;
-        double fK = SoldierVacUnit(r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio) * a.K;
+        double fK = SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio) * a.K;
         if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
         double lL = DetMath.Log(fLast / actual);
         a.EqN++; a.EqSumLast += lL;

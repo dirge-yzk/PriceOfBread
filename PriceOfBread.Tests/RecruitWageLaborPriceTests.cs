@@ -45,8 +45,10 @@ public class RecruitWageLaborPriceTests
     {
         if (r.Pops.All(p => !(p.FoodNeed > 0))) return 0;
         double bp(Good g) => System.Math.Max(r.Markets[g.Id].Price, 1e-9) * (r.MerchantPopIndex >= 0 ? 1.0 + c.MerchantMargin : 1.0);
-        var foods = r.Goods.Where(g => g.Nutrition > 0 && g.BaseNeed > 0).OrderBy(bp).ToArray();
-        double want = Need * r.Pops.Sum(p => p.Size) - r.LastSubsistenceOutput, rest = want, cost = 0;
+        var foods = r.Goods.Where(g => g.Nutrition > 0 && g.BaseNeed > 0 && (Catalog.DefaultDiscoveryRowOf(g.Id) < 0 || r.Discovered[Catalog.DefaultDiscoveryRowOf(g.Id)])).OrderBy(bp).ToArray();
+        int farm = r.Producers.FirstOrDefault(s => s.GoodId == Catalog.FarmLaborId && s.RecipeName.Length == 0 && s.Inputs.Count == 0 && !s.Bankrupt)?.LaborPopIndex ?? -1;
+        double self = farm >= 0 && r.Pops[farm].FoodNeed > 1e-9 ? System.Math.Min(1.0, r.LastSubsistenceOutput / r.Pops[farm].FoodNeed) : 0;   // 農家が先月、自分の畑で食べた割合
+        double want = Need * r.Pops.Select((p, i) => p.Size * (i == farm ? 1.0 - self : 1.0)).Sum(), rest = want, cost = 0;
         foreach (var g in foods)
         {
             double q = System.Math.Min(rest, System.Math.Max(0, r.Markets[g.Id].Stock * (1.0 - g.WearRatePerMonth) + r.Markets[g.Id].LastProduced));

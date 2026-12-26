@@ -27,9 +27,8 @@ public class PatentTechCalcRemovedTests
         foreach (var n in new[] { "AdoptionCeiling", "FrontierCeiling", "TechGrowthRate", "EliteForCatchup", "CatchupFraction", "CatchupFractionAdvanced",
                                   "CatchupAbsorptionBlend", "AdoptionRate", "AdoptionRateAdvanced", "InnovationRate", "InnovationScale",
                                   "FrontierFreedomThreshold", "InnovationEliteSubstitute", "PatentInnovationBonus", "StartWarmupTechIterations",
-                                  "TransportRevolutionOnset", "TransportRevolutionSpan" })
+                                  "TransportRevolutionOnset", "TransportRevolutionSpan", "EliteForFullTech" })
             Assert.Null(typeof(Coefficients).GetField(n, All));
-        Assert.NotNull(typeof(Coefficients).GetField("EliteForFullTech", All));   // 残す物＝吸収の項（AbsorptionOf）が読む
     }
 
     [Fact]

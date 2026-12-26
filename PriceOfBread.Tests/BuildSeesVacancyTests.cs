@@ -86,21 +86,8 @@ public class BuildSeesVacancyTests
         Assert.Equal(0.0, ps[2].Scale); Assert.Equal(0.0, ps[3].Scale);   // 利幅 0 の工場は重み 0（今の規則）
     }
 
-    // ---- V1′・V2′（(2066) c304bv・旗を使わない形で戻した配線の番人）：旗 BuildSeesVacancy は (1951) で焼き込まれ、V1・V2 の〈旗 0 の同じ盤面との比〉の腕が消えた。
-    // 対照の腕は r.SlotsPlaced＝false（SeesVacancy が偽＝望みに埋まりを掛けない道）。同じ盤面の席・頭数・産出をそのまま持つ。読みは計器 fslot_s の desiredUnitsMean（本体が ConsTerms に渡した値）。
-
-    /// <summary>試験の自前の埋まり＝Σ席×min(産出÷能力, 1)÷Σ席（適格・門が開いた・倒産していない・席が正＝席の配りの候補と同じ集合）。本体の Occupancy を期待の出所にしない。席の和が 0 なら 1。</summary>
-    private static double OwnOccupancy(Region r)
-    {
-        double h = 0, s = 0;
-        foreach (var p in r.Producers)
-        {
-            if (!FactoryEquipment.Eligible(p) || !(p.Scale > 0) || p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;
-            double u = p.Capacity > 0 ? Math.Min(1.0, p.Output / p.Capacity) : 0.0;
-            h += p.Scale * u; s += p.Scale;
-        }
-        return s > 0 ? h / s : 1.0;
-    }
+    // ---- V1′・V2′：民間の建てたい額と工場の空き。旧の規則は〈望み×州の埋まり〉。今は望みが工場の儲けから決まる（PrivateBuildFromProfitTests）ので、
+    // 空きは〈売れた量が少ない→儲けが少ない〉の 1 度だけ効く。埋まりをもう 1 度掛けると二重に数える。読みは計器 fslot_s の desiredUnitsMean（本体が ConsTerms に渡した値）。
 
     private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_vac_" + Guid.NewGuid().ToString("N"));
 
@@ -110,53 +97,40 @@ public class BuildSeesVacancyTests
         return double.Parse(c[Array.IndexOf(Instruments.FslotHeaderText.Split('\t'), "desiredUnitsMean") - 5], System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>同じ盤面（B を 1e12 にして建設の席の増えを 0 に近づける）を 2 つ作り、置き済みの州の民間の望みを 1 か月分数える。k＝0 は SlotsPlaced を偽にした対照（埋まりを掛けない）・k＝1 はそのまま。
-    /// noSeats なら全ての適格な工場の席を 0 にしてから回す（席の和が 0＝空きの席が無い）。返す o は k＝1 の月の後の盤面から試験が数えた埋まり。</summary>
-    private static (double[] des, double o) DesiredBothArms(bool noSeats)
+    /// <summary>置き済みの州を 1 か月回した時の民間の望み（束）。工場はどれもスロット 2・先月の作った量は能力の <paramref name="fill"/> 倍・先月の売上と費用は 3 と 1 の <paramref name="sold"/> 倍。
+    /// B を 1e12 にして建設のスロットの増えを 0 に近づける（1 スロットに足りない工場が無い＝見込みは立たない）。</summary>
+    private static double DesiredAt(double fill, double sold)
     {
-        string dir = TmpDir();
         try
         {
-            Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
-            double[] des = new double[2]; double o = double.NaN;
-            for (int k = 0; k < 2; k++)
-            {
-                var sim = FactorySlotLinkTests.Make(1e12); var w = sim.World;
-                var r = FactorySlotLinkTests.Board(w);
-                FactoryEquipment.PlaceSlots(r, w.Coef);
-                Assert.True(r.SlotsPlaced, "席が置かれていない");
-                if (noSeats) foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.Capacity = 0; p.Output = 0; }
-                double oBefore = OwnOccupancy(r);   // 席を 0 にした盤面は月の中の席の増え（B が大きく 0 に近い）の前の値を使う
-                if (k == 0) { r.SlotsPlaced = false; foreach (var p in r.Producers) p.HeadsLastMonth = 0; }   // 対照：SeesVacancy＝偽（望みに埋まりを掛けない）・頭数 0＝月の頭の PlaceSlots（置き済みでなければ置く）が置き直さない（頭数は望みの式に入らない）
-                EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-                des[k] = DesiredOf(w, r);
-                if (k == 1) o = noSeats ? oBefore : OwnOccupancy(r);
-            }
-            return (des, o);
+            Instruments.Configure(TmpDir(), "*"); Instruments.SelectTables("fslot_s");
+            var w = FactorySlotLinkTests.Make(1e12).World; var r = FactorySlotLinkTests.Board(w);
+            FactoryEquipment.PlaceSlots(r, w.Coef);
+            Assert.True(r.SlotsPlaced, "席が置かれていない");
+            foreach (var p in r.Producers)
+                if (FactoryEquipment.Eligible(p) && p.Scale > 0) { Seat(p, 2.0, fill); p.LastRevenue = 3 * sold; p.LastCost = 1 * sold; }
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            return DesiredOf(w, r);
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
 
-    /// <summary>V1′ ：EconomyStep.Run を 1 か月回し、空きのある州の民間の望み（計器 fslot_s の desiredUnitsMean＝本体が ConsTerms に渡した値）が、埋まりを掛けない対照の同じ盤面の望み×試験が自分で数えた埋まり o に相対 1e-9 で合う。
-    /// 前提：対照の望みが正・0＜o＜0.9（空きのある盤面）。配線（EconomyStep の掛け算）を外す突然変異 μ1 では比が 1・埋まりの定義を壊す μ2 では o が合わず＝赤。</summary>
+    /// <summary>V1′：売れた量が半分で工場が半分空いている州の望みは半分（四分の一ではない＝埋まりをもう 1 度掛けない）。</summary>
     [Fact]
-    public void V1p_民間の望みは州の埋まりの倍に縮む()
+    public void V1p_半分しか売れず半分空いた州の民間の望みは半分()
     {
-        var (des, o) = DesiredBothArms(false);
-        Assert.True(des[0] > 0, "対照の望みが正でない盤面 " + des[0]);
-        Assert.True(o > 0 && o < 0.9, "空きのある盤面でない o=" + o);
-        Assert.True(Math.Abs(des[1] - o * des[0]) <= 1e-9 * des[0], $"望み {des[1]} ≠ 対照の望み {des[0]} × 埋まり {o}");
+        double full = DesiredAt(1.0, 1.0), half = DesiredAt(0.5, 0.5);
+        Assert.True(full > 0, "対照の望みが正でない盤面 " + full);
+        Assert.True(Math.Abs(half - 0.5 * full) <= 1e-9 * full, $"望み {half} ≠ 満席の望み {full} の半分");
     }
 
-    /// <summary>V2′ ：空きの席が無い州（席の和が 0＝Occupancy は 1）では、望みは埋まりの掛け算の前（対照）と同じ値＝縮まない。V1′ の盤面の席を全て 0 にした形。
-    /// 前提：対照の望みが正・試験の数えた o＝1。席の無い州で埋まりを 0 に倒す突然変異（μ4）や SeesVacancy を常に偽にする μ3 は V1′ が受け持つ（この試験は〈掛けない側〉の番人）。</summary>
+    /// <summary>V2′：先月の儲けが同じなら、満席の州も、ほとんど空いた州も、望みは同じ。</summary>
     [Fact]
-    public void V2p_空きの席が無い州では望みは対照と同じ値()
+    public void V2p_先月の儲けが同じなら空きの有る無しで望みは変わらない()
     {
-        var (des, o) = DesiredBothArms(true);
-        Assert.True(des[0] > 0, "対照の望みが正でない盤面 " + des[0]);
-        Assert.Equal(1.0, o);
-        Assert.True(Math.Abs(des[1] - des[0]) <= 1e-9 * des[0], $"望み {des[1]} ≠ 対照の望み {des[0]}");
+        double full = DesiredAt(1.0, 1.0), empty = DesiredAt(0.05, 1.0);
+        Assert.True(full > 0, "対照の望みが正でない盤面 " + full);
+        Assert.True(Math.Abs(empty - full) <= 1e-9 * full, $"望み {empty} ≠ 満席の望み {full}");
     }
 
     // ---- V5・V6（腕の前の反証役の指摘 1・3 を直した形の番人）：AI の着工（UtilityAgent.DecideQuarter→TryBuildFacility）を本体で 1 回回す ----
@@ -268,7 +242,7 @@ public class BuildSeesVacancyTests
         Assert.True(dH == 1 && dT == 0 && dN == 0, $"着工は h の +1 だけ・T と N の財には載らない（T {dT}・H {dH}・N {dN}）");
     }
 
-    /// <summary>V5c（(2029) 0 の 150）：置いていない州（SeesVacancy が偽）では (1614) の絞りは掛からない＝FindFactory の個体でない作り手 N の点数も財を選べる。
+    /// <summary>V5c（(2029) 0 の 150）：置いていない州（SlotsActive が偽）では (1614) の絞りは掛からない＝FindFactory の個体でない作り手 N の点数も財を選べる。
     /// V5b と同じ盤面（T 負・N と h 正・席は N が 0）を、選んだ州だけ SlotsPlaced＝偽にして置く。N の財 g の点数は h より高く、絞りが無いので g が勝ち、棟は FindFactory の個体 T に載る＝T +1・h と N は 0。
     /// 絞りの `vac &&` を外す突然変異（μ2）では N が選びから落ち h が +1＝赤。期待値は盤面の置き方（T 負・N と h 正）から組み、エンジンの点数の式は前提の確かめにだけ使う。</summary>
     [Fact]
@@ -292,7 +266,7 @@ public class BuildSeesVacancyTests
         Assert.True(rg is not null, "同じ財に 2 つの製法を持つ州が無い");
         rg!.SlotsPlaced = false;   // この州だけ置いていない＝絞りが掛からない
         foreach (var p in rg.Producers) p.StateTarget = World.StateUnits(p, w.Coef, false);
-        Assert.False(FactoryEquipment.SeesVacancy(w.Coef, rg), "前提：置いていない州は SeesVacancy が偽");
+        Assert.False(FactoryEquipment.SlotsActive(w.Coef, rg), "前提：置いていない州は SlotsActive が偽");
         Price(rg, T!.GoodId, 16.0); Price(rg, H!.GoodId, 8.0);
         foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
         Seat(T, 4.0, 0.05); Seat(N!, 1.0, 1.0); Seat(H, 4.0, 1.0);   // 置いていない州の点数は州の労働の取り分を通る限界の率＝席 0 の N は点数が桁外れに負になる（探り：D:/PoB_work/c294vc_work/probe_out.txt）

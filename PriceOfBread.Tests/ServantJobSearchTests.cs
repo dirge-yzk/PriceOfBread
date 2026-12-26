@@ -14,7 +14,7 @@ public class ServantJobSearchTests
         sim.Run(8);
         var c = sim.World.Coef;
         Assert.Equal(Rate, c.JobSearchRatePerQuarter.Value);
-        c.PromotionSpeedPerQuarter = c.PettyEntryRatePerQuarter = c.UpperFallRatePerQuarter = c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = c.UpperFallRatePerQuarter = c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         c.CapitalRiseRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         var r = sim.World.Region;

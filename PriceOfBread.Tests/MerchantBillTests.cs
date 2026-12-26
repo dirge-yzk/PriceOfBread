@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2237) c343mb 商人の輸入の荷の代金は全額を手形で払い、次の清算の頭で返す。返した代金はその月の稼ぎから引き、職の選びは清算まで済んだ先月の手取りを読む（事前登録 measurements/m2237_20261224_prereg_mn.txt の門 G1〜G11。G1〜G7 は前の形 c343mb から）。
 /// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈最初の荷の代金＝10〉。期待は手の数（紙の台本 scripts/instruments/c343mb/paper_mb.py・c346mn/paper_mn.py と同じ式）で、エンジンの関数から作らない。
+/// 返す額は翌月の食の代金を残した分だけ（門 F1〜F4）。棚に食を置かない盤（Shelf を呼ばない G の門）は食の代金 0＝貯蓄の全部から返す。
 /// 清算は Market.Step・社会移動は Meritocracy.Step を通す。食べる・荷を売るは試験が貯蓄を動かす（G7 だけは食の買いも EconomyStep.Run を通す）。</summary>
 [Collection("Instruments")]
 public class MerchantBillTests
@@ -25,6 +26,7 @@ public class MerchantBillTests
         private readonly Good _g;
         private readonly double _wp;
         private const double BaseLoad = 5;
+        private double _bread;   // 棚の主食の値段（0＝棚は空）
 
         public Board(bool costs = false)
         {
@@ -46,6 +48,14 @@ public class MerchantBillTests
             Set(0, 0);
         }
 
+        /// <summary>棚に主食を余るほど置き、商人の翌月の食の代金を <paramref name="food"/> 単位にする：代金＝主食 5 財の必要の和 1.1×人数×値段×小売の取り分 1.04。</summary>
+        public Board Shelf(double food)
+        {
+            Buyer.StateMonopolyMargins = null; BuyerWorld.Coef.MerchantMargin = 0.04; BuyerWorld.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+            _bread = food * Unit / (1.1 * 1.04 * Mer.Size);
+            return this;
+        }
+
         public double S => Mer.Savings.Value / Unit;
         public double D => Mer.Debt.Value / Unit;
         public void Set(double s, double d) { Mer.SetSavings(s * Unit); Mer.Debt = new MoneyStock(d * Unit); }
@@ -63,6 +73,7 @@ public class MerchantBillTests
                 g.Price = ReferenceEquals(r, Seller) ? 0.5 * _wp : ReferenceEquals(r, Buyer) ? 2.0 * _wp : _wp;
                 if (ReferenceEquals(r, Seller)) { g.Stock = BaseLoad * load / 10 + 10; g.TargetStock = 10; g.LastProduced = 1e6; }
                 if (ReferenceEquals(r, Buyer)) { g.TargetStock = 50; g.LastDemand = 1e5; }
+                if (_bread > 0 && ReferenceEquals(r, Buyer)) foreach (var fg in r.Goods) if (fg.Nutrition > 0) { var m = r.Markets[fg.Id]; m.Price = _bread; m.Stock = m.TargetStock = 1e9; }
             }
             double net0 = (Mer.Savings - Mer.Debt).Value;
             Sim.Market.Step(Sim.Nations, Sim.Coef, firstClearingOfQuarter: true);
@@ -91,7 +102,7 @@ public class MerchantBillTests
 
     // ---------------- G2
     [Fact]
-    public void G2_返し残した商人は返した額だけ次の荷を買い借りは膨らまない()
+    public void G2_棚が空の州で返し残した商人は返した額だけ次の荷を買い借りは膨らまない()
     {
         var b = new Board();
         b.Set(4, 10);
@@ -111,15 +122,100 @@ public class MerchantBillTests
         Is(10, b.Clear(10), "荷の代金"); Is(0, b.S, "貯蓄"); Is(10, b.D, "借り");
     }
 
+    // ---------------- F1〜F4（翌月の食の代金を残して返す・次の荷の枠は食の分を残さなければ返せた額）
+    /// <summary>返す額＝min(借り, max(0, 貯蓄−食))・返し残した月の荷の枠＝返す前の min(借り, 貯蓄)・返し切れば欲しいだけ（100）。
+    /// 突然変異：食を引かない・2 度引く・枠を返した額に戻す・枠を返した後の貯蓄で読む→赤。</summary>
+    [Theory]
+    [InlineData(10, 3, 60, 7, 10)]
+    [InlineData(2, 3, 60, 0, 2)]      // 返せない月も荷は止まらない
+    [InlineData(62, 3, 60, 59, 60)]   // 食の分だけ返し残す
+    [InlineData(80, 3, 60, 60, 100)]  // 返し切る
+    [InlineData(0, 3, 60, 0, 0)]
+    [InlineData(10, 0, 60, 10, 10)]   // 棚が空＝食の代金 0
+    public void F1_商人は翌月の食の代金を残して返し_次の荷は返す前に払えた額まで買う(double savings, double food, double debt, double back, double load)
+    {
+        var b = new Board(); if (food > 0) b.Shelf(food);
+        b.Set(savings, debt); b.Mer.EarnedPerMonth = new MoneyPerMonth(0);
+        double loans = b.BuyerWorld.Bank!.HouseholdLoans.Value;
+        Is(load, b.Clear(100), "新しい荷の代金", 1e-4);
+        Is(savings - back, b.S, "返した後の貯蓄"); Is(debt - back + load, b.D, "借り＝残り＋新しい荷", 1e-4);
+        Is(-back, b.Mer.EarnedPerMonth.Value / b.Unit, "稼ぎから引く額＝返した額");
+        Is(b.D - debt, (b.BuyerWorld.Bank!.HouseholdLoans.Value - loans) / b.Unit, "家計の与信の増え＝借りの増え");
+    }
+
+    /// <summary>荷の借りを継いだ人も、自分の人数の分の食の代金を残して返す（商人の 2 倍の人数＝代金 6）。</summary>
+    [Fact]
+    public void F2_荷の借りを継いだ人も自分の食の代金を残して返す()
+    {
+        var b = new Board().Shelf(3);
+        var w = b.Buyer.Pops[b.Buyer.MeritFromIndex]; w.Size = 2 * b.Mer.Size;
+        w.SetSavings(8 * b.Unit); w.Debt = new MoneyStock(5 * b.Unit); w.EarnedPerMonth = new MoneyPerMonth(9 * b.Unit);
+        b.Clear(0);
+        Is(7, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 8−6＝2 を返した労働者"); Is(3, w.Debt.Value / b.Unit, "残った借り"); Is(6, w.Savings.Value / b.Unit, "残った貯蓄＝食の代金");
+    }
+
+    /// <summary>同じ国の 3 つの州で食の値段が 1・3・7：どの州の商人も、自分の州の値段の代金（主食の必要 1.1×人数×値段×1.04）を残して返す。突然変異：国の最初の州の値段で全ての州に返させる→赤。</summary>
+    [Fact]
+    public void F4_残す額は商人の居る州の食の値段で決まる()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray(); sim.Coef.MerchantMargin = 0.04;
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+        {
+            foreach (var p in r.Pops) { p.Debt = default; p.SetSavings(0); }
+            foreach (var m in r.Markets) { m.Stock = 0; m.TargetStock = 0; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.PrevExport = 0; m.LastShortage = 0; m.ClearPartners = null; }
+        }
+        var at = w.Regions.Where(r => r.MerchantPop is { Size: > 1e-6 }).Take(3).ToArray(); double[] price = [1, 3, 7]; Assert.Equal(3, at.Length);
+        double Food(int i) => 1.1 * 1.04 * price[i] * at[i].MerchantPop!.Size;
+        for (int i = 0; i < 3; i++)
+        {
+            at[i].StateMonopolyMargins = null; foreach (var g in at[i].Goods) if (g.Nutrition > 0) { var m = at[i].Markets[g.Id]; m.Price = price[i]; m.Stock = m.TargetStock = 1e9; }
+            at[i].MerchantPop!.SetSavings(20 * Food(i)); at[i].MerchantPop!.Debt = new MoneyStock(100 * Food(i));
+        }
+        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        for (int i = 0; i < 3; i++) { Is(1, at[i].MerchantPop!.Savings.Value / Food(i), $"{at[i].Name}：残した貯蓄÷自分の州の食の代金"); Is(81, at[i].MerchantPop!.Debt.Value / Food(i), $"{at[i].Name}：残った借り"); }
+    }
+
+    /// <summary>計器 mbill_s は、本体が決めた荷の枠を受け取る：貯蓄 62・借り 60・食 3＝貯蓄は借りに足りたが 1 を返し残し、枠は 60。欲しい荷 100 なら枠いっぱい、5 なら枠の内。突然変異：枠を渡さない→赤。</summary>
+    [Theory]
+    [InlineData(100, true)]
+    [InlineData(5, false)]
+    public void F5_計器は枠いっぱいまで買った商人だけを数える(double want, bool full)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_mbill_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("mbill_s");
+        try
+        {
+            var b = new Board().Shelf(3); b.Set(62, 60); string[] head = Instruments.MbillHeaderText.Split('\t')[4..];
+            Instruments.MbillHead(b.BuyerWorld, b.Buyer); b.Clear(want); Instruments.MbillHead(b.BuyerWorld, b.Buyer);
+            var v = Instruments.MbillGet(b.Buyer)!; double k = b.Mer.Size;
+            Is(k, v[Array.IndexOf(head, "payableK")], "貯蓄は借りに足りた商人"); Is(full ? k : 0, v[Array.IndexOf(head, "payableFullK")], "枠いっぱいまで買った商人"); Is(0, v[Array.IndexOf(head, "shortFullK")], "貯蓄が借りに足りない側");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>36 か月・元手 5・食の必要 3＝食の代金 3（紙の台本 D:/PoB_work/spare_1205/root1226_merchhunger_work/impl/paper_food.py）。食の分まで返す形（棚が空の盤の数）は、大損の盤 0.838・荷 390、赤字の盤 0.051・荷 66.9。
+    /// 2 行目は形の限界を数で固定する：稼ぎが食の代金に届かない商人は、足りない分を荷の借りで持ち越し続け、借りが積む（この盤は清算だけ。覆えない分を終わらせるのは四半期の社会移動の頭＝MerchantBankruptcyTests）。</summary>
+    [Theory]
+    [InlineData(1.4, 0.3, 0.99537, 390.0, 40.0, 17)]
+    [InlineData(0.6, 0.6, 0.51931, 66.875, 61.835, 35)]
+    public void F3_大きな荷で損をした月の次も食べられ荷は止まらない(double sell, double sellBig, double fill, double load, double debtMax, int left)
+    {
+        var want = Enumerable.Repeat(10.0, 36).ToArray(); if (sellBig != sell) want[4] = 40;
+        var mult = Enumerable.Repeat(sell, 36).ToArray(); mult[5] = sellBig;
+        var r = Months(want, mult, shelf: true);
+        Assert.Equal(0, r.Stopped); Is(fill, r.Fill, "36 か月の食の充足", 1e-3); Is(load, r.Load, "荷の計", 0.05); Is(debtMax, r.DebtMax, "借りの山", 0.05); Assert.Equal(left, r.Left);
+    }
+
     // ---------------- G3
     /// <summary>月の順＝食べる（min(必要, 貯蓄)）→先月の荷を売る（×倍率）＋0.5→清算（頭で返し、枠の内で買う）。元手 5。Left＝返しても借りが残った月の数。</summary>
-    private static (double Fill, int Stopped, double Load, double DebtMax, int Left) Months(double[] want, double[] mult, double need = 3)
+    private static (double Fill, int Stopped, double Load, double DebtMax, int Left) Months(double[] want, double[] mult, double need = 3, bool shelf = false)
     {
-        var b = new Board(); b.Set(5, 0);
+        var b = new Board(); if (shelf) b.Shelf(need); b.Set(5, 0);
         double prev = 0, ate = 0, load = 0, top = 0; int stopped = 0, left = 0;
         for (int i = 0; i < want.Length; i++)
         {
-            ate += b.Eat(need); b.Add(prev * mult[i] + 0.5); if (b.D - Math.Max(0, b.S) > Near) left++;
+            ate += b.Eat(need); b.Add(prev * mult[i] + 0.5); if (b.D - Math.Max(0, b.S - (shelf ? need : 0)) > Near) left++;
             prev = b.Clear(want[i]); load += prev; if (prev < 1e-9) stopped++;
             top = Math.Max(top, b.D);
         }
@@ -232,9 +328,26 @@ public class MerchantBillTests
         for (int i = 0; i < a.Length; i++) Is(a[i], b[i], $"層 {i} の人数（純資産は同じ）", 1e-9);
     }
 
-    private static double ArtisanIn(double workerSav, double workerDebt)
+    /// <summary>商人だけが 1 人あたり貯蓄 100・借り <paramref name="merchantDebt"/>。ほかの層は 17（純資産も 17）。聖職者の出（貧しさ＝1−自分の純資産÷州の平均）だけを動かした後の聖職者。</summary>
+    private static double ClergyLeft(double merchantDebt)
     {
-        // 商人だけが 1 人あたり貯蓄 100・借り 83（純 17）。ほかの層は 17。小営業の入口の外の道は止める
+        var (w, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(10 * merchantDebt); });
+        var c = w.Coef; var off = new RatePerQuarter(0);
+        c.JobSearchRatePerQuarter = off; c.UpperFallRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = new RatePerQuarter(0.1);
+        Meritocracy.Step(w, c);
+        return r.Pops[r.ClergyPopIndex].Size;
+    }
+
+    [Fact]
+    public void G5_州の平均は商人の次の返しの分を数えない()
+    {
+        Is(10, ClergyLeft(83), "州の平均と同じ純資産 17 の聖職者（商人の純資産も 17）", 1e-9);
+        Assert.True(ClergyLeft(0) < 9.9, "対照：商人の 100 が自分の物なら平均が上がり、聖職者は貧しい側になって出る＝盤が平均を読んでいない");
+    }
+
+    /// <summary>商人（貯蓄 100・借り 83）への入り。立て替える元手は、工場労働者の貯蓄−借り。</summary>
+    private static double MerchantIn(double workerSav, double workerDebt)
+    {
         var (w, r) = Society(r =>
         {
             var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(830);
@@ -242,19 +355,18 @@ public class MerchantBillTests
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-        c.UpperFallRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
-        c.PettyEntryRatePerQuarter = new RatePerQuarter(0.1);
+        c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         Meritocracy.Step(w, c);
-        return r.Pops[r.ArtisanPopIndex].Size - 10;
+        return r.Pops[r.MerchantPopIndex].Size - 10;
     }
 
     [Fact]
-    public void G5_州の平均は商人の次の返しの分を数えない()
-        => Assert.True(ArtisanIn(18, 0) > 0.1, "1 人 18 の労働者が平均（17 と 18 の間）を上回るのに入口が閉じている＝平均が商人の借りた分まで数えている");
-
-    [Fact]
     public void G5_労働者の借りた分は元手に数えない()
-        => Assert.Equal(0.0, ArtisanIn(100, 90));   // 純 10 ＜ 平均
+    {
+        double own = MerchantIn(10, 0);
+        Is(own, MerchantIn(100, 90), "貯蓄 100・借り 90 の工場労働者からの入り（純資産は同じ 10）", 1e-12);
+        Assert.True(own > 1e-3 && MerchantIn(100, 0) > 1.2 * own, "対照：元手の多い工場労働者から多く入らない＝盤が元手を読んでいない");
+    }
 
     [Fact]
     public void G5_借りが貯蓄を超えた聖職者の出は持ち金0と同じ()
@@ -294,11 +406,11 @@ public class MerchantBillTests
     public void G6_計器の州の平均は純資産を読む()
     {
         var (_, r) = Society(r => { var m = r.Pops[r.MerchantPopIndex]; m.SetSavings(1000); m.Debt = new MoneyStock(830); });
-        Is(17, Instruments.MerchLocks(r, 0.1).AvgPerCap, "州の平均（商人の純資産 17・ほかも 17）", 1e-9);
+        Is(17, Instruments.MerchLocks(r).AvgPerCap, "州の平均（商人の純資産 17・ほかも 17）", 1e-9);
         // 末尾の 14 列（資本家と昇りの写し）：借りと貯蓄が同じだけ乗っても、乗せない盤と同じ数
         var (w0, r0) = Society(_ => { });
         var (w1, r1) = Society(x => { for (int i = 0; i < x.Pops.Count; i++) { x.Pops[i].SetSavings(170 + 100 * (i + 1)); x.Pops[i].Debt = new MoneyStock(100 * (i + 1)); } });
-        string[] a = Instruments.RmAnchorTail(r0, w0.Coef).Split('\t'), z = Instruments.RmAnchorTail(r1, w1.Coef).Split('\t');
+        string[] a = Instruments.RmAnchorTail(w0, r0).Split('\t'), z = Instruments.RmAnchorTail(w1, r1).Split('\t');
         Assert.Equal(14, a.Length); Assert.Equal(a, z);
         Is(17, double.Parse(z[3], System.Globalization.CultureInfo.InvariantCulture), "平民の平均", 1e-9); Is(17, double.Parse(z[5], System.Globalization.CultureInfo.InvariantCulture), "資本家の 1 人の純資産", 1e-9);
     }
@@ -338,16 +450,18 @@ public class MerchantBillTests
         b.Clear(0); Is(6, w.EarnedPerMonth.Value / b.Unit, "9 を稼ぎ 3 を返した労働者"); Is(0, w.Debt.Value / b.Unit, "借り");
     }
 
-    /// <summary>次の清算の頭で返す額＝min(借り, 貯蓄)。清算の頭は貯蓄を超えて引けないので、切りを外す変異は清算の盤では見えない＝値そのものを手の数で見張る。</summary>
+    /// <summary>次の清算の頭で返す額＝min(借り, max(0, 貯蓄−翌月の食の代金))・返し残した時の次の荷の枠＝min(借り, 貯蓄)。清算の頭は貯蓄を超えて引けないので、切りを外す変異は清算の盤では見えない＝値そのものを手の数で見張る。</summary>
     [Theory]
-    [InlineData(80, 60, 60)]
-    [InlineData(20, 60, 20)]
-    [InlineData(-5, 60, 0)]
-    [InlineData(20, 0, 0)]
-    public void G8_この後返す額は借りと貯蓄の小さい方(double savings, double debt, double due)
+    [InlineData(80, 3, 60, 60, 60)]
+    [InlineData(20, 3, 60, 17, 20)]
+    [InlineData(20, 0, 60, 20, 20)]
+    [InlineData(2, 3, 60, 0, 2)]
+    [InlineData(-5, 3, 60, 0, 0)]
+    [InlineData(20, 3, 0, 0, 0)]
+    public void G8_この後返す額は食の代金を残した貯蓄と借りの小さい方(double savings, double food, double debt, double back, double room)
     {
         var p = new Pop { Size = 10, Savings = new MoneyStock(savings), Debt = new MoneyStock(debt) };
-        Assert.Equal(due, p.BillDue);
+        Assert.Equal(back, p.BillBack(food)); Assert.Equal(room, p.BillDue);
     }
 
     [Fact]
@@ -373,7 +487,7 @@ public class MerchantBillTests
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
         c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-        c.UpperFallRatePerQuarter = off; c.PettyEntryRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
+        c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
         double Middle() { double s = 0; for (int i = 0; i < r.Pops.Count; i++) if (i != r.MerchantPopIndex && Meritocracy.ClassOf(r, i) == 1) s += r.Pops[i].Size; return s; }
         double m0 = Middle(); Meritocracy.Step(w, c);
         return (merchants - r.Pops[r.MerchantPopIndex].Size, Middle() - m0);
@@ -384,14 +498,14 @@ public class MerchantBillTests
     public void G9_職を出た商人の元の稼ぎも先月の手取りで読む()
     {
         var (o, mid) = MerchantExitTo(10, 400, 30);
-        Is(0.1, o, "商人の出", 1e-6);
-        Assert.True(mid > 0.01, $"同じ段の職へ入れない（{mid}）＝元の稼ぎを今月の売り上げで読んでいる");   // 入る人数は席の門（識字・学び・教育法）で出の一部だけになる
+        Is(0.06, o, "商人の出", 1e-6);   // 行き先 20×10÷(10＋15)＝8 人
+        Assert.True(mid > 0.006, $"同じ段の職へ入れない（{mid}）＝元の稼ぎを今月の売り上げで読んでいる");   // 入る人数は席の門（識字・学び・教育法）で出の一部だけになる
     }
 
-    /// <summary>労働者 10 人の稼ぎ 10＝点 1.5。商人 10 人の先月の手取りを変え、今月の売り上げはいつも 400。出＝率 0.03×(1−x)×10。</summary>
+    /// <summary>労働者 10 人の稼ぎ 10＝点 1.5（1 人の純資産 17）。商人 10 人の先月の手取り E を変え、今月の売り上げはいつも 400・借り 30。出＝0.03×(10−20×E÷(E＋15))・負は入り（元手の効き 340÷370 が掛かる）。</summary>
     [Theory]
-    [InlineData(40, 0.0)]        // x 2.67：出ない
-    [InlineData(10, 0.1)]        // 1 人 1・x 2/3（今月の額面で読む変異は 0）
+    [InlineData(40, -0.125307)]  // 行き先 14.545 人：入る（0.13636×340÷370）
+    [InlineData(10, 0.06)]       // 行き先 8 人（今月の額面 400 で読む変異は入る側）
     [InlineData(1e-6, 0.3)]      // 0 の手前＝出の率の全部（0 で跳ばない）
     [InlineData(-60, 0.3)]       // 赤字の月：x 0
     public void G9_先月の手取りが労働者に届かない商人は職を出る(double last, double exit) => Is(exit, MerchantExit(last, 400, 30), "商人の出", 1e-6);
@@ -399,26 +513,29 @@ public class MerchantBillTests
     [Fact]
     public void G9_比べる相手の労働者の稼ぎも清算まで済んだ先月の物で読む()
     {
-        Is(0.1, MerchantExit(10, 10, 0), "労働者の先月 10・商人 10 の出", 1e-6);
-        Is(0.1, MerchantExit(10, 10, 0, workerLast: 10, workerNow: 40), "労働者の今月だけ 40（今月で読む変異は 0.25）", 1e-6);
-        Is(0.25, MerchantExit(10, 10, 0, workerLast: 40, workerNow: 10), "労働者の先月 40", 1e-6);
+        Is(0.06, MerchantExit(10, 10, 0), "労働者の先月 10・商人 10 の出", 1e-6);
+        Is(0.06, MerchantExit(10, 10, 0, workerLast: 10, workerNow: 40), "労働者の今月だけ 40（今月で読む変異は 0.214286）", 1e-6);
+        Is(0.214286, MerchantExit(10, 10, 0, workerLast: 40, workerNow: 10), "労働者の先月 40（行き先 20×10÷70）", 1e-6);
     }
 
     [Fact]
     public void G9_上の層の貧しさの物差しも荷の売り上げと同じ額の返しでは動かない()
     {
-        double Stay(double e, double sav, double debt)
+        double Stay(double e, double sav, double debt, double food = 0)
         {
             var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
             var c = w.Coef; var off = new RatePerQuarter(0);
             c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
-            c.PettyEntryRatePerQuarter = off; c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            r.StateMonopolyMargins = null; c.MerchantMargin = 0.04; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+            foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = food / (1.1 * 1.04 * 10); r.Markets[g.Id].Stock = food > 0 ? 1e9 : 0; r.Markets[g.Id].LastProduced = 0; }   // 資本家 10 人の翌月の食の代金＝food
             Meritocracy.Step(w, c);
             return r.Pops[r.InvestorPopIndex].Size;
         }
         double plain = Stay(100, 20, 0), billed = Stay(160, 80, 60), gross = Stay(160, 20, 0);
         Assert.True(plain < 10 && Math.Abs(plain - gross) > 1e-6, $"前提が崩れた：資本家の転落が稼ぎで変わらない（{plain}・{gross}）");
         Is(plain, billed, "資本家の残り（手取り 100・純資産 20 は同じ）", 1e-9);
+        Is(Stay(130, 20, 0), Stay(160, 80, 60, food: 50), "食の代金 50 を残すと返すのは 30＝手取り 130（純資産 20 は同じ）", 1e-9);
     }
 
     [Fact]
@@ -438,11 +555,11 @@ public class MerchantBillTests
         Is(-6, e2, "赤字の月"); Is(0, loss, "赤字の月の所得税", 1e-12);
     }
     // ---------------- G11（商人が増えて 1 人の稼ぎが薄まる盤）
-    /// <summary>労働者は 1 人 1（線 1.5）。先月の手取りの和 20 と今月の売り上げ 400 は同じまま、商人の人数だけを替える：10 人は 1 人 2＝x 1.33 で出ない・20 人は 1 人 1＝x 2/3 で 0.03×(1/3)×20＝0.2。
-    /// 今月の額面で読む式はどちらも 0（400÷20÷1.5 は 1 を超える）。</summary>
+    /// <summary>労働者は 1 人 1（線 1.5）。先月の手取りの和 20 と今月の売り上げ 400 は同じまま、商人の人数だけを替える：10 人は 1 人 2＝点 1.5 の上で入る（行き先 20×20÷35＝11.43・元手の効き 340÷370）・20 人は 1 人 1＝点の下で出る（行き先 30×20÷35＝17.14）。
+    /// 今月の額面で読む式はどちらも入る側（400÷20 は 1.5 を超える）。</summary>
     [Theory]
-    [InlineData(10, 0.0)]
-    [InlineData(20, 0.2)]
+    [InlineData(10, -0.039382)]
+    [InlineData(20, 0.085714)]
     public void G11_増えて1人の稼ぎが薄まった商人は職を出る(double merchants, double exit) => Is(exit, MerchantExit(20, 400, 30, merchants: merchants), "商人の出", 1e-6);
 
     /// <summary>36 か月・荷 10・月の売りは前の荷の 0.8 倍（0 から数えて偶数の番号）と 1.6 倍（奇数）を交互・元手 5。食の必要 3 は返し残しの無い盤の対照。

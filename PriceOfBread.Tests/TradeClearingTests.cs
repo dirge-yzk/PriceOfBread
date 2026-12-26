@@ -333,13 +333,14 @@ public class TradeClearingTests
             Assert.True(Math.Abs(w.Bank!.HouseholdLoans.Value - debt) <= tol, $"{w.SelfPower?.Name}：家計の与信 {w.Bank.HouseholdLoans} ≠ POP の債務の和 {debt}");
             Assert.True(Math.Abs((w.BaseMoney - bm0[i]).Value - (w.CumulativeTradeFlow - tf0[i]).Value) <= tol, $"{w.SelfPower?.Name}：国ごとの D が閉じない（手形の貸しが基礎貨幣を動かした）");
         }
-        // 売った代金が入った（同じ州の豊かな POP から商人へ＝貨幣は州の中で移るだけ）・買い手の在庫は満ちた（もう買わない）→ 次の清算の始めに返す
+        // 売った代金が入った（同じ州の豊かな POP から商人へ＝貨幣は州の中で移るだけ）・買い手の在庫は満ちた（もう買わない）→ 次の清算の始めに返す（返すのは翌月の食の代金を残した分だけ＝代金は食の分も入れる。食に届かない側は MerchantBillTests の F1）
         var debts = new Dictionary<Pop, double>(); var kept = new Dictionary<Pop, double>();   // kept＝売る前から手元にある貯蓄（自分の船の運賃の戻り・(2237) 荷の代金に取られず残る）
         foreach (var r in drew)
         {
             var mer = r.Pops[r.MerchantPopIndex]; debts[mer] = mer.Debt.Value; kept[mer] = mer.Savings.Value;
             Pop rich = r.Pops[0]; foreach (var p in r.Pops) if (p.Savings.Value > rich.Savings.Value) rich = p;
-            double proceeds = (2 * mer.Debt).Value; rich.SetSavings(rich.Savings.Value - (proceeds)); mer.SetSavings(mer.Savings.Value + (proceeds));
+            double food = EconomyStep.NextFoodOf(r, sim.Nations.First(n => n.World.Regions.Contains(r)).World).Of(r, r.MerchantPopIndex); Assert.True(food > 0, "前提が崩れた：棚に食が無い");
+            double proceeds = debts[mer] + food; kept[mer] += food; rich.SetSavings(rich.Savings.Value - (proceeds)); mer.SetSavings(mer.Savings.Value + (proceeds));
         }
         foreach (var r in buyers) r.Markets[g].Stock = 1e6;
         sim.Market.Step(sim.Nations, sim.Coef);
@@ -347,13 +348,13 @@ public class TradeClearingTests
         {
             var mer = r.Pops[r.MerchantPopIndex];
             Assert.True(mer.Debt.Value == 0, $"{r.Name}：売った代金が入ったのに手形を返していない（債務 {mer.Debt}）");
-            Assert.True(Math.Abs(mer.Savings.Value - kept[mer] - debts[mer]) <= 1e-9 * Math.Max(1.0, debts[mer]), $"{r.Name}：返した後の貯蓄 {mer.Savings} ≠ 手元の {kept[mer]}＋代金−手形 {debts[mer]}");
+            Assert.True(Math.Abs(mer.Savings.Value - kept[mer]) <= 1e-9 * Math.Max(1.0, debts[mer]), $"{r.Name}：返した後の貯蓄 {mer.Savings} ≠ 手元と食の代金 {kept[mer]}（手形 {debts[mer]}）");
         }
         foreach (var n in sim.Nations) Assert.True(Math.Abs((n.World.Bank!.HouseholdLoans).Value) <= 1e-9 * Math.Max(1.0, debts.Values.Sum()), $"{n.World.SelfPower?.Name}：返した後も家計の与信が残る（{n.World.Bank.HouseholdLoans}）");
     }
 
     /// <summary>★為替手形の引受（2026-09-29 S3b）：前の手形を返し切れない商人は新しい手形を振り出せない（不渡りの商人は引き受けてもらえない）
-    /// ＝(2237) 次の手形は今返した額まで（この盤は貯蓄 0＝返しも枠も 0 で輸入しない・返した額だけ動く側は MerchantBillTests の G2）。貸さない理由は返っていない手形。⚠突然変異「返していなくても振り出す」で赤。</summary>
+    /// ＝(2237) 次の手形は返す前の貯蓄で払えた額まで（この盤は貯蓄 0＝返しも枠も 0 で輸入しない・枠が開く側は MerchantBillTests の F1）。貸さない理由は返っていない手形。⚠突然変異「返していなくても振り出す」で赤。</summary>
     [Fact]
     public void 手形を返し切れない商人は新しい手形を振り出せない()
     {

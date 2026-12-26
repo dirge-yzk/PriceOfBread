@@ -6,9 +6,6 @@ public static class CapitalMarket
 {
     private static readonly RatioToGdpYear NoGdpDistressDebtRatio = new(9);
 
-    internal static double Headroom(Coefficients c, World w)
-        => c.CapitalIndTarget * w.EquipmentReturnShare();
-
     public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)
     {
         if (nations.Count < 2) return;
@@ -64,15 +61,16 @@ public static class CapitalMarket
             w[i].CreditGoldTerm = goldTerm;
             w[i].CreditFxTerm = fxCredit;
             w[i].CreditBondTerm = bondConf;
-            double headroom = Headroom(c, w[i]);
-            double abs = c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * TechEducation.AbsorptionOf(w[i], c);
-            headroom *= 1.0 + (abs - 1.0);
-            ret[i] = headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr) + c.PolicyRateCapitalDraw * w[i].InterestRate * cr; Instruments.HdroomRecord(nations, c, i, abs, c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, c.PolicyRateCapitalDraw * w[i].InterestRate * cr, headroom, ret[i]);
+            // 外国の資本が比べる率（1 年あたり）＝民間の工場に置いたお金の手取りの率（儲けだけを信用で割り引き、損と傷みは全部かぶる）＋政策金利の分。識字は技師の数と作った量を通って儲けに出る（直に掛けると二重）。
+            double credit = c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, draw = c.PolicyRateCapitalDraw * w[i].InterestRate * cr;
+            var fac = w[i].FactoryReturns(true);
+            double facRate = fac.RatePerYear(credit);
+            ret[i] = facRate + draw; Instruments.HdroomRecord(nations, i, in fac, credit, facRate, draw, ret[i]);
             if (w[i].Explain is { } exCap)
             {
                 exCap.Reset("CapitalReturn");
-                exCap.Add("CapitalReturn", "設備の収益の持ち分（信用でゲート）", headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr));
-                exCap.Add("CapitalReturn", "政策金利（高金利通貨への資本移動）", c.PolicyRateCapitalDraw * w[i].InterestRate * cr);
+                exCap.Add("CapitalReturn", "工場の手取りの率（儲けは信用で割り引く）", facRate);
+                exCap.Add("CapitalReturn", "政策金利（高金利通貨への資本移動）", draw);
             }
         }
         double worldRate = 0, worldCred = 0; for (int i = 0; i < n; i++) { worldRate += ret[i]; worldCred += cred[i]; } worldRate /= n; worldCred /= n;
