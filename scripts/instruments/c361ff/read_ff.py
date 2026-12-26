@@ -29,11 +29,11 @@ def one(a):
         for c, x in zip(FF, v):
             try: z = float(x)
             except ValueError: z = math.nan
-            if not math.isfinite(z): bad.append(f'{y}年第{q}四半期 {na} {c}={x}'); z = 0.0
+            if not math.isfinite(z): bad.append(f'{y} 年・通しの四半期 {q}・{na} {c}={x}'); z = 0.0
             w.append(z)
         tot[0] += w[0]; tot[1] += w[4]; uo += w[6]
         r = w[5] / w[4] if w[4] > 0 else (math.inf if w[5] > 0 else 0.0)
-        if r > mx[0]: mx = (r, f'{y}年第{q}四半期 {na}')
+        if r > mx[0]: mx = (r, f'{y} 年・通しの四半期 {q}・{na}')
         for k in P(int(y)):
             for c, z in zip(FF, w):
                 if c.endswith(('Qty', 'N')): O[c + ' ' + k] += z

@@ -1,0 +1,40 @@
+# (2313) c361ff 一掃の名簿の点検（purge_touch.py <木> origin/main HEAD）。消した行 0。当たりは EconomyStep.cs の行がずれた事による物で、この線が字を変えたのは注文の割り当て・食の頭の前半（StapleBill）・計器の口だけ
+番号	名	型	判定
+4	Industrialization	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・root1221_slotre）
+44	AnimalPower	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A049・root1221_slotrecipe.md（機械化の形 (b)）
+48	CostPriceLevel	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_agrilabor.md）
+56	SmoothedMargin	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_window.md・root1221_reads2_190.m）
+58	LaborWeight	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+73	UnemploymentEma	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_reads.md（職探し））
+101	CapitalCreditFloor	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・台帳 A133）
+107	CivilWarEconomyDisruption	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+141	EliteForFullTech	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+147	FactoryMothballCap	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A133（裁定の台帳.md:323））
+161	HealthCrowdingBoost	挙動	消さない：挙動なのでこの線の外（乗せる先＝k92_1211/design.md:155）
+169	IndCapitalCost	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md）
+171	IndDepreciation	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・root1221_slotre）
+172	IndInvestmentFrac	挙動	消さない：投資の作り直しの線の物。注文の前に投資家の予算から除く 5% はこの線では触らない（設計 §1・事前登録 [7]）
+173	IndInvestmentSpeed	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・root1221_slotre）
+174	IndPerConstruction	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md）
+175	IndProductivityGain	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・root1221_slotre）
+176	IndProductivityScale	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md）
+193	MedicalWelfareBoost	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_medfruit.md・台帳 A079）
+222	ScaleEconomyGain	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_slotrecipe.md:457（A068・台帳 38 行））
+223	ScaleEconomyHalf	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_slotrecipe.md:457（A068））
+224	ScaleFloor	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md:124・A125）
+225	ScaleMax	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md:123・A125）
+261	WarLivestockOutputDamage	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+275	ProductiveIndustrialization（投資の収益の飽和 IndSaturation	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md:36-45・selfuse_f）
+276	IndSaturation	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md（表 :181））
+298	国際資本の収益の技術吸収力（AbsorptionOf・Elite）	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md（:40））
+299	建設の資材の量に国の支払い率	挙動	消さない：挙動なのでこの線の外（乗せる先＝スロットの作り直し（A125・root1221_slotrecipe.md））
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	消さない：値段の帯の線の物。食の頭と需要の値段の因子は字を変えていない
+349	母港の判定	挙動	消さない：挙動なのでこの線の外（乗せる先＝軍の予算）
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	消さない：挙動なのでこの線の外（乗せる先＝支配度の作り直し（A093））
+370	CumEducationCost・CumStateMonopolyRevenue	恒等	消さない：恒等だが累計 2 本の線が乗せる先。画面（GameViewModel）と計器 InstrumentsReform の付け替えが要り、この線の持つ関数の外
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（ver2.0 の後））
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	消さない：挙動なのでこの線の外（乗せる先＝陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉）
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	挙動	消さない：挙動なのでこの線の外（乗せる先＝前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする））
+499	工事の進みと材料の採算率が物価を読まない	挙動	消さない：挙動なのでこの線の外（乗せる先＝単独の線。EconomyStep.cs を触る線と重ねない）
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	消さない：挙動なのでこの線の外（乗せる先＝移民の作り直し（A090・線 P））
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	恒等	消さない：恒等だが〈結果を変えない束〉が乗せる先。ProfitFactor と計器 InstrumentsBuyShadow の字で、この線の持つ関数の外
