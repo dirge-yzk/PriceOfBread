@@ -846,8 +846,6 @@ public static class Politics
         double hold = w.Legitimacy / (1 + w.TotalPopulation * c.SecessionHoldPerPop);
         hold += c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
         var cap = w.Regions[0];
-        Region? worst = null;
-        double worstMargin = double.NegativeInfinity, worstEffHold = hold;
         int restive = 0;
         var margins = new List<(Region R, double Hold, double Pressure)>();
         foreach (var r in w.Regions)
@@ -864,8 +862,6 @@ public static class Politics
                     if (km > 0 && double.IsFinite(km)) proj = 1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay);
                 }
                 double eff = hold * (1.0 + (proj - 1.0));
-                double margin = pressure - eff;
-                if (worst is null || margin > worstMargin) { worstMargin = margin; worstEffHold = eff; worst = r; }
                 margins.Add((r, eff, pressure));
             }
             if (pressure > c.SecessionThreshold) restive++;
@@ -878,7 +874,7 @@ public static class Politics
             if (civilFronts == 0 && w.RevoltingFaction is { } rfCw && w.Regions.Contains(rfCw.Region)) civilFronts = 1;
             restive += civilFronts;
             sharedDivDom = 1.0 + System.Math.Max(0, restive - 1);
-            hold /= sharedDivDom; worstEffHold /= sharedDivDom;
+            hold /= sharedDivDom;
         }
         foreach (var (r2, h2, p2) in margins)
         {
@@ -887,7 +883,6 @@ public static class Politics
             r2.Dominance = d;
         }
         if (Instruments.On) Instruments.SecObserve(w, c, coerce, stance, hold, sharedDivDom, restive, margins);
-        w.SecessionHold = worstEffHold;
         if (w.StepsDiplomacy || w.SelfPower is null) return;
         List<Region>? go = null;
         foreach (var (r3, _, _) in margins) if (!(r3.Dominance > 0)) (go ??= []).Add(r3);

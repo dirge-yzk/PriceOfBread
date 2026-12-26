@@ -600,7 +600,7 @@ public sealed class World
     public double Legitimacy { get; internal set; } = 1.0;
     public ExplainLedger? Explain;   // 説明台帳（#63）。null＝説明モードオフ（既定・ゼロコスト）。装着すると Politics 等が各数値の内訳を横に記帳する（本計算はビット恒等・ExplainLedger 参照）。
     // 読み手を残すと『ゲート緑≠機構が働いた』の温床になる。〔履歴 World.cs#101〕
-    public double SecessionHold { get; internal set; }                // 診断：中央の保持力（正統性/人口＋軍事項）
+    // (2315) 診断 SecessionHold（中央の保持力）は消した＝書き手は Politics の 1 行・読み手は試験 1 本（対照の盤で測る形へ）。行を動かさない＝この後の [CallerLineNumber] の鍵を保つ
     public double LastImmigration { get; internal set; }              // 四半期の流れ＝越境の移民流入（人口千人・MultiNationSim が四半期の頭で 0 に戻し、読み手は PolicyPreferences.cs と画面の見出し。〔履歴 World.cs#102〕
     public double LastEmigration { get; internal set; }               // 四半期の流れ＝越境の移民流出（人口千人・読み手は画面の見出し）
     // (1449) 今四半期の越境の計画の流入（千人/四半期・受け入れの上限で縮める前・大衆だけ＝技師の招聘を含まない）。書き手＝MultiNationSim.MigrateBetweenNations（毎四半期）。

@@ -1024,7 +1024,11 @@ public class RevoltIgnitionTests
         Assert.Equal(wX.TotalPopulation, wY.TotalPopulation, 6);
         var c = wX.Coef;
         foreach (var (w, _) in new[] { (wX, rX), (wY, rY), (wZ, rZ) }) Politics.CheckSecession(w, w.Coef, 0.0);
-        double s = c.DominanceIntegralSpeed.Value, h = wX.SecessionHold;   // 標的の州が最悪の州（他の州は闘争度0）＝その州に届く引き留め
+        // 引き留め h は対照の盤から出す（(2315) 診断の欄 World.SecessionHold を消した）：Board(1.0) の標的の州の闘争度だけを 0 にした盤＝圧 0＝支配度の 1 歩は 速さ×引き留め そのもの。
+        var (wC, rC) = Board(1.0);
+        foreach (var p in rC.Pops) p.Militancy = 0;
+        Politics.CheckSecession(wC, wC.Coef, 0.0);
+        double s = c.DominanceIntegralSpeed.Value, h = (rC.Dominance - 0.5) / s;   // 標的の州に届く引き留め（上の盤 X の標的の州と同じ州・同じ引き留め）
         double pX = h - (rX.Dominance - 0.5) / s, pY = h - (rY.Dominance - 0.5) / s;
         Assert.True(pX > h, $"前提が崩れた：大衆のいる州が離れる向きでない（圧力 {pX:F4}・引き留め {h:F4}）");
         double nX = Politics.RegionCrowd(rX), nY = Politics.RegionCrowd(rY), n0 = c.ColonyPromotionMinPop;
