@@ -216,7 +216,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Rule; public bool RuleHeader;                       // Rule〔履歴 Instruments.cs#92〕
         public System.IO.StreamWriter? Reform; public bool ReformHeader;                   // Reform〔履歴 Instruments.cs#93〕
         public System.IO.StreamWriter? AdmRule; public bool AdmRuleHeader;                 // AdmRule〔履歴 Instruments.cs#94〕
-        public System.IO.StreamWriter? Mbill; public System.IO.StreamWriter? Fd; public bool FdHeader;                           // Fd〔履歴 Instruments.cs#96〕
+        public System.IO.StreamWriter? Mbill, MbillN, MbillC; public System.IO.StreamWriter? Fd; public bool FdHeader;                           // Fd〔履歴 Instruments.cs#96〕
         public System.IO.StreamWriter? Sf; public bool SfHeader;                           // Sf〔履歴 Instruments.cs#98〕
         public System.IO.StreamWriter? Aib; public bool AibHeader;                         // Aib〔履歴 Instruments.cs#99〕
         public System.IO.StreamWriter? Lab; public bool LabHeader;                         // Lab〔履歴 Instruments.cs#100〕
@@ -1874,7 +1874,7 @@ public static partial class Instruments
         sk.Rule?.Dispose(); sk.Rule = null;   // Dispose〔履歴 Instruments.cs#392〕
         sk.Reform?.Dispose(); sk.Reform = null;   // Dispose〔履歴 Instruments.cs#393〕
         sk.AdmRule?.Dispose(); sk.AdmRule = null;   // Dispose〔履歴 Instruments.cs#394〕
-        foreach (var n in sim.Nations) MbillFold(sk, n.World, end: true); sk.Mbill?.Dispose(); sk.Mbill = null;   // mbill_s（最後の年も書いてから閉じる）
+        foreach (var n in sim.Nations) MbillFold(sk, n.World, end: true); sk.Mbill?.Dispose(); sk.Mbill = null; sk.MbillN?.Dispose(); sk.MbillN = null; sk.MbillC?.Dispose(); sk.MbillC = null;   // mbill_s（最後の年も書いてから閉じる）
         sk.Fd?.Dispose(); sk.Fd = null;   // Dispose〔履歴 Instruments.cs#396〕
         sk.Sf?.Dispose(); sk.Sf = null;   // Dispose〔履歴 Instruments.cs#398〕
         sk.Aib?.Dispose(); sk.Aib = null;   // Dispose〔履歴 Instruments.cs#399〕

@@ -5,6 +5,7 @@ namespace PriceOfBread.SimCore;
 // 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
 // (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
 // (1506) 末尾の 2 列：州の中の農村と都市の移り（PopDecision.Run の Move）の入りと出。定義は measurements/m1506_20261201_prereg_cu.txt [2]。
+// 商人の破産（Meritocracy.EndUncoveredBills・商人→工場労働者）は moveInK と moveOutK に入り、道の列は持たない（人数は mbill_s の bankruptK）。
 // (台帳 A179) 末尾の 6 列（兵士の行だけ・額は国の通貨）：estateDeadSav＝死んだ兵の貯蓄の分・estateTaxPaid＝払った相続税・estateMoved＝募集元へ移した額・estateSurvivorGapMax＝生き残った兵の貯蓄と〈死ぬ前の 1 人の貯蓄×残った人数〉の差÷死ぬ前の層の貯蓄の、四半期の最大。
 //   Estate.Settle の計算した額を使わず、計器が兵の層の貯蓄と人数を読み直して作る。受け手の居ない州と、貯蓄が正でない兵は、額の 4 列に数えない。1e-9 の比べに使うので桁を落とさず書く（G17）。
 //   estateDeadK＝決済に届いた兵の死者の人数の全部（千人）・estateSkipK＝そのうち額の 4 列に数えなかった人数。

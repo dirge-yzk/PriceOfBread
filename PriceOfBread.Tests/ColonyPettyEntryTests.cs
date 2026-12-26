@@ -63,7 +63,7 @@ public class ColonyPettyEntryTests
     public void 荷の借りが残る商人へは立て替えられる分だけ入る(double workerSav, double part)
     {
         var (w, r) = Craft(1e-9, workerSav);
-        r.Pops[r.MerchantPopIndex].Debt = new MoneyStock(400);
+        r.Pops[r.MerchantPopIndex].Debt = new MoneyStock(400); var g = r.Markets[0]; g.Stock = 8; g.Price = 100; g.MerchantShare = new Share(0.5);   // 店に商人の荷 400＝借りを覆う（覆わなければ、同じ社会移動の最後に、入った人も同じ割りで破産する＝MerchantBankruptcyTests）
         Meritocracy.Step(w, w.Coef);
         double after = r.Pops[r.MerchantPopIndex].Size;
         Assert.True(System.Math.Abs(after - part * Hand) <= 1e-8, $"商人への入り {after:R} ≠ 手の {part * Hand}");

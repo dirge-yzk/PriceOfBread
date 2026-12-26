@@ -233,6 +233,33 @@ public class EmptyMerchantImportTests
         for (int i = 0; i < one.Treasury.Length; i++) Is(one.Treasury[i], none.Treasury[i], $"国庫 {i}");
     }
 
+    /// <summary>商人の全員が破産した州は、商人 0 人の州と同じに扱う：次の荷は州の人の〈貯蓄−借り〉90 まで（欲しい荷 500）＝枠は上限なしへ跳ばず、消えた借りを誰も 2 度払わない。
+    /// 突然変異：枠を〈商人の添字が在る州は借り 0 なら上限なし〉へ戻す→赤・破産で消えた借りを州の人へ継がせる→赤。</summary>
+    [Fact]
+    public void L_商人の全員が破産した州の次の荷は州の人の貯蓄から借りを引いた和まで()
+    {
+        var b = new Board(); b.Put(b.Buyer, (Merchant, 5, 0, 30), (Worker, 10, 0, 0), (Peasant, 30, 90, 0));
+        var rich = b.BuyerWorld.Regions.First(r => r.InvestorPopIndex >= 0 && !ReferenceEquals(r, b.Buyer)); var cap = rich.Pops[rich.InvestorPopIndex]; cap.Size = 1; cap.SetSavings(1000 * b.Unit);
+        foreach (var m in b.Buyer.Markets) m.MerchantShare = default;   // 店に商人の荷が無い＝借りの全部が覆えない
+        Meritocracy.EndUncoveredBills(b.BuyerWorld);
+        Assert.Equal(0.0, b.P(Merchant).Size); Is(0, b.D(Merchant), "破産した商人の借り"); Is(15, b.P(Worker).Size, "工場労働者"); Is(970, cap.Savings.Value / b.Unit, "資本家の貯蓄（借り 30 を持つ）"); Is(0, b.Loans / b.Unit, "家計の与信");
+        EmptyPopEstate.Step(b.BuyerWorld);
+        Is(90, b.Clear(500), "次の荷", 1e-4); Is(90, b.D(Peasant), "農民の借り", 1e-4); Is(0, b.D(Worker), "貯蓄の無い工場労働者の借り", 1e-4); Is(0, b.D(Merchant), "空の商人の借り");
+        Is(b.Debts / b.Unit, b.Loans / b.Unit, "家計の与信＝借りの和"); Is(970, cap.Savings.Value / b.Unit, "資本家は 2 度払わない");
+    }
+
+    /// <summary>商人 0 人の州に商人が入っても、前の荷の借りは引き受けた人が 1 度だけ返し、入った商人は次の荷だけを負う。突然変異：入る商人へ州の人の借りを移す→赤。</summary>
+    [Fact]
+    public void M_商人が入った後も前の荷は引き受けた人が1度だけ返す()
+    {
+        var b = new Board(); b.Put(b.Buyer, (Worker, 10, 0, 0), (Peasant, 30, 90, 0));
+        Is(20, b.Clear(20), "州の人の荷"); Is(20, b.D(Peasant), "農民の借り");
+        Pop.Blend(b.P(Worker), b.P(Merchant), 1);
+        Is(5, b.Clear(5), "入った商人の荷");
+        Is(0, b.D(Peasant), "農民の借り（返した）"); Is(70, b.S(Peasant), "農民の貯蓄 90−20"); Is(5, b.D(Merchant), "商人の借り"); Is(0, b.S(Merchant), "商人の貯蓄");
+        Is(b.Debts / b.Unit, b.Loans / b.Unit, "家計の与信＝借りの和");
+    }
+
     /// <summary>計器 cearn_s の末尾 3 列：商人の居ない州の清算の数・枠を使い切った数・返した後の借りが州の貯蓄の半分を超えた数。人の居る商人の州と、誰も居ない州は数えない。</summary>
     [Fact]
     public void K_計器の数え()
