@@ -26,7 +26,7 @@ public class PlayHarnessTp1674Tests
         var ai = sim.Nations[1].World;
         Assert.False(sim.Diplomacy.AtWarAny(me), "前提が崩れた：開幕で交戦中");
         w.Mobilized = true;                                              // 総動員して講和した盤面（戦争は無い）
-        foreach (var n in sim.Nations) n.World.Coef.MaxDependents = 0;     // (2193) ㊴ 軌道に依る前提の直し：陸の余りの門で AI の普が最初の四半期から侵略の戦争に入る＝平時という前提を盤面で置く（侵略の門を閉じる）
+        foreach (var n in sim.Nations) n.World.Coef.InvadeRationBase = 1e18;     // (2302) 属国の上限は国の無い土地を断らなくなったので、全侵略が要る糧食の基礎で閉じる。(2193) ㊴ 軌道に依る前提の直し：陸の余りの門で AI の普が最初の四半期から侵略の戦争に入る＝平時という前提を盤面で置く（侵略の門を閉じる）
         sim.StepQuarter(); sim.StepQuarter();
         Assert.False(sim.Diplomacy.AtWarAny(me), "前提が崩れた：2 四半期の間に開戦した");
         Assert.False(w.Mobilized, "平和なのにプレイヤーの総動員が戻らない");
