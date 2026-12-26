@@ -1376,7 +1376,7 @@ public sealed class World
         if (!(Discovery.Gate(r0, p0) > 0)) return (false, "発見の門が閉じている");   // Discovery〔履歴 World.cs#231〕
         if (WarmupFrozen) return (false, "開始前");
         double pay0 = FactoryPayPerDay(goodId, Coef, out _) * BuildRatio(p0, Coef, r0.SlotsPlaced);   // (1953) 1 回の建設の比 ρ＝k÷u
-        if (Treasury.Value < pay0) return (false, $"国庫不足(初日の労務費{pay0:F0})");
+        if (Treasury.Value < pay0) return (false, "国庫不足");
         return (true, "");
     }
 
