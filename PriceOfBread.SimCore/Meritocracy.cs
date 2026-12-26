@@ -6,6 +6,7 @@ public static class Meritocracy
 
     public static void Step(World w, Coefficients c)
     {
+        if (Instruments.On) Instruments.MbillQuarter(w);
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
@@ -98,10 +99,10 @@ public static class Meritocracy
 
             if (merchant is not null && merchFlow > 0)
             {
-                double szM0 = ins ? merchant.Size : 0;
+                double szM0 = ins ? merchant.Size : 0, svM0 = ins ? merchant.Savings.Value : 0;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
                 Move(from, merchant, merchFlow, c);
-                if (ins) Instruments.MerchRoute(r, 0, merchant.Size - szM0);
+                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(r, merchant.Size - szM0, merchant.Savings.Value - svM0); }
             }
             if (r.ArtisanPopIndex >= 0 && xs[tn] > 1.0 && avgPerCap > Eps && from.Size > Eps
                 && AssetPerCap(from) >= avgPerCap)
