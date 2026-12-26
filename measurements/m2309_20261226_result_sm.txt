@@ -1,0 +1,6 @@
+(2309) c360sm 結果（木 94df0e761・SKIPINS=1 split_suite.sh 1 回）
+試験：5191 本（Tests 4690＋Tests.Ui 501）＋FullLength 6・スキップ 5・赤 0。--list-tests と一致（欠け 0・重複 0）。基線 5188 に対し +3（予言どおり・--tests-delta 3）。savetest OK・leakhunt 保存則違反なし。
+突然変異：①置く行を消す→CivilWarStart の 3 本が赤 ②常に置く→SameNationReattach が赤 ③可変の筆へ戻す→AlertRowBrush が赤。いずれも戻して緑。
+項目 4：既定（keep_2306/base_ins）で終了 0・無い場所を --real で渡すと終了 3・--mutant 1 で終了 1。
+項目 5：ledger_check の S10-H006 の指摘 0（引けない錨は全体 2416→2413）。
+一掃の名簿：9 行（全て挙動の行・Coefficients.p09 の見出し 2 行を消して行番号が動いただけ）。画面は未確認（起動していない）。
