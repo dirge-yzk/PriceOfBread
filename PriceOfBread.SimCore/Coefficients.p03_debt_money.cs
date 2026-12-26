@@ -16,12 +16,10 @@ public sealed partial class Coefficients
     public double InflationExpectationSmoothing = 0.34;   // 期待インフレ(ExpectedInflationPerYear)EMAの平滑速度
     public Share AdminBudgetFrac = new(0.5);          // 行政＝歳入シェア（行政費スライダー×これ×歳入）
     public double MilitaryCadrePayRatio = 1.0;
-    public Share WelfareRevenueShare = new(0.8);      // 福祉＝歳入シェア（社会保障スライダー×これ×歳入が給付の上限）
     public double StateMonopolyMargin = 0.30;   // チェックした材に乗る唯一の率
     public double StateMonopolyLeakMax = 0.6;   // 仏の総徴税請負（塩税・aides・煙草）約2億リーヴル÷課された財の消費 約7億＝約28%＝据え置き
     public Share TitheRate = new(0.05);              // 十分の一税（教会税）：大衆（非特権・非兵士）の所得のこの割合を聖職者が受け取る（pop→聖職者の移転＝保存）
     public double HealthFillCapacityBonus = 0.05; // 医療（医者の役務）の消費が人口扶養力に与える上乗せ（小さく・創発の味付け）
-    public double WelfareCostRatePerMonth = 0.6;         // 社会保障1.0・大衆1単位あたりの月次給付（国庫→大衆・物価1の時の額）
     public double LaborFatigueExp = 0.37;         // 労働時間→工場出力の疲労逓減指数：whOut=(hours/14)^exp
     public double LaborFatiguePenalty = 0.03;     // 0.03で14h=×0.94＝実効産出0.940<12hの0.944＝12hが産出最適・無制限は好況でも損（賞金消失）
     public double OverworkHealthSlope = 0.015;    // 労働時間→扶養力：12時間（過重労働の基準）より短い1時間ごとに健康改善で扶養力↑（8h=+0.06・10h=+0.03・12h以上=±0＝旧テーブルと一致）

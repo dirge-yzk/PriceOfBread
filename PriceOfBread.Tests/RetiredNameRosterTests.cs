@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedWelfareNeed2277", new Regex(@"\b(WelfareRevenueShare|WelfareCostRatePerMonth|PensionCostRatePerMonth|DiagSfPensionToSoldiersCum|pensionToSoldiersCum|BenefitClaim|OnWelfare|PensionerShare)\b", RegexOptions.Compiled), "2026-12-25", "(2277) fx/welfareneed・設計 root1225_welfareneed 版 3 §4-3：社会保障と年金の額を足りない分（食の代金−手持ち）から決める＝歳入の余りの 8 割で配る形と固定の月額の係数・兵士への年金の計器を消した（作者のセッション 12-25 の決め〈AI の推奨・確認待ち〉）"),
         ("DeletedPu2315", new Regex(@"\bFactionMutations\b|\bSecessionHold\b(?!\s*\()", RegexOptions.Compiled), "2026-12-26", "名簿 472 と名簿に行の無い死んだ欄（(2315) c361pu・〈AI の推奨・確認待ち〉）：World の診断の欄 SecessionHold（読み手は試験 1 本）と FactionMutations（書き手 0）。NationBrief.SecessionHold(…) は別物の関数（名の後ろに丸括弧が付く物は数えない）"),
         ("DeletedPu2310", new Regex(@"\bUseOf\b", RegexOptions.Compiled), "2026-12-26", "名簿 538 の残り（(2310) c360pu・〈AI の推奨・確認待ち〉）：試験だけが読んでいた財の使われ方を返す小さい関数 Catalog.UseOf を消した（財の欄 GoodDef.Use を直に読む）。"),
         ("DeletedPg2300", new Regex(@"\b(BattleLogEnabled|PerYearToPerDay|NearestParty|RequiresNameOf)\b", RegexOptions.Compiled), "2026-12-26", "名簿 535・538（(2300) c358pg・〈AI の推奨・確認待ち〉）：戦闘の年表の旗（既定 1 で条件を外した）と、試験だけが読んでいた小さい関数 3 本を消した。"),

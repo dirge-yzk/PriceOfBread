@@ -50,29 +50,6 @@ public class RealPayTests
         Near(w.LastTaxPollPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, "国庫の台帳の税");
     }
 
-    /// <summary>社会保障と年金の請求は 係数×物価×段×人数。予算表の行も同じ額（上の枠に届かない小さな係数で、係数の側を読む）。⚠突然変異「物価を掛けない」「予算表だけ掛けない」で赤。</summary>
-    [Theory]
-    [InlineData(0.5)]
-    [InlineData(2.0)]
-    public void 社会保障と年金の請求は物価に比例し_予算表と一致する(double price)
-    {
-        var w = France(price);
-        w.Coef.WelfareCostRatePerMonth = 1e-6; w.Coef.PensionCostRatePerMonth = 2e-6;   // 歳入の割合の枠に届かない小ささ
-        w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);
-        w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0; w.SocialSecurityLaw = SocialSecurityLaw.Pension;
-        double mass = w.AllPops().Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size);
-        double old = w.AllPops().Sum(p => p.Size * p.AgeShare(60, double.PositiveInfinity));
-        Assert.True(mass > 0 && old > 0, "前提が崩れた：受け手が居ない");
-        var b = FiscalTables.Budget(w, FiscalFlows.Zero);
-        double Row(string key) => b.Spend.First(l => l.Key == key).Forecast;
-        double welShown = Row("welfare"), penShown = Row("pension");
-        Fiscal.Step(w, w.Coef);
-        Near(1e-6 * price * mass, w.LastWelfareCostPerMonth.Value, "社会保障の請求");
-        Near(2e-6 * price * old, w.LastPensionCostPerMonth.Value, "年金の請求");
-        Near(w.LastWelfareCostPerMonth.Value, welShown, "予算表の社会保障");
-        Near(w.LastPensionCostPerMonth.Value, penShown, "予算表の年金");
-    }
-
     // ===== 技師の招聘・港 =====
 
     static MultiNationSim Board(params string[] names)

@@ -146,7 +146,7 @@ public sealed class World
     /// </summary>
     internal Discovery.WorldView? LastDiscoveryView;
     // DiagSfBudgetNegCumAmount〔履歴 World.cs#39〕
-    [System.NonSerialized] internal double DiagSfPensionToSoldiersCum, DiagSfVoteWeightUsed, DiagSfBudgetNegCumPopMonthK, DiagSfBudgetNegCumAmount;
+    [System.NonSerialized] internal double DiagSfVoteWeightUsed, DiagSfBudgetNegCumPopMonthK, DiagSfBudgetNegCumAmount;
     // DiagSfStressFoldCum〔履歴 World.cs#40〕：(1823) A076 で DiagSfBiasSwitchCum・DiagSfCheapSubsidyPaidCum とともに消した
     // DiagPay〔履歴 World.cs#41〕
     [System.NonSerialized] internal double[]? DiagPay;
@@ -742,12 +742,12 @@ public sealed class World
     public MoneyPerMonth FiscalCapacityPerMonth { get; internal set; }   // 直近の税収フロー（EMA）。〔履歴 World.cs#143〕
     public MoneyPerMonth LastRevenuePerMonth { get; internal set; }       // 月の流れ＝当月の予算の基数＝純税収（汚職漏れ控除後）＋間接税（月次の流れ・Fiscal.Step が毎月書く。〔履歴 World.cs#144〕
     public MoneyPerMonth LastInterestPerMonth { get; internal set; }      // 月の流れ＝当月の利払い（残高×クーポン÷12。〔履歴 World.cs#145〕
-    public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#146〕
+    public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 今月の請求（月初に Simulation が Fiscal.Relief から書く・(2277)）。予算表の実績ではなく請求の写し〔履歴 World.cs#146〕
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
     public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段・支払い率を掛ける）・兵の受け取りの満額（Meritocracy.SeatUnit）・計器。〔履歴 World.cs#148〕
     public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
     public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政調達予算（行政費×歳入シェア・読み手は Fiscal.cs・PoliticalQuantities.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
-    public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 翌月の月初の請求の見込み（Simulation）と予算表が読む〔履歴 World.cs#151〕
+    public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 今月の年金の行の請求（年金の段へ上げて増えた額・月初に Simulation が書く・(2277)）〔履歴 World.cs#151〕
     public double LastTariffRevenuePerClearing { get; internal set; } // 月の流れ＝直近の清算1回（1か月）ぶんの関税収入（国庫へ実収・読み手は Fiscal.cs）
 
     /// <summary>

@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsSf.cs#1〕
 public static partial class Instruments
 {
-    internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\tpensionToSoldiersCum\t"
+    internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\t"
         + "voteWeightAll\tvoteWeightScoped\tvoteWeightUsed\tcolonialVoteWeight\tbudgetNegCumPopMonthK\tbudgetNegCumAmount\t"
         + "voteWeightScopedColonialOnly\tcolonialSuffrageLaw\tmigrantNativeSuffrageLaw\t"
         + "seatCons\tseatLib\tseatSoc\tgoverningParty";
@@ -22,7 +22,7 @@ public static partial class Instruments
             if (rg.Tier == RegionTier.Colonial) { colonial += v; scopedCol += v * InterestGroups.SuffrageInclusion(w, rg, p); } else scopedCol += v;
         }
         // (1823) c245tb：売買方針の 8 列（cheapGoodCount・dearGoodCount・cheapExportValue・cheapProducedRefValue・cheapSubsidyPaidCum・biasSwitchCum・stressFoldCum・cheapWithNegTariffCount）を消した（台帳 A076）
-        return [level, elder, soldierElder, w.DiagSfPensionToSoldiersCum,
+        return [level, elder, soldierElder,
                 all, scoped, w.DiagSfVoteWeightUsed, colonial, w.DiagSfBudgetNegCumPopMonthK, w.DiagSfBudgetNegCumAmount,
                 scopedCol, (double)(int)w.ColonialSuffrage, (double)(int)w.MigrantNativeSuffrage,
                 w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty];

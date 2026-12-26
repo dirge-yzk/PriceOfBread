@@ -95,7 +95,7 @@ public static class EconomyStep
         return crop;
     }
 
-    /// <summary>(2313) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭と、月の経済の外の食の単価（ShelfFoodUnit）が同じ 1 本を読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
+    /// <summary>(2313) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭と、月の経済の外の食の読み（Shelf＝翌月の食の代金・兵の給与の食の分・月初の給付）が同じ 1 本を読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
     internal static int SubsistencePop(Region region)
     {
         var ps = region.Producers;
@@ -2900,7 +2900,7 @@ public static class EconomyStep
     internal static int ServiceRank(Pop p) => Politics.IsMassPop(p) ? 0 : p.IsModernElite ? 1 : 2;
 
     /// <summary>(2313) 食の籠の頭＝籠（栄養が正の財で必要の重み e＝BaseNeed×門 が 0 でない財）の重み e・買い値 bp（財の番号で引く）と、買い値の安い順（同じ値は Id 順）の並び order を書く。返り値＝籠の財の数。
-    /// 呼び手は 2 つ：月の中の食の代金（StapleBill・食の混ざりの頭 StapleTwoTierHead はその結果を読む）と、月の経済の外の見積り（ShelfFoodUnit・翌月の食の代金と兵の給与の食の分）。</summary>
+    /// 呼び手は 2 つ：月の中の食の代金（StapleBill・食の混ざりの頭 StapleTwoTierHead はその結果を読む）と、月の経済の外の見積り（Shelf・翌月の食の代金と兵の給与の食の分と月初の給付の食の代金）。</summary>
     internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
     {
         int n = 0;
@@ -2929,6 +2929,7 @@ public static class EconomyStep
     {
         public readonly double[] Gate = new double[Catalog.Goods.Length], E = new double[Catalog.Goods.Length], Bp = new double[Catalog.Goods.Length], Avail = new double[Catalog.Goods.Length];
         public readonly Good[] Order = new Good[Catalog.Goods.Length];
+        public double[] Held = [], Ratio = []; public int[] Rank = [];   // 層ごと：手持ちの写しと SplitFoodCost の並べ（月初の給付だけ・毎回全部書いてから読む）
     }
 
     /// <summary>州の人が翌月の頭に買う主食の代金の見積り。PerHead＝1 人の代金（主食の必要×安い食の単価）・農家の層 FarmPop だけ先月の自給の率 SelfShare の分を引く。Known＝求めた印（借りの在る州だけで求める）。</summary>
@@ -2950,6 +2951,17 @@ public static class EconomyStep
     /// 詰めた量が 0 なら 0。発見の門も食の頭と同じ＝世界の解禁の和で読む（世界のどこかが作れる食は買える・誰も知らない食＝開幕の棚に在る缶詰は数えない）。<paramref name="pMin"/>＝籠の最も安い買い値（籠が空なら 0）。</summary>
     private static double ShelfFoodUnit(Region region, Coefficients coef, World world, NextFoodScratch s, out double u, out int farm, out double self, out double pMin)
     {
+        int n = Shelf(region, coef, world, s, out u, out farm, out self, out pMin);
+        double need = 0;
+        for (int i = 0; i < region.Pops.Count; i++) need += ShelfNeed(region, i, u, farm, self);
+        double cost = StapleCheapFill(s.Order, s.Bp, s.Avail, n, need, out double filled);
+        return filled > 0 ? cost / filled : 0.0;
+    }
+
+    /// <summary>月の経済の外から見る州の食の棚：籠と買い値の安い順（作業欄 E・Bp・Order）と在る量 Avail＝今の在庫×(1−傷む率)＋先月の産出。<paramref name="u"/>＝1 人の主食の必要・<paramref name="farm"/>＝農家の層・<paramref name="self"/>＝その層の先月の自給の率・<paramref name="pMin"/>＝籠の最も安い買い値（籠が空なら 0）。返り値＝籠の財の数。
+    /// 翌月の食の代金・兵の給与の食の分（単価＝ShelfFoodUnit）と、月初の給付の食の代金（層ごと＝FoodBills）が同じ 1 本を読む。盤を書かない。</summary>
+    private static int Shelf(Region region, Coefficients coef, World world, NextFoodScratch s, out double u, out int farm, out double self, out double pMin)
+    {
         Discovery.GoodGates(region, s.Gate, Catalog.Goods.Length, world.WorldDiscovered ?? region.Discovered);
         int n = StapleBasket(region, coef, s.Gate, Math.Min(Catalog.Goods.Length, region.Markets.Length), s.E, s.Bp, s.Order, out pMin, out _, out _);
         if (n == 0) pMin = 0;
@@ -2962,10 +2974,63 @@ public static class EconomyStep
         }
         farm = SubsistencePop(region);
         self = farm >= 0 && farm < region.Pops.Count && region.Pops[farm].FoodNeed > Eps ? PoliticalQuantities.Clamp01(region.LastSubsistenceOutput / region.Pops[farm].FoodNeed) : 0.0;
-        double need = 0;
-        for (int i = 0; i < region.Pops.Count; i++) need += u * region.Pops[i].Size * (i == farm ? 1.0 - self : 1.0);
-        double cost = StapleCheapFill(s.Order, s.Bp, s.Avail, n, need, out double filled);
-        return filled > 0 ? cost / filled : 0.0;
+        return n;
+    }
+
+    /// <summary>棚から見た層の市場の必要 M＝1 人の主食の必要×今の人数×（農家の層だけ 1−先月の自給の率）。</summary>
+    private static double ShelfNeed(Region region, int i, double u, int farm, double self) => u * region.Pops[i].Size * (i == farm ? 1.0 - self : 1.0);
+
+    /// <summary>(2277) 月初の給付の食の代金 C（層ごと・bill[i]）。M＝<see cref="ShelfNeed"/>・
+    /// 代金＝手持ち÷必要の小さい層から順に安い在庫を当てた時の、その層の分の費用（SplitFoodCost）。州の和＝全ての層の M の和を安い順に詰めた代金＝物が足りなければ在る分の代金だけ。
+    /// 兵は受け手でないが、在庫を分け合う相手として入る。兵の手持ちには今月の給与の請求を足す＝給与は食を買う前に渡る（入れないと、兵が一番貧しい層と読まれて安い食を先に取り、ほかの層の代金が上がる）。
+    /// 盤を書かない。u は n0（先月の人数）の割り算に使うので返す。</summary>
+    internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u)
+    {
+        var s = _nextFood ??= new NextFoodScratch();
+        int np = region.Pops.Count;
+        for (int i = 0; i < np; i++) bill[i] = 0;
+        int n = Shelf(region, coef, world, s, out u, out int farm, out double self, out _);
+        if (!(u > 0)) return;
+        if (s.Held.Length < np) s.Held = new double[np];
+        for (int i = 0; i < np; i++)
+        {
+            bill[i] = ShelfNeed(region, i, u, farm, self);
+            s.Held[i] = region.Pops[i].Savings.AtLeastZero + (i == region.SoldierPopIndex ? region.SoldierPayBudget : 0);
+        }
+        SplitFoodCost(bill, s.Held, np, s.Order, s.Bp, s.Avail, n);
+    }
+
+    /// <summary>食の代金を層へ割り振る（設計 root1225_whyhungry.md §2-2 線 2・〈AI の推奨・確認待ち〉）。市場では手持ちの足りない層が最も安い食だけを買う＝数える側もそれに合わせる。
+    /// bill＝入る時は層の必要 M（0 以上）・出る時は層の代金 C。held＝層の手持ち S（0 以上・M と同じ並び）。手持ち÷必要の小さい層から順に安い在庫を当て、自分までの代金−自分の前までの代金をその層の代金にする。
+    /// 物が足りない時は、先に全ての層の必要を同じ割合（詰めた量÷ΣM）で縮める。比が同じ層は 1 つにまとめ、中は必要の比で分ける＝同点に順は要らない。代金の和＝ΣM を安い順に詰めた代金（丸めを除く）＝割り振りは和を動かさない。盤を書かない。</summary>
+    internal static void SplitFoodCost(double[] bill, ReadOnlySpan<double> held, int np, Good[] order, double[] bp, ReadOnlySpan<double> avail, int n)
+    {
+        var fb = _nextFood ??= new NextFoodScratch();
+        if (fb.Rank.Length < np) { fb.Rank = new int[np]; fb.Ratio = new double[np]; }
+        double[] ratio = fb.Ratio; int[] rank = fb.Rank;
+        double mSum = 0; int cnt = 0;
+        for (int i = 0; i < np; i++)
+        {
+            double m = bill[i];
+            if (!(m > 0)) { bill[i] = 0; continue; }   // 必要の無い層は代金 0＝並べに入れない
+            mSum += m; ratio[i] = held[i] / m;
+            int k = cnt++;
+            while (k > 0 && ratio[rank[k - 1]] > ratio[i]) { rank[k] = rank[k - 1]; k--; }
+            rank[k] = i;
+        }
+        if (cnt == 0) return;
+        StapleCheapFill(order, bp, avail, n, mSum, out double filled);
+        double fit = filled / mSum;   // 物が足りていれば 1
+        double upTo = 0, before = 0;
+        for (int a = 0; a < cnt;)
+        {
+            int z = a + 1; double r = ratio[rank[a]], mg = bill[rank[a]];   // 先頭の層は必ず取る＝手持ちが数でない値でも環が進む（比べるのは続く層だけ）
+            for (; z < cnt && ratio[rank[z]] == r; z++) mg += bill[rank[z]];
+            upTo += mg;
+            double c = StapleCheapFill(order, bp, avail, n, upTo * fit, out _), own = c - before;
+            for (; a < z; a++) bill[rank[a]] = own * (bill[rank[a]] / mg);
+            before = c;
+        }
     }
 
     /// <summary>(1935) c273ff 食の混ざりの頭（主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない・事前登録 measurements/m1935_20261216_prereg_ff.txt）。
