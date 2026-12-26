@@ -257,7 +257,7 @@ public class ProduceAtClearingTests
             var mk = r.Markets; double p = mk[Y].Price;
             double earned = r.Pops[r.MerchantPopIndex].EarnedPerMonth.Value;
             double made = mk[Y].LastProduced, rev = mk[Y].LastSold * p, h = mine * (mk[Y].PrevStock / had) / (mk[Y].PrevStock + made);   // 商人の量を試験の帳で追う（傷んだ後の在庫に作った量が混ざる）
-            double cut = made > 0 ? rev * h : rev; mine = h * mk[Y].Stock;
+            double cut = rev * h; mine = h * mk[Y].Stock;
             if (cut > 1e-9) { cutMonths++; Assert.True(Math.Abs(earned - cut) <= 1e-9 * (1 + cut), $"t={t}：商人の稼ぎ {earned:R} が手の値 {cut:R} と違う"); }
             double a1 = py.Output * Fill(r, py), a2 = py2.Output * Fill(r, py2);
             if (py.LastRevenue > 0 && py2.LastRevenue > 0)
