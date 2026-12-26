@@ -430,11 +430,11 @@ public class InstrumentHookClosureTests
             // arrears_s（On の読みは入口の中の 1 回）
             var w2 = sim.Nations[1].World;
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
-            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0, 0.0, 0.0);
             Assert.Null(Instruments.ArrearsPeek(w2));
             Instruments.Configure(null, null);
             Instruments.SelectTables("arrears_s"); Instruments.Configure(dir, "*");
-            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0, 0.0, 0.0);
             Assert.NotNull(Instruments.ArrearsPeek(w2));   // 対照：選ぶと置き場ができる
             Instruments.Configure(null, null);
             // rnd_s
