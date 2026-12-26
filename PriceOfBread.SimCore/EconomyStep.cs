@@ -707,7 +707,7 @@ public static class EconomyStep
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
         var inputNeed = scratch.InputNeed;
-        var inputTrickle = scratch.InputTrickle; if (Instruments.On && world is not null) Instruments.MxHead(world, region);   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
+        var inputTrickle = scratch.InputTrickle;   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
         var trickleFill = scratch.TrickleFill;     // 再点火の発注の充足率（生産者ごと・A3＝持ち主の予算を通す）
         var trickleOwner = scratch.TrickleOwner;   // 同上の作業配列（持ち主POPごと）
         var investDemand = scratch.InvestDemand;   // 投資による機械・セメントの需要（資本建設）
@@ -751,7 +751,7 @@ public static class EconomyStep
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
-        if (insOn) Instruments.MrHead(world!, region); double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
+        double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
             ? 1.0 : 0;   // 0〔履歴 EconomyStep.cs#98〕
         foreach (var good in region.Goods)
             if (good.WearRatePerMonth > 0)
@@ -776,7 +776,7 @@ public static class EconomyStep
         }
 
         // 労働配分の重み＝前期総需要。工業化度の減価償却（維持に投資が要る）。
-        if (insOn) Instruments.MrSpoil(world!, region); int npops = region.Pops.Count;
+        int npops = region.Pops.Count;
         var laborTotalW = scratch.LaborTotalW;
         var laborCount = scratch.LaborCount;
         var prodW = scratch.ProdW;
@@ -1023,11 +1023,7 @@ public static class EconomyStep
             conGapMoney = Math.Max(0, desiredGrowth / Math.Max(Eps, privateIndPerConstruction) - construction) * buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
             if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
             if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null)
-            {
-                Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
-                Instruments.PbuildPlan(world, region, gateOf, construction * (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)) + conGapMoney, 0, budget, construction * (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // pbuild_s（建てたい額＝計画の額＋予算で切られた額）
-            }
+            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -1500,7 +1496,6 @@ public static class EconomyStep
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
                     demand = Math.Min(desired, affordable);
                     if (insOn && Tg.Pe) Instruments.PeRow(world!, region, coef, good, pIdx, demand, desired, buyerPrice, food, residualGood);   // (2254) priceelas_s
-                    if (insOn && pIdx == region.MerchantPopIndex && (good.Tier == GoodTier.Luxury || gi == Catalog.DomesticServiceId)) Instruments.MxLux(region, desired * buyerPrice, demand * buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
@@ -1817,7 +1812,6 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Construction), cost, built, cost);
             if (insOn) Instruments.ConstructionFill(world!, construction, built, ration[sg], ration[mg], ration[cg], ration[lg], conLaborUnits > 0 && Catalog.LaborId < ng ? ration[Catalog.LaborId] : 1.0);   // ConstructionFill〔履歴 EconomyStep.cs#289〕
             if (insOn) Instruments.ConsRegionPaid(world!, region, built, cost);   // ConsRegionPaid〔履歴 EconomyStep.cs#290〕
-            if (insOn) Instruments.PbuildPaid(world!, cost);   // pbuild_s
             revenue[sg] += sGot * clearPrice[sg];
             revenue[mg] += mGot * clearPrice[mg];
             revenue[cg] += cGot * clearPrice[cg];
@@ -2063,7 +2057,7 @@ public static class EconomyStep
                 s.HeadsLastMonth = s.Scale > 0 ? FactoryEquipment.InjectedHeads(s) * (s0 / s.Scale) : 0.0;
             }
         region.GdpVersion++;   // (2102) c314lb 国内総生産の写し（World.GdpPerMonth・Region.GdpOutputMemo）は作った量 MadeOutput＝Output×LastInputFill を読む＝充足の書きでも写しを古くする（Output の書きだけでは足りない・量子化キャッシュの番）
-        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MxSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MrSales(world, region, revenue, scratch.Made, clearPrice, producerCount, scratch.ActSum); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
+        if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // 国内の売り上げの分け：在庫のうち商人の物（着いた荷）の割合を先に渡し、残りを下で作り手と豊作の余りが作った量の比で受け取る＝和は売り上げ。〔履歴 EconomyStep.cs#323〕〔履歴 EconomyStep.cs#324〕
         // 誰も作らなかった財の売り上げは全額（割り 1＝作り手の売れ残りの代金も、受け取る作り手が決まらないので商人へ）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
@@ -2075,7 +2069,7 @@ public static class EconomyStep
             double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : m.MerchantShare.Value);
             if (!(cut > 0)) continue;
             revenue[gi] -= cut;
-            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.MrPaid(world!, region, gi, cut); }
+            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); }
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(cut * (p.Size / totalPop));
         }
 

@@ -32,7 +32,7 @@ public static partial class Instruments
     /// </summary>
     internal static void MerchRoute(Region r, int route, double moved)
     {
-        MerchSteps.GetValue(r, _ => new MerchStepAcc()).Route[route] += moved; MxRoute(r, route, moved);
+        MerchSteps.GetValue(r, _ => new MerchStepAcc()).Route[route] += moved;
     }
 
     // ---------------------------------------------------------------- (2189) 中流の出の門と、本国の州の専門職と職人 ----------------------------------------------------------------

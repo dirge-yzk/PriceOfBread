@@ -232,7 +232,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? AbsRent; public bool AbsRentHeader;                          // (2003) c288pi absrent_s
         public System.IO.StreamWriter? ZdFill; public bool ZdFillHeader; public System.IO.StreamWriter? ProdGuard; public bool ProdGuardHeader;                            // (2007) c289dz zdfill_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                     // (1586) c180fm fslot_s
-        public System.IO.StreamWriter? Pbuild; public bool PbuildHeader;                   // pbuild_s
         public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
         public System.IO.StreamWriter? Artfam; public bool ArtfamHeader;                   // (2250) c348ag artfam_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader; public int SlotcmpFirstYear = int.MinValue;                  // (1607) c184fc slotcmp_s
@@ -1721,10 +1720,8 @@ public static partial class Instruments
             AbsRentFold(sk, seed, w, q);                    // (2003) c288pi absrent_s
             ZdFillFold(sk, seed, w, q); ProdGuardFold(sk, seed, w, q);   // (2036) c296pg・(2007) c289dz zdfill_s
             FslotFold(sk, seed, w, q);                     // (1586) c180fm fslot_s
-            PbuildFold(sk, seed, w, q);                    // pbuild_s
             LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
             ArtfamFold(sk, seed, w, q);                    // (2250) c348ag artfam_s
-            MxFold(sk, seed, w); MrFold(sk, seed, w);       // mx_s・mr_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
             SlotwFold(sk, seed, w, q);                      // (2143) c324sw slotw_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1843,7 +1840,7 @@ public static partial class Instruments
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
         if (Tg.Silverst) SilverstClose(sim, sk.Seed);
-        DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim); MrClose(sk); MxClose(sk);    // DivhostClose〔履歴 Instruments.cs#358〕
+        DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)
         PeShut(sim);            // (2254)
@@ -1892,7 +1889,6 @@ public static partial class Instruments
         sk.AbsRent?.Dispose(); sk.AbsRent = null;   // (2003) c288pi
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
-        sk.Pbuild?.Dispose(); sk.Pbuild = null;   // pbuild_s
         sk.Lux?.Dispose(); sk.Lux = null;   // (2242) c347lx
         sk.Artfam?.Dispose(); sk.Artfam = null;   // (2250) c348ag
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc

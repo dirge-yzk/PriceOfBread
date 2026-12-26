@@ -15,11 +15,11 @@ public class OnDoubleReadScanTests
     // 今の木（11c35e54）で Instruments.On を 2 回以上読む関数。直した関数はここから消す。
     static readonly Dictionary<string, int> Allowed = new()
     {
-        ["BilateralMarket.cs::StepBilateral#0"] = 9,   // 線 fx/stock3：荷の代金の受け口 1（MxDue・8→9）
+        ["BilateralMarket.cs::StepBilateral#0"] = 8,
         ["CapitalMarket.cs::StepCore#0"] = 9,   // 国内の資本の逃避の仕組みを消した：11→9（不信と請求の受け口 2 つ）。(1472) c159fin：invfin_s の受け口（Step の末）。(1575) Step を StepCore に分けた＝名だけ移す（読みの数は同じ）
         ["Credit.cs::Step#0"] = 2,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
         ["Diplomacy.cs::ResolvePeace#0"] = 5,
-        ["EconomyStep.cs::Run#0"] = 12,   // 線 fx/stock3：月の頭の受け口 1（MxHead・11→12）。(1472) c159fin：invfinr_s の予算の受け口 1・(2254) pebudget_s の PeClose の受け口 1（(2260) 当て直し 10→11）
+        ["EconomyStep.cs::Run#0"] = 11,   // (1472) c159fin：invfinr_s の予算の受け口 1・(2254) pebudget_s の PeClose の受け口 1（(2260) 当て直し 10→11）
         ["Fiscal.cs::Step#0"] = 4,
         ["Fiscal.cs::Borrow#0"] = 2,
         ["Government.cs::Step#0"] = 5,
