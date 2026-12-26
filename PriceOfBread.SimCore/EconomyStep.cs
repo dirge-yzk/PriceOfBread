@@ -534,7 +534,7 @@ public static class EconomyStep
         double wear = stock is null ? 1.0
             : ReferenceEquals(goods, coef.MilitaryGoods) ? (b < coef.MilitaryWearRatesPerMonth.Length ? coef.MilitaryWearRatesPerMonth[b] : 1.0)
             : coef.ArmsWearRatePerMonth.Value;
-        if (stock is null || !(wear < 1.0)) return Math.Min(want, got);   // 必要×満ちた割合（値域 0〜1）。買う量と払いは切らない
+        if (stock is null || !(wear < 1.0)) return Math.Min(want, got);   // 必要×満ちた割合＝値域の守り〔例外 ⑧ A133〕。買う量と払いは切らない
         double target = BaseArmsTarget(scalePeace, rate, wear, milMul);
         double a = ArmsHeld(stock, gid, target, opening);
         double warWear = wear * (1.0 + coef.ArmsWarWearScale * Math.Max(0, region.MilitaryWarMultLast - 1.0));
