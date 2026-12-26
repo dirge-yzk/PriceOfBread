@@ -177,7 +177,7 @@ public class TransportInstrumentTests
     /// ★(427)(962) 越境の印の番人を (1560) で <c>trroute_s</c> だけで書き直した（帯の表 <c>trbin_s</c> は (1554) で消えたので、帯の越境の印との和の突き合わせはできない）。
     /// 経路の行の鍵は成約時の売り手と買い手の国名を含む＝年の途中で州の持ち主が替わっても、旧い持ち主の組と新しい持ち主の組が別の行になる。
     /// 盤面は試験の中で置く：年の途中（q==5・q==13）でイギリスの本土格の州（首都以外・人口の大きい順）をフランスへ移す。外交の割譲に頼らない。
-    /// 確かめる物＝①移した州の経路の行の国名が、移した年より前はイギリス・移した年の翌年の次（y＞移した年＋1）以後はフランス（持ち主の替わりに追随する・行の年の見出しは移した年と翌年で旧い持ち主と新しい持ち主の行が混ざる＝実測で移した年＋1 に旧い持ち主の行が 33 行残った）②移した州の鍵が年の中で国の組を 2 つ以上持つ（対照）
+    /// 確かめる物＝①移した州の経路の行の国名が、移した年より前はイギリス・移した年の翌年の次（y＞移した年＋1）以後はフランス（持ち主の替わりに追随する・移した年の見出しの行は前の持ち主（英）だけ・旧い持ち主と新しい持ち主の行が混ざるのは移した年の翌年だけ＝(2325)。数は移した州ごとに数え、州ごとに 0 より大きい）②移した州の鍵が年の中で国の組を 2 つ以上持つ（対照）
     /// ③同じ（年・売り手の州・買い手の州・売り手の国・買い手の国）の行が重ならない（鍵に国名を含める）④越境と国内の行が両方あり、行の運賃は正で有限。
     /// 突然変異＝<c>TrPair</c> の鍵から成約時の国名を外す→②③が赤／行の国名を持ち主の替わりの前の名で固定する→①が赤。
     /// </summary>
@@ -208,7 +208,9 @@ public class TransportInstrumentTests
             Assert.Equal(2, moved.Select(m => m.Region).Distinct().Count());
             var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>();
             var rowKeys = new HashSet<(string, string, string, string, string)>();
-            int cross = 0, dom = 0, before = 0, after = 0, beforeMoveYear = 0;
+            int cross = 0, dom = 0;
+            var before = new Dictionary<string, int>(); var after = new Dictionary<string, int>(); var beforeMoveYear = new Dictionary<string, int>();   // (2328) 移した州ごとの行数（2 つの州の和だと片方が 0 でも緑になる）
+            void Bump(Dictionary<string, int> d, string key) => d[key] = d.GetValueOrDefault(key) + 1;
             var frAfterMove = new HashSet<string>();   // (2320) 移した年の翌年に仏の名の行が在った州
             foreach (var r in rr)
             {
@@ -225,12 +227,12 @@ public class TransportInstrumentTests
                 {
                     if (sr != m && br != m) continue;
                     string side = sr == m ? sn : bn;
-                    if (y < my) { Assert.True(side == ukName, $"移す前の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName}）"); before++; }
-                    else if (y > my + 1) { Assert.True(side == frName, $"移した後の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {frName}）"); after++; }
+                    if (y < my) { Assert.True(side == ukName, $"移す前の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName}）"); Bump(before, m); }
+                    else if (y > my + 1) { Assert.True(side == frName, $"移した後の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {frName}）"); Bump(after, m); }
                     else if (y == my)   // (2325) 移した年の見出しの行は前の年の蓄え（年の終わりの書き出しの時に暦の年が 1 つ進んでいる＝見出し y の行は y−1 年の成約）＝移す前の持ち主（英）だけ
                     {
                         Assert.True(side == ukName, $"移した年 {y} の見出しの行の {m} の国名が {side}（期待 {ukName} だけ＝見出し y は y−1 年の成約で、移したのは y 年の途中）");
-                        beforeMoveYear++;
+                        Bump(beforeMoveYear, m);
                     }
                     else   // (2320) 翌年（移した年の成約）＝旧い持ち主と新しい持ち主の行が混ざる年。国名は英か仏のどちらか（第三の名・空は持ち主の替わりの取り違え）
                     {
@@ -242,8 +244,13 @@ public class TransportInstrumentTests
             Assert.True(cross > 0 && dom > 0, $"越境 {cross}・国内 {dom}＝どちらかの行が無い（対照）");
             foreach (var m in moved.Select(x => x.Region).Distinct())   // (2320) 移した年の翌年にも、新しい持ち主（仏）の名の行が在る＝旧い持ち主の名のままの行だけではない
                 Assert.True(frAfterMove.Contains(m), $"移した州 {m} の移した年の翌年に仏（{frName}）の名の行が無い");
-            Assert.True(beforeMoveYear > 0, "移した年の見出しの行（英だけ）が無い＝(2325) の断定が空");
-            Assert.True(before > 0 && after > 0, $"移した州の経路の行が移す前 {before}・移した後 {after}＝持ち主の替わりへの追随を見ていない（対照）");   // ①
+            // (2328) 〈移す前〉の行は州ごとには数えない：1 つ目の州（ダブリン）は最初の年（1784）に移すので、見出し 1783 以前の行が本当に 0＝閾値は元のまま（2 つの州の和 ＞ 0）。
+            Assert.True(before.Values.Sum() > 0, $"移した州の経路の行が移す前 {before.Values.Sum()}＝持ち主の替わりへの追随を見ていない（対照）");   // ①
+            foreach (var m in moved.Select(x => x.Region).Distinct())   // (2328) 州ごとに数える
+            {
+                Assert.True(beforeMoveYear.GetValueOrDefault(m) > 0, $"移した州 {m} の移した年の見出しの行（英だけ）が無い＝(2325) の断定が空");
+                Assert.True(after.GetValueOrDefault(m) > 0, $"移した州 {m} の経路の行が移した後に無い（移した後 {after.GetValueOrDefault(m)}）＝持ち主の替わりへの追随を見ていない（対照）");   // ①（州ごと）
+            }
             foreach (var m in moved.Select(x => x.Region).Distinct())   // ②
             {
                 var keys = seenKeys.Where(kv => (kv.Key.Item2 == m || kv.Key.Item3 == m) && kv.Value.Count > 1).ToList();
