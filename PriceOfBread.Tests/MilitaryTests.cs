@@ -367,8 +367,9 @@ public class MilitaryTests
                             var a = (double[])p.Ages.Clone();
                             for (int k = 0; k < a.Length; k++) a[k] *= 0.5;
                             a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
-                            p.Ages = a; p.Size *= 2; p.SubsistenceValuePerMonth = new MoneyPerMonth(2 * p.SubsistenceValuePerMonth.Value);   // (2199) 食べる口が増えれば自給の値も同じ比で増える＝食の分は頭数あたりで同じ
+                            p.Ages = a; p.Size *= 2;
                         }
+            foreach (var r in w.Regions) RecruitWageLaborPriceTests.PlaceFood(r, c, 0.3);   // 食の費用は両方の腕で同じ
             return (Military.RecruitWage(cap, c), Military.EstablishmentOf(w, c, out _));
         }
         var a0 = Arm(false); var a1 = Arm(true);
@@ -1185,9 +1186,9 @@ public class MilitaryTests
             c.MilitaryEnvelopeShare = new Share(envShare); c.MilitaryCadrePayRatio = cadre;
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
             sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次まで＝請求が読む作り手と市場
-            double cash = 0;   // (2199) 幹部の給与の満額の手の和＝兵数×(規定の給与−食の分)
+            double cash = 0;   // (2199) 幹部の給与の満額の手の和＝兵数×代金÷働き盛り
             foreach (var r in w.Regions)
-                if (r.SoldierPopIndex >= 0) cash += r.Pops[r.SoldierPopIndex].Size * (RecruitWageLaborPriceTests.HandUnit(r, c, keep: false) - RecruitWageLaborPriceTests.HandFood(r, c));
+                if (r.SoldierPopIndex >= 0) cash += r.Pops[r.SoldierPopIndex].Size * RecruitWageLaborPriceTests.HandBill(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Adults;
             sim.StepDayClose(); w.FlushLog();
             return (w.LastSoldierPayPerMonth.Value, w.LastMilitaryClaimPerMonth.Value, w.MilitaryTrainingFill, Military.EnvelopeOf(w, c), cash);
         }
@@ -1784,7 +1785,7 @@ public class MilitaryTests
         {
             w.ConscriptionLaw = law; bool keep = law >= ConscriptionLaw.Selective;
             double cadre = w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio * bill / adults;
-            double full = (keep ? bill / heads : bill / adults) + RecruitWageLaborPriceTests.HandFood(r, w.Coef) + cadre, work = (keep ? 0 : bill / adults) + cadre;   // 満額と、そのうち働き手 1 人あたりで数えた分（食の分は 1 人の口の値＝割合を掛けない）
+            double full = RecruitWageLaborPriceTests.HandUnit(r, w.Coef, keep) + cadre, work = (keep ? 0 : bill / adults) + cadre;   // 満額と、そのうち働き手 1 人あたりで数えた分（食の分は 1 人の口の値＝割合を掛けない）
             double expect = Math.Max(0, s.LastEarnedPerMonth.Value) / s.Size * (1 - work / full * (1 - Military.WorkingAdults(src!) / src!.Size));
             Assert.True(expect > 0 && work > 0, "前提が崩れた：兵士の所得か代金の分が0");
             Assert.Equal(expect, Meritocracy.SeatIncome(w, r, s, src, w.Coef), 12);
@@ -1903,7 +1904,7 @@ public class MilitaryTests
                 if (r.SoldierPopIndex < 0) continue;
                 double n = r.Pops[r.SoldierPopIndex].Size;
                 double kw = Military.RecruitWage(r, c, keep: true), rw = Military.RecruitWage(r, c);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
-                double cash = rw - RecruitWageLaborPriceTests.HandFood(r, c);   // (2199) 幹部の給与は規定の給与のうち代金の分だけ（食の分は基本の給与が払う）
+                double cash = RecruitWageLaborPriceTests.HandBill(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Adults;   // (2199) 幹部の給与は規定の給与のうち代金の分だけ（食の分は基本の給与が払う）
                 k += n * kw; g += n * rw;
                 e += n * ((conscript ? kw : rw) + cadre * cash);
             }
@@ -1930,28 +1931,27 @@ public class MilitaryTests
     {
         var w = France155().World; var c = w.Coef;
         c.MaxSoldierFraction = new Share(1e9);   // 人口の側を外す
-        double earn = 0, heads = 0, wa = 0, food = 0;   // (2199) food＝自給の値の和（どちらの法でも÷頭数で足す）
+        double nat = 0, payV = 0, payS = 0;   // 州の兵 1 人の給与の、兵役の母数の重みの和（志願・徴兵）
         foreach (var r in w.Regions)
         {
-            if (!(Military.RegionManpower(r, c) > 0)) continue;
-            earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
-            var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); heads += h; wa += a; food += RecruitWageLaborPriceTests.HandFoodSum(r, c);
+            double m = Military.RegionManpower(r, c); if (!(m > 0)) continue;
+            nat += m; payV += m * RecruitWageLaborPriceTests.HandUnit(r, c, false); payS += m * RecruitWageLaborPriceTests.HandUnit(r, c, true);
         }
         double env = Military.EnvelopeOf(w, c);
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
         double estV = Military.EstablishmentOf(w, c, out _);
         w.ConscriptionLaw = ConscriptionLaw.Selective;
         double estS = Military.EstablishmentOf(w, c, out _);
-        Assert.True(estV > 0 && env > 0 && heads > wa, $"前提が崩れた：定員 {estV}・器 {env}・頭数 {heads}・働き盛り {wa}");
-        double equip = env / estV - earn / wa - food / heads;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
-        double expectS = env / (earn / heads + food / heads + equip);
+        Assert.True(estV > 0 && env > 0 && payV > payS, $"前提が崩れた：定員 {estV}・器 {env}・給与の和 {payV}・{payS}");
+        double equip = env / estV - payV / nat;   // 志願の定員から逆算した装備の単価（自己費用の物価水準込み）
+        double expectS = env / (payS / nat + equip);
         Assert.True(estS > estV, $"徴兵制の定員 {estS} が志願制 {estV} より大きくない");
         Assert.True(Math.Abs(estS - expectS) <= 1e-9 * expectS, $"徴兵制の定員 {estS} ≠ 器÷(手当＋装備) {expectS}");
     }
 
     /// <summary>★(163) 合流（(161) の反証役の指摘 va#3）：徴兵制の兵卒の手当（<see cref="Military.RecruitWage"/> の keep）は徴募の母数の**頭数あたり**＝世帯の子供の数で動く
     /// （(140) が外した依存を徴兵制の兵卒にだけ戻した＝AI の推奨・作者への確認）。規定の給与（働き盛り1人あたり）は動かない。盤面＝(140) の番人と同じ（仏の首都の農民と都市労働者の頭数を倍にし、
-    /// 増えた分を全て0〜9歳に置く＝働き盛りの人数と所得は同じ）＝手当の代金の分はちょうど半分・(2199) 食の分（自給の値も倍）と規定の給与は同じ。⚠突然変異「手当も働き盛りで割る」で赤。</summary>
+    /// 増えた分を全て0〜9歳に置く＝働き盛りの人数と所得は同じ）＝手当の代金の分はちょうど半分・食の分と規定の給与は同じ。⚠突然変異「手当も働き盛りで割る」で赤。</summary>
     [Fact]
     public void 徴兵制の兵卒の手当は徴募の母数の頭数あたりで子供が増えると下がり規定の給与は動かない()
     {
@@ -1968,8 +1968,9 @@ public class MilitaryTests
                         var a = (double[])p.Ages.Clone();
                         for (int k = 0; k < a.Length; k++) a[k] *= 0.5;
                         a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
-                        p.Ages = a; p.Size *= 2; p.SubsistenceValuePerMonth = new MoneyPerMonth(2 * p.SubsistenceValuePerMonth.Value);   // (2199) 食べる口が増えれば自給の値も同じ比で増える
+                        p.Ages = a; p.Size *= 2;
                     }
+            RecruitWageLaborPriceTests.PlaceFood(cap, c, 0.3);   // 食の費用は両方の腕で同じ
             return (Military.RecruitWage(cap, c, keep: true), Military.RecruitWage(cap, c), RecruitWageLaborPriceTests.HandFood(cap, c));
         }
         var a0 = Arm(false); var a1 = Arm(true);

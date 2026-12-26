@@ -20,27 +20,35 @@ public static partial class Instruments
         public double FillZero, VacZero, OverZero, FillPos, OverPos, EqSumLast, EqMaxLast, K, EqSumK, EqMaxK;
         public double CurStart, CurVac; public bool CurOn;
         public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
-        public double RwEarnUnit, RwLaborUnit, RwUnsold, RwFoodUnit;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）・(2199) 食の分（自給の値÷頭数・代金の単価の外）
+        public double RwEarnUnit, RwLaborUnit, RwUnsold, RwFoodUnit;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）・兵 1 人の食の費用（募集の 2 階級の頭数の重み）
     }
     sealed class SoldierVacSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SoldierVacAcc> SoldierVacAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SoldierVacSink> SoldierVacSinks = new();
 
-    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和＋(2199) 同じ層の自給の値の和÷頭数。
+    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和 が食を買った後に残す分＋1 人の食の費用（<see cref="SoldierVacFood"/>）。
     /// <paramref name="cadre"/>＝幹部の給与の充足×割合＝代金÷働き盛り に掛けて足す（受け取りの満額）。
     /// 計器が自分で組む（Military.RecruitWage を呼ばない）。旧の所得の欄の前の月と今の月の 2 つの読みは 1 つになった（(1826) c246rw 列 eqSumLogNow・eqMaxAbsLogNow は eqSumLogLast・eqMaxAbsLogLast と同じ値を書く＝表の形と c115sv/gates_sv.py の読みを保つ）。</summary>
     static double SoldierVacUnit(Region r, Coefficients c, bool keep, double cadre)
     {
-        double wa = 0, heads = 0, food = 0;
+        double wa = 0, heads = 0;
         foreach (var p in r.Pops)
         {
             if (p.IsSoldier || (p.ClassId != c.SoldierRecruitClassA && p.ClassId != c.SoldierRecruitClassB)) continue;
             wa += p.Size * p.AgeShare(16, 60); heads += p.Size;
-            if (p.SubsistenceValuePerMonth.Value > 0) food += p.SubsistenceValuePerMonth.Value;
         }
         SoldierVacLaborBill(r, c, out double pe, out _, out _);
         double cash = wa > 1e-9 ? pe / wa : 0, perHead = heads > 1e-9 ? pe / heads : 0;
-        return (keep ? perHead : cash) + (heads > 1e-9 ? food / heads : 0) + cadre * cash;
+        double food = SoldierVacFood(r, c, heads, out double own);
+        return food + System.Math.Max(0, (keep ? perHead : cash) + own - food) + cadre * cash;
+    }
+
+    /// <summary>州の兵 1 人の食の費用＝1 人の主食の必要×州の今の安い食の単価。<paramref name="own"/>＝募集の 2 階級が自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
+    static double SoldierVacFood(Region r, Coefficients c, double heads, out double own)
+    {
+        double unit = EconomyStep.CheapFoodUnit(r, c, out double need);
+        own = heads > 1e-9 && r.LastSubsistenceOutput > 0 ? r.LastSubsistenceOutput * unit / heads : 0;
+        return need * unit;
     }
 
     /// <summary>(1826) c246rw 州の募集の 2 階級（兵でない A・B）を LaborPopIndex に持つ人力の労働の作り手（労働力か農業労働力・レシピ名が空・投入なし・倒産でない）の
@@ -84,7 +92,7 @@ public static partial class Instruments
                 break;
             }
         a.K = den > 1e-9 ? num / den : 0;
-        double eSum = 0, bSum = 0, pSum = 0, sSum = 0, oSum = 0, fSum = 0, hSum = 0;   // (1826) c246rw 国の旧と新の単価（同じ分母）と売れ残りの割合
+        double eSum = 0, bSum = 0, pSum = 0, sSum = 0, oSum = 0, fSum = 0, hSum = 0, hr = 0;   // (1826) c246rw 国の旧と新の単価（同じ分母）と売れ残りの割合
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
@@ -92,8 +100,9 @@ public static partial class Instruments
                 if (p.IsSoldier || (p.ClassId != w.Coef.SoldierRecruitClassA && p.ClassId != w.Coef.SoldierRecruitClassB)) continue;
                 eSum += System.Math.Max(0, p.EarnedPerMonth.Value);
                 pSum += keep ? p.Size : p.Size * p.AgeShare(16, 60);
-                hSum += p.Size; if (p.SubsistenceValuePerMonth.Value > 0) fSum += p.SubsistenceValuePerMonth.Value;
+                hr += p.Size;
             }
+            hSum += hr; fSum += hr * SoldierVacFood(r, w.Coef, hr, out _); hr = 0;
             SoldierVacLaborBill(r, w.Coef, out double bl, out double sq, out double oq);
             bSum += bl; sSum += sq; oSum += oq;
         }

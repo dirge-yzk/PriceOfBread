@@ -46,6 +46,7 @@ public class SoldierVacancyFromZeroTests
         Assert.True(bill > 0 && wa > 0, $"前提：首都の母数の人力の労働の賃金 {bill:R}・働き盛り {wa:R}");
         double f = Unit * wa / bill;
         r.Markets[Catalog.LaborId].Price *= f; r.Markets[Catalog.FarmLaborId].Price *= f;
+        RecruitWageLaborPriceTests.PlaceFood(r, c, 0.0, 0.0);   // 食の費用も 0（給与＝単価 3.0 だけ）
         return new Board(w, r, c, s, farm!, other);
     }
 

@@ -94,10 +94,10 @@ public class SoldierPayPassThroughTests
             n++; int at = Military.PoolMemoWidth * ri;
             if (memo[at + 3] > 0) food++;
             Military.RecruitWages(w.Regions[ri], c, out double reg, out double kept, out double cash);
-            Military.RecruitWagesOf(memo[at], memo[at + 1], memo[at + 2], memo[at + 3], out double mReg, out double mKept, out double mCash);
+            Military.RecruitWagesOf(memo[at], memo[at + 1], memo[at + 2], memo[at + 3], memo[at + 4], out double mReg, out double mKept, out double mCash);
             Assert.Equal((Bits(reg), Bits(kept), Bits(cash)), (Bits(mReg), Bits(mKept), Bits(mCash)));
         }
         Assert.True(n >= 3, $"前提が崩れた：共有した州が {n}");
-        Assert.True(food >= 1, "前提が崩れた：自給の値のある州が無い（食の分の控えが見えない盤面）");
+        Assert.True(food >= 1, "前提が崩れた：食の費用のある州が無い（食の分の控えが見えない盤面）");
     }
 }

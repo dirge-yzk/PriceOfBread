@@ -1674,7 +1674,7 @@ public sealed class Simulation
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
         World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
-        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。(2199) どちらにも募集の2階級の自給の値÷頭数を足す（Military.RecruitWages＝競り上がらない）。〔履歴 Simulation.cs#200〕
+        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。どちらも、食の分（1 人の必要×居る州の今月の安い食の単価）を先に数え、賃金からは食を買った後の残りを足す（Military.RecruitWages＝競り上がらない）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
         var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
@@ -1685,7 +1685,7 @@ public sealed class Simulation
             var r = World.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
             double size = r.Pops[r.SoldierPopIndex].Size;
-            Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit, out double cashUnit);   // (1826) c246rw 単価＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）＋(2199) 自給の値÷頭数
+            Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit, out double cashUnit);   // (1826) c246rw 賃金＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）・食＝今の市場の値段（今月の月の経済が読む値段と同じ）
             soldierCashPay[ri] = size * cashUnit;
             soldierBasePay[ri] = size * (keepPay ? keepUnit : regularUnit);
             payFull += soldierBasePay[ri];
