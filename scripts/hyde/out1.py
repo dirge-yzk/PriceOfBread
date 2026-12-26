@@ -1,8 +1,10 @@
 import pickle,numpy as np,json,collections
-import os
+import os,sys
 B=os.environ.get('HYDE_WORK','D:/PoB_work/spare_1205/hyde1222').rstrip('/')+'/'   # 作業の置き場（in/・出力）
 A=pickle.load(open(B+'agg.pkl','rb'));units=A['units'];res=A['res'];n=len(units)
-Ld={x['name']:x for x in json.load(open(B+'in/landmass.json',encoding='utf8'))}
+sys.path.insert(0,B)
+from lab import landmass
+Ld={x['name']:x for x in landmass(B+'in/landmass.json')}
 ys=[1780,1800,1850,1900,1910,1950]
 f=lambda v:'%.1f'%(v/10)  # km2 -> 千ha（1 km2＝100 ha）
 hdr=['name','kind','owner','lat','lon','landmass','max1950_kha','max1970_kha','ysmax1950_kha','ysmax1970_kha']+['y%d_kha'%y for y in ys]+['far500km_share_of_max1970','far1000km_share_of_max1970']
