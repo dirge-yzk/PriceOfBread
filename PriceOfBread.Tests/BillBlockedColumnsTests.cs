@@ -18,6 +18,9 @@ public class BillBlockedColumnsTests
     private static string NewDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_c80eb_" + Guid.NewGuid().ToString("N"));
     private static void Done(string dir) { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
 
+    /// <summary>州の棚を空にする＝翌月の食の代金 0＝借りを貯蓄の全部から返す（返した額の数え方だけを見る盤）。</summary>
+    internal static void EmptyShelf(Region r) { foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Stock = 0; r.Markets[g.Id].LastProduced = 0; } }
+
     /// <summary>輸入する買い手の州を置いて 1 回の清算（Market.Step）を通し、買い手の州の台帳を返す。<paramref name="setup"/> は商人と他の POP の債務・貯蓄を置く（貯蓄 1e4 の下地の後）。</summary>
     internal static Instruments.CearnAcc RunClearing(Action<Region, Pop, List<Pop>> setup, out Region buyer)
     {
