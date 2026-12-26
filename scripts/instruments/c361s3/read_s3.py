@@ -1,6 +1,7 @@
 # (2312) c361s3 時点の誤り 3 つの読み：python -I -X utf8 read_s3.py <腕の生> <基線の生> <種の始> <種の終> [gate]
 # gate を付けると狙いの量の門 G5〜G7 だけを数え、破れたら終了 1。付けなければ記録の数も出す（門ではない）。
 # 記録の数は種ごとの値の組の平均の比。±は〈基線の種の標準偏差×t(両側 5%・自由度 2n−2)×√(2/n)〉÷基線の平均＝効きが無くても出る幅（同じ番号の種を対にしない）。
+# (反証の後に足した) ±は基線の散らばりだけなので、両方の組の散らばりから出した幅（両±）・中央値の比・種ごとの値を同じ行に並べる。小さい港は 1〜3 種の跳びで平均が決まる＝平均の比だけで〈効き〉と書かない。基線の平均が 0 の行は〈読めない〉。
 import sys,os,collections as C
 T5={2:4.303,4:2.776,6:2.447,8:2.306,10:2.228,12:2.179,14:2.145,16:2.120,18:2.101,38:2.024}
 W=('サンクトペテルブルク','アルハンゲリスク','リガ'); SP,AR,RI=W
@@ -64,11 +65,15 @@ if any(sum(z[3][(r,0)] for z in a)==0 for r in W) or sum(z[0][('件数','飛び�
 print('判定:','赤' if bad else '緑')
 if gate: sys.exit(1 if bad else 0)
 n=len(a)
+def med(l): l=sorted(l); return (l[(len(l)-1)//2]+l[len(l)//2])/2
+def var(l): m=sum(l)/len(l); return sum((v-m)**2 for v in l)/max(1,len(l)-1)
 def line(t,f):
-    x=[f(r[0]) for r in a]; y=[f(r[0]) for r in b]; mx,my=sum(x)/n,sum(y)/n
-    sd=(sum((v-my)**2 for v in y)/max(1,n-1))**.5; w=T5.get(2*n-2,2.0)*sd*(2/n)**.5/my if my else float('nan'); r=mx/my if my else float('nan')
-    print(f'  {t}\t腕 {mx:.4g}\t基線 {my:.4g}\t比 {r:.3f}\t±{w:.3f}\t{"幅の外" if abs(r-1)>w else "幅の内"}')
-print('記録の数（種の平均・腕・基線・比・効きが無くても出る幅）')
+    x=[f(r[0]) for r in a]; y=[f(r[0]) for r in b]; mx,my=sum(x)/n,sum(y)/n; t5=T5.get(2*n-2,2.0)
+    sv=f'\t種ごと 腕 {" ".join(f"{v:.3g}" for v in x)}｜基線 {" ".join(f"{v:.3g}" for v in y)}'
+    if not my or my!=my or mx!=mx: print(f'  {t}\t腕 {mx:.4g}\t基線 {my:.4g}\t読めない（基線の平均が 0 か値が無い）'+sv); return
+    r=mx/my; w=t5*(2*var(y)/n)**.5/my; w2=t5*((var(x)+var(y))/n)**.5/my; mb=med(y); c='幅の外' if abs(r-1)>w else '幅の内'; c2='外' if abs(r-1)>w2 else '内'
+    print(f'  {t}\t腕 {mx:.4g}\t基線 {my:.4g}\t比 {r:.3f}\t±{w:.3f}（基線の散らばりだけ）\t{c}\t両±{w2:.3f} {c2}\t中央値の比 '+(f'{med(x)/mb:.3f}' if mb else '読めない')+sv)
+print('記録の数（種の平均・腕・基線・比・効きが無くても出る幅・両方の組の散らばりの幅・中央値の比・種ごと）')
 for r in FZ:
     for k in range(4): line(f'{r} 第{k+1}四半期の取扱高',lambda v: v[('港',r,k)])
     line(f'{r} 年の取扱高',lambda v: sum(v[('港',r,k)] for k in range(4)))
