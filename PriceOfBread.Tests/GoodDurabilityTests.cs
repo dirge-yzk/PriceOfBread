@@ -97,7 +97,6 @@ public class GoodDurabilityTests
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {
             var g = Catalog.Goods[i];
-            Assert.Equal(g.Use, Catalog.UseOf(i));
             if (g.Use == GoodUse.Held)
             {
                 held.Add(g.Name);

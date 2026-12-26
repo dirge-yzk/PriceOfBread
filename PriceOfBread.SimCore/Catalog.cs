@@ -383,8 +383,6 @@ public static class Catalog
 
     public static double DurabilityOf(int id) => 1.0 - Goods[id].WearRatePerMonth;
 
-    public static GoodUse UseOf(int id) => Goods[id].Use;
-
     public static double TransportWeight(int id) => id switch
     {
         RailId or LocomotiveId or SailingShipId or SteamshipId or WarshipId or IroncladId or DreadnoughtId => 6.0,
