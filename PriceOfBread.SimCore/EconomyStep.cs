@@ -2495,6 +2495,21 @@ public static class EconomyStep
         return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, c));
     }
 
+    /// <summary>職人が国に 1 人もいない時、この州で 1 人が工房を開いて受ける月の稼ぎの見込み＝職人の作り手（衣料・家具・革製品・陶磁器）のうち最良の 1 つの［1 人の能力×採算×前の月の投入の届き×(値段−投入の費用)］。
+    /// 能力・採算・倍率は Run の供給①と同じ関数。1 人が 1 つの品を作る勘定なので、和でなく最良の 1 つ（民間の建設の見込みと同じ読み）。状態は書かない。</summary>
+    internal static double VacantArtisanEarned(Region r, World w)
+    {
+        var c = w.Coef; double best = 0;
+        foreach (var s in r.Producers)
+        {
+            if (s.LaborPopIndex != r.ArtisanPopIndex || s.OwnerPopIndex != r.ArtisanPopIndex || s.Bankrupt) continue;
+            double gate = Discovery.Gate(r, s), price = r.Markets[s.GoodId].Price, cost = InputCostPerUnit(s, r, r, c);
+            double e = s.Productivity * FactoryBoost(s, r, c, w.TechProductivity(r), gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, c) * s.LastInputFill * (price - cost);
+            if (e > best) best = e;   // NaN は足さない側
+        }
+        return best;
+    }
+
     /// <summary>1 スロットの能力（λ0÷素の l×その月の倍率）×採算＝席 0 の再開の注文と、民間の建設の望みの〈1 スロット建てた時に作る量〉が読む 1 本の式。倍率か採算が NaN・非正・無限なら 0。</summary>
     internal static double OneSeatOutput(Producer s, double boost, double profitFactor)
     {

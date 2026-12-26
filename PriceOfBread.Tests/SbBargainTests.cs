@@ -216,13 +216,13 @@ public class SbBargainTests
     }
 
     [Fact]
-    public void 参政権が上がってもSは下がらず票の無い容認ではSは闘争度そのもの()   // U4（追記 3 ⑴：和の形だと AdultMale→Universal で下がった）
+    public void 男女の割合が同じなら参政権が上がってもSは下がらず票の無い容認ではSは闘争度そのもの()   // U4（追記 3 ⑴：和の形だと AdultMale→Universal で下がった）
     {
         var sim = Warm(); var w = sim.World; var r = w.Region;
         int lp = -1, op = -1;
         foreach (var p in r.Producers) if (p.BuysLabor && !p.IsRgo) { lp = p.LaborPopIndex; op = p.OwnerPopIndex; break; }
         Assert.True(lp >= 0 && op >= 0 && lp != op);
-        // 前提を明示：2 つの層の大人の男女の割合は同じ。男子の普通選挙の票は男の人数なので、男の多い層（町へ出た工場労働者）は女にも票が付くと票の割合が下がる（0.507→0.5）＝段の効きでなく男女の偏りの分。
+        // 前提を明示：2 つの層の大人の男女の割合は同じ。男子の普通選挙の票は男の人数なので、男の多い層（町へ出た工場労働者）は女にも票が付くと票の割合が下がる（0.507→0.5）＝段の効きでなく男女の偏りの分（下の試験〈男の多い労働者は…〉）。
         r.Pops[lp].SetAdultFemaleShare(0.5); r.Pops[op].SetAdultFemaleShare(0.5);
         foreach (double mil in new[] { 0.0, 0.3, 0.8 })
         {
@@ -239,6 +239,28 @@ public class SbBargainTests
                 prev = sNow;
             }
         }
+    }
+
+    /// <summary>票は人数なので、労働者の側に男が多い町では、男子の普通選挙から男女の普通選挙へ進むと労働者の票の割合が下がり、S も下がる。女が多ければ逆（対照）。人数は 2 つの層とも 10・闘争度 0。</summary>
+    [Theory]
+    [InlineData(0.4, -1)] [InlineData(0.6, 1)] [InlineData(0.5, 0)]
+    public void 男の多い労働者は女にも票が付くとSが下がる(double femaleOfWorkers, int sign)
+    {
+        var sim = Warm(); var w = sim.World; var r = w.Region;
+        int lp = -1, op = -1;
+        foreach (var p in r.Producers) if (p.BuysLabor && !p.IsRgo) { lp = p.LaborPopIndex; op = p.OwnerPopIndex; break; }
+        r.Pops[lp].SetAdultFemaleShare(femaleOfWorkers); r.Pops[op].SetAdultFemaleShare(0.5);
+        r.Pops[lp].Militancy = 0; r.Pops[lp].UnemploymentRate = new Share(0);
+        var f = new Producer { BuysLabor = true, IsRgo = false, LaborPopIndex = lp, OwnerPopIndex = op, HeadsLastMonth = 10 };
+        double S(Suffrage s)
+        {
+            w.Suffrage = s;
+            var c = new UnionBargaining.Ctx { LastLp = -1, LastOp = -1, Kappa = 0.5, AvgVaPerHead = 4, Strike = true, Any = true };
+            return UnionBargaining.Transfer(ref c, w, r, f, 0, 100, 1000).S;
+        }
+        double men = S(Suffrage.AdultMale), all = S(Suffrage.Universal);
+        Assert.True(men > 0 && all > 0, $"盤：票の声が無い（{men}・{all}）");
+        if (sign == 0) Assert.Equal(men, all, 12); else Assert.True(sign * (all - men) > 1e-4, $"女の割合 {femaleOfWorkers}：男だけ {men}・男女 {all}");
     }
 
     [Fact]

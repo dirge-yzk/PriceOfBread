@@ -156,7 +156,7 @@ internal static class FactoryEquipment
     /// <summary>民間の建設の望み D＝k×(儲けの項＋E)・k＝δ÷(h＋δ)（h＝国債の利回りの月の率 <paramref name="hold"/>・δ＝スロットの傷みの月の率 <paramref name="wear"/>）。k は〈儲けのうち、傷みに合わせて建て直しと建て増しへ回す割合〉＝傷みが無ければ建てず、国債の方が儲かるほど減る。
     /// 儲けの項＝max(0, Σ 民間の取り分×(前の月の売上−費用))。赤字の工場の損も持ち主が払っているので引く。和が負の州は、儲けからは建てない（お金が無い＝削る下限ではない）。
     /// E＝州の工場のうち最良の 1 つの［(1−スロット)×(値段−原価)×1 スロットの能力×採算（<paramref name="oneSeat"/>）×前の月の投入の届き］＝工場の無い州が 0 に固まらないための見込み。全部を足すと同じ人手と資材で全部の工場を満席で建てる勘定になる（二重計上）ので 1 つだけ。
-    /// 数える工場＝<see cref="DistributeSlots"/> の候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。工場の空きは売れた量＝儲けに出ているので掛けない。比べは全て否定形＝NaN は足さない側。</summary>
+    /// 数える工場＝<see cref="DistributeSlots"/> の候補と同じ（工場・発見の門が開いた・倒産していない）。スロット＝置き済みの州は Scale・置く前の州は頭数から（頭数 0 は 0）。工場の空きは売れた量＝儲けに出ているので掛けない（出ているのは平均の儲け。人手か売れ行きで詰まった州の次の 1 スロットは働く人も儲けも足さないが、望みはそれを見ない＝止まるのは儲けの率が利回りと傷みに見合う所まで下がった時）。比べは全て否定形＝NaN は足さない側。</summary>
     internal static BuildMoney PrivateBuildMoney(Region r, RatePerMonth hold, RatePerMonth wear, double[] gate, double[] oneSeat, double[] mc, long[]? cost)
     {
         var e = Earnings(r, null, true, gate, oneSeat, mc, cost);

@@ -112,6 +112,48 @@ public class ArtisanEntryTests
         else Is(left, art.Size, "開かない州の職人", 1e-12);
     }
 
+    /// <summary>国に職人が 1 人もいなくても、工房を開けば稼げる州では 1 人目から開く。比べる稼ぎ＝4 つの品のうち最良の 1 つの、1 人の能力×(値段−投入の費用)（値段が原価を大きく超える＝採算 1・投入は届いている盤）。値段が投入の費用より安い州では開かない。
+    /// 突然変異：国の職人の平均を 0 と読む → 開く盤が赤。</summary>
+    [Theory]
+    [InlineData(50, true)] [InlineData(0.5, false)]
+    public void 国に職人が1人もいなくても稼げる州では開く(double priceOverInputs, bool opens)
+    {
+        var (w, r) = Board(); var c = w.Coef; var art = r.Pops[r.ArtisanPopIndex]; var worker = r.Pops[r.MeritFromIndex];
+        foreach (var x in w.Regions) if (x.ArtisanPopIndex >= 0) { x.Pops[x.ArtisanPopIndex].Size = 0; x.Pops[x.ArtisanPopIndex].LastEarnedPerMonth = default; }
+        double best = 0;
+        foreach (var s in r.Producers.Where(s => s.LaborPopIndex == r.ArtisanPopIndex))
+        {
+            double inputs = s.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput);
+            r.Markets[s.GoodId].Price = priceOverInputs * inputs; s.LastInputFill = 1;
+        }
+        foreach (var s in r.Producers.Where(s => s.LaborPopIndex == r.ArtisanPopIndex))   // 値段を全部置いてから数える（品どうしが投入になっても同じ）
+        {
+            double inputs = s.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput);
+            best = Math.Max(best, s.Productivity * EconomyStep.FactoryBoost(s, r, c, w.TechProductivity(r), Discovery.Gate(r, s)) * (r.Markets[s.GoodId].Price - inputs));
+        }
+        Assert.True(r.Producers.Count(s => s.LaborPopIndex == r.ArtisanPopIndex) == 4 && (best > 0) == opens, $"盤：最良の見込み {best}");
+        worker.LastEarnedPerMonth = new MoneyPerMonth(opens ? best * 100 / 3 : 200);   // 工場労働者 1 人の稼ぎ＝見込みの 3 分の 1 → x＝1÷(1/3×1.5)＝2
+        r.Pops[r.MerchantPopIndex].LastEarnedPerMonth = default; r.Pops[r.MerchantPopIndex].Size = 0; foreach (var g in r.Goods) r.Markets[g.Id].PopBought = null;   // 商人への移りは無い
+        double people = r.Pops.Sum(p => p.Size);
+        Meritocracy.Step(w, c);
+        Is(opens ? 0.00002999940001 : 0, art.Size, "1 人目の入り", 1e-12); Is(people, r.Pops.Sum(p => p.Size), "人の和");
+    }
+
+    /// <summary>本体を回す盤：職人を国ごと 0 人にした英国でも、12 四半期で職人が戻り始める（前は永久に 0 人のまま）。</summary>
+    [Fact]
+    public void 国の職人が0人になっても戻る()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var w = sim.Nations[0].World;
+        double All() => w.Regions.Where(x => x.ArtisanPopIndex >= 0).Sum(x => x.Pops[x.ArtisanPopIndex].Size);
+        foreach (var x in w.Regions.Where(x => x.ArtisanPopIndex >= 0 && x.MeritFromIndex >= 0)) { var a = x.Pops[x.ArtisanPopIndex]; Pop.Blend(a, x.Pops[x.MeritFromIndex], a.Size); a.Size = 0; a.LastEarnedPerMonth = default; }
+        Assert.Equal(0.0, All());
+        var seen = new List<double>();
+        for (int q = 0; q < 12; q++) { sim.StepQuarter(); seen.Add(All()); }
+        Assert.True(seen[^1] > 0 && seen[^1] > seen[2], "職人が戻らない：" + string.Join(" ", seen.Select(v => v.ToString("G3"))));
+    }
+
     /// <summary>1 人もいない州でも、工場労働者の稼ぎが 0 なら x が限りなく大きく、初めから工場労働者の 3% が入る（1 人目からではない）。稼ぎのある州の 1 人目からの入りと 5 桁違う。
     /// 工場労働者は自給の値を持たない（自給の畑は農家の層だけ）＝暮らしの所得で比べても同じ。</summary>
     [Fact]

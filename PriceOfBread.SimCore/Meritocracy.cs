@@ -17,7 +17,7 @@ public static class Meritocracy
         bool atWar = w.AtWarNow;
         double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
-        double volunteers = 0, artisanMean = ArtisanMeanEarned(w);
+        double volunteers = 0; double? artisanMean = ArtisanMeanEarned(w);
         _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         foreach (var r in w.Regions)
@@ -48,7 +48,7 @@ public static class Meritocracy
             for (int i = 0; i <= tn; i++)
             {
                 int idx = i < tn ? targets[i] : r.ArtisanPopIndex;
-                xs[i] = idx < 0 ? 1.0 : AttractRatio(i == tn && !(r.Pops[idx].Size >= OnePerson) ? artisanMean : EarnedPerHead(r.Pops[idx]), fromIncome, c);   // 職人が 1 人もいない州は、国の職人の平均の稼ぎで比べる
+                xs[i] = idx < 0 ? 1.0 : AttractRatio(i == tn && !(r.Pops[idx].Size >= OnePerson) ? artisanMean ?? EconomyStep.VacantArtisanEarned(r, w) : EarnedPerHead(r.Pops[idx]), fromIncome, c);   // 職人が 1 人もいない州は、国の職人の平均の稼ぎで比べる。国にも 1 人もいなければ、その州で工房を開いた時の見込みで比べる
             }
             Pop? merchant = r.MerchantPop;
             double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
@@ -523,8 +523,8 @@ public static class Meritocracy
     /// <summary>層の 1 人あたりの先月の稼ぎ（赤字は 0）。</summary>
     private static double EarnedPerHead(Pop t) => Math.Max(0, SettledEarned(t)) / Math.Max(Eps, t.Size);
 
-    /// <summary>国の職人 1 人の先月の稼ぎ（州の職人の人数で重み）。国に職人が 1 人もいなければ 0。</summary>
-    private static double ArtisanMeanEarned(World w)
+    /// <summary>国の職人 1 人の先月の稼ぎ（州の職人の人数で重み）。国に職人が 1 人もいなければ null（0 と読むと、職人のいない国に職人が二度と生まれない）。</summary>
+    private static double? ArtisanMeanEarned(World w)
     {
         double earned = 0, heads = 0;
         foreach (var r in w.Regions)
@@ -533,7 +533,7 @@ public static class Meritocracy
             var a = r.Pops[r.ArtisanPopIndex];
             earned += Math.Max(0, SettledEarned(a)); heads += a.Size;
         }
-        return heads > 0 ? earned / heads : 0;
+        return heads > 0 ? earned / heads : null;
     }
 
     /// <summary>工場労働者から職人への入り（四半期の人数）。中流の出（率×(1−x)×人数）の裏返し＝今の稼ぎの総額が点の稼ぎで養える人数 x×N へ、出と同じ率で寄る。
