@@ -102,6 +102,40 @@ public class OpeningConsciousnessTests
         Assert.True(distinct > worlds.Length / 2, $"国ごとに違う（{distinct}/{worlds.Length}）");
     }
 
+    /// <summary>(2304) 0 の 383 ①：開幕の置き（Politics.OpenConsciousness）は、四半期の末の締めと同じ文化の分断の表を作ってから思想の取り分を出す。
+    /// 助走なしの同じ種の双子の盤を 2 つ作る。A＝本物の開幕の置き。B＝A が置いた意識をそのまま写し、思想の取り分だけ（表を試験の中で作る／作らない）で出し直す。
+    /// 表を作る行を抜くと A は表なしの B と同じになり、表ありの B と食い違う（国民主義の取り分が、複数の国にまたがる文化の層だけ増える）。</summary>
+    [Fact]
+    public void 開幕の置きは文化の分断の表を作ってから思想の取り分を出す()
+    {
+        var nations = WorldData.Nations();
+        var a = new MultiNationSim(nations, 1789UL, _ => new NullAgent());
+        var withTable = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new NullAgent());
+        var noTable = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new NullAgent());
+        var wa = a.Nations.Select(n => n.World).ToList();
+        var wt = withTable.Nations.Select(n => n.World).ToList();
+        var wn = noTable.Nations.Select(n => n.World).ToList();
+        Assert.All(wa.Concat(wt).Concat(wn), w => Assert.True(w.PoliticsEnabled));
+        Politics.OpenConsciousness(wa);   // 本物の開幕の置き（1 回）
+        for (int i = 0; i < wa.Count; i++)   // 双子 B：A の意識を写す（同じ種の開幕の思想の取り分から始まる）
+            foreach (var (pa, (pt, pn)) in wa[i].AllPops().Zip(wt[i].AllPops().Zip(wn[i].AllPops())))
+            { pt.Consciousness = pa.Consciousness; pn.Consciousness = pa.Consciousness; }
+        Assert.True(Ideologies.BuildCultureSplit(wt));   // 試験の中で表を作る（表ありの出し直し）
+        foreach (var w in wt) Ideologies.UpdateShares(w);
+        Ideologies.ClearCultureSplit(wt);
+        foreach (var w in wn) Ideologies.UpdateShares(w);   // 表なし
+        int differ = 0, same = 0;
+        for (int i = 0; i < wa.Count; i++)
+            foreach (var (pa, (pt, pn)) in wa[i].AllPops().Zip(wt[i].AllPops().Zip(wn[i].AllPops())))
+            {
+                for (int k = 0; k < Ideologies.Count; k++) Assert.Equal(pt.IdeologyShares[k], pa.IdeologyShares[k], 12);   // 開幕の置き＝表ありの出し直し
+                bool split = false;
+                for (int k = 0; k < Ideologies.Count; k++) if (Math.Abs(pt.IdeologyShares[k] - pn.IdeologyShares[k]) > 1e-9) split = true;
+                if (split) differ++; else same++;
+            }
+        Assert.True(differ > 0 && same > 0, $"対照：表の有無で取り分が変わる層（{differ}）と変わらない層（{same}）の両方が居る（表が効かない盤では守りにならない）");
+    }
+
     [Fact]
     public void 政治の止まっている国の意識は置かない()
     {

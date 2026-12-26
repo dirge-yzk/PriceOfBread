@@ -12,7 +12,7 @@ public partial class GameViewModel
     private static int PageCode(Page? p) => p is null ? -1 : (int)p.Value;
     private static Page? PageOf(int code) => code < 0 ? null : (Page)code;
     private static uint ColorCode(IBrush b) => b is ISolidColorBrush s ? s.Color.ToUInt32() : 0xFF808080u;
-    private static IBrush BrushOf(uint code) => new SolidColorBrush(Color.FromUInt32(code));
+    private static IBrush BrushOf(uint code) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromUInt32(code));   // (2304) 読み込んだ筆も変わらない筆（読み込んだスレッドと保存するスレッドが違っても色を読める）
 
     /// <summary>今の画面の状態をセーブの追記ブロックへ写す。</summary>
     private UiSaveBlock CaptureUiBlock()

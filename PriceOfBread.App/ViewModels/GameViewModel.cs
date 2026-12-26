@@ -60,10 +60,11 @@ public partial class GameViewModel : ViewModelBase
     private bool _pfGold, _pfEpidemic;
     private int _pfDefault;   // B131：国債の不履行の回数（World.SovereignDefaultCount）＝印（HadSovereignDefault）は 1 度立つと戻らず、2 度目以降が年代記に出なかった
     private int _pfParty; private PowerRank _pfRank;
-    private static readonly IBrush NewsBlue = new SolidColorBrush(Color.Parse("#4A6A8C"));
-    private static readonly IBrush NewsGold = new SolidColorBrush(Color.Parse("#8A6A20"));
-    private static readonly IBrush NewsRed = new SolidColorBrush(Color.Parse("#A0432D"));
-    private static readonly IBrush NewsGreen = new SolidColorBrush(Color.Parse("#2E7D32"));
+    // (2304) 0 の 366：報せの色は変わらない筆＝別のスレッドが先に作っても、保存が色を読める（可変の SolidColorBrush は作ったスレッドしか読めない）
+    private static readonly IBrush NewsBlue = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#4A6A8C"));
+    private static readonly IBrush NewsGold = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#8A6A20"));
+    private static readonly IBrush NewsRed = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#A0432D"));
+    private static readonly IBrush NewsGreen = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse("#2E7D32"));
     private static readonly IBrush SelfRowHighlight = UiRes.Brush("AccentFaintBrush", Brushes.Orange);   // 自国行のハイライト（終局ランキング）
     // 報せの伝播：遠い国の事件は距離分だけ遅れて届く（配達待ちキュー）。電信の普及（年代）でラグは縮み、1870年に実質リアルタイム。
     private readonly List<PendingNews> _pending = new();

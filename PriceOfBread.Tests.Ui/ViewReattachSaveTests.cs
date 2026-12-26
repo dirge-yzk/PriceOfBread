@@ -208,12 +208,49 @@ public class ViewReattachSaveTests : IDisposable
         if (File.Exists(path)) File.Delete(path);                 // (2285) 先に消す＝この保存で書かれた事を、時計の秒に頼らず見る
         Call(vm, "SaveToSlot", 0);
         // SaveToSlot は失敗を知らせの行に書くだけで例外を出さない＝成否を見ずに読み込みへ進むと、保存の失敗が別の赤に化ける
-        Assert.DoesNotContain(Field<List<AlertRow>>(vm, "_allAlerts"), a => a.Text.Contains("セーブに失敗"));   // 知らせの文は日付が前に付く
+        var failed = Field<List<AlertRow>>(vm, "_allAlerts").FirstOrDefault(a => a.Text.Contains("セーブに失敗"));   // 知らせの文は日付が前に付く
+        Assert.True(failed is null, $"保存が失敗の知らせを出した（例外の文）：{failed?.Text}");   // (2304) 0 の 360 の①：赤の時に例外の文が見える
         Assert.True(File.Exists(path), $"保存したはずのスロットのファイルが無い：{path}");
         Assert.Contains(Field<List<AlertRow>>(vm, "_allAlerts"), a => a.Text.Contains("セーブした"));   // 成功の知らせが出ている（失敗の知らせの見落としでない事の裏）
         var loaded = GameViewModel.TryLoad(0, null, null);
         Assert.NotNull(loaded);
         return loaded!;
+    }
+
+    // ---- (2304) 0 の 366・0 の 360 の①：報せの筆を別のスレッドで作っても、保存が色を読める ----
+    [Fact]
+    public void NewsBrushes_ReadFromAnotherThread_SaveReadsColorTwice()
+    {
+        // 訳の読み（ソースの読み）：報せの筆は静的＝最初に GameViewModel を作ったスレッドの物。別のスレッドの保存が色を読むと、可変の筆は触れず保存が失敗する。
+        // 今の盤では、筆を作ったスレッドとは別の新しいスレッドで、保存が使う ColorCode を 4 色とも 2 回呼ぶ。
+        var colorCode = typeof(GameViewModel).GetMethod("ColorCode", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var want = new Dictionary<string, uint> { ["NewsBlue"] = 0xFF4A6A8Cu, ["NewsGold"] = 0xFF8A6A20u, ["NewsRed"] = 0xFFA0432Du, ["NewsGreen"] = 0xFF2E7D32u };
+        var got = new List<string>();
+        var th = new System.Threading.Thread(() =>
+        {
+            foreach (var (name, code) in want)
+            {
+                var brush = typeof(GameViewModel).GetField(name, BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null);
+                for (int k = 0; k < 2; k++)
+                {
+                    try { uint v = (uint)colorCode.Invoke(null, [brush!])!; if (v != code) got.Add($"{name} 色 {v:X8}"); }
+                    catch (TargetInvocationException e) { got.Add($"{name} {k + 1} 回目 {e.InnerException?.Message}"); }
+                }
+            }
+        });
+        th.Start(); th.Join();
+        Assert.True(got.Count == 0, string.Join(" / ", got));
+    }
+
+    [Fact]
+    public void NewsBrushes_AreImmutableBrushes()
+    {
+        // 報せの 4 色は変わらない筆（どのスレッドが作っても読める・書き換わらない）
+        foreach (var name in new[] { "NewsBlue", "NewsGold", "NewsRed", "NewsGreen" })
+        {
+            var v = typeof(GameViewModel).GetField(name, BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null);
+            Assert.IsAssignableFrom<Avalonia.Media.Immutable.ImmutableSolidColorBrush>(v);
+        }
     }
 
     // ---- (2285) 保存の成否の Assert ----
@@ -708,6 +745,51 @@ public class ViewReattachSaveTests : IDisposable
             Assert.False((bool)typeof(GameViewModel).GetProperty("AnyPopupOpen", NP)!.GetValue(nw2)!);
         }
         finally { vm.Shutdown(); nw?.Shutdown(); nw2?.Shutdown(); }
+    }
+
+    // ---- (2304) 0 の 355：内戦の始まりの行は、最初の回で今の内戦を基準に置くだけ（ロードと陣営の乗り換えの後に 2 本出ない） ----
+    private static int CivilWarStartLines(GameViewModel vm, params string[] rebelNames)
+        => Field<List<AnnalRow>>(vm, "_annals").Count(a => a.Text.Contains("で内戦が起き、") && rebelNames.Any(n => a.Text.Contains($"、{n}が立った")));
+
+    [Fact]
+    public void CivilWarStart_FirstPassIsBaselineOnly_NewWarGivesOneLine()
+    {
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null;
+        try
+        {
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });   // 付け直しの前から続いている内戦
+            vm.Shutdown();
+            nw = new GameViewModel(b.Sim, 0);
+            DetectEvents(nw); DetectEvents(nw); DetectEvents(nw);                              // 最初の回と、その後の回
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));                               // 今ある内戦は始まりの行を出さない
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = fr, CivilWarParent = me });          // 新しく始まった内戦
+            DetectEvents(nw);
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));                                   // 1 本だけ
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));
+            DetectEvents(nw);
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));                                   // 次の回では増えない
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); }
+    }
+
+    [Fact]
+    public void CivilWarStart_AfterLoad_NoStartLineForTheRunningWar()
+    {
+        string dir = TempDir();
+        GameViewModel? loaded = null;
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        try
+        {
+            DetectEvents(vm);
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            DetectEvents(vm);
+            Assert.Equal(1, CivilWarStartLines(vm, third.Name));                                // 前提：始まりの回は 1 本
+            loaded = SaveAndLoad(vm, dir);
+            DetectEvents(loaded); DetectEvents(loaded);
+            Assert.Equal(1, CivilWarStartLines(loaded, third.Name));                            // 年代記に載ったセーブ前の 1 本のまま＝ロードの直後に新しい行は 0 本（続いている内戦を新しい内戦と読まない）
+        }
+        finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
     }
 
     [Fact]

@@ -267,7 +267,7 @@ internal static class PlayFacts
         return $"宗主 {suz}　属国 {(deps.Count == 0 ? "なし" : string.Join(" ", deps))}";
     }
 
-    /// <summary>(2285) 海軍費の軸（<see cref="PolicyAxis.NavyUpkeep"/>）は施行の道（Government.Step の Move・StepLevel・MandateGate）に渡らず、一歩が政治資本も正統性も払わない（Politics.ConcedeNavyUpkeep も払わない）。内戦の講和と蜂起の決着（Politics.SettleRevolt が運動の側の勝ちで、目標の政体が今と同じ時だけ呼ぶ。違う時は政体の交代）で要求をのむ時（Politics.ConcedeToFaction）は、海軍費の一歩も一歩に数えて政治資本を払う（RevoltConcessionSpend × 一歩の数）。一歩の数が 0 でも最低 1 歩の代価は払う（Math.Max(1, steps)）。海軍費は段のある法ではなく連続の割合で、法のようには置けない軸。
+    /// <summary>(2285) 海軍費の軸（<see cref="PolicyAxis.NavyUpkeep"/>）は施行の道（Government.Step の Move・StepLevel・MandateGate）に渡らず、一歩が政治資本も正統性も払わない（Politics.ConcedeNavyUpkeep も払わない）。内戦の講和と蜂起の決着（Politics.SettleRevolt が運動の側の勝ちで、決着した運動が居て、目標の政体が今と同じ時だけ呼ぶ。違う時は政体の交代）で要求をのむ時（Politics.ConcedeToFaction）は、海軍費の一歩も一歩に数えて政治資本を払う（RevoltConcessionSpend × 一歩の数）。一歩の数が 0 でも最低 1 歩の代価は払う（Math.Max(1, steps)）。海軍費は段のある法ではなく連続の割合で、法のようには置けない軸。
     /// 照会（<see cref="Government.StepInfo"/>）は段の法の門のまま代価を返すので、報告の文ではこの軸の時だけ代価を外す＝可能で額 0。賛成不足・前提の理由は残す。陸と海を合わせた軍事費（Coercion）と他の軸は変えない。</summary>
     internal static Government.StepQuote WithoutUnpaidCost(Government.StepQuote q, PolicyAxis ax)
         => ax == PolicyAxis.NavyUpkeep && (q.Ok || q.Reason == Government.ReasonNoCapitalStock || q.Reason == Government.ReasonNoLegitimacy)
