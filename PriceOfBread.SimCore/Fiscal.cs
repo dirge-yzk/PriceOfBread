@@ -56,6 +56,7 @@ public static class Fiscal
             if (luxTaken is not null) luxTaken[pi] += tax + tithe;
         }
         if (luxTaken is not null) Instruments.LuxTax(w, luxTaken);
+        Instruments.LandTax(w, taxPayers, taxClaim);   // 計器 invade_s：取った国の無い土地から実際に入る税（計器が閉じていれば入口で返る）
         revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);
         w.LastTaxIncomePerMonth = new MoneyPerMonth(paidInc); w.LastTaxProgressivePerMonth = new MoneyPerMonth(paidProg);
         w.LastTaxPollPerMonth = new MoneyPerMonth(paidPoll); w.LastTaxLandPerMonth = new MoneyPerMonth(paidLand);
