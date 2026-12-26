@@ -265,6 +265,7 @@ public partial class GameViewModel : ViewModelBase
         if (!continued) SnapshotTurningPoints();   // 同じ国の付け直しは前の画面の基準のまま（直後の DetectEvents が比べて取り直す）。転機通知の基準値（開始/ロード時点の状態＝直後に誤発火しない）＝DetectEvents の基準更新と同じ1本（2026-09-11 #20・旧は治安と条約港が抜けていた＝治安<50%で開始/ロードすると誤発火）
         if (!reattached) _diploLogSeen = _sim.Diplomacy.Log.Count;   // 既存の外交ログは既読（ロード直後に過去ログが再配達されない）。付け直しは前の画面の続きから＝まだ配っていない行を最初の Refresh が配る
         BuildLaws();   // 法律タブの段階ボタン行（1934拡張E8・新規/ロード共通）
+        if (_player.Diplomacy is { } dipCw0) _prevCivilWarKeys ??= CivilWarKeysOf(dipCw0);   // (2309) 内戦の基準は構築の時点の盤＝最初の DetectEvents の回に始まった内戦も新しい内戦と読む。引き継ぎが渡した値（_prevCivilWarKeys が null でない）には触れない
 
         _timerStopped = false;
         _timer = new System.Threading.Timer(_ =>

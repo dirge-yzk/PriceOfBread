@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1090) 線 c104cp：段 B1（POP の好みの影の計器 poppref_s・純関数 PopPreference）の番人。事前登録 measurements/m1090_20261113_prereg_cp.txt。
+/// (1090) 線 c104cp：段 B1（POP の好みの純関数 PopPreference）の番人。好みの影の計器 poppref_s の書き手は (1540) で消えた（今は InstrumentsTg の Wants に名が残るだけ・(2309) 字だけ）。事前登録 measurements/m1090_20261113_prereg_cp.txt。
 /// 期待値は紙の式から作る。Q1 π の紙の値（ブロックの 0／1 でない連続値）／Q2 PolicyPreferences の BurdenScale・土地税の閾値の写しの一致（Pref を呼んで逆算）。Q3 以降（空間の投票・表と議席の和・切れている時の件数）は (2300) で試験が消えた＝今は Q1 と Q2 だけ。
 /// 突然変異（使い捨ての木）：M4 π をブロックの 0／1 に戻す→Q1 が赤。
 /// </summary>

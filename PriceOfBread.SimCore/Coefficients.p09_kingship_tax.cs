@@ -4,9 +4,6 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class Coefficients
 {
-    // === スカフォールド ===
-
-    // === 政治資本 ===
     // ==== 税・支出・軍事費の段 ====
     public double MandateWeight = 0.3;          // 在庫 b の目盛り（上の注記）＝b=これ×MandateSpendRate×(正統性+支持)
     public double MandateSpendRate = 0.5;       // 押し切った一歩（純支持<0）の政治資本消費＝|純支持|×これを MandateSpent へ累積

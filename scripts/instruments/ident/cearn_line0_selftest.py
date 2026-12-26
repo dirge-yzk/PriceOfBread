@@ -1,14 +1,15 @@
 # (2299) c358trz：ident_check.py の cearn_s・cpop_s の突き合わせが、行番号 0 の経路（Estate.cs:0＝呼び手が行を渡さない口）を写さず同じ字で比べる事の自己試験。小さな表を台本の中で作る。期待値はここに直書き。
 #   python -X utf8 -I cearn_line0_selftest.py [--mutant N]   ＝ 0 で緑・1 で赤。--mutant N は ident_check.py の写しに突然変異 N を入れて走らせる（赤になるのが正）
 #   基準の木 f80b48417・腕の木 1ecf69a2d（(2296) の腕 Z の組）を git から読む（無ければ飛ばして〈飛ばした〉と出す）。
-#   実物（D:/PoB_work/keep_2296/base_ins の cearn_s6・cearn_s7）が在れば、同じ種は一致・違う種は不一致を確かめる（読むだけ）。
+#   実物（既定は今の基線 D:/PoB_work/keep_2306/base_ins の cearn_s6・cearn_s7・--real <フォルダ> で替える）が在れば、同じ種は一致・違う種は不一致を確かめる（読むだけ）。
+#   (2309) 飛ばした確かめ（木・旧の道具・実物の表が取れない）は印字し、緑でも終了 3 を返す（終了 0＝全て確かめた）。--real で名指した場所に表が無い時も終了 3。
 import os, sys, subprocess, tempfile, importlib.util, csv, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'ident_check.py')
 OLD_COMMIT = '277de08a9ec2f974381feae77ba7df3554088d03'   # 着手前の道具
 BASE, ARM = 'f80b48417', '1ecf69a2d'
-REAL = 'D:/PoB_work/keep_2296/base_ins'
+REAL = 'D:/PoB_work/keep_2306/base_ins'   # (2309) 今の基線（基線が替わったら --real で渡す）
 
 MUTANTS = {
     1: ("    if ln == 0:   # (2299)", "    if False:   # (2299)"),   # 0 の枝を外す→緑の盤が赤
@@ -61,6 +62,9 @@ def main():
 
 def run(tmps):
     mut = None
+    skipped = []   # (2309) 飛ばした確かめ（1 本でもあれば終了 0 を返さない）
+    real = REAL
+    if '--real' in sys.argv: real = sys.argv[sys.argv.index('--real') + 1]
     src = SRC
     if '--mutant' in sys.argv:
         mut = int(sys.argv[sys.argv.index('--mutant') + 1])
@@ -118,7 +122,7 @@ def run(tmps):
             same('旧の道具で緑の盤は不一致', GREEN_BASE, GREEN_ARM, False, mod=ico)
             setup(ic)
         except Exception as e:
-            print('旧の道具が git から取れないので飛ばした', type(e).__name__)
+            print('旧の道具が git から取れないので飛ばした', type(e).__name__); skipped.append('旧の道具（' + OLD_COMMIT[:9] + '）')
     # 赤のまま
     same('①0 の区分が 1 字違う', GREEN_BASE, [row(0, A1, 'Estate.cs:0:carryIn:P', A2), GREEN_ARM[1]], False)
     same('②0 でない経路が消した行を指す（基準も腕も同じ字）', [row(0, B3, Z, B2)], [row(0, B3, Z, A2)], False)
@@ -139,7 +143,7 @@ def run(tmps):
     masked('masked⑧ 腕に行が足りない盤は不一致', [row(0, B3, B1, B2), row(1, B3, B1, B2)], [row(0, L, A1, A2)], False, old=ico)
     masked('masked緑（旧と同じ答え）', [row(0, B3, B1, B2)], [row(0, L, A1, A2)], True, old=ico)
     # 実物（読むだけ）：同じ種は一致・違う種は不一致。腕の表は基準の表の経路を行の対応で写して作る（0 の経路は同じ字）
-    s6, s7 = f'{REAL}/cearn_s6.tsv', f'{REAL}/cearn_s7.tsv'
+    s6, s7 = f'{real}/cearn_s6.tsv', f'{real}/cearn_s7.tsv'
     if os.path.exists(s6) and os.path.exists(s7):
         setup(ic)
         arm6 = os.path.join(d, 'real_arm6.tsv'); n0 = [0]
@@ -158,10 +162,13 @@ def run(tmps):
         if not ok6: bad.append(f'実物：同じ種 s6 が不一致（0 の経路 {n0[0]} 欄）')
         if ok67: bad.append('実物：違う種 s7 対 s6 が一致')
     else:
-        print('実物の表が無いので飛ばした')
+        print(f'実物の表が無いので飛ばした：{real}'); skipped.append('実物の表（' + real + '）')
     print(f'ケース {nc[0]} 本・赤 {len(bad)}' + (f'（突然変異 {mut}）' if mut else ''))
     for x in bad[:8]: print('  ✗ ' + x[:600])
-    return 1 if bad else 0
+    if bad: return 1
+    if skipped and mut is None:
+        print('飛ばした確かめ：' + '・'.join(skipped) + '＝確かめていない（終了 3）'); return 3
+    return 0
 
 
 if __name__ == '__main__':

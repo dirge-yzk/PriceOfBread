@@ -253,6 +253,27 @@ public class ViewReattachSaveTests : IDisposable
         }
     }
 
+    [Fact]
+    public void AlertRowBrush_IsImmutable_AndSavesTwiceFromAnotherThread()
+    {
+        // (2309) 報せの行の筆（色の字から作る）も変わらない筆＝作ったスレッドと別のスレッドが 2 回保存しても読める・色は元の値のまま。不正な色の字は中立グレー
+        var colorCode = typeof(GameViewModel).GetMethod("ColorCode", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var rows = new[] { (Row: new AlertRow(null, "a", "#4A6A8C"), Want: 0xFF4A6A8Cu), (Row: new AlertRow(null, "b", "不正"), Want: 0xFF808080u) };
+        foreach (var (row, _) in rows) Assert.IsAssignableFrom<Avalonia.Media.Immutable.ImmutableSolidColorBrush>(row.Color);
+        var got = new List<string>();
+        var th = new System.Threading.Thread(() =>
+        {
+            foreach (var (row, want) in rows)
+                for (int k = 0; k < 2; k++)
+                {
+                    try { uint v = (uint)colorCode.Invoke(null, [row.Color])!; if (v != want) got.Add($"{row.Text} 色 {v:X8}"); }
+                    catch (TargetInvocationException e) { got.Add($"{row.Text} {k + 1} 回目 {e.InnerException?.Message}"); }
+                }
+        });
+        th.Start(); th.Join();
+        Assert.True(got.Count == 0, string.Join(" / ", got));
+    }
+
     // ---- (2285) 保存の成否の Assert ----
     [Fact]
     public void SaveAndLoad_書けない保存先なら保存の失敗で赤になる()
@@ -790,6 +811,51 @@ public class ViewReattachSaveTests : IDisposable
             Assert.Equal(1, CivilWarStartLines(loaded, third.Name));                            // 年代記に載ったセーブ前の 1 本のまま＝ロードの直後に新しい行は 0 本（続いている内戦を新しい内戦と読まない）
         }
         finally { SaveDirField.SetValue(null, null); vm.Shutdown(); loaded?.Shutdown(); System.IO.Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void CivilWarStart_WarBeginningInTheFirstQuarter_GivesOneLine_AfterBuildAndAfterSwitch()
+    {
+        // (2309) 基準は構築の時点の盤。構築より前から続く内戦は 0 本・構築の後から最初の回までに始まった内戦は 1 本・次の回で増えない（付け直しの後も同じ）
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null, sw = null;
+        try
+        {
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });   // 構築の前から続く内戦
+            vm.Shutdown();
+            nw = new GameViewModel(b.Sim, 0);
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = fr, CivilWarParent = me });       // 構築の後・最初の DetectEvents の前に始まった内戦
+            DetectEvents(nw); DetectEvents(nw);                                               // 最初の回（転機の基準だけ置いて戻る）と次の回
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));
+            DetectEvents(nw);
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));
+            // 別の国へ付け直した後（引き継ぎが基準を渡さない）も同じ
+            b.Sim.Diplomacy.Wars.RemoveAll(x => x.B == fr);
+            sw = new GameViewModel(b.Sim, 1, null, null, nw);
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = fr, CivilWarParent = me });
+            DetectEvents(sw); DetectEvents(sw);
+            Assert.Equal(1, CivilWarStartLines(sw, fr.Name) - CivilWarStartLines(nw, fr.Name));   // 引き継いだ年代記の 1 本の上に新しい 1 本
+            Assert.Equal(0, CivilWarStartLines(sw, third.Name));
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); sw?.Shutdown(); }
+    }
+
+    [Fact]
+    public void CivilWarStart_SameNationReattach_KeepsTheCarriedBase()
+    {
+        // 同じ国の付け直し：引き継いだ前回値は上書きしない＝付け直しの四半期に始まった内戦は 1 本出る
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null;
+        try
+        {
+            DetectEvents(vm);                                                                  // 基準（内戦なし）
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);                                  // 同じ国＝引き継ぎが前回値を渡し、構築子が検出を回す
+            Assert.Equal(1, CivilWarStartLines(nw, third.Name));
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); }
     }
 
     [Fact]
