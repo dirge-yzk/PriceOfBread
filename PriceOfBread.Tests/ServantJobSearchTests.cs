@@ -60,6 +60,30 @@ public class ServantJobSearchTests
     }
 
     [Fact]
+    public void T6_自分より低い職へは移らない()
+    {
+        // 工場労働者 0.99 は農民 1.1 のすぐ近く＝最低線が無ければ出る人の 3 割が落ちて行く
+        var b = Board(1.0, 1.1, 0, 0.99); double k0 = b.K.Size, f0 = b.F.Size, s0 = b.S.Size, d = Out(b);
+        Assert.True(Math.Abs(d - Rate * (1 - 1 / 1.1)) <= 1e-9 && Math.Abs(b.F.Size - f0 - d * s0) <= 1e-6 * d * s0, $"出 {d:R}・農民へ {(b.F.Size - f0) / s0:R}");
+        Assert.True(Math.Abs(b.K.Size - k0) <= 1e-6 * d * s0, $"自分より低い工場労働者へ {(b.K.Size - k0) / s0:R}");
+    }
+
+    [Fact]
+    public void T7_兵の席は比べに入れず行き先には入る()
+    {
+        static (double Out, double ToSoldier) Run(double farm)
+        {
+            var b = Board(1.0, farm, 0, 0.1); var a = b.R.Pops[b.R.SoldierPopIndex];
+            Pop.Blend(a, b.F, a.Size * 0.5); Set(b.F, farm, 0); Set(a, 3.0, 0);   // 兵の席を空ける
+            double a0 = a.Size, s0 = b.S.Size, d = Out(b); return (d, (a.Size - a0) / s0);
+        }
+        var low = Run(0.9999); var high = Run(1.2);
+        Assert.True(high.ToSoldier > 0, "前提：空いた兵の席が在り、出た人が入れる");
+        Assert.True(Math.Abs(high.Out - Rate * (1 - 1 / 1.2)) <= 1e-9, $"出 {high.Out:R} を兵の席の額で決めている");
+        Assert.True(Math.Abs(low.Out) <= 1e-12, $"兵の席だけが良い時に出た {low.Out:R}");
+    }
+
+    [Fact]
     public void T5_人数とお金と借りの和は動かない()
     {
         var b = Board(0.2, 0.5, 1.5, 0.1); double n = b.R.Pops.Sum(p => p.Size), m = b.R.Pops.Sum(p => p.Savings.Value), e = b.R.Pops.Sum(p => p.Debt.Value);
