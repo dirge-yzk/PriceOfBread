@@ -1,0 +1,6 @@
+# (2322) c363nb 前半の試験の記録（全試験は後半）
+1 回目（木は実装の直後・未コミット）：NewMapCarryOverTests・PolicyPoliticsTests＝115 本・赤 2（事前登録の追記 1）
+2 回目（木 8d8dc9781）：上の 2 クラスと、取り直しの 3 クラス（WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests）＝189 本・成功 189
+取り直した写し：0 行（予言どおり）
+足した試験：17 件（NewMapCarryOverTests 8・PolicyPoliticsTests 9）＝腕 Z の --tests-delta へ渡す分
+突然変異（木 8d8dc9781・m0〜m13）：対照は緑・m1〜m13 は全て赤。m4 と m7 は予言の G2 に加えて G2b も赤（下の追記 2）
