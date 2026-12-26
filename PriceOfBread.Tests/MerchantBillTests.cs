@@ -176,6 +176,24 @@ public class MerchantBillTests
         for (int i = 0; i < 3; i++) { Is(1, at[i].MerchantPop!.Savings.Value / Food(i), $"{at[i].Name}：残した貯蓄÷自分の州の食の代金"); Is(81, at[i].MerchantPop!.Debt.Value / Food(i), $"{at[i].Name}：残った借り"); }
     }
 
+    /// <summary>計器 mbill_s は、本体が決めた荷の枠を受け取る：貯蓄 62・借り 60・食 3＝貯蓄は借りに足りたが 1 を返し残し、枠は 60。欲しい荷 100 なら枠いっぱい、5 なら枠の内。突然変異：枠を渡さない→赤。</summary>
+    [Theory]
+    [InlineData(100, true)]
+    [InlineData(5, false)]
+    public void F5_計器は枠いっぱいまで買った商人だけを数える(double want, bool full)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_mbill_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("mbill_s");
+        try
+        {
+            var b = new Board().Shelf(3); b.Set(62, 60); string[] head = Instruments.MbillHeaderText.Split('\t')[4..];
+            Instruments.MbillHead(b.BuyerWorld, b.Buyer); b.Clear(want); Instruments.MbillHead(b.BuyerWorld, b.Buyer);
+            var v = Instruments.MbillGet(b.Buyer)!; double k = b.Mer.Size;
+            Is(k, v[Array.IndexOf(head, "payableK")], "貯蓄は借りに足りた商人"); Is(full ? k : 0, v[Array.IndexOf(head, "payableFullK")], "枠いっぱいまで買った商人"); Is(0, v[Array.IndexOf(head, "shortFullK")], "貯蓄が借りに足りない側");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
     /// <summary>36 か月・元手 5・食の必要 3＝食の代金 3（紙の台本 D:/PoB_work/spare_1205/root1226_merchhunger_work/impl/paper_food.py）。食の分まで返す形（棚が空の盤の数）は、大損の盤 0.838・荷 390、赤字の盤 0.051・荷 66.9。
     /// 2 行目は形の限界を数で固定する：稼ぎが食の代金に届かない商人は、足りない分を荷の借りで持ち越し続け、借りが積む（終わらせる仕組みは無い）。</summary>
     [Theory]
