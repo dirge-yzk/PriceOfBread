@@ -1719,49 +1719,54 @@ public sealed class Diplomacy
         if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
-    /// <summary>(2302) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税と専売の満額（どちらも土地の届きを掛ける前）・住民 1,000 人あたりの行政の代金（距離を掛ける前）・船の負担 1 あたりの船の代金。</summary>
-    internal readonly record struct LandRates(double TaxPerK, double MonopolyPerK, double AdminPerK, double ShipPerBurden);
+    /// <summary>(2302) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・農民 1,000 人あたりの専売の取り・住民 1,000 人あたりの行政の払い（距離を掛ける前）・船の負担 1 あたりの船の代金・手本の州の行政の充足。</summary>
+    internal readonly record struct LandRates(double TaxPerK, double MonopolyPerK, double AdminPerK, double ShipPerBurden, double Fill);
 
     /// <summary>(2302) 国の無い土地を取った後に毎月増える税・専売と、毎月増える行政・補給の船の費用の見込み（自国の通貨・月）。</summary>
     internal readonly record struct LandGain(double Tax, double Monopoly, double Admin, double Ship) { internal double Net => Tax + Monopoly - Admin - Ship; }
 
     /// <summary>(2302) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
-    /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を農民で平均・専売＝国の専売の取り（州の届き＝<see cref="EconomyStep.BuyerWedge"/> の漏れで割り戻した満額）÷全ての層の払い×農民の払い・行政＝必要量 AdminNeedPerPop×人口で重みを付けた行政の値段・
+    /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均。
+    /// 専売・行政・充足は手本の州＝自国が今持つ植民地の州（<see cref="RegionTier.Colonial"/>）の実の値で読む。植民地を 1 つも持たない国は本国の全ての州。
+    /// 専売＝農民が先月に実際に買った量（<see cref="Market.PopBought"/>）×値段×専売の楔（<see cref="EconomyStep.BuyerWedge"/>＝その州の届きの後）を農民で割る＝上の層の嗜好品の買いを農民の買いに混ぜない。
+    /// 行政＝実際に買えた量（必要量 AdminNeedPerPop×人口×充足）×州の行政の値段を人口で割る＝役人が居ない分は払わない。
     /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税と専売は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
-        double farmers = 0, tax = 0, monopoly = 0, people = 0, adminCost = 0; MoneyPerMonth farmPaid = default, paid = default;
-        var probe = new Region { StateMonopolyMargins = [1.0] };   // 率 1 の専売＝BuyerWedge が返す値がそのまま専売の届き
+        bool colonies = w.Regions.Exists(r => r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
+        double farmers = 0, tax = 0, modelFarmers = 0, monopoly = 0, people = 0, bought = 0, adminPaid = 0;
         foreach (var r in w.Regions)
         {
-            double pop = 0;
+            double pop = 0, rf = 0;
             foreach (var p in r.Pops)
             {
-                pop += p.Size; paid += p.PaidPerMonth;
+                pop += p.Size;
                 if (p.ClassId != PopClass.Peasant || !(p.Size > 0)) continue;
-                farmers += p.Size; farmPaid += p.PaidPerMonth;
+                rf += p.Size;
                 tax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
             }
-            probe.AdminFill = r.AdminFill; double reach = EconomyStep.BuyerWedge(probe, c, 0, true).stateMonop;
-            if (reach > 0) monopoly -= r.StateSpent[(int)TreasuryCat.StateMonopoly] / reach;   // 専売は国庫の支出の台帳に負で積まれる
-            people += pop; adminCost += pop * r.Markets[Catalog.AdminId].Price;
+            farmers += rf;
+            if (colonies && r.Tier != RegionTier.Colonial) continue;
+            modelFarmers += rf; people += pop; bought += pop * r.AdminFill; adminPaid += pop * r.AdminFill * r.Markets[Catalog.AdminId].Price;
+            foreach (var g in r.Goods)
+                if (r.Markets[g.Id].PopBought is { } pb && pb.Length > PopClass.Peasant) monopoly += pb[PopClass.Peasant] * r.Markets[g.Id].Price * EconomyStep.BuyerWedge(r, c, g.Id, true).stateMonop;
         }
         double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
         foreach (int g in c.ShipGoodIds)
             refPerCap += g == c.ShipTier2GoodId ? steam * Catalog.RefPrices[g] / (c.TransportCapPerUnit * c.ShipTier2CapMult) : (1.0 - steam) * Catalog.RefPrices[g] / c.TransportCapPerUnit;
-        return new(farmers > 0 ? tax / farmers : 0, farmers > 0 && paid > default(MoneyPerMonth) ? monopoly * (farmPaid / paid) / farmers : 0,
-                   people > 0 ? c.AdminNeedPerPop * (adminCost / people) : 0, w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay * refPerCap * w.CostPriceLevel);
+        return new(farmers > 0 ? tax / farmers : 0, modelFarmers > 0 ? monopoly / modelFarmers : 0,
+                   people > 0 ? c.AdminNeedPerPop * (adminPaid / people) : 0, w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay * refPerCap * w.CostPriceLevel, people > 0 ? bought / people : 0);
     }
 
-    /// <summary>(2302) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税と専売の届きと距離の倍率は、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>
+    /// <summary>(2302) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税の届き（places.json の統治の区分）と行政の距離の倍率は今ある式へ渡して読み、行政の充足は手本の州の値（<see cref="LandRates.Fill"/>）＝税・専売・行政を同じ育ち具合で比べる。</summary>
     internal static LandGain LandGainOf(World w, Power target, Coefficients c, LandRates rates)
     {
         double tax = 0, monopoly = 0, admin = 0, burden = 0;
         foreach (var col in target.ColonyList)
         {
-            var land = new Region { Name = col.Name, Rule = Places.RuleOf(col.Name) ?? [0.0, 1.0, 0.0, 0.0], AdminFill = 0, StateMonopolyMargins = [1.0] };
+            var land = new Region { Name = col.Name, Rule = Places.RuleOf(col.Name) ?? [0.0, 1.0, 0.0, 0.0], AdminFill = rates.Fill };
             tax += col.PopSize * rates.TaxPerK * Politics.RuleDelivery(land, c);
-            monopoly += col.PopSize * rates.MonopolyPerK * EconomyStep.BuyerWedge(land, c, 0, true).stateMonop;
+            monopoly += col.PopSize * rates.MonopolyPerK;
             admin += col.PopSize * rates.AdminPerK * Fiscal.AdminDistanceMul(w, land);
             burden += Colonial.ShipBurdenOf(w, c, col.Name, col.PopSize);
         }

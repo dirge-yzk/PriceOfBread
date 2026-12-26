@@ -8,8 +8,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2302) c359el AI の国は、国の無い土地を、増える税と専売が行政と補給の船の費用を上回る時だけ取る。事前登録 measurements/m2302_20261226_prereg_el.txt の試験 ①〜⑩。
-/// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・払いは農民 400 と労働者 200・行政の充足 0.5（専売の届き 1−0.6×0.5＝0.7）・専売の取り 210（満額 300）・行政の値段 2・船の容量 4,500 と負担 0.5（塞がっていない船腹 3,000）・帆船の参照の値段×物価水準＝10（市場の値段は 25＝読まれない事を見る）。
-/// 手の数：税 0.1／千人・専売 300÷600×0.5×充足 0 の届き 0.4＝0.1／千人・行政 0.04×2＝0.08／千人・船 3,000×0.02×10÷30＝20／負担 1。土地の届きは 0.7×(0.1＋0.5)＝0.42（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
+/// 見込みは手本の州（今持つ植民地・無ければ本国）の実の値で読む（版 3）：専売＝農民が実際に買った分、行政＝実際に買えた分、充足は 3 つとも手本の値。
+/// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・行政の充足 0.5・酒の専売 0.3（届き 1−0.6×0.5＝0.7 で 0.21）を農民が 80÷0.21 の額だけ買い、労働者も同じ額を買う（読まれない事を見る）・行政の値段 4・船の容量 4,500 と負担 0.5（塞がっていない船腹 3,000）・帆船の参照の値段×物価水準＝10（市場の値段は 25＝読まれない事を見る）。
+/// 手の数：税 0.1／千人・専売 80÷800＝0.1／千人・行政 0.04×0.5×4＝0.08／千人・船 3,000×0.02×10÷30＝20／負担 1。土地の届きは 0.1×(0.7＋0.3×0.5)＋0.5×0.7＝0.435（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
 [Collection("Instruments")]   // ⑩ が計器の静的な状態を使う
 public class EmptyLandGainTests
 {
@@ -47,9 +48,12 @@ public class EmptyLandGainTests
         }
         c.TaxConsentWeight = 0; c.PrivilegeTaxDiscount = new Share(0.3); c.DistanceWarDecay = 1.0;
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0;
-        Array.Clear(r.StateSpent); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -210; r.AdminFill = 0.5; c.StateMonopolyLeakMax = 0.6;
+        Array.Clear(r.StateSpent); r.AdminFill = 0.5; c.StateMonopolyLeakMax = 0.6; c.StateMonopolyMargin = 0.3;
+        Array.Clear(w.StateMonopolyMargins); Assert.True(w.SetStateMonopolyOn(Catalog.LiquorId, true)); r.StateMonopolyMargins = w.StateMonopolyMargins;
+        foreach (var m in r.Markets) m.PopBought = null;
+        r.Markets[Catalog.LiquorId].Price = 5; Drink(r, 80 / 0.21 / 5, 80 / 0.21 / 5);
         r.LastTradePotential = 777; w.ShipCapacity = 4500; w.ColonialShipBurden = 0.5; w.CostPriceLevel = 10.0 / Catalog.RefPrices[Catalog.SailingShipId]; w.ShipSteamShare = new Share(0.0); w.FiscalFundingRatio = new Share(1.0);
-        r.Markets[Catalog.AdminId].Price = 2.0;
+        r.Markets[Catalog.AdminId].Price = 4.0;
         foreach (var g in Catalog.Goods) if (g.Nutrition > 0 && !g.NonTradeable) { r.Markets[g.Id].Stock = 1e6; r.Markets[g.Id].Price = 1e-3; }
         r.Markets[Catalog.QuinineId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Price = 25.0; r.Markets[Catalog.SteamshipId].Stock = 0;
         Assert.Equal(0.0, Discovery.GoodGate(r, Catalog.SteamshipId));   // 前提：汽船は未発見＝帆船だけ
@@ -58,6 +62,8 @@ public class EmptyLandGainTests
         return (sim, w, me);
     }
 
+    /// <summary>先月に農民と労働者が買った酒の量を置く。</summary>
+    private static void Drink(Region r, double farmers, double workers) { var b = new double[(int)PopClass.Worker + 1]; b[PopClass.Peasant] = farmers; b[PopClass.Worker] = workers; r.Markets[Catalog.LiquorId].PopBought = b; }
     private static void Move(World w, string at) { var (lat, lon) = Places.Coord(at); w.Latitude = lat; w.Longitude = lon; }
     private static double GreatCircle(World w, string to) { var (lat, lon) = Places.Coord(to); return Geo.DistanceKm(w.Latitude, w.Longitude, lat, lon); }
     private static double Sea(World w, string to) { var (lat, lon) = Places.Coord(to); return Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, w.Diplomacy!.ChokeOpenFor(Diplomacy.SuezId, w.SelfPower), w.Diplomacy.ChokeOpenFor(Diplomacy.PanamaId, w.SelfPower)); }
@@ -77,7 +83,7 @@ public class EmptyLandGainTests
         var g = Gain(w, t);
         double km = GreatCircle(w, "アクモラ"), sea = Sea(w, "アクモラ");
         Assert.True(takes ? km < 1 : km > 10_000, $"前提が崩れた：大圏 {km} km");
-        Near(800 * 0.1 * 0.42, g.Tax); Near(800 * 0.1, g.Monopoly);
+        Near(800 * 0.1 * 0.435, g.Tax); Near(800 * 0.1, g.Monopoly);
         Near(800 * 0.08 * (1 + km / 10_000), g.Admin); Near(0.12 * sea / 10_000 * 800 / Unit * 20, g.Ship);
         Near(g.Tax + g.Monopoly - g.Admin - g.Ship, g.Net);
         AiStep(w);
@@ -119,15 +125,48 @@ public class EmptyLandGainTests
     }
 
     [Theory]
-    [InlineData(0.0, 0.4)]
-    [InlineData(0.5, 0.7)]
-    [InlineData(1.0, 1.0)]
-    public void 専売の見込みは本国の届きに依らず土地の充足0の届きで読む(double fill, double reach)
+    [InlineData(0.0, 0.42, 0.4)]
+    [InlineData(0.5, 0.435, 0.7)]
+    [InlineData(1.0, 0.45, 1.0)]
+    public void 税と専売と行政は同じ手本の充足で読む(double fill, double delivery, double reach)
     {
         var (sim, w, _) = Board("アクモラ");
         var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
-        w.Region.AdminFill = fill; w.Region.StateSpent[(int)TreasuryCat.StateMonopoly] = -300 * reach;   // 満額 300 は同じ・届いた分だけが違う
-        Near(800 * 0.25 * 0.4, Gain(w, t).Monopoly);
+        w.Region.AdminFill = fill;
+        var g = Gain(w, t);
+        Near(800 * 0.1 * delivery, g.Tax); Near(800 * 0.1 * reach / 0.7, g.Monopoly);
+        if (fill > 0) Near(800 * 0.04 * fill * 4, g.Admin); else Assert.Equal(0.0, g.Admin);   // 役人が居ない分は払わない
+    }
+
+    [Fact]
+    public void 専売の見込みは農民の買いだけで読む()
+    {
+        var (sim, w, _) = Board("アクモラ"); var r = w.Region;
+        var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
+        double q = r.Markets[Catalog.LiquorId].PopBought![PopClass.Peasant];
+        foreach (double workers in new[] { 0.0, 10 * q })   // 上の層と町の層がどれだけ買っても同じ
+        {
+            Drink(r, q, workers); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -0.21 * 5 * (q + workers);
+            r.Pops.First(p => p.ClassId == PopClass.Worker).PaidPerMonth = new MoneyPerMonth(200 + 5 * workers);
+            Near(80, Gain(w, t).Monopoly);
+        }
+        Drink(r, 0, 10 * q); Assert.Equal(0.0, Gain(w, t).Monopoly);   // 農民が買わない国は 0
+        Assert.False(Gain(w, t).Net > 0); AiStep(w); Assert.False(Owns(w, "アクモラ"), "専売の無い損の土地を取った");
+    }
+
+    [Fact]
+    public void 植民地を持つ国は植民地の実の専売と行政を手本にする()
+    {
+        var (sim, w, me) = Board("アクモラ"); var d = sim.Diplomacy;
+        var t = Empty(d, "カザフ草原", 0.5, Land("アクモラ", 800));
+        var home = Gain(w, t);
+        Assert.True(w.Invade(Empty(d, "一つ目", 0.0, Land("マレー", 400))));
+        var col = w.Regions.Single(r => r.Name == "マレー");
+        col.StateMonopolyMargins = w.StateMonopolyMargins; col.AdminFill = 0.1; col.Markets[Catalog.AdminId].Price = 10; col.Markets[Catalog.LiquorId].Price = 5;
+        Drink(col, 4, 0);   // 400 千人の農民が 20 の額を買う：専売 20×0.3×(1−0.6×0.9)＝2.76
+        var g = Gain(w, t);
+        Near(800 * 2.76 / 400, g.Monopoly); Near(800 * 0.04 * 0.1 * 10, g.Admin);
+        Near(home.Tax / 0.435 * 0.423 * 800 / 1200, g.Tax);   // 満額は自国の全ての農民で割る（新しい 400 千人はまだ稼ぎが 0）
     }
 
     [Fact]
@@ -192,7 +231,7 @@ public class EmptyLandGainTests
         var all = Gain(w, Empty(d, "スーダン", 0.5, lands));
         var one = lands.Select((l, i) => Gain(w, Empty(d, "一つ" + i, 0.5, l))).ToArray();
         Near(one.Sum(g => g.Tax), all.Tax); Near(one.Sum(g => g.Monopoly), all.Monopoly); Near(one.Sum(g => g.Admin), all.Admin); Near(one.Sum(g => g.Ship), all.Ship);
-        Near(900 * 0.1 * 0.42, all.Tax); Near(900 * 0.1, all.Monopoly);
+        Near(900 * 0.1 * 0.435, all.Tax); Near(900 * 0.1, all.Monopoly);
         Near(lands.Sum(l => l.PopSize * 0.08 * (1 + GreatCircle(w, l.Name) / 10_000)), all.Admin);
         Near(lands.Sum(l => 0.12 * Sea(w, l.Name) / 10_000 * l.PopSize / Unit * 20), all.Ship);
     }
@@ -213,34 +252,35 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 取った直後の州の届きと行政の倍率は見込みと同じ()
+    public void 手本の充足まで育った州の届きと行政の倍率は見込みと同じ()
     {
         var (sim, w, _) = Board("バンダアチェ");
         var t = Empty(sim.Diplomacy, "二つの土地", 0.5, Land("マレー", 550), Land("アクモラ", 800));
         var g = Gain(w, t);
         Assert.True(w.Invade(t));
         var a = w.Regions.Single(r => r.Name == "マレー"); var b = w.Regions.Single(r => r.Name == "アクモラ");
-        Near(0.7, Politics.RuleDelivery(a, w.Coef)); Near(0.42, Politics.RuleDelivery(b, w.Coef));
+        Near(0.7, Politics.RuleDelivery(a, w.Coef)); Near(0.42, Politics.RuleDelivery(b, w.Coef));   // 取った直後は充足 0
+        a.AdminFill = b.AdminFill = 0.5;   // 手本（本国）と同じ充足まで育った時
         Near(0.1 * (550 * Politics.RuleDelivery(a, w.Coef) + 800 * Politics.RuleDelivery(b, w.Coef)), g.Tax);
         Near(0.08 * (550 * Fiscal.AdminDistanceMul(w, a) + 800 * Fiscal.AdminDistanceMul(w, b)), g.Admin);
     }
 
     [Fact]
-    public void 農民と払いと船が無くても見込みは有限で農民が戻れば取る()
+    public void 農民と買いと船が無くても見込みは有限で農民が戻れば取る()
     {
         var (sim, w, _) = Board("アクモラ"); var r = w.Region;
         var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
         var farmer = r.Pops.First(p => p.ClassId == PopClass.Peasant);
-        farmer.Size = 0; farmer.PaidPerMonth = default;
+        farmer.Size = 0;
         var g = Gain(w, t);
         Assert.Equal(0.0, g.Tax); Assert.Equal(0.0, g.Monopoly); Assert.True(g.Admin > 0 && double.IsFinite(g.Net) && g.Net < 0);
         AiStep(w); Assert.False(Owns(w, "アクモラ"));
-        foreach (var p in r.Pops) p.PaidPerMonth = default;   // 払いが 0
+        r.Markets[Catalog.LiquorId].PopBought = null;   // 誰も買わなかった月
         farmer.Size = 800;
         Assert.Equal(0.0, Gain(w, t).Monopoly);
         w.ShipCapacity = 0;   // 船の無い国
         Assert.Equal(0.0, Gain(w, t).Ship);
-        w.ShipCapacity = 4500; farmer.PaidPerMonth = new MoneyPerMonth(400); r.Pops.First(p => p.ClassId == PopClass.Worker).PaidPerMonth = new MoneyPerMonth(200);
+        w.ShipCapacity = 4500; Drink(r, 80 / 0.21 / 5, 0);
         AiStep(w); Assert.True(Owns(w, "アクモラ"));
     }
 
@@ -267,9 +307,41 @@ public class EmptyLandGainTests
             var h = lines[0].Split('\t'); Assert.Equal(3, lines.Length);
             string S(int row, string col) => lines[row].Split('\t')[Array.IndexOf(h, col)];
             double G(string col) => double.Parse(S(1, col), System.Globalization.CultureInfo.InvariantCulture);
-            Near(900 * 0.1 * 0.42, G("landTaxPerMonth"), 1e-6); Near(90, G("landMonopolyPerMonth"), 1e-6); Near(admin, G("landAdminPerMonth"), 1e-6); Near(burden * 20, G("landShipPerMonth"), 1e-6);
+            Near(900 * 0.1 * 0.435, G("landTaxPerMonth"), 1e-6); Near(90, G("landMonopolyPerMonth"), 1e-6); Near(admin, G("landAdminPerMonth"), 1e-6); Near(burden * 20, G("landShipPerMonth"), 1e-6);
             Near(burden, G("landShipBurdenIndex"), 1e-6); Near(after, G("landShipBurdenAddedIndex"), 1e-6);
             foreach (string col in new[] { "landTaxPerMonth", "landMonopolyPerMonth", "landAdminPerMonth", "landShipPerMonth", "landShipBurdenIndex", "landShipBurdenAddedIndex" }) Assert.Equal("nan", S(2, col));
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    [Fact]
+    public void 侵略の表は取った5年後の1年の実の税と専売と行政と船と持っている土地の数を書く()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_land5_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, null);
+            var (sim, w, _) = Board("カンパラ"); var c = w.Coef;
+            Instruments.Phase(sim, 1789UL, "open");
+            var t = Empty(sim.Diplomacy, "スーダン", 0.5, Land("ドンゴラ", 100), Land("センナール", 500));
+            Assert.True(w.Invade(t)); long start = w.Tick;
+            var a = w.Regions.Single(r => r.Name == "ドンゴラ"); var b = w.Regions.Single(r => r.Name == "センナール");
+            double ship = 0;
+            for (int m = 0; m < 80; m++)
+            {
+                w.Tick = start + (long)m * Calendar.DaysPerMonth; bool on = m is >= 60 and < 72;
+                a.StateSpent[(int)TreasuryCat.StateMonopoly] = on ? -3 : -99; a.StateSpent[(int)TreasuryCat.Admin] = on ? 5 : 99; w.Region.StateSpent[(int)TreasuryCat.Admin] = 77;   // 本国の分は読まない
+                if (m == 66) w.Regions.Remove(b);   // 途中で 1 つ手放す＝持っている土地の数は 1.5
+                if (on) ship += Diplomacy.LandRatesOf(w, c).ShipPerBurden * (Colonial.ShipBurdenOf(w, c, "ドンゴラ", 100) + (m < 66 ? Colonial.ShipBurdenOf(w, c, "センナール", 500) : 0));   // 月の歩の前の負担で読む
+                Colonial.Step(w, c);
+                Instruments.LandTax(w, [a.Pops[1], w.Region.Pops[1]], [on ? 7 : 99, 55]);
+            }
+            Instruments.Close(sim);
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); var h = lines[0].Split('\t');
+            double G(string col) => double.Parse(lines[1].Split('\t')[Array.IndexOf(h, col)], System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(2.0, G("landCount")); Assert.Equal(2.0, G("landShipBurdenAddedLandCount"));
+            Near(1.5, G("land5yHeldCount")); Near(7, G("land5yTaxPerMonth")); Near(3, G("land5yMonopolyPerMonth")); Near(5, G("land5yAdminPerMonth")); Near(ship / 12, G("land5yShipPerMonth"), 1e-6);
+            Assert.True(double.IsNaN(G("land20yTaxPerMonth")));   // まだ来ていない年は空
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

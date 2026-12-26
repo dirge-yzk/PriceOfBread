@@ -16,9 +16,9 @@ public static class Colonial
         {
             if (cr.Tier != RegionTier.Colonial) continue;
             double burden = ShipBurdenOf(w, c, cr.Name, cr.SumPopulation());
-            shipBurden += burden; if (ins) Instruments.ColonyBurden(w, cr.Name, burden * relief);
+            shipBurden += burden; if (ins) Instruments.LandBurden(w, cr, burden * relief);
         }
-        if (ins) Instruments.ColonyBurdenEnd(w);
+        if (ins) Instruments.LandBurdenEnd(w);
         w.ColonialShipBurden = shipBurden * relief;
         w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
         double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
