@@ -188,4 +188,31 @@ public class MerchantBankruptcyTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>計器の国×年と国×年×階級の表：1 年に 4 四半期・階級の人数の和＝国の人口・工場への投資の発注＝lux_s の同じ列の和・破産の損は州の表と同じ国と年にだけ在る。</summary>
+    [Fact]
+    public void 計器の国の表は階級の表と贅沢の表と合う()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_mbank_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables("mbill_s,mbilln_s,mbillc_s,lux_s");
+        try
+        {
+            var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+            Instruments.Phase(sim, 7UL, "open"); Instruments.Phase(sim, 7UL, "warm");
+            try { for (int q = 0; q < 6; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 7UL, q); } } finally { Instruments.Close(sim); }
+            Dictionary<string, string>[] Read(string t) { var l = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, t + "_s7.tsv")).Select(x => x.Split('\t')).ToArray(); Assert.All(l, x => Assert.Equal(l[0].Length, x.Length)); return l.Skip(1).Select(x => l[0].Zip(x).ToDictionary(k => k.First, k => k.Second)).ToArray(); }
+            double D(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture); var nat = Read("mbilln"); var cls = Read("mbillc"); var lux = Read("lux"); var bill = Read("mbill");
+            Assert.Equal(4, nat.Length); Assert.Equal(12.0, nat.Sum(x => D(x["quarters"])));
+            foreach (var n in nat)
+            {
+                bool Same(Dictionary<string, string> x) => x["year"] == n["year"] && x["nation"] == n["nation"]; var c = cls.Where(Same).ToArray();
+                Is(1, c.Sum(x => D(x["sizeK"])) / D(n["popK"]), "階級の人数の和÷国の人口", 1e-5); Assert.True(D(n["investorSavQ"]) > 0 && D(n["capacityQ"]) > 0 && D(n["broadQ"]) > 0, "国の列が 0");
+                Assert.Equal(D(n["lossQ"]) > 0, bill.Where(Same).Sum(x => D(x["bankruptK"])) > 0);
+            }
+            // lux_s の年は四半期の末に進んだ後の年＝年ごとには並ばないので、走りの全部の和で比べる
+            foreach (var g in cls.GroupBy(x => (x["nation"], x["classId"]))) { double got = g.Sum(x => D(x["investQ"])), want = lux.Where(l => (l["nation"], l["classId"]) == g.Key).Sum(l => D(l["construction"])); Is(1, want == 0 ? 1 + got : got / want, $"{g.Key} の投資の発注", 1e-5); }
+            Assert.True(cls.Sum(x => D(x["investQ"])) > 0, "投資の発注が 1 件も無い");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
 }
