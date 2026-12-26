@@ -338,6 +338,7 @@ public class SoldierDeathTests
         if (!(size > 0)) foreach (var rr in w.Regions) if (rr.SoldierPopIndex >= 0) Soldier(rr).EarnedPerMonth = new MoneyPerMonth(30.0 * Soldier(rr).EarnedPerMonth.Value);   // 兵 0 の州は国の受け取りの比（30）で読む
         double seat = Meritocracy.SeatIncome(w, r, s, g!, c);
         g!.EarnedPerMonth = g.LastEarnedPerMonth = new MoneyPerMonth(0.7 * seat / c.PromotionPremium * g.Size);
+        if (r.ServantPopIndex >= 0) { var sv = r.Pops[r.ServantPopIndex]; sv.EarnedPerMonth = sv.LastEarnedPerMonth = new MoneyPerMonth(g.EarnedPerMonth.Value / g.Size * sv.Size); }   // 線 fx/servantjob 使用人は失業でなく暮らしの差で出る＝労働者と同じ暮らしに置いて送り手にしない
         double flow = 0.3 * vac;
         double uf = flow / (c.JobSearchRatePerQuarter.Value * f.Size), ug = flow / (c.JobSearchRatePerQuarter.Value * g.Size);
         Assert.True(uf < 1 && ug < 1, $"前提：失業の比 {uf:R}・{ug:R}");
