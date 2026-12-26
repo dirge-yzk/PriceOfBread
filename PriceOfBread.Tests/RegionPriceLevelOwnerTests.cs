@@ -79,13 +79,14 @@ public class RegionPriceLevelOwnerTests
         var (sim, uk, _) = Setup(2.0, 1.0);
         var parent = sim.Nations[0];
         var r = Pick(uk);
+        r.PriceLevel = 5.0;                             // 古い写し＝建国の口が書き直さなければ残る
         int n0 = sim.Nations.Count;
         typeof(MultiNationSim).GetMethod("SpawnNation", BindingFlags.NonPublic | BindingFlags.Instance)!
             .Invoke(sim, [parent, new List<Region> { r }, null]);
         Assert.Equal(n0 + 1, sim.Nations.Count);
         var nw = sim.Nations[^1].World;
         Assert.Contains(r, nw.Regions);
-        Assert.NotEqual(2.0, nw.PriceLevel);            // 前提：新しい国の物価は親の物価と違う
+        Assert.Equal(2.0, nw.PriceLevel);               // (2322) 新しい国の物価は親の物価の続き
         Assert.Equal(nw.PriceLevel, r.PriceLevel);
     }
 

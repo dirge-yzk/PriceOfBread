@@ -290,21 +290,28 @@ public sealed class MultiNationSim
             {
                 pw.PendingSecessionWars = null;
                 if (pw.SelfPower is { } parentSec)
+                {
+                    double moneyCycle = pw.MoneyCyclePosition();   // どの州も離れる前に 1 回だけ取る＝同じ四半期に離れた国どうしの物価が、州を回す順によらない
                     foreach (var r in pw.LeavableRegions(secWars))
                     {
                         int beforeN = Nations.Count;
-                        SpawnNation(Nations[i], [r], null);
+                        FoundNation(Nations[i], [r], null, moneyCycle);
                         if (Nations.Count > beforeN && Nations[^1].World.SelfPower is { } secPw)
                             Diplomacy.DeclareCivilWar(parentSec, secPw, pw.Polity, _coef, secession: true);
                     }
+                }
             }
         }
     }
 
+    /// <summary>1 つの国だけが離れる建国（反乱）＝その場の親の貨幣の循環の位置で <see cref="FoundNation"/> へ。</summary>
+    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity) => FoundNation(parent, regs, polity, parent.World.MoneyCyclePosition());
+
     /// <summary>
     /// ★建国路の1本＝反乱国家の建国（呼び手が直ちに内戦タグの戦争を開く＝講和相当の状態は張らない・ログも開戦側）。〔履歴 MultiNationSim.cs#30〕
+    /// <paramref name="moneyCycle"/>＝州が離れる前の親の貨幣の循環の位置（<see cref="World.InheritPrices"/> へ渡す）。
     /// </summary>
-    private void SpawnNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity)
+    private void FoundNation(Simulation parent, System.Collections.Generic.IReadOnlyList<Region> regs, Polity? polity, double moneyCycle)
     {
         var reg = regs[0];
         var pw = parent.World;
@@ -404,6 +411,7 @@ public sealed class MultiNationSim
         // ★発見は親から（段2A・独立は文明を巻き戻さない＝技術水準と同じ）。移った州は新しい国の配列を読む（月次の写しを待たない）。
         System.Array.Copy(pw.Discovered, nw.Discovered, System.Math.Min(pw.Discovered.Length, nw.Discovered.Length));
         nw.WorldDiscovered = pw.WorldDiscovered;   // 世界の解禁の和は全ての国で同じ配列
+        nw.InheritPrices(pw, moneyCycle);
         foreach (var rr in regs) { rr.Discovered = nw.Discovered; rr.PriceLevel = nw.PriceLevel; }   // (1672) 移った州の物価も新しい国の物価へ（Adopt を通らない口）
         Transport.Receive(nw, shipIn, pw.ShipSteamShare.Value);   // Receive〔履歴 MultiNationSim.cs#42〕
         // 政体の含意する参政権・報道の床は構築時と同じ規則で畳み直す（写した親の値が床を下回らないように）。〔履歴 MultiNationSim.cs#43〕

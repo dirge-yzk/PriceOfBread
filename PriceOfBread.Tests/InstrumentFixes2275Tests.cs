@@ -79,6 +79,7 @@ public class InstrumentFixes2275Tests
         var parent = rig.Sim.Nations[2];
         Spawn(rig.Sim, parent, parent.World.Regions[^1]);
         rig.Sim.Nations[^1].World.Tick += Calendar.DaysPerQuarter;   // 途中で生まれた国は World.Tick（国ごとの暦）が試合の四半期とずれうる＝1 四半期先へずらして番号の作りが国の暦に依らないことを見る
+        typeof(World).GetField("_moTrend", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(rig.Sim.Nations[^1].World, 0.0);   // (2322) 趨勢を継げなかった建国（親か子の産出が 0 など）の盤＝最初の締めが基準を置き pinit の行を書く。継げた国はこの行を書かない
         for (int i = 0; i < 4; i++) rig.Step();   // 試合の四半期 4〜7（新しい国の World.Tick と呼びの回数は 0 から数える）
         Instruments.Close(rig.Sim);
         foreach (var (kind, qcol, plus1) in new[] { ("idn", "quarter", true), ("facfloor2", "quarter", true), ("fsx", "time", false), ("pinit", "time", false) })

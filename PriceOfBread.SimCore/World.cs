@@ -1230,13 +1230,38 @@ public sealed class World
     public double Convertibility { get; internal set; }   // 兌換可能性 0..1（倍率排除②）。1=完全兌換(金)・0=不換。OnGoldStandard(資格)を非対称速度で滑らかに追従し、通貨レジームの効果(money集計/為替/切下げ/金利/対外信用)を連続lerpで出す
 
     private double _moTrend; internal double MoTrendForInstruments => _moTrend;   // 広義マネー/実質産出 のゆっくりなトレンド（secular な産出成長を吸収＝残りが信用循環の成分）。〔履歴 World.cs#214〕
+    /// <summary>実質産出あたりの貨幣（M/Y・月）と、その分母の月の実質産出。M は兌換の度合いで広義（0）と基礎＝金（1）の間を混ぜる。</summary>
+    private (double Ratio, double Gdp) MoneyPerOutput(MoneyStock broad, MoneyStock baseM)
+    {
+        double gdp = GdpPerMonth.Value;
+        return ((broad + (baseM - broad) * Convertibility).Value / Math.Max(1e-9, gdp), gdp);
+    }
+
+    /// <summary>貨幣の循環の位置＝今の M/Y ÷ その趨勢（物価が寄っていく先）。趨勢がまだ無い・実質産出が 0・貨幣の和が 0 以下なら 0（＝位置が決まらない）。</summary>
+    internal double MoneyCyclePosition()
+    {
+        var (ratio, gdp) = MoneyPerOutput(BroadMoney, BaseMoney);
+        return _moTrend > 1e-9 && gdp > 1e-9 && ratio > 0 ? ratio / _moTrend : 0;
+    }
+
+    /// <summary>建国した国が物価を親から継ぐ（移った州のお金は親の通貨の数のまま＝物価も親の続きでないと合わない）。趨勢は親の値でなく循環の位置
+    /// （<paramref name="cyclePosition"/>＝州が離れる前の親の <see cref="MoneyCyclePosition"/>）を継ぐ＝子の M/Y が親と違っても物価は跳ばず、同じなら親の趨勢そのもの。
+    /// 位置が決まらない時は趨勢を置かない＝最初の締めが基準を取る（<see cref="UpdatePriceLevel"/>）。趨勢を置いた国はその枝を通らないので、貿易収支の起点もここで置く。</summary>
+    internal void InheritPrices(World parent, double cyclePosition)
+    {
+        PriceLevel = parent.PriceLevel; CostPriceLevel = parent.CostPriceLevel;
+        var (ratio, gdp) = MoneyPerOutput(BroadMoney, BaseMoney);
+        if (!(cyclePosition > 0) || !(gdp > 1e-9) || !(ratio > 0)) return;
+        _moTrend = ratio / cyclePosition; _prevTradeFlow = CumulativeTradeFlow;
+    }
+
     public void UpdatePriceLevel(Coefficients c)
     {
         if (!MonetaryEnabled) return;
         // 兌換可能性を OnGoldStandard（資格）へ非対称速度で追従（倍率排除②）：加入後はゆっくり確立・危機の離脱は一夜で崩れる。〔履歴 World.cs#215〕
-        double broad = BroadMoney.Value, baseM = BaseMoney.Value, gdp = GdpPerMonth.Value;   // 全pop/全生産者の走査＝この関数は状態を変えないので1回で束ねる
+        MoneyStock broad = BroadMoney, baseM = BaseMoney;   // 全pop/全生産者の走査＝この関数は状態を変えないので1回で束ねる
         double convTarget = OnGoldStandard ? 1.0 : 0.0;
-        if (OnGoldStandard && broad > 1e-9)
+        if (OnGoldStandard && broad.Value > 1e-9)
         {
             double lo = c.GoldCoverMin.Value * c.GoldRejoinCoverMargin;
             double hi = lo * (1.0 + c.GoldCoverCreditRestraint);
@@ -1248,8 +1273,7 @@ public sealed class World
         Convertibility = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(Convertibility, convTarget, convTarget < Convertibility ? c.ConvertibilityDropSpeed : c.ConvertibilityRiseSpeed));
         // 金本位：物価は正貨（BaseMoney＝金）に縛られる＝貿易赤字で金が流出すると M/Y↓→デフレ（Hume の正貨流出入）。
         // 不換（金本位外）：広義マネー（金+信用）＝信用膨張で増やせる→好況インフレ・紙幣増発も可能。兌換可能性で連続補間（部分兌換）。
-        double money = broad + (baseM - broad) * Convertibility;   // Conv=1→BaseMoney(金)・Conv=0→BroadMoney(信用込み)
-        double ratio = money / Math.Max(1e-9, gdp);   // 実質産出あたりの貨幣（名目の厚み＝数量説の M/Y）
+        var (ratio, gdp) = MoneyPerOutput(broad, baseM);   // 実質産出あたりの貨幣（名目の厚み＝数量説の M/Y）
         if (_moTrend <= 1e-9 && gdp > 1e-9) { _moTrend = ratio; _prevTradeFlow = CumulativeTradeFlow; if (Instruments.On) Instruments.PriceStep(this, gdp, ratio, double.NaN, double.NaN, 0.0, true); return; }   // 初回はトレンドの基準と貿易収支の起点（(2248) 次の四半期が 2 四半期分を読まない）を取るだけ。〔履歴 World.cs#216〕
         bool holdTrend = !(gdp > 1e-9);   // 否定形＝NaN の GDP も同じ側〔履歴 World.cs#217〕
         if (!holdTrend) _moTrend = PoliticalQuantities.Toward(_moTrend, ratio, c.MonetaryTrendSpeed);   // 産出の secular 成長＝デフレ圧をトレンドが緩やかに吸収（金産出増・流通速度の調整の抽象）
