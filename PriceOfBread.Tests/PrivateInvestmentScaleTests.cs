@@ -29,18 +29,12 @@ public class PrivateInvestmentScaleTests
     public void 工業化度の束あたりの上がりは州の実質の所得に反比例する()
     {
         var (r, c) = Make();
-        // κ=0（既定）＝今のまま
-        c.IndCapitalOutputYears = 0;
-        SetIncome(r, 5000);
-        Assert.Equal(c.IndPerConstruction, EconomyStep.PrivateIndPerConstruction(r, c));
-
-        c.IndCapitalOutputYears = 1.0;
         r.PriceLevel = 1.0;
         SetIncome(r, 5000);
         double a = EconomyStep.PrivateIndPerConstruction(r, c);
         // 絶対値の 1 点（本体の式の写し）：N＝κ×年所得÷（基準の束の費用×(1+工賃の割合)×物価水準）。基準の束の費用は財の基準価格の積の和をここで足し直す。
         double bundleRef = c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId];   // ★(555) 束は建造物＋機械の財と量の積の和
-        double n = 1.0 * (5000.0 * 12.0) / (bundleRef * (1.0 + c.ConstructionLaborWageFrac) * 1.0);
+        double n = (5000.0 * 12.0) / (bundleRef * (1.0 + c.ConstructionLaborWageFrac) * 1.0);
         Assert.True(Math.Abs(a - 1.0 / n) <= 1e-12 * (1.0 / n), $"1 束の工業化度 {a} が 1÷N {1.0 / n} に閉じない");
 
         SetIncome(r, 10000);                       // 所得 2 倍 → 半分
@@ -49,17 +43,7 @@ public class PrivateInvestmentScaleTests
         r.PriceLevel = 2.0;                        // 物価水準 2 倍（実質の所得が半分）→ 2 倍
         Assert.True(Math.Abs(EconomyStep.PrivateIndPerConstruction(r, c) - a * 2) <= 1e-12 * a);
         r.PriceLevel = 1.0;
-        c.IndCapitalOutputYears = 2.0;             // κ 2 倍 → 半分
-        Assert.True(Math.Abs(EconomyStep.PrivateIndPerConstruction(r, c) - a / 2) <= 1e-12 * a);
-        c.IndCapitalOutputYears = 1.0;
         SetIncome(r, 0);                           // 所得 0 → 今のまま（フェイルオープン）
         Assert.Equal(c.IndPerConstruction, EconomyStep.PrivateIndPerConstruction(r, c));
-    }
-
-    /// <summary>既定の宣言（(300) 腕 B を採った＝資本産出比 κ の既定 1.0）。覆すなら理由とともにここを書き換える。</summary>
-    [Fact]
-    public void 資本産出比の既定は1年分()
-    {
-        Assert.Equal(1.0, new Coefficients().IndCapitalOutputYears);
     }
 }

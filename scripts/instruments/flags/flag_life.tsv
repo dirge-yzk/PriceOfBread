@@ -20,7 +20,6 @@ ArrearsOnePredicate	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p03:98 ／ Fi
 CapitalDividendFromHostRent	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p03:119 ／ CapitalMarket.cs:117 ／ 外資の配当を受入国の地代から〈推測〉 ／／ 3-1. 器（本文で名指し）
 ResourceScarcityScale	1	重み	-	-	-			
 ResourceEndowmentScale	1	重み	-	-	-			
-IndCapitalOutputYears	1	重み	-	-	-			
 ConsSteel	1	重み	-	-	-			
 MineralCostFollowsGrade	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:104 ／ EconomyStep.cs:2588・計器 3 ／ 鉱脈の品位で費用を割る ／／ 3-1. 器（本文で名指し）
 EndowmentCostFollowsAbundance	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p04:105 ／ Simulation.cs:672・計器 2 ／ 賦存の多い州の費用を下げる
@@ -42,7 +41,6 @@ RentProtectionWeightCoef	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-			
 HoardPanicWeight	1	重み	-	-	-			
 EngineerInviteCostGdpShare	1	重み	-	-	-			
-FoodOutputAnchorProduction	1	重み	-	-	-			
 CoopPolicyGapWeight	1	重み	-	-	-			
 CoopConflictMemoryWeight	1	重み	-	-	-			
 RebelArmsMarketEnabled	0	器	-	-	-	点ける		12-11 棚卸し 3-1. 器：p09:36 ／ EconomyStep.cs:1196・Politics.cs:599・:722・Government.cs:70・Parliament.cs:294・PolicyPreferences.cs:278・SelfPlay.cs:257・:472・World.cs:646・LawCatalog.cs:106 ／ 反乱の側が国軍と同じ市場で武器を買う ／／ 3-1. 器（本文で名指し）

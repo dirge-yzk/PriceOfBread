@@ -2410,16 +2410,16 @@ public static class EconomyStep
         => need > Eps ? PoliticalQuantities.Clamp01(got / need) : whenNoNeed;
 
     /// <summary>
-    /// IndCapitalOutputYears（κ）＝0 なら IndPerConstruction（1 束＝0.01・州の大きさに依らない）。〔履歴 EconomyStep.cs#372〕
+    /// 1 束＝州の実質の年所得÷基準の束の費用（資本産出比は 1 年に焼き込んだ・(2305)）。所得 0 なら IndPerConstruction。〔履歴 EconomyStep.cs#372〕
     /// </summary>
     internal static double PrivateIndPerConstruction(Region region, Coefficients coef)
     {
-        if (!(coef.IndCapitalOutputYears > 0)) return coef.IndPerConstruction;
         MoneyPerMonth regionIncome = default;
         foreach (var ip in region.Pops) if (ip.LastEarnedPerMonth.Value > 0) regionIncome += ip.LastEarnedPerMonth;
-        double bundlesPerIndexPoint = coef.IndCapitalOutputYears * Calendar.PerMonthToPerYear(regionIncome).Value
+        double bundlesPerIndexPoint = Calendar.PerMonthToPerYear(regionIncome).Value
             / (BundleRef(coef) * (1.0 + coef.ConstructionLaborWageFrac) * Math.Max(region.PriceLevel, Eps));
-        return bundlesPerIndexPoint > 0 && !double.IsInfinity(bundlesPerIndexPoint) ? 1.0 / bundlesPerIndexPoint : coef.IndPerConstruction;
+        return bundlesPerIndexPoint > 0 && !double.IsInfinity(bundlesPerIndexPoint)
+            ? 1.0 / bundlesPerIndexPoint : coef.IndPerConstruction;   // 行の数を保つ（[CallerLineNumber] の鍵）
     }
 
     /// <summary>建設の資材の束1単位の参照価格（名目・1783年＝<see cref="Catalog.RefPrices"/>）。実質で比べる所は呼び手が州の物価水準を掛ける。</summary>

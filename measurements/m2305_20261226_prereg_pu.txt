@@ -1,0 +1,24 @@
+(2305) c359pu 事前登録（恒等の束：値 1 の係数 2 つ）　基線 origin/main 1ab697a4c（m2301）・枝 c359pu・key=恒等
+
+[1] 恒等・予言 0
+ 結果は変わらない。どちらの係数も既定 1.0 で、1.0 を掛ける所を外すだけ（1.0*x は x とビットまで同じ）。
+ - FoodOutputAnchorProduction（名簿 158）：Simulation.cs:2056 の c.FoodOutputAnchorProduction * (…) の 1.0 倍だけ外す。式の形 foodRatioConsumption + (Smoothed - foodRatioConsumption) は残す（畳むと丸めでビットがずれる）。
+ - IndCapitalOutputYears（名簿 170）：EconomyStep.PrivateIndPerConstruction の〈0 以下なら IndPerConstruction を返す〉枝（旧 :2417）と 1.0 倍（旧 :2420）を外す。割り算の順と最後の行の IndPerConstruction へ戻る守りは残す。関数は残す（呼び手 EconomyStep.cs:1021・関数ごとの削除は名簿 4 の時）。
+ 行の数：EconomyStep.cs と Simulation.cs は行の数を変えない（[CallerLineNumber] の鍵＝Transfer・Blend・Procure・TakeGold・GiveGold・PaySales の呼び元が後ろにある）。EconomyStep は枝の行を消す代わりに同じ関数の中の式を 1 行折り返す（純増減 0）。Simulation は同じ行の中で書き換える。
+
+[2] 消す物と残す物
+ 消す：Coefficients.p09_kingship_tax.cs:8 FoodOutputAnchorProduction／Coefficients.p04_trade.cs:17 IndCapitalOutputYears／scripts/instruments/flags/flag_life.tsv の 2 行（表の番人が係数と表の一致を見る）／試験の κ の経路（PrivateInvestmentScaleTests・InstrumentsTests:2246 の前提 Assert）。
+ 残す：EconomyStep.PrivateIndPerConstruction（呼び手 EconomyStep.cs:1021）・IndPerConstruction（国庫の建設の経路・最後の守りが読む）・World.FoodRatioProductionSmoothed・CapacityFromFoodOutput。
+ 読み手の grep（origin/main）：SimCore は上の 2 か所ずつ／Display・App・Runner・Tests.Ui＝0／Tests＝PrivateInvestmentScaleTests・InstrumentsTests:2232-2246・WriterRatchetTests:418（注だけ）／scripts＝flag_life.tsv だけ（POB_COEF の名の指定は 0）／SaveGame の欄＝0（係数はセーブに載らない）／measurements＝過去の記録 107 本（書き換えない）／docs＝ゲーム概要と実装機能.md:1660・機能の台帳 S10-H006・履歴・過去の設計（履歴は動かさない）。
+ 他の線との重なり：EconomyStep.cs はこの波でこの線だけ。Diplomacy.cs・World.cs・Model.cs・BilateralMarket.cs・MultiNationSim.cs には触れない。
+
+[3] 足す試験・突然変異・件数
+ 足す試験：RetiredNameRosterTests に廃止の名 2 つ（1 行・DeletedPu2305）。突然変異＝廃止の名を 1 つ戻す→名簿の試験が赤。
+ 書き換える試験（README ★(743)）：PrivateInvestmentScaleTests の κ=0・κ=2.0 の経路と既定 1.0 の宣言（旧の経路だけの Assert の削除）・所得 2 倍と半分・物価 2 倍・所得 0 の守りは残す／InstrumentsTests:2246 の前提 Assert 削除と :2232 の注の直し。
+ 試験の件数の予言：5171 → 5170（資本産出比の既定は 1 年分 を消す）。FullLength 6・スキップ 5・赤 0 のまま。
+ 突然変異（報告に書くだけ・試験は作らない）：158 の式を Smoothed だけに畳む→腕 Z でずれる見込み。
+
+[4] 合流の腕 Z に渡す宣言
+ 追加の宣言なし（--tests-delta は合流が数える）。計器の表の鍵（行）は動かさない。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。

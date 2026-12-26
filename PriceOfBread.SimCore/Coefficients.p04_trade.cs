@@ -14,7 +14,6 @@ public sealed partial class Coefficients
     public FractionPerMonth IndInvestmentFrac = new(0.05);       // 投資家（資本家）が貯蓄からこの割合まで投資に回せる（affordability 上限）
     public double IndInvestmentSpeed = 0.012;     // 投資の速さ（純収益→建設需要への換算）
     public double IndPerConstruction = 0.01;      // 建設1単位が工業化度を上げる量（要較正）
-    public double IndCapitalOutputYears = 1.0;    // >0 で私的な建設 1 束が上げる工業化度が 1÷N（N＝これ×州の実質の年所得÷基準の束の費用）になる＝州の経済の大きさに比例した投資額
     // (1951) c277eq 旗 FactorySlots は焼き込んだ（既定 1 の道だけを残した・旧の旗 0 の道と欄を消した）。
     public double SlotCapitalYears = 1.5;         // (1587) 席 1 つの束の数 B＝これ×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))＝固定資本÷工場の付加価値の年数（出典 1〜2 年・△）。FactorySlots が正の時だけ読む
     // (1951) c277eq 旗 SlotWear は焼き込んだ（席は月 IndDepreciation で傷む・国営の席も・棟は四捨五入）。
