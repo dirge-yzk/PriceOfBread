@@ -1,0 +1,30 @@
+# (2311) 合流（波360）：基M＝keep_2306/base_ins・基S11＝keep_2301/a11（1 つ前の軌道）・腕＝keep_2311（引数で差し替え）。
+# 本土の州で、人口が千人以上のまま工場労働者がピークの 1/10 未満になった州：最初の四半期・前の 8 四半期の持ち主・人口・その後 40 四半期の戻り
+import sys,collections
+from concurrent.futures import ProcessPoolExecutor
+def fl(x):
+    try: v=float(x)
+    except: return 0.
+    return v if v==v else 0.
+def one(a):
+    d,s=a; T=collections.defaultdict(list)
+    with open(f'{d}/merch_s{s}.tsv',encoding='utf-8') as f:
+        h=f.readline().rstrip('\n').split('\t'); ix=[h.index(c) for c in ('quarter','year','nation','region','tier','popK','workerK')]
+        for l in f:
+            v=l.split('\t'); v=[v[i] for i in ix]
+            if int(v[0])>=0 and int(v[1])<=1950: T[v[3]].append((int(v[0]),int(v[1]),v[2],v[4],fl(v[5]),fl(v[6])))
+    o=[]
+    for r,L in T.items():
+        pk=0; hit=None
+        for i,(q,y,n,t,p,w) in enumerate(L):
+            pk=max(pk,w)
+            if t!='Colonial' and pk>=1 and p>=1 and w<.1*pk and hit is None: hit=(i,pk)
+        if hit:
+            i,pk=hit; q,y,n,t,p,w=L[i]; low=sum(1 for x in L[i:] if x[5]<.1*pk); pp=max(x[4] for x in L[:i+1])
+            prev=[f'{x[5]:.1f}' for x in L[max(0,i-3):i+1]]; o.append((s,r,y,n,L[max(0,i-1)][2],f'人口{p:.0f}/峰{pp:.0f}',f'労働者 峰{pk:.1f}→'+'→'.join(prev),f'低い四半期 {low}/{len(L)-i}',f'末 {L[-1][5]:.1f}'))
+    return o
+if __name__=='__main__':
+    for nm,d,ss in (('基準M','keep_2306/base_ins',range(1,11)),('腕M',sys.argv[1].replace('D:/PoB_work/','') if len(sys.argv)>1 else 'keep_2311/base_ins',range(1,11)),('基準S11','keep_2301/a11',range(11,21)),('腕S11',sys.argv[2].replace('D:/PoB_work/','') if len(sys.argv)>2 else 'keep_2311/a11',range(11,21))):
+        with ProcessPoolExecutor(4) as ex: R=[x for o in ex.map(one,[('D:/PoB_work/'+d,s) for s in ss]) for x in o]
+        c=collections.Counter(x[1] for x in R); print('##',nm,len(R),c.most_common(14)); e=collections.Counter(min(4,(x[2]-1783)//35) for x in R); print('時期(35年刻み)',sorted(e.items()),'持ち主が替わった四半期',sum(x[3]!=x[4] for x in R),'後も低いまま(9割)',sum(int(x[7].split()[1].split('/')[0])>.9*int(x[7].split('/')[1]) for x in R))
+        open(f'D:/PoB_work/m2311_work/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
