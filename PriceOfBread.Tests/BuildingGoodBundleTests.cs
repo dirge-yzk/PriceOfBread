@@ -24,6 +24,13 @@ public class BuildingGoodBundleTests
 
     private static Region CapitalRegion(World w) => w.Regions.First(r => r.CapitalEnabled && r.InvestorPopIndex >= 0);
 
+    /// <summary>投資家が建てる盤：州の工場に先月の儲けを置き（民間の建てたい額は工場の儲けから決まる）、貯蓄を厚くする（予算が建設の量を縛らない）。</summary>
+    private static void Building(Region r)
+    {
+        foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 5;
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+    }
+
     private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
 
     // ---------------------------------------------------------------- 財・旗・量の既定（手の値）
@@ -184,7 +191,7 @@ public class BuildingGoodBundleTests
         {
             var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
-            r.Pops[r.InvestorPopIndex].SetSavings(1e9);   // 予算が建設の量を縛らない形
+            Building(r);
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
             paid = r.Pops[r.InvestorPopIndex].PaidPerMonth.Value;
@@ -205,7 +212,7 @@ public class BuildingGoodBundleTests
         {
             var sim = Make(NationConfig.Britain(), c => { });
             var w = sim.World; var r = CapitalRegion(w);
-            r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+            Building(r);
             if (underConstruction) foreach (var p in r.Producers) if (!p.IsRgo && p.GoodId == Catalog.ClothingId) { p.ConstructionLeft = 8; p.ConstructionPayPerDay = World.FactoryPayPerDay(p.GoodId, w.Coef, out _); break; }   // 工賃も実際の着工（World.BuildFactory）と同じ満額に置く＝素材の量に掛かる比 ρ が 0 にならない
             var ex = Record.Exception(() => EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w));
             Assert.Null(ex);
@@ -217,31 +224,13 @@ public class BuildingGoodBundleTests
         Assert.True(b[0] > a[0], $"着工中の生産者があっても建造物の需要が増えない（{a[0]} → {b[0]}）");
     }
 
-    /// <summary>国庫の近代化投資の按分の重み（World.StateInvestWeight）の在庫の単位数も同じ組（手の値）。</summary>
-    [Fact]
-    public void 国庫の投資の重みは建造物の組の在庫で決まる()
-    {
-        double Weight(out double head)
-        {
-            var sim = Make(NationConfig.Britain(), c => { });
-            var w = sim.World; var r = CapitalRegion(w);
-            r.Markets[Catalog.SteelId].Stock = 100; r.Markets[Catalog.MachineryId].Stock = 100; r.Markets[Catalog.CementId].Stock = 100; r.Markets[Catalog.LumberId].Stock = 100;
-            r.Markets[Catalog.BuildingId].Stock = 50;
-            head = 1.0;   // (1572) 焼き込み：重みは手当だけ（余地を掛けない）
-            Assert.True(head > 0);
-            return w.StateInvestWeight(r);
-        }
-        double w1 = Weight(out double h1);
-        Assert.Equal(h1 * Math.Min(50 / 2.3969, 100 / 0.15), w1, 9);                                          // 建造物の組の最小＝建造物 50÷2.3969（後ろの 2 枠は読まない）
-    }
-
     /// <summary>繰越（建設で使い残した資材）は 2 枠の組で二重に積まれない：配給が満額（在庫が十分）の月は使い残しが無い＝繰越は 0 に戻る（後ろの 2 枠が前の 2 枠の財を指す量 0 の枠でも、繰越を足し戻さない）。</summary>
     [Fact]
     public void 建造物の組の繰越は二重に積まれない()
     {
         var sim = Make(NationConfig.Britain(), c => { });
         var w = sim.World; var r = CapitalRegion(w);
-        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        Building(r);
         r.Markets[Catalog.BuildingId].Stock = 1e9; r.Markets[Catalog.MachineryId].Stock = 1e9;   // 配給が満額
         r.ConstructionCarryover = new double[r.Markets.Length];
         r.ConstructionCarryover[Catalog.BuildingId] = 0.05; r.ConstructionCarryover[Catalog.MachineryId] = 0.005;   // 今月の需要（建造物 2.3969×束＝この州の月で約 0.26・機械 0.15×束＝約 0.04）より小さい＝全量が充当される

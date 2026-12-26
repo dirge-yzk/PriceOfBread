@@ -46,6 +46,7 @@ public class SoldierVacancyFromZeroTests
         Assert.True(bill > 0 && wa > 0, $"前提：首都の母数の人力の労働の賃金 {bill:R}・働き盛り {wa:R}");
         double f = Unit * wa / bill;
         r.Markets[Catalog.LaborId].Price *= f; r.Markets[Catalog.FarmLaborId].Price *= f;
+        RecruitWageLaborPriceTests.PlaceFood(r, c, 0.0, 0.0);   // 食の費用も 0（給与＝単価 3.0 だけ）
         return new Board(w, r, c, s, farm!, other);
     }
 
@@ -53,9 +54,9 @@ public class SoldierVacancyFromZeroTests
     static (double Gain, double VacUsed, double PopDiff, double OtherGain) Route(Board b, double flow, double vac)
     {
         double s0 = b.Soldier.Size, o0 = b.Other?.Size ?? 0, pop0 = b.R.SumPopulation();
-        object[] args = [b.R, b.W, 1.0, b.Farm, 0, flow, 1.0, 1.0, b.C, vac, false];
+        object[] args = [b.R, b.W, b.Farm, 0, flow, 1.0, 1.0, b.C, vac, false];
         RouteViaPoolM.Invoke(null, args);
-        return (b.Soldier.Size - s0, vac - (double)args[9], b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
+        return (b.Soldier.Size - s0, vac - (double)args[8], b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
     }
 
     [Fact]

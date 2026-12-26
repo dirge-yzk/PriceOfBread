@@ -861,7 +861,12 @@ public class RevoltIgnitionTests
         void Tune(Coefficients cc) { cc.MilitaryWearRatesPerMonth = System.Linq.Enumerable.Repeat(0.5, cc.MilitaryGoods.Length).ToArray(); }
         var (simP, fP, payerP) = 武装する運動(enabled: 1, tune: Tune);
         var (simQ, _, payerQ) = 武装する運動(enabled: 0, tune: Tune);
+        // 線 fx/artisangate ㊴（軌道に依る前提）：この対は〈武器のほかの買い物は旗 1 でも旗 0 でも同じ〉を前提に置く。工場労働者が職人へ移った世界では、武器を作る人手が労働力の不足（0→84）を起こし、
+        // ほかの財の作る量と参加者の買い物が減った（支払いの差 51.1・武器代 63.1）。武器を在庫から出し、作る人手を取らない盤にする（両方の盤に同じだけ物を足す＝お金は足さない）。Assert の文と閾値は変えない。
+        foreach (var s in new[] { simP, simQ }) foreach (int g in s.World.Coef.MilitaryGoods) s.World.Region.Markets[g].Stock = 1e5;
         var rP = simP.World.Region;
+        // 線 fx/merchset（盤面だけ・主張と許しは同じ）：家計の買う財の棚を旗 1 と旗 0 の両方で満たす。棚が足りないと、武器を作る分だけ衣料や家具の産出が減り、その配給が 0.02 ポイント下がって、参加者のほかの買い物が減る（種 42：武器 52.98・ほかの買い物 −0.42）＝支払いの差が武器代だけでなくなる。
+        foreach (var rr in new[] { rP, simQ.World.Region }) foreach (var g in rr.Goods) if (g.BaseNeed > 0 && Array.IndexOf(simP.World.Coef.MilitaryGoods, g.Id) < 0) rr.Markets[g.Id].Stock = 1e6;
         var priceP = rP.Markets.Select(m => m.Price).ToArray();
         EconomyStep.Run(rP, simP.World.Coef, 1.0, null, simP.World);
         EconomyStep.Run(simQ.World.Region, simQ.World.Coef, 1.0, null, simQ.World);

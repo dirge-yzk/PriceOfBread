@@ -28,13 +28,16 @@ public class SoldierDeathTests
 
     static double SoldierSize(World w) { double s = 0; foreach (var p in Soldiers(w)) s += p.Size; return s; }
 
-    /// <summary>標準の年齢の構成の男女を合わせて全部男にした構成（子供から老人まで居る・女が居ないので産まない）。</summary>
+    /// <summary>標準の年齢の構成の男女を合わせて全部男にした構成（子供から老人まで居る）。</summary>
     static double[] AllMale()
     {
         var a = Pop.StdAges();
         for (int b = 0; b < a.Length; b += 2) { a[b] += a[b + 1]; a[b + 1] = 0; }
         return a;
     }
+
+    /// <summary>州の兵でない層を全部男にする＝州に夫婦が居ない＝子が生まれず、農民の減りが死だけになる（〈番号は合流が付ける〉 から、子は父の階級にも入るので、農民だけを男にしても足りない）。</summary>
+    static void NoCouples(Region r) { foreach (var p in r.Pops) if (!p.IsSoldier) p.Ages = AllMale(); }
 
     /// <summary>男だけ・最上層と 1 つ下の層に半分ずつ。</summary>
     static double[] OldMen() { var a = new double[2 * Pop.Layout.Bands]; a[^2] = 0.5; a[^4] = 0.5; return a; }
@@ -53,7 +56,7 @@ public class SoldierDeathTests
     public void 兵の死の率は同じ年齢の農民と同じ()
     {
         var sim = Board(); var w = sim.World; var s = Soldier(w.Region); var f = Farmer(w, w.Region);
-        s.Ages = AllMale(); f.Ages = AllMale();
+        s.Ages = AllMale(); NoCouples(w.Region);
         double s0 = s.Size, f0 = f.Size;
         Assert.True(s0 > 1, "前提：首都に兵が居る");
         Month(sim);
@@ -88,7 +91,7 @@ public class SoldierDeathTests
         var s = Soldier(w.Region); var f = Farmer(w, w.Region); Pop? fed = null;
         foreach (var p in Soldiers(w)) if (!ReferenceEquals(p, s)) { fed = p; break; }
         Assert.True(fed is not null, "前提：ほかの州にも兵が居る");
-        s.Ages = AllMale(); f.Ages = AllMale(); fed!.Ages = AllMale();
+        s.Ages = AllMale(); NoCouples(w.Region); fed!.Ages = AllMale();
         s.FoodMet = 0.4 * s.FoodNeed; f.FoodMet = 0.4 * f.FoodNeed;
         double s0 = s.Size, f0 = f.Size, e0 = fed.Size, pop0 = w.TotalPopulation, delta0 = w.PopulationDelta;
         Month(sim);
@@ -157,7 +160,7 @@ public class SoldierDeathTests
             var before = new Dictionary<Pop, double>(); foreach (var p in Soldiers(w)) before[p] = p.Size;
             double pop0 = w.TotalPopulation, delta0 = w.PopulationDelta, d0 = w.DiagDeaths, b0 = w.DiagBirths;
             sim.DemographicStep();
-            Assert.True(w.DiagBirths > b0 && (w.DiagDeaths > d0) != recover, $"前提：回復期 {recover}（出生 {w.DiagBirths - b0:R}・死 {w.DiagDeaths - d0:R}）");
+            Assert.True(w.DiagBirths > b0 && (w.DiagDeaths - d0 > 1e-9 * (w.DiagBirths - b0)) != recover, $"前提：回復期 {recover}（出生 {w.DiagBirths - b0:R}・死 {w.DiagDeaths - d0:R}）");
             foreach (var (s, n) in before)
             {
                 if (recover) Assert.Equal(n, s.Size); else Assert.True(s.Size <= n, $"兵が増えた（{n:R}→{s.Size:R}）");
@@ -170,13 +173,19 @@ public class SoldierDeathTests
 
     // ---- 志願の席の所得（働き手 1 人あたりで数えた分にだけ、送り手の働き盛りの割合を掛ける）----
 
-    /// <summary>1 四半期の後のフランスの首都。募集の 2 階級に 1 人あたりの自給の値 own を置く。</summary>
+    /// <summary>1 四半期の後のフランスの首都。募集の 2 階級の食は全部自分の畑の分で、1 人あたりの値 own（兵の食の費用も同じ own）。</summary>
     static (World W, Region R, Coefficients C, Pop S, Pop F) SeatBoard(double own)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1);
         var w = sim.World; var c = w.Coef;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(own * p.Size);
+        foreach (var r in w.Regions) PlaceOwn(r, c, own);
         return (w, w.Region, c, Soldier(w.Region), Farmer(w, w.Region));
+    }
+
+    static void PlaceOwn(Region r, Coefficients c, double own)
+    {
+        foreach (var p in r.Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(own * p.Size);
+        RecruitWageLaborPriceTests.PlaceFood(r, c, own, own > 0 ? 1.0 : 0.0);
     }
 
     static bool InPool(Pop p, Coefficients c) => !p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB);
@@ -277,7 +286,7 @@ public class SoldierDeathTests
         var (w, _, c, _, _) = SeatBoard(3.0); Law(w, ConscriptionLaw.Volunteer);
         var rs = new List<Region>(); foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0 && Soldier(r).Size > 1e-6 && RecruitWageLaborPriceTests.HandBill(r, c) > 0) rs.Add(r);
         Assert.True(rs.Count >= 2, "前提：兵の居る州が 2 つ以上");
-        foreach (var p in rs[1].Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(60.0 * p.Size);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
+        PlaceOwn(rs[1], c, 60.0);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
         PayFull(w, c, Soldier(rs[0]), Soldier(rs[0]).Size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
         double Read(int i) => Meritocracy.SeatIncome(w, rs[i], Soldier(rs[i]), Farmer(w, rs[i]), c);
         var plain = new[] { Read(0), Read(1) };
@@ -313,7 +322,7 @@ public class SoldierDeathTests
     static (double Gain, double WorkerFlow) TwoSenders(bool workersToo, double startShare)
     {
         var (w, r, c, s, f) = SeatBoard(0.0); Law(w, ConscriptionLaw.Volunteer);
-        c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0); c.PettyEntryRatePerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
+        c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
         Pop? g = null; int gi = -1;
         for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i] is { IsSoldier: false, Size: > 1 } p && p.ClassId == c.SoldierRecruitClassB && Meritocracy.ClassOf(r, i) == 0) { g = p; gi = i; break; }
         Assert.True(g is not null && gi > r.Pops.IndexOf(f), "前提：労働者が農民より後の送り手");
@@ -332,6 +341,7 @@ public class SoldierDeathTests
         if (!(size > 0)) foreach (var rr in w.Regions) if (rr.SoldierPopIndex >= 0) Soldier(rr).EarnedPerMonth = new MoneyPerMonth(30.0 * Soldier(rr).EarnedPerMonth.Value);   // 兵 0 の州は国の受け取りの比（30）で読む
         double seat = Meritocracy.SeatIncome(w, r, s, g!, c);
         g!.EarnedPerMonth = g.LastEarnedPerMonth = new MoneyPerMonth(0.7 * seat / c.PromotionPremium * g.Size);
+        if (r.ServantPopIndex >= 0) { var sv = r.Pops[r.ServantPopIndex]; sv.EarnedPerMonth = sv.LastEarnedPerMonth = new MoneyPerMonth(g.EarnedPerMonth.Value / g.Size * sv.Size); }   // 線 fx/servantjob 使用人は失業でなく暮らしの差で出る＝労働者と同じ暮らしに置いて送り手にしない
         double flow = 0.3 * vac;
         double uf = flow / (c.JobSearchRatePerQuarter.Value * f.Size), ug = flow / (c.JobSearchRatePerQuarter.Value * g.Size);
         Assert.True(uf < 1 && ug < 1, $"前提：失業の比 {uf:R}・{ug:R}");

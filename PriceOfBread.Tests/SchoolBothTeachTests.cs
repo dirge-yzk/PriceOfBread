@@ -172,7 +172,7 @@ public class SchoolBothTeachTests
 
     private static void Quiet(Coefficients c)
     {
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0);
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
     }

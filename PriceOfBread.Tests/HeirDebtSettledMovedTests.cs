@@ -23,7 +23,7 @@ public class HeirDebtSettledMovedTests
             // 貯蓄 5e-10・債務 3（返そうとする back＝min(3, 5e-10)＝5e-10・保有の床は (2098) で消した＝Pop.Take は 5e-10 を移す）
             var floor = BillBlockedColumnsTests.RunClearing((r, m, o) =>
             {
-                m.Debt = new MoneyStock(0); m.SetSavings(100);
+                m.Debt = new MoneyStock(0); m.SetSavings(100); BillBlockedColumnsTests.EmptyShelf(r);
                 var h = o.First(p => p.Size > 1e-6); h.Debt = new MoneyStock(3); h.SetSavings(5e-10);
             }, out _);
             // 列は債務（3）の前後の差＝丸めは債務の桁（3 の 1 ulp＝4.4e-16）で、5e-10 に対し相対 1e-7 の桁（実測のずれ 4e-17）＝許しは債務の桁の丸め 1e-15×3（約 7 ulp・0 と 5e-10 は分かれる）

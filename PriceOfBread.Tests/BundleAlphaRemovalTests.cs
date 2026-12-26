@@ -19,7 +19,7 @@ public class BundleAlphaRemovalTests
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World;
-        w.Coef.IndInvestmentSpeed = 0;   // 建設なし
+        w.Region.CapitalEnabled = false;   // 建設なし（資本の区画の無い州＝建てたい額も立たない）
         foreach (var p in w.AllPops())
         {
             p.SetSavings(1e12);

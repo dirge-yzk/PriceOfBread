@@ -26,6 +26,7 @@ public static class EconomyStep
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[]?[] BoughtPrev = []; public double[] LuxCon = [], LuxLam = [], LuxW = [], LuxNeed = [];   // (2242) c347lx 贅沢の割り当ての作業欄：先月の階級ごとの買った量の参照（財ごと）・持ち主ごとの建設と再開の発注の見込み・層ごとの λ・Σw・必需の払い（どれも月ごとに全要素を書く・月をまたいで読まない）
         public double[] SeatZero = [];   // (1842) c250rs 席 0 の再開の注文の元（1 席の能力×採算・生産者ごと・①の前に −1 へ戻す＝−1 は今の DesiredOutput を読む・月をまたいで持たない）
+        public double[] OneSeat = [];    // 1 スロットの能力×採算（作り手ごと・①の前に 0 で全要素を書く・①を通らない作り手は 0・月をまたいで持たない）＝民間の建設の望みの〈まだ 1 スロット無い工場の見込み〉が読む
         public double[] SeatsAtPlan = [];   // (2139) c323uh 窓（①）で頭数を書いた席の道の工場の、その時の席の数（他は −1・月をまたいで持たない）＝締めの後の頭数の書き直しが読む
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
@@ -62,7 +63,7 @@ public static class EconomyStep
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
-        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp;   // (1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
+        public double[] F2Rj = [], F2Q1 = []; public int[] F2Pos = []; public double F2HhRec, F2MTot, F2HoldBp, F2CheapUnit;   // F2CheapUnit＝州の安い食の単価（自給で食べた分の値が読む）・(1935) c273ff 食の混ざりの作業欄（セーブに載らない・頭で月ごとに書き直す）：飢饉の守りの留めの単価（籠の主食の格の財の最も高い買い値・主食の格が籠に無ければ籠の最も高い買い値）・財ごとの 1 回目の残り R_j（2 回目の届かない残りを籠の財へ配る重み）・POP×籠の財の 1 回目の欲しい量（POP i の籠の位置 j は i×籠の財の数＋j）・財の Id→籠の位置＋1（籠の外は 0）・州×月の家計の記した食の需要の和と市場の必要＋買い占めの分の和（計器 f2_s の二重計上の数え）
         // (2104) c315ss 自給を先に：SsF＝作物の財ごとの豊作の余り・SsNp＝主食ごとの N_j′・SsRow＝財ごとに眠りでない行があるか（頭で毎月 0 から書く）・
         //   SsFi＝農家の層・SsL＝要る労働 L*・SsRem＝まだ取っていない量・SsT＝取った量・SsH＝収穫係数 h・SsHh＝ĥ（セーブに載らない作業の欄）。
         public double[] SsF = [], SsNp = []; public bool[] SsRow = []; public int SsFi = -1; public double SsL, SsRem, SsT, SsH, SsHh;
@@ -94,7 +95,7 @@ public static class EconomyStep
         return crop;
     }
 
-    /// <summary>(2313) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭が読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
+    /// <summary>(2313) 農家の層の番号（人の農業労働を売る・倒産していない最初の生産者の層）。無ければ −1。自給の頭と、月の経済の外の食の単価（ShelfFoodUnit）が同じ 1 本を読む（Pop.SubsistenceShare は保存に載らないので見分けに使わない）。</summary>
     internal static int SubsistencePop(Region region)
     {
         var ps = region.Producers;
@@ -232,6 +233,7 @@ public static class EconomyStep
             s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.McOf = new double[np];   // (1575) S08-047
             s.SeatZero = new double[np];   // (1842) c250rs ①の前に −1 で全要素を書く＝消さない
+            s.OneSeat = new double[np];   // 同上（①の前に 0）
             s.SeatsAtPlan = new double[np];   // (2139) c323uh 同上（①の前に −1）
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
@@ -600,11 +602,17 @@ public static class EconomyStep
         return (stateMonop, distM, monRent, insure);
     }
 
-    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計の買う財（役務の外）の売れた額×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。⚠入る口は 1 人あたり（人数 0）で割るので、額の大きさは効かず〈売り買いが有るか〉だけが効く。</summary>
+    /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計が買った量（<see cref="Market.PopBought"/>・役務の外）×値段×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。
+    /// 商人の行き来の式が額の大きさを読む＝工場の材料・国・造幣に売れた分（取り分は付かない）は数えない。荷の売り上げも数えない（同じ人が荷の代金も払う＝手取りに残るのは取り分）。</summary>
     internal static double VacantMerchantEarned(Region region, Coefficients coef)
     {
         double sold = 0;
-        foreach (var g in region.Goods) if (g.BaseNeed > 0 && g.Tier != GoodTier.Service) sold += region.Markets[g.Id].LastSold * region.Markets[g.Id].Price;
+        foreach (var g in region.Goods)
+        {
+            if (g.Tier == GoodTier.Service || region.Markets[g.Id].PopBought is not { } bought) continue;
+            double q = 0; foreach (double x in bought) q += x;
+            sold += q * region.Markets[g.Id].Price;
+        }
         return sold * coef.MerchantMargin;
     }
 
@@ -682,7 +690,7 @@ public static class EconomyStep
     }
 
     /// <param name="taxClaims">先月の税の請求の満額（POP の並び・Fiscal.ClaimsByRegion）。null は 0。</param>
-    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double? avgLiteracy = null, double[]? taxClaims = null)
+    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -718,7 +726,7 @@ public static class EconomyStep
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
         var inputNeed = scratch.InputNeed;
-        var inputTrickle = scratch.InputTrickle;   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
+        var inputTrickle = scratch.InputTrickle; if (Instruments.On && world is not null) Instruments.MbillHead(world, region);   // 経1：再点火トリクルの超過分（Output超え＝止まった工場の再開発注）。〔履歴 EconomyStep.cs#84〕
         var trickleFill = scratch.TrickleFill;     // 再点火の発注の充足率（生産者ごと・A3＝持ち主の予算を通す）
         var trickleOwner = scratch.TrickleOwner;   // 同上の作業配列（持ち主POPごと）
         var investDemand = scratch.InvestDemand;   // 投資による機械・セメントの需要（資本建設）
@@ -853,6 +861,7 @@ public static class EconomyStep
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
+        var oneSeat = scratch.OneSeat; System.Array.Clear(oneSeat, 0, np);
         var seatsAtPlan = scratch.SeatsAtPlan; System.Array.Fill(seatsAtPlan, -1.0, 0, np);   // (2139) c323uh 窓で頭数を書かない作り手（眠り・倒産・席の道でない）は −1＝締めの後に書き直さない
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
@@ -885,7 +894,9 @@ public static class EconomyStep
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
-            double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
+            bool factoryMade = !fieldLike && !baumol && !isLabor;   // 投入を持つ工場＝倍率は FactoryBoost の 1 本（AI と外国の資本の見込み OneSeatNow も同じ式を読む）
+            double boost = factoryMade ? FactoryBoost(s, region, coef, productivityMultiplier, gate)
+                : baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
                 : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // RGO は効率化材(EffFill)で増産（工場は Eff=0）。(1750) c223se 工場の蒸気と電化の倍は消した＝動力の効きは労働力の並存レシピ（蒸気機関・電動）だけ（作者 11-11・11-30）
@@ -923,16 +934,11 @@ public static class EconomyStep
             if (landUsing) boost *= regionLandFactor;
             // (1820) c244sd 補助への依存で能力を削る倍率は消した（台帳 A075・名簿 57・234・235）＝支えられた工場も能力は同じ。〔履歴 EconomyStep.cs#130〕
             // 0で不読＝旧恒等。〔履歴 EconomyStep.cs#131〕
-            if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)
+            if (!factoryMade && coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)   // 工場の分は FactoryBoost の中
                 boost *= 1.0 - coef.CivilWarEconomyDisruption;
             // 規模の経済（B-2）：工場財（投入連鎖を持つ非RGO）のみ、操業規模で生産性↑＝大工場ほど単位コスト安。
             // 規模 u＝前期産出/自国市場需要。u/(u+Half)で飽和（発散しない）。輸出で規模を伸ばす国ほどボーナス＝産業集中。RGO・役務・人力は対象外。
-            if (!fieldLike && !baumol && !isLabor && coef.ScaleEconomyGain > 0)
-            {
-                double demand = System.Math.Max(region.Markets[s.GoodId].LastDemand, 1e-9);
-                double u = s.MadeOutput / demand;   // (b1219 board2 L1) 前期に作った量（供給①の前＝計画×その月の充足は前の月に作った量）
-                boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
-            }
+            // 〔線 fx/investsignal〕この節の式は FactoryBoost へ移した（読む所が 2 つになったため・値は同じ）。
             if (slotsOn && FactoryEquipment.Eligible(s)) { s.Capacity = FactoryEquipment.SlotCapacity(s, boost); }   // (1587) 旗 FactorySlots：席の能力（素の l で割る）・頭数は産出の目標の後（(1602) ②）
             else {
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
@@ -952,6 +958,7 @@ public static class EconomyStep
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
+            if (FactoryEquipment.Eligible(s)) oneSeat[pi] = OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
             produced[s.GoodId] += s.MadeOutput;   // (b1219 board2 L1) 作る量の見込み（計画×前の月の充足）の和・旧＝計画の和（清算の前の読み手＝原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む・(2061) c303lb 線 B は計画のまま残す）
             if (s.Inputs.Count == 0)
@@ -996,8 +1003,9 @@ public static class EconomyStep
         double construction = 0;
         double privateIndPerConstruction = coef.IndPerConstruction;   // privateIndPerConstruction〔履歴 EconomyStep.cs#137〕
         ConsBundle bundle = ConsBundle.Steel(coef);   // 資本家の建設の頭（BundleOf）か下の工場建設の頭で決め、需要・決済・繰越が同じ組を読む〔履歴 EconomyStep.cs#138〕
+        double newShare = 0; int newPick = -1;   // 建った束のうち、まだ 1 スロット無い工場 1 つへ行く割合と、その番号（この月の局所の値）
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
-        double conGapMoney = 0;          // (2242) 建てたい額−予算で切った後の額（自国の通貨・月）＝贅沢の割り当てが引く
+        double conGapMoney = 0;          // (2242) 建てたい額（見込みの分を除く）−予算（自国の通貨・月）＝贅沢の割り当てが引く
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
         // (1803) c239sw 鉄道の石炭の門 railCoalGate は保守と一緒に消した。〔履歴 EconomyStep.cs#140〕
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
@@ -1014,27 +1022,23 @@ public static class EconomyStep
             double budget = coef.IndInvestmentFrac.Close(Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value));   // (1408) 項 5：型のまま読む（旧 .Value*）
             if (Instruments.On && world is not null) Instruments.InvfinBudget(world, region, budget);   // (1472) invfinr_s
             // 〔履歴 EconomyStep.cs#146〕＝無補償で工場を取られた資本家が次の投資を控える掛け算は消した（(2220) c342lf・取られた分は貯蓄の減りとして予算に出る）。
-            // 収益駆動の投資：工業化の限界収益（飽和カーブの傾き＝逓減）が資本コストを上回る限り投資する。〔履歴 EconomyStep.cs#147〕
-            var (sat, grossReturn, hurdle) = InvestmentReturn(region, coef);
-            // クラウディングアウト（金利チャネル）：政府の借入で上がった国債金利プレミアムが民間投資のハードルを上げる ＝高債務国ほど民間投資が締め出され工業化が鈍る（資本希少国で強く・金本位の信用国は弱い＝条件付き）。〔履歴 EconomyStep.cs#148〕
-            double netReturn = grossReturn - hurdle;
-            // (1931) c272js 株式会社の 1.6 倍を消した（行と制度の分野ごと・台帳 A078）〔履歴 EconomyStep.cs#149〕
-            double desiredGrowth = coef.IndInvestmentSpeed * Math.Max(0, netReturn);
-            // 金と機械は輸入で手に入るが、据えて動かすには読める人が要る（洋務運動＝輸入した最新機械が動かなかった）。〔履歴 EconomyStep.cs#150〕
-            double privateAbsorb = 1.0;   // 計器（Instruments.ConsTerms）へ渡す吸収の因子＝本体が掛けた値そのもの（計器の中で計算し直さない・world=null なら 1.0＝掛けない）
-            if (world is not null)
+            // 民間の建設の望みは工場の儲けから決まる：D＝δ÷(h＋δ)×(儲けの項＋E)（式＝FactoryEquipment.PrivateBuildMoney・h＝国債の利回りの月の率・δ＝スロットの傷みの率）。
+            //   政府の借入で国債の利回りが上がれば h が上がり、民間の建設は減る（締め出し）。工場の空きは売れた量＝儲けにすでに出ているので、別に掛けない。
+            //   旧の式（工業化度の限界収益−ハードル・株高・識字の吸収・州の埋まり）の経緯〔履歴 EconomyStep.cs#147〕〔履歴 EconomyStep.cs#148〕〔履歴 EconomyStep.cs#149〕〔履歴 EconomyStep.cs#150〕
+            RatePerMonth hold = Calendar.PerYearToPerMonth(world?.GovBondRatePerYear ?? coef.BondBaseRatePerYear);
+            var want = FactoryEquipment.PrivateBuildMoney(region, hold, new RatePerMonth(coef.IndDepreciation), gateOf, oneSeat, mcOf, costL);
+            newShare = want.EstShare; newPick = want.Pick;
+            privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // 工業化度の書き手（決済の privateIndGain）だけが読む〔履歴 EconomyStep.cs#151〕
+            double unitMoney = buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);   // 束 1 つの値段＝材料（経4で鉄道/機関車も可）＋工賃
+            construction = Math.Min(want.Money, budget) / unitMoney;
+            conGapMoney = Math.Max(0, want.Money - want.Est - budget);   // 予算で切られた額のうち、儲けの項の分だけを稼ぎから取り置く（見込み E は稼ぎに入っていないお金）
+            if (Instruments.On && world is not null)
             {
-                double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef, avgLiteracy);
-                privateAbsorb = 1.0 + (pabs - 1.0);
-                desiredGrowth *= privateAbsorb;
+                Instruments.Construction(world, want.Money / unitMoney, budget / unitMoney, want.Money - want.Est, want.Est, unitMoney, construction);   // 〔履歴 EconomyStep.cs#152〕
+                Instruments.ConsRegion(world, region, want.Money / unitMoney, budget / unitMoney, unitMoney, construction);   // 〔履歴 EconomyStep.cs#153〕
+                Instruments.ConsTerms(world, region, in want, unitMoney);   // 〔履歴 EconomyStep.cs#154〕
+                Instruments.PbuildPlan(world, region, gateOf, want.Money, want.Est, budget, construction * unitMoney);   // pbuild_s
             }
-            if (FactoryEquipment.SeesVacancy(coef, region)) desiredGrowth *= FactoryEquipment.Occupancy(region, costL);   // (1614) 旗 BuildSeesVacancy：望みを州の埋まり o（Σ注入された人数÷Σ席・o≦1 は式から）で縮める
-            privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // privateIndPerConstruction〔履歴 EconomyStep.cs#151〕
-            construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
-            conGapMoney = Math.Max(0, desiredGrowth / Math.Max(Eps, privateIndPerConstruction) - construction) * buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac);
-            if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
-            if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -1247,8 +1251,14 @@ public static class EconomyStep
             militaryDemand[Catalog.InfrastructureId] += infraWant;   // 国家需要（行政・軍需と同じ経路）
         }
 
-        // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕
-        bool mpProc = region.SoldierPopIndex >= 0;
+        // 兵の給与を、兵が食を買う前に渡す（請求は今月の食の値段で数えてある＝値上がりした月の食も、その月の給与で買える）。SoldierPayBudget＝州の兵の数×単価×払える率。
+        // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕〔履歴 EconomyStep.cs#319〕
+        if (region.SoldierPopIndex >= 0)
+        {
+            var sp = region.Pops[region.SoldierPopIndex]; double pay = region.SoldierPayBudget;
+            sp.EarnedPerMonth += new MoneyPerMonth(pay); sp.RemainingBudget += Calendar.OneMonthOf(new MoneyPerMonth(pay)).Value;
+            region.StateSpent[(int)TreasuryCat.Army] += pay;
+        }
 
         // === ② 工場の投入需要 ＋ 財ごとの生産者数 ===
         // (1750) c223se 工場の電化と蒸気動力の買いの判断（倍が払う電力と石炭）は消した＝動力は労働力の並存レシピ（蒸気機関・電動）が電力と石炭を投入として買う。〔履歴 EconomyStep.cs#184〕
@@ -1297,7 +1307,7 @@ public static class EconomyStep
         }
         // 実支払いは決済で Paid へ。〔履歴 EconomyStep.cs#190〕
         // (2313) 食の代金（層ごとの市場の必要×安い食の単価）を、持ち主の予算を使う前に出す（家計の予算は読まない）。食の頭が同じ結果を読む。
-        int foodN = StapleBill(region, coef, scratch, demandGate, produced, isService, region.Goods.Count, ng, out double foodPMin, out double foodUnit);
+        int foodN = StapleBill(region, coef, scratch, demandGate, produced, region.Goods.Count, ng, out double foodPMin, out double foodUnit);
         // (1990) c286pb 植民地の不在地主の産地（Colonial.AbsenteeRgo・首都の投資家が居る州＝④の absentee と同じ区分）の再点火の注文は、在地の持ち主の予算を通さず
         //   首都の投資家の持ち高（World.Transfer が削るのと同じ max(0, 貯蓄)）で充足を決める＝min(1, 持ち高÷州の不在地主の注文の和)（持ち高に連続＝崖なし）。
         //   請求は在地の口座の支払いに載せず、④で持ち主へ払う地代から同じ額を引く（送る正味も同じ額だけ減る）＝在地の所得と地代の帳簿に素通しの額を残さない・
@@ -1702,7 +1712,7 @@ public static class EconomyStep
                         {
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
-                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
+                        if (staple) { scratch.F2Raw[fdI] += (sub + qty) * good.Nutrition; scratch.F2R[fdI] -= qty; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth(sub * scratch.F2CheapUnit); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
                     }
                     else if (staple) scratch.F2R[fdI] -= qty;   // (1944) c275ff 主食の必要が Eps 以下の POP（人数のごく小さい層）も 1 回目に買えた量を残り R から引く＝2 回目に同じ量をもう一度記さない（二重計上の禁止・事前登録 m1944 §4・追記 1）
                 }
@@ -1826,6 +1836,7 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Construction), cost, built, cost);
             if (insOn) Instruments.ConstructionFill(world!, construction, built, ration[sg], ration[mg], ration[cg], ration[lg], conLaborUnits > 0 && Catalog.LaborId < ng ? ration[Catalog.LaborId] : 1.0);   // ConstructionFill〔履歴 EconomyStep.cs#289〕
             if (insOn) Instruments.ConsRegionPaid(world!, region, built, cost);   // ConsRegionPaid〔履歴 EconomyStep.cs#290〕
+            if (insOn) Instruments.PbuildPaid(world!, cost);   // pbuild_s
             revenue[sg] += sGot * clearPrice[sg];
             revenue[mg] += mGot * clearPrice[mg];
             revenue[cg] += cGot * clearPrice[cg];
@@ -1836,7 +1847,7 @@ public static class EconomyStep
             double privateIndGain = built * privateIndPerConstruction;   // privateIndGain〔履歴 EconomyStep.cs#292〕
             if (!warmFrozen)
             {
-                if (eqOn && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.DistributeSlots(region, coef, built, costL);   // (1587) 旗 FactorySlots：席の増え＝建った束÷B（Renormalize しない）
+                if (eqOn && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.DistributeSlots(region, coef, built, costL, newShare, newPick);   // (1587) 旗 FactorySlots：席の増え＝建った束÷B（Renormalize しない）
                 else if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
                 region.Industrialization += privateIndGain;
                 // privateIndGain〔履歴 EconomyStep.cs#294〕
@@ -2028,14 +2039,6 @@ public static class EconomyStep
         {
             double got = SettleStateProcure(region, infraWant, ration[Catalog.InfrastructureId], clearPrice[Catalog.InfrastructureId], 1.0, revenue, Catalog.InfrastructureId);
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
-        }
-
-        // 兵士の給与の決済：名簿の全ての兵の月×請求の単価（SoldierPayBudget＝兵数×民間の賃金×r）＝兵士の所得（国庫→兵士で保存）。〔履歴 EconomyStep.cs#319〕
-        if (mpProc)
-        {
-            double pay = region.SoldierPayBudget;
-            region.Pops[region.SoldierPopIndex].EarnedPerMonth += new MoneyPerMonth(pay);
-            region.StateSpent[(int)TreasuryCat.Army] += pay;
         }
 
         if (insOn) Instruments.UhPre(world!, region);   // (2139) c323uh 計器 sbu_s の uh の列：窓の頭数を締めの前に控える（計器だけ）
@@ -2312,31 +2315,8 @@ public static class EconomyStep
             }
     }
 
-    /// <summary>
-    /// どちらも座礁控除後の稼働資本を渡す）。〔履歴 EconomyStep.cs#362〕
-    /// </summary>
-    internal static double IndSaturation(double productiveInd, Coefficients coef) => 1.0 + productiveInd / coef.IndProductivityScale;
-
-    /// <summary>
-    /// EconomyStep.Run の私的投資と World.EquipmentReturnShare（AI の近代化投資の信号）が同じ関数を通る。〔履歴 EconomyStep.cs#363〕
-    /// (1737) 技術の梃子（倍−1 に IndTechLeverage を掛けて粗の収益を押し上げる項）は技術水準の括弧と一緒に消した（台帳 A016）。
-    /// </summary>
-    internal static (double Sat, double Gross, double Hurdle) InvestmentReturn(Region region, Coefficients coef)
-    {
-        double sat = IndSaturation(region.ProductiveIndustrialization, coef);   // sat〔履歴 EconomyStep.cs#364〕
-        double marginalGain = coef.IndProductivityGain / (sat * sat);
-        double hurdle = coef.IndCapitalCost + coef.CrowdingOutWeight * region.CrowdingPremium - coef.EquityHeatEuphoria * region.FinancialHeat;
-        return (sat, marginalGain, hurdle);
-    }
-
-    /// <summary>
-    /// gross≦0 か NaN は 0。〔履歴 EconomyStep.cs#365〕
-    /// </summary>
-    internal static double ReturnShare(Region region, Coefficients coef)
-    {
-        var (_, gross, hurdle) = InvestmentReturn(region, coef);
-        return !(gross > 0) ? 0 : PoliticalQuantities.Clamp01(1.0 - hurdle / gross);
-    }
+    // 〔線 fx/investsignal〕工業化度の飽和とハードルから AI の信号を出す式 3 つは消した＝信号は工場の儲けから出す（World.FactoryReturns）。
+    // 旧の式の経緯〔履歴 EconomyStep.cs#362〕〔履歴 EconomyStep.cs#363〕〔履歴 EconomyStep.cs#364〕〔履歴 EconomyStep.cs#365〕
 
     /// <summary>
     /// 参照の束は BundleRef。〔履歴 EconomyStep.cs#366〕
@@ -2490,6 +2470,51 @@ public static class EconomyStep
     internal static double SeatZeroOrderBase(Producer s, bool slotsOn, double gate, double boost, double profitFactor)
     {
         if (!slotsOn || s.Scale != 0 || !FactoryEquipment.Eligible(s) || !(gate > 0) || s.Bankrupt || SeatZeroOrderOffForTest) return -1.0;   // 安い判定を先に・試験の口は末尾（腕の前の反証役の低）
+        return OneSeatOutput(s, boost, profitFactor);
+    }
+
+    /// <summary>工場（投入を持ち、農地と鉱山・役務・人の労働でない作り手）の能力に掛かるその月の倍率＝州の生産性×効率化の材×発見の門×内戦の混乱×規模の経済。Run と、Run の外で見込みを立てる <see cref="OneSeatNow"/> が同じ 1 本を読む。</summary>
+    internal static double FactoryBoost(Producer s, Region region, Coefficients coef, double productivityMultiplier, double gate)
+    {
+        double boost = productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill) * gate;
+        if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive) boost *= 1.0 - coef.CivilWarEconomyDisruption;
+        if (coef.ScaleEconomyGain > 0)
+        {
+            double demand = System.Math.Max(region.Markets[s.GoodId].LastDemand, 1e-9);
+            double u = s.MadeOutput / demand;   // (b1219 board2 L1) 前期に作った量（供給①の前＝計画×その月の充足は前の月に作った量）
+            boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
+        }
+        return boost;
+    }
+
+    /// <summary>Run の外（四半期の頭の AI の決めと四半期の末の国際金融）で、工場 <paramref name="s"/> の〈1 スロット建てた時に作る量〉と原価 <paramref name="mc"/> を今の盤面から求める。
+    /// 式は Run の供給①と同じ関数（MineralSelfCost・InputCostPerUnit・ProfitFactor・FactoryBoost・水の効き HydroEta・OneSeatOutput）。状態は書かない。</summary>
+    internal static double OneSeatNow(Producer s, World w, Region r, double gate, out double mc)
+    {
+        var c = w.Coef;
+        mc = MineralSelfCost(s, r, c, w) + InputCostPerUnit(s, r, r, c);
+        double boost = FactoryBoost(s, r, c, w.TechProductivity(r), gate);
+        return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, c));
+    }
+
+    /// <summary>職人が国に 1 人もいない時、この州で 1 人が工房を開いて受ける月の稼ぎの見込み＝職人の作り手（衣料・家具・革製品・陶磁器）のうち最良の 1 つの［1 人の能力×採算×前の月の投入の届き×(値段−投入の費用)］。
+    /// 能力・採算・倍率は Run の供給①と同じ関数。1 人が 1 つの品を作る勘定なので、和でなく最良の 1 つ（民間の建設の見込みと同じ読み）。状態は書かない。</summary>
+    internal static double VacantArtisanEarned(Region r, World w)
+    {
+        var c = w.Coef; double best = 0;
+        foreach (var s in r.Producers)
+        {
+            if (s.LaborPopIndex != r.ArtisanPopIndex || s.OwnerPopIndex != r.ArtisanPopIndex || s.Bankrupt) continue;
+            double gate = Discovery.Gate(r, s), price = r.Markets[s.GoodId].Price, cost = InputCostPerUnit(s, r, r, c);
+            double e = s.Productivity * FactoryBoost(s, r, c, w.TechProductivity(r), gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, c) * s.LastInputFill * (price - cost);
+            if (e > best) best = e;   // NaN は足さない側
+        }
+        return best;
+    }
+
+    /// <summary>1 スロットの能力（λ0÷素の l×その月の倍率）×採算＝席 0 の再開の注文と、民間の建設の望みの〈1 スロット建てた時に作る量〉が読む 1 本の式。倍率か採算が NaN・非正・無限なら 0。</summary>
+    internal static double OneSeatOutput(Producer s, double boost, double profitFactor)
+    {
         double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }
@@ -2875,8 +2900,8 @@ public static class EconomyStep
     internal static int ServiceRank(Pop p) => Politics.IsMassPop(p) ? 0 : p.IsModernElite ? 1 : 2;
 
     /// <summary>(2313) 食の籠の頭＝籠（栄養が正の財で必要の重み e＝BaseNeed×門 が 0 でない財）の重み e・買い値 bp（財の番号で引く）と、買い値の安い順（同じ値は Id 順）の並び order を書く。返り値＝籠の財の数。
-    /// 呼び手は食の代金（StapleBill）だけ。食の混ざりの頭（StapleTwoTierHead）はその結果を読む。</summary>
-    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, bool[] isService, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
+    /// 呼び手は 2 つ：月の中の食の代金（StapleBill・食の混ざりの頭 StapleTwoTierHead はその結果を読む）と、月の経済の外の見積り（ShelfFoodUnit・翌月の食の代金と兵の給与の食の分）。</summary>
+    internal static int StapleBasket(Region region, Coefficients coef, double[] gate, int ng, double[] eArr, double[] bpArr, Good[] order, out double pMin, out double holdSt, out double holdAll)
     {
         int n = 0;
         pMin = double.PositiveInfinity; holdSt = 0; holdAll = 0;
@@ -2887,8 +2912,7 @@ public static class EconomyStep
             double e = g.BaseNeed * gate[id];   // 消費のループの effBaseNeed と同じ式
             if (e == 0.0) continue;   // 必要の無い食の財は籠に入れない（消費のループも回さない）
             eArr[id] = e;
-            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
-            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
+            double bp = FoodBuyerPrice(region, coef, id);   // 消費のループの buyerPrice と同じ式
             bpArr[id] = bp;
             if (bp > holdAll) holdAll = bp;
             if (g.Tier == GoodTier.Staple && bp > holdSt) holdSt = bp;   // 飢饉の守りの留めの単価＝籠の主食の格の財の最も高い買い値（籠が 8 財になっても肉の値で留めない＝(1714) の〈主食の籠の最も高い財〉のまま）
@@ -2898,6 +2922,50 @@ public static class EconomyStep
             order[k] = g;
         }
         return n;
+    }
+
+    [ThreadStatic] private static NextFoodScratch? _nextFood;   // 国ごとに並べて走る清算の頭が読む＝糸ごとの作業欄（毎回、読む所を全部書いてから読む）
+    private sealed class NextFoodScratch
+    {
+        public readonly double[] Gate = new double[Catalog.Goods.Length], E = new double[Catalog.Goods.Length], Bp = new double[Catalog.Goods.Length], Avail = new double[Catalog.Goods.Length];
+        public readonly Good[] Order = new Good[Catalog.Goods.Length];
+    }
+
+    /// <summary>州の人が翌月の頭に買う主食の代金の見積り。PerHead＝1 人の代金（主食の必要×安い食の単価）・農家の層 FarmPop だけ先月の自給の率 SelfShare の分を引く。Known＝求めた印（借りの在る州だけで求める）。</summary>
+    internal readonly record struct NextFood(bool Known, double PerHead, int FarmPop, double SelfShare)
+    {
+        internal double Of(Region r, int pop) => PerHead * r.Pops[pop].Size * (pop == FarmPop ? 1.0 - SelfShare : 1.0);
+    }
+
+    /// <summary>翌月の食の代金の見積り（州に 1 回）＝主食の必要×単価（<see cref="ShelfFoodUnit"/>）。棚が空なら単価 0＝代金 0。盤を書かない。</summary>
+    internal static NextFood NextFoodOf(Region region, World world)
+    {
+        var s = _nextFood ??= new NextFoodScratch();
+        double unit = ShelfFoodUnit(region, world.Coef, world, s, out double u, out int farm, out double self, out _);
+        return new NextFood(true, u * unit, farm, self);
+    }
+
+    /// <summary>州の安い食の単価を、月の経済の外から今の値段で（翌月の食の代金と、兵の給与の食の分が読む 1 本）：州の全ての層の主食の必要（1 人 <paramref name="u"/>＝主食の財の BaseNeed×門の和・農家の層 <paramref name="farm"/> だけ先月の自給の率 <paramref name="self"/> の分を引く）を、
+    /// 買い値の安い順に詰めた平均の買い値＝月の中の食の代金（StapleBill）と同じ StapleBasket と StapleCheapFill。在る量＝今の在庫×(1−傷む率)＋先月の産出（今月の産出はまだ決まっていない）。
+    /// 詰めた量が 0 なら 0。発見の門も食の頭と同じ＝世界の解禁の和で読む（世界のどこかが作れる食は買える・誰も知らない食＝開幕の棚に在る缶詰は数えない）。<paramref name="pMin"/>＝籠の最も安い買い値（籠が空なら 0）。</summary>
+    private static double ShelfFoodUnit(Region region, Coefficients coef, World world, NextFoodScratch s, out double u, out int farm, out double self, out double pMin)
+    {
+        Discovery.GoodGates(region, s.Gate, Catalog.Goods.Length, world.WorldDiscovered ?? region.Discovered);
+        int n = StapleBasket(region, coef, s.Gate, Math.Min(Catalog.Goods.Length, region.Markets.Length), s.E, s.Bp, s.Order, out pMin, out _, out _);
+        if (n == 0) pMin = 0;
+        u = 0;
+        for (int j = 0; j < n; j++)
+        {
+            int id = s.Order[j].Id; var m = region.Markets[id];
+            if (s.Order[j].Tier == GoodTier.Staple) u += s.E[id];
+            s.Avail[id] = m.Stock * (1.0 - RegionWearRate(region, id, coef)) + m.LastProduced;
+        }
+        farm = SubsistencePop(region);
+        self = farm >= 0 && farm < region.Pops.Count && region.Pops[farm].FoodNeed > Eps ? PoliticalQuantities.Clamp01(region.LastSubsistenceOutput / region.Pops[farm].FoodNeed) : 0.0;
+        double need = 0;
+        for (int i = 0; i < region.Pops.Count; i++) need += u * region.Pops[i].Size * (i == farm ? 1.0 - self : 1.0);
+        double cost = StapleCheapFill(s.Order, s.Bp, s.Avail, n, need, out double filled);
+        return filled > 0 ? cost / filled : 0.0;
     }
 
     /// <summary>(1935) c273ff 食の混ざりの頭（主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない・事前登録 measurements/m1935_20261216_prereg_ff.txt）。
@@ -2935,6 +3003,7 @@ public static class EconomyStep
             var p = region.Pops[i];
             double mNeed = sc.F2M[i], nNeed = sc.F2N[i];
             double b = p.RemainingBudget, cMin = mNeed * cUnit;   // b は月初の床で 0 以上
+            if (insP && i == region.MerchantPopIndex) Instruments.MbillFood(region, b, cMin);
             if (insP && i == region.ArtisanPopIndex) Instruments.ArtfamHead(region, p, mNeed, b, cMin, cUnit);
             if (insP && Tg.Pe) Instruments.PeHead(region, i, b);   // (2254) priceelas_s・pebudget_s：月初の予算を控える（読むだけ）   // (2250) artfam_s：エンジンの b と cMin を受け取るだけ
             bool open = mNeed > 0 && n > 0;
@@ -3017,7 +3086,7 @@ public static class EconomyStep
 
     /// <summary>(2313) 食の頭の前半（家計の予算を読まない）：籠・買い値の安い順・層ごとの必要 N と市場の必要 M・安い食の単価 cUnit。層 i の食の代金＝F2M[i]×cUnit。
     /// 再開の注文（食の代金を残した後の予算から取る）と、食の混ざりの頭（StapleTwoTierHead）が同じ 1 回の結果を読む。返り値＝籠の財の数。</summary>
-    private static int StapleBill(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, bool[] isService, int ngoods, int ng, out double pMin, out double cUnit)
+    private static int StapleBill(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, int ngoods, int ng, out double pMin, out double cUnit)
     {
         int np = region.Pops.Count;
         if (sc.F2N.Length < np) { sc.F2N = new double[np]; sc.F2M = new double[np]; sc.F2Short = new double[np]; sc.F2Raw = new double[np]; sc.F2R = new double[np]; sc.F2Q = new double[np]; }
@@ -3025,7 +3094,7 @@ public static class EconomyStep
         else { System.Array.Clear(sc.F2Sold2, 0, ng); System.Array.Clear(sc.F2Pos, 0, ng); }
         if (sc.F2W.Length < ngoods) sc.F2W = new double[ngoods];
         if (sc.F2Order.Length < ngoods) sc.F2Order = new Good[ngoods];
-        int n = StapleBasket(region, coef, demandGate, ng, isService, sc.F2E, sc.F2Bp, sc.F2Order, out pMin, out double holdSt, out double holdAll);
+        int n = StapleBasket(region, coef, demandGate, ng, sc.F2E, sc.F2Bp, sc.F2Order, out pMin, out double holdSt, out double holdAll);
         sc.F2HoldBp = holdSt > 0 ? holdSt : holdAll;
         double mSum = 0;
         for (int i = 0; i < np; i++)
@@ -3044,8 +3113,32 @@ public static class EconomyStep
             sc.F2N[i] = nNeed; sc.F2M[i] = mNeed;
             mSum += mNeed;
         }
-        cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0;   // (1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
+        cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0; sc.F2CheapUnit = cUnit > 0 ? cUnit : n > 0 ? pMin : 0;   // 詰める必要か在庫と産出が 0 の月の自給の値は籠の最も安い買い値・(1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
         return n;
+    }
+
+    /// <summary>食の財の買い値＝市場の値段×買い手の楔。</summary>
+    private static double FoodBuyerPrice(Region region, Coefficients coef, int id)
+    {
+        var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, false);
+        return Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
+    }
+
+    /// <summary>この州で月の経済が 1 度でも回ったか＝先月の食の必要（<see cref="Pop.FoodNeed"/>）が数えられた層が在る。産出や売れた量では見ない＝作り手の居ない植民地の州も、先月は在る。</summary>
+    internal static bool HasLastMonth(Region region)
+    {
+        foreach (var p in region.Pops) if (p.FoodNeed > 0) return true;
+        return false;
+    }
+
+    /// <summary>兵の給与の食の分が読む州の安い食の単価＝<see cref="ShelfFoodUnit"/>（翌月の食の代金の見積りと同じ 1 本）。<paramref name="need"/>＝1 人の主食の必要。
+    /// 詰める必要か、在庫と産出が 0 なら籠の最も安い買い値。
+    /// 先月がまだ無い州（<see cref="HasLastMonth"/> でない＝開幕の 1 か月目と、取ったばかりの州の 1 か月目。賃金の側も 0）は 0：賃金も歳入もまだ測れていない月に食の分だけを請求すると、器 0 の国の兵が全て〈未払い＝失業 1〉と読まれる。</summary>
+    internal static double CheapFoodUnit(Region region, Coefficients coef, World world, out double need)
+    {
+        var s = _nextFood ??= new NextFoodScratch();
+        double unit = ShelfFoodUnit(region, coef, world, s, out need, out _, out _, out double pMin);
+        return !HasLastMonth(region) ? 0 : unit > 0 ? unit : pMin;
     }
 
     /// <summary>(1718) 2 回目の配りの割合（2 回目の最初の財で 1 回）：POP ごとの 2 回目の初めの残り F2Q（R が Eps×M を超える POP だけ）と州の和 Rc を、

@@ -26,7 +26,7 @@ public class MoneyFieldCarryTests
     [
         "Pop.LastEarnedPerMonth", "Pop.EarnedPerMonth", "Pop.PaidPerMonth", "Pop.LandRentPerMonth", "Pop.LandTaxBasisAdjPerMonth",
         "Pop.IndustrialRentPerMonth", "Pop.SubsistenceValuePerMonth",
-        "Pop.LivingRef", "Pop.FoodRef", "Pop.UnemploymentEma", "Pop.InitialFertileShare", "Pop.MilitiaShare",
+        "Pop.LivingRef", "Pop.FoodRef", "Pop.UnemploymentEma", "Pop.MilitiaShare",
         "Pop.EducationFill", "Pop.HealthFill", "Pop.NewsFill", "Pop.RadioFill", "Pop.UnemploymentRate",
         "Pop.NeedMet", "Pop.NeedTotal", "Pop.FoodMet", "Pop.FoodNeed",
     ];

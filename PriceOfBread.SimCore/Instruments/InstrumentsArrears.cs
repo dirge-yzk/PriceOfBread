@@ -2,8 +2,8 @@ namespace PriceOfBread.SimCore;
 
 // (1284) c132df 計器 arrears_s：Fiscal.Step の頭（本位の停止の門と不履行の累計の前）で、同じ盤面の旧の規則（r＜GoldSuspendMinFundingRatio で離れる・判定の後）と
 // 新の規則（旗 ArrearsOnePredicate：不履行の導火線と同じ述語で離れる・判定の前）を両方数える。
-// 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）・エンジンの関数を呼ばない
-// （上限の内か・正貨カバー・述語・月の量〔(1250) の式〕・累計は計器の算術）。受け取るのは月の局所の spare（切り下げの後の余り）と unopenedRoom だけ。
+// 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）・エンジンの関数は述語 Fiscal.Owes と持ち越し Fiscal.ArrearsCarried だけを呼ぶ
+// （上限の内か・正貨カバー・月の量〔(1250) の式〕・累計は計器の算術）。受け取るのは月の局所の spare（切り下げの後の余り）・unopenedRoom・squeezedForeign（取り立ての金で外国へ払った利子÷月の請求＝月の量に足す）・foreignDebtFrac（利子のうち外国へ行く割合）だけ。
 // 行＝〈導火線の述語 owes が真〉か〈金本位の月に旧か新の停止の述語が真〉の月だけ。cumOld・cumNew は計器が持つ影の累計（owes が偽の月に 0・線に届いた月の後に 0）。
 public static partial class Instruments
 {
@@ -29,7 +29,7 @@ public static partial class Instruments
     }
 
     /// <summary>受け口（Fiscal.Step の頭・毎月呼ばれ、計器が閉じていれば入口で返る）。</summary>
-    internal static void ArrearsMonth(World w, Coefficients c, double spare, double unopenedRoom)
+    internal static void ArrearsMonth(World w, Coefficients c, double spare, double unopenedRoom, double squeezedForeign, double foreignDebtFrac)
     {
         if (!On || !Tg.Arrears) return;   // On はこの関数の中で 1 回だけ読む（Fiscal.Step の読みを増やさない＝OnDoubleReadScanTests）
         double r = w.FiscalFundingRatio.Value, debt = w.GovDebt.Value;
@@ -39,7 +39,7 @@ public static partial class Instruments
         double prevRatio = s.PrevRev > 0 ? s.PrevInt / s.PrevRev : double.NaN;   // (1322) 列 prevInterestToRevenue＝前の月の呼びの末に見た利払い÷歳入（underLimit の判定に使った比・歳入≦0 は nan）
         s.PrevInt = intr; s.PrevRev = rev;
         bool warm = w.WarmupFrozen;
-        bool owes = r < 1 && debt > 1e-9 && !under && !warm;
+        bool owes = Fiscal.Owes(w, r, squeezedForeign, under);
         bool mon = w.MonetaryEnabled, onGold = w.OnGoldStandard, law = w.MetallicStandardLaw;
         double broad = w.BroadMoney.Value;
         double cover = broad > 1e-9 ? w.BaseMoney.Value / broad : 1.0;
@@ -49,9 +49,9 @@ public static partial class Instruments
         double aOld = 0, aNew = 0;
         if (owes)
         {
-            aOld = ArMonthAmount(c, onGold, r, spare, unopenedRoom);                 // 旧：離れる判定は累計の後＝この月の本位は今のまま
-            aNew = ArMonthAmount(c, onGold && !predNew, r, spare, unopenedRoom);     // 新：先に離れた後の本位で積む
-            s.CumOld += aOld; s.CumNew += aNew;
+            aOld = ArMonthAmount(c, onGold, r, spare, unopenedRoom) + squeezedForeign;                 // 旧：離れる判定は累計の後＝この月の本位は今のまま
+            aNew = ArMonthAmount(c, onGold && !predNew, r, spare, unopenedRoom) + squeezedForeign;     // 新：先に離れた後の本位で積む
+            s.CumOld = Fiscal.ArrearsCarried(s.CumOld, r, foreignDebtFrac) + aOld; s.CumNew = Fiscal.ArrearsCarried(s.CumNew, r, foreignDebtFrac) + aNew;
         }
         else { s.CumOld = 0; s.CumNew = 0; }
         if (owes || predOld || predNew)

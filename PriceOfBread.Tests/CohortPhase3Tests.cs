@@ -12,11 +12,10 @@ namespace PriceOfBread.Tests;
 public class CohortPhase3Tests
 {
     [Fact]
-    public void Phase3_既定係数が方針どおり()   // 休眠復旧2026-07-08 第(iii)段：出生の女性プール律速＋カップル律速を有効化（人口保存は下のON経路テストが番人）
+    public void Phase3_既定係数が方針どおり()   // 人口保存は下のON経路テストが番人（出生の側の下限の係数は 〈番号は合流が付ける〉 で消した＝番人は CoupleBirthTests）
     {
         var c = new Coefficients();
         Assert.Equal(0.75, c.OldLaborFactor);       // 【史実値へ2026-08-08作者裁定＝19世紀の高齢労働参加×体力減。0.6は経済較正が拒否→0.75】旧0.92(2026-07-18)
-        Assert.Equal(0.05, c.FertileShareFloor.Value);     // 第(iii)段有効化＝プール正規化の下限フロア（出生集中の防止・セット必須）
     }
 
     [Fact]
