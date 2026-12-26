@@ -184,17 +184,17 @@ public static partial class Instruments
         return free * w.CostPriceLevel * (c.TransportDecay / c.TransportCapPerUnit * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult) + coalQ * fuel);
     }
 
-    /// <summary>(2317) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 の式）。国のある標的は nan。</summary>
+    /// <summary>(2317) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>
     static string InvadeLandCols(Coefficients c, Power self, Power t, LandWatch wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
-        double farmK = 0, farmTax = 0;
+        double farmK = 0, farmTax = 0; double? voice = c.TaxConsentWeight > 0 ? w.ColonialSuffrage == ColonialSuffrageLaw.Full ? 1 : 0 : null;   // 取った後の州は植民地格・住民は宗主の中核民族でない＝全員の法の時だけ声を持つ
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
                 if (p.ClassId == PopClass.Peasant && p.Size > 0)
                 {
                     farmK += p.Size;
-                    farmTax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
+                    farmTax += Fiscal.AssessPop(w, c, p, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
         double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1, taxM = 0, burden = 0;
         foreach (var col in t.ColonyList)
@@ -343,7 +343,7 @@ public static partial class Instruments
         if (t.Nation is null && t.ColonyList.Count == 0) return 3;
         if (d.IsAtWar(self, t)) return 4;
         if (!skipAlly && d.HasAlliance(self, t)) return 5;
-        if (t.Nation is not null && d.DependentCount(self) >= c.MaxDependents) return 6;   // (2317) 標的に国がある時だけ（World.CanInvade と同じ条件）
+        if (d.DependentCount(self) >= c.MaxDependents) return 6;
         { GateSides(d, c, self, t, out double l, out double r); if (!(self.LandSurplus > 0) || !(l >= r)) return 7; }   // (2193) 陸の余りの門（計器の側で組み直す）
         if (d.IsSeaCrossing(self, t))
         {

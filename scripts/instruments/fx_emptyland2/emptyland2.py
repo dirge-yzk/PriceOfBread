@@ -1,19 +1,25 @@
-# 国の無い土地の侵略の門（設計 D:/PoB_work/spare_1205/root1226_emptyland.md 版 4 の V5・事前登録 measurements/m2317_20261227_prereg_el.txt）：python -I -X utf8 emptyland2.py <生> <種の起点> [種の数]
+# 国の無い土地の侵略の門（設計 D:/PoB_work/spare_1205/root1227_emptyland3.md 3 章・W1〜W4 の字は root1226_emptyland.md 版 4 の V5）：python -I -X utf8 emptyland2.py <生> <種の起点> [種の数] [v0]
+#   末尾の v0 ＝損得の条件だけを外した腕（枝 fx/emptyland3_v0・種 1〜10 と 11〜20・348 四半期＝1783〜1870 年）の生。止める門は、本物の腕が W1〜W4、v0 の腕が W5′ と W4′。ほかは記録だけ（W5 は本物の腕でも記録）。
+#   W5′＝見込みの正負が、5 年後の実の得の土地と損の土地を分けるか：J＝（実が得の行のうち見込みが正の割り）＋（実が損の行のうち見込みが正でない割り）−1 が 0.5 以上。いつも取る・いつも断る・でたらめは 0、完全なら 1。得と損の行の片方でも 20 に届かなければ〈読めない〉。
+#   W4′＝同じ行で、W4 と同じ線（見込み÷実の中央が 税 0.70〜1.30・船 0.60〜1.40）。
 #   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する。終わりの符号 1＝どれかの門が破れた（列の無い表も破れ）。
 import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
 NEED=[f'land{k}' for k in('TaxPerMonth','ShipPerMonth','ShipBurdenIndex','EngineNetPerMonth','ShipBurdenAddedIndex','Count','ShipBurdenAddedLandCount')]+[f'land{y}y{k}' for y in(5,20) for k in('HeldCount','TaxPerMonth','MonopolyPerMonth','AdminPerMonth','ShipPerMonth','PublicPerMonth','BuildPerMonth','StateFactoryPerMonth','ArmyPerMonth')]
 BROKEN=[];UNREAD=[]
+STOP=set()   # この腕で止める門（ほかは記録）
 def verdict(g,t,*x):
+    if g not in STOP: print(g,'記録:',t,*x);return
     print(g,'判定:',t,*x)
     if t=='破れた': BROKEN.append(g)
     if t.startswith('読めない'): UNREAD.append(g)
 EI=('Tax','Ship')   # 見込みの項
 def main():
-    d,b=sys.argv[1],int(sys.argv[2]);n=int(sys.argv[3]) if len(sys.argv)>3 else 10;rows=[];state=C.Counter();cap={};opened=[];tried=set()
+    v0=sys.argv[-1]=='v0';arg=sys.argv[1:-1] if v0 else sys.argv[1:];STOP.update(("W5′","W4′") if v0 else ('W1','W2','W3','W4'))
+    d,b=arg[0],int(arg[1]);n=int(arg[2]) if len(arg)>2 else 10;rows=[];state=C.Counter();cap={};opened=[];tried=set()
     for s in range(b,b+n):
         lack=[k for k in NEED if k not in open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig').readline().rstrip('\r\n').split('\t')]
-        if lack: print(f'種 {s} の invade_s に列が無い {len(lack)} 本',*lack[:4]);[verdict(g,'破れた') for g in('W1','W2','W3','W4','W5')];return 1
+        if lack: print(f'種 {s} の invade_s に列が無い {len(lack)} 本',*lack[:4]);[verdict(g,'破れた') for g in sorted(STOP)];return 1
         for r in csv.DictReader(open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'):
             tried.add((s,r['invader'],r['q']))
             if r['targetIsNation']!='0': state[r['invader']]+=1
@@ -37,7 +43,10 @@ def main():
     verdict('W2','読めない（母集合 0）' if not rows else '破れた' if neg else '通った')
     for y in(5,20):
         q=[x for x in sub if F(x[1][f'land{y}yHeldCount'])==F(x[1]['landCount'])>0]
-        if not q: print(f'{y} 年後 読める行が無い');continue
+        if not q:
+            print(f'{y} 年後 読める行が無い')
+            if y==5: [verdict(g,'読めない（母集合 0）') for g in(("W5′","W4′") if v0 else ('W3','W4'))]
+            continue
         v=lambda r,k:F(r[f'land{y}y{k}PerMonth'])
         net=lambda r:v(r,'Tax')+v(r,'Monopoly')-v(r,'Admin')-v(r,'Public')-v(r,'Ship')   # 社会保障・兵の給与・工事の材料・国営工場の損益は入れない（訳は設計 V0）
         full=[x for x in q if not net(x[1])-v(x[1],'Army')-v(x[1],'Build')-v(x[1],'StateFactory')>0]
@@ -47,7 +56,12 @@ def main():
         e=[(F(r['landTaxPerMonth'])-F(r['landShipPerMonth']))/net(r) if net(r)>0 else float('inf') for _,r in q];z=sum(.5<=x<=2 for x in e)/len(e)   # 実が正でない行は無限大＝外れに数える
         print(f'{y} 年後 見込みの損得が実の 0.5〜2 倍に入る行の割り {z:.0%}・比の中央 {st.median(e):.2f}')
         if y==5: verdict('W3','読めない（20 行未満）' if len(q)<20 else '通った' if len(loss)<=.15*len(q) else '破れた');verdict('W5','読めない（20 行未満）' if len(q)<20 else '通った' if z>=.5 else '破れた')
-        if y==5: t,h=[st.median(F(r[f'land{k}PerMonth'])/v(r,k) if v(r,k)>0 else 1.0 if F(r[f'land{k}PerMonth'])<=0 else float('inf') for _,r in q) for k in('Tax','Ship')];verdict('W4','読めない（20 行未満）' if len(q)<20 else '通った' if .7<=t<=1.3 and .6<=h<=1.4 else '破れた',f'税 {t:.2f}・船 {h:.2f}')
+        if y==5: t,h=[st.median(F(r[f'land{k}PerMonth'])/v(r,k) if v(r,k)>0 else 1.0 if F(r[f'land{k}PerMonth'])<=0 else float('inf') for _,r in q) for k in('Tax','Ship')];verdict("W4′" if v0 else 'W4','読めない（20 行未満）' if len(q)<20 else '通った' if .7<=t<=1.3 and .6<=h<=1.4 else '破れた',f'税 {t:.2f}・船 {h:.2f}')
+        if y==5:   # W5′：数え方は本物の腕でも印字する（取った土地しか無い＝見込みが正でない行は 0 なので、読むのは v0 の腕だけ）
+            go=lambda r:F(r['landEngineNetPerMonth'])>0;J=lambda m:(sum(net(r)>0 and go(r) for _,r in m),sum(net(r)>0 for _,r in m),sum(not net(r)>0 and not go(r) for _,r in m),sum(not net(r)>0 for _,r in m))
+            a,g1,e0,l1=J(q);j=a/g1+e0/l1-1 if g1 and l1 else float('nan')
+            print(f'W5′ 実が得 {g1} 行のうち見込みが正 {a}・実が損 {l1} 行のうち見込みが正でない {e0}・J {j:.2f}・清だけ {J([x for x in q if x[1]["invader"]=="清"])}・清のほか {J([x for x in q if x[1]["invader"]!="清"])}（得の当たり・得・損の当たり・損）')
+            verdict("W5′",'読めない（得か損の行が 20 未満）' if min(g1,l1)<20 else '通った' if j>=.5 else '破れた',f'J {j:.2f}')
         # 国をまたぐ和は通貨が違う＝全ての国の行は、行の中の比の中央値だけを出す
         for lab in['（全ての国）']+[k for k,_ in C.Counter(r['invader'] for _,r in q).most_common()]:
             m=[r for _,r in q if lab=='（全ての国）' or r['invader']==lab];g=lambda r,k:F(r[f'land{y}y{k}PerMonth']);o=[lab,len(m),f"損 {sum(not net(r)>0 for r in m)}"]

@@ -1735,23 +1735,25 @@ public sealed class Diplomacy
     internal readonly record struct LandRates(double TaxPerK, double ShipPerBurden);
 
     /// <summary>(2317) 国の無い土地を取った月から増える税と補給の船の費用の見込み（自国の通貨・月）。
-    /// 専売と行政は入れない：取った直後の州は市場の買い手も役人も居ない＝どちらも 0 から始まり、育つ間は専売の取りが実際に払う行政をわずかに上回るだけで、ほぼ打ち消し合う（基線の実の帳。設計 root1226_emptyland.md 版 4）。
+    /// 専売は入れない：どの財を専売するか・率・漏れは国が決めるが、その土地の住民が市場でどれだけ買うかを、取る前に読む物が無い（取る前の土地には市場も層も無い）。欠けは〈取らない〉側へ外れる（設計 root1227_emptyland3.md 2 章）。
+    /// 行政は入れない：取った直後の州は役人が居ない＝0 から始まり、5 年後に払った行政も税の 2% ほど（基線の実の帳）。
     /// 社会保障は入れない：国の請求は裁量の余剰の枠で決まっていて（<see cref="Fiscal.WelfareClaim"/>）、住民が増えても増えず、同じ額を多い頭数で分けるだけ。
     /// 兵の給与と装備も入れない：住民が増えた分だけ国庫の払いも陸の力も増えるが、どちらも数えない。門の陸の余り（<see cref="LandSurplusGate"/>）は今の余りだけを見る＝取った後の払いはどこにも数えられていない。</summary>
     internal readonly record struct LandGain(double Tax, double Ship) { internal double Net => Tax - Ship; }
 
     /// <summary>(2317) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
-    /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均・
+    /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均。同意だけは、取った後の州で払う住民の物で読む（植民地格の州の選挙権の法・住民は宗主の中核民族でない）・
     /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）と、同じ船腹の汽船の分の燃料（国庫が買う 1 船腹あたりの量は <see cref="Colonial.Step"/> と同じ・財の選びも同じ関数・値段は船と同じ読み）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
         double farmers = 0, tax = 0;
+        double? voice = c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, new Region { Tier = RegionTier.Colonial }, new Pop { CoreEthnicShare = new Share(0.0) }) : null;   // 取った後の州の住民の算入（併合が植民地の州に置く格と民族の割合）
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
                 if (p.ClassId != PopClass.Peasant || !(p.Size > 0)) continue;
                 farmers += p.Size;
-                tax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
+                tax += Fiscal.AssessPop(w, c, p, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
             }
         double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
         foreach (int g in c.ShipGoodIds)

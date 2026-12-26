@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2317) AI の国は、国の無い土地を、取った月から増える税が補給の船の費用を上回る時だけ取る（設計 root1226_emptyland.md 版 4）。
+/// <summary>(2317) AI の国は、国の無い土地を、取った月から増える税が補給の船の費用を上回る時だけ取る（設計 root1226_emptyland.md 版 4・root1227_emptyland3.md）。
 /// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・専売の取り 9,999 と行政の値段 77 と行政の充足 0.5（読まれない事を見る）・船の容量 45,000 と負担 0.5（塞がっていない船腹 30,000）・帆船の参照の値段×物価水準＝10（市場の値段は 25＝読まれない事を見る）。
 /// 手の数：税 0.1／千人・船 30,000×0.02×10÷30＝200／負担 1。土地の届きは 0.7×(0.1＋0.5)＝0.42（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
 [Collection("Instruments")]   // ⑩ が計器の静的な状態を使う
@@ -157,23 +157,35 @@ public class EmptyLandGainTests
     }
 
     [Theory]
-    [InlineData(7, true)]
-    [InlineData(8, false)]
-    public void 属国の上限は国のある標的だけを断る(int dependents, bool stateOpen)
+    [InlineData(ColonialSuffrageLaw.None, 0.65)]
+    [InlineData(ColonialSuffrageLaw.OwnNationals, 0.65)]
+    [InlineData(ColonialSuffrageLaw.Full, 0.825)]
+    public void 成年男子の選挙権の国は納税の同意を植民地格の州の法で読む(ColonialSuffrageLaw law, double consent)
     {
-        var (sim, w, me) = Board("アクモラ", state: true); var d = sim.Diplomacy;
-        var land = Empty(d, "カザフ草原", 0.5, Land("アクモラ", 800));
-        var state = sim.Nations[1].World.SelfPower!;
-        Assert.Equal(PowerRank.Minor, d.RankOf(state));
-        for (int i = 0; i < dependents; i++) d.SetDependency(me, Empty(d, "属国" + i, 0.1));
-        Assert.Equal(dependents, d.DependentCount(me)); Assert.Equal(8, w.Coef.MaxDependents);
-        Assert.Equal(stateOpen, w.CanInvade(state, out string why)); Assert.Equal(stateOpen ? "" : "属国が上限", why);
-        Assert.True(w.CanInvade(land, out why), why);
-        Assert.Equal(stateOpen ? 0 : 6, Instruments.WarShadowGate(w, d, w.Coef, me, state));
-        Assert.Equal(0, Instruments.WarShadowGate(w, d, w.Coef, me, land));
-        if (stateOpen) return;
-        AiStep(w);   // 上限の下でも、得のある土地は取る
-        Assert.True(Owns(w, "アクモラ"));
+        // 本国の農民は全員が自国民・成年の半分が女＝声 0.5 → 同意は 1−0.35×0.5＝0.825。取った土地の住民は、全員に選挙権を与える法の時だけ同じ声を持ち、ほかは声 0 → 1−0.35＝0.65
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_landc_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, null);
+            var (sim, w, _) = Board("マノクワリ"); var c = w.Coef;
+            Instruments.Phase(sim, 1789UL, "open");
+            c.TaxConsentWeight = 0.35; w.Suffrage = Suffrage.AdultMale; w.ColonialSuffrage = law;
+            var farmer = w.Region.Pops.First(p => p.ClassId == PopClass.Peasant); farmer.SetAdultFemaleShare(0.5); farmer.CoreEthnicShare = new Share(1.0);
+            Assert.NotEqual(RegionTier.Colonial, w.Region.Tier);
+            var t = Empty(sim.Diplomacy, "マレー", 0.5, Land("マレー", 550));   // 届き 0.7
+            double tax = 550 * 0.1 * 0.7 * consent;
+            Near(tax, Gain(w, t).Tax);
+            w.ShipCapacity *= 550 * 0.1 * 0.7 * 0.74 / Gain(w, t).Ship;   // 船の費用を同意 0.65 と 0.825 の間に置く＝読みの違いが、取る取らないを分ける
+            bool takes = consent > 0.74;
+            AiStep(w); Assert.Equal(takes, Owns(w, "マレー"));
+            if (!takes) Assert.True(w.Invade(t));   // 下は、取った後の州の本当の算入と、計器の写し
+            var r = w.Regions.Single(x => x.Name == "マレー"); var native = r.Pops.First(p => p.ClassId == PopClass.Peasant);
+            Assert.Equal(RegionTier.Colonial, r.Tier); Assert.Equal(law == ColonialSuffrageLaw.Full ? 1.0 : 0.0, InterestGroups.SuffrageInclusion(w, r, native));
+            Instruments.Close(sim);
+            var inv = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); Assert.Equal(2, inv.Length);
+            Near(tax, double.Parse(inv[1].Split('\t')[Array.IndexOf(inv[0].Split('\t'), "landTaxPerMonth")], System.Globalization.CultureInfo.InvariantCulture), 1e-6);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     [Fact]
