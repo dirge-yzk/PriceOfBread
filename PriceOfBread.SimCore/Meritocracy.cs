@@ -6,8 +6,9 @@ public static class Meritocracy
 
     public static void Step(World w, Coefficients c)
     {
-        if (Instruments.On) Instruments.MbillQuarter(w);
-        EndUncoveredBills(w);
+        bool ins = Instruments.On;
+        if (ins) Instruments.MbillQuarter(w);
+        EndUncoveredBills(w, ins);
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
@@ -17,7 +18,6 @@ public static class Meritocracy
         double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0;
-        bool ins = Instruments.On;
         _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         if (ins) Instruments.ClsBegin(w);
@@ -100,10 +100,10 @@ public static class Meritocracy
 
             if (merchant is not null && merchFlow > 0)
             {
-                double szM0 = ins ? merchant.Size : 0, svM0 = ins ? merchant.Savings.Value : 0;
+                double szM0 = ins ? merchant.Size : 0; MoneyStock svM0 = merchant.Savings;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
                 Move(from, merchant, merchFlow, c);
-                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(r, merchant.Size - szM0, merchant.Savings.Value - svM0); }
+                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(r, merchant.Size - szM0, merchant.Savings - svM0); }
             }
             if (r.ArtisanPopIndex >= 0 && xs[tn] > 1.0 && avgPerCap > Eps && from.Size > Eps
                 && AssetPerCap(from) >= avgPerCap)
@@ -236,36 +236,38 @@ public static class Meritocracy
     /// <summary>商人の返せない借りを終わらせる（四半期に 1 度・社会移動の頭）。覆えない額 L＝max(0, 借り−貯蓄−店に在る商人の荷の値打ち)。国の全ての州の L を足し、和を国の資本家の貯蓄から貯蓄の比で 1 回だけ取って消す
     /// （今の銀行は国の資本家へ貸し、国の資本家から取り立てる＝Credit.MoveLoans）。足りなければどの州も同じ割りだけ消す＝州の並びに依らない。手形と同じ額が貯蓄から消える＝基礎の貨幣は動かない。
     /// 商人のうち 消した額÷借り の割合が、お金も借りも国債も持たずに工場労働者へ移る。手元の国債は覆いに数えない（売って返す道が無い）。商人の居ない州の借りには触れない。</summary>
-    internal static void EndUncoveredBills(World w)
+    internal static void EndUncoveredBills(World w, bool ins = false)
     {
-        List<(Region At, Pop Merchant, double Bare)>? bad = null; double sum = 0;
+        List<(Region At, Pop Merchant, MoneyStock Bare)>? bad = null; MoneyStock sum = default;
         foreach (var r in w.Regions)
         {
             if (r.MerchantPop is not { Size: > 1e-12 } m || r.MeritFromIndex < 0) continue;
-            double bare = UncoveredBill(r, m);
-            if (bare > 0) { (bad ??= []).Add((r, m, bare)); sum += bare; }
+            var bare = UncoveredBill(r, m);
+            if (bare > default(MoneyStock)) { (bad ??= []).Add((r, m, bare)); sum += bare; }
         }
         if (bad is null) return;
+        double due = sum.Value;
         var lenders = new List<Pop>();   // 資本家の層だけ。CapitalMarket.Investors（商人・技師・医者なども含む）から取ると、破産した商人が自分の損を払う
-        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) lenders.Add(r.Pops[r.InvestorPopIndex]);
-        double paid = World.Transfer((w, lenders), (null, null, null), sum, outside: World.Outside.HouseholdCredit);
+        MoneyStock held = default;
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { var p = r.Pops[r.InvestorPopIndex]; lenders.Add(p); if (p.Savings > default(MoneyStock)) held += p.Savings; }
+        double paid = World.Transfer((w, lenders), (null, null, null), due, outside: World.Outside.HouseholdCredit);
         if (!(paid > 0)) return;
-        double borne = paid < sum ? paid / sum : 1.0;
+        double borne = held >= sum ? 1.0 : paid / due;   // 足りる時は丸めの端数を挟まない＝覆えない額が丸ごと消える
         foreach (var (r, m, bare) in bad)
         {
-            var lost = new MoneyStock(bare * borne); double had = m.Size, gone = had * (lost / m.Debt);
+            var lost = bare * borne; double had = m.Size, gone = had * (lost / m.Debt);
             m.Debt -= lost;
             Pop.Blend(m, r.Pops[r.MeritFromIndex], gone, money: false);
-            if (Instruments.On) Instruments.MbillBankrupt(w, r, had, had - m.Size, bare * borne);
+            if (ins) Instruments.MbillBankrupt(w, r, had, had - m.Size, lost);
         }
     }
 
     /// <summary>商人の借りのうち、貯蓄と、店に在る商人の荷の今の値打ちで覆えない額。</summary>
-    internal static double UncoveredBill(Region r, Pop merchant)
+    internal static MoneyStock UncoveredBill(Region r, Pop merchant)
     {
-        double cover = Math.Max(0, merchant.Savings.Value);
-        foreach (var g in r.Markets) cover += (g.MerchantShare * new MoneyStock(g.Stock * g.Price)).Value;
-        return Math.Max(0, merchant.Debt.Value - cover);
+        MoneyStock none = default, cover = merchant.Savings > none ? merchant.Savings : none;
+        foreach (var g in r.Markets) cover += g.MerchantShare * new MoneyStock(g.Stock * g.Price);
+        return merchant.Debt > cover ? merchant.Debt - cover : none;
     }
 
     internal static int ClassOf(Region r, int i)

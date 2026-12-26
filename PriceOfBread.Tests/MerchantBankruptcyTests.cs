@@ -129,8 +129,8 @@ public class MerchantBankruptcyTests
     [Fact]
     public void 何も持たない商人は全員が破産し借りは0になる()
     {
-        var b = new Board(); b.Put(b.A, 0.7, 0, 0, merchants: 0.3); Board.Capital(b.A).SetSavings(1000); b.Quarter();
-        Assert.Equal(0.0, Board.Mer(b.A).Debt.Value); Is(0, Board.Mer(b.A).Size, "商人"); Is(200.3, Board.Worker(b.A).Size, "工場労働者"); Is(0, b.Loans, "家計の与信");
+        var b = new Board(); b.Put(b.A, 0.7, 0, 0, merchants: 0.3); double each = 1000.0 / 3; foreach (var r in b.W.Regions) if (r.InvestorPopIndex >= 0) { Board.Capital(r).SetSavings(each); each *= 1.1; } b.Quarter();   // 資本家が多くの州に分かれる＝取った額の和に丸めの端数が出る
+        Assert.Equal(0.0, Board.Mer(b.A).Debt.Value); Assert.Equal(0.0, Board.Mer(b.A).Size); Is(200.3, Board.Worker(b.A).Size, "工場労働者"); Is(0, b.Loans, "家計の与信");
     }
 
     /// <summary>毎四半期、借りが 9 増え、店の荷と貯蓄が減る商人を 40 四半期：段の直後ごとに 借り≦貯蓄＋店の荷。基礎の貨幣と与信＝借りの和はどの四半期も保つ。</summary>
@@ -144,7 +144,7 @@ public class MerchantBankruptcyTests
             {
                 var m = Board.Mer(r); double shop = r.Markets[0].Price * 4;
                 b.Put(r, m.Debt.Value + 9, m.Savings.Value * .9, shop * .97, m.Size); double cover = m.Savings.Value + shop * .97;
-                Assert.Equal(m.Debt.Value > cover, Meritocracy.UncoveredBill(r, m) > 0);
+                Assert.Equal(m.Debt.Value > cover, Meritocracy.UncoveredBill(r, m).Value > 0);
             }
             double had = Board.Mer(b.A).Size; Is(0, b.Quarter(), $"四半期 {q} の基礎の貨幣の動き");
             foreach (var r in new[] { b.A, b.B }) Assert.True(Board.Mer(r).Debt.Value <= Board.Mer(r).Savings.Value + r.Markets[0].Price * 4 + 1e-9, $"四半期 {q}：{r.Name} の借りが貯蓄と店の荷を超えたまま");

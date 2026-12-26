@@ -85,6 +85,7 @@ public class MerchantFlowTests
         Pop worker = r.Pops[r.MeritFromIndex], merchant = r.Pops[r.MerchantPopIndex];
         worker.SetSavings(800); worker.Debt = new MoneyStock(500); worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(200);
         merchant.Size = merchants; merchant.SetSavings(merchants > 0 ? 40 : 0); merchant.Debt = new MoneyStock(60); merchant.EarnedPerMonth = new MoneyPerMonth(400); merchant.LastEarnedPerMonth = new MoneyPerMonth(60);
+        var shelf = r.Markets[0]; shelf.Stock = 10; shelf.Price = 10; shelf.MerchantShare = new Share(1);   // 借り 60 は貯蓄 40 と店の荷 100 で覆える＝破産（MerchantBankruptcyTests）は起きない
         return (w, r, merchant, worker);
     }
 
@@ -218,6 +219,7 @@ public class MerchantFlowInstrumentTests
                 Pop mt = r.Pops[r.MerchantPopIndex], wk = r.Pops[r.MeritFromIndex];
                 mt.Size = 10; mt.SetSavings(40); mt.Debt = new MoneyStock(60); mt.LastEarnedPerMonth = new MoneyPerMonth(settled);
                 wk.Size = 100; wk.SetSavings(800); wk.Debt = new MoneyStock(500); wk.LastEarnedPerMonth = new MoneyPerMonth(200);
+                var shelf = r.Markets[0]; shelf.Stock = 10; shelf.Price = 10; shelf.MerchantShare = new Share(1);   // 借り 60 は貯蓄 40 と店の荷 100 で覆える＝破産は起きない
             }
             Meritocracy.Step(w, c);
             foreach (bool colonial in new[] { false, true })

@@ -102,9 +102,10 @@ public static partial class Instruments
     }
 
     /// <summary>破産の後：前に居た商人・工場労働者へ移った商人・資本家の貯蓄から消した額（州ごと）。</summary>
-    internal static void MbillBankrupt(World w, Region r, double had, double gone, double loss)
+    internal static void MbillBankrupt(World w, Region r, double had, double gone, MoneyStock lost)
     {
         if (!MbillOn || w.WarmupFrozen) return;
+        double loss = lost.Value;
         if (MbillNations.TryGetValue(w, out var n))
         {
             double was = n.Loss; n.Loss += loss; n.V[6] += loss;
@@ -115,10 +116,10 @@ public static partial class Instruments
     }
 
     /// <summary>社会移動で工場労働者から商人へ入った人数と、持ち込んだ貯蓄（移す前後の商人の差）。</summary>
-    internal static void MbillEnter(Region r, double people, double savings)
+    internal static void MbillEnter(Region r, double people, MoneyStock savings)
     {
         if (!MbillOn || !MbillAccs.TryGetValue(r, out var a) || !a.Open) return;
-        a.V[44] += people; if (a.QFood > 0) a.V[45] += savings / a.QFood;
+        a.V[44] += people; if (a.QFood > 0) a.V[45] += savings.Value / a.QFood;
     }
 
     // ---- 国×年の表 mbilln_s（積むのは mbill_s を選んだ走りだけ・書くのは mbilln_s も選んだ走りだけ）----
