@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(486) 保存則の穴の番人：清算所が払い手の売上（<see cref="InternationalMarket.PaySales"/>）で、その財の生産者が居ない州の商人 POP の人数が 0（階級が絶えた）のとき、
 /// 買い手が清算所へ払い込んだ額が世界から消えた（受け手の重みの和が 0＝移し方の1本が動かさない）。直し＝払い手が清算所で**鋳造でない**ときだけ、商人が人数 0 なら州の全 POP（頭数）へ。
-/// 払い手が POP・国庫のとき、および鋳造（minted）のときは従来どおり（受け手不在なら動かさず払い手に残る／鋳造しない）。
+/// 払い手が POP・国庫のときも同じ（2026-12-26・線 1：荷の代金を手形で払うのが州の人になったので、売り上げも州の人へ。前は動かさず、払い手がただで財を得た）。鋳造（minted）のときだけ従来どおり（受け手不在なら鋳造しない）。
 /// 期待は実装と同じ出所から作らない：払った額（literal）と、州の全 POP の貯蔵の増分の和を突き合わせる。
 /// 計器 pay_s の数え（<see cref="Instruments.On"/> は静的な旗なので「Instruments」収集で直列に回す）。</summary>
 [Collection("Instruments")]
@@ -48,18 +48,19 @@ public class PaySalesMerchantTests
         Assert.Equal(othersBefore, r.Pops.Where(p => !ReferenceEquals(p, mer)).Sum(p => p.Savings.Value), 6);
     }
 
-    /// <summary>現状の固定（財の側の別の穴・00-PAY の作者の問い待ち）：払い手が POP のとき、商人が人数 0 で受け手が居なければ動かさず、払い手は払わない（＝代金を払わずに財を得る側）。
-    /// この番人は穴を正しい挙動と認めるものではない＝作者の答えで直すときはここを書き換える。</summary>
-    [Fact]
-    public void 払い手がPOPのときは従来どおり受け手不在なら動かさない()
+    /// <summary>払い手が POP か国庫でも、商人が人数 0 なら代金の全額が州の人の居る層へ人数の比で入る。旧の主張〈動かさず、払い手は払わない〉は穴（00-PAY）を今の挙動として固定した物だった＝線 1 で閉じて書き換えた〈AI の推奨・確認待ち〉。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 払い手がPOPや国庫でも代金の全額が州の人へ人数の比で入る(bool pop)
     {
         var (w, r, g) = Setup();
         var payer = r.Pops.First(p => p.Size > 1e-6 && p.Savings.Value > 100 && !ReferenceEquals(p, r.Pops[r.MerchantPopIndex]));
         r.Pops[r.MerchantPopIndex].Size = 0;
-        double before = payer.Savings.Value;
-        double moved = InternationalMarket.PaySales((w, [payer]), r, g, 50.0, w);
-        Assert.Equal(0.0, moved);
-        Assert.Equal(before, payer.Savings.Value, 9);   // 払い手は払わない（従来どおり）
+        double n = r.Pops.Sum(p => p.Size), t0 = w.Treasury.Value; var before = r.Pops.Select(p => p.Savings.Value).ToArray();
+        Assert.Equal(50.0, InternationalMarket.PaySales((w, pop ? [payer] : null), r, g, 50.0, w), 9);
+        for (int i = 0; i < before.Length; i++) Assert.Equal(before[i] + 50 * r.Pops[i].Size / n - (pop && ReferenceEquals(r.Pops[i], payer) ? 50 : 0), r.Pops[i].Savings.Value, 6);
+        Assert.Equal(pop ? 0 : -50, w.Treasury.Value - t0, 6);
     }
 
     [Fact]

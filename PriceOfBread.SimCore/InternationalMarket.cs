@@ -108,11 +108,11 @@ public sealed partial class InternationalMarket
             wt = null;   // (2248) 人の受け手が居ない（売り手が国営だけ・売り手なし）＝国の取り分 stateCut は国庫へ、残りだけを商人へ
             if (r is not null && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
             {
-                bool merchantEmpty = !(r.Pops[r.MerchantPopIndex].Size > 1e-9);
+                bool merchantEmpty = !EmptyPopEstate.Lives(r.Pops[r.MerchantPopIndex]);
                 bool clearing = from.W is null && from.Pops is null;
                 if (Instruments.On && merchantEmpty) PayDiag.CountEmptyMerchant(w, clearing, from.Pops is not null, minted, amount - stateCut);
-                if (!merchantEmpty || !clearing || minted) to.Add(r.Pops[r.MerchantPopIndex]);
-                else to.AddRange(r.Pops);
+                if (!merchantEmpty || minted) to.Add(r.Pops[r.MerchantPopIndex]);
+                else to.AddRange(r.Pops);   // 商人が居なければ、払い手が誰でも州の人へ（荷の代金を手形で払ったのが州の人）
             }
             else if (r is not null) to.AddRange(r.Pops);
         }

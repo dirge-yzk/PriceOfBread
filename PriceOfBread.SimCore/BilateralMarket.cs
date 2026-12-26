@@ -747,9 +747,10 @@ public sealed partial class InternationalMarket
             var w2 = nations[tr[t2].nation].World;
             foreach (var p2 in r2.Pops)
                 if (p2.Debt.Value > 0) { double back = p2.BillDue; if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); } }
-            // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば今返した額まで（借りは増えない）。商人の添字が無い州は州の人の貯蓄で払う
-            if (merchPay is not null) { payerOf[t2] = [merchPay]; budget[t2] = merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity; }
-            else { if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops; foreach (var p2 in r2.Pops) budget[t2] += Math.Max(0, p2.Savings.Value); }
+            // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば今返した額まで（借りは増えない）。商人の居ない州は、人の居る層が自分の〈貯蓄−借り〉まで引き受ける
+            var who = payerOf[t2] = EmptyPopEstate.CargoPayers(r2);
+            if (merchPay is not null && EmptyPopEstate.Lives(merchPay)) budget[t2] = merchPay.Debt.Value > 0 ? merchBack : double.PositiveInfinity;
+            else foreach (var p2 in who) budget[t2] += p2.CargoRoom;
             if (ins2) Instruments.CearnImportHead(r2, budget[t2]);
         } }
         var payHouse = ClearScratch.FitZero(ref sc.PayHouse, tc);
@@ -1205,7 +1206,11 @@ public sealed partial class InternationalMarket
                 var rS = tr[t].r; var wS = nations[tr[t].nation].World;
                 double comm = 0;
                 if (revX[t] > 0 && rS.MerchantPop is { } merchComm)
-                    comm = World.Transfer((null, null), (wS, [merchComm], null), revX[t] * c.MerchantTradeMargin.Value, TreasuryCat.OtherIn, income: true);
+                {
+                    double due = revX[t] * c.MerchantTradeMargin.Value; var to = new List<Pop>(); var wt = new List<double>();
+                    EmptyPopEstate.AddReceiver(to, wt, rS, merchComm, due);
+                    comm = World.Transfer((null, null), (wS, to, wt), due, TreasuryCat.OtherIn, income: true);
+                }
                 PaySales((null, null), rS, g, rev[t] - comm, wS);
                 rev[t] = 0; revX[t] = 0;
             }
@@ -1237,10 +1242,17 @@ public sealed partial class InternationalMarket
         for (int t = 0; t < tc; t++)
         {
             var w0 = nations[tr[t].nation].World; if (Instruments.On) Instruments.CearnImportPayRegion(tr[t].r);
-            double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
-            if (due > 0 && tr[t].r.MerchantPop is { } mer) Bank.Lend(w0, mer, due);
-            if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);
-            if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);
+            double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人（居なければ州の人）の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
+            if (!(due > 0) || payerOf[t] is not { Count: > 0 } who) continue;
+            var part = EmptyPopEstate.SplitCargo(who, due);
+            for (int k = 0; k < who.Count; k++)
+            {
+                if (!(part[k] > 0)) continue;
+                double f = part[k] / due, duty = payTariff[t] * f, load = payHouse[t] * f; List<Pop> payer = [who[k]];
+                Bank.Lend(w0, who[k], duty + load);
+                if (duty > 0) w0.LastTariffRevenuePerClearing += World.Transfer((w0, payer), (w0, null, null), duty, TreasuryCat.Tariff);
+                if (load > 0) World.Transfer((w0, payer), (null, null, null), load);
+            }
         }
         Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
@@ -1257,7 +1269,7 @@ public sealed partial class InternationalMarket
                 var ms = new List<Pop>(); var mw = new List<double>();
                 for (int t = 0; t < tc; t++)
                     if (tr[t].nation == i && expReg[t] > 0 && tr[t].r.MerchantPop is { } merchTar)
-                    { ms.Add(merchTar); mw.Add(expReg[t]); }
+                        EmptyPopEstate.AddReceiver(ms, mw, tr[t].r, merchTar, expReg[t]);
                 w0.LastTariffRevenuePerClearing -= World.Transfer((w0, null), (w0, ms, mw), exportVal[i] / exRate[i] * Math.Abs(tar[i]) * w0.FiscalFundingRatio.Value, TreasuryCat.Tariff);
             }
         }
