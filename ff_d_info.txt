@@ -1,0 +1,7 @@
+rc=1 sec=629 head=bf3901849aeaba73e27285b3815bcedbae572ec2 files=50
+種 16 {'dead': 300, 'cls': 3842, 'f2': 300, 'staple': 300, 'cap': 298, 'ord': 299, 'nat': 517, 'fill': 300, 'yr': 498, 'money': 130, 'reg': 365, 'hol': 0, 'close': 1} 数でない値 0
+種 17 {'dead': 283, 'cls': 3679, 'f2': 283, 'staple': 283, 'cap': 283, 'ord': 283, 'nat': 489, 'fill': 283, 'yr': 498, 'money': 130, 'reg': 357, 'hol': 0, 'close': 1} 数でない値 0
+種 18 {'dead': 297, 'cls': 3861, 'f2': 297, 'staple': 297, 'cap': 297, 'ord': 297, 'nat': 520, 'fill': 297, 'yr': 498, 'money': 130, 'reg': 308, 'hol': 0, 'close': 1} 数でない値 0
+種 19 {'dead': 288, 'cls': 3744, 'f2': 288, 'staple': 288, 'cap': 288, 'ord': 288, 'nat': 496, 'fill': 288, 'yr': 498, 'money': 130, 'reg': 336, 'hol': 0, 'close': 1} 数でない値 0
+種 20 {'dead': 303, 'cls': 3939, 'f2': 303, 'staple': 303, 'cap': 303, 'ord': 303, 'nat': 541, 'fill': 303, 'yr': 498, 'money': 130, 'reg': 304, 'hol': 0, 'close': 1} 数でない値 0
+2.1G	ins
