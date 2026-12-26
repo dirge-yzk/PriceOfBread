@@ -15,11 +15,11 @@ Transport.cs	if (ReferenceEquals(s, b.R)) got = InternationalMarket.Procure(w, s
 Transport.cs	double got = InternationalMarket.Procure(w, src, gi, take, investor);	線路の国の中の買い付け・他の州の在庫(投資家→売り手の州の生産者の持分・Procure)	(1407) ProcureNationalFrom
 Transport.cs	World.Transfer((w, [investor]), (w, srcInv, null), toSrcRail, income: true);	線路の国の中の買い付けの運賃・売り手の州の鉄道の分(投資家→売り手の州の投資家)	(1407)
 Transport.cs	World.Transfer((w, [investor]), (w, carriers, null), rest, income: true);	線路の国の中の買い付けの運賃・残り(投資家→国の商人)	(1407)
-BilateralMarket.cs	comm = World.Transfer((null, null), (wS, [merchComm], null), revX[t] * c.MerchantTradeMargin.Value, TreasuryCat.OtherIn, income: true);	商人の交易マージン(世界の外→商人)	
+BilateralMarket.cs	comm = World.Transfer((null, null), (wS, to, wt), due, TreasuryCat.OtherIn, income: true);	商人の交易マージン(世界の外→商人・居なければ州の人)	
 BilateralMarket.cs	World.Transfer((null, null), (nations[i].World, shipOwners[i], null), amt, TreasuryCat.OtherIn, income: true);	船主の運賃(世界の外→船主)	
 BilateralMarket.cs	if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer((null, null), (nations[tr[t].nation].World, [po], null), portRecv[t], TreasuryCat.OtherIn, income: true);	港の所有者の収入(世界の外→港主)	
-BilateralMarket.cs	if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);	関税と穀物法(輸入者→国庫)	
-BilateralMarket.cs	if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);	輸入代金と運賃(輸入者→清算所＝国境の外)	
+BilateralMarket.cs	if (duty > 0) w0.LastTariffRevenuePerClearing += World.Transfer((w0, payer), (w0, null, null), duty, TreasuryCat.Tariff);	関税と穀物法(輸入者→国庫)	
+BilateralMarket.cs	if (load > 0) World.Transfer((w0, payer), (null, null, null), load);	輸入代金と運賃(輸入者→清算所＝国境の外)	
 BilateralMarket.cs	w0.LastTariffRevenuePerClearing -= World.Transfer((w0, null), (w0, ms, mw), exportVal[i] / exRate[i] * Math.Abs(tar[i]) * w0.FiscalFundingRatio.Value, TreasuryCat.Tariff);	輸出補助(国庫→輸出者)	
 BilateralMarket.cs	World.Transfer((nations[k.U].World, null), (nations[k.O].World, null, null), toll, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);	通過港の通行料(国庫→国庫・海峡と運河の扼者)
 # ★(271) TakeGold(:306)／GiveGold(:312〜) も呼び手の位置を Transfer へ渡す＝旧の3行(306・317・318)は4つの機構が潰れていた。呼び手ごとに名前を付けた（位置は (271) の木）
