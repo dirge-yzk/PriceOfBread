@@ -147,6 +147,18 @@ public class EmptyMerchantImportTests
         Is(18, c.Clear(18), "荷"); Is(3, c.D(Peasant), "農民は 3 まで"); Is(10, c.D(Soldier), "残り 15 を人数の比で"); Is(5, c.D(Artisan), "残り 15 を人数の比で");
     }
 
+    /// <summary>荷の売り上げは、まず荷の代金を借りた層へ借りの比で、借りの和まで。超えた分だけが人数の比（3 本目の腕の形）。</summary>
+    [Fact]
+    public void L_荷の売り上げはまず荷を借りた層が借りの比で受け_超えた分は人数の比()
+    {
+        var b = new Board(); b.Put(b.Buyer, (Peasant, 30, 0, 0), (Soldier, 10, 300, 0));
+        Is(6, b.Clear(6), "荷"); b.Sell(5); Is(0, b.S(Peasant), "借りの和より小さい売り上げは農民へ行かない"); Is(305, b.S(Soldier), "兵士");
+        b.Sell(10); Is(3, b.S(Peasant), "超えた 4 の 3/4"); Is(312, b.S(Soldier), "6 と 4 の 1/4");
+        var c = new Board(); c.Put(c.Buyer, (Peasant, 10, 0, 4), (Soldier, 10, 0, 8));
+        c.Sell(6); Is(2, c.S(Peasant), "借りの比 4 対 8"); Is(4, c.S(Soldier), "借りの比 4 対 8");
+        c.Sell(-6); Is(-1, c.S(Peasant), "赤字は人数の比"); Is(1, c.S(Soldier), "赤字は人数の比");
+    }
+
     [Fact]
     public void E_商人が死ぬと残った借りは人の居る層が人数の比で継ぎ_銀行の与信は変わらない()
     {

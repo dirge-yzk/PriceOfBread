@@ -85,7 +85,7 @@ internal static class EmptyPopEstate
         double live = Living(r);
         if (!(live > 1e-9)) return;
         double cover = w is not null && absNet is not null && Colonial.AbsenteeOwner(w, r) is { } ab ? Math.Max(0, ab.Savings.Value) : 0;
-        MoneyPerMonth earned = default, land = default, basis = default, industrial = default;
+        MoneyPerMonth earned = default, trade = default, land = default, basis = default, industrial = default;
         for (int k = 0; k < r.Pops.Count; k++)
         {
             var p = r.Pops[k];
@@ -95,12 +95,20 @@ internal static class EmptyPopEstate
             if (absNet is not null && k < absNet.Length) absNet[k] = keep;
             MoneyPerMonth stay = new(keep), stayLand = new(absLand is not null && k < absLand.Length ? absLand[k] : 0);
             if (stayLand > p.LandRentPerMonth) stayLand = p.LandRentPerMonth;
-            earned += p.EarnedPerMonth - stay; p.EarnedPerMonth = stay;
+            earned += p.EarnedPerMonth - stay; if (ReferenceEquals(p, r.MerchantPop)) trade = p.EarnedPerMonth - stay; p.EarnedPerMonth = stay;
             land += p.LandRentPerMonth - stayLand; p.LandRentPerMonth = stayLand;
             basis += p.LandTaxBasisAdjPerMonth; p.LandTaxBasisAdjPerMonth = default;
             industrial += p.IndustrialRentPerMonth; p.IndustrialRentPerMonth = default;
         }
         if (earned == default && land == default && basis == default && industrial == default) return;
+        // 空の商人の稼ぎ（荷の売り上げと流通の取り分）は、まず荷の代金を借りた層へ借りの比で渡す（借りの和まで）。残りと、ほかの空の層の分が人数の比
+        double owed = 0; foreach (var p in r.Pops) if (Lives(p)) owed += p.Debt.Value;
+        double first = Math.Min(owed, trade.Value);
+        if (first > 0)
+        {
+            earned -= new MoneyPerMonth(first);
+            foreach (var p in r.Pops) if (Lives(p) && p.Debt.Value > 0) p.EarnedPerMonth += new MoneyPerMonth(first * (p.Debt.Value / owed));
+        }
         double cum = 0, prev = 0;   // 人数の累計の割合の差で配る＝配り切る（Pop.Distribute と同じ形）
         foreach (var p in r.Pops)
         {
