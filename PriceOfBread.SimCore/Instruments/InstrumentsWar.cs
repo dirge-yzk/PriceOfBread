@@ -50,7 +50,7 @@ public static partial class Instruments
         public readonly List<(int Q, int Code)> WarMeta = new();
         public readonly List<string> WarPolity = new();   // (1206) wars_s の rebelPolity・parentPolity（dip.Wars と同じ順）
         public readonly List<int> InvadeQ = new();
-        public readonly List<string> InvadeGate = new(); public string? InvadeGateNow;   // (2193) invade_s の門の材料 5 列（侵略の直前）・(2302) 続く 3 列は国の無い土地の税と船の見込みと船の負担の見込み
+        public readonly List<string> InvadeGate = new(); public string? InvadeGateNow;   // (2193) invade_s の門の材料 5 列（侵略の直前）・(2302) 続く 4 列は国の無い土地の税と社会保障と船の見込みと船の負担の見込み
         public readonly List<LandWatch?> InvadeWatch = new(); public LandWatch? InvadeWatchNow;   // invade_s の右端の列＝取った国の無い土地の実の値（月の歩が後から書く）
         public int TagCode = 0, TagA = -1, TagB = -1;
         public readonly Dictionary<int, WarEntryAcc> Entry = new();
@@ -125,18 +125,18 @@ public static partial class Instruments
         var st = WarOf(d);
         return i < st.WarMeta.Count ? WI(st.WarMeta[i].Q) + "\t" + WarCodeNames[st.WarMeta[i].Code] : "-1\tnone";
     }
-    internal static readonly string InvadeGateHeader = "\tlandSurplus\tprojection\tresistance\ttension\ttensionNoThreat" + "\tlandTaxPerMonth\tlandShipPerMonth\tlandShipBurdenIndex" + "\tlandShipBurdenAddedIndex\tlandCount\tlandShipBurdenAddedLandCount" + LandYearHeader(5) + LandYearHeader(20);
-    static string LandYearHeader(int y) => $"\tland{y}yHeldCount\tland{y}yTaxPerMonth\tland{y}yMonopolyPerMonth\tland{y}yAdminPerMonth\tland{y}yShipPerMonth\tland{y}yPublicPerMonth\tland{y}yBuildPerMonth\tland{y}yStateFactoryPerMonth";
-    const string LandBlank = "\tnan\tnan\tnan", InvadeGateBlank = "\tnan\tnan\tnan\tnan\tnan" + LandBlank;
+    internal static readonly string InvadeGateHeader = "\tlandSurplus\tprojection\tresistance\ttension\ttensionNoThreat" + "\tlandTaxPerMonth\tlandBenefitPerMonth\tlandShipPerMonth\tlandShipBurdenIndex" + "\tlandShipBurdenAddedIndex\tlandCount\tlandShipBurdenAddedLandCount" + LandYearHeader(5) + LandYearHeader(20);
+    static string LandYearHeader(int y) => $"\tland{y}yHeldCount\tland{y}yTaxPerMonth\tland{y}yMonopolyPerMonth\tland{y}yAdminPerMonth\tland{y}yShipPerMonth\tland{y}yPublicPerMonth\tland{y}yBuildPerMonth\tland{y}yStateFactoryPerMonth\tland{y}yBenefitPerMonth";
+    const string LandBlank = "\tnan\tnan\tnan\tnan", InvadeGateBlank = "\tnan\tnan\tnan\tnan\tnan" + LandBlank;
     static string InvadeGateCols(Diplomacy d, int i) { var st = WarOf(d); return (i < st.InvadeGate.Count ? st.InvadeGate[i] : InvadeGateBlank) + LandActualCols(i < st.InvadeWatch.Count ? st.InvadeWatch[i] : null); }
 
     /// <summary>取った国の無い土地の見張り：月の歩で最初に付いた船の負担と、5 年後・20 年後の 1 年の実の税・専売・行政・船と、国がその州で払った残りの額（取った国の World ごと＝国どうしの並列の月の歩が同じ表を触らない）。</summary>
     sealed class LandWatch
     {
         public readonly HashSet<string> Names = new(StringComparer.Ordinal); public double Added = double.NaN; public int AddedLands; public bool FirstDone; public long Start;
-        public readonly int[] Months = new int[LandYears.Length]; public readonly double[,] Sum = new double[LandYears.Length, LandActualN];   // 列＝持っている土地の数・税・専売・行政・船（見込みと同じ式を今の船腹と物価で読む＝払った額ではない）・行政と国営工場のほかの払いの全部（教育・医療費・民営の補助など）・国営工場の工事の材料・国営工場の損（利潤は負）
+        public readonly int[] Months = new int[LandYears.Length]; public readonly double[,] Sum = new double[LandYears.Length, LandActualN];   // 列＝持っている土地の数・税・専売・行政・船（見込みと同じ式を今の船腹と物価で読む＝払った額ではない）・行政と国営工場のほかの払いの全部（教育・医療費・民営の補助など）・国営工場の工事の材料・国営工場の損（利潤は負）・社会保障と年金
     }
-    const int LandActualN = 8;
+    const int LandActualN = 9;
     static readonly int[] LandYears = [5, 20];
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<LandWatch>> LandWatches = new();
     static int LandWindow(World w, LandWatch x) { long m = Calendar.MonthIndexOfTick(w.Tick) - x.Start; for (int k = 0; k < LandYears.Length; k++) if (m >= LandYears[k] * 12 && m < LandYears[k] * 12 + 12) return k; return -1; }
@@ -169,6 +169,18 @@ public static partial class Instruments
             for (int i = 0; i < payers.Count; i++) if (mine.Contains(payers[i])) x.Sum[k, 1] += claims[i];
         }
     }
+    /// <summary>国庫が層へ配った社会保障・年金（<paramref name="paid"/>＝実際に動いた額）のうち、見張りの土地の住民の分。重み null＝頭数。</summary>
+    internal static void LandBenefit(World w, List<Pop> to, List<double>? weights, double paid)
+    {
+        if (!On || !Tg.War || !LandWatches.TryGetValue(w, out var list) || !(paid > 0)) return;
+        double total = 0; for (int i = 0; i < to.Count; i++) total += weights?[i] ?? to[i].Size;
+        foreach (var x in list)
+        {
+            int k = LandWindow(w, x); if (k < 0) continue;
+            var mine = new HashSet<Pop>(); foreach (var r in w.Regions) if (x.Names.Contains(r.Name)) foreach (var p in r.Pops) mine.Add(p);
+            for (int i = 0; i < to.Count; i++) if (mine.Contains(to[i])) x.Sum[k, 8] += paid * (weights?[i] ?? to[i].Size) / total;
+        }
+    }
     static string LandActualCols(LandWatch? x)
     {
         string s = "\t" + F(x?.Added ?? double.NaN) + "\t" + (x is null ? "nan" : WI(x.Names.Count)) + "\t" + (x is null ? "nan" : WI(x.AddedLands));
@@ -186,23 +198,24 @@ public static partial class Instruments
     static string InvadeLandCols(Coefficients c, Power self, Power t, LandWatch wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
-        double farmK = 0, farmTax = 0;
+        double farmK = 0, farmTax = 0, oldK = 0;
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
                 if (p.ClassId == PopClass.Peasant && p.Size > 0)
                 {
-                    farmK += p.Size;
+                    farmK += p.Size; oldK += p.Size * p.AgeShare(60, double.PositiveInfinity);
                     farmTax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
-        double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1, taxM = 0, burden = 0;
+        double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1, taxM = 0, dole = 0, burden = 0;
         foreach (var col in t.ColonyList)
         {
             wait.Names.Add(col.Name);
             var (lat, lon) = Places.Coord(col.Name); bool known = lat != 0 || lon != 0;
             taxM += farmK > 0 ? col.PopSize * farmTax / farmK * (Places.RuleOf(col.Name) is { } rule ? CedeDelivery(rule[0], rule[1], 0, c) : CedeDelivery(0, 1, 0, c)) : 0;
+            dole += w.CostPriceLevel * col.PopSize * (c.WelfareCostRatePerMonth * w.SocialSecurity + (w.SocialSecurityLaw == SocialSecurityLaw.Pension && farmK > 0 ? c.PensionCostRatePerMonth * oldK / farmK * (Places.RuleOf(col.Name) is { } own ? own[0] : 0) : 0));
             burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 : 0;
         }
-        return "\t" + F(taxM) + "\t" + F(burden * relief * LandShipBill(w, c)) + "\t" + F(burden);
+        return "\t" + F(taxM) + "\t" + F(dole) + "\t" + F(burden * relief * LandShipBill(w, c)) + "\t" + F(burden);
     }
     /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2302) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)

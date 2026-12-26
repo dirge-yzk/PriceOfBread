@@ -206,7 +206,7 @@ public static class Fiscal
             double welfareClaim = WelfareClaim(w, c, w.SocialSecurity);
             double welfareCost = welfareClaim * payRate;
             w.LastWelfareCostPerMonth = new MoneyPerMonth(welfareClaim);
-            World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare);
+            Instruments.LandBenefit(w, masses, null, World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.Welfare));   // 計器 invade_s（計器が閉じていれば入口で返る）
         }
         else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
 
@@ -235,7 +235,7 @@ public static class Fiscal
                     double soldierW = 0; for (int ei = 0; ei < elderly.Count; ei++) if (elderly[ei].IsSoldier) soldierW += elderW[ei];
                     w.DiagSfPensionToSoldiersCum += reached * (soldierW / reachW);
                 }
-                World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);
+                Instruments.LandBenefit(w, elderly, elderW, World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension));
             }
         }
         else w.LastPensionCostPerMonth = new MoneyPerMonth(0);
@@ -451,7 +451,11 @@ public static class Fiscal
     }
 
     /// <summary>層のうち年金の受け手（60 歳以上）の割合。配り先と請求の人数が同じ 1 本を読む。</summary>
-    private static double PensionerShare(Pop p) => p.AgeShare(60, double.PositiveInfinity);
+    internal static double PensionerShare(Pop p) => p.AgeShare(60, double.PositiveInfinity);
+
+    /// <summary>今の法のまま住民が増えた時に、国が配る社会保障と年金の月の額の増え（名目）。<paramref name="seniors"/>＝年金の届く 60 歳以上の人数。月の歩の請求と同じ <see cref="BenefitClaim"/> を増えた人数で読む。</summary>
+    internal static double BenefitOfNewResidents(World w, Coefficients c, double heads, double seniors)
+        => BenefitClaim(w, c, c.WelfareCostRatePerMonth, w.SocialSecurity, heads) + (w.SocialSecurityLaw == SocialSecurityLaw.Pension ? BenefitClaim(w, c, c.PensionCostRatePerMonth, 1.0, seniors) : 0);
 
     private static double BenefitClaim(World w, Coefficients c, double perHead, double level, double heads)
         => Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
