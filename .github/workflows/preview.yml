@@ -1,0 +1,365 @@
+# 31 回目：商人の返せない借りを終わらせる（fx/merchbankrupt）。mb＝入り口＋出生＋食を残す返し（mf）の上に、覆えない割合だけの商人の破産を載せた木。種 1〜20・668 四半期。比べる相手は out_arms28 の cb2i と mf・out_arms22 の base。線と予言は arms31_read.py（走りの前に固定）。このファイルは arms31/mkyml.py が書く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: mb_a, sha: aae5e738b383774b11fd5fc3acab68d46aba8ab6, s0: 1, seeds: 5, quarters: 668}
+          - {name: mb_b, sha: aae5e738b383774b11fd5fc3acab68d46aba8ab6, s0: 6, seeds: 5, quarters: 668}
+          - {name: mb_c, sha: aae5e738b383774b11fd5fc3acab68d46aba8ab6, s0: 11, seeds: 5, quarters: 668}
+          - {name: mb_d, sha: aae5e738b383774b11fd5fc3acab68d46aba8ab6, s0: 16, seeds: 5, quarters: 668}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          Q: ${{ matrix.quarters }}
+          N: ${{ matrix.seeds }}
+        run: |
+          mkdir -p res ins
+          cat > post.py <<'EOF1'
+          # 31 回目の腕（28 回目の post.py に、商人の破産の列と、国×年の表 nyr・期×国×階級の表 ncl を足した物。ほかの表は 1 字も変えていない）。28 回目＝（27 回目の post.py に、商人の荷の借りの表 bill と、工場労働者の飢えを州ごとに固定して比べる表 wrk を足した物。ほかの表は 1 字も変えていない）：1 種ごとの大きい生の表を、種ごとの小さい表へ畳む（Linux の中で走る）。引数：生の置き場 出力の頭 [種,種…]。kfix.json は同じ置き場に置く。
+          # 出す表（どれも先頭の列が seed・国は主な 9 国の名か〈ほか〉）：
+          #  cls   期×国×階級：四半期ごとの人数の和（sizeK）と、生まれ・平常の死・飢えの死・入り・出とその口（clsflow_s・本番の行だけ）。年率＝400×列÷sizeK
+          #  size  年末の人数（年×国×階級）
+          #  good  年×国×役務の財：作った量・需要・不足（nationgood_s）と能力・産出（prodcap_s）
+          #  trade 年×財：国境を越えて入った量・世界の需要・需要で重みを付けた金建ての値段（nationgood_s）
+          #  nat   年末の国：人口・実質の産出（nation_s）
+          #  lack  期×国×階級：食の代金・税の前と後の不足・人月・稼ぎ（marryin_s の州×階級×年と、pstaple_s の州の食の値段・lux_s の税）。10 年ごとの年だけ。kfix＝社会保障の腕の代金に合わせる固定の比
+          #  merch 期×国×階級（商人・技師・教師・官僚・医者・職人）：人数と稼ぎ、比べる相手の稼ぎ（merch_s・植民地の州は除く）
+          #  mgo   期×国（植民地格の州は〈植民地格〉へまとめる）：商人の行き来（merch_s の全ての州。額は州ごとに工場労働者 1 人の先月の手取り u で割って〈工場労働者の何人分か〉にしてから足す＝通貨の違う額を足さない。u が 0 の州は人数の列だけに数える）
+          #        popK merchK workerK＝四半期ごとの人数の和・uMerchK＝u が正の州の商人・grossU netU debtU＝粗い稼ぎ・手取り（赤字の月も負のまま）・荷の借り÷u・inK outK riseK＝入り・中流の出・資本家への昇り・toWorkerK toPeasantK toOtherK＝中流の出の行き先
+          #        bothK＝州×年ごとの min(入り, 中流の出) の和（往復の揺れ）・rows＝州×四半期・zeroW＝商人 0 で工場労働者は居る・zeroNoW＝両方 0・jump jumpN＝1 四半期の入りが商人の 25% を超えた行と、商人が 0.1 を超える行・capW capN＝元手の効き×行き先との差と、行き先との差（入りの側だけ）
+          #  bill  期×国（植民地格の州は〈植民地格〉へまとめる）：mbill_s の列の和（額は食の代金の何か月分×人＝通貨の違う額を足していない）と、州×年の数 regYears・12 か月とも返し残した州×年 leftYears・12 か月そろった州×年 fullYears。payableK＝返し残した商人のうち返す前の貯蓄は借りに足りた商人・payableFullK と shortFullK＝枠の 98% 以上まで買った商人（payableK の側と、貯蓄が借りに足りない側）・gateK gateW＝商人への入りが開いた四半期の商人と×元手の効き・gateHeldW と gateShopW＝借りから返し残した分を除いた効きと、店に残る商人の荷の値打ちに替えた効き
+          #        netF＝手取り・uncoverF＝返し残した借りのうち貯蓄と店の荷で覆えない分・bondF＝国債（月ごと）。quarters liveQ lowQ＝州×四半期・商人が居る・1 人に満たない／merchQ foodQ＝四半期の商人と、下の *QF の分母／debtQF savQF shopQF holeQF lossQF＝社会移動の最後（破産の直前）の借り・貯蓄・店の荷・覆えない額・消えた借り／bankruptK halfQ＝破産した人と、半分を超えた州×四半期／enterK enterSavF＝入った人と持ち込んだ貯蓄・allQ＝商人の全員が破産した州×四半期（mbill_s）
+          #  nyr   年×国（61 の国の全部・国の名のまま）：mbilln_s の列をそのまま（四半期の和。investorK＝資本家の人数・investorSavQ＝その貯蓄・lossQ＝破産の損・hhLoansQ÷broadQ＝家計の与信÷広義の貨幣・capacityQ＝扶養力・urbanK＝都市の人・doctorK＝医者。額は国の通貨＝国どうしで足さない）
+          #  ncl   期×国×階級（61 の国の全部）：mbillc_s の列の和（人数・手取り・払い・貯蓄・借り＝四半期の末の月の断面／investQ gapQ＝工場への投資の発注と、お金が足りず切った額＝四半期の 3 か月の和）
+          #  wrk   期×国×州：返し残した月の数・月の数・工場労働者の人数と飢えの深さ（mbill_s。2 つの腕を同じ州と期でそろえて比べる）
+          #  age   期×国×階級：0〜14 歳の割合・人数（pop_s・9 国だけ）
+          #  fis   期×国：月の数・支払い率の和・支払い率が 1 を切る月・行政の足り具合の和・社会保障の請求÷歳入の和（fiscal_s・9 国だけ）
+          #  close 人口の帳：行の数・残差÷人口の最大・1e-6 を超えた行・残差が数でない行（前の人口が無い行。無限大は超えた行に数える）・nonfinite＝読む列に在った、数でない値・無限大・1e30 以上・空の字の件数（表ごとの内訳は標準の出力へ）
+          #        数えない列は名で除く：merch の、その階級が 0 人の行の 1 人あたりの稼ぎ（人が居るのに nan の行だけを数える）と、住民 0 の州の行と、○○X（比べる相手が居ない月は元から nan）・fiscal の adminFillShare・popclose の前の人口が無い行・nationgood の値段のうち量も需要も 0 の行（年末までに州を失った国は nan と書かれる）。keep_2281 の種 11〜20 では 0 件
+          import sys, os, json, math, re, glob, collections, csv
+          from multiprocessing import Pool
+          N9 = ['イギリス', 'フランス', 'プロイセン', 'オーストリア', 'ロシア', '日本', 'アメリカ', '清', 'オスマン']; NS = set(N9)
+          CUT = [1784, 1801, 1821, 1831, 1841, 1851, 1861, 1871, 1881, 1891, 1901, 1914, 1920, 1930, 1940, 1950]
+          PER = {y: a for a, b in zip(CUT, CUT[1:]) for y in range(a, b)}
+          YS = {1800, 1810, 1820, 1830, 1840, 1850, 1870, 1900, 1913, 1929, 1949}
+          SV = {'行政', '高度労働力', '教育', '医療'}
+          FLOW = ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK', 'moveInK', 'moveOutK', 'promoOutK', 'jobSearchOutK', 'fallOutK', 'midFallOutK', 'riseOutK', 'clergyJoinOutK', 'clergyExitOutK',
+                  'migrationInK', 'migrationOutK', 'ruralUrbanInK', 'ruralUrbanOutK', 'draftInK', 'draftOutK', 'xferInK', 'xferOutK')
+          CLS = {'0': '貴族', '1': '農民', '2': '工場労働者', '3': '資本家', '4': '技師', '5': '兵士', '6': '聖職者', '7': '教師', '8': '官僚', '9': '医者', '10': '商人', '11': '職人', '12': '使用人'}
+          LACK = ('官僚', '技師', '教師', '医者', '工場労働者'); LP = lambda y: 1850 if 1850 <= y <= 1899 else 1900 if 1900 <= y <= 1929 else 1930 if 1930 <= y <= 1949 else None
+          MGO = ('popK', 'merchK', 'workerK', 'uMerchK', 'grossU', 'netU', 'debtU', 'inK', 'outK', 'riseK', 'toWorkerK', 'toPeasantK', 'toOtherK', 'bothK', 'rows', 'zeroW', 'zeroNoW', 'jump', 'jumpN', 'capW', 'capN')
+          BILL = ('months', 'merchK', 'popK', 'foodMonthsK', 'savF', 'backF', 'leftF', 'cargoF', 'otherF', 'leftMonths', 'leftK', 'over6K', 'noCargoK', 'ableK', 'billCutK', 'priceK', 'starve', 'billStarve', 'priceStarve', 'workerK', 'workerStarve', 'payableK', 'payableFullK', 'shortFullK', 'gateK', 'gateW', 'gateHeldW', 'gateShopW',
+                  'netF', 'uncoverF', 'bondF', 'quarters', 'liveQ', 'lowQ', 'merchQ', 'foodQ', 'debtQF', 'savQF', 'shopQF', 'holeQF', 'lossQF', 'bankruptK', 'halfQ', 'enterK', 'enterSavF', 'allQ')
+          NYR = ('quarters', 'popK', 'investorK', 'investorSavQ', 'merchDebtQ', 'holeQ', 'lossQ', 'lossShareMax', 'over1Q', 'broadQ', 'baseQ', 'hhLoansQ', 'bankLoansQ', 'goldQ', 'capacityQ', 'capacityBaseQ', 'urbanK', 'doctorK', 'doctorCareQ', 'healthcareQ')
+          NCL = ('sizeK', 'earnedQ', 'paidQ', 'savQ', 'debtQ', 'investQ', 'gapQ')
+          HEAD = {'nyr': ('year', 'nation') + NYR, 'ncl': ('per', 'nation', 'class') + NCL, 'bill': ('per', 'nation') + BILL + ('regYears', 'fullYears', 'leftYears'), 'wrk': ('per', 'nation', 'region', 'leftMonths', 'months', 'workerK', 'workerStarve'), 'cls': ('per', 'nation', 'class') + FLOW, 'size': ('year', 'nation', 'class', 'sizeK'), 'good': ('year', 'nation', 'good', 'produced', 'demand', 'shortage', 'capacity', 'output'),
+                  'trade': ('year', 'good', 'crossQty', 'demand', 'demandGold'), 'nat': ('year', 'nation', 'popK', 'realGdp'), 'lack': ('per', 'nation', 'class', 'popMonthsK', 'bill', 'shortPre', 'shortPost', 'earned'),
+                  'merch': ('per', 'nation', 'class', 'sizeK', 'earned', 'refEarned'), 'mgo': ('per', 'nation') + MGO, 'age': ('per', 'nation', 'class', 'popK', 'kidsK'),
+                  'fis': ('per', 'nation', 'months', 'payRate', 'payBelow1', 'adminFill', 'adminMonths', 'welfareOverRevenue'), 'close': ('rows', 'maxRel', 'over', 'unread', 'nonfinite')}
+          NF = collections.Counter(); CUR = ['']   # 表ごとの、数でない値の件数・今読んでいる表
+          def fz(x):   # 元から nan を書く列だけ：数えずに 0
+              try: v = float(x)
+              except ValueError: return 0.0
+              return v if v == v and abs(v) < 1e30 else 0.0
+          def fl(x):   # 数でない値は 0 にして、件数を残す（読みの台本が止める）
+              try: v = float(x)
+              except ValueError: v = math.nan
+              if v == v and abs(v) < 1e30: return v
+              NF[CUR[0]] += 1; return 0.0
+          def rows(D, t, s, need, last=None):
+              """名で選んだ列だけを返す（列が無ければ止まる＝表の形が変わった事に気づく）"""
+              with open(f'{D}/{t}_s{s}.tsv', encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in need]; m = max(I) + 1; CUR[0] = t
+                  for l in f:
+                      v = l.rstrip('\r\n').split('\t', m); yield [v[i] for i in I]
+          def one(a):
+              NF.clear(); D, s, KF = a; T = {k: collections.defaultdict(lambda n=len(h): [0.0] * n) for k, h in HEAD.items()}; nm = lambda n: n if n in NS else 'ほか'
+              for ph, q, y, n, c, *v in rows(D, 'clsflow', s, ('phase', 'quarter', 'year', 'nation', 'classId') + FLOW):
+                  if ph == '1' or q == '-1': continue
+                  y = int(y); c = CLS[c]; v = [fl(x) for x in v]
+                  if y in PER:
+                      t = T['cls'][PER[y], nm(n), c]
+                      for i, x in enumerate(v): t[i] += x
+                  if y in YS and int(q) % 4 == 3: T['size'][y, nm(n), c][0] += v[0]
+              for y, n, g, p, d, sh, cq, pg in rows(D, 'nationgood', s, ('year', 'nation', 'good', 'producedQty', 'demandQty', 'shortageQty', 'crossImportQty', 'priceMeanGold')):
+                  y = int(y); d = fl(d); p = fl(p); t = T['trade'][y, g]; t[0] += fl(cq); t[1] += d; t[2] += d * (fl if d > 0 or p > 0 else fz)(pg)
+                  if g in SV: t = T['good'][y, nm(n), g]; t[0] += p; t[1] += d; t[2] += fl(sh)
+              for y, n, g, ca, o in rows(D, 'prodcap', s, ('year', 'ownerNation', 'good', 'capacity', 'output')):
+                  if g in SV: t = T['good'][int(y), nm(n), g]; t[3] += fl(ca); t[4] += fl(o)
+              for q, y, n, p, r, *v in rows(D, 'nation', s, ('quarter', 'year', 'nation', 'populationK', 'realGdpPerYear', 'nominalGdpPerYear', 'govDebtStock')):
+                  p, r, *v = map(fl, (p, r, *v))
+                  if int(q) % 4 == 3 and int(y) in YS: t = T['nat'][int(y), nm(n)]; t[0] += p; t[1] += r
+              food = {(y, n, r): fl(a_) * fl(b) for y, n, r, a_, b in rows(D, 'pstaple', s, ('year', 'nation', 'region', 'c0CheapestPerBelly', 'c0BellyNeedSum')) if n in NS}
+              tx = collections.defaultdict(lambda: [0.0, 0.0])
+              for y, n, c, e, x, nf in rows(D, 'lux', s, ('year', 'nation', 'className', 'earned', 'taxTaken', 'nonFiniteMonths')):
+                  NF['lux'] += int(fl(nf))
+                  if n in NS: t = tx[y, n, c]; t[0] += fl(e); t[1] += fl(x)
+              for y, n, r, c, p, e in rows(D, 'marryin', s, ('year', 'nation', 'province', 'class', 'popSumK', 'earnedSum')):
+                  c = CLS.get(c); b = food.get((y, n, r), 0); p = fl(p); lp = LP(int(y))
+                  if c not in LACK or not b > 0 or not p > 1e-6 or lp is None: continue
+                  b *= KF.get(f'{lp}|{n}|{c}', 1.0); x = fl(e) / p / b; e0, x0 = tx[y, n, c]; xt = x * (1 - (x0 / e0 if e0 > 0 else 0)); t = T['lack'][lp, n, c]
+                  t[0] += p; t[1] += p * b; t[2] += p * b * max(0, 1 - x); t[3] += p * b * max(0, 1 - xt); t[4] += fl(e)
+              P = ('eng', 'tea', 'bur', 'doc', 'art'); PN = ('技師', '教師', '官僚', '医者', '職人')
+              MG = ('merchPettyIn', 'merchFallOut', 'merchCapRiseOut', 'merchToWorkerK', 'merchToPeasantK', 'merchToOtherK', 'merchantDebt', 'merchSettledPerMonth', 'workerSettledPerCap', 'merchTargetK', 'merchCapitalShare')
+              BY = collections.defaultdict(lambda: [0.0, 0.0])
+              for y, n, rg, ti, pk, mk, wk, me, *v in rows(D, 'merch', s, ('year', 'nation', 'region', 'tier', 'popK', 'merchantK', 'workerK', 'merchEarnedPerCap') + MG + tuple(p + k for p in P for k in ('K', 'EarnPc', 'X'))):
+                  y = int(y); pk, mk, wk = fl(pk), fl(mk), fl(wk); E = (fl if mk > 1e-9 else fz)(me); live = pk > 1e-9
+                  if y not in PER: continue
+                  g, v = v[:len(MG)], v[len(MG):]; pin, out, rise, tw, tp, to = [*map(fl, g[:3]), *map(fl if live else fz, g[3:6])]
+                  debt = fl(g[6]); net = (fl if live else fz)(g[7]); u = (fl if wk > 1e-9 and live else fz)(g[8]); T_ = (fl if live else fz)(g[9]); cap = (fl if live else fz)(g[10])
+                  t = T['mgo'][PER[y], '植民地格' if ti == 'Colonial' else nm(n)]
+                  for i, x in enumerate((pk, mk, wk)): t[i] += x
+                  if u > 1e-9 and mk > 1e-9: t[3] += mk; t[4] += mk * E / u; t[5] += net / u; t[6] += debt / u
+                  for i, x in enumerate((pin, out, rise, tw, tp, to)): t[7 + i] += x
+                  t[14] += 1; t[15] += mk <= 1e-9 < wk; t[16] += mk <= 1e-9 and wk <= 1e-9
+                  if mk > .1: t[17] += pin > .25 * mk; t[18] += 1
+                  if T_ > mk: t[19] += cap * (T_ - mk); t[20] += T_ - mk
+                  z = BY[y, '植民地格' if ti == 'Colonial' else nm(n), n, rg]; z[0] += pin; z[1] += out
+                  if ti == 'Colonial': continue
+                  t = T['merch'][PER[y], nm(n), '商人']; t[0] += mk; t[1] += mk * E
+                  for i, c in enumerate(PN):
+                      K = (fl if live else fz)(v[3 * i]); e = (fl if K > 1e-9 else fz)(v[3 * i + 1]); X = fz(v[3 * i + 2]); t = T['merch'][PER[y], nm(n), c]; t[0] += K; t[1] += K * e; t[2] += K * e / X if X > 1e-9 else 0
+              for (y, g, _n, _r), (i_, o_) in BY.items(): T['mgo'][PER[y], g][13] += min(i_, o_)
+              for y, n, rg, ti, *v in rows(D, 'mbill', s, ('year', 'nation', 'region', 'tier') + BILL):
+                  y = int(y); v = [fl(x) for x in v]
+                  if y not in PER: continue
+                  t = T['bill'][PER[y], '植民地格' if ti == 'Colonial' else nm(n)]; m, lm = v[0], v[BILL.index('leftMonths')]
+                  for i, x in enumerate(v): t[i] += x
+                  k = len(v); t[k] += 1; t[k + 1] += m >= 12; t[k + 2] += m >= 12 and lm >= 12
+                  t = T['wrk'][PER[y], n, rg]; t[0] += lm; t[1] += m; t[2] += v[BILL.index('workerK')]; t[3] += v[BILL.index('workerStarve')]
+              for y, n, *v in rows(D, 'mbilln', s, ('year', 'nation') + NYR):
+                  t = T['nyr'][int(y), n]; mx = NYR.index('lossShareMax')
+                  for i, x in enumerate(v): x = fl(x); t[i] = max(t[i], x) if i == mx else t[i] + x
+              for y, n, c, *v in rows(D, 'mbillc', s, ('year', 'nation', 'classId') + NCL):
+                  if int(y) in PER:
+                      t = T['ncl'][PER[int(y)], n, CLS.get(c, '研究者')]
+                      for i, x in enumerate(v): t[i] += fl(x)
+              for sc, y, n, c, p, k in rows(D, 'pop', s, ('scope', 'year', 'nation', 'className', 'popK', 'share0to14')):
+                  if sc == 'C' and n in NS and int(y) in PER: t = T['age'][PER[int(y)], n, c]; t[0] += fl(p); t[1] += fl(p) * fl(k)
+              for y, n, pr, af, w, rv, *v in rows(D, 'fiscal', s, ('year', 'nation', 'payRateShare', 'adminFillShare', 'claimWelfarePerMonth', 'revenueBasePerMonth', 'treasuryEndStock', 'govDebtStock')):
+                  pr, w, rv, *v = map(fl, (pr, w, rv, *v))
+                  if n in NS and int(y) in PER:
+                      t = T['fis'][PER[int(y)], n]; r = pr; t[0] += 1; t[1] += r; t[2] += r < 1 - 1e-9
+                      if af not in ('nan', ''): t[3] += fl(af); t[4] += 1
+                      t[5] += w / rv if rv > 0 else 0
+              t = T['close'][()]
+              for b, r in rows(D, 'popclose', s, ('prevPopulationK', 'residualClosedK')):
+                  t[0] += 1; nb = b in ('nan', ''); b = fz(b) if nb else fl(b); NF['popclose'] += r in ('nan', '') and not nb   # 前の人口が在るのに残差が数でない
+                  if r in ('nan', '', 'inf', '-inf'): t[3 if r in ('nan', '') else 2] += 1
+                  elif b > 0: x = abs(fl(r)) / b; t[1] = max(t[1], x); t[2] += x > 1e-6
+              t[4] = sum(NF.values()); O = {}
+              for k, h in HEAD.items():
+                  w = len(h) - (0 if k == 'close' else len(next(iter(T[k]), ()))); O[k] = ['\t'.join([str(s), *map(str, a_), *('%.7g' % x for x in v[:w])]) for a_, v in sorted(T[k].items())]
+              return s, O, dict(NF)
+          if __name__ == '__main__':
+              D, OUT = sys.argv[1], sys.argv[2]; KF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kfix.json'), encoding='utf-8')) if '--nok' not in sys.argv else {}
+              S = sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/clsflow_s*.tsv'))
+              if len(sys.argv) > 3 and sys.argv[3][0].isdigit(): S = [int(x) for x in sys.argv[3].split(',')]
+              F = {k: open(f'{OUT}_{k}.tsv', 'w', encoding='utf-8', newline='\n') for k in HEAD}
+              for k, f in F.items(): f.write('\t'.join(('seed',) + HEAD[k]) + '\n')
+              with Pool(3) as p:
+                  for s, O, nf in p.imap(one, [(D, s, KF) for s in S]):
+                      for k, f in F.items(): f.write(''.join(l + '\n' for l in O[k])); f.flush()
+                      print('種', s, {k: len(v) for k, v in O.items()}, '数でない値', {k: v for k, v in nf.items() if v} or 0, flush=True)
+          EOF1
+          cat > kfix.json <<'EOF2'
+          {
+          "1850|アメリカ|医者": 1.189,
+          "1850|アメリカ|官僚": 1.1522,
+          "1850|アメリカ|工場労働者": 1.1652,
+          "1850|アメリカ|技師": 1.1679,
+          "1850|アメリカ|教師": 1.1792,
+          "1850|イギリス|医者": 1.1448,
+          "1850|イギリス|官僚": 1.0937,
+          "1850|イギリス|工場労働者": 1.1001,
+          "1850|イギリス|技師": 1.0869,
+          "1850|イギリス|教師": 1.1499,
+          "1850|オスマン|医者": 1.1033,
+          "1850|オスマン|官僚": 1.1017,
+          "1850|オスマン|工場労働者": 1.0943,
+          "1850|オスマン|技師": 1.0938,
+          "1850|オスマン|教師": 1.1036,
+          "1850|オーストリア|医者": 1.1175,
+          "1850|オーストリア|官僚": 1.1135,
+          "1850|オーストリア|工場労働者": 1.1497,
+          "1850|オーストリア|技師": 1.1459,
+          "1850|オーストリア|教師": 1.137,
+          "1850|フランス|医者": 1.1228,
+          "1850|フランス|官僚": 1.1157,
+          "1850|フランス|工場労働者": 1.1116,
+          "1850|フランス|技師": 1.1155,
+          "1850|フランス|教師": 1.1294,
+          "1850|プロイセン|医者": 1.1346,
+          "1850|プロイセン|官僚": 1.1446,
+          "1850|プロイセン|工場労働者": 1.1733,
+          "1850|プロイセン|技師": 1.1683,
+          "1850|プロイセン|教師": 1.1308,
+          "1850|ロシア|医者": 1.1736,
+          "1850|ロシア|官僚": 1.1584,
+          "1850|ロシア|工場労働者": 1.1334,
+          "1850|ロシア|技師": 1.1173,
+          "1850|ロシア|教師": 1.1253,
+          "1850|日本|医者": 1.0387,
+          "1850|日本|官僚": 1.0384,
+          "1850|日本|工場労働者": 1.0363,
+          "1850|日本|技師": 1.0383,
+          "1850|日本|教師": 1.0356,
+          "1850|清|医者": 1.0648,
+          "1850|清|官僚": 1.0568,
+          "1850|清|工場労働者": 1.0866,
+          "1850|清|技師": 1.0751,
+          "1850|清|教師": 1.0652,
+          "1900|アメリカ|医者": 1.2012,
+          "1900|アメリカ|官僚": 1.1505,
+          "1900|アメリカ|工場労働者": 1.1647,
+          "1900|アメリカ|技師": 1.1651,
+          "1900|アメリカ|教師": 1.1786,
+          "1900|イギリス|医者": 1.1445,
+          "1900|イギリス|官僚": 1.0598,
+          "1900|イギリス|工場労働者": 1.0743,
+          "1900|イギリス|技師": 1.051,
+          "1900|イギリス|教師": 1.1365,
+          "1900|オスマン|医者": 1.1055,
+          "1900|オスマン|官僚": 1.1056,
+          "1900|オスマン|工場労働者": 1.1065,
+          "1900|オスマン|技師": 1.1034,
+          "1900|オスマン|教師": 1.1239,
+          "1900|オーストリア|医者": 1.2016,
+          "1900|オーストリア|官僚": 1.1803,
+          "1900|オーストリア|工場労働者": 1.1841,
+          "1900|オーストリア|技師": 1.1863,
+          "1900|オーストリア|教師": 1.2023,
+          "1900|フランス|医者": 1.1034,
+          "1900|フランス|官僚": 1.0931,
+          "1900|フランス|工場労働者": 1.1048,
+          "1900|フランス|技師": 1.1029,
+          "1900|フランス|教師": 1.0855,
+          "1900|プロイセン|医者": 1.2513,
+          "1900|プロイセン|官僚": 1.2657,
+          "1900|プロイセン|工場労働者": 1.2966,
+          "1900|プロイセン|技師": 1.2888,
+          "1900|プロイセン|教師": 1.2454,
+          "1900|ロシア|医者": 1.0953,
+          "1900|ロシア|官僚": 1.0375,
+          "1900|ロシア|工場労働者": 1.0467,
+          "1900|ロシア|技師": 1.04,
+          "1900|ロシア|教師": 1.0524,
+          "1900|日本|医者": 1.0296,
+          "1900|日本|官僚": 1.0367,
+          "1900|日本|工場労働者": 1.0487,
+          "1900|日本|技師": 1.0427,
+          "1900|日本|教師": 1.0301,
+          "1900|清|医者": 1.0155,
+          "1900|清|官僚": 1.013,
+          "1900|清|工場労働者": 1.0372,
+          "1900|清|技師": 1.0226,
+          "1900|清|教師": 1.0195,
+          "1930|アメリカ|医者": 1.1632,
+          "1930|アメリカ|官僚": 1.1878,
+          "1930|アメリカ|工場労働者": 1.183,
+          "1930|アメリカ|技師": 1.1862,
+          "1930|アメリカ|教師": 1.1688,
+          "1930|イギリス|医者": 1.1523,
+          "1930|イギリス|官僚": 1.0379,
+          "1930|イギリス|工場労働者": 1.0535,
+          "1930|イギリス|技師": 1.0335,
+          "1930|イギリス|教師": 1.1444,
+          "1930|オスマン|医者": 1.2988,
+          "1930|オスマン|官僚": 1.2962,
+          "1930|オスマン|工場労働者": 1.3016,
+          "1930|オスマン|技師": 1.3126,
+          "1930|オスマン|教師": 1.2972,
+          "1930|オーストリア|医者": 1.2338,
+          "1930|オーストリア|官僚": 1.1985,
+          "1930|オーストリア|工場労働者": 1.1411,
+          "1930|オーストリア|技師": 1.1631,
+          "1930|オーストリア|教師": 1.2294,
+          "1930|フランス|医者": 1.1064,
+          "1930|フランス|官僚": 1.0919,
+          "1930|フランス|工場労働者": 1.0903,
+          "1930|フランス|技師": 1.0886,
+          "1930|フランス|教師": 1.0964,
+          "1930|プロイセン|医者": 1.186,
+          "1930|プロイセン|官僚": 1.1677,
+          "1930|プロイセン|工場労働者": 1.2147,
+          "1930|プロイセン|技師": 1.2061,
+          "1930|プロイセン|教師": 1.1808,
+          "1930|ロシア|医者": 1.0392,
+          "1930|ロシア|官僚": 1.0285,
+          "1930|ロシア|工場労働者": 1.0028,
+          "1930|ロシア|技師": 0.9982,
+          "1930|ロシア|教師": 1.0045,
+          "1930|日本|医者": 1.0141,
+          "1930|日本|官僚": 1.0278,
+          "1930|日本|工場労働者": 1.0459,
+          "1930|日本|技師": 1.0387,
+          "1930|日本|教師": 1.0007,
+          "1930|清|医者": 1.014,
+          "1930|清|官僚": 1.0031,
+          "1930|清|工場労働者": 1.0314,
+          "1930|清|技師": 1.0144,
+          "1930|清|教師": 1.0133
+          }
+          EOF2
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); rc=0
+          export POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=clsflow_s,nation_s,nationgood_s,prodcap_s,pstaple_s,lux_s,marryin_s,merch_s,pop_s,fiscal_s,popclose_s,mbill_s,mbilln_s,mbillc_s
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch $N - 3 $S0 $Q) > res/${NAME}_b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 post.py ins res/${NAME} > post.txt 2>&1 || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          cat post.txt >> res/${NAME}_info.txt; du -sh ins >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
