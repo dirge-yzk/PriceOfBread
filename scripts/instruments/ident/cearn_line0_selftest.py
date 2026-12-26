@@ -2,7 +2,7 @@
 #   python -X utf8 -I cearn_line0_selftest.py [--mutant N]   ＝ 0 で緑・1 で赤。--mutant N は ident_check.py の写しに突然変異 N を入れて走らせる（赤になるのが正）
 #   基準の木 f80b48417・腕の木 1ecf69a2d（(2296) の腕 Z の組）を git から読む（無ければ飛ばして〈飛ばした〉と出す）。
 #   実物（D:/PoB_work/keep_2296/base_ins の cearn_s6・cearn_s7）が在れば、同じ種は一致・違う種は不一致を確かめる（読むだけ）。
-import os, sys, subprocess, tempfile, importlib.util, csv
+import os, sys, subprocess, tempfile, importlib.util, csv, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'ident_check.py')
@@ -15,6 +15,8 @@ MUTANTS = {
     2: ("            if i in rc:\n                if xa[i] == xb[i]:",
         "            if i in rc:\n                if ':0:' in xa[i] or ':0:' in xb[i]:\n                    continue\n                if xa[i] == xb[i]:"),   # 0 の経路を全て一致と読む→①⑤が緑になる
     3: ("    if ln not in m:\n        return s + '?'", "    if ln not in m:\n        return s"),   # 写せない行まで素通し→②が落ちる
+    4: ("            if not any(masks):\n                return False", "            if False:\n                return False"),   # (2304) 緩める：伏せる欄が無い比べも通す→masked⑦（伏せる欄の無い盤）が緑になる
+    5: ("            return not any(cnt.values())", "            return True"),   # (2304) 緩める：基準の行が余っても通す→masked⑧（腕に行が足りない盤）が緑になる
 }
 
 H = ['quarter', 'nation', 'outTop1Route', 'outTop2Route', 'inTop1Route', 'val']
@@ -50,6 +52,14 @@ def setup(ic):
 
 
 def main():
+    tmps = []
+    try:
+        return run(tmps)
+    finally:
+        for x in tmps: shutil.rmtree(x, ignore_errors=True)   # (2304) 0 の 382：C: に残す一時フォルダ（c0test_・c0old_・c0mut_）を終わりに消す
+
+
+def run(tmps):
     mut = None
     src = SRC
     if '--mutant' in sys.argv:
@@ -57,14 +67,14 @@ def main():
         t = open(SRC, encoding='utf-8').read()
         o, n = MUTANTS[mut]
         if t.count(o) != 1: print(f'突然変異 {mut} の置き換え前が 1 箇所に当たらない'); return 2
-        d0 = tempfile.mkdtemp(prefix='c0mut_'); src = os.path.join(d0, 'ident_check.py')
+        d0 = tempfile.mkdtemp(prefix='c0mut_'); tmps.append(d0); src = os.path.join(d0, 'ident_check.py')
         open(src, 'wb').write(t.replace(o, n).encode('utf-8'))
     ic = load(src, 'ic_new')
     root = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
     for c in (BASE, ARM):
         if subprocess.run(['git', '-C', root, 'cat-file', '-e', c + '^{commit}'], capture_output=True).returncode != 0:
-            print(f'飛ばした：木 {c} が git に無い'); return 0
-    d = tempfile.mkdtemp(prefix='c0test_')
+            print(f'飛ばした：木 {c} が git に無い＝確かめていない（終了 3）'); return 3   # (2304) 0 の 382：木が無い時に終了 0（緑）を返さない
+    d = tempfile.mkdtemp(prefix='c0test_'); tmps.append(d)
     bad = []
     nc = [0]
     setup(ic)
@@ -77,12 +87,18 @@ def main():
         got = mm.cearn_same_but_location(pa, pb, route_cols=cols or mm.CEARN_ROUTE_COLS)[0]
         if got != want: bad.append(f'{name}：cearn_same_but_location 期待 {want} 実際 {got}')
 
-    def masked(name, a, b, want, h=H):
+    def masked(name, a, b, want, h=H, old=None):
         nc[0] += 1
         pa, pb = write(d, f'a{nc[0]}', a, h), write(d, f'b{nc[0]}', b, h)
         got = ic.route_masked_same(pa, pb, ic.CEARN_ROUTE_COLS)
         if got != want: bad.append(f'{name}：route_masked_same 期待 {want} 実際 {got}')
+        if old is not None:   # (2304) 着手前の道具でも同じ答え（行番号 0 の経路を含まない盤は (2299) の前後で変わらない）
+            setup(old)
+            go = old.route_masked_same(pa, pb, old.CEARN_ROUTE_COLS)
+            setup(ic)
+            if go != want: bad.append(f'{name}：着手前の道具の route_masked_same 期待 {want} 実際 {go}')
 
+    ico = None
     # 緑：0 の経路が同じ字・ほかの経路が行の対応で写せる
     same('緑', GREEN_BASE, GREEN_ARM, True)
     # remap の直書き：0 は同じ字・写せる行は写す・写せない行は ?
@@ -96,8 +112,9 @@ def main():
     if mut is None:
         try:
             old_src = subprocess.run(['git', '-C', root, 'show', f'{OLD_COMMIT}:scripts/instruments/ident/ident_check.py'], capture_output=True, check=True).stdout
-            dold = tempfile.mkdtemp(prefix='c0old_'); po = os.path.join(dold, 'ident_check_old.py'); open(po, 'wb').write(old_src)
+            dold = tempfile.mkdtemp(prefix='c0old_'); tmps.append(dold); po = os.path.join(dold, 'ident_check_old.py'); open(po, 'wb').write(old_src)
             ico = load(po, 'ic_old')
+            setup(ico)
             same('旧の道具で緑の盤は不一致', GREEN_BASE, GREEN_ARM, False, mod=ico)
             setup(ic)
         except Exception as e:
@@ -117,6 +134,10 @@ def main():
     masked('masked赤 0 の区分違い', [row(0, B3, Z, B2)], [row(0, L, 'Estate.cs:0:carryIn:P', A2)], False)
     masked('masked赤 基準で写せない欄の腕が 0', [row(0, B3, Z, B2)], [row(0, Z, Z, A2)], False)
     masked('masked赤 基準 0 の欄の腕が別の行', [row(0, B3, Z, B2)], [row(0, L, f'{BM}:885:carryOut:P', A2)], False)
+    # (2304) 伏せる道の盤 2 つ（行番号 0 の経路を含まない＝着手前の道具も同じ答え）
+    masked('masked⑦ 伏せる欄が無い盤は出番でない', [row(0, B1, B1, B2)], [row(0, A1, A1, A2)], False, old=ico)
+    masked('masked⑧ 腕に行が足りない盤は不一致', [row(0, B3, B1, B2), row(1, B3, B1, B2)], [row(0, L, A1, A2)], False, old=ico)
+    masked('masked緑（旧と同じ答え）', [row(0, B3, B1, B2)], [row(0, L, A1, A2)], True, old=ico)
     # 実物（読むだけ）：同じ種は一致・違う種は不一致。腕の表は基準の表の経路を行の対応で写して作る（0 の経路は同じ字）
     s6, s7 = f'{REAL}/cearn_s6.tsv', f'{REAL}/cearn_s7.tsv'
     if os.path.exists(s6) and os.path.exists(s7):
