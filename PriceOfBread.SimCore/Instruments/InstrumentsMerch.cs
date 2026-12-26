@@ -78,6 +78,7 @@ public static partial class Instruments
             a.Go[0] = Net(mt); a.Go[1] = worker.Size > MerchEps ? Net(worker) / worker.Size : double.NaN;
             a.Go[2] = sales + crowd > 0 ? all - all * crowd / (sales + crowd) : mt.Size;
             a.Go[3] = owe > 0 ? 1.0 - owe / (owe + own) : 1.0;
+            if (a.Go[2] > mt.Size) MbillGate(r, mt.Size, owe, own);
             a.Go[4] = a.Go[5] = a.Go[6] = 0;
             _merchPop = mt; _midAcc = a;
         }

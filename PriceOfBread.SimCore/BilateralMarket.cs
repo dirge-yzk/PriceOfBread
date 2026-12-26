@@ -757,7 +757,7 @@ public sealed partial class InternationalMarket
             // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば、食の分を残さなければ返せた額（返す前の min(借り, 貯蓄)）まで＝商いは止まらず、借りは 1 か月に食の代金の分まで増えうる。商人の添字が無い州は州の人の貯蓄で払う
             if (merchPay is not null) { payerOf[t2] = [merchPay]; budget[t2] = merchPay.Debt.Value > 0 ? merchRoom : double.PositiveInfinity; }
             else { if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops; foreach (var p2 in r2.Pops) budget[t2] += Math.Max(0, p2.Savings.Value); }
-            if (ins2) { Instruments.CearnImportHead(r2, budget[t2]); if (merchPay is not null) Instruments.MbillRepay(w2, r2, merchPay, merchSav, merchBack); }
+            if (ins2) { Instruments.CearnImportHead(r2, budget[t2]); if (merchPay is not null) Instruments.MbillRepay(w2, r2, merchPay, merchSav, merchBack, budget[t2]); }
         } }
         var payHouse = ClearScratch.FitZero(ref sc.PayHouse, tc);
         var portOwner = ClearScratch.FitZero(ref sc.PortOwner, tc);
