@@ -595,6 +595,26 @@ public partial class GameViewModel
 
     // 保持した統計配列（RefreshProduction が更新）。日次の価格更新で詳細パネルだけ作り直すのに使う。
     private double[]? _sProd, _sSold, _sSubsRate;
+    /// <summary>着工の可否と理由（本体の World.CanBuildFactory の 1 本）。画面の行と試験が同じ口を読む。</summary>
+    public static (bool Can, string? Reason) BuildGateOf(World w, int regionIndex, int goodId)
+    {
+        var (ok, why) = w.CanBuildFactory(regionIndex, goodId);
+        if (ok) return (true, null);
+        return (false, BuildReasonText(regionIndex >= 0 && regionIndex < w.Regions.Count ? World.FindFactory(w.Regions[regionIndex], goodId) : null, why));
+    }
+
+    /// <summary>本体の理由の文から画面の文を選ぶ表（条件の式は持たない）。建設中は残りの年数を足す。表に無い理由は本体の文のまま出す。</summary>
+    internal static string BuildReasonText(Producer? pr, string why)
+    {
+        if (pr is not null && pr.ConstructionLeft > 0) return $"建設中 あと{pr.ConstructionLeft / (double)Calendar.DaysPerYear:F1}年";
+        return why switch
+        {
+            "産地・生産者がない" => "この州に産地なし",
+            "発見の門が閉じている" => "技術不足",
+            _ => why,
+        };
+    }
+
     private bool[]? _sBlocked, _sInactive;   // 技術不足・休止（選択だけの塗り直しへ持ち越す＝集計を再走させない）
     // ⚠2026-09-07 撤去：「供給が十分＝緑」（要望(2)前半）は作者指示で全撤去＝材は要素が多く、光っていても何が良いのか判別できないため。過不足は行の文字（緑/赤）だけで示す。
     private bool[]? _sUnavail;               // まだ存在しない財（世界のどこにも無く誰も作れない）＝価格・シェア・廃棄率・価格グラフを「—」にする（作者裁定2026-08-10）
@@ -682,7 +702,6 @@ public partial class GameViewModel
                 + $"\n国庫 {Fmt.Money(_player.Treasury.Value)}（着工{(wageTotal + matCostSum > 1e-9 ? System.Math.Floor(System.Math.Max(0, _player.Treasury.Value) / (wageTotal + matCostSum)) : 0):F0}回分）";   // ★2026-08-31（清レポート4-4＝60連打で国庫271の無警告）：一括着工の帰結を事前に読める
         }
         // 州に依存しないループ不変量（州ループの外で1回だけ求める）。
-        double payPerDay = World.FactoryPayPerDay(gi, _player.Coef, out _);   // 着工に要る初日の労務費（World.BuildFactory と同じ1本・(405)）
         var keyed = new List<(double prod, ProdRegionRow row)>();
         for (int ri = 0; ri < _player.Regions.Count; ri++)
         {
@@ -722,15 +741,10 @@ public partial class GameViewModel
             // 投入ゼロのRGO（鉱山・牧場・プランテーション）を弾いていた。エンジン（World.BuildFactory）は Tier==Service しか弾かず、
             // 建てられる条件は「その州にRGOの生産者が立っている」＝ pr is not null に既に畳み込まれている
             // （気候ゲート＝米/綿花/植民地財は非適地で生産者ごと除去済み・非賦存州は Productivity×0.4＝市場が採算で判断）。
-            bool canBuild = pr is not null && pr.ConstructionLeft <= 0
-                         && _player.Treasury.Value >= payPerDay && !cantMakeHere;   // 技術で産出0の工場・国庫不足の空クリックは無効化（建材の値段は着工を止めない＝工事が遅くなるだけ）
-            // 建設できない理由（ボタンにカーソルを合わせた時に表示）。建設可能なら null＝ツールチップ無し
-            string? buildReason = canBuild ? null
-                : pr is null ? "この州に産地なし"
-                : pr.ConstructionLeft > 0 ? $"建設中 あと{pr.ConstructionLeft / (double)Calendar.DaysPerYear:F1}年"
-                : cantMakeHere ? "技術不足"
-                : _player.Treasury.Value < payPerDay ? $"国庫不足（初日の労務費 {Fmt.Money(payPerDay)} が必要）"
-                : "建設不可";
+            // 着工の可否と理由は本体の 1 本（World.CanBuildFactory＝BuildFactory と同じ条件）から読む＝画面に条件の式を持たない（(2310) c360pu・名簿 362）。
+            //   旧は画面が国庫と満額の初日の労務費を比べていた（1 回の建設の比 ρ を掛けず・開始前も見ず）。建材の値段は着工を止めない＝工事が遅くなるだけ。
+            var (canBuild, buildWhy) = _player.CanBuildFactory(ri, gi);
+            string? buildReason = canBuild ? null : BuildReasonText(pr, buildWhy);   // 建設中の残りの年数だけ画面が足す（本体の理由は年数を持たない）
             var sale = pr is not null && pr.BuiltScale > 1e-9 ? _player.CanSellFactory(ri, gi) : (Ok: false, Price: 0.0, Reason: "");
             // ★国営工場カウンター（作者裁定2026-08-10）＝目標（意志）と現在（実測）。1カウント＝1棟＝Coefficients.FactoryBuildScale。
             //   棟数はエンジンの換算（World.StateUnitsOf＝席を置いていない州も分ける）をそのまま読む＝UI に第二の式を置かない。
