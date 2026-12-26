@@ -1,0 +1,91 @@
+(2307) c360mr 一掃の名簿：purge_touch.py <木> origin/main HEAD の行ごとの答え。どの行も、この差分が変えた字には当たらない（同じ関数か近い行という当たり）
+4	Industrialization	消さない	挙動＝この線の外	乗せる先：挙動
+44	AnimalPower	消さない	挙動＝この線の外	乗せる先：挙動
+45	LandRoomFertility	消さない	挙動＝この線の外	乗せる先：挙動
+48	CostPriceLevel	消さない	挙動＝この線の外	乗せる先：挙動
+51	FiatInflationPressure	消さない	挙動＝この線の外	乗せる先：挙動
+53	FoodRatioProductionSmoothed	消さない	挙動＝この線の外	乗せる先：挙動
+55	Convertibility	消さない	挙動＝この線の外	乗せる先：挙動
+56	SmoothedMargin	消さない	挙動＝この線の外	乗せる先：挙動
+58	LaborWeight	消さない	挙動＝この線の外	乗せる先：挙動
+59	WorkHoursValue	消さない	挙動＝この線の外	乗せる先：挙動
+60	WomenWageRetention・WomenWageRetention	消さない	挙動＝この線の外	乗せる先：挙動
+61	ChildLaborLegal・ChildLaborLegal	消さない	挙動＝この線の外	乗せる先：挙動
+65	FiscalCapacityPerMonth	消さない	挙動＝この線の外	乗せる先：挙動
+73	UnemploymentEma	消さない	挙動＝この線の外	乗せる先：挙動
+74	WagePremium	消さない	挙動＝この線の外	乗せる先：挙動
+77	ReservationWage	消さない	挙動＝この線の外	乗せる先：挙動
+97	BlockadeStapleBias	消さない	挙動＝この線の外	乗せる先：挙動
+99	CapacityFromFoodOutput	消さない	挙動＝この線の外	乗せる先：挙動
+101	CapitalCreditFloor	消さない	挙動＝この線の外	乗せる先：挙動
+107	CivilWarEconomyDisruption	消さない	挙動＝この線の外	乗せる先：挙動
+134	DoctorHealthcareSubstitute	消さない	挙動＝この線の外	乗せる先：挙動
+141	EliteForFullTech	消さない	挙動＝この線の外	乗せる先：挙動
+147	FactoryMothballCap	消さない	挙動＝この線の外	乗せる先：挙動
+151	FertilityFloor	消さない	挙動＝この線の外	乗せる先：挙動
+152	FertilityLitOnset	消さない	挙動＝この線の外	乗せる先：挙動
+153	FertilityLitSlope	消さない	挙動＝この線の外	乗せる先：挙動
+157	FoodCapacityWeight	消さない	挙動＝この線の外	乗せる先：挙動
+161	HealthCrowdingBoost	消さない	挙動＝この線の外	乗せる先：挙動
+162	HealthFillCapacityBonus	消さない	挙動＝この線の外	乗せる先：挙動
+163	HealthcareCapacityBonus	消さない	挙動＝この線の外	乗せる先：挙動
+169	IndCapitalCost	消さない	挙動＝この線の外	乗せる先：挙動
+171	IndDepreciation	消さない	挙動＝この線の外	乗せる先：挙動
+172	IndInvestmentFrac	消さない	挙動＝この線の外	乗せる先：挙動
+173	IndInvestmentSpeed	消さない	挙動＝この線の外	乗せる先：挙動
+174	IndPerConstruction	消さない	挙動＝この線の外	乗せる先：挙動
+175	IndProductivityGain	消さない	挙動＝この線の外	乗せる先：挙動
+176	IndProductivityScale	消さない	挙動＝この線の外	乗せる先：挙動
+187	LandRoomFertilityCap	消さない	挙動＝この線の外	乗せる先：挙動
+188	LandRoomFertilityWeight	消さない	挙動＝この線の外	乗せる先：挙動
+189	LandSeaCostRatio	消さない	挙動＝この線の外	乗せる先：挙動
+193	MedicalWelfareBoost	消さない	挙動＝この線の外	乗せる先：挙動
+203	OverworkHealthSlope	消さない	挙動＝この線の外	乗せる先：挙動
+207	PopGrowthRatePerMonth	消さない	挙動＝この線の外	乗せる先：挙動
+213	RailCostFraction	消さない	挙動＝この線の外	乗せる先：挙動
+221	SanitationCapacityWeight	消さない	挙動＝この線の外	乗せる先：挙動
+222	ScaleEconomyGain	消さない	挙動＝この線の外	乗せる先：挙動
+223	ScaleEconomyHalf	消さない	挙動＝この線の外	乗せる先：挙動
+224	ScaleFloor	消さない	挙動＝この線の外	乗せる先：挙動
+225	ScaleMax	消さない	挙動＝この線の外	乗せる先：挙動
+244	TransportTargetPerPop	消さない	挙動＝この線の外	乗せる先：挙動
+247	UrbanCapacityPenalty	消さない	挙動＝この線の外	乗せる先：挙動
+261	WarLivestockOutputDamage	消さない	挙動＝この線の外	乗せる先：挙動
+275	ProductiveIndustrialization（投資の収益の飽和 IndSaturation	消さない	挙動＝この線の外	乗せる先：挙動
+276	IndSaturation	消さない	挙動＝この線の外	乗せる先：挙動
+282	Mobilized の機構の書きと軍の直の読み	消さない	挙動＝この線の外	乗せる先：挙動
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	消さない	挙動＝この線の外	乗せる先：挙動
+298	国際資本の収益の技術吸収力（AbsorptionOf・Elite）	消さない	挙動＝この線の外	乗せる先：挙動
+299	建設の資材の量に国の支払い率	消さない	挙動＝この線の外	乗せる先：挙動
+309	MaxSoldierFraction	消さない	挙動＝この線の外	乗せる先：挙動
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	消さない	挙動＝この線の外	乗せる先：挙動
+318	LastPairFlow	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等
+349	母港の判定	消さない	挙動＝この線の外	乗せる先：挙動
+350	鉄道の運賃を外国の持分で外国の投資家へ	消さない	挙動＝この線の外	乗せる先：挙動
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	消さない	挙動＝この線の外	乗せる先：挙動
+355	RuleDelivery・RuleReach	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等
+356	Region.ProductivityBonus が公開の欄	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等
+370	CumEducationCost・CumStateMonopolyRevenue	消さない	恒等だが、画面と計器の読み手ごとの別の束（当て直しの線は書き足さない）	乗せる先：恒等
+372	世界の値段の硬い帯（PriceBandFloorMul・PriceBandCeilMul）	消さない	挙動＝この線の外	乗せる先：挙動
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	消さない	挙動＝この線の外	乗せる先：挙動
+385	装備の予算を要る量で頭打ち	消さない	挙動＝この線の外	乗せる先：挙動
+386	食の錨の床 0.3	消さない	挙動＝この線の外	乗せる先：挙動
+387	食の比の max（上方向専用）	消さない	挙動＝この線の外	乗せる先：挙動
+388	FertileShareFloor 0.05 と開幕に凍らせた分母 InitialFertileSh	消さない	挙動＝この線の外	乗せる先：挙動
+399	兵器の傷み Math.Min(0.9, warWear)	消さない	挙動＝この線の外	乗せる先：挙動
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	消さない	挙動＝この線の外	乗せる先：挙動
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	消さない	挙動＝この線の外	乗せる先：挙動
+486	扶養力 K の値そのものと錨	消さない	挙動＝この線の外	乗せる先：挙動
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	消さない	挙動＝この線の外	乗せる先：挙動
+493	陸の運賃を世界の船の持ち主へ配る	消さない	挙動＝この線の外	乗せる先：挙動
+494	着値の運び賃は重さで増え、払う運賃は重さを読まない	消さない	挙動＝この線の外	乗せる先：挙動
+495	陸の荷を船の容量で縛る	消さない	挙動＝この線の外	乗せる先：挙動
+496	輸入の商人の予算が借金 0 なら無限・残れば持ち金だけ	消さない	挙動＝この線の外	乗せる先：挙動
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	消さない	挙動＝この線の外	乗せる先：挙動
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	消さない	挙動＝この線の外	乗せる先：挙動
+499	工事の進みと材料の採算率が物価を読まない	消さない	挙動＝この線の外	乗せる先：挙動
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	消さない	挙動＝この線の外	乗せる先：挙動
+515	医療の効きの頭打ち HealthcareRealGate 0.5	消さない	挙動＝この線の外	乗せる先：挙動
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等
+536	AI の近代化の割合の先書き（AutoModernizationFrac）	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等（画面の国選びだけ〈推測〉）
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	消さない	恒等だが、この線が変えた関数の中に無い（当て直しの線）	乗せる先：恒等
